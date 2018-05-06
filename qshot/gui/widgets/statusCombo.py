@@ -13,7 +13,7 @@ class IconLineEdit(QtGui.QLineEdit):
 	_log = qshot.loggers.register_logger(_LOGNAME+'.IconLineEdit')
 
 	def __init__(self, parent, statuses, separator):
-		self._log.debug('')
+		self._log.nag('')
 		super(IconLineEdit, self).__init__(parent)
 		self.values = statuses
 		self.separator = separator
@@ -28,7 +28,7 @@ class IconLineEdit(QtGui.QLineEdit):
 		super(IconLineEdit, self).setEditText(x)
 
 	def setText(self, text):
-		self._log.debug(text)
+		self._log.nag(text)
 		if hasattr(self, 'WHY_DOESNT_FIRST_CLICK_WORK'):
 			self.WHY_DOESNT_FIRST_CLICK_WORK = text
 		super(IconLineEdit, self).setText(text)

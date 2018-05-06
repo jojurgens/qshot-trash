@@ -27,6 +27,7 @@ class PageGrid(qgrid_controller.Controller):
 	             subtabNameHack = None,
 	             columnConfig = None,
 	             objectName2018  = None,
+	             logName = '',
 	             **swallow):
 		import qshot.api
 		assert isinstance(page_type, basestring)
@@ -64,6 +65,7 @@ class PageGrid(qgrid_controller.Controller):
 ##		self.RECEIVED = []
 		self._selected_rows = []
 		self._subtabNameHack = subtabNameHack
+		self._logName = logName
 
 		self.LOADER = entity_grid_load.GridLoader(self, APPX, project)
 		self.LOADER.parent = self
@@ -96,6 +98,7 @@ class PageGrid(qgrid_controller.Controller):
 		                        			 columnConfigVersion = getattr(columnConfig, 'COLUMNCONFIG_VERSION', None),
 		                                     #subtabNameHack = self._subtabNameHack,
 		                                     objectName2018 = objectName2018,
+		                                     logName = logName,
 		                                     **self.gridConfig)
 		self.signal_modelDataEdited.connect(lambda x: self._onDataChanged(**x))
 		self._views = self.viewManager
@@ -110,6 +113,7 @@ class PageGrid(qgrid_controller.Controller):
 		'save _multiple`', 'save _multiple_sep2014', 'save _multiple_jan2017'.
 		This calls APP.set_column_value(), then passes the result on to updateChangedColumn().
 		"""
+		self._log.debug('%s - Data changed (%s)' % (self._logName, column))
 		if CONFIG.debugging.grid_save_refactor:
 			import entity_grid_save_refactor as save
 			return save.GRID_onDataChanged(self, column, rows, value,
@@ -178,6 +182,7 @@ class PageGrid(qgrid_controller.Controller):
 		return self.views.currentView
 
 	def scrollToById(self, ids):
+		self._log.debug('%s - Scroll to id %s' % (self._logName, ids))
 		if isinstance(ids, (int, long)):
 			ids = [ids]
 		scrollToIndex = None

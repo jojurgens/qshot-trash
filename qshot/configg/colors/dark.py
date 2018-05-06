@@ -7,6 +7,10 @@ import sys
 import socket
 import qshot
 from qshot import sdict
+
+import qshot.loggers2 as loggers
+LOG = loggers.getLogger('qshot.STYLE.dark')
+
 RED,GREEN,BLUE = (255,1,1),(1,255,1),(1,1,255)
 LIGHT_SLATE_GREY = (119,136,153)
 SLATE_GRAY_BLUISH = (159,182,205)
@@ -334,8 +338,11 @@ QGroupBox::indicator:unchecked:disabled{
 """
 def default_stylesheet(darkstyle=DARKSTYLE, reload_css=False, plastique=True):
 	import dark_stylesheet as css
+	LOG.debug('Get default_stylesheet (dark=%s)' % darkstyle)
 	if reload_css:
 		reload(css) # ok
+
+	LOG.debug('Loaded css from %s' % css)
 	# qrc is imported inside this function, instead of the module,
 	# because we dont want to import Qt when the color config modules are
 	# imported at startup

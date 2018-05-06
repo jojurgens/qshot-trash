@@ -148,10 +148,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	        'thumbnailRatio': 1.77777777
 	    }
 	}
-
 	__debug = register_logger(_LOGNAME+'.Page').debug
-	__signal = register_logger(_LOGNAME+'.Page.signals').warn
-	__critical = register_logger(_LOGNAME+'.Page').critical
+
 	def __init__(self, *args, **kwargs):
 		super(Page, self).__init__(*args, **kwargs)
 
@@ -198,7 +196,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		self.load(*args, **kwargs)
 
 	def load(self, *args, **kwargs):
-
+		self._log.info(str(len(rows))+' rows')
 		import qshot.entities.note.page.note_page_scratch as scratch
 		result = scratch.find_notes(filters=kwargs.get('filters'), add_project=True)
 		if result:
@@ -219,7 +217,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 				print('Old new note query mismatch: %i/%i' % (len(result), len(result_old)))
 
 	def _after_grid_selection_changed(self, view, rows):
-		self.__debug(str(len(rows))+' rows')
+		self._log.debug('')(str(len(rows))+' rows')
 		if rows:
 			self.note_widget.noteGrid.load_notes([rows[-1]['sourcedata']])
 		else:
@@ -267,7 +265,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		return self.note_widget
 
 	def _set_toolbar(self):#, width=None, height=None):
-		self.__debug('')
+		self._log.debug('')
 		toolbar = note_toolbar.ToolBar(self.widget, self.appx,
 		                               page_type = self.page_type,
 		                               project = {'code': self.projectname},

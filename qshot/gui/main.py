@@ -59,7 +59,7 @@ from qshot.lib.dicts import DictMixin
 class QshotWindow(qtwindow.MainWindow):
 	_windowTitle = 'Qshot %s' % qshot.__detailed_version__.replace('_', ' ')
 	#_log = _loggers.register_logger(_LOGNAME+'.QshotWindow')
-	_log = loggers2.getLogger(_LOGNAME)
+	_log = loggers2.getLogger(_LOGNAME+'.QshotWindow')
 	signal_somethingHappened = QtCore.Signal(str, dict)
 	"""Emitted by several different methods, like setPage, setProject,
 	selectionChanged. This is mainly useful to tell the host app that the gui
@@ -974,8 +974,11 @@ class PageLoader(object):
 			self.x_setPage(page)
 		except Exception as err:
 			# Something went wrong, so just show the default page This method
-			# cannot be allowed to fail, as the entire gui will faile to load then
+			# cannot be allowed to fail, as the entire gui will fail to load then
+			self._log.exception(err)
 			self.x_setPage('Help')
+			if qshot.DEV:
+				self.w.appx.raise_exception(err)
 
 	def pasteLink(self, url=''):
 		url, valid = QtGui.QInputDialog.getText(self.w, 'Paste Url', 'Paste Url:',

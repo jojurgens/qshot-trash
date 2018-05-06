@@ -22,10 +22,11 @@ class Page(entity_page.EntityPage):
 	        'defaultGrouping': 'category'
 	    }
 	}
-	__log = register_logger(_LOGNAME)
+	_log = register_logger(_LOGNAME)
 
 
 	def getPageFilters(self, caller='?'):
+		self._log.nag('')
 		filters = super(Page, self).getPageFilters(caller)
 		if self.projectname=='qvisten_assets':
 			IGNORE = ['assetlib_demo', 'kutoppen_tv', 'pelle2_animatic1', 'solan',

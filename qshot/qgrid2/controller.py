@@ -136,12 +136,14 @@ class Controller(QtCore.QObject):
 	             #overrides = qshot.NULL,
 
 	             objectName2018 = '',
+	             logName = '',
 	             **swallow
 		         ):
-		self._log.debug('')
+		self._log.debug('Init Grid controller (%s)' % objectName2018)
 		self.DICT = self.__dict__
 		super(Controller, self).__init__(parent)
-		self.objectName2018 = QtGui.setObjectName2018(self, objectName2018)
+		QtGui.setObjectName2018(self, objectName2018)
+		self._logName = logName or objectName2018
 
 		for k in ('app', 'app_id', 'app_id_REFACTOR_2015', 'name', 'objectName'):
 			if swallow.get(k):
@@ -233,23 +235,18 @@ class Controller(QtCore.QObject):
 			'GridContextMenuX':        self._classes.get('GridContextMenuX',       _qgrid_menus.ViewContextMenu),
 			'GridContextMenuX_module': self._classes.get('GridContextMenuX_module',_qgrid_menus) # temp hack
 		})
-		self._log.debug('> Controller._initColumns')
 		self._initColumns(columnConfig)
-		self._log.debug('> Controller._setupData')
 
 		if data:
 			raise qshot.ArgumentError('data passed to controller')
 		self.DATA = None #self._setupData(data)
-
-		self._log.debug('> Controller>._setupModel')
 		self.MODEL = self._setupModel()
-		self._log.debug('> Controller>._setupModel done')
 
 		if not lazy:
 			self.build(columnConfig, data)
 
 	def build(self, columnConfig, data):
-		self._log.debug('')
+		self._log.debug('%s - Build' % self._logName)
 		tm = time.time()
 
 		self._setupViews(self.parent())
@@ -265,15 +262,15 @@ class Controller(QtCore.QObject):
 
 	def _initColumns(self, columnConfig):
 		cls = self._classes['Columns']
+		self._log.debug('%s - Create columns (%s)' % (self._logName, cls))
 		self.COLUMNS = cls(columnConfig, None,
 		                   self.savedSettings.get('columnOrder'),
 		                   gridConfig = self.gridConfig)
 		isinstance(self.COLUMNS, _qgrid_columns.ColumnList) # wing ide
 
 	def _setupModel(self, caller=''):
-		self._log.debug('')
+		self._log.debug('%s - Instance model (%s)' % (self._logName, self._classes['Model']))
 		caller += 'Cntr._setupModel > '
-
 		model = self._classes['Model'](
 			                  controller = self,
 		                      data = self.DATA,
@@ -282,7 +279,7 @@ class Controller(QtCore.QObject):
 		                      sortConfig = self.getSort(),
 		                      darkScheme = True, # fix!
 		                      caller = caller,
-		                      objectName2018 = self.objectName2018+'/Model-8e9')
+		                      objectName2018 = self.objectName()+'/Model-8e9')
 
 		model.modelDataEdited.connect(lambda x: self.signal_modelDataEdited.emit(x))
 
@@ -348,6 +345,7 @@ class Controller(QtCore.QObject):
 	def __views(): pass
 
 	def _setupViews(self, parent):
+		self._log.debug('%s - Setup views' % self._logName)
 		whichView = self.savedSettings.get('currentView', self.args['initialView'])
 
 		args = dict(
@@ -358,7 +356,7 @@ class Controller(QtCore.QObject):
 			sortBy = self.getSort(),
 			groupBy = self.savedSettings.grouping2018,
 			gridConfig = self.gridConfig, # merge
-		    parentName2018 = self.objectName2018,
+		    parentName2018 = self.objectName(),
 		    ##APPX = self.appGrid
 		)
 		if self.savedSettings.get('currentView'):
@@ -410,6 +408,7 @@ class Controller(QtCore.QObject):
 		# TODO: use dataChanged?
 		# TODO: This can cause obscene slowdown if called by thumbnail from Gallery page, and maybe some others
 		# called by Cell.__getattr__
+		self._log.debug('%s - Model requested refresh' % self._logName)
 		self.MODEL.layoutChanged.emit()
 
 	def __load(): pass
@@ -417,7 +416,7 @@ class Controller(QtCore.QObject):
 	def load(self, data=None, emit_layout_changed=True,
 	         inject=False, caller='', highlight=None, selectRows=False,
 	         **DEPRECATE_KWARGS):
-		self._log.info('')
+		self._log.info('%s - Load' % self._logName)
 		caller += 'Cntr.load > '
 		if DEPRECATE_KWARGS:
 			raise Exception('Controller.load got kwargs %s' % DEPRECATE_KWARGS)
@@ -459,7 +458,7 @@ class Controller(QtCore.QObject):
 
 		self.DATA.emitLayoutChanged.connect(lambda: self.MODEL.layoutChanged.emit())
 
-		self._log.debug('Controller.load > self.views.updateViews(self.MODEL)')
+		self._log.debug('%s - Call views.updateViews()' % self._logName)
 		self.views.updateViews(self.MODEL)
 
 		if self.gridGrouping():
@@ -480,7 +479,7 @@ class Controller(QtCore.QObject):
 			self._initialLoadDone = True
 
 	def __afterInsertRows(self, rowdata):
-		self._log.debug('call highlightRows')
+		self._log.debug('%s - highlight rows)' % self._logName)
 
 		# if we just inserted new rows, select them and scroll to
 		new_row_ids = [x['id'] for x in rowdata]
@@ -503,12 +502,13 @@ class Controller(QtCore.QObject):
 			self.DATA.highlightRows(new_row_indexes)
 
 	def clear(self):
-		self._log.debug('')
+		self._log.debug('%s - clear grid' % self._logName)
 		if self.DATA:
 			self.DATA.clear()
 			self.MODEL.clear()
 
 	def clearSelection(self, focusedOnly=False):
+		self._log.debug('%s - clear selection' % self._logName)
 		self._log.debug('')
 		if not focusedOnly or self.viewManager.gridView.hasFocus():
 			self.viewManager.gridView.clearSelection()
@@ -523,6 +523,7 @@ class Controller(QtCore.QObject):
 		self.MODEL.layoutChanged.emit()
 
 	def _setupViewButtons(self, viewButtonsController):
+		self._log.nag('%s - Setup view buttons (%s)' % (self._logName, viewButtonsController))
 		self._widgets['viewButtons'] = viewButtonsController
 		if not self._widgets['toolBar']:
 			self._widgets['toolBar'] = viewButtonsController.parent()
@@ -545,15 +546,19 @@ class Controller(QtCore.QObject):
 		return self.grouping2018.groupConf18
 
 	def getSort(self):
+		self._log.nag('%s - Get sort' % self._logName)
 		if hasattr(self, 'MODEL'):
+			self._log.nag('%s - Get sort 1' % self._logName)
 			return self.MODEL.modelSortConfig
 
 		if 'SORT_FIELD' in self.COLUMNS: # AHCK
+			self._log.nag('%s - Get sort 2' % self._logName)
 			return {'name': 'SORT_FIELD',
 			        'num':  self.COLUMNS.get('SORT_FIELD')['num'],
 			        'direction':Qt.AscendingOrder}
 
 		if self.savedSettings.sort2016:
+			self._log.nag('%s - Get sort 3' % self._logName)
 			return self.savedSettings.sort2016
 		else:
 			for sortKey in ('code', 'name', 'Name'):
@@ -563,6 +568,7 @@ class Controller(QtCore.QObject):
 					return  {'name': sortKey,
 					         'num': self.COLUMNS.get(sortKey)['num'],
 					         'direction':Qt.AscendingOrder}
+		self._log.nag('%s - Get sort 4' % self._logName)
 		return {'name':None,
 		        'num': 0,
 		        'direction':Qt.AscendingOrder}
@@ -571,7 +577,7 @@ class Controller(QtCore.QObject):
 		pass
 
 	def _setMultiGrouping(self, level, thing):
-		print '_setMultiGrouping', level, thing
+		self._log.debug('%s - Set multi grouping (%s, %s)' % (self._logName, level, thing))
 		currentGrouping = self.gridGrouping() or []
 		if isinstance(thing, basestring):
 			thing = {'column': thing, 'groupSort': [],
@@ -609,6 +615,7 @@ class Controller(QtCore.QObject):
 
 	def setGroupingNEW(self, grouping2018, caller=''):
 		# FixMe: Various bugs when saved column does not exist (eg Task.link)
+		self._log.debug('%s - Set multi grouping (%s)' % (self._logName, grouping2018))
 		if hasattr(self.MODEL, 'GROUPING_2015'):
 			qshot.RAISE_HELL('self.MODEL.GROUPING_2015')
 
@@ -640,6 +647,7 @@ class Controller(QtCore.QObject):
 				self.grouping2018.clearGrouping()
 
 	def getPreferences(self):
+		self._log.debug('%s - Get preferences' % self._logName)
 		if getattr(self, '_RESTORE_DEFAULTS', False):
 			return qshot.C.restore_defaults
 
@@ -647,7 +655,7 @@ class Controller(QtCore.QObject):
 		return self.savedSettings.getAll()
 
 	def applyPreferences(self, *x):
-		self._log.debug('')
+		self._log.debug('%s - Apply preferences' % self._logName)
 		self.COLUMNS.setColumnsVisibility(self.savedSettings.columnsHidden,
 		                                  self.savedSettings.columnsVisible)
 		self.gridView._columnHideHack()
@@ -656,6 +664,7 @@ class Controller(QtCore.QObject):
 		self.gridView.setColumnWidths()
 
 	def restoreDefaults(self):
+		self._log.info('%s - Apply preferences' % self._logName)
 		self._RESTORE_DEFAULTS = True
 		self.savedSettings.setDefaults(preserve=['currentView',
 		                                         'autoCollapseGroups','selected'])

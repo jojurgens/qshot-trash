@@ -82,19 +82,23 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 	assert isinstance(caller, basestring),  TypeError("'caller' must be string")
 	assert isinstance(highlight, (bool, type(None))),       TypeError("'highlight' must be bool")
 	assert isinstance(value, (basestring,int,float,bool)), TypeError("value")
-
+	entity_type = entities[0]['entity_type']
+	ids = [x['id'] for x in entities]
 	isinstance(self.appGrid, qshot.core.Application)
 
 	self.appGrid.window.setCursor(Qt.BusyCursor)
 
-	if entities[0]['entity_type'] == 'Take' and column=='status':
+	if entity_type == 'Take' and column=='status':
+		self._log.debug('%s - Return _onTakeStatusChanged()' % self._logName)
 		return _onTakeStatusChanged(entities, self, value)
 
-	ARGS = dict(entity_type = entities[0]['entity_type'],
-	            ids = [d['id'] for d in entities],
+	ARGS = dict(entity_type = entity_type,
+	            ids = ids,
 	            key = column,
 	            value = value,
 	            return_type='dict')
+	self._log.info('%s - Tell app to save stuff on %s/%s'
+	                % (self._logName, entity_type, ids))
 	result = self.appGrid.api.set_column_value(**ARGS)
 
 	# Move this to app: Returning only the changed columns AS WELL AS any
@@ -107,6 +111,7 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 
 	# Update the source data and delete any cached attributes on each row.
 	# Todo: highligh cells
+	self._log.debug('%s - Save done - update grid' % self._logName)
 	self.gridUpdater.updateChangedColumn(changed, highlight=len(changed)>1)
 	self.appGrid.window.setCursor(Qt.ArrowCursor)
 

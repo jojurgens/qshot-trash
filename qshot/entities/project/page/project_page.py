@@ -26,16 +26,16 @@ class Page(entity_page.EntityPage):
 	        'siderbar_width': 200,
 	    }
 	}
-	__log = register_logger(_LOGNAME + '.Page')
+	_log = register_logger(_LOGNAME + '.Page')
 
 	def __init__(self, *args, **kwargs):
-		self.__log.debug('')
+		self._log.debug('')
 		self.___BUILT = False
 		super(Page, self).__init__(*args, **kwargs)
 
 	def _afterBuild(self): # signal?
 		#super(Page, self).buildPage()
-		self.__log.debug('')
+		self._log.debug('')
 		if self.___BUILT:
 			print 'project.Page.buildPage() called twice'
 		self.___BUILT = True
@@ -70,13 +70,13 @@ class Page(entity_page.EntityPage):
 
 
 ##	def _build_pagelayout(self):
-##		self.__log.debug('')
+##		self._log.debug('')
 ##		from qshot.entities.project.page.project_page_layout import PageLayout
 ##		self.GUI.page_layout = PageLayout(self.widget, self._widget_name)
 
 
 ##	def _set_toolbar(self, width=None, height=None):
-##		self.__log.debug('')
+##		self._log.debug('')
 ##		steps = qshot.config_tasks.get_steps('Shot', self.projectname)
 ##		tb = project_toolbar.Toolbar(self.widget, self,
 ##		                             APP_ID = self._app_id,
@@ -131,7 +131,7 @@ class Page(entity_page.EntityPage):
 
 
 	def _startfile(self, what):
-		self.__log.debug(what)
+		self._log.debug(what)
 		rows = self.view2().getSelected()
 		if len(rows)>20:
 			sdafad21sd = ('files','movies')[what=='movie']
@@ -149,7 +149,7 @@ class Page(entity_page.EntityPage):
 
 
 	def _cmd_open_thing(self, what):
-		self.__log.debug(what)
+		self._log.debug(what)
 		entities = self.get_selected_entities()
 
 		def thing_exists(thing):
@@ -209,7 +209,7 @@ class Page(entity_page.EntityPage):
 				Path(thing).startfile()
 
 	def cmd_play_rv(self, thing):
-		self.__log.debug('')
+		self._log.debug('')
 		import qconfig.environment as qenv
 		import subprocess
 		rv = qenv.get_rv(local_first=True)
@@ -217,7 +217,7 @@ class Page(entity_page.EntityPage):
 
 
 	def cmd_play(self, *x):
-		self.__log.debug('')
+		self._log.debug('')
 		self.widget.setCursor(Qt.BusyCursor)
 		QtCore.QTimer.singleShot(500, lambda: self.widget.setCursor(Qt.ArrowCursor))
 ##		WIDGET = self.widget
@@ -234,7 +234,7 @@ class Page(entity_page.EntityPage):
 
 
 	def cmd_open_folder(self):
-		self.__log.debug('')
+		self._log.debug('')
 		self._cmd_open_thing('root folder')
 
 	def getInfoText(self, selectedRowsData):
@@ -328,7 +328,7 @@ def pretty_number(n):
 	def _on_grid_selection_changed(self, view, rows):
 		super(Page, self)._on_grid_selection_changed(view, rows)
 		if rows:
-			self.__log.debug('emit signal_go_to_project')
+			self._log.debug('emit signal_go_to_project')
 			self.widget.signal_go_to_project.emit(rows[0]['sourcedata'], False)
 
 

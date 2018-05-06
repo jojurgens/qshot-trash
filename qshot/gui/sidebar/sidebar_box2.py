@@ -27,7 +27,7 @@ class Box2(q.QFrame):
 
 	def __init__(self, parent, name, config_page, objectName2018='',
 	             appPrefsPassToBox=None, height=None, **swallow):
-		self._log.debug('')
+		self._log.nag('Init %s' % self)
 		super(Box2, self).__init__(parent)
 		##assert isinstance(parent, QtGui.QWidget), str(parent)
 		assert isinstance(name, basestring)

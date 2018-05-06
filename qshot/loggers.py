@@ -7,7 +7,7 @@ import qshot
 from _timing import *
 from _timing import _time_load
 import _qshot_bootstrap
-import loggers2
+from loggers2 import register_logger
 
 # TODO 2015-06-11: Refactor this so that we just use loglevel?
 if 'maya' in sys.executable.lower():
@@ -23,7 +23,7 @@ LOGGING = False
 LOCALS = False
 LOG_TO_STDOUT = False
 
-LOADLOG = lambda *x: x
+LOADLOG = register_logger('qshot.LOADING')
 
 import logging
 _LEVELS = {
@@ -67,7 +67,7 @@ def nada(*x):
 
 def make_logger(name, level=1):
 	if level <= LOGLEVEL:
-		return register_logger(name).debug
+		return register_logger(name)
 	else:
 		return nada
 
@@ -158,15 +158,15 @@ class FakeLogger(object):
 _fake_logger = FakeLogger()
 
 
-def register_logger(name):
-	import logging
-	logger = logging.getLogger(name)
-	return logger
-	#if LOGGING:
-	#	return logging.getLogger(name)
-	#else:
-	#	return _fake_logger
-    #
+##def register_logger(name):
+##	import logging
+##	logger = logging.getLogger(name)
+##	return logger
+##	#if LOGGING:
+##	#	return logging.getLogger(name)
+##	#else:
+##	#	return _fake_logger
+##    #
 # ------------------------------------------------------------------------------
 
 def setup(force=False, log_to_stdout=LOG_TO_STDOUT):

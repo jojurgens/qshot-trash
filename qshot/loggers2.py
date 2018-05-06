@@ -118,6 +118,36 @@ QSHOT_LOGGER.level = 666
 # logger have an stdout handler.
 #https://docs.python.org/2/library/logging.html#logging.Logger.propagate
 QSHOT_LOGGER.propagate = False
+LOGGERS = {'qshot': QSHOT_LOGGER}
+
+def getLogger(name, level=0):
+	logger = logging.getLogger(name)
+	if level:
+		logger.setLevel(level)
+	LOGGERS[name] = logger
+	return logger
+register_logger= getLogger
+
+def get_logname(path):
+	"""Qshot/Qvisten hack"""
+	path2 = path.replace('\\','/')
+	if '/qshot' in path2:
+		path2 = 'qshot/'+path2.split('/qshot/')[-1]
+
+	if '/qscripts/' in path2:
+		path2 = 'qscripts/'+path2.split('/qscripts/')[-1]
+	if '/published/' in path2:
+		path2 = 'qload/'+path2.split('/published/')[-1]
+	if '/apps/snapshot/' in path2:
+		path2 = 'qload/snapshot/'+path2.split('/snapshot/')[-1]
+	path2 = path2.split('/site-packages/')[-1]
+	path2 = path2.split('.py')[0]
+	#for thing in ('qscripts','qshot','qload','qrender','qpublish'):
+	#	if thing in path2:
+	#		path2 = path2.split('/%s/' % thing)[-1]
+	#		print '.'+thing+path2.replace('/','.')
+	return path2.replace('/','.')
+getLogName = get_logname
 
 def setLevel(level):
 	QSHOT_LOGGER.setLevel(level)

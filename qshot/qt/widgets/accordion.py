@@ -48,15 +48,15 @@ LOGNAME = qshot.loggers.get_logname(__file__)
 
 
 class AccordionItem(QGroupBox):
-	__debug = qshot.loggers.register_logger(LOGNAME+'.AccordionItem').debug
+	_log = qshot.loggers.register_logger(LOGNAME+'.AccordionItem')
 	_colors = {
 	    'fillHeader': True,
 	}
 
 	clear_selection = pyqtSignal()
 	def __init__( self, accordion, code, title, widget, icon=''):
-		self.__debug('')
 		QGroupBox.__init__( self, accordion )
+		self._log.debug('')
 
 # never mind
 ##		self.setStyleSheet('background-color:yellow')
@@ -212,7 +212,7 @@ class AccordionItem(QGroupBox):
 			event.acceptProposedAction()
 
 	def dropEvent( self, event ):
-		self.__debug('')
+		self._log.debug('')
 		widget = event.source()
 		layout = self.parent().layout()
 		layout.insertWidget( layout.indexOf(self), widget )
@@ -223,7 +223,7 @@ class AccordionItem(QGroupBox):
 
 	def enterEvent( self, event ):
 		if LOGALOT:
-			self.__debug('')
+			self._log.debug('')
 		self.accordionWidget().leaveEvent(event)
 		self.MOUSE_OVER = True
 		self.repaint()
@@ -233,17 +233,17 @@ class AccordionItem(QGroupBox):
 		# check if mouse is still inside widget area
 		if not self.underMouse():
 			if LOGALOT:
-				self.__debug('not under mouse')
+				self._log.debug('not under mouse')
 			self.MOUSE_OVER = False
 			self.repaint()
 			self.accordionWidget().enterEvent(event)
 		else:
 			if LOGALOT:
-				self.__debug('under mouse')
+				self._log.debug('under mouse')
 		event.accept()
 
 	def mouseReleaseEvent( self, event ):
-		self.__debug('')
+		self._log.debug('')
 		if ( self._clicked and self.expandCollapseRect().contains( event.pos() ) ):
 			self.toggleCollapsed()
 			event.accept()
@@ -255,16 +255,16 @@ class AccordionItem(QGroupBox):
 	def __mouseMoveEvent( self, event ):
 		##pos = event.pos()
 		##posX, posY = pos.x(), pos.y()
-		##self.__debug('mouseMoveEvent - x:{0}, y:{1}'.format(event.pos.x(), event.pos.y()))
+		##self._log.debug('mouseMoveEvent - x:{0}, y:{1}'.format(event.pos.x(), event.pos.y()))
 		if self.clearButton.rect().contains(event.pos()):
-			self.__debug('clearButton.rect().contains(event.pos())')
+			self._log.debug('clearButton.rect().contains(event.pos())')
 		super(AccordionItem, self).mouseMoveEvent(event)
 
 	def mouseEvent( self, event ):
 		if self.clearButton.rect().contains(event.pos()):
 			x,y,x2,y2 = self.clearButtonArea()
-			##self.__debug('clearButtonArea: x:%i,y:%i,x2:%i,y2:%i - posX:%i, posX:%i' % (x,y,x2,y2, posX,posY))
-		##self.__debug('mouseEvent: posX:%i, isWithinClickArea:%i' % (x,y,x2,y2, posX,posY, isWithinClickArea))
+			##self._log.debug('clearButtonArea: x:%i,y:%i,x2:%i,y2:%i - posX:%i, posX:%i' % (x,y,x2,y2, posX,posY))
+		##self._log.debug('mouseEvent: posX:%i, isWithinClickArea:%i' % (x,y,x2,y2, posX,posY, isWithinClickArea))
 		super(AccordionItem, self).mouseMoveEvent(event)
 
 
@@ -278,7 +278,7 @@ class AccordionItem(QGroupBox):
 		isWithinDragArea = (posX >=x and posX <= w) and (posY >=y and posY <= h)
 
 		if (event.button() == Qt.LeftButton and isWithinDragArea):
-			self.__debug('dragging')
+			self._log.debug('dragging')
 			# create the pixmap
 			pixmap = QPixmap.grabWidget( self, self.rect() )
 
@@ -298,12 +298,12 @@ class AccordionItem(QGroupBox):
 			event.accept()
 
 		elif self.clearButton.isClicked(event):
-			self.__debug('clearButton clicked; emit clear_selection')
+			self._log.debug('clearButton clicked; emit clear_selection')
 			self.clear_selection.emit()
 
 		elif event.button()==Qt.LeftButton\
 		     and self.expandCollapseRect().contains(event.pos()):
-			self.__debug('expandCollapseRect clicked')
+			self._log.debug('expandCollapseRect clicked')
 			self._clicked = True
 			event.accept()
 
@@ -433,7 +433,7 @@ class AccordionItem(QGroupBox):
 			self.repaint()
 
 	def setCollapsed( self, state = True ):
-		self.__debug(str(state))
+		self._log.debug(str(state))
 		if self._collapsible:
 			accord = self.accordionWidget()
 			accord.setUpdatesEnabled(False)
@@ -470,7 +470,7 @@ class AccordionItem(QGroupBox):
 		self._rolloutStyle = style
 
 	def showMenu( self ):
-		self.__debug('')
+		self._log.debug('')
 		if ( QRect( 0, 0, self.width(), 20 ).contains( self.mapFromGlobal( QCursor.pos() ) ) ):
 			self._accordionWidget.emitItemMenuRequested( self )
 
@@ -478,7 +478,7 @@ class AccordionItem(QGroupBox):
 		return self._rolloutStyle
 
 	def toggleCollapsed( self ):
-		self.__debug('')
+		self._log.debug('')
 		self.setCollapsed( not self.isCollapsed() )
 
 	def widget( self ):
@@ -497,7 +497,7 @@ class AccordionItem(QGroupBox):
 #
 
 class AccordionWidget( QScrollArea ):
-	__debug = qshot.loggers.register_logger(LOGNAME+'.AccordionWidget').debug
+	_log = qshot.loggers.register_logger(LOGNAME+'.AccordionWidget')
 
 	itemCollapsed 		= pyqtSignal(AccordionItem)
 	itemMenuRequested	= pyqtSignal(AccordionItem)

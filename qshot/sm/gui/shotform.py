@@ -20,9 +20,8 @@ import qshot.sm.gui.shotform_scratch as scratch
 import qshot._shameful_hacks as shame
 import qshot.entities.shot.page.shot_actions as shat
 
-
-from qshot.loggers import register_logger, get_logname
-_LOGNAME = get_logname(__file__)
+import qshot.loggers2 as loggers
+_LOGNAME = loggers.get_logname(__file__)
 
 RELOAD = CONFIG.debug['reload_details_scratch']
 AUTO_SAVE = True
@@ -40,14 +39,13 @@ class Details(QtGui.QWidget):
 	_thumbnail_format = '16:9'
 	signal_detailsPageLoaded = QtCore.Signal(list) # 3i93jd QuickScrub
 
-	__info = register_logger(_LOGNAME+'.Details').info
-	__debug = register_logger(_LOGNAME+'.Details').debug
+	_log = loggers.register_logger(_LOGNAME+'.Details')
 
 	_details_config_overides = {}
 	_resized  = QtCore.pyqtSignal()
 
 	def __init__(self, parent, APPX, project, mainPage, standalone=False):
-		self.__debug('')
+		self._log.debug('')
 		self.DICT = self.__dict__
 		super(Details, self).__init__(parent) # reload fail
 		self.project = project
@@ -123,7 +121,7 @@ class Details(QtGui.QWidget):
 	def _setupUi(self):
 		"""Ugly hack - all ui stuff should be moved to Form"""
 		# Note: Details.gui and Form.gui are the same (hacky)
-		self.__debug('Details._setupUi')
+		self._log.debug('Details._setupUi')
 		if self.projectname == 'knerten4':
 			import qshot.sm.gui.ui.shot_form_knerten4_ui as shot_form_ui
 		elif self.projectname in 'kutoppen':
@@ -365,7 +363,7 @@ class Details(QtGui.QWidget):
 
 
 	def load(self, entity, force=False):
-		self.__debug('DetailsTab.load')
+		self._log.debug('DetailsTab.load')
 		# 3i93jd QuickScrub
 		"""Normally, this method is called through
 		       Controller.signal_afterGridSelectionChanged >
@@ -406,9 +404,9 @@ class Details(QtGui.QWidget):
 
 		self.current_entity = entity
 		if entity:
-			self.__info('load entity in Shot Form: '+entity['code'])
+			self._log.info('load entity in Shot Form: '+entity['code'])
 		else:
-			self.__info('No entity to load in Shot Form')
+			self._log.info('No entity to load in Shot Form')
 
 		if UI2 and hasattr(self.gui, 'thumbSucker23'):
 			if entity and entity.get('_thumbnail'):
@@ -416,7 +414,7 @@ class Details(QtGui.QWidget):
 		self.form.loadShotForm([entity])
 
 		if UI2 and hasattr(self.gui, 'gridCombo') and not self._standalone:
-			self.__debug('set gridCombo')
+			self._log.debug('set gridCombo')
 			self.gui.gridCombo.setValue(entity['code'])
 
 		# 3i93jd QuickScrub
@@ -427,7 +425,7 @@ class Details(QtGui.QWidget):
 	def showWebView(self, rows=None):
 		return
 		if UI2:
-			self.__debug('DetailsTab.showWebView')
+			self._log.debug('DetailsTab.showWebView')
 			rows = rows or self.initial_values
 			self.gui.thumbSucker23.hide()
 			self.gui.webView.load(rows)
@@ -456,7 +454,7 @@ class Details(QtGui.QWidget):
 
 
 	def clear(self): # from messy home version. test this!
-		self.__debug('DetailsTab.clear_form')
+		self._log.debug('DetailsTab.clear_form')
 		if hasattr(self.gui, 'webView'):
 			self.gui.webView.setHtml('')
 			self._current_quicktime = None
@@ -495,7 +493,7 @@ class Details(QtGui.QWidget):
 		"""Called from EntityPage._onDataLoaded (when Controller emits
 		``signal_dataLoaded``. Copies the data in mainTab's grid and applies it to
 		entityForm's grid"""
-		self.__info('LOAD ENTITYFORM\'S GRID')
+		self._log.info('LOAD ENTITYFORM\'S GRID')
 		main_grid_data = [x['id'] for x in self.mainPageGrid.sourceData()]
 		this_grid_data = [x['id'] for x in self.formGrid.sourceData()]
 		if not force and main_grid_data == this_grid_data:
@@ -560,7 +558,7 @@ class Details(QtGui.QWidget):
 
 
 	def save(self, widget, value):
-		self.__debug('')
+		self._log.debug('')
 		if self.setting_initial_values:
 			return
 		if RELOAD: reload(scratch) # ok
@@ -660,10 +658,10 @@ DetailsForm = Details # wtf
 
 
 class _FormBase(object):
-	__debug = register_logger(_LOGNAME+'._FormBase').debug
+	__debug = loggers.register_logger(_LOGNAME+'._FormBase').debug
 
 	def __init__(self, daddy, APPX, pconfig):
-		self.__debug('_FormBase.__init__')
+		self._log.debug('_FormBase.__init__')
 		self.daddy = daddy
 		self.app18 = qshot.core.connect_to_app2(self, APPX, 'DetailsForm')
 		self.pconfig = pconfig
@@ -699,8 +697,8 @@ class _FormBase(object):
 
 
 	def loadShotForm(self, sourcedata):
-		self.__debug('_FormBase.loadShotForm')
-		self.__debug('set values on %i sourcedata'%len(sourcedata))
+		self._log.debug('_FormBase.loadShotForm')
+		self._log.debug('set values on %i sourcedata'%len(sourcedata))
 
 		self.set_dirty(False, '_load_form')
 
@@ -752,9 +750,9 @@ class _FormBase(object):
 		if isinstance(widget, QtGui.QRadioButton):
 			return
 		try:
-			self.__debug('set_widget_value %s %s' % (widget.objectName(), value))
+			self._log.debug('set_widget_value %s %s' % (widget.objectName(), value))
 		except UnicodeDecodeError:
-			self.__debug('set_widget_value %s %s' % (widget.objectName(), 'UNICODE'))
+			self._log.debug('set_widget_value %s %s' % (widget.objectName(), 'UNICODE'))
 
 		if details_widgets.SET_STYLESHEET:
 			widget.setStyleSheet('')
@@ -807,9 +805,9 @@ class _FormBase(object):
 		if isinstance(widget, QtGui.QRadioButton):
 			return
 		try:
-			self.__debug('set_widget_value_qtake %s %s' % (widget.objectName(), value))
+			self._log.debug('set_widget_value_qtake %s %s' % (widget.objectName(), value))
 		except UnicodeDecodeError:
-			self.__debug('set_widget_value_qtake %s %s' % (widget.objectName(), 'UNICODE'))
+			self._log.debug('set_widget_value_qtake %s %s' % (widget.objectName(), 'UNICODE'))
 
 		if details_widgets.SET_STYLESHEET:
 			widget.setStyleSheet('')
@@ -849,7 +847,7 @@ class _FormBase(object):
 
 
 	def clear(self, save=False):
-		self.__debug('')
+		self._log.debug('')
 		self.check_for_unsaved_changes()
 		# 'setting_initial_values' cancels set_dirty() while setting values
 		# Make sure you also set this in clear() methods on child classes
@@ -882,7 +880,7 @@ class _FormBase(object):
 				widget.setDirty(False)
 
 	def is_dirty(self, widgets=None):
-		self.__debug('')
+		self._log.debug('')
 		#LOG('')
 		if self.daddy.setting_initial_values:
 			return
@@ -898,7 +896,7 @@ class _FormBase(object):
 		return False
 
 	def isDirty(self, widgets=None):
-		self.__debug('')
+		self._log.debug('')
 		if self.daddy.setting_initial_values:
 			return
 
@@ -912,22 +910,22 @@ class _FormBase(object):
 
 
 	def set_dirty(self, dirty=None, caller=''):
-		#self.__debug('')
+		#self._log.debug('')
 		if dirty is None:
 			dirty = self.is_dirty()
 
-		self.__debug('set_dirty %s caller: %s' % (dirty, caller))
+		self._log.debug('set_dirty %s caller: %s' % (dirty, caller))
 ##		if dirty:
 ##		self.app18.gui.hidePopupThing()
 
 
 	def check_for_unsaved_changes(self):
-		self.__debug('')
+		self._log.debug('')
 		if not AUTO_SAVE and self.dirty:
 			#projectss = ['project','projects'][
 			message = ('You have made changes to the previously selected item(s).\n'
 				       'Do you want to save them first?')
-			#self.__debug(message)
+			#self._log.debug(message)
 			reply = QtGui.QMessageBox.question(self.daddy.parent(),
 				                    'Unsaved changes', message,
 				                    QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
@@ -950,7 +948,7 @@ class _FormBase(object):
 
 
 	def show_help(self, force):
-		self.__debug('')
+		self._log.debug('')
 		from qshot.qt.gpl.message import PopupMessageWidget
 
 		HELP = {}
@@ -996,7 +994,7 @@ class _FormBase(object):
 
 
 class Form(_FormBase):
-	__debug = register_logger(_LOGNAME+'.Form').debug
+	__debug = loggers.register_logger(_LOGNAME+'.Form').debug
 
 	def _setupUi(self):
 		# Do this in ui to toggle sides:
@@ -1163,7 +1161,7 @@ class Form(_FormBase):
 
 	# obfuscate fails here
 	def _connect_editSignal_to_setDirty(self, DADDY):
-		self.__debug('Connect edited signals on widgets to self.set_dirty')
+		self._log.debug('Connect edited signals on widgets to self.set_dirty')
 		shame._obfuscate_ShotDetails__connect_editSignal_to_setDirty(self, DADDY)
 		# This has been removed in 2.6.6 - I think
 		"""
@@ -1257,7 +1255,7 @@ class Form(_FormBase):
 		"""Called when ``looseFocus`` is emitted by the EditWidgets.
 		This fires off ``save``."""
 		key = widget.objectName()[2:]
-		self.__debug(key)
+		self._log.debug(key)
 ##		if key in ('sm_puppet', 'sm_prop_anim'):
 ##			print 'FOCUS LOST ON TAG WIDGET'
 

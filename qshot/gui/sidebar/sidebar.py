@@ -142,8 +142,7 @@ class SideBarGui(object):
 		##		                    .replace('qshot.gui.','')\
 		##		                    .replace('qshot.entities.','')
 		if kwargs.get('boxSuper')=='ListFilterBox':
-			##if qshot.DEV:
-			##	boxTitle = 'ListFilterBox:'+str(boxClass)
+			self._log.info("Build '%s' box (ListFilterBox - %s)" % (boxCode, boxClass))
 			box = boxClass(self.DADDY, what=boxCode,
 			               objectName = kwargs['objectName'],
 			               values = kwargs.get('values'),
@@ -154,6 +153,7 @@ class SideBarGui(object):
 			               appPrefsPassToBox = boxPrefs)
 
 		else:
+			self._log.info("Build '%s' box (Box2 - %s)" % (boxCode, boxClass))
 			box = boxClass(self.DADDY,
 			               name = self.DADDY.objectName()+'/'+boxCode,
 			               objectName2018 = self.DADDY.objectName()+'/'+boxCode,

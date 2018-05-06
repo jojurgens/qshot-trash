@@ -16,7 +16,7 @@ class LazyWidget(__LazyWidgetBase):
 
 	def __init__(self, parent, build_method, tabName_tabLabel=''):#, widget_class_, **build_arguments):
 		super(LazyWidget, self).__init__(parent)
-		self._log.debug('')
+		self._log.nag('Init LazyWidget - build_method:%s, name: %s' % (build_method, tabName_tabLabel))
 		self._built = False
 		self._build_method = build_method
 		self._tabName_tabLabel = tabName_tabLabel
@@ -94,7 +94,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 
 	def __init__(self, parent, APPX, SUBTAB_ARGS, HACK_SHIT_daddy_Page=None,
 	             tabConfig=None, side='bottom', **kwargs):
-		self.__log.debug('')
+		self.__log.nag('')
 
 		import qshot.gui.pages.entity_page as p
 		typecheck(APPX, qshot.core.Application, True)
@@ -219,7 +219,8 @@ class EntityTabWidget(__EntityTabWidgetBase):
 	def addLazyTab(self, class_, tabname, label, icon, trf_pageType='', **kwargs):
 		if not trf_pageType:
 			return
-		self.__log.debug('%s %s' % (class_, tabname))
+		self.__log.debug("%s tabname:'%s'" % (class_, tabname))
+		#self.__log.debug("%s tabname:'%s'" % (str(class_).split("'")[1], tabname))
 		if not tabname.startswith(TABNAMES.prefix):
 			warnings.warn('tabname prefix: %s on %s' % (tabname, class_))
 		# ---------------------------------------------------------------------

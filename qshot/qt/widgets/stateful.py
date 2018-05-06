@@ -20,12 +20,12 @@ from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 
 class StatefulWidget(object):
-	__debug   = qshot.loggers.register_logger(_LOGNAME+'.StatefulWidget').debug
+	_log   = qshot.loggers.register_logger(_LOGNAME+'.StatefulWidget')
 	_STATEFUL_WIDGETS = []
 	_lazyInit = False
 
 	def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
-		self.__debug(_WIDGETNAMEX)
+		self._log.nag(_WIDGETNAMEX)
 		self.DICT = self.__dict__
 
 		if not hasattr(self, 'config_page'):
@@ -82,7 +82,7 @@ class StatefulWidget(object):
 
 
 	def applySettings(self):
-		self.__debug('')
+		self._log.debug('')
 		if self._settingsApplied:
 			# Dont apply settings over and over again -it resets the layout
 			# when going back to a previously shown page
@@ -181,8 +181,7 @@ class _SplitterWithCustomHandle(QtGui.QSplitter):
 		return SplitterHandle(self.orientation(), self)
 
 class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
-##	_instances = []
-	__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
+	_log   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle')
 	_lazyInit = True
 
 	def __init__(self, parent, _WIDGETNAMEX='', stretchFactor=None,
@@ -332,7 +331,7 @@ class StatefulFrame(QtGui.QFrame, StatefulWidget):
 ##		StatefulWidget.__init__(self, parent, _WIDGETNAMEX, config_page)
 ##
 ##	def showEvent(self, event):
-##		self.__debug('SHOWEVENT '+str(self))
+##		self._log.debug('SHOWEVENT '+str(self))
 ##		self._settings_apply()
 ##		super(StatefulFrame, self).showEvent(event)
 
@@ -346,13 +345,13 @@ class StatefulScrollArea(QtGui.QScrollArea, StatefulWidget):
 ##		StatefulWidget.__init__(self, parent, _WIDGETNAMEX, config_page)
 ##
 ##	def showEvent(self, event):
-##		self.__debug('SHOWEVENT '+str(self))
+##		self._log.debug('SHOWEVENT '+str(self))
 ##		#self._settings_apply()
 ##		super(StatefulScrollArea, self).showEvent(event)
 
 import qshot.core
 class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
-	__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
+	_log   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle')
 
 	def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
 		QtGui.QTabWidget.__init__(self, parent)
@@ -377,7 +376,7 @@ class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
 			self.preferences2018['currentIndex'] = index
 
 	def showEvent(self, event):
-		self.__debug('SHOWEVENT '+str(self))
+		self._log.debug('SHOWEVENT '+str(self))
 		if not self._settingsApplied:
 			self.applySettings2018()
 		super(StatefulTabWidget, self).showEvent(event)

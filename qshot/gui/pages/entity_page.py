@@ -24,8 +24,9 @@ import entity_page_gui as entity_page_gui
 import entity_grid_save_refactor
 
 import qshot.loggers as _loggers
+import qshot._timing as _timing
 _LOGNAME = _loggers.get_logname(__file__)
-_time_load = _loggers._time_load
+_time_load = _timing._time_load
 
 class LoadObject(object):
 	def __init__(self,
@@ -55,7 +56,7 @@ class LoadObject(object):
 
 
 class LoadManager(object):
-	__log    = _loggers.register_logger(_LOGNAME+'.LoadManager')
+	_log    = _loggers.register_logger(_LOGNAME+'.LoadManager')
 	_loadlog = _loggers.LOADLOG
 	LOADS = {}
 
@@ -76,7 +77,7 @@ class LoadManager(object):
 		return self.page.pageGrid.LOADER
 
 	def megaLoad(self, *args, **kwargs):
-		self._loadlog("%s.megaLoad()" % (self.__class__.__name__))
+		self._loadlog.debug("megaLoad()")
 		h = self.page.pageGrid.VIEW.header()
 		h.setStyleSheet('color:grey')
 		self.loadId = time.time()
@@ -103,7 +104,7 @@ class LoadManager(object):
 	def loadManagerLoad(self, filters=None, clear=True, force=False, inject=None,
 	                    caller='', LOAD_ID=None, MEGALOAD=None, load_secret='',
 	                    select_rows=None, **swallow):
-		self._loadlog("%s.load() - caller: %s" % (self.__class__.__name__, caller))
+		self._loadlog.debug("loadManagerLoad() - caller: %s" % caller)
 		caller += 'megaLoad > '
 		if LOAD_ID:
 			print Exception('LOAD_ID')
@@ -139,9 +140,11 @@ class LoadManager(object):
 		                 select_rows=select_rows,
 		                 limit = self.pageConfig.loadRowLimit)
 		self.page.widget.setCursor(Qt.ArrowCursor)
-		self._loadlog(self.__class__.__name__+".load() done")
+		self._loadlog.debug(self.__class__.__name__+".load() done")
 
 	def _doLoadGrid(self, *args, **kwargs):
+		msg = "_doLoadGrid() - caller: %s" % (kwargs.get('caller'))
+		self._loadlog.debug(msg)
 		self.page.pageGrid.LOADER.load17(*args, **kwargs)
 
 	def managerReload(self, caller='', load_secret='',
@@ -170,14 +173,14 @@ class LoadManager(object):
 		self.page.afterGridSelectionChangedSlot(rows)
 
 	def loadSubtabs(self, rows):
-		self._loadlog('call load on subtabs')
+		self._loadlog.debug('call load on subtabs')
 		if not rows:
-			self._loadlog('call clear on subtabs')
+			self._loadlog.debug('call clear on subtabs')
 			self.page.sub_tabs.clearTabs()
 			return
 
 		if 'sourcedata' in rows[0]:
-			self._loadlog('Cancel load on subtabs - no rows')
+			self._loadlog.debug('Cancel load on subtabs - no rows')
 			rows = [r.sourcedata for r in rows]
 
 		if not self.page.GUI.isSubTab() and self.page.sub_tabs:
@@ -213,11 +216,11 @@ class LoadManager(object):
 		# TODO: Better testing of whether it's visible (not working w subtabs)
 		noteApp = self.page.noteApp()
 		if noteApp:
-			self.__log.debug('call load on NotePanel')
+			self._log.debug('call load on NotePanel')
 			if sourcedata:
 				noteApp.set_context(sourcedata)
 			else:
-				self.__log.debug('Clear NoteApp context')
+				self._log.debug('Clear NoteApp context')
 				self.page.noteApp().clear_context()
 
 	def loadWhatever(self, sourcedata):
@@ -256,7 +259,7 @@ _DEFAULT_CLASSES = {
 }
 
 class EntityPage(object):
-	__log = _loggers.register_logger(_LOGNAME+'.EntityPage')
+	#_log = _loggers.register_logger(_LOGNAME+'.EntityPage') # not here, man
 	_loadlog = _loggers.LOADLOG
 
 	_loadManagerClass = LoadManager
@@ -291,7 +294,7 @@ class EntityPage(object):
 	#        'defaultGrouping': 'category'
 	#    }
 	#}
-	__log = _loggers.register_logger(_LOGNAME+'.EntityPage')
+	#_log = _loggers.register_logger(_LOGNAME+'.EntityPage') # fuck no
 
 	# Refactor Page.__init__ @934034
 	def __init__(self, parent, APPX, project,
@@ -339,8 +342,7 @@ class EntityPage(object):
 		         if k not in ('self','parent','APPX','project','app_id','config_page',
 		                      'gridConfig','subTab',   'initialView','parentPage','objectName2018'))
 		tm = time.time()
-		self.__log.debug('-----------------------------------------')
-		self.__log.info('%s.__init__()' % self.__class__.__name__)
+		self._log.debug('EntityPage init')
 		self.DICT = self.__dict__
 
 		# We register each page as widgets in the app, even though they're not
@@ -466,7 +468,7 @@ class EntityPage(object):
 	def __signal(self): pass
 
 	def _init_slots_after_build(self):
-		self.__log.debug('')
+		self._log.debug('')
 		# connect to contextMenu signal on view
 
 		if self.pageGrid:
@@ -557,7 +559,7 @@ class EntityPage(object):
 
 		# Receiving sourceData from Grid, which is just list, not queryresult.
 		# Need to use queryResult
-		self._loadlog('')
+		self._loadlog.debug('')
 
 		self.loadManager.onControllerLoaded(sourceData)
 		if self.GUI.hasMainTabs():
@@ -573,7 +575,7 @@ class EntityPage(object):
 
 	def clearSubtabs(self):
 		# this only affects bottom subtabs, or what?
-		self.__log.debug('')
+		self._log.debug('')
 		if self.GUI.sub_tabs:
 			self.GUI.sub_tabs.clearTabs()
 		if self.GUI.detailsTabActive() and self.gui.isMainTab():
@@ -596,8 +598,8 @@ class EntityPage(object):
 
 
 	def getPageFilters(self, caller='?'):
-		self.__log.debug('')
-		self._loadlog('EntityPage.getPageFilters')
+		self._log.debug('')
+		self._loadlog.debug('EntityPage.getPageFilters')
 		caller += '/EntityPage.getPageFilters'
 		if self.sidebar:
 			return self.sidebar.getSidebarFilters(caller)
@@ -607,7 +609,7 @@ class EntityPage(object):
 
 	def hasFilters(self):
 		"""Returns True if either SideBar or ToolBar has filters"""
-		self._loadlog('EntityPage.hasFilters')
+		self._loadlog.debug('EntityPage.hasFilters')
 		if self.sidebar:
 			return self.sidebar.getSidebarFilters('Page.hasFilters')
 		elif hasattr(self.toolBar, 'get_filters'):
@@ -629,7 +631,7 @@ class EntityPage(object):
 			text = '%i/%s %ss' % (count_selected, count_all, what)
 		else:
 			text = '%i %ss' % (count_all, what)
-		self.__log.debug('Got info in {0:.3f} sec: {1}'.format(time.time()-tm, text))
+		self._log.debug('Got info in {0:.3f} sec: {1}'.format(time.time()-tm, text))
 
 		return text
 
@@ -660,7 +662,7 @@ class EntityPage(object):
 
 	def clear(self):
 		'''Tells the ViewManager to clear all views belonging to page'''
-		self.__log.debug('')
+		self._log.debug('')
 
 		if not self._internal['built']:
 			return
@@ -695,7 +697,7 @@ class EntityPage(object):
 		else:
 			ids = [e['id'] for e in entities]
 
-		self.__log.debug('selectRows: %s'%ids)
+		self._log.debug('selectRows: %s'%ids)
 		indexes = []
 		view = self.pageGrid.view()
 		for index in view.getRows(indexes=True):
@@ -715,7 +717,7 @@ class EntityPage(object):
 
 
 	def selectedEntities(self, quiet=True): # refactored version, ugly one in Page
-		self.__log.nag('')
+		self._log.nag('')
 		tm = ttm()
 		if not self.ENTITY_LIST2:
 			if quiet:
@@ -726,7 +728,7 @@ class EntityPage(object):
 			return []
 
 		rows = self.pageGrid.view2().getSelected() # something selected signal
-		self.__log.nag('got selection in %s sec' % (ttm()-tm))
+		self._log.nag('got selection in %s sec' % (ttm()-tm))
 		return [row.sourcedata for row in rows]
 	get_selected_entities = selectedEntities
 
@@ -786,7 +788,7 @@ class EntityPage(object):
 
 
 	def onDoubleClicked(self, view, index):
-		self.__log.debug('%i/%i' % (index.row(),index.column()))
+		self._log.debug('%i/%i' % (index.row(),index.column()))
 		if not index.isValid():
 			# The index may be invalid if page has reloaded in the meantime
 			return
@@ -816,8 +818,8 @@ class EntityPage(object):
 
 
 	def _on_sidebar_filters_changed(self, caller=''):
-		#self.__log.info('_on_sidebar_filters_changed (caller: %s)'%caller)
-		self._loadlog("%s page _on_sidebar_filters_changed() - caller: %s" \
+		#self._log.info('_on_sidebar_filters_changed (caller: %s)'%caller)
+		self._loadlog.debug("%s page _on_sidebar_filters_changed() - caller: %s" \
 				      % (self.page_type, caller))
 		caller += '/_on_sidebar_filters_changed'
 		if self.config_page.is_subtab:
@@ -840,7 +842,7 @@ class EntityPage(object):
 		# at some point in the last 3 years, so try to disable this
 		##if self.page_type in ('Take','Version','Movie')\
 		##   and not self.sidebar.hasFilters():
-		##	self._loadlog('no filters - clear grid')
+		##	self._loadlog.debug('no filters - clear grid')
 		##	self.clear()
 		##	return
 
@@ -856,7 +858,7 @@ class EntityPage(object):
 
 		if not filters or self.empty_filters(filters):
 			#raise Exception('yeah okay, so that happened')
-			self._loadlog('clear page')
+			self._loadlog.debug('clear page')
 			self.clear()
 		else:
 			self.app18.gui.setBusyCursor(3000)
@@ -879,7 +881,7 @@ class EntityPage(object):
 
 
 	def _on_show_contextmenu(self, menu):
-		self.__log.debug('')
+		self._log.debug('')
 
 		if hasattr(menu, 'signal_set_task_value'):
 			menu.signal_set_task_value.connect(
@@ -923,7 +925,7 @@ class EntityPage(object):
 		"""
 		Called when Controller.signal_afterGridSelectionChanged is emitted.
 		Loads the DetailsTab if required, The same signal is picked up by MainWindow"""
-		self.__log.info('afterGridSelectionChanged start')
+		self._log.info('afterGridSelectionChanged start')
 		sourceRows = gridSelectionData['selectedRowsData']
 		if not sourceRows and hasattr(self, 'PARENT_DETAILS_PAGE'):
 			self.PARENT_DETAILS_PAGE.clear()
@@ -936,7 +938,7 @@ class EntityPage(object):
 			# should do this in _after_grid_selection_changed()
 			# if details loading loads more data from db
 			# should do this in _after_grid_selection_changed() if details loading loads more data from db
-			self.__log.debug('load form')
+			self._log.debug('load form')
 			qshot.RAISE_HELL('load form')
 			if not hasattr(self, 'PARENT_DETAILS_PAGE'):
 				warnings.warn('Page.GUI.isFormTab > PARENT_DETAILS_PAGE not set')
@@ -951,7 +953,7 @@ class EntityPage(object):
 			self.loadManager.loadSubtabs(sourceRows)
 
 		self.widget.signal_view_selection_changed_DATA.emit(self, view, items)
-		self.__log.info('afterGridSelectionChanged done')
+		self._log.info('afterGridSelectionChanged done')
 
 
 	def set_load_id(self, selectedEntities):
@@ -1018,7 +1020,7 @@ class EntityPage(object):
 	def _on_received_drop(self, view, cell, dropped):
 		"""Signalled fom view (receivedDropShit);  Page.addImage()
 		Overidden by Gallery page to add images to gallery."""
-		self.__log.debug('')
+		self._log.debug('')
 		import qshot._compat.qgrid_dragdrop
 		qshot._compat.qgrid_dragdrop.entityPage_receiveDrop(self, view, cell, dropped)
 
@@ -1033,7 +1035,7 @@ class EntityPage(object):
 
 		If a page is supposed to load data after having been built, that is done from here.
 		"""
-		self.__log.debug('')
+		self._log.debug('')
 		if not self.widget.children():
 			tm = ttm()
 			self.buildPage(subtabNameHack=False)
@@ -1057,7 +1059,7 @@ class EntityPage(object):
 			initial_load_ok = False
 
 		if initial_load_ok:
-			self._loadlog('Do initial load')
+			self._loadlog.debug('Do initial load')
 			self.widget.setCursor(Qt.BusyCursor)
 			QtCore.QTimer.singleShot(5000, lambda: self.widget.setCursor(Qt.ArrowCursor))
 
@@ -1089,7 +1091,7 @@ class EntityPage(object):
 
 	def _initialLoad(self, force=False):
 		"""Called by _after_page_selected() and by MainWindow._afterShow()"""
-		self._loadlog('EntityPage._initialLoad')
+		self._loadlog.debug('EntityPage._initialLoad')
 		if force or self.config_page['auto_load']:
 			self.megaLoadFromPage(None, caller='_initialLoad>')
 			self.config_page['auto_load'] = -1
@@ -1099,11 +1101,11 @@ class EntityPage(object):
 			self.config_page['auto_load'] = -1
 
 	def _toggle_views(self, which):
-		self.__log.debug('')
+		self._log.debug('')
 		if not self.widget.isVisible():
-			self.__log.debug('cancelled; page not visible')
+			self._log.debug('cancelled; page not visible')
 		else:
-			self.__log.debug('call controller.views.setLayout')
+			self._log.debug('call controller.views.setLayout')
 			self.pageGrid.views.setLayout(which)
 
 	#---------------------------------------------------------------------------
@@ -1157,7 +1159,7 @@ class EntityPage(object):
 		raise NotImplementedError('signal_from_subtab_2019')
 
 	def _command_delegator(self, what, args):
-		self.__log.debug(what)
+		self._log.debug(what)
 		if 'tm' in args:
 			print '_command_delegator {0:.3f} sec: {1}, {2}'.format(time.time()-tm, what, args)
 
@@ -1281,7 +1283,7 @@ class EntityPage(object):
 
 
 	def addImage(self, operation, paths=None): # perhaps move to app
-		self.__log.info(u"EntityPage.addImage(what='%s', paths=%s)" % (operation, operation))
+		self._log.info(u"EntityPage.addImage(what='%s', paths=%s)" % (operation, operation))
 		selected = self.view2().getSelected() or [None]
 
 		if operation in ('thumbnail_screengrab', ):
@@ -1314,7 +1316,7 @@ class EntityPage(object):
 			self._on_received_drop(None, selected[0], paths)
 
 	def cmd_thumbnail_command(self, operation):
-		self.__log.debug(u"EntityPage.cmd_thumbnail_command(what='%s')" % operation)
+		self._log.debug(u"EntityPage.cmd_thumbnail_command(what='%s')" % operation)
 		entities = self.selectedEntities()
 		try:
 			self.app18.thumbnail_command(operation, entities)
@@ -1325,7 +1327,7 @@ class EntityPage(object):
 
 
 	def cmd_open_dir(self, paths='', use_view_under_mouse=False):
-		self.__log.debug(u"EntityPage.cmd_open_dir(paths=%s)" % paths)
+		self._log.debug(u"EntityPage.cmd_open_dir(paths=%s)" % paths)
 		if self.page_type=='Asset':
 			self._command_delegator('open_dir_2018', {})
 			return
@@ -1352,7 +1354,7 @@ class EntityPage(object):
 
 
 	def cmd_create(self):
-		self.__log.debug('')
+		self._log.debug('')
 		def after_save(records):
 			new_ids = [r['id'] for r in records]
 			# Just reloading won't work in some cases, so make a new filter whereby we
@@ -1383,7 +1385,7 @@ class EntityPage(object):
 
 
 	def set_focus_searchfield(self):
-		self.__log.debug('')
+		self._log.debug('')
 		self.GUI.page_layout.sidebarParent.search_lineedit_UGLY.setFocus()
 
 	selectedEntities = get_selected_entities

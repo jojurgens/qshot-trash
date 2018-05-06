@@ -17,6 +17,7 @@ import qshot.icons2 as _qicons
 # import qshot._config as _config - circular import
 from . import step as cnf_step # circular import
 import qshot.loggers as _loggers
+import qshot._timing as _timing
 from qshot.configg.step_status_config import STEP_STATUS_CONFIG, get_step_icon, STATUS_CODES_NAMES
 
 NEW_STYLE_STATUSES = False
@@ -471,9 +472,9 @@ def get_status_color(status, projectname=''):
 STATUSES =  GALLERY_STATUSES =  STEPS = STEPS3 = None
 tm = time.time()
 STATUSES = Statuses()
-tm = _loggers._time_load('  config_tasks.STATUSES', tm)
+tm = _timing._time_load('  config_tasks.STATUSES', tm)
 GALLERY_STATUSES = GalleryStatuses()
-tm = _loggers._time_load('  config_tasks.GALLERY_STATUSES', tm)
+tm = _timing._time_load('  config_tasks.GALLERY_STATUSES', tm)
 
 
 

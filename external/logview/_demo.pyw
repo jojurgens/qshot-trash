@@ -2,7 +2,7 @@ import os, sys, time
 import logging
 import qshot
 from qshot.qt import QtGui, QtGui
-QtGui.DARKSCHEME = False
+QtGui.DARKSCHEME = True
 from logview3 import * # linux fail (pyw)
 
 os.environ['LOGME'] = '1'
@@ -21,9 +21,10 @@ ROOT_LOGGER.addHandler(SOCKET_HANDLER)
 ROOT_LOGGER.setLevel(logging.DEBUG)
 
 logging.getLogger('pyqode').setLevel(666)
+logging.getLogger('qshot.qgrid2').setLevel(666)
 
-
-def applyDarkScheme(window, qapp):
+def _applyShotgunScheme(window, qapp):
+	# https://github.com/shotgunsoftware/tk-core/blob/master/python/tank/platform/qt/toolkit_std_dark.css
 	import qshot.qt.darkscheme as scheme
 	scheme.applyScheme(window)
 	import qshot.configg.colors.dark as darkcss
@@ -70,11 +71,13 @@ if __name__=='__main__':
 	window = MainWindow()
 	window.resize(900, 600)
 	if QtGui.DARKSCHEME:
-		applyDarkScheme(window, qapp)
+		#_applyShotgunScheme(window, qapp)
+		import qshot.qt.style as style
+		style.applyStyle(window, 'dark')
 
 	window.show()
 	# Allow the system some time to start listening
-	time.sleep(1)
+	#time.sleep(1)
 
 	#from qshot.loggers2 import createLogger
 	#from qshot.loggers import register_logger

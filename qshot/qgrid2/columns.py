@@ -28,6 +28,7 @@ from qshot.lib.dicts import DictMixin
 
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
+CRAZY_LOGGING = False # CRAZY_LOGGING
 
 
 class ColumnArgs(sdict):
@@ -641,7 +642,7 @@ class ColumnList(DictMixin):
 
 
 	def getColumnNames(self, hidden=True):
-		if loggers.LOGLEVEL <= loggers.NAG2: self._log.nag2('')
+		if CRAZY_LOGGING: self._log.nag2('')
 
 		if hidden:
 			names = [c['name'] for c in self]
@@ -658,7 +659,7 @@ class ColumnList(DictMixin):
 
 
 	def get(self, x, default=qshot.NULL):#, default=-1):
-		#if loggers.LOGLEVEL <= loggers.NAG2: self._log.nag2(x)
+		#if CRAZY_LOGGING: self._log.nag2(x)
 		if isinstance(x, QtCore.QModelIndex):
 			num = x.column()
 		elif isinstance(x, int):
@@ -696,14 +697,14 @@ class ColumnList(DictMixin):
 
 
 	def getColName(self, colNum):
-		if loggers.LOGLEVEL <= loggers.NAG2: self._log.debug('')
+		if CRAZY_LOGGING: self._log.debug('')
 		if not isinstance(colNum, int):
 			raise TypeError('Expected int, got %s' % str(type(colNum)).split("'")[1])
 		return self.getColumnNames()[colNum]
 
 
 	def getColNum(self, colName, errors='strict'):
-		if loggers.LOGLEVEL <= loggers.NAG2: self._log.nag2(colName)
+		if CRAZY_LOGGING: self._log.nag2(colName)
 		if not isinstance(colName, basestring):
 			raise TypeError('Expected string, got %s' % str(type(colName)).split("'")[1])
 		for i, name in enumerate(self.getColumnNames()):

@@ -7,7 +7,8 @@ from _qshot_bootstrap import SPLASHSCREEN
 
 
 SPLASHSCREEN.showMessage('Loading qshot.qgrid')
-import qshot.loggers as loggers
+import qshot._timing as _timing
+import qshot.loggers2 as loggers
 _LOGNAME = loggers.get_logname(__file__)
 import qshot.config as CONFIG
 import qshot.configg.gui as config_gui
@@ -15,7 +16,7 @@ import qshot.configg.gui as config_gui
 SPLASHSCREEN.showMessage('qshot.gui.pages.entity_page')
 tm = time.time()
 import qshot.gui.pages.entity_page as entity_page
-tm = loggers._time_load('entity_page', tm)
+tm = _timing._time_load('entity_page', tm)
 import qshot.config as CONFIG
 
 class PageManager(QtGui.QWidget):
@@ -43,11 +44,7 @@ class PageManager(QtGui.QWidget):
 	         'Movie':{},
 	         'Render':{},
 	         qshot.constants.GALLERY:{}}
-
 	pageSets = dict((x, []) for x in pages.keys())
-
-	__debug = loggers.make_logger(_LOGNAME)
-	__debug2 = loggers.make_logger(_LOGNAME, 2)
 
 	signal_go_to_project          = QtCore.pyqtSignal(object, bool)
 	signal_command                = QtCore.pyqtSignal(str, dict)
@@ -60,10 +57,11 @@ class PageManager(QtGui.QWidget):
 	signal_gridSelectionChanged = QtCore.Signal(object)
 	signal_afterGridSelectionChanged = QtCore.Signal(object)
 
+	_log = loggers.getLogger('qshot.BUILD.PageManager')
 
 	def __init__(self, parent, APPX):
 		super(PageManager, self).__init__(parent)
-		self.__debug('')
+		self._log.info('init PageManager')
 		self.DICT = self.__dict__
 
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'PageManager')
@@ -82,37 +80,42 @@ class PageManager(QtGui.QWidget):
 		self.widget = self
 
 
-	def add_page(self, project, etype, build=True, select_initial_entity=None):
-		self.__debug('')
+	def add_page(self, project, etype, select_initial_entity=True):
+		self._log.info('Start creating page %s/%s' % (project['code'], etype))
 		if isinstance(project, basestring):
 			raise TypeError('project')
-		self.__debug('')
 		self.stackedLayout.setCurrentWidget(self.emptyWidget)
 
 		# single pages (top bar, not project specific)
 		if etype in self.pages['standalone_pages']:
 			#if etype=='Project':
+			self._log.debug('Call add_entity_page() to build standalone page')
 			page = self.pages[etype] = \
 			    self.add_entity_page(etype, CONFIG.default_projects['NO_PROJECT'])
 		else:
 			if etype=='emptyWidget':
+				self._log.debug('empty widget - abort')
 				return
 			if project['code'] in self.pages[etype]:
 				raise Exception('page already added')
 
+			self._log.debug('Call add_entity_page() to build project page')
 			page = self.add_entity_page(etype, project=project,
 			                            select_initial_entity=select_initial_entity)
 			self.pages[etype][project['code']] = page
 
 		if qshot.config.debug2.PAGESET_TEST and etype != 'Help':#and not page.gui.isSubTab():
+			self._log.debug('Create PageSet')
 			pageSet = PageSet(self.widget, page, etype, project)
 			self.pageSets[etype].append(pageSet)
 			pageSet.addFirstTab(page.widget, ' %ss ' % etype.capitalize())
 			self.stackedLayout.addWidget(pageSet)
+			self._log.nag('Add page %s to pageSet %s' % (page, pageSet))
 			page.PAGESET_HACK = pageSet
 			pageSet.tabAdded.connect(lambda *x: self._addPageTabThingy(*x))
 			self.stackedLayout.addWidget(pageSet)
 		else:
+			self._log.debug('Add standalone page to stackedLayout')
 			try:
 				self.stackedLayout.addWidget(page.widget)
 			except:
@@ -126,7 +129,7 @@ class PageManager(QtGui.QWidget):
 
 
 	def _connect_slots(self, page):
-		self.__debug('')
+		self._log.nag('')
 
 		# `signal_command` will be passed on to `MainWindow._command_delegator()`
 		page.widget.signal_command.connect(lambda *x: self.signal_command.emit(*x))
@@ -160,9 +163,9 @@ class PageManager(QtGui.QWidget):
 
 	def emit_signal(self, name, signal, *args):
 		try:
-			self.__debug(u'EMIT %s(*%s)' % (name, str(args)[:200]))
+			self._log.debug(u'EMIT %s(*%s)' % (name, str(args)[:200]))
 		except:
-			self.__debug(u'EMIT %s' % name)
+			self._log.debug(u'EMIT %s' % name)
 		signal.emit(*args)
 
 
@@ -181,7 +184,8 @@ class PageManager(QtGui.QWidget):
 		page._initialLoad()
 
 	def add_entity_page(self, entity_type, project=None, pageNumber=0, **kwargs):
-		self.__debug(entity_type)
+		tm = time.time()
+		self._log.debug('Build %s page' % entity_type)
 		if isinstance(project, basestring):
 			raise TypeError('project')
 		if entity_type=='Help':
@@ -223,14 +227,14 @@ class PageManager(QtGui.QWidget):
 ##			}
 			args.update(kwargs)
 			page = page_module.Page(self.gui.centralwidget, self.appx, **args)
-		self.__debug('add_entity_page done')
+		self._log.debug('Built {0} page in {1:.2f}'.format(entity_type, time.time()-tm))
 		assert isinstance(page, entity_page.EntityPage)
 		return page
 
 	def setPageXXX(self, project, page_type, after_switch_args=None,
 	             add_to_history=True, clear=False, select_initial_entity=None,
 	             caller='', newStyleCustomPage2017=False):
-		self.__debug('')
+		self._log.info('Set page %s/%s - caller: %s' % (project['code'], page_type, caller))
 		if newStyleCustomPage2017:
 			# This method is an ugly mess, so as a start, we will try to implement a
 			# better way of doing standalone one-off pages that are showsn in the
@@ -244,8 +248,7 @@ class PageManager(QtGui.QWidget):
 			# Just set type to Shot if we're switching from a sm to a 3d project
 			page_type = 'Shot'
 
-		self.__debug('')
-
+##		self._log.debug('')
 		previous_page = self.currentPage()
 		standalone_pages = self.pages['standalone_pages']
 		previous_pagetype = getattr(previous_page, 'page_type', None)
@@ -266,6 +269,7 @@ class PageManager(QtGui.QWidget):
 			return False
 
 		if _pageAlreadySelected():
+			self._log.debug('Page %s/%s already selected' %  (project['code'], page_type))
 			if after_switch_args:
 				headerWidget = self.parent().parent().gui#.widget
 				headerWidget.setActive(False)
@@ -279,28 +283,28 @@ class PageManager(QtGui.QWidget):
 				self.window().gui._update_projectbutton(project)
 			# dont try to load page if it is already selected
 			if previous_pagetype=='Task' and page_type=='MyTasks':# blahhrgggh - probably redundant
-				self.__debug('same page 0')
+				self._log.debug('same page 0')
 				return previous_page
 			if previous_pagetype in standalone_pages:
 				if previous_pagetype == page_type:
-					self.__debug('same page 1')
+					self._log.debug('same page 1')
 					return previous_page
 			elif page_type not in standalone_pages\
 		         and (previous_pagetype, previous_page.projectname) == (page_type, project['code']):
-				self.__debug('same page 2')
+				self._log.debug('same page 2')
 				return previous_page
 			else:
-				self.__debug('Previous page is emptyWidget')
+				self._log.debug('Previous page is emptyWidget')
 
 		# hack for library projects that should only have asset page
 		if project and project['code'] in ('All', 'qvisten_assets', 'qvisten_characters',
 		                                   'assetlib', 'assetlib_demo', 'mayarigs')\
 		   and page_type not in standalone_pages:
-			self.__debug('HACK: only show Asset page on AssetLib')
+			self._log.debug('HACK: only show Asset page on AssetLib')
 			page_type = 'Asset'
 		self.signal_set_window_title.emit('')
 
-# Danger Zone - NOte pag emay crash
+# Danger Zone - Note page may crash
 ##		if page_type in ('Note','MyTasks'):
 ##			# When debugging the note page, destroy the last one that was built
 ##			# and build a new one each time
@@ -405,7 +409,7 @@ class PageManager(QtGui.QWidget):
 		return page
 
 	def currentPage(self):
-		self.__debug2('')
+		self._log.nag('')
 		if qshot.config.debug2.PAGESET_TEST:
 			try:
 				widget = self.stackedLayout.currentWidget().currentWidget()
@@ -421,9 +425,9 @@ class PageManager(QtGui.QWidget):
 	# ugly hack party
 	def _on_page_selected(self, name):
 		'''self.setPage(name) > StackedLayout.setPage(name) > StackedLayout.page_selected.emit(name)> here'''
-		self.__debug(name)
+		self._log.debug(name)
 		name = str(name)
-		self.__debug('PageManager._on_page_selected')
+		self._log.debug('PageManager._on_page_selected')
 
 		shitbuttons = {
 		    'Sequence': self.gui.pageLink_Sequence,
@@ -431,46 +435,46 @@ class PageManager(QtGui.QWidget):
 		    'Take': self.gui.pageLink_Take,
 		    'Render': self.gui.pageLink_Render,
 		}
-
 		for what, button in shitbuttons.items():
 			if name==what:
 				shitbuttons[what].setChecked(True)
 			else:
 				shitbuttons[what].setChecked(False)
 
-		self.__debug('PageManager._on_page_selected - done, processEvents')
+		self._log.debug('PageManager._on_page_selected - done, processEvents')
 
 
 class SecondaryTab(QtGui.QWidget):
+	_log = loggers.getLogger('qshot.BUILD.SecondaryTab')
 	built = QtCore.Signal(object)
 
 	def __init__(self, parent, pageType, project):
+		self._log.debug('Init SecondaryTab %s/%s' % (pageType, project['code']))
 		super(SecondaryTab, self).__init__(parent)
 		self.pageType = pageType
 		self.project = project
 		self._built = False
-		#self.page = None
-##		self.app18 = qshot.connect_app2018(self, pageManager.appx)
-##		self.pageManager = pageManager
-##		isinstance(pageManager, PageManager)
-##		self.pageSet = pageSet
 
 	def showEvent(self, event):
 		if not self._built:
+			self._log.debug('Build SecondaryTab %s/%s' % (self.pageType, self.project['code']))
 			lay = QtGui.QVBoxLayout(self)
 			lay.setContentsMargins(0,0,0,0)
 			self.setLayout(lay)
 			self.built.emit(lay)
 			self._built = True
 
+
 class PageSet(QtGui.QTabWidget):
+	_log = loggers.getLogger('qshot.BUILD.PageSet')
 	tabAdded = QtCore.Signal(object, str, object, int, object)
 
-	def __init__(self, FUCK, page, page_type, project):
+	def __init__(self, FUCK, page, pageType, project):
 		super(PageSet, self).__init__()
+		self._log.debug('Init PageSet (%s/%s)' % (pageType, project['code']))
 		self.page = page
 		self.FUCK = FUCK
-		self.page_type = page_type
+		self.pageType = pageType
 		self.project = project
 		self.projectname = project['code']
 		self.setTabPosition(QtGui.QTabWidget.West)
@@ -478,20 +482,24 @@ class PageSet(QtGui.QTabWidget):
 		self._tabCount = 0
 
 	def addFirstTab(self, widget, title):
+		self._log.debug("Add first '%s' tab (%s/%s) - "
+		                % (title, self.pageType, self.project['code']))
 		super(PageSet, self).addTab(widget, title)
 		self._tabCount += 1
-		nextTab = SecondaryTab(self, self.page_type, self.project)
+		nextTab = SecondaryTab(self, self.pageType, self.project)
 		nextTab.built.connect(self.addPage)
 		super(PageSet, self).addTab(nextTab, '+')
 
 	def addPage(self, layout):
-		title = ' %ss %i ' % (self.page_type.capitalize(), self._tabCount)
+		title = ' %ss %i ' % (self.pageType.capitalize(), self._tabCount)
+		self._log.debug("Add secondary '%s' page (%s/%s) - "
+		                % (title, self.pageType, self.project['code']))
 		self.setTabText(self._tabCount, title)
 
-		nextTab = SecondaryTab(self, self.page_type, self.project)
+		nextTab = SecondaryTab(self, self.pageType, self.project)
 		nextTab.built.connect(self.addPage)
 		super(PageSet, self).addTab(nextTab, '+')
 
-		self.tabAdded.emit(self, self.page_type, self.project,
+		self.tabAdded.emit(self, self.pageType, self.project,
 		                   self._tabCount, layout)
 		self._tabCount += 1

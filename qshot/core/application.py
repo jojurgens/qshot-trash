@@ -1041,7 +1041,6 @@ class Gui(object):
 			self.__class__._vlc_widget = vlcgui.PlayerWidget(parent, self)
 		return self._vlc_widget
 
-
 Application._gui_class = Gui
 
 

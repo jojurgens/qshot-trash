@@ -112,7 +112,7 @@ class GalleryLoadManager(qshot.gui.pages.entity_page.LoadManager):
 			conditions.append(['comment', 'contains', filters['comment']])
 
 
-		#self.__log.debug(str(conditions))
+		#self._log.debug(str(conditions))
 
 		conditions = {
 			'conditions': {
@@ -139,10 +139,10 @@ class Page(entity_page.EntityPage):
 	        #'defaultGrouping': 'category'
 	    }
 	}
-	__log = register_logger(_LOGNAME+'.Page')
+	_log = register_logger(_LOGNAME+'.Page')
 
 	def __init__(self, *args, **kwargs):
-		self.__log.debug('')
+		self._log.debug('')
 		self.subtab = kwargs.pop('subtab', None)
 		self.config_page = kwargs.pop('config_page', None) # fix stupid hack
 		self.current_entities = []
@@ -158,7 +158,7 @@ class Page(entity_page.EntityPage):
 
 	def _initialLoad(self, **swallow):
 		"""Called by _after_page_selected() and by MainWindow._afterShow()"""
-		self._loadlog('EntityPage._initialLoad')
+		self._loadlog.debug('EntityPage._initialLoad')
 		self.load2()
 
 	@qshot.catch_errors
@@ -171,7 +171,7 @@ class Page(entity_page.EntityPage):
 		     maintain_selection=True,
 	         caller='Assetfile-page',
 	         step=''):
-		self.__log.info("%s.load() - caller: %s" % (self.__class__.__name__, caller))
+		self._log.info("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		args = locals().copy(); del(args['self'])
 
 		entities = self.loadManager.load(**args)
@@ -195,7 +195,7 @@ class Page(entity_page.EntityPage):
 			self.toolBar.filter_version.refresh(versions)
 
 	def	_set_toolbar(self):
-		self.__log.debug('')
+		self._log.debug('')
 		toolbar = super(Page, self)._set_toolbar()
 		toolbar.signal_assetfile_filters_changed.connect(
 		    lambda: self.load2(self.current_entities,
@@ -211,7 +211,7 @@ class Page(entity_page.EntityPage):
 	def _taskpage_bugfix(self):
 		"""Dropping on Gallery panel in Task page is broken - and in different
 		ways too in 2x and 3. Not sure how it used to work"""
-		self.__log.debug('')
+		self._log.debug('')
 		if hasattr(self, 'HACKSHIT_EntityTabWidget_Page')\
 		   and self.HACKSHIT_EntityTabWidget_Page.page_type == 'Task':
 			return self.HACKSHIT_EntityTabWidget_Page.selectedEntities()
@@ -220,7 +220,7 @@ class Page(entity_page.EntityPage):
 
 	def _on_received_drop(self, view, cell, dropped):
 		"""Handle dropped thumbnail"""
-		self.__log.debug('')
+		self._log.debug('')
 		import qshot._compat.qgrid_dragdrop
 		qshot._compat.qgrid_dragdrop.galleryPage_receiveDrop(self, view, cell, dropped)
 
@@ -247,7 +247,7 @@ class Page(entity_page.EntityPage):
 			if col.editable or col.code=='path_origin':
 				return
 
-		self.__log.debug('%i/%i' % (index.row(),index.column()))
+		self._log.debug('%i/%i' % (index.row(),index.column()))
 		currSelection = self.get_selected_entities()
 		sel = currSelection[0]
 
@@ -277,7 +277,7 @@ class Page(entity_page.EntityPage):
 			images.append(row)
 
 		import qshot.entities.assetfile.page.gallery_viewer as gallery_viewer
-		self.__log.debug('load %i images in GalleryViewer' % len(images))
+		self._log.debug('load %i images in GalleryViewer' % len(images))
 
 		if  QtGui.QApplication.keyboardModifiers() & Qt.AltModifier:
 			gallery_viewer.showFloaters(self, [images[startAt]])
@@ -296,7 +296,7 @@ class Page(entity_page.EntityPage):
 			return ''
 
 	def _command_delegator(self, what, args):
-		self.__log.debug(what)
+		self._log.debug(what)
 		if what=='set_task_value':
 			self.setTaskStatus(**args)
 		elif what=='status_changed':
@@ -330,7 +330,7 @@ class Page(entity_page.EntityPage):
 			cell.set_data()
 
 	def _on_imgviewer_set_task_value(self, result, **kwargs):
-		self.__log.debug('')
+		self._log.debug('')
 		if hasattr(self, 'HACKSHIT_EntityTabWidget_Page'):
 			page = self.HACKSHIT_EntityTabWidget_Page
 			page.pageGrid.gridUpdater._injectTasksAfterSave(result, kwargs['step'],

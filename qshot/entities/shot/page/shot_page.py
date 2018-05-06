@@ -29,10 +29,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	        'defaultGrouping': 'seqname'
 	    }
 	}
-	__log = _loggers.register_logger(_LOGNAME+'.EntityPage')
+	_log = _loggers.register_logger(_LOGNAME+'.ShotPage')
 
 	def __init__(self, *args, **kwargs):
-		self.__log.info('%s.__init__()' % self.__class__.__name__)
+		self._log.info('Init %s page' % self.page_type)
 		self.step = None
 		self.pageType = self.page_type
 		super(Page, self).__init__(*args, **kwargs)
@@ -46,7 +46,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 	def _afterBuild(self):
 		# GET SEQS *AFTER* BUILDING, SO THAT COMBO IS FILLED
-		self.__log.debug('')
+		self._log.debug('')
 		super(Page, self)._afterBuild()
 
 		page_settings = self.config_global.savedQsettings\
@@ -76,7 +76,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	def __misc(self): pass
 
 	def set_step(self, step):
-		self.__log.debug(step)
+		self._log.debug(step)
 		if not step:
 			step = 'date'
 		if '{' in step:
@@ -102,7 +102,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			self.toolBar.set_step(step, blockSignals=True)
 
 			if not self.ENTITY_LIST2:
-				self.__log.debug('no shotlist; abort')
+				self._log.debug('no shotlist; abort')
 			else:
 				self.pageGrid.LOADER.reload17('set_step')
 
@@ -172,7 +172,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 						text += ' - %s%i frames  (%s)' % (approx, frames, seconds)
 				else:
 					text = 'xxx'
-			self.__log.debug(text)
+			self._log.debug(text)
 
 			if CONFIG.IS_DEV:
 				return str(round(time.time()-tm,2)) + 's ' + text

@@ -24,7 +24,7 @@ class Page(entity_page.EntityPage, qshot.gui.pages.playback.PlaybackMixin):
 	        'defaultGrouping': 'shotname'
 	    }
 	}
-	__log = register_logger(_LOGNAME+'.Page')
+	_log = register_logger(_LOGNAME+'.Page')
 
 	def __init__(self, *args, **kwargs):
 		super(Page, self).__init__(*args, **kwargs)

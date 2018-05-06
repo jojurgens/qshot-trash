@@ -55,7 +55,7 @@ class GridLoader(object):
 	           load_secret = '',
 	           limit = None,
 	           loadObject=None, **kwargs):
-		self._loadlog("%s.load() - caller: %s" % (self.__class__.__name__, caller))
+		self._loadlog.debug("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		self._TIMING = _TIMING() if _TIMING else None
 
 		#print("%s.load() - caller: %s" % (self.__class__.__name__, caller))
@@ -75,7 +75,7 @@ class GridLoader(object):
 			# If filters haven't changed, normally we don't want to initiate a load.
 			# When reloading with current filters, pass `force=True`
 			#  todo: make sure we're passing `force` when doing reload from gui
-			self._loadlog('filters havent changed- abort load')
+			self._loadlog.debug('filters havent changed- abort load')
 			return
 		else:
 			self._current_filters = filters
@@ -213,7 +213,7 @@ class GridLoader(object):
 		if _PRINT_TIMING:
 			TITS.prnt('bgLoad build', self.pageType,
 			          '*build %i rows #6598' % len(entity_list), time_build=True)
-			self._loadlog(TITS.message)
+			self._loadlog.debug(TITS.message)
 
 		#-----------------------------------------------------------------------
 		# Delayed loading versions/tasks
@@ -320,7 +320,7 @@ class GridLoader(object):
 		import qshot.api.cache as api_cache
 		import qshot.api.version as api_version
 		parent = self.daddyGrid
-		self._loadlog('')
+		self._loadlog.debug('')
 		import qshot.reader_new as read3 # lazy import
 
 		tm1 = time.time()
@@ -426,14 +426,14 @@ class GridLoader(object):
 		if _PRINT_TIMING:
 			TITS.prnt("gLoad versions (strategy='%s')" % strategy, self.pageType,
 			          'inject %i versions'  % len(versions), time_build=True)
-			self._loadlog(TITS.message)
+			self._loadlog.debug(TITS.message)
 
 
 
 
 	def _loadVersionsOLD(self, instantLoad, entity_list, TITS):
 		parent = self.daddyGrid
-		self._loadlog('')
+		self._loadlog.debug('')
 		tm = time.time()
 		import qshot.reader_new as read3 # lazy import
 
@@ -487,10 +487,10 @@ class GridLoader(object):
 		if _PRINT_TIMING:
 			TITS.prnt('bgLoad versions (inject = %s)' % inject, self.pageType,
 			          'inject %i versions'  % len(versions), time_build=True)
-			self._loadlog(TITS.message)
+			self._loadlog.debug(TITS.message)
 
 	def injectAssets_callback(self, data):
-		self._loadlog('')
+		self._loadlog.debug('')
 		inject = {}
 
 		locations = {}
@@ -534,7 +534,7 @@ class GridLoader(object):
 		self.daddyGrid.signal_delayedLoad.emit('assets', data)
 
 	def _injectShotCount_callback(self, data):
-		self._loadlog('')
+		self._loadlog.debug('')
 		for col, values in data.items():
 			if col in self.daddyGrid.COLUMNS.getColumnNames():
 				self.daddyGrid.gridUpdater.injectColumn2017(col, data[col],
@@ -547,7 +547,7 @@ class GridLoader(object):
 	def GET_FUCKSHIT(self, filters, limit=CONFIG.TASK_TOTAL, query_name = '',
 	                 caller='', reader_call_balooba='', loadObject=None, load_secret=''):
 		"""margle!-banana-2003-@(!"""
-		self._loadlog('')
+		self._loadlog.debug('')
 		grid = self.daddyGrid
 		import qshot.reader2
 		import qshot.reader_compat as reader_compat
@@ -592,7 +592,7 @@ class GridLoader(object):
 		:param bool select_rows:   Specify what to select. Defailt ``None``, in which case already selected rows will be reselected
 		:param bool emit_selection_changed: Force updating subtabs and such
 		"""
-		self._loadlog('')
+		self._loadlog.debug('')
 		grid = self.daddyGrid
 
 		if not load_secret:
@@ -680,7 +680,7 @@ class GridLoader(object):
 
 		message =  ('%s.fillGrid() - %s entities; called from %s' \
 		            % (self.__class__.__name__, len(entitylist), caller))
-		self._loadlog(message)
+		self._loadlog.debug(message)
 
 		if not entitylist:
 			if inject:
@@ -720,14 +720,14 @@ class GridLoader(object):
 		# ======================================================================
 		# UPDATE VIEW data
 
-		self._loadlog('PageGrid.fillGrid > call grid.load')
+		self._loadlog.debug('PageGrid.fillGrid > call grid.load')
 
 		h = grid.VIEW.header()
 		h.setStyleSheet('')
 		grid.load(entitylist,
 		          emit_layout_changed = True,
 		          inject = inject)
-		self._loadlog('PageGrid.fillGrid > grid.load DONE')
+		self._loadlog.debug('PageGrid.fillGrid > grid.load DONE')
 
 		if self.entityList is not grid.sourceData():
 			qshot.PRINT('WARNING 9856: Controller data mismatch', dev=True)
@@ -823,13 +823,13 @@ def _printtime_0292(self, tm):
 		           'PageGrid.fillGrid - update entity_list #1', tm)
 		self.TITS.prnt('update entList', self.pageType,
 		               'PageGrid.fillGrid - update entity_list #2', time_load=tm)
-		self._loadlog(message)
+		self._loadlog.debug(message)
 
 def _printtime_2415(self, tm):
 	if _TIMING:
 		tm,xx,message = PRTIME('select rows', self.pageType,
 		                       '4 - PageGrid.fillGrid - select_rows_by_id', tm)
-		self._loadlog(message)
+		self._loadlog.debug(message)
 
 
 def _printtime_3832(self, entitylist, tm):
@@ -840,14 +840,14 @@ def _printtime_3832(self, entitylist, tm):
 
 		tm,xx,message = PRTIME('afterLoad', self.pageType,
 		                       '5B - PageGrid.fillGrid - process'+'Events', tm)
-		self._loadlog(message)
+		self._loadlog.debug(message)
 
 
 def _print_timing_9281(self, entity_list2):
 	if self._TIMING:
 		msg = self._TIMING.prnt('load 1', self.pageType, 'PageGrid.load: fetched %i %ss'\
 		                   % (len(entity_list2), self.pageType.lower()), time_load=True)
-		self._loadlog(msg)
+		self._loadlog.debug(msg)
 
 
 def _print_timing_3838(entity_list_obj, entity_type, self, entity_list, TITS, tm):
@@ -858,7 +858,7 @@ def _print_timing_3838(entity_list_obj, entity_type, self, entity_list, TITS, tm
 		TITS.prnt('bgLoad 1', self.pageType,
 		          '*_loadProgressively-1: %i %sss' % (len(entity_list),entity_type.lower()),
 		          time_load=True)
-		self._loadlog(TITS.message)
+		self._loadlog.debug(TITS.message)
 	elif time.time()-tm > 0.5:
 		print '[TIMING]: _loadProgressively db request: %s #393hr9' % round(time.time()-tm, 3)
 
@@ -867,14 +867,14 @@ def _print_timing_3145(self, entity_list2):
 	if self._TIMING:
 		msg = self._TIMING.prnt('load 2', self.pageType, 'PageGrid.load: loaded %i %ss'
 		                        % (len(entity_list2), self.pageType.lower()))
-		self._loadlog(msg)
+		self._loadlog.debug(msg)
 
 
 def _print_timing_8371(self, entity_list):
 	if self._TIMING:
 		self._TIMING.prnt('bgLoad instaTasks', self.pageType,
 		                  '*_loadProgressively-2: %i tasks' % len(entity_list), time_load=True)
-		self._loadlog(TITS.message)
+		self._loadlog.debug(TITS.message)
 
 def _print_timing_0931(self, tasks, caller):
 	if self._TIMING:
@@ -886,7 +886,7 @@ def _print_timing_1267(self, tasks, TITS):
 	if _PRINT_TIMING:
 		TITS.prnt('bgLoad injected tasks', self.pageType,
 		          'TASKS: inject %i tasks' % tasks['count'], time_build=True)
-		self._loadlog(TITS.message)
+		self._loadlog.debug(TITS.message)
 
 def _print_timing_5621(TITS, entity_type):
 	if _PRINT_TIMING:
@@ -902,7 +902,7 @@ def _print_timing_9312(versions, self, TITS):
 	if _PRINT_TIMING:
 		TITS.prnt('bgLoad versions', self.pageType, 'fetch %i versions' \
 		          % len(versions), time_load=True)
-		self._loadlog(TITS.message)
+		self._loadlog.debug(TITS.message)
 
 
 

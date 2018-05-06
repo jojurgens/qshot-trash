@@ -316,6 +316,10 @@ class EditorPanel(QtGui.QWidget):
 				self._set_whitespaces_flags(self._show_whitespaces)
 
 		editor = CodeEditor(self)
+##		if getattr(QtGui, 'DARKSCHEME', False):
+##			from pyqode.core.modes import PygmentsSH
+##			sh = editor.modes.append(PygmentsSH(editor.document()))
+##			sh.color_scheme = 'monokai'
 		editor.use_spaces_instead_of_tabs = False
 
 		# start the backend as soon as possible

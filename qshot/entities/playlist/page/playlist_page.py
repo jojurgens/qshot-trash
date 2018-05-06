@@ -24,7 +24,7 @@ class Page(entity_page.EntityPage, entity_page.PlaybackMixin):
 ##	        }
 ##	    }
 ##	}
-	__log = register_logger(_LOGNAME+'.Page')
+	_log = register_logger(_LOGNAME+'.Page')
 
 	def __init__(self, *args, **kwargs):
 		super(Page, self).__init__(*args, **kwargs)

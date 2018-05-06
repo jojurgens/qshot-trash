@@ -7,8 +7,8 @@ import qshot.entities.task.page.task_menu as task_menu
 import qshot.config as CONFIG
 import qshot.gui.pages._stuff as _stuff
 
-import qshot.loggers as _loggers
-_LOGNAME = _loggers.get_logname(__file__)
+import qshot.loggers as loggers
+_LOGNAME = loggers.get_logname(__file__)
 
 # Refactor Page.__init__ @934034
 class Page(entity_page.EntityPage,
@@ -33,7 +33,7 @@ class Page(entity_page.EntityPage,
 	    }
 	}
 
-	__log = _loggers.register_logger(_LOGNAME+'.Page')
+	_log = loggers.register_logger(_LOGNAME+'.Page')
 
 	def _onDataLoaded(self, sourceData):
 		super(Page, self)._onDataLoaded(sourceData)
@@ -89,7 +89,7 @@ class Page(entity_page.EntityPage,
 	def _after_grid_selection_changed(self, view, rows):
 		super(Page, self)._after_grid_selection_changed(view, rows)
 		if rows:
-			self.__log.debug('emit signal_go_to_project')
+			self._log.debug('emit signal_go_to_project')
 			self.widget.signal_go_to_project.emit(
 			    rows[0]['sourcedata']['project'], False)
 		shots_selected = any([row.sourcedata['link_type']=='Shot' for row in rows])

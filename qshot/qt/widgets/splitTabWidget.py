@@ -839,7 +839,7 @@ class _TabWidget(QtGui.QTabWidget):
 
 	def __init__(self, root, *args):
 		""" Initialise the instance. """
-		self._log.nag('')
+		self._log.nag('Init splitTabWidget._TabWidget')
 		assert isinstance(root, SplitTabWidget)
 
 		QtGui.QTabWidget.__init__(self, *args)

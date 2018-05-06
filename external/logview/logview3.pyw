@@ -21,6 +21,7 @@ for pth in (qshot._QVISTEN_PYTHON,
 import qtpy
 import logview
 import ui_mainwindow as ui
+import colors
 
 try:
 	import qshot.loggers
@@ -55,84 +56,9 @@ DEFAULT_COLUMNS = [
 RESIZE_COLUMNS_TO_CONTENT = False
 
 class MyLogRecordModel(logview.LogRecordModel):
-	if QtGui.DARKSCHEME:
-
-		def clr(*rgb):
-			from qshot.qt.color import Color2
-			if len(rgb)==1:
-				color = Color2(rgb)
-			else:
-				color = Color2(rgb)
-			color = color.hsvChange(0, 0, -100)
-			return color.QColor
-
-		def clr2(*rgb):
-			if len(rgb)==1:
-				color = QtGui.QColor(rgb[0],rgb[0],rgb[0])
-			else:
-				color = QtGui.QColor(*rgb)
-			return color
-
-		foreground_map = {
-			logging.NAG: QtGui.QColor(190, 190, 190),
-			logging.NAG2: QtGui.QColor(180, 180, 180),
-			logging.DEBUG: QtGui.QColor(240, 240, 240),
-			logging.INFO: QtGui.QColor(240, 240, 240),
-			#logging.IMPORTANT: clr(255, 255, 255),
-			logging.WARNING: clr(255, 0, 0),
-			logging.ERROR: clr(255, 0, 0),
-			logging.CRITICAL: clr(255, 255, 255),
-		}
-		"""Row text colors"""
-
-		background_map = {
-			logging.CRITICAL: clr(255, 0, 0),
-			logging.ERROR: clr(255, 192, 192),
-			logging.WARNING: clr(255, 255, 192),
-			logging.INFO: clr(199, 231, 249),
-			logging.IMPORTANT: clr(174, 228, 174),
-			#logging.DEBUG: clr(199, 231, 249),
-			logging.DEBUG: clr2(55),
-			logging.NAG: clr2(50),
-			logging.NAG2: clr2(45),
-		}
-	else:
-		foreground_map = {
-			logging.NAG: QtGui.QColor(100, 100, 100),
-			logging.NAG2: QtGui.QColor(180, 180, 180),
-			#logging.IMPORTANT: QtGui.QColor(255, 255, 255),
-			logging.WARNING: QtGui.QColor(255, 0, 0),
-			logging.ERROR: QtGui.QColor(255, 0, 0),
-			logging.CRITICAL: QtGui.QColor(255, 255, 255),
-		}
-		"""Row text colors"""
-
-		background_map = {
-			logging.CRITICAL: QtGui.QColor(255, 0, 0),
-			logging.ERROR: QtGui.QColor(255, 192, 192),
-			logging.WARNING: QtGui.QColor(255, 255, 192),
-			logging.INFO: QtGui.QColor(199, 231, 249),
-			logging.IMPORTANT: QtGui.QColor('#aee4ae'),
-			#logging.DEBUG: QtGui.QColor(199, 231, 249),
-			logging.DEBUG: QtGui.QColor(250, 250, 250),
-			logging.NAG: QtGui.QColor(240, 240, 240),
-			logging.NAG2: QtGui.QColor(220, 220, 220),
-		}
-	"""pybranch
-		background_map = {
-		logging.NAG: QtGui.QColor(240, 240, 240),
-		logging.NAG2: QtGui.QColor(220, 220, 220),
-		logging.INFO: QtGui.QColor(255, 255, 192),
-		logging.DEBUG: QtGui.QColor(199, 231, 249),
-		logging.WARNING: QtGui.QColor(220,220,220),
-		logging.ERROR: QtGui.QColor(255, 192, 192),
-		logging.CRITICAL: QtGui.QColor(255, 0, 0),
-	}
-	"""
-
-
 	def data(self, index, role=Qt.DisplayRole):
 		result = None
+		#reload(colors)
 		if index.isValid():
 			record = self._records[index.row()]
 			if role in (Qt.DisplayRole, Qt.ToolTipRole):
@@ -145,7 +71,7 @@ class MyLogRecordModel(logview.LogRecordModel):
 					#logger.exception('Error')
 					pass
 			elif role == Qt.BackgroundColorRole:
-				result = self.background_map.get(record.levelno)
+				result = colors.BACKGROUND.get(record.levelno,  colors.BACKGROUND['default'])
 			elif role == Qt.TextColorRole:
 				# bunch of hacky jj color stuff
 ##				# jj highligh
@@ -162,7 +88,7 @@ class MyLogRecordModel(logview.LogRecordModel):
 ##					result = QtGui.QColor('grey')
 ##					# /jj
 ##				else:
-				result = self.foreground_map.get(record.levelno)
+				result = colors.TEXT.get(record.levelno)
 			elif role == Qt.FontRole: # Perhaps disable this
 				QFont = QtGui.QFont
 				result = None
@@ -372,9 +298,12 @@ class MainWindow(logview.MainWindow):
 				editor.file.replace_tabs_by_spaces = False
 				if editor.file.path != record.pathname:
 					editor.file.open(record.pathname)
-					if getattr(self, 'darkScheme', None):
-						from pyqode.core.modes import PygmentsSH
-						sh = editor.modes.append(PygmentsSH(editor.document()))
+					if getattr(QtGui, 'DARKSCHEME', False):
+						if 'PygmentsSH' not in editor.modes.keys():
+							from pyqode.core.modes import PygmentsSH
+							sh = editor.modes.append(PygmentsSH(editor.document()))
+						else:
+							sh = editor.modes.get('PygmentsSH')
 						sh.color_scheme = 'monokai'
 
 				from pyqode.core import api
