@@ -2,9 +2,30 @@ import os
 os.environ['LOGME'] = '1'
 import _qshot_bootstrap
 _qshot_bootstrap.LOGGING = True
+QtGui.DARKSCHEME = False
 from logview3 import * # linux fail (pyw)
 
 	
+
+def applyDarkScheme(window, qapp):
+	import qshot.qt.darkscheme as scheme
+	scheme.applyScheme(window)
+	import qshot.configg.colors.dark as darkcss
+	css = darkcss.default_stylesheet(plastique=True)
+	css += """
+		QComboBox,QPushButton,QAbstractSpinBox,QLineEdit,QTextEdit,QPlainTextEdit,QAbstractView,QTreeView
+		{
+		    color: rgb(22, 22, 22);
+		}
+
+		QComboBox:hover,QPushButton:hover,QAbstractSpinBox:hover,QLineEdit:hover,QTextEdit:hover,QPlainTextEdit:hover,QAbstractView:hover,QTreeView:hover
+		{
+		    border: 1px solid #3daee9;
+		}
+		"""
+	from qshot import Path
+	toolkit_std_dark = Path(qshot.ROOT+r"\qt\tank\toolkit_std_dark.css").read()
+	qapp.setStyleSheet(toolkit_std_dark)
 if __name__=='__main__':
 	app = QtGui.QApplication([])
 	widget = MainWindow()

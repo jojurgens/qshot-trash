@@ -55,28 +55,69 @@ DEFAULT_COLUMNS = [
 RESIZE_COLUMNS_TO_CONTENT = False
 
 class MyLogRecordModel(logview.LogRecordModel):
+	if QtGui.DARKSCHEME:
 
-	foreground_map = {
-		logging.NAG: QtGui.QColor(100, 100, 100),
-		logging.NAG2: QtGui.QColor(180, 180, 180),
-		#logging.IMPORTANT: QtGui.QColor(255, 255, 255),
-		logging.WARNING: QtGui.QColor(255, 0, 0),
-		logging.ERROR: QtGui.QColor(255, 0, 0),
-		logging.CRITICAL: QtGui.QColor(255, 255, 255),
-	}
-	"""Row text colors"""
+		def clr(*rgb):
+			from qshot.qt.color import Color2
+			if len(rgb)==1:
+				color = Color2(rgb)
+			else:
+				color = Color2(rgb)
+			color = color.hsvChange(0, 0, -100)
+			return color.QColor
 
-	background_map = {
-		logging.CRITICAL: QtGui.QColor(255, 0, 0),
-		logging.ERROR: QtGui.QColor(255, 192, 192),
-		logging.WARNING: QtGui.QColor(255, 255, 192),
-		logging.INFO: QtGui.QColor(199, 231, 249),
-		logging.IMPORTANT: QtGui.QColor('#aee4ae'),
-		#logging.DEBUG: QtGui.QColor(199, 231, 249),
-		logging.DEBUG: QtGui.QColor(250, 250, 250),
-		logging.NAG: QtGui.QColor(240, 240, 240),
-		logging.NAG2: QtGui.QColor(220, 220, 220),
-	}
+		def clr2(*rgb):
+			if len(rgb)==1:
+				color = QtGui.QColor(rgb[0],rgb[0],rgb[0])
+			else:
+				color = QtGui.QColor(*rgb)
+			return color
+
+		foreground_map = {
+			logging.NAG: QtGui.QColor(190, 190, 190),
+			logging.NAG2: QtGui.QColor(180, 180, 180),
+			logging.DEBUG: QtGui.QColor(240, 240, 240),
+			logging.INFO: QtGui.QColor(240, 240, 240),
+			#logging.IMPORTANT: clr(255, 255, 255),
+			logging.WARNING: clr(255, 0, 0),
+			logging.ERROR: clr(255, 0, 0),
+			logging.CRITICAL: clr(255, 255, 255),
+		}
+		"""Row text colors"""
+
+		background_map = {
+			logging.CRITICAL: clr(255, 0, 0),
+			logging.ERROR: clr(255, 192, 192),
+			logging.WARNING: clr(255, 255, 192),
+			logging.INFO: clr(199, 231, 249),
+			logging.IMPORTANT: clr(174, 228, 174),
+			#logging.DEBUG: clr(199, 231, 249),
+			logging.DEBUG: clr2(55),
+			logging.NAG: clr2(50),
+			logging.NAG2: clr2(45),
+		}
+	else:
+		foreground_map = {
+			logging.NAG: QtGui.QColor(100, 100, 100),
+			logging.NAG2: QtGui.QColor(180, 180, 180),
+			#logging.IMPORTANT: QtGui.QColor(255, 255, 255),
+			logging.WARNING: QtGui.QColor(255, 0, 0),
+			logging.ERROR: QtGui.QColor(255, 0, 0),
+			logging.CRITICAL: QtGui.QColor(255, 255, 255),
+		}
+		"""Row text colors"""
+
+		background_map = {
+			logging.CRITICAL: QtGui.QColor(255, 0, 0),
+			logging.ERROR: QtGui.QColor(255, 192, 192),
+			logging.WARNING: QtGui.QColor(255, 255, 192),
+			logging.INFO: QtGui.QColor(199, 231, 249),
+			logging.IMPORTANT: QtGui.QColor('#aee4ae'),
+			#logging.DEBUG: QtGui.QColor(199, 231, 249),
+			logging.DEBUG: QtGui.QColor(250, 250, 250),
+			logging.NAG: QtGui.QColor(240, 240, 240),
+			logging.NAG2: QtGui.QColor(220, 220, 220),
+		}
 	"""pybranch
 		background_map = {
 		logging.NAG: QtGui.QColor(240, 240, 240),
@@ -330,6 +371,10 @@ class MainWindow(logview.MainWindow):
 				editor.file.replace_tabs_by_spaces = False
 				if editor.file.path != record.pathname:
 					editor.file.open(record.pathname)
+					if getattr(self, 'darkScheme', None):
+						from pyqode.core.modes import PygmentsSH
+						sh = editor.modes.append(PygmentsSH(editor.document()))
+						sh.color_scheme = 'monokai'
 
 				from pyqode.core import api
 				helper = api.TextHelper(editor)
