@@ -141,8 +141,9 @@ class MyLogRecordModel(logview.LogRecordModel):
 					col = viscols[index.column()]
 					v = getattr(record, col.name)
 					result = v
-				except Exception:
-					logger.exception('Error')
+				except Exception as err:
+					#logger.exception('Error')
+					pass
 			elif role == Qt.BackgroundColorRole:
 				result = self.background_map.get(record.levelno)
 			elif role == Qt.TextColorRole:

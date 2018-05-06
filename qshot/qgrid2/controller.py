@@ -417,7 +417,7 @@ class Controller(QtCore.QObject):
 	def load(self, data=None, emit_layout_changed=True,
 	         inject=False, caller='', highlight=None, selectRows=False,
 	         **DEPRECATE_KWARGS):
-		self._log.debug('')
+		self._log.info('')
 		caller += 'Cntr.load > '
 		if DEPRECATE_KWARGS:
 			raise Exception('Controller.load got kwargs %s' % DEPRECATE_KWARGS)

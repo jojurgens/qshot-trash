@@ -179,7 +179,7 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 
 
 def Box_SmShotData__getCondition(self, caller):
-	LOG.debug('')
+	LOG.nag('')
 	entries = []
 	asset_entries, other_filters = Box_SmShotData__getClearableComboFilters(self)
 	if asset_entries \
@@ -236,7 +236,7 @@ def Box_SmShotData__getCondition(self, caller):
 def Box_SmShotData__getClearableComboFilters(self):
 	from qshot.qt.qthelpers import getValue
 	def _ComboFilterBox__getClearableComboFilters(self):
-		LOG.debug('')
+		LOG.nag('')
 
 		values = {}
 		for k in [x['code'] for x in self.filterRowConfigs()]:
@@ -261,7 +261,7 @@ def Box_SmShotData__getClearableComboFilters(self):
 				entries.append([k, operator, value])
 		return entries
 
-	LOG.debug('')
+	LOG.nag('')
 	entries = _ComboFilterBox__getClearableComboFilters(self)
 	#_DEBUG(unicode(entries))
 	entries_cleaned	= []
@@ -332,7 +332,7 @@ def replace_bobby(filters):
 			cond[2] = map(lambda x: x.value, cond[2])
 
 def _getTAGS_clearableComboFilters(self, widget):
-	LOG.debug('')
+	LOG.nag('')
 	from qshot.qt.qthelpers import getValue
 
 	values = {}

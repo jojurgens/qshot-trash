@@ -104,7 +104,7 @@ class Box2(q.QFrame):
 	def __misc(self): pass
 
 	def onChanged(self, *x):
-		self._log.debug('')
+		self._log.info('')
 		self.signal_box_changed_2015.emit('abcde')
 
 	def clearSelection(self, blockSignals=False):

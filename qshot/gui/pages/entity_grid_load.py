@@ -138,7 +138,7 @@ class GridLoader(object):
 
 	def _loadProgressively(self, entity_type, filters, emit_selection_changed=False,
 	                       caller='', loadObject=None, load_secret=''):
-		self._log.debug("LOAD PROGRESSIVE")
+		self._log.info('_loadProgressively %s (caller: %s)' % (entity_type, caller))
 		if _PRINT_TIMING:
 			print("\n_loadProgressively('%s', filters)" % entity_type)
 		TITS = _TIMING() if _TIMING else None

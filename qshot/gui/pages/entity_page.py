@@ -57,7 +57,6 @@ class LoadObject(object):
 class LoadManager(object):
 	__log    = _loggers.register_logger(_LOGNAME+'.LoadManager')
 	_loadlog = _loggers.LOADLOG
-	_loadlog2= _loggers.LOADLOG2
 	LOADS = {}
 
 	def __init__(self, page):
@@ -77,7 +76,7 @@ class LoadManager(object):
 		return self.page.pageGrid.LOADER
 
 	def megaLoad(self, *args, **kwargs):
-		self._loadlog2("%s.megaLoad()" % (self.__class__.__name__))
+		self._loadlog("%s.megaLoad()" % (self.__class__.__name__))
 		h = self.page.pageGrid.VIEW.header()
 		h.setStyleSheet('color:grey')
 		self.loadId = time.time()
@@ -104,7 +103,7 @@ class LoadManager(object):
 	def loadManagerLoad(self, filters=None, clear=True, force=False, inject=None,
 	                    caller='', LOAD_ID=None, MEGALOAD=None, load_secret='',
 	                    select_rows=None, **swallow):
-		self._loadlog2("%s.load() - caller: %s" % (self.__class__.__name__, caller))
+		self._loadlog("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		caller += 'megaLoad > '
 		if LOAD_ID:
 			print Exception('LOAD_ID')
@@ -259,7 +258,6 @@ _DEFAULT_CLASSES = {
 class EntityPage(object):
 	__log = _loggers.register_logger(_LOGNAME+'.EntityPage')
 	_loadlog = _loggers.LOADLOG
-	_loadlog2 = _loggers.LOADLOG2
 
 	_loadManagerClass = LoadManager
 	_PAGES_BY_NAMES = {}
@@ -717,7 +715,7 @@ class EntityPage(object):
 
 
 	def selectedEntities(self, quiet=True): # refactored version, ugly one in Page
-		self.__log.debug('')
+		self.__log.nag('')
 		tm = ttm()
 		if not self.ENTITY_LIST2:
 			if quiet:
@@ -728,7 +726,7 @@ class EntityPage(object):
 			return []
 
 		rows = self.pageGrid.view2().getSelected() # something selected signal
-		self.__log.debug('got selection in %s sec' % (ttm()-tm))
+		self.__log.nag('got selection in %s sec' % (ttm()-tm))
 		return [row.sourcedata for row in rows]
 	get_selected_entities = selectedEntities
 

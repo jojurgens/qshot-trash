@@ -562,7 +562,7 @@ class EntityPage_Gui(object):
 		Disable the toolbar. Run a QTimer that re-enables it after 5 seconds,
 		just in case something goes south and the method that is supposed to
 		re-enable it is never called"""
-		self.__log.debug('')
+		self.__log.nag('')
 		if busycursor:
 			self.widget.setCursor(Qt.BusyCursor)
 

@@ -1,7 +1,7 @@
 QPushButton
 {
-    color: #eff0f1;
-    background-color: #31363b;
+    color: rgb(222, 222, 222);
+    background-color: rgb(70, 70, 70);
     border-width: 1px;
     border-color: #76797C;
     border-style: solid;
@@ -12,16 +12,16 @@ QPushButton
 
 QPushButton:disabled
 {
-    background-color: #31363b;
+    background-color: rgb(70, 70, 70);
     border-width: 1px;
-    border-color: #454545;
+    border-color: rgb(149, 149, 149);
     border-style: solid;
     padding-top: 5px;
     padding-bottom: 5px;
     padding-left: 10px;
     padding-right: 10px;
     border-radius: 2px;
-    color: #454545;
+    color: rgb(149, 149, 149);
 }
 
 QPushButton:focus {
@@ -37,15 +37,12 @@ QPushButton:pressed
 }
 
 
-
+/*
 QComboBox:hover,QPushButton:hover,QAbstractSpinBox:hover,QLineEdit:hover,QTextEdit:hover,QPlainTextEdit:hover,QAbstractView:hover,QTreeView:hover
 {
     border: 1px solid #3daee9;
-    color: #eff0f1;
-}
-
-
-
+    color: rgb(222, 222, 222);
+}*/
 
 QPushButton::menu-indicator  {
     subcontrol-origin: padding;

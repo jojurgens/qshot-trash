@@ -10,10 +10,10 @@ _LOGNAME = qshot.loggers.get_logname(__file__)
 class IconLineEdit(QtGui.QLineEdit):
 	clicked = QtCore.pyqtSignal()
 
-	__debug = qshot.loggers.register_logger(_LOGNAME+'.IconLineEdit').debug
+	_log = qshot.loggers.register_logger(_LOGNAME+'.IconLineEdit')
 
 	def __init__(self, parent, statuses, separator):
-		self.__debug('')
+		self._log.debug('')
 		super(IconLineEdit, self).__init__(parent)
 		self.values = statuses
 		self.separator = separator
@@ -24,17 +24,17 @@ class IconLineEdit(QtGui.QLineEdit):
 
 
 	def setEditText(self, x):
-		self.__debug(x)
+		self._log.debug(x)
 		super(IconLineEdit, self).setEditText(x)
 
 	def setText(self, text):
-		self.__debug(text)
+		self._log.debug(text)
 		if hasattr(self, 'WHY_DOESNT_FIRST_CLICK_WORK'):
 			self.WHY_DOESNT_FIRST_CLICK_WORK = text
 		super(IconLineEdit, self).setText(text)
 
 ##	def mousePressEvent(self, event):
-##		self.__debug('')
+##		self._log.debug('')
 ##		self.clicked.emit()
 ##		return super(ComboView, self).mouseReleaseEvent(event)
 
@@ -71,7 +71,7 @@ class IconLineEdit(QtGui.QLineEdit):
 	def mousePressEvent(self,event):
 		'''If combo.singleClickExpand, opens the combo view the moment the user
 		clicks the lineEdit.'''
-		self.__debug('')
+		self._log.debug('')
 		self.showText = True
 		self.clicked.emit()
 		self.MOUSE_WAS_JUST_PRESSED = True
@@ -90,14 +90,14 @@ class IconLineEdit(QtGui.QLineEdit):
 ##		return super(IconLineEdit, self).event(event)
 
 	def mouseReleaseEvent(self,event):
-		self.__debug('')
+		self._log.debug('')
 		event.ignore()
 		super(IconLineEdit, self).mouseReleaseEvent(event)
 
 
 	def focusOutEvent(self,event):
 		# what the hell is this good for
-		self.__debug('')
+		self._log.debug('')
 		self.showText = False # haahaha
 		print 'IconLineEdit -  ignore focusOutEvent'
 		return
@@ -110,14 +110,14 @@ class IconCheckBoxCombo(checkBoxCombo.CheckBoxCombo):
 
 	def mouseReleaseEvent(self,event):
 		print 'IconCheckBoxCombo mouseReleaseEvent'
-		self.__debug('')
+		self._log.debug('')
 		event.ignore()
 		super(IconCheckBoxCombo, self).mouseReleaseEvent(event)
 
 
 	def wheelEvent(self, event):
 		'''Swallow scroll events'''
-		self.__debug('Swallow scroll')
+		self._log.debug('Swallow scroll')
 		print 'Swallow scroll', self.view().isVisible()
 		event.ignore()
 

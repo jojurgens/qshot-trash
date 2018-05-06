@@ -317,11 +317,10 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			#	return tab
 
 	def clearTabs(self):
-		self.__log.debug('EntityTabWidget.clearTabs() start')
+		self.__log.debug('')
 		for tab in self.tabs.values():
 			if not isinstance(tab, LazyWidget):
 				tab.clear()
-		self.__log.debug('EntityTabWidget.clearTabs() done')
 
 	def _on_current_changed(self, *x):
 		"""Load data after switching tabs."""
