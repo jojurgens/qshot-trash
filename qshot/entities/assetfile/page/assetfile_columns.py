@@ -66,7 +66,6 @@ class ColumnConfig(object):
 		    ('render',        '',          'str',      False  , {'hidden':True, 'html': True, 'cellClass': RenderSummaryCell}),
 		    ('comment',       '',          'str',      True   , {'hidden':True, 'wordwrap': True, 'lineBreaks': True}),
 		    ('name',          '',          'str',      True   , {'hidden':True}),
-		    ('step',          '',          'str',      True   , {'hidden':True}),
 		    ('step',          '',          'str',      True   , {'cellClass': task_cell.StepCell3,
 		                                                         'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate,
 		                                                         'hidden':True}),
