@@ -107,6 +107,7 @@ class QshotLogger(logging.getLoggerClass()):
 logging.setLoggerClass(QshotLogger)
 
 QSHOT_LOGGER = logging.getLogger('qshot')
+logging.getLogger('qshot.qgrid2').setLevel(INFO)
 #QSHOT_LOGGER.addHandler(_NULLHANDLER)
 
 # Set the log level crazy high as default. We have no use of calls to the log
@@ -163,7 +164,6 @@ def addSocketHandler(format_template=_FORMATTING_TEMPLATE):
 	QSHOT_LOGGER.addHandler(handler)
 	QSHOT_LOGGER._socketHandler = True
 
-
 def addStdoutHandler(format_template=_FORMATTING_TEMPLATE):
 	if getattr(QSHOT_LOGGER, '_stdoutHandler', False):
 		return
@@ -175,6 +175,13 @@ def addStdoutHandler(format_template=_FORMATTING_TEMPLATE):
 	QSHOT_LOGGER.addHandler(handler)
 	QSHOT_LOGGER._stdoutHandler = True
 
+def showWindow(level=NAG):
+	"""Enable logging over TCP/IP and show the funky Qt LogWindow"""
+	import qshot
+	import subprocess
+	addSocketHandler()
+	subprocess.Popen('"%s" "%s/logview/MAIN.pyw"' % (qshot.PYTHONW, qshot.ROOT_EXTERNAL))
+	setLevel(NAG)
 
 class LogContext(object):
 	def __init__(self, level=None, stdout=False, socket=False):
@@ -200,7 +207,6 @@ class LogContext(object):
 		QSHOT_LOGGER._stdoutHandler = False
 		QSHOT_LOGGER._socketHandler = False
 		QSHOT_LOGGER.level = 666
-
 
 def demo(log, prefix='', echo=True):
 	def log_stuff(log):

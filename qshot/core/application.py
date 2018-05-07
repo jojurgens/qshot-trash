@@ -303,6 +303,7 @@ class Application(object):
 
 
 	def execute_command(self, operation, args=None):
+		from qshot import constants as c
 		if not isinstance(operation, basestring):
 			raise TypeError('operation')
 		# Very hacky way of extracting debug info from window/pages
@@ -337,6 +338,14 @@ class Application(object):
 					func(args)
 			else:
 				func()
+
+		elif operation==c.CMD_SHOW_LOGWINDOW:
+			# Let's call methods explicitely instead of al this funky magic. It's
+			# rather annoying to not be able to find the actual place where the call
+			# is passed on to the correct function. Auto-detecting functions based
+			# on naming and funcky and nice and all, but sometimes explicit is
+			# better than implicit (or something like that)
+			self.debug.show_logwindow()
 
 		elif self._commands and operation in self._commands._commands:
 			self._execute_with_catch(self._commands._execute_command, operation, **args)

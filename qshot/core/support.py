@@ -131,11 +131,17 @@ class ErrorLogger(object):
 class Debug(object):
 	def __init__(self, app):
 		self.app = app # app ok
+		# Put a reference to the constants module to help with IDE navigation. Silly hack, I know
+		from qshot import constants as c
+		self.__constants = c
 
 	def show_logwindow(self, *x):
-		import qshot.lib.debug
-		qshot.lib.debug.show_logwindow()
-		#except UserWarning:
+		self.__constants.CMD_SHOW_LOGWINDOW # ide helper
+		self.app.gui.setBusyCursor(1000)
+		self.app.gui.qapplication().processEvents()
+		import qshot.loggers2
+		qshot.loggers2.showWindow()
+		self.app.gui.setArrowCursor()
 
 	def wing_debug(self, *x):
 		import qshot.lib.debug

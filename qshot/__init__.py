@@ -430,6 +430,9 @@ class _Constants:
 	#  Wohho. Good thing Cedric didn't take the job!
 	MEDIAVIEWER_STATUSCHANGED = 'status_changed'
 
+	# commands
+	CMD_SHOW_LOGWINDOW = 'show_logwindow'
+
 	# page configs:
 	HAS_NOTES = 'HAS_NOTES'
 
