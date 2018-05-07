@@ -11,7 +11,7 @@ if SCHEME=='light':
 else:
 	import qshot.configg.colors.dark as darkcss
 
-def applyStyle(widget, scheme=SCHEME, applyPalette=True, plastique=_PLASTIQUE):
+def applyStyle(widget, scheme=SCHEME, applyPalette=True, plastique=_PLASTIQUE, appendCss=''):
 	from qshot.qt import QtGui
 	qapp = QtGui.QApplication.instance()
 	timing = {'text':[], 'apply_style':0, 'apply_palette': 0,
@@ -42,6 +42,7 @@ def applyStyle(widget, scheme=SCHEME, applyPalette=True, plastique=_PLASTIQUE):
 		css = darkcss.default_stylesheet(plastique=plastique)
 		if not applyPalette:
 			css += 'QWidget{background-color: rgb(55,55,55); color:rgb(240,240,240)}'
+		css += appendCss
 		qapp.setStyleSheet(css)
 		timing['apply_css'] = time.time()-tm
 		timing['text'].append('GUI SCHEME Apply css:   %s' % round(timing['apply_css'], 3))
