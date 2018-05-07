@@ -140,20 +140,23 @@ import compiler
 import fnmatch
 from types import UnboundMethodType, FunctionType, ClassType
 import linecache
+import fnmatch
 
 # jj hack
 def ignore_hack(module):
     modname = module.__name__
     modfile = module.__file__
+    
     if any([x in modname for x in ('entities.version.model', 'sql.model', 'sql.base')]):
         return True
-    if any([x in modfile for x in ('qpublish','pyblish')]):
+
+    if any([fnmatch.fnmatch(modfile, x) for x in ('*qpublish*plugins*',)]):
+        ##print "    Ignore '%s'" % modfile
         return True
+
     return any([modname in ('PySide', 'PyQt4', 'wingdbstub', 'wingdb'),
                 modname.startswith('pymel.'),
-                modname.startswith('maya.'),
-                ])
-
+                modname.startswith('maya.')])
 
 #############################################################################
 # Public functions

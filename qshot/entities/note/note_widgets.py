@@ -443,7 +443,6 @@ class DroppableFrame(QtGui.QFrame):
 		super(self.__class__, self).dragLeaveEvent(e)
 
 	def dropEvent(self, e):
-		#self.__debug('')
 		mime = e.mimeData()
 		if mime.hasUrls():
 			urls = map(unicode, [url.toLocalFile() for url in e.mimeData().urls()])
@@ -451,14 +450,14 @@ class DroppableFrame(QtGui.QFrame):
 			for url in urls:
 				self._log.info(url)
 				self.showDragHighlight(False)
-				self.setCursor(Qt.BusyCursor)
 				QtGui.QApplication.processEvents()
+				self._log.info('Received drop: %s' % url)
 				self.receivedDrop.emit(url)
 		elif mime.hasFormat('application/qgrid_dragdrop'):
 			import cPickle
 			import pprint
 			sourcedata = cPickle.loads(mime.data('application/qgrid_dragdrop').data())
-			print( pprint.pformat(sourcedata))
+			#print( pprint.pformat(sourcedata))
 			self._log.info('DROPEVENT application/qgrid_dragdrop')
 			e.ignore()
 		super(self.__class__, self).dropEvent(e)

@@ -119,7 +119,7 @@ def create_note( subject        = '',
 	    sequences  = base.resolve_entities('Sequence',  sequences,  project),
 	    shots      = base.resolve_entities('Shot',      shots,      project),
 	    #takes      = base.resolve_entities('Take',      takes,      project),
-	    #versions   = base.resolve_entities('Version',   versions,   project),
+	    versions   = base.resolve_entities('Version',   versions,   project),
 	    assetfiles = base.resolve_entities('Assetfile', assetfiles, project)
 	)
 	del(assets, sequences, shots, takes, versions, assetfiles)

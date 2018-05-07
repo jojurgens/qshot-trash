@@ -229,7 +229,7 @@ def load(parent, mediaItems, startAt=0,
          floatingImages = True, showGalleryStatusWidgets=True):
 	"""Run Floaters in a separate process"""
 	args = locals().copy()
-	LOG.info('GalleryViewer: load %i items, start at %s' % (len(mediaItems), startAt))
+	LOG.notify('GalleryViewer: load %i items, start at %s' % (len(mediaItems), startAt))
 
 	app = qshot.core.get_app_from_parent(parent)
 	conf = app.global_config.mediaviewer

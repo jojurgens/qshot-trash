@@ -212,7 +212,7 @@ class EntityPage_Gui(object):
 			                                 initialSize = (None, 100))
 
 
-		if config['page_type']=='Render' and not config['page_type']=='is_subtab':
+		if config['page_type']=='Render' and self.panels.hasRightPane:
 			import qshot.entities.render.page.jobinfo_panel as panel
 			panel = panel.JobInfoPanel(self.widget, self.APP)
 			self.rightPane.renderInfoPanel = panel
