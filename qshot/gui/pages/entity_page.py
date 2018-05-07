@@ -1433,7 +1433,7 @@ class PageConfig(sdict):
 	                        'Project PublishFile Sequence Task Version').split(' '),
 
 
-	    'has_notes':       ['Asset',  'Sequence', 'Shot', 'Take', 'Version', 'Task', 'Note'], # 'Scene', 'Playlist', 'Cut', 'Movie', 'Assetfile',
+	    C.HAS_NOTES:       ['Asset', 'Sequence', 'Shot', 'Take', 'Version', 'Task', 'Note', 'Assetfile'], # 'Scene', 'Playlist', 'Cut', 'Movie',
 	    'auto_load':       ('Asset Computer Config Note Project PublishEvent Candidate'
 	                        ' PublishFile Qube Render Sequence Smcuts Task User').split(' '),
 	    'has_movie':       ['Movie', 'Cut', 'Task'],

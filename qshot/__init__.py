@@ -429,6 +429,8 @@ class _Constants:
 	# absolutely NO consistency until I've decided
 	MEDIAVIEWER_STATUSCHANGED = 'status_changed'
 
+	# page configs:
+	HAS_NOTES = 'HAS_NOTES'
 	qube_open_destdir   = 'qube_open_destdir'
 	qube_open_sourcedir = 'qube_open_sourcedir'
 	qube_play           = 'qube_play'

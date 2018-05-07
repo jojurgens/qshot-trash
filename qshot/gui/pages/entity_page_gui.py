@@ -13,6 +13,7 @@ from qshot.qt import QtCore, QtGui, BlockAppSignals
 Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
 
 import qshot
+from qshot import constants as c
 import qshot.application
 import qshot.configg.gui as GUI_CONFIG
 import qshot.qt.qthelpers as qth
@@ -39,7 +40,7 @@ class Panels(object):
 
 		config = page.config_page
 		self.hasActivity = config_projects.show_activity_panel(page.page_type, config['project']['id'])
-		self.hasNotes = config.get('has_notes')
+		self.hasNotes = config.get(C.HAS_NOTES)
 		###self.hasDetails = config['has_details']
 
 		self.hasMedia = (page.page_type=='Shot'
@@ -176,7 +177,7 @@ class EntityPage_Gui(object):
 			else:
 				pg.centerSplitter_bottomContentWidget.hide()
 
-			if any([pageConfig.get(x) for x in ('has_details', 'has_notes',
+			if any([pageConfig.get(x) for x in ('has_details', c.HAS_NOTES,
 			                                    'has_movie', 'side_tabs',
 			                                    'has_right_sidebar')]):
 				# stupid hack on Qube and Computer pages to NOT show SideBar

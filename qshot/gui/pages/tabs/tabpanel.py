@@ -1,6 +1,6 @@
-# JUST DESTROY THIS SHIT IN A FIRNG BLAZE OF REFACTOR VIOLENCE
 import time
 import qshot
+from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.widgets.stateful2 as stateful2
 from qshot.lib.debug import typecheck
@@ -83,7 +83,7 @@ class PagePanel(stateful2.StatefulSplitter):
 		config_page = {
 		    'has_sidebar': False,
 		    'has_subtabs': False,
-		        'has_notes': False,
+		        c.HAS_NOTES: False,
 		        'main_area_tabs': False,
 		        'gridConfig': trf_gridConfig
 		}
