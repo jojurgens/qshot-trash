@@ -424,13 +424,15 @@ class _Constants:
 	mediaviewer_separate_window = 'separate_window'
 	mediaviewer_reuse_window = 'reuse_window'
 
-	# maybe we SHOULD use upper case. Easier to spot the constants that way, and
-	# it's of course standard. BUT - I know what I'll do. I'll mix both, to have
-	# absolutely NO consistency until I've decided
+	# Maybe we SHOULD use upper case for constants. Easier to spot that way,
+	# and it's of course standard. BUT... I know what I'll do. I'll mix both,
+	# to have absolutely NO consistency until I've decided what I prefer!
+	#  Wohho. Good thing Cedric didn't take the job!
 	MEDIAVIEWER_STATUSCHANGED = 'status_changed'
 
 	# page configs:
 	HAS_NOTES = 'HAS_NOTES'
+
 	qube_open_destdir   = 'qube_open_destdir'
 	qube_open_sourcedir = 'qube_open_sourcedir'
 	qube_play           = 'qube_play'

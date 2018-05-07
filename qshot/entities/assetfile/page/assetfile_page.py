@@ -323,7 +323,7 @@ class Page(entity_page.EntityPage):
 
 	def setItemStatus(self, status, entities):
 		qshot.C.MEDIAVIEWER_STATUSCHANGED # ide navigation
-		self.GRID.inject_update_records('status', entities)
+		self.pageGrid.inject_update_records('status', entities)
 		for e in entities:
 			row = self.data().find_one('id', e['id'])
 			cell = row.get('summary')

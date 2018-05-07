@@ -101,6 +101,8 @@ class MoviePanel(QtGui.QWidget):
 		if entity['entity_type']=='Movie':
 			return entity['path_base']
 		elif entity['entity_type']=='Shot':
+			if entity['version_latest'] == 'deferred_load':
+				return ''
 			ppaths = prp.ProjectPaths(entity['projectname'],
 			                          entity['code'][:6],
 			                          entity['code'][:13], # ok

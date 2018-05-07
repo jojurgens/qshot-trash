@@ -177,16 +177,21 @@ def addStdoutHandler(format_template=_FORMATTING_TEMPLATE):
 
 
 class LogContext(object):
-	def __init__(self, level=None):
+	def __init__(self, level=None, stdout=False, socket=False):
 		if level is None:
 			if 'qshot-dev' in __file__:
-				level = NAG2
+				level = NAG
 			else:
 				level = NOTICE
 		QSHOT_LOGGER.setLevel(level)
+		self._stdout = stdout
+		self._socket = socket
 
 	def __enter__(self):
-		addSocketHandler()
+		if self._socket:
+			addSocketHandler()
+		if self._stdout:
+			addStdoutHandler()
 		return self
 
 	def __exit__(self, exc_type, exc_value, tb):

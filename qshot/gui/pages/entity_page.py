@@ -261,6 +261,7 @@ _DEFAULT_CLASSES = {
 class EntityPage(object):
 	#_log = _loggers.register_logger(_LOGNAME+'.EntityPage') # not here, man
 	_loadlog = _loggers.LOADLOG
+	_log = _loggers.register_logger(_LOGNAME+'.EntityPage')
 
 	_loadManagerClass = LoadManager
 	_PAGES_BY_NAMES = {}
@@ -294,7 +295,7 @@ class EntityPage(object):
 	#        'defaultGrouping': 'category'
 	#    }
 	#}
-	#_log = _loggers.register_logger(_LOGNAME+'.EntityPage') # fuck no
+	## fuck no
 
 	# Refactor Page.__init__ @934034
 	def __init__(self, parent, APPX, project,

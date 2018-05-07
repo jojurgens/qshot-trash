@@ -6,6 +6,7 @@ from qshot.qt import QtGui, QtCore
 from qshot import constants as c
 import qshot.config as CONFIG
 import qshot.loggers as loggers
+import qshot.loggers2 as loggers2
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtwidgets
 import qshot.qt.widgets.accordion as accordion
@@ -26,6 +27,7 @@ class SideBarGui(object):
 	Designer ui file
 	 """
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.SideBar(default)')
+	_log = loggers2.getLogger('SIDEBAR.SideBar(default)')
 
 	def __init__(self, daddy, settings=None):
 		self.DADDY = daddy
