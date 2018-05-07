@@ -151,6 +151,19 @@ if __name__=='__main__':
 
 _SEQUENCE = '' # in case we want to test on just one sequence
 
+def setup_ipython():
+	from IPython.core.display import display, HTML
+	def table(obj, **kwargs):
+		display(HTML(obj._html(**kwargs)))
+
+	def task_summary(tasks):
+		bid_hours = sum([t.bid_days for t in tasks if t.bid_days])
+		worked_hours = sum([t.worked for t in tasks if t.worked])
+		print('%i tasks       ' % len(tasks))
+		print('Bid Days:    %s' % round(bid_hours / 7.5, 2))
+		print('Worked Days: %s' % round(worked_hours / 7.5, 2))
+
+	return wing, table, task_summary, display, HTML
 
 class TruckerTexas(object):
 	def __init__(self, projectname, path, steps=None, lazy=False,
@@ -1666,7 +1679,7 @@ if __name__=='__main__':
 	else:
 		PROJECTNAME = 'sabeltann'
 	import time
-	if os.getenv("USERNAME") == 'jo':
+	if os.getenv("USERNAME") == 'j2o':
 		main(PROJECTNAME, '%s/tripletex_%s.csv' % (CSV_DIR, PROJECTNAME))
 	else:
 		try:
