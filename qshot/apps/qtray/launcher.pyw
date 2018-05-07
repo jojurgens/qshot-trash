@@ -22,7 +22,8 @@ import qshot.qt.qthelpers as qth
 from qshot import Path
 import qshot.apps.qtray.stuff as stuff
 
-if os.getenv('USERNAME', os.getenv('USER')) in ('frode','raymond','jo'):
+if os.getenv('USERNAME', os.getenv('USER')) in ('frode','raymond','jo','carl','randi','are',
+                                                'alexander','alvaro','martin','arnfinn',):
 	# Maya beta/Qshot 3
 	import qshot.apps.qtray.ui.launcher2_ui as ui
 else:
