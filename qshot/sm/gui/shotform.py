@@ -658,7 +658,7 @@ DetailsForm = Details # wtf
 
 
 class _FormBase(object):
-	__debug = loggers.register_logger(_LOGNAME+'._FormBase').debug
+	_log = loggers.register_logger(_LOGNAME+'._FormBase')
 
 	def __init__(self, daddy, APPX, pconfig):
 		self._log.debug('_FormBase.__init__')

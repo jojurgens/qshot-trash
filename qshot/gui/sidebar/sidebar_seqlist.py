@@ -7,7 +7,7 @@ import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons2
 import qshot.config as CONFIG
 import qshot.lib.helpers as h
-import qshot.loggers as loggers
+import qshot.loggers2 as loggers2
 import qshot.config_tasks as config_tasks
 import qshot.reader2 as qr
 import qshot.gui.widgets as widgets
@@ -23,11 +23,9 @@ class Gui(object):
 
 
 class Box_SeqList(sidebar_box2.Box2):
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_SeqList')
 	_boxType = 'entityList'
 
 	def __init__(self, parent, name, config_page, appPrefsPassToBox=None, **swallow):
-		self._debug2('')
 		self.gui = Gui()
 		super(Box_SeqList, self).__init__(parent, name, config_page,
 		                                  appPrefsPassToBox=appPrefsPassToBox)
@@ -39,6 +37,7 @@ class Box_SeqList(sidebar_box2.Box2):
 			self._appPrefsPassToBox = {'order_by': 'name', 'step': 'all','selected': []}
 			self.content.loadSeqListBox(None, self._appPrefsPassToBox['step'],
 				                        self._appPrefsPassToBox['order_by'])
+		self._log.nag("Box2/%s.__init__ DONE" % self.__class__.__name__)
 
 		# Normally we won't load sequences until the widget is shown, but if
 		# preferences have a saved selection, we need to load them right away.
@@ -57,7 +56,7 @@ class Box_SeqList(sidebar_box2.Box2):
 		##			self.content.loadSeqListBox(None, settings['step'], settings['order_by'])
 
 	def buildBox(self):
-		self._debug2('')
+		self._log.nag('')
 		super(Box_SeqList, self).buildBox()
 
 		settings = self._appPrefsPassToBox
@@ -113,7 +112,7 @@ class Box_SeqList(sidebar_box2.Box2):
 	def __get_set(): pass
 
 	def selectAll(self, blockSignals=False):
-		self._debug('')
+		self._log.debug('')
 		self.content.blockSignals(True)
 		self.content.selectAll()
 		self.content.blockSignals(False)
@@ -121,7 +120,7 @@ class Box_SeqList(sidebar_box2.Box2):
 			self.onChanged()
 
 	def clearSelection(self, whateverArgumentTestThis=None, blockSignals=False):
-		self._debug('')
+		self._log.debug('')
 		if whateverArgumentTestThis is not None:
 			whateverArgumentTestThis # breakpoint
 		if not self.content.selectedIndexes():
@@ -321,14 +320,16 @@ class SeqListButtons(QtGui.QWidget):
 class SeqListWidget(QtGui.QListWidget):
 	entitylist_selectionChanged = QtCore.pyqtSignal(list)
 
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SeqListWidget')
+	#_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SeqListWidget')
+	_log = loggers2.getLogger('SIDEBAR.SeqListWidget')
 
 	def __init__(self, parent,
 	             config_page = None,
 	             height = None):
 		assert parent is not None
-		self._debug('INIT SeqListWidget')
 		super(SeqListWidget, self).__init__(parent)
+		self._log.debug('INIT SeqListWidget')
+
 		self.DICT = self.__dict__
 		self.items = []
 		self.sequences = []
@@ -345,14 +346,14 @@ class SeqListWidget(QtGui.QListWidget):
 		self.setMouseTracking(True)
 
 	def selectedEntities(self):
-		self._debug2('')
+		self._log.nag('')
 		entities = [x.DATA for x in self.selectedItems()]
 		for i, e in enumerate(entities):
 			entities[i] = qshot.entity_hash(e, update_entity=False)
 		return entities
 
 	def selectionChanged(self, *x):
-		self._debug('')
+		self._log.debug('')
 		super(SeqListWidget, self).selectionChanged(*x)
 		if QtGui.QApplication.instance().mouseButtons()==Qt.LeftButton:
 			# Left mouse button is still down, whichmeans that user is probably
@@ -365,13 +366,13 @@ class SeqListWidget(QtGui.QListWidget):
 		'''Fired when selection is changed. We use ``mouseReleaseEvent`` instead
 		of ``selectionChanged`` to avoid firing while the user is drag selecting
 		multiple rows.'''
-		self._debug('mouseReleaseEvent - emit entitylist_selectionChanged')
+		self._log.debug('mouseReleaseEvent - emit entitylist_selectionChanged')
 		super(SeqListWidget, self).mouseReleaseEvent(event)
 		slected = self.selectedEntities()
 		self.entitylist_selectionChanged.emit(slected)
 
 	def clearSelection(self, blockSignals=False):
-		self._debug('')
+		self._log.debug('')
 		self.blockSignals(True) # emit afterwards, if blockSIgnals is False
 		self.setCurrentIndex(self.rootIndex())
 		self.blockSignals(False)
@@ -379,7 +380,7 @@ class SeqListWidget(QtGui.QListWidget):
 			self.entitylist_selectionChanged.emit([])
 
 	def fetchSequences(self, seqlistStep='', seqlistOrderBy='', show_omit=False):
-		self._debug('call reader.get_seqnames()')
+		self._log.debug('call reader.get_seqnames()')
 		if not self.config_page.get('projectname')\
 		   and not self.config_page.get('project'):
 			self.sequences = []
@@ -399,7 +400,7 @@ class SeqListWidget(QtGui.QListWidget):
 		return self.sequences
 
 	def loadSeqListBox(self, sequences, seqlistStep, seqlistOrderBy):
-		self._debug('loadSeqListBox 1')
+		self._log.debug('loadSeqListBox 1')
 		import qshot.config2.gui as guiconfig3 # circular import
 		c = guiconfig3.colors.task_status
 
@@ -409,7 +410,7 @@ class SeqListWidget(QtGui.QListWidget):
 		sequences = sequences or self.fetchSequences(seqlistStep, seqlistOrderBy)
 		self._previousSelection = self.selectedEntities()
 
-		self._debug("Load %i seqs, seqlistStep='%s', seqlistOrderBy='%s'" % (len(sequences), seqlistStep, seqlistOrderBy))
+		self._log.debug("Load %i seqs, seqlistStep='%s', seqlistOrderBy='%s'" % (len(sequences), seqlistStep, seqlistOrderBy))
 		self.blockSignals(True)
 		self.clear()
 		self.items = []
@@ -438,10 +439,10 @@ class SeqListWidget(QtGui.QListWidget):
 		if self._previousSelection:
 			self.selectEntListShit(self._previousSelection)
 		self.blockSignals(False)
-		self._debug('loadSeqListBox 3 done')
+		self._log.debug('loadSeqListBox 3 done')
 
 	def selectEntListShit(self, sequences, blockSignals=True, saveSelection=True):
-		self._debug('')
+		self._log.debug('')
 		if blockSignals:
 			self.blockSignals(True)
 
@@ -472,13 +473,13 @@ class SeqListWidget(QtGui.QListWidget):
 		self.blockSignals(False)
 
 	def reload(self, show_omit=False):
-		self._debug('')
+		self._log.debug('')
 		self.fetchSequences(show_omit=show_omit)
 		self.clear()
 		self.loadSeqListBox(self.sequences, self.seqlistStep, self.seqlistOrderBy)
 
 	def contextMenuEvent(self, event):
-		self._debug('')
+		self._log.debug('')
 		menu = QtGui.QMenu(self)
 		qth.makeAction(menu, "Reload", lambda *x: self.reload())
 		qth.makeAction(menu, "Show Omitted", lambda *x: self.reload(show_omit=True))

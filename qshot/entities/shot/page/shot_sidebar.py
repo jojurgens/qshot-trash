@@ -6,6 +6,7 @@ import time
 import qshot.help
 from qshot import odict
 import qshot.loggers as loggers
+import qshot._timing
 import qshot.qt.QtGui as q
 import qshot.qt.qthelpers as qth
 import qshot.sm.gui.shotform_config as dconfig
@@ -17,14 +18,11 @@ import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
 from qshot.entities.shot.page.shot_sidebar_qube import Box_Qube
 
-_LOGNAME = loggers.get_logname(__file__)
-from qshot._timing import print_timing2 as PRTIME
-
 class SideBarGui(sidebar.SideBarGui):
-	_log = loggers.register_logger(_LOGNAME+'SideBar')
+	_log = loggers.register_logger('qshot.SIDEBAR.SideBarGui')
 
 	def _boxConfig2018(self):
-		self._debug2('')
+		self._log.nag('')
 		from qshot.entities.shot.page.shot_sidebox_shotdata import Box_ShotData # avoid circular
 		DADDY = self.DADDY
 		pageConf = self.config_page
@@ -68,15 +66,15 @@ class SideBarGui(sidebar.SideBarGui):
 class SideBar(sidebar.SideBar):
 	page_type = 'Shot'
 	_guiClass = SideBarGui
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Shot)')
+	_log = loggers.register_logger('qshot.SIDEBAR.SideBar')
 
 	def __init__(self, *args, **kwargs):
 		tm = time.time()
-		self._debug2('shot_sidebar.SideBar.__init__')
+		self._log.nag('shot_sidebar.SideBar.__init__')
 		super(SideBar, self).__init__(*args, **kwargs)
-		self._debug('')
-		self._debug2('shot_sidebar.SideBar.__init__ DONE')
-		PRTIME('build_sidebar', self.objectName(), 'Sidebar DONE', tm)
+		tm, msg = qshot._timing._timing_message('build_sidebar', self.objectName(),
+		                                        'Sidebar DONE', tm)
+		self._log.info(msg)
 
 	def _setupBoxSignals(self):
 		super(SideBar, self)._setupBoxSignals()
@@ -86,7 +84,7 @@ class SideBar(sidebar.SideBar):
 
 	# removed 2016-09-04 SM_QUICKFILTERS
 	#	def _smQuickSearch_setTaskStatus(self, status, blockSignals=False):
-	#		self._debug('')
+	#		self._log.debug('')
 	#		# 2016-09-04 moved quicksearch
 	#		import qshot.entities.shot.page.shot_sidebox_sm_quicksearch as quicksearch
 	#		quicksearch._sidebar_setTaskStatus(self, status, blockSignals)
@@ -96,7 +94,7 @@ class SideBar(sidebar.SideBar):
 		"""
 		Only used by task_status window - changes the task filter settings
 		depending on what is selected in the task grid."""
-		self._debug2('')
+		self._log.nag('')
 		self.boxes['seqlist'].clearSelection(blockSignals=True)
 		self.boxes[c.sb_tasks].clearSelection(blockSignals=True)
 		for step, status in steps_statuses.items():
@@ -107,7 +105,6 @@ class SideBar(sidebar.SideBar):
 
 class _Box_SmShoot(sidebar_box2.ComboFilterBox):
 	"""Filterbox for stop motion projects"""
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar._Box_SmShoot')
 
 	def __init__(self, parent, name, config_page, **kwargs):
 		self.dconfig = dconfig.getPageConfig(config_page['projectname'])
@@ -153,14 +150,13 @@ class _Box_SmShoot(sidebar_box2.ComboFilterBox):
 
 class _Box_SmVfx(sidebar_box2.Box2):
 	"""Filterbox for stop motion projects"""
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar._Box_SmVfx')
 
 	def __init__(self, parent, name, config_page, **kwargs):
 		self.dconfig = dconfig.getPageConfig(config_page['projectname'])
 		super(_Box_SmVfx, self).__init__(parent, name, config_page, **kwargs)
 
 	def buildBox(self):
-		self._debug2('')
+		self._log.nag('')
 		super(_Box_SmVfx, self).buildBox()
 		import qshot.sm.gui.ui.search_vfx_box_ui as ui
 

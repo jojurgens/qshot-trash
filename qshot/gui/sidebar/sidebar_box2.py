@@ -21,14 +21,13 @@ _LOGNAME = loggers.get_logname(__file__)
 class Box2(q.QFrame):
 	signal_box_changed_2015 = QtCore.Signal(object)
 	signal_boxChanged_2018 = QtCore.Signal()
-	_debug = loggers.register_logger(_LOGNAME+'SideBar').debug
-	_log = loggers.register_logger(_LOGNAME+'SideBar')
 	_boxType = None
 
 	def __init__(self, parent, name, config_page, objectName2018='',
 	             appPrefsPassToBox=None, height=None, **swallow):
-		self._log.nag('Init %s' % self)
+		#self._log.nag('Init %s' % self)
 		super(Box2, self).__init__(parent)
+		self._log = loggers.register_logger('qshot.SIDEBAR.Box2.%s' % self.__class__.__name__)
 		##assert isinstance(parent, QtGui.QWidget), str(parent)
 		assert isinstance(name, basestring)
 		if config_page:
@@ -46,8 +45,7 @@ class Box2(q.QFrame):
 			self.setObjectName(self._name)
 		self.app18 = qshot.connect_app2018(self) # not needed
 
-		logname = "Box2 <%s> '%s'" % (self.__class__.__name__, self._name)
-		self._log.debug("INIT %s" % (logname))
+		self._log.nag("Box2.__init__ (%s)" % self._name)
 		self.DICT = self.__dict__
 		self.widgets = []
 		self.dwidgets = {}
@@ -62,7 +60,7 @@ class Box2(q.QFrame):
 			self.setMaximumHeight(height)
 
 		self.buildBox()
-		self._log.nag('Box2.__init__ DONE')
+		self._log.nag("Box2.__init__ DONE (%s)" % self._name)
 
 	def __build(self): pass
 
@@ -179,13 +177,10 @@ class ComboFilterBox(Box2):
 	# shot._Box_SmShoot, shot.Box_ShotData, take.Box_Shoot, take.Box_Camera
 
 	def __init__(self, *args, **kwargs):
-		self._log.nag("ComboFilterBox <%s>'" % (self.__class__.__name__))
 		self._filterRowConfigs = None
 		super(ComboFilterBox, self).__init__(*args, **kwargs)
 		self.setContentsMargins(0,0,0,0) # l t r b
 		self.mainLayout.setContentsMargins(5,10,0,10) # l t r b
-		self._log.nag('ComboFilterBox.__init__ DONE')
-		self.setToolTip('%s (Box2) - %s' % (self, __file__))
 
 	def filterRowConfigs(self):
 		if not self._filterRowConfigs:
@@ -375,7 +370,6 @@ class ListFilterBox(Box2):
 	# used by Version step, Project page boxes
 	#sig_filterbox_clear_selection = QtCore.pyqtSignal()
 	signal_boxfilters_changed = QtCore.pyqtSignal()
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.ListFilterBox')
 
 	def __init__(self, parent,
 	             what = '',
@@ -410,7 +404,8 @@ class ListFilterBox(Box2):
 		                                config_page=None,
 		                                objectName2018=objectName,
 		                                appPrefsPassToBox=appPrefsPassToBox)
-		self._debug('ListFilterBox.__init__')
+		self._log = loggers.register_logger('qshot.SIDEBAR.ListFilterBox.%s' % self.__class__.__name__)
+		self._log.debug('ListFilterBox/%s.__init__' % self.__class__.__name__)
 
 		if setHeightFromItemCount:
 			height = len(values)*16
@@ -429,7 +424,7 @@ class ListFilterBox(Box2):
 
 	# same as Box2
 	def getCondition(self, caller='?', ignore=None, returnEmpty=False):
-		#self._debug3('')
+		#self._log.nag2('')
 		return sbf.ComboFilterBox__getCondition(self, caller, ignore=ignore,
 		                                        returnEmpty=returnEmpty)
 
@@ -437,7 +432,7 @@ class ListFilterBox(Box2):
 		return None
 
 	def getGuiValues(self):
-		#self._debug3('')
+		#self._log.nag2('')
 		if not self.what:
 			raise RuntimeError('self.what not set on '+str(self))
 		filter_operator = getattr(self, '_filter_operator', 'is')
@@ -457,23 +452,23 @@ class ListFilterBox(Box2):
 		                    'value': values}}
 
 	def set_box_dirty(self, state=None):
-		self._debug('')
+		self._log.debug('')
 		if state is None:
 			self.dirty = len(self.listWidget.selectedItems())>0
 		else:
 			self.dirty = state
 
 	def hasFilters(self):
-		self._debug('')
+		self._log.debug('')
 		return len(self.listWidget.selectedItems())>0
 
 	def selectedText(self):
-		#self._debug3('')
+		#self._log.nag2('')
 		return [x.text() for x in self.listWidget.selectedItems()]
 
 	def buildBox(self):
 		super(ListFilterBox, self).buildBox()
-		self._debug('')
+		self._log.debug('')
 		self.listWidget = _ListFilterWidget(self, self.what, self.values, show_count=self.show_count)
 		self.listWidget.signal_selectionChanged.connect(
 		                            lambda: self.signal_boxChanged_2018.emit())
@@ -482,7 +477,7 @@ class ListFilterBox(Box2):
 		self.mainLayout.setContentsMargins(5,15,5,5)
 
 	def loadListFilterBox(self, values):
-		self._debug('')
+		self._log.debug('')
 		self.listWidget.load(values)
 		qshot.RAISE_HELL('Well, hello there')
 
@@ -490,18 +485,18 @@ class ListFilterBox(Box2):
 		self.loadBox(values)
 
 	def clearSelection(self, blockSignals):
-		self._debug('')
+		self._log.debug('')
 		self.listWidget.blockSignals(blockSignals)
 		self.listWidget.clearSelection()
 		self.listWidget.blockSignals(False)
 		self.set_box_dirty(False)
 
 ##	def closeEvent(self, event):
-##		self._debug('')
+##		self._log.debug('')
 ##		super(ListFilterBox, self).closeEvent(event)
 
 ##	def showEvent(self, event):
-##		self._debug('')
+##		self._log.debug('')
 ##		self._built = True
 ##		super(ListFilterBox, self).showEvent(event)
 ####		# PySide keeps doing this silly thing:
@@ -516,13 +511,13 @@ class ListFilterBox(Box2):
 ####			print repr(err)
 ##
 ##	def hideEvent(self, event):
-##		self._debug('')
+##		self._log.debug('')
 ##		if self._built:
 ##			self.saveBoxSettings()
 ##		super(ListFilterBox, self).hideEvent(event)
 
 ##	def destroy(self):
-##		self._debug('')
+##		self._log.debug('')
 ##		super(ListFilterBox, self).destroy()
 
 ##	def thisFuckingPrefsSavingRefactor(self):
@@ -533,12 +528,14 @@ class ListFilterBox(Box2):
 
 
 	def appPrefs_boxGetState(self, caller=''): # Box2
+		self._log.nag('')
 		selected = [x.data(0) for x in self.listWidget.selectedItems()]
 		return {
 		    'listWidgetSelection': selected
 		}
 
 	def appPrefs_boxApplyState(self, settings=None, blockSignals=True, caller=''): # Box_SeqList
+		self._log.debug('')
 		settings = settings or self._appPrefsPassToBox
 		assert isinstance(settings, (type(None), dict))
 		assert isinstance(blockSignals, bool)
@@ -570,7 +567,7 @@ class ListFilterBox(Box2):
 
 	#@qshot.swallow
 	def applyBoxSettings(self): # ListFilterBox
-		self._debug('')
+		self._log.debug('')
 		qsettings = self.boxSettings()
 		slected = qsettings.get('selected')
 		if slected:
@@ -581,11 +578,11 @@ class ListFilterBox(Box2):
 class _ListFilterWidget(QtGui.QListWidget):
 	"""This class is just total shit"""
 	signal_selectionChanged = QtCore.pyqtSignal(str)
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR._ListFilterWidget')
+	_log = loggers.register_logger('qshot.SIDEBAR._ListFilterWidget')
 
 	def __init__(self, parent, what, values, show_count=False):
 		super(_ListFilterWidget, self).__init__(parent)
-		self._debug('')
+		self._log.debug('')
 		assert isinstance(what, basestring)
 		self.DICT = self.__dict__
 		self.what = what
@@ -600,7 +597,7 @@ class _ListFilterWidget(QtGui.QListWidget):
 		self.loadListFilterWidget(values)
 
 	def loadListFilterWidget(self, values):
-		self._debug('loadListFilterWidget %i values' % len(values))
+		self._log.debug('loadListFilterWidget %i values' % len(values))
 		self.clear()
 		self.values = values
 		if not values:
@@ -628,7 +625,7 @@ class _ListFilterWidget(QtGui.QListWidget):
 		self.loadListFilterWidget(values)
 
 	def selectedShitBang(self):
-		self._debug2('')
+		self._log.nag('')
 		return [x.DADADATA for x in self.selectedItems()]
 
 	def clearSelection(self, blockSignals=False):
@@ -647,7 +644,7 @@ class _ListFilterWidget(QtGui.QListWidget):
 		(which may be empty), is specified by deselected, and the new selection by
 		selected.
 		"""
-		self._debug2('')
+		self._log.nag('')
 		modifiers = QtGui.QApplication.keyboardModifiers()
 		if modifiers == QtCore.Qt.ShiftModifier:
 			# qt4/5
@@ -682,7 +679,7 @@ class _ListFilterWidget(QtGui.QListWidget):
 		self.signal_selectionChanged.emit(self.what)
 
 	def selectByValue(self, column, values, blockSignals=True, emitSignals=False):
-		self._debug('')
+		self._log.debug('')
 		indexes = []
 		model = self.model()
 		for rownum in range(model.rowCount()):
@@ -705,7 +702,7 @@ class TaskFilterBox(Box2):
 	def buildBox(self):
 		import qshot.gui.sidebar.sidebar_taskfilters as taskfilters
 		super(TaskFilterBox, self).buildBox()
-		self._debug('')
+		self._log.debug('')
 		self.content = \
 		    taskfilters.TaskFilters(self,
 		                            entity_type = self.config_page['page_type'],
@@ -717,15 +714,15 @@ class TaskFilterBox(Box2):
 		self.content.taskfilters_changed.connect(lambda: self.signal_boxChanged_2018.emit())
 
 	def hasFilters(self): # TaskFilterBox
-		#self._debug3('')
+		#self._log.nag2('')
 		return self.content.hasFilters()
 
 	def setValues(self, step, user, status):
-		#self._debug3('')
+		#self._log.nag2('')
 		self.content.setValues(step, user, status)
 
 	def clearSelection(self, blockSignals=False):
-		self._debug2('')
+		self._log.nag('')
 		self.content.clear_selection(blockSignals)
 
 	def appPrefs_boxGetState(self, caller=''):  # TaskFilters
@@ -735,7 +732,7 @@ class TaskFilterBox(Box2):
 		return self.content.appPrefs_boxApplyState(self._appPrefsPassToBox)
 
 	def getCondition(self, caller=''):
-		#self._debug3('')
+		#self._log.nag2('')
 		filters = self.content.getCondition()
 		return filters
 
@@ -746,7 +743,7 @@ class TaskFilterBox(Box2):
 class TagFilterBox(ListFilterBox):
 	# Deleted failed attempt at using XMultiTagDelegate in TagFilterBox, 2018-04-05
 	def buildBox(self):
-		self._debug('')
+		self._log.debug('')
 		super(TagFilterBox, self).buildBox()
 		self.listWidget.setStyleSheet("QListWidget::item{"
 	                                  "     background-color: rgb(77,77,77); "

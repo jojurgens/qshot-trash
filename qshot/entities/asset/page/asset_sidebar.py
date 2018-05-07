@@ -150,7 +150,7 @@ class SideBar(sidebar.SideBar):
 		return filters
 
 	def has_filters(self):
-		self._debug('')
+		self._log.debug('')
 		return self.get_filters('has_filters') != {}
 
 if __name__ == '__main__':

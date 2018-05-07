@@ -13,7 +13,6 @@ import qshot.config_tasks as config_tasks
 
 
 class SideBarGui(sidebar.SideBarGui):
-
 	def _boxConfig2018(self):
 		THIS = self
 		DADDY = self.DADDY
@@ -160,7 +159,6 @@ class SideBarGui(sidebar.SideBarGui):
 class SideBar(sidebar.SideBar):
 	page_type = 'Version'
 	_guiClass = SideBarGui
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Version)')
 
 	def __init__(self, *args, **kwargs):
 		super(SideBar, self).__init__(*args, **kwargs)

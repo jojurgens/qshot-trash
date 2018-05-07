@@ -26,8 +26,8 @@ class SideBarGui(object):
 	See Note sidebar for example of building none-standard sidebar using a Qt
 	Designer ui file
 	 """
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.SideBar(default)')
-	_log = loggers2.getLogger('SIDEBAR.SideBar(default)')
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.SideBarGui(default)')
+	_log = loggers2.getLogger('SIDEBAR.SideBarGui')
 
 	def __init__(self, daddy, settings=None):
 		self.DADDY = daddy
@@ -129,9 +129,9 @@ class SideBarGui(object):
 ##			acc.setMaximumWidth(210)
 ##
 ##		if SHOW_DEBUG_BOX:
-##			self._debugBox = _DebugBox(self.DADDY)
-##			self._debugBox.setMaximumWidth(210)
-##			self.mainLayout.addWidget(self._debugBox)
+##			self._log.debugBox = _DebugBox(self.DADDY)
+##			self._log.debugBox.setMaximumWidth(210)
+##			self.mainLayout.addWidget(self._log.debugBox)
 
 	def _buildBox2018(self, boxCode, boxClass, boxTitle, boxHeight=None,
 	                  boxCollapse=False, **kwargs):
@@ -177,7 +177,7 @@ class SideBarGui(object):
 
 
 	def clearGuiFilters(self): # overridden by task_sidebar - only used by jump_to
-		self._debug('')
+		self._log.debug('')
 		for code, box in self.boxes.items():
 			box.clearSelection(blockSignals=True)
 			#self.accordions[code].setShowClearButton(False, repaint=True)
@@ -189,7 +189,7 @@ class SideBarGui(object):
 
 	def refreshClearButtons(self): # used by task_sidebar
 		"""Show clear button in accordion header if box has any active filters."""
-		#self._debug3('')
+		#self._log.nag2('')
 		for code, box in self.boxes.items():
 			if getattr(box, '_boxInited', True):
 				state = box.hasFilters()
@@ -197,11 +197,11 @@ class SideBarGui(object):
 
 	def _setBoxHeightsFromContent(self, caller=None): # used by task_sidebar
 		"""Auto-set height of boxes based on content. Task SideBar only"""
-		#self._debug3('_setBoxHeightsFromContent start - called from %s'%caller)
+		#self._log.nag2('_setBoxHeightsFromContent start - called from %s'%caller)
 		for box in self.boxes.values():
 			if hasattr(box, '_setHeightFromContent'):
 				box._setHeightFromContent()
-		#self._debug3('_setBoxHeightsFromContent end')
+		#self._log.nag2('_setBoxHeightsFromContent end')
 
 
 
@@ -210,7 +210,7 @@ class SideBar(stateful.StatefulScrollArea):
 	page_type = None
 	sidebar_filters_changed = QtCore.pyqtSignal()
 
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.SideBar(default)')
+	_log = loggers2.getLogger('SIDEBAR.SideBar')
 
 	def __init__(self, parent, objectName2018='', config_page=None,
 	             SEARCH_FIELD_UGLY_HACK = None, APPX=None, sideBarSavedPrefs=None):
@@ -226,7 +226,7 @@ class SideBar(stateful.StatefulScrollArea):
 		if not objectName2018:
 			objectName2018 = parent.page.objectName() + '/SideBar'
 		self.app18 = qshot.core.connect_to_app2(self, APPX, 'SideBar')
-		self._info("SideBar <%s> name='%s'" % (self.__class__.__name__, objectName2018))
+		self._log.info("SideBar <%s> name='%s'" % (self.__class__.__name__, objectName2018))
 
 		super(SideBar, self).__init__(parent, objectName2018, config_page)
 
@@ -234,7 +234,7 @@ class SideBar(stateful.StatefulScrollArea):
 		self.config_page = config_page
 		#self.boxes = {}
 		self.accordions = {}
-		self._debug_printing = False
+		self._log.debug_printing = False
 		self.sideBarSavedPrefs = sideBarSavedPrefs or self.app18.preferences2018.get(self.objectName(), {})
 
 		self._BUILDING = True
@@ -246,7 +246,7 @@ class SideBar(stateful.StatefulScrollArea):
 		return self.gui.boxes
 
 	def buildSidebar(self):
-		self._debug('')
+		self._log.debug('')
 		self.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
 		self.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
 		self.setFrameShape(QtGui.QFrame.NoFrame)
@@ -303,14 +303,14 @@ class SideBar(stateful.StatefulScrollArea):
 
 
 	def getSidebarFilters(self, caller): # overridden by task_sidebar
-		#self._debug3('')
-		self._info('%s-SideBar.get_filters() - called from %s' \
+		#self._log.nag2('')
+		self._log.info('%s-SideBar.get_filters() - called from %s' \
 		           % (self.config_page['page_type'], caller))
 		return sbf.getSidebarFilters(self, caller)
 
 
 	def hasFilters(self): # SideBar - # overridden by task_sidebar
-		#self._debug3('')
+		#self._log.nag2('')
 		return self.getSidebarFilters('hasFilters') != {}
 
 
@@ -328,7 +328,7 @@ class SideBar(stateful.StatefulScrollArea):
 
 	@qshot.catch_errors
 	def applySidebarSettings(self): # not used by task_sidebar
-		self._debug('')
+		self._log.debug('')
 		#super(SideBar, self).applySidebarSettings()
 ##        if 'quickfilters' in self.boxes:
 ##            quickf = self.boxes['quickfilters']
@@ -349,7 +349,7 @@ class SideBar(stateful.StatefulScrollArea):
 
 	def appPrefs_sidebarGetState(self, saveBoxes=True, caller=''): # SideBar
 		"""Save filterBox order and collapse state"""
-		self._debug('')
+		self._log.debug('')
 
 		box_order = []
 		for i in range(self.gui.accordion_widget.widget().layout().count()-1):
@@ -385,16 +385,16 @@ class SideBar(stateful.StatefulScrollArea):
 	def __signals(self): pass
 
 	def _emit_filters_changed(self, *x): # used by task_sidebar
-		self._debug('')
+		self._log.debug('')
 		self.sidebar_filters_changed.emit()
 		self.gui.refreshClearButtons()
 
 	def leaveEvent(self, event): # used by task_sidebar
-		#self._debug3('')
+		#self._log.nag2('')
 		self.gui._setBoxHeightsFromContent()
 
 	def _setupBoxSignals(self):
-		self._debug('')
+		self._log.debug('')
 		for code, box in self.boxes.items():
 			box.signal_box_changed_2015.connect(
 			    lambda *x: self._emit_filters_changed(*x))
@@ -423,11 +423,12 @@ class SideBar(stateful.StatefulScrollArea):
 
 
 class CustomSearchWidget(QtGui.QWidget):
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.CustomSearchWidget')
+	#_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.CustomSearchWidget')
+	_log = loggers2.getLogger('SIDEBAR.CustomSearchWidget')
 
 	def __init__(self, parent):
 		super(CustomSearchWidget, self).__init__(parent)
-		self._debug('')
+		self._log.debug('')
 		self.hide()
 		layout = QtGui.QHBoxLayout(self)
 		self.setLayout(layout)
@@ -455,17 +456,17 @@ class CustomSearchWidget(QtGui.QWidget):
 		layout.addWidget(self.lineEdit)
 
 	def setActive(self, state, blockSignals=True):
-		self._debug('')
+		self._log.debug('')
 		qth.setValue(self.checkBox, state, blockSignals)
 		self.show()
 
 	def isChecked(self):
-		#self._debug3('')
+		#self._log.nag2('')
 		return self.checkBox.isChecked()
 
 	def clearCustomSearch(self, *x):
 		"""Disable custom_search checkBox and re-enabole accordion"""
-		self._debug('')
+		self._log.debug('')
 		self.parent().accordion_widget.setEnabled(True)
 		self.checkBox.setChecked(False)
 		qth.setValue(self.lineEdit, '', True)
@@ -474,7 +475,7 @@ class CustomSearchWidget(QtGui.QWidget):
 		self.hide()
 
 	def text(self):
-		#self._debug3('')
+		#self._log.nag2('')
 		return self.lineEdit.text().strip()
 
 

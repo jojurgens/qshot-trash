@@ -27,7 +27,7 @@ class QueryThread(QtCore.QThread):
 
 
 class BoxLoader(QtCore.QObject):
-	_log = _loggers.register_logger('SIDEBAR.taskbox.BoxLoader')
+	_log = _loggers.register_logger('qshot.SIDEBAR.taskbox.BoxLoader')
 	gotData = QtCore.Signal(list)
 
 	def __init__(self, parent, what, taskSidebarGuiValues,

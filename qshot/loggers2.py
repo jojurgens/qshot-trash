@@ -49,19 +49,19 @@ class QshotLogger(logging.getLoggerClass()):
 		self.handle(record)
 
 	def nag(self, msg, *args, **kwargs):
-		if NAG < QSHOT_LOGGER.level:
+		if NAG <= QSHOT_LOGGER.level:
 			return
 		if self.isEnabledFor(NAG):
 			self._log(NAG, msg, args, **kwargs)
 
 	def nag2(self, msg, *args, **kwargs):
-		if NAG2 < QSHOT_LOGGER.level:
+		if NAG2 <= QSHOT_LOGGER.level:
 			return
 		if self.isEnabledFor(NAG2):
 			self._log(NAG2, msg, args, **kwargs)
 
 	def notice(self, msg, *args, **kwargs):
-		if NOTICE < QSHOT_LOGGER.level:
+		if NOTICE <= QSHOT_LOGGER.level:
 			return
 		if self.isEnabledFor(NAG2):
 			self._log(NAG2, msg, args, **kwargs)
@@ -72,19 +72,19 @@ class QshotLogger(logging.getLoggerClass()):
 	# further method calls. This makes some difference speed wise when we
 	# have thousands of calls to the logger happening quickly.
 	def debug(self, msg, *args, **kwargs):
-		if DEBUG < QSHOT_LOGGER.level:
+		if DEBUG <= QSHOT_LOGGER.level:
 			return
 		if self.isEnabledFor(DEBUG):
 			self._log(DEBUG, msg, args, **kwargs)
 
 	def info(self, msg, *args, **kwargs):
-		if INFO < QSHOT_LOGGER.level:
+		if INFO <= QSHOT_LOGGER.level:
 			return
 		if self.isEnabledFor(INFO):
 			self._log(INFO, msg, args, **kwargs)
 
 	def warning(self, msg, *args, **kwargs):
-		if WARNING < QSHOT_LOGGER.level:
+		if WARNING <= QSHOT_LOGGER.level:
 			return
 		if self.isEnabledFor(WARNING):
 			self._log(WARNING, msg, args, **kwargs)
@@ -92,13 +92,13 @@ class QshotLogger(logging.getLoggerClass()):
 	warn = warning
 
 	def error(self, msg, *args, **kwargs):
-		if ERROR < QSHOT_LOGGER.level:
+		if ERROR <= QSHOT_LOGGER.level:
 			return
 		if self.isEnabledFor(ERROR):
 			self._log(ERROR, msg, args, **kwargs)
 
 	def critical(self, msg, *args, **kwargs):
-		if CRITICAL < QSHOT_LOGGER.level:
+		if CRITICAL <= QSHOT_LOGGER.level:
 			return
 		if self.isEnabledFor(CRITICAL):
 			self._log(CRITICAL, msg, args, **kwargs)

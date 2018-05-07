@@ -2,6 +2,7 @@ import os, time
 import qshot
 from qshot.qt import QtGui, QtCore, Qt, NoCrashThread
 import qshot.loggers as loggers
+import qshot._timing
 import qshot.icons2 as qicons2
 import qshot.config as CONFIG
 import qshot.loggers
@@ -13,8 +14,6 @@ import qshot.gui.widgets.statusCombo as statusCombo
 import sidebar_box2 as box
 import sidebar_widgets as sbwidgets
 import sidebar_comborow as comborow
-
-from qshot._timing import print_timing2 as PRTIME
 
 LABEL_WIDTH = 65 # move to config
 SHOW_COMBO_COMPARISION = False # deprectaed is/is_not combo
@@ -108,9 +107,9 @@ class TaskFilters(QtGui.QWidget):
 
 			row.task_filters_changed.connect(lambda *x: self._emit_changed())
 
-		PRTIME('build_taskfilters', self.objectName(),
-		       'build rows', tm)
-
+		tm, msg = qshot._timing._timing_message('build_taskfilters',
+		                                        self.objectName(), 'build rows', tm)
+		self._info(msg)
 		# add match options - all/any, is/is_not
 		self._MatchOptions = _MatchOptions(self)
 		self.mainLayout.addWidget(self._MatchOptions)
@@ -274,7 +273,7 @@ class _ClearButton(QtGui.QPushButton):
 
 
 class TaskFilterRow(QtGui.QWidget):
-	_debug = loggers.register_logger('Sidebar.TaskFilterRow').debug
+	_debug = loggers.register_logger('qshot.SIDEBAR.TaskFilterRow').debug
 	task_filters_changed = QtCore.pyqtSignal() # decrepating
 
 	def __init__(self, parent, entity_type, step, projectname, users,

@@ -290,7 +290,8 @@ def _make_sidebar_loggers(name): # qshot only
 	NAG     = annoying_logging['Sidebar-debug2']
 	LOGALOT = annoying_logging['Sidebar-debug3']
 	logger = register_logger(name)
-	return (logger.warn, logger.info, logger.debug, logger.error)
+	# _info, _debug, _debug2, _debug3
+	return (logger.info, logger.debug, logger.nag, logger.nag2)
 
 
 # Disable various Qshot logging

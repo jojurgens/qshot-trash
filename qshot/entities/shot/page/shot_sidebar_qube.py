@@ -10,7 +10,6 @@ from qshot.entities.shot.page import shot_sidebar_scratch as scratch
 _LOGNAME = loggers.get_logname(__file__)
 
 class Box_Qube(sidebar_box2.Box2):
-	__debug = loggers.register_logger(_LOGNAME+'.Box_Qube').debug
 
 	def __init__(self, parent, *args, **kwargs):
 		self._settings_name = parent.config_page['projectname']+'/Shot/Box_Qube'
@@ -19,7 +18,7 @@ class Box_Qube(sidebar_box2.Box2):
 		super(Box_Qube, self).__init__(parent, *args, **kwargs)
 
 	def buildBox(self):
-		self.__debug('')
+		self._log.debug('')
 		super(Box_Qube, self).buildBox()
 		import qshot.ui.sidebar_shot_qube_ui as ui
 

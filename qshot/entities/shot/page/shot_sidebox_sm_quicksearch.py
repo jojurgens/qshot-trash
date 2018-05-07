@@ -12,7 +12,6 @@ from qshot import loggers
 
 class Box_SmQuickFilters(sidebar_box2.Box2):
 	"""Filterbox for stop motion projects"""
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_SmQuickFilters')
 
 	def __init__(self, *args, **kwargs):
 		super(Box_SmQuickFilters, self).__init__(*args, **kwargs)
@@ -297,7 +296,7 @@ def _sidebar_setTaskStatus(self, status, blockSignals):
 				   {'enabled': True, 'operator': 'is', 'status': [],                    'step': 'vfx',       'user': None},
 				   {'enabled': True, 'operator': 'is', 'status': [],                    'step': 'xsheet',    'user': None}]}
 	"""
-	self._debug2('')
+	self._log.nag('')
 	clauses = dict((step,
 	                {'operator': 'is', 'status': [], 'step': step, 'user': None})
 	               for step in ('xsheet','shoot','editorial','cleanup','vfx','comp'))

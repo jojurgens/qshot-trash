@@ -32,7 +32,7 @@ _timing = qshot._timing.MAIN_TIMING['taskSideBar']
 
 
 class SideBarGui(sidebar.SideBarGui):
-	_log = _loggers.register_logger('SIDEBAR.SideBarGui(Task)')
+	_log = _loggers.register_logger('qshot.SIDEBAR.SideBarGui(Task)')
 
 	def __init__(self, *args, **kwargs):
 		super(SideBarGui, self).__init__(*args, **kwargs)
@@ -188,7 +188,7 @@ class SideBarGui(sidebar.SideBarGui):
 class SideBar(sidebar.SideBar):
 	page_type = 'Task'
 	_guiClass = SideBarGui
-	_log = _loggers.register_logger('SIDEBAR.SideBar(Task)')
+	_log = _loggers.register_logger('qshot.SIDEBAR.SideBar(Task)')
 
 	def __init__(self, *args, **kwargs):
 		self.loading = False

@@ -13,7 +13,7 @@ if 1:
 	def getSidebarFilters(self, caller):
 		m = ('%s-SideBar.getSidebarFilters() - called from %s' \
 		     % (self.config_page['page_type'], caller))
-		self._info(m)
+		self._log.info(m)
 
 		if self.gui.customSearch.checkBox.isChecked():
 			key, value = self.gui.customSearch.lineEdit.text().split(':')
@@ -81,7 +81,7 @@ if 1:
 
 	def ComboFilterBox__getCondition(self, caller='?',
 	                                 ignore=None, returnEmpty=False):
-		self._info('') if caller != 'hasFilters' else self
+		self._log.debug('') if caller != 'hasFilters' else self
 
 		values = self.getGuiValues()
 

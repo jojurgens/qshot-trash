@@ -14,8 +14,6 @@ import qshot.loggers as _loggers
 LOG = _loggers.register_logger(_loggers.get_logname(__file__))
 
 
-
-
 class Box_ShotData(sidebar_box2.ComboFilterBox):
 	_info, _debug, _debug2, _debug3 = _loggers._make_sidebar_loggers('sidebar.Box_ShotData')
 
@@ -27,7 +25,7 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 		self.setToolTip('%s (ComboRows) - %s' % (self, __file__))
 
 	def buildBox(self):
-		self._debug2('')
+		self._log.nag('')
 		super(Box_ShotData, self).buildBox()
 		# Text search combo
 		self._buildTextSearchWidget()
@@ -82,7 +80,7 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 		self.widgets.append(self.textSearch)
 
 		def onChangeSearchColumn(*x):
-			self._debug('')
+			self._log.debug('')
 			if self.textSearch.text():
 				self.onChanged()
 		self.textSearchColumns.currentIndexChanged.connect(onChangeSearchColumn)

@@ -51,7 +51,7 @@ class TaskFilterBox(QtGui.QFrame):
 	signal_box_is_dirty = QtCore.Signal(bool)
 	signal_reloadBox = QtCore.Signal(str)
 
-	_log = _loggers.register_logger('SIDEBAR.taskbox.TaskFilterBox')
+	_log = _loggers.register_logger('qshot.SIDEBAR.taskbox.TaskFilterBox')
 
 	_colorOverrides2019 = {'rowLight': (50,50,50),
 		                   'rowDark':  (45,45,45),}
@@ -351,7 +351,7 @@ def __boxes():pass
 
 
 class ShowWhatBoxes(QtGui.QFrame):
-	_log = _loggers.register_logger('SIDEBAR.taskbox.ShowWhatBoxes')
+	_log = _loggers.register_logger('qshot.SIDEBAR.taskbox.ShowWhatBoxes')
 
 	def __init__(self, parent, accordions, boxes, FILTERS_CHANGED, SET_BOX_HEIGHT, saved_settings):
 		self._log.debug('')
@@ -455,7 +455,7 @@ class ShowWhatBoxes(QtGui.QFrame):
 
 class StatusBox(TaskFilterBox):
 	signal_show_work_steps = QtCore.pyqtSignal()
-	_log = _loggers.register_logger('SIDEBAR.taskbox.StatusBox')
+	_log = _loggers.register_logger('qshot.SIDEBAR.taskbox.StatusBox')
 
 	def buildBox(self):
 		self._log.debug('')
@@ -481,24 +481,24 @@ class StatusBox(TaskFilterBox):
 
 
 class UserBox(TaskFilterBox):
-	_log = _loggers.register_logger('SIDEBAR.taskbox.UserBox')
+	_log = _loggers.register_logger('qshot.SIDEBAR.taskbox.UserBox')
 
 class ProjectBox(TaskFilterBox):
-	_log = _loggers.register_logger('SIDEBAR.taskbox.ProjectBox')
+	_log = _loggers.register_logger('qshot.SIDEBAR.taskbox.ProjectBox')
 
 	def loadBox(self, taskSidebarGuiValues, blockSignals):
 		self._log.debug('')
 		super(ProjectBox, self).loadBox(taskSidebarGuiValues, blockSignals)
 
 class StepBox(TaskFilterBox):
-	_log = _loggers.register_logger('SIDEBAR.taskbox.StepBox')
+	_log = _loggers.register_logger('qshot.SIDEBAR.taskbox.StepBox')
 
 class DateBox(QtGui.QWidget):
 	signal_box_is_dirty = QtCore.pyqtSignal(bool)
 	signal_boxfilters2_changed = QtCore.pyqtSignal()
 	signal_reloadBox = QtCore.Signal(str) # not in use
 
-	_log = _loggers.register_logger('SIDEBAR.taskbox.DateBox')
+	_log = _loggers.register_logger('qshot.SIDEBAR.taskbox.DateBox')
 
 	def __init__(self, parent, what, APPX, **swallow):
 		super(DateBox, self).__init__(parent)

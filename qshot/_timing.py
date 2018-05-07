@@ -4,7 +4,7 @@ import pprint
 
 OPTIONS = {
 
-    'tx_qgrid.data':              True,
+    'tx_qgrid.data':              False,
     'tx_delegates':               False,
     'tx_delegates-getColor':      False,
     'tx-task_summary':            False,
@@ -205,15 +205,15 @@ def print_timing(what, page_type, text, tm, bugfix='',
 
 
 
-def print_timing2(category, subcategory, text, tm, print_=False):
-	# Called by shot sidebar
+def _timing_message(category, subcategory, text, tm, print_=False):
+	# Only used by shot_sidebar, sidebar_taskfilters
 	time_passed = time.time()-tm
 	MAIN_TIMING[category].setdefault(subcategory, {'total': 0.0, 'steps': []})
 	timing_data = MAIN_TIMING[category][subcategory]
 	timing_data['total'] += time_passed
 	timing_data['steps'].append([text, time_passed])
 
-	message = ('{category}: {tm:>5} sec ({total} total): '
+	message = ('[TIMING 2]: {category}: {tm:>5} sec ({total} total): '
 		       '{subcategory}: {text} # 8782387').format(tm = round(time_passed,3),
 	                                                     total = round(timing_data['total'], 3),
 	                                                     category = category,
