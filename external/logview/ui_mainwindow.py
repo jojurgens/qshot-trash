@@ -8,8 +8,7 @@
 # WARNING! All changes made in this file will be lost!
 import sys
 from _qt import QtCore, QtGui
-PCEF = False
-PYQODE = not PCEF
+import editor
 
 class Ui_MainWindow(object):
 	def setupUi(self, MainWindow):
@@ -135,20 +134,16 @@ class Ui_MainWindow(object):
 		self.propertyTable.setSelectionMode(QtGui.QAbstractItemView.NoSelection)
 		self.propertyTable.setObjectName("detail")
 
-		# jj fix: use tabwidget and add pcef editor
+		# jj fix: use tabwidget and add editor
 		bottomTabs = QtGui.QTabWidget(self.mSplit)
 
-		if PCEF:
-			self.editorPanel = self.setupPcef()
-			bottomTabs.addTab(self.editorPanel, 'Code')
-		elif PYQODE:
-			self.editorPanel = EditorPanel(self)
-			bottomTabs.addTab(self.editorPanel, 'Code')
-		else:
-			self.editor = QtGui.QPlainTextEdit()
-			bottomTabs.addTab(self.editorPanel, 'Code')
+		#try:
+		self.editorPanel = editor.EditorPanel(self)
+		bottomTabs.addTab(self.editorPanel, 'Code')
+		#except:
+		#	self.editor = QtGui.QPlainTextEdit()
+		#	bottomTabs.addTab(self.editorPanel, 'Code')
 		bottomTabs.addTab(self.propertyTable, 'Details')
-
 
 		self.verticalLayout_3.addWidget(self.cSplit)
 		MainWindow.setCentralWidget(self.centralwidget)
@@ -185,75 +180,6 @@ class Ui_MainWindow(object):
 		MainWindow.setTabOrder(self.search, self.logRecordTable)
 		MainWindow.setTabOrder(self.logRecordTable, self.propertyTable)
 
-	def setupPcef(self):
-		import os
-		sys.path.append(os.path.dirname(os.path.dirname(__file__))+'/pcef')
-		from pcef.core import QGenericCodeEdit
-		from pcef.core import QGenericCodeEdit
-		self.editor = QGenericCodeEdit()
-		self.pathLineEdit = QtGui.QLineEdit(self)
-		self.openDirButton = QtGui.QPushButton('Open Parent Folder')
-
-		layout1 = QtGui.QHBoxLayout()
-		layout1.addWidget(self.pathLineEdit)
-		layout1.addWidget(self.openDirButton)
-
-		editorWidget = QtGui.QWidget(self)
-
-		layout = QtGui.QVBoxLayout(self)
-		layout.addLayout(layout1)
-		layout.addWidget(self.editor)
-		editorWidget.setLayout(layout)
-		return editorWidget
-
-##	def setupPyqode(self):
-##		import os
-##		sys.path.append(os.path.dirname(os.path.dirname(__file__))+'\\pyqode.qt')
-##		sys.path.append(os.path.dirname(os.path.dirname(__file__))+'\\pyqode.core')
-##
-##		from pyqode.core import api
-##		from pyqode.core import modes
-##		from pyqode.core import panels
-##		from pyqode.qt import QtWidgets
-##
-##		api.CodeEdit._DEFAULT_FONT = 'Courier'
-##		self.editorWidget = editor = api.CodeEdit()
-##		editor.use_spaces_instead_of_tabs = False
-##
-##		# start the backend as soon as possible
-##		editor.backend.start('server.py')
-##
-##		# append some modes and panels
-##		editor.modes.append(modes.CodeCompletionMode())
-##		editor.modes.append(modes.CaretLineHighlighterMode())
-##		editor.modes.append(modes.IndenterMode())
-##
-##		syntax = editor.modes.append(modes.PygmentsSyntaxHighlighter(editor.document()))
-##		syntax.fold_detector = api.IndentFoldDetector()
-##
-##		editor.panels.append(panels.SearchAndReplacePanel(),
-##			                 api.Panel.Position.BOTTOM)
-##
-##		editor.panels.append(panels.LineNumberPanel())
-##		editor.panels.append(panels.FoldingPanel())
-##
-##		#from pcef.core import QGenericCodeEdit
-##		self.pathLineEdit = QtGui.QLineEdit(self)
-##		self.openDirButton = QtGui.QPushButton('Open Parent Folder')
-##
-##		toolbarLayout = QtGui.QHBoxLayout()
-##		toolbarLayout.addWidget(self.pathLineEdit)
-##		toolbarLayout.addWidget(self.openDirButton)
-##
-##		self.editorPanel = QtGui.QWidget(self)
-##
-##		layout = QtGui.QVBoxLayout(self.editorPanel)
-##		layout.addWidget(self.editorPanel)
-##		layout.addLayout(toolbarLayout)
-##		#self.editorPanel.setLayout(layout)
-##
-##		#editorWidget.setLayout(layout)
-
 
 	def retranslateUi(self, MainWindow):
 		MainWindow.setWindowTitle(QtGui.QApplication.translate("MainWindow", "Python Log Viewer", None, QtGui.QApplication.UnicodeUTF8))
@@ -278,69 +204,7 @@ from splitters import Splitter
 from tables import PropertyTable, LogRecordTable, LoggerTree
 
 
-class EditorPanel(QtGui.QWidget):
-	def __init__(self, parent):
-		super(EditorPanel, self).__init__(parent)
-		self.editor = self.setupEditor()
-		self.pathLineEdit = QtGui.QLineEdit(self)
-		self.openDirButton = QtGui.QPushButton('Open Parent Folder')
 
-		toolbarLayout = QtGui.QHBoxLayout()
-		toolbarLayout.addWidget(self.pathLineEdit)
-		toolbarLayout.addWidget(self.openDirButton)
-
-		mainLayout = QtGui.QVBoxLayout(self)
-		self.setLayout(mainLayout)
-		mainLayout.addLayout(toolbarLayout)
-		mainLayout.addWidget(self.editor)
-
-	def setupEditor(self):
-		import os
-		sys.path.append(os.path.dirname(os.path.dirname(__file__))+'\\pyqode.qt')
-		sys.path.append(os.path.dirname(os.path.dirname(__file__))+'\\pyqode.core')
-
-		from pyqode.core import api
-		from pyqode.core import modes
-		from pyqode.core import panels
-		from pyqode.qt import QtWidgets
-
-		class CodeEditor(api.CodeEdit):
-			_DEFAULT_FONT = 'Courier'
-			def _init_settings(self):
-				""" Override _init_settings, in order to set _use_spaces_instead_of_tabs to False """
-				self._show_whitespaces = False
-				self._tab_length = 8
-				self._use_spaces_instead_of_tabs = True
-				self.setTabStopWidth(self._tab_length *
-						             self.fontMetrics().width(" "))
-				self._set_whitespaces_flags(self._show_whitespaces)
-
-		editor = CodeEditor(self)
-##		if getattr(QtGui, 'DARKSCHEME', False):
-##			from pyqode.core.modes import PygmentsSH
-##			sh = editor.modes.append(PygmentsSH(editor.document()))
-##			sh.color_scheme = 'monokai'
-		editor.use_spaces_instead_of_tabs = False
-
-		# start the backend as soon as possible
-		editor.backend.start('server.py')
-
-		# append some modes and panels
-		editor.modes.append(modes.CodeCompletionMode())
-		editor.modes.append(modes.CaretLineHighlighterMode())
-		editor.modes.append(modes.IndenterMode())
-
-		syntax = editor.modes.append(modes.PygmentsSyntaxHighlighter(editor.document()))
-		syntax.fold_detector = api.IndentFoldDetector()
-
-		editor.panels.append(panels.SearchAndReplacePanel(),
-				             api.Panel.Position.BOTTOM)
-
-		editor.panels.append(panels.LineNumberPanel())
-		editor.panels.append(panels.FoldingPanel())
-
-		editor.DICT = editor.__dict__
-		return editor
 
 
 

@@ -283,39 +283,12 @@ class MainWindow(logview.MainWindow):
 		self.propertySheetModel.record = record
 		# ----------------------------------------------------------------------
 		if record and self.editorPanel.isVisible():
-			if ui.PCEF:
-				if not hasattr(record, 'pathname_full'):
-					record.pathname_full = record.pathname
-				self.pathLineEdit.setText(record.pathname_full)
-				self.editor.openFile(record.pathname_full)
-				self.editor.gotoLine(record.lineno)
+			self.editorPanel.openFile(record.pathname, record.lineno-1)
+		self.currentFile = record.pathname
 
-				currentVerticalValue = self.editor.verticalScrollBar().value();
-				self.editor.verticalScrollBar().setValue(currentVerticalValue + self.SCROLL_PAST)
-			elif ui.PYQODE:
-				editor = self.editorPanel.editor
-				editor.DICT = editor.__dict__
-				editor.file.replace_tabs_by_spaces = False
-				if editor.file.path != record.pathname:
-					editor.file.open(record.pathname)
-					if getattr(QtGui, 'DARKSCHEME', False):
-						if 'PygmentsSH' not in editor.modes.keys():
-							from pyqode.core.modes import PygmentsSH
-							sh = editor.modes.append(PygmentsSH(editor.document()))
-						else:
-							sh = editor.modes.get('PygmentsSH')
-						sh.color_scheme = 'monokai'
-
-				from pyqode.core import api
-				helper = api.TextHelper(editor)
-				helper.goto_line(record.lineno-1, move=True)
-
-				self.editorPanel.pathLineEdit.setText(record.pathname)
-				self.currentFile = record.pathname
-
-			else:
-				with open(record.pathname_full,'r') as f:
-					self.editor.setPlainText(f.read())
+##			else:
+##				with open(record.pathname_full,'r') as f:
+##					self.editor.setPlainText(f.read())
 
 # pyqode may need this change in C:\qvisten_pipeline\qshot-dev\external\pyqode.core\pyqode\core\managers\file.py
 
