@@ -14,6 +14,7 @@ import qshot.icons2 as qicons
 import qshot.config_tasks as config_tasks
 import qshot.qt.process_dialog as process_dialog
 from qshot.qt.widgets.separator import Separator
+import qshot.qt.widgets.pathWidget as pathWidget
 
 
 class Window(QtGui.QDialog):
@@ -315,12 +316,10 @@ class _OutputSettingsWidget(QtGui.QGroupBox):
 		hbox.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
 	                                QtGui.QSizePolicy.Minimum))
 
-		try:
-			import qshot.qt.widgets.pathWidget as pathWidget
-			self.customPath = pathWidget.PathWidget(self)
-		except Exception as err:
-			warn(repr(err))
-			self.customPath = QtGui.QLineEdit(self)
+		self.customPath = pathWidget.PathWidget(self)
+##		except Exception as err:
+##			warn(repr(err))
+##			self.customPath = QtGui.QLineEdit(self)
 
 		self.customPath.setEnabled(False)
 		vbox.addWidget(self.customPath)
@@ -410,8 +409,6 @@ class _OutputSettingsWidget(QtGui.QGroupBox):
 
 import qshot.core
 class BatchGuiApp(qshot.core.Application):
-	##__id__ = ('qshot', 'scan_versions')
-	_app_id_2018 = 'BatchGuiApp'
 
 	def __init__(self, parent_app, parent_widget, project, what,
 	             seqs=None, shots=None):
@@ -419,14 +416,15 @@ class BatchGuiApp(qshot.core.Application):
 		                      'WHAT': what,
 		                      'seqs': seqs,
 		                      'shots': shots}
-		super(BatchGuiApp, self).__init__(parent_app, parent_widget)
+
+		super(BatchGuiApp, self).__init__(parent_app, parent_widget,
+		                                  id_2018=(qshot.__id2__, 'BatchGuiApp-%s' % what))
 		self.__dict__.update(self._initial_args)
 		del(self._initial_args)
 		#isinstance(self, qshot.core.Application)
 
 
 	def build_gui(self):
-		self.qapplication()
 		self.window = Window(self._parent_widget, self.WHAT, project=self.project,
 		                     seqs=self.seqs, shots=self.shots)
 		self.window.accepted.connect(self.run)
@@ -473,12 +471,16 @@ class BatchGuiApp(qshot.core.Application):
 
 
 if __name__ == "__main__":
+	qapp = QtGui.QApplication([])
 	ARGS = {'project': {'code': u'solan3', 'id': 1000, 'path_root': u'N:/solan3'},
 	        'seqs': None,
 	        'shots': [{'code': u'q001.0_s006.0', 'id': 28149}],
 	        'what': 'export_movie_dialog'} # export_movie_dialog
 	appx = BatchGuiApp(None, None, **ARGS)
-	appx.exec_()
-
+	appx.build_gui()
+	from qshot.qt.style import applyStyle
+	applyStyle(appx.window)
+	appx.window.show()
+	qapp.exec_()
 # C:\qvisten_pipeline\qshot_beta\qshot\apps\export_shots_to_mov\export_shots_to_mov2.py
 #  {'project': u'solan3', 'overwrite_unchanged': False, 'steps': ['animatic'], 'output_dir': '', 'shots': [u'q001.0_s006.0'], 'seqs': None, 'update_changed': True, 'create_new': True}

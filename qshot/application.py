@@ -159,6 +159,7 @@ class Gui(qshot.core.Gui):
 
 		appx = scan_footage.BatchGuiApp(self.app, self.window, project, # app ok
 		                                what = operation, shots = entities)
+		appx.build_gui()
 		self.register_thing('BatchGuiApp', appx)
 		appx.window.show()
 

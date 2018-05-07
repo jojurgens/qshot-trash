@@ -288,22 +288,6 @@ def _get_rvio_command_AND_check_date(entity, output_dir,
 	# Todo: separate Rvio and date check functionality
 	version = entity['version_latest']
 
-##	if entity['projectname'] == 'solan2' and 'q200.0' in entity['code']:
-##		return
-	if entity['projectname'] == 'solan3' and entity['status'] in ('hld','omt'):
-		# goddamn solan3 animatic hack - use hook for this
-		return
-	if 'q666' in entity['code']:
-		return
-
-	if entity['projectname'] in ('solan2','odd','hakkebakke'):
-		# what if its denoise, oh my
-		force_size_hack = (1280,0)
-	else:
-		force_size_hack = None
-##		elif entity['projectname'] == 'knutsen':
-##			force_size_hack = (1440,0)
-
 	# Frames per second hack, oh my
 	try:
 		fps = entity['project']['fps']
@@ -320,7 +304,7 @@ def _get_rvio_command_AND_check_date(entity, output_dir,
 	                rvpush_operation = 'set',
 	                rvpush_tag = str(int(time.time())),
 	                outfps = fps,
-	                force_size_hack = force_size_hack,
+	                force_size_hack = None,
 	                **options)
 	##	session.play()
 

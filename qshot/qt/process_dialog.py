@@ -25,7 +25,8 @@ class ProcessWidget(QtGui.QWidget):
 	             startImmediately = False,
 	             showStartButton = None,
 	             showProgressBar = True,
-	             showReport = False):
+	             showReport = False,
+	             lazy=False):
 		super(ProcessWidget, self).__init__(parent)
 		self._showReport = showReport
 		self._showProgressBar = showProgressBar
@@ -40,12 +41,13 @@ class ProcessWidget(QtGui.QWidget):
 		else:
 			showStartButton = True
 
-		self.build(showStartButton)
+		if not lazy:
+			self.buildWidget(showStartButton)
 
-		if commands:
-			self.setCommands(commands)
-		if commands and startImmediately:
-			self.run(self.commands.pop(0))
+			if commands:
+				self.setCommands(commands)
+			if commands and startImmediately:
+				self.run(self.commands.pop(0))
 
 
 	def setCommands(self, commands):

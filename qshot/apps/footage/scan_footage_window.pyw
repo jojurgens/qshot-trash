@@ -1,5 +1,6 @@
 import sys
 import scan_footage
+from qshot.qt import QtGui
 from qshot import Path
 
 """
@@ -14,9 +15,10 @@ from qshot import Path
 
 if __name__ == "__main__":
 	args = Path(sys.argv[1]).read(pickle=True)
-	#print 'PISS'
-	#print sys.argv
-	#ARGS = eval(sys.argv[1])
-	#_project = {'code': u'odd', 'id': 977, 'path_root': u'N:/Odd'}
+	qapp = QtGui.QApplication([])
 	appx = scan_footage.BatchGuiApp(None, None, **args)
-	appx.exec_()
+	appx.build_gui()
+	from qshot.qt.style import applyStyle
+	applyStyle(appx.window)
+	appx.window.show()
+	qapp.exec_()

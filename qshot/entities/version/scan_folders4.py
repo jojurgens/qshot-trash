@@ -230,28 +230,29 @@ class SearchShotFolder(object):
 			LOG.info('Renderdir: %s' % self.renderdir)
 			return self.renderdir
 		else:
-			if self.shot.path_root:
-				# TODO: Should we have an option to set the root directly on shots?
-				# Only in use on knerten, but expected by shot_menu.setup_path_actions
-				PRINT('NotImplementedError: Shot.path_root') # breakpoint 2015-12
-			else:
-				if not self.path_template:
-					# Use template system to get the render output path - eg G:/hakkebakke/footage/q001.0/shots/q001.0_s004.0/output_comp/VERSION/q001.0_s004.0_comp_VERSION.%04d.jpeg
-					step = 'render' if self.step=='preview' else self.step # chea ugly hack
-					tpl = qversion.get_path_template(self.projectname,
-					                                 self.seqname,
-					                                 self.shotname,
-					                                 step,
-					                                 projectdir=self.project.path_root)
+			# 3.0: shot.path_root is deprecated
+			##if self.shot.path_root:
+			##	# TODO: Should we have an option to set the root directly on shots?
+			##	# Only in use on knerten, but expected by shot_menu.setup_path_actions
+			##	PRINT('NotImplementedError: Shot.path_root') # breakpoint 2015-12
+			##else:
+			if not self.path_template:
+				# Use template system to get the render output path - eg G:/hakkebakke/footage/q001.0/shots/q001.0_s004.0/output_comp/VERSION/q001.0_s004.0_comp_VERSION.%04d.jpeg
+				step = 'render' if self.step=='preview' else self.step # chea ugly hack
+				tpl = qversion.get_path_template(self.projectname,
+			                                     self.seqname,
+			                                     self.shotname,
+			                                     step,
+			                                     projectdir=self.project.path_root)
 
-					if self.step=='preview':
-						# cheap hack, fix soon!
-						tpl = tpl.replace('/render/','/preview/')
-					self.path_template = tpl
+				if self.step=='preview':
+					# cheap hack, fix soon!
+					tpl = tpl.replace('/render/','/preview/')
+				self.path_template = tpl
 
-				renderdir = self.path_template.replace('\\','/').split('/VERSION/')[0]
-				self.metadata['path_template'] = self.path_template
-				#if self.step == 'light': renderdir = renderdir.replace('output_render','output_light')
+			renderdir = self.path_template.replace('\\','/').split('/VERSION/')[0]
+			self.metadata['path_template'] = self.path_template
+			#if self.step == 'light': renderdir = renderdir.replace('output_render','output_light')
 
 		renderdir = Path(renderdir)
 		LOG.info('Renderdir: %s' % renderdir)
