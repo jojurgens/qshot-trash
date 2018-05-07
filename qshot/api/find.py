@@ -271,8 +271,8 @@ def _resolve_magic_argument(magic, expressions, fancyfilters, conditions, text_s
 				fancyfilters = [['sequence_id','is', [x['id'] for x in magic['sequences']]]]
 			else:
 				if not any([expressions, fancyfilters, conditions, text_search]):
-					raise ArgumentError('Unable to extract text_search, conditions'
-					                    ' or fancyfilters from first positional argument')
+					warnings.warn('Unable to extract text_search, conditions'
+					              ' or fancyfilters from first positional argument')
 
 	elif isinstance(magic, list):
 		fancyfilters = magic

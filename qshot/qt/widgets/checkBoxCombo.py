@@ -79,8 +79,10 @@ class CheckBoxCombo(QComboBox):
 	_log = qshot.loggers.register_logger('qt.widgets.CheckBoxCombo')
 
 	def __init__(self,  parent=None, items=None, separator=' ', expandOnDoubleClick=True,
-	             completion=False, completarooni=False):
+	             completion=False, completarooni=False, objectName2018=''):
 		super(CheckBoxCombo, self).__init__(parent)
+		if objectName2018:
+			QtGui.setObjectName2018(self, objectName2018)
 		self._log.nag('')
 
 		# Disable combo dropdown animation (this clashes with lineEdit click open)

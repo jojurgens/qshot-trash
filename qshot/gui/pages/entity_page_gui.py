@@ -356,6 +356,7 @@ class EntityPage_Gui(object):
 		if not module:
 			qshot.RAISE_HELL('could not find module for %s sidebar' % self.page_type)
 		tm = ttm()
+
 		sidebar = module.SideBar(self.widget,
 		                         config_page = self.config_page,
 		                         objectName2018 = self.page.objectName()+'/SideBar',

@@ -122,10 +122,10 @@ class IconCheckBoxCombo(checkBoxCombo.CheckBoxCombo):
 		event.ignore()
 
 
-	def __init__(self, parent, values):
+	def __init__(self, parent, values, objectName2018=''):
 		#statuses.insert(0, None)
 		self.DATA = []
-		super(IconCheckBoxCombo, self).__init__(parent, values)
+		super(IconCheckBoxCombo, self).__init__(parent, values, objectName2018=objectName2018)
 
 		self.setEditable(True)
 		self.setLineEdit(IconLineEdit(self, values, self.separator))

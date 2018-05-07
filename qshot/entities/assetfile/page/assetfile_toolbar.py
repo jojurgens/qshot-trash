@@ -108,7 +108,8 @@ class ToolBar(tb3.ToolBar):
 
 	def _add_status_combo(self):
 		statuses = config_tasks.GALLERY_STATUSES.statuses()
-		self.status_combo = GalleryStatusCombo(self, statuses)
+		objName = self.objectName()+'/GalleryStatusCombo'
+		self.status_combo = GalleryStatusCombo(self, statuses, objectName2018=objName)
 		def setComboWidth():
 			c = self.status_combo
 			values = c.getCheckedData()

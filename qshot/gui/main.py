@@ -1048,5 +1048,7 @@ if __name__=='__main__':
 			print out_dir
 			Path(out_dir).startfile()
 	else:
-		with loggers2.LogContext(stdout=False, socket=False):
-			main()
+		#with loggers2.LogContext(stdout=False,
+		#                         socket=True,
+		#                         level=loggers2.NAG2):
+		main()
