@@ -19,8 +19,8 @@ class Page(asset_page.Page):
 	_loadManagerClass = LoadManager
 	_projectOverride = 'mayarigs'
 
-	def _buildSidePanel(self):
-		super(Page, self)._buildSidePanel()
+	def _buildRightPane(self):
+		super(Page, self)._buildRightPane()
 		webWidget = QtWebKit.QWebView(self.widget)
 		#webWidget.setUrl(QtCore.QUrl('http://www.blendswap.com/blends/view/44360'))
 		webWidget.setObjectName('assetWebView')

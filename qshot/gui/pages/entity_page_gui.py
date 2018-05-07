@@ -182,7 +182,7 @@ class EntityPage_Gui(object):
 				# stupid hack on Qube and Computer pages to NOT show SideBar
 				## not pageConfig.get('hideSidePanelFuckYouVeryMuch'):
 				# build the right side panel that will contain notes, project details, etc
-				self.rightPane = self._buildSidePanel()
+				self.rightPane = self._buildRightPane()
 			else:
 				self.page_layout.mainSplitter_contentRight.hide()
 
@@ -281,7 +281,7 @@ class EntityPage_Gui(object):
 			self.page_layout.centerSplitter_bottomContentWidget.hide()
 
 
-	def _buildSidePanel(self):
+	def _buildRightPane(self):
 		self.__log.debug('')
 		cls = self._get_module('entity_tabs').EntityTabWidget
 		panel = cls(self.widget, self.app2018,

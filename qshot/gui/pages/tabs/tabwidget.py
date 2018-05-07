@@ -83,7 +83,7 @@ class LazyWidget(__LazyWidgetBase):
 
 
 class EntityTabWidget(__EntityTabWidgetBase):
-	"""Instanced by EntityPage_Gui._buildSubTabs(), EntityPage_Gui._buildSidePanel()"""
+	"""Instanced by EntityPage_Gui._buildSubTabs(), EntityPage_Gui._buildRightPane()"""
 	signal_subTabSelectionChanged = QtCore.Signal(object, object, object, list) # @d939 Subtab change NotePanel etc
 	signal_subTabs_lazyWidgetBuilt = QtCore.Signal(object, str, str, object, object)
 

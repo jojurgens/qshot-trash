@@ -15,8 +15,8 @@ class LoadManager(entity_page.LoadManager):
 			currentTabWidget.setUrl(QtCore.QUrl(url))
 
 class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
-	def _buildSidePanel(self):
-		super(EntityPage_Gui, self)._buildSidePanel()
+	def _buildRightPane(self):
+		super(EntityPage_Gui, self)._buildRightPane()
 		webWidget = QtWebKit.QWebView(self.widget)
 		webWidget.setUrl(QtCore.QUrl('http://www.blendswap.com/blends/view/44360'))
 		webWidget.setObjectName('assetlib_demo-webView')
