@@ -494,7 +494,6 @@ class Assetfile(_b.EntityBase, DeclarativeBase,
 			data['asset'] = self.asset.extract(extract_thumbnails)
 		return data
 
-
 	@sq.orm.validates('status')
 	def _validate_status(self, key, value):
 		if (value or self.status)\
@@ -502,6 +501,19 @@ class Assetfile(_b.EntityBase, DeclarativeBase,
 			self.status_changed = dt.datetime.now()
 			self.status_changed_by = qshot.LoggedInUser.name
 		return value
+
+	@sq.orm.validates('step')
+	def _set_task_from_step(self, key, step):
+		"""Connect record to the corresponding task assigned to parent entity"""
+		if self.asset_id:
+			task = Task.find(Task.asset_id==self.asset_id, Task.step==step, precommit=False)
+		elif self.shot_id:
+			task = Task.find(Task.shot_id==self.shot_id, Task.step==step, precommit=False)
+		else:
+			return step
+		if task:
+			self.task = task[0] # multitask
+		return step
 
 # ==============================================================================
 
