@@ -602,7 +602,13 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		cntx = self.NoteApp.context
 		# Select the appropiate step in step combo
 		if cntx.entity_type in ('Version', 'Assetfile', 'Task'):
-			combo_steps = [x['code'].lower() for x in self.gui.combo_step.data]
+			# Damnit, this is STILL broken
+			try:
+				combo_steps = [x['code'].lower() for x in self.gui.combo_step.data]
+			except Exception as err:
+				warnings.warn(repr(err))
+				combo_steps = None
+
 			if cntx.entity_type=='Assetfile': # Assetfile.type/step
 				step = cntx.entity['type'].lower()
 			elif cntx.entity_type in ('Task', 'Version'):
@@ -614,8 +620,9 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				if step=='rendertest':
 					# qvisten hack
 					step = 'render'
-				if step not in combo_steps:
-					step = ''
+				# What's the point with this? Fix in 3.0
+				##if step not in combo_steps:
+				##	step = ''
 			self.gui.combo_step.set_value(step)
 
 	def add_reply(self):
