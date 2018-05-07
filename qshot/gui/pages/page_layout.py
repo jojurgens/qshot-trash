@@ -199,6 +199,7 @@ class PageLayout(qWidget):
 				                     self.splitter_main_vertical,
 				                     'horizontal')
 					self._widget_right = silly[0]
+					self._widget_right.hide()
 					self._layout_right = silly[1]
 
 					#def _add_main_tabwidget_tabs(self):
