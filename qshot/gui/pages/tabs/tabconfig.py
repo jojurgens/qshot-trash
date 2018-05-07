@@ -1,3 +1,4 @@
+from qshot import constants as c
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
 import qshot.config.projects as config_projects
@@ -236,8 +237,11 @@ class TabConfig(splitTabManager.SplitTabManager):
 			TABS.append(['Project Details', self._addProjectDetailsTab])
 
 		if self._pageType == 'Render':
+			def lazyLoadJobInfoPanel(*x, **xx):
+				from qshot.entities.render.page.jobinfo_panel import JobInfoPanel
+				return JobInfoPanel(*x, **xx)
 			TABS.append(['jobinfo',
-				         {'class': 'qshot.entities.render.page.jobinfo_panel.JobInfoPanel',
+				         {'class': lazyLoadJobInfoPanel,
 				          'trf_pageType': 'jobinfo',
 				          'code': 'render',
 				          'title': 'Job Info',
@@ -249,7 +253,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 		if self._pageType == 'Qube':
 			TABS.append(['Kuk', self._addQubeTab])
 
-		if pageConfig.get('has_notes'):
+		if pageConfig.get(c.HAS_NOTES):
 			TABS.append(['Note', self._addNoteTab])
 
 			from _qshot_bootstrap import _IS_NUKE
@@ -269,9 +273,12 @@ class TabConfig(splitTabManager.SplitTabManager):
 				          'title': 'ConfigEdit',
 				          'icon': 'qicons.actions.edit_document'}])
 
-
 	def _addInfoTab(self):
-		cnf = {'class': 'qshot.entities.movie.page.movie_widgets.MoviePanel',
+		def lazyLoadMoviePanel(*x, **xx):
+			from qshot.entities.movie.page.movie_widgets import MoviePanel
+			return MoviePanel(*x, **xx)
+
+		cnf = {'class': lazyLoadMoviePanel,
 	           'trf_pageType': 'Info',
 	           'code': TABNAMES.movie,
 	           'title': 'Info',
