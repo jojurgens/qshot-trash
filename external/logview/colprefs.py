@@ -2,7 +2,7 @@
 # Copyright © 2011 by Vinay Sajip. All rights reserved. See accompanying LICENSE.txt for details.
 from _qt import QtCore, QtGui, Qt
 
-from ui_colprefs import Ui_ColPrefsDialog
+from ui import Ui_ColPrefsDialog
 import copy
 
 class ColumnItem(QtGui.QListWidgetItem):

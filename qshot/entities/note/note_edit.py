@@ -8,6 +8,7 @@ import warnings
 
 import qshot
 from qshot import Path
+from qshot import constants as c
 from qshot.qt import QtCore, QtGui, Qt
 import qshot._shameful_hacks as shame
 import qshot.config as CONFIG
@@ -834,8 +835,8 @@ def _debugWidget(parent, APPX):
 
 	dbw.button_logWindow = \
 		qtw.PushButton(parent, flat=True, fixedSize=(22, 22),
-		               icon = qicons.Icon(qshot.ROOT_EXTERNAL+ '/logview/atagar.com__section_devLog.png').getQIcon(),
-		               clicked = lambda: parent.note_signal.emit('show_logwindow', {}),
+		               icon = qicons.Icon(qshot.ROOT_EXTERNAL+ '/logview/ui/atagar.com__section_devLog.png').getQIcon(),
+		               clicked = lambda: parent.note_signal.emit(c.CMD_SHOW_LOGWINDOW, {}),
 		               APPX = dbw.appx,
 		               parentLayout=lay)
 

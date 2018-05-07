@@ -2,7 +2,8 @@ import os, sys, time
 import warnings
 
 import qshot
-from qshot import Path, C
+from qshot import Path
+from  qshot import constants as c
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets
@@ -379,6 +380,10 @@ QMenu::indicator {
 
 			timingButton = button(qicons.qshot.shot_retime.QIcon, 'Timing', printTiming)
 			debugButton.setMenu(misc.DebugMenu(self.toolMenu, self.appx))
+
+			ic = qshot.ROOT_EXTERNAL+ '/logview/ui/atagar.com__section_devLog.png'
+			logButton = button(qicons.Icon(ic).QIcon, 'Logging',
+			                   lambda: self.appx.execute_command(c.CMD_SHOW_LOGWINDOW))
 
 		if _OPTIONS['button_restart']:
 			restartButtn = setup_restart_button(self.parent(), self.appx)

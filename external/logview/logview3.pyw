@@ -20,7 +20,7 @@ for pth in (qshot._QVISTEN_PYTHON,
 
 import qtpy
 import logview
-import ui_mainwindow as ui
+import ui
 import colors
 
 try:

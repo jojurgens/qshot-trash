@@ -3,7 +3,7 @@
 
 #from _qt import QtCore, QtGui, QT_VERSION_STR, PYQT_VERSION_STR, WRAPPER
 from _qt import QtCore, QtGui, Qt
-from ui_about import Ui_AboutDialog
+from ui import Ui_AboutDialog
 
 class AboutDialog(QtGui.QDialog, Ui_AboutDialog):
     def __init__(self, parent):

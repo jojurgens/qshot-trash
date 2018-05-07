@@ -61,14 +61,6 @@ def reload_scripts():
 	qshot.lib.refresh.refresh(None)
 	print '-'*100
 
-
-def show_logwindow():
-	"""Show the funky Qt LogWIndow"""
-	import qshot.loggers
-	qshot.loggers.LOGGING = True
-	import subprocess
-	subprocess.Popen('"%s" "%s/logview/logview3.pyw"' % (qshot.PYTHONW, qshot.ROOT_EXTERNAL))
-
 def swallow_stdout():
 	"""
 	Disable stdout (printing). This is reccomended when running with Pythonw,
@@ -101,7 +93,7 @@ def build_debug_button(what, parent, parentLayout):
 	icons = {
 	    'wing': qicons.Icon(r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png").QIcon,
 	    'reload': qicons.actions.refresh.getQIcon(),
-	    'log': qicons.Icon(r"C:\qvisten_pipeline\qshot-dev\external\logview\atagar.com__section_devLog.png").QIcon}
+	    'log': qicons.Icon( qshot.ROOT_EXTERNAL+r"\logview\ui\atagar.com__section_devLog.png",).QIcon}
 	signal = {
 	    'wing': wing,
 	    'reload': reload_scripts,

@@ -1,5 +1,6 @@
 import os, time
 import qshot
+from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
@@ -383,8 +384,8 @@ class PageDebugMenu(QtGui.QMenu):
 
 
 		qth.makeAction(self, 'Show Log Window',
-	                lambda: self.page.app18.execute_command('show_logwindow'),
-	                qshot.ROOT_EXTERNAL+ '/logview/atagar.com__section_devLog.png')
+	                lambda: self.page.app18.execute_command(c.CMD_SHOW_LOGWINDOW),
+	                qshot.ROOT_EXTERNAL+ '/logview/ui/atagar.com__section_devLog.png')
 
 		qth.makeAction(self, 'Wing Debug',
 		               lambda: self.page.app18.debug.wing_debug(),

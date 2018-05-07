@@ -15,7 +15,7 @@ if JJ:
 	sys.path.insert(0, os.path.dirname(__file__))
 else:
 	from qt import QtCore, QtGui, Qt
-from ui_mainwindow import Ui_MainWindow
+from ui import Ui_MainWindow
 
 import about
 import bisect

@@ -3,6 +3,7 @@ import os, time, sys
 
 import qshot
 import qshot.core
+from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt, NoCrashThread
 import qshot.icons2 as qicons
 from qshot.lib.qpath import Path
@@ -347,8 +348,8 @@ class _DebugMenuActions(object):
 		menu.addSeparator()
 
 		qth.makeAction(menu, 'Show Log Window',
-	                lambda: self.appx.execute_command('show_logwindow'),
-	                qshot.ROOT_EXTERNAL+ '/logview/atagar.com__section_devLog.png')
+	                lambda: self.appx.execute_command(c.CMD_SHOW_LOGWINDOW),
+	                qshot.ROOT_EXTERNAL+ '/logview/ui/atagar.com__section_devLog.png')
 
 		qth.makeAction(menu, 'Wing Debug',
 		               lambda: self.appx.debug.wing_debug(),

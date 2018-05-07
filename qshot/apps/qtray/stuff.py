@@ -341,7 +341,7 @@ PYTHON = {
          'start': r"S:\pipeline\programfiles\python\SQLyog Community\SQLyogCommunity.exe"},
         '-',
         {'label': 'Logging',
-         'icon': r"C:\qvisten_pipeline\qshot\external\logview\atagar.com__section_devLog.png",
+         'icon': qshot.ROOT_EXTERNAL+r"\logview\ui\atagar.com__section_devLog.png",
          'start': r"C:\qvisten_pipeline\qshot_beta\external\logview\logview2.pyw"},
         {'label': 'Connect to Wing',
          'icon': r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png",

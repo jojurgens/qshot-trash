@@ -225,7 +225,7 @@
           </widget>
          </item>
          <item>
-          <widget class="MasterTable" name="master">
+          <widget class="LogRecordTable" name="logRecordTable">
            <property name="contextMenuPolicy">
             <enum>Qt::DefaultContextMenu</enum>
            </property>
@@ -236,7 +236,7 @@
          </item>
         </layout>
        </widget>
-       <widget class="DetailTable" name="detail">
+       <widget class="PropertyTable" name="detail">
         <property name="selectionMode">
          <enum>QAbstractItemView::NoSelection</enum>
         </property>
@@ -272,12 +272,12 @@
  </widget>
  <customwidgets>
   <customwidget>
-   <class>MasterTable</class>
+   <class>LogRecordTable</class>
    <extends>QTableView</extends>
    <header>tables.h</header>
   </customwidget>
   <customwidget>
-   <class>DetailTable</class>
+   <class>PropertyTable</class>
    <extends>QTableView</extends>
    <header>tables.h</header>
   </customwidget>

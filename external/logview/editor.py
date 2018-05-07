@@ -1,5 +1,5 @@
 from _qt import QtGui, QtCore, QtGui
-import sys
+import os, sys
 
 class EditorPanel(QtGui.QWidget):
 	def __init__(self, parent):
@@ -93,4 +93,4 @@ class EditorPanel(QtGui.QWidget):
 		helper.goto_line(lineno, move=True)
 
 		if hasattr(self, 'pathLineEdit'):
-			self.pathLineEdit.setText(filepath)
+			self.pathLineEdit.setText(os.path.normpath(filepath))

@@ -68,7 +68,7 @@ class Menu(object):
 								# todo: This makes qtray exit
 								import subprocess
 								subprocess.Popen('%s "%s" clear_settings'\
-								                 % (qshot.PYTHON, 
+								                 % (qshot.PYTHON,
 										    qshot.gui.main.__file__.replace('.pyc','.py')))
 
 						self.menuItem(menu, item['label'],
@@ -113,7 +113,7 @@ class Menu(object):
 			action.setIcon(qicon)
 
 		if command:
-			self.triggered.connect(command)
+			action.triggered.connect(command)
 		self.actions[name] = action
 		return action
 
