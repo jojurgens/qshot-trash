@@ -51,8 +51,6 @@ Update Qshot
 """
 from __future__ import division
 
-ENCODING = 'utf-8'
-ENCODING = 'latin1'
 ENCODING = 'cp1252'
 
 import csv
@@ -261,28 +259,10 @@ class TruckerTexas(object):
 		print "Identified %i relevant Trucker entries\n" % len(self.logentries_resolved)
 
 	def _read_csv(self):
-		##def unicode_csv_reader(unicode_csv_data, dialect=csv.excel, **kwargs):
-		##	# csv.py doesn't do Unicode; encode temporarily as UTF-8:
-		##	csv_reader = csv.reader(utf_8_encoder(unicode_csv_data),
-		##			                dialect=dialect, **kwargs)
-		##	for row in csv_reader:
-		##		# decode UTF-8 back to Unicode, cell by cell:
-		##		#yield [unicode(cell, ENCODING) for cell in row]
-		##		yield [cell for cell in row]
-        ##
-		##def utf_8_encoder(unicode_csv_data):
-		##	for line in unicode_csv_data:
-		##		try:
-		##			yield line.encode(ENCODING)
-		##		except UnicodeDecodeError:
-		##			yield line
-
+		"""Extract each row in the csv to a dict"""
 		with open(self._csv_path, 'rt') as f:
 			reader = csv.reader(f, dialect='Tripletex')
 			raw_rows = [row for row in reader]
-		##for row in raw_rows:
-		##	for i, text in enumerate(row):
-		##		row[i] = unicode(text, ENCODING)
 
 		headers = [x.lower() for x in raw_rows[0]]
 		rows = [dict(zip(headers, [x for x in row])) for row in raw_rows[1:] if row]
@@ -306,7 +286,6 @@ class TruckerTexas(object):
 		task_summaries = {}
 		for task_timelog in self.logentries_resolved:
 			for task_entry in task_timelog._task_entries:
-##				task_id = task_entry.id
 				currrent_values = {'worked': task_entry._curent_value_worked,
 				                   'remaining': task_entry._current_value_remaining}
 				task_summaries.setdefault(task_entry.id, {'total_task_hours':0,
@@ -484,86 +463,6 @@ class TruckerTexas(object):
 	def asset_tasks(self):
 		return self.tasks.shot_tasks()
 
-
-
-class EntityCache(object):
-	def __init__(self, projectname, print_timing=True):
-
-		self._task_columns = ('id,code,step,status,link_type,worked,remaining,asset_id,'
-		                     'sequence_id,shot_id').split(',')
-
-		api.find('Project', projectname=projectname) # init connection, to get more precise timing info
-
-		TM = tm = time.time()
-		tasks = api.find('Task', projectname=projectname,
-			             columns=self._task_columns,
-			             query_name='q::tripletex')
-		print 'FETCH %i TASKS: %s' % (len(tasks), round(time.time()-tm, 3))
-		tm = time.time()
-
-
-##		tasks = api.find('Task', projectname=projectname,
-##			             query_name='q::tripletex')
-##		print 'FETCH %i TASKS 1: %s' % (len(tasks), round(time.time()-tm, 3)); tm = time.time()
-##
-##		tm = time.time()
-##		tasks = api.find('Task', projectname=projectname,
-##			             columns=self._task_columns,
-##			             query_name='q::tripletex')
-##		print 'FETCH %i TASKS 2c: %s' % (len(tasks), round(time.time()-tm, 3)); tm = time.time()
-##
-##		tm = time.time()
-##		tasks = api.find('Task', projectname=projectname,
-##			             query_name='q::tripletex')
-##		print 'FETCH %i TASKS 3: %s' % (len(tasks), round(time.time()-tm, 3)); tm = time.time()
-##
-##		tasks = api.find('Task', projectname=projectname,
-##			             columns=self._task_columns,
-##			             query_name='q::tripletex')
-##		print 'FETCH %i TASKS 4c: %s' % (len(tasks), round(time.time()-tm, 3)); tm = time.time()
-##
-##		tasks = api.find('Task', projectname=projectname,
-##			             columns=self._task_columns,
-##			             query_name='q::tripletex')
-##		print 'FETCH %i TASKS 5c: %s' % (len(tasks), round(time.time()-tm, 3)); tm = time.time()
-##
-##		tasks = api.find('Task', projectname=projectname,
-##			             query_name='q::tripletex')
-##		print 'FETCH %i TASKS 6: %s' % (len(tasks), round(time.time()-tm, 3)); tm = time.time()
-
-
-		for t in tasks:
-			t.__dict__['_curent_value_worked'] = t.worked
-			t.__dict__['_current_value_remaining'] = t.remaining
-
-		assets = tasks.fetch_assets()
-		print 'FETCH %i ASSETS: %s' % (len(assets), round(time.time()-tm, 3)); tm = time.time()
-
-		seqs = tasks.fetch_sequences()
-		print 'FETCH %i SEQS: %s' % (len(seqs), round(time.time()-tm, 3)); tm = time.time()
-
-
-		shots = tasks.fetch_shots()
-		print 'FETCH %i SHOTS: %s' % (len(shots), round(time.time()-tm, 3)); tm = time.time()
-
-		self.tasks = tasks
-		t.link_type
-		self.taskdict = dict(((t.entity.code, t.step), t) for t in tasks)
-		self.assets = assets
-		self.sequences = seqs
-		self.shots = shots
-		print 'FETCH CACHE DATA: %s sec total' % round(time.time()-TM, 3)
-		self
-
-
-parent_child = {
-    'design': ['model'],
-    'model': ['texture','look','shapes','rig'],
-    'layout': ['block'],
-    'block': ['anim'],
-    'anim': ['light','fx'],
-    'light': ['comp'],
-}
 
 def _get_tasks_from_db(entity_types, projectname, filters=''):
 	"""
