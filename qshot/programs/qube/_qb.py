@@ -3,10 +3,8 @@ try:
 except ImportError:
 	import sys as _sys
 	if '32 bit' in _sys.version:
-		print(r'Import Qube api from C:\qvisten_pipeline\python\qube_api')
 		_sys.path.insert(0, r'C:\qvisten_pipeline\python\qube_api')
 	else:
-		print(r'Import Qube api from C:\Program Files\pfx\qube\api\python')
 		_sys.path.insert(0, r'C:\Program Files\pfx\qube\api\python')
 
 	from qb import *

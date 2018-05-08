@@ -129,11 +129,6 @@ class Controller(QtCore.QObject):
 		         thumbnailRatio = 1,
 
 		         lazy = False,
-
-	             # SWALLOW
-	             columnWidth_overrideShitbang = qshot.NULL,
-	             #overrides = qshot.NULL,
-
 	             objectName2018 = '',
 	             logName = '',
 	             **swallow
@@ -144,7 +139,8 @@ class Controller(QtCore.QObject):
 		QtGui.setObjectName2018(self, objectName2018)
 		self._logName = logName or objectName2018
 
-		for k in ('app', 'app_id', 'app_id_REFACTOR_2015', 'name', 'objectName'):
+		for k in ('app', 'app_id', 'app_id_REFACTOR_2015', 'name',
+		          'objectName', 'columnWidth_overrideShitbang'):
 			if swallow.get(k):
 				qshot.RAISE_HELL(k)
 

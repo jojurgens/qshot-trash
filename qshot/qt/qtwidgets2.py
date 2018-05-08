@@ -31,7 +31,8 @@ Will build a layout like this: ::
 
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
-FUNKY_PARENTING = True
+_FUNKY_PARENTING = True
+_PRINTING = False
 
 class Base(object):
 	LAYOUTS = []
@@ -49,7 +50,7 @@ class Base(object):
 				parentLayout.addLayout(self)
 			else:
 				parentLayout.addWidget(self)
-		elif FUNKY_PARENTING and self.LAYOUTS:
+		elif _FUNKY_PARENTING and self.LAYOUTS:
 			if isinstance(self, QtGui.QLayout):
 				self.LAYOUTS[-1].addLayout(self)
 			else:
@@ -132,11 +133,12 @@ class Base(object):
 		self.blockSignals(False)
 
 	def print_(self, text='', prefix=''):
-		print("{depth}{prefix}<{className} '{objectName}'>{text}"
-		      .format(prefix=prefix,
-		              depth=('  '*len(self.LAYOUTS)),
-		              className=self.__class__.__name__,
-		              objectName=self.objectName(), text=text))
+		if _PRINTING:
+			print("{depth}{prefix}<{className} '{objectName}'>{text}"
+				  .format(prefix=prefix,
+				          depth=('  '*len(self.LAYOUTS)),
+				          className=self.__class__.__name__,
+				          objectName=self.objectName(), text=text))
 
 	def __enter__(self):
 		return self

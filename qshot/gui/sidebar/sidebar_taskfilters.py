@@ -388,8 +388,8 @@ class TaskFilterRow(QtGui.QWidget):
 				artist_text = artist
 			else:
 				artist_text = ''
+			qth.setComboValue(self.artist_combo, artist_text, blockSignals, addMissing=True)
 
-			qth.setValue(self.artist_combo, artist_text, blockSignals)
 		if status != qshot.NO_VALUE:
 			status = status or ''
 			self.status_combo.setValues3(status, blockSignals=blockSignals)

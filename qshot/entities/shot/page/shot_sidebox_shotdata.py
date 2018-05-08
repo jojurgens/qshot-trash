@@ -170,7 +170,7 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 ##		if settings['']:
 ##			qth.setValue2(self.textSearchColumns,
 
-
+	_HACKFUCK_appPrefs_boxApplyState_dontCallThisFuckYou = True
 	def applyBoxSettings(self, blockSignals=True):
 		qshot.RAISE_HELL("super(Box_ShotData, self).applyBoxSettings(blockSignals)")
 

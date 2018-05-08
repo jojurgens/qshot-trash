@@ -794,7 +794,7 @@ def assert_raises(exception, function, *args, **kw):
 	else:
 		try:
 			function(*args, **kw)
-		except exception as err:
+		except Exception as err:
 			if error_message:
 				# got the expected exception, now test that the error message is correct
 				assert_message(err)

@@ -341,7 +341,12 @@ class SideBar(stateful.StatefulScrollArea):
 ##            quickf.applySettings()
 		for box in self.boxes.values():
 			if hasattr(box, 'appPrefs_boxApplyState'):# and box._boxInited:
-				print "box.appPrefs_boxApplyState()"
+				box.appPrefs_boxApplyState
+				if hasattr(box, '_HACKFUCK_appPrefs_boxApplyState_called'):
+					self._log.warn('_HACKFUCK_appPrefs_boxApplyState_called')
+				elif( not hasattr(box, '_HACKFUCK_appPrefs_boxApplyState_dontCallThisFuckYou')
+				      and not hasattr(box, '_HACKFUCK_appPrefs_boxApplyState_getsCalledByShowEvent')):
+					self._log.warn("appPrefs_boxApplyState called? (%s)" % box)
 			elif hasattr(box, 'applyBoxSettings'):
 				box.applyBoxSettings()
 		self.gui.refreshClearButtons()

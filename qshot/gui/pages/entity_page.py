@@ -1498,26 +1498,14 @@ class PageConfig(sdict):
 			if k not in self:
 				self[k] = v
 
-##		# Apply defaults or overrides
-##		for k in ('auto_load', 'has_sidebar', 'has_subtabs', 'has_notes',
-##		          'viewLayout_box', 'viewLayout_card', 'has_toolbar',
-##		          'has_details', 'sidebar_width'):
-##			if k in pageConfig:
-##				self.__dict__[k] = pageConfig.pop(k)
-##				pageArguments.pop(k)
-##			else:
-##				self[k] = pageArguments.pop(k)
-
 		# Apply entity_type specific overrides
 		for k, types in self._pageTypeSpecific.items():
 			if k not in self:
 				override = pageArguments.pop(k, None)
 				if override is None:
 					self[k] = self.page_type in types
-					print 'default',k,self[k]
 				else:
 					self[k] = override
-					print 'override',k,override
 
 		for k, v in self._defaultValues.items():
 			if k not in self:

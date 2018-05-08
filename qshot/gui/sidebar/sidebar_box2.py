@@ -729,7 +729,9 @@ class TaskFilterBox(Box2):
 		return self.content.appPrefs_boxGetState()
 
 	def appPrefs_boxApplyState(self): # TaskFilterBox
-		return self.content.appPrefs_boxApplyState(self._appPrefsPassToBox)
+		self._HACKFUCK_appPrefs_boxApplyState_getsCalledByShowEvent = True
+		result = self.content.appPrefs_boxApplyState(self._appPrefsPassToBox)
+		return result
 
 	def getCondition(self, caller=''):
 		#self._log.nag2('')

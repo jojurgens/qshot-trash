@@ -126,14 +126,14 @@ def replace_sessions(caller='', print_=True, exception=None):
 		sess.expunge_all()
 		sess.close_all()
 
-##	except exception as err:
+##	except Exception as err:
 ##		# hmm, so closing the session may fail as well?
 ##		try:
 ##			# Try one more time - don't know if theres any point
 ##			for sess in [session.SESSION, session.EVENTLOG_SESSION]:
 ##				sess.expunge_all()
 ##				sess.close_all()
-##		except exception as err:
+##		except Exception as err:
 ##			import socket
 ##			if socket.gethostname().lower() in ('stasjon70','joju'):
 ##				# Don't bother if this is Jo's machines
