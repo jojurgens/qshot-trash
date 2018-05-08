@@ -8,7 +8,6 @@ import qshot.api.db as db
 import qshot.sql.model as m
 import qshot.config_tasks as config_tasks
 import qshot.reader_new as read3
-import qshot.reader4 as read4
 
 import qshot.loggers as loggers
 PRTIME= loggers.print_timing
@@ -78,6 +77,7 @@ if 1:
 		# TAKE
 		elif entity_type=='Assetfile':
 			filters.pop('show_latest_version', '') # deprecated Elias hack
+			import qshot.reader4 as read4 # FUCK! Gotta lazy import this cause it sets qshot.QGRID_ENTITY to False
 			result = read4.find_gallery(project = projectname,
 			                            caller = caller,
 			                            query_name = query_name,

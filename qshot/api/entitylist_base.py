@@ -974,6 +974,8 @@ class EntityList(_List_BaseClass, _basebase):
 				if _qshot.QGRID_ENTITY:
 					if not isinstance(x, self.__entity_class__):
 						self._raw[i] = self.__entity_class__(x)
+				else:
+					_qshot.QGRID_ENTITY # breakpoint
 ##				else:
 ##					x['_KoLuMnS'] = x.keys()
 		self._timing['init entities'] = round(time.time()-tm, 3)

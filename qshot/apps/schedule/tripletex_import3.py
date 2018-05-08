@@ -4,7 +4,7 @@
   Truck\erTexas\TripleT\ruckers\Trucker\Tripler\TrupleT\runkTri\ppTrapp\Tresko \
   '     `-'     `-'     `-'     `-'     `-'     `-'     `-'     `-'     `-'     `
 
-Read a csv exported from the Tripletex time logging system, and exctract
+Read a csv exported from the Tripletex time logging system, and extract
 task, user and hours from it.
 
 Sum hours
@@ -51,8 +51,6 @@ Update Qshot
 """
 from __future__ import division
 
-ENCODING = 'utf-8'
-ENCODING = 'latin1'
 ENCODING = 'cp1252'
 
 import csv
@@ -213,9 +211,10 @@ class TruckerTexas(object):
 				# Extract a `TripleRow` by reading the comment.
 				# Each `TripleRow` represents one TripleTask, and may contain
 				# entries for multiple entities:
-				logentry = TripleRow(self._import_steps, self._tasks_by_name,
-				                     self._entities,
-				                     self._users, row, i+2)
+				cls = self.__classes.get('TripleRow', TripleRow)
+				logentry = cls(self._import_steps, self._tasks_by_name,
+				               self._entities,
+				               self._users, row, i+2)
 				# --------------------------------------------------------------
 
 				if not logentry._step:
@@ -241,7 +240,7 @@ class TruckerTexas(object):
 				                  '_user': logentry._user,
 				                  '_current_value_remaining': task['_current_value_remaining'],
 				                  '_current_value_remaining': task['_current_value_remaining']})
-				ttimelog = TaskWithTimeLog(task_data)
+				ttimelog = _TaskWithTimeLog(task_data)
 				self._task_timelogs.append(ttimelog)
 				logentry._task_entries.append(ttimelog)
 				del(ttimelog, task_data, task)
@@ -261,28 +260,10 @@ class TruckerTexas(object):
 		print "Identified %i relevant Trucker entries\n" % len(self.logentries_resolved)
 
 	def _read_csv(self):
-		##def unicode_csv_reader(unicode_csv_data, dialect=csv.excel, **kwargs):
-		##	# csv.py doesn't do Unicode; encode temporarily as UTF-8:
-		##	csv_reader = csv.reader(utf_8_encoder(unicode_csv_data),
-		##			                dialect=dialect, **kwargs)
-		##	for row in csv_reader:
-		##		# decode UTF-8 back to Unicode, cell by cell:
-		##		#yield [unicode(cell, ENCODING) for cell in row]
-		##		yield [cell for cell in row]
-        ##
-		##def utf_8_encoder(unicode_csv_data):
-		##	for line in unicode_csv_data:
-		##		try:
-		##			yield line.encode(ENCODING)
-		##		except UnicodeDecodeError:
-		##			yield line
-
+		"""Extract each row in the csv to a dict"""
 		with open(self._csv_path, 'rt') as f:
 			reader = csv.reader(f, dialect='Tripletex')
 			raw_rows = [row for row in reader]
-		##for row in raw_rows:
-		##	for i, text in enumerate(row):
-		##		row[i] = unicode(text, ENCODING)
 
 		headers = [x.lower() for x in raw_rows[0]]
 		rows = [dict(zip(headers, [x for x in row])) for row in raw_rows[1:] if row]
@@ -306,7 +287,6 @@ class TruckerTexas(object):
 		task_summaries = {}
 		for task_timelog in self.logentries_resolved:
 			for task_entry in task_timelog._task_entries:
-##				task_id = task_entry.id
 				currrent_values = {'worked': task_entry._curent_value_worked,
 				                   'remaining': task_entry._current_value_remaining}
 				task_summaries.setdefault(task_entry.id, {'total_task_hours':0,
@@ -485,86 +465,6 @@ class TruckerTexas(object):
 		return self.tasks.shot_tasks()
 
 
-
-class EntityCache(object):
-	def __init__(self, projectname, print_timing=True):
-
-		self._task_columns = ('id,code,step,status,link_type,worked,remaining,asset_id,'
-		                     'sequence_id,shot_id').split(',')
-
-		api.find('Project', projectname=projectname) # init connection, to get more precise timing info
-
-		TM = tm = time.time()
-		tasks = api.find('Task', projectname=projectname,
-			             columns=self._task_columns,
-			             query_name='q::tripletex')
-		print 'FETCH %i TASKS: %s' % (len(tasks), round(time.time()-tm, 3))
-		tm = time.time()
-
-
-##		tasks = api.find('Task', projectname=projectname,
-##			             query_name='q::tripletex')
-##		print 'FETCH %i TASKS 1: %s' % (len(tasks), round(time.time()-tm, 3)); tm = time.time()
-##
-##		tm = time.time()
-##		tasks = api.find('Task', projectname=projectname,
-##			             columns=self._task_columns,
-##			             query_name='q::tripletex')
-##		print 'FETCH %i TASKS 2c: %s' % (len(tasks), round(time.time()-tm, 3)); tm = time.time()
-##
-##		tm = time.time()
-##		tasks = api.find('Task', projectname=projectname,
-##			             query_name='q::tripletex')
-##		print 'FETCH %i TASKS 3: %s' % (len(tasks), round(time.time()-tm, 3)); tm = time.time()
-##
-##		tasks = api.find('Task', projectname=projectname,
-##			             columns=self._task_columns,
-##			             query_name='q::tripletex')
-##		print 'FETCH %i TASKS 4c: %s' % (len(tasks), round(time.time()-tm, 3)); tm = time.time()
-##
-##		tasks = api.find('Task', projectname=projectname,
-##			             columns=self._task_columns,
-##			             query_name='q::tripletex')
-##		print 'FETCH %i TASKS 5c: %s' % (len(tasks), round(time.time()-tm, 3)); tm = time.time()
-##
-##		tasks = api.find('Task', projectname=projectname,
-##			             query_name='q::tripletex')
-##		print 'FETCH %i TASKS 6: %s' % (len(tasks), round(time.time()-tm, 3)); tm = time.time()
-
-
-		for t in tasks:
-			t.__dict__['_curent_value_worked'] = t.worked
-			t.__dict__['_current_value_remaining'] = t.remaining
-
-		assets = tasks.fetch_assets()
-		print 'FETCH %i ASSETS: %s' % (len(assets), round(time.time()-tm, 3)); tm = time.time()
-
-		seqs = tasks.fetch_sequences()
-		print 'FETCH %i SEQS: %s' % (len(seqs), round(time.time()-tm, 3)); tm = time.time()
-
-
-		shots = tasks.fetch_shots()
-		print 'FETCH %i SHOTS: %s' % (len(shots), round(time.time()-tm, 3)); tm = time.time()
-
-		self.tasks = tasks
-		t.link_type
-		self.taskdict = dict(((t.entity.code, t.step), t) for t in tasks)
-		self.assets = assets
-		self.sequences = seqs
-		self.shots = shots
-		print 'FETCH CACHE DATA: %s sec total' % round(time.time()-TM, 3)
-		self
-
-
-parent_child = {
-    'design': ['model'],
-    'model': ['texture','look','shapes','rig'],
-    'layout': ['block'],
-    'block': ['anim'],
-    'anim': ['light','fx'],
-    'light': ['comp'],
-}
-
 def _get_tasks_from_db(entity_types, projectname, filters=''):
 	"""
 	Get task records, steps and linked entities (name only).
@@ -709,9 +609,15 @@ class TripleRow(sdict):
 		if not data[COMMENT]:
 			raise Exception('no comment')
 
+		# Split comment by comma, then look for entries with or without hours specified
 		self._parse_comment(tasks_all, task_linked_entities)
+
+		# Extract step and entity type from row - eg 'ASSET: 02 Model'
 		self._set_row_step_etype(import_steps)
+
+		# Match employee_id in CSV to corresponding Qshot user.
 		self._set_user(users)
+
 		self._set_hours()
 		self
 
@@ -797,7 +703,7 @@ class TripleRow(sdict):
 				self._words_unresolved.append(w)
 				self._entities_unresolved.append(entity)
 
-		# Hack to highlight unresolved words in Ipython table
+		# Hack to highlight unresolved words in Jupyter table
 		self._wordstring = self._highlight_comment_words()
 
 		# Hook up tasks
@@ -870,6 +776,7 @@ class TripleRow(sdict):
 
 
 	def _set_row_step_etype(self, steps):
+		"""Extract step and entity type from row - eg 'ASSET: 02 Model'"""
 		# eg 'ASSET: 02 Model'
 		words = self[NAME].lower().split(' ')
 		etype = words[0].replace(':','').capitalize()
@@ -888,11 +795,13 @@ class TripleRow(sdict):
 
 	def _set_hours(self):
 		"""
-		For entities that have no hours entered in the comment, decide average
-		by first subtracting hours entered on any other entities in comment,
-		then divide the remaining task hours by number of entities without
-		hours in comment.
+		Handle entries without hours entered in comment, including where OTHER
+		tasks on the same row has hour comments
 		"""
+		# For entities that have no hours entered in the comment, decide average
+		# by first subtracting hours entered on any other entities in comment,
+		# then divide the remaining task hours by number of entities without
+		# hours in comment.
 		entries_w_hours  = [x for x in self._tasks if x['hours'] is not None]
 		entries_wo_hours = [x for x in self._tasks if x['hours'] is None]
 		specified_hours  = sum([float(x['hours']) for x in entries_w_hours])
@@ -905,6 +814,8 @@ class TripleRow(sdict):
 
 	def _set_user(self, users):
 		"""
+		Match employee_id in CSV to corresponding Qshot user.
+
 		All Qvisten employees have an id number that is used in Tripletex,
 		and is added to the user record in Qshot as well.
 		"""
@@ -950,16 +861,16 @@ class _IgnoredTripleRow(sdict):
 		return x
 
 
-class TaskWithTimeLog(sdict):
+class _TaskWithTimeLog(sdict):
 	"""
-	For each ``TripleRow``, we create *any number of* ``TaskWithTimeLog``
-	instances. Each ``TaskWithTimeLog`` represents one Qshot task. Again, each
+	For each ``TripleRow``, we create *any number of* ``_TaskWithTimeLog``
+	instances. Each ``_TaskWithTimeLog`` represents one Qshot task. Again, each
 	``TripleRow`` may contain multiple entities, so if a ``TripleRow``
 	for the step *model* refers to three assets, we create three separate
-	``TaskWithTimeLog`` instances.
+	``_TaskWithTimeLog`` instances.
 
 	Since the artists usually work on one task for several days, there will be
-	multiple ``TaskWithTimeLog`` instances per task - one for each day. ::
+	multiple ``_TaskWithTimeLog`` instances per task - one for each day. ::
 
 
 	  {'_critical_errors': [],
@@ -1652,14 +1563,15 @@ def hackfix_days_adjust(seqtask):
 
 
 RAW_INPUT = True
-def main(projectname, csv_path):
+def main(projectname, csv_path, entity_types=None, **kwargs):
 	kwargs = {}
 	if projectname=='sabeltann':
-		warnings.warn('Updating seq length and seq/shot bid days is not enabled on Sabeltann yet')
+		raise qshot.ArgumentError('Do not use this script for Sabeltann')
 	else:
+		entity_types = entity_types or ['Asset','Sequence']
 		update_bid_days(PROJECTNAME, True)
 
-	reader = TruckerTexas(projectname=projectname, path=csv_path, **kwargs)
+	reader = TruckerTexas(projectname=projectname, path=csv_path, entity_types=entity_types, **kwargs)
 
 	updates = update_db_tasks('', projectname, reader.tasks,
                               commit = True, #'qshot-dev' not in __file__,
@@ -1679,7 +1591,7 @@ if __name__=='__main__':
 	else:
 		PROJECTNAME = 'sabeltann'
 	import time
-	if os.getenv("USERNAME") == 'j2o':
+	if os.getenv("USERNAME") == 'jo':
 		main(PROJECTNAME, '%s/tripletex_%s.csv' % (CSV_DIR, PROJECTNAME))
 	else:
 		try:

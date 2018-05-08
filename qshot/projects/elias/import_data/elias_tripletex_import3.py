@@ -108,7 +108,7 @@ import qshot.api.db as db
 import qshot.sql.model as m
 import qshot._ipython
 import qshot.config_tasks as config_tasks
-import _tripletex_import_repr as tx_repr
+import elias_tripletex_jupyter as tx_repr
 from qshot.lib.debug import wing
 
 print 'Qshot', qshot.__version__
