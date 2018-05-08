@@ -4,7 +4,7 @@
   Truck\erTexas\TripleT\ruckers\Trucker\Tripler\TrupleT\runkTri\ppTrapp\Tresko \
   '     `-'     `-'     `-'     `-'     `-'     `-'     `-'     `-'     `-'     `
 
-Read a csv exported from the Tripletex time logging system, and exctract
+Read a csv exported from the Tripletex time logging system, and extract
 task, user and hours from it.
 
 Sum hours
@@ -608,9 +608,15 @@ class TripleRow(sdict):
 		if not data[COMMENT]:
 			raise Exception('no comment')
 
+		# Split comment by comma, then look for entries with or without hours specified
 		self._parse_comment(tasks_all, task_linked_entities)
+
+		# Extract step and entity type from row - eg 'ASSET: 02 Model'
 		self._set_row_step_etype(import_steps)
+
+		# Match employee_id in CSV to corresponding Qshot user.
 		self._set_user(users)
+
 		self._set_hours()
 		self
 
@@ -696,7 +702,7 @@ class TripleRow(sdict):
 				self._words_unresolved.append(w)
 				self._entities_unresolved.append(entity)
 
-		# Hack to highlight unresolved words in Ipython table
+		# Hack to highlight unresolved words in Jupyter table
 		self._wordstring = self._highlight_comment_words()
 
 		# Hook up tasks
@@ -769,6 +775,7 @@ class TripleRow(sdict):
 
 
 	def _set_row_step_etype(self, steps):
+		"""Extract step and entity type from row - eg 'ASSET: 02 Model'"""
 		# eg 'ASSET: 02 Model'
 		words = self[NAME].lower().split(' ')
 		etype = words[0].replace(':','').capitalize()
@@ -787,11 +794,13 @@ class TripleRow(sdict):
 
 	def _set_hours(self):
 		"""
-		For entities that have no hours entered in the comment, decide average
-		by first subtracting hours entered on any other entities in comment,
-		then divide the remaining task hours by number of entities without
-		hours in comment.
+		Handle entries without hours entered in comment, including where OTHER
+		tasks on the same row has hour comments
 		"""
+		# For entities that have no hours entered in the comment, decide average
+		# by first subtracting hours entered on any other entities in comment,
+		# then divide the remaining task hours by number of entities without
+		# hours in comment.
 		entries_w_hours  = [x for x in self._tasks if x['hours'] is not None]
 		entries_wo_hours = [x for x in self._tasks if x['hours'] is None]
 		specified_hours  = sum([float(x['hours']) for x in entries_w_hours])
@@ -804,6 +813,8 @@ class TripleRow(sdict):
 
 	def _set_user(self, users):
 		"""
+		Match employee_id in CSV to corresponding Qshot user.
+
 		All Qvisten employees have an id number that is used in Tripletex,
 		and is added to the user record in Qshot as well.
 		"""
@@ -849,16 +860,16 @@ class _IgnoredTripleRow(sdict):
 		return x
 
 
-class TaskWithTimeLog(sdict):
+class _TaskWithTimeLog(sdict):
 	"""
-	For each ``TripleRow``, we create *any number of* ``TaskWithTimeLog``
-	instances. Each ``TaskWithTimeLog`` represents one Qshot task. Again, each
+	For each ``TripleRow``, we create *any number of* ``_TaskWithTimeLog``
+	instances. Each ``_TaskWithTimeLog`` represents one Qshot task. Again, each
 	``TripleRow`` may contain multiple entities, so if a ``TripleRow``
 	for the step *model* refers to three assets, we create three separate
-	``TaskWithTimeLog`` instances.
+	``_TaskWithTimeLog`` instances.
 
 	Since the artists usually work on one task for several days, there will be
-	multiple ``TaskWithTimeLog`` instances per task - one for each day. ::
+	multiple ``_TaskWithTimeLog`` instances per task - one for each day. ::
 
 
 	  {'_critical_errors': [],
