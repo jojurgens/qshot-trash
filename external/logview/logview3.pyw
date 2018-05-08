@@ -284,7 +284,10 @@ class MainWindow(logview.MainWindow):
 		# ----------------------------------------------------------------------
 		if record and self.editorPanel.isVisible():
 			self.editorPanel.openFile(record.pathname, record.lineno-1)
-		self.currentFile = record.pathname
+		if record:
+			self.currentFile = record.pathname
+		else:
+			self.currentFile = ''
 
 ##			else:
 ##				with open(record.pathname_full,'r') as f:

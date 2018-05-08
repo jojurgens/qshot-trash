@@ -14,9 +14,8 @@ else:
 	import db
 	import _base
 
-_logger = _base.register_logger(_base.get_logname(__file__))
-DEBUG = _logger.debug
-CRITICAL = _logger.critical
+import qshot.loggers2 as loggers
+_log = loggers.getLogger(loggers.getLogName(__file__))
 
 
 def create(code    = '',
@@ -42,7 +41,7 @@ def create(code    = '',
 	   ...
 	   UniqueNameError: An Asset named 'monkey' already exists on project 'my_happy_project'
 	"""
-	CRITICAL('create ASSET')
+	_log.notice('Create Asset')
 	args = kwargs.copy()
 	args['code'] = code
 
@@ -83,7 +82,7 @@ def batch_create(project, xassets, assert_unique = True,
                  add_to_session = None, commit = True,
                  error_callback=None):
 	# TODO: Not sure if add_to_session works correcvtly
-	CRITICAL('create ASSET')
+	_log.notice('create ASSET')
 	if add_to_session is False and commit is True:
 		raise qshot.ArgumentError("add_to_session is False and commit is True")
 	if commit:

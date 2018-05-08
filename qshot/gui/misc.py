@@ -479,15 +479,6 @@ class _DebugMenuActions(object):
 			qshot.lib.debug.show_stacktrace(self.menu, err)
 
 	def addWidgetToolTips(self):
-		self._log.nag2('nag2')
-		self._log.nag('nag')
-		self._log.debug('debug')
-		self._log.info('info')
-		self._log.important('important')
-		self._log
-		self._log.warn('warn')
-		self._log.error('error')
-		self._log.critical('critical')
 		qth.addWidgetToolTips(self.parent.parent())
 
 ##	def findByAddress(self):

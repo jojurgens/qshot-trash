@@ -107,11 +107,11 @@ class LoadManager(object):
 		self._loadlog.debug("loadManagerLoad() - caller: %s" % caller)
 		caller += 'megaLoad > '
 		if LOAD_ID:
-			print Exception('LOAD_ID')
+			self._loadlog.warn('LOAD_ID')
 		if not load_secret:
-			print Exception('load_secret')
+			self._loadlog.warn('load_secret')
 		if not MEGALOAD:
-			print 'NOt MEGALOAD'
+			self._loadlog.warn('NOt MEGALOAD')
 
 		if hasattr(self.page, 'step'):
 			self.page.pageGrid.STEPSTEPSTEP = self.page.step
@@ -1448,10 +1448,10 @@ class PageConfig(sdict):
 	    #'has_gallery': ['Project', 'Asset', 'Sequence', 'Shot', 'Take'],
 	}
 	_hideInSubtabs = [k for k in _pageTypeSpecific.keys() if k not in ('has_retire','has_editMenu')]
-
 	_defaultValues = {
 	    'sidebar_width': 280,
 	}
+	#_log = _loggers.register_logger(_LOGNAME+'.PageConfig')
 
 	def __init__(self, owner, config_page_passed, subTab,
 		         gridConfig, config_global, config_overrides, pageArguments=None):

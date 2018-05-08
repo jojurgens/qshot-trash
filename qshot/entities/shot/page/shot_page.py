@@ -64,6 +64,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		}
 		if self.projectname in bloodySaveStepFail and bloodySaveStepFail[self.projectname] != STEP:
 			warn('Step save fail')
+			self._log.error('Step save fail')
 
 		if page_settings:
 			self.set_step(STEP)

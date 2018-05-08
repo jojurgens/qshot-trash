@@ -18,8 +18,8 @@ import query as _api_query
 import cache as api_cache
 from _base import Keywords
 
-import qshot.loggers as _loggers
-__debug    = _loggers.register_logger(_loggers.get_logname(__file__)).debug
+import qshot.loggers2 as loggers
+_log = loggers.getLogger(loggers.getLogName(__file__))
 
 NULL = _qshot.NULL
 _DEFAULT_EXPIRE = True
@@ -86,6 +86,7 @@ def find(entity_type,
          secret         = '',
          **kwargs
          ):
+	_log.info('FIND %s' % entity_type, extra=locals().copy())
 	if 'precommit' in kwargs:
 		raise DeprecationWarning('precommit')
 	if not REFACTOR['expressions_as_args']:
@@ -458,4 +459,3 @@ def repr_(entity):
 ##				raise KeyError('Multiple ocurrennenenen')
 ##			records[key] = value
 ##		return records
-

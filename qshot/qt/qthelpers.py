@@ -6,6 +6,8 @@ import datetime as dt
 
 from qshot.qt import QtCore, QtGui
 import qshot.help
+import qshot.loggers2
+LOG = qshot.loggers2.getLogger('qshot.qt.qthelpers')
 
 ##def makeAction(parent, label, callback=None, callback_args=None, icon='', tooltip='', enabled=True,
 ##                checkable=False, checked=False, visible=True):
@@ -61,10 +63,6 @@ def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,
                actionName = None, shortcut = '', shortcut_tooltip = True,
                objectName = ''):
 	action = QtGui.QAction(parent)
-##	try:
-##		print '   -- makeAction', label
-##	except:
-##		print '   -- makeAction - unicode error'
 	action._actionName = actionName
 	action.setText(label)
 
@@ -189,7 +187,7 @@ def getValue(widget, combo2=False):#, setGetHack=False):
 	if hasattr(widget, 'getValue') and not isinstance(widget, QtGui.QSpinBox):
 		if 'details_widgets.CompletionTextEdit' in str(widget):
 			return widget.getValue()
-		print 'WARNING - qthelpers.getValue(): Widget %s already has a getValue method' % (str(widget))
+		LOG.warn('qthelpers.getValue(): Widget %s already has a getValue method' % (str(widget)))
 
 	if isinstance(widget, QtGui.QLineEdit):
 		return unicode(widget.text())
@@ -247,7 +245,7 @@ def setValue(widget, value, blockSignals=False, useSetValueMethod=False):#, setG
 		if useSetValueMethod:
 			return widget.setValue(value, blockSignals)
 		else:
-			print '                          Warning: Widget %s already has a setValue method' % (str(widget))
+			LOG.warn('Widget %s already has a setValue method' % (str(widget)))
 
 	if blockSignals and not isinstance(widget, QtGui.QComboBox):
 		signalsBlocked = widget.signalsBlocked()
@@ -333,22 +331,16 @@ def setComboValue(widget, value, blockSignals, addMissing=None, skipMissing='NOT
 		sat_value = False
 		comboItems = [widget.itemText(i) for i in range(widget.count())]
 		for i, itemText in enumerate(comboItems):
-			#if itemText in ('styggen','fisken','fjong bavian'):
-			#	print "'%s', '%s' - %s" % (itemText, value, itemText==value),
-			if itemText==value: # itemText in ('styggen','fisken','fjong bavian')
+			if itemText==value:
 				widget.setCurrentIndex(i)
 				sat_value = True
-				#if itemText in ('styggen','fisken','fjong bavian'):
-				#	print 'YEAH'
 				break
-			#if itemText in ('styggen','fisken','fjong bavian'):
-			#	print
 		if not sat_value and addMissing is not False:
 			# Add given values to combo. This is really stupid and ought to be
 			# removed. Just print a warning for now.
 			if addMissing is None:
-				qshot.PRINT('qth.setComboValue - adding new value to %s: %s'
-				            % ( widget.objectName(), value))
+				LOG.info('qth.setComboValue - adding new value to %s: %s'
+				         % ( widget.objectName(), value))
 			if not comboItems:
 				widget.insertItem(0, '')
 				widget.insertItem(1, value)
@@ -375,7 +367,7 @@ def findTopParent(widget):
 		try:
 			granpa = papa.parent()
 		except:
-			print 'parent() method error', papa
+			LOG.warn('parent() method error: %s' % papa)
 			granpa = papa.parent
 
 		if isinstance(granpa, QtGui.QWidget) and not isinstance(granpa, QtGui.QMainWindow):

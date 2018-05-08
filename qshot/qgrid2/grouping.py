@@ -6,6 +6,8 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.qt.qtwidgets2 as qtw2
 import menus as qgrid_menus
+import qshot.loggers2 as loggers
+LOG = loggers.getLogger(loggers.getLogName(__file__))
 
 
 class Grouping2018(object):
@@ -17,14 +19,16 @@ class Grouping2018(object):
 		self._dialog = None
 
 	def setGrouping2018(self, groupConf18, caller=''):
+		LOG.info(str(groupConf18))
 		# FIXME: Seems this is getting called more than once during startup
 		if groupConf18 == [{'column': u'false', 'groupSort': [], 'rowSort': []}]:
 			# some bug with preference saving
 			qshot.RAISE_HELL('Saved grouping has wrongness in it')
 			return
 
-		if caller not in ('gridView.signal','toolbar.menu.sig_setGrouping', 'setTaskGrouping'):
-			warn('_setgroupConf18 - Unknown calller %s' % caller)
+		if caller not in ('gridView.signal','toolbar.menu.sig_setGrouping',
+		                  'setTaskGrouping', '_onDisplayDataBuilt'):
+			LOG.warn('_setgroupConf18 - Unknown calller %s' % caller)
 
 		if groupConf18 in (None, False, '', [],{},[{}],'turnOffMotherFucker'):
 			raise qshot.ArgumentError('group what?')
@@ -67,6 +71,7 @@ class Grouping2018(object):
 		##return self.groupConf18
 
 	def _validateAndClean(self, groupConf18):
+		LOG.nag(str(groupConf18))
 		if isinstance(groupConf18, dict):
 			groupConf18 = [groupConf18]
 		if isinstance(groupConf18, basestring):
@@ -97,6 +102,7 @@ class Grouping2018(object):
 		return groupConf18
 
 	def _doSetGrouping(self, groupConf18):
+		LOG.debug(str(groupConf18))
 		# This belongs on Controller, but keeping it here for a while
 		if self._savedSettings.grouping2018 != groupConf18:
 			self._savedSettings.grouping2018 = groupConf18
@@ -111,12 +117,14 @@ class Grouping2018(object):
 				self._grid.gridView.collapseAll()
 
 	def clearGrouping(self):
+		LOG.debug(str(groupConf18))
 		self.groupConf18 = None
 		self._doSetGrouping(None)
 
 	def setAutoCollapseGroups(self, state=None):
 		"""Sets auto collapse, or toggles existing value if `state` is None"""
 		# Cheap fix, should be implemented through signals on the controller/view
+		LOG.debug('')
 		if state is None:
 			state = not self.autoCollapseGroups
 		self.autoCollapseGroups = state
@@ -124,6 +132,7 @@ class Grouping2018(object):
 			self._grid.VIEW.collapseAll()
 
 	def showAdvancedGroupingDialog(self):
+		LOG.debug('Show GroupingDialog')
 		self._dialog = GroupingDialog(self._grid.gridView,
 		                              self._grid.appGrid, self._grid)
 		self._dialog.mainWidget.groupingChanged(self.groupConf18)
@@ -221,18 +230,22 @@ class GroupingControl(QtGui.QWidget):
 	                          QtGui.QSizePolicy.Expanding))
 
 	def setGrouping(self, level, colname):
+		LOG.debug('level, colname:' % (level, colname))
 		self._grid._setMultiGrouping(level, colname)
 
 	def removeGroup(self, level):
+		LOG.debug('level:' % level)
 		# very hacky
 		conf = self._grid.grouping2018.groupConf18
 		conf.pop(level)
 		self._grid.setGroupingNEW(conf)
 
 	def clearGrouping(self):
+		LOG.debug('')
 		self._grid.setGroupingNEW('turnOffMotherFucker')
 
 	def groupingChanged(self, groupConf18):
+		LOG.debug(str(groupConf18))
 		groupConf18 = groupConf18 or []
 		for i, row in enumerate(self.rows):
 			row.menuButton.setEnabled(i <= len(groupConf18))

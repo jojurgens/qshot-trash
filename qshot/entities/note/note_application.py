@@ -449,7 +449,7 @@ class NoteGuiApp(NoteApplication):
 		self.window.note_signal.connect(lambda *x: self.execute_command(*x))
 		self.window.box.note_signal.connect(lambda *x: self.execute_command(*x))
 		self.form = self.window.box
-		print('Built Notepanel in %s' % round(time.time()-tm, 3))
+		self._log.info('Built Notepanel in %s' % round(time.time()-tm, 3))
 		return self.window
 
 	def set_context(self, entity,

@@ -171,6 +171,7 @@ class Box_SeqList(sidebar_box2.Box2):
 			self.content.clearSelection()
 		if not blockSignals:
 			self.onChanged()
+		self._HACKFUCK_appPrefs_boxApplyState_called = caller
 
 	def load(self):
 		qshot.RAISE_HELL('load')

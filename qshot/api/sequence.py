@@ -14,10 +14,8 @@ else:
 	import _base as base
 import note as api_note
 
-
-_logger = base.register_logger(base.get_logname(__file__))
-DEBUG = _logger.debug
-CRITICAL = _logger.critical
+import qshot.loggers2 as loggers
+_log = loggers.getLogger(loggers.getLogName(__file__))
 
 # used by qshot.gui.create_entities.CreateSequence
 def create(project     = '',
@@ -30,7 +28,7 @@ def create(project     = '',
 	This only sets the main asset data and links to a project. Thunbnails,
 	tasks, shots, notes etc must be added to the new asset afterwards.'''
 
-	CRITICAL('create SEQUENCE')
+	_log.notice('create SEQUENCE')
 
 	args = locals().copy()
 

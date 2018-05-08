@@ -73,6 +73,9 @@ class LoggingThread(QtCore.QThread):
 
 SHOTGUN_STYLE = False
 if __name__=='__main__':
+	import qshot.loggers2
+	qshot.loggers2.QSHOT_LOGGER.level = 0
+
 	qapp = QtGui.QApplication([])
 	window = MainWindow()
 	window.resize(900, 600)
@@ -99,31 +102,29 @@ if __name__=='__main__':
 	#from qshot.loggers import register_logger
 	#import createQshotLogger, ROOT_LOGGER, QSHOT_LOGGER
 
-	for logger in [
+	loggers = [
 	    logging.getLogger(''),
 	    logging.getLogger('qshot'),
-	    logging.getLogger('qshot.LogView')]:
+	    logging.getLogger('qshot.LogView')]
+
+	for logger in loggers:
 		for func in ('nag2','nag','debug','info','important','warn','error','critical'):
 			getattr(logger, func)(func)
-	print 'fistfuck'
+
 	ROOT_LOGGER.handlers = []
-	for logger in [
-	    logging.getLogger(''),
-	    logging.getLogger('qshot'),
-	    logging.getLogger('qshot.LogView')]:
+	for logger in loggers:
 		for func in ('nag2','nag','debug','info','important','warn','error','critical'):
 			getattr(logger, func)(func)
+
+	##try:
+	##	foo(bar)
+	##except Exception as err:
+	##	lg = logging.getLogger('qshot')
+	##	lg.exception(err)
+
 	import qshot.qt.qthelpers as qth
 	qth.addWidgetToolTips(window)
 	#thread = LoggingThread(window)
 	#thread.start()
 
-	#log1.info('Very long message: '+'x'*1000)
-	#log2.info('Very long message: '+'x'*1000)
-	#log3.info('Very long message: '+'x'*1000)
-
-	##try:
-	##	foo(bar=True)
-	##except Exception as err:
-	##	log.exception(err)
 	qapp.exec_()

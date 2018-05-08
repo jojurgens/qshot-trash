@@ -184,6 +184,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 				self.length = duration
 		else:
 			self.length = None
+		self._log.debug("Version._set_duration(%s, %s) >  %s" % (source_in, source_out, self.length))
 
 	if 1:
 		def pathXX(self, fullres=False, splitroot=False):

@@ -84,7 +84,6 @@ class Controller(QtCore.QObject):
 	def __init__(self,
 		         parent = None,
 		         classes = None,
-		         name = '',
 	             subtabNameHack = None,
 	             APPX = None,
 		         data = None,
@@ -167,8 +166,8 @@ class Controller(QtCore.QObject):
 		self._initialArguments = locals().copy()
 		del(self._initialArguments['self'])
 
-		if not name:
-			print ValueError('You must define a unique name for this group of views')
+		if not objectName2018:
+			self._log.warn('You must define a unique name for this group of views')
 
 		self._subtabNameHack = subtabNameHack
 		self.gridView = None

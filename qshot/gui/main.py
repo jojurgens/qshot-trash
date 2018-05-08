@@ -31,10 +31,15 @@ SPLASHSCREEN.showMessage('Loading Scripts', True)
 import qshot
 qshot.QGRID_ENTITY = False
 
-
 import qshot.loggers as _loggers
 import qshot.loggers2 as loggers2
 _LOGNAME = _loggers.get_logname(__file__)
+
+# Startup logging here
+loggers2.QSHOT_LOGGER.setLevel(loggers2.DEBUG)
+loggers2.addSocketHandler()
+loggers2.QSHOT_LOGGER.critical('CLEAR_LOG')
+loggers2.QSHOT_LOGGER.info('Fuck you banana')
 
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt, __version__
@@ -73,7 +78,6 @@ class QshotWindow(qtwindow.MainWindow):
 		self.DICT = self.__dict__
 
 		super(QshotWindow, self).__init__(parent)
-		self._log.debug('CLEAR_LOG')
 
 		# Group windows separately in Windows Taskbar, instead of under one Python icon
 		qshot.qt.set_windows_app_id('Qshot3')
@@ -266,7 +270,7 @@ class QshotWindow(qtwindow.MainWindow):
 		except KeyError:
 			windowTitle = 'Qshot %s' % qshot.__version_string__
 
-		print('STARTED SHOT: ' + windowTitle)
+		print('STARTED QSHOT: ' + windowTitle)
 		self.setWindowTitle(windowTitle)
 
 		if hasattr(self, 'BUILDING_WINDOW'):
@@ -1048,7 +1052,4 @@ if __name__=='__main__':
 			print out_dir
 			Path(out_dir).startfile()
 	else:
-		#with loggers2.LogContext(stdout=False,
-		#                         socket=True,
-		#                         level=loggers2.NAG2):
 		main()

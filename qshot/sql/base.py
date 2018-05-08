@@ -14,15 +14,13 @@ from qshot import ArgumentError
 import qshot.config
 import qshot.lib.helpers as h
 from qshot.lib.error_handling import ERROR
+import qshot.loggers2 as loggers
 
 import qshot.sql
 from qshot.sql import whore, capitalize
 import _sqlalchemy_imports as sq
 import helpers as sqh
 
-import qshot.loggers
-_LOGNAME = qshot.loggers.get_logname(__file__)
-_LOG = qshot.loggers.register_logger(_LOGNAME)
 
 if qshot.sql.FLASK_SQA_HACK:
 	# Use flask_sqlalchemy instead of Qshot's butt ugly session system.
@@ -56,6 +54,7 @@ class RequiredFieldMissing(Exception):
 
 
 class Base(object):
+	_log = loggers.getLogger('qshot.sql.model')
 	_SESSION = []
 	EXCEPTION_CALLBACK = None
 
@@ -111,7 +110,7 @@ class Base(object):
 									   name=name))
 
 	def __init__(self, **kwargs):
-		_LOG.debug('')
+		self._log.debug('')
 		columns = self.__table__.columns._data
 		self.DATA = self.__dict__
 
@@ -224,11 +223,10 @@ class Base(object):
 
 	def _get_session(cls):
 		if not cls._SESSION:
-			_LOG.debug('init session')
 			import qshot.sql.session
-			_LOG.debug('init session 1')
 			cls._SESSION.append(qshot.sql.session.SESSION)
-			_LOG.debug('init session: '+str(cls._SESSION).split(' ')[-1][:-1])
+			msg = 'init session (%s)' % str(cls._SESSION).split(' ')[-1][:-1]
+			cls._log.info(msg, classname=cls.__name__)
 
 		import qshot.sql
 		if qshot.sql.PRINT_SESSION_ID:
@@ -253,13 +251,15 @@ class Base(object):
 	@classmethod
 	def commit(cls, auto_reconnect=True, quiet=False,
 	           catch_errors=qshot.sql.CATCH_SQL_COMMIT_ERRORS,
-	           events = None):
+	           events=None, is_precommit=False):
 		"""
 		Shortcut to ``session.commit`` - with some basic error handling that
 		will create a new session if the commit fails. This is pretty important
 		when running in a web app or desktop gui, since nothing will work as long
 		as we have a dirty session.
 		"""
+		if not is_precommit:
+			cls._log.info('commit', classname=cls.__name__)
 		if events is not None:
 			# Todo: Make sure no events are saved, delete those that have been created?
 			import qshot.sql.events
@@ -306,6 +306,7 @@ class Base(object):
 	@classmethod
 	def _replace_sessions(cls, exception=None, print_=True,
 	                      caller='Base._replace_sessions'):
+		self._log.info('')
 		assert not isinstance(exception, basestring), TypeError
 		assert isinstance(caller, basestring), TypeError
 		assert isinstance(print_, bool), TypeError
@@ -361,10 +362,13 @@ class Base(object):
 			# that you have the latest version of each record.
 			# This is currently the default, but should be changed to optional.
 			tm = time.time()
-			cls.commit()
+			cls._log.debug('Query - precommit', classname=cls.__name__)
+			cls.commit(is_precommit=True)
 
 			if time.time()-tm > 1:
 				print('SESSION COMMIT TAKING TOO LONG', round(time.time()-tm, 4))
+		else:
+			cls._log.debug('Query - no precommit', classname=cls.__name__)
 
 		# convert string args to list
 		for k in ('defer', 'undefer', 'joinedload', 'lazyload', 'order_by'):
@@ -420,6 +424,7 @@ class Base(object):
 	@classmethod
 	def query_include_retired(cls, *args, **kwargs):
 		'''By default, retired entities are excluded from all queries. Not here.'''
+		self._log.debug('')
 		if any([isinstance(a, sq.expression._BinaryExpression) for a in args]):
 			raise TypeError("Can't pass filter arguments to query.")
 		query = cls.query(retired=True, *args, **kwargs)
@@ -446,9 +451,10 @@ class Base(object):
 		query = cls._query_default_order_by(query)
 		result = query.all()
 
-		_LOG.info('SQL Query: found %i %s%s in %s seconds'
-					  % (len(result), cls.__tablename__, ('','s')[len(result)>1],
-						 round(time.time()-tm, 4)))
+		msg = ('Found %i %s%s in %s seconds'
+		            % (len(result), cls.__tablename__, ('','s')[len(result)>1],
+		               round(time.time()-tm, 4)))
+		cls._log.info(msg, classname=cls.__name__)
 
 		return result
 
@@ -459,10 +465,10 @@ class Base(object):
 		query = cls.query(**kwargs).filter_by(**kwargs)
 		query = cls._query_default_order_by(query)
 		result = query.all()
-
-		_LOG.info('SQL Query: found %i %s%s in %s seconds'
+		msg = ('Found %i %s%s in %s seconds'
 					  % (len(result), cls.__tablename__, ('','s')[len(result)>1],
 						 round(time.time()-tm, 4)))
+		cls._log.info(msg, classname=cls.__name__)
 
 		return result
 
@@ -510,9 +516,9 @@ class Base(object):
 				row = dict((k,v) for k,v in linked_entity.__dict__.items() if k != '_labels')
 				result.append(row)
 
-		_LOG.info('SQL Query: found %i records in %s seconds'
-				  % (len(result), round(time.time()-tm, 4)))
-
+		msg = ('Found %i records in %s seconds'
+		              % (len(result), round(time.time()-tm, 4)))
+		cls._log.info(msg, classname=cls.__name__)
 		return result
 
 
@@ -744,20 +750,22 @@ class ProjectLink_mixin(object):
 							   backref = h.str_plural(tablename.lower()))
 
 
-	@sq.orm.validates('project')
-	def _validate_project(self, key, project):
-		'''sq.validates the given project value'''
-		if project in (None, ''):
+	@sq.orm.validates('value')
+	def _validate_project(self, key, value):
+		'''sq.validates the given value value'''
+		if value in (None, ''):
 			if hasattr(self, 'projectname'):
+				self._log.debug("%s validate %s: '%s' > projectname=None" % (self.__tablename__, key, value))
 				self.projectname = None
 			return None
-		if not isinstance(project, EntityBase)\
-		   or project.__tablename__ != whore('Project'):
-			raise TypeError('project must be an instance of the Project class')
+		if not isinstance(value, EntityBase)\
+		   or value.__tablename__ != whore('value'):
+			raise TypeError('value must be an instance of the value class')
 		if hasattr(self, 'projectname'):
-			self.projectname = project.code
-		#events.set(self, project.id, self.project_id, 'project_id')
-		return project
+			self._log.debug("%s validate %s: '%s' > projectname=%s" % (self.__tablename__, key, value.code))
+			self.projectname = value.code
+		#events.set(self, value.id, self.project_id, 'project_id')
+		return value
 
 
 class SequenceLink_mixin(object):
@@ -803,6 +811,7 @@ class SequenceLink_mixin(object):
 	@sq.orm.validates('sequence')
 	def _validate_sequence(self, key, sequence):
 		'''sq.validates the given sequence value'''
+		self._log.debug('')
 		if sequence in (None, ''):
 			return None
 		if not isinstance(sequence, EntityBase) or sequence.__tablename__ != whore('Sequence'):
@@ -837,6 +846,7 @@ class ShotLink_mixin(object):
 	@sq.orm.validates('shot')
 	def _validate_shot(self, key, shot):
 		'''Validates the given shot value'''
+		self._log.debug('')
 		if shot in (None, ''):
 			self.shotname = None
 			return None
@@ -863,6 +873,7 @@ class Thumbnail_mixin(object):
 
 	@sq.orm.validates('_thumbnail')
 	def _validate_thumbnail(self, key, value):
+		self._log.debug('')
 		if value in ('',{},'None'):
 			self._thumbnail2 = None
 			return None
@@ -889,4 +900,3 @@ if __name__=='__main__':
 	from qshot.lib.debug import list_callable, list_callable2
 	print( list_callable(__file__))
 	print( list_callable2(__file__))
-

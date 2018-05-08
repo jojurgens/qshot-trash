@@ -26,7 +26,7 @@ from qshot import sdict
 import qshot.lib.helpers as h
 from qshot.lib.dicts import DictMixin
 
-import qshot.loggers as loggers
+import qshot.loggers2 as loggers
 _LOGNAME = loggers.get_logname(__file__)
 CRAZY_LOGGING = False # CRAZY_LOGGING
 
@@ -394,8 +394,8 @@ class Column(DictMixin):
 	             gridConfig = None,
 	             **kwargs):
 		for k in kwargs:
-			if k not in self._global_defaults and k!='tooltip':
-				print 'UNKNOWN COLUMN ARGUMENT:',k
+			if k not in self._global_defaults and k not in ('tooltip', 'dataGetter'):
+				loggers.getLogger('qshot.asjhjdhsjhd').warn('Unknown argument to Column: %s' % k)
 		if datatype == 'image':
 			warnings.warn('deprecated column datatype: image')
 			datatype = 'thumbnail'

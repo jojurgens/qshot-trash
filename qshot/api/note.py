@@ -1,7 +1,7 @@
 # -*- coding: utf-8-*-
 __all__ = ['create_note', 'set_step', 'attach_image', 'modify_attachments',
            'find_notes_by_linked_entity']
-import sys
+import sys, time
 import qshot
 import qshot.config as CONFIG
 import qshot.sql.model as m
@@ -16,7 +16,9 @@ else:
 	import db
 	import _base as base
 import task as api_task
-_log = base.register_logger(base.get_logname(__file__))
+
+import qshot.loggers2 as loggers
+_log = loggers.getLogger(loggers.getLogName(__file__))
 
 
 def create_note( subject        = '',
@@ -28,7 +30,6 @@ def create_note( subject        = '',
                  closed         = False,
                  type           = '',
                  step           = '',
-
                  project        = None,
                  assets         = None,
                  sequences      = None,
@@ -77,7 +78,7 @@ def create_note( subject        = '',
 					  'content': u'The compers are complaining',
 					  'versions': 64550})
 	'''
-	_log.info('create NOTE')
+	_log.info('Create Note')
 	if takes:
 		raise NotImplementedError('tasks cant be linked to takes')
 
@@ -289,6 +290,7 @@ create = create_note
 
 
 def _get_linked_entity_from_tasks(tasks, linked):
+	_log.debug('')
 	if len(tasks)==1:
 		tasks = base.resolve_db('Task', tasks)
 		# todo 2017-04: If multiple tasks, check if the all belong to the same entity
@@ -316,6 +318,7 @@ def _get_linked_entity_from_tasks(tasks, linked):
 
 
 def _link_note_to_version(note, versions, note_step, auto_create_tasks):
+	_log.debug('')
 	note.shots = [x.shot for x in versions]
 	note.linked_entity_type = 'Shot' # eggghh
 	note.link_code = ','.join([x.code for x in versions])
@@ -338,6 +341,7 @@ def _link_note_to_version(note, versions, note_step, auto_create_tasks):
 def _link_note_to_assetfiles(note, assetfiles, note_step, auto_create_tasks):
 	# Let's assume there's only one gallery item we're linking to - linking to
 	# multiple is possible, but not supported in gui, so let's not bother for now
+	_log.debug('')
 	assert len(assetfiles)==1
 	assfile = assetfiles[0]
 
@@ -386,6 +390,7 @@ def update_note(note,
                 step=qshot.NULL,
                 commit=True,
                 caller=''):
+	_log.debug('')
 
 	d = dict(subject=subject, content=content, author=author, status=status,
 	         closed=closed, type=type, step=step)
@@ -423,6 +428,7 @@ def update_note(note,
 
 
 def __check_sticky_count(assets, shots, tasks, error_callback=None):
+	_log.debug('')
 	if tasks:
 		tasks = tasks[0].get_siblings()
 	if tasks:
@@ -440,6 +446,7 @@ def __check_sticky_count(assets, shots, tasks, error_callback=None):
 
 
 def set_step(notes, step, commit=True):
+	_log.debug('')
 	import qshot._config.step
 	m.Note._CHECK_NOTEWIDGET_BUG = True
 	if not isinstance(notes, (list, tuple)):
@@ -469,6 +476,7 @@ def set_step(notes, step, commit=True):
 def attach_image(note, path):
 	#if not filepath_unicode_check(self, path):
 	#	return
+	_log.debug('')
 	attachment = note.attachment or []
 	if attachment:
 		if isinstance(attachment, basestring):
@@ -495,6 +503,7 @@ def modify_attachments(note, attachment, delete=False, remove_annotations=False,
 	# This is called by NoteEditArea.delete_attachment(), remove_annotations()
 	# Each Note may have multiple attachments. Each attachment is a list,
 	# starting with the original, followd by each annotated version.
+	_log.debug('')
 
 	if delete == remove_annotations:
 		raise qshot.ArgumentError('delete and revert_annotation have the same value')
@@ -526,6 +535,7 @@ def modify_attachments(note, attachment, delete=False, remove_annotations=False,
 
 def _save_note_thumbnail(note, path): # bitch2
 	# called by bug_report_scratch > api_note.attach_image
+	_log.debug('')
 	import qshot.thumbnail_party as thumbnail
 ##	if not note.id:
 ##		import uuid
@@ -599,11 +609,13 @@ class NoteList(UserList):
 	"""Just trying out"""
 	def __init__(self, data):
 		super(NoteList, self).__init__(data)
+		_log.nag('')
 		import datetime as dt
 		self._object_created = dt.datetime.now()
 		self.__DATA = self.data
 
 	def fetch_replies(self, connection=None):
+		_log.debug('')
 		if not self.data:
 			return self
 		notedict = dict((x['id'],x) for x in self.data)
@@ -611,6 +623,8 @@ class NoteList(UserList):
 		replies = connection.execute('SELECT * FROM Reply where note_id IN (%s)'\
 		                             % ','.join(map(str,notedict.keys())),
 		                             query_name = 'q::NoteList.fetch_replies')
+		for note in self.data:
+			note['replies'] = []
 		for rep in replies:
 			note = notedict[rep['note_id']]
 			rep['note'] = note
@@ -638,7 +652,12 @@ def find_notes_by_linked_entity(link_type,
 	# Todo 2017-04-16: When fething notes on tasks, we're asking for original entity, right?
 
 	# RELATIONAL QUERY #
-	#LOG(str(locals()))
+	tm = time.time()
+	try:
+		_log.debug('%s %s' % (link_type, parent_entity['_HASH']))
+	except:
+		_log.debug(link_type)
+
 	if link_type=='Cut':
 		# Cut page displays Shot notes
 		link_type = 'Shot'
@@ -701,12 +720,17 @@ def find_notes_by_linked_entity(link_type,
 	notes = connection.execute(query, entity_type='Note',
 	                           query_name = 'q::find_notes_by_linked_entity')
 	notes = NoteList(notes)
+	tm_notes = time.time()-tm
 
 	# fetch replies linked to the notes we got. The Note panel needs this in order
 	# to display the replies. We *could* fetch it on mouseclick, but it might be
 	# useful for displaying new replies in gui etc
+	tm = time.time()
 	notes.fetch_replies(connection)
+	tm_replies = time.time()-tm
 	connection.close()
+	_log.nag('Found {0} notes in {1:.2f} seconds'.format(len(notes), tm_notes))
+	_log.nag('Found replies in {0:.2f} seconds'.format(sum([len(n['replies']) for n in notes]), tm_replies))
 	return notes
 # 2x:
 """

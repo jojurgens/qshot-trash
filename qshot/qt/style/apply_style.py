@@ -61,6 +61,7 @@ def applyStyle(widget, scheme=SCHEME, applyPalette=True, plastique=_PLASTIQUE, a
 
 	timing['text'].append('GUI SCHEME Apply Total:     :   %s' % round(timing['apply_palette'], 3))
 
-	if time.time()-TM > 0.1:
-		print('\n'.join(timing))
+	if time.time()-TM   > 0.1: LOG.debug(', '.join(timing))
+	elif time.time()-TM > 0.5: LOG.info(', '.join(timing))
+	elif time.time()-TM >   1: LOG.warn(', '.join(timing))
 	return timing
