@@ -211,9 +211,10 @@ class TruckerTexas(object):
 				# Extract a `TripleRow` by reading the comment.
 				# Each `TripleRow` represents one TripleTask, and may contain
 				# entries for multiple entities:
-				logentry = TripleRow(self._import_steps, self._tasks_by_name,
-				                     self._entities,
-				                     self._users, row, i+2)
+				cls = self.__classes.get('TripleRow', TripleRow)
+				logentry = cls(self._import_steps, self._tasks_by_name,
+				               self._entities,
+				               self._users, row, i+2)
 				# --------------------------------------------------------------
 
 				if not logentry._step:
@@ -239,7 +240,7 @@ class TruckerTexas(object):
 				                  '_user': logentry._user,
 				                  '_current_value_remaining': task['_current_value_remaining'],
 				                  '_current_value_remaining': task['_current_value_remaining']})
-				ttimelog = TaskWithTimeLog(task_data)
+				ttimelog = _TaskWithTimeLog(task_data)
 				self._task_timelogs.append(ttimelog)
 				logentry._task_entries.append(ttimelog)
 				del(ttimelog, task_data, task)
@@ -1562,14 +1563,15 @@ def hackfix_days_adjust(seqtask):
 
 
 RAW_INPUT = True
-def main(projectname, csv_path):
+def main(projectname, csv_path, entity_types=None, **kwargs):
 	kwargs = {}
 	if projectname=='sabeltann':
-		warnings.warn('Updating seq length and seq/shot bid days is not enabled on Sabeltann yet')
+		raise qshot.ArgumentError('Do not use this script for Sabeltann')
 	else:
+		entity_types = entity_types or ['Asset','Sequence']
 		update_bid_days(PROJECTNAME, True)
 
-	reader = TruckerTexas(projectname=projectname, path=csv_path, **kwargs)
+	reader = TruckerTexas(projectname=projectname, path=csv_path, entity_types=entity_types, **kwargs)
 
 	updates = update_db_tasks('', projectname, reader.tasks,
                               commit = True, #'qshot-dev' not in __file__,
@@ -1589,7 +1591,7 @@ if __name__=='__main__':
 	else:
 		PROJECTNAME = 'sabeltann'
 	import time
-	if os.getenv("USERNAME") == 'j2o':
+	if os.getenv("USERNAME") == 'jo':
 		main(PROJECTNAME, '%s/tripletex_%s.csv' % (CSV_DIR, PROJECTNAME))
 	else:
 		try:
