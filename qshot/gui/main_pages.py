@@ -234,7 +234,7 @@ class PageManager(QtGui.QWidget):
 	def setPageXXX(self, project, page_type, after_switch_args=None,
 	             add_to_history=True, clear=False, select_initial_entity=None,
 	             caller='', newStyleCustomPage2017=False):
-		self._log.info('Set page %s/%s - caller: %s' % (project['code'], page_type, caller))
+		self._log.info('Set page %s/%s - caller: %s' % (project['code'] if project else None, page_type, caller))
 		if newStyleCustomPage2017:
 			# This method is an ugly mess, so as a start, we will try to implement a
 			# better way of doing standalone one-off pages that are showsn in the

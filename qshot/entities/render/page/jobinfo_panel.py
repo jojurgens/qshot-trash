@@ -10,6 +10,7 @@ import qshot.ui.qube_info_ui as ui
 
 class JobInfoPanel(tabpanel.PagePanel):
 	_widget_namex = 'JobInfoPanel'
+	_tabRefactor = True
 
 	def buildPanel(self, *args, **kwargs):
 		self.content = JobInfoWidget(self, self.app18)

@@ -117,7 +117,7 @@ class Grouping2018(object):
 				self._grid.gridView.collapseAll()
 
 	def clearGrouping(self):
-		LOG.debug(str(groupConf18))
+		LOG.debug('Clear grouping: %s' % self.groupConf18)
 		self.groupConf18 = None
 		self._doSetGrouping(None)
 

@@ -132,7 +132,10 @@ class Box2(q.QFrame):
 
 	def showEvent(self, event):
 		if not self._boxInited:
-			self.appPrefs_boxApplyState()
+			try:
+				self.appPrefs_boxApplyState()
+			except Exception as err:
+				self._log.exception(err)
 		self._boxInited = True
 		super(Box2, self).showEvent(event)
 

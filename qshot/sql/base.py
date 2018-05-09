@@ -306,7 +306,7 @@ class Base(object):
 	@classmethod
 	def _replace_sessions(cls, exception=None, print_=True,
 	                      caller='Base._replace_sessions'):
-		self._log.info('')
+		cls._log.info('')
 		assert not isinstance(exception, basestring), TypeError
 		assert isinstance(caller, basestring), TypeError
 		assert isinstance(print_, bool), TypeError

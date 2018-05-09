@@ -240,6 +240,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 			def lazyLoadJobInfoPanel(*x, **xx):
 				from qshot.entities.render.page.jobinfo_panel import JobInfoPanel
 				return JobInfoPanel(*x, **xx)
+			lazyLoadJobInfoPanel._tabRefactor = True
 			TABS.append(['jobinfo',
 				         {'class': lazyLoadJobInfoPanel,
 				          'trf_pageType': 'jobinfo',

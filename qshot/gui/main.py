@@ -939,6 +939,7 @@ class PageLoader(object):
 
 
 	def x_page(self):
+		self._log.RAISE('FUCKFAIL')
 		return self.w.pages.currentPage()
 
 	def x_reloadPage(self):

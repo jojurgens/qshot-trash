@@ -200,10 +200,10 @@ class ProjectCache(object):
 
 		tmm = time.time()-tm
 		msg = 'CACHED QUERIES: %s sec' % round(tmm, 3)
-		if tmm > 1: LOG.warn(msg)
-		elif tmm > 0.5: LOG.important(msg)
-		elif tmm > 0.1: LOG.info(msg)
-		else: LOG.debug(msg)
+		if tmm > 1: LOG.info(msg)
+		elif tmm > 0.5: LOG.debug(msg)
+		elif tmm > 0.1: LOG.nag(msg)
+		else: pass
 
 	@property
 	def project_config(self):

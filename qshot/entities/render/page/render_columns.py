@@ -2,7 +2,7 @@ import time
 import qshot.qgrid2 as qgrid
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
-from qshot.qgrid.columns import Column
+from qshot.qgrid2.columns import Column
 from qshot.loggers import register_logger
 import qshot.programs.dragon.cuts as cuts
 import qshot.entities.prettydate as prdate

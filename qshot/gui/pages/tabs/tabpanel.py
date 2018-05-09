@@ -47,7 +47,8 @@ class PagePanel(stateful2.StatefulSplitter):
 	             trf_sortBy = '',
 	             trf_tabConfig=None,
 	             trf_gridConfig=None,
-	             lazy = False):
+	             lazy = False,
+	             **swallow):
 		from qshot.gui.pages.entity_page import EntityPage
 		typecheck(parent, QtGui.QWidget, True)
 		typecheck(app, qshot.core.Application, True)
@@ -56,6 +57,8 @@ class PagePanel(stateful2.StatefulSplitter):
 		typecheck(trf_tabConfig, dict, False)
 		typecheck(trf_gridConfig, dict, False)
 		typecheck(trf_tabConfig, dict, False)
+		if swallow:
+			self._log.warn('PagePanel %s received unknown arguments: %s' % (self.__class__.__name__, swallow))
 
 		tm = time.time()
 
