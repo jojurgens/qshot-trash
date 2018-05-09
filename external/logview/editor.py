@@ -1,96 +1,131 @@
-from _qt import QtGui, QtCore, QtGui
 import os, sys
+from _qt import QtGui, QtCore, QtGui
+try:
+    import pyqode
+except ImportError:
+    # Qvisten hack
+    sys.path.append(r'C:\qvisten_pipeline\python\pyqode.core')
+    sys.path.append(r'C:\qvisten_pipeline\python\pyqode.qt')
+
+import pyqode.core as core
+from pyqode.core import modes
+from pyqode.core import panels
+from pyqode.core import api
+from pyqode.qt import QtWidgets
+
+import locale, json
+import pyqode.core.cache as cache
+import pyqode.core.managers.file
+
 
 class EditorPanel(QtGui.QWidget):
-	def __init__(self, parent):
-		super(EditorPanel, self).__init__(parent)
-		self.editor = self.setupEditor()
-		self.startupHack()
-		self.pathLineEdit = QtGui.QLineEdit(self)
-		self.openDirButton = QtGui.QPushButton('Open Parent Folder')
+    def __init__(self, parent):
+        super(EditorPanel, self).__init__(parent)
+        self.editor = self.setupEditor()
+        self.startupHack()
+        self.pathLineEdit = QtGui.QLineEdit(self)
+        self.openDirButton = QtGui.QPushButton('Open Parent Folder')
 
-		toolbarLayout = QtGui.QHBoxLayout()
-		toolbarLayout.addWidget(self.pathLineEdit)
-		toolbarLayout.addWidget(self.openDirButton)
+        toolbarLayout = QtGui.QHBoxLayout()
+        toolbarLayout.addWidget(self.pathLineEdit)
+        toolbarLayout.addWidget(self.openDirButton)
 
-		mainLayout = QtGui.QVBoxLayout(self)
-		self.setLayout(mainLayout)
-		mainLayout.addLayout(toolbarLayout)
-		mainLayout.addWidget(self.editor)
+        mainLayout = QtGui.QVBoxLayout(self)
+        self.setLayout(mainLayout)
+        mainLayout.addLayout(toolbarLayout)
+        mainLayout.addWidget(self.editor)
 
-	def setupEditor(self):
-		import os
-		sys.path.append(os.path.dirname(os.path.dirname(__file__))+'\\pyqode.qt')
-		sys.path.append(os.path.dirname(os.path.dirname(__file__))+'\\pyqode.core')
-
-		from pyqode.core import api
-		from pyqode.core import modes
-		from pyqode.core import panels
-		from pyqode.qt import QtWidgets
-
-		class CodeEditor(api.CodeEdit):
-			_DEFAULT_FONT = 'Courier'
-			def _init_settings(self):
-				""" Override _init_settings, in order to set _use_spaces_instead_of_tabs to False """
-				self._show_whitespaces = False
-				self._tab_length = 8
-				self._use_spaces_instead_of_tabs = True
-				self.setTabStopWidth(self._tab_length *
-						             self.fontMetrics().width(" "))
-				self._set_whitespaces_flags(self._show_whitespaces)
-
-		editor = CodeEditor(self)
+    def setupEditor(self):
+        editor = CodeEdit(self)
 ##		if getattr(QtGui, 'DARKSCHEME', False):
 ##			from pyqode.core.modes import PygmentsSH
 ##			sh = editor.modes.append(PygmentsSH(editor.document()))
 ##			sh.color_scheme = 'monokai'
-		editor.use_spaces_instead_of_tabs = False
+        editor.use_spaces_instead_of_tabs = False
 
-		# start the backend as soon as possible
-		editor.backend.start('server.py')
+        # start the backend as soon as possible
+        editor.backend.start('server.py')
 
-		# append some modes and panels
-		editor.modes.append(modes.CodeCompletionMode())
-		editor.modes.append(modes.CaretLineHighlighterMode())
-		editor.modes.append(modes.IndenterMode())
+        # append some modes and panels
+        editor.modes.append(modes.CodeCompletionMode())
+        editor.modes.append(modes.CaretLineHighlighterMode())
+        editor.modes.append(modes.IndenterMode())
 
-		syntax = editor.modes.append(modes.PygmentsSyntaxHighlighter(editor.document()))
-		syntax.fold_detector = api.IndentFoldDetector()
+        syntax = editor.modes.append(modes.PygmentsSyntaxHighlighter(editor.document()))
+        syntax.fold_detector = api.IndentFoldDetector()
 
-		editor.panels.append(panels.SearchAndReplacePanel(),
-				             api.Panel.Position.BOTTOM)
+        editor.panels.append(panels.SearchAndReplacePanel(),
+                                     api.Panel.Position.BOTTOM)
 
-		editor.panels.append(panels.LineNumberPanel())
-		editor.panels.append(panels.FoldingPanel())
+        editor.panels.append(panels.LineNumberPanel())
+        editor.panels.append(panels.FoldingPanel())
 
-		editor.DICT = editor.__dict__
-		return editor
+        editor.DICT = editor.__dict__
+        return editor
 
-	def startupHack(self):
-		# Hack: Open an empty file in the editor, so that Monokai style will show correcty on launch
-		from qshot import Path
-		emptyFile = Path(__file__).parent / 'temp.py'
-		if not emptyFile.exists():
-			emptyFile.write('')
-		self.openFile(emptyFile)
+    def startupHack(self):
+        # Hack: Open an empty file in the editor, so that Monokai style will show correcty on launch
+        from qshot import Path
+        emptyFile = Path(__file__).parent / 'temp.py'
+        if not emptyFile.exists():
+            emptyFile.write('')
+        self.openFile(emptyFile)
 
-	def openFile(self, filepath, lineno=0):
-		editor = self.editor
-		editor.DICT = editor.__dict__
-		editor.file.replace_tabs_by_spaces = False
-		if editor.file.path != filepath:
-			editor.file.open(filepath)
-			if getattr(QtGui, 'DARKSCHEME', False):
-				if 'PygmentsSH' not in editor.modes.keys():
-					from pyqode.core.modes import PygmentsSH
-					sh = editor.modes.append(PygmentsSH(editor.document()))
-				else:
-					sh = editor.modes.get('PygmentsSH')
-				sh.color_scheme = 'monokai'
+    def openFile(self, filepath, lineno=0):
+        editor = self.editor
+        editor.DICT = editor.__dict__
+        editor.file.replace_tabs_by_spaces = False
+        if editor.file.path != filepath:
+            editor.file.open(filepath)
+            if getattr(QtGui, 'DARKSCHEME', False):
+                if 'PygmentsSH' not in editor.modes.keys():
+                    from pyqode.core.modes import PygmentsSH
+                    sh = editor.modes.append(PygmentsSH(editor.document()))
+                else:
+                    sh = editor.modes.get('PygmentsSH')
+                sh.color_scheme = 'monokai'
 
-		from pyqode.core import api
-		helper = api.TextHelper(editor)
-		helper.goto_line(lineno, move=True)
+        helper = api.TextHelper(editor)
+        helper.goto_line(lineno, move=True)
 
-		if hasattr(self, 'pathLineEdit'):
-			self.pathLineEdit.setText(os.path.normpath(filepath))
+        if hasattr(self, 'pathLineEdit'):
+            self.pathLineEdit.setText(os.path.normpath(filepath))
+
+
+class CodeEdit(api.CodeEdit):
+    #_DEFAULT_FONT = 'Helvetica'
+    def _init_settings(self):
+        """ Override _init_settings, in order to set _use_spaces_instead_of_tabs to False """
+        self._show_whitespaces = False
+        self._tab_length = 8
+        self._use_spaces_instead_of_tabs = True
+        self.setTabStopWidth(self._tab_length *
+                             self.fontMetrics().width(" "))
+        self._set_whitespaces_flags(self._show_whitespaces)
+
+
+if __name__=='__main__':
+    app = QtWidgets.QApplication(sys.argv)
+
+    # create editor and window
+    window = QtWidgets.QMainWindow()
+    editor = api.CodeEdit()
+    window.setCentralWidget(editor)
+
+    # start the backend as soon as possible
+    editor.backend.start('server.py')
+
+    # append some modes and panels
+    editor.modes.append(modes.CodeCompletionMode())
+    editor.modes.append(modes.CaretLineHighlighterMode())
+    editor.modes.append(modes.PygmentsSyntaxHighlighter(editor.document()))
+    editor.panels.append(panels.SearchAndReplacePanel(),
+                         api.Panel.Position.BOTTOM)
+
+    # open a file
+    editor.file.open(__file__)
+
+    # run
+    window.show()
+    app.exec_()
+    editor.file.close()
