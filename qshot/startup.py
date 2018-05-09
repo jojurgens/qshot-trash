@@ -228,11 +228,14 @@ Svein.Otto Svein.Otto.Vesteng
 	def _get_user(cls):
 		if not cls._USER:# or cls._USER.shortname!=cls._USERNAME:
 			from qshot.sql.model import User
-			users = User.find(User.login==USERNAME)
+			# Do not precommit this query - User may be fetched by an SqlAlchemy
+			# event in the middle of another commit!
+			users = User.find(User.login==USERNAME, precommit=False)
 			if len(users)==1:
 				cls._USER = users[0]
 			else:
-				cls._USER = User.find_one(User.shortname=='Unknown User')
+				cls._USER = User.find_one(User.shortname=='Unknown User',
+				                          precommit=False)
 		return cls._USER
 	_get_user=classmethod(_get_user)
 
@@ -273,7 +276,7 @@ Svein.Otto Svein.Otto.Vesteng
 	@classmethod
 	def change_user(cls, user):
 		from qshot.api import resolve_one
-		user = resolve_one('User', user)
+		user = resolve_one('User', user, precommit=False)
 		cls.name = user.shortname
 		cls.user = user
 		cls.id = user.id
