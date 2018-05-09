@@ -218,8 +218,6 @@ class Reader(object):
 
 	def get_db_data(self, ignore, summary_statuses):
 		self._log.debug('')
-		if not ignore:
-			raise qshot.ArgumentError('ignore')
 		data = shot_status.ShotStatus(self._projectname,
 				                      ##ignore=ignore,
 		                              summary_statuses=summary_statuses)
@@ -742,11 +740,19 @@ def _conform_length(projectname, displaydata):
 	all_statuses = dict((x[STEP], {}) for x in displaydata)
 	sum_statuses = dict((x[STEP], {}) for x in displaydata)
 
+
 	for x in displaydata:
 		if x[STATUS] in COL.summary_status_names:
 			sum_statuses[x[STEP]][x[STATUS]] = x
 		else:
 			all_statuses[x[STEP]][x[STATUS]] = x
+
+	# OH BUT WHAT THE FUCK 2018-05
+	for step, statuses in all_statuses.items():
+		for stausentry in statuses.values():
+			stausentry[COL.frames] = 0 # OH BUT WHAT THE FUCK 2018-05
+			stausentry[COL.entcount_orig] = 0 # OH BUT WHAT THE FUCK 2018-05
+			stausentry[COL.entity_count] = 0 # OH BUT WHAT THE FUCK 2018-05
 
 	(sum_step_framecount, sum_step_shotcount,
      sum_total_framecount, sum_total_shotcount) = {},{},{},{}

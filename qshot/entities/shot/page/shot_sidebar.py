@@ -161,7 +161,8 @@ class SideBar(sidebar.SideBar):
 		                     blockSignals=False): # @2qr2-1
 		"""Only used by task_status window"""
 		self._debug('')
-		self.boxes['seqlist'].clear_selection(blockSignals=True)
+		# Do NOT clear selist selectuon
+		## self.boxes['seqlist'].clear_selection(blockSignals=True)
 		self.boxes['tasks'].clear_selection(blockSignals=True)
 		for step, status in steps_statuses.items():
 			self.boxes['tasks'].set_values(step, None, status)

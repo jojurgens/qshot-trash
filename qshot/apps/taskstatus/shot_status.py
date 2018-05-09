@@ -573,6 +573,7 @@ def _execute_query(querystr):
 	cursor.execute(querystr)
 	result = cursor.fetchall()
 	cursor.close()
+	print querystr
 	return list(result)
 
 
@@ -614,7 +615,7 @@ class ShotQuery(object):
 	               FROM Shot
 	               LEFT OUTER JOIN Task ON Shot.id = Task.shot_id
 	               WHERE Shot.retired = 0
-	                   /*AND (Shot.status !='omt' OR Shot.status IS NULL)*/
+	                   AND (Shot.status !='omt' OR Shot.status IS NULL)
 	                   AND Task.retired = 0
 	                   AND Task.projectname = '%s'
 	                   AND Task.link_type = 'Shot'
