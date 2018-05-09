@@ -109,8 +109,10 @@ def find(entity_type,
 	if conditions and isinstance(conditions['conditions'], dict):
 		# Sanitize - condition dict with another condition dict inside
 		# should maybe move this to query, or have a cleanup conditions function
+		# Shut up, amateur. Conditions should have their own class that do all validation and cleaning
 		conditions = conditions['conditions']
 		assert 'conditions' in conditions
+
 	if conditions and conditions.keys() == ['conditions']:
 		# Move to Query - no, let's have a cleanup conditions function
 		conditions['operator'] = 'all'
@@ -362,12 +364,13 @@ def _inject_project_condition_or_filterfucker(project, conditions, fancyfilters)
 def _make_binary_expressions_from_keyword_args(ARGS, TABLE, QUERY_ARGS, entity_type):
 	# move/merge to api.query
 	# BUG f387: Match against empty list
-	for k, v in ARGS.items():
+	_info = []
+	for k, value in ARGS.items():
 		if k not in TABLE.columns():
 			continue
-		if v == -1:
+		if value == -1:
 			raise ArgumentError('-1')
-		if v != NULL:
+		if value != NULL:
 			if k == 'project':
 				raise DeprecationWarning('project')
 				#import query_helpers as _qh
@@ -376,7 +379,9 @@ def _make_binary_expressions_from_keyword_args(ARGS, TABLE, QUERY_ARGS, entity_t
 			elif not (entity_type == 'Task' and k in ('asset', 'shot', 'project')):
 				if isinstance(ARGS[k], (list,tuple,set)):
 					# what the hell is this then
-					QUERY_ARGS['expressions'].append(getattr(TABLE, k).in_(ARGS.pop(k)))
+					ARGS.pop(k)
+					_log.info('Add binary expression: %s=%s' % (k, value))
+					QUERY_ARGS['expressions'].append(getattr(TABLE, k).in_(value))
 				else:
 					# this part can be nicely extracted
 					instrumented_attribute = getattr(TABLE, k)
@@ -393,14 +398,13 @@ def _make_binary_expressions_from_keyword_args(ARGS, TABLE, QUERY_ARGS, entity_t
 						>>> str(TABLE.sched_anim.property.columns[0].type)
 						'VARCHAR(32)'
 						"""
-						##if value is None:
-						##	print ValueError("None value; should use '$NULL'")
+						_log.info('Add NULL binary expression: %s=%s' % (k, value))
 						QUERY_ARGS['expressions'].append(
 						    m.or_(instrumented_attribute==None,
 						          instrumented_attribute==''))
 					else:
-						QUERY_ARGS['expressions'].append(
-						    instrumented_attribute==value)
+						_log.nag('Add binary expression: %s=%s' % (k, value))
+						QUERY_ARGS['expressions'].append(instrumented_attribute==value)
 
 
 def _filter_tasks_by_linked_entity(ARGS, QUERY_ARGS, TABLE):
@@ -413,9 +417,11 @@ def _filter_tasks_by_linked_entity(ARGS, QUERY_ARGS, TABLE):
 	# to do here. We should cache the entities, and use id if that is what's passed.
 	# This ONLY works for one2many, eg tasks
 	if isinstance(ARGS.get('asset'), (int,long)):
+		_log.info('Filter by linked entity (asset)')
 		QUERY_ARGS['expressions'].append(
 		    TABLE.asset_id == ARGS['asset'])
 	elif isinstance(ARGS.get('shot'), (int,long)):
+		_log.info('Filter by linked entity (shot)')
 		QUERY_ARGS['expressions'].append(
 		    TABLE.shot_id == ARGS['shot'])
 

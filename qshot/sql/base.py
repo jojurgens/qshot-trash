@@ -362,11 +362,12 @@ class Base(object):
 			# that you have the latest version of each record.
 			# This is currently the default, but should be changed to optional.
 			tm = time.time()
-			cls._log.debug('Query - precommit', classname=cls.__name__)
+			cls._log.nag('Query - precommit', classname=cls.__name__)
 			cls.commit(is_precommit=True)
 
 			if time.time()-tm > 1:
 				print('SESSION COMMIT TAKING TOO LONG', round(time.time()-tm, 4))
+				cls._log.warn('SESSION COMMIT TAKING TOO LONG', round(time.time()-tm, 4))
 		else:
 			cls._log.debug('Query - no precommit', classname=cls.__name__)
 

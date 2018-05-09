@@ -8,8 +8,8 @@ from qshot.lib.debug import typecheck
 from qshot.sql import capitalize
 from qshot.sql import TABLES_JOIN
 
-import logging, logging.handlers
-rootLogger = logging.getLogger('')
+import qshot.loggers2 as loggers
+log = loggers.getLogger('qshot.api.sql.helpers')
 
 SESSION_COUNT = 0
 
@@ -22,6 +22,7 @@ def execute(query_str,
             caller='',
             inject = None,
             precommit = qshot.C.precommit):
+	log.info(query_str)
 	from qshot.sql.session import SESSION, init
 
 	typecheck(query_str, basestring)
@@ -110,6 +111,7 @@ def execute(query_str,
 	return result
 
 def replace_sessions(caller='', print_=True, exception=None):
+	log.warn("Replace SQL session (caller='%s')")
 	if os.getenv('QSHOT_SQLITE'):
 		return
 	tm = time.time()

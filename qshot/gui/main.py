@@ -307,7 +307,6 @@ class QshotWindow(qtwindow.MainWindow):
 			# If no gui yet, _setupSignals has been called by outdated
 			# qtwindow.MainWindow, which is being deprecated
 			return
-		self._log.debug('QshotWindow > super')
 		super(QshotWindow, self).initSlots()
 		self._log.debug('super > QshotWindow')
 
@@ -319,6 +318,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def _hideThings(self):
 		# Bug: self.parts_of_gui_hidden is an app wide setting; should be page specific
+		self._log.debug('')
 		page_layout = self.page().GUI.page_layout
 		showhide = not self.parts_of_gui_hidden
 
@@ -939,7 +939,6 @@ class PageLoader(object):
 
 
 	def x_page(self):
-		self._log.RAISE('FUCKFAIL')
 		return self.w.pages.currentPage()
 
 	def x_reloadPage(self):

@@ -7,9 +7,6 @@ from copy import deepcopy
 
 import qshot
 from qshot import ArgumentError
-from qshot.loggers import register_logger, get_logname, print_calls
-_LOGNAME = get_logname(__file__)
-__debug = register_logger(_LOGNAME).debug
 
 import qshot.lib.helpers as h
 import qshot.sql.helpers as sqh
@@ -23,6 +20,11 @@ import scratch as api_scratch
 from qshot.sql.session import SESSION
 from qshot.config import default_projects as _default_projects
 
+from qshot.loggers import print_calls
+import qshot.loggers2 as loggers
+log = loggers.getLogger(loggers.getLogName(__file__))
+
+
 # ToDo: Check https://github.com/absent1706/sqlalchemy-mixins/blob/master/sqlalchemy_mixins/smartquery.py
 
 # TODO @3404a: API query builder fails if FIRST entry in a condition is another
@@ -31,7 +33,6 @@ from qshot.config import default_projects as _default_projects
 # See render page getFilters()
 
 class QuerySet(object):
-	#__debug = register_logger(_LOGNAME+'.QuerySet').debug
 
 	def __init__(self,
 	             entity_type = '',
@@ -80,6 +81,7 @@ class QuerySet(object):
 			# list of column name string - either ['id','code'],
 			# or ['Table.id','Table.code'] or a mix of the two
 			colums = sqh._get_columns(entity_type, columns, COLUMNS)
+			log.nag('Custom columns: %s' % columns)
 		else:
 			columns = []
 
@@ -113,6 +115,7 @@ class QuerySet(object):
 				if '>#>' in f[0]:
 					# Used by EntityList._fetch_many_to_many()
 					joins2.append(fancyfilters.pop(i))
+					log.info('JOIN query: %s' % joins2[-1])
 				elif '>' in f[0]:
 					raise ArgumentError('>')
 				elif '>!>' in f[0]:
@@ -151,15 +154,18 @@ class QuerySet(object):
 
 		# ADD STUFF TO QUERY
 		if custom_filters: # this shoulda be done with conditions
+			log.rai
 			if custom_filters.get('with_thumbnail'):
 				self.query = self.query.filter(CLS._thumbnail != None)
 			if custom_filters.get('with_path'): # Assetlib hack
 				self.query = self.query.filter(CLS.path_root != None)
 
 		if expressions:
+			log.debug('Add expressions to query')
 			self.add_expressions(query_name, *expressions)
 
 		if qq_linked:
+			log.debug('Add qq_linked to query')
 			self.add_linked(qq_linked, goddamn_linked_task_hack)
 
 ##		if joins:
@@ -167,12 +173,15 @@ class QuerySet(object):
 ##			self.add_joins(joins) # breakpoint 2015-04-27
 
 		if joins2:
+			log.debug('Add joins2 to query')
 			self.add_joins(joins2)
 
 		if text_search and text_search.strip():
+			log.debug('Add text_search to query')
 			self.add_text_search(entity_type, text_search)
 
 		if include_ids:
+			log.debug('Add include_ids to query')
 			query_debug.RAISE_DEBUG('include_ids')
 			self.include_ids(include_ids)
 
@@ -224,20 +233,25 @@ class QuerySet(object):
 		# ----------------------------------------------------------------------
 
 		if qq_group_by: # this should be in Base.query()
+			log.debug('Add qq_group_by to query')
 			self.group_by(*qq_group_by)
 
 		if order_by: # this should be in Base.query()
+			log.debug('Add order_by to query')
 			if not isinstance(order_by, (list, tuple)):
 				order_by = [order_by]
 			self.order_by(*order_by)
 		else:
 			self.order_by(CLS.code)
 
-		if fancyfilters and fancyfilters_unsullied == fancyfilters \
-		   and qshot.debug.WARNINGS['api']:
-			print 'api.QuerySet fail, fancyfilters_unsullied == fancyfilters'
+		if fancyfilters and fancyfilters_unsullied == fancyfilters:
+			log.warn('api.QuerySet fail, fancyfilters_unsullied == fancyfilters')
 
 		query_debug.print_at_end(self)
+		querystr = self.format_query()
+		if '\nFROM' in querystr:
+			querystr = 'SELECT [...] FROM ' + querystr.split('\nFROM')[-1].replace('`','')
+		log.debug(querystr)
 
 
 	def __iter__(self):

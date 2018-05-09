@@ -41,6 +41,9 @@ import os, time
 import datetime as dt
 import sqlalchemy, sqlalchemy.orm, sqlalchemy.util.langhelpers
 import qshot
+import qshot.loggers2 as loggers
+log = loggers.getLogger('qshot.api.sql.events')
+
 import _sqlalchemy_imports as sq
 from base import DeclarativeBase, RequiredFieldMissing
 from events_record import EventLog
@@ -74,6 +77,7 @@ def before_update(mapper, connection, target):
 
 	http://docs.sqlalchemy.org/en/latest/orm/events.html#sqlalchemy.orm.events.MapperEvents.before_update
 	"""
+	log.nag('')
 
 	# object_session(instance).is_modified(instance, include_collections=False)
 	if hasattr(target, 'created_by_str'):
@@ -112,6 +116,7 @@ def before_flush(session):
 	"""
 	@sqlalchemy.event.listens_for(session, 'before_flush')
 	def _flushed_away(session, flush_context, instances):
+		log.nag('')
 		session
 
 
@@ -136,6 +141,7 @@ def before_insert(mapper, connection, target):
 
 	http://docs.sqlalchemy.org/en/latest/orm/events.html#sqlalchemy.orm.events.MapperEvents.before_insert
 	"""
+	log.nag('')
 
 	if isinstance(target, EventLog):
 		"""
@@ -244,6 +250,7 @@ def set_(target, new_value, old_value, initiator):
 
 	http://docs.sqlalchemy.org/en/latest/orm/events.html#sqlalchemy.orm.events.AttributeEvents.set
 	"""
+	log.nag('')
 	import qshot.sql.model as m
 	creating_new_record = target.id is None
 	key = initiator.key
@@ -328,6 +335,7 @@ def after_commit(session):
 
 	http://docs.sqlalchemy.org/en/latest/orm/events.html#sqlalchemy.orm.events.SessionEvents.after_commit
 	"""
+	log.nag('')
 	def _set_ids_names(event, entity):
 		event.entity_id   = entity.id
 		event.entity_name = entity.code
@@ -490,9 +498,11 @@ class ChildrenAttributeExtension(AttributeExtension):
 		raise Exception('nah')
 
 	def set(self, state, child, oldchild, initiator):
+		log.nag('')
 		return self.make_event('set', state, child, oldchild, initiator)
 
 	def make_event(self, what, state, child, oldchild, initiator):
+		log.nag('')
 		hello = []
 		if NO_EVENTS2:
 			return child
@@ -627,12 +637,15 @@ class AttributeExtension_ManyToMany(AttributeExtension):
 	active_history = False
 
 	def append(self, state, child, initiator):
+		log.nag('')
 		return self.make_event('append', state, child, None, initiator)
 
 	def set(self, state, child, oldchild, initiator):
+		log.nag('')
 		return self.make_event('set', state, child, oldchild, initiator)
 
 	def remove(self, state, child, initiator):
+		log.nag('')
 		parent = state.obj()
 		return self.make_event('remove', state, child, None, initiator)
 
@@ -735,10 +748,12 @@ def _append(target, value, initiator):
 
 	http://docs.sqlalchemy.org/en/latest/orm/events.html#sqlalchemy.orm.events.AttributeEvents.append
 	"""
+	log.nag('')
 	target
 
 
 def set_count_notes(target):
+	log.debug('')
 	import qshot.sql._maintenance.maintenance as maintenance # avoid circular import
 	maintenance.task_set_note_count(tasks=[target], commit=False,
 	                                precommit=qshot.NOCOMMIT)

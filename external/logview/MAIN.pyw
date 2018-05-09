@@ -79,30 +79,7 @@ class LoggingThread(QtCore.QThread):
 			self.count += 1
 			time.sleep(1)
 
-SHOTGUN_STYLE = False
-if __name__=='__main__':
-	import qshot.loggers2
-	qshot.loggers2.QSHOT_LOGGER.level = 0
-
-	qapp = QtGui.QApplication([])
-	window = MainWindow()
-	window.resize(900, 600)
-	if QtGui.DARKSCHEME:
-		if SHOTGUN_STYLE:
-			from qshot import Path
-			toolkit_std_dark = Path(qshot.ROOT+r"\qt\tank\toolkit_std_dark.css").read()
-			qapp.setStyleSheet(toolkit_std_dark)
-		else:
-			import qshot.qt.style as style
-			extraStyle = """
-			    QWidget{
-			        background-color: rgb(60, 60, 60);}
-			    QPlainTextEdit{
-			        background-color: rgb(60, 60, 60);
-			        color:rgb(100, 100, 100);}"""
-			style.applyStyle(window, 'dark', appendCss=extraStyle)
-
-	window.show()
+def demo():
 	# Allow the system some time to start listening
 	#time.sleep(1)
 
@@ -129,10 +106,36 @@ if __name__=='__main__':
 	##except Exception as err:
 	##	lg = logging.getLogger('qshot')
 	##	lg.exception(err)
+	#thread = LoggingThread(window)
+	#thread.start()
+
+SHOTGUN_STYLE = False
+
+if __name__=='__main__':
+	import qshot.loggers2
+	qshot.loggers2.QSHOT_LOGGER.level = 0
+
+	qapp = QtGui.QApplication([])
+	window = MainWindow()
+	window.resize(900, 600)
+	if QtGui.DARKSCHEME:
+		if SHOTGUN_STYLE:
+			from qshot import Path
+			toolkit_std_dark = Path(qshot.ROOT+r"\qt\tank\toolkit_std_dark.css").read()
+			qapp.setStyleSheet(toolkit_std_dark)
+		else:
+			import qshot.qt.style as style
+			extraStyle = """
+			    QWidget{
+			        background-color: rgb(60, 60, 60);}
+			    QPlainTextEdit{
+			        background-color: rgb(60, 60, 60);
+			        color:rgb(100, 100, 100);}"""
+			style.applyStyle(window, 'dark', appendCss=extraStyle)
+
+	window.show()
 
 	import qshot.qt.qthelpers as qth
 	qth.addWidgetToolTips(window)
-	#thread = LoggingThread(window)
-	#thread.start()
 
 	qapp.exec_()

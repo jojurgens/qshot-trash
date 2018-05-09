@@ -9,7 +9,6 @@ except:
 	import _qshot_bootstrap
 
 from _qt import QtCore, QtGui, Qt
-sys.path.insert(0, os.path.dirname(__file__))
 import qshot
 
 for pth in (qshot._QVISTEN_PYTHON,
@@ -21,6 +20,10 @@ for pth in (qshot._QVISTEN_PYTHON,
 import qtpy
 import logview
 import ui
+
+# Colors for NAG, NAG2 and NOTICE steps will not be set if you run this
+# module directly, as Qshot's custom loging suystem will need to be
+# imported. Please use MAIN.pyw for that to happen
 import colors
 
 try:
@@ -206,7 +209,7 @@ class MainWindow(logview.MainWindow):
 		super(MainWindow, self).__init__()
 		icon = QtGui.QIcon()
 		icon.addPixmap(QtGui.QPixmap(os.path.dirname(__file__)+\
-		                             '/atagar.com__section_devLog.png'))
+		                             '/ui/atagar.com__section_devLog.png'))
 		self.setWindowIcon(icon)
 
 		self.treeModel = self.tmodel

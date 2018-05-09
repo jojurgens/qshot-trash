@@ -107,8 +107,8 @@ class QshotLogger(logging.getLoggerClass()):
 			self._log(ERROR, msg, args, **kwargs)
 
 	def RAISE(self, msg, *args, **kwargs):
-		import qshot
-		if qshot._DIE_ON_ALL:
+		import qshot.core.support
+		if qshot.core.support._DIE_ON_ALL:
 			raise qshot.DebugError(msg)
 		else:
 			try:
