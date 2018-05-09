@@ -45,17 +45,19 @@ except ImportError:
 	print sys.exc_info()[1]
 	zmq = None
 
-appname = os.path.splitext(os.path.basename(sys.argv[0]))[0]
-logger = logging.getLogger(appname)
-
-MessageRole = Qt.UserRole
-
 invindex = QtCore.QModelIndex()
 try:
 	from  _qshot_bootstrap import QT_VERSION
 except:
 	QT_VERSION = 'PyQt4'
 
+LOGVIEW_LOG = os.getenv('LOGVIEW_LOG') == '1'
+if LOGVIEW_LOG:
+	logging.getLogger('logview').setLevel(logging.DEBUG)
+else:
+	logging.getLogger('logview').setLevel(666)
+
+MessageRole = Qt.UserRole
 
 class TreeNode(object):
 	def __init__(self, parent, name):
@@ -80,13 +82,14 @@ class TreeNode(object):
 		return result
 
 class LogListModel(QtCore.QAbstractItemModel):
+	_log = logging.getLogger('logview.LogListModel')
+
 	def __init__(self, parent):
 		super(LogListModel, self).__init__(parent)
 		self._root = TreeNode(None, '')
 		self._registry = {
 			'': self._root,
 		}
-		logme(self)
 
 	def columnCount(self, parent):
 		return 1
@@ -94,11 +97,11 @@ class LogListModel(QtCore.QAbstractItemModel):
 	def index(self, row, column, parent):
 		try:
 			if not parent.isValid():
-				#logger.debug('creating root index')
+				## self._log.debug('creating root index')
 				result = self.createIndex(row, column, self._root)
 			else:
 				node = parent.internalPointer()
-				#logger.debug('creating index for %r', node.path)
+				## self._log.debug('creating index for %r', node.path)
 				result = self.createIndex(row, column, node.children[row])
 		except IndexError:
 			result = invindex
@@ -159,6 +162,8 @@ class LogListModel(QtCore.QAbstractItemModel):
 			self.beginInsertRows(pindex, pos, pos)
 			parent.children.insert(pos, result)
 			self.endInsertRows()
+			if LOGVIEW_LOG:
+				self._log.info(name)
 		return result
 
 	def clear(self):
@@ -173,6 +178,7 @@ class Column(object):
 		self.visible = visible
 
 class LogRecordModel(QtCore.QAbstractTableModel):
+	_log = logging.getLogger('logview.LogRecordModel')
 	foreground_map = {
 		logging.ERROR: QtGui.QColor(255, 0, 0),
 		logging.CRITICAL: QtGui.QColor(255, 255, 255),
@@ -226,7 +232,7 @@ class LogRecordModel(QtCore.QAbstractTableModel):
 					v = getattr(record, col.name)
 					result = v
 				except Exception:
-					logger.exception('Error')
+					self._log.exception('Error')
 			elif role == Qt.BackgroundColorRole:
 				result = self.background_map.get(record.levelno)
 			elif role == Qt.TextColorRole:
@@ -256,6 +262,7 @@ class LogRecordModel(QtCore.QAbstractTableModel):
 		return result
 
 	def add_record(self, record):
+		#self._log.debug('')
 		pos = len(self._records)
 		if self._capacity and pos >= self._capacity:
 			self.beginRemoveRows(invindex, 0, 0)
@@ -267,6 +274,7 @@ class LogRecordModel(QtCore.QAbstractTableModel):
 		self.endInsertRows()
 
 	def clear(self):
+		self._log.debug('')
 		if hasattr(self._records, 'clear'):
 			self._records.clear()
 		else:
@@ -301,11 +309,11 @@ def attrcmp(k1, k2):
 	return result
 
 class PropertySheetModel(QtCore.QAbstractTableModel):
+	_log = logging.getLogger('logview.MyPropertySheetModel')
+
 	def __init__(self, parent, record=None):
 		super(PropertySheetModel, self).__init__(parent)
 		self.record = record
-
-
 
 	def _get_record(self):
 		return self._record
@@ -356,14 +364,14 @@ class PropertySheetModel(QtCore.QAbstractTableModel):
 							v = ''
 					result = v
 				except Exception:
-					logger.exception('Error getting LogRecord attribute')
+					self._log.exception('Error getting LogRecord attribute')
 			elif role == Qt.ToolTipRole and col == 1:
 				try:
 					key = self._keys[row]
 					if key == 'exc_text':
 						result = getattr(self._record, key)
 				except Exception:
-					logger.exception('Error getting exception text')
+					self._log.exception('Error getting exception text')
 			elif role == Qt.TextAlignmentRole:
 				if col == 2:
 					result = Qt.AlignHCenter
@@ -406,6 +414,7 @@ def get_addr(s, default_port):
 
 
 class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
+	_log = logging.getLogger('logview.MainWindow')
 	# jj
 	_classes = {
 	    'LogRecordModel': LogRecordModel,
@@ -430,6 +439,7 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 	]
 
 	def __init__(self, options=None):
+		self._log.debug('')
 		super(MainWindow, self).__init__()
 		self.settings = QtCore.QSettings()
 		self.options = options
@@ -442,6 +452,7 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 		self.start_listeners()
 
 	def start_listeners(self):
+		self._log.debug('')
 		options = self.options
 		if options:
 			self.tcp_addr = get_addr(options.tcphost, DEFAULT_TCP_LOGGING_PORT)
@@ -748,6 +759,7 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 			self.recordModel.reset()
 
 	def on_text_changed(self, s):
+		self._log.debug('')
 		self.validate()
 
 	def on_help_about(self, checked=False):
@@ -755,6 +767,7 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 		dlg.show()
 
 	def process_record(self, record):
+		self._log.debug('')
 		self.recordModel.add_record(record)
 		tmodel = self.tmodel
 		tmodel.register_logger(record.name)
@@ -768,6 +781,7 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 			self._lock.release()
 
 	def on_master_selection_changed(self, sel, desel):
+		self._log.debug('')
 		self.update_detail()
 
 	def on_master_data_change(self, index, first, last):
@@ -782,11 +796,13 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 		return h
 
 	def on_lmodel_reset(self):
+		self._log.debug('')
 		self.stretch_last(self.logRecordTable)
 		self.update_detail()
 		self.moved_to_bottom = False
 
 	def update_detail(self):
+		self._log.debug('')
 		index = self.logRecordTable.currentIndex()
 		self.set_search_start(index)
 		sindex = self.filterRecordModel.mapToSource(index)
@@ -811,9 +827,10 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 				assert index.isValid()
 				tree.expand(index)
 				start += 1
-			#logger.debug('Expanded: %s (%s)', name, node.path)
+			#self._log.debug('Expanded: %s (%s)', name, node.path)
 
 	def on_want_changed(self, state):
+		self._log.debug('')
 		sender = self.sender()
 		if sender is self.wantAll:
 			buttons = (self.wantDebug, self.wantInfo, self.wantWarning,
@@ -841,6 +858,7 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 		self.reset_master()
 
 	def on_clear(self, checked=False):
+		self._log.debug('')
 		QMessageBox = QtGui.QMessageBox
 		dlg = QMessageBox(QMessageBox.Question, 'Clear All Records?',
 				          'Are you sure you want to clear all %d collected records?' % len(self.records),
@@ -858,6 +876,7 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 				self.validate()
 
 	def on_columns(self, checked=False):
+		self._log.debug('')
 		dlg = colprefs.ColPrefsDialog(self, self.columns)
 		rc = dlg.exec_()
 		if rc:
@@ -869,6 +888,7 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 				self._lock.release()
 
 	def on_detail_click(self, index):
+		self._log.debug('')
 		model = self.propertySheetModel
 		col1 = model.data(model.index(index.row(), 0))
 		col2 = model.data(model.index(index.row(), 1))
@@ -877,10 +897,12 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 			dlg.exec_()
 
 	def on_master_range(self, min, max):
+		self._log.debug('')
 		if self.stick_to_bottom and self.moved_to_bottom:
 			self.logRecTableScrollbar.setValue(max)
 
 	def on_master_slide(self, pos):
+		self._log.debug('')
 		self.moved_to_bottom = (pos == self.logRecTableScrollbar.maximum())
 
 	def left_collapse(self, splitter):
@@ -924,26 +946,6 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 			self.left_collapse(self.mSplit)
 		else:
 			self.right_collapse(self.mSplit)
-
-
-def logme(slef):
-	if os.getenv('LOGME'):
-		import qshot.loggers
-		slef.log = qshot.loggers.register_logger('LogView')
-		slef.log.info('Who logs the logger')
-	else:
-		class FakeLogger(object):
-			def debug(self, x):
-				pass
-			def critical(self, x): pass
-			def error(self, x): pass
-			def info(self, x): pass
-			def important(self, x): pass
-			def warn(self, x): pass
-			def warning(self, x): pass
-			def nag(self, x): pass
-			def nag2(self, x): pass
-		slef.log = FakeLogger()
 
 def main():
 	parser = optparse.OptionParser()

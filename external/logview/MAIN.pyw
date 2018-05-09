@@ -11,8 +11,6 @@ from qshot.qt import QtGui, QtGui
 QtGui.DARKSCHEME = True
 from logview3 import * # linux fail (pyw)
 
-os.environ['LOGME'] = '1'
-
 FORMATTER = logging.Formatter('%(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s (%(levelname)s)')
 
 STDOUT_HANDLER = logging.StreamHandler(sys.stdout)
@@ -26,8 +24,18 @@ ROOT_LOGGER.addHandler(STDOUT_HANDLER)
 ROOT_LOGGER.addHandler(SOCKET_HANDLER)
 ROOT_LOGGER.setLevel(logging.DEBUG)
 
+logging.getLogger('pyqode').setLevel(logging.INFO)
+log = logging.getLogger('pyview').setLevel(logging.DEBUG)
 logging.getLogger('pyqode').setLevel(666)
 logging.getLogger('qshot.qgrid2').setLevel(666)
+
+
+os.environ['LOGVIEW_LOG'] = '0'
+if os.getenv('LOGVIEW_LOG') == '1':
+	LOGVIEW_LOG = logging.getLogger('logview')
+	LOGVIEW_LOG.addHandler(SOCKET_HANDLER)
+	LOGVIEW_LOG.setLevel(logging.DEBUG)
+
 
 def _applyShotgunScheme(window, qapp):
 	# https://github.com/shotgunsoftware/tk-core/blob/master/python/tank/platform/qt/toolkit_std_dark.css
