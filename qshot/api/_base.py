@@ -454,7 +454,8 @@ def resolve_entities2(entity_type, patterns, project=None, records=None,
 def _find_one(table, key, value, project_id=None,
               errors=None, joinedload=None, precommit=C.precommit,
 			  declarative=_RESOLVE_DECLARATIVE, connection=None):
-	assert 'qshot.sql.model' in str(table), TypeError('table')
+	assert ('qshot.sql.model' in str(table)
+	        or 'qshot.entities.version.model' in str(table)), TypeError('table')
 	import sqlalchemy
 	if table not in m.TABLES.values():
 		raise TypeError('table')

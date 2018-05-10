@@ -54,7 +54,7 @@ class RequiredFieldMissing(Exception):
 
 
 class Base(object):
-	_log = loggers.getLogger('qshot.sql.model')
+	_log = loggers.getLogger('qshot.api.sql.model')
 	_SESSION = []
 	EXCEPTION_CALLBACK = None
 
@@ -258,7 +258,9 @@ class Base(object):
 		when running in a web app or desktop gui, since nothing will work as long
 		as we have a dirty session.
 		"""
-		if not is_precommit:
+		if is_precommit:
+			cls._log.nag('commit', classname=cls.__name__)
+		else:
 			cls._log.info('commit', classname=cls.__name__)
 		if events is not None:
 			# Todo: Make sure no events are saved, delete those that have been created?

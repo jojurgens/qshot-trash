@@ -145,16 +145,16 @@ def Logger__log(self, level, msg, args, exc_info=None, extra=None):
 
 
 class FakeLogger(object):
-	def debug(self, x):
+	def debug(self, *x, **xx):
 		pass
-	def critical(self, x): pass
-	def error(self, x): pass
-	def info(self, x): pass
-	def important(self, x): pass
-	def warn(self, x): pass
-	def warning(self, x): pass
-	def nag(self, x): pass
-	def nag2(self, x): pass
+	def critical(self, *x, **xx): pass
+	def error(self, *x, **xx): pass
+	def info(self, *x, **xx): pass
+	def important(self, *x, **xx): pass
+	def warn(self, *x, **xx): pass
+	def warning(self, *x, **xx): pass
+	def nag(self, *x, **xx): pass
+	def nag2(self, *x, **xx): pass
 _fake_logger = FakeLogger()
 
 

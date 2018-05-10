@@ -161,7 +161,7 @@ class QuerySet(object):
 				self.query = self.query.filter(CLS.path_root != None)
 
 		if expressions:
-			log.debug('Add expressions to query')
+			log.nag('Add expressions to query')
 			self.add_expressions(query_name, *expressions)
 
 		if qq_linked:
