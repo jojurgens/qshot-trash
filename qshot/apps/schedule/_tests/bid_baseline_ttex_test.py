@@ -1,110 +1,53 @@
-import os
-import time
-import csv
-csv.register_dialect('Tripletex', delimiter=';', quotechar='"')
+import os, time
+from qshot.api import find
+from qshot.sql.model import Asset
+import qshot.apps.schedule.import_bid_csv as importer
 
-tm = time.time()
-from qshot.api import find, resolve_entities2
 import qshot.loggers2 as loggers
 log = loggers.getLogger('qshot.ttex.update_bid')
-loggers.setLevel(1)
 
-loggers.addSocketHandler()
 HERE = os.path.dirname(__file__)
-log.critical('CLEAR_LOG')
-log.info('Running '+__file__)
-log.info('Imported modules in {0:.2f}s'.format(time.time()-tm))
 
-def _read_csv(csv_path, headers):
-	"""Extract each row in the csv to a dict"""
-	with open(csv_path, 'rt') as f:
-		reader = csv.reader(f, dialect='Tripletex')
-		raw_rows = [row for row in reader]
-	rows = [dict(zip(headers, [x for x in row])) for row in raw_rows[1:] if row]
-	log.debug('Found %i rows in csv %s' % (len(rows), csv_path))
-	return rows
-
-def import_bid(projectname, csv_path=HERE+'\\bbb_1_first_bid.csv'):
-	import_rows, qs_tasks = _resolve_all(csv_path)
-	_validate(import_rows, qs_tasks)
-
-	for name in sorted(import_rows.keys()):
-		row = import_rows[name]
-		if name.startswith('acorn'):
-			qs_task = qs_tasks[name]
-			for col in ['bid_days',]:# 'remaining']:
-				if qs_task[col] != row[col]:
-					log.notice('%s: %s = %s > %s' % (name, col, qs_task[col], row[col]))
-					qs_task.setattr(col, row[col])
-	qs_task.commit()
-
-##def add_baseline(projectname, csv_path=HERE+'\\bbb_2_add_baseline.csv'):
-##	import_rows, qs_tasks = _resolve_all(csv_path)
-##	_validate(import_rows, qs_tasks)
-##
-##	for name, row in sorted(import_rows.keys()):
-##		row = import_rows[name]
-##		change = []
-##		if name.startswith('acorn'):
-##			qs_task = qs_tasks[name]
-##			for col in ['bid_days',]:# 'remaining']:
-##				if qs_task[col] != row[col]:
-##					log.notice('%s: %s = %s > %s' % (name, col, qs_task[col], row[col]))
-##					qs_task.setattr(col, qs_task[col])
-##	qs_task.commit()
-##
-
-
-
-###############################################################################
-
-def _resolve_all(csv_path):
-	csvdata =  _read_csv(csv_path, ['code', 'bid_days', 'worked', 'remaining'])
-	import_rows = {}
-	for row in csvdata:
-		code = row['code'].lower()
-		import_rows[code] = {'code': code}
-		for col in ('bid_days', 'worked', 'remaining'):
-			import_rows[code][col] = float(row[col].replace(',','.')) if row[col] else None
-
-	qs_tasks = find('Task', projectname='big_buck_bunny', link_type='Asset')
-	qs_tasks.assets
-
-	qs_tasks = dict(('%s_%s' % (x.asset.code, x.step.lower()), x) for x in qs_tasks)
-	qs_orphans = [x for x in qs_tasks.keys() if x not in import_rows]
-	return import_rows, qs_tasks
-
-def _validate(import_rows, qs_tasks):
-	qs_resolved, qs_missing, qs_duplicates = [], [], []
-	for name in import_rows:
-		if name not in qs_tasks:
-			log.warn('Missing task: %s' % name)
-			qs_missing.append(name)
-		else:
-			if name in qs_resolved:
-				qs_duplicates.append(name)
-				log.warn('Duplicate task: %s' % name)
-			else:
-				qs_resolved.append(name)
-
-	if qs_duplicates:
-		raise Exception('Duplicate tasks in Qshot')
-	if qs_missing:
-		raise Exception('Missing tasks in Qshot')
-
-def _reset_db():
-	from qshot.sql.model import Asset
+def _reset_db(events=False, test_timing=False):
 	import qshot.sql.events as ev
-	#ev.NO_EVENTS2 = True
+	ev.NO_EVENTS2 = not events
+	shutup = importer._sql_logger.level
+	importer._sql_logger.setLevel(666)
+
 	tasks = []
-	for ass in Asset.find(Asset.projectname=='big_buck_bunny',
-	                    joinedload=['tasks'], precommit=False):
+	if test_timing:
+		tm = time.time()
+		assets = find('Asset', projectname='big_buck_bunny')#, code='acorn')
+		assets.tasks
+		log.warn('Api find {} assets with {} tasks in {:.2f}s'
+			     .format(len(assets), sum([len(a.tasks) for a in assets]), time.time()-tm))
+
+	tm = time.time()
+	assets = Asset.find(Asset.projectname=='big_buck_bunny',
+	                    joinedload=['tasks'], precommit=False)
+	log.warn('Sqa find {} assets with {} tasks in {:.2f}s'
+	         .format(len(assets), sum([len(a.tasks) for a in assets]), time.time()-tm))
+
+
+	tm = time.time()
+	for ass in assets:
+		for t in ass.tasks:
+			t.bid_days=time.time()
+			t.remaining=time.time()
+			tasks.append(t)
+	Asset.commit()
+	log.warn('Fuckup {} tasks in {:.2f}s'.format(len(tasks), time.time()-tm))
+
+	tm = time.time()
+	for ass in assets:
 		for t in ass.tasks:
 			t.bid_days=None
 			t.remaining=None
 			tasks.append(t)
 	Asset.commit()
-	log.debug('Reset %i tasks' % len(tasks))
+
+	log.warn('Reset {} tasks in {:.2f}s'.format(len(tasks), time.time()-tm))
+	importer._sql_logger.setLevel(shutup)
 
 
 if __name__=='__main__':
@@ -113,18 +56,80 @@ if __name__=='__main__':
 	log.info('Connected in {0:.2f}s'.format(time.time()-tm))
 
 	tm = time.time()
-	find('Project', code='big_buck_bunny')
-	log.info('Connected in {0:.2f}s'.format(time.time()-tm))
-
-	#import qshot.sql.helpers as sqh
-	tm = time.time()
 	_reset_db()
-	log.info('Reset db in {0:.2f}s'.format(time.time()-tm))
+	log.info('Reset db in {0:.2f}s total'.format(time.time()-tm))
 
-	tm = time.time()
-	import_bid('big_buck_bunny', HERE+'\\bbb_1_first_bid.csv')
-	log.info('Fuck 1 in {0:.2f}s'.format(time.time()-tm))
+##	tm = time.time()
+##	_reset_db(True)
+##	log.info('Reset db w/events in {0:.2f}s total'.format(time.time()-tm))
 
-	tm = time.time()
-	import_bid('big_buck_bunny', HERE+'\\bbb_2_add_baseline.csv')
-	log.info('Fuck 2 in {0:.2f}s'.format(time.time()-tm))
+	# IMPORT BID
+	importer.import_bid('big_buck_bunny', HERE+'\\bbb_1_first_bid.csv')
+
+	from qshot.sql.model import Asset
+	tasks = Asset.find_one(Asset.projectname=='big_buck_bunny',
+	                       Asset.code=='acorn').tasks # t = tasks[0]
+	##expect = dict((t.name, [t.bid_days, t.worked, t.remaining]) for t in tasks)
+
+	# Stepname;Bid;Work;Result
+	# acorn_Customrig;20;0;20
+	# acorn_Design;14;14;0
+	# acorn_Facerig;1;0;1
+	# acorn_Model;20;16;4
+	# acorn_Rig;5;0;5
+	# acorn_Shading;17;8,5;8,5
+	# acorn_Skin;9;0;9
+	# acorn_Texture;6;3;3
+	# acorn_Uv;18;14,4;3,6
+	expected_results = {
+	    'acorn_customrig': [20, 0, 20],
+	    'acorn_design': [14, 14, 0],
+	    'acorn_facerig': [1, 0, 1],
+	    'acorn_model': [20, 16, 4],
+	    'acorn_rig': [5, 0, 5],
+	    'acorn_shading': [17, 8.5, 8.5],
+	    'acorn_skin': [9, 0, 9],
+	    'acorn_texture': [6, 3, 3],
+	    'acorn_uv': [18, 14.4, 3.6]}
+	for t in tasks:
+		[bid_days, worked, remaining] = expected_results[t.name]
+		assert t.bid_days == bid_days
+		assert t.worked == worked
+		assert t.remaining == remaining
+
+    # -------------------------------------------------------------------------
+	# IMPORT BASELINE
+
+	import_bid('big_buck_bunny', HERE+'\\bbb_2_add_baseline.csv', whatsthis='baseline')
+	tasks = Asset.find_one(Asset.projectname=='big_buck_bunny',
+	                       Asset.code=='acorn').tasks
+
+	# Stepname;Bid;Work;Result
+	# acorn_Customrig;19;10;9
+	# acorn_Design;12;4;8
+	# acorn_Facerig;13;2;11
+	# acorn_Model;18;7;11
+	# acorn_Rig;20;7;13
+	# acorn_Skin;13;2;11
+	# acorn_Texture;19;0;19
+	# acorn_Uv;11;9;2
+	expected_results = {
+	    'acorn_customrig': [19, 10, 9],
+	    'acorn_design': [12, 4, 8],
+	    'acorn_facerig': [13, 2, 11],
+	    'acorn_model': [18, 7, 11],
+	    'acorn_rig': [20, 7, 13],
+	    'acorn_shading': [15, 3, 12],
+	    'acorn_skin': [13, 2, 11],
+	    'acorn_texture': [19, 0, 19],
+	    'acorn_uv': [11, 9, 2 ]}
+	for t in tasks:
+		[bid_days, worked, remaining] = expected_results[t.name]
+		##print '\n',t
+		##print [bid_days, worked, remaining]
+		##print [t.bid_days, t.worked, t.remaining]
+		assert t.bid_days == bid_days
+		assert t.worked == worked
+		assert t.remaining == remaining
+
+	print 'Fuck yeah'
