@@ -1957,6 +1957,28 @@ class Stat(object):
 		return self.__class__(self.parent, new_name)
 
 
+	def append_date2(self, now=False, separator='_', date_format='%Y-%m-%d_%H.%M.%S', date_of='', **kwargs):
+		"""
+		Appends date to file name (current time or modified date).
+
+		:param now: ``bool``
+		   Uses current date/time if True. Use file's modified date if False. Default is False.
+		:param date_of: ``path``
+		   Use another file's modified date.
+		:param separator: ``str``
+		   Separator between file name and date string. Default ``'_'``
+		:param date_format: ``str``
+		   Format of date. Default: ``%Y-%m-%d_%H.%M.%S`` (1898-08-22_16.07.41)"""
+		if now or not any([date_of, os_path.exists(self)]):
+			import datetime
+			datestr = datetime.datetime.now().strftime(date_format)
+		else:
+			modified = Path(date_of).modified().datetime if date_of else self.modified().datetime
+			datestr = modified.strftime(date_format)
+
+		new_name =  self.splitext()[0] + separator + datestr + self.ext
+		return self.__class__(self.parent, new_name)
+
 
 class ReadWrite(object):
 
@@ -3204,7 +3226,12 @@ def test_mkfile():
 if __name__=='__main__':
 	p = Path(r'c:\program files')
 	print(p.contains('C:/PRO'))
+	print(p.contains('C://PRO'))
 	p.contains('C:/PRO')
+	print( 1, Path(__file__).append_date())
+	print( 2, Path('dd').append_date(date_of=__file__))
+	print( 3, Path(__file__).append_date2())
+	print( 4, Path('dd').append_date2(date_of=__file__))
 """
 http://www.python-blog.com/2010/01/02/efficient-reading-a-huge-file-in-python/
 def read_large_file(filename, mode = 'rs', size = '1024'):
