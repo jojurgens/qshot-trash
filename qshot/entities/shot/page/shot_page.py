@@ -69,14 +69,12 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		if page_settings:
 			self.set_step(STEP)
 		else:
-			steps = config_tasks.get_steps3('Shot', self.projectname, playable=True)
-			if steps:
-				self.set_step(steps[0])
+			self.set_step()
 	#---------------------------------------------------------------------------
 
 	def __misc(self): pass
 
-	def set_step(self, step):
+	def set_step(self, step='date'):
 		self._log.debug(step)
 		if not step:
 			step = 'date'
