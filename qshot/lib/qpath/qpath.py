@@ -31,6 +31,7 @@ __all__ = ['FILELIST', 'FileOperations', 'Path', 'PathMissing', 'PathStr',
 
 import time
 import os
+from warnings import warn
 try:
 	import qshot.lib.qpath.pathstr as _pathstr
 except:
@@ -129,8 +130,8 @@ class PathStr(_base):
 			if (i > 0 and isinstance(arg, basestring)
 			    and (arg.startswith('\\') or arg.startswith('/'))):
 				# os.path behaviour on Windows is stupid
-				qshot.RAISE_HELL(("qpath: '%s' starts with slash. This is interpreted "
-				                             "incorrectly on Windows") % arg)
+				warn(("qpath: '%s' starts with slash. This is interpreted "
+				      "incorrectly on Windows") % arg)
 
 			if arg is None:
 				# normally raises an error, but converting this to '' has no side
@@ -1928,54 +1929,26 @@ class Stat(object):
 		return _pathstr.size_pretty(self, size)
 
 	def append_date(self, now=False, separator='_', format='%Y-%m-%d_%H.%M.%S', date_of='', **kwargs):
-		'''Appends date to file name (current time or modified date).
-
+		"""
+		Appends date to file name (current time or modified date).
+	
 		:param now: ``bool``
-		   Uses current date/time if True. Use file's modified date if False. Default is False.
+		   Uses current date/time if True. Use file's modified date if False.
+		   Default is False.
 		:param date_of: ``path``
 		   Use another file's modified date.
 		:param separator: ``str``
-		   Separator between file name and date string. Default ``'_'``
+		   Separator between file name and date string. Default ``'__'``
 		:param format: ``str``
 		   Format of date. Default: ``%Y-%m-%d_%H.%M.%S`` (1898-08-22_16.07.41)
-
-		'''
-		if now or not os_path.exists(self):
+		"""
+		if now:# or not os_path.exists(self):
 			import datetime
 			datestr = datetime.datetime.now().strftime(format)
 		else:
-			modified = Path(date_of).modified().datetime if date_of else self.modified().datetime
-			datestr = modified.strftime(format, created)
-			##if date_of:
-			##	created = time.localtime(self.__class__(date_of).stat()[8])
-			##else:
-			##	created = time.localtime(self.stat()[8])
-            ##
-			##datestr = time.strftime(format, created)
-
-		new_name =  self.splitext()[0] + separator + datestr + self.ext
-		return self.__class__(self.parent, new_name)
-
-
-	def append_date2(self, now=False, separator='_', date_format='%Y-%m-%d_%H.%M.%S', date_of='', **kwargs):
-		"""
-		Appends date to file name (current time or modified date).
-
-		:param now: ``bool``
-		   Uses current date/time if True. Use file's modified date if False. Default is False.
-		:param date_of: ``path``
-		   Use another file's modified date.
-		:param separator: ``str``
-		   Separator between file name and date string. Default ``'_'``
-		:param date_format: ``str``
-		   Format of date. Default: ``%Y-%m-%d_%H.%M.%S`` (1898-08-22_16.07.41)"""
-		if now or not any([date_of, os_path.exists(self)]):
-			import datetime
-			datestr = datetime.datetime.now().strftime(date_format)
-		else:
-			modified = Path(date_of).modified().datetime if date_of else self.modified().datetime
-			datestr = modified.strftime(date_format)
-
+			modified = (Path(date_of).modified().datetime
+				                    if date_of else self.modified().datetime)
+			datestr = modified.strftime(format)
 		new_name =  self.splitext()[0] + separator + datestr + self.ext
 		return self.__class__(self.parent, new_name)
 
@@ -3229,9 +3202,12 @@ if __name__=='__main__':
 	print(p.contains('C://PRO'))
 	p.contains('C:/PRO')
 	print( 1, Path(__file__).append_date())
-	print( 2, Path('dd').append_date(date_of=__file__))
-	print( 3, Path(__file__).append_date2())
-	print( 4, Path('dd').append_date2(date_of=__file__))
+	print( 2, Path('/foo/bar.txt').append_date(date_of=__file__))
+	try:
+		print( 3, Path('C:/foo/bar.txt').append_date())
+	except WindowsError, OSError:
+		pass
+	print( 4, Path('C:/foo/bar.txt').append_date(date_of=__file__))
 """
 http://www.python-blog.com/2010/01/02/efficient-reading-a-huge-file-in-python/
 def read_large_file(filename, mode = 'rs', size = '1024'):
