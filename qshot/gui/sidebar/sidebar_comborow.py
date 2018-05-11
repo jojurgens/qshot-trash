@@ -13,10 +13,11 @@ LOG = loggers.getLogger('SIDEBAR.combo_row')
 class SecretClickLabel(QtGui.QLabel):
 	"""Label with mouseover. Not in use"""
 	checkStateChanged = QtCore.pyqtSignal(bool)
-	def __init__(self, parent):
+	def __init__(self, parent, parentName):
 		super(SecretClickLabel, self).__init__(parent)
 		self.setMouseTracking(True)
 		self.checkState = False
+		QtGui.setObjectName2018(self, parentName+'/clickLabel')
 
 	def mouseReleaseEvent(self, event):
 		super(SecretClickLabel, self).mouseReleaseEvent(event)
@@ -84,6 +85,7 @@ class ClearableComboWidget(QtGui.QWidget):
 	             firstEmpty = True,
 	             operator = None,
 	             checkableCombo = False,
+	             parentName = '',
 	             code = ''):
 		super(ClearableComboWidget, self).__init__(parent)
 		for k,v in locals().items():
@@ -95,9 +97,8 @@ class ClearableComboWidget(QtGui.QWidget):
 		self._labelText = labelText
 		self._checkableCombo = checkableCombo
 
-		objectName = 'ClearableComboWidget(%s)' % labelText
-		LOG.nag(objectName)
-		self.setObjectName(objectName)
+		objectName = '%s/clearCombo-%s' % (parentName, labelText)
+		QtGui.setObjectName2018(self, objectName)
 		self.is_not = False
 		self._operators = operator or ['is','is_not']
 		self.operator = self._operators[0]
@@ -108,7 +109,7 @@ class ClearableComboWidget(QtGui.QWidget):
 		layout.setSpacing(0)
 		self.setLayout(layout)
 
-		self.label = SecretClickLabel(self)
+		self.label = SecretClickLabel(self, parentName=objectName)
 		self.label.setObjectName('%s-SecretClickLabel' % objectName)
 		self.label.setText(labelText+'  ')
 

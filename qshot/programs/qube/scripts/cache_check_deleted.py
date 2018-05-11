@@ -22,7 +22,7 @@ def check_deleted():
 	for projectname in ('kutoppen', 'solan3'):
 		querystr = ("SELECT id,name,status,waiting,running,fucked,complete,timesubmit FROM renderjob"
 		            " WHERE status_override='' AND status IN ('blocked','pending','running')"
-		            " AND id>215000 AND name LIKE '%{}%' ORDER BY id").format(projectname)
+		            " AND id>210000 AND name LIKE '%{}%' ORDER BY id").format(projectname)
 		jobs = sqh.execute(querystr)
 		date_columns = ('timesubmit','timestart','timecomplete')
 		for i, job in enumerate(jobs):

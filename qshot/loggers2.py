@@ -15,7 +15,7 @@ logging.addLevelName(NOTICE, "NOTICE")
 GLOBAL_LEVEL = NOTICE
 
 _NULLHANDLER = logging.NullHandler
-_FORMATTING_TEMPLATE = '%(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s (%(levelname)s)'
+_FORMATTING_TEMPLATE = '%(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s'# (%(levelname)s)
 EXCUDE_PREFIXES = ['qshot.qgrid']
 DISABLED_LEVELS = []
 

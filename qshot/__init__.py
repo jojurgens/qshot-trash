@@ -122,6 +122,10 @@ class _NULL:
 		return False
 	def __repr__(self):
 		return '<NULL>'
+	def __getstate__(self):
+		return None
+	def __setstate__(self):
+		return NULL
 NULL = _NULL()
 
 #-------------------------------------------------------------------------------

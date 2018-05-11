@@ -378,9 +378,9 @@ are used in the Maya Camera Sequencer.'''
 
 	def dataSetter_anim_days(self, item, rowObject, colConfig, rowData):
 		fps = rowData['project'].get('fps') or qshot.constants.FPS_DEFAULT
-		try:
+		if rowData['cut_duration'] and rowData['sec_per_day']:
 			value = (rowData['cut_duration'] / fps) / rowData['sec_per_day']
-		except ZeroDivisionError:
+		else:
 			return qgrid_columns.EMPTY_CELL
 
 		return {'value':   value,

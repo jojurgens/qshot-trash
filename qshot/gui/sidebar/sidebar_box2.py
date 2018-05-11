@@ -37,15 +37,15 @@ class Box2(q.QFrame):
 		##assert isinstance(config_page, dict)
 
 		if objectName2018:
-			self._name = objectName2018
 			QtGui.setObjectName2018(self, objectName2018)
 		else:
-			self._name = '%s/%s/%s' % (config_page['page_type'],
+			objectName2018 = '%s/%s/%s' % (config_page['page_type'],
 			                           config_page['projectname'], name)
-			self.setObjectName(self._name)
+			QtGui.setObjectName2018(self, objectName2018)
 		self.app18 = qshot.connect_app2018(self) # not needed
 
-		self._log.nag("Box2.__init__ (%s)" % self._name)
+		logname = "Box2 <%s> '%s'" % (self.__class__.__name__, objectName2018)
+		self._log.debug("INIT %s" % (logname))
 		self.DICT = self.__dict__
 		self.widgets = []
 		self.dwidgets = {}
@@ -60,7 +60,7 @@ class Box2(q.QFrame):
 			self.setMaximumHeight(height)
 
 		self.buildBox()
-		self._log.nag("Box2.__init__ DONE (%s)" % self._name)
+		self._log.nag("Box2.__init__ DONE (%s)" % objectName2018)
 
 	def __build(self): pass
 
@@ -308,6 +308,7 @@ class ComboFilterBox(Box2):
 		                                            showClearButton = entry['showClearButton'],
 		                                            showOperatorButton = entry['showOperatorButton'],
 		                                            operator = entry['operator'],
+		                                            parentName = self.objectName2018,
 		                                            checkableCombo = entry['checkableCombo'])
 		comboWidget.currentIndexChanged.connect(
 		    lambda *x: self.onChanged())

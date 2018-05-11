@@ -282,9 +282,9 @@ def dingdangdong(item, rowObject, colConfig, rowData):
 
 	# --------------------------------------------------------------------------
 	# highlight shotname
-	if shotname not in text:
-		if (text[0],text[4],text[6:8],text[11]) == ('q', '.', '_s', '.'):
-			shotname = text[:13]# @SHOTNAME_FAIL
+	if (shotname not in text
+	    and len(text)>12 and (text[0],text[4],text[6:8],text[11]) == ('q', '.', '_s', '.')):
+		shotname = text[:13]# @SHOTNAME_FAIL
 
 	if text == shotname:
 		result['display'] = '<font color=lightblue>%s</font>' % text

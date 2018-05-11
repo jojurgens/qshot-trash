@@ -9,7 +9,6 @@ _LOGNAME = qshot.loggers.get_logname(__file__)
 
 class IconLineEdit(QtGui.QLineEdit):
 	clicked = QtCore.pyqtSignal()
-
 	_log = qshot.loggers.register_logger(_LOGNAME+'.IconLineEdit')
 
 	def __init__(self, parent, statuses, separator):
@@ -22,7 +21,6 @@ class IconLineEdit(QtGui.QLineEdit):
 		self.MOUSE_WAS_JUST_PRESSED = False
 		self.setFocusPolicy(Qt.NoFocus)
 
-
 	def setEditText(self, x):
 		self._log.debug(x)
 		super(IconLineEdit, self).setEditText(x)
@@ -32,12 +30,6 @@ class IconLineEdit(QtGui.QLineEdit):
 		if hasattr(self, 'WHY_DOESNT_FIRST_CLICK_WORK'):
 			self.WHY_DOESNT_FIRST_CLICK_WORK = text
 		super(IconLineEdit, self).setText(text)
-
-##	def mousePressEvent(self, event):
-##		self._log.debug('')
-##		self.clicked.emit()
-##		return super(ComboView, self).mouseReleaseEvent(event)
-
 
 	def paintEvent(self, event=None):
 		#prinxt 'lineEdit paintEvent', self.text()
@@ -67,7 +59,6 @@ class IconLineEdit(QtGui.QLineEdit):
 						painter.drawPixmap((icon_width*i), 1, status.icon.getQPixmap())
 						i += 1
 
-
 	def mousePressEvent(self,event):
 		'''If combo.singleClickExpand, opens the combo view the moment the user
 		clicks the lineEdit.'''
@@ -85,15 +76,10 @@ class IconLineEdit(QtGui.QLineEdit):
 		self.timer = QtCore.QTimer.singleShot(100, ShitBANG)
 		super(IconLineEdit, self).mousePressEvent(event)
 
-##	def event(self,event):
-##		prinxt 'event', event.type()
-##		return super(IconLineEdit, self).event(event)
-
 	def mouseReleaseEvent(self,event):
 		self._log.debug('')
 		event.ignore()
 		super(IconLineEdit, self).mouseReleaseEvent(event)
-
 
 	def focusOutEvent(self,event):
 		# what the hell is this good for
@@ -101,12 +87,21 @@ class IconLineEdit(QtGui.QLineEdit):
 		self.showText = False # haahaha
 		print 'IconLineEdit -  ignore focusOutEvent'
 		return
-		super(IconLineEdit, self).focusOutEvent(event)
+		##super(IconLineEdit, self).focusOutEvent(event)
 
 
 class IconCheckBoxCombo(checkBoxCombo.CheckBoxCombo):
 	__debug = qshot.loggers.register_logger(
 	    'qshot.gui.widgets.IconCheckBoxCombo.widgets.IconCheckBoxCombo').debug
+
+	def __init__(self, parent, values, objectName2018=''):
+		self.DATA = []
+		super(IconCheckBoxCombo, self).__init__(parent, values,
+		                                        objectName2018=objectName2018)
+
+		self.setEditable(True)
+		self.setLineEdit(IconLineEdit(self, values, self.separator))
+		self.lineEdit().clicked.connect(self.showPopup)
 
 	def mouseReleaseEvent(self,event):
 		print 'IconCheckBoxCombo mouseReleaseEvent'
@@ -114,23 +109,11 @@ class IconCheckBoxCombo(checkBoxCombo.CheckBoxCombo):
 		event.ignore()
 		super(IconCheckBoxCombo, self).mouseReleaseEvent(event)
 
-
 	def wheelEvent(self, event):
 		'''Swallow scroll events'''
 		self._log.debug('Swallow scroll')
 		print 'Swallow scroll', self.view().isVisible()
 		event.ignore()
-
-
-	def __init__(self, parent, values, objectName2018=''):
-		#statuses.insert(0, None)
-		self.DATA = []
-		super(IconCheckBoxCombo, self).__init__(parent, values, objectName2018=objectName2018)
-
-		self.setEditable(True)
-		self.setLineEdit(IconLineEdit(self, values, self.separator))
-		# if SINGLE CLICK
-		self.lineEdit().clicked.connect(self.showPopup)
 
 
 def demo():
@@ -151,11 +134,10 @@ def demo():
 		def __repr__(self):
 			return "Entry(code='{code}', name='{name}')".format(**self.__dict__)
 
-
 	ICONS = [
 	    '',
 	    #'Nada',
-	    #{'name':'Fuck YOU', 'icon': qicons.filetypes.wav},
+	    #{'name':'Cheeseburger', 'icon': qicons.filetypes.wav},
 		Entry('wav', 'Audio file', qicons.filetypes.wav),
 		Entry('jpg', 'Jpeg Image', qicons.filetypes.jpg),
 		Entry('ma',  'Maya Ascii', qicons.filetypes.ma),

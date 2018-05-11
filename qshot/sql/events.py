@@ -325,8 +325,8 @@ def set_(target, new_value, old_value, initiator):
 
 	if isinstance(old_value, str): #
 		# ahem - is this something we want?
-		if _RAISE_HELL:
-			qshot.RAISE_HELL('isinstance(old_value, str)')
+		##if _RAISE_HELL:
+		##	qshot.RAISE_HELL('isinstance(old_value, str)')
 		old_value = unicode(old_value, 'latin1')
 
 	if isinstance(new_value, str):

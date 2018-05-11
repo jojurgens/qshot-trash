@@ -53,7 +53,7 @@ class TaskFilters(QtGui.QWidget):
 		assert isinstance(objectName, basestring)
 		assert isinstance(appPrefsPassToBox, dict)
 
-		self.setObjectName(objectName)
+		QtGui.setObjectName2018(self, objectName)
 
 		if entity_type=='Version':
 			entity_type = 'Shot'
@@ -99,8 +99,8 @@ class TaskFilters(QtGui.QWidget):
 			if self.projectname=='knerten4' and step in ('animatic','shoot'):
 				continue # dbconfig
 
-			row = TaskFilterRow(self, 'Shot', step, self.projectname,
-		                        users = [],
+			row = TaskFilterRow(self, 'Shot', step, self.projectname, users = [],
+			                    parentName = self.objectName(),
 		                        useBoringCombo = self.useBoringCombo)
 			self.mainLayout.addWidget(row)
 			self.rows[step] = row
@@ -277,7 +277,7 @@ class TaskFilterRow(QtGui.QWidget):
 	task_filters_changed = QtCore.pyqtSignal() # decrepating
 
 	def __init__(self, parent, entity_type, step, projectname, users,
-	             useBoringCombo=False, lazy=False):
+	             useBoringCombo=False, lazy=False, parentName=''):
 		super(TaskFilterRow, self).__init__(parent)
 		self._log.debug('')
 		self.DICT = self.__dict__
@@ -289,12 +289,15 @@ class TaskFilterRow(QtGui.QWidget):
 		self.current_status_values = None
 		self.is_not = False
 		self.setMouseTracking(True)
-		self.buildBox()
-		self.setToolTip(step.name)
+		QtGui.setObjectName2018(self, parentName+'/row-%s' % step)
+		##self.setToolTip(step.name)
 		self.setStatusTip(step.name)
+
+		self.buildBox()
 
 	def buildBox(self):
 		self._log.nag('')
+		objectName = self.objectName()
 		layout = QtGui.QHBoxLayout(self)
 		layout.setMargin(0)
 		layout.setSpacing(0)
@@ -309,7 +312,7 @@ class TaskFilterRow(QtGui.QWidget):
 		layout.addWidget(self.icon)
 
 		# step label
-		self.label = comborow.SecretClickLabel(self)
+		self.label = comborow.SecretClickLabel(self, parentName=objectName)
 		if hasattr(self.step, 'shortname'):
 			self.label.setText('%s  '% self.step.shortname)
 		else:

@@ -114,12 +114,12 @@ class PageLayout(_Widget):
 		_debugColor(self)
 
 		self.DICT = self.__dict__
-		self._config = {#'name': parentName,
-		                'projectname': projectname,
-		                'page_type': page_type,
-		                'has_text_search': has_text_search,
-		                'sidebar_width': sidebar_width,
-		                'hasMainTabs': hasMainTabs}
+		self._config = {
+		    'projectname': projectname,
+		    'page_type': page_type,
+		    'has_text_search': has_text_search,
+		    'sidebar_width': sidebar_width,
+		    'hasMainTabs': hasMainTabs}
 
 		if not hasattr(self, '_classes'):
 			if hasattr(self.__class__, '__classes__'):

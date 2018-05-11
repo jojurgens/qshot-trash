@@ -105,6 +105,10 @@ class CheckBoxCombo(QComboBox):
 
 		self.CHECKED = []
 		self.setEditable(False)
+		if objectName2018:
+			QtGui.setObjectName2018(self, objectName2018)
+		else:
+			objectName2018
 
 		if self.completion:
 			# I dont think completer is working

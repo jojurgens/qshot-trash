@@ -769,19 +769,20 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 			#-------------------------------------------------------------------
 			# groupColSummary
 			view = self.parent()
-			header = view.header()
-			groupColSummary = index.internalPointer().itemData.groupColSummary
-			if groupColSummary:
-				for col, sumValue in groupColSummary.items():
-					colNum = view.CONTROLLER.COLUMNS.getColNum(col, errors='ignore')
-					if colNum is not None:
-						rect = QtCore.QRect(header.sectionViewportPosition(colNum)-16, 5,
-							                header.sectionSize(colNum), 20)
+			if hasattr(view, 'header'):
+				header = view.header()
+				groupColSummary = index.internalPointer().itemData.groupColSummary
+				if groupColSummary:
+					for col, sumValue in groupColSummary.items():
+						colNum = view.CONTROLLER.COLUMNS.getColNum(col, errors='ignore')
+						if colNum is not None:
+							rect = QtCore.QRect(header.sectionViewportPosition(colNum)-16, 5,
+								                header.sectionSize(colNum), 20)
 
-						pen = QtGui.QPen(QtGui.QColor('grey')) # light if light theme
-						pen.setWidthF(0.6)
-						painter.setPen(pen)
-						painter.drawText(rect, Qt.AlignRight | Qt.AlignTop, str(sumValue)) # col[0] + '.' +
+							pen = QtGui.QPen(QtGui.QColor('grey')) # light if light theme
+							pen.setWidthF(0.6)
+							painter.setPen(pen)
+							painter.drawText(rect, Qt.AlignRight | Qt.AlignTop, str(sumValue)) # col[0] + '.' +
 
 			painter.restore()
 

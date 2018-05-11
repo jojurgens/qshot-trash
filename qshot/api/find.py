@@ -86,7 +86,16 @@ def find(entity_type,
          secret         = '',
          **kwargs
          ):
-	_log.info('FIND %s' % entity_type, extra=locals().copy())
+	# ....................................................
+	##_log_args = locals().copy()
+	##for k,v in _log_args.items():
+	##	if callable(v):
+	##		_log_args[k] = str(v)
+	##_log.info('FIND %s, %s' % entity_type, extra=_log_args)
+	_log.info('FIND %s, %s, %s' % (magic, fancyfilters, conditions))
+	##del _log_args, k, v
+	# ....................................................
+
 	if 'precommit' in kwargs:
 		raise DeprecationWarning('precommit')
 	if not REFACTOR['expressions_as_args']:

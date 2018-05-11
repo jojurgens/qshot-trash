@@ -19,7 +19,6 @@ _sql_logger = loggers.getLogger('qshot.api.sql.model')
 loggers.setLevel(loggers.NAG)
 
 loggers.addSocketHandler()
-HERE = os.path.dirname(__file__)
 log.critical('CLEAR_LOG')
 log.info('Running '+__file__)
 log.info('Imported modules in {0:.2f}s'.format(time.time()-tm))
@@ -35,16 +34,16 @@ def _read_csv(csv_path, headers):
 	log.debug('Found %i rows in csv %s' % (len(rows), csv_path))
 	return rows
 
-def import_bid(projectname, csv_path=HERE+'\\bbb_1_first_bid.csv', filter_function=None):
+def import_bid(projectname, csv_path='', filter_function=None):
 	tm = time.time()
 	import_rows, qs_tasks = _resolve_all(csv_path)
 	_validate(import_rows, qs_tasks)
 
 	for name in sorted(import_rows.keys()):
 		row = import_rows[name]
-		if filter_function and not filter_function(row):# and not any([name.startswith(x) for x in ASSETS]):
-			continue
 		qs_task = qs_tasks[name]
+		if filter_function and not filter_function(qs_task, row):
+			continue
 		for col in ['bid_days','worked']:# 'remaining']:
 			if qs_task[col] != row[col]:
 				log.debug('%s: %s = %s > %s' % (name, col, qs_task[col], row[col]))
@@ -54,7 +53,7 @@ def import_bid(projectname, csv_path=HERE+'\\bbb_1_first_bid.csv', filter_functi
 	         .format(len(qs_task._UPDATES), time.time()-tm, os.path.basename(csv_path)))
 	qs_task.commit()
 
-###############################################################################
+# -----------------------------------------------------------------------------
 
 def _resolve_all(csv_path):
 	csvdata =  _read_csv(csv_path, ['code', 'bid_days', 'worked', 'remaining'])

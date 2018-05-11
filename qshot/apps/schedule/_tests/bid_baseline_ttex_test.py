@@ -1,7 +1,7 @@
 import os, time
+import qshot.apps.schedule.import_bid_csv as importer
 from qshot.api import find
 from qshot.sql.model import Asset
-import qshot.apps.schedule.import_bid_csv as importer
 
 import qshot.loggers2 as loggers
 log = loggers.getLogger('qshot.ttex.update_bid')
@@ -50,6 +50,9 @@ def _reset_db(events=False, test_timing=False):
 	importer._sql_logger.setLevel(shutup)
 
 
+def filter_function(qs_task, row):
+	return qs_task.asset.code=='acorn'
+
 if __name__=='__main__':
 	tm = time.time()
 	find('Project', code='big_buck_bunny')
@@ -64,7 +67,8 @@ if __name__=='__main__':
 ##	log.info('Reset db w/events in {0:.2f}s total'.format(time.time()-tm))
 
 	# IMPORT BID
-	importer.import_bid('big_buck_bunny', HERE+'\\bbb_1_first_bid.csv')
+	importer.import_bid('big_buck_bunny',
+	                    HERE+'\\bbb_1_first_bid.csv', filter_function)
 
 	from qshot.sql.model import Asset
 	tasks = Asset.find_one(Asset.projectname=='big_buck_bunny',
@@ -100,7 +104,8 @@ if __name__=='__main__':
     # -------------------------------------------------------------------------
 	# IMPORT BASELINE
 
-	import_bid('big_buck_bunny', HERE+'\\bbb_2_add_baseline.csv', whatsthis='baseline')
+	importer.import_bid('big_buck_bunny',
+	                    HERE+'\\bbb_2_add_baseline.csv', filter_function)
 	tasks = Asset.find_one(Asset.projectname=='big_buck_bunny',
 	                       Asset.code=='acorn').tasks
 

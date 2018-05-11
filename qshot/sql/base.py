@@ -427,7 +427,7 @@ class Base(object):
 	@classmethod
 	def query_include_retired(cls, *args, **kwargs):
 		'''By default, retired entities are excluded from all queries. Not here.'''
-		self._log.debug('')
+		cls._log.debug('')
 		if any([isinstance(a, sq.expression._BinaryExpression) for a in args]):
 			raise TypeError("Can't pass filter arguments to query.")
 		query = cls.query(retired=True, *args, **kwargs)
