@@ -18,7 +18,7 @@ class NewNoteBox(QtGui.QFrame):
 	saveBitch = QtCore.Signal()
 
 	log = register_logger(_LOGNAME+'.NewNoteBox')
-	log.debug2 = log.debug if note_init.LOTSALOG else lambda x: x
+	log.debug2 = log.nag #if note_init.LOTSALOG else lambda x: x
 
 	def __init__(self, parent, noteApp18,  oldTitleEdit, oldContentWidget):
 		super(NewNoteBox, self).__init__(parent)

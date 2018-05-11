@@ -1,5 +1,5 @@
 import qshot.loggers as _loggers
-LOTSALOG = _loggers.LOGLEVEL <= _loggers._LEVELS['NAG']
+LOTSALOG = True#_loggers.LOGLEVEL <= _loggers._LEVELS['NAG']
 
 LOTSALOG_AND_THEN_SOME = False
 SUBJECT_MAX_LENGTH = 40
@@ -14,7 +14,7 @@ import qshot as _qshot
 from qshot import Path as _Path
 
 def get_logname(path):
-	return 'notes.' +  _Path(path).stem
+	return 'qshot.NOTE.' +  _Path(path).stem
 
 
 CSS = _qshot.sdict({

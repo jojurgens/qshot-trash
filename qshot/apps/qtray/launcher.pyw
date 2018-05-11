@@ -21,6 +21,7 @@ from qshot.qt.widgets.separator import Separator
 import qshot.qt.qthelpers as qth
 from qshot import Path
 import qshot.apps.qtray.stuff as stuff
+import qshot.apps.qtray.launcher_config as cnf
 
 if os.getenv('USERNAME', os.getenv('USER')) in ('frode','raymond','jo'):
 	# Maya beta/Qshot 3
@@ -41,9 +42,9 @@ else:
 		pass
 
 
-if Path('c:/qvisten_pipeline/qshot-dev').exists()\
-   and qshot.USERNAME in ('jo','joju'):
-	cnf.PROGRAMS['qshot_menuItems'].insert(2, 'Qshot Dev')
+##if Path('c:/qvisten_pipeline/qshot-dev').exists()\
+##   and qshot.USERNAME in ('jo','joju'):
+##	cnf.PROGRAMS['qshot_menuItems'].insert(2, 'Qshot Dev')
 
 class QLaunch(_base):
 	_buttons_with_click_command=('qshot','qwiki', 'maya', 'nuke', 'houdini')
@@ -117,8 +118,8 @@ class QLaunch(_base):
 		self.gui.centralwidget.layout().setContentsMargins(0,0,0,0)
 		self.gui.widget_2.setContentsMargins(10,10,10,10)
 
-		if OMNIBAR:
-			self._setup_omnibar()
+##		if OMNIBAR:
+##			self._setup_omnibar()
 		self._setup_app_buttons()
 		if hasattr(self.gui, 'b_tearoff'):
 			self.gui.b_tearoff.clicked.connect(self.tearoff)
@@ -161,7 +162,9 @@ class QLaunch(_base):
 			if version not in self.config['qshot']:
 				continue
 			icon, path = self.config['qshot'][version]
-			if Path(path.split(' ')[0]).exists():
+			if callable(path):
+				action = qth.makeAction(self.menu_qshot, version, callback=path, icon=icon)
+			elif Path(path.split(' ')[0]).exists():
 				if i == 0:
 					action = qth.makeAction(self.menu_qshot, 'Qshot (default)')
 				else:
@@ -170,6 +173,7 @@ class QLaunch(_base):
 				action.triggered[bool].connect(lambda x, v=version: \
 					                           self.set_app_version('qshot', v, True))
 				action.setIcon(icon.QIcon)
+
 		self.set_app_version('qshot', self.versions['qshot'])
 		self.gui.l_qshot.setMenu(self.menu_qshot)
 
@@ -418,18 +422,18 @@ class QLaunch(_base):
 			self.showMinimized()
 			e.ignore()
 
-	def _setup_omnibar(self):
-		import qshot.qt.omnibar.omnibar_shots as omnibar
-		loader1 = omnibar.DataLoader(additional_columns=['project_id'])
-		self.omnibar = omnibar.ShotOmnibar(self, loader1, autoClose=False)
-		self.omnibar.setMinimumHeight(25)
-		self.omnibar.somethingSelected.connect(self._on_shot_selected)
-		#omnibar_widget.setupCompletion(loader1)
-		self.gui.widget_2.layout().insertWidget(1, self.omnibar)
-		self.gui.widget_2.layout().insertWidget(2, Separator())
-##		else:
-##			for x in ('l_select_shot', 'b_open_in_qshot', 'b_open_folder', 'b_play_shot', 'b_play_sequence'):
-##				getattr(self, x).hide()
+##	def _setup_omnibar(self):
+##		import qshot.qt.omnibar.omnibar_shots as omnibar
+##		loader1 = omnibar.DataLoader(additional_columns=['project_id'])
+##		self.omnibar = omnibar.ShotOmnibar(self, loader1, autoClose=False)
+##		self.omnibar.setMinimumHeight(25)
+##		self.omnibar.somethingSelected.connect(self._on_shot_selected)
+##		#omnibar_widget.setupCompletion(loader1)
+##		self.gui.widget_2.layout().insertWidget(1, self.omnibar)
+##		self.gui.widget_2.layout().insertWidget(2, Separator())
+####		else:
+####			for x in ('l_select_shot', 'b_open_in_qshot', 'b_open_folder', 'b_play_shot', 'b_play_sequence'):
+####				getattr(self, x).hide()
 
 
 	def _on_shot_selected(self, shot):

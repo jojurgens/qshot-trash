@@ -80,6 +80,7 @@ class EntityMenu(QtGui.QMenu): # used in 2.6
 
 class EntityCombo(QtGui.QComboBox): # used in 2.6
 	signal_combo_changed = QtCore.pyqtSignal(object)
+	widgetBecameVisible = QtCore.Signal()
 
 	def __init__(self, parent):
 		super(EntityCombo, self).__init__(parent)

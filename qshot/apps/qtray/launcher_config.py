@@ -9,6 +9,14 @@ STUDIO_DIR = r'S:\pipeline\qscripts\studio\studio_1.0\studio'
 if 'qshot-dev' in __file__:
 	STUDIO_DIR = r'S:\pipeline\qscripts\studio\studio-dev\studio'
 
+
+def launch_qshot_debug():
+	import subprocess
+	subprocess.Popen(r'c:\python27\pythonw.exe "C:\qvisten_pipeline\qshot_testing\qshot-3\external\logview\MAIN.pyw"')
+	bat = qshot.Path('').gettempdir() / 'qshot.bat'
+	bat.write(r'c:\python27\python.exe "C:\qvisten_pipeline\qshot-dev\qshot\gui\main.py" logging')
+	bat.startfile()
+
 PROGRAMS  = {
     'nuke_versions': ['Nuke 9', 'NukeX 9', 'NukeX 9 Assist',
                       'Nuke 9 (no scripts/plugins)',
@@ -103,14 +111,13 @@ PROGRAMS  = {
     'qshot': {
         'Qshot':        [qicons.film.clapper_blue,
                         r'%s\qshot_main.pyw' % qshot.ROOT_PACKAGE],
-        'Qshot Debug':  [qicons.icons.command_prompt_16,
-                         r'%s\gui\main.py log' % qshot.ROOT],
+        'Qshot Debug':  [qicons.icons.command_prompt_16, launch_qshot_debug],
         'Qshot 2.7':   [qicons.film.clapper_red,
                          r'C:\qvisten_pipeline\qshot_testing\qshot-2.7\qshot_main.pyw'],
         'Qshot Previous Version':  [qicons.film.clapper_green,
                                     r"S:\pipeline\qscripts\deploy\qshot_2_6_10\qshot_main.pyw"],
         'Qshot Dev':    [qicons.icons.firebug_16,
-                         r'c:\qvisten_pipeline\qshot-dev\qshot_main.pyw'],
+                         launch_qshot_debug],
         },
 
     'qshot_menuItems': ['Qshot', '-', 'Qshot Debug', '-', 'Qshot 2.7', 'Qshot Previous Version'],

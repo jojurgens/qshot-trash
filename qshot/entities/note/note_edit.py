@@ -160,10 +160,13 @@ class NoteFormController(object):
 
 
 class NoteEditArea(_base_classes._NoteEditArea_base):
+	note_signal = QtCore.Signal(str, dict)
+	signal_saveAnnotations = QtCore.Signal(object, list)
+	signal_deleteAttachment = QtCore.pyqtSignal(list)
+	signal_revertAnnotations = QtCore.pyqtSignal(list)
+
 	_log = register_logger(_LOGNAME+'.NoteEditArea')
 	_nag = _log.nag if note_init.LOTSALOG else lambda *x: x
-
-	note_signal = QtCore.Signal(str, dict)
 
 	def __init__(self, parent, daddy, config_page, app):
 		super(NoteEditArea, self).__init__(parent)
@@ -235,7 +238,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		for i in range(5):
 			self._addAttachmentButton(i+1)
 
-		# Set up button menus (menu_status, menu_type,menu_step)
+		# Set up button menus (menu_status, menu_type, menu_step)
 		buttWidget = self.gui.stepStatusTypeButtonsWidget
 		buttWidget._setupButtonMenus(self.config_page['page_type'],
 		                             self.gui.button_status, self.gui.button_type,
@@ -521,7 +524,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		if self.NoteApp.context:
 			return self.NoteApp.context.current_note
 
-
 	def load_replies(self, replies):
 		self._log.debug('')
 
@@ -806,7 +808,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				                refresh_context = refresh_context,
 				                callback = replySavedCallback if refresh_context else None,
 				                caller = caller)
-
 
 	def cancel_add_reply(self):
 		self._log.debug('Cancel adding reply')

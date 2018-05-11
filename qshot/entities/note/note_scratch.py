@@ -100,7 +100,7 @@ def APP_save(self,
 		##if not refresh_context:
 		# Oh man, if you had any idea how long it took to get this to work...
 		# We're simply resetting the context for now, in order to add the reply
-		# to the gui. Also have to manually add the reoky to the note data. Fix later
+		# to the gui. Also have to manually add the reply to the note data. Fix later
 		reply_data = reply.extract()
 		self.context._append_reply_to_note(None, reply_data)
 		self.set_context(self.context.entity, self.context.current_note)
@@ -108,6 +108,7 @@ def APP_save(self,
 		if refresh_context:
 			notedata = SAVED_ENTITY.extract()
 			self.set_context(self.context.entity, notedata)
+
 		else:
 			raise qshot.DebugError('why the fuck not')
 
