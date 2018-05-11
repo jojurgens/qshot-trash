@@ -1330,6 +1330,7 @@ class Task(_b.EntityBase, DeclarativeBase,
 			self.link_type = ''
 		elif value:
 			self.link_type = entity_type
+		self._log.nag("Set Task(%s).link_type = '%s'" % self.link_type)
 		return value
 
 	@sq.orm.validates('bid_days', 'days_adjust', 'worked')
@@ -1339,6 +1340,8 @@ class Task(_b.EntityBase, DeclarativeBase,
 		days_adjust = value if key=='days_adjust' else (self.days_adjust or 0)
 		worked      = value if key=='worked'      else (self.worked or 0)
 		self.remaining = (bid_days + days_adjust) - worked
+		self._log.nag("Set Task(%s).remaining: %s + %s - %s = %s  (validating %s)"
+	              % (self, bid_days, days_adjust, worked, self.remaining, key))
 		return value
 
 	@sq.orm.validates('step')
@@ -1378,13 +1381,20 @@ class Task(_b.EntityBase, DeclarativeBase,
 			self._usernames_debug = _usernames_debug
 
 	@property
+	def name(self):
+		"""
+		Construct a name for the task following the pattern {entity.code}_{step}.
+		Will support subtask names in the future.
+		"""
+		return self.entity.code + '_' + self.step
+
+	@property
 	def entity(self):
 		if self.link_type == 'stupid_tasknote_hack':
 			return None
 		for k in [x.__tablename__ for x in TASKABLE_ENTITIES]:
 			if getattr(self, k.lower()+'_id'):
 				return getattr(self, k.lower())
-
 
 	@sq.orm.validates('status')
 	def _validate_status(self, key, value):
