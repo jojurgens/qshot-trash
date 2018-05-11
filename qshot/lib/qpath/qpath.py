@@ -37,10 +37,7 @@ except:
 	import pathstr as _pathstr
 
 import qshot
-if qshot._PY2:
-	_base = os.path.supports_unicode_filenames and unicode or str
-else:
-	_base = str
+_base = unicode # linux?
 
 FILELIST = list
 _getcwd = os.getcwd
@@ -54,15 +51,15 @@ _NT = os.name == 'nt'
 
 DEFAULT_ENCODING = 'utf-8'
 _textmode = 'r'
-if qshot._PY2:
-	# no idea what this is for
-	if hasattr(file, 'newlines'):
-		_textmode = 'U'
-
-	# Universal newline support
-	_textmode = 'r'
-	if hasattr(file, 'newlines'):
-		_textmode = 'U'
+##if qshot._PY2:
+##	# no idea what this is for
+##	if hasattr(file, 'newlines'):
+##		_textmode = 'U'
+##
+##	# Universal newline support
+##	_textmode = 'r'
+##	if hasattr(file, 'newlines'):
+##		_textmode = 'U'
 
 FILETYPES_IMAGE = ['jpg','jpeg','png','psd','gif','tif','tiff','tga',
                    'dpx','exr','iff','bmp','dib','cr2','nef','dng',
