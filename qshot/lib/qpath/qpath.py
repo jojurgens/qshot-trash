@@ -1940,8 +1940,6 @@ class Stat(object):
 ##		    'bytes': size,
 ##		    'kb': get_size
 
-
-
 	def size(self, kb=True, mb=False, gb=False):
 		print 'warning: size() deprecated' # breakpoint 2015-09-02
 		return _pathstr.size(self, kb, mb, gb)
@@ -1951,7 +1949,8 @@ class Stat(object):
 		return _pathstr.size_pretty(self, size)
 
 	def append_date(self, now=False, separator='_', format='%Y-%m-%d_%H.%M.%S', date_of='', **kwargs):
-		'''Appends date to file name (current time or modified date).
+		"""
+		Appends date to file name (current time or modified date).
 
 		:param now: ``bool``
 		   Uses current date/time if True. Use file's modified date if False.
@@ -1961,23 +1960,15 @@ class Stat(object):
 		:param separator: ``str``
 		   Separator between file name and date string. Default ``'__'``
 		:param format: ``str``
-		   Format of date (duh). Default: ``%Y-%m-%d_%H.%M.%S`` (1898-08-22_16.07.41)
-
-		'''
-		if now or not os_path.exists(self):
+		   Format of date. Default: ``%Y-%m-%d_%H.%M.%S`` (1898-08-22_16.07.41)
+		"""
+		if now:# or not os_path.exists(self):
 			import datetime
 			datestr = datetime.datetime.now().strftime(format)
 		else:
-			#if creationDateOf:
-			#	created = time.localtime(self.__class__(creationDateOf).stat()[8])
-
-			if date_of:
-				created = time.localtime(self.__class__(date_of).stat()[8])
-			else:
-				created = time.localtime(self.stat()[8])
-
-			datestr = time.strftime(format, created)
-
+			modified = (Path(date_of).modified().datetime
+			            if date_of else self.modified().datetime)
+			datestr = modified.strftime(format)
 		new_name =  self.splitext()[0] + separator + datestr + self.ext
 		return self.__class__(self.parent, new_name)
 
