@@ -168,3 +168,33 @@ class VersionCombo(widgets.EntityCombo2):
 			height = 150
 		self.view().setMinimumHeight(height)
 
+import qshot.gui.widgets as entity_widgets
+import qshot.config_tasks as config_tasks
+
+class GalleryStepMenu(entity_widgets.EntityMenu):
+	def __init__(self, parent, entities):
+		super(GalleryStepMenu, self).__init__(parent)
+		projectname =  list(set([x['projectname'] for x in entities]))
+		linktype     = list(set([x['link_type'] for x in entities]))
+
+		if len(projectname) != 1 or len(linktype) != 1:
+			return
+
+		steps = config_tasks.get_steps3(linktype[0], projectname[0])
+		current_step = list(set([x['step'] for x in entities if x['step']]))
+		if len(current_step)==1:
+			current_step = [st for st in steps if st['code']==current_step[0]]
+			if current_step:
+				current_step = current_step[0]
+		else:
+			current_step = None
+		if not current_step:
+			current_step = None
+
+		self.add_items(steps, 'name', first_empty=False, checked=current_step)
+
+##	def _on_changed(self, entity):
+##		# EntityMenu is stupid cause it only passes one entity. Fix in 3.0
+##		self._refresh_check_state(entity)
+##		self.signal_entitymenu_changed.emit(entity)
+
