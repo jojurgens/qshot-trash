@@ -216,16 +216,27 @@ def SummaryCell_setDATA(self):
 	elif data['path']:
 		data['ext']  = data['path'].split('.')[-1]
 
-	data['f'] = '<b><font color=grey>'
+	data['f'] = '<b><font color=#999999>'
 	data['ff'] = '<font></b>'
 	text = ' '
 	if data['status']:
-		text = '<img src=":/status/{status}"> '.format(**data)
+		text = ' <img src=":/status/{status}"> '.format(**data)
 	text += '<b><font color="lightBlue">%s<font></b><br>' % data['name']
 	if data['version']:
 		text += '{f}Version:{ff} {version}<br>'.format(**data)
-	if  data['type']:
+	if data['step']:
+		data['Step'] = data['step'].capitalize()
+	if data['step'] and data['type']:
+		if  data['type'].lower()==data['step'].lower():
+			text += '{f}Step/Type:{ff} <img src=":/step/{step}">{Step}<br>'.format(**data)
+		else:
+			text += ('{f}Step:{ff} <img src=":/step/{step}"> {Step} '
+			         '{f}Type:{ff} {type}<br>').format(**data)
+	elif data['step']:
+		text += '{f}Step:{ff} <img src=":/step/{step}"> {Step} <br>'.format(**data)
+	elif data['type']:
 		text += '{f}Type:{ff} {type}<br>'.format(**data)
+
 	text += ('{f}Date:{ff} {date} ({age})<br>'
 	         '{f}Added By:{ff} {created_by_str}<br>').format(**data)
 	self.value = data['code']

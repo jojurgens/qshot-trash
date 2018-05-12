@@ -59,6 +59,7 @@
     <file alias="layout">step/layout_12.png</file>
     <file alias="block">step/block_12.png</file>
     <file alias="anim">step/anim_12.png</file>
+    <file alias="cache_anim">step/document_12.png</file>
     <file alias="light">step/light_12.png</file>
     <file alias="render">step/render_12.png</file>
     <file alias="fx">step/fx_12.png</file>
@@ -72,6 +73,7 @@
     <file alias="proxy">step/proxy.png</file>
     <file alias="texture">step/texture.png</file>
     <file alias="shading">step/shading.png</file>
+    <file alias="look">step/shading.png</file>
     <file alias="shapes">step/shapes.png</file>
     <file alias="rig">step/rig.png</file>
     <file alias="skin">step/skin.png</file>

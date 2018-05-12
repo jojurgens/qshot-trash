@@ -6,7 +6,7 @@ from qshot.qt import QtGui, QtCore, Qt
 from qshot import Path
 import qshot.config as QCONFIG
 import qshot.icons2 as qicons
-from qshot.config_tasks import STATUSES
+from qshot.config_tasks import STATUSES, STEPS3
 DRAW_FILMSTRIP_DATA = False
 import qshot.scratch
 import delegates_scratch
@@ -438,6 +438,13 @@ if 1:
 	    'rect': QtGui.QColor(0, 0, 0, 80),
 	    'white': QtGui.QColor('white')
 	}
+
+	def _paintStepIcon(self, painter, rowData, x, y, w, h):
+		if rowData['step']:
+			stepIcon = STEPS3._all[rowData['step']]['icon'].QPixmap
+			y_pos = y + h - 15
+			painter.drawPixmap(x, y_pos, 14, 14, stepIcon)
+
 	def _paintGalleryIcons(self, index, cell, painter, w, x, y, borderX1, borderY):
 		cardView = self.parent().CONTROLLER.viewManager.currentViewType=='cardView'
 		data = cell._rowSourceData
@@ -675,6 +682,10 @@ if 1:
 		painter.drawText(x, y, w, h,
 		                 Qt.AlignCenter | Qt.AlignBottom,
 		                 text)
+
+		if item._sourceData_['entity_type']=='Assetfile':
+			_paintStepIcon(self, painter, item._sourceData_, x, y, w, h)
+
 
 
 ##	def rectum(self, indexAt, event):
