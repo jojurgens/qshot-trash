@@ -152,6 +152,29 @@ class EntityCombo(QtGui.QComboBox): # used in 2.6
 				return
 		raise ValueError(value)
 
+class NoteStepCombo(EntityCombo):
+	def populate(self, context):
+		"""
+		Populate the StepCombo (the one in the CreateNote form, not EditNote) with
+		the steps for current entity. Entity steps are project dependent, so the
+		combo will show different steps depending on entity type and project.
+		"""
+		ctx = context
+		if not ctx.entity:
+			self.clear()
+			return
+		link_type = ctx.get_link_type()
+
+		steps = config_tasks.get_steps3(ctx.get_link_type(), ctx.projectname)
+		#self._log.important('fillStepCombo: %s' % ','.join([x.code for x in steps]))
+
+		self.add_items(steps, display_key='name', first_empty=True)
+
+		if ctx.entity_type in ('Assetfile', 'Version', 'Task'):
+			step = ctx.entity['step']
+			if step:
+				self.set_value(step)
+
 
 
 class EntityCombo2(EntityCombo): # used in 2.6
