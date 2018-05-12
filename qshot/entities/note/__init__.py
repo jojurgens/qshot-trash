@@ -10,6 +10,9 @@ DISABLE_FORM_ON_CLOSED_NOTES = False
 DISABLE_FORM_ON_INACTIVE_PROJECTS = False
 SHOW_PENCIL_ICON = False
 
+REFRESH_CONTEXT_REFACTOR_1 = 1
+REFRESH_CONTEXT_REFACTOR_2 = False
+
 import qshot as _qshot
 from qshot import Path as _Path
 

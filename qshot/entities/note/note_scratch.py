@@ -7,7 +7,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 NULL = qshot.NULL
 from qshot.entities.note import CSS
-
+import qshot.entities.note.__init__ as note_init
 
 def APP_save(self,
              id = None,
@@ -96,6 +96,14 @@ def APP_save(self,
 	if callback:
 		callback(SAVED_ENTITY)
 
+	if note_init.REFRESH_CONTEXT_REFACTOR_1:
+		# refactoring this piss
+		if refresh_context:
+			self.refresh_context()
+		return SAVED_ENTITY
+	# -------------------------------------------------------------------------
+	# Deprecated - but keep it until we're sure refreshing context after adding
+	# replies and such works as it should
 	if action=='save reply':
 		##if not refresh_context:
 		# Oh man, if you had any idea how long it took to get this to work...
@@ -106,8 +114,11 @@ def APP_save(self,
 		self.set_context(self.context.entity, self.context.current_note)
 	else:
 		if refresh_context:
-			notedata = SAVED_ENTITY.extract()
-			self.set_context(self.context.entity, notedata)
+			if note_init.REFRESH_CONTEXT_REFACTOR_2:
+				self.refresh_context()
+			else:
+				notedata = SAVED_ENTITY.extract()
+				self.set_context(self.context.entity, notedata)
 
 		else:
 			raise qshot.DebugError('why the fuck not')
