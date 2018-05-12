@@ -92,7 +92,7 @@ class NoteWidget(note_widgets._NoteWidget):
 
 		# Populate the StepCombo
 		# FIXME- move to Form class
-		self.edit_area.fillStepCombo(context.entity)
+##		self.edit_area.fillStepCombo(context.entity)
 
 		# debug widgets
 		self.edit_area.gui.xx_label_enity.setText(context.entity_type)

@@ -137,7 +137,7 @@ class NewNoteBox(QtGui.QFrame):
 		note_edit.set_create_note_mode('')
 
 import qshot.qt.qtwidgets as qtw
-from qshot.gui.widgets import EntityCombo
+from qshot.gui.widgets import NoteStepCombo
 class NewNoteBox2(NewNoteBox):
 	_buttonStyle = ("QPushButton {\n"
 	                "     border: 1px solid rgb(54,54,54);\n"
@@ -154,7 +154,7 @@ class NewNoteBox2(NewNoteBox):
 		                                            QtGui.QSizePolicy.Minimum))
 		self.mainLayout.addLayout(self.buttonLayout)
 
-		self.nb2_stepCombo = self.combo_step = EntityCombo(self)
+		self.nb2_stepCombo = self.combo_step = NoteStepCombo(self)
 		self.nb2_stepCombo.view().setMinimumWidth(100)
 		self.nb2_stepCombo.hide()
 		self.buttonLayout.addWidget(self.nb2_stepCombo)

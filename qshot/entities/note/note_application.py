@@ -508,27 +508,9 @@ class NoteGuiApp(NoteApplication):
 				self.load_gui(notes=notes, panel=True, grid=True,
 				              form=True, caller='set_context')
 			else:
-				import qshot.qt.qthelpers as qth
 				self.window.clearWholeShit(caller='set_current_note')
-				# A bit hacky: When current page is Gallery or Versions (or
-				# user is selecting stuff in the Gallery and Version subtabs) we
-				# *may* need to populate the Step combo that will be needed when
-				# creating new notes on selected verion or gallery item. This
-				# isn't always the case - depending on what entity was selected
-				# previously, the combo may be correct already, but we'll do it
-				# each time to be on the safe side
-				if ctx.entity_type=='Assetfile':
-					import qshot.config_tasks as config_tasks
-					steps = config_tasks.get_steps3(ctx.entity['link_type'],
-					                                ctx.project['code'])
-					stepscodes = [x['code'] for x in steps]
-					current_step = (ctx.entity['type']
-					                if ctx.entity['type'] in stepscodes else '')
-					self
-##					self.form.gui.combo_step.add_items(steps)
-##					if current_step:
-##						qth.setcombo
-##						current_step
+			# Always populate the stepCombo in NewNoteForm - whether we have a note or not
+			self.form.gui.combo_step.populate(ctx)
 
 			self.window.headerWidget.setText(ctx.entity_type, ctx.entity) # setEntity
 			self.window._refreshClosedNotesCheckbox(len(ctx._closed_notes))

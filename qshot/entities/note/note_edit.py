@@ -328,41 +328,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				state = 'no_entity'
 		vis.set_create_note_mode(self, state, hide_reply_boxes)
 
-
-	def fillStepCombo(self, entity):
-		"""
-		Populate the StepCombo (the one in the CreateNote form, not EditNote) with
-		the steps for current entity. Entity steps are project dependent, so the
-		combo will show different steps depending on entity type and project.
-		"""
-		# TODO: Move to app?
-		if not entity:
-			self.gui.combo_step.clear()
-			return
-		if self.config_page['page_type'] == 'Ticket':
-			return
-
-		projectname, entity_type = entity['projectname'], entity['entity_type']
-		link_type = self.NoteApp.context.get_link_type(entity)
-
-		steps = config_tasks.get_steps3(link_type, projectname)
-##		self._log.important('fillStepCombo: %s/%s steps' % (projectname, link_type))
-		self._log.debug('fillStepCombo: %s' % ','.join([x.code for x in steps]))
-
-		current_combo_value = self.gui.combo_step.get_value()
-		self.gui.combo_step.add_items(steps, 'name', True)
-
-		# Set the combo to step value. This is also done by self.add_note, since
-		# fillStepCombo isn't called when selecting a version/assetfile from subtab
-		if current_combo_value \
-		   and current_combo_value['code'] in [st.code for st in steps]:
-			self.gui.combo_step.set_value(current_combo_value['code'])
-
-
-	signal_saveAnnotations = QtCore.Signal(object, list)
-	signal_deleteAttachment = QtCore.pyqtSignal(list)
-	signal_revertAnnotations = QtCore.pyqtSignal(list)
-
 	def _addVersionButton(self):
 		self._nag('')
 ##		if hasattr(self, '_versionButton'):
@@ -602,30 +567,12 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.set_create_note_mode('create_note', 'NoteEditArea.add_note')
 
 		cntx = self.NoteApp.context
-		# Select the appropiate step in step combo
+		# Select the appropiate step in step combo, if entity is of a type that has steps
 		if cntx.entity_type in ('Version', 'Assetfile', 'Task'):
-			# Damnit, this is STILL broken
-			try:
-				combo_steps = [x['code'].lower() for x in self.gui.combo_step.data]
-			except Exception as err:
-				warnings.warn(repr(err))
-				combo_steps = None
-
-			if cntx.entity_type=='Assetfile': # Assetfile.type/step
-				step = cntx.entity['type'].lower()
-			elif cntx.entity_type in ('Task', 'Version'):
-				step = cntx.entity['step'].lower()
-			else:
-				step = ''
-
-			if step:
-				if step=='rendertest':
-					# qvisten hack
-					step = 'render'
-				# What's the point with this? Fix in 3.0
-				##if step not in combo_steps:
-				##	step = ''
-			self.gui.combo_step.set_value(step)
+			step = cntx.entity['step'].lower()
+		else:
+			step = ''
+		self.gui.combo_step.set_value(step)
 
 	def add_reply(self):
 		self._log.info('')
