@@ -566,13 +566,13 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self._log.info('')
 		self.set_create_note_mode('create_note', 'NoteEditArea.add_note')
 
-		cntx = self.NoteApp.context
-		# Select the appropiate step in step combo, if entity is of a type that has steps
-		if cntx.entity_type in ('Version', 'Assetfile', 'Task'):
-			step = cntx.entity['step'].lower()
-		else:
-			step = ''
-		self.gui.combo_step.set_value(step)
+##		cntx = self.NoteApp.context
+##		# Select the appropiate step in step combo, if entity is of a type that has steps
+##		if cntx.entity_type in ('Version', 'Assetfile', 'Task'):
+##			step = cntx.entity['step'].lower() if cntx.entity['step'] else ''
+##		else:
+##			step = ''
+##		self.gui.combo_step.set_value(step)
 
 	def add_reply(self):
 		self._log.info('')
@@ -680,14 +680,15 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		TODO: Should use standardized inject method"""
 		self._log.debug('')
 		current_notes = self.DADDY.GRID.ENTITY_LIST2
-
+		# bug 2018-05-12 - save was returning context, not new note
+		__oh_bloody_hell = [(x['entity_type'],x['code'],x['id']) for x in self.DADDY.GRID.ENTITY_LIST2]
 		for i, note_data in enumerate(current_notes):
 			if note_data['id'] == note.id:
 				current_notes[i] = note.extract()
 				self.NoteApp.context.set_current_note(current_notes[i])
 				break
-		else:
-			raise Exception('Is this ever reached? 2018-01-14')
+			else:
+				raise Exception('Is this ever reached? 2018-01-14')
 
 		self.DADDY.newNoteBox.reset()
 

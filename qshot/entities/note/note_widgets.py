@@ -1245,6 +1245,42 @@ class LinkedAssetfileButton(LinkedVersionButton):
 ##				         frames)
 
 
+from qshot.gui.widgets import EntityCombo
+class NoteStepCombo(EntityCombo):
+	def populate(self, context):
+		"""
+		Populate the StepCombo (the one in the CreateNote form, not EditNote) with
+		the steps for current entity. Entity steps are project dependent, so the
+		combo will show different steps depending on entity type and project.
+		"""
+		ctx = context
+		if not ctx.entity:
+			self.clear()
+			self._log.nag("No entity - clear steps")
+			return
+		link_type = ctx.get_link_type()
+
+		steps = config_tasks.get_steps3(ctx.get_link_type(), ctx.projectname)
+		stepcodes = [x['code'] for x in steps]
+		#self._log.important('fillStepCombo: %s' % ','.join([x.code for x in steps]))
+
+		self.add_items(steps, display_key='name', first_empty=True)
+
+		if ctx.entity_type in ('Assetfile', 'Version', 'Task'):
+			step = ctx.entity['step']
+			if not step and ctx.entity_type=='Assetfile':
+				# Backw compatibility - not all Assetfiles have step set,
+				# but they may have a type matching available steps
+				if ctx.entity['type'].lower() in stepcodes:
+					self._log.nag("Set Assetfile step from type: '%s'/%s" % (step, stepcodes))
+					step = ctx.entity['type'].lower()
+			if step:
+				self.set_value(step)
+		else:
+			# FixMe: Set step to previous value
+			step = ''
+		self._log.debug("Populate steps: '%s'/%s" % (step, stepcodes))
+
 # ******************************************************************************
 
 def __QtWidgets(): pass

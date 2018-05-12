@@ -946,7 +946,7 @@ class Ui_Form(object):
 		self.xx_label_dirty.setText(_translate("Form", "dirty", None))
 
 from qshot.entities.note.note_widgets import AutoSizeTextEdit, DroppableFrame, NoteSubjectLineEdit, StepStatusTypeButtons, _NoteButton, _NoteLabel, _NoteRadioButton, _NoteScrollArea, _NoteWidget
-from qshot.gui.widgets import NoteStepCombo
+from qshot.entities.note.note_widgets import NoteStepCombo
 import qshot.ui.icons.qrc
 
 if __name__ == "__main__":

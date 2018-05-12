@@ -137,7 +137,7 @@ class NewNoteBox(QtGui.QFrame):
 		note_edit.set_create_note_mode('')
 
 import qshot.qt.qtwidgets as qtw
-from qshot.gui.widgets import NoteStepCombo
+from qshot.entities.note.note_widgets import NoteStepCombo
 class NewNoteBox2(NewNoteBox):
 	_buttonStyle = ("QPushButton {\n"
 	                "     border: 1px solid rgb(54,54,54);\n"

@@ -269,7 +269,7 @@
                   </widget>
                  </item>
                  <item>
-                  <widget class="StepCombo" name="combo_step">
+                  <widget class="NoteStepCombo" name="combo_step">
                    <property name="minimumSize">
                     <size>
                      <width>69</width>
@@ -1891,9 +1891,9 @@ border: 1px solid rgb(45,45,45);</string>
    <container>1</container>
   </customwidget>
   <customwidget>
-   <class>StepCombo</class>
+   <class>NoteStepCombo</class>
    <extends>QComboBox</extends>
-   <header location="global">qshot.gui.widgets</header>
+   <header location="global">qshot.entities.note.note_widgets</header>
   </customwidget>
   <customwidget>
    <class>_NoteButton</class>
