@@ -125,6 +125,26 @@ class ToolBar(tb3.ToolBar):
 		self.status_combo.view().setMinimumWidth(100)
 		self.status_combo.view().setMinimumHeight(100)
 
+	def _add_step_combo(self):
+		self.mainLayout.addWidget(QtGui.QLabel('  Step:  '))
+
+		statuses = config_tasks.GALLERY_STATUSES.statuses()
+		self.step_combo = GalleryStepCombo(self, statuses)
+		self.mainLayout.addWidget(self.step_combo)
+		def setComboWidth():
+			c = self.status_combo
+			values = c.getCheckedData()
+			width = len(values) * 20
+			if width < 50:
+				width = 50
+			c.setFixedWidth(width)
+
+		self.step_combo.finishedEditing.connect(setComboWidth)
+		self.step_combo.finishedEditing.connect(self._emit_filters_changed)
+		self.step_combo.setFixedWidth(50)
+		self.step_combo.view().setMinimumWidth(130)
+		self.step_combo.view().setMinimumHeight(150)
+
 		#self.status_combo2.finishedEditing.connect(self._emit_filters_changed)
 
 	def _add_seq_shot_combos(self):
@@ -228,9 +248,11 @@ class ToolBar(tb3.ToolBar):
 		    'type':       type,
 			'path':       self.text_search_path.text(),
 		    'date_added': date_added,
+		    'step': steps,
 		    #'hot_id': date_added,
 			#'version':    '',
-		    'status':    status}
+		    'status':    status
+		}
 		if hasattr(self, 'sequence_combo'):
 			seq = self.sequence_combo.currentText()
 			if seq:
@@ -261,6 +283,7 @@ class ToolBar(tb3.ToolBar):
 				self.show_latest_version.show()
 			else:
 				self.show_latest_version.hide()
+		self.step_combo.populate(entity_type, self.config_page['projectname'])
 
 
 	def save_settings(self):
@@ -406,6 +429,13 @@ class GalleryStatusCombo(IconCheckBoxCombo):
 		if width < 50:
 			width = 50
 		self.setFixedWidth(width)
+
+class GalleryStepCombo(GalleryStatusCombo):
+	def populate(self, entity_type, projectname):
+		steps = config_tasks.get_steps3(entity_type, projectname)
+		self.clear()
+		self.DATA = steps
+		self.addItems()
 
 
 if __name__=='__main__':

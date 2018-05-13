@@ -569,6 +569,8 @@ def Assetfile_build_query(self):
 
 	if filters.get('status'):
 		conditions.append(['status', 'is', filters['status']]) # todo (none)
+	if filters.get('step'):
+		conditions.append(['step', 'is', filters['step']]) # todo (none)
 
 	if filters.get('path'):
 		conditions.append(['path_origin', 'contains', filters['path']])
