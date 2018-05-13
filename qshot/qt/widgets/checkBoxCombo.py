@@ -407,6 +407,11 @@ class CheckBoxCombo(QComboBox):
 		h = len(self.children)*13
 		v.setMinimumHeight(h<maxHeight and h or maxHeight)
 
+	def clear(self):
+		super(CheckBoxCombo, self).clear()
+		self.children = []
+		self.DATA = []
+
 def comboDemo():
 	from qshot.lib.debug import ANIMALS
 	qapp = QtGui.QApplication(sys.argv)

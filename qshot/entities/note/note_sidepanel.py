@@ -94,7 +94,7 @@ class NoteWidget(note_widgets._NoteWidget):
 
 		# Populate the StepCombo
 		# FIXME- move to Form class
-		self.edit_area.fillStepCombo(context.entity)
+##		self.edit_area.fillStepCombo(context.entity)
 
 		# debug widgets
 		self.edit_area.gui.xx_label_enity.setText(context.entity_type)
@@ -419,7 +419,7 @@ class NoteWidget(note_widgets._NoteWidget):
 
 	def gridSelectionChangedSlot(self, view, rows): # 2.7: _onGridSelectionChanged(self, view, rows):
 		if hasattr(self, 'loadingGrid_blockSignals'):
-			self._log.warn('_onGridSelectionChanged - loadingGrid_blockSignals')
+			self._log.debug('_onGridSelectionChanged - loadingGrid_blockSignals')
 			return
 
 		if not rows:

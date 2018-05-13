@@ -225,6 +225,8 @@ class GridInject(object):
 		# ... oh no, this IS QShot 3! (2018-04-25)
 		if not isinstance(rows, list):
 			rows = [rows]
+		qshot.RAISE_HELL('yeah, okay')
+		daddyData = self.daddyGrid.data()
 		existing_rows = dict((int(ent['id']['value']), ent) for ent in self.daddyGrid.data())
 		update_rows = []
 		new_rows = []
@@ -429,6 +431,8 @@ class GridInject(object):
 		"""
 		DATA = {}
 		loaded_rows = dict((x['id'],x) for x in self.daddyGrid.ENTITY_LIST2)
+		if isinstance(new_data, list):
+			new_data = dict((x['id'],x) for x in new_data)
 
 		for row in self.daddyGrid.DATA.rows:
 			if row._cachedAttributes:
@@ -442,6 +446,8 @@ class GridInject(object):
 					cache.pop(key, None) # 'assets' or '_assets'?
 
 		for id, inject_data in new_data.items():
+			if isinstance(inject_data, dict):
+				raise TypeError('new_data')
 			rowdata = loaded_rows.get(id)
 
 			if not rowdata:

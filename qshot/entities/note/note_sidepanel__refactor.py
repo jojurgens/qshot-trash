@@ -18,7 +18,7 @@ class NewNoteBox(QtGui.QFrame):
 	saveBitch = QtCore.Signal()
 
 	log = register_logger(_LOGNAME+'.NewNoteBox')
-	log.debug2 = log.debug if note_init.LOTSALOG else lambda x: x
+	log.debug2 = log.nag #if note_init.LOTSALOG else lambda x: x
 
 	def __init__(self, parent, noteApp18,  oldTitleEdit, oldContentWidget):
 		super(NewNoteBox, self).__init__(parent)
@@ -135,7 +135,7 @@ class NewNoteBox(QtGui.QFrame):
 		note_edit.set_create_note_mode('')
 
 import qshot.qt.qtwidgets as qtw
-from qshot.gui.widgets import EntityCombo
+from qshot.entities.note.note_widgets import NoteStepCombo
 class NewNoteBox2(NewNoteBox):
 	_buttonStyle = ("QPushButton {\n"
 	                "     border: 1px solid rgb(54,54,54);\n"
@@ -152,7 +152,7 @@ class NewNoteBox2(NewNoteBox):
 		                                            QtGui.QSizePolicy.Minimum))
 		self.mainLayout.addLayout(self.buttonLayout)
 
-		self.nb2_stepCombo = self.combo_step = EntityCombo(self)
+		self.nb2_stepCombo = self.combo_step = NoteStepCombo(self)
 		self.nb2_stepCombo.view().setMinimumWidth(100)
 		self.nb2_stepCombo.hide()
 		self.buttonLayout.addWidget(self.nb2_stepCombo)

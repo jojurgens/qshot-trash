@@ -299,8 +299,10 @@ class Page(entity_page.EntityPage):
 		self._log.debug(what)
 		if what=='set_task_value':
 			self.setTaskStatus(**args)
-		elif what=='status_changed':
+		elif what==qshot.C.MEDIAVIEWER_STATUSCHANGED:
 			self.setItemStatus(**args)
+		elif what==qshot.C.MEDIAVIEWER_INJECT_VALUE:
+			self.injectValue(**args)
 		else:
 			super(Page, self)._command_delegator(what, args)
 
@@ -320,7 +322,7 @@ class Page(entity_page.EntityPage):
 				'callback':  self._on_imgviewer_set_task_value}
 
 		super(Page, self)._command_delegator('set_task_value', args)
-
+	"""
 	def setItemStatus(self, status, entities):
 		qshot.C.MEDIAVIEWER_STATUSCHANGED # ide navigation
 		self.pageGrid.inject_update_records('status', entities)
@@ -328,6 +330,19 @@ class Page(entity_page.EntityPage):
 			row = self.data().find_one('id', e['id'])
 			cell = row.get('summary')
 			cell.set_data()
+
+	def setItemStatus(self, colName, entities):
+		qshot.C.MEDIAVIEWER_STATUSCHANGED # ide navigation
+		self.GRID.inject_update_records(colName, entities)
+		for e in entities:
+			row = self.data().find_one('id', e['id'])
+			cell = row.get('summary')
+			cell.set_data()
+	"""
+	def injectValue(self, columnName, entities):
+		import qshot.scratch
+		reload(qshot.scratch)
+		qshot.scratch.Assetfile_injectValue(self, columnName, entities)
 
 	def _on_imgviewer_set_task_value(self, result, **kwargs):
 		self._log.debug('')

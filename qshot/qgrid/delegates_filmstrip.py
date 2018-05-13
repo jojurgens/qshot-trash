@@ -6,7 +6,7 @@ from qshot.qt import QtGui, QtCore, Qt, PIXMAP_THREAD
 from qshot import Path
 import qshot.config as QCONFIG
 import qshot.icons2 as qicons
-from qshot.config_tasks import STATUSES
+from qshot.config_tasks import STATUSES, STEPS3
 import qshot.loggers
 DRAW_FILMSTRIP_DATA = False
 
@@ -664,6 +664,13 @@ if 1:
 	    'rect': QtGui.QColor(0, 0, 0, 80),
 	    'white': QtGui.QColor('white')
 	}
+
+	def _paintStepIcon(self, painter, rowData, x, y, w, h):
+		if rowData['step']:
+			stepIcon = STEPS3._all[rowData['step']]['icon'].QPixmap
+			y_pos = y + h - 15
+			painter.drawPixmap(x, y_pos, 14, 14, stepIcon)
+
 	def _paintGalleryIcons(self, index, data, painter, w, x, y, borderX1, borderY):
 		if not paintWhat(self, 'galleryIcon', w):
 			return
@@ -889,6 +896,10 @@ line('centerImageOffset', kw['centerImageOffset']),
 				         Qt.AlignCenter | Qt.AlignBottom,
 				         text)
 
+		if item._sourceData_['entity_type']=='Assetfile':
+			_paintStepIcon(self, painter, item._sourceData_, x, y, w, h)
+
+
 def paintWhat(self, what, width):
 	MINIMUM_WIDTH = 100
 	if what == 'galleryIcon':
@@ -900,6 +911,10 @@ def paintWhat(self, what, width):
 	if what == 'text' and self.viewType == 'boxView' and width < MINIMUM_WIDTH:
 		return False
 	return True
+
+		if item._sourceData_['entity_type']=='Assetfile':
+			_paintStepIcon(self, painter, item._sourceData_, x, y, w, h)
+
 
 
 ##	def rectum(self, indexAt, event):

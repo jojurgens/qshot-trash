@@ -34,6 +34,17 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.config as QCONFIG
 import qshot.icons2 as qicons2
 
+def Assetfile_injectValue(self, columnName, entities):
+	qshot.C.MEDIAVIEWER_INJECT_VALUE # ide navigation
+	#self.pageGrid.gridUpdater.injectRows(entities)
+	data = dict((x['id'], x[columnName]) for x in entities)
+	self.pageGrid.gridUpdater.injectColumn2017(columnName, data, 'AssetFile injectValue')
+##		for e in entities:
+##			row = self.data().find_one('id', e['id'])
+##			cell = row.get('summary')
+##			cell.set_data()
+
+
 def openFileComand2016(entity, force_external_app=False, rv=False):
 	import os
 	import subprocess

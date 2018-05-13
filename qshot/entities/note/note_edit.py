@@ -152,10 +152,13 @@ class NoteFormController(object):
 
 
 class NoteEditArea(_base_classes._NoteEditArea_base):
+	note_signal = QtCore.Signal(str, dict)
+	signal_saveAnnotations = QtCore.Signal(object, list)
+	signal_deleteAttachment = QtCore.pyqtSignal(list)
+	signal_revertAnnotations = QtCore.pyqtSignal(list)
+
 	_log = register_logger(_LOGNAME+'.NoteEditArea')
 	_nag = _log.nag if note_init.LOTSALOG else lambda *x: x
-
-	note_signal = QtCore.Signal(str, dict)
 
 	def __init__(self, parent, APPX, daddy, config_page):
 		super(NoteEditArea, self).__init__(parent)
@@ -220,7 +223,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		for i in range(5):
 			self._addAttachmentButton(i+1)
 
-		# Set up button menus (menu_status, menu_type,menu_step)
+		# Set up button menus (menu_status, menu_type, menu_step)
 		buttWidget = self.gui.stepStatusTypeButtonsWidget
 		buttWidget._setupButtonMenus(self.config_page['page_type'],
 		                             self.gui.button_status, self.gui.button_type,
@@ -309,41 +312,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			else:
 				state = 'no_entity'
 		vis.set_create_note_mode(self, state, hide_reply_boxes)
-
-
-	def fillStepCombo(self, entity):
-		"""
-		Populate the StepCombo (the one in the CreateNote form, not EditNote) with
-		the steps for current entity. Entity steps are project dependent, so the
-		combo will show different steps depending on entity type and project.
-		"""
-		# TODO: Move to app?
-		if not entity:
-			self.gui.combo_step.clear()
-			return
-		if self.config_page['page_type'] == 'Ticket':
-			return
-
-		projectname, entity_type = entity['projectname'], entity['entity_type']
-		link_type = self.NoteApp.context.get_link_type(entity)
-
-		steps = config_tasks.get_steps3(link_type, projectname)
-##		self._log.important('fillStepCombo: %s/%s steps' % (projectname, link_type))
-		self._log.debug('fillStepCombo: %s' % ','.join([x.code for x in steps]))
-
-		current_combo_value = self.gui.combo_step.get_value()
-		self.gui.combo_step.add_items(steps, 'name', True)
-
-		# Set the combo to step value. This is also done by self.add_note, since
-		# fillStepCombo isn't called when selecting a version/assetfile from subtab
-		if current_combo_value \
-		   and current_combo_value['code'] in [st.code for st in steps]:
-			self.gui.combo_step.set_value(current_combo_value['code'])
-
-
-	signal_saveAnnotations = QtCore.Signal(object, list)
-	signal_deleteAttachment = QtCore.pyqtSignal(list)
-	signal_revertAnnotations = QtCore.pyqtSignal(list)
 
 	def _addVersionButton(self):
 		self._nag('')
@@ -497,7 +465,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		if self.NoteApp.context:
 			return self.NoteApp.context.current_note
 
-
 	def load_replies(self, replies):
 		self._log.debug('')
 
@@ -570,24 +537,13 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self._log.info('')
 		self.set_create_note_mode('create_note', 'NoteEditArea.add_note')
 
-		cntx = self.NoteApp.context
-		# Select the appropiate step in step combo
-		if cntx.entity_type in ('Version', 'Assetfile'):#, 'Task'):
-			combo_steps = [x['code'].lower() for x in self.gui.combo_step.data]
-			if cntx.entity_type=='Assetfile': # Assetfile.type/step
-				step = cntx.entity['type'].lower()
-			elif cntx.entity_type in ('Task', 'Version'):
-				step = cntx.entity['step'].lower()
-			else:
-				step = ''
-
-			if step:
-				if step=='rendertest':
-					# qvisten hack
-					step = 'render'
-				if step not in combo_steps:
-					step = ''
-			self.gui.combo_step.set_value(step)
+##		cntx = self.NoteApp.context
+##		# Select the appropiate step in step combo, if entity is of a type that has steps
+##		if cntx.entity_type in ('Version', 'Assetfile', 'Task'):
+##			step = cntx.entity['step'].lower() if cntx.entity['step'] else ''
+##		else:
+##			step = ''
+##		self.gui.combo_step.set_value(step)
 
 	def add_reply(self):
 		self._log.info('')
@@ -695,14 +651,15 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		TODO: Should use standardized inject method"""
 		self._log.debug('')
 		current_notes = self.DADDY.noteGrid.ENTITY_LIST2
-
+		# bug 2018-05-12 - save was returning context, not new note
+		__oh_bloody_hell = [(x['entity_type'],x['code'],x['id']) for x in self.DADDY.noteGrid.ENTITY_LIST2]
 		for i, note_data in enumerate(current_notes):
 			if note_data['id'] == note.id:
 				current_notes[i] = note.extract()
 				self.NoteApp.context.set_current_note(current_notes[i])
 				break
-		else:
-			raise Exception('Is this ever reached? 2018-01-14')
+			else:
+				raise Exception('Is this ever reached? 2018-01-14')
 
 		self.DADDY.newNoteBox.reset()
 
@@ -765,7 +722,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				                refresh_context = refresh_context,
 				                callback = replySavedCallback if refresh_context else None,
 				                caller = caller)
-
 
 	def cancel_add_reply(self):
 		self._log.debug('Cancel adding reply')

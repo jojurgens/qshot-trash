@@ -288,7 +288,9 @@ def set_(target, new_value, old_value, initiator):
 	# TODO: Why is set_() called on these? They alread have no_events=True
 	if key in ('created_by', 'created_at', 'created_by_str', 'id',
 	           'updated_by', 'updated_by_str', 'updated_at', 'retired'):
-		qshot.RAISE_HELL('auditing attributes')
+		#qshot.RAISE_HELL('auditing attributes')
+		log.warn('Trying to create event on auditing column %s' % key)
+		return
 
 	# Skip certain default values when creating new EvbentLog records
 	# TODO: Isn't this reduntant - info=no_events:true

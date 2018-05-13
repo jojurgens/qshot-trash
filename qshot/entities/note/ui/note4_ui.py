@@ -139,7 +139,7 @@ class Ui_Form(object):
 		self._label_step.setObjectName(_fromUtf8("_label_step"))
 		self.horizontalLayout_2.addWidget(self._label_step)
 
-		self.combo_step = EntityCombo(self._row2_saveCancel_createNote)
+		self.combo_step = NoteStepCombo(self._row2_saveCancel_createNote)
 		self.combo_step.setMinimumSize(QtCore.QSize(69, 0))
 		self.combo_step.setMaximumSize(QtCore.QSize(69, 16777215))
 		self.combo_step.setFocusPolicy(QtCore.Qt.NoFocus)
@@ -946,7 +946,7 @@ class Ui_Form(object):
 		self.xx_label_dirty.setText(_translate("Form", "dirty", None))
 
 from qshot.entities.note.note_widgets import AutoSizeTextEdit, DroppableFrame, NoteSubjectLineEdit, StepStatusTypeButtons, _NoteButton, _NoteLabel, _NoteRadioButton, _NoteScrollArea, _NoteWidget
-from qshot.gui.widgets import EntityCombo
+from qshot.entities.note.note_widgets import NoteStepCombo
 import qshot.ui.icons.qrc
 
 if __name__ == "__main__":

@@ -7,7 +7,7 @@ DEFAULT_IGNORE = {
         'shot_steps': ['animatic', 'editorial'],
         },
     'kutoppen': {
-        'Shot': ['q074.5', 'q301.0', 'q501.0', 'q502.0', 'q901.0'],
+        'Shot': [],
         'shot_steps': ['animatic', 'editorial'],
         },
 }

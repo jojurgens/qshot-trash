@@ -187,6 +187,50 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid_entities.grid
 		import qshot._compat.qgrid_compat as compat
 		compat.setColumnColors(self)
 
+# this belongs somewhere else in 3.0:
+import qshot.lib.helpers as h
+import qshot.ui.icons.qrc
+def SummaryCell_setDATA(self):
+	#def tr(k, v):
+	#	return '<tr><td><b>%s:</b></td><td>%s</td></tr>' % (k, v)
+	data = self._rowSourceData.copy()
+	data.update({'date':'?', 'ext': '?', 'age': '?'})
+	if data['file_modified']:
+		data['date'] = str(data['file_modified']).split(' ')[0]
+	data['age'] = h.time_ago(data['file_modified'])
+	if data['path_origin']:
+		data['ext']  = data['path_origin'].split('.')[-1]
+	elif data['path']:
+		data['ext']  = data['path'].split('.')[-1]
+
+	data['f'] = '<b><font color=#999999>'
+	data['ff'] = '<font></b>'
+	text = ' '
+	if data['status']:
+		text = ' <img src=":/status/{status}"> '.format(**data)
+	text += '<b><font color="lightBlue">%s<font></b><br>' % data['name']
+	if data['version']:
+		text += '{f}Version:{ff} {version}<br>'.format(**data)
+	if data['step']:
+		data['Step'] = data['step'].capitalize()
+	if data['step'] and data['type']:
+		if  data['type'].lower()==data['step'].lower():
+			text += '{f}Step/Type:{ff} <img src=":/step/{step}">{Step}<br>'.format(**data)
+		else:
+			text += ('{f}Step:{ff} <img src=":/step/{step}"> {Step} '
+			         '{f}Type:{ff} {type}<br>').format(**data)
+	elif data['step']:
+		text += '{f}Step:{ff} <img src=":/step/{step}"> {Step} <br>'.format(**data)
+	elif data['type']:
+		text += '{f}Type:{ff} {type}<br>'.format(**data)
+
+	text += ('{f}Date:{ff} {date} ({age})<br>'
+	         '{f}Added By:{ff} {created_by_str}<br>').format(**data)
+	self.value = data['code']
+	self.value_display = text
+	self.value_sort = '{type}{name}'.format(**data)
+	return text
+
 
 # slate: A056 take: C016 date: 160331 R10R
 # A056C016_160331_R10R

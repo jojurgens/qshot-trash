@@ -40,11 +40,20 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.__debug('')
 		self.addSeparator()
 		filetype = Path(self.first.sourcedata['path']).filetype
+		entities = self.selectedEntities()
 
 		self.status_menu = QtGui.QMenu(self)
 		self.status_menu.setTitle('Set Image Status')
 		self.status_menu.setIcon(qicons.shotgun.Task.getQIcon())
 		self.addMenu(self.status_menu)
+
+		statuses = [x[0] for x in config_tasks.GALLERY_STATUSES._statuses]
+		for status in statuses:
+			status = config_tasks.STATUSES[status]
+			qth.makeAction(self.status_menu, status.name,
+				           lambda x, t=status: saveAndUpdate(self, 'status', t),
+				           status.icon)
+        # ---------------------------------------------------------------------
 
 		self.taskStatus_menu = TaskStatusMenu(self, self.first.sourcedata)
 		self.taskStatus_menu.signal_set_task_value.connect(
@@ -52,25 +61,27 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.taskStatus_menu.setTitle('Set Task Status')
 		self.taskStatus_menu.setIcon(qicons.shotgun.Task.getQIcon())
 		self.addMenu(self.taskStatus_menu)
+        # ---------------------------------------------------------------------
 
-		#statuses = ('rev', 'view', 'vwd', 'apr', 'rej', 'ign')
-		statuses = [x[0] for x in config_tasks.GALLERY_STATUSES._statuses]
-		for status in statuses:
-			status = config_tasks.STATUSES[status]
-			qth.makeAction(self.status_menu, status.name,
-				           lambda x, t=status: set_status(self, t),
-				           status.icon)
-
-		projectname = self.selectedEntities()[0]['project']['code']
-		self.type_menu = assetfile_types.TypeMenu(self, projectname)
+		self.type_menu = assetfile_types.TypeMenu(self, entities[0]['projectname'])
 
 		self.type_menu.signal_typemenu_set_type.connect(
-		                                        lambda typ: set_type(self, typ))
+		                                lambda v: saveAndUpdate(self, 'type', v))
 
 
 		self.type_menu.setTitle('Set Type')
 		self.type_menu.setIcon(qicons.view.category.getQIcon())
 		self.addMenu(self.type_menu)
+        # ---------------------------------------------------------------------
+
+		self.step_menu = assetfile_types.GalleryStepMenu(self, entities)
+		self.step_menu.signal_entitymenu_changed.connect(
+		                                lambda v: saveAndUpdate(self, 'step', v))
+
+		self.step_menu.setTitle('Set Step')
+		self.step_menu.setIcon(qicons.tasks.task.getQIcon())
+		self.addMenu(self.step_menu)
+        # ---------------------------------------------------------------------
 
 
 		self.makeAction("Show as Image Sequence",
@@ -308,26 +319,9 @@ def get_db_entities_from_selection(self):
 	entities = Assetfile.find(Assetfile.id.in_(ids))
 	return entities
 
-def __jhgkhjgkh(self):
-	"""Some hack for copying... something. Can't remember what it's for"""
-##	for x in self.entities():
-##		f = Path(x['path'])
-##		target = Path(r'C:\qvisten_pipeline\so2gale', str(x['type']))
-##		if f.exists() and not target.exists():
-##			try:
-##				f.copy_to(target)
-##			except:
-##				pass
-##		else:
-##			f=Path(x['path_origin'])
-##			if f.exists() and  not target.exists() and f.size_kb() < 32000:
-##				try:
-##					f.copy_to(target)
-##				except:
-##					pass
 
 # 2.7
-def __remove_entry(self): pass
+##def __remove_entry(self): pass
 ##	debug('')
 ##	view = self.parent()
 ##	ids = [row.sourcedata['id'] for row in self.selected]
@@ -349,23 +343,15 @@ def __remove_entry(self): pass
 ##		self.signal__reload_data.emit()
 
 
-def set_type(self, typ):
-	debug(typ)
-	entities = get_db_entities_from_selection(self)
-	for ent in entities:
-		ent.type = typ
-	ent.commit()
-	self.signal__reload_data.emit()
-
-def set_status(self, status):
-	debug(status)
+def saveAndUpdate(self, columnName, value):
+	debug('Set %s to %s' % (columnName, value))
 	entities = get_db_entities_from_selection(self)
 	if entities:
 		for ent in entities:
-			ent.status = status.code
+			ent[columnName] = value
 		ent.commit()
 
 		entities = [x.extract() for x in entities] # not here
-		self.signal_command.emit(C.MEDIAVIEWER_STATUSCHANGED,
-		                         {'entities': entities,
-		                          'status': status})
+		self.signal_command.emit(C.MEDIAVIEWER_INJECT_VALUE,
+			                     {'entities': entities,
+			                      'columnName': columnName})

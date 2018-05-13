@@ -1,5 +1,5 @@
 import qshot.loggers as _loggers
-LOTSALOG = _loggers.LOGLEVEL <= _loggers._LEVELS['NAG']
+LOTSALOG = True#_loggers.LOGLEVEL <= _loggers._LEVELS['NAG']
 
 LOTSALOG_AND_THEN_SOME = False
 SUBJECT_MAX_LENGTH = 40
@@ -10,11 +10,14 @@ DISABLE_FORM_ON_CLOSED_NOTES = False
 DISABLE_FORM_ON_INACTIVE_PROJECTS = False
 SHOW_PENCIL_ICON = False
 
+REFRESH_CONTEXT_REFACTOR_1 = 1
+REFRESH_CONTEXT_REFACTOR_2 = False
+
 import qshot as _qshot
 from qshot import Path as _Path
 
 def get_logname(path):
-	return 'notes.' +  _Path(path).stem
+	return 'qshot.NOTE.' +  _Path(path).stem
 
 
 # -----------------------------------------------------------------------------

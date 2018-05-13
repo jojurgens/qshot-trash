@@ -1947,7 +1947,8 @@ class Stat(object):
 			datestr = datetime.datetime.now().strftime(format)
 		else:
 			modified = (Path(date_of).modified().datetime
-				                    if date_of else self.modified().datetime)
+			            if date_of else self.modified().datetime)
+
 			datestr = modified.strftime(format)
 		new_name =  self.splitext()[0] + separator + datestr + self.ext
 		return self.__class__(self.parent, new_name)

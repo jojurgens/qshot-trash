@@ -433,6 +433,7 @@ class _Constants:
 	# to have absolutely NO consistency until I've decided what I prefer!
 	#  Wohho. Good thing Cedric didn't take the job!
 	MEDIAVIEWER_STATUSCHANGED = 'status_changed'
+	MEDIAVIEWER_INJECT_VALUE = 'inject_value'
 
 	# commands
 	CMD_SHOW_LOGWINDOW = 'show_logwindow'

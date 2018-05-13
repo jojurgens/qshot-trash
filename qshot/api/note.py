@@ -666,6 +666,22 @@ def find_notes_by_linked_entity(link_type,
 	if isinstance(parent_entity, (int,long)):
 		raise TypeError('parent_entity is int')
 
+	# note branch 2018-05-13
+	"""
+	if link_type == 'Task':
+		# fottland request 2014-09-18
+		# Here we're assuming that `linked_entity` has been set on the task.
+		# This is usually done by `reader2.find_tasks_new()`, but of course
+		# there's no guarantee that that's the case, so...
+		try:
+			link_type = parent_entity['linked_entity']['entity_type']
+			linked_id = parent_entity['linked_entity']['id']
+		except KeyError:
+			# We should do it like this always, but no time to test if it works
+			# in all scenarios at this point
+			link_type = parent_entity['link_type']
+			linked_id = parent_entity[link_type.lower()+'_id']
+	"""
 	if link_type == 'Task':
 		# fottland request 2014-09-18
 		link_type, linked_id = api_task.get_linked_entity(parent_entity)

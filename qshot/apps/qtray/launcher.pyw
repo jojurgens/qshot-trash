@@ -21,6 +21,7 @@ from qshot.qt.widgets.separator import Separator
 import qshot.qt.qthelpers as qth
 from qshot import Path
 import qshot.apps.qtray.stuff as stuff
+import qshot.apps.qtray.launcher_config as cnf
 
 if os.getenv('USERNAME', os.getenv('USER')) in ('frode','raymond','jo'):
 	# Maya beta/Qshot 3
@@ -40,156 +41,10 @@ else:
 	class _base(QtGui.QMainWindow):#, ui.Ui_MainWindow):
 		pass
 
-if os.path.exists('c:/python27/qvisten_pythons/qshot.exe'):
-	PY_QSHOT = 'c:/python27/qvisten_pythons/qshot.exe'
-else:
-	PY_QSHOT = 'c:/python27/qvisten_pythons/pythonw.exe'
 
-QSHOT = qshot.ROOT
-OMNIBAR = False
-NUKE_BAT = r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE.bat'
-NUKE3 = True
-MAYA_LAUNCHSCRIPT_FOLDER = r"S:\pipeline\qscripts\studio\studio-dev\launchers"
-
-PROGRAMS  = {
-    'nuke_versions': ['Nuke 9', 'NukeX 9', 'NukeX 9 Assist',
-                      'Nuke 9 (no scripts/plugins)',
-                      '-',
-                      'Nuke 10', 'NukeX 10', 'NukeX 10 Assist',
-                      'Nuke 10 (no scripts/plugins)',
-                      '-',
-                      'Nuke 11', 'NukeX 11', 'NukeX 11 Assist',
-                      'Nuke 11 (no scripts/plugins)',
-                      '-',
-                      'Nuke Studio',
-                      'HieroPlayer'],
-    'nuke_default': 'Nuke 10',
-    'nuke': {
-        'Nuke 9':  {
-            'icon': qicons.logos.nuke9,
-            'execute': NUKE_BAT + ' nuke9'},
-
-        'NukeX 9': {
-            'icon': qicons.logos.nukeX9,
-            'execute': NUKE_BAT + ' nuke9 --nukex'},
-
-        'NukeX 9 Assist': {
-            'buttonLabel': 'Assist 9',
-            'icon': qicons.logos.nuke9,
-            'execute': NUKE_BAT + ' nuke9 --nukeassist'},
-
-        'Nuke 9 (no scripts/plugins)': {
-            'buttonLabel': 'N Default',
-            'icon': qicons.logos.nuke9grey,
-            'execute': NUKE_BAT + ' nuke9 --safe -V'},
-
-        'Nuke 10':  {
-            'icon': qicons.logos.nuke9,
-            'execute': NUKE_BAT + ' nuke10'},
-
-        'NukeX 10': {
-            'icon': qicons.logos.nukeX9,
-            'execute': NUKE_BAT + ' nuke10 --nukex'},
-
-        'NukeX 10 Assist': {
-            'buttonLabel': 'Assist 10',
-            'icon': qicons.logos.nuke9,
-            'execute': NUKE_BAT + ' nuke10 --nukeassist'},
-
-        'Nuke 10 (no scripts/plugins)': {
-            'buttonLabel': 'N Default',
-            'icon': qicons.logos.nuke9grey,
-            'execute': NUKE_BAT + ' nuke10 --safe -V'},
-
-        'Nuke Studio': {
-            'buttonLabel': 'N Studio',
-            'icon': qicons.logos.nukeStudio,
-            'execute': NUKE_BAT + ' nuke10 --studio'},
-
-        'HieroPlayer': {
-            'buttonLabel': 'Hiero Pl',
-            'icon': qicons.logos.hiero,
-            'execute': NUKE_BAT + ' nuke10 --player'},
-
-        'Nuke 11':  {
-            'icon': qicons.logos.nuke7,
-            'execute': NUKE_BAT + ' nuke11beta'},
-
-        'NukeX 11': {
-            'icon': qicons.logos.nukeX7,
-            'execute': NUKE_BAT + ' nuke11beta --nukex'},
-
-        'NukeX 11 Assist': {
-            'buttonLabel': 'Assist 11',
-            'icon': qicons.logos.nuke7,
-            'execute': NUKE_BAT + ' nuke11beta --nukeassist'},
-
-        'Nuke 11 (no scripts/plugins)': {
-            'buttonLabel': 'N Default',
-            'icon': qicons.logos.nuke9grey,
-            'execute': NUKE_BAT + ' nuke11beta --safe -V'},
-
-      },
-    'houdini': {
-        'Houdini 15.0 Elias': {
-            'buttonLabel': 'Hou 15.0',
-            'icon': qicons.logos.houdini,
-            'execute': r"N:\elias\houdini_15.0_elias.bat"},
-        'Houdini 15.5 Elias': {
-            'buttonLabel': 'Hou 15.5',
-            'icon': qicons.logos.houdini,
-            'execute': r"N:\elias\houdini_15.0_elias.bat"}},
-    'houdini_versions': ['Houdini 15.0 Elias', 'Houdini 15.5 Elias'],
-
-
-    'qshot': {
-        'Qshot':        [qicons.film.clapper_blue,
-                        r'%s\qshot_main.pyw' % qshot.ROOT_PACKAGE],
-        'Qshot Debug':  [qicons.icons.command_prompt_16,
-                         r'%s\gui\main.py log' % qshot.ROOT],
-        'Qshot 2.7':   [qicons.film.clapper_red,
-                         r'C:\qvisten_pipeline\qshot_testing\qshot-2.7\qshot_main.pyw'],
-        'Qshot Previous Version':  [qicons.film.clapper_green,
-                                    r"S:\pipeline\qscripts\deploy\qshot_2_6_10\qshot_main.pyw"],
-        'Qshot Dev':    [qicons.icons.firebug_16,
-                         r'c:\qvisten_pipeline\qshot-dev\qshot_main.pyw'],
-        },
-
-    'qshot_menuItems': ['Qshot', '-', 'Qshot Debug', '-', 'Qshot 2.7', 'Qshot Previous Version'],
-
-    #'maya': dict((name, [qicons.logos.maya, path]) for name,path in MAYA_VERSIONS),
-
-    'qube': {
-        'WranglerView': [qicons.logos.qube,
-                         'sldslklskd'],
-        'ArtistView': [qicons.logos.qube_artistview,
-                       'sldslklskd'],
-        },
-
-    'web': {
-        'qWiki':      [qicons.logos.google_sites_16,
-                       'https://sites.google.com/a/qvisten.no/qwiki/'],
-        'Install':    [qicons.actions.install,
-                       'http://install.qvisten.no/'],
-        'Licenses':   [qicons.icons.info_12,
-                       'http://license_usage.qvisten.no/'],
-        'Kutoppen Wiki': [qicons.qvisten.kutoppen,
-                          'https://sites.google.com/a/qvisten.no/kutoppen-wiki/home?pli=1'],
-        'Elias Wiki': [qicons.qvisten.elias,
-                       'https://sites.google.com/a/qvisten.no/elias-wiki/'],
-        'Rv Docs': [qicons.apps.rv,
-                    'http://www.tweaksoftware.com/static/documentation/rv/current/html/rv_manual.html'],
-        'Qube Docs': [qicons.apps.qube,
-                    'http://docs.pipelinefx.com/display/QUBE/Qube%21+Documentation'],
-        'Tripletex': [qicons.logos.tripletex,
-                    'https://www.tripletex.no/']
-    },
-    'webpages': ['qWiki','Install','Licenses','Kutoppen Wiki','Elias Wiki','-','Tripletex']
-}
-
-if Path('c:/qvisten_pipeline/qshot-dev').exists()\
-   and qshot.USERNAME in ('jo','joju'):
-	PROGRAMS['qshot_menuItems'].insert(2, 'Qshot Dev')
+##if Path('c:/qvisten_pipeline/qshot-dev').exists()\
+##   and qshot.USERNAME in ('jo','joju'):
+##	cnf.PROGRAMS['qshot_menuItems'].insert(2, 'Qshot Dev')
 
 class QLaunch(_base):
 	_buttons_with_click_command=('qshot','qwiki', 'maya', 'nuke', 'houdini')
@@ -230,7 +85,7 @@ class QLaunch(_base):
 			self.mayaLaunchMenu = MayaLaunchMenu(self)
 			self.gui.b_mayabeta.setMenu(self.mayaLaunchMenu)
 
-		self.config = PROGRAMS
+		self.config = cnf.PROGRAMS
 
 		settings = QtCore.QSettings('qscripts', 'qtray')
 		self.versions = {
@@ -263,8 +118,8 @@ class QLaunch(_base):
 		self.gui.centralwidget.layout().setContentsMargins(0,0,0,0)
 		self.gui.widget_2.setContentsMargins(10,10,10,10)
 
-		if OMNIBAR:
-			self._setup_omnibar()
+##		if OMNIBAR:
+##			self._setup_omnibar()
 		self._setup_app_buttons()
 		if hasattr(self.gui, 'b_tearoff'):
 			self.gui.b_tearoff.clicked.connect(self.tearoff)
@@ -307,7 +162,9 @@ class QLaunch(_base):
 			if version not in self.config['qshot']:
 				continue
 			icon, path = self.config['qshot'][version]
-			if Path(path.split(' ')[0]).exists():
+			if callable(path):
+				action = qth.makeAction(self.menu_qshot, version, callback=path, icon=icon)
+			elif Path(path.split(' ')[0]).exists():
 				if i == 0:
 					action = qth.makeAction(self.menu_qshot, 'Qshot (default)')
 				else:
@@ -316,6 +173,7 @@ class QLaunch(_base):
 				action.triggered[bool].connect(lambda x, v=version: \
 					                           self.set_app_version('qshot', v, True))
 				action.setIcon(icon.QIcon)
+
 		self.set_app_version('qshot', self.versions['qshot'])
 		self.gui.l_qshot.setMenu(self.menu_qshot)
 
@@ -417,11 +275,11 @@ class QLaunch(_base):
 				self.hide()
 		self.menu_web = QtGui.QMenu(self)
 		self.gui.l_qwiki.setMenu(self.menu_web)
-		for thing in PROGRAMS['webpages']:
+		for thing in cnf.PROGRAMS['webpages']:
 			if thing=='-':
 				self.menu_web.addSeparator()
 			else:
-				icon, path = PROGRAMS['web'][thing]
+				icon, path = cnf.PROGRAMS['web'][thing]
 				action = qth.makeAction(self.menu_web, thing, icon=icon)
 				action.triggered.connect(lambda x, t=path: opentab(t))
 
@@ -505,7 +363,7 @@ class QLaunch(_base):
 			self._launch_qshot()
 		elif what=='qwiki':
 			os.system(r'"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" %s'\
-			          % PROGRAMS['web']['qWiki'][1])
+			          % cnf.PROGRAMS['web']['qWiki'][1])
 		elif what=='maya':
 			version = self.versions['maya']
 			mayas = dict((name, path)
@@ -564,18 +422,18 @@ class QLaunch(_base):
 			self.showMinimized()
 			e.ignore()
 
-	def _setup_omnibar(self):
-		import qshot.qt.omnibar.omnibar_shots as omnibar
-		loader1 = omnibar.DataLoader(additional_columns=['project_id'])
-		self.omnibar = omnibar.ShotOmnibar(self, loader1, autoClose=False)
-		self.omnibar.setMinimumHeight(25)
-		self.omnibar.somethingSelected.connect(self._on_shot_selected)
-		#omnibar_widget.setupCompletion(loader1)
-		self.gui.widget_2.layout().insertWidget(1, self.omnibar)
-		self.gui.widget_2.layout().insertWidget(2, Separator())
-##		else:
-##			for x in ('l_select_shot', 'b_open_in_qshot', 'b_open_folder', 'b_play_shot', 'b_play_sequence'):
-##				getattr(self, x).hide()
+##	def _setup_omnibar(self):
+##		import qshot.qt.omnibar.omnibar_shots as omnibar
+##		loader1 = omnibar.DataLoader(additional_columns=['project_id'])
+##		self.omnibar = omnibar.ShotOmnibar(self, loader1, autoClose=False)
+##		self.omnibar.setMinimumHeight(25)
+##		self.omnibar.somethingSelected.connect(self._on_shot_selected)
+##		#omnibar_widget.setupCompletion(loader1)
+##		self.gui.widget_2.layout().insertWidget(1, self.omnibar)
+##		self.gui.widget_2.layout().insertWidget(2, Separator())
+####		else:
+####			for x in ('l_select_shot', 'b_open_in_qshot', 'b_open_folder', 'b_play_shot', 'b_play_sequence'):
+####				getattr(self, x).hide()
 
 
 	def _on_shot_selected(self, shot):
@@ -661,10 +519,10 @@ class MayaLaunchMenu(QtGui.QMenu):
 		import qshot.qt.qthelpers as qth
 
 		qth.makeAction(self, 'QBoot...',
-		               lambda: os.startfile(r"S:\pipeline\qscripts\studio\studio-dev\qboot.pyw"),
+		               lambda: os.startfile(cnf.QBOOT_PATH),
 		               qicons.Icon(r"S:\pipeline\qscripts\studio\studio-dev\studio\qboot\ui\if_command_prompt_98682.png"))
 
-		scriptdir = Path(MAYA_LAUNCHSCRIPT_FOLDER)
+		scriptdir = Path(cnf.MAYA_LAUNCHSCRIPT_FOLDER)
 		if not scriptdir.exists():
 			return
 		self.addSeparator()
@@ -716,7 +574,7 @@ class ToolsMenu(QtGui.QMenu):
 
 ##		self.addSeparator()
 ##		qth.makeAction(self, 'Qube Statistics',
-##		               lambda *x: os.startfile(QSHOT + "/scripts/_START_JUPYTER.py"),
+##		               lambda *x: os.startfile(qshot.ROOT + "/scripts/_START_JUPYTER.py"),
 ##		               icon=qicons.logos.qube)
 ##		self.addSeparator()
 
@@ -789,12 +647,9 @@ class MayaMenu(QtGui.QMenu):
 
 
 def _get_maya_versions():
-	studiodir = r'S:\pipeline\qscripts\studio\studio_1.0\studio'
-	if 'qshot-dev' in __file__:
-		studiodir = r'S:\pipeline\qscripts\studio\studio-dev\studio'
 	import imp
 	x = imp.load_module('qtray_maya_versions',
-                        *imp.find_module('qtray_maya_versions', [studiodir]))
+                        *imp.find_module('qtray_maya_versions', [cnf.STUDIO_DIR]))
 	return x.MAYA_VERSIONS
 
 def main(cx_freeze=False):

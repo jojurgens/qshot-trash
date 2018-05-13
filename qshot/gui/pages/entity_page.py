@@ -972,6 +972,7 @@ class EntityPage(object):
 				                               ttm())
 
 	def afterGridSelectionChangedSlot(self, gridSelectionData):
+		self._log.info('_after_grid_selection_changed_DATA start')
 		data = gridSelectionData
 		rows = data['selectedRowsData']
 		if hasattr(self, '_afterGridSelectionChangedSlot'):
