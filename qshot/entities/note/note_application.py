@@ -51,6 +51,7 @@ class NoteContext(_qshot_core.Context):
 		self._notes = None
 		self._open_notes   = None
 		self._closed_notes = None
+		assert current_note is None
 		self.current_note = None
 		self._force_include_notes = force_include_notes
 		self.app = app
@@ -59,8 +60,8 @@ class NoteContext(_qshot_core.Context):
 	def __repr__(self):
 		note_ids = [n['id'] for n in self.notes]
 		currr = self.current_note['id'] if self.current_note else None
-		text = "<%s(%s)> # %s notes (%s)" \
-		    % (self.__class__.__name__, self._ID['entity'], len(note_ids), currr)
+		text = "<%s(%s), # %s notes (%s) at %s>" \
+		    % (self.__class__.__name__, self._ID['entity'], len(note_ids), currr, hex(id(self)))
 		return text
 
 	def get_notes(self, closed=False):
@@ -94,7 +95,7 @@ class NoteContext(_qshot_core.Context):
 		else:
 			if note and note['id'] not in [n['id'] for n in self.notes]:
 				raise qshot.ArgumentError('Note %i is not among the currently loaded notes' % note['id'])
-		self._log.info('set_current_note %s' % self._note_text(note))
+		self._log.debug('set_current_note %s' % self._note_text(note))
 		self.current_note = note
 		return note
 
@@ -153,7 +154,7 @@ class NoteApplication(_qshot_core.Application):
 		else:
 			self.signals = None
 
-	def set_context(self, entity, force_include_notes = None):
+	def set_context(self, entity, force_include_notes=None, current_note=None):
 ##		if 'ID' not in entity:
 ##			entity['ID'] = {'code': entity.get('code'),
 ##			                'id': entity.get('id'),
@@ -163,6 +164,19 @@ class NoteApplication(_qshot_core.Application):
 		if not entity:
 			self.context = None
 			return
+        # ---------------------------------------------------------------------
+		# Dirty hack to ensure we got required data on entity. Not needed in gui
+		# mode, but we do need it when running app standalone
+		try:
+			for k in ('code','id','projectname','project'):
+				entity[k]
+		except:
+			from qshot.api._base import resolve_one_entity
+			entity = resolve_one_entity(entity['entity_type'], entity)
+			entity = entity.extract()
+
+		# Quick hack. ID, HASH and STR are set in  a lot of different places.
+		# We'll standardize this in Qshot 3 (2018-05-12)
 		if '_STR' not in entity:
 			x = {'code': entity.get('code'),
 				 'id': entity.get('id'),
@@ -170,6 +184,8 @@ class NoteApplication(_qshot_core.Application):
 				 'type': entity.get('entity_type')}
 			entity['_STR'] = '<{type} {projectname}/{code}>'.format(**x)
 		self._log.info(u'App set_context: %s' % entity['_STR'])
+
+        # ---------------------------------------------------------------------
 
 		self.context = NoteContext(entity, app=self,
 		                           force_include_notes=force_include_notes)

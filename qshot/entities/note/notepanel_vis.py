@@ -157,6 +157,7 @@ if 1:
 		else:
 			self.gui.combo_state.setStyleSheet('color:grey')
 		self.STATE = state
+		#self.gui._row2_saveCancel_createNote.show()
 
 # state - just an experiment
 """

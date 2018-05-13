@@ -952,7 +952,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 	def _after_grid_selection_changed_DATA(self, view, rows,
 	                                       thisSuckerIsCalledByDetailsTab=None):
-		self.__log.debug('_after_grid_selection_changed_DATA start')
+		self.__log.info('_after_grid_selection_changed_DATA start')
 		#if thisSuckerIsCalledByDetailsTab is None:
 		#	# I have no idea how this ugly old argument was supposed to be passed,
 		#	# but it compleyely broke stuff in Qshot 2.6.9

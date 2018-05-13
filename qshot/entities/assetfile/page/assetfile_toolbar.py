@@ -58,15 +58,11 @@ class ToolBar(tb3.ToolBar):
 
 		self._add_entity_type_combo()
 		self._add_type_combo()
+		self._add_step_combo()
 		self._add_status_combo()
 		self._add_seq_shot_combos()
 		self._add_date_search()
 		self._add_text_search()
-
-		self.mainLayout.addWidget(QtGui.QLabel('  Status:  '))
-		self.mainLayout.addWidget(self.status_combo)
-		self.mainLayout.addWidget(QtGui.QLabel('   '))
-		#self.mainLayout.addWidget(self.show_latest_version)
 
 		self.mainLayout.addWidget(self.seqShotFrame)
 
@@ -104,10 +100,10 @@ class ToolBar(tb3.ToolBar):
 		self.filter_type.view().setMinimumHeight(100)
 		self.filter_type.signal_combo_changed.connect(self._emit_filters_changed)
 		self.mainLayout.addWidget(self.filter_type)
-		self.mainLayout.addWidget(QtGui.QLabel('  '))
 
 
 	def _add_status_combo(self):
+		self.mainLayout.addWidget(QtGui.QLabel('  Status:  '))
 		statuses = config_tasks.GALLERY_STATUSES.statuses()
 		self.status_combo = GalleryStatusCombo(self, statuses)
 		def setComboWidth():
@@ -124,6 +120,9 @@ class ToolBar(tb3.ToolBar):
 		self.status_combo.setFixedWidth(50)
 		self.status_combo.view().setMinimumWidth(100)
 		self.status_combo.view().setMinimumHeight(100)
+		self.mainLayout.addWidget(self.status_combo)
+
+		#self.status_combo2.finishedEditing.connect(self._emit_filters_changed)
 
 	def _add_step_combo(self):
 		self.mainLayout.addWidget(QtGui.QLabel('  Step:  '))
@@ -176,7 +175,6 @@ class ToolBar(tb3.ToolBar):
 			layout.addWidget(widget)
 			widget.hide()
 
-
 	def _add_date_search(self):
 		self.date_added_checkbox = QtGui.QCheckBox('')
 		self.date_added_edit = DateEdit(self, self.date_added_checkbox)
@@ -186,7 +184,6 @@ class ToolBar(tb3.ToolBar):
 		self.date_added_checkbox.setStatusTip('Date Added')
 		self.date_added_edit.setToolTip('Date Added')
 		self.date_added_edit.setStatusTip('Date Added')
-
 
 	def _add_text_search(self):
 		self.text_search_path = FunkyLineEdit(self)
@@ -229,7 +226,6 @@ class ToolBar(tb3.ToolBar):
 
 	def get_filters(self, caller='?'):
 		type = self.filter_type.get_value()
-		status = self.status_combo.getCheckedData()
 		if type:
 			type = type['name']
 			type = type.split(' ')
@@ -238,8 +234,14 @@ class ToolBar(tb3.ToolBar):
 			type = self.filter_type.FUCK_THIS_SHIT_HAAAAAAAAAAAAAAAAAKK
 			del(self.filter_type.FUCK_THIS_SHIT_HAAAAAAAAAAAAAAAAAKK)
 
+		status = self.status_combo.getCheckedData()
 		if status:
 			status = [x['code'] for x in status]
+
+		steps = self.step_combo.getCheckedData()
+		if steps:
+			steps = [x['code'] for x in steps]
+
 		date_added = None
 		if self.date_added_checkbox.isChecked():
 			date_added = self.date_added_edit.date().toPyDate()

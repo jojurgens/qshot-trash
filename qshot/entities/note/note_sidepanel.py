@@ -412,7 +412,7 @@ class NoteWidget(note_widgets._NoteWidget):
 
 	def _onGridSelectionChanged(self, view, rows):
 		if hasattr(self, 'loadingGrid_blockSignals'):
-			self._log.warn('_onGridSelectionChanged - loadingGrid_blockSignals')
+			self._log.debug('_onGridSelectionChanged - loadingGrid_blockSignals')
 			return
 
 		if not rows:

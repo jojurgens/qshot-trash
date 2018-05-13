@@ -15,6 +15,7 @@ import qshot.entities.movie.page.movie_widgets as movie_widgets
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 
+SHOW_DEBUG_LOG_WIDGET = False
 
 class RightPane(QtGui.QWidget):
 	log = loggers.register_logger(_LOGNAME+'.RightPane')
@@ -34,7 +35,8 @@ class RightPane(QtGui.QWidget):
 		self._shown = False
 		self._paneConfig = paneConfig
 
-		self.logWidget = _LogWidget(self)
+		if SHOW_DEBUG_LOG_WIDGET:
+			self.logWidget = _LogWidget(self)
 
 		if page.page_type in ('Candidate', 'Render'):
 			self.mediaPanel = None
@@ -77,12 +79,12 @@ class RightPane(QtGui.QWidget):
 			self.notePanel.setContentsMargins(0, 5, 0, 0)# ltrb
 		print 'BUILT RIGHT PANE IN', round(time.time()-tm, 3)
 
-		if self.logWidget:
+		if SHOW_DEBUG_LOG_WIDGET:
 			self.splitter.addWidget(self.logWidget)
 
 
 	def setContext(self, context, force=False):
-		self.log.info('')
+		self.log.debug('')
 
 		if context is None:
 			return
@@ -172,7 +174,7 @@ class RightPane(QtGui.QWidget):
 		mediaPanel = vlc.PlayerWithFilmstrip(self, self.app18, embedded=True)
 		if hasattr(self, 'splitter'):
 			self.splitter.insertWidget(0, self.mediaPanel)
-		if self.logWidget:
+		if SHOW_DEBUG_LOG_WIDGET and self.logWidget:
 			mediaPanel.somethingHappened.connect(self.logWidget.update)
 		return mediaPanel
 
