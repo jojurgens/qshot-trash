@@ -587,7 +587,7 @@ class Controller(QtCore.QObject):
 				currentGrouping.append(thing)
 			else:
 				currentGrouping[level] = thing
-			self.setGroupingNEW(currentGrouping)
+			self.setGroupingNEW(currentGrouping, caller='_setMultiGrouping')
 
 		else:
 			newGroupConfig = []

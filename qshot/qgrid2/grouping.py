@@ -230,11 +230,11 @@ class GroupingControl(QtGui.QWidget):
 	                          QtGui.QSizePolicy.Expanding))
 
 	def setGrouping(self, level, colname):
-		LOG.debug('level, colname:' % (level, colname))
+		LOG.debug('level/colname: %s/%s' % (level, colname))
 		self._grid._setMultiGrouping(level, colname)
 
 	def removeGroup(self, level):
-		LOG.debug('level:' % level)
+		LOG.debug('level: %s' % level)
 		# very hacky
 		conf = self._grid.grouping2018.groupConf18
 		conf.pop(level)

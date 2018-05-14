@@ -16,7 +16,6 @@ GLOBAL_LEVEL = NOTICE
 
 _NULLHANDLER = logging.NullHandler
 _FORMATTING_TEMPLATE = '%(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s'# (%(levelname)s)
-EXCUDE_PREFIXES = ['qshot.qgrid']
 DISABLED_LEVELS = []
 
 
@@ -71,9 +70,9 @@ class QshotLogger(logging.getLoggerClass()):
 	def notice(self, msg, *args, **kwargs):
 		if NOTICE < QSHOT_LOGGER.level: # and NOTICE < GLOBAL_LEVEL:
 			return
-		if self.isEnabledFor(NAG2):
+		if self.isEnabledFor(NOTICE):
 			kwargs['caller_args'] = kwargs.pop('args', None)
-			self._log(NAG2, msg, args, **kwargs)
+			self._log(NOTICE, msg, args, **kwargs)
 	important = notice
 
 	# The remainder are copies of code from Python's original logging class,
@@ -145,6 +144,7 @@ logging.setLoggerClass(QshotLogger)
 
 QSHOT_LOGGER = logging.getLogger('qshot')
 logging.getLogger('qshot.qgrid2').setLevel(INFO)
+logging.getLogger('qshot.NOTE').setLevel(INFO)
 #QSHOT_LOGGER.addHandler(_NULLHANDLER)
 
 # Set the log level crazy high as default. We have no need for calls to the log

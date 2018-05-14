@@ -20,7 +20,6 @@ import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.stateful
 import qshot.qt.qtwidgets2 as qtw2
 import qshot.icons2 as qicons
-import qshot.gui.pages.tabs.right_pane as right_pane
 import qshot.gui.menus
 import entity_grid
 import page_layout

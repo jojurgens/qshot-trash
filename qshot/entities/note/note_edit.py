@@ -565,7 +565,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		##	self.NoteApp.raise_exception(err)
 
 	def saveNote(self, caller = ''):
-		self._log.info('saveNote called by %s' % caller)
+		self._log.info('saveNote (called by %s)' % caller)
 
 		gui = self.gui
 		creating_new_note = self.STATE=='create_note'
@@ -576,8 +576,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 			# This is NOT called when step/status/type is changed - we call
 			# `updateNote` directly then
-
-		self._log.info('saveNote called by %s' % caller)
 
 		gui = self.gui
 		creating_new_note = self.STATE=='create_note'

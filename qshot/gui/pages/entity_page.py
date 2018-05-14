@@ -789,7 +789,7 @@ class EntityPage(object):
 
 
 	def onDoubleClicked(self, view, index):
-		self._log.debug('%i/%i' % (index.row(),index.column()))
+		self._log.nag('%i/%i' % (index.row(),index.column()))
 		if not index.isValid():
 			# The index may be invalid if page has reloaded in the meantime
 			return

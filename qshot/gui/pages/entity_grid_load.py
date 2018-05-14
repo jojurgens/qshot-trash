@@ -598,7 +598,7 @@ class GridLoader(object):
 		if not load_secret:
 			load_secret # breakpoint 2016-07-17
 		if busyCursor:
-			grid.view2().setCursor(Qt.BusyCursor)
+			grid.view3().setCursor(Qt.BusyCursor)
 		caller = ('reload', 'reload called by '+caller)[caller!='']
 		filters = filters or self._current_filters
 		if filters==qshot.NO_VALUE:
@@ -622,7 +622,7 @@ class GridLoader(object):
 		            limit = limit,
 		            load_secret = load_secret)
 		if busyCursor:
-			grid.view2().setCursor(Qt.ArrowCursor)
+			grid.view3().setCursor(Qt.ArrowCursor)
 
 
 	def _beforeLoad(self, clear=True, maintain_selection=False,
@@ -639,7 +639,7 @@ class GridLoader(object):
 
 			# The following is incredibly clunky, but has to be this way until
 			# qgrid.data refactor is done
-			slected = grid.view2().getSelected()
+			slected = grid.view3().getSelected()
 			oldstyle = []
 			for x in slected:
 				selectedIndex, selectedItem = (x['getSelected_REFACTORING_index'], x.treeItemx)
@@ -653,7 +653,7 @@ class GridLoader(object):
 			# Clear grids. If loading incrementally in the future, this may not
 			# be desired
 			self.DADDY.page.clear()
-			grid.view2().setCursor(Qt.ArrowCursor)
+			grid.view3().setCursor(Qt.ArrowCursor)
 
 		if clear_subtabs and hasattr(self.DADDY, 'clear_subtabs'):
 			self.DADDY.clearSubtabs()
@@ -742,7 +742,7 @@ class GridLoader(object):
 			grid._selected_rows = None
 			message = _printtime_2415(self, tm)
 
-		grid.view2().setCursor(Qt.ArrowCursor)
+		grid.view3().setCursor(Qt.ArrowCursor)
 
 		_printtime_3832(self, entitylist, tm)
 

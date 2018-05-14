@@ -261,7 +261,7 @@ class Base(object):
 		if is_precommit:
 			cls._log.nag('commit', classname=cls.__name__)
 		else:
-			cls._log.info('commit', classname=cls.__name__)
+			cls._log.debug('commit', classname=cls.__name__)
 		if events is not None:
 			# Todo: Make sure no events are saved, delete those that have been created?
 			import qshot.sql.events
