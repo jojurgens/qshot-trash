@@ -83,6 +83,18 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		else:
 			super(Page, self)._command_delegator(what, args)
 
+	def cmd_create(self):
+		self._log.debug('')
+		import qshot.gui.create_entities as cr
+		gui = cr.show_dialog(self.widget, self.app18, self.page_type,
+				             project=self.projectname)
+		gui.after_save.connect(self.createdConfig)
+		self._pageWindows.setdefault('createEntity',[])
+		self._pageWindows['createEntity'].append(gui)
+
+	def createdConfig(self, entities):
+		self.pageGrid.gridUpdater.insertGridRows(entities)
+
 class ConfigWindow(QtGui.QMainWindow):
 	def __init__(self, parent, APPX):
 		super(ConfigWindow, self).__init__(None)#app_id = qshot.__id__)
