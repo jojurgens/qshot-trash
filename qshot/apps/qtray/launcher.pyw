@@ -23,7 +23,8 @@ from qshot import Path
 import qshot.apps.qtray.stuff as stuff
 import qshot.apps.qtray.launcher_config as cnf
 
-if os.getenv('USERNAME', os.getenv('USER')) in ('frode','raymond','jo'):
+
+if os.getenv('USERNAME', os.getenv('USER')) in ('frode','raymond','jo','martin','arnfinn','alvaro','randi'):
 	# Maya beta/Qshot 3
 	import qshot.apps.qtray.ui.launcher2_ui as ui
 else:
@@ -200,9 +201,15 @@ class QLaunch(_base):
 
 	def _setup_nuke_menu(self):
 		self.menu_nuke = QtGui.QMenu(self)
-		for version in self.config['nuke_versions']:
+		oldNuke = QtGui.QMenu(self.menu_nuke)
+		oldNuke.setTitle('Old Nukes')
+		self.menu_nuke.addMenu(oldNuke)
+
+
+		for i, version in enumerate(self.config['nuke_versions']):
+			menu = oldNuke if i < 9 else self.menu_nuke
 			if version == '-':
-				self.menu_nuke.addSeparator()
+				menu.addSeparator()
 				continue
 			if version not in self.config['nuke']:
 				continue
@@ -210,11 +217,11 @@ class QLaunch(_base):
 			if isinstance(cnf, list):
 				icon, path = cnf
 				label = version
-				action = qth.makeAction(self.menu_nuke, version, icon=icon)
+				action = qth.makeAction(menu, version, icon=icon)
 				action.triggered[bool].connect(lambda x, v=version: \
 				                               self.set_app_version('nuke', v, True))
 			else:
-				action = qth.makeAction(self.menu_nuke,
+				action = qth.makeAction(menu,
 				                        cnf.get('menuLabel', version),
 				                        icon=cnf['icon'])
 			action.triggered[bool].connect(lambda x, v=version: \
@@ -453,14 +460,6 @@ class QLaunch(_base):
 		#func = globals().get('launch_'+what)
 		#if func:
 		#	func(what, self)
-		if POPUPWIDGET:
-			self.hide()
-
-	def _launch_qsubmit(self, *x):
-		if 'qshot-dev' in __file__:
-			startfile(r"C:\qvisten_pipeline\qshot_beta\qshot\entities\cut\page\cut_page.py")
-		else:
-			startfile(r'C:/qvisten_pipeline/qscripts/qscripts/packages/qrender/qrender_2_1_2/qrender/gui/_launch_rendersubmit.pyw')
 		if POPUPWIDGET:
 			self.hide()
 

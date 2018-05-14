@@ -4,7 +4,7 @@ import qshot.qt.qthelpers as qth
 import qshot.programs.dragon.paths as take_paths
 import qshot.icons2 as qicons
 from qshot import Path
-import qshot.apps.qtray.launcher as launcher
+import qshot.apps.qtray.launcher_config as launcher_config
 
 # TODO: Merge SM and 3d nuke menus
 # FIXME: Really not sure where exactly to put this and what to call it
@@ -107,8 +107,12 @@ class NukeActions(QtCore.QObject):
 
 	def _createOrLaunchCompActions(self):
 		icon = qicons.logos.nuke8
-		self._makePathAction(self.menu, 'comp', icon,
+		self._makeNukeAction(self.menu, 'comp', icon,
 		                     self.comp_files, self.nukeVersions())
+		self.menu.addSeparator()
+		self._makeNukeAction(self.menu, 'comp', icon,
+		                     self.comp_files, self.nukeVersions(),
+		                     beta = True)
 
 
 	def _sm_createOrLaunchCompActions(self):
@@ -122,7 +126,7 @@ class NukeActions(QtCore.QObject):
 		nukeMenu.setIcon(icon.QIcon)
 		self.menu.addMenu(nukeMenu)
 
-		self._makePathAction(nukeMenu, 'comp', icon,
+		self._makeNukeAction(nukeMenu, 'comp', icon,
 		                     self.comp_files, self.nukeVersions())
 
 	def _sm_createOrLaunchGeotrackActions(self):
@@ -136,7 +140,7 @@ class NukeActions(QtCore.QObject):
 		nukeMenu.setIcon(icon.QIcon)
 		self.menu.addMenu(nukeMenu)
 
-		self._makePathAction(nukeMenu, 'geotrack', icon,
+		self._makeNukeAction(nukeMenu, 'geotrack', icon,
 		                     self.geotrack_files, self.nukeVersions())
 
 
@@ -151,13 +155,13 @@ class NukeActions(QtCore.QObject):
 		nukeMenu.setIcon(icon.QIcon)
 		self.menu.addMenu(nukeMenu)
 
-		self._makePathAction(nukeMenu, 'cleanup', icon,
+		self._makeNukeAction(nukeMenu, 'cleanup', icon,
 		                     self.cleanup_files, self._nukeVersions_sm)
 
 
 	def _createResubmitActions(self):
 		app = qshot._get_app_from_parent(self.parent())
-		qth.makeAction(self.menu, "Resubmit Comp Render (beta)",
+		qth.makeAction(self.menu, "Resubmit Comp Render",
 	                   lambda: self.signal_command.emit('resubmit_comp_render',
 	                                                    {'entities': [self.shot],
 	                                                     'batch': True,
@@ -217,7 +221,7 @@ class NukeActions(QtCore.QObject):
 		                   enabled = scene_dir_exists)
 
 
-	def _makePathAction(self, parentMenu, step, icon, files, nuke_versions):
+	def _makeNukeAction(self, parentMenu, step, icon, files, nuke_versions, beta=False):
 		for v in nuke_versions:
 			if not v:
 				parentMenu.addSeparator()
@@ -234,12 +238,15 @@ class NukeActions(QtCore.QObject):
 				        'paths': self.paths,
 				        'files': files,
 				        'filepath': files[-1] if files else [],
-				        'assist': v[2]}
+				        'assist': v[2],
+				        'beta': beta
+				}
 				if args['assist']:
 					label = 'Nuke {nuke_version} Assist'.format(**args)
 				else:
 					label = 'Nuke{nukeXstr} {nuke_version}'.format(**args)
-
+				if beta:
+					label += ' (QNuke Beta)'
 ##				qth.makeAction(parentMenu, self.paths['comp_dir'])
 				label = 'Open in ' + label
 				if not files and self.stopMotion:
@@ -300,9 +307,9 @@ def create_nuke_files(what, data, paths, **args):
 	return target
 
 
-def _open_commands(what, filepath, nuke_version=9, nukeX=False, assist=False, **swallow):
+def _open_commands(what, filepath, nuke_version=9, nukeX=False, assist=False, beta=False, **swallow):
 	if what in ('startfile'):
-		launch_nukefile(filepath, nuke_version, nukeX, assist)
+		launch_nukefile(filepath, nuke_version, nukeX, assist, beta=beta)
 	elif what=='open_compdir':
 		open_dir(filepath['comp_dir'])
 	elif what=='open_comp_outdir':
@@ -315,7 +322,7 @@ def _open_commands(what, filepath, nuke_version=9, nukeX=False, assist=False, **
 		raise ArithmeticError(what)
 
 
-def launch_nukefile(filepath, nuke_version=9, nukeX=False, assist=False, **swallow):
+def launch_nukefile(filepath, nuke_version=9, nukeX=False, assist=False, beta=False, **swallow):
 	try:
 		# this no workie
 		mainWindow = [x for x in QtGui.QApplication.instance().topLevelWidgets()
@@ -334,7 +341,10 @@ def launch_nukefile(filepath, nuke_version=9, nukeX=False, assist=False, **swall
 	if assist:
 		nuke_version = '%s Assist' % nuke_version
 	what = 'Nuke%s %s' % (nukeX, nuke_version)
-	batfile = launcher.PROGRAMS['nuke'][what]['execute']
+	if beta:
+		batfile = launcher_config.PROGRAMS['nuke'][what+'-beta']['execute']
+	else:
+		batfile = launcher_config.PROGRAMS['nuke'][what]['execute']
 
 	cmd = r'%s "%s"' % (batfile, filepath)
 	print cmd
