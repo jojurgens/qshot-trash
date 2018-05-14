@@ -391,17 +391,49 @@ class GridInject(object):
 			for colName, value in entry.items():
 				if colName not in ('id','entity_type'):
 					entity[colName] = value
+			for key, value in entry.items():
+				# Handle injecting assets/tasks. Copied from injectColumn2017 - not in use yet
+				if key=='tasks':
+					qshot.RAISE_HELL('Copied this from injectColumn2017 - not in use yet')
+					if qshot.QGRID_ENTITY: # breakpoint 2018-05-14
+						rowdata.set_relationship_attr(key, inject_data, use_list=False)
+					else:
+						rowdata[qshot.RELX+key] = inject_data
+				elif key=='assets':
+					qshot.RAISE_HELL('Copied this from injectColumn2017 - not in use yet')
+					# Cheap hack. We used to have separate html colors for this
+					# but that has to wait
+					inject_data = '#'.join([x['code'] for x in inject_data])
+					if qshot.QGRID_ENTITY:
+						rowdata.set_relationship_attr(key, inject_data, use_list=False)
+					else:
+						rowdata[qshot.RELX+key] = inject_data
+				elif key not in ('id', 'entity_type'):
+					currentData[key] = value
 
-			# find grid row with matching id. In pivotGrid, this may
-			# actually be multiple rows
-			gridRows = self.daddyGrid.data().find('id', entity['id'])
+			# Find grid rows with ids matching those we want to update
+			gridRows = self.daddyGrid.data().find('id', currentData['id'])
+			if not gridRows:
+				# Handle missing rows. Copied from injectColumn2017 - not in use yet
+				# The row we're supposed to inject can't be found.
+				# That's probably because the grid contents have changed in the
+				# meantime, so just pretend like nothing happened and move on
+				#
+				# FixMe: Guess this should be done above when getting currentData,
+				# but need to test that currentData doesn't contain entities that
+				# are no longer displayed in the grid
+				self._log.warn(u"Nothing to inject for '{key}' on {entity_type} {id}/{code}"
+				               .format(key=key, **rowdata))
+				continue
 
 			for row in gridRows:
-				for k,v in entry.items():
-					if k in row._cachedAttributes:
+				for k, v in entry.items():
+					if destroyCache:
+						row._cachedAttributes.clear()
+					elif k in row._cachedAttributes:
 						row._cachedAttributes.pop(k)
 
-		if not highlight:
+		if not highlight and not blockSignals:
 			self.daddyGrid.MODEL.layoutChanged.emit()
 		# Temporarily deprecated updateOthers functionality - Look for any
 		# other cells that may have changed and update those
