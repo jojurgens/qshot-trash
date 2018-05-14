@@ -29,12 +29,15 @@ import qshot.gui.pages.entity_page
 import qshot.gui.main_config as main_config
 import qshot.qt.darkscheme as scheme
 import qshot.entities.config.page.config_menu as config_menu
+import qshot.loggers as _loggers
+_LOGNAME = _loggers.get_logname(__file__)
 
 TM_IMPORT = round(time.time()-TM_IMPORT, 3)
 TM_QUERY  = 0
 
 class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'Config'
+	_log = _loggers.register_logger(_LOGNAME+'.ConfigPage')
 
 	_config_overrides = {
 	    'pageConfig2017': {
@@ -52,10 +55,12 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		return self._sidePanelLalaalal.tabs['Edit']
 
 	def filterData(self, filters):
+		self._log.debug(filters)
 		self.pageGrid.LOADER.load(filters)
 
 	def _after_grid_selection_changed_DATA(self, view, rows,
 	                                       thisSuckerIsCalledByDetailsTab=False):
+		self._log.debug(filters)
 		editPanel = self.editPanel()
 		if not editPanel or 'LazyWidget' in str(editPanel):
 			return
@@ -66,8 +71,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 				return
 		self.editPanel().clear()
 
-
 	def _command_delegator(self, what, args):
+		self._log.debug(filters)
 		if what == 'duplicate_entry':
 			new = db.duplicate(args['firstSelected'])
 			self.pageGrid.insertGridRows([new.extract()])
@@ -127,25 +132,25 @@ class ConfigWindow(QtGui.QMainWindow):
 	def view(self):
 		return self.page.pageGrid.view2()
 
-
-	def show(self):
-		self.restoreSettings()
-		super(ConfigWindow, self).show()
-		#_SPLASHSCREEN.hide()
+##	def show(self):
+##		self.restoreSettings()
+##		super(ConfigWindow, self).show()
+##		#_SPLASHSCREEN.hide()
 
 	def closeEvent(self, event):
 		qsettings = self.config_global.save()
 		qsettings.setValue('ConfigWindow_geo', self.saveGeometry())
 		qsettings.setValue('ConfigWindow_state', self.saveState())
 
-	#@qshot.catch_errors
-	def restoreSettings(self):
-		qsettings = QtCore.QSettings(*self._app_id)
-		if not qsettings.allKeys():
-			self.resize(1500, 800)
-		if qsettings.value('ConfigWindow_geo'):
-			self.restoreGeometry(qsettings.value('ConfigWindow_geo'))
-			self.restoreState(qsettings.value('ConfigWindow_state'), 1)
+##	#@qshot.catch_errors
+##	def restoreSettings(self):
+##		qsettings = QtCore.QSettings(*self._app_id)
+##		if not qsettings.allKeys():
+##			self.resize(1500, 800)
+##		if qsettings.value('ConfigWindow_geo'):
+##			self.restoreGeometry(qsettings.value('ConfigWindow_geo'))
+##			self.restoreState(qsettings.value('ConfigWindow_state'), 1)
+
 
 from qshot.gui.pages.tabs import tabpanel
 from qshot.qt.widgets.editDataTable import DataTableDialog
@@ -157,7 +162,7 @@ class EditTab(tabpanel.PagePanel):
 		self.content.HACKSHIT_EntityTabWidget = self.HACKSHIT_EntityTabWidget
 		self.content.HACKSHIT_EntityTab = self
 
-	def load(self, parent_page_data):
+	def loadPanel(self, parent_page_data):
 		datatype = parent_page_data[0]['datatype']
 		value = parent_page_data[0]['value']
 		if datatype=='list':
@@ -167,14 +172,14 @@ class EditTab(tabpanel.PagePanel):
 
 
 class ConfigEditorApp(qshot.application.QshotApp):
-	__id__ = ('Qshot ConfigWindow', '2.4')
-	__name__ = 'ConfigEditorApp'
+	id_2018 = ('Qshot ConfigWindow', '2.4')
 
 	def build_gui(self, parent=None):
 		"""Implement in subclass"""
 		self.window = ConfigWindow(parent, self)
 		self.window.buildWindow()
 		self.gui.apply_dark_scheme()
+		return self.window
 
 	def show(self):
 		self.window.show()
@@ -186,7 +191,9 @@ if __name__=='__main__':
 	qapp, splashcreen = _show_splashscreen('qconfig.jpg')
 	import qshot
 	appx = ConfigEditorApp()
-	appx.build_gui()
+	gui = appx.build_gui()
+	gui.resize(1500, 1000)
+	gui.move(100, 100)
 	appx.show()
 	splashcreen.hide()
 	appx.gui.qapplication().exec_()

@@ -50,7 +50,6 @@ class ToolBar(ToolBar):
 ##			#cb.setChecked(True)
 ##			cb.setFocusPolicy(Qt.NoFocus)
 ##			cb.clicked.connect(self._emitChanged)
-		qgrid_toolbar._advancedGroupingButtons(self)
 
 
 	def add_last(self):
