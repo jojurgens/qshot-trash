@@ -529,7 +529,7 @@ class GridLoader(object):
 		else:
 			self.daddyGrid.gridUpdater.injectColumn2017('location', locations, 'GridLoader.injectAssets_callback')
 
-		self.daddyGrid.gridUpdater.updateChangedColumn(inject.values())
+		self.daddyGrid.gridUpdater.updateRows(inject.values(), caller='GridLoader.injectAssets_callback')
 		self.daddyGrid.refreshGrouping()
 		self.daddyGrid.signal_delayedLoad.emit('assets', data)
 

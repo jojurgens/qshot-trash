@@ -158,7 +158,7 @@ class PageGrid(qgrid_controller.Controller):
 
 		# Update the source data and delete any cached attributes on each row.
 		# Todo: highligh cells
-		self.gridUpdater.updateChangedColumn(changed, highlight=len(changed)>1)
+		self.gridUpdater.updateRows(changed, highlight=len(changed)>1, caller='PageGrid.onDataChanged')
 
 		self.appx.window.setCursor(Qt.ArrowCursor)
 		#self._emit_layoutChanged()
@@ -369,7 +369,8 @@ class GridInject(object):
 						row._cachedAttributes.pop('task:'+step)
 					parent['_tasks'].append(t)
 
-	def updateChangedColumn(self, updatedEntities, highlight=False):
+	def updateRows(self, updatedEntities, highlight=False,
+	               caller='', destroyCache=True, blockSignals=False):
 		"""
 		Applies updated data from list of records to corresponding rows.
 		Records that aren't already displayed are ignored.

@@ -112,7 +112,7 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 	# Update the source data and delete any cached attributes on each row.
 	# Todo: highligh cells
 	self._log.debug('%s - Save done - update grid' % self._logName)
-	self.gridUpdater.updateChangedColumn(changed, highlight=len(changed)>1)
+	self.gridUpdater.updateRows(changed, highlight=len(changed)>1, caller='save_refactor.GRID_onDataChanged')
 	self.appGrid.window.setCursor(Qt.ArrowCursor)
 
 
