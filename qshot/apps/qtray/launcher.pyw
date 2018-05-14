@@ -175,6 +175,8 @@ PROGRAMS  = {
                        'http://install.qvisten.no/'],
         'Licenses':   [qicons.icons.info_12,
                        'http://license_usage.qvisten.no/'],
+        'Sabeltann Wiki': [qicons.qvisten.kutoppen,
+                          'https://sites.google.com/a/qvisten.no/sabeltann-wiki/'],	    
         'Kutoppen Wiki': [qicons.qvisten.kutoppen,
                           'https://sites.google.com/a/qvisten.no/kutoppen-wiki/home?pli=1'],
         'Elias Wiki': [qicons.qvisten.elias,
