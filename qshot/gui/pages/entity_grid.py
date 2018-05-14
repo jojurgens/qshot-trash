@@ -110,7 +110,7 @@ class PageGrid(qgrid_controller.Controller):
 		"""
 		Usually signalled by Controller.signal_modelDataEdited - as well as Page
 		'save _multiple`', 'save _multiple_sep2014', 'save _multiple_jan2017'.
-		This calls APP.set_column_value(), then passes the result on to updateChangedColumn().
+		This calls APP.set_column_value(), then passes the result on to updateRows().
 		"""
 		self._log.debug('%s - Data changed (%s)' % (self._logName, column))
 		if CONFIG.debugging.grid_save_refactor:
@@ -217,7 +217,7 @@ class GridInject(object):
 
 	# deprecated __inject_update_records()
 
-	def injectRows(self, rows):
+	def __injectRows(self, rows):
 		"""Updates whole rows."""
 		# todo:  When a row isnt found in loaded data, it is added
 		# Stupid hack needed to inject on already existing rows
@@ -251,7 +251,7 @@ class GridInject(object):
 		# This really belongs to Controller, but various issues with grid having to
 		# have loaded first and so on
 		# Only used by ConfigPage, ProjectPage at this point
-		self._log.debug('')
+		self._log.notice('')
 
 		if not isinstance(rows, (list,tuple)):
 			raise TypeError('39238: Expected list')
@@ -278,10 +278,9 @@ class GridInject(object):
 
 		self.daddyGrid._emit_layoutChanged()
 
-
-	# TODO: Shouldnt need to eager load task cells when new tasks have been created
-	def _injectTasksAfterSave(self, tasks, step, key, value):
-		"""Updates task summary cells (in Asset, Sequence, Shot pages)
+	def _injectTasksAfterSave(self, tasks, step, column, value):
+		"""
+		Updates task summary cells (in Asset, Sequence, Shot pages)
 		after saving tasks.
 
 		:param list tasks: list of ``TaskEnity`` objects. Tasks are saved by
@@ -290,33 +289,30 @@ class GridInject(object):
 
 		:param str step: The step decides which task column we will inject into.
 
-		:param str key: Usually *status* or *username*
+		:param str column: Usually *status* or *username*
 
-		:param mixed value: The value for given ``key``. All corresponding\
+		:param mixed value: The value for given ``column``. All corresponding\
 		cells/tasks will be set to this.
 
-		""" # todo: Merge w inset_column
-		self._log.debug('_injectTasksAfterSave; %s %s %s (%s)' % (step, key, value, len(tasks)))
+		"""
+		# todo: Merge w insert_column
+		# TODO: Shouldn't need to eager load task cells when new tasks have been created
+		self._log.debug('_injectTasksAfterSave; step/column %s/%s = %s (%s tasks)' % (step, column, value, len(tasks)))
 		if any([isinstance(t, dict) for t in tasks]):
 			raise TypeError('Expected TaskEntity')
 
 		if self.daddyGrid.page_type=='Task':
 			raise Exception('Should be using inject_update_records()')
 
-		# Make dict TaskEnity's, keyed by id
-		##tasks = dict((t['id'], t) for t in tasks)
-
-		# ----------------------------------------------------------------------
-		import datetime as dt
-
 		self._afterSaveTask_updateExisting(tasks, step)
 		self._afterSaveTask_injectNew(tasks, step)
 
 		# hakke hack - also update date column - don't remember why
-		if key.startswith('str'):
-			self.daddyGrid.gridUpdater.inject_update_records('datetime'+key[-1], tasks)
+		if column.startswith('str'):
+			self.daddyGrid.gridUpdater.inject_update_records('datetime'+column[-1], tasks)
 
 	def _afterSaveTask_updateExisting(self, tasks, step):
+		self._log.nag('_afterSaveTask_updateExisting  (%i %s tasks) ' % (len(tasks), step))
 		for e in self.daddyGrid.ENTITY_LIST2:
 			entity_tasks = e[C._+'tasks'] or []
 			# update the tasks that already exist on entity
@@ -344,6 +340,7 @@ class GridInject(object):
 					del tasks[t['id']]
 
 	def _afterSaveTask_injectNew(self, tasks, step):
+		self._log.nag('_afterSaveTask_injectNew  (%i %s tasks) ' % (len(tasks), step))
 		tasks_by_entity = {}
 		entities_by_id = dict((x['id'],x) for x in self.daddyGrid.ENTITY_LIST2)
 		for t in tasks.values():
@@ -373,24 +370,27 @@ class GridInject(object):
 	               caller='', destroyCache=True, blockSignals=False):
 		"""
 		Applies updated data from list of records to corresponding rows.
-		Records that aren't already displayed are ignored.
+		Records that aren't already displayed are ignored. Only columns
+		specified in each ``updatedEntities`` entry ar modified - the rest
+		are left untouched.
 
 		[{'entity_type': 'Shot', 'id': 28272, 'title': u'titties'},
 		 {'entity_type': 'Shot', 'id': 28277, 'title': u'titties'}]
 		 """
-		#self._log.debug('inject_update_records: %s %s' % (colname, len(entities)))
+		# Called by GridLoader.injectAssets_callback
+		#           PageGrid.onDataChanged
+		#           save_refactor.GRID_onDataChanged
+		if caller not in ('GridLoader.injectAssets_callback',
+		                  'PageGrid.onDataChanged',
+		                  'save_refactor.GRID_onDataChanged'):
+			qshot.RAISE_HELL('updateRows')
+
+		self._log.debug('updateRows (%i entities), caller: %s' % (len(updatedEntities), caller))
 		sourceData = self.daddyGrid.sourceData()
-		if self.daddyGrid.ENTITY_LIST2 is not sourceData:
-			raise RuntimeError('Controller data mismatch')
 
-		log_inject = True
 		for entry in updatedEntities:
-			entity = [e for e in sourceData if e['id']==entry['id']][0]
+			currentData = [e for e in sourceData if e['id']==entry['id']][0]
 
-			# doc here
-			for colName, value in entry.items():
-				if colName not in ('id','entity_type'):
-					entity[colName] = value
 			for key, value in entry.items():
 				# Handle injecting assets/tasks. Copied from injectColumn2017 - not in use yet
 				if key=='tasks':
@@ -462,6 +462,7 @@ class GridInject(object):
 		key = 'Lu'
 		data = {28272: False, 28277: False}
 		"""
+		self._log.notice('injectColumn2017 (%s on %i entities)' % (key, len(new_data)))
 		DATA = {}
 		loaded_rows = dict((x['id'],x) for x in self.daddyGrid.ENTITY_LIST2)
 		if isinstance(new_data, list):
