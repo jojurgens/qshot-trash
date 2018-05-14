@@ -271,18 +271,18 @@ RV = {
              'icon': qicons.apps.rv,
              'submenu': True,
              'children': [
-                 {
-                     'label': 'Rv',
-                     'icon': qicons.apps.rv,
-                     'func': lambda x: rv(False),
-                     'tooltip': ('Load Rv. If you have a local copy in c:/qvisten_pipeline, that one will be loaded. '
-                                'Otherwise, the default version in S:/pipeline/programfiles/rv will be loaded')
-                  },{
-                     'label': 'Rv32 (.mov)',
-                     'icon': qicons.apps.rv,
-                     'func': lambda x: rv(True),
-                  },
-                '-',
+##                 {
+##                     'label': 'Rv',
+##                     'icon': qicons.apps.rv,
+##                     'func': lambda x: rv(False),
+##                     'tooltip': ('Load Rv. If you have a local copy in c:/qvisten_pipeline, that one will be loaded. '
+##                                'Otherwise, the default version in S:/pipeline/programfiles/rv will be loaded')
+##                  },{
+##                     'label': 'Rv32 (.mov)',
+##                     'icon': qicons.apps.rv,
+##                     'func': lambda x: rv(True),
+##                  },
+##                '-',
                 {'label': 'Kill All Rv\'s', 'icon': qicons.apps.rv_kill, 'func': kill_all_rvs, 'visible': _is_dev},
 ##                {'label': 'Retry Stuck Qube Rv Jobs', 'icon': qicons.apps.qube, 'start': PATHS['rv_retry']},
 ##                {'label': 'Show License Usage', 'icon': ICONDIR + 'logos/rv.png', 'start': PATHS['rv_license']},
@@ -328,32 +328,34 @@ PYTHON = {
 ##         'icon': r"S:\pipeline\programfiles\python\python27_64_ipython\ipython.gif",
 ##         'start': r"S:\pipeline\programfiles\python\IPython QTConsole.lnk"},
 
-        {'label': 'IPython Notebook',
-         'icon': r"S:\pipeline\programfiles\python\python27_64_ipython\ipython.gif",
-         'start': r"S:\pipeline\programfiles\python\IPython Notebook.lnk"},
-        '-',
-        {'label': 'MySQL Workbench',
-         'icon': r"S:\pipeline\programfiles\python\MySQL Workbench 6.1 CE\mysql_icon.gif",
-         'start': r"S:\pipeline\programfiles\python\MySQL Workbench 6.1 CE\MySQLWorkbench.exe"},
+##        {'label': 'IPython Notebook',
+##         'icon': r"S:\pipeline\programfiles\python\python27_64_ipython\ipython.gif",
+##         'start': r"S:\pipeline\programfiles\python\IPython Notebook.lnk"},
+##        '-',
+##        {'label': 'MySQL Workbench',
+##         'icon': r"S:\pipeline\programfiles\python\MySQL Workbench 6.1 CE\mysql_icon.gif",
+##         'start': r"S:\pipeline\programfiles\python\MySQL Workbench 6.1 CE\MySQLWorkbench.exe"},
 
-        {'label': 'SqlYog',
-         'icon': r"S:\pipeline\programfiles\python\SQLyog Community\icon.png",
-         'start': r"S:\pipeline\programfiles\python\SQLyog Community\SQLyogCommunity.exe"},
+##        {'label': 'SqlYog',
+##         'icon': r"S:\pipeline\programfiles\python\SQLyog Community\icon.png",
+##         'start': r"S:\pipeline\programfiles\python\SQLyog Community\SQLyogCommunity.exe"},
         '-',
         {'label': 'Logging',
-         'icon': r"C:\qvisten_pipeline\qshot\external\logview\atagar.com__section_devLog.png",
-         'start': r"C:\qvisten_pipeline\qshot_beta\external\logview\logview2.pyw"},
+         'icon': r"C:\qvisten_pipeline\qshot_testing\qshot-3\external\logview\ui\atagar.com__section_devLog.png",
+         'func': lambda *x: subprocess.Popen(r'C:\python27\pythonw.exe C:\qvisten_pipeline\qshot_testing\qshot-3\external\logview\MAIN.pyw')
+         },
+
         {'label': 'Connect to Wing',
          'icon': r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png",
          'func': lambda x: wing()},
         '-',
-        {'label': 'qScripts_current',  'icon': qicons.folders.folder_open, 'start':  'S:/pipeline/qscripts/qscripts_current/qscripts'},
-        {'label': 'qScripts_beta',     'icon': qicons.folders.folder_open, 'start':  'S:/pipeline/qscripts/qscripts_beta/qscripts'},
-        {'label': 'Qshot All Versions','icon': qicons.folders.folder_open, 'start': r'S:\pipeline\qscripts\deploy'},
-       '-',
-        {'label': 'Open pth file',     'icon': qicons.logos.python,
-        'func': lambda x: subprocess.Popen(('S:/pipeline/programfiles/applications/Context/X-ConTEXT.exe '
-                                            'C:/Python27/python_script_paths.pth'))},
+##        {'label': 'qScripts_current',  'icon': qicons.folders.folder_open, 'start':  'S:/pipeline/qscripts/qscripts_current/qscripts'},
+##        {'label': 'qScripts_beta',     'icon': qicons.folders.folder_open, 'start':  'S:/pipeline/qscripts/qscripts_beta/qscripts'},
+##        {'label': 'Qshot All Versions','icon': qicons.folders.folder_open, 'start': r'S:\pipeline\qscripts\deploy'},
+##       '-',
+##        {'label': 'Open pth file',     'icon': qicons.logos.python,
+##        'func': lambda x: subprocess.Popen(('S:/pipeline/programfiles/applications/Context/X-ConTEXT.exe '
+##                                            'C:/Python27/python_script_paths.pth'))},
         '-',
         {'label': 'Kill all running Pythons',  'icon': qicons.logos.python,
          'func': lambda x: kill_pythons()},
@@ -376,9 +378,9 @@ PROGRAM_FILES = {
 ##        {'label': 'Qube',                   'icon': qicons.apps.qube,           'func': lambda *x: qube(debug=False)},
 ##        'start': HERE + '/rv.pyw'
 ##        {'label': 'Qube (debug mode)',      'icon': qicons.apps.qube,           'func': lambda *x: qube(debug=True)},
-        '-',
-        {'label': 'Context',                'icon': ICONS2+'context.png',        'start': PATHS['app_context']},
-        {'label': 'NotePad++',              'icon': ICONS2+'notepadpp.png',      'start': PATHS['app_notepad_pp']},
+##        '-',
+##        {'label': 'Context',                'icon': ICONS2+'context.png',        'start': PATHS['app_context']},
+##        {'label': 'NotePad++',              'icon': ICONS2+'notepadpp.png',      'start': PATHS['app_notepad_pp']},
         '-',
         {'label': 'Beyond Compare',          'icon': ICONS2+'beyond_compare.png', 'start': PATHS['app_beyond_compare']},
         {'label': 'SpaceSniffer',            'icon': ICONS2+'notepadpp.png',      'start': r"S:\pipeline\programfiles\util\SpaceSniffer.exe"},

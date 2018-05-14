@@ -503,6 +503,8 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 		# Just hide back/forwards buttons by removing the icon. We'll still
 		# have them in the gui to maintain the spacing
+		self.previousButton.setIcon(qicons.Icon('boom').QIcon)
+		self.nextButton.setIcon(qicons.Icon('boom').QIcon)
 
 	def _set_stylesheet(self):
 		self.top_navBar_scrollArea.setStyleSheet(CONFIG.look['stylesheets']['header'])

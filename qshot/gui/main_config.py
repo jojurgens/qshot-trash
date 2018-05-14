@@ -131,6 +131,9 @@ class Config(DictMixin):
 					# possibly a QVariant error
 					print 'ERROR Config.get_saved_settings:', repr(err)
 
+		##if settings.get('last_version_used') != qshot.__detailed_version__:
+		##	qsettings.clear()
+		##	settings = {}
 		if settings.get('last_version_used') != qshot.__version__.split(' ')[0]:
 			settings['last_version_used'] = qshot.__version__.split(' ')[0]
 			# such a goddamn hack

@@ -2,6 +2,7 @@ import qshot
 import qshot.icons2 as qicons
 QBOOT_PATH = r"S:\pipeline\qscripts\studio\studio-dev\qboot.pyw"
 NUKE_BAT = r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE.bat'
+NUKE_BAT_BETA = r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE-qnuke_beta.bat'
 MAYA_LAUNCHSCRIPT_FOLDER = r"S:\pipeline\qscripts\studio\studio-dev\launchers"
 
 
@@ -79,21 +80,39 @@ PROGRAMS  = {
 
         'Nuke 11':  {
             'icon': qicons.logos.nuke7,
-            'execute': NUKE_BAT + ' nuke11beta'},
+            'execute': NUKE_BAT + ' nuke11'},
 
         'NukeX 11': {
             'icon': qicons.logos.nukeX7,
-            'execute': NUKE_BAT + ' nuke11beta --nukex'},
+            'execute': NUKE_BAT + ' nuke11 --nukex'},
 
         'NukeX 11 Assist': {
             'buttonLabel': 'Assist 11',
             'icon': qicons.logos.nuke7,
-            'execute': NUKE_BAT + ' nuke11beta --nukeassist'},
+            'execute': NUKE_BAT + ' nuke11 --nukeassist'},
+
+
+
+
+        'Nuke 11-beta':  {
+            'icon': qicons.logos.nuke7,
+            'execute': NUKE_BAT_BETA + ' nuke11'},
+
+        'NukeX 11-beta': {
+            'icon': qicons.logos.nukeX7,
+            'execute': NUKE_BAT_BETA + ' nuke11 --nukex'},
+
+        'NukeX 11 Assist-beta': {
+            'buttonLabel': 'Assist 11',
+            'icon': qicons.logos.nuke7,
+            'execute': NUKE_BAT_BETA + ' nuke11 --nukeassist'},
+
+
 
         'Nuke 11 (no scripts/plugins)': {
             'buttonLabel': 'N Default',
             'icon': qicons.logos.nuke9grey,
-            'execute': NUKE_BAT + ' nuke11beta --safe -V'},
+            'execute': NUKE_BAT + ' nuke11 --safe -V'},
 
       },
     'houdini': {

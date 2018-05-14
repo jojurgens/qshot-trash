@@ -81,7 +81,7 @@ class ColumnConfig(object):
 		    ('file_size_pretty', 'Size',   'datetime', False  , {'hidden':True}),
 		    ('created_at',  'Date Added',  'datetime', False  , {'hidden':True}),
 		    ('created_by_str', 'Added By', 'str',      False  , {'hidden':True}),
-		    ('path_origin',    'Path',     'str',      False  , {'hidden':True, 'wordwrap': 1}),
+		    ('path_origin',    'Path',     'str',      False  , {'hidden':False, 'wordwrap': 1}),
 		    ('path',           'Path Qshot Cache','str',False , {'hidden':True, 'wordwrap': 1}),
 
 			('projectname',    'Project',   'str',      False, _audit_column),
