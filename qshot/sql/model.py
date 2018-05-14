@@ -1607,7 +1607,7 @@ class Renderjob(Base, DeclarativeBase):
 	rendertype        = sq.Column(sq.String(32), default='')
 	peak              = sq.Column(sq.Integer)
 	cpu_use           = sq.Column(sq.Integer)
-	deleted           = sq.Column(sq.Integer, default=0),
+	deleted           = sq.Column(sq.Integer, default=0)
 	projectname       = sq.Column(sq.String(32), default='')
 	user              = sq.Column(sq.String(64), default='')
 	groups            = sq.Column(sq.Text)
