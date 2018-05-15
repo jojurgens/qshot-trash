@@ -164,6 +164,7 @@ def setup_ipython():
 	return wing, table, task_summary, display, HTML
 
 class TruckerTexas(object):
+	__classes = {}
 	def __init__(self, projectname, path, steps=None, lazy=False,
 	             entity_types=None, task_query_filters=None):
 		self._csv_path = path
@@ -566,7 +567,7 @@ class TripleRow(sdict):
 			'_entity_type': 'Sequence',
 			'_hours': 3.75,
 			'_step': 'anim',
-			'_task_entries': [<TaskWithTimeLog>, <TaskWithTimeLog>],
+			'_task_entries': [<_TaskWithTimeLog>, <_TaskWithTimeLog>],
 			'_tasks': [{'code': 'q002.0_anim', 'id': 65260L, 'link_type': 'Sequence', 'step': 'anim'},
 					   {'code': 'q003.0_anim', 'id': 65261L, 'link_type': 'Sequence', 'step': 'anim'}],
 			'_user': {'employee_id': 16,
@@ -893,7 +894,7 @@ class _TaskWithTimeLog(sdict):
 	**Todo: this is probably what we'll use for Sql records.**
 	"""
 	def __init__(self, *args, **kwargs):
-		super(TaskWithTimeLog, self).__init__(*args, **kwargs)
+		super(_TaskWithTimeLog, self).__init__(*args, **kwargs)
 
 
 class TaskSummary(sdict):
