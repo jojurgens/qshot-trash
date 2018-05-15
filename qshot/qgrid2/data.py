@@ -203,14 +203,41 @@ class DisplayData(QtCore.QObject):
 			for row in data:
 				self.appendRow(row)
 		else:
-			data2 = sdict(data.copy())
-			data2._rowSourceData = data # data, *not* data2!
-			data2._columnConfig = self.columns
-			data2.DATA = self
-			data2._cachedAttributes = {}
+			data2 = self._makeRow(data)
 ##			data2._qgrid = {'columnConfig':self.columns,
 ##				            'cache': data2._cachedAttributes}
 			self.rows.append(data2)
+
+	def replaceRow(self, row, insertMissing=True):
+		rowId = row['id']
+		row2 = self._makeRow(row)
+		index = [i for i, x in enumerate(self.rows) if x['id']==rowId]
+		if index:
+			oldRow = self.rows[index[0]]
+			#self.rows[index[0]] = row2
+			# Update the old row in place - rather than just replacing it -
+			# since other objects are referencing it
+			replaced = oldRow.__dict__.get('_REPLACED', 0)
+			oldRow.__dict__ = row2.__dict__
+			oldRow._REPLACED = replaced + 1
+		elif insertMissing:
+			self.appendRow(row)
+		else:
+			raise Exception('row not found')
+
+	def _makeRow(self, data):
+		try:
+			data2 = sdict(data.copy())
+		except AttributeError:
+			data = data.__dict__
+			data2 = sdict(data.copy())
+		data2._rowSourceData = data # data, *not* data2!
+		data2._columnConfig = self.columns
+		data2.DATA = self
+		data2._cachedAttributes = {}
+		data2.__id =  id(data2)
+		data2.__id_rowSourceData =  id(data2._rowSourceData)
+		return data2
 
 	def clear(self):
 		self.rows = []
