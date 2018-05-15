@@ -371,8 +371,8 @@ class NoteWidget(note_widgets._NoteWidget):
 ##		self.noteGrid.HACK_ON_LOAD_CALLBACK = self._refreshClosedNotesCheckbox
 
 		#self.noteGrid._buildGrid()
-		self.noteGrid.view().header().hide()
-		self.noteGrid.view().setUniformRowHeights(False)
+		self.noteGrid.view3().header().hide()
+		self.noteGrid.view3().setUniformRowHeights(False)
 		#self.noteGrid.view().setStyle-Sheet('border: 1px solid rgb({0},{0},{0});'.format(50))
 		self.noteGrid.gridView.setSelectionMode(
 			QtGui.QAbstractItemView.SingleSelection)

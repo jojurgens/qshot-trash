@@ -322,7 +322,7 @@ class ToolBar(tb3.ToolBar):
 		if settings.get('status'):
 			self.status_combo.setValues3(settings['status'], True)
 
-		qth.setValue(self.text_search_path, settings.get('path',''), True)
+		self.text_search_path.setValue(settings.get('path',''), blockSignals=True)
 ####		if settings['type']:
 ####			qth.setValue(self.filter_type, settings['type'])
 ####		if settings['status']:
