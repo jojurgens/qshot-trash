@@ -194,7 +194,7 @@ class __NoteRowDelegate(icon_columns.IconTextDelegate):
 		item = index.internalPointer()
 		if self.compact:
 			return QtCore.QSize(1, 25)
-		if item._sourceData_ and item._sourceData_['content']:
+		if item.itemRowSourceData and item.itemRowSourceData['content']:
 			return QtCore.QSize(1, 38 + self.extraSpace)
 		else:
 			return QtCore.QSize(1, 30)

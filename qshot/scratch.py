@@ -173,7 +173,7 @@ if 1:
 		self.model = self.parent().model()
 		self.index = index
 		item = index.internalPointer()
-		data = item._sourceData_
+		data = item.itemRowSourceData
 
 ##		# Parent the editor to the view, not the editor widget, so that it can
 ##		# be bigger than the cell

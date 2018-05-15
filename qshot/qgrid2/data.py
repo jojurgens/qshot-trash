@@ -3,12 +3,13 @@ __all__ = ['DisplayData', 'GroupingRow', 'getRowData2017'] # not Row
 
 import time
 import warnings
+
+from qshot import sdict
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.lib.dicts import DictMixin
 import qshot._timing
-import qshot.loggers as loggers
-
 from columns import _EmptyCellValues
+import qshot.loggers as loggers
 
 _TIMING = None
 if qshot._timing.OPTIONS['tx_qgrid.data']:

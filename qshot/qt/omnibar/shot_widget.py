@@ -150,7 +150,7 @@ class ShotGroupDialogController(object):
 		v = self.detailsFormCheapHack.DADDY.GRID.view()
 		selected = v.getSelectedItems()
 		for sel in selected:
-			self.addEntity(sel._sourceData_)
+			self.addEntity(sel.itemRowSourceData)
 
 
 	def _removeEntity(self, *x):

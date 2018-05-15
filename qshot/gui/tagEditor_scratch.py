@@ -130,8 +130,8 @@ class Delegate(object):
 ##		                            item._sourceData_['project_id'])
 
 		self.eeditor.setCompleter(None,
-		                          item._sourceData_['entity_type'],
-		                          item._sourceData_['project_id'])
+		                          item.itemRowSourceData['entity_type'],
+		                          item.itemRowSourceData['project_id'])
 
 ##		editItem = self.eeditor.createItem()
 ##		if editItem:

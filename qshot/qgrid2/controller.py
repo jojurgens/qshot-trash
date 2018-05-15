@@ -333,7 +333,7 @@ class Controller(QtCore.QObject):
 
 	def selectedData(self):
 		# doesnt work w grouping
-		return [x._sourceData_
+		return [x.itemRowSourceData
 		        for x in self.viewManager.currentView.getSelectedItems()
 		        if not x.isGroupingRow]
 

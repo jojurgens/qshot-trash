@@ -25,7 +25,7 @@ DEV = qshot.USERNAME == 'jo'
 LAYERS_CACHE = {}
 
 def get_layers(parent, option, index):
-	project = index.internalPointer()._sourceData_['project']
+	project = index.internalPointer().itemRowSourceData['project']
 	return cnf_layers.get_layer_names(project['path_root'],
 	                                  project['technique'])
 

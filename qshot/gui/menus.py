@@ -917,9 +917,9 @@ class SelectionMenu(QtGui.QMenu):
 
 	def getData(self):
 		if self.useSelectedRows:
-			return [x.sourcedata for x in self.parent().selected]
+			return [x.itemRowSourceData for x in self.parent().selected]
 		else:
-			return [it._sourceData_ for it in self.parent().parent().getItems()]
+			return [it.itemRowSourceData for it in self.parent().parent().getItems()]
 
 ##	def showSelectedOnly(self, *x):
 ##		shot_ids =  [s.sourcedata['id'] for s in self.parent().selected]
@@ -1042,7 +1042,8 @@ class CopyMenu(QtGui.QMenu):
 		if self.useSelectedRows:
 			return [x.sourcedata for x in self.parent().selected]
 		else:
-			return [it._sourceData_ for it in self.parent().parent().getItems()]
+			return [it.itemRowSourceData
+			        for it in self.parent().parent().getItems()]
 
 	def copyNames(self, comma_separated=False):
 		codes = [x['code'] for x in self.getData()]

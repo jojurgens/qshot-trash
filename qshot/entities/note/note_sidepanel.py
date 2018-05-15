@@ -560,7 +560,7 @@ class NoteGrid(grid.PageGrid):
 		isGrouping = self.gridConfig.get('grouping_NEW_CONFIG') is not None
 		if len(rows) > 1:
 			lastItem = rows[-1].internalPointer()
-			if lastItem._sourceData_['id']==current_note_id:
+			if lastItem.itemRowSourceData['id']==current_note_id:
 				view.selectRows([rows[-1]], blockSignals=isGrouping,
 				                caller='NoteGrid.selectLastRow')
 				scroll = view.verticalScrollBar()

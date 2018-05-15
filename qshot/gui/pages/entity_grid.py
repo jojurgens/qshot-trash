@@ -191,13 +191,12 @@ class PageGrid(qgrid_controller.Controller):
 			item = index.internalPointer()
 			if item.isGroupingRow:
 				continue
-			id = item.getRowCellValue('id') # deprecated method, fix later
+			id = item.itemRowSourceData['id']
 			if id==ids[0]:
 				scrollToIndex = index
 				break
 		if scrollToIndex:
 			self.view2().scrollTo(scrollToIndex, QtGui.QAbstractItemView.EnsureVisible)
-
 
 	def _debug_info(self):
 		errlog = {'ERRLOG:current_filters': self._current_filters,
@@ -437,7 +436,6 @@ class GridInject(object):
 			self.daddyGrid.MODEL.layoutChanged.emit()
 		# Temporarily deprecated updateOthers functionality - Look for any
 		# other cells that may have changed and update those
-
 
 	def injectColumn2017(self, key, new_data, caller, highlight=NotImplemented):
 		"""

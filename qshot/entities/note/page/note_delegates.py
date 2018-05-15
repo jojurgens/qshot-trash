@@ -77,7 +77,7 @@ class NoteRowDelegate(icon_columns.IconTextDelegate):
 		item = index.internalPointer()
 		if self.compact:
 			return QSize(1, 25)
-		elif item._sourceData_ and item._sourceData_['content']:
+		elif item.itemRowSourceData and item.itemRowSourceData['content']:
 			return QSize(1, 38 + self.extraSpace)
 		else:
 			return QSize(1, 35)

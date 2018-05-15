@@ -37,7 +37,7 @@ class RowStore(object):
 		else:
 			self.items = self.createItems()
 		try:
-			self.items_by_id = dict((x._sourceData_['id'], x) for x in self.items)
+			self.items_by_id = dict((x.itemRowSourceData['id'], x) for x in self.items)
 		except:
 			self.items_by_id = 'ERROR'
 
@@ -67,7 +67,8 @@ class RowStore(object):
 
 			item.rowObject = rowObject
 			item.itemRowSourceData = rowObject._rowSourceData
-			item._sourceData_ = rowObject._rowSourceData
+			item.itemRowSourceData = rowObject._rowSourceData
+			##item._sourceData_ = rowObject._rowSourceData
 			items.append(item)
 			if _TIMING:
 				_TIMING['Store.createItems 2'][0] += 1

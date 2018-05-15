@@ -40,8 +40,6 @@ class GridLoader(object):
 		self.project = project
 		isinstance(self.appx, qshot.application.QshotApp)
 
-		self.instaBitch = False
-
 
 	def load17(self,
 	           filters = None,

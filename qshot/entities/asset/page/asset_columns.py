@@ -35,7 +35,7 @@ def get_types_query(projectname): # mov this to AssetCache
 	return sorted(set(types))
 
 def get_subtypes(parent, option, index):
-	pid = index.internalPointer()._sourceData_['project_id']
+	pid = index.internalPointer().itemRowSourceData['project_id']
 	return api.asset.AssetCache().get_subtypes(project_id=pid)
 
 def get_techniques(parent, option, index):

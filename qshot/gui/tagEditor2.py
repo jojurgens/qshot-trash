@@ -324,7 +324,7 @@ class TagColumn(qgrid_columns.Column):
 		# This needs to be refactored to using signals as soon as possible
 		view.APP_HACK.execute_command('tags_updated',
 		                              {'colname': self.code,
-		                               'rowdata': index.internalPointer()._sourceData_,
+		                               'rowdata': index.internalPointer().itemRowSourceData,
 		                               'values': values})
 ##		                              {'view': view,
 ##		                               'column': self,
