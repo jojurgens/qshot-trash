@@ -70,12 +70,12 @@ PROGRAMS  = {
         'Nuke Studio': {
             'buttonLabel': 'N Studio',
             'icon': qicons.logos.nukeStudio,
-            'execute': NUKE_BAT + ' nuke10 --studio'},
+            'execute': NUKE_BAT + ' nuke11 --studio'},
 
         'HieroPlayer': {
             'buttonLabel': 'Hiero Pl',
             'icon': qicons.logos.hiero,
-            'execute': NUKE_BAT + ' nuke10 --player'},
+            'execute': NUKE_BAT + ' nuke11 --player'},
 
         'Nuke 11':  {
             'icon': qicons.logos.nuke7,
