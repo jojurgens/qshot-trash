@@ -71,9 +71,9 @@ if 1:
 			qshot.RAISE_HELL('index and not item')
 
 		if isinstance(colConfigX, basestring):
-			colConfigX = self['_qgrid']['columnConfig'].get(colConfigX)
+			colConfigX = self._columnConfig.get(colConfigX)
 		elif not colConfigX:
-			colConfigX = self['_qgrid']['columnConfig'].get(index.column())
+			colConfigX = self._columnConfig.get(index.column())
 
 		if colConfigX.code in self._cachedAttributes:
 			if _TIMING: tt[0] += 1;  tt[1] += time.time()-tm
@@ -194,16 +194,23 @@ class DisplayData(QtCore.QObject):
 
 		tm = time.time()
 		self.rows = []#self.sourceData
-		from qshot import sdict
 		from functools import partial
 		for x in self.sourceData:
-			xx = sdict(x.copy())
-			xx._rowSourceData = x
-			xx.DATA = self
-			xx._cachedAttributes = {}
-			xx._qgrid = {'columnConfig':self.columns,
-		                 'cache': xx._cachedAttributes}
-			self.rows.append(xx)
+			self.appendRow(x)
+
+	def appendRow(self, data):
+		if isinstance(data, (list, tuple)):
+			for row in data:
+				self.appendRow(row)
+		else:
+			data2 = sdict(data.copy())
+			data2._rowSourceData = data # data, *not* data2!
+			data2._columnConfig = self.columns
+			data2.DATA = self
+			data2._cachedAttributes = {}
+##			data2._qgrid = {'columnConfig':self.columns,
+##				            'cache': data2._cachedAttributes}
+			self.rows.append(data2)
 
 	def clear(self):
 		self.rows = []

@@ -214,42 +214,9 @@ class GridInject(object):
 	def __init__(self, grid):
 		self.daddyGrid = grid
 
-	# deprecated __inject_update_records()
-
-	def __injectRows(self, rows):
-		"""Updates whole rows."""
-		# todo:  When a row isnt found in loaded data, it is added
-		# Stupid hack needed to inject on already existing rows
-		# Theres probably a better way, but let's wait until Qshot 3.0
-		# ... oh no, this IS QShot 3! (2018-04-25)
-		if not isinstance(rows, list):
-			rows = [rows]
-		qshot.RAISE_HELL('yeah, okay')
-		daddyData = self.daddyGrid.data()
-		existing_rows = dict((int(ent['id']['value']), ent) for ent in self.daddyGrid.data())
-		update_rows = []
-		new_rows = []
-
-		# Find already existing rows
-		for row in rows:
-			if row['id'] in existing_rows:
-				update_rows.append(row)
-			else:
-				new_rows.append(row)
-
-		update_columns = dict((k,{}) for k in rows[0].keys())
-		for row in update_rows:
-			for k, v in row.items():
-				update_columns[k][row['id']] = v
-
-		for k, values in update_columns.items():
-			self.injectColumn2017(k, values, 'GridInject.injectRows')
-
-
 	def insertGridRows(self, rows, scrollTo=True, highlight=0, selectRows=True):#, selectRows=False, highlight=0):
 		# This really belongs to Controller, but various issues with grid having to
-		# have loaded first and so on
-		# Only used by ConfigPage, ProjectPage at this point
+		# have loaded first and so on.
 		self._log.notice('')
 
 		if not isinstance(rows, (list,tuple)):

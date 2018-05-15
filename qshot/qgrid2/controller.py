@@ -417,7 +417,7 @@ class Controller(QtCore.QObject):
 			raise Exception('Controller.load got kwargs %s' % DEPRECATE_KWARGS)
 
 		if inject:
-			new_rows = self.DATA.insertRows(data)
+			new_rows = self.DATA.appendRow(data)
 			self._onDisplayDataBuilt(self.DATA)
 			if selectRows:
 				self.viewManager.selectRowsById([x['id'] for x in data])
