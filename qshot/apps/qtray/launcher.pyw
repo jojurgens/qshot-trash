@@ -24,7 +24,7 @@ import qshot.apps.qtray.stuff as stuff
 import qshot.apps.qtray.launcher_config as cnf
 
 
-if os.getenv('USERNAME', os.getenv('USER')) in ('frode','raymond','jo','martin','arnfinn','alvaro','randi'):
+if os.getenv('USERNAME', os.getenv('USER')) in ('frode','raymond','jo','martin','arnfinn','alvaro','randi', 'are'):
 	# Maya beta/Qshot 3
 	import qshot.apps.qtray.ui.launcher2_ui as ui
 else:
@@ -207,7 +207,7 @@ class QLaunch(_base):
 
 
 		for i, version in enumerate(self.config['nuke_versions']):
-			menu = oldNuke if i < 9 else self.menu_nuke
+			menu = oldNuke if i < 12 else self.menu_nuke
 			if version == '-':
 				menu.addSeparator()
 				continue
