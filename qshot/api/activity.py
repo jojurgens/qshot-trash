@@ -121,6 +121,16 @@ ACTIONS = {
 # UPDATE activity SET `group`='take_created' WHERE `name` LIKE 'Created Take%'
 
 
+# maintenance:
+"""
+SELECT id,CODE,`group`,hide,retired,TEXT FROM activity WHERE TEXT LIKE '%set status on % to None'
+UPDATE activity SET hide=1  WHERE TEXT LIKE '%set status on % to None'
+
+SELECT id,CODE,`group`,hide,retired,TEXT FROM activity WHERE `entity_code` LIKE "%editorial%"
+UPDATE activity SET hide=1  WHERE `entity_code` LIKE "%editorial%"
+UPDATE activity SET hide=1  WHERE `entity_code` LIKE "%animatic%"
+"""
+
 def create_batch_update_activity(changes, result, what, uuid='', entities=None):
 	u = username = qshot.LoggedInUser.name.capitalize()
 	p = project = entities[0]['projectname'].capitalize()
@@ -180,7 +190,7 @@ def shot_created(projectname=''):
 		# HACK: subtract one second from Shot.created_at, since it often has exact
 		# same creation date as the first version. Just so it's oredred nicely in gui
 		if shot['created_at']:
-			activity.created_at     = shot['created_at'] - dt.timedelta(seconds=10)
+			activity.created_at = shot['created_at'] - dt.timedelta(seconds=10)
 		else:
 			# huh? oh well, just give it an old date so it sorts correctly
 			activity.created_at = '1940-04-09'
@@ -669,9 +679,9 @@ class TaskStatus(object):
 ##			project_clause = ''
 
 		querystr = ("SELECT event_id FROM Activity"
-		            " WHERE `group`='task_status'"
-		            " AND {link_type}_id IS NOT NULL {project_clause}"
-		            " ORDER BY event_id DESC LIMIT 1"
+		            "\n WHERE `group`='task_status'"
+		            "\n AND {link_type}_id IS NOT NULL {project_clause}"
+		            "\n ORDER BY event_id DESC LIMIT 1"
 		            ).format(link_type = self.link_type.lower(),
 		                     project_clause = (" AND project_id=%s " % self.project['id']
 		                                       if self.project else ''))
@@ -846,7 +856,8 @@ WHERE  ( `publishevent`.retired != 1 OR `publishevent`.retired IS NULL )
 def main(what):
 	import qshot.sql.model as m
 	DRY_RUN = False
-	active_projects = ['kutoppen', 'solan3', 'pode', 'qshot_test_project']
+	active_projects = ['kutoppen', 'solan3', 'sabeltann']
+	#active_projects = ['solan3']
 	CONFIG = {
 	    'task_status':         active_projects, # ('elias','odd','knutsen','hakkebakke')
 	    'asset_published':     active_projects,
