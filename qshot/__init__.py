@@ -70,7 +70,7 @@ def _get_version_info():
 	_FILE.close()
 
 	__detailed_version__  = _text[1]
-	__version__	 = _text[0].split('-')[0]
+	__version__	 = _text[0]#.split('-')[0]
 	try:
 		while not __version__[-1].isdigit():
 			__version__ = __version__[:-1]
