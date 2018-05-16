@@ -30,6 +30,7 @@ __all__ = ['FILELIST', 'FileOperations', 'Path', 'PathMissing', 'PathStr',
 
 import time
 import os
+from warnings import warn
 try:
 	import qshot.lib.qpath.pathstr as _pathstr
 except:
@@ -94,8 +95,7 @@ def _handleException(exc, mode, warningObject):
 	if mode == 'ignore':
 		return
 	elif mode == 'warn':
-		import warnings
-		warnings.warn(warningObject.__class__(warningObject.message % dict(exc=exc)))
+		warn(warningObject.__class__(warningObject.message % dict(exc=exc)))
 	else:
 		raise exc
 
@@ -1962,12 +1962,16 @@ class Stat(object):
 		:param format: ``str``
 		   Format of date. Default: ``%Y-%m-%d_%H.%M.%S`` (1898-08-22_16.07.41)
 		"""
+		if not self.exists() and not date_of and not now:
+			warn('append_date: File not found - using current time for date (%s)' % self)
+			now = True
 		if now:# or not os_path.exists(self):
 			import datetime
 			datestr = datetime.datetime.now().strftime(format)
 		else:
 			modified = (Path(date_of).modified().datetime
 			            if date_of else self.modified().datetime)
+
 			datestr = modified.strftime(format)
 		new_name =  self.splitext()[0] + separator + datestr + self.ext
 		return self.__class__(self.parent, new_name)
