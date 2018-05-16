@@ -19,10 +19,10 @@ class ShotShitDelegate(qgrid_delegates.HtmlDelegate):
 		self.columnSingle['html'] = True
 		if 'qshot-dev' in __file__:
 			text = (u'<b style="font-size: 14px">{code}</b> - {cut_duration} f<br>'
-			        u'{title} (group id: {shotgroup_id})').format(**data._rowSourceData)
+			        u'{title} (group id: {shotgroup_id})').format(**data['_rowSourceData18'])
 		else:
 			text = (u'<b style="font-size: 14px">{code}</b> - '
-			        '{cut_duration} f<br> {title}').format(**data._rowSourceData)
+			        '{cut_duration} f<br> {title}').format(**data['_rowSourceData18'])
 		super(ShotShitDelegate, self).paintText(painter, option, index, fontColor, data, text)
 
 

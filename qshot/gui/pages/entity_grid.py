@@ -297,9 +297,9 @@ class GridInject(object):
 						t[key] = value
 					row = self.daddyGrid.data().find_one('id', e['id'])
 
-					if 'task:'+step in row._cachedAttributes:
+					if 'task:'+step in row['_rowCachedAttributes18']:
 						# Delete the previously cached data for this task
-						row._cachedAttributes.pop('task:'+step)
+						row['_rowCachedAttributes18'].pop('task:'+step)
 
 					# Delete the task from dict of `tasks`, so that only new ones
 					# will remain when we pass `tasks` to `inject_new_tasks()`
@@ -327,9 +327,9 @@ class GridInject(object):
 				parent_tasks = dict((t['id'],t) for t in parent.get('_tasks',[]))
 				for t in tasks:
 					row = self.daddyGrid.data().find_one('id', parent['id'])
-					assert id(row._rowSourceData) == id(entities_by_id[parent_id])
-					if 'task:'+step in row._cachedAttributes:
-						row._cachedAttributes.pop('task:'+step)
+					assert id(row['_rowSourceData18']) == id(entities_by_id[parent_id])
+					if 'task:'+step in row['_rowCachedAttributes18']:
+						row['_rowCachedAttributes18'].pop('task:'+step)
 					parent['_tasks'].append(t)
 
 	def updateRows(self, updatedEntities, highlight=False,
@@ -395,9 +395,9 @@ class GridInject(object):
 			for row in gridRows:
 				for k, v in entry.items():
 					if destroyCache:
-						row._cachedAttributes.clear()
-					elif k in row._cachedAttributes:
-						row._cachedAttributes.pop(k)
+						row['_rowCachedAttributes18'].clear()
+					elif k in row['_rowCachedAttributes18']:
+						row['_rowCachedAttributes18'].pop(k)
 
 		if not highlight and not blockSignals:
 			self.daddyGrid.MODEL.layoutChanged.emit()
@@ -434,11 +434,11 @@ class GridInject(object):
 			new_data = dict((x['id'],x) for x in new_data)
 
 		for row in self.daddyGrid.DATA.rows:
-			if row._cachedAttributes:
+			if row['_rowCachedAttributes18']:
 				# If any of the columns being injected are already stored as
 				# cached attributes (on task columns, for example), remove them
 				# so that they are set again with the new data
-				cache = row._cachedAttributes
+				cache = row['_rowCachedAttributes18']
 				if key=='tasks':
 					[cache.pop(k) for k in cache.keys() if k.startswith('task:')]
 				else:
@@ -493,11 +493,11 @@ class GridInject(object):
 		the cache forces it to be re-evaluated.
 		"""
 		for row in self.daddyGrid.DATA.rows:
-			if row['id'] in ids and row._cachedAttributes:
+			if row['id'] in ids and row['_rowCachedAttributes18']:
 				# If any of the columns being injected are already stored as
 				# cached attributes (on task columns, for example), remove them
 				# so that they are set again with the new data
-				row._cachedAttributes.pop(column, None)
+				row['_rowCachedAttributes18'].pop(column, None)
 
 	def _emit_layoutChanged(self):
 		self.daddyGrid._log.debug('')

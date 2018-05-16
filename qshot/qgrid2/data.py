@@ -16,6 +16,8 @@ if qshot._timing.OPTIONS['tx_qgrid.data']:
 	_TIMING = qshot._timing.MAIN_TIMING['tx_qgrid.data']
 _LOGNAME = loggers.get_logname(__file__)
 
+FUCKFACTOR = True
+
 class Cell(object):
 	"""Placeholder for old deprecateed incompetence"""
 	def __init__(self, *args, **kwargs):
@@ -24,13 +26,13 @@ class Cell(object):
 
 class Row(DictMixin):
 	def __init__(self, data, columns):
-		self._rowSourceData = data
+		self['_rowSourceData18'] = data
 		self._columns = columns
 		self._lazyColumns = {}
 		self._lazyColumns_oldStyle = {}
 		self._lazyColumnsTuple1 = {}
 		self._lazyColumnsTuple2 = {}
-		self._cachedAttributes = {}
+		self['_rowCachedAttributes18'] = {}
 		self.LAZY = []
 
 	def __setitem__(self, key, value):
@@ -55,7 +57,7 @@ class Row(DictMixin):
 
 if 1:
 	# Standalone function, also
-	def getRowData2017(self, index, item, colConfigX=None):
+	def getRowData2017(rowDict, index, item, colConfigX=None):
 		# index: Required if colConfigX isnt passed, suxch as from delegate.
 		# But is an optional argument at the end
 
@@ -65,23 +67,23 @@ if 1:
 			print_every = qshot._timing.OPTIONS['tx_qgrid.data-print_every']
 			if print_every and tt[0] >0 and tt[0] % print_every == 0:
 				qshot._timing._print_table('tx_qgrid.data', _TIMING)
-		rowDataX = self._rowSourceData
+		rowDataX = rowDict['_rowSourceData18']
 
 		if index and not item:
 			qshot.RAISE_HELL('index and not item')
 
 		if isinstance(colConfigX, basestring):
-			colConfigX = self._columnConfig.get(colConfigX)
+			colConfigX = rowDict['_rowColumnConfig18'].get(colConfigX)
 		elif not colConfigX:
-			colConfigX = self._columnConfig.get(index.column())
+			colConfigX = rowDict['_rowColumnConfig18'].get(index.column())
 
-		if colConfigX.code in self._cachedAttributes:
+		if colConfigX.code in rowDict['_rowCachedAttributes18']:
 			if _TIMING: tt[0] += 1;  tt[1] += time.time()-tm
 			return (item, colConfigX, rowDataX,
-			        self._cachedAttributes[colConfigX.code])
+			        rowDict['_rowCachedAttributes18'][colConfigX.code])
 
 		if hasattr(colConfigX, 'dataSetter'):
-			cellDataX = colConfigX.dataSetter(item, self, colConfigX, rowDataX)
+			cellDataX = colConfigX.dataSetter(item, rowDict, colConfigX, rowDataX)
 			if isinstance(cellDataX, _EmptyCellValues):
 				return (item, colConfigX, rowDataX, cellDataX)
 			if cellDataX.get('missingAssets'):
@@ -91,7 +93,7 @@ if 1:
 				# for this column, so don't cache it, and just keep banging
 				# until it's loaded.
 				if cellDataX['value'] != 'deferred_load':
-					self._cachedAttributes[colConfigX.code] = cellDataX
+					rowDict['_rowCachedAttributes18'][colConfigX.code] = cellDataX
 			if _TIMING: tt[0] += 1;  tt[1] += time.time()-tm
 			return (item, colConfigX, rowDataX, cellDataX)
 
@@ -121,7 +123,7 @@ if 1:
 
 		elif colConfigX.datatype in ('date','datetime'):
 			import qshot.entities.prettydate as prettydate
-			datestr = prettydate.dataSetter(item, self, colConfigX, rowDataX)
+			datestr = prettydate.dataSetter(item, rowDict, colConfigX, rowDataX)
 			cellDataX = {'value':   value,
 				         'edit':    value,
 				         'display': datestr,
@@ -163,7 +165,7 @@ if 1:
 class GroupingRow(DictMixin):
 	def __init__(self, data):
 		self.__dict__ = data
-		self._rowSourceData = self.__dict__
+		self['_rowSourceData18'] = self.__dict__
 
 
 class DisplayData(QtCore.QObject):
@@ -205,7 +207,7 @@ class DisplayData(QtCore.QObject):
 		else:
 			data2 = self._makeRow(data)
 ##			data2._qgrid = {'columnConfig':self.columns,
-##				            'cache': data2._cachedAttributes}
+##				            'cache': data2['_rowCachedAttributes18']}
 			self.rows.append(data2)
 
 	def replaceRow(self, row, insertMissing=True):
@@ -226,18 +228,25 @@ class DisplayData(QtCore.QObject):
 			raise Exception('row not found')
 
 	def _makeRow(self, data):
-		try:
-			data2 = sdict(data.copy())
-		except AttributeError:
-			data = data.__dict__
-			data2 = sdict(data.copy())
-		data2._rowSourceData = data # data, *not* data2!
-		data2._columnConfig = self.columns
-		data2.DATA = self
-		data2._cachedAttributes = {}
-		data2.__id =  id(data2)
-		data2.__id_rowSourceData =  id(data2._rowSourceData)
-		return data2
+		if FUCKFACTOR:
+			data['_rowSourceData18'] = data # data, *not* data2!
+			data['_rowColumnConfig18'] = self.columns
+			#data.DATA = self
+			data['_rowCachedAttributes18'] = {}
+			return data
+		else:
+			try:
+				data2 = sdict(data.copy())
+			except AttributeError:
+				data = data.__dict__
+				data2 = sdict(data.copy())
+			data2['_rowSourceData18'] = data # data, *not* data2!
+			data2['_rowColumnConfig18'] = self.columns
+			data2.DATA = self
+			data2['_rowCachedAttributes18'] = {}
+			data2.__id =  id(data2)
+			data2.__id_rowSourceData =  id(data2['_rowSourceData18'])
+			return data2
 
 	def clear(self):
 		self.rows = []
@@ -294,7 +303,7 @@ class DisplayData(QtCore.QObject):
 			yield row
 
 	def find(self, key, value):
-		rows = [x for x in self.rows if x._rowSourceData[key] == value] # fastgrid
+		rows = [x for x in self.rows if x['_rowSourceData18'][key] == value] # fastgrid
 		return rows
 
 	def find_one(self, key, value):

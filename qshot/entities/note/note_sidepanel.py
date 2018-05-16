@@ -151,7 +151,7 @@ class NoteWidget(note_widgets._NoteWidget):
 			"Create Note on %s \n'%s'" % (self.context.entity['entity_type'],
 				                          self.context.entity['code']))
 
-		view = self.noteGrid.view()
+		view = self.noteGrid.view3()
 		view.blockSignals(True)
 		view.clearSelection()
 		view.blockSignals(False)
@@ -373,7 +373,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		#self.noteGrid._buildGrid()
 		self.noteGrid.view3().header().hide()
 		self.noteGrid.view3().setUniformRowHeights(False)
-		#self.noteGrid.view().setStyle-Sheet('border: 1px solid rgb({0},{0},{0});'.format(50))
+		#self.noteGrid.view3().setStyle-Sheet('border: 1px solid rgb({0},{0},{0});'.format(50))
 		self.noteGrid.gridView.setSelectionMode(
 			QtGui.QAbstractItemView.SingleSelection)
 
@@ -594,7 +594,7 @@ class NoteGrid(grid.PageGrid):
 				# clicking right side of cell - show type menu
 				self.menu_status.exec_(pos)
 			elif x <= 20:
-				data = v._underCursor['data']._rowSourceData
+				data = v._underCursor['data']['_rowSourceData18']
 
 				#import qshot.qt
 				#import qshot.entities.note.note_widgets as note_widgets

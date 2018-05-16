@@ -66,9 +66,7 @@ class RowStore(object):
 				qshot.RAISE_HELL('createItems>isGroupingRow')#item.groupSortValue = groupSortValue
 
 			item.rowObject = rowObject
-			item.itemRowSourceData = rowObject._rowSourceData
-			item.itemRowSourceData = rowObject._rowSourceData
-			##item._sourceData_ = rowObject._rowSourceData
+			item.itemRowSourceData = rowObject['_rowSourceData18']
 			items.append(item)
 			if _TIMING:
 				_TIMING['Store.createItems 2'][0] += 1

@@ -1293,7 +1293,7 @@ class ExplorerTreeWidget(DirView):
 				celldata = item.itemData[colnum]
 			))
 			if not item.isGroupingRow:
-				rows[-1]['sourcedata'] = item.itemData[0]._rowSourceData
+				rows[-1]['sourcedata'] = item.itemData[0]['_rowSourceData18']
 			self.__debug('%i rows'%len(rows))
 
 		return rows
