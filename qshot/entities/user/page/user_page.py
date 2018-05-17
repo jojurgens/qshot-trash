@@ -36,6 +36,12 @@ class Page(qshot.gui.pages.entity_page.EntityPage): # Refactor Page.__init__ @93
 	        'GridContextMenuX': qshot.gui.menus.ViewContextMenu,
 	        'GridContextMenuX_module': qshot.gui.menus
 	    },
+	    'gridConfig2017': {
+	        #'thumbnailRatio': 3.9,
+	        #'defaultGrouping': 'seqname',
+	        'GRIDCONFIG_HELLO': 3989392,
+	        'acceptDropXXX': True
+	    },
 	    'pageConfig2017': {
 	        'has_right_sidebar': False,
 	        'auto_load': True,

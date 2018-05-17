@@ -589,11 +589,12 @@ class _DragDropMixin(QtCore.QObject):
 			else:
 				filepaths.append(unicode(url.toLocalFile()))
 
-		index = self.indexAt(event.pos())
-		internalPointer = index.internalPointer()
-		dataAtPointer = (internalPointer.getRowCell(index.column())
-		                 if internalPointer else None)
-
+		indexAt = self.indexAt(event.pos())
+		if indexAt.isValid():
+			item = indexAt.internalPointer()
+			dataAtPointer = item.rowInfo('row', index2017=indexAt)
+		else:
+			dataAtPointer = None
 		if SIGNALS:
 			self.receivedDropShit.emit(self, dataAtPointer, filepaths)
 
