@@ -291,11 +291,12 @@ class _DragDropMixin(QtCore.QObject):
 		mimeData.setData('dragSource', str(id(self)))
 		mimeData.setData('entity_type', sourcedata['entity_type'])
 
-		if sourcedata['entity_type'] == 'Note':
-			mimeData.setData('note_id', sourcedata['id'])
-			mimeData.setText("  ### Please drop this note on a shot ###")
+		# Dragn'drop a note to a shot to duplicate it
+		##if sourcedata['entity_type'] == 'Note':
+		##	mimeData.setData('note_id', sourcedata['id'])
+		##	mimeData.setText("  ### Please drop this note on a shot ###")
 
-		elif sourcedata['entity_type'] == 'Shot':
+		if sourcedata['entity_type'] == 'Shot':
 			mimeData.setData('shot_id', str(sourcedata['id']))
 			if dragOptions['Shot']=='nukeReadNode':
 				view_drag_drop._dragToNuke('Shot', slected, mimeData)

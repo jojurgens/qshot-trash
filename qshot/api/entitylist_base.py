@@ -827,15 +827,12 @@ class EntityList(_List_BaseClass, _basebase):
 		else:
 			raise AttributeError(key)
 
-
 	def __len__(self):
-		"""
-		The best thing would be to simply execute the query automatically when
-		__len__ is called, but this results in queries *always* executing
-		immediately when script is running inside WingIde (and probably other IDEs
-		as well.
-		"""
 		if self._raw is None and not self._config['auto_execute']:
+			# The best thing would be to execute the query automatically when
+			# __len__ is called, but this may result in queries when stopping
+			# at a breakpoint in WingIde (and probably other IDEs as well,
+			# which makes debugging problematic
 			raise Exception('Query has not been executed')
 		return len(self._iter_or_len_or_fuck())
 
@@ -852,14 +849,6 @@ class EntityList(_List_BaseClass, _basebase):
 		import qshot._ipython
 		return qshot._ipython.entitylist_html(self, header, footer, columns,
 		                                      append_columns, insert_columns)
-
-##	def length(self):
-##		raw = self._iter_or_len_or_fuck(True)
-##		return len(raw)
-##
-##	def iter(self):
-##		raw = self._iter_or_len_or_fuck(True)
-##		return len(raw)
 
 	@property
 	def data(self):
