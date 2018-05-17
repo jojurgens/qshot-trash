@@ -1,0 +1,55 @@
+"""
+Demonstrates use of ``dataSetter`` methods to control how data is displayed in the grid.
+"""
+from random import randint
+import _bootstrap
+from qshot.qt import QtGui, Qt, QtCore
+import qshot.core
+from qshot.qgrid2.controller import Controller
+from qshot.qgrid2.columns import Column
+
+DATA = []
+for i in range(50):
+	DATA.append({'value1': i, 'value2': randint(1,25), 'value3': randint(1,100)})
+
+
+class MyColumn(Column):
+	def dataSetter(self, item, rowObject, colConfig, rowData):
+		value = rowData[colConfig.code]
+		return {'value':   value,
+		        'display': 'The number is %i' % value,
+		        'group':   'My Number: %03d' % value,
+		        'sort':    randint(0,10)}
+
+
+def dataSetter(item, rowObject, colConfig, rowData):
+	value = rowData[colConfig.code]
+	return {'value':   value,
+             'display': '%03d' % value,
+             'group':   'Value2: %03d' % value,
+             'sort':    randint(0,10)}
+
+
+if __name__=='__main__':
+	qapp = QtGui.QApplication([])
+
+	app = qshot.core.Application(id_2018=[qshot.__id2__,'Demo/qgrid_datasetters'])
+	grid = Controller(None,
+	                  APPX = app,
+		              objectName2018 = 'asdfasf-2.4-b',
+	                  sort2016 = 'c',
+		              columnConfig = [{'code': 'value1',  'datatype': 'int'},
+	                                  {'code': 'value2',  'dataSetter': dataSetter},
+	                                  MyColumn('value3')])
+
+	grid.load(DATA)
+	grid.setGroupingNEW([{'column': u'value2'}])
+
+	widget = grid.gridView
+	widget.move(1000,100)
+	widget.resize(400,600)
+	app.window = widget
+	app.gui.apply_dark_scheme()
+	widget.show()
+
+	qapp.exec_()

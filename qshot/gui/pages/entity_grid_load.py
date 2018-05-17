@@ -134,8 +134,8 @@ class GridLoader(object):
 
 			# Load results in grid
 			if injectRows2018: #entity_list2[0]['task']
-				for ent in entity_list2:
-					self.daddyGrid.DATA.replaceRow(ent)
+				#for ent in entity_list2:
+				self.daddyGrid.DATA.updateRows(entity_list2)
 			else:
 				self.fillGrid(entity_list2,
 				              caller='PageGrid.load',
@@ -705,14 +705,14 @@ class GridLoader(object):
 				# We want to have the SAME entitylist everywhere. Lots of TODO
 				id_grid = id(self.entityList)
 				id_page = id(self.DADDY.ENTITY_LIST2)
-				id_cont = id(grid.DATA.sourceData)
+				id_cont = id(grid.DATA.gridRows18)
 
 				grid.clear()
 
 				del(self.entityList[:])
 				id_grid2 = id(self.entityList)
 				id_page2 = id(self.DADDY.ENTITY_LIST2)
-				id_cont2 = id(grid.DATA.sourceData)
+				id_cont2 = id(grid.DATA.gridRows18)
 				if not (x is id_grid for x in [id_page,id_cont,id_grid2,id_page2,id_cont2]):
 					print 'data mismatch after clear'
 			else:

@@ -21,39 +21,7 @@ FUCKFACTOR = True
 class Cell(object):
 	"""Placeholder for old deprecateed incompetence"""
 	def __init__(self, *args, **kwargs):
-		pass
-
-
-class Row(DictMixin):
-	def __init__(self, data, columns):
-		self['_rowSourceData18'] = data
-		self._columns = columns
-		self._lazyColumns = {}
-		self._lazyColumns_oldStyle = {}
-		self._lazyColumnsTuple1 = {}
-		self._lazyColumnsTuple2 = {}
-		self['_rowCachedAttributes18'] = {}
-		self.LAZY = []
-
-	def __setitem__(self, key, value):
-		if key == 'tasks':
-			raise KeyError('tasks')
-		self.__dict__[key] = value
-
-	def __getitem__(self, key):
-		dingdangdong = self.__dict__[key]
-		if key in ('titfuckers',):
-			return dingdangdong
-		if isinstance(key, (long,int)) \
-	       and 'PlaceHolderCell' not in str(dingdangdong):
-			raise Exception('Suddenly this isnt PlaceHolderCell')
-		raise Exception('dont do this')
-
-	def __len__(self):
-		return len(self.__dict__)
-
-	def __repr__(self):
-		return '<Row object at %s>' % hex(id(self)).upper().replace('X', 'x')
+		self
 
 if 1:
 	# Standalone function, also
@@ -187,70 +155,116 @@ class DisplayData(QtCore.QObject):
 		self.gridConfig = gridConfig
 
 		data = data or []
-		self.sourceData = data
+		self.gridRows18 = data
 		self.columns = columns
 		self.columnNames = self.columns.getColumnNames()
 
-		self._args = kwargs
-		self.rows = []
+##		self._args = kwargs
+##		self.gridRows18 = []
+##
+##		tm = time.time()
+##		self.gridRows18 = []#self.gridRows18
+		self.gridRows18 = data
 
-		tm = time.time()
-		self.rows = []#self.sourceData
-		from functools import partial
-		for x in self.sourceData:
-			self.appendRow(x)
+##		from functools import partial
 
-	def appendRow(self, data):
-		if isinstance(data, (list, tuple)):
-			for row in data:
-				self.appendRow(row)
-		else:
-			data2 = self._makeRow(data)
-##			data2._qgrid = {'columnConfig':self.columns,
-##				            'cache': data2['_rowCachedAttributes18']}
-			self.rows.append(data2)
+		for row in self.gridRows18:
+			# _rowSourceData18 serves not purpose any longer, since we use the
+			# original data for each row, but we'll keep it for now, since it
+			# makes it easier to locate the points in the code where we are
+			# accessing the data
+			row['_rowSourceData18'] = row
 
-	def replaceRow(self, row, insertMissing=True):
-		rowId = row['id']
-		row2 = self._makeRow(row)
-		index = [i for i, x in enumerate(self.rows) if x['id']==rowId]
-		if index:
-			oldRow = self.rows[index[0]]
-			#self.rows[index[0]] = row2
-			# Update the old row in place - rather than just replacing it -
-			# since other objects are referencing it
-			replaced = oldRow.__dict__.get('_REPLACED', 0)
-			oldRow.__dict__ = row2.__dict__
-			oldRow._REPLACED = replaced + 1
-		elif insertMissing:
-			self.appendRow(row)
-		else:
-			raise Exception('row not found')
+			# Ugly naming, to make it easier to locate usage in code
+			row['_rowColumnConfig18'] = self.columns
+			row['_rowCachedAttributes18'] = {}
 
-	def _makeRow(self, data):
-		if FUCKFACTOR:
-			data['_rowSourceData18'] = data # data, *not* data2!
-			data['_rowColumnConfig18'] = self.columns
-			#data.DATA = self
-			data['_rowCachedAttributes18'] = {}
-			return data
-		else:
-			try:
-				data2 = sdict(data.copy())
-			except AttributeError:
-				data = data.__dict__
-				data2 = sdict(data.copy())
-			data2['_rowSourceData18'] = data # data, *not* data2!
-			data2['_rowColumnConfig18'] = self.columns
-			data2.DATA = self
-			data2['_rowCachedAttributes18'] = {}
-			data2.__id =  id(data2)
-			data2.__id_rowSourceData =  id(data2['_rowSourceData18'])
-			return data2
+	def updateRows(self, rows):
+		for row in rows:
+			oldRow = self.find_one('id', row['id'])
+			oldRow.update(row)
+			oldRow['_rowCachedAttributes18'] = {}
+
+##	def addRows(self, rows):
+##		# This doesn't work!
+##		for row in rows:
+##			row['_rowSourceData18'] = row
+##			row['_rowColumnConfig18'] = self.columns
+##			row['_rowCachedAttributes18'] = {}
+##			self.gridRows18.append(row)
+
+
+#print('%s\n%s' % (oldRow['task'],row['task']))
+# print oldRow['task']'\n',row['task']
+
+##		row2 = self._makeRow(row)
+##		index = [i for i, x in enumerate(self.gridRows18) if x['id']==rowId]
+##		if index:
+##			oldRow = self.gridRows18[index[0]]
+##			#self.gridRows18[index[0]] = row2
+##			# Update the old row in place - rather than just replacing it -
+##			# since other objects are referencing it
+##			replaced = oldRow.__dict__.get('_REPLACED', 0)
+##			oldRow.__dict__ = row2.__dict__
+##			oldRow._REPLACED = replaced + 1
+##		elif insertMissing:
+##			self.appendRow(row)
+##		else:
+##			raise Exception('row not found')
+
+##		for x in self.gridRows18:
+##			self.appendRow(x)
+
+##	def appendRow(self, data):
+##		if isinstance(data, (list, tuple)):
+##			for row in data:
+##				self.appendRow(row)
+##		else:
+##			data2 = self._makeRow(data)
+####			data2._qgrid = {'columnConfig':self.columns,
+####				            'cache': data2['_rowCachedAttributes18']}
+##			self.gridRows18.append(data2)
+##
+##	def replaceRow(self, row, insertMissing=True):
+##		rowId = row['id']
+##		row2 = self._makeRow(row)
+##		index = [i for i, x in enumerate(self.gridRows18) if x['id']==rowId]
+##		if index:
+##			oldRow = self.gridRows18[index[0]]
+##			#self.gridRows18[index[0]] = row2
+##			# Update the old row in place - rather than just replacing it -
+##			# since other objects are referencing it
+##			replaced = oldRow.__dict__.get('_REPLACED', 0)
+##			oldRow.__dict__ = row2.__dict__
+##			oldRow._REPLACED = replaced + 1
+##		elif insertMissing:
+##			self.appendRow(row)
+##		else:
+##			raise Exception('row not found')
+##
+##	def _makeRow(self, data):
+##		if FUCKFACTOR:
+##			data['_rowSourceData18'] = data # data, *not* data2!
+##			data['_rowColumnConfig18'] = self.columns
+##			#data.DATA = self
+##			data['_rowCachedAttributes18'] = {}
+##			return data
+##		else:
+##			try:
+##				data2 = sdict(data.copy())
+##			except AttributeError:
+##				data = data.__dict__
+##				data2 = sdict(data.copy())
+##			data2['_rowSourceData18'] = data # data, *not* data2!
+##			data2['_rowColumnConfig18'] = self.columns
+##			data2.DATA = self
+##			data2['_rowCachedAttributes18'] = {}
+##			data2.__id =  id(data2)
+##			data2.__id_rowSourceData =  id(data2['_rowSourceData18'])
+##			return data2
 
 	def clear(self):
-		self.rows = []
-		self.sourceData = []
+		self.gridRows18 = []
 
 ##	def __highlightRows(self, rows, milliseconds=1500):
 ##		self.__debug('')
@@ -295,15 +309,15 @@ class DisplayData(QtCore.QObject):
 
 	# couple of list like methods. Don't overdo it.
 	def __len__(self):
-		return len(self.rows)
+		return len(self.gridRows18)
 
 	def __iter__(self):
-		# keys = [k for k in self.rows if k not in ('_ROWNUM','_SOURCE_DATA')]:
-		for row in self.rows:
+		# keys = [k for k in self.gridRows18 if k not in ('_ROWNUM','_SOURCE_DATA')]:
+		for row in self.gridRows18:
 			yield row
 
 	def find(self, key, value):
-		rows = [x for x in self.rows if x['_rowSourceData18'][key] == value] # fastgrid
+		rows = [x for x in self.gridRows18 if x['_rowSourceData18'][key] == value] # fastgrid
 		return rows
 
 	def find_one(self, key, value):

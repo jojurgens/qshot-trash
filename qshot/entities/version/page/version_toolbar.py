@@ -99,7 +99,7 @@ class ToolBar(tb3.ToolBar,
 		self.signal_toolbar_step_selected.emit(values)
 
 	def save_settings(self):
-		if hasattr(self, 'stepCombo'):
+		if getattr(self, 'stepCombo', None) is not None:
 			values = self.stepCombo.getCheckedData()
 			values = [x['code'] for x in values]
 

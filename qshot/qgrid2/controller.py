@@ -663,7 +663,7 @@ class Controller(QtCore.QObject):
 		self._RESTORE_DEFAULTS = True
 		self.savedSettings.setDefaults(preserve=['currentView',
 		                                         'autoCollapseGroups','selected'])
-		self.load(self.DATA.sourceData)
+		self.load(self.DATA.gridRows18)
 		self.applyPreferences()
 
 		def doIt():
@@ -704,7 +704,7 @@ class Controller(QtCore.QObject):
 	def sourceData(self):
 		if not self.DATA:
 			return []
-		return self.DATA.sourceData
+		return self.DATA.gridRows18
 
 	def model(self):
 		return self.MODEL

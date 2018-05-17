@@ -433,7 +433,7 @@ class GridInject(object):
 		if isinstance(new_data, list):
 			new_data = dict((x['id'],x) for x in new_data)
 
-		for row in self.daddyGrid.DATA.rows:
+		for row in self.daddyGrid.DATA.gridRows18:
 			if row['_rowCachedAttributes18']:
 				# If any of the columns being injected are already stored as
 				# cached attributes (on task columns, for example), remove them
@@ -492,7 +492,7 @@ class GridInject(object):
 		,display value for the summary column needs to be recalculated. Deleting
 		the cache forces it to be re-evaluated.
 		"""
-		for row in self.daddyGrid.DATA.rows:
+		for row in self.daddyGrid.DATA.gridRows18:
 			if row['id'] in ids and row['_rowCachedAttributes18']:
 				# If any of the columns being injected are already stored as
 				# cached attributes (on task columns, for example), remove them
