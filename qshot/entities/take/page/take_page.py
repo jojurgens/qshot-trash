@@ -39,7 +39,7 @@ class Page(shot_page.Page):# EntityPage
 			self.loadManager.megaLoad(None, caller='TakePage._initialLoad()',
 			                          load_secret='asds9dui029q')
 
-	def set_step(self, step):
+	def set_step(self, step=''):
 		pass
 
 	def _command_delegator(self, what, args):

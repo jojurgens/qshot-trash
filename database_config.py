@@ -93,10 +93,14 @@ else:
 ##	db_name = 'qshot4_2018-03-13'
 ##	db_name = 'qshot4_2018-03-20'
 ##	db_name = 'qshot4_2018-03-27'
-##	db_name = 'qshot4_2018-04-03'
-##	db_name = 'qshot4_2018-04-10'
-##	db_name = 'qshot4_2018-04-17'
-##	db_name = 'qshot4_2018-04-24'
+##	db_name = 'qshot4_2018-04-03' # ok
+##	db_name = 'qshot4_2018-04-10' # ok
+##	db_name = 'qshot4_2018-04-17' # ok
+## 	db_name = 'qshot4_2018-04-24' # ok
+##	db_name = 'qshot4_2018-05-01' # ok
+##	db_name = 'qshot4_2018-05-08' # ok
+##  db_name = 'qshot4_2018-04-66' # test hoho
+##	db_name = 'qshot4_2018-05-15' # test hoho
 
 
 	mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'

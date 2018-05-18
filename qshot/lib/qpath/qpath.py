@@ -87,8 +87,7 @@ def _handleException(exc, mode, warningObject):
 	if mode == 'ignore':
 		return
 	elif mode == 'warn':
-		import warnings
-		warnings.warn(warningObject.__class__(warningObject.message % dict(exc=exc)))
+		warn(warningObject.__class__(warningObject.message % dict(exc=exc)))
 	else:
 		raise exc
 

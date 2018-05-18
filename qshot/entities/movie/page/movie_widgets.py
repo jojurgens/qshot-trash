@@ -233,12 +233,13 @@ class MovieView(webview):
 			html = []
 			if note_html:
 				note_html = '<br>'.join(note_html)
-				html = [
+				html.extend([
 				    '<span style="font-size:14px;font-weight:bold;">Notes:</span>',
 				    '<div style="padding:10px">%s</div>' % note_html,
 				    ('<hr style="border-color: rgb(55,55,55);'
-				     'border-top: 1px dashed #8c8b8b; margin-top:5px; margin-bottom:15px">')]
-			html.extend(['<span style="font-size:14px;font-weight:bold;">Activity:</span>',
+				     'border-top: 1px dashed #8c8b8b; margin-top:5px; margin-bottom:15px">')])
+			if activity_html:
+				html.extend(['<span style="font-size:14px;font-weight:bold;">Activity:</span>',
 			             '<div style="padding:10px">%s</div>' % activity_html])
 
 			self.webView.setHtml('\n'.join(html))

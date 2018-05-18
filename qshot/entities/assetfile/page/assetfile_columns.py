@@ -50,7 +50,7 @@ class ColumnConfig(object):
 		    ('created_at',  'Date Added',  'datetime',  False,  {}),
 		    ('created_by_str', 'Added By', 'str',       False,  {}),
 		    ('path_origin',    'Path',     'str',       False,  {'wordwrap': 1}),
-		    ('path',           'Path Qshot Cache','str',False,  {'wordwrap': 1}),
+		    ('path',           'Path Qshot Cache','str',False,  {'hidden': True, 'wordwrap': 1}),
 
 			('projectname',    'Project',   'str',      False, _audit_column),
 			('created_at',     '',          'date',     False, _audit_column),
@@ -173,7 +173,7 @@ class LinkColumn(StatusColumn):
 		return result
 
 def dataSetter_summary(item, rowObject, colConfig, rowData):
-	data = dict((k, rowData[k]) for k in ('file_modified', 'path_origin', 'status', 'name',
+	data = dict((k, rowData[k]) for k in ('file_modified', 'path_origin', 'path', 'status', 'name',
 	                                      'version', 'step', 'type', 'code', 'created_by_str'))
 	data.update({'date':'?', 'ext': ' ?', 'age': '?'})
 
