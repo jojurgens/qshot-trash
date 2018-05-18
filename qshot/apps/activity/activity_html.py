@@ -106,21 +106,28 @@ def html(entity_type, entities, options=None, APP=None):
 		          '\n  FROM Activity'
 		          '\n  WHERE {link_type}_id = {link_id}'
 		          '\n    AND `group`="task_status"'
-		          #'\n    AND `entity_code` LIKE "%{step}%"'
-		          '\n    AND `entity_code` NOT LIKE "%editorial%"'
-		          '\n    AND `entity_code` NOT LIKE "%animatic%"')
+		          '\n AND hide=0')
 		         .format(link_id=link_id, **task))
-		#task_step = task['step']
+
 	else:
-		ids = [x['id'] for x in entities]
-		query = (('SELECT id, _thumbnail, name, `group`, entity_code, text, created_by_str,'
-			      ' created_at, data, shotname'
-			      ' FROM Activity WHERE %s_id IN (%s) ORDER BY created_at DESC')\
-			     % (entity_type.lower(), ','.join(map(str, ids))))
+		if entity_type=='Assetfile':
+			#if entities[0]['task_id']:
+			#	id_column = 'task_id'
+			#else:
+			id_column = entities[0]['link_type'].lower()+'_id'
+			ids = [x[id_column] for x in entities]
+		else:
+			id_column = entity_type.lower()+'_id'
+			ids = [x['id'] for x in entities]
+
+		query = ('SELECT id, _thumbnail, name, `group`, entity_code, text, created_by_str,'
+		         ' created_at, data, shotname'
+		         ' FROM Activity WHERE %s = %i ORDER BY created_at DESC'
+			     % (id_column, ids[0])) #','.join(map(str, ids))))
 
 	result = execute(query, scoped_session=True, precommit=False)
 	if not result:
-		return 'x'
+		return ''
 	#print query
 	#print round(time.time()-tm, 3)
 	#print '-'*80

@@ -87,8 +87,7 @@ def _handleException(exc, mode, warningObject):
 	if mode == 'ignore':
 		return
 	elif mode == 'warn':
-		import warnings
-		warnings.warn(warningObject.__class__(warningObject.message % dict(exc=exc)))
+		warn(warningObject.__class__(warningObject.message % dict(exc=exc)))
 	else:
 		raise exc
 
@@ -1931,7 +1930,7 @@ class Stat(object):
 	def append_date(self, now=False, separator='_', format='%Y-%m-%d_%H.%M.%S', date_of='', **kwargs):
 		"""
 		Appends date to file name (current time or modified date).
-	
+
 		:param now: ``bool``
 		   Uses current date/time if True. Use file's modified date if False.
 		   Default is False.
@@ -1942,6 +1941,9 @@ class Stat(object):
 		:param format: ``str``
 		   Format of date. Default: ``%Y-%m-%d_%H.%M.%S`` (1898-08-22_16.07.41)
 		"""
+		if not self.exists() and not date_of and not now:
+			warn('append_date: File not found - using current time for date (%s)' % self)
+			now = True
 		if now:# or not os_path.exists(self):
 			import datetime
 			datestr = datetime.datetime.now().strftime(format)

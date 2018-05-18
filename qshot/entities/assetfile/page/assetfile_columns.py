@@ -4,6 +4,8 @@ _MAYA = False#'maya' in sys.executable
 import qshot
 import qshot.config_tasks as config_tasks
 from qshot.qt.color import Color2
+import qshot.lib.helpers as h
+import qshot.ui.icons.qrc
 import qshot.gui.columns.status as stepstatus_columns
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.qgrid2.data as qgrid_data
@@ -48,7 +50,7 @@ class ColumnConfig(object):
 		    ('created_at',  'Date Added',  'datetime',  False,  {}),
 		    ('created_by_str', 'Added By', 'str',       False,  {}),
 		    ('path_origin',    'Path',     'str',       False,  {'wordwrap': 1}),
-		    ('path',           'Path Qshot Cache','str',False,  {'wordwrap': 1}),
+		    ('path',           'Path Qshot Cache','str',False,  {'hidden': True, 'wordwrap': 1}),
 
 			('projectname',    'Project',   'str',      False, _audit_column),
 			('created_at',     '',          'date',     False, _audit_column),
@@ -170,44 +172,47 @@ class LinkColumn(StatusColumn):
 			result['display'] += ' (%s)' % value['asset_type']
 		return result
 
-import qshot.lib.helpers as h
-import qshot.ui.icons.qrc
-
 def dataSetter_summary(item, rowObject, colConfig, rowData):
-	assert isinstance(rowData, dict)
-	data = rowData.copy()
-	data.update({'date':'?', 'ext': '?', 'age': '?'})
+	data = dict((k, rowData[k]) for k in ('file_modified', 'path_origin', 'path', 'status', 'name',
+	                                      'version', 'step', 'type', 'code', 'created_by_str'))
+	data.update({'date':'?', 'ext': ' ?', 'age': '?'})
 
 	if data['file_modified']:
 		data['date'] = str(data['file_modified']).split(' ')[0]
 	data['age'] = h.time_ago(data['file_modified'])
-
 	if data['path_origin']:
 		data['ext']  = data['path_origin'].split('.')[-1]
 	elif data['path']:
 		data['ext']  = data['path'].split('.')[-1]
 
-	data['f'] = '<b><font color=grey>'
+	data['f'] = '<b><font color=#999999>'
 	data['ff'] = '<font></b>'
-
 	text = ' '
 	if data['status']:
-		text = '<img src=":/status/{status}"> '.format(**data)
-
+		text = ' <img src=":/status/{status}"> '.format(**data)
 	text += '<b><font color="lightBlue">%s<font></b><br>' % data['name']
 	if data['version']:
 		text += '{f}Version:{ff} {version}<br>'.format(**data)
-
-	if  data['type']:
+	if data['step']:
+		data['Step'] = data['step'].capitalize()
+	if data['step'] and data['type']:
+		if  data['type'].lower()==data['step'].lower():
+			text += '{f}Step/Type:{ff} <img src=":/step/{step}">{Step}<br>'.format(**data)
+		else:
+			text += ('{f}Step:{ff} <img src=":/step/{step}"> {Step} '
+			         '{f}Type:{ff} {type}<br>').format(**data)
+	elif data['step']:
+		text += '{f}Step:{ff} <img src=":/step/{step}"> {Step} <br>'.format(**data)
+	elif data['type']:
 		text += '{f}Type:{ff} {type}<br>'.format(**data)
 
 	text += ('{f}Date:{ff} {date} ({age})<br>'
 	         '{f}Added By:{ff} {created_by_str}<br>').format(**data)
 
-	return {'value':   data['code'],
-	        'display':  text,
-	        #'group':   '%s d' % round(value, 1),
-	        'sort':    str(data['date'])}
+	return {'value':   data,
+	        'display': text,
+	        'sort':    '{type}{name}'.format(**data)}
+	return text
 
 def dataSetter_render(item, rowObject, colConfig, rowData):
 	assert isinstance(rowData, dict)

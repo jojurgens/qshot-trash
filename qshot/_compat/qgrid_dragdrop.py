@@ -2,17 +2,18 @@ from qshot import Path
 from qshot.core import extract_thumbnail
 
 if 1:
-	def entityPage_receiveDrop(self, view, cell, dropped):
+	def entityPage_receiveDrop(self, view, rowDict, dropped):
 		"""Handle dropped thumbnail"""
 		if not dropped:
-			print('EntityPage received drop, but it was empty')
+			self._log.warn('%sPage received drop, but it was empty' % self.page_type)
 			return
 		if not isinstance(dropped, (list, tuple)):
 			dropped = [dropped]
+
 		if self.page_type == 'Version'\
 		   and hasattr(self, 'SUBTAB_PARENT_ENTITIES_HACK'):
 			import qshot.entities.version.scan_folders4 as scan
-			# 3.0:
+			self._log.info('Doing version dragndrop hack')
 			for thing in scan._VERSION_DROP_HACK_(self.SUBTAB_PARENT_ENTITIES_HACK[0]['id'],
 						                          dropped):
 				self.reloadGridFromPage('Version _on_received_drop')
@@ -32,25 +33,20 @@ if 1:
 			"""
 			return
 
-		if hasattr(cell, '_rowSourceData'):
-			sourcedata = cell._rowSourceData
-		else:
-			sourcedata = cell.sourcedata
-		id = sourcedata['id']
-
 		if dropped[0].startswith('qshot_drag'):
+			self._log.debug('Received Qshot dragndrop hack - %s' % dropped[0])
 			dropped[0] = eval(dropped[0].split('|')[-1])
 			dropped[0] = dropped[0][0]['path']
 
 		if self.page_type=='Asset':
 			import qshot.gui.actions as actions
-			if actions.DragDropToAsset(self, id, dropped).execute():
+			if actions.DragDropToAsset(self, rowDict['id'], dropped).execute():
 				return
-			# 2.6.6:
+			# 2.6.6 - Old code for setting root paths on asset:
 			"""
 			if any([dropped[0].endswith(x) for x in ('.ma','.mb','.blend','.obj','.ztl')]):
 				from qshot.sql.model import Asset
-				ass = Asset.find_one(Asset.id==id)
+				ass = Asset.find_one(Asset.rowDict['id']==rowDict['id'])
 				ass.path_ref = dropped[0]
 				if not ass.path_root:
 					ass.path_root = Path(dropped[0]).parent
@@ -59,7 +55,7 @@ if 1:
 				return
 			elif Path(dropped[0]).isdir():
 				from qshot.sql.model import Asset
-				ass = Asset.find_one(Asset.id==id)
+				ass = Asset.find_one(Asset.rowDict['id']==rowDict['id'])
 				ass.path_root = Path(dropped[0])
 				Asset.commit()
 				self.reloadGridFromPage(caller='_on_received_drop')
@@ -67,37 +63,29 @@ if 1:
 			"""
 
 		if any([Path(f).filetype!='image' for f in dropped]):
-			if self.page_type in ('Sequence', 'Shot', 'Asset'):
-				try:
-					qshot.thumbnail_butthurt.SAVE_MOVIE(self.page_type, id, dropped[0])
-				except Exception as err:
-					self.show_error(err.message)
-					return
-
-				warnings.warn('self.widget.signal_show_info_popup')
-##				self.widget.signal_show_info_popup.emit("Added %s to %s '%s'"\
-##				                                        % (Path(dropped[0]).name, sourcedata['entity_type'].lower(),
-##				                                           sourcedata['code']), 3000)
-				self.reloadGridFromPage('_on_received_drop')
-				return
-			else:
-				self.show_error('Images only, thank you')
-				return
+			# Appearently we had some code here for adding movies, but that was
+			# deprecated milennias ago
+			# c:\qvisten_pipeline\qshot-dev\qshot\thumbnail\_deprecated\deprecated_2014-16.py
+			# def SAVE_MOVIE(entity_type, entity, movie, commit=True, set_frame_length=False):
+			self._log.warn('Dropped a movie')
+			self.show_error('Images only, thank you')
+			return
 
 		if self.page_type in ('Asset', 'User', 'AssetFile'):
 			w,h, fit = 320, 320, 'square' # Get this from config
 		else:
 			w,h, fit = 320, 180, '16:9'
-
-		import qshot.thumbnail_party as thumbnail_party
-		thumbnail_party.create_from_drop(projectname = self.projectname,
-				                         entity_type = self.page_type,
-				                         entity_id = id,
-				                         source = dropped[0],
-				                         fit = fit,
-				                         error_callback = lambda *x: self.show_error(*x),
-				                         target_width = w,
-				                         target_height = h)
+		self._log.debug('Create thumbnail from dropped image')
+		import qshot.thumbnail_party as thm
+		args = dict(projectname = self.projectname,
+		            entity_type = self.page_type,
+		            entity_id = rowDict['id'],
+		            source = dropped[0],
+		            fit = fit,
+		            error_callback = lambda *x: self.show_error(*x),
+		            target_width = w,
+		            target_height = h)
+		thumbnail_data = thm.create_from_drop(**args)
 		self.reloadGridFromPage(caller='_on_received_drop')
 
 
@@ -110,7 +98,8 @@ if 1:
 		import qshot.api.gallery as api_gallery
 
 		if not dropped:
-			raise qshot.ArgumentError('dropped is %s' % dropped)
+			self._log.warn('%sPage received drop, but it was empty' % self.page_type)
+			return
 
 		if not api_gallery.check_unc(dropped[0]):
 			self.show_error((r"Can't use UNC paths (\\qfile01, etc). "
@@ -149,7 +138,7 @@ if 1:
 			               'projectname': entity['name']})
 		else:
 			entity = self._taskpage_bugfix()[0]
-
+		self._log.debug('Create Gallery item')
 		added, exists, message = api_gallery.create(entity, dropped,
 	                                                type=self.step.capitalize(),
 				                                    errors='strict',
@@ -161,6 +150,7 @@ if 1:
 			# to parent task's step. We add the current step to AssetFileTypes so that
 			# it'll show up in filter combo and contextmenu
 			# TODO: Absurd to do this here
+			self._log.debug('Auto set step')
 			import qshot.entities.assetfile.page.assetfile_types as assetfile_types
 			assetfile_types.AssetFileTypes.add_item(
 			    entity['projectname'], self.step.capitalize())

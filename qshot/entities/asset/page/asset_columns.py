@@ -300,4 +300,4 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		return {
 		    'value': frames,
 		    'sort': frames,
-		    'display': rowData.get('screen_time','')}
+		    'display': rowData.get('shotcount_text','')}

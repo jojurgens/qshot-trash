@@ -1,7 +1,7 @@
 import os, sys, socket
 
-__version__ = '3.0-beta34'
-__detailed_version__ = '3.0-beta34'
+__version__ = '3.0-beta34b'
+__detailed_version__ = '3.0-beta34b'
 __doc_version__ = '3.0-beta17x'
 __release_date__ = '2063-04-05'
 __previous_version__ = '3.0'
@@ -29,12 +29,11 @@ if 'qshot-dev' in __file__.lower():
 # =============================================================================
 
 LOGGING = 'logging' in sys.argv
+"""Enable logging over Tcp/Ip"""
 LOG_TO_FILE = False
 if len(sys.argv) > 1 and sys.argv[1] == 'log'\
    or os.path.exists(r"C:\qvisten_pipeline\QSHOT_LOG_TO_FILE"):
 	LOG_TO_FILE = True
-
-"""Enable logging over Tcp/Ip"""
 
 # ------------------------------------------------------------------------------
 # If running from a pyw file, disable stdout, as this can sometimes cause

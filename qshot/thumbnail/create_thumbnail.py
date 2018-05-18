@@ -13,11 +13,11 @@ import qshot.api as api
 import qconfig.environment as env
 IMAGEMAGICK = env.getenv('IMAGEMAGICK_LOCAL', env.getenv('IMAGEMAGICK', True), True, 'warn')
 
-from qshot.loggers import get_logname, register_logger
-_logger = register_logger(get_logname(__file__))
-_LOG = _logger.debug
+import qshot.loggers2 as _loggers
+LOG = _loggers.getLogger(_loggers.getLogName(__file__))
 
 def temp_create_thumbnail(entity_type, projectname, code, source, **kwargs):
+	LOG.RAISE('temp_create_thumbnail')
 	assert entity_type in ('Shot','Version','Take','Asset','Version','Apifile')
 	import qshot.sql.helpers as sqh
 	querystr = ("SELECT id FROM %s WHERE code='%s' AND projectname='%s'"\
@@ -42,17 +42,17 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
            save_to_database=True,
            caller = ''):
 
-	_LOG('%s, %s, %s' % (entity_type, entity_id, source))
+	LOG.debug('%s, %s, %s' % (entity_type, entity_id, source))
 	"""
 	TODO: Support context in some way as well AND just deprecate entity_type/entity_id - figure out entity from context, entity or hash dict
 	TODO: ``fill`` not passed to here
 	TODO: ``square`` only makes thumbnail square, but doesnt fill
-	TODO: Fix æøå issues
+	TODO: Fix ÆØÅ issues
 	"""
-	_initial_rags = locals()
-	sizes = dict((k, _initial_rags[k]) for k in
+	loc = locals()
+	sizes = dict((k, loc[k]) for k in
 	             ('source_width', 'source_height', 'target_width', 'target_height'))
-##	del source_width, source_height, target_width, target_height
+	del source_width, source_height, target_width, target_height
 
 	if not entity_type:
 		if isinstance(entity, m.Base):
@@ -65,6 +65,7 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 			entity = api.resolve_one(entity_type, entity)
 		else:
 			entity = api.resolve_one(entity_type, entity_id)
+		LOG.debug('Resolved db entity: %s' % entity)
 
 		# Get entity database record. Note that if save_to_database is False,
 		# given entity must include projectname, or user must pass it explicitely.
@@ -82,30 +83,8 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 				raise qshot.ArgumentError('projectname')
 			projectname = entity.get('projectname')
 
-
-##	if entity:
-##		if save_to_database:
-##			# Get database record. Note that if save_to_database is off, given entity must include projectname, or user must pass it explicitely *must* pass projectname as well
-##		# user may pass entity, or entity_type/entity_id.
-##		entity_type = entity['entity_type']
-##		entity_id = entity['id']
-##		if not projectname:
-##			try:
-##				projectname = entity['projectname']
-##			except:
-##				# Probably got hash dict without projectname.
-##				# Just get it from db and be done with it - if we're going to save to db anyway
-##				if save_to_database:
-##					entity = api.resolve_one(entity_type, entity)
-##					projectname = entity.projectname
-##				else:
-##					raise qshot.ArgumentError('Missing projectname')
-##	if not entity_type:
-##		raise qshot.ArgumentError('Missing entity_type')
-
 	if not source: # clear thumbnail
 		raise qshot.ArgumentError('Missing source path')
-
 
 	source = Path(source)
 	# bug: shame.thumbnail_path_2015 fails if save_to_database=False and entity_id not given
@@ -115,24 +94,28 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 	# FixMe: merge this w gallery._get_thumbnail_source()
 	texttypes = ('calc pdf doc xls csv odf txt rtf ma mb edl').split(' ')
 	if ext in thumb_config.FILEICONS_HACK:
+		LOG.debug('File icon hack (%s file)' % ext)
 		entity = apply_file_icon(entity_type, entity, entity_id, ext)
 
-	thumbpaths = shame.thumbnail_path_2015(entity_type, projectname, entity_id, source)
 	if not target:
-		target = thumbpaths['path'] % target_width
+		thumbpaths = shame.thumbnail_path_2015(entity_type, projectname, entity_id, source)
+		target = thumbpaths['path'] % sizes['target_width']
+	LOG.debug('Save thumkbnail to %s' % target)
 
-	# Check for Æ Ø Å etc in file path
+	# Check for ÆØÅ etc in file path
 	if entity_type == 'Candidate':
 		# Cheap hack - only testing on Candidate for now
 		try:
 			str(source)
 		except:
+			LOG.warn(u'Stupid ÆØÅ hack')
 			name = source.name.encode('ascii', 'xmlcharrefreplace')
 			tempdir = Path.gettempdir
 			source = source.copy(Path.gettempdir()/name)
 	else:
 		ok = _fix_none_ascii_names(source, error_callback)
 		if not ok:
+			LOG.error(u'ÆØÅ fail')
 			return False
 
 
@@ -189,20 +172,20 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 	convert = convert_image(**args)
 
 	if not convert or not Path(convert).exists():
+		LOG.error('Creating thumbnail failed - abort')
 		return
 
-
+	# Stupid incompetent shit - getting size of thumb AFTER it's been created
 	size = _get_dimensions(convert) # silly man
-	source = Path(source)
+	LOG.debug('Converted file dimensions: %s' % str(size))
 
-
+	# Make dict with thumbnail data that will be saved to parent entity in db
 	if thumbnail_data:
 		thumbnail_data = thumbnail_data.copy()
 		thumbnail_data.pop('thumbnail',None)
 		thumbnail_data.pop('filmstrip',None)
 	else:
 		thumbnail_data = {}
-
 
 	thumbnail_data.update({
         'thumbnail_path': convert,
@@ -217,12 +200,13 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
     })
 
 	if save_to_database:
-		# why do we need to copy source to qshot storage here?
+		# Why do we need to copy source to qshot storage here?
 		# Should be able to do as long as we have the entity__id, right?
 		# well, we'll need the projectname as well
 		source_copy = copy_source_image(projectname, entity_type,
 		                                entity_id, source, thumbpaths)
 		thumbnail_data['thumbnail_source'] = str(source_copy).replace('//','/')
+		LOG.debug('Copied source to cache folder (%s > %s)' % (source, source_copy))
 
 
 		# NO THIS IS ALREADY DONE, DAMNIT
@@ -231,11 +215,13 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 ##		svae_thumbnail_data = thumbnail_data.copy();
 ##		svae_thumbnail_data.pop('thumbnail', None); svae_thumbnail_data.pop('filmstrip', None);
 		entity._thumbnail = str(thumbnail_data)
+		LOG.debug('Update database: %s' % entity._thumbnail)
 		entity.session.commit()
 
 
 		# do in caller
 		if callback:
+			LOG.debug('Execute callback %s (saved to db)' % callback)
 			callback('Saved', 'Saved "%s" to "%s"' % (source, target))
 
 	# ugly, need for compatibility with delegates
@@ -246,12 +232,11 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 			                     if k.startswith(x+'_'))
 
 	if callback:
+		LOG.debug('Execute callback %s (not saving to db)' % callback)
 		callback([ENTITY.ID, 'thumbnail', str(thumbnail_data)],
 		         (ENTITY.ID, 'path_thumbnail_source', thumb_tpl),
 		         (ENTITY.ID, 'path_thumbnail', source))
 
-	import pprint
-	PRINT(pprint.pformat(thumbnail_data))
 	return thumbnail_data
 
 
@@ -280,12 +265,13 @@ def convert_image(source, target, fit='16:9',
                   target_width=0, target_height=0,
                   fill=None, crop=False, rotate=0,
                   errors='strict'):
-	_LOG('%s, %s, %s' % (source, target, fit)) # format_string
+	LOG.debug("convert_image('%s', '%s', '%s')" % (source, target, fit)) # format_string
 	PRINT('\nconvert_image(**%s)' % locals())
 
 	if Path(target).exists():
+		# Fixme: Don't delete until we know creating thumbnail succeeded
+		LOG.debug('Delete existing target file')
 		Path(target).remove()
-	#Path(target).parent.mkdir() # Why is this commented out?
 
 	result_width, result_height = 0, 0
 	if not target_width and not target_height:
@@ -297,6 +283,7 @@ def convert_image(source, target, fit='16:9',
 	    'rotate': ''
 	}
 	if rotate:
+		LOG.debug('Rotate thumbnail')
 		x['rotate'] = '-rotate %i' % rotate
 
 	PIL_HACK = thumb_config.PILLOW and any([x in target for x in ('Asset','Note','User')])
@@ -308,22 +295,29 @@ def convert_image(source, target, fit='16:9',
 ##		crop = ''
 		if fit=='match_source':
 			if source_width==source_height:
+				LOG.debug('Fit=match_source, square')
 				#args['size'] = '320x320'
 				#args['extent'] = '320x320'
 				flagstring = ' -thumbnail 320x320'
 			elif source_width > source_height:
+				LOG.debug('Fit=match_source, image wider')
 				flagstring = ' -thumbnail 320x'
 			else:
+				LOG.debug('Fit=match_source, image taller')
 				flagstring = ' -thumbnail x320'
+
+			LOG.nag('Do convert')
 			image.convert(source, target, define='jpeg:size=720x720',
 			              pil=PIL_HACK, pil_square=PIL_SQUARE,
 			              flagstring=flagstring, overwrite=True, prnt=False)
 			return target
 
 		elif fit == '16:9':# or fit == 'width':
-			if fit == '16:9':
+			if fit == '16:9': # huh?
+				# Well, of course it's 16:9. I assume the block below is never reached
 				x['w'], x['h'] = target_width, int(target_width/1.777777)
 			else:
+				LOG.RAISE('This isnt supposed to be reached')
 				if source_width > source_height:
 					flagstring = (' -thumbnail 320x -gravity center '
 						          '-crop 320x320+0+0 {rotate} ').format(**x)
@@ -337,11 +331,13 @@ def convert_image(source, target, fit='16:9',
 
 			x['w2'], x['h2'] = x['w']*2, x['h']*2
 			if x['h'] < x['w']:
+				LOG.debug('Fit=16:9, image wider')
 				flagstring = ('-clone 0  -gravity center -resize {w2} -crop {w2}x{h2}+0+0 '
 			                  ' -clone 0 -resize {w}x {rotate} '
 			                  ' -delete 0 -gravity center -compose over -composite ')\
 			        .format(**x)
 			else:
+				LOG.debug('Fit=16:9, image taller or square')
 				flagstring = ('-clone 0  -gravity center -resize {w2} -crop {w2}x{h2}+0+0 '
 			                  ' -clone 0 -resize x{h} {rotate} -delete 0 '
 				              '-gravity center -compose over -composite ')\
@@ -349,6 +345,7 @@ def convert_image(source, target, fit='16:9',
 
 ##			if rotate:
 ##				flagstring += ' -rotate %i' % rotate
+			LOG.nag('Do convert')
 			image.convert(source, target, define = 'jpeg:size=720x720',
 			              pil=PIL_HACK, pil_square=PIL_SQUARE,
 			              flagstring = flagstring, overwrite = True, prnt=False)
@@ -366,7 +363,6 @@ def convert_image(source, target, fit='16:9',
 					# fix this, it ain't always 320
 					args['size'] = '320x320'
 					args['extent'] = '-extent 320x320'
-
 			elif source_width > source_height:
 				if fill or fit=='height':
 					args['size'] = 'x320'
@@ -374,7 +370,6 @@ def convert_image(source, target, fit='16:9',
 				else:
 					args['size'] = '320x'
 					args['extent'] = '-extent 320^x320'
-
 			else:
 				if fill or fit=='width':
 					args['size'] = '320x'
@@ -382,6 +377,11 @@ def convert_image(source, target, fit='16:9',
 				else:
 					args['size'] = 'x320'
 					args['extent'] = '-extent 320^x320'
+
+			# hackfix until we know we don't break anything else - no idea
+			# why we're passing flag name with extent, since command is built
+			# from dict keys and values
+			args['extent'] = args['extent'].replace('-extent ','')
 
 			if fit in ('','free'):
 				FLAGSTRING = '-thumbnail ' + args['size']
@@ -424,7 +424,8 @@ def _get_dimensions(imagepath):
 
 
 def copy_source_image(projectname, entity_type, entity_id, source, thumbpaths=None):
-	_LOG('%s, %s, %s' % (entity_type, id, source))
+	LOG.debug("copy_source_image('%s', '%s', %s, '%s', %s)"
+	          % (projectname, entity_type, entity_id, source, thumbpaths))
 	storage = qshot.storage(projectname)
 	source = Path(source)
 
@@ -450,6 +451,7 @@ def copy_source_image(projectname, entity_type, entity_id, source, thumbpaths=No
 		PRINT('MISSING %s' % source)
 
 	return source_backup
+
 
 
 def _fix_none_ascii_names(source, error_callback):

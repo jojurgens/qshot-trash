@@ -19,7 +19,9 @@ class Page(entity_page.EntityPage):
 	    ##},
 	    'gridConfig2017': {
 	        'thumbnailRatio': 1,
-	        'defaultGrouping': 'category'
+	        'defaultGrouping': 'category',
+	        'GRIDCONFIG_HELLO': 87871,
+	        'acceptDropXXX': True
 	    }
 	}
 	_log = register_logger(_LOGNAME)

@@ -158,53 +158,6 @@ def entities_from_jobname(job):
 		return
 	return projectname, shotname, step
 
-
-def __load_notes(jobids):
-	tm = TM = time.time()
-	import weakref
-	import qshot
-	qshot.QGRID_ENTITY = False
-
-	from qshot.qt import QtGui,QtCore,Qt
-	import qshot.api as api
-	from qshot.qt.darkscheme import applyScheme
-	import qshot.entities.note.note_application as note_app
-	print 'import shot:',round(time.time()-tm, 3)
-
-	qapp = QtGui.QApplication([])
-
-	tm = time.time()
-	jobs = qb.jobinfo(id=jobids)
-	job = jobs[0]
-	print 'qb.jobinfo:',round(time.time()-tm, 3)
-	panels = []
-	for job in jobs:
-		projectname, shotname, step = entities_from_jobname(job)
-		shot = api.find_one('Shot', code=shotname, projectname=projectname)
-
-		tm = time.time()
-		config_page = {'app_id': ('qScripts', 'Qshot_3.0-beta23'),
-			           'gridConfig': {'enableDragXXX': True,
-			                          'initialView': '',
-			                          'thumbnailRatio': 1.7777777699999999},
-			           'name': 'NotePanel',
-			           'page_type': 'Shot',
-			           'projectname': 'elias'
-			           }
-		notePanel = note_app._NoteDemoWindow(None,
-			                                 config_page=config_page,
-			                                 showToc = False)
-		panels.append(weakref.proxy(notePanel))
-		applyScheme(notePanel)
-		notePanel.show()
-		notePanel.APP.set_context(shot)
-		notePanel.APP.window.box.set_create_note_mode('create_note')
-		print 'ADDED NOTES IN %s SEC - total %s' % (round(time.time()-tm, 3),
-			                                        round(time.time()-TM, 3))
-		qapp.exec_()
-
-	#notePanel.deleteLater()
-	sys.exit(0)
 def JobBlockPassiveCB(selectedJobids):
 	"""S:\pipeline\qube\simplecmds\menu_jobs.py"""
 	# Execute

@@ -543,6 +543,8 @@ QMenu::indicator {
 
 		# Just hide back/forwards buttons by removing the icon. We'll still
 		# have them in the gui to maintain the spacing
+		self.previousButton.setIcon(qicons.Icon('boom').QIcon)
+		self.nextButton.setIcon(qicons.Icon('boom').QIcon)
 
 	def _setStyleSheet(self):
 		setStyle = self.appx.gui.set_widget_stylesheet

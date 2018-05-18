@@ -20,7 +20,7 @@ def refresh_thumbnails(*args, **kwargs):
 	return _modify_thumbnail.refresh_thumbnails2(*args, **kwargs)
 
 def clear_thumbnails(*args, **kwargs):
-	# FilmSrrip delegate fails when thumbnail is missing but filmstrip exists
+	# FilmStrip delegate fails when thumbnail is missing but filmstrip exists
 	# Deal with later
 	return [_modify_thumbnail.clear_thumbnails(*args, **kwargs),
 	        _modify_thumbnail.clear_filmstrips(*args, **kwargs)]

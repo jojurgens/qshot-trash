@@ -44,7 +44,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		self.status_menu = QtGui.QMenu(self)
 		self.status_menu.setTitle('Set Image Status')
-		self.status_menu.setIcon(qicons.shotgun.Task.getQIcon())
+		self.status_menu.setIcon(qicons.shotgun.apr.getQIcon())
 		self.addMenu(self.status_menu)
 
 		statuses = [x[0] for x in config_tasks.GALLERY_STATUSES._statuses]
@@ -53,7 +53,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			qth.makeAction(self.status_menu, status.name,
 				           lambda x, t=status: saveAndUpdate(self, 'status', t),
 				           status.icon)
-        # ---------------------------------------------------------------------
+		# ---------------------------------------------------------------------
 
 		self.taskStatus_menu = TaskStatusMenu(self, self.first.sourcedata)
 		self.taskStatus_menu.signal_set_task_value.connect(
@@ -61,7 +61,17 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.taskStatus_menu.setTitle('Set Task Status')
 		self.taskStatus_menu.setIcon(qicons.shotgun.Task.getQIcon())
 		self.addMenu(self.taskStatus_menu)
-        # ---------------------------------------------------------------------
+		# ---------------------------------------------------------------------
+
+		self.step_menu = assetfile_types.GalleryStepMenu(self, entities)
+		self.step_menu.signal_entitymenu_changed.connect(
+		                                lambda v: saveAndUpdate(self, 'step', v))
+
+		self.step_menu.setTitle('Set Task Step')
+		self.step_menu.setIcon(qicons.shotgun.Task.getQIcon())
+		self.addMenu(self.step_menu)
+
+		# ---------------------------------------------------------------------
 
 		self.type_menu = assetfile_types.TypeMenu(self, entities[0]['projectname'])
 
@@ -72,16 +82,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.type_menu.setTitle('Set Type')
 		self.type_menu.setIcon(qicons.view.category.getQIcon())
 		self.addMenu(self.type_menu)
-        # ---------------------------------------------------------------------
-
-		self.step_menu = assetfile_types.GalleryStepMenu(self, entities)
-		self.step_menu.signal_entitymenu_changed.connect(
-		                                lambda v: saveAndUpdate(self, 'step', v))
-
-		self.step_menu.setTitle('Set Step')
-		self.step_menu.setIcon(qicons.tasks.task.getQIcon())
-		self.addMenu(self.step_menu)
-        # ---------------------------------------------------------------------
+		# ---------------------------------------------------------------------
 
 
 		self.makeAction("Show as Image Sequence",

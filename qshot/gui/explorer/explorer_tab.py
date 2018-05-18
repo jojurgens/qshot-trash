@@ -103,7 +103,7 @@ class ExploreTab(tabs.PagePanel):
 				'operator': 'and'}}
 
 			LOAD('Sequence', what, data,
-				 projectname=self.SUBTAB_ARGS['projectname'],
+				 projectname=self.trf_parentPageConfig['projectname'],
 				 seqname=data[0]['code'])
 
 		elif page_type == 'Shot':

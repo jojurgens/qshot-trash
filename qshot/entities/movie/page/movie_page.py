@@ -25,5 +25,5 @@ class Page(Page):# EntityPage
 
 	def get_info(self):
 		return ''
-	def set_step(self, x):
+	def set_step(self, x=''):
 		pass

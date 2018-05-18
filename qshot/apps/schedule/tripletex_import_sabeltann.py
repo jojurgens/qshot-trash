@@ -1,5 +1,13 @@
 import os, warnings
+if __name__=='__main__':
+	# Add qshot to sys.path
+	import imp, sys; x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+	del(x,imp)
+
 import tripletex_import3 as trip
+from tripletex_import3 import setup_ipython
 
 
 class TripleSabel(trip.TruckerTexas):
@@ -29,13 +37,13 @@ def main(projectname, csv_path, entity_types=None, **kwargs):
 	updates = trip.update_db_tasks('', 'sabeltann', reader.tasks,
 	                               commit = True, #'qshot-dev' not in __file__,
 	                               csv_path = reader._csv_path,
-	                               raw_input_= RAW_INPUT,
+	                               raw_input_= trip.RAW_INPUT,
 	                               preview = False,
 	                               print_changes = True)
 	# todo: pass changed sequences to this function
 	trip.copy_seq_to_shot(projectname)
 
-	if RAW_INPUT:
+	if trip.RAW_INPUT:
 		raw_input('Done')
 
 if __name__=='__main__':

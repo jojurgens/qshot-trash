@@ -277,13 +277,10 @@ def _get_error_reporter(): # closure
 			import rollbar
 			return rollbar
 		else:
-			environment = qshot.get_environment()
-			version = qshot.__version__.split('-')[0]
-
 			if qshot.ROOT_EXTERNAL not in sys.path:
 				sys.path.append(qshot.ROOT_EXTERNAL)
 			import rollbar
-			rollbar.init('f976dc84a1d047af9051fe37d5dbaf1f', version)
+			rollbar.init('f976dc84a1d047af9051fe37d5dbaf1f', qshot.__version__)
 			ROLLBAR['inited'] = True
 			ROLLBAR['module'] = rollbar
 		return rollbar

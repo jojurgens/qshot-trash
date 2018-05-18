@@ -50,15 +50,14 @@ class ErrorLogger(object):
 			sys.path.append(qshot.ROOT_EXTERNAL)
 
 		import rollbar
-		# Todo: `environnment` may be a bit clunky as long as this is a classmethod
-		# and the value needs to be set on the class. We *may* want to have multiple
-		# Rollbars, like when running inside Maya
-		rollbar.init('f976dc84a1d047af9051fe37d5dbaf1f',
-	                 cls.environment or qshot.__version__)
+		if cls.environment:
+			version = cls.environment
+		else:
+			version = qshot.__version__
+			if not version[-1].isdigit():
+				version = version[:-1]
+		rollbar.init('f976dc84a1d047af9051fe37d5dbaf1f', version)
 		cls._rollbar = rollbar
-		#except Exception as err:
-			#print(repr(err))
-			#cls._rollbar = False
 
 	def attach_rollbar(self, swallow_stdout=False):
 		if self._rollbar is False:

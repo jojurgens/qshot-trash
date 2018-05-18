@@ -44,7 +44,6 @@ try:
 	project = hc.newProject()
 except:
 	import qshot.programs.hiero._dummy_hiero as hc
-
 CLIPS = hhiero.CLIPS
 PRINT_CODE = False
 
