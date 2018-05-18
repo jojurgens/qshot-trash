@@ -5,6 +5,8 @@ import qshot.icons2 as qicons2
 import qshot.gui.widgets as widgets
 from qshot import Path
 import qshot.config as CONFIG
+import qshot.loggers2 as _loggers
+LOG = _loggers.getLogger(_loggers.getLogName(__file__))
 
 
 class showScheduleWindow(qshot.Command):
@@ -13,6 +15,7 @@ class showScheduleWindow(qshot.Command):
 	"""
 	def __init__(self, parent, entity_type='', projectname='', forceTab=False, lazy=False):
 		super(showScheduleWindow, self).__init__(parent, lazy=True)
+		LOG.info('showScheduleWindow - %s/%s' % (entity_type, projectname))
 		self.entity_type = entity_type
 		self.projectname = projectname
 		self.forceTab = forceTab
@@ -80,6 +83,7 @@ class showScheduleWindow(qshot.Command):
 def makeCommandButton(parent, text, callback, icon=None, toolTip='', flat=True, objectName=''):
 	# Functionality is similar to makeAction, but instead of an action, it
 	# makes a... you know... button
+	LOG.debug('makeCommandButton - %s/%s, %s' % (text, callback, toolTip))
 	if flat:
 		b = widgets.FlatHoverButt(parent)
 	else:
@@ -100,7 +104,8 @@ def makeCommandButton(parent, text, callback, icon=None, toolTip='', flat=True, 
 
 
 class DragDropToAsset(qshot.Command):
-	def __init__(self, parent, asset_id, dropped):
+	def __init__(self, parent, asset_id, dropped, lazy=False):
+		LOG.debug('DragDropToAsset %s - %s' % (asset_id, dropped))
 		self.parent = parent
 		self.set_path_root = False
 		self.set_path_ref = False

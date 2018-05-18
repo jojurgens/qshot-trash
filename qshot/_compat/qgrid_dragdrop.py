@@ -5,7 +5,7 @@ if 1:
 	def entityPage_receiveDrop(self, view, rowDict, dropped):
 		"""Handle dropped thumbnail"""
 		if not dropped:
-			print('EntityPage received drop, but it was empty')
+			self._log.warn('%sPage received drop, but it was empty' % self.page_type)
 			return
 		if not isinstance(dropped, (list, tuple)):
 			dropped = [dropped]
@@ -13,7 +13,7 @@ if 1:
 		if self.page_type == 'Version'\
 		   and hasattr(self, 'SUBTAB_PARENT_ENTITIES_HACK'):
 			import qshot.entities.version.scan_folders4 as scan
-			# 3.0:
+			self._log.info('Doing version dragndrop hack')
 			for thing in scan._VERSION_DROP_HACK_(self.SUBTAB_PARENT_ENTITIES_HACK[0]['id'],
 						                          dropped):
 				self.reloadGridFromPage('Version _on_received_drop')
@@ -34,6 +34,7 @@ if 1:
 			return
 
 		if dropped[0].startswith('qshot_drag'):
+			self._log.debug('Received Qshot dragndrop hack - %s' % dropped[0])
 			dropped[0] = eval(dropped[0].split('|')[-1])
 			dropped[0] = dropped[0][0]['path']
 
@@ -105,7 +106,8 @@ if 1:
 		import qshot.api.gallery as api_gallery
 
 		if not dropped:
-			raise qshot.ArgumentError('dropped is %s' % dropped)
+			self._log.warn('%sPage received drop, but it was empty' % self.page_type)
+			return
 
 		if not api_gallery.check_unc(dropped[0]):
 			self.show_error((r"Can't use UNC paths (\\qfile01, etc). "
@@ -144,7 +146,7 @@ if 1:
 			               'projectname': entity['name']})
 		else:
 			entity = self._taskpage_bugfix()[0]
-
+		self._log.debug('Create Gallery item')
 		added, exists, message = api_gallery.create(entity, dropped,
 	                                                type=self.step.capitalize(),
 				                                    errors='strict',
@@ -156,6 +158,7 @@ if 1:
 			# to parent task's step. We add the current step to AssetFileTypes so that
 			# it'll show up in filter combo and contextmenu
 			# TODO: Absurd to do this here
+			self._log.debug('Auto set step')
 			import qshot.entities.assetfile.page.assetfile_types as assetfile_types
 			assetfile_types.AssetFileTypes.add_item(
 			    entity['projectname'], self.step.capitalize())

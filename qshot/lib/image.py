@@ -22,6 +22,9 @@ del(imp, startup)
 import os, time
 from qshot import Path
 import qshot.thumbnail.config_thumbnail as thumb_config
+import qshot.loggers2 as _loggers
+LOG = _loggers.getLogger(_loggers.getLogName(__file__))
+
 if thumb_config:
 	try:
 		from  PIL import Image, ImageEnhance
@@ -31,6 +34,7 @@ if thumb_config:
 def identify(img, errors='strict'):
 	'''http://www.imagemagick.org/script/identify.php'''
 	cmd = u'%sidentify.exe "%s"' % (IMAGEMAGICK, img)
+	LOG.nag(cmd)
 	tm = time.time()
 	process = subprocess.Popen(cmd, shell=False,
 	                           stdin = subprocess.PIPE,
@@ -63,6 +67,7 @@ def identify(img, errors='strict'):
 	    'depth':      result[3],
 	    'filesize':   result[5]
 	}
+	LOG.nag('Identified {0:.2f} sec'.format(time.time()-tm))
 	return data
 
 
@@ -78,31 +83,30 @@ def convert(source, dest, define='', resize=None, flagstring='',  prnt=False,
 
 	* **all_layers**\n
 	  Photoshop only - convert *all* layers rather than just the first flattened one.
-
-	Note that resizing with ImageMagick is significantly faster than using PIL,
-	at least on Linux.
-
 	'''
-	# TODO: Was getting random crashes at dome point when converting with subprocess
 	# TODO: How to handle overwrite/existing file?
-	# FIXME: Convers everything when source is an animated gif. Should just convert one flattened frame
+	# FIXME: Converts everything when source is an animated gif. Should just convert one flattened frame
 	# FIXME: This overlaps with qshot.thumbnail.convert.imagemagick_convert()
 	source = Path(source)
 	dest = Path(dest)
 	flagString = flagstring + ' ' + ' '.join([('-%s %s ' % (k,v)) for k, v in flags.items()])
 
 	if define:
+		LOG.debug('-define '+define)
 		define = ' -define '+define
-
 	if resize:
 		if isinstance(resize, int):
 			flagString += '-resize %sx%s ' % (resize, resize)
+			LOG.debug('-resize %sx%s ' % (resize, resize))
 		elif isinstance(resize, (list, tuple)):
 			flagString += '-resize %sx%s ' % (resize[0], resize[1])
+			LOG.debug('-resize %sx%s ' % (resize[0], resize[1]))
 		else:
 			flagString += '-resize %s ' % resize
+			LOG.debug('-resize %s ' % resize)
 
 	if not source.exists():
+		LOG.warn('Source file does not exist: '+source)
 		err = OSError('Source file does not exist: '+source)
 		if errors=='strict':
 			raise err
@@ -113,10 +117,13 @@ def convert(source, dest, define='', resize=None, flagstring='',  prnt=False,
 
 	if dest.exists():
 		if overwrite:
+			LOG.debug('Remove existing file')
 			dest.remove() # imagemagick overwrites, oh maybe not
 		elif not overwrite and not overwrite_older:
+			LOG.debug('Target file exists - abort')
 			return None
 		elif overwrite_older and not dest.older(source):
+			LOG.debug('Target file exists - abort')
 			return None
 
 	dest.parent.mkdir()
@@ -155,6 +162,7 @@ def convert(source, dest, define='', resize=None, flagstring='',  prnt=False,
 	else:
 		tm = time.time()
 		cmd = IMAGEMAGICK+exe+ u' {define} "{source}"{psd_layer} {flagString} "{dest}"'.format(**locals())
+		LOG.info(cmd)
 		import subprocess
 		process = subprocess.Popen(cmd.strip(), shell=True,
 			                       stdin=subprocess.PIPE,
@@ -162,9 +170,11 @@ def convert(source, dest, define='', resize=None, flagstring='',  prnt=False,
 			                       stderr=subprocess.STDOUT,
 			                       creationflags=0x08000000)
 		stdout, stderr = process.communicate()
-		if '/Assetfile/' in dest:
-			print 'IMG {0:.3f}'.format(time.time()-tm)
-			print '='*100
+		if stdout:
+			LOG.debug(stdout)
+		if stderr:
+			LOG.warn(stderr)
+		LOG.debug('Converted image in {0:.3f} sec'.format(time.time()-tm))
 
 		if prnt:
 			print stdout
