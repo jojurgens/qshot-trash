@@ -47,12 +47,12 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 	TODO: Support context in some way as well AND just deprecate entity_type/entity_id - figure out entity from context, entity or hash dict
 	TODO: ``fill`` not passed to here
 	TODO: ``square`` only makes thumbnail square, but doesnt fill
-	TODO: Fix æøå issues
+	TODO: Fix ÆØÅ issues
 	"""
-	_initial_rags = locals()
-	sizes = dict((k, _initial_rags[k]) for k in
+	loc = locals()
+	sizes = dict((k, loc[k]) for k in
 	             ('source_width', 'source_height', 'target_width', 'target_height'))
-##	del source_width, source_height, target_width, target_height
+	del source_width, source_height, target_width, target_height
 
 	if not entity_type:
 		if isinstance(entity, m.Base):
@@ -83,30 +83,8 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 				raise qshot.ArgumentError('projectname')
 			projectname = entity.get('projectname')
 
-
-##	if entity:
-##		if save_to_database:
-##			# Get database record. Note that if save_to_database is off, given entity must include projectname, or user must pass it explicitely *must* pass projectname as well
-##		# user may pass entity, or entity_type/entity_id.
-##		entity_type = entity['entity_type']
-##		entity_id = entity['id']
-##		if not projectname:
-##			try:
-##				projectname = entity['projectname']
-##			except:
-##				# Probably got hash dict without projectname.
-##				# Just get it from db and be done with it - if we're going to save to db anyway
-##				if save_to_database:
-##					entity = api.resolve_one(entity_type, entity)
-##					projectname = entity.projectname
-##				else:
-##					raise qshot.ArgumentError('Missing projectname')
-##	if not entity_type:
-##		raise qshot.ArgumentError('Missing entity_type')
-
 	if not source: # clear thumbnail
 		raise qshot.ArgumentError('Missing source path')
-
 
 	source = Path(source)
 	# bug: shame.thumbnail_path_2015 fails if save_to_database=False and entity_id not given
@@ -119,9 +97,9 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 		LOG.debug('File icon hack (%s file)' % ext)
 		entity = apply_file_icon(entity_type, entity, entity_id, ext)
 
-	thumbpaths = shame.thumbnail_path_2015(entity_type, projectname, entity_id, source)
 	if not target:
-		target = thumbpaths['path'] % target_width
+		thumbpaths = shame.thumbnail_path_2015(entity_type, projectname, entity_id, source)
+		target = thumbpaths['path'] % sizes['target_width']
 	LOG.debug('Save thumkbnail to %s' % target)
 
 	# Check for ÆØÅ etc in file path
@@ -208,7 +186,6 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 		thumbnail_data.pop('filmstrip',None)
 	else:
 		thumbnail_data = {}
-
 
 	thumbnail_data.update({
         'thumbnail_path': convert,
@@ -386,7 +363,6 @@ def convert_image(source, target, fit='16:9',
 					# fix this, it ain't always 320
 					args['size'] = '320x320'
 					args['extent'] = '-extent 320x320'
-
 			elif source_width > source_height:
 				if fill or fit=='height':
 					args['size'] = 'x320'
@@ -394,7 +370,6 @@ def convert_image(source, target, fit='16:9',
 				else:
 					args['size'] = '320x'
 					args['extent'] = '-extent 320^x320'
-
 			else:
 				if fill or fit=='width':
 					args['size'] = '320x'
@@ -402,6 +377,11 @@ def convert_image(source, target, fit='16:9',
 				else:
 					args['size'] = 'x320'
 					args['extent'] = '-extent 320^x320'
+
+			# hackfix until we know we don't break anything else - no idea
+			# why we're passing flag name with extent, since command is built
+			# from dict keys and values
+			args['extent'] = args['extent'].replace('-extent ','')
 
 			if fit in ('','free'):
 				FLAGSTRING = '-thumbnail ' + args['size']
@@ -471,6 +451,7 @@ def copy_source_image(projectname, entity_type, entity_id, source, thumbpaths=No
 		PRINT('MISSING %s' % source)
 
 	return source_backup
+
 
 
 def _fix_none_ascii_names(source, error_callback):
