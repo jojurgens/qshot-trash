@@ -118,6 +118,8 @@ class DragDropToAsset(qshot.Command):
 		                'closable': True,
 		                'undoable': True,
 		                'undo_callback': self.undo}
+		if not lazy:
+			self.main()
 
 	def main(self):
 		dropped = self.dropped
