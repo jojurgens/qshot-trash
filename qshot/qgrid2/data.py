@@ -158,15 +158,7 @@ class DisplayData(QtCore.QObject):
 		self.gridRows18 = data
 		self.columns = columns
 		self.columnNames = self.columns.getColumnNames()
-
-##		self._args = kwargs
-##		self.gridRows18 = []
-##
-##		tm = time.time()
-##		self.gridRows18 = []#self.gridRows18
 		self.gridRows18 = data
-
-##		from functools import partial
 
 		for row in self.gridRows18:
 			# _rowSourceData18 serves not purpose any longer, since we use the
@@ -179,89 +171,33 @@ class DisplayData(QtCore.QObject):
 			row['_rowColumnConfig18'] = self.columns
 			row['_rowCachedAttributes18'] = {}
 
-	def updateRows(self, rows):
+	def updateRows(self, rows, insertNew=False):
+		existingRows, newRows = [], []
 		for row in rows:
-			oldRow = self.find_one('id', row['id'])
-			oldRow.update(row)
-			oldRow['_rowCachedAttributes18'] = {}
+			old = self.find('id', row['id'])
+			if old:
+				existingRows.append((old[0], row))
+			else:
+				newRows.append(row)
 
-##	def addRows(self, rows):
-##		# This doesn't work!
-##		for row in rows:
-##			row['_rowSourceData18'] = row
-##			row['_rowColumnConfig18'] = self.columns
-##			row['_rowCachedAttributes18'] = {}
-##			self.gridRows18.append(row)
+		for old, new in existingRows:
+			old.update(new)
+		if newRows:
+			if not insertNew:
+				raise Exception('Found no matching rows to update')
+			else:
+				self.addRows(newRows)
 
-
-#print('%s\n%s' % (oldRow['task'],row['task']))
-# print oldRow['task']'\n',row['task']
-
-##		row2 = self._makeRow(row)
-##		index = [i for i, x in enumerate(self.gridRows18) if x['id']==rowId]
-##		if index:
-##			oldRow = self.gridRows18[index[0]]
-##			#self.gridRows18[index[0]] = row2
-##			# Update the old row in place - rather than just replacing it -
-##			# since other objects are referencing it
-##			replaced = oldRow.__dict__.get('_REPLACED', 0)
-##			oldRow.__dict__ = row2.__dict__
-##			oldRow._REPLACED = replaced + 1
-##		elif insertMissing:
-##			self.appendRow(row)
-##		else:
-##			raise Exception('row not found')
-
-##		for x in self.gridRows18:
-##			self.appendRow(x)
-
-##	def appendRow(self, data):
-##		if isinstance(data, (list, tuple)):
-##			for row in data:
-##				self.appendRow(row)
-##		else:
-##			data2 = self._makeRow(data)
-####			data2._qgrid = {'columnConfig':self.columns,
-####				            'cache': data2['_rowCachedAttributes18']}
-##			self.gridRows18.append(data2)
-##
-##	def replaceRow(self, row, insertMissing=True):
-##		rowId = row['id']
-##		row2 = self._makeRow(row)
-##		index = [i for i, x in enumerate(self.gridRows18) if x['id']==rowId]
-##		if index:
-##			oldRow = self.gridRows18[index[0]]
-##			#self.gridRows18[index[0]] = row2
-##			# Update the old row in place - rather than just replacing it -
-##			# since other objects are referencing it
-##			replaced = oldRow.__dict__.get('_REPLACED', 0)
-##			oldRow.__dict__ = row2.__dict__
-##			oldRow._REPLACED = replaced + 1
-##		elif insertMissing:
-##			self.appendRow(row)
-##		else:
-##			raise Exception('row not found')
-##
-##	def _makeRow(self, data):
-##		if FUCKFACTOR:
-##			data['_rowSourceData18'] = data # data, *not* data2!
-##			data['_rowColumnConfig18'] = self.columns
-##			#data.DATA = self
-##			data['_rowCachedAttributes18'] = {}
-##			return data
-##		else:
-##			try:
-##				data2 = sdict(data.copy())
-##			except AttributeError:
-##				data = data.__dict__
-##				data2 = sdict(data.copy())
-##			data2['_rowSourceData18'] = data # data, *not* data2!
-##			data2['_rowColumnConfig18'] = self.columns
-##			data2.DATA = self
-##			data2['_rowCachedAttributes18'] = {}
-##			data2.__id =  id(data2)
-##			data2.__id_rowSourceData =  id(data2['_rowSourceData18'])
-##			return data2
+	def addRows(self, rows):
+		for row in rows:
+			row['_rowSourceData18'] = row
+			row['_rowColumnConfig18'] = self.columns
+			row['_rowCachedAttributes18'] = {}
+		if not self.gridRows18:
+			self.gridRows18 = rows
+		else:
+			for row in rows:
+				self.gridRows18.append(row)
 
 	def clear(self):
 		self.gridRows18 = []

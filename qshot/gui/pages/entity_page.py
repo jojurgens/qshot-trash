@@ -103,7 +103,7 @@ class LoadManager(object):
 
 	def loadManagerLoad(self, filters=None, clear=True, force=False, inject=None,
 	                    caller='', LOAD_ID=None, MEGALOAD=None, load_secret='',
-	                    select_rows=None, **swallow):
+	                    select_rows=None, injectRows2018=False, **swallow):
 		self._loadlog.debug("loadManagerLoad() - caller: %s" % caller)
 		caller += 'megaLoad > '
 		if LOAD_ID:
@@ -138,11 +138,12 @@ class LoadManager(object):
 		                 MEGALOAD = MEGALOAD,
 		                 load_secret = load_secret,
 		                 select_rows=select_rows,
+		                 injectRows2018 = injectRows2018,
 		                 limit = self.pageConfig.loadRowLimit)
 		self.page.widget.setCursor(Qt.ArrowCursor)
 		self._loadlog.debug(self.__class__.__name__+".load() done")
 
-	def _doLoadGrid(self, *args, **kwargs):
+	def _doLoadGrid(self, *args, **kwargs): # waste - merge with all the other trash methods oh my god what crap
 		msg = "_doLoadGrid() - caller: %s" % (kwargs.get('caller'))
 		self._loadlog.debug(msg)
 		self.page.pageGrid.LOADER.load17(*args, **kwargs)

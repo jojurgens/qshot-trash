@@ -82,12 +82,11 @@ if 1:
 		            entity_id = rowDict['id'],
 		            source = dropped[0],
 		            fit = fit,
-		            error_callback = lambda *x: self.show_error(*x),
+		            error_callback = lambda *x: self.app18.gui.show_error(*x),
 		            target_width = w,
 		            target_height = h)
 		thumbnail_data = thm.create_from_drop(**args)
-		self.reloadGridFromPage(caller='_on_received_drop')
-
+		self.pageGrid.gridUpdater.updateThumbnail(rowDict['id'],  thumbnail_data)
 
 	def galleryPage_receiveDrop(self, view, cell, dropped):
 		"""Handle dropped thumbnail"""
@@ -155,9 +154,18 @@ if 1:
 			assetfile_types.AssetFileTypes.add_item(
 			    entity['projectname'], self.step.capitalize())
 
-		#self.load(self.current_entities, force=True, clear=False)
-		self.loadManager.megaLoad(force=True, clear=False, load_secret='ked9e3jd')
-		self.pageGrid.select_rows_by_id([x.id for x in added], emit_selection_changed=True)
+		# Load from new and updated entities and inject into grid,
+		if added:
+			ids = [x['id'] for x in added]
+			cond = {
+			    'conditions': {
+			        'conditions': [['id', 'is', [x['id'] for x in added]]],
+			        'operator': 'and'}}
+			self.loadManager.megaLoad(cond, injectRows2018=True)
+		##self.load(self.current_entities, force=True, clear=False)
+		#self.loadManager.megaLoad(force=True, clear=False, load_secret='ked9e3jd')
+		#self.pageGrid.addRows(added)
+		##self.pageGrid.select_rows_by_id([x.id for x in added], emit_selection_changed=True)
 
 
 	def EntityPage_mainWidget_on_received_drop(self, view, cell, dropped): # anchor

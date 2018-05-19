@@ -404,6 +404,17 @@ class GridInject(object):
 		# Temporarily deprecated updateOthers functionality - Look for any
 		# other cells that may have changed and update those
 
+	def updateThumbnail(self, id, thumbnail):
+		row = self.daddyGrid.DATA.find_one('id', id)
+		if isinstance(thumbnail, basestring):
+			row['_thumbnail'] = thumbnail
+		else:
+			row['thumbnail'] = thumbnail
+		row['_rowCachedAttributes18'].clear()
+		self.daddyGrid.VIEW.delegates['thumbnail']._loadedPixmaps.clear()
+		self.daddyGrid.MODEL.layoutChanged.emit()
+
+
 	def injectColumn2017(self, key, new_data, caller, highlight=NotImplemented):
 		"""
 		Applies updated data on cells in one specific column, for example
