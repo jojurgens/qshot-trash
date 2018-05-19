@@ -162,10 +162,6 @@ if 1:
 			        'conditions': [['id', 'is', [x['id'] for x in added]]],
 			        'operator': 'and'}}
 			self.loadManager.megaLoad(cond, injectRows2018=True)
-		##self.load(self.current_entities, force=True, clear=False)
-		#self.loadManager.megaLoad(force=True, clear=False, load_secret='ked9e3jd')
-		#self.pageGrid.addRows(added)
-		##self.pageGrid.select_rows_by_id([x.id for x in added], emit_selection_changed=True)
 
 
 	def EntityPage_mainWidget_on_received_drop(self, view, cell, dropped): # anchor

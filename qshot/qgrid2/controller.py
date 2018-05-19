@@ -474,8 +474,12 @@ class Controller(QtCore.QObject):
 			self._initialLoadDone = True
 
 	def updateRows(self, rows, insertNew=False):
-		self.DATA.updateRows(rows, insertNew)
+		new, updated = self.DATA.updateRows(rows, insertNew)
 		self._onDisplayDataBuilt(self.DATA)
+		if new:
+			self.vm.selectRowsById([x['id'] for x in new],
+			                       emit_selection_changed=True, highlight=1,
+			                       highlightColor=None)
 
 	def __afterInsertRows(self, rowdata):
 		self._log.debug('%s - highlight rows)' % self._logName)

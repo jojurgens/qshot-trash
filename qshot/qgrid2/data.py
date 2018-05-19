@@ -187,6 +187,7 @@ class DisplayData(QtCore.QObject):
 				raise Exception('Found no matching rows to update')
 			else:
 				self.addRows(newRows)
+		return newRows, existingRows
 
 	def addRows(self, rows):
 		for row in rows:
