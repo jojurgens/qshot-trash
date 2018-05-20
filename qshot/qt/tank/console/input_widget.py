@@ -112,8 +112,8 @@ class PythonInputWidget(QtGui.QPlainTextEdit):
         # initialize the line number area
         self._update_line_number_area_width(0);
 
-        # Qshot stylesheet compatibility fix
-        self.setStyleSheet('font-family: "Courier";')
+        font = QtGui.QFont('Courier') # qshot
+        self.setFont(font)
 
     def add_globals(self, new_globals):
         """

@@ -941,6 +941,8 @@ class _ViewBase(_DragDropMixin):
 		#visibleBottom = self.indexAt(self.rect().bottomRight())
 		#self.visualRect(indexes[0])
 		#self.indexAt(self.rect().bottomLeft()).row()
+		if indexes==-1:
+			self.selectionModel().clearSelection()
 		if not isinstance(indexes, list):
 			indexes = [indexes]
 		elif not indexes:
@@ -973,7 +975,6 @@ class _ViewBase(_DragDropMixin):
 
 		if not blockSignals:
 			self._emitSelectionChange('afterSelectionChanged', caller=caller or 'View.selectRows')
-
 
 		if SIGNALS:
 			self.model().layoutChanged.emit()
