@@ -66,7 +66,6 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 		assert swallow == {}
 		if TIMING:
 			tm = time.time()
-		if TIMING:
 			TIMING['BaseDelegate.getColors-total'][0] += 1
 			TIMING['BaseDelegate.getColors-total'][1] += time.time()-tm
 

@@ -3,17 +3,17 @@ __all__ = ['DisplayData', 'GroupingRow', 'getRowData2017'] # not Row
 
 import time
 import warnings
-
+import qshot
 from qshot import sdict
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.lib.dicts import DictMixin
-import qshot._timing
 from columns import _EmptyCellValues
-import qshot.loggers as loggers
 
+import qshot._timing as qtm
+import qshot.loggers as loggers
 _TIMING = None
-if qshot._timing.OPTIONS['tx_qgrid.data']:
-	_TIMING = qshot._timing.MAIN_TIMING['tx_qgrid.data']
+if qtm.OPTIONS[qtm.QGRID_DATA]:
+	_TIMING = qtm.MAIN_TIMING[qtm.QGRID_DATA]
 _LOGNAME = loggers.get_logname(__file__)
 
 class Cell(object):
@@ -56,15 +56,14 @@ class Row(DictMixin):
 if 1:
 	# Standalone function, also
 	def getRowData2017(self, index, item, colConfigX=None):
-		# index: Required if colConfigX isnt passed, suxch as from delegate.
-		# But is an optional argument at the end
+		# Must either pass index or colConfig. Usually, we pass index, but delegates, for example, pas colConfig.
 
 		if _TIMING:
 			tt = _TIMING['Row.getRowDataX']
 			tm = time.time()
-			print_every = qshot._timing.OPTIONS['tx_qgrid.data-print_every']
-			if print_every and tt[0] >0 and tt[0] % print_every == 0:
-				qshot._timing._print_table('tx_qgrid.data', _TIMING)
+			#print_every = qtm.OPTIONS['tx_qgrid.data-print_every']
+			#if print_every and tt[0] >0 and tt[0] % print_every == 0:
+			#	qtm._print_table(qtm.QGRID_DATA, _TIMING)
 		rowDataX = self._rowSourceData
 
 		if index and not item:
@@ -80,14 +79,21 @@ if 1:
 			return (item, colConfigX, rowDataX,
 			        self._cachedAttributes[colConfigX.code])
 
-		if hasattr(colConfigX, 'dataSetter'):
+		if hasattr(colConfigX, 'dataSetter'): # call the dataSetter method for current row/column
+			if _TIMING:
+				tm_ds = time.time()
 			cellDataX = colConfigX.dataSetter(item, self, colConfigX, rowDataX)
-			if isinstance(cellDataX, _EmptyCellValues):
+			if _TIMING:
+				_TIMING['Row.dataGetter'][0] += 1
+				_TIMING['Row.dataGetter'][1] += time.time()-tm
+
+			if isinstance(cellDataX, _EmptyCellValues): # Result was nothing - return nada
+				if _TIMING: tt[0] += 1;  tt[1] += time.time()-tm
 				return (item, colConfigX, rowDataX, cellDataX)
 			if cellDataX.get('missingAssets'):
 				warnings.warn('missingAssets hack')
 			else:
-				# If value is 'deferred_load', it means data still hasn't loaded
+				# Cache the result of the dataSetter method, so that it's only called once for each row/column. If value is 'deferred_load', it means data still hasn't loaded
 				# for this column, so don't cache it, and just keep banging
 				# until it's loaded.
 				if cellDataX['value'] != 'deferred_load':

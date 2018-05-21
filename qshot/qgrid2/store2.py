@@ -76,9 +76,6 @@ class RowStore(object):
 				_TIMING['RowStore.createItems 1'][1] += time.time()-tm
 				tm = time.time()
 
-			if _TIMING:
-				tm = time.time()
-
 			item.rowObject = rowObject
 			item.isGroupingRow = isGroupingRow
 			if isGroupingRow:

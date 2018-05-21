@@ -35,23 +35,7 @@ ii = {'i': 0, 'getItem': 666} # grouping
 # ------------------------------------------------------------------------------
 # TIMING DECORATORS
 # jadda jadda, refactor again - using decorator
-TIMING2 = {
-    'count': 0,
-	'print': False,
-    'RootItem.child': [0,0],
-    'RootItem.parent': [0,0],
-    'TreeItem.child': [0,0],
-    'TreeItem.parent': [0,0],
-    'GroupItem.child': [0,0],
-    'GroupItem.parent': [0,0],
-    'TreeModel.data': [0,0],
-    'TreeModel.getItem': [0,0],
-    'TreeModel.index': [0,0],
-    'TreeModel.parent': [0,0],
-    'TreeModel.rowCount': [0,0],
-    'TreeModel.columnCount': [0,0],
-    'TreeModel.setupModelData': [0,0],
-}
+
 # ------------------------------------------------------------------------------
 
 class TreeItem(object):
@@ -161,7 +145,7 @@ class TreeItem(object):
 			return None
 		return self.itemData[colNum]
 
-	#@_timing2
+	#@_timing.model_timing
 	def child(self, row): # qt unchanged
 		assert isinstance(row, int), 'Argument must be int'
 		if row < 0: # ModelTest
@@ -204,7 +188,7 @@ class TreeItem(object):
 	def columnCount(self): # qt unchanged
 		return len(self.itemData)
 
-	#@_timing2
+	#@_timing.model_timing
 	def parent(self):
 		return self.parentItem
 
@@ -388,7 +372,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 
 	def __THA_SHIT(): pass
 
-	#@_timing2
+	@_timing.model_timing
 	def index(self, row, colNum, parent=QtCore.QModelIndex()):
 		if parent.isValid() and parent.column() != 0:
 			raise Exception('invalid 1') #return QtCore.QModelIndex()
@@ -432,8 +416,12 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 		else:
 			return QtCore.QModelIndex()
 
+	###@_timing.model_timing
+	##def createIndex(self, row, colNum, childItem):
+	##	return super(_TreeModelCore, self).createIndex(row, colNum, childItem)
 
-	#@_timing2
+
+	#@_timing.model_timing
 	def parent(self, index):
 		if not index.isValid():
 			return QtCore.QModelIndex()
@@ -457,7 +445,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 
 	PREVIOUS_GOT_ITEMS = [0 for x in range(1000)] # ooooh, is this the crash fix?
 
-	#@_timing2
+	#@_timing.model_timing
 	def getItem(self, index, caller=''):
 		SHITTING = True # crashes less when storing first few items, but still crashes
 		ii['getItem'] += 1
@@ -495,7 +483,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 		return parentItem.childCount()
 
 
-	#@_timing2
+	#@_timing.model_timing
 	def columnCount(self, parent=None):
 		return self.rootItem.columnCount()
 
@@ -585,7 +573,7 @@ class TreeModel(_TreeModelCore):
 ##- 			print 'Model.setGrouping() - sort error'
 
 
-	#@_timing2
+	#@_timing.model_timing
 	def setupModelData(self, caller=''):
 		self._log.debug('')
 		caller += 'Mod.setupModelData > '
