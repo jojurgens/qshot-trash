@@ -212,7 +212,7 @@ class MainWindow(logview.MainWindow):
 		                             '/ui/atagar.com__section_devLog.png'))
 		self.setWindowIcon(icon)
 
-		self.treeModel = self.tmodel
+		self.treeModel = self.logListModel
 		self.logViewModel = self.recordModel
 		self.propertySheetModel = self.propertySheetModel
 		qshot.qt.set_windows_app_id('LogView3')
@@ -231,7 +231,7 @@ class MainWindow(logview.MainWindow):
 
 		assert isinstance(self.recordModel, MyLogRecordModel)
 		assert isinstance(self.filterRecordModel, MyFilterRecordModel)
-		assert isinstance(self.tmodel, MyLogListModel)
+		assert isinstance(self.logListModel, MyLogListModel)
 
 	def saveFile(self):
 		self.editorPanel.editor.file.save(self.currentFile)

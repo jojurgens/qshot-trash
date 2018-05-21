@@ -498,8 +498,8 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 		self.records = collections.deque()
 
 		class_ = self._classes['LogListModel']
-		self.tmodel = class_(self)
-		self.tree.setModel(self.tmodel)
+		self.logListModel = class_(self)
+		self.tree.setModel(self.logListModel)
 
 		if not self.options:
 			capacity = 0
@@ -770,7 +770,7 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 	def process_record(self, record):
 		self._log.debug('')
 		self.recordModel.add_record(record)
-		tmodel = self.tmodel
+		tmodel = self.logListModel
 		tmodel.register_logger(record.name)
 		self.validate()
 
@@ -819,7 +819,7 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 	def on_tree_rows_inserted(self, pindex, start, end):
 		if self.expand_tree:
 			tree = self.tree
-			tmodel = self.tmodel
+			tmodel = self.logListModel
 			tree.expand(pindex)
 			name = tmodel.data(pindex)
 			node = pindex.internalPointer()
@@ -870,7 +870,7 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 			self._lock.acquire()
 			try:
 				self.recordModel.clear()
-				self.tmodel.clear()
+				self.logListModel.clear()
 				self.propertySheetModel.reset()
 			finally:
 				self._lock.release()
