@@ -18,25 +18,20 @@ from qshot.lib.helpers import str_plural
 from qshot.lib.dicts import sdict
 import qshot.qt.tank.debug as qtdb
 import qshot.loggers as loggers
+import qshot._timing as _timing
 
 import config as qgrid_config
 import data as qgrid_data
 
-_DEFAULT_COLNUM = 1
-_CACHE_ITEMS = True
-_SIGNALS = True
+# Some shitty old debug hacks - mostly for PyQt5 and Python2
+_UGLY_OLD_GETITEM_METHOD = False
+_CACHE_ITEMS = False
 _PRINT_CHILDNUMBER_ERROR = False
-
 if qsconfig.debug2.PYSIDE_CRASH:
 	_KEEP_ALIVE_HACK = []
 
 ii = {'i': 0, 'getItem': 666} # grouping
 
-# ------------------------------------------------------------------------------
-# TIMING DECORATORS
-# jadda jadda, refactor again - using decorator
-
-# ------------------------------------------------------------------------------
 
 class TreeItem(object):
 	def __init__(self, rowObject, parent=None, root=False, displayData=None,
@@ -443,39 +438,48 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 
 		return self.createIndex(parentItem.childNumber(), 0, parentItem)
 
-	PREVIOUS_GOT_ITEMS = [0 for x in range(1000)] # ooooh, is this the crash fix?
+	if _UGLY_OLD_GETITEM_METHOD:
+		# Ugly old code dealing with various crashes with PyQt5 and Python 2.7.
+		# We'll keep this for a while in case it continues to be a problem with Pyside2
+		PREVIOUS_GOT_ITEMS = [0 for x in range(1000)] # ooooh, is this the crash fix?
 
-	#@_timing.model_timing
-	def getItem(self, index, caller=''):
-		SHITTING = True # crashes less when storing first few items, but still crashes
-		ii['getItem'] += 1
-		if ii['getItem'] == 7:
-			ii
-		#if SHITTING and ii['getItem'] == 1:
-		#	self.__class__.PREVIOUS_GOT_ITEMS = []
-		# FUCKPRINT('\ngetItem (caller %s)' % caller)
-		if index.isValid():
-			# FUCKPRINT('%i: getItem 2 > index.internalPointer %i %s' % (ii['getItem'], index.row(),index.column()))
+		def getItem(self, index, caller=''):
+			##SHITTING = True # crashes less when storing first few items, but still crashes
+			ii['getItem'] += 1
 			if ii['getItem'] == 7:
 				ii
-			item = index.internalPointer()
-##			refcount = sys.getrefcount(item)
-			if not isinstance(item, TreeItem):
-				print 'eerror: getItem',index.row(),index.column()
+			#if SHITTING and ii['getItem'] == 1:
+			#	self.__class__.PREVIOUS_GOT_ITEMS = []
+			# FUCKPRINT('\ngetItem (caller %s)' % caller)
+			if index.isValid():
+				# FUCKPRINT('%i: getItem 2 > index.internalPointer %i %s' % (ii['getItem'], index.row(),index.column()))
+				if ii['getItem'] == 7:
+					ii
 				item = index.internalPointer()
-##-			if isinstance(item, GroupItem):
-##-				FUCKPRINT('%i refs - %i: getItem 3 - got Group item - key: %s' % (refcount, ii['getItem'], item.groupKey))
-##-			elif isinstance(item, TreeItem):
-##-				FUCKPRINT('%i refs - %i: getItem 3 - got Tree item: %s' % (refcount, ii['getItem'], item.itemData[index.column()]))
-##-			else:
-##-				FUCKPRINT('%i refs - %i: getItem 3 - got Root item' % refcount, ii['getItem'], )
+##				refcount = sys.getrefcount(item)
+				if not isinstance(item, TreeItem):
+					print 'eerror: getItem',index.row(),index.column()
+					item = index.internalPointer()
+##	-			if isinstance(item, GroupItem):
+##	-				FUCKPRINT('%i refs - %i: getItem 3 - got Group item - key: %s' % (refcount, ii['getItem'], item.groupKey))
+##	-			elif isinstance(item, TreeItem):
+##	-				FUCKPRINT('%i refs - %i: getItem 3 - got Tree item: %s' % (refcount, ii['getItem'], item.itemData[index.column()]))
+##	-			else:
+##	-				FUCKPRINT('%i refs - %i: getItem 3 - got Root item' % refcount, ii['getItem'], )
 
-			if _CACHE_ITEMS and item not in self.PREVIOUS_GOT_ITEMS2:
-				self.PREVIOUS_GOT_ITEMS2.append(item)
+				if _CACHE_ITEMS and item not in self.PREVIOUS_GOT_ITEMS2:
+					self.PREVIOUS_GOT_ITEMS2.append(item)
+				if item:
+					return item
+##			 FUCKPRINT('getItem 4 end')
+			return self.rootItem
+	else:
+		#@_timing.model_timing
+		def getItem(self, index, caller=''):
+			item = index.internalPointer()
 			if item:
 				return item
-		## FUCKPRINT('getItem 4 end')
-		return self.rootItem
+			return self.rootItem
 
 
 	def rowCount(self, parent=QtCore.QModelIndex()):
@@ -551,9 +555,7 @@ class TreeModel(_TreeModelCore):
 		self.removeRows(0, self.rowCount())
 		if self.rootItem._store:
 			self.rootItem._store.clear()
-
-		if emitLayoutChanged and _SIGNALS:
-			self.layoutChanged.emit()
+		self.layoutChanged.emit()
 
 
 	def setGrouping(self, grouping, caller=''):
@@ -666,7 +668,7 @@ class TreeModel(_TreeModelCore):
 			self.DATA_SORTED.emit(numcol, order, '')
 
 
-	def getIndexes(self, colNum=_DEFAULT_COLNUM):
+	def getIndexes(self, colNum=1):
 		'''Returns list of ``QModelIndex``. Not sure what's the difference between
 		``getIndexes`` and ``getAllIndexes``.
 
