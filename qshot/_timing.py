@@ -2,6 +2,9 @@ import time
 import traceback
 import pprint
 
+# timing QGRID_STORE constants, not in much use yet
+QGRID_STORE = 'qgrid_store'
+
 OPTIONS = {
 
     'tx_qgrid.data':              False,
@@ -10,6 +13,7 @@ OPTIONS = {
     'tx-task_summary':            False,
     'tx-tasksummary-getColor':    False,
     'tx_qgrid.data-print_every':  10000,
+    QGRID_STORE:                  True,
 
     # Renamed timing options. The following haven't been implemented yet
     'time_entity_grid_load':      False,
@@ -23,7 +27,6 @@ OPTIONS = {
 TIMING_QUERY = []
 TIMING_QUERY2 = []
 TIMING_LOAD = []
-
 
 MAIN_TIMING = {
     'startup': [],
@@ -57,6 +60,23 @@ MAIN_TIMING = {
         'calls': 0
         },
     'subTabs': {},
+
+    QGRID_STORE: {
+        'RowStore.createItems 1': [0,0],
+        'RowStore.createItems 2':  [0,0],
+        '_FlatGroupList.getGroupValue': [0,0],
+        'GroupDefinition': [0, 0],
+        '_FlatGroupList._createGroupEntry': [0,0],
+
+        'GroupingStore 1x _createGroupItem total': [0,0],
+        'GroupingStore 1a _createGroupItem > setParent': [0,0],
+        'GroupingStore 1b _createGroupItem > init RowStore': [0,0],
+        'GroupingStore 2d _doCreateGroupItem total': [0,0],
+        'GroupingStore 2a _doCreateGroupItem > fuckshit': [0,0],
+        'GroupingStore 2b _doCreateGroupItem > init GroupingRow': [0,0],
+        'GroupingStore 2c _doCreateGroupItem > init GroupItem': [0,0],
+        'GroupingStore sort': [0,0]
+        },
 
     'tx_delegates': {#'getColorPerColumn': {},
                      '__init__': [0, 0],
@@ -256,18 +276,20 @@ class _EntityPage_load_TM(object):
 		self.message = message
 		return message
 
-
-EAGER = True
-
-def printTiming2016(app, do_print=True):
+def printTiming2016(do_print=True, clear=False):
 	# called by printTiming button in header
 	import qshot.loggers, pprint
 	for name, enabled in OPTIONS.items():
 		if enabled:
-			if name not in MAIN_TIMING:
-				print 'Cant find timing data for', name
-			else:
+			##if name not in MAIN_TIMING:
+			##	print 'Cant find timing data for', name
+			##else:
+			if name in MAIN_TIMING:
 				_print_table(name, MAIN_TIMING[name], do_print=do_print)
+				if clear:
+					for k in MAIN_TIMING[name].keys():
+						MAIN_TIMING[name][k] = [0, 0]
+
 """
 ####	print 'LONGEST QUERIES:'
 ####	queries = sorted(qshot.loggers.TIMING_QUERY2)#, key=lambda x:x[0])
@@ -325,19 +347,18 @@ def _print_table(label, data, show_calls=True, minimum=0.049, do_print=True):
 	"""
 	Prints new style timing info - both call count and time spent.
 
-	For example
-	FilmStripDelegate
-+-------------------+-------+-------+--------+
-|               col |  time | calls |    avg |
-+-------------------+-------+-------+--------+
-|    tt_PAINT_TOTAL |  0.34 |   600 | 0.0006 |
-|    tt_scalePixmap | 0.324 |   732 | 0.0004 |
-| tt_scaleThumbnail |  0.32 |   732 | 0.0004 |
-|        tt_getData | 0.033 |   848 |    0.0 |
-|      tt_getPixmap | 0.012 |   732 |    0.0 |
-|        tt_setRect | 0.007 |   732 |    0.0 |
-+-------------------+-------+-------+--------+
+	For example: ::
 
+	  +-------------------+-------+-------+--------+
+	  |               col |  time | calls |    avg |
+	  +-------------------+-------+-------+--------+
+	  |    tt_PAINT_TOTAL |  0.34 |   600 | 0.0006 |
+	  |    tt_scalePixmap | 0.324 |   732 | 0.0004 |
+	  | tt_scaleThumbnail |  0.32 |   732 | 0.0004 |
+	  |        tt_getData | 0.033 |   848 |    0.0 |
+	  |      tt_getPixmap | 0.012 |   732 |    0.0 |
+	  |        tt_setRect | 0.007 |   732 |    0.0 |
+	  +-------------------+-------+-------+--------+
 	"""
 	import qshot.lib.prettytable as pt
 	headers = ['col', 'time', 'calls', 'avg']

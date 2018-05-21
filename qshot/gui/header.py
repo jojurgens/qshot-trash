@@ -376,7 +376,7 @@ QMenu::indicator {
 
 			def printTiming():
 				import qshot._timing as qst
-				qst.printTiming2016(self.appx)
+				qst.printTiming2016(clear=True)
 
 			timingButton = button(qicons.qshot.shot_retime.QIcon, 'Timing', printTiming)
 			debugButton.setMenu(misc.DebugMenu(self.toolMenu, self.appx))
