@@ -102,9 +102,12 @@ class RowStore(object):
 		#del(numcol, direction, is_summary_column, sortConfigRefactoring)
 
 		#-----------------------------------------------------------------------
-		def _sortRows(self, args, colConfig):
-			"""
-			Sort the rows according to the sort value that has been set on each cellData entry."""
+		colConfig = self.columns.get(args['numcol'])
+
+##		def _sortRows(self, args, colConfig):
+##			"""
+##			Sort the rows according to the sort value that has been set on each cellData entry."""
+		if 1:
 			if len(self.items) == 1:
 				qshot.RAISE_HELL('Shouldnt have made it here!')
 
@@ -112,7 +115,18 @@ class RowStore(object):
 			for i, item in enumerate(self.items):
 				if isinstance(item, qgrid_model.GroupItem):
 					return self.sort(self, item, numcol, direction)
-				cellDataX = item.rowInfo('cell', colConfig)
+
+				if _TIMING:
+					tm = time.time()
+
+				# Call getRowData2017 directly, rather than going through item.rowInfo
+				item.rowInfo # ide navigation
+				x = qgrid_data.getRowData2017(item.rowObject, None, item, colConfig)
+				cellDataX = x[-1]
+
+				if _TIMING:
+					_TIMING['RowStore.sort > getRowData'][0] += 1
+					_TIMING['RowStore.sort > getRowData'][1] += time.time()-tm
 
 				if hasattr(colConfig, 'sortSetter'):
 					sortValue = colConfig.sortSetter(args, cellDataX)
@@ -124,12 +138,17 @@ class RowStore(object):
 
 				sortDict[sortValue, i] = item
 				# Moved a lot of deprecated sorting code to qgrid2\_deprecated\model_sort.py
-			return sortDict, 0
+##			return sortDict, 0
 		#-----------------------------------------------------------------------
 
-		tm = time.time()
-		colConfig = self.columns.get(args['numcol'])
-		sortDict, xxx = _sortRows(self, args, colConfig)
+##		tm = time.time()
+##		colConfig = self.columns.get(args['numcol'])
+##		if _TIMING:
+##			tm = time.time()
+##		sortDict, xxx = _sortRows(self, args, colConfig)
+##		if _TIMING:
+##			_TIMING['RowStore.sort'][0] += 1
+##			_TIMING['RowStore.sort'][1] += time.time()-tm
 
 		##if len(sortDict)>1000:
 		##	print 'SORT %i ROWS in %s sec' % (len(sortDict), round(time.time()-tm, 3))
@@ -670,7 +689,20 @@ class _FlatGroupList(object):
 			SET_GROUP_VALUE = 2.12
 		else:
 			colConfig = self._columns[GROUP_COLNAME]
-			cellDataX = item.rowInfo('cell', colConfig)
+			if _TIMING:
+				tm = time.time()
+##			cellDataX = item.rowInfo('cell', colConfig)
+
+			# Call getRowData2017 directly, rather than going through item.rowInfo
+			item.rowInfo # ide navigation
+			x = qgrid_data.getRowData2017(item.rowObject, None, item, colConfig)
+			cellDataX = x[-1]
+
+			if _TIMING:
+				_TIMING['getGroupValue > getRowData'][0] += 1
+				_TIMING['getGroupValue > getRowData'][1] += time.time()-tm
+
+
 			groupValue = cellDataX.get('group', cellDataX['display'])
 
 			if colConfig.datatype == 'datetime':
