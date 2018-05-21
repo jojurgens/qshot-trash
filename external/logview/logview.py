@@ -446,7 +446,7 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 
 		self._sindex = 0
 		self.expand_tree = True
-		self.moved_to_bottom = False
+		self.moved_to_bottom = None
 		self.split_sizes = {}
 		self.setupUi(self)
 		self.start_listeners()
@@ -540,10 +540,11 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 		self.logRecTableScrollbar = self.logRecordTable.verticalScrollBar()
 		self.logRecTableScrollbar.rangeChanged.connect(self.on_master_range)
 		self.logRecTableScrollbar.sliderMoved.connect(self.on_master_slide)
+		self.logRecordTable.wheelScrolled.connect(self.on_master_slide)
 
 		self.recordModel.modelReset.connect(self.on_lmodel_reset)
 		self.recordModel.rowsInserted.connect(self.on_master_data_change)
-		self.tmodel.rowsInserted.connect(self.on_tree_rows_inserted)
+		self.logListModel.rowsInserted.connect(self.on_tree_rows_inserted)
 		self.tree.selectionModel().selectionChanged.connect(self.on_tree_selection_changed)
 
 		self.propertyTable.clicked.connect(self.on_detail_click)
@@ -799,7 +800,7 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 		self._log.debug('')
 		self.stretch_last(self.logRecordTable)
 		self.update_detail()
-		self.moved_to_bottom = False
+		self.moved_to_bottom = None
 
 	def update_detail(self):
 		self._log.debug('')
@@ -898,12 +899,14 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 
 	def on_master_range(self, min, max):
 		self._log.debug('')
-		if self.stick_to_bottom and self.moved_to_bottom:
+		if self.stick_to_bottom and self.moved_to_bottom is not False:
 			self.logRecTableScrollbar.setValue(max)
 
-	def on_master_slide(self, pos):
+	def on_master_slide(self, scrollvalue=None):
 		self._log.debug('')
-		self.moved_to_bottom = (pos == self.logRecTableScrollbar.maximum())
+		if scrollvalue is None:
+			scrollvalue = self.logRecTableScrollbar.value()
+		self.moved_to_bottom = (scrollvalue == self.logRecTableScrollbar.maximum())
 
 	def left_collapse(self, splitter):
 		sizes = splitter.sizes()
