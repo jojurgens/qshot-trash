@@ -16,9 +16,7 @@ _timing = qshot._timing.MAIN_TIMING['taskSideBar']
 import qshot.loggers as _loggers
 _info, _debug, _debug2, _debug3 = _loggers._make_sidebar_loggers('SIDEBAR.task_sidebar_load')
 
-def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues, scoped_session=False):
-	SELF._log.info('[%s] FIND' % SELF._what)
-
+def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues):
 	"""
 	``filters`` is kind of a mess, containing both actual filters and
 	various gui data. Obviously this ought to be cleaned up, but I'm not entirely
@@ -112,11 +110,11 @@ def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues, scoped_session=False):
 			conditions.append(
 			    ['project_id','is', [x['id'] for x in restrict_to_active_projects()]])
 
-	if scoped_session:
-		query_name = ('q::task.sidebar.BuildBoxQuery (%s)' % SELF._what)
-	else:
-		query_name = ('q::task.sidebar.BuildBoxQuery (%s)' \
-		              % SELF.parent_box.__class__.__name__)
+##	if scoped_session:
+##		query_name = ('q::task.sidebar.BuildBoxQuery (%s)' % SELF._what)
+##	else:
+##		query_name = ('q::task.sidebar.BuildBoxQuery (%s)' \
+##		              % SELF.parent_box.__class__.__name__)
 	args = dict(conditions = filters['conditions'],
                 columns = columns,
                 qq_group_by = [qq_group_by],
@@ -129,46 +127,49 @@ def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues, scoped_session=False):
 	query = api.find('Task', **args)
 	isinstance(query, api.TaskList) # Wing
 
-	if SELF._log.debug_printing:
-		print '-'*100
-		print '#BuildBoxQuery.find  %s' % what
-		query.print_query()
+##	if SELF._log.debug_printing:
+##		print '-'*100
+##		print '#BuildBoxQuery.find  %s' % what
+##		query.print_query()
 
-	if scoped_session:
-		# This is a bit clunky, I know, but we've never bothered with threaded
-		# calls to api and scoped sessions before
-		return query._queryset
+##	if scoped_session:
+##		# This is a bit clunky, I know, but we've never bothered with threaded
+##		# calls to api and scoped sessions before
+	return query._queryset
+##	else:
+##		SELF._log.RAISE("This aint supposed to happen")
 
-	entitylist = query.execute(map_to_entity=False)
-	result = SELF._cleanup_results(entitylist)
+##	entitylist = query.execute(map_to_entity=False)
+##	result = SELF._cleanup_results(entitylist)
+##
+####	if qshot.USERNAME in ('jo','joju'):
+####		import pprint
+####		tip = ('qshot.entities.task.page.task_sidebar_box.BuildBoxQuery\n<pre>%s\n\n%s</pre>' \
+####	           % (query._querystring,
+####	              pprint.pformat(filters['conditions'])))
+####		if not scoped_session:
+####			SELF.parent_box.setToolTip(tip)
+####			SELF.parent_box.grid.VIEW.setToolTip(tip)
+##
+##	_add_timing('query '+what, tm)
+##
+##	SELF._log.info(('BuildBoxQuery__FIND/{what}'
+##	               '- finished query in {time:.2f}/{time_total:.2f} sec')
+##	               .format(what=what, time=time.time()-tm,
+##	                       time_total=_timing['query '+what][1]))
+##
+##	return result
 
-	if qshot.USERNAME in ('jo','joju'):
-		import pprint
-		tip = ('qshot.entities.task.page.task_sidebar_box.BuildBoxQuery\n<pre>%s\n\n%s</pre>' \
-	           % (query._querystring,
-	              pprint.pformat(filters['conditions'])))
-		if not scoped_session:
-			SELF.parent_box.setToolTip(tip)
-			SELF.parent_box.grid.VIEW.setToolTip(tip)
 
-	_add_timing('query '+what, tm)
-	SELF._log.debug("[%s] FIND - finished query in %s/%s sec" \
-	            % (what, round(time.time()-tm,2), round(_timing['query '+what][1],1)))
-	print ("%s sec" % (round(time.time()-tm,2)))
-
-	return result
-
-
-def _add_timing(key, tm):
-	if key not in _timing:
-		_timing[key] = [0,0]
-	_timing[key][0] += 1
-	_timing[key][1] += time.time()-tm
+##def _add_timing(key, tm):
+##	if key not in _timing:
+##		_timing[key] = [0,0]
+##	_timing[key][0] += 1
+##	_timing[key][1] += time.time()-tm
 
 def restrict_to_active_projects():
 	return qshot.entity_hash(PROJECTCACHE.get_active_projects_with_tasks(),
 	                         update_entity=False)
-
 
 def getGuiValues(SELF, caller):
 	import qshot.entities.task.page.task_sidebar_box as tbox
@@ -180,13 +181,13 @@ def getGuiValues(SELF, caller):
 	#import qshot.entities.task.page.sb_scratch as scratch
 	#return sb_scratch.SideBar__get_gui_values(SELF, caller='')
 
-	if caller not in ('hasFilters', '_fillBoxesAfterBuild', 'taskSideBar.filtersChanged',
-                      'BuildBoxQuery_get_filters', 'load/EntityPage.getPageFilters',
-	                  'TaskSideBar.filtersChanged', 'reloadBox', 'getSidebarFilters')\
-	   and CONFIG.debug['print_unknown_callers']:
-		# FILTERS_CHANGED taskSideBar.filtersChanged/getSidebarFilters  hasDefaultFilters/getSidebarFilters
-		# EntityPage._on_sidebar_filters_changed/getSidebarFilters
-		print ("SideBar__get_gui_values - unknown caller: '%s'" % caller)
+	###if caller not in ('hasFilters', '_fillBoxesAfterBuild', 'taskSideBar.filtersChanged',
+    ###                  'BuildBoxQuery_get_filters', 'load/EntityPage.getPageFilters',
+	###                  'TaskSideBar.filtersChanged', 'reloadBox', 'getSidebarFilters')\
+	###   and CONFIG.debug['print_unknown_callers']:
+	###	# FILTERS_CHANGED taskSideBar.filtersChanged/getSidebarFilters  hasDefaultFilters/getSidebarFilters
+	###	# EntityPage._on_sidebar_filters_changed/getSidebarFilters
+	###	print ("SideBar__get_gui_values - unknown caller: '%s'" % caller)
 
 	user_tasks_only = SELF.gui.show_what.show_my_tasks.isChecked()
 
@@ -232,25 +233,7 @@ def getGuiValues(SELF, caller):
 	    c.t_user_tasks_only:  user_tasks_only,
 	    c.sidebar_textSearch: SELF.SEARCH_FIELD_UGLY_HACK.text()
 	}
-	# debug assertions:
-	for old, new in [
-              (BOXNAMES.projects,     c.t_project         ),
-              (BOXNAMES.users,        c.t_users           ),
-              (BOXNAMES.status,       c.t_status          ),
-              (BOXNAMES.steps_shot,   c.t_steps_shot      ),
-              (BOXNAMES.steps_asset,  c.t_steps_asset     ),
-              (BOXNAMES.dates,        c.t_dates           ),
-              (BOXNAMES.work_only,    c.t_workStatusesOnly),
-              (BOXNAMES.asset_only,   c.t_showType_asset  ),
-              (BOXNAMES.other_only,   c.t_showType_other  ),
-              (BOXNAMES.shot_only,    c.t_showType_shot   ),
-              (BOXNAMES.default_projects, c.t_default_projects),
-              (BOXNAMES.user_tasks_only,  c.t_user_tasks_only),
-	          (BOXNAMES.text_search,  c.sidebar_textSearch)]:
-		assert old == new, (old, new)
 	return result
-
-
 
 def getSidebarFilters(taskSidebarGuiValues, caller):
 	# 2016-12-task_sidebar
@@ -348,11 +331,7 @@ def getSidebarFilters(taskSidebarGuiValues, caller):
 
 	if conditions:
 		f['conditions'] = conditions
-
-	#f[c.sidebar_textSearch] = f[c.sidebar_textSearch]
-	#DEBUG('get_filters done')
 	return f
-
 
 def dateBox_get_filters(SELF, caller='?'):
 	_debug2('dateBox_get_filters - %s, caller:%s' % (SELF.what, caller))

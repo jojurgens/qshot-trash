@@ -12,7 +12,7 @@ SHOW_BOX_DEBUG_WIDGETS = False
 SHOW_DEBUG_WIDGET = False
 SHOW_BOOKMARK_WIDGET = False
 MY_TASKS_ONLY = True
-THREADED_LOAD = False
+THREADED_LOAD = True
 BOX_HASHES = False
 
 def boxDebugWidget(self):

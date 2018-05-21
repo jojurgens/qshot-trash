@@ -140,7 +140,7 @@ class TaskFilterBox(QtGui.QFrame):
 	def __LOAD(): pass
 
 	def loadTaskBox(self, taskSidebarGuiValues, blockSignals=False,
-	                restoringSettings=False, threaded=False):
+	                restoringSettings=False):
 		"""
 		If any rows are currently selected, make sure that they're still shown
 		after applying filters, even if no matches"""
@@ -152,7 +152,7 @@ class TaskFilterBox(QtGui.QFrame):
 		self.loader = thrd.BoxLoader(self, self.what, taskSidebarGuiValues,
 		                             restoringSettings, self._debug_printing)
 
-		if threaded and not restoringSettings:
+		if tsb_debug.THREADED_LOAD and not restoringSettings:
 			self.grid.VIEW.setDisabled(True)
 			self.loader.gotData.connect(
 			    lambda result: self.loadCallback(result, restoringSettings, taskSidebarGuiValues))
@@ -379,8 +379,12 @@ class ShowWhatBoxes(QtGui.QFrame):
 			rb.setMinimumWidth(width)
 			rb.setMaximumWidth(width)
 			setattr(self, code, rb)
-			rb.clicked[bool].connect(lambda *x: self.FILTERS_CHANGED(resize_boxes_after_load=True))
+
+			callback = lambda *x: FILTERS_CHANGED(resize_boxes_after_load=True,
+			                                      caller='ShowWhatBoxes')
+			rb.clicked[bool].connect(callback)
 			rb.clicked.connect(lambda x: self.setHighlights())
+
 			self.layout2.addWidget(rb)
 			self.buttonGroup.addButton(rb)
 		self.setShowType(saved_settings)

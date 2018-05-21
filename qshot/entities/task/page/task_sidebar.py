@@ -364,9 +364,10 @@ class SideBar(sidebar.SideBar):
 				else:
 					box = self.boxes[k]
 					isinstance(box, taskbox.TaskFilterBox) # wing
-					box.loadTaskBox(guiValues, restoringSettings=restoringSettings, threaded=tsb_debug.THREADED_LOAD)
+					box.loadTaskBox(guiValues, restoringSettings=restoringSettings)
 		if not tsb_debug.THREADED_LOAD:
-			print ' ** SideBar.loadFilterBoxes() -  %s sec:' % round(time.time()-tm, 3)
+			self._log.notice('Finished TaskFilterBox load in {0:.2f} sec'.format(time.time()-tm))
+			print('Finished TaskFilterBox load in {0:.2f} sec # 9981'.format(time.time()-tm))
 			print '-'*100
 
 
