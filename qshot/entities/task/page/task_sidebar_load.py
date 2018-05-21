@@ -63,6 +63,7 @@ def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues):
 	 'query_name': 'q::task.sidebar.BuildBoxQuery (UserBox)',
 	 'text_search': u''}
 	"""
+	SELF._log.debug('BuildBoxQuery__FIND/%s' % SELF._what)
 	tm = time.time()
 
 	what = SELF._what
@@ -76,10 +77,12 @@ def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues):
 	# depending on which box this is called from, add count functions
 	# for the relevant column
 	if what==c.t_status:
+		SELF._log.nag('Count/group by '+what)
 		columns = [func.count(m.Task.status), m.Task.status]
 		qq_group_by = m.Task.status
 
 	elif what==c.t_users:
+		SELF._log.nag('Count/group by '+what)
 		columns = [func.count(m.Task.usernames), m.Task.usernames]
 		qq_group_by = m.Task.usernames
 
@@ -90,13 +93,14 @@ def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues):
 		##   and not taskSidebarGuiValues[c.t_user_tasks_only]:
 		##	conditions.append(
 		##	    ['projectname','is', restrict_to_active_projects()])
+		SELF._log.nag('Count/group by '+what)
 		columns = [func.count(m.Task.project_id), m.Task.project_id]
 		qq_group_by = m.Task.project_id
 
 	elif what.startswith('step'):
+		SELF._log.nag('Count/group by '+what)
 		columns = [func.count(m.Task.step), m.Task.step]
 		qq_group_by = m.Task.step
-
 		if what == c.t_steps_asset:
 			conditions.append(['link_type', 'is', 'Asset'])
 		else:
@@ -120,10 +124,10 @@ def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues):
                 qq_group_by = [qq_group_by],
                 dates = filters.get(c.t_dates),
                 text_search = filters[c.sidebar_textSearch],
-                query_name = query_name)
+                query_name = 'q::task.sidebar.BuildBoxQuery (%s)' % SELF._what)
 	# this included exclude_omitted = False -  why would we do that?
 
-	SELF._log.debug("[%s] FIND - api.find('Task', **args)" % what)
+	SELF._log.debug("BuildBoxQuery__FIND/%s - call api.find to build query" % SELF._what)
 	query = api.find('Task', **args)
 	isinstance(query, api.TaskList) # Wing
 
@@ -407,7 +411,6 @@ def dateBox_get_filters(SELF, caller='?'):
 		                   'operator': 'all'}
 
 	return conditions
-
 
 def _date_clause(field, operator, date, date_until=None):
 	if operator=='is':

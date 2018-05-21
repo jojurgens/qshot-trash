@@ -5,7 +5,6 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.api as api
 import qshot.icons2 as qicons
 import qshot.config_tasks as config_tasks
-from task_sidebar_load import _add_timing
 from qshot.entities.task.page import BOXNAMES
 import qshot.loggers as _loggers
 import task_sidebar_load
@@ -14,15 +13,20 @@ PROJECTCACHE = api.cache.ProjectCache()
 
 class QueryThread(QtCore.QThread):
 	gotResult = QtCore.Signal(list)
+	_log = _loggers.register_logger('qshot.SIDEBAR.taskbox.QueryThread')
 
 	def __init__(self, parent, query_string):
 		super(QueryThread, self).__init__(parent)
 		self._query_string = query_string
 
 	def run(self):
+		tm = time.time()
 		result = api.execute(self._query_string,
 		                     query_name='BoxLoader',
 		                     scoped_session=True)
+		tm = time.time()-tm
+		log = self._log.info if tm>0.5 else self._log.debug
+		log('Executed TaskBox query in {0:.2f}'.format(time.time()-tm))
 		self.gotResult.emit(result)
 
 
@@ -125,10 +129,9 @@ class BoxLoader(QtCore.QObject):
 		entries = sorted(entries, key=lambda x: x['weight'])
 		return entries
 
-
 	def _entry_status(self, i, record, nada, entries):
 		"""Return grid data entry, with weight (for sorting) and icon"""
-		#self._log.debug3('')
+		#self._log.nag2('')
 		if record['status'] in (None, '', '-1'):
 			nada += record['count']
 		else:
@@ -149,10 +152,9 @@ class BoxLoader(QtCore.QObject):
 			})
 		return nada, entries
 
-
 	def _entry_step(self, i, record, nada, entries):
 		"""Return grid data entry, with weight (for sorting) and icon"""
-		#self._log.debug3('')
+		#self._log.nag2('')
 		if record['step'] in (None, '', '-1'):
 			nada += record['count']
 		else:
@@ -183,10 +185,9 @@ class BoxLoader(QtCore.QObject):
 				})
 		return nada, entries
 
-
 	def _entry_user(self, i, record, nada, entries):
 		"""Return grid data entry, with weight (for sorting) and icon"""
-		#self._log.debug3('')
+		#self._log.nag2('')
 		ent = record['usernames']
 		if ent in (None, '', '-1'):
 			nada += record['count']
@@ -203,10 +204,9 @@ class BoxLoader(QtCore.QObject):
 			})
 		return nada, entries
 
-
 	def _entry_project(self, i, record, nada, entries):
 		"""Return grid data entry, with weight (for sorting) and icon"""
-		#self._log.debug3('')
+		#self._log.nag2('')
 		if not record['project_id']:
 			return nada, entries
 		prj = PROJECTCACHE.get(record['project_id'])
@@ -223,10 +223,9 @@ class BoxLoader(QtCore.QObject):
 			})
 		return nada, entries
 
-
 	def _add_none(self, entries, count):
 		"""Return grid data entry, with weight (for sorting) and icon"""
-		#self._log.debug3('')
+		#self._log.nag2('')
 		entries.append({
 			'id': 'none',
 			'code': 'none',

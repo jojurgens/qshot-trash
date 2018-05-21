@@ -12,7 +12,6 @@ import qshot._compat as compat
 import qshot.config as _qsconfig
 import qshot._timing
 import qshot.loggers as loggers
-
 import config as _qgrid_config
 import view as _qgrid_view
 import view_manager as _view_manager
@@ -22,6 +21,10 @@ import columns as _qgrid_columns
 import menus as _qgrid_menus
 import grouping as _qgrid_grouping
 import preferences as _qgrid_preferences
+
+import qshot.loggers2 as loggers2
+_LOGNAME = loggers2.getLogName(__file__)
+_LOGLEVEL = _qgrid_config.LOGLEVELS['store']
 
 _HEADER_STATE = False
 DATA_THREAD = False
@@ -51,7 +54,8 @@ class _DataLoader(_base_class):
 
 
 class Controller(QtCore.QObject):
-	_log = loggers.register_logger(loggers.get_logname(__file__))
+	_log = loggers2.getLogger(_LOGNAME)
+	_log.setLevel(_LOGLEVEL)
 
 ##	signal_load_called = QtCore.Signal(object, dict)
 	signal_reload_no_limit_for_fucks_sake = QtCore.Signal()
@@ -411,7 +415,7 @@ class Controller(QtCore.QObject):
 	def load(self, data=None, emit_layout_changed=True,
 	         inject=False, caller='', highlight=None, selectRows=False,
 	         **DEPRECATE_KWARGS):
-		self._log.info('%s - Load' % self._logName)
+		self._log.debug('%s - Load' % self._logName)
 		caller += 'Cntr.load > '
 		if DEPRECATE_KWARGS:
 			raise Exception('Controller.load got kwargs %s' % DEPRECATE_KWARGS)
@@ -497,8 +501,8 @@ class Controller(QtCore.QObject):
 			self.DATA.highlightRows(new_row_indexes)
 
 	def clear(self):
-		self._log.debug('%s - clear grid' % self._logName)
 		if self.DATA:
+			self._log.debug('%s - clear grid' % self._logName)
 			self.DATA.clear()
 			self.MODEL.clear()
 

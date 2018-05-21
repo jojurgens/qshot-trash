@@ -630,7 +630,7 @@ class ColumnList(DictMixin):
 	"""
 
 	def getColumns(self, hidden=False):
-		self._log.debug('')
+		self._log.nag('')
 		colNames = self.getColumnNames(hidden=hidden)
 		columns = []
 		for c in colNames:

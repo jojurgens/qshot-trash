@@ -10,8 +10,12 @@ import qshot.loggers
 import qshot._compat as compat
 import qshot.config_tasks as config_tasks
 import qshot.config as qsconfig
+from config import LOGLEVELS
 import model as qgrid_model
 import data as qgrid_data
+
+import qshot.loggers2 as loggers2
+_LOGNAME = loggers2.getLogName(__file__)
 
 import qshot._timing as qtm
 if qtm.OPTIONS[qtm.QGRID_STORE]:
@@ -22,6 +26,9 @@ else:
 _SKIP_QSHOT_CRAP = True
 
 class RowStore(object):
+	_log = loggers2.getLogger(_LOGNAME+'.RowStore')
+	_log.setLevel(LOGLEVELS['store'])
+
 	def __init__(self, items, displayData, columns, savedSettings):
 		"""
 		:param items: I think this is supposed to be used when initing child
@@ -29,6 +36,10 @@ class RowStore(object):
 		:param displayData: ``data.DisplayData`` instance
 		:param columns: ``columns.ColumnList``
 		"""
+		if LOGLEVELS['store.RowStore']:
+			self._log.nag('Init RowStore (%s items, %s data rows)'
+				            % (len(items) if items is not None else None,
+				               len(displayData) if displayData is not None else None))
 		self.displayData = displayData
 		#self.rootItem = rootItem
 		self.columns = columns
@@ -45,13 +56,14 @@ class RowStore(object):
 			self.items_by_id = 'ERROR'
 
 	def clear(self):
+		self._log.debug('')
 		self.items[:] = []
 
-		def __len__(self):
-			return len(self.data)
-
+##	def __len__(self):
+##		return len(self.data)
 
 	def createItems(self):
+		self._log.debug('')
 		items = [] # create treeItems from displayData
 		isGroupingRow = False
 		for i, rowObject in enumerate(self.displayData):
@@ -82,11 +94,12 @@ class RowStore(object):
 				_TIMING['RowStore.createItems 2'][1] += time.time()-tm
 		return items
 
-
 	def sort(self, parent, numcol, direction, is_summary_column=False,
 		     sortConfigRefactoring=None):
 		if len(self.items)==1:
 			return
+		if LOGLEVELS['store.sort']:
+			self._log.nag2('')
 		args = locals().copy()
 		del(args['self'], args['parent'])
 		#del(numcol, direction, is_summary_column, sortConfigRefactoring)
@@ -189,6 +202,11 @@ class MainRowStore(RowStore):
 
 
 class GroupingStore(object):
+	_log = loggers2.getLogger(_LOGNAME+'.GroupingStore')
+	_logTime = loggers2.getLogger(_LOGNAME+'.GroupingStore-time')
+	_log.setLevel(LOGLEVELS['store'])
+	_logTime.setLevel(LOGLEVELS['store'])
+
 	def __init__(self, displayData, rootItem, modelGroupBy2, columns, savedSettings, lazy=False):
 		"""
 		:param displayData: ``data.DisplayData`` instance
@@ -196,7 +214,10 @@ class GroupingStore(object):
 		:param modelGroupBy2: For example ``[{'column': u'status', 'sort': 'asc'}]``
 		:param columns: ``columns.ColumnList``
 		"""
-		#self.items = []
+		msg = ('Init GroupingStore (%i rows)'
+		       % len(displayData) if displayData is not None else None)
+		self._log.info(msg)
+
 		self.DATA = displayData
 		self.rootItem = rootItem
 		self.modelGroupBy2 = modelGroupBy2
@@ -209,6 +230,7 @@ class GroupingStore(object):
 			self.load()
 
 	def load(self):
+		self._log.debug('')
 		self.mainStore = MainRowStore(None, self.DATA, self.COLUMNS, self.savedSettings)
 
 		if not self.modelGroupBy2:
@@ -220,6 +242,8 @@ class GroupingStore(object):
 
 	def sort(self, parent, numcol, direction, is_summary_column=False,
 		     sortConfigRefactoring=None):
+		self._log.debug('')
+		tm = time.time()
 		assert parent is self.rootItem
 		if self.modelGroupBy2:
 			# Sort the children in each group.
@@ -235,6 +259,7 @@ class GroupingStore(object):
 
 	def _sortGroupChildren(self, parent, numcol, direction, is_summary_column):
 		"""Sort the children in each group. """
+		self._log.debug('')
 		items = parent.childItems
 		for item in parent.childItems: # item = GroupItem
 			if item._store:
@@ -245,13 +270,18 @@ class GroupingStore(object):
 					item._store.sort(parent, numcol, direction, is_summary_column)
 
 	def setupGrouping(self, caller='GroupingStore'):
+		self._log.info('')
+		tm_total = time.time()
 ##		entity_type = self.mainStore.items[0].sourceData()['entity_type']
 		parents = [self.rootItem]
 		# flatGroupList contains all groups, including subgroups inside groups, in a single, flat hierarchy
+		tm = time.time()
 		self.flatGroupList = _FlatGroupList(self.mainStore.items, self.modelGroupBy2, self.COLUMNS)
+		self._logTime.info('setupGrouping > setupGrouping {0:.2f} sec'.format(time.time()-tm))
 
 		_FLAT_GROUPS = self.flatGroupList.groups # debug
 		topGroups = [g for g in self.flatGroupList.groups.values() if g['groupLevel']==0]
+		tm = time.time()
 		for group in topGroups:#[g for g in groups.values()]:# if g['groupLevel']==0]:
 			# SINGLE LEVEL
 			"""
@@ -316,6 +346,8 @@ class GroupingStore(object):
 
 	def _createGroupItem(self, groupDefinition, parentItem, caller):
 		"""Called by setupGrouping(). Also calls itself recursively when making subGroups."""
+		if LOGLEVELS['store._createGroupItem']:
+			self._log.nag2('_createGroupItem: %s (%s)' % (groupDefinition, self))
 		_KEY = groupDefinition['key']
 		_LEVEL = groupDefinition['groupLevel']
 		if groupDefinition['hasChildGroups']:
@@ -406,6 +438,8 @@ class GroupingStore(object):
 ####				groupItem.appendChild(c)# = groupDefinition['children'].values()
 
 	def _doCreateGroupItem(self, groupDefinition, groupSortValue, childItems):
+		if LOGLEVELS['store._doCreateGroupItem']:
+			self._log.nag('')
 		if _TIMING:
 			tm = time.time()
 
@@ -509,16 +543,23 @@ class GroupingStore(object):
 
 
 class GroupDefinition(sdict):
-	pass
+	def __repr__(self):
+		address = str(hex(id(self)).upper().replace('X', 'x'))[0:-1]
+		return "<GroupDefinition '%s' at %s>" % (self.key, address)
 
 class _FlatGroupList(object):
 	"""Contains all groups, including subgroups inside groups, in a single, flat hierarchy"""
+	_log = loggers2.getLogger(_LOGNAME+'._FlatGroupList')
+	_log.setLevel(LOGLEVELS['store'])
+
 	def __init__(self, items, modelGroupBy2, columns):
+		self._log.debug('')
 		#self._items = items
 		self._modelGroupBy2 = modelGroupBy2
 		self._columns = columns
 		self.groups = {}
 		self.rowStores = []
+		self.timing = {}
 
 		for item in items:
 			self._createGroupEntry(0, item, '')
@@ -548,6 +589,11 @@ class _FlatGroupList(object):
 					   'parent': None,
 					   'value': 'b'},}
 		"""
+
+		if LOGLEVELS['store._createGroupEntry']:
+			self._log.nag2('')
+		if _TIMING:
+			tm = tm_total = time.time()
 		#for item in self._items:
 		if 1:
 			GROUP_COLNAME = self._modelGroupBy2[level]['column']
@@ -599,6 +645,8 @@ class _FlatGroupList(object):
 
 	def getGroupValue(self, GROUP_COLNAME, item):
 		""" setupModelData > GROUP_ROWS > _createGroupEntry (recursive) > getGroupValue"""
+		if LOGLEVELS['store._createGroupEntry']:
+			self._log.nag2('')
 		row = item.rowObject
 		if 'task:' in GROUP_COLNAME:
 			colName, attr = GROUP_COLNAME.split('/')

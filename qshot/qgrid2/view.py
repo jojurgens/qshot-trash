@@ -29,11 +29,16 @@ import menus
 import delegates
 from config import (SIGNALS, CLICK, DOUBLECLICK, DELEGATES,
                     CONTEXT_SIGNALS, THUMBNAIL_SIZES)
+import config as _qgrid_config
 from model import TreeModel
 import columns
 import methods
 import scratch
 
+import qshot.loggers2 as loggers2
+_LOGNAME = loggers2.getLogName(__file__)
+from config import LOGLEVELS
+_LOGLEVEL = _qgrid_config.LOGLEVELS['store']
 
 _CRAZYPRINT = False
 _CHECKBOX_BETA = False
@@ -661,8 +666,8 @@ class _ResizeImage_mixin(object):
 		print pprint.pformat(self.getColumnWidths())
 
 	def onColumnResized(self, colnum, width, *x): # self.printColumnWidths()
-		if loggers.annoying_logging['TreeView.onColumnResized']:
-			self._log.nag('onColumnResized')
+		if LOGLEVELS['TreeView.onColumnResized']:
+			self._log.nag2('onColumnResized')
 
 		# todo: setting for whether grid has thumbnail or not
 		imageColNum = self.resizableImage()
@@ -679,7 +684,7 @@ class _ResizeImage_mixin(object):
 		self._resizingColumns = True
 
 	def _updateThumbnailSize(self, num=None):
-		if loggers.annoying_logging['TreeView.thumbnail_resize']:
+		if LOGLEVELS['TreeView.thumbnail_resize']:
 			self._log.nag('_updateThumbnailSize')
 
 		column = None
@@ -738,7 +743,7 @@ class _ResizeImage_mixin(object):
 
 
 	def getThumbnailSize(self, column, rowHeight=None):
-		if loggers.annoying_logging['TreeView.thumbnail_resize']:
+		if LOGLEVELS['TreeView.thumbnail_resize']:
 			self._log.nag('getThumbnailSize')
 
 		sizes = THUMBNAIL_SIZES[:]
@@ -1158,13 +1163,13 @@ class _ViewBase(_DragDropMixin):
 
 
 	def getSelectedIndexes(self, caller=''): # rename
-		if loggers.annoying_logging['View.getSelected']:
-			self._log.debug('')
+		if LOGLEVELS['View.getSelectedIndexes']:
+			self._log.nag2('')
 		return self.selectionModel().selectedRows()
 
 
 	def getSelectedItems(self): # rename
-		if loggers.annoying_logging['View.getSelected']:
+		if LOGLEVELS['View.getSelected']:
 			self._log.debug('')
 		return [index.internalPointer() for index in self.selectionModel().selectedRows()]
 
@@ -1327,7 +1332,9 @@ class _TreeViewHeader(QtGui.QHeaderView):
 
 
 class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
-	_log   = loggers.register_logger(loggers.get_logname(__file__+'.TreeView'))
+	_log = loggers2.getLogger(_LOGNAME+'TreeView')
+	_log.setLevel(_LOGLEVEL)
+
 	__all_instances = []
 
 	signal_gridSelectionChanged = QtCore.Signal(dict)
@@ -1927,7 +1934,8 @@ class ListView(QtGui.QListView, _ViewBase):
 	signal_requestResize = QtCore.pyqtSignal(int)
 	mousePressed = QtCore.pyqtSignal(object)
 
-	_log   = loggers.register_logger(loggers.get_logname(__file__+'.ListView'))
+	_log = loggers2.getLogger(_LOGNAME+'ListView')
+	_log.setLevel(_LOGLEVEL)
 
 	def __init__(self, parent,
 	             controller = None,

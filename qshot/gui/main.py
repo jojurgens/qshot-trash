@@ -36,7 +36,7 @@ import qshot.loggers2 as loggers2
 _LOGNAME = _loggers.get_logname(__file__)
 
 # Startup logging here
-loggers2.QSHOT_LOGGER.setLevel(loggers2.DEBUG)
+loggers2.QSHOT_LOGGER.setLevel(loggers2.NAG2)
 loggers2.addSocketHandler()
 loggers2.QSHOT_LOGGER.critical('CLEAR_LOG')
 loggers2.QSHOT_LOGGER.info('Fuck you banana')
@@ -823,9 +823,8 @@ class PageLoader(object):
 
 
 	def x_setProject(self, project=None, setPage=True):
-		self._log.info(unicode(project))
+		self._log.info('Set project: %s' % project)
 		w = self.w
-		self._log.debug('')
 ##		w.statusbar_contents.set_info('', 'setProject')
 		if not project:
 			project = w.project or w.config_global['initial_project']
@@ -834,7 +833,7 @@ class PageLoader(object):
 		if isinstance(project, basestring):
 			project = w.config_global.projects.get(project)
 		if  'config' not in project:
-			print "\n\nBUG SHITBANG 2015-04-12 - project['comfig'] MISSING!!\n"
+			self._log.RAISE("BUG SHITBANG 2015-04-12 - project['comfig'] MISSING!!")
 			project['config'] = {} # breakpoint
 		w.projectname = project['code']
 		w.project = project
@@ -847,18 +846,17 @@ class PageLoader(object):
 			curentPage = self.x_page()
 
 			if curentPage is None:
-				self._log.debug('')
-				print('ERROR: curentPage not set; can\'t set project')
+				self._log.RAISE('curentPage not set; can\'t set project')
 				return
 			elif curentPage.page_type in ('Project', 'Task', 'MyTasks',
 			                                'Note', 'User', 'Help', 'Ticket'):
-				self._log.debug('')
+				self._log.nag("Set page to 'Overview'")
 				self.x_setPage('Overview', project)
 			elif curentPage.page_type in ('User', 'Render', 'Machines'):
-				self._log.debug('')
+				self._log.nag("Don't set project specific page")
 				pass # single page (use setting)
 			else:
-				self._log.debug('')
+				self._log.nag("Set project specific page")
 				self.x_setPage(curentPage.page_type, project)
 
 		if hasattr(w, 'url_field'):

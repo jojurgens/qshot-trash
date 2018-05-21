@@ -107,10 +107,6 @@ class MyLogRecordModel(logview.LogRecordModel):
 		return result
 
 	def add_record(self, record):
-		# Fuck this, too much hassle
-		# jj hacking
-		#if record.name.startswith('pyqode'):
-		#	return
 		if record.message == 'CLEAR_LOG':
 			self.clear()
 			return
