@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-__all__ = ['DisplayData', 'GroupingRow', 'getRowData2017'] # not Row
+__all__ = ['DisplayData', 'GroupingRow'] # not Row
 
 import time
 import warnings
@@ -41,37 +41,43 @@ class RowDataX(sdict):
 			self._rowSourceData18.update(data)
 		self._rowCachedAttributes18.clear()
 
+	def getRowData(self, index, item, colConfigX=None, caller=''):
+		""""
+		Get the data that the grid and its delegates needs for each cell.
+		Execute any dataGetter methods where necessary. Save result to cache and
+		use that thereafter for faster data access.
 
-
-if 1:
-	# Standalone function, also
-	def getRowData2017(self, index, item, colConfigX=None):
-		# Must either pass index or colConfig. Usually, we pass index, but delegates, for example, pas colConfig.
-		##if not isinstance(rowDataX, dict):
-		##	qshot.RAISE_HELL('TypeError: rowDataX isnt dict')
+		You must either pass index or columnConfig. Usually, we pass the index,
+		but delegates, for example, pass columnConfig.
+		"""
+		# NOTE: This method is pretty big and does a lot of things. It gets called
+		# hundreds of thousands of times during a Qshot session, so optimizing it by
+		# reducing the number of funtion calls makes sense
+		# Or... actually - it's the dataGetter functions that are expensive.
+		# Need to do some premature optimization on that
 		if _TIMING:
 			tt = _TIMING['Row.getRowDataX']
 			tm = time.time()
-			#print_every = qtm.OPTIONS['tx_qgrid.data-print_every']
-			#if print_every and tt[0] >0 and tt[0] % print_every == 0:
-			#	qtm._print_table(qtm.QGRID_DATA, _TIMING)
-		rowDataX = self['_rowSourceData18'] # This serves no purpose - it's just to make specific points of use eaier to find when searching
+		rowDataX = self._rowSourceData18
+		if caller not in ('delegate', 'View._mouseMoveEvent', 'Store.sort',
+		                  'Store.getGroupValue', 'selectRowsByKey', 'Grid._beforeLoad',
+		                  'View._mouseReleaseEvent', 'View.cellUnderMouse'):
+			caller # breakpoint
 
 		if index and not item:
 			qshot.RAISE_HELL('index and not item')
 		if not index and not colConfigX:
 			qshot.RAISE_HELL('not index and not columnConfig')
 
-
 		if isinstance(colConfigX, basestring):
-			colConfigX = self['_rowColumnConfig18'].get(colConfigX)
+			colConfigX = self._rowColumnConfig18.get(colConfigX)
 		elif not colConfigX:
-			colConfigX = self['_rowColumnConfig18'].get(index.column())
+			colConfigX = self._rowColumnConfig18.get(index.column())
 
-		if colConfigX.code in self['_rowCachedAttributes18']:
+		if colConfigX.code in self._rowCachedAttributes18:
 			if _TIMING: tt[0] += 1;  tt[1] += time.time()-tm
 			return (item, colConfigX, rowDataX,
-			        self['_rowCachedAttributes18'][colConfigX.code])
+			        self._rowCachedAttributes18[colConfigX.code])
 
 		if hasattr(colConfigX, 'dataSetter'): # call the dataSetter method for current row/column
 			if _TIMING:
@@ -84,14 +90,17 @@ if 1:
 			if isinstance(cellDataX, _EmptyCellValues): # Result was nothing - return nada
 				if _TIMING: tt[0] += 1;  tt[1] += time.time()-tm
 				return (item, colConfigX, rowDataX, cellDataX)
+
 			if cellDataX.get('missingAssets'):
-				warnings.warn('missingAssets hack')
+				#qshot.RAISE_HELL('missingAssets hack')
+				pass # forgot what this is for
 			else:
-				# Cache the result of the dataSetter method, so that it's only called once for each row/column. If value is 'deferred_load', it means data still hasn't loaded
-				# for this column, so don't cache it, and just keep banging
-				# until it's loaded.
+				# Cache the result of the dataSetter method, so that it's only
+				# called once for each row/column. If value is 'deferred_load',
+				# it means data still hasn't loaded for this column, so don't
+				# cache it, and just keep banging this method until it's loaded.
 				if cellDataX['value'] != 'deferred_load':
-					self['_rowCachedAttributes18'][colConfigX.code] = cellDataX
+					self._rowCachedAttributes18[colConfigX.code] = cellDataX
 			if _TIMING: tt[0] += 1;  tt[1] += time.time()-tm
 			return (item, colConfigX, rowDataX, cellDataX)
 
@@ -111,11 +120,9 @@ if 1:
 		# casting to str)
 		# This may fail if value is list or dict with weird unicode characters
 		if not isinstance(value, basestring):
-			value_display = value_sort = value_group = '<sds2>'+unicode(value)
+			value_display = value_sort = value_group = unicode(value)
 
-		if colConfigX.code=='version_latest':
-			pass
-		elif value in ([],{},(),None):
+		if colConfigX.code!='version_latest' and value in ([],{},(),None):
 			value_display = ''
 			value_sort = 'zzzZZZzzz'
 
