@@ -290,7 +290,7 @@ def selectRowsByKey(self, key, values, blockSignals=False,
 			##	_selectChildrenById(view, item, index, indexes, values)
 			continue
 
-		cellDataX = item.rowInfo('cell', key)
+		cellDataX = item.rowInfo('cell', key, caller='selectRowsByKey')
 		if cellDataX['value'] in values:
 			indexes.append(index)
 
