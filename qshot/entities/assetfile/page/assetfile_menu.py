@@ -8,7 +8,6 @@ import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 import qshot.write as write
 import qshot.qt.spyder.icon_manager as ima
-import qshot.projectpaths.fix_paths as fix_paths
 import qshot.entities.assetfile.page.assetfile_types as assetfile_types
 import qshot.entities.assetfile.page.assetfile_actions as assetfile_actions
 from qshot import Path
@@ -95,12 +94,13 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self._addThumbnailMenu()
 		self.addSeparator()
 
-		self.makeAction("Open Parent Folder", lambda x: open_sourcefile_parent(self),
+		self.makeAction("Open Parent Folder", self.openParentFolder,
 		                icon=qicons.filetypes.folder)
-		self.makeAction("Open Original File", lambda x: open_sourcefile(self),
+
+		self.makeAction("Open Original File", self.openSourceFile,
 		                icon=qicons.fileicons.image)
 
-		self.makeAction("Open Cache Folder", lambda x: open_cachefile_parent(self),
+		self.makeAction("Open Cache Folder", self.openCacheDir,
 		                icon=qicons.filetypes.folder)
 
 ##		qth.makeAction(self, 'Search/Replace Paths (beta)',
@@ -160,6 +160,22 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			self.signal_set_dirty.emit({'page_type': 'Overview',
 			                            'projectname': entities[0]['projectname']})
 
+	def openSourceFile(self):
+		reload(assetfile_actions)
+		assetfile_actions.open_sourcefile(widget=self,
+		                                  entities=self.selectedEntities())
+
+	def openParentFolder(self):
+		reload(assetfile_actions)
+		assetfile_actions.open_sourcefile(widget=self,
+		                                  entities=self.selectedEntities(),
+		                                  parentdir=True)
+	def openCacheDir(self):
+		reload(assetfile_actions)
+		assetfile_actions.open_cachedir(widget=self,
+		                                entities=self.selectedEntities())
+
+
 def showFloaters(self):
 	entities = self.selectedEntities()
 	import qshot.entities.assetfile.page.gallery_viewer as gallery_viewer
@@ -169,94 +185,6 @@ def showFloaters(self):
 def set_show_as_image_sequence(self):
 	write.assetfile_set_show_as_image_sequence(self.selected)
 	self.signal__reload_data.emit()
-
-def open_sourcefile_parent(self):
-	open_sourcefile(self, True)
-
-def open_cachefile_parent(self):
-	for row in self.selected:
-		path = Path(row.sourcedata['path']).parent
-		path.startfile()
-
-
-def open_sourcefile(self, parentdir=False):
-	debug('')
-
-	debug('')
-	if len(self.selected)>10:
-		message = 'Are you sure you want to open %i %s?'\
-		    % (len(self.selected), ('files','folders')[parentdir])
-		ask = QtGui.QMessageBox.question(self, 'Seriously?', message,
-		                                 QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-		                                 QtGui.QMessageBox.No)
-		if ask == QtGui.QMessageBox.No:
-			return
-
-	missing_warning = []
-	open_files = []
-	open_folders = []
-	totally_missing = []
-	totally_missing_opening_parent = []
-	for row in self.selected:
-		if not row.sourcedata['path_origin']:
-			# only have original file; no cache
-			path = Path(row.sourcedata['path'])
-
-			if path != '.' and path.exists():
-				open_files.append(path)
-			else:
-				if path.parent.exists():
-					open_folders.append(path.parent)
-					totally_missing_opening_parent.append(path)
-				else:
-					totally_missing.append(path)
-		else:
-			# try to use original file, else cache
-			path = Path(row.sourcedata['path_origin'])
-			path = fix_paths.join_projectdir(row.sourcedata['project'], path)
-
-			if path.exists():
-				open_files.append(path)
-			else:
-				if parentdir and path.parent.exists():
-					open_folders.append(path.parent)
-					totally_missing_opening_parent.append(path)
-				elif parentdir and not path.parent.exists():
-					open_folders.append(path.parent)
-					missing_warning.append(path.parent)
-				else:
-					missing_warning.append(path)
-					path = Path(row.sourcedata['path']) # fail on R:/
-					open_files.append(path)
-
-	missing_message = ''
-	if totally_missing:
-		totally_missing = ', '.join(totally_missing)
-		missing_message = totally_missing+" could not be found.\n"
-
-	if totally_missing_opening_parent:
-		totally_missing_opening_parent = ', '.join(totally_missing_opening_parent)
-		missing_message = totally_missing_opening_parent+" could not be found; opening parent folder.\n"
-
-	if missing_warning:
-		missing_message += ', '.join(missing_warning)
-		missing_message += '\ncould not be found - opening Qshot\'s cached version'
-
-	if missing_message:
-		self.show_error.emit('Missing files', missing_message)
-	for f in open_files:
-		if not f.exists():
-			f
-
-	for f in open_files:
-		if f=='.':
-			continue
-		if parentdir:
-			f.selectfile()
-		else:
-			f.startfile()
-	for f in open_folders:
-		f.startfile()
 
 
 class TaskStatusMenu(QtGui.QMenu):
