@@ -81,70 +81,79 @@ def _validate_amount(entities, widget):
 
 def open_sourcefile(entities, parentdir=False, widget=None):
 	#debug('')
-	if len(self.selected)>10:
-		message = 'Are you sure you want to open %i %s?'\
-		    % (len(self.selected), ('files','folders')[parentdir])
-		ask = QtGui.QMessageBox.question(self, 'Seriously?', message,
-		                                 QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-		                                 QtGui.QMessageBox.No)
-		if ask == QtGui.QMessageBox.No:
-			return
+	if not _validate_amount(entities, widget):
+		return
 
 	missing_warning = []
 	open_files = []
 	open_folders = []
 	totally_missing = []
-	totally_missing_opening_parent = []
-	for row in self.selected:
-		if not row.sourcedata['path_origin']:
-			# only have original file; no cache
-			path = Path(row.sourcedata['path'])
+	file_missing_open_parentdir = []
+	for ent in entities:
+		if not ent['path_origin']:
+			# We only have original file; no cache
+			path = Path(ent['path'])
 
 			if path != '.' and path.exists():
 				open_files.append(path)
 			else:
 				if path.parent.exists():
 					open_folders.append(path.parent)
-					totally_missing_opening_parent.append(path)
+					file_missing_open_parentdir.append(path)
 				else:
 					totally_missing.append(path)
 		else:
 			# try to use original file, else cache
-			path = Path(row.sourcedata['path_origin'])
-			path = fix_paths.join_projectdir(row.sourcedata['project'], path)
+			sourcepath = Path(ent['path_origin'])
+			sourcepath = fix_paths.join_projectdir(ent['project'], sourcepath)
+			cachepath = Path(ent['path'])
 
-			if path.exists():
-				open_files.append(path)
+			if sourcepath.exists():
+				open_files.append(sourcepath)
 			else:
-				if parentdir and path.parent.exists():
-					open_folders.append(path.parent)
-					totally_missing_opening_parent.append(path)
-				elif parentdir and not path.parent.exists():
-					open_folders.append(path.parent)
-					missing_warning.append(path.parent)
+				if parentdir and sourcepath.parent.exists():
+					open_folders.append(sourcepath.parent)
+					file_missing_open_parentdir.append(sourcepath)
+				elif parentdir and not sourcepath.parent.exists():
+					open_folders.append(cachepath.parent)
+					missing_warning.append(sourcepath.parent)
 				else:
-					missing_warning.append(path)
-					path = Path(row.sourcedata['path']) # fail on R:/
-					open_files.append(path)
+					missing_warning.append(sourcepath)
+					#sourcepath = Path(ent['sourcepath']) # fail on R:/
+					open_files.append(cachepath)
 
-	missing_message = ''
+	missing_messages = []
 	if totally_missing:
-		totally_missing = ', '.join(totally_missing)
-		missing_message = totally_missing+" could not be found.\n"
+		text = ('File{0}/folder{0} could not be found:\n'
+		          .format('s' if len(totally_missing)>1 else ''))
+		missing_messages.append(text + ', '.join(totally_missing))
 
-	if totally_missing_opening_parent:
-		totally_missing_opening_parent = ', '.join(totally_missing_opening_parent)
-		missing_message = totally_missing_opening_parent+" could not be found; opening parent folder.\n"
+	if file_missing_open_parentdir:
+		file_missing_open_parentdir = sorted(set(file_missing_open_parentdir))
+		s = 's' if len(file_missing_open_parentdir)>1 else ''
+		text = 'File%s could not be found:' % s
+		operation = 'Opening parent folder%s' % s
+		missing_messages.append('%s\n%s\n%s'
+		            % (text, '\n'.join(file_missing_open_parentdir), operation))
 
 	if missing_warning:
-		missing_message += ', '.join(missing_warning)
-		missing_message += '\ncould not be found - opening Qshot\'s cached version'
+		missing_warning = sorted(list(missing_warning))
+		s = 's' if len(missing_warning)>1 else ''
+		if parentdir:
+			text = 'Original folder%s could not be found:' % s
+		else:
+			text = 'Original file%s could not be found:' % s
+		operation = 'Opening Qshots\'s cached version%s' % s
+		missing_messages.append('%s\n%s\n%s'
+		            % (text, '\n'.join(missing_warning), operation))
 
-	if missing_message:
-		self.show_error.emit('Missing files', missing_message)
-	for f in open_files:
-		if not f.exists():
-			f
+	if missing_messages:
+		if widget:
+			QtGui.QMessageBox.warning(widget, 'Missing files',
+			                          '\n\n'.join(missing_messages),
+			                          QtGui.QMessageBox.Ok)
+		else:
+			raise OSError('Some files could not be found')
 
 	for f in open_files:
 		if f=='.':
@@ -155,3 +164,10 @@ def open_sourcefile(entities, parentdir=False, widget=None):
 			f.startfile()
 	for f in open_folders:
 		f.startfile()
+
+def open_cachedir(entities, widget=None):
+	if not _validate_amount(entities, widget):
+		return
+	for ent in entities:
+		path = Path(ent['path']).parent
+		path.startfile()
