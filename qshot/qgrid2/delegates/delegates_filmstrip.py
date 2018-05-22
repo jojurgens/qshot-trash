@@ -32,14 +32,14 @@ def _getThumbnailPath(pathTemplate, thumbSize, globalGridOptions):
 		path = pathTemplate % thumbSize
 	else:
 		path = pathTemplate
-	if (globalGridOptions['local_cache']
-	    and '/kutoppen/' in path
-	    and thumbSize!=720
-	    and 'filmstrip' not in path):
-		path = path.replace('S:/pipeline/qshot_storage2',
-		                    'C:/qvisten_pipeline/qshot_storage')
-##	print ('{thumbSize}; local_cache:{local_cache}, pixmap_thread:{pixmap_thread} - {path}'
-##	       .format(thumbSize=thumbSize, path=path, **globalGridOptions))
+##	if (globalGridOptions['local_cache']
+##	    and '/kutoppen/' in path
+##	    and thumbSize!=720
+##	    and 'filmstrip' not in path):
+##		path = path.replace('S:/pipeline/qshot_storage2',
+##		                    'C:/qvisten_pipeline/qshot_storage')
+####	print ('{thumbSize}; local_cache:{local_cache}, pixmap_thread:{pixmap_thread} - {path}'
+####	       .format(thumbSize=thumbSize, path=path, **globalGridOptions))
 	return path
 
 class _PixmapThread(QtCore.QThread):
@@ -64,18 +64,18 @@ class _PixmapThread(QtCore.QThread):
 						TNEW['tm'] = ttime()
 
 					path = _getThumbnailPath(pathTemplate, thumbSize, self._globalGridOptions2018)
-					"""
-					QImageReader is a specialized class which gives you more control when
-					reading images. For example, you can read an image into a specific size
-					by calling setScaledSize(), and you can select a clip rect, effectively
-					loading only parts of an image, by calling setClipRect(). Depending on
-					the underlying support in the image format, this can save memory and
-					speed up loading of images.
-					##imageReader = QtGui.QImageReader(path)
-					##imageReader.setScaledSize(QtCore.QSize(320,240))
-					##pixmap = imageReader.read()
-					"""
-					pixmap = QtGui.QImage(path)#str(path).replace('\\','/').replace('jpeg','jpg'))
+
+					# QImageReader is a specialized class which gives you more control when
+					# reading images. For example, you can read an image into a specific size
+					# by calling setScaledSize(), and you can select a clip rect, effectively
+					# loading only parts of an image, by calling setClipRect(). Depending on
+					# the underlying support in the image format, this can save memory and
+					# speed up loading of images.
+					## imageReader = QtGui.QImageReader(path)
+					## imageReader.setScaledSize(QtCore.QSize(320,240))
+					## pixmap = imageReader.read()
+
+					pixmap = QtGui.QImage(path)##str(path).replace('\\','/').replace('jpeg','jpg'))
 					# check what happens with disconnected drives!
 					if (pixmap.width(),pixmap.height()) == (0,0):
 						self.loadedPixmap.emit(None, 0, row, col)
@@ -83,10 +83,7 @@ class _PixmapThread(QtCore.QThread):
 					else:
 						self.loadedPixmap.emit(pathTemplate, thumbSize, row, col)
 						if qgridconfig.USE_QIMAGE:
-							#if '%' in pathTemplate:
 							self.LOADED[key] = pixmap
-							#else:
-							#	self.LOADED[key] = pixmap
 						else:
 							if '%' in pathTemplate:
 								self.LOADED[key] = pathTemplate % thumbSize
@@ -102,7 +99,22 @@ class _PixmapThread(QtCore.QThread):
 				except AttributeError as err:
 					break # probably shutting down
 				except Exception as err:
-					print 'WHAT THE SHITFUCK', repr(err)
+					LOG.exception(err)
+
+class PixmapRefreshThread(QtCore.QThread):
+	goBaby = QtCore.Signal(float)
+	def __init__(self, parent):
+		super(PixmapRefreshThread, self).__init__(parent)
+		self.timePassed = 0
+		v = self.parent().parent()
+		self.setObjectName(v.objectName()+'/PixmapRefreshThread')
+
+	def run(self):
+		while 1:
+			timePassed = time.time()-self.timePassed
+			if timePassed < 1:
+				self.goBaby.emit(timePassed)
+			time.sleep(0.25)
 
 
 class _FilmStripMixin(BaseDelegate):
@@ -111,60 +123,41 @@ class _FilmStripMixin(BaseDelegate):
 		self._loadedPixmaps2 = {}
 		self._pixmapThread = None
 		if self._globalGridOptions2018['pixmap_thread']:
-			self._setupPixmapThread()
+			self._setupPixmapThreads()
 		else:
 			self._loadedPixmaps = {}
 
 		self._placeholderImage = QtImageClass(THUMBCONF['placeHolderPath'])
 
-	def _setupPixmapThread(self):
+	def _setupPixmapThreads(self):
 		if self._pixmapThread is None:
 			self._pixmapThread = _PixmapThread(self)
 			self._pixmapThread.loadedPixmap.connect(lambda *x: self._onPixmapLoaded(*x))
 			self._pixmapThread.start()
 			self._loadedPixmaps = self._pixmapThread.LOADED
 
-	# 02-07  - before crash
+			self._pixmapRefreshThread = PixmapRefreshThread(self)
+			def refresh(timePassed):
+				v = self.parent()
+				if v.isVisible():
+					print('PixmapRefreshThread {0:.2f} ({1})'
+						  .format(timePassed, v.objectName()))
+					v.model().layoutChanged.emit()
+			self._pixmapRefreshThread.goBaby.connect(refresh)
+			self._pixmapRefreshThread.start()
+
 	def _onPixmapLoaded(self, pathTemplate, thumbOrigWidth, row, column):
 		if '%' in pathTemplate:
 			self._loadedPixmaps2[(pathTemplate, thumbOrigWidth)] = (pathTemplate % thumbOrigWidth)
 		else:
 			self._loadedPixmaps2[(pathTemplate, thumbOrigWidth)] = pathTemplate
 
-		#self.parent().model().layoutChanged.emit()
-		#self.parent().repaint()
-
-		def dooba(index):
-			self.parent().model().layoutChanged.emit()
-			#self.parent().repaint()
-			#self.parent().model().dataChanged.emit(index, index)
-
 		index = self.parent().model().index(row, column)
-
-		# model.layoutChanged emits may be swallowed if Qt is busy processing
-		# thumbnails, so keep banging the model
-		dooba(index)
-		if QtGui.QApplication.instance().mouseButtons() == Qt.LeftButton:
-			QtCore.QTimer.singleShot(250, lambda: dooba(index))
-			QtCore.QTimer.singleShot(500, lambda: dooba(index))
-			QtCore.QTimer.singleShot(1000, lambda: dooba(index))
-		else:
-			QtCore.QTimer.singleShot(500, lambda: dooba(index))
-			#QtCore.QTimer.singleShot(750, lambda: dooba(index))
-			QtCore.QTimer.singleShot(1000, lambda: dooba(index))
-			#QtCore.QTimer.singleShot(1250, lambda: dooba(index))
-			QtCore.QTimer.singleShot(1500, lambda: dooba(index))
-			QtCore.QTimer.singleShot(2000, lambda: dooba(index))
-			QtCore.QTimer.singleShot(3000, lambda: dooba(index))
-			QtCore.QTimer.singleShot(5000, lambda: dooba(index))
+		self.parent().model().dataChanged.emit(index, index)
+		self._pixmapRefreshThread.timePassed = time.time()
 
 
-import pprint
 class FilmStripDelegate(_FilmStripMixin):
-##	def __init__(self, parent, height=666, imageSize=64, sizes=None, **kwargs): # deprecated imageSize, sizes
-##		super(FilmStripDelegate, self).__init__(parent, **kwargs)
-##		BaseDelegate.__init__(self, parent, height=height, **kwargs)
-##		_FilmStripMixin.__init__(self)
 	_guiType = 'QStyledItemDelegate'
 
 	def paint(self, painter, option, index):
@@ -211,6 +204,7 @@ if 1:
 		key = (path_template, thumbOrigWidth)
 
 		if self._guiType == 'QStyledItemDelegate':
+			# Ugly none-threaded hacks. Gonna get rid of this. Used this with PyQt5,
 			# When this is called by a delegate, the QPixmap loading *may* be
 			# done in a separate thread
 			##useThreading = _useThreading(self)
@@ -221,18 +215,18 @@ if 1:
 				# on Python27. To implement this properly, we should use QPixmap when threaded
 				# load is disabled, as QImage is at least 10 slower than QPIxmap.
 				path = _getThumbnailPath(path_template, thumbOrigWidth, self._globalGridOptions2018)
-##				if '%' in path_template:
-##					pth = path_template % thumbOrigWidth
-## 					##tm = time.time()
-##					img = QtImageClass(pth) # set QtImageClass to QPixMap
-##					##img = QtGui.QImage(path_template % thumbOrigWidth)
-##					##SLOWFUCK['QImage'] += time.time()-tm
-##
-##					##tm = time.time()
-##					##pixmap = QtGui.QPixmap(path_template % thumbOrigWidth)
-##					##SLOWFUCK['QPixmap'] += time.time()-tm
-##				else:
-##					img = QtImageClass(path_template) # os.path.exists(path_template)
+				##if '%' in path_template:
+				##	pth = path_template % thumbOrigWidth
+ 				##	##tm = time.time()
+				##	img = QtImageClass(pth) # set QtImageClass to QPixMap
+				##	##img = QtGui.QImage(path_template % thumbOrigWidth)
+				##	##SLOWFUCK['QImage'] += time.time()-tm
+				##
+				##	##tm = time.time()
+				##	##pixmap = QtGui.QPixmap(path_template % thumbOrigWidth)
+				##	##SLOWFUCK['QPixmap'] += time.time()-tm
+				##else:
+				##	img = QtImageClass(path_template) # os.path.exists(path_template)
 				img = QtImageClass(path) # os.path.exists(path_template)
 				if key not in self._loadedPixmaps:
 					self._loadedPixmaps[key] = img
@@ -297,10 +291,7 @@ if 1:
 
 		if parentIsWidget:
 			VIEW_TYPE = None
-			##rowDataX = {'entity_type': entity_type}
 		else:
-			##itemX, colConfigX, rowDataX, filmstrip, thumbnail = _getData(self, index)
-
 			VIEW_TYPE = self.parent().CONTROLLER.viewManager.currentViewType # ugly
 			self.viewType = VIEW_TYPE
 
@@ -310,11 +301,6 @@ if 1:
 		#-----------------------------------------------------------------------
 
 		RECT = option.rect
-
-		##if SOLAN: # huh?
-		##	RECT = QtCore.QRect(RECT.x()+10, RECT.y()+10,
-		##	                    RECT.width()-20, RECT.height()-20)
-
 		if is_filmstrip:
 			pixmap, scaleFactor, thumbOrigHeight, thumbOrigWidth, filmstripDebug = \
 			    _get_filmstrip_ShizeSHIT(self, RECT, filmstrip)
@@ -472,7 +458,7 @@ if 1:
 
 			ctx = QtGui.QAbstractTextDocumentLayout.PaintContext()
 			doc.documentLayout().draw(painter, ctx)
-
+# Some progressBar attempt (status stripe below thumbnail)
 ##		"""if index:
 ##				if VIEW_TYPE=='boxView' \
 ##				   and rowDataX.get('entity_type') == 'Shot'\
@@ -604,7 +590,7 @@ if 1:
 		imageHeight = filmstrip['imageHeight'] / scaleFactor
 
 		if crop is None:
-			print 'crop is none'
+			LOG.warn('crop is none')
 			return
 
 		pixmap = pixmap.copy(*crop)
@@ -686,6 +672,7 @@ if 1:
 
 		if not thumbOrigHeight:
 			if thumbOrigWidth:
+				#qgridconfig.THUMBNAIL_SIZES
 				thumbOrigHeight = { 64:  36,
 				                    128:  72,
 				                    240: 135,
