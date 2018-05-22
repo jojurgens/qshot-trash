@@ -36,10 +36,10 @@ import qshot.loggers2 as loggers2
 _LOGNAME = _loggers.get_logname(__file__)
 
 # Startup logging here
-loggers2.QSHOT_LOGGER.setLevel(loggers2.NAG2)
-loggers2.addSocketHandler()
-loggers2.QSHOT_LOGGER.critical('CLEAR_LOG')
-loggers2.QSHOT_LOGGER.info('Fuck you banana')
+##loggers2.QSHOT_LOGGER.setLevel(loggers2.NAG2)
+##loggers2.addSocketHandler()
+##loggers2.QSHOT_LOGGER.critical('CLEAR_LOG')
+##loggers2.QSHOT_LOGGER.info('Fuck you banana')
 
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt, __version__

@@ -18,10 +18,12 @@ try:
     import pandas as pd
     import numpy as np
 except ImportError:
-    raw_input('Please install Pandas and Numpy for Python')
-    sys.exit(1)
+    raw_input('You need to install Pandas and Numpy for Python.\nPress Enter to attempt this, or close this window.\n')
+    os.system(r"C:\Python27\_deploy_jupyter.bat")
+    import pandas as pd
+    import numpy as np
 
-if os.getenv('USER', os.getenv('USERNAME'))=='jo':
+if os.getenv('USER', os.getenv('USERN2AME'))=='jo':
     CSV = r"C:\Users\jo\Downloads\job-application-2018-02-23.csv"
 else:
     CSV = raw_input('\nEnter path to csv - or drag and drop it here - then press Enter\n')
@@ -155,9 +157,6 @@ def main(dry_run=False):
     df_mapped = map_columns(df_csv)
     csvdata = sorted(df_mapped.to_dict('records'), key=lambda x: x['submitted'])
 
-
-    csvdata = sorted(df_mapped.to_dict('records'), key=lambda x: x['submitted'])
-
     print '-'*100
     exists,new = [], []
     for c in csvdata:
@@ -205,6 +204,12 @@ def main(dry_run=False):
 
 if __name__=='__main__':
     main(dry_run=False)
+    print 'Download selfies'
+    import download_selfies
+    download_selfies.main()
+    print 'Done'
+    time.sleep(2)
+
 
 
 

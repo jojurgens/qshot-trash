@@ -122,6 +122,7 @@ class ConfigMenu(QtGui.QMenu):
 			               qicons.stupid.clown,
 				           tooltip = ("Add tooltips to every widget showing their"
 				                      " objectName and parent hierarchy."))
+			self.addSeparator()
 
 		self.add_items()
 

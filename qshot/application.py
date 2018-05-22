@@ -119,10 +119,12 @@ class QshotApp(qshot.core.Application):
 			page = self.window.page()
 		return page.selectedEntities()
 
-	def restart(self, exit=True, pyw=True, caller=''):
+	def restart(self, exit=True, pyw=None, caller=''):
 		self.window.setCursor(Qt.BusyCursor)
 		QtCore.QTimer.singleShot(1000, lambda: self.window.setCursor(Qt.ArrowCursor))
 		QtGui.QApplication.processEvents()
+		if pyw is None:
+			pyw = 'qshot-de2v' not in __file__
 		try:
 			qsettings = self.window.config_global.save()
 			self.preferences2018.save()

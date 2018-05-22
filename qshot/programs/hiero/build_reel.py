@@ -13,37 +13,42 @@ import copy
 cutlist2 = copy.deepcopy(cutlist)
 build_reel.build_reel('x2', cutlist2)
 """
+# 2018
+"""
+import init
+import qshot
+
+print '\n'.join(sys.path)
+qshot.wing()
+import qshot.projects.solan3.solan3_build_hiero as solan
+import qshot.programs.hiero.build_reel as hbuild
+reload(solan), reload(hbuild)
+
+edl = (r"G:\solan3\offline\MIF_feature\fromPremiere\EDL"
+       r"\2018-05-15_MIF_mainEdit_v086_comp_trk1.edl")
+cutlist = solan.CutList(edl, seqname='q001.0')
+
+import qshot.programs.hiero.build_reel as hbuild
+for i in range(10):
+    reload(hbuild)
+    hbuild.build_reel(cutlist)
+"""
 import time
 import copy
-import qshot.programs.hiero as hhiero
-
-##import qshot.programs.hiero as hhiero
-##hhiero.PROJECT  = hiero.selectedItems
-##hhiero.SEQUENCE  = hiero.selectedItems
-
-
-"""DENOSIE MASTER FAIL
-q006.0_s023.0
-q008.7_s054.0
-q009.0_s005.0
-q009.7_s073.0
-q017.0_s034.0
-q017.0_s040.0
-q020.4_s044.0
-q020.4_s050.0
-q020.4_s079.5
-q021.0_s004.0
-q021.0_s016.0
-q021.0_s036.0
-q021.0_s046.0
-
-"""
 try:
 	import hiero
 	import hiero.core as hc
-	project = hc.newProject()
+	#project = hc.newProject()
+	SEQUENCE = hc.Sequence()
 except:
 	import qshot.programs.hiero._dummy_hiero as hc
+import qshot.programs.hiero as hhiero
+
+import qshot.loggers2 as _loggers
+LOG = _loggers.getLogger('qshot.HIERO')
+_loggers.setLevel(_loggers.DEBUG)
+_loggers.addSocketHandler(LOG)
+
 CLIPS = hhiero.CLIPS
 PRINT_CODE = False
 
@@ -54,41 +59,56 @@ def build_reel(cutlist, project=None, sequence=None, proxy=True, comp_only=False
 	#project, sequence, subBin = hiero.selectedItems
 
 	project = hc.newProject()
+	LOG.info('Create project %s' % project)
+
 	bin1 = hc.Bin("Bin 1")
+	LOG.info('Add bin %s' % bin1)
+
 	clipsBin = project.clipsBin()
 	clipsBin.addItem(bin1)
+	LOG.info('Add clipsBin %s' % clipsBin)
 
-	sequence = hc.Sequence(sequence)
+	sequence = hc.Sequence('fucketi') #sequence
+	binItem = hc.BinItem(sequence)
 	clipsBin.addItem(hc.BinItem(sequence))
+	LOG.info('Add sequence')# %s' % sequence)
+
 	tracks = {}
+	steps = steps or ['comp']
 	for step in steps:
 		tracks[step] = hc.VideoTrack(step)
 		sequence.addTrack(tracks[step])
+		LOG.info('Add %s track %s' % (step, tracks[step]))
 
-	for i, cut in enumerate(cutlist):
-		version = cut['version_latest']
-		if version:
-			ftypes = version['_filetypes']
+	#for i, cut, shot in enumerate(cutlist.matches):
+	cuts_shots = cutlist.matches
+	for i, framenum in enumerate(sorted(cuts_shots.keys())):
+		shot, cut = cuts_shots[framenum]['shot'], cuts_shots[framenum]['cut']
+		version = shot['version_latest']
+		if not version:
+			continue
 
-			if proxy:
-				if 'jpeg' not in ftypes and 'jpg' not in ftypes:
-					footage = version['path_fullres']
-				else:
-					footage = version['path_proxy']
-			else:
-				footage = version['path_fullres']
-				if 'dpx' in ftypes and 'exr' in ftypes:
-					footage = footage.replace('dpx', 'exr')
-				elif 'dpx' not in ftypes and 'exr' not in ftypes:
-					#footage = version['path_proxy']
-					#print version['shotname']
-					pass
+		#ftypes = version['_filetypes']
+		footage_path = version['path_proxy'] if proxy else version['path_fullres']
+		##if proxy:
+		##	if 'jpeg' not in ftypes and 'jpg' not in ftypes:
+		##		footage = version['path_fullres']
+		##	else:
+		##		footage = version['path_proxy']
+		##else:
+		##	footage = version['path_fullres']
+		##	if 'dpx' in ftypes and 'exr' in ftypes:
+		##		footage = footage.replace('dpx', 'exr')
+		##	elif 'dpx' not in ftypes and 'exr' not in ftypes:
+		##		#footage = version['path_proxy']
+		##		#print version['shotname']
+		##		pass
 
 
-			prent = '%s\n%s' % ('#' + ('-' * 80),
-			                    '# %i/%i - %s' %  (i+1, len(cutlist), cut['code']))
+		prent = '%s\n%s' % ('#' + ('-' * 80),
+	                        '# %i/%i - %s' %  (i+1, len(cuts_shots), cut['code']))
 
-			mediaSource, clip, trackItem = createClip(cut, footage, bin1, tracks, prent, ERRORS)
+		mediaSource, clip, trackItem = createClip(cut, footage_path, bin1, tracks, prent, ERRORS)
 
 	if ERRORS:
 		print '-'*100
@@ -102,7 +122,7 @@ def build_reel(cutlist, project=None, sequence=None, proxy=True, comp_only=False
 
 def createClip(cut, footage, subBin, tracks, prent, ERRORS=None):
 	#print cut['code'], footage#if 'anim' in footage:
-	track = tracks.get(cut['step'])
+	track = tracks.get(cut['step'], tracks['comp'])
 	if not track:
 		return None, None, None
 	if prent:
