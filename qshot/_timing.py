@@ -2,9 +2,13 @@ import time
 import traceback
 import pprint
 
-OPTIONS = {
+# timing QGRID_STORE constants, not in much use yet
+QGRID_STORE = 'qgrid_store'
+QGRID_DATA = 'qgrid_data'
 
-    'tx_qgrid.data':              False,
+OPTIONS = {
+    QGRID_DATA:                   False,
+    QGRID_STORE:                  False,
     'tx_delegates':               False,
     'tx_delegates-getColor':      False,
     'tx-task_summary':            False,
@@ -12,9 +16,9 @@ OPTIONS = {
     'tx_qgrid.data-print_every':  10000,
 
     # Renamed timing options. The following haven't been implemented yet
-    'time_entity_grid_load':      False,
-    'print_entity_grid_load':     False,
-    'time_task_sidebar':          False ,
+    'time_entity_grid_load':      True,
+    'print_entity_grid_load':     True,
+    'time_task_sidebar':          True,
     'FilmStripDelegate-newTiming': False,
     'FilmStripDelegate-newTiming-print_every': 1000,
 }
@@ -23,7 +27,6 @@ OPTIONS = {
 TIMING_QUERY = []
 TIMING_QUERY2 = []
 TIMING_LOAD = []
-
 
 MAIN_TIMING = {
     'startup': [],
@@ -41,15 +44,10 @@ MAIN_TIMING = {
         },
 
     'qgrid.data.setData': [0,0],
-    'tx_qgrid.data': {
-        'Data.setRowData': [0,0],
-        'Data.setRowData-tupleOnly': [0,0],
-        'Data.setRowData-dictOnly': [0,0],
-        'Data.setRowData-miniDict': [0,0],
+    QGRID_DATA: {
+        ' ': [0,0],
         'Row.getRowDataX': [0,0],
-        'init TreeItem': [0,0],
-        'Store.createItems 1': [0,0],
-        'Store.createItems 2': [0,0]
+        'Row.dataGetter': [0,0],
         },
     'menu': {
         'init': 0,
@@ -57,6 +55,26 @@ MAIN_TIMING = {
         'calls': 0
         },
     'subTabs': {},
+
+    QGRID_STORE: {
+        'RowStore.createItems 1': [0,0],
+        'RowStore.createItems 2':  [0,0],
+        '_FlatGroupList.getGroupValue': [0,0],
+        'GroupDefinition': [0, 0],
+        '_FlatGroupList._createGroupEntry': [0,0],
+
+        'GroupingStore 1x _createGroupItem total': [0,0],
+        'GroupingStore 1a _createGroupItem > setParent': [0,0],
+        'GroupingStore 1b _createGroupItem > init RowStore': [0,0],
+        'GroupingStore 2d _doCreateGroupItem total': [0,0],
+        'GroupingStore 2a _doCreateGroupItem > fuckshit': [0,0],
+        'GroupingStore 2b _doCreateGroupItem > init GroupingRow': [0,0],
+        'GroupingStore 2c _doCreateGroupItem > init GroupItem': [0,0],
+        'GroupingStore sort': [0,0],
+        'getGroupValue > getRowData': [0,0],
+
+        'RowStore.sort > getRowData': [0,0],
+        },
 
     'tx_delegates': {#'getColorPerColumn': {},
                      '__init__': [0, 0],
@@ -256,18 +274,20 @@ class _EntityPage_load_TM(object):
 		self.message = message
 		return message
 
-
-EAGER = True
-
-def printTiming2016(app, do_print=True):
+def printTiming2016(do_print=True, clear=False):
 	# called by printTiming button in header
 	import qshot.loggers, pprint
 	for name, enabled in OPTIONS.items():
 		if enabled:
-			if name not in MAIN_TIMING:
-				print 'Cant find timing data for', name
-			else:
+			##if name not in MAIN_TIMING:
+			##	print 'Cant find timing data for', name
+			##else:
+			if name in MAIN_TIMING:
 				_print_table(name, MAIN_TIMING[name], do_print=do_print)
+				if clear:
+					for k in MAIN_TIMING[name].keys():
+						MAIN_TIMING[name][k] = [0, 0]
+
 """
 ####	print 'LONGEST QUERIES:'
 ####	queries = sorted(qshot.loggers.TIMING_QUERY2)#, key=lambda x:x[0])
@@ -296,10 +316,10 @@ def printTiming2016(app, do_print=True):
 ##		#k = k.split('.')[-1][:-2]
 ##		time_per_cell[k] = v
 ##	_print_table('CELLS', time_per_cell)
-	if OPTIONS['tx_qgrid.data']:
-		qgrid_data = qshot.loggers.MAIN_TIMING['tx_qgrid.data']
-		result['qgrid_data'] = _print_table('tx_qgrid.data', qgrid_data, do_print=do_print)
-##	_print_table('qgrid.data all cells init', qshot.loggers.MAIN_TIMING['tx_qgrid.data']['all cells init'])
+	if OPTIONS[QGRID_DATA]:
+		qgrid_data = qshot.loggers.MAIN_TIMING[QGRID_DATA]
+		result['qgrid_data'] = _print_table(QGRID_DATA, qgrid_data, do_print=do_print)
+##	_print_table('qgrid.data all cells init', qshot.loggers.MAIN_TIMING[QGRID_DATA]['all cells init'])
 ##
 ##	pprint.pprint(cellTimes)
 	#---------------------------------------------------------------------------
@@ -325,19 +345,18 @@ def _print_table(label, data, show_calls=True, minimum=0.049, do_print=True):
 	"""
 	Prints new style timing info - both call count and time spent.
 
-	For example
-	FilmStripDelegate
-+-------------------+-------+-------+--------+
-|               col |  time | calls |    avg |
-+-------------------+-------+-------+--------+
-|    tt_PAINT_TOTAL |  0.34 |   600 | 0.0006 |
-|    tt_scalePixmap | 0.324 |   732 | 0.0004 |
-| tt_scaleThumbnail |  0.32 |   732 | 0.0004 |
-|        tt_getData | 0.033 |   848 |    0.0 |
-|      tt_getPixmap | 0.012 |   732 |    0.0 |
-|        tt_setRect | 0.007 |   732 |    0.0 |
-+-------------------+-------+-------+--------+
+	For example: ::
 
+	  +-------------------+-------+-------+--------+
+	  |               col |  time | calls |    avg |
+	  +-------------------+-------+-------+--------+
+	  |    tt_PAINT_TOTAL |  0.34 |   600 | 0.0006 |
+	  |    tt_scalePixmap | 0.324 |   732 | 0.0004 |
+	  | tt_scaleThumbnail |  0.32 |   732 | 0.0004 |
+	  |        tt_getData | 0.033 |   848 |    0.0 |
+	  |      tt_getPixmap | 0.012 |   732 |    0.0 |
+	  |        tt_setRect | 0.007 |   732 |    0.0 |
+	  +-------------------+-------+-------+--------+
 	"""
 	import qshot.lib.prettytable as pt
 	headers = ['col', 'time', 'calls', 'avg']
@@ -423,3 +442,57 @@ def __delegate_timing(data):
 		.replace("[", "")\
 		.replace("}", "")
 	return fuckyou
+
+MODEL_TIMING = {
+    'count': 0,
+	'print': True,
+	'print_simple': True,
+	'print_every_n': 5000,
+    'RootItem.child': [0,0],
+    'RootItem.parent': [0,0],
+    'TreeItem.child': [0,0],
+    'TreeItem.parent': [0,0],
+    'GroupItem.child': [0,0],
+    'GroupItem.parent': [0,0],
+    'TreeModel.data': [0,0],
+    'TreeModel.getItem': [0,0],
+    'TreeModel.index': [0,0],
+    'TreeModel.createIndex': [0,0],
+    'TreeModel.parent': [0,0],
+    'TreeModel.rowCount': [0,0],
+    'TreeModel.columnCount': [0,0],
+    'TreeModel.setupModelData': [0,0],
+}
+
+def model_timing(func):
+	def print_line(timing, count, what):
+		print what.ljust(23, '.') + str(count).rjust(8),'/', round(timing, 4)
+	def do_print():
+		if MODEL_TIMING['print'] and MODEL_TIMING['count'] % 5000 == 0:
+			MODEL_TIMING['count'] = 0
+			if not MODEL_TIMING['print_simple']:
+				print '-'*80
+				print 'MODEL_TIMING:'
+			prints = [(v[1],v[0],k) for k,v in MODEL_TIMING.items()
+			          if k not in ('count', 'print', 'print_every_n', 'print_simple') and v[1]]
+			for timing, count, what in sorted(prints):
+				print_line(timing, count, what)
+
+	def wrapper(*args, **kw):
+		name = args[0].__class__.__name__ + '.' + func.func_name
+		tm = time.time()
+		# execute the method/function
+		res = func(*args, **kw)
+
+		# add timing data
+		MODEL_TIMING['count'] += 1
+		MODEL_TIMING[name][0] += 1
+		MODEL_TIMING[name][1] += time.time()-tm
+
+		# maybe print timing
+		if MODEL_TIMING['count'] % MODEL_TIMING['print_every_n'] == 0:
+			do_print()
+
+		return res
+
+	return wrapper

@@ -29,19 +29,20 @@ else:
 	SHOW_MENUBAR = False
 
 
-extra_debug_buttons = qshot.USERNAME in ('jo','joju')
+extra_debug_buttons = qshot.USERNAME == 'jo'
 _OPTIONS = {
-    'button_duplicate':  extra_debug_buttons,
-    'button_tooltip':  extra_debug_buttons,
+    'button_duplicate':  True,
+    'button_logwindow':  extra_debug_buttons,
+    'button_tooltip':    extra_debug_buttons,
     'button_reload':     extra_debug_buttons,
-    'button_restart':    extra_debug_buttons,
+    'button_restart':    True,
     'button_save':       extra_debug_buttons,
     'button_wing':       extra_debug_buttons,
     'button_debug':      extra_debug_buttons,
     'show_db_warning':   True,
     'note_count_thread': False,
-    'button_link_1':     True,
-    'button_link_2':     False,
+    'button_link_1':     False,
+    'button_link_2':     False, # next to ProjectMenuButton
 }
 
 
@@ -376,11 +377,12 @@ QMenu::indicator {
 
 			def printTiming():
 				import qshot._timing as qst
-				qst.printTiming2016(self.appx)
+				qst.printTiming2016(clear=True)
 
 			timingButton = button(qicons.qshot.shot_retime.QIcon, 'Timing', printTiming)
 			debugButton.setMenu(misc.DebugMenu(self.toolMenu, self.appx))
 
+		if _OPTIONS['button_logwindow']:
 			ic = qshot.ROOT_EXTERNAL+ '/logview/ui/atagar.com__section_devLog.png'
 			logButton = button(qicons.Icon(ic).QIcon, 'Logging',
 			                   lambda: self.appx.execute_command(c.CMD_SHOW_LOGWINDOW))
@@ -862,6 +864,8 @@ class QTextMovieLabel(QtGui.QLabel):
 
 def setup_restart_button(parent, APPX):
 	# egg, will this mapped to correct app on restart?
+	import qshot.application
+	isinstance(APPX, qshot.application.QshotApp)
 	button = qtw.PushButton(parent,
 		                    flat=True,
 		                    fixedSize=(30, 16),
@@ -872,7 +876,7 @@ def setup_restart_button(parent, APPX):
 	# BUG @93493 App.connect_signal not working here - wrong args passed to lambda
 	##APPX.connect_signal(button.clicked,
 	##                    lambda *x: APPX.restart(exit=True, pyw='qshot-dev' not in __file__))
-	button.clicked.connect(lambda *x: APPX.restart(exit=True, pyw='qshot-dev' not in __file__))
+	button.clicked.connect(lambda *x: APPX.restart(exit=True))
 	return button
 
 

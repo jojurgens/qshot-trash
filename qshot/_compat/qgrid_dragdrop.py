@@ -75,6 +75,7 @@ if 1:
 			w,h, fit = 320, 320, 'square' # Get this from config
 		else:
 			w,h, fit = 320, 180, '16:9'
+
 		self._log.debug('Create thumbnail from dropped image')
 		import qshot.thumbnail_party as thm
 		args = dict(projectname = self.projectname,
@@ -122,7 +123,7 @@ if 1:
 		   and not link_type == 'Project':
 			message =  ['No asset','Multiple assets'][len(self.current_entities)>1] + ' selected.\n'
 			message += 'Select a single asset before adding files'
-			self.appx.gui.show_error(message, 'Nope, can\'t do, sorry')
+			self.app18.gui.show_error(message, 'Nope, can\'t do, sorry')
 			return
 
 ##		try:

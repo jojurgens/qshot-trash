@@ -44,10 +44,12 @@ noteWidget()  noteWidget
 controller()  controller
 view()        view
 viewManager() viewManager
+console       this console widget
+consoleTab    current console tab
 """% sys.version).strip()
 
 		add_sg_globals = lambda i: \
-            self.tabs.widget(i).input_widget.add_globals(self._get_sg_globals())
+            self.tabs.widget(i).input_widget.add_globals(self._get_sg_globals(i))
 
 		# lambda to add the welcome message to a tab at a given index
 		add_welcome_msg = lambda i: \
@@ -59,11 +61,14 @@ viewManager() viewManager
 		# when a new tab is added, add the welcome message
 		self.tabs.tab_added.connect(add_welcome_msg)
 
-	def _get_sg_globals(self):
+	def _get_sg_globals(self, tabIndex):
 		"""
 		Returns a dict of sg globals for the current app.
 		"""
-		return self.app18.gui._shell_globals()
+		globs = self.app18.gui._shell_globals()
+		globs['console'] = self
+		globs['consoleTab'] = self.tabs.widget(tabIndex).output_widget
+		return globs
 
 
 def showInQshot(parent, app):

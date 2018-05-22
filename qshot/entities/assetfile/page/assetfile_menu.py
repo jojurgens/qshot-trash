@@ -121,7 +121,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			self.makeAction("Add to Main Project Gallery",
 				            lambda: self.add_remove_project_gallery(False))
 
-		self.makeAction("Remove from Qshot", lambda x: remove_entry(self))
+		self.makeAction("Remove from Qshot", lambda x: actions.retire(self))
 		self.addSeparator()
 
 		from qshot.entities.assetfile.page.gallery_viewer import SettingsContextMenu # avoid circular

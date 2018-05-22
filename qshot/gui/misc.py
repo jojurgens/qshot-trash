@@ -122,6 +122,7 @@ class ConfigMenu(QtGui.QMenu):
 			               qicons.stupid.clown,
 				           tooltip = ("Add tooltips to every widget showing their"
 				                      " objectName and parent hierarchy."))
+			self.addSeparator()
 
 		self.add_items()
 
@@ -1038,6 +1039,30 @@ def run_jupyter():
 	print "os.startfile(r'%s')" % notebook_path
 	os.startfile(notebook_path)
 
+"""
+https://vicrucann.github.io/tutorials/qttest-signals-qtreewidget/
+
+import qshot
+from qshot.qt import QtGui, QtCore, Qt
+QTest = qshot.qt._import_qtest()
+
+page = app.window.windowSetPage('Asset', 'kutoppen')
+view = page.pageGrid.view3()
+view.selectionModel().clearSelection()
+view.selectRows(0)
+view.showColumn('description')
+
+columnOrder = view.getColumnOrder()
+col = view.columns().get('description')
+index = view.model().index(0, col.num)
+rect = view.visualRect(index)
+QTest.mouseDClick (view.viewport(), Qt.LeftButton, Qt.NoModifier, rect.center())
+QTest.keyClicks(view.focusWidget(), 'aaaa')
+#QTest.keyClicks(view.focusWidget(), Qt.Key_Enter, Qt.NoModifier, 10)
+rect = view.visualRect(view.model().index(1, col.num))
+QTest.mouseClick (view.viewport(), Qt.LeftButton, Qt.NoModifier, rect.center())
+QtGui.QApplication.processEvents()
+"""
 
 def runPageTest(window):
 	import main_config
@@ -1045,7 +1070,9 @@ def runPageTest(window):
 
 	def setPage(typ):
 		page = window.windowSetPage(typ)
-		view = page.pageGrid.view2()
+		view = page.pageGrid.view3()
+		import qshot.qgrid2 as qg
+		isinstance(view, qg.TreeView)
 		view.selectRows(0)
 		QtGui.QApplication.processEvents() # ok
 		QTest.mouseClick(view, Qt.RightButton)

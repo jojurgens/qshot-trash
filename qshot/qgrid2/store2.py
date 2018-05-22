@@ -10,15 +10,25 @@ import qshot.loggers
 import qshot._compat as compat
 import qshot.config_tasks as config_tasks
 import qshot.config as qsconfig
+from config import LOGLEVELS
 import model as qgrid_model
 import data as qgrid_data
 
+import qshot.loggers2 as loggers2
+_LOGNAME = loggers2.getLogName(__file__)
+
+import qshot._timing as qtm
+if qtm.OPTIONS[qtm.QGRID_STORE]:
+	_TIMING = qtm.MAIN_TIMING[qtm.QGRID_STORE]
+else:
+	_TIMING = False
+
 _SKIP_QSHOT_CRAP = True
-_TIMING = None
-if qshot._timing.OPTIONS['tx_qgrid.data']:
-	_TIMING = qshot._timing.MAIN_TIMING['tx_qgrid.data']
 
 class RowStore(object):
+	_log = loggers2.getLogger(_LOGNAME+'.RowStore')
+	_log.setLevel(LOGLEVELS['store'])
+
 	def __init__(self, items, displayData, columns, savedSettings):
 		"""
 		:param items: I think this is supposed to be used when initing child
@@ -26,6 +36,10 @@ class RowStore(object):
 		:param displayData: ``data.DisplayData`` instance
 		:param columns: ``columns.ColumnList``
 		"""
+		if LOGLEVELS['store.RowStore']:
+			self._log.nag('Init RowStore (%s items, %s data rows)'
+				            % (len(items) if items is not None else None,
+				               len(displayData) if displayData is not None else None))
 		self.displayData = displayData
 		#self.rootItem = rootItem
 		self.columns = columns
@@ -42,13 +56,14 @@ class RowStore(object):
 			self.items_by_id = 'ERROR'
 
 	def clear(self):
+		self._log.debug('')
 		self.items[:] = []
 
-		def __len__(self):
-			return len(self.data)
-
+##	def __len__(self):
+##		return len(self.data)
 
 	def createItems(self):
+		self._log.debug('')
 		items = [] # create treeItems from displayData
 		isGroupingRow = False
 		for i, rowObject in enumerate(self.displayData):
@@ -57,9 +72,10 @@ class RowStore(object):
 			item = qgrid_model.TreeItem(rowObject, displayData=self.displayData,
 			                            caller='RowStore.createItems')
 			if _TIMING:
-				_TIMING['init TreeItem'][0] += 1
-				_TIMING['init TreeItem'][1] += time.time()-tm
+				_TIMING['RowStore.createItems 1'][0] += 1
+				_TIMING['RowStore.createItems 1'][1] += time.time()-tm
 				tm = time.time()
+
 			item.rowObject = rowObject
 			item.isGroupingRow = isGroupingRow
 			if isGroupingRow:
@@ -69,23 +85,27 @@ class RowStore(object):
 			item.itemRowSourceData = rowObject['_rowSourceData18']
 			items.append(item)
 			if _TIMING:
-				_TIMING['Store.createItems 2'][0] += 1
-				_TIMING['Store.createItems 2'][1] += time.time()-tm
+				_TIMING['RowStore.createItems 2'][0] += 1
+				_TIMING['RowStore.createItems 2'][1] += time.time()-tm
 		return items
-
 
 	def sort(self, parent, numcol, direction, is_summary_column=False,
 		     sortConfigRefactoring=None):
 		if len(self.items)==1:
 			return
+		if LOGLEVELS['store.sort']:
+			self._log.nag2('')
 		args = locals().copy()
 		del(args['self'], args['parent'])
 		#del(numcol, direction, is_summary_column, sortConfigRefactoring)
 
 		#-----------------------------------------------------------------------
-		def _sortRows(self, args, colConfig):
-			"""
-			Sort the rows according to the sort value that has been set on each cellData entry."""
+		colConfig = self.columns.get(args['numcol'])
+
+##		def _sortRows(self, args, colConfig):
+##			"""
+##			Sort the rows according to the sort value that has been set on each cellData entry."""
+		if 1:
 			if len(self.items) == 1:
 				qshot.RAISE_HELL('Shouldnt have made it here!')
 
@@ -93,7 +113,18 @@ class RowStore(object):
 			for i, item in enumerate(self.items):
 				if isinstance(item, qgrid_model.GroupItem):
 					return self.sort(self, item, numcol, direction)
-				cellDataX = item.rowInfo('cell', colConfig)
+
+				if _TIMING:
+					tm = time.time()
+
+				# Call getRowData2017 directly, rather than going through item.rowInfo
+				item.rowInfo # ide navigation
+				x = qgrid_data.getRowData2017(item.rowObject, None, item, colConfig)
+				cellDataX = x[-1]
+
+				if _TIMING:
+					_TIMING['RowStore.sort > getRowData'][0] += 1
+					_TIMING['RowStore.sort > getRowData'][1] += time.time()-tm
 
 				if hasattr(colConfig, 'sortSetter'):
 					sortValue = colConfig.sortSetter(args, cellDataX)
@@ -105,12 +136,17 @@ class RowStore(object):
 
 				sortDict[sortValue, i] = item
 				# Moved a lot of deprecated sorting code to qgrid2\_deprecated\model_sort.py
-			return sortDict, 0
+##			return sortDict, 0
 		#-----------------------------------------------------------------------
 
-		tm = time.time()
-		colConfig = self.columns.get(args['numcol'])
-		sortDict, xxx = _sortRows(self, args, colConfig)
+##		tm = time.time()
+##		colConfig = self.columns.get(args['numcol'])
+##		if _TIMING:
+##			tm = time.time()
+##		sortDict, xxx = _sortRows(self, args, colConfig)
+##		if _TIMING:
+##			_TIMING['RowStore.sort'][0] += 1
+##			_TIMING['RowStore.sort'][1] += time.time()-tm
 
 		##if len(sortDict)>1000:
 		##	print 'SORT %i ROWS in %s sec' % (len(sortDict), round(time.time()-tm, 3))
@@ -180,6 +216,11 @@ class MainRowStore(RowStore):
 
 
 class GroupingStore(object):
+	_log = loggers2.getLogger(_LOGNAME+'.GroupingStore')
+	_logTime = loggers2.getLogger(_LOGNAME+'.GroupingStore-time')
+	_log.setLevel(LOGLEVELS['store'])
+	_logTime.setLevel(LOGLEVELS['store'])
+
 	def __init__(self, displayData, rootItem, modelGroupBy2, columns, savedSettings, lazy=False):
 		"""
 		:param displayData: ``data.DisplayData`` instance
@@ -187,7 +228,10 @@ class GroupingStore(object):
 		:param modelGroupBy2: For example ``[{'column': u'status', 'sort': 'asc'}]``
 		:param columns: ``columns.ColumnList``
 		"""
-		#self.items = []
+		msg = ('Init GroupingStore (%i rows)'
+		       % len(displayData) if displayData is not None else None)
+		self._log.info(msg)
+
 		self.DATA = displayData
 		self.rootItem = rootItem
 		self.modelGroupBy2 = modelGroupBy2
@@ -200,6 +244,7 @@ class GroupingStore(object):
 			self.load()
 
 	def load(self):
+		self._log.debug('')
 		self.mainStore = MainRowStore(None, self.DATA, self.COLUMNS, self.savedSettings)
 
 		if not self.modelGroupBy2:
@@ -211,6 +256,8 @@ class GroupingStore(object):
 
 	def sort(self, parent, numcol, direction, is_summary_column=False,
 		     sortConfigRefactoring=None):
+		self._log.debug('')
+		tm = time.time()
 		assert parent is self.rootItem
 		if self.modelGroupBy2:
 			# Sort the children in each group.
@@ -218,10 +265,15 @@ class GroupingStore(object):
 		else:
 			assert self.mainStore.items == parent.childItems
 			self.mainStore.sort(parent, numcol, direction, is_summary_column, sortConfigRefactoring)
+		if _TIMING:
+			_TIMING['GroupingStore sort'][0] += 1
+			_TIMING['GroupingStore sort'][1] += time.time()-tm
+			tm = time.time()
 		return True
 
 	def _sortGroupChildren(self, parent, numcol, direction, is_summary_column):
 		"""Sort the children in each group. """
+		self._log.debug('')
 		items = parent.childItems
 		for item in parent.childItems: # item = GroupItem
 			if item._store:
@@ -232,13 +284,18 @@ class GroupingStore(object):
 					item._store.sort(parent, numcol, direction, is_summary_column)
 
 	def setupGrouping(self, caller='GroupingStore'):
+		self._log.info('')
+		tm_total = time.time()
 ##		entity_type = self.mainStore.items[0].sourceData()['entity_type']
 		parents = [self.rootItem]
 		# flatGroupList contains all groups, including subgroups inside groups, in a single, flat hierarchy
+		tm = time.time()
 		self.flatGroupList = _FlatGroupList(self.mainStore.items, self.modelGroupBy2, self.COLUMNS)
+		self._logTime.info('setupGrouping > setupGrouping {0:.2f} sec'.format(time.time()-tm))
 
 		_FLAT_GROUPS = self.flatGroupList.groups # debug
 		topGroups = [g for g in self.flatGroupList.groups.values() if g['groupLevel']==0]
+		tm = time.time()
 		for group in topGroups:#[g for g in groups.values()]:# if g['groupLevel']==0]:
 			# SINGLE LEVEL
 			"""
@@ -289,10 +346,22 @@ class GroupingStore(object):
 						                                                  'groupValue': 'in progress',
 						                                                  'group_columnName': 'status'},
 						                                        'children': {145432360L: "<qshot.qgrid2.model.TreeItem object at 0x0000000008AB1F28>"}}}}"""
+			if _TIMING:
+				tmg = time.time()
 			self._createGroupItem(group, self.rootItem, caller)
+			if _TIMING:
+				_TIMING['GroupingStore 1x _createGroupItem total'][0] += 1
+				_TIMING['GroupingStore 1x _createGroupItem total'][1] += time.time()-tmg# - _TIMING['GroupingStore._doCreateGroupItem'][1]
+
+		self._logTime.info('setupGrouping > _createGroupItem: {0:.2f} sec'.format(time.time()-tm))
+		self._logTime.info('setupGrouping total: {0:.2f} sec'.format(time.time()-tm_total))
+		if _TIMING:
+			_TIMING['GroupingStore 1z setupGrouping total'] = time.time()-tm_total
 
 	def _createGroupItem(self, groupDefinition, parentItem, caller):
 		"""Called by setupGrouping(). Also calls itself recursively when making subGroups."""
+		if LOGLEVELS['store._createGroupItem']:
+			self._log.nag2('_createGroupItem: %s (%s)' % (groupDefinition, self))
 		_KEY = groupDefinition['key']
 		_LEVEL = groupDefinition['groupLevel']
 		if groupDefinition['hasChildGroups']:
@@ -314,7 +383,13 @@ class GroupingStore(object):
 		    groupDefinition = groupDefinition)
 
 		# Wing debugging removed from here - _x_parentItem_ = [str(getattr(parentItem,'groupLevel','x'))
+		if _TIMING:
+			tm = time.time()
 		groupItem = self._doCreateGroupItem(**ARGS)
+		if _TIMING:
+			_TIMING['GroupingStore 2d _doCreateGroupItem total'][0] += 1
+			_TIMING['GroupingStore 2d _doCreateGroupItem total'][1] += time.time()-tm
+			tm = time.time()
 		"""
 		When making top level groups, that are parented to the rootItem, we will
 		have passed rootItem to here and do the row parenting as soon as the
@@ -334,10 +409,18 @@ class GroupingStore(object):
 			for c in children:
 				groupItem.appendChild(c)
 				c.setParent(groupItem)
+		if _TIMING:
+			_TIMING['GroupingStore 1a _createGroupItem > setParent'][0] += 1
+			_TIMING['GroupingStore 1a _createGroupItem > setParent'][1] += time.time()-tm
+			tm = time.time()
 
 		storeHack = RowStore(children, None, self.COLUMNS, self.savedSettings)
 		self.flatGroupList.rowStores.append(storeHack)
 		groupItem.setStore(storeHack)
+		if _TIMING:
+			_TIMING['GroupingStore 1b _createGroupItem > init RowStore'][0] += 1
+			_TIMING['GroupingStore 1b _createGroupItem > init RowStore'][1] += time.time()-tm
+			tm = time.time()
 
 		for c in groupItem.childItems: # storeHack.items
 			c.groupLevel = groupItem.groupLevel + 1
@@ -369,6 +452,11 @@ class GroupingStore(object):
 ####				groupItem.appendChild(c)# = groupDefinition['children'].values()
 
 	def _doCreateGroupItem(self, groupDefinition, groupSortValue, childItems):
+		if LOGLEVELS['store._doCreateGroupItem']:
+			self._log.nag('')
+		if _TIMING:
+			tm = time.time()
+
 		grp = groupDefinition
 		GROUP_COLNAME = self.modelGroupBy2[grp['groupLevel']]['column']
 		if isinstance(GROUP_COLNAME, dict):
@@ -431,11 +519,19 @@ class GroupingStore(object):
 				'textColor': None,
 				'align': None# _QVariant(Qt.AlignLeft | Qt.AlignVCenter)
 			}
-		else:
-			self
 
+		if _TIMING:
+			_TIMING['GroupingStore 2a _doCreateGroupItem > fuckshit'][0] += 1
+			_TIMING['GroupingStore 2a _doCreateGroupItem > fuckshit'][1] += time.time()-tm
+
+		if _TIMING:
+			tm = time.time()
 		groupRowObject = qgrid_data.GroupingRow(groupCellData)
-		item = qgrid_model.TreeItem.__init__ # ide navigation
+		if _TIMING:
+			_TIMING['GroupingStore 2b _doCreateGroupItem > init GroupingRow'][0] += 1
+			_TIMING['GroupingStore 2b _doCreateGroupItem > init GroupingRow'][1] += time.time()-tm
+			tm = time.time()
+
 		args = dict(rowObject = groupRowObject,
 		            groupLevel = grp['groupLevel'],
 		            groupSortValue = groupSortValue,
@@ -443,6 +539,9 @@ class GroupingStore(object):
 		            groupDefinition = grp,
 		            caller = 'GroupingStore._doCreateGroupItem')
 		groupItem = qgrid_model.GroupItem(**args)
+		if _TIMING:
+			_TIMING['GroupingStore 2c _doCreateGroupItem > init GroupItem'][0] += 1
+			_TIMING['GroupingStore 2c _doCreateGroupItem > init GroupItem'][1] += time.time()-tm
 
 		assert groupItem.groupDefinition == grp
 		assert groupItem.groupSortValue == groupSortValue
@@ -458,16 +557,23 @@ class GroupingStore(object):
 
 
 class GroupDefinition(sdict):
-	pass
+	def __repr__(self):
+		address = str(hex(id(self)).upper().replace('X', 'x'))[0:-1]
+		return "<GroupDefinition '%s' at %s>" % (self.key, address)
 
 class _FlatGroupList(object):
 	"""Contains all groups, including subgroups inside groups, in a single, flat hierarchy"""
+	_log = loggers2.getLogger(_LOGNAME+'._FlatGroupList')
+	_log.setLevel(LOGLEVELS['store'])
+
 	def __init__(self, items, modelGroupBy2, columns):
+		self._log.debug('')
 		#self._items = items
 		self._modelGroupBy2 = modelGroupBy2
 		self._columns = columns
 		self.groups = {}
 		self.rowStores = []
+		self.timing = {}
 
 		for item in items:
 			self._createGroupEntry(0, item, '')
@@ -497,6 +603,11 @@ class _FlatGroupList(object):
 					   'parent': None,
 					   'value': 'b'},}
 		"""
+
+		if LOGLEVELS['store._createGroupEntry']:
+			self._log.nag2('')
+		if _TIMING:
+			tm = tm_total = time.time()
 		#for item in self._items:
 		if 1:
 			GROUP_COLNAME = self._modelGroupBy2[level]['column']
@@ -506,6 +617,10 @@ class _FlatGroupList(object):
 
 			groupValue, groupSortValue = \
 				self.getGroupValue(GROUP_COLNAME, item)
+			if _TIMING:
+				_TIMING['_FlatGroupList.getGroupValue'][0] += 1
+				_TIMING['_FlatGroupList.getGroupValue'][1] += time.time()-tm
+				tm = time.time()
 
 			hasChildGroups = len(self._modelGroupBy2) > level+1
 
@@ -524,9 +639,17 @@ class _FlatGroupList(object):
 				        'groupValue':groupValue,
 				        'groupSortValue': groupSortValue}
 				})
+			if _TIMING:
+				_TIMING['GroupDefinition'][0] += 1
+				_TIMING['GroupDefinition'][1] += time.time()-tm
+				tm = time.time()
 			if hasChildGroups:
 				childKey, entry = self._createGroupEntry(level+1, item,
 				                                         parentGroupKey=key)
+				if _TIMING:
+					_TIMING['_FlatGroupList._createGroupEntry'][0] += 1
+					_TIMING['_FlatGroupList._createGroupEntry'][1] += time.time()-tm
+
 				self.groups[key]['children'][childKey] = entry
 			else:
 				self.groups[key]['children'][id(item)] = item
@@ -536,6 +659,8 @@ class _FlatGroupList(object):
 
 	def getGroupValue(self, GROUP_COLNAME, item):
 		""" setupModelData > GROUP_ROWS > _createGroupEntry (recursive) > getGroupValue"""
+		if LOGLEVELS['store._createGroupEntry']:
+			self._log.nag2('')
 		row = item.rowObject
 		if 'task:' in GROUP_COLNAME:
 			colName, attr = GROUP_COLNAME.split('/')
@@ -562,7 +687,20 @@ class _FlatGroupList(object):
 			SET_GROUP_VALUE = 2.12
 		else:
 			colConfig = self._columns[GROUP_COLNAME]
-			cellDataX = item.rowInfo('cell', colConfig)
+			if _TIMING:
+				tm = time.time()
+##			cellDataX = item.rowInfo('cell', colConfig)
+
+			# Call getRowData2017 directly, rather than going through item.rowInfo
+			item.rowInfo # ide navigation
+			x = qgrid_data.getRowData2017(item.rowObject, None, item, colConfig)
+			cellDataX = x[-1]
+
+			if _TIMING:
+				_TIMING['getGroupValue > getRowData'][0] += 1
+				_TIMING['getGroupValue > getRowData'][1] += time.time()-tm
+
+
 			groupValue = cellDataX.get('group', cellDataX['display'])
 
 			if colConfig.datatype == 'datetime':

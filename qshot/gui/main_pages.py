@@ -81,7 +81,7 @@ class PageManager(QtGui.QWidget):
 
 
 	def add_page(self, project, etype, select_initial_entity=True):
-		self._log.info('Start creating page %s/%s' % (project['code'], etype))
+		self._log.debug('Start creating page %s/%s' % (project['code'], etype))
 		if isinstance(project, basestring):
 			raise TypeError('project')
 		self.stackedLayout.setCurrentWidget(self.emptyWidget)

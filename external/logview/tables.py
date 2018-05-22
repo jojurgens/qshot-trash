@@ -35,6 +35,7 @@ class _BaseTable(QtGui.QTableView):
 
 class LogRecordTable(_BaseTable):
 	set_filters = QtCore.pyqtSignal(bool, str, str)
+	wheelScrolled = QtCore.Signal()
 ##	edit_ignorelist = QtCore.pyqtSignal()
 
 	def setupUi(self, w):
@@ -42,6 +43,10 @@ class LogRecordTable(_BaseTable):
 		self.action_cols = QtGui.QAction("&Columns", self)
 		self._context_items.append(self.action_cols)
 		self.setToolTip('LogRecordTable - LogRecordModel>FilterRecordModel')
+
+	def wheelEvent(self, event):
+		super(LogRecordTable, self).wheelEvent(event)
+		self.wheelScrolled.emit()
 
 	def contextMenuEvent(self, event):
 		currentIndex = self.selectionModel().currentIndex()

@@ -51,3 +51,41 @@ THUMBNAIL_SIZES = [
 		    (320, 180),
 		    #(512, 288),
 		    (720, 405)]
+
+
+import qshot.loggers2 as _loggers
+CRAZY_LOGGING = False
+_INSANE_LOGGING = False
+
+LOGLEVELS = {
+	'controller': _loggers.INFO,
+	'model':      _loggers.INFO,
+    'view':       _loggers.INFO,
+	'store':      _loggers.NAG2,
+	'filmstrip':  _loggers.NAG2,
+
+    'view_mouseMoveEvent': CRAZY_LOGGING,
+    'View.getSelected': CRAZY_LOGGING,
+    'View.getSelectedIndexes': _INSANE_LOGGING,
+    'Model.data': CRAZY_LOGGING,
+    'Model.flags': CRAZY_LOGGING,
+    'Model.headerData': CRAZY_LOGGING,
+    'Model.index': CRAZY_LOGGING,
+    'Model.parent': CRAZY_LOGGING,
+    'Model.rowCount': CRAZY_LOGGING,
+    'Model.columnCount': CRAZY_LOGGING,
+    'Model.getItem': CRAZY_LOGGING,
+    'Model.columnCount': CRAZY_LOGGING,
+    'Model.setupModelData_addRow': CRAZY_LOGGING,
+    'Model.sort': CRAZY_LOGGING,
+    'Model.group': CRAZY_LOGGING,
+    'TreeView.onColumnResized': False,
+    'TreeView.thumbnail_resize': CRAZY_LOGGING,
+
+    'store._createGroupItem': False,
+    'store._createGroupEntry': _INSANE_LOGGING,
+    'store.RowStore': False,
+    'store.sort': False,
+    'store._doCreateGroupItem': False
+
+}

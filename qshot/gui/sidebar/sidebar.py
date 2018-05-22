@@ -215,6 +215,8 @@ class SideBar(stateful.StatefulScrollArea):
 	def __init__(self, parent, objectName2018='', config_page=None,
 	             SEARCH_FIELD_UGLY_HACK = None, APPX=None, sideBarSavedPrefs=None):
 		self.DICT = self.__dict__
+		if sideBarSavedPrefs:
+			self._log.RAISE('sideBarSavedPrefs')
 
 		# HACK $$af213: The search lineEdit and button are built by
 		# page_layout.SideBarWidget, but then they're connected to the sidebar by
@@ -226,16 +228,15 @@ class SideBar(stateful.StatefulScrollArea):
 		if not objectName2018:
 			objectName2018 = parent.page.objectName() + '/SideBar'
 		self.app18 = qshot.core.connect_to_app2(self, APPX, 'SideBar')
-		self._log.info("SideBar <%s> name='%s'" % (self.__class__.__name__, objectName2018))
+		self._log.debug("SideBar <%s> name='%s'" % (self.__class__.__name__, objectName2018))
 
 		super(SideBar, self).__init__(parent, objectName2018, config_page)
 
 		self._projectname = config_page['projectname']
 		self.config_page = config_page
-		#self.boxes = {}
 		self.accordions = {}
-		self._log.debug_printing = False
-		self.sideBarSavedPrefs = sideBarSavedPrefs or self.app18.preferences2018.get(self.objectName(), {})
+		self.sideBarSavedPrefs = (sideBarSavedPrefs
+		            or self.app18.preferences2018.get(self.objectName(), {}))
 
 		self._BUILDING = True
 		self.buildSidebar()
@@ -390,7 +391,7 @@ class SideBar(stateful.StatefulScrollArea):
 	def __signals(self): pass
 
 	def _emit_filters_changed(self, *x): # used by task_sidebar
-		self._log.debug('')
+		self._log.debug('Sidebar._emit_filters_changed()')
 		self.sidebar_filters_changed.emit()
 		self.gui.refreshClearButtons()
 

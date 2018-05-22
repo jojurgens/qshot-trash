@@ -53,7 +53,7 @@ class ViewManager(object):
 		self.setLayout(initialView)
 
 	def views(self):
-		self._log.debug('')
+		self._log.nag('')
 		return self.gridView, self.boxView
 
 	def setupTreeViews(self, APPX, **kwargs):

@@ -263,7 +263,7 @@ def isdeleted(widget):
 	if qshot._PYQT:
 		return sipboken().isdeleted(widget)
 	else:
-		 return sipboken().isValid(widget)
+		return sipboken().isValid(widget)
 isValid = isdeleted
 
 

@@ -214,7 +214,6 @@ class SideBar(sidebar.SideBar):
 
 	def FILTERS_CHANGED(self, caller='', resize_boxes_after_load=False,
 		                forceSavedValues=None):#, changed_what):
-		self._log.debug('caller:'+caller)
 
 		# Set self.loading to True, to avoid multiple loads. Use a timer to
 		# reset this, in case something goes wrong
@@ -222,32 +221,38 @@ class SideBar(sidebar.SideBar):
 			return
 		if BlockAppSignals._state:
 			return
+		self._log.info('Task.filtersChanged 0 - caller:'+caller)
 
 		self.loading = True
 		QtCore.QTimer.singleShot(2000, lambda: setattr(self, 'loading', False))
 
+		self._log.nag('Task.filtersChanged 1 - getGuiValues')
 		guiValues = tsb_load.getGuiValues(self, 'FILTERS_CHANGED')
+
+		self._log.nag('Task.filtersChanged 2 - getSidebarFilters')
 		filters = self.getSidebarFilters(caller='taskSideBar.filtersChanged') #'TaskSideBar.FILTERS_CHANGED')
 
+		self._log.nag('Task.filtersChanged 3 - _setClearButtonVisibility')
 		self.gui._setClearButtonVisibility()
 
-		if self._debug_printing:
-			print '\n' + ('='*80)
-			print pprint.pformat(filters)
+##		if self._debug_printing:
+##			print '\n' + ('='*80)
+##			print pprint.pformat(filters)
 
 		# Emit sidebar_filters_changed. This initiates main grid loading
-		self._log.debug('call _emit_filters_changed')
+		self._log.nag('Task.filtersChanged 4 - _emit_filters_changed')
 		self._emit_filters_changed()
 
 		# Update the filter boxes
-		self._log.debug('guiValues: %s' % guiValues)
-		self._log.debug('filters: %s' % filters)
-		self._log.debug('Load FilterBoxes')
+		self._log.debug('Task.filtersChanged - guiValues: %s' % guiValues)
+		self._log.debug('Task.filtersChanged - filters: %s' % filters)
+		self._log.debug('Task.filtersChanged - Load FilterBoxes')
 		with BlockAppSignals('FILTERS_CHANGED'):
 			self._loadFilterBoxes(guiValues, caller, forceSavedValues)
 
 		self.loading = False
 		if resize_boxes_after_load:
+			self._log.nag('Task.filtersChanged 5 - _emit_filters_changed')
 			self.gui._setBoxHeightsFromContent()
 
 
@@ -364,9 +369,10 @@ class SideBar(sidebar.SideBar):
 				else:
 					box = self.boxes[k]
 					isinstance(box, taskbox.TaskFilterBox) # wing
-					box.loadTaskBox(guiValues, restoringSettings=restoringSettings, threaded=tsb_debug.THREADED_LOAD)
+					box.loadTaskBox(guiValues, restoringSettings=restoringSettings)
 		if not tsb_debug.THREADED_LOAD:
-			print ' ** SideBar.loadFilterBoxes() -  %s sec:' % round(time.time()-tm, 3)
+			self._log.notice('Finished TaskFilterBox load in {0:.2f} sec'.format(time.time()-tm))
+			print('Finished TaskFilterBox load in {0:.2f} sec # 9981'.format(time.time()-tm))
 			print '-'*100
 
 

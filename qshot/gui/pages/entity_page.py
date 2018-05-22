@@ -1094,14 +1094,16 @@ class EntityPage(object):
 
 	def _initialLoad(self, force=False):
 		"""Called by _after_page_selected() and by MainWindow._afterShow()"""
-		self._loadlog.debug('EntityPage._initialLoad')
-		if force or self.config_page['auto_load']:
-			self.megaLoadFromPage(None, caller='_initialLoad>')
-			self.config_page['auto_load'] = -1
-
-		if self.sidebar and self.sidebar.hasFilters():
-			self.megaLoadFromPage(None, caller='_initialLoad() - hasFilters')
-			self.config_page['auto_load'] = -1
+		if self.config_page['auto_load']  == -1:
+			self._loadlog.debug('EntityPage._initialLoad - already loaded; abort')
+		else:
+			self._loadlog.debug('EntityPage._initialLoad')
+			if force or self.config_page['auto_load'] is True:
+				self.megaLoadFromPage(None, caller='_initialLoad>')
+				self.config_page['auto_load'] = -1
+			elif self.sidebar and self.sidebar.hasFilters():
+				self.megaLoadFromPage(None, caller='_initialLoad() - hasFilters')
+				self.config_page['auto_load'] = -1
 
 	def _toggle_views(self, which):
 		self._log.debug('')

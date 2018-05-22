@@ -27,8 +27,6 @@ SEPARATE_THUMBNAIL_LOAD = True
 SEPARATE_THUMBNAIL_DEBUG = False
 
 class GridLoader(object):
-	"""Handles all communication between grid and api"""
-	_log = loggers.register_logger(_LOGNAME+'.GridLoader')
 	_loadlog = loggers.LOADLOG
 
 	def __init__(self, grid, APPX, project):
@@ -55,10 +53,9 @@ class GridLoader(object):
 	           loadObject=None,
 	           injectRows2018 = False,
 	           **kwargs):
-		self._loadlog.debug("%s.load() - caller: %s" % (self.__class__.__name__, caller))
+		self._loadlog.notice("%s.load() - page: %s, caller: %s"
+		                    % (self.__class__.__name__, self.pageType, caller))
 		self._TIMING = _TIMING() if _TIMING else None
-
-		#print("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		caller += 'PageGrid.load >' # deprecate
 		if SPLASHSCREEN.VISIBLE:
 			SPLASHSCREEN.showMessage('Loading data', True)
@@ -147,7 +144,7 @@ class GridLoader(object):
 
 	def _loadProgressively(self, entity_type, filters, emit_selection_changed=False,
 	                       caller='', loadObject=None, load_secret=''):
-		self._log.info('_loadProgressively %s (caller: %s)' % (entity_type, caller))
+		self._loadlog.info('_loadProgressively %s (caller: %s)' % (entity_type, caller))
 		if _PRINT_TIMING:
 			print("\n_loadProgressively('%s', filters)" % entity_type)
 		TITS = _TIMING() if _TIMING else None
@@ -294,7 +291,7 @@ class GridLoader(object):
 			if _TIMING:
 				TITS.tm = time.time()
 
-			self._log.debug('fetch tasks right away; sorting by '+\
+			self._loadlog.debug('fetch tasks right away; sorting by '+\
 			                self.daddyGrid.model().modelSortConfig['name'].split(':')[-1])
 			tm = time.time()
 			result = read._fetch_linked_tasks(entity_type, entity_list,
@@ -637,7 +634,7 @@ class GridLoader(object):
 	def _beforeLoad(self, clear=True, maintain_selection=False,
 	                select_rows=None, clear_subtabs=True):
 		"""Save current row selection and clear grid and subtabs"""
-		self._log.debug('')
+		self._loadlog.debug('')
 		grid = self.daddyGrid
 		self.DADDY.disableToolbar()
 
@@ -740,7 +737,7 @@ class GridLoader(object):
 
 		if self.entityList is not grid.sourceData():
 			qshot.PRINT('WARNING 9856: Controller data mismatch', dev=True)
-			self.__log.warn('9856: Controller data mismatch')
+			self._loadlog.warn('9856: Controller data mismatch')
 
 		# ======================================================================
 

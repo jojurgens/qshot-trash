@@ -5,7 +5,6 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.api as api
 import qshot.icons2 as qicons
 import qshot.config_tasks as config_tasks
-from task_sidebar_load import _add_timing
 from qshot.entities.task.page import BOXNAMES
 import qshot.loggers as _loggers
 import task_sidebar_load
@@ -14,15 +13,20 @@ PROJECTCACHE = api.cache.ProjectCache()
 
 class QueryThread(QtCore.QThread):
 	gotResult = QtCore.Signal(list)
+	_log = _loggers.register_logger('qshot.SIDEBAR.taskbox.QueryThread')
 
 	def __init__(self, parent, query_string):
 		super(QueryThread, self).__init__(parent)
 		self._query_string = query_string
 
 	def run(self):
+		tm = time.time()
 		result = api.execute(self._query_string,
 		                     query_name='BoxLoader',
 		                     scoped_session=True)
+		tm = time.time()-tm
+		log = self._log.info if tm>0.5 else self._log.debug
+		log('Executed TaskBox query in {0:.2f}'.format(time.time()-tm))
 		self.gotResult.emit(result)
 
 
@@ -45,13 +49,15 @@ class BoxLoader(QtCore.QObject):
 		self._taskSidebarGuiValues = taskSidebarGuiValues
 		self._restoringSettings = restoringSettings
 		self._debug_printing = debug_printing
-		self._log.debug_printing = debug_printing
 
-		self._query = task_sidebar_load.BuildBoxQuery__FIND(self, self._taskSidebarGuiValues,
-		                                                   scoped_session=True)
+	def buildQuery(self):
+		self._QuErY = task_sidebar_load.BuildBoxQuery__FIND(self, self._taskSidebarGuiValues)
+		return self._QuErY.format_query()
 
 	def execute(self):
-		querystr =  self._query.format_query() # print querystr
+		self._log.debug('Execute TaskFilterBox query (not threaded)')
+		tm = time.time()
+		querystr =  self.buildQuery()
 		result = api.execute(querystr, query_name='BoxLoader', scoped_session=False)
 
 		# Call the cleanup methods - _entry_user, _entry_project, _entry_step, etc.
@@ -59,6 +65,14 @@ class BoxLoader(QtCore.QObject):
 		# normally called by the `thread.gotResult` callback when running in
 		# threaded mode.
 		result = self._cleanup_results(result)
+		msg = (('BuildBoxQuery__FIND/{what}'
+	           '- finished executing query in {time:.2f} sec')
+	           .format(what=self._what, time=time.time()-tm))
+		print '-' *- 100
+		print querystr
+		print msg
+		self._log.debug(querystr)
+		self._log.notice(msg)
 		return result
 
 	def start(self):
@@ -66,26 +80,27 @@ class BoxLoader(QtCore.QObject):
 		# calls to api and scoped sessions before. We must call api.find and get
 		# the TaskList object in the main thread, then we execute the actual query
 		# in the thread
-		self._query = task_sidebar_load.BuildBoxQuery__FIND(self, self._taskSidebarGuiValues,
-		                                                   scoped_session=True)
-
-##		print '\nLOADER', self._what, self, self._query
-
-		querystr =  self._query.format_query()
+		tm = time.time()
+		querystr =  self.buildQuery()
 		thread = QueryThread(self.parent(), querystr)
-		thread.gotResult.connect(self.thread_callback)
+		thread.gotResult.connect(lambda x: self.thread_callback(x, tm))
+		self._log.debug('Start TaskFilterBox thread')
 		thread.start()
 
-	def thread_callback(self, result):
+	def thread_callback(self, result, tm):
 		#self.gotData.emit
+		query_time = time.time()-tm
+		print self._QuErY.format_query()
+		print('Got TaskBox result {0:.2f} sec'.format(time.time()-tm))
+		self._log.notice('Got TaskBox result {0:.2f} sec'.format(time.time()-tm))
 		result = self._cleanup_results(result)
+		self._log.info('Cleanup TaskBox result {0:.2f} sec'.format(time.time()-tm))
 		self.gotData.emit(result)
 
 	def _cleanup_results(self, records):
-		#self._log.debug3('')
+		#self._log.nag2('')
 		entries = []
 		nada = 0
-		#if not RAW_TASK_QUERY:
 		for rec in records:
 			if 'count_1' in rec:
 				rec['count'] = int(rec.pop('count_1'))
@@ -114,10 +129,9 @@ class BoxLoader(QtCore.QObject):
 		entries = sorted(entries, key=lambda x: x['weight'])
 		return entries
 
-
 	def _entry_status(self, i, record, nada, entries):
 		"""Return grid data entry, with weight (for sorting) and icon"""
-		#self._log.debug3('')
+		#self._log.nag2('')
 		if record['status'] in (None, '', '-1'):
 			nada += record['count']
 		else:
@@ -138,10 +152,9 @@ class BoxLoader(QtCore.QObject):
 			})
 		return nada, entries
 
-
 	def _entry_step(self, i, record, nada, entries):
 		"""Return grid data entry, with weight (for sorting) and icon"""
-		#self._log.debug3('')
+		#self._log.nag2('')
 		if record['step'] in (None, '', '-1'):
 			nada += record['count']
 		else:
@@ -172,10 +185,9 @@ class BoxLoader(QtCore.QObject):
 				})
 		return nada, entries
 
-
 	def _entry_user(self, i, record, nada, entries):
 		"""Return grid data entry, with weight (for sorting) and icon"""
-		#self._log.debug3('')
+		#self._log.nag2('')
 		ent = record['usernames']
 		if ent in (None, '', '-1'):
 			nada += record['count']
@@ -192,10 +204,9 @@ class BoxLoader(QtCore.QObject):
 			})
 		return nada, entries
 
-
 	def _entry_project(self, i, record, nada, entries):
 		"""Return grid data entry, with weight (for sorting) and icon"""
-		#self._log.debug3('')
+		#self._log.nag2('')
 		if not record['project_id']:
 			return nada, entries
 		prj = PROJECTCACHE.get(record['project_id'])
@@ -212,10 +223,9 @@ class BoxLoader(QtCore.QObject):
 			})
 		return nada, entries
 
-
 	def _add_none(self, entries, count):
 		"""Return grid data entry, with weight (for sorting) and icon"""
-		#self._log.debug3('')
+		#self._log.nag2('')
 		entries.append({
 			'id': 'none',
 			'code': 'none',
@@ -226,52 +236,3 @@ class BoxLoader(QtCore.QObject):
 			c.HASH_TYPE: 'nOnEpLaCeHoLdEr',
 			'hello': 'k401'
 		})
-
-
-
-"""
-``filters`` is kind of a mess, containing both actual filters and
-various gui data. Obviously this ought to be cleaned up, but I'm not entirely
-certain about side effects.
-
-Currently, filters may look like this...
-{c.t_showType_asset: False,
- c.t_steps_asset: [],
- 'conditions': {'conditions': [['projectname', 'is', [u'big_buck_bunny']],
-							  ['status', 'is_not', ['omt', 'hld', 'fin', 'cmpt', '-1', 'none', '$NULL']],
-							  ['link_type', 'is_not', ['Sequence']],
-							  ['usernames', 'is', [u'Jo']],
-							  ['step', 'is_not',  ['breakdown', 'editorial', 'shoot', 'xsheet']]],
-			   'operator': 'and'},
- c.t_dates: {},
- c.t_default_projects: False,
- 'my_tasks': True,
- c.t_showType_other: False,
- c.t_project: [u'big_buck_bunny'],
- c.t_showType_shot: False,
- c.t_steps_asset: [],
- c.t_steps_shot: [],
- c.t_status: [],
- 'text_search': u'',
- c.t_users: [u'Jo'],
- 'workStatusesOnly': True}
-
-And args passed to api.find look like this:
-{'columns': [<sqlalchemy.sql.functions.count at 0xbb123c8; count>,
-			 <sqlalchemy.orm.attributes.InstrumentedAttribute object at 0x00000000057756D0>],
- 'conditions': {'conditions': [['projectname', 'is', [u'big_buck_bunny']],
-							   ['status', 'is', ['rev']],
-							   ['link_type', 'is_not', ['Sequence']],
-							   ['usernames', 'is', [u'Jo']],
-							   ['step',
-								'is_not',
-								['breakdown',
-								 'editorial',
-								 'shoot',
-								 'xsheet']]],
-				'operator': 'and'},
- 'dates': {},
- 'qq_group_by': [<sqlalchemy.orm.attributes.InstrumentedAttribute object at 0x00000000057756D0>],
- 'query_name': 'q::task.sidebar.BuildBoxQuery (UserBox)',
- 'text_search': u''}
-"""

@@ -148,7 +148,7 @@ class QshotLogger(logging.getLoggerClass()):
 logging.setLoggerClass(QshotLogger)
 
 QSHOT_LOGGER = logging.getLogger('qshot')
-logging.getLogger('qshot.qgrid2').setLevel(INFO)
+logging.getLogger('qshot.qgrid2').setLevel(NAG)
 logging.getLogger('qshot.NOTE').setLevel(INFO)
 #QSHOT_LOGGER.addHandler(_NULLHANDLER)
 

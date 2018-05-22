@@ -3,65 +3,80 @@ __all__ = ['DisplayData', 'GroupingRow', 'getRowData2017'] # not Row
 
 import time
 import warnings
-
+import qshot
 from qshot import sdict
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.lib.dicts import DictMixin
-import qshot._timing
 from columns import _EmptyCellValues
-import qshot.loggers as loggers
 
+import qshot._timing as qtm
+import qshot.loggers as loggers
 _TIMING = None
-if qshot._timing.OPTIONS['tx_qgrid.data']:
-	_TIMING = qshot._timing.MAIN_TIMING['tx_qgrid.data']
+if qtm.OPTIONS[qtm.QGRID_DATA]:
+	_TIMING = qtm.MAIN_TIMING[qtm.QGRID_DATA]
 _LOGNAME = loggers.get_logname(__file__)
 
 FUCKFACTOR = True
+MEMORY_LEAK_FUCK = True
 
 class Cell(object):
 	"""Placeholder for old deprecateed incompetence"""
 	def __init__(self, *args, **kwargs):
 		self
 
+class Row(sdict):
+	pass
+
+
 if 1:
 	# Standalone function, also
-	def getRowData2017(rowDict, index, item, colConfigX=None):
-		# index: Required if colConfigX isnt passed, suxch as from delegate.
-		# But is an optional argument at the end
-
+	def getRowData2017(self, index, item, colConfigX=None):
+		# Must either pass index or colConfig. Usually, we pass index, but delegates, for example, pas colConfig.
+		##if not isinstance(rowDataX, dict):
+		##	qshot.RAISE_HELL('TypeError: rowDataX isnt dict')
 		if _TIMING:
 			tt = _TIMING['Row.getRowDataX']
 			tm = time.time()
-			print_every = qshot._timing.OPTIONS['tx_qgrid.data-print_every']
-			if print_every and tt[0] >0 and tt[0] % print_every == 0:
-				qshot._timing._print_table('tx_qgrid.data', _TIMING)
-		rowDataX = rowDict['_rowSourceData18']
+			#print_every = qtm.OPTIONS['tx_qgrid.data-print_every']
+			#if print_every and tt[0] >0 and tt[0] % print_every == 0:
+			#	qtm._print_table(qtm.QGRID_DATA, _TIMING)
+		rowDataX = self['_rowSourceData18'] # This serves no purpose - it's just to make specific points of use eaier to find when searching
 
 		if index and not item:
 			qshot.RAISE_HELL('index and not item')
+		if not index and not colConfigX:
+			qshot.RAISE_HELL('not index and not columnConfig')
+
 
 		if isinstance(colConfigX, basestring):
-			colConfigX = rowDict['_rowColumnConfig18'].get(colConfigX)
+			colConfigX = self['_rowColumnConfig18'].get(colConfigX)
 		elif not colConfigX:
-			colConfigX = rowDict['_rowColumnConfig18'].get(index.column())
+			colConfigX = self['_rowColumnConfig18'].get(index.column())
 
-		if colConfigX.code in rowDict['_rowCachedAttributes18']:
+		if colConfigX.code in self['_rowCachedAttributes18']:
 			if _TIMING: tt[0] += 1;  tt[1] += time.time()-tm
 			return (item, colConfigX, rowDataX,
-			        rowDict['_rowCachedAttributes18'][colConfigX.code])
+			        self['_rowCachedAttributes18'][colConfigX.code])
 
-		if hasattr(colConfigX, 'dataSetter'):
-			cellDataX = colConfigX.dataSetter(item, rowDict, colConfigX, rowDataX)
-			if isinstance(cellDataX, _EmptyCellValues):
+		if hasattr(colConfigX, 'dataSetter'): # call the dataSetter method for current row/column
+			if _TIMING:
+				tm_ds = time.time()
+			cellDataX = colConfigX.dataSetter(item, rowDataX, colConfigX, rowDataX)
+			if _TIMING:
+				_TIMING['Row.dataGetter'][0] += 1
+				_TIMING['Row.dataGetter'][1] += time.time()-tm
+
+			if isinstance(cellDataX, _EmptyCellValues): # Result was nothing - return nada
+				if _TIMING: tt[0] += 1;  tt[1] += time.time()-tm
 				return (item, colConfigX, rowDataX, cellDataX)
 			if cellDataX.get('missingAssets'):
 				warnings.warn('missingAssets hack')
 			else:
-				# If value is 'deferred_load', it means data still hasn't loaded
+				# Cache the result of the dataSetter method, so that it's only called once for each row/column. If value is 'deferred_load', it means data still hasn't loaded
 				# for this column, so don't cache it, and just keep banging
 				# until it's loaded.
 				if cellDataX['value'] != 'deferred_load':
-					rowDict['_rowCachedAttributes18'][colConfigX.code] = cellDataX
+					self['_rowCachedAttributes18'][colConfigX.code] = cellDataX
 			if _TIMING: tt[0] += 1;  tt[1] += time.time()-tm
 			return (item, colConfigX, rowDataX, cellDataX)
 
@@ -91,7 +106,7 @@ if 1:
 
 		elif colConfigX.datatype in ('date','datetime'):
 			import qshot.entities.prettydate as prettydate
-			datestr = prettydate.dataSetter(item, rowDict, colConfigX, rowDataX)
+			datestr = prettydate.dataSetter(item, rowDataX, colConfigX, rowDataX)
 			cellDataX = {'value':   value,
 				         'edit':    value,
 				         'display': datestr,
@@ -141,13 +156,17 @@ class DisplayData(QtCore.QObject):
 
 	COLOR2 = False
 
+class DisplayData(QtCore.QObject):
+	emitLayoutChanged = QtCore.pyqtSignal() # tells the model to emit layoutChanged
+
+	COLOR2 = False
+
 	def __init__(self, data, columns, controller, requestRefreshCallback=None,
 		         gridConfig=None, **kwargs):
 		if qshot._QT5:
 			super(DisplayData, self).__init__('orphan qobject')
 		else:
 			super(DisplayData, self).__init__()
-
 
 		self.DICT = self.__dict__
 		self.controller = controller

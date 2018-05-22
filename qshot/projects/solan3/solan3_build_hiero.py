@@ -1,12 +1,13 @@
+import sys
 import qshot
 import qshot.programs.hiero.build_reel as hbuild
 from qshot.lib.edl.EDL import EditList
 
 import qshot.loggers2 as _loggers
 LOG = _loggers.getLogger('qshot.SOLAN_HIERO')
-
 _loggers.setLevel(_loggers.DEBUG)
-_loggers.addSocketHandler(LOG)
+if not LOG.handlers:
+	_loggers.addSocketHandler(LOG)
 
 import subprocess
 subprocess.Popen(r'C:\python27\pythonw.exe "C:\qvisten_pipeline\qshot_testing\qshot-3\external\logview\MAIN.pyw"')
@@ -19,6 +20,11 @@ class CutList(object):
 		self.cuts = EditList(edl_file)
 		self._match_cuts_to_shots()
 		self
+
+	def __repr__(self):
+		return ('<%s (%i shots/cuts from "%s") at %s>'
+		        % (self.__class__.__name__, len(self.matches), self._edl_file, hex(id(self))))
+
 
 	def get_shots(self, seq=''):
 		import qshot.api as api
@@ -101,9 +107,16 @@ class CutList(object):
 		LOG.info('Found %i orphan shots' % len(self.orphan_shots))
 		LOG.info('Found %i matches' % len(self.matches))
 
-
+# "G:\solan3\offline\MIF_feature\fromPremiere\EDL\2018-05-15_MIF_mainEdit_v086_comp_trk1.edl"
 if __name__=='__main__':
 	LOG.critical('CLEAR_LOG')
-	edl = qshot.Path(__file__).parent / 'solan3.edl'
-	cutlist = CutList(edl, 'q001.0')
-	cutlist
+	if len(sys.argv)==1:
+		LOG.critical('No edl specified')
+		raw_input('No edl specified')
+	else:
+		edl = sys.argv[1]
+		LOG.notice('Loading edl %s' % edl)
+		cutlist = CutList(edl, 'q001.0')
+		cutlist
+
+		import qshot.programs.hiero.build_reel as hbuild
