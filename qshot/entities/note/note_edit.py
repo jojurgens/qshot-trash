@@ -686,8 +686,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			QtCore.QTimer.singleShot(1000, highlightStepButton)
 
 			# highlight new rows
-			rows = self.DADDY.noteGrid.view().getRows()
-			for row in self.DADDY.noteGrid.view().getRows():
+			rows = self.DADDY.noteGrid.view().getRows() # deprecated!
+			for row in rows:
 				if row.internalPointer().getCell('id').get('value')==note.id:
 					self.DADDY.noteGrid.data().highlightRows([row])
 

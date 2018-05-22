@@ -549,24 +549,23 @@ class NoteGrid(grid.PageGrid):
 		# Somehow can't get QGrid's select row command to scroll correctly down
 		self._log.debug('')
 		view = self.view2()
-		rows = view.getRows(indexes=True)
-		if not rows:
+		indexes = view.getIndexes()
+		if not indexes:
 			return None
-##		#activeRows = [row for row in rows \
-##		#              if not rows[0].internalPointer().getCell('closed').get('value')]
+##		#activeRows = [row for row in indexes \
+##		#              if not indexes[0].internalPointer().getCell('closed').get('value')]
 ##		#if activeRows:
 ##		# this will emit the signal that will then clear the grid
 ##		# when grouping is on. Obscure shit
 		isGrouping = self.gridConfig.get('grouping_NEW_CONFIG') is not None
-		if len(rows) > 1:
-			lastItem = rows[-1].internalPointer()
+		if len(indexes) > 1:
+			lastItem = indexes[-1].internalPointer()
 			if lastItem.itemRowSourceData['id']==current_note_id:
-				view.selectRows([rows[-1]], blockSignals=isGrouping,
+				view.selectRows([indexes[-1]], blockSignals=isGrouping,
 				                caller='NoteGrid.selectLastRow')
 				scroll = view.verticalScrollBar()
 				view.verticalScrollBar().setValue(scroll.maximum())
 				scroll.height()
-		return rows[-1]
 
 
 	def _mousePressed(self, event):

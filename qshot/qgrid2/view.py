@@ -1055,6 +1055,7 @@ class _ViewBase(_DragDropMixin):
 	TIMER_GET_SELECTED_count = 0
 
 	def getRows(self, indexes=True): # DEPRECATED!
+		qshot.RAISE_HELL('deprecated method: _ViewBase.getRows()')
 		if indexes:
 			return self.getIndexes()
 		return self.getRowData()
