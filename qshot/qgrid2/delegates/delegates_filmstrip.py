@@ -10,12 +10,14 @@ import qshot.config
 import qshot.config as QCONFIG
 import qshot.icons2 as qicons
 from qshot.config_tasks import STATUSES
-import qshot.loggers
 import qshot._timing
 import qshot.config2.gui as confgui
-
 from delegates_base import BaseDelegate
 from .. import config as qgridconfig
+
+import qshot.loggers2
+LOG = qshot.loggers2.getLogger(qshot.loggers2.getLogName(__file__))
+LOG.setLevel(qgridconfig.LOGLEVELS['filmstrip'])
 
 THUMBCONF = qgridconfig.THUMBNAIL_CONFIG
 QtImageClass = QtGui.QImage if qgridconfig.USE_QIMAGE else QtGui.QPixmap

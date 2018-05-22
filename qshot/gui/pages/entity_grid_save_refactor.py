@@ -28,7 +28,7 @@ def emitSaveSignal(self, what, column, value):
 		else:
 			step = self.first.kolumnConfig.step
 			for entity in self.selectedEntities():
-				tasks_by_step = dict((x['step'], x) for x in entity[C._+'tasks'])
+				tasks_by_step = dict((x['step'], x) for x in entity[qshot.RELX+'tasks'])
 				task = tasks_by_step.get(step)
 				if task:
 					entities.append({

@@ -230,12 +230,6 @@ def TAKE_CODE_setDATA(self):
 	self.value_sort = code
 	return text
 
-
-def dataSetter_code(item, rowObject, colConfig, rowData):
-	import qshot.entities.version.page.version_columns as col
-	reload(col)
-	return col.dingdangdong(item, rowObject, colConfig, rowData)
-
 def layerValidator(widget, rowData, value):
 	valid, message = cnf_layers.validate_layer_name(
                                     rowData['project'], value)
@@ -250,7 +244,7 @@ def layerValidator(widget, rowData, value):
 			return False, None, ''
 	return True, value, ''
 
-def dingdangdong(item, rowObject, colConfig, rowData):
+def dataSetter_code(item, rowObject, colConfig, rowData):
 	data = rowData
 	result = {'value': data['code'],
 	          'sort': data['code']}

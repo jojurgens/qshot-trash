@@ -22,3 +22,6 @@ trash
 /docs/docs_api/.doctrees
 /docs/docs_api/_sources
 /external/logview/temp.py
+/qshot/.vscode
+*.pcl
+*.py~

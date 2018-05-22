@@ -62,6 +62,7 @@ LOGLEVELS = {
 	'model':      _loggers.INFO,
     'view':       _loggers.INFO,
 	'store':      _loggers.NAG2,
+	'filmstrip':  _loggers.NAG2,
 
     'view_mouseMoveEvent': CRAZY_LOGGING,
     'View.getSelected': CRAZY_LOGGING,

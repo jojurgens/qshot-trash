@@ -280,7 +280,7 @@ class GridInject(object):
 	def _afterSaveTask_updateExisting(self, tasks, step):
 		self._log.nag('_afterSaveTask_updateExisting  (%i %s tasks) ' % (len(tasks), step))
 		for e in self.daddyGrid.ENTITY_LIST2:
-			entity_tasks = e[C._+'tasks'] or []
+			entity_tasks = e[qshot.RELX+'tasks'] or []
 			# update the tasks that already exist on entity
 			for t in entity_tasks:
 				if t['id'] in tasks:
@@ -445,7 +445,7 @@ class GridInject(object):
 					cache.pop(key, None) # 'assets' or '_assets'?
 
 		for id, inject_data in new_data.items():
-			if isinstance(inject_data, dict):
+			if isinstance(inject_data, dict) and key!='version_latest':
 				raise TypeError('new_data')
 			rowdata = loaded_rows.get(id)
 
