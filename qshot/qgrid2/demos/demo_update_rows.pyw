@@ -16,7 +16,7 @@ if __name__=='__main__':
 	qapp = QtGui.QApplication([])
 
 	DATA = []
-	for i in range(10):
+	for i in range(15):
 		DATA.append({'id': i, 'time': time.time(), 'date': _now()})
 	COUNT = len(DATA)
 
@@ -28,8 +28,10 @@ if __name__=='__main__':
 		              columnConfig = [{'code': 'id',   'datatype': 'int'},
 	                                  {'code': 'time', 'datatype': 'float', 'width': 100},
 	                                  {'code': 'date', 'datatype': 'int'}])
+	tm = time.time()
 	grid.load(DATA)
-
+	print 'grid.load in {0:.2f} sec'.format(time.time()-tm)
+	tm = time.time()
 	mainWidget = QtGui.QWidget()
 
 	def updateRows():
@@ -79,5 +81,6 @@ if __name__=='__main__':
 	app.window = mainWidget
 	app.gui.apply_dark_scheme()
 	mainWidget.show()
+	print 'Show window in {0:.2f} sec'.format(time.time()-tm)
 
 	qapp.exec_()

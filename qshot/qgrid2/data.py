@@ -17,15 +17,30 @@ if qtm.OPTIONS[qtm.QGRID_DATA]:
 _LOGNAME = loggers.get_logname(__file__)
 
 FUCKFACTOR = True
-MEMORY_LEAK_FUCK = True
+MEMORY_LEAK_FIX = True
 
 class Cell(object):
 	"""Placeholder for old deprecateed incompetence"""
 	def __init__(self, *args, **kwargs):
 		self
 
-class Row(sdict):
-	pass
+class RowDataX(sdict):
+	def __init__(self, data, columnConfig):
+		try:
+			self.__dict__ = data.copy()
+			self._rowSourceData18 = data
+		except:
+			self.__dict__ = data.__dict__.copy()
+			self._rowSourceData18 = data.__dict__
+		self._rowColumnConfig18 = columnConfig
+		self._rowCachedAttributes18 = {}
+
+	def update(self, data, updateSourceData=True):
+		self.__dict__.update(data)
+		if updateSourceData:
+			self._rowSourceData18.update(data)
+		self._rowCachedAttributes18.clear()
+
 
 
 if 1:
@@ -161,7 +176,7 @@ class DisplayData(QtCore.QObject):
 
 	COLOR2 = False
 
-	def __init__(self, data, columns, controller, requestRefreshCallback=None,
+	def __init__(self, sourceData, columns, controller, requestRefreshCallback=None,
 		         gridConfig=None, **kwargs):
 		if qshot._QT5:
 			super(DisplayData, self).__init__('orphan qobject')
@@ -173,24 +188,46 @@ class DisplayData(QtCore.QObject):
 		self.requestRefreshCallback = requestRefreshCallback
 		self.gridConfig = gridConfig
 
-		data = data or []
-		self.gridRows18 = data
 		self.columns = columns
 		self.columnNames = self.columns.getColumnNames()
-		self.gridRows18 = data
+		if MEMORY_LEAK_FIX:
+			self.gridRows18 = []
+		else:
+			self.gridRows18 = sourceData
 
-		for row in self.gridRows18:
-			# _rowSourceData18 serves not purpose any longer, since we use the
-			# original data for each row, but we'll keep it for now, since it
-			# makes it easier to locate the points in the code where we are
-			# accessing the data
-			row['_rowSourceData18'] = row
+		if MEMORY_LEAK_FIX:
+			tm = time.time()
+			self.addRows(sourceData)
+			print('sInited {0} rows in {1:.2f} sec'
+			      .format(len(self.gridRows18), time.time()-tm))
+			#for rowData in self.sourceData:
+			#	###row = RowDataX(rowData, self.columns)
+			#	##try:
+			#	##	data2 = row.copy()
+			#	##	data = row
+			#	##except:
+			#	##	data2 = row.__dict__.copy()
+			#	##	data = row.__dict__
+			#	##
+			#	data2 = RowDataX(rowData, self.columns)
+			#	##data2._rowSourceData18 = data
+			#	##data2._rowColumnConfig18 = self.columns
+			#	##data2._rowCachedAttributes18 = {}
+			#	self.gridRows18.append(data2)
+		else:
+			for row in self.gridRows18:
+				# _rowSourceData18 serves not purpose any longer, since we use the
+				# original data for each row, but we'll keep it for now, since it
+				# makes it easier to locate the points in the code where we are
+				# accessing the data
+				row['_rowSourceData18'] = row
 
-			# Ugly naming, to make it easier to locate usage in code
-			row['_rowColumnConfig18'] = self.columns
-			row['_rowCachedAttributes18'] = {}
+				# Ugly naming, to make it easier to locate usage in code
+				row['_rowColumnConfig18'] = self.columns
+				row['_rowCachedAttributes18'] = {}
+		self
 
-	def updateRows(self, rows, insertNew=False):
+	def updateRows(self, rows, insertNew=False, updateSourceData=True):
 		existingRows, newRows = [], []
 		for row in rows:
 			old = self.find('id', row['id'])
@@ -200,7 +237,11 @@ class DisplayData(QtCore.QObject):
 				newRows.append(row)
 
 		for old, new in existingRows:
-			old.update(new)
+			if MEMORY_LEAK_FIX:
+				old.update(new, updateSourceData=updateSourceData)
+			else:
+				old.update(new)
+
 		if newRows:
 			if not insertNew:
 				raise Exception('Found no matching rows to update')
@@ -208,16 +249,21 @@ class DisplayData(QtCore.QObject):
 				self.addRows(newRows)
 		return newRows, existingRows
 
-	def addRows(self, rows):
-		for row in rows:
-			row['_rowSourceData18'] = row
-			row['_rowColumnConfig18'] = self.columns
-			row['_rowCachedAttributes18'] = {}
-		if not self.gridRows18:
-			self.gridRows18 = rows
-		else:
-			for row in rows:
+	def addRows(self, sourceData):
+		if MEMORY_LEAK_FIX:
+			for rowData in sourceData:
+				row = RowDataX(rowData, self.columns)
 				self.gridRows18.append(row)
+		else:
+			for row in sourceData:
+				row['_rowSourceData18'] = row
+				row['_rowColumnConfig18'] = self.columns
+				row['_rowCachedAttributes18'] = {}
+			if not self.gridRows18:
+				self.gridRows18 = rows
+			else:
+				for row in sourceData:
+					self.gridRows18.append(row)
 
 	def clear(self):
 		self.gridRows18 = []
