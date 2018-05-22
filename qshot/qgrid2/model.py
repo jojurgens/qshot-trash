@@ -124,7 +124,7 @@ class TreeItem(object):
 		return True # does original Qt method do this?
 
 	def __sourceData(self):
-		assert self.itemRowSourceData is self.rowObject['_rowSourceData18']
+		assert self.itemRowSourceData is self.rowObject._rowSourceData18
 		return self.itemRowSourceData
 
 
@@ -311,7 +311,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 			raise RuntimeError('Cant set data on no group')
 
 		rowObjectX = item.rowObject
-		rowDataX = rowObjectX['_rowSourceData18']
+		rowDataX = rowObjectX._rowSourceData18
 		colConfigX = self.COLUMNS.get(index.column())
 
 		if rowDataX[colConfigX.code] == newValue:
@@ -370,7 +370,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 
 	def __THA_SHIT(): pass
 
-	@_timing.model_timing
+	#@_timing.model_timing
 	def index(self, row, colNum, parent=QtCore.QModelIndex()):
 		if parent.isValid() and parent.column() != 0:
 			raise Exception('invalid 1') #return QtCore.QModelIndex()

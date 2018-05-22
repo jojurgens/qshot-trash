@@ -478,12 +478,15 @@ class Controller(QtCore.QObject):
 			self._initialLoadDone = True
 
 	def updateRows(self, rows, insertNew=False):
+		currentSelection = [x['id'] for x in self.selectedData()]
 		new, updated = self.DATA.updateRows(rows, insertNew)
+		# Force a reload of the grid model. We kind'a don't need to do this,
+		# but might get issues with sorting and grouping otherwise:
 		self._onDisplayDataBuilt(self.DATA)
-		if new:
-			self.vm.selectRowsById([x['id'] for x in new],
-			                       emit_selection_changed=True, highlight=1,
-			                       highlightColor=None)
+		selectRows = [x['id'] for x in new] if new else currentSelection
+		self.vm.selectRowsById(selectRows,
+		                       emit_selection_changed=len(new)>0,
+		                       highlight=1, highlightColor=None)
 
 	def __afterInsertRows(self, rowdata):
 		self._log.debug('%s - highlight rows)' % self._logName)

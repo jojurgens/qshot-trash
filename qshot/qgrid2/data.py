@@ -170,17 +170,11 @@ class RowDataX(sdict):
 class GroupingRow(DictMixin):
 	def __init__(self, data):
 		self.__dict__ = data
-		self['_rowSourceData18'] = self.__dict__
+		self._rowSourceData18 = self.__dict__
 
 
 class DisplayData(QtCore.QObject):
 	emitLayoutChanged = QtCore.pyqtSignal() # tells the model to emit layoutChanged
-
-	COLOR2 = False
-
-class DisplayData(QtCore.QObject):
-	emitLayoutChanged = QtCore.pyqtSignal() # tells the model to emit layoutChanged
-
 	COLOR2 = False
 
 	def __init__(self, sourceData, columns, controller, requestRefreshCallback=None,
@@ -205,7 +199,7 @@ class DisplayData(QtCore.QObject):
 		if MEMORY_LEAK_FIX:
 			tm = time.time()
 			self.addRows(sourceData)
-			print('sInited {0} rows in {1:.2f} sec'
+			print('Inited {0} rows in {1:.2f} sec'
 			      .format(len(self.gridRows18), time.time()-tm))
 			#for rowData in self.sourceData:
 			#	###row = RowDataX(rowData, self.columns)
@@ -227,11 +221,11 @@ class DisplayData(QtCore.QObject):
 				# original data for each row, but we'll keep it for now, since it
 				# makes it easier to locate the points in the code where we are
 				# accessing the data
-				row['_rowSourceData18'] = row
+				row['_rowS ourceData18'] = row
 
-				# Ugly naming, to make it easier to locate usage in code
-				row['_rowColumnConfig18'] = self.columns
-				row['_rowCachedAttributes18'] = {}
+				# Ugly nam ing, to make it easier to locate usage in code
+				row['_rowC olumnConfig18'] = self.columns
+				row['_rowC achedAttributes18'] = {}
 		self
 
 	def updateRows(self, rows, insertNew=False, updateSourceData=True):
@@ -263,9 +257,9 @@ class DisplayData(QtCore.QObject):
 				self.gridRows18.append(row)
 		else:
 			for row in sourceData:
-				row['_rowSourceData18'] = row
-				row['_rowColumnConfig18'] = self.columns
-				row['_rowCachedAttributes18'] = {}
+				row['_rowSo urceData18'] = row
+				row['_rowCo lumnConfig18'] = self.columns
+				row._rowCachedAttributes18 = {}
 			if not self.gridRows18:
 				self.gridRows18 = rows
 			else:
@@ -326,7 +320,7 @@ class DisplayData(QtCore.QObject):
 			yield row
 
 	def find(self, key, value):
-		rows = [x for x in self.gridRows18 if x['_rowSourceData18'][key] == value] # fastgrid
+		rows = [x for x in self.gridRows18 if x._rowSourceData18[key] == value] # fastgrid
 		return rows
 
 	def find_one(self, key, value):

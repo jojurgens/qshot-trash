@@ -593,7 +593,7 @@ class NoteGrid(grid.PageGrid):
 				# clicking right side of cell - show type menu
 				self.menu_status.exec_(pos)
 			elif x <= 20:
-				data = v._underCursor['data']['_rowSourceData18']
+				data = v._underCursor['data']._rowSourceData18
 
 				#import qshot.qt
 				#import qshot.entities.note.note_widgets as note_widgets

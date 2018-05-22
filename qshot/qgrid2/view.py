@@ -540,7 +540,7 @@ class _DragDropMixin(QtCore.QObject):
 			index = self.indexAt(event.pos())
 			internalPointer = index.internalPointer()
 			dataAtPointer = internalPointer and internalPointer.itemData[index.column()] or None
-			sourcedata = dataAtPointer['_rowSourceData18']
+			sourcedata = dataAtPointer._rowSourceData18
 			if sourcedata['entity_type'] == 'Shot':
 				note_id = int(event.mimeData().data('note_id'))
 				import qshot.sql.model as m
