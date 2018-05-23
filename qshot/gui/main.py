@@ -833,7 +833,7 @@ class PageLoader(object):
 		if isinstance(project, basestring):
 			project = w.config_global.projects.get(project)
 		if  'config' not in project:
-			self._log.RAISE("BUG SHITBANG 2015-04-12 - project['comfig'] MISSING!!")
+			self._log.warn("BUG SHITBANG 2015-04-12 - project['comfig'] MISSING!!")
 			project['config'] = {} # breakpoint
 		w.projectname = project['code']
 		w.project = project

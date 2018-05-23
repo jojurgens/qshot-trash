@@ -1,15 +1,15 @@
 import os
 from functools import partial
-from qshot import C
+from qshot import constants as c
 from qshot.qt import QtCore, QtGui
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
 import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
-import qshot.projectpaths.fix_paths as fix_paths
 import qshot.entities.assetfile.page.assetfile_actions as actions
 import qshot.entities.assetfile.page.assetfile_types as assetfile_types
+import qshot.entities.assetfile.page.assetfile_actions as assetfile_actions
 from qshot import Path
 
 from qshot.loggers import get_logname, register_logger
@@ -30,8 +30,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		               lambda: self.showInNewWindow.emit(self.selectedEntities()),
 		               icon = ima.icon('newwindow'))
 
-		self.makeAction("Floaters (beta)",
-		                lambda x: showFloaters(self),
+		self.makeAction("Floaters (beta)", self.showFloaters,
 		                icon = qicons.icons.gallery_grey,
 		                enabled = filetype=='image')
 		super(ViewContextMenu, self).add_items_first()
@@ -51,13 +50,13 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		for status in statuses:
 			status = config_tasks.STATUSES[status]
 			qth.makeAction(self.status_menu, status.name,
-				           lambda x, t=status: saveAndUpdate(self, 'status', t),
+				           lambda x, t=status: self.setValue('status', t),
 				           status.icon)
 		# ---------------------------------------------------------------------
 
 		self.taskStatus_menu = TaskStatusMenu(self, self.first.sourcedata)
-		self.taskStatus_menu.signal_set_task_value.connect(
-		    lambda args: self.signal_command.emit('set_task_value', args))
+		self.taskStatus_menu.signal_viewerSetTaskStatus.connect(
+		    lambda args: self.signal_command.emit(c.GALLERY_SET_TASK_STATUS, args))
 		self.taskStatus_menu.setTitle('Set Task Status')
 		self.taskStatus_menu.setIcon(qicons.shotgun.Task.getQIcon())
 		self.addMenu(self.taskStatus_menu)
@@ -65,7 +64,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		self.step_menu = assetfile_types.GalleryStepMenu(self, entities)
 		self.step_menu.signal_entitymenu_changed.connect(
-		                                lambda v: saveAndUpdate(self, 'step', v))
+		                                lambda v: self.setValue('step', v))
 
 		self.step_menu.setTitle('Set Task Step')
 		self.step_menu.setIcon(qicons.shotgun.Task.getQIcon())
@@ -76,19 +75,24 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.type_menu = assetfile_types.TypeMenu(self, entities[0]['projectname'])
 
 		self.type_menu.signal_typemenu_set_type.connect(
-		                                lambda v: saveAndUpdate(self, 'type', v))
+		                                lambda v: self.setValue('type', v))
 
 
 		self.type_menu.setTitle('Set Type')
 		self.type_menu.setIcon(qicons.view.category.getQIcon())
 		self.addMenu(self.type_menu)
 		# ---------------------------------------------------------------------
+		self.addSeparator()
 
-
-		self.makeAction("Show as Image Sequence",
-		                lambda x: actions.set_show_as_image_sequence(self),
-		                icon = qicons.apps.rv,
-		                enabled = filetype=='image')
+		if not all([x['format'] =='movie' for x in entities]):
+			if not all([x['format'] in ('imseq','movie') for x in entities]):
+				self.makeAction("Show as Image Sequence",
+					        lambda x: self.setValue('format', 'imseq'),
+					        icon = qicons.apps.rv)
+			if not all([x['format'] in ('image','movie') for x in entities]):
+				self.makeAction("Show as Image",
+					        lambda x: self.setValue('format', 'image'),
+				                icon = qicons.fileicons.image)
 
 		if any([s.sourcedata['format'] == 'imseq' for s in self.selected]):
 			self.makeAction("Export Quicktime",
@@ -98,12 +102,13 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self._addThumbnailMenu()
 		self.addSeparator()
 
-		self.makeAction("Open Parent Folder", lambda x: open_sourcefile_parent(self),
+		self.makeAction("Open Parent Folder", self.openParentFolder,
 		                icon=qicons.filetypes.folder)
-		self.makeAction("Open Original File", lambda x: open_sourcefile(self),
+
+		self.makeAction("Open Original File", self.openSourceFile,
 		                icon=qicons.fileicons.image)
 
-		self.makeAction("Open Cache Folder", lambda x: open_cachefile_parent(self),
+		self.makeAction("Open Cache Folder", self.openCacheDir,
 		                icon=qicons.filetypes.folder)
 
 ##		qth.makeAction(self, 'Search/Replace Paths',
@@ -113,15 +118,16 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addSeparator()
 
 		page = self.APP_HACK.page().page_type
-		if self.firstEntity('show_in_project_gallery'):
+		# this disappeared in 3.0:
+		##callback = self.signal_set_dirty.emit
+		if any([x['show_in_project_gallery'] for x in entities]):
 			self.makeAction("Remove From Project Gallery",
-				            lambda: self.add_remove_project_gallery(False),
-			                enabled=len(entities)==1)
+				            lambda: self.add_remove_project_gallery(False))
 		elif page != 'Overview':
 			self.makeAction("Add to Main Project Gallery",
-				            lambda: self.add_remove_project_gallery(False))
+				            lambda: self.add_remove_project_gallery(True))
 
-		self.makeAction("Remove from Qshot", lambda x: actions.retire(self))
+		self.makeAction("Remove from Qshot", self.retire)
 		self.addSeparator()
 
 		from qshot.entities.assetfile.page.gallery_viewer import SettingsContextMenu # avoid circular
@@ -132,7 +138,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		if CONFIG.debug['show_menu_labels']:
 			self.makeAction('m-45789')
 
-	# make view emit its doubleClick signal, in order to run whichever command
+	# Make View emit its doubleClick signal, in order to run whichever command
 	# that action is mapped to.
 	# This should be moved to qgrid.menus.BaseMenu, but fix that later
 	sig_emitDoubleClicked = QtCore.pyqtSignal(object)
@@ -142,124 +148,79 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		index = self.parent().getSelectedIndexes('gallery ViewContextMenu _emit_doubleClicked')[0]
 		self.sig_emitDoubleClicked.emit(index)
 
-	def fixPaths(self):
+	def __fixPaths(self):
 		from qshot.gui.widgets.filepath_widgets import fixPaths_guiCommand
 		fixPaths_guiCommand(self, 'Assetfile', self.selectedEntities())
 
-	def setPreferenceValue(self, what, value):
-		self
-
 	def add_remove_project_gallery(self, state):
-		# Updating and/or reloading grid is crappy - user must reload the
-		# grid each time to see changes. Also, signal_set_dirty is broken.
-		# Not worth the hassle at this point
-		page = self.APP.page().page_type
 		entities = self.selectedEntities()
-		qshot.write.set_value(entities, 'show_in_project_gallery', state)
+		actions.set_value(entities, 'show_in_project_gallery', state)
 
-		if page=='Overview':
+		if self.APP_HACK.page().page_type=='Overview':
 			self.signal__reload_data.emit()
 		else:
-			self.signal_set_dirty.emit({'page_type': 'Overview',
-			                            'projectname': entities[0]['projectname']})
+			self.signal_command.emit(c.MEDIAVIEWER_INJECT_VALUE, # this no workie
+			                         {'entities': entities,
+			                          'columnName': 'show_in_project_gallery'})
+			# This disappeared in 3.0
+			##self.signal_set_dirty.emit({'page_type': 'Overview',
+			##                            'projectname': entities[0]['projectname']})
+			# This is broken:
+			self.signal_command.emit('setDirtyPage',
+		                               {'page_type': 'Overview',
+		                                'projectname': entities[0]['projectname']})
 
-def showFloaters(self):
-	entities = self.selectedEntities()
-	import qshot.entities.assetfile.page.gallery_viewer as gallery_viewer
-	gallery_viewer.showFloaters(self.APP_HACK.window, entities)
-	self.signal__reload_data.emit()
+	##def __project_gallery_add_remove(widget, entities, operation, uuid): # 3.0
+	##	entities = entities or widget.selectedEntities()
+	##	updates = [{'id': x['id'],
+	##                'show_in_project_gallery': operation=='add'} for x in entities]
+	##
+	##	db.batch_update(qshot.constants.GALLERY, updates)
+	####	['project_gallery-%s'%operation, uuid, entities])
+	##
+	##	if widget:
+	##		widget.signal_command.emit('setDirtyPage',
+	##	                               {'page_type': 'Overview',
+	##	                                'projectname': entities[0]['projectname']})
 
+	def openSourceFile(self):
+		reload(actions)
+		actions.open_sourcefile(widget=self,
+		                                  entities=self.selectedEntities())
 
-def open_sourcefile_parent(self):
-	open_sourcefile(self, True)
+	def openParentFolder(self):
+		reload(actions)
+		actions.open_sourcefile(widget=self,
+		                                  entities=self.selectedEntities(),
+		                                  parentdir=True)
+	def openCacheDir(self):
+		reload(actions)
+		actions.open_cachedir(widget=self,
+		                      entities=self.selectedEntities())
 
-def open_cachefile_parent(self):
-	for row in self.selected:
-		path = Path(row.sourcedata['path']).parent
-		path.startfile()
+	def setValue(self, columnName, value):
+		reload(actions)
+		entities = actions.set_value(self.selectedEntities(), columnName, value)
+		if entities:
+			self.signal_command.emit(c.MEDIAVIEWER_INJECT_VALUE,
+			                         {'entities': entities,
+			                          'columnName': columnName})
 
-def open_sourcefile(self, parentdir=False):
-	debug('')
+	def retire(self):
+		reload(actions)
+		result = actions.retire(self.selectedEntities(), self)
+		if result:
+			self.signal__reload_data.emit()
 
-	debug('')
-	if len(self.selected)>10:
-		message = 'Are you sure you want to open %i %s?'\
-		    % (len(self.selected), ('files','folders')[parentdir])
-		ask = QtGui.QMessageBox.question(self, 'Seriously?', message,
-		                                 QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-		                                 QtGui.QMessageBox.No)
-		if ask == QtGui.QMessageBox.No:
-			return
-
-	missing_warning = []
-	open_files = []
-	open_folders = []
-	totally_missing = []
-	totally_missing_opening_parent = []
-	for row in self.selected:
-		if not row.sourcedata['path_origin']:
-			# only have original file; no cache
-			path = Path(row.sourcedata['path'])
-			path = fix_paths.join_projectdir(row.sourcedata['project'], path)
-			if path != '.' and path.exists():
-				open_files.append(path)
-			else:
-				if path.parent.exists():
-					open_folders.append(path.parent)
-					totally_missing_opening_parent.append(path)
-				else:
-					totally_missing.append(path)
-		else:
-			# try to use original file, else cache
-			path = Path(row.sourcedata['path_origin'])
-			path = fix_paths.join_projectdir(row.sourcedata['project'], path)
-
-			if path.exists():
-				open_files.append(path)
-			else:
-				if parentdir and path.parent.exists():
-					open_folders.append(path.parent)
-					totally_missing_opening_parent.append(path)
-				elif parentdir and not path.parent.exists():
-					open_folders.append(path.parent)
-					missing_warning.append(path.parent)
-				else:
-					missing_warning.append(path)
-					path = Path(row.sourcedata['path']) # fail on R:/
-					open_files.append(path)
-
-	missing_message = ''
-	if totally_missing:
-		totally_missing = ', '.join(totally_missing)
-		missing_message = totally_missing+" could not be found.\n"
-
-	if totally_missing_opening_parent:
-		totally_missing_opening_parent = ', '.join(totally_missing_opening_parent)
-		missing_message = totally_missing_opening_parent+" could not be found; opening parent folder.\n"
-
-	if missing_warning:
-		missing_message += ', '.join(missing_warning)
-		missing_message += '\ncould not be found - opening Qshot\'s cached version'
-
-	if missing_message:
-		self.show_error.emit('Missing files', missing_message)
-	for f in open_files:
-		if not f.exists():
-			f
-
-	for f in open_files:
-		if f=='.':
-			continue
-		if parentdir:
-			f.selectfile()
-		else:
-			f.startfile()
-	for f in open_folders:
-		f.startfile()
+	def showFloaters(self):
+		entities = self.selectedEntities()
+		import qshot.entities.assetfile.page.gallery_viewer as gallery_viewer
+		gallery_viewer.showFloaters(self.APP_HACK.window, entities)
+		self.signal__reload_data.emit()
 
 
 class TaskStatusMenu(QtGui.QMenu):
-	signal_set_task_value = QtCore.Signal(dict)
+	signal_viewerSetTaskStatus = QtCore.Signal(dict)
 
 	def __init__(self, parent, selected):
 		super(TaskStatusMenu, self).__init__(parent)
@@ -268,9 +229,9 @@ class TaskStatusMenu(QtGui.QMenu):
 
 	def showEvent(self, event):
 		#[self.removeAction(x) for x in self.actions()]
-		for c in self.subMenus:
-			if not qshot.qt.isdeleted(c):
-				c.deleteLater()
+		for x in self.subMenus:
+			if not qshot.qt.isdeleted(x):
+				x.deleteLater()
 		self.subMenus = []
 		ent = self._selected
 		steps = config_tasks.get_steps3(ent['link_type'], ent['projectname'])
@@ -290,69 +251,6 @@ class TaskStatusMenu(QtGui.QMenu):
 
 	def setStatus(self, step, status):
 		ent = self._selected
-		self.signal_set_task_value.emit({'step': step,
+		self.signal_viewerSetTaskStatus.emit({'step': step,
 		                                 'status': status,
 		                                 'entity': self._selected})
-
-def view(self):
-	debug('')
-	#self.__signal('%i/%i' % (index.row(),index.column()))
-	sourcedata = self.parent().pageGrid.getSourceData()
-	current_selection = self.first.sourcedata['path']
-
-	images, startAt = [], 0
-	for i, row in enumerate(sourcedata):
-		img = row['path']
-		if img==current_selection:
-			startAt = i
-		images.append(img)
-
-	import qshot.entities.assetfile.page.gallery_viewer as imageviewer
-	self.imageViewer = imageviewer.MainWindow(self, images, startAt,
-	                                          closeOnEscapePressed=True)
-	self.imageViewer.show()
-
-
-def get_db_entities_from_selection(self):
-	debug('')
-	from qshot.sql.model import Assetfile
-	ids = [row.sourcedata['id'] for row in self.selected]
-	entities = Assetfile.find(Assetfile.id.in_(ids))
-	return entities
-
-
-# 2.7
-##def __remove_entry(self): pass
-##	debug('')
-##	view = self.parent()
-##	ids = [row.sourcedata['id'] for row in self.selected]
-##	sss = ('','s')[len(ids)>1]
-##	reply = QtGui.QMessageBox.question(view,
-##	                                   'Remove %i file%s' % (len(ids), sss),
-##		                        ('Do you want to remove the selected file%s from Qshot?\n'
-##	                             'The original file%s will not be affected' % (sss, sss)),
-##		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-##		                        QtGui.QMessageBox.Yes)
-##
-##	if reply==QtGui.QMessageBox.Yes:
-##		write.assetfile_remove_entries(self.selected)
-####		print 'DIE MUTHAFUCKA'
-####		entities = get_db_entities_from_selection(self)
-####		for ent in entities:
-####			ent.retired = True
-####		ent.commit()
-##		self.signal__reload_data.emit()
-
-
-def saveAndUpdate(self, columnName, value):
-	debug('Set %s to %s' % (columnName, value))
-	entities = get_db_entities_from_selection(self)
-	if entities:
-		for ent in entities:
-			ent[columnName] = value
-		ent.commit()
-
-		entities = [x.extract() for x in entities] # not here
-		self.signal_command.emit(C.MEDIAVIEWER_INJECT_VALUE,
-			                     {'entities': entities,
-			                      'columnName': columnName})

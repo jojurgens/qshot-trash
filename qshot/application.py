@@ -93,7 +93,6 @@ class QshotApp(qshot.core.Application):
 			raise qshot.ArgumentError('More than one entity type in list')
 		return typ[0]
 
-
 	def set_task_value(self, link_type, link_id, step, callback=None, **kwargs):
 		result = self.api.set_task_value(link_type, link_id, step, **kwargs)
 		if callback:

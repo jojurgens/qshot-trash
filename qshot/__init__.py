@@ -430,6 +430,7 @@ class _Constants:
 	#  Wohho. Good thing Cedric didn't take the job!
 	MEDIAVIEWER_STATUSCHANGED = 'status_changed'
 	MEDIAVIEWER_INJECT_VALUE = 'inject_value'
+	GALLERY_SET_TASK_STATUS = 'set_task_value'
 
 	# commands
 	CMD_SHOW_LOGWINDOW = 'show_logwindow'

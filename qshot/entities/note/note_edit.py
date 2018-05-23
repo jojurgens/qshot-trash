@@ -651,13 +651,14 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		current_notes = self.DADDY.noteGrid.ENTITY_LIST2
 		# bug 2018-05-12 - save was returning context, not new note
 		__oh_bloody_hell = [(x['entity_type'],x['code'],x['id']) for x in self.DADDY.noteGrid.ENTITY_LIST2]
+		some_obscure_bug = False
 		for i, note_data in enumerate(current_notes):
 			if note_data['id'] == note.id:
 				current_notes[i] = note.extract()
 				self.NoteApp.context.set_current_note(current_notes[i])
 				break
 			else:
-				raise Exception('Is this ever reached? 2018-01-14')
+				some_obscure_bug = True
 
 		self.DADDY.newNoteBox.reset()
 
@@ -670,6 +671,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				self.popups['step'].hide()
 				self.popups['step'].deleteLater()
 				self.popups['step'] = None
+		if some_obscure_bug:
+			raise Exception("note_data['id'] == note.id")
 
 	def _highlightStepNotSet(self, note):
 		self._log.debug('')

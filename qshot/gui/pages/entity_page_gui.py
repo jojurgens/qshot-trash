@@ -47,7 +47,8 @@ class Panels(object):
 		                                          "knutsen","kutoppen","odd","solan3",
 		                                          "olsenbanden_2016","pode","solan2")) # dbconfig
 
-		self.hasRightPane = (not config['is_subtab']\
+		self.hasRightPane = (not config['is_subtab']
+		                     and not config['page_type'] in ('Project',)\
 		                     and any([self.hasDetails, self.hasNotes, self.hasMedia,
 		                              config.get('page_type')=='Candidate', config.get('page_type')=='Render',
 		                              self.hasActivity]))
