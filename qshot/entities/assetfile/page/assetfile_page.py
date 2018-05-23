@@ -2,6 +2,7 @@
 
 import os
 import subprocess
+from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 from qshot import Path
@@ -319,4 +320,4 @@ if __name__=='__main__':
 		#prinxt 'design/'+splat
 		f.code = 'dailies/'+splat
 		f.name = Path(f.path).stem
-	Assetfile.commit()
+		Assetfile.commit()

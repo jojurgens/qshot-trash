@@ -1,29 +1,51 @@
-﻿2.7-beta-18
+﻿2.7
 =============
 
-**2018-03-19**
+**2.7b** - 2018-05-22
 
-* Improved AutoResizingTextEdit
-* Added Comment column to Candidate page
+* Don't show Notes/Activity on Project page
+* Fixed years in Project page (filterbox & combo)
+* Fix/cleanup setting task status from Gallery
+
+**2018-05-22** - 2.7 official release
+
+Qshot 2.7 is a mega major update, with a redesigned Note panel, VLC support, Gallery
+improvements and a lot of stuff all over the place. Way too much to list it all here.
+
+* Simplified and improved design of the Note panel
+* Write notes on versions and gallery items
+* Funky VLC playback for each shot
+* Play Quicktime movies in Gallery
+* Open the Gallery Viewer in a separate window
+* BigTime improvements to the screengrab system
+* Paste images to notes, gallery and thumbnails on assets.
+* Show Gallery images as floating panels that can be moved anywhere
+* Added a crop tool for thumbnails
+
+2.6.13
+=============
+
+April 2018
+
+* Updated and improved Qube filter.
+* Qube and Qshot are synced every five minutes, so Render tab is almost up to date.
+* Added a new Render page, which shows all Qube jobs, with some extra Qshot magic thrown in
+* Improved the Render tab on the Shot pages.
 
 
-**2018-02-15**
+2.6.12
+=============
 
-* New and improved asset_actions, assetpath2
-  - Write metadata to ma file. Works with qscripts.events
-  - Create file and folder functionality moved to projectpaths/commands/create_files.py
-  - assetpath_from_entity()
-  - Set file/folders commands in Task context menu to enabled depending
-    on whether things exist or not. We'll have to see if this gets painfully slow
-* launch_mayafile() - uses correct bat environment
-* TaskStatus
-  - Conform values (adjust for user defined number of frames/shots)
-  - Funky Dash/Plotly task status plots
-  - constants
-  - General cleaning
-  - Refactored ShotStatus
-* FloatCell & IntCell
-* Import pycode, requests wetc from qvisten_pipeline/python
+April 2018
+
+* Improved creation of default files and folders in Qshot and QLoad.
+* Create the texture folder along with model.
+* Create an output folder when creating default folders for Look and Model.
+* Open in Maya command will launch the dev file in Maya with the correct QScripts
+  and project environment settings, as when you start Maya from QLaunch.
+* The values in the TaskStatus window now reflect the expected number of shots and
+  expected length of the movie.
+
 
 2.6.11
 =============
@@ -76,11 +98,6 @@ SeqList FilterBox sorting, Qtray tweaks
 * Username stupidity - hacky fix for multiple users with same first name
 * Rv: Hack fix always play original framerange with animatic movie files
 * SM: Auto-set Take status: Better feedback, skip Omit
-
-
-
-
-
 
 
 2.6.10

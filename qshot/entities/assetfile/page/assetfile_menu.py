@@ -1,6 +1,6 @@
 import os
 from functools import partial
-from qshot import C
+from qshot import constants as c
 from qshot.qt import QtCore, QtGui
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
@@ -153,7 +153,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		if self.APP.page().page_type=='Overview':
 			self.signal__reload_data.emit()
 		else:
-			self.signal_command.emit(C.MEDIAVIEWER_INJECT_VALUE, # this no workie
+			self.signal_command.emit(c.MEDIAVIEWER_INJECT_VALUE, # this no workie
 			                         {'entities': entities,
 			                          'columnName': 'show_in_project_gallery'})
 			self.signal_set_dirty.emit({'page_type': 'Overview',
@@ -178,7 +178,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		reload(actions)
 		entities = actions.set_value(self.selectedEntities(), columnName, value)
 		if entities:
-			self.signal_command.emit(C.MEDIAVIEWER_INJECT_VALUE,
+			self.signal_command.emit(c.MEDIAVIEWER_INJECT_VALUE,
 			                         {'entities': entities,
 			                          'columnName': columnName})
 
@@ -205,9 +205,9 @@ class TaskStatusMenu(QtGui.QMenu):
 
 	def showEvent(self, event):
 		#[self.removeAction(x) for x in self.actions()]
-		for c in self.subMenus:
-			if not qshot.qt.isdeleted(c):
-				c.deleteLater()
+		for x in self.subMenus:
+			if not qshot.qt.isdeleted(x):
+				x.deleteLater()
 		self.subMenus = []
 		ent = self._selected
 		steps = config_tasks.get_steps3(ent['link_type'], ent['projectname'])
