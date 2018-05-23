@@ -188,6 +188,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			self.popup.hide()
 
 	def _on_show_contextmenu(self, menu):
+		super(Page, self)._on_show_contextmenu(menu)
 		menu.showInNewWindow.connect(
 		    lambda currSelection: self.showViewer(currSelection, newWindow=True))
 

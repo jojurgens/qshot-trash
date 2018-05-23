@@ -9,7 +9,7 @@ import qshot.config_tasks as config_tasks
 import qshot.write as write
 import qshot.qt.spyder.icon_manager as ima
 import qshot.entities.assetfile.page.assetfile_types as assetfile_types
-import qshot.entities.assetfile.page.assetfile_actions as assetfile_actions
+import qshot.entities.assetfile.page.assetfile_actions as actions
 from qshot import Path
 
 from qshot.loggers import get_logname, register_logger
@@ -81,14 +81,20 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addMenu(self.type_menu)
         # ---------------------------------------------------------------------
 		self.addSeparator()
-		self.makeAction("Show as Image Sequence",
-		                lambda x: set_show_as_image_sequence(self),
-		                icon = qicons.apps.rv,
-		                enabled = filetype=='image')
+
+		if not all([x['format'] =='movie' for x in entities]):
+			if not all([x['format'] in ('imseq','movie') for x in entities]):
+				self.makeAction("Show as Image Sequence",
+					        lambda x: self.setFormat('imseq'),
+					        icon = qicons.apps.rv)
+			if not all([x['format'] in ('image','movie') for x in entities]):
+				self.makeAction("Show as Image",
+				                lambda x: self.setFormat('image'),
+				                icon = qicons.fileicons.image)
 
 		if any([s.sourcedata['format'] == 'imseq' for s in self.selected]):
 			self.makeAction("Export Quicktime",
-			                lambda x: assetfile_actions.export_quicktime(self, self.selected),
+			                lambda x: actions.export_quicktime(self, self.selected),
 			                icon = qicons.apps.quicktime)
 
 		self._addThumbnailMenu()
@@ -161,29 +167,30 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			                            'projectname': entities[0]['projectname']})
 
 	def openSourceFile(self):
-		reload(assetfile_actions)
-		assetfile_actions.open_sourcefile(widget=self,
+		reload(actions)
+		actions.open_sourcefile(widget=self,
 		                                  entities=self.selectedEntities())
 
 	def openParentFolder(self):
-		reload(assetfile_actions)
-		assetfile_actions.open_sourcefile(widget=self,
+		reload(actions)
+		actions.open_sourcefile(widget=self,
 		                                  entities=self.selectedEntities(),
 		                                  parentdir=True)
 	def openCacheDir(self):
-		reload(assetfile_actions)
-		assetfile_actions.open_cachedir(widget=self,
+		reload(actions)
+		actions.open_cachedir(widget=self,
 		                                entities=self.selectedEntities())
+
+	def setFormat(self, format):
+		reload(actions)
+		actions.set_format(self.selectedEntities(), format)
+		self.signal__reload_data.emit()
 
 
 def showFloaters(self):
 	entities = self.selectedEntities()
 	import qshot.entities.assetfile.page.gallery_viewer as gallery_viewer
 	gallery_viewer.showFloaters(self.APP.window, entities)
-	self.signal__reload_data.emit()
-
-def set_show_as_image_sequence(self):
-	write.assetfile_set_show_as_image_sequence(self.selected)
 	self.signal__reload_data.emit()
 
 

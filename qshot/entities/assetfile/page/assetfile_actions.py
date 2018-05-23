@@ -171,3 +171,47 @@ def open_cachedir(entities, widget=None):
 	for ent in entities:
 		path = Path(ent['path']).parent
 		path.startfile()
+
+import time
+import qshot.sql.model as m
+import qshot.api._base as api
+import qshot.config as CONFIG
+import qshot.sql.helpers as sqh
+
+def _resolve(rows):
+	if 'sourcedata' in rows[0]:
+		entities = [r['sourcedata'] for r in rows]
+	else:
+		entities = rows
+	if not all([e['entity_type']==entities[0]['entity_type'] for e in entities]):
+		raise ValueError('More than one entity type')
+	records = api.resolve(entities[0]['entity_type'], entities)
+	return records
+
+def set_format(entities, format='imseq'):
+	records = api.resolve('Assetfile', entities)
+	for r in records:
+		r.format = format
+	m.Assetfile.commit()
+
+def assetfile_remove_entries(rows):
+	records = _resolve(rows)
+	for rec in records:
+		if rec.show_in_project_gallery:
+			rec.show_in_project_gallery = False
+			if rec.link_type=='Project':
+				rec.retired = True
+		else:
+			rec.retired = True
+	rec.commit()
+	return [r.extract() for r in records]
+
+
+##def	set_value(rows, key, value):
+##	records = _resolve(rows)
+##	if key not in records[0].columns():
+##		raise KeyError('%s #85712'%key)
+##	for rec in records:
+##		setattr(rec, key, value)
+##	rec.commit()
+##	return [r.extract() for r in records]
