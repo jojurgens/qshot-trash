@@ -235,6 +235,7 @@ class Page(entity_page.EntityPage):
 		return self.popup
 
 	def _on_show_contextmenu(self, menu):
+		super(Page, self)._on_show_contextmenu(menu)
 		if hasattr(menu, 'showInNewWindow'):
 			menu.showInNewWindow.connect(
 				lambda currSelection: self.showViewer(currSelection, newWindow=True))

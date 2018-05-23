@@ -29,7 +29,7 @@ else:
 	SHOW_MENUBAR = False
 
 
-extra_debug_buttons = qshot.USERNAME == 'gugga'
+extra_debug_buttons = qshot.USERNAME == 'jo'
 _OPTIONS = {
     'button_duplicate':  True,
     'button_logwindow':  extra_debug_buttons,
