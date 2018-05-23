@@ -7,11 +7,10 @@ if __name__=='__main__':
 	del(x,imp)
 
 import tripletex_import3 as trip
-from tripletex_import3 import setup_ipython
+from tripletex_import3 import setup_ipython, update_bid_days, update_db_tasks, copy_seq_to_shot
 
 
-class TripleSabel(trip.TruckerTexas):
-
+class TruckerTexas(trip.TruckerTexas):
 	def _ignore_row(self, row):
 		return trip.TruckerTexas._ignore_row(self, row)
 
@@ -20,7 +19,7 @@ class SabelTripleRow(trip.TripleRow):
 	def __init__(self, *args, **kwargs):
 		return trip.TripleRow.__init__(self, *args, **kwargs)
 
-TripleSabel.__classes = {
+TruckerTexas.__classes = {
     'TripleRow': SabelTripleRow
     }
 
@@ -29,7 +28,7 @@ def main(projectname, csv_path, entity_types=None, **kwargs):
 	entity_types = entity_types or ['Asset'] # dbconfig
 	warnings.warn('Updating seq length and seq/shot bid days is not enabled on Sabeltann yet')
 
-	reader = TripleSabel('sabeltann',
+	reader = TruckerTexas('sabeltann',
 	                     path=csv_path,
 	                     entity_types=entity_types or ['Asset'] # dbconfig,
 	                     **kwargs)
