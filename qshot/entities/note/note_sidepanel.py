@@ -45,10 +45,9 @@ class NoteWidget(note_widgets._NoteWidget):
 	def __init__(self, parent, APPX, config_page, DEMO=False):
 		self._log.info('Build NotePanel')
 		super(NoteWidget, self).__init__(parent)
-		self.NoteApp = qshot.connect_to_app2(self, APPX, 'NoteWidget')
 
-		self.name = config_page['objectName2018']+'/NoteWidget'
-		self.setObjectName(self.name+'-kwu78')
+		self.NoteApp = qshot.connect_app2018(self, APPX, 'NoteWidget')
+		QtGui.setObjectName2018(self, config_page['objectName2018']+'/NoteWdg')
 
 		import qshot.entities.note.note_application as note_application
 		isinstance(self.NoteApp, note_application.NoteApplication)
@@ -278,7 +277,7 @@ class NoteWidget(note_widgets._NoteWidget):
 
 		if self.config_page['page_type'] != 'Note':
 			splitterTopFrame = note_widgets._NoteWidget(self)
-			splitterTopFrame.setObjectName(self.name+'/splitterTopFrame-2393h')
+			splitterTopFrame.setObjectName(self.objectName()+'/splitterTopFrame-2393h')
 			splitterTopLayout = qvBoxLayout(None, 'splitterTopLayout')
 			splitterTopFrame.setLayout(splitterTopLayout)
 			splitterTopLayout.addWidget(self.headerWidget)
@@ -290,7 +289,7 @@ class NoteWidget(note_widgets._NoteWidget):
 
 			cb = note_widgets.ClosedNotesCheckBox('Show Closed Notes')
 			self.show_closed_notes_checkBox = cb
-			cb.setObjectName(self.name+'/show_closed_notes_checkBox-292n')
+			cb.setObjectName(self.objectName()+'/show_closed_notes_checkBox-292n')
 			cb._alwaysHide = self.config_page['page_type'] == 'Note'
 			cb.clicked[bool].connect(lambda *x: self.note_signal.emit('toggle_show_closed',{}))
 			cb.setFocusPolicy(Qt.NoFocus)
@@ -304,7 +303,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		self.newNoteBox = fuckfactor.NewNoteBox(self, self.NoteApp, None, None)
 		self.newNoteBox.enterKeyPressed.connect(lambda: self.box.saveNote())
 		self.newNoteBox.subjectEdited.connect(lambda x: self.edit_area._setStepFromSubject(x))
-		self.newNoteBox.setObjectName(self.name+'/NewNoteBox-2d92n')
+		self.newNoteBox.setObjectName(self.objectName()+'/NewNoteBox-2d92n')
 		self.box.gui._mainWidget.layout().insertWidget(0, self.newNoteBox)
 		self.edit_area.set_create_note_mode('no_entity', 'NoteWidget.build')
 

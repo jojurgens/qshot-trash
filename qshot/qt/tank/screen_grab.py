@@ -67,7 +67,7 @@ class ScreenGrabber(QtGui.QDialog):
 		self.setCursor(QtCore.Qt.CrossCursor)
 		self.setMouseTracking(True)
 
-		desktop = QtGui.QApplication.instance().desktop()
+		desktop = QtGui.QApplication.desktop()
 		desktop.resized.connect(self._fit_screen_geometry)
 		desktop.screenCountChanged.connect(self._fit_screen_geometry)
 
@@ -112,7 +112,7 @@ class ScreenGrabber(QtGui.QDialog):
 
 			if self._logCalls % 30 == 0:
 				self.log.nag("Capture rect ('%s'): %s"
-				             % (self.aspectRatio, qth.rectValues(capture_rect)))
+				             % (self.aspectRatio, qth.xyValues(capture_rect)))
 			self._logCalls += 1
 
 			painter.setCompositionMode(QtGui.QPainter.CompositionMode_Clear)
@@ -221,6 +221,57 @@ class ScreenGrabber(QtGui.QDialog):
 	def mouseMoveEvent(self, event):
 		self.repaint()
 
+	@classmethod
+	def __screen_capture(cls):
+		# This exists in the latest Shotgun version. Not implemented here yet
+		# https://github.com/shotgunsoftware/tk-framework-qtwidgets/blob/0907851a98448fa488fa87be3f441f1ad705af55/python/screen_grab/screen_grab.py#L19
+		"""
+		Modally displays the screen capture tool.
+
+		:returns: Captured screen
+		:rtype: :class:`~PySide.QtGui.QPixmap`
+		"""
+		bundle = sgtk.platform.current_bundle()
+
+		if cls.SCREEN_GRAB_CALLBACK:
+			# use an external callback for screen grabbing
+			return cls.SCREEN_GRAB_CALLBACK()
+
+		elif sys.platform.startswith("linux"):
+			# there are known issues with the QT based screen grabbing
+			# on linux - some distros don't have a X11 compositing manager
+			# so transparent windows aren't supported. In
+			# these cases, fall back onto a traditional approach where
+			# an external application is used to grab the screenshot.
+			#
+			# if the external application does not exist,
+			# try using the QT based approach as a fallback.
+			#
+			# by using import first, we can advise users who have issues
+			# with the qt approach to simply install imagemagick and things
+			# should start to work.
+			#
+			pixmap = _external_screenshot()
+
+			if pixmap is None or pixmap.isNull():
+				bundle.log_debug("Falling back on internal screen grabber.")
+				tool = ScreenGrabber()
+				tool.exec_()
+				pixmap = get_desktop_pixmap(tool.capture_rect)
+
+			return pixmap
+
+		elif sys.platform == "darwin":
+			# With macosx there are known issues with some
+			# multi-diplay setups, so better to use built-in tool
+			return _external_screenshot()
+
+		else:
+			# on windows, just use the QT solution.
+			tool = ScreenGrabber()
+			tool.exec_()
+			return get_desktop_pixmap(tool.capture_rect)
+
 	def showEvent(self, event):
 		self._fit_screen_geometry()
 		# Start fade in animation
@@ -248,7 +299,7 @@ class ScreenGrabber(QtGui.QDialog):
 
 	def _fit_screen_geometry(self):
 		# Compute the union of all screen geometries, and resize to fit.
-		desktop = QtGui.QApplication.instance().desktop()
+		desktop = QtGui.QApplication.desktop()
 		workspace_rect = QtCore.QRect()
 		for i in range(desktop.screenCount()):
 			workspace_rect = workspace_rect.united(desktop.screenGeometry(i))
@@ -347,7 +398,7 @@ def get_desktop_pixmap(rect):
 	:rtype: :class:`~PySide.QtGui.QPixmap`
 	"""
 	LOG.debug('')
-	desktop = QtGui.QApplication.instance().desktop()
+	desktop = QtGui.QApplication.desktop()
 	result = QtGui.QPixmap.grabWindow(desktop.winId(), rect.x(), rect.y(),
 		                              rect.width(), rect.height())
 	return result
@@ -392,7 +443,7 @@ def screen_capture_file(output_path=None):
 	return output_path
 
 
-# custom qshot class:
+# Custom Qshot class:
 class ScreenGrabButton(QtGui.QPushButton):
 	startGrab = QtCore.Signal()
 	endGrab = QtCore.Signal()

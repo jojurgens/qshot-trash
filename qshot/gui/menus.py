@@ -9,7 +9,8 @@ from qshot.qt import Qt
 QtCore, QtGui = Qc, Qu
 
 import qshot
-from qshot import Path, C
+from qshot import constants as c
+from qshot import Path
 import qshot.config_tasks as config_tasks
 import qshot.lib.helpers as h
 import qshot.icons2 as qicons
@@ -291,7 +292,7 @@ class ViewContextMenu(QtGui.QMenu):
 		return self.parentPage.config_page['is_subtab']
 
 	def showAppMessage(self, level, title, message):
-		self.appCommand.emit(C.signal_showAppMessage,
+		self.appCommand.emit(c.signal_showAppMessage,
 		                     {'level': level, 'title':title, 'message': message})
 
 	def load_url(self, url):
@@ -397,7 +398,7 @@ class ViewContextMenu(QtGui.QMenu):
 		self.thumbnailMenu = ThumbnailMenu(self)
 		self.thumbnailMenu.setTitle('Thumbnails')
 		self.thumbnailMenu.signal_command.connect(self.signal_command)
-
+		self.thumbnailMenu.signal_thumbnail_command.connect(self.signal_thumbnail_command)
 		#subMenu = CONFIG2.thumbnails_always_submenu\
 		#    and not QtGui.QApplication.keyboardModifiers() & Qt.ControlModifier
 
@@ -684,17 +685,18 @@ class ThumbnailMenu(QtGui.QMenu):
 class ThumbnailMenu(QtGui.QMenu):
 	__debug = register_logger(_LOGNAME+'.ThumbnailMenu').debug
 	signal_command = QtCore.Signal(str, dict)
+	signal_thumbnail_command = QtCore.pyqtSignal(str)
 
 	def __init__(self, parent):
 		super(ThumbnailMenu, self).__init__(parent)
 		self._mouseClickPosition = QtGui.QCursor.pos()
 		self.DICT = self.__dict__
-		self.DADDY = parent
+		self.DADDY = parent # Deep coupling, I know.
 		subMenu = self
 		self._actions = {}
 
 		# this was extracted from main menu class, so still using some
-		# functionality from DADDY, cause I'm lazy
+		# functionality from self.DADDY, cause I'm lazy
 		self.entity_type = self.DADDY.entity_type
 		self.first = self.DADDY.first
 
@@ -718,25 +720,25 @@ class ThumbnailMenu(QtGui.QMenu):
 		else:
 			self._actions['refresh_thumbnail'] = \
 			    makeAction(self, 'Refresh Thumbnail',
-			           lambda x: self.DADDY.signal_thumbnail_command.emit('refresh'),
+			           lambda x: self.signal_thumbnail_command.emit('refresh'),
 			           qicons.gui.thumbnail_refresh,
 			           enabled=True)
 
 ##			if self.entity_type in ('Shot','Version','Take'):
 ##				self._actions['refresh_filmstrip_only'] = \
 ##			    makeAction(self, 'Refresh FilmStrip Only',
-##				           lambda x: DADDY.signal_thumbnail_command.emit('refresh_filmstrip_only'),
+##				           lambda x: self.signal_thumbnail_command.emit('refresh_filmstrip_only'),
 ##				           qicons.gui.thumbnail_refresh,
 ##				           enabled=True)
 
 		makeAction(self, 'Clear Thumbnail',
-		           lambda x: DADDY.signal_thumbnail_command.emit('clear_thumbnail'),
+		           lambda x: self.signal_thumbnail_command.emit('clear_thumbnail'),
 		           qicons.actions.kill,
 		           enabled=True)
 
 ##		if self.entity_type == 'Version':
 ##			makeAction(self, 'Clear Filmstrip',
-##			           lambda x: DADDY.signal_thumbnail_command.emit('clear_filmstrip'),
+##			           lambda x: self.signal_thumbnail_command.emit('clear_filmstrip'),
 ##			           qicons.actions.kill,
 ##			           enabled=True)
 		self.addSeparator()
@@ -760,32 +762,32 @@ class ThumbnailMenu(QtGui.QMenu):
 		self.addSeparator()
 		if self.entity_type not in ('Shot','Sequence','Version','Take','Movie'):
 			makeAction(self, 'Thumbnail: Crop',
-			           lambda x: DADDY.signal_thumbnail_command.emit('crop'),
+			           lambda x: self.signal_thumbnail_command.emit('crop'),
 			           qicons.actions.crop_darkbg,
 			           enabled=1)
 
 			makeAction(self, 'Thumbnail: Fit All',
-			           lambda x: DADDY.signal_thumbnail_command.emit('longest'),
+			           lambda x: self.signal_thumbnail_command.emit('longest'),
 			           qicons.gui.thumbnail_fit_square,
 			           enabled=1)
 
 			makeAction(self, 'Thumbnail: Fit Width',
-				            lambda x: DADDY.signal_thumbnail_command.emit('width'),
+				            lambda x: self.signal_thumbnail_command.emit('width'),
 				            qicons.gui.thumbnail_fit_width,
 				            enabled=1)
 
 			makeAction(self, 'Thumbnail: Fit Height',
-				            lambda x: DADDY.signal_thumbnail_command.emit('height'),
+				            lambda x: self.signal_thumbnail_command.emit('height'),
 				            qicons.gui.thumbnail_fit_height,
 				            enabled=1)
 			self.addSeparator()
 
 			makeAction(self, 'Screengrab to Thumbnail',
-				       lambda x: DADDY.signal_command.emit('thumbnail_screengrab', {}),
+				       lambda x: self.DADDY.signal_command.emit('thumbnail_screengrab', {}),
 			           icon = qicons.film.camera_negative.QIcon,)
 
 			makeAction(self, 'Paste Image as Thumbnail',
-				       lambda x: DADDY.signal_command.emit('pasteImage', {}),
+				       lambda x: self.DADDY.signal_command.emit('pasteImage', {}),
 			           icon = ima.icon2('fa.paste'))
 			self.addSeparator()
 
@@ -877,7 +879,7 @@ class ThumbnailMenu(QtGui.QMenu):
 		shot = m.Shot.find_one(m.Shot.id==data['id'])
 		seq = m.Sequence.find_one(m.Sequence.id==data['sequence_id'])
 		import qshot.reader_new as read3
-		latest_version = read3.add_master_version_to_shot([shot])
+		latest_version = read3.add_master_version_to_shot([shot], caller='use_as_seqthumb')
 		seq._thumbnail = latest_version.values()[0]['_thumbnail']
 		seq.session.commit()
 		self.signal_command.emit('set_dirty', {'page_type': 'Sequence',
@@ -938,8 +940,8 @@ class SelectionMenu(QtGui.QMenu):
 		views = self.parent().parent().CONTROLLER.viewManager
 		views.selectAll()
 		# 2.7:
-		##c = self.parent().parent().CONTROLLER
-		##c.viewManager.selectAll()
+		##x = self.parent().parent().CONTROLLER
+		##x.viewManager.selectAll()
 
 
 	def selectOpposite(self, *x):
@@ -1055,8 +1057,8 @@ class CopyMenu(QtGui.QMenu):
 			pass
 
 		if x['entity_type'] == 'Cut':
-			for i,c in enumerate(codes):
-				codes[i] = c.split('- ')[1]
+			for i, code in enumerate(codes):
+				codes[i] = code.split('- ')[1]
 		if comma_separated:
 			self.setClipBoard(', '.join(codes))
 		else:

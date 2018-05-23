@@ -705,17 +705,17 @@ class ThumbnailButton(QtGui.QPushButton):
 
 	def _deleteAttachment(self):
 		self._log.debug('')
-		appi = qshot.core.get_app_from_parent(self)
-		reply = appi.show_question2('Are you sure you want to remove this attachment?',
-		                           'Delete attachment',
-		                           move_to_cursor=True)
+		appi = qshot.core.get_app_from_parent(self);
+		reply = appi.gui.show_question2('Are you sure you want to remove this attachment?',
+		                                'Delete attachment',
+		                                move_to_cursor=True)
 		if reply == QtGui.QMessageBox.Yes:
 			self.signal_deleteAttachment.emit(self.THUMBNAIL)
 
 	def _removeAnnotation(self):
 		self._log.debug('')
 		appi = qshot.core.get_app_from_parent(self)
-		reply = appi.show_question2('Are you sure you want to remove all annotations?',
+		reply = appi.gui.show_question2('Are you sure you want to remove all annotations?',
 		                           'Restore original',
 		                           move_to_cursor=True)
 		if reply == QtGui.QMessageBox.Yes:

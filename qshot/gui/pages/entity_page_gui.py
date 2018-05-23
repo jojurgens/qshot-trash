@@ -503,7 +503,7 @@ class EntityPage_Gui(object):
 		            parent_widget  = self.widget,
 		            modules        = self.config_page.classes,
 		            gridConfig     = self.config_page['gridConfig'],
-		            objectName2018 = self.parentName2018+'/grid-df7',
+		            objectName2018 = self.parentName2018+'/grd',
 		            logName        =  (('%sPage' if self.config_page['is_subtab']
 		                                else '%sSubTab') % self.config_page['page_type'])
 		            )

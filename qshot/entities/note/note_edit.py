@@ -631,7 +631,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				except Exception as err:
 					# Restore state to create_note, so that gui isnt left disabled
 					self.set_create_note_mode('create_note')
-					self.NoteApp.show_error(err)
+					self.NoteApp.gui.show_error(err)
 					self.NoteApp.raise_exception(err)
 
 		self.set_create_note_mode(False, 'NoteEditArea.saveNote', hide_reply_boxes=True)

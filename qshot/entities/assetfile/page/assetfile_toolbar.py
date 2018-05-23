@@ -1,5 +1,6 @@
 from qshot.qt import QtCore, QtGui, Qt
 import qshot
+from qshot import constants as c
 import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
 import qshot.gui.widgets.statusCombo as cbCombo

@@ -10,7 +10,7 @@ import warnings
 ttm = time.time
 
 import qshot
-from qshot import constants as C
+from qshot import constants as c
 import qshot.core
 from qshot import Path
 from qshot.qt import QtCore, QtGui
@@ -723,7 +723,7 @@ class EntityPage(object):
 		if not self.ENTITY_LIST2:
 			if quiet:
 				return []
-			self.appCommand(C.signal_showAppMessage,
+			self.appCommand(c.signal_showAppMessage,
 			                {'level': 'warn',
 			                 'message': 'No %ss loaded' % self.page_type.lower()})
 			return []
@@ -1184,7 +1184,7 @@ class EntityPage(object):
 		elif what == 'open_dir_2018':
 			entities = args.pop('entities', self.selectedEntities())
 			if not entities:
-				self.app18.show_warning('Nothing selected.')
+				self.app18.gui.show_warning('Nothing selected.')
 				return
 			self.app18.open_dir(entities, page=self, **args)
 
@@ -1203,7 +1203,7 @@ class EntityPage(object):
 			self.cmd_play(**args)
 
 		elif what in ('save_multiple', 'save_multiple_sep2014',
-		               'save_multiple_jan2017', 'gridSave2018', C.grSave_saveTask):
+		               'save_multiple_jan2017', 'gridSave2018', c.grSave_saveTask):
 			return entity_grid_save_refactor.PAGE_command_delegator(self, what, args)
 
 		elif what == 'create_xsheet':
@@ -1265,7 +1265,7 @@ class EntityPage(object):
 		self.app18.app_command(what, args)
 
 	def showAppMessage(self, level, title, message):
-		self.app18.app_command(C.signal_showAppMessage,
+		self.app18.app_command(c.signal_showAppMessage,
 		                     {'level':level, 'title':title, 'message':message})
 
 
@@ -1312,7 +1312,7 @@ class EntityPage(object):
 				paths = [url.toLocalFile() for url in mimedata.urls()]
 				#self._on_received_drop(None, selected[0], paths)
 			else:
-				self.app18.show_warning('No image found in memory')
+				self.app18.gui.show_warning('No image found in memory')
 				return
 
 			# Add the image to Qshot. This just uses the same code as the drag'n drop
@@ -1437,7 +1437,7 @@ class PageConfig(sdict):
 	                        'Project PublishFile Sequence Task Version').split(' '),
 
 
-	    C.HAS_NOTES:       ['Asset', 'Sequence', 'Shot', 'Take', 'Version', 'Task', 'Note', 'Assetfile'], # 'Scene', 'Playlist', 'Cut', 'Movie',
+	    c.HAS_NOTES:       ['Asset', 'Sequence', 'Shot', 'Take', 'Version', 'Task', 'Note', 'Assetfile'], # 'Scene', 'Playlist', 'Cut', 'Movie',
 	    'auto_load':       ('Asset Computer Config Note Project PublishEvent Candidate'
 	                        ' PublishFile Qube Render Sequence Smcuts Task User').split(' '),
 	    'has_movie':       ['Movie', 'Cut', 'Task'],

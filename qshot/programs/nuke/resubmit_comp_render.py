@@ -21,7 +21,7 @@ def resubmit_comp_render(entities, batch=True, create_new_version=False, app=Non
 		message = ("Some of the selected shots have more than one master comp version.\n"
 		           "Please don't make me try to guess which one to resubmit.")
 		if show_message:
-			app.show_error(message)
+			app.gui.show_error(message)
 			return
 		else:
 			raise Exception(message)
@@ -35,7 +35,7 @@ def resubmit_comp_render(entities, batch=True, create_new_version=False, app=Non
 			shots_versions.append((e, version))
 
 	if not shots_versions:
-		app.show_warning('Found no existing comp versions')
+		app.gui.show_warning('Found no existing comp versions')
 		return
 
 	for shot, version in shots_versions:
@@ -52,7 +52,7 @@ def resubmit_comp_render(entities, batch=True, create_new_version=False, app=Non
 
 		jobs = None
 		if not compfiles:
-			app.show_warning('Found no Nuke files')
+			app.gui.show_warning('Found no Nuke files')
 
 		elif len(compfiles) > 1:
 			if len(compfiles)>10:
@@ -68,7 +68,7 @@ def resubmit_comp_render(entities, batch=True, create_new_version=False, app=Non
 			           )% (len(compfiles), comp_filenames,
 			              nukefile.name, nukefile.modified().str)
 
-			if not show_message or app.show_question(message, 'Submit the Shit'):
+			if not show_message or app.gui.show_question(message, 'Submit the Shit'):
 				jobs = do_submit(nukefile, version.source_in, version.source_out)
 		else:
 			message = ('Submitting <b>%s</b>'
@@ -77,12 +77,12 @@ def resubmit_comp_render(entities, batch=True, create_new_version=False, app=Non
 			           'Do you want to resubmit to Qube? The existing render will be overwritten.'
 			           ) % (nukefile.name, nukefile.modified().str)
 
-			if not show_message or app.show_question(message, 'Submit the Shit'):
+			if not show_message or app.gui.show_question(message, 'Submit the Shit'):
 				jobs = do_submit(nukefile, version.source_in, version.source_out)
 
 		if jobs:
 			ids = [x['id'] for x in jobs]
-			app.show_info('Submitted %i job%s: %s' % (len(ids), ['','s'][len(ids)>1],
+			app.gui.show_info('Submitted %i job%s: %s' % (len(ids), ['','s'][len(ids)>1],
 			                                          ', '.join(map(str, ids))))
 
 
