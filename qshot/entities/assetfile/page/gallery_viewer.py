@@ -147,6 +147,8 @@ class ToolBar(mediaviewer.ToolBar):
 		self._taskButton = qtw.PushButton(self, 'Set Task Status  ',
 		                                icon=qicons.shotgun.Task.getQIcon())
 		self._taskMenu = TaskStatusMenu(self, None)
+		self._taskMenu.signal_viewerSetTaskStatus.connect(
+		    lambda x: self.signal_command.emit(c.GALLERY_SET_TASK_STATUS, x))
 		self._taskButton.setMenu(self._taskMenu)
 		self.addWidget(self._taskButton)
 
@@ -182,7 +184,7 @@ class ToolBar(mediaviewer.ToolBar):
 		record = m.Assetfile.find_one(m.Assetfile.id==parent.currentEntity['id'])
 		record.status = status.code
 		self.signal_setStatus.emit(status.code, 0)
-		self.signal_command.emit(C.MEDIAVIEWER_STATUSCHANGED,
+		self.signal_command.emit(c.MEDIAVIEWER_STATUSCHANGED,
 		                         {'entities': [currentEntity],
 		                          'status': status})
 
@@ -250,10 +252,10 @@ def load(parent, mediaItems, startAt=0,
 		                       objectname2018 = parent.objectName()+'/GalleryViewer')
 		viewer._attachToMainWindow()
 		mainWindow._imageViewers['gallery'] = viewer
-		viewer.toolbar._taskMenu.signal_set_task_value.connect(
+		viewer.toolbar._taskMenu.signal_viewerSetTaskStatus.connect(
 	        lambda x: parent.setTaskStatus(**x))
 		# Command to reparent viewer immediately when user changes preferences. Too much hassle
-		##if C.mediaviewer_enableStuff:
+		##if c.mediaviewer_enableStuff:
 		##	viewer.toolbar.settingsMenu.settingChanged.connect(viewer.settingChanged)
 		viewer.addMedia(mediaItems, startAt)
 	else:

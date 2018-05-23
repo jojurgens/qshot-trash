@@ -53,8 +53,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		# ---------------------------------------------------------------------
 
 		self.taskStatus_menu = TaskStatusMenu(self, self.first.sourcedata)
-		self.taskStatus_menu.signal_set_task_value.connect(
-		    lambda args: self.signal_command.emit('set_task_value', args))
+		self.taskStatus_menu.signal_viewerSetTaskStatus.connect(
+		    lambda args: self.signal_command.emit(c.GALLERY_SET_TASK_STATUS, args))
 		self.taskStatus_menu.setTitle('Set Task Status')
 		self.taskStatus_menu.setIcon(qicons.shotgun.Task.getQIcon())
 		self.addMenu(self.taskStatus_menu)
@@ -196,7 +196,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 
 class TaskStatusMenu(QtGui.QMenu):
-	signal_set_task_value = QtCore.Signal(dict)
+	signal_viewerSetTaskStatus = QtCore.Signal(dict)
 
 	def __init__(self, parent, selected):
 		super(TaskStatusMenu, self).__init__(parent)
@@ -227,6 +227,6 @@ class TaskStatusMenu(QtGui.QMenu):
 
 	def setStatus(self, step, status):
 		ent = self._selected
-		self.signal_set_task_value.emit({'step': step,
+		self.signal_viewerSetTaskStatus.emit({'step': step,
 		                                 'status': status,
 		                                 'entity': self._selected})

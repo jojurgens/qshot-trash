@@ -867,6 +867,7 @@ class _Constants:
 	# absolutely NO consistency until I've decided
 	MEDIAVIEWER_STATUSCHANGED = 'status_changed'
 	MEDIAVIEWER_INJECT_VALUE = 'inject_value'
+	GALLERY_SET_TASK_STATUS = 'set_task_value'
 
 	qube_open_destdir   = 'qube_open_destdir'
 	qube_open_sourcedir = 'qube_open_sourcedir'

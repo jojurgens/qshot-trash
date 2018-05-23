@@ -2,6 +2,7 @@ import os, sys, time
 
 import _qshot_core
 import qshot as _qshot
+from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.commands as qshot_commands
 from qshot import Path
@@ -491,7 +492,7 @@ class ApiConnector(object):
 		else:
 			for t in tasks:
 				for k,v in kwargs.items():
-					print 'set_task_value', t,k,v
+					print('%s - %s: %s=%s' % (c.GALLERY_SET_TASK_STATUS, t,k,v))
 					setattr(t, k, v)
 			tasks[0].commit()
 			return tasks

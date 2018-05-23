@@ -243,8 +243,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		return text.replace('assetfile', 'item')
 
 	def _command_delegator(self, what, args):
+		if 'status' in args:
+			args # breakpoint - bug #3414
 		self.__log.debug(what)
-		if what=='set_task_value':
+		if what==c.GALLERY_SET_TASK_STATUS:
 			self.setTaskStatus(**args)
 		elif what==qshot.C.MEDIAVIEWER_STATUSCHANGED:
 			self.setItemStatus(**args)
@@ -253,23 +255,13 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		else:
 			super(Page, self)._command_delegator(what, args)
 
-
 	def setTaskStatus(self, step, status, entity=None):
-##		#ent = self.selectedEntities()[0]
-##		#assert ent is entity
-##		from qshot.sql.model import TABLES
-##		rel_column = entity['link_type'].lower()+'_id'
-##		rel_id = entity[rel_column]
-##		table = TABLES[]
-##		ass = Asset.find_one(Asset.id==entity[rel_column])
-##		print 'SET TASK STATUS ON', ass
 		args = {'link_type': entity['link_type'],
 		        'link_id':   entity[entity['link_type'].lower()+'_id'],
 		        'step':      step,
 		        'status':    status.code,
 				'callback':  self._on_imgviewer_set_task_value}
-
-		super(Page, self)._command_delegator('set_task_value', args)
+		super(Page, self)._command_delegator(c.GALLERY_SET_TASK_STATUS, args)
 
 	def setItemStatus(self, colName, entities):
 		qshot.C.MEDIAVIEWER_STATUSCHANGED # ide navigation
