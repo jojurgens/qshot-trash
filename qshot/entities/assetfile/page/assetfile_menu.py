@@ -50,7 +50,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		for status in statuses:
 			status = config_tasks.STATUSES[status]
 			qth.makeAction(self.status_menu, status.name,
-				           lambda x, t=status: saveAndUpdate(self, 'status', t),
+				           lambda x, t=status: self.setValue('status', t),
 				           status.icon)
         # ---------------------------------------------------------------------
 
@@ -64,7 +64,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		self.step_menu = assetfile_types.GalleryStepMenu(self, entities)
 		self.step_menu.signal_entitymenu_changed.connect(
-		                                lambda v: saveAndUpdate(self, 'step', v))
+		                                lambda v: self.setValue('step', v))
 
 		self.step_menu.setTitle('Set Task Step')
 		self.step_menu.setIcon(qicons.shotgun.Task.getQIcon())
@@ -74,7 +74,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.type_menu = assetfile_types.TypeMenu(self,
 		                                    firstSelected['project']['code'])
 		self.type_menu.signal_typemenu_set_type.connect(
-		                                lambda v: saveAndUpdate(self, 'type', v))
+		                                lambda v: self.setValue('type', v))
 
 		self.type_menu.setTitle('Set Type')
 		self.type_menu.setIcon(qicons.view.category.getQIcon())
@@ -85,11 +85,11 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		if not all([x['format'] =='movie' for x in entities]):
 			if not all([x['format'] in ('imseq','movie') for x in entities]):
 				self.makeAction("Show as Image Sequence",
-					        lambda x: self.setFormat('imseq'),
+					        lambda x: self.setValue('format', 'imseq'),
 					        icon = qicons.apps.rv)
 			if not all([x['format'] in ('image','movie') for x in entities]):
 				self.makeAction("Show as Image",
-				                lambda x: self.setFormat('image'),
+					        lambda x: self.setValue('format', 'image'),
 				                icon = qicons.fileicons.image)
 
 		if any([s.sourcedata['format'] == 'imseq' for s in self.selected]):
@@ -180,11 +180,13 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		reload(actions)
 		actions.open_cachedir(widget=self,
 		                                entities=self.selectedEntities())
-
-	def setFormat(self, format):
+	def setValue(self, columnName, value):
 		reload(actions)
-		actions.set_format(self.selectedEntities(), format)
-		self.signal__reload_data.emit()
+		entities = actions.set_value(self.selectedEntities(), columnName, value)
+		if entities:
+			self.signal_command.emit(C.MEDIAVIEWER_INJECT_VALUE,
+			                         {'entities': entities,
+			                          'columnName': columnName})
 
 	def retire(self):
 		reload(actions)
@@ -253,26 +255,3 @@ def view(self):
 	                                          closeOnEscapePressed=True)
 	self.imageViewer.show()
 
-
-def get_db_entities_from_selection(self):
-	debug('')
-	from qshot.sql.model import Assetfile
-	ids = [row.sourcedata['id'] for row in self.selected]
-	entities = Assetfile.find(Assetfile.id.in_(ids))
-	return entities
-
-
-
-
-def saveAndUpdate(self, columnName, value):
-	debug('Set %s to %s' % (columnName, value))
-	entities = get_db_entities_from_selection(self)
-	if entities:
-		for ent in entities:
-			ent[columnName] = value
-		ent.commit()
-
-		entities = [x.extract() for x in entities] # not here
-		self.signal_command.emit(C.MEDIAVIEWER_INJECT_VALUE,
-			                     {'entities': entities,
-			                      'columnName': columnName})

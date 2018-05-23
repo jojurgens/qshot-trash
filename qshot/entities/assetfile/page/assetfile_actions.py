@@ -1,5 +1,8 @@
+import time
 from qshot import Path
 from qshot.qt import QtGui, Qt, QtCore
+import qshot.api._base as api
+import qshot.sql.model as m
 import qshot.projectpaths.fix_paths as fix_paths
 
 def export_quicktime(self, rows):
@@ -172,27 +175,19 @@ def open_cachedir(entities, widget=None):
 		path = Path(ent['path']).parent
 		path.startfile()
 
-import time
-import qshot.sql.model as m
-import qshot.api._base as api
-import qshot.config as CONFIG
-import qshot.sql.helpers as sqh
+def set_value(entities, columnName, value):
+	LOG.info('set_value %s %s' % (columnName, value))
+	ids = [ent['id'] for ent in entities]
+	entities = m.Assetfile.find(m.Assetfile.id.in_(ids))
 
-def _resolve(rows):
-	if 'sourcedata' in rows[0]:
-		entities = [r['sourcedata'] for r in rows]
-	else:
-		entities = rows
-	if not all([e['entity_type']==entities[0]['entity_type'] for e in entities]):
-		raise ValueError('More than one entity type')
-	records = api.resolve(entities[0]['entity_type'], entities)
-	return records
+	#debug('Set %s to %s' % (columnName, value))
+	if entities:
+		for ent in entities:
+			ent[columnName] = value
+		ent.commit()
 
-def set_format(entities, format='imseq'):
-	records = api.resolve('Assetfile', entities)
-	for r in records:
-		r.format = format
-	m.Assetfile.commit()
+		entities = [x.extract() for x in entities] # not here
+		return entities
 
 def retire(entities, widget=None):
 	LOG.info('remove_items')
