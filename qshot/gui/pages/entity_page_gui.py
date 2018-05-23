@@ -43,7 +43,8 @@ class Panels(object):
 		                                          "knutsen","kutoppen","odd","solan3",
 		                                          "olsenbanden_2016","pode","solan2")) # dbconfig
 
-		self.hasRightPane = (not config['is_subtab']\
+		self.hasRightPane = (not config['is_subtab']
+		                     and not config['page_type'] in ('Project',)\
 		                     and any([self.hasDetails, self.hasNotes, self.hasMedia,
 		                              config.get('page_type')=='Candidate', config.get('page_type')=='Render',
 		                              self.hasActivity]))
@@ -144,15 +145,15 @@ class EntityPage_Gui(object):
 		import qshot.gui.pages.page_layout as page_layout
 		self.page_layout = page_layout.PageLayout(self.widget,
 		                                          self.config_page, page=self)
+		pg = self.page_layout
 
 		if self.hasMainTabs() and self.isMainTab():
-			self.page_layout.shitTab.currentChanged.connect(lambda *x: self._on_switch_tabs(*x))
+			pg.shitTab.currentChanged.connect(lambda *x: self._on_switch_tabs(*x))
 
 		self.toolBar, self.sub_tabs, self.sidebar, self.details, self.sidebar_right\
 		    = None, None, None, None, None
 
 		config = self.config_page
-		pg = self.page_layout
 
 		if config['has_subtabs']:# and CONFIG.debug['build_subtabs']:
 			self.sub_tabs = self._build_subtabs()
@@ -173,7 +174,7 @@ class EntityPage_Gui(object):
 ##			# damnit
 ##			self.panels.hasRightPane = True
 		if self.panels.hasRightPane:
-			self.page_layout._widget_right.show()
+			pg._widget_right.show()
 			self.rightPane = right_pane.RightPane(self.widget, self, self.APP,
 			                                      self.objectName() + '/rightPane',
 			                                      self.panels)
@@ -181,11 +182,16 @@ class EntityPage_Gui(object):
 			pg._layout_right.addWidget(self.rightPane)
 
 		if config['has_details']:
-			#raise Exception('Oops this is called after all, I guess')
 			self.details = self._build_sidebar_details_form()
-			self.rightPane.tabWidget.addTab(self.details,
-			                                qicons.gui.form.getQIcon(),
-			                                self.config_page['page_type'] + ' Details')
+			if self.panels.hasRightPane:
+				self.rightPane.tabWidget.addTab(self.details,
+					                            qicons.gui.form.getQIcon(),
+					                            self.config_page['page_type'] + ' Details')
+			else:
+				pg._widget_right.show()
+				pg._layout_right.addWidget(self.details)
+				pg._widget_right
+
 		self.infoPanel = None
 
 		if config['page_type']=='Candidate':
