@@ -5,7 +5,12 @@ import qshot.api._base as api
 import qshot.sql.model as m
 import qshot.projectpaths.fix_paths as fix_paths
 
+from qshot.loggers import get_logname, register_logger
+_LOGNAME = get_logname(__file__)
+LOG = register_logger(_LOGNAME)
+
 def export_quicktime(self, rows):
+	LOG.info('export_quicktime')
 	import qshot.apps.export_movie.gui as export_movie_gui
 	cutlist = []
 	for row in rows:
@@ -83,7 +88,7 @@ def _validate_amount(entities, widget):
 	return True
 
 def open_sourcefile(entities, parentdir=False, widget=None):
-	#debug('')
+	LOG.info('open_sourcefile')
 	if not _validate_amount(entities, widget):
 		return
 
@@ -169,6 +174,7 @@ def open_sourcefile(entities, parentdir=False, widget=None):
 		f.startfile()
 
 def open_cachedir(entities, widget=None):
+	LOG.info('open_cachedir')
 	if not _validate_amount(entities, widget):
 		return
 	for ent in entities:
@@ -203,8 +209,6 @@ def retire(entities, widget=None):
 
 		if reply==QtGui.QMessageBox.No:
 			return False
-##		write.assetfile_remove_entries(self.selected)
-##		self.signal__reload_data.emit()
 
 	records = api.resolve('Assetfile', entities)
 	for rec in records:
@@ -215,14 +219,4 @@ def retire(entities, widget=None):
 		else:
 			rec.retired = True
 	rec.commit()
-	return [r.extract() for r in records]
-
-
-##def	set_value(rows, key, value):
-##	records = _resolve(rows)
-##	if key not in records[0].columns():
-##		raise KeyError('%s #85712'%key)
-##	for rec in records:
-##		setattr(rec, key, value)
-##	rec.commit()
-##	return [r.extract() for r in records]
+	return True

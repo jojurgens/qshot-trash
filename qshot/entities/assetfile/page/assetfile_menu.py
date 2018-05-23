@@ -6,7 +6,6 @@ import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
-import qshot.write as write
 import qshot.qt.spyder.icon_manager as ima
 import qshot.entities.assetfile.page.assetfile_types as assetfile_types
 import qshot.entities.assetfile.page.assetfile_actions as actions
@@ -28,8 +27,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		               lambda: self.showInNewWindow.emit(self.selectedEntities()),
 		               icon = ima.icon('newwindow'))
 
-		self.makeAction("Floaters (beta)",
-		                lambda x: showFloaters(self),
+		self.makeAction("Floaters (beta)", self.showFloaters,
 		                icon = qicons.icons.gallery_grey,
 		                enabled = filetype=='image')
 		super(ViewContextMenu, self).add_items_first()
@@ -52,7 +50,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			qth.makeAction(self.status_menu, status.name,
 				           lambda x, t=status: self.setValue('status', t),
 				           status.icon)
-        # ---------------------------------------------------------------------
+		# ---------------------------------------------------------------------
 
 		self.taskStatus_menu = TaskStatusMenu(self, self.first.sourcedata)
 		self.taskStatus_menu.signal_set_task_value.connect(
@@ -60,7 +58,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.taskStatus_menu.setTitle('Set Task Status')
 		self.taskStatus_menu.setIcon(qicons.shotgun.Task.getQIcon())
 		self.addMenu(self.taskStatus_menu)
-        # ---------------------------------------------------------------------
+		# ---------------------------------------------------------------------
 
 		self.step_menu = assetfile_types.GalleryStepMenu(self, entities)
 		self.step_menu.signal_entitymenu_changed.connect(
@@ -69,7 +67,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.step_menu.setTitle('Set Task Step')
 		self.step_menu.setIcon(qicons.shotgun.Task.getQIcon())
 		self.addMenu(self.step_menu)
-        # ---------------------------------------------------------------------
+		# ---------------------------------------------------------------------
 
 		self.type_menu = assetfile_types.TypeMenu(self,
 		                                    firstSelected['project']['code'])
@@ -79,7 +77,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.type_menu.setTitle('Set Type')
 		self.type_menu.setIcon(qicons.view.category.getQIcon())
 		self.addMenu(self.type_menu)
-        # ---------------------------------------------------------------------
+		# ---------------------------------------------------------------------
 		self.addSeparator()
 
 		if not all([x['format'] =='movie' for x in entities]):
@@ -116,13 +114,12 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		page = self.APP.page().page_type
 		callback = self.signal_set_dirty.emit
-		if firstSelected['show_in_project_gallery']:
+		if any([x['show_in_project_gallery'] for x in entities]):
 			self.makeAction("Remove From Project Gallery",
-				            lambda: self.add_remove_project_gallery(False),
-			                enabled=len(entities)==1)
+				            lambda: self.add_remove_project_gallery(False))
 		elif page != 'Overview':
 			self.makeAction("Add to Main Project Gallery",
-				            lambda: self.add_remove_project_gallery(False))
+				            lambda: self.add_remove_project_gallery(True))
 
 		self.makeAction("Remove from Qshot", self.retire)
 		self.addSeparator()
@@ -135,7 +132,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		if CONFIG.debug['show_menu_labels']:
 			self.makeAction('m-45789')
 
-	# make view emit its doubleClick signal, in order to run whichever command
+	# Make View emit its doubleClick signal, in order to run whichever command
 	# that action is mapped to.
 	# This should be moved to qgrid.menus.BaseMenu, but fix that later
 	sig_emitDoubleClicked = QtCore.pyqtSignal(object)
@@ -145,24 +142,20 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		index = self.parent().getSelectedIndexes('gallery ViewContextMenu _emit_doubleClicked')[0]
 		self.sig_emitDoubleClicked.emit(index)
 
-	def fixPaths(self):
+	def __fixPaths(self):
 		from qshot.gui.widgets.filepath_widgets import fixPaths_guiCommand
 		fixPaths_guiCommand(self, 'Assetfile', self.selectedEntities())
 
-	def setPreferenceValue(self, what, value):
-		self
-
 	def add_remove_project_gallery(self, state):
-		# Updating and/or reloading grid is crappy - user must reload the
-		# grid each time to see changes. Also, signal_set_dirty is broken.
-		# Not worth the hassle at this point
-		page = self.APP.page().page_type
 		entities = self.selectedEntities()
-		qshot.write.set_value(entities, 'show_in_project_gallery', state)
+		actions.set_value(entities, 'show_in_project_gallery', state)
 
-		if page=='Overview':
+		if self.APP.page().page_type=='Overview':
 			self.signal__reload_data.emit()
 		else:
+			self.signal_command.emit(C.MEDIAVIEWER_INJECT_VALUE, # this no workie
+			                         {'entities': entities,
+			                          'columnName': 'show_in_project_gallery'})
 			self.signal_set_dirty.emit({'page_type': 'Overview',
 			                            'projectname': entities[0]['projectname']})
 
@@ -179,7 +172,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def openCacheDir(self):
 		reload(actions)
 		actions.open_cachedir(widget=self,
-		                                entities=self.selectedEntities())
+		                      entities=self.selectedEntities())
+
 	def setValue(self, columnName, value):
 		reload(actions)
 		entities = actions.set_value(self.selectedEntities(), columnName, value)
@@ -194,11 +188,11 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		if result:
 			self.signal__reload_data.emit()
 
-def showFloaters(self):
-	entities = self.selectedEntities()
-	import qshot.entities.assetfile.page.gallery_viewer as gallery_viewer
-	gallery_viewer.showFloaters(self.APP.window, entities)
-	self.signal__reload_data.emit()
+	def showFloaters(self):
+		entities = self.selectedEntities()
+		import qshot.entities.assetfile.page.gallery_viewer as gallery_viewer
+		gallery_viewer.showFloaters(self.APP.window, entities)
+		self.signal__reload_data.emit()
 
 
 class TaskStatusMenu(QtGui.QMenu):
@@ -236,22 +230,3 @@ class TaskStatusMenu(QtGui.QMenu):
 		self.signal_set_task_value.emit({'step': step,
 		                                 'status': status,
 		                                 'entity': self._selected})
-
-def view(self):
-	debug('')
-	#self.__signal('%i/%i' % (index.row(),index.column()))
-	sourcedata = self.parent().CONTROLLER.getSourceData()
-	current_selection = self.first.sourcedata['path']
-
-	images, startAt = [], 0
-	for i, row in enumerate(sourcedata):
-		img = row['path']
-		if img==current_selection:
-			startAt = i
-		images.append(img)
-
-	import qshot.entities.assetfile.page.gallery_viewer as imageviewer
-	self.imageViewer = imageviewer.MainWindow(self, images, startAt,
-	                                          closeOnEscapePressed=True)
-	self.imageViewer.show()
-
