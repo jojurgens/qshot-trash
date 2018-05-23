@@ -2,6 +2,7 @@
 
 
 import os, sys
+import datetime as dt
 # ------------------------------------------------------------------------------
 # set sys.path
 import imp
@@ -69,7 +70,7 @@ TECHNIQUE = [
     ('Misc',         PROJECT_ICONS+'technique/misc.png'),
     ('Stop Motion',  PROJECT_ICONS+'technique/stop_motion.png')]
 
-YEAR = [(str(y), '') for y in range(1993,2017)]
+YEAR = [(str(y), '') for y in range(1993,dt.datetime.now().year+2)]
 YEAR.reverse()
 YEAR.append(('0', ''))
 
