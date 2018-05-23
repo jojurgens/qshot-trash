@@ -124,7 +124,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			self.makeAction("Add to Main Project Gallery",
 				            lambda: self.add_remove_project_gallery(False))
 
-		self.makeAction("Remove from Qshot", lambda x: remove_entry(self))
+		self.makeAction("Remove from Qshot", self.retire)
 		self.addSeparator()
 
 		from qshot.entities.assetfile.page.gallery_viewer import SettingsContextMenu # avoid circular
@@ -186,6 +186,11 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		actions.set_format(self.selectedEntities(), format)
 		self.signal__reload_data.emit()
 
+	def retire(self):
+		reload(actions)
+		result = actions.retire(self.selectedEntities(), self)
+		if result:
+			self.signal__reload_data.emit()
 
 def showFloaters(self):
 	entities = self.selectedEntities()
@@ -257,21 +262,6 @@ def get_db_entities_from_selection(self):
 	return entities
 
 
-def remove_entry(self):
-	debug('')
-	view = self.parent()
-	ids = [row.sourcedata['id'] for row in self.selected]
-	sss = ('','s')[len(ids)>1]
-	reply = QtGui.QMessageBox.question(view,
-	                                   'Remove %i file%s' % (len(ids), sss),
-		                        ('Do you want to remove the selected file%s from Qshot?\n'
-	                             'The original file%s will not be affected' % (sss, sss)),
-		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-		                        QtGui.QMessageBox.Yes)
-
-	if reply==QtGui.QMessageBox.Yes:
-		write.assetfile_remove_entries(self.selected)
-		self.signal__reload_data.emit()
 
 
 def saveAndUpdate(self, columnName, value):

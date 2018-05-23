@@ -194,8 +194,24 @@ def set_format(entities, format='imseq'):
 		r.format = format
 	m.Assetfile.commit()
 
-def assetfile_remove_entries(rows):
-	records = _resolve(rows)
+def retire(entities, widget=None):
+	LOG.info('remove_items')
+	ids = [ent['id'] for ent in entities]
+	sss = ('','s')[len(ids)>1]
+	if widget:
+		reply = QtGui.QMessageBox.question(widget,
+	                            'Remove %i file%s' % (len(ids), sss),
+		                        ('Do you want to remove the selected file%s from Qshot?\n'
+	                             'The original file%s will not be affected' % (sss, sss)),
+		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+		                        QtGui.QMessageBox.Yes)
+
+		if reply==QtGui.QMessageBox.No:
+			return False
+##		write.assetfile_remove_entries(self.selected)
+##		self.signal__reload_data.emit()
+
+	records = api.resolve('Assetfile', entities)
 	for rec in records:
 		if rec.show_in_project_gallery:
 			rec.show_in_project_gallery = False
