@@ -1,6 +1,6 @@
 import os
 from functools import partial
-from qshot import C
+from qshot import constants as c
 from qshot.qt import QtCore, QtGui
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
@@ -55,8 +55,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		# ---------------------------------------------------------------------
 
 		self.taskStatus_menu = TaskStatusMenu(self, self.first.sourcedata)
-		self.taskStatus_menu.signal_set_task_value.connect(
-		    lambda args: self.signal_command.emit('set_task_value', args))
+		self.taskStatus_menu.signal_viewerSetTaskStatus.connect(
+		    lambda args: self.signal_command.emit(c.GALLERY_SET_TASK_STATUS, args))
 		self.taskStatus_menu.setTitle('Set Task Status')
 		self.taskStatus_menu.setIcon(qicons.shotgun.Task.getQIcon())
 		self.addMenu(self.taskStatus_menu)
@@ -159,7 +159,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		if self.APP_HACK.page().page_type=='Overview':
 			self.signal__reload_data.emit()
 		else:
-			self.signal_command.emit(C.MEDIAVIEWER_INJECT_VALUE, # this no workie
+			self.signal_command.emit(c.MEDIAVIEWER_INJECT_VALUE, # this no workie
 			                         {'entities': entities,
 			                          'columnName': 'show_in_project_gallery'})
 			# This disappeared in 3.0
@@ -202,7 +202,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		reload(actions)
 		entities = actions.set_value(self.selectedEntities(), columnName, value)
 		if entities:
-			self.signal_command.emit(C.MEDIAVIEWER_INJECT_VALUE,
+			self.signal_command.emit(c.MEDIAVIEWER_INJECT_VALUE,
 			                         {'entities': entities,
 			                          'columnName': columnName})
 
@@ -220,7 +220,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 
 class TaskStatusMenu(QtGui.QMenu):
-	signal_set_task_value = QtCore.Signal(dict)
+	signal_viewerSetTaskStatus = QtCore.Signal(dict)
 
 	def __init__(self, parent, selected):
 		super(TaskStatusMenu, self).__init__(parent)
@@ -229,9 +229,9 @@ class TaskStatusMenu(QtGui.QMenu):
 
 	def showEvent(self, event):
 		#[self.removeAction(x) for x in self.actions()]
-		for c in self.subMenus:
-			if not qshot.qt.isdeleted(c):
-				c.deleteLater()
+		for x in self.subMenus:
+			if not qshot.qt.isdeleted(x):
+				x.deleteLater()
 		self.subMenus = []
 		ent = self._selected
 		steps = config_tasks.get_steps3(ent['link_type'], ent['projectname'])
@@ -251,6 +251,6 @@ class TaskStatusMenu(QtGui.QMenu):
 
 	def setStatus(self, step, status):
 		ent = self._selected
-		self.signal_set_task_value.emit({'step': step,
+		self.signal_viewerSetTaskStatus.emit({'step': step,
 		                                 'status': status,
 		                                 'entity': self._selected})
