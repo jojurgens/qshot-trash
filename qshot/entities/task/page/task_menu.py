@@ -171,54 +171,11 @@ class _TaskSummaryMenu_base(object):
 			self.form.f_due_date.setDisplayFormat(QtGui.QApplication.translate("Form", "MMM d, yyyy", None, QtGui.QApplication.UnicodeUTF8))
 
 		self.form.signal_set_task_multiple_values.connect(on_set_date)
-		#self.form.signal_set_task_multiple_values.connect(lambda x: self.close())
 
 		wac=QtGui.QWidgetAction(submenu)
 		wac.setDefaultWidget(self.form)
 		submenu.addAction(wac)
 		self.parent_menu.addSeparator()
-
-
-##	def add_header_icon(self):
-##		headerIcon = self.first.kolumnConfig.get('headerIcon')
-##		if headerIcon:
-##			step_icon = QtGui.QIcon(headerIcon)
-##			self.makeAction(self.step, icon=step_icon)
-##			self.addSeparator()
-
-
-##	def emit_signal(self, key, value, multiple=None):
-##		self.__debug('')
-##
-##		entities = []
-##		for item in self.selectedItems:
-##			if not item.isGroupingRow:
-##				ent = item.itemRowSourceData
-##				if '_tasks' in ent:
-##					tasks_by_step = dict((t['step'], t) for t in ent['_tasks'])
-##				else:
-##					tasks_by_step = {}
-##
-##				if self.step in tasks_by_step:
-##					entities.append(('Task', tasks_by_step[self.step]['id']))
-##				else:
-##					entities.append((ent['entity_type'], ent['id']))
-##
-##		args = {'entities':entities,
-##		        #'column': self.columnConfig,
-##		        'step': self.step,
-##		        'hello': '_TaskSummaryMenu_base.emit_signal() #484012',
-##		        'key': key,     # need this for backward comp with grid._injectTasksAfterSave?
-##		        'value': value, # need this for backward comp with grid._injectTasksAfterSave?
-##		        'values': {key: value}}
-##
-##		if multiple:
-##			#raise Exception('not tested')
-##			args['values'] = multiple
-##			self.parent_menu.signal_set_task_multiple_values.emit(args)
-##		else:
-##			self.parent_menu.signal_set_task_value.emit(args)
-
 
 	def emit_signal(self, column, value):
 		import qshot.gui.pages.entity_grid_save_refactor as gridsave

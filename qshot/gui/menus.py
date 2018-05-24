@@ -155,27 +155,9 @@ class ViewContextMenu(QtGui.QMenu):
 			import qshot.entities.asset.asset_actions as asset_actions
 			asset_actions._taskMenu_assetCommands(self)
 
-		def versiontext():
-			if 'version_latest' in data.keys():
-				return 'Version: %s - (%s old)' \
-				       % (data['version_latest']['code'], data['version_latest']['_html_summary_data']['age'])
-
-		thumbnailSubmenu = CONFIG2.thumbnails_always_submenu\
-		    and not QtGui.QApplication.keyboardModifiers() & Qt.ControlModifier
-		if self.first.kolumnConfig['datatype'] == 'filmstrip':
-##			try:
-##				self.addAction(versiontext())
-##				self.addSeparator()
-##			except:
-##				pass
 			self._addThumbnailMenu()
 			self.addSeparator()
 		elif 'ListView' in str(self.parent()):
-##			try:
-##				self.addAction(versiontext())
-##				self.addSeparator()
-##			except:
-##				pass
 			self._addThumbnailMenu()
 			self.addSeparator()
 
@@ -186,10 +168,6 @@ class ViewContextMenu(QtGui.QMenu):
 			self.setup_rv_actions()
 			self.addSeparator()
 
-##		self.makeAction("Copy Link",
-##	                    self.load_siblings,
-##	                    icon = qicons.icons.link)
-
 		self._addCopyMenu()
 		self._addSelectionMenu()
 
@@ -199,7 +177,6 @@ class ViewContextMenu(QtGui.QMenu):
 	        lambda: self.signal_command.emit('copyLink',
 		                                     {'entities': self.selectedEntities(),
 		                                      'secretArgument':2309309}))
-##		self.addAction(self.copyMenu._copyLinkAction)
 		self.addMenu(self.copyMenu)
 		self.copyMenu.setTitle('Copy')
 		self.copyMenu.setIcon(qicons.actions.paste.getQIcon())
@@ -399,44 +376,7 @@ class ViewContextMenu(QtGui.QMenu):
 		self.thumbnailMenu.setTitle('Thumbnails')
 		self.thumbnailMenu.signal_command.connect(self.signal_command)
 		self.thumbnailMenu.signal_thumbnail_command.connect(self.signal_thumbnail_command)
-		#subMenu = CONFIG2.thumbnails_always_submenu\
-		#    and not QtGui.QApplication.keyboardModifiers() & Qt.ControlModifier
-
 		self.addMenu(self.thumbnailMenu)
-
-
-
-
-
-##	def make_folder_action2(self, parent, name, key,
-##	                        path = '',
-##		                    open_parent = False,
-##		                    suffix = ' Folder',
-##		                    single_selection_only = True,
-##	                        missing = False,
-##		                    icon = qicons.filetype_folder_open):
-##		self.__debug('')
-##		if name == '':
-##			return parent.addSeparator()
-##
-##		elif single_selection_only and not self.single:
-##			path = ''
-##			enabled = False
-##
-##		elif not missing:
-##			path = path or self.projectpaths.get(key)
-##			enabled = path.exists()
-##		else:
-##			enabled = True
-##
-##		return makeAction(parent, '%s Folder' % name,
-##		                  callback = lambda: self.open_dir(path),
-##		                  icon = icon,
-##		                  enabled = enabled)
-
-
-
-
 
 	def makeAction(self, *args, **kwargs):
 		self.__debug('')
@@ -669,19 +609,6 @@ class ThumbnailMenu(QtGui.QMenu):
 
 
 
-		# 3.0
-		# items = parent.getItems()
-		# return [x.sourcedata for x in items]
-	def firstEntity(self):
-		if self.first:
-			return self.first.soucedata
-		return {}
-
-
-
-
-
-
 class ThumbnailMenu(QtGui.QMenu):
 	__debug = register_logger(_LOGNAME+'.ThumbnailMenu').debug
 	signal_command = QtCore.Signal(str, dict)
@@ -849,25 +776,6 @@ class ThumbnailMenu(QtGui.QMenu):
 			else:
 				os.startfile(pth)
 
-			"""3.0 deprecated?
-			if not pth:
-				# this is sent all the way up to mainWindow, which took forever, and it
-				# completely pointless, since grid already has a similar method
-				DADDY.signal_command.emit('popupMessage',
-				                          {'message': 'This entity has no thumbnail',
-				                           'timeout': 1000,
-				                           'point': self._mouseClickPosition})
-
-			elif not os.path.exists(pth):
-				DADDY.signal_command.emit('popupMessage',
-				                          {'message': 'Could not find thumbnail folder',
-				                           'timeout': 1000,
-				                           'point': self._mouseClickPosition})
-			else:
-				os.startfile(pth)
-			"""
-
-
 	def use_as_seqthumb(self, treeItem):
 		self.__debug('')
 		# MOVE THIS DAMN SHIT SOMEWEHERE!
@@ -923,26 +831,9 @@ class SelectionMenu(QtGui.QMenu):
 		else:
 			return [it.itemRowSourceData for it in self.parent().parent().getItems()]
 
-##	def showSelectedOnly(self, *x):
-##		shot_ids =  [s.sourcedata['id'] for s in self.parent().selected]
-##		sidebar = self.parentPage.daddy.sidebar
-##		sidebar.custom_search_checkbox.setVisible(True)
-##		sidebar.custom_search_checkbox.setText('Show Selected Only')
-##		sidebar.custom_search.setVisible(False)
-##		sidebar.custom_search.setText('id:%s' % ','.join(map(str,shot_ids)))
-##		sidebar.custom_search.show()
-##		sidebar.custom_search_checkbox.setChecked(True)
-##		sidebar.accordion_widget.setEnabled(False)
-##		sidebar._emit_filters_changed()
-
 	def selectAll(self, *x):
-		# 3.0:
 		views = self.parent().parent().CONTROLLER.viewManager
 		views.selectAll()
-		# 2.7:
-		##x = self.parent().parent().CONTROLLER
-		##x.viewManager.selectAll()
-
 
 	def selectOpposite(self, *x):
 		views = self.parent().parent().CONTROLLER.viewManager
@@ -1264,20 +1155,6 @@ class FolderMenu(QtGui.QMenu):
 				os.startfile(unicode(pth))
 		else:
 			daddy.showAppMessage('error', 'Oh darn', 'File/folder not found')
-
-
-##		def open_version_folder(*x):
-##			# whats this doing here? Appearantly, this is called from Version menu.
-##			# Same command in shotmemnu calls something else
-##			for s in self.selected:
-##				data = self.first.sourcedata
-##				#if data['entity_type'] == 'Version':
-##				path = Path(data['path_root'], data['path_base']).parent
-##				#else:
-##				# what the hell is this good for
-##				#path = self.first.sourcedata['parent']
-##				if path and path.exists():
-##					path.startfile()
 
 
 class ExportMenuController(QtCore.QObject):

@@ -30,18 +30,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def add_items(self):
 		self.__debug('')
-##		if self.first.columnConfig.code == 'assets':
-##			import qshot.gui.titsEditor as tits
-##			self.makeAction("Copy Assets",
-##				            lambda: tits.menu_copy_assets(self),
-##				            icon = qicons2.Icon(r"C:\qvisten_pipeline\qshot\qshot\ui\icons_gui\actions\copy.png"))
-##			self.makeAction("Paste Assets",
-##				            lambda: tits.menu_paste_assets(self),
-##				            icon = qicons2.Icon(r"C:\qvisten_pipeline\qshot\qshot\ui\icons_gui\actions\paste.png"))
-##			self.makeAction("Clear Assets",
-##				            lambda: tits.menu_clear_assets(self),
-##				            icon = qicons.actions.clear_small)
-##			self.addSeparator()
 		is_shot = self.first.sourcedata['entity_type']=='Shot' # not Cut or something - CutPage hack 38292
 		if is_shot:
 			self.makeAction("Load All Shots in Sequence",
@@ -208,23 +196,12 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 	    'default':         qicons.filetype_folder_open
 	}
 
-	"""
-
-	qth.makeAction(menu, 'Open Dragon Project Folder',
-	                lambda *x: open_takefolder(menu),
-	                qicons.apps.dragon_framefolder_16)
-
-	"""
 	def __init__(self, parent, projectpaths):
 		super(FolderMenu, self).__init__(parent)
 		self.setTitle('Folders')
 		self.setIcon(qicons2.filetype_folder_open.getQIcon())
 
-##		d = parent.first['sourcedata']
 		self.projectpaths = projectpaths
-##		self._ProjectPaths(d['projectname'],
-##		                                       d['seqname'], d['code'],
-##		                                       shotdir=d['path_root'])
 
 	def _open_shotfolder_action(self):
 		ff = self.make_folder_action3
@@ -407,13 +384,6 @@ class QuicktimeMenu(QtGui.QMenu):
 		return {
 		    'parent': self.parent(),
 		    'entities': self.selectedEntities()}
-
-##	def openfolder(self, filepath):
-##		# todo: pref for which app
-##		import subprocess
-##		command = (r'"C:\Program Files\VideoLAN\VLC\vlc.exe"'
-##		           r' --loop --no-video-title-show "%s"') % os.path.normpath(filepath)
-##		subprocess.Popen(command)
 
 
 class FolderButtonMenu(FolderMenu):

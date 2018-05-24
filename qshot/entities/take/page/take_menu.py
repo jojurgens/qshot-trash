@@ -72,18 +72,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				        icon = qicons2.actions.search,
 				        actionName = 'take_refresh_take_data')
 
-##		self.makeAction('Refresh Thumbnail',
-##				        self.refresh_thumbnails,
-##				        icon = qicons.gui.thumbnail_refresh)
-
 		self.makeAction('Check Conform',
 				        self.check_conform,
 				        icon = qicons.qshot.conform,
 				        actionName = 'take_check_conform')
-
-##		self.makeAction('Set as Main Take',
-##		                self.set_as_main_take,
-##		                icon = qicons.gui.checkbox_12_green)
 		self.addSeparator()
 
 		if TAKE_RESIZE:
@@ -121,49 +113,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 					   icon = qicons2.apps.qube_noise,
 					   actionName = 'take_submit_denoise_clip')
 
-
-##		self.makeAction('Submit Nuke Denoise',
-##				        lambda *x: self.submit_denoise(False),
-##				        icon = qicons2.apps.qube_noise,
-##				        actionName = 'take_submit_denoise')
-##
-##		menu = QtGui.QMenu('Submit Special Denoise', self)
-##		self.addAction(menu.menuAction())
-##
-##		if menu:
-##
-##			makeAction(menu, 'Submit Nuke 5k Denoise',
-##					   lambda *x: self.submit_denoise(five_k=True),
-##					   icon = qicons2.apps.qube_noise,
-##					   actionName = 'take_submit_denoise_5k')
-##			menu.addSeparator()
-##
-##			tpl = r"\\smfile01\feature\solan3\footage\templates\solan3_denoise_template_J_OPS_clip_v001.nk"
-##			makeAction(menu, 'Submit Nuke Denoise (clip)',
-##			           partial(self.submit_denoise, five_k=False, template=tpl),
-##					   icon = qicons2.apps.qube_noise,
-##					   actionName = 'take_submit_denoise_clip')
-##
-##			tpl = r"\\smfile01\feature\solan3\footage\templates\solan3_denoise_template_J_OPS_5k_clip_v001.nk"
-##			makeAction(menu, 'Submit Nuke 5k Denoise (clip)',
-##			           partial(self.submit_denoise, five_k=True, template=tpl),
-##					   icon = qicons2.apps.qube_noise,
-##					   actionName = 'take_submit_denoise_clip')
-
-			# Submit rotated denoise. This died at some point
-			##menu.addSeparator()
-	##
-			##makeAction(menu, 'Submit Nuke Denoise - Rotate 90',
-			##	       lambda *x: self.submit_denoise(five_k=False, rotate=90),
-			##	       icon = qicons2.apps.qube_noise,
-			##           actionName = 'take_submit_denoise')
-	##
-			##makeAction(menu, 'Submit Nuke 5k Denoise - Rotate 90',
-			##	       lambda *x: self.submit_denoise(five_k=True, rotate=90),
-			##	       icon = qicons2.apps.qube_noise,
-			##           actionName = 'take_submit_denoise_5k')
-	##
-
 		if TAKE_RESIZE:
 			self.makeAction('Compare Resize/Denoise',
 						    self.rv_compare,
@@ -175,9 +124,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				        icon = qicons.actions.move_files,
 				        actionName = 'take_copy_take')
 
-		# BeyondCompare
-##		if 'qshot-dev' in __file__:
-##			tip += '\n\nself.beyond_compare > qshot.sm.footage.move_takes.beyond_compare()'
 		self.makeAction('Compare Local/Server',
 				        self.beyond_compare,
 				        icon = qicons.apps.beyond_compare,
@@ -189,34 +135,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				        actionName = 'take_import')
 		self.addSeparator()
 
-
-		#import qshot.entities.shot.page.shot_actions as shot_actions
-		#shot_actions.solan_search_for_comp_versions(self)
-
 	# moved in 3.0 - but screw that and do it over again
 	def submit_denoise(self, five_k=False, force=False, template=''):
 		takes = [slected.sourcedata for slected in self.selected]
 		take_actions.submit_denoise_guicommand(self, takes, five_k, force, template)
-		#result, errors = take_actions.submit_denoise(takes, five_k, force)
-		#text = ''
-		#if errors:
-		#	text = (errors + '\n\n' + result) if result else errors
-		#	if '*9898*/*/*/*/The footage has not been copied to the server' in text:
-		#		QtGui.QMessageBox.warning(self, 'Submit Denoise', text,
-		#		                          QtGui.QMessageBox.Ok)
-		#	else:
-		#		msg = ("\n\nDo you still want to submit the job? Please be very "
-		#		       "careful if you do this - this can easily cause all kinds of grief.")
-		#		reply = QtGui.QMessageBox.question(self,
-		#			                               'Error',
-		#			                               errors + msg,
-		#			                               QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-		#			                               QtGui.QMessageBox.Yes)
-		#		if reply == QtGui.QMessageBox.Yes:
-		#			self.submit_denoise(five_k, True)
-		#elif result:
-		#	QtGui.QMessageBox.information(self, 'Submit Denoise', result,
-		#				                  QtGui.QMessageBox.Ok)
 
 	if TAKE_RESIZE:
 		def rv_compare(self, *x):
@@ -355,26 +277,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 								 "to override this"),
 								result_dict['filecount_unchanged']))
 
-
-##			if result_dict['missing_folder']:
-##				message_changed = ('Could not find folder for %i takeSSS'
-##				                   % (len(result_dict['updated'])))
-##			if result_dict['no_files_found']:
-##				message_changed = ('Found %i empty take folders'
-##				                   % (len(result_dict['updated'])))
-##
-##			not_found = [x for x in results if x.get('reason') == 'no_files_found']
-##			unchanged = [x for x in results if x.get('reason') == 'filecount_unchanged']
-##			changed   = [x for x in results if
-##			             x.get('reason') not in ('no_files_found', 'filecount_unchanged')]
-##			message_changed, message_unchanged, message_unchanged = '', '', ''
-##			if result_dict.get('updated'):
-##				message_changed = 'Refreshed %i takes' % (len(changed))
-##			if unchanged:
-##				message_unchanged = \
-##				    ("File count on %i takes hasn't changed, so skipped updating.\n"
-##				     "Use 'Force Refresh Take' to refresh these takes anyway") % len(unchanged)
-
 			message = '\n\n'.join(messages).strip()
 			QtGui.QMessageBox.information(self.parent(), 'Scan Takes', message,
 						                  QtGui.QMessageBox.Ok)
@@ -382,61 +284,14 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		if errors:
 			raise type(err), err, sys.exc_info()[2]
 
-	# 3.0 version
-	"""
-	def scan_scene(self, refresh_thumbnail):
-		import qshot.sm.footage.scan_plate_footage as scan
-		errors = []
-		for t in self.selected:
-			try:
-				take, changed = scan.scan_takedir(row.sourcedata,
-					                              refresh_thumbnail=False)
-				if changed:
-					results[take.code] = changed
-				self.signal__reload_data.emit()
-			except Exception as err:
-				errors.append((t.sourcedata['code'], unicode(err)))
-
-		if errors:
-			error_text = '\n\n'.join(['<b>%s</b><br>%s' % (x[0], repr(x[1]))
-			                          for x in errors])
-			QtGui.QMessageBox.critical(self.parent(),
-			                              'Scan Takes Error',
-			                              'Errors occurred:<br><br>'+error_text,
-							  QtGui.QMessageBox.Ok)
-		if results:
-			text = []
-			for t, lines in results.items():
-				text.append(t)
-				text.append('\n'.join(lines))
-			QtGui.QMessageBox.information(self, 'Refreshed %i Takes' % len(results),
-			                              '\n'.join(text),
-			                              QtGui.QMessageBox.Ok)
-		else:
-			QtGui.QMessageBox.information(self, 'Refreshed Takes',
-			                              'No Changes',
-			                              QtGui.QMessageBox.Ok)
-
-		if errors:
-			raise type(err), err, sys.exc_info()[2]
-	"""
-
-##	def refresh_thumbnails(self, *x):
-##		import qshot.programs.dragon.scan_scene as scan
-##		for t in self.selected:
-##			scan.scan_takedir(t.sourcedata, refresh_thumbnail=True)
-##			self.signal__reload_data.emit()
-
 	def check_conform(self):
 		take_actions.check_conform(self.parent(), self.selectedEntities())
-
 
 	def after_save_callback_hack(self, grid, data, **kwargs):
 		self
 
 	def set_as_main_take(self, *x):
 		self.emit_save('main', True, after_save_NEW_callback=self.after_save_callback_hack)
-
 
 	def move_to_server(self, *x):
 		shotnames = set([x['shotname'] for x in self.selectedEntities()])
