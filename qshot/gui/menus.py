@@ -595,7 +595,7 @@ class ThumbnailMenu(QtGui.QMenu):
 		self.addSeparator()
 
 		makeAction(self, 'Screengrab to Thumbnail',
-		           lambda x: signal_command.emit('thumbnail_screengrab', first.sourcedata),
+		           lambda x: signal_command.emit(c.THUMBNAIL_SCREENGRAB, first.sourcedata),
 		           r"C:\qvisten_pipeline\qshot-dev\qshot\qt\tank\resources\camera.png")
 
 
@@ -783,11 +783,11 @@ class ThumbnailMenu(QtGui.QMenu):
 			self.addSeparator()
 
 			makeAction(self, 'Screengrab to Thumbnail',
-				       lambda x: self.DADDY.signal_command.emit('thumbnail_screengrab', {}),
+				       lambda x: self.DADDY.signal_command.emit(c.THUMBNAIL_SCREENGRAB, {}),
 			           icon = qicons.film.camera_negative.QIcon,)
 
 			makeAction(self, 'Paste Image as Thumbnail',
-				       lambda x: self.DADDY.signal_command.emit('pasteImage', {}),
+				       lambda x: self.DADDY.signal_command.emit(c.PASTE_IMAGE, {}),
 			           icon = ima.icon2('fa.paste'))
 			self.addSeparator()
 
@@ -1349,7 +1349,7 @@ class ExportMenuController(QtCore.QObject):
 
 	def exportExcel(self):
 		self.signal_command.emit('export_excel', {})#{'headers': headers, 'data': data})
-		self.showPopupMessage(' Exported Excel file to C:/qvisten_pipeline ')
+		self.showPopupMessage(' Exported Excel file to c:/qvisten_pipeline ')
 
 
 	def exportAnnotatedThumbnails(self):

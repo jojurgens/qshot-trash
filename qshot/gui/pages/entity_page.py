@@ -1234,7 +1234,7 @@ class EntityPage(object):
 			import qshot.entities.shot.page.shot_actions as ac
 			ac.on_take_created(self, args['take'])
 
-		elif what in ('thumbnail_screengrab', 'gallery_screengrab', 'pasteImage'):
+		elif what in (c.THUMBNAIL_SCREENGRAB, c.GALLERY_SCREENGRAB, c.PASTE_IMAGE):
 			self.addImage(what, **args)
 
 
@@ -1288,20 +1288,29 @@ class EntityPage(object):
 
 	def addImage(self, operation, paths=None): # perhaps move to app
 		self._log.info(u"EntityPage.addImage(what='%s', paths=%s)" % (operation, operation))
-		selected = self.view2().getSelected() or [None]
-
-		if operation in ('thumbnail_screengrab', ):
+		selected = self.pageGrid.view3().getSelected() or [None] ## self.selectedEntities()
+		if operation in (c.THUMBNAIL_SCREENGRAB, c.GALLERY_SCREENGRAB):
 			import qshot.qt.tank.screen_grab as tankthumb
-			dlg = tankthumb.ScreenGrabDialog(self.widget, restrict_16_9=False)
-			dlg.grabbedImages.connect(
-			    lambda x: self._command_delegator('gallery_screengrab', {'paths': x}))
+			# hack alert!
+			#if self.page_type in ('Shot','Sequence','Version','Project'):
+				# thumbnailRatio
+			if str(self.config_page.gridConfig.get('thumbnailRatio',0)).startswith('1.7'):
+				ratio = '16:9'
+			else:
+				ratio = '1:1'
+			dlg = tankthumb.ScreenGrabDialog(self.widget, aspectRatio=ratio)
+			#dlg.grabbedImages.connect(
+			#    lambda x: self._command_delegator('gallery_screengrab', {'paths': x}))
+			def callback(sel, images):
+				self._on_received_drop(None, sel, images[-1])
+			dlg.grabbedImages.connect(lambda images, sel=selected[0]: callback(sel, images))
 			dlg.capture()
 			dlg.exec_()
 
-		elif operation in ('gallery_screengrab',):
+		elif operation in ('addImage-dragDrophack',):# DEPRECATE!
 			self._on_received_drop(None, selected[0], paths)
 
-		elif operation=='pasteImage':
+		elif operation==c.PASTE_IMAGE:
 			paths = []
 			mimedata = QtGui.QApplication.clipboard().mimeData()
 			if mimedata.hasImage():
