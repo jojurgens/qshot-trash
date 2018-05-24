@@ -245,7 +245,7 @@ class DisplayData(QtCore.QObject):
 
 		if newRows:
 			if not insertNew:
-				raise Exception('Found no matching rows to update')
+				raise qshot.ArgumentError('Found no matching rows to update - try passing `insertNew=True` if you intend to do that')
 			else:
 				self.addRows(newRows)
 		return newRows, existingRows
