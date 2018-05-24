@@ -70,7 +70,7 @@ if 1:
 		if self.detailsTabActive():#
 			if not thisSuckerIsCalledByDetailsTab:
 				# 3i93jd QuickScrub
-				import qshot.gui.pages.details_scratch as details_scratch
+				import qshot.sm.gui.shotform_scratch as details_scratch
 				details_scratch._after_grid_selection_changed(self, view, rows)
 				return
 
@@ -90,14 +90,10 @@ if 1:
 			else:
 				sourcedata = rows[0]
 
-		if self.note_widget and self.note_widget.width() > 10:
-			self._loadManager.loadNotes(sourcedata)
+		self._loadManager.loadRightPane(sourcedata)
 
 		if self.page_type == 'Cut' and self.cutInfoPanel.isVisible():
 			self._loadManager.loadCutInfo(sourcedata)
-
-		if self.movie_view and self.movie_view.isVisible():
-			self._loadManager.loadMoviePanel(sourcedata)
 
 
 	def _on_received_drop(self, view, cell, dropped): # anchor

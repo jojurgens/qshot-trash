@@ -1100,6 +1100,12 @@ class ComboDelegate(BaseDelegate):
 		self.allow_custom = allow_custom
 		self.whatsThisThing = whatsThisThing
 
+	def setModelData(self, editor, model, index, value=qshot.NULL):
+		# some double-call bug, deal w it later
+		if value==qshot.NULL:
+			return
+		BaseDelegate.setModelData(self, editor, model, index, value)
+
 	def createEditor(self, parent, option, index):
 		import qshot.qt.widgets.completer as cmpl
 		self.eeditor = combo = _Combo(parent)
@@ -1124,7 +1130,7 @@ class ComboDelegate(BaseDelegate):
 		combo.show()
 
 		combo.comboChanged.connect(
-		    lambda v: self.setModelData(self, index,self.parent().model(), value))
+		    lambda v: self.setModelData(self, index.model(), index, v))
 		self._editorShowing = True
 
 		# Once the user clicks on a different cell, the view will know that
@@ -1175,9 +1181,8 @@ class _Combo(QtGui.QComboBox):
 		# Editing the combo causes instant crashing. Just have to fix later
 		self.setEditable(True)
 		self.lineEdit().setAlignment(Qt.AlignLeft|Qt.AlignTop)
-
 		self.currentIndexChanged.connect(lambda *x: self.close())
-		self._value = ''
+
 		self.setStyleSheet("""
 	    QComboBox  {
 	        border: 1px solid transparent;
@@ -1233,7 +1238,6 @@ class _Combo(QtGui.QComboBox):
 			return True
 		else:
 			return super(_Combo, self).event(event)
-
 
 ##tm = time.time()
 ##import qshot.qt.projexui.xmultitagedit as xmultitagedit

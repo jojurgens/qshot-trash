@@ -851,7 +851,7 @@ class Ui_MainWindow(object):
 		self.actionPaste_Data.setText(_translate("MainWindow", "Paste Data", None))
 
 from qshot.gui.widgets.statusWidgets import StatusCombo
-from qshot.gui.pages.details_widgets import ComboBox, CompletionTextEdit
+from qshot.sm.gui.shotform_widgets import ComboBox, CompletionTextEdit
 from qshot.thumbnail.widgets import FilmStripButton
 import qshot.ui.icons.qrc
 

@@ -2,8 +2,7 @@ import time, sys, os, socket, types
 #import qshot.config
 import qshot
 import qshot.config as CONFIG
-LOG_HACK_2017 = os.getenv('QSHOT_LOGGING','') == '1'
-LOGGING = qshot.LOG_TO_FILE or LOG_HACK_2017 or qshot.USERNAME=='jo'
+LOGGING = qshot.LOG_TO_FILE or os.getenv('QSHOT_LOGGING','') == '1' or 'logging' in sys.argv
 
 LOCALS = False
 LOG_TO_STDOUT = False
@@ -18,13 +17,12 @@ _LEVELS = {
     'CRITICAL': logging.CRITICAL, # 50
     'ERROR':    logging.ERROR, # 40
     'WARNING':  logging.WARNING, # 30
+    'IMPORTANT':logging.INFO + 5, # 25
     'INFO':     logging.INFO, # 20
-    'IMPORTANT':logging.INFO + 5, # 15
     'DEBUG':    logging.DEBUG, # 10
     'NAG':      5,
-    'NAG2':     4
-    }
-LOGLEVEL = _LEVELS['DEBUG']
+    'NAG2':     4}
+LOGLEVEL = _LEVELS['NAG2']
 
 CUSTOM_LEVELS = {'debugv': 9,
                  'nag': 8,
@@ -229,11 +227,6 @@ def Logger__log(self, level, msg, args, exc_info=None, extra=None):
 				msg = '%s - %s' % (prefix, str(msg))
 			except:
 				msg = 'LOGGING ERROR'
-	if LOG_HACK_2017:# and level=='info':
-		try:
-			print msg
-		except:
-			pass
 
 	record = self.makeRecord(self.name, level, fn, lno, msg, args, exc_info, func, extra)
 	if LOCALS:

@@ -496,12 +496,13 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 
 			margin_left += pixmap.rect().width() + 10
 
-		painter.drawText(rect.x() + 2 + margin_left,
-	                     rect.y() + 2,
-	                     rect.width() - 4 - (margin_left + margin_right),
-	                     height - 4, # not -10, because the row might not be high enough for this
-	                     vertical_align | horizontal_align,
-	                     text)
+		paintRect = QtCore.QRect(rect.x() + 2 + margin_left,
+		                         rect.y() + 2,
+		                         rect.width() - 4 - (margin_left + margin_right),
+		                         height - 4)
+		painter.setClipRect(paintRect)
+		painter.drawText(paintRect, vertical_align | horizontal_align, text)
+
 		painter.restore()
 		if TIMING:
 			TIMING['BaseDelegate.paintText'][0] += 1
@@ -517,12 +518,9 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		fontColor, backgroundColor = self.getColors(painter, option, index, data,
 		                                            alternatingRowColors, hover)
 
-##		r = option.rect # godamn rectum
-##		fuck = 1
-##		rect = QtCore.QRect(r.x()-fuck, r.y()-fuck, r.width()-fuck, r.height()-fuck)
-
 		painter.fillRect(option.rect, backgroundColor)
 		self.drawGrid(painter, option, index, drawTopGridLine)
+
 
 	def getColors(self, painter, option, index, data=None,
 	              alternatingRowColors = True,
@@ -645,6 +643,9 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 					'rowHover':        color.hsvChange(0, 15, -10)
 				})
 
+		elif 'customGridColors' in data._columnConfig:
+			if data._columnConfig['customGridColors']['id'] not in self._CACHED_COLORS:
+				self._CACHED_COLORS.update(data._columnConfig['customGridColors'])
 
 		if columnCode in ('xsheet_created','audio_created')\
 		   and data.value and data.value > dt.date(2015, 3, 1):

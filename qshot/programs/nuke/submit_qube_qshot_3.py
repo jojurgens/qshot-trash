@@ -167,7 +167,7 @@ def debug(x):
 """
 Nuke jobs also submitted from
 
-C:\qvisten_pipeline\qshot\qshot\apps\sm_nuke\submit_qube.py
+C:\qvisten_pipeline\qshot-dev\qshot\sm\denoise.py
 """
 def submit(nukefile = '',
            name = '',

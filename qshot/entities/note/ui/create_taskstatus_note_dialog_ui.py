@@ -101,8 +101,7 @@ class Ui_Dialog(object):
 		Dialog.setWindowTitle(_translate("Dialog", "Dialog", None))
 		self.title.setText(_translate("Dialog", "Create Task Status Note", None))
 		self.label_entity_code.setText(_translate("Dialog", "q001.0_s001.0 render", None))
-		self.label.setText(_translate("Dialog", "Please write a quick explanation of why\n"
-"this task was rejected.", None))
+		self.label.setText(_translate("Dialog", "Please write a quick explanation of why this task \nwas set to TechCheck, Rejected or Stopped.", None))
 		self.f_subject.setText(_translate("Dialog", "Rejected", None))
 		self.f_subject.setPlaceholderText(_translate("Dialog", "Subject", None))
 		self.type_todo.setText(_translate("Dialog", "To Do", None))

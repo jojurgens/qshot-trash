@@ -6,10 +6,13 @@ __all__ = [ 'AssetfileTab' , 'EntityTab' , 'EntityTabWidget' , 'ExploreTab' ,
             'ProjectUsersTab' , 'Qt' , 'SeqTab_Linked_Assets' , 'ShotCardTab' , 'TabBar' ,
             'TearOffableTabWidget' , 'TornOffPanelWindow' ]
 
-import os, time, warnings
 # ------------------------------------------------------------------------------
 # set sys.path
 import imp
+import os
+import time
+import warnings
+
 x = os.path.dirname(__file__)
 while os.path.basename(x) != 'qshot':
 	x = os.path.dirname(x)
@@ -26,10 +29,8 @@ import qshot.qt.widgets.stateful
 import qshot.loggers
 import qshot.loggers as loggers
 from qshot import Path
-from qshot.configg.gui import look
 from qshot.gui.widgets import FlatHoverButt
 import qshot.config as CONFIG
-import qshot.configg.gui as config_gui
 import qshot.config.projects as config_projects
 from qshot.configg.gui import scheme
 
@@ -188,9 +189,11 @@ class TearOffableTabWidget(qshot.qt.widgets.stateful.StatefulTabWidget):
 
 
 class EntityTabWidget(TearOffableTabWidget):
-	__debug = loggers.register_logger(_LOGNAME+'.EntityTabWidget').debug
-	__info  = loggers.register_logger(_LOGNAME+'.EntityTabWidget').info
-	__critical  = loggers.register_logger(_LOGNAME+'.EntityTabWidget').critical
+	__log = loggers.register_logger(_LOGNAME+'.EntityTabWidget')
+	__debug = __log.debug
+	__info  = __log.info
+
+	signal_subTabSelectionChanged = QtCore.Signal(object, object, object, list)
 
 	def __init__(self, parent, SUBTAB_ARGS, HACK_SHIT_daddy_Page=None,
 	             MEGA=None):
@@ -231,12 +234,14 @@ class EntityTabWidget(TearOffableTabWidget):
 
 		tm = time.time()
 		self.build_tabs(page_type)
+		for tab in self.tabs.values():
+			if hasattr(tab, 'signal_subTabSelectionChanged'):
+				tab.signal_subTabSelectionChanged.connect(self.signal_subTabSelectionChanged)
+
 		if CONFIG.debug['print_build_timing']:
 			print '    BUILD EntityTabWidget 1: %s sec' % round(time.time()-tm, 3)
 
 		# preselect tabs
-		if page_type == 'Project':
-			self.setCurrentIndex(1)
 		if page_type == 'Project':
 			self.setCurrentIndex(1)
 		try:
@@ -253,18 +258,24 @@ class EntityTabWidget(TearOffableTabWidget):
 
 	def build_tabs(self, page_type):
 		# todo: only import/load entity tabs when tab first shown
+		tm = time.time()
 		ADD_TAB = self.addTab
 		projectname = self.config_page['projectname']
 		SOLAN = self.config_page['projectname'] == 'solan2'
 
 		if page_type in ('Project', 'Asset', 'Sequence', 'Shot', 'Task', 'Take',
 		                 'Assetfile', 'Movie', 'Version'):
-			tm = time.time()
 			self.tabs['Explore'] = ExploreTab(self, self.config_page)#, app_id, config_global)
 			self.addTab(self.tabs['Explore'],
 						qicons.filetypes.folders.folder_grey.getQIcon(),
 						"File Browser")
-			self.__critical('LOAD EXPLORER: %s seconds' % round(time.time()-tm, 4))
+
+		tmm = time.time()-tm
+		msg = 'LOAD EXPLORER: %s sec' % round(tmm, 3)
+		if tmm > 1: self.__log.warn(msg)
+		elif tmm > 0.5: self.__log.important(msg)
+		elif tmm > 0.1: self.__log.info(msg)
+		else: self.__log.debug(msg)
 
 		# Shot > Take/Shotcards
 		# add takes last, easy to confuse with versions
@@ -318,7 +329,7 @@ class EntityTabWidget(TearOffableTabWidget):
 			ADD_TAB(self.tabs['Shot'], qicons2.shotgun.Shot.getQIcon(), 'Shots')
 
 		# Misc > Gallery
-		if page_type in ('Project', 'Asset', 'Sequence', 'Task', 'Shot', 'Assetfile')\
+		if page_type in ('Project', 'Asset', 'Sequence', 'Task', 'Shot', 'Assetfile', 'Candidate')\
 		   or page_type=='Take' and self.config_page['projectname']=='knerten4':
 			if page_type=='Shot' and SOLAN:
 				pass
@@ -990,7 +1001,8 @@ class Linked_Asset_to_Shots_Tab(EntityTab):
 	def __init__(self, parent, config_page):
 		self.__debug('')
 		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/Linked_Asset_to_Shots_Tab'
-		super(Linked_Asset_to_Shots_Tab, self).__init__(parent, 'Shot', config_page)
+		super(Linked_Asset_to_Shots_Tab, self).__init__(parent, 'Shot', config_page,
+		                                                defaultGrouping='projectname')
 
 
 	def load(self, data):
@@ -1010,10 +1022,11 @@ WHERE `Asset`.retired = 0
 
 
 
-SHOW_SUBPANEL = False
+SHOW_SUBPANEL = True
 class LinkedVersionsTab(EntityTab):
 	_widget_namex = 'Version'
 	__debug = loggers.register_logger(_LOGNAME+'.LinkedVersionsTab').debug
+	signal_subTabSelectionChanged = QtCore.Signal(object, object, object, list)
 
 	def __init__(self, parent, config_page):
 		self.__debug('')
@@ -1036,6 +1049,8 @@ class LinkedVersionsTab(EntityTab):
 	def build(self):
 		super(LinkedVersionsTab, self).build()
 		self.content.toolBar.signal_toolbar_step_selected.connect(self._on_steps_changed)
+		self.content.widget.signal_after_view_selection_changed_DATA\
+		    .connect(lambda *x: self.signal_subTabSelectionChanged.emit(self, *x))
 
 	def _on_steps_changed(self, steps):
 		if hasattr(self.content, 'SUBTAB_PARENT_ENTITIES_HACK'):
@@ -1147,11 +1162,15 @@ class TabBar(QtGui.QTabBar):
 
 class AssetfileTab(EntityTab):
 	_widget_namex = 'Assetfile'
+	signal_subTabSelectionChanged = QtCore.Signal(object, object, object, list)
 
 	def __init__(self, parent, config_page, link_type):
 		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/AssetfileTab'
 		super(AssetfileTab, self).__init__(parent, 'Assetfile', config_page)
 		self.content.link_type = link_type # hack hack hack
+
+		self.content.widget.signal_after_view_selection_changed_DATA\
+		    .connect(lambda *x: self.signal_subTabSelectionChanged.emit(self, *x))
 		#self.setAcceptDrops(True)
 
 	def load(self, data):
@@ -1378,7 +1397,7 @@ class ExploreTab(qshot.qt.widgets.stateful.StatefulFrame):
 		layout.setMargin(0)
 		self.setLayout(layout)
 
-		from qshot.gui.explorer_widget import ExplorerWidget
+		from qshot.gui.explorer.explorer_widget import ExplorerWidget
 		self.content = ExplorerWidget(self, SUBTAB_ARGS=SUBTAB_ARGS,
 		                              objectName = self._WIDGETNAMEX+'/ExplorerWidget')
 		layout.addWidget(self.content)
@@ -1396,8 +1415,6 @@ class ProjectUsersTab(QtGui.QWidget):
 		kwargs = {'projectname': projectname,
 				  'app_id': app_id,
 				  'config_global': config_global}
-
-		from qshot.entities.user.page.user_page import Page
 
 		# build the BASIC version of the user page. This is so hacky that it hurts
 		self.content = ProjectUserTabGui(self, **kwargs)
@@ -1455,6 +1472,7 @@ class ProjectFileSizes(QtGui.QWidget):
 			self.webView.setUrl(QtCore.QUrl('file:///'+report+'/report_qshot.html'))
 		else:
 			self.clear()
+
 
 if __name__=='__main__':
 	from qshot.qt.darkscheme import applyScheme

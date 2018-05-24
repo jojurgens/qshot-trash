@@ -2,8 +2,7 @@
 import os, time, sys
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
-from qshot.qt import icons as qicons
-import qshot.icons2 as qicons2
+import qshot.icons2 as qicons
 from qshot.lib.qpath import Path
 import qshot.sql.helpers as sqh
 import qshot.qt.qthelpers as qth
@@ -186,7 +185,7 @@ class ConfigMenu(QtGui.QMenu):
 ##		if 'qshot-dev' in __file__:
 ##			qth.makeAction(self, 'Show Shell',
 ##				           lambda: self.APP.execute_command('show_shell'),
-##			               qicons2.icons.command_prompt_16)
+##			               qicons.icons.command_prompt_16)
 ##
 ##			qth.makeAction(self, 'Show Log Window',
 ##			               lambda: self.APP.execute_command('show_logwindow'),
@@ -200,7 +199,7 @@ class ConfigMenu(QtGui.QMenu):
 ##				sys.path.insert(1, qshot.ROOT_EXTERNAL+'/spyderlib-py26')
 ##			qth.makeAction(self, 'Api Docs...',
 ##			               lambda *x: os.startfile(r'"%s/spyderlib-py26/spyderlib/widgets/pydocgui.pyw"' % qshot.ROOT_EXTERNAL),
-##			               qicons2.icons.kukmerke)
+##			               qicons.icons.kukmerke)
 ##
 ##			self.addSeparator()
 
@@ -221,7 +220,7 @@ class ConfigMenu(QtGui.QMenu):
 		history = QtGui.QMenu(self)
 		history.setTitle('History')
 		history.setTearOffEnabled(True)
-		for prj in ('kutoppen','solan3'): # dbconfig
+		for prj in ('kutoppen','solan3','sabeltann','pode'): # dbconfig
 			qth.makeAction(history, '%s Task History' % prj.capitalize(),
 				           lambda x, p=prj: self.signal_show_task_history.emit(p))
 			qth.makeAction(history, '%s Editorial History' % prj.capitalize(),
@@ -278,7 +277,7 @@ class ConfigMenu(QtGui.QMenu):
 		qth.makeAction(self,
 				    'Save Settings',
 				    lambda *x: self._emit_save_settings(),
-				    qicons2.actions.save)
+				    qicons.actions.save)
 
 		self.addSeparator()
 
@@ -398,7 +397,7 @@ class DebugMenu(QtGui.QMenu):
 
 		qth.makeAction(submenu, 'Api Docs...',
 	                   lambda *x: os.startfile(r'"C:\qvisten_pipeline\qshot\external\spyderlib-py26\spyderlib\widgets\pydocgui.pyw"'),
-	                   qicons2.icons.kukmerke)
+	                   qicons.icons.kukmerke)
 
 
 		submenu.addSeparator()
@@ -437,6 +436,10 @@ class DebugMenu(QtGui.QMenu):
 		               lambda *x: self.addWidgetToolTips(),
 		               qicons.icons.info_12)
 
+		qth.makeAction(submenu, 'Find Widget by Address',
+		               lambda *x: qth.findByAddress(self.APP.window),
+		               qicons.icons.info_12)
+
 ##		qth.makeAction(submenu, 'Find Widget bny Address',
 ##		               lambda *x: self.findByAddress(),
 ##		               qicons.icons.info_12)
@@ -452,11 +455,21 @@ class DebugMenu(QtGui.QMenu):
 		qth.makeAction(submenu, 'Resize 1920x1160',
 		               lambda x: parent.resize_window(1920, 1160))
 
+# old command used for debugging db reconnecting
+##			def dbErrorCommand():
+##				from qshot.sql.model import Shot
+##				shot = Shot(code=[1,2,3])
+##				shot.add_to_session()
+##				shot.commit(auto_reconnect=False)
+##
+##			reconnect = button(qicons.actions.link_break.QIcon,
+##				               'Reconnect to Database', dbErrorCommand)
+##			buttonLayout.addWidget(reconnect)
 
 		def angelsQuickFix():
-			import qshot.gui.pages.details_scratch
-			reload(qshot.gui.pages.details_scratch)
-			self.x = qshot.gui.pages.details_scratch.AngelsQuickFix(parent.mainWindow())
+			import qshot.sm.gui.shotform_scratch
+			reload(qshot.sm.gui.shotform_scratch)
+			self.x = qshot.sm.gui.shotform_scratch.AngelsQuickFix(parent.mainWindow())
 
 		qth.makeAction(submenu, "Angel's WidthFix",
 	                   lambda x: angelsQuickFix())
@@ -475,7 +488,7 @@ class DebugMenu(QtGui.QMenu):
 		raise OverflowError('Oh my GODD3!')
 
 	def reportException(self):
-		self.APP.report_exception((qshot.DebugError, 'test exception'))
+		self.APP.report_exception(qshot.DebugError, 'Faen!')
 
 	def showStackTrace(self):
 		try:
@@ -490,6 +503,7 @@ class DebugMenu(QtGui.QMenu):
 		self._log.debug('debug')
 		self._log.info('info')
 		self._log.important('important')
+		self._log
 		self._log.warn('warn')
 		self._log.error('error')
 		self._log.critical('critical')
@@ -645,7 +659,7 @@ def showTextDialog(parent, text, width=600, height=300):
 		def __init__(self, parent):
 			super(AboutDialog, self).__init__(parent)
 			self.setWindowTitle("Message")
-			self.setWindowIcon(qicons2.qvisten.rails_unicorn.getQIcon())
+			self.setWindowIcon(qicons.qvisten.rails_unicorn.getQIcon())
 			self.verticalLayout_2 = QtGui.QVBoxLayout(self)
 
 			self.plainTextEdit1 = QtGui.QPlainTextEdit(self)
@@ -680,7 +694,7 @@ def show_about_qshot(parent):
 		def __init__(self, parent):
 			super(AboutDialog, self).__init__(parent)
 			self.setWindowTitle("Message")
-			self.setWindowIcon(qicons2.qvisten.rails_unicorn.getQIcon())
+			self.setWindowIcon(qicons.qvisten.rails_unicorn.getQIcon())
 			self.verticalLayout_2 = QtGui.QVBoxLayout(self)
 			self.horizontalLayout_2 = QtGui.QHBoxLayout()
 
@@ -735,7 +749,7 @@ def show_about_qshot(parent):
 class Message(QtGui.QDialog):
 	def __init__(self, parent=None, title='Message', message=""):
 		super(Message, self).__init__(parent)
-		unicorn = qicons2.qvisten.rails_unicorn
+		unicorn = qicons.qvisten.rails_unicorn
 		from qshot.ui.the_unicorn_says_ui import Ui_Form
 		self.gui = Ui_Form()
 		self.gui.setupUi(self)
@@ -1034,7 +1048,6 @@ def run_turtlesex():
 	root = r'C:\qvisten_pipeline\qshot_testing\qshot-3\qshot\apps\schedule'
 	os.startfile(root+'\\tripletex_import_kutoppen.bat')
 	#os.startfile(root+'\\tripletex_import_sabeltann.bat')
-
 def run_jupyter():
 	import os
 	notebook_path = ''

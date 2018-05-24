@@ -6,9 +6,8 @@ import qshot.entities.render.render_actions as render_actions
 import qshot.ui.qube_info_ui as ui
 
 class JobInfoPanel(QtGui.QWidget):
-	def __init__(self, parent, addTabCallback, config_page, app):
+	def __init__(self, parent, app):
 		super(JobInfoPanel, self).__init__(parent)
-		self.config_page = config_page
 		self.APP = app
 
 		self.ui = ui.Ui_Form()
@@ -18,6 +17,8 @@ class JobInfoPanel(QtGui.QWidget):
 
 		self.ui.b_open_source.clicked.connect(lambda: self.openDir('sourcepath'))
 		self.ui.b_open_dest.clicked.connect(lambda: self.openDir('destpath'))
+		self.ui.w_source.setPlainText('')
+		self.ui.w_dest.setPlainText('')
 
 		self.ui.webView = QtWebKit.QWebView(self)
 		self.ui.mainLayout.addWidget(self.ui.webView)
@@ -26,10 +27,10 @@ class JobInfoPanel(QtGui.QWidget):
 		self.DICT = self.__dict__
 		self.clear()
 
-		if addTabCallback:
-			butt = QtGui.QPushButton('Duplicate tab')
-			butt.clicked.connect(addTabCallback)
-			self.ui.mainLayout.addWidget(butt)
+##		if addTabCallback:
+##			butt = QtGui.QPushButton('Duplicate tab')
+##			butt.clicked.connect(addTabCallback)
+##			self.ui.mainLayout.addWidget(butt)
 
 	def isVisible(self):
 		if self.width() < 20:
@@ -40,7 +41,7 @@ class JobInfoPanel(QtGui.QWidget):
 		if not self.isVisible() or not rows:
 			self.clear()
 			return
-		job = rows[0].sourcedata
+		job = rows[0] if isinstance(rows, list) else rows
 		self.jobinfo = render_reader.get_jobinfo(job['id'])
 		html = self.jobinfo['html']
 

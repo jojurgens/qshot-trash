@@ -88,7 +88,7 @@ class ScheduleBoard(QWidget):
 		self.moveSHotsButton.clicked.connect(lambda *x: move_shots(self))
 
 		def show_weekly_output(*x):
-			import qshot.apps.sm_schedule.weekly_output.weekly_output_gui as gui
+			import qshot.sm.gui.sm_schedule.weekly_output.weekly_output_gui as gui
 			os.startfile(gui.__file__.replace('.pyc','.pyw'))
 
 		self.weeklyButton = QtGui.QPushButton('Weekly Output...')

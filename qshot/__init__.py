@@ -12,13 +12,14 @@ QSHOT_3 = False
 import os as _os
 import sys as _sys
 
-from _qshot_core import QT_VERSION
+from _qshot_core import QT_VERSION, connect_to_app
 import datetime as _datetime
 STARTED = _datetime.datetime.now()
 
 import socket as _socket
 HOSTNAME = _socket.gethostname().lower()
 USERNAME = _os.getenv('USERNAME', _os.getenv('USER')).lower()
+JOJU = USERNAME == 'jo'
 
 SESSION_ID = None
 ROLLBAR = False
@@ -69,7 +70,7 @@ def _get_version_info():
 	_FILE.close()
 
 	__detailed_version__  = _text[1]
-	__version__	 = _text[0].split('-')[0]
+	__version__	 = _text[0]#.split('-')[0]
 	try:
 		while not __version__[-1].isdigit():
 			__version__ = __version__[:-1]
@@ -94,7 +95,7 @@ __previous_version__ = '2.3'
 __version_string__ = '%s' % __version__
 
 # Used when saving qt settings. Only update this when the settings need to be cleared
-__id__ = ('qshot', '2.5.4')
+__id__ = ('qshot', '2.7b')
 
 __author__ = 'Jo Jurgens'
 __email__ = 'jo@qvisten.no'
@@ -171,30 +172,34 @@ COLORS = {
 
 # ==============================================================================
 def __EXCEPTIONS(): pass
-
-class ArgumentError(Exception):
+class QshotError(Exception):
 	pass
-class ResolveError(Exception):
+class ArgumentError(QshotError):
 	pass
-class FilterError(Exception):
+class ResolveError(QshotError):
 	pass
-class DatabaseError(Exception):
+class FilterError(QshotError):
 	pass
-class UniqueNameError(Exception):
+class DatabaseError(QshotError):
 	pass
-class UserError(Exception):
+class UniqueNameError(QshotError):
 	pass
-class ShotgunError(Exception):
+class UserError(QshotError):
 	pass
-class QueryError(Exception):
+class ShotgunError(QshotError):
 	pass
-class FindOneError(Exception):
+class QueryError(QshotError):
 	pass
-class FUCK_THIS_SHIT(Exception):
+class FindOneError(QshotError):
+	pass
+class FUCK_THIS_SHIT(QshotError):
 	pass
 class DebugError(FUCK_THIS_SHIT):
 	pass
+class SchemaError(QshotError):
+	pass
 
+from qshot.lib.error_reporting import report_exception, report_message
 def swallow(func):
 	def wrapper(*args, **kw):
 		try:
@@ -204,20 +209,6 @@ def swallow(func):
 			return
 		return res
 	return wrapper
-
-
-def get_rollbar():
-	global ROLLBAR
-	if ROLLBAR:
-		import rollbar
-		return rollbar
-	else:
-		environment = get_environment()
-		version = __detailed_version__
-		import rollbar
-		rollbar.init('f976dc84a1d047af9051fe37d5dbaf1f', version)
-		ROLLBAR = True
-	return rollbar
 
 _DIE_ON_ALL  = 'qshot-dev' in __file__ or 'qshot-2' in __file__ or USERNAME in ('jo','joju')
 _DIE_ON_ALL2 = 'qshot-dev' in __file__ or 'qshot-2' in __file__ or USERNAME in ('jo','joju')
@@ -245,6 +236,7 @@ def swallow(func):
 		return res
 	return wrapper
 
+
 def fuckface(func):
 	def goddamn_idiot(*args, **kw):
 		try:
@@ -267,7 +259,8 @@ KNUTSEN_FIX_SHOT = ['NEW SHOT','Anim','Comp', 'Slowdown', 'Speedup','Hold', 'Edi
 NO_VALUE = -666.12345 # sometimes we want to use None, '' or 0; so test against this
 NO_VALUE_WHY = NO_VALUE
 class NULL:
-	pass
+	def __repr__(self):
+		return '<NULL>'
 
 DEBUG = {}
 MODULES = {}
@@ -319,6 +312,9 @@ def qshot():
 	import qshot.gui.main
 	gui.main.main()
 
+def wing():
+	import qshot.lib.debug
+	qshot.lib.debug.wing()
 
 def moviedrop(startfile=True):
 	import qshot.apps.export_movie.gui as export_movie_gui
@@ -636,9 +632,13 @@ Svein.Otto Svein.Otto.Vesteng
 		elif isinstance(user, basestring):
 			cls._USERNAME = user
 			cls._USER = None
-		elif isinstance(user, dict) and user.get('shortname'):
-			cls._USERNAME = user['shortname']
-			cls._USER = None
+		elif isinstance(user, dict):
+			if user.get('shortname'):
+				cls._USERNAME = user['shortname']
+				cls._USER = None
+			else:
+				cls._USERNAME = 'Unknown User'
+				cls._USER = None
 		else:
 			from qshot.sql.model import User
 			if isinstance(user, User):
@@ -782,10 +782,10 @@ def storage(what=''):
 # APP/ENGINE/BUNDLE
 MEGA = True
 
-def _get_app_from_parent(parent):
+def _get_app_from_parent(widget):
 	if not MEGA:
 		return False
-	upstairs = parent
+	upstairs = widget
 	i = 0
 	while 1:
 		if hasattr(upstairs, 'APP'):
@@ -793,12 +793,25 @@ def _get_app_from_parent(parent):
 			if not APP:
 				raise RuntimeError('APP')
 			return APP
-		if not upstairs:
+		if  upstairs is None:
 			return None
 		upstairs = upstairs.parent()
 		i += 1
 		if i==100:
 			raise RuntimeError('APP')
+
+
+def connect_app2018(widget, app=None, signals=None):
+	if not app:
+		import qshot
+		app = qshot._get_app_from_parent(widget)
+	app._connected_widgets.append(widget)
+
+	if signals:
+		# @093 Signals to App experiment
+		import qshot._compat.app_compat as compat
+		compat.App_connect_signals(app, signals)
+	return app
 #-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 
@@ -834,6 +847,8 @@ def PRINT(text, error_text='', flush=False):
 
 # CONSTANTS
 class _Constants:
+	from  qshot.lib.qpath.qpath import FILETYPES_DOCUMENT, FILETYPES_IMAGE, FILETYPES_MOVIE
+
 	# The following may seem pointless, but it's to make it easier to search through
 	# 100 000 lines of code to find places where the framerate is set explicitely
 	FPS_DEFAULT = 24
@@ -842,6 +857,17 @@ class _Constants:
 	FPS_30 = 30
 
 	STEP_SEPARATOR = '_'
+
+	mediaviewer_enableStuff = True
+	mediaviewer_separate_window = 'separate_window'
+	mediaviewer_reuse_window = 'reuse_window'
+
+	# maybe we SHOULD use upper case. Easier to spot the constants that way, and
+	# it's of course standard. BUT - I know what I'll do. I'll mix both, to have
+	# absolutely NO consistency until I've decided
+	MEDIAVIEWER_STATUSCHANGED = 'status_changed'
+	MEDIAVIEWER_INJECT_VALUE = 'inject_value'
+	GALLERY_SET_TASK_STATUS = 'set_task_value'
 
 	qube_open_destdir   = 'qube_open_destdir'
 	qube_open_sourcedir = 'qube_open_sourcedir'
@@ -853,7 +879,9 @@ class _Constants:
 	qube_unblock        = 'qube_unblock'
 	qube_kill           = 'qube_kill'
 	qube_override_status= 'qube_override_status'
+
 constants = _Constants()
+C = constants
 
 import datetime
 try:

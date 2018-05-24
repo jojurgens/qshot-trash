@@ -370,7 +370,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 			# which is a bit confusing
 			currentValue = cell.value_display
 			cell.value_display = ''
-			self.dataChanged.emit(index, index) # force a repaint before showing dialog
+			#self.dataChanged.emit(index, index) # force a repaint before showing dialog
 			message += '\nDo you still want to use this name?'
 			reply = QtGui.QMessageBox.question(self.controller.VIEW,
 			                                   'Validation Error', message,

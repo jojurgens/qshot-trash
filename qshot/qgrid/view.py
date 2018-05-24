@@ -180,6 +180,10 @@ class DragDropMixin(QtCore.QObject):
 			   and item.columnConfig(indexAt).singleClick:
 				self.edit(indexAt)
 
+		# Emit mousePressed *after* super().mousePressEvent has been called
+		# This is used by Note grid's status menu
+		self.mousePressed.emit(event)
+
 
 	def _mouseMoveEvent(self, event):
 		'''If mouse is over thumbnail's drag area, start drag and drop operation
@@ -884,6 +888,9 @@ class ViewBase(DragDropMixin):
 		# 0: Not focused, 1: focused, 2: set after first mousePress
 		self._focused = 2
 
+		# mouseReleased is emitted every time
+		self.signal_mouseReleased.emit(self, indexes)
+
 ##		print selected != self.selectedRowsOnMouseDown, selected, self.selectedRowsOnMouseDown
 ##		print selected != self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT, selected, self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT
 ##		print 'mouseRelease - selected:', selected, 'onMouseDown:', self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT
@@ -896,6 +903,8 @@ class ViewBase(DragDropMixin):
 				self._emit_AFTER_selectionChanged()
 			return
 
+		# selectionChanged signals are onl emitted when user has selected a
+		# *different* row
 		if selected != self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT:
 			self._emit_AFTER_selectionChanged()
 
@@ -925,7 +934,7 @@ class ViewBase(DragDropMixin):
 			return True
 		return False
 
-	def selectRows(self, indexes, blockSignals=False):
+	def selectRows(self, indexes, blockSignals=False, scrollToFirst=None, scrollToLast=None):
 		if QtGui.qt5:
 			return
 		self.__debug('')
@@ -956,11 +965,17 @@ class ViewBase(DragDropMixin):
 			                               QtGui.QItemSelectionModel.Current)
 			self.setCurrentIndex(index)
 
+##		if scrollToFirst:
+##			self.scrollTo(indexes[0], QtGui.QAbstractItemView.EnsureVisible)
+##		elif scrollToLast:
+##			# Hm... Doesnt seem to work - at least not in Note grid
+##			self.scrollTo(indexes[-1], QtGui.QAbstractItemView.EnsureVisible)
 		if indexes[0] not in self.getVisibleRows():
+			# Hm, should this be the default (scrollToFirst/scrollToLast are false by default)
 			self.scrollTo(indexes[-1], QtGui.QAbstractItemView.EnsureVisible)
 			self.scrollTo(indexes[0], QtGui.QAbstractItemView.EnsureVisible)
 
-		# reset selectionMode
+		# Reset selectionMode
 		self.setSelectionMode(currentSelectionMode)
 		selectionModel.blockSignals(False)
 
@@ -1379,6 +1394,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 
 	signal_afterSelectionChanged_delayed = QtCore.pyqtSignal(object, list)
 	_delayedSignalReceiver = QtCore.pyqtSignal(str)
+	signal_mouseReleased = QtCore.Signal(object, list)
 
 	signal_command = QtCore.pyqtSignal(str, dict)
 	signal_setGrouping = QtCore.pyqtSignal(str)
@@ -1388,6 +1404,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 	restoreDefaults = QtCore.pyqtSignal()
 
 	receivedDropShit = QtCore.pyqtSignal(object, object, list)
+	mousePressed = QtCore.pyqtSignal(object)
 
 	__logname = 'qgrid.view.TreeView'
 	__debug   = qshot.loggers.register_logger(__logname).debug
@@ -1772,6 +1789,21 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 				self.setItemDelegateForColumn(col['num'], delegate)
 		self.setDelegateHover(False) # not in use
 
+##	def drawRow(self, painter, styleopt, index):
+##		#if not hasattr(self._drawRow):
+##		#	super(TreeView, self).drawRow(painter, styleopt, index)
+##		#	return
+##		#if index.data(Playlist.RoleQueryIsPlaying).toBool():
+##		styleopt = QtGui.QStyleOptionViewItem(styleopt)  # Make a copy.
+##		styleopt.font.setItalic(True)
+##
+##		super(TreeView, self).drawRow(painter, styleopt, index)
+##
+##		pen = QPen(QColor(150,150, 150))
+##		pen.setWidthF(0.4)
+##		painter.setPen(pen)
+##		r = styleopt.rect
+##		painter.drawLine(QtCore.QLine(r.x(), r.bottom(), r.right(), r.bottom()))
 
 	def keyPressEvent(self, event):
 		"""http://doc.qt.io/qt-4.8/qwidget.html#keyPressEvent"""
@@ -2056,12 +2088,14 @@ class ListView(QtGui.QListView, ViewBase):
 
 	signal_afterSelectionChanged_delayed = QtCore.pyqtSignal(object, list)
 	_delayedSignalReceiver = QtCore.pyqtSignal(object)
+	signal_mouseReleased = QtCore.Signal(object, list)
 
 	signal_command = QtCore.pyqtSignal(str, dict)
 
 	showingContextMenu = QtCore.pyqtSignal(object)
 	receivedDropShit = QtCore.pyqtSignal(object, object, list)
 	signal_requestResize = QtCore.pyqtSignal(int)
+	mousePressed = QtCore.pyqtSignal(object)
 
 
 	__logname = 'qgrid.view.ListView'

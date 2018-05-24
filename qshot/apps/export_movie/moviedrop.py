@@ -22,14 +22,11 @@ from qshot import loggers
 
 
 class MovieDropApp(_qshot_core.Application):
-
-	__id__ = ('qScripts','MovieDrop-%s' % qshot.__version__)
-
+	##__id__ = ('qScripts','MovieDrop-%s' % qshot.__version__)
+	app_id_2018 = 'MovieDropApp'
 	__logname = 'apps.export_movie.gui.MovieDropApp'
 	__debug = loggers.register_logger(__logname).debug
 	__signal = loggers.register_logger(__logname+'.signals').warn
-
-
 
 	defaults = (
 		#('export_audio', False, bool),

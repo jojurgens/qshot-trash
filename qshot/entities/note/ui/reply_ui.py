@@ -2,6 +2,7 @@
 from qshot.qt import QtCore, QtGui
 def tr(x, text, *xxx):
 	return text
+_translate = tr
 utf8 = unicode
 utf = unicode
 _fromUtf8 = unicode
@@ -10,7 +11,12 @@ class Ui_Form(object):
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
 
-		Form.resize(399, 158)
+		Form.resize(399, 50)
+		sizePolicy = QtGui.QSizePolicy(QtGui.QSizePolicy.Preferred, QtGui.QSizePolicy.Minimum)
+		sizePolicy.setHorizontalStretch(0)
+		sizePolicy.setVerticalStretch(0)
+		sizePolicy.setHeightForWidth(Form.sizePolicy().hasHeightForWidth())
+		Form.setSizePolicy(sizePolicy)
 		self.verticalLayout = QtGui.QVBoxLayout(Form)
 		self.verticalLayout.setSpacing(0)
 		self.verticalLayout.setMargin(0)
@@ -28,8 +34,8 @@ class Ui_Form(object):
 		font = QtGui.QFont()
 		font.setFamily(_fromUtf8("Segoe UI"))
 		font.setPointSize(9)
-		font.setWeight(75)
 		font.setBold(True)
+		font.setWeight(75)
 		self.f_author.setFont(font)
 		self.f_author.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
 		self.f_author.setObjectName(_fromUtf8("f_author"))
@@ -73,57 +79,39 @@ class Ui_Form(object):
 		self.horizontalLayout.addWidget(self.f_id)
 		self.horizontalLayout_5.addLayout(self.horizontalLayout)
 		self.verticalLayout_2.addLayout(self.horizontalLayout_5)
-		self.frame = QtGui.QFrame(Form)
-		self.frame.setMinimumSize(QtCore.QSize(0, 1))
-		self.frame.setMaximumSize(QtCore.QSize(16777215, 1))
-		self.frame.setStyleSheet(_fromUtf8("background-color: rgb(50,50,50);"))
-		self.frame.setFrameShape(QtGui.QFrame.NoFrame)
-		self.frame.setFrameShadow(QtGui.QFrame.Raised)
-		self.frame.setObjectName(_fromUtf8("frame"))
-
-		self.verticalLayout_2.addWidget(self.frame)
 		self.horizontalLayout_7 = QtGui.QHBoxLayout()
 		self.horizontalLayout_7.setObjectName(_fromUtf8("horizontalLayout_7"))
 
-		spacerItem1 = QtGui.QSpacerItem(20, 20, QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_7.addItem(spacerItem1)
-		self.f_content = PlainTextEdit(Form)
-		self.f_content.setMaximumSize(QtCore.QSize(16777215, 24))
+		self.f_content = AutoSizeTextEdit(Form)
+		#self.f_content.setMaximumSize(QtCore.QSize(16777215, 24))
 		font = QtGui.QFont()
 		font.setFamily(_fromUtf8("Segoe UI"))
 		font.setPointSize(9)
 		self.f_content.setFont(font)
+		self.f_content.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.f_content.setFrameShape(QtGui.QFrame.NoFrame)
 		self.f_content.setFrameShadow(QtGui.QFrame.Plain)
 		self.f_content.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
 		self.f_content.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
-		self.f_content.setTabChangesFocus(True)
-		self.f_content.setReadOnly(False)
-		self.f_content.setTabStopWidth(30)
-		self.f_content.setBackgroundVisible(False)
+		self.f_content.setReadOnly(True)
 		self.f_content.setObjectName(_fromUtf8("f_content"))
 
 		self.horizontalLayout_7.addWidget(self.f_content)
 		self.verticalLayout_2.addLayout(self.horizontalLayout_7)
 		self.verticalLayout.addLayout(self.verticalLayout_2)
-		spacerItem2 = QtGui.QSpacerItem(20, 76, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout.addItem(spacerItem2)
 
 		self.retranslateUi(Form)
 		QtCore.QMetaObject.connectSlotsByName(Form)
 
 	def retranslateUi(self, Form):
-		Form.setWindowTitle(QtGui.QApplication.translate("Form", "Form", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_author.setText(QtGui.QApplication.translate("Form", "{author}", None, QtGui.QApplication.UnicodeUTF8))
-		self.label.setText(QtGui.QApplication.translate("Form", "Note id: ", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_2.setText(QtGui.QApplication.translate("Form", "   Reply id: ", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_created_at.setText(QtGui.QApplication.translate("Form", "{date}", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_content.setPlainText(QtGui.QApplication.translate("Form", "{content}\n"
-"a\n"
-"b\n"
-"c", None, QtGui.QApplication.UnicodeUTF8))
+		Form.setWindowTitle(_translate("Form", "Form", None))
+		self.f_author.setToolTip(_translate("Form", "shit in your head", None))
+		self.f_author.setText(_translate("Form", "{author}", None))
+		self.label.setText(_translate("Form", "Note id: ", None))
+		self.label_2.setText(_translate("Form", "   Reply id: ", None))
+		self.f_created_at.setText(_translate("Form", "{date}", None))
 
-from qshot.entities.note.note_widgets import PlainTextEdit
+from qshot.entities.note.note_widgets import AutoSizeTextEdit
 
 if __name__ == "__main__":
 	import sys

@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>277</width>
+    <width>292</width>
     <height>314</height>
    </rect>
   </property>
@@ -54,8 +54,8 @@
       <string notr="true">color:grey</string>
      </property>
      <property name="text">
-      <string>Please write a quick explanation of why
-this task was rejected.</string>
+      <string>Please write a quick explanation of why this task 
+was set to TechCheck, Rejected or Stopped.</string>
      </property>
     </widget>
    </item>

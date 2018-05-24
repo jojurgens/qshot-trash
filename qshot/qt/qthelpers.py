@@ -1,3 +1,4 @@
+import datetime as dt
 from qshot.qt import QtCore, QtGui
 import qshot.help
 
@@ -212,12 +213,13 @@ def getValue(widget, combo2=False):#, setGetHack=False):
 
 
 def setValue2(widget, value, blockSignals=True, useSetValueMethod=True):
+	"""Same as ``setValue()``, but with ``blockSignals`` default False, and ``useSetValueMethod`` default True"""
 	setValue(widget, value, blockSignals, useSetValueMethod)
 
 def setValue(widget, value, blockSignals=False, useSetValueMethod=False):#, setGetHack=False):#, errors='strict'):
 	'''Returns the value of a form widget (QLineEdit, QSpinBox, QDoubleSpinBox, QPlainTextEdit'''
-	if hasattr(widget, 'setValue') \
-	   and not isinstance(widget, QtGui.QSpinBox):
+	if (hasattr(widget, 'setValue') \
+	    and not isinstance(widget, QtGui.QSpinBox)):
 		if useSetValueMethod:
 			return widget.setValue(value, blockSignals)
 		else:
@@ -239,7 +241,14 @@ def setValue(widget, value, blockSignals=False, useSetValueMethod=False):#, setG
 
 	if isinstance(widget, (QtGui.QLineEdit,
 	                       QtGui.QLabel)):
-		widget.setText(to_str(value))
+		if isinstance(value, dt.date):
+			value = value.strftime('%Y-%m-%d')
+		elif isinstance(value, dt.datetime):
+			value = value.strftime('%Y-%m-%d %H:%M:%S')
+		if hasattr(widget, 'setValue'):
+			widget.setValue(to_str(value))
+		else:
+			widget.setText(to_str(value))
 
 	elif isinstance(widget, (QtGui.QSpinBox, QtGui.QDoubleSpinBox)):
 		widget.setValue(value)
@@ -259,7 +268,6 @@ def setValue(widget, value, blockSignals=False, useSetValueMethod=False):#, setG
 		widget.setChecked(value)
 
 	elif isinstance(widget, QtGui.QDateEdit):
-		import datetime as dt
 		#if value is None:
 		#	widget.setDate(None)
 		if not isinstance(value, (dt.date, dt.datetime, QtCore.QDateTime, QtCore.QDate)):
@@ -379,22 +387,101 @@ def addWidgetToolTips(parentWidget):
 		tooltip += '<br>'.join(daddies)
 		w.setToolTip(tooltip)
 
-##def findByAddress(parentWidget, address='', found=None):
-##	"""Find a widget under ``parentWidget`` by its memory address eg *0xa0db500*.
-##	This is to be able to identify stylesheet errors where Qt will just print
-##	*Could not parse stylesheet of widget 0xa0db500* and similar"""
-##	if not address:
-##		address, ok = QtGui.QInputDialog.getText(parentWidget, 'Find Widget',
-##		                                         'Enter address:')
-##	address = address.lower()
-##	for w in parentWidget.findChildren(QtGui.QWidget):
-##		print w
-##		widgetAddress = hex(id(w))[:-1]
-##		if widgetAddress.lower() == address:
-##			return w
-####			raise Exception(str(w.objectname())) # yah yah yah - just breakpoint here and deal with it
-##		#for w in w.findCh	ildren(QtGui.QWidget):
-##		i = 0
-##		daddy = w.parent()
-##		while i < 20 and daddy is not None:
-##			gabbab = findByAddress(w, address)
+
+# dammit - can't get this to work
+def findByAddress(parent, address=''):
+	"""
+	Brute force hack to find a widget under ``parent`` by its memory address
+	- eg *0xa0db500*. This is to be able to identify stylesheet errors where Qt
+	will just print *Could not parse stylesheet of widget 0xa0db500* or similar.
+
+	This usually takes forever to run on a big gui, but at least it works more or less."""
+	if not address:
+		address, ok = QtGui.QInputDialog.getText(parent, 'Find Widget',
+		                                         'Enter address:')
+	address = address.lower()
+	seen = []
+	result = []
+	#0xaf94280
+	def searcher(startWidget):
+		if not callable(startWidget.children):
+			return
+		for w in startWidget.children():#(QtGui.QWidget):
+			if result:
+				return
+			if w in seen:
+				continue
+			#seen.append(w)
+			if hasattr(w, 'objectName'):
+				try:
+					print w.objectName(), w
+				except UnicodeEncodeError:
+					print w
+			else:
+				print w
+
+			widgetAddress = hex(id(w))[:-1]
+			if widgetAddress.lower() == address:
+				wohoo = '%s - %s (parent: %s)\n children: %s' % (w, w.objectName(), w.parent(), w.children())
+				result.extend[w, wohoo]
+				return
+			try:
+				children = w.children()
+			except:
+				children = []
+			for c in children:
+				if result:
+					return
+				#if c not in seen:
+				searcher(c)
+				#seen.append(c)
+
+	def searcher2(startWidget):
+		if not callable(startWidget.children):
+			return
+		for w in startWidget.findChildren(QtGui.QWidget):
+			if result:
+				return
+			if w in seen:
+				continue
+			#seen.append(w)
+			if getattr(w, 'styleSheet', None):
+				print '\n------------------------------------------------------\n',w.styleSheet()
+				if hasattr(w, 'objectName'):
+					try:
+						print w.objectName(), w
+					except UnicodeEncodeError:
+						print w
+				else:
+					print w
+
+			widgetAddress = hex(id(w))[:-1]
+			if widgetAddress.lower() == address:
+				wohoo = '%s - %s (parent: %s)\n children: %s' % (w, w.objectName(), w.parent(), w.children())
+				result.extend[w, wohoo]
+				return
+			try:
+				children = w.findChildren(QtGui.QWidget)
+			except:
+				children = []
+			for c in children:
+				if result:
+					return
+				if c not in seen:
+					searcher2(c)
+					seen.append(c)
+
+	for topWidget in QtGui.QApplication.topLevelWidgets():
+		searcher(topWidget)
+	if not result:
+		for topWidget in QtGui.QApplication.topLevelWidgets():
+			searcher2(topWidget)
+
+	if result:
+		QtGui.QMessageBox.information(parent, 'Found it', result[0][1],
+		                              QtGui.QMessageBox.Ok)
+		return result[1]
+	else:
+		QtGui.QMessageBox.information(parent, 'Meh', 'Nothing found',
+		                              QtGui.QMessageBox.Ok)
+	#0xdfb68f0

@@ -10,13 +10,13 @@ from _qt import QtCore, QtGui, Qt
 sys.path.insert(0, os.path.dirname(__file__))
 import qshot
 
-for pth in (qshot._QVISTEN_PYTHON, 
-            os.path.join(qshot._QVISTEN_PYTHON, 'pyqode.qt'), 
+for pth in (qshot._QVISTEN_PYTHON,
+            os.path.join(qshot._QVISTEN_PYTHON, 'pyqode.qt'),
             os.path.join(qshot._QVISTEN_PYTHON, 'pyqode.core')):
 	if pth not in sys.path:
 		sys.path.append(pth)
 
-import qtpy	
+import qtpy
 import logview
 import ui_mainwindow as ui
 
@@ -56,7 +56,7 @@ class LogRecordModel(logview.LogRecordModel):
 	foreground_map = {
 		logging.NAG: QtGui.QColor(100, 100, 100),
 		logging.NAG2: QtGui.QColor(180, 180, 180),
-		logging.IMPORTANT: QtGui.QColor(255, 255, 255),
+		#logging.IMPORTANT: QtGui.QColor(255, 255, 255),
 		logging.WARNING: QtGui.QColor(255, 0, 0),
 		logging.ERROR: QtGui.QColor(255, 0, 0),
 		logging.CRITICAL: QtGui.QColor(255, 255, 255),
@@ -68,7 +68,7 @@ class LogRecordModel(logview.LogRecordModel):
 		logging.ERROR: QtGui.QColor(255, 192, 192),
 		logging.WARNING: QtGui.QColor(255, 255, 192),
 		logging.INFO: QtGui.QColor(199, 231, 249),
-		logging.IMPORTANT: QtGui.QColor('green'),
+		logging.IMPORTANT: QtGui.QColor('#aee4ae'),
 		#logging.DEBUG: QtGui.QColor(199, 231, 249),
 		logging.DEBUG: QtGui.QColor(250, 250, 250),
 		logging.NAG: QtGui.QColor(240, 240, 240),
@@ -160,8 +160,13 @@ class MainWindow(logview.MainWindow):
 		self._update_detail.connect(self.update_detail)
 
 		self.saveAction = QtGui.QAction(self)
-		self.saveAction.triggered.connect(self.editorPanel.editor.file.save)
+		self.saveAction.triggered.connect(self.saveFile)
 		self.saveAction.setShortcut('Ctrl+S')
+		self.menu_Help.addAction(self.saveAction)
+
+	def saveFile(self):
+		self.editorPanel.editor.file.save(self.currentFile)
+
 
 	def on_master_selection_changed(self, sel, desel):
 		self._update_detail.emit()
@@ -227,6 +232,7 @@ class MainWindow(logview.MainWindow):
 				helper.goto_line(record.lineno-1, move=True)
 
 				self.editorPanel.pathLineEdit.setText(record.pathname)
+				self.currentFile = record.pathname
 
 			else:
 				with open(record.pathname_full,'r') as f:

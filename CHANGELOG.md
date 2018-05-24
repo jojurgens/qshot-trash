@@ -1,28 +1,56 @@
-﻿2.6.12
+﻿2.7
 =============
 
-**2018-02-15**
+**2.7b** - 2018-05-22
 
-* New and improved asset_actions, assetpath2
-  - Write metadata to ma file. Works with qscripts.events
-  - Create file and folder functionality moved to projectpaths/commands/create_files.py
-  - assetpath_from_entity()
-  - Set file/folders commands in Task context menu to enabled depending
-    on whether things exist or not. We'll have to see if this gets painfully slow
-* launch_mayafile() - uses correct bat environment
-* TaskStatus
-  - Conform values (adjust for user defined number of frames/shots)
-  - Funky Dash/Plotly task status plots
-  - constants
-  - General cleaning
-  - Refactored ShotStatus
-* FloatCell & IntCell
-* Import pycode, requests wetc from qvisten_pipeline/python
+* Don't show Notes/Activity on Project page
+* Fixed years in Project page (filterbox & combo)
+* Fix/cleanup setting task status from Gallery
+
+**2018-05-22** - 2.7 official release
+
+Qshot 2.7 is a mega major update, with a redesigned Note panel, VLC support, Gallery
+improvements and a lot of stuff all over the place. Way too much to list it all here.
+
+* Simplified and improved design of the Note panel
+* Write notes on versions and gallery items
+* Funky VLC playback for each shot
+* Play Quicktime movies in Gallery
+* Open the Gallery Viewer in a separate window
+* BigTime improvements to the screengrab system
+* Paste images to notes, gallery and thumbnails on assets.
+* Show Gallery images as floating panels that can be moved anywhere
+* Added a crop tool for thumbnails
+
+2.6.13
+=============
+
+April 2018
+
+* Updated and improved Qube filter.
+* Qube and Qshot are synced every five minutes, so Render tab is almost up to date.
+* Added a new Render page, which shows all Qube jobs, with some extra Qshot magic thrown in
+* Improved the Render tab on the Shot pages.
+
+
+2.6.12
+=============
+
+April 2018
+
+* Improved creation of default files and folders in Qshot and QLoad.
+* Create the texture folder along with model.
+* Create an output folder when creating default folders for Look and Model.
+* Open in Maya command will launch the dev file in Maya with the correct QScripts
+  and project environment settings, as when you start Maya from QLaunch.
+* The values in the TaskStatus window now reflect the expected number of shots and
+  expected length of the movie.
+
 
 2.6.11
 =============
 
-**2.6.11 d-c** 2018-01-19: 
+**2.6.11 d-c** 2018-01-19:
 * Added Preview step to Kutoppen
 * Added 'properties' column to Project (tags)
 * Use qshot_3_0_pyside2, not old beta, for Eport Mov and Seq Thumbnails
@@ -31,7 +59,7 @@
 * Reverse sidebar_seqlist Production Order sorting
 
 
-**2.6.11b** 2018-01-12: 
+**2.6.11b** 2018-01-12:
 SeqList FilterBox sorting, Qtray tweaks
 
 * Fixed File Explorer on Solan.
@@ -41,7 +69,7 @@ SeqList FilterBox sorting, Qtray tweaks
 * Downported LogView, error_reporting.py
 * Moved scripts folder again
 * ShotSidebar: Shot Data box on Kutoppen (tags only)
-* TaskStatus: 
+* TaskStatus:
   - Updated for Kutoppen
   - Logging, cleaning
   - How to calculate values over time when number of shots change from one week to another
@@ -72,24 +100,19 @@ SeqList FilterBox sorting, Qtray tweaks
 * SM: Auto-set Take status: Better feedback, skip Omit
 
 
-
-
-
-
-
 2.6.10
 =============
 
 NEW CANDIDATE PAGE!
  * Much improved form widget
  * Improved TagEditor
- 
+
  PROJECTPATHS
 * Scan render versions on Kutoppen works with output folder system
-* Updated projectpaths_template to work with the new output folder system. 
+* Updated projectpaths_template to work with the new output folder system.
   Added projectpaths/projectpaths_template_old.py - for use with older movies (Knutsen, Elias)
 * ProjectPaths: Deprecated/deleted old stuff
- 
+
 * THUMBNAIL JSON REFACTOR:
   - Completely replace thumbnail on Assetfile and Version
   - Doing sync to new Thumbnail table
@@ -98,7 +121,7 @@ NEW CANDIDATE PAGE!
   - SQL: Added Thumbnail_mixin class to all tables
          Added Thumbnail table
          Added _thumbnail2 column to all relevant tables
-         
+
 * STOP MOTION
   - Dont die if needs_conform() fails
   - Disable dirs_equal() on move jobs
@@ -106,8 +129,8 @@ NEW CANDIDATE PAGE!
   - SUBSHOTS: Very hacky custom search
   - INDENTATION ERROR - completely ruined it for Carlos
   - Fixed ShotDetails clear-grid bug
-  - GeoTrack path  
- 
+  - GeoTrack path
+
 * CONFIG
   - Start new qshot.config folder
   - Moved details_config to subfolder
@@ -169,7 +192,7 @@ NEW CANDIDATE PAGE!
   - model parent/child works (kind'a)
   - improved api duplicate_shot()
   - show parent/child shots in gui
-  - 
+  -
 **SM**
   - Auto denoise when completing shoot tasks (Alvaro request)
   - Solan scan footage fixes - avoid '_5k' in all denoise version names

@@ -103,7 +103,7 @@ FISK FJERT KUK
 </div-->
 <br><br>
 
-<strong><font size="+4"><img src="images/logo.png" width="148" height="51"></font><font size="+1"> 2.6.13</font></strong>
+<strong><font size="+4"><img src="images/logo.png" width="148" height="51"></font><font size="+1"> 2.7</font></strong>
 <hr style="
     border: 0;
     height: 0;
@@ -122,51 +122,95 @@ FISK FJERT KUK
 <br>
 <br>
 <!-- end top links-->
-	<h1>Qshot 2.6.13 beta</h1>
+
+<p>&nbsp;</p>
+<h1>Qshot 2.7</h1>
+<p>Qshot 2.7 is the biggest update in a long while. It has a completely rewritten Note panel, as well a lot of improvements behind the scenes.</p>
+<p><img src="images/2.7/notepanel.png" width="361" height="410"></p>
+<p>Most of the Note functionality remains the same, but with several improvements - including a simplified and improved design of the Note panel.</p>
+<p><img src="images/2.7/versionnotes.png" width="335" height="224"    style="padding-left:15px;"  align=right >You can write notes on versions and gallery items. The note is saved on both the version and the shot, and on the Gallery item and the corresponding shot or asset. </p>
+<div style="clear:both"></div>
+<p>&nbsp;</p>
+<h3><img src="images/2.7/moviepanel.png" width="364" height="438"style="padding-left:15px;"  align=right ></h3>
+<h3>Movie playback</h3>
+<p>Added a funky new panel that plays a Quicktime version of each shot, and shows various info about the  shot. </p>
+<p>Qshot will also play Quicktime movies in Gallery - as well as in the Movie page, which shows info about all editorial Quicktimes.</p>
+<p>The movie playback functionality is still in beta. It uses VLC for playback, so unfortunately stepping frame by frame isn't possible. But there's always Rv for that.</p>
+<div style="clear:both"></div>
+<p>&nbsp;</p>
+<h3><strong>Gallery</strong></h3>
+<p><img src="images/2.7/gallery_windows.png" width="347" height="371" alt=""/></p>
+<p>You can open the Gallery Viewer in a separate window. By default it will reuse the same window, but you can also open a new window for each image</p>
+<h3>Screengrabs</h3>
+<p>BigTime improvements to the screengrab system, as well as pasting images to notes, gallery and thumbnails on assets.</p>
+<p><img src="images/2.7/screengrab_pasteimage.png" width="776" height="357" alt=""/></p>
+<p>&nbsp;</p>
+<table width="796">
+  <tr>
+    <td valign="top"><img src="images/2.7/floaters.png" ><br>
+      <br></td>
+    <td valign="top"><strong>Floaters</strong><br>
+      Show Gallery images as floating panels that can be moved anywhere. Dirty beta hack - don't expect too much</td>
+  </tr>
+  <tr>
+    <td width="274" valign="top"><img src="images/2.7/thumbnail_crop.png" ><br>
+      <br></td>
+    <td width="510" valign="top">Added a crop tool for thumbnails</td>
+  </tr>
+  <tr>
+    <td height="26" valign="top"><br></td>
+    <td valign="top">&nbsp;</td>
+  </tr>
+</table>
+<p>&nbsp;</p>
+
+
+
+
+<h1><!-- end top links-->Qshot 2.6.13</h1>
 <p><strong>April 16</strong></p>
+<p><img src="images/2.7/qube_filters.png" width="269" height="202" align="left">The Qube filter box has been updated and improved. It should work a lot better with Kutoppen renders now. Still working on automatic setting of task statuses on Preview and Render tasks.</p>
+<p>Qube and Qshot are synced every five minutes, so what you see in the Render tab is almost up to date.</p>
+<div></div>
+<p> </p>
+<p>Added a new Render page, which shows all Qube jobs, with some extra Qshot magic thrown in - and improved the Render tab on the Shot pages.</p>
+<p><img src="images/2.7/qube_page.png" width="700" height="418"></p>
+<h1 id="qshot-2612">Qshot 2.6.12</h1>
+<p><strong>February 13</strong></p>
+<h3 id="asset---create-files--folders">Asset - Create Files &amp; Folders</h3>
+<p> </p>
+<div>
+  <table width="200" border="1">
+    <tbody>
+      <tr>
+        <td valign="top"><img src="images/2.7/createfilesfolders.gif" width="452" height="224"></td>
+        <td><img src="index_createfilesfolders.gif" align="right"></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<p><br>
+  Improved creation of default files and folders in Qshot and QLoad.</p>
+<ul>
+  <li>Creates the texture folder along with model.</li>
+  <li>Creates an output folder when creating default folders for Look and Model.</li>
+</ul>
+<p>If the default folder already exist - but not the output folder, for example - just run the<em>Create Files and Folders</em> again, and the missing ones will be created.</p>
+<p>The <em>Open in Maya</em> command will launch the dev file in Maya with the correct QScripts and project environment settings, as when you start Maya from QLaunch.</p>
+<h3 id="taskstatus">TaskStatus</h3>
+<p>The values in the TaskStatus window now reflect the expected number of shots and expected length of the movie. If, for example, a movie will eventually have 1000 shots, but so far only 666 shots have been created in Qshot, TaskStatus will use the number 1000 to calculate how much work has been done so far for each task step.</p>
+<h1>Qshot 2.6.11</h1>
 <p><img src="images/2.7/qube_filters.png" width="269" height="202" align="left" style="padding-right:15px;" >The Qube filter box has been updated and improved. It should work a lot better with Kutoppen renders now. Still working on automatic setting of task statuses on Preview and Render 
-tasks.</p>
+  tasks.</p>
 <p>Qube and Qshot are synced every five minutes, so what you see in the Render tab is almost up to date.</p>
 <div style="clear:both"></div>
 <p>&nbsp;</p>
 <p>Added a new Render page, which shows all Qube jobs, with some extra Qshot magic thrown in - and improved the Render tab on the Shot pages.</p>
 <p><img src="images/2.7/qube_page.png" width="700" height="418"></p>
-<h1>Qshot 2.6.12</h1>
-<p><strong>February 13</strong></p>
-<h3>Asset - Create Files &amp; Folders</h3>
-<p>&nbsp;</p>
-<div style="clear:both">
-  <table width="200" border="1">
-    <tbody>
-      <tr>
-        <td valign=top><img src="images/create_files_folders.png" width="213" height="140" alt=""/></td>
-        <td><img src="images/2.7/createfilesfolders.gif"  style="padding-left:15px;"  align=right  ></td>
-      </tr>
-    </tbody>
-  </table>
-</div>
-	
-<p><br>
-Improved creation of default files and folders in Qshot and QLoad. </p>
-<ul>
-  <li>Creates the texture folder along with model. </li>
-  <li>Creates an output folder when creating default folders for Look and Model.</li>
-</ul>
-<p> If the default folder already exist - but not the output folder, for example - just run the <em>Create Files and Folders</em> again, and the missing ones will be created. </p>
-<p>The <em>Open in Maya</em> command will launch the dev file in Maya with the correct QScripts and project environment settings, as when you start Maya from QLaunch.</p>
-<h3>TaskStatus</h3>
-<p>The values in the TaskStatus window now reflect the expected number of shots and expected length of the movie. If, for example, a movie is expcted to have 1000 shots, but so far only 666 shots have been created in Qshot, TaskStatus will use the number 1000 to calculate how much work has been done so far for each task step.</p>
-<p><br> 
-  
-  
-<h1>
-  Qshot 2.6.11</h1>
-<p><strong>January 5</strong></p>
 <h3>Kutoppen Sequence/Assets</h3>
 <p>Linked sequences and assets on Kutoppen.</p>
 <p><img src="images/2.7/assetfilters.PNG" width="709" height="227"><br> 
 You can filter the shotlist by assigned asset.</p>
-<p>&nbsp;</p>
 <p><img src="images/2.7/assetlinks.png" width="642" height="310"><br>
   And you can see which sequences each asset is assigned to, and which assets each sequence contains</p>
 <p>&nbsp;</p>

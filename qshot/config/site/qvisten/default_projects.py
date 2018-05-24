@@ -35,6 +35,16 @@ default_projects.update({
         'config': {},
         'hello238': 'qshot.config.default_projects'},
 
+    'sabeltann': {
+        'code': 'sabeltann',
+        'id': 1003,
+        'name': 'Sabeltann',
+        'technique': '3d',
+        'project_type': 'Feature Film',
+        'status': 'Active',
+        'config': {},
+        'hello238': 'qshot.config.default_projects'},
+
     'hakkebakke': {
         'code': 'hakkebakke',
         'id': 958,

@@ -17,22 +17,22 @@ import __init__
 ##    IMPORTS.append([time.time()-tm, name, caller.f_globals.get('__name__')])
 ##    #print round(time.time()-tm, 3), name, caller.f_globals.get('__name__')
 ##    return imported
-##  
+##
 ##  __builtin__.__import__ = newimp
 ##
 ##if __name__=='__main__':
 ##  _track_imports()
 ##
 ##  import projex.sorting
-##  import projex.enum 
+##  import projex.enum
 ##  import projex.text
 ##
 ##  import projexui.resources
-##  import projexui.xexporter  
+##  import projexui.xexporter
 ##  ##from projexui.widgets.xpopupwidget import XPopupWidget
-##  import projexui.xpainter 
+##  import projexui.xpainter
 ##  from projexui.widgets.xtreewidget import *
-##  
+##
 ##  for import_time, name, caller in sorted(IMPORTS):
 ##    print round(import_time, 3), name, caller
 
@@ -60,21 +60,29 @@ def assetList(projectname, cached=False):
 	#root = QtGui.QTreeWidgetItem(widget, ["root"])
 	return widget
 
-def loadAssetList(widget, projectname, cached=False):
+def loadAssetList(widget, project, cached=False):
 	import qshot.sql.helpers as sqh
 	from qshot import Path
-	cachefile = Path(Path(__file__).parent, '_cache/pisspink.pcl')
+	cachefile = Path(Path(__file__).parent, '_cache/assets_%s.pickle' % project)
 	widget.clear()
 	if cached and cachefile.exists():
 		data = cachefile.read(pickle=True)
 		project, assets = data['project'],data['assets']
 	else:
+		# Use APP.select or something
+		#
+		if isinstance(project, basestring):
+			WHERE = "code='%s'" % project
+		else:
+			WHERE = "id='%s'" % project
 		project = sqh.execute(("SELECT id, code, name, path_root FROM Project WHERE retired=0"
-			                  " AND code='%s'")  % projectname)
+			                  " AND %s")  % WHERE)
 		project = project[0]
+		project['ID'] = {'type': 'Project', 'id': project['id'], 'code':project['code'],'name':project['name']}
+		project['hello'] = 'djdoehdo'
 		assets = sqh.execute(("SELECT id, code, type FROM Asset WHERE retired=0"
-			                  " AND projectname='%s'"
-			                  " AND type != 'Char subasset'")  % projectname)
+			                  " AND project_id='%s'"
+			                  " AND type != 'Char subasset'")  % project['id'])
 		if cached:
 			cachefile.write({'project':project, 'assets': assets}, pickle=True)
 	assetlist = {}
@@ -82,7 +90,9 @@ def loadAssetList(widget, projectname, cached=False):
 		typ = x['type'].capitalize()
 		x['entity_type'] = 'Asset'
 		x['project'] = project
-		x['projectname'] = projectname
+		x['projectname'] = project['code']
+		x['project_id'] = project['id']
+		x['hello'] = 'edokeojkd'
 		assetlist.setdefault(typ, [])
 		assetlist[typ].append(x)
 

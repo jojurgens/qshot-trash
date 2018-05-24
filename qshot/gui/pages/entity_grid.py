@@ -58,7 +58,7 @@ class Grid(entity_grid_inject.GridInject,
 		self.ENTITY_LIST2 = []
 		self.RECEIVED = []
 		self._current_filters = qshot.NO_VALUE
-		self._selected_rows = None
+		self._selected_rows = []
 		self._subtabNameHack = subtabNameHack
 
 
@@ -91,6 +91,7 @@ class Grid(entity_grid_inject.GridInject,
 		                        parent = self._parent_widget,
 		                        classes = self._classes,
 		                        columnConfig = columnconfig.columns,
+		                        columnConfigVersion = getattr(columnconfig, 'COLUMNCONFIG_VERSION', None),
 		                        **self.gridConfig
 		)
 		self._views = self.CONTROLLER.viewManager

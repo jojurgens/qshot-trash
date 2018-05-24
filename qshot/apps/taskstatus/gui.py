@@ -428,11 +428,12 @@ class StatusWidget(QtGui.QWidget):
 		same_step = all([x.sourcedata[COL.step] == rows[0].sourcedata[COL.step] for x in rows])
 		if same_step:
 			if self._entity_type=='Shot':
-				shots_str = ('%s shots' % str(shots)).rjust(12)
-				frames_str = ('%s frames' % str(frames)).rjust(10)
-				percent_str = ('%s %%' % str(percent)).rjust(10)
-				duration = time_pretty(frames)
-				self.label_shots.setText(shots_str+' selected, '+frames_str + '/' + duration + ' - %s percent' % percent)
+				text = ('{shots_str} selected, {frames_str}/{duration}- {percent} percent'
+				        .format(shots_str = ('%s shots' % str(shots)).rjust(12),
+				                frames_str = ('%s frames' % str(frames)).rjust(10),
+				                percent = round(percent, 1),
+				                duration = time_pretty(frames)))
+				self.label_shots.setText(text)
 			else:
 				raise NotImplementedError('Asset')
 				##self.label_shots.setText(('%s assets' % str(shots)).rjust(12))
@@ -611,7 +612,7 @@ class StatusWindow(MainWindow):
 
 
 	def addSolanWeeklyOutput(self):
-		import qshot.apps.sm_schedule.weekly_output.weekly_output_gui as weekly_output
+		import qshot.sm.gui.sm_schedule.weekly_output.weekly_output_gui as weekly_output
 		self.solanWeekly = weekly_output.WeeklyOutputWidget(self.tabWidget)
 		self.tabs.append([' Solan Output ', 'Weekly', 'hakkebakke', self.solanWeekly])
 		self.tabWidget.addTab(self.solanWeekly, 'Solan Output')
@@ -620,7 +621,7 @@ class StatusWindow(MainWindow):
 	def addScheduleBoard(self):
 		def callback():
 			self.setCursor(Qt.BusyCursor)
-			import qshot.apps.sm_schedule.schedule_board as schedule_board
+			import qshot.sm.gui.sm_schedule.schedule_board as schedule_board
 			window = schedule_board.main(self.tabWidget)
 			self.setCursor(Qt.ArrowCursor)
 			window.signal_loadShot.connect(lambda *x: self.signal_loadShot.emit(*x))

@@ -167,11 +167,7 @@ if 1:
 ##					                        joinedload = joinedload,
 ##					                        **filters)
 			tm = time.time()
-			db_entities = queryset.query.all()
-##					import qshot.sql.helpers as sqh
-##					tm = time.time()
-##					raw = sqh.execute(sqh.format_query(queryset.query))
-##					print 'RAW QUERY  ', round(time.time()-tm, 3)
+			db_entities = queryset.all()
 
 ##				tm = time.time()
 			result = [e.extract() for e in db_entities]
@@ -418,7 +414,12 @@ def add_master_version_to_shot(entities, step='date', inject=False,
 							by_step.append((666, v['step'], v[secondary_sort_key], v))
 						else:
 							step = STEPS3['Shot'][v['step']]
-						by_step.append((step.weight, v['step'], v[secondary_sort_key], v))
+						if step in ('step', 'STEP'):
+							# Sometimes versions that are added manually get this.
+							# Add them first so that we can see them in gui and fix it
+							by_step.append((10000, v['step'], v[secondary_sort_key], v))
+						else:
+							by_step.append((step.weight, v['step'], v[secondary_sort_key], v))
 				try:
 					versions.append(sorted(by_step)[-1][-1])
 				except:
@@ -1046,10 +1047,12 @@ def asset_fetch_shotcount(projectname, assets, callback):
 	#shotcounts = dict((x['Asset_id'],0) for x in query_result)
 	#result = dict((ass['id'],{'shot_count':0}) for ass in assets)
 	result = {'shot_count': dict((ass['id'],0) for ass in assets),
-	          'frames':     dict((ass['id'],0) for ass in assets),}
+	          'frames':     dict((ass['id'],0) for ass in assets),
+	          'shotcount_text': {}, 'screen_time': {}, 'shotcount': {}}
 
 	for row in query_result:
 		id = row['Asset_id']
+		result['shot_count'][id] += 1
 		result['shot_count'][id] += 1
 		#print result['frames'][id], '+', row['cut_duration'],'=',result['frames'][id] + row['cut_duration']
 		result['frames'][id]     += row['cut_duration']
@@ -1059,79 +1062,17 @@ def asset_fetch_shotcount(projectname, assets, callback):
 			result[row['seqname']].setdefault(id, 0)
 			result[row['seqname']][id] += 1
 
-	result['text'] = {}
-	typ = 'seq' if projectname in ('elias','knutsen') else 'shot'
+	typestr = 'seq' if projectname in ('elias','knutsen','sabeltann') else 'shot'
 	for id, shotcount in result['shot_count'].items():
 		if result['frames'][id] > 3600:
 			length = '{0:.1f} min'.format((float(result['frames'][id]) / 24) / 60)
 		else:
 			length = '{0:01d} sec'.format(result['frames'][id] / 24)
 
-		result['text'][id] = '%i %s%s\n%s' % (shotcount, typ,
-		                                      '' if shotcount==1 else 's',
-		                                      length)
-
-	result['shot_count_data'] = result['shot_count']
-	result['shot_count'] = result['text']
-
-	print './----/-/-/-/-   Asset>shotcount threaded query', round(time.time()-tm, 3)
-
+		result['shotcount_text'][id] = '%i %s%s\n%s' % (shotcount, typestr,
+		                                                '' if shotcount==1 else 's',
+		                                                length)
+		result['screen_time'][id] = result['frames'][id]
+		result['shotcount'][id] = shotcount
+	##print './----/-/-/-/-   Asset>shotcount threaded query', round(time.time()-tm, 3)
 	callback(result)
-
-
-# gives wrong shit on shots; smaller query
-##def asset_fetch_shotcount(projectname, assets, callback):
-##	ids = ','.join([str(x['id']) for x in assets])
-##	tm = time.time()
-##	if projectname in ('knutsen','elias'): # dbconfig
-##		query = """
-##		SELECT x_Sequence_Asset.Asset_id, COUNT(Sequence.id) AS shot_count,
-##		       Sequence.code AS seqname, Sequence.cut_duration
-##		 FROM Sequence, x_Sequence_Asset
-##		WHERE x_Sequence_Asset.Asset_id IN (%s)
-##		AND Sequence.id = x_Sequence_Asset.Sequence_id
-##		GROUP BY x_Sequence_Asset.Asset_id, Sequence.code""" % ids
-##	else:
-##		query = """
-##		SELECT x_Shot_Asset.Asset_id, COUNT(Shot.id) AS shot_count,
-##		Shot.seqname AS seqname, Shot.cut_duration
-##		 FROM Shot, x_Shot_Asset
-##		WHERE x_Shot_Asset.Asset_id IN (%s)
-##		AND Shot.id = x_Shot_Asset.Shot_id
-##		GROUP BY x_Shot_Asset.Asset_id, Shot.id""" % ids
-##
-##	query_result = sqh.execute(query)#, inject={'entitytype': 'Asset'})
-##	#shotcounts = dict((x['Asset_id'],0) for x in query_result)
-##	#result = dict((ass['id'],{'shot_count':0}) for ass in assets)
-##	result = {'shot_count': dict((ass['id'],0) for ass in assets),
-##	          'frames':     dict((ass['id'],0) for ass in assets),}
-##
-##	for row in query_result:
-##		id = row['Asset_id']
-##		result['shot_count'][id] += row['shot_count']
-##		print result['frames'][id], '+', row['cut_duration'],'=',result['frames'][id] += row['cut_duration']
-##		result['frames'][id]     += row['cut_duration']
-##
-##		if projectname not in ('knutsen','elias'):
-##			result.setdefault(row['seqname'], {})
-##			result[row['seqname']].setdefault(id, 0)
-##			result[row['seqname']][id] += 1
-##
-##	result['text'] = {}
-##	typ = 'seq' if projectname in ('elias','knutsen') else 'shot'
-##	for id, shotcount in result['shot_count'].items():
-##		if result['frames'][id] > 3600:
-##			length = '{0:.1f} min'.format((float(result['frames'][id]) / 24) / 60)
-##		else:
-##			length = '{0:01d} sec'.format(result['frames'][id] / 24)
-##
-##		result['text'][id] = '%i %s%s\n%s' % (shotcount, typ,
-##		                                      's' if shotcount==1 else '',
-##		                                      length)
-##
-##	result['shot_count_data'] = result['shot_count']
-##	result['shot_count'] = result['text']
-##
-##	print './----/-/-/-/-   Asset>shotcount threaded query', round(time.time()-tm, 3)
-##
-##	callback(result)

@@ -15,11 +15,12 @@ LOAD_LOGGING = False
 PRINT_TIMING_OH_YEAH = LOAD_LOGGING
 
 class GridLoader(object):
-	__debug = loggers.register_logger(_LOGNAME+'.LoadGrid').debug
-	__info = loggers.register_logger(_LOGNAME+'.LoadGrid').info
-	__critical = loggers.register_logger(_LOGNAME+'.LoadGrid').critical
-	__signal = loggers.register_logger(_LOGNAME+'.LoadGrid.signals').warn
-	__error = loggers.register_logger(_LOGNAME+'.LoadGrid').error
+	_log = loggers.register_logger(_LOGNAME+'.GridLoader')
+	__debug = _log.debug
+	__info = _log.info
+	__critical = _log.critical
+	__signal = _log.debug
+	__error = _log.error
 	_loadlog = loggers.LOADLOG
 	_loadlog2 = loggers.LOADLOG2
 
@@ -255,7 +256,8 @@ class GridLoader(object):
 			assets = read.shot_fetch_assets(entity_list, self.inject_assets_callback)
 
 		if entity_type=='Asset' \
-		   and self.projectname in ('elias','solan','solan1','solan2','solan3','knutsen','odd'):
+		   and self.projectname in ('elias','solan','solan1','solan2','solan3',
+		                            'knutsen','odd','sabeltann','hakkebakke'): # dbconfig
 			assets = read.asset_fetch_shotcount(self.projectname, entity_list,
 			                                self.inject_shot_count_callback)
 
@@ -454,8 +456,8 @@ class GridLoader(object):
 
 	def _afterLoad(self, entitylist=None, inject=False, LOAD_ID=None,
 	               emit_selection_changed=False, caller='?'):
-		self.__critical('%s._afterLoad() - %s entities; called from %s' \
-				        % (self.__class__.__name__, len(entitylist), caller))
+		self._log.important('%s._afterLoad() - %s entities; called from %s' \
+		                    % (self.__class__.__name__, len(entitylist), caller))
 		self.view2().setEnabled(True)
 
 		# debugarooni

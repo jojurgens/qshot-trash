@@ -13,6 +13,21 @@ if __name__=='__main__':
 	del(x,imp)
 # ------------------------------------------------------------------------------
 
+"""
+CREATE TABLE `x_Note_Assetfile` (
+	`Note_id` INTEGER,
+	`Assetfile_id` INTEGER,
+	FOREIGN KEY(`Note_id`) REFERENCES `Note` (id),
+	FOREIGN KEY(`Assetfile_id`) REFERENCES `Assetfile` (id)
+)
+
+CREATE TABLE `x_Note_Movie` (
+	`Note_id` INTEGER,
+	`Movie_id` INTEGER,
+	FOREIGN KEY(`Note_id`) REFERENCES `Note` (id),
+	FOREIGN KEY(`Movie_id`) REFERENCES `Movie` (id)
+)
+"""
 import sys
 import qshot
 

@@ -33,7 +33,8 @@ def get_types_query(projectname): # mov this to AssetCache
 	return sorted(set(types))
 
 def get_subtypes(parent, option, index):
-	return api_asset.AssetCache().get_subtypes()
+	pid = index.internalPointer()._sourceData_['project_id']
+	return api_asset.AssetCache().get_subtypes(project_id=pid)
 
 def get_techniques(parent, option, index):
 	return api_asset.AssetCache().get_techniques()
@@ -94,12 +95,38 @@ class AssetCell(qshot.qgrid.data.Cell):
 		self.value_display = text
 		self.value_sort = self.value or 'zzzzzz'
 
+class ScreenTimeCell(qshot.qgrid.data.Cell):
+	def set_data(self):
+		frames = self._rowSourceData.get('screen_time') or ''
+		if frames:
+			self.value = frames
+
+			if frames > 3600:
+				self.value_display = '{0:.1f} min'.format((float(frames) / 24) / 60)
+			else:
+				self.value_display = '{0:01d} sec'.format(frames / 24)
+			self.value_sort = self.value or 'zzzZZZzzz'
+		else:
+			self.value_display = ''
+
+class CountCell(qshot.qgrid.data.Cell):
+	def set_data(self):
+		frames = self._rowSourceData.get('screen_time') or ''
+		if frames:
+			self.value = frames
+			self.value_display = self._rowSourceData['shotcount_text']
+			self.value_sort = frames
+		else:
+			self.value_display = ''
+
 
 class ColumnConfig(qgrid_columns.ColumnConfig):
 	def __init__(self, projectname='', gridConfig=None, **swallow):
 		SM = projectname in ('hakkebakke','solan3')
 		SM_ODD = projectname in ('hakkebakke','odd','solan3')
-		SHOW_SHOTCOUNT = SM and not gridConfig.get('subtabNameHack')
+		SHOW_SHOTCOUNT = (projectname in ('elias','knutsen','odd','sabeltann') or SM)
+		SEQ_SHOT_STR = 'Seq' if projectname in ('elias','knutsen','sabeltann') else 'Shot'
+
 		_columns_config = [
 			('hack',          '.',         'str',      False, {'width':15, 'hidden':True, 'private':True}),
 			ThumbnailColumn(gridConfig=gridConfig),
@@ -129,18 +156,20 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		            'listWidth': 80
 		        }
 		    }),
-		    ('subtype',  'SubType',  'str', True,  {'hidden':True}),
-			('description',   '',           'str',      True,  {'hidden': not SM}),
-			('animatable',    '',           'str',      True,  {'hidden': not SM, 'private': not SM}),
 
-		    tagEditor2.Column(),
-
-		    ('shot_count',
-		     'Seq Count' if projectname in ('elias','knutsen') else 'Shot Count',
-		     'str', False,
-		     {'align':'right',
-		      'hidden':projectname not in ('elias','solan','solan1','solan2','solan3','knutsen','odd')}),
-
+		    ('subtype', 'SubType', 'str',  True, {
+		        #'cellClass': AssetCell,
+		        'cellDelegateClass': qshot.qgrid.delegates.CompleterDelegate,
+		        'html': True,
+		        'wordwrap': True,
+		        'cellDelegateArgs': {
+		            'listGetter': get_subtypes,
+		            'allow_custom': True,
+		            'whatsThisThing': 'Asset SubType',
+		            'after_delegate_setvalue': invalidate_assetType_cache,
+		            'listWidth': 150
+		        }
+		    }),
 ##		    ('subtype', 'SubType', 'str',  True, {
 ##		        'cellDelegateClass': qshot.qgrid.delegates.CompleterDelegate,
 ##		        'cellDelegateArgs': {
@@ -151,6 +180,16 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 ##		        },
 ##		        'hidden': projectname not in api_asset.AssetCache().get_projects_with_subtypes()
 ##		    }),
+		   #('subtype',  'SubType',  'str', True,  {'hidden':True}),
+			('description',   '',           'str',      True,  {'hidden': not SM}),
+			('animatable',    '',           'str',      True,  {'hidden': not SM, 'private': not SM}),
+
+		    tagEditor2.Column(),
+
+		    ('shotcount_text', SEQ_SHOT_STR+' Count/Length', 'str',    False, {'align':'right', 'private': not SHOW_SHOTCOUNT, 'cellClass': CountCell}),
+			('screen_time',    SEQ_SHOT_STR+' Length',       'float',  True,  {'hidden': True,  'private': not SHOW_SHOTCOUNT, 'cellClass': ScreenTimeCell}),
+			('shotcount',      SEQ_SHOT_STR+' Count',        'int',    True,  {'hidden': True,  'private': not SHOW_SHOTCOUNT}),
+
 
 		    ('technique', 'Technique', 'str',  True, {
 		        'cellDelegateClass': qshot.qgrid.delegates.CompleterDelegate,

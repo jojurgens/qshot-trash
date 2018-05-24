@@ -45,7 +45,7 @@ def open_dir(what, jobinfo, widget=None):
 
 def play(ids, widget=None):
 	#if isinstance(jobinfo, (int, long)):
-	#	jobinfo = render_reader.get_jobinfo(jobinfo)
+	#jobinfo = render_reader.get_jobinfo(jobinfo)
 	exists = []
 	missing = []
 	jobs = qb.jobinfo(id=ids[:10], fields=['agenda'])

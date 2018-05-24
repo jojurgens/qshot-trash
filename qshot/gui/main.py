@@ -1,7 +1,5 @@
 # -*- coding: utf-
-# 2.6
-# ¯\\\_(ツ)\_/¯
-
+# 2.7
 __all__ = ['main','QshotWindow']
 
 """
@@ -118,7 +116,7 @@ class QshotWindow(qtwindow.MainWindow):
 			self.APP = 0
 			self._app_id = App.__id__
 		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
-		self.__debug('START')
+		self.__debug('CLEAR_LOG')
 		qshot.qt.set_windows_app_id('Qshot')
 
 		# parts_of_gui_hidden - used by self._hideThings();
@@ -136,7 +134,10 @@ class QshotWindow(qtwindow.MainWindow):
 		self._hotkeyActions = None
 		self._unMaximisedSize = None
 		self._shown = False
-		self._imageViewers = {'gallery':None, 'note':None, 'explorer': None}
+		self._imageViewers = {'gallery':None,
+		                      'gallery_windows': None,
+		                      'note': None,
+		                      'explorer': None}
 		self.pasteBuffer = {}
 
 		# DEPRECATED
@@ -361,7 +362,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 		def _toggle_project(*x):
 			self.__debug('')
-			default = CONFIG.default_projects['solan3']
+			default = CONFIG.default_projects['sabeltann']
 			alternate = CONFIG.default_projects['kutoppen']
 			if self.project['code'] not in (default['code'],alternate['code']):
 				self.set_project(default)
@@ -380,7 +381,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 
 	def _hideThings(self):
-		# Bug: self.parts_of_gui_hidden is an app wide setting; should be page specific
+		# Bug: self.parts_of_gui_hidden is an app-wide setting; should be page specific
 		page_layout = self.current_page().page_layout
 		showhide = not self.parts_of_gui_hidden
 
@@ -461,26 +462,30 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def _setupHotkeys(self):
 		# we just use functions instead of lambdas a few places so we can set breakpoint
-		def seqPromp(*x):
+		def focusFind(*x):
+			self._log.debug('')
 			page = self.current_page()
 			if hasattr(page, 'set_focus_searchfield'):
 				page.set_focus_searchfield()
 
 		def open_dir(*x):
+			self._log.debug('')
 			page = self.current_page()
 			if hasattr(page, 'cmd_open_dir'):
 				page.cmd_open_dir()
 
 		def hotkey_pressed(key):
+			self._log.debug(key)
 			# pass on to current page
 			page = self.current_page()
 			if hasattr(page, '_on_hotkey_pressed'):
 				page._on_hotkey_pressed(key)
 
 		def escPressed(*x):
+			self._log.debug('')
 			if self.gui.launcher and self.gui.launcher.isVisible():
 				self.gui.launcher.hide()
-			for k in ('gallery','note'):
+			for k in ('gallery','note','explorer'):
 				imgViewer = self._imageViewers[k]
 				if imgViewer and imgViewer.isVisible():
 					imgViewer._restoreMainWindow()
@@ -488,6 +493,7 @@ class QshotWindow(qtwindow.MainWindow):
 				hotkey_pressed('esc')
 
 		def clear_grid_selection():
+			self._log.debug('')
 			page = self.current_page()
 			if hasattr(page, 'GRID'):
 				page.GRID.CONTROLLER.clearSelection(True)
@@ -506,17 +512,9 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('Alt+Right', lambda: self.pages.history_go(1), 'Go to previous page'),
 
 		    ('-','-','-'),
-		    #('F',          seqPromp, 'Set focus to Search Field. (Type Q, then a sequence number and hit tab or enter)'),
-		    ('Ctrl+F',     seqPromp, 'Set focus to Search Field. (Type Q, then a sequence number and hit tab or enter)'),
-		    #('Q',          seqPromp, 'Set focus to Search Field. (Type Q, then a sequence number and hit tab or enter)'),
-		    #('O',          open_dir, 'Open folder'),
+		    ('Ctrl+F',     focusFind, 'Set focus to Search Field. (Type Q, then a sequence number and hit tab or enter)'),
 		    ('Ctrl+O',     open_dir, 'Open folder'),
 		    ('-','-','-'),
-
-##		    ('Alt+1',      lambda: self.current_page().set_step(1), 'Select first pipeline step in step menu'),
-##		    ('Alt+2',      lambda: self.current_page().set_step(2), 'Select second pipeline step in step menu'),
-##		    ('Alt+3',      lambda: self.current_page().set_step(3), 'Select third pipeline step in step menu'),
-##		    ('-','-','-'),
 
 		    ('Alt+A',      lambda: self.pages.set_page(self.project, 'Asset'),    'Go to Asset page'),
 		    ('Alt+Q',      lambda: self.pages.set_page(self.project, 'Sequence'), 'Go to Sequence page'),
@@ -543,6 +541,8 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('Ctrl+N',     lambda: hotkey_pressed('Ctrl+N'), 'Create Note'),
 		    ('Ctrl+K',     lambda: hotkey_pressed('Ctrl+K'), 'Close Note'),
 		    ('Ctrl+R',     lambda: hotkey_pressed('Ctrl+R'), 'Reply to Note'),
+		    ('Ctrl+G',     lambda: hotkey_pressed('Ctrl+G'), 'Context dependent'),
+		    #('Ctrl+E',     lambda: hotkey_pressed('Ctrl+E'), 'Context dependent'),
 		    #('Ctrl+D',     lambda: hotkey_pressed('Ctrl+D'), ''),
 
 		    ('Ctrl+E',     lambda: hotkey_pressed('Ctrl+E'), 'Export Quicktime'),
@@ -751,6 +751,7 @@ class QshotWindow(qtwindow.MainWindow):
 		'''Overrides ``qshot.qt.window.MainWindow.settingsWrite()``. QSettings are handled
 		by ``Config``'''
 		self.config_global.save()
+		self.APP.save_preferences()
 
 
 	@qshot.catch_errors
@@ -861,7 +862,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def on_view_selection_changed_VIEW(self, page, view, selected):
 		self.__debug('on_view_selection_changed_VIEW()')
-		self.statusbar_contents.set_info('', page) #
+		self.statusbar_contents.set_info('', page)
 
 	def on_after_selection_changed_VIEW(self, page, view, selected):
 		self
@@ -964,13 +965,17 @@ class QshotWindow(qtwindow.MainWindow):
 			projectname = ''
 			if page not in ('Project','Task','Note','People'):
 				projectname = self.project['name']
-			if 'qshot-dev' in __file__:
-				try:
-					self.setWindowTitle('Qshot %s - %s %ss' \
-						                % (qshot.__version_string__.replace('_', ' '),
-						                   projectname, self.current_page().page_type))
-				except:
-					pass # wtf UnboundLocalError
+			#if 'qshot-dev' in __file__:
+			try:
+				pageType = self.current_page().page_type
+				version = qshot.__detailed_version__.replace('_', ' ')
+				if pageType in qshot.gui.main_pages.pages['standalone_pages']:
+					title = 'Qshot %s - %ss' % (version, pageType)
+				else:
+					title = 'Qshot %s - %s %ss' % (version, projectname, pageType)
+				self.setWindowTitle(title)
+			except:
+				pass # wtf UnboundLocalError
 			self.settingsWrite()
 
 		elif what == 'setFontSize':
@@ -1028,20 +1033,6 @@ class QshotWindow(qtwindow.MainWindow):
 	def _debug_info(self):
 		return self.page()._debug_info()
 
-
-##	def eventFilter(self, e):
-##		if (e.type() == QtCore.QEvent.KeyPress):
-##			if (e.matches(QtGui.QKeySequence.Paste)):
-##				print 'PASTE', QtGui.QApplication.clipboard().text()
-##				return True
-##		return QtGui.QMainWindow.eventFilter(obj, e)
-
-
-
-
-
-
-
 _INSTANCE = None
 def main(*args, **kwargs):
 	qshot._save_session_info()
@@ -1049,11 +1040,6 @@ def main(*args, **kwargs):
 	args = list(args)
 	args.append('load:Shot/21716')
 	load_entity = []
-
-##	for a in args:
-##		if a.startswith('load:'):
-##			load_entity = a.split('load:')[1].split('/')
-##			load_entity = load_entity[0], int(load_entity[1])
 	global _INSTANCE
 	if 'maya' in sys.executable.lower():
 		if _INSTANCE:

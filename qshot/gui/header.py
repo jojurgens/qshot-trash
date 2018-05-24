@@ -18,7 +18,7 @@ from qshot.gui.main import *
 import qshot.gui.info as info
 import _qshot_core
 
-extra_header_shit = '\\qshot\\qshot\\' not in __file__ #or os.getenv('USERNAME') in ('jo','joju')
+extra_header_shit = qshot.USERNAME=='jo'
 SHOW_RELOADBUTT = extra_header_shit
 SHOW_RESTARTBUTT = extra_header_shit
 SHOW_SAVEBUTT = extra_header_shit
@@ -83,6 +83,10 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			self._parent.set_page(project, page, set_project=True)
 
 		prj = default_projects
+
+		qth.makeAction(MENU, 'Job Applications',
+	                   lambda: setSpecialPage(None, 'Candidate'))
+		MENU.addSeparator()
 
 		qth.makeAction(MENU, 'Qvisten Assets',
 	               lambda: setSpecialPage(prj['qvisten_assets'], 'Asset'))
@@ -211,14 +215,18 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self.pageLink_Take.setVisible(showTake)
 		self.pageLinkSep_Take.setVisible(showTake)
 
-		if project['code'] not in ('kutoppen','solan3','elias','pode','knutsen'): # config has_render
+		if project['code'] not in [
+		    'Amnesty_international', 'aukrust_maaneferd', 'elias', 'hakkebakke', 'knerten4',
+		    'knutsen', 'Kongsberg_DC', 'kongsberg_ics', 'kongsberg_kda', 'kongsberg_protector',
+		    'kongsberg_UAE', 'Kreftforeningen_krafttak', 'Kuddle_2016', 'kutoppen', 'morkel',
+		    'nsb_app_2017', 'odd', 'olsenbanden_2016', 'pode', 'pondus', 'rulletrappen',
+		    'solan2', 'solan3', 'stratos_melky']:
+			#SELECT projectname FROM renderjob GROUP BY projectnameolsenbanden_2016
 			self.pageLink_Render.hide()
 			self.pageLinkSep_Render.hide()
 
 		self.pageLink_Cut.hide()
 		self.pageLinkSep_Cut.hide()
-		self.pageLinkSep_Movie.hide()
-		self.pageLink_Movie.hide()
 
 
 	def _setup_login_button(self):
@@ -288,23 +296,12 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			buttonLayout.addWidget(reloadButtn)
 
 		if extra_header_shit:
-			wingButton = button(qicons.Icon(r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png").QIcon,
-			                    'WingIDE debug',
-			                    lambda: self.APP.execute_command('wing_debug'))
+			import qshot.lib.debug as dbg
+			wingButton = dbg.build_wing_button(self._parent)
+			buttonLayout.addWidget(wingButton)
 
 			debugButton = button(qicons.icons.firebug_16.QIcon, 'Debug', None)
 			debugButton.setMenu(misc.DebugMenu(self.toolMenu, self.APP))
-
-			def dbErrorCommand():
-				from qshot.sql.model import Shot
-				shot = Shot(code=[1,2,3])
-				shot.add_to_session()
-				shot.commit(auto_reconnect=False)
-
-			reconnect = button(qicons.actions.link_break.QIcon,
-				               'Reconnect to Database', dbErrorCommand)
-			buttonLayout.addWidget(reconnect)
-
 
 		if SHOW_RESTARTBUTT:
 			restartButtn = setup_restart_button(self.parent(), self.APP)
@@ -314,15 +311,15 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			newButtn = setup_new_qshot_button(self.parent(), self.APP)
 			buttonLayout.addWidget(newButtn)
 
-		bugButton = QtGui.QPushButton()
-		bugButton.setIcon(qicons.icons.bug.getQIcon())
-		bugButton.setFlat(True)
-		bugButton.resize(30, 36)
-		bugButton.setToolTip('Report Bug')
-		bugButton.setStatusTip('Report Bug')
-		bugButton.setStyleSheet('color:rgb(100,100,100)')
-		bugButton.clicked.connect(lambda *x: misc.report_bug(self._parent, self._parent))
-		buttonLayout.addWidget(bugButton)
+##		bugButton = QtGui.QPushButton()
+##		bugButton.setIcon(qicons.icons.bug.getQIcon())
+##		bugButton.setFlat(True)
+##		bugButton.resize(30, 36)
+##		bugButton.setToolTip('Report Bug')
+##		bugButton.setStatusTip('Report Bug')
+##		bugButton.setStyleSheet('color:rgb(100,100,100)')
+##		bugButton.clicked.connect(lambda *x: misc.report_bug(self._parent, self._parent))
+##		buttonLayout.addWidget(bugButton)
 
 		qtrayIcon = qicons.qvistenIcons.qvistenGreen
 		qtrayIcon = qicons.qvistenIcons.qvisten_bw
@@ -506,6 +503,8 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 		# Just hide back/forwards buttons by removing the icon. We'll still
 		# have them in the gui to maintain the spacing
+		self.previousButton.setIcon(qicons.Icon('boom').QIcon)
+		self.nextButton.setIcon(qicons.Icon('boom').QIcon)
 
 	def _set_stylesheet(self):
 		self.top_navBar_scrollArea.setStyleSheet(CONFIG.look['stylesheets']['header'])
@@ -547,6 +546,16 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 	def _update_projectbutton(self, project):
 		self.projectMenu.set_project(project, blockSignals=True)
+		if project['code']=='qshot_test_project':
+			if not hasattr(self, 'movieLabel'):
+				self.movieLabel = QTextMovieLabel('', r'S:\pipeline\qshot_storage2\placeholders\jelly-cow.gif', 64, 64)
+				self.verticalLayout_4.insertWidget(0, self.movieLabel)
+			self.movieLabel.show()
+			self.logoButton.hide()
+		else:
+			if hasattr(self, 'movieLabel'):
+				self.movieLabel.hide()
+				self.logoButton.show()
 
 		self.logoButton.setIconSize(QtCore.QSize(60, 60))
 		if 'pelle' in project['code'].lower():
@@ -687,36 +696,37 @@ class StatusBarContents(object):
 		self.info_thingy.setText(text+'  ')
 
 	_wmi_inited = False
+
 	@qshot.swallow
 	def _setMemoryInfo(self):
 		# This can sometimes be extremely slow, so it should be disabled by default
 		# I think I tried putting it in a QThread at some point, but must have done
 		# something wrong, cause it still caused hangs
 		return
-		#tm = time.time()
-		#try:
-		#	from wmi import WMI
-		#	w = WMI('.')
-		#	query =  w.query(("SELECT WorkingSet FROM Win32_PerfRawData_PerfProc_Process "
-		#                      "WHERE IDProcess=%d" % os.getpid()))
-		#	result = int(query[0].WorkingSet) / 1024.0 / 1024.0
-        #
-		#	if result > 1800:
-		#		if not hasattr(self, 'MEMORY_WARNING'):
-		#			self.show_message('My head is gonna explode',
-		#		                      'qShot is running out of memory. Please restart')
-		#			self.MEMORY_WARNING = True
-        #
-		#	result = str(round(result, 2))
-		#	self.memory_thingy.setText(
-		#        '<font color=grey>Memory: %s mb (%s)</font>' % (result, round(time.time()-tm, 4)))
-		#	#if not 'jxj' in __file__:
-		#	#	self.memory_thingy.hide()
-		#	if not self._wmi_inited:
-		#		print 'wmi:', round(time.time()-tm, 4)
-		#		self.__class__._wmi_inited = True
-		#except Exception as err:
-		#	self.memory_thingy.setText(str(err))
+		tm = time.time()
+		try:
+			from wmi import WMI
+			w = WMI('.')
+			query =  w.query(("SELECT WorkingSet FROM Win32_PerfRawData_PerfProc_Process "
+		                      "WHERE IDProcess=%d" % os.getpid()))
+			result = int(query[0].WorkingSet) / 1024.0 / 1024.0
+
+			if result > 1800:
+				if not hasattr(self, 'MEMORY_WARNING'):
+					self.show_message('My head is gonna explode',
+				                      'qShot is running out of memory. Please restart')
+					self.MEMORY_WARNING = True
+
+			result = str(round(result, 2))
+			self.memory_thingy.setText(
+		        '<font color=grey>Memory: %s mb (%s)</font>' % (result, round(time.time()-tm, 4)))
+			#if not 'jxj' in __file__:
+			#	self.memory_thingy.hide()
+			if not self._wmi_inited:
+				print 'wmi:', round(time.time()-tm, 4)
+				self.__class__._wmi_inited = True
+		except Exception as err:
+			self.memory_thingy.setText(str(err))
 
 
 # WMI Mmemory info QThread - seems this won't work, gui just hangs
@@ -776,6 +786,32 @@ class Linkmenu(QtGui.QMenu):
 		#self.addAction(ac1)
 		#self.addAction(ac2)
 
+class QTextMovieLabel(QtGui.QLabel):
+	def __init__(self, text, fileName, w, h):
+		QtGui.QLabel.__init__(self)
+		m = QtGui.QMovie(fileName)
+		m.setScaledSize(QtCore.QSize(w,h))
+		m.start()
+		self.setMovie(m)
+
+	def setMovie(self, movie):
+		QtGui.QLabel.setMovie(self, movie)
+		s=movie.currentImage().size()
+		self._movieWidth = s.width()
+		self._movieHeight = s.height()
+
+	def paintEvent(self, evt):
+		QtGui.QLabel.paintEvent(self, evt)
+		p = QtGui.QPainter(self)
+		p.setFont(self.font())
+		x = self._movieWidth + 6
+		y = (self.height() + p.fontMetrics().xHeight()) / 2
+		##p.drawText(x, y, self._text)
+		p.end()
+
+	def sizeHint(self):
+		##fm = QtGui.QFontMetrics(self.font()) # fm.width(self._text)
+		return QtCore.QSize(self._movieWidth + 6, self._movieHeight)
 
 def setup_restart_button(parent, APP):
 	clicked = lambda *x: APP.restart(exit=True, pyw='qshot-dev' not in __file__)

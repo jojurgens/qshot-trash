@@ -25,7 +25,6 @@ def thumbnail_path_2015(entity_type, projectname, id,
 	storage = qshot.storage(projectname)
 
 	assert entity_type in m.TABLES.keys()
-	assert projectname not in m.TABLES.keys()
 	assert isinstance(id, (int,long))
 	thumbdir = storage / 'thumbnails/{entity_type}/{id}/'.format(**locals())
 
@@ -67,7 +66,6 @@ def thumbnail_source_backup(entity_type, projectname, entity_id, source, annotat
 	if entity_type=='Version':
 		return None
 	assert entity_type in m.TABLES.keys()
-	assert projectname not in m.TABLES.keys()
 	assert isinstance(entity_id, (int,long))
 	assert isinstance(source, basestring)
 	storage = qshot.storage(projectname)
@@ -146,8 +144,8 @@ def _obfuscate_ShotDetails__connect_valueChanged_to_save(widget, name, DADDY):
 
 
 def _obfuscate_ShotDetails__connect_editSignal_to_setDirty(self, DADDY):
-	import qshot.gui.pages.details_widgets as details_widgets
-	import qshot.gui.pages.details_scratch as scratch
+	import qshot.sm.gui.shotform_widgets as details_widgets
+	import qshot.sm.gui.shotform_scratch as scratch
 	import qshot.gui.tagEditor2 as tagEditor2
 	for name, widget in self.widgets().items():
 		if 'thumbnail' in name:

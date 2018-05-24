@@ -1,34 +1,53 @@
 __all__ = [ 'LoadManager' , 'LazyWidget' , 'EntityPage_Gui' ]
-
-import sys, os, time
+from warnings import warn
+import sys, time
 ttm = time.time
 
-import qshot.loggers as _loggers
-import qshot.loggers as loggers
-_LOGNAME = _loggers.get_logname(__file__)
-
+import qshot
 from qshot.qt import QtCore, QtGui
 Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
-
-
-import qshot
-import qshot.config_tasks as config_tasks
-import qshot.lib.helpers as h
 import qshot.qt.qthelpers as qth
-from qshot.qt.color import Color2
+import qshot.icons2 as qicons
+import qshot.config_tasks as config_tasks
 import qshot.qgrid.controller
 import qshot.gui.menus
-import qshot.gui.toolbar3 as toolbar
 import qshot.qt.widgets.stateful
-from qshot.lib.qpath import Path
 import qshot.config as CONFIG
 import qshot.configg.gui as GUI_CONFIG
-import qshot.icons2 as qicons
-import qshot.gui.pages.entity_grid as entity_grid
+import qshot.config.projects as config_projects
+import qshot.gui.pages.tabs.right_pane as right_pane
 import qshot.gui.pages.entity_page_SCRATCH as SCRATCH
-LABELS = False
-SPACE = 0
 
+import qshot.loggers as loggers
+_LOGNAME = loggers.get_logname(__file__)
+
+class Panels(object):
+	"""
+	Temporary solution for handling right side tabs.
+	This system is completely different in Qshot 3."""
+	def __init__(self, page):
+		self.page = page
+		self.config_page = page.config_page
+		self.notes = None
+		self.media = None
+		self.activity = None
+		self.rightPane = None
+
+		config = page.config_page
+		self.hasActivity = config_projects.show_activity_panel(page.page_type, config['project']['id'])
+		self.hasNotes = config.get('has_notes')
+		self.hasDetails = config['has_details']
+
+		self.hasMedia = (page.page_type=='Shot'
+		                 and page.projectname in ("elias","hakkebakke","knerten4",
+		                                          "knutsen","kutoppen","odd","solan3",
+		                                          "olsenbanden_2016","pode","solan2")) # dbconfig
+
+		self.hasRightPane = (not config['is_subtab']
+		                     and not config['page_type'] in ('Project',)\
+		                     and any([self.hasDetails, self.hasNotes, self.hasMedia,
+		                              config.get('page_type')=='Candidate', config.get('page_type')=='Render',
+		                              self.hasActivity]))
 
 
 class LoadManager(object):
@@ -44,10 +63,6 @@ class LoadManager(object):
 
 	def _debug_info(self):
 		return {'ERRLOG': 'not implemented'}
-
-
-
-
 
 
 class LazyWidget(QtGui.QWidget):
@@ -74,7 +89,7 @@ class LazyWidget(QtGui.QWidget):
 
 
 class EntityPage_Gui(object):
-	__log = _loggers.register_logger(_LOGNAME+'.EntityPage')
+	__log = loggers.register_logger(_LOGNAME+'.EntityPage_Gui')
 
 	if CONFIG.devoptions.TAB_NAVIGATION:
 		def _setCustomTabOrder(self):
@@ -107,8 +122,8 @@ class EntityPage_Gui(object):
 
 	def _get_module(self, projectname, what):
 		if self.page_type=='Shot' and what=='details':
-			import qshot.gui.pages.details
-			return qshot.gui.pages.details
+			import qshot.sm.gui.shotform
+			return qshot.sm.gui.shotform
 		if what in self.config_page['classes2']:
 			return self.config_page['classes2'][what]
 		elif what.capitalize() in self.config_page['classes2']:
@@ -130,19 +145,15 @@ class EntityPage_Gui(object):
 		import qshot.gui.pages.page_layout as page_layout
 		self.page_layout = page_layout.PageLayout(self.widget,
 		                                          self.config_page, page=self)
+		pg = self.page_layout
 
 		if self.hasMainTabs() and self.isMainTab():
-			self.page_layout.shitTab.currentChanged.connect(lambda *x: self._on_switch_tabs(*x))
+			pg.shitTab.currentChanged.connect(lambda *x: self._on_switch_tabs(*x))
 
 		self.toolBar, self.sub_tabs, self.sidebar, self.details, self.sidebar_right\
 		    = None, None, None, None, None
 
 		config = self.config_page
-		has_activity = False
-		if self.page_type in ('Shot','Sequence','Task'):
-			has_activity = True
-
-		pg = self.page_layout
 
 		if config['has_subtabs']:# and CONFIG.debug['build_subtabs']:
 			self.sub_tabs = self._build_subtabs()
@@ -158,88 +169,55 @@ class EntityPage_Gui(object):
 		if not self.sidebar:
 			pg.sidebar_widget.hide()
 			pg.kakkakak.setContentsMargins(5, 0, 0, 0)
-
-		if not hasattr(self, 'HACKSHIT_EntityTab')\
-		   and (config['has_details'] \
-		        or config.get('has_notes') \
-		        or config.get('has_movie')\
-		        or config.get('page_type') in ('Candidate','Render')\
-		        or has_activity):
-			layout, TAB = self._hacky_sidebar_right_tabs(pg)
-			self.sidebar_right_tabwidget = TAB
-		else:
-			pg._widget_right.hide()
-			return
+# you wanker
+##		if (config['page_type']=='Render' and not config['page_type']=='is_subtab' and not self.panels.hasRightPane):
+##			# damnit
+##			self.panels.hasRightPane = True
+		if self.panels.hasRightPane:
+			pg._widget_right.show()
+			self.rightPane = right_pane.RightPane(self.widget, self, self.APP,
+			                                      self.objectName() + '/rightPane',
+			                                      self.panels)
+			self.sidebar_right = self.rightPane
+			pg._layout_right.addWidget(self.rightPane)
 
 		if config['has_details']:
-			#raise Exception('Oops this is called after all, I guess')
 			self.details = self._build_sidebar_details_form()
-			TAB.addTab(self.details,
-			           qicons.gui.form.getQIcon(),
-			           self.config_page['page_type'] + ' Details')
-
-		if config.get('has_notes'):
-			notewidget = self._build_note_panel()
-			if GUI_CONFIG.note_space:
-				notewidget.setContentsMargins(5,0,5,5) # ltrb
+			if self.panels.hasRightPane:
+				self.rightPane.tabWidget.addTab(self.details,
+					                            qicons.gui.form.getQIcon(),
+					                            self.config_page['page_type'] + ' Details')
 			else:
-				notewidget.setContentsMargins(5,5,5,5) # ltrb
+				pg._widget_right.show()
+				pg._layout_right.addWidget(self.details)
+				pg._widget_right
 
-			layout.insertWidget(0, notewidget.headerWidget)
-##			notewidget.self.headerWidget.setFixedHeight(27)
-##			pixmap = pixmap.transformed( QtGui.QMatrix().rotate(180))
-
-			TAB.addTab(notewidget,
-			           qicons.qshot.Note.getQIcon(),
-			           'Notes')
-			notewidget.headerWidget.tearoffButton.clicked.connect(TAB.tearOff)
-
-		if config['has_movie'] and not hasattr(self, 'HACKSHIT_EntityTab'):
-			if self.page_type != 'Task':
-				import qshot.entities.movie.page.movie_widgets as movie_widgets
-				self.movie_view = movie_widgets.MoviePanel()
-				TAB.addTab(self.movie_view,
-					       qicons.apps.quicktime_grey.getQIcon(),
-					       'Movie')
+		self.infoPanel = None
 
 		if config['page_type']=='Candidate':
 			import qshot.entities.candidate.form.candidate_form as form
 			self.form = form.Form(self.widget, self.APP)
 			self.form.widget.formSaved.connect(lambda x: self.GRID._on_data_edited(**x))
-			TAB.addTab(self.form.widget,
-		               qicons.shotgun.User.getQIcon(),
-		               'Details')
+			self.rightPane.tabWidget.addTab(self.form.widget,
+			                                qicons.shotgun.User.getQIcon(),
+			                                'Details')
 
+		if config['page_type']=='Render' and self.panels.hasRightPane:
+			import qshot.entities.render.page.jobinfo_panel as panel
+			panel = panel.JobInfoPanel(self.widget, self.APP)
+			self.rightPane.renderInfoPanel = panel
+			self.rightPane.tabWidget.addTab(panel, qicons.logos.qube_artistview.QIcon,
+			                                'Job Info')
 
-##		if self.projectname in ('solan2','hakkebakke')\
-##		   and self.page_type=='Shot'\
-##		   and 'qshot-dev' in __file__:
-##			SCRATCH.addDragonframeTab(self, TAB)
-
-		# ACTIVITY TAB
-		if has_activity:
-			SCRATCH.addActivityTab(self, TAB)
-			prefs = self.config_global._saved_settings
-
-		if config['page_type']=='Render':
-			SCRATCH.addQubeInfoTab(self, TAB)
-			prefs = self.config_global._saved_settings
-
-		if self.page_type == 'Cut':# 2.37 CutPage
-			import qshot.entities.cut.page.cut_widgets as cut_widgets
-			self.cutInfoPanel = cut_widgets.CutInfo(self.widget, self.config_page)
-			TAB.addTab(self.cutInfoPanel, qicons.qshot.editorial.getQIcon(), 'Cut')
-			TAB.setTabPosition(QtGui.QTabWidget.North)
-			TAB.setContentsMargins(0,10,0,0)
-
-		if self.sidebar_right:
-			pg._layout_left.insertWidget(2, self.sidebar_right)
-
+	@property
+	def sidebar_right_tabwidget(self):
+		warn('Deprecated property: sidebar_right_tabwidget')
+		return self.rightPane.tabWidget
 
 	@qshot.catch_errors
 	def build(self, subtabNameHack=None):
 		tm = ttm()
-		self.__log.critical('Build %sPage' % self.page_type)
+		self.__log.important('Build %sPage' % self.page_type)
 		self.main_layoutX = QtGui.QHBoxLayout(self.widget)
 		self.main_layoutX.setContentsMargins(0, 0, 10, 0) # ltrb
 		self.main_layoutX.setSpacing(0)
@@ -281,7 +259,7 @@ class EntityPage_Gui(object):
 			self._build_details_tab()
 
 		self._hide_stuff()
-		self.__log.critical('Build %sPage done - %s sec' % (self.page_type, ttm()-tm))
+		self.__log.important('Build %sPage done - %s sec' % (self.page_type, ttm()-tm))
 ##		print 'BUILT PAGE', self.page_type, round(ttm()-tm, 3)
 
 
@@ -298,8 +276,6 @@ class EntityPage_Gui(object):
 		if hasattr(self, 'HACKSHIT_EntityTab'):
 			# this page already is IN a subtab
 			return
-
-		#module = self._get_module(self.projectname, 'subtabs')
 
 		def on_subtabs_tearoff(parent_widget):
 			parent_widget.hide()
@@ -331,8 +307,12 @@ class EntityPage_Gui(object):
 
 			sub_tabs.signal_window_torn_off.connect(
 			    lambda: on_subtabs_tearoff(parent_widget))
+
 			sub_tabs.signal_restore_panel.connect(
 			    lambda: on_subtabs_restore(parent_widget, parent_layout, sub_tabs))
+
+			sub_tabs.signal_subTabSelectionChanged.connect(self._onSubTabSelectionChanged)
+
 			if CONFIG.devoptions.TAB_NAVIGATION:
 				sub_tabs.currentChanged.connect(self._setCustomTabOrder)
 
@@ -455,23 +435,6 @@ class EntityPage_Gui(object):
 		return self.tab_details
 
 
-	def _build_note_panel(self):
-		'''Todo: Make this page and project dependent'''
-		self.__log.debug('')
-		tm = ttm()
-		if self.page_type == 'Cut':# 2.37 CutPage
-			# the cut page shows notes for shots
-			config_page = self.config_page.copy()
-			config_page['page_type'] = 'Shot'
-		else:
-			config_page = self.config_page
-
-		import qshot.entities.note.note_sidepanel as note_sidepanel
-		self.note_widget = note_sidepanel.NoteWidget(self.widget, config_page)
-		loggers.time_build(tm, 'note widget')
-		return self.note_widget
-
-
 	def _set_toolbar(self):#, width=None, height=None):
 		self.__log.debug('')
 		toolbar_module = self._get_module(self.projectname, 'toolbar')
@@ -579,6 +542,8 @@ class EntityPage_Gui(object):
 	def enable_toolbar(self):
 		self.widget.setCursor(Qt.ArrowCursor)
 
+
+	def __PANELS(self): pass
 
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
@@ -693,3 +658,6 @@ class EntityPage_Gui(object):
 		settings = QtCore.QSettings(*self._app_id)
 		settings.beginGroup(self.page_type)
 		SPLASH.showMessage('Loading settings')
+
+
+

@@ -17,7 +17,7 @@ class TimeOfDayDelegate(qgrid_delegates.BaseDelegate):
 		rowdata = cell._rowSourceData
 		if rowdata['projectname']=='solan3':
 			#solan3 time of day color
-			import qshot.gui.pages.details_config.details_config_solan3 as solan3
+			import qshot.sm.gui.shotform_config.shotform_cnf_solan3 as solan3
 			if cell.value and cell.value.lower() in solan3.ANGEL_COLORS:
 				fontColor = QtGui.QColor(solan3.ANGEL_COLORS[cell.value.lower()])
 			else:
@@ -79,3 +79,18 @@ class TimeOfDayDelegate(qgrid_delegates.BaseDelegate):
 			                 cell.value)
 
 		painter.restore()
+
+
+class InterestDelegate(TimeOfDayDelegate):
+
+	def getColors(self, painter, option, index, cell=None, alternatingRowColors=-1, hover=-1):
+		fontColor, backgroundColor = super(InterestDelegate, self).getColors(
+		    painter, option, index, cell, alternatingRowColors, hover)
+		rowdata = cell._rowSourceData
+		from qshot.entities.candidate import ANGEL_COLORS
+		if cell.value in ANGEL_COLORS:
+			fontColor = QtGui.QColor(ANGEL_COLORS[cell.value])
+		else:
+			fontColor = self._CACHED_COLORS['fontColor']
+
+		return fontColor, backgroundColor

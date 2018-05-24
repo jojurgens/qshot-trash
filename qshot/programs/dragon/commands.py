@@ -308,7 +308,7 @@ class FinishShoot(object):
 
 		try:
 			import qshot.sm.footage.move_takes as move_takes
-			import qshot.apps.sm_raw_to_exr.denoise as raw2exr
+			import qshot.sm.denoise as denoise
 			move_job = move_takes.submit_move_job(self.shot.projectname, self.shot.code)
 			jobs = [move_job[0]['id']]
 
@@ -317,7 +317,7 @@ class FinishShoot(object):
 					continue
 				take = take.extract()
 				print 'Submit %s' % take
-				submitjobs = raw2exr.submit(take,
+				submitjobs = denoise.submit(take,
 			                                dependencies=jobs[0],
 			                                local_take=False,
 				                            template = tpl,

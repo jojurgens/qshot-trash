@@ -11,6 +11,8 @@ _INCLUDE_DEPRECATED = False
 PUBLISH_TABLE = False
 import os, time, sys
 import datetime
+import datetime as dt
+import warnings
 # ------------------------------------------------------------------------------
 import qshot
 # Make sure that *our* version of SqlALchemy is imported
@@ -18,7 +20,6 @@ if 'sqlalchemy' not in sys.path[0]:
 	sys.path.insert(0, qshot.ROOT_EXTERNAL + '/sqlalchemy')
 # ------------------------------------------------------------------------------
 
-import datetime as dt
 from qshot.lib.helpers import str_safe as _str_safe
 import qshot.lib.qpath as _qpath
 
@@ -67,13 +68,13 @@ class Project(_b.EntityBase, DeclarativeBase,
 	description = sq.Column(sq.Unicode(2000), default=u'')   #uc
 	status      = sq.Column(sq.String(32),    default='')    #make lc
 	pitch       = sq.Column(sq.Boolean,       default=False)
-	due         = sq.Column(sq.Date,          ) # sqlite default None
+	due         = sq.Column(sq.Date)# default can't be '' because SqLite will fail
 	name        = sq.Column(sq.Unicode(256),  default=u'')   #uc
 	resolution  = sq.Column(sq.String(32),    default='')    #lc
 	fps         = sq.Column(sq.Integer,       default=0)
 	shortname   = sq.Column(sq.String(256),   default='')    #lc
-	start_date  = sq.Column(sq.Date,          ) # sqlite default None
-	due_date    = sq.Column(sq.Date,          ) # sqlite default None
+	start_date  = sq.Column(sq.Date) # default can't be '' because SqLite will fail
+	due_date    = sq.Column(sq.Date) # default can't be '' because SqLite will fail
 	year        = sq.Column(sq.Integer,       default='')
 	technique   = sq.Column(sq.String(32),    default='')    #make lc
 	project_type= sq.Column(sq.String(32),    default='')    #make lc
@@ -220,14 +221,16 @@ class User(_b.EntityBase, DeclarativeBase,
 		return value
 
 
-class Candidate(_b.EntityBase, DeclarativeBase):
+class Candidate(_b.EntityBase, DeclarativeBase,
+                _b.Thumbnail_mixin):
 	__tablename__ =  cap('Candidate')
 	name              = sq.Column(sq.Unicode(77),     nullable=False)
 	email             = sq.Column(sq.String(64),      default='')
-	phone             = sq.Column(sq.String(32),      default='')
+	phone             = sq.Column(sq.String(256),      default='') # was 32 - too short for Skype etc
 	retired           = sq.Column(sq.Boolean,         default=0)
 	job_ad            = sq.Column(sq.Unicode(1024) ,  default=u'',  doc='We currently have these positions available')
 	category          = sq.Column(sq.Unicode(128) ,   default=u'')
+	interest          = sq.Column(sq.Unicode(128) ,   default=u'')
 	position          = sq.Column(sq.Unicode(1024),   default=u'')
 	#position_tags     = sq.Column(sq.Unicode(1024),   default=u'')
 	#worked_at_tags    = sq.Column(sq.Unicode(1024),   default=u'')
@@ -241,17 +244,31 @@ class Candidate(_b.EntityBase, DeclarativeBase):
 	showreel_password = sq.Column(sq.String(512),    default='',   doc='Show-reel password if necessary')
 	submitted         = sq.Column(sq.DateTime)
 	from_when         = sq.Column(sq.DateTime,                     doc='From when will you potentially be available?')
-	nationality       = sq.Column(sq.String(64),     default='',   doc='Paste a separate link to your Show-reel here')
+	interview         = sq.Column(sq.DateTime,                     doc='Date for job interview')
+	nationality       = sq.Column(sq.Unicode(64),    default=u'',  doc='Paste a separate link to your Show-reel here')
 	city              = sq.Column(sq.Unicode(128),   default=u'',  doc='City of residence')
 	how_find          = sq.Column(sq.Unicode(2048),  default=u'',  doc='Finally, please tell us how you came across Qvisten and our job openings')
 	path_folder       = sq.Column(sq.Unicode(256),   default=u'')
 	path_cv           = sq.Column(sq.Unicode(256),   default=u'')
 	path_showreel     = sq.Column(sq.Unicode(256),   default=u'')
-	project_id        = sq.Column(sq.Unicode(256),   default=0,    doc='Hack. Not actually conneted to any project')
-	sent_mail         = sq.Column(sq.Boolean,        default=False)
+	project_id        = sq.Column(sq.Integer,        default=1188)
+##	sent_mail         = sq.Column(sq.Boolean,        default=False)
 	assign_to         = sq.Column(sq.String(256),    default='')
 
+	work_permit_nor   = sq.Column(sq.Boolean, default=False)
+	work_permit_eu    = sq.Column(sq.Boolean, default=False)
+	language          = sq.Column(sq.Unicode(256),   default=u'')
+	years_experience  = sq.Column(sq.Integer,        default=-1)
+	imdb              = sq.Column(sq.String(256),    default='')
+	selfie            = sq.Column(sq.String(256),    default='')
+	hidden            = sq.Column(sq.Boolean, default=False)
 
+"""ALTER TABLE `qshot4`.`candidate`
+       CHANGE `work_permit_nor` `work_permit_nor` TINYINT(1) NULL,
+       CHANGE `work_permit_eu` `work_permit_eu` TINYINT(1) NULL,
+	   ADD COLUMN `hidden` TINYINT(1) NULL AFTER `selfie`;
+	   UPDATE candidate SET hidden=0 WHERE hidden IS NULL
+"""
 # ==============================================================================
 
 
@@ -477,7 +494,6 @@ class Assetfile(_b.EntityBase, DeclarativeBase,
 			data['asset'] = self.asset.extract(extract_thumbnails)
 		return data
 
-
 	@sq.orm.validates('status')
 	def _validate_status(self, key, value):
 		if (value or self.status)\
@@ -485,6 +501,19 @@ class Assetfile(_b.EntityBase, DeclarativeBase,
 			self.status_changed = dt.datetime.now()
 			self.status_changed_by = qshot.LoggedInUser.name
 		return value
+
+	@sq.orm.validates('step')
+	def _set_task_from_step(self, key, step):
+		"""Connect record to the corresponding task assigned to parent entity"""
+		if self.asset_id:
+			task = Task.find(Task.asset_id==self.asset_id, Task.step==step, precommit=False)
+		elif self.shot_id:
+			task = Task.find(Task.shot_id==self.shot_id, Task.step==step, precommit=False)
+		else:
+			return step
+		if task:
+			self.task = task[0] # multitask
+		return step
 
 # ==============================================================================
 
@@ -510,6 +539,18 @@ class Config(_b.EntityBase, DeclarativeBase):
 	#ALTER TABLE `qshot3`.`config` ADD COLUMN `qshot` TINYINT(1) DEFAULT 0 NULL AFTER `username`,
 	#ADD COLUMN `project_config` TINYINT(1) DEFAULT 0 NULL AFTER `qshot`,
 	#ADD COLUMN `environment` TINYINT(1) DEFAULT 0 NULL AFTER `project_config`;
+
+
+##class Preferences(_b.EntityBase, DeclarativeBase):
+##	__tablename__ =  'Preferences'
+##
+##	projectname      = sq.Column(sq.String(256), default='')
+##	widgetname       = sq.Column(sq.String(256), default='')
+##	datatype         = sq.Column(sq.String(16),  default='')
+##	key              = sq.Column(sq.String(256), default='')
+##	value            = sq.Column(sq.PickleType)
+##	user_id          = sq.Column(sq.Integer)
+##	version          = sq.Column(sq.String(16))
 
 # ==============================================================================
 
@@ -1100,8 +1141,8 @@ class Note(_b.EntityBase, DeclarativeBase,
 	linked_entity_type = sq.Column(sq.String(16), default='')
 	link_code      = sq.Column(sq.String(256),    nullable=True)
 	step           = sq.Column(sq.String(16),     default='')
-	subject        = sq.Column(sq.String(256),    nullable=True)
-	content        = sq.Column(sq.String(4444),   nullable=True)
+	subject        = sq.Column(sq.String(256),    default='')
+	content        = sq.Column(sq.String(4444),   default='')
 	attachment     = sq.Column(sq.Text)
 ##	_thumbnail     = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 ##	_thumbnail2    = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
@@ -1111,6 +1152,15 @@ class Note(_b.EntityBase, DeclarativeBase,
 ##		priority   = _DEFERRED(sq.Column(sq.Integer, nullable=True))
 
 
+	# taskbranch
+	@sq.orm.validates('subject','content')
+	def _validate_subject_content(self, key, value):
+		if hasattr(self, '_CHECK_NOTEWIDGET_BUG')\
+			and getattr(self, key) and value in (None,''):
+			raise Exception('pikkefaen')
+		return value
+
+	# hm, shouldnt thumbnail be set when setting shots, assets, etc as well?
 	@sq.orm.validates('linked_entity_type', 'step', 'attachment')
 	def _validate_set_thumbnail(self, key, value):
 		if not hasattr(self, 'DONT_SET_THUMBNAIL'):
@@ -1119,6 +1169,26 @@ class Note(_b.EntityBase, DeclarativeBase,
 			else:
 				self.set_thumbnail()
 		return value
+
+	# taskbranch
+	@sq.orm.validates('takes')
+	def _validate_takes(self, key, take):
+		# NOT TESTED: Having more than one take assigned to Note.
+		if self.shots:
+			warnings.warn('Note already has shots assigned')
+		if take.shots:
+			self.shots.extend(take.shots)
+			self.linked_entity_type = 'Shot'
+			self.link_code =  take.shots[0].code
+		else:
+			self.linked_entity_type = 'Take'
+			self.link_code =  take.code
+
+		if take.versions:
+			# Todo: Should maybe use corresponding version step, like shoot version if this is a shoot note
+			versions_by_date = sorted([v for v in take.versions], key=lambda x: x.newest)
+			self._thumbnail = versions_by_date[-1]._thumbnail
+		return take
 
 	def link_tasks_to_note(self, tasks, append=False):
 		"""Links a list of tasks to the current note"""
@@ -1162,7 +1232,7 @@ class Note(_b.EntityBase, DeclarativeBase,
 
 	def set_task_step(self, step, auto_create_tasks=False):
 		self.DONT_SET_THUMBNAIL =  True
-		if not step:
+		if not step: # set Note.tasks to None if step is None. # Todo: too much magic?
 			self.tasks = []
 			self.step = None
 			return []
@@ -1177,13 +1247,19 @@ class Note(_b.EntityBase, DeclarativeBase,
 			                  precommit = False)
 		else:
 			raise Exception('not implemented')
+			##self.step = step
+			##del(self.DONT_SET_THUMBNAIL)
+			##self.set_thumbnail()
+			##return
+
 		if not linked_ids:
-			raise Exception('linked')
+			warnings.warn('No linked entities found')
 
 		self.tasks = tasks
 		self.step = step
 
 		del(self.DONT_SET_THUMBNAIL)
+		# Set thumbnail to same as on task or Asset/Shot
 		self.set_thumbnail()
 		return tasks
 
@@ -1202,12 +1278,16 @@ class Note(_b.EntityBase, DeclarativeBase,
 					return
 			except:
 				pass
-		elif n.tasks:
-			if n._thumbnail and n._thumbnail != n.tasks[0]._thumbnail:
-				n._thumbnail = n.tasks[0]._thumbnail
-				return
-		if n.shots:
-			if n._thumbnail != n.shots[0]._thumbnail:
+		elif n.tasks and n.tasks[0]._thumbnail: # taskbranch
+			n._thumbnail = n.tasks[0]._thumbnail
+		elif n.shots:# taskbranch
+			if n.versions:
+				# This is completely stupid: Setting thumbnail to same as the FIRST
+				# version. We usually won't make it this far in any case, as long as
+				# auto_create task in enabled while creating note. Or at least I think
+				# so... Fix later
+				n._thumbnail = n.versions[0]._thumbnail
+			elif n.shots[0]._thumbnail:
 				n._thumbnail = n.shots[0]._thumbnail
 		elif n.assets:
 			if n._thumbnail != n.assets[0]._thumbnail:
@@ -1874,6 +1954,7 @@ class Activity(_b.EntityBase, DeclarativeBase,
 	entity_code = sq.Column(sq.String(256),  default='', info={'no_events': True})
 	entity_id   = sq.Column(sq.Integer,                  info={'no_events': True})
 
+	asset_id     = sq.Column(sq.Integer, nullable=True)
 	sequence_code= sq.Column(sq.String(64), default='')
 	sequence_id  = sq.Column(sq.Integer, nullable=True)
 	shotname    = sq.Column(sq.String(256),  default='', info={'no_events': True})
@@ -1883,6 +1964,7 @@ class Activity(_b.EntityBase, DeclarativeBase,
 	take_id     = sq.Column(sq.Integer,                  info={'no_events': True})
 	version_code= sq.Column(sq.String(256), default='',  info={'no_events': True})
 	version_id  = sq.Column(sq.Integer,                  info={'no_events': True})
+	publishevent_id = sq.Column(sq.Integer,              info={'no_events': True})
 	event_id    = sq.Column(sq.Integer,                  info={'no_events': True})
 
 	group       = sq.Column(sq.String(256),   info={'no_events': True})
@@ -2017,15 +2099,16 @@ x_Shot_Take      = sqh.setup_many_to_many(Shot,     Take,     lazy='select')
 
 ##x_Note_Project    = sqh.setup_many_to_many(Tag,      Project,  lazy='select')
 ##x_Note_Recipient  = sqh.setup_many_to_many(Note,      Recipient, lazy='subquery')
-x_Note_Asset      = sqh.setup_many_to_many(Note,      Asset,    lazy='select')
-x_Note_Sequence   = sqh.setup_many_to_many(Note,      Sequence, lazy='select')
-x_Note_Scene      = sqh.setup_many_to_many(Note,      Scene,    lazy='select')
-x_Note_Shot       = sqh.setup_many_to_many(Note,      Shot,     lazy='select')
-##x_Note_Element    = sqh.setup_many_to_many(Note,      Element,  lazy='select')
+x_Note_Asset      = sqh.setup_many_to_many(Note,      Asset,     lazy='select')
+x_Note_Sequence   = sqh.setup_many_to_many(Note,      Sequence,  lazy='select')
+x_Note_Scene      = sqh.setup_many_to_many(Note,      Scene,     lazy='select')
+x_Note_Shot       = sqh.setup_many_to_many(Note,      Shot,      lazy='select')
+x_Note_Take       = sqh.setup_many_to_many(Note,      Take,      lazy='select')
+x_Note_Version    = sqh.setup_many_to_many(Note,      Version,   lazy='select')
 x_Note_Playlist   = sqh.setup_many_to_many(Note,      Playlist,  lazy='select')
-x_Note_Version    = sqh.setup_many_to_many(Note,      Version,  lazy='select')
-#x_Note_Take       = sqh.setup_many_to_many(Note,      Take,     lazy='select')
-x_Note_Task       = sqh.setup_many_to_many(Note,      Task,     lazy='select')
+x_Note_Movie      = sqh.setup_many_to_many(Note,      Movie,     lazy='select')
+x_Note_Assetfile  = sqh.setup_many_to_many(Note,      Assetfile, lazy='select')
+x_Note_Task       = sqh.setup_many_to_many(Note,      Task,      lazy='select')
 
 if PUBLISH_TABLE:
 	#x_Asset_Pevent    = sqh.setup_many_to_many(Asset,    PublishEvent,   second_attr='publish_events', lazy='select')
@@ -2065,12 +2148,12 @@ setattr(Asset, qshot.GALLERY,
         sq.orm.relationship(cap('Assetfile'),
                             back_populates = 'asset',
                             lazy=True,
-                            doc = 'Relationship between and Asset.files and Assetfile.asset'))
+                            doc = 'Relationship between Asset.files and Assetfile.asset'))
 Assetfile.asset = sq.orm.relationship(cap('Asset'),
                                       back_populates=qshot.GALLERY,
                                       primaryjoin='Assetfile.asset_id==Asset.id',
                                       lazy=True,
-                                      doc = 'Relationship between and Asset.files and Assetfile.asset')
+                                      doc = 'Relationship between Asset.files and Assetfile.asset')
 Assetfile.asset_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Asset.id')))
 
 
@@ -2109,6 +2192,29 @@ Assetfile.take = sq.orm.relationship(cap('Take'),
                                      primaryjoin='Assetfile.take_id==Take.id',
                                      lazy=True)
 Assetfile.take_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Take.id')))
+
+# Gallery > Candidate
+setattr(Candidate, qshot.GALLERY,
+        sq.orm.relationship(cap('Assetfile'),
+                            back_populates = 'candidate',
+                            lazy=True))
+Assetfile.candidate = sq.orm.relationship(cap('Candidate'),
+                                           back_populates=qshot.GALLERY,
+                                           primaryjoin='Assetfile.candidate_id==Candidate.id',
+                                           lazy=True)
+Assetfile.candidate_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Candidate.id')))
+
+setattr(Task, qshot.GALLERY,
+        sq.orm.relationship(cap('Assetfile'),
+                            back_populates = 'task',
+                            lazy=True,
+                            doc = 'Relationship between Task.files and Assetfile.task'))
+Assetfile.task = sq.orm.relationship(cap('Task'),
+                                      back_populates=qshot.GALLERY,
+                                      primaryjoin='Assetfile.task_id==Task.id',
+                                      lazy=True,
+                                      doc = 'Relationship between Task.files and Assetfile.task')
+Assetfile.task_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Task.id')))
 
 ##if _INCLUDE_DEPRECATED:
 ##	Assetfile.user = sq.orm.relationship(cap('User'),
@@ -2204,6 +2310,7 @@ TABLE_IDS = {
 }
 
 
+
 # ------------------------------------------------------------------------------
 
 def __events(): pass
@@ -2223,3 +2330,14 @@ _PROJECTABLE = [t for t in TABLES.values() if issubclass(t, _b.ProjectLink_mixin
 
 _HAS_THUMBNAIL = dict((t.__tablename__,t)
                       for t in TABLES.values() if issubclass(t, _b.Thumbnail_mixin))
+
+##_TABLES_WITH_NOTES = [Asset,
+##                      Sequence,
+##                      Scene,
+##                      Shot,
+##                      Take,
+##                      Version,
+##                      Playlist,
+##                      Movie,
+##                      Assetfile,
+##                      Task,]

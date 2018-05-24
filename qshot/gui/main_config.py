@@ -1,12 +1,16 @@
 import time, sys
 import qshot
+from qshot import C
 from qshot.qt import QtGui, QtCore, Qt
+import qshot.qt.qthelpers as qth
+import qshot.icons2 as qicons
 import qshot.config as CONFIG
 from qshot.qt import QtCore
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 from qshot.lib.dicts import DictMixin
 import qshot.qgrid.config as qgrid_config
+
 
 
 DRAGDROP_HACK_USJA_BUSJA = {}
@@ -25,6 +29,14 @@ class Config(DictMixin):
             'geometry': None,
             'state': None
         },
+	    'mediaviewer': {
+	        'volume': 0,
+	        'play_audio': False,
+	        'auto_play': True,
+	        'loop': True,
+	        C.mediaviewer_separate_window: True,
+	        C.mediaviewer_reuse_window: True
+	    },
         'playback': {
 	        'play_with':       'rv',
             'fullscreen':      False,
@@ -119,6 +131,9 @@ class Config(DictMixin):
 					# possibly a QVariant error
 					print 'ERROR Config.get_saved_settings:', repr(err)
 
+		##if settings.get('last_version_used') != qshot.__detailed_version__:
+		##	qsettings.clear()
+		##	settings = {}
 		if settings.get('last_version_used') != qshot.__version__.split(' ')[0]:
 			settings['last_version_used'] = qshot.__version__.split(' ')[0]
 			# such a goddamn hack
@@ -133,7 +148,7 @@ class Config(DictMixin):
 
 		if settings.get('initial_page')=='Candidate':
 			# Avoid getting password question when starting Qshot
-			settings['initial_page'] = 'Task'
+			settings['initial_page'] = 'Help'
 
 		settings['last_version_used'] = qshot.__version__.split(' ')[0]
 		settings['doc_version'] = qshot.__doc_version__
@@ -155,7 +170,6 @@ class Config(DictMixin):
 		# hack hack hack hack hack hack hack hack hack hack
 		if not DRAGDROP_HACK_USJA_BUSJA:
 			DRAGDROP_HACK_USJA_BUSJA.update(settings['dragDrop'])
-
 		self.__dict__.update(settings)
 		self.__debug('Read settings in %s seconds'%round(time.time()-tm, 4))
 
@@ -237,7 +251,7 @@ class Config(DictMixin):
 		self.initial_page = self._parent.current_page().page_type
 		if self.initial_page=='Candidate':
 			# Avoid getting password question when starting Qshot
-			self.initial_page = 'Task'
+			self.initial_page = 'Help'
 		self.initial_project = self._parent.project
 
 		self.main_window['geometry'] = self._parent.saveGeometry()
@@ -294,7 +308,7 @@ class Config(DictMixin):
 			entitylists = []
 			widgets = []
 			def recurse_children(widget):
-				if hasattr(widget, 'save_settings'):
+				if hasattr(widget, 'save_settings') or hasattr(widget, 'save_settings'):
 					widgets.append(widget)
 				if isinstance(widget, sb.SeqListWidget):
 					entitylists.append(widget)
@@ -377,3 +391,50 @@ class Config(DictMixin):
 ##			except:
 ##				pass
 ##		recurseWidgets(self.widget)
+
+class SettingsMenu(QtGui.QMenu):
+	_what = 'playback'
+	settingChanged = QtCore.Signal(dict)
+
+	def __init__(self, parent, config_global, config_page):
+		super(SettingsMenu, self).__init__(parent)
+		self.DICT = self.__dict__
+		self.setTearOffEnabled(True)
+		self.config_global = config_global
+		self.config_page = config_page
+		self.actions = {}
+		self.build()
+
+	def settings(self):
+		return getattr(self.config_global, self._what)
+
+	def setSettingsValue(self, what, value, blockSignals=False):
+		self.settings()[what] = value
+		if not blockSignals:
+			self.update()
+		self.settingChanged.emit({what: value})
+
+	def showEvent(self, event):
+		self.updateSettingsMenu()
+
+	def createAction(self, label, key, actionGroup=None,
+	                 callback=None, enabled=True,
+	                 checked=None, tooltip='', parent=None):
+		parent = parent or self
+		if callback is None:
+			callback = lambda x: self.setSettingsValue(key, x)
+		action = qth.makeAction(parent, label, callback,
+		                        checkable=True, checked=checked,
+		                        tooltip=tooltip)
+		self.actions[key] = action
+		if actionGroup:
+			actionGroup.addAction(action)
+		#parent.addAction(action)
+		action.setEnabled(enabled)
+		return action
+
+	def updateSettingsMenu(self):
+		settings = self.settings()
+		for key, action in self.actions.items():
+			value = self.settings().get(key, False)
+			action.setChecked(value)

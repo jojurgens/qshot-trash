@@ -1,7 +1,9 @@
 # -*- coding: utf-8-*-
 
 from random import randint
+import datetime
 import qshot
+from  qshot import Path
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 from qshot.qgrid.controller import Controller
@@ -170,14 +172,23 @@ COLUMNS = [
 DATA = []
 for i in range(10):
 	d = {}
+	d['code']  = 'demo-%i' % i
 	d['image']  = qicons.ICONS + 'BigBuckBunny_640.png'
 	d['icon'] = qicons.balls.green
-	d['_thumbnail'] = {'filmstrip_sizes': '320',
-	                   'thumbnail_sizes': '64,128,240,320,512,720',
-	                   'thumbnail_path': qshot.storage('xxx')+r"thumbnails\big_buck_bunny\Version\67\08_a-team_001_thumbnail_%i.jpg",
-	                   'filmstrip_path': qshot.storage('xxx')+r"thumbnails\big_buck_bunny\Version\67\08_a-team_001_filmstrip_%i.jpg",
-	                   'filmstrip_gapsize': 10L,
-	                   'filmstrip_frames': 15}
+	d['_thumbnail'] = str({'filmstrip': {'created_at': datetime.datetime(2018, 1, 30, 14, 37, 0, 847000),
+	                                 'framenums': [],
+	                                 'frames': 16,
+	                                 'gapsize': 25L,
+	                                 'imageHeight': 180,
+	                                 'imageWidth': 5120,
+	                                 'path': Path(u'S:/pipeline/qshot_storage2/thumbnails/kutoppen/Version/80573/q001.0_s001.0_filmstrip_%i.jpg'),
+	                                 'sizes': '320'},
+	                   'thumbnail': {'created_at': datetime.datetime(2018, 1, 30, 14, 37, 0, 847000),
+	                                 'imageHeight': 72,
+	                                 'path': Path(u'S:/pipeline/qshot_storage2/thumbnails/kutoppen/Version/80573/q001.0_s001.0_thumbnail_%i.jpg'),
+	                                 'sizes': [64, 128, 240, 320, 512, 720],
+	                                 'sourceframe': 1199},
+	                   })
 	d['mouseMove'] = ''
 	DATA.append(d)
 # ------------------------------------------------------------------------------
@@ -285,7 +296,7 @@ class DemoWindow(QtGui.QMainWindow):
 
 		self.grid = Controller(
 		    name = 'qGrid Demo',
-			app_id_REFACTOR_2015 = ['demo', '1'],
+			app_id = ['demo', '1'],
 		    # initialView = 'boxView',
 			data = DATA,
 			columnConfig = COLUMNS

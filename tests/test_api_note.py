@@ -1,9 +1,13 @@
 # -*- coding: utf-8-*-
 
 import unittest
-import qshot.sql.model_sqlite as m
+import qshot.config
+qshot.config.SESSION_EVENTS = False
+qshot.config.CATCH_SQL_COMMIT_ERRORS = False
 import qshot.sql.base as base
 import qshot.sql.events as events
+events.NO_EVENTS2 = True
+import qshot.sql.model_sqlite as m
 import qshot.api._base as api_base
 import qshot.api.note as api_note
 import qshot.api.task as api_task
@@ -12,48 +16,119 @@ from qshot.lib.helpers import assert_raises, run_test
 
 class test_Api_Note(unittest.TestCase):
 
-	def test_create(self):
-		events.NO_EVENTS2 = True
+	def _create_asset_entities(self):
+		project    = m.Project('prj')
+		ass        = m.Asset('ass', project=project)
+		asstask    = api_task.create(ass, 'anim')
+		return project, ass, asstask
 
+	def _create_shot_entities(self):
+		project    = m.Project('prj')
+		sequence   = m.Sequence('seq', project=project)
+		shot       = m.Shot('shot', project=project, sequence=sequence)
+		take       = m.Take('take', project=project, shots=[shot])
+		version    = m.Version('version', project=project, sequence=sequence,
+		                       shot=shot, take=take, step='comp')
+		shottask   = api_task.create(shot, step='comp')
+		return project, sequence, shot, take, version, shottask
+
+
+	def test_create_basic(self):
 		project = m.Project('prj')
-		ass = m.Asset('ass', project=project)
-		task = api_task.create(ass, 'anim')
-		#m.Task('anim', step='anim', status='ip',
-		#              asset=ass, project=project)
-		ass
-		# api.note.create
+		ass = m.Asset('ass', project=project, _thumbnail='assthumb')
+		#task = api_task.create(ass, 'anim')
+		#task._thumbnail = 'taskthumb'
 
-		note1 = api_note.create(subject='laidi dai',
-		                        assets=ass,
-		                        commit=False)
-
-		project.add_to_session()
-		task.add_to_session()
-		note1.add_to_session()
-		note1.commit()
+		note1 = api_note.create(subject='laidi dai', assets=ass, commit=False)
+		assert note1.project is project
+		assert note1.assets == [ass]
+		assert not note1.tasks
+		assert note1.linked_entity_type == 'Asset'
+		assert note1.link_code == 'ass'
 
 
-		assert_raises('ValueError', api_note.create, subject='laidi dai',
-		            error_message='Note must be linked to an asset or a shot')
+	def test_create_note_on_task__auto_add_asset(self):
+		project, ass, task = self._create_asset_entities()
+		note1 = api_note.create(subject='laidi dai', tasks=task, commit=False)
+		assert note1.project is project
+		assert note1.assets == [ass]
+		assert note1.tasks == [task]
+		assert note1.linked_entity_type == 'Asset'
+		assert note1.link_code == 'ass'
 
-		assert note1.code == 'laidi_dai', "note1.code"
-		assert note1.tasks == [], "note1.tasks"
-		assert ass.notes == [note1]
 
-		note2 = api_note.create(subject=u'svikk plaink æ ø å', tasks=task)
+	def test_1_create_take_note(self):
+		project, sequence, shot, take, version, shottask = self._create_shot_entities()
+		version._thumbnail = 'versionthumb'
+		# setting Note.shots by copying Take.shots will FAIL if they havent been committed yet
+		take.add_to_session()
+		#take.commit()
+		note1 = api_note.create(subject='laidi dai', takes=take, commit=False)
+		assert note1.takes == [take]
+		assert note1.shots == [shot]
+		assert note1.versions == []
+		assert note1._thumbnail == 'versionthumb'
 
-		assert note2.assets == [ass], 'note2.assets == [ass]'
-		assert note2.linked_entity_type == 'Asset', "note2.linked_entity_type == 'Asset'"
-		assert note2.link_code == 'ass', "note2.link_code"
-		assert note2.code == 'svikk_plaink_e_o_a', "note2.code"
-		assert note2.tasks == [task], "note2.tasks"
-		assert ass.notes == [note1, note2]
 
-		assert note1.assets             == note2.assets             == [ass],   'note.assets == [ass]'
-		assert note1.linked_entity_type == note1.linked_entity_type == 'Asset', "note.linked_entity_type == 'Asset'"
-		assert note1.link_code          == note2.link_code          == 'ass',   "note.link_code == 'ass'"
-		assert note1.project            == note2.project            == project, "note.project == project"
-		note1
+	def test_setting_thumbnail(self):
+		project, ass, task = self._create_asset_entities()
+		ass._thumbnail = 'assthumb'
+		task._thumbnail = 'taskthumb'
+		#task.add_to_session() # mus commit, or note won't know about the thumbnail
+
+		note1 = api_note.create(subject='laidi dai', assets=ass, tasks=task, commit=False)
+		assert note1._thumbnail=='taskthumb'
+
+		note2 = api_note.create(subject='laidi dai', assets=ass, commit=False)
+		assert note2._thumbnail=='assthumb'
+		#project, sequence, shot, take, version, shottask
+
+
+	def test_create_errors(self):
+		assert_raises('SchemaError', api_note.create, subject='laidi dai',
+	              error_message='Notes must be linked to an entity')
+
+		assets = m.Asset('ass'), m.Asset('ass2')
+		assert_raises('SchemaError', api_note.create,
+		              subject='laidi dai', assets=assets,
+		              error_message='Notes can be only be linked to one asset')
+
+		assert_raises('SchemaError', api_note.create,
+		              subject='laidi dai', assets=assets,
+		              error_message='Notes can be only be linked to one asset')
+
+##		assert_raises('FindNothing', api_note.create,
+##		              subject='laidi dai', assets=999,
+##		              error_message='Found no records matching clause Asset.id==999')
+
+##
+##		m.s
+##		note1.add_to_session()
+##		note1.commit()
+##
+##		for x in (project, ass, task, note1):
+##			assert x['id'] is not None
+##
+##
+##		assert note1.code == 'laidi_dai', "note1.code"
+##		assert note1.tasks == [], 'note1.tasks'
+##		assert note1.assets == [ass], 'note1.assets'
+##		assert note1.project == [project], 'note1.project'
+##
+##		note2 = api_note.create(subject=u'svikk plaink æ ø å', tasks=task)
+##
+##		assert note2.assets == [ass], 'note2.assets == [ass]'
+##		assert note2.linked_entity_type == 'Asset', "note2.linked_entity_type == 'Asset'"
+##		assert note2.link_code == 'ass', "note2.link_code"
+##		assert note2.code == 'svikk_plaink_e_o_a', "note2.code"
+##		assert note2.tasks == [task], "note2.tasks"
+##		assert ass.notes == [note1, note2]
+##
+##		assert note1.assets             == note2.assets             == [ass],   'note.assets == [ass]'
+##		assert note1.linked_entity_type == note1.linked_entity_type == 'Asset', "note.linked_entity_type == 'Asset'"
+##		assert note1.link_code          == note2.link_code          == 'ass',   "note.link_code == 'ass'"
+##		assert note1.project            == note2.project            == project, "note.project == project"
+##		note1
 
 """
 	def test_attach_image(self):

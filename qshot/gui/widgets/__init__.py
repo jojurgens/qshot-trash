@@ -15,6 +15,7 @@ _LOGNAME = loggers.get_logname(__file__)
 class EntityMenu(QtGui.QMenu): # used in 2.6
 	signal_entitymenu_changed = QtCore.pyqtSignal(object)
 	signal_entitymenu_saved = QtCore.pyqtSignal(object)
+	_log = loggers.register_logger(_LOGNAME+'.EntityMenu')
 
 	def __init__(self, parent):
 		super(EntityMenu, self).__init__(parent)
@@ -66,7 +67,7 @@ class EntityMenu(QtGui.QMenu): # used in 2.6
 			if ac.ENTITY is None:
 				#if qshot.USERNAME in ('jo','joju'):
 				#	raise Exception('sdkjskdjskjdsj')
-				pass
+				ac.ENTITY
 			else:
 				ac.setChecked(ac.ENTITY['id'] == entity['id'])
 
@@ -76,18 +77,18 @@ class EntityMenu(QtGui.QMenu): # used in 2.6
 		self.signal_entitymenu_changed.emit(entity)
 
 
-
 class EntityCombo(QtGui.QComboBox): # used in 2.6
-	_changed_deprecationus = QtCore.pyqtSignal(object) # DEPRECATE!
 	signal_combo_changed = QtCore.pyqtSignal(object)
 
 	def __init__(self, parent):
 		super(EntityCombo, self).__init__(parent)
+		self._log = loggers.register_logger(_LOGNAME+'.'+self.__class__.__name__)
 		self.DICT = self.__dict__
 		self.data = None
 		self.first_empty = None
 
 	def add_items(self, data, display_key='name', first_empty=False):
+		self._log.nag('')
 		self.clear()
 		self.data = data
 		self.display_key = display_key
@@ -105,6 +106,7 @@ class EntityCombo(QtGui.QComboBox): # used in 2.6
 		self.blockSignals(False)
 
 	def on_changed(self, idx):
+		self._log.nag('')
 		if not self.data:
 			return
 		if self.first_empty and idx == 0:
@@ -122,6 +124,7 @@ class EntityCombo(QtGui.QComboBox): # used in 2.6
 
 	@qshot.catch_errors
 	def get_value(self):
+		self._log.nag2('')
 		if not self.data:
 			return None
 		idx = self.currentIndex()
@@ -134,6 +137,7 @@ class EntityCombo(QtGui.QComboBox): # used in 2.6
 		return data#
 
 	def set_value(self, value, blockSignals=True):
+		self._log.nag('')
 		if not self.data:
 			return
 		if value in (None,''):
@@ -149,8 +153,7 @@ class EntityCombo(QtGui.QComboBox): # used in 2.6
 			if value in data_by_name:
 				qth.setComboValue(self, data_by_name[value], blockSignals)
 				return
-		print ValueError(value)
-
+		raise ValueError(value)
 
 
 class EntityCombo2(EntityCombo): # used in 2.6
@@ -158,6 +161,7 @@ class EntityCombo2(EntityCombo): # used in 2.6
 	def __init__(self, parent=None, data=None, display_key='name', first_empty=True):  # used in 2.6
 		QtGui.QComboBox.__init__(self, parent)
 		self.DICT = self.__dict__
+		self._log = loggers.register_logger(_LOGNAME+'.'+self.__class__.__name__)
 
 		self.data = data
 		self.first_empty = first_empty
@@ -167,10 +171,10 @@ class EntityCombo2(EntityCombo): # used in 2.6
 			self.add_items(data, display_key, first_empty)
 
 
-
 class ArtistCombo(EntityCombo2): # used in 2.6
 	def __init__(self, parent=None, data=None, display_key='shortname', first_empty=True):
 		super(ArtistCombo, self).__init__(parent, data, display_key, first_empty)
+		self._log.nag('')
 
 
 class StepCombo(QtGui.QComboBox): # used in 2.6

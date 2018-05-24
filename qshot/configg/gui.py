@@ -17,7 +17,6 @@ else:
 #SCHEME = 'light'
 
 sql_echo_updates = False
-note_space = True
 
 default_page_config = {
     'auto_load': False,
@@ -39,7 +38,8 @@ default_page_config = {
 pages = {
 	#'has_gallery': ['Project', 'Asset', 'Sequence', 'Shot', 'Take'],
 	'has_movie': ['Movie', 'Cut', 'Task'],
-	'has_notes': ['Asset', 'Task', 'Shot'],
+	'has_notes': ['Asset',  'Sequence', 'Shot',
+                  'Version', 'Task', 'Assetfile'], # 'Scene', 'Playlist', 'Cut', 'Movie', 'Assetfile',
 	'has_text_search': ['Project', 'Asset', 'Shot', 'Task', 'Note', 'Version', 'Ticket'],
     'has_add_entity': ['Shot', 'User','Asset','Sequence','Take', 'Task'],
     'has_edit_entity': ['Take'],
@@ -64,7 +64,8 @@ def hasMainTabs(config_page):
 	if config_page['page_type']=='Shot'\
 			   and not config_page['is_subtab']:
 		if config_page['projectname'] in ('solan2','solan3','hakkebakke', 'odd',
-		                                  'hakkebakke_purgatory', 'solan3_purgatory'):
+		                                  'hakkebakke_purgatory', 'solan3_purgatory',
+		                                  'sabeltann'):
 			return True
 		else:
 			return config_page['projectname']=='kutoppen' \

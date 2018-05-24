@@ -53,8 +53,14 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 		self._pixmaps = {}
 		self.highlighted = False
 
+
 		self.value = rowSourceData.get(key,
 		                    CONFIG.missing_celldata_placeholder)
+
+		# debug data for error logs
+		_COLUMN_ = columnConfig.code
+		_VALUE_ = columnConfig.code
+		_MAIN_DATA_ = dict((k, rowSourceData.get(k)) for k in ('projectname','code','id'))
 
 ##		# Assert that value for int/float cells isn't string (will sort incorrectly).
 ##		# We don't assert that it's int or float, because that would just cause

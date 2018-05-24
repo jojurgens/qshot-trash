@@ -1,17 +1,24 @@
 from qshot.qt import QtCore, QtGui, Qt
 import qshot
 import qshot.icons2 as qicons
-import qshot.icons2 as qicons2
+import qshot.qt.spyder.icon_manager as ima
 import qshot.gui.widgets.statusCombo as cbCombo
 import qshot.lib.helpers as h
 import qshot.gui.widgets as widgets
+from qshot.qt.widgets.lineEdit2 import FunkyLineEdit
+import qshot.qt.qtwidgets2 as qtw2
 import qshot.gui.toolbar3 as tb3
 import qshot.config_tasks as config_tasks
 import qshot.entities.assetfile.page.assetfile_types as assetfile_types
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 
-
+_BUTTON_CSS = """
+    QPushButton {border: 1px solid rgb(54,54,54);
+                 border-radius: 6px;
+                 background-color: rgb(77,77,77);}
+     QPushButton:hover {background-color: rgb(99,99,99);}
+     QPushButton:pressed {background-color: rgb(99,99,99));}"""
 
 class ToolBar(tb3.ToolBar):
 	page_type = 'Assetfile'
@@ -25,71 +32,38 @@ class ToolBar(tb3.ToolBar):
 		self.__debug('')
 
 		if self.config_page['is_subtab']:
-			self.screenGrab = QtGui.QPushButton(self)
-			self.screenGrab.setMinimumSize(QtCore.QSize(100, 25))
-			self.screenGrab.setMaximumSize(QtCore.QSize(100, 16777215))
-			self.screenGrab.setFocusPolicy(QtCore.Qt.NoFocus)
-			self.screenGrab.setText('ScreenGrab')
-			self.screenGrab.setIcon(qicons2.film.camera_negative.getQIcon())
-			self.screenGrab.setStyleSheet(("QPushButton {\n"
-"     border: 1px solid rgb(54,54,54);\n"
-"     border-radius: 6px;\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));\n"
-" }\n"
-"\n"
-"\n"
-" QPushButton:hover {\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));\n"
-" }\n"
-"\n"
-" QPushButton:pressed {\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(120,120,120), stop: 1 rgb(99,99,99));\n"
-" }\n"
-"/*\n"
-" QPushButton:flat {\n"
-"     border: none;  no border for a flat push button\n"
-" }\n"
-"*/\n"
-" QPushButton:default {\n"
-"     border-color: navy; /* make the default button prominent */\n"
-" }"))
+			b1 = qtw2.PushButton(self, 'Grab',
+			                    fixedSize = (70, 25),
+			                    icon = qicons.film.camera_negative.QIcon,
+			                    styleSheet = _BUTTON_CSS,
+			                    toolTip = 'Create Gallery item from screengrab',
+			                    clicked = lambda x: self.signal_command.emit(
+			                                             'thumbnail_screengrab', {}),
+			                    focusPolicy = QtCore.Qt.NoFocus)
+			self.screenGrabButton = b1
 
+			b2 = qtw2.PushButton(self, 'Paste',
+			                     fixedSize = (70, 25),
+			                     icon = ima.icon2('fa.paste'),
+			                     styleSheet = _BUTTON_CSS,
+			                     toolTip = 'Paste Gallery item',
+			                     clicked = lambda x: self.signal_command.emit(
+			                                              'pasteImage', {}),
+			                     focusPolicy = QtCore.Qt.NoFocus)
+			self.pasteButton = b2
 
-
-##		gui.button_screenGrab.setIcon(qicons2.film.camera_negative.getQIcon())
-##		self.screenGrab = widgets.FlatHoverButt(self, width = 20,
-##		            icon = qicons2.shotgun.tank_camera.getQIcon(),
-##		            tip = 'Create Gallery item from screengrab')
-
-			self.screenGrab.setToolTip('Create Gallery item from screengrab')
-			self.screenGrab.clicked.connect(lambda *x:
-				self.signal_command.emit('gallery_screengrab', {}))
-
-			self.mainLayout.addWidget(self.screenGrab)
+			self.mainLayout.addWidget(self.screenGrabButton)
+			self.mainLayout.addWidget(self.pasteButton)
 			self.mainLayout.addWidget(QtGui.QLabel('  '))
 
 		self._add_entity_type_combo()
 		self._add_type_combo()
+		self._add_step_combo()
 		self._add_status_combo()
 		self._add_seq_shot_combos()
 		self._add_date_search()
 		self._add_text_search()
 
-		self.mainLayout.addWidget(QtGui.QLabel('  Status:  '))
-		self.mainLayout.addWidget(self.status_combo)
-		self.mainLayout.addWidget(QtGui.QLabel('   '))
-		#self.mainLayout.addWidget(self.show_latest_version)
-
-
-##		if not self.config_page['is_subtab']:
-##			for widget in (self.sequence_label, self.sequence_combo,
-##			               self.shot_label, self.shot_combo):
-##				self.mainLayout.addWidget(widget)
-
-		#if not self.config_page['is_subtab']:
 		self.mainLayout.addWidget(self.seqShotFrame)
 
 		self.mainLayout.addWidget(QtGui.QLabel('   '))
@@ -98,9 +72,6 @@ class ToolBar(tb3.ToolBar):
 
 		self.mainLayout.addWidget(QtGui.QLabel('   '))
 		self.mainLayout.addWidget(self.text_search_path)
-
-		self.mainLayout.addWidget(QtGui.QLabel('   '))
-		self.mainLayout.addWidget(self.text_search_code)
 
 		self._on_link_type_changed('')
 
@@ -129,10 +100,10 @@ class ToolBar(tb3.ToolBar):
 		self.filter_type.view().setMinimumHeight(100)
 		self.filter_type.signal_combo_changed.connect(self._emit_filters_changed)
 		self.mainLayout.addWidget(self.filter_type)
-		self.mainLayout.addWidget(QtGui.QLabel('  '))
 
 
 	def _add_status_combo(self):
+		self.mainLayout.addWidget(QtGui.QLabel('  Status:  '))
 		statuses = config_tasks.GALLERY_STATUSES.statuses()
 		self.status_combo = GalleryStatusCombo(self, statuses)
 		def setComboWidth():
@@ -149,6 +120,29 @@ class ToolBar(tb3.ToolBar):
 		self.status_combo.setFixedWidth(50)
 		self.status_combo.view().setMinimumWidth(100)
 		self.status_combo.view().setMinimumHeight(100)
+		self.mainLayout.addWidget(self.status_combo)
+
+		#self.status_combo2.finishedEditing.connect(self._emit_filters_changed)
+
+	def _add_step_combo(self):
+		self.mainLayout.addWidget(QtGui.QLabel('  Step:  '))
+
+		statuses = config_tasks.GALLERY_STATUSES.statuses()
+		self.step_combo = GalleryStepCombo(self, statuses)
+		self.mainLayout.addWidget(self.step_combo)
+		def setComboWidth():
+			c = self.status_combo
+			values = c.getCheckedData()
+			width = len(values) * 20
+			if width < 50:
+				width = 50
+			c.setFixedWidth(width)
+
+		self.step_combo.finishedEditing.connect(setComboWidth)
+		self.step_combo.finishedEditing.connect(self._emit_filters_changed)
+		self.step_combo.setFixedWidth(50)
+		self.step_combo.view().setMinimumWidth(130)
+		self.step_combo.view().setMinimumHeight(150)
 
 		#self.status_combo2.finishedEditing.connect(self._emit_filters_changed)
 
@@ -181,7 +175,6 @@ class ToolBar(tb3.ToolBar):
 			layout.addWidget(widget)
 			widget.hide()
 
-
 	def _add_date_search(self):
 		self.date_added_checkbox = QtGui.QCheckBox('')
 		self.date_added_edit = DateEdit(self, self.date_added_checkbox)
@@ -192,24 +185,12 @@ class ToolBar(tb3.ToolBar):
 		self.date_added_edit.setToolTip('Date Added')
 		self.date_added_edit.setStatusTip('Date Added')
 
-
 	def _add_text_search(self):
-		from qshot.gui.widgets.searchField import SearchField
-		self.text_search_path = SearchField(self)
-		self.text_search_path.textEditedDelayed.connect(self._emit_filters_changed)
-		self.text_search_path.setDelay(0.5)
+		self.text_search_path = FunkyLineEdit(self)
+		self.text_search_path.textEditDone.connect(self._emit_filters_changed)
 		self.text_search_path.setMaximumWidth(150)
 		self.text_search_path.setEnabled(True) # huh?
-		self.text_search_path.setPlaceholderText('Path')
-##	self.text_search_path.setVisible(not is_shot)
-
-		self.text_search_code = SearchField(self)
-		self.text_search_code.textEditedDelayed.connect(self._emit_filters_changed)
-		self.text_search_code.setDelay(0.5)
-		self.text_search_code.setMaximumWidth(150)
-		self.text_search_code.setEnabled(True) # huh?
-		self.text_search_code.setPlaceholderText('Comment')
-		self.text_search_code.hide()
+		self.text_search_path.setPlaceholderText('File Path')
 
 	def _build_entity_combo(self, entity_type):
 		if entity_type=='Sequence':
@@ -245,7 +226,6 @@ class ToolBar(tb3.ToolBar):
 
 	def get_filters(self, caller='?'):
 		type = self.filter_type.get_value()
-		status = self.status_combo.getCheckedData()
 		if type:
 			type = type['name']
 			type = type.split(' ')
@@ -254,8 +234,14 @@ class ToolBar(tb3.ToolBar):
 			type = self.filter_type.FUCK_THIS_SHIT_HAAAAAAAAAAAAAAAAAKK
 			del(self.filter_type.FUCK_THIS_SHIT_HAAAAAAAAAAAAAAAAAKK)
 
+		status = self.status_combo.getCheckedData()
 		if status:
 			status = [x['code'] for x in status]
+
+		steps = self.step_combo.getCheckedData()
+		if steps:
+			steps = [x['code'] for x in steps]
+
 		date_added = None
 		if self.date_added_checkbox.isChecked():
 			date_added = self.date_added_edit.date().toPyDate()
@@ -263,11 +249,12 @@ class ToolBar(tb3.ToolBar):
 		filters = {
 		    'type':       type,
 			'path':       self.text_search_path.text(),
-			'comment':    self.text_search_code.text(),
 		    'date_added': date_added,
+		    'step': steps,
 		    #'hot_id': date_added,
 			#'version':    '',
-		    'status':    status}
+		    'status':    status
+		}
 		if hasattr(self, 'sequence_combo'):
 			seq = self.sequence_combo.currentText()
 			if seq:
@@ -298,6 +285,7 @@ class ToolBar(tb3.ToolBar):
 				self.show_latest_version.show()
 			else:
 				self.show_latest_version.hide()
+		self.step_combo.populate(entity_type, self.config_page['projectname'])
 
 
 	def save_settings(self):
@@ -336,7 +324,6 @@ class ToolBar(tb3.ToolBar):
 			self.status_combo.setValues3(settings['status'], True)
 
 		qth.setValue(self.text_search_path, settings.get('path',''), True)
-		qth.setValue(self.text_search_code, settings.get('comment',''), True)
 ####		if settings['type']:
 ####			qth.setValue(self.filter_type, settings['type'])
 ####		if settings['status']:
@@ -350,7 +337,6 @@ class ToolBar(tb3.ToolBar):
 			self._on_link_type_changed(settings['link_type'])
 ##
 ##		qth.setValue(self.text_search_path, settings['path'], True)
-##		qth.setValue(self.text_search_code, settings['comment'], True)
 
 
 
@@ -445,6 +431,13 @@ class GalleryStatusCombo(IconCheckBoxCombo):
 		if width < 50:
 			width = 50
 		self.setFixedWidth(width)
+
+class GalleryStepCombo(GalleryStatusCombo):
+	def populate(self, entity_type, projectname):
+		steps = config_tasks.get_steps3(entity_type, projectname)
+		self.clear()
+		self.DATA = steps
+		self.addItems()
 
 
 if __name__=='__main__':

@@ -782,7 +782,7 @@ class StatusWindow(MainWindow):
 
 
 	def addSolanWeeklyOutput(self):
-		import qshot.apps.sm_schedule.weekly_output.weekly_output_gui as weekly_output
+		import qshot.sm.gui.sm_schedule.weekly_output.weekly_output_gui as weekly_output
 		self.solanWeekly = weekly_output.WeeklyOutputWidget(self.tabWidget)
 		self.tabs.append([' Hakke Output ', 'Weekly', 'hakkebakke', self.solanWeekly])
 		self.tabWidget.addTab(self.solanWeekly, 'Hakke Output')
@@ -790,7 +790,7 @@ class StatusWindow(MainWindow):
 	def addScheduleBoard(self):
 		def callback():
 			self.setCursor(Qt.BusyCursor)
-			import qshot.apps.sm_schedule.schedule_board as schedule_board
+			import qshot.sm.gui.sm_schedule.schedule_board as schedule_board
 			window = schedule_board.main(self.tabWidget)
 			self.setCursor(Qt.ArrowCursor)
 			window.signal_loadShot.connect(lambda *x: self.signal_loadShot.emit(*x))

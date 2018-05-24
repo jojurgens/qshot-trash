@@ -52,6 +52,7 @@ class DatabaseError(Exception):
 # 2.5
 VERSION_PATHXX_SPLIT_ROOT = True
 
+
 VERSIONS_IN_SHOTLIST = True # shit, this was off all this time!
 MENU_SHOW_RV_COMMANDS = False
 MENU_TOP_LEVEL_SELECTION_ACTIONS = False
@@ -96,11 +97,9 @@ DEPRECATE_OLD_FIND = True
 ##DEPRECATE_OLD_FIND___ensure_it_works = True
 
 NUKE_FILTERBUTTONS = True
+DELEGATE_COLOR_REFACTOR = 'qshot-dev' in __file__
 MORE_TASKFILTERS_OPTIONS = True
 TASK_TOTAL = [0,666][True]
-SET_FOCUS_NOTE_GRID = False
-NOTE_HORIZONTAL = 'rv' in sys.executable.lower()
-#NOTE_HORIZONTAL  = True
 
 SOLAN_REDESIGN = False
 VIEW_GROUPING = True
@@ -120,6 +119,8 @@ BETA_DELAYED_THUMBNAIL_DECODE = False
 
 MULTI_EXPOSURE = False # Take paths
 tag_separator = '#'
+
+DESTROY_VLC = True
 # ------------------------------------------------------------------------------
 
 QSDEV = 'qshot-dev' in __file__
@@ -157,7 +158,6 @@ debug = {
     'print_load_time':     PRINT_TIMING,
 
     'reload_details_scratch': False,
-    'reload_notes':        True,
     'reload_model_sort':   False,
     'reload_paint_task':   False,
     'reload_projectpaths': False,

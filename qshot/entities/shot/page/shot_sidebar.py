@@ -20,7 +20,10 @@ import qshot.config.projects as config_projects
 import qshot.gui.pages.sidebar as sidebar
 import qshot.gui.pages.sidebar_box2 as sidebar_box2
 import qshot.gui.pages.sidebar_filters_compat as sidebar_filters_compat
+import qshot.sm.gui.shotform_config as dconfig
 import qshot.entities.shot.page.shot_sidebar_scratch as scratch
+import qshot.gui.pages.filterwidgets as filterwidgets
+import qshot.config.projects as config_projects
 from qshot.entities.shot.page.shot_sidebar_qube import Box_Qube
 
 import qshot.loggers as loggers
@@ -36,6 +39,8 @@ class SideBar(sidebar.SideBar):
                if loggers.annoying_logging['SideBar'] else lambda *x: x)
 	__critical = loggers.register_logger(_LOGNAME+'SideBar').critical
 	__signal = loggers.register_logger(_LOGNAME+'SideBar.signals').warn
+
+	_log = loggers.register_logger(_LOGNAME+'SideBar') # oh just clean this shit up, man
 
 	def __init__(self, *args, **kwargs):
 		self._stopMotion = kwargs['config_page']['project'].get('technique') == 'Stop Motion'
@@ -156,7 +161,8 @@ class SideBar(sidebar.SideBar):
 		                     blockSignals=False): # @2qr2-1
 		"""Only used by task_status window"""
 		self._debug('')
-		self.boxes['seqlist'].clear_selection(blockSignals=True)
+		# Do NOT clear selist selectuon
+		## self.boxes['seqlist'].clear_selection(blockSignals=True)
 		self.boxes['tasks'].clear_selection(blockSignals=True)
 		for step, status in steps_statuses.items():
 			self.boxes['tasks'].set_values(step, None, status)
@@ -504,7 +510,7 @@ class Box_SmShoot(Box_FilterRows):
 
 	def build(self):
 		self._debug('')
-		import qshot.gui.pages.details_config as dconfig
+		import qshot.sm.gui.shotform_config as dconfig
 		self.dconfig = dconfig.getPageConfig(self.parent().config_page['projectname'])
 
 		super(Box_SmShoot, self).build()
@@ -579,7 +585,7 @@ class Box_SmShotData(Box_FilterRows):
 
 	def build(self):
 		self._debug('')
-		import qshot.gui.pages.details_config as dconfig
+		import qshot.sm.gui.shotform_config as dconfig
 		self.dconfig = dconfig.getPageConfig(self._projectname)
 
 		super(Box_SmShotData, self).build()
@@ -731,11 +737,11 @@ class Box_SmVfx(sidebar_box2.Box):
 
 	def build(self):
 		self._debug('')
-		import qshot.gui.pages.details_config as dconfig
+		import qshot.sm.gui.shotform_config as dconfig
 		self.dconfig = dconfig.getPageConfig(self.parent().config_page['projectname'])
 
 		super(Box_SmVfx, self).build()
-		import qshot.ui.sm.search_vfx_box_ui as ui
+		import qshot.sm.gui.ui.search_vfx_box_ui as ui
 
 		Frame = QtGui.QWidget()
 		self.mainLayout.addWidget(Frame)
@@ -1090,6 +1096,14 @@ class DateEdit(QtGui.QDateEdit):
 			self.setStyleSheet(['color:grey;font-weight:bold',''][state])
 		self._isEnabled = state
 
+"""
+put this where it belongs:
+
+			if hasattr(self, 'TAGS_2016_vfx'):
+				TAGS_2016_vfx = self._getTAGS_clearableComboFilters(self.TAGS_2016_vfx)
+				if TAGS_2016_vfx:
+					entries.append(TAGS_2016_vfx)
+"""
 
 def tagFiltersHack(self, api_cache, project_id):
 	import qshot.api.cache as api_cache

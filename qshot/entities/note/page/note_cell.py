@@ -1,48 +1,14 @@
 # -*- coding: utf-8-*-
 
-import os, time
-from qshot.qt import QtCore,QtGui,Qt
-Qc,Qg = QtCore, QtGui
-import qshot.lib.helpers as h
-import qshot.icons2 as qicons
-import qshot.qgrid.data
-import qshot.entities.qgrid
+import time
+from qshot.qt.color import Color2
 import qshot.config_tasks as config_tasks
+import qshot.icons2 as qicons
+import qshot.lib.helpers as h
+import qshot.qgrid.data
+from note_delegates import _ICONS, _ICONS2
+from note_delegates import NoteRowDelegate, NoteSummaryDelegate
 
-_ICONS = qicons.noteIcons()
-_iconpath = r'C:\qvisten_pipeline\qshot\qshot\entities\note\ui'
-_iconpath = os.path.dirname(os.path.dirname(__file__))+'/ui'
-_ICONS = {
-    'type': {
-        'sticky':  qicons.Icon(_iconpath+'/sticky.png'),
-        'comment': qicons.Icon(_iconpath+'/info.png'),
-        'todo':    qicons.Icon(_iconpath+'/todo.png')
-    },
-    'status': {
-        'unread': qicons.shotgun.rdy,
-        'read': qicons.shotgun.fin,
-        'ip': qicons.shotgun.ip,
-        'rev': qicons.shotgun.rev,
-        'apr': qicons.shotgun.apr,
-        'closed': qicons.shotgun.omt
-    }
-}
-_ICONS2 = {
-    'type': [
-        ('sticky',  'Sticky', qicons.Icon(_iconpath+'/sticky.png')),
-        ('comment', 'Info',   qicons.Icon(_iconpath+'/info.png')),
-        ('todo',    'ToDo',   qicons.Icon(_iconpath+'/todo.png'))
-    ],
-    'status': [
-        #('unread', 'Unread',      qicons.shotgun.rdy),
-        ('ready',   'Ready',        qicons.shotgun.rdy),
-        ('ip',     'In Progress', qicons.shotgun.ip),
-        ('rev',    'To Approval', qicons.shotgun.rev),
-        ('apr',    'Approved',    qicons.shotgun.apr),
-        ('apr',    'Rejected',    qicons.shotgun.rej),
-        ('closed', 'Closed',      qicons.shotgun.omt)
-    ]
-}
 
 class DateCell(qshot.qgrid.data.Cell): # from TaskCodeCell
 	_lazy = True
@@ -57,6 +23,7 @@ class DateCell(qshot.qgrid.data.Cell): # from TaskCodeCell
 		self._time = time.time()-tm
 		return self.value_display
 	setGridDatax = set_data
+
 
 class AuthorDateSummary(qshot.qgrid.data.Cell):
 	_lazy = True
@@ -77,12 +44,12 @@ class AuthorDateSummary(qshot.qgrid.data.Cell):
 			self.value_display = '<font color=grey>%s<br>%s</font>' % (author, datestr)
 		else:
 			self.value_display = '%s<br><font color=grey>%s</font>' % (author, datestr)
-
 		self.value_sort = datestr
 
 		self._time = time.time()-tm
 		return self.value_display
 	setGridDatax = set_data
+
 
 class ReplyCell(qshot.qgrid.data.Cell): # from TaskCodeCell
 	_lazy = True
@@ -94,7 +61,7 @@ class ReplyCell(qshot.qgrid.data.Cell): # from TaskCodeCell
 		return self.value_display
 	setGridDatax = set_data
 
-from qshot.qt.color import Color2
+
 class ContentCell(qshot.qgrid.data.Cell):
 	grey = Color2('grey')
 	_lazy = True
@@ -115,10 +82,14 @@ class ContentCell(qshot.qgrid.data.Cell):
 
 		self._time = time.time()-tm
 		return self.value_display
-##	setGridDatax = set_data
+
 
 
 class NoteIconCell(qshot.qgrid.data.Cell): # from TaskCodeCell
+	def __init__(self, *args, **kwargs):
+		self._statuses = config_tasks.get_statuses('Note', '')
+		super(NoteIconCell, self).__init__(*args, **kwargs)
+
 	def set_data(self):
 		tm = time.time()
 
@@ -126,12 +97,10 @@ class NoteIconCell(qshot.qgrid.data.Cell): # from TaskCodeCell
 		data = self._rowSourceData.get(code)
 		self.value = self.value_sort = self.value_display = data or ''
 		img = None
-		if code=='status' and self._rowSourceData['closed']:
-			img = _ICONS['status']['closed']
-		elif self.value:
-			if code=='status' and self.value != 'todo':
-				pass # no status on sticky and comment (for now)
-			img = _ICONS[code].get(self.value)
+
+		if code=='status' and self._rowSourceData['status']:
+			if self._rowSourceData['status'] in self._statuses:
+				img = self._statuses[self._rowSourceData['status']].icon.QPixmap
 		if img:
 			self.pixmap = self.PIXMAP(img)
 
@@ -139,15 +108,12 @@ class NoteIconCell(qshot.qgrid.data.Cell): # from TaskCodeCell
 		return self.value_display
 	setGridDatax = set_data
 
-
 	def PIXMAP(self, icon):
 		if str(icon) not in self._pixmaps:
 			self._pixmaps[str(icon)] = icon.getQPixmap()
 		return self._pixmaps[str(icon)]
 
 
-
-#-------------------------------------------------------------------------------
 class EntityCell(qshot.qgrid.data.Cell):
 	_pixmaps = {}
 	_icons = {
@@ -193,127 +159,6 @@ class ProjectEntityCell(EntityCell):
 		self.value_sort = u'{projectname} {link_code})'.format(**d)
 		return self.value_display
 
-class ProjectEntityDelegate(qshot.entities.qgrid.IconTextDelegate):
+
+class NoteSummaryCell(NoteIconCell):
 	pass
-class AllShitCell(NoteIconCell):
-	pass
-
-class AllShitDelegate(qshot.entities.qgrid.IconTextDelegate):
-	gridColor = 50
-	_icons = _ICONS
-	def __init__(self, *args, **kwargs):
-		super(AllShitDelegate, self).__init__(*args, **kwargs)
-		if not self._icons:
-			self.__class__._icons = qicons.noteIcons()
-		self.delegateConfig['showColumnBorders'] = True
-		self._steps = {}
-		for etype in ('Shot','Sequence','Asset'):
-			self._steps[etype] = dict((x.code,x.icon.getQPixmap())
-			                          for x in config_tasks.get_steps3(etype, ''))
-
-	def paint(self, painter, option, index):
-		'''Derived from ``camelot.view.controls.delegates.imagedelegate``'''
-		item = index.internalPointer()#.itemData[index.column()]
-		if item.isGroupingRow: # This must be at beginning of all paint methods, if they call super
-			return self.paintGroupRow(painter, option, index)
-
-		cell = item.itemData[index.column()]
-		rowdata = item._sourceData_
-		kuk = cell.value_display
-
-		self.paintBackground(painter, option, index)
-
-		rect = option.rect
-		x,y,w,r,b = rect.x(), rect.y(), rect.width(), rect.right(), rect.bottom()
-		x += 3
-		y += 3
-
-		align = Qt.AlignLeft|Qt.AlignTop
-		grey = 180
-		if rowdata['closed']:
-			grey = 150
-
-		# STEP
-		link_type = rowdata['linked_entity_type']
-		step = rowdata['step']
-		if not step and rowdata['author'] \
-		   and rowdata['author'].lower() in ('unit','morten.s','janne'):
-			# solan hack
-			step = 'shoot'
-		if link_type:
-			stepIcon = self._steps[link_type].get(step)
-			if stepIcon:
-				painter.drawPixmap(x,y, stepIcon)
-
-		noteType = rowdata['type']
-		if noteType not in ('todo',None,''):
-			painter.drawPixmap(r-16,y, self._icons['type'][noteType].QPixmap)#.getQPixmap()
-			rightIconOffset = 15
-		else:
-			rightIconOffset = 0
-		painter.save()
-
-		if rowdata['closed']:
-			painter.setPen(QtGui.QPen(Qg.QColor(grey,grey,grey)))
-
-		# SUBJECT
-		font = Qg.QFont()
-		font.setWeight(75)
-		font.setBold(True)
-		painter.setFont(font)
-		subject = rowdata['subject']
-		if subject:
-			subject = subject.capitalize()
-		elif rowdata['step']:
-			subject = rowdata['step'].capitalize()
-
-		if rowdata['author']=='Raymond':
-			rightTextOffset = 80
-		else:
-			rightTextOffset = 50
-
-		if step=='shoot':
-			# solan hack
-			painter.drawText(x+20, y, w-rightTextOffset-rightIconOffset, 20, align, subject)
-		else:
-			painter.drawText(x+18, y, w-rightTextOffset-rightIconOffset, 20, align, subject)
-
-		painter.restore()
-		painter.save()
-
-		# AUTHOR
-		painter.setPen(QtGui.QPen(Qg.QColor(grey,grey,grey)))
-		painter.drawText(r-rightTextOffset, y, rightTextOffset-2-rightIconOffset, 20, Qt.AlignRight|Qt.AlignTop, rowdata['author'])
-		if not rowdata['closed']:
-			painter.restore()
-
-		painter.drawText(x, y+16, w, 16, align, rowdata['content'])
-
-		if rowdata['closed']:
-			painter.restore()
-
-	def sizeHint(self, option, index):
-		#requiredHeight = 35 * self.parent().model().rowCount() - 2
-		#if self.parent().height() < requiredHeight:
-		#	return Qc.QSize(1, 18)
-		return Qc.QSize(1, 38)
-
-	def drawGrid(self, painter, option, index, drawTopGridLine=False):
-		if QtGui.qt5:
-			return
-		painter.save()
-		data = index.model().data(index, Qt.UserRole)
-		painter.setBrush(Qt.NoBrush)
-		painter.setPen(Qg.QColor(self.gridColor,self.gridColor,self.gridColor))
-
-		# draw the lines
-		lines = []
-		rect = option.rect
-		x,y,r,b = rect.x(),rect.y(),rect.right(),rect.bottom()
-		#lines.append(Qc.QLine(x, y, x, b))
-		lines.append(Qc.QLine(x, b, r, b))
-		#lines.append(Qc.QLine(x, y, r, y))
-		#lines.append(Qc.QLine(r, y, r, b))
-
-		painter.drawLines(lines)
-		painter.restore()

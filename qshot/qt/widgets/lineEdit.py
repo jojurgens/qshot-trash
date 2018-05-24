@@ -9,7 +9,27 @@ import qshot.icons2 as qicons
 ##QtGui.QHBoxLayout.__exit__ = _context_hack_
 ICONS = qicons.actions.clear_small
 
-
+# TODO: Various widget border functionality, to highlight selection and whether it has been edited
+# TODO: Merge with AutoSizeTextEdit2?
+##	def setBorder(self, state=None):
+##		currentText = self._getText()
+##		if hasattr(self, '_placeholderText') and currentText==self._placeholderText:
+##			self.setStyleSheet('border: 1px solid transparent; color:grey')
+##		elif hasattr(self, '_defaultText'):
+##			if currentText == self._defaultText:
+##				if self.hasFocus():
+##					self.setStyleSheet('border: 1px solid rgb(100,100,100)')
+##				else:
+##					self.setStyleSheet('border: 1px solid transparent')
+##			else:
+##				self.setStyleSheet('border: 1px solid blue')
+##
+####		if state=='changed':
+####			self.setStyleSheet('border: 1px solid blue')
+####		if state:
+####			self.setStyleSheet('border: 1px solid rgb(100,100,100)')
+####		else:
+####			self.setStyleSheet('border: 1px solid transparent')
 
 try:
 	from qshot.qt import QtCore, QtGui

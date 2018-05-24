@@ -9,13 +9,14 @@ from qshot import Path
 
 def main():
 	tm = time.time()
-	files = Path(qshot.ROOT_PACKAGE).walk(pattern=['*.py','*.txt','*.png', '*.jpg', '*.jpeg'], dirs=False)
+	files = Path(qshot.ROOT_PACKAGE).walk(pattern=['*.py','*.pyw','*.txt', '*.png', '*.jpg', '*.jpeg'], dirs=False)
 	count = 0
 	errors = 0
 	for f in files:
 		count += 1
 		try:
 			f.touch()
+			print f
 		except Exception as err:
 			print 'ERROR: %s - %s' % (f, repr(err))
 			pass

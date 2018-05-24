@@ -9,6 +9,7 @@ To save the form, call Form.get_values(), which collects all input data in any
 import os
 from functools import partial
 import warnings
+import datetime as dt
 
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
@@ -16,7 +17,11 @@ import qshot.qt.qthelpers as qth
 from qshot.entities.candidate.form import candidate_form_ui
 import qshot.entities.candidate.form.candidate_form_scratch as scratch
 from qshot.gui.widgets.tagEditor.tagEditor3 import TagEditor3
+from qshot.qt.widgets.auto_resizing_text_edit import AutoResizingTextEdit
+import qshot.qt.widgets.lineEdit2 as lineEdit2
 from qshot.api.cache import GigaCache
+
+_STRFTIME='%Y-%m-%d %H:%M'
 
 class Form(object):
 	def __init__(self, parent, appx):
@@ -31,9 +36,8 @@ class Form(object):
 		for k in ['job_ad',
 		          'category',
 		          'nationality',
-		          'assign_to',
+		          'interest',
 		          'position',
-		          'comment',
 		          'how_find']:
 			self.formValues[k] = GigaCache.get_columnvalues('Candidate', k)
 
@@ -41,7 +45,8 @@ class Form(object):
 		self.widget.fillCombos(self.formValues)
 
 		# TagWidget completer is populated separately. Note that this can also be
-		# done lazily, so that we only fetch the words to show in the completer
+		# done lazily, so that we only fetch the --
+		#det ers to show in the completer
 		# once the user enters the tag editor
 		self.formValues['tagstr'] = GigaCache.get_columnvalues('Candidate', 'tagstr')
 		self.widget.gui.w_tagstr.setWords(self.formValues['tagstr'])
@@ -56,6 +61,7 @@ class Form(object):
 		else:
 			self.widget.populate(rows[0])
 			self.current_entity = rows[0]
+
 
 	@qshot.catch_errors
 	def columns(self, refresh=False):
@@ -102,11 +108,18 @@ class Form(object):
 		qshot.qt.darkscheme.applyScheme(self.widget)
 		self.widget.show()
 
-	def launch_webpage(self, what):
-		url = self.current_entity['url_'+what]
+	def launch_webpage(self, column):
+		url = self.current_entity[column]
+		password = self.current_entity['showreel_password']
+		if column=='url_showreel':
+			if password:
+				clipboard = QtGui.QApplication.clipboard()
+				clipboard.setText(password)
+
 		if not url:
 			QtGui.QMessageBox.information(self.widget, 'Eh...', 'I need a url to do that, you know',
 			                              QtGui.QMessageBox.Ok)
+			return
 
 		print (r'"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" "%s"' % url)
 		os.system(r'"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" %s' % url)
@@ -136,6 +149,11 @@ class FormWidget(QtGui.QFrame):
 		self.gui = candidate_form_ui.Ui_Frame()
 		self.gui.setupUi(self)
 		self.gui.messageBox.hide()
+		for w in self.gui.__dict__.values():
+			if isinstance(w, AutoResizingTextEdit):
+				w.setMaximumHeight(100)
+		self.gui.w_comment.setMaximumHeight(200)
+		self.gui.w_main_text.setMaximumHeight(200)
 
 
 		# All widgets in the ui file that we inted to populate with data are
@@ -158,9 +176,19 @@ class FormWidget(QtGui.QFrame):
 		self.gui.scrollAreaWidgetContents.setLayout(self.gui.verticalLayout_6)
 
 		#self.gui.b_create.clicked.connect(self._connectWidgetsToSave)
-		self.gui.b_showreel.clicked.connect(lambda: self.launchWebPage.emit('showreel'))
-		self.gui.b_cv.clicked.connect(lambda: self.launchWebPage.emit('cv'))
+		for b in ('url_showreel','url_cv','imdb','selfie'):
+			getattr(self.gui, 'b_'+b).clicked.connect(partial(self.launchWebPage.emit, b))
 
+
+##		def setDate(date):
+##			date = date.toPyDate().strftime(_STRFTIME)
+##			self.gui.w_interview.setValue(date)
+##			self.emitChanged()
+		self.gui.interview_dateEdit.dateChanged.connect(
+		    lambda x: self.gui.w_interview.setValue(x, blockSignals=False))
+		self.gui.interview_dateEdit.setMaximumWidth(17)
+
+		self.gui.w_interview.setHighlightingEnabled(False)
 
 	# --------------------------------------------------------------------------
 	# LOAD FORM
@@ -180,6 +208,7 @@ class FormWidget(QtGui.QFrame):
 		self._loadingForm = False
 
 	def populate(self, values):
+		self.current_entity = values
 		self._initialValues = values
 		self._loadingForm = True
 		QtCore.QTimer.singleShot(1000, lambda: setattr(self, '_loadingForm', False))
@@ -193,6 +222,7 @@ class FormWidget(QtGui.QFrame):
 				self.setWidgetValue(widget, name, values[name])
 			if isinstance(widget, QtGui.QLineEdit):
 				widget.setCursorPosition(0)
+		self.gui.titleLabel.setText(values['name'])
 		self._loadingForm = False
 
 	def fillCombos(self, values):
@@ -214,25 +244,25 @@ class FormWidget(QtGui.QFrame):
 		onOff = onOffCheckBox.checked() if onOffCheckBox else None
 
 		if value is None:
-			if isinstance(widget, (QtGui.QSpinBox, QtGui.QDoubleSpinBox)):
-				qth.setValue(widget, -1)
+			if isinstance(widget, QtGui.QLineEdit):
+				qth.setValue2(widget, '')
+			elif isinstance(widget, (QtGui.QSpinBox, QtGui.QDoubleSpinBox)):
+				qth.setValue2(widget, -1)
 				widget._defaultValue = None
 			elif isinstance(widget, QtGui.QDateEdit):
 				widget.setDate(QtCore.QDate.currentDate())
 				widget._defaultValue = None
 				if onOffCheckBox:
 					onOffCheckBox.setChecked(False)
-				return
+			return
 
-		if hasattr(widget, 'setValue'):
-			widget.setValue(value)
-		elif isinstance(widget, QtGui.QComboBox):
+		if isinstance(widget, QtGui.QComboBox):
 			if value in (None,'',' ','  ','   '):
 				widget.setCurrentIndex(0)
 			else:
 				qth.setComboValue(widget, value, blockSignals=None, addMissing=True)
 		else:
-			qth.setValue(widget, value)
+			qth.setValue2(widget, value)
 
 		widget._defaultValue = value
 
@@ -243,6 +273,9 @@ class FormWidget(QtGui.QFrame):
 		values = {}
 		changedValues = {}
 		for name, widget in self.widgets.items():
+			if isinstance(widget, lineEdit2.FunkyLineEdit):
+				if not widget.validate(showMessage=True):
+					return {}
 			onOffCheckBox = getattr(self.gui, 'cb_'+name, None)
 			if onOffCheckBox:
 				if onOffCheckBox.isChecked():
@@ -266,9 +299,10 @@ class FormWidget(QtGui.QFrame):
 				warnings.warn('key not found in _initialValues: %s' % k)
 				continue
 			if v != self._initialValues[k]:
-				changedValues[k] = v
+				if not (self._initialValues[k] is None and v==''):
+					changedValues[k] = v
 ##		import pprint
-##		pprint.pprint(changedValues)
+				##		pprint.pprint(changedValues)
 		return values
 
 # Haven't decided 100% yet, but formWidget should probably just return its
@@ -284,6 +318,7 @@ class FormWidget(QtGui.QFrame):
 
 	def emitChanged(self):
 		if not self._loadingForm:
+			values = self.values()
 			self.formChanged.emit(self.values())
 
 

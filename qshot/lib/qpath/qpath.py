@@ -30,6 +30,7 @@ __all__ = ['FILELIST', 'FileOperations', 'Path', 'PathMissing', 'PathStr',
 
 import time
 import os
+from warnings import warn
 try:
 	import qshot.lib.qpath.pathstr as _pathstr
 except:
@@ -59,11 +60,13 @@ _textmode = 'r'
 if hasattr(file, 'newlines'):
 	_textmode = 'U'
 
-FILETYPES_IMAGE = ['jpg','jpeg','png','psd','gif','tif','tiff','tga',
-                   'dpx','exr','iff','bmp','dib','cr2','nef','dng',
-                   'jp2', 'jpx', ]
-FILETYPES_MOVIE = ['mov','mpg','mpeg','mp4','m4v','avi','mkv','wmv'] # should only be formats supported by ffmpeg
+FILETYPES_IMAGE =['jpg','jpeg','png','psd','gif','tif','tiff','tga',
+                  'dpx','exr','iff','bmp','dib','cr2','nef','dng',
+                  'jp2', 'jpx', 'tx'] # Should only be formats supported by ImageMagick? - tx
+FILETYPES_MOVIE = ['mov','mpg','mpeg','mp4','m4v','avi','mkv','wmv'] # Should only be formats supported by FfMpeg?
 FILETYPES_DOCUMENT = ('calc csv doc odf pdf rtf txt xls').split(' ')
+##FILETYPES_3D = ('mb ma xgen spp sbs sbsar ztl abc vdb osl hip geo bgeo bgeo.sc'
+##                ' blend sim sim.gz sim.sc rat ifd ifd.sc obj dfx fbx').split(' ')
 
 class PathWalkWarning(Warning):
 	pass
@@ -92,8 +95,7 @@ def _handleException(exc, mode, warningObject):
 	if mode == 'ignore':
 		return
 	elif mode == 'warn':
-		import warnings
-		warnings.warn(warningObject.__class__(warningObject.message % dict(exc=exc)))
+		warn(warningObject.__class__(warningObject.message % dict(exc=exc)))
 	else:
 		raise exc
 
@@ -377,6 +379,11 @@ class PathStr(_base):
 	def ext(self):
 		"""The file extension, for example '.py'."""
 		return os_path.splitext(self)[1]
+
+	@property
+	def ext2(self):
+		"""The file extension, for example '.py'."""
+		return os_path.splitext(self)[1][1:]
 
 	def up(self, levels):
 		what = self
@@ -1175,7 +1182,7 @@ class orendorff_path(PathStr):
 		return self.__class__(new) #jj
 
 	def renamefile(self, new, remove_existing=False):
-		self.rename(self.parent/new, remove_existing)
+		return self.rename(self.parent/new, remove_existing)
 
 	def renames(self, new):
 		"""
@@ -1933,8 +1940,6 @@ class Stat(object):
 ##		    'bytes': size,
 ##		    'kb': get_size
 
-
-
 	def size(self, kb=True, mb=False, gb=False):
 		print 'warning: size() deprecated' # breakpoint 2015-09-02
 		return _pathstr.size(self, kb, mb, gb)
@@ -1944,7 +1949,8 @@ class Stat(object):
 		return _pathstr.size_pretty(self, size)
 
 	def append_date(self, now=False, separator='_', format='%Y-%m-%d_%H.%M.%S', date_of='', **kwargs):
-		'''Appends date to file name (current time or modified date).
+		"""
+		Appends date to file name (current time or modified date).
 
 		:param now: ``bool``
 		   Uses current date/time if True. Use file's modified date if False.
@@ -1954,23 +1960,19 @@ class Stat(object):
 		:param separator: ``str``
 		   Separator between file name and date string. Default ``'__'``
 		:param format: ``str``
-		   Format of date (duh). Default: ``%Y-%m-%d_%H.%M.%S`` (1898-08-22_16.07.41)
-
-		'''
-		if now or not os_path.exists(self):
+		   Format of date. Default: ``%Y-%m-%d_%H.%M.%S`` (1898-08-22_16.07.41)
+		"""
+		if not self.exists() and not date_of and not now:
+			warn('append_date: File not found - using current time for date (%s)' % self)
+			now = True
+		if now:# or not os_path.exists(self):
 			import datetime
 			datestr = datetime.datetime.now().strftime(format)
 		else:
-			#if creationDateOf:
-			#	created = time.localtime(self.__class__(creationDateOf).stat()[8])
+			modified = (Path(date_of).modified().datetime
+			            if date_of else self.modified().datetime)
 
-			if date_of:
-				created = time.localtime(self.__class__(date_of).stat()[8])
-			else:
-				created = time.localtime(self.stat()[8])
-
-			datestr = time.strftime(format, created)
-
+			datestr = modified.strftime(format)
 		new_name =  self.splitext()[0] + separator + datestr + self.ext
 		return self.__class__(self.parent, new_name)
 

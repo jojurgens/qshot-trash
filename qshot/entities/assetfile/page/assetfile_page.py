@@ -2,6 +2,7 @@
 
 import os
 import subprocess
+from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 from qshot import Path
@@ -11,8 +12,6 @@ import qshot.entities.assetfile.page.assetfile_menu as assetfile_menu
 import qshot.gui.widgets.filepath_widgets as filepath_widgets
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
-
-
 
 
 class Page(qshot.gui.pages.entity_page.EntityPage):
@@ -189,6 +188,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		if getattr(self, 'popup', None):
 			self.popup.hide()
 
+	def _on_show_contextmenu(self, menu):
+		super(Page, self)._on_show_contextmenu(menu)
+		menu.showInNewWindow.connect(
+		    lambda currSelection: self.showViewer(currSelection, newWindow=True))
 
 	def on_double_clicked(self, view, index):
 		if self.CONTROLLER.viewManager.currentViewType == 'gridView':
@@ -198,8 +201,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 				return
 
 		self.__log.debug('%i/%i' % (index.row(),index.column()))
-		current_selection = self.get_selected_entities()
-		sel = current_selection[0]
+		currSelection = self.get_selected_entities()
+		sel = currSelection[0]
 
 		import qshot.scratch
 		reload(qshot.scratch)
@@ -211,19 +214,28 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		elif launch:
 			return
 
+		self.showViewer(currSelection)
 
+	def showViewer(self, currSelection, newWindow=False):
+		if isinstance(currSelection, (list, tuple)):
+			currSelection = currSelection[0]
 		images, startAt = [], 0
 		for i, row in enumerate(self.GRID.ENTITY_LIST2):
 			img = row['path']
 			#if Path(img).filetype != 'image':
 			#	continue
-			if row['path']==sel['path']:
+			if row['path']==currSelection['path']:
 				startAt = len(images)
 			images.append(row)
 
-		import qshot.entities.assetfile.page.gallery_viewer as viewer
-		self.__log.debug('load %i images in ImageViewer' % len(images))
-		viewer.load(self, images, startAt)
+		import qshot.entities.assetfile.page.gallery_viewer as gallery_viewer
+		self.__log.debug('load %i images in GalleryViewer' % len(images))
+
+		if  QtGui.QApplication.keyboardModifiers() & Qt.AltModifier:
+			gallery_viewer.showFloaters(self, [images[startAt]])
+		else:
+			viewer = gallery_viewer.load(self, images, startAt, newWindow=newWindow)
+			viewer.signal_command.connect(self._command_delegator)
 		self.APP.window.settingsWrite()
 
 
@@ -232,26 +244,41 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		return text.replace('assetfile', 'item')
 
 	def _command_delegator(self, what, args):
+		if 'status' in args:
+			args # breakpoint - bug #3414
 		self.__log.debug(what)
-		if what=='set_task_value':
+		if what==c.GALLERY_SET_TASK_STATUS:
 			self.setTaskStatus(**args)
+		elif what==qshot.C.MEDIAVIEWER_STATUSCHANGED:
+			self.setItemStatus(**args)
+		elif what==qshot.C.MEDIAVIEWER_INJECT_VALUE:
+			self.injectValue(**args)
 		else:
 			super(Page, self)._command_delegator(what, args)
 
-
 	def setTaskStatus(self, step, status, entity=None):
-		#ent = self.selectedEntities()[0]
-		#assert ent is entity
-		from qshot.sql.model import Asset
-		ass = Asset.find_one(Asset.id==entity[entity['link_type'].lower()+'_id'])
-		print 'SET TASK STATUS ON', ass
 		args = {'link_type': entity['link_type'],
 		        'link_id':   entity[entity['link_type'].lower()+'_id'],
 		        'step':      step,
 		        'status':    status.code,
 				'callback':  self._on_imgviewer_set_task_value}
+		super(Page, self)._command_delegator(c.GALLERY_SET_TASK_STATUS, args)
 
-		super(Page, self)._command_delegator('set_task_value', args)
+	def setItemStatus(self, colName, entities):
+		qshot.C.MEDIAVIEWER_STATUSCHANGED # ide navigation
+		self.GRID.inject_update_records(colName, entities)
+		for e in entities:
+			row = self.data().find_one('id', e['id'])
+			cell = row.get('summary')
+			cell.set_data()
+
+	def injectValue(self, columnName, entities):
+		qshot.C.MEDIAVIEWER_INJECT_VALUE # ide navigation
+		self.GRID.inject_update_records(columnName, entities)
+		for e in entities:
+			row = self.data().find_one('id', e['id'])
+			cell = row.get('summary')
+			cell.set_data()
 
 
 	def _on_imgviewer_set_task_value(self, result, **kwargs):
@@ -293,4 +320,4 @@ if __name__=='__main__':
 		#prinxt 'design/'+splat
 		f.code = 'dailies/'+splat
 		f.name = Path(f.path).stem
-	Assetfile.commit()
+		Assetfile.commit()

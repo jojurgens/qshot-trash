@@ -39,7 +39,7 @@ def create_note_thumbnail(note, path):
 
 	# copy sourcefile
 	# todo: handle cases where sourcefiles have same stem
-	source_copy = crthumb.copy_source_image('Note', note['projectname'], 
+	source_copy = crthumb.copy_source_image('Note', note['projectname'],
 	                                        note['id'],
 	                                        thumb['thumbnail_origin'])
 	thumb['thumbnail_source'] = str(source_copy).replace('//','/')

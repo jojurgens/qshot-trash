@@ -120,11 +120,14 @@ class TaskSummaryCell(_base_classes._base_TaskSummaryCell):
 		if task['status'] == 'wtg': # dbconfig
 			# This is so stupid and should be configgable
 			if task.get('link_type') == 'Sequence':
-				status_icon = self.get_icon(task['status'],
-								            iconOnly_ohButWhy__bugfix_blahhrgg=True)
+				status_icon = self.get_icon('wtg', iconOnly_ohButWhy__bugfix_blahhrgg=True)
 				self.PIXMAP(status_icon)
 			else:
-				self.pixmap = None
+				# paint wtg icon if we have an artist assigned, or it'll look ugly
+				if task['usernames']:
+					self.get_icon('wtg', iconOnly_ohButWhy__bugfix_blahhrgg=True)
+				else:
+					self.pixmap = None
 		elif task['status']:
 			status_icon = self.get_icon(task['status'],
 						                iconOnly_ohButWhy__bugfix_blahhrgg=True)
@@ -219,7 +222,10 @@ class TaskSummaryDelegate(_base_classes._base_TaskSummaryDelegate):
 		self._overduePen = QtGui.QPen(QtGui.QColor(250,70,70))
 		self._overdueFinalPen = QtGui.QPen(QtGui.QColor(220,50,50))
 		self._darkGreenPen = QtGui.QPen(QtGui.QColor('darkgreen'))
-
+		self._grey66 = QtGui.QColor(66,66,66)
+		self._grey100 = QtGui.QColor(100,100,100)
+		self._grey160 = QtGui.QColor(160,160,160)
+		self._emptyCellGreen = QtGui.QColor(122,122,1)
 
 	def createEditor(self, parent, option, index):
 		pass
@@ -327,7 +333,7 @@ class TaskSummaryDelegate(_base_classes._base_TaskSummaryDelegate):
 ##				scheme = 'blueSelected'
 
 		if cell.highlighted:
-			grey = QtGui.QColor(66,66,66)
+			grey = self._grey66
 
 		if r.width() > 30:
 			if status in ('fin','omt'):
@@ -432,7 +438,7 @@ class TaskSummaryDelegate(_base_classes._base_TaskSummaryDelegate):
 		   (CONFIG.IS_DEV or os.getenv('USER', os.getenv('USERNAME'))
 			in ('jo','joju','georg')):
 			r = option.rect
-			painter.setPen(QtGui.QColor(122,122,1))
+			painter.setPen(self._emptyCellGreen)
 			painter.drawText(r.x() + 5,
 						     r.y() + 2,
 						     r.width() - 30,
@@ -720,17 +726,15 @@ class TaskSummaryDelegate(_base_classes._base_TaskSummaryDelegate):
 
 		if not date_color:
 			if status in ('',None,'wtg'):
-				date_color = (100,100,100)
+				fontColor = self._grey100
 			else:
-				date_color = (160,160,160)
-
+				fontColor = self._grey160
 
 	##			if due < dt.date.today()\
 	##			   and data.value['status'] not in ('',None,'omt','fin','cmpt','wtg'):
 	##				fontColor = QtGui.QColor(255,76,76)
 	##				painter.setPen(fontColor.toRgb())
 	##			else:
-		fontColor = QtGui.QColor(*date_color)
 		painter.setPen(fontColor.toRgb())
 
 	##			painter.drawPixmap((r.x()+5),

@@ -4,8 +4,10 @@ import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 from qshot.qgrid.columns import Column
 import qshot.qgrid.data
-from qshot.entities.task.page.task_summary import TaskSummaryColumn
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
+import qshot.entities.task.page.task_menu as task_menu
+import qshot.entities.task.page.task_cell as task_cell
+import qshot.entities.qgrid
 from qshot.qt.color import Color2
 
 IS_DEV = False
@@ -28,6 +30,7 @@ class SummaryCell(qshot.qgrid.data.Cell):
 		return self.value_display
 	setGridDatax = set_data
 
+
 class RenderSummaryCell(qshot.qgrid.data.Cell):
 	def set_data(self):
 		tm = time.time()
@@ -45,10 +48,8 @@ class RenderSummaryCell(qshot.qgrid.data.Cell):
 	setGridDatax = set_data
 
 
-class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
-
+class ColumnConfig(object):
 	def __init__(self, projectname='', gridConfig=None,  **swallow):
-		# TODO: Need to pass ENTIRE project dict, WITH future implementation of projectConfig
 		_audit_column = {'hidden': True,
 		                 'textColor': Color2('grey'),
 		                 'columnGroup': 'Auditing'}
@@ -59,6 +60,30 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			('hack',          '.',         'str',      False,   {'hidden':True, 'width':15, 'private':True}),
 			ThumbnailColumn(gridConfig=gridConfig),
 			('id',            '',          'id',       False  , {'hidden':True}),
+
+		    ('code',          '',          'str',      True  , {'hidden':True}),
+		    ('summary',       '',          'str',      False  , {'html': True, 'cellClass': SummaryCell}),
+		    ('render',        '',          'str',      False  , {'hidden':True, 'html': True, 'cellClass': RenderSummaryCell}),
+		    ('comment',       '',          'str',      True   , {'hidden':True, 'wordwrap': True, 'lineBreaks': True}),
+		    ('name',          '',          'str',      True   , {'hidden':True}),
+		    ('step',          '',          'str',      True   , {'cellClass': task_cell.StepCell3,
+		                                                         'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate,
+		                                                         'hidden':True}),
+		    ##                                                   'cellContextMenu': task_menu.StepMenu,
+		    ##                                                   }),
+		    ##task_columns.TaskStepColumn(width=20, hidden=False),
+		    ('type',          '',          'str',      True   , {'hidden':True}),
+		    ('version',       '',          'str',      True   , {'hidden':projectname!='knutsen'}),
+		    ('status',        '',          'str',      False  , {'hidden':True}),
+		    ('status_changed','',          'datetime', False  , {'hidden':True}),
+		    ('format',        '',          'str',      True   , {'hidden':True}),
+		    ('file_modified', 'Modified',  'datetime', False  , {'hidden':True}),
+		    ('file_size_pretty', 'Size',   'datetime', False  , {'hidden':True}),
+		    ('created_at',  'Date Added',  'datetime', False  , {'hidden':True}),
+		    ('created_by_str', 'Added By', 'str',      False  , {'hidden':True}),
+		    ('path_origin',    'Path',     'str',      False  , {'hidden':False, 'wordwrap': 1}),
+		    ('path',           'Path Qshot Cache','str',False , {'hidden':True, 'wordwrap': 1}),
+
 			('projectname',    'Project',   'str',      False, _audit_column),
 
 			#('created_at',     '',          'str',      False, _audit_column),
@@ -74,31 +99,14 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			('sequence_id',    '',          'int',      False, _audit_column),
 			('shot_id',        '',          'int',      False, _audit_column),
 			('take_id',        '',          'int',      False, _audit_column),
+			('task_id',        '',          'int',      False, _audit_column),
 			('file_created',   '',          'str',      False, _audit_column),
 			('frame',          '',          'str',      False, _audit_column),
 			('link_code',      '',          'str',      False, _audit_column),
 			('link_type',      '',          'str',      False, _audit_column),
-			('step',           '',          'str',      False, _audit_column),
+			('file_size',      '',          'str',      False, _audit_column),
 			('show_in_project_gallery','',  'bool',     True, _audit_column),
 		    ('_thumbnail',     'Thumbnail Text','str',  True,  _audit_column_wordwrap),
-
-		    ('code',          '',          'str',      True  , {'hidden':True}),
-		    ('summary',       '',          'str',      False  , {'html': True, 'cellClass': SummaryCell}),
-		    ('render',        '',          'str',      False  , {'html': True, 'cellClass': RenderSummaryCell}),
-		    ('comment',       '',          'str',      True   , {'wordwrap': True, 'lineBreaks': True}),
-		    ('name',          '',          'str',      True   , {'hidden':True}),
-		    ('type',          '',          'str',      True   , {'hidden':True}),
-		    ('version',       '',          'str',      True   , {'hidden':projectname!='knutsen'}),
-		    ('status',        '',          'str',      False  , {'hidden':True}),
-		    ('status_changed','',          'datetime', False  , {'hidden':True}),
-		    ('format',        '',          'str',      True   , {'hidden':True}),
-		    ('file_modified', 'Modified',  'datetime', False  , {'hidden':True}),
-		    ('file_size_pretty', 'Size',   'datetime', False  , {'hidden':True}),
-		    ('created_at',  'Date Added',  'datetime', False  , {'hidden':True}),
-		    ('created_by_str', 'Added By', 'str',      False  , {'hidden':True}),
-		    ('path_origin',    'Path',     'str',      False  , {'hidden':True, 'wordwrap': 1}),
-		    ('path',           'Path Qshot Cache','str',False , {'hidden':True, 'wordwrap': 1,
-		                                                         })
 		]
 		_widths = {'code': 244,
 		           'comment': 278,

@@ -127,6 +127,14 @@ class Status(sdict):
 			self.icon = _qicons.apps.qube
 		elif code.lower() == 'redo':
 			self.icon = _qicons.actions.redo_red
+		elif code.lower() == 'unread': # note
+			self.icon = _qicons.icons.star
+		elif code.lower() == 'unread': # note
+			self.icon = _qicons.icons.star
+		elif code.lower() == 'read': # note
+			self.icon = _qicons.shotgun.rdy
+		elif code.lower() == 'closed': # note
+			self.icon = _qicons.actions.lock
 		else:
 			self.icon = icon or _status_icons(code)
 
@@ -277,10 +285,11 @@ def get_statuses(entity_type, projectname, step='', caller=''):
 			codes = CONFIG.tasks.default.status
 		status_list = _map_statuslist(codes, step=step)
 
-	elif entity_type=='Version':
-		status_list = STATUSES._projects.get(projectname, {}).get('Version', [])
+	elif entity_type in ('Note','Version'):
+		status_list = STATUSES._projects.get(projectname, {}).get(entity_type, [])
 		if not status_list:
-			status_list = _get_cached_statuses('Version', projectname)
+			status_list = _get_cached_statuses(entity_type, projectname)
+
 	else:
 		status_list = _get_cached_statuses(entity_type, projectname)
 ##		STATUSES._projects.setdefault(projectname, sdict())
@@ -437,6 +446,9 @@ def get_status_name_icon_weight(status, imgsrc=False):
 
 
 if __name__=='__main__':
+	get_statuses('Task', '')
+	get_statuses('Note', '')
+
 	task_status_w_extra_status  = get_statuses('Task', 'elias', 'render')
 	all_statuses  = get_statuses('', '',  '')
 

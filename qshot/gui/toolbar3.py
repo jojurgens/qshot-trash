@@ -189,7 +189,7 @@ class ToolBar(QtGui.QToolBar):
 
 
 	def add_playback_menu(self):
-		from qshot.gui.pages.playback import PlaybackOptionsMenu
+		from qshot.gui.pages.playback import PlaybackSettingsMenu
 ##		self.playback_menu_button = butt = widgets.FlatHoverButt(self, 'Playback',
 ##		                                                   tip='Rv playback settings')
 		b = self.playback_menu_button = QtGui.QPushButton(self)
@@ -197,13 +197,13 @@ class ToolBar(QtGui.QToolBar):
 		b.setText('Playback')
 		b.setToolTip('Rv playback settings')
 		b.setStatusTip('Rv playback settings')
-		self.playbackMenu = PlaybackOptionsMenu(self, self.config_global, self.config_page)
+		self.playbackMenu = PlaybackSettingsMenu(self, self.config_global, self.config_page)
 		self.playback_menu_button.setMenu(self.playbackMenu)
 		self.mainLayout.addWidget(self.playback_menu_button)
 ##		#butt.setFlat(True)
 		b.setMinimumWidth(90)
 		self.setPlayerIcon()
-		self.playbackMenu.playbackMenuChanged.connect(self.setPlayerIcon)
+		self.playbackMenu.settingChanged.connect(self.setPlayerIcon)
 
 		return self.playback_menu_button
 

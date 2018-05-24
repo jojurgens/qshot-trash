@@ -196,6 +196,13 @@ class Details(QtGui.QWidget):
 			gui = ui.Ui_Form()
 			gui.setupUi(widget)
 			#gui.ScrollArea = ScrollArea
+		dateCombo = gui.f_year
+		dateCombo.clear()
+		years = [str(y) for y in range(1993, dt.datetime.now().year+2)]
+		years.reverse()
+		dateCombo.addItem('')
+		for y in years:
+			dateCombo.addItem(y)
 		return gui
 
 

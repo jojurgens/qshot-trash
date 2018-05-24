@@ -18,6 +18,11 @@ COLORS = QGRID_CONFIG2.colors
 # deprecate identical class in task_cell
 
 class IconTextDelegate(qgrid_delegates.BaseDelegate):
+	def __init__(self, *args, **kwargs):
+		super(IconTextDelegate, self).__init__(*args, **kwargs)
+		self._cachedColors2016 = {
+		    'grey150': QtGui.QColor(155,155,155)}
+
 	def paint(self, painter, option, index):
 
 		'''Paints an icon on the left of the text'''
@@ -29,7 +34,6 @@ class IconTextDelegate(qgrid_delegates.BaseDelegate):
 
 
 		painter.save()
-
 		cell = index.internalPointer().itemData[index.column()]
 
 		if cell['isGroupingRow']:
@@ -44,7 +48,7 @@ class IconTextDelegate(qgrid_delegates.BaseDelegate):
 		if cell._rowSourceData.get('entity_type')=='Note'\
 		   and cell._rowSourceData.get('closed'):
 			# closed notes textColor hack
-			fontColor = QtGui.QColor(155,155,155)
+			fontColor = self._cachedColors2016['grey150']
 		else:
 			fontColor, bacgr = self.getColors(painter, option, index, cell)
 			#tGui.QColor(*COLORS['text'][1])
@@ -52,43 +56,47 @@ class IconTextDelegate(qgrid_delegates.BaseDelegate):
 		painter.setPen(fontColor.toRgb())
 
 		r = option.rect
+		x, y, w, h = r.x(), r.y(), r.width(), r.height()
 		value = cell['value_display']
+
 		if self.columnSingle.code=='project_entity':
 			d = cell._rowSourceData
-			painter.drawText(r.x() + 22,
-						     r.y() + 2,
-						     r.width() - 6,
-						     r.height() - 2,
+			painter.drawText(x + 22,
+						     y + 2,
+						     w - 6,
+						     h - 2,
 						     Qt.AlignLeft | Qt.AlignTop,
 						     d['link_code'] or '')
 			fontColor = QtGui.QColor(155,155,155)
 			painter.setPen(fontColor.toRgb())
-			painter.drawText(r.x() + 2,
-						     r.y() + 22,
-						     r.width() - 6,
-						     r.height() - 2,
+			painter.drawText(x + 2,
+						     y + 22,
+						     w - 6,
+						     h - 2,
 						     Qt.AlignLeft | Qt.AlignTop,
 						     '(%s)' % d['projectname'])
 		else:
-			if r.height()<30 and cell['_columnConfig']['code'] in ('start_date','due_date'):
-				# cheap hack - dont draw both lines pof text when row height is < 30
+			if h<30 and cell['_columnConfig']['code'] in ('start_date','due_date'):
+				# cheap hack - dont draw both lines of text when row height is < 30
 				value = value.split('\n')[0]
-			if r.width() > 49:#hack
-				painter.drawText(r.x() + 22,
-								 r.y() + 2,
-								 r.width() - 6,
-								 r.height() - 2,
+
+			painter.setClipRect(x, y, w+1000, h)
+			if w > 49:#hack
+				painter.drawText(x + 22,
+								 y + 2,
+								 w,
+								 h - 2,
 								 Qt.AlignLeft | Qt.AlignTop,
 								 value)
-			elif r.height() > 30 and r.width() > 30:
-				painter.drawText(r.x() + 2,
-								 r.y() + 20,
-								 r.width() - 6,
-								 r.height() - 2,
+			elif h > 30 and w > 30:
+				painter.drawText(x + 22,
+								 y + 20,
+								 w - 6,
+								 h - 2,
 								 Qt.AlignLeft | Qt.AlignTop,
 								 value)
 		painter.restore()
-		self.drawGrid(painter, option, index)
+		#self.drawGrid(painter, option, index)
 
 # ==============================================================================
 
@@ -131,7 +139,6 @@ class StatusCell(qgrid_data.Cell):
 		tm = time.time()
 
 		import qshot.scratch
-		#reload(qshot.scratch)
 		qshot.scratch.StatusCell_set_data(self)
 
 		self._time = time.time()-tm
@@ -210,11 +217,10 @@ StatusColumn._defaults['cellContextMenu'] = StatusContextMenu
 # ==============================================================================
 
 class IntCell(qgrid_data.Cell):
+	"""Format 123456789 as '123,456,789', etc"""
 	_lazy = True
 	def set_data(self):
 		tm = time.time()
-		#import locale
-		#locale.setlocale(locale.LC_ALL, 'en_US')
 		self.value = self._rowSourceData.get(self._columnConfig.code)
 		self.value_sort = str(self.value)
 		if self.value is None:

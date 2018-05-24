@@ -60,12 +60,7 @@ class Email(object):
 		    'html':       body_html,
 		    'attachments': data['attachments'],
 		}
-
-##		mail['to'] = ','.join(['"Qshot" <qshotmail@gmail.com>',
-##		                       '"HerrBolle" <jo@qvisten.no>',
-##		                       '"SugahDaddy" <jojurgens@gmail.com>',
-##		                       '"TerjeTorsk" <jojurgens@hotmail.com>'])
-		pprint.pprint(mail)
+		#pprint.pprint(mail)
 		return mail
 
 	def send(self, mail_data=None, qthread=False, callback=None, error_callback=None):
@@ -114,7 +109,6 @@ class NoteMail(Email):
 			else:
 				self.recipients_unresolved.append(usr)
 
-
 	def subject(self, data):
 		text = u"{0}'s note on {1} {2} - '{3}' (id: {4})"\
 			.format(data['author'],
@@ -134,6 +128,7 @@ class NoteMail(Email):
 			raise Exception('Dont know who wrote this note')
 
 		data = self.note.extract()
+		data['projectname'] = data['project']['name']
 		if data['subject'] is None:
 			data['subject'] = ''
 		if data['content'] is None:
@@ -272,11 +267,13 @@ def send_mail_when_reply_added(reply_id, qt_widget=None):
 	return mail
 
 
-def send_note_mail(note_id, recipients=None, callback=None,
-                   error_callback=None, qt_widget=None, comment=''):
+def send_note_mail(note_id, recipients=None,  comment='',
+                   callback=None, error_callback=None, qt_widget=None,):
 	tm = time.time()
 	mail = NoteMail(note_id, recipients, qt_widget, comment=comment)
-	mail.send(qthread=True, callback=callback, error_callback=error_callback)
+	mail.send(qthread=qt_widget is not None,
+	          callback=callback,
+	          error_callback=error_callback)
 	return mail
 
 

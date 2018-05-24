@@ -1,3 +1,4 @@
+from __future__ import print_function
 import time
 import pprint
 import warnings
@@ -39,23 +40,19 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	__signal = register_logger(_LOGNAME+'.Page.signals').warn
 	__critical = register_logger(_LOGNAME+'.Page').critical
 
-	def build(self, subtabNameHack=None):
+	def build(self, subtabNameHack=False):
 		super(Page, self).build(subtabNameHack=subtabNameHack)
-		self.note_widget._set_show_closed_notes_visibility(False)
-
-		#self.GRID.view().setSelectionMode(QtGui.QAbstractItemView.SingleSelection)
-		try:
-			self.toolBar.sig_note_filters_changed.connect(self.load)
-		except Exception as err:
-			warnings.warn(repr(err))
+		self.toolBar.sig_note_filters_changed.connect(self.load)
+		"""
+					warnings.warn(repr(err))
 			tm = time.time()
 			rollbar = qshot.get_rollbar()
 			rollbar.report_message('warning: self.toolBar.sig_note_filters_changed.connect failed',
 			                       'warning',
 				                   payload_data = {'PAYLOAD': 123,'PAYLOAD2':3939},
 				                   extra_data = self._debug_info(detailed=True))
-			print 'RULLEBAR', round(time.time()-tm, 3)
-
+			print('RULLEBAR', round(time.time()-tm, 3))
+		"""
 
 	def reload(self):
 		filters = self.sidebar.get_filters('reload')
@@ -80,14 +77,30 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 ##		                       extra_data = {'extra_data':23838},
 ##	                           payload_data = {'page': self._debug_info(detailed=True),
 ##		                                       'toolbar': str(self.toolBar)})
-##		print 'RULLEBAR', round(time.time()-tm, 3)
+##		print('RULLEBAR', round(time.time()-tm, 3))
 
 	def reloadGrid(self, *args, **kwargs):
 		self.load(*args, **kwargs)
 
 	def load(self, *args, **kwargs):
+
 		import qshot.entities.note.page.note_page_scratch as scratch
-		scratch.load(self, *args, **kwargs)
+		result = scratch.find_notes(filters=kwargs.get('filters'), add_project=True)
+		if result:
+			self.GRID._afterLoad(result, caller='NotePage.load')
+		else:
+			self.GRID.CONTROLLER.clear()
+
+		if 'qshot-dev' in __file__\
+		   and ('filters' not in kwargs
+		        or (not kwargs['filters']['text_search'] and not kwargs['filters']['link_code'])):
+			# Do extra query using old find notes function, to assert that results are the same
+			import qshot.entities.note.page.note_page_scratch_old as scratch_old
+			result_old = scratch_old.find_notes_old(None, add_project=True, *args, **kwargs)
+			if len(result) == len(result_old):
+				assert sorted([x['id'] for x in result]) == sorted([x['id'] for x in result_old])
+			else:
+				print('Old new note query mismatch: %i/%i' % (len(result), len(result_old)))
 
 	def _after_grid_selection_changed(self, view, rows):
 		self.__debug(str(len(rows))+' rows')
@@ -118,15 +131,14 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		of fuzz on the main Note page.'''
 		super(Page, self)._build_note_panel()
 		self.note_widget.GRID.CONTROLLER.gridView.hide() # need a method for this
-		self.note_widget._set_show_closed_notes_visibility(False)
 
 		def request_reload(ids, caller):
-			print "NoteWidget requested refresh on %s. Emitted by '%s'" % (ids, caller)
+			print("NoteWidget requested refresh on %s. Emitted by '%s'" % (ids, caller))
 			self.GRID.reload(caller=caller, force_load=ids,
 			                 emit_selection_changed=True)
 
 		#def request_reload(ids, caller):
-		#	print "NoteWidget requested reload on %s. Emitted by '%s'" % (ids, caller)
+		#	print("NoteWidget requested reload on %s. Emitted by '%s'" % (ids, caller))
 		#	self.GRID.load(caller=caller)
 		#self.note_widget.signal_noteOpenCloseSave.connect(lambda *x: self._onNoteOpenClose(*x))
 		self.note_widget.signal_note_saved.connect(lambda *x: request_reload(*x))
@@ -159,13 +171,3 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		toolbar.signal_open_dir.connect(lambda *x: self.cmd_open_dir(*x))
 		toolbar.signal_create.connect(lambda *x: self.cmd_create(*x))
 		return toolbar
-
-	def _after_grid_selection_changed_DATA(self, view, rows,
-	                                       thisSuckerIsCalledByDetailsTab=False):
-		if len(rows) > 1:
-			self.note_widget.clearNotes()
-			self.note_widget.setDisabled(True)
-		else:
-			self.note_widget.setDisabled(False)
-			super(Page, self)._after_grid_selection_changed_DATA(view, rows,
-			                                                     thisSuckerIsCalledByDetailsTab)

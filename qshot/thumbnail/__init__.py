@@ -1,6 +1,6 @@
-"""
-High quality porn for everyone - no, not you, Raymond!
+from config_thumbnail import *
 
+"""
 http://www.imagemagick.org/discourse-server/viewtopic.php?f=22&t=18514
 If you care about the overall quality of a destructively
 compressed jpeg, a reasonable thing to do is to compare the visual
@@ -9,6 +9,7 @@ final sharpening step. The lanczoses are pretty sharp to start with,
 and sharpening makes the final file larger and also introduces more
 "JPEG ringing" around sharp interfaces.
 """
+
 
 # speed tests, different image formats
 ##sourcedir, destdir = Path(r'C:\blur'), Path(r'C:\blur\png')

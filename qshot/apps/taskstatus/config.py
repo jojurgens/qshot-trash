@@ -7,7 +7,7 @@ DEFAULT_IGNORE = {
         'shot_steps': ['animatic', 'editorial'],
         },
     'kutoppen': {
-        'Shot': ['q074.5', 'q301.0', 'q501.0', 'q502.0', 'q901.0'],
+        'Shot': [],
         'shot_steps': ['animatic', 'editorial'],
         },
 }
@@ -105,7 +105,11 @@ DATABASE_SNAPSHOTS_WEEKLY = {
         [14, '2018-04-03', 'Tuesday', 'status_qshot4_2018-04-03'],
         [15, '2018-04-10', 'Tuesday', 'status_qshot4_2018-04-10'],
         [16, '2018-04-17', 'Tuesday', 'status_qshot4_2018-04-17'],
+        #[17, '2018-04-66', 'Tirsdag', 'status_qshot4_2018-04-24'],
         [17, '2018-04-24', 'Tuesday', 'status_qshot4_2018-04-24'],
+        [18, '2018-05-01', 'Tuesday', 'status_qshot4_2018-05-01'],
+        [19, '2018-05-08', 'Tuesday', 'status_qshot4_2018-05-08'],
+        [20, '2018-05-15', 'Tuesday', 'status_qshot4_2018-05-15'],
     ]
 }
 

@@ -599,20 +599,20 @@ class DateBox2(DateBox):
 
 
 
-import qshot.entities.note.ui.filterbox_ui as filterbox_ui
-class NoteFilters(QtGui.QWidget):
-	signal_boxfilters_changed = QtCore.pyqtSignal()
-
-	def __init__(self, parent):
-		super(NoteFilters, self).__init__(parent)
-		self.gui = filterbox_ui.Ui_Form()
-		self.gui.setupUi(self)
-
-		layout = QtGui.QHBoxLayout(self)
-		self.setLayout(layout)
-
-	def clear_selection(self, blockSignals):
-		pass
+##import qshot.entities.note.ui.filterbox_ui as filterbox_ui
+##class NoteFilters(QtGui.QWidget):
+##	signal_boxfilters_changed = QtCore.pyqtSignal()
+##
+##	def __init__(self, parent):
+##		super(NoteFilters, self).__init__(parent)
+##		self.gui = filterbox_ui.Ui_Form()
+##		self.gui.setupUi(self)
+##
+##		layout = QtGui.QHBoxLayout(self)
+##		self.setLayout(layout)
+##
+##	def clear_selection(self, blockSignals):
+##		pass
 
 
 # ******************************************************************************

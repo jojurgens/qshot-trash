@@ -26,6 +26,8 @@ class SideBar(stateful.StatefulScrollArea):
 	__debug2 = (loggers.register_logger(_LOGNAME+'.SideBar').info \
 	            if loggers.annoying_logging['SideBar'] else lambda *x: x)
 
+	_log = loggers.register_logger(_LOGNAME+'SideBar') # oh just clean this shit up, man
+
 	def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
 		self.__debug('')
 		self.DICT = self.__dict__
@@ -170,8 +172,8 @@ class SideBar(stateful.StatefulScrollArea):
 	def get_standard_filters(self, caller=''):
 		if not isinstance(caller, basestring):
 			raise TypeError('caller')
-		self.__critical('%s-SideBar.get_filters() - called from %s' \
-		             % (self.config_page['page_type'], caller))
+		self._log.important('%s-SideBar.get_filters() - called from %s' \
+		                    % (self.config_page['page_type'], caller))
 
 		ID = int(time.time())
 		self.LOAD_IDS.append(time.time())

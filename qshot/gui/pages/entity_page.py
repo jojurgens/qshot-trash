@@ -113,21 +113,30 @@ class LoadManager(object):
 		                        self.page.projectname, seqname='', what='',
 		                        LOAD_ID = LOAD_ID)
 
-	def loadNotes(self, sourcedata):
-		# TODO: Better testing of whether it's visible
-		import qshot.entities.note.note_sidepanel_scratch as note_sidepanel_scratch
-		if CONFIG.debug['reload_notes']:
-			reload(note_sidepanel_scratch)#
+	def loadRightPane(self, sourcedata):
+		#if not getattr(self, 'rightPane', None):
+		#	return
+		if isinstance(sourcedata, (list,tuple)):
+			sourcedata = sourcedata[0]
+		if getattr(self.page, 'rightPane', None):
+			self.page.rightPane.setContext(sourcedata)
+##		rightPane = self.page.rightPane
+##		visiblePanels = rightPane.visiblePanels()
+##		if sourcedata:
+##			ctx = rightPane.noteApp18.set_context(sourcedata,
+##			                                      refresh_gui=True)
+##			notes = ctx.notes
+##			if 'Activity' in visiblePanels:
+##				rightPane.activityPanel.load(sourcedata, notes)
+##
+##			rightPane.setTitle(sourcedata)
+##		else:
+##			rightPane.noteApp18.clear_context()
+##			rightPane.activityPanel.clear()
+##			rightPane.setTitle(None)
 
-		self.__log.debug('call load on NotePanel')
-		note_sidepanel_scratch.PANEL_load_notes(self.page.note_widget,
-	                                            self.page.page_type,
-	                                            sourcedata)
 	def loadCutInfo(self, sourcedata):
 		self.page.cutInfoPanel.load(sourcedata)# 2.37 load refactor
-
-	def loadMoviePanel(self, sourcedata):
-		self.page.movie_view.load(sourcedata)# 2.37 load refactor
 
 	def _debug_info(self):
 		return {'-page': self.page._debug_info()}
@@ -138,7 +147,6 @@ _DEFAULT_CLASSES = {
     'GridContextMenuX_module': qshot.gui.menus,
     'fistFUCK': 123
 }
-
 
 
 class EntityPage(entity_page_gui.EntityPage_Gui):
@@ -165,12 +173,13 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 	             config_global = None,
 	             initialView = '',
 	             widget_name = '',
+	             objectName2018 = '',
 	             parentPage = None, # PARENT GRID HACK
 	             select_initial_entity = None,
 	             is_subtab = False,
 	             **swallow):
 		tm = ttm()
-		self.__log.critical('%s.__init__()' % self.__class__.__name__)
+		self.__log.info('%s.__init__' % self.__class__.__name__)
 		self.DICT = self.__dict__
 
 		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
@@ -194,8 +203,9 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		self._initial_load_done = False
 		self._loadManager  = self._loadManagerClass(self)
 		self._pageWindows = {}
+		self._loadFromSubtabsKaboohm = False
 
-		self._setObjectName(project, projectname, widget_name)
+		self._setObjectName(project, projectname, widget_name, objectName2018)
 		self._setPageId(projectname)
 		self.APP.PAGES_COMPLETE[self._pageId] = self
 
@@ -229,7 +239,6 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			pass
 
 		self._current_filters = qshot.NULL
-		self.note_widget = None
 		self.movie_view = None
 		self._is_loading = False
 		#self.DADDY = parent
@@ -253,6 +262,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 		# will be set to True when page contents are built, upon selecting the page
 		self._built = False
+		self.panels = entity_page_gui.Panels(self)
 ##		print 'INIT PAGE', self.page_type, round(ttm()-tm, 3)
 
 
@@ -313,65 +323,6 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 				    self.config_page['page_type'] in GUI_CONFIG.grids[k]
 
 
-	# def _get_module(self, projectname, what):
-
-	# def _build_pagelayout(self):
-
-	def _hacky_sidebar_right_tabs(self, pg):
-		"""Make NoteWidget tearoffable"""
-		self.__log.debug('')
-		sillyHackFrame = QtGui.QWidget(self.widget)
-		pg._layout_right.addWidget(sillyHackFrame)
-		layout = QtGui.QVBoxLayout(sillyHackFrame)
-		sillyHackFrame.setContentsMargins(0,0,0,0)
-		layout.setContentsMargins(0,0,0,0)
-		pg._layout_right.setContentsMargins(5,0,0,0) # ltrb
-
-		TAB = SidebarRightTabs(self.widget,
-		                       self.objectName()+'/rightSidebar',
-		                       paintTearoffButton=False)
-		TAB.setTabPosition(QtGui.QTabWidget.East)
-		TAB.setDocumentMode(GUI_CONFIG.look['documentMode'])
-		TAB.currentChanged.connect(self._onSwitchTabsRight)
-		CONFIG._set_tooltip(TAB, 'right side QTabWidget 023302')
-		layout.addWidget(TAB)
-		#try:
-		width = self.widget.width()
-		if width < 100:
-			width = 800
-		self.page_layout.splitter_main_vertical.setSizes([width-400, 400])
-		#except:
-		#	warnings.warn('failed to set right sidebar splitter width')
-		def restoreNoteWidget(*x):
-			layout.addWidget(TAB)
-			self.page_layout._widget_right.show()
-		TAB.signal_window_torn_off.connect(lambda: self.page_layout._widget_right.hide())
-		TAB.signal_restore_panel.connect(restoreNoteWidget)
-
-
-		return layout, TAB
-
-	def _onSwitchTabsRight(self, tabnum):
-		activeTab = self.sidebar_right_tabwidget.currentWidget()
-		selected = self.get_selected_entities(quiet=True)
-		if activeTab.__class__.__name__ == 'NoteWidget':
-			if selected:
-				# stupid ugly hack shit
-				self._loadManager.loadNotes(selected[0])
-			else:
-				self.note_widget.box.clear()
-			#self.note_widget.headerWidget.titleLabel.show()
-		else:
-			if 'project_details_form' in str(activeTab):
-				warnings.warn('project_details_form.DetailsForm has no load method')
-				return
-			activeTab.load(selected)
-			try:
-				self.note_widget.headerWidget.titleLabel.setText('\n'+selected[0]['code'])
-			except:
-				pass
-
-
 	def _on_switch_tabs(self, tabnum):
 		self.__log.debug('')
 		if tabnum == 1:
@@ -394,18 +345,6 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 					self.tab_details.DIRTY = False
 
 
-	# def _build_note_panel(self):
-
-
-	# def _set_toolbar(self):#, width=None, height=None):
-
-
-	# def _add_view(self):
-
-
-	# def _after_build(self): # signal?
-
-
 	def _init_slots_after_build(self):
 		self.__log.debug('')
 		# connect to contextMenu signal on view
@@ -413,10 +352,13 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		if hasattr(self, 'CONTROLLER'):
 			# todo 2.0: move to subpage
 			for view in self.CONTROLLER.views.views():
-				self.SIGNALS.connect(
-				    view, 'showingContextMenu', self, '_on_show_contextmenu')
+				view.showingContextMenu.connect(self._on_show_contextmenu)
+##
+##				if hasattr(view, 'showingTaskMenu'):
+##					view.showingTaskMenu.connect(self._on_show_taskmenu)
+##				self.SIGNALS.connect(
+##				    view, 'showingContextMenu', self, '_on_show_contextmenu')
 
-				#for view in self.CONTROLLER.views.views():
 				if hasattr(view, 'showingTaskMenu'):
 					self.SIGNALS.connect(
 					    view, 'showingTaskMenu', self, '_on_show_taskmenu')
@@ -446,8 +388,6 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			if CONFIG.EMIT_INDEXES:
 				self.CONTROLLER.signal_selectionChanged_INDEXES.connect(
 				    lambda *x: self.widget.signal_view_selection_changed_INDEXES.emit(self, *x))
-				#self.CONTROLLER.signal_afterSelectionChanged_INDEXES.connect(
-				#    lambda *x: self.widget.signal_after_view_selection_changed_INDEXES.emit(self, *x))
 			self.CONTROLLER.signal_command.connect(lambda *x: self._command_delegator(*x))
 
 			self.CONTROLLER.signal_doubleClick.connect(
@@ -462,7 +402,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			    self._after_grid_selection_changed_DATA)
 
 			self.CONTROLLER.signal_doubleClick.connect(self.on_double_clicked)
-
+			self.CONTROLLER.signal_mouseReleased.connect(self._onGridMouseReleased)
 		self.widget._sig_recv_detailpage_save_new.connect(
 		    self.GRID.INJECT_NEW_PROJECT_LALALA)
 		self.widget._sig_recv_detailpage_updated.connect(
@@ -490,6 +430,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 	def tear_off_grid(self, parent=None):
 		if parent:
 			parent.addWidget(self.view().parent())
+
 	def __query_gui(): pass
 
 	def hasMainTabs(self):
@@ -536,7 +477,13 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		if self.hasMainTabs():
 			return self.tab_details
 
-	def _setObjectName(self, project, projectname, widget_name):
+	def _setObjectName(self, project, projectname, widget_name, objectName2018):
+		# God, 3 refactors stacked on top of each other. This is such shit
+		if objectName2018:
+			self._NAME = objectName2018
+			#pageId = (self.page_type, projectname, objectName2018)
+			#assert pageId not in
+			return
 		if project:
 			self._NAME = '%s-%s' % (projectname, self.page_type)
 			pageId = [self.page_type, projectname]
@@ -569,7 +516,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 	def load(self, filters=None, clear=True, force=False, inject=None,
 	         maintain_selection=True, caller='EntityPage', **kwargs):
-		self.__log.critical("%s.load() - caller: %s" % (self.__class__.__name__, caller))
+		self.__log.important("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		# Not in use anywhere:
 		## self.CONTROLLER.signal_load_called.emit(self, filters or {})
 		self._current_filters = filters
@@ -708,9 +655,9 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 		if CONFIG.INJECT:
 			self.GRID.inject_task(tasks, step, key, value)
-			if create_status_note and self.note_widget:
+			if create_status_note:
 				# todo: Reload parent when this is called from subtab
-				self.note_widget.reloadNotes()
+				self._loadManager.loadRightPane(self.selectedEntities())
 		else:
 			self.reloadGrid('after task saved', busyCursor=False)
 		self.widget.setCursor(Qt.ArrowCursor)
@@ -732,7 +679,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 		self.reloadGrid('after task saved', busyCursor=False)
 		if create_status_note:
-			self.note_widget.reloadNotes()
+			self._loadManager.loadRightPane(entities)
 		self.widget.setCursor(Qt.ArrowCursor)
 
 	def __controller():pass
@@ -789,7 +736,6 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			if id in ids:
 				indexes.append(index)
 		view.selectRows(indexes)
-
 
 	def get_selected_entities(self, quiet=False): # refactored version, ugly one in Page
 		self.__log.debug('')
@@ -960,8 +906,22 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 				self.sidebar.build_widgets()
 		return
 
+	def _onSubTabSelectionChanged(self, subtab, subpage, view, rows):
+		self._loadFromSubtabsKaboohm = True
+		if rows:
+			self._loadManager.loadRightPane(rows[0].sourcedata)
+		else:
+			self._loadManager.loadRightPane(None)
+
+	def _onGridMouseReleased(self, view, indexes):
+		if self._loadFromSubtabsKaboohm:
+			self._loadFromSubtabsKaboohm = False
+			view = self.GRID.CONTROLLER.viewManager.currentView
+			rows = view.getSelected()
+			self.GRID.CONTROLLER.signal_afterSelectionChanged_DATA.emit(view, rows)
 
 	def _on_grid_selection_changed_DATA(self, view, rows):
+		self._loadFromSubtabsKaboohm = False
 		if self.details and self.details.isVisible()\
 		  and self.page_type!='Project':
 			self.__log.debug('_on_grid_selection_changed_DATA start')
@@ -992,7 +952,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 	def _after_grid_selection_changed_DATA(self, view, rows,
 	                                       thisSuckerIsCalledByDetailsTab=None):
-		self.__log.debug('_after_grid_selection_changed_DATA start')
+		self.__log.info('_after_grid_selection_changed_DATA start')
 		#if thisSuckerIsCalledByDetailsTab is None:
 		#	# I have no idea how this ugly old argument was supposed to be passed,
 		#	# but it compleyely broke stuff in Qshot 2.6.9
@@ -1001,17 +961,10 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		                                           thisSuckerIsCalledByDetailsTab)
 
 	def _on_received_drop(self, view, cell, dropped):
+		"""Signalled fom view (receivedDropShit);  Page.addImage()
+		Overidden by Gallery page to add images to gallery."""
 		import qshot._compat.qgrid_dragdrop as dragdrop
 		dragdrop.entityPage_receiveDrop(self, view, cell, dropped)
-
-	def _on_hotkey_pressed(self, hotkey):
-		# this method exists below as well
-		if hotkey in ('Ctrl+S', 'Ctrl+N', 'Ctrl+R', 'Ctrl+D', 'Ctrl+E', 'Ctrl+K')\
-		   and self.note_widget:
-			self.note_widget._on_hotkey_pressed(hotkey)
-
-
-
 
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
@@ -1223,28 +1176,25 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 	def __commands():pass
 
 	def _on_hotkey_pressed(self, hotkey):
-		# this method exists above as well
-##		if hotkey in ('Ctrl+C', 'Ctrl+V') and not self.GRID.view().isEditing:
-##			return
 		if hotkey == 'Ctrl+C' and not self.GRID.view().isEditing:
 			self.widget.signal_command.emit('copy_link',
 			                                {'page': self,
 			                                 'time_called': time.time(),
-			                                 'secretArgument':2309309})
-		if hotkey == 'Ctrl+V' and not self.GRID.view().isEditing:
-			self.widget.signal_command.emit('paste_link',
-			                                 {'secretArgument':2309309})
+			                                 'secretArgument': 2309309})
 
-		if not hasattr(self, 'sidebar'):
-			return
-		bar = self.sidebar
-		if hasattr(self, 'note_widget') \
-		   and hotkey in ('Ctrl+S','Ctrl+R','Ctrl+N','Ctrl+D','Ctrl+K'):
-			# todo: ensure note_widget is visible when pressing Control-N
-			self.note_widget._on_hotkey_pressed(hotkey)
+		elif hotkey == 'Ctrl+V' and not self.GRID.view().isEditing:
+			self.widget.signal_command.emit('paste_link',
+			                                 {'secretArgument': 2309309})
+
+		elif (hasattr(self, 'rightPane') and hotkey in ('Ctrl+S','Ctrl+R',
+		                                            'Ctrl+N','Ctrl+D','Ctrl+K')):
+			if hotkey=='Ctrl+N':
+				self.rightPane._ensureNotepanelVisible()
+			self.rightPane.notePanel._on_hotkey_pressed(hotkey)
+
 		elif hotkey in ('Escape','Esc','esc'):
 			if self.custom_filter():
-				bar.clear_custom_search()
+				self.sidebar.clear_custom_search()
 			else:
 				self.GRID.CONTROLLER.clearSelection(True)
 
@@ -1301,7 +1251,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 		elif what=='save_multiple':
 			if self.page_type=='Shot':
-				import qshot.gui.pages.details_scratch as scratch
+				import qshot.sm.gui.shotform_scratch as scratch
 				scratch.save_MULTI_SHITBANG(self, **args)
 			else:
 				data = []
@@ -1324,7 +1274,8 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 					                          [e[1] for e in entities], key, args['value'])
 			if 'tm' in args:
 				print '_command_delegator SAVE',round(time.time()-args['tm'], 3), 'sec:'
-			if self.page_type == 'Take' and key=='main':
+			if ((self.page_type == 'Take' and key=='main')
+			    or args.get('reloadGrid')):
 				self.reloadGrid(caller='save_multiple_sep2014(take)')
 				if self.subTabParent():
 					self.subTabParent().reloadGrid()
@@ -1364,18 +1315,9 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			reload(ac)
 			ac.on_take_created(self, args['take'])
 
-		elif what in ('thumbnail_screengrab', 'gallery_screengrab'):
-			selected = self.view2().getSelected()
-			import qshot.qt.tank.thumbnail_widget as tankthumb
-			def grabbed(slef, what, path):
-				selected = self.view2().getSelected()
-				if selected:
-					selected = selected[0]
-				slef._on_received_drop(None, selected, [path])
-			self.tankthumb = tankthumb.main(None,
-			                                callback=lambda what, path: grabbed(self, what, path),
-			                                thumbnailButton=what=='thumbnail_screengrab',
-			                                galleryButton=what=='gallery_screengrab')
+		elif what in ('thumbnail_screengrab', 'gallery_screengrab', 'pasteImage'):
+			self.addImage(what, **args)
+
 		else:
 			# suckbug:
 			# Signals emitted from subtabs arent sent up to MainWindow.
@@ -1391,11 +1333,50 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			else:
 				self.widget.signal_command.emit(what, args)
 
+
+	def addImage(self, operation, paths=None): # perhaps move to app
+		self.__log.info(u"EntityPage.addImage(what='%s', paths=%s)" % (operation, operation))
+		selected = self.view2().getSelected() or [None]
+
+		if operation in ('thumbnail_screengrab', ):
+			import qshot.qt.tank.screen_grab as tankthumb
+			dlg = tankthumb.ScreenGrabDialog(self.widget, restrict_16_9=False)
+			dlg.grabbedImages.connect(
+			    lambda x: self._command_delegator('gallery_screengrab', {'paths': x}))
+			dlg.capture()
+			dlg.exec_()
+
+		elif operation in ('gallery_screengrab',):
+			self._on_received_drop(None, selected[0], paths)
+
+		elif operation=='pasteImage':
+			paths = []
+			mimedata = QtGui.QApplication.clipboard().mimeData()
+			if mimedata.hasImage():
+				paths = (Path().tempdir() / 'pasted_image.png').append_date(now=True)
+				image = QtGui.QApplication.clipboard().image()
+				image.save(paths)
+			elif mimedata.hasUrls():
+				paths = [url.toLocalFile() for url in mimedata.urls()]
+				#self._on_received_drop(None, selected[0], paths)
+			else:
+				self.APP.show_warning('No image found in memory')
+				return
+
+			# Add the image to Qshot. This just uses the same code as the drag'n drop
+			# functionality. A bit ugly, but gets the job done
+			self._on_received_drop(None, selected[0], paths)
+
+
 	def cmd_thumbnail_command(self, operation):
 		self.__log.debug(u"EntityPage.cmd_thumbnail_command(what='%s')" % operation)
 		entities = self.selectedEntities()
-		self.APP.thumbnail_command(operation, entities)
-		self.reloadGrid(caller='cmd_thumbnail_command>%s'%operation)
+		try:
+			self.APP.thumbnail_command(operation, entities)
+			self.reloadGrid(caller='cmd_thumbnail_command>%s'%operation)
+		except Exception as err:
+			self.APP.show_error(err)
+			self.APP.raise_exception(err)
 
 
 	def cmd_open_dir(self, paths='', use_view_under_mouse=False):
@@ -1459,21 +1440,11 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		self.page_layout.search_lineedit_UGLY.setFocus()
 
 	def _debug_info(self, detailed=True):
-		errlog = {'-pageType':    self.page_type,
-		          '-projectname': self.projectname,
-		          '-is_subtab':   self.isSubTab()}
+		errlog = {'#pageType':    self.page_type,
+		          '#projectname': self.projectname,
+		          '#is_subtab':   self.isSubTab()}
 		if detailed:
-			errlog.update({'-current_filters': self.GRID._current_filters,
-			               '-entitylist': [x.get('ID') for x in self.GRID.ENTITY_LIST2],
-			               '-selected': [x['id'] for x in self.selectedEntities()]})
+			errlog.update({'#current_filters': self.GRID._current_filters,
+			               '#entitylist': [x.get('ID') for x in self.GRID.ENTITY_LIST2],
+			               '#selected': [x['id'] for x in self.selectedEntities()]})
 		return errlog
-
-
-def SidebarRightTabs(*args, **kwargs):
-	#circular import issue
-
-	from qshot.gui.pages.entity_tabs import TearOffableTabWidget
-	class SidebarRightTabs(TearOffableTabWidget):
-		def __init__(self, parent, *args, **kwargs):
-			super(SidebarRightTabs, self).__init__(parent, *args, **kwargs)
-	return SidebarRightTabs(*args, **kwargs)

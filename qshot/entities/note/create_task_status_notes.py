@@ -1,24 +1,66 @@
 import qshot
+from qshot.qt import QtGui,QtCore,Qt
 from qshot.api._base import resolve
-import qshot.entities.note.create_task_status_notes_scratch as cr_scratch
+import qshot.entities.note.ui.create_taskstatus_note_dialog_ui as ui
+
+
+class CreateTaskStatusNoteDialog(QtGui.QDialog):
+	create_taskstatus_note = QtCore.Signal(object, unicode, unicode, unicode, unicode)
+	def __init__(self, parent, step, shot, status=''):
+		super(CreateTaskStatusNoteDialog, self).__init__(parent)
+		self.shot = shot
+		self.step = step
+
+		self.gui = ui.Ui_Dialog()
+		self.gui.setupUi(self)
+
+		self.gui.label_entity_code.setText(shot['code'])
+		self.gui.f_subject.setText('Rejected '+step)
+		self.gui.f_content.setFocus()
+
+	def accept(self):
+		#if qshot.USERNAME.lower() == 'unit':
+		#	user = None
+		#else:
+		#	try:
+		#		user = qshot.LoggedInUser.user
+		#	except Exception as err:
+		#		print 'USERNAME ERROR:',repr(err)
+		#		user = None
+		#
+		subject = self.gui.f_subject.text()
+		content = self.gui.f_content.toPlainText()
+		if not content:
+			QtGui.QMessageBox.information(self, 'Empty Note',
+			                              "Eh? Maybe write something first?",
+			                              QtGui.QMessageBox.Ok)
+			self.gui.f_content.setFocus()
+			return
+
+		notetype = ('comment' if self.gui.type_info.isChecked()\
+		            else ('todo' if self.gui.type_todo.isChecked()\
+		                  else 'sticky'))
+		self.create_taskstatus_note.emit(self.shot, self.step, subject, content, notetype)
+		super(CreateTaskStatusNoteDialog, self).accept()
 
 
 def show_taskstatus_notes_dialog(parent, entity_type, step, entities, values):
 	if entity_type=='Task':
 		entity_type = entities[0]['link_type']
 		entities = resolve('Shot', [x['shot_id'] for x in entities if x['shot_id']])
-	if entity_type=='Shot'\
-	   and values.get('status') in ('rej','tchk','tfix'):
+
+	if entity_type in ('Shot', 'Asset')\
+	   and values.get('status') in ('rej','tchk','tfix','hld'):
 		#entities = resolve(entity_type, entities, joinedload=)
 		for ent in entities:
-			dialog = cr_scratch.CreateTaskStatusNoteDialog(parent, step, ent)
+			dialog = CreateTaskStatusNoteDialog(parent, step, ent, values['status'])
 			dialog.create_taskstatus_note.connect(lambda *x: create_taskstatus_note(parent, *x))
 			dialog.exec_()
 		return True
 	return False
 
 
-def create_taskstatus_note(widget, shot, step, subject, content, notetype):
+def create_taskstatus_note(widget, linked_entity, step, subject, content, notetype):
 	if not content:
 		return
 	if qshot.USERNAME.lower() == 'unit':
@@ -30,25 +72,26 @@ def create_taskstatus_note(widget, shot, step, subject, content, notetype):
 		except Exception as err:
 			print 'USERNAME ERROR:',repr(err)
 			user = None
-	entity, tasks, versions = resolve_entity('Shot', shot, step)
-	try:
+	enttyp = linked_entity['entity_type']
+	entity, tasks, versions = resolve_entity(enttyp, linked_entity, step)
+	try: 
 		import qshot.api.note as api_note
 		note = api_note.create(subject = subject.strip(),
-			                   content = content.strip(),
-			                   author = user,
-			                   type = notetype,
-			                   step = step,
-			                   shots = shot,
-			                   tasks = tasks,
-			                   project = entity.project,
-			                   commit = True)
+		                       content = content.strip(),
+		                       author = user,
+		                       type = notetype,
+		                       step = step,
+		                       shots = linked_entity if enttyp=='Shot' else None,
+		                       assets = linked_entity if enttyp=='Asset' else None,
+		                       tasks = tasks,
+		                       project = entity.project,
+		                       commit = True)
 	except Exception as err:
 		import sys
 		from qshot.qt import QtGui
 		QtGui.QMessageBox.critical(widget, 'Damnit', 'Saving note failed',
 		                           QtGui.QMessageBox.Ok)
 		raise type(err), err, sys.exc_info()[2]
-
 	if versions:
 		note.versions = versions
 	return True

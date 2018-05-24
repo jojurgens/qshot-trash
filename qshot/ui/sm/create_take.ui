@@ -1726,12 +1726,12 @@ background-color:   transparent;</string>
   <customwidget>
    <class>ComboBox</class>
    <extends>QComboBox</extends>
-   <header>qshot.gui.pages.details_widgets</header>
+   <header>qshot.sm.gui.shotform_widgets</header>
   </customwidget>
   <customwidget>
    <class>CompletionTextEdit</class>
    <extends>QTextEdit</extends>
-   <header location="global">qshot.gui.pages.details_widgets</header>
+   <header location="global">qshot.sm.gui.shotform_widgets</header>
   </customwidget>
   <customwidget>
    <class>StatusCombo</class>

@@ -80,7 +80,7 @@ class Controller(QtCore.QObject):
 
 
 	signal_afterSelectionChanged_delayed = QtCore.pyqtSignal(object, list)
-
+	signal_mouseReleased = QtCore.Signal(object, list)
 	signal_modelDataEdited = QtCore.pyqtSignal(object, dict, object, int)
 	signal_modelSorted = QtCore.pyqtSignal(int, int, str)
 
@@ -97,6 +97,7 @@ class Controller(QtCore.QObject):
 		         MEGA = None,
 		         data = None,
 		         columnConfig = None,
+	             columnConfigVersion = None,
 
 		         # view arguments
 		         sortBy = '',
@@ -216,7 +217,7 @@ class Controller(QtCore.QObject):
 				'prettyBlue': prettyBlue,
 			}
 		}
-		self.savedSettings = compat.SavedSettings(self)
+		self.savedSettings = compat.SavedSettings(self, columnConfigVersion)
 		self._initialLoadDone = False
 
 		self.args = {
@@ -472,6 +473,7 @@ class Controller(QtCore.QObject):
 			view.signal_afterSelectionChanged_delayed.connect(
 				lambda *x: self.emitSignal('1256 afterSelectionChanged_delayed',
 						                   self.signal_afterSelectionChanged_delayed, *x))
+			view.signal_mouseReleased.connect(self.signal_mouseReleased)
 
 		vm = self.viewManager
 		vm.gridView.restoreDefaults.connect(lambda *x: self.settingsRestore(*x)) # deprecate? - well, some guis may need it?
@@ -494,7 +496,7 @@ class Controller(QtCore.QObject):
 			vm.gridView.hideColumn(' ')
 
 
-	def onSelectionChanged(self, which, indexes):
+	def __onSelectionChanged(self, which, indexes):
 		self.__debug('')
 		self.views.onSelectionChanged(which, indexes)
 
@@ -686,12 +688,41 @@ class Controller(QtCore.QObject):
 
 	def __settings(self):pass
 
+	# notebranch?
 	@property
 	def name(self):
 		name = 'views:'+self._name
 		if self._subtabNameHack:
 			name += '-subtab'
 		return name
+
+	def _qsettings(self):
+		settings = QtCore.QSettings(*qshot.__id__)
+		settings.beginGroup('views:'+self._name)
+		return settings
+
+
+	# notebranch?
+	##def getSavedSettings(self):
+	##	tm = time.time()
+	##	if self._name in ('HACK SHIT-Note/HACK SHIT','TaskNotes/bolla'):
+	##		# delete note page settings to avoid compatibility problems
+	##		settings = {}
+	##	else:
+	##		qsettings = self._qsettings()
+	##		settings = dict((k, qsettings.value(k)) for k in qsettings.allKeys())
+	##		if self._name=='HACK SHIT-Note/HACK SHIT' and '2.6.2 hack' not in settings:
+	##			settings = {}
+	##	# set defaults if first load
+    ##
+	##	settings['columnsHidden']   = h.list_unique(settings.get('columnsHidden', []))
+	##	settings['columnsVisible']  = h.list_unique(settings.get('columnsVisible', []))
+	##	#if self._name=='elias-Shot/elias'
+    ##
+	##	settings['columnsWidth']    = settings.get('columnsWidth', {})
+	##	settings['grouping_NEW_CONFIG'] = settings.get('grouping_NEW_CONFIG')
+	##	self.__warn('Read settings in %s seconds' % round(time.time()-tm, 3))
+	##	return settings
 
 
 	def settingsApply(self, *x): # not sure if and when this is used

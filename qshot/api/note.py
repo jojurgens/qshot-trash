@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-__all__ = ['create', 'set_step', 'attach_image', 'modify_attachments',
+__all__ = ['create_note', 'set_step', 'attach_image', 'modify_attachments',
            'find_notes_by_linked_entity']
 import sys
 import qshot
@@ -8,42 +8,46 @@ import qshot.sql.model as m
 import qshot.api._base as base
 Note = m.Note
 from qshot import Path
+import qshot.lib.helpers as h
 
-_logger = base.register_logger(base.get_logname(__file__))
-DEBUG = _logger.debug
-CRITICAL = _logger.critical
+_log = base.register_logger(base.get_logname(__file__))
 
 
-def create(
-        subject        = '',
-        content        = '',
-    	author         = '',
-        #written_by     = '',
-        data           = None,
-        status         = '',
-        closed         = False,
-        type           = '',
-        step           = '',
-        project        = None,
-        assets         = None,
-        shots          = None,
-        tasks          = None,
-        ticket         = False,
+def create_note( subject        = '',
+                 content        = '',
+                 author         = '',
+                 #written_by     = '',
+                 #data           = None,
+                 status         = '',
+                 closed         = False,
+                 type           = '',
+                 step           = '',
 
-        auto_create_tasks = False, # project, shot, asset, task
-        commit = True):
-	'''Creates a Note.
+                 project        = None,
+                 assets         = None,
+                 sequences      = None,
+                 shots          = None,
+                 takes          = None,
+                 versions       = None,
+                 #movies         = None,
+                 assetfiles     = None,
+                 tasks          = None,
 
+                 ticket         = False,
+
+                 auto_create_tasks = False, # project, shot, asset, task
+                 commit = True,
+                 **swallow):
+	'''
 	:param str subject: Required.
 	:param str content:
 	:param str author:
-	:param mixed data: Forgot what this is
-	:param str status: Not implemented in gui. Should be restricted to list of status values
+	:param str status: Not implemented in gui - no, NOW it is! Should be restricted to list of status values
 	:param bool closed:
 	:param str step:
 	:param str type: Required. *todo, sticky, comment* or *ticket*
 	:param mixed project: Required if ``type`` isn't ticket. If not specified,
-			               this will be taken from the passed shot, asset or task.
+			              this will be taken from the passed shot, asset or task.
 	:param mixed shot:
 	:param mixed asset:
 	:param mixed tasks: Only one task currently supported.
@@ -58,130 +62,326 @@ def create(
 
 	Linked entities (project, shot or asset, tasks) may be passed as SqlAlchemy
 	instance, hash dict, code or database id.
+	::
 
+	   create_note(**{'assetfiles': None,
+	                  'auto_create_tasks': True,
+					  'step': u'render',
+					  'subject': u'Please stop submitting final renders as jpeg!',
+					  'content': u'The compers are complaining',
+					  'versions': 64550})
 	'''
-
-	CRITICAL('create NOTE')
+	_log.info('create NOTE')
+	# 2018-01-15
 	if assets and shots:
-		raise Exception(u'cannot link to åssets and shøts at the same time')
-
-	# todo: if step AND tasks: check match
-	args = locals().copy()
+		raise qshot.SchemaError('Cannot link to assets and shots at the same time')
+	if takes: raise NotImplementedError('tasks cant be linked to takes')
+	##if versions: raise NotImplementedError('tasks cant be linked to versions')
+	##if assetfiles: raise NotImplementedError('tasks cant be linked to gallery items')
 
 	if not subject and not content:
-		raise ValueError('Subject and content fields are empty')
+		# gui should already have checked for this - I think
+		raise qshot.ArgumentError('Subject and content fields are empty')
 
-	import qshot.lib.helpers as h
-	code = subject and h.str_safe(subject) or h.str_safe(content)
+	if not author:
+		author = qshot.LoggedInUser.user.shortname
+
+	# Subject, content, author etc are handled by update_note(), which is called
+	# at the end of this function, so just store it in a dict. This function
+	# only deals with the values that can't be changed once they have been set -
+	# such as linked entities, project, etc
+	data = dict(subject=subject, content=content, author=author, status=status,
+	            closed=closed, type=type, step=step)
+	data = dict((k,v) for k,v in data.items() if v not in (None,''))
+	del(subject, content, author, status, closed, type, step)
+
+	# Set the note's code automatically to a sanitized version of the subject or
+	# content text
+	# todo 2017-04: Maybe project/entity/date would be better?
+	code = data['subject'] and h.str_safe(data['subject']) or h.str_safe(data['content'])
 	code = code[:255]
-	DEBUG("set code: '%s'"%code)
 
-
-	links = []
-	# get database records for passed entities (may be list of ints or dicts)
-	assets = base.resolve_entities('Asset', assets, project)
-	shots  = base.resolve_entities('Shot',  shots, project)
-	tasks  = base.resolve_entities('Task',  tasks, project)
+	# Get database records for passed entities
 	project = base.resolve_entity('Project', project)
+	tasks   = base.resolve_entities('Task',  tasks, project)
+	linked = dict(
+	    assets     = base.resolve_entities('Asset',     assets,     project),
+	    sequences  = base.resolve_entities('Sequence',  sequences,  project),
+	    shots      = base.resolve_entities('Shot',      shots,      project),
+	    #takes      = base.resolve_entities('Take',      takes,      project),
+	    versions   = base.resolve_entities('Version',   versions,   project),
+	    assetfiles = base.resolve_entities('Assetfile', assetfiles, project)
+	)
+	del(assets, sequences, shots, takes, versions, assetfiles)
+	linked = dict((k,v) for k,v in linked.items() if v)
 
-	#if type=='sticky':
-	#	_check_sticky_count(assets, shots, tasks)
+##	# Each shot may only have a single sticky note
+##	# Todo: Handle this in gui first, or provide an error callback
+##	if type=='sticky':
+##		_check_sticky_count(assets, shots, tasks)
 
-	for name, things in [('asset',assets), ('shot',shots),('tasks',tasks)]:
-		if len(things)>1:
-			raise NotImplementedError(
-			    'Notes can be linked to one %s only for the time being'%name)
-
+	# 2018-01-15
+	# If note is assigned to a task, but not an entity, link it to the task's
+	# parent shot or asset as well.
+	#    TODO: Should probably be a model validator
+	#    TODO: Comnfig for what types Task can be linked to *or just use schema?)
+	link_attrs = ['assets','sequences','shots','assetfiles','versions']
 	if tasks and tasks[0].link_type!='stupid_tasknote_hack'\
-	   and not assets and not shots:
-		# try to figure out shot or asset based on what the task is linked to
-		if len(tasks)==1:
-			linked = tasks[0].get_linked()
-			if linked and linked.entity_type=='Shot':
-				shots = [linked]
-			elif linked and linked.entity_type=='Asset':
-				assets = [linked]
-			else:
-				raise ValueError('Unable to resolve linked entity')
+	   and not any([linked.get(x) for x in link_attrs]):
+		linked = _get_linked_entity_from_tasks(tasks, linked)
 
-	if not any([ticket, assets, shots, tasks]):
-		if CONFIG.IS_DEV:
-			raise ValueError(u'Note must be linked to an asset or a shot')
-		else:
-			print ValueError(u'Note must be linked to an asset or a shot')
-##	if assets:
-##		linked = NOTE.assets = assets
+	if not linked:
+		raise qshot.DebugError('no linked entity') # compare to 2.x
+
+	# Assert that we're not linking the note to multiple entities of the same
+	# type. This is in fact perfectly possible, but not supported in the gui
+	# yet, so it's forbidden for now
+	for typ, entries in linked.items():
+		if len(entries)>1:
+			raise qshot.SchemaError(
+		        'Notes can be only be linked to a single %s' % typ.lower()[:-1])
+	del(typ, entries)
+
+	if not ticket and not any([len(x) for x in linked.values()]):
+		# todo 2017-04:: Allow notes that are only linked to project, user etc
+		raise qshot.SchemaError(u'Notes must be linked to an entity')
+
+##	if linked['assets']:
+##		linked = NOTE.linked['assets'] = linked['assets']
 ##		NOTE.linked_entity_type = 'Asset'
-##		NOTE.link_code = ','.join([x.code for x in assets])
-##	elif shots:
-##		linked = NOTE.shots = shots
+##		NOTE.link_code = ','.join([x.code for x in linked['assets']])
+##	elif linked['shots']:
+##		linked = NOTE.linked['shots'] = linked['shots']
 ##		NOTE.linked_entity_type = 'Shot'
 
-	NOTE = m.Note(code=code)
+	# Use _TempNotePlaceHolder instead of an SqlAlchemy Note instance, to avoid
+	# getting a dirty session if an exception is raised at any point while
+	# creating the note
+	class _TempNotePlaceHolder(object):
+		def __init__(self, code):
+			self.code = code
+			self.link_code = None
 
-	if tasks and tasks[0].link_type=='stupid_tasknote_hack':
+	NOTE = _TempNotePlaceHolder(code)
+
+	# We do not add the note to the session just yet, in case any exceptions
+	# are raised further down
+	note_links = {}
+
+	if tasks and tasks[0].link_type=='stupid_tasknote_hack': # move this up
 		NOTE.link_code = tasks[0]['code']
 		NOTE.tasks = tasks
-	elif not ticket:
-		if assets:
-			linked = NOTE.assets = assets
-			#NOTE.linked_entity_type = 'Asset'
-			#NOTE.link_code = ','.join([x.code for x in assets])
-		elif shots:
-			linked = NOTE.shots = shots
-			#NOTE.linked_entity_type = 'Shot'
-		else:
-			raise ValueError(u'Note must be linked to an asset or a shot')
+	elif not ticket: # ticket is kind'a deprecated
+		# Link to parent entities (shot, asset, etc)
+		linked_entities = []
+		for attr, entities in linked.items():
+			if not hasattr(m.Note, attr):
+				# Raise if trying to set none-existing column value on note
+				raise qshot.SchemaError('Note has no attribute %s' % attr)
+			setattr(NOTE, attr, entities)
+			linked_entities.extend(entities)
 
-	#if not ticket:
-		NOTE.link_code = ','.join([x.code for x in linked])
-		NOTE.linked_entity_type = linked[0]['entity_type']
+			# Set the note's link code to the linked entity codes. This column
+			# is only to make life easy while doing SQL queries and such and
+			# should not be used anywhere.
+			if not NOTE.link_code:
+				NOTE.link_code = ','.join([x.code for x in entities])
+				x = sorted(set([x.entity_type for x in entities]))
+				NOTE.linked_entity_type = ','.join(x)
 
-		# SET PROJECT
-		if not project:
-			if len(linked) != 1:
-				raise ValueError(('Can only auto set project when Note is linked '
-					              'to a single entity'))
-			project = linked[0].project
-		elif project != linked[0].project:
-			raise Exception('project mismatch')
-		NOTE.project = project
-
-
-		# if tasks arent passed BUT step is, auto link to corresponding task
-		# lots of issues here once we start suipporting multople tasks per step
-		if not tasks and step:
-			NOTE.set_task_step(step, auto_create_tasks)
-		elif tasks:
-			if tasks[0]['projectname']=='solan': # oh but what the feck
-				NOTE.tasks = tasks
-				NOTE.step = step
+			# Set project
+			if project:
+				NOTE.project = project
+				if any([project != x.project for x in entities]):
+					raise Exception('project/entity.project mismatch')
 			else:
-				NOTE.link_tasks_to_note(tasks)
+				# Set project on note to same project as on entities
+				if len(entities) != 1:
+					# todo 2017-04: Check if all entities have same project
+					raise qshot.SchemaError(('Can only auto-set project when Note is linked '
+				                             'to a single entity'))
+				NOTE.project = entities[0].project
+		del(attr, entities)
+
+
+	# update_note(() sets remaining columns - subject, content, author, status, type, step
+	update_note(NOTE, caller='create_note', commit=False, **data)
+
+	# Now create the real note using the data that's been set on the placeholder
+	real_note = m.Note(**NOTE.__dict__)
+	real_note.add_to_session()
+
+	# When a note is added to a version, also add the parent shot, and the
+	# shot's task with corresponding step (if it exists)
+	if linked.get('versions'):
+		_link_note_to_version(real_note, linked['versions'],
+		                      data.get('step'), auto_create_tasks)
+
+	# And then the same for Gallery files - add parent asset or shot.
+	elif linked.get('assetfiles'):
+		_link_note_to_assetfiles(real_note, linked['assetfiles'],
+		                         data.get('step'), auto_create_tasks)
+
+	# This last part must be done after we've converted the placeholder into a
+	# real note
+	if not ticket:
+		# If tasks aren't passed BUT step is, auto link to corresponding task.
+		# There will be lots of issues with this once we start supporting
+		# multiple tasks per step
+		if all([x.entity_type in ('Shot', 'Asset') for x in linked_entities]):
+
+			if not tasks and data.get('step'):
+				# todo: Assert that the passed step actually exists on given project
+				real_note.set_task_step(data['step'], auto_create_tasks)
+				# Delete step from the `data` dict that will passed to
+				# update_note() - just in case
+				del(data['step'])
+
+			elif tasks:
+				real_note.link_tasks_to_note(tasks)
 				if all([t.step==tasks[0].step for t in tasks]):
-					NOTE.step = tasks[0].step
+					real_note.step = tasks[0].step
 
-	if author is not None \
-	   and (hasattr(author, 'shortname') or isinstance(author, dict)):
-		NOTE.author = author['shortname']
-	else:
-		NOTE.author = author
-
-	for k,v in args.items():
-		if v:
-			if not hasattr(NOTE, k):
-				continue
-			if getattr(NOTE, k) not in (None,''):
-				continue
-			setattr(NOTE, k, v)
-
-	NOTE.add_to_session()
 	if commit:
-		NOTE.commit()
+		real_note.commit()
 
-	return NOTE
+	return real_note
+create = create_note
 
-def _check_sticky_count(assets, shots, tasks, error_callback=None):
+def _get_linked_entity_from_tasks(tasks, linked):
+	if len(tasks)==1:
+		# todo 2017-04: If multiple tasks, check if the all belong to the same entity
+		task_parent = tasks[0].get_linked()
+		if task_parent and task_parent.entity_type=='Shot':
+			linked['shots'] = [task_parent]
+		elif task_parent and task_parent.entity_type=='Asset':
+			linked['assets'] = [task_parent]
+		else:
+			raise TypeError('Unable to resolve linked entity on task')
+	return linked
+##		if linked['assets']:
+##			linked = NOTE.linked['assets'] = linked['assets']
+##			#NOTE.linked_entity_type = 'Asset'
+##			#NOTE.link_code = ','.join([x.code for x in linked['assets']])
+##		elif linked['shots']:
+##			linked = NOTE.linked['shots'] = linked['shots']
+##			#NOTE.linked_entity_type = 'Shot'
+##		else:
+##			raise ValueError(u'Note must be linked to an asset or a shot')
+
+##	#if not ticket:
+##		NOTE.link_code = ','.join([x.code for x in linked])
+##		NOTE.linked_entity_type = linked[0]['entity_type']
+
+
+def _link_note_to_version(note, versions, note_step, auto_create_tasks):
+	note.shots = [x.shot for x in versions]
+	note.linked_entity_type = 'Shot' # eggghh
+	note.link_code = ','.join([x.code for x in versions])
+
+	# Also link to matching task - only doing single version now
+	if note_step:
+		# Fixme: Note step menus doesnt work on Version/Gallery page,
+		# and will need to be autoset
+		version_step = note_step
+	else:
+		version_step = versions[0].step
+		if version_step == 'denoise':
+			version_step = 'cleanup'
+		if version_step == 'render':
+			version_step = 'light'
+	note.set_task_step(version_step, auto_create_tasks)
+	#version_tasks = linked['versions'][0].shot.tasks
+	#NOTE.tasks = [x for x in version_tasks if x.step==version_step]
+
+def _link_note_to_assetfiles(note, assetfiles, note_step, auto_create_tasks):
+	# Let's assume there's only one gallery item we're linking to - linking to
+	# multiple is possible, but not supported in gui, so let's not bother for now
+	assert len(assetfiles)==1
+	assfile = assetfiles[0]
+
+	if assfile.link_type=='Shot':
+		note.shots = [assfile.shot]
+		note.linked_entity_type = 'Shot' # eggghh
+		note.link_code = '%s/%s' % (assfile.shot.code, assfile.code)
+	elif assfile.link_type=='Asset':
+		note.assets = [assfile.asset]
+		note.linked_entity_type = 'Asset' # eggghh
+		note.link_code = '%s/%s' % (assfile.asset.code, assfile.code)
+	else:
+		raise NotImplementedError('Gallery item parent isnt shot/asset')
+
+	# Also link to matching task. This isn't perfect, as often the user won't
+	# have set step on Gallery item.
+
+	# Oh, oh , oh... and... AND we're not using the step column on Assetfile!
+	# The user simply sets the type column, which may and may not be a step. So
+	# just fuck this whole thing for now! We gonna set step in gui
+	##if note_step:
+	##	# Fixme: Note step menus doesnt work on Version/Gallery page,
+	##	# and will need to be autoset
+
+
+##	if assfile.step:
+##		step = assfile.step
+##		if step == 'denoise':
+##			step = 'cleanup'
+##		if step == 'render':
+##			step = 'light'
+##
+##		note.set_task_step(step, auto_create_tasks)
+##		#version_tasks = linked['versions'][0].shot.tasks
+##		#NOTE.tasks = [x for x in version_tasks if x.step==version_step]
+
+# ------------------------------------------------------------------------------
+
+def update_note(note,
+                subject=qshot.NULL,
+                content=qshot.NULL,
+                author=qshot.NULL,
+                status=qshot.NULL,
+                closed=qshot.NULL,
+                type=qshot.NULL,
+                step=qshot.NULL,
+                commit=True,
+                caller=''):
+
+	d = dict(subject=subject, content=content, author=author, status=status,
+	         closed=closed, type=type, step=step)
+	del(subject, content, author, status, closed, type, step)
+
+	if '_TempNotePlaceHolder' not in str(note):
+		# _TempNotePlaceHolder is used by create_note() to avoid getting a dirty
+		# session if an exception is raised at any point while creating the note
+		note = base.resolve('Note', note)
+
+	if d['author'] is not None \
+	   and (hasattr(d['author'], 'shortname') or isinstance(d['author'], dict)):
+		note.author = d['author']['shortname']
+	elif d['author']==qshot.NULL:
+		# damnit - this only happened a few times, but still...
+		note.author = qshot.LoggedInUser.user.shortname
+	else:
+		note.author = d['author']
+
+	for k,v in d.items():
+		if k != 'author':
+			if not hasattr(m.Note, k):
+				raise qshot.SchemaError(k)
+			if v == qshot.NULL:
+				continue
+			if caller=='create_note' and getattr(note, k, None) not in (None,''):
+				raise Exception('value of %s already set huh bobo' % k)
+			if v != qshot.NULL:
+				##changes[k] = {'key': k 'old_value': getattr(note, k), 'new_value': v}
+				setattr(note, k, v)
+	if commit:
+		note.commit()
+	return note
+
+
+
+def __check_sticky_count(assets, shots, tasks, error_callback=None):
 	if tasks:
 		tasks = tasks[0].get_siblings()
 	if tasks:
@@ -197,17 +397,31 @@ def _check_sticky_count(assets, shots, tasks, error_callback=None):
 		if any([n.type=='sticky' for n in entity_notes]):
 			raise Exception('Each shot may only have a single sticky note')
 
+
 def set_step(notes, step, commit=True):
+	import qshot._config.step
+	m.Note._CHECK_NOTEWIDGET_BUG = True
 	if not isinstance(notes, (list, tuple)):
 		notes = [notes]
 	notes = base.resolve('Note', notes)
-	if step and not isinstance(step, basestring):
-		step = step['code']
+	if step:
+		if isinstance(step, basestring):
+			pass
+		elif isinstance(step, qshot._config.step.Step):
+			step = step.code
+		elif isinstance(step, dict):
+			step = step['code']
+		else:
+			del(m.Note._CHECK_NOTEWIDGET_BUG)
+			raise TypeError('step is instance of %s' % str(type(step)).split("'")[1])
 	for note in notes:
+		if note.subject in ('anim','light','comp',):
+			raise Exception('step')
 		if note.step != step:
 			note.set_task_step(step)
 	if commit:
 		note.commit()
+	del(m.Note._CHECK_NOTEWIDGET_BUG)
 	return note
 
 
@@ -344,8 +558,21 @@ def find_notes_by_linked_entity(link_type,
                                 parent_entity,
                                 extract=False,
                                 caller='',
-                                return_query=False):
-	'''Helper function to find notes by the ProjectEntities or tasks that they're linked to'''
+                                return_query=False,
+                                force_include_notes = None):
+	"""
+	Helper function to find notes by the entities (Shot, Asset, Version), or the tasks
+	that they're linked to
+
+	When fetching notes on shots, a join will be added to also get versions.
+
+	When notes are loaded on the Task page, we will be getting *all* notes
+	linked to the task's parent entity; not just the notes linked to that
+	specific task. Might want to make this configgable
+	"""
+	# Todo 2017-04-16: When fething notes on tasks, we're asking for original entity, right?
+
+	# RELATIONAL QUERY #
 	#LOG(str(locals()))
 	if link_type=='Cut':
 		# Cut page displays Shot notes
@@ -357,8 +584,17 @@ def find_notes_by_linked_entity(link_type,
 
 	if link_type == 'Task':
 		# fottland request 2014-09-18
-		link_type = parent_entity['linked_entity']['entity_type']
-		linked_id = parent_entity['linked_entity']['id']
+		# Here we're assuming that `linked_entity` has been set on the task.
+		# This is usually done by `reader2.find_tasks_new()`, but of course
+		# there's no guarantee that that's the case, so...
+		try:
+			link_type = parent_entity['linked_entity']['entity_type']
+			linked_id = parent_entity['linked_entity']['id']
+		except KeyError:
+			# We should do it like this always, but no time to test if it works
+			# in all scenarios at this point
+			link_type = parent_entity['link_type']
+			linked_id = parent_entity[link_type.lower()+'_id']
 	else:
 		if parent_entity['entity_type'] == 'Cut':
 			# Cut page displays Shot notes
@@ -373,9 +609,18 @@ def find_notes_by_linked_entity(link_type,
 ##		                .join(table.notes)\
 ##		                .filter(table.id==linked_id)
 
-	query = Note.query()\
-                    .join(table.notes)\
-                    .filter(table.id==linked_id)
+	if link_type=='Shot':
+		# xeftt1
+		query = Note.query(joinedload=['versions','tasks','assetfiles'])\
+		    .join(table.notes).filter(table.id==linked_id)
+	else:
+		query = Note.query(joinedload=['tasks','assetfiles'])\
+		    .join(table.notes).filter(table.id==linked_id)
+
+	if force_include_notes:
+		query = query.filter(m.or_(table.id==linked_id, Note.id.in_(force_include_notes)))
+	else:
+		query = query.filter(table.id==linked_id)
 
 	result = query.all()
 	if return_query:
@@ -386,9 +631,12 @@ def find_notes_by_linked_entity(link_type,
 		return query.all()
 
 
-
-
 ##	import imp, sys
 ##	import qshot
 ##	test = imp.load_module('test', *imp.find_module('api_note', [qshot.testdir]))
 ##	test._run()
+
+if __name__=='__main__':
+	create_note('foo', 'bar',
+		   project = 'big_buck_bunny',
+		   assets = ['rabbit'])

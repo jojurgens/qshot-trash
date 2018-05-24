@@ -545,7 +545,7 @@ class MyMagicLineEdit(QtGui.QLineEdit):
 										words = [w[0]+w[1:].replace('i','') for w in words]
 										text = ','.join(words)
 		self.setText(text)
-		print 'setText', round(time.time()-tm, 3)
+		#print 'setText', round(time.time()-tm, 3)
 
 
 def checkBoxCombo(parent, data, **kwargs):

@@ -2,6 +2,7 @@ import os, sys, time
 
 import _qshot_core
 import qshot as _qshot
+from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.commands as qshot_commands
 from qshot import Path
@@ -10,7 +11,8 @@ class QshotApp(_qshot_core.Application):
 	__id__ = ('qScripts','qShot_%s%s' \
 	           % (_qshot.__version__, ('', '_maya')['maya' in sys.executable]))
 
-	name = 'Qshot'
+	#name = 'Qshot'
+	_app_id_2018 = 'QshotApp'
 
 	_beta = {
 	    'use_view_under_mouse': False
@@ -203,6 +205,11 @@ class QshotApp(_qshot_core.Application):
 		if operation in ('height', 'width', 'longest'):
 			qshot.thumbnail_party.refresh_thumbnails(entity_type, entities, operation)
 
+		elif operation=='crop':
+			import qshot.qt.mediaviewer.cropimage as crop
+			for e in entities:
+				crop.cropThumbnail(self.window, e)
+
 		elif operation in ('clear', 'clear_thumbnail'):
 			qshot.thumbnail_party.clear_thumbnails(entities)
 
@@ -271,6 +278,14 @@ class QshotApp(_qshot_core.Application):
 	def find(self, *args, **kwargs):
 		return self.api.find(self, *args, **kwargs)
 
+	# notebranch
+	@property
+	def notes(self):
+		if not hasattr(self, '_notes'):
+			import qshot.entities.note.note_application as nt
+			self._notes = nt.NoteApplication(self)
+		return self._notes
+
 	#---------------------------------------------------------------------------
 	# GUI interaction
 	#---------------------------------------------------------------------------
@@ -325,6 +340,7 @@ viewManager() viewManager
 		QtGui.QApplication.processEvents()
 		try:
 			qsettings = self.window.config_global.save()
+			self.preferences2018.save()
 			if not exit:
 				qsettings.setValue('OVERRIDE_offset_window', True)
 			_qshot._update_session_info('result','restart')
@@ -476,7 +492,7 @@ class ApiConnector(object):
 		else:
 			for t in tasks:
 				for k,v in kwargs.items():
-					print 'set_task_value', t,k,v
+					print('%s - %s: %s=%s' % (c.GALLERY_SET_TASK_STATUS, t,k,v))
 					setattr(t, k, v)
 			tasks[0].commit()
 			return tasks

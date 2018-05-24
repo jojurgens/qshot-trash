@@ -6,7 +6,7 @@ from qshot.qt import QtGui, QtCore, Qt
 from qshot import Path
 import qshot.config as QCONFIG
 import qshot.icons2 as qicons
-from qshot.config_tasks import STATUSES
+from qshot.config_tasks import STATUSES, STEPS3
 DRAW_FILMSTRIP_DATA = False
 import qshot.scratch
 import delegates_scratch
@@ -189,7 +189,7 @@ if 1:
 			# i dont think offsetting with borderX is correct; maybe image is squashed - fix later
 			clipRect = QtCore.QRect(x + borderX1,# - int(offset/scaleFactor),
 				                    y + borderY,
-				                    w - borderX2, h)
+				                    w - borderX2, h-1)
 ##			else:
 			# 2.6.6 g.filmstrip
 			if index \
@@ -434,6 +434,17 @@ if 1:
 			TIMING['get_thumbnail_size'] += time.time() - tm
 		return pixmap, scaleFactor, thumbOrigWidth, thumbOrigHeight
 
+	_GALLERYCOLORS = {
+	    'rect': QtGui.QColor(0, 0, 0, 80),
+	    'white': QtGui.QColor('white')
+	}
+
+	def _paintStepIcon(self, painter, rowData, x, y, w, h):
+		if rowData['step']:
+			stepIcon = STEPS3._all[rowData['step']]['icon'].QPixmap
+			y_pos = y + h - 15
+			painter.drawPixmap(x, y_pos, 14, 14, stepIcon)
+
 	def _paintGalleryIcons(self, index, cell, painter, w, x, y, borderX1, borderY):
 		cardView = self.parent().CONTROLLER.viewManager.currentViewType=='cardView'
 		data = cell._rowSourceData
@@ -503,10 +514,9 @@ if 1:
 			                        lineLength + 12,
 			                        fontMetrics.height() * lineCount + 12)
 
-			painter.fillRect(textRect, QtGui.QColor(0, 0, 0, 80))
+			painter.fillRect(textRect, _GALLERYCOLORS['rect'])
 
-			fontColor = QtGui.QColor('white')
-			painter.setPen(fontColor.toRgb())
+			painter.setPen(_GALLERYCOLORS['white'].toRgb())
 			painter.drawText(QtCore.QRect(leftPos+5, y + 7, 666, 666),
 		                     Qt.AlignLeft|Qt.AlignTop, text)
 
@@ -672,6 +682,10 @@ if 1:
 		painter.drawText(x, y, w, h,
 		                 Qt.AlignCenter | Qt.AlignBottom,
 		                 text)
+
+		if item._sourceData_['entity_type']=='Assetfile':
+			_paintStepIcon(self, painter, item._sourceData_, x, y, w, h)
+
 
 
 ##	def rectum(self, indexAt, event):
