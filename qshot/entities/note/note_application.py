@@ -877,12 +877,6 @@ class Attachments(object):
 			self.attach_image(images[-1])
 			for image in map(Path, images):
 				image.remove()
-		##
-		##import qshot.qt.tank.thumbnail_widget as tankthumb
-		##self.tankthumb = tankthumb.main(self,
-		##		                        callback=lambda what, path: callback(self, what, path),
-		##		                        noteButton=True)
-		# Fancy new Tank screengrabber
 		import qshot.qt.tank.screen_grab as tankthumb
 		dlg = tankthumb.ScreenGrabDialog(self.appx.window, restrict_16_9=False)
 		dlg.grabbedImages.connect(lambda images: callback(self, images))

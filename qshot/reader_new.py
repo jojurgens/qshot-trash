@@ -67,7 +67,7 @@ def add_master_version_to_shot(entities,
 					# Careful with argument order; ShotList.fetch_master_versions is different
 					if 'ShotList.fetch_master_versions' not in caller\
 					   and caller not in ('_loadVersions','maintenance.sequence_thumbnail',
-					                      'export_shots_to_mov2'):
+					                      'export_shots_to_mov2','use_as_seqthumb'):
 						qshot.RAISE_HELL('add_master_version_to_shot')
 					caller += 'reader_new.add_master_version_to_shot >'
 

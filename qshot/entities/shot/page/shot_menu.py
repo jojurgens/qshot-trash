@@ -30,18 +30,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def add_items(self):
 		self.__debug('')
-##		if self.first.columnConfig.code == 'assets':
-##			import qshot.gui.titsEditor as tits
-##			self.makeAction("Copy Assets",
-##				            lambda: tits.menu_copy_assets(self),
-##				            icon = qicons2.Icon(r"C:\qvisten_pipeline\qshot\qshot\ui\icons_gui\actions\copy.png"))
-##			self.makeAction("Paste Assets",
-##				            lambda: tits.menu_paste_assets(self),
-##				            icon = qicons2.Icon(r"C:\qvisten_pipeline\qshot\qshot\ui\icons_gui\actions\paste.png"))
-##			self.makeAction("Clear Assets",
-##				            lambda: tits.menu_clear_assets(self),
-##				            icon = qicons.actions.clear_small)
-##			self.addSeparator()
 		is_shot = self.first.sourcedata['entity_type']=='Shot' # not Cut or something - CutPage hack 38292
 		if is_shot:
 			self.makeAction("Load All Shots in Sequence",
@@ -71,6 +59,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			import qshot.projectpaths.commands as commands
 			# Maya menu is too much hassle at this point. Need to improve tracking
 			# of shots/scenes first, probably in Qshot 3
+			# Oh... hang on. This IS QShot 3!
 			##mayaMenu = commands.buildMayaMenu(self, self.first.sourcedata, subMenu=True, stopMotion=False)
 			##mayaMenu._mayaActions.signal_command.connect(self.signal_command)
 
@@ -94,13 +83,11 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				       tooltip = qhelp.delete_shot,
 				            enabled=qshot.LOCATION!='external')
 
-
 	def setup_version_actions(self):
 		self.makeAction('Search for new versions',
 	                    self.scan_versions,
 	                    qicons2.actions.search,
 		                enabled=qshot.LOCATION!='external')
-
 
 	def addActions_editShot(self):
 		editMenu = QtGui.QMenu(self)
@@ -118,11 +105,11 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		editMenu.addSeparator()
 
 		makeAction(editMenu, 'Create Subshots...',
-	               lambda: shot_actions.create_subshots(self, self.firstEntity()),
+	               lambda: shot_actions.create_subshots(self, self.firstEntity),
 	               qicons.shotgun.Shot_duplicate.getQIcon())
 
 		makeAction(editMenu, 'Split Shot...',
-	               lambda: shot_actions.split_shot(self, self.firstEntity()),
+	               lambda: shot_actions.split_shot(self, self.firstEntity),
 	               qicons.qshot.shot_split.getQIcon())
 
 		makeAction(editMenu, 'Apply Audio...',
@@ -133,7 +120,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		           enabled=qshot.LOCATION!='external')
 
 		return editMenu
-
 
 	def load_siblings(self, *x):
 		seqs = [s.sourcedata['seqname'] for s in self.selected]
@@ -149,15 +135,12 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		for sl in self.selected:
 			scan.find_takes([sl.sourcedata])
 		self.signal_command.emit('reload_subtab', {'tab': 'Take'})
-		#QtGui.QApplication.pro2cessEvents()
-		#scan.find_takes([x.sourcedata for x in self.selected])
 		self.parent().setCursor(Qt.ArrowCursor)
 
 
 	def scan_versions(self):
 		import qshot.gui.misc
 		qshot.gui.misc.scan_versions(self.selected)
-
 
 	@qshot.catch_errors
 	def setup_path_actions(self):
@@ -168,8 +151,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		projectpaths = self._projectpaths_from_selection()
 
 		self.folderMenu = FolderMenu(self, projectpaths)
-		#shotOpenAction = self.folderMenu._open_shotfolder_action()
-		#self.addAction(shotOpenAction)
 		self.addMenu(self.folderMenu)
 		self.setup_quicktime_actions()
 		self.addSeparator()
@@ -181,15 +162,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		folders_submenu.setTitle('Quicktime')
 		folders_submenu.setIcon(qicons2.filetypes.mov.getQIcon())
 		self.addAction(folders_submenu.menuAction())
-		#getpath = self.projectpaths.get
 
 
 	def _projectpaths_from_selection(self):
-##		d = self.first['sourcedata']
-##		import qshot.projectpaths.projectpaths as projectpaths
-##		self.projectpaths = projectpaths.ProjectPaths(d['projectname'],
-##		                                              d['seqname'], d['code'],
-##		                                              shotdir=d['path_root'])
 		self.projectpaths = _projectpaths_from_selected(self.first['sourcedata'])
 		return self.projectpaths
 
@@ -208,23 +183,12 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 	    'default':         qicons.filetype_folder_open
 	}
 
-	"""
-
-	qth.makeAction(menu, 'Open Dragon Project Folder',
-	                lambda *x: open_takefolder(menu),
-	                qicons.apps.dragon_framefolder_16)
-
-	"""
 	def __init__(self, parent, projectpaths):
 		super(FolderMenu, self).__init__(parent)
 		self.setTitle('Folders')
 		self.setIcon(qicons2.filetype_folder_open.getQIcon())
 
-##		d = parent.first['sourcedata']
 		self.projectpaths = projectpaths
-##		self._ProjectPaths(d['projectname'],
-##		                                       d['seqname'], d['code'],
-##		                                       shotdir=d['path_root'])
 
 	def _open_shotfolder_action(self):
 		ff = self.make_folder_action3
@@ -234,12 +198,10 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 		          enabled = Path(shotfolder).exists())
 
 	def setup_folder_actions(self, slected=None, shotSelected=True):
-		#self.__debug('')
 		[self.removeAction(ac) for ac in self.actions()]
 		ff = self.make_folder_action3
 		slected = slected or self.selectedEntities()
 		stop_motion = slected[0]['project']['technique']=='Stop Motion'
-		#d = self.parent().first['sourcedata']
 
 		actions = [
 		    ('Sequence Folder', 'seqdir',          '', True),
@@ -286,7 +248,6 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 							        for row in self.parent().selected
 							        if row['sourcedata']['version_latest']]
 					except:
-						# FolderButtonMenu hack 38201
 						versions = [x['version_latest']  for x in slected
 							        if x['version_latest']]
 
@@ -408,13 +369,6 @@ class QuicktimeMenu(QtGui.QMenu):
 		    'parent': self.parent(),
 		    'entities': self.selectedEntities()}
 
-##	def openfolder(self, filepath):
-##		# todo: pref for which app
-##		import subprocess
-##		command = (r'"C:\Program Files\VideoLAN\VLC\vlc.exe"'
-##		           r' --loop --no-video-title-show "%s"') % os.path.normpath(filepath)
-##		subprocess.Popen(command)
-
 
 class FolderButtonMenu(FolderMenu):
 	def __init__(self, parent, app):
@@ -425,7 +379,6 @@ class FolderButtonMenu(FolderMenu):
 
 	def showEvent(self, event):
 		QtGui.QMenu.showEvent(self, event)
-		#super(FolderButtonMenu, self).showEvent(event)
 		slected = self.app18.page().selectedEntities()
 		shotSelected = True
 		if not slected:
@@ -442,7 +395,6 @@ class FolderButtonMenu(FolderMenu):
 		self.quickTimeMenu.projectpaths = self.projectpaths
 		self.quickTimeMenu.setupActions(slected)
 		for ac in self.quickTimeMenu.actions():
-			#shotOpenAction = self.folderMenu._open_shotfolder_action()
 			self.addAction(ac)
 
 	def _debug_info(self):
@@ -461,7 +413,5 @@ def _projectpaths_from_selected(entity):
 	import qshot.projectpaths.projectpaths as projectpaths
 	projectpaths = projectpaths.ProjectPaths(entity['projectname'],
 	                                         entity['seqname'],
-	                                         entity['code'],
-	                                         #shotdir=entity['path_root']# 39265 custom_shotdir - deprecated in sql.model)
-	                                         )
+	                                         entity['code'])
 	return 	projectpaths

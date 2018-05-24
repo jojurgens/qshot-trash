@@ -486,6 +486,11 @@ class _Constants:
 	# asset sidebar boxes
 	sb_asset_type = 'assetType2'
 
+	# bunch of different actions and commands
+	GALLERY_SCREENGRAB = 'gallery_screengrab'
+	THUMBNAIL_SCREENGRAB = 'thumbnail_screengrab'
+	PASTE_IMAGE= 'pasteImage'
+
 	class qload:
 		pf_step = 'step'
 

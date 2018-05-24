@@ -68,14 +68,13 @@ class ViewManager(object):
 		    }
 		##'APPX': APPX}
 		klass = self.classes['View']
-		self.gridView = klass(objectName2018=self._parentName2018+'/TreeView-8b4', **args)
+		self.gridView = klass(objectName2018=self._parentName2018+'/TrView', **args)
 
 		self.controller.MODEL.initialLoad = False
 		self.gridView._updateThumbnailSize()
 
-		self.boxView = qgrid_view.ListView(objectName2018=self._parentName2018+'/ListView-8b5', **args)
+		self.boxView = qgrid_view.ListView(objectName2018=self._parentName2018+'/LstView', **args)
 		self.boxView.setModel(self.controller.MODEL)
-
 
 	def parent(self):
 		return self._parent

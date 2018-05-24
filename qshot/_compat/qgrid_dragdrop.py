@@ -40,6 +40,8 @@ if 1:
 
 		if self.page_type=='Asset':
 			import qshot.gui.actions as actions
+			if 'id' not in rowDict:
+				rowDict = rowDict.sourcedata
 			if actions.DragDropToAsset(self, rowDict['id'], dropped).execute():
 				return
 			# 2.6.6 - Old code for setting root paths on asset:

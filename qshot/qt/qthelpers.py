@@ -502,6 +502,13 @@ def testGuiMargins(page):
 
 	dlg.show()
 
+def xyValues(thing):
+	if isinstance(thing, QtCore.QRect):
+		return (thing.x(), thing.y(), thing.width(), thing.height())
+	elif isinstance(thing, (QtCore.QPoint, QtCore.QPointF)):
+		return (thing.x(), thing.y())
+	else:
+		raise TypeError(str(thing))
 
 # dammit - can't get this to work
 def findByAddress(parent, address=''):

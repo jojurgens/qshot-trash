@@ -55,9 +55,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				self.makeAction("Jump to ShotList",
 					            self.jump_to_shotlist,
 					            icon = qicons.arrow.thin_right_12)
-
 		self.addSeparator()
-
 
 	def jump_to_shotlist(self, *x):
 		import qshot.sql.helpers as sqh
@@ -79,7 +77,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		sidebar.accordion_widget.setEnabled(False)
 		sidebar._emit_filters_changed()
 
-
 	def openCloseCommand(self, what):
 		note_ids = [x['id'] for x in self.selectedEntities()]
 		self.APP_HACK.set_column_value('Note', note_ids, 'closed', what=='close')
@@ -88,14 +85,12 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		else:
 			self.signal_note_closed.emit(note_ids, 'Menu.openCloseCommand')
 
-
 	def closeSelectedCommand(self):
 		from qshot.sql.model import Note
 		notes = Note.find(Note.id.in_([x.id for x in self.selectedEntities()]))
 		for note in notes:
 			note.closed = True
 		Note.commit()
-
 
 
 import qshot.config_tasks as config_tasks

@@ -1193,7 +1193,8 @@ def connect_app2018(thing, app=None, name='', signals=None,
 		if get_from_parent:
 			app = get_app_from_parent(thing)
 		else:
-			warnings.warn('app is None')
+			import qshot
+			qshot.RAISE_HELL('app is None')
 			return
 
 	### this doesnt work properly with restarting:

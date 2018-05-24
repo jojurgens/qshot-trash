@@ -4,10 +4,6 @@ import qshot.gui.menus
 
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
-	#__logname = 'qgui.menus.ViewContextMenu'
-	#__debug = qshot.loggers.register_logger(__logname).debug
-	#__signal = qshot.loggers.register_logger(__logname+'.signals').warn
-
 	def add_items(self):
 		self.__debug('')
 		qth.makeAction(self, 'Open Asset Folder', self._openDirCommand,
@@ -19,8 +15,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		# ...but we bypass that and call App directly - for now, anyway
 		# No... we ought to pass along page, which gets a bit tricky pretty fast with subtabs and all
 		self.signal_command.emit('open_dir_2018', {})
-		#self.APP.open_dir(entities = self.selectedEntities(),
-		#                  page = )
 
 def __checkPaths():
 	import qshot.sql._maintenance.maintenance_2_6_x as maint
@@ -52,50 +46,3 @@ def __assetmenu_file_operations_TRASH(self):
 			parent.changePathsAction = ChangePathsAction(parent.APP, 'Asset', 'path_root',
 				                                         getEntitiesFunction=parent.selectedEntities)
 		parent.changePathsAction.showGui(self)
-
-##class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
-##
-##
-####	def doMAyarefDoodDah(self, *x):
-####		from qshot.programs.maya import MayaConnection
-####		maya = MayaConnection()
-####
-####		data = [s.sourcedata for s in self.selected]
-####		if len(data)>20:
-####			# todo: menu error signal
-####			raise Exception('Too many items selected')
-####		refs = [d['path_ref'] for d in data if d['path_ref']]
-######		for d in data:
-######			if d['path_ref']:
-######				prinxt d['path_ref']
-####		maya.send('reference', path=refs)
-##
-##	def doOpenaba(self, *x):
-##		data = [s.sourcedata for s in self.selected]
-##		if len(data)>20:
-##			# todo: menu error signal
-##			raise Exception('Too many items selected')
-##		for d in data:
-##			if d['path_root']:
-##				os.startfile(d['path_root'])
-##
-##
-##	def add_items(self):
-##		data = self.first.sourcedata
-##		data = [s.sourcedata for s in self.selected]
-##
-##		#if data.get('entity_type')=='Asset' and data['path_root']:
-##		self.makeAction('Open Root Folder',
-##		                self.doOpenaba,
-##	                    qicons.filetype_folder_open,
-##		                enabled = any([d['path_root'] not in ('',None) for d in data]))
-##
-####		self.makeAction('Create Maya Reference',
-####		                self.doMAyarefDoodDah,
-####	                    qicons.filetypes.mb.getQIcon(),
-####	                    enabled = any([d['path_ref'] not in ('',None) for d in data]))
-##
-##
-##		self.addSeparator()
-##
-##

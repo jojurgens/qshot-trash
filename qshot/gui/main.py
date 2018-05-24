@@ -63,12 +63,12 @@ from qshot.lib.dicts import DictMixin
 
 class QshotWindow(qtwindow.MainWindow):
 	_windowTitle = 'Qshot %s' % qshot.__detailed_version__.replace('_', ' ')
-	#_log = _loggers.register_logger(_LOGNAME+'.QshotWindow')
 	_log = loggers2.getLogger(_LOGNAME+'.QshotWindow')
 	signal_somethingHappened = QtCore.Signal(str, dict)
 	"""Emitted by several different methods, like setPage, setProject,
 	selectionChanged. This is mainly useful to tell the host app that the gui
-	sstate has changed - when Qshot is launched inside Maya, Nuke, Rv etc
+	sstate has changed - when Qshot is launched inside Maya, Nuke, Rv etc.
+	Not really in use at this point.
 
 	**viewDoubleClicked(view, index)"""
 

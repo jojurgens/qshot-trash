@@ -10,7 +10,7 @@ import warnings
 ttm = time.time
 
 import qshot
-from qshot import constants as C
+from qshot import constants as c
 import qshot.core
 from qshot import Path
 from qshot.qt import QtCore, QtGui
@@ -724,7 +724,7 @@ class EntityPage(object):
 		if not self.ENTITY_LIST2:
 			if quiet:
 				return []
-			self.appCommand(C.signal_showAppMessage,
+			self.appCommand(c.signal_showAppMessage,
 			                {'level': 'warn',
 			                 'message': 'No %ss loaded' % self.page_type.lower()})
 			return []
@@ -1185,7 +1185,7 @@ class EntityPage(object):
 		elif what == 'open_dir_2018':
 			entities = args.pop('entities', self.selectedEntities())
 			if not entities:
-				self.app18.show_warning('Nothing selected.')
+				self.app18.gui.show_warning('Nothing selected.')
 				return
 			self.app18.open_dir(entities, page=self, **args)
 
@@ -1204,7 +1204,7 @@ class EntityPage(object):
 			self.cmd_play(**args)
 
 		elif what in ('save_multiple', 'save_multiple_sep2014',
-		               'save_multiple_jan2017', 'gridSave2018', C.grSave_saveTask):
+		               'save_multiple_jan2017', 'gridSave2018', c.grSave_saveTask):
 			return entity_grid_save_refactor.PAGE_command_delegator(self, what, args)
 
 		elif what == 'create_xsheet':
@@ -1235,7 +1235,7 @@ class EntityPage(object):
 			import qshot.entities.shot.page.shot_actions as ac
 			ac.on_take_created(self, args['take'])
 
-		elif what in ('thumbnail_screengrab', 'gallery_screengrab', 'pasteImage'):
+		elif what in (c.THUMBNAIL_SCREENGRAB, c.GALLERY_SCREENGRAB, c.PASTE_IMAGE):
 			self.addImage(what, **args)
 
 
@@ -1266,7 +1266,7 @@ class EntityPage(object):
 		self.app18.app_command(what, args)
 
 	def showAppMessage(self, level, title, message):
-		self.app18.app_command(C.signal_showAppMessage,
+		self.app18.app_command(c.signal_showAppMessage,
 		                     {'level':level, 'title':title, 'message':message})
 
 
@@ -1289,20 +1289,29 @@ class EntityPage(object):
 
 	def addImage(self, operation, paths=None): # perhaps move to app
 		self._log.info(u"EntityPage.addImage(what='%s', paths=%s)" % (operation, operation))
-		selected = self.view2().getSelected() or [None]
-
-		if operation in ('thumbnail_screengrab', ):
+		selected = self.pageGrid.view3().getSelected() or [None] ## self.selectedEntities()
+		if operation in (c.THUMBNAIL_SCREENGRAB, c.GALLERY_SCREENGRAB):
 			import qshot.qt.tank.screen_grab as tankthumb
-			dlg = tankthumb.ScreenGrabDialog(self.widget, restrict_16_9=False)
-			dlg.grabbedImages.connect(
-			    lambda x: self._command_delegator('gallery_screengrab', {'paths': x}))
+			# hack alert!
+			#if self.page_type in ('Shot','Sequence','Version','Project'):
+				# thumbnailRatio
+			if str(self.config_page.gridConfig.get('thumbnailRatio',0)).startswith('1.7'):
+				ratio = '16:9'
+			else:
+				ratio = '1:1'
+			dlg = tankthumb.ScreenGrabDialog(self.widget, aspectRatio=ratio)
+			#dlg.grabbedImages.connect(
+			#    lambda x: self._command_delegator('gallery_screengrab', {'paths': x}))
+			def callback(sel, images):
+				self._on_received_drop(None, sel, images[-1])
+			dlg.grabbedImages.connect(lambda images, sel=selected[0]: callback(sel, images))
 			dlg.capture()
 			dlg.exec_()
 
-		elif operation in ('gallery_screengrab',):
+		elif operation in ('addImage-dragDrophack',):# DEPRECATE!
 			self._on_received_drop(None, selected[0], paths)
 
-		elif operation=='pasteImage':
+		elif operation==c.PASTE_IMAGE:
 			paths = []
 			mimedata = QtGui.QApplication.clipboard().mimeData()
 			if mimedata.hasImage():
@@ -1313,7 +1322,7 @@ class EntityPage(object):
 				paths = [url.toLocalFile() for url in mimedata.urls()]
 				#self._on_received_drop(None, selected[0], paths)
 			else:
-				self.app18.show_warning('No image found in memory')
+				self.app18.gui.show_warning('No image found in memory')
 				return
 
 			# Add the image to Qshot. This just uses the same code as the drag'n drop
@@ -1446,7 +1455,7 @@ class PageConfig(sdict):
 	                        'Project PublishFile Sequence Task Version').split(' '),
 
 
-	    C.HAS_NOTES:       ['Asset', 'Sequence', 'Shot', 'Take', 'Version', 'Task', 'Note', 'Assetfile'], # 'Scene', 'Playlist', 'Cut', 'Movie',
+	    c.HAS_NOTES:       ['Asset', 'Sequence', 'Shot', 'Take', 'Version', 'Task', 'Note', 'Assetfile'], # 'Scene', 'Playlist', 'Cut', 'Movie',
 	    'auto_load':       ('Asset Computer Config Note Project PublishEvent Candidate'
 	                        ' PublishFile Qube Render Sequence Smcuts Task User').split(' '),
 	    'has_movie':       ['Movie', 'Cut', 'Task'],

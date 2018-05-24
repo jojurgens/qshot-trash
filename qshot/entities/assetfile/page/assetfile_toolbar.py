@@ -1,5 +1,6 @@
 from qshot.qt import QtCore, QtGui, Qt
 import qshot
+from qshot import constants as c
 import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
 import qshot.gui.widgets.statusCombo as cbCombo
@@ -32,15 +33,14 @@ class ToolBar(tb3.ToolBar):
 
 	def add_items(self):
 		self.__debug('')
-
+		emit = self.signal_command.emit
 		if self.config_page['is_subtab']:
 			b1 = qtw2.PushButton(self, 'Grab',
 			                    fixedSize = (70, 25),
 			                    icon = qicons.film.camera_negative.QIcon,
 			                    styleSheet = _BUTTON_CSS,
 			                    toolTip = 'Create Gallery item from screengrab',
-			                    clicked = lambda x: self.signal_command.emit(
-			                                             'thumbnail_screengrab', {}),
+			                    clicked = lambda x: emit(c.GALLERY_SCREENGRAB, {}),
 			                    focusPolicy = QtCore.Qt.NoFocus)
 			self.screenGrabButton = b1
 
@@ -49,8 +49,7 @@ class ToolBar(tb3.ToolBar):
 			                     icon = ima.icon2('fa.paste'),
 			                     styleSheet = _BUTTON_CSS,
 			                     toolTip = 'Paste Gallery item',
-			                     clicked = lambda x: self.signal_command.emit(
-			                                              'pasteImage', {}),
+			                     clicked = lambda x: emit(c.PASTE_IMAGE, {}),
 			                     focusPolicy = QtCore.Qt.NoFocus)
 			self.pasteButton = b2
 
