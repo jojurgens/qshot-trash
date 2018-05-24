@@ -153,6 +153,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				print cmd
 				import subprocess
 				process = subprocess.Popen(cmd)
+
 	# moved in 3.0
 	def beyond_compare(self):
 		take = self.first.sourcedata
@@ -205,7 +206,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				   icon = qicons2.apps.dragon_framefolder_16,
 				   tooltip = qshot.help.take_open_dragon_folder)
 
-
 	if TAKE_RESIZE:
 		def convert_take(self, *x):
 			self.parent().setCursor(Qt.BusyCursor)
@@ -216,7 +216,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				conv.main(sel.sourcedata['id'])
 			self.parent().setCursor(Qt.ArrowCursor)
 			self.parent().showPopupMessage('Submitted conversions jobs to Qube', 2000)
-
 
 	# bunch of 3.0 incompatible version below
 	def scan_scene(self, force=False):
@@ -231,8 +230,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 								           refresh_thumbnail=['maybe',True][force])
 				results.append(result)
 				self.signal__reload_data.emit()
-##			except Exception as err:
-##				errors.append((t.sourcedata['code'], unicode(err)))
 
 		if errors:
 			error_text = '\n\n'.join(['<b>%s</b><br>%s' % (x[0], repr(x[1]))
@@ -241,7 +238,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 						               'Scan Takes Error',
 						               'Errors occurred:<br><br>'+error_text,
 						               QtGui.QMessageBox.Ok)
-
 
 		if results:
 			result_dict = {'updated':[], 'missing_folder': [],

@@ -4,10 +4,6 @@ import qshot.gui.menus
 
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
-	#__logname = 'qgui.menus.ViewContextMenu'
-	#__debug = qshot.loggers.register_logger(__logname).debug
-	#__signal = qshot.loggers.register_logger(__logname+'.signals').warn
-
 	def add_items(self):
 		self.__debug('')
 		qth.makeAction(self, 'Open Asset Folder', self._openDirCommand,
@@ -19,8 +15,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		# ...but we bypass that and call App directly - for now, anyway
 		# No... we ought to pass along page, which gets a bit tricky pretty fast with subtabs and all
 		self.signal_command.emit('open_dir_2018', {})
-		#self.APP.open_dir(entities = self.selectedEntities(),
-		#                  page = )
 
 def __checkPaths():
 	import qshot.sql._maintenance.maintenance_2_6_x as maint

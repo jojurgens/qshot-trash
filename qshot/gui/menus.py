@@ -3,20 +3,17 @@
 import os, sys, time
 from functools import partial
 import warnings
-from qshot.qt import QtCore as Qc
-from qshot.qt import QtGui as Qu
-from qshot.qt import Qt
-QtCore, QtGui = Qc, Qu
 
 import qshot
 from qshot import constants as c
 from qshot import Path
+from qshot.qt import QtGui, QtCore, Qt
+import qshot.qt.qthelpers as qth
 import qshot.config_tasks as config_tasks
 import qshot.lib.helpers as h
 import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
 import qshot.help as qhelp
-import qshot.qt.qthelpers as qth
 from qshot.qt.qthelpers import makeAction
 import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
@@ -35,21 +32,19 @@ class ViewContextMenu(QtGui.QMenu):
 	signal_set_task_multiple_values = QtCore.pyqtSignal(dict)
 
 	appCommand = QtCore.pyqtSignal(str, dict)
-	"""A signal that is passed all the way up to the App and executed there"""
+	"""A signal that is passed all the way up to the App and executed there. Not really in use"""
 
 	signal_thumbnail_command = QtCore.pyqtSignal(str)
-	#signal_set_dirty = QtCore.pyqtSignal(dict)
 
 	__debug = register_logger(_LOGNAME+'.ViewContextMenu').debug
 
 	#signal__reload_data
-	def __init__(self, parent, APPX):# mouseClickPosition=None, *args, **kwargs):
+	def __init__(self, parent, APPX):
 		tm = time.time()
 		self.__debug('menu init start')
 		self.DICT = self.__dict__
 
 		# This is rebuilt every time it's shown, so don't connect to App
-		##qshot.core.connect_to_app2(self, APPX, self.__class__.__name__, persistent=False)
 		self.APP_HACK = APPX
 
 		guiWidget = parent.CONTROLLER.parent()
@@ -57,12 +52,11 @@ class ViewContextMenu(QtGui.QMenu):
 		assert hasattr(self.parentPage, 'pageGrid')
 
 		self._mouseClickPosition = QtGui.QCursor.pos()
-		#self._mouseClickGlobalPosition = parent.mapToGlobal(mouseClickPosition)
 		super(ViewContextMenu, self).__init__(parent)
 
 		self.hovered.connect(self.showActionToolTip)
 		# Remove darkened background on disabled menu items
-		dontDarkenDisabled(self)
+		self._dontDarkenDisabled()
 
 		self.selected = parent.getSelected()
 		self.selectedItems = parent.getSelectedItems()
@@ -72,18 +66,22 @@ class ViewContextMenu(QtGui.QMenu):
 		self.something_selected = len(self.selected)>0
 
 		if self.first: # hack
-			self.data = self.first.sourcedata
-			self.entity_type = self.data['entity_type']
+			self.firstEntity = self.first.sourcedata
+			self.entity_type = self.firstEntity['entity_type']
 		else:
-			self.data = {}
+			self.firstEntity = {}
 			self.entity_type = ''
 
 		self.add_items_first()
 		self.add_items()
 		self.add_items_last()
-##		self.add_view_menus()
 
 		self.__debug('menu init done: %s s' % round(time.time()-tm, 3))
+
+	@property
+	def data(self):
+		qshot.RAISE_HELL('firstEntity')
+		return self.firstEntity
 
 	def _debug_info(self):
 		"""Extracts some basic info about the menu. This is added to RollBar error reports."""
@@ -126,7 +124,6 @@ class ViewContextMenu(QtGui.QMenu):
 				                lambda *x: self.show_multi_edit_gui('tags', 'tagstr'),
 				                icon = qicons.qshot.Tag)
 		elif conf.datatype == 'bool' and conf.editable:
-			import qshot.ui.icons_gui.gui_qrc
 			self.makeAction('Check',# % conf.nicename,
 		                    lambda *x: self.emit_save(conf.code, True),
 		                    icon = QtGui.QIcon(':/icons/checkBox/checked.png'))
@@ -155,6 +152,7 @@ class ViewContextMenu(QtGui.QMenu):
 			import qshot.entities.asset.asset_actions as asset_actions
 			asset_actions._taskMenu_assetCommands(self)
 
+		if self.first.kolumnConfig['datatype'] in ('filmstrip', 'thumbnail'):
 			self._addThumbnailMenu()
 			self.addSeparator()
 		elif 'ListView' in str(self.parent()):
@@ -216,23 +214,28 @@ class ViewContextMenu(QtGui.QMenu):
 			                qicons.actions.kill,
 			                tooltip = qhelp.delete_entity)
 
-		if isinstance(self.parent(), QtGui.QListView):
-			if self.entity_type=='Task':
-				import qshot.entities.task.page.task_menu as task_menu
-
-				class TaskMenuInAnotherMenu_boom_boom(task_menu._TaskSummaryMenu_base):
-					def __init__(self, DADDY):
-						self.IN_BOX = True
-						self.selected = DADDY.selected
-						self.first = DADDY.first
-						self.link_type = DADDY.data['link_type']
-						self.step = DADDY.data['step']
-						self.projectname = DADDY.data['projectname']
-
-						self.setup_menu(parent_menu=DADDY)
-
-				TASK_MENU = TaskMenuInAnotherMenu_boom_boom(self)
-				self.addSeparator()
+		# Embed Step/Status menus in Task boxView contextMenu. Broken
+		##if isinstance(self.parent(), QtGui.QListView):
+		##	# Embed Step/Status menus in Task boxView contextMenu. Broken
+		##	if self.entity_type=='Task':
+		##		import qshot.entities.task.page.task_menu as task_menu
+        ##
+		##		class TaskMenuInAnotherMenu_boom_boom(task_menu._TaskSummaryMenu_base):
+		##			def __init__(self, DADDY):
+		##				self.IN_BOX = True
+		##				self.selected = DADDY.selected
+		##				self.first = DADDY.first
+		##				self.link_type = DADDY.firstEntity['link_type']
+		##				self.step = DADDY.firstEntity['step']
+		##				self.columnConfig = self.first.kolumnConfig
+		##				self.projectname = DADDY.firstEntity['projectname']
+		##				self.setup_menu(parent_menu=DADDY)
+        ##
+		##			def makeAction(self, *args, **kwargs):
+		##				return makeAction(self, *args, **kwargs)
+        ##
+		##		TaskMenuInAnotherMenu_boom_boom(self)
+		##		self.addSeparator()
 
 		url = self.first.sourcedata.get('url', '')
 
@@ -288,7 +291,6 @@ class ViewContextMenu(QtGui.QMenu):
 			import qshot.scratch
 			qshot.scratch.show_multi_edit_gui(self)
 
-
 	def _delete_or_purge(self, operation):
 		self.__debug('')
 		import qshot.api.retire as retire
@@ -331,7 +333,6 @@ class ViewContextMenu(QtGui.QMenu):
 					retire.purge_shots(slected)
 				self.signal__reload_data.emit()
 
-
 	def retire(self, *x):
 		self._delete_or_purge('delete')
 
@@ -355,7 +356,6 @@ class ViewContextMenu(QtGui.QMenu):
 		    self.first.sourcedata['id'],
 		    column =  self.first.kolumnConfig.code)
 
-
 	def setup_rv_actions(self):
 		self.__debug('')
 		if not CONFIG.MENU_SHOW_RV_COMMANDS:
@@ -366,9 +366,8 @@ class ViewContextMenu(QtGui.QMenu):
 						lambda x: self._emit_signal('signal_play_selected', self.signal_play_selected),
 						qicons.film.play_smallArrow_darktheme)
 		self.makeAction('Play All in Rv',
-				    lambda x: self._emit_signal('signal_play', self.signal_play),
-				    qicons.film.play_darktheme)
-
+		                lambda x: self.signal_play.emit(),
+		                qicons.film.play_darktheme)
 
 	def _addThumbnailMenu(self, refresh=True):
 		self.__debug('')
@@ -382,7 +381,6 @@ class ViewContextMenu(QtGui.QMenu):
 		self.__debug('')
 		return makeAction(self, *args, **kwargs)
 
-
 	def _emit_signal(self, what, signal, *args):
 		self.__debug('emit '+what)
 		signal.emit(*args)
@@ -393,26 +391,8 @@ class ViewContextMenu(QtGui.QMenu):
 	def selectedRows(self):
 		return self.selected
 
-
-
 	def entities(self):
-		# 3.0
-		# items = parent.getItems()
-		# return [x.sourcedata for x in items]
 		return self.parent().CONTROLLER.sourceData()
-##		# this cocksucker doesnt work when things are grouped
-##		v = self.parent()
-##		entities = [x._sourceData_ for x in v.getItems()]
-##		print '\n'.join([e['code'] for e in entities])
-##		return entities
-
-
-	def firstEntity(self, key=''):
-		if self.first:
-			if key:
-				return self.first.sourcedata[key]
-			return self.first.sourcedata
-		return {}
 
 	def showActionToolTip(self, action):
 		tip = action.toolTip()
@@ -445,17 +425,17 @@ class ViewContextMenu(QtGui.QMenu):
 			                            action.parent(),
 			                            action.parent().actionGeometry(action))
 
-def dontDarkenDisabled(self):
-	"""Remove darkened background on disabled menu items"""
-	palette = QtGui.QPalette()
-	try:
-		bg = self.palette().background().color()
-		brush = QtGui.QBrush(QtGui.QColor(bg.red(),bg.green(),bg.blue()))
-		brush.setStyle(Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Window, brush)
-		self.setPalette(palette)
-	except Exception as err:
-		print 'pyside error',393931, err
+	def _dontDarkenDisabled(self):
+		"""Remove darkened background on disabled menu items"""
+		palette = QtGui.QPalette()
+		try:
+			bg = self.palette().background().color()
+			brush = QtGui.QBrush(QtGui.QColor(bg.red(),bg.green(),bg.blue()))
+			brush.setStyle(Qt.SolidPattern)
+			palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Window, brush)
+			self.setPalette(palette)
+		except Exception as err:
+			print 'pyside error',393931, err
 
 
 class ThumbnailMenu(QtGui.QMenu):
@@ -562,7 +542,6 @@ class ThumbnailMenu(QtGui.QMenu):
 			import datetime
 			thumbnail = eval(self.DADDY.first.sourcedata['_thumbnail'])
 
-		#pth = self.first.sourcedata['thumbnail']
 		if thumbnail:
 			pth = thumbnail.get(what)
 			if pth:
@@ -587,7 +566,7 @@ class ThumbnailMenu(QtGui.QMenu):
 
 	def use_as_seqthumb(self, treeItem):
 		self.__debug('')
-		# MOVE THIS DAMN SHIT SOMEWEHERE!
+		# MOVE THIS DAMN SHIT SOMEWEHERE! (July 2015)
 		self.setCursor(Qt.BusyCursor)
 		data = treeItem.sourcedata
 		#seq_id, thumb = data['sequence_id'], data['thumbnail'].copy()
@@ -685,7 +664,6 @@ class ThumbnailMenu(QtGui.QMenu):
 		           qicons.folder_open,
 		           enabled=True)
 
-
 		self.addSeparator()
 		if self.entity_type not in ('Shot','Sequence','Version','Take','Movie'):
 			makeAction(self, 'Thumbnail: Crop',
@@ -781,8 +759,6 @@ class ThumbnailMenu(QtGui.QMenu):
 		# MOVE THIS DAMN SHIT SOMEWEHERE!
 		self.setCursor(Qt.BusyCursor)
 		data = treeItem.sourcedata
-		#seq_id, thumb = data['sequence_id'], data['thumbnail'].copy()
-		#del(thumb[
 		import qshot.sql.model as m
 		shot = m.Shot.find_one(m.Shot.id==data['id'])
 		seq = m.Sequence.find_one(m.Sequence.id==data['sequence_id'])
@@ -813,13 +789,6 @@ class SelectionMenu(QtGui.QMenu):
 		self.addSeparator()
 		self.actions['selectAll'] = makeAction(self, 'Select All', self.selectAll)
 		self.actions['selectOpposite'] = makeAction(self, 'Select Opposite', self.selectOpposite)
-##		self.addSeparator()
-##		makeAction(self, 'Save Selection')
-##		makeAction(self, 'Restore Selection')
-##
-##		men = QtGui.QMenu(self)
-##		men.setTitle('Saved Selections...')
-##		self.addMenu(men)
 
 	def parentPage(self):
 		# hacky
@@ -840,9 +809,6 @@ class SelectionMenu(QtGui.QMenu):
 		slected = views.getSelectedIndexes()
 		indexes = [x for x in views.getIndexes() if x not in slected]
 		views.selectRows(indexes)
-
-##	def hideSelected(self, *x):
-##		self.parentPage.daddy.hide_rows(selected=True)
 
 
 class CopyMenu(QtGui.QMenu):
@@ -1137,10 +1103,7 @@ class FolderMenu(QtGui.QMenu):
 				daddy.signal_command.emit('open_dir_signalBanana', {})
 				return
 		except:
-			# FolderButtonMenu hack 38201
 			pass
-##			                         [r.treeItemx._sourceData_ for r in self.selected])
-
 
 		while not os.path.exists(pth):
 			#self.__debug('dir not found; trying parent - '+pth)
@@ -1249,7 +1212,6 @@ class ExportMenuController(QtCore.QObject):
 			view.showPopupMessage(message,
 				                  showWhileMouseDown = False,
 				                  timeout = 4000)
-
 
 
 class ExportMenu(QtGui.QMenu):

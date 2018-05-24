@@ -75,9 +75,6 @@ permissions = sdict(
         'Task.code': qshot.USERNAME in ('jo','joju','sylvia','georg','hege')
     }))
 
-# a lot of misc whatever
-thumbnails_always_submenu = True
-
 if qshot.EXECUTABLE == 'rvXXXX':
 	SCHEME = 'darker'
 elif qshot.EXECUTABLE == 'hiero':

@@ -38,7 +38,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				                icon = qicons.arrow.thin_right_12)
 		self.addSeparator()
 
-
 	def jump_to_shotlist(self, *x):
 		import qshot.api.db as db # lazy import
 		shot_ids = [q.sourcedata['shot_id'] for q in self.selected]
@@ -141,16 +140,16 @@ class _TaskSummaryMenu_base(object):
 		submenu.setIcon(qicons.view.calendar.getQIcon())
 		self.addMenu(submenu)
 
-		if self.data['entity_type']=='Task':
-			self.form = _TaskMenu_DateUi(submenu, **self.data)
+		if self.entity_type=='Task':
+			self.form = _TaskMenu_DateUi(submenu, **self.firstEntity)
 		else:
 			if len(self.selected)==1:
 				step = self.columnConfig.step
 				try:
-					tasks = [t for t in self.data['tasks'] if t['step']==step]
+					tasks = [t for t in self.firstEntity['tasks'] if t['step']==step]
 				except:
-					if self.data['_tasks']:
-						tasks = [t for t in self.data['_tasks'] if t['step']==step]
+					if self.firstEntity['_tasks']:
+						tasks = [t for t in self.firstEntity['_tasks'] if t['step']==step]
 					else:
 						tasks = []
 				if tasks:
@@ -182,7 +181,6 @@ class _TaskSummaryMenu_base(object):
 		reload(gridsave)
 		gridsave.emitSaveSignal(self, C.grSave_saveTask, column, value)
 
-
 	def _add_statuses(self, show_clear=True):
 		import qshot.config_tasks as config_tasks
 		statuses = config_tasks.get_statuses('Task', self.projectname, self.step)
@@ -198,12 +196,11 @@ class _TaskSummaryMenu_base(object):
 			qth.makeAction(self.parent_menu, 'Clear Status',
 			               lambda x: self.emit_signal('status', ''))
 
-
 	def _add_users(self, show_clear=True):
 		import qshot.api as api # lazy import
 		import qshot.entities.user.find as user_find # lazy import
 		# todo: The users-per-step query is very slow. Need to cache the results or something
-		task_users = api.task.get_users_per_step(self.link_type, self.data['project_id'], self.step)
+		task_users = api.task.get_users_per_step(self.link_type, self.firstEntity['project_id'], self.step)
 		task_user_ids = [u['id'] for u in task_users]
 
 		self.parent_menu.addSeparator()
@@ -267,22 +264,24 @@ class TaskSummaryMenu(_TaskSummaryMenu_base,
 		self.columnConfig = self.first.kolumnConfig
 
 		# Remove darkened background on disabled menu items
-		qshot.gui.menus.dontDarkenDisabled(self)
+		self._dontDarkenDisabled()
 
 		if self.first:
-			self.data = self.first.sourcedata
+			self.firstEntity = self.first.sourcedata
+			self.entity_type = self.firstEntity['entity_type']
 		else:
-			self.data = {}
+			self.firstEntity = {}
+			self.entity_type = ''
 
-		self.projectname = self.data['projectname']
+		self.projectname = self.firstEntity['projectname']
 
 		# The following varies depending on whether this is a column in a task grid,
 		# or on a TaskSummary column in a grid for Shot, Asset, etc
-		if self.data['entity_type']=='Task':
-			self.link_type = self.data['link_type']
-			self.step = self.data['step']
+		if self.entity_type=='Task':
+			self.link_type = self.firstEntity['link_type']
+			self.step = self.firstEntity['step']
 		else:
-			self.link_type = self.data['entity_type']
+			self.link_type = self.entity_type
 			self.step = self.columnConfig['step']
 
 		self.setup_menu()
@@ -317,6 +316,7 @@ class TaskSummaryMenu(_TaskSummaryMenu_base,
 			for task in tasks:
 				misc.SHOW_HISTORY_FUCK_YEAH(self.parent(), 'Task', tasks[0]['id'])
 
+
 class TaskStatusMenu(TaskSummaryMenu):
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.TaskStatusMenu').debug
 	def setup_menu(self):
@@ -324,6 +324,7 @@ class TaskStatusMenu(TaskSummaryMenu):
 		self.makeAction('Status', enabled=False)
 		self.addSeparator()
 		self._add_statuses()
+
 
 class TaskUserMenu(TaskSummaryMenu):
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.TaskUserMenu').debug
@@ -336,15 +337,13 @@ class TaskUserMenu(TaskSummaryMenu):
 
 
 class TaskDateMenu(TaskSummaryMenu):
-	#def __init__(self, parent, position_DEPRECATED, selected, columnConfig,
-	#             show_task_history=True):
 	def setup_menu(self):
 		def on_set_date(x):
 			self.close()
 			self.emit_signal(None, None, x)
 
 		kwargs = {}
-		for k,v in self.data.items():
+		for k,v in self.firstEntity.items():
 			kwargs[str(k)] = v
 		self.form = _TaskMenu_DateUi(self, **kwargs)
 		self.form.signal_set_task_multiple_values.connect(on_set_date)
@@ -361,12 +360,14 @@ utf = unicode
 _fromUtf8 = unicode
 
 class _TaskMenu_DateUi(QtGui.QWidget):
+	"""Old date edit gui. Not in use, and a bit broken"""
 	signal_set_task_multiple_values = QtCore.pyqtSignal(dict)
 
 	def __init__(self, parent, progress=None, duration=None, worked=None,
 	             start_date=None, due_date=None, bid_days=None, days_adjust=None,
 	             **swallow):
 		super(_TaskMenu_DateUi, self).__init__(parent)
+		self.setDisabled(True)
 		self.changed = {}
 		self.build(self)
 		self._initialValues = {'start_date':start_date, 'due_date':due_date,

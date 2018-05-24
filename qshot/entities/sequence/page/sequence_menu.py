@@ -1,19 +1,10 @@
-#!/usr/bin/python
-# -*- coding: utf-8-*-
-
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.qthelpers import makeAction
 import qshot.icons2 as qicons2
 import qshot.gui.menus
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
-
-	__logname = 'PIKKEN'
-	__debug = qshot.loggers.register_logger(__logname).debug
-
-	#def add_column_specific_actions(self):
-	#	'''Show extra menu items if it is defined for selected column'''
-
+	__debug = qshot.loggers.register_logger(qshot.loggers.get_logname(__file__)).debug
 
 	def add_items(self):
 		self.__debug('')
