@@ -15,10 +15,13 @@ import qshot.config2.gui as confgui
 from delegates_base import BaseDelegate
 from .. import config as qgridconfig
 
-import qshot.loggers2
-LOG = qshot.loggers2.getLogger(qshot.loggers2.getLogName(__file__))
-LOG.setLevel(qgridconfig.LOGLEVELS['filmstrip'])
+import qshot.loggers2 as loggers2
+_LOGNAME = 'qshot.qgrid2.delegates'
+LOG = loggers2.getLogger(_LOGNAME)
 
+_LOGNAME = loggers2.getLogName(__file__)
+LOADLOG = loggers2.getLogger(_LOGNAME+'.ThumbLoad')
+LOADLOG.setLevel(qgridconfig.LOGLEVELS['filmstrip'])
 THUMBCONF = qgridconfig.THUMBNAIL_CONFIG
 QtImageClass = QtGui.QImage if qgridconfig.USE_QIMAGE else QtGui.QPixmap
 
@@ -45,6 +48,10 @@ def _getThumbnailPath(pathTemplate, thumbSize, globalGridOptions):
 	return path
 
 class _PixmapThread(QtCore.QThread):
+	"""
+	Loads each thumbnail into a QImage, so that the image exists in memory,
+	then emits a signal telling the delegate to create the thumbnauil pixmap
+	"""
 	PENDING = []
 	LOADED = {}
 	loadedPixmap = QtCore.Signal(str, int, int, int)
@@ -80,9 +87,11 @@ class _PixmapThread(QtCore.QThread):
 					pixmap = QtGui.QImage(path)##str(path).replace('\\','/').replace('jpeg','jpg'))
 					# check what happens with disconnected drives!
 					if (pixmap.width(),pixmap.height()) == (0,0):
+						LOADLOG.nag('LoadThread - No image found: %s' % path)
 						self.loadedPixmap.emit(None, 0, row, col)
 						self.LOADED[key] = False
 					else:
+						LOADLOG.nag('LoadThread - Emit: %s' % pathTemplate)
 						self.loadedPixmap.emit(pathTemplate, thumbSize, row, col)
 						if qgridconfig.USE_QIMAGE:
 							self.LOADED[key] = pixmap
@@ -104,7 +113,15 @@ class _PixmapThread(QtCore.QThread):
 					LOG.exception(err)
 
 class PixmapRefreshThread(QtCore.QThread):
+	"""
+	Emit a signal that tells the FilmStrip delegate to refresh once new
+	thumbnails are loaded. Just doing that once is enough, as the gui will
+	very often fail to update if the GIL is occupied elsewhere. So we have to
+	make do with something that certainly looks like a pretty strange hack, but
+	trust me - getting this to work propertly was no fun.
+	"""
 	goBaby = QtCore.Signal(float)
+	_log = loggers2.getLogger(_LOGNAME+'._PixmapThread')
 	def __init__(self, parent):
 		super(PixmapRefreshThread, self).__init__(parent)
 		self.timePassed = 0
@@ -113,9 +130,15 @@ class PixmapRefreshThread(QtCore.QThread):
 
 	def run(self):
 		while 1:
+			print 'FUCK'
 			timePassed = time.time()-self.timePassed
-			if timePassed < 1:
+			if timePassed < 2:
+				LOADLOG.nag2('RefreshThread - Emit refresh (%s)' % timePassed)
 				self.goBaby.emit(timePassed)
+			#	continue
+			#elif timePassed < 5:
+			#	LOADLOG.warn('FITTE - Emit refresh (%s)' % timePassed)
+			#	self.goBaby.emit(timePassed)
 			time.sleep(0.25)
 
 
@@ -133,22 +156,33 @@ class _FilmStripMixin(BaseDelegate):
 
 	def _setupPixmapThreads(self):
 		if self._pixmapThread is None:
+			# Loads each thumbnail into a QImage, so that the image exists in memory,
+			# then emits a signal telling the delegate to create the thumbnail pixmap
 			self._pixmapThread = _PixmapThread(self)
 			self._pixmapThread.loadedPixmap.connect(lambda *x: self._onPixmapLoaded(*x))
 			self._pixmapThread.start()
 			self._loadedPixmaps = self._pixmapThread.LOADED
 
+			# Emits a signal (several times) that tells the FilmStrip delegate to
+			# refresh once new thumbnails are loaded
 			self._pixmapRefreshThread = PixmapRefreshThread(self)
+			view = self.parent()
+			viewName = view.objectName().split('/')[-1]
 			def refresh(timePassed):
-				v = self.parent()
-				if v.isVisible():
-					print('PixmapRefreshThread {0:.2f} ({1})'
-						  .format(timePassed, v.objectName()))
-					v.model().layoutChanged.emit()
+				# Force a refresh when thumbnails are ready
+				if view.isVisible():
+					LOADLOG.info('Emit layoutChanged FUCK FITTERI ({:2f}) {}'.format(timePassed, viewName))
+					view.model().layoutChanged.emit()
+					QtGui.QApplication.processEvents()
+				else:
+					LOADLOG.nag2('View hidden: <%s>' % viewName)
 			self._pixmapRefreshThread.goBaby.connect(refresh)
 			self._pixmapRefreshThread.start()
 
 	def _onPixmapLoaded(self, pathTemplate, thumbOrigWidth, row, column):
+		view = self.parent()
+		LOADLOG.nag('Delegate - loaded %s  (<%s>, %i/%i)'
+		             % (Path(pathTemplate).name, view.objectName(), row, column))
 		if '%' in pathTemplate:
 			self._loadedPixmaps2[(pathTemplate, thumbOrigWidth)] = (pathTemplate % thumbOrigWidth)
 		else:
@@ -156,6 +190,7 @@ class _FilmStripMixin(BaseDelegate):
 
 		index = self.parent().model().index(row, column)
 		self.parent().model().dataChanged.emit(index, index)
+		LOADLOG.nag('Reset RefreshThread timer')
 		self._pixmapRefreshThread.timePassed = time.time()
 
 

@@ -58,11 +58,11 @@ CRAZY_LOGGING = False
 _INSANE_LOGGING = False
 
 LOGLEVELS = {
-	'controller': _loggers.INFO,
-	'model':      _loggers.INFO,
-    'view':       _loggers.INFO,
-	'store':      _loggers.NAG2,
-	'filmstrip':  _loggers.NAG2,
+	'controller': _loggers.NOTICE,
+	'model':      _loggers.NOTICE,
+    'view':       _loggers.NOTICE,
+	'store':      _loggers.DEBUG,
+	'filmstrip':  _loggers.WARN,
 
     'view_mouseMoveEvent': CRAZY_LOGGING,
     'View.getSelected': CRAZY_LOGGING,
