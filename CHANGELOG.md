@@ -1,7 +1,29 @@
-﻿3.0-PySide2-beta9c
-3.0-PySide2-beta9c
+﻿3.0-beta36
+3.0-beta36
 doc:3.0-beta17x
 released:2018-04-05
+
+
+**3.0-beta37** (2018-05-25)
+
+* A lot of bugfixes on adding gallery items
+* BugFix dragdrop to Gallery
+* Add/remove/update rows; inject thumbnails
+* Mega simplify qgrid.data
+  - Use original sourcedata dict for each row.
+  - Use RowData class for source data - not just dict or sdict.
+  - Renamed attrs for sourceData, columnConfig, cachedAttributes, gridRows; added qgrid demos
+  - Made getRowData() a method on qgrid.RowData - no longer standalone function. Various cleaning
+* QGRID: Add/remove/update rows, thumbnails.
+
+**3.0-beta35-36** (2018-05)
+
+* Screengrab and paste/grab thumbnail bug fixes
+* Improved screengrab functionality; aspect ratio
+* Gallery menu cleaning
+* Simplified qgrid.DisplayData.rows
+  Use RowData class for source data - not just dict or sdict.
+
 
 3.0-PySide2-beta9
 
@@ -32,13 +54,13 @@ NEW QLOAD/SNAPSHOT
 
 3.0-beta30
 
- 2017-09-22: 
+ 2017-09-22:
    * Merged 2.6.8 final, 2.6.9
-     - Shot Sidebar refactor 
+     - Shot Sidebar refactor
      - Create subshots
      - Auto denoise
    * Merged app and PySide branches:
- 
+
 
 3.0-beta29
 Mega much stuff. Started releasing August 2017

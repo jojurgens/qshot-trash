@@ -1,8 +1,8 @@
 from __future__ import print_function
 import os, sys, socket, time
 
-__version__ = '3.0-beta35'
-__detailed_version__ = '3.0-beta35'
+__version__ = '3.0-beta37'
+__detailed_version__ = '3.0-beta37'
 __doc_version__ = '3.0-beta17x'
 __release_date__ = '2063-04-05'
 __previous_version__ = '3.0'
@@ -384,11 +384,6 @@ SPLASHSCREEN = _SplashScreenDummy()
 _SPLASHSCREEN_PATH = 'qshot_3.0.jpg'
 
 def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH):
-	with open(ROOTDIR+'/version.txt', 'r') as f:
-		_text = f.read().split('\n')
-		version	 = _text[0]
-		detailed_version  = _text[1]
-
 	VERSION_COLOR = (44,44,44)
 	QtCore, QtGui, Qt, qapp = _init_qt(get_qt_modules=True)
 
