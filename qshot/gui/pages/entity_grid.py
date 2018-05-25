@@ -405,14 +405,19 @@ class GridInject(object):
 		# other cells that may have changed and update those
 
 	def updateThumbnail(self, id, thumbnail):
-		row = self.daddyGrid.DATA.find_one('id', id)
+		#row = self.daddyGrid.DATA.find_one('id', id)
+		row = {'id': id}
 		if isinstance(thumbnail, basestring):
 			row['_thumbnail'] = thumbnail
 		else:
-			row['thumbnail'] = thumbnail
-		row._rowCachedAttributes18.clear()
+			row['_thumbnail'] = str(thumbnail)
+		row.pop('thumbnail', None)
+		self.daddyGrid.updateRows(row)
 		self.daddyGrid.VIEW.delegates['thumbnail']._loadedPixmaps.clear()
-		self.daddyGrid.MODEL.layoutChanged.emit()
+		##else:
+		##	row['thumbnail'] = thumbnail
+		##row._rowCachedAttributes18.clear()
+		##self.daddyGrid.MODEL.layoutChanged.emit()
 
 
 	def injectColumn2017(self, key, new_data, caller, highlight=NotImplemented):

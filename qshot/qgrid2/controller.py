@@ -477,16 +477,19 @@ class Controller(QtCore.QObject):
 				self.VIEW._emitSelectionChange('after', caller='Controller._onDisplayDataBuilt')
 			self._initialLoadDone = True
 
-	def updateRows(self, rows, insertNew=False):
+	def updateRows(self, rows, insertNew=False, refreshModel=True):
 		currentSelection = [x['id'] for x in self.selectedData()]
-		new, updated = self.DATA.updateRows(rows, insertNew)
-		# Force a reload of the grid model. We kind'a don't need to do this,
-		# but might get issues with sorting and grouping otherwise:
-		self._onDisplayDataBuilt(self.DATA)
-		selectRows = [x['id'] for x in new] if new else currentSelection
-		self.vm.selectRowsById(selectRows,
-		                       emit_selection_changed=len(new)>0,
-		                       highlight=1, highlightColor=None)
+		new, updated = self.DATA.updateRows([rows], insertNew)
+		if refreshModel:
+			# Force a reload of the grid model. We kind'a don't need to do this,
+			# but might get issues with sorting and grouping otherwise
+			self._onDisplayDataBuilt(self.DATA)
+			selectRows = [x['id'] for x in new] if new else currentSelection
+			self.vm.selectRowsById(selectRows,
+				                   emit_selection_changed=len(new)>0,
+				                   highlight=1, highlightColor=None)
+		else:
+			self.MODEL.layoutChanged.emit()
 
 	def __afterInsertRows(self, rowdata):
 		self._log.debug('%s - highlight rows)' % self._logName)
