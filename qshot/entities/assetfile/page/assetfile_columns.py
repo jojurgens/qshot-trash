@@ -10,8 +10,10 @@ import qshot.gui.columns.status as stepstatus_columns
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.qgrid2.data as qgrid_data
 import qshot.entities.task.page.task_menu as task_menu
-import qshot.entities.task.page.task_cell as task_cell
 from qshot.gui.columns.status import StatusColumn
+import qshot.gui.columns.icon_columns as icon_columns
+import qshot.gui.columns.entity_columns as entity_columns
+import qshot.icons2 as qicons
 
 edit = True
 
@@ -130,10 +132,6 @@ class ColumnConfig(object):
 	def get_nicename(self, name): # not touched
 		return ' '.join([x.capitalize() for x in name.split('_')])
 
-import qshot.entities.task.page.task_cell as task_cell
-import qshot.gui.columns.icon_columns as icon_columns
-import qshot.gui.columns.entity_columns as entity_columns
-import qshot.icons2 as qicons
 
 class LinkColumn(StatusColumn):
 	def __init__(self, *args, **kwargs):

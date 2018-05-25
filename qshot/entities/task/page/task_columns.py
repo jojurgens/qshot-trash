@@ -11,7 +11,6 @@ import qshot.gui.columns.entity_columns as entity_columns
 import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.entities.prettydate as prdate
 from qshot.entities.version.page.version_cell import VersionColumn, VersionErrorsColumn
-import qshot.entities.task.page.task_cell as task_cell
 import qshot.entities.task.page.task_menu as task_menu
 import qshot.entities.task.page.task_summary as task_summary
 import qshot.entities.task.page.task_page_scratch as tskcratch

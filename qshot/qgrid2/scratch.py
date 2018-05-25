@@ -33,6 +33,7 @@ if 1:
 			# Clicked column has a custom contextmenu. This is set in the column config
 			if QCONFIG.debug['reload_menu'] \
 			   and first.columnConfig.__module__ == 'qshot.entities.task.page.task_cell':
+				qshot.RAISE_HELL('qshot.entities.task.page.task_cell')
 				import qshot.entities.task.page.task_cell as cell
 				import qshot.entities.task.page.task_menu as task_menu
 

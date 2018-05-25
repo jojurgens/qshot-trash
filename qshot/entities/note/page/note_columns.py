@@ -4,7 +4,6 @@ import qshot.qgrid2.columns as qgrid_columns
 import qshot.entities.task.page.task_columns as task_columns
 import qshot.entities.note.page.note_cell as note_cell
 import qshot.entities.note.page.note_delegates as note_delegates
-import qshot.entities.task.page.task_cell as task_cell
 from qshot.gui.columns.status import StatusColumn
 
 

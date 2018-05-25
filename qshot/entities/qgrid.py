@@ -19,9 +19,6 @@ import qshot.qt.qthelpers as qth
 COLORS = QGRID_CONFIG2.colors
 
 # merge w project.ProjectDelegate
-# deprecate identical class in task_cell
-
-
 
 # ==============================================================================
 
