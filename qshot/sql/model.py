@@ -1330,7 +1330,7 @@ class Task(_b.EntityBase, DeclarativeBase,
 			self.link_type = ''
 		elif value:
 			self.link_type = entity_type
-		self._log.nag("Set Task(%s).link_type = '%s'" % self.link_type)
+		self._log.nag("Set Task(%s).link_type = '%s'" % (self, self.link_type))
 		return value
 
 	@sq.orm.validates('bid_days', 'days_adjust', 'worked')

@@ -16,9 +16,9 @@ OPTIONS = {
     'tx_qgrid.data-print_every':  10000,
 
     # Renamed timing options. The following haven't been implemented yet
-    'time_entity_grid_load':      True,
-    'print_entity_grid_load':     True,
-    'time_task_sidebar':          True,
+    'time_entity_grid_load':      False,
+    'print_entity_grid_load':     False,
+    'time_task_sidebar':          False,
     'FilmStripDelegate-newTiming': False,
     'FilmStripDelegate-newTiming-print_every': 1000,
 }

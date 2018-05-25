@@ -166,6 +166,7 @@ class TaskStepColumn(qgrid_columns.Column):
 				}
 		return self._steps[step]
 
+
 class TaskCodeDelegate(icon_columns.IconTextDelegate):
 	def paint(self, painter, option, index):
 		super(TaskCodeDelegate, self).paint(painter, option, index)
@@ -313,6 +314,7 @@ class TaskNoteCountDelegate(qgrid_delegates.BaseDelegate):
 				painter.drawPixmap(pos, option.rect.y()+3,  noteIcon)
 		else:
 			self.paintBackground(painter, option, index, colConfigX)
+
 
 # merge this w ProjectStatus and shit
 class TaskUserColumn(qgrid_columns.Column):

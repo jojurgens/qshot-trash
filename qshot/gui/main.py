@@ -813,7 +813,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 
 class PageLoader(object):
-	_log  = _loggers.register_logger(_LOGNAME+'.PageLoader')
+	_log  = loggers2.getLogger(_LOGNAME+'.PageLoader')
 	def __init__(self, window):
 		self._log.debug('')
 		self.w = window

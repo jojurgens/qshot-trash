@@ -814,7 +814,7 @@ class TaskSummaryColumn(qgrid_columns.Column):
 		self.width = [60,30][step.substep]
 
 		self.STATUS_ICONS = config_tasks.STATUSES._icons
-		self._html = TaskHtmlSummary()
+		self._html = TaskHtmlTooltip()
 
 	def toolTipSetter2019(self, item, colConfigX, rowDataX, cellDataX):
 		tip = self._html.task_summary(cellDataX['value'])
@@ -944,7 +944,7 @@ import qshot.reader2 as read
 	# Must put html in separate file, due to bug in WingIde's that makes the app extremely slow at times
 import qshot.entities.task.page.ui.task_summary_html as crap
 
-class TaskHtmlSummary(object):
+class TaskHtmlTooltip(object):
 	def task_summary(self, task, webpage=False):
 		if not task:
 			return ''

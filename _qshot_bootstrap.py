@@ -1,4 +1,5 @@
-import os, sys, socket
+from __future__ import print_function
+import os, sys, socket, time
 
 __version__ = '3.0-beta35'
 __detailed_version__ = '3.0-beta35'
@@ -54,8 +55,7 @@ def swallow_stdout():
 if 'pythonw' in sys.executable.lower():
 	swallow_stdout()
 
-
-# ------------------------------------------------------------------------------
+# =============================================================================
 
 _SQLITE = os.getenv('QSHOT_SQLITE') in ('True','1')
 _SQLITE_IN_MEMORY = os.getenv('QSHOT_SQLITE_IN_MEMORY') not in ('False','0')
@@ -113,7 +113,7 @@ class DatabaseConfig:
 			self._mysql_url = 'sqlite:///:memory:'
 			self._mysql_hostname, self._mysql_user, self._mysql_password, = '','',''
 			self._mysql_test_database, self._mysql_port = True, -1
-			print self._mysql_url
+			print( self._mysql_url)
 		else:
 			self._DATABASE = 'mysql'
 			self._sqlite_path = ''
@@ -205,8 +205,6 @@ class DatabaseConfig:
 				    or '/qshot/' in __file__.replace('\\','/')):
 					TESTDB = False
 		return TESTDB
-
-
 
 	@classmethod
 	def get_config(cls):
@@ -374,6 +372,7 @@ def _init_qt(get_qt_modules=False):
 		return QtCore, QtGui, Qt, qapp
 	return qapp
 
+# -----------------------------------------------------------------------------
 
 class _SplashScreenDummy:
 	VISIBLE = False
