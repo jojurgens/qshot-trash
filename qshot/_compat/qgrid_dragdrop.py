@@ -162,6 +162,7 @@ if 1:
 		# Load from new and updated entities and inject into grid
 		if added:
 			self._log.info('Added %i items' % len(added))
+			added = [x.extract() for x in added]
 			self.pageGrid.updateRows(added, insertNew=True)
 		else:
 			self._log.info('Nothing added')

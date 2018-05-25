@@ -135,6 +135,7 @@ class Page(entity_page.EntityPage):
 	    },
 	    'gridConfig2017': {
 	        'initialView': 'boxView',
+	        'acceptDropXXX': True,
 	        #'thumbnailRatio': 1,
 	        #'defaultGrouping': 'category'
 	    }

@@ -105,7 +105,7 @@ def makeCommandButton(parent, text, callback, icon=None, toolTip='', flat=True, 
 
 class DragDropToAsset(qshot.Command):
 	def __init__(self, parent, asset_id, dropped, lazy=False):
-		LOG.debug('DragDropToAsset %s - %s' % (asset_id, dropped))
+		LOG.nag('DragDropToAsset %s - %s' % (asset_id, dropped))
 		self.parent = parent
 		self.set_path_root = False
 		self.set_path_ref = False
@@ -126,8 +126,10 @@ class DragDropToAsset(qshot.Command):
 		if not Path(dropped[0]).isdir()\
 		   and not any([dropped[0].endswith(x)
 		                for x in ('.ma','.mb','.blend','.obj','.ztl')]):
+			LOG.nag('Dropped file is not a 3d file - abort')
 			return False
 
+		LOG.nag('Handle dropped file')
 		asset = self.get_asset(self.asset_id)
 		if Path(dropped[0]).isdir():
 			self.set_path_root = True

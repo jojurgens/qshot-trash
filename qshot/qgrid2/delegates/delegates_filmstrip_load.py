@@ -20,6 +20,7 @@ def _getThumbnailPath(pathTemplate, thumbSize, globalGridOptions):
 		path = pathTemplate % thumbSize
 	else:
 		path = pathTemplate
+	return path
 ##	if (globalGridOptions['local_cache']
 ##	    and '/kutoppen/' in path
 ##	    and thumbSize!=720
@@ -28,7 +29,14 @@ def _getThumbnailPath(pathTemplate, thumbSize, globalGridOptions):
 ##		                    'C:/qvisten_pipeline/qshot_storage')
 ####	print ('{thumbSize}; local_cache:{local_cache}, pixmap_thread:{pixmap_thread} - {path}'
 ####	       .format(thumbSize=thumbSize, path=path, **globalGridOptions))
-	return path
+# total failure
+##	local = path.replace('S:/pipeline/qshot_storage2',
+##	                     'C:/qvisten_pipeline/qshot_storageFITTA')
+##	if not Path(local).exists():
+##		print 'copy', local
+##		Path(path).copy(local)
+##		return path
+##	return local
 
 
 class _PixmapThread(QtCore.QThread):

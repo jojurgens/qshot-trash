@@ -479,7 +479,15 @@ class Controller(QtCore.QObject):
 
 	def updateRows(self, rows, insertNew=False, refreshModel=True):
 		currentSelection = [x['id'] for x in self.selectedData()]
-		new, updated = self.DATA.updateRows([rows], insertNew)
+		if not self.DATA:
+			# Hmm... DisplayData isn't set when grid is empty - eg no filters
+			# matched - which causes problems when we add new rows
+			if not insertNew:
+				raise qshot.ArgumentError('Found no matching rows to update - try passing `insertNew=True` if you intend to do that')
+			else:
+				self.load(rows)
+				return
+		new, updated = self.DATA.updateRows(rows, insertNew)
 		if refreshModel:
 			# Force a reload of the grid model. We kind'a don't need to do this,
 			# but might get issues with sorting and grouping otherwise
