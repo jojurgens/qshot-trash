@@ -1,4 +1,4 @@
-from qshot.qt import Qt # temp
+from qshot.qt import QtGui, Qt # temp
 import qshot.icons2 as qicons
 
 THUMBNAIL_CONFIG = {
@@ -17,8 +17,8 @@ THUMBNAIL_CONFIG = {
     'tooltip':     False
 }
 
-THUMBNAIL_PROXY = False
 USE_QIMAGE = True
+QT_IMAGE_CLASS = QtGui.QImage if USE_QIMAGE else QtGui.QPixmap
 
 delegate_defaults = {'alternatingRowColors': True,
                      'highlightSelectedRow': True,
@@ -38,6 +38,8 @@ DOUBLECLICK = True
 DELEGATES = True
 CONTEXT_SIGNALS = True
 MODELTEST = True
+THUMBNAIL_PROXY = False
+
 
 
 # DELEGATE_DRAW_GRID is an attempt at painting the grid only once,

@@ -14,6 +14,7 @@ import qshot._timing
 import qshot.config2.gui as confgui
 from delegates_base import BaseDelegate
 from .. import config as qgridconfig
+from .. config import THUMBNAIL_CONFIG, QT_IMAGE_CLASS
 
 import qshot.loggers2 as loggers2
 _LOGNAME = 'qshot.qgrid2.delegates'
@@ -22,8 +23,6 @@ LOG = loggers2.getLogger(_LOGNAME)
 _LOGNAME = loggers2.getLogName(__file__)
 LOADLOG = loggers2.getLogger(_LOGNAME+'.ThumbLoad')
 LOADLOG.setLevel(qgridconfig.LOGLEVELS['filmstrip'])
-THUMBCONF = qgridconfig.THUMBNAIL_CONFIG
-QtImageClass = QtGui.QImage if qgridconfig.USE_QIMAGE else QtGui.QPixmap
 
 _SHOW_TESTIMAGE = False
 
@@ -233,7 +232,7 @@ class FilmStripDelegate(_FilmStripMixin):
 if 1:
 	def _getPixmap(self, index, path_template, thumbOrigWidth):
 		if _SHOW_TESTIMAGE:
-			return  QtGui.QImage(THUMBCONF['testImagePath']) # haaa haaa haaa - see above
+			return  QtGui.QImage(THUMBNAIL_CONFIG['testImagePath']) # haaa haaa haaa - see above
 		if TNEW:
 			tm = ttime()
 
@@ -255,7 +254,7 @@ if 1:
 				##if '%' in path_template:
 				##	pth = path_template % thumbOrigWidth
  				##	##tm = time.time()
-				##	img = QtImageClass(pth) # set QtImageClass to QPixMap
+				##	img = QT_IMAGE_CLASS(pth) # set QT_IMAGE_CLASS to QPixMap
 				##	##img = QtGui.QImage(path_template % thumbOrigWidth)
 				##	##SLOWFUCK['QImage'] += time.time()-tm
 				##
@@ -263,8 +262,8 @@ if 1:
 				##	##pixmap = QtGui.QPixmap(path_template % thumbOrigWidth)
 				##	##SLOWFUCK['QPixmap'] += time.time()-tm
 				##else:
-				##	img = QtImageClass(path_template) # os.path.exists(path_template)
-				img = QtImageClass(path) # os.path.exists(path_template)
+				##	img = QT_IMAGE_CLASS(path_template) # os.path.exists(path_template)
+				img = QT_IMAGE_CLASS(path) # os.path.exists(path_template)
 				if key not in self._loadedPixmaps:
 					self._loadedPixmaps[key] = img
 
@@ -290,9 +289,9 @@ if 1:
 					# access is the bottleneck
 					##if path_template and QCONFIG.THUMBNAIL_PROXY:
 					##	if '%' in path_template:
-					##		img = QtImageClass(path_template % 64)
+					##		img = QT_IMAGE_CLASS(path_template % 64)
 					##	else:
-					##		img = QtImageClass(path_template)
+					##		img = QT_IMAGE_CLASS(path_template)
 					##else:
 					# Show a transparent image until the real one is ready
 					img = self._placeholderImage
@@ -300,11 +299,11 @@ if 1:
 			# Used in widget; no threaded image loading
 			if qgridconfig.THUMBNAIL_PROXY \
 			   and path_template and '%' in path_template:
-				img = QtImageClass(path_template % 64)
+				img = QT_IMAGE_CLASS(path_template % 64)
 			elif '%' in path_template:
-				img = QtImageClass(path_template % thumbOrigWidth)
+				img = QT_IMAGE_CLASS(path_template % thumbOrigWidth)
 			else:
-				img = QtImageClass(path_template) # os.path.exists(path_template)
+				img = QT_IMAGE_CLASS(path_template) # os.path.exists(path_template)
 
 		if TNEW:
 			do_timing_stuff('tt_getPixmap', tm)
@@ -396,7 +395,7 @@ if 1:
 			do_timing_stuff('_paintFilmStrip-B', T['tm_b'])
 
 ##		if qgridconfig.USE_QIMAGE and isinstance(pixmap, QtGui.QPixmap):
-##			raise Exception(pixmap = QtImageClass(THUMBCONF['testImagePath']) # deprecate
+##			raise Exception(pixmap = QT_IMAGE_CLASS(THUMBNAIL_CONFIG['testImagePath']) # deprecate
 		if not pixmap:
 			pixmap = self._placeholderImage
 
@@ -404,7 +403,7 @@ if 1:
 			# Image probably doesn't xist on disk
 			pixmap = self._placeholderImage
 
-		if THUMBCONF['scale']:
+		if THUMBNAIL_CONFIG['scale']:
 			# scale the image to fit inside area
 			PIXMAP_BEFORE_TRANSFORM = pixmap
 			pixmap = _scalePixmap(pixmap, thumbnail, is_thumbnail, origFactor, finalFactor,
@@ -566,16 +565,16 @@ if 1:
 		# issues with square thumbnails being shown in 16:9 boxes *asset tasks, for
 		# example, so this needs to be looked into
 		if is_thumbnail and (int(origFactor) != int(finalFactor)):
-			if not THUMBCONF['scaleTwice']:
+			if not THUMBNAIL_CONFIG['scaleTwice']:
 				pixmap = pixmap.scaled(int(thumbOrigWidth/scaleFactor), imageHeight,
-				                       *THUMBCONF['quality'])
+				                       *THUMBNAIL_CONFIG['quality'])
 			else:
 				# First scale up image to twice the desired size, then scale it
 				# down to target size. This gives better quality, but is twice as slow
 				# Huh - why scale up to 12? Must be a typo
 				pixmap = pixmap.scaled(thumbOrigWidth*12, imageHeight*2)\
 				    .scaled(int(thumbOrigWidth/scaleFactor), imageHeight,
-				            *THUMBCONF['quality'])
+				            *THUMBNAIL_CONFIG['quality'])
 		elif thumbnail:
 			pixmap = _scaleThumbnail(pixmap, rectWidth, imageHeight,
 			                         thumbOrigWidth, thumbOrigHeight)
@@ -593,15 +592,15 @@ if 1:
 			# square thumb
 			scaledImageWidth = scaledImageHeight
 
-		if not THUMBCONF['scaleTwice']:
+		if not THUMBNAIL_CONFIG['scaleTwice']:
 			pixmap = pixmap.scaled(scaledImageWidth, scaledImageHeight,
-			                       *THUMBCONF['quality'])
+			                       *THUMBNAIL_CONFIG['quality'])
 		else:
 			# First scale up image to twice the desired size, then scale it
 			# down to target size. This gives better quality, but is twice as slow
 			pixmap = pixmap.scaled(scaledImageWidth*2, scaledImageHeight*2)\
 			    .scaled(scaledImageWidth, scaledImageHeight,
-			            *THUMBCONF['quality'])
+			            *THUMBNAIL_CONFIG['quality'])
 		if TNEW:
 			do_timing_stuff('tt_scaleThumbnail', tm)
 		return pixmap
