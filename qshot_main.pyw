@@ -6,7 +6,7 @@ print 'import _qshot_bootstrap',round(time.time()-tm, 3)
 
 if __name__=='__main__':
 	tm = time.time()
-	qapp, splashscreen = bootstrap._show_splashscreen()
+	qapp, splashscreen = bootstrap.show_qshot_splashscreen()
 	print 'init qt', round(time.time()-tm, 3)
 
 	import qshot.gui.manage

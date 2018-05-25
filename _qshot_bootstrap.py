@@ -383,7 +383,8 @@ class _SplashScreenDummy:
 
 SPLASHSCREEN = _SplashScreenDummy()
 _SPLASHSCREEN_PATH = 'qshot_3.0.jpg'
-def show_splashscreen(filename=_SPLASHSCREEN_PATH):
+
+def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH):
 	with open(ROOTDIR+'/version.txt', 'r') as f:
 		_text = f.read().split('\n')
 		version	 = _text[0]
@@ -431,24 +432,28 @@ def show_splashscreen(filename=_SPLASHSCREEN_PATH):
 			if TEXT_TOP:
 				painter.drawText(x + w - 80, y + 5,  75, 15,
 					             Qt.AlignRight | Qt.AlignTop,
-					             detailed_version)
+					             __version__)
 				y += 17
 			else:
 				painter.drawText(x + w - 80, y + h -15,  75, 15,
-					             Qt.AlignRight | Qt.AlignBottom, detailed_version)
+					             Qt.AlignRight | Qt.AlignBottom,
+					             __version__)
 				y -= 30
 
-			if DatabaseConfig.mysql_test_database:
-				if TEXT_TOP:
-					painter.drawText(x + w - 80, y,  75, 15,
-						             Qt.AlignRight | Qt.AlignTop,
-						             'test db')
-					y += 17
-				else:
-					painter.drawText(x + w - 80, y+h,  75, 15,
-						             Qt.AlignRight | Qt.AlignBottom,
-						             'test db')
-					y -= 17
+			try:
+				if DatabaseConfig()._TEST_DB:
+					if TEXT_TOP:
+						painter.drawText(x + w - 80, y,  75, 15,
+							             Qt.AlignRight | Qt.AlignTop,
+							             'test db')
+						y += 17
+					else:
+						painter.drawText(x + w - 80, y+h,  75, 15,
+							             Qt.AlignRight | Qt.AlignBottom,
+							             'test db')
+						y -= 17
+			except:
+				pass
 
 			path = __file__.replace('\\','/')
 			dev = ''
@@ -467,7 +472,6 @@ def show_splashscreen(filename=_SPLASHSCREEN_PATH):
 						             Qt.AlignRight | Qt.AlignBottom,
 						             dev)
 			painter.end()
-
 
 		def showEvent(self, event):
 			super(Splash, self).showEvent(event)
@@ -500,11 +504,10 @@ def show_splashscreen(filename=_SPLASHSCREEN_PATH):
 	if 'python' in sys.executable:
 		qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 		qapp.processEvents()
-		qapp.SPLASH_SCREEN_FUCK = True
 
 	global SPLASHSCREEN
 	SPLASHSCREEN = SPLASH
-	return SPLASH
+	return qapp, SPLASH
 
 def _show_splashscreen(filename=_SPLASHSCREEN_PATH):
 	SPLASH = None

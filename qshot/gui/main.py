@@ -18,15 +18,18 @@ if __name__=='__main__':
 	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
-	from _qshot_bootstrap import _show_splashscreen
-	_qapp, _SPLASHSCREEN = _show_splashscreen()
-else:
-	_SPLASHSCREEN = None
-# ------------------------------------------------------------------------------
+	import _qshot_bootstrap
+	_qapp, _SPLASHSCREEN = _qshot_bootstrap.show_qshot_splashscreen()
 
-_tm = time.time()
-from _qshot_bootstrap import SPLASHSCREEN
-SPLASHSCREEN.showMessage('Loading Scripts', True)
+	# Start logging as early as possible
+	_LOGLEVEL = _qshot_bootstrap.setup_logging()
+	import qshot.loggers2 as loggers2
+	loggers2.QSHOT_LOGGER.critical('CLEAR_LOG')
+else:
+	import qshot.loggers2 as loggers2
+	from _qshot_bootstrap import SPLASHSCREEN as _SPLASHSCREEN
+
+# ------------------------------------------------------------------------------
 
 import qshot
 qshot.QGRID_ENTITY = False
@@ -53,7 +56,10 @@ if __name__=='__main__':
 
 else:
 	_LOGLEVEL = 0
+_tm = time.time()
+_SPLASHSCREEN.showMessage('Loading Scripts', True)
 
+tm = time.time()
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt, __version__
 
@@ -162,12 +168,12 @@ class QshotWindow(qtwindow.MainWindow):
 		if qshot.QT_VERSION != 'PyQt5':
 			check_db = misc.test_database_connection(self)
 			if not check_db:
-				SPLASHSCREEN.hide()
+				_SPLASHSCREEN.hide()
 				self.DATABASE_ERROR = True
 				return
 
 		# BUILD GUI
-		SPLASHSCREEN.showMessage('Building GUI', True)
+		_SPLASHSCREEN.showMessage('Building GUI', True)
 		self._log.debug('Execute ui file')
 
 		# execute the Qt Designer UI file
@@ -191,7 +197,7 @@ class QshotWindow(qtwindow.MainWindow):
 		# select what to show initially
 		self.windowSetProject(setPage=False)
 		self.pageLoader._setInitialPage()
-		SPLASHSCREEN.showMessage('QshotWindow: %s seconds' % round(time.time()-tm, 4))
+		_SPLASHSCREEN.showMessage('QshotWindow: %s seconds' % round(time.time()-tm, 4))
 
 		# Qt options:
 		# Show tooltips when hovering, even if window doesn't have focus
@@ -203,7 +209,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 		self.setWindowTitle(self._windowTitle)
 		self.setWindowIcon(qicons.film.clapper_red.QIcon)
-		SPLASHSCREEN.showMessage('QshotWindow: %s seconds' % round(time.time()-tm, 4))
+		_SPLASHSCREEN.showMessage('QshotWindow: %s seconds' % round(time.time()-tm, 4))
 
 
 	def _setup_page_signals(self):
@@ -290,7 +296,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 		if hasattr(self, 'BUILDING_WINDOW'):
 			del(self.BUILDING_WINDOW)
-		SPLASHSCREEN.hide()
+		_SPLASHSCREEN.hide()
 
 		## Repaint the window in order to show it before load starts -
 		## using QtGui.QApplication may cause crashing
