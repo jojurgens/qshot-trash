@@ -17,6 +17,8 @@ import qshot
 from qshot.sql.model import Assetfile as AF
 from qshot.projectpaths import is_local
 from qshot import Path
+import qshot.loggers2 as loggers2
+LOG = loggers2.getLogger(loggers2.getLogName(__file__))
 
 if qshot.debug.API_REORGANIZE:
 	from .. import db
@@ -32,6 +34,10 @@ def _log(level, text, verbosity, start_time=0):
 			print '[qshot.api.gallery] {0:>5}:  {1}'.format(round(time.time()-start_time, 2), text)
 		else:
 			print '[qshot.api.gallery] ' + text
+	if start_time:
+		LOG.nag('{0:>5}:  {1}'.format(round(time.time()-start_time, 2), text))
+	else:
+		LOG.nag(text)
 
 OVERWRITE = True
 LATEST_SHITBANG_VERSION = True
@@ -578,12 +584,13 @@ def copy_source(f, record, thumb, thumbnail_source, filetype, start_time, verbos
 
 	else:
 		# copy file to cache
-		_log(2, '_do_copy_source_image()', verbosity, start_time)
+		LOG.debug('_do_copy_source_image()')
 		source_copy = shame.copy_source_image_th25(_GALLERY,
 		                                           record.projectname, record.id, f)
-		_log(2, 'copied %s\n     %s'%(f, source_copy), verbosity, start_time)
+		LOG.debug('Copied %s to %s' % (f, source_copy))
+
 		if is_local(f):
-			_log(1, 'Source file is local', verbosity, start_time)
+			LOG.debug('Source file is local')
 			# if local file, use source copy as original source path
 			if thumb:
 				thumb['thumbnail_source'] = source_copy
@@ -592,7 +599,6 @@ def copy_source(f, record, thumb, thumbnail_source, filetype, start_time, verbos
 		else:
 			record.path_origin = record.path
 			record.path = source_copy
-
 
 
 def __stoopid_path_hackshit(Path, path, start_time, _log):

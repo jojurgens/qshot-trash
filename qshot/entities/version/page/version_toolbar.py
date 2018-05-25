@@ -99,10 +99,10 @@ class ToolBar(tb3.ToolBar,
 		self.signal_toolbar_step_selected.emit(values)
 
 	def save_settings(self):
+		##if getattr(self, 'stepCombo', None) is not None:
+		##	qshot.RAISE_HELL('save stepcombo')
+		##return
 		if getattr(self, 'stepCombo', None) is not None:
-			qshot.RAISE_HELL('save stepcombo')
-		return
-		if hasattr(self, 'stepCombo'):
 			values = self.stepCombo.getCheckedData()
 			values = [x['code'] for x in values]
 

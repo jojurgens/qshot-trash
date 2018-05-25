@@ -150,7 +150,7 @@ class NoteWidget(note_widgets._NoteWidget):
 			"Create Note on %s \n'%s'" % (self.context.entity['entity_type'],
 				                          self.context.entity['code']))
 
-		view = self.noteGrid.view()
+		view = self.noteGrid.view3()
 		view.blockSignals(True)
 		view.clearSelection()
 		view.blockSignals(False)
@@ -372,7 +372,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		#self.noteGrid._buildGrid()
 		self.noteGrid.view3().header().hide()
 		self.noteGrid.view3().setUniformRowHeights(False)
-		#self.noteGrid.view().setStyle-Sheet('border: 1px solid rgb({0},{0},{0});'.format(50))
+		#self.noteGrid.view3().setStyle-Sheet('border: 1px solid rgb({0},{0},{0});'.format(50))
 		self.noteGrid.gridView.setSelectionMode(
 			QtGui.QAbstractItemView.SingleSelection)
 
@@ -548,24 +548,23 @@ class NoteGrid(grid.PageGrid):
 		# Somehow can't get QGrid's select row command to scroll correctly down
 		self._log.debug('')
 		view = self.view2()
-		rows = view.getRows(indexes=True)
-		if not rows:
+		indexes = view.getIndexes()
+		if not indexes:
 			return None
-##		#activeRows = [row for row in rows \
-##		#              if not rows[0].internalPointer().getCell('closed').get('value')]
+##		#activeRows = [row for row in indexes \
+##		#              if not indexes[0].internalPointer().getCell('closed').get('value')]
 ##		#if activeRows:
 ##		# this will emit the signal that will then clear the grid
 ##		# when grouping is on. Obscure shit
 		isGrouping = self.gridConfig.get('grouping_NEW_CONFIG') is not None
-		if len(rows) > 1:
-			lastItem = rows[-1].internalPointer()
+		if len(indexes) > 1:
+			lastItem = indexes[-1].internalPointer()
 			if lastItem.itemRowSourceData['id']==current_note_id:
-				view.selectRows([rows[-1]], blockSignals=isGrouping,
+				view.selectRows([indexes[-1]], blockSignals=isGrouping,
 				                caller='NoteGrid.selectLastRow')
 				scroll = view.verticalScrollBar()
 				view.verticalScrollBar().setValue(scroll.maximum())
 				scroll.height()
-		return rows[-1]
 
 
 	def _mousePressed(self, event):
@@ -593,7 +592,7 @@ class NoteGrid(grid.PageGrid):
 				# clicking right side of cell - show type menu
 				self.menu_status.exec_(pos)
 			elif x <= 20:
-				data = v._underCursor['data']._rowSourceData
+				data = v._underCursor['data']._rowSourceData18
 
 				#import qshot.qt
 				#import qshot.entities.note.note_widgets as note_widgets

@@ -50,7 +50,9 @@ class GridLoader(object):
 	           emit_selection_changed = False,
 	           load_secret = '',
 	           limit = None,
-	           loadObject=None, **kwargs):
+	           loadObject=None,
+	           injectRows2018 = False,
+	           **kwargs):
 		self._loadlog.notice("%s.load() - page: %s, caller: %s"
 		                    % (self.__class__.__name__, self.pageType, caller))
 		self._TIMING = _TIMING() if _TIMING else None
@@ -72,7 +74,7 @@ class GridLoader(object):
 			#  todo: make sure we're passing `force` when doing reload from gui
 			self._loadlog.debug('filters havent changed- abort load')
 			return
-		else:
+		elif not injectRows2018:
 			self._current_filters = filters
 
 		# Deprecating ugly old stuff -------------------------------------------
@@ -81,22 +83,26 @@ class GridLoader(object):
 		# ======================================================================
 
 		# Save current row selection and clear grid and subtabs
-		self._beforeLoad(clear=clear,
-		                 maintain_selection = maintain_selection,
-		                 clear_subtabs = clear_subtabs,
-		                 select_rows = select_rows)
-		CONFIG.debug['load_time_total'] = time.time()
+		if not injectRows2018:
+			self._beforeLoad(clear=clear,
+			                 maintain_selection = maintain_selection,
+			                 clear_subtabs = clear_subtabs,
+			                 select_rows = select_rows)
 
+		CONFIG.debug['load_time_total'] = time.time()
 		if self.pageType in ('Asset', 'Shot', 'Sequence'): # , 'Sequence'
-			if self.pageType in ('Asset', 'Shot')\
-			   and (not filters\
-			        or (sorted(filters.keys()) == ['text_search', 'uid'] and not filters['text_search'])\
-			        or filters.keys() == ['uid']):
+			if (self.pageType in ('Asset', 'Shot')\
+			    ##and not injectRows2018
+			    and (not filters\
+			         or (sorted(filters.keys()) == ['text_search', 'uid']
+			             and not filters['text_search'])\
+			         or filters.keys() == ['uid'])):
 				# No filters, so clear grid and subtabs. Sequence page doesnt
 				# currently have filters, so only if page is Asset/Shot
 				self.DADDY.clear()
 				return
-
+			if injectRows2018:
+				raise NotImplementedError('injectRows2018 on  progressively loaded suckers')
 			self._loadProgressively(self.pageType, filters,
 			                        emit_selection_changed = emit_selection_changed,
 			                        caller = caller,
@@ -124,11 +130,16 @@ class GridLoader(object):
 			_print_timing_9281(self, entity_list2)
 
 			# Load results in grid
-			self.fillGrid(entity_list2,
-			              caller='PageGrid.load',
-			              emit_selection_changed=emit_selection_changed)
+			if injectRows2018: #entity_list2[0]['task']
+				#for ent in entity_list2:
+				self.daddyGrid.updateRows(entity_list2, insertNew=True)
+			else:
+				self.fillGrid(entity_list2,
+				              caller='PageGrid.load',
+				              emit_selection_changed=emit_selection_changed)
 
 			_print_timing_3145(self, entity_list2)
+			return entity_list2
 
 
 	def _loadProgressively(self, entity_type, filters, emit_selection_changed=False,
@@ -639,7 +650,8 @@ class GridLoader(object):
 			for x in slected:
 				selectedIndex, selectedItem = (x['getSelected_REFACTORING_index'], x.treeItemx)
 				if not selectedItem.isGroupingRow:
-					rowDataX = selectedItem.rowInfo('row', index2017=selectedIndex)
+					rowDataX = selectedItem.rowInfo('row', index2017=selectedIndex,
+					                                caller='Grid._beforeLoad')
 					grid._selected_rows.append(rowDataX['id'])
 		else:
 			grid._selected_rows = []
@@ -691,14 +703,14 @@ class GridLoader(object):
 				# We want to have the SAME entitylist everywhere. Lots of TODO
 				id_grid = id(self.entityList)
 				id_page = id(self.DADDY.ENTITY_LIST2)
-				id_cont = id(grid.DATA.sourceData)
+				id_cont = id(grid.DATA.gridRows18)
 
 				grid.clear()
 
 				del(self.entityList[:])
 				id_grid2 = id(self.entityList)
 				id_page2 = id(self.DADDY.ENTITY_LIST2)
-				id_cont2 = id(grid.DATA.sourceData)
+				id_cont2 = id(grid.DATA.gridRows18)
 				if not (x is id_grid for x in [id_page,id_cont,id_grid2,id_page2,id_cont2]):
 					print 'data mismatch after clear'
 			else:
@@ -726,7 +738,7 @@ class GridLoader(object):
 
 		if self.entityList is not grid.sourceData():
 			qshot.PRINT('WARNING 9856: Controller data mismatch', dev=True)
-			self.__log.warn('9856: Controller data mismatch')
+			self._loadlog.warn('9856: Controller data mismatch')
 
 		# ======================================================================
 

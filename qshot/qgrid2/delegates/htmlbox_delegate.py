@@ -1,3 +1,5 @@
+import qshot.qgrid2.delegates.delegates_filmstrip_load
+
 __all__ = ['HtmlBoxDelegate', 'TRANSPARENT']
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
@@ -6,12 +8,14 @@ import qshot.config as QCONFIG
 
 import qshot.config2.gui as confgui
 import delegates_filmstrip
+import delegates_filmstrip_load
 ttime = delegates_filmstrip.ttime
 
 import qshot.icons2 as _qicons
 TRANSPARENT = _qicons.gui.windows7_maximize
 
-class HtmlBoxDelegate(delegates_filmstrip._FilmStripMixin):
+class HtmlBoxDelegate(delegates_filmstrip_load.ThumbnailBaseClass):
+
 	FISKEFEST = False
 	_DELEGATE_DRAW_GRID = False
 	_guiType = 'QStyledItemDelegate'

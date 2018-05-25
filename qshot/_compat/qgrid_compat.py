@@ -282,7 +282,7 @@ def selectRowsByKey(self, key, values, blockSignals=False,
 		raise qshot.ArgumentError('Some values are None')
 
 	indexes = []
-	for index in view.getRows(indexes=True):
+	for index in view.getIndexes():
 		item = index.internalPointer()
 		if item.isGroupingRow:
 			# selecting children REALLY doesnt work
@@ -290,7 +290,7 @@ def selectRowsByKey(self, key, values, blockSignals=False,
 			##	_selectChildrenById(view, item, index, indexes, values)
 			continue
 
-		cellDataX = item.rowInfo('cell', key)
+		cellDataX = item.rowInfo('cell', key, caller='selectRowsByKey')
 		if cellDataX['value'] in values:
 			indexes.append(index)
 

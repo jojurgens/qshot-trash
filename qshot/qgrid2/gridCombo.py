@@ -270,8 +270,8 @@ def connectComboToGrid(grid, combo, key='code'):
 		combo.fill(selected, values)
 
 	if grid.DATA:
-		data = grid.DATA.sourceData
-		items = [row[key] for row in grid.DATA.sourceData]
+		data = grid.DATA.gridRows18
+		items = [row[key] for row in grid.DATA.gridRows18]
 		combo.fill(None, items)
 
 	grid.signal_dataLoaded.connect(onGridDataLoaded)

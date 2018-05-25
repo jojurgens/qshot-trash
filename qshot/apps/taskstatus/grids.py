@@ -233,7 +233,7 @@ class DetailsGrid(StatusGrid):
 
 
 	def setDefaultGrouping(self):
-		steps = [x[COL.w_step] for x in self.DATA.sourceData]
+		steps = [x[COL.w_step] for x in self.DATA.gridRows18]
 		if len(set(steps)) > 1:
 			self.setGroupingNEW(COL.w_step, caller='StatusWidget')
 		else:

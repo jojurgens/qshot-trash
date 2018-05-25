@@ -495,6 +495,13 @@ class Config(_b.EntityBase, DeclarativeBase):
 	                              backref='dconfig',
 	                              lazy='select')
 
+	if 'qshot-dev' in __file__:
+		@sq.orm.validates('value')
+		def _validate_sequence(self, key, value):
+			if value=='':
+				value = 'Bobba Fuck'
+			return value
+
 
 
 ##class Preferences(_b.EntityBase, DeclarativeBase):

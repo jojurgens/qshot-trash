@@ -103,7 +103,7 @@ class LoadManager(object):
 
 	def loadManagerLoad(self, filters=None, clear=True, force=False, inject=None,
 	                    caller='', LOAD_ID=None, MEGALOAD=None, load_secret='',
-	                    select_rows=None, **swallow):
+	                    select_rows=None, injectRows2018=False, **swallow):
 		self._loadlog.debug("loadManagerLoad() - caller: %s" % caller)
 		caller += 'megaLoad > '
 		if LOAD_ID:
@@ -138,11 +138,12 @@ class LoadManager(object):
 		                 MEGALOAD = MEGALOAD,
 		                 load_secret = load_secret,
 		                 select_rows=select_rows,
+		                 injectRows2018 = injectRows2018,
 		                 limit = self.pageConfig.loadRowLimit)
 		self.page.widget.setCursor(Qt.ArrowCursor)
 		self._loadlog.debug(self.__class__.__name__+".load() done")
 
-	def _doLoadGrid(self, *args, **kwargs):
+	def _doLoadGrid(self, *args, **kwargs): # waste - merge with all the other trash methods oh my god what crap
 		msg = "_doLoadGrid() - caller: %s" % (kwargs.get('caller'))
 		self._loadlog.debug(msg)
 		self.page.pageGrid.LOADER.load17(*args, **kwargs)
@@ -701,7 +702,7 @@ class EntityPage(object):
 		self._log.debug('selectRows: %s'%ids)
 		indexes = []
 		view = self.pageGrid.view()
-		for index in view.getRows(indexes=True):
+		for index in view.getIndexes():
 			item = index.internalPointer()
 			if item.isGroupingRow:
 				continue
@@ -1368,31 +1369,39 @@ class EntityPage(object):
 
 	def cmd_create(self):
 		self._log.debug('')
-		def after_save(records):
-			new_ids = [r['id'] for r in records]
-			# Just reloading won't work in some cases, so make a new filter whereby we
-			# load all currently loaded rows, plus the entity that was just created
-			load_ids = [x['id'] for x in self.ENTITY_LIST2]
-			load_ids.extend(new_ids)
+		def callback(records):
+			self._log.debug('After save callback')
+			if self.page_type in ('Asset', 'Shot', 'Sequence'):
+				# Updating grid not supported on progressively loaded pages yet
+				new_ids = [r['id'] for r in records]
+				# Just reloading won't work in some cases, so make a new filter whereby we
+				# load all currently loaded rows, plus the entity that was just created
+				load_ids = [x['id'] for x in self.ENTITY_LIST2]
+				load_ids.extend(new_ids)
 
-			self.megaLoadFromPage(filters = {'conditions': {'conditions': [['id', 'is', load_ids]],
-						                            'operator': 'and'},
-						             'operator': 'and'},
-			                      caller = 'cmd_create',
-			                      load_secret = 'asdkjaskdjakjd',
-			                      select_rows = new_ids,
-			                      emit_selection_changed = True)
+				self.megaLoadFromPage(filters = {'conditions': {'conditions': [['id', 'is', load_ids]],
+					                                    'operator': 'and'},
+					                     'operator': 'and'},
+					                  caller = 'cmd_create',
+					                  load_secret = 'asdkjaskdjakjd',
+					                  select_rows = new_ids,
+					                  emit_selection_changed = True)
+			else:
+				cond = {
+					'conditions': {
+					    'conditions': [['id', 'is', [x['id'] for x in records]]],
+					    'operator': 'and'}}
+				self.loadManager.megaLoad(cond, injectRows2018=True)
 
-			if self.page_type == 'Asset':
-				# stupid hack
-				import qshot.entities.asset.page.asset_columns as asscol
-				asscol.refresh_sidebar_after_adding_new_asset_type(self)
-
+				if self.page_type == 'Asset':
+					# stupid hack
+					import qshot.entities.asset.page.asset_columns as asscol
+					asscol.refresh_sidebar_after_adding_new_asset_type(self)
 
 		import qshot.gui.create_entities as cr
 		gui = cr.show_dialog(self.widget, self.app18, self.page_type,
 				             project=self.projectname)
-		gui.after_save.connect(after_save)
+		gui.after_save.connect(callback)
 		self._pageWindows.setdefault('createEntity',[])
 		self._pageWindows['createEntity'].append(gui)
 

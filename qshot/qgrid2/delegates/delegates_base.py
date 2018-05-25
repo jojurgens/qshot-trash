@@ -355,7 +355,9 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 		if item.isGroupingRow:
 			return item, None, None, None
 		else:
-			colConfigX, rowDataX, cellDataX = item.rowInfo(index2017=index)
+			itemX, colConfigX, rowDataX, cellDataX \
+			    = item.rowObject.getRowData(index, item, caller='delegate')
+			#colConfigX, rowDataX, cellDataX = item.rowInfo(index2017=index)
 			return item, colConfigX, rowDataX, cellDataX
 
 

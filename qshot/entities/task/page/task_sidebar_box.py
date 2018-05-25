@@ -341,7 +341,7 @@ class TaskFilterBox(QtGui.QFrame):
 	def getGuiValues2019(self):
 		selected = [x.sourcedata for x in self.grid.VIEW.getSelected()]
 		guiValues = {'selected': self.getBoxSelected_text(),
-				     'items': self.grid.DATA.sourceData}
+				     'items': self.grid.DATA.gridRows18}
 		return guiValues
 
 

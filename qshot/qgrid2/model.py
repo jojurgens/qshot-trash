@@ -51,15 +51,18 @@ class TreeItem(object):
 		self.isGroupingRow = isGroupingRow
 
 		self._store = None
+		isinstance(rowObject, qgrid_data.RowDataX) # Not actually true, but this helps us with navigation in WingIde
+		isinstance(displayData, qgrid_data.DisplayData)
 
 	def rowInfo(self, returnWhat='',
 	            colConfigX=None,
 	            colName='',
-	            index2017=None):
+	            index2017=None,
+	            caller=''):
 		# FIXME: Perhaps need a better name for this method. But it should be as unique as possible
 		# `index` is required if colConfigX isnt passed;
 		itemX, colConfigX, rowDataX, cellDataX = \
-		    qgrid_data.getRowData2017(self.rowObject, index2017, self, colConfigX)
+		    self.rowObject.getRowData(index2017, self, colConfigX, caller=caller)
 		assert itemX == self
 		if returnWhat=='dict':
 			return {'item': self,
@@ -121,7 +124,7 @@ class TreeItem(object):
 		return True # does original Qt method do this?
 
 	def __sourceData(self):
-		assert self.itemRowSourceData is self.rowObject._rowSourceData
+		assert self.itemRowSourceData is self.rowObject._rowSourceData18
 		return self.itemRowSourceData
 
 
@@ -280,7 +283,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 			except:
 				# fastgrid whatev
 				return item.rowObject['code']['value']
-		colConfigX, rowDataX, cellDataX = item.rowInfo(index2017=index)
+		colConfigX, rowDataX, cellDataX = item.rowInfo(index2017=index, caller='Model.data')
 
 		if role == Qt.DisplayRole:
 			return cellDataX['display']
@@ -308,7 +311,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 			raise RuntimeError('Cant set data on no group')
 
 		rowObjectX = item.rowObject
-		rowDataX = rowObjectX._rowSourceData
+		rowDataX = rowObjectX._rowSourceData18
 		colConfigX = self.COLUMNS.get(index.column())
 
 		if rowDataX[colConfigX.code] == newValue:
@@ -367,7 +370,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 
 	def __THA_SHIT(): pass
 
-	@_timing.model_timing
+	#@_timing.model_timing
 	def index(self, row, colNum, parent=QtCore.QModelIndex()):
 		if parent.isValid() and parent.column() != 0:
 			raise Exception('invalid 1') #return QtCore.QModelIndex()

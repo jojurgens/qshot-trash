@@ -13,7 +13,7 @@ _LOGNAME = get_logname(__file__)
 class PublishFileSummaryColumn(qgrid_columns.Column):
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
 		data = rowDataX.copy()
-		siblings = itemX.DATA.sourceData
+		siblings = itemX.DATA.gridRows18
 		data, filedata = projectfile_scratch._get_display_data(data, siblings)
 		display = projectfile_scratch._html(data, filedata, False)
 

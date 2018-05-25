@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-__all__ = ['DisplayData', 'GroupingRow', 'getRowData2017'] # not Row
+__all__ = ['DisplayData', 'GroupingRow'] # not Row
 
 import time
 import warnings
@@ -16,73 +16,73 @@ if qtm.OPTIONS[qtm.QGRID_DATA]:
 	_TIMING = qtm.MAIN_TIMING[qtm.QGRID_DATA]
 _LOGNAME = loggers.get_logname(__file__)
 
+FUCKFACTOR = True
+MEMORY_LEAK_FIX = True
+
 class Cell(object):
 	"""Placeholder for old deprecateed incompetence"""
 	def __init__(self, *args, **kwargs):
-		pass
+		self
 
+class RowDataX(sdict):
+	def __init__(self, data, columnConfig):
+		try:
+			self.__dict__ = data.copy()
+			self._rowSourceData18 = data
+		except:
+			self.__dict__ = data.__dict__.copy()
+			self._rowSourceData18 = data.__dict__
+		self._rowColumnConfig18 = columnConfig
+		self._rowCachedAttributes18 = {}
 
-class Row(DictMixin):
-	def __init__(self, data, columns):
-		self._rowSourceData = data
-		self._columns = columns
-		self._lazyColumns = {}
-		self._lazyColumns_oldStyle = {}
-		self._lazyColumnsTuple1 = {}
-		self._lazyColumnsTuple2 = {}
-		self._cachedAttributes = {}
-		self.LAZY = []
+	def update(self, data, updateSourceData=True):
+		self.__dict__.update(data)
+		if updateSourceData:
+			self._rowSourceData18.update(data)
+		self._rowCachedAttributes18.clear()
 
-	def __setitem__(self, key, value):
-		if key == 'tasks':
-			raise KeyError('tasks')
-		self.__dict__[key] = value
+	def getRowData(self, index, item, colConfigX=None, caller=''):
+		""""
+		Get the data that the grid and its delegates needs for each cell.
+		Execute any dataGetter methods where necessary. Save result to cache and
+		use that thereafter for faster data access.
 
-	def __getitem__(self, key):
-		dingdangdong = self.__dict__[key]
-		if key in ('titfuckers',):
-			return dingdangdong
-		if isinstance(key, (long,int)) \
-	       and 'PlaceHolderCell' not in str(dingdangdong):
-			raise Exception('Suddenly this isnt PlaceHolderCell')
-		raise Exception('dont do this')
-
-	def __len__(self):
-		return len(self.__dict__)
-
-	def __repr__(self):
-		return '<Row object at %s>' % hex(id(self)).upper().replace('X', 'x')
-
-if 1:
-	# Standalone function, also
-	def getRowData2017(self, index, item, colConfigX=None):
-		# Must either pass index or colConfig. Usually, we pass index, but delegates, for example, pas colConfig.
-
+		You must either pass index or columnConfig. Usually, we pass the index,
+		but delegates, for example, pass columnConfig.
+		"""
+		# NOTE: This method is pretty big and does a lot of things. It gets called
+		# hundreds of thousands of times during a Qshot session, so optimizing it by
+		# reducing the number of funtion calls makes sense
+		# Or... actually - it's the dataGetter functions that are expensive.
+		# Need to do some premature optimization on that
 		if _TIMING:
 			tt = _TIMING['Row.getRowDataX']
 			tm = time.time()
-			#print_every = qtm.OPTIONS['tx_qgrid.data-print_every']
-			#if print_every and tt[0] >0 and tt[0] % print_every == 0:
-			#	qtm._print_table(qtm.QGRID_DATA, _TIMING)
-		rowDataX = self._rowSourceData
+		rowDataX = self._rowSourceData18
+		if caller not in ('delegate', 'View._mouseMoveEvent', 'Store.sort',
+		                  'Store.getGroupValue', 'selectRowsByKey', 'Grid._beforeLoad',
+		                  'View._mouseReleaseEvent', 'View.cellUnderMouse'):
+			caller # breakpoint
 
 		if index and not item:
 			qshot.RAISE_HELL('index and not item')
+		if not index and not colConfigX:
+			qshot.RAISE_HELL('not index and not columnConfig')
 
 		if isinstance(colConfigX, basestring):
-			colConfigX = self._columnConfig.get(colConfigX)
+			colConfigX = self._rowColumnConfig18.get(colConfigX)
 		elif not colConfigX:
-			colConfigX = self._columnConfig.get(index.column())
+			colConfigX = self._rowColumnConfig18.get(index.column())
 
-		if colConfigX.code in self._cachedAttributes:
+		if colConfigX.code in self._rowCachedAttributes18:
 			if _TIMING: tt[0] += 1;  tt[1] += time.time()-tm
 			return (item, colConfigX, rowDataX,
-			        self._cachedAttributes[colConfigX.code])
+			        self._rowCachedAttributes18[colConfigX.code])
 
 		if hasattr(colConfigX, 'dataSetter'): # call the dataSetter method for current row/column
 			if _TIMING:
 				tm_ds = time.time()
-			cellDataX = colConfigX.dataSetter(item, self, colConfigX, rowDataX)
+			cellDataX = colConfigX.dataSetter(item, rowDataX, colConfigX, rowDataX)
 			if _TIMING:
 				_TIMING['Row.dataGetter'][0] += 1
 				_TIMING['Row.dataGetter'][1] += time.time()-tm
@@ -90,14 +90,17 @@ if 1:
 			if isinstance(cellDataX, _EmptyCellValues): # Result was nothing - return nada
 				if _TIMING: tt[0] += 1;  tt[1] += time.time()-tm
 				return (item, colConfigX, rowDataX, cellDataX)
+
 			if cellDataX.get('missingAssets'):
-				warnings.warn('missingAssets hack')
+				#qshot.RAISE_HELL('missingAssets hack')
+				pass # forgot what this is for
 			else:
-				# Cache the result of the dataSetter method, so that it's only called once for each row/column. If value is 'deferred_load', it means data still hasn't loaded
-				# for this column, so don't cache it, and just keep banging
-				# until it's loaded.
+				# Cache the result of the dataSetter method, so that it's only
+				# called once for each row/column. If value is 'deferred_load',
+				# it means data still hasn't loaded for this column, so don't
+				# cache it, and just keep banging this method until it's loaded.
 				if cellDataX['value'] != 'deferred_load':
-					self._cachedAttributes[colConfigX.code] = cellDataX
+					self._rowCachedAttributes18[colConfigX.code] = cellDataX
 			if _TIMING: tt[0] += 1;  tt[1] += time.time()-tm
 			return (item, colConfigX, rowDataX, cellDataX)
 
@@ -117,17 +120,15 @@ if 1:
 		# casting to str)
 		# This may fail if value is list or dict with weird unicode characters
 		if not isinstance(value, basestring):
-			value_display = value_sort = value_group = '<sds2>'+unicode(value)
+			value_display = value_sort = value_group = unicode(value)
 
-		if colConfigX.code=='version_latest':
-			pass
-		elif value in ([],{},(),None):
+		if colConfigX.code!='version_latest' and value in ([],{},(),None):
 			value_display = ''
 			value_sort = 'zzzZZZzzz'
 
 		elif colConfigX.datatype in ('date','datetime'):
 			import qshot.entities.prettydate as prettydate
-			datestr = prettydate.dataSetter(item, self, colConfigX, rowDataX)
+			datestr = prettydate.dataSetter(item, rowDataX, colConfigX, rowDataX)
 			cellDataX = {'value':   value,
 				         'edit':    value,
 				         'display': datestr,
@@ -169,58 +170,104 @@ if 1:
 class GroupingRow(DictMixin):
 	def __init__(self, data):
 		self.__dict__ = data
-		self._rowSourceData = self.__dict__
+		self._rowSourceData18 = self.__dict__
 
 
 class DisplayData(QtCore.QObject):
 	emitLayoutChanged = QtCore.pyqtSignal() # tells the model to emit layoutChanged
-
 	COLOR2 = False
 
-	def __init__(self, data, columns, controller, requestRefreshCallback=None,
+	def __init__(self, sourceData, columns, controller, requestRefreshCallback=None,
 		         gridConfig=None, **kwargs):
 		if qshot._QT5:
 			super(DisplayData, self).__init__('orphan qobject')
 		else:
 			super(DisplayData, self).__init__()
 
-
 		self.DICT = self.__dict__
 		self.controller = controller
 		self.requestRefreshCallback = requestRefreshCallback
 		self.gridConfig = gridConfig
 
-		data = data or []
-		self.sourceData = data
 		self.columns = columns
 		self.columnNames = self.columns.getColumnNames()
-
-		self._args = kwargs
-		self.rows = []
-
-		tm = time.time()
-		self.rows = []#self.sourceData
-		from functools import partial
-		for x in self.sourceData:
-			self.appendRow(x)
-
-	def appendRow(self, data):
-		if isinstance(data, (list, tuple)):
-			for row in data:
-				self.appendRow(row)
+		if MEMORY_LEAK_FIX:
+			self.gridRows18 = []
 		else:
-			data2 = sdict(data.copy())
-			data2._rowSourceData = data # data, *not* data2!
-			data2._columnConfig = self.columns
-			data2.DATA = self
-			data2._cachedAttributes = {}
-##			data2._qgrid = {'columnConfig':self.columns,
-##				            'cache': data2._cachedAttributes}
-			self.rows.append(data2)
+			self.gridRows18 = sourceData
+
+		if MEMORY_LEAK_FIX:
+			tm = time.time()
+			self.addRows(sourceData)
+			print('Inited {0} rows in {1:.2f} sec'
+			      .format(len(self.gridRows18), time.time()-tm))
+			#for rowData in self.sourceData:
+			#	###row = RowDataX(rowData, self.columns)
+			#	##try:
+			#	##	data2 = row.copy()
+			#	##	data = row
+			#	##except:
+			#	##	data2 = row.__dict__.copy()
+			#	##	data = row.__dict__
+			#	##
+			#	data2 = RowDataX(rowData, self.columns)
+			#	##data2._rowSourceData18 = data
+			#	##data2._rowColumnConfig18 = self.columns
+			#	##data2._rowCachedAttributes18 = {}
+			#	self.gridRows18.append(data2)
+		else:
+			for row in self.gridRows18:
+				# _rowSourceData18 serves not purpose any longer, since we use the
+				# original data for each row, but we'll keep it for now, since it
+				# makes it easier to locate the points in the code where we are
+				# accessing the data
+				row['_rowS ourceData18'] = row
+
+				# Ugly nam ing, to make it easier to locate usage in code
+				row['_rowC olumnConfig18'] = self.columns
+				row['_rowC achedAttributes18'] = {}
+		self
+
+	def updateRows(self, rows, insertNew=False, updateSourceData=True):
+		existingRows, newRows = [], []
+		for row in rows:
+			old = self.find('id', row['id'])
+			if old:
+				existingRows.append((old[0], row))
+			else:
+				newRows.append(row)
+
+		for old, new in existingRows:
+			if MEMORY_LEAK_FIX:
+				old.update(new, updateSourceData=updateSourceData)
+			else:
+				old.update(new)
+
+		if newRows:
+			if not insertNew:
+				raise qshot.ArgumentError('Found no matching rows to update - try passing `insertNew=True` if you intend to do that')
+			else:
+				self.addRows(newRows)
+		return newRows, existingRows
+
+	def addRows(self, sourceData):
+		if MEMORY_LEAK_FIX:
+			for rowData in sourceData:
+				row = RowDataX(rowData, self.columns)
+				self.gridRows18.append(row)
+		else:
+			for row in sourceData:
+				row['_rowSo urceData18'] = row
+				row['_rowCo lumnConfig18'] = self.columns
+				row._rowCachedAttributes18 = {}
+			if not self.gridRows18:
+				self.gridRows18 = rows
+			else:
+				for row in sourceData:
+					self.gridRows18.append(row)
 
 	def clear(self):
-		self.rows = []
-		self.sourceData = []
+		self.gridRows18 = []
 
 ##	def __highlightRows(self, rows, milliseconds=1500):
 ##		self.__debug('')
@@ -265,15 +312,15 @@ class DisplayData(QtCore.QObject):
 
 	# couple of list like methods. Don't overdo it.
 	def __len__(self):
-		return len(self.rows)
+		return len(self.gridRows18)
 
 	def __iter__(self):
-		# keys = [k for k in self.rows if k not in ('_ROWNUM','_SOURCE_DATA')]:
-		for row in self.rows:
+		# keys = [k for k in self.gridRows18 if k not in ('_ROWNUM','_SOURCE_DATA')]:
+		for row in self.gridRows18:
 			yield row
 
 	def find(self, key, value):
-		rows = [x for x in self.rows if x._rowSourceData[key] == value] # fastgrid
+		rows = [x for x in self.gridRows18 if x._rowSourceData18[key] == value] # fastgrid
 		return rows
 
 	def find_one(self, key, value):

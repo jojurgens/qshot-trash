@@ -1,9 +1,11 @@
 from qshot import Path
 from qshot.core import extract_thumbnail
+import qshot.gui.pages.entity_page as pag
 
 if 1:
 	def entityPage_receiveDrop(self, view, rowDict, dropped):
 		"""Handle dropped thumbnail"""
+		isinstance(self, pag.EntityPage)
 		if not dropped:
 			self._log.warn('%sPage received drop, but it was empty' % self.page_type)
 			return
@@ -85,17 +87,21 @@ if 1:
 		            entity_id = rowDict['id'],
 		            source = dropped[0],
 		            fit = fit,
-		            error_callback = lambda *x: self.show_error(*x),
+		            error_callback = lambda *x: self.app18.gui.show_error(*x),
 		            target_width = w,
 		            target_height = h)
 		thumbnail_data = thm.create_from_drop(**args)
-		self.reloadGridFromPage(caller='_on_received_drop')
-
+		self.pageGrid.gridUpdater.updateThumbnail(rowDict['id'],  thumbnail_data)
 
 	def galleryPage_receiveDrop(self, view, cell, dropped):
 		"""Handle dropped thumbnail"""
 		# Moved from C:\qvisten_pipeline\qshot-dev\qshot\entities\assetfile\page\assetfile_page.py
-		#self.__log.debug('')
+		isinstance(self, pag.EntityPage)
+		try:
+			self._log.info('Handle drop of %s' % dropped)
+		except Exception as err:# FIXME UnicodeError
+			self._log.RAISE(err)
+
 		import qshot
 		import qshot.config as CONFIG
 		import qshot.api.gallery as api_gallery
@@ -129,19 +135,14 @@ if 1:
 			self.app18.gui.show_error(message, 'Nope, can\'t do, sorry')
 			return
 
-##		try:
-##			#self.__log.info(u'Received drop: %s' % unicode(dropped))
-##		except:# FIXME UnicodeError
-##			self._log.info('Received drop')
-		# todo: receive cell or index?
-
 		if link_type=='Project':
 			entity = self.config_page['project'].__dict__.copy()
 			entity.update({'entity_type': 'Project',
 			               'projectname': entity['name']})
 		else:
 			entity = self._taskpage_bugfix()[0]
-		self._log.debug('Create Gallery item')
+		self._log.debug('Entity: %s' % qshot.entity_hash(entity))
+
 		added, exists, message = api_gallery.create(entity, dropped,
 	                                                type=self.step.capitalize(),
 				                                    errors='strict',
@@ -158,13 +159,25 @@ if 1:
 			assetfile_types.AssetFileTypes.add_item(
 			    entity['projectname'], self.step.capitalize())
 
-		#self.load(self.current_entities, force=True, clear=False)
-		self.loadManager.megaLoad(force=True, clear=False, load_secret='ked9e3jd')
-		self.pageGrid.select_rows_by_id([x.id for x in added], emit_selection_changed=True)
+		# Load from new and updated entities and inject into grid
+		if added:
+			self._log.info('Added %i items' % len(added))
+			added = [x.extract() for x in added]
+			self.pageGrid.updateRows(added, insertNew=True)
+		else:
+			self._log.info('Nothing added')
+
+			#ids = [x['id'] for x in added]
+			#cond = {
+			#    'conditions': {
+			#        'conditions': [['id', 'is', [x['id'] for x in added]]],
+			#        'operator': 'and'}}
+			#self.loadManager.megaLoad(cond, injectRows2018=True)
 
 
 	def EntityPage_mainWidget_on_received_drop(self, view, cell, dropped): # anchor
 		"""Handle dropped thumbnail"""
+		isinstance(self, pag.EntityPage)
 		if self.page_type == 'Version'\
 		   and hasattr(self, 'SUBTAB_PARENT_ENTITIES_HACK'):
 			import qshot.entities.version.scan_folders4 as scan

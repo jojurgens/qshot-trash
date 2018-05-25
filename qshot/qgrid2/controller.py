@@ -477,6 +477,28 @@ class Controller(QtCore.QObject):
 				self.VIEW._emitSelectionChange('after', caller='Controller._onDisplayDataBuilt')
 			self._initialLoadDone = True
 
+	def updateRows(self, rows, insertNew=False, refreshModel=True):
+		currentSelection = [x['id'] for x in self.selectedData()]
+		if not self.DATA:
+			# Hmm... DisplayData isn't set when grid is empty - eg no filters
+			# matched - which causes problems when we add new rows
+			if not insertNew:
+				raise qshot.ArgumentError('Found no matching rows to update - try passing `insertNew=True` if you intend to do that')
+			else:
+				self.load(rows)
+				return
+		new, updated = self.DATA.updateRows(rows, insertNew)
+		if refreshModel:
+			# Force a reload of the grid model. We kind'a don't need to do this,
+			# but might get issues with sorting and grouping otherwise
+			self._onDisplayDataBuilt(self.DATA)
+			selectRows = [x['id'] for x in new] if new else currentSelection
+			self.vm.selectRowsById(selectRows,
+				                   emit_selection_changed=len(new)>0,
+				                   highlight=1, highlightColor=None)
+		else:
+			self.MODEL.layoutChanged.emit()
+
 	def __afterInsertRows(self, rowdata):
 		self._log.debug('%s - highlight rows)' % self._logName)
 
@@ -667,7 +689,7 @@ class Controller(QtCore.QObject):
 		self._RESTORE_DEFAULTS = True
 		self.savedSettings.setDefaults(preserve=['currentView',
 		                                         'autoCollapseGroups','selected'])
-		self.load(self.DATA.sourceData)
+		self.load(self.DATA.gridRows18)
 		self.applyPreferences()
 
 		def doIt():
@@ -708,7 +730,7 @@ class Controller(QtCore.QObject):
 	def sourceData(self):
 		if not self.DATA:
 			return []
-		return self.DATA.sourceData
+		return self.DATA.gridRows18
 
 	def model(self):
 		return self.MODEL

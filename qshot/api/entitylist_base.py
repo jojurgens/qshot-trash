@@ -722,7 +722,7 @@ class _List_BaseClass(object):
 			for x in other:
 				self._type_check(x)
 		else:
-			if self.entity_type != other.entity_type:
+			if self.entity_type != other['entity_type']:
 				raise TypeError(('Cannot add entities of type %s to an EntityList '
 				                 'of type %s') % (other.entity_type, self.entity_type))
 

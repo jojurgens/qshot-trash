@@ -82,9 +82,7 @@ class RowStore(object):
 				qshot.RAISE_HELL('createItems>isGroupingRow')#item.groupSortValue = groupSortValue
 
 			item.rowObject = rowObject
-			item.itemRowSourceData = rowObject._rowSourceData
-			item.itemRowSourceData = rowObject._rowSourceData
-			##item._sourceData_ = rowObject._rowSourceData
+			item.itemRowSourceData = rowObject._rowSourceData18
 			items.append(item)
 			if _TIMING:
 				_TIMING['RowStore.createItems 2'][0] += 1
@@ -119,9 +117,9 @@ class RowStore(object):
 				if _TIMING:
 					tm = time.time()
 
-				# Call getRowData2017 directly, rather than going through item.rowInfo
+				# Call getRowData directly, rather than going through item.rowInfo
 				item.rowInfo # ide navigation
-				x = qgrid_data.getRowData2017(item.rowObject, None, item, colConfig)
+				x = item.rowObject.getRowData(None, item, colConfig, caller='Store.sort')
 				cellDataX = x[-1]
 
 				if _TIMING:
@@ -663,7 +661,7 @@ class _FlatGroupList(object):
 		""" setupModelData > GROUP_ROWS > _createGroupEntry (recursive) > getGroupValue"""
 		if LOGLEVELS['store._createGroupEntry']:
 			self._log.nag2('')
-		row = item.rowObject
+		isinstance(item, qgrid_model.TreeItem)
 		if 'task:' in GROUP_COLNAME:
 			colName, attr = GROUP_COLNAME.split('/')
 			groupValue = row.rowGetCell(colName, eager=True)[attr]
@@ -693,9 +691,10 @@ class _FlatGroupList(object):
 				tm = time.time()
 ##			cellDataX = item.rowInfo('cell', colConfig)
 
-			# Call getRowData2017 directly, rather than going through item.rowInfo
+			# Call getRowData directly, rather than going through item.rowInfo
 			item.rowInfo # ide navigation
-			x = qgrid_data.getRowData2017(item.rowObject, None, item, colConfig)
+			x = item.rowObject.getRowData(None, item, colConfig,
+			                                  caller='Store.getGroupValue')
 			cellDataX = x[-1]
 
 			if _TIMING:
