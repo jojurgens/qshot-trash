@@ -223,52 +223,67 @@ class DatabaseConfig:
 	        'mysql_user':    cls.mysql_user,
 	        'mysql_test_database':cls.mysql_test_database}
 
-
-# ------------------------------------------------------------------------------
-
-def _QT(): pass
-
-"""
-Set the default Qt version. This will be switched automatically to PySide/PySide2
-inside Maya/Nuke when Qt is imported. To force using PySide with standalone
-Python, change this here
-"""
-import sys, time, os
-ROOTDIR = os.path.dirname(__file__)
-
+# =============================================================================
+# Various vars
 _executable = sys.executable.lower()
-QT_VERSION = os.getenv('QSHOT_QT_VERSION', 'PyQt4')
-
-if _executable.endswith('rv.exe'): # os.name!
-	import qshot_rv.rv_gui # ...rv\plugins\Python\qshot_rv\rv_qshot.py
-	QT_VERSION = qshot_rv.rv_gui.QT_VERSION
-
-elif any([x in _executable for x in ('maya2017', 'maya2018', 'nuke11', 'houdini')]):
-	QT_VERSION = 'PySide2'
-
-elif any([x in _executable for x in ('MAYA SCHMAYA', 'hiero', 'nuke')]):
-	QT_VERSION = 'PySide'
-##QT_VERSION = 'PySide2'
-
-_PYQT    = QT_VERSION.startswith('PyQt')
-_PYQT4   = QT_VERSION=='PyQt4'
-_PYQT5   = QT_VERSION=='PyQt5'
-_PYSIDE1 = QT_VERSION=='PySide'
-_PYSIDE2 = QT_VERSION=='PySide2'
-_PYSIDE  = _PYSIDE1 or _PYSIDE2
-_QT5     = _PYQT5 or _PYSIDE2
-# QWebEngineView currently doesnt work in PySide2 (dont't know about Maya).
-# We will set _QWEBVIEW to None if importing fails
-_QWEBVIEW = True
-
 _IS_MAYA = 'maya' in _executable
 _IS_NUKE = 'nuke' in _executable
 _IS_RV = 'rv' in _executable
 del(_executable)
+# =============================================================================
 
-if QT_VERSION =='PySide2':
-	# Strange PySide2 behaviour - it must be imported before (most) other modules
-	from PySide2 import QtCore, QtWidgets, QtGui
+def _set_qt_globals():
+	# Do core Qt stuff here, so that splashscreen is shown before the rest of
+	# Qshot is imported (takes about 0.5 seconds, and since we're really into
+	# premature optimization, that's way too long to wait for the spashscreen)
+	"""
+	Set the default Qt version. This will be switched automatically to PySide/PySide2
+	inside Maya/Nuke when Qt is imported. To force using PySide with standalone
+	Python, change this here
+	"""
+	import sys, time, os
+	ROOTDIR = os.path.dirname(__file__)
+
+	_executable = sys.executable.lower()
+	QT_VERSION = os.getenv('QSHOT_QT_VERSION', 'PyQt4')
+
+	if _executable.endswith('rv.exe'): # os.name!
+		import qshot_rv.rv_gui # ...rv\plugins\Python\qshot_rv\rv_qshot.py
+		QT_VERSION = qshot_rv.rv_gui.QT_VERSION
+
+	elif any([x in _executable for x in ('maya2017', 'maya2018', 'nuke11', 'houdini')]):
+		QT_VERSION = 'PySide2'
+
+	elif any([x in _executable for x in ('MAYA SCHMAYA', 'hiero', 'nuke')]):
+		QT_VERSION = 'PySide'
+	##QT_VERSION = 'PySide2'
+
+	_PYQT    = QT_VERSION.startswith('PyQt')
+	_PYQT4   = QT_VERSION=='PyQt4'
+	_PYQT5   = QT_VERSION=='PyQt5'
+	_PYSIDE1 = QT_VERSION=='PySide'
+	_PYSIDE2 = QT_VERSION=='PySide2'
+	_PYSIDE  = _PYSIDE1 or _PYSIDE2
+	_QT5     = _PYQT5 or _PYSIDE2
+	# QWebEngineView currently doesnt work in PySide2 (dont't know about Maya).
+	# We will set _QWEBVIEW to None if importing fails
+	_QWEBVIEW = True
+
+	if QT_VERSION =='PySide2':
+		# Strange PySide2 behaviour - it must be imported before (most) other modules
+		from PySide2 import QtCore, QtWidgets, QtGui
+	return (QT_VERSION,
+	        ROOTDIR,
+	        _PYQT,
+	        _PYQT4,
+	        _PYQT5,
+	        _PYSIDE1,
+	        _PYSIDE2,
+	        _PYSIDE,
+	        _QT5,
+	        _QWEBVIEW)
+
+(QT_VERSION, ROOTDIR, _PYQT, _PYQT4, _PYQT5, _PYSIDE1, _PYSIDE2, _PYSIDE, _QT5, _QWEBVIEW) = _set_qt_globals()
 
 def _init_qt(get_qt_modules=False):
 	"""
