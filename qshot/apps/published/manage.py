@@ -9,6 +9,7 @@ if __name__=='__main__':
 
 	import _qshot_bootstrap
 	_qapp, _splashscreen = _qshot_bootstrap._show_splashscreen('qshot_loader.jpg')
+	qshot_logger = _qshot_bootstrap.setup_logging(level=1)
 
 import _qshot_bootstrap
 _qshot_bootstrap.LOGGING = True

@@ -33,29 +33,7 @@ else:
 
 import qshot
 qshot.QGRID_ENTITY = False
-import qshot.loggers2 as loggers2
 
-_LOGNAME = loggers2.getLogName(__file__)
-if __name__=='__main__':
-	# Start logging as early as possible
-	import argparse
-	parser = argparse.ArgumentParser()
-	parser.add_argument("-logging", nargs='?', default='0')
-	parser.add_argument("-vagina", nargs='?', default='0')
-	_LOGLEVEL = int(parser.parse_args().logging)
-
-	if _LOGLEVEL:
-		loggers2.QSHOT_LOGGER.setLevel(_LOGLEVEL)
-		loggers2.addSocketHandler()
-
-		# Redirect printing to logger
-		PRINTLOGGER = loggers2.getLogger('qshot.PRINT')
-		sys._original_sys_stdout = sys.stdout
-		sys.stdout = PRINTLOGGER
-	loggers2.QSHOT_LOGGER.critical('CLEAR_LOG')
-
-else:
-	_LOGLEVEL = 0
 _tm = time.time()
 _SPLASHSCREEN.showMessage('Loading Scripts', True)
 
@@ -77,8 +55,8 @@ import qshot.gui.main_config as main_config
 import qshot.gui.header as header
 import qshot.ui.icons.qrc
 from qshot.lib.dicts import DictMixin
-if _LOGLEVEL:
-	qshot.loggers2.QSHOT_LOGGER.info('Initial imports in {0:.2f} sec'.format(time.time()-tm))
+qshot.loggers2.QSHOT_LOGGER.info('Initial imports in {0:.2f} sec'.format(time.time()-tm))
+_LOGNAME = loggers2.getLogName(__file__)
 
 # ==============================================================================
 

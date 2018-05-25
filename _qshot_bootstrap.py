@@ -584,6 +584,26 @@ def background_import():
 		_BACKGROUND_IMPORTS = True
 		return thread
 
+def setup_logging(level=0):
+	# Start logging as early as possible
+	import qshot.loggers2 as loggers2
+	import argparse
+	parser = argparse.ArgumentParser()
+	parser.add_argument("-logging", nargs='?', default='0')
+	parser.add_argument("-vagina", nargs='?', default='0')
+	level = int(parser.parse_args().logging) or level
+
+	if level:
+		loggers2.QSHOT_LOGGER.setLevel(level)
+		loggers2.addSocketHandler()
+
+		# Redirect printing to logger
+		PRINTLOGGER = loggers2.getLogger('qshot.PRINT')
+		sys._original_sys_stdout = sys.stdout
+		sys.stdout = PRINTLOGGER
+	loggers2.QSHOT_LOGGER.critical('CLEAR_LOG')
+	return level
+
 if __name__=='__main__':
 	from qshot.qt import QtGui,Qt,QtCore
 	qapp = QtGui.QApplication([])
