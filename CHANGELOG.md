@@ -1,10 +1,4 @@
-﻿3.0-beta36
-3.0-beta36
-doc:3.0-beta17x
-released:2018-04-05
-
-
-**3.0-beta37** (2018-05-25)
+﻿**3.0-beta36** (2018-05-25)
 
 * A lot of bugfixes on adding gallery items
 * BugFix dragdrop to Gallery
