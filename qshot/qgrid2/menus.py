@@ -279,26 +279,6 @@ class ViewMenu(_BaseMenu):
 		                                   qshot.LoggedInUser.id)
 		self._colorEditor.show()
 
-
-
-##	def set_task_display_option(self, what):
-##		# This doesnt belong here at all if we're supposed to write kosher
-##		# object oriented coe. But let's just get it done, m'kay?
-##		import qshot.entities.task.page.task_cell as task_cell
-##		if what == 'show_all_tasks':
-##			task_cell.SHOW_ALL_TASKS = not task_cell.SHOW_ALL_TASKS
-##		if what == 'show_assigned_waiting':
-##			task_cell.SHOW_ASSIGNED_WAITING = not task_cell.SHOW_ASSIGNED_WAITING
-##		if what == 'show_unassigned_waiting':
-##			task_cell.SHOW_UNASSIGNED_WAITING = not task_cell.SHOW_UNASSIGNED_WAITING
-##		if what == 'show_assigned_omit':
-##			task_cell.SHOW_ASSIGNED_OMIT = not task_cell.SHOW_ASSIGNED_OMIT
-##		if what == 'show_unassigned_omit':
-##			task_cell.SHOW_UNASSIGNED_OMIT = not task_cell.SHOW_UNASSIGNED_OMIT
-##		if what == 'show_time_range':
-##			task_cell.SHOW_TIME_RANGE = not task_cell.SHOW_TIME_RANGE
-##		self.VIEW.model().layoutChanged.emit()
-
 	def showEvent(self, event):
 		self.TIMING['build'] = round(time.time()-self.TIMING['build'], 3)
 		qth.makeAction(self, 'init: {init}, build: {build}, calls: {calls}'.format(**self.TIMING))

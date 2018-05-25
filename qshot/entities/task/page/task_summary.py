@@ -284,25 +284,6 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			_TIMING['paint-3 dates'] += time.time()-tm1
 			tm1 = time.time()
 
-		# BUG #37371 Task display options are broken (show_all_tasks etc)
-		"""
-##		if not TASK_DISPLAY['show_all_tasks']:
-##			if not show_time_range and status == 'wtg':
-##				if not (TASK_DISPLAY['show_assigned_waiting']\
-##						and cell['cockValue']['usernames'])\
-##				   or (not TASK_DISPLAY['show_unassigned_waiting']\
-##					   and not cell['cockValue']['usernames']):
-##					self.drawGrid(painter, option, index)
-##					return
-##			elif not show_time_range and status == 'omt':
-##				if not (TASK_DISPLAY['show_assigned_omit']\
-##						and cell['cockValue']['usernames'])\
-##				   or (not TASK_DISPLAY['show_unassigned_omit']\
-##					   and not cell['cockValue']['usernames']):
-##					self.drawGrid(painter, option, index)
-##					return
-		"""
-
 		self._paintStatusIcon(cellDataX['pixmap'], r, option, painter)
 
 		if _TIMING:
@@ -432,7 +413,6 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		                     Qt.AlignLeft | Qt.AlignTop,
 		                     'None')
 		self.drawGrid(painter, option, index, columnConfig)
-
 
 	def _paintStatusIcon(self, pixmap, r, option, painter):
 		if pixmap:
@@ -902,6 +882,46 @@ class TaskSummaryColumn(qgrid_columns.Column):
 			raise KeyError('TaskSummaryCell.get_sort_value(%s)' % what)
 
 
+
+		# BUG #37371 Task display options are broken (show_all_tasks etc)
+		"""
+##		if not TASK_DISPLAY['show_all_tasks']:
+##			if not show_time_range and status == 'wtg':
+##				if not (TASK_DISPLAY['show_assigned_waiting']\
+##						and cell['cockValue']['usernames'])\
+##				   or (not TASK_DISPLAY['show_unassigned_waiting']\
+##					   and not cell['cockValue']['usernames']):
+##					self.drawGrid(painter, option, index)
+##					return
+##			elif not show_time_range and status == 'omt':
+##				if not (TASK_DISPLAY['show_assigned_omit']\
+##						and cell['cockValue']['usernames'])\
+##				   or (not TASK_DISPLAY['show_unassigned_omit']\
+##					   and not cell['cockValue']['usernames']):
+##					self.drawGrid(painter, option, index)
+##					return
+
+
+
+
+##	def set_task_display_option(self, what):
+##		# This doesnt belong here at all if we're supposed to write kosher
+##		# object oriented coe. But let's just get it done, m'kay?
+##		import qshot.entities.task.page.task_cell as task_cell
+##		if what == 'show_all_tasks':
+##			task_cell.SHOW_ALL_TASKS = not task_cell.SHOW_ALL_TASKS
+##		if what == 'show_assigned_waiting':
+##			task_cell.SHOW_ASSIGNED_WAITING = not task_cell.SHOW_ASSIGNED_WAITING
+##		if what == 'show_unassigned_waiting':
+##			task_cell.SHOW_UNASSIGNED_WAITING = not task_cell.SHOW_UNASSIGNED_WAITING
+##		if what == 'show_assigned_omit':
+##			task_cell.SHOW_ASSIGNED_OMIT = not task_cell.SHOW_ASSIGNED_OMIT
+##		if what == 'show_unassigned_omit':
+##			task_cell.SHOW_UNASSIGNED_OMIT = not task_cell.SHOW_UNASSIGNED_OMIT
+##		if what == 'show_time_range':
+##			task_cell.SHOW_TIME_RANGE = not task_cell.SHOW_TIME_RANGE
+##		self.VIEW.model().layoutChanged.emit()
+		"""
 ##def paintTooltip(self, option, index, task):
 ##	try:
 ##		r = option.widget.rect
