@@ -30,16 +30,29 @@ SPLASHSCREEN.showMessage('Loading Scripts', True)
 
 import qshot
 qshot.QGRID_ENTITY = False
-
-import qshot.loggers as _loggers
 import qshot.loggers2 as loggers2
-_LOGNAME = _loggers.get_logname(__file__)
 
-# Startup logging here
-##loggers2.QSHOT_LOGGER.setLevel(loggers2.NAG2)
-##loggers2.addSocketHandler()
-##loggers2.QSHOT_LOGGER.critical('CLEAR_LOG')
-##loggers2.QSHOT_LOGGER.info('Fuck you banana')
+_LOGNAME = loggers2.getLogName(__file__)
+if __name__=='__main__':
+	# Start logging as early as possible
+	import argparse
+	parser = argparse.ArgumentParser()
+	parser.add_argument("-logging", nargs='?', default='0')
+	parser.add_argument("-vagina", nargs='?', default='0')
+	_LOGLEVEL = int(parser.parse_args().logging)
+
+	if _LOGLEVEL:
+		loggers2.QSHOT_LOGGER.setLevel(_LOGLEVEL)
+		loggers2.addSocketHandler()
+
+		# Redirect printing to logger
+		PRINTLOGGER = loggers2.getLogger('qshot.PRINT')
+		sys._original_sys_stdout = sys.stdout
+		sys.stdout = PRINTLOGGER
+	loggers2.QSHOT_LOGGER.critical('CLEAR_LOG')
+
+else:
+	_LOGLEVEL = 0
 
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt, __version__
@@ -58,6 +71,8 @@ import qshot.gui.main_config as main_config
 import qshot.gui.header as header
 import qshot.ui.icons.qrc
 from qshot.lib.dicts import DictMixin
+if _LOGLEVEL:
+	qshot.loggers2.QSHOT_LOGGER.info('Initial imports in {0:.2f} sec'.format(time.time()-tm))
 
 # ==============================================================================
 
@@ -1020,34 +1035,48 @@ class PageLoader(object):
 		self.exec_(QtGui.QCursor.pos())
 
 ROLLBAR = False
-def main(splashscreen=_SPLASHSCREEN):
-	import qshot.gui.manage as manage
-	app, gui = manage.launch(None, splashscreen)
-	_qapp.exec_()
+def main(splashscreen=_SPLASHSCREEN, logging=False, coverage=False, profile=False):
+	if splashscreen and not isinstance(splashscreen, QtGui.QSplashScreen):
+		raise TypeError('splashscreen')
+
+	def RUN():
+		import qshot.gui.manage as manage
+		app, gui = manage.launch(None, splashscreen)
+		_qapp.exec_()
+
+	if coverage:
+		from qshot import Path
+		from coverage import Coverage
+		cov_dir = Path(qshot.ROOT_PACKAGE, 'scripts/coverage')
+		out_dir = Path(cov_dir, 'output').mkdir()
+		cover = Coverage(config_file=qshot.ROOT_PACKAGE+'/scripts/coverage/coverage.ini')
+		cover.start()
+		cover = True
+
+		RUN()
+
+		print 'Writing coverage report. Please wait...'
+		cover.stop()
+		cover.html_report(directory=out_dir)
+		print out_dir
+		Path(out_dir).startfile()
+
+	elif profile:
+		import cProfile
+		cProfile.run("main()", filename=r"C:\qvisten_pipeline\qshot-dev\profile.prof")
+		os.system(r"C:\Python27\Scripts\snakeviz.exe C:\qvisten_pipeline\qshot-dev\profile.prof")
+		profile = True
+		RUN()
+
+	else:
+		RUN()
 
 if __name__=='__main__':
-	profile, cover =- False, False
-	if len(sys.argv) > 1:
-		if 'profile' in sys.argv[1] or 'snake' in sys.argv[1]:
-			import cProfile
-			cProfile.run("main()", filename=r"C:\qvisten_pipeline\qshot-dev\profile.prof")
-			os.system(r"C:\Python27\Scripts\snakeviz.exe C:\qvisten_pipeline\qshot-dev\profile.prof")
-			profile = True
-		elif 'coverage' in sys.argv:
-			from qshot import Path
-			from coverage import Coverage
-			cov_dir = Path(qshot.ROOT_PACKAGE, 'scripts/coverage')
-			out_dir = Path(cov_dir, 'output').mkdir()
-			cover = Coverage(config_file=qshot.ROOT_PACKAGE+'/scripts/coverage/coverage.ini')
-			cover.start()
-			cover = True
-	if cover or profile:
-		main()
-		if cover:
-			print 'Writing coverage report. Please wait...'
-			cover.stop()
-			cover.html_report(directory=out_dir)
-			print out_dir
-			Path(out_dir).startfile()
-	else:
-		main()
+	import argparse
+	parser = argparse.ArgumentParser()
+
+	parser.add_argument("action")
+	parser.add_argument("projectname")
+	parser.add_argument("-logging", nargs='?', default='0')
+
+	main()

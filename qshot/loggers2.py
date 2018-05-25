@@ -144,6 +144,14 @@ class QshotLogger(logging.getLoggerClass()):
 		if self.isEnabledFor(CRITICAL):
 			self._log(CRITICAL, msg, args, **kwargs)
 
+	# A few extra methods for redirecting print statements to the logger
+	def close(self):
+		pass
+	def flush(self):
+		pass
+	def write(self, *args):
+		self._log(NOTICE, u' '.join(args), [])
+
 
 logging.setLoggerClass(QshotLogger)
 
@@ -249,6 +257,19 @@ class LogContext(object):
 		QSHOT_LOGGER._stdoutHandler = False
 		QSHOT_LOGGER._socketHandler = False
 		QSHOT_LOGGER.level = 666
+
+def _setup_from_sys_argvs():
+	import argparse
+	parser = argparse.ArgumentParser()
+	parser.add_argument("-logging", nargs='?', default='0')
+	parser.parse_args()['logging']
+	loglevel = parser
+	for k in dir(Environment.template):
+		if k[0] in _CAPS:
+			parser.add_argument('--%s' % k, help="")
+	parser.add_argument("-os")
+
+	main()
 
 
 def demo(log, prefix='', echo=True):

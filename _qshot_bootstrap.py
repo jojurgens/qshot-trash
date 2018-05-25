@@ -28,16 +28,8 @@ if 'qshot-dev' in __file__.lower():
 
 # =============================================================================
 
-LOGGING = 'logging' in sys.argv
-"""Enable logging over Tcp/Ip"""
-LOG_TO_FILE = False
-if len(sys.argv) > 1 and sys.argv[1] == 'log'\
-   or os.path.exists(r"C:\qvisten_pipeline\QSHOT_LOG_TO_FILE"):
-	LOG_TO_FILE = True
-
-# ------------------------------------------------------------------------------
 # If running from a pyw file, disable stdout, as this can sometimes cause
-# 'Bad File Descriptor' errors
+# 'Bad File Descriptor' errors.
 
 class _SwallowStdOut:
 	def write(self, string):
@@ -61,6 +53,7 @@ def swallow_stdout():
 
 if 'pythonw' in sys.executable.lower():
 	swallow_stdout()
+
 
 # ------------------------------------------------------------------------------
 
