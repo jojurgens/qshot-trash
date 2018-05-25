@@ -13,7 +13,6 @@ import qshot.entities.prettydate as prdate
 from qshot.entities.version.page.version_cell import VersionColumn, VersionErrorsColumn
 import qshot.entities.task.page.task_menu as task_menu
 import qshot.entities.task.page.task_summary as task_summary
-import qshot.entities.task.page.task_page_scratch as tskcratch
 
 class ColumnConfig(qgrid_columns.ColumnConfig2):
 

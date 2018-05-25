@@ -228,10 +228,6 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 
 	def paint(self, painter, option, index):
 		'''Paints an icon on the left of the text'''
-##		import task_page_scratch
-##		reload(task_page_scratch)
-##		self.textColors = task_page_scratch.COLORS
-
 		r = option.rect
 		if _TIMING:
 			tm_total = tm1 = time.time()
