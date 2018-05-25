@@ -25,6 +25,9 @@ except AttributeError:
 
 DARK = True
 
+
+HIDE = ['element', 'storyboard', 'publish', 'editproject_sequence']
+HIDE_GROUPS = ['take','asset','editorial','publish']
 class ProjectPathsDemo(QtGui.QDialog, ui.Ui_Dialog):
 	default_width = QtCore.QSize(1000, 800)
 	def __init__(self):
@@ -72,7 +75,9 @@ class ProjectPathsDemo(QtGui.QDialog, ui.Ui_Dialog):
 		collapseState = self.getCollapseStateSettings()
 
 		for group, items in self._groups.items():
-			box = self.add_group(Dialog, group, items)
+			if group in HIDE_GROUPS:
+				continue
+			box = self.addGroup(Dialog, group, items)
 			acc = self.scrollArea.addItem(group, group.capitalize(), box,
 			                              collapsed=collapseState.get(group))
 			self._accordionItems[group] = acc
@@ -80,13 +85,16 @@ class ProjectPathsDemo(QtGui.QDialog, ui.Ui_Dialog):
 
 		self.setDefaultArgs()
 
-	def add_group(self, Dialog, name, items):
+	def addGroup(self, Dialog, name, items):
 		groupBox = QtGui.QGroupBox(Dialog)
 		groupBox.setFlat(True)
 
 		verticalLayout = QtGui.QVBoxLayout(groupBox)
 
 		for key, entry in items.items():
+			if key in HIDE:
+				continue
+			print key
 			self._rows.setdefault(key, [])
 			row = PathRow(groupBox, verticalLayout, label=key)
 			row.setValue(entry.template_str, unicode(entry))
@@ -97,37 +105,42 @@ class ProjectPathsDemo(QtGui.QDialog, ui.Ui_Dialog):
 	def applyArguments(self, *x):
 		self.setTemplate()
 		args = {}
-		for k in ('projectname', 'seqname', 'shotname', 'step'):
-			args[k] = qth.getValue(self.__dict__['field_'+k])
+		for k in ('projectname', 'seqname', 'shotname', 'layer', 'rpass',
+		          'quality', 'version', 'frame', 'ext'):
+			widget = getattr(self, 'field_'+k)
+			args[k] = qth.getValue(widget)
 		args['unc'] = qth.getValue(self.checkBox_unc)
 		self.projectpaths = projectpaths.ProjectPaths(**args)
 
 		for k, rows in self._rows.items():
 			for row in rows:
 				row.setPathColor()
-				if 1:
-					try:
-						text = self.projectpaths.GET(k)
-						row.setPathText(text)
+				try:
+					text = self.projectpaths.GET(k)
+					# fuckhack
+					text = text.replace('VERSION', 'v%03d' % args['version'])\
+					           .replace('%04d', '.{frame}')\
+					           .replace('jpg', '{ext}')
+					text = text.format(**args)
+					row.setPathText(text)
 
-						if not Path(text).exists():
-							row.setPathColor('missing')
+					if not Path(text).exists():
+						row.setPathColor('missing')
 
-						if any([x in text for x in ('SEQ', 'SHOT', 'STEP', 'VERSION')]):
-							print text
-							row.setPathColor('bug')
-					except Exception as err:
-						row.setPathText('%s: %s' % (err.__class__.__name__, err))
-						row.setPathColor('error')
+					if any([x in text for x in ('SEQ', 'SHOT', 'STEP', 'VERSION')]):
+						row.setPathColor('bug')
+				except Exception as err:
+					row.setPathText('%s: %s' % (err.__class__.__name__, err))
+					row.setPathColor('error')
 
 ##				except Exception as err:
 ##					text = '%s - %s' % (err.__class__.__name__, err)
 ##					row.setPathColor('error')
 
 	def setDefaultArgs(self):
-		self.field_projectname.setCurrentIndex(1)
-		self.field_seqname.setText('q022.0')
-		self.field_shotname.setText('q022.0_s020.0')
+		self.field_projectname.setCurrentIndex(0)
+		self.field_seqname.setText('q001.0')
+		self.field_shotname.setText('q001.0_s006.0')
 		#self.field_step.setText('block')
 
 	def reset(self):
@@ -145,14 +158,14 @@ class ProjectPathsDemo(QtGui.QDialog, ui.Ui_Dialog):
 		return dict([(key, acc.isCollapsed()) for key, acc in self._accordionItems.items()])
 
 	def getCollapseStateSettings(self):
-		settings = QtCore.QSettings('ProjectPathsDemo', '1.3.5')
+		settings = QtCore.QSettings('ProjectPathsDemo', '1.3.6')
 		settings.beginGroup("MainWindow")
 		collapse = settings.value('collapseState', {})
 		collapse = dict([(str(k), v) for k, v in collapse.items()])
 		return collapse
 
 	def settingsWrite(self):
-		settings = QtCore.QSettings('ProjectPathsDemo', '1.3.5')
+		settings = QtCore.QSettings('ProjectPathsDemo', '1.3.6')
 		settings.beginGroup('MainWindow')
 		settings.setValue('windowSize', self.size())
 		settings.setValue('windowPos', self.pos())
@@ -162,7 +175,7 @@ class ProjectPathsDemo(QtGui.QDialog, ui.Ui_Dialog):
 		settings.endGroup()
 
 	def setWindowSize(self):
-		settings = QtCore.QSettings('ProjectPathsDemo', '1.3.5')
+		settings = QtCore.QSettings('ProjectPathsDemo', '1.3.6')
 		settings.beginGroup("MainWindow")
 		size = settings.value("windowSize", self.default_width)
 		pos = settings.value("windowPos", QtCore.QPoint(200, 200))

@@ -129,18 +129,19 @@ tpl['audiodir']       = Entry('self.editorial / sequences / SEQ / audio', ('sequ
 tpl['audio_sequence'] = Entry('self.audiodir / SEQ_v%02d.wav', ('sequence', 'editorial'))
 tpl['audio_shot']     = Entry('self.audiodir / shots / SHOT_h%s_t%s.wav', ('shot', 'editorial'))
 
-tpl['output_layout']      = Entry('self.shotdir / output_layout', 'render')
-tpl['output_block']       = Entry('self.shotdir / output_block', 'render')
-tpl['output_anim']        = Entry('self.shotdir / output_anim', 'render')
+tpl['output_layout']      = Entry('self.shotdir / output_layout', 'footage')
+tpl['output_block']       = Entry('self.shotdir / output_block', 'footage')
+tpl['output_anim']        = Entry('self.shotdir / output_anim', 'footage')
 
 # The new Kutoppen folder structure
-tpl['output_render']      = Entry('self.output / render/SEQ/shots/SHOT', 'render')
-tpl['output_comp']        = Entry('self.shotdir/output_comp', 'render')
-tpl['output_cache_anim']  = Entry('self.output / cache_anim/SEQ/shots/SHOT', 'render')
-tpl['output_water_dir']   = Entry('self.output/water/SEQ/shots/SHOT', 'shot')
-tpl['output_ass_shotdir'] = Entry(r'\\qtemp\rendertemp\kutoppen\output\render\SEQ\shots\SHOT', 'shot') # kutoppen hack
+tpl['output_render']      = Entry('self.output / render/SEQ/shots/SHOT', 'output')
+tpl['output_comp']        = Entry('self.shotdir/output_comp', 'footage')
+tpl['output_cache_anim']  = Entry('self.output / cache_anim/SEQ/shots/SHOT', 'output')
+tpl['output_water_dir']   = Entry('self.output/water/SEQ/shots/SHOT', 'output')
+tpl['output_vfx_dir']   = Entry('self.output/vfx/SEQ/shots/SHOT/{layer}-VERSION/preview', 'output')
+tpl['output_ass_shotdir'] = Entry(r'\\qtemp\rendertemp\kutoppen\output\render\SEQ\shots\SHOT', 'output') # kutoppen hack
 
-tpl['image_sequence_animatic'] = Entry('self.editorial / animatic / image_sequence / SEQ / SEQ_animatic[sep][framenum].[imformat_blast]', 'render')
+tpl['image_sequence_animatic'] = Entry('self.editorial / animatic / image_sequence / SEQ / SEQ_animatic[sep][framenum].[imformat_blast]', 'editorial')
 
 for step in ('animatic','layout','block','anim','sim'):
 	tpl['image_sequence_'+step]    = Entry(('self.shotdir / output_%s / VERSION / '
@@ -152,10 +153,14 @@ tpl['image_sequence']    = Entry(('self.shotdir / output_{step} / VERSION / '
 ##tpl['image_sequence_anim']     = tpl['image_sequence_block']
 ##tpl['image_sequence_tech']     = Entry(tpl['image_sequence_anim'].replace('anim','tech'), ('sequence', 'editorial'))
 
-tpl['image_sequence_cache_anim']=Entry('self.output_cache_anim / VERSION / preview / SHOT_cache_anim__VERSION[framenum].jpg', 'render')
-tpl['image_sequence_light']    = Entry('self.output_render / VERSION / SHOT-beauty[sep][framenum].[imformat_render]', 'render')
-tpl['image_sequence_render']   = Entry(tpl['image_sequence_light'], 'render')
-tpl['image_sequence_comp']     = Entry('self.shotdir / output_comp / VERSION / SHOT_comp_VERSION[sep][framenum].[imformat_comp]', 'render')
+tpl['image_sequence_cache_anim']=Entry('self.output_cache_anim / VERSION / preview / SHOT_cache_anim__VERSION[framenum].jpg', 'output')
+tpl['image_sequence_light']    = Entry('self.output_render / VERSION / SHOT-beauty[sep][framenum].[imformat_render]', 'output')
+tpl['image_sequence_render']   = Entry(tpl['image_sequence_light'], 'output')
+tpl['image_sequence_comp']     = Entry('self.shotdir / output_comp / VERSION / SHOT_comp_VERSION[sep][framenum].[imformat_comp]', 'footage')
+
+tpl['IMSEQ_NAME_RENDER']  = Entry('SHOT-RENDER--{layer}-{rpass}---VERSION-{quality}.[framenum].[imformat_render]', 'output')
+tpl['IMSEQ_NAME_VFX']     = Entry('SHOT-VFX--{layer}---VERSION[sep][framenum].[imformat_blast]', 'output')
+
 
 tpl['playblast_temp']          = Entry('self.editorial / playblast_temp / SHOT_STEP / SHOT_STEP', 'shot')
 
@@ -183,6 +188,7 @@ tpl['movie_shot']     = Entry('self.movie_shotdir / STEP / SHOT_STEP.[movie_form
 ##tpl['maya_cache_dir'] = Entry('self.publish / maya', 'publish')
 ##tpl['maya_cache_file']= Entry('self.publish / maya / SEQ.py', 'publish')
 
+# {projectdir}/{asset}/{category}/{assetname}/{step}/{fuckboing}/{vagina}/{version}/{assername}_{step}_{fuckboing}_{vagina}_{version}.mb
 class Template(object):
 	types = (
 	    'project',
@@ -192,7 +198,9 @@ class Template(object):
 	    'render',
 	    'editorial',
 	    'asset',
-	    'publish')
+	    'publish',
+	    'output',
+	    'footage')
 
 	def __init__(self, template=None, **overrides):
 		self.template = template or TEMPLATE.copy()
