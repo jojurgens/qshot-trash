@@ -1,0 +1,72 @@
+version: 1.0
+
+compatibility:
+    projects: [sabeltann, knutsen2]
+    qshot: 3.0
+
+steps:
+    simple: &STEPS_SIMPLE
+        [animatic, layout, block, anim, cloth]
+    default: &STEPS_DEFAULT
+        [vfx, comp, shoot]
+    detailed: &STEPS_DETAILED
+        [preview, render]
+
+output_step_root: &O_STEP
+    template: '{projectdir}/output/{step}'
+    type: folder
+
+output_versiondir: &O_VERSION
+    template: '@output_step_root/{layer}-v{version:03d}'
+    type: folder
+
+output_filename_simple: &O_FILENAME_SIMPLE
+    template: '{shotname}-{step}-v{version:03d}.{frame:05d}.{ext}'
+    steps: *STEPS_SIMPLE
+    parent: *O_VERSION
+    type: file
+
+output_filename_default: &O_FILENAME_DEFAULT
+    template: '{shotname}-{step}-{layer}--v{version:03d}-{extra}.{frame:05d}.{ext}'
+    steps: *STEPS_DEFAULT
+    parent: *O_VERSION
+    type: file
+    examples:
+        - q001.0_s001.0_comp--main--v001.01001.exr
+        - q001.0_s001.0_comp--main--v001-slap.01001.exr
+        - q001.0_s001.0_comp--main--v001-denoise_test.01001.exr
+
+output_filename_detailed: &O_FILENAME_DETAILED
+    template: '{shotname}_{step}--{layer}-{rpass}--v{version:03d}-{extra}.{frame:05d}.{ext}'
+    steps: *STEPS_DETAILED
+    parent: *O_VERSION
+    type: file
+    examples:
+        - q001.0_s001.0_render--main-beauty--v001-preview.01001.exr
+        - q001.0_s001.0_render--fire_bg-beauty--v001-edvards_testrender.01001.exr
+        - q001.0_s001.0_render--fx_explosion_sparks-aov--v001-preview.01001.exr
+    parent: *O_VERSION
+
+output_simple:
+    template: '@output_versiondir/@output_filename_simple'
+    steps: *STEPS_DETAILED
+    type: path
+    parent:
+        folder: *O_VERSION
+        file: *O_FILENAME_SIMPLE
+
+output_default:
+    template: '@output_versiondir/@output_filename_default'
+    steps: *STEPS_DETAILED
+    type: path
+    parent:
+        folder: *O_VERSION
+        file: *O_FILENAME_DEFAULT
+
+output_detailed:
+    template: '@output_versiondir/@output_filename_detailed'
+    steps: *STEPS_DETAILED
+    type: path
+    parent:
+        folder: *O_VERSION
+        file: *O_FILENAME_DETAILED
