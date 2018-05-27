@@ -415,31 +415,18 @@ class NoteWidget(note_widgets._NoteWidget):
 						                       QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
 						                       QtGui.QMessageBox.No)
 
-
-	def gridSelectionChangedSlot(self, view, rows): # 2.7: _onGridSelectionChanged(self, view, rows):
+	def gridSelectionChangedSlot(self, gridSelectionData):
 		if hasattr(self, 'loadingGrid_blockSignals'):
-			self._log.debug('_onGridSelectionChanged - loadingGrid_blockSignals')
+			qshot.RAISE_HELL('_onGridSelectionChanged - loadingGrid_blockSignals')
 			return
 
+		rows = gridSelectionData['selectedRowsData']
 		if not rows:
 			self._log.debug('_onGridSelectionChanged - no rows, cancel')
 			return
 
 		self._log.debug('')
-		if len(rows)==1:
-			if isinstance(rows[0], QtCore.QModelIndex):
-				note = rows[0].internalPointer()
-##				self.box.load_note_in_form(row.sourceData())
-			else:
-##				self.box.load_note_in_form(rows[-1]['sourcedata'])
-				note = rows[0].sourcedata
-		else:
-			# This isn't supposed to happen when selecting in the NotePanel, but
-			# multiselection is allowed on the the Note page. Display the last
-			# selected note, since usually the user will be dragging downwards
-			note = rows[-1].sourcedata
-		self.note_signal.emit('set_current_note', note)
-
+		self.note_signal.emit('set_current_note', rows[0])
 
 	def _refreshClosedNotesCheckbox(self, closed_notes_count):
 		self._log.nag('')
