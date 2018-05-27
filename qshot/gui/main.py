@@ -672,7 +672,6 @@ class QshotWindow(qtwindow.MainWindow):
 	def __grid_signals(self, data): pass
 
 	def gridSelectionChangedSlot(self, gridSelectionData):
-		##print 'MainWindow.gridSelectionChangedSlot'
 		self.statusbar_contents.setStatusbarInfo(gridSelectionData['page'],
 		                                         gridSelectionData['selectedRowsData'])
 

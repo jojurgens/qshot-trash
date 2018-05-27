@@ -1,5 +1,6 @@
-"""Base classes that are inherited by the main Note classes. Thse inherit
-from Qt widgets, an d all calls to super happen from here. This makes
+"""
+Base classes that are inherited by the main Note classes. Thse inherit
+from Qt widgets, and all calls to super happen from here. This makes
 reloading live code work a lot better"""
 from qshot.qt import QtGui, QtCore
 

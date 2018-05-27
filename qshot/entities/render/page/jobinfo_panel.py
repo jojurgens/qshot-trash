@@ -13,16 +13,15 @@ class JobInfoPanel(tabpanel.PagePanel):
 	_tabRefactor = True
 
 	def buildPanel(self, *args, **kwargs):
-		self.content = JobInfoWidget(self, self.app18)
+		self.content = JobInfoWidget(self)
 
 	def loadPanel(self, entities, *x, **xx):
 		self.content.loadPanel(entities)
 
 
 class JobInfoWidget(QtGui.QWidget):
-	def __init__(self, parent, app):
+	def __init__(self, parent):
 		super(JobInfoWidget, self).__init__(parent)
-		self.APP = app
 
 		self.ui = ui.Ui_Form()
 		self.ui.setupUi(self)

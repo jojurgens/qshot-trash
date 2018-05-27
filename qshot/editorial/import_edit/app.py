@@ -512,7 +512,7 @@ class ImportEdlApp(object):
 	#@timing
 	def get_editpaths(self):
 		"""Init ``EditPaths``. Override this method to use a custom version."""
-		paths = EditPaths(self, self.project, self.sequence,
+		paths = EditPaths(self.project, self.sequence,
 						  import_dir = self.args['import_dir'],
 						  custom_edit_name = self.args['custom_edit_name'],
 						  path_overrides = self.args['path_overrides'])

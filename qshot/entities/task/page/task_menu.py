@@ -95,9 +95,7 @@ class _TaskSummaryMenu_base(object):
 			               'Comp menu error. Please tell Jo')
 			appi = qshot.core.get_app_from_parent(self)
 			appi.report_exception(sys.exc_info())
-
-		# asset actions refactor
-		# file_operations_menu(self, parent_menu)
+			
 		if (data['entity_type'] == 'Asset'\
 		   or (data['entity_type'] == 'Task'\
 		       and data['link_type'] == 'Asset')):
@@ -330,7 +328,6 @@ class TaskUserMenu(TaskSummaryMenu):
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.TaskUserMenu').debug
 	def setup_menu(self):
 		self.__debug('')
-		#self.add_header_icon()
 		self.makeAction('User', enabled=False)
 		self.addSeparator()
 		self._add_users()

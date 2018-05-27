@@ -1,8 +1,11 @@
 import sys
 import qshot
 from qshot import Path
+TEMPLATE_FILE = Path(__file__).parent / 'template_2018.yaml'
 
 class Template(object):
+	_strings_optional = ['extra']
+
 	def __init__(self, pairs):
 		self._keys = [x[0] for x in pairs]
 		#self._dict = dict(self._data)
@@ -24,6 +27,14 @@ class Template(object):
 	def __getitem__(self, key):
 		return self.__dict__[key]
 
+	def get(self, key, default=''):
+		if key in self._keys:
+			return self.__dict__[key]
+		else:
+			if default=='':
+				return ''
+			return default
+
 	def keys(self):
 		return self._keys
 
@@ -31,8 +42,26 @@ class Template(object):
 		return [(k, self.__dict__[k]) for k in self._keys]
 
 	def format(self, **args):
-		self.path = self.template.format(**args)
+		for k in self._strings_optional:
+			if k not in args:
+				args[k] = '$'
+		if isinstance(args['version'], (int,long)):
+			args['version'] = 'v%03d' % args['version']
+		##if isinstance(args['frame'], (int,long)):
+		##	args['frame'] = '%05d' % args['frame']
+		parse1 = self.template.format(**args)
+		parse2 = parse1.replace('-$','')
+		self.path = Path(parse2)
 		return self.path
+
+	def filter(self, key):
+		found = []
+		for k, entry in self.items():
+			if hasattr(entry, 'key'):
+				found.append(entry)
+		return found
+
+# -----------------------------------------------------------------------------
 
 def load(filepath):
 	try:
@@ -81,13 +110,12 @@ def load(filepath):
 		for key, entry in data.items():
 			if isinstance(entry, Template):
 				if 'template' in entry.keys() and '@' in entry['template']:
-					link, remain = entry['template'].split('/', 1)
-					link = link[1:]
-					template_resolved = data[link]['template'] + '/' + remain
+					tokens = entry['template'].split('/')
+					for i, tok in enumerate(tokens):
+						if tok.startswith('@'):
+							tokens[i] =  data[tok[1:]]['template']
 					entry.template_raw = entry.template
-					entry.template = data[link]['template'] + '/' + remain
-##				elif 'compatibility' not in entry._keys:
-##					data.__dict__[key] = dict(entry)
+					entry.template = '/'.join(tokens)
 		return data
 	#def to_dict(data):
 	#	if isinstance(data, OrderedDict):
@@ -98,6 +126,8 @@ def load(filepath):
 	with open(filepath, 'r') as f:
 		template = ordered_load(f)
 	return resolve_hack(template)
+
+# -----------------------------------------------------------------------------
 
 def resolve_all(template, echo=False, **args):
 	resolved = {}
@@ -115,21 +145,54 @@ def resolve_all(template, echo=False, **args):
 					print('\n{k:.<25}{tpl.template}\n{space}{tpl.path}').format(**locals())
 	return resolved
 
+def get(key, step='', template=None, path_only=True, **args):
+	if not template:
+		template = load(TEMPLATE_FILE)
+	args['step'] = step
+
+	if key in template._keys:
+		result = template[key]
+	else:
+		entries = template.filter(key=key)
+		entry = [x for x in template.filter(key=key) if step in x.steps]
+		assert len(entry)==1
+		result = entry[0]
+	if path_only:
+		return result.format(**args)
+	else:
+		return result
+
 if __name__=='__main__':
-	TEMPLATE_FILE = Path(__file__).parent / 'template_2018.yaml'
 	template = load(TEMPLATE_FILE)
 
 	ARGS = {
 		'projectdir': 'N:/kutoppen',
-		'step': 'render',
 		'seqname': 'q001.0',
 		'shotname': 'q001.0_s001.0',
 		'layer': 'vagina',
 		'rpass': 'beauty',
 		'version': 1,
-		'extra': 'testrender',
 		'frame': 1001,
 		'ext': 'exr'
 	}
-	resolve_all(template, echo=True, **ARGS)
+	resolve_all(template, echo=True, step='render', **ARGS)
 	resolve_all
+	print '-'*100
+
+	def make_args(**kwargs):
+		for k, default in ARGS.items():
+			if k not in kwargs:
+				kwargs[k] = default
+		return kwargs
+
+	print 'audiofile    ', get('audio_file', **ARGS)
+	print 'audiofile    ', get('audio_file', extra='VoMuFx', **ARGS)
+	print 'animfile     ', get('anim_file', **ARGS)
+	print 'lightfile    ', get('light_file', **ARGS)
+	print 'lightfile    ', get('light_file', extra='s001-002', **ARGS)
+	print 'output-anim  ', get('output', 'anim', **ARGS)
+	print 'output-vfx   ', get('output', 'vfx', **ARGS)
+	print 'output-render', get('output', 'render', **ARGS)
+	print 'output-comp  ', get('output', 'comp', **ARGS)
+	print 'output-comp  ', get('output', 'comp', **ARGS)
+

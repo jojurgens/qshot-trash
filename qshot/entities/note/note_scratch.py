@@ -118,7 +118,6 @@ def APP_save(self,
 
 	return SAVED_ENTITY
 
-
 def _strip_step_from_subject(self, subject, steps):
 	try:
 		firstword, step = self._get_step_from_text(subject, steps)

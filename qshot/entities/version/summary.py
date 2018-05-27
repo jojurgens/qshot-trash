@@ -22,8 +22,6 @@ def get_version_summary(version, all_versions=None):
 	if status is None:
 		status = ''
 	elif status not in ('','ok'):
-		#status = ('<img src="file:///S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/firebug_16.png">'
-		#          '<font color=yellow>(%s)</font>' % status)
 		status = (' <font color=yellow>(%s)</font>' % status)
 
 	if version['missing_frameranges']:
@@ -32,33 +30,23 @@ def get_version_summary(version, all_versions=None):
 
 	newest_str = version['newest']#.str#strftime("%Y-%m-%d %H:%M")
 	newest_age = h.time_ago(version['newest'], '')
-	#basename = os.path.basename(version['path_base']).split('.%')[0]
 
 	if code.startswith('-'):
 		code = code[1:]
-	# TODO: show step if mixed steps -  (%(step)s)
-	#KODE = version['code']
-	#NAME=version['name']
-	#html = [('<font color=LightBlue>{code}</font>{status} {KODE} - {NAME}').format(**locals())]
 	title_color = ('lightBlue','blue')[qshot.configg.gui.SCHEME=='light']
 	html = [('<font color={title_color}>{code}</font>{status}').format(**locals())]
 	if errors:
 		html.append(error_text)
 
 	html.append('<table width=200><tr>')
-	#try:
 	html.append('<td width=90>%s</td>' '<td width=150>%s</td>'\
                 % (get_summary_frames(version), get_summary_dates(version)))
-	#except Exception as err:
-	#	print err
 	html.append('</table>')
 
 	data = locals().copy()
 	for k in ('html','title_color','all_versions','version'):
 		data.pop(k, None)
 	return '\n'.join(html), data
-
-
 
 def get_version_summary2(v):
 	'''get_version_summary() is used by the Shot page. get_version_summary2() is
@@ -99,7 +87,6 @@ def get_version_summary2(v):
 
 	return v
 
-
 def table_row(k, v, colors=True):
 	if colors:
 		return ('<tr><td><b><font color="#808080">%s:</font></b></td>'
@@ -107,7 +94,6 @@ def table_row(k, v, colors=True):
 	else:
 		return ('<tr><td><b>%s:</b></td>'
 		        '<td>%s</td></tr>') % (k, v)
-
 
 def size_pretty(path, size=None, round_kb=0, round_mb=0, round_gb=1):
 	'''Returns file size formatted as ``14kb``, ``2mb``, etc.'''
@@ -126,7 +112,6 @@ def size_pretty(path, size=None, round_kb=0, round_mb=0, round_gb=1):
 				return int(calculated_size).__str__()+' '+suf
 			return round(calculated_size, round_).__str__()+' '+suf
 
-
 def get_summary_frames(v):
 	# used by shotlist Version summmary cell
 	size = size_pretty('', v['size'])
@@ -139,18 +124,14 @@ def get_summary_frames(v):
 	summary_frames = '<table>%s</table>' % '\n'.join(summary_frames)
 	return summary_frames
 
-
-
 def get_summary_dates(v):
 	summary_dates = [
 	        table_row('Age', h.time_ago(v['newest']).replace(' ago','')),
 	        table_row('Oldest', '%s' % v['oldest'].strftime('%b %d, %y')),
-	        table_row('Newest', '%s' % v['newest'].strftime('%b %d, %y')),
-	        #table_row('Range', '%s s' % v['days']),
+	        table_row('Newest', '%s' % v['newest'].strftime('%b %d, %y'))
 	        ]
 	summary_dates = '<table>%s</table>' % '\n'.join(summary_dates)
 	return summary_dates
-
 
 def get_summary_dates2(v):
 	summary_dates = [
@@ -159,8 +140,6 @@ def get_summary_dates2(v):
 	        table_row('Newest', '%s' % v['newest'].strftime('%b %d, %y'), False)]
 	summary_dates = '<table>%s</table>' % '\n'.join(summary_dates)
 	return summary_dates
-
-
 
 def get_tooltip(version):
 	if not version or version=='deferred_load':
@@ -179,9 +158,7 @@ def get_tooltip(version):
 		data = version.copy()
 	else:
 		data = version.__dict__.copy()
-
-	#data['imageWidth'] = 0#self.imageWidth > 100 and self.imageWidth or 100
-	#if '_html_summary_dates' in data:
+		
 	data['summary_dates'] = data['_html_summary_dates']\
         .replace('</font>','')\
         .replace('<font color="#808080">','')\
@@ -207,15 +184,13 @@ def get_tooltip(version):
 	    'f':   '<strong>',
 	    '/f':  '</strong>',
 	    'icon_url_status': '',
-	    #'size':          data['size'],
 	    'size_pretty':   size_pretty('', data['size']),
 	    'age':           h.time_ago(data['newest']).replace(' ago',''),
 	    'oldest':        data['oldest'].strftime('%b %d, %y - %H:%M'),
 	    'newest':        data['oldest'].strftime('%b %d, %y - %H:%M'),
 	    'filetypes':     data['_filetypes'] or '',
 	    'render_passes': data['_render_passes'] or '',
-	    'path':          ('%s/%s'%(data['path_root'],data['path_base'])).replace('footage/','footage\n/'),
-	    #'summary_dates': get_summary_dates2(data)
+	    'path':          ('%s/%s'%(data['path_root'],data['path_base'])).replace('footage/','footage\n/')
 	})
 
 	html = u'''

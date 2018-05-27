@@ -215,7 +215,7 @@ class EntityPage_Gui(object):
 
 		if config['page_type']=='Render' and self.panels.hasRightPane:
 			import qshot.entities.render.page.jobinfo_panel as panel
-			panel = panel.JobInfoPanel(self.widget, self.APP)
+			panel = panel.JobInfoPanel(self.widget)
 			self.rightPane.renderInfoPanel = panel
 			self.rightPane.tabWidget.addTab(panel, qicons.logos.qube_artistview.QIcon,
 			                                'Job Info')

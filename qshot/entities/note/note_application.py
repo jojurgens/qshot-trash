@@ -378,6 +378,7 @@ class NoteApplication(qshot.core.Application):
 		                             comment = comment)
 		return mailer
 
+
 def __send_reply_mail(note, reply_text, reply_id, widget=None):
 	self._log.info('')
 	import qshot.entities.user.find as find_user

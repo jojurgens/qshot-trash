@@ -29,16 +29,13 @@ def test():
     tm = time.time()
     walked = []
     IMSEQS, VERSIONS = [],[]
-    #import qshot.entities.version.scan_folders5 as scan
-
-    #import qshot.lib.qpath.imseq2 as qpath_imseq
     times = []
     count = 0
     if len(sys.argv) == 2:
         treedir = sys.argv[1]
     else:
         treedir = r'D:\feature\vbf_pilot'
-    
+
     print 'Scanning ',treedir
     for i in [1]:
         tm = time.time()
@@ -65,10 +62,10 @@ network: 1200 files/sec
 network cached: 3-6000 files/sec
 
 
-D:\feature\vbf_pilot 
+D:\feature\vbf_pilot
   coldcall 2000 files /sec
   cached 60 000 files/sec
-N:\vbf_pilot 
+N:\vbf_pilot
   coldcall 1200 files /sec
   cached   3500, 4000, 6400 files /sec
 

@@ -37,7 +37,7 @@ class EditPaths(sdict):
 	"""
 	_repr_html_ = qshot._ipython.import_animatic__ImportSequence
 
-	def __init__(self, app, project, seqname, import_dir,
+	def __init__(self, project, seqname, import_dir,
 		         custom_edit_name = False,
 		         path_overrides = None,
 		         version = 1,
@@ -46,10 +46,6 @@ class EditPaths(sdict):
 			raise qshot.ArgumentError('Cannot pass both `custom_edit_name` and `version`')
 		self.path_overrides = path_overrides = (path_overrides or {})
 		self.version = version
-
-		from qshot.editorial.import_edit.app import ImportEdlApp
-		self.app = app
-		isinstance(app, ImportEdlApp)
 
 		self._args = locals().copy()
 		del(self._args['self'], self._args['app'], self._args['swallow'])
@@ -145,7 +141,6 @@ class EditPaths(sdict):
 
 		del(files,ext,)
 		return files_by_type
-
 
 	def _set_edit_version(self, paths, custom_edit_name, version, import_dir):
 		"""Not totally sure what this is for, or if it's needed	"""

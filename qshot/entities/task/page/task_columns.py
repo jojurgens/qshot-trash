@@ -324,10 +324,6 @@ class TaskUserColumn(qgrid_columns.Column):
         'width': 69,
         'name': 'usernames',
         'nicename': 'Artist',
-        #'listValues': [st.name for st in _statuses],
-        #'cellClass': StatusCell,
-        #'cellDelegateClass': IconTextDelegate,
         'cellContextMenu': task_menu.TaskUserMenu,
         'showMenuOnDoubleClick': True
-        #'cellContextMenu': TaskStatusMenu
     }

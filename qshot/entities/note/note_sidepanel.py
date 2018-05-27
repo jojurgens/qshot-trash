@@ -149,6 +149,7 @@ class NoteWidget(note_widgets._NoteWidget):
 	def reloadNotes(self, current_note_id=None, caller=''): # 2.5/3.0 sync 2015-09-03
 		self._log.debug('')
 		self.NoteApp.refresh_context()
+
 	# todo: What if reloading after closing notes and closed notes aren't visible.
 	# Select next in list?
 
@@ -355,6 +356,7 @@ class NoteGrid(grid.PageGrid):
 		super(NoteGrid, self).__init__(*args, **kwargs)
 		kwargs['gridConfig']['focusShit'] = False # 3.0
 
+		# doesn't work:
 		v = self.view2()
 		v.verticalScrollBar().setSingleStep(1);
 		v.setVerticalScrollMode(
@@ -378,6 +380,8 @@ class NoteGrid(grid.PageGrid):
 		self.menu_status = note_widgets.ButtonMenu(box, 'status',  'Task')
 		self.menu_status.menuValueChanged.connect(callback)
 
+	def loadNotesGrid2(self, notes, current_note):
+		# Called from App.load_gui() ONLY
 		self._log.info('Load %i notes in grid (current note: %i' % (len(notes), current_note['id']))
 		assert notes
 		self.ENTITY_LIST2 = notes
