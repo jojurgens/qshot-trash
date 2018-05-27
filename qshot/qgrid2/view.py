@@ -42,7 +42,7 @@ _LOGLEVEL = _qgrid_config.LOGLEVELS['store']
 
 _CRAZYPRINT = False
 _CHECKBOX_BETA = False
-_KEYPRESS = True
+_EMIT_DELAYED_SIGNAL = False
 
 def _DEBUG(text):
 	if _CRAZYPRINT:
@@ -845,10 +845,11 @@ class _ViewBase(_DragDropMixin):
 			    'indexAt': None,
 			    'isDragging': False
 			}
-		if _KEYPRESS:
+		if _EMIT_DELAYED_SIGNAL:
 			from qshot.qt.delayedSignalProxy import SignalProxy
-			self._delayedSignalProxy =SignalProxy(self,
-			                                      self._delayedSignalReceiver, 0.2, self._emitDelayedSignal)
+			callback = lambda: self._emitSelectionChange('delayedSignal', 'SignalProxy')
+			self._delayedSignalProxy = SignalProxy(self, self._delayedSignalReceiver,
+			                                       0.2, callback)
 
 		self.setContextMenuPolicy(Qt.CustomContextMenu)
 		self.customContextMenuRequested.connect(self.contextMenu)
@@ -867,12 +868,6 @@ class _ViewBase(_DragDropMixin):
 			self.setStyleSheet('{focused}{noFocus}'.format(**self._styleSheets))
 		# 0: Not focused, 1: focused, 2: set after first mousePress
 		self._focused = 0
-
-
-	def _emitDelayedSignal(self):
-		self._log.debug('')
-		if SIGNALS:
-			self.signal_afterSelectionChanged_delayed.emit(self, self.getSelected())
 
 	def __selectionChanges(self):pass
 
@@ -1010,28 +1005,36 @@ class _ViewBase(_DragDropMixin):
 		"""
 		Emits the ``selectionChanged`` signal as soon as selection is changed,
 		including when mouse is down during drag select. ``afterSelectionChanged``
-		is only emitted *after* the nouse is released.
+		is only emitted *after* the mouse is released.
 
 		This can also be called manually in order to force updating guis that
-		rely on the grid selection."""
-		# Todo: I don think signal_afterGridSelectionChanged is emitted after CLEARING
+		rely on the grid selection.
+		"""
+		#Disabled:
+		## Additionally, a ``signal_afterSelectionChanged_delayed`` signal is emitted.
+		## This collects rapid-fire signals and condenses them into a single signal
+		## that is emitted after after input signals have stopped for a certain period of time.
+
+		# Todo: I don't think signal_afterGridSelectionChanged is emitted after CLEARING
 		# selection, whereas signal_gridSelectionChanged is
 		selected = self.getSelected()
 		rowdata = [x['sourcedata'] for x in selected]
+		args = {'selectionInfo': selected,
+		        'selectedRowsData':  rowdata,
+		        'time': time.time(),
+		        #'what': 'gridSelectionChanged',
+		        'caller': caller,
+		        'view': self}
 		if what=='emitSelectionChanged':
-			self.signal_gridSelectionChanged.emit({'selectionInfo': self.getSelected(),
-			                                       'selectedRowsData':  rowdata,
-			                                       'time': time.time(),
-			                                       'what': 'gridSelectionChanged',
-			                                       'caller': caller,
-			                                       'view': self})
-		elif what=='afterSelectionChanged':
-			self.signal_afterGridSelectionChanged.emit({'selectionInfo': self.getSelected(),
-			                                            'selectedRowsData':  rowdata,
-			                                            'time': time.time(),
-			                                            'what': 'afterGridSelectionChanged',
-			                                            'caller': caller,
-			                                            'view': self})
+			self._log.info('emit ON selectionChange (%i rows selected - %s)' % (len(rowdata), self.objectName()))
+			self.signal_gridSelectionChanged.emit(args)
+			# QuickFix: This is called with emitSelectionChanged after CLEARING
+			# selection, but not with afterSelectionChanged. So just call that from here.
+			if not len(rowdata):
+				self._emitSelectionChange('afterSelectionChanged', '_emitSelectionChange')
+		elif what in ('afterSelectionChanged', 'delayedSignal'):
+			self._log.info('emit After selectionChange (%i rows selected - %s)' % (len(rowdata), self.objectName()))
+			self.signal_afterGridSelectionChanged.emit(args)
 
 	def __getRows(): pass
 	# Note: The getXXX method naming does not follow the Qt naming convetions.
@@ -1342,9 +1345,8 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 	signal_gridSelectionChanged = QtCore.Signal(dict)
 	signal_afterGridSelectionChanged = QtCore.Signal(dict)
 	signal_mouseReleased = QtCore.Signal(object, list)
-
-	signal_afterSelectionChanged_delayed = QtCore.pyqtSignal(object, list)
-	_delayedSignalReceiver = QtCore.pyqtSignal(str)
+	if _EMIT_DELAYED_SIGNAL:
+		_delayedSignalReceiver = QtCore.pyqtSignal(str)
 
 	signal_command_view = QtCore.pyqtSignal(str, dict)
 	signal_setGrouping = QtCore.pyqtSignal(str)
@@ -1669,10 +1671,9 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 				self.selectAll()
 			elif event.key() == Qt.Key_Escape and self.hasFocus():
 				self.clearSelection()
-			elif _KEYPRESS and event.key() in (Qt.Key_Up, Qt.Key_Down, Qt.Key_PageUp,
+			elif _EMIT_DELAYED_SIGNAL and event.key() in (Qt.Key_Up, Qt.Key_Down, Qt.Key_PageUp,
 			                                  Qt.Key_PageDown, Qt.Key_Home, Qt.Key_End):
-				if SIGNALS:
-					self._delayedSignalReceiver.emit('keyPress')
+				self._delayedSignalReceiver.emit('keyPress')
 			elif event.key() in (Qt.Key_F2, Qt.Key_Enter):
 				pos = self.mapFromGlobal(self.cursor().pos())
 				indexAt = self.indexAt(QtCore.QPoint(pos.x(),pos.y()-self.header().height()))

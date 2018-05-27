@@ -57,33 +57,26 @@ class Controller(QtCore.QObject):
 	_log = loggers2.getLogger(_LOGNAME)
 	_log.setLevel(_LOGLEVEL)
 
-##	signal_load_called = QtCore.Signal(object, dict)
-	signal_reload_no_limit_for_fucks_sake = QtCore.Signal()
 
 	signal_command_view = QtCore.Signal(str, dict)
 	'''Any kind of command that may be emitted from a context menu. Use this to
-	semnd arbitrary signals from view context _qgrid_menus to any parent gui widget.'''
+	send arbitrary signals from view context _qgrid_menus to any parent gui widget.'''
 
 	signal_dataLoaded = QtCore.Signal(object)
 	'''Emitted whenever new data has been loaded into the model'''
 
 	signal_doubleClick = QtCore.Signal(object, object)
-
-	#signal_somethingHappened = QtCore.Signal(object, object)
-
 	signal_gridSelectionChanged = QtCore.Signal(dict)
 	signal_afterGridSelectionChanged = QtCore.Signal(dict)
 	signal_mouseReleased = QtCore.Signal(object, list) # @d939 Subtab change NotePanel etc
-
-	signal_afterSelectionChanged_delayed = QtCore.Signal(object, list)
-	signal_viewSelectionChanged = QtCore.Signal(dict)
-	signal_afterGridSelectionChanged = QtCore.Signal(dict)
-
 	signal_modelDataEdited = QtCore.Signal(dict)
-
 	signal_injectedColumn  = QtCore.Signal(str, dict)
 	signal_delayedLoad     = QtCore.Signal(str, dict)
 	signal_groupingChanged = QtCore.Signal(list)
+	#signal_somethingHappened = QtCore.Signal(object, object)
+
+	# some hack, used on Task page for loading all tasks. Not implemented in 3.0 yet
+	signal_reload_no_limit_for_fucks_sake = QtCore.Signal()
 
 	def __init__(self,
 		         parent = None,

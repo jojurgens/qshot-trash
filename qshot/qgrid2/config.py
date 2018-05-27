@@ -32,7 +32,7 @@ delegate_defaults = {'alternatingRowColors': True,
                      'cardWidth': 200}
 
 # debug
-SIGNALS = True # disable all emits
+SIGNALS = True # disable all emits - some old debug thing
 CLICK = True
 DOUBLECLICK = True
 DELEGATES = True
