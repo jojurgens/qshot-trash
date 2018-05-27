@@ -176,12 +176,6 @@ class NoteApplication(qshot.core.Application):
 			self.signals = None
 
 	def set_context(self, entity, force_include_notes=None, current_note=None):
-##		if 'ID' not in entity:
-##			entity['ID'] = {'code': entity.get('code'),
-##			                'id': entity.get('id'),
-##			                'projectname': entity.get('projectname'),
-##			                'type': entity.get('entity_type')}
-##			#		   [entity.get('entity_type'), entity.get('code'), entity.get('id')]
 		if not entity:
 			self.context = None
 			return
@@ -227,7 +221,6 @@ class NoteApplication(qshot.core.Application):
 		self.context.current_note = None
 		self.set_context(self.context.entity, current_note)
 
-
 	def refresh_context(self):
 		self._log.debug('Refresh Context')
 		current_note = self.context.current_note
@@ -235,12 +228,10 @@ class NoteApplication(qshot.core.Application):
 		if current_note:
 			ctx.set_current_note(current_note['id'])
 
-
 	def find_one(self, note_id, joinedload=None):
 		self._log.debug('Find one note (id: %i)' % note_id)
 		from qshot.sql.model import Note
 		return Note.find_one(Note.id==note_id, joinedload=joinedload)
-
 
 	def create(self, **kwargs):
 		"""
@@ -269,7 +260,6 @@ class NoteApplication(qshot.core.Application):
 		return self.SAVE(note, content=content, save_reply=True, callback=callback,
 		                 refresh_context=refresh_context, caller=caller)
 
-
 	def SAVE(self, id=None, link_type=NULL, link_ids=None,
 	         subject=NULL, content=NULL, status=NULL, step=NULL,
 	         type=NULL, author=NULL, save_reply = False,
@@ -287,9 +277,7 @@ class NoteApplication(qshot.core.Application):
 				self.signals.note_updated.emit('create_note', [result])
 			else:
 				self.signals.note_updated.emit('update_note', [result])
-
 		return result
-
 
 	def _get_step_from_text(self, text, steps):
 		self._log.nag(text)
@@ -308,7 +296,6 @@ class NoteApplication(qshot.core.Application):
 		if firstword2 in [x['code'] for x in steps]:
 			return firstword, [x for x in steps if x['code']==firstword2][0]
 		return '', None
-
 
 	def find_notes_by_linked_entity(self, link_type, linked_entity,
 	                                caller='', replies=None,
@@ -334,7 +321,6 @@ class NoteApplication(qshot.core.Application):
 					n['content'] = n['content'] or ''
 		return notes
 
-
 	def open_note(self):
 		self._log.debug('')
 		from qshot.sql.model import Note
@@ -347,7 +333,6 @@ class NoteApplication(qshot.core.Application):
 
 		self.set_context(self.context.entity, note.extract())
 		return self.context.current_note
-
 
 	def close_note(self, note=None):
 		self._log.debug('')
@@ -366,7 +351,6 @@ class NoteApplication(qshot.core.Application):
 		self.set_context(self.context.entity, self.context.current_note,
 		                 force_include_notes=force_include)
 		return self.context.current_note
-
 
 	def play(self):
 		note = self.context.current_note
@@ -457,7 +441,6 @@ class NoteGuiApp(NoteApplication):
 	def __init__(self, config_page=None, parent_app=None,
 	             parent_widget=None, projectname='', id_2018=None):
 		super(NoteGuiApp, self).__init__(parent_app, parent_widget, projectname, id_2018)
-		#self.registry_preserve_attrs.extend(['form','config_page'])
 		self._threads = []
 		self.config_page = config_page
 		self.attachments = Attachments(self)
@@ -506,12 +489,6 @@ class NoteGuiApp(NoteApplication):
 			ctx.set_current_note(current_note)
 		elif ctx.notes:
 			notes = sorted(ctx.notes, key=lambda x: x['created_at'])
-			#[n['subject'] for n in notes]
-			##if force_include_notes:
-			##	notes = []
-			##	for n in ctx.notes:
-			##		if n['id'] in force_include_notes or not n['closed']
-
 			if notes:
 				# Again, this is mainly useful in a gui context: When setting
 				# the current note, we don't want to set a closed note as current
@@ -550,7 +527,6 @@ class NoteGuiApp(NoteApplication):
 			self._log.debug('Finished loading context in gui in %0.3f seconds' % (time.time()-tm))
 		return ctx
 
-
 	def set_current_note(self, note):
 		# Save note/reply if required
 		if self.window.form.checkForUnsavedChanges():
@@ -561,7 +537,6 @@ class NoteGuiApp(NoteApplication):
 			self.window.box.clearNoteEdit()
 		else:
 			self.load_gui(form=True, caller='set_current_note')
-
 
 	def load_gui(self, panel=False, grid=False, form=False,
 	             caller='', force_refresh_gui=False, notes=None):
@@ -580,7 +555,6 @@ class NoteGuiApp(NoteApplication):
 			self.window.form.loadNoteForm2(self.context,
 				                     force_refresh_gui=force_refresh_gui)
 		self.window.setBusy(False)
-
 
 	def execute_command(self, what, args):
 		self._log.info("execute_command '%s' %s" % (what, unicode(args)[:100]))
@@ -609,7 +583,6 @@ class NoteGuiApp(NoteApplication):
 			self.SAVE(save_reply=True **args)
 		else:
 			super(NoteGuiApp, self).execute_command(what, args)
-
 
 	def clear_context(self, refresh_gui=True):
 		# todo: Check if we need saving
@@ -716,12 +689,6 @@ class NoteGuiApp(NoteApplication):
 		return app
 
 
-	def __attachments(self): pass
-
-
-
-
-#NoteApplication._gui_class = NoteGuiApp
 class Attachments(object):
 	_log = register_logger(_LOGNAME+'.Attachments')
 
@@ -731,7 +698,6 @@ class Attachments(object):
 
 	def attach_image(self, path):
 		self._log.info(path)
-		#reload(note_scratch); note_scratch.attach_image(self, path)
 		from qshot import Path
 		import qshot.thumbnail_party as thumbnail_party # lazy import
 		gui = self.appx.window
@@ -773,7 +739,6 @@ class Attachments(object):
 		note.attachment = unicode(attachment)
 		note.commit()
 
-		#self._form.signal_request_reload.emit(note_id)
 		self.appx.force_reload_damnit()
 		self.appx.gui.setArrowCursor()
 
@@ -821,10 +786,7 @@ class Attachments(object):
 
 		# stupid hack
 		self.appx.force_reload_damnit()
-		#self.appx.context._notes = None
-		#self.signal_request_reload.emit(note_id)
 		self.appx.gui.setArrowCursor()
-
 
 	def delete_attachment(self, attachment):
 		self._log.info('')
@@ -837,7 +799,6 @@ class Attachments(object):
 
 		self.appx.gui.setArrowCursor()
 
-
 	def revert_annotations(self, attachment):
 		self._log.info('')
 		import qshot.api.note as api_note
@@ -846,9 +807,7 @@ class Attachments(object):
 		note_id = self.appx.context.current_note['id']
 		api_note.modify_attachments(note_id, attachment, remove_annotations=True)
 		self.appx.refresh_context()
-
 		self.appx.gui.setArrowCursor()
-
 
 	def paste_image(self, silent=True):
 		mimedata = QtGui.QApplication.clipboard().mimeData()
@@ -869,10 +828,8 @@ class Attachments(object):
 			self.attach_image(path)
 		self.appx.gui.setArrowCursor()
 
-
 	def screengrab(self, *x):
 		self._log.debug('')
-		# stupid old Tank screengrabber
 		def callback(self, images):
 			self.attach_image(images[-1])
 			for image in map(Path, images):
@@ -891,14 +848,12 @@ def _camel_to_snake(name):
 	return re.sub('([a-z0-9])([A-Z])', r'\1_\2', s1).lower()
 
 
-
 class _NoteDemoDialog(QtGui.QDialog):
 	def __init__(self, parent=None):
 		super(NoteDemoDialog, self).__init__(parent)
 		lay = QtGui.QVBoxLayout(self)
 		self.gui = _NoteDemoWindow(self)
 		lay.addWidget(self.gui)
-		#self.setWidget(self.gui)
 
 
 class _NoteDemoWindow(QtGui.QWidget):
@@ -919,7 +874,6 @@ class _NoteDemoWindow(QtGui.QWidget):
 		lay.addWidget(self.noteWidget)
 		self.appOld.restoreSettings()
 		self.setWindowTitle('Note Browser')
-		#self.setWindowIcon(qicons.qshot.note_blue2_cc.QIcon)
 
 		for hotkey, callback in [
 	        ('Ctrl+S',      'Save Note'),
@@ -947,6 +901,7 @@ class _NoteDemoWindow(QtGui.QWidget):
 		entity = item.data(0, 0)
 		self.appOld.set_context(entity, refresh_gui=True)
 
+
 def demoWindow():
 	from qshot.qt import QtGui, QtCore, Qt
 	from qshot.qt.darkscheme import applyScheme
@@ -960,7 +915,8 @@ def demoWindow():
 	                              'thumbnailRatio': 1.7777777699999999},
 	               'name': 'NotePanel',
 	               'page_type': 'Shot',
-	               'projectname': 'kutoppen'
+	               'projectname': 'kutoppen',
+	               'objectName2018': '3ie39w3uidj'
 	               }
 
 	def on_note_updated(action, note):
@@ -968,7 +924,6 @@ def demoWindow():
 		dhdh = 1021
 
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
-	#app = NoteApplication()
 
 	demoWidget = _NoteDemoWindow(None, config_page=config_page)
 	demoWidget.resize(500,1000)

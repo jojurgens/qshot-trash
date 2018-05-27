@@ -230,12 +230,6 @@ class SearchShotFolder(object):
 			LOG.info('Renderdir: %s' % self.renderdir)
 			return self.renderdir
 		else:
-			# 3.0: shot.path_root is deprecated
-			##if self.shot.path_root:
-			##	# TODO: Should we have an option to set the root directly on shots?
-			##	# Only in use on knerten, but expected by shot_menu.setup_path_actions
-			##	PRINT('NotImplementedError: Shot.path_root') # breakpoint 2015-12
-			##else:
 			if not self.path_template:
 				# Use template system to get the render output path - eg G:/hakkebakke/footage/q001.0/shots/q001.0_s004.0/output_comp/VERSION/q001.0_s004.0_comp_VERSION.%04d.jpeg
 				step = 'render' if self.step=='preview' else self.step # chea ugly hack
@@ -262,19 +256,6 @@ class SearchShotFolder(object):
 			return None
 		else:
 			return renderdir
-
-
-##	def find_versiondirs(self):
-##		'''Finds all renderdirs for given shot on disk.'''
-##		# get renderdir template - expected file/dir name, vith VERSION as placeholder
-##		# todo: refactor use of project/self.projectdir
-##		# eg ...q001.0/shots/q001.0_s004.0/output_render/VERSION/q001.0_s004.0-beauty.%04d.png
-##		renderdir = self.get_renderdir()
-##		if not renderdir:
-##			return None, []
-##		subdirs = renderdir.dirs() #[x for x in renderdir.dirs() if 'outline' in x.lower()]
-##		return renderdir, subdirs
-
 
 	def find_versions_on_disk(self,
 	                          minimum_length = 1, # project config
@@ -435,8 +416,7 @@ def extract_filesystem_version(imseqs, step='',
 	NOTE: We are assuming that the current folder only contains ONE version for ONE shot
 	'''
 	# TODO: Handle multiple versions per folder?
-
-##	LOG.debug(str(locals())) unicode!
+	
 	if not imseqs:
 		raise ValueError('no imseqs')
 
@@ -866,9 +846,6 @@ def set_master(versions, step, take=None, commit=False):
 							v.master = True
 						found_master = True
 						current_master = v
-##			elif v.master is True:
-##				print 'not main:   %s (status/master: %s/%s>False)' % (v, v.status,v.master)
-##				v.master = False
 	else:
 		if versions[0].project.technique.lower() == 'stop motion' and take:
 			# Always set master version to the main take.
@@ -1026,12 +1003,5 @@ def _VERSION_DROP_HACK_(shot, dropped):
 	          isDragNDropHack=True)
 
 if __name__=='__main__':
-	# sys.argv hakkebakke  'q001.0_s003.0' comp
-	#scan_shot('rulletrappen', 'render', 'q003.0_s001.0', None, True, True)
-	# scan_shot('solan2', 'q009.0_s020.0', 'resize')
-	# olsenbanden_2016 comp 'q004.0_s005.0
-	# elias "q009.0_s001.0,q009.0_s002.0,q009.0_s003.0,q009.0_s004.0,q009.0_s005.0,q009.0_s006.0,q009.0_s007.0,q009.0_s008.0" 'cache_anim
 	PRINT('scan_shot start', flush=True)
 	scan_shot(*sys.argv[1:])
-	#  C:/Python2x/python.exe "c:/qvisten_pipeline/qshot-dev/qshot/entities/version/scan_folders_command_4.py"
-	# knutsen layout,block,anim,sim,render,comp q002.0_s020.0

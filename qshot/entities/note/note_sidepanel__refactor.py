@@ -68,8 +68,6 @@ class NewNoteBox(QtGui.QFrame):
 
 		self.setContentsMargins(0,0,0,10) # ltrb
 		lay.setContentsMargins(0,0,0,0)
-##		#self.setSizePolicy(QtGui.QSizePolicy.Expanding,
-##		                  QtGui.QSizePolicy.Minimum)
 		self.setEditingDisabled('build')
 
 	def reset(self, enable=False, caller=None):
@@ -119,8 +117,6 @@ class NewNoteBox(QtGui.QFrame):
 			self.setMaximumHeight(100)
 
 			note_edit = self.parent().parent()
-##			if doAddNoteSjhit:
-##				note_edit.set_create_note_mode('create_note')
 
 	def _isNotePanel(self):
 		# is this the NotePanel or the InfoPanel?

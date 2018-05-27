@@ -56,7 +56,6 @@ class FileSystemVersion(object):
 	             requires_proxy = True,
 	             requires_one_imseq_per_type=True,
 	             FASTWALK = False):
-		####self.__debug(str(locals()))
 
 		for (key, default) in self._defaults.items():
 			if isinstance(default, list):
@@ -210,45 +209,6 @@ class FileSystemVersion(object):
 					self.errors.append('#1:Fullres/proxy different lengths (%i/%i)'\
 						               % (len_fullres, len_proxy))
 
-		# check date mismatch
-		# this won't work properly on Hakkebakke due to rerenders
-##		if len(self.imseqs)>1:
-##			frames = {}
-##			for imq in self.imseqs:
-##				for f in imq.files:
-##					if self.metadata.get('projectname')=='hakkebakke'\
-##					   and 'exr' in self.filetypes and 'dpx' in self.filetypes\
-##					   and f.name.endswith('dpx'):
-##						continue
-##					ff = Path(f.path).splitnum()
-##					frames.setdefault(ff[1], [])
-##					frames[ff[1]].append(f)
-##		timediff = {}
-##		max_diff = []
-##		if self.metadata.get('projectname')=='hakkebakke':
-##			for framenum, files in frames.items():
-####				proxy = [x for x in files if x.path.name.endswith('pg')]
-####				hires = [x for x in files if x.path.name.endswith('dpx') or x.path.name.endswith('exr')]
-####				if proxy and hires:
-####					proxy = epoch_to_datetime(proxy[0].stat().st_mtime)
-####					hires = epoch_to_datetime(hires[0].stat().st_mtime)
-##				dates = sorted([epoch_to_datetime(x.stat().st_mtime) for x in files])
-##				dates.reverse()
-##				for d in dates[1:]:
-##					diff = (dates[0] - d).seconds
-##					if diff > 60:
-##						max_diff.append(diff)
-##						timediff[framenum] = [diff,files]
-##		if timediff:
-##			max_diff = sorted(max_diff)
-##			if max_diff[-1] < 3600:
-##				#max_diff = '{0:.1f} min'.format(max_diff[-1]/60)
-##				max_diff = '%i min' % (max_diff[-1]/60)
-##			else:
-##				#max_diff = '{0:.1f} h'.format(max_diff[-1]/60/60)
-##				max_diff = '%i hr' % (max_diff[-1]/60/60)
-##			self.errors.append('#1:Hires/proxy date mismatch (%s)' % max_diff)
-
 		# don't repeat same error
 		self.errors = sorted(set(self.errors))
 
@@ -270,7 +230,6 @@ class FileSystemVersion(object):
 		else:
 			self.size = None
 
-
 	def _is_proxy(self, filetype): # extract to function
 		if JPG_ALWAYS_PROXY and filetype in ('jpg', 'jpeg'):
 			return True
@@ -278,7 +237,6 @@ class FileSystemVersion(object):
 	       and ('exr' in self.filetypes or 'dpx' in self.filetypes):
 			return True
 		return False
-
 
 	def _set_imseq_properties(self, imseqs, render_passes, id_passes):
 		imseqs = imseqs or []
@@ -331,7 +289,6 @@ class FileSystemVersion(object):
 
 		# todo: only assert equal length on beauty/proxy?
 		length = self.imseqs[0].length
-		#if self._fullr
 		# deprecate equal_length? That's covered by error messages
 		# Not including it in db Versions any longer
 		self.equal_length = all([imq.length==length for imq in self.imseqs[1:]])
@@ -424,9 +381,6 @@ def extract_version_number(name, raise_if_not_single_number=True):
 		else:
 			return version_numbers
 	return version_numbers[0]
-
-##print extract_version_number('x/v001/aa_v001.ping', False)
-##print extract_version_number('x/v001/aa_v002.ping', False)
 
 def is_versionname(name, steps=None):
 

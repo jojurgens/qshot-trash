@@ -82,7 +82,6 @@ class NoteFormController(object):
 		self.fuckDirty = what
 		if not self.NoteApp.context or not self.NoteApp.context.current_note:
 			return
-			#self._form.set_create_note_mode('no_entity', 'NoteEditArea._onEditingStuff')
 		note = self.NoteApp.context.current_note
 
 		if what in ('edit_subject', 'edit_content') \
@@ -251,18 +250,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			lambda x: self.set_create_note_mode(state = qth.getComboValue(gui.combo_state),
 				                                caller = 'gui.combo_state.currentIndexChanged'))
 
-# Debug button that removes the App demo toc, for use in Rv
-##		butt = QtGui.QPushButton('x')
-##		butt.setFixedSize(16,16)
-##		gui._scrollAreaWidgetContents3.layout().insertWidget(2, butt)
-##
-##		# Debug: Remove stuff from gui, for use in Rv
-##		def fuckyou():
-##			self.DADDY.headerWidget.hide()
-##			self.parent().parent().parent().tocWidget.hide()
-##			butt.hide()
-##		butt.clicked.connect(fuckyou)
-
 		# make dicts of all widgets in gui
 		# We dont need this, but good for debugging (maybe)
 		for name, widget in gui.__dict__.items():
@@ -394,8 +381,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			self._log.debug('   Note is closed; disable form')
 			vis.setFormDisabled(self, True)
 		else:
-			#if not self.isEnabled():
-			#	self._log.debug('   Note is open; enable form')
 			vis.setFormDisabled(self, False)
 
 		# ----------------------------------------------------------------------
@@ -560,9 +545,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		        key: value}
 		self.set_create_note_mode('read_note')
 		note = self.NoteApp.SAVE(**data)
-		##except Exception as err:
-		##	self.NoteApp.show_error(err)
-		##	self.NoteApp.raise_exception(err)
 
 	def saveNote(self, caller = ''):
 		self._log.info('saveNote (called by %s)' % caller)
@@ -739,7 +721,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		if note and note['attachment']:
 			if isinstance(note['attachment'], basestring):
 				note['attachment'] = eval(note['attachment'])
-##				except: # only happened during debug
 
 			for i, attached in enumerate(note['attachment']):
 				if i == len(self.picture_boxes):
@@ -770,9 +751,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		if detailed:
 			errlog.update(self.DADDY._debug_info(detailed=False))
 		return errlog
-
-
-
 
 
 def _debugWidget(parent, APPX):

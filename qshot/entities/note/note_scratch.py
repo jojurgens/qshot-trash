@@ -13,12 +13,6 @@ def APP_save(self,
              id = None,
              link_type = NULL,
              link_ids = None,
-             #subject = NULL,
-             #content = NULL,
-             #status = NULL,
-             #step = NULL,
-             #type = NULL,
-             #author = NULL,
              save_reply = False,
              auto_create_tasks  =  True,
              all_steps_hack = None,
@@ -38,7 +32,6 @@ def APP_save(self,
 	else:
 		self._log.debug(u'App %s on note: %i%s' % (action, id, caller))
 
-	#import qshot # stupid Python
 	from qshot.sql.model import Reply, Note
 	import qshot.api.note as api_note
 
@@ -72,7 +65,6 @@ def APP_save(self,
 		CREATE_ARGS.update({
 	        'subject': _strip_step_from_subject(self, kwargs['subject'],
 	                                            all_steps_hack),
-			##'project': self.context.project['_ID'],
 	        'project': {'type':'Project',
 		                'id':self.context.project['id']}, # ID isnt set on task page,
 	        'commit': commit,
