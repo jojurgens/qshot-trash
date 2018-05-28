@@ -112,7 +112,7 @@ class PageManager(QtGui.QWidget):
 			self.stackedLayout.addWidget(pageSet)
 			self._log.nag('Add page %s to pageSet %s' % (page, pageSet))
 			page.PAGESET_HACK = pageSet
-			pageSet.tabAdded.connect(lambda *x: self._addPageTabThingy(*x))
+			pageSet.secondaryTabAdded.connect(lambda *x: self._addPageTabThingy(*x))
 			self.stackedLayout.addWidget(pageSet)
 		else:
 			self._log.debug('Add standalone page to stackedLayout')
@@ -174,6 +174,7 @@ class PageManager(QtGui.QWidget):
 		return qshot.core.get_page_module(entity_type, projectname, 'page')
 
 	def _addPageTabThingy(self, pageSet, pageType, project, pageNumber, layout):
+		self._log.info('Add secondary tab (%s)' % pageType)
 		page = self.add_entity_page(pageType, project, pageNumber)
 		isinstance(page, entity_page.EntityPage)
 		page.PAGESET_HACK = pageSet
@@ -182,6 +183,7 @@ class PageManager(QtGui.QWidget):
 		#page._after_page_selected(initialLoad=True) # MESSES UP THE GUI
 		page.widget.signal_command.emit('page_selected', {})
 		page._initialLoad()
+		pageSet.currentWidget().page = page
 
 	def add_entity_page(self, entity_type, project=None, pageNumber=0, **kwargs):
 		tm = time.time()
@@ -410,17 +412,15 @@ class PageManager(QtGui.QWidget):
 
 	def currentPage(self):
 		self._log.nag('')
-		if qshot.config.debug2.PAGESET_TEST:
+		widget = self.stackedLayout.currentWidget()
+		if isinstance(widget, PageSet):
+			currentTab = widget.currentWidget() # EntityPage_mainWidget
+			return currentTab.page
+		else:
 			try:
-				widget = self.stackedLayout.currentWidget().currentWidget()
-				return widget.daddy
-			except:
-				pass # try again below
-		try:
-			return self.stackedLayout.currentWidget().daddy
-		except Exception as err:
-			return self.stackedLayout.currentWidget()
-
+				return self.stackedLayout.currentWidget().daddy
+			except Exception as err:
+				return self.stackedLayout.currentWidget()
 
 	# ugly hack party
 	def _on_page_selected(self, name):
@@ -446,7 +446,7 @@ class PageManager(QtGui.QWidget):
 
 class SecondaryTab(QtGui.QWidget):
 	_log = loggers.getLogger('qshot.BUILD.SecondaryTab')
-	built = QtCore.Signal(object)
+	secondaryTabAdded = QtCore.Signal(object)
 
 	def __init__(self, parent, pageType, project):
 		self._log.debug('Init SecondaryTab %s/%s' % (pageType, project['code']))
@@ -461,13 +461,13 @@ class SecondaryTab(QtGui.QWidget):
 			lay = QtGui.QVBoxLayout(self)
 			lay.setContentsMargins(0,0,0,0)
 			self.setLayout(lay)
-			self.built.emit(lay)
+			self.secondaryTabAdded.emit(lay)
 			self._built = True
 
 
 class PageSet(QtGui.QTabWidget):
 	_log = loggers.getLogger('qshot.BUILD.PageSet')
-	tabAdded = QtCore.Signal(object, str, object, int, object)
+	secondaryTabAdded = QtCore.Signal(object, str, object, int, object)
 
 	def __init__(self, FUCK, page, pageType, project):
 		super(PageSet, self).__init__()
@@ -487,7 +487,7 @@ class PageSet(QtGui.QTabWidget):
 		super(PageSet, self).addTab(widget, title)
 		self._tabCount += 1
 		nextTab = SecondaryTab(self, self.pageType, self.project)
-		nextTab.built.connect(self.addPage)
+		nextTab.secondaryTabAdded.connect(self.addPage)
 		super(PageSet, self).addTab(nextTab, '+')
 
 	def addPage(self, layout):
@@ -497,9 +497,9 @@ class PageSet(QtGui.QTabWidget):
 		self.setTabText(self._tabCount, title)
 
 		nextTab = SecondaryTab(self, self.pageType, self.project)
-		nextTab.built.connect(self.addPage)
+		nextTab.secondaryTabAdded.connect(self.addPage)
 		super(PageSet, self).addTab(nextTab, '+')
 
-		self.tabAdded.emit(self, self.pageType, self.project,
-		                   self._tabCount, layout)
+		self.secondaryTabAdded.emit(self, self.pageType, self.project,
+		                            self._tabCount, layout)
 		self._tabCount += 1
