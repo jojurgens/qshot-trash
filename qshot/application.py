@@ -445,13 +445,9 @@ class DataReader(QtCore.QObject):
 	         LOAD_ID = None,
 	         limit = None,
 	         caller = '',
-	         query_name = '',
-	         reader_call_balooba  =  '',
-	         loadObject=None):
-
+	         query_name = ''):
 		caller += 'App.reader.load> '
 
-		# SHOT
 		if entity_type=='Shot':
 			import qshot.reader_new as read3
 			result = read3.find_shots(project = project['code'],
@@ -463,7 +459,7 @@ class DataReader(QtCore.QObject):
 			return result
 
 		if entity_type == 'Config':
-			return get_dbconfig(filters, loadObject)
+			return get_dbconfig(filters)
 
 		if filters == -1: # no_value break
 			raise Exception('-1')

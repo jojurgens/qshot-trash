@@ -382,8 +382,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 				    'operator': 'and'}}
 
 				tab.content.loadManager.megaLoad(filters, clear=False,
-				                                 caller='EntityTabWidget',
-				                                 load_secret='ejdiejd2')
+				                                 caller='EntityTabWidget')
 			else:
 				LOAD(tab.loadPanel, allData)
 

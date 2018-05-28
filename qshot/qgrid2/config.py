@@ -40,8 +40,6 @@ CONTEXT_SIGNALS = True
 MODELTEST = True
 THUMBNAIL_PROXY = False
 
-
-
 # DELEGATE_DRAW_GRID is an attempt at painting the grid only once,
 # rather than on every cell, but it ain't working  properly
 DRAW_GRID = True
@@ -60,9 +58,9 @@ CRAZY_LOGGING = False
 _INSANE_LOGGING = False
 
 LOGLEVELS = {
-	'controller': _loggers.NOTICE,
-	'model':      _loggers.NOTICE,
-    'view':       _loggers.NOTICE,
+	'controller': _loggers.NAG2,
+	'model':      _loggers.NAG2,
+    'view':       _loggers.NAG2,
 	'store':      _loggers.DEBUG,
 	'filmstrip':  _loggers.WARN,
 

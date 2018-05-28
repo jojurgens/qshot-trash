@@ -33,7 +33,7 @@ class Page(entity_page.EntityPage):
 		}
 	}
 
-	def reloadGridFromPage(self, caller='', load_secret='',
+	def reloadGridFromPage(self, caller='',
 	                       loadRowLimit = None,
 	                       clear = False,
 	                       filters = None,

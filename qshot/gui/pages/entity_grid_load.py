@@ -48,9 +48,7 @@ class GridLoader(object):
 	           caller = '',
 	           select_rows = None,
 	           emit_selection_changed = False,
-	           load_secret = '',
 	           limit = None,
-	           loadObject=None,
 	           injectRows2018 = False,
 	           **kwargs):
 		self._loadlog.notice("%s.load() - page: %s, caller: %s"
@@ -78,7 +76,7 @@ class GridLoader(object):
 			self._current_filters = filters
 
 		# Deprecating ugly old stuff -------------------------------------------
-		_stupid_load_debug(load_secret, loadObject, kwargs, filters)
+		_stupid_load_debug(kwargs, filters)
 
 		# ======================================================================
 
@@ -105,14 +103,10 @@ class GridLoader(object):
 				raise NotImplementedError('injectRows2018 on  progressively loaded suckers')
 			self._loadProgressively(self.pageType, filters,
 			                        emit_selection_changed = emit_selection_changed,
-			                        caller = caller,
-			                        load_secret = load_secret,
-			                        loadObject = loadObject)
+			                        caller = caller)
 		else:
 			entity_list = self.GET_FUCKSHIT(filters,
 			                                limit = limit,
-			                                loadObject = loadObject,
-			                                load_secret = load_secret,
 			                                query_name = 'q::GridLoader.load %s' % self.pageType)
 
 			if entity_list == 'FUCK OFF': # take hack
@@ -120,12 +114,6 @@ class GridLoader(object):
 				return
 			else:
 				entity_list2 = extract_entitylist(entity_list)
-
-			if loadObject:
-				# This does absolutely nothing - just some aborted refactor atttempt.
-				# Leaving it here so I don't forget to get rid of it
-				loadObject.grid_got_thing('gridLoader.load',
-				                          gridLoader=self, entity_list2=entity_list2)
 
 			_print_timing_9281(self, entity_list2)
 
@@ -142,8 +130,8 @@ class GridLoader(object):
 			return entity_list2
 
 
-	def _loadProgressively(self, entity_type, filters, emit_selection_changed=False,
-	                       caller='', loadObject=None, load_secret=''):
+	def _loadProgressively(self, entity_type, filters,
+	                       emit_selection_changed=False, caller=''):
 		self._loadlog.info('_loadProgressively %s (caller: %s)' % (entity_type, caller))
 		if _PRINT_TIMING:
 			print("\n_loadProgressively('%s', filters)" % entity_type)
@@ -156,10 +144,8 @@ class GridLoader(object):
 		tm = time.time()
 		entity_list_obj = self.GET_FUCKSHIT(filters,
 		                                    caller = caller + 'PageGrid._loadProgressively > ',
-		                                    load_secret =  load_secret,
 		                                    query_name = ('q::GridLoader._loadProgressively %s'\
-		                                                  % self.pageType),
-		                                    reader_call_balooba = 'loadprog %s ' % entity_type)
+		                                                  % self.pageType))
 		entity_list = extract_entitylist(entity_list_obj)
 
 		_print_timing_3838(entity_list_obj, entity_type, self, entity_list, TITS, tm)
@@ -550,8 +536,7 @@ class GridLoader(object):
 		self.daddyGrid.signal_delayedLoad.emit('shot_count', data)
 
 
-	def GET_FUCKSHIT(self, filters, limit=CONFIG.TASK_TOTAL, query_name = '',
-	                 caller='', reader_call_balooba='', loadObject=None, load_secret=''):
+	def GET_FUCKSHIT(self, filters, limit=CONFIG.TASK_TOTAL, query_name='', caller=''):
 		"""margle!-banana-2003-@(!"""
 		self._loadlog.debug('')
 		grid = self.daddyGrid
@@ -569,12 +554,9 @@ class GridLoader(object):
 		                                  self.projectname,
 		                                  filters,
 		                                  query_name = query_name,
-		                                  load_secret = load_secret,
 		                                  step = grid.__dict__.get('STEPSTEPSTEP'),
 		                                  limit = limit,
-		                                  caller = caller,
-		                                  reader_call_balooba = reader_call_balooba,
-		                                  loadObject = None)
+		                                  caller = caller)
 
 
 	"""Dont make new load_id when just reloading""" # ???
@@ -586,7 +568,6 @@ class GridLoader(object):
 	             select_rows = None,
 	             busyCursor = True,
 	             emit_selection_changed = False,
-	             load_secret = '',
 	             limit = CONFIG.TASK_TOTAL):
 		"""
 		:param bool clear:         Clear grid before reloading. Default ``False``.
@@ -601,8 +582,6 @@ class GridLoader(object):
 		self._loadlog.debug('')
 		grid = self.daddyGrid
 
-		if not load_secret:
-			load_secret # breakpoint 2016-07-17
 		if busyCursor:
 			grid.view3().setCursor(Qt.BusyCursor)
 		caller = ('reload', 'reload called by '+caller)[caller!='']
@@ -625,8 +604,7 @@ class GridLoader(object):
 		self.load17(filters, caller=caller, force=True, clear=clear,
 		            clear_subtabs=False, select_rows=select_rows,
 		            emit_selection_changed = emit_selection_changed,
-		            limit = limit,
-		            load_secret = load_secret)
+		            limit = limit)
 		if busyCursor:
 			grid.view3().setCursor(Qt.ArrowCursor)
 
@@ -795,11 +773,7 @@ class GridLoader(object):
 
 # ==============================================================================
 
-def _stupid_load_debug(load_secret, loadObject, kwargs, filters):
-	if not load_secret:
-		load_secret # 3.0 only - deprecate
-	if not loadObject:
-		loadObject # 3.0 only - deprecate
+def _stupid_load_debug(kwargs, filters):
 	if 'inject' in kwargs:
 		kwargs # still passed to here, but not further
 	if 'MEGALOAD' in kwargs:

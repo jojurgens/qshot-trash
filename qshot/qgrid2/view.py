@@ -12,8 +12,6 @@ tm = time.time()
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.QtGui import QTreeView
-#from qshot.qt.QtCore import *
-#from qshot.qt.QtGui import *
 import qshot.qt.delayedSignalProxy
 from qshot import Path
 from qshot import loggers
@@ -66,7 +64,6 @@ class _GroupingMixin(object):
 		self.setRootIsDecorated(True)
 		self.setUniformRowHeights(False)
 		self.setIndentation(20)
-
 		self.expandAll()
 		self.spanAll(True)
 
@@ -172,7 +169,6 @@ class _DragDropMixin(QtCore.QObject):
 		# This is used by Note grid's status menu
 		self.mousePressed.emit(event)
 
-
 	def _mouseMoveEvent(self, event):
 		'''If mouse is over thumbnail's drag area, start drag and drop operation
 		OR show ForbiddenCursor.'''
@@ -214,10 +210,8 @@ class _DragDropMixin(QtCore.QObject):
 						self._currentCursor = self.cursor()
 						self.setCursor(Qt.OpenHandCursor)
 					else:
-						#restoreCursor() # group branch
 						self.setCursor(Qt.ArrowCursor)
 				else:
-					#restoreCursor() # group branch
 					self.setCursor(Qt.ArrowCursor)
 
 				if not itemAt or itemAt.isGroupingRow:
@@ -238,7 +232,6 @@ class _DragDropMixin(QtCore.QObject):
 
 		selectedIndexes = self.getSelectedIndexes('_DragDropMixin._mouseMoveEvent')
 		self._selectedRowsOnMouseDown = [idx.row() for idx in selectedIndexes]
-
 
 	def _startDragging(self, event):
 		DRAG_ACTION = None
@@ -405,7 +398,6 @@ class _DragDropMixin(QtCore.QObject):
 			paths.append(entry)
 		return paths
 
-
 	def _getDragImage(self, slected, indexAt):
 		visualRect = self.visualRect(indexAt)
 		if isinstance(self, QtGui.QTreeView) and self.header().isVisible():
@@ -430,7 +422,6 @@ class _DragDropMixin(QtCore.QObject):
 			painter.fillRect(pixmap.rect(), QtGui.QColor(0, 0, 0, 210))
 		painter.end()
 		return pixmap
-
 
 	def isInDragArea(self, indexAt, itemAt=None):#, event):
 		"""
@@ -468,7 +459,6 @@ class _DragDropMixin(QtCore.QObject):
 		else:
 			return curPos.y() < y + 30 #or curPos.x() < x + 10
 
-
 	def isDraggable(self, event, indexAt, itemAt):
 		'''Returns True if currently selected cell can be dragged.
 
@@ -501,7 +491,6 @@ class _DragDropMixin(QtCore.QObject):
 		       and itemAt.columnConfig(indexAt).datatype \
 		       in ('filmstrip','thumbnail')
 
-
 	def _dragEnterEvent(self, event):
 		if event.mimeData().hasUrls()\
 		   or str(event.mimeData().data('entity_type'))=='Note':
@@ -513,7 +502,6 @@ class _DragDropMixin(QtCore.QObject):
 			self._log.debug('dragEnterEvent ignore')
 			event.ignore()
 
-
 	def _dragMoveEvent(self, event):
 		if str(event.mimeData().data('dragSource')) == str(id(self)):
 			event.ignore()
@@ -524,14 +512,12 @@ class _DragDropMixin(QtCore.QObject):
 		else:
 			event.ignore()
 
-
 	def stopDrag(self):
 		self._drag = {
 			    'mouseDown': False,
 			    'indexAt': None,
 			    'isDragging': False
 			}
-
 
 	def _dropEvent(self, event):
 		self._log.debug('')
@@ -556,7 +542,6 @@ class _DragDropMixin(QtCore.QObject):
 				self.showPopupMessage('  Assigned Note to %s  '%shot.code,
 				                      styleSheet='background-color: rgb(255,255,204); color:black')
 				return
-
 
 		url_strings = [url.toString() for url in event.mimeData().urls()]
 		print 'DragDropListWidget.QDropEvent: %s items' % len(url_strings)
@@ -604,7 +589,6 @@ class _DragDropMixin(QtCore.QObject):
 		if SIGNALS:
 			self.receivedDropShit.emit(self, dataAtPointer, filepaths)
 
-
 	def _downloadImage(self, url):
 		message = ("Couldn't figure out image url.\n\n"
                    "Try to right click the image in the browser\n"
@@ -630,7 +614,6 @@ class _DragDropMixin(QtCore.QObject):
 		        'Error', message, QtGui.QMessageBox.Ok)
 			return
 		return tempdir+'/'+filename
-
 
 	# text drop
 	def __dragMoveEvent(self, event):
@@ -742,7 +725,6 @@ class _ResizeImage_mixin(object):
 		thumbSize = self.getThumbnailSize(column, rowHeight)
 		return displayWidth, rowHeight, thumbSize
 
-
 	def getThumbnailSize(self, column, rowHeight=None):
 		if LOGLEVELS['TreeView.thumbnail_resize']:
 			self._log.nag('getThumbnailSize')
@@ -766,7 +748,6 @@ class _ResizeImage_mixin(object):
 		for c in self.columns():
 			if c.datatype in ('thumbnail', 'filmstrip'):
 				return c
-
 
 # ==============================================================================
 
@@ -808,14 +789,6 @@ class _ViewBase(_DragDropMixin):
 
 		if APPX:
 			qshot.RAISE_HELL('app on view')
-##			self.APP_HACK = qshot.core.connect_to_app2(self, APPX, 'TreeView')
-##			if hasattr(self.APP_HACK, 'global_config'): # eh...
-##				self.globalGridOptions = APPX.global_config.savedQsettings['qgrid']
-##			else:
-##				self.globalGridOptions =  GLOBAL_GRID_OPTIONS
-##		else:
-##			self.APP_HACK = None
-##			self.globalGridOptions =  GLOBAL_GRID_OPTIONS
 
 		self.CONTROLLER = controller
 		self.viewManager = viewManager
@@ -925,7 +898,6 @@ class _ViewBase(_DragDropMixin):
 
 		self._super_mouseReleaseEvent(event)
 
-
 	def eventFilter(self, widget, event):
 		if widget is self\
 		   and event.type() == QEvent.MouseButtonRelease \
@@ -979,7 +951,6 @@ class _ViewBase(_DragDropMixin):
 
 		if SIGNALS:
 			self.model().layoutChanged.emit()
-
 
 	def _selectionChanged(self, deselected, selected):
 		# PySide fix: slots are overridden on QTreeView/QListView classes, which call this
@@ -1565,14 +1536,12 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 
 	def __select(): pass
 
-
 	def clearSelection(self, blockSignals=False):
 		"""http://doc.qt.io/qt-4.8/qabstractitemview.html#clearSelection"""
 		# this must be set on both classes. Putting it on _ViewBase didnt work. Investigate.
 		super(TreeView, self).clearSelection()
 		if not blockSignals:
 			self._emitSelectionChange('afterSelectionChanged', caller='View.clearSelection')
-
 
 	def setDelegateHover(self, onOff):
 		if not DELEGATES:
@@ -1660,7 +1629,6 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 				self.setItemDelegateForColumn(col['num'], delegate)
 		self.setDelegateHover(False) # not in use
 
-
 	def keyPressEvent(self, event):
 		"""http://doc.qt.io/qt-4.8/qwidget.html#keyPressEvent"""
 		self._log.debug('')
@@ -1709,13 +1677,11 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		self.model().sort(key, 0)
 		self.sortBy = key
 
-
 	def sortTaskColumn(self, step, what): # hack - obviously this belongs to controller
 		col = self.columns().findOne('step', step)
 		model = self.model()
 		model.modelSortConfig['taskSort'] = what
 		self.header().setSortIndicator(col['num'], Qt.AscendingOrder) # Not really necessary (PySide?)
-
 
 	def _setupHeaderMenu(self):
 		self._log.debug('')
@@ -1734,16 +1700,13 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		self.header().setContextMenuPolicy(Qt.CustomContextMenu)
 		self.header().customContextMenuRequested.connect(headerMenu)
 
-
 	def columns(self):
 		columnList = self.CONTROLLER.COLUMNS
 		isinstance(columnList, columns.ColumnList)
 		return columnList
 
-
 	def data(self):
 		return self.CONTROLLER.COLUMNS
-
 
 	def __columns(): pass
 
@@ -1765,7 +1728,6 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		if SIGNALS:
 			self.model().layoutChanged.emit()
 
-
 	def hideColumn(self, name):
 		"""http://doc.qt.io/qt-4.8/qtreeview.html#hideColumn"""
 		col = self.columns().hide(name)
@@ -1773,13 +1735,11 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		self._log.debug('%i - hide %s/%i (v: %i)' % (id(self), name, col['num'], self.header().visualIndex(col['num'])))
 		super(TreeView, self).hideColumn(col['num'])
 
-
 	def showColumn(self, name):
 		"""http://doc.qt.io/qt-4.8/qtreeview.html#showColumn"""
 		col = self.columns().show(name)
 		self._log.debug('%i - show %s/%s (v: %i)' % (id(self), name, col['num'], self.header().visualIndex(col['num'])))
 		super(TreeView, self).showColumn(col['num'])
-
 
 	def getColumnWidths(self):
 		self._log.debug('')
@@ -1792,7 +1752,6 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 			num = self.columns().getColNum(column['name'])
 			columns[column['name']] = self.columnWidth(num)
 		return columns
-
 
 	def setColumnWidths(self, widths=None, resizeTheRest=True):
 		self._log.debug('')
@@ -1827,7 +1786,6 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 	def wheelEvent(self, event):
 		if QtGui.QApplication.keyboardModifiers() == \
 		   (Qt.ControlModifier | Qt.ShiftModifier):
-##			print 'wheelEvent', event.delta()
 			mouseDirection = ('down','up')[event.delta()>0]
 			thumbColumn = self.resizableImage()
 			currentWidth = self.columnWidth(thumbColumn.num)
@@ -1835,7 +1793,6 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 			self.setColumnWidth(thumbColumn.num, newWidth)
 		elif QtGui.QApplication.keyboardModifiers() != Qt.ControlModifier:
 			super(TreeView, self).wheelEvent(event)
-
 
 	def getColumnOrder(self, byName=True):
 		ordered = self.columns().getColumnNames()
@@ -1850,11 +1807,9 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 				ordered[i] = self.columns().get(c)
 		return ordered
 
-
 	def onColumnMoved(self, *args):
 		self._log.debug(str(args))
 		self.printColumnWidths()
-
 
 	def getSelectedLevel(self):
 		'''Returns how deep in the tree hierarchy currently (last?) selected item is.'''
@@ -1921,7 +1876,6 @@ TreeView.focusInEvent = TreeView._focusInEvent
 TreeView.focusOutEvent = TreeView._focusOutEvent
 
 
-
 # ==============================================================================
 
 
@@ -1963,11 +1917,8 @@ class ListView(QtGui.QListView, _ViewBase):
 
 		self._selectedRowsOnMouseDown = []
 		self._classes = classes or {}
-
 		self.setVerticalScrollMode(QtGui.QAbstractItemView.ScrollPerItem)
-
 		self._log.debug('')
-
 		self._underCursor = {'index': None, 'data': None}
 
 		self.delegate = \

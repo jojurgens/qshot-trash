@@ -224,9 +224,7 @@ def find_shots(conditions = None,
                fancyfilters = None,
                include_ids = None,
                caller = '',
-               query_name = '',
-               loadObject = None):#,
-	#           **swallow):
+               query_name = ''):
 	tm = time.time()
 
 	# bug 2015-07-06: conditions are emptied during query execution
@@ -239,9 +237,6 @@ def find_shots(conditions = None,
 		        text_search = text_search,
 		        caller = caller,
 		        query_name = query_name)
-
-	if loadObject:
-		loadObject.do_query_ding_dong('reader_new.find_shots', **args)
 
 	# do query
 	shotlist = api.find('Shot', **args)

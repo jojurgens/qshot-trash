@@ -24,9 +24,7 @@ class GalleryLoadManager(qshot.gui.pages.entity_page.LoadManager):
 	         inject=None,
 		     maintain_selection=True,
 	         caller='Assetfile-page',
-	         step='',
-	         load_secret='',
-	         MEGALOAD = ''):
+	         step=''):
 
 		# Current entities are whichever entities were selected in the parent grid.
 		# If this is on the task page, it'll be the linked entity; not the task itself.
@@ -53,7 +51,6 @@ class GalleryLoadManager(qshot.gui.pages.entity_page.LoadManager):
 		                 clear = clear,
 		                 force = force,
 		                 inject = inject,
-		                 load_secret = 'sdkj233',
 		                 caller = caller)
 		self.page.widget.setCursor(Qt.ArrowCursor)
 		return entities # emit on loaded

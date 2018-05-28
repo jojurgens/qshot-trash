@@ -13,28 +13,17 @@ import qshot.loggers as loggers
 PRTIME= loggers.print_timing
 
 NO_VALUE = qshot.NO_VALUE
-COUNT_CALLS = 0
 if 1:
 	def GET_FUCKSHIT(entity_type, project, filters,
 	                 step = '',
 	                 LOAD_ID = None,
 	                 limit = None,
 	                 caller = '',
-	                 query_name = '',
-	                 load_secret = '',
-	                 reader_call_balooba  =  '',
-	                 loadObject=None):
-		global COUNT_CALLS
-		COUNT_CALLS += 1
-		if reader_call_balooba:
-			reader_call_balooba = ' - '+reader_call_balooba
-		if CONFIG.debug['print_query_timing']:
-			print "\n%s calls to read%s" % (COUNT_CALLS,reader_call_balooba)
-
+	                 query_name = ''):
 		caller += 'reader.GET_FUCKSHIT > '
 
 		if entity_type == 'Config':
-			return get_dbconfig(filters, loadObject)
+			return get_dbconfig(filters)
 
 		if filters == -1: # no_value break
 			print 'Warning: load filters not set'
@@ -138,7 +127,7 @@ if 1:
 		return result
 
 
-def get_dbconfig(filters, loadObject):
+def get_dbconfig(filters):
 	query = 'SELECT * FROM Config WHERE retired=0'
 	predicates = []
 	if filters and filters.get('text'):
@@ -154,9 +143,6 @@ def get_dbconfig(filters, loadObject):
 	data = db.execute(query)
 	for d in data:
 		d['entity_type'] = 'Config'
-	if loadObject:
-		loadObject.did_query_ding_dong('reader2.GET_FUCKSHIT config',
-		                               query=query, data=data)
 	return data
 
 

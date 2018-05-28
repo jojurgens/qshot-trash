@@ -28,32 +28,6 @@ import qshot._timing as _timing
 _LOGNAME = _loggers.get_logname(__file__)
 _time_load = _timing._time_load
 
-class LoadObject(object):
-	def __init__(self,
-		         filters=None,
-		         clear = False,
-		         force = False,
-		         inject = None,
-		         maintain_selection = True,
-		         clear_subtabs = True,
-		         caller = '',
-		         select_rows = None,
-		         emit_selection_changed = False,
-		         #load_secret = '',
-		         #MEGALOAD = None,
-		         limit = None):
-		args = locals().copy();del(args['self'])
-		self.__dict__ = args
-
-	def do_query_ding_dong(self, what, **kwargs):
-		print 'ding dong DO QUERY', what
-
-	def	did_query_ding_dong(self, what, **kwargs):
-		print 'ding dong DID QUERY'
-
-	def grid_got_thing(self, what, *args, **kwargs):
-		self
-
 
 class LoadManager(object):
 	_log    = _loggers.register_logger(_LOGNAME+'.LoadManager')
@@ -92,7 +66,7 @@ class LoadManager(object):
 			result = note_page_scratch.find_notes(widget=None, filters=filters, **kwargs)
 			self.page.pageGrid.LOADER.fillGrid(result, caller='note_page_scratch.load')
 		else:
-			self.loadManagerLoad(MEGALOAD=self.loadId, *args, **kwargs)
+			self.loadManagerLoad(*args, **kwargs)
 		h.setStyleSheet('')
 		if not self.page.config_page.is_subtab and hasattr(self.page.app18.window, 'statusbar_contents'):
 			self.page.app18.window.statusbar_contents.setStatusbarInfo(self.page, None)
@@ -102,16 +76,14 @@ class LoadManager(object):
 		self.loadManagerLoad(*args, **kwargs)
 
 	def loadManagerLoad(self, filters=None, clear=True, force=False, inject=None,
-	                    caller='', LOAD_ID=None, MEGALOAD=None, load_secret='',
+	                    caller='', LOAD_ID=None, MEGALOAD=None,
 	                    select_rows=None, injectRows2018=False, **swallow):
 		self._loadlog.debug("loadManagerLoad() - caller: %s" % caller)
 		caller += 'megaLoad > '
 		if LOAD_ID:
 			self._loadlog.warn('LOAD_ID')
-		if not load_secret:
-			self._loadlog.warn('load_secret')
-		if not MEGALOAD:
-			self._loadlog.warn('NOt MEGALOAD')
+		if MEGALOAD:
+			self._loadlog.warn('MEGALOAD')
 
 		if hasattr(self.page, 'step'):
 			self.page.pageGrid.STEPSTEPSTEP = self.page.step
@@ -119,25 +91,11 @@ class LoadManager(object):
 			filters # breakpoint 2017-05-13
 		filters = filters or self.page.getPageFilters('load')
 
-		args = dict(filters=filters,
-				    clear=clear,
-				    force=force,
-				    inject=inject,
-				    caller=caller,
-				    MEGALOAD = MEGALOAD,
-				    load_secret = load_secret,
-				    limit = self.pageConfig.loadRowLimit)
-
 		#isinstance(self.page.pageGrid.LOADER, entity_gridX_load.GridLoader)
 		self._doLoadGrid(filters,
-		                 loadObject = LoadObject(args),
 		                 clear = clear,
 		                 force = force,
 		                 inject = inject,
-		                 caller = caller,
-		                 MEGALOAD = MEGALOAD,
-		                 load_secret = load_secret,
-		                 select_rows=select_rows,
 		                 injectRows2018 = injectRows2018,
 		                 limit = self.pageConfig.loadRowLimit)
 		self.page.widget.setCursor(Qt.ArrowCursor)
@@ -148,7 +106,7 @@ class LoadManager(object):
 		self._loadlog.debug(msg)
 		self.page.pageGrid.LOADER.load17(*args, **kwargs)
 
-	def managerReload(self, caller='', load_secret='',
+	def managerReload(self, caller='',
 	                  loadRowLimit = None,
 	                  clear = False,
 	                  filters = None,
@@ -870,8 +828,7 @@ class EntityPage(object):
 
 			QtGui.QApplication.processEvents()
 			self.loadManager.megaLoad(filters=filters,
-						              caller=caller,
-						              load_secret='e39uirejd')
+						              caller=caller)
 			#self.pageGrid.view2().setDisabled(False)
 			self.app18.gui.setArrowCursor()
 
@@ -1383,7 +1340,6 @@ class EntityPage(object):
 					                                    'operator': 'and'},
 					                     'operator': 'and'},
 					                  caller = 'cmd_create',
-					                  load_secret = 'asdkjaskdjakjd',
 					                  select_rows = new_ids,
 					                  emit_selection_changed = True)
 			else:

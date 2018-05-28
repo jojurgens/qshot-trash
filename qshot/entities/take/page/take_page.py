@@ -36,8 +36,7 @@ class Page(shot_page.Page):# EntityPage
 	def _initialLoad(self):
 		"""Buggy cocksucker - load a lot of takes if no filters"""
 		if self.sidebar.hasFilters():
-			self.loadManager.megaLoad(None, caller='TakePage._initialLoad()',
-			                          load_secret='asds9dui029q')
+			self.loadManager.megaLoad(None, caller='TakePage._initialLoad()')
 
 	def set_step(self, step=''):
 		pass

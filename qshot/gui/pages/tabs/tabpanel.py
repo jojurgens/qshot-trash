@@ -220,8 +220,7 @@ class PagePanel(stateful2.StatefulSplitter):
 				'operator': 'and'}}
 
 		self.content.loadManager.megaLoad(filters, clear=False,
-		                                  caller='EntityTabWidget',
-		                                  load_secret='ewujdi')
+		                                  caller='EntityTabWidget')
 		self.content.SUBTAB_PARENT_ENTITIES_HACK = data
 
 	def load(self, parent_page_data):
