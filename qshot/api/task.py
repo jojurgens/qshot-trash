@@ -210,15 +210,14 @@ def update(tasks,
 	updated = []
 	for task in tasks:
 		# resolve and set user
-		user = _set_task_user(artist, task)
-		if user is not None:
-			updated.append(task)
+		if artist is not NULL:
+			user = _set_task_user(artist, task)
+			if user is not None:
+				updated.append(task)
 ##			LOG.debug(u'%s.users = [%s]'  % (task.__repr__(),
 ##			                u','.join([usr.__repr__() for usr in artist_record])))
 
 		def set_value(task, key, value):
-			if value in ('',None,-1): # probably redundant
-				raise qshot.ArgumentError("%s is '%s'" % (k,v))
 			if value is not NULL:
 				if key=='progress':
 					raise qshot.ArgumentError('Task.progress column not in use')
@@ -258,6 +257,11 @@ def update(tasks,
 	return list(set(updated))
 
 def _set_task_user(artist, task):
+	if artist is None:
+		qshot.RAISE_HELL('artist is None')
+	if artist is NULL:
+		qshot.RAISE_HELL('artist is NULL')
+		artist = []
 	if artist:
 		artist_record = base.resolve('User', artist)
 		if task.users != [artist_record]:
@@ -265,7 +269,7 @@ def _set_task_user(artist, task):
 			task.usernames = artist_record.shortname
 			#updated.append(task)
 			return [artist_record]
-	elif artist is None and task.users != []:
+	elif task.users != []:
 		# Careful young Skywalker. If user passes artist=None,
 		# the Task user will be removed. Should maybe have a better solution
 		# than just trusting that artist=NULL
@@ -277,9 +281,10 @@ def _set_task_user(artist, task):
 
 
 def _check_input_arguments(args):
-	for k in ['code','status','artist','code']:
+	for k in ['code','artist','code']:
 		if k in args:
-			assert args[k] not in (-1,'',None, qshot.NO_VALUE)
+			assert args[k] not in (-1, '', None, qshot.NO_VALUE)
+	assert args.get('status','foobar') not in (-1, None, qshot.NO_VALUE)
 
 	columns = m.Task.columns()
 	errors = [x for x in args.keys() if x not in columns and x != 'artist']
