@@ -701,7 +701,7 @@ class EntityPage(object):
 
 		self._log.debug('selectRows: %s'%ids)
 		indexes = []
-		view = self.pageGrid.view()
+		view = self.pageGrid.view3()
 		for index in view.getIndexes():
 			item = index.internalPointer()
 			if item.isGroupingRow:
@@ -1124,13 +1124,13 @@ class EntityPage(object):
 		self.widget.signal_somethingHappened.emit(what, args)
 
 	def _on_hotkey_pressed(self, hotkey):
-		if hotkey == 'Ctrl+C' and not self.pageGrid.view().isEditing:
+		if hotkey == 'Ctrl+C' and not self.pageGrid.view3().isEditing:
 			self.widget.signal_command.emit('copy_link',
 						                    {'page': self,
 						                     'time_called': time.time(),
 						                     'secretArgument':2309309})
 
-		elif hotkey == 'Ctrl+V' and not self.pageGrid.view().isEditing:
+		elif hotkey == 'Ctrl+V' and not self.pageGrid.view3().isEditing:
 			self.widget.signal_command.emit('paste_link',
 						                    {'secretArgument':2309309})
 

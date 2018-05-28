@@ -204,7 +204,7 @@ class NoteApplication(qshot.core.Application):
 				 'id': entity.get('id'),
 				 'projectname': entity.get('projectname'),
 				 'type': entity.get('entity_type')}
-			entity['_STR'] = '<{type} {projectname}/{code}>'.format(**x)
+			entity['_STR'] = u'<{type} {projectname}/{code}>'.format(**x)
 		self._log.info(u'App set_context: %s' % entity['_STR'])
 
         # ---------------------------------------------------------------------

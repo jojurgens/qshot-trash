@@ -1,4 +1,9 @@
-﻿**3.0-beta36** (2018-05-25)
+﻿**3.0-beta36c** (2018-05-29)
+* Fixed clearing user on tasks
+* Qube page bugfixes (was missing a file)
+
+
+**3.0-beta36** (2018-05-25)
 
 * A lot of bugfixes on adding gallery items
 * BugFix dragdrop to Gallery

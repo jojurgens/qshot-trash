@@ -140,8 +140,8 @@ class StatusContextMenu(ViewContextMenu):
 				       lambda x: self._emit(''))
 
 	def entries(self):
-		return config_tasks.get_statuses(self.data['entity_type'],
-		                                 self.data['projectname'])
+		return config_tasks.get_statuses(self.firstEntity['entity_type'],
+		                                 self.firstEntity['projectname'])
 
 	def _emit(self, status_code):
 		self._log.debug('Emit status: %s' % status_code)
@@ -165,8 +165,8 @@ class StepContextMenu(StatusContextMenu):
 	    qshot.loggers.get_logname(__file__)+'.StepContextMenu')
 
 	def entries(self):
-		entity_type = self.data['entity_type']
+		entity_type = self.firstEntity['entity_type']
 		if entity_type=='Assetfile':
-			entity_type = self.data['link_type']
-		return config_tasks.get_steps3(entity_type, self.data['projectname'])
+			entity_type = self.firstEntity['link_type']
+		return config_tasks.get_steps3(entity_type, self.firstEntity['projectname'])
 

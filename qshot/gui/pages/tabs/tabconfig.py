@@ -208,6 +208,8 @@ class TabConfig(splitTabManager.SplitTabManager):
 		                      label = 'Notes',
 		                      icon = 'qshot.Note')
 
+#One has to jump between the Workers, Running Instances and Jobs tabs all the time - as all contain important info
+
 	# SidebarRight tabs
 	def _addQubeTab(self):
 		import qshot.entities.qube.page.qube_frames_tab as qubetab
