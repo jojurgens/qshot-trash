@@ -14,11 +14,10 @@ def load(**filters):
 
 	filteredjobs = []
 	for entry in running:
-
+		entry['entity_type'] = 'Job'
 		if 'state' not in entry:
 			if entry['job_name']:
 				entry
-			entry['entity_type'] = 'Job'
 			continue
 		if filters.get('down') is False and entry['state']=='down':
 			print 'SKIP',entry['job_name'],entry['state']
@@ -33,7 +32,6 @@ def load(**filters):
 			continue
 
 		filteredjobs.append(entry)
-		entry['entity_type'] = 'Job'
 
 		# Convert all shit to string for now, to avoid qgrid errors
 		for k,v in entry.items():

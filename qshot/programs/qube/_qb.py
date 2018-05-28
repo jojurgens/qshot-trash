@@ -19,7 +19,7 @@ def jobinfo2(agenda=False, subjobs=False, *args, **kwargs):
 		import qshot
 		raise qshot.ArgumentError('jobinfo2 can only take keyword arguments')
 	jobs = jobinfo(*args, **kwargs)
-	if agenda or subjobs:
+	if jobs and (agenda or subjobs):
 		jobs = jobinfo(filters={'id': [j['id'] for j in jobs]},
 		               agenda=agenda, subjobs=subjobs)
 	return jobs
