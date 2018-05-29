@@ -3,8 +3,7 @@ import qshot.icons2 as qicons
 import qshot.config_tasks as config_tasks
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.lib.helpers as h
-import qshot.entities.task.page.task_columns as task_columns
-import qshot.entities.note.page.note_cell as note_cell
+import qshot.entities.task.page.task_columns as task_column
 import qshot.gui.columns.icon_columns as icon_columns
 import qshot.entities.note.page.note_delegates as note_delegates
 
@@ -14,33 +13,22 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		#from qshot.qt.color import Color2
 		config = [
 		    (' ',               '',                 'str',      False,      {'private':True}),
-			('id',              '',                 'id',       False,      {'hidden':True}),
+			('id',              '',                 'id',       False,      {}),
 		    ('thumbnail',       '',                 'thumbnail',False,      {'width': 88,
 		                                                                     'cellDelegateClass': note_delegates.NoteThumbnailDelegate}),
 			('type',            '',                 'str',      False,      {'dataSetter': self._get_type,
-		                                                                     'cellDelegateClass': note_cell.NoteIconDelegate}),
-		    ('project_entity',  'Project/Entity',   'str',      False,      {'dataSetter': self._get_projectEntity,
-		                                                                     'cellDelegateClass': note_cell.NoteIconDelegate}),
-		    ('summary',         'Summary',          'str',      False,      {'cellDelegateClass': note_cell.NoteSummaryDelegate
-		                                                                     ##'customGridColors': {
-		                                                                     ##    'id': 398938398,
-		                                                                     ##    'gridLines':   Color2([45,45,45]),
-		                                                                     ##    'rowDark':     Color2([57,57,57]),
-		                                                                     ##    'rowLight':    Color2([53,53,53]),
-		                                                                     ##    #'rowSelected': Color2([255,1,255]),
-		                                                                     ##    #'rowSelectedBlue': Color2([1,255,255]),
-		                                                                     ##    'rowHover':    Color2([36,50,87]),
-		                                                                     ##    'hoverCells':  Color2([62,76,52])##},
-		                                                                    }),
+		                                                                     'cellDelegateClass': note_delegates.NoteIconDelegate}),
+		    ('project_entity',  'Project/Entity',   'str',      False,      {'dataSetter': self._get_project_and_entity,
+		                                                                     'cellDelegateClass': note_delegates.NoteIconDelegate}),
 		    ('author_date',     'Auth/Date',        'str',      True,       {'html': True,
 		                                                                     'cellDelegateClass': note_delegates.NoteHtmlDelegate,
 		                                                                     'dataSetter': self._get_author_date}),
+		    ('summary',         'Summary',          'str',      False,      {'cellDelegateClass': note_delegates.NoteSummaryDelegate}),
 		    ('author',          '',                 'str',      False,      {}),
 			('created_at',      'Date',             'datetime', False,      {'dataSetter': self._get_created_at}),
-
-		    ('projectname',     'Project',          'str',      False,      {'hidden': True}),
-
-			('link_code',       'Entity',           'str',      False,      {'cellClass': note_cell.EntityCell}),
+		    ('projectname',     'Project',          'str',      False,      {}),
+			('link_code',       'Entity',           'str',      False,      {'dataSetter': self._get_entity,
+		                                                                     'cellDelegateClass': note_delegates.NoteIconDelegate}),
 		    task_columns.TaskStepColumn(gridConfig=666, width=20, hidden=True),
 		    ('author',          '',                 'str',      False,      {}),
 			('closed',          '',                 'bool',     False,      {}),
@@ -95,11 +83,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			if isinstance(entry, (list,tuple)):
 				code, name, datatype, editable, config = entry
 				config = config or {}
-
 				if gridConfig.get('junior'):
 					hide = code != 'summary'
 				else:
-					hide = code not in ('thumbnail','project_entity','summary')
+					hide = code not in ('thumbnail','project_entity','author_date','summary')
 
 				col = {
 					'code':     code,
@@ -114,7 +101,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 				}
 				if 'cellDelegateClass' not in col:
 					col['cellDelegateClass'] = note_delegates.NoteTextDelegate
-
+				config.pop('hidden',None)
 				if config:
 					col.update(config)
 				self.columns.append(col)
@@ -139,7 +126,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    'pixmap':  self._noteTypeIcons.get(noteType)
 		}
 
-	def _get_projectEntity(self, item, rowObject, colConfig, rowData):
+	def _get_project_and_entity(self, item, rowObject, colConfig, rowData):
 		data = dict((k, rowData[k]) for k in ('projectname','linked_entity_type','link_code'))
 		result = {
 		    'value': data,
@@ -150,6 +137,17 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		}
 		#if rowData['closed']:
 		#	result['display'] = '<font color=yellow>%s</font>' % result['display']
+		return result
+
+	def _get_entity(self, item, rowObject, colConfig, rowData):
+		data = dict((k, rowData[k]) for k in ('linked_entity_type','link_code'))
+		result = {
+		    'value': rowData['link_code'],
+		    'sort': rowData['link_code'] or 'zzzZZZzzz',
+		    'display': rowData['link_code'] or '',
+		    'group': rowData['link_code'] or 'None',
+		    'pixmap': self._entityTypeIcons.get(data['linked_entity_type'])
+		}
 		return result
 
 	def _greyIfClosed(self, key, item, rowObject, colConfig, rowData):
@@ -168,7 +166,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 
 	def _get_subject(self, item, rowObject, colConfig, rowData):
 		return self._greyIfClosed('subject', item, rowObject, colConfig, rowData)
-
 
 	def _get_author_date(self, item, rowObject, colConfig, rowData):
 		data = {

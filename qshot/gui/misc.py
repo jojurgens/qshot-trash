@@ -912,11 +912,12 @@ def SHOW_HISTORY_FUCK_YEAH(parent, entity_type, entity_id, standalone=False, col
 
 class HelpPage(QtGui.QWidget):
 	project = None
-	_url = 'https://webix.com/widget/charts/'
-	_url = 'https://www.jqwidgets.com/jquery-widgets-demo/demos/jqxchart/'
+	#_url = 'https://webix.com/widget/charts/'
+	#_url = 'https://www.jqwidgets.com/jquery-widgets-demo/demos/jqxchart/'
+	#_url = qshot.ROOT_PACKAGE + '/docs/index.html'
+	#_url = 'http://webix.com/skin-builder/06e21231'
+	#_url = 'http://heaven.internetarchaeology.org/heaven.html#bottom'
 	_url = qshot.ROOT_PACKAGE + '/docs/index.html'
-	_url = 'http://webix.com/skin-builder/06e21231'
-	_url = 'http://heaven.internetarchaeology.org/heaven.html#bottom'
 	def __init__(self, parent):
 		super(HelpPage, self).__init__(parent)
 		assert parent is not None
