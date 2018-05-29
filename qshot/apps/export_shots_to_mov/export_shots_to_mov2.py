@@ -289,13 +289,20 @@ def _get_rvio_command_AND_check_date(entity, output_dir,
 	version = entity['version_latest']
 
 	# Frames per second hack, oh my
-	try:
-		fps = entity['project']['fps']
-	except:
-		fps = 25 if ('olsenbanden'  in entity['projectname']
-			        or 'kongsberg' in entity['projectname']
-			        or 'knerten4'  in entity['projectname']) \
-		    else qshot.constants.FPS_DEFAULT
+	if entity['tagstr'] and 'fps:' in entity['tagstr']:
+		try:
+			fps = int(entity['tagstr'].split('fps:')[-1].split('#')[0])
+		except:
+			# log error
+			fps = qshot.constants.FPS_DEFAULT
+	else:
+		try:
+			fps = entity['project']['fps']
+		except:
+			fps = 25 if ('olsenbanden'  in entity['projectname']
+				        or 'kongsberg' in entity['projectname']
+				        or 'knerten4'  in entity['projectname']) \
+				else qshot.constants.FPS_DEFAULT
 
 	options, playlist = rv.get_playlist_from_shotlist(None, [entity],
 	                                                  PAGE_TYPE='Shot',
