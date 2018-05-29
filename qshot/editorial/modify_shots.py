@@ -224,7 +224,7 @@ def merge_shots(project, shots, new_shotname, versions=None, commit=True):
 
 if __name__=='__main__':
 	import qshot.api._base as base
-	shot = base.resolve_one_entity('Shot', 28945)
+	shot = base.resolve_one('Shot', 28945)
 	from qshot.qt import QtGui, QtCore, Qt
 	qapp = QtGui.QApplication([])
 	widget = spilt_shot_dialog(None, shot)
