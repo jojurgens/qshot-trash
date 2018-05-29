@@ -25,8 +25,8 @@ import qshot.apps.qtray.launcher_config as cnf
 
 
 if (socket.gethostname().lower() in ('stasjon68','hallofframe')
-    or os.getenv('USERNAME', os.getenv('USER')) in ('frode','raymond','jo','martin',
-                                                    'arnfinn.moseng','alvaro','randi', 'are')):
+    or os.getenv('USERNAME', os.getenv('USER')).lower() in ('frode','raymond','jo','martin','carl','alexander',
+                                                            'arnfinn.moseng','alvaro','randi','are')):
 	# Maya beta/Qshot 3
 	import qshot.apps.qtray.ui.launcher2_ui as ui
 else:

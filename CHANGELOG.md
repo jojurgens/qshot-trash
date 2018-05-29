@@ -1,6 +1,9 @@
 ﻿2.7
 =============
 
+**2.7d** - 2018-05-29
+* Update Nuke open commands, fix for Solan
+
 **2.7b** - 2018-05-22
 
 * Don't show Notes/Activity on Project page
