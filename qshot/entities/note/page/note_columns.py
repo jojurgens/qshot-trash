@@ -3,7 +3,7 @@ import qshot.icons2 as qicons
 import qshot.config_tasks as config_tasks
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.lib.helpers as h
-import qshot.entities.task.page.task_columns as task_column
+import qshot.entities.task.page.task_columns as task_columns
 import qshot.gui.columns.icon_columns as icon_columns
 import qshot.entities.note.page.note_delegates as note_delegates
 

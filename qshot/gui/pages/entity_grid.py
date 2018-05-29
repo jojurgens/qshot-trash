@@ -306,6 +306,8 @@ class GridInject(object):
 					del tasks[t['id']]
 
 	def _afterSaveTask_injectNew(self, tasks, step):
+		"""Takes dict keyed by linked entity id, wityh list of tasks for each entity"""
+
 		self._log.nag('_afterSaveTask_injectNew  (%i %s tasks) ' % (len(tasks), step))
 		tasks_by_entity = {}
 		entities_by_id = dict((x['id'],x) for x in self.daddyGrid.ENTITY_LIST2)

@@ -917,7 +917,7 @@ class HelpPage(QtGui.QWidget):
 	#_url = qshot.ROOT_PACKAGE + '/docs/index.html'
 	#_url = 'http://webix.com/skin-builder/06e21231'
 	#_url = 'http://heaven.internetarchaeology.org/heaven.html#bottom'
-	_url = qshot.ROOT_PACKAGE + '/docs/index.html'
+	_url = 'file:///'+qshot.ROOT_PACKAGE + '/docs/index.html'
 	def __init__(self, parent):
 		super(HelpPage, self).__init__(parent)
 		assert parent is not None

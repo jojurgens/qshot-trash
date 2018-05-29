@@ -340,8 +340,10 @@ class Page(entity_page.EntityPage):
 		self._log.debug('')
 		if hasattr(self, 'HACKSHIT_EntityTabWidget_Page'):
 			page = self.HACKSHIT_EntityTabWidget_Page
+			t = result[0]
+			result = {t.link_type.lower()+'_id': t.extract()}
 			page.pageGrid.gridUpdater._injectTasksAfterSave(result, kwargs['step'],
-			                                            'status', kwargs['status'])
+			                                                'status', kwargs['status'])
 			page.pageGrid.view2().model().layoutChanged.emit()
 		else:
 			# guess this is the main Gallery page, so attempt to reload contents
