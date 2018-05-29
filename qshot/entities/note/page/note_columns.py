@@ -1,12 +1,12 @@
 import time, os, sys
+import qshot.icons2 as qicons
 import qshot.config_tasks as config_tasks
 import qshot.qgrid2.columns as qgrid_columns
+import qshot.lib.helpers as h
 import qshot.entities.task.page.task_columns as task_columns
 import qshot.entities.note.page.note_cell as note_cell
+import qshot.gui.columns.icon_columns as icon_columns
 import qshot.entities.note.page.note_delegates as note_delegates
-from qshot.gui.columns.status import StatusColumn
-
-
 
 class ColumnConfig(qgrid_columns.ColumnConfig):
 
@@ -17,52 +17,55 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			('id',              '',                 'id',       False,      {'hidden':True}),
 		    ('thumbnail',       '',                 'thumbnail',False,      {'width': 88,
 		                                                                     'cellDelegateClass': note_delegates.NoteThumbnailDelegate}),
-			('type',            '',                 'str',      False,      {'cellClass': note_cell.NoteIconCell}),
-		    ('project_entity',  'Project/Entity',   'str',      False,      {'cellClass': note_cell.ProjectEntityCell}),
-		    ('summary',         'Summary',      'str',    False,    {'cellClass': note_cell.NoteSummaryCell,
-		                                                             ##'customGridColors': {
-		                                                             ##    'id': 398938398,
-		                                                             ##    'gridLines':   Color2([45,45,45]),
-		                                                             ##    'rowDark':     Color2([57,57,57]),
-		                                                             ##    'rowLight':    Color2([53,53,53]),
-		                                                             ##    #'rowSelected': Color2([255,1,255]),
-		                                                             ##    #'rowSelectedBlue': Color2([1,255,255]),
-		                                                             ##    'rowHover':    Color2([36,50,87]),
-		                                                             ##    'hoverCells':  Color2([62,76,52])
-		                                                             ##},
-		                                                             'cellDelegateClass': note_cell.NoteSummaryDelegate}),
+			('type',            '',                 'str',      False,      {'dataSetter': self._get_type,
+		                                                                     'cellDelegateClass': note_cell.NoteIconDelegate}),
+		    ('project_entity',  'Project/Entity',   'str',      False,      {'dataSetter': self._get_projectEntity,
+		                                                                     'cellDelegateClass': note_cell.NoteIconDelegate}),
+		    ('summary',         'Summary',          'str',      False,      {'cellDelegateClass': note_cell.NoteSummaryDelegate
+		                                                                     ##'customGridColors': {
+		                                                                     ##    'id': 398938398,
+		                                                                     ##    'gridLines':   Color2([45,45,45]),
+		                                                                     ##    'rowDark':     Color2([57,57,57]),
+		                                                                     ##    'rowLight':    Color2([53,53,53]),
+		                                                                     ##    #'rowSelected': Color2([255,1,255]),
+		                                                                     ##    #'rowSelectedBlue': Color2([1,255,255]),
+		                                                                     ##    'rowHover':    Color2([36,50,87]),
+		                                                                     ##    'hoverCells':  Color2([62,76,52])##},
+		                                                                    }),
 		    ('author_date',     'Auth/Date',        'str',      True,       {'html': True,
-		                                                                     'cellClass': note_cell.AuthorDateSummary}),
+		                                                                     'cellDelegateClass': note_delegates.NoteHtmlDelegate,
+		                                                                     'dataSetter': self._get_author_date}),
 		    ('author',          '',                 'str',      False,      {}),
-			('created_at',      'Date',             'datetime', False,      {'cellClass': note_cell.DateCell}),
+			('created_at',      'Date',             'datetime', False,      {'dataSetter': self._get_created_at}),
 
 		    ('projectname',     'Project',          'str',      False,      {'hidden': True}),
 
 			('link_code',       'Entity',           'str',      False,      {'cellClass': note_cell.EntityCell}),
 		    task_columns.TaskStepColumn(gridConfig=666, width=20, hidden=True),
 		    ('author',          '',                 'str',      False,      {}),
-
-			#('status',          '',                 'str',      True,      {'cellClass': note_cell.NoteIconCell}),
-		    StatusColumn(),
-
 			('closed',          '',                 'bool',     False,      {}),
-		    ('reply_count',     'Replies',          'int',      False,      {'cellClass': note_cell.ReplyCell}),
+		    ('reply_count',     'Replies',          'int',      False,      {'dataSetter': self._get_reply_count}),
 			('created_at',      'Date',             'date',     False,      {}),
-
-			('subject',         '',                 'str',      True,       {}),
-			('content',         '',                 'str',      True,       {'wordwrap': True,
-		                                                                     'html': True,
-		                                                                     'cellClass': note_cell.ContentCell,
-		                                                                     'lineBreaks': True,
+			('subject',         '',                 'str',      True,       {'wordwrap': True, 'html': True, 'lineBreaks': True,
+		                                                                     'datasetter': self._get_subject,
+		                                                                     'cellDelegateClass': note_delegates.NoteHtmlDelegate,}),
+			('content',         '',                 'str',      True,       {'wordwrap': True, 'html': True, 'lineBreaks': True,
+		                                                                     'dataSetter': self._get_content,
+		                                                                     'cellDelegateClass': note_delegates.NoteHtmlDelegate,
 		                                                                     'showCellTooltip': True}),
 			]
 		return config
 
-
 	def __init__(self, projectname, gridConfig):
-
+		self._entityTypeIcons = {
+		        'Asset': qicons.shotgun.Asset.QPixmap,
+		        'Shot': qicons.shotgun.Shot.QPixmap,
+		        'Sequence': qicons.qshot.Sequence.QPixmap,
+		        'Version':  qicons.qshot.Version.QPixmap
+		}
+		self._noteTypeIcons = dict((k, ic.QPixmap)
+		                    for k, ic in note_delegates._ICONS['type'].items())
 		_columns_config = self._config(gridConfig)
-
 
 		_widths = {'author': 61,
 		           'author_date': 62,
@@ -86,7 +89,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 
 		no_grouping = ['code', 'thumbnail','id','hack', 'path_thumbnail','path_thumbnail_source',]
 		columns_hide = {}
-
 		self.columns = []
 		columnconfig = []
 		for entry in _columns_config:
@@ -107,10 +109,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 					'datatype': datatype,
 					'editable': editable,
 					'hidden':   hide,
-				    'width':    _widths.get(code, 50)
+				    'width':    _widths.get(code, 50),
+				    'hasIconsHack': config.get('hasIconsHack') is True
 				}
 				if 'cellDelegateClass' not in col:
-					col['cellDelegateClass'] = note_cell.NoteRowDelegate
+					col['cellDelegateClass'] = note_delegates.NoteTextDelegate
 
 				if config:
 					col.update(config)
@@ -120,9 +123,86 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 					raise TypeError(str(entry))
 				self.columns.append(entry)
 
-		self._add_auditing_columns()
+		auditing_columns = self._add_auditing_columns()
+		for col in auditing_columns:
+			if 'cellDelegateClass' not in col:
+				col['cellDelegateClass'] = note_delegates.NoteTextDelegate
+
 		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
 
+	def _get_type(self, item, rowObject, colConfig, rowData):
+		noteType = rowData['type'] or ''
+		return {
+		    'value': noteType,
+		    'sort': noteType or 'zzzZZZzzz',
+		    'display': noteType,
+		    'pixmap':  self._noteTypeIcons.get(noteType)
+		}
 
-	def get_nicename(self, name): # not touched
-		return ' '.join([x.capitalize() for x in name.split('_')])
+	def _get_projectEntity(self, item, rowObject, colConfig, rowData):
+		data = dict((k, rowData[k]) for k in ('projectname','linked_entity_type','link_code'))
+		result = {
+		    'value': data,
+		    'sort': u'{projectname} {linked_entity_type} {link_code})'.format(**data),
+		    'display': u'{link_code}\n({projectname})'.format(**data),
+		    'group': u'{link_code} / ({projectname})'.format(**data),
+		    'pixmap':  self._entityTypeIcons.get(data['linked_entity_type'])
+		}
+		#if rowData['closed']:
+		#	result['display'] = '<font color=yellow>%s</font>' % result['display']
+		return result
+
+	def _greyIfClosed(self, key, item, rowObject, colConfig, rowData):
+		result = {
+		    'value': rowData[key],
+		    'sort': rowData[key].lower(),
+		    'display': rowData[key],
+		    'group': rowData[key]
+		}
+		if rowData['closed']:
+			result['display'] = '<span style="color:rgb(170,170,170)">%s</span>' % result['display']
+		return result
+
+	def _get_content(self, item, rowObject, colConfig, rowData):
+		return self._greyIfClosed('content', item, rowObject, colConfig, rowData)
+
+	def _get_subject(self, item, rowObject, colConfig, rowData):
+		return self._greyIfClosed('subject', item, rowObject, colConfig, rowData)
+
+
+	def _get_author_date(self, item, rowObject, colConfig, rowData):
+		data = {
+		    'author': rowData['author'] or '',
+		    'created_at': rowData['created_at'] or '',
+		    'datestr': '',
+		    'closed': rowData['closed'],
+		    }
+		d = rowData['created_at']
+		if d:
+			try:
+				data['datestr'] = '%s<br>%s' % (d.strftime('%b %d'), h.time_ago(d))
+			except:
+				pass
+		result = {
+		    'value': data,
+		    'sort': (data['author'] or '', str(data['datestr'] or '')),
+		    'group': '{author}<br>{datestr}'.format(**data),
+		    'display': ('<font color=grey>{author}<br>{datestr}</font>'
+		                if data['closed'] else
+		                '{author}<br><font color=grey>{datestr}</font>').format(**data)}
+		return result
+
+	def _get_reply_count(self, item, rowObject, colConfig, rowData):
+		count = rowData['reply_count']
+		display = str(count) if count else ''
+		return {
+		    'value': count,
+		    'display': display
+		}
+
+	def _get_created_at(self, item, rowObject, colConfig, rowData):
+		return {
+		    'value': rowData['created_at'],
+		    'display': '%s\n%s' % (d.strftime('%b %d'), h.time_ago(d)),
+		    'sort': str(rowData['created_at']) or 'zzzZZZzzz'
+		}

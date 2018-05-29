@@ -9,10 +9,10 @@ import qshot.lib.helpers as h
 import qshot.qgrid2.data as qgrid_data
 import qshot.gui.columns.icon_columns as icon_columns
 from note_delegates import _ICONS, _ICONS2
-from note_delegates import NoteRowDelegate, NoteSummaryDelegate
+from note_delegates import NoteIconDelegate, NoteSummaryDelegate
 
 
-class DateCell(qgrid_data.Cell): # from TaskCodeCell
+class __DateCell(qgrid_data.Cell): # from TaskCodeCell
 	_lazy = True
 	def set_data(self):
 		tm = time.time()
@@ -27,7 +27,7 @@ class DateCell(qgrid_data.Cell): # from TaskCodeCell
 	setGridDatax = set_data
 
 
-class AuthorDateSummary(qgrid_data.Cell):
+class __AuthorDateSummary(qgrid_data.Cell):
 	_lazy = True
 	def set_data(self):
 		tm = time.time()
@@ -52,7 +52,7 @@ class AuthorDateSummary(qgrid_data.Cell):
 		return self.value_display
 	setGridDatax = set_data
 
-class ReplyCell(qgrid_data.Cell): # from TaskCodeCell
+class __ReplyCell(qgrid_data.Cell): # from TaskCodeCell
 	_lazy = True
 	def set_data(self):
 		tm = time.time()
@@ -63,7 +63,7 @@ class ReplyCell(qgrid_data.Cell): # from TaskCodeCell
 	setGridDatax = set_data
 
 
-class ContentCell(qgrid_data.Cell):
+class __ContentCell(qgrid_data.Cell):
 	grey = Color2('grey')
 	_lazy = True
 	def set_data(self):
@@ -86,7 +86,7 @@ class ContentCell(qgrid_data.Cell):
 
 
 
-class NoteIconCell(qgrid_data.Cell): # from TaskCodeCell
+class __NoteIconCell(qgrid_data.Cell): # from TaskCodeCell
 	def __init__(self, *args, **kwargs):
 		self._statuses = config_tasks.get_statuses('Note', '')
 		super(NoteIconCell, self).__init__(*args, **kwargs)
@@ -158,16 +158,12 @@ class EntityCell(qgrid_data.Cell):
 		return self._pixmaps[str(icon)]
 
 
-
-class ProjectEntityCell(EntityCell):
-	_lazy = True
-	def set_data(self):
-		super(ProjectEntityCell, self).set_data()
-		d = self._rowSourceData
-		#link_cod = d['link_code'] or ''
-		self.value_display = u'{link_code}\n({projectname})'.format(**d)
-		self.value_sort = u'{projectname} {link_code})'.format(**d)
-		return self.value_display
+def projectEntity_dataGetter(self, item, rowObject, colConfig, rowData):
+	d = self._rowSourceData
+	#link_cod = d['link_code'] or ''
+	self.value_display = u'{link_code}\n({projectname})'.format(**d)
+	self.value_sort = u'{projectname} {link_code})'.format(**d)
+	return self.value_display
 
 
 class __NoteRowDelegate(icon_columns.IconTextDelegate):
@@ -180,7 +176,7 @@ class __NoteRowDelegate(icon_columns.IconTextDelegate):
 	_icons = _ICONS
 
 	def __init__(self, *args, **kwargs):
-		super(NoteRowDelegate, self).__init__(*args, **kwargs)
+		super(NoteIconDelegate, self).__init__(*args, **kwargs)
 		if not self._icons:
 			self.__class__._icons = qicons.noteIcons()
 		self.compact = False
@@ -317,10 +313,8 @@ class __NoteRowDelegate(icon_columns.IconTextDelegate):
 ##			return self._cachedColors
 
 
-class NoteSummaryCell(NoteIconCell):
-	pass
 
-class __NoteSummaryDelegate(NoteRowDelegate):
+class __NoteSummaryDelegate(NoteIconDelegate):
 
 	def __init__(self, *args, **kwargs):
 		super(NoteSummaryDelegate, self).__init__(*args, **kwargs)
