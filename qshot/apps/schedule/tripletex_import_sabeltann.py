@@ -51,12 +51,18 @@ if __name__=='__main__':
 		main('sabeltann', '%s/tripletex_%s.csv' % (trip.CSV_DIR, 'sabeltann'))
 	else:
 		try:
-			main('sabeltann', '%s/tripletex_%s.csv' % (trip.CSV_DIR, 'sabeltann'))
+			main2('sabeltann', '%s/tripletex_%s.csv' % (trip.CSV_DIR, 'sabeltann'))
 		except Exception as err:
 			print repr(err)
-			raw_input("\n\nSomething's not right. I just can't do this, sorry.\nPress Enter to quit")
+			print("\n\nSomething's not right. I just can't do this, sorry.\nPress Enter to quit")
 			import time
-			time.sleep(2)
+			time.sleep(1)
+			print ' '
+			time.sleep(1)
+			print ' '
+			time.sleep(1)
+			print ' '
+			time.sleep(1)
 			print 'I said I was sorry, okay?'
-			time.sleep(2)
+			time.sleep(1)
 			sys.exit(0)

@@ -1,6 +1,12 @@
-﻿**3.0-beta36c** (2018-05-29)
-* Fixed clearing user on tasks
-* Qube page bugfixes (was missing a file)
+﻿**3.0-beta36d (May 30)**
+* Fixed height of Explorer panel
+
+**3.0-beta36c (May 29)**
+* Fixed clearing task users
+* Repaired Qube page
+* A lot of Note page display fixes
+* Fixed setting task status from Gallery
+* Added option to export movies at 25 fps (add tag with text fps:25 to shot)
 
 
 **3.0-beta36** (2018-05-25)
