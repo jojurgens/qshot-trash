@@ -698,8 +698,8 @@ class GridLoader(object):
 		tm = time.time()
 		if inject and self.entityList: # huh wtf, extend?
 			self.entityList.extend(entitylist)
-		else:
-			grid.ENTITY_LIST2 = entitylist
+		elif not qshot.SHARE_DATA:
+			grid.ENTITY_LIST2 = entitylist # qshot.SHARE_DATA
 		_printtime_0292(self, tm)
 
 		# ======================================================================

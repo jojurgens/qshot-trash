@@ -507,9 +507,19 @@ class EntityPage(object):
 		"Do a reload of any right side or bottom panel. Not fully implemented yet"""
 		print "self.GUI.sub_tabs.reloadPanel(pageType)"
 
-	@property
-	def ENTITY_LIST2(self):
-		return self.pageGrid.ENTITY_LIST2
+
+	if qshot.SHARE_DATA:
+		@property
+		def ENTITY_LIST2(self):
+			data = self.pageGrid.DATA
+			if data:
+				return data.gridRows18
+			else:
+				return []
+	else:
+		@property
+		def ENTITY_LIST2(self):
+			return self.pageGrid.ENTITY_LIST2
 
 	def onControllerLoaded(self, sourceData):
 		"""Called when Controller emits ``signal_dataLoaded`` - sets same data in

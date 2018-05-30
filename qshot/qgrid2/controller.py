@@ -476,11 +476,15 @@ class Controller(QtCore.QObject):
 			# Hmm... DisplayData isn't set when grid is empty - eg no filters
 			# matched - which causes problems when we add new rows
 			if not insertNew:
-				raise qshot.ArgumentError('Found no matching rows to update - try passing `insertNew=True` if you intend to do that')
+				raise qshot.ArgumentError('Found no matching rows to update'
+				                          '- try passing `insertNew=True`')
 			else:
 				self.load(rows)
 				return
 		new, updated = self.DATA.updateRows(rows, insertNew)
+		# For rows that exist in grid, inject passed data into each row's source data.
+		# For missing rows, add them to sourceData if `insertNew` is True, or
+		#raise an exception. Matching is done on the id column
 		if refreshModel:
 			# Force a reload of the grid model. We kind'a don't need to do this,
 			# but might get issues with sorting and grouping otherwise

@@ -58,6 +58,10 @@
   Geography.
 """
 from __future__ import print_function
+
+# globals for some things we're testing right now
+SHARE_DATA = True
+
 import os as _os
 import sys as _sys
 

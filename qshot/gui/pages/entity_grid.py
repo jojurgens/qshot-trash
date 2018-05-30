@@ -61,7 +61,8 @@ class PageGrid(qgrid_controller.Controller):
 		self.projectname = projectname
 		self._parent_widget = parent_widget
 		self.modules = modules or {}
-		self.ENTITY_LIST2 = []
+		if not qshot.SHARE_DATA:
+			self.ENTITY_LIST2 = []
 ##		self.RECEIVED = []
 		self._selected_rows = []
 		self._subtabNameHack = subtabNameHack
@@ -102,6 +103,12 @@ class PageGrid(qgrid_controller.Controller):
 		self.signal_modelDataEdited.connect(lambda x: self._onDataChanged(**x))
 		self._views = self.viewManager
 		self.select_rows_by_id = self.viewManager.selectRowsById
+
+
+	if qshot.SHARE_DATA:
+		@property
+		def ENTITY_LIST2(self):
+			return self.DATA.gridRows18
 
 	# big bug: This query is goddamn slow if the sequences have no tasks! 2014-05-02
 	def __save(): pass

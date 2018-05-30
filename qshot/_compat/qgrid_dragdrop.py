@@ -161,18 +161,25 @@ if 1:
 
 		# Load from new and updated entities and inject into grid
 		if added:
-			self._log.info('Added %i items' % len(added))
-			added = [x.extract() for x in added]
-			self.pageGrid.updateRows(added, insertNew=True)
+			# Reload all rows using the standard reader methods for the Assetfile
+			# page. We need to fetch a few linked columns as well - as defined by
+			# the grid schema, so it's not sufficient to just inject the data
+			# returned from `api_gallery.create`
+
+##			self._log.info('Added %i items' % len(added))
+##			added = [x.extract() for x in added]
+##			self.pageGrid.updateRows(added, insertNew=True)
+##		else:
+##			self._log.info('Nothing added')
+
+			ids = [x['id'] for x in added]
+			cond = {
+			    'conditions': {
+			        'conditions': [['id', 'is', [x['id'] for x in added]]],
+			        'operator': 'and'}}
+			self.loadManager.megaLoad(cond, injectRows2018=True)
 		else:
 			self._log.info('Nothing added')
-
-			#ids = [x['id'] for x in added]
-			#cond = {
-			#    'conditions': {
-			#        'conditions': [['id', 'is', [x['id'] for x in added]]],
-			#        'operator': 'and'}}
-			#self.loadManager.megaLoad(cond, injectRows2018=True)
 
 
 	def EntityPage_mainWidget_on_received_drop(self, view, cell, dropped): # anchor

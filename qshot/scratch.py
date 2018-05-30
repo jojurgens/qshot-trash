@@ -42,29 +42,7 @@ def Assetfile_injectValue(self, columnName, entities):
 	cond = {'conditions': {'conditions': [['id','is',ids]]}}
 
 	result = self.pageGrid.LOADER.load17(cond, injectRows2018=True)
-##	for ent in result: # ent=result[0]
-##		# find corresponding shitbooger in sourcedata
-##		index = [i for i, x in enumerate(self.ENTITY_LIST2 )if x['id']==ent['id']]
-##		if isinstance(self.ENTITY_LIST2, list):
-##			if index:
-##				self.ENTITY_LIST2[index[0]] = ent
-##			else:
-##				self.ENTITY_LIST2.append(ent)
-##		else:
-##			# stupid: ENTITY_LIST2 should be just standard list, not
-##			# api.EntityList. Or is that useful in some places?
-##			if index:
-##				self.ENTITY_LIST2._raw[index[0]] = ent
-##			else:
-##				self.ENTITY_LIST2._raw.append(ent)
-
 	self.pageGrid.MODEL.layoutChanged.emit()
-	#self.pageGrid.gridUpdater.injectColumn2017(columnName, data, 'AssetFile injectValue')
-##		for e in entities:
-##			row = self.data().find_one('id', e['id'])
-##			cell = row.get('summary')
-##			cell.set_data()
-
 
 def openFileComand2016(entity, force_external_app=False, rv=False):
 	import os

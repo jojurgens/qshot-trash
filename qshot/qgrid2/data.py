@@ -229,14 +229,24 @@ class DisplayData(QtCore.QObject):
 		self
 
 	def updateRows(self, rows, insertNew=False, updateSourceData=True):
+		"""
+		For rows that exist in grid, inject passed data into each row's source data.
+		For missing rows, add them to sourceData if `insertNew` is True, or
+		raise ``qshot.ArgumentError``. Matching is done on the id column'
+		"""
 		existingRows, newRows = [], []
 		for row in rows:
+			# Match on id to find rows that already exist in grid.
 			old = self.find('id', row['id'])
 			if old:
+				# Insert new rows. We'll assume that they contain all the data
+				# that is required by the schema - we won't do any validation here
 				existingRows.append((old[0], row))
-			else:
+			elif insertNew:
 				newRows.append(row)
-
+			else:
+				raise qshot.ArgumentError('Found no matching rows to update - try passing'
+				                          ' `insertNew=True` if you intend to do that')
 		for old, new in existingRows:
 			if MEMORY_LEAK_FIX:
 				old.update(new, updateSourceData=updateSourceData)
@@ -244,10 +254,7 @@ class DisplayData(QtCore.QObject):
 				old.update(new)
 
 		if newRows:
-			if not insertNew:
-				raise qshot.ArgumentError('Found no matching rows to update - try passing `insertNew=True` if you intend to do that')
-			else:
-				self.addRows(newRows)
+			self.addRows(newRows)
 		return newRows, existingRows
 
 	def addRows(self, sourceData):
