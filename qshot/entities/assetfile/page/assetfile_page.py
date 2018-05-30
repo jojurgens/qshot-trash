@@ -172,7 +172,7 @@ class Page(entity_page.EntityPage):
 		self._log.info("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		args = locals().copy(); del(args['self'])
 
-		entities = self.loadManager.load(**args)
+		entities = self.loadManager.loadManagerLoad(**args)
 		if entities:
 			# PROJECTNAME_UGLY_HACK is used by Gallery's Type menu
 			# the way that hash dict is set upstairs is very ugly
@@ -339,7 +339,7 @@ class Page(entity_page.EntityPage):
 			page = self.HACKSHIT_EntityTabWidget_Page
 			page.pageGrid.gridUpdater._injectTasksAfterSave(result, kwargs['step'],
 			                                            'status', kwargs['status'])
-			page.pageGrid.view2().model().layoutChanged.emit()
+			page.pageGrid.view3().model().layoutChanged.emit()
 		else:
 			# guess this is the main Gallery page, so attempt to reload contents
 			# of 'Related Tasks' tab

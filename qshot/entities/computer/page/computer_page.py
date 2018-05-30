@@ -117,7 +117,7 @@ class Window(QtGui.QMainWindow):
 		#self.GUI.mainSplitter_contentRight.hide()
 
 	def view(self):
-		return self.page.pageGrid.view2()
+		return self.page.pageGrid.view3()
 
 
 	def show(self):

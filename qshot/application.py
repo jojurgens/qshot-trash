@@ -229,7 +229,7 @@ class Gui(qshot.core.Gui):
 	def copy_link(self, setClipboard=True, entities=None):
 		tm = time.time()
 		page = self.window.page()
-		if page.pageGrid.view().isEditing:
+		if page.pageGrid.view3().isEditing:
 			return
 		if not entities:
 			entities = page.selectedEntities()

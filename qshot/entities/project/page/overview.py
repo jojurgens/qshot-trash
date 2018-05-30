@@ -153,10 +153,10 @@ class Page(entity_page.EntityPage):
 		self.gui.verticalLayout_2.addWidget(self.content.widget)
 		self.gui.verticalLayout_2.setMargin(0)
 
-		self.content.loadManager.load([{'entity_type': 'Project',
-				                        'code': self.project['code'],
-				                        'projectname': self.project['code'], # hacky; dont rememember why exactly
-				                        'id': self.project['id']}])
+		self.content.loadManager.loadManagerLoad([{'entity_type': 'Project',
+		                                           'code': self.project['code'],
+		                                           'projectname': self.project['code'], # hacky; dont rememember why exactly
+		                                           'id': self.project['id']}])
 
 
 		#self.content.build()

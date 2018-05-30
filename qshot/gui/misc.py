@@ -1079,7 +1079,7 @@ def runPageTest(window):
 		#except:
 		#	pass
 		if page.sub_tabs:
-			view = page.pageGrid.view2()
+			view = page.pageGrid.view3()
 			#try: # 2.6 new
 			# attempt to make SubTab visible by setting QSplitter sizes
 			splitter = page.GUI.page_layout.centerSplitter
@@ -1148,7 +1148,7 @@ def runPageTest(window):
 
 def runClickTest(window, clicks=100, doubleClick=False):
 	window.page()
-	view = window.page().pageGrid.view2()
+	view = window.page().pageGrid.view3()
 	w = view.width()
 	h = view.height()
 	thumbCol = view.columns().get('thumbnail').num

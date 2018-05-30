@@ -162,7 +162,7 @@ def load_custom_filelist(window):
 
 	# Select first, unless a previously saved selection has already been applied
 	if selectFirstRow and not window.fileList.pageGrid.selectedItems():
-		v = window.fileList.pageGrid.view()
+		v = window.fileList.pageGrid.view3()
 		v.selectRows(0)
 
 

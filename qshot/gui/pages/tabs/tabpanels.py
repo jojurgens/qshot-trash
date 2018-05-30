@@ -177,7 +177,7 @@ class SeqTab_Linked_Assets(PagePanel):
 		filters = {'conditions': {
 		                'conditions': [['id', 'is', [d['asset_id'] for d in SHITTY_HACK_result]]],
 		                'operator': 'and'}}
-		self.content.loadManager.load(filters, clear=False, caller='Linked_Asset_to_Seqs')
+		self.content.loadManager.loadManagerLoad(filters, clear=False, caller='Linked_Asset_to_Seqs')
 
 
 class ShotList_on_AssPage(PagePanel):

@@ -206,7 +206,7 @@ def standalone(filepath, parent=None, splashscreen=_SPLASHSCREEN, config_global=
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 
 	page = _standalone(filepath, parent, config_global)
-	page.pageGrid.view().show()
+	page.pageGrid.view3().show()
 	page.widget.show()
 	page.widget.setWindowTitle('Snapshot History')
 	page.widget.setWindowIcon(qicons.actions.save_grey.QIcon)
@@ -228,7 +228,7 @@ def standalone_maya(filepath, config_global=None):
 	lay = QtGui.QVBoxLayout(dialog)
 
 	page = _standalone(filepath, dialog, config_global)
-	page.pageGrid.view().show()
+	page.pageGrid.view3().show()
 	lay.addWidget(page.widget)
 	dialog.show()
 

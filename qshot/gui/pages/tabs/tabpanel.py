@@ -247,7 +247,7 @@ class PagePanel(stateful2.StatefulSplitter):
 	def mainShitWidget(self):
 		if hasattr(self, 'content'):
 			try:
-				x = self.content.pageGrid.view2()
+				x = self.content.pageGrid.view3()
 			except:
 				x = self.content
 			x.IS_SUBTAB_HACKBANG = True

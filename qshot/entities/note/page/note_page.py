@@ -40,7 +40,7 @@ class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 ##		self._notePanel = self.page.notePanel()
 ##		self._notePanel._set_show_closed_notes_visibility(False)
 
-		self.pageGrid.view().setSelectionMode(QtGui.QAbstractItemView.SingleSelection)
+		self.pageGrid.view3().setSelectionMode(QtGui.QAbstractItemView.SingleSelection)
 		self.toolBar.sig_note_filters_changed.connect(self.page.load) # deprecate!
 
 ##		layout, TAB = self._hacky_sidebar_right_tabs(self.GUI.page_layout)

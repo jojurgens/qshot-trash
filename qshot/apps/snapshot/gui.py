@@ -90,7 +90,7 @@ def standalone(parent, config_global):
 if __name__=='__main__':
 	qapp = QtGui.QApplication([])
 	page = standalone(None, None)
-	#page.pageGrid.view().show()
+	#page.pageGrid.view3().show()
 	page.widget.show()
 
 	DATA = get_snapshots()

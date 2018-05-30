@@ -62,7 +62,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 		# Select first, unless a previously saved selection has already been applied
 		if selectFirstRow and not self.pageGrid.selectedItems():
-			v = self.pageGrid.view()
+			v = self.pageGrid.view3()
 			v.selectRows(0)
 
 	def reloadGridFromPage(self, highlight=None, caller='', busyCursor='NOT IMPLEMENTED'):
@@ -143,7 +143,7 @@ if __name__=='__main__':
 	page = standalone(None, None)
 	import qshot.qt.darkscheme as scheme
 	scheme.applyScheme(page.widget)
-	page.pageGrid.view().show()
+	page.pageGrid.view3().show()
 	page.widget.show()
 	page.widget.resize(900, 600)
 	qapp.exec_()

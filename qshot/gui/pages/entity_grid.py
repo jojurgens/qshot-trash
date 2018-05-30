@@ -175,7 +175,9 @@ class PageGrid(qgrid_controller.Controller):
 		self.model().layoutChanged.emit()
 
 	def data(self):
+		qshot.RAISE_HELL('grid.data()')
 		return self.DATA
+
 	# The view/view2 method should be deprecated, but needed for backwards compatibility
 	def view(self):
 		return self.views.currentView

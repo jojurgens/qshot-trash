@@ -117,7 +117,7 @@ class Window(QtGui.QMainWindow):
 		#self.GUI.mainSplitter_contentRight.hide()
 
 	def view(self):
-		return self.page.pageGrid.view2()
+		return self.page.pageGrid.view3()
 
 
 	def show(self):
@@ -166,7 +166,7 @@ class QMachinesApp(qshot.core.Application):
 
 	def build_gui(self):
 		self.window = Window(self)
-		self.window.page.loadManager.load()
+		self.window.page.loadManager.loadManagerLoad()
 
 if __name__=='__main__':
 	appx = QMachinesApp()

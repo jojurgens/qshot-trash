@@ -142,7 +142,7 @@ class ConfigWindow(QtGui.QMainWindow):
 ##			self.editWidget.show()
 
 	def view(self):
-		return self.page.pageGrid.view2()
+		return self.page.pageGrid.view3()
 
 ##	def show(self):
 ##		self.restoreSettings()

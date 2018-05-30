@@ -674,7 +674,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			rows = self.DADDY.noteGrid.view().getRows() # deprecated!
 			for row in rows:
 				if row.internalPointer().getCell('id').get('value')==note.id:
-					self.DADDY.noteGrid.data().highlightRows([row])
+					self.DADDY.noteGrid.DATA.highlightRows([row])
 
 
 	def saveReply(self, refresh_context=True, caller=''):

@@ -554,7 +554,7 @@ class EntityPage(object):
 
 	def reloadSubtabs(self):
 		# Cheap hack
-		v = self.pageGrid.view2()
+		v = self.pageGrid.view3()
 		rows = self.ENTITY_LIST2
 		self.afterGridSelectionChangedSlot(rows) # this will fail 2017
 
@@ -644,7 +644,7 @@ class EntityPage(object):
 		self.pageGrid.LOADER._current_filters = None
 
 		self.pageGrid.views.clear()
-		#self.pageGrid.view2().setCursor(Qt.ArrowCursor)
+		#self.pageGrid.view3().setCursor(Qt.ArrowCursor)
 
 		if hasattr(self, 'clearSubtabs'):
 			self.clearSubtabs()
@@ -669,7 +669,7 @@ class EntityPage(object):
 
 		self._log.debug('selectRows: %s'%ids)
 		indexes = []
-		view = self.pageGrid.view()
+		view = self.pageGrid.view3()
 		for index in view.getIndexes():
 			item = index.internalPointer()
 			if item.isGroupingRow:
@@ -697,7 +697,7 @@ class EntityPage(object):
 			                 'message': 'No %ss loaded' % self.page_type.lower()})
 			return []
 
-		rows = self.pageGrid.view2().getSelected() # something selected signal
+		rows = self.pageGrid.view3().getSelected() # something selected signal
 		self._log.nag('got selection in %s sec' % (ttm()-tm))
 		return [row.sourcedata for row in rows]
 	get_selected_entities = selectedEntities
@@ -833,17 +833,17 @@ class EntityPage(object):
 		else:
 			self.app18.gui.setBusyCursor(3000)
 			##self.clear()
-			if hasattr(self.pageGrid.view2(), 'header'):
-				self.pageGrid.view2().header().setDisabledStyleSHeet(True)
+			if hasattr(self.pageGrid.view3(), 'header'):
+				self.pageGrid.view3().header().setDisabledStyleSHeet(True)
 
 			QtGui.QApplication.processEvents()
 			self.loadManager.megaLoad(filters=filters,
 						              caller=caller)
-			#self.pageGrid.view2().setDisabled(False)
+			#self.pageGrid.view3().setDisabled(False)
 			self.app18.gui.setArrowCursor()
 
-			if hasattr(self.pageGrid.view2(), 'header'):
-				self.pageGrid.view2().header().setDisabledStyleSHeet(False)
+			if hasattr(self.pageGrid.view3(), 'header'):
+				self.pageGrid.view3().header().setDisabledStyleSHeet(False)
 
 		if self.page_type in ('Shot','Task'):
 			self._internal['is_loading'] = False
@@ -1091,13 +1091,13 @@ class EntityPage(object):
 		self.widget.signal_somethingHappened.emit(what, args)
 
 	def _on_hotkey_pressed(self, hotkey):
-		if hotkey == 'Ctrl+C' and not self.pageGrid.view().isEditing:
+		if hotkey == 'Ctrl+C' and not self.pageGrid.view3().isEditing:
 			self.widget.signal_command.emit('copy_link',
 						                    {'page': self,
 						                     'time_called': time.time(),
 						                     'secretArgument':2309309})
 
-		elif hotkey == 'Ctrl+V' and not self.pageGrid.view().isEditing:
+		elif hotkey == 'Ctrl+V' and not self.pageGrid.view3().isEditing:
 			self.widget.signal_command.emit('paste_link',
 						                    {'secretArgument':2309309})
 
