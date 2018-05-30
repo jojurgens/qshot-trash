@@ -241,6 +241,7 @@ def load(parent, mediaItems, startAt=0,
 
 	mainWindow = app.window
 	assert parent.objectName()
+	LOG.nag('GalleryViewer parent is %s (%s)' % (parent.objectName(), parent))
 
 	if not mainWindow._imageViewers['gallery']:
 		LOG.info('Build GalleryViewer')
@@ -257,12 +258,15 @@ def load(parent, mediaItems, startAt=0,
 		# Command to reparent viewer immediately when user changes preferences. Too much hassle
 		##if c.mediaviewer_enableStuff:
 		##	viewer.toolbar.settingsMenu.settingChanged.connect(viewer.settingChanged)
+		LOG.debug('Add %i items, start at %i' % (len(mediaItems), startAt))
 		viewer.addMedia(mediaItems, startAt)
 	else:
+		LOG.debug('Reuse existing GalleryViewer')
 		viewer = mainWindow._imageViewers['gallery']
 		viewer._showInMainWindow()
 
 		viewer._firstShow = False # hack to ensure image fits to window
+		LOG.debug('Add %i items, start at %i' % (len(mediaItems), startAt))
 		viewer.addMedia(mediaItems, startAt)
 		viewer.currentParentHack = parent
 	return viewer
@@ -270,6 +274,7 @@ def load(parent, mediaItems, startAt=0,
 def loadSeparateWindow(parent, mediaItems, startAt=0, app=None, newWindow=None,
                        closeOnEscapePressed=False, launchNewOnDoubleClick=False,
                        floatingImages = True, showGalleryStatusWidgets=True):
+	LOG.debug('Load viewer in separate window')
 	if not app:
 		app = qshot.core.get_app_from_parent(parent)
 	mainWindow = app.window
@@ -300,6 +305,7 @@ def loadSeparateWindow(parent, mediaItems, startAt=0, app=None, newWindow=None,
 		viewer = visibleWindows[-1]
 		viewer._firstShow = False # hack to ensure image fits to window
 
+	LOG.debug('Add %i items, start at %i' % (len(mediaItems), startAt))
 	viewer._viewer.addMedia(mediaItems, startAt)
 	viewer.show()
 	return viewer

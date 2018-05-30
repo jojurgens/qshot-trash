@@ -79,7 +79,7 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 		if projectname in ('NO_PROJECT', '', None):
 			projectname = None
 		elif projectname != 'UNKNOWN_PROJECT':
-			if entity['projectname'] != projectname:
+			if entity['project']['code'] != projectname:
 				raise qshot.ArgumentError('projectname')
 			projectname = entity.get('projectname')
 

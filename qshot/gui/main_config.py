@@ -513,7 +513,10 @@ class SettingsMenu(QtGui.QMenu):
 		self.build()
 
 	def settings(self):
-		return self.app18.global_config.savedQsettings[self._what]
+		try:
+			return self.app18.global_config.savedQsettings[self._what]
+		except AttributeError:
+			return {}
 
 	def setValue(self, what, value, blockSignals=False):
 		self.settings()[what] = value
