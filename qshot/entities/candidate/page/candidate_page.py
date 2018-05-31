@@ -89,7 +89,7 @@ class Page(entity_page.EntityPage):
 			return
 		args = locals().copy(); del(args['self'])
 		args['filters'] = self.toolBar.getFilters()
-		entity_page.EntityPage.megaLoadFromPage(self, **args)
+		entity_page.EntityPage.loadManager.gigaLoad(self, **args)
 
 
 	def get_filters(self, caller='?'):

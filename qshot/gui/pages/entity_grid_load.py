@@ -743,7 +743,7 @@ class GridLoader(object):
 		return {'ERRLOG': 'not implemented'}
 
 	def repaint(self):
-		self.daddyGrid.view2().repaint()
+		self.daddyGrid.view3().repaint()
 
 
 ##	def _printTiming(self, text, tm, bugfix='', time_build=None, time_load=None):
@@ -776,7 +776,7 @@ class GridLoader(object):
 def _stupid_load_debug(kwargs, filters):
 	if 'inject' in kwargs:
 		kwargs # still passed to here, but not further
-	if 'MEGALOAD' in kwargs:
+	if 'gigaLoad' in kwargs:
 		kwargs
 	if 'LOAD_ID' in kwargs:
 		kwargs

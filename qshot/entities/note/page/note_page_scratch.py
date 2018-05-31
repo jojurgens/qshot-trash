@@ -79,6 +79,8 @@ def find_notes(filters=None, columns=COLUMNS, scoped_session=False,
 	Unlike most other find functionality in Qshot's api, this builds a custom
 	query (without SqlAlchemy), instead of using api.QuerySet.
 	"""
+	if args or kwargs:
+		qshot.RAISE_HELL('args or kwargs')
 	if not filters:
 		filters = DEFAULT_FILTERS
 	filters = filters.copy()

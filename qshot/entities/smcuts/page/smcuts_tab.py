@@ -70,7 +70,7 @@ class SmCutsTab(tabpanel.PagePanel):
 		assert selectedEntities[0]['entity_type'] == 'Sequence'
 		projectname,seqname = (selectedEntities[0]['project']['code'],
 		                       selectedEntities[0]['code'])
-		self.content.loadManager.loadManagerLoad(projectname, seqname)
+		self.content.loadManager.gigaLoad(projectname, seqname)
 
 		# bug 2015-03-06 show correct projectdir from db
 		if self.content.ENTITY_LIST2:

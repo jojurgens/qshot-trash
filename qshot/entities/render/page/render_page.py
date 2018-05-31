@@ -11,7 +11,7 @@ tabmodule = getTabModule()
 
 
 class LoadManager(qshot.gui.pages.entity_page.LoadManager):
-	def loadManagerLoad(self, filters, *args, **kwargs):
+	def gigaLoad(self, filters, *args, **kwargs):
 		# Need to get filters over again, in order to resolve sequences to shot ids
 		filters = self.page.sidebar.getSidebarFilters(resolveShots=True)
 		if not filters:

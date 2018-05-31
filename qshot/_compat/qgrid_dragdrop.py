@@ -177,7 +177,7 @@ if 1:
 			    'conditions': {
 			        'conditions': [['id', 'is', [x['id'] for x in added]]],
 			        'operator': 'and'}}
-			self.loadManager.megaLoad(cond, injectRows2018=True)
+			self.loadManager.gigaLoad(cond, injectRows2018=True)
 		else:
 			self._log.info('Nothing added')
 

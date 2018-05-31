@@ -16,15 +16,15 @@ from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 
 class GalleryLoadManager(qshot.gui.pages.entity_page.LoadManager):
-	def load(self,
-	         entities=None,
-	         projectname='',
-	         clear=True,
-	         force=False,
-	         inject=None,
-		     maintain_selection=True,
-	         caller='Assetfile-page',
-	         step=''):
+	def gigaLoad(self,
+	             entities=None,
+	             projectname='',
+	             clear=True,
+	             force=False,
+	             inject=None,
+	             maintain_selection=True,
+	             caller='Assetfile-page',
+	             step=''):
 
 		# Current entities are whichever entities were selected in the parent grid.
 		# If this is on the task page, it'll be the linked entity; not the task itself.
@@ -47,11 +47,11 @@ class GalleryLoadManager(qshot.gui.pages.entity_page.LoadManager):
 				self.currentEntities = entities
 
 		conditions = self.buildQuery()
-		self._doLoadGrid(conditions,
-		                 clear = clear,
-		                 force = force,
-		                 inject = inject,
-		                 caller = caller)
+		self.page.pageGrid.LOADER.load17(conditions,
+		                                 clear = clear,
+		                                 force = force,
+		                                 inject = inject,
+		                                 caller = caller)
 		self.page.widget.setCursor(Qt.ArrowCursor)
 		return entities # emit on loaded
 
@@ -157,7 +157,7 @@ class Page(entity_page.EntityPage):
 	def _initialLoad(self, **swallow):
 		"""Called by _after_page_selected() and by MainWindow._afterShow()"""
 		self._loadlog.debug('EntityPage._initialLoad')
-		self.load2()
+		self.load2(caller='initialLoad >')
 
 	@qshot.catch_errors
 	def load2(self,
@@ -170,9 +170,9 @@ class Page(entity_page.EntityPage):
 	         caller='Assetfile-page',
 	         step=''):
 		self._log.info("%s.load() - caller: %s" % (self.__class__.__name__, caller))
-		args = locals().copy(); del(args['self'])
 
-		entities = self.loadManager.loadManagerLoad(**args)
+		entities = self.loadManager.gigaLoad(clear=True, force=force,
+		                                     inject=inject, caller=caller)
 		if entities:
 			# PROJECTNAME_UGLY_HACK is used by Gallery's Type menu
 			# the way that hash dict is set upstairs is very ugly

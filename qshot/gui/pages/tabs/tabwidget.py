@@ -381,7 +381,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 				        ['step', 'is', steps]],
 				    'operator': 'and'}}
 
-				tab.content.loadManager.megaLoad(filters, clear=False,
+				tab.content.loadManager.gigaLoad(filters, clear=False,
 				                                 caller='EntityTabWidget')
 			else:
 				LOAD(tab.loadPanel, allData)

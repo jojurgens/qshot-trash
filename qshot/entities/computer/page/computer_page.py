@@ -61,13 +61,9 @@ class Page(entity_page.EntityPage):
 	    },
 	}
 
-	def megaLoadFromPage(self, caller='', *x, **xx):
-		filters = {'qube_only': self.toolBar._qubeOnly.isChecked()}
-		self.loadManager.megaLoad(filters=filters)
-
 	def reloadGridFromPage(self, caller='', *x, **xx):
 		filters = {'qube_only': self.toolBar._qubeOnly.isChecked()}
-		self.loadManager.megaLoad(filters=filters)
+		self.loadManager.gigaLoad(filters=filters)
 
 
 

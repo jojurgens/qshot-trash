@@ -93,7 +93,7 @@ class LinkedShotsTab(PagePanel):
 		filters = {'conditions': {
 			'conditions': [['sequence_id', 'is', [d['id'] for d in entities]]],
 			'operator': 'and'}}
-		self.content.megaLoadFromPage(filters, clear=False, caller='LinkedShotsTab')
+		self.content.loadManager.gigaLoad(filters, clear=False, caller='LinkedShotsTab')
 
 
 class QloadTab(PagePanel):
@@ -147,7 +147,7 @@ class SeqList_on_AssPage(PagePanel):
 		seq_ids = [d['sequence_id'] for d in SHITTY_HACK_result]
 		filters = {'conditions': {'conditions': [['id', 'is', seq_ids]],
 				                  'operator': 'and'}}
-		self.content.loadManager.loadManagerLoad(
+		self.content.loadManager.gigaLoad(
 			filters, clear=False, caller='Linked_Asset_to_Seqs')
 
 
@@ -177,7 +177,7 @@ class SeqTab_Linked_Assets(PagePanel):
 		filters = {'conditions': {
 		                'conditions': [['id', 'is', [d['asset_id'] for d in SHITTY_HACK_result]]],
 		                'operator': 'and'}}
-		self.content.loadManager.loadManagerLoad(filters, clear=False, caller='Linked_Asset_to_Seqs')
+		self.content.loadManager.gigaLoad(filters, clear=False, caller='Linked_Asset_to_Seqs')
 
 
 class ShotList_on_AssPage(PagePanel):
@@ -198,7 +198,7 @@ WHERE `Asset`.retired = 0
 		filters = {'conditions': {
 		             'conditions': [['id', 'is', [d['shot_id'] for d in SHITTY_HACK_result]]],
 		             'operator': 'and'}}
-		self.content.loadManager.megaLoad(filters, clear=False,
+		self.content.loadManager.gigaLoad(filters, clear=False,
 		                                  caller='ShotList_on_AssPage')
 
 

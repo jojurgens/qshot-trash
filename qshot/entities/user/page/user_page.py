@@ -61,31 +61,25 @@ class Page(qshot.gui.pages.entity_page.EntityPage): # Refactor Page.__init__ @93
 		super(Page, self)._init_slots_after_build()
 
 		self.toolBar.flt_search_text.textEditedDelayed.connect(
-		    lambda x: self.megaLoadFromPage(caller='toolBar.flt_search_text'))
+		    lambda x: self.loadManager.gigaLoad(caller='toolBar.flt_search_text'))
 		self.toolBar.flt_search_text.textEditedUndelayed.connect(
-		    lambda x: self.megaLoadFromPage(caller='toolBar.flt_search_text'))
+		    lambda x: self.loadManager.gigaLoad(caller='toolBar.flt_search_text'))
 
 		self.toolBar.flt_active_only.clicked[bool].connect(
-		    lambda x: self.megaLoadFromPage(caller='toolBar.flt_active_only'))
+		    lambda x: self.loadManager.gigaLoad(caller='toolBar.flt_active_only'))
 
 		self.toolBar.flt_assign_tasks.clicked[bool].connect(
-		    lambda x: self.megaLoadFromPage(caller='toolBar.flt_assign_tasks'))
+		    lambda x: self.loadManager.gigaLoad(caller='toolBar.flt_assign_tasks'))
 
 		self.toolBar.flt_long_gone.clicked[bool].connect(
-		    lambda x: self.megaLoadFromPage(caller='toolBar.flt_long_gone'))
+		    lambda x: self.loadManager.gigaLoad(caller='toolBar.flt_long_gone'))
 
 		for rb in (self.toolBar.location_all,self.toolBar.location_grini,
 		           self.toolBar.location_oslo,self.toolBar.location_animando):
 			rb.clicked.connect(
-			    lambda x: self.megaLoadFromPage(caller='toolBar.location'))
+			    lambda x: self.loadManager.gigaLoad(caller='toolBar.location'))
 
-	def megaLoadFromPage(self, filters=None, caller='', **swallow):
-		if filters:
-			self.loadManager.megaLoad(filters, caller=caller)
-		else:
-			self.getUserFilters(_loadMethod=self.loadManager.megaLoad)
-
-	def getUserFilters(self, caller='?', _loadMethod=None):
+	def getPageFilters(self, caller='?', _loadMethod=None):
 		clauses = []
 		text = self.toolBar.flt_search_text.text()
 		if text:

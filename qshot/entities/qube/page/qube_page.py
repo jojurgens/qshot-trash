@@ -166,7 +166,7 @@ class QMachinesApp(qshot.core.Application):
 
 	def build_gui(self):
 		self.window = Window(self)
-		self.window.page.loadManager.loadManagerLoad()
+		self.window.page.loadManager.gigaLoad()
 
 if __name__=='__main__':
 	appx = QMachinesApp()

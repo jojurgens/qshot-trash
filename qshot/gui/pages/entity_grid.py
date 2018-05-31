@@ -250,8 +250,7 @@ class GridInject(object):
 
 		if scrollTo:
 			self.daddyGrid.scrollToById(ids[0])
-
-		self.daddyGrid._emit_layoutChanged()
+		self.daddyGrid.model().layoutChanged.emit()
 
 	def _injectTasksAfterSave(self, tasks, step, column, value):
 		"""
@@ -304,7 +303,7 @@ class GridInject(object):
 					else:
 						self._log.nag('Replace %s on task' % key)
 						t[key] = value
-					row = self.daddyGrid.data().find_one('id', e['id'])
+					row = self.daddyGrid.DATA.find_one('id', e['id'])
 
 					if 'task:'+step in row._rowCachedAttributes18:
 						# Delete the previously cached data for this task
@@ -335,7 +334,7 @@ class GridInject(object):
 				#if '_tasks' in parent:
 				parent_tasks = dict((t['id'],t) for t in parent.get('_tasks',[]))
 				for t in tasks:
-					row = self.daddyGrid.data().find_one('id', parent['id'])
+					row = self.daddyGrid.DATA.find_one('id', parent['id'])
 					assert id(row._rowSourceData18) == id(entities_by_id[parent_id])
 					if 'task:'+step in row._rowCachedAttributes18:
 						row._rowCachedAttributes18.pop('task:'+step)
@@ -387,7 +386,7 @@ class GridInject(object):
 					currentData[key] = value
 
 			# Find grid rows with ids matching those we want to update
-			gridRows = self.daddyGrid.data().find('id', currentData['id'])
+			gridRows = self.daddyGrid.DATA.find('id', currentData['id'])
 			if not gridRows:
 				# Handle missing rows. Copied from injectColumn2017 - not in use yet
 				# The row we're supposed to inject can't be found.

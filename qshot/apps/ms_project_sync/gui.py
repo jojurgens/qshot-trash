@@ -170,7 +170,7 @@ class MsSyncWindow(QtGui.QMainWindow):
 			ids = [row['qshot_task_id'] for row in rows]
 			filters = {'conditions': {'conditions': [['id','is',ids]],
 				                      'operator':'all'}}
-			self.taskPage.megaLoadFromPage(filters=filters)
+			self.taskPage.loadManager.gigaLoad(filters=filters)
 			self._log.debug('Loaded taskPage')
 
 		elif self.taskHistory and self.taskHistory.isVisible():

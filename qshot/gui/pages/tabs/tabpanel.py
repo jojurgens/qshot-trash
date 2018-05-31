@@ -219,7 +219,7 @@ class PagePanel(stateful2.StatefulSplitter):
 				'conditions': [['take_id', 'is', [d['id'] for d in data]]],
 				'operator': 'and'}}
 
-		self.content.loadManager.megaLoad(filters, clear=False,
+		self.content.loadManager.gigaLoad(filters, clear=False,
 		                                  caller='EntityTabWidget')
 		self.content.SUBTAB_PARENT_ENTITIES_HACK = data
 
