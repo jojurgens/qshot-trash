@@ -1,7 +1,7 @@
 import time
 
 from qshot import loggers2 as loggers2, Path
-from qshot.qt import QtCore, QtGui
+from qshot.qt import QtCore, QtGui, Qt
 from .. import config as qgridconfig
 from delegates_base import BaseDelegate
 THUMBCONF = qgridconfig.THUMBNAIL_CONFIG
@@ -13,6 +13,8 @@ _LOGNAME = 'qshot.qgrid2.delegates'
 _LOGNAME = loggers2.getLogName(__file__)
 LOADLOG = loggers2.getLogger(_LOGNAME+'.ThumbLoad')
 LOADLOG.setLevel(qgridconfig.LOGLEVELS['filmstrip'])
+
+_UGLY_OLD_LOAD = False
 
 
 def _getThumbnailPath(pathTemplate, thumbSize, globalGridOptions):
@@ -152,25 +154,19 @@ class ThumbnailBaseClass(BaseDelegate):
 			# Loads each thumbnail into a QImage, so that the image exists in memory,
 			# then emits a signal telling the delegate to create the thumbnail pixmap
 			self._pixmapThread = _PixmapThread(self)
-			self._pixmapThread.loadedPixmap.connect(lambda *x: self._onPixmapLoaded(*x))
-			self._pixmapThread.start()
-			self._loadedPixmaps = self._pixmapThread.LOADED
+			if _UGLY_OLD_LOAD:
+				self._pixmapThread.loadedPixmap.connect(lambda *x: self._uglyOldOnPixmapLoaded(*x))
+			else:
+				self._pixmapThread.loadedPixmap.connect(lambda *x: self._onPixmapLoaded(*x))
+				self._pixmapThread.start()
+				self._loadedPixmaps = self._pixmapThread.LOADED
 
-			# Emits a signal (several times) that tells the FilmStrip delegate to
-			# refresh once new thumbnails are loaded
-			self._pixmapRefreshThread = PixmapRefreshThread(self.parent())
-			view = self.parent()
-			viewName = view.objectName().split('/')[-1]
-			def refresh(timePassed):
-				# Force a refresh when thumbnails are ready
-				if view.isVisible():
-					LOADLOG.info('Emit layoutChanged ({:2f}) {}'.format(timePassed, viewName))
-					view.model().layoutChanged.emit()
-					QtGui.QApplication.processEvents()
-				else:
-					LOADLOG.nag2('View hidden: <%s>' % viewName)
-			self._pixmapRefreshThread.goBaby.connect(refresh)
-			self._pixmapRefreshThread.start()
+				# Emits a signal (several times) that tells the FilmStrip delegate to
+				# refresh once new thumbnails are loaded
+				self._pixmapRefreshThread = PixmapRefreshThread(self.parent())
+				#viewName = view.objectName().split('/')[-1]
+				self._pixmapRefreshThread.goBaby.connect(self.refresh)
+				self._pixmapRefreshThread.start()
 
 	def _onPixmapLoaded(self, pathTemplate, thumbOrigWidth, row, column):
 		view = self.parent()
@@ -185,3 +181,41 @@ class ThumbnailBaseClass(BaseDelegate):
 		self.parent().model().dataChanged.emit(index, index)
 		LOADLOG.nag('Reset RefreshThread timer')
 		self._pixmapRefreshThread.timePassed = time.time()
+
+	def refresh(self, timePassed):
+		# Force a refresh when thumbnails are ready
+		view = self.parent()
+		if view.isVisible():
+			#print('Emit layoutChanged ({:2f}) {}'.format(timePassed, viewName))
+			LOADLOG.info('Emit layoutChanged ({:2f}) {} - {} indexes'
+		                 .format(timePassed, view.objectName(), len(view.visibleIndexes())))
+			view.model().layoutChanged.emit()
+			QtGui.QApplication.processEvents()
+		else:
+			LOADLOG.nag2('View hidden: <%s>' % view.objectName())
+
+	if _UGLY_OLD_LOAD:
+		def _uglyOldOnPixmapLoaded(self, pathTemplate, thumbOrigWidth, row, column):
+			if '%' in pathTemplate:
+				self._loadedPixmaps2[(pathTemplate, thumbOrigWidth)] = (pathTemplate % thumbOrigWidth)
+			else:
+				self._loadedPixmaps2[(pathTemplate, thumbOrigWidth)] = pathTemplate
+			def dooba(index):
+				self.parent().model().layoutChanged.emit()
+
+			index = self.parent().model().index(row, column)
+
+			dooba(index)
+			if QtGui.QApplication.instance().mouseButtons() == Qt.LeftButton:
+				QtCore.QTimer.singleShot(250, lambda: dooba(index))
+				QtCore.QTimer.singleShot(500, lambda: dooba(index))
+				QtCore.QTimer.singleShot(1000, lambda: dooba(index))
+			else:
+				QtCore.QTimer.singleShot(500, lambda: dooba(index))
+				#QtCore.QTimer.singleShot(750, lambda: dooba(index))
+				QtCore.QTimer.singleShot(1000, lambda: dooba(index))
+				#QtCore.QTimer.singleShot(1250, lambda: dooba(index))
+				QtCore.QTimer.singleShot(1500, lambda: dooba(index))
+				QtCore.QTimer.singleShot(2000, lambda: dooba(index))
+				QtCore.QTimer.singleShot(3000, lambda: dooba(index))
+				QtCore.QTimer.singleShot(5000, lambda: dooba(index))
