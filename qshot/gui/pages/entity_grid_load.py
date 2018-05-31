@@ -10,9 +10,8 @@ import qshot.config as CONFIG
 import qshot.lib.helpers as h
 from _qshot_bootstrap import SPLASHSCREEN
 
-import qshot.loggers as loggers
+import qshot.loggers2 as loggers
 import qshot._timing as _timing
-_LOGNAME = loggers.get_logname(__file__)
 
 if _timing.OPTIONS['time_entity_grid_load']:
 	_PRINT_TIMING = _timing.OPTIONS['print_entity_grid_load']
@@ -27,7 +26,8 @@ SEPARATE_THUMBNAIL_LOAD = True
 SEPARATE_THUMBNAIL_DEBUG = False
 
 class GridLoader(object):
-	_loadlog = loggers.LOADLOG
+	_loadlog = loggers.getLogger('qshot.loading.LOADING')
+	_loadtime = loggers.getLogger('qshot.loading.LOADTIME')
 
 	def __init__(self, grid, APPX, project):
 		self.daddyGrid = grid
@@ -36,6 +36,7 @@ class GridLoader(object):
 
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'GridLoader', False) # make restartable?
 		self.project = project
+		self._logHack = _Logging(self.pageType)
 		isinstance(self.appx, qshot.application.QshotApp)
 
 
@@ -133,8 +134,6 @@ class GridLoader(object):
 	def _loadProgressively(self, entity_type, filters,
 	                       emit_selection_changed=False, caller=''):
 		self._loadlog.info('_loadProgressively %s (caller: %s)' % (entity_type, caller))
-		if _PRINT_TIMING:
-			print("\n_loadProgressively('%s', filters)" % entity_type)
 		TITS = _TIMING() if _TIMING else None
 
 		import qshot.reader2 as read # lazy import - but why?
@@ -148,7 +147,11 @@ class GridLoader(object):
 		                                                  % self.pageType))
 		entity_list = extract_entitylist(entity_list_obj)
 
-		_print_timing_3838(entity_list_obj, entity_type, self, entity_list, TITS, tm)
+		x = self._logHack.loadProgressively(entity_list_obj, entity_type,
+		                                entity_list, TITS, tm)
+
+		for level, msg in x:
+			record = self._loadlog.warn(msg)#, frame=-2)
 
 		if not entity_list:
 			self.DADDY.page.clear()
@@ -197,8 +200,8 @@ class GridLoader(object):
 		self.fillGrid(entity_list, caller='PageGrid._loadProgressively',
 		              emit_selection_changed=emit_selection_changed)
 
-		print '[TIMING]: fillGrid %i rows: %s #28938-c'\
-		      % (len(entity_list), round(time.time()-tm, 3))
+		self._loadlog.info('[TIMING]: _loadProgressively > fillGrid %i rows: %s sec'\
+		                   % (len(entity_list), round(time.time()-tm, 3)))
 
 		self.repaint()
 
@@ -282,7 +285,7 @@ class GridLoader(object):
 			tm = time.time()
 			result = read._fetch_linked_tasks(entity_type, entity_list,
 			                                  caller='_loadTasks2')
-			print 'GET TASK SHIT: {0:.2f} sec'.format(time.time()-tm)
+			self._loadtime.debug('GET TASK SHIT: {0:.2f} sec'.format(time.time()-tm))
 			for e in entity_list:
 				if qshot.QGRID_ENTITY:
 					e.set_relationship_attr('tasks', tasks.get(e['id']), [])
@@ -335,7 +338,7 @@ class GridLoader(object):
 			versions = dict((v['shot_id'],v) for v in loaded_versions.values())
 
 			if SEPARATE_THUMBNAIL_DEBUG:
-				print 'VERSION DATA      ', round(time.time()-tm, 3)
+				self._loadtime.notice('SEPARATE_THUMBNAIL_DEBUG - VERSION DATA %s' % round(time.time()-tm, 3))
 				tm = time.time()
 
 				# load the data again, the old way
@@ -345,8 +348,8 @@ class GridLoader(object):
 				                                            inject_thumbnail = False,
 				                                            columns = columns,
 				                                            caller = '_loadVersions')
-				print 'VERSION OLD STYLE ', round(time.time()-tm, 3)
-				print '-'*50
+				self._loadtime.notice('SEPARATE_THUMBNAIL_DEBUG - VERSION OLD STYLE %s'
+				                      % round(time.time()-tm, 3))
 
 		else:
 			if strategy=='thumbnails':
@@ -365,7 +368,7 @@ class GridLoader(object):
 			                                            caller = '_loadVersions')
 
 			if strategy=='thumbnails' and SEPARATE_THUMBNAIL_DEBUG:
-				print 'VERSION THUMBNAILS', round(time.time()-tm, 3)
+				self._loadtime.notice('VERSION THUMBNAILS %s' %round(time.time()-tm, 3))
 
 		# Add project and path info
 		tm = time.time()
@@ -745,33 +748,7 @@ class GridLoader(object):
 	def repaint(self):
 		self.daddyGrid.view3().repaint()
 
-
-##	def _printTiming(self, text, tm, bugfix='', time_build=None, time_load=None):
-##		if bugfix:
-##			bugfix
-##		time_passed = round(time.time()-tm,3)
-##		if time_build is not None:
-##			time_build += time_passed
-##		if time_load is not None:
-##			time_load += time_passed
-##
-##		timed1 = '{0:>5}'.format(round(time.time()-tm,3))
-##		timed2 = '{0:>5}'.format(round(time.time() - CONFIG.debug['load_time_total'],3))
-##		#self._log.info('%s / %s - %s' % (timed1, timed2, text))
-##		message = self.pageType+' load - time this/total:  %s / %s - %s' % (timed1, timed2, text)
-##		if _PRINT_TIMING:
-##			print message
-##		loggers.TIMING_LOAD.append(message)
-##
-##		if time_build:
-##			return time.time(), time_build, message
-##		elif time_load:
-##			return time.time(), time_load, message
-##		else:
-##			return time.time(), 0, message
-
-
-# ==============================================================================
+# =============================================================================
 
 def _stupid_load_debug(kwargs, filters):
 	if 'inject' in kwargs:
@@ -830,20 +807,6 @@ def _print_timing_9281(self, entity_list2):
 		                   % (len(entity_list2), self.pageType.lower()), time_load=True)
 		self._loadlog.debug(msg)
 
-
-def _print_timing_3838(entity_list_obj, entity_type, self, entity_list, TITS, tm):
-	if _TIMING:
-		print 'EntityList - execute: {0:.2f}, init ents: {1:.2f}'\
-		      .format(entity_list_obj._timing['execute']['execute'],
-		              entity_list_obj._timing['init entities'])
-		TITS.prnt('bgLoad 1', self.pageType,
-		          '*_loadProgressively-1: %i %sss' % (len(entity_list),entity_type.lower()),
-		          time_load=True)
-		self._loadlog.debug(TITS.message)
-	elif time.time()-tm > 0.5:
-		print '[TIMING]: _loadProgressively db request: %s #393hr9' % round(time.time()-tm, 3)
-
-
 def _print_timing_3145(self, entity_list2):
 	if self._TIMING:
 		msg = self._TIMING.prnt('load 2', self.pageType, 'PageGrid.load: loaded %i %ss'
@@ -884,6 +847,45 @@ def _print_timing_9312(versions, self, TITS):
 		TITS.prnt('bgLoad versions', self.pageType, 'fetch %i versions' \
 		          % len(versions), time_load=True)
 		self._loadlog.debug(TITS.message)
+
+
+class _Logging:
+	"""
+	Moving functionality for timing logging to here. Only implemented one
+	method, but works fine, so let's do it properly when we have the time."""
+	log = loggers.getLogger('qshot.loading.LOADTIME')
+
+	def __init__(self, pageType):
+		self.pageType = pageType
+
+	def loadProgressively(self, entity_list_obj, entity_type, entity_list, TITS, tm):
+		messages = []
+		if _TIMING:
+			messages.append([loggers.DEBUG,
+			                 ('EntityList - execute: {0:.2f}, init ents: {1:.2f}'
+			                  .format(entity_list_obj._timing['execute']['execute'],
+			                          entity_list_obj._timing['init entities']))])
+
+			messages.append([loggers.DEBUG,
+				TITS.prnt('bgLoad 1', self.pageType,
+				          '*_loadProgressively-1: %i %sss' % (len(entity_list),entity_type.lower()),
+				          time_load=True)])
+
+		time_passed = time.time()-tm
+		if time_passed > 1.5:
+			if time_passed > 5:
+				level = loggers.WARN
+			elif time_passed > 3:
+				level = loggers.NOTICE
+			else:
+				level = loggers.INFO
+			messages.append([level,
+				'[TIMING]: Slow Load - _loadProgressively db request: %s #393hr9' % round(time.time()-tm, 3)])
+
+		for level, msg in messages:
+			record = self.log._log(level, msg, None)#, frame=-2)
+		return messages
+
 
 
 

@@ -16,7 +16,7 @@ OPTIONS = {
     'tx_qgrid.data-print_every':  10000,
 
     # Renamed timing options. The following haven't been implemented yet
-    'time_entity_grid_load':      False,
+    'time_entity_grid_load':      True,
     'print_entity_grid_load':     False,
     'time_task_sidebar':          False,
     'FilmStripDelegate-newTiming': False,
@@ -249,7 +249,6 @@ class _EntityPage_load_TM(object):
 
 	def prnt(self, what, page_type, text, bugfix='',
 		     time_build=None, time_load=None):
-
 		if bugfix:
 			raise Exception('BUGFIX %s'%bugfix)
 		args = locals().copy()
