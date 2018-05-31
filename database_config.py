@@ -99,9 +99,9 @@ else:
 ## 	db_name = 'qshot4_2018-04-24' # ok
 ##	db_name = 'qshot4_2018-05-01' # ok
 ##	db_name = 'qshot4_2018-05-08' # ok
-##  db_name = 'qshot4_2018-04-66' # test hoho
-##	db_name = 'qshot4_2018-05-15' # test hoho
-
+##	db_name = 'qshot4_2018-04-66' # test hoho
+##	db_name = 'qshot4_2018-05-22'
+##	db_name = 'qshot4_2018-05-29'
 
 	mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'
 		         '@%(mysql_hostname)s:%(mysql_port)s/%(db_name)s') % locals()

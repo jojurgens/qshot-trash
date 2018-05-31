@@ -14,10 +14,10 @@ class NukeActions(QtCore.QObject):
 	signal_command = QtCore.pyqtSignal(str, object)
 	# dbconfig
 	_nukeVersions_sm = [(9,False, False), (9,True,False), (9,False,True),
-	                '',
-	                (10,False, False), (10,True,False), (10,False,True),
-	                '',
-	                (11,False, False), (11,True,False), (11,False,True)]
+	                    '',
+	                    (10,False, False), (10,True,False), (10,False,True),
+	                    '',
+	                    (11,False, False), (11,True,False), (11,False,True)]
 
 	_nukeVersions = [
 	                (11,False, False), (11,True,False), (11,False,True),
@@ -110,9 +110,9 @@ class NukeActions(QtCore.QObject):
 		self._makeNukeAction(self.menu, 'comp', icon,
 		                     self.comp_files, self.nukeVersions())
 		self.menu.addSeparator()
-		self._makeNukeAction(self.menu, 'comp', icon,
-		                     self.comp_files, self.nukeVersions(),
-		                     beta = True)
+		##self._makeNukeAction(self.menu, 'comp', icon,
+		##                     self.comp_files, self.nukeVersions(),
+		##                     beta = True)
 
 
 	def _sm_createOrLaunchCompActions(self):
@@ -222,6 +222,8 @@ class NukeActions(QtCore.QObject):
 
 
 	def _makeNukeAction(self, parentMenu, step, icon, files, nuke_versions, beta=False):
+		# if beta is True, launches with arg 'NukeX 11-beta'. This must be enabled in LaundherConfig
+		# We'll keep it for a while in case we need it.
 		for v in nuke_versions:
 			if not v:
 				parentMenu.addSeparator()
@@ -239,7 +241,7 @@ class NukeActions(QtCore.QObject):
 				        'files': files,
 				        'filepath': files[-1] if files else [],
 				        'assist': v[2],
-				        'beta': beta
+				        #'beta': beta
 				}
 				if args['assist']:
 					label = 'Nuke {nuke_version} Assist'.format(**args)

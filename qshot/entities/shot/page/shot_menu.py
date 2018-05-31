@@ -59,7 +59,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		stopMotion = self.first.sourcedata['project'].get('technique').lower()=='stop motion'
 		if stopMotion:
 			self.addSeparator()
-			#shot_actions._create_xsheets_action(self)
+				#shot_actions._create_xsheets_action(self)
 			shot_actions._create_take_action(self)
 
 		self.addSeparator()
