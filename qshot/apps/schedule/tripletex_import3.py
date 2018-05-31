@@ -123,6 +123,9 @@ import qshot.config_tasks as config_tasks
 import _tripletex_import_repr as tx_repr
 from qshot.lib.debug import wing
 import qshot.entities.project as projectconfig
+TRIPROW_REFACTOR = True
+if TRIPROW_REFACTOR:
+	import tripletex_import_tripleRowCleanup
 
 print 'Qshot', qshot.__version__
 print __file__
@@ -193,6 +196,12 @@ class TruckerTexas(object):
 
 	def read(self):
 		self._rows = self._read_csv()
+		##for trow in self._rows:
+		##	if trow['aktivitet navn'] not in ('PRODUSENT','PRE-PROD: STORYBOARD/ANIMATIC',
+		##	                                  'PRE-PROD: PROSJEKTLEDER/LINE PRODUCER','ASSET SUPERVISOR','PRODUSENT'):
+		##		data = dict((k, trow[k]) for k in ('aktivitet nummer','ansattnummer','dato','aktivitet navn','ansatt','kommentar','timer'))
+		##		print data,','
+
 		# Get database records for all users with employee_id set
 		self._users = _get_users()
 
@@ -849,6 +858,9 @@ class TripleRow(sdict):
 				data_updates[k] = float(v.replace(',','.'))
 		data.update(data_updates)
 		del(data_updates)
+
+if TRIPROW_REFACTOR:
+	TripleRow = tripletex_import_tripleRowCleanup.TripleRowClean
 
 class _IgnoredTripleRow(sdict):
 	def __repr__(self):

@@ -48,7 +48,7 @@ def main(projectname, csv_path, entity_types=None, **kwargs):
 if __name__=='__main__':
 	import time
 	if os.getenv("USERNAME") == 'jo':
-		main('sabeltann', '%s/tripletex_%s.csv' % (trip.CSV_DIR, 'sabeltann'))
+		main('sabeltann', '%s/tripletex_test_%s.csv' % (trip.CSV_DIR, 'sabeltann'))
 	else:
 		try:
 			main2('sabeltann', '%s/tripletex_%s.csv' % (trip.CSV_DIR, 'sabeltann'))
