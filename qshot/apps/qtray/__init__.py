@@ -1,1 +1,2 @@
-from qshot import __version__
+##from qshot import __version__
+__version__ = '3.0-beta37'

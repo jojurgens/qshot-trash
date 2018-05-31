@@ -2,7 +2,7 @@ import os, sys, time
 opd = os.path.dirname
 #print sys.argv
 
-ROOT = opd(opd(opd(__file__)))+'\\'
+ROOT = opd(opd(__file__))+'\\'
 BETA = 'C:\\qvisten_pipeline\\qshot_testing\\qshot-3\\'
 
 COMMANDS = {
@@ -15,8 +15,8 @@ COMMANDS = {
     #'config':  BETA + r"qshot_config.pyw",
     #'status':  ROOT + r"qshot\apps\task_status.pyw",
     #'bug':     ROOT + r"qshot\apps\bug_report\bug_report.py",
-    'log':     ROOT + r"external\logview\logview3.pyw",
-    'launcher':ROOT + r"qshot\apps\qtray\launcher.pyw",
+    'log':     ROOT + r"\external\logview\logview3.pyw",
+    'launcher':ROOT + r"\qshot\apps\qtray\launcher.pyw",
     'launch':  ROOT + r"qshot\apps\qtray\launcher.pyw",
     'qtray':   ROOT + r"qshot\apps\qtray\qtray.pyw",
     'status':  r'c:\qvisten_pipeline\qshot_testing\qshot-2.7\qshot\apps\taskstatus\taskstatus.pyw',
@@ -124,6 +124,8 @@ def main():
 	elif arg =='killpython':
 		os.system("taskkill /im pythonw.exe /f")
 		os.system("taskkill /im python.exe /f")
+		time.sleep(0.5)
+		os.system("qshot qtray")
 	elif arg =='killgit':
 		os.system("taskkill /im tortoisegitproc.exe /f")
 	elif arg == 'killexplorer':

@@ -5,7 +5,7 @@ import qshot.qt.qthelpers as qth
 import qshot.programs.dragon.paths as take_paths
 import qshot.icons2 as qicons
 from qshot import Path
-import qshot.apps.qtray.launcher as launcher
+import qshot.apps.qtray.launcher_config as launcher_config
 
 
 class NukeActions(QtCore.QObject):
@@ -304,7 +304,10 @@ def launch_nukefile(filepath, nuke_version=9, nukeX=False, assist=False, **swall
 	if assist:
 		nuke_version = '%s Assist' % nuke_version
 	what = 'Nuke%s %s' % (nukeX, nuke_version)
-	batfile = launcher.PROGRAMS['nuke'][what]['execute']
+	if what.endswith('11'):
+		# Cheap hack to preserve backwards compatibility on Solan3
+		what += ' (Old qscripts)'
+	batfile = launcher_config.PROGRAMS['nuke'][what]['execute']
 
 	cmd = r'%s "%s"' % (batfile, filepath)
 	print cmd

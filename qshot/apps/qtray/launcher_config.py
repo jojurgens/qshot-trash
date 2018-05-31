@@ -27,6 +27,8 @@ PROGRAMS  = {
                       '-',
                       'Nuke 10 Studio', 'Nuke 10 HieroPlayer',
                       '-',
+                      'Nuke 11 (Old qscripts)', 'NukeX 11 (Old qscripts)',
+                      '-',
                       'Nuke 11', 'NukeX 11', 'NukeX 11 Assist',
                       'Nuke 11 (no scripts/plugins)',
                       '-',
@@ -71,22 +73,26 @@ PROGRAMS  = {
             'execute': NUKE_BAT + ' nuke10 --safe -V'},
 
 
-
-        'Nuke 11':  {
+        'Nuke 11 (Old qscripts)':  {
             'icon': qicons.logos.nuke7,
             'execute': NUKE_BAT + ' nuke11'},
 
-        'NukeX 11': {
+        'NukeX 11 (Old qscripts)': {
             'icon': qicons.logos.nukeX7,
             'execute': NUKE_BAT + ' nuke11 --nukex'},
+
+        'Nuke 11':  {
+            'icon': qicons.logos.nuke7,
+            'execute': NUKE_BAT_BETA + ' nuke11'},
+
+        'NukeX 11': {
+            'icon': qicons.logos.nukeX7,
+            'execute': NUKE_BAT_BETA + ' nuke11 --nukex'},
 
         'NukeX 11 Assist': {
             'buttonLabel': 'Assist 11',
             'icon': qicons.logos.nuke7,
-            'execute': NUKE_BAT + ' nuke11 --nukeassist'},
-
-
-
+            'execute': NUKE_BAT_BETA + ' nuke11 --nukeassist'},
 
         'Nuke 11-beta':  {
             'icon': qicons.logos.nuke7,
@@ -105,7 +111,7 @@ PROGRAMS  = {
             'buttonLabel': 'N Default',
             'icon': qicons.logos.nuke9grey,
             'execute': NUKE_BAT + ' nuke11 --safe -V'},
-        
+
         'Nuke Studio': {
             'buttonLabel': 'N Studio',
             'icon': qicons.logos.nukeStudio,
@@ -114,7 +120,7 @@ PROGRAMS  = {
             'buttonLabel': 'Hiero Pl',
             'icon': qicons.logos.hiero,
             'execute': NUKE_BAT_BETA + ' nuke11 --player'},
-        
+
         'Nuke 10 Studio': {
             'buttonLabel': 'N Studio',
             'icon': qicons.logos.nukeStudio,
@@ -171,6 +177,8 @@ PROGRAMS  = {
                           'https://sites.google.com/a/qvisten.no/kutoppen-wiki/home?pli=1'],
         'Elias Wiki': [qicons.qvisten.elias,
                        'https://sites.google.com/a/qvisten.no/elias-wiki/'],
+        'Sabeltann Wiki': [qicons.qvisten.kutoppen,
+                  'https://sites.google.com/a/qvisten.no/sabeltann-wiki/'],
         'Rv Docs': [qicons.apps.rv,
                     'http://www.tweaksoftware.com/static/documentation/rv/current/html/rv_manual.html'],
         'Qube Docs': [qicons.apps.qube,
