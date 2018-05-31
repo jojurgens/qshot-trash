@@ -29,13 +29,17 @@ class GridLoader(object):
 	_loadlog = loggers.getLogger('qshot.loading.LOADING')
 	_loadtime = loggers.getLogger('qshot.loading.LOADTIME')
 
-	def __init__(self, grid, APPX, project):
+	def __init__(self, grid, APPX, project, parent, pageType, DADDY):
 		self.daddyGrid = grid
 		import entity_grid
 		isinstance(grid, entity_grid.PageGrid)
 
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'GridLoader', False) # make restartable?
 		self.project = project
+		self.parent = parent
+		self.pageType = pageType
+		self.DADDY = DADDY
+		self._current_filters = qshot.NO_VALUE
 		self._logHack = _Logging(self.pageType)
 		isinstance(self.appx, qshot.application.QshotApp)
 
@@ -232,13 +236,13 @@ class GridLoader(object):
 
 		_print_timing_5621(TITS, entity_type)
 
-		if entity_type=='Shot' and self.projectname != 'knutsen': # dbconfig
+		if entity_type=='Shot' and self.project.code != 'knutsen': # dbconfig
 			assets = read.shot_fetch_assets(entity_list, self.injectAssets_callback)
 
 		if entity_type=='Asset' \
-		   and self.projectname in ('elias','solan','solan1','solan2','solan3',
+		   and self.project.code in ('elias','solan','solan1','solan2','solan3',
 		                            'knutsen','odd','sabeltann','hakkebakke'): # dbconfig
-			assets = read.asset_fetch_shotcount(self.projectname, entity_list,
+			assets = read.asset_fetch_shotcount(self.project.code, entity_list,
 			                                    self._injectShotCount_callback)
 
 

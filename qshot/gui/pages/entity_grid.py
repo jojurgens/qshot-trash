@@ -68,16 +68,8 @@ class PageGrid(qgrid_controller.Controller):
 		self._subtabNameHack = subtabNameHack
 		self._logName = logName
 
-		self.LOADER = entity_grid_load.GridLoader(self, APPX, project)
-		self.LOADER.parent = self
-		self.LOADER.pageType = self.page_type
-		self.LOADER.projectname = self.projectname
-		self.LOADER._current_filters = qshot.NO_VALUE
-		self.LOADER.DADDY = DADDY
-
-##	def _buildGrid(self, columnConfig=None):
-##		tm = time.time()
-##		self._log.debug('Start adding Qgrid to %s' % getattr(self._DADDY, '_NAME', str(self._DADDY)))
+		self.LOADER = entity_grid_load.GridLoader(self, APPX, project, parent=self,
+		                                          pageType=self.page_type, DADDY=DADDY)
 
 		if not columnConfig:
 			if 'columns' in self.modules and callable(self.modules['columns']):
