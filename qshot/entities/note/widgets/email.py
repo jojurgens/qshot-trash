@@ -33,8 +33,8 @@ class EmailForm(QtGui.QWidget):
 		self.show()
 		self.setEnabled(True)
 
-		from qshot.api._base import resolve_one_entity
-		note = resolve_one_entity('Note', self.currentNoteId())
+		from qshot.api._base import resolve_one
+		note = resolve_one('Note', self.currentNoteId())
 		recipients = {}
 		for t in note.tasks:
 			recipients.update(dict((usr.id,usr) for usr in t.users))

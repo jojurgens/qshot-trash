@@ -187,8 +187,8 @@ class NoteApplication(qshot.core.Application):
 			for k in ('code','id','projectname','project'):
 				entity[k]
 		except:
-			from qshot.api._base import resolve_one_entity
-			entity = resolve_one_entity(entity['entity_type'], entity)
+			from qshot.api._base import resolve_one
+			entity = resolve_one(entity['entity_type'], entity)
 			entity = entity.extract()
 		"""
 		# Quick hack. ID, HASH and STR are set in  a lot of different places.
@@ -198,7 +198,7 @@ class NoteApplication(qshot.core.Application):
 				 'id': entity.get('id'),
 				 'projectname': entity.get('projectname'),
 				 'type': entity.get('entity_type')}
-			entity['_STR'] = '<{type} {projectname}/{code}>'.format(**x)
+			entity['_STR'] = u'<{type} {projectname}/{code}>'.format(**x)
 		self._log.info(u'App set_context: %s' % entity['_STR'])
 
         # ---------------------------------------------------------------------

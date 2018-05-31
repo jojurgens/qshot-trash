@@ -1086,6 +1086,23 @@ class Api(object):
 		kwargs['_secret_arg'] = '3jkedjeie'
 		return self._api.find_one(*args, **kwargs)
 
+	def set_task_value(self, link_type, link_id, step, **kwargs):
+		from qshot.sql.model import Task
+		link_column = getattr(Task, link_type.lower()+'_id')
+		tasks = Task.find(link_column==link_id, Task.step==step)
+		if not tasks:
+			import qshot.api.task as api_task
+			task = api_task.create({'entity_type': link_type, 'id': link_id},
+			                       step = step, **kwargs)
+			return [task]
+		else:
+			for t in tasks:
+				for k,v in kwargs.items():
+					print('set_task_value', t,k,v)
+					setattr(t, k, v)
+			tasks[0].commit()
+			return tasks
+
 ##	def execute_query(self, *args, **kwargs):
 ##		import qshot.sql.helpers as sqh
 ##		kwargs['_secret_arg'] = '3jkedjeie'

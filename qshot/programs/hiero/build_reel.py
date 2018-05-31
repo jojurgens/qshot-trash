@@ -1,18 +1,3 @@
-"""
-import sys
-sys.path.append(r'C:\qvisten_pipeline\qshot-dev')
-import qshot.programs.hiero._hiero_scripteditor_run
-import qshot.programs.hiero.build_reel as build_reel
-
-import qshot.apps.conform.load_edl as load_edl
-cutlist = load_edl.load('x')
-
-build_reel.build_reel('x1', cutlist)
-
-import copy
-cutlist2 = copy.deepcopy(cutlist)
-build_reel.build_reel('x2', cutlist2)
-"""
 # 2018
 """
 import init
@@ -24,14 +9,13 @@ import qshot.projects.solan3.solan3_build_hiero as solan
 import qshot.programs.hiero.build_reel as hbuild
 reload(solan), reload(hbuild)
 
-edl = (r"G:\solan3\offline\MIF_feature\fromPremiere\EDL"
-       r"\2018-05-15_MIF_mainEdit_v086_comp_trk1.edl")
+edl = (r"G:\solan3\offline\MIF_feature\fromPremiere\EDL\2018-05-23_MIF_mainEdit_v087.01_comp_trk1.edl")
 cutlist = solan.CutList(edl, seqname='q001.0')
+""
 
 import qshot.programs.hiero.build_reel as hbuild
-for i in range(10):
-    reload(hbuild)
-    hbuild.build_reel(cutlist)
+reload(hbuild)
+hbuild.build_reel(cutlist)
 """
 import time
 import copy
@@ -49,11 +33,12 @@ LOG = _loggers.getLogger('qshot.HIERO')
 _loggers.setLevel(_loggers.NAG2)
 if not LOG.handlers:
 	_loggers.addSocketHandler(LOG)
+_loggers.addStdoutHandler(LOG)
 
 CLIPS = hhiero.CLIPS
 PRINT_CODE = False
 
-def build_reel(cutlist, project=None, sequence=None, proxy=True, comp_only=False, steps=None):
+def build_reel(cutlist, project=None, sequence=None, proxy=False, comp_only=False, steps=None):
 	LOG.notice('build_reel (%i cuts)' % len(cutlist.cuts))
 	ERRORS = []
 	tm = time.time()
@@ -172,8 +157,8 @@ def createClip(cut, footage, subBin, tracks, prent, ERRORS=None):
 	trackItem.setTimelineIn(cut['edit_in'])
 	LOG.debug("%s.setTimelineIn(%s)" % (trackItem, cut['edit_in']))
 	LOG.debug("%s.setTimelineOut(%s)" % (trackItem, cut['edit_out']))
-	#print "%s.setSourceIn(%s)" % (trackItem, cut['edit_source_in'])
-	#print "%s.setSourceOut(%s)" % (trackItem, cut['edit_source_out'])
+	#print "%s.setSourceIn(%s)" % (trackItem, cut['source_in_fr'])
+	#print "%s.setSourceOut(%s)" % (trackItem, cut['source_out_fr'])
 
 
 ##	if 'anim' in footage:
@@ -183,29 +168,29 @@ def createClip(cut, footage, subBin, tracks, prent, ERRORS=None):
 ##			print "trackItem.setSourceIn(%s)" % cut['qshot_in']
 ##			print "trackItem.setSourceOut(%s" % cut['qshot_out']
 ##	else:
-	if cut['edit_source_in'] and cut['edit_source_out']:
-		trackItem.setSourceIn(cut['edit_source_in'])
-		trackItem.setSourceOut(cut['edit_source_out'])
-		LOG.debug("%s.setSourceIn(%s)" % (trackItem, cut['edit_source_in']))
-		LOG.debug("%s.setSourceOut(%s)" % (trackItem, cut['edit_source_out']))
+	if cut['source_in_fr'] is not None and cut['source_out_fr'] is not None:
+		trackItem.setSourceIn(cut['source_in_fr'])
+		trackItem.setSourceOut(cut['source_out_fr'])
+		LOG.debug("%s.setSourceIn(%s)" % (trackItem, cut['source_in_fr']))
+		LOG.debug("%s.setSourceOut(%s)" % (trackItem, cut['source_out_fr']))
 	else:
-		LOG.warn('Missing edit_source_in on cut <%s>' % cut)
+		LOG.warn('Missing source_in_fr on cut <%s>' % cut)
 
 	track.addTrackItem(trackItem)
 	LOG.debug("%s.addTrackItem(%s)\n" % (track, trackItem))
 
 ##	cut['edit_length'] = cut['edit_out'] - cut['edit_in']
-##	if cut['edit_source_in'] and cut['edit_source_out']:
-##		cut['edit_source_length'] = cut['edit_source_out'] - cut['edit_source_in']
+##	if cut['source_in_fr'] and cut['source_out_fr']:
+##		cut['edit_source_length'] = cut['source_out_fr'] - cut['source_in_fr']
 ##	else:
-##		cut['edit_source_in'] = -1
-##		cut['edit_source_out'] = -1
+##		cut['source_in_fr'] = -1
+##		cut['source_out_fr'] = -1
 ##		cut['edit_source_length'] = None
 ##
 ##	print """
 ##{shotname}
 ##edit in/out:   {edit_in:>6} - {edit_out:>6}  - length: {edit_length}
-##source in/out: {edit_source_in:>6} - {edit_source_out:>6}  - length: {edit_source_length}""".format(**cut.__dict__)
+##source in/out: {source_in_fr:>6} - {source_out_fr:>6}  - length: {edit_source_length}""".format(**cut.__dict__)
 
 	return mediaSource, clip, trackItem
 
@@ -230,8 +215,8 @@ def createClip(cut, footage, subBin, tracks, prent, ERRORS=None):
 ##		trackItem.setSource(clip)
 ##		trackItem.setTimelineIn(cut['edit_in'])
 ##		trackItem.setTimelineOut(cut['edit_out'])
-##		trackItem.setSourceIn(cut['edit_source_in'])
-##		trackItem.setSourceOut(cut['edit_source_out'])
+##		trackItem.setSourceIn(cut['source_in_fr'])
+##		trackItem.setSourceOut(cut['source_out_fr'])
 ##
 ##		CLIPS[footage] = [mediaSource, clip, trackItem]
 ##

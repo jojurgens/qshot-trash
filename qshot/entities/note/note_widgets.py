@@ -18,7 +18,7 @@ import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
 import qshot.config_tasks as config_tasks
 import qshot.entities.note as note_init
-from qshot.entities.note.page.note_cell import _ICONS2
+import qshot.entities.note.page.note_delegates as note_delegates
 DROP_FILETYPES=('jpg jpeg png gif tga tif tiff exr dpx cr2').split(' ') # move to central config
 
 from qshot.loggers import get_logname, register_logger
@@ -249,7 +249,6 @@ class StepStatusTypeButtons(QtGui.QWidget):
 
 	def refreshMenus(self, note):
 		self._log.debug('')
-		import qshot.entities.note.page.note_cell as note_cell
 		stylesheet = """QPushButton::menu-indicator {
 							subcontrol-origin: padding;
 							subcontrol-position: right center;
@@ -263,7 +262,7 @@ class StepStatusTypeButtons(QtGui.QWidget):
 
 		if note:
 			# FIXME: Type and
-			icon_type = note_cell._ICONS['type'].get(note['type'])
+			icon_type = note_delegates._ICONS['type'].get(note['type'])
 			icon_status = dict((x.code, x.icon.QIcon)
 		                       for x in config_tasks.get_statuses('Note', ''))
 			icon_status = icon_status.get(note['status'])
@@ -340,7 +339,7 @@ class ButtonMenu(QtGui.QMenu):
 			data = config_tasks.get_statuses('Note', '')
 			self.values = [(x.code, x.name, x.icon.QIcon) for x in data]
 		elif what=='type':
-			self.values = _ICONS2['type']
+			self.values = note_delegates._ICONS2['type']
 		else:
 			raise qshot.ArgumentError(what)
 

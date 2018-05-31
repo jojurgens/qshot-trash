@@ -9,9 +9,7 @@ import imp
 x = os.path.dirname(__file__)
 while os.path.basename(x) != 'qshot':
 	x = os.path.dirname(x)
-startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-startup.startup()
-del(imp, startup)
+imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
@@ -30,42 +28,6 @@ _log = _loggers.register_logger(_LOGNAME).debug
 ADRESSBAR = False
 
 
-##class PathCompleterLineEdit(QtGui.QLineEdit):
-##	def __init__(self, parent):
-##		super(PathCompleterLineEdit, self).__init__(parent)
-##		self.dirModel = dirModel = QtGui.QFileSystemModel()
-##		dirModel.setRootPath(QtCore.QDir.currentPath())
-##		dirModel.setFilter(QtCore.QDir.AllDirs | QtCore.QDir.NoDotAndDotDot | QtCore.QDir.Files)
-##		dirModel.setNameFilterDisables(0)
-##		self.completer = completer = QtGui.QCompleter(dirModel,self)
-##		completer.setModel(dirModel)
-##		#print dir(completer)
-##		completer.setCaseSensitivity(QtCore.Qt.CaseInsensitive)
-##		self.setCompleter(completer)
-##
-##	def setText(self, path):
-##		index = self.dirModel.setRootPath(path)
-##		super(PathCompleterLineEdit, self).setText(path)
-##		self.completer.popup().setRootIndex(index)
-##		#self.dirModel.setRootPath(path)
-PathCompleterLineEdit = QtGui.QLineEdit
-
-
-
-class Svn(object):
-	_client = None
-
-	@property
-	def client(self):
-		if not self._client:
-			import qshot.programs.subversion.svn as svn
-			self._client = svn.Client()
-		return self._client
-
-	def get_log(limit):
-		import qsvn.svnLog as log
-		log
-
 class AdressBar(QtGui.QToolBar):
 	_info, _debug, _debug2, _debug3 = \
 	    _loggers._make_sidebar_loggers('_EXPLORER')
@@ -83,7 +45,7 @@ class AdressBar(QtGui.QToolBar):
 
 		self._setup_navigation_actions()
 
-		self.adress_field = PathCompleterLineEdit(self)
+		self.adress_field = QtGui.QLineEdit(self)
 		self.adress_field.setMinimumWidth(180)
 		if CONFIG.IS_DEV:
 			self.setToolTip('fd489')
@@ -234,9 +196,8 @@ class ExplorerWidget(QtGui.QWidget):
 		self.spacer.setObjectName(self.NAME+'/spacer')
 		self.spacer.setSizePolicy(QtGui.QSizePolicy.Fixed,
 		                          QtGui.QSizePolicy.Expanding)
-		vlayout.addWidget(self.spacer)
 
-		self.tab_fileinfo = fileinfo_widget.FileInfoWidget(self, self.parent().appx)
+		self.tab_fileinfo = fileinfo_widget.FileInfoWidget(self, self.appx)
 		self.sub_panel = None
 		self.tab_debug = None
 		splitter.addWidget(self.treewidget)
@@ -521,7 +482,7 @@ class ToolBar(QtGui.QToolBar):
 			self.addAction(self.open_folder_action)
 
 
-		self.adress_field = PathCompleterLineEdit(self)
+		self.adress_field = QtGui.QLineEdit(self)
 		if ADRESSBAR:
 			self.adress_field.hide()
 		else:
@@ -841,37 +802,6 @@ def _override_create_file_manage_actions(self, fnames, actions=None):
 				                       triggered = lambda *x: load_in_maya('launch', fnames))
 		actions.extend([maya_open, maya_reference, maya_launch])
 	actions += [None]
-
-##	# SCM support is quite limited for now, so we are enabling the SCM
-##	# related actions only when a single file/folder is selected:
-##	dirname = fnames[0] if ex.osp.isdir(fnames[0]) else ex.osp.dirname(fnames[0])
-##	if len(fnames) == 1 and ex.scm.is_scm_repository(dirname):
-##		if 'maya' not in sys.executable.lower():
-##			try:
-##				svn = Svn()
-##				is_svn = svn.client.is_svn(fnames[0])
-##
-##				is_added = svn.client.is_added(fnames[0])
-##				commit = ex.create_action(self, "Svn Commit",
-##					                      icon=qicons.subversion.comitted12.getQIcon(),
-##					                      enabled = is_svn,
-##					                      triggered=lambda f=fnames[0]: tortoise_svn('commit', f))
-##
-##				add = ex.create_action(self, "Svn Add",
-##					                   icon=qicons.subversion.added12.getQIcon(),
-##					                   enabled = not is_svn,
-##					                   triggered=lambda f=fnames[0]: tortoise_svn('add', f))
-##
-##				log = ex.create_action(self, "Svn - Show Log",
-##					                   icon=qicons.subversion.log.getQIcon(),
-##					                   enabled = is_svn,
-##					                   triggered=lambda f=fnames[0]: tortoise_svn('log', f))
-##
-##				actions += [None, commit, add, log]
-##			except ImportError:
-##				# Doesn'n matter - we're phasing out Svn anyway
-##				pass
-
 	actions += [
 		None,
 		ex.create_action(self, "Show in Windows",
@@ -985,23 +915,24 @@ def demo(rootdir):
 ##
 ##	qapp.exec_()
 
-"""
-from qshot.core import Application
+if __name__=='__main__':
+	qapp = QtGui.QApplication([])
+	from qshot.core import Application
 
-class APP(Application):
-	__id__ = ('dsd','sd')
-	__name__ = 'sdsldkslkd'
+	class APP(Application):
+		id_2018 = ('dsd','sd')
 
-app = APP()
-import qshot.gui.explorer_widget as ex
-reload(ex)
-test = ex.ExplorerWidget(None, APPX=app,
-	                      rootdir=os.path.dirname(os.path.dirname(ex.__file__)),
-		                  SUBTAB_ARGS={'page_type':'Shot',
-		                               'app_id': 's;ldkslk',
-		                               'project': {'code':'solan3',
-		                                           'id':1000,
-	                                               'technique':'Stop Motion'},
-		                               'projectname':'solan3'})
-test.show()
-"""
+	app = APP()
+	w = ExplorerWidget(None, APPX=app,
+	                   rootdir=os.path.dirname(__file__),
+	                   SUBTAB_ARGS={'page_type':'Shot',
+	                                'app_id': 's;ldkslk',
+	                                'project': {'code':'solan3',
+	                                            'id':1000,
+	                                            'technique':'Stop Motion'},
+	                                'projectname':'solan3'})
+	w.resize(800, 600)
+	w.show()
+	app.window = w
+	app.gui.apply_dark_scheme()
+	qapp.exec_()

@@ -436,6 +436,7 @@ class Controller(QtCore.QObject):
 					              gridConfig = self.gridConfig,
 					              requestRefreshCallback = self.onCellRequestRefresh,
 					              controller = None)
+				isinstance(DATA, _qgrid_data.DisplayData)
 				self._onDisplayDataBuilt(DATA)
 				if highlight:
 					print 'Controller.load() - not implemented: highlight'

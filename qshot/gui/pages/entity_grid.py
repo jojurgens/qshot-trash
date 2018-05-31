@@ -314,6 +314,8 @@ class GridInject(object):
 					del tasks[t['id']]
 
 	def _afterSaveTask_injectNew(self, tasks, step):
+		"""Takes dict keyed by linked entity id, wityh list of tasks for each entity"""
+
 		self._log.nag('_afterSaveTask_injectNew  (%i %s tasks) ' % (len(tasks), step))
 		tasks_by_entity = {}
 		entities_by_id = dict((x['id'],x) for x in self.daddyGrid.ENTITY_LIST2)
@@ -508,24 +510,20 @@ class GridInject(object):
 				rowdata[key] = inject_data
 
 
-	def destroyCache(self, column, ids):#, load_id=None, highlight=False):
-		"""
-		Destroy the cached value for given column. This is useful for columns
-		whose displayed value are a combination of other columns (for example
-		version summary). When the values change in the source columns, the
-		,display value for the summary column needs to be recalculated. Deleting
-		the cache forces it to be re-evaluated.
-		"""
-		for row in self.daddyGrid.DATA.gridRows18:
-			if row['id'] in ids and row._rowCachedAttributes18:
-				# If any of the columns being injected are already stored as
-				# cached attributes (on task columns, for example), remove them
-				# so that they are set again with the new data
-				row._rowCachedAttributes18.pop(column, None)
-
-	def _emit_layoutChanged(self):
-		self.daddyGrid._log.debug('')
-		self.daddyGrid.model().layoutChanged.emit()
+	##def destroyCache(self, column, ids):#, load_id=None, highlight=False):
+	##	"""
+	##	Destroy the cached value for given column. This is useful for columns
+	##	whose displayed value are a combination of other columns (for example
+	##	version summary). When the values change in the source columns, the
+	##	,display value for the summary column needs to be recalculated. Deleting
+	##	the cache forces it to be re-evaluated.
+	##	"""
+	##	for row in self.daddyGrid.DATA.gridRows18:
+	##		if row['id'] in ids and row._rowCachedAttributes18:
+	##			# If any of the columns being injected are already stored as
+	##			# cached attributes (on task columns, for example), remove them
+	##			# so that they are set again with the new data
+	##			row._rowCachedAttributes18.pop(column, None)
 
 	def _debug_info(self):
 		return {'ERRLOG': 'not implemented'}

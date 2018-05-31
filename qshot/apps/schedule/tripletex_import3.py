@@ -76,7 +76,7 @@ SEC_PER_DAY = {'layout': 40,
                'knerten4': 5
                }
 CSV_DIR       = 'S:/Schedule'
-RAW_INPUT     = 'qshot-dev' not in __file__
+RAW_INPUT     = True
 ROUND = 2
 IGNORE = [
     ['Frode Mohrsen','2016-01-21'],
@@ -644,7 +644,7 @@ class TripleRow(sdict):
 		  For example 'seq1,seq2' - or 'seq1:1, seq2:3' - and so on
 		* Hook up tasks
 		"""
-		commas =  self[COMMENT].strip().split(',')
+		commas = self[COMMENT].strip().split(',')
 		if len(commas)==1:
 			comment = commas[0]
 		else:
@@ -1590,7 +1590,7 @@ if __name__=='__main__':
 	if len(sys.argv)==2:
 		PROJECTNAME = sys.argv[1]
 	else:
-		PROJECTNAME = 'sabeltann'
+		PROJECTNAME = 'kutoppen'
 	import time
 	if os.getenv("USERNAME") == 'jo':
 		main(PROJECTNAME, '%s/tripletex_%s.csv' % (CSV_DIR, PROJECTNAME))

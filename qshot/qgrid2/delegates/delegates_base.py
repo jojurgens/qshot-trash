@@ -395,7 +395,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 			return self.paintGroupRow(painter, option, index)
 		try:
 			x = self.getColors2019(painter, option, index, colConfigX,
-			                       itemX, rowDataX, cellDataX)
+			                       itemX, colConfigX, rowDataX, cellDataX)
 		except TypeError:
 			x = self.getColors2019(painter, option, index, colConfigX)
 

@@ -247,6 +247,7 @@ def main(jobids=None, updatedAfter=60, chunksize=100, **kwargs):
 		count_offset += len(jobs)
 
 if __name__=='__main__':
+	main(updatedAfter=60*10*24, chunksize=100)
 	# jobinfo2 failed on 156167-156230 , where='id>156230'
-	main(updatedAfter=60)
+	#main(jobids=(226941, 226944, 226952, 226976, 226979, 226982, 227226, 227457))#(226934, 226931 , 226934, 226947, 220535))
 	#time.sleep(300)

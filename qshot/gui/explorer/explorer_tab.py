@@ -8,6 +8,8 @@ import qshot.gui.pages.tabs as tabs
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 
+CONTEXT_LABEL = False
+
 class ExploreTab(tabs.PagePanel):
 	__debug = loggers.register_logger(_LOGNAME+'.ExploreTab').debug
 	signal_subtab_to_parent_2019 = QtCore.Signal(str, dict)
@@ -21,49 +23,52 @@ class ExploreTab(tabs.PagePanel):
 		self._qtw = {}
 		tm = time.time()
 
-		self._qtw['layout'] = QtGui.QVBoxLayout(self)
-		self._qtw['layout'].setMargin(0)
-		self.setLayout(self._qtw['layout'])
+		self.mainLayout = QtGui.QVBoxLayout(self)
+		self.mainLayout.setMargin(0)
+		self.setLayout(self.mainLayout)
 
 		self.content = ExplorerWidget(self, self.appx,
 		                              SUBTAB_ARGS=self.trf_parentPageConfig,
 		                              objectName=self.objectName()+'/ExplorerWidget')
 		self.content.signal_subtab_to_parent_2019.connect(
 		    lambda *x: self.signal_subtab_to_parent_2019.emit(*x))
-		self._qtw['layout'].addWidget(self.content)
+		self.mainLayout.addWidget(self.content)
+		#self.mainLayout.addWidget(QtGui.QPushButton('tiss'))
 		loggers.timing('Build', 'EntTab built ExploreTab', tm)
 
-		self.contextLabel = qtw.Label(self, 'contextLabel', text=' ',
-		                              parentLayout=self._qtw['layout'])
-		self.contextLabel.setFixedHeight(20)
-		self.content.treewidget.on_selection_changed\
-		                       .connect(self._resolveContextTest)
+		if CONTEXT_LABEL:
+			self.contextLabel = qtw.Label(self, 'contextLabel', text=' ')
+			self.mainLayout.addWidget(self.contextLabel)
+			self.contextLabel.setFixedHeight(20)
+			self.content.treewidget.on_selection_changed\
+				                   .connect(self._resolveContextTest)
 
 	def clear(self):
 		self.content.hide_widgets()
 
-	def _resolveContextTest(self, files):
-		if not files:
-			self.contextLabel.setText(' ')
-			return
-		import qshot.context as ctx
-		#reload(ctx)
-		tm = time.time()
-		try:
-			context = ctx.context_from_path(files[0])
-			tmm = round(time.time()-tm, 3)
-			if not context:
-				css = 'color:yellow'
-				text = 'None'
-			else:
-				css = 'color:orange' if not context.step else 'color:lightgrey'
-				text = context.text()
-		except Exception as err:
-			css = 'color:red'
-			text = repr(err)
-			#self.appx.raise_exception(err)
-		self.contextLabel.setStyleSheet(css)
-		self.contextLabel.setText(text)
+	if CONTEXT_LABEL:
+		def _resolveContextTest(self, files):
+			if not files:
+				self.contextLabel.setText(' ')
+				return
+			import qshot.context as ctx
+			#reload(ctx)
+			tm = time.time()
+			try:
+				context = ctx.context_from_path(files[0])
+				tmm = round(time.time()-tm, 3)
+				if not context:
+					css = 'color:yellow'
+					text = 'None'
+				else:
+					css = 'color:orange' if not context.step else 'color:lightgrey'
+					text = context.text()
+			except Exception as err:
+				css = 'color:red'
+				text = repr(err)
+				#self.appx.raise_exception(err)
+			self.contextLabel.setStyleSheet(css)
+			self.contextLabel.setText(text)
 
 	def loadPanel(self, page_type, data, what):
 		def LOAD(*args, **kwargs): # breakpoint hack

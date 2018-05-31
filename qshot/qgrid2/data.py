@@ -109,7 +109,7 @@ class RowDataX(sdict):
 		elif colConfigX.code in (' ','HACK'):
 			value = ''
 		else:
-			value = 'col not in rowDataX'
+			value = '^%#^(#%@*_!`0#'
 
 		value_display = value_edit = value_sort = value_group = value
 

@@ -13,7 +13,7 @@ def eventlog_restore(event_ids):
 	for entity_type, entities in events_by_type.items():
 		# do each entity separately because im lazy
 		for entity_id, events in entities.items():
-			entity = base.resolve_one_entity(entity_type, entity_id)
+			entity = base.resolve_one(entity_type, entity_id)
 			for event in events:
 				value = event['old_value']
 				if value[0]+value[-1] == "''":

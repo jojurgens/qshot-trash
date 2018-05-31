@@ -159,7 +159,7 @@ class Window(QtGui.QMainWindow):
 ##	return gui
 
 class QMachinesApp(qshot.core.Application):
-	__id__ = ('qScripts','QMachines')
+	id_2018 = ('qScripts','QMachines')
 
 	name = 'QMachines'
 	PAGES_COMPLETE = {}
@@ -171,4 +171,4 @@ class QMachinesApp(qshot.core.Application):
 if __name__=='__main__':
 	appx = QMachinesApp()
 	#app.apply_dark_scheme()
-	appx.exec_()
+	appx.gui.qapplication().exec_()

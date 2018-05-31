@@ -118,6 +118,7 @@ class FileInfoWidget(QtGui.QWidget):
 		     or any([pth.endswith(x) for x in MOVIES]):
 			self.showWidget('mediaViewer')
 			# hack, no real method on MediaViewer for adding images/movies
+			self._debug('Add item to Explorer mediaViewer')
 			self.mediaViewer.addMedia(path)
 			#self.mediaViewer.setMedia(0)
 			#self.mediaViewer.setMedia.pixmap = QtGui.QPixmap(pth)
