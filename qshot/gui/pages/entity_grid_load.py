@@ -315,15 +315,25 @@ class GridLoader(object):
 
 
 	def _loadVersions(self, strategy, entity_list, TITS):
+		# This ridiculous method contains several different ways of loading versions.
+		# The new way if to load thumbnails first, then the rest of the version data.
+		# This will make thumbnails a liiiiittle faster - but the difference is just
+		# 1/3 of a second. So unless we only load for visualIndexes first, it's a
+		# bloody waste of time that just makes the code harder to understand.
+		# Aditionally - we still have the old way of loading (all data at once)
+		# left in the code - in case we change our minds.
+		# This needs to be cleaned up bigtime of course, but let's leave it as is
+		# for the time being, since it's super stable.
 		import qshot.entities.version.summary as summary
 		import qshot.api.cache as api_cache
 		import qshot.api.version as api_version
-		parent = self.daddyGrid
-		self._loadlog.debug('')
 		import qshot.reader_new as read3 # lazy import
-
+		parent = self.daddyGrid
 		tm1 = time.time()
+		logMsg = '_loadVersions, strategy: %s, %i entites' % (strategy, len(entity_list))
 		if strategy=='rest_of_shit':
+			self._loadprog.info(logMsg)
+
 			tm = time.time()
 			columns = ['id',  'code',  'status', 'oldest', 'missing_frameranges',
 			           'size', 'length', 'path_root', 'path_base', '_filetypes',
@@ -345,23 +355,25 @@ class GridLoader(object):
 				self._loadtime.notice('SEPARATE_THUMBNAIL_DEBUG - VERSION DATA %s' % round(time.time()-tm, 3))
 				tm = time.time()
 
-				# load the data again, the old way
+				# Load the data again, the old way
 				columns = read3.LOAD_COLUMNS['Version']['main']
-				versions = read3.add_master_version_to_shot(entity_list, self.DADDY.step,
+				versions = read3.add_master_version_to_shot(entity_list,
+				                                            self.DADDY.page.step,
 				                                            inject = False,
 				                                            inject_thumbnail = False,
 				                                            columns = columns,
 				                                            caller = '_loadVersions')
 				self._loadtime.notice('SEPARATE_THUMBNAIL_DEBUG - VERSION OLD STYLE %s'
 				                      % round(time.time()-tm, 3))
-
 		else:
 			if strategy=='thumbnails':
+				self._loadprog.info(logMsg)
 				tm = time.time()
 				import qshot.sql.model as m
 				V = m.Version
 				columns = [V.id, V.shot_id, V.step, V.newest, V._thumbnail]
 			else:
+				self._loadprog.info(logMsg)
 				columns = read3.LOAD_COLUMNS['Version']['main']
 
 			versions = read3.add_master_version_to_shot(entity_list,
@@ -372,7 +384,7 @@ class GridLoader(object):
 			                                            caller = '_loadVersions')
 
 			if strategy=='thumbnails' and SEPARATE_THUMBNAIL_DEBUG:
-				self._loadtime.notice('VERSION THUMBNAILS %s' %round(time.time()-tm, 3))
+				self._loadtime.nag('Loaded Version thumbnails: %i versions, %s sec' % (len(versions), round(time.time()-tm, 3)))
 
 		# Add project and path info
 		tm = time.time()
@@ -393,6 +405,7 @@ class GridLoader(object):
 			for shot_id, v in versions.items():
 				if v and v['_thumbnail']:
 					thumbnails[shot_id] = v['_thumbnail']
+			self._loadprog.info('Inject thumbnails (%i versions)' % len(versions))
 			parent.gridUpdater.injectColumn2017('_thumbnail', thumbnails,
 			                                    'GridLoader._loadVersions>thumbnail')
 
