@@ -1,6 +1,7 @@
 # https://stackoverflow.com/questions/39492471/how-to-extend-the-logger-logging-class
 # https://github.com/symbolix/xlog_example
 import sys
+import traceback
 import logging
 import logging.handlers
 from logging import *
@@ -25,20 +26,25 @@ class QshotLogger(logging.getLoggerClass()):
 		                            self.name,
 		                            hex(id(self)).upper().replace('X', 'x'))
 
-	def _log(self, level, msg, args, exc_info=None, extra=None, **kwargs):
+	def _log(self, level, msg, args, exc_info=None, extra=None, frame=None, **kwargs):
 		"""
 		Low-level logging routine which creates a LogRecord and then calls
 		all the handlers of this logger to handle the record.
 		"""
 		logging.Logger._log
-		# Copy pasted from original method (minus the IronPython stuff - who cares)
-		if logging._srcfile:
-			fn, lno, func = self.findCaller()
+		# If `frame`, use tracback instead of original method, so that we can walk
+		# further up the stack. This is useful when the main function calls another
+		# function that does the actual logging, but we want the original message
+		# file, name and line number to show up in the log.
+		# This isnt implemented on the public logging functions yet, and actually
+		# just calling this method diretly has the exact same effect, but anyway...
+		if frame is not None:
+			tb = traceback.extract_stack()
+			fn, lno, func, x = tb[frame]
+			print fn, lno, func, msg
 		else:
-			fn, lno, func = "(unknown file)", 0, "(unknown function)"
-		if exc_info:
-			if not isinstance(exc_info, tuple):
-				exc_info = sys.exc_info()
+			fn, lno, func = self.findCaller()
+
 		# ---------------------------------------------------------------------
 
 		# hack: Add name of class to function name where applicable.
