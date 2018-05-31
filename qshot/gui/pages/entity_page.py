@@ -39,72 +39,49 @@ class LoadManager(object):
 		self.PAGEDADDY = page
 		self.pageConfig = self.page.config_page
 		self.globalConfig = self.page.config_global
+		if hasattr(self, 'load'):
+			qshot.RAISE_HELL('class has load method')
 
-	@property
-	def grid(self):
-		isinstance(self.page, EntityPage)
-		return self.page.pageGrid
-
-	@property
-	def gridLoader(self):
-		#isinstance(self.page.pageGrid.LOADER, entity_gridX_load.Grid Loader)
-		return self.page.pageGrid.LOADER
-
-	def megaLoad(self, *args, **kwargs):
-		self._loadlog.debug("megaLoad()")
+	def gigaLoad(self, filters=None, clear=True, force=False, inject=None,
+	             caller='', injectRows2018=False, **swallow):
+		self._loadlog.debug("gigaLoad()")
+		caller += 'gigaLoad > '
+		if swallow:
+			qshot.RAISE_HELL('swallow')
 		h = self.page.pageGrid.VIEW.header()
 		h.setStyleSheet('color:grey')
-		self.loadId = time.time()
 
 		if self.pageConfig.page_type=='Note':
 			# hackbang, should happen in derrived class
-			filters = kwargs.pop('filters', None)
 			if not filters:
-				warnings.warn('LoadManager not getting Note filters')
+				self._loadlog.warn('LoadManager not getting Note filters')
 				filters = self.page.sidebar.getSidebarFilters('load')
+
 			import qshot.entities.note.page.note_page_scratch as note_page_scratch
-			result = note_page_scratch.find_notes(widget=None, filters=filters, **kwargs)
+			result = note_page_scratch.find_notes(filters)
 			self.page.pageGrid.LOADER.fillGrid(result, caller='note_page_scratch.load')
 		else:
-			self.loadManagerLoad(*args, **kwargs)
-		h.setStyleSheet('')
-		if not self.page.config_page.is_subtab and hasattr(self.page.app18.window, 'statusbar_contents'):
-			self.page.app18.window.statusbar_contents.setStatusbarInfo(self.page, None)
+			if hasattr(self.page, 'step'):
+				self.page.pageGrid.STEPSTEPSTEP = self.page.step
 
-	def load(self, *args, **kwargs):
-		qshot.RAISE_HELL('Page.load')
-		self.loadManagerLoad(*args, **kwargs)
+			if (not filters and '_initialLoad' not in caller
+			    and self.pageConfig.page_type != 'User'):
+				filters # breakpoint 2017-05-13
 
-	def loadManagerLoad(self, filters=None, clear=True, force=False, inject=None,
-	                    caller='', LOAD_ID=None, MEGALOAD=None,
-	                    select_rows=None, injectRows2018=False, **swallow):
-		self._loadlog.debug("loadManagerLoad() - caller: %s" % caller)
-		caller += 'megaLoad > '
-		if LOAD_ID:
-			self._loadlog.warn('LOAD_ID')
-		if MEGALOAD:
-			self._loadlog.warn('MEGALOAD')
+			filters = filters or self.page.getPageFilters('load')
 
-		if hasattr(self.page, 'step'):
-			self.page.pageGrid.STEPSTEPSTEP = self.page.step
-		if not filters and '_initialLoad' not in caller:
-			filters # breakpoint 2017-05-13
-		filters = filters or self.page.getPageFilters('load')
+			self.page.pageGrid.LOADER.load17(filters,
+		                                     clear = clear,
+		                                     force = force,
+		                                     inject = inject,
+		                                     injectRows2018 = injectRows2018,
+		                                     limit = self.pageConfig.loadRowLimit)
 
-		#isinstance(self.page.pageGrid.LOADER, entity_gridX_load.GridLoader)
-		self._doLoadGrid(filters,
-		                 clear = clear,
-		                 force = force,
-		                 inject = inject,
-		                 injectRows2018 = injectRows2018,
-		                 limit = self.pageConfig.loadRowLimit)
 		self.page.widget.setCursor(Qt.ArrowCursor)
+		h.setStyleSheet('')
+		if not self.pageConfig.is_subtab and hasattr(self.page.app18.window, 'statusbar_contents'):
+			self.page.app18.window.statusbar_contents.setStatusbarInfo(self.page, None)
 		self._loadlog.debug(self.__class__.__name__+".load() done")
-
-	def _doLoadGrid(self, *args, **kwargs): # waste - merge with all the other trash methods oh my god what crap
-		msg = "_doLoadGrid() - caller: %s" % (kwargs.get('caller'))
-		self._loadlog.debug(msg)
-		self.page.pageGrid.LOADER.load17(*args, **kwargs)
 
 	def managerReload(self, caller='',
 	                  loadRowLimit = None,
@@ -202,7 +179,6 @@ class LoadManager(object):
 
 	def _debug_info(self):
 		return {'-page': self.page._debug_info()}
-
 
 	def onControllerLoaded(self, sourcedata):
 		# This is a goddamn mess - does some page/gui stuff, and some loading stuff.
@@ -304,6 +280,9 @@ class EntityPage(object):
 		tm = time.time()
 		self._log.debug('EntityPage init')
 		self.DICT = self.__dict__
+
+		if hasattr(self, 'load') or hasattr(self, 'megaLoadFromPage'):
+			qshot.RAISE_HELL('class has deprecated method')
 
 		# We register each page as widgets in the app, even though they're not
 		# actually QWidgets. Doesnt matter (for now)
@@ -493,15 +472,8 @@ class EntityPage(object):
 
 	def __loadGrid(self):pass
 
-	def load(self, filters=None, clear=True, force=False, inject=None,
-		     caller='', LOAD_ID=None):
-		raise Exception('DONT CALL THIS METHOD')
-
 	def reloadGridFromPage(self, *args, **kwargs):
 		self.loadManager.managerReload(*args, **kwargs)
-
-	def megaLoadFromPage(self, *args, **kwargs):
-		self.loadManager.megaLoad(*args, **kwargs)
 
 	def reloadPanel(self, pageType, force=False):
 		"Do a reload of any right side or bottom panel. Not fully implemented yet"""
@@ -837,7 +809,7 @@ class EntityPage(object):
 				self.pageGrid.view3().header().setDisabledStyleSHeet(True)
 
 			QtGui.QApplication.processEvents()
-			self.loadManager.megaLoad(filters=filters,
+			self.loadManager.gigaLoad(filters=filters,
 						              caller=caller)
 			#self.pageGrid.view3().setDisabled(False)
 			self.app18.gui.setArrowCursor()
@@ -1066,10 +1038,10 @@ class EntityPage(object):
 		else:
 			self._loadlog.debug('EntityPage._initialLoad')
 			if force or self.config_page['auto_load'] is True:
-				self.megaLoadFromPage(None, caller='_initialLoad>')
+				self.loadManager.gigaLoad(None, caller='_initialLoad>')
 				self.config_page['auto_load'] = -1
 			elif self.sidebar and self.sidebar.hasFilters():
-				self.megaLoadFromPage(None, caller='_initialLoad() - hasFilters')
+				self.loadManager.gigaLoad(None, caller='_initialLoad() - hasFilters')
 				self.config_page['auto_load'] = -1
 
 	def _toggle_views(self, which):
@@ -1346,7 +1318,7 @@ class EntityPage(object):
 				load_ids = [x['id'] for x in self.ENTITY_LIST2]
 				load_ids.extend(new_ids)
 
-				self.megaLoadFromPage(filters = {'conditions': {'conditions': [['id', 'is', load_ids]],
+				self.loadManager.gigaLoad(filters = {'conditions': {'conditions': [['id', 'is', load_ids]],
 					                                    'operator': 'and'},
 					                     'operator': 'and'},
 					                  caller = 'cmd_create',
@@ -1357,7 +1329,7 @@ class EntityPage(object):
 					'conditions': {
 					    'conditions': [['id', 'is', [x['id'] for x in records]]],
 					    'operator': 'and'}}
-				self.loadManager.megaLoad(cond, injectRows2018=True)
+				self.loadManager.gigaLoad(cond, injectRows2018=True)
 
 				if self.page_type == 'Asset':
 					# stupid hack
