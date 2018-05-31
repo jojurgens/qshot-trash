@@ -170,6 +170,8 @@ class ThumbnailBaseClass(BaseDelegate):
 
 	def _onPixmapLoaded(self, pathTemplate, thumbOrigWidth, row, column):
 		view = self.parent()
+		print('Delegate - loaded %s  (<%s>, %i/%i)'
+		             % (Path(pathTemplate).name, view.objectName(), row, column))
 		LOADLOG.nag('Delegate - loaded %s  (<%s>, %i/%i)'
 		             % (Path(pathTemplate).name, view.objectName(), row, column))
 		if '%' in pathTemplate:
@@ -186,11 +188,15 @@ class ThumbnailBaseClass(BaseDelegate):
 		# Force a refresh when thumbnails are ready
 		view = self.parent()
 		if view.isVisible():
-			#print('Emit layoutChanged ({:2f}) {}'.format(timePassed, viewName))
-			LOADLOG.info('Emit layoutChanged ({:2f}) {} - {} indexes'
-		                 .format(timePassed, view.objectName(), len(view.visibleIndexes())))
-			view.model().layoutChanged.emit()
-			QtGui.QApplication.processEvents()
+			indexes = view.visibleIndexes()
+			if indexes:
+				view.model().dataChanged.emit(indexes[0], indexes[-1])
+
+			##print('Emit layoutChanged ({:2f}) {}'.format(timePassed, viewName))
+			#LOADLOG.info('Emit layoutChanged ({:2f}) {} - {} indexes'
+		    #             .format(timePassed, view.objectName(), len(view.visibleIndexes())))
+			#view.model().layoutChanged.emit()
+			#QtGui.QApplication.processEvents()
 		else:
 			LOADLOG.nag2('View hidden: <%s>' % view.objectName())
 
