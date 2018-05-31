@@ -9,8 +9,29 @@ from qshot.qgrid2.controller import Controller
 from qshot.qgrid2.columns import Column
 
 DATA = []
-for i in range(50):
-	DATA.append({'value1': i, 'value2': randint(1,25), 'value3': randint(1,100)})
+for i in range(30):
+	DATA.append({'value2': i, 'value3': i})
+i = 0
+for y in range(3):
+	for x in range(10):
+		DATA[i]['value1'] = x
+		i += 1
+
+
+
+def dataSetter1(item, rowObject, colConfig, rowData):
+	value = rowData[colConfig.code]
+	return {'value':   value,
+	        'display': str(value),
+	        'group':   'GroupValue: %03d' % value,
+	        'sort':    value}
+
+def dataSetter2(item, rowObject, colConfig, rowData):
+	value = rowData[colConfig.code]
+	return {'value':   value,
+	        'display': '#%03d' % value,
+	        'group':   'Value2: %03d' % value,
+	        'sort':    randint(0,10)}
 
 
 class MyColumn(Column):
@@ -21,15 +42,6 @@ class MyColumn(Column):
 		        'group':   'My Number: %03d' % value,
 		        'sort':    randint(0,10)}
 
-
-def dataSetter(item, rowObject, colConfig, rowData):
-	value = rowData[colConfig.code]
-	return {'value':   value,
-             'display': '%03d' % value,
-             'group':   'Value2: %03d' % value,
-             'sort':    randint(0,10)}
-
-
 if __name__=='__main__':
 	qapp = QtGui.QApplication([])
 
@@ -38,12 +50,12 @@ if __name__=='__main__':
 	                  APPX = app,
 		              objectName2018 = 'asdfasf-2.4-b',
 	                  sort2016 = 'c',
-		              columnConfig = [{'code': 'value1',  'datatype': 'int'},
-	                                  {'code': 'value2',  'dataSetter': dataSetter},
+		              columnConfig = [{'code': 'value1',  'datatype': 'int',  'dataSetter': dataSetter1},
+	                                  {'code': 'value2',  'dataSetter': dataSetter2},
 	                                  MyColumn('value3')])
 
 	grid.load(DATA)
-	grid.setGroupingNEW([{'column': u'value2'}])
+	grid.setGroupingNEW([{'column': u'value1'}])
 
 	widget = grid.gridView
 	widget.move(1000,100)

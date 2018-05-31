@@ -20,10 +20,10 @@ if __name__=='__main__':
 		DATA.append({'id': i, 'time': time.time(), 'date': _now()})
 	COUNT = len(DATA)
 
-	app = qshot.core.Application(id_2018=[qshot.__id2__,'Demo/qgrid_datasetters'])
+	app = qshot.core.Application(id_2018=['QgridDemos','Demo/qgrid_datasetters'])
 	grid = Controller(None,
 	                  APPX = app,
-		              objectName2018 = 'asdfasf-2.4-b',
+		              objectName2018 = 'qgrid_datasetters',
 	                  sort2016 = 'c',
 		              columnConfig = [{'code': 'id',   'datatype': 'int'},
 	                                  {'code': 'time', 'datatype': 'float', 'width': 100},

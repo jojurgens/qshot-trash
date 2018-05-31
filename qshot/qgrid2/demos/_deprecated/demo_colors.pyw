@@ -141,4 +141,4 @@ for i in range(10):
 	DATA.extend(data)
 
 if __name__=='__main__':
-	_bootstrap.run_demo(COLUMNS, DATA)
+	_bootstrap.run_demo(COLUMNS, DATA, 'QgridColorDemo')

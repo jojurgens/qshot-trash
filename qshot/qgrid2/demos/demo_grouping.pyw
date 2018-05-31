@@ -28,8 +28,6 @@ DATA = [{'project': 'MyMovie', 'type': '2 Char', 'code': 'Larry',     'status': 
         {'project': 'MyMovie', 'type': '1 Set',  'code': 'Car',       'status': '1 In Progress'},
         {'project': 'MyMovie', 'type': '1 Set',  'code': 'Boat',      'status': '3 Final'},
 
-
-
         {'project': 'Movie2', 'type': '2 Char', 'code': 'Dog',       'status': '1 In Progress'},
         {'project': 'Movie2', 'type': '2 Char', 'code': 'Annie',     'status': '1 In Progress'},
         {'project': 'Movie2', 'type': '2 Char', 'code': 'Bobby',     'status': '3 Final'},

@@ -27,9 +27,9 @@ class DemoWindow(QtGui.QDialog):
 		self.mainLayout.addWidget(self.grid.VIEW)
 		self.resize(1100, 800)
 
-def run_demo(columns, data):
+def run_demo(columns, data, name=''):
 	qapp = QtGui.QApplication([])
-	app = QgridDemoApp()
+	app = QgridDemoApp(id_2018=['QgridDemos', name or 'QgridDemo'])
 	window = DemoWindow(None, app, columns, data)
 	app.window = window
 	app.gui.apply_dark_scheme()

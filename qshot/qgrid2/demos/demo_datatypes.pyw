@@ -83,7 +83,7 @@ COLUMNS = [
         'editable': True,
         'wordwrap': True,
         'html': True,
-        'width': 60,
+        'width': 150,
     },
     {
         'code': 'misc',
@@ -205,4 +205,4 @@ for i, row in enumerate(DATA):
 			row[k] = None
 
 if __name__=='__main__':
-	_bootstrap.run_demo(COLUMNS, DATA)
+	_bootstrap.run_demo(COLUMNS, DATA, 'Qgrid-DataTypes')
