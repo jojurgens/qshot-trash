@@ -214,14 +214,17 @@ class LinkedVersionsTab(PagePanel):
 			                                   .connect(self._on_steps_changed)
 
 		# @d939 Subtab change NotePanel etc
-		self.content.widget.signal_afterGridSelectionChanged\
-		    .connect(lambda data: self.signal_subTabSelectionChanged.emit(self, data))
+		self.content.widget.signal_afterGridSelectionChanged.connect(emitSubTabSelectionChanged)
+		#    .connect(lambda data: self.signal_subTabSelectionChanged.emit(self, data))
 
 	def _on_steps_changed(self, steps):
 		##if hasattr(self.content, 'SUBTAB_PARENT_ENTITIES_HACK'):
 		parentPageSelected = self.parentSelectedEntities()
 		if parentPageSelected:
 			self.loadPanel(parentPageSelected)
+
+	def _emitSubTabSelectionChanged(self, data):
+		self.signal_subTabSelectionChanged.emit(self, data)
 
 
 class LinkedTasksTab(PagePanel):
@@ -347,6 +350,7 @@ class GalleryPanel(PagePanel):
 		import qshot.qgrid2.view as v
 		p.EntityPage._onSubTabSelectionChanged, v._ViewBase._selectionChanged # IDE shortcuts
 		p.EntityPage._onSubTabSelectionChanged
+		# Emits object, object, object, list - (subtab, subpage, view, entities)
 		self.signal_subTabSelectionChanged.emit(
 		    self, self.content, data['view'], data['selectedRowsData'])
 

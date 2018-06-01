@@ -284,7 +284,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		by ``EntityPage_Gui``, which passes it on to ``Page._onSubTabSelectionChanged()``.
 
 		**signal_subTabSelectionChanged** is emitted by each subtab when
-		``View.signal_afterGridSelectionChanged`` is emitted. Its is re-emitted
+		``View.signal_afterGridSelectionChanged`` is emitted. It is re-emitted
 		by EntityTabWidget and picked up by ``Page._onSubTabSelectionChanged()``.
 
 		**signal_subtab_to_parent_2019** - I don't remember exactly - I think
