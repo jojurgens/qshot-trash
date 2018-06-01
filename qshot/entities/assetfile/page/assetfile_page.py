@@ -17,25 +17,27 @@ _LOGNAME = get_logname(__file__)
 
 class GalleryLoadManager(qshot.gui.pages.entity_page.LoadManager):
 	def gigaLoad(self,
-	             entities=None,
-	             projectname='',
+	             parentEntities=None,
 	             clear=True,
 	             force=False,
 	             inject=None,
 	             maintain_selection=True,
 	             caller='Assetfile-page',
 	             step=''):
-
-		# Current entities are whichever entities were selected in the parent grid.
+		##args = locals().copy()
+		##import qshot.scratch
+		##reload(qshot.scratch)
+		##return qshot.scratch.Assetfile_gigaLoad(**args)
+		# Current parentEntities are whichever parentEntities were selected in the parent grid.
 		# If this is on the task page, it'll be the linked entity; not the task itself.
-
-		if entities:
-			if entities[0]['entity_type']=='Task':
-				self.PAGEDADDY.step = entities[0]['step']
+		if parentEntities:
+			if parentEntities[0]['entity_type']=='Task':
+				self.PAGEDADDY.step = parentEntities[0]['step']
 				self.PAGEDADDY.current_entities = []
 				step = []
-				for e in entities:
+				for e in parentEntities:
 					id_key = e['link_type'].lower()+'_id'
+					# man, this makes no sense
 					self.PAGEDADDY.current_entities.append(
 						{'entity_type': e['link_type'],
 						 'project_id': e['project_id'],
@@ -43,82 +45,101 @@ class GalleryLoadManager(qshot.gui.pages.entity_page.LoadManager):
 						 'id': e[id_key]})
 			else:
 				self.PAGEDADDY.step = ''
-				self.PAGEDADDY.current_entities = entities
-				self.currentEntities = entities
+				# man, this makes no sense
+				self.PAGEDADDY.current_entities = parentEntities
+				self.currentEntities = parentEntities
 
-		conditions = self.buildQuery()
+		thisIsStupidShit = self.PAGEDADDY.current_entities
+		# pass step, parentEntities, etc to query builder. This is just absolute grotesque incompetence
+		conditions = get_gallery_conditions(step = self.PAGEDADDY.step,
+		                                    currentEntities = thisIsStupidShit,
+		                                    filters = self.PAGEDADDY.get_filters('Assetfile_build_query'),
+		                                    project_id = self.pageConfig.project['id'],
+		                                    show_latest_version = self.PAGEDADDY.toolBar.show_latest_version.isChecked())
+
 		self.page.pageGrid.LOADER.load17(conditions,
 		                                 clear = clear,
 		                                 force = force,
 		                                 inject = inject,
 		                                 caller = caller)
 		self.page.widget.setCursor(Qt.ArrowCursor)
-		return entities # emit on loaded
+		return parentEntities # emit on loaded
 
+def get_gallery_conditions(step, currentEntities, filters, project_id, show_latest_version):
+	if currentEntities: # self.config_page['is_subtab']
+		entity = currentEntities[0]
+		entity_type = entity['entity_type']
+		conditions = []
+		if entity_type==qshot.constants.GALLERY:
+			# Show related images (other items belonging to the same Assetfile
+			# as the selected one, perhaps also step)
+			link_type = entity['link_type']
 
-	def buildQuery(self):
-		filters = self.PAGEDADDY.get_filters('Assetfile_build_query')
-		currentEntities = self.PAGEDADDY.current_entities
-		if currentEntities: # self.config_page['is_subtab']
-			entity_type = currentEntities[0]['entity_type']
-			if entity_type==qshot.constants.GALLERY:
-				# show related images (other items belonging to the same entity as the selected one)
-				link_type = currentEntities[0]['link_type']
+			if link_type=='Project':
+				# Appearently this belongs to Project gallery, in qwhich case we'll\
+				# want to load related images for the shot or asset this item belongs\
+				# to - where available
+				if entity['asset_id']:
+					conditions.append(['asset_id', 'in', [e['asset_id'] for e in currentEntities]])
+				elif entity['shot_id']:
+					conditions.append(['shot_id', 'in', [e['shot_id'] for e in currentEntities]])
+				else:
+					conditions.append(['id','is',-1])
+			else:
 				link_id_column = link_type.lower()+'_id'
 				ids = [e[link_id_column] for e in currentEntities]
 				conditions = [[link_id_column, 'is', ids]]
-			else:
-				ids = [e['id'] for e in currentEntities]
-				conditions = [[entity_type.lower()+'_id', 'is', ids]]
-				if entity_type=='Project':
-					conditions.append(['show_in_project_gallery', 'is', [True]])
-				else:
-					conditions.append(['link_type', 'is', [entity_type]])
 		else:
-			conditions =  [# projectname
-				['project_id', 'is', self.pageConfig.project['id']]]
-			# This is *probably* the project wide Gallery page
-			if filters.get('link_type')=='Project':
-				conditions.append(['show_in_project_gallery', 'is', True])
-			elif 'link_type' in filters and filters['link_type']!='All':
-				conditions.append(['link_type', 'is', filters['link_type']])
-
-
-		if filters.get('type'):
-			if filters['type']==[u'(none)']:
-				conditions.append(['type', 'is', None])
+			ids = [e['id'] for e in currentEntities]
+			conditions = [[entity_type.lower()+'_id', 'is', ids]]
+			if entity_type=='Project':
+				conditions.append(['show_in_project_gallery', 'is', [True]])
 			else:
-				conditions.append(['type', 'is', filters['type']])
+				conditions.append(['link_type', 'is', [entity_type]])
+	else:
+		conditions =  [# projectname
+	        ['project_id', 'is', project_id]]
+		# This is *probably* the project wide Gallery page
+		if filters.get('link_type')=='Project':
+			conditions.append(['show_in_project_gallery', 'is', True])
+		elif 'link_type' in filters and filters['link_type']!='All':
+			conditions.append(['link_type', 'is', filters['link_type']])
 
-		if filters.get('date_added'):
-			conditions.append(['created_at', '>=', filters['date_added']])
+	if filters.get('type'):
+		if filters['type']==[u'(none)']:
+			conditions.append(['type', 'is', None])
+		else:
+			conditions.append(['type', 'is', filters['type']])
 
-		if filters.get('shot_id') and filters['link_type']=='Shot':
-			conditions.append(['shot_id', 'is', filters['shot_id']])
+	if filters.get('date_added'):
+		conditions.append(['created_at', '>=', filters['date_added']])
 
-	##		if filters.get('version'):
-	##			conditions.append(['version', 'is', filters['version']])
+	if filters.get('shot_id') and filters['link_type']=='Shot':
+		conditions.append(['shot_id', 'is', filters['shot_id']])
 
-		if filters.get('status'):
-			conditions.append(['status', 'is', filters['status']]) # todo (none)
+##		if filters.get('version'):
+##			conditions.append(['version', 'is', filters['version']])
 
-		if filters.get('path'):
-			conditions.append(['path_origin', 'contains', filters['path']])
+	if filters.get('status'):
+		conditions.append(['status', 'is', filters['status']]) # todo (none)
 
-		if filters.get('comment'):
-			conditions.append(['comment', 'contains', filters['comment']])
+	if filters.get('path'):
+		conditions.append(['path_origin', 'contains', filters['path']])
+
+	if filters.get('comment'):
+		conditions.append(['comment', 'contains', filters['comment']])
 
 
-		#self._log.debug(str(conditions))
+	#self._log.debug(str(conditions))
 
-		conditions = {
-			'conditions': {
-			    'operator': 'and',
-			    'conditions': conditions
-			    },
-			'show_latest_version': self.PAGEDADDY.toolBar.show_latest_version.isChecked()
-		}
-		return conditions
+	conditions = {
+        'conditions': {
+            'operator': 'and',
+            'conditions': conditions
+            },
+        'show_latest_version': show_latest_version
+    }
+	return conditions
 
 class Page(entity_page.EntityPage):
 	page_type = 'Assetfile'
@@ -162,7 +183,6 @@ class Page(entity_page.EntityPage):
 	@qshot.catch_errors
 	def load2(self,
 	         entities=None,
-	         projectname='',
 	         clear=True,
 	         force=False,
 	         inject=None,
@@ -172,7 +192,8 @@ class Page(entity_page.EntityPage):
 		self._log.info("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 
 		entities = self.loadManager.gigaLoad(clear=True, force=force,
-		                                     inject=inject, caller=caller)
+		                                     inject=inject, caller=caller,
+		                                     parentEntities=entities)
 		if entities:
 			# PROJECTNAME_UGLY_HACK is used by Gallery's Type menu
 			# the way that hash dict is set upstairs is very ugly
