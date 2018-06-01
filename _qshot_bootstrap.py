@@ -31,6 +31,8 @@ if 'qshot-dev' in __file__.lower():
 
 # If running from a pyw file, disable stdout, as this can sometimes cause
 # 'Bad File Descriptor' errors.
+STDOUT_TO_LOGGING = False
+STDUT_TO_NULLHANDLER = 'pythonw' in sys.executable.lower()
 
 class _SwallowStdOut:
 	def write(self, string):
@@ -52,7 +54,7 @@ def swallow_stdout():
 		import warnings
 		warnings.filterwarnings("ignore")
 
-if 'pythonw' in sys.executable.lower():
+if STDUT_TO_NULLHANDLER:
 	swallow_stdout()
 
 # =============================================================================
@@ -590,11 +592,11 @@ def setup_logging(level=0):
 	if level:
 		loggers2.QSHOT_LOGGER.setLevel(level)
 		loggers2.addSocketHandler()
-
-		# Redirect printing to logger
-		PRINTLOGGER = loggers2.getLogger('qshot.PRINT')
-		sys._original_sys_stdout = sys.stdout
-		sys.stdout = PRINTLOGGER
+		if STDOUT_TO_LOGGING:
+			# Redirect printing to logger
+			PRINTLOGGER = loggers2.getLogger('qshot.PRINT')
+			sys._original_sys_stdout = sys.stdout
+			sys.stdout = PRINTLOGGER
 	loggers2.QSHOT_LOGGER.critical('CLEAR_LOG')
 	return level
 
