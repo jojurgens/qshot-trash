@@ -244,7 +244,7 @@ class GridInject(object):
 			self.daddyGrid.scrollToById(ids[0])
 		self.daddyGrid.model().layoutChanged.emit()
 
-	def _injectTasksAfterSave(self, tasks, step, column, value):
+	def _updateChildTasks(self, tasks):
 		"""
 		Updates task summary cells (in Asset, Sequence, Shot pages)
 		after saving tasks.
@@ -252,87 +252,27 @@ class GridInject(object):
 		:param list tasks: list of ``TaskEnity`` objects. Tasks are saved by
 		``api_task.create_or_update()``, which returns ``TaskEntity`` objects for
 		all tasks being updated, including those that have the same value already.
-
-		:param str step: The step decides which task column we will inject into.
-
-		:param str column: Usually *status* or *username*
-
-		:param mixed value: The value for given ``column``. All corresponding\
-		cells/tasks will be set to this.
-
 		"""
-		# todo: Merge w insert_column
-		# TODO: Shouldn't need to eager load task cells when new tasks have been created
-		self._log.debug('_injectTasksAfterSave; step/column %s/%s = %s (%s tasks)' % (step, column, value, len(tasks)))
+		self._log.debug('_updateChildTasks')#; step/column %s/%s = %s (%s tasks)' % (step, column, value, len(tasks)))
 		if any([isinstance(t, dict) for t in tasks]):
 			raise TypeError('Expected TaskEntity')
 
 		if self.daddyGrid.page_type=='Task':
 			raise Exception('Should be using inject_update_records()')
 
-		self._afterSaveTask_updateExisting(tasks, step)
-		self._afterSaveTask_injectNew(tasks, step)
-
-		# hakke hack - also update date column - don't remember why
-		if column.startswith('str'):
-			self.daddyGrid.gridUpdater.inject_update_records('datetime'+column[-1], tasks)
-
-	def _afterSaveTask_updateExisting(self, tasks, step):
-		self._log.nag('_afterSaveTask_updateExisting  (%i %s tasks) ' % (len(tasks), step))
-		for e in self.daddyGrid.ENTITY_LIST2:
-			entity_tasks = e[qshot.RELX+'tasks'] or []
-			# update the tasks that already exist on entity
-			for t in entity_tasks:
-				if t['id'] in tasks:
-					# Overwrite the value on the task we already have with
-					# the value from the saved task.
-					# FIXME: Why arent't we just replacing the task? Maybe that's
-					#        just a leftover from when we were using entities,
-					#        not dicts. Can't remember
-					if key=='artist':
-						self._log.nag('Replace username on task')
-						t['usernames'] = tasks[t['id']]['usernames']
-					else:
-						self._log.nag('Replace %s on task' % key)
-						t[key] = value
-					row = self.daddyGrid.DATA.find_one('id', e['id'])
-
-					if 'task:'+step in row._rowCachedAttributes18:
-						# Delete the previously cached data for this task
-						row._rowCachedAttributes18.pop('task:'+step)
-
-					# Delete the task from dict of `tasks`, so that only new ones
-					# will remain when we pass `tasks` to `inject_new_tasks()`
-					del tasks[t['id']]
-
-	def _afterSaveTask_injectNew(self, tasks, step):
-		"""Takes dict keyed by linked entity id, wityh list of tasks for each entity"""
-
-		self._log.nag('_afterSaveTask_injectNew  (%i %s tasks) ' % (len(tasks), step))
-		tasks_by_entity = {}
-		entities_by_id = dict((x['id'],x) for x in self.daddyGrid.ENTITY_LIST2)
-		for t in tasks.values():
-			# tasks entries are complete TaskEntity instances,
-			# not just the reader data
-			# todo: treat same way as tasks fetched by reader
-			link_column = t['link_type'].lower()+'_id'
-			parent_id = t[link_column]
-			tasks_by_entity.setdefault(parent_id, [])
-			##tasks_by_entity[parent_id].append({'task': t,
-			##                                   'entity': entities_by_id[parent_id]})
-			tasks_by_entity[parent_id].append(t)
-
-		for parent_id, tasks in tasks_by_entity.items():
-			parent = entities_by_id[parent_id]
-			if parent:
-				#if '_tasks' in parent:
-				parent_tasks = dict((t['id'],t) for t in parent.get('_tasks',[]))
-				for t in tasks:
-					row = self.daddyGrid.DATA.find_one('id', parent['id'])
-					assert id(row._rowSourceData18) == id(entities_by_id[parent_id])
-					if 'task:'+step in row._rowCachedAttributes18:
-						row._rowCachedAttributes18.pop('task:'+step)
-					parent['_tasks'].append(t)
+		tasks = dict((ent_id, t.extract()) for ent_id, t in tasks.items())
+		orphans = {}
+		# Update tasks that already exist on entities
+		for entity_id, newtask in tasks.items():
+			row = self.daddyGrid.DATA.find_one('id', entity_id)
+			tasklist = row[qshot.RELX+'tasks']
+			existing_task = [t for t in tasklist if t['id']==newtask['id']]
+			if existing_task:
+				existing_task[0].update(newtask)
+			else:
+				#orphans[entity_id] = newtask
+				row[qshot.RELX+'tasks'].append(newtask)
+			row._rowCachedAttributes18.clear()
 
 	def updateRows(self, updatedEntities, highlight=False,
 	               caller='', destroyCache=True, blockSignals=False):

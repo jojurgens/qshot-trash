@@ -195,24 +195,15 @@ def saveTask2018(self, args):
 			                              return_entities = True,
 			                              **args[C.grSave_values])
 
-	column = args[C.grSave_multiColumns][0] # multi columns not implemented
 	if tasks:
 		if self.page_type=='Task':
-			if column=='artist':
-				column = 'usernames'
-
-			injectData = dict((t['id'], t[column]) for t in tasks)
-			self.pageGrid.gridUpdater.injectColumn2017(column, injectData,
-			                                       C.grSave_saveTask)
+			self.pageGrid.updateRows(tasks)
 		else:
-			injectData = {}#
+			injectData = {}
 			for t in tasks:
-				linkType = t['link_type'].lower()
-				linkId = t[linkType+'_id']
+				linkId = t[t['link_type'].lower()+'_id']
 				injectData[linkId] = t
-			#dict((t['id'], t) for t in tasks)
-			self.pageGrid.gridUpdater._injectTasksAfterSave(
-			    injectData, args['step'], column, args[C.grSave_values][column])
+			self.pageGrid.gridUpdater._updateChildTasks(injectData)
 
 	from qshot.entities.note.create_task_status_notes import show_taskstatus_notes_dialog
 	note = show_taskstatus_notes_dialog(self.widget, self.page_type,
