@@ -382,27 +382,6 @@ class EntityPage(object):
 		qshot.RAISE_HELL('buildPage')
 		return self.buildPage(*args, **kwargs)
 
-	@property
-	def CONTROLLER(self):
-		qshot.RAISE_HELL('Page.CONTROLLER is deprecated')
-		return self.pageGrid
-
-	@property
-	def GRID(self):
-		qshot.RAISE_HELL('Page.GRID is deprecated')
-		return self.pageGrid
-
-	@property
-	def grid(self):
-		qshot.RAISE_HELL('Page.grid is deprecated')
-		return self.pageGrid
-
-	def _debug_info(self):
-		return {
-		    'isMainTab': self.gui.isMainTab(),
-		    'page_type': self.page_type,
-		}
-
 	def _afterBuild(self):
 		# this belongs on gui class, but keep one here to make subclassing easier
 		pass
@@ -583,14 +562,9 @@ class EntityPage(object):
 
 	def set_task_value(self, args):
 		raise DeprecationWarning('old task save system')
-##		if CONFIG.debugging.grid_save_refactor:
-##			return entity_grid_save_refactor.PAGE_set_task_value(self, args)
-
 
 	def set_task_multiple_values(self, step, entities, values, **swallow):
 		raise DeprecationWarning('old task save system')
-##		if CONFIG.debugging.grid_save_refactor:
-##			return entity_grid_save_refactor.PAGE_set_task_multiple_values(self, what, args)
 
 
 	def __controller(self):pass
@@ -765,15 +739,6 @@ class EntityPage(object):
 			def self_loading_false():
 				self._internal['is_loading'] = False
 			QtCore.QTimer.singleShot(1000, self_loading_false)
-
-		# 2015-02-03 - avoid loading EVERYTHING when actually
-		# nothing is selected in SideBar. Seems to have been fixed
-		# at some point in the last 3 years, so try to disable this
-		##if self.page_type in ('Take','Version','Movie')\
-		##   and not self.sidebar.hasFilters():
-		##	self._loadlog.debug('no filters - clear grid')
-		##	self.clear()
-		##	return
 
 		filters = self.sidebar.getSidebarFilters('EntityPage._on_sidebar_filters_changed')
 
@@ -1128,11 +1093,6 @@ class EntityPage(object):
 		elif what == 'create_xsheet':
 			import qshot.entities.shot.page.shot_actions as ac
 			ac.create_xsheets(self, args)
-
-		elif what == 'show_qtake_called_from_takepage':
-			# BUG 3920: signal isnt passed upstairs when called from subtab
-			#self.show_qtake()
-			raise Exception('this isnt supposed to be in use')
 
 		elif what == 'show_qtake__selected_shot':
 			slected = self.get_selected_entities()

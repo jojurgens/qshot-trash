@@ -116,20 +116,7 @@ class EntityPage_Gui(object):
 		# will be set to True when page contents are built, upon selecting the page
 		self._built = False
 
-	#---------------------------------------------------------------------------
-	#---------------------------------------------------------------------------
-
-	def __build(self):pass
-
-##	def clear(self):
-##		return self.page.clear()
-
-##	@property
-##	def step(self):
-##		return self.page.step
-
-
-
+	#--------------------------------------------------------------------------
 
 	def _build_pagelayout(self):
 		"""Build a whole lot of subtabs and right sidebar stuff. This will all be
@@ -200,17 +187,6 @@ class EntityPage_Gui(object):
 		                           'config_global': self.config_global},
 		            HACK_SHIT_daddy_Page = self.page)
 		panel.setTabPosition(QtGui.QTabWidget.East)
-
-		FUCKBOING = 1
-		if FUCKBOING:
-			self.page_layout.insertSidePanel(panel)
-		else:
-			lay = self.page_layout
-			lay.mainSplitter_contentRightLayout.setContentsMargins(5,0,0,0) # ltrb
-
-			from qshot.qt.widgets.stateful import StatefulSplitter
-			rightSplitter = StatefulSplitter(lay, lay.objectName()+'/splitter_center',
-			                                 initialSize = (None, 100))
 
 		self.page_layout.insertSidePanel(panel)
 
@@ -532,8 +508,6 @@ class EntityPage_Gui(object):
 				widget.setContentsMargins(0,0,0,0)
 
 		pg.sidebarParent.sidebarWidgetMainLayout.setContentsMargins(0,0,0,0)
-		#window.pages.stackedLayout.setContentsMargins(0,0,0,0)
-		#window.setContentsMargins(0,0,0,0)
 
 		# And then set the margins we want
 		if self.isSubTab():
@@ -716,75 +690,6 @@ class EntityPage_Gui(object):
 			if isinstance(tab, LazyWidget):
 				return None
 			return tab
-
-
-
-##	def notePanel(self):
-##		return self.note_widget
-##	#---------------------------------------------------------------------------
-##
-##	def __controller():pass
-##
-####	def views(self):
-####		return self.guiGrid.views
-####	def view(self):
-####		return self.guiGrid.VIEW
-####	def data(self):
-####		data = self.guiGrid.DATA
-####		isinstance(data, qshot.qgrid.data.DisplayData)
-####		return data
-####	def model(self):
-####		return self.guiGrid.MODEL
-####	def columns(self):
-####		return self.guiGrid.COLUMNS
-##	def view2(self):
-##		return self.guiGrid.views.currentView
-
-
-##	def __SETTINGS():pass
-##
-##	def __view_Qsettings(self, etype='', projectname=''):
-##		self.__log.debug('')
-##		etype = etype or self.page_type
-##		projectname = projectname or getattr(self, 'projectname', '')
-##		settings = QtCore.QSettings(*self._app_id)
-##		settings.beginGroup('views')
-##		settings.beginGroup('%s/%s' % (etype, projectname))
-##		return settings
-##
-##	def __get_setting(self, what):
-##		self.__log.debug('')
-##		settings = QtCore.QSettings(*self._app_id)
-##		settings.beginGroup(self.page_type)
-##
-##		if what=='seqname':
-##			warnings.warn('storing seqname disabled')
-##			return ''
-##		elif what=='step':
-##			default_steps = config_tasks.get_steps('Shot', self.projectname)
-##			step = settings.value(self.projectname+'/step') # hmm
-##			if not step:
-##				step = default_steps[0]
-##			return step
-##		raise ValueError('Unknown QSettings key: %s' % what)
-##
-##	def __settings_save(self):
-##		self.__log.debug('')
-##		settings = QtCore.QSettings(*self._app_id)
-##		settings.beginGroup(self.page_type)
-##
-##		if hasattr(self, 'step'):
-##			prefix = self.projectname+'/step'
-##			settings.setValue(prefix, self.page.step)
-##			self.__log.debug("    %s: '%s'" % (prefix , settings.value(prefix, '')))
-##		else:
-##			self.__log.debug("%sPage has no steps" % self.page_type)
-##
-##	def _after_build__apply_settings(self):
-##		SPLASH.showMessage('Loading settings 1')
-##		settings = QtCore.QSettings(*self._app_id)
-##		settings.beginGroup(self.page_type)
-##		SPLASH.showMessage('Loading settings')
 
 	# get stuff from Page object
 	def selectedEntities(self, *args, **kwargs):
