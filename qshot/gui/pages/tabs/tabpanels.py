@@ -243,16 +243,18 @@ class LinkedTasksTab(PagePanel):
 			return
 		records = None
 
-		if page_type==_GALLERY:
+		if page_type=='Assetfile':
 			data = data[0]
 			if data['link_type'] in ('Project','Sequence'):
 				self.content.clear()
 
 			elif data['link_type'] == 'Asset':
-				result = api.find('Task', ['asset_id','is',ids])
+				link_id = data['asset_id'] or -1
+				result = api.find('Task', ['asset_id', 'is', link_id])
 
 			elif data['link_type'] == 'Shot':
-				result = api.find('Task', ['shot_id','is',ids])
+				link_id = data['shot_id'] or -1
+				result = api.find('Task', ['shot_id', 'is', link_id])
 
 		elif page_type=='Asset':
 			result = api.find('Task', ['asset_id','is',ids])
