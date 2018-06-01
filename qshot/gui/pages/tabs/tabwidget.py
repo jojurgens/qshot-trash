@@ -303,10 +303,13 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			    lambda *x: self.signal_subtab_to_parent_2019.emit(*x))
 
 	def visibleTabs(self):
-		tabs =  [t for t in self.tabs.values()
-		         if t.isVisible()
-		         and not isinstance(t, LazyWidget)
-		         and (t.height() > 50 or t.width() > 50)]
+		tabs =  []
+		for t in self.tabs.values():
+			if t.isVisible() and not isinstance(t, LazyWidget):
+				if self._side=='bottom' and t.height() > 50:
+					tabs.append(t)
+				elif self._side=='right' and t.width() > 50:
+					tabs.append(t)
 		return tabs
 
 	def mainShitWidget(self):
@@ -331,17 +334,21 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			self.loadVisibleTabs(**self._lastLoadData)
 
 	def loadVisibleTabs(self, data, projectname='', seqname='', what='', caller=''):
-		self.__log.debug('len(data)=%s, projectname=%s, seqname=%s, what=%s' \
-				     % (len(data), projectname, seqname, what))
 		self._lastLoadData = {'data':data, 'projectname':projectname,
 		                      'seqname':seqname, 'what':what}
 
 		visibleTabs = self.visibleTabs()
+		if not visibleTabs:
+			self.__log.nag('No visible tabs. Abort loading %s subtabs' % self._side)
+			return
 
 		if not data:# or len(data)!=1:
 			self.setDisabled(True)
-			self.__log.debug('no data; abort entity_tabs.load')
+			self.__log.nag('No data; abort entity_tabs.load')
 			return
+
+		self.__log.debug('len(data)=%s, projectname=%s, seqname=%s, what=%s' \
+		                 % (len(data), projectname, seqname, what))
 
 		if LOAD_FIRST: # Load only the first selected entity - dbconfig
 			loadData = [data[0]]
