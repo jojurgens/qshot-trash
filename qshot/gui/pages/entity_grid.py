@@ -385,7 +385,19 @@ class GridInject(object):
 		key = 'Lu'
 		data = {28272: False, 28277: False}
 		"""
-		self._log.notice('injectColumn2017 (%s on %i entities)' % (key, len(new_data)))
+		self._log.notice('injectColumn2017 (%s on %i entities) - caller: %s' % (key, len(new_data), caller))
+		if not caller.startswith('GridLoader'):
+			caller # breakpoint 2018-06-01
+		dataNewStyle = []
+		if key in ('tasks', 'assets'):
+			# api.EntityList stupidity hack
+			key = qshot.RELX+key
+		for id, value in new_data.items():
+			dataNewStyle.append({'id': id, key: value})
+		self.daddyGrid.DATA.updateRows(dataNewStyle)
+		return
+
+	def __injectColumn2017_OLD_STYLE(self, key, new_data, caller, highlight=NotImplemented):
 		DATA = {}
 		loaded_rows = dict((x['id'],x) for x in self.daddyGrid.ENTITY_LIST2)
 		if isinstance(new_data, list):
