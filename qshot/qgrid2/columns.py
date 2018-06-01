@@ -603,7 +603,7 @@ class ColumnList(DictMixin):
 		return col
 
 	def getVisible(self):
-		self._log.debug('')
+		self._log.nag2('')
 		return [c for c in self._columns_ if not c['hidden']]
 
 	def getHidden(self):

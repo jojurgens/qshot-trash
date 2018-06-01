@@ -95,7 +95,7 @@ class _TaskSummaryMenu_base(object):
 			               'Comp menu error. Please tell Jo')
 			appi = qshot.core.get_app_from_parent(self)
 			appi.report_exception(sys.exc_info())
-			
+
 		if (data['entity_type'] == 'Asset'\
 		   or (data['entity_type'] == 'Task'\
 		       and data['link_type'] == 'Asset')):
@@ -250,7 +250,7 @@ class TaskSummaryMenu(_TaskSummaryMenu_base,
 
 	def __init__(self, parent, APPX, show_task_history=True):
 		QtGui.QMenu.__init__(self, parent)
-		self.__debug('')
+		#self.__debug('')
 		self.parent_menu = self
 		self.DICT = self.__dict__
 		self.appx = APPX

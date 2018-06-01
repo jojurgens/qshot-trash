@@ -439,7 +439,6 @@ def iconFromString(text):
 	y = globals()[x.pop(0)]
 	while x:
 		y = getattr(y, x.pop(0))
-		print y
 		i += 1
 		if i > 10:
 			return Icon(ICONS + 'gui/grey_16.png')

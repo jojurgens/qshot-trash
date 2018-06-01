@@ -23,7 +23,7 @@ LOGGING = False
 LOCALS = False
 LOG_TO_STDOUT = False
 
-LOADLOG = register_logger('qshot.LOADING')
+LOADLOG = register_logger('qshot.LOADING.load')
 
 import logging
 _LEVELS = {

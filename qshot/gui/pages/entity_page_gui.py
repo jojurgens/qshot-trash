@@ -212,6 +212,7 @@ class EntityPage_Gui(object):
 			rightSplitter = StatefulSplitter(lay, lay.objectName()+'/splitter_center',
 			                                 initialSize = (None, 100))
 
+		self.page_layout.insertSidePanel(panel)
 
 		if config['page_type']=='Render' and self.panels.hasRightPane:
 			import qshot.entities.render.page.jobinfo_panel as panel
@@ -230,8 +231,7 @@ class EntityPage_Gui(object):
 
 		return panel
 
-
-	#@qshot.catch_errors # window load will die if initial page fails
+	@qshot.catch_errors # window load will die if initial page fails
 	def buildGui(self, subtabNameHack=''):
 		tm = ttm()
 		self.__log.info('Build %sPage' % self.page_type)
@@ -281,7 +281,6 @@ class EntityPage_Gui(object):
 		if not self.sub_tabs:
 			self.page_layout.centerSplitter_bottomContentWidget.hide()
 
-
 	def _buildRightPane(self):
 		self.__log.debug('')
 		cls = self._get_module('entity_tabs').EntityTabWidget
@@ -298,9 +297,7 @@ class EntityPage_Gui(object):
 
 		panel.signal_subTabs_lazyWidgetBuilt.connect(
 	        lambda *x: self.page.subTabBuilt2018(*x))
-
 		return panel
-
 
 	def _buildSubTabs(self):
 		self.__log.debug('')
@@ -348,7 +345,6 @@ class EntityPage_Gui(object):
 			_loggers.timing('Build SubTabs', '_buildSubTabs', tm)
 			return subTabs
 
-
 	def _build_sidebar(self):
 		"""Todo: Make this page and project dependent"""
 		self.__log.debug('')
@@ -387,7 +383,6 @@ class EntityPage_Gui(object):
 		if qshot.debug.PRINTING['build_main_gui']:
 			print('BUILD SIDEBAR: %s sec # 83jhd' % round(ttm()-tm, 3))
 		return sidebar
-
 
 	def _build_details_tab(self):
 		self.__log.info('')
@@ -453,7 +448,6 @@ class EntityPage_Gui(object):
 		if self.sub_tabs:
 			self.sub_tabs.clearTabs()
 
-
 	def _set_toolbar(self):#, width=None, height=None):
 		self.__log.debug('')
 		toolbar_module = self._get_module('toolbar')
@@ -489,7 +483,6 @@ class EntityPage_Gui(object):
 
 		return toolbar
 
-
 	def _pageGui_buildGrid(self, subtabNameHack=None):
 		self.__log.debug('Build grids (%s)' % self.parentName2018)
 		module = self._get_module('grid', entity_grid)
@@ -513,20 +506,19 @@ class EntityPage_Gui(object):
 		self.gridLoader = self.guiGrid.LOADER
 		self.__log.nag('Building grids done (%s)' % self.parentName2018)
 
-
 	@property
 	def GRID(self):
-		warnings.warn('EntityPage_Gui.GRID is deprecated')
+		qshot.RAISE_HELL('EntityPage_Gui.GRID is deprecated')
 		return self.guiGrid
 
 	@property
 	def grid(self):
-		warnings.warn('EntityPage_Gui.grid is deprecated')
+		qshot.RAISE_HELL('EntityPage_Gui.grid is deprecated')
 		return self.guiGrid
 
 	@property
 	def CONTROLLER(self):
-		warnings.warn('EntityPage_Gui.CONTROLLER is deprecated')
+		qshot.RAISE_HELL('EntityPage_Gui.CONTROLLER is deprecated')
 		return self.guiGrid
 
 	def _afterBuild(self):
@@ -559,7 +551,6 @@ class EntityPage_Gui(object):
 
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
-
 
 	def disableToolbar(self, busycursor=True):
 		"""
@@ -611,7 +602,6 @@ class EntityPage_Gui(object):
 
 	def hidePane(self, sideBarX=False, detailsX=False, editPaneX=False, subTabsX=False):
 		args = locals().copy(); del(args['self'])
-		#self._paneContainer(**args).hide()
 		if sideBarX:
 			self._paneContainer(sideBarX=True).hide()
 		if detailsX:
@@ -671,7 +661,6 @@ class EntityPage_Gui(object):
 
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
-
 
 	def __QUERY_GUI(self): pass
 

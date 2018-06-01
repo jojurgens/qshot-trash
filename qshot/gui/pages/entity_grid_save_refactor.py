@@ -11,9 +11,12 @@ from qshot import constants as C
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.core
 from entity_grid import PageGrid, GridInject
+import qshot.loggers2 as loggers
+LOG = loggers.getLogger(loggers.getLogName(__file__))
 
 def emitSaveSignal(self, what, column, value):
 	if what==C.grSave_saveTask:
+		LOG.debug('%s - %s, %s' % (what, column, value))
 		#self.__debug('emit_set_status %s' % (status_code))
 		entities = []
 		if self.first.sourcedata[C.ENTITY_TYPE]=='Task':
@@ -26,6 +29,7 @@ def emitSaveSignal(self, what, column, value):
 				    column: value,
 				    '__'+C.grSave_saveTask: 'iw3dojwiojd'})
 		else:
+			LOG.debug('%s - %s, %s' % (what, column, value))
 			step = self.first.kolumnConfig.step
 			for entity in self.selectedEntities():
 				tasks_by_step = dict((x['step'], x) for x in entity[qshot.RELX+'tasks'])
@@ -52,6 +56,7 @@ def emitSaveSignal(self, what, column, value):
 		    C.grSave_entities: entities,
 	        C.grSave_values: {column: value}
 	    }
+		LOG.debug('Emit %s' % C.grSave_saveTask)
 		self.signal_command.emit(C.grSave_saveTask, data)
 
 def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False, hello=''):

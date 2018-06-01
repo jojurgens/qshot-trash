@@ -120,7 +120,10 @@ class PixmapRefreshThread(QtCore.QThread):
 	def __init__(self, parent):
 		super(PixmapRefreshThread, self).__init__(parent)
 		self.timePassed = 0
-		v = self.parent().parent()
+		v = self.parent()
+		if not isinstance(v, (QtGui.QListView, QtGui.QTreeView)):
+			v = v.parent()
+			assert isinstance(v, (QtGui.QListView, QtGui.QTreeView))
 		self.setObjectName(v.objectName()+'/PixmapRefreshThread')
 
 	def run(self):

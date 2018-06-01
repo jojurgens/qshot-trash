@@ -8,6 +8,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.lib.helpers as h
+import qshot.reader2 as read
 from _qshot_bootstrap import SPLASHSCREEN
 
 import qshot.loggers2 as loggers
@@ -26,8 +27,9 @@ SEPARATE_THUMBNAIL_LOAD = True
 SEPARATE_THUMBNAIL_DEBUG = False
 
 class GridLoader(object):
-	_loadlog = loggers.getLogger('qshot.loading.LOADING')
-	_loadtime = loggers.getLogger('qshot.loading.LOADTIME')
+	_loadlog = loggers.getLogger('qshot.LOADING.load')
+	_loadprog = loggers.getLogger('qshot.LOADING.loadprog')
+	_loadtime = loggers.getLogger('qshot.LOADING.time')
 
 	def __init__(self, grid, APPX, project, parent, pageType, DADDY):
 		self.daddyGrid = grid
@@ -43,7 +45,6 @@ class GridLoader(object):
 		self._logHack = _Logging(self.pageType)
 		isinstance(self.appx, qshot.application.QshotApp)
 
-
 	def load17(self,
 	           filters = None,
 	           clear = False,
@@ -57,7 +58,7 @@ class GridLoader(object):
 	           injectRows2018 = False,
 	           **kwargs):
 		self._loadlog.notice("%s.load() - page: %s, caller: %s"
-		                    % (self.__class__.__name__, self.pageType, caller))
+		                     % (self.__class__.__name__, self.pageType, caller))
 		self._TIMING = _TIMING() if _TIMING else None
 		caller += 'PageGrid.load >' # deprecate
 		if SPLASHSCREEN.VISIBLE:
@@ -137,27 +138,20 @@ class GridLoader(object):
 
 	def _loadProgressively(self, entity_type, filters,
 	                       emit_selection_changed=False, caller=''):
-		self._loadlog.info('_loadProgressively %s (caller: %s)' % (entity_type, caller))
+		self._loadprog.info('_loadProgressively %s (caller: %s)' % (entity_type, caller))
 		TITS = _TIMING() if _TIMING else None
-
-		import qshot.reader2 as read # lazy import - but why?
-
-		# delay extracting thumbs if more thumbs than given value (?)
-		CONFIG.LOAD_SETTINGS['extract_thumbs'] = 0
 		tm = time.time()
+
 		entity_list_obj = self.GET_FUCKSHIT(filters,
 		                                    caller = caller + 'PageGrid._loadProgressively > ',
 		                                    query_name = ('q::GridLoader._loadProgressively %s'\
 		                                                  % self.pageType))
 		entity_list = extract_entitylist(entity_list_obj)
-
 		x = self._logHack.loadProgressively(entity_list_obj, entity_type,
 		                                entity_list, TITS, tm)
 
-		for level, msg in x:
-			record = self._loadlog.warn(msg)#, frame=-2)
-
 		if not entity_list:
+			self._loadprog.debug('Nothing found; clear grid and abort')
 			self.DADDY.page.clear()
 			return
 		#-----------------------------------------------------------------------
@@ -168,17 +162,21 @@ class GridLoader(object):
 		# grid first
 		if self._instantLoadRelations('Version', entity_list):
 			if SEPARATE_THUMBNAIL_LOAD:
+				self._loadprog.debug('Separate thumbnail load')
 				self._loadVersions(strategy='all', entity_list=entity_list, TITS=TITS)
 			else:
+				self._loadprog.debug('Some old shit')
 				self._loadVersionsOLD(instantLoad=True, entity_list=entity_list, TITS=TITS)
 			if _TIMING:
 				TITS.tm = time.time()
 
 		#-----------------------------------------------------------------------
 		if self._instantLoadRelations('Task', entity_list):
+			self._loadprog.debug('Instaload tasks')
 			self._loadTasks(instantLoad=True, TITS=TITS, entity_list=entity_list,
 			                read=read, entity_type=entity_type, caller=caller)
 		else:
+			self._loadprog.debug("Delayed load tasks - set entity.tasks='deferred_load'")
 			for e in entity_list:
 				# reader_new.find_shots() adds tasks = 'deferred_load'
 				# This does not happen on assets. Maybe fix some day
@@ -193,6 +191,7 @@ class GridLoader(object):
 		tm = time.time()
 
 		if entity_type == 'Shot' and not self._instantLoadRelations('Version', entity_list):
+			self._loadprog.debug("Don't show default shot thumbnails")
 			# Don't show default shot thumbnails, since it will often be different
 			# from the Version thumbnail, so we get annoying 'flashing' in the gui.
 
@@ -201,10 +200,10 @@ class GridLoader(object):
 			for e in entity_list:
 				e['_thumbnail'] = ''
 
+		self._loadprog.debug("Fill grid")
 		self.fillGrid(entity_list, caller='PageGrid._loadProgressively',
 		              emit_selection_changed=emit_selection_changed)
-
-		self._loadlog.info('[TIMING]: _loadProgressively > fillGrid %i rows: %s sec'\
+		self._loadprog.debug('Fill grid DONE - %i rows: %s sec'\
 		                   % (len(entity_list), round(time.time()-tm, 3)))
 
 		self.repaint()
@@ -219,10 +218,13 @@ class GridLoader(object):
 		tm = time.time()
 		if entity_type=='Shot' and not self._instantLoadRelations('Version', entity_list):
 			if SEPARATE_THUMBNAIL_LOAD:
+				self._loadprog.debug("Do version thumbnails")
 				self._loadVersions(strategy='thumbnails', entity_list=entity_list,  TITS=TITS)
 				self.repaint()
+				self._loadprog.debug("Do version - rest of the shit")
 				self._loadVersions(strategy='rest_of_shit', entity_list=entity_list,  TITS=TITS)
 			else:
+				self._loadprog.debug("Do version - old style (thumbnails and data at same time)")
 				self._loadVersionsOLD(instantLoad=False, entity_list=entity_list,  TITS=TITS)
 			self.repaint()
 
@@ -230,19 +232,22 @@ class GridLoader(object):
 			TITS.tm = time.time()
 
 		if not self._instantLoadRelations('Task', entity_list):
+			self._loadprog.debug("Do tasks")
 			self._loadTasks(instantLoad=False, entity_list=entity_list,
 			                read=read, entity_type=entity_type,
 			                caller=caller, TITS=TITS)
 
 		_print_timing_5621(TITS, entity_type)
 
-		if entity_type=='Shot' and self.project.code != 'knutsen': # dbconfig
+		if entity_type=='Shot' and self.project['code'] != 'knutsen': # dbconfig
+			self._loadprog.debug("Do assets")
 			assets = read.shot_fetch_assets(entity_list, self.injectAssets_callback)
 
 		if entity_type=='Asset' \
-		   and self.project.code in ('elias','solan','solan1','solan2','solan3',
+		   and self.project['code'] in ('elias','solan','solan1','solan2','solan3',
 		                            'knutsen','odd','sabeltann','hakkebakke'): # dbconfig
-			assets = read.asset_fetch_shotcount(self.project.code, entity_list,
+			self._loadprog.debug("Do asset/shotcount")
+			assets = read.asset_fetch_shotcount(self.project['code'], entity_list,
 			                                    self._injectShotCount_callback)
 
 
@@ -260,7 +265,7 @@ class GridLoader(object):
 			#grouping, sorting = self.daddyGrid.grouping(), "parent.CONTROLLER.sorting()"
 			# seq_has_tasks = self.appx.dbconfig.get_projects_with('sequence_has_tasks', True)
 			import qshot.configg.step_status_config as cnf
-			if self.projectname in cnf.NO_TASKS:
+			if self.project['code'] in cnf.NO_TASKS:
 				return None
 
 			grouping = self.daddyGrid.gridGrouping()
@@ -440,9 +445,6 @@ class GridLoader(object):
 			          'inject %i versions'  % len(versions), time_build=True)
 			self._loadlog.debug(TITS.message)
 
-
-
-
 	def _loadVersionsOLD(self, instantLoad, entity_list, TITS):
 		parent = self.daddyGrid
 		self._loadlog.debug('')
@@ -517,7 +519,7 @@ class GridLoader(object):
 				inject[id]['set'] = sets[0]['code']
 				locations[id] = sets[0]['code']
 
-			if self.projectname.startswith('solan'):
+			if self.project['code'].startswith('solan'):
 				shortnames = [x['shortname'] for x in shotassets if x['shortname']]
 				for sn in CONFIG.SOLAN3_PUPPET_COUNT:
 					inject[id][sn] = sn in shortnames
@@ -531,7 +533,7 @@ class GridLoader(object):
 				                     qshot.RELX+'assets': []}
 
 
-		if self.projectname.startswith('solan'):
+		if self.project['code'].startswith('solan'):
 			# Per-character checkbox showing which chars are used in each shot.
 			# Only implemented on Solan. We should either deprecate this or improve it.
 			# Probably deprecate...
@@ -560,18 +562,17 @@ class GridLoader(object):
 		"""margle!-banana-2003-@(!"""
 		self._loadlog.debug('')
 		grid = self.daddyGrid
-		import qshot.reader2
 		import qshot.reader_compat as reader_compat
 
 		if self.pageType=='Take':
 			# totally lame, but load_takes() needs `self`, fix later
-			reader_compat.load_takes(self, self.projectname, filters,
+			reader_compat.load_takes(self, self.project['code'], filters,
 			                         step = grid.__dict__.get('STEPSTEPSTEP'),
 			                         load_id = None)
 			return 'FUCK OFF'
 
 		return qshot.reader2.GET_FUCKSHIT(self.pageType,
-		                                  self.projectname,
+		                                  self.project['code'],
 		                                  filters,
 		                                  query_name = query_name,
 		                                  step = grid.__dict__.get('STEPSTEPSTEP'),
@@ -692,7 +693,7 @@ class GridLoader(object):
 				raise Exception('CHECK THIS: inject no data; clear controller/sourcedata')
 
 			if not hasattr(self.DADDY, 'page_type'):
-				print 'filthy monkey bug'
+				qshot.RAISE_HELL('filthy monkey bug')
 			elif self.DADDY.page_type=='Take'\
 			     and hasattr(self.DADDY, 'HACKSHIT_EntityTab'):
 				# Fix Knut's load Qtake bug - entity_lists not cleared in all places
@@ -710,7 +711,7 @@ class GridLoader(object):
 				id_page2 = id(self.DADDY.ENTITY_LIST2)
 				id_cont2 = id(grid.DATA.gridRows18)
 				if not (x is id_grid for x in [id_page,id_cont,id_grid2,id_page2,id_cont2]):
-					print 'data mismatch after clear'
+					qshot.RAISE_HELL('data mismatch after clear')
 			else:
 				grid.clear()
 			return
@@ -776,7 +777,6 @@ def _stupid_load_debug(kwargs, filters):
 		kwargs
 
 	if filters in (None, qshot.NO_VALUE, qshot.NULL):
-		warnings.warn('load: filters=qshot.NO_VALUE')
 		raise qshot.FilterError('load: filters=qshot.NO_VALUE')
 
 	if filters and filters == {'custom_search_filter': False,
@@ -785,8 +785,6 @@ def _stupid_load_debug(kwargs, filters):
 
 	if isinstance(filters, dict) and sorted(filters.keys()) == ['text_search', 'uid'] :
 		raise qshot.FilterError('text_search, uid')
-
-
 
 
 
@@ -817,7 +815,6 @@ def _printtime_3832(self, entitylist, tm):
 		                       '5B - PageGrid.fillGrid - process'+'Events', tm)
 		self._loadlog.debug(message)
 
-
 def _print_timing_9281(self, entity_list2):
 	if self._TIMING:
 		msg = self._TIMING.prnt('load 1', self.pageType, 'PageGrid.load: fetched %i %ss'\
@@ -829,7 +826,6 @@ def _print_timing_3145(self, entity_list2):
 		msg = self._TIMING.prnt('load 2', self.pageType, 'PageGrid.load: loaded %i %ss'
 		                        % (len(entity_list2), self.pageType.lower()))
 		self._loadlog.debug(msg)
-
 
 def _print_timing_8371(self, entity_list):
 	if self._TIMING:
@@ -853,7 +849,6 @@ def _print_timing_5621(TITS, entity_type):
 	if _PRINT_TIMING:
 		print '      load {0:.2f}'.format(TITS.load)
 		print '     build {0:.2f}'.format(TITS.build)
-		print 'thumbnails', round(CONFIG.LOAD_SETTINGS['extract_thumbs'], 3)
 		print entity_type+' TOTAL {0:.2f}'.format(time.time()-TITS.total)
 				##import pprint
 				##pprint.pprint(loggers.MAIN_TIMING['qgrid.data'])
@@ -870,7 +865,7 @@ class _Logging:
 	"""
 	Moving functionality for timing logging to here. Only implemented one
 	method, but works fine, so let's do it properly when we have the time."""
-	log = loggers.getLogger('qshot.loading.LOADTIME')
+	log = loggers.getLogger('qshot.LOADING.time')
 
 	def __init__(self, pageType):
 		self.pageType = pageType

@@ -28,7 +28,10 @@ import qshot._timing as _timing
 _LOGNAME = _loggers.get_logname(__file__)
 _time_load = _timing._time_load
 
-
+# todo:
+# REMOVE signal_set_task_value, set_task_multiple_values, etc
+# RENAME get_selected_entities, custom_filter
+# MOVE selectRows
 class LoadManager(object):
 	_log    = _loggers.register_logger(_LOGNAME+'.LoadManager')
 	_loadlog = _loggers.LOADLOG
@@ -281,7 +284,7 @@ class EntityPage(object):
 		self._log.debug('EntityPage init')
 		self.DICT = self.__dict__
 
-		if hasattr(self, 'load') or hasattr(self, 'megaLoadFromPage'):
+		if any([hasattr(self, x) for x in ('load','megaLoadFromPage','CONTROLLER','GRID','grid')]):
 			qshot.RAISE_HELL('class has deprecated method')
 
 		# We register each page as widgets in the app, even though they're not
@@ -404,8 +407,6 @@ class EntityPage(object):
 		# this belongs on gui class, but keep one here to make subclassing easier
 		pass
 
-	def __signal(self): pass
-
 	def _init_slots_after_build(self):
 		self._log.debug('')
 		# connect to contextMenu signal on view
@@ -478,7 +479,6 @@ class EntityPage(object):
 	def reloadPanel(self, pageType, force=False):
 		"Do a reload of any right side or bottom panel. Not fully implemented yet"""
 		print "self.GUI.sub_tabs.reloadPanel(pageType)"
-
 
 	if qshot.SHARE_DATA:
 		@property
@@ -577,10 +577,7 @@ class EntityPage(object):
 
 		return text
 
-
-	#---------------------------------------------------------------------------
-	#---------------------------------------------------------------------------
-
+	#--------------------------------------------------------------------------
 	def __save(self): pass
 
 
@@ -601,7 +598,6 @@ class EntityPage(object):
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
 
-
 	def clear(self):
 		'''Tells the ViewManager to clear all views belonging to page'''
 		self._log.debug('')
@@ -616,7 +612,7 @@ class EntityPage(object):
 		self.pageGrid.LOADER._current_filters = None
 
 		self.pageGrid.views.clear()
-		#self.pageGrid.view3().setCursor(Qt.ArrowCursor)
+		##self.pageGrid.view3().setCursor(Qt.ArrowCursor)
 
 		if hasattr(self, 'clearSubtabs'):
 			self.clearSubtabs()
@@ -625,7 +621,6 @@ class EntityPage(object):
 			self.GUI.detailsTab().clearGrid()
 
 		self.widget.signal_set_window_title.emit('CLEAR') # todo: not if subtab
-
 
 	def __grid_rows_selected(self):pass
 
@@ -654,9 +649,7 @@ class EntityPage(object):
 				code = item.get('code')['value']
 				if code in codes:
 					indexes.append(index)
-
 		view.selectRows(indexes)
-
 
 	def selectedEntities(self, quiet=True): # refactored version, ugly one in Page
 		self._log.nag('')
@@ -728,7 +721,6 @@ class EntityPage(object):
 
 	def __view_signals(self):pass
 
-
 	def onDoubleClicked(self, view, index):
 		self._log.nag('%i/%i' % (index.row(),index.column()))
 		if not index.isValid():
@@ -747,9 +739,7 @@ class EntityPage(object):
 			if self._mixin_onDoubleClick(view, index):
 				return
 
-
-	def empty_filters(self, filters=None):
-		filters = filters or self.sidebar.get_filters('empty_filters')
+	def _emptyFilters(self, filters):
 		for v in filters.values():
 			if isinstance(v, dict) and 'conditions' in v:
 				if v['conditions'] != []:
@@ -758,16 +748,13 @@ class EntityPage(object):
 				return False
 		return True
 
-
 	def _on_sidebar_filters_changed(self, caller=''):
-		#self._log.info('_on_sidebar_filters_changed (caller: %s)'%caller)
 		self._loadlog.debug("%s page _on_sidebar_filters_changed() - caller: %s" \
 				      % (self.page_type, caller))
 		caller += '/_on_sidebar_filters_changed'
 		if self.config_page.is_subtab:
 			qshot.RAISE_HELL("_on_sidebar_filters_changed isn't supposed to be called on subtabs, I think...")
 
-		#caller += 'shot.Page._on_sidebar_filters_changed > '
 		# Set isLoading to True, to avoid multiple loads. Use a timer to
 		# reset this, in case something goes wrong.
 		# TODO: This is used on task_sidebar AND shot_page, needs to be cleaned up a bit
@@ -798,7 +785,7 @@ class EntityPage(object):
 		if self.notePanel():
 			self.loadManager.loadNotes('NO_NOTES_CLEAR_PANEL') # breakpoint 2018-03-09
 
-		if not filters or self.empty_filters(filters):
+		if not filters or self._emptyFilters(filters):
 			#raise Exception('yeah okay, so that happened')
 			self._loadlog.debug('clear page')
 			self.clear()
@@ -819,7 +806,6 @@ class EntityPage(object):
 
 		if self.page_type in ('Shot','Task'):
 			self._internal['is_loading'] = False
-
 
 	def _on_show_contextmenu(self, menu):
 		self._log.debug('')
@@ -860,7 +846,6 @@ class EntityPage(object):
 			view = self.pageGrid.viewManager.currentView
 			rows = view.getSelected()
 			self.pageGrid.signal_afterSelectionChanged_DATA.emit(view, rows)
-
 
 	def afterGridSelectionChanged(self, gridSelectionData):
 		"""
@@ -944,14 +929,9 @@ class EntityPage(object):
 			firstrow = {}
 
 		notePanel, infoPanel = self.notePanel(), self.infoPanel()
-
 		if ((notePanel and notePanel.isVisible() and notePanel.width() > 30)
 		    or (infoPanel and infoPanel.isVisible() and infoPanel.width() > 30)):
-			#if firstrow:
 			self.loadManager.loadNotes(firstrow)
-			#else:
-			#	#self.note_widget.clearNotes()
-			#	self.loadManager.loadNotes('NO_NOTES_CLEAR_PANEL')
 
 		self.loadManager.loadWhatever(firstrow)
 
@@ -1099,7 +1079,7 @@ class EntityPage(object):
 				'project': self.project}
 		self.widget.signal_command.emit(operation, args)
 
-	def signal_from_subtab_2019(self, what, args):
+	def __signal_from_subtab_2019(self, what, args):
 		raise NotImplementedError('signal_from_subtab_2019')
 
 	def _command_delegator(self, what, args):
@@ -1117,7 +1097,6 @@ class EntityPage(object):
 		elif what=='move_shots':
 			import qshot.sm.gui.shotform_scratch as details_scratch
 			details_scratch.move_shots(self)
-
 		elif what == 'open_dir':
 			self.cmd_open_dir(args)
 
@@ -1177,7 +1156,6 @@ class EntityPage(object):
 		elif what in (c.THUMBNAIL_SCREENGRAB, c.GALLERY_SCREENGRAB, c.PASTE_IMAGE):
 			self.addImage(what, **args)
 
-
 		elif what=='updateStatusColumn':
 			raise DeprecationWarning('hakketasks')
 			import qshot.entities.hakketasks.page.hakketasks_cell as cell
@@ -1208,7 +1186,6 @@ class EntityPage(object):
 		self.app18.app_command(c.signal_showAppMessage,
 		                     {'level':level, 'title':title, 'message':message})
 
-
 	def copyLink(self, slectedOnly=False):
 		if slectedOnly:
 			ids = [x['id'] for x in self.get_selected_entities()]
@@ -1224,7 +1201,6 @@ class EntityPage(object):
 		clipboard = QtGui.QApplication.clipboard()
 		clipboard.setText(text)
 		return text
-
 
 	def addImage(self, operation, paths=None): # perhaps move to app
 		self._log.info(u"EntityPage.addImage(what='%s', paths=%s)" % (operation, operation))
@@ -1278,7 +1254,6 @@ class EntityPage(object):
 			self.app18.gui.show_error(err)
 			self.app18.raise_exception(err)
 
-
 	def cmd_open_dir(self, paths='', use_view_under_mouse=False):
 		self._log.debug(u"EntityPage.cmd_open_dir(paths=%s)" % paths)
 		if self.page_type=='Asset':
@@ -1305,7 +1280,6 @@ class EntityPage(object):
 		entities = [x.sourcedata for x in rows]
 		self.app18.gui.open_dir(entities)
 
-
 	def cmd_create(self):
 		self._log.debug('')
 		def callback(records):
@@ -1317,7 +1291,6 @@ class EntityPage(object):
 				# load all currently loaded rows, plus the entity that was just created
 				load_ids = [x['id'] for x in self.ENTITY_LIST2]
 				load_ids.extend(new_ids)
-
 				self.loadManager.gigaLoad(filters = {'conditions': {'conditions': [['id', 'is', load_ids]],
 					                                    'operator': 'and'},
 					                     'operator': 'and'},
@@ -1342,7 +1315,6 @@ class EntityPage(object):
 		gui.after_save.connect(callback)
 		self._pageWindows.setdefault('createEntity',[])
 		self._pageWindows['createEntity'].append(gui)
-
 
 	def set_focus_searchfield(self):
 		self._log.debug('')
@@ -1441,7 +1413,6 @@ class PageConfig(sdict):
 
 		del(config_overrides, subTab, gridConfig)
 
-
 		# Just grab some shit from parent page
 		self.page_type = owner.page_type
 		self.project = owner.project
@@ -1490,7 +1461,8 @@ class PageConfig(sdict):
 		return self.__dict__.copy()
 
 
-# notebranch
+# From 2.7- right pane is kind'a broken in 3.0 at the moment, so leave this
+# here and see if we'll need it
 def __onSwitchTabsRight(self, tabnum):
 	activeTab = self.sidebar_right_tabwidget.currentWidget()
 	selected = self.get_selected_entities(quiet=True)
@@ -1519,7 +1491,6 @@ def __onSwitchTabsRight(self, tabnum):
 			self.note_widget.headerWidget.titleLabel.setText('\n'+selected[0]['code'])
 		except:
 			pass
-
 
 
 def __currentMainTab(self, errors='ignore'):

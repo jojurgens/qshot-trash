@@ -378,7 +378,7 @@ class ViewContextMenu(QtGui.QMenu):
 		self.addMenu(self.thumbnailMenu)
 
 	def makeAction(self, *args, **kwargs):
-		self.__debug('')
+		#self.__debug('')
 		return makeAction(self, *args, **kwargs)
 
 	def _emit_signal(self, what, signal, *args):
