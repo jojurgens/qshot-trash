@@ -216,13 +216,9 @@ QMenu::indicator {
 		#self._setup_noteCountLabel()
 
 		# if the ui file contains the url and link buttons, hide them
-		if hasattr(self, 'url_frame'):
-			self.url_frame.hide()
-		if hasattr(self, 'url'):
-			self.url.hide()
-			self.pushButton_3.hide()
-			self.pushButton_4.hide()
-			self.pushButton_5.hide()
+		for name in ('url_frame', 'url', 'pushButton_3', 'pushButton_4', 'pushButton_5'):
+			if hasattr(self, name):
+				getattr(self, name).hide()
 
 		# junior version, no top header
 		if self._parent.config_global.junior or qshot.EXECUTABLE in ('hiero','puke','rv'):
@@ -284,9 +280,6 @@ QMenu::indicator {
 				self.noteCountLabel.setText('%i'%len(count_notes))
 				self.noteCountLabel.setStyleSheet(colo)
 				self.noteCountLabel.show()
-
-	def copyPasteUrlCommand(self, what):
-		self._parent.page()._command_delegator(what, {})
 
 	def _setup_login_button(self):
 		selectUser = qshot.LoggedInUser.name.lower()

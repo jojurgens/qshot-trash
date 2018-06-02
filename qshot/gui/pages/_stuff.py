@@ -17,7 +17,6 @@ class EntityPage_mainWidget(QtGui.QWidget):
 	signal_somethingHappened         = QtCore.Signal(str, object)
 
 	signal_set_window_title = QtCore.Signal(str)
-	signal_set_url          = QtCore.Signal(dict)
 	signal_set_dirty = QtCore.Signal(dict)
 
 	# dont know anout these

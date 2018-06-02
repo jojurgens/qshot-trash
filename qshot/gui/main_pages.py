@@ -49,7 +49,6 @@ class PageManager(QtGui.QWidget):
 	signal_go_to_project          = QtCore.pyqtSignal(object, bool)
 	signal_command                = QtCore.pyqtSignal(str, dict)
 	signal_set_window_title       = QtCore.pyqtSignal(str)
-	signal_set_url                = QtCore.pyqtSignal(dict)
 
 	signal_data_loaded                          = QtCore.pyqtSignal(object)
 	signal_somethingHappened      = QtCore.pyqtSignal(str, object)
@@ -156,9 +155,6 @@ class PageManager(QtGui.QWidget):
 		page.widget.signal_set_window_title.connect(
 	        lambda *x: EMIT('signal_set_window_title',
 		                    self.signal_set_window_title, *x))
-
-		page.widget.signal_set_url.connect(
-		    lambda *x: EMIT('signal_set_url', self.signal_set_url, *x))
 
 
 	def emit_signal(self, name, signal, *args):

@@ -20,7 +20,6 @@ def setupLinkMenuButtons(self, lay):
 		w.setIcon(qicons.icons.link24.QIcon)
 		w.linkMenu = Linkmenu(w)
 		w.linkMenu.copyLink.connect( lambda: self.appx.copy_link())
-		w.linkMenu.pasteLink.connect(lambda: self.appx.paste_link())
 		w.setMenu(w.linkMenu)
 
 	if SHOW_LINKBUTTON_1:

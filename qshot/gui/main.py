@@ -217,7 +217,6 @@ class QshotWindow(qtwindow.MainWindow):
 
 		self.gui.previousButton.clicked.connect(lambda *x: self.pageLoader.history.go(-1))
 		self.gui.nextButton.clicked.connect(lambda *x: self.pageLoader.history.go(1))
-		#self.gui.url.hide()
 
 	# ==========================================================================
 
@@ -543,9 +542,6 @@ class QshotWindow(qtwindow.MainWindow):
 		self._log.debug('')
 		self.pageLoader.x_setDirtyPage(page_type, projectname)
 
-	def pasteLink(self, url=''):
-		self.pageLoader.pasteLink(url)
-
 	# ==========================================================================
 
 	def __save_restore_setting(self): pass
@@ -776,9 +772,6 @@ class QshotWindow(qtwindow.MainWindow):
 
 			self.settingsWrite()
 
-		elif what == 'pasteLink':
-			self.pasteLink()
-
 		elif what == 'setDirtyPage':
 			self.pageLoader._setDirtyPage(**args)
 
@@ -855,10 +848,6 @@ class PageLoader(object):
 			else:
 				self._log.nag("Set project specific page")
 				self.x_setPage(curentPage.page_type, project)
-
-		if hasattr(w, 'url_field'):
-			w.url_field.setText('p=%s'%project['id'])
-
 
 	def x_setPage(self, pageType, project=None, setProject=True,
 	            caller='PageLoader', addToHistory=True,
@@ -940,13 +929,6 @@ class PageLoader(object):
 			self.x_setPage('Help')
 			if qshot.DEV:
 				self.w.appx.raise_exception(err)
-
-	def pasteLink(self, url=''):
-		url, valid = QtGui.QInputDialog.getText(self.w, 'Paste Url', 'Paste Url:',
-		                                        QtGui.QLineEdit.Normal, '')
-		if valid:
-			print url
-
 
 	def toggleProject(self, *x):
 		self._log.debug('')
