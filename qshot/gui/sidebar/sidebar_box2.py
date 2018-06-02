@@ -499,42 +499,6 @@ class ListFilterBox(Box2):
 		self.listWidget.blockSignals(False)
 		self.set_box_dirty(False)
 
-##	def closeEvent(self, event):
-##		self._log.debug('')
-##		super(ListFilterBox, self).closeEvent(event)
-
-##	def showEvent(self, event):
-##		self._log.debug('')
-##		self._built = True
-##		super(ListFilterBox, self).showEvent(event)
-####		# PySide keeps doing this silly thing:
-####		# TypeError: 'PySide.QtGui.QWidget.showEvent' called with wrong argument types:
-####		# 	PySide.QtGui.QWidget.showEvent(PySide.QtGui.QResizeEvent)
-####		# 	Supported signatures:
-####		# 	PySide.QtGui.QWidget.showEvent(PySide.QtGui.QShowEvent)
-####		# Probably doesnt matter
-####		try:
-####			super(ListFilterBox, self).showEvent(event)
-####		except TypeError as err:
-####			print repr(err)
-##
-##	def hideEvent(self, event):
-##		self._log.debug('')
-##		if self._built:
-##			self.saveBoxSettings()
-##		super(ListFilterBox, self).hideEvent(event)
-
-##	def destroy(self):
-##		self._log.debug('')
-##		super(ListFilterBox, self).destroy()
-
-##	def thisFuckingPrefsSavingRefactor(self):
-##		slected = [x.data(0) for x in self.listWidget.selectedItems()]
-##		return {'selected': slected}
-
-	#@qshot.swallow
-
-
 	def appPrefs_boxGetState(self, caller=''): # Box2
 		self._log.nag('')
 		selected = [x.data(0) for x in self.listWidget.selectedItems()]
@@ -550,12 +514,6 @@ class ListFilterBox(Box2):
 		assert isinstance(caller, basestring)
 		if not settings:
 			return
-
-		# no man, this is for seqlist! nice mess, eh?
-		##if settings['listWidgetSelection']:
-		##	self.content.selectEntListShit(settings['listWidgetSelection'])
-		##elif self.content.selectedEntities():
-		##	self.content.clearSelection()
 		try:
 			if settings['listWidgetSelection']:
 				self.listWidget.selectByValue(0, settings['listWidgetSelection'],
@@ -768,16 +726,19 @@ class TagFilterBox(ListFilterBox):
 		import qshot.icons2 as qicons
 		iconLay = QtGui.QHBoxLayout()
 		iconLay.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))
-		b1 = FlatHoverButt2(self, maximumWidth=16, maximumHeight=16,
-		                    icon=qicons.gui.listWidget_1.QIcon,
-		                    parentLayout=iconLay)
-		b2 = FlatHoverButt2(self, maximumWidth=16, maximumHeight=16,
-		                    icon=qicons.gui.listWidget_2.QIcon,
-		                    parentLayout=iconLay)
-		b2 = FlatHoverButt2(self, maximumWidth=16, maximumHeight=16,
-		                    icon=qicons.gui.listWidget_3.QIcon,
-		                    parentLayout=iconLay)
-		self.mainLayout.addLayout(iconLay)
+##		b1 = FlatHoverButt2(self, maximumWidth=16, maximumHeight=16,
+##		                    clicked = lambda *x: self.listWidget.setViewMode(QtGui.QListWidget.ListMode),
+##		                    icon=qicons.gui.listWidget_1.QIcon,
+##		                    parentLayout=iconLay)
+##		b2 = FlatHoverButt2(self, maximumWidth=16, maximumHeight=16,
+##		                    icon=qicons.gui.listWidget_2.QIcon,
+##		                    clicked = lambda *x: self.listWidget.setViewMode(QtGui.QListWidget.IconMode),
+##		                    parentLayout=iconLay)
+####		b2 = FlatHoverButt2(self, maximumWidth=16, maximumHeight=16,
+####		                    icon=qicons.gui.listWidget_3.QIcon,
+####		                    clicked = lambda *x: self.listWidget.setViewMode(QtGui.QListWidget.IconMode),
+####		                    parentLayout=iconLay)
+##		self.mainLayout.addLayout(iconLay)
 
 	def load(self, values):
 		if self._useTagEditor:

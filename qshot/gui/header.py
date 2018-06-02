@@ -514,14 +514,6 @@ QMenu::indicator {
 		bar.mousePressEvent = lambda event: _mousePressEvent(bar, event)
 		bar.mouseMoveEvent = lambda event: _mouseMoveEvent(bar, event, self._parent)
 
-
-	def _debug_stuff(self):
-		if qsconfig.debug['show_layout_labels']:
-			from qshot.qt.widgets.misc import RotatedLabel
-			self.verticalLayout.insertWidget(0, QtGui.QLabel('gui.verticalLayout'))
-			self.horizontalLayout_2.insertWidget(0, QtGui.QLabel('gui.horizontalLayout_2'))
-
-
 	def projectChanged(self, projectname):
 		hideTabs = ['Home', 'Task', 'Scene', 'Playlist', 'Cut', 'Take']
 		showTabs = []
@@ -531,17 +523,11 @@ QMenu::indicator {
 			showTabs.append('Take')
 		if projectname in qsconfig.projects.has_render:
 			showTabs.append('Render')
-##			self.pageLink_Playlist.show()
-##			self.pageLinkSep_Cut.show()
-##		else:
-##			self.pageLink_Playlist.hide()
-##			self.pageLinkSep_Cut.hide()
 
 		for x in hideTabs + showTabs:
 			for y in ('pageLink_'+x,'pageLinkSep_'+x):
 				if y in self.__dict__:
 					self.__dict__[y].setVisible(x in showTabs)
-
 
 		# Just hide back/forwards buttons by removing the icon. We'll still
 		# have them in the gui to maintain the spacing

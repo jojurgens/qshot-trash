@@ -103,51 +103,12 @@ class SideBar(sidebar.SideBar):
 	def getSidebarFilters(self, caller='?'):
 		filters = self.get_standard_filters(caller)
 		filters2 = super(SideBar, self).getSidebarFilters(caller)
-		# try to return just standard result from super's getSidebarFilters and see how it goes
 		return filters2
-
-		clauses = filters2['conditions']['conditions']
-		if filters.get('custom_search_filter', None):
-			return filters
-
-		asset_type = self.boxes[c.sb_asset_type].listWidget.selectedItems()
-		asset_type = [x.text() for x in asset_type]
-
-		tags = self.boxes[c.sb_tags].listWidget.selectedItems()
-		tags = [x.text() for x in tags]
-
-		subtype = self.boxes['asset_subtype'].listWidget.selectedItems()
-		subtype = [x.text() for x in subtype]
-
-		#text_search = self.SEARCH_FIELD_UGLY_HACK.text()
-
-		conditions, linked = {}, {}
-		if asset_type or subtype or tags:
-			conditions = {'operator': 'and', 'conditions': []}
-			if asset_type:
-				conditions['conditions'].append(['type', 'is', asset_type])
-			if tags:
-				conditions['conditions'].append(['tagstr', 'is', tags])
-			if subtype:
-				conditions['conditions'].append(['subtype', 'is', subtype])
-
-		linked_tasks = self.boxes['taskfilters'].content\
-		                        .getCondition('assetfile.SideBar.get_filters')
-		if linked_tasks:
-			linked = {'Task': linked_tasks}
-
-		if conditions:
-			filters['conditions'] = conditions
-		if linked:
-			filters['qq_linked'] = linked
-
-		with_thumbnail = self.f_with_thumbnails.isChecked()
-		with_path = self.f_with_paths.isChecked()
-		if with_path or with_thumbnail:
-			filters['custom_filters'] = {'with_thumbnail': with_thumbnail,
-			                             'with_path': with_path}
-
-		return filters
+		##with_thumbnail = self.f_with_thumbnails.isChecked()
+		##with_path = self.f_with_paths.isChecked()
+		##if with_path or with_thumbnail:
+		##	filters['custom_filters'] = {'with_thumbnail': with_thumbnail,
+		##	                             'with_path': with_path}
 
 	def has_filters(self):
 		self._log.debug('')
