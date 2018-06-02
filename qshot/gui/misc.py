@@ -50,43 +50,6 @@ def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
 		clipboard.setText(command)
 
 
-def history_go(self, where): # self.history_current, self.history = -1,[]
-	if (self.history_current, where) == (-1, 1):
-		return
-##	if self.history_current == where:
-##		return
-
-	try:
-		project, page = self.history[self.history_current + where]
-	except:
-		return
-	print '%s/%s -- %s/%s' % (self.history_current + where, len(self.history), project, page)
-	if project != self.current_page().project:
-		self.signal_go_to_project.emit(project, False)
-
-	self.set_page(project, page, add_to_history=False)
-
-	self.history_current = self.history_current + where
-
-def __historyMenu__showMenu(self, pos):
-	for ac in self.actions():
-		self.removeAction(ac)
-	from qshot.qt.qthelpers import makeAction
-	history = self.parent().pages.history
-	if len(history)<2:
-		return
-	history = history[:-1]
-	history.reverse()
-	for entry in history:
-		if entry[1] in ('Help', 'Project', 'User', 'MyTasks', 'Note', 'Ticket'):
-			projectname = ''
-		else:
-			projectname = entry[0]['name'] + ' - '
-		makeAction(self, '%s%s' % (projectname, entry[1]))
-
-	self.exec_(QtGui.QCursor.pos())
-
-
 class ConfigMenu(QtGui.QMenu):
 	signal_restore_defaults = QtCore.pyqtSignal()
 	signal_save_settings = QtCore.pyqtSignal()
@@ -957,67 +920,6 @@ class FontSizeMenu(QtGui.QMenu):
 		qth.makeAction(self, '16', lambda *x: self.signal_setFontSize.emit('16'))
 		self.addSeparator()
 		qth.makeAction(self, 'Restore',              lambda *x: self.signal_setFontSize.emit('-1'))
-
-"""
-##class __HistoryMenu(QtGui.QMenu):
-####	def __init__(self, parent):
-####		super(HistoryMenu, self).__init__(parent)
-####		#self.DADDY = daddy
-##
-##	def showMenu(self, pos):
-##		misc.historyMenu__showMenu(self,pos)
-##
-##class BookmarkMenu(QtGui.QMenu):
-##	set_bookmarked_page = QtCore.pyqtSignal(str, str)
-##
-##	def __init__(self, parent, parent_window):
-##		super(BookmarkMenu, self).__init__(parent)
-##		self._inited = False
-##		self._parent_window = parent_window
-##
-##	def showEvent(self, x):
-##		misc._BookmarkMenu__showEvent(self)
-##		super(BookmarkMenu, self).showEvent(x)
-##
-##	def	setPage(self, project, page):
-##		self._parent_window.setPage(page, project)
-##
-##	def addBookmark(self, *x):
-##		misc._BookmarkMenu__addBookmark(self)
-##
-##	def editBookmarks(self, *x):
-##		misc._BookmarkMenu__editBookmarks(self)
-##def _BookmarkMenu__showEvent(self):
-##
-##	if not self._inited:
-##		from qshot.qt.qthelpers import makeAction
-##		bookmarks = [
-##			({'code': 'knutsen', 'name': 'Knutsen', 'id': 408}, 'Shot'),
-##			({'code': 'knutsen', 'name': 'Knutsen', 'id': 408}, 'Asset'),
-##			({'code': 'solan2', 'name': 'Solan og Ludvig 2', 'id': 409}, 'Shot')]
-##
-##		for project, page in bookmarks:
-##			makeAction(self, '%s - %s' % (project['name'], page),
-##			           lambda x, pr=project, pg=page: self.setPage(pr,pg))
-##		self.addSeparator()
-##		makeAction(self, 'Add bookmark')
-##		makeAction(self, 'Edit bokkmarks...')
-##		self._inited = True
-##
-##
-##def _BookmarkMenu__addBookmark(self):
-##	self
-##def _BookmarkMenu__editBookmarks(self):
-##	self
-
-##		self.history_menu = HistoryMenu(self._parent)
-##		self.previousButton.setContextMenuPolicy(Qt.CustomContextMenu )
-##		self.previousButton.customContextMenuRequested.connect(self.history_menu.showMenu)
-##		self.previousButton.setIcon(qicons.arrow.thin_left_12.getQIcon())
-##		self.nextButton.setIcon(qicons.arrow.thin_right_12.getQIcon())
-"""
-
-
 
 
 def run_turtlesex():

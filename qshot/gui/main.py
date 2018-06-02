@@ -55,6 +55,7 @@ import qshot.gui.main_config as main_config
 import qshot.gui.header as header
 import qshot.ui.icons.qrc
 from qshot.lib.dicts import DictMixin
+import _gui_deprecated
 qshot.loggers2.QSHOT_LOGGER.info('Initial imports in {0:.2f} sec'.format(time.time()-tm))
 _LOGNAME = loggers2.getLogName(__file__)
 
@@ -214,8 +215,8 @@ class QshotWindow(qtwindow.MainWindow):
 ##		self.pages.signal_set_window_title.connect(
 ##		    lambda *x: self.statusbar_contents.set_info)
 
-		self.gui.previousButton.clicked.connect(lambda *x: self.pageLoader.go(-1))
-		self.gui.nextButton.clicked.connect(lambda *x: self.pageLoader.go(1))
+		self.gui.previousButton.clicked.connect(lambda *x: self.pageLoader.history.go(-1))
+		self.gui.nextButton.clicked.connect(lambda *x: self.pageLoader.history.go(1))
 		#self.gui.url.hide()
 
 	# ==========================================================================
@@ -444,8 +445,8 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('Ctrl+Left',  lambda: hotkey_pressed('Ctrl+Left'),  'Previous Something'),
 		    ('Ctrl+Right', lambda: hotkey_pressed('Ctrl+Right'), 'Next Something'),
 
-		    ('Alt+Left',  lambda: self.pageLoader.go(-1), 'Go to previous page'),
-		    ('Alt+Right', lambda: self.pageLoader.go(1), 'Go to previous page'),
+		    ('Alt+Left',  lambda: self.pageLoader.history.go(-1), 'Go to previous page'),
+		    ('Alt+Right', lambda: self.pageLoader.history.go(1), 'Go to previous page'),
 
 		    ('-','-','-'),
 		    ('Ctrl+F',     focusFind, 'Set focus to Search Field. (Type Q, then a sequence number and hit tab or enter)'),
@@ -816,9 +817,7 @@ class PageLoader(object):
 	def __init__(self, window):
 		self._log.debug('')
 		self.w = window
-		self.history = []
-		self.history_current = 0
-
+		self.history = _gui_deprecated.History(self)
 
 	def x_setProject(self, project=None, setPage=True):
 		self._log.info('Set project: %s' % project)
@@ -879,14 +878,12 @@ class PageLoader(object):
 		if setProject:
 			self.x_setProject(project, setPage=False)
 
-		currPage = self.x_page()
-
 		page = self.w.pages.setPageXXX(project, pageType, caller=caller,
 		                               newStyleCustomPage2017=newStyleCustomPage2017,
 		                               **kwargs)
 
 		if page not in (None, False) and addToHistory:
-			self._addToHistory(pageType, project)
+			self.history.add(pageType, project)
 		try:
 			window = page.sub_tabs._window
 			if window.showHideHack:
@@ -894,44 +891,6 @@ class PageLoader(object):
 		except:
 			pass
 		return page
-
-
-	def _addToHistory(self, pageType, project):
-		# this may have some issues with double entries, but i dont remember how it works
-		#if pages.history_current != -1:
-##		self.history = self.history[:self.history_current+1]
-##		sys.excepthook = shitfuck
-##		if not self.history or self.history[-1] != (pageType, project):
-##			self.history.append((pageType, project))
-##
-		if self.history_current != -1:
-			self.history = self.history[:self.history_current+1]
-			self.history_current = -1
-		if not self.history or self.history[-1] != (pageType, project):
-			self.history.append((pageType, project))
-
-		tip = []
-		for i,h in enumerate(self.history):
-			project = h[1]
-			if project:
-				tip.append('%i: %s/%s' % (i,h[0],project['code']))
-			else:
-				tip.append('%i: %s/%s' % (i,h[0],'None'))
-
-		self.w.gui.nextButton.setStyleSheet('color:yellow')
-		self.w.gui.previousButton.setStyleSheet('color:yellow')
-		self.w.gui.nextButton.setToolTip('\n'.join(tip))
-		self.w.gui.previousButton.setToolTip('\n'.join(tip))
-
-	def go(self, where):
-		self._log.debug('history_go')
-		if (self.history_current, where) == (-1, 1):
-			return
-
-		page, project = self.history[self.history_current + where]
-		print '%s/%s -- %s/%s' % (self.history_current + where, len(self.history), project, page)
-		self.x_setPage(page, project, addToHistory=False)
-		self.history_current = self.history_current + where
 
 	def x_page(self):
 		return self.w.pages.currentPage()
@@ -999,25 +958,6 @@ class PageLoader(object):
 			self.x_setProject(default)
 		else:
 			self.x_setProject(alternate)
-
-
-	def __historyMenu__showMenu(self, pos):
-		for ac in self.actions():
-			self.removeAction(ac)
-		from qshot.qt.qthelpers import makeAction
-		history = self.parent().pages.history
-		if len(history)<2:
-			return
-		history = history[:-1]
-		history.reverse()
-		for entry in history:
-			if entry[1] in ('Help', 'Project', 'User', 'MyTasks', 'Note', 'Ticket'):
-				projectname = ''
-			else:
-				projectname = entry[0]['name'] + ' - '
-			makeAction(self, '%s%s' % (projectname, entry[1]))
-
-		self.exec_(QtGui.QCursor.pos())
 
 ROLLBAR = False
 def main(splashscreen=_SPLASHSCREEN, logging=False, coverage=False, profile=False):
