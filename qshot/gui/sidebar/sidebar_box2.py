@@ -787,8 +787,7 @@ class TagFilterBox(ListFilterBox):
 			super(TagFilterBox, self).load(values)
 
 	def getCondition(self, caller='?', ignore=None, returnEmpty=False):
-		tags = self.listWidget.selectedItems()
-		tags = [x.text() for x in tags]
+		tags = [x.text() for x in self.listWidget.selectedItems()]
 		if tags:
 			return {
 	            'operator': 'all',
@@ -796,9 +795,3 @@ class TagFilterBox(ListFilterBox):
 	            'conditions': ['tagstr','is',tags]
 	        }
 		return {}
-
-	def appPrefs_boxApplyState(self, settings=None, blockSignals=True, caller=''): # Box_SeqList
-		pass
-
-	def appPrefs_boxGetState(self, caller=''):
-		pass
