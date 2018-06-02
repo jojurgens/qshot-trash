@@ -29,32 +29,33 @@ if 'qshot-dev' in __file__.lower():
 
 # =============================================================================
 
+STDOUT_TO_LOGGING = False
+
 # If running from a pyw file, disable stdout, as this can sometimes cause
 # 'Bad File Descriptor' errors.
-STDOUT_TO_LOGGING = False
-STDUT_TO_NULLHANDLER = 'pythonw' in sys.executable.lower()
-
-class _SwallowStdOut:
-	def write(self, string):
-		string #breakpoint
-	def close(self):
-		pass
-	def flush(self):
-		pass
-
-def swallow_stdout():
-	"""Disable sys.stdout"""
-	if not hasattr(sys, '_original_sys_stdout'):
-		sys._original_sys_stdout = sys.stdout
-		sys.stdout = _SwallowStdOut()
-
-		sys._original_sys_stdout = sys.stdout
-		sys.stdout = _SwallowStdOut()
-
-		import warnings
-		warnings.filterwarnings("ignore")
+# June 2018 - suddenly started getting crashes with this. Turned it off
+STDUT_TO_NULLHANDLER = False #'pythonw' in sys.executable.lower()
 
 if STDUT_TO_NULLHANDLER:
+	class _SwallowStdOut:
+		def write(self, string):
+			string #breakpoint
+		def close(self):
+			pass
+		def flush(self):
+			pass
+
+	def swallow_stdout():
+		"""Disable sys.stdout"""
+		if not hasattr(sys, '_original_sys_stdout'):
+			sys._original_sys_stdout = sys.stdout
+			sys.stdout = _SwallowStdOut()
+
+			sys._original_sys_stdout = sys.stdout
+			sys.stdout = _SwallowStdOut()
+
+			import warnings
+			warnings.filterwarnings("ignore")
 	swallow_stdout()
 
 # =============================================================================
