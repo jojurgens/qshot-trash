@@ -60,9 +60,11 @@ class Box2(q.QFrame):
 			self.setMaximumHeight(height)
 
 		self.buildBox()
+		try:
+			self.appPrefs_boxApplyState()
+		except Exception as err:
+			self._log.exception(err)
 		self._log.nag("Box2.__init__ DONE (%s)" % objectName2018)
-
-	def __build(self): pass
 
 	def buildBox(self):
 		self.mainLayout = q.QVBoxLayout(self)
@@ -130,14 +132,16 @@ class Box2(q.QFrame):
 		self.widgets.append(widget)
 		return row
 
-	def showEvent(self, event):
-		if not self._boxInited:
-			try:
-				self.appPrefs_boxApplyState()
-			except Exception as err:
-				self._log.exception(err)
-		self._boxInited = True
-		super(Box2, self).showEvent(event)
+	# Applying box settings only when it is shown doesn't really work as long
+	# as initialLoad needs to get sidebar filters
+	##def showEvent(self, event):
+	##	if not self._boxInited:
+	##		try:
+	##			self.appPrefs_boxApplyState()
+	##		except Exception as err:
+	##			self._log.exception(err)
+	##	self._boxInited = True
+	##	super(Box2, self).showEvent(event)
 
 	def _hackSaveJustThisBox(self):
 		self._appPrefsPassToBox = self.appPrefs_boxGetState()
