@@ -136,7 +136,7 @@ class PageGrid(qgrid_controller.Controller):
 			changed = False
 			for row in rows:
 				changed_shot, changed_status = \
-			        take_commands.set_take_status(row, value, widget=self.view2())
+			        take_commands.set_take_status(row, value, widget=self.view3())
 				if changed_shot or changed_status:
 					changed = True
 			if not changed:
@@ -188,7 +188,7 @@ class PageGrid(qgrid_controller.Controller):
 		scrollToIndex = None
 		# todo: try to do this on first AND last row
 		# todo: Have a Controller.ensureVisible() method
-		for index in self.view2().getIndexes(): # index = self.view2().getIndexes()[0]
+		for index in self.view3().getIndexes(): # index = self.view2().getIndexes()[0]
 			item = index.internalPointer()
 			if item.isGroupingRow:
 				continue
@@ -197,13 +197,13 @@ class PageGrid(qgrid_controller.Controller):
 				scrollToIndex = index
 				break
 		if scrollToIndex:
-			self.view2().scrollTo(scrollToIndex, QtGui.QAbstractItemView.EnsureVisible)
+			self.view3().scrollTo(scrollToIndex, QtGui.QAbstractItemView.EnsureVisible)
 
 	def _debug_info(self):
 		errlog = {'ERRLOG:current_filters': self._current_filters,
 		          'ERRLOG:entitylist': [x.get('ID') for x in self.ENTITY_LIST2],
 		          'ERRLOG:selected': [x.treeItemx.get('id')['value']\
-		                              for x in self.view2().getSelected()\
+		                              for x in self.view3().getSelected()\
 		                              if not x.treeItemx.isGroupingRow],
 		          'ERRLOG:daddy': self.DADDY._debug_info(detailed=False),
 		          'ERRLOG:view': self.view2()}

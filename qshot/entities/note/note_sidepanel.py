@@ -357,7 +357,7 @@ class NoteGrid(grid.PageGrid):
 		kwargs['gridConfig']['focusShit'] = False # 3.0
 
 		# doesn't work:
-		v = self.view2()
+		v = self.view3()
 		v.verticalScrollBar().setSingleStep(1);
 		v.setVerticalScrollMode(
 		    QtGui.QAbstractItemView.ScrollPerPixel)
@@ -399,7 +399,7 @@ class NoteGrid(grid.PageGrid):
 		# Select LAST row if it is the current note.
 		# Somehow can't get QGrid's select row command to scroll correctly down
 		self._log.debug('')
-		view = self.view2()
+		view = self.view3()
 		indexes = view.getIndexes()
 		if not indexes:
 			return None
@@ -421,7 +421,7 @@ class NoteGrid(grid.PageGrid):
 	def _mousePressed(self, event):
 		"""Show the status and type menus if clicking in the icon area of the row"""
 		self._log.nag('Grid mousePressed - show menu')
-		v = self.view2()
+		v = self.view3()
 		selectedIndexes = self.selectedIndexes()
 		if not selectedIndexes:
 			return
@@ -429,7 +429,7 @@ class NoteGrid(grid.PageGrid):
 		clickRect = (0,5,20,18)
 		localPos = v.mapFromGlobal(event.pos())
 		pos = v.viewport().mapToGlobal(event.pos())
-		visualRect = self.view2().visualRect(selectedIndexes[0])
+		visualRect = self.view3().visualRect(selectedIndexes[0])
 
 		is_in_upper_part_of_row = (visualRect.y() <= event.pos().y() <= visualRect.y() + 20)
 		#is_in_upper_part_of_row = (event.pos().y() >= visualRect.y()

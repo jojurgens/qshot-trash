@@ -76,8 +76,8 @@ def get_gallery_conditions(step, currentEntities, filters, project_id, show_late
 			link_type = entity['link_type']
 
 			if link_type=='Project':
-				# Appearently this belongs to Project gallery, in qwhich case we'll\
-				# want to load related images for the shot or asset this item belongs\
+				# Appearently this belongs to Project gallery, in which case we'll
+				# want to load related images for the shot or asset this item belongs
 				# to - where available
 				if entity['asset_id']:
 					conditions.append(['asset_id', 'in', [e['asset_id'] for e in currentEntities]])
@@ -98,7 +98,7 @@ def get_gallery_conditions(step, currentEntities, filters, project_id, show_late
 				conditions.append(['link_type', 'is', [entity_type]])
 	else:
 		conditions =  [# projectname
-	        ['project_id', 'is', project_id]]
+		    ['project_id', 'is', project_id]]
 		# This is *probably* the project wide Gallery page
 		if filters.get('link_type')=='Project':
 			conditions.append(['show_in_project_gallery', 'is', True])
@@ -117,9 +117,6 @@ def get_gallery_conditions(step, currentEntities, filters, project_id, show_late
 	if filters.get('shot_id') and filters['link_type']=='Shot':
 		conditions.append(['shot_id', 'is', filters['shot_id']])
 
-##		if filters.get('version'):
-##			conditions.append(['version', 'is', filters['version']])
-
 	if filters.get('status'):
 		conditions.append(['status', 'is', filters['status']]) # todo (none)
 
@@ -129,16 +126,13 @@ def get_gallery_conditions(step, currentEntities, filters, project_id, show_late
 	if filters.get('comment'):
 		conditions.append(['comment', 'contains', filters['comment']])
 
-
-	#self._log.debug(str(conditions))
-
 	conditions = {
-        'conditions': {
-            'operator': 'and',
-            'conditions': conditions
-            },
-        'show_latest_version': show_latest_version
-    }
+		'conditions': {
+		    'operator': 'and',
+		    'conditions': conditions
+		    },
+		'show_latest_version': show_latest_version
+	}
 	return conditions
 
 class Page(entity_page.EntityPage):
@@ -166,7 +160,6 @@ class Page(entity_page.EntityPage):
 		self.config_page = kwargs.pop('config_page', None) # fix stupid hack
 		self.current_entities = []
 		super(Page, self).__init__(*args, **kwargs)
-		self.imageViewer = None
 		self.step = ''
 
 	def buildPage(self, subtabNameHack=False):

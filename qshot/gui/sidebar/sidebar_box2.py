@@ -25,16 +25,13 @@ class Box2(q.QFrame):
 
 	def __init__(self, parent, name, config_page, objectName2018='',
 	             appPrefsPassToBox=None, height=None, **swallow):
-		#self._log.nag('Init %s' % self)
 		super(Box2, self).__init__(parent)
 		self._log = loggers.register_logger('qshot.SIDEBAR.Box2.%s' % self.__class__.__name__)
-		##assert isinstance(parent, QtGui.QWidget), str(parent)
 		assert isinstance(name, basestring)
 		if config_page:
 			assert ('PageConfig' in str(type(config_page))
 			        or 'sdict' in str(type(config_page)))
 		assert isinstance(objectName2018, basestring)
-		##assert isinstance(config_page, dict)
 
 		if objectName2018:
 			QtGui.setObjectName2018(self, objectName2018)
@@ -44,12 +41,11 @@ class Box2(q.QFrame):
 			QtGui.setObjectName2018(self, objectName2018)
 		self.app18 = qshot.connect_app2018(self) # not needed
 
-		logname = "Box2 <%s> '%s'" % (self.__class__.__name__, objectName2018)
-		self._log.debug("INIT %s" % (logname))
+		self._log.debug("INIT Box2 <%s> '%s'" % (self.__class__.__name__, objectName2018))
 		self.DICT = self.__dict__
 		self.widgets = []
 		self.dwidgets = {}
-		self._boxInited = False
+		##self._boxInited = False
 		if appPrefsPassToBox is None:
 			print "qshot.RAISE_HELL('appPrefsPassToBox')"
 		self._appPrefsPassToBox = appPrefsPassToBox or {}
@@ -522,8 +518,7 @@ class ListFilterBox(Box2):
 			else:
 				self.listWidget.clearSelection(blockSignals=True)
 		except Exception as err:
-			print 'FICKING PREF SAVE'
-
+			self._log.exception(err)
 
 		if not blockSignals:
 			self.signal_boxfilters_changed.emit()

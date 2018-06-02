@@ -174,7 +174,7 @@ class ThumbnailBaseClass(BaseDelegate):
 	def _onPixmapLoaded(self, pathTemplate, thumbOrigWidth, row, column):
 		view = self.parent()
 		print('Delegate - loaded %s  (<%s>, %i/%i)'
-		             % (Path(pathTemplate).name, view.objectName(), row, column))
+		      % (Path(pathTemplate).name, view.objectName(), row, column))
 		LOADLOG.nag('Delegate - loaded %s  (<%s>, %i/%i)'
 		             % (Path(pathTemplate).name, view.objectName(), row, column))
 		if '%' in pathTemplate:

@@ -45,7 +45,6 @@ class SideBarGui(object):
 
 	def buildSidebar(self):
 		DADDY = self.DADDY
-
 		self.mainLayout = QtGui.QVBoxLayout(DADDY)
 
 		if CONFIG.debug['show_layout_labels']:

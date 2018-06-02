@@ -92,7 +92,7 @@ def find(entity_type,
 	##	if callable(v):
 	##		_log_args[k] = str(v)
 	##_log.info('FIND %s, %s' % entity_type, extra=_log_args)
-	_log.info('FIND %s, %s, %s' % (magic, fancyfilters, conditions))
+	_log.info('FIND %s, %s, %s, %s' % (entity_type, magic, fancyfilters, conditions))
 	##del _log_args, k, v
 	# ....................................................
 

@@ -106,9 +106,6 @@ class ToolBar(tb3.ToolBar,
 		#super(ToolBar, self).add_items()
 		projectname = self.config_page['project']['code']
 
-		if CONFIG.debug['show_layout_labels']:
-			self.mainLayout.addWidget(QtGui.QLabel(self.page_type+'_toolbar.Entity2Toolbar'))
-
 		qth.createSpacer(self.mainLayout, 10, 1, False)
 		self.add_play_button(None, self.mainLayout, label='')
 		self.add_play_selected_button(None, self.mainLayout, label='')
@@ -123,13 +120,12 @@ class ToolBar(tb3.ToolBar,
 		self.addWidget(QtGui.QLabel('    '))
 
 		if (projectname in ('elias', 'kutoppen')
-		   and not self.config_page['is_subtab']):
+		   and not self.config_page['is_subtab']): # dbconfig
 			self._addTaskStatusButton()
 		super(ToolBar, self).add_items()
 
 
 	def set_rv_option(self, key, value):
-		print 'set_rv_option', key, value
 		self.config_global['playback'][key] = value
 
 

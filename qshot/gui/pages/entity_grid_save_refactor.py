@@ -126,7 +126,7 @@ def _onTakeStatusChanged(rows, self, value):
 	changed = False
 	for row in rows:
 		changed_shot, changed_status = \
-	        take_commands.set_take_status(row, value, widget=self.view2())
+	        take_commands.set_take_status(row, value, widget=self.view3())
 		if changed_shot or changed_status:
 			changed = True
 	if not changed:

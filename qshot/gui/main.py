@@ -933,14 +933,12 @@ class PageLoader(object):
 		self.x_setPage(page, project, addToHistory=False)
 		self.history_current = self.history_current + where
 
-
 	def x_page(self):
 		return self.w.pages.currentPage()
 
 	def x_reloadPage(self):
 		self._log.debug('')
 		self.w.pages.currentPage().reloadGridFromPage()
-
 
 	def x_setDirtyPage(self, page_type, projectname):
 		"""This is only used right now to update the sequence page when the user
@@ -954,7 +952,11 @@ class PageLoader(object):
 	def _setInitialPage(self):
 		try:
 			page = self.w.config_global.get('initial_page')
+			if page=='Render':
+				# Crash on startup, June 1
+				page = 'Help'
 			self._log.debug(page)
+# go straight to note page if any new ones
 ##			if w.gui._note_count[1]:
 ##				if page!='Help':
 ##					page = 'Note'

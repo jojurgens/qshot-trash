@@ -26,7 +26,6 @@ class Page(entity_page.EntityPage):
 	}
 	_log = register_logger(_LOGNAME)
 
-
 	def getPageFilters(self, caller='?'):
 		self._log.nag('')
 		filters = super(Page, self).getPageFilters(caller)

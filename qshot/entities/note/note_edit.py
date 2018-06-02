@@ -710,7 +710,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self._log.debug('Cancel adding reply')
 		self.gui.add_reply_textedit.setText('')
 		self.set_create_note_mode(False, 'cancel_add_reply')
-		self.DADDY.noteGrid.view2().setFocus()
+		self.DADDY.noteGrid.view3().setFocus()
 
 	def __attachments(): pass
 

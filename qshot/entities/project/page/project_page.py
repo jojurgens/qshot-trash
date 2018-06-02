@@ -132,7 +132,7 @@ class Page(entity_page.EntityPage):
 
 	def _startfile(self, what):
 		self._log.debug(what)
-		rows = self.view2().getSelected()
+		rows = self.view3().getSelected()
 		if len(rows)>20:
 			sdafad21sd = ('files','movies')[what=='movie']
 			QtGui.QMessageBox.warning(self.GUI.page_layout.gui.tabWidget_2, u'Warning',

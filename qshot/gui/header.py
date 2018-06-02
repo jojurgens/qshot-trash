@@ -59,7 +59,6 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self._shown = False
 		self._active = True
 		self.launcher = None
-
 		self.setupUi(parent)
 
 	def parent(self):
@@ -86,7 +85,6 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			self.widget.setEnabled(True)
 			self.widget.setCursor(Qt.ArrowCursor)
 
-
 	def setupUi(self, parent):
 		super(Header, self).setupUi(parent)
 
@@ -102,7 +100,6 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 		self._setup_chrome()
 		self._setupWindowDragging()
-		self._debug_stuff()
 		self._setStyleSheet()
 
 		# Hide bunch'a buttons
@@ -262,7 +259,6 @@ QMenu::indicator {
 			                      'message': ('The registered project root'
 			                                 ' folder could not be found:\n%s') % root})
 
-
 	def __set_note_count(self, all_notes=None, new_notes=None):
 		import qshot.entities.note.page.note_page_scratch as note_page_scratch
 		if all_notes:
@@ -300,7 +296,6 @@ QMenu::indicator {
 
 	def copyPasteUrlCommand(self, what):
 		self._parent.page()._command_delegator(what, {})
-
 
 	def _setup_login_button(self):
 		selectUser = qshot.LoggedInUser.name.lower()
@@ -399,8 +394,8 @@ QMenu::indicator {
 				                lambda *x: misc.report_bug(self._parent, self._parent),
 				                (30, 36))
 
-		#self.qlaunchButton = qshot.apps.qtray._launcher.qlaunchButton(self.widget)
-		#lay.addWidget(self.qlaunchButton)
+		##self.qlaunchButton = qshot.apps.qtray._launcher.qlaunchButton(self.widget)
+		##lay.addWidget(self.qlaunchButton)
 		lay.addWidget(self.login_button)
 
 		for w in (self.linkButton, self.linkButton_2):
@@ -414,7 +409,6 @@ QMenu::indicator {
 			lay.addWidget(self.linkButton_2)
 		self.linkButton_2.setVisible(_OPTIONS['button_link_1'])
 		self.linkButton.setVisible(_OPTIONS['button_link_2'])
-
 		lay.addWidget(self.toolButton)
 
 	def _add_test_db_warning(self):
@@ -448,14 +442,12 @@ QMenu::indicator {
 		if dev or qshot.database_config.test_db:
 			self.test_db_warning.setToolTip(path+'\n'+qshot.get_environment()['text'])
 
-
 	def _add_projectMenu(self):
 		self.projectMenu = projectmenu.ProjectMenu(self.projectButton,
 				                                   self.projectButton)
 		self.projectButton.setMenu(self.projectMenu)
 		# dont think this stylesheet works, or it's being set elsewhere as well
 		self.appx.gui.set_widget_stylesheet('header_projectButton', self.projectButton)
-
 
 	def _addToolMenu(self):
 		menu = misc.ConfigMenu(self._parent, self.appx)
@@ -473,9 +465,6 @@ QMenu::indicator {
 		menu.show_about_qshot.connect(
 			lambda: misc.show_about_qshot(self._parent))
 		return menu
-
-
-
 
 	def _setupWindowDragging(self, noChrome=False):
 		"""
@@ -550,7 +539,6 @@ QMenu::indicator {
 			.setStyleSheet('QMenu{{background-color:rgb({0},{0},{0})}}'\
 				           .format(dark_colors.look.colors.window))
 
-
 	def _adjust_button_widths(self):
 		if qsconfig.gui.SCHEME == 'motif':
 			for k in dir(self):
@@ -565,7 +553,7 @@ QMenu::indicator {
 					widget = getattr(self, k)
 					widget.setMinimumWidth(widget.width()+10)
 
-	# show renderpage - dont know wher this belongs
+	# show renderpage - dont know where this belongs
 	"""		if project['code'] not in [
 		    'Amnesty_international', 'aukrust_maaneferd', 'elias', 'hakkebakke', 'knerten4',
 		    'knutsen', 'Kongsberg_DC', 'kongsberg_ics', 'kongsberg_kda', 'kongsberg_protector',
@@ -651,8 +639,7 @@ class StatusBarContents(object):
 		self.statusbar.setSizeGripEnabled(False)
 		self.statusbar.setStyleSheet('border: 0px')
 
-
-	#@qshot.swallow
+	@qshot.swallow
 	def setStatusbarInfo(self, page=None, selectedRowsData=None, clear=False, caller=None):
 		if clear:
 			text = ''
@@ -755,7 +742,6 @@ class NoteCountLabel(qshot.qt.widgets.LabelWithMenu):
 
 		count_all, count_new = len(all_notes), len(new_notes)
 		self._noteCount = count_all, count_new
-
 		if not count_all and not count_new:
 			self.hide()
 			return
@@ -800,7 +786,6 @@ class NoteCountLabel(qshot.qt.widgets.LabelWithMenu):
 		import qshot.entities.note.page.note_page_scratch as note_page_scratch
 		all_notes, new_notes = note_page_scratch.get_user_note_count(mark_as_read=True)
 		self.set_note_count(all_notes, new_notes)
-
 
 
 class NoteCountThread(QtCore.QThread):
@@ -864,7 +849,6 @@ def setup_restart_button(parent, APPX):
 	##                    lambda *x: APPX.restart(exit=True, pyw='qshot-dev' not in __file__))
 	button.clicked.connect(lambda *x: APPX.restart(exit=True))
 	return button
-
 
 def setup_new_qshot_button(parent, APPX):
 	# egg, will this mapped to correct app on restart?

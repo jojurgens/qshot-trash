@@ -233,7 +233,6 @@ class LinkedTasksTab(PagePanel):
 	def loadPanel(self, data):
 		# todo: move these queries to reader, and use new style api.find
 		self.__debug(self._WIDGETNAMEX)
-		self._last_loaded_data = data
 		from qshot.sql.model import Task
 
 		ids = [e['id'] for e in data]
@@ -319,8 +318,6 @@ class LinkedTasksTab(PagePanel):
 ##		else:
 		self.content.pageGrid.LOADER.fillGrid(result, caller='LinkedTasksTab.load')
 
-##	def __reload(self): # 2.6.5
-##		self.load(self._last_loaded_data)
 
 
 class GalleryPanel(PagePanel):
