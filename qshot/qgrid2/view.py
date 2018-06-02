@@ -218,8 +218,9 @@ class _DragDropMixin(QtCore.QObject):
 					self._underCursor['index'] = indexAt
 					self._underCursor['data'] = None
 				else:
-					if colConfigX.datatype=='filmstrip':
+					if colConfigX.datatype=='filmstrip' or isinstance(self, ListView):
 						# Emit dataChanged, so that the filmstrip updates (perhaps we can use repaint?)
+						# FixMe: Should only emit from ListView if we actually have a filmstrip
 						if qshot._QT5:
 							self.model().dataChanged.emit(indexAt, indexAt, [Qt.DisplayRole])
 						else:
