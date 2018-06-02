@@ -20,6 +20,7 @@ import qshot.gui.misc as misc
 import qshot.gui.info as info
 import qshot.gui.custom_pages as custom_pages
 import qshot.core
+import _gui_deprecated
 
 SHOW_MENUBAR = True
 if SHOW_MENUBAR and not qsconfig.MINI:
@@ -40,9 +41,7 @@ _OPTIONS = {
     'button_wing':       extra_debug_buttons,
     'button_debug':      extra_debug_buttons,
     'show_db_warning':   True,
-    'note_count_thread': False,
-    'button_link_1':     False,
-    'button_link_2':     False, # next to ProjectMenuButton
+    'note_count_thread': False
 }
 
 
@@ -225,17 +224,9 @@ QMenu::indicator {
 			self.pushButton_4.hide()
 			self.pushButton_5.hide()
 
-# junior version, no top header
-##		if self._parent.config_global.junior or qshot.EXECUTABLE in ('hiero','puke','rv'):
-##			self.top_navBar_scrollArea.hide()
-##			self.widget.setMaximumHeight(30)
-##			self.nextButton.hide()
-##			self.previousButton.hide()
-##			self.linkButton.hide()
-##			#self.horizontalLayout_4.addWidget(self.loginButton)
-##			self.horizontalLayout_4.addWidget(self.toolButton)
-##			self.toolButton.setIcon(qicons.actions.config.QIcon)
-##			self.appx.gui.set_widget_stylesheet('header_toolButton', self.toolButton)
+		# junior version, no top header
+		if self._parent.config_global.junior or qshot.EXECUTABLE in ('hiero','puke','rv'):
+			_gui_deprecated.makeTinyHeader(self)
 
 	def _open_projectdir(self):
 		if 'path_root' not in self._parent.project:
@@ -398,17 +389,7 @@ QMenu::indicator {
 		##lay.addWidget(self.qlaunchButton)
 		lay.addWidget(self.login_button)
 
-		for w in (self.linkButton, self.linkButton_2):
-			w.setIcon(qicons.icons.link24.QIcon)
-			w.linkMenu = Linkmenu(w)
-			w.linkMenu.copyLink.connect( lambda: self.appx.copy_link())
-			w.linkMenu.pasteLink.connect(lambda: self.appx.paste_link())
-			w.setMenu(w.linkMenu)
-
-		if _OPTIONS['button_link_1']:
-			lay.addWidget(self.linkButton_2)
-		self.linkButton_2.setVisible(_OPTIONS['button_link_1'])
-		self.linkButton.setVisible(_OPTIONS['button_link_2'])
+		_gui_deprecated.setupLinkMenuButtons(self, lay)
 		lay.addWidget(self.toolButton)
 
 	def _add_test_db_warning(self):
@@ -647,31 +628,6 @@ class StatusBarContents(object):
 			text = info.StatusBarInfo(page.page_type, page.ENTITY_LIST2, page.selectedEntities())
 			text = text.text()
 		self.infoLabel.setText(text+'  ')
-
-
-class Linkmenu(QtGui.QMenu):
-	copyLink = QtCore.Signal()
-	pasteLink = QtCore.Signal()
-
-	def __init__(self, parent):
-		super(Linkmenu, self).__init__(parent)
-		self.setObjectName('Linkmenu')
-
-		from qshot.qt.qthelpers import makeAction
-		ac1 = makeAction(self, 'Copy Link',
-				         lambda *x: self.copyLink.emit(),
-				         qicons.icons.link24)
-		ac2 = makeAction(self, 'Paste Link',
-				         lambda *x: self.pasteLink.emit(),
-				         qicons.icons.link24)
-		self.addSeparator()
-		qth.makeAction(self, 'Add Bookmark')
-		qth.makeAction(self, 'Edit Bookmarks...')
-		self.addSeparator()
-		qth.makeAction(self, 'Shots April 21', icon=qicons.shotgun.Shot)
-		qth.makeAction(self, 'My Fixes', icon=qicons.shotgun.Shot)
-		qth.makeAction(self, 'lalala', icon=qicons.shotgun.Shot)
-		qth.makeAction(self, 'missing Assets', icon=qicons.shotgun.Asset)
 
 
 class _HeaderButtons(object):
