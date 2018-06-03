@@ -10,6 +10,65 @@ import qshot.icons2 as qicons
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 from qshot import loggers
 
+# Various deprecated code from a few different modules
+class SideBarGui(sidebar.SideBarGui):
+	def _boxConfig2018(self):
+		# removed 2016-09-04 SM_QUICKFILTERS
+		if pageConf['stopMotion'] and _SM_QUICKFILTERS:
+			import qshot.entities.shot.page.shot_sidebox_sm_quicksearch as quicksearch
+			bx18['quickfilters'] = {'boxClass': quicksearch.Box_SmQuickFilters,
+			                        'boxTitle': 'solan2_quickfilters'}
+
+class SideBar(sidebar.SideBar):
+
+	def _setupBoxSignals(self):
+		super(SideBar, self)._setupBoxSignals()
+		if c.sb_tasks in self.boxes and 'quickfilters' in self.boxes:
+			self.boxes[c.sb_tasks].signal_box_changed_2015.connect(
+			    lambda *x: self.boxes['quickfilters'].clearStatusFilters(blockSignals=True))
+
+	# removed 2016-09-04 SM_QUICKFILTERS
+	#	def _smQuickSearch_setTaskStatus(self, status, blockSignals=False):
+	#		self._log.debug('')
+	#		# 2016-09-04 moved quicksearch
+	#		import qshot.entities.shot.page.shot_sidebox_sm_quicksearch as quicksearch
+	#		quicksearch._sidebar_setTaskStatus(self, status, blockSignals)
+
+	@qshot.catch_errors
+	def applySidebarSettings(self): # not used by task_sidebar
+		self._log.debug('')
+		#super(SideBar, self).applySidebarSettings()
+##        if 'quickfilters' in self.boxes:
+##            quickf = self.boxes['quickfilters']
+##            #status = quickf.get_saved_settings().get('status')
+##            #if status:
+##            """Set QuickFilters box, AND Task box if any relevant status buttons
+##            were previously checked. Note that this should NOT fire a filters changed
+##            event that will then call grid.load, as that is done no matter what by
+##            EntityPage."""
+##            quickf.applySettings()
+
+	def getSidebarFilters(self, caller):
+		# disabled StopMotion QuickFilters
+		# Todo: Disable TaskBox while QuickFilters are active
+		# ToDoDo: Have a hidden TaskBox that QuickFilters can use
+		# ToDoDoDo: Don't depend on TaskBox at all
+		# ToDoDoDoDo: Figure out why any' queries are so goddamn slow
+		# ToDoDoDoDoDo: Do all of the above
+		if linked_tasks and 'quickfilters' in self.boxes \
+	       and self.boxes['quickfilters'].has_status_filters():
+			# hacky - need to use 'any' operator if user has
+			# selected shoot AND clean/comp buttons
+
+			values = self.boxes['quickfilters'].status
+			status_shoot = [x for x in values \
+		                    if x in ('shoot_wtg','shoot_ip','shoot_fin')]
+			if status_shoot and ('clean_ip' in values or 'comp_ip' in values)\
+		       or sorted(values)==['clean_ip', 'comp_ip']:
+				linked_tasks['operator'] = 'any'
+			else:
+				linked_tasks['operator'] = 'all'
+
 class Box_SmQuickFilters(sidebar_box2.Box2):
 	"""Filterbox for stop motion projects"""
 
@@ -49,7 +108,6 @@ class Box_SmQuickFilters(sidebar_box2.Box2):
 	        'comp_ip':   statusFilterButton(secondRow, 'Comp ',    'comp_ip',    qicons.tasks.comp_12.getQIcon()),
 	        'fin':       statusFilterButton(secondRow, 'Done ',    'fin',        qicons.shotgun.fin.getQIcon())
 	    }
-
 
 	def _build_labels(self):
 		"""
@@ -127,7 +185,6 @@ class Box_SmQuickFilters(sidebar_box2.Box2):
 				self.status.append(k)
 		self.signal_box_changed_2015.emit(self.status)
 
-
 	def on_label_clicked(self, url):
 		self.clearStatusFilters(blockSignals=True)
 		if self.date_filter == url:
@@ -196,8 +253,6 @@ class Box_SmQuickFilters(sidebar_box2.Box2):
 				                        ['sched_date', 'smaller_or_equal', days[1].strftime('%Y-%m-%d')]]}
 		return condition
 
-
-
 	def __clear_filters(self): pass
 
 	def clear_selection(self, blockSignals=False):
@@ -239,7 +294,6 @@ class Box_SmQuickFilters(sidebar_box2.Box2):
 	def __boxSettings(self): # rename
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		return qsettings.value('widgets///solan_quickLinks', {})
-
 
 	@qshot.catch_errors
 	def applyBoxSettings(self): # Box_SmQuickFilters

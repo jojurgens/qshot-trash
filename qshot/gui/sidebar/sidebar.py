@@ -329,16 +329,6 @@ class SideBar(stateful.StatefulScrollArea):
 	@qshot.catch_errors
 	def applySidebarSettings(self): # not used by task_sidebar
 		self._log.debug('')
-		#super(SideBar, self).applySidebarSettings()
-##        if 'quickfilters' in self.boxes:
-##            quickf = self.boxes['quickfilters']
-##            #status = quickf.get_saved_settings().get('status')
-##            #if status:
-##            """Set QuickFilters box, AND Task box if any relevant status buttons
-##            were previously checked. Note that this should NOT fire a filters changed
-##            event that will then call grid.load, as that is done no matter what by
-##            EntityPage."""
-##            quickf.applySettings()
 		for box in self.boxes.values():
 			if hasattr(box, 'appPrefs_boxApplyState'):# and box._boxInited:
 				box.appPrefs_boxApplyState

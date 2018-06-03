@@ -36,26 +36,6 @@ if 1:
 			if linked_tasks:
 				filters['qq_linked'] = {'Task': linked_tasks}
 
-# disabled StopMotion QuickFilters
-# Todo: Disable TaskBox while QuickFilters are active
-# ToDoDo: Have a hidden TaskBox that QuickFilters can use
-# ToDoDoDo: Don't depend on TaskBox at all
-# ToDoDoDoDo: Figure out why any' queries are so goddamn slow
-# ToDoDoDoDoDo: Do all of the above
-##			if linked_tasks and 'quickfilters' in self.boxes \
-##			   and self.boxes['quickfilters'].has_status_filters():
-##				# hacky - need to use 'any' operator if user has
-##				# selected shoot AND clean/comp buttons
-
-##				values = self.boxes['quickfilters'].status
-##				status_shoot = [x for x in values \
-##				                if x in ('shoot_wtg','shoot_ip','shoot_fin')]
-##				if status_shoot and ('clean_ip' in values or 'comp_ip' in values)\
-##				   or sorted(values)==['clean_ip', 'comp_ip']:
-##					linked_tasks['operator'] = 'any'
-##				else:
-##					linked_tasks['operator'] = 'all'
-
 		for code, box in self.boxes.items():
 			if code == c.sb_tasks:
 				continue

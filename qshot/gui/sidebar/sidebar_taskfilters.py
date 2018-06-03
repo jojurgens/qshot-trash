@@ -164,10 +164,7 @@ class TaskFilters(QtGui.QWidget):
 
 
 	def getCondition(self, caller='?', newStyleBitch=False):
-		# NOTE: shot_sidebar.SideBar.get_filters may change the group operator
-		# if Solan QuickFilters are being used
 		values = []
-
 		operator = ['any','all'][self._MatchOptions.rb_groupOperator_all.isChecked()]
 		if SHOW_COMBO_COMPARISION:
 			clause_operator = self._MatchOptions.combo_comparison.currentText()

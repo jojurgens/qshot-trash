@@ -29,13 +29,6 @@ class SideBarGui(sidebar.SideBarGui):
 		pageConf['stopMotion'] = pageConf['project']['technique'] == 'Stop Motion'
 
 		bx18 = odict()
-
-		# removed 2016-09-04 SM_QUICKFILTERS
-		##if pageConf['stopMotion'] and _SM_QUICKFILTERS:
-		##	import qshot.entities.shot.page.shot_sidebox_sm_quicksearch as quicksearch
-		##	bx18['quickfilters'] = {'boxClass': quicksearch.Box_SmQuickFilters,
-		##	                        'boxTitle': 'solan2_quickfilters'}
-
 		bx18['seqlist'] = {'boxClass': sidebar_seqlist.Box_SeqList,
 		                   'boxTitle': 'Sequence'}
 
@@ -75,19 +68,6 @@ class SideBar(sidebar.SideBar):
 		tm, msg = qshot._timing._timing_message('build_sidebar', self.objectName(),
 		                                        'Sidebar DONE', tm)
 		self._log.info(msg)
-
-	def _setupBoxSignals(self):
-		super(SideBar, self)._setupBoxSignals()
-		if c.sb_tasks in self.boxes and 'quickfilters' in self.boxes:
-			self.boxes[c.sb_tasks].signal_box_changed_2015.connect(
-			    lambda *x: self.boxes['quickfilters'].clearStatusFilters(blockSignals=True))
-
-	# removed 2016-09-04 SM_QUICKFILTERS
-	#	def _smQuickSearch_setTaskStatus(self, status, blockSignals=False):
-	#		self._log.debug('')
-	#		# 2016-09-04 moved quicksearch
-	#		import qshot.entities.shot.page.shot_sidebox_sm_quicksearch as quicksearch
-	#		quicksearch._sidebar_setTaskStatus(self, status, blockSignals)
 
 	def _change_task_status2(self, steps_statuses,
 	                         blockSignals=False): # @2qr21

@@ -184,25 +184,6 @@ class QuerySet(object):
 			log.debug('Add include_ids to query')
 			query_debug.RAISE_DEBUG('include_ids')
 			self.include_ids(include_ids)
-
-		# removed 2016-09-04 SM_QUICKFILTERS
-		##	sm_quick = query_helpers.get_sm_quickfilters(conditions)
-		##	if sm_quick:
-		##		self.query = query_helpers.do_sm_quicksearch_query(sm_quick, self.query,
-		##		                                                   qq_linked, QUERY_BF_LINKED_HACKKK)
-		##		print 'SM HACK FUCK'
-		##		self.print_query()
-		##		for i, c in enumerate(conditions['conditions']):
-		##			if isinstance(c, list) and c[0] == 'SM_QUICKFILTERS':
-		##				solan_cond = conditions['conditions']#.pop(i)
-		##				import scratch as scratch
-		##				if linked and linked.get('Task',{})\
-		##				                    .get('operator_above_hackyschmack') is not None:
-		##					query_2 =  scratch.solan_quicklink(QUERY_BF_LINKED_HACKKK, c)
-		##					self.query = self.query.union(query_2)
-		##				else:
-		##					self.query = scratch.solan_quicklink(QUERY_BF_LINKED_HACKKK, c)
-
 		# ----------------------------------------------------------------------
 		import query_condition as query_condition
 
