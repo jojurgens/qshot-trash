@@ -126,7 +126,7 @@ class ToolBar(tb3.ToolBar,
 
 
 	def set_rv_option(self, key, value):
-		self.config_global['playback'][key] = value
+		self.app18.preferences2018.playPrefs[key] = value
 
 
 	def add_step_combo(self, owner, layout):

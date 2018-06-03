@@ -40,36 +40,7 @@ class GuiConfig(object):
 	        C.mediaviewer_separate_window: True,
 	        C.mediaviewer_reuse_window: True
 	    },
-	    'playback': {
-	        'play_with':       'rv',
-	        'fullscreen':      False,
-	        'quicktime_in_rv': True,
-	        'session_beta':    True,
-	        'format':          'proxy',
-	        'play_audio':      True,
-	        'rvpush':          'set',
-            'skip_omit':       False,
-            'skip_subshots':   False,
-	        'audio_offset':     0,
-	        'take_version':     '1k',
-	        'matte':            (None,None),
-	        'playback_range':   {},
-	        'handle_length':    {'default': (2,2),
-	                             'solan':   {'default': (6,6)},
-	                             'solan2': {
-	                                 'animatic': (0,0),
-	                                 'default': (10,10)
-	                              },
-	                             'hakkebakke': {
-	                                 'animatic': (0,0),
-	                                 'default': (10,10)
-	                              },
-	                             'knutsen': {
-	                                 'default': (2,2),
-	                                 'layout': (2,2),
-	                             }}
 
-	        },
 	    # BUG #37371 Task display options are broken (show_all_tasks etc)
 	    'task_display': {
 	        'show_assigned_waiting': False,
@@ -276,29 +247,8 @@ class GuiConfig(object):
 		for page_type in main_pages.PageManager.pages:
 			self.savedQsettings['pages'].setdefault(page_type, {})
 
-		for k,v in self._defaults['playback'].items():
-			if k not in self.savedQsettings['playback']:
-				self.savedQsettings['playback'][k] = v
-
-		handle_length = self.savedQsettings['playback'].get('handle_length')
-		if not handle_length or isinstance(handle_length, (int,long)):
-			self.savedQsettings['playback']['handle_length'] = self._defaults['playback']['handle_length']
-
-		if 'quicktime' not in self.savedQsettings['playback']:
-			self.savedQsettings['playback']['quicktime'] = {
-			    'play_with_rv': False,
-			    'play_with_quicktime': True,
-			    'auto_load': False,
-			    'auto_play': True,
-			    'loop': False,
-			    'play_audio': True
-			}
-		self.savedQsettings['playback'].setdefault('play_audio', True)
-		self.savedQsettings['playback'].pop('audio', None)
-		self.savedQsettings['playback']['quicktime'].setdefault('play_audio', True)
-		self.savedQsettings['playback']['play_with'] = 'rv'
-
-
+		# Stuff that we've moved to app.preferences:
+		self.savedQsettings.pop('playback', None)
 
 	def save(self):
 		self.__debug('')
@@ -514,7 +464,10 @@ class SettingsMenu(QtGui.QMenu):
 
 	def settings(self):
 		try:
-			return self.app18.global_config.savedQsettings[self._what]
+			if self._what=='playback':
+				return self.app18.preferences2018.playPrefs
+			else:
+				return self.app18.global_config.savedQsettings[self._what]
 		except AttributeError:
 			return {}
 

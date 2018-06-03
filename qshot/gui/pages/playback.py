@@ -79,7 +79,7 @@ class PlaybackMixin(object):
 		self._debug(key+': '+value)
 		if value=='True': value = True
 		if value=='False': value = False
-		self.app18.global_config['playback'][key] = value
+		self.app18.preferences2018.playPrefs[key] = value
 
 	def cmd_play(self, slectedOnly=False, step='', I_MEAN_CONVERT=False,
 	             play_neighbors=False):
@@ -126,7 +126,7 @@ class PlaybackMixin(object):
 		rrvv = do_rv(self.page_type, entities,
 		             step = getattr(self, 'step', None),
 		             quicktime_TEMP_HACK2=quicktime_TEMP_HACK2,
-	                 playback_settings = self.app18.global_config['playback'],
+	                 playback_settings = self.app18.preferences2018.playPrefs,
 	                 error_callback = self.app18.gui.show_error) # step arg is 2.4
 		if rrvv:
 			rrvv.play()
@@ -172,17 +172,17 @@ class PlaybackSettingsMenu(SettingsMenu):
 		self._actions_handles()
 		self.addSeparator()
 
-
 		# audio
+		playPrefs = self.app18.preferences2018.playPrefs
 		self.createAction('Skip Omitted', 'skip_omit', None,
 		           lambda x: self.setValue('skip_omit', x),
 		           tooltip="Don't play shots with status Omit.",
 		           ##checked = self.app18.global_config.savedQsettings['playback']['skip_omit'])
-		           checked = self.app18.global_config.savedQsettings['playback'].get('skip_omit'))
+		           checked = playPrefs['skip_omit'])
 		self.createAction('Skip SubShots', 'skip_subshots', None,
 		           lambda x: self.setValue('skip_subshots', x),
 		           tooltip="Don't play subshots.",
-		           checked = self.app18.global_config.savedQsettings['playback'].get('skip_subshots'))
+		           checked = playPrefs['skip_subshots'])
 
 
 		# quicktime_in_rv
@@ -725,10 +725,10 @@ class _HandlesDialog(QtGui.QDialog):
 	def __init__(self, parent):
 		super(_HandlesDialog, self).__init__(parent)
 		self.setWindowTitle("Handles")
-
-		config_page, config_global = parent.config_page, parent.config_global
+		app = qshot.core.get_app_from_parent(self)
+		config_page, playPrefs = parent.config_page, parent.app18.preferences2018.playPrefs
 		prj = config_page['projectname']
-		handle_length_setting = config_global['playback']['handle_length']
+		handle_length_setting = playPrefs['handle_length']
 		handles = handle_length_setting.get(prj, {}).get('default',(0,0))
 
 		self.resize(174, 105)
@@ -767,9 +767,9 @@ class _HandlesDialog(QtGui.QDialog):
 		self.verticalLayout.addWidget(self.buttonBox)
 
 	def accept(self):
-		config_page, config_global = self.parent().config_page, self.parent().config_global
+		config_page, playPrefs = self.parent().config_page, self.parent().app18.preferences2018.playPrefs
 		prj = config_page['projectname']
-		handle_length_setting = config_global['playback']['handle_length']
+		handle_length_setting = playPrefs['handle_length']
 		handle_length_setting.setdefault(prj, {})
 		handle_length_setting[prj]['default'] =  (self.framesBeforeSpinBox.value(),
 		                                          self.framesAfterSpinBox.value())

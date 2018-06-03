@@ -3,6 +3,36 @@ __all__ = ['Preferences']
 import warnings
 import qshot
 
+DEFAULTS = {
+    'playback': {
+	        'play_with':       'rv',
+	        'fullscreen':      False,
+	        'quicktime_in_rv': True,
+	        'session_beta':    True,
+	        'format':          'proxy',
+	        'play_audio':      True,
+	        'rvpush':          'set',
+            'skip_omit':       False,
+            'skip_subshots':   False,
+	        'audio_offset':     0,
+	        'take_version':     '1k',
+	        'matte':            (None,None),
+	        'playback_range':   {},
+	        'handle_length':    {'default': (2,2),
+	                             'solan':   {'default': (6,6)},
+	                             'solan2': {
+	                                 'animatic': (0,0),
+	                                 'default': (10,10)
+	                              },
+	                             'hakkebakke': {
+	                                 'animatic': (0,0),
+	                                 'default': (10,10)
+	                              },
+	                             'knutsen': {
+	                                 'default': (2,2),
+	                                 'layout': (2,2),
+	                             }}}
+    }
 class Preferences(object):
 	"""Save user settings to database. Qshot mostly uses QSettings, but we will
 	be changing to saving preferences to db, so that user settings remain the
@@ -18,6 +48,7 @@ class Preferences(object):
 		self.children = {}
 		self.sidebars = {}
 		self.widgets = {}
+		self.playPrefs = {}
 		self.app = {}
 
 		if save_prefs_to_db:
@@ -28,6 +59,12 @@ class Preferences(object):
 			self.__dict__[k] = v
 
 		self._stateful_widgets = {}
+		this = self.__dict__
+		for k, v in DEFAULTS.items():
+			if k not in this:
+				this[k] = v
+
+		self._setupPlaybackPrefs()
 
 ##		name, version = self._id_2018 = id_2018
 ##
@@ -70,7 +107,7 @@ class Preferences(object):
 	def keys(self):
 		return self.__dict__.keys()
 
-	def __getitem__(self, key, value):
+	def __getitem__(self, key):
 		return self.__dict__[key]
 
 	def __setitem__(self, key, value):
@@ -186,6 +223,31 @@ class Preferences(object):
 					data[k] = False
 				elif isinstance(v, dict):
 					self._fix_string_bools(v)
+
+	def _setupPlaybackPrefs(self):
+		this = self.__dict__
+		for k,v in DEFAULTS['playback'].items():
+			if k not in self.playPrefs:
+				self.playPrefs[k] = v
+
+		handle_length = self.playPrefs.get('handle_length')
+		if not handle_length or isinstance(handle_length, (int,long)):
+			self.playPrefs['handle_length'] = DEFAULTS['playback']['handle_length']
+
+		if 'quicktime' not in self.playPrefs:
+			self.playPrefs['quicktime'] = {
+				'play_with_rv': False,
+				'play_with_quicktime': True,
+				'auto_load': False,
+				'auto_play': True,
+				'loop': False,
+				'play_audio': True
+			}
+		self.playPrefs.setdefault('play_audio', True)
+		self.playPrefs.pop('audio', None)
+		self.playPrefs['quicktime'].setdefault('play_audio', True)
+		self.playPrefs['play_with'] = 'rv'
+		self.playPrefs['audio_offset'] = 0
 
 ##def __App_save_preferences(self):
 ##	tm = time.time()

@@ -114,7 +114,9 @@ class WebView(QtWebKit.QWebView):
 					return
 
 			args = locals().copy()
-			args.update(self.config_global['playback']['quicktime'])
+			app = qshot.core.get_app_from_parent(self)
+			playPrefs = app.preferences2018.playPrefs
+			args.update(playPrefs['quicktime'])
 			args['volume'] = [0,100][self.config_global['playback']['quicktime']['play_audio']]
 			args['starttime'] = ''
 			if not 'solan' in movie_path and 'solan2' not in movie_path:

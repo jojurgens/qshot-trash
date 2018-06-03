@@ -207,9 +207,10 @@ class ToolBar(QtGui.QToolBar):
 
 	def setPlayerIcon(self, *x):
 		b = self.playback_menu_button
-		if 'djv' in self.config_global['playback'].get('play_with'):
+		play_with = self.app18.preferences2018.playPrefs['play_with']
+		if 'djv' in play_with:
 			b.setIcon(qicons.apps.djv.getQIcon())
-		elif self.config_global['playback'].get('play_with') != 'rv':
+		elif play_with != 'rv':
 			b.setIcon(qicons.apps.quicktime.getQIcon())
 		else:
 			b.setIcon(qicons.apps.rv.getQIcon())
