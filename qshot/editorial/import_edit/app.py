@@ -212,13 +212,13 @@ class Importer(object):
 			self.shots = dict((s.code,s) for s in self.shots)
 		return self.project, self.sequence, self.shots
 
-	def _set_shotnames(self, cuts, seqname=''):
+	def _set_shotnames(self, cuts):
 		"""Auto rename shots in cut list according to Qvisten standard - {seqname}_s001.0 etc"""
 		# TODO: Check if names are correct already
-		seqname = seqname or self._seqname
+		#seqname = seqname or self._seqname
 		names = []
 		for i, cut in enumerate(cuts):
-			name = self.app.get_shotname_from_cut(cut, seqname, i+1)
+			name = self.visitors.get_shotname_from_cut(self.app, self, cut, self.sequence, i+1)
 			cut.CODE = name
 			names.append(name)
 		return names
@@ -373,8 +373,8 @@ VERSION_OFFSET = (EDL_START - MOVIE_START) + 2
 def create_version(app, project, sequence, shot, cut, paths, dry_run, changes):
 	# todo: Check if version exists
 	movie = Path(paths['movie'])
-	version_code = app.get_versionname(project, sequence, shot, cut, paths, movie) # oh god, what a mess
-	version_code.replace('_v001','') # why remove v001?
+	version_code = visitors.version_name(app, app.importer, sequence, shot, movie) # oh god, what a mess
+	#version_code.replace('_v001','') # why remove v001?
 	#version_code = '%s_%s' % (shot['code'], movie.stem[7:]) # goddamn hack whore
 	version = None
 	if shot.versions:
@@ -443,11 +443,16 @@ class ImportEdlApp(object):
 		         path_movie = '',
 		         path_edl = '',
 		         enforce_start_on_zero = True):
+	             visitors = None):
 		#super(ImportEdlApp, self).__init__(project=project)
 		self.args = locals().copy()
 		del(self.args['self'], self.args['path_movie'], self.args['path_edl'])
 		self.project = {'code': project}
 		self.sequence = sequence
+		if visitors is None:
+			self.visitors = Visitors()
+		else:
+			self.visitors = visitors
 		self.args['path_overrides'] = {'movie': path_movie,
 				                       'edl': path_edl,
 				                       'wav': path_audio}
@@ -613,6 +618,18 @@ class ImportEdlApp(object):
 		self._changepreview = _ChangePreview(self, imp, project, sequence, shots)
 		return self._changepreview
 
+
+class Visitors(object):
+	"""https://en.wikipedia.org/wiki/Visitor_pattern"""
+	def version_name(self, app, importer, seq, shot, movie):
+		name = '%s-%s-v%03d' % (shot['code'], app.args['edit_name'], app.args['version_number'])
+		LOG.nag('Version name: '+name)
+		return name
+
+	def get_shotname_from_cut(self, app, importer, cut, seq, number):
+		name = '{seq.code}_s{number:03d}.0'.format(**locals())
+		LOG.nag('Shot name: '+name)
+		return name
 
 class KnertenImportApp(ImportEdlApp):
 	def get_shotname_from_cut(self, cut, seqname, num): # plugin/hook
