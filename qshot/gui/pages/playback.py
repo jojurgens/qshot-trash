@@ -546,6 +546,9 @@ class PlaybackSettingsMenu(SettingsMenu):
 	def __commands():
 		pass
 
+	def setValue(self, key, value):
+		self.settings()[key] = value
+
 
 
 class PlaybackButtons(object):
