@@ -179,10 +179,11 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 def Box_SmShotData__getCondition(self, caller):
 	LOG.nag('')
 	entries = []
-	asset_entries, other_filters = Box_SmShotData__getClearableComboFilters(self)
+	asset_entries, other_filters = Box_SmShotData__getClearableComboFilters(self, caller)
 	if asset_entries \
 	   and caller not in ('has_filters','save_settings>setToolTip'):
 		# should have and/or toggle here
+		LOG.nag('Asset filter hack - call query_custom.filter_shots_by_assets')
 		entries = query_custom.filter_shots_by_assets(filters=asset_entries,
 		                                              project_id=self._project_id,
 		                                              previous_result=None,
@@ -231,11 +232,11 @@ def Box_SmShotData__getCondition(self, caller):
 	return filters
 
 
-def Box_SmShotData__getClearableComboFilters(self):
+def Box_SmShotData__getClearableComboFilters(self, caller=''):
 	from qshot.qt.qthelpers import getValue
-	def _ComboFilterBox__getClearableComboFilters(self):
-		LOG.nag('')
-
+	omit_log = ('has_filters','save_settings>setToolTip')
+	if not omit_log: LOG.nag('')
+	def getClearableComboFilters(self):
 		values = {}
 		for k in [x['code'] for x in self.filterRowConfigs()]:
 			widget = getattr(self, 'f_'+k)
@@ -252,16 +253,12 @@ def Box_SmShotData__getClearableComboFilters(self):
 			values[k] = [operator, value]
 
 		entries = []
-		url = []
-
 		for k, (operator, value) in values.items():
 			if value not in ('',None):
 				entries.append([k, operator, value])
 		return entries
 
-	LOG.nag('')
-	entries = _ComboFilterBox__getClearableComboFilters(self)
-	#_DEBUG(unicode(entries))
+	entries = getClearableComboFilters(self)
 	entries_cleaned	= []
 	entries_cleaned2 = []
 	other_filters = []
@@ -279,9 +276,6 @@ def Box_SmShotData__getClearableComboFilters(self):
 				# asset search hack $9383df
 				if entry[0] not in ('sm_prop_anim','sm_puppet','sm_puppet_not','location'):
 					entry[2] = map(lambda x: x.value, entry[2])
-
-			#if entry[0] == 'location':
-			#	entries
 
 		assets_contains = []
 		assets_not_contains = []
@@ -313,7 +307,12 @@ def Box_SmShotData__getClearableComboFilters(self):
 			entries_cleaned.append(['assets', 'contains', assets_contains])
 		if assets_not_contains:
 			entries_cleaned.append(['assets', 'not_contains', sorted(set(assets_not_contains))])
-	#print '\n'.join(map(str, entries_cleaned))
+
+	if not omit_log:
+		if entries_cleaned2:
+			LOG.debug('ShotData asset filters: %s' % entries_cleaned2)
+		if other_filters:
+			LOG.debug('ShotData other filters: %s' % other_filters)
 	return entries_cleaned2, other_filters
 
 def replace_bobby(filters):

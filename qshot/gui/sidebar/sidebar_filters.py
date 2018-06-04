@@ -9,13 +9,13 @@ import qshot.api.query_condition as query_condition
 import qshot.lib.debug
 
 if 1:
-
 	def getSidebarFilters(self, caller):
 		m = ('%s-SideBar.getSidebarFilters() - called from %s' \
 		     % (self.config_page['page_type'], caller))
 		self._log.info(m)
 
 		if self.gui.customSearch.checkBox.isChecked():
+			self._log.debug('custom_search_filter')
 			key, value = self.gui.customSearch.lineEdit.text().split(':')
 			filters = {
 			    'custom_search_filter': True,
@@ -28,33 +28,23 @@ if 1:
 
 		if hasattr(self, 'SEARCH_FIELD_UGLY_HACK')\
 		   and self.SEARCH_FIELD_UGLY_HACK.text():
+			self._log.debug('text_search')
 			filters['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()
 
-		linked_tasks = None
-		if c.sb_tasks in self.boxes:
-			linked_tasks = self.boxes[c.sb_tasks].getCondition()
-			if linked_tasks:
-				filters['qq_linked'] = {'Task': linked_tasks}
-
 		for code, box in self.boxes.items():
-			if code == c.sb_tasks:
-				continue
-			try:
-				conditions = box.getCondition('SideBar.getSidebarFilters')
-			except TypeError:
-				conditions = box.getCondition()
+			conditions = box.getCondition('SideBar.getSidebarFilters')
 			if conditions:
-				filters['conditions']['conditions'].append(conditions)
+				if code == c.sb_tasks:
+					filters['qq_linked'] = {'Task': conditions}
+				else:
+					filters['conditions']['conditions'].append(conditions)
 
 		if filters == {'conditions': {'conditions': []}}:
 			return {}
 		#query_condition.clean_condition(filters['conditions'])
-
 		qshot.lib.debug.pprintTooltip(self, filters, 'k920')
 
-		if linked_tasks:
-			return filters
-		if filters['conditions']['conditions']:
+		if filters['conditions']['conditions'] or 'qq_linked' in filters:
 			return filters
 		return {}
 
