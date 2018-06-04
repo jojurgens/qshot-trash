@@ -75,7 +75,7 @@ class SideBar(sidebar.SideBar):
 		Only used by task_status window - changes the task filter settings
 		depending on what is selected in the task grid."""
 		self._log.nag('')
-		# Do NOT clear selist selection
+		# Do NOT clear seqlist selection
 		## self.boxes['seqlist'].clear_selection(blockSignals=True)
 		self.boxes[c.sb_tasks].clearSelection(blockSignals=True)
 		for step, status in steps_statuses.items():

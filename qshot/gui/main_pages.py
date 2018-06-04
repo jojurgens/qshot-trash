@@ -164,7 +164,6 @@ class PageManager(QtGui.QWidget):
 			self._log.debug(u'EMIT %s' % name)
 		signal.emit(*args)
 
-
 	def _get_module(self, entity_type, projectname):
 		import qshot
 		return qshot.core.get_page_module(entity_type, projectname, 'page')

@@ -305,11 +305,9 @@ class Command(object):
 		import rollbar
 		rollbar.report_message(message, level, None, extra_data)
 
-
 	def raise_exception(self, err):
 		self.__log.error(repr(err))
 		raise type(err), err, _sys.exc_info()[2]
-
 
 	def show_traceback(self, exception):
 		from qshot.qt import QtGui
@@ -380,7 +378,6 @@ def PRINT(text, error_text='', flush=False, what='', dev=False):
 					print(''.join(fuckthis))
 				except:
 					print('unicode error')
-
 	if flush:
 		try:
 			_sys.stdout.flush()
@@ -394,8 +391,6 @@ def crashprint(category, text):
 		print(text)
 
 
-
-# CONSTANTS
 class _Constants:
 	from  qshot.lib.qpath.qpath import FILETYPES_DOCUMENT, FILETYPES_IMAGE, FILETYPES_MOVIE
 	FPS_DEFAULT = 24
@@ -497,25 +492,6 @@ class _Constants:
 
 	class qload:
 		pf_step = 'step'
-
-##class BOXNAMES:
-##	projects = 'project'
-##	status = 'status'
-##	dates = 'date'
-##	asset_only = 'asset_only'
-##	shot_only = 'shot_only'
-##	dates = 'dates'
-##	default_projects = 'default_projects'
-##	user_tasks_only = 'user_tasks_only'
-##	other_only = 'other_only'
-##
-##	steps_shot  = 'steps_shot'
-##	steps_asset = 'steps_asset'
-##
-##	text_search = 'text_search'
-##	users = 'users'
-##	work_only = c.t_status_workOnly
-
 C = constants = _Constants()
 
 NOCOMMIT = False

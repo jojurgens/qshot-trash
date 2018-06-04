@@ -444,7 +444,6 @@ QMenu::indicator {
 		"""
 		Glue mouseEvent methods to the top navbar, to allow dragging it in order
 		to move the whole window."""
-
 		def _mousePressEvent(widget, event):
 			if event.button() == Qt.LeftButton:
 				if self._parent.isMaximized():
@@ -460,20 +459,10 @@ QMenu::indicator {
 					offset = QtCore.QPoint(offset.x()+10,offset.y()+30)
 				parentWindow.move(event.globalPos()-offset)
 
-		def _mouseReleaseEvent(widget, event, parentWindow):
-			x,y = QtGui.QCursor.pos().x(), QtGui.QCursor.pos().y()
-			if y==0:
-				self._parent.toggleMaximize()
-			elif x==0:
-				self._parent.setHalfBitch('left')
-			elif x in (1919,1920):
-				self._parent.setHalfBitch('right')
-
 		bar = self.top_navBar_scrollAreaWidgetContents
 		bar.moving = False
 		bar.mouseDoubleClickEvent = \
 			lambda *x: self._parent.toggleMaximize(restorePosition=True)
-
 		bar.mousePressEvent = lambda event: _mousePressEvent(bar, event)
 		bar.mouseMoveEvent = lambda event: _mouseMoveEvent(bar, event, self._parent)
 
@@ -639,7 +628,6 @@ class _HeaderButtons(object):
 				button.contextMenuEvent = lambda event, et=pageType,  b=button: \
 					self.contextMenuEvent(et, event, button)
 		self.__dict__.update(self._buttons)
-
 		self._setupProjectMenu()
 		self._setupPageButtonMenu()
 
@@ -668,7 +656,6 @@ class _HeaderButtons(object):
 
 
 class NoteCountLabel(qshot.qt.widgets.LabelWithMenu):
-
 	def setup(self, APPX):
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'NoteCountLabel')
 		self._noteCount = None,None
@@ -848,15 +835,13 @@ def _setupRestartWarning(window):
 
 		gui = window.gui
 		gui.restartWarningWidget.show()
-		gui.restartButton.clicked.connect(lambda *x: window.restart())
-		gui.restartDismissButton.clicked.connect(lambda *x: gui.restartWarningWidget.hide())
+		gui.restartButton_2.clicked.connect(lambda *x: window.restart())
+		gui.restartDismissButton_2.clicked.connect(lambda *x: gui.restartWarningWidget.hide())
 
 		QtGui.QMessageBox.warning(window, 'Restart',
 				                  'Qshot has been updated. Please restart as soon as possible.',
 				                  QtGui.QMessageBox.Ok)
-	# --------------------------------------------------------------------------
-
-	# disable VersionCheckThread until tomorrow
+		# -----------------------------------------------------
 	window._checkVersionThread = VersionCheckThread(window)
 	window._checkVersionThread.showUpdateWarning.connect(showUpdateMessage)
 	window._checkVersionThread.start()

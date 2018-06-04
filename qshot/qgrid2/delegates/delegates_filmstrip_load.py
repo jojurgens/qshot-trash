@@ -174,9 +174,9 @@ class ThumbnailBaseClass(BaseDelegate):
 	def _onPixmapLoaded(self, pathTemplate, thumbOrigWidth, row, column):
 		view = self.parent()
 		print('Delegate - loaded %s  (<%s>, %i/%i)'
-		      % (Path(pathTemplate).name, view.objectName(), row, column))
+              % (Path(pathTemplate).name, view.objectName(), row, column))
 		LOADLOG.nag('Delegate - loaded %s  (<%s>, %i/%i)'
-		             % (Path(pathTemplate).name, view.objectName(), row, column))
+                    % (Path(pathTemplate).name, view.objectName(), row, column))
 		if '%' in pathTemplate:
 			self._loadedPixmaps2[(pathTemplate, thumbOrigWidth)] = (pathTemplate % thumbOrigWidth)
 		else:
@@ -197,7 +197,7 @@ class ThumbnailBaseClass(BaseDelegate):
 
 			##print('Emit layoutChanged ({:2f}) {}'.format(timePassed, viewName))
 			#LOADLOG.info('Emit layoutChanged ({:2f}) {} - {} indexes'
-		    #             .format(timePassed, view.objectName(), len(view.visibleIndexes())))
+			#             .format(timePassed, view.objectName(), len(view.visibleIndexes())))
 			#view.model().layoutChanged.emit()
 			#QtGui.QApplication.processEvents()
 		else:

@@ -3754,7 +3754,15 @@ proj.file-list = [loc('../database_config.py'),
                   loc('../_qshot_bootstrap.py'),
                   loc('../_qshot_core.py')]
 proj.file-type = 'shared'
-proj.launch-config = {loc('../../../Users/Jo/Desktop/flask-sqlacodegen/sqlacodegen/main.py'): ('p'\
+proj.launch-config = {loc('file:S:/pipeline/qscripts/qscripts/qscripts-dev/qscripts/apps/arnold/assprobe/move_to_cloud.py'): ('p'\
+        'roject',
+        (u'219291',
+         '')),
+                      loc('file:S:/pipeline/qscripts/qscripts/qscripts-dev/qscripts/apps/arnold/assprobe/move_to_hq.py'): ('p'\
+        'roject',
+        (u'220806',
+         '')),
+                      loc('../../../Users/Jo/Desktop/flask-sqlacodegen/sqlacodegen/main.py'): ('p'\
         'roject',
         (u'mysql://root:a@localhost:3306/pfx_dw',
          '')),
@@ -3802,12 +3810,4 @@ proj.launch-config = {loc('../../../Users/Jo/Desktop/flask-sqlacodegen/sqlacodeg
                       loc('../../qshot-stable/qshot/sm/footage/refresh_take_data.py'): ('p'\
         'roject',
         (u' hakkebakke 1',
-         '')),
-                      loc('file:S:/pipeline/qscripts/qscripts/qscripts-dev/qscripts/apps/arnold/assprobe/move_to_cloud.py'): ('p'\
-        'roject',
-        (u'219291',
-         '')),
-                      loc('file:S:/pipeline/qscripts/qscripts/qscripts-dev/qscripts/apps/arnold/assprobe/move_to_hq.py'): ('p'\
-        'roject',
-        (u'220806',
          ''))}

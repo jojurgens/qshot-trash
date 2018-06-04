@@ -1176,6 +1176,7 @@ def get_app_from_parent(widget):
 		for damn_mess in ('app','APP','appx','app2018','app18'):
 			if hasattr(widget, damn_mess):
 				APP = getattr(widget, damn_mess)
+				isinstance(APP, Application)
 				if not APP:
 					raise RuntimeError('APP')
 				return APP

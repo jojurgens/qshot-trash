@@ -99,8 +99,6 @@ class GuiConfig(object):
 			self.get_saved_settings()
 		self.set_defaults()
 
-		self.savedQsettings['playback']['audio_offset'] = 0
-
 	def __repr__(self):
 		try:
 			return ('Config(None, app_id=%s, app_id=%s'
@@ -147,7 +145,6 @@ class GuiConfig(object):
 			import qshot.api.cache as api_cache # lazy import
 			self.__class__._projects = api_cache.ProjectCache()
 		return self._projects
-
 
 	def get_saved_settings(self):
 		tm = time.time()
@@ -304,12 +301,7 @@ class GuiConfig(object):
 		qsettings.setValue('dragDrop', self.savedQsettings['dragDrop'])
 		qsettings.setValue('fontSize', getattr(self,'fontSize', None))
 		print('Saved settings in %s seconds'%round(time.time()-tm, 4))
-
-		# New style DbSettings. This is still being tested, only implemented for a couple of things
-		#self.dbsettings = DbSettings(self)
-
 		return qsettings
-
 
 	def save_pages(self, qsettings):
 		if not hasattr(self._parent, 'pages'):

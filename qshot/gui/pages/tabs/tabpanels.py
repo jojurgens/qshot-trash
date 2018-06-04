@@ -214,7 +214,7 @@ class LinkedVersionsTab(PagePanel):
 			                                   .connect(self._on_steps_changed)
 
 		# @d939 Subtab change NotePanel etc
-		self.content.widget.signal_afterGridSelectionChanged.connect(emitSubTabSelectionChanged)
+		self.content.widget.signal_afterGridSelectionChanged.connect(self.emitSubTabSelectionChanged)
 		#    .connect(lambda data: self.signal_subTabSelectionChanged.emit(self, data))
 
 	def _on_steps_changed(self, steps):

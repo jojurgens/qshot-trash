@@ -58,7 +58,6 @@ class ConfigMenu(QtGui.QMenu):
 	show_about_qshot = QtCore.pyqtSignal()
 	signal_command = QtCore.Signal(str, object)
 
-
 	_log = register_logger(_LOGNAME+'.ConfigMenu')
 
 	def __init__(self, parent, APPX):

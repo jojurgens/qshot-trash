@@ -151,7 +151,6 @@ def do_condition(E, condition):
 		if more_conditions is None or more_conditions == []:
 			return None
 
-
 		if len(more_conditions)==1:
 			# it was only a single condition
 			thing = more_conditions[0]

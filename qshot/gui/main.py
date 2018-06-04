@@ -64,19 +64,15 @@ _LOGNAME = loggers2.getLogName(__file__)
 class QshotWindow(qtwindow.MainWindow):
 	_windowTitle = 'Qshot %s' % qshot.__detailed_version__.replace('_', ' ')
 	_log = loggers2.getLogger(_LOGNAME+'.QshotWindow')
+
 	signal_somethingHappened = QtCore.Signal(str, dict)
 	"""Emitted by several different methods, like setPage, setProject,
 	selectionChanged. This is mainly useful to tell the host app that the gui
 	sstate has changed - when Qshot is launched inside Maya, Nuke, Rv etc.
-	Not really in use at this point.
-
-	**viewDoubleClicked(view, index)"""
-
-	bump_to_parent = QtCore.Signal(str, object)
+	Not really in use at this point.)"""
 
 	def __init__(self, parent=None, junior=False):
 		self.DICT = self.__dict__
-
 		super(QshotWindow, self).__init__(parent)
 
 		# Group windows separately in Windows Taskbar, instead of under one Python icon
@@ -113,7 +109,6 @@ class QshotWindow(qtwindow.MainWindow):
 		# Popup info-widget. This is stored all over the place app wide -
 		# should just be in App
 		self.popup = None
-
 
 	def bootstrap(self, APPX, clear_settings=False):
 		#self._app_id_refactor = APPX.__id__ # damnit
@@ -190,7 +185,6 @@ class QshotWindow(qtwindow.MainWindow):
 		self.setWindowIcon(qicons.film.clapper_red.QIcon)
 		_SPLASHSCREEN.showMessage('QshotWindow: %s seconds' % round(time.time()-tm, 4))
 
-
 	def _setup_page_signals(self):
 		self._log.debug('')
 		#self.pages.signal_data_loaded.connect(lambda *x:self.signal_data_loaded.emit(*x))
@@ -235,7 +229,6 @@ class QshotWindow(qtwindow.MainWindow):
 		self._shown = True # 2.6.5x
 		self._afterShow()
 
-
 	def _beforeShow(self):
 		self._log.debug('')
 		self.centralWidget().setStyleSheet(CONFIG.look['stylesheets']['tooltip'])
@@ -245,8 +238,6 @@ class QshotWindow(qtwindow.MainWindow):
 			self.move(self.pos().x() + randint(1, 200),
 			          self.pos().y() + randint(1, 100))
 			self._log.debug('OVERRIDE_offset_window hack')
-			#delattr(self.config_global, 'OVERRIDE_offset_window')
-
 
 	def _afterShow(self):
 		# Log startup timing
@@ -314,9 +305,9 @@ class QshotWindow(qtwindow.MainWindow):
 		self.gui.logoButton.clicked[bool].connect(self.pageLoader.toggleProject)
 		self.gui.logoButton.setStyleSheet('background-color: transparent')
 
-
 	def _hideThings(self):
 		# Bug: self.parts_of_gui_hidden is an app wide setting; should be page specific
+		# TODO: Move to PageLayout or something
 		self._log.debug('')
 		page_layout = self.page().GUI.page_layout
 		showhide = not self.parts_of_gui_hidden
@@ -533,7 +524,6 @@ class QshotWindow(qtwindow.MainWindow):
 	def reloadPage(self):
 		self.pageLoader.x_reloadPage()
 
-
 	def setDirtyPage(self, page_type, projectname):
 		"""This is only used right now to update the sequence page when the user
 		selects a sequence thumbnail in the shot page - and when adding stiff to
@@ -630,19 +620,16 @@ class QshotWindow(qtwindow.MainWindow):
 		messageBox(self.gui.centralwidget, title,  message,
 		           QtGui.QMessageBox.Ok)
 
-
 	def show_message(self, title, message):
 		self._log.debug(message)
 		QtGui.QMessageBox.information(self.gui.centralwidget, title,  message,
 		                              QtGui.QMessageBox.Ok)
-
 
 	def show_error(self, title, message):
 		self._log.debug(message)
 		warnings.warn('deprecated QshotWindow.show_error')
 		QtGui.QMessageBox.critical(self.gui.centralwidget, title,  message,
 		                           QtGui.QMessageBox.Ok)
-
 
 	def show_question(self, title, message):
 		self._log.debug(message)
@@ -651,7 +638,6 @@ class QshotWindow(qtwindow.MainWindow):
 		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
 		                        QtGui.QMessageBox.No)
 		return reply==QtGui.QMessageBox.Yes
-
 
 	def show_help(self, *x):
 		self._log.debug('')
@@ -676,9 +662,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self
 
 	# ==========================================================================
-
 	def __commands(self): pass
-
 
 	def cmd_play(self, slected_only=False, **kwargs):
 		self._log.debug('')
@@ -688,10 +672,9 @@ class QshotWindow(qtwindow.MainWindow):
 			viewUnderMouse.signal_command.emit('play', {'slectedOnly':slected_only})
 		else:
 			if hasattr(page, 'cmd_play'):
-				page.cmd_play(slected_only, **kwargs)
+				page.cmd_play(slected_only, playback2018, **kwargs)
 			else:
 				print('%s pages do not support playback' % page.page_type)
-
 
 	def _command_delegator(self, what, args):
 		self._log.debug(what)

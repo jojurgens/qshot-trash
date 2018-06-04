@@ -84,7 +84,7 @@ class CheckBoxCombo(QComboBox):
 
 	__logger = qshot.loggers.register_logger(_logname+'.CheckBoxCombo')
 	__debug = __logger.debug
-	__debug2 = __logger.info if NAG else lambda *x: x
+	__debug2 = __logger.nag if NAG else lambda *x: x
 
 	def __init__(self,  parent=None,
 	             items = None,
@@ -265,7 +265,7 @@ class CheckBoxCombo(QComboBox):
 		"""
 
 		if rowNum==0:
-			self.__debug2('Selected first item; cvlear selected clickedCheckBoxes')
+			self.__debug2('Selected first item; clear selected clickedCheckBoxes')
 			self.setValues([], True)
 
 		elif not clickedCheckBox:
@@ -278,7 +278,7 @@ class CheckBoxCombo(QComboBox):
 			self.setValues(checked, False)
 
 		if not clickedCheckBox:
-			self.__debug('Call hideCheckBox')
+			self.__debug2('Call hideCheckBox')
 			self.hidePopup()
 
 

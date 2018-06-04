@@ -80,8 +80,6 @@ if 1:
 			# Ugly none-threaded hacks. Gonna get rid of this. Used this with PyQt5,
 			# When this is called by a delegate, the QPixmap loading *may* be
 			# done in a separate thread
-			##useThreading = _useThreading(self)
-
 			if not self._globalGridOptions2018['pixmap_thread']:
 				# Threaded loading is disabled, so instance QImage directly. Caching is
 				# currently disabled in Qt5, due to insane amounts of crashing when running
@@ -90,7 +88,7 @@ if 1:
 				path = _getThumbnailPath(path_template, thumbOrigWidth, self._globalGridOptions2018)
 				##if '%' in path_template:
 				##	pth = path_template % thumbOrigWidth
- 				##	##tm = time.time()
+				##	##tm = time.time()
 				##	img = QT_IMAGE_CLASS(pth) # set QT_IMAGE_CLASS to QPixMap
 				##	##img = QtGui.QImage(path_template % thumbOrigWidth)
 				##	##SLOWFUCK['QImage'] += time.time()-tm
