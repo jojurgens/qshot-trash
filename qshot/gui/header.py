@@ -814,29 +814,30 @@ def setup_new_qshot_button(parent, APPX):
 	return button
 
 def _setupRestartWarning(window):
+	"""
+	Check the name of a file named version_xxx in the Qshot root folder. When
+	a new version of Qshot id deployed and the name is changed, we'll show an
+	update warning in the gui header. We don't use the actual Qshot version
+	number, since we may not need the users to restart after some tiny update
+	was deployed."""
 	SLEEP = 300
 	class VersionCheckThread(QtCore.QThread):
 		showUpdateWarning = QtCore.Signal()
-		def __init__(window, parent):
-			super(VersionCheckThread, window).__init__(parent)
-			window.versionFile = ''
-			window.machines = []
-			window._version_check = window.getVersion()
-			window._version_on_startup = window._version_check
+		def __init__(self, parent):
+			super(VersionCheckThread, self).__init__(parent)
+			self.version = self.getVersion()
 
-		def getVersion(window):
+		def getVersion(self):
 			import qshot.core
 			files = Path(qshot.ROOT_PACKAGE).files('version_*')
 			if files:
-				window.machines = [f.strip().lower() for f in files[0].read().split('\n') if f]
-				return files[0].stem
+				return files[0].name
 
-
-		def run(window):
+		def run(self):
 			while 1:
-				window._version_check = window.getVersion()
-				if window._version_check and window._version_check != window._version_on_startup:
-					window.showUpdateWarning.emit()
+				version = self.getVersion()
+				if version != self.version:
+					self.showUpdateWarning.emit()
 					break
 				time.sleep(SLEEP)
 	# --------------------------------------------------------------------------
