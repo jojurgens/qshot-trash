@@ -440,7 +440,6 @@ def _fix_string_bools(x):
 			elif isinstance(v, dict):
 				_fix_string_bools(v)
 
-
 class SettingsMenu(QtGui.QMenu):
 	_what = 'playback'
 	settingChanged = QtCore.Signal(dict)
@@ -451,8 +450,11 @@ class SettingsMenu(QtGui.QMenu):
 		self.setTearOffEnabled(True)
 		self.app18 = qshot.connect_app2018(self, app)
 		self.config_page = config_page
-		self.actions = {}
+		self._actions = {}
+		self._actionGroups = {}
 		self.build()
+		if hasattr(self, 'setValue'):
+			qshot.RAISE_HELL('setValue method')
 
 	def settings(self):
 		try:
@@ -463,25 +465,32 @@ class SettingsMenu(QtGui.QMenu):
 		except AttributeError:
 			return {}
 
-	def setValue(self, what, value, blockSignals=False):
+	def setSettingsValue(self, what, value, blockSignals=False):
 		self.settings()[what] = value
 		if not blockSignals:
-			self.update()
+			self.updateSettingsMenu()
 		self.settingChanged.emit({what: value})
 
 	def showEvent(self, event):
-		self.update()
+		self.updateSettingsMenu()
 
-	def createAction(self, label, key, actionGroup=None,
-	                 callback=None, enabled=True,
-	                 checked=None, tooltip='', parent=None):
+	def createAction(self, label, key, callback=None, actionGroup=None,
+	                 enabled=True, checkable=True, checked=None,
+	                 tooltip='', parent=None):
 		parent = parent or self
+		assert isinstance(label, basestring)
+		assert isinstance(key, str)
+		assert actionGroup is None or isinstance(actionGroup, QtGui.QActionGroup)
+		assert isinstance(checkable, bool)
 		if callback is None:
 			callback = lambda x: self.setSettingsValue(key, x)
+		else:
+			assert(callable(callback))
+			assert not isinstance(callback, QtGui.QActionGroup)
 		action = qth.makeAction(parent, label, callback,
-		                        checkable=True, checked=checked,
+		                        checkable=checkable, checked=checked,
 		                        tooltip=tooltip)
-		self.actions[key] = action
+		self._actions[key] = action
 		if actionGroup:
 			actionGroup.addAction(action)
 		#parent.addAction(action)
@@ -490,7 +499,7 @@ class SettingsMenu(QtGui.QMenu):
 
 	def updateSettingsMenu(self):
 		settings = self.settings()
-		for key, action in self.actions.items():
+		for key, action in self._actions.items():
 			value = self.settings().get(key, False)
 			action.setChecked(value)
 

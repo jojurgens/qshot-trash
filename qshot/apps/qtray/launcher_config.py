@@ -147,15 +147,15 @@ PROGRAMS  = {
         'Qshot':        [qicons.film.clapper_blue,
                         r'%s\qshot_main.pyw' % qshot.ROOT_PACKAGE],
         'Qshot Debug':  [qicons.icons.command_prompt_16, launch_qshot_debug],
-        'Qshot 2.7':   [qicons.film.clapper_red,
-                         r'C:\qvisten_pipeline\qshot_testing\qshot-2.7\qshot_main.pyw'],
+        #'Qshot 2.7':   [qicons.film.clapper_red,
+        #                 r'C:\qvisten_pipeline\qshot_testing\qshot-2.7\qshot_main.pyw'],
         'Qshot Previous Version':  [qicons.film.clapper_green,
-                                    r"S:\pipeline\qscripts\deploy\qshot_2_6_10\qshot_main.pyw"],
+                                    r"S:\pipeline\qscripts\deploy\qshot_2_6_13\qshot_main.pyw"],
         'Qshot Dev':    [qicons.icons.firebug_16,
                          launch_qshot_debug],
         },
 
-    'qshot_menuItems': ['Qshot', '-', 'Qshot Debug', '-', 'Qshot 2.7', 'Qshot Previous Version'],
+    'qshot_menuItems': ['Qshot', '-', 'Qshot Debug', '-', 'Qshot Previous Version'],
 
     #'maya': dict((name, [qicons.logos.maya, path]) for name,path in MAYA_VERSIONS),
 

@@ -147,7 +147,7 @@ class TypeMenu(QtGui.QMenu):
 
 	def add_type(self):
 		dialog =  text, ok = QtGui.QInputDialog.getText(self, 'Add Type',
-            'Enter text:')
+		                                                'Enter text:')
 		if ok:
 			self.signal_typemenu_set_type.emit(text)
 			self._cache.add_item(self._projectname, text)

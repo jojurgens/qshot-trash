@@ -25,8 +25,9 @@ import qshot.apps.qtray.launcher_config as cnf
 
 
 if (socket.gethostname().lower() in ('stasjon68','hallofframe')
-    or os.getenv('USERNAME', os.getenv('USER')).lower() in ('frode','raymond','jo','martin','carl','alexander',
-                                                            'arnfinn.moseng','alvaro','randi','are')):
+    or (os.getenv('USERNAME', os.getenv('USER')).lower()
+        in ('frode','raymond','jo','martin','carl','alexander',
+            'arnfinn.moseng','alvaro','randi','are','vibeke'))):
 	# Maya beta/Qshot 3
 	import qshot.apps.qtray.ui.launcher2_ui as ui
 else:
@@ -177,7 +178,10 @@ class QLaunch(_base):
 					                           self.set_app_version('qshot', v, True))
 				action.setIcon(icon.QIcon)
 
-		self.set_app_version('qshot', self.versions['qshot'])
+		if self.versions['qshot'] in self.config['qshot_menuItems']:
+			self.set_app_version('qshot', self.versions['qshot'])
+		else:
+			self.set_app_version('qshot', self.config['qshot_menuItems'][0])
 		self.gui.l_qshot.setMenu(self.menu_qshot)
 
 
