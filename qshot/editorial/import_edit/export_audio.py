@@ -1,7 +1,9 @@
 import qshot
 from qshot.editorial import export_audio as export_audio
 from qshot.sql.model import Project, Sequence, Shot
-from support import _log
+
+import qshot.loggers2 as loggers
+LOG = loggers.getLogger(loggers.getLogName(__file__))
 
 
 class ExportAudio(object):
@@ -61,20 +63,16 @@ class ExportAudio(object):
 					'audio_offset':float(s.edit_in) / self.project.fps * -1,
 					'overwrite':     overwrite,
 					'skip_existing': skip_existing,
-					'dry_run':       dry_run,
-					'logger': _log}
+					'dry_run':       dry_run}
 
 			if verbosity==1:
-				_log('')
-				_log(('Export {shotname}'
+				LOG.info(('Export {shotname}'
 				      '\n  "{audio_shot}" - {shot_start}-{shot_end}'
 				      '\n  length: {length} - audio_offset: {audio_offset}'
 					  ).format(length=s.cut_duration, shotname=s.code, **args))
 			elif verbosity==2:
-				args['print_'] = True
-				_log('-' * 100)
-				_log(('EXPORTING "{audio_shot}" - {shot_start}-{shot_end}'
-				      ' (length: {length} - audio_offset: {audio_offset}').format(length=s.cut_durationm **args))
+				LOG.info(('EXPORTING "{audio_shot}" - {shot_start}-{shot_end}'
+				          ' (length: {length} - audio_offset: {audio_offset}').format(length=s.cut_durationm **args))
 				args['print_'] = True
 
 			export_result = self.export_shot(**args)
@@ -87,7 +85,7 @@ class ExportAudio(object):
 				export_result['id'] = audio_record.id
 				self.result.append(audio_record)
 		if dry_run:
-			_log('WARNING: `dry_run` is True. Nothing has been changed')
+			LOG.warn('`dry_run` is True. Nothing has been changed')
 		return self._AudioExportResult(self.result)
 
 

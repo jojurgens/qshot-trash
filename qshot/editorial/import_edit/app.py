@@ -81,6 +81,7 @@ class Importer(object):
 	# App. We currently call App's methods - eventually this class will just
 	# be fed the data it needs from the app.
 	_repr_html_ = qshot._ipython.import_animatic__ImportSequence
+	_log = loggers.getLogger(_LOGNAME+'.Importer')
 
 	def __init__(self, app, project='', sequence='', cuts=None,
 		         custom_edit_name = False,
@@ -128,11 +129,15 @@ class Importer(object):
 		        dry_run = None,
 		        create_thumbnails = True):
 		# Todo: What args to pass to execute() and what to constructor
+		self._log.notice('Importer.execute(overwrite_data={overwrite_data},'
+		                 ' auto_name_shots={auto_name_shots}, dry_run={dry_run},'
+		                 ' create_thumbnails={create_thumbnails})'.format(**locals()))
 		self.dry_run = dry_run
 		if self.dry_run:
 			# make absolutely sure nothing is saved to db
 			Project.session.DONT_EVEN_THINK_ABOUT_IT = True
 			warnings.warn('`dry_run` is True, so no changes will be applied')
+			self._log.warn('`dry_run` is True, so no changes will be applied')
 
 		self.project, self.sequence, self.shots = self._get_database_records(auto_create=True)
 		if not self.dry_run: # ehhh?
@@ -174,7 +179,7 @@ class Importer(object):
 		if not dry_run:
 			Project.commit() # print [x for x in s.dirty]
 		else:
-			_log('dry_run is True. Nothing changed')
+			self._log.debug('dry_run is True. Nothing changed')
 
 		for c in self.changes.values():
 			c['version']['id'] = c['version'].pop('record').id
@@ -194,6 +199,7 @@ class Importer(object):
 	def _get_database_records(self, auto_create=False, print_=True):
 		# FixMe: Importer shouldn't really do this. Perhaps create placeholder shot entries
 		if not self.sequence: #self.app.api.find_one('Project', code=self._projectname)
+			self._log.debug('Found project %s' % self.project)
 			self.project = Project.find_one(Project.code==self._projectname,
 						                    precommit=qshot.NOCOMMIT)
 
@@ -201,7 +207,7 @@ class Importer(object):
 						              Sequence.code==self._seqname,
 						              precommit=qshot.NOCOMMIT)
 			if sequences:
-				_log('Use existing sequence %s' % sequences[0])
+				self._log.debug('Use existing sequence %s' % sequences[0])
 				self.sequence = sequences[0]
 			else:
 				if auto_create:
@@ -209,7 +215,7 @@ class Importer(object):
 										     project=self.project, precommit=qshot.NOCOMMIT)
 					if not self.dry_run:
 						self.sequence.add_to_session()
-					_log('Create new sequence: %s' % self.sequence)
+					self._log.info('Create new sequence: %s' % self.sequence)
 				else:
 					self.sequence = None
 
@@ -251,25 +257,25 @@ class Importer(object):
 		for name in sorted(cuts_by_name.keys()):
 			cut = cuts_by_name[name]
 			if name in self.shots.keys():
-				_log('Shot exists: %s' % name)
+				self._log.debug('Shot exists: %s' % name)
 				cut.CODE = name
 				self.shots[name].CUT = cut # not needed
 				cut.NEW = False
 				x['matches'][name] = {'cut': cut, 'shot': self.shots[name]}
 			else:
-				_log('New cut: %s' % name)
+				self._log.debug('New cut: %s' % name)
 				x['sourcelist_orphans'][name] = cut
 				cut.CODE = name
 				cut.NEW = True
 
 		for s in self.shots.values():
 			if not hasattr(s, 'CUT') and s.status != 'omt':
-				_log('Orphan shot: %s' % name)
+				self._log.debug('Orphan shot: %s' % name)
 				if not self.dry_run:
 					s.status = 'hld'
 				self.shots_deleted.append(s)
 				self.shots_all.append(s) # blehhrgg
-				_log('Remove shot ' + s.code)
+				self._log.debug('Remove shot ' + s.code)
 				msg = ('<font color=red>  Remove <b>%s</b><br>' % (s.code))
 				self.messages[s.code] = msg
 				x['targetlist_orphans'][s.code] =  s
@@ -283,7 +289,7 @@ class Importer(object):
 		self.changes.setdefault(code, {'edl': self.paths['edl'],
 				                       'edl_text': '\n'.join(cut.lines)})
 		if shot:
-			_log(code + ' - updating existing shot', spaces=4)
+			self._log.nag(code + ' - updating existing shot')
 			self.changes[code]['create_shot'] = False
 			# `set_shot_data()` is located on App, not Importer. Kind'a stupid, but it
 			# makes overriding the method easier. We should probably move it back to
@@ -295,13 +301,16 @@ class Importer(object):
 		else:
 			self.changes[code]['create_shot'] = True
 			shot = Shot()
-			_log('CREATE SHOT %s' % code, spaces=4)
+			self._log.info('CREATE SHOT %s' % code)
+			# Don't set values directly on entity. Instead, have the app do it,
+			# so we have one easy place to override stuff when subclassing the app
 			self.app.set_shot_data(cut, shot)
+
 			if not self.dry_run:
 				shot.add_to_session()
 			self.shots_new.append(shot)
 ##			#msg = ('<font color=blue>  Create <b>%s</b> (%s frames)</font><br>' % (shot.code, shot.cut_duration))
-			_log('Created shot %s' % shot, spaces=4)
+			self._log.nag('Created shot %s' % shot)
 
 		if not shot.id or overwrite_data:
 			changes = self._apply_cutdata_to_shot(shot, cut)
@@ -315,7 +324,7 @@ class Importer(object):
 		if len(self.changes[code]) > 1:
 			changes['cut_text'] = '\n'.join(cut.lines)
 		else:
-			_log('No changes on ' + shot.code, spaces=4)
+			self._log.nag('No changes on ' + shot.code)
 		self.shots_all.append(shot)
 		return shot
 
@@ -401,10 +410,10 @@ def create_version(app, project, sequence, shot, cut, paths, dry_run, changes):
 				          newest = paths['movie_date'],
 				          master = True)
 		changes['create_version'] = True
-		_log('Create version ' + version_code, spaces=2)
+		LOG.info('Create version ' + version_code)
 	else:
 		changes['create_version'] = False
-		_log('Update version %s' % version)
+		LOG.debug('Update version %s' % version)
 
 	filetype = Path(paths['movie']).ext
 	version_args = dict(code          = version_code,
@@ -454,6 +463,8 @@ class ImportEdlApp(object):
 		         enforce_start_on_zero = True):
 	             visitors = None):
 		#super(ImportEdlApp, self).__init__(project=project)
+		LOG.notice('ImportEdlApp')
+
 		self.args = locals().copy()
 		del(self.args['self'], self.args['path_movie'], self.args['path_edl'])
 		self.project = {'code': project}
@@ -472,6 +483,11 @@ class ImportEdlApp(object):
 
 		LOG.nag('Writing log to %s' % self._logfile)
 		loggers.addFileHandler(MAIN_LOGGER, self._logfile)
+
+		for k in sorted([k for k in self.paths.keys() if not k.startswith('_')]):
+			print(('{}: {}').format(k, self.paths[k]))
+			LOG.nag(('{}: {}').format(k, self.paths[k]))
+
 		self.cuts = self.read_edl(fps, enforce_start_on_zero)
 		self.importer = None
 
@@ -480,6 +496,7 @@ class ImportEdlApp(object):
 
 	def get_importer(self, **kwargs):
 		"""Init the ``Importer``. Override this method to use a custom version."""
+		LOG.debug('')
 		args = dict(app=self,
 				    paths = self.paths,
 				    project = self.project['code'],
@@ -513,9 +530,9 @@ class ImportEdlApp(object):
 
 	def save_activity(self):
 		# FixMe: Move this somewhere else - its own class or just a standalone function
-		_log('\nSAVE ACTIVITY')
 		imp = self.importer
 		from activity import SaveActivities
+		LOG.debug('Save Activity with %s' % SaveActivities)
 		self.activities = SaveActivities(
 		    shots       = dict((s.code,s) for s in imp.shots_all),
 		    sequence    = imp.sequence,
@@ -540,6 +557,7 @@ class ImportEdlApp(object):
 
 	#@timing
 	def read_edl(self, fps, enforce_start_on_zero, cut_range=None):
+		LOG.debug('read_edl with %s' % edl.EditList)
 		self.cuts = cuts = edl.EditList(self.paths['edl'], fps=fps)
 		if cut_range:
 			assert len(cut_range)==2
@@ -581,6 +599,7 @@ class ImportEdlApp(object):
 		shots = sorted(self.importer.shots.values(), key=lambda s: s['code'])
 		if not shots:
 			warnings.warn('No shots found. Cannot create audio')
+			self._log.warn('No shots found. Cannot create audio')
 			return
 		args = dict(project = self.importer.project,
 				    sequence = self.importer.sequence,

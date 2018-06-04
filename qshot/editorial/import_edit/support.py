@@ -3,6 +3,10 @@
 import time
 import traceback
 from qshot.sql.model import Shot
+
+import qshot.loggers2 as loggers
+LOG = loggers.getLogger(loggers.getLogName(__file__))
+
 PRINT_LOG = True
 LOG_TEXT = []
 
@@ -36,7 +40,7 @@ def _update_attr(entity, key, value, dry_run=False, changes=None):
 			if isinstance(old_value, long):
 				old_value = int(old_value)
 			changes[key] = (old_value, value)
-			_log('%s - %s = %s > %s' % (entity.code, key, old_value, value), spaces=4)
+		LOG.nag2('    Set %s.%s = %s > %s' % (entity.code, key, old_value, value), spaces=4)
 		return True
 	return False
 
