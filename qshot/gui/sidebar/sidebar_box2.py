@@ -668,7 +668,7 @@ class TaskFilterBox(Box2):
 		    taskfilters.TaskFilters(self,
 		                            entity_type = self.config_page['page_type'],
 		                            steps = None,
-		                            projectname = self.config_page['projectname'],
+		                            project = self.config_page['project'],
 		                            objectName = self.objectName()+'/taskfilters',
 		                            appPrefsPassToBox = self._appPrefsPassToBox)
 		self.mainLayout.addWidget(self.content)

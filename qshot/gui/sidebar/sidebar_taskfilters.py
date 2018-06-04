@@ -33,13 +33,12 @@ class UsersPerStepThread(NoCrashThread):
 		                                            scoped_session=True)
 		self.gotit.emit(shit)
 
-
 class TaskFilters(QtGui.QWidget):
 	taskfilters_changed = QtCore.pyqtSignal()
 
 	_log = loggers.getLogger('qshot.SIDEBAR.TaskFilters')
 
-	def __init__(self, parent, entity_type, steps, projectname='',
+	def __init__(self, parent, entity_type, steps, project='',
 	             useBoringCombo=False, lazy=False, objectName='', appPrefsPassToBox=None):
 		super(TaskFilters, self).__init__(parent)
 		self.DICT = self.__dict__
@@ -47,18 +46,16 @@ class TaskFilters(QtGui.QWidget):
 		assert isinstance(entity_type, basestring)
 		if steps:
 			assert isinstance(steps, list)
-		assert isinstance(projectname, basestring)
+		assert not isinstance(project, basestring)
 		assert isinstance(useBoringCombo, bool)
 		assert isinstance(lazy, bool)
 		assert isinstance(objectName, basestring)
 		assert isinstance(appPrefsPassToBox, dict)
 
 		QtGui.setObjectName2018(self, objectName)
-
 		if entity_type=='Version':
 			entity_type = 'Shot'
-
-		self.projectname = projectname
+		self.project = project
 		self.entity_type = entity_type
 		self.steps = steps or self.getSteps()
 		self.useBoringCombo = useBoringCombo # deprecated
@@ -73,7 +70,7 @@ class TaskFilters(QtGui.QWidget):
 			self.buildBox()
 
 	def _get_things_from_db(self):
-		self._userQueryThread = UsersPerStepThread(self, self.entity_type, self.projectname)
+		self._userQueryThread = UsersPerStepThread(self, self.entity_type, self.project['code'])
 		self._userQueryThread.startOrRun(checkSqlite=True)
 		self._userQueryThread.gotit.connect(self._lazyLoad_userCombos)
 		return []
@@ -91,15 +88,15 @@ class TaskFilters(QtGui.QWidget):
 		self._log.nag('')
 		tm = time.time()
 		for step in self.steps:
-			if self.projectname=='solan2' \
+			if self.project['code']=='solan2' \
 			   and step in ('animatic','resize','denoise'): # dbconfig
 				continue
-			if self.projectname=='elias' and step == ('animatic'):
+			if self.project['code']=='elias' and step == ('animatic'):
 				continue # dbconfig
-			if self.projectname=='knerten4' and step in ('animatic','shoot'):
+			if self.project['code']=='knerten4' and step in ('animatic','shoot'):
 				continue # dbconfig
 
-			row = TaskFilterRow(self, 'Shot', step, self.projectname, users = [],
+			row = TaskFilterRow(self, 'Shot', step, self.project['code'], users = [],
 			                    parentName = self.objectName(),
 		                        useBoringCombo = self.useBoringCombo)
 			self.mainLayout.addWidget(row)
@@ -119,7 +116,6 @@ class TaskFilters(QtGui.QWidget):
 			self.debugWidget = sbwidgets.DebugWidget(self)
 			self.mainLayout.addWidget(self.debugWidget)
 
-
 	def setValues(self, step, user, status):
 		self._log.debug('')
 		self.rows[step].setStatus(status)
@@ -133,7 +129,6 @@ class TaskFilters(QtGui.QWidget):
 		"""
 		qshot.RAISE_HELL('TaskFilters.setValues2()')
 
-
 	def clear_selection(self, blockSignals=False):
 		self._log.debug('')
 		for row in self.rows.values():
@@ -142,7 +137,6 @@ class TaskFilters(QtGui.QWidget):
 			row.clearButton.hide()
 		if not blockSignals:
 			self._emit_changed()
-
 
 	def clear(self, blockSignals=True):
 		self._log.debug('')
@@ -153,17 +147,15 @@ class TaskFilters(QtGui.QWidget):
 		if not blockSignals:
 			self._emit_changed()
 
-
 	def _emit_changed(self): # decrepating, this has no args
 		self._log.debug('')
 		self.taskfilters_changed.emit()
 
-
 	def _emit_changed_with_args(self, what, step, data):
 		self.signal_something_changed2.emit(what, step, data)
 
-
 	def getCondition(self, caller='?', newStyleBitch=False):
+		self._log.nag('Get task condition')
 		values = []
 		operator = ['any','all'][self._MatchOptions.rb_groupOperator_all.isChecked()]
 		if SHOW_COMBO_COMPARISION:
@@ -192,15 +184,13 @@ class TaskFilters(QtGui.QWidget):
 			                           'enabled': True})
 			if ass:
 				condition.append(['task_assignees', 'is', [ass]])
-
 			if status:
 				condition.append(['status', status_operator, status])
 
 			if condition:
 				condition.extend([
 			        ['step',       'is', step],
-			        #['project_id', 'is', 213],
-			        ['projectname', 'is', self.projectname],
+			        ['project_id', 'is', self.project['id']],
 			        ['link_type',  'is', self.entity_type]])
 				conditions.append({
 			        'operator': 'and',
@@ -208,6 +198,7 @@ class TaskFilters(QtGui.QWidget):
 
 		result = {}
 		if conditions:
+			self._log.debug('Task condition %s' % str(condition).replace(' ','').replace('operator','o').replace('conditions', 'c'))
 			# operator is OR, since we're looking for entities whose tasks
 			# have value A or B or C etc
 			result = {
@@ -225,7 +216,7 @@ class TaskFilters(QtGui.QWidget):
 		qshot.RAISE_HELL('TaskFilters.getSettings')
 
 	def getSteps(self):
-		return config_tasks.get_steps3(self.entity_type, self.projectname)
+		return config_tasks.get_steps3(self.entity_type, self.project['code'])
 
 	def appPrefs_boxGetState(self): # TaskFilters
 		settings = self.getCondition(newStyleBitch=True)
