@@ -35,6 +35,17 @@ import qshot.lib.edl.EDL as edl
 from qshot.sql.model import Project, Sequence, Shot, Version
 
 from paths import EditPaths
+from support import _update_attr, _extract_shotdata
+
+import qshot.loggers2 as loggers
+loggers.QSHOT_LOGGER.setLevel(loggers.NAG2)
+_LOGNAME = loggers.getLogName(__file__)
+MAIN_LOGGER = loggers.getLogger(loggers.getLogName(Path(__file__).parent))
+LOG = loggers.getLogger(_LOGNAME)
+if not MAIN_LOGGER.handlers:
+	loggers.addSocketHandler(MAIN_LOGGER)
+	#loggers.addStdoutHandler(MAIN_LOGGER)
+
 ##USE_MOVIE = True
 ##OVERWRITE_MOV = True
 ###DRY_RUN = True
@@ -456,6 +467,11 @@ class ImportEdlApp(object):
 				                       'wav': path_audio}
 
 		self.paths = self.get_editpaths()
+		self._logfile = (Path(self.paths.edl).parent / 'logs/' + self.paths.edl.stem+'.log').append_date(now=True)
+		self._logfile.parent.mkdir()
+
+		LOG.nag('Writing log to %s' % self._logfile)
+		loggers.addFileHandler(MAIN_LOGGER, self._logfile)
 		self.cuts = self.read_edl(fps, enforce_start_on_zero)
 		self.importer = None
 

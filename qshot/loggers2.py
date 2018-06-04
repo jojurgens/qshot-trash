@@ -231,6 +231,15 @@ def addStdoutHandler(logger=None, format_template=_FORMATTING_TEMPLATE):
 	logger.addHandler(handler)
 	logger._stdoutHandler = True
 
+def addFileHandler(logger=None, logfile='',
+                   format_template='%(asctime)s, %(levelname)s: %(funcName)s (%(lineno)s) -- %(message)s', ):
+	logger = logger or QSHOT_LOGGER
+
+	handler = logging.FileHandler(logfile)
+	formatter = logging.Formatter(format_template)
+	handler.setFormatter(formatter)
+	logger.addHandler(handler)
+
 def showWindow(level=NAG):
 	"""Enable logging over TCP/IP and show the funky Qt LogWindow"""
 	import qshot
