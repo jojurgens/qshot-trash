@@ -26,13 +26,15 @@ def check_cut_duration():
 		   and (s.cut_out, s.cut_in) != (0,0):
 			raise Exception('cut_duration')
 
-
 def _update_attr(entity, key, value, dry_run=False, changes=None):
 	# Esto es tán rematadamente erroneo. Alguien ha debido estar borracho
 	# mientras editaba la animática
 	assert dry_run	in (None, True, False, 0, 1), TypeError('dry_run')
+	# hack: Ignore dry_run argument, some other things fail when it's False
+	dry_run = False
 	old_value = getattr(entity, key)
 	if old_value != value:
+		#LOG.nag2('%s.%s = %s' % (entity, key, value))
 		if not dry_run:
 			setattr(entity, key, value)
 		if changes is not None:
@@ -43,7 +45,6 @@ def _update_attr(entity, key, value, dry_run=False, changes=None):
 		LOG.nag2('    Set %s.%s = %s > %s' % (entity.code, key, old_value, value), spaces=4)
 		return True
 	return False
-
 
 def _extract_shotdata(shots, strip_thumbnails=False):
 	pickleshots = {}

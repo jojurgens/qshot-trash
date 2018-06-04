@@ -1,6 +1,7 @@
 from qshot.sql.model import Activity
-from support import _log
 
+import qshot.loggers2 as loggers
+LOG = loggers.getLogger(loggers.getLogName(__file__))
 
 class SaveActivities(object):
 	def __init__(self, shots, sequence, paths_edl, paths_movie, changes,
@@ -114,7 +115,7 @@ class SaveActivities(object):
 
 	def _create_shot_activity(self, shotname):
 		changes = self.changes[shotname]
-		_log('Save activity for %s' % shotname)
+		LOG.debug('Save activity for %s' % shotname)
 		if len(changes) > 1:
 			data = {
 		        'sequence_activity': self.sequence_activity.id,
