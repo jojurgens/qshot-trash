@@ -139,24 +139,58 @@ class EditPaths(sdict):
 			else:
 				files_by_type[ext] = None
 
+##		for ext, files in files_by_type.items():
+##			##if ext in ('mov','mp4') and 'movie' in path_overrides:
+##			##	continue
+##			##if ext in ('wav','aiff') and 'audio' in path_overrides:
+##			##	continue
+##
+####			if path_overrides.get(ext):
+####				if '/' in path_overrides[ext] or '\\' in path_overrides[ext]:
+####					files_by_type[ext] = path_overrides[ext]
+####				else:
+####					files_by_type[ext] = import_dir / path_overrides[ext]
+##
+##			if ext not in ('prproj','xml','wav') and not files:
+##				raise OSError('Cannot find %s' % ext)
+##
+##			elif ext == 'wav' and 'audio' not in path_overrides:
+##				files_by_type['wav'] = self._check_files_wav(files)
+##
+##			elif ext == 'mov' and len(files) > 1 and 'movie' not in path_overrides:
+##				print("ERROR\nToo many mov files in %s.\n"
+##			          "Please specify `path_movie` when calling `Importer`.\n"
+##			          "For example `Importer(path_movie='my_snazzy.movie')\n"+('-'*80)) % import_dir
+##				raise Exception('Too many mov files in folder %s`' % import_dir)
+##
+##			elif ext not in ('mov','mp4','prproj','wav') and len(files) > 1:
+##				raise Exception('Too many %s files' % ext)
+##
+##			elif files:
+##				files_by_type[ext] = files[-1]
+##
+##			else:
+##				files_by_type[ext] = None
+
 		del(files,ext,)
 		return files_by_type
 
-	def _set_edit_version(self, paths, custom_edit_name, version, import_dir):
-		"""Not totally sure what this is for, or if it's needed	"""
-		if custom_edit_name:
-			paths['edit_version'] = custom_edit_name
-		elif isinstance(version, basestring):
-			paths['edit_version'] = version
-		elif isinstance(version, (int,long)):
-			paths['edit_version'] = 'v%03d' % version
-		else:
-			edit_version = import_dir.split('_')[-1]
-			if edit_version.startswith('v') \
-			   and all([x.isdigit() for x in edit_version[1:]]):
-				paths['edit_version'] = 'v{0:03d}'.format(int(edit_version[1:]))
-			else:
-				raise Exception('Folder name doesnt end with v00x')
+	# Too much magic
+	##def _set_edit_version(self, paths, custom_edit_name, version, import_dir):
+	##	"""Not totally sure what this is for, or if it's needed	"""
+	##	if custom_edit_name:
+	##		paths['edit_version'] = custom_edit_name
+	##	elif isinstance(version, basestring):
+	##		paths['edit_version'] = version
+	##	elif isinstance(version, (int,long)):
+	##		paths['edit_version'] = 'v%03d' % version
+	##	else:
+	##		edit_version = import_dir.split('_')[-1]
+	##		if edit_version.startswith('v') \
+	##		   and all([x.isdigit() for x in edit_version[1:]]):
+	##			paths['edit_version'] = 'v{0:03d}'.format(int(edit_version[1:]))
+	##		else:
+	##			raise Exception('Folder name doesn\'t end with v00x')
 
 	def serialize(self):
 		data = {}

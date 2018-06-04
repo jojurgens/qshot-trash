@@ -15,35 +15,6 @@ def timing(func):
 		return result
 	return wrapper
 
-
-def _log(text, level=None, prefix='', verbosity=0, start_time=None, spaces=0):
-	#if (level, text, verbosity, start_time) == (None,'',None,None):
-	#	text = prefix
-	#	prefix = ''
-	if not text:
-		print
-		return
-	level = level or 0
-	verbosity = verbosity or 0
-
-	tb = traceback.extract_stack()
-	linenum = tb[-2][1]
-	prefix = ('[%s] ' % prefix) if prefix else tb[-2][2]
-
-	if level <= verbosity:
-		if spaces:
-			spaces = ' '*spaces
-		else:
-			spaces = ''
-		#if start_time:
-		#	LOG_TEXT.append('{linenum:>3}{spaces}{prefix + '{0}{1:>3}  {2:>5}: {3}'\
-		#	                .format(prefix, linenum, round(time.time()-start_time, 2), text))
-		#else:
-		LOG_TEXT.append('{linenum:>5} {spaces}{prefix} - {text}'.format(**locals()))
-	if PRINT_LOG:
-		print LOG_TEXT[-1]
-
-
 def check_cut_duration():
 	shots = m.Shot.find(m.Shot.projectname=='hakkebakke')
 	for s in shots:
@@ -53,9 +24,8 @@ def check_cut_duration():
 
 
 def _update_attr(entity, key, value, dry_run=False, changes=None):
-	"""
-	Esto es tÃ¡n rematadamente erroneo. Alguien ha debido estar borracho
-	mientras editaba la animÃ¡tica"""
+	# Esto es tán rematadamente erroneo. Alguien ha debido estar borracho
+	# mientras editaba la animática
 	assert dry_run	in (None, True, False, 0, 1), TypeError('dry_run')
 	old_value = getattr(entity, key)
 	if old_value != value:

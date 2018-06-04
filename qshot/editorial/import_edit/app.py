@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-__all__ = ['Importer', 'ImportEdlApp', 'KnertenImportApp', 'SabeltannImportApp']
+__all__ = ['Importer', 'ImportEdlApp'] # , 'KnertenImportApp', 'SabeltannImportApp'
 
 """
 TODO:
@@ -35,17 +35,14 @@ import qshot.lib.edl.EDL as edl
 from qshot.sql.model import Project, Sequence, Shot, Version
 
 from paths import EditPaths
-from support import _log, _update_attr, _extract_shotdata
-
-
-USE_MOVIE = True
-OVERWRITE_MOV = True
-#DRY_RUN = True
-PRINT_CREATE_VERSION = False
-PRINT_CREATE_SHOT = False
-PRINT_CHANGE_SHOT_VALUES = False
-PRINT_PATHS = False
-PATH_VERSION = 2
+##USE_MOVIE = True
+##OVERWRITE_MOV = True
+###DRY_RUN = True
+##PRINT_CREATE_VERSION = False
+##PRINT_CREATE_SHOT = False
+##PRINT_CHANGE_SHOT_VALUES = False
+##PRINT_PATHS = False
+##PATH_VERSION = 2
 
 
 class Importer(object):
@@ -364,11 +361,11 @@ class Importer(object):
 		_log('Created all thumbnails in %s sec' % round(time.time() - tm_total, 1))
 
 
-#assert f2t(900130, 25) == '10:00:05:05'
-EDL_START = 900130
-#movie_start = t2f('09:59:55:00', 25)
-MOVIE_START = 899874
-VERSION_OFFSET = (EDL_START - MOVIE_START) + 2
+##assert f2t(900130, 25) == '10:00:05:05'
+##EDL_START = 900130
+##movie_start = t2f('09:59:55:00', 25)
+##MOVIE_START = 899874
+##VERSION_OFFSET = (EDL_START - MOVIE_START) + 2
 
 def create_version(app, project, sequence, shot, cut, paths, dry_run, changes):
 	# todo: Check if version exists
@@ -416,13 +413,14 @@ def create_version(app, project, sequence, shot, cut, paths, dry_run, changes):
 
 	changes['version'] = {'record': version}
 	for k, v in version_args.items():
-		current_value = getattr(version, k)
-		if current_value != v:
-			#if k not in ('_metadata', 'id',
-			changes['version'][k] = (current_value, v)
-			if not dry_run:
-				setattr(version, k, v)
-			_log('%s = %s' % (k, v), spaces=6)
+		#current_value = getattr(version, k)
+		#if current_value != v:
+		#	#if k not in ('_metadata', 'id',
+		#	changes['version'][k] = (current_value, v)
+		#	if not dry_run:
+		#		setattr(version, k, v)
+		#	LOG.nag2('%s = %s' % (k, v)),
+		_update_attr(version, k, v)
 
 	if not dry_run and not version.id:
 		version.add_to_session()
@@ -589,13 +587,14 @@ class ImportEdlApp(object):
 	def create_version(self, *args, **kwargs):
 		return create_version(self, *args, **kwargs)
 
-	def get_shotname_from_cut(self, cut, seqname, num): # plugin/hook
-		name = '{seqname}_s{num:03d}.0'.format(seqname=seqname, num=num)
-		return name
+	##def get_shotname_from_cut(self, cut, seqname, num): # plugin/hook
+	##	name = '{seqname}_s{num:03d}.0'.format(seqname=seqname, num=num)
+	##	return name
 
-	def get_versionname(self, project, sequence, shot, cut, paths, movie):
-		name = '%s_%s' % (shot['code'], movie.stem[7:]) # goddamn hack whore
-		return name
+##	def get_versionname(self, project, sequence, shot, cut, paths, movie):
+##		self
+##		name = '%s_%s' % (shot['code'], movie.stem[7:]) # goddamn hack whore
+##		return name
 
 	def set_shot_data(self, cut, shot, dry_run=False): # plugin/hook
 		# set_shot_data() is located on App, not Importer. Kind'a stupid, but it
@@ -630,99 +629,3 @@ class Visitors(object):
 		name = '{seq.code}_s{number:03d}.0'.format(**locals())
 		LOG.nag('Shot name: '+name)
 		return name
-
-class KnertenImportApp(ImportEdlApp):
-	def get_shotname_from_cut(self, cut, seqname, num): # plugin/hook
-		imp = self.importer
-		shotnum = cut.lines[0].split(' ')[0][2:]
-		name = '%s %s %s' % (shotnum, cut.reel, cut.clip_name or '')
-		return name.strip().replace('.MOV','')
-
-	def get_versionname(self, project, sequence, shot, cut, paths, movie):
-		return shot['code'] + '_picturelock'
-
-	def set_shot_data(self, cut, shot): # plugin/hook
-		super(KnertenImportApp, self).set_shot_data(cut, shot)
-		shot.title = '%s %s' % (cut.reel, cut.clip_name)
-
-
-class SabeltannImportApp(ImportEdlApp):
-	def get_shotname_from_cut(self, cut, seqname, num): # plugin/hook
-		imp = self.importer
-		# Fix for silly naming in EDL - '* FROM CLIP NAME: q001.0.png'
-		shotnum = cut.lines[1].split(' ')[-1][1:-4]
-		name = '%s_s%s' % (seqname, shotnum)
-		return name
-
-	def get_versionname(self, project, sequence, shot, cut, paths, movie):
-		return shot['code'] + '_animatic2_v001'
-
-
-if __name__=='__main__':
-	SEQNAME = 'q000.3'
-	PROJECTNAME = 'sabeltann'
-
-	while not SEQNAME:
-		seq = raw_input('Please enter sequence name:')
-		import qconfig.naming
-		if not qconfig.naming.is_seqname(seq):
-			print('I dont think thats a correctly formatted sequence name')
-		else:
-			SEQNAME = seq
-
-	ARGS = {
-		'project':          PROJECTNAME,
-		'sequence':         SEQNAME,
-		'import_dir':       '',#r'G:\solan3\editorial\qshot_import\animatic2\q301.0_animatic4_v001',
-		'enforce_start_on_zero': False,
-		'fps':              24,
-		# path override arguments are only needed when import folder contains more than one
-		# file of that type. If only file exists, Qshot finds it automatically
-		'path_movie':      r'N:\sabeltann\editorial\main_edit\reels\2018-03-23_sabeltann_animatic2_Scene_Numbers.mov', # eg SEQNAME+'_animatic1_v001.mov',
-		'path_edl':        r'N:\sabeltann\editorial\qshot_import\q000.0_v001\q000.0.edl',
-		##'cut_range':       [0,20]
-	}
-	logpath = Path(ARGS['import_dir'], 'logs/log.txt').append_date(now=True)
-	logpath.parent.mkdir()
-	#sys.stdout = Stdout(logpath)
-	print __file__
-
-	#---------------------------------------------------------------------------
-	app = SabeltannImportApp(**ARGS)
-	#app.cuts
-	#app.preview()
-	DRY_RUN = True
-	app.import_sequence(dry_run=DRY_RUN, create_thumbnails=DRY_RUN)
-	app.save_activity()
-	app.changelist()
-	app.preview()
-##	app.show_shots()
-##	app.export_audio(execute=not DRY_RUN, overwrite=True)
-##	#app.create_thumbnails(overwrite=True)
-	#---------------------------------------------------------------------------
-
-	print '\n\n' + ('-=+=' * 50)
-	print '\nSYS.PATH'
-	print pprint.pformat(sys.path)
-
-	print '\n\nCHANGES:'
-	print pprint.pformat(app.importer.changes)
-
-	print '\n\nAPP.ARGS:'
-	print pprint.pformat(app.args)
-
-	print '\n\nPATHS:'
-	print pprint.pformat(app.paths.__dict__)
-
-	print '\n\nAPP.IMPORTER'
-	impr = {}
-	for k,v in app.importer.__dict__.items():
-		if isinstance(v, (list, dict, bool, basestring, int, float)):
-			impr[k] = v
-		#else:
-		#	print k, v
-	print pprint.pformat(impr)
-
-"""
-"C:\qvisten_pipeline\programfiles\video\ffmpeg\ffmpeg\bin\ffmpeg.exe" -i "N:\knerten4\editorial\qshot_import\q000.0_movie\KNERTEN_PICTURELOCK_20161118.mp4"  -vf scale=320:-1  N:\knerten4\editorial\qshot_import\q000.0_movie\img\knark_%07d.jpg
-"""
