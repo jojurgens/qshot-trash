@@ -125,38 +125,3 @@ def filter_shots_by_assets(filters, project_id, previous_result=None, caller='')
 ##		                        if x not in exclude_ids]
 	shot_ids = [x for x in shots_include if x not in shots_exclude]
 	return [['id', 'is', shot_ids]]
-
-
-def _m2m_3_0_argument_compat_fix(filters):
-	"""
-	2.5 and 3.0 use different format for filters - convert to 2.5 format
-
-	2.5 examples:
-	[['assets', 'contains',
-		[{u'code': u'BearFather', u'id': 5083, u'type': u'Char'},
-		 {u'code': u'Bakery ext', u'id': 5102, u'type': u'Set'}]]]
-
-	   [['assets', 'contains',     [{u'code': u'Bakery ext', u'id': 5102, u'type': u'Set'}]],
-		['assets', 'not_contains', [{u'code': u'BearFather', u'id': 5083, u'type': u'Char'}]]]
-	"""
-	compat = [['assets','contains',[]],
-		      ['assets','not_contains',[]]]
-	for entry in filters:
-		if entry['operator'] == 'is':
-			if isinstance(entry['value'], list):
-				compat[0][2].extend(entry['value'])
-			else:
-				compat[0][2].append(entry['value'])
-		else:
-			if isinstance(entry['value'], list):
-				compat[1][2].extend(entry['value'])
-			else:
-				compat[1][2].append(entry['value'])
-	filters = []
-	if compat[0][2]:
-		filters.append(compat[0])
-	if compat[1][2]:
-		filters.append(compat[1])
-
-##	print filters
-	return filters
