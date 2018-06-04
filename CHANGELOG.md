@@ -1,4 +1,31 @@
-﻿**3.0-beta36d (May 30)**
+﻿**3.0-beta36e (May 30)**
+* Fixed Gallery load issues (was showing all images for whole project, rather than selected asset)
+* Fixed scrubbing filmstrips in thumbnail view
+* Fixed 'Related Images' and 'Related Tasks' on Gallery page
+* Simplified restart warning thread
+* Moved playback settings to app.preferences
+* Deprecated page urls, paste page link, page history, link buttons, stop motion QuickFilters
+* SideBar:
+  * Fixed save/restore tags filterbox settings
+  * Apply box settings immediately instead of waiting for showEvent
+  * Clean getting sidebar filters
+  * Use project_id, not projectname, in task conditions
+* Qgrid
+  * Mega simplified updating tasks in grid; works with new RowData system;
+    renamed method injectTasksAfterSave > updateChildTasks
+  * Insane thumbnail load improvement with model.dataChanged instead of layoutChanged.
+    But view.getVisibleIndexes() doesnt work all that well with grouping.
+    And still a bunch of update issues. (Thumbnails not working in WingIDE)
+  * Fix updating FilmStrip in ListView (emit dataChanged)
+  * Fixed bug on subtabs visibleTabs() - was returning Note panel when empty
+  * Some cleaning of progressive loadVersions()
+  * Updated qgrid demos
+  * Use grid.data.sourceData for grid/page.sourceData (gridRows18/ENTITY_LIST2)
+  * Updated injectColumn2017() to work with new system; deprecated most of it
+* Don't redirect printing to logger by default. Suddenly started crashing Qshot on startup
+* TripleRow cleanup, testing
+
+**3.0-beta36d (May 30)**
 * Fixed height of Explorer panel
 
 **3.0-beta36c (May 29)**
