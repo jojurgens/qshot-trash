@@ -1,6 +1,9 @@
 import qshot
 from qshot import sdict, Path
 
+import qshot.loggers2 as loggers
+LOG = loggers.getLogger(loggers.getLogName(__file__))
+
 
 PROJECT_ROOT_HACKBANG = {
     'solan2': 'C:/QVISTEN/solan2',
@@ -38,78 +41,111 @@ class EditPaths(sdict):
 	_repr_html_ = qshot._ipython.import_animatic__ImportSequence
 
 	def __init__(self, project, seqname, import_dir,
-		         custom_edit_name = False,
+		         edit_name = '',
 		         path_overrides = None,
-		         version = 1,
+		         version_number = None,
+	             lazy = False,
 		         **swallow):
-		if custom_edit_name and version:
-			raise qshot.ArgumentError('Cannot pass both `custom_edit_name` and `version`')
-		self.path_overrides = path_overrides = (path_overrides or {})
-		self.version = version
-
+		#if edit_name and version:
+		#	raise qshot.ArgumentError('Cannot pass both `edit_name` and `version`')
+		LOG.debug('')
+		self._path_overrides = path_overrides = (path_overrides or {})
 		self._args = locals().copy()
-		del(self._args['self'], self._args['app'], self._args['swallow'])
+		del(self._args['self'], self._args['swallow'], self._args['path_overrides'])
+		if not lazy:
+			self.main(import_dir)
 
-		import_dir = Path(import_dir).fslash
+	def main(self, import_dir):
+		import_dir = Path(self._args['import_dir']).fslash
+		path_overrides = self._path_overrides
+
 		if '{' in import_dir:
 			import_dir = import_dir.format(**self._args)
 		#elif not import_dir.parent.endswith('editorial/qshot_import'):
 		#	raise Exception('import_dir is not located in editorial/qshot_import')
+		LOG.debug('import_dir=%s' % import_dir)
+
 		paths = {
-		    'root':        PROJECT_ROOT_HACKBANG.get(project['code'],
-		                                             'N:/%s' % project['code']),\
-		    'projectname': project['code'],
-		    'seqname':     seqname,
+		    'root':        PROJECT_ROOT_HACKBANG.get(self._args['project']['code'],
+		                                             'N:/%s' % self._args['project']['code']),\
+		    #'projectname': project['code'],
+		    #'seqname':     seqname,
+		    #'vers'
 		    'import_dir':  ''
 		}
 		if import_dir:
 			files_by_type = self.find_files(import_dir, path_overrides)
 			paths.update({
-			    'import_dir':  import_dir.str,
-			    'edl':         files_by_type['edl'].str,
-			    'movie':       files_by_type['mov'].str,
-			    'premiere':    (files_by_type['prproj'].str
-			                    if files_by_type.get('premiere') else '')})
+			    'import_dir':  import_dir,
+			    'edl':         files_by_type.get('edl',''),
+			    'xml':         files_by_type.get('xml',''),
+			    'audio':       files_by_type.get('wav',''),
+			    'movie':       files_by_type.get('mov','') or files_by_type.get('mp4',''),
+			    'premiere':    files_by_type.get('prproj', '')})
+			for k, v in path_overrides.items():
+				if v:
+					if '/' not in v and '\\' not in v:
+						paths[k] =  Path(import_dir, v)
+					elif v:
+						paths[k] =  v
+					LOG.nag('Set path override: {} = {}'.format(k, paths[k]))
 
-			for ext in ('xml','wav'):
-				if files_by_type[ext]:
-					paths.update({ext: files_by_type[ext].str,
-						          'date_'+ext: files_by_type[ext].modified().datetime})
-				else:
-					paths.update({ext: '', 'date_'+ext: None})
+##			for ext in ('xml','wav'):
+##				if files_by_type.ext]:
+##					paths.update({ext: files_by_type[ext].str,
+##					              'date_'+ext: files_by_type[ext].modified().datetime})
+##				else:
+##					paths.update({ext: '', 'date_'+ext: None})
 		else:
+			LOG.warn('import_dir not specified - only using paths passed to App')
 			paths.update(path_overrides)
 
-		paths['audio'] = paths['wav']
-		for k in ('movie','edl'):
+##		paths['audio'] = paths['wav']
+		for k in ('movie','audio','edl','xml'):
 			if paths[k]:
 				paths[k+'_date'] = Path(paths[k]).modified().datetime
 			else:
 				paths[k+'_date'] = ''
 
-		# Not totally sure what this is for, or if it's needed
-		self._set_edit_version(paths, custom_edit_name, version, import_dir)
+		# try to figure out version number from path. Deprecated - too much magic
+		##self._set_edit_version(paths, edit_name, version, import_dir)
+		args = paths.copy()
+		args.update(dict((k,self._args[k]) for k in ('project','seqname',
+		                                        'version_number','edit_name')))
 
-		paths['seq_dir']    = '{root}/editorial/sequences/{seqname}'.format(**paths)
+		paths['seq_dir']    = '{root}/editorial/sequences/{seqname}'.format(**args)
 
 		# audio_output path for stop motion projects is completely different and will be set elsewhere
-		paths['audio_output']  = '{root}/footage/{seqname}/audio/SHOTNAME_{edit_version}.wav'.format(**paths)
-		paths['shot_output']   = '{seq_dir}/animatic/SHOTNAME_{edit_version}.mov'.format(**paths)
-
+		#args.update({'projectname': project['code'], 'seqname':seqname, )
+		paths['audio_output']  = '{root}/footage/{seqname}/audio/SHOTNAME_v{version_number:03d}.wav'.format(**args)
+		paths['shot_output']   = '{seq_dir}/{edit_name}/SHOTNAME_v{version_number:03d}.mov'.format(seq_dir=paths['seq_dir'], **args)
+		for k, v in paths.items():
+			if v is None:
+				paths[k] = ''
+			elif '/' in str(v) or '\\' in str(v):
+				paths[k] = Path(v).normpath()
 		self.__dict__.update(paths)
 
 	def find_files(self, import_dir, path_overrides):
+		# This method is a bit confusing in how finding files on disk work when
+		# alternatives are specified in path_overrides
 		files_by_type = import_dir.files()
 		files_by_type = {'edl':[], 'xml':[], 'mov':[], 'mp4':[], 'wav':[], 'prproj':[]}
+		if 'movie' in path_overrides:
+			del files_by_type['mov'], files_by_type['mp4']
+		if 'audio' in path_overrides:
+			del files_by_type['wav']
+		if 'edl' in path_overrides:
+			del files_by_type['edl']
+
 		for f in Path(import_dir).files():
 			ext = f.ext2
 			if ext in files_by_type:
 				files_by_type[ext].append(f)
-
-		if files_by_type['mp4'] and not files_by_type['mov']:
-			files_by_type['mov'] = files_by_type.pop('mp4')
-		else:
-			files_by_type.pop('mp4')
+##		if files_by_type['mp4'] and not files_by_type['mov']:
+##			files_by_type['mov'] = files_by_type.pop('mp4')
+##		else:
+##			files_by_type.pop('mp4')
 
 		for ext, files in files_by_type.items():
 			if path_overrides.get(ext):
@@ -206,3 +242,9 @@ class EditPaths(sdict):
 				return wavs[0]
 			raise Exception('Too many wav files')
 		return files[0]
+
+	def print_(self):
+		longest = max([len(k) for k in self.keys()]) + 2
+		for k in sorted([k for k in self.keys() if not k.startswith('_')]):
+			print(('{0:.<%i}{1}' % longest).format(k, self[k]))
+

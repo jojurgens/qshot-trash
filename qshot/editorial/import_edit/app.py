@@ -545,17 +545,18 @@ class ImportEdlApp(object):
 		    dry_run     = imp.dry_run
 		)
 
-	#@timing
 	def get_editpaths(self):
-		"""Init ``EditPaths``. Override this method to use a custom version."""
-		paths = EditPaths(self.project, self.sequence,
-						  import_dir = self.args['import_dir'],
-						  custom_edit_name = self.args['custom_edit_name'],
-						  path_overrides = self.args['path_overrides'])
+		"""Init ``EditPaths``. Override ``self._EditPaths`` to use a custom  ``EditPaths`` class."""
+		EditPaths.__init__ # IDE navigation helper
+		cls = self._EditPaths
+		LOG.debug('Get_editpaths with %s' % cls)
+		paths = cls(self.project, self.sequence,
+		            import_dir = self.args['import_dir'],
+		            edit_name = self.args['edit_name'],
+		            version_number = self.args['version_number'],
+		            path_overrides = self.args['path_overrides'])
 		return paths
 
-
-	#@timing
 	def read_edl(self, fps, enforce_start_on_zero, cut_range=None):
 		LOG.debug('read_edl with %s' % edl.EditList)
 		self.cuts = cuts = edl.EditList(self.paths['edl'], fps=fps)
