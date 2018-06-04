@@ -391,7 +391,6 @@ class Config(DictMixin):
 ##			except:
 ##				pass
 ##		recurseWidgets(self.widget)
-
 class SettingsMenu(QtGui.QMenu):
 	_what = 'playback'
 	settingChanged = QtCore.Signal(dict)
@@ -402,11 +401,16 @@ class SettingsMenu(QtGui.QMenu):
 		self.setTearOffEnabled(True)
 		self.config_global = config_global
 		self.config_page = config_page
-		self.actions = {}
+		self._actions = {}
+		self._actionGroups = {}
 		self.build()
+		if hasattr(self, 'update'):
+			self
+		if hasattr(self, 'setValue'):
+			self
 
 	def settings(self):
-		return getattr(self.config_global, self._what)
+		return getattr(self.config_global, self._what, {})
 
 	def setSettingsValue(self, what, value, blockSignals=False):
 		self.settings()[what] = value
@@ -417,16 +421,23 @@ class SettingsMenu(QtGui.QMenu):
 	def showEvent(self, event):
 		self.updateSettingsMenu()
 
-	def createAction(self, label, key, actionGroup=None,
-	                 callback=None, enabled=True,
-	                 checked=None, tooltip='', parent=None):
+	def createAction(self, label, key, callback=None, actionGroup=None,
+	                 enabled=True, checkable=True, checked=None,
+	                 tooltip='', parent=None):
 		parent = parent or self
+		assert isinstance(label, basestring)
+		assert isinstance(key, str)
+		assert actionGroup is None or isinstance(actionGroup, QtGui.QActionGroup)
+		assert isinstance(checkable, bool)
 		if callback is None:
 			callback = lambda x: self.setSettingsValue(key, x)
+		else:
+			assert(callable(callback))
+			assert not isinstance(callback, QtGui.QActionGroup)
 		action = qth.makeAction(parent, label, callback,
-		                        checkable=True, checked=checked,
+		                        checkable=checkable, checked=checked,
 		                        tooltip=tooltip)
-		self.actions[key] = action
+		self._actions[key] = action
 		if actionGroup:
 			actionGroup.addAction(action)
 		#parent.addAction(action)
@@ -435,6 +446,6 @@ class SettingsMenu(QtGui.QMenu):
 
 	def updateSettingsMenu(self):
 		settings = self.settings()
-		for key, action in self.actions.items():
+		for key, action in self._actions.items():
 			value = self.settings().get(key, False)
 			action.setChecked(value)
