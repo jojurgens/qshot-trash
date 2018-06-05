@@ -21,35 +21,36 @@ class test_Model_Query(unittest.TestCase):
 		assert '`Shot`.code' not in querystr
 
 		q = m.Shot.query(defer=['code', m.Shot.id],
-		                 undefer=['cut_data', '_color'])
+		                 undefer=['cut_data', 'fps'])
 		querystr = sqh.format_query(q)
 		assert '`Shot`.code' not in querystr
 		assert '`Shot`.cut_data' in querystr
-		assert '`Shot`._color' in querystr
+		assert '`Shot`.fps' in querystr
 
 	def test_undefer(description):
 		querystr = sqh.format_query(m.Shot.query())
 		assert '`Shot`.cut_data' not in querystr
-		assert '`Shot`._color' not in querystr
+		assert '`Shot`.fps' not in querystr
 
 		querystr = sqh.format_query(m.Shot.query(undefer='cut_data'))
 		assert '`Shot`.cut_data' in querystr
-		assert '`Shot`._color' not in querystr
+		assert '`Shot`.fps' not in querystr
 
-		querystr = sqh.format_query(m.Shot.query(undefer=['cut_data', '_color']))
-		assert '`Shot`.cut_data' in querystr
-		assert '`Shot`._color' in querystr
+		undefer_shot = ['cut_data', 'fps','has_dialogue','rotate','screenplay']
+		querystr = sqh.format_query(m.Shot.query(undefer=undefer_shot))
+		assert all(['`Shot`.%s'%x in querystr for x in undefer_shot])
 
 		querystr = sqh.format_query(m.Shot.query(undefer=m.Shot.cut_data))
 		assert '`Shot`.cut_data' in querystr
+		assert '`Shot`.fps' not in querystr
 
-		querystr = sqh.format_query(m.Shot.query(undefer=[m.Shot.cut_data, m.Shot._color]))
+		querystr = sqh.format_query(m.Shot.query(undefer=[m.Shot.cut_data, m.Shot.fps]))
 		assert '`Shot`.cut_data' in querystr
-		assert '`Shot`._color' in querystr
+		assert '`Shot`.fps' in querystr
 
-		querystr = sqh.format_query(m.Shot.query(undefer=['cut_data', m.Shot._color]))
+		querystr = sqh.format_query(m.Shot.query(undefer=['cut_data', m.Shot.fps]))
 		assert '`Shot`.cut_data' in querystr
-		assert '`Shot`._color' in querystr
+		assert '`Shot`.fps' in querystr
 
 	def test_order_by(self):
 		querystr = sqh.format_query(m.Shot.query())

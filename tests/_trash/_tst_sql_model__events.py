@@ -33,12 +33,12 @@ class test_Model_Events(unittest.TestCase):
 
 		x = 'unittest_%s' % time.time()
 		#versions
-		project = m.Project()
+		project = m.Project(code=x)
 		project.add_to_session()
 		events = _find_events('Project')
 		assert len(_find_events(x)) == 0
 
-		project.code = x
+		#project.code = x
 		project.commit()
 
 		events = _find_events('Project', entity_id=project.id, attribute_name='code')

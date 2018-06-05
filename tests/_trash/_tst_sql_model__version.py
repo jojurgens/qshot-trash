@@ -1,5 +1,5 @@
 import unittest
-import qshot.sql.model_sqlite as m
+import qshot.sql.model as m
 from qshot.lib.helpers import assert_raises, run_test
 
 def setup_versions():
@@ -44,7 +44,8 @@ class test_Model_Version(unittest.TestCase):
 		s1, s2, s3, _versions_s1, _versions_s2, _versions_s3 \
 			= setup_versions()
 
-		_VERSIONS_DICT = dict((v.code, v) for v in m.Version.find())
+		_VERSIONS_DICT = dict((v.code, v) for v in
+		                      m.Version.find(m.Version.project_id==s1.project_id))
 
 		s_1_2_all_all = m.Version.fancy_find([s1, s2])
 		assert len(s_1_2_all_all)==12
