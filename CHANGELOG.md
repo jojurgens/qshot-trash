@@ -1,6 +1,12 @@
 ﻿2.7
 =============
 
+**2.7f** - 2018-06-05
+* Repaired Playback Settings menu
+* Disabled 'Merge with currently playing' in Playback settings menu
+* Removed Qshot 2.7 beta. It's the official version now
+* Hide sizeGrip and scrollbar in QLaunch popup
+
 **2.7d** - 2018-05-29
 * Update Nuke open commands, fix for Solan
 

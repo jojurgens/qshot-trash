@@ -35,12 +35,18 @@ else:
 
 POPUPWIDGET = (__name__!='__main__'
                and not getattr(__main__, 'CX_FREEZE', False))
-POPUP_MAXIMUM_WINDOW_HEIGHT = 300
+POPUP_MAXIMUM_WINDOW_HEIGHT = 280
 
-if POPUPWIDGET:
+if 1:
 	import qshot.qt.projexui.xpopupwidget as xpopupwidget
 	class _base(xpopupwidget.XPopupWidget):#, ui.Ui_MainWindow):
-		pass
+		def __init__(self, *args, **kwargs):
+			super(_base, self).__init__(*args, **kwargs)
+			self._scrollArea.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+			self._scrollArea.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+			self._resizable = False
+			self._sizeGrip.hide()
+			self._leftSizeGrip.hide()
 else:
 	class _base(QtGui.QMainWindow):#, ui.Ui_MainWindow):
 		pass

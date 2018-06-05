@@ -546,20 +546,22 @@ class PlaybackSettingsMenu(SettingsMenu):
 				self._actions[k].setEnabled(play_in_rv)
 		self._actions['play_audio'].setDisabled(options['rvpush']=='merge' or not play_in_rv)
 
-		if options['play_audio']:
-			if self._actions['rvpush_merge'].isEnabled():
-				self._actions['rvpush_merge'].setDisabled(True)
-			if options['rvpush']=='merge':
-				self.settings()['rvpush'] = 'set'
-		elif not self._actions['rvpush_merge'].isEnabled():
-			self._actions['rvpush_merge'].setEnabled(True)
+		# 'Merge w currently playing' is broken
+		self._actions['rvpush_merge'].setDisabled(True)
+		##if options['play_audio']:
+		##	if self._actions['rvpush_merge'].isEnabled():
+		##		self._actions['rvpush_merge'].setDisabled(True)
+		##	if options['rvpush']=='merge':
+		##		self.settings()['rvpush'] = 'set'
+		##elif not self._actions['rvpush_merge'].isEnabled():
+		##	self._actions['rvpush_merge'].setEnabled(True)
 
-##		if options['rvpush']=='merge':
-##			self._actions['rvpush_merge'].setChecked(True)
-##		elif options['rvpush']=='set':
-##			self._actions['rvpush_replace'].setChecked(True)
-##		else:
-##			self._actions['rvpush_new'].setChecked(True)
+		#if options['rvpush']=='merge':
+		self._actions['rvpush_new'].setChecked(True)
+		self._actions['rvpush_merge'].setChecked(options['rvpush']=='merge')
+		#elif options['rvpush']=='set':
+		self._actions['rvpush_replace'].setChecked(options['rvpush']=='set')
+		#else:
 ##
 ##			#self._actions['rvpush_new'].setChecked(options['rvpush']=='')
 ##			#self._actions['rvpush_replace'].setChecked(options['rvpush']=='set')
