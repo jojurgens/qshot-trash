@@ -264,8 +264,12 @@ class EntityTabWidget(TearOffableTabWidget):
 		SOLAN = self.config_page['projectname'] == 'solan2'
 
 		if page_type in ('Project', 'Asset', 'Sequence', 'Shot', 'Task', 'Take',
-		                 'Assetfile', 'Movie', 'Version'):
-			self.tabs['Explore'] = ExploreTab(self, self.config_page)#, app_id, config_global)
+		                 'Assetfile', 'Movie', 'Version', 'Render'):
+			if page_type=='Render':
+				import qshot.entities.render.page.render_explorer_panel as ex
+				self.tabs['Explore'] = ex.RenderExplorerPanel(self, self.config_page)
+			else:
+				self.tabs['Explore'] = ExploreTab(self, self.config_page)#, app_id, config_global)
 			self.addTab(self.tabs['Explore'],
 						qicons.filetypes.folders.folder_grey.getQIcon(),
 						"File Browser")
@@ -628,7 +632,6 @@ class EntityTabWidget(TearOffableTabWidget):
 				seqname = data[-1]['code']
 				self.tabs['SmCuts'].load(self.config_page['projectname'], seqname)
 
-		# temp page hack
 		elif page_type=='Shot':
 			if projectname=='':
 				raise ValueError('projectname')

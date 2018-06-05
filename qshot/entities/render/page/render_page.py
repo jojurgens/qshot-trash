@@ -18,7 +18,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		    'auto_load': True,
 		    'has_toolbar': True,
 		    'has_sidebar': True,
-		    'has_subtabs': False,
+		    'has_subtabs': True,
 		}
 	}
 	def __init__(self, *args, **kwargs):
