@@ -3,12 +3,14 @@ os.environ['QSHOT_SQLITE'] = 'True'
 os.environ['RUNNING_UNITTEST'] = 'True'
 
 import unittest, warnings
-import _setup_testdata
 if os.getenv('QSHOT_SQLITE'):
 	import qshot.sql.model_sqlite as m
 else:
 	import qshot.sql.model as m
 from qshot.lib.helpers import assert_raises, run_test
+
+import _setup_testdata
+_setup_testdata.create_current_user()
 
 class test_Model_Task(unittest.TestCase):
 

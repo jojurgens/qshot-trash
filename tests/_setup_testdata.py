@@ -1,5 +1,26 @@
-
+import os
 import qshot.sql.model as m
+
+def create_default_user():
+	os.environ['DONT_SET_USER'] = '1'
+	if os.name=='nt':
+		os.environ['USER'] = 'unittest-user'
+	else:
+		os.environ['USERNAME'] = 'unittest-user'
+	import qshot
+	import qshot.startup as startup
+	#if not startup.LoggedInUser._USER:
+	qshot.USERNAME = 'unittest-user'
+	startup.USERNAME = 'unittest-user'
+	#USERNAME = os.getenv('USER', os.getenv('USERNAME'))
+	if not m.User.find(m.User.login=='unittest-user', precommit=False):
+		user = m.User('unittest-user',
+			          shortname='unittest-user',
+			          email='unittest-user@qvisten.no',
+			          login='unittest-user')
+	user.add_to_session()
+	del os.environ['DONT_SET_USER']
+
 
 def two_projects_with_assets(commit=True):
 	##print 'setupData1', m.Project.session

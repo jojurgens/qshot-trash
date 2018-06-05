@@ -13,7 +13,7 @@ import qshot.api as api
 import qshot.api.query_condition as query_condition
 
 from qshot.lib.helpers import assert_raises, run_test
-
+_setup_testdata.create_current_user()
 
 class test_Api_Query(unittest.TestCase):
 

@@ -14,6 +14,9 @@ import qshot.api.retire as retire
 import qshot.sql.model_sqlite as m
 from qshot.lib.helpers import assert_raises, run_test
 
+import _setup_testdata
+_setup_testdata.create_current_user()
+
 
 PROJECTNAME = 'PLOINK'
 

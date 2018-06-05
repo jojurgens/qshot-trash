@@ -33,6 +33,7 @@ class test_Api_Asset(unittest.TestCase):
 		methods that change the data"""
 		if qshot.database_config.sqlite:
 			SESSION['session'] = m.set_sqlite_session()
+		_setup_testdata.create_current_user()
 
 		SESSION['data'] = _setup_testdata.project_seq_shots(commit=False)
 		_setup_testdata.shots_with_tasks(SESSION['data'], commit=False)

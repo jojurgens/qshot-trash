@@ -6,6 +6,9 @@ import unittest
 import qshot.sql.model_sqlite as m
 from qshot.lib.helpers import assert_raises, run_test
 
+import _setup_testdata
+_setup_testdata.create_current_user()
+
 class test_Model_Note(unittest.TestCase):
 
 	def test_note__link_tasks_to_note(self):

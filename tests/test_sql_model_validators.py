@@ -6,6 +6,9 @@ import unittest
 import qshot.sql.model_sqlite as m
 from qshot.lib.helpers import assert_raises, run_test
 
+import _setup_testdata
+_setup_testdata.create_current_user()
+
 class test_Naming_Validators(unittest.TestCase):
 
 	# broken? @393839
@@ -27,7 +30,6 @@ class test_Naming_Validators(unittest.TestCase):
 		prj.code  = 'big_buck'
 		assert shot.projectname  == 'big_buck'
 		assert asset.projectname  == 'big_buck'
-
 
 
 def run():

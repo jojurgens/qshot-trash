@@ -17,6 +17,8 @@ import qshot.sql.model_sqlite as m
 import qshot.sql.session
 from qshot import SchemaError
 
+import _setup_testdata
+
 from qshot.lib.helpers import assert_raises, run_test
 
 class _fetchtst(unittest.TestCase):
@@ -37,6 +39,7 @@ class _fetchtst(unittest.TestCase):
 			#SESSION['session'] = qshot.sql.session.init(create=True)
 			SESSION['session'] = m.set_sqlite_session()
 
+		_setup_testdata.create_current_user()
 		SESSION['data'] = _setup_testdata.project_seq_shots(commit=False)
 		_setup_testdata.shots_with_tasks(SESSION['data'], commit=False)
 		_setup_testdata.assets_with_tasks(SESSION['data'], commit=False)

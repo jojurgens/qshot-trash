@@ -8,6 +8,8 @@ import unittest
 import qshot.sql.model_sqlite as m
 import qshot.api._base as base
 from qshot.lib.helpers import assert_raises, run_test
+import _setup_testdata
+_setup_testdata.create_current_user()
 
 
 class test_Api_Resolve(unittest.TestCase):

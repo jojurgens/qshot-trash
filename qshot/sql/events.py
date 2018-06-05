@@ -86,12 +86,12 @@ def before_update(mapper, connection, target):
 	http://docs.sqlalchemy.org/en/latest/orm/events.html#sqlalchemy.orm.events.MapperEvents.before_update
 	"""
 	# object_session(instance).is_modified(instance, include_collections=False)
-	if hasattr(target, 'created_by_str'):
-		username, user = get_user()
-		if not _is_admin(username):
-			if CRAZY_LOGGING:
-				log.nag('Set updated_by_str', classname='events')
-			target.updated_by_str = username
+	##if hasattr(target, 'created_by_str'):
+	##	username, user = get_user()
+	##	if not _is_admin(username):
+	##		if CRAZY_LOGGING:
+	##			log.nag('Set updated_by_str', classname='events')
+	##		target.updated_by_str = username
 
 	if target.__tablename__=='Task':
 		if CRAZY_LOGGING:
@@ -110,10 +110,19 @@ def before_update(mapper, connection, target):
 			func(*args)
 			del(target.__BEFORE_UPDATE__)
 
-	if not _is_admin(username):
-		if CRAZY_LOGGING:
-			log.nag2('Set target.updated_at', classname='events')
-		target.updated_at = dt.datetime.now()
+	##if not _is_admin(username):
+	##	if CRAZY_LOGGING:
+	##		log.nag2('Set target.updated_at', classname='events')
+	##	target.updated_at = dt.datetime.now()
+
+	if not os.getenv('DONT_SET_USER'):
+		username, user = get_user()
+		if not _is_admin(username):
+			##if CRAZY_LOGGING:
+			##	log.nag2('Set target.updated_at', classname='events')
+			#if hasattr(target, 'created_by_str'):
+			target.updated_at = dt.datetime.now()
+			target.updated_by_str = username
 
 
 def before_flush(session):

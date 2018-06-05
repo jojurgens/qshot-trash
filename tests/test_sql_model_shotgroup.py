@@ -11,6 +11,8 @@ else:
 from qshot.sql.helpers import print_query
 from qshot.lib.helpers import run_test
 
+import _setup_testdata
+_setup_testdata.create_current_user()
 
 
 def create(first, *others):

@@ -1408,7 +1408,8 @@ class Task(_b.EntityBase, DeclarativeBase,
 		if (value or self.status)\
 		   and value != self.status:
 			self.status_changed = dt.datetime.now()
-			self.status_changed_by = qshot.LoggedInUser.name
+			if not os.getenv('DONT_SET_USER'):
+				self.status_changed_by = qshot.LoggedInUser.name
 		return value
 
 	@sq.orm.validates('asset')

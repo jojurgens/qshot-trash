@@ -131,7 +131,8 @@ class Base(object):
 		if self.retired is None:
 			self.retired = 0
 
-		if 'created_by_str' in columns and 'created_by_str' not in kwargs:
+		if ('created_by_str' in columns and 'created_by_str' not in kwargs
+		    and not os.getenv('DONT_SET_USER')):
 			self.created_by_str = qshot.LoggedInUser.name
 
 
