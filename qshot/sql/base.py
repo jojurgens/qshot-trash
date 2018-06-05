@@ -757,18 +757,20 @@ class ProjectLink_mixin(object):
 	def _validate_project(self, key, value):
 		'''sq.validates the given value value'''
 		if value in (None, ''):
+	@sq.orm.validates('project')
+	def _validate_project(self, key, project):
+		'''sq.validates the given project value'''
+		if project in (None, ''):
 			if hasattr(self, 'projectname'):
-				self._log.debug("%s validate %s: '%s' > projectname=None" % (self.__tablename__, key, value))
 				self.projectname = None
 			return None
-		if not isinstance(value, EntityBase)\
-		   or value.__tablename__ != whore('value'):
-			raise TypeError('value must be an instance of the value class')
+		if not isinstance(project, EntityBase)\
+		   or project.__tablename__ != whore('Project'):
+			raise TypeError('project must be an instance of the Project class')
 		if hasattr(self, 'projectname'):
-			self._log.debug("%s validate %s: '%s' > projectname=%s" % (self.__tablename__, key, value.code))
-			self.projectname = value.code
-		#events.set(self, value.id, self.project_id, 'project_id')
-		return value
+			self.projectname = project.code
+		#events.set(self, project.id, self.project_id, 'project_id')
+		return project
 
 
 class SequenceLink_mixin(object):
