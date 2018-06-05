@@ -284,8 +284,10 @@ class EntityPage(object):
 		self._log.debug('EntityPage init')
 		self.DICT = self.__dict__
 
-		if any([hasattr(self, x) for x in ('load','megaLoadFromPage','CONTROLLER','GRID','grid')]):
-			qshot.RAISE_HELL('class has deprecated method')
+		for x in ('load','megaLoadFromPage','CONTROLLER','GRID','grid'):
+			if 'qube_frames_tab' not in str(self):
+				if hasattr(self, x):
+					qshot.RAISE_HELL('class has deprecated method: %s' % x)
 
 		# We register each page as widgets in the app, even though they're not
 		# actually QWidgets. Doesnt matter (for now)

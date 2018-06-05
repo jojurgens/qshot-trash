@@ -149,7 +149,7 @@ class PagePanel(stateful2.StatefulSplitter):
 		if self._page_type == 'PublishEvent':
 			# goddamn hack - just import explicitely when using custom module locations
 			import qshot.apps.published.publishevents_panel as page_module
-		elif self._page_type == 'QubeFramesTab':
+		elif self._page_type in  ('QubeFramesTab','Zabbix'):
 			# goddamn hack - just import explicitely when using custom module locations
 			import qshot.entities.qube.page.qube_frames_tab as page_module
 		else:
@@ -167,7 +167,10 @@ class PagePanel(stateful2.StatefulSplitter):
 			            subTab      = True,
 			            parentPage  = self.HACKSHIT_EntityTabWidget_Page,
 			            objectName2018 = self._WIDGETNAMEX + '/subtab_page')
-			self.content = page_module.Page(**args)
+			if self._page_type=='Zabbix':
+				self.content = page_module.ZabbixTab(self, self.app18, **args)
+			else:
+				self.content = page_module.Page(**args)
 		else:
 			self.content = page_module.Page(self, self.app18, **self.args)
 

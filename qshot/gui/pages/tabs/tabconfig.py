@@ -220,13 +220,13 @@ class TabConfig(splitTabManager.SplitTabManager):
 		              'code': 'QubeFramesTab',
 		              'title': 'Work/Frames',
 		              'icon': 'qicons.apps.qube_grey'}])
-##
-##		tabs.append(['QubeFramesTab',
-##                     {'class': qubetab.ZabbixTab,
-##                      'trf_pageType': 'Zabbix',
-##                      'code': 'Zabbix',
-##                      'title': 'Zabbix',
-##                      'icon': 'qicons.apps.qube_grey'}])
+
+		tabs.append(['QubeZabbixTab',
+                     {'class': qubetab.ZabbixTab,
+                      'trf_pageType': 'Zabbix',
+                      'code': 'Zabbix',
+                      'title': 'Zabbix',
+                      'icon': 'qicons.apps.qube_grey'}])
 
 
 	def _addWhateverTab(self):

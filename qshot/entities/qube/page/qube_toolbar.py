@@ -16,7 +16,7 @@ class ToolBar(ToolBar):
 		                                qicons.logos.qube.getQIcon())
 		self.addAction(self._qubeButt)
 
-		self.fartViewButt = qth.makeAction(self, ' Start FacistView ',
+		self.fartViewButt = qth.makeAction(self, ' Start ArtistView ',
 		                                   lambda x: self.startQube('the_useless_new_one' ),
 		                                   qicons.logos.qube_artistview.getQIcon())
 		self.addAction(self.fartViewButt)

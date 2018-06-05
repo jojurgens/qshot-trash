@@ -81,10 +81,13 @@ def set_rendertype():
 		       .format(num=i+1, count=len(sql), tm=round(time.time()-tm, 3),
 		              stmnt= ' '.join(statement.split())))
 
+from fnmatch import fnmatch
 def entities_from_jobname(name, resolve_db=False, error_level='strict'):
 	"""
 	**Deprecated.** Qvisten specific function - still used by Qube page in Qshot
 	and qube_jobinfo3.get_jobs()
+
+	This is some crazy ugly code that is only for demo purposes.
 
 	Attempts to figure out project, shot and pipeline
 	step from all the different ways Qube renders are named"""
@@ -98,6 +101,13 @@ def entities_from_jobname(name, resolve_db=False, error_level='strict'):
 	projectname, shotname, step, rtype = '', '', '', ''
 	if ':' in name:
 		projectname  = name.split(':')[0]
+	elif name.startswith('kutoppen '):
+		try:
+			projectname = 'kutoppen'
+			shotname = name.split(' ')[1][:13]
+			layer = name.split(' - ')[1].split(' ')[0]
+		except Exception as err:
+			layer = repr(err)
 
 	if 'denoise ' in name:
 		# This assumes standard shot name length, so will break on eg q001.0_s001.0b
