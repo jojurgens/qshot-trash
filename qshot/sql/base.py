@@ -752,11 +752,6 @@ class ProjectLink_mixin(object):
 							   #extension = events.ChildrenAttributeExtension(),
 							   backref = h.str_plural(tablename.lower()))
 
-
-	@sq.orm.validates('value')
-	def _validate_project(self, key, value):
-		'''sq.validates the given value value'''
-		if value in (None, ''):
 	@sq.orm.validates('project')
 	def _validate_project(self, key, project):
 		'''sq.validates the given project value'''

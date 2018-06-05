@@ -1,4 +1,10 @@
-﻿**3.0-beta36e (May 30)**
+﻿**3.0-beta36f (June 5)**
+* Synced with Qshot 2.7e
+* Restored project validator - was failing to set projectname on records
+* Improving editorial import - cleanup, refactor and logging - visitor class
+* Hacky Qube page demo stuff
+
+**3.0-beta36e (June 4)**
 * Fixed Gallery load issues (was showing all images for whole project, rather than selected asset)
 * Fixed scrubbing filmstrips in thumbnail view
 * Fixed 'Related Images' and 'Related Tasks' on Gallery page
