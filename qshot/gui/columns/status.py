@@ -58,6 +58,7 @@ class StatusDelegate(qgrid_delegates.BaseDelegate):
 class StatusColumn(icon_columns.IconColumn):
 	def __init__(self, *args, **kwargs):
 		self._defaults = self.defaults()
+		self._statuses = {}
 		super(StatusColumn, self).__init__(*args, **kwargs)
 
 	def defaults(self):
@@ -71,15 +72,18 @@ class StatusColumn(icon_columns.IconColumn):
 			'cellContextMenu': StatusContextMenu,
 			'showMenuOnDoubleClick': True}
 
-	def entries(self):
-		return config_tasks.get_all_statuses()
+	def entries(self, rowObjectX):
+		key = (rowObjectX['entity_type'], rowObjectX['projectname'])
+		if key not in self._statuses:
+			self._statuses[key] = config_tasks.get_statuses(key)
+		return self._statuses[key]
 
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
 		code = rowDataX[self.code]
 		if not code:
 			return self._empty
 
-		entry = [x for x in self.entries() if x.code==code]
+		entry = [x for x in self.entries(rowDataX) if x.code==code]
 		if not entry:
 			data = self._empty._shared_state
 		else:
