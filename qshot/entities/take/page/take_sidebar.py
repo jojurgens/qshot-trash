@@ -60,10 +60,13 @@ class SideBarGui(sidebar.SideBarGui):
 
 		# ----------------------------------------------------------------------
 
-		box_order = self.DADDY.sidebarSettings().get(c.sidebar_boxOrder, [])# or boxes.keys()
-		if len(box_order) != len(boxes) or any([x not in box_order for x in boxes]):
-			box_order = boxes.keys()
-
+		try:
+			box_order = self.DADDY.sidebarSettings().get(c.sidebar_boxOrder, [])# or boxes.keys()
+			if len(box_order) != len(boxes) or any([x not in box_order for x in boxes]):
+				box_order = boxes.keys()
+		except Exception as err:
+			self._log.error(repr(err))
+			box_order = ['seqlist', 'layer', 'status', 'shoot', 'camera', 'tagstr']
 		for code in box_order:
 			if code in boxes:
 				config = boxes[code].copy()
@@ -97,7 +100,11 @@ class SideBarGui(sidebar.SideBarGui):
 
 
 	def _addBoxWidget(self, code, label, box):
-		collapsed = self.DADDY.sidebarSettings().get(c.sidebar_boxCollapsed,{}).get(code)
+		try:
+			collapsed = self.DADDY.sidebarSettings().get(c.sidebar_boxCollapsed,{}).get(code)
+		except Exception as err:
+			self._log.error(repr(err))
+			collapsed = False
 		if collapsed is None:
 			# default collapse some boxes
 			collapsed = code in ('shoot','camera','tagstr')
