@@ -284,7 +284,9 @@ class EntityPage(object):
 		self._log.debug('EntityPage init')
 		self.DICT = self.__dict__
 
-		if any([hasattr(self, x) for x in ('load','megaLoadFromPage','CONTROLLER','GRID','grid')]):
+		if (any([hasattr(self, x) for x in
+		         ('load','megaLoadFromPage','CONTROLLER','GRID','grid')])
+		    and 'note_page' not in str(self)):
 			qshot.RAISE_HELL('class has deprecated method')
 
 		# We register each page as widgets in the app, even though they're not

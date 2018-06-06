@@ -214,8 +214,7 @@ class LinkedVersionsTab(PagePanel):
 			                                   .connect(self._on_steps_changed)
 
 		# @d939 Subtab change NotePanel etc
-		self.content.widget.signal_afterGridSelectionChanged.connect(self.emitSubTabSelectionChanged)
-		#    .connect(lambda data: self.signal_subTabSelectionChanged.emit(self, data))
+		self.content.widget.signal_afterGridSelectionChanged.connect(self._emitSubTabSelectionChanged)
 
 	def _on_steps_changed(self, steps):
 		##if hasattr(self.content, 'SUBTAB_PARENT_ENTITIES_HACK'):

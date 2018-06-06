@@ -187,7 +187,7 @@ class AssetCache(object):
 			tm = time.time()
 			result = db.execute(('SELECT projectname FROM Asset'
 			                     ' WHERE subtype IS NOT NULL AND subtype!=""'
-			                     ' GROUP BY projectname'),
+			                     ' GROUP BY project_id'),
 			                    query_name = 'q::AssetCache.get_projects_with_subtypes')
 
 			self._projects_with_subtypes = [x['projectname'] for x in result]

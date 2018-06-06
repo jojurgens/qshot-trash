@@ -192,11 +192,6 @@ class User(_b.EntityBase, DeclarativeBase,
            _b.Thumbnail_mixin):
 	__tablename__ =  cap('User')
 
-	#_lazy_load = ['tasks']
-
-	created_by_str = sq.Column(sq.String(64), info={'no_events': True})
-	updated_by_str = sq.Column(sq.String(64), info={'no_events': True})
-
 	firstname     = sq.Column(sq.String(64))
 	lastname      = sq.Column(sq.Unicode(64))
 	shortname     = sq.Column(sq.Unicode(64))
@@ -237,7 +232,6 @@ class User(_b.EntityBase, DeclarativeBase,
 		if not self.code:
 			self.code = _str_safe(value)
 		return value
-
 
 # =============================================================================
 

@@ -32,7 +32,6 @@ class test_Api_Query(unittest.TestCase):
 		prj.commit()
 		self.project = prj
 
-
 	def test_like(self):
 		# this test doesnt belong here at all
 		prj = self.project.id #['project_id','is',self.project.id]
@@ -60,7 +59,6 @@ class test_Api_Query(unittest.TestCase):
 		q = api.find('Shot', [['code','not_endswith','c']], project=prj)
 		assert "code NOT LIKE '%c'" in  q._queryset.format_query()
 		assert [s.code for s in q] == ['A', 'a', 'ab']
-
 
 	def test_pass_project_and_fancyfilters(self):
 		prj = self.project

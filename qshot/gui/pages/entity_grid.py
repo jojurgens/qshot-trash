@@ -386,7 +386,7 @@ class GridInject(object):
 		data = {28272: False, 28277: False}
 		"""
 		self._log.notice('injectColumn2017 (%s on %i entities) - caller: %s' % (key, len(new_data), caller))
-		if not caller.startswith('GridLoader'):
+		if not caller.startswith('GridLoader') and caller not in ('reader.load_takes',):
 			caller # breakpoint 2018-06-01
 		dataNewStyle = []
 		if key in ('tasks', 'assets'):

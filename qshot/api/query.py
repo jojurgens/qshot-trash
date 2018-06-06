@@ -256,11 +256,11 @@ class QuerySet(object):
 		return self
 
 	def add_expressions(self, query_name, *expressions):
-		if not not os.getenv('RUNNING_UNITTEST') \
-		and not all([x not in query_name for x in (' > api.project.find',
-		                                           'q::GridLoader._loadProgressively')])\
-	       and query_name not in ('q::reader.add_master_version_to_shot',):
-			query_debug.RAISE_DEBUG('expressions')
+		if not os.getenv('RUNNING_UNITTEST'):
+			if not (any([x in query_name for x in (' > api.project.find',
+			                                       'q::GridLoader._loadProgressively')])\
+			        and query_name not in ('q::reader.add_master_version_to_shot',)):
+				query_debug.RAISE_DEBUG('expressions')
 		self.query = self.query.filter(*expressions)
 		return self
 

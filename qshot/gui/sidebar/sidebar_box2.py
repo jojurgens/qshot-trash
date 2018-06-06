@@ -294,7 +294,7 @@ class ComboFilterBox(Box2):
 		return values
 
 	def getCondition(self, caller='?', ignore=None, returnEmpty=False):
-		import qshot.gui.pages.sidebar_filters as sbf
+		import qshot.gui.sidebar.sidebar_filters as sbf
 		return sbf.ComboFilterBox__getCondition(self, caller,
 		                                        ignore=ignore, returnEmpty=returnEmpty)
 
