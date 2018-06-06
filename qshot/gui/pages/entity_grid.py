@@ -292,9 +292,19 @@ class GridInject(object):
 		                  'PageGrid.onDataChanged',
 		                  'save_refactor.GRID_onDataChanged'):
 			qshot.RAISE_HELL('updateRows')
+		for ent in updatedEntities:
+			for k, v in ent.items():
+				if k in ('tasks', 'assets'):
+					# api.EntityList stupidity hack
+					ent[qshot.RELX+k] = ent.pop(k)
+					qshot.RAISE_HELL('TASKS/ASSETS')
 
 		self._log.debug('updateRows (%i entities), caller: %s' % (len(updatedEntities), caller))
+		self.daddyGrid.DATA.updateRows(updatedEntities)
 		sourceData = self.daddyGrid.sourceData()
+
+	def updateRows_OLD_STYLE(self, updatedEntities, highlight=False,
+	                         caller='', destroyCache=True, blockSignals=False):
 
 		for entry in updatedEntities:
 			currentData = [e for e in sourceData if e['id']==entry['id']][0]
