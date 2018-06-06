@@ -153,7 +153,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 	def _greyIfClosed(self, key, item, rowObject, colConfig, rowData):
 		result = {
 		    'value': rowData[key],
-		    'sort': rowData[key].lower(),
+		    'sort': rowData[key].lower() if rowData[key] else '',
 		    'display': rowData[key],
 		    'group': rowData[key]
 		}
@@ -180,13 +180,25 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 				data['datestr'] = '%s<br>%s' % (d.strftime('%b %d'), h.time_ago(d))
 			except:
 				pass
-		result = {
-		    'value': data,
-		    'sort': (data['author'] or '', str(data['datestr'] or '')),
-		    'group': '{author}<br>{datestr}'.format(**data),
-		    'display': ('<font color=grey>{author}<br>{datestr}</font>'
-		                if data['closed'] else
-		                '{author}<br><font color=grey>{datestr}</font>').format(**data)}
+		# Uni
+		try:
+			result = {
+			    'value': data,
+			    'sort': (data['author'] or '', str(data['datestr'] or '')),
+			    'group': '{author}<br>{datestr}'.format(**data),
+			    'display': ('<font color=grey>{author}<br>{datestr}</font>'
+			                if data['closed'] else
+			                '{author}<br><font color=grey>{datestr}</font>').format(**data)}
+		except UnicodeEncodeError:
+			auth = data['author'].encode('utf8')
+			result = {
+			    'value': data,
+			    'sort': (data['author'] or '', str(data['datestr'] or '')),
+			    'group': '{0}<br>{datestr}'.format(auth, **data),
+			    'display': ('<font color=grey>{0}<br>{datestr}</font>'
+			                if data['closed'] else
+			                '{0}<br><font color=grey>{datestr}</font>').format(auth, **data)}
+
 		return result
 
 	def _get_reply_count(self, item, rowObject, colConfig, rowData):
