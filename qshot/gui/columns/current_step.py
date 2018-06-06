@@ -25,7 +25,6 @@ class CurrentStepColumn(qgrid_columns.Column):
 			'name': 'current_step',
 			'nicename': 'Current Step',
 			'cellDelegateClass': CurrentStepDelegate,
-			'cellContextMenu': CurrentContextMenu,
 			'showMenuOnDoubleClick': True,
 			'width': 25,
 			'copyable': False,
@@ -179,9 +178,6 @@ class CurrentStepDelegate(qgrid_delegates.BaseDelegate):
 			painter.setPen(color.toRgb())
 			painter.drawRect(rect) # ltrb
 			painter.fillRect(rect, color)
-
-
-
 			# dark line below
 	##		if h<43:
 	##			pen = QtGui.QPen(QtGui.QColor(57,57,57))
@@ -190,47 +186,6 @@ class CurrentStepDelegate(qgrid_delegates.BaseDelegate):
 	##			painter.drawLine(x,y,w+1066,y)
 
 		#painter.drawLine(x, y, x+20, y)
-
-
-
-class CurrentContextMenu(qshot.gui.menus.ViewContextMenu):
-	# Huh_ Isnt this the same as StatusContextMenu
-	set_status = QtCore.pyqtSignal(unicode, list, unicode)
-
-	__debug = qshot.loggers.register_logger('CurrentContextMenu').debug
-
-	def add_items_first(self):
-		pass
-	def add_items_last(self):
-		pass
-
-	def add_items(self):
-		self.__debug('')
-		statuses = config_tasks.get_statuses(self.data['entity_type'],
-		                                           self.data['projectname'])
-
-		for status in statuses:
-			icon = status.icon
-			if icon:
-				icon = icon.getQIcon()
-			self.makeAction(status.name,
-			                lambda x, status_code=status.code: self.emit_set_status(status_code),
-			                icon)
-		self.addSeparator()
-
-		qth.makeAction(self, 'Clear Status',
-		               lambda x: self.emit_set_status(''))
-	setup_menu = add_items
-
-	def emit_set_status(self, status_code):
-		self.__debug('emit_set_status %s' % (status_code))
-		#self.set_status.emit(ids, status_code)
-		ids = [e.sourcedata['id'] for e in self.selected]
-
-		self.signal_command.emit('save_multiple', {'colname': 'status',
-		                                           'ids': ids,
-		                                           'value':status_code})
-
 
 import qshot.config_tasks as config_tasks
 def calculate_shot_status(shot):
