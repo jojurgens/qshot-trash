@@ -1,4 +1,3 @@
-# CRLF
 import qshot
 from qshot import config_tasks as config_tasks
 import qshot.gui.columns.icon_columns as icon_columns
@@ -57,11 +56,11 @@ class StatusDelegate(qgrid_delegates.BaseDelegate):
 
 class StatusColumn(icon_columns.IconColumn):
 	def __init__(self, *args, **kwargs):
-		self._defaults = self.defaults()
+		self._defaults = self.statusStepThingsDefaults()
 		self._statuses = {}
 		super(StatusColumn, self).__init__(*args, **kwargs)
 
-	def defaults(self):
+	def statusStepThingsDefaults(self):
 		return {
 			'datatype': '  int', # we'll be sorting by status weight
 			'code':        'status',
@@ -72,10 +71,10 @@ class StatusColumn(icon_columns.IconColumn):
 			'cellContextMenu': StatusContextMenu,
 			'showMenuOnDoubleClick': True}
 
-	def entries(self, rowObjectX):
+	def statusStepThings(self, rowObjectX):
 		key = (rowObjectX['entity_type'], rowObjectX['projectname'])
 		if key not in self._statuses:
-			self._statuses[key] = config_tasks.get_statuses(key)
+			self._statuses[key] = config_tasks.get_statuses(*key)
 		return self._statuses[key]
 
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
@@ -83,7 +82,7 @@ class StatusColumn(icon_columns.IconColumn):
 		if not code:
 			return self._empty
 
-		entry = [x for x in self.entries(rowDataX) if x.code==code]
+		entry = [x for x in self.statusStepThings(rowDataX) if x.code==code]
 		if not entry:
 			data = self._empty._shared_state
 		else:
@@ -99,16 +98,16 @@ class StatusColumn(icon_columns.IconColumn):
 
 class StepColumn(StatusColumn):
 	def __init__(self, *args, **kwargs):
-		self._defaults = self.defaults()
+		self._defaults = self.statusStepThingsDefaults()
 		super(StatusColumn, self).__init__(*args, **kwargs)
 
-	def defaults(self):
-		defaults = super(StepColumn, self).defaults()
+	def statusStepThingsDefaults(self):
+		defaults = super(StepColumn, self).statusStepThingsDefaults()
 		defaults.update({'code': 'step',
 		                 'cellContextMenu': StepContextMenu})
 		return defaults
 
-	def entries(self):
+	def statusStepThings(self, rowDataX):
 		return config_tasks.get_steps_all().values()
 
 
@@ -131,7 +130,7 @@ class StatusContextMenu(ViewContextMenu):
 
 	def add_items(self):
 		self._log.debug('')
-		for entry in self.entries():
+		for entry in self.statusStepThings():
 			icon = entry.icon
 			if icon:
 				icon = icon.getQIcon()
@@ -139,11 +138,10 @@ class StatusContextMenu(ViewContextMenu):
 		                    lambda x, code=entry.code: self._emit(code),
 		                    icon)
 		self.addSeparator()
-
 		qth.makeAction(self, 'Clear Status',
 				       lambda x: self._emit(''))
 
-	def entries(self):
+	def statusStepThings(self):
 		return config_tasks.get_statuses(self.firstEntity['entity_type'],
 		                                 self.firstEntity['projectname'])
 
@@ -168,7 +166,7 @@ class StepContextMenu(StatusContextMenu):
 	_log = qshot.loggers.register_logger(
 	    qshot.loggers.get_logname(__file__)+'.StepContextMenu')
 
-	def entries(self):
+	def statusStepThings(self):
 		entity_type = self.firstEntity['entity_type']
 		if entity_type=='Assetfile':
 			entity_type = self.firstEntity['link_type']

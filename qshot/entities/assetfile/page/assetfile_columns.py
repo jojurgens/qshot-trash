@@ -15,8 +15,6 @@ import qshot.gui.columns.icon_columns as icon_columns
 import qshot.gui.columns.entity_columns as entity_columns
 import qshot.icons2 as qicons
 
-edit = True
-
 
 class ColumnConfig(object):
 	def __init__(self, projectname='', gridConfig=None,  **swallow):
@@ -152,8 +150,7 @@ class LinkColumn(StatusColumn):
 
 		icon = None
 		if value[qshot.C.HASH_TYPE]=='Task':
-			#return super(LinkColumn, self).dataSetter(itemX, rowObjectX, colConfigX, rowDataX)
-			status = [x for x in self.entries() if x.code==value['status']]
+			status = [x for x in self.statusStepThings(rowDataX) if x.code==value['status']]
 			if status:
 				icon = status[0].icon.getQPixmap() if status[0].icon else None
 		else:
@@ -169,6 +166,7 @@ class LinkColumn(StatusColumn):
 		if value['entity_type']=='Asset' and 'asset_type' in value:
 			result['display'] += ' (%s)' % value['asset_type']
 		return result
+
 
 def dataSetter_summary(item, rowObject, colConfig, rowData):
 	data = dict((k, rowData[k]) for k in ('file_modified', 'path_origin', 'path', 'status', 'name',
@@ -210,7 +208,7 @@ def dataSetter_summary(item, rowObject, colConfig, rowData):
 	return {'value':   data,
 	        'display': text,
 	        'sort':    '{type}{name}'.format(**data)}
-	return text
+
 
 def dataSetter_render(item, rowObject, colConfig, rowData):
 	assert isinstance(rowData, dict)
