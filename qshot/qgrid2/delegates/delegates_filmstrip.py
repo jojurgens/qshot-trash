@@ -689,7 +689,7 @@ if 1:
 		return crop, scaleFactor, locals()
 
 
-	def _paintImage(self, painter, option, index, cell, pth=''):
+	def __paintImage(self, painter, option, index, cell, pth=''): # not in use - overlaps with delegates.ImageDelegate
 		if not pth:
 			if isinstance(cell.value, basestring):
 				pth = cell.value

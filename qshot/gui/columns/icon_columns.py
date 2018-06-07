@@ -11,6 +11,7 @@ import qshot.qgrid2.columns as qgrid_columns
 
 
 class IconTextDelegate(qgrid_delegates.BaseDelegate):
+	# FixMe: IconTextDelegate and ImageDelegate kind'a overlap
 	narrowColumn_iconOnly = 35
 	narrowColumn_textBelow = False
 
@@ -30,7 +31,7 @@ class IconTextDelegate(qgrid_delegates.BaseDelegate):
 			# closed notes textColor hack
 			fontColor = QtGui.QColor(188,188,188)
 		else:
-			fontColor, bacgr = self.getColors2019(painter, option, index, colConfigX)
+			fontColor, x = self.getColors2019(painter, option, index, colConfigX)
 		painter.setPen(fontColor.toRgb())
 
 		value = cellDataX['display']
@@ -104,3 +105,4 @@ class IconTextDelegate_scaleIcon(IconTextDelegate):
 			if drawText:
 				painter.drawText(textPos[0], textPos[1], width-2, height-2,
 			                     Qt.AlignLeft | Qt.AlignTop, value)
+			painter.restore()

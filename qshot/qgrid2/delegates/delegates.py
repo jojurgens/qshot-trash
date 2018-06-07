@@ -17,9 +17,7 @@ import qshot.config as CONFIG
 import qshot.configg.gui as guiConfig
 import qshot._shameful_hacks as shame
 import qshot.loggers
-
 from delegates_base import BaseDelegate
-from delegates_filmstrip import FilmStripDelegate
 from .. import config as qgridconfig
 
 
@@ -259,6 +257,8 @@ class HtmlDelegate(BaseDelegate):
 # =============================================================================
 
 class ImageDelegate(BaseDelegate):
+	# Subclassed by CheckBoxDelegate
+	# FixMe: IconTextDelegate and ImageDelegate kind'a overlap
 	def __init__(self, parent, height=666, imageSize=64, sizes=None, **kwargs):
 		BaseDelegate.__init__(self, parent, **kwargs)
 		self.imageSize = imageSize
@@ -268,11 +268,9 @@ class ImageDelegate(BaseDelegate):
 		self.height = height
 		self.PIXMAPS = {}
 
-
-	def setImageSize(self, size, width):
-		self.imageSize = size
-		self.columnWidth = width
-
+	##def setImageSize(self, size, width):
+	##	self.imageSize = size
+	##	self.columnWidth = width
 
 	def paint(self, painter, option, index, pth=None):
 		'''Derived from ``camelot.view.controls.delegates.imagedelegate``'''
@@ -290,19 +288,19 @@ class ImageDelegate(BaseDelegate):
 ##			pth = colConfigX.hoverImage
 
 		if colConfigX.datatype in ('icon', 'bool'):
-			try:
-				self._paintIcon(cellDataX['value'], option, painter)
-			except:
-				pass
+			self._paintIcon(painter, option, pth)
 		else:
-			try:
-				_paintImage(self, painter, option, index, cell, pth)
-			except:
-				pass
+			qshot.RAISE_HELL('delegates_filmstrip._paintImage(painter, option, index, cell, pth)')
 
-	def _paintIcon(self, pixmap, option, painter):# 2.6.5 gridCheckBox
-		if isinstance(pixmap, basestring):
-			pixmap = QtGui.QPixmap(pixmap)
+	def _paintIcon(self, painter, option, icon, iconIsPixmap=False):
+		if not iconIsPixmap:
+			if icon not in self.PIXMAPS:
+				pixmap = QtGui.QPixmap(icon)
+				self.PIXMAPS[icon] = pixmap
+			else:
+				pixmap = self.PIXMAPS[icon]
+		else:
+			pixmap = icon
 
 		# Aligned center
 		##left = (option.rect.width() - pixmap.rect().width()) / 2 + option.rect.x()
@@ -313,7 +311,6 @@ class ImageDelegate(BaseDelegate):
 		left = ((r.width() - pixmap.width()) / 2 + r.x() + (self.columnSingle.offsetLeft or 3))
 		top = r.y() + (self.columnSingle.offsetTop or 3)
 		painter.drawPixmap(left, top, pixmap)
-
 
 	def sizeHint(self, option, index):
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
@@ -450,21 +447,19 @@ class CheckBoxDelegate(ImageDelegate):
 				icon = colConfigX.get('iconOff', self.iconOff)
 
 		self.paintBackground(painter, option, index, colConfigX)
-		super(CheckBoxDelegate, self)._paintIcon(icon, option, painter)
+		super(CheckBoxDelegate, self)._paintIcon(painter, option, icon, iconIsPixmap=True)
 
-		if hovering:
-			#painter.drawRect(cbRect)
-			if self._CHECKBOX_DEBUG:
-				pen = QtGui.QPen(QtGui.QColor('white'))
-				painter.setPen(pen)
+		if hovering and self._CHECKBOX_DEBUG:
+			pen = QtGui.QPen(QtGui.QColor('white'))
+			painter.setPen(pen)
 
-				text = '%s  - %s/%s' % (hovering, index.row(), index.column())
-				text += '\ncursorLocalPos:   x:%s y:%s ' % (cursorLocalPos.x(),cursorLocalPos.y())
-				text += '\nrect:   x:%s y:%s w:%s h:%s' % (option.rect.x(),option.rect.y(),option.rect.width(),option.rect.height())
-				text += '\ncbrect: x:%s y:%s w:%s h:%s' % (cbRect.x(),cbRect.y(),
-					                               cbRect.width(),cbRect.height())
+			text = '%s  - %s/%s' % (hovering, index.row(), index.column())
+			text += '\ncursorLocalPos:   x:%s y:%s ' % (cursorLocalPos.x(),cursorLocalPos.y())
+			text += '\nrect:   x:%s y:%s w:%s h:%s' % (option.rect.x(),option.rect.y(),option.rect.width(),option.rect.height())
+			text += '\ncbrect: x:%s y:%s w:%s h:%s' % (cbRect.x(),cbRect.y(),
+		                                       cbRect.width(),cbRect.height())
 
-				painter.drawText(option.rect, Qt.AlignLeft|Qt.AlignBottom, text)
+			painter.drawText(option.rect, Qt.AlignLeft|Qt.AlignBottom, text)
 
 	def sizeHint(self, option, index):
 		item = index.internalPointer()

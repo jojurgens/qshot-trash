@@ -241,23 +241,21 @@ class EntityCell(qgrid_data.Cell):
 		self._cellTime = time.time()-tm
 
 
-
 class VersionMasterDelegate(qgrid_delegates.CheckBoxDelegate):
 	_icons = {}
 	# custom icon disabled
-##	def paint(self, painter, option, index):
-##		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
-##
-##		step = (rowDataX['step'] \
-##		        if rowDataX['master'] else 'none')
-##		if step not in self._icons:
-##			self._icons[step] = self._get_master_icon(step)
-##		cellDataX['display'] = self._icons[step]
-##
-##		# DONT Call CheckboxDelegate.paint, call that class' parent's paint method
-##		qgrid_delegates.ImageDelegate.paint(self, painter, option, index,
-##		                                          self._icons[step] )
+	def paint(self, painter, option, index):
+		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
 
+		step = (rowDataX['step'] \
+		        if rowDataX['master'] else 'none')
+		if step not in self._icons:
+			self._icons[step] = self._get_master_icon(step)
+		cellDataX['display'] = self._icons[step]
+
+		# DONT Call CheckboxDelegate.paint, call that class' parent's paint method
+		qgrid_delegates.ImageDelegate.paint(self, painter, option, index,
+		                                    self._icons[step] )
 
 	def _get_master_icon(self, step):
 		#if step in ('layout','block','anim'):
