@@ -29,7 +29,7 @@ def check_cut_duration():
 def _update_attr(entity, key, value, dry_run=False, changes=None):
 	# Esto es tán rematadamente erroneo. Alguien ha debido estar borracho
 	# mientras editaba la animática
-	assert dry_run	in (None, True, False, 0, 1), TypeError('dry_run')
+	assert dry_run in (None, True, False, 0, 1), TypeError('dry_run')
 	# hack: Ignore dry_run argument, some other things fail when it's False
 	dry_run = False
 	old_value = getattr(entity, key)

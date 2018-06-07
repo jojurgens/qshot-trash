@@ -35,7 +35,7 @@ import qshot.lib.edl.EDL as edl
 from qshot.sql.model import Project, Sequence, Shot, Version
 
 from paths import EditPaths
-from support import _update_attr, _extract_shotdata
+import support
 
 import qshot.loggers2 as loggers
 loggers.QSHOT_LOGGER.setLevel(loggers.NAG2)
@@ -150,7 +150,7 @@ class Importer(object):
 			self.sequence.audio = self._paths.audio
 
 		if self.shots:
-			self._shots_before_changes_applied = _extract_shotdata(self.shots)
+			self._shots_before_changes_applied = support._extract_shotdata(self.shots)
 		else:
 			self._shots_before_changes_applied = None
 
@@ -186,9 +186,10 @@ class Importer(object):
 				self.versions_new.append(version)
 
 		if not dry_run:
-			Project.commit() # print [x for x in s.dirty]
+			LOG.info('Commit to database')
+			_commit()
 		else:
-			self._log.debug('dry_run is True. Nothing changed')
+			self._log.warn('dry_run is True. Nothing changed')
 
 		for c in self.changes.values():
 			c['version']['id'] = c['version'].pop('record').id
@@ -202,15 +203,15 @@ class Importer(object):
 ##			self.result.save_pickle()
 
 
-		#if not dry_run and create_thumbnails:
-		#	self.create_thumbnails()
+		if not dry_run and create_thumbnails:
+			self.create_thumbnails()
 
 	def _get_database_records(self, auto_create=False, print_=True):
 		# FixMe: Importer shouldn't really do this. Perhaps create placeholder shot entries
 		if not self.sequence: #self.app.api.find_one('Project', code=self._projectname)
-			self._log.debug('Found project %s' % self.project)
 			self.project = Project.find_one(Project.code==self._projectname,
 						                    precommit=qshot.NOCOMMIT)
+			self._log.debug('Found project %s' % self.project)
 
 			sequences = Sequence.find(Sequence.project==self.project,
 						              Sequence.code==self._seqname,
@@ -223,7 +224,8 @@ class Importer(object):
 					self.sequence = Sequence(code=self._seqname,
 										     project=self.project, precommit=qshot.NOCOMMIT)
 					if not self.dry_run:
-						self.sequence.add_to_session()
+						LOG.nag2('Add sequence to session: %s' % self.sequence)
+						_add_to_session(self.sequence)
 					self._log.info('Create new sequence: %s' % self.sequence)
 				else:
 					self.sequence = None
@@ -248,7 +250,7 @@ class Importer(object):
 		#seqname = seqname or self._seqname
 		names = []
 		for i, cut in enumerate(cuts):
-			name = self.visitors.get_shotname_from_cut(self.app, self, cut, self.sequence, i+1)
+			name = self.visitors.get_shotname_from_cut(self.app, cut, self.sequence, i+1)
 			cut.CODE = name
 			names.append(name)
 		return names
@@ -361,7 +363,7 @@ class Importer(object):
 		changes = {}
 		length = shot.cut_duration # store length BEFORE any cut changes are applied
 		#changed['length'] =  [shot.cut_duration]
-		self._log.nag('Apply cut data: %s' % ', '.join(
+		self._log.debug('Apply cut data: %s' % ', '.join(
 		    ['%s=%s' % (k,change_values[k]) for k in sorted(change_values.keys())]))
 		for key, new_value in change_values.items():
 			self.visitors.set_attr(self.app, shot, key, new_value,
@@ -462,19 +464,17 @@ def create_version(app, project, sequence, shot, cut, paths, dry_run, changes, e
 		                                 'qshot_version':       qshot.__detailed_version__})
 		                )
 
-	changes['version'] = {'record': version}
+	changes['version'] = {'record': version, 'data': {}}
 	for k, v in version_args.items():
-		#current_value = getattr(version, k)
-		#if current_value != v:
-		#	#if k not in ('_metadata', 'id',
-		#	changes['version'][k] = (current_value, v)
-		#	if not dry_run:
-		#		setattr(version, k, v)
-		#	LOG.nag2('%s = %s' % (k, v)),
-		_update_attr(version, k, v)
+		app.visitors.set_attr(app, version, k, v, dry_run, changes['version']['data'])
+
+	chng, log_keys = sorted(changes['version']['data'].items()), ('_metadata','project','oldest','size','path_base','shot')
+	LOG.debug('Set version data 1: %s' % ', '.join([('%s=%s' % (k, v[1])) for k,v in chng if k not in log_keys]))
+	LOG.debug('Set version data 2: %s' % ', '.join([('%s=%s' % (k, v[1])) for k,v in chng if k in log_keys]))
 
 	if not dry_run and not version.id:
-		version.add_to_session()
+		LOG.nag2('Add version to session: %s' % version)
+		_add_to_session(version)
 	return version
 
 
@@ -669,10 +669,10 @@ class ImportEdlApp(object):
 			dry_run = self.dry_run
 		changes = {}
 		imp = self.importer
-		_update_attr(shot, 'code', cut.CODE, dry_run, changes)
+		support._update_attr(shot, 'code', cut.CODE, dry_run, changes)
 		#_update_attr(shot, 'status', 'rdy', changes)
-		_update_attr(shot, 'project', imp.project, dry_run, changes)
-		_update_attr(shot, 'sequence', imp.sequence, dry_run, changes)
+		support._update_attr(shot, 'project', imp.project, dry_run, changes)
+		support._update_attr(shot, 'sequence', imp.sequence, dry_run, changes)
 		return changes
 
 	def preview(self):
