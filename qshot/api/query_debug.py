@@ -5,39 +5,76 @@ from qshot.loggers import print_calls
 from _base import QueryRefactorError
 
 PRINT = False
-RAISE_DEBUG_HACK = True
-
-def RAISE_DEBUG(x):
-	"""Make sure that certain methods are never use. Hacky, isnt it?"""
-	if RAISE_DEBUG_HACK and not os.getenv('RUNNING_UNITTEST'):
-		raise qshot.ArgumentError('Deprecated argument: '+x)
-
-
 
 def check_initial_args(entity_type = '',
                        conditions = None,
                        fancyfilters = None,
                        expressions = None,
-                       include_ids = None,
-                       text_search = None,
-                       custom_filters = None,
                        project = None,
-
                        columns = None,
-                       joinedload = None,
-                       lazyload = None,
                        qq_linked = None,
-                       goddamn_linked_task_hack = False,
-                       qq_group_by = None,
                        order_by = None,
-
                        caller = None,
                        query_name = '',
                        print_query = False,
                        secret_argument = None,
-
-                       query_magic = None,
+                       text_search = '',
                        **kwargs):
+	"""
+	Trying to figure out what arguments are actually still in use - and where,
+	so just raise an exception if `query_name` is unknown.
+	"""
+	for k, v in locals().items():
+		if v in (qshot.NO_VALUE, qshot.NO_VALUE_WHY, -1):
+			raise QueryRefactorError('qshot.NO_VALUE')
+
+	if expressions and not os.getenv('RUNNING_UNITTEST')\
+	   and 'q::GridLoader._loadProgressively' not in query_name :
+		raise QueryRefactorError('expressions')
+
+	if project and not os.getenv('RUNNING_UNITTEST')\
+       and 'q::GridLoader._loadProgressively' not in query_name\
+       and query_name not in ('q::reader.add_master_version_to_shot',):
+		raise QueryRefactorError('project')
+	if text_search:
+		raise QueryRefactorError('text_search')
+	for depr in ('custom_filters','include_ids','joinedload','precommit','lazyload',
+	            'query_magic','columns'):
+		if depr in kwargs:
+			raise QueryRefactorError('deprecated argument: %s' % depr)
+
+	if columns and query_name not in ('q::reader.add_master_version_to_shot',):
+		raise QueryRefactorError('columns')
+	if qq_linked and not os.getenv('RUNNING_UNITTEST')\
+       and 'q::GridLoader._loadProgressively' not in query_name:
+		raise QueryRefactorError('qq_linked')
+	if order_by and query_name not in ('q::_fetch_one_to_many',):
+		raise QueryRefactorError('order_by')
+
+def check_initial_args_OLD(entity_type = '',
+                           conditions = None,
+                           fancyfilters = None,
+                           expressions = None,
+                           include_ids = None,
+                           text_search = None,
+                           custom_filters = None,
+                           project = None,
+
+                           columns = None,
+                           joinedload = None,
+                           lazyload = None,
+                           qq_linked = None,
+                           goddamn_linked_task_hack = False,
+                           qq_group_by = None,
+                           order_by = None,
+
+                           caller = None,
+                           query_name = '',
+                           print_query = False,
+                           secret_argument = None,
+
+                           query_magic = None,
+                           **kwargs):
 	"""
 	Trying to figure out what arguments are actually still in use - and where,
 	so just raise an exception if `query_name` is unknown.
@@ -82,6 +119,7 @@ def check_initial_args(entity_type = '',
 		raise RuntimeError('query_magic')
 
 
+
 def debug_query_arguments_stupidity(kwargs, secret_argument, query_name,
                                      entity_type, conditions, fancyfilters, columns):
 	for x in ('linked', 'column_names', 'group_by'):
@@ -111,6 +149,7 @@ def debug_query_arguments_stupidity(kwargs, secret_argument, query_name,
 		raise qshot.ArgumentError('conditions/fancyfilters')
 
 	if columns:
+		# breakpoint 2018-06-06
 		if not any([query_name.startswith(x) for x in ('q::task.sidebar.BuildBoxQuery',)])\
 		and query_name not in ('q::task.sidebar.BuildBoxQuery',
 		                       'q::tripletex',
@@ -118,7 +157,13 @@ def debug_query_arguments_stupidity(kwargs, secret_argument, query_name,
 	                          'q::reader2.load_takes>versions'):
 			# BuildBoxQuery example: [m.func.count(m.Task.status), m.Task.status]
 			# add_master_version_to_shot - the main version columns
-			RAISE_DEBUG('columns')
+			qshot.RAISE_HELL('columns')
+		if not any([query_name.startswith(x) for x in ('q::task.sidebar.BuildBoxQuery',)])\
+		   and query_name not in ('q::task.sidebar.BuildBoxQuery',
+		                          'x::tripletex',
+		                          'q::reader.add_master_version_to_shot',
+		                          'q::reader2.load_takes>versions'):
+			qshot.RAISE_HELL('columns')
 
 	if conditions:
 		if not isinstance(conditions, (list, tuple, dict)):

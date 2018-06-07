@@ -33,36 +33,42 @@ log = loggers.getLogger(loggers.getLogName(__file__))
 # See render page getFilters()
 
 class QuerySet(object):
-
 	def __init__(self,
 	             entity_type = '',
 	             conditions = None,
 	             fancyfilters = None,
 	             expressions = None,
-	             include_ids = None,
-	             text_search = None,
-	             custom_filters = None,
 	             project = None,
-
 	             columns = None,
-	             joinedload = None,
-	             lazyload = None,
 	             qq_linked = None,
-	             goddamn_linked_task_hack = False,
-	             qq_group_by = None,
 	             order_by = None,
-
 	             caller = None,
 	             query_name = '',
 	             print_query = print_calls['sql.find.find_shots - query'],
 	             secret_argument = None,
 
-	             query_magic = None,
+	             # kind'a crappy and somewhat deprecated args:
+	             text_search = '',
+	             qq_group_by = None,
+	             goddamn_linked_task_hack = False,
+
+
+	             # just like sooooo deprecated, man
+
+	             ##include_ids = None,
+	             ##text_search = None,
+	             ##custom_filters = None,
+	             ##joinedload = None,
+	             ##lazyload = None,
+	             ##goddamn_linked_task_hack = False,
+	             ##qq_group_by = None,
+	             ##query_magic = None,
 	             **kwargs):
 		#-----------------------------------------------------------------------
 		# Various debugging stuff
 		_initial_args = dict((k,v) for k,v in locals().items() if k!='self')
 		query_debug.check_initial_args(_initial_args)
+		query_debug.check_initial_args_OLD(_initial_args)
 		query_debug.print_at_beginning(**_initial_args)
 		query_debug.debug_query_arguments_stupidity(kwargs, secret_argument,
 		                                             query_name, entity_type,
@@ -73,7 +79,6 @@ class QuerySet(object):
 
 		CLS = self.table = m.TABLES[entity_type]
 		self._query_name = query_name or caller
-		query_magic = query_magic or {}
 
 		if columns:
 			# User provided list of columns to return. These must all belong to the
@@ -91,7 +96,6 @@ class QuerySet(object):
 			conditions = deepcopy(conditions)
 
 		self.args = dict((k,v) for k,v in locals().items() if v is not None)
-		#self.args['include_ids'] = [] stupid cocksucker
 		del(self.args['self'])
 		self._result, self._rows, self._size_total, self._size = None, None, None, None
 		self.entity_type = entity_type
@@ -139,27 +143,31 @@ class QuerySet(object):
 		# is specified when calling find/Query. This is obviously a godawful hack
 		# and will most definitively be improved. depending on which project is
 		# passed, add or remove columns from result
+		"""
 		defer, undefer = self._defer_hack(entity_type,
 		                                  query_magic.get('project', project),
 		                                  query_name = query_name)
-
+		"""
 		# **********************************************************************
 		# DO INITIAL QUERY
-		self.query = CLS.query(*columns,
-		                       defer = defer,
-		                       undefer = undefer,
-		                       joinedload = joinedload,
-		                       lazyload = lazyload)
+		self.query = CLS.query(*columns)
+		##                     defer = defer,
+		##                     undefer = undefer,
+		##                     joinedload = joinedload,
+		##                     lazyload = lazyload
+		##                     )
 		# **********************************************************************
 
 		# ADD STUFF TO QUERY
+		# last edit 2016-05
+		"""
 		if custom_filters: # this shoulda be done with conditions
 			log.rai
 			if custom_filters.get('with_thumbnail'):
 				self.query = self.query.filter(CLS._thumbnail != None)
 			if custom_filters.get('with_path'): # Assetlib hack
 				self.query = self.query.filter(CLS.path_root != None)
-
+		"""
 		if expressions:
 			log.nag('Add expressions to query')
 			self.add_expressions(query_name, *expressions)
@@ -168,22 +176,25 @@ class QuerySet(object):
 			log.debug('Add qq_linked to query')
 			self.add_linked(qq_linked, goddamn_linked_task_hack)
 
-##		if joins:
-##			# eg [['shots>Shot.id', 'is', [24572L]]] (LayersToShoot)
-##			self.add_joins(joins) # breakpoint 2015-04-27
-
 		if joins2:
 			log.debug('Add joins2 to query')
 			self.add_joins(joins2)
 
+		# Filthy text search hacks - resolve text search string such as
+		# ids separated by line breaks, [lists], qshot://, id:, cut_duration: etc
+		# Currently not in use, but maybe we'll start using it again
 		if text_search and text_search.strip():
 			log.debug('Add text_search to query')
-			self.add_text_search(entity_type, text_search)
+			# Removed method from 2014
+			self.query = api_scratch.text_search(self, entity_type, text_search)
 
+		# originally from 2014-07, disabled 2017-04
+		"""
 		if include_ids:
 			log.debug('Add include_ids to query')
 			query_debug.RAISE_DEBUG('include_ids')
 			self.include_ids(include_ids)
+		"""
 		# ----------------------------------------------------------------------
 		import query_condition as query_condition
 
@@ -239,10 +250,6 @@ class QuerySet(object):
 		for record in self.query:
 			yield record
 
-	def __len__(self):
-		raise Exception('QuerySet.__len__')
-		return self.query.count()
-
 	def group_by(self, *criterion):
 		"""apply one or more GROUP BY criterion to the query and return
 		the newly resulting :class:`.Query`"""
@@ -257,18 +264,22 @@ class QuerySet(object):
 
 	def add_expressions(self, query_name, *expressions):
 		if not os.getenv('RUNNING_UNITTEST'):
-			if not (any([x in query_name for x in (' > api.project.find',
-			                                       'q::GridLoader._loadProgressively')])\
-			        and query_name not in ('q::reader.add_master_version_to_shot',)):
-				query_debug.RAISE_DEBUG('expressions')
+			allow = ['q::reader.add_master_version_to_shot',
+			         ' > api.project.find',
+			         'q::GridLoader._loadProgressively']
+			if not any([x in query_name for x in allow]):
+				qshot.RAISE_HELL('expressions')
 		self.query = self.query.filter(*expressions)
 		return self
 
+	#2014-041
+	"""
 	def add_text_search(self, entity_type, text):
 		self.query = api_scratch.text_search(self, entity_type, text)
 		return self
+	"""
 
-
+# Removed 2016-03:
 ##	def add_project(self, project):
 ##		# GIGA REFACTOR
 ##		# Always add project to conditions, BUT preserve project argument!
@@ -296,18 +307,19 @@ class QuerySet(object):
 ##		self.query = self.query.filter(clause)
 ##		return self
 
-
+	# disabled 2017-04
+	"""
 	def include_ids(self, ids):
-		"""
+		'''
 		List of ids for entities that MUST be loaded, regardless of what other
 		entities are returned by the query. This is set by grid.reload(), but
-		not sure it's in use"""
+		not sure it's in use'''
 		raise RuntimeError('include_ids')
 ##		self.args['include_ids'].append(ids)
 ##		query_ids = self.table.query().filter(self.table.id.in_(ids))
 ##		self.query = self.query.union(query_ids)
 ##		return self.query
-
+	"""
 
 	def add_linked(self, linked, goddamn_linked_task_hack=False):
 		if linked and linked.get('Task'):
@@ -342,6 +354,9 @@ class QuerySet(object):
 	                                 .group_by(self.table.id)
 		return self.query
 
+	# Disabled 2017-04
+	# Latest edit 2015-03
+	"""
 	def __add_joins(self, joins):
 		raise RuntimeError('__add_joins')
 		#print('deprecating Query.add_joins()') # BREAKPOINT! 2015-04-27
@@ -378,8 +393,10 @@ class QuerySet(object):
 				raise ArgumentError('only ints for one to many queries')
 			self.query = self.query.filter(attr.in_(value))
 		#q = Take.query(Take, Shot).join(Take.shots).filter(Shot.id.in_([19011]))
-
-
+	"""
+	# Disabled 2017-04
+	# Latest edit 2015-03
+	"""
 	def __add_joins2(self, joins):
 		raise RuntimeError('__add_joins2')
 		if '>' in joins[0][0]:
@@ -403,6 +420,8 @@ class QuerySet(object):
 			#self.join([attr], [other_attr.in_(value)])
 		else:
 			raise Exception('join fail haha')
+	"""
+# disabled 2015-04
 ##			# one to many
 ##			attr = joins[0][0].split('.')[0]
 ##			attr = getattr(self.table, attr)
@@ -417,7 +436,8 @@ class QuerySet(object):
 ##			self.query = self.query.filter(attr.in_(value))
 ##		#q = Take.query(Take, Shot).join(Take.shots).filter(Shot.id.in_([19011]))
 
-
+	# Last edit 2016-06
+	"""
 	def _defer_hack(self, entity_type, project, query_name):
 		# UNDEFER HACK 2016-03-14
 		# simply add deferred columns here as needed. This will be made config'able
@@ -440,7 +460,7 @@ class QuerySet(object):
 			undefer = 'cut_data'
 
 		return defer, undefer
-
+	"""
 	def print_query(self, pretty=True, separator=''):
 		if isinstance(pretty, basestring) or isinstance(separator, bool):
 			raise TypeError('separator argument goes last')
@@ -471,6 +491,9 @@ class QuerySet(object):
 			__RAW_QUERYSTR = self.format_query()
 			raise type(err), err, sys.exc_info()[2]
 
+	# disabled 2017-04
+	# last edit 2014-04
+	"""
 	def extract(self):
 		raise RuntimeError('')
 		result = []
@@ -489,7 +512,7 @@ class QuerySet(object):
 			result = self.result()
 			result = [row.extract() for row in result]
 		return result
-
+	"""
 	def add_filter(self, *args):
 		if '"User".' not in str(args[0]): # 898989871
 			qshot.RAISE_HELL('add_filter')
@@ -613,6 +636,7 @@ COLUMNS = {
     'Version.movie_path':   m.Version.movie_path,
 }
 
+# 2016-08
 ##if __name__=='__main__':
 ##	# seriously, does this make any difference at all
 ##	# it must have done, since I've obviously struggled with it
