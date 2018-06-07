@@ -17,16 +17,6 @@ class StatusDelegate(qgrid_delegates.BaseDelegate):
 		x, y, w, h  = r.x(), r.y(), r.width(), r.height()
 
 		DRAW_CENTERED = True
-		##if colConfigX.cellProgressBar:
-		##	colConfigX.cellProgressBar
-	##
-		### todo; Statuses on  Solan1 takes
-		##if QCONFIG.NEW_STYLE_STATUSES\
-		##   and cellDataX['display'] \
-		##   and colConfigX.cellProgressBar\
-		##   and cellDataX['cellDataX'].code not in ('rej', 'omt','hld'):
-		##	draw_progress_bar(painter, cell, x, y+16, w, 2)
-
 		painter.setPen(self.cachedColors('fontColor'))
 
 		if cellDataX['pixmap']:

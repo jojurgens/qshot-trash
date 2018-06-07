@@ -399,14 +399,6 @@ def StatusDelegate__paint(self, painter, option, index):
 
 	DRAW_CENTERED = True
 
-	# todo; Statuses on  Solan1 takes
-	if QCONFIG.NEW_STYLE_STATUSES\
-	   and cell.value \
-	   and self.columnSingle.progressBar\
-	   and not isinstance(cell.value, basestring)\
-	   and cell.value.code not in ('rej', 'omt','hld'):
-		draw_progress_bar(painter, cell, x, y+16, w, 2)
-
 	painter.setPen(self.cachedColors('fontColor'))
 
 	if cell['pixmap']:

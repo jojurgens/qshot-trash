@@ -329,17 +329,6 @@ if 1:
 
 			ctx = QtGui.QAbstractTextDocumentLayout.PaintContext()
 			doc.documentLayout().draw(painter, ctx)
-# Some progressBar attempt (status stripe below thumbnail)
-##		"""if index:
-##				if VIEW_TYPE=='boxView' \
-##				   and rowDataX.get('entity_type') == 'Shot'\
-##				   and QCONFIG.NEW_STYLE_STATUSES:
-##					if qshot.scratch.RELOAD_CURRENTSTEP_PAINT:
-##						reload(qshot.scratch) # ok
-##					qshot.scratch.draw_progress_bar(painter,
-##													itemX.get('status'),
-##													66,
-##													x, y, w, -1, RECT)"""
 
 		if TNEW:
 			do_timing_stuff('_paintFilmStrip-E', T['_paintFilmStrip-E'])
