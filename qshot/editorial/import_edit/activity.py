@@ -115,7 +115,7 @@ class SaveActivities(object):
 
 	def _create_shot_activity(self, shotname):
 		changes = self.changes[shotname]
-		LOG.debug('Save activity for %s' % shotname)
+		LOG.nag('Save activity for %s' % shotname)
 		if len(changes) > 1:
 			data = {
 		        'sequence_activity': self.sequence_activity.id,

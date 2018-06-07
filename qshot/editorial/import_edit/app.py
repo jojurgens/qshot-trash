@@ -126,8 +126,7 @@ class Importer(object):
 		self.result = None
 		self.shots = {}
 		self.fps = fps
-		#self.args = {'enforce_start_on_zero': enforce_start_on_zero,
-		#             'fps': fps}
+		#self.args = {'enforce_start_on_zero': enforce_start_on_zero, 'fps': fps}
 
 	def execute(self,
 		        overwrite_data = True,
@@ -147,6 +146,7 @@ class Importer(object):
 
 		self.project, self.sequence, self.shots = self._get_database_records(auto_create=True)
 		if not self.dry_run: # ehhh?
+			self._log.nag("Set Sequence.audio='%s'" % self._paths.audio)
 			self.sequence.audio = self._paths.audio
 
 		if self.shots:
@@ -162,7 +162,7 @@ class Importer(object):
 			# FixMe: Have some `update_only` argument or whatev
 			self._set_shotnames(self.cuts) # todo: set cut.ORPHAN
 			if any(['{}' in x.CODE for x in self.cuts]):
-				#if any(['{}' in x.CODE for x in self.cuts]):
+
 				raise Exception('skdjskdksjd')
 		else:
 			# Attempt to figure out which shot corresponds with which cut.
@@ -415,7 +415,7 @@ def create_version(app, project, sequence, shot, cut, paths, dry_run, changes, e
 
 	filetype = Path(paths['movie']).ext
 	version_args = dict(code          = version_code,
-		                name          = 'animatic2', # knerten4 hack - or maybe always source movie
+		                name          = 'animatic3.5',
 		                source_in     = cut.edit_in.frame,
 		                source_out    = cut.edit_out.frame-1,
 		                length        = cut.edit_length,
@@ -427,7 +427,7 @@ def create_version(app, project, sequence, shot, cut, paths, dry_run, changes, e
 	                    project       = project,
 	                    sequence      = sequence,
 	                    shot          = shot,
-	                    layer         = edit_name,
+	                    layer         = 'main',
 	                    oldest        = paths['movie_date'],
 	                    newest        = paths['movie_date'],
 	                    master        = True,
@@ -450,7 +450,7 @@ def create_version(app, project, sequence, shot, cut, paths, dry_run, changes, e
 	return version
 
 
-def create_thumbnails(shots, overwrite=False):
+def create_thumbnails(shots, overwrite=False, dry_run=False):
 	#if USE_MOVIE:
 	#	raise Exception('using movie, bitch')
 	tm_total = time.time()
@@ -459,7 +459,8 @@ def create_thumbnails(shots, overwrite=False):
 		for v in s.versions:
 			if not v._thumbnail or overwrite:
 				tm = time.time()
-				qshot.thumbnail_party.create_filmstrip(v)
+				if not dry_run:
+					qshot.thumbnail_party.create_filmstrip(v)
 				LOG.debug('Created %s thumbnails in %s sec (%i of %i)'
 			         % (s.code, round(time.time()-tm, 1),
 			            i+1, len(shots)))
@@ -481,7 +482,8 @@ class ImportEdlApp(object):
 		         path_movie = '',
 		         path_edl = '',
 		         enforce_start_on_zero = True,
-	             visitors = None):
+	             visitors = None,
+	             dry_run = False):
 		#super(ImportEdlApp, self).__init__(project=project)
 		LOG.notice('ImportEdlApp')
 
@@ -494,13 +496,15 @@ class ImportEdlApp(object):
 		else:
 			self.visitors = visitors
 		isinstance(self.visitors, Visitors)
-		self.dry_run = False
+		self.dry_run = dry_run
 		self.args['path_overrides'] = {'movie': path_movie,
 				                       'edl': path_edl,
 				                       'audio': path_audio}
 
-		self.paths = self.get_editpaths()
-		self._logfile = (Path(self.paths.edl).parent / 'logs/' + self.paths.edl.stem+'.log').append_date(now=True)
+		self.paths = self._get_editpaths()
+		dry_run_folder = 'dry_run/' if dry_run else ''
+		self._logfile = Path(Path(self.paths.edl).parent, 'logs/'+dry_run_folder,
+		                     self.paths.edl.stem+'.log').append_date(now=True)
 		self._logfile.parent.mkdir()
 
 		LOG.nag('Writing log to %s' % self._logfile)
@@ -511,13 +515,12 @@ class ImportEdlApp(object):
 			LOG.nag(('{}: {}').format(k, self.paths[k]))
 
 		self.cuts = self.read_edl(fps, enforce_start_on_zero)
-		self.importer = None
-		self._create_thumbnails = create_thumbnails
+		self.importer = self._get_importer()
 
 		from preview import Html # avoid circular import
 		self.html = Html(self)
 
-	def get_importer(self, **kwargs):
+	def _get_importer(self, **kwargs):
 		"""Init the ``Importer``. Override this method to use a custom version."""
 		LOG.debug('')
 		args = dict(app=self,
@@ -536,7 +539,7 @@ class ImportEdlApp(object):
 		            visitors = self.visitors)
 		args.update(kwargs)
 		importer = Importer(**args)
-		isinstance(self.importer, Importer)
+		isinstance(importer, Importer)
 		return importer
 
 	def import_sequence(self,
@@ -544,23 +547,23 @@ class ImportEdlApp(object):
 		                auto_name_shots=True,
 		                create_thumbnails=True,
 	                    export_audio=True):
-		if not self.importer:
-			self.importer = self.get_importer()
 		LOG.debug('import_sequence with %s' % self.importer)
 		self.importer.execute(overwrite_data=overwrite_data,
 				              auto_name_shots=auto_name_shots,
 				              dry_run=self.dry_run)
 
-		self.save_activity()
+		if self.importer.shots_new: # or updated
+			self.save_activity()
 		if create_thumbnails:
-			self._create_thumbnails(self.importer.shots_all)
+			self.create_thumbnails()
 
 		if export_audio:
-			import export_audio
-			aud = export_audio.ExportAudio(self, self.importer.project,
-						                   self.importer.sequence,
-			                               self.importer.shots_all)
-			aud.execute(dry_run=self.dry_run)
+			self.export_audio()
+			##import export_audio
+			##aud = export_audio.ExportAudio(self, self.importer.project,
+			##			                   self.importer.sequence,
+			##                               self.importer.shots_all)
+			##aud.execute(dry_run=self.dry_run)
 
 		return self.importer
 
@@ -590,11 +593,11 @@ class ImportEdlApp(object):
 		    dry_run     = imp.dry_run
 		)
 
-	def get_editpaths(self):
+	def _get_editpaths(self):
 		"""Init ``EditPaths``. Override ``self._EditPaths`` to use a custom  ``EditPaths`` class."""
 		EditPaths.__init__ # IDE navigation helper
 		cls = self._EditPaths
-		LOG.debug('Get_editpaths with %s' % cls)
+		LOG.debug('_get_editpaths with %s' % cls)
 		paths = cls(self.project, self.sequence,
 		            import_dir = self.args['import_dir'],
 		            edit_name = self.args['edit_name'],
@@ -623,51 +626,56 @@ class ImportEdlApp(object):
 		self._changelist = preview.ChangeList(self, self.importer)
 		return self._changelist
 
-	def create_thumbnails(self, overwrite=False):
-		if not self.importer:
-			self.importer = self.get_importer()
-		if not self.importer.shots_all:
-			if not self.importer.shots:
-				self.importer._get_database_records()
-			self.importer.shots_all = sorted(self.importer.shots.values(), key=lambda s: s.code) # hack
-		self.importer.create_thumbnails(overwrite=overwrite)
+##	def create_thumbnails(self, overwrite=False):
+##		if not self.importer:
+##			self.importer = self._get_importer()
+##		if not self.importer.shots_all:
+##			if not self.importer.shots:
+##				self.importer._get_database_records()
+##			self.importer.shots_all = sorted(self.importer.shots.values(), key=lambda s: s.code) # hack
+##		self.importer.create_thumbnails(overwrite=overwrite)
 
 	def export_audio(self, execute=True, overwrite=False, skip_existing=True, **kwargs):
 		# (self, app, project, sequence, shots, import_dir, edit_name=False,
 		#        path_movie='', path_audio='', path_edl='', version = None):
-		import export_audio
-		if not self.importer:
-			self.importer = self.get_importer()
-		if not self.importer.shots:
-			self.importer._get_database_records()
+		from export_audio import ExportAudio
+		##if not self.importer:
+		##	self.importer = self._get_importer()
+		##if not self.importer.shots:
+		##	self.importer._get_database_records()
 		shots = sorted(self.importer.shots.values(), key=lambda s: s['code'])
-		if not shots:
-			warnings.warn('No shots found. Cannot create audio')
-			self._log.warn('No shots found. Cannot create audio')
-			return
+		#if not shots:
+		#	warnings.warn('No shots found. Cannot create audio')
+		#	self._log.warn('No shots found. Cannot create audio')
+		#	return
 		args = dict(project = self.importer.project,
 				    sequence = self.importer.sequence,
-		            shots = sorted(self.importer.shots.values(), key=lambda s: s['code']),
+		            #shots = sorted(self.importer.shots.values(), key=lambda s: s['code']),
+		            shots = sorted(self.importer.shots_all, key=lambda s: s['code']),
 				    paths = self.paths,
-				    #import_dir = self.args['import_dir'],
-				    edit_name = self.args['edit_name'],
-		            #path_movie = self.paths.movie,
-		            #path_audio = self.paths.audio,
-		            #path_edl = self.paths.edl,
-
-		            version = None)
+				    ##import_dir = self.args['import_dir'],
+				    ##custom_edit_name = self.args['edit_name'],
+		            ##path_movie = self.paths.movie,
+		            ##path_audio = self.paths.audio,
+		            ##path_edl = self.paths.edl,
+		            ##version = None)
+		            )
 		args.update(kwargs)
 		self.audio_exporter = ExportAudio(self, **args)
 		if execute:
-			self.audio_exporter.execute(overwrite=overwrite,
-			                            skip_existing=skip_existing)
+			self.audio_exporter.execute(overwrite = overwrite,
+			                            skip_existing = skip_existing,
+			                            dry_run = self.dry_run)
 		return self.audio_exporter
 
 	def create_version(self, *args, **kwargs):
 		return create_version(self, *args, **kwargs)
 
-	def set_shot_data(self, cut, shot, dry_run=None): # plugin/hook
-		# set_shot_data() is located on App, not Importer. Kind'a stupid, but it
+	def create_thumbnails(self, overwrite=False):
+		create_thumbnails(self.importer.shots_all, dry_run=self.dry_run, overwrite=overwrite)
+
+	def _set_shotdata(self, cut, shot, dry_run=None): # plugin/hook
+		# _set_shotdata() is located on App, not Importer. Kind'a stupid, but it
 		# makes overriding the method easier. We should probably move it back to
 		# Importer class, or have a separate data setter class. Also,
 		# _apply_cutdata_to_shot is still on Importer, so theres no rhyme or
@@ -684,10 +692,15 @@ class ImportEdlApp(object):
 
 	def preview(self):
 		from preview import _ChangePreview # avoid circular import
-		imp = self.importer or self.get_importer()
+		imp = self.importer or self._get_importer()
 		project, sequence, shots = imp._get_database_records(auto_create=False, print_=False)
 		self._changepreview = _ChangePreview(self, imp, project, sequence, shots)
 		return self._changepreview
+
+	def pickle(self):
+		pickl = Path(self._logfile.replace('.log', '.pickle'))
+		pickl.write(self, pickle=True)
+		pickl2 = pickl.read(pickle=True)
 
 class Visitors(object):
 	"""https://en.wikipedia.org/wiki/Visitor_pattern"""

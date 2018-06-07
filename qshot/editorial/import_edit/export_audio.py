@@ -7,8 +7,7 @@ LOG = loggers.getLogger(loggers.getLogName(__file__))
 
 
 class ExportAudio(object):
-	def __init__(self, app, project=None, sequence=None, shots=None, custom_edit_name=False,
-	             paths = None, version = None):
+	def __init__(self, app, project=None, sequence=None, shots=None, paths=None):
 		self.app = app
 		self.paths = paths or app.paths
 
@@ -50,33 +49,34 @@ class ExportAudio(object):
 			return repr(self)
 		return self._AudioExportResult(self.result)._repr_html_()
 
-
 	def preview(self):
 		result = self.execute(skip_existing=True, overwrite=False,
 				              dry_run=True, verbosity=0)
 		self.result = []
 		return result
 
-
 	def execute(self, skip_existing=True, overwrite=False, dry_run=False, verbosity=1, save_db=True):
 		self.result = []
+		fps = self.project.fps or qshot.constants.FPS_DEFAULT
 		for s in self.shots: # s= se
-			args = {'audio_seq':     self.paths.audio,
-					'audio_shot':    self.paths.audio_output.replace('SHOTNAME', s.code),
-					'shot_start':    s.edit_in,
-					'shot_end':      s.edit_out+1,
-					#'length_audio':  s.cut_duration,
-					'fps':           self.project.fps,
-					'audio_offset':float(s.edit_in) / self.project.fps * -1,
-					'overwrite':     overwrite,
-					'skip_existing': skip_existing,
-					'dry_run':       dry_run}
+			args = {
+			    'audio_seq':     self.paths.audio,
+			    'audio_shot':    self.paths.audio_output.replace('SHOTNAME', s.code),
+			    'shot_start':    s.edit_in,
+			    'shot_end':      s.edit_out+1,
+			    #'length_audio':  s.cut_duration,
+			    'fps':           fps,
+			    'audio_offset':  (float(s.edit_in) / fps * -1) if s.edit_in else 0,
+			    'overwrite':     overwrite,
+			    'skip_existing': skip_existing,
+			    'dry_run':       dry_run
+			}
 
 			##if verbosity==1:
 			LOG.info("Export audio for %s to '%s'" % (s.code, args['audio_shot']))
 			LOG.debug('    Source: %s' % args['audio_seq'])
-			LOG.debug('    "{audio_shot}" - {shot_start}-{shot_end}'.format(**args))
-			LOG.debug('    length: %s - audio_offset: %s' % (s.cut_duration, args['audio_offset']))
+			LOG.debug('    Dest: "{audio_shot}", {shot_start}-{shot_end}'.format(**args))
+			LOG.debug('    Length: %s, Audio offset: %s' % (s.cut_duration, args['audio_offset']))
 			##elif verbosity==2:
 			##	LOG.info(('EXPORTING "{audio_shot}" - {shot_start}-{shot_end}'
 			##	          ' (length: {length} - audio_offset: {audio_offset}').format(length=s.cut_durationm **args))

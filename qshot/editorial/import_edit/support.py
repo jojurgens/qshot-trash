@@ -42,7 +42,7 @@ def _update_attr(entity, key, value, dry_run=False, changes=None):
 			if isinstance(old_value, long):
 				old_value = int(old_value)
 			changes[key] = (old_value, value)
-		LOG.nag2('    Set %s.%s = %s > %s' % (entity.code, key, old_value, value), spaces=4)
+		#LOG.nag2('    Set %s.%s = %s > %s' % (entity.code, key, old_value, value), spaces=4)
 		return True
 	return False
 
