@@ -303,34 +303,32 @@ class Importer(object):
 		code = cut.CODE # The shotname
 		shot = self.shots.get(code)
 		self.changes.setdefault(code, {'edl': self.paths['edl'],
-				                       'edl_text': '\n'.join(cut.lines)})
+				                       'edl_text': '\n'.join(cut.lines),
+		                               'data': {}})
 		if shot:
 			self._log.nag(code + ' - updating existing shot')
 			self.changes[code]['create_shot'] = False
-			# `set_shot_data()` is located on App, not Importer. Kind'a stupid, but it
-			# makes overriding the method easier. We should probably move it back to
-			# Importer class, or have a separate data setter class. Also,
-			# _apply_cutdata_to_shot is still on Importer, so there's no rhyme or
-			# reason to this at all
-			changes = self.app.set_shot_data(cut, shot, self.dry_run)
-			self.changes[code].update(changes)
+			changes = self.visitors.set_shotdata(self.app, cut, shot)
+			if not changes:
+				self._log.nag(code + ' - no changes')
+			self.changes[code]['data'].update(changes)
 		else:
 			self.changes[code]['create_shot'] = True
 			shot = Shot()
 			self._log.info('CREATE SHOT %s' % code)
-			# Don't set values directly on entity. Instead, have the app do it,
-			# so we have one easy place to override stuff when subclassing the app
-			self.app.set_shot_data(cut, shot)
+			changes = self.visitors.set_shotdata(self.app, cut, shot)
+			self.changes[code]['data'].update(changes)
 
 			if not self.dry_run:
-				shot.add_to_session()
+				LOG.nag2('Add shot to session: %s' % shot)
+				_add_to_session(shot)
 			self.shots_new.append(shot)
 ##			#msg = ('<font color=blue>  Create <b>%s</b> (%s frames)</font><br>' % (shot.code, shot.cut_duration))
 			self._log.nag('Created shot %s' % shot)
 
 		if not shot.id or overwrite_data:
 			changes = self._apply_cutdata_to_shot(shot, cut)
-			self.changes[code].update(changes)
+			self.changes[code]['data'].update(changes)
 
 		if not shot.description and not self.dry_run:
 			# Temp fix to make life easier - perhaps we should add this to
@@ -344,9 +342,9 @@ class Importer(object):
 		self.shots_all.append(shot)
 		return shot
 
-
 	def _apply_cutdata_to_shot(self, shot, cut):
 		# not sure if cut_in/out should be same
+		# todo: Move to visitor method
 		if self._projectname=='knerten4': # move to override class
 			change_values = {
 				'cut_in':   cut.source_in.frame,
@@ -366,7 +364,8 @@ class Importer(object):
 		self._log.nag('Apply cut data: %s' % ', '.join(
 		    ['%s=%s' % (k,change_values[k]) for k in sorted(change_values.keys())]))
 		for key, new_value in change_values.items():
-			_update_attr(shot, key, new_value, self.dry_run, changes)
+			self.visitors.set_attr(self.app, shot, key, new_value,
+			                       self.dry_run, changes)
 ##			old_value = getattr(shot, k)
 ##			if old_value != new_value:
 ##				changed[k] = [old_value, new_value]
@@ -414,7 +413,7 @@ def create_version(app, project, sequence, shot, cut, paths, dry_run, changes, e
 	#assert all([isinstance(x, types.ClassType) for x in (cut, paths, visitors)])
 
 	movie = Path(paths['movie'])
-	version_code = visitors.version_name(app, app.importer, sequence, shot, movie) # oh god, what a mess
+	version_code = visitors.version_name(app, sequence, shot, movie) # oh god, what a mess
 	#version_code.replace('_v001','') # why remove v001?
 	#version_code = '%s_%s' % (shot['code'], movie.stem[7:]) # goddamn hack whore
 	version = None
@@ -507,6 +506,7 @@ class ImportEdlApp(object):
 			self.visitors = Visitors()
 		else:
 			self.visitors = visitors
+		isinstance(self.visitors, Visitors)
 		self.dry_run = False
 		self.args['path_overrides'] = {'movie': path_movie,
 				                       'edl': path_edl,
@@ -593,7 +593,8 @@ class ImportEdlApp(object):
 		            edit_name = self.args['edit_name'],
 		            version_number = self.args['version_number'],
 		            path_overrides = self.args['path_overrides'])
-		return paths
+		paths2 = self.visitors.process_paths(self, paths)
+		return paths2
 
 	def read_edl(self, fps, enforce_start_on_zero, cut_range=None):
 		LOG.debug('read_edl with %s' % edl.EditList)
@@ -607,7 +608,8 @@ class ImportEdlApp(object):
 			print ('Cannot continue when edl starts on another number than 0.'
 				   '\nInstance `ImportEdlApp` with `enforce_start_on_zero` to avoid this error')
 			raise Exception('The sequence starts on %i, not 0' % cuts[0].edit_in.frame)
-		return cuts
+		cuts2 = self.visitors.process_cutlist(self, cuts)
+		return cuts2
 
 	def changelist(self, *args, **kwargs):
 		from preview import ChangeList # avoid circular import
@@ -680,15 +682,50 @@ class ImportEdlApp(object):
 		self._changepreview = _ChangePreview(self, imp, project, sequence, shots)
 		return self._changepreview
 
-
 class Visitors(object):
 	"""https://en.wikipedia.org/wiki/Visitor_pattern"""
-	def version_name(self, app, importer, seq, shot, movie):
+	def process_paths(self, app, paths):
+		"""
+		Apply custom path overrides here if you don't want to override
+		actual ``EditPaths`` class."""
+		return paths
+
+	def process_cutlist(self, app, cuts):
+		"""
+		Apply custom cut (edl list) overrides here if you don't want to override
+		actual ``CutList`` class."""
+		return cuts
+
+	def version_name(self, app, seq, shot, movie):
 		name = '%s-%s-v%03d' % (shot['code'], app.args['edit_name'], app.args['version_number'])
-		LOG.nag('Version name: '+name)
+		LOG.nag2('Version name: '+name)
 		return name
 
-	def get_shotname_from_cut(self, app, importer, cut, seq, number):
+	def get_shotname_from_cut(self, app, cut, seq, number):
 		name = '{seq.code}_s{number:03d}.0'.format(**locals())
-		LOG.nag('Shot name: '+name)
+		LOG.nag2('Shot name: '+name)
 		return name
+
+	def set_attr(self, app, entity, key, value, dry_run=False, changes=None):
+		return support._update_attr(entity, key, value, dry_run, changes)
+
+	def set_shotdata(self, app, cut, shot, dry_run=False):
+		changes = {}
+		importer = app.importer
+		support._update_attr(shot, 'code', cut.CODE, dry_run, changes)
+		support._update_attr(shot, 'project', importer.project, dry_run, changes)
+		support._update_attr(shot, 'sequence', importer.sequence, dry_run, changes)
+		#_update_attr(shot, 'status', 'rdy', changes)
+		return changes
+
+
+def _add_to_session(record):
+	# Make this easier to locate/set breakpoint
+	record.add_to_session()
+
+def _commit():
+	# Make this easier to locate/set breakpoint
+	session = Project.session
+	LOG.debug('%i dirty records' % len(session.dirty))
+	LOG.debug('%i new records' % len(session.new))
+	Project.commit()
