@@ -7,25 +7,32 @@ LOG = loggers.getLogger(loggers.getLogName(__file__))
 
 
 class ExportAudio(object):
-	def __init__(self, app, project, sequence, shots, custom_edit_name=False,
+	def __init__(self, app, project=None, sequence=None, shots=None, custom_edit_name=False,
 	             paths = None, version = None):
 		self.app = app
-		self.paths = paths
+		self.paths = paths or app.paths
 
 		from app import ImportEdlApp
 		isinstance(app, ImportEdlApp)
 
 		self.result = None
-		if isinstance(project, basestring):
-			self.project = Project.find_one(Project.code==project)
+		assert isinstance(project, Project)
+		assert isinstance(sequence, Sequence)
+		assert isinstance(shots[0], Shot)
+		self.project, self.sequence, self.shots = project, sequence, shots
+##		if isinstance(project, basestring):
+##			self.project = Project.find_one(Project.code==project)
+##
+##			self.sequence = Sequence.find_one(Sequence.project==self.project,
+##						                      Sequence.code==sequence)
+##
+##			self.shots = Shot.find(Shot.sequence==self.sequence)
+##			#self.shots = dict((s.code,s) for s in self.shots)
+##		elif all([project, sequence, shots]):
+##			self.project, self.sequence, self.shots = project, sequence, shots
+##		else:
+##			self.project, self.sequence, self.shots = app.importer.project, app.importer.sequence, app.importer.shots_all
 
-			self.sequence = Sequence.find_one(Sequence.project==self.project,
-						                      Sequence.code==sequence)
-
-			self.shots = Shot.find(Shot.sequence==self.sequence)
-			#self.shots = dict((s.code,s) for s in self.shots)
-		else:
-			self.project, self.sequence, self.shots = project, sequence, shots
 
 ##		self.import_dir = import_dir
 ##
@@ -65,15 +72,15 @@ class ExportAudio(object):
 					'skip_existing': skip_existing,
 					'dry_run':       dry_run}
 
-			if verbosity==1:
-				LOG.info(('Export {shotname}'
-				      '\n  "{audio_shot}" - {shot_start}-{shot_end}'
-				      '\n  length: {length} - audio_offset: {audio_offset}'
-					  ).format(length=s.cut_duration, shotname=s.code, **args))
-			elif verbosity==2:
-				LOG.info(('EXPORTING "{audio_shot}" - {shot_start}-{shot_end}'
-				          ' (length: {length} - audio_offset: {audio_offset}').format(length=s.cut_durationm **args))
-				args['print_'] = True
+			##if verbosity==1:
+			LOG.info("Export audio for %s to '%s'" % (s.code, args['audio_shot']))
+			LOG.debug('    Source: %s' % args['audio_seq'])
+			LOG.debug('    "{audio_shot}" - {shot_start}-{shot_end}'.format(**args))
+			LOG.debug('    length: %s - audio_offset: %s' % (s.cut_duration, args['audio_offset']))
+			##elif verbosity==2:
+			##	LOG.info(('EXPORTING "{audio_shot}" - {shot_start}-{shot_end}'
+			##	          ' (length: {length} - audio_offset: {audio_offset}').format(length=s.cut_durationm **args))
+			##	args['print_'] = True
 
 			export_result = self.export_shot(**args)
 
@@ -92,7 +99,7 @@ class ExportAudio(object):
 	def export_shot(self, audio_seq='', audio_shot='',
 		            shot_start=None, shot_end=None, audio_offset=None, fps=None,
 		            skip_existing=True, overwrite=False,
-		            callback=None, dry_run=False, logger=None):
+		            callback=None, dry_run=False):
 		args = locals().copy(); del(args['self'])
 		return export_audio.export_shot_audio(**args)
 

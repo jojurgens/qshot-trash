@@ -194,18 +194,6 @@ class Importer(object):
 		for c in self.changes.values():
 			c['version']['id'] = c['version'].pop('record').id
 
-		# Save an Activity record to db, and pickle files.
-##		# The ``result`` object can be html-printed in IPython
-##		if not self.dry_run:
-##			self.result = self.app.get_changelist(self, dry_run = self.dry_run,
-##			                                      shots_before = self._shots_before_changes_applied)
-##			self.result.save_activity()
-##			self.result.save_pickle()
-
-
-		if not dry_run and create_thumbnails:
-			self.create_thumbnails()
-
 	def _get_database_records(self, auto_create=False, print_=True):
 		# FixMe: Importer shouldn't really do this. Perhaps create placeholder shot entries
 		if not self.sequence: #self.app.api.find_one('Project', code=self._projectname)
@@ -383,22 +371,6 @@ class Importer(object):
 		return changes
 
 
-	def create_thumbnails(self, overwrite=False):
-		#if USE_MOVIE:
-		#	raise Exception('using movie, bitch')
-		tm_total = time.time()
-		import qshot.thumbnail_party as filmstrip
-		for i, s in enumerate(self.shots_all): # new shots, changed shots?
-			for v in s.versions:
-				if not v._thumbnail or overwrite:
-					tm = time.time()
-					qshot.thumbnail_party.create_filmstrip(v)
-					self._log.debug('Created %s thumbnails in %s sec (%i of %i)'
-						 % (s.code, round(time.time()-tm, 1),
-							i+1, len(self.shots_all)))
-		self._log.info('Created all thumbnails in %s sec' % round(time.time() - tm_total, 1))
-
-
 ##assert f2t(900130, 25) == '10:00:05:05'
 ##EDL_START = 900130
 ##movie_start = t2f('09:59:55:00', 25)
@@ -478,6 +450,21 @@ def create_version(app, project, sequence, shot, cut, paths, dry_run, changes, e
 	return version
 
 
+def create_thumbnails(shots, overwrite=False):
+	#if USE_MOVIE:
+	#	raise Exception('using movie, bitch')
+	tm_total = time.time()
+	import qshot.thumbnail_party as filmstrip
+	for i, s in enumerate(shots): # new shots, changed shots?
+		for v in s.versions:
+			if not v._thumbnail or overwrite:
+				tm = time.time()
+				qshot.thumbnail_party.create_filmstrip(v)
+				LOG.debug('Created %s thumbnails in %s sec (%i of %i)'
+			         % (s.code, round(time.time()-tm, 1),
+			            i+1, len(shots)))
+	LOG.info('Created all thumbnails in %s sec' % round(time.time() - tm_total, 1))
+
 # ------------------------------------------------------------------------------
 
 
@@ -525,6 +512,7 @@ class ImportEdlApp(object):
 
 		self.cuts = self.read_edl(fps, enforce_start_on_zero)
 		self.importer = None
+		self._create_thumbnails = create_thumbnails
 
 		from preview import Html # avoid circular import
 		self.html = Html(self)
@@ -554,20 +542,39 @@ class ImportEdlApp(object):
 	def import_sequence(self,
 		                overwrite_data=True,
 		                auto_name_shots=True,
-		                dry_run=None,
-		                create_thumbnails=True):
+		                create_thumbnails=True,
+	                    export_audio=True):
 		if not self.importer:
 			self.importer = self.get_importer()
 		LOG.debug('import_sequence with %s' % self.importer)
-		self.dry_run = dry_run
 		self.importer.execute(overwrite_data=overwrite_data,
 				              auto_name_shots=auto_name_shots,
-				              dry_run=dry_run,
-				              create_thumbnails=create_thumbnails)
+				              dry_run=self.dry_run)
+
+		self.save_activity()
+		if create_thumbnails:
+			self._create_thumbnails(self.importer.shots_all)
+
+		if export_audio:
+			import export_audio
+			aud = export_audio.ExportAudio(self, self.importer.project,
+						                   self.importer.sequence,
+			                               self.importer.shots_all)
+			aud.execute(dry_run=self.dry_run)
+
 		return self.importer
 
 	def save_activity(self):
 		# FixMe: Move this somewhere else - its own class or just a standalone function
+		# Save an Activity record to db, and pickle files.
+		# The ``result`` object can be html-printed in IPython
+		#if not self.dry_run:
+		changelist = self.changelist()
+		#self.result = self.app.get_changelist(self, dry_run = self.dry_run,
+	    #                                      shots_before = self.importer._shots_before_changes_applied)
+		#changelist.save_activity()
+		#changelist.save_pickle()
+
 		imp = self.importer
 		from activity import SaveActivities
 		LOG.debug('Save Activity with %s' % SaveActivities)
@@ -611,9 +618,9 @@ class ImportEdlApp(object):
 		cuts2 = self.visitors.process_cutlist(self, cuts)
 		return cuts2
 
-	def changelist(self, *args, **kwargs):
-		from preview import ChangeList # avoid circular import
-		self._changelist = ChangeList(self, self.importer, *args, **kwargs)
+	def changelist(self):
+		import preview
+		self._changelist = preview.ChangeList(self, self.importer)
 		return self._changelist
 
 	def create_thumbnails(self, overwrite=False):

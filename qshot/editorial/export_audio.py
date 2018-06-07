@@ -3,7 +3,7 @@ This is a refactor/upgrade of qshot.programs.dragon.export_audio. The
 dragon script has only been tested with stop motion - whereas this will
 hopefully work with everything.
 
-Export the audio from a SINGLE wav file to indivual shot files for ALL the shots in a movie.
+Export the audio from a SINGLE wav file to individual shot files for ALL the shots in a movie.
 
 """
 # ...
@@ -24,6 +24,8 @@ del(imp, startup, x)
 
 import subprocess
 from qshot import Path
+import qshot.loggers2 as loggers
+LOG = loggers.getLogger(loggers.getLogName(__file__))
 
 import qconfig.environment as env
 ffmpeg = env.getenv('ffmpeg') + '/bin/ffmpeg.exe'
@@ -45,8 +47,7 @@ def export_shot_audio(audio_seq    = '',
                       skip_existing= True,
                       overwrite    = False,
                       callback     = None,
-                      dry_run      = False,
-                      logger       = None):
+                      dry_run      = False):
 	"""
 	-------------   --------  -----------------------------------------------------------------------
     audio_seq       str       Source
@@ -64,8 +65,6 @@ def export_shot_audio(audio_seq    = '',
 	# Rv has a bug with extracting very short audio, so enforce minimum length
 	##if (shot_end-shot_start+1) < MINIMUM_AUDIO_LENGTH:
 	##	shot_end = MINIMUM_AUDIO_LENGTH
-	if not logger:
-		logger = lambda *x, **xx: x
 	ARGS = {'rvio':           RVIO,
             'fps':            fps,
 	        'audio_length':   shot_end - shot_start, # NOT +1!
@@ -86,7 +85,7 @@ def export_shot_audio(audio_seq    = '',
 	ARGS['rv_command'] = ('{rvio} [ "{movieproc}" 0-{audio_length} "{audio_seq}" '
 		                  '-ao {audio_offset} ] -fps {fps} -v -o "{audio_shot}"')\
 	                      .format(**ARGS)
-	logger('Rv Command: %s' % ARGS['rv_command'])
+	LOG.debug('Rv Command: %s' % ARGS['rv_command'])
 
 	if dry_run:
 		ARGS['result'] = True
@@ -96,14 +95,14 @@ def export_shot_audio(audio_seq    = '',
 
 	if audio_shot.exists(): # Skip if audio already exists and skip_existing is False (whats the point w the overwrite arg?)
 		if skip_existing:
-			logger('Audio exists; skip')
+			LOG.debug('Audio exists; skip')
 			return {'result': False, 'skip_existing': True}
 		elif not overwrite:
 ##			if callback:
 ##				return callback('Warning', 'Shot audio already exists: ' + Path(audio_shot).name)
 			raise OSError('Shot audio already exists: ' + audio_shot)
 		else:
-			logger('Audio exists; overwrite')
+			LOG.debug('Audio exists; overwrite')
 			ARGS['overwrite'] = True
 			ARGS['overwrite_previous_date'] = audio_shot.modified().datetime
 
@@ -113,7 +112,7 @@ def export_shot_audio(audio_seq    = '',
 		raise OSError('Sequence audio missing: ' + audio_seq)
 
 	if not audio_shot.parent.exists():
-		logger('Create output folder')
+		LOG.debug('Create output folder')
 		audio_shot.parent.mkdir()
 
 	# Run the Rvio command
@@ -122,11 +121,11 @@ def export_shot_audio(audio_seq    = '',
 	                      stderr=subprocess.STDOUT,
 	                      creationflags=0x08000000)
 	#print ARGS['rv_command']
-	ARGS['stdout'],ARGS['stderr'] = pr.communicate()
+	ARGS['stdout'], ARGS['stderr'] = pr.communicate()
 	#print ARGS['stdout'],ARGS['stderr']
 
 	if ARGS['stderr']:
-		logger('ERROR: %s' % ARGS['stderr'])
+		LOG.error(ARGS['stderr'])
 
 ##	if callback:
 ##		callback('Info', 'Exported ' + Path(audio_shot).name)

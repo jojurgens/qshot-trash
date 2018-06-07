@@ -39,7 +39,7 @@ class ChangeList(object):
 		return html
 
 
-	def save_pickle(self, f=''):
+	def __save_pickle(self, f=''):
 		if not f:
 			f = Path(r'C:\qvisten_pipeline\qshot-dev\qshot\editorial\savepoint\%s\%s_{0}.pcl'
 					 % (self.importer._projectname, self.importer._seqname))\
@@ -68,30 +68,8 @@ class ChangeList(object):
 			= picklefile_cutlist, picklefile_data, prettyprinted
 
 
-	def save_activity(self):
-		shot = self.importer.all_shots[0]
-		seq = self.importer.sequence
-		activity = Activity(("Imported sequence '%s' into project '%s'"
-				             % (seq.code, shot.projectname)),
-				            name          = 'Import Shots',
-				            project_id    = shot.project_id,
-				            projectname   = shot.projectname,
-				            entity_type   = 'Sequence',
-				            entity_code   = seq.code,
-				            entity_id     = seq.id,
-				            sequence_id   = seq.id,
-				            sequence_code = seq.code,
-				            text = ("Imported %i shots from %s"
-				                    % (len(self.data['shots_new']),
-				                       self.data['paths']['edl'])),
-				            data = self.data)
-		if not self.dry_run:
-			activity.add_to_session()
-			activity.commit()
-		self.activities = activity
-
-
 class _ChangePreview(sdict):
+	"""Preview changes that will be made in Jupyter (I think)"""
 	_repr_html_ = qshot._ipython.import_animatic__ImportSequence
 
 	def __init__(self, app, importer, project, sequence, shots):
