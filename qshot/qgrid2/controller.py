@@ -8,10 +8,8 @@ from qshot.qt.QtCore import Qt
 
 
 import qshot
-import qshot._compat as compat
 import qshot.config as _qsconfig
 import qshot._timing
-import qshot.loggers as loggers
 import config as _qgrid_config
 import view as _qgrid_view
 import view_manager as _view_manager

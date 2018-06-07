@@ -1,25 +1,12 @@
 __all__ = ['GroupItem', 'RootItem', 'TreeItem', 'TreeModel']
 
-"""
-The ``secret`` argument is just a hack that helps us quickly search for
-occurrences of a method call, and to make sure we don't have calls coming from
-places we don't know ahbout"""
-
-import time
-import datetime as dt
 import warnings
-
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.config as qsconfig
-import qshot.configg.gui as guiConfig
-import qshot.config_tasks as config_tasks
-from qshot.lib.helpers import str_plural
-from qshot.lib.dicts import sdict
 import qshot.qt.tank.debug as qtdb
 import qshot.loggers as loggers
-import qshot._timing as _timing
-
+import qshot._timing as _timing # disabled decorator
 import config as qgrid_config
 import data as qgrid_data
 

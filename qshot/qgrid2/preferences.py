@@ -1,9 +1,6 @@
+__all__ = ['GridPreferences']
 import time
-import warnings
-
 import qshot
-from qshot import config as CONFIG
-from qshot.gui import main_config as sdiksjdiwjisjdo9wjd
 from qshot.lib import helpers as h
 from qshot.qt import QtCore, QtGui
 

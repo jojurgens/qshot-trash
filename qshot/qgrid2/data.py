@@ -2,7 +2,6 @@
 __all__ = ['DisplayData', 'GroupingRow'] # not Row
 
 import time
-import warnings
 import qshot
 from qshot import sdict
 from qshot.qt import QtGui, QtCore, Qt

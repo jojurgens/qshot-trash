@@ -2,11 +2,9 @@
 __all__ = ['CheckBoxDelegate', 'ComboDelegate', 'CompleterDelegate', 'HtmlDelegate',
            'ImageDelegate', 'ProgressBarDelegate', 'SpinBoxDelegate', 'checkBoxRect']
 
-
 import time
 import warnings
 import pprint
-
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.QtGui import QPixmap

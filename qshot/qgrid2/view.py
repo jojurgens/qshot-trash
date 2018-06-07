@@ -6,32 +6,24 @@ http://doc.qt.io/qt-4.8/qtreeview-members.html
 __all__ = ['TreeView','ListView']
 
 import os, time
-import pprint
-tm = time.time()
-
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.QtGui import QTreeView
 import qshot.qt.delayedSignalProxy
 from qshot import Path
-from qshot import loggers
 
 import qshot.config as qshotConfig
 from qshot.lib.dicts import sdict
 import qshot.qt.darkscheme
 import qshot.qt.tank.debug as qtdb
-import qshot._shameful_hacks as shame
-import qshot._compat as compat
-import data as qg_data
 import menus
 import delegates
 from config import (SIGNALS, CLICK, DOUBLECLICK, DELEGATES,
                     CONTEXT_SIGNALS, THUMBNAIL_SIZES)
 import config as _qgrid_config
-from model import TreeModel
-import columns
-import methods
-import scratch
+import columns as _qgrid_columns
+import methods as _qgrid_methods
+import scratch as _qgrid_scratch
 
 import qshot.loggers2 as loggers2
 _LOGNAME = loggers2.getLogName(__file__)
@@ -93,7 +85,7 @@ class _GroupingMixin(object):
 		'''Span all top level entries (grouping rows).'''
 		self._log.debug('')
 		if qshotConfig.MULTI_GROUPING:
-			scratch.VIEW_spanAll(self)
+			_qgrid_scratch.VIEW_spanAll(self)
 		else:
 			row_count = self.model().rowCount(QtCore.QModelIndex())
 			for row in range(row_count):
@@ -1021,7 +1013,7 @@ class _ViewBase(_DragDropMixin):
 		        'rowData': rowDataX, 'cellData':cellDataX}
 
 	def getIndexes(self):
-		return methods.getViewIndexes(self)
+		return _qgrid_methods.getViewIndexes(self)
 
 	def getItems(self):
 		#_DEBUG('getItems() > [r.internalPointer() for r in self.getIndexes()]')
@@ -1703,7 +1695,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 
 	def columns(self):
 		columnList = self.CONTROLLER.COLUMNS
-		isinstance(columnList, columns.ColumnList)
+		isinstance(columnList, _qgrid_columns.ColumnList)
 		return columnList
 
 	def data(self):
@@ -1998,8 +1990,6 @@ class ListView(QtGui.QListView, _ViewBase):
 	def selectionChanged(self, deselected, selected):
 		super(ListView, self).selectionChanged(deselected, selected) # ha! 2015-06-04
 		self._selectionChanged(deselected, selected)
-
-
 
 # Various slots that exist on both views. Most of these are implemented on
 # _ViewBase or DragDrop_mixin, but we still have to override the actual slots

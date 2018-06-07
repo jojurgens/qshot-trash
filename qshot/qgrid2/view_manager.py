@@ -3,12 +3,8 @@ __all__ = ['ViewManager']
 import os, time
 import warnings
 from qshot.qt import QtGui, QtCore
-from qshot.qt.QtCore import QSettings, QObject
-from qshot.qt.QtGui import QMessageBox, QVBoxLayout, QListView
 import qshot.loggers
-import qshot.config as qsconfig
-import config as qgrid_config
-import view as qgrid_view
+import view as _qgrid_view
 import qshot.loggers as loggers
 
 _icons = os.path.dirname(__file__) + '/ui/icons/'
@@ -73,7 +69,7 @@ class ViewManager(object):
 		self.controller.MODEL.initialLoad = False
 		self.gridView._updateThumbnailSize()
 
-		self.boxView = qgrid_view.ListView(objectName2018=self._parentName2018+'/LstView', **args)
+		self.boxView = _qgrid_view.ListView(objectName2018=self._parentName2018+'/LstView', **args)
 		self.boxView.setModel(self.controller.MODEL)
 
 	def parent(self):
