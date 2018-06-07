@@ -300,7 +300,6 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 
 		self._setEditorAlignment()
 		self.parent().isEditing = True # must be included in all createEditor methods
-		print 'EDIT:',round(time.time()-tm, 3)
 		return self.eeditor
 
 	def _setEditorAlignment(self):

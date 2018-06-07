@@ -1,5 +1,3 @@
-import qshot.qgrid2.delegates.delegates_filmstrip_load
-
 __all__ = ['HtmlBoxDelegate', 'TRANSPARENT']
 import qshot
 from qshot.qt import QtGui, QtCore, Qt

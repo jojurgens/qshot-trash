@@ -48,20 +48,20 @@ LAZY_LOAD_VERSIONS = 100
 PRINT_SETTING_DATA = True # entity_grid, delegates, model
 
 TASK_LIMIT_BANG = False # reader_new
-QUICKFILTERS = False
-FLICKCHARM = False
+##QUICKFILTERS = False
+##FLICKCHARM = False
 
-ASSET_SUBTASKS = False
-TOTAL_THUMBNAIL_REFACTOR = 'qshot-dev' in __file__
-VERSION_PATHXX_SPLIT_ROOT = 'qshot-dev' in __file__
-THUMBNAILS_REFACTOR_2_5 = 'qshot-dev' in __file__
+##ASSET_SUBTASKS = False
+##TOTAL_THUMBNAIL_REFACTOR = 'qshot-dev' in __file__
+##VERSION_PATHXX_SPLIT_ROOT = 'qshot-dev' in __file__
+##THUMBNAILS_REFACTOR_2_5 = 'qshot-dev' in __file__
 VERSIONS_IN_SHOTLIST = True # shit, this was off all this time!
 MENU_SHOW_RV_COMMANDS = False
 MENU_TOP_LEVEL_SELECTION_ACTIONS = False
 MENU_SHOW_RV_ACTIONS = True
 
 # page emits page_selected
-CRASH_BANG_BOOM = _socket.gethostname().lower() in ('knut','stasjon70','stasjon75')
+##CRASH_BANG_BOOM = _socket.gethostname().lower() in ('knut','stasjon70','stasjon75')
 
 SHOW_GRID_FOCUS = False
 
@@ -77,7 +77,7 @@ DEMO = False
 GUI_DEBUG = False
 GUI_TIPS = IS_DEV
 
-LOCATE = False
+##LOCATE = False
 PRINT_TIMING = False
 
 
@@ -144,7 +144,7 @@ debug = {
 
     'load_time_total':     False,
     'show_layout_labels':  False,
-    'show_menu_labels':    LOCATE,
+    'show_menu_labels':    False,
 
     'print_unknown_callers': False,
     #'joinload_entities_with_notes': False, depr

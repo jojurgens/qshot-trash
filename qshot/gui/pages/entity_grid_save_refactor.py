@@ -102,7 +102,7 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 	            key = column,
 	            value = value,
 	            return_type='dict')
-	self._log.info('%s - Tell app to save stuff on %s/%s'
+	self._log.debug('%s - Tell app to save stuff on %s/%s'
 	                % (self._logName, entity_type, ids))
 	result = self.appGrid.api.set_column_value(**ARGS)
 

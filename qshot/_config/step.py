@@ -14,10 +14,8 @@ import qshot
 from qshot.lib.dicts import sdict, odict
 _ = sdict
 import qshot.icons2 as _qicons
-## import qshot._config as config - circular import
 import qshot.loggers as _loggers
 from qshot.configg.step_status_config import STEP_STATUS_CONFIG, CLEAN, VFX, get_step_icon
-NEW_STYLE_STATUSES = False
 
 class Step(str):
 	entity_type = 'Step'

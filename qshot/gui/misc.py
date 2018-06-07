@@ -954,16 +954,33 @@ view.selectionModel().clearSelection()
 view.selectRows(0)
 view.showColumn('description')
 
-columnOrder = view.getColumnOrder()
-col = view.columns().get('description')
-index = view.model().index(0, col.num)
-rect = view.visualRect(index)
-QTest.mouseDClick (view.viewport(), Qt.LeftButton, Qt.NoModifier, rect.center())
-QTest.keyClicks(view.focusWidget(), 'aaaa')
+
+def columnClick(view, name, rowNum, doubleClick=False):
+    from qshot.qt import QtGui, QtCore, Qt # scope issues with ScriptEditor
+    QTest = qshot.qt._import_qtest()
+    columnOrder = view.getColumnOrder()
+    col = view.columns().get(name) # name='description'
+    index = view.model().index(0, col.num)
+    rect = view.visualRect(index)
+    if doubleClick:
+        QTest.mouseDClick(view.viewport(), Qt.LeftButton, Qt.NoModifier, rect.center())
+        editor = view.delegates[col.code].eeditor
+    else:
+        QTest.mouseClick(view.viewport(), Qt.LeftButton, Qt.NoModifier, rect.center())
+        editor = None
+    return col, index, rect, editor
+
+# Double clikck and write into description cell
+col, index, rect, editor = columnClick(view, 'description', 0, True)
+import datetime as dt
+QTest.keyClicks(editor, str(dt.datetime.now()))
+QTest.keyPress(editor, Qt.Key_Enter)
+QTest.keyRelease(editor, Qt.Key_Enter)
 #QTest.keyClicks(view.focusWidget(), Qt.Key_Enter, Qt.NoModifier, 10)
 rect = view.visualRect(view.model().index(1, col.num))
 QTest.mouseClick (view.viewport(), Qt.LeftButton, Qt.NoModifier, rect.center())
 QtGui.QApplication.processEvents()
+
 """
 
 def runPageTest(window):

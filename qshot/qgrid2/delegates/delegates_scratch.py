@@ -1,4 +1,3 @@
-# -*- coding: utf-8-*-
 import qshot
 from qshot.qt import QtGui, QtCore
 import qshot.icons2 as qicons

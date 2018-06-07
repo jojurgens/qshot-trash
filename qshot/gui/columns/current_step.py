@@ -32,26 +32,9 @@ class CurrentStepColumn(qgrid_columns.Column):
 		}
 		super(CurrentStepColumn, self).__init__(*args, **kwargs)
 
-##	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
-##
-##		import qshot.scratch
-##		try:
-##			qshot.scratch.CurrentStepCell_setCellData(self)
-##		except:
-##			self.value = None
-##			self.value_display = 'goddamn error 397387'
-##
-##
-##class CurrentStepCell(qgrid_data.Cell):
-##	_icons = qshot.config_tasks.STATUSES._icons
-##
-##	def setCellData(self):
-##		tm = time.time()
-##
-##		self._cellTime = time.time()-tm
-
 
 class CurrentStepDelegate(qgrid_delegates.BaseDelegate):
+	"""Used on sequence page"""
 	def __init__(self, *args, **kwargs):
 		super(CurrentStepDelegate, self).__init__(*args, **kwargs)
 		opac = 100

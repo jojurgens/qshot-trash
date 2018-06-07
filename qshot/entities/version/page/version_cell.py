@@ -39,7 +39,6 @@ class TakeCodeCell(qgrid_data.Cell):
 		self._cellTime = time.time()-tm
 
 
-
 class VersionErrorsColumn(qgrid_columns.Column):
 	_defaults = {
 	    'datatype':   'str',
@@ -271,7 +270,7 @@ class VersionMasterDelegate(qgrid_delegates.CheckBoxDelegate):
 		return icon
 
 
-def _versionSizeSetter(itemX, rowObjectX, colConfigX, rowDataX):
+def _dataGetter_versionSize(itemX, rowObjectX, colConfigX, rowDataX):
 	value = rowDataX[colConfigX.code]
 	entry = {'value': value,
 	         'sort': value,

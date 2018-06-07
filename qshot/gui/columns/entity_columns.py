@@ -132,7 +132,7 @@ class PriorityDelegate(qgrid_delegates.BaseDelegate):
 			self._colorRange.append(c.get_hex())
 
 	def getColors2019(self, painter, option, index, columnConfig,
-	                  itemX=None, rowDataX=None, cellDataX=None):
+	                  itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
 		PriorityDelegate._colorRange = []
 		fontColor, bgColor = qgrid_delegates.BaseDelegate.getColors2019(
 		                              self, painter, option, index, columnConfig)

@@ -20,7 +20,7 @@ import qshot.loggers as _loggers
 import qshot._timing as _timing
 from qshot.configg.step_status_config import STEP_STATUS_CONFIG, get_step_icon, STATUS_CODES_NAMES
 
-NEW_STYLE_STATUSES = False
+NEW_STYLE_STATUSES = False # No idea what this is
 STATUS_WAITING = ['wtg','rdy']
 STATUS_WORKING = ['ip', 'anim_ready', 'tchk', 'tfix', 'rev', 'apr', 'rej']
 STATUS_FINAL = ['fin','omt']
@@ -164,6 +164,7 @@ class Status(sdict):
 		self.weight = weight
 
 		if NEW_STYLE_STATUSES:
+			# No idea what this is
 			if not unique:
 				self.id = self.__class__.STATUS_IDS
 				self.__class__.STATUS_IDS += 1
@@ -186,7 +187,7 @@ class Status(sdict):
 		return self.code
 
 	def __repr__(self):
-		if NEW_STYLE_STATUSES:
+		if NEW_STYLE_STATUSES:# No idea what this is
 			if self.id:
 				return "{'entity_type': '%s', 'code'='%s', 'id': %i}" % (self.entity_type, self.code, self.id)
 			else:

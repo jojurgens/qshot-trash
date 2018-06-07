@@ -1,8 +1,9 @@
 import qshot
 from qshot import config_tasks as config_tasks
+from qshot.qgrid2 import delegates as qgrid_delegates
+import qshot.qgrid2.columns as qgrid_columns
 import qshot.gui.columns.icon_columns as icon_columns
 from qshot.gui.menus import ViewContextMenu, QtCore
-from qshot.qgrid2 import delegates as qgrid_delegates
 from qshot.qt import Qt, qthelpers as qth
 
 class StatusDelegate(qgrid_delegates.BaseDelegate):
@@ -44,7 +45,7 @@ class StatusDelegate(qgrid_delegates.BaseDelegate):
 						     cellDataX['display'])
 
 
-class StatusColumn(icon_columns.IconColumn):
+class StatusColumn(qgrid_columns.Column):
 	def __init__(self, *args, **kwargs):
 		self._defaults = self.statusStepThingsDefaults()
 		self._statuses = {}

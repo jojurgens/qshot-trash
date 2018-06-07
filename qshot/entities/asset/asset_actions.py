@@ -71,8 +71,7 @@ def open_asset_folders(entities, widget=None, selected_task_step=None): # @open_
 		message_str = ('{message}:\n{missing_str}\n\n'
 		               'Do you want to create {it_them} now?').format(**message)
 		#if len(missing) == 1:
-		reply = Question(widget, 'Error' + ['',' tw72'][CONFIG.LOCATE],  message_str,
-		                 Yes | No, Yes)
+		reply = Question(widget, 'Error',  message_str, Yes | No, Yes)
 
 		if reply==Yes:
 			for f in missing:

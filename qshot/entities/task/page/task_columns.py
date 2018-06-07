@@ -213,7 +213,7 @@ class TaskCodeColumn(TaskStepColumn):
 					return qicons.qshot.note_10.getQPixmap()
 
 
-class TaskProjectColumn(icon_columns.IconColumn):
+class TaskProjectColumn(qgrid_columns.Column):
 	_projectIcons = {}
 	_projectIcons_notScaled = {}
 	_iconScale = 14

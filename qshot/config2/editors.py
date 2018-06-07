@@ -6,7 +6,6 @@ import qshot.qt.projexui
 import projexui.widgets.xtreewidget.xtreewidget as xtree
 from color import COLORCONFIG_STEP
 import editors_scratch
-from qshot.gui.columns.icon_columns import IconColumn
 import qshot.api.cache as cache
 
 COLUMNS = [

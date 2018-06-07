@@ -70,7 +70,6 @@ class Icon(Path):
 		from qshot.qt.QtCore import QUrl
 		return QUrl(self.url)
 
-
 	@property
 	def QIcon(self):
 		return self.getQIcon()
