@@ -1,3 +1,5 @@
+# 2018-06-08 - imported from S:\Schedule\bids\2018-06-08_sabeltann_bid3_beforeAnimatic3intoQshot_v002b.csv
+
 import os
 import time
 import csv
@@ -11,6 +13,7 @@ if __name__=='__main__':
 	del(x,imp)
 
 tm = time.time()
+import qshot
 from qshot.api import find, resolve_entities2
 
 import qshot.loggers2 as loggers
@@ -36,7 +39,7 @@ def _read_csv(csv_path, headers):
 
 def import_bid(projectname, csv_path='', filter_function=None):
 	tm = time.time()
-	import_rows, qs_tasks = _resolve_all(csv_path)
+	import_rows, qs_tasks = _resolve_all(projectname, csv_path)
 	_validate(import_rows, qs_tasks)
 
 	for name in sorted(import_rows.keys()):
@@ -45,7 +48,7 @@ def import_bid(projectname, csv_path='', filter_function=None):
 		if filter_function and not filter_function(qs_task, row):
 			continue
 		for col in ['bid_days','worked']:# 'remaining']:
-			if qs_task[col] != row[col]:
+			if qs_task[col] != row[col] and row[col] is not qshot.NULL:
 				log.debug('%s: %s = %s > %s' % (name, col, qs_task[col], row[col]))
 				qs_task.setattr(col, row[col])
 
@@ -55,19 +58,23 @@ def import_bid(projectname, csv_path='', filter_function=None):
 
 # -----------------------------------------------------------------------------
 
-def _resolve_all(csv_path):
+def _resolve_all(projectname, csv_path):
 	csvdata =  _read_csv(csv_path, ['code', 'bid_days', 'worked', 'remaining'])
 	import_rows = {}
 	for row in csvdata:
 		code = row['code'].lower()
 		import_rows[code] = {'code': code}
 		for col in ('bid_days', 'worked', 'remaining'):
-			import_rows[code][col] = float(row[col].replace(',','.')) if row[col] else None
+			if row[col] in ('','-1'):
+				value = qshot.NULL
+			else:
+				value = float(row[col].replace(',','.'))
+			import_rows[code][col] = value
 
-	qs_tasks = find('Task', projectname='big_buck_bunny', link_type='Asset')
+	qs_tasks = find('Task', projectname=projectname, link_type='Asset')
 	qs_tasks.assets
 
-	qs_tasks = dict(('%s_%s' % (x.asset.code, x.step.lower()), x) for x in qs_tasks)
+	qs_tasks = dict(('%s_%s' % (x.asset.code.lower(), x.step.lower()), x) for x in qs_tasks)
 	qs_orphans = [x for x in qs_tasks.keys() if x not in import_rows]
 	return import_rows, qs_tasks
 
@@ -77,6 +84,8 @@ def _validate(import_rows, qs_tasks):
 		if name not in qs_tasks:
 			log.warn('Missing task: %s' % name)
 			qs_missing.append(name)
+			hullWasherBlackLady_look
+			hullwasherblacklady_look
 		else:
 			if name in qs_resolved:
 				qs_duplicates.append(name)
@@ -101,6 +110,11 @@ if __name__=='__main__':
 		sys.exit(1)
 	if not os.path.exists(csv_path):
 		raw_input('cannot find file %s' % csv_path)
+
+	from qshot import Path
+	logfile = Path(csv_path.lower().replace('.csv','.log')).append_date(now=True)
+	loggers.addFileHandler(log, logfile, format_template='%(message)s')
+	print logfile
 
 	import_bid(projectname, csv_path)
 	raw_input('Done')
