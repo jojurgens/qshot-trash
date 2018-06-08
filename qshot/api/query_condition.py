@@ -114,9 +114,10 @@ def do_condition(E, condition):
 				custom_search = do_custom_search(E, cond)
 				more_conditions.append(custom_search)
 			else:
-				if (isinstance(cond, dict) and cond['conditions'] == 'RELATIONAL CONDITION HACK'):
-					cond
-				elif isinstance(cond, list) and '>#>' in cond[0]: # join2
+				# RELATIONAL CONDITION HACK - some old ugly whatever from 2016
+				##if (isinstance(cond, dict) and cond['conditions'] == 'RELATIONAL CONDITION HACK'):
+				##	cond
+				if isinstance(cond, list) and '>#>' in cond[0]: # join2
 					# 9786976 -relational condition removed
 					# Cheap hacks galore
 					raise qshot.FilterError('deprecated operator: >#>')

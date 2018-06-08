@@ -84,7 +84,8 @@ class QuerySet(object):
 			# User provided list of columns to return. These must all belong to the
 			# same table (for the time being, anyway). This argument should be a
 			# list of column name string - either ['id','code'],
-			# or ['Table.id','Table.code'] or a mix of the two
+			# or ['Table.id','Table.code'] or a mix of the two - (task_sidebar_load, add_master_version_to_shot)
+			# -- missing coverage
 			colums = sqh._get_columns(entity_type, columns, COLUMNS)
 			log.nag('Custom columns: %s' % columns)
 		else:
@@ -104,10 +105,11 @@ class QuerySet(object):
 		# Cleanup fancyfilters and see if any joins are included (amazingly ugly hack)
 		joins, joins2 = [], []
 		if isinstance(fancyfilters, list) and fancyfilters:
-			if not isinstance(fancyfilters[0], list):
+			if not isinstance(fancyfilters[0], list):# pragma: no cover
 				# fancyfilters should always be passed as a list containing
 				# individual expressions - eg [[id,is,1]]. If user passed a single
 				# expression - eg ['id','is',1] just change it quietly
+				# -- missing coverage
 				fancyfilters = [fancyfilters]
 
 			# Debug: fancyfilters shouldn't change
@@ -118,23 +120,24 @@ class QuerySet(object):
 			for i,f in enumerate(fancyfilters[:]):
 				if '>#>' in f[0]:
 					# Used by EntityList._fetch_many_to_many()
+					# Don't think it's used by gui
 					joins2.append(fancyfilters.pop(i))
 					log.info('JOIN query: %s' % joins2[-1])
-				elif '>' in f[0]:
-					raise ArgumentError('>')
-				elif '>!>' in f[0]:
-					raise ArgumentError('>!>')
-					#joins.append(fancyfilters.pop(i))
-			if not os.getenv('RUNNING_UNITTEST') and qshot.debug.EXCEPTIONS['api']:
+				##elif '>' in f[0]:
+				##	raise ArgumentError('>')
+				##elif '>!>' in f[0]:
+				##	raise ArgumentError('>!>')
+				##	#joins.append(fancyfilters.pop(i))
+			if not os.getenv('RUNNING_UNITTEST') and qshot.debug.EXCEPTIONS['api']:# pragma: no cover
 				raise RuntimeError('conditions')
 			conditions = {
 			    'operator': 'and',
 			    'conditions': fancyfilters
 			}
-		elif isinstance(fancyfilters, dict):
+		elif isinstance(fancyfilters, dict):# pragma: no cover
 			conditions = fancyfilters
 		elif fancyfilters:
-			raise ArgumentError('fancyfilters')
+			raise ArgumentError('fancyfilters')# pragma: no cover
 
 		# **********************************************************************
 		# PROJECT SPECIFIC
@@ -172,11 +175,11 @@ class QuerySet(object):
 			log.nag('Add expressions to query')
 			self.add_expressions(query_name, *expressions)
 
-		if qq_linked:
+		if qq_linked: # task filters only
 			log.debug('Add qq_linked to query')
 			self.add_linked(qq_linked, goddamn_linked_task_hack)
 
-		if joins2:
+		if joins2: # covered, but is it used by gui?
 			log.debug('Add joins2 to query')
 			self.add_joins(joins2)
 
@@ -184,6 +187,7 @@ class QuerySet(object):
 		# ids separated by line breaks, [lists], qshot://, id:, cut_duration: etc
 		# Currently not in use, but maybe we'll start using it again
 		if text_search and text_search.strip():
+			# -- missing coverage
 			log.debug('Add text_search to query')
 			# Removed method from 2014
 			self.query = api_scratch.text_search(self, entity_type, text_search)
@@ -197,11 +201,10 @@ class QuerySet(object):
 		"""
 		# ----------------------------------------------------------------------
 		import query_condition as query_condition
-
-		try:
-			if conditions not in (None, qshot.NO_VALUE, {}, -1):
-				for cond in conditions['conditions']:
-					if isinstance(cond, dict):
+		# Some old thing from 2016.
+		# Not sure when we stopped using this. Looks like a bad hack
+		"""
+		try: bli
 						# hack bang bang
 						if cond['conditions'][0][0] == 'assets' and entity_type=='Shot':
 							self.query = query_condition.relational_clause(entity_type,
@@ -212,8 +215,15 @@ class QuerySet(object):
 		except:
 			if 'RELATIONAL CONDITION HACK' in unicode(conditions):
 				raise qshot.FilterError('RELATIONAL CONDITION HACK')
-
+		"""
 		if conditions:
+			# Look for relational filters on the top level of the condition and do those separately
+			assert 'conditions' in conditions
+			assert 'operator' in conditions
+			assert isinstance(conditions['conditions'], list)
+			##for clause in conditions['conditions']:
+			##	# We'll do this by checking each column in the schema, but let's just hack this for now
+			##
 			# 9786976 Any relational clauses have already been removed from
 			# condition dict. If there are *no* other conditions, ``do_condition``
 			# will return None, instead of a BooleanClauseList
@@ -224,7 +234,8 @@ class QuerySet(object):
 
 		# ----------------------------------------------------------------------
 
-		if qq_group_by: # this should be in Base.query()
+		if qq_group_by: # this should be in Base.query()  (task_sidebar_load)
+			# -- missing coverage
 			log.debug('Add qq_group_by to query')
 			self.group_by(*qq_group_by)
 
@@ -246,9 +257,9 @@ class QuerySet(object):
 		log.debug(querystr)
 
 
-	def __iter__(self):
-		for record in self.query:
-			yield record
+##	def __iter__(self):
+##		for record in self.query:
+##			yield record
 
 	def group_by(self, *criterion):
 		"""apply one or more GROUP BY criterion to the query and return
@@ -263,12 +274,12 @@ class QuerySet(object):
 		return self
 
 	def add_expressions(self, query_name, *expressions):
-		if not os.getenv('RUNNING_UNITTEST'):
-			allow = ['q::reader.add_master_version_to_shot',
-			         ' > api.project.find',
-			         'q::GridLoader._loadProgressively']
-			if not any([x in query_name for x in allow]):
-				qshot.RAISE_HELL('expressions')
+		##if not os.getenv('RUNNING_UNITTEST'):
+		##	allow = ['q::reader.add_master_version_to_shot',
+		##	         ' > api.project.find',
+		##	         'q::GridLoader._loadProgressively']
+		##	if not any([x in query_name for x in allow]):
+		##		qshot.RAISE_HELL('expressions')
 		self.query = self.query.filter(*expressions)
 		return self
 
@@ -461,7 +472,7 @@ class QuerySet(object):
 
 		return defer, undefer
 	"""
-	def print_query(self, pretty=True, separator=''):
+	def print_query(self, pretty=True, separator=''):# pragma: no cover
 		if isinstance(pretty, basestring) or isinstance(separator, bool):
 			raise TypeError('separator argument goes last')
 		formatted = self.format_query(self.query)
@@ -472,7 +483,7 @@ class QuerySet(object):
 	def format_query(self, pretty=True):
 		return sqh.format_query(self.query, pretty=pretty)
 
-	def query_all(self, secret_argument=''):
+	def query_all(self, secret_argument=''):# pragma: no cover
 		"""Execute all() on SqlAlchemy query instance."""
 		# Only used by EntityList.records, but perhaps we want to support it and
 		# use it more? Easier to debug with this, since we handle errors in a way
@@ -513,7 +524,7 @@ class QuerySet(object):
 			result = [row.extract() for row in result]
 		return result
 	"""
-	def add_filter(self, *args):
+	def add_filter(self, *args):# pragma: no cover
 		if '"User".' not in str(args[0]): # 898989871
 			qshot.RAISE_HELL('add_filter')
 		self.query = self.query.filter(*args)
@@ -548,7 +559,7 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 		if MULTI_ALIAS:
 			aliases.append(aliased(m.Task))
 			clause  = query_condition.do_condition(aliases[-1], condition_group)
-		else:
+		else:# pragma: no cover
 			clause  = query_condition.do_condition(m.Task, condition_group)
 		none_user_clauses.append(clause)
 
@@ -561,13 +572,13 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 			if MULTI_ALIAS:
 				#alias = aliased(m.Task)
 				shot_query = shot_query.join(*aliases).filter(OR(*none_user_clauses))
-			else:
+			else:# pragma: no cover
 				shot_query = shot_query.join(m.Task, table.tasks).filter(OR(*none_user_clauses))
 		else:
 			if MULTI_ALIAS:
 				#alias = aliased(m.Task)
 				shot_query = shot_query.join(*aliases).filter(*none_user_clauses)
-			else:
+			else:# pragma: no cover
 				shot_query = shot_query.join(m.Task, table.tasks).filter(*none_user_clauses)
 
 		if not goddamn_linked_task_hack:

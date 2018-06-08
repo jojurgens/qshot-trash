@@ -18,11 +18,11 @@ def create_current_user():
 	startup.USERNAME = 'unittest-user'
 	#USERNAME = os.getenv('USER', os.getenv('USERNAME'))
 	if not m.User.find(m.User.login=='unittest-user', precommit=False):
-		user = m.User('unittest-user',
+		user = m.User(code='unittest-user',
 			          shortname='unittest-user',
 			          email='unittest-user@qvisten.no',
 			          login='unittest-user')
-	user.add_to_session()
+		user.add_to_session()
 	del os.environ['DONT_SET_USER']
 
 

@@ -7,7 +7,7 @@ sys.path.insert(0, root)
 def run(module):
 	module.run()
 
-COVERAGE = False
+COVERAGE = 1
 if __name__=='__main__':
 	if COVERAGE:
 		import coverage
@@ -18,21 +18,24 @@ if __name__=='__main__':
 		cov = coverage.coverage()
 		cov.start()
 
-	import test_api_asset as m;            run(m)
-	import test_api_base as m;             run(m)
-	import test_api_conditions as m;       run(m)
-	import test_api_fetch as m;            run(m)
-	import test_api_fetch_LIVE as m;       run(m)
-	import test_api_filters as m;          run(m)
-	import test_api_note as m;             run(m)
-	import test_api_query as m;            run(m)
-	import test_api_task as m;             run(m)
-	import test_lib_helpers as m;          run(m)
-	import test_qpath as m;                run(m)
-	import test_qpath_imseq as m;          run(m)
-	import test_sql_model_query as m;      run(m)
-	import test_sql_model_shotgroup as m;  run(m)
-	import test_sql_model_validators as m; run(m)
+	import test_api_asset as t;            run(t)
+	import test_api_base as t;             run(t)
+	#import test_api_conditions as t;       run(t)
+	import test_api_fetch as t;            run(t)
+	#import test_api_fetch_LIVE as t;       run(t)
+	import test_api_filters as t;          run(t)
+	import test_api_note as t;             run(t)
+	import test_api_query as t;            run(t)
+	import test_api_query_asset as t;      run(t)
+	import test_api_task as t;             run(t)
+	import test_lib_helpers as t;          run(t)
+	import test_qpath as t;                run(t)
+	import test_qpath_imseq as t;          run(t)
+	import test_sql_model_note as t;       run(t)
+	import test_sql_model_query as t;      run(t)
+	import test_sql_model_shotgroup as t;  run(t)
+	import test_sql_model_validators as t; run(t)
+	import test_sql_model__task as t;      run(t)
 
 	if COVERAGE:
 		cov.stop()

@@ -24,7 +24,7 @@ class test_Model_Note(unittest.TestCase):
 		ass.add_to_session()
 		ass.commit()
 
-		note1 = m.Note()
+		note1 = m.Note(code='alsd;a;sl;dla;d')
 		note1.link_tasks_to_note([task1,task2])
 		note1.link_tasks_to_note([task3], append=True)
 

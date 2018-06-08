@@ -761,7 +761,7 @@ class Shot(_b.EntityBase, DeclarativeBase,
 
 	@sq.orm.validates('_cache_parent_child')
 	def _validate_cache_parent_child(self, key, value):
-		print '_cache_parent_child', self, "'%s'" % value
+		##print '_cache_parent_child', self, "'%s'" % value
 		return value
 
 ##	@sq.orm.validates('parent')

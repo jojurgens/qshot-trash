@@ -925,7 +925,7 @@ class PageLoader(object):
 			self.x_setProject(alternate)
 
 ROLLBAR = False
-def main(splashscreen=_SPLASHSCREEN, logging=False, coverage=False, profile=False):
+def main(splashscreen=_SPLASHSCREEN, logging=False, coverage=1, profile=False):
 	if splashscreen and not isinstance(splashscreen, QtGui.QSplashScreen):
 		raise TypeError('splashscreen')
 
@@ -941,7 +941,6 @@ def main(splashscreen=_SPLASHSCREEN, logging=False, coverage=False, profile=Fals
 		out_dir = Path(cov_dir, 'output').mkdir()
 		cover = Coverage(config_file=qshot.ROOT_PACKAGE+'/scripts/coverage/coverage.ini')
 		cover.start()
-		cover = True
 
 		RUN()
 
