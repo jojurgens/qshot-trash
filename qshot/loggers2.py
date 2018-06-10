@@ -273,21 +273,19 @@ class LogContext(object):
 		QSHOT_LOGGER._socketHandler = False
 		QSHOT_LOGGER.level = 666
 
-def _setup_from_sys_argvs():
-	import argparse
-	parser = argparse.ArgumentParser()
-	parser.add_argument("-logging", nargs='?', default='0')
-	parser.parse_args()['logging']
-	loglevel = parser
-	for k in dir(Environment.template):
-		if k[0] in _CAPS:
-			parser.add_argument('--%s' % k, help="")
-	parser.add_argument("-os")
+def chooseLevel(logger, tm, treshold=0.5):
+	if tm < treshold:
+		return logger.nag
+	elif tm < treshold * 2:
+		return logger.debug
+	elif tm < treshold * 3:
+		return logger.info
+	#elif tm < treshold * 4:
+	return logger.warn
 
-	main()
+# -----------------------------------------------------------------------------
 
-
-def demo(log, prefix='', echo=True):
+def _demo(log, prefix='', echo=True):
 	def log_stuff(log):
 		log.debug('debug message (%i)' %  DEBUG)
 		log.info('info message (%i)' %  INFO)
@@ -323,7 +321,7 @@ if __name__ == '__main__':
 	import time
 	tm = time.time()
 	QSHOT_LOGGER.setLevel(DEBUG)
-	demo(QSHOT_LOGGER)
+	_demo(QSHOT_LOGGER)
 
 # Some messages we keep writing some variation of all the time. Copy them
 # from here if you're lazy

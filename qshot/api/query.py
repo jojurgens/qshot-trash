@@ -108,11 +108,10 @@ class QuerySet(object):
 		# Cleanup fancyfilters and see if any joins are included (amazingly ugly hack)
 		joins, joins2 = [], []
 		if isinstance(fancyfilters, list) and fancyfilters:
-			if not isinstance(fancyfilters[0], list):# pragma: no cover
+			if not isinstance(fancyfilters[0], list): # pragma: no cover
 				# fancyfilters should always be passed as a list containing
 				# individual expressions - eg [[id,is,1]]. If user passed a single
 				# expression - eg ['id','is',1] just change it quietly
-				# -- missing coverage
 				fancyfilters = [fancyfilters]
 
 			# Debug: fancyfilters shouldn't change
@@ -131,16 +130,16 @@ class QuerySet(object):
 				##elif '>!>' in f[0]:
 				##	raise ArgumentError('>!>')
 				##	#joins.append(fancyfilters.pop(i))
-			if not os.getenv('RUNNING_UNITTEST') and qshot.debug.EXCEPTIONS['api']:# pragma: no cover
+			if not os.getenv('RUNNING_UNITTEST') and qshot.debug.EXCEPTIONS['api']: # pragma: no cover
 				raise RuntimeError('conditions')
 			conditions = {
 			    'operator': 'and',
 			    'conditions': fancyfilters
 			}
-		elif isinstance(fancyfilters, dict):# pragma: no cover
+		elif isinstance(fancyfilters, dict): # pragma: no cover
 			conditions = fancyfilters
 		elif fancyfilters:
-			raise ArgumentError('fancyfilters')# pragma: no cover
+			raise ArgumentError('fancyfilters') # pragma: no cover
 
 		# **********************************************************************
 		# PROJECT SPECIFIC
@@ -222,7 +221,7 @@ class QuerySet(object):
 		if conditions:
 			# Look for relational filters on the top level of the condition and do those separately
 			assert 'conditions' in conditions
-			assert 'operator' in conditions
+			##assert 'operator' in conditions
 			assert isinstance(conditions['conditions'], list)
 			##for clause in conditions['conditions']:
 			##	# We'll do this by checking each column in the schema, but let's just hack this for now
@@ -258,11 +257,6 @@ class QuerySet(object):
 		if '\nFROM' in querystr:
 			querystr = 'SELECT [...] FROM ' + querystr.split('\nFROM')[-1].replace('`','')
 		log.debug(querystr)
-
-
-##	def __iter__(self):
-##		for record in self.query:
-##			yield record
 
 	def group_by(self, *criterion):
 		"""apply one or more GROUP BY criterion to the query and return
@@ -340,27 +334,27 @@ class QuerySet(object):
 			self.query = _find_shots_by_task__NEW_STYLE(self.entity_type,
 			                                            self.query, linked['Task'],
 			                                            goddamn_linked_task_hack=goddamn_linked_task_hack)
-		else:
+		else: # pragma: no cover
 			raise NotImplementedError('tasks only')
 
 
 	def add_joins(self, joins):
-		if self._query_name not in ('q::fetch_many_to_many', 'q::load_takes'):
+		if self._query_name not in ('q::fetch_many_to_many', 'q::load_takes'): # pragma: no cover
 			raise RuntimeError('add_joins')
-		if len(joins)>1:
+		if len(joins)>1: # pragma: no cover
 			raise ArgumentError('only one join for now')
 		#if '>!>' in joins[0][0]:
 		# many to many
-		attr, other = joins[0][0].split('>#>')
+		attr, other = joins[0][0].split(c.JOIN_OPERATOR)
 		attr = getattr(self.table, attr)
 		other_type, other_attr = other.split('.')
 		other_attr =  getattr(m.TABLES[other_type], other_attr)
 		#print '%s > %s' % (attr, other_attr)
 
 		comparison, value = joins[0][1:]
-		if comparison != 'is':
+		if comparison != 'is': # pragma: no cover
 			raise ArgumentError('only is')
-		if not isinstance(value, list):
+		if not isinstance(value, list): # pragma: no cover
 			raise ArgumentError('value must be list')
 
 		self.query = self.query.join(attr)\
@@ -475,7 +469,7 @@ class QuerySet(object):
 
 		return defer, undefer
 	"""
-	def print_query(self, pretty=True, separator=''):# pragma: no cover
+	def print_query(self, pretty=True, separator=''): # pragma: no cover
 		if isinstance(pretty, basestring) or isinstance(separator, bool):
 			raise TypeError('separator argument goes last')
 		formatted = self.format_query(self.query)
@@ -486,7 +480,7 @@ class QuerySet(object):
 	def format_query(self, pretty=True):
 		return sqh.format_query(self.query, pretty=pretty)
 
-	def query_all(self, secret_argument=''):# pragma: no cover
+	def query_all(self, secret_argument=''): # pragma: no cover
 		"""Execute all() on SqlAlchemy query instance."""
 		# Only used by EntityList.records, but perhaps we want to support it and
 		# use it more? Easier to debug with this, since we handle errors in a way
@@ -527,7 +521,7 @@ class QuerySet(object):
 			result = [row.extract() for row in result]
 		return result
 	"""
-	def add_filter(self, *args):# pragma: no cover
+	def add_filter(self, *args): # pragma: no cover
 		if '"User".' not in str(args[0]): # 898989871
 			qshot.RAISE_HELL('add_filter')
 		self.query = self.query.filter(*args)
@@ -562,7 +556,7 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 		if MULTI_ALIAS:
 			aliases.append(aliased(m.Task))
 			clause  = query_condition.do_condition(aliases[-1], condition_group)
-		else:# pragma: no cover
+		else: # pragma: no cover
 			clause  = query_condition.do_condition(m.Task, condition_group)
 		none_user_clauses.append(clause)
 
@@ -575,13 +569,13 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 			if MULTI_ALIAS:
 				#alias = aliased(m.Task)
 				shot_query = shot_query.join(*aliases).filter(OR(*none_user_clauses))
-			else:# pragma: no cover
+			else: # pragma: no cover
 				shot_query = shot_query.join(m.Task, table.tasks).filter(OR(*none_user_clauses))
 		else:
 			if MULTI_ALIAS:
 				#alias = aliased(m.Task)
 				shot_query = shot_query.join(*aliases).filter(*none_user_clauses)
-			else:# pragma: no cover
+			else: # pragma: no cover
 				shot_query = shot_query.join(m.Task, table.tasks).filter(*none_user_clauses)
 
 		if not goddamn_linked_task_hack:
@@ -609,12 +603,12 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 
 
 def validate_fancyfilters(fancyfilters):# move to find
-	if fancyfilters is None:
+	if fancyfilters is None: # pragma: no cover
 		return []
 	if len(fancyfilters)==3 \
 	   and isinstance(fancyfilters[0], basestring) and isinstance(fancyfilters[1], basestring):
 		fancyfilters = [fancyfilters]
-	if not isinstance(fancyfilters, list):
+	if not isinstance(fancyfilters, list): # pragma: no cover
 		raise TypeError('fancyfilters argument must be a list')
 	return fancyfilters
 

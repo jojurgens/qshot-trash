@@ -81,7 +81,22 @@ class test_Api_Query(unittest.TestCase):
 			assert 'AND `Shot`.code = \'abc\' AND `Shot`.project_id = %i' % prj.id \
 			       in q._queryset.format_query()
 
-		q2
+	def test_textsearch(self):
+		# Quick and dirty test of text search - we will clean up that code buigtime and write separate tests for it
+		S = m.Shot
+		qvisten_shotnames = ['q001.0_s001.0', 'q001.0_s001.0b', 'q001.0_s001.5',
+		                     'q001.0_s002.0', 'q001.0_s003.0',  'q001.0_s004.0',
+		                     'q001.0_s011.0', 'q001.0_s012.0',  'q001.0_s013.0',
+		                     'q017.0_s001.0', 'q017.0_s001.5b', 'q017.0_s001.5', 'q017.0_s001.0']
+		qvisten_shots = dict((code, S(code, project=self.project)) for code in qvisten_shotnames)
+
+		shots = api.find('Shot', text_search='1 1', order_by='code')
+		assert [s.code for s in shots] ==  ['q001.0_s001.0', 'q001.0_s001.0b', 'q001.0_s001.5']
+
+		assert api.find('Shot', text_search='1 1b', order_by='code') == []
+
+		shots = api.find('Shot', text_search='q*b', order_by='code')
+		assert [s.code for s in shots] ==  [u'q001.0_s001.0b', u'q017.0_s001.5b']
 
 import sqlalchemy.sql.elements
 class Test_ManyToOne(unittest.TestCase):

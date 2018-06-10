@@ -23,7 +23,6 @@ class AssetQueryTest(unittest.TestCase):
 		super(AssetQueryTest, self).__init__(x)
 		self.startSession()
 
-
 	def startSession(self):
 		"""Set up a clean SqLite database and replace the one currently in use on
 		all model tables - then add default test data.

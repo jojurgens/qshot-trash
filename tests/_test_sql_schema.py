@@ -880,6 +880,7 @@ if __name__=='__main__':
            == ['created_by_id', 'parent_id', 'project_id', 'scene_id',
                'sequence_id', 'shotgroup_id', 'updated_by_id']
 
+    ##test_list_relationships() - global name 'assoc_proxy_scalar_collections' is not defined
     # for table, attr, related
     print get_related_model(m.Shot, 'assets')
     #schema_related_model('Shot', 'assets')

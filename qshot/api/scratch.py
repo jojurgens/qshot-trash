@@ -31,7 +31,7 @@ def text_search(self, entity_type, text, hacky_args=None):
 		else:
 			self.query = self.query.filter(self.table.code.in_(values))
 		return self.query
-
+	"""
 	if 'qshot://' in text:
 		projectname, entity_type, values = \
 		    text.strip().replace('qshot://','').split('/')
@@ -44,7 +44,7 @@ def text_search(self, entity_type, text, hacky_args=None):
 			self.query = self.query.filter(
 			    self.table.code.in_(values))
 		return self.query
-
+	"""
 	if any([text.startswith(x+':') for x in ('id','cut_duration','cut_in','cut_out',
 	                                         'edit_in','edit_out','source_in','source_out')]):
 		# just some hacky searching of specific columns

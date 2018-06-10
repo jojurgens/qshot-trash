@@ -348,7 +348,7 @@ class TaskBoxFilters(unittest.TestCase):
 		args2 = self._make_args({c.t_workStatusesOnly: True})
 		query2 = sbload.BuildBoxQuery__FIND('status', args2, logger)
 		querystr2 = query2.format_query(pretty=False).replace('\n',' ')
-		assert ("`Task`.status NOT IN ('rdy', 'omt', 'hld', 'fin', 'cmpt', '-1', 'none', '')"
+		assert ("`Task`.status NOT IN ('wtg', 'omt', 'hld', 'fin', 'cmpt', '-1', 'none', '')"
 		        " AND `Task`.status IS NOT NULL") in querystr2
 
 
