@@ -7,6 +7,7 @@ import qshot.icons2 as qicons
 import qshot.config_tasks as config_tasks
 from qshot.entities.task.page import BOXNAMES
 import qshot.loggers as _loggers
+import qshot.loggers2 as _loggers2
 import task_sidebar_load
 
 PROJECTCACHE = api.cache.ProjectCache()
@@ -25,8 +26,8 @@ class QueryThread(QtCore.QThread):
 		                     query_name='BoxLoader',
 		                     scoped_session=True)
 		tm = time.time()-tm
-		log = self._log.info if tm>0.5 else self._log.debug
-		log('Executed TaskBox query in {0:.2f}'.format(time.time()-tm))
+		#log = _loggers2.chooseLevel(self._log, tm)
+		self._log.debug('Executed TaskBox query in {0:.2f}'.format(tm))
 		self.gotResult.emit(result)
 
 
@@ -51,11 +52,13 @@ class BoxLoader(QtCore.QObject):
 		self._debug_printing = debug_printing
 
 	def buildQuery(self):
-		self._QuErY = task_sidebar_load.BuildBoxQuery__FIND(self, self._taskSidebarGuiValues)
+		self._log.nag('')
+		guiValues = self._taskSidebarGuiValues.copy()
+		self._QuErY = task_sidebar_load.BuildBoxQuery__FIND(self._what, guiValues, self._log)
 		return self._QuErY.format_query()
 
 	def execute(self):
-		self._log.debug('Execute TaskFilterBox query (not threaded)')
+		self._log.notice('Execute TaskFilterBox query (not threaded)')
 		tm = time.time()
 		querystr =  self.buildQuery()
 		result = api.execute(querystr, query_name='BoxLoader', scoped_session=False)
@@ -68,11 +71,11 @@ class BoxLoader(QtCore.QObject):
 		msg = (('BuildBoxQuery__FIND/{what}'
 	           '- finished executing query in {time:.2f} sec')
 	           .format(what=self._what, time=time.time()-tm))
-		print '-' *- 100
-		print querystr
-		print msg
+		##print '-' *- 100
+		##print querystr
+		##print msg
 		self._log.debug(querystr)
-		self._log.notice(msg)
+		self._log.info(msg)
 		return result
 
 	def start(self):
@@ -90,11 +93,12 @@ class BoxLoader(QtCore.QObject):
 	def thread_callback(self, result, tm):
 		#self.gotData.emit
 		query_time = time.time()-tm
-		print self._QuErY.format_query()
-		print('Got TaskBox result {0:.2f} sec'.format(time.time()-tm))
-		self._log.notice('Got TaskBox result {0:.2f} sec'.format(time.time()-tm))
+		#print self._QuErY.format_query()
+		#print('Got TaskBox result {0:.2f} sec'.format(time.time()-tm))
+		log = _loggers2.chooseLevel(self._log, query_time)
+		log('Got TaskBox {0} result in {1:.2f} sec'.format(self._what, query_time))
 		result = self._cleanup_results(result)
-		self._log.info('Cleanup TaskBox result {0:.2f} sec'.format(time.time()-tm))
+		self._log.nag('Cleanup TaskBox {0} result in {1:.2f} sec'.format(self._what, query_time))
 		self.gotData.emit(result)
 
 	def _cleanup_results(self, records):

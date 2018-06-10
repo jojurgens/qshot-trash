@@ -15,8 +15,9 @@ _timing = qshot._timing.MAIN_TIMING['taskSideBar']
 
 import qshot.loggers as _loggers
 _info, _debug, _debug2, _debug3 = _loggers._make_sidebar_loggers('SIDEBAR.task_sidebar_load')
+LOG = _loggers._make_sidebar_loggers('SIDEBAR.task_sidebar_load')
 
-def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues):
+def BuildBoxQuery__FIND(what, taskSidebarGuiValues, logger):
 	"""
 	``filters`` is kind of a mess, containing both actual filters and
 	various gui data. Obviously this ought to be cleaned up, but I'm not entirely
@@ -63,10 +64,8 @@ def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues):
 	 'query_name': 'q::task.sidebar.BuildBoxQuery (UserBox)',
 	 'text_search': u''}
 	"""
-	SELF._log.debug('BuildBoxQuery__FIND/%s' % SELF._what)
+	logger.debug('BuildBoxQuery__FIND/%s' % what)
 	tm = time.time()
-
-	what = SELF._what
 	taskSidebarGuiValues = taskSidebarGuiValues.copy()
 	taskSidebarGuiValues.pop(what,'')
 
@@ -77,12 +76,12 @@ def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues):
 	# depending on which box this is called from, add count functions
 	# for the relevant column
 	if what==c.t_status:
-		SELF._log.nag('Count/group by '+what)
+		logger.nag('Count/group by '+what)
 		columns = [func.count(m.Task.status), m.Task.status]
 		qq_group_by = m.Task.status
 
 	elif what==c.t_users:
-		SELF._log.nag('Count/group by '+what)
+		logger.nag('Count/group by '+what)
 		columns = [func.count(m.Task.usernames), m.Task.usernames]
 		qq_group_by = m.Task.usernames
 
@@ -93,12 +92,12 @@ def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues):
 		##   and not taskSidebarGuiValues[c.t_user_tasks_only]:
 		##	conditions.append(
 		##	    ['projectname','is', restrict_to_active_projects()])
-		SELF._log.nag('Count/group by '+what)
+		logger.nag('Count/group by '+what)
 		columns = [func.count(m.Task.project_id), m.Task.project_id]
 		qq_group_by = m.Task.project_id
 
 	elif what.startswith('step'):
-		SELF._log.nag('Count/group by '+what)
+		logger.nag('Count/group by '+what)
 		columns = [func.count(m.Task.step), m.Task.step]
 		qq_group_by = m.Task.step
 		if what == c.t_steps_asset:
@@ -124,14 +123,14 @@ def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues):
                 qq_group_by = [qq_group_by],
                 dates = filters.get(c.t_dates),
                 text_search = filters[c.sidebar_textSearch],
-                query_name = 'q::task.sidebar.BuildBoxQuery (%s)' % SELF._what)
+                query_name = 'q::task.sidebar.BuildBoxQuery (%s)' % what)
 	# this included exclude_omitted = False -  why would we do that?
 
-	SELF._log.debug("BuildBoxQuery__FIND/%s - call api.find to build query" % SELF._what)
+	logger.debug("BuildBoxQuery__FIND/%s - call api.find to build query" % what)
 	query = api.find('Task', **args)
 	isinstance(query, api.TaskList) # Wing
 
-##	if SELF._log.debug_printing:
+##	if logger.debug_printing:
 ##		print '-'*100
 ##		print '#BuildBoxQuery.find  %s' % what
 ##		query.print_query()
@@ -141,7 +140,7 @@ def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues):
 ##		# calls to api and scoped sessions before
 	return query._queryset
 ##	else:
-##		SELF._log.RAISE("This aint supposed to happen")
+##		logger.RAISE("This aint supposed to happen")
 
 ##	entitylist = query.execute(map_to_entity=False)
 ##	result = SELF._cleanup_results(entitylist)
@@ -157,7 +156,7 @@ def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues):
 ##
 ##	_add_timing('query '+what, tm)
 ##
-##	SELF._log.info(('BuildBoxQuery__FIND/{what}'
+##	logger.info(('BuildBoxQuery__FIND/{what}'
 ##	               '- finished query in {time:.2f}/{time_total:.2f} sec')
 ##	               .format(what=what, time=time.time()-tm,
 ##	                       time_total=_timing['query '+what][1]))
@@ -253,14 +252,18 @@ def getSidebarFilters(taskSidebarGuiValues, caller):
 	f = taskSidebarGuiValues.copy()
 
 	f[c.t_project]         = gui_values.get(c.t_project)
+	f[c.t_users]           = gui_values.get(c.t_users)
 	f[c.t_status]          = gui_values.get(c.t_status)
 	f[c.t_steps_shot]      = gui_values.get(c.t_steps_shot)
 	f[c.t_steps_asset]     = gui_values.get(c.t_steps_asset)
-	f[c.t_workStatusesOnly]= gui_values.get(c.t_workStatusesOnly)
 	f[c.t_dates]           = gui_values.get(c.t_dates)
-	f[c.sidebar_textSearch]= gui_values.get(c.sidebar_textSearch)
-	f[c.t_users]           = gui_values.get(c.t_users)
+	f[c.t_workStatusesOnly]= gui_values.get(c.t_workStatusesOnly)
+	#c.t_showType_asset:   gui.show_what.show_asset.isChecked(),
+	#c.t_showType_other:   gui.show_what.show_other.isChecked(),
+	#c.t_showType_shot:    gui.show_what.show_shot.isChecked(),
+	#c.t_default_projects: not projects,
 	f[c.t_user_tasks_only] = gui_values.get(c.t_user_tasks_only)
+	f[c.sidebar_textSearch]= gui_values.get(c.sidebar_textSearch)
 	f['helloooo'] = 'getSidebarFilters-3023u'
 
 	has_filters = False
@@ -422,3 +425,18 @@ def _date_clause(field, operator, date, date_until=None):
 	else:
 		clauses = [[field, 'smaller_or_equal', str(date)+' 23:59:99']]
 	return [{'conditions': clauses, 'operator': 'all'}]
+
+if __name__=='__main__':
+	args = {u'asset_only': False,
+	        u'dates': {},
+	        u'default_projects': True,
+	        u'helloooo': u'getSidebarFilters-3023u',
+	        u'other_only': False,
+	        u'project': [],
+	        u'shot_only': False,
+	        u'status_work_only': True,
+	        u'steps_asset': [],
+	        u'steps_shot': [],
+	        u'text_search': u'',
+	        u'user_tasks_only': True,
+	        u'users': [u'Jo']}

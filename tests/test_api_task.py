@@ -6,6 +6,7 @@ os.environ['RUNNING_UNITTEST'] = 'True'
 
 import unittest, time
 import qshot
+from qshot import constants as c
 import qshot.api as api
 import qshot.api.task as api_task
 import qshot.sql.base as base
@@ -19,6 +20,12 @@ _setup_testdata.create_current_user()
 
 
 PROJECTNAME = 'PLOINK'
+
+class FakeLogger(object):
+	def debug(self, *args, **kwargs):
+		pass
+	nag = debug
+
 
 class TestApi_CreateTask(unittest.TestCase):
 
@@ -46,7 +53,6 @@ class TestApi_CreateTask(unittest.TestCase):
 
 		assert_raises(TypeError, self.create, ass, step='x', status = 123)
 
-
 	def test_auto_set_code(self):
 		ass = m.Asset('billy')
 		task = self.create(ass, step='model')
@@ -61,7 +67,6 @@ class TestApi_CreateTask(unittest.TestCase):
 
 		task = self.create(ass, code='boom boom badilla', pipeline_task=False)
 		assert task.code == 'boom boom badilla'
-
 
 	def test_resolve(self):
 		prj = m.Project('prjx')
@@ -83,7 +88,6 @@ class TestApi_CreateTask(unittest.TestCase):
 		assert_raises(TypeError, api_task.update, task, status=123)
 		assert_raises(TypeError, self.create, task, step=123)
 
-
 	def test_update_task(self):
 		task = self.create(m.Asset('billy'), project=m.Project('prj'), step='step')
 
@@ -94,17 +98,9 @@ class TestApi_CreateTask(unittest.TestCase):
 			          **{k:v})
 
 
-
-
-
-
 class _MakeLotsOfStuff(object):
-
 	def create_stuff(self):
 		tm = time.time()
-		if os.environ['QSHOT_SQLITE']=='True':
-			m.set_sqlite_session()
-
 		self.project = m.Project(PROJECTNAME, status='active')
 		self.seqs, self.shots = self.setup_seqs_shots(self.project)
 		self.assets = self.setup_assets(self.project)
@@ -178,6 +174,9 @@ class _MakeLotsOfStuff(object):
 
 
 def _setUp(slef):
+	if os.environ['QSHOT_SQLITE']=='True':
+		m.set_sqlite_session()
+	_setup_testdata.create_current_user()
 	create = _MakeLotsOfStuff().create_stuff()
 	for k in ('project','seqs','shots','assets','users','tasks'):
 		setattr(slef, k, getattr(create, k))
@@ -210,7 +209,6 @@ class TestApi_task__old_test(unittest.TestCase):
 		task.shot = self.shots['s1']
 		assert task.link_type == 'Asset' # link_type still not changed, it definitively should
 
-
 	def test_binary_expressions(self): # move to QuerySet test?
 		anim = api.find('Task', expressions=[m.Task.step=='anim'])
 		anim.execute()
@@ -231,7 +229,6 @@ class TestApi_task__old_test(unittest.TestCase):
 		anim_frank = api.find('Task', step='anim', usernames='frank')
 		assert len(anim_frank) == 2
 		assert anim_frank[0].id == self.tasks['s1_anim'].id
-
 
 	def test_mix_keywords_binary(self): # move to QuerySet test?
 		anim_frank = api.find('Task',
@@ -276,7 +273,6 @@ class TestApi_shots_filtered_by_tasks(unittest.TestCase):
 		return {'Task': {'operator': 'all',
 		                 'conditions': conditions}}
 
-
 	def test_single_status_filters(self):
 		# single status - filter by anim=fin
 		filters = self.make_filters([[['step', 'is', 'anim'],
@@ -290,7 +286,6 @@ class TestApi_shots_filtered_by_tasks(unittest.TestCase):
 		result2 = api.find('Shot', qq_linked=filters)
 		assert [x.code for x in result2] == ['s2']
 
-
 	def test_multi_status_filters(self):
 		# multi status - filter by comp=wtg or rdy
 		filters = self.make_filters([[['step', 'is', 'comp'],
@@ -298,13 +293,11 @@ class TestApi_shots_filtered_by_tasks(unittest.TestCase):
 		result = api.find('Shot', qq_linked=filters)
 		assert [x.code for x in result] == ['s1', 's2']
 
-
 	def test_multi_tasks__all(self):
 		filters = self.make_filters([[['step', 'is', 'anim'], ['status', 'is', ['fin']]],
 		                             [['step', 'is', 'comp'], ['status', 'is', ['wtg']]]])
 		result = api.find('Shot', qq_linked=filters)
 		assert [x.code for x in result] == ['s2']
-
 
 	def test_multi_tasks__any(self):
 		filters = \
@@ -315,6 +308,49 @@ class TestApi_shots_filtered_by_tasks(unittest.TestCase):
 		filters['Task']['operator'] = 'any'
 		result = api.find('Shot', qq_linked=filters)
 		assert [x.code for x in result] == ['s1', 's2']
+
+class TaskBoxFilters(unittest.TestCase):
+	def setUp(self):
+		_setUp(self)
+
+	def _make_args(self, kwargs):
+		ARGS = {
+		    c.t_project: [999L],
+		    c.t_users: [u'Borja'],
+		    c.t_status: ['rdy'],
+		    c.t_steps_shot: [],
+		    c.t_steps_asset: [],
+		    c.t_dates: {},
+		    c.t_workStatusesOnly: False,
+		    c.t_user_tasks_only: False,
+		    c.t_showType_asset: False,
+		    c.t_showType_other: False,
+		    c.t_showType_shot: False,
+		    c.t_default_projects: False,
+		    c.sidebar_textSearch: ''
+		}
+		for k, v in kwargs.items():
+			ARGS[k] = v
+		return ARGS
+
+	def test(self):
+		import qshot.entities.task.page.task_sidebar_load as sbload
+		logger = FakeLogger()
+
+		args = self._make_args({c.t_workStatusesOnly: False})
+		query = sbload.BuildBoxQuery__FIND('status', args, logger)
+		querystr = query.format_query(pretty=False).replace('\n',' ')
+		assert 'SELECT count(`Task`.status) AS count_1, `Task`.status' in querystr
+		assert "`Task`.step NOT IN ('breakdown', 'editorial', 'shoot', 'xsheet')" in querystr
+		assert "`Task`.status NOT IN" not in querystr
+		assert "`Task`.status IS NOT NULL" not in querystr
+
+		args2 = self._make_args({c.t_workStatusesOnly: True})
+		query2 = sbload.BuildBoxQuery__FIND('status', args2, logger)
+		querystr2 = query2.format_query(pretty=False).replace('\n',' ')
+		assert ("`Task`.status NOT IN ('rdy', 'omt', 'hld', 'fin', 'cmpt', '-1', 'none', '')"
+		        " AND `Task`.status IS NOT NULL") in querystr2
+
 
 
 def run(coverage=False):
@@ -331,7 +367,7 @@ def run(coverage=False):
 		cov.start()
 
 	#doctest.testmod(m=qpath, verbose=False)
-
+	run_test(TaskBoxFilters)
 	run_test(TestApi_CreateTask)
 	run_test(TestApi_task__old_test)
 	run_test(TestApi_shots_filtered_by_tasks)
