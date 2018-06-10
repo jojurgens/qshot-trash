@@ -3,10 +3,10 @@ __all__ = ['DateQuery', '_any_or_none', 'date', 'do_condition', 'is_m2o', 'like'
            '_one_to_many', '_cleanup_condition', 'shotdata_get_filters',
            'tag_hack', 'get_days_in_week']
 
-
 import datetime as dt
 import warnings
 import qshot
+from qshot import constants as c
 from qshot import ArgumentError, FilterError
 import sqlalchemy
 from sqlalchemy.sql.expression import BooleanClauseList
@@ -117,7 +117,7 @@ def do_condition(E, condition):
 				# RELATIONAL CONDITION HACK - some old ugly whatever from 2016
 				##if (isinstance(cond, dict) and cond['conditions'] == 'RELATIONAL CONDITION HACK'):
 				##	cond
-				if isinstance(cond, list) and '>#>' in cond[0]: # join2
+				if isinstance(cond, list) and c.JOIN_OPERATOR in cond[0]: # join2
 					# 9786976 -relational condition removed
 					# Cheap hacks galore
 					raise qshot.FilterError('deprecated operator: >#>')

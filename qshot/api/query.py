@@ -6,6 +6,7 @@ from datetime import date, timedelta
 from copy import deepcopy
 
 import qshot
+from qshot import constants as c
 from qshot import ArgumentError
 
 import qshot.lib.helpers as h
@@ -118,7 +119,7 @@ class QuerySet(object):
 			# look for any joins
 			# old crappy code, including ugly backw compat ways
 			for i,f in enumerate(fancyfilters[:]):
-				if '>#>' in f[0]:
+				if c.JOIN_OPERATOR in f[0]:
 					# Used by EntityList._fetch_many_to_many()
 					# Don't think it's used by gui
 					joins2.append(fancyfilters.pop(i))

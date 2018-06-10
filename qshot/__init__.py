@@ -400,6 +400,7 @@ class _Constants:
 	ENTITY_TYPE = 'entity_type'
 	HASH_TYPE = 'entity_type'
 	STEP_SEPARATOR = '_'
+	JOIN_OPERATOR = '>#>'
 
 	# Refactoring Assetfile; Asset.files etc
 	# The table and properties will be renamed eventually

@@ -5,6 +5,7 @@ from UserList import UserList
 import warnings
 
 import qshot as _qshot
+from qshot import constants as c
 from sqlalchemy.orm import class_mapper
 from qshot.sql import TABLES_JOIN as _TABLES_JOIN
 import qshot.sql.model as m
@@ -193,7 +194,7 @@ class _basebase(object):
 		    	AND `Task`.id IN (98297,98298,98299))
 		    	GROUP BY `User`.id ORDER BY `User`.code
 		"""
-		ugliness = there_backref+'>#>'+self.entity_type+'.id'
+		ugliness = there_backref + c.JOIN_OPERATOR + self.entity_type+'.id'
 		all_linked_entities_filters = [[ugliness, 'is', this_ids]] # join2 - eg ['tasks>#>Task.id', 'is', [98297,98298,98299]]
 
 		all_linked_entities = _find(other_type, all_linked_entities_filters,
