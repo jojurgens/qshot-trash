@@ -81,18 +81,20 @@ class SideBarGui(sidebar.SideBarGui):
 			acc.clear_selection.connect(self._setBoxHeightsFromContent)
 
 			if boxCode==c.t_status:
-				def load_statuses2():
-					gui_values = self.get_gui_values()
-					box.loadTaskBox(gui_values)
-					self._setBoxHeightsFromContent()
+				##def load_statuses2():
+				##	gui_values = self.get_gui_values()
+				##	box.loadTaskBox(gui_values)
+				##	self._setBoxHeightsFromContent()
+                ##
+				##	# move this somewhere else: Reload grid if NO statuses already
+				##	# selected in box
+				##	if not self.boxes[c.t_status].get_selected_text():
+				##		self.FILTERS_CHANGED('load_statuses2', True)
+                ##
+				##box.signal_show_work_steps.connect(load_statuses2)
+				##acc.clear_selection.connect(self._setBoxHeightsFromContent)
+				box.signal_show_work_steps.connect(DADDY.FILTERS_CHANGED)
 
-					# move this somewhere else: Reload grid if NO statuses already
-					# selected in box
-					if not self.boxes[c.t_status].get_selected_text():
-						self.FILTERS_CHANGED('load_statuses2', True)
-
-				box.signal_show_work_steps.connect(load_statuses2)
-				acc.clear_selection.connect(self._setBoxHeightsFromContent)
 
 		elif boxCode != 'notes':
 			acc.clear_selection.connect(box.listWidget.clearSelection)

@@ -1,5 +1,5 @@
 HIDE_STEPS = ['breakdown', 'editorial', 'shoot', 'xsheet']
-NOT_WORK_STATUSES = ['rdy', 'omt', 'hld', 'fin', 'cmpt', '-1', 'none', '$NULL'] # 'wtg'
+NOT_WORK_STATUSES = ['wtg', 'omt', 'hld', 'fin', 'cmpt', '-1', 'none', '$NULL'] # 'wtg'
 
 
 class BOXNAMES:
