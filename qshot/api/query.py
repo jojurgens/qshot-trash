@@ -76,11 +76,13 @@ class QuerySet(object):
 		                                             conditions, fancyfilters, columns)
 		query_debug.validate_project_argument(project, entity_type,
 		                                           query_name, m.TABLES[entity_type])
+		columns = columns or []
 		#-----------------------------------------------------------------------
 
 		CLS = self.table = m.TABLES[entity_type]
 		self._query_name = query_name or caller
 
+		"""
 		if columns:
 			# User provided list of columns to return. These must all belong to the
 			# same table (for the time being, anyway). This argument should be a
@@ -91,7 +93,7 @@ class QuerySet(object):
 			log.nag('Custom columns: %s' % columns)
 		else:
 			columns = []
-
+		"""
 		if conditions:
 			# The condition list may be modified by the QuerySet class - to remove
 			# hacky StopMotion arguments, for example - so deepcopy it to preserve the original
