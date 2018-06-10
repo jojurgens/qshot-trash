@@ -925,47 +925,19 @@ class PageLoader(object):
 			self.x_setProject(alternate)
 
 ROLLBAR = False
-def main(splashscreen=_SPLASHSCREEN, logging=False, coverage=1, profile=False):
+def main(splashscreen=_SPLASHSCREEN):
 	if splashscreen and not isinstance(splashscreen, QtGui.QSplashScreen):
 		raise TypeError('splashscreen')
 
-	def RUN():
-		import qshot.gui.manage as manage
-		app, gui = manage.launch(None, splashscreen)
-		_qapp.exec_()
-
-	if coverage:
-		from qshot import Path
-		from coverage import Coverage
-		cov_dir = Path(qshot.ROOT_PACKAGE, 'scripts/coverage')
-		out_dir = Path(cov_dir, 'output').mkdir()
-		cover = Coverage(config_file=qshot.ROOT_PACKAGE+'/scripts/coverage/coverage.ini')
-		cover.start()
-
-		RUN()
-
-		print 'Writing coverage report. Please wait...'
-		cover.stop()
-		cover.html_report(directory=out_dir)
-		print out_dir
-		Path(out_dir).startfile()
-
-	elif profile:
-		import cProfile
-		cProfile.run("main()", filename=r"C:\qvisten_pipeline\qshot-dev\profile.prof")
-		os.system(r"C:\Python27\Scripts\snakeviz.exe C:\qvisten_pipeline\qshot-dev\profile.prof")
-		profile = True
-		RUN()
-
-	else:
-		RUN()
+	import qshot.gui.manage as manage
+	app, gui = manage.launch(None, splashscreen)
+	_qapp.exec_()
 
 if __name__=='__main__':
-	import argparse
-	parser = argparse.ArgumentParser()
-
-	parser.add_argument("action")
-	parser.add_argument("projectname")
-	parser.add_argument("-logging", nargs='?', default='0')
-
+	args = _qshot_bootstrap.parse_args()
 	main()
+	#import cProfile
+	#cProfile.run("main()", filename=r"C:\qvisten_pipeline\qshot-dev\profile.prof")
+	#os.system(r"C:\Python27\Scripts\snakeviz.exe C:\qvisten_pipeline\qshot-dev\profile.prof")
+	#profile = True
+	#RUN()

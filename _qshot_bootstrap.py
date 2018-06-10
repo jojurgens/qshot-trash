@@ -581,15 +581,20 @@ def background_import():
 		_BACKGROUND_IMPORTS = True
 		return thread
 
-def setup_logging(level=0):
-	# Start logging as early as possible
-	import qshot.loggers2 as loggers2
+def parse_args():
 	import argparse
 	parser = argparse.ArgumentParser()
 	parser.add_argument("-logging", nargs='?', default='0')
-	parser.add_argument("-vagina", nargs='?', default='0')
-	level = int(parser.parse_args().logging) or level
+	return {
+	    'logging': parser.parse_args().logging != '0',
+	    'loglevel': int(parser.parse_args().logging) or level
+	}
 
+def setup_logging(level=0):
+	# Start logging as early as possible
+	args = parse_args()
+	level = parse_args()['loglevel'] or level
+	import qshot.loggers2 as loggers2
 	if level:
 		loggers2.QSHOT_LOGGER.setLevel(level)
 		loggers2.addSocketHandler()
