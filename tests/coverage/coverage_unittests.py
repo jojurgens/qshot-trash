@@ -11,7 +11,6 @@ def main():
 
 	import test_api_asset as t;            t.run()
 	import test_api_base as t;             t.run()
-	#import test_api_conditions as t;       t.run()
 	import test_api_fetch as t;            t.run()
 	#import test_api_fetch_LIVE as t;       t.run()
 	import test_api_filters as t;          t.run()

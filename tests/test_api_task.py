@@ -371,6 +371,7 @@ def run(coverage=False):
 	run_test(TestApi_CreateTask)
 	run_test(TestApi_task__old_test)
 	run_test(TestApi_shots_filtered_by_tasks)
+	run_test(TestApi_task_conditions)
 
 	if coverage:
 		cov.stop()

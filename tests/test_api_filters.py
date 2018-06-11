@@ -4,8 +4,8 @@ import datetime as dt
 from fnmatch import fnmatch
 import unittest
 
-##os.environ['QSHOT_SQLITE'] = 'True'
-##os.environ['RUNNING_UNITTEST'] = 'True'
+os.environ['QSHOT_SQLITE'] = 'True'
+os.environ['RUNNING_UNITTEST'] = 'True'
 
 import qshot
 import qshot.api as api
@@ -13,6 +13,8 @@ import qshot.api.find as api_find
 import qshot.sql.model as m
 from qshot.lib.helpers import assert_raises, run_test
 
+import _setup_testdata
+_setup_testdata.create_current_user()
 
 class Test_api_filters(unittest.TestCase):
 
@@ -40,44 +42,28 @@ class Test_api_filters(unittest.TestCase):
 		assert both( get_querystr('Shot', projectname=None) )
 		assert both( get_querystr('Shot', projectname='') )
 
-	def test_datefilters(self):
-		"""This test dos NOT work with SqLite, as it doesn't have a datetime datatype"""
-		#if not api.find_one('Version', [['code', 'is', 'a']])
-		precommit = qshot.C.precommit
-		qshot.C.precommit = False
-		if not api.find('Version', [['code', 'is', 'date_unittest-a']]):
-			versions = {
-		        '2030-04-10 22:15':    m.Version('date_unittest-a', newest=dt.datetime(2030, 4, 10, 22, 15)),
-		        '2030-04-11':          m.Version('date_unittest-b', newest=dt.datetime(2030, 4, 11)),
-		        '2030-04-11 09:09:09': m.Version('date_unittest-c', newest=dt.datetime(2030, 4, 11, 9, 9, 9)),
-		        '2030-04-11 10:11:12': m.Version('date_unittest-d', newest=dt.datetime(2030, 4, 11, 10, 11, 12)),
-		        '2030-04-12 00:00:01': m.Version('date_unittest-e', newest=dt.datetime(2030, 4, 12, 0, 0, 1)),
-		    }
-			for v in versions.values():
-				v.add_to_session()
-			m.Version.commit()
-		else:
-			versions = api.find('Version', ['code', 'startswith','date_unittest-'])
-			versions = dict((v.code, v) for v in versions)
-
-		assert api.find_one('Version', [['code', 'is', 'date_unittest-a']])
-
-		assert 1 == len(api.find('Version', [['newest', 'is', '2030-4-11 09:09:09']]))
-		assert 1 == len(api.find('Version', [['newest', 'is', '2030-4-11']]))
-		assert 3 == len(api.find('Version', [['newest', 'on', '2030-4-11']]))
-		assert 3 == len(api.find('Version', [['newest', 'on', '2030-4-11 09:09:09']]))
-		assert 4 == len(api.find('Version', [['newest', 'larger_or_equal', '2030-4-11']]))
-		assert 3 == len(api.find('Version', [['newest', 'larger_or_equal', '2030-4-11 09:09:09']]))
-		assert 2 == len(api.find('Version', [['newest', 'larger', '2030-4-11 09:09:09']]))
-		assert 1 == len(api.find('Version', [['newest', 'smaller', '2030-4-11'],
-	                                         ['code','startswith','date_unittest']]))
-		# When filtering by `larger than` with just a date, the query will return
-		# other dates from the same day that do have timestamps. Not perfectly intuitive,
-		# perhaps, but so be it
-		assert 3 == len(api.find('Version', [['newest', 'larger', '2030-4-11']]))
-
 	def test_kwargs(self):
 		api.find('Project', code='big_buck_bunny')
+
+	def test_textsearch(self):
+		# Quick and dirty test of text search - we will clean up that code bugtime and write separate tests for it
+		prj = m.Project('wsdjskjdksjdkjsd')
+		S = m.Shot
+		qvisten_shotnames = ['q001.0_s001.0', 'q001.0_s001.0b', 'q001.0_s001.5',
+		                     'q001.0_s002.0', 'q001.0_s003.0',  'q001.0_s004.0',
+		                     'q001.0_s011.0', 'q001.0_s012.0',  'q001.0_s013.0',
+		                     'q017.0_s001.0', 'q017.0_s001.5b', 'q017.0_s001.5', 'q017.0_s001.0']
+		qvisten_shots = dict((code, S(code, project=prj)) for code in qvisten_shotnames)
+		[s.add_to_session() for s in qvisten_shots.values()]
+		m.commit()
+
+		shots = api.find('Shot', text_search='1 1', order_by='code')
+		assert [s.code for s in shots] ==  ['q001.0_s001.0', 'q001.0_s001.0b', 'q001.0_s001.5']
+
+		assert api.find('Shot', text_search='1 1b', order_by='code') == []
+
+		shots = api.find('Shot', text_search='q*b', order_by='code')
+		assert [s.code for s in shots] ==  [u'q001.0_s001.0b', u'q017.0_s001.5b']
 
 def run():
 	run_test(Test_api_filters)
