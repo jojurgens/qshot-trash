@@ -52,7 +52,7 @@ class ProjectMenu(QtGui.QMenu):
 		self.addSeparator()
 
 		self.add_project_actions(self, main_projects,
-		                         show_first=['kutoppen','solan3','sabeltann','pode'])
+		                         show_first=['kutoppen','sabeltann'])
 		self.addSeparator()
 
 		if more_projects:
@@ -67,8 +67,8 @@ class ProjectMenu(QtGui.QMenu):
 		submenu_old_projects.setTearOffEnabled(True)
 		submenu_old_projects.setTitle('Old Projects')
 		self.addMenu(submenu_old_projects)
-		self.add_project_actions(submenu_old_projects, old_projects,
-		                         ['knutsen','solan','solan2','hakkebakke','odd'])
+		self.add_project_actions(submenu_old_projects, old_projects)
+		#                         ['knutsen','solan','solan2','solan3','hakkebakke','odd'])
 
 		testprojects = project_cache.get_testprojects()
 		submenu_testprojects = QtGui.QMenu(self)
