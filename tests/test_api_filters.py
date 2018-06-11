@@ -16,7 +16,70 @@ from qshot.lib.helpers import assert_raises, run_test
 import _setup_testdata
 _setup_testdata.create_current_user()
 
+def _very_simple_project():
+	S = m.Shot
+	prj = m.Project('prj')
+	prj.add_to_session()
+	S('abc', project=prj)
+	S('ab', project=prj)
+	S('bc', project=prj)
+	S('bac', project=prj)
+	S('c', project=prj)
+	S('a', project=prj)
+	S('A', project=prj)
+	prj.commit()
+	return prj
+_PROJECT = _very_simple_project() # yeah, i know
+
 class Test_api_filters(unittest.TestCase):
+
+	def test_like(self):
+		prj = _PROJECT.id #['project_id','is',self.project.id]
+		q = api.find('Shot', ['code','startswith','a'], project=prj)
+		assert "code LIKE 'a%'" in  q._queryset.format_query()
+		assert [s.code for s in q] == ['A', 'a', 'ab', 'abc']
+
+		q = api.find('Shot', ['code','not_startswith','a'], project=prj)
+		assert "code NOT LIKE 'a%'" in  q._queryset.format_query()
+		assert [s.code for s in q] == ['bac', 'bc', 'c']
+
+		q = api.find('Shot', ['code','contains','a'], project=prj)
+		assert "code LIKE '%a%'" in  q._queryset.format_query()
+		assert [s.code for s in q] == ['A', 'a', 'ab', 'abc', 'bac']
+
+		q = api.find('Shot', ['code','not_contains','a'], project=prj)
+		assert "code NOT LIKE '%a%'" in  q._queryset.format_query()
+		assert [s.code for s in q] == ['bc', 'c']
+
+		q = api.find('Shot', [['code','endswith','c'],
+		                     ['project_id','is', prj]], project=prj)
+		assert "code LIKE '%c'" in  q._queryset.format_query()
+		assert [s.code for s in q] == ['abc', 'bac', 'bc', 'c']
+
+		q = api.find('Shot', [['code','not_endswith','c']], project=prj)
+		assert "code NOT LIKE '%c'" in  q._queryset.format_query()
+		assert [s.code for s in q] == ['A', 'a', 'ab']
+
+	def test_pass_project_and_fancyfilters(self):
+		prj = _PROJECT
+		fltr = ['code','is','abc']
+		q1 = api.find('Shot', fltr, project = prj)
+		q2 = api.find('Shot', [fltr], project = prj)
+		q3 = api.find('Shot', fltr, project = prj.id)
+		q4 = api.find('Shot', fltr, project = {'id': prj.id})
+		q5 = api.find('Shot', [fltr, ['project_id','is',prj.id]], project = {'id': prj.id})
+
+		q6 = api.find('Shot', fltr, project = prj.code)
+		q7 = api.find('Shot', [fltr, ['project_id','is',prj.id]], project = prj.code)
+
+		for q in (q1,q2,q3,q4):
+			assert ('WHERE `Shot`.retired = 0 '\
+			        'AND `Shot`.code = \'abc\' '
+			        'AND `Shot`.project_id = %i ORDER BY `Shot`.code') % prj.id \
+			       in q._queryset.format_query()
+		for q in (q6,q7):
+			assert 'AND `Shot`.code = \'abc\' AND `Shot`.project_id = %i' % prj.id \
+			       in q._queryset.format_query()
 
 	def test_empty_value(self):
 		def both(querystr):

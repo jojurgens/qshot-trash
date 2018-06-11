@@ -66,7 +66,8 @@ from qshot.qt.QtGui import (QWidget, QLineEdit, QComboBox, QLabel,
                                 QTabWidget, QApplication, QStackedWidget,
                                 QDateEdit, QDateTimeEdit, QFont, QFontComboBox,
                                 QFontDatabase, QGridLayout, QDoubleValidator,
-                                QTextEdit, QFormLayout)
+                                QTextEdit, QFormLayout,
+                                QGroupBox)
 from qshot.qt.QtCore import Qt, Signal, QSize, Slot, Property
 import datetime
 
@@ -434,6 +435,37 @@ class FormTabWidget(QWidget):
     def get(self):
         return [ widget.get() for widget in self.widgetlist]
 
+##class GroupWidget(QWidget):
+##    update_buttons = Signal()
+##
+##    def __init__(self, datalist, comment="", parent=None):
+##        QWidget.__init__(self, parent)
+##        layout = QVBoxLayout()
+##        self.tabwidget = QGroupBox()
+##        self.tabwidget.setTitle('anus')
+##        layout.addWidget(self.tabwidget)
+##        self.setLayout(layout)
+##        self.widgetlist = []
+##        groubBoxLauyout = QHBoxLayout()
+##        self.tabwidget.setLayout(groubBoxLauyout)
+##        for data, title, comment in datalist:
+##            if len(data[0])==3:
+##                widget = FormComboWidget(data, comment=comment, parent=self)
+##            else:
+##
+##                widget = FormWidget(data, comment=comment, parent=self)
+##            #index = self.tabwidget.addTab(widget, title)
+##            #self.tabwidget.setTabToolTip(index, comment)
+##            self.widgetlist.append(widget)
+##            groubBoxLauyout.addWidget(widget)
+##
+##    def setup(self):
+##        for widget in self.widgetlist:
+##            widget.setup()
+##
+##    def get(self):
+##        return [ widget.get() for widget in self.widgetlist]
+
 
 class FormDialog(QDialog):
     """Form Dialog"""
@@ -600,10 +632,50 @@ if __name__ == "__main__":
                             "Global title"))
 '''
 if __name__ == "__main__":
-    main = [('PROJECT', 'kutoppen'),
-            ('SEQUENCE', 'q001.0'),
-            ('VERSION', 'animatic_v001'),
-            ('ROOT', [0, 'N:','P:','G:','S:'])]
+
+    ##support.PRINT_LOG = False
+    ##SEQNAME = 'q005.0'
+    ##PROJECTNAME = 'sabeltann'
+    ##EDITNAME = 'animatic3.5'
+    ##VERSION = 1
+    ##DRY_RUN = False
+    ##_loc = locals().copy()
+    ##
+    ##ARGS = {
+    ##    'project':          PROJECTNAME,
+    ##    'sequence':         SEQNAME,
+    ##    'import_dir':       (r'N:\{PROJECTNAME}\editorial\qshot_import\{EDITNAME}'
+    ##                         r'\{SEQNAME}_{EDITNAME}_v{VERSION:03d}').format(**_loc),
+    ##    'enforce_start_on_zero': True,
+    ##    'fps':              24,
+    ##    'edit_name':        EDITNAME,
+    ##    'version_number':   1,
+    ##    #'path_movie':      '{SEQNAME}_{EDITNAME}_v001.mov'.format(**_loc),
+    ##    'path_movie':      '{SEQNAME}_{EDITNAME}_v001_stb.mov'.format(**_loc),
+    ##    'path_edl':        '{SEQNAME}_{EDITNAME}_v001.edl'.format(**_loc),
+    ##    'path_audio':      '{SEQNAME}_{EDITNAME}_v001.wav'.format(**_loc),
+    ##    'dry_run':         DRY_RUN
+    ##}
+
+
+    main = [
+        ('PROJECTNAME', 'sabeltann'),
+        ('SEQNAME',     'q001.0'),
+        ('EDITNAME',    'animatic3.5'),
+        ('VERSION',     1),
+        (None,          ''),
+        (None,          'Options:'),
+        ('fps',         24),
+        ('dry_run',     False),
+        (None,         ''),
+        (None,         'Templates:'),
+        ('import_dir',  (r'N:\{PROJECTNAME}\editorial\qshot_import\{EDITNAME}'
+                         r'\{SEQNAME}_{EDITNAME}_v{VERSION:03d}')),
+
+        ('path_movie',  '{SEQNAME}_{EDITNAME}_v001_stb.mov'),
+        ('path_edl',    '{SEQNAME}_{EDITNAME}_v001.edl'),
+        ('path_audio',  '{SEQNAME}_{EDITNAME}_v001.wav'),
+        ]
 
     overrides = [('PROJECTDIR',    r'ROOT\PROJECT'),
                  ('Import Folder', r'PROJECTDIR\editorial\qshot_import\SEQUENCE_animatic_v001'),
