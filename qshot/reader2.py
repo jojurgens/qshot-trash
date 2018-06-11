@@ -1032,16 +1032,17 @@ def asset_fetch_shotcount(projectname, assets, callback):
 		       Sequence.code AS seqname, Sequence.cut_duration
 		 FROM Sequence, x_Sequence_Asset
 		WHERE x_Sequence_Asset.Asset_id IN (%s)
-		AND Sequence.id = x_Sequence_Asset.Sequence_id
-		GROUP BY x_Sequence_Asset.Asset_id, Sequence.code""" % ids
+		   AND Sequence.id = x_Sequence_Asset.Sequence_id
+		   GROUP BY x_Sequence_Asset.Asset_id, Sequence.code""" % ids
 	else:
 		query = """
 		SELECT x_Shot_Asset.Asset_id,
-		Shot.seqname AS seqname, Shot.cut_duration
-		 FROM Shot, x_Shot_Asset
-		WHERE x_Shot_Asset.Asset_id IN (%s)
-		AND Shot.id = x_Shot_Asset.Shot_id
-		GROUP BY x_Shot_Asset.Asset_id, Shot.id""" % ids
+		       Shot.seqname AS seqname, Shot.cut_duration
+		  FROM Shot, x_Shot_Asset
+		  WHERE x_Shot_Asset.Asset_id IN (%s)
+		       AND Shot.id = x_Shot_Asset.Shot_id
+		       AND Shot.status != 'omt'
+		       GROUP BY x_Shot_Asset.Asset_id, Shot.id""" % ids
 
 	query_result = sqh.execute(query)#, inject={'entitytype': 'Asset'})
 	#shotcounts = dict((x['Asset_id'],0) for x in query_result)
@@ -1062,7 +1063,7 @@ def asset_fetch_shotcount(projectname, assets, callback):
 			result[row['seqname']].setdefault(id, 0)
 			result[row['seqname']][id] += 1
 
-	typestr = 'seq' if projectname in ('elias','knutsen','sabeltann') else 'shot'
+	typestr = 'seq' if projectname in ('elias','knutsen') else 'shot'
 	for id, shotcount in result['shot_count'].items():
 		if result['frames'][id] > 3600:
 			length = '{0:.1f} min'.format((float(result['frames'][id]) / 24) / 60)

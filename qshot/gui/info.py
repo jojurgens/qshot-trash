@@ -305,6 +305,10 @@ class StatusBarInfo(object):
 		                         if x['_cache_parent_child'] and not x['parent_id']]},
 		    'child': {'shots': [x for x in self.entities if x['parent_id']]},
 		    }
+		omitted = dict((x, []) for x in shots_by_type.keys())
+		for group, data in shots_by_type.items():
+			omitted[group] = [s for s in data['shots'] if s['status']=='omt']
+			data['shots'] = [s for s in data['shots'] if s['status']!='omt']
 
 		for k,v in shots_by_type.items():
 			if not v['shots']:
@@ -312,7 +316,8 @@ class StatusBarInfo(object):
 			else:
 				shots_by_type[k].update({'count': len(v['shots']), 'length': 0, 'atleast':''})
 
-		slected = self.selected
+		slected = [s for s in self.selected if s['status'] != 'omt']
+		omitted['selected'] = [s for s in self.selected if s['status'] == 'omt']
 		slected_mainshots = 0
 		slected_childshots = 0
 		count_selected = len(slected)
@@ -343,7 +348,7 @@ class StatusBarInfo(object):
 				    'count': shots_by_type['main']['count'] + shots_by_type['child']['count'],
 				    'length': shots_by_type['main']['length'] + shots_by_type['child']['length'],
 				    'seconds': shots_by_type['main']['seconds'] + shots_by_type['child']['seconds']}
-
+				# subshots - only used on Solan3 up until this point
 				text = ('{main[count]} shots/{child[count]} subshots'
 				        ' - {main[length]}/{child[length]} frames,'
 				        ' ({main[seconds]}/{child[seconds]} seconds)'
@@ -362,17 +367,28 @@ class StatusBarInfo(object):
 			if frames >  0:
 				seconds = self.sec_or_min(frames)
 				text += ' - %s%i frames  (%s)' % (approx, frames, seconds)
+				if omitted['selected']:
+					text += ' (+ %i omitted shots)' % len(omitted['selected'])
 
 		elif self.entities:
-			frames = 0
-			for x in self.entities:
-				if x[length_key]:
-					frames += x[length_key]
-				else:
-					approx = 'At least '
-			if frames >  0:
-				seconds = self.sec_or_min(frames)
-				text += ' - %s%i frames  (%s)' % (approx, frames, seconds)
+			if not slected and omitted['selected']:
+				text = 'Selected %i omitted shots' % len(omitted['selected'])
+			else:
+				frames = 0
+				omitted['frames'] = 0
+				for s in self.entities:
+					if s['status'] == 'omt':
+						omitted['frames'] += s[length_key]
+					else:
+						if s[length_key]:
+							frames += s[length_key]
+						else:
+							approx = 'At least '
+				if frames >  0:
+					seconds = self.sec_or_min(frames)
+					text += ' - %s%i frames  (%s)' % (approx, frames, seconds)
+				elif omitted['main']:
+					text = '%i omitted shots' % len(omitted['main'])
 		else:
 			text = 'xxx'
 		return text
