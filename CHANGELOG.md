@@ -1,6 +1,11 @@
 ﻿2.7
 =============
 
+**2.7g** - 2018-06-05
+* Fixed Refresh Thumbnail command on Gallery files
+* Don't include shots with status Omit when calculating total length and shot count
+* Deprecated Page.get_info() - functionality has been moved to info.StatusBarInfo
+
 **2.7f** - 2018-06-05
 * Repaired Playback Settings menu
 * Disabled 'Merge with currently playing' in Playback settings menu

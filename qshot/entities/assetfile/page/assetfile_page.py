@@ -238,11 +238,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			viewer.signal_command.connect(self._command_delegator)
 		self.APP.window.settingsWrite()
 
-
-	def get_info(self):
-		text = super(Page, self).get_info()
-		return text.replace('assetfile', 'item')
-
 	def _command_delegator(self, what, args):
 		if 'status' in args:
 			args # breakpoint - bug #3414

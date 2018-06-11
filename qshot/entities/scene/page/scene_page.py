@@ -31,7 +31,3 @@ class Page(Page):
 	__debug = register_logger(_LOGNAME+'.Page').debug
 	__critical = register_logger(_LOGNAME+'.Page').critical
 	__signal = register_logger(_LOGNAME+'.Page.signals').warn
-
-
-	def get_info(self):
-		return ''

@@ -612,24 +612,6 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		return self.sequences
 
 
-	def get_info(self):
-		if not hasattr(self, 'GRID') or not self.GRID.ENTITY_LIST2:
-			return ''
-		count_all = len(self.GRID.ENTITY_LIST2)
-		items = self.get_selected_entities()
-		count_selected = len(items)
-
-		what = self.page_type.lower()
-		if count_all==0:
-			text = ''
-		elif items and count_all!=count_selected:
-			text = '%i/%s %ss' % (count_selected, count_all, what)
-		else:
-			text = '%i %ss' % (count_all, what)
-		self.__log.debug(text)
-		return text
-
-
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
 
