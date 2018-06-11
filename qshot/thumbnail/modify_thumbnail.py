@@ -70,7 +70,29 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 				# Presumably we're just refreshing a thumbnail, so reuse the fit
 				# that was used previously
 				fit = thumb_db.get('thumbnail_fit')
-
+		else:
+			# No thumbnail exists - conversion may have failed. Try to figure
+			# out what the source is and run create_thumbnail
+			if ent['entity_type'] == 'Assetfile':
+				source = ent['path_origin'] or ent['path']
+				if source:
+					import create_thumbnail as cr
+					#cr.create(entity=ent, projectname=ent['project']['code'],
+					#          entity_type='Assetfile', entity_id=ent,
+					#          source='', target='', fit='', rotate=0,
+					#          source_width=None, source_height=None,
+					#          target_width=320, target_height=320,
+					#          format='', callback=None, error_callback=None,
+					#          thumbnail_data=None, save_to_database=True,
+					#          caller='')
+					args = {'entity_type': qshot.constants.GALLERY,
+					        'projectname': ent['projectname'],
+					        'entity_id':   ent['id'],
+					        'source':      source,
+					        'fit':         fit,
+					        'save_to_database': True}
+					RESULT.append(cr_thumb.create(**args))
+				continue
 
 		# old 3.0 code:
 		"""
