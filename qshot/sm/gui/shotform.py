@@ -721,7 +721,7 @@ class _FormBase(object):
 
 		scratch.setValue_assetBoxes(self, sourcedata[0].get('assets',[]))
 
-		if self.app18.global_config['playback']['quicktime']['auto_load']:
+		if self.app18.preferences2018.playPrefs['quicktime']['auto_load']:
 			self.daddy.showWebView(sourcedata)
 		else:
 			self.daddy.showThumbnail() # always hide webview when loading new entity
@@ -1299,7 +1299,7 @@ class Form(_FormBase):
 		self.daddy.setCursor(Qt.ArrowCursor)
 
 		assert self.daddy.mainPage.config_global == self.app18.global_config
-		if self.app18.global_config['playback']['quicktime']['auto_load']:
+		if self.app18.preferences2018.playPrefs['quicktime']['auto_load']:
 			self.daddy.showWebView(sourcedata)
 		else:
 			self.daddy.showThumbnail() # always hide webview when loading new entity

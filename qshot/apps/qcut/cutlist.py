@@ -50,7 +50,7 @@ FPS = int(os.getenv('FPS','24'))
 
 class CutList(object):
 	_log = register_logger(_LOGNAME+'.CutList')
-	_log.debug2 = lambda x: x
+	_log.debug2 = _log.debug
 	__version__ = '1.1.1'
 	def __init__(self,
 	             data_file = '',
@@ -121,7 +121,7 @@ class CutList(object):
 
 
 	def apply_final_maya_cleanup_2014(self):
-		self._log.debug('')
+		self._log.info('')
 		util.parentAndRenameCameras()
 		util.lockShotNodes()
 		util.apply_final_maya_cleanup_2016()
@@ -185,7 +185,7 @@ class CutList(object):
 			return self.args.get(name, publish.PublishThumbnails)
 
 	def xml_read(self, data_file):
-		self._log.debug('')
+		self._log.info(data_file)
 		overrides = self.get_overrides()
 		IMPORTER = self._get_class('Importer')
 		reader = IMPORTER(maya=self.args['maya'],

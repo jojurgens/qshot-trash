@@ -554,8 +554,6 @@ class ImportEdlApp(object):
 
 		if self.importer.shots_new: # or updated
 			self.save_activity()
-		if create_thumbnails:
-			self.create_thumbnails()
 
 		if export_audio:
 			self.export_audio()
@@ -564,6 +562,8 @@ class ImportEdlApp(object):
 			##			                   self.importer.sequence,
 			##                               self.importer.shots_all)
 			##aud.execute(dry_run=self.dry_run)
+		if create_thumbnails:
+			self.create_thumbnails()
 
 		return self.importer
 
@@ -672,7 +672,11 @@ class ImportEdlApp(object):
 		return create_version(self, *args, **kwargs)
 
 	def create_thumbnails(self, overwrite=False):
-		create_thumbnails(self.importer.shots_all, dry_run=self.dry_run, overwrite=overwrite)
+		if not self.importer.shots_all:
+			# Let's assume user wants to create thumbnails on already existing shots
+			self.importer._get_database_records()
+		shots = self.importer.shots_all
+		create_thumbnails(shots, dry_run=self.dry_run, overwrite=overwrite)
 
 	def _set_shotdata(self, cut, shot, dry_run=None): # plugin/hook
 		# _set_shotdata() is located on App, not Importer. Kind'a stupid, but it

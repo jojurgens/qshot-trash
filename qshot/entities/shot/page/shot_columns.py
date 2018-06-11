@@ -82,7 +82,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                                                         'dataSetter': editorial_columns.dataSetter_seconds,
 		                                                         'columnGroup': 'Editorial'}),
 
-		    editorial_columns.EditSummaryColumn(columnGroup='Editorial', hidden=not _MAYA),
+		    editorial_columns.EditSummaryColumn(columnGroup='Editorial'),
 
 		    ('cut_in',      '',             'int',  True,   {'hidden': not _MAYA,
 		                                                     'cellClass': qgrid_entities.IntCell,

@@ -133,7 +133,7 @@ class ToolBar(tb3.ToolBar,
 		self.__debug('')
 		import qshot.config_tasks as config_tasks
 		steps = config_tasks.get_steps3(self.page_type, self.project['code'],
-		                                     playable=True)
+		                                playable=True)
 
 		if self.project['code']=='rulletrappen' and 'light' in steps:
 			steps.pop(steps.index('layout'))

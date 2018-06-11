@@ -69,7 +69,7 @@ def export_shot_audio(audio_seq    = '',
             'fps':            fps,
 	        'audio_length':   shot_end - shot_start, # NOT +1!
 	        'audio_start':    shot_start - audio_offset,
-            'audio_offset-WRONG': float(shot_start - audio_offset) / -fps,
+            #'audio_offset-WRONG': float(shot_start - audio_offset) / -fps,
             'audio_offset':   audio_offset,
             'audio_seq':      audio_seq,
             'audio_shot':     audio_shot}

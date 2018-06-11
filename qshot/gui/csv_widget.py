@@ -240,7 +240,7 @@ class SelectMappingCombo(QtGui.QComboBox):
 
 import qshot
 from qshot import Path
-TABLE_STYLESHEET = Path(qshot.ROOT + r'\configg\colors\qss\qdarkstyle.qss').read()
+TABLE_STYLESHEET = Path(r'c:\qvisten_pipeline\qshot-dev\qshot\qt\tank\console\style_minimum.css').read()
 TABLE_STYLESHEET += """
 QTableView{
     border: 1px solid #76797C;
