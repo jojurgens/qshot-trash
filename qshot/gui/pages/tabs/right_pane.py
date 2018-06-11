@@ -152,8 +152,10 @@ class RightPane(QtGui.QWidget):
 		self.notePanel.headerWidget.hide()
 
 		if page.page_type=='Note':
+			# This is redundant - the grid is hidden on note page. But let's not risk any side effects
 			def _onNoteUpdated(page, action, data):
-				page.GRID.injectRows([x.extract() for x in data])
+				# Bugfix #3427
+				page.notePanel.GRID.injectRows([x.extract() for x in data])
 			self.noteApp18.signals.note_updated.connect(
 			    lambda *x: _onNoteUpdated(self, *x))
 

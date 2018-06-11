@@ -223,7 +223,8 @@ class FilmStripWidget(QtGui.QFrame):
 	SPACER = True
 	def setThumbnail(self, entity):
 		if not entity:
-			self.gui.filmStrip.setSource(None, None, None)
+			# Bugfix #3422
+			self.filmStrip.setSource(None, None, None)
 			return
 		if not entity.get('thumbnail') and entity.get('_thumbnail'):
 			entity['thumbnail'] = qshot._extract_thumbnail(entity, sql=True)
