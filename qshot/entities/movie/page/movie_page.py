@@ -33,7 +33,5 @@ class Page(Page):
 	__signal = register_logger(_LOGNAME+'.Page.signals').warn
 
 
-	def get_info(self):
-		return ''
 	def set_step(self, x):
 		pass

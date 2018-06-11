@@ -305,6 +305,10 @@ class StatusBarInfo(object):
 		                         if x['_cache_parent_child'] and not x['parent_id']]},
 		    'child': {'shots': [x for x in self.entities if x['parent_id']]},
 		    }
+		omitted = dict((x, []) for x in shots_by_type.keys())
+		for group, data in shots_by_type.items():
+			omitted[group] = [s for s in data['shots'] if s['status']=='omt']
+			data['shots'] = [s for s in data['shots'] if s['status']!='omt']
 
 		for k,v in shots_by_type.items():
 			if not v['shots']:
@@ -312,7 +316,8 @@ class StatusBarInfo(object):
 			else:
 				shots_by_type[k].update({'count': len(v['shots']), 'length': 0, 'atleast':''})
 
-		slected = self.selected
+		slected = [s for s in self.selected if s['status'] != 'omt']
+		omitted['selected'] = [s for s in self.selected if s['status'] == 'omt']
 		slected_mainshots = 0
 		slected_childshots = 0
 		count_selected = len(slected)
@@ -343,7 +348,7 @@ class StatusBarInfo(object):
 				    'count': shots_by_type['main']['count'] + shots_by_type['child']['count'],
 				    'length': shots_by_type['main']['length'] + shots_by_type['child']['length'],
 				    'seconds': shots_by_type['main']['seconds'] + shots_by_type['child']['seconds']}
-
+				# subshots - only used on Solan3 up until this point
 				text = ('{main[count]} shots/{child[count]} subshots'
 				        ' - {main[length]}/{child[length]} frames,'
 				        ' ({main[seconds]}/{child[seconds]} seconds)'
@@ -362,17 +367,28 @@ class StatusBarInfo(object):
 			if frames >  0:
 				seconds = self.sec_or_min(frames)
 				text += ' - %s%i frames  (%s)' % (approx, frames, seconds)
+				if omitted['selected']:
+					text += ' (+ %i omitted shots)' % len(omitted['selected'])
 
 		elif self.entities:
-			frames = 0
-			for x in self.entities:
-				if x[length_key]:
-					frames += x[length_key]
-				else:
-					approx = 'At least '
-			if frames >  0:
-				seconds = self.sec_or_min(frames)
-				text += ' - %s%i frames  (%s)' % (approx, frames, seconds)
+			if not slected and omitted['selected']:
+				text = 'Selected %i omitted shots' % len(omitted['selected'])
+			else:
+				frames = 0
+				omitted['frames'] = 0
+				for s in self.entities:
+					if s['status'] == 'omt':
+						omitted['frames'] += s[length_key]
+					else:
+						if s[length_key]:
+							frames += s[length_key]
+						else:
+							approx = 'At least '
+				if frames >  0:
+					seconds = self.sec_or_min(frames)
+					text += ' - %s%i frames  (%s)' % (approx, frames, seconds)
+				elif omitted['main']:
+					text = '%i omitted shots' % len(omitted['main'])
 		else:
 			text = 'xxx'
 		return text
@@ -499,3 +515,57 @@ class StatusBarInfo(object):
 				d = dt.datetime(1,1,1) + sec
 				return '%i min, %i sec' % (d.minute, d.second)
 			return '%i sec' % seconds
+
+##	def projectText(self):
+##
+##		def total_size_count(slected):
+##			totalsize, totalsize_all   = 0, True
+##			totalcount, totalcount_all = 0, True
+##
+##			for x in slected:
+##				if x['size']:
+##					totalsize += x['size']
+##				else:
+##					totalsize_all = False
+##				if x['file_count']:
+##					totalcount += x['file_count']
+##				else:
+##					totalcount_all = False
+##			return totalsize, totalsize_all, totalcount, totalcount_all
+##
+##		def sizeof_fmt(num):
+##			#num = num / 1024.0 / 1024.0
+##			#num = num * 1024
+##			for x in [' mb',' gb',' tb']:
+##				if num < 1024.0:
+##					return "%3.1f %s" % (num, x)
+##				num /= 1024.0
+##
+##		if not self.ENTITY_LIST2:
+##			return ''
+##		count_all = len(self.ENTITY_LIST2)
+##		slected = self.get_selected_entities()
+##		count_selected = len(slected)
+##
+##		if count_selected and count_all!=count_selected:
+##			text = '%i/%s projects' % (count_selected, count_all)
+##			totalsize, totalsize_all, totalcount, totalcount_all = total_size_count(slected)
+##
+##		elif self.ENTITY_LIST2:
+##			text = '%i projects%s' % (count_all, ('','s')[count_all>1])
+##			totalsize, totalsize_all, totalcount, totalcount_all = total_size_count(self.ENTITY_LIST2)
+##		else:
+##			text = ''
+##		if totalcount:
+##			totalcount = pretty_number(totalcount)
+##
+##		if count_all and totalsize == 0:
+##			pass#text += ' - 0 kb'
+##		elif totalsize:
+##			if not totalcount_all:
+##				at_least = 'at least '
+##			else:
+##				at_least = ''
+##			text += ' - %s%s / %s files' % (at_least, sizeof_fmt(totalsize), totalcount)
+##		return text
+##

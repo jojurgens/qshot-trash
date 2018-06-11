@@ -55,7 +55,7 @@ class SettingsMenu(main_config.SettingsMenu):
 
 	def build(self):
 		settings = self.settings()
-		self.createAction('Auto Play', 'auto_play', None,
+		self.createAction('Auto Play', 'auto_play',
 		           lambda x: self.setValue('auto_play', x),
 		           checked=settings.get('auto_play'))
 
@@ -223,7 +223,8 @@ class FilmStripWidget(QtGui.QFrame):
 	SPACER = True
 	def setThumbnail(self, entity):
 		if not entity:
-			self.gui.filmStrip.setSource(None, None, None)
+			# Bugfix #3422
+			self.filmStrip.setSource(None, None, None)
 			return
 		if not entity.get('thumbnail') and entity.get('_thumbnail'):
 			entity['thumbnail'] = qshot._extract_thumbnail(entity, sql=True)

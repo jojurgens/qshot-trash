@@ -280,6 +280,9 @@ def _tagEditor_setFocus(widget):
 # TODO: look at user_details_save; only setting changed values etc
 def save(self, widget, colname, value):
 	LOG('')
+	if not self.current_entity: # Bugfix #3484
+		self.APP.show_error('No shot selected')
+		return
 	if 1:
 		if self.setting_initial_values:
 			return

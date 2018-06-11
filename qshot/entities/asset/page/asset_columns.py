@@ -125,7 +125,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		SM = projectname in ('hakkebakke','solan3')
 		SM_ODD = projectname in ('hakkebakke','odd','solan3')
 		SHOW_SHOTCOUNT = (projectname in ('elias','knutsen','odd','sabeltann') or SM)
-		SEQ_SHOT_STR = 'Seq' if projectname in ('elias','knutsen','sabeltann') else 'Shot'
+		SEQ_SHOT_STR = 'Seq' if projectname in ('elias','knutsen') else 'Shot'
 
 		_columns_config = [
 			('hack',          '.',         'str',      False, {'width':15, 'hidden':True, 'private':True}),
