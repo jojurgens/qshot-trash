@@ -1,10 +1,12 @@
+import sys
 import app, support
 
 import qshot.loggers2 as loggers
 LOG = loggers.getLogger(loggers.getLogName(__file__))
 
 support.PRINT_LOG = False
-SEQNAME = 'q005.0'
+
+SEQNAME = sys.argv[1]
 PROJECTNAME = 'sabeltann'
 EDITNAME = 'animatic3.5'
 VERSION = 1
