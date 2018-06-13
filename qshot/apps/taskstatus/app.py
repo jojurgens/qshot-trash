@@ -81,6 +81,7 @@ class StatusApp(_qshot_core.Application):
 				                  defaultWidth=700,
 				                  defaultHeight=900)
 		tabs = [
+				['Asset', 'sabeltann', 'Sabeltann Assets'], ##, qicons.shotgun.Asset.QIcon],
 				['Asset', 'kutoppen', 'Kutoppen Assets'], ##, qicons.shotgun.Asset.QIcon],
 		        ['Shot',  'kutoppen', 'Kutoppen Seqs'], ##, qicons.shotgun.Shot.QIcon],
 				['Asset', 'elias', 'Elias Assets'], ##, qicons.shotgun.Asset.QIcon],

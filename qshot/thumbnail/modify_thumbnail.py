@@ -59,7 +59,7 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 	for i, ent in enumerate(entities):
 
 		thumb_db = ent['thumbnail']
-		if thumb_db and thumb_db.get('thumbnail'):
+		if thumb_db:
 			# entity's thumbnail dict has extra data. This shouldn't be
 			# included when resaving thumbnail data, so get rid of it right away
 			thumb_db = thumb_db.copy()
@@ -84,7 +84,7 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 					#          format='', callback=None, error_callback=None,
 					#          thumbnail_data=None, save_to_database=True,
 					#          caller='')
-					args = {'entity_type': 'Assetfile',
+					args = {'entity_type': qshot.constants.GALLERY,
 					        'projectname': ent['projectname'],
 					        'entity_id':   ent['id'],
 					        'source':      source,
@@ -92,7 +92,7 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 					        'save_to_database': True}
 					RESULT.append(cr_thumb.create(**args))
 				continue
-
+				
 		# source origin is the original file; source_path is Qshot's copy of the
 		# original. This is for Assets; not Versions - not sure about other types
 		if not thumb_db \
