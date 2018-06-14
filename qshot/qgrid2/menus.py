@@ -542,7 +542,7 @@ class GroupingMenu(_BaseMenu):
 			act.setChecked(False)
 		if self.VIEW.CONTROLLER.gridGrouping():
 			for groupEntry in self.VIEW.CONTROLLER.grouping2018.groupConf18:
-				if groupEntry['column'] in self.actions:
+				if groupEntry['column'] in self.actions.values():
 					self.actions[groupEntry['column']].setChecked(True)
 
 

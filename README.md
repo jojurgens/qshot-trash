@@ -3,6 +3,26 @@ qshot
 
 The pipeline that ate Tokyo
 
+3.0-beta36
+-----------------------------------------------
+May/June 2018
+* Fixes fixes fixes
+* Add/remove/update rows; inject thumbnails
+* More save data fixes and improvements
+* Mega simplify qgrid.data
+  - Use original sourcedata dict for each row.
+  - Mush simpler injecting of data
+  - Add/remove/update rows, thumbnails.
+
+
+3.0-beta 34-35
+-----------------------------------------------
+
+* Screengrab and paste/grab thumbnail; improved screengrab functionality; aspect ratio
+* Simplified qgrid.DisplayData.rows
+  Use RowData class for source data - not just dict or sdict.
+
+
 3.0-beta32a
 -----------------------------------------------
 

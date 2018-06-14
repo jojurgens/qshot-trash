@@ -496,7 +496,7 @@ class ColumnList(DictMixin):
 				c['headerToolTip'] = '<b>%s</b>' % c['nicename']
 
 			# add debug info to the header tooltip
-			if 'qshot-dev' in __file__:
+			if qshot.DEV:
 				c['headerToolTip'] += self._addDebugTooltip(c)
 
 			if c['datatype'] in ('int','float'):

@@ -1930,7 +1930,7 @@ class Stat(object):
 	def append_date(self, now=False, separator='_', format='%Y-%m-%d_%H.%M.%S', date_of='', **kwargs):
 		"""
 		Appends date to file name (current time or modified date).
-
+	
 		:param now: ``bool``
 		   Uses current date/time if True. Use file's modified date if False.
 		   Default is False.

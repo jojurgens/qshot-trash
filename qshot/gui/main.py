@@ -688,7 +688,7 @@ class QshotWindow(qtwindow.MainWindow):
 			if self.page().page_type == 'Shot':
 				page = self.page()
 			else:
-				page = self.windowSetPage('Shotw', self.project,
+				page = self.windowSetPage('Shot', self.project,
 				                          setProject = True,
 				                          clear = True,
 				                          after_switch_args = {'cancel_initial_load': True})
@@ -699,6 +699,7 @@ class QshotWindow(qtwindow.MainWindow):
 				page.sidebar.accordions['seqlist'].setShowClearButton(True, repaint=True)
 
 				page.sidebar.boxes['seqlist'].content.selectEntListShit(seqs)
+				filters = page.getPageFilters('load')
 				page.loadManager.gigaLoad(caller='jump_to')
 				if args.get('shot_ids'):
 					page.pageGrid.viewManager.selectRowsById(args['shot_ids'],
@@ -915,7 +916,7 @@ class PageLoader(object):
 
 	def toggleProject(self, *x):
 		self._log.debug('')
-		default = CONFIG.default_projects['solan3']
+		default = CONFIG.default_projects['sabeltann'] # dbconfig
 		alternate = CONFIG.default_projects['kutoppen']
 		if self.w.projectname not in (default['code'],alternate['code']):
 			self.x_setProject(default)

@@ -75,7 +75,7 @@ import qshot.startup as _startup
 from qshot.startup import (LoggedInUser, get_environment,
                            USERNAME, HOSTNAME, EXECUTABLE, STANDALONE,
                            _SESSION, ROOT, ROOT_PACKAGE, ROOT_EXTERNAL,
-                           DEV, BETA, ALPHA, LOCATION, _QVISTEN_PYTHON)
+                           DEV, BETA, LOCATION, _QVISTEN_PYTHON)
 _PY2 = _sys.version_info[0] == 2
 
 _startup.startup()

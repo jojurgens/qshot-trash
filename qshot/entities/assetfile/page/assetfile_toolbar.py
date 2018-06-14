@@ -287,24 +287,15 @@ class ToolBar(tb3.ToolBar):
 
 
 	def save_settings(self):
-		def d0o_it():
-			filters = self.get_filters('save_settings')
-			filters['date_checkbox'] = self.date_added_checkbox.isChecked()
-			filters['show_latest_version'] = self.show_latest_version.isChecked()
-			#filters['type'] = self.filter_type.get_value()
-			#if filters['type']:
-			#	filters['type'] = filters['type']['name']
+		filters = self.get_filters('save_settings')
+		filters['date_checkbox'] = self.date_added_checkbox.isChecked()
+		filters['show_latest_version'] = self.show_latest_version.isChecked()
+		#filters['type'] = self.filter_type.get_value()
+		#if filters['type']:
+		#	filters['type'] = filters['type']['name']
 
-			qsettings = QtCore.QSettings(*qshot.__id__)
-			qsettings.setValue('widgets///'+self._WIDGET_NAME, filters)
-
-		if 'qshot-dev' in __file__:
-			d0o_it()
-		else:
-			try:
-				d0o_it()
-			except Exception as err:
-				print 'Failed to save toolbar settings:', repr(err)
+		qsettings = QtCore.QSettings(*qshot.__id__)
+		qsettings.setValue('widgets///'+self._WIDGET_NAME, filters)
 
 	def apply_settings(self):
 		settings = self.saved_settings

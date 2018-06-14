@@ -18,9 +18,8 @@ __all__ = ['USERNAME',
 
 USERNAME = os.getenv('USER', os.getenv('USERNAME')).lower()
 
-DEV   = USERNAME == 'jo'          # Just enable various debug functionality, not features
-BETA  = 'qshot-dev' in __file__   # Enable unstable features
-ALPHA = 'qshot-dev' in __file__   # Enable bleeding edge features
+DEV   = 'qshot-dev' in __file__   # Just enable various debug functionality, not features
+BETA  = USERNAME=='jo'   # Enable unstable features
 
 STANDALONE = True
 EXECUTABLE = 'python26-32'

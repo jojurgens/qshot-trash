@@ -74,7 +74,7 @@ default_projects = {
         'name': 'Knutsen & Ludvigsen',
         'project_type': 'Feature Film',
         'technique': '3d',
-        'status': 'Active',
+        'status': 'Done',
         'config': {},
         'hello238': 'qshot.config.default_projects'},
 
@@ -84,7 +84,7 @@ default_projects = {
         'name': 'Solan og Ludvig 2',
         'technique': 'Stop Motion',
         'project_type': 'Feature Film',
-        'status': 'Active',
+        'status': 'Done',
         'config': {},
         'hello238': 'qshot.config.default_projects'},
 
@@ -94,7 +94,7 @@ default_projects = {
         'name': 'Solan og Ludvig 3',
         'technique': 'Stop Motion',
         'project_type': 'Feature Film',
-        'status': 'Active',
+        'status': 'Done',
         'config': {},
         'hello238': 'qshot.config.default_projects'},
 
@@ -104,7 +104,7 @@ default_projects = {
         'name': 'Hakkebakkeskogen',
         'technique': 'Stop Motion',
         'project_type': 'Feature Film',
-        'status': 'Active',
+        'status': 'Done',
         'config': {},
         'hello238': 'qshot.config.default_projects'},
 
@@ -115,7 +115,7 @@ default_projects = {
         'technique': '3d',
         'project_type': 'Short Film',
         'hello238': 'qshot.config.default_projects',
-        'status': 'Active'},
+        'status': 'Done'},
 
     'olsenbanden_2016': {
         'code': 'olsenbanden_2016',
@@ -124,7 +124,7 @@ default_projects = {
         'technique': '3d',
         'project_type': 'Commercial',
         'hello238': 'qshot.config.default_projects',
-        'status': 'Active'},
+        'status': 'Done'},
 
     'elias': {
         'code': 'elias',
@@ -133,12 +133,21 @@ default_projects = {
         'technique': '3d',
         'project_type': 'Feature Film',
         'hello238': 'qshot.config.default_projects',
-        'status': 'Active'},
+        'status': 'Done'},
 
     'kutoppen': {
         'code': 'kutoppen',
         'id': 999,
         'name': 'Kutoppen',
+        'technique': '3d',
+        'project_type': 'Feature Film',
+        'hello238': 'qshot.config.default_projects',
+        'status': 'Active'},
+
+    'sabeltann': {
+        'code': 'sabeltann',
+        'id': 1003,
+        'name': 'Sabeltann',
         'technique': '3d',
         'project_type': 'Feature Film',
         'hello238': 'qshot.config.default_projects',

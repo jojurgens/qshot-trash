@@ -1,7 +1,11 @@
 from __future__ import print_function
 import qshot
 from qshot import Path
+
+# Oh man, this was never changed, so actually beta functionality from 2016 is disabled.
+# Leaving it here as testament to my incompetence
 BETA = qshot.__version__.startswith('2.4')
+
 PLAY_QUICKTIME_HACK = qshot.HOSTNAME in ('virtuell01',) # 2016-01-12 13:33:20
 DEFAULT_FPS = 24 # dbconfig
 
@@ -28,7 +32,7 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 			STEP = 'date'#self.step
 
 		entities = _fetch_version_data(entities, STEP, qshot)
-		# 2.6.5
+		# 2.6.5 Jan 2017
 		""""
 		if BETA:
 			entities = api.find('Shot', sequence_id=[e['id'] for e in entities])
@@ -174,13 +178,14 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 					cut_out = version['source_out']
 
 				elif version['projectname']=='solan':
-					# Deprecate? Solan1 framerange may also be set by set_handles()
+					# PROJECT HACK! for Todor, December 2016
+					# Solan1 framerange may also be set by set_handles()
 					cut_in = version['source_in']
 					cut_out = version['source_out']
 
 				if BETA and version['step'] == 'animatic' \
 				   and version['projectname'] == 'hakkebakke':
-					# whats this good for?
+					# PROJECT HACK! March 2016
 					source = '{path_root}/{path_base}'.format(**version.__dict__)%'mov'
 
 				elif version['step'] == 'shoot' \
@@ -220,7 +225,7 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 						listlength = len(entities)
 
 					if version['projectname']!='solan':
-						# Todor's bug 2016-12-06:
+						# PROJECT HACK! - Todor's bug 2016-12-06:
 						# We're passing the original entity.cut_in/out
 						# to set_handles(), not what has been decided above.
 						# Let's only fix this for Solan for now
@@ -281,7 +286,6 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 			    'audio_offset_frames': 0,#e['audio_offset'],
 			    'hello-2sd2': '7879872'
 			})
-
 		elif PAGE_TYPE == 'Playlist':
 			playback_shots.append({
 			    '_entity': e['shot'],
@@ -295,7 +299,6 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 			    'audio_offset_frames': e['version']['audio_offset'] or e['shot']['audio_offset'],
 			    'hello-2sd2': '898989'
 			})
-
 
 		else:
 			raise NotImplementedError(PAGE_TYPE)

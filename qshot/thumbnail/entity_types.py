@@ -1,13 +1,13 @@
 __all__ = ['create_note_thumbnail']
 
 import traceback
+import qshot
 import qshot.config as CONFIG
 import qshot.thumbnail.create_thumbnail as crthumb
 from qshot import Path
 import qshot.lib.helpers as h
 
 LOG = lambda x: x
-CHECK_TRACE = 'qshot-dev' in __file__
 
 
 def _traceback():
@@ -22,7 +22,7 @@ def _error_message(widget, title, message):
 
 def create_note_thumbnail(note, path):
 	LOG('')
-	if CHECK_TRACE:
+	if qshot.DEV:
 		# make sure we know every function that call this one
 		stack = ' '.join([x[2] for x in traceback.extract_stack()])
 		if not any([x in stack for x in('DATA_save_dropped_attachment',
