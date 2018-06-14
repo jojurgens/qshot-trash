@@ -270,6 +270,13 @@ class TruckerTexas(object):
 		print 'Parsed %i lines in TruckerTexas csv' % len(self._rows)
 		print "Identified %i relevant Trucker entries\n" % len(self.logentries_resolved)
 
+		if self.logentries_unresolved:
+			print '-'*100
+			print 'Unable to figure out which tasks to use for the following CSV lines:'
+			for x in self.logentries_unresolved:
+				print '\t', x[NAME], x[DATE], x[USER], x[COMMENT]
+			print "To get rid of this warning for any rows, add the text ' QSHOT:IGNORE' to the comment in Tripletex"
+
 	def _read_csv(self):
 		"""Extract each row in the csv to a dict"""
 		with open(self._csv_path, 'rt') as f:
