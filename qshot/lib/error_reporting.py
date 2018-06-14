@@ -200,7 +200,7 @@ class CatchErrorContext():
     Args:
        message (str): A message that will be printed if an eception is failed.
           When not passed (default), the eception message will be printed instead.
-       return_value (mixed): A value to return to the caller if an eception is raised.
+       return_value (mixed): A value to return to the caller if an exception is raised.
        dialog (bool): Display the error message in a Qt dialog. Only implemented in Maya for now.
 
 

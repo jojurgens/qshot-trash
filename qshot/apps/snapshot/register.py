@@ -95,9 +95,8 @@ class WriteMeta(object):
 		if self._extra_files:
 			self.data['extra_files'] = self._extra_files
 
-
 		# 2.2.1 Fix:
-		# Cheap hack to pass along Context from  qload `register_new_workfile` (without chabing any code between)
+		# Cheap hack to pass along Context from  qload `register_new_workfile` (without chaning any code between)
 		if self._context:
 			self._log.debug('Context: %s' % self._context)
 			#projectname, entity_code, entity_type, step =\
@@ -108,6 +107,7 @@ class WriteMeta(object):
 			self.data['link_type'] = self._context.entity_type
 			self.data['link_code'] = self._context.entity['code']
 			self.data['step'] = str(self._context.step)
+			entity_type = self._context.entity_type
 		else:
 			# Attempt to extract entity info from path. This may very well
 			# fail with paths that are not totally Qvisten standard, so using
@@ -125,9 +125,10 @@ class WriteMeta(object):
 				self.data['link_type'] = entity_type
 				self.data['link_code'] = entity_code
 				self.data['step'] = step
-		projectname, entity_code, entity_type, step = self._entities_from_path()
 			else:
 				self._log.warn('Failed to extract entity name')
+		# Huh - why are we doing this again? Probably just some debug
+		##projectname, entity_code, entity_type, step = self._entities_from_path()
 
 		if self._sourcefile.ext2=='ma':
 			self.data['software'] = 'Maya' # in case we can't extract the exact version
