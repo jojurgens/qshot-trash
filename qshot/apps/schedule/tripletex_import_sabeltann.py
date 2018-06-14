@@ -32,7 +32,7 @@ def main(projectname, csv_path, entity_types=None, **kwargs):
 	                     path=csv_path,
 	                     entity_types=entity_types or ['Asset'] # dbconfig,
 	                     **kwargs)
-
+	reader
 	updates = trip.update_db_tasks('', 'sabeltann', reader.tasks,
 	                               commit = True, #'qshot-dev' not in __file__,
 	                               csv_path = reader._csv_path,
@@ -47,8 +47,9 @@ def main(projectname, csv_path, entity_types=None, **kwargs):
 
 if __name__=='__main__':
 	import time
-	if os.getenv("USERNAME") == 'j2o':
-		main('sabeltann', '%s/tripletex_test_%s.csv' % (trip.CSV_DIR, 'sabeltann'))
+	print '%s/tripletex_%s.csv' % (trip.CSV_DIR, 'sabeltann')
+	if os.getenv("USERNAME") == 'jo':
+		main('sabeltann', '%s/tripletex_%s.csv' % (trip.CSV_DIR, 'sabeltann'))
 	else:
 		try:
 			main('sabeltann', '%s/tripletex_%s.csv' % (trip.CSV_DIR, 'sabeltann'))

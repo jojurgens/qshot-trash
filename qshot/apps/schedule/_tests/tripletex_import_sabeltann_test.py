@@ -33,6 +33,14 @@ def main(projectname, csv_path, entity_types=None, **kwargs):
 	                     path=csv_path,
 	                     entity_types=entity_types or ['Asset'] # dbconfig,
 	                     **kwargs)
+	print '{:>3} ignored entries'   .format(len(reader.logentries_ignored))
+	print '{:>3} no step entries'   .format(len(reader.logentries_no_step))
+	print '{:>3} resolved entries'  .format(len(reader.logentries_resolved))
+	print '{:>3} unresolved entries'.format(len(reader.logentries_unresolved))
+	if reader.logentries_unresolved:
+		print 'UNRESOLVED:\n\t','\n\t'.join(['%i - %s' % (x._row_number, x.kommentar)
+		                                     for x in reader.logentries_unresolved])
+
 	for entry in reader.logentries_resolved:
 		print '\n', entry.timer, "'%s'" % entry.kommentar#, '(Hours/comment)'
 		for t in entry._tasks:

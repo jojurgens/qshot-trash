@@ -68,7 +68,7 @@ class ReaderRowsPreview(object):
 	  | ``min_date``  | str        | For example ``'2016-05-35'``                                    |
 	  | ``max_date``  | str        | For example ``'2016-05-35'``                                    |
 	"""
-	columns = ['line', 'uke',  'dato', 'date_pretty', '_user', '_step', 'total_task_hours', '_task', 'task_hours', '_wordstring']
+	columns = ['line', 'uke',  'dato', 'date_pretty', '_user', '_row_step', 'total_task_hours', '_task', 'task_hours', '_wordstring']
 	headers = ['Csv<br>Line', '<br>Week', '<br>Date', 'Date<br>Pretty', '<br>User',  '<br>Step', 'Total<br>Hours',   '<br>Task', 'Task<br>Hours', '<br>Tripletex Comment']
 
 	def __init__(self, data, order_by='date_newest', **filters):
@@ -106,7 +106,7 @@ class ReaderRowsPreview(object):
 				total_hours = timelog_entry[HOURS]
 				task_hours = task['hours']
 				if ff['step'] and not compare(ff['step'],
-				                              timelog_entry['_step']):
+				                              timelog_entry['_row_step']):
 					continue
 				if ff['entity'] and not compare(ff['entity'], task['entity']):
 					continue
