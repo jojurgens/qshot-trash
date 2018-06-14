@@ -102,6 +102,8 @@ else:
 ##	db_name = 'qshot4_2018-04-66' # test hoho
 ##	db_name = 'qshot4_2018-05-22'
 ##	db_name = 'qshot4_2018-05-29'
+##	db_name = 'qshot4_2018-06-05'
+##	db_name = 'qshot4_2018-06-12' # no, it's 12th!
 
 	mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'
 		         '@%(mysql_hostname)s:%(mysql_port)s/%(db_name)s') % locals()

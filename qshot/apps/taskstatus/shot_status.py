@@ -500,7 +500,7 @@ class StepEntry(sdict):
 	def to_dict(self):
 		data = self.__dict__.copy()
 		[data.pop(k) for k in data.keys() if k.startswith('_')]
-		data['_STEP'] = self._STEP # not sure if we need this
+		data['_STEP'] = self._step # not sure if we need this
 		for code, status in data['tasks_by_status'].items():
 			if isinstance(status, StatusEntry):
 				data['tasks_by_status'][code] = status.to_dict()

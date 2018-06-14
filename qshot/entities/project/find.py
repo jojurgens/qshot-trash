@@ -42,7 +42,7 @@ class CachedQueries(object):
 	def get_active_projects(self, refresh=False):
 		if not self.active_projects or refresh:
 			query = (('SELECT id, name, code, project_type, status, technique FROM %s '
-			          'WHERE  (status="active" OR (year=2017 AND status!="test") OR id=1180) AND retired=0'
+			          'WHERE (status="active" AND retired=0) OR id IN (1001, 1000)'
 			          ' ORDER BY name') % capitalize('Project'))
 			self.active_projects = sqh.execute(query, print_query=_PRINT_QUERY_TIMING,
 			                                   caller='project.CachedQueries.get_active_projects')
@@ -53,9 +53,10 @@ class CachedQueries(object):
 		if not self.more_projects_hack or refresh:
 			# 'solan2_animatic35',  'solan2_animatic2a', 'solan2_animatic2', 'solan2_animatic3',
 			query = '''SELECT  id, name, code, status, project_type, technique FROM %s
-			WHERE code IN ('pelle1','pelle2','solan','solan2','knutsen','kurt',
+			WHERE (code IN ('pelle1','pelle2','solan','solan2','knutsen','kurt',
 			              'kutoppen', 'rulletrappen', 'hakkebakke_pilot',
-			              'knerten_03', 'hakkebakke','odd')
+			              'knerten_03', 'hakkebakke','odd', 'solan3',
+			              'olsenbanden_2017', 'knerten_04','elias') or (year>2017 AND status!='active'))
 			       AND retired=0
 			ORDER BY Name''' % capitalize('Project')
 
@@ -192,3 +193,9 @@ def find(filters, extract=True, return_query=False, count_links=True, caller='')
 
 
 	return pprojects
+
+if __name__=="__main__":
+	pcache = CachedQueries()
+	pcache.get_active_projects()
+	pcache.get_more_projects_hack()
+	pcache.get_testprojects()
