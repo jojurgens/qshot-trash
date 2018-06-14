@@ -1,11 +1,11 @@
 from __future__ import print_function
 import os, sys, socket, time
 
-__version__ = '3.0-beta36e'
-__detailed_version__ = '3.0-beta36e'
-__doc_version__ = '3.0-beta36e'
+__version__ = '3.0-beta37'
+__detailed_version__ = '3.0-beta37'
+__doc_version__ = '3.0-beta37'
+__previous_version__ = '3.0-beta37'
 __release_date__ = '2063-04-05'
-__previous_version__ = '3.0'
 
 __author__ = 'Jo Jurgens'
 __email__ = 'jo@qvisten.no'

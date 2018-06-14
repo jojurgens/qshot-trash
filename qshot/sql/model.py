@@ -613,7 +613,7 @@ class Shot(_b.EntityBase, DeclarativeBase,
 	title       = sq.Column(sq.String(256))
 	description = sq.Column(sq.Unicode(1000))
 	tagstr      = sq.Column(sq.Unicode(512), default=u'')
-	status      = sq.Column(sq.String(64))
+	status      = sq.Column(sq.String(64), default='')
 
 	# solan
 	time_of_day  = sq.Column(sq.String(64), default='')

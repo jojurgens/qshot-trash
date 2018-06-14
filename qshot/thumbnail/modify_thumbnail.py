@@ -93,8 +93,7 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 					        'save_to_database': True}
 					RESULT.append(cr_thumb.create(**args))
 				continue
-
-		# old 3.0 code:
+				
 		"""
 		if ent['entity_type'] == qshot.constants.GALLERY:
 			source = Path(ent['path'])

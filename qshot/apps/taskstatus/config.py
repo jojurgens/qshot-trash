@@ -13,7 +13,7 @@ DEFAULT_IGNORE = {
 }
 
 TOTAL_SHOTS = {
-    'kutoppen': 1052
+    'kutoppen': 1055
 }
 TOTAL_FRAMES = { # elias debug?
     'elias': 107014,
@@ -112,6 +112,8 @@ DATABASE_SNAPSHOTS_WEEKLY = {
         [20, '2018-05-15', 'Tuesday', 'status_qshot4_2018-05-15'],
         [21, '2018-05-22', 'Tuesday', 'status_qshot4_2018-05-22'],
         [22, '2018-05-29', 'Tuesday', 'status_qshot4_2018-05-29'],
+        [23, '2018-06-05', 'Tuesday', 'status_qshot4_2018-06-05'],
+        #[24, '2018-05-12, 'Tuesday', 'status_qshot4_2018-06-12'],
     ]
 }
 

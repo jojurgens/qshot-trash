@@ -95,6 +95,11 @@ class TabConfig(splitTabManager.SplitTabManager):
 
 
 	def addExplorerTab(self, TABS):
+		##	if page_type=='Render':
+		##		import qshot.entities.render.page.render_explorer_panel as ex
+		##		self.tabs['Explore'] = ex.RenderExplorerPanel(self, self.config_page)
+		##	else:
+		##	self.tabs['Explore'] = ExploreTab(self, self.config_page)#, app_id, config_global)
 		TABS.append([TABNAMES.explore,
 	                 {'class': 'qshot.gui.explorer.explorer_tab.ExploreTab',
 	                  'trf_pageType': TABNAMES.explore,

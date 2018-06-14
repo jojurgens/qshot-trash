@@ -299,15 +299,6 @@ class Page(entity_page.EntityPage):
 			viewer.signal_command.connect(self._command_delegator)
 		self.app18.window.settingsWrite()
 
-	def get_info(self):
-		try:
-			text = super(Page, self).get_info()
-			return text.replace('assetfile', 'item')
-		except:
-			# qshot hackiness
-			warnings.warn('Gallery page super has no method named get_info')
-			return ''
-
 	def _command_delegator(self, what, args):
 		self._log.debug(what)
 		if what==c.GALLERY_SET_TASK_STATUS:

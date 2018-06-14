@@ -69,17 +69,16 @@ class ProjectMenu(QtGui.QMenu):
 		self.addSeparator()
 
 		self._add_project_actions(self, main_projects,
-		                          show_first=['kutoppen','solan3','sabeltann','pode'])
+		                          show_first=['kutoppen','sabeltann'])
 		self.addSeparator()
 
 		submenu_old_projects = QtGui.QMenu(self)
 		submenu_old_projects.setTearOffEnabled(True)
 		submenu_old_projects.setTitle('Old Projects')
 		self.addMenu(submenu_old_projects)
-		self._add_project_actions(submenu_old_projects, more_projects,
-		                         ['knutsen','solan','solan2','hakkebakke','odd'])
+		self._add_project_actions(submenu_old_projects, more_projects)
+		##                         ['knutsen','solan','solan2','hakkebakke','odd'])
 
-		#if 'qshot-dev' in __file__:
 		testProjectsMenu = QtGui.QMenu(self)
 		testProjectsMenu.setTearOffEnabled(True)
 		testProjectsMenu.setTitle('Tests')

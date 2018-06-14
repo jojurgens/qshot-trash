@@ -38,6 +38,7 @@ class Page(entity_page.EntityPage):
 	    'pageConfig2017': {
 	        'has_sidebar': 290,
 	        'has_right_sidebar': True,
+		    'has_subtabs': True,
 	        'sidebar_width': 290,
 	    }
 	}

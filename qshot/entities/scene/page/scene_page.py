@@ -16,7 +16,3 @@ class Page(Page):# EntityPage
 	}
 
 	__log = _loggers.register_logger(_LOGNAME+'.Page')
-
-
-	def get_info(self):
-		return ''

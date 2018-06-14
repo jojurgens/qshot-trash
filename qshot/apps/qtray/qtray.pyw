@@ -15,7 +15,7 @@ import qshot.icons2 as qicons
 import qshot.apps.qtray.launcher as launcher
 #-------------------------------------------------------------------------------
 
-_VERSION_THREAD_SLEEP = 300
+_VERSION_THREAD_SLEEP = 1
 
 class Menu(object):
 	def loadGui(self):

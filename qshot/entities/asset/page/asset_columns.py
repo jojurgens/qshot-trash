@@ -81,7 +81,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		SM = projectname in ('hakkebakke','solan3')
 		#SHOW_SHOTCOUNT = SM and not gridConfig.get('subtabNameHack')
 		SHOW_SHOTCOUNT = (projectname in ('elias','knutsen','odd','sabeltann') or SM)
-		SEQ_SHOT_STR = 'Seq' if projectname in ('elias','knutsen','sabeltann') else 'Shot'
+		SEQ_SHOT_STR = 'Seq' if projectname in ('elias','knutsen') else 'Shot'
 
 		columns = [
 			('hack',          '.',         'str',      False, {'width':15, 'hidden':True, 'private':True}),

@@ -298,7 +298,7 @@ class ProjectCache(object):
 		"""Returns main data for projects projects with status *active*"""
 		if not cls.active_projects or refresh:
 			query = ('SELECT %s FROM Project'
-			         ' WHERE  (status="active" OR (year=2017 AND status!="test") OR id=1180) AND retired=0'
+			         ' WHERE (status="active" AND retired=0) OR id IN (1001, 1000, 1180)'
 			         ' ORDER BY name')% ', '.join(cls._columnsxxxxxxxxx)
 			result = _execute('Project',  query,
 			                  query_name = 'q::ProjectCache.get_active_projects')
@@ -326,27 +326,25 @@ class ProjectCache(object):
 			cls._active_projects_with_tasks = _execute('Project', query,
 			                                           query_name = 'q::ProjectCache.get_active_projects_with_tasks')
 
-
 		for p in cls._active_projects_with_tasks:
 			if p['id'] not in cls.projects:
 				cls.projects[p['id']] = p
-
 		return cls._active_projects_with_tasks
-
 
 	def _get_more_projects_hack(self, refresh=False):
 		if not self._more_projects_hack or refresh:
 			query = '''SELECT %s FROM Project
 			WHERE code IN ('pelle1','pelle2','solan','solan2','knutsen','kurt',
 			              'kutoppen', 'rulletrappen', 'hakkebakke_pilot',
-			              'knerten_03', 'hakkebakke','odd')
+			              'knerten_03', 'hakkebakke','odd', 'solan3',
+			              'olsenbanden_2017', 'knerten_04','elias')
+			    OR (year>2017 AND status!='active')
 			ORDER BY name'''% ', '.join(self._columnsxxxxxxxxx)
 			self.__class__._more_projects_hack =\
 			    _execute('Project', query,
 			             query_name = 'q::ProjectCache._get_more_projects_hack')
 			self.projects.update(dict((p['code'],p) for p in self._more_projects_hack))
 		return self._more_projects_hack
-
 
 	def _get_testprojects(self, refresh=False):
 		if not self._testprojects or refresh:
@@ -358,7 +356,6 @@ class ProjectCache(object):
 			             query_name = 'q::ProjectCache._get_testprojects')
 			self.projects.update(dict((p['code'],p) for p in self._testprojects))
 		return self._testprojects
-
 
 	def count(self, entity_type, refresh=False):
 		if entity_type=='User':
@@ -374,7 +371,6 @@ class ProjectCache(object):
 			                    query_name = 'q::ProjectCache.count')
 			self.__dict__[key] = dict((e['id'], e['entity_count']) for e in result)
 		return self.__dict__[key]
-
 
 	def count_users(self, refresh=False):
 		if not self._count_users:

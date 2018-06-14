@@ -539,24 +539,6 @@ class EntityPage(object):
 			return self.toolBar.get_filters('Page.hasFilters')
 
 
-	def getInfoText(self, selectedRowsData=None):
-		tm = time.time()
-		if not hasattr(self, 'pageGrid') or not self.ENTITY_LIST2:
-			return ''
-		count_all = len(self.ENTITY_LIST2)#self.length()
-		items = self.get_selected_entities()
-		count_selected = len(items)
-
-		what = self.page_type.lower()
-		if count_all==0:
-			text = ''
-		elif items and count_all!=count_selected:
-			text = '%i/%s %ss' % (count_selected, count_all, what)
-		else:
-			text = '%i %ss' % (count_all, what)
-		self._log.debug('Got info in {0:.3f} sec: {1}'.format(time.time()-tm, text))
-
-		return text
 
 	#--------------------------------------------------------------------------
 	def __save(self): pass
