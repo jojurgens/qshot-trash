@@ -155,6 +155,7 @@ class FakeLogger(object):
 	def warning(self, *x, **xx): pass
 	def nag(self, *x, **xx): pass
 	def nag2(self, *x, **xx): pass
+	def exception(self, x): pass
 _fake_logger = FakeLogger()
 
 

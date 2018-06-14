@@ -34,6 +34,7 @@ def refresh():
 	import register
 	reload(register)
 
+LOG = _loggers.register_logger(_loggers.get_logname(__file__))
 
 class SnapshotPaths(object):
 	def __init__(self, sourcefile):
@@ -51,10 +52,9 @@ class SnapshotPaths(object):
 	def print_(self):
 		for k in sorted(self.__dict__):
 			print(k.rjust(20)+': '+self.__dict__[k])
-
-
+			LOG.debug(k.ljust(20)+': '+self.__dict__[k])
 class SnapShot(object):
-	_log = _loggers.register_logger(_loggers.get_logname(__file__))
+	_log = LOG
 
 	def __init__(self, sourcefile,
 	             extra_files = None,
@@ -105,13 +105,14 @@ class SnapShot(object):
 		self._log.info('')
 		if self.args['dialog']:
 			self.show_thumbnail_dialog()
+			self._log.debug('Waiting for user input...')
 		else:
 			self.create_snapshot(self.args['message'],
 			                     screengrab_tempfile=screengrab_tempfile)
 
 
 	def show_thumbnail_dialog(self, parent=None):
-		self._log.info('')
+##		self._log.info('')
 		if self.args['thumbnail_data']:
 			raise qshot.ArgumentError('Write boring error message here')
 		self._log.debug("show_thumbnail_dialog(%s, '%s', %s)")
@@ -156,13 +157,11 @@ class SnapShot(object):
 		self._show_progress('Starting')
 		self.create_snapshot(message, screengrab_tempfile)
 
-
 	def create_snapshot(self, message, screengrab_tempfile):
 		"""
 		Save the file, copy it to the snapshot folder, zip it and delete the copy.
 		Finally, call register() to add a db entry
 		"""
-		self._log.info('')
 		args, paths = self.args, self.paths
 		# sourcefile should no longer be passed around by Snapshot dialog!
 		args['message'] = message
@@ -171,7 +170,7 @@ class SnapShot(object):
 		screengrab_tempfile = Path(screengrab_tempfile)
 
 		msg = "create_snapshot('%s', '%s', '%s')" % (self.sourcefile, message, screengrab_tempfile)
-		print_message(1, msg); self._log.info('  # '+msg)
+		print_message(1, msg); self._log.info(msg)
 
 		if self.args['save_file'] and self.args['maya']:
 			self._show_progress('Save scene')
@@ -194,6 +193,7 @@ class SnapShot(object):
 	def _copy_snapshot_log_pyw(self):
 		snapshot_log = (self.paths.sourcefile.parent / '_snapshots/snapshot_log.pyw')
 		if not snapshot_log.exists():
+			self._log.nag('')
 			pyw = Path(__file__).parent / 'ui/snapshot_log.pyw'
 			pyw.copy(snapshot_log)
 
@@ -260,7 +260,7 @@ class SnapShot(object):
 
 
 	def write_metadata(self):
-		self._log.info('')
+		self._log.debug('')
 		paths = self.paths
 		self._show_progress('Save metadata')
 		import qshot.apps.snapshot.register as register
@@ -549,3 +549,10 @@ if __name__=='__main__':
 	                 'fuckadoodle': True}
 	}
 	main(**ARGS)
+
+##	import sys
+##	sys.path.insert(1, r'C:\qvisten_pipeline\qshot_testing\qshot_3_0_pyside2')
+##	from qshot.apps.snapshot import SnapShot
+##	sourcefile = r'C:\qvisten_pipeline\qshot_testing\qshot_3_0_pyside2\qshot\apps\snapshot\snapshot.py' # replace this
+##	snap = SnapShot(sourcefile, dialog=False)
+##	snap.execute()

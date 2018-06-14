@@ -99,6 +99,7 @@ class WriteMeta(object):
 		# 2.2.1 Fix:
 		# Cheap hack to pass along Context from  qload `register_new_workfile` (without chabing any code between)
 		if self._context:
+			self._log.debug('Context: %s' % self._context)
 			#projectname, entity_code, entity_type, step =\
 			#    (self._context.project['code'], self._context.entity['code'],
 			#     self._context.entity_type, self._context.step)
@@ -111,10 +112,13 @@ class WriteMeta(object):
 			# Attempt to extract entity info from path. This may very well
 			# fail with paths that are not totally Qvisten standard, so using
 			# a proper Context instance is always better
+			self._log.debug('Resolve entity from path')
 			projectname, entity_code, entity_type, step = self._entities_from_path()
 
 			if projectname:
 				self.data['project'] = {'code': projectname}
+			else:
+				self._log.warn('Failed to extract project name')
 
 			if entity_code:
 				self.data['entity'] = {'code': entity_code, 'type': entity_type}
@@ -122,6 +126,8 @@ class WriteMeta(object):
 				self.data['link_code'] = entity_code
 				self.data['step'] = step
 		projectname, entity_code, entity_type, step = self._entities_from_path()
+			else:
+				self._log.warn('Failed to extract entity name')
 
 		if self._sourcefile.ext2=='ma':
 			self.data['software'] = 'Maya' # in case we can't extract the exact version
@@ -141,7 +147,7 @@ class WriteMeta(object):
 ##			self.data['resolve_error'] = resolve_error
 
 	def _get_filedate(self, path):
-		self._log.nag('')
+		##self._log.nag('')
 		if path.exists():
 			return path.modified().datetime
 		return None
@@ -240,6 +246,8 @@ class WriteMeta(object):
 					step = 'light'
 		#except Exception as err:
 		#	print('ERROR - _entities_from_path:',repr(err))
+		self._log.debug(('Resolved path to: {projectname}, {entity_code},'
+		                 ' {entity_type}, {step}').format(**locals()))
 		return projectname, entity_code, entity_type, step
 
 	def json_data(self, data=None):

@@ -1,4 +1,4 @@
-import sys
+import time, sys
 from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 import qshot.qt.qthelpers as qth
@@ -172,8 +172,10 @@ class SaveSnapShotDialog(ScreenGrabDialog):
 				##__crashprint('qload_thumbnail', 'SaveSnapShotDialog.grabImage 2')
 			else:
 				import qshot.apps.snapshot.screengrab as screengrab
+				tm = time.time()
 				self._snapfile = screengrab.screengrab(step=step)
 				self.pixmap = QtGui.QPixmap(self._snapfile)
+				self.__log.info('Grabbed image in {:.2f} seconds'.format(time.time()-tm))
 		else:
 			##__crashprint('qload_thumbnail', 'SaveSnapShotDialog.grabImage 3')
 			winId = QtGui.QApplication.instance().desktop().winId()
@@ -242,6 +244,7 @@ class QTextEdit_w_KeyEvents(QtGui.QTextEdit):
 
 
 class GodamnFuckMonkey(SaveSnapShotDialog):
+	__log = _loggers.register_logger(_LOGNAME+'.SaveSnapShotDialog2')
 	def __init__(self, parent,
 	             restrict_1_1 = False,
 	             restrict_16_9 = False,
@@ -277,6 +280,7 @@ class GodamnFuckMonkey(SaveSnapShotDialog):
 	def accept(self):
 		sourcefile = ''
 		if self._images:
+			self.__log.debug('images: %s' % ', '.join(self._images))
 			# Not sure if this is ever called
 			##__crashprint('qload_thumbnail', 'GodamnFuckMonkey.accept 1')
 			self.grabbedImages.emit(self._images)
@@ -289,6 +293,7 @@ class GodamnFuckMonkey(SaveSnapShotDialog):
 		elif self._snapfile:
 			# capture.snap() image has already been saved to file
 			# Todo: Maybe just create QPixMap from clipboard
+			self.__log.debug('snapfile: %s' % self._snapfile)
 			self.ok.emit(self._gui.commit_message.toPlainText(),
 			             self._snapfile, self._maya_save_file)
 		elif self.pixmap:
@@ -297,8 +302,10 @@ class GodamnFuckMonkey(SaveSnapShotDialog):
 			self.pixmap.save(tempfile, 'png')
 			sourcefile = tempfile.str
 			#tempfile.startfile()
+			self.__log.debug('pixmap: %s' % sourcefile)
 			self.ok.emit(self._gui.commit_message.toPlainText(), sourcefile, False)
 		else:
+			self.__log.debug('ok')
 			self.ok.emit(self._gui.commit_message.toPlainText(), '', False)
 
 	def reject(self):
@@ -306,6 +313,7 @@ class GodamnFuckMonkey(SaveSnapShotDialog):
 			# Save no matter what
 			self.hide()
 			if self._maya_save_file and p.sceneName():
+				self.__log.info('Cancelled snapshot - saving file')
 				print_message(1,'# Cancelled snapshot - saving file')
 				p.saveFile()
 				print_message(1,'# '+p.sceneName())

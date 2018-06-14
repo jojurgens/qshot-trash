@@ -445,11 +445,14 @@ def copy_source_image(projectname, entity_type, entity_id, source, thumbpaths=No
 	if source_exists and not source_backup.exists():
 		try:
 			source.copy(source_backup)
-		except:
-			PRINT('FAIL %s %s' % (ent, source))
+			_LOG.debug('Copied source file in {0:.2f} to {1}'.
+			           format(time.time()-tm, source_backup))
+		except Exception as err:
+			PRINT(repr(err))
+			_LOG.exception(msg)
 	elif not source_exists:
 		PRINT('MISSING %s' % source)
-
+		_LOG.warn('Missing %s' % source)
 	return source_backup
 
 
