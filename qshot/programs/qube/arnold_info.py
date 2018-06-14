@@ -158,6 +158,8 @@ def main(jobids, updatedAfter=60, chunksize=100):
 	# Arguments use camel case, since that's what qb.jobinfo does.
 	# FixMe: Exact same code for getting jobs in qube_cache and arnold_info
 	# FixMe: Should yield job chunks
+	if isinstance(jobids, (int,long)):
+		jobids = [jobids]
 	jobids = jobids[:] if jobids else None
 
 	# First get ids only from qb.query for jobs updated after given data,

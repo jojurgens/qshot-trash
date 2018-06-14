@@ -354,9 +354,9 @@ def convert_timestamps(typ, entry, in_place=False):
 	return timings
 
 
-def get_hosts_agendas(hostinfo=True, all_hosts=True):
+def get_hosts_agendas(hostinfo=True, all_hosts=True, resolve_entities=False):
 	tm = time.time()
-	jobs = get_jobs(status='running')
+	jobs = get_jobs(status='running', resolve_entities=resolve_entities)
 	running = get_running_agendas(jobs)
 
 	# Get complete list of Qube hosts - combining data from Qube and a whole

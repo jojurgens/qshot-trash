@@ -10,7 +10,7 @@ def load(**filters):
 	#running = execute("SELECT * FROM renderjob WHERE status='running'")
 	if qshot.LOCATION not in ('oslo','grini'):
 		return []
-	running = qube_jobinfo3.get_hosts_agendas()
+	running = qube_jobinfo3.get_hosts_agendas(resolve_entities=True)
 
 	filteredjobs = []
 	for entry in running:
@@ -77,4 +77,5 @@ def load(**filters):
 ##		else:
 ##			entry.update({
 ##			    'host_comprank':'','host_owner':'','host_gpuprank': '','host_ram': ''})
+
 	return filteredjobs

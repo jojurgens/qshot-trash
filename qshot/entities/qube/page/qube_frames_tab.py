@@ -31,7 +31,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):#import qshot.qgrid2.grid_delega
 		    ('name'                , '',        'str', False, True,  {}),
 		    ('state'               , '',        'str', False, True,  {}),
 		    ('count'               , '\nImages',  'str', False, False, {}),
-		    ('host'                , '',        'int', False, True,  {}),
+		    ('host'                , '',        'str', False, True,  {}),
+		    ('host_category'       , 'Host\nCategory', 'str', False, True,  {}),
+		    ('host_rank'           , 'Host\nRank', 'str', False, True,  {}),
 		    #('timecumulative_min'  , 'Elapsed', 'int', False, True,  {}),
 		    ('timetotal_min'           , 'RunTime\nMinutes',   'int', False, True,  {}),
 		    ('timetotal'           , '\nTimetotal', 'int', False, True,  {}),
@@ -120,6 +122,7 @@ class Page(entity_page.EntityPage):
 
 import qshot.lib.helpers as h
 class QubeFramesTab(tabs.PagePanel):
+	"""This is some crazy ugly code that is only for demo purposes"""
 	def build(self):
 		self.content = Page(self,
 		                    project = self.parent_page_config['project'],
@@ -127,14 +130,18 @@ class QubeFramesTab(tabs.PagePanel):
 		                    APPX = self.appx)
 		self.content.build()
 
-	def load(self, data):
+		import qshot.entities.computer.page.computer_load as computer_load
+		self.hosts = computer_load.load(qube_only=True)
+		self.hosts = dict((x['code'].lower(),x) for x in self.hosts)
+
+	def loadPanel(self, parentPageData):
 		import qshot.programs.qube.qube_db as qdb
 		import qshot.programs.qube.qube_jobinfo3 as jobinf
 		import qb
-		if not data[0]['job_id']:
+		if not parentPageData[0]['job_id']:
 			self.clear()
 			return
-		jobs = qb.jobinfo(['agenda', 'subjobs'], {'id': int(data[0]['job_id'])})
+		jobs = qb.jobinfo(['agenda', 'subjobs'], {'id': int(parentPageData[0]['job_id'])})
 		#jobinf.
 		jobdata = jobinf.get_jobs(jobs)
 		jobdata
@@ -143,6 +150,11 @@ class QubeFramesTab(tabs.PagePanel):
 			ag['entity_type'] = 'agenda'
 			ag['id'] = '%04d' % ag['id']
 			ag['state'] = ag['status']
+			if ag['hostinfo']:
+				ag['host_category'] = ag['hostinfo']['category']
+				ag['host_rank'] = ag['hostinfo']['comprank']
+			else:
+				ag['host_category'] = ag['host_rank'] = ''
 
 			if ag['timestart']:
 				ag['timestart'] = ag['timestart'].strftime('%Y-%m-%d %H.%M')
@@ -182,14 +194,24 @@ class QubeFramesTab(tabs.PagePanel):
 		self.content.pageGrid.LOADER.fillGrid(jobdata[0]['agenda'])
 
 
-class ZabbixTab(tabs.PagePanel):
+class ZabbixTab(QtGui.QWidget):
+	def __init__(self, parent, *args, **kwargs):
+		super(ZabbixTab, self).__init__(parent)
+		self.mainLayout = QtGui.QVBoxLayout(self)
+		self.setLayout(self.mainLayout)
+		self.build()
+
 	def build(self):
 		from qshot.qt import QtWebKit
 		self.content = QtWebKit.QWebView(self)
-		self.content.setUrl(QtCore.QUrl('http://qmon/zabbix/host_screen.php?hostid=10491&screenid=19&sid=7dd78d1df6dc4abf'))
+		self.content.setUrl(QtCore.QUrl('http://qmon/zabbix/host_screen.php?hostid=10494'))
+		self.mainLayout.addWidget(self.content)
 
-	def load(self, data):
-		self
+	def loadPanel(self, data):
+		pass
+
+	def clearTabs(self):
+		pass
 
 
 class QubeFramesPanel(QtGui.QWidget):
