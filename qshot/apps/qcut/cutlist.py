@@ -414,6 +414,18 @@ class CutList(object):
 							del(previous_shot_out, cut_out)
 			del(i, s, push)
 
+
+		if fuckit:
+			# HACK - start each shot on 1001, 2001 etc
+			for i, s in enumerate(SHOTS):
+				if i==0:
+					continue
+				else:
+					startframe = (i+1) * 1000
+					cut_out = startframe + 1 + (s['cut_out']-s['cut_in'])
+					cut_in = startframe + 1
+					set_values(s, cut_in, cut_out)
+
 		# Calculate gaps between shots
 		# We needed these when calculating audio offset - deprecate
 		for i, s in enumerate(SHOTS):
