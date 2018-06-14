@@ -104,7 +104,7 @@ class CutList(object):
 		# so we can reset values to default if they've been overridden previously
 		# because ..orig stufff is tupid, do that  better
 		if not self.is_empty(): # TEMP HACK
-			self.set_startframe_local()#**self.args)
+			self.set_startframe_local(**self.args)
 			self.rename_shots() # hmmm
 			self.overrides = self.get_overrides()
 			if maya:
@@ -320,8 +320,9 @@ class CutList(object):
 	                         offset_start_on_hundred = OFFSET_START_ON_HUNDRED,
 	                         offset_minimum_value = OFFSET_MINIMUM_GAP,
 	                         offset_start_on_hundred_plus_one = True,
+	                         fuckit = False,
 	                         **swallow):
-		offset_minimum_value = 100
+		#offset_minimum_value = 100
 		options = {'offset_shot':      offset_value,
 		           'start_on_100':     offset_start_on_hundred,
 		           'minimum_gap':      offset_minimum_value,

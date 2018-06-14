@@ -182,6 +182,8 @@ class Ui_MainWindow(object):
 		self.options__offset_start_on_hundred_plus_one.setChecked(True)
 		self.options__offset_start_on_hundred_plus_one.setObjectName(_fromUtf8("options__offset_start_on_hundred_plus_one"))
 
+
+
 		self.formLayout.setWidget(4, QtGui.QFormLayout.LabelRole, self.options__offset_start_on_hundred_plus_one)
 		self.options__disable_local_shit = QtGui.QCheckBox(self.groupBox_frameOffset)
 		self.options__disable_local_shit.setEnabled(False)
@@ -197,7 +199,14 @@ class Ui_MainWindow(object):
 
 		self.formLayout.setWidget(2, QtGui.QFormLayout.LabelRole, self.label_2)
 		self.verticalLayout_4.addLayout(self.formLayout)
+
+		self.options__fuckit = QtGui.QCheckBox(self.groupBox_frameOffset)
+		self.options__fuckit.setText('Oh, fuck it')
+		self.options__fuckit.setEnabled(True)
+		self.options__fuckit.setChecked(True)
+
 		self.verticalLayout_9.addWidget(self.groupBox_frameOffset)
+		self.verticalLayout_9.addWidget(self.options__fuckit)
 		self.groupBox_sequenceName = QtGui.QGroupBox(self.scrollAreaWidgetContents)
 		self.groupBox_sequenceName.setEnabled(False)
 		self.groupBox_sequenceName.setObjectName(_fromUtf8("groupBox_sequenceName"))

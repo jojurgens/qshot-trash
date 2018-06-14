@@ -102,9 +102,15 @@ class CutListController(object):
 	def getCutList(self, xmlFile, maya=False, pass_overrides=True, **kwargs):
 		self._log.info("CutListController.getCutList('%s', maya=%s, pass_overrides=%s, **{%s})"\
 		                % (xmlFile, maya, pass_overrides, str(kwargs)))
+		self._cutListArgs = [(xmlFile, maya, pass_overrides), kwargs]
 		options = self.getOptions()
 		if kwargs:
 			options.update(kwargs)
+		if options:
+			self._log.debug('  options: offset_global: {offset_global_value}/{offset_global_apply}'.format(**options))
+			self._log.debug('  options: offset_value: {offset_value}'.format(**options))
+			self._log.debug('  options: offset_minimum_value: {offset_minimum_value}'.format(**options))
+			self._log.debug('  options: offset_start_on_hundred: {offset_start_on_hundred}/{offset_start_on_hundred_plus_one}'.format(**options))
 
 		overrides = None
 		if self.CUTLIST and pass_overrides:
@@ -118,6 +124,8 @@ class CutListController(object):
 				               project=self.PROJECT, empty=empty,
 		                       **options)
 
+	def reloadCutList(self):
+		self.getCutList(*self._cutListArgs[0], **self._cutListArgs[1])
 
 	def _getData_(self, data=None):
 		self._log.debug("CutListController._getData_(%s)" % data is not None)
@@ -404,13 +412,13 @@ class CutListController(object):
 class CutListGui(treeview.TreeGui, CutListController):
 	'''Gui for displaying parsed FinalCut Xml'''
 	_log = register_logger(_LOGNAME+'.CutListGui')
-	_log.debug2 = lambda x: x
+	_log.debug2 = _log.debug
 
 	_app_id = ('qScripts','qCut 2.0b')
 
 	def __init__(self, parent,
 		         project='',
-		         xmlFile=r"N:\kutoppen\editorial\qshot_import\q001.0_animatic_v001\q001.0_animatic_v001.xml",
+		         xmlFile=r"S:\pipeline\test_projects\qshot_test_project\editorial\qshot_import\q000.0_chop.xml",
 		         cutList=None,
 		         errors='strict',
 		         columnOrder=None,
@@ -481,6 +489,23 @@ class CutListGui(treeview.TreeGui, CutListController):
 		def abbabab(x):
 			self.gui.options__offset_global_value.setEnabled(x)
 		self.gui.options__offset_global_apply.clicked[bool].connect(abbabab)
+
+		self.gui.options__offset_global_apply.clicked.connect(lambda x: self.reloadCutList())
+		self.gui.button_rename_shots.clicked.connect(lambda x: self.reloadCutList())
+		self.gui.options__offset_global_value.valueChanged.connect(lambda x: self.reloadCutList())
+		self.gui.options__offset_value.valueChanged.connect(lambda x: self.reloadCutList())
+		self.gui.options__offset_minimum_value.valueChanged.connect(lambda x: self.reloadCutList())
+		self.gui.options__disable_local_shit.clicked.connect(lambda x: self.reloadCutList())
+		self.gui.options__offset_start_on_hundred.clicked.connect(lambda x: self.reloadCutList())
+		self.gui.options__offset_start_on_hundred_plus_one.clicked.connect(lambda x: self.reloadCutList())
+		self.gui.options__fuckit.clicked.connect(lambda x: self.reloadCutList())
+
+		def fuckIt():
+			fuckit = self.gui.options__fuckit.isChecked()
+			self.gui.groupBox_frameOffset.setDisabled(fuckit)
+		fuckIt()
+		self.gui.options__fuckit.clicked.connect(fuckIt)
+
 
 		# init gui elements that exist in separate classes
 		#self.gui.setupRvBox()
@@ -598,6 +623,7 @@ class CutListGui(treeview.TreeGui, CutListController):
 			# Initial data load; gui doesnt exist yet
 			return {}
 		options = {
+			'fuckit':                           self.gui.options__fuckit.isChecked(),
 			'offset_global_apply':              self.gui.options__offset_global_apply.isChecked(),
 			'offset_global_value':              self.gui.options__offset_global_value.value(),
 
@@ -609,6 +635,7 @@ class CutListGui(treeview.TreeGui, CutListController):
 
 			'offset_start_on_hundred':          self.gui.options__offset_start_on_hundred.isChecked(),
 			'offset_start_on_hundred_plus_one': self.gui.options__offset_start_on_hundred_plus_one.isChecked(),
+			'fuckit':                           self.gui.options__fuckit.isChecked(),
 
 ##			'imageplanes_create':               self.gui.options__imageplanes_create.isChecked(),
 			#'imseq_use_editdir':                True,#self.options__imseq_use_editdir.isChecked(),

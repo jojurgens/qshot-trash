@@ -44,8 +44,12 @@ class QcutApp(qshot.core.Application):
 ##			#	#sequences.append(xml.stem)
 ##		sequences.insert(0, '')
 ##		return sequences
-		projectdir = os.getenv('PROJECTDIR', 'N:\\kutoppen')
-		dirs = Path(projectdir+r'\editorial\qshot_import').dirs()
+
+		if self.PROJECT['code']=='sabeltann':
+			dirs = Path(r'N:\sabeltann\editorial\qshot_import\animatic3.5').dirs()
+		else:
+			dirs = Path(os.getenv('PROJECTDIR')+r'\editorial\qshot_import').dirs()		
+
 		sequences = []
 		for dr in dirs:
 			xml = dr.files('*.xml')
