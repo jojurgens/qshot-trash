@@ -6,8 +6,9 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
 
-import tripletex_import3 as trip
-from tripletex_import3 import setup_ipython, update_bid_days, update_db_tasks, copy_seq_to_shot
+from qshot import Path
+import qshot.apps.schedule.tripletex_import3 as trip
+from qshot.apps.schedule.tripletex_import3 import setup_ipython, update_bid_days, update_db_tasks, copy_seq_to_shot
 
 
 class TruckerTexas(trip.TruckerTexas):
@@ -35,9 +36,10 @@ def main(projectname, csv_path, entity_types=None, **kwargs):
 	for entry in reader.logentries_resolved:
 		print '\n', entry.timer, "'%s'" % entry.kommentar#, '(Hours/comment)'
 		for t in entry._tasks:
-			print '\t', dict((k, t[k]) for k in ('entity','hours'))
+			print '\t', dict((k, t[k]) for k in ('entity', 'step', 'hours'))
+	return reader
 
 if __name__=='__main__':
-	print '%s/tripletex_test_%s.csv' % (trip.CSV_DIR, 'sabeltann')
-	main('sabeltann', '%s/tripletex_test_%s.csv' % (trip.CSV_DIR, 'sabeltann'))
-	main
+	testfile = Path(__file__).parent / 'tripletex_test_Sabeltann.csv'
+	reader = main('sabeltann', testfile)
+	reader

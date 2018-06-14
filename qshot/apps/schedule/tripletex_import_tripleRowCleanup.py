@@ -48,7 +48,7 @@ class TripleRowClean(sdict):
 	def __init__(self, import_steps, tasks_all, task_linked_entities, users, data, row_number):
 		self._critical_errors = []
 		self._warnings = []
-		self._step = data[NAME].split(' ')[-1].lower()
+		self._row_step = data[NAME].split(' ')[-1].lower()
 		self._entities_unresolved = []
 		##self._tasks_unresolved = []
 		self._no_task_found = []
@@ -153,9 +153,9 @@ class TripleRowClean(sdict):
 				# Single entity mentioned in comment
 				entity, hours = w, None
 
-			if entity.endswith(self._step):
+			if entity.endswith(self._row_step):
 				# User put task name in comment, not just entity name
-				entity = entity.replace('_'+self._step, '')
+				entity = entity.replace('_'+self._row_step, '')
 
 			if entity in task_linked_entities:
 				# Entity mentioned in comments found in list of db task entities
@@ -183,7 +183,7 @@ class TripleRowClean(sdict):
 			else:
 				hours = None
 
-			task_code = entity + '_' + self._step
+			task_code = entity + '_' + self._row_step
 			if task_code not in all_tasks.keys():
 				self._no_task_found.append([entity, hours])
 				try:
@@ -197,18 +197,14 @@ class TripleRowClean(sdict):
 				self._warnings.append(wrn)
 
 			else:
-##				if hours:
-##					if self._resolved_hours is None:
-##						self._resolved_hours = 0
-##					self._resolved_hours += hours
 
 				self._tasks.append({'entity': entity,
 					                'hours': hours,
-					                'step': self._step,
+					                'step': self._row_step,
 					                'date': self.data[DATE]})
 				if task_code in all_tasks.keys():
 					self._tasks[-1].update(all_tasks[task_code])
-				##print self.kommentar, '-', entity, '/', hours, '-', self['aktivitet navn'], self._step
+				##print self.kommentar, '-', entity, '/', hours, '-', self['aktivitet navn'], self._row_step
 
 ##		if self._resolved_hours and self[HOURS] != self._resolved_hours:
 ##			print '-'*80
@@ -247,11 +243,15 @@ class TripleRowClean(sdict):
 			etype = MAP_NAME_TO_TYPE[words[0]]
 		step = words[-1]
 
-		if step in steps\
+		if step=='design':
+			# yet another hack. This time so we don't have to bother Sylvia with\
+			# adjusting stuff to this idiotic system
+			self._entity_type, self._row_step = 'Asset', 'design'
+		elif step in steps\
 		   and etype in ('Asset','Sequence','Seq','Shot'):
-			self._entity_type, self._step =  etype, step
+			self._entity_type, self._row_step =  etype, step
 		else:
-			self._entity_type, self._step = '', ''
+			self._entity_type, self._row_step = '', ''
 		if self._entity_type=='Seq':
 			self._entity_type = 'Sequence'
 

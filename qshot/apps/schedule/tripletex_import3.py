@@ -90,6 +90,7 @@ IGNORE = [
     ['Frode Mohrsen','2016-03-17'],]
 
 NAME_CAN_START_WITH = ('asset','sequence','seq','shot','char:','prop:','set:')
+STEP_NAMES = ('design',)
 MAP_NAME_TO_TYPE = {'char:':'Asset', 'prop:':'Asset', 'set:':'Asset'}
 
 DIGITS = list('0123456789,.')
@@ -227,7 +228,7 @@ class TruckerTexas(object):
 				               self._users, row, i+2)
 				# --------------------------------------------------------------
 
-				if not logentry._step:
+				if not logentry._row_step:
 					# Row that may match a qshot task, but not with one of
 					# the steps we're importing
 					self.logentries_no_step.append(logentry)
@@ -244,7 +245,7 @@ class TruckerTexas(object):
 			for task in logentry._tasks:
 				task_data = task.copy()
 				task_data.update({'entity_type': logentry._entity_type,
-				                  'step': logentry._step,
+				                  'step': logentry._row_step,
 				                  '_critical_errors': logentry._critical_errors,
 				                  '_timelog_entry': logentry,
 				                  '_user': logentry._user,
@@ -287,7 +288,8 @@ class TruckerTexas(object):
 		elif not row[COMMENT]:
 			# Ignore rows with no comment
 			return True
-		elif not any([row[NAME].lower().startswith(x) for x in NAME_CAN_START_WITH]):
+		elif (not any([row[NAME].lower().startswith(x) for x in NAME_CAN_START_WITH])
+		      and row[NAME].lower() not in STEP_NAMES):
 			# Ignore rows where the Activity name doesnt start with
 			# ('asset','sequence','seq','shot','char:','prop:','set:')
 			return True
@@ -602,7 +604,7 @@ class TripleRow(sdict):
 	def __init__(self, import_steps, tasks_all, task_linked_entities, users, data, row_number):
 		self._critical_errors = []
 		self._warnings = []
-		self._step = data[NAME].split(' ')[-1].lower()
+		self._row_step = data[NAME].split(' ')[-1].lower()
 		self._entities_unresolved = []
 		##self._tasks_unresolved = []
 		self._no_task_found = []
@@ -653,32 +655,32 @@ class TripleRow(sdict):
 		  For example 'seq1,seq2' - or 'seq1:1, seq2:3' - and so on
 		* Hook up tasks
 		"""
-		commas = self[COMMENT].strip().split(',')
-		if len(commas)==1:
-			comment = commas[0]
+		split_commas = self[COMMENT].strip().split(',')
+
+		if len(split_commas)==1:
+			comment2 = split_commas[0]
 		else:
-			comment = []
-			for i, chunk in enumerate(commas):
+			comment2 = []
+			for i, chunk in enumerate(split_commas):
 				if not chunk:
 					pass
-				elif i==len(commas)-1:
-					comment.append(chunk)
-				elif chunk[-1].isdigit() and commas[i+1] and commas[i+1][0].isdigit():
-					comment.append(chunk+'.')
-				elif chunk.strip()[-1].isdigit() and commas[i+1] and commas[i+1][0].isdigit():
+				elif i==len(split_commas)-1:
+					comment2.append(chunk)
+				elif chunk[-1].isdigit() and split_commas[i+1] and split_commas[i+1][0].isdigit():
+					comment2.append(chunk+'.')
+				elif chunk.strip()[-1].isdigit() and split_commas[i+1] and split_commas[i+1][0].isdigit():
 					# should we strip?
-					comment.append(chunk+'.')
+					comment2.append(chunk+'.')
 				else:
-					comment.append(chunk+',')
+					comment2.append(chunk+',')
 
 		# Split comment by comma, then look for entries with or without hours specified
 		# For example 'seq1,seq2' - or 'seq1:1, seq2:3' - and so on
 		entities_hours = {}
-		words = re.sub(' +',' ',''.join(comment).replace(',',' '))
+		words = re.sub(' +',' ',''.join(comment2).replace(',',' '))
 		words = [x.strip() for x in words.split(' ') if x]
 		self._words = words
-		self._words_resolved = []
-		self._words_unresolved = []
+		self._words_resolved, self._words_unresolved = [], []
 
 		for w in words:
 			if ':' in w:
@@ -701,8 +703,8 @@ class TripleRow(sdict):
 				# single entity mentioned in comment
 				entity, hours = w, None
 
-			if entity.endswith(self._step):
-				entity = entity.replace('_'+self._step, '')
+			if entity.endswith(self._row_step):
+				entity = entity.replace('_'+self._row_step, '')
 
 			if entity in task_linked_entities:
 				# Entity mentioned in comments found in list of db task entities
@@ -730,7 +732,7 @@ class TripleRow(sdict):
 			else:
 				hours = None
 
-			task_code = entity + '_' + self._step
+			task_code = entity + '_' + self._row_step
 			if task_code not in all_tasks.keys():
 				self._no_task_found.append([entity, hours])
 				try:
@@ -751,11 +753,11 @@ class TripleRow(sdict):
 
 				self._tasks.append({'entity': entity,
 					                'hours': hours,
-					                'step': self._step,
+					                'step': self._row_step,
 					                'date': self.data[DATE]})
 				if task_code in all_tasks.keys():
 					self._tasks[-1].update(all_tasks[task_code])
-				##print self.kommentar, '-', entity, '/', hours, '-', self['aktivitet navn'], self._step
+				##print self.kommentar, '-', entity, '/', hours, '-', self['aktivitet navn'], self._row_step
 
 ##		if self._resolved_hours and self[HOURS] != self._resolved_hours:
 ##			print '-'*80
@@ -796,9 +798,9 @@ class TripleRow(sdict):
 
 		if step in steps\
 		   and etype in ('Asset','Sequence','Seq','Shot'):
-			self._entity_type, self._step =  etype, step
+			self._entity_type, self._row_step =  etype, step
 		else:
-			self._entity_type, self._step = '', ''
+			self._entity_type, self._row_step = '', ''
 		if self._entity_type=='Seq':
 			self._entity_type = 'Sequence'
 

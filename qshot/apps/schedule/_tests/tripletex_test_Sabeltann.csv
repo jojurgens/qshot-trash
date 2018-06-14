@@ -1,4 +1,5 @@
 Kundenummer;Kunde;Organisasjonsnummer;Prosjektets avdeling Nummer;Prosjektets avdeling Navn;Prosjektnummer;Prosjektnavn;Aktivitet Nummer;Aktivitet Navn;Avdeling Nummer;Avdeling Navn;Ansattnummer;Ansatt;Godkjent;Dato;Timer;Uke;Fakt.bar;Fakt. timer;Timepris;Beløp;Fakturanummer;Kommentar;Oppgavekategori Nummer;Oppgavekategori Navn
+;;;;;"014";"Kaptein Sabeltann - Jakten på den magiske diamant";"431220";"DESIGN";"1";"HQ";"015";"Are Austnes";true;2018-05-05;5,50;18;false;0,00;0,00;0,00;0;"langemann";;
 ;;;;;"014";"Kaptein Sabeltann - Jakten på den magiske diamant";"434272";"PROP: MODEL";"1";"HQ";"160";"Espen Netland Jakobsen";true;2018-03-06;7,50;10;false;0,00;0,00;0,00;0;"langemann # correct: 7.5";;
 ;;;;;"014";"Kaptein Sabeltann - Jakten på den magiske diamant";"434272";"PROP: MODEL";"1";"HQ";"160";"Espen Netland Jakobsen";true;2018-03-06;7,50;10;false;0,00;0,00;0,00;0;"langemann, sabeltann # correct: 3.75/3.75";;
 ;;;;;"014";"Kaptein Sabeltann - Jakten på den magiske diamant";"434272";"PROP: MODEL";"1";"HQ";"160";"Espen Netland Jakobsen";true;2018-03-06;7,50;10;false;0,00;0,00;0,00;0;"langemann:1,   sabeltann # correct: 1.0, 6.5";;
