@@ -54,6 +54,11 @@ class TripleRowClean(sdict):
 		self._no_task_found = []
 		self._words = []
 		self._row_number = row_number
+
+		self._task_linked_entities_lower = map(unicode.lower, task_linked_entities)
+		self._tasks_all_lower = dict((k.lower(), v) for k,v in tasks_all.items())
+
+		map(unicode.lower, task_linked_entities)
 		##self._resolved_hours = None
 
 		# cast data to float or int where applicable
@@ -66,7 +71,7 @@ class TripleRowClean(sdict):
 			raise Exception('no comment')
 
 		# Split comment by comma, then look for entries with or without hours specified
-		self._parse_comment(self[COMMENT], tasks_all, task_linked_entities)
+		self._parse_comment(self[COMMENT], self._tasks_all_lower, self._task_linked_entities_lower)
 
 		# Extract step and entity type from row - eg 'ASSET: 02 Model'
 		self._set_row_step_etype(import_steps)
@@ -129,10 +134,10 @@ class TripleRowClean(sdict):
 		entities_hours = {}
 		words = re.sub(' +',' ',''.join(comment2).replace(',',' '))
 		words = [x.strip() for x in words.split(' ') if x]
-		self._words = words
+		self._words = [w.lower() for w in words]
 		self._words_resolved, self._words_unresolved = [], []
 
-		for w in words:
+		for w in self._words:
 			if ':' in w:
 				splat = [x.strip() for x in w.lower().split(':')]
 				if len(splat)==2:
