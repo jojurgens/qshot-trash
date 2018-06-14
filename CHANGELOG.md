@@ -1,4 +1,7 @@
-﻿**3.0-beta36f (June 5)**
+﻿**3.0-beta36g (June 14)**
+* Tripletex fixes - importing Sabeltann design
+
+**3.0-beta36f (June 5)**
 * Synced with Qshot 2.7e
 * Restored project validator - was failing to set projectname on records
 * Improving editorial import - cleanup, refactor and logging - visitor class
