@@ -91,28 +91,32 @@ class RowStore(object):
 
 	def sort(self, parent, numcol, direction, is_summary_column=False,
 		     sortConfigRefactoring=None):
-		if len(self.items)==1:
-			return
 		if LOGLEVELS['store.sort']:
 			self._log.nag2('')
+		self.items = SORT(self.columns.get(numcol), self.items, numcol, direction)
+	_rowStoreSort = sort
+
+if 1:
+	def SORT(colConfig, items, numcol, direction):
+		if len(items)==1:
+			return items
 		args = locals().copy()
-		del(args['self'], args['parent'])
-		#del(numcol, direction, is_summary_column, sortConfigRefactoring)
 
 		#-----------------------------------------------------------------------
-		colConfig = self.columns.get(args['numcol'])
+		#colConfig = self.columns.get(numcol)
 
 ##		def _sortRows(self, args, colConfig):
 ##			"""
 ##			Sort the rows according to the sort value that has been set on each cellData entry."""
 		if 1:
-			if len(self.items) == 1:
-				qshot.RAISE_HELL('Shouldnt have made it here!')
+##			if len(self.items) == 1:
+##				qshot.RAISE_HELL('Shouldnt have made it here!')
 
 			sortDict = {}
-			for i, item in enumerate(self.items):
+			for i, item in enumerate(items):
 				if isinstance(item, qgrid_model.GroupItem):
-					return self.sort(self, item, numcol, direction)
+					raise qshot.DebugError('akdlaskdlkasdl')
+				##	return self.sort(self, item, numcol, direction)
 
 				if _TIMING:
 					tm = time.time()
@@ -140,7 +144,7 @@ class RowStore(object):
 		#-----------------------------------------------------------------------
 
 ##		tm = time.time()
-##		colConfig = self.columns.get(args['numcol'])
+##		colConfig = self.columns.get(numcol)
 ##		if _TIMING:
 ##			tm = time.time()
 ##		sortDict, xxx = _sortRows(self, args, colConfig)
@@ -154,10 +158,10 @@ class RowStore(object):
 		keys = sorted(sortDict.keys())
 
 		if colConfig.datatype=='bool':
-			if args['direction'] == Qt.AscendingOrder:
+			if direction == Qt.AscendingOrder:
 				# Put True first
 				keys.reverse()
-		elif args['direction'] == Qt.DescendingOrder:
+		elif direction == Qt.DescendingOrder:
 			keys.reverse()
 
 		"""Rearrange sorted rows so that rows where the sortValue is None or '' are shown last."""
@@ -176,43 +180,11 @@ class RowStore(object):
 		#-----------------------------------------------------------------------
 		# Overwrite the args['parent']'s existing childItems with the sorted list
 		#args['parent'].childItems = self # refactor hack
-		self.items = sortedList # refactor
+		#self.items = sortedList # refactor
+		return sortedList
 
 class MainRowStore(RowStore):
 	pass
-
-
-##class SimpleStore(object):
-##	def __init__(self, displayData, rootItem, columns, savedSettings, lazy=False):
-##		"""
-##		:param displayData: ``data.DisplayData`` instance
-##		:param rootItem: ``model.RootItem``
-##		:param modelGroupBy2: For example ``[{'column': u'status', 'sort': 'asc'}]``
-##		:param columns: ``columns.ColumnList``
-##		"""
-##		self.items = []
-##		self.DATA = displayData
-##		self.rootItem = rootItem
-##		self.COLUMNS = columns
-##		self.mainStore = None
-##		self.savedSettings = savedSettings
-##		#self.rows = {}
-##
-##		if displayData and not lazy:
-##			self.load()
-##
-##	def load(self):
-##		self.mainStore = RowStore(None, self.DATA, self.COLUMNS)
-##
-##		for i, item in enumerate(self.mainStore.items):
-##			# We DON'T use standard TreeItem.insertChildren method
-##			self.rootItem.insertItem(item, self.rootItem, position=i)
-##
-##	def sort(self, *args, **kwargs):
-##		if not self.mainStore:
-##			return
-##		self.mainStore.sort(*args, **kwargs)
-##		return True
 
 
 class GroupingStore(object):
@@ -243,6 +215,12 @@ class GroupingStore(object):
 		if displayData and not lazy:
 			self.load()
 
+##	@property
+##	def childItems(self):
+##		if self._store:
+##			return self._store.items
+##		return []
+
 	def load(self):
 		self._log.debug('')
 		self.mainStore = MainRowStore(None, self.DATA, self.COLUMNS, self.savedSettings)
@@ -254,8 +232,8 @@ class GroupingStore(object):
 		_ROOTITEM = self.rootItem # debug
 		_ROOTITEM
 
-	def sort(self, parent, numcol, direction, is_summary_column=False,
-		     sortConfigRefactoring=None):
+	def groupStoreSort(self, parent, numcol, direction, is_summary_column=False,
+	                   sortConfigRefactoring=None):
 		self._log.debug('')
 		tm = time.time()
 		assert parent is self.rootItem
@@ -264,11 +242,12 @@ class GroupingStore(object):
 			groupsOnThisLevelMyGod = self.rootItem._store.items
 			sortGroups = sorted(groupsOnThisLevelMyGod, key=lambda x: x.groupKey)
 			self.rootItem._store.items = sortGroups
+
 			# Sort the children in each group.
 			self._sortGroupChildren(parent, numcol, direction, is_summary_column)
 		else:
 			assert self.mainStore.items == parent.childItems
-			self.mainStore.sort(parent, numcol, direction, is_summary_column, sortConfigRefactoring)
+			self.mainStore._rowStoreSort(parent, numcol, direction, is_summary_column, sortConfigRefactoring)
 		if _TIMING:
 			_TIMING['GroupingStore sort'][0] += 1
 			_TIMING['GroupingStore sort'][1] += time.time()-tm
@@ -279,6 +258,7 @@ class GroupingStore(object):
 		"""Sort the children in each group. """
 		self._log.debug('')
 		items = parent.childItems
+		#if all([isinstance(child, qgrid_model.GroupItem) for child in items]
 		for item in parent.childItems: # item = GroupItem
 			if item._store:
 				if all([isinstance(child, qgrid_model.GroupItem) for child in item.childItems]):
@@ -291,7 +271,7 @@ class GroupingStore(object):
 					self._sortGroupChildren(item, numcol, direction, is_summary_column)
 				else:
 					assert isinstance(item._store, RowStore)
-					item._store.sort(parent, numcol, direction, is_summary_column)
+					item._store._rowStoreSort(parent, numcol, direction, is_summary_column)
 
 	def setupGrouping(self, caller='GroupingStore'):
 		self._log.info('')
@@ -762,6 +742,95 @@ class _FlatGroupList(object):
 			return '', None, None
 """
 
+if 1:
+	def sort(self, parent, numcol, direction, is_summary_column=False,
+		     sortConfigRefactoring=None):
+		if len(self.items)==1:
+			return
+		if LOGLEVELS['store.sort']:
+			self._log.nag2('')
+		args = locals().copy()
+		del(args['self'], args['parent'])
+		#del(numcol, direction, is_summary_column, sortConfigRefactoring)
+
+		#-----------------------------------------------------------------------
+		colConfig = self.columns.get(args['numcol'])
+
+##		def _sortRows(self, args, colConfig):
+##			"""
+##			Sort the rows according to the sort value that has been set on each cellData entry."""
+		if 1:
+			if len(self.items) == 1:
+				qshot.RAISE_HELL('Shouldnt have made it here!')
+
+			sortDict = {}
+			for i, item in enumerate(self.items):
+				if isinstance(item, qgrid_model.GroupItem):
+					return self.sort(self, item, numcol, direction)
+
+				if _TIMING:
+					tm = time.time()
+
+				# Call getRowData directly, rather than going through item.rowInfo
+				item.rowInfo # ide navigation
+				x = item.rowObject.getRowData(None, item, colConfig, caller='Store.sort')
+				cellDataX = x[-1]
+
+				if _TIMING:
+					_TIMING['RowStore.sort > getRowData'][0] += 1
+					_TIMING['RowStore.sort > getRowData'][1] += time.time()-tm
+
+				if hasattr(colConfig, 'sortSetter'):
+					sortValue = colConfig.sortSetter(args, cellDataX)
+				elif 'sort' in cellDataX:
+					sortValue = cellDataX['sort']
+				else:
+					sortValue = cellDataX['display']
+					#                cellDataX.get('value_sort', cellDataX['value']))
+
+				sortDict[sortValue, i] = item
+				# Moved a lot of deprecated sorting code to qgrid2\_deprecated\model_sort.py
+##			return sortDict, 0
+		#-----------------------------------------------------------------------
+
+##		tm = time.time()
+##		colConfig = self.columns.get(args['numcol'])
+##		if _TIMING:
+##			tm = time.time()
+##		sortDict, xxx = _sortRows(self, args, colConfig)
+##		if _TIMING:
+##			_TIMING['RowStore.sort'][0] += 1
+##			_TIMING['RowStore.sort'][1] += time.time()-tm
+
+		##if len(sortDict)>1000:
+		##	print 'SORT %i ROWS in %s sec' % (len(sortDict), round(time.time()-tm, 3))
+
+		keys = sorted(sortDict.keys())
+
+		if colConfig.datatype=='bool':
+			if args['direction'] == Qt.AscendingOrder:
+				# Put True first
+				keys.reverse()
+		elif args['direction'] == Qt.DescendingOrder:
+			keys.reverse()
+
+		"""Rearrange sorted rows so that rows where the sortValue is None or '' are shown last."""
+		sortedList = []
+		sortedList_None = []
+
+		for k in keys:
+			if k[0] in (None, ''):
+				# push rows with value to bottom
+				sortedList_None.append(sortDict[k])
+			else:
+				sortedList.append(sortDict[k])
+
+		sortedList.extend(sortedList_None)
+
+		#-----------------------------------------------------------------------
+		# Overwrite the args['parent']'s existing childItems with the sorted list
+		#args['parent'].childItems = self # refactor hack
+		self.items = sortedList # refactor
 
 def _groupHeader_entity_type(items):
 	entity_types = []

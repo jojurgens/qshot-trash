@@ -578,12 +578,12 @@ class TreeModel(_TreeModelCore):
 		                                  self.savedSettings)
 
 		if self.modelSortConfig:
-			try:
-				self.sort(numcol=self.modelSortConfig['num'],
-				          order=self.modelSortConfig['direction'],
-				          _initial_sort=True)
-			except TypeError:
-				print ('initial groupesd sort fail')
+			#try:
+			self._modelSort(numcol=self.modelSortConfig['num'],
+		                   order=self.modelSortConfig['direction'],
+		                   _initial_sort=True)
+			#except TypeError:
+			#	print ('initial groupesd sort fail')
 
 	def setSortConfig(self, key, value):
 		self.modelSortConfig[key] = value
@@ -592,7 +592,7 @@ class TreeModel(_TreeModelCore):
 	def sort(self, numcol, order=None, _initial_sort=False):
 ##		if numcol != self.modelSortConfig['num']:
 ##			print("numcol != self.modelSortConfig['num'] (%i/%i)" % (numcol,self.modelSortConfig['num']))
-##		if order != self.modelSortConfig['direction']:
+		##		if order != self.modelSortConfig['direction']:
 ##			warnings.warn("numcol != self.modelSortConfig['direction']")
 		if not self.store.mainStore:
 			# model not ready yet
@@ -632,8 +632,8 @@ class TreeModel(_TreeModelCore):
 ##				self._doSort(group, numcol, order, is_summary_column)
 ##		else:
 		# DO IT
-		self.store.sort(self.rootItem, numcol, order, is_summary_column,
-		                sortConfigRefactoring=self.modelSortConfig)
+		self.store.groupStoreSort(self.rootItem, numcol, order, is_summary_column,
+		                          sortConfigRefactoring=self.modelSortConfig)
 
 		if not _initial_sort:
 			# saves grid selection etc
@@ -656,6 +656,7 @@ class TreeModel(_TreeModelCore):
 		# does nothing:
 		if not _initial_sort:
 			self.DATA_SORTED.emit(numcol, order, '')
+	_modelSort = sort
 
 
 	def getIndexes(self, colNum=1):

@@ -1667,7 +1667,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 			cols = self.columns().getColumnNames()
 			if key in cols:
 				key = cols.index(key)
-		self.model().sort(key, 0)
+		self.model()._modelSort(key, 0)
 		self.sortBy = key
 
 	def sortTaskColumn(self, step, what): # hack - obviously this belongs to controller
