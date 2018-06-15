@@ -260,6 +260,10 @@ class GroupingStore(object):
 		tm = time.time()
 		assert parent is self.rootItem
 		if self.modelGroupBy2:
+			# Sort group rows on the groupKey. Bit hacky
+			groupsOnThisLevelMyGod = self.rootItem._store.items
+			sortGroups = sorted(groupsOnThisLevelMyGod, key=lambda x: x.groupKey)
+			self.rootItem._store.items = sortGroups
 			# Sort the children in each group.
 			self._sortGroupChildren(parent, numcol, direction, is_summary_column)
 		else:
@@ -278,6 +282,12 @@ class GroupingStore(object):
 		for item in parent.childItems: # item = GroupItem
 			if item._store:
 				if all([isinstance(child, qgrid_model.GroupItem) for child in item.childItems]):
+					# Sort group rows on the groupKey. Bit hacky
+					sortGroups = sorted(item._store.items, key=lambda x: x.groupKey) # item.childItems
+					# note: item._store.items and item.childItems are the same
+					item._store.items = sortGroups
+
+					# Now, sort the children of each group
 					self._sortGroupChildren(item, numcol, direction, is_summary_column)
 				else:
 					assert isinstance(item._store, RowStore)
