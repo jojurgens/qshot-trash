@@ -1,4 +1,5 @@
 import os, time
+
 from qshot.qt import Qt, QtCore, QtGui
 from qshot.lib.qpath import Path
 import qshot.gui.pages.entity_page as entity_page
@@ -8,6 +9,7 @@ import qshot.entities.project.page.project_columns as project_columns
 import qshot.entities.project.page.project_menu as project_menu
 import qshot.entities.project.page.project_details as project_details
 import qshot.projectpaths.fix_paths as fix_paths
+from qshot.qgrid2 import constants as qgconst
 
 from qshot.loggers import register_logger
 _LOGNAME = 'qshot.entities.project.page.project_page'
@@ -106,10 +108,8 @@ class Page(entity_page.EntityPage):
 		HAHAHAH._on_show_contextmenu(self, menu)
 
 
-	def _afterGridSelectionChangedSlot(self, gridSelectionData):
-		# Rerouted from Page._afterGridSelectionChangedSlot()
-		# We do that so we can set breakpoints in one place to track all sub page loading
-		rows = gridSelectionData['selectedRowsData']
+	def afterGridSelectionChangedSlot(self, gridSelectionData):
+		rows = gridSelectionData[qgconst.SL_ROWDATA]
 		if not self.details:
 			if self.rightPane:
 				# ugly hack, but this page will be rewritten anyway, so don't bother
@@ -119,15 +119,12 @@ class Page(entity_page.EntityPage):
 
 		if 'LazyWidget' in str(self.details):
 			if rows:
-				self.widget.signal_go_to_project.emit(rows[0].sourcedata, False)
+				self.widget.signal_go_to_project.emit(rows[0], False)
 		elif rows:
-			self.details.load([x.sourcedata for x in rows])
-			self.widget.signal_go_to_project.emit(rows[0].sourcedata, False)
+			self.details.load(rows)
+			self.widget.signal_go_to_project.emit(rows[0], False)
 		else:
 			self.details.clear()
-
-##		super(Page, self)._after_grid_selection_changed_DATA(view, rows,
-##		                                              thisSuckerIsCalledByDetailsTab)
 
 
 	def _startfile(self, what):

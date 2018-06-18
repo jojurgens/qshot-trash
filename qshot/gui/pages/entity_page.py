@@ -9,6 +9,9 @@ import sys, time
 import warnings
 ttm = time.time
 
+from qshot.qgrid2 import constants as qgconst
+import qshot.qgrid2.controller as qgrid_controller
+
 import qshot
 from qshot import constants as c
 import qshot.core
@@ -18,7 +21,6 @@ import qshot.application
 from qshot.config2.color import COLORCONFIG_STEP
 Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
 import qshot.gui.menus
-import qshot.qgrid2.controller as qgrid_controller
 import _stuff as _stuff
 import entity_page_gui as entity_page_gui
 import entity_grid_save_refactor
@@ -118,9 +120,9 @@ class LoadManager(object):
 			self.page.sub_tabs.clearTabs()
 			return
 
-		if 'sourcedata' in rows[0]:
-			self._loadlog.debug('Cancel load on subtabs - no rows')
-			rows = [r.sourcedata for r in rows]
+##		if 'sourcedata' in rows[0]:
+##			self._loadlog.debug('Cancel load on subtabs - no rows')
+##			rows = [r.sourcedata for r in rows]
 
 		if not self.page.GUI.isSubTab() and self.page.sub_tabs:
 			self.page.sub_tabs.clearTabs()
@@ -416,9 +418,10 @@ class EntityPage(object):
 				lambda *x: self.reloadGridFromPage('Controller.signal_reload_no_limit_for_fucks_sake',
 			                                       loadRowLimit=0))
 
-			def emitSelectionChangedSignal(signal, data):
-				data['page'] = self
-				signal.emit(data)
+			def emitSelectionChangedSignal(signal, gridSelectionData):
+				gridSelectionData[qgconst.SL_PAGE] = self
+				signal.emit(gridSelectionData)
+
 			# Emit gridSelectionChanged and afterGridSelectionChanged signals
 			# These will be picked up by the MainWindow
 			grid.signal_gridSelectionChanged.connect(
@@ -427,7 +430,7 @@ class EntityPage(object):
 		        lambda x: emitSelectionChangedSignal(self.widget.signal_afterGridSelectionChanged, x))
 
 			# Connect signals to corresponding methods on this page
-			grid.signal_afterGridSelectionChanged.connect(self.afterGridSelectionChangedSlot)
+			grid.signal_afterGridSelectionChanged.connect(lambda x: self.afterGridSelectionChangedSlot(x))
 
 			grid.signal_command_view.connect(
 		        lambda *x: self._command_delegator(*x))
@@ -801,7 +804,7 @@ class EntityPage(object):
 		Called when Controller.signal_afterGridSelectionChanged is emitted.
 		Loads the DetailsTab if required, The same signal is picked up by MainWindow"""
 		self._log.info('afterGridSelectionChanged start')
-		sourceRows = gridSelectionData['selectedRowsData']
+		sourceRows = gridSelectionData[qgconst.SL_ROWDATA]
 		if not sourceRows and hasattr(self, 'PARENT_DETAILS_PAGE'):
 			self.PARENT_DETAILS_PAGE.clear()
 			return
@@ -846,9 +849,30 @@ class EntityPage(object):
 				                               ttm())
 
 	def afterGridSelectionChangedSlot(self, gridSelectionData):
+		"""
+		Expects data formatted like this (disgusting horror): ::
+
+		   {'caller': 'slkdlskdlks',
+		   'selectionInfo': [
+		        {'getSelected_REFACTORING_index': QModelIndex,
+				'kolumnConfig': <ColumnConfig>,
+				'sourcedata',
+				'treeItemx': <TreeItem>}
+				],
+			'selectedRowsData': [{}, {}, {}],
+			'page': <Page>,
+			'view': <View>
+		   ]
+
+		"""
+		if isinstance(gridSelectionData, list):
+			# stupid bugfix for Shot Details page 3i93jd
+			gridSelectionData = gridSelectionData[0]
+
 		self._log.info('_after_grid_selection_changed_DATA start')
-		data = gridSelectionData
-		rows = data['selectedRowsData']
+		rows = gridSelectionData[qgconst.SL_ROWDATA]
+		view = gridSelectionData[qgconst.SL_VIEW]
+
 		if hasattr(self, '_afterGridSelectionChangedSlot'):
 			# Reroute calls to another method - this is just so we can set
 			# breakpoints in one place
@@ -858,7 +882,7 @@ class EntityPage(object):
 			if not thisSuckerIsCalledByDetailsTab:
 				# 3i93jd QuickScrub
 				import qshot.sm.gui.shotform_scratch as details_scratch
-				details_scratch._after_grid_selection_changed(self, view, data['selected'])
+				details_scratch._after_grid_selection_changed(self, view, rows)
 				return
 		try:
 			self.set_load_id(rows)

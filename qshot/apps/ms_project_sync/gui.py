@@ -17,6 +17,7 @@ del(imp, startup)
 
 import qshot
 from qshot import __version__
+from qshot.qgrid2 import constants as qgconst
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
@@ -155,7 +156,7 @@ class MsSyncWindow(QtGui.QMainWindow):
 		# todo: This needs to be called when the tabs are made visible
 		self._log.debug('')
 		if gridSelectionData is not None:
-			rows = gridSelectionData['selectedRowsData']
+			rows = gridSelectionData[qgconst.SL_ROWDATA]
 		else:
 			rows = self.grid.selectedData()
 

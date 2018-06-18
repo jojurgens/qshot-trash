@@ -41,6 +41,7 @@ tm = time.time()
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt, __version__
 
+import qshot.qgrid2.constants as qgconst
 import qshot.startup
 import qshot.application
 import qshot.config as CONFIG
@@ -655,8 +656,8 @@ class QshotWindow(qtwindow.MainWindow):
 	def __grid_signals(self, data): pass
 
 	def gridSelectionChangedSlot(self, gridSelectionData):
-		self.statusbar_contents.setStatusbarInfo(gridSelectionData['page'],
-		                                         gridSelectionData['selectedRowsData'])
+		self.statusbar_contents.setStatusbarInfo(gridSelectionData[qgconst.SL_PAGE],
+		                                         gridSelectionData[qgconst.SL_ROWDATA])
 
 	def afterGridSelectionChangedSlot(self, gridSelectionData):
 		self

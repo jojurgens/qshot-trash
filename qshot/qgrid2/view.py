@@ -24,6 +24,7 @@ import config as _qgrid_config
 import columns as _qgrid_columns
 import methods as _qgrid_methods
 import scratch as _qgrid_scratch
+import constants as qgconst
 
 import qshot.loggers2 as loggers2
 _LOGNAME = loggers2.getLogName(__file__)
@@ -983,12 +984,13 @@ class _ViewBase(_DragDropMixin):
 		# selection, whereas signal_gridSelectionChanged is
 		selected = self.getSelected()
 		rowdata = [x['sourcedata'] for x in selected]
-		args = {'selectionInfo': selected,
-		        'selectedRowsData':  rowdata,
-		        'time': time.time(),
-		        #'what': 'gridSelectionChanged',
-		        'caller': caller,
-		        'view': self}
+		args = {
+		    qgconst.SL_SELECTION_INFO: selected, # selectionInfo
+		    qgconst.SL_ROWDATA:  rowdata, # selectedRowsData
+		    qgconst.SL_TIME: time.time(),
+		    qgconst.SL_CALLER: caller,
+		    qgconst.SL_VIEW: self
+		}
 		if what=='emitSelectionChanged':
 			self._log.info('emit ON selectionChange (%i rows selected - %s)' % (len(rowdata), self.objectName()))
 			self.signal_gridSelectionChanged.emit(args)

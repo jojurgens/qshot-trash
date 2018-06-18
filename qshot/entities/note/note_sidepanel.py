@@ -6,6 +6,7 @@ import time, sys, warnings
 from datetime import datetime
 import qshot
 from qshot import sdict
+import qshot.qgrid2.constants as qgconst
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.config as CONFIG
 import qshot.entities.note.note_edit as note_edit
@@ -309,7 +310,7 @@ class NoteWidget(note_widgets._NoteWidget):
 			qshot.RAISE_HELL('_onGridSelectionChanged - loadingGrid_blockSignals')
 			return
 
-		rows = gridSelectionData['selectedRowsData']
+		rows = gridSelectionData[qgconst.SL_ROWDATA]
 		if not rows:
 			self._log.debug('_onGridSelectionChanged - no rows, cancel')
 			return

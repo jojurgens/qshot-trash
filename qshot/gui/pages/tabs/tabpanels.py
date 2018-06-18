@@ -3,6 +3,7 @@ import warnings
 
 from qshot import Path, C
 from qshot.qt import QtCore, QtGui, Qt
+from qshot.qgrid2 import constants as qgconst
 import qshot.icons2 as qicons
 import qshot.qt.widgets.stateful
 import qshot.api as api
@@ -336,11 +337,11 @@ class GalleryPanel(PagePanel):
 		"""Receives the following from Grid ::
 
 		  {'selectionInfo': self.getSelected(),
-		  'selectedRowsData':  rowdata,
-		  'time': time.time(),
-		  'what': 'gridSelectionChanged',
-		  'caller': caller,
-		  'view': self}
+		   'selectedRowsData':  rowdata,
+		   'time': time.time(),
+		   'what': 'gridSelectionChanged',
+		   'caller': caller,
+		   'view': self}
 		Emits signal_subTabSelectionChanged, wich is passed on to Page.signal_subTabSelectionChanged
 		def _onSubTabSelectionChanged(self, subtab, subpage, view, rows)
 		"""
@@ -348,9 +349,11 @@ class GalleryPanel(PagePanel):
 		import qshot.qgrid2.view as v
 		p.EntityPage._onSubTabSelectionChanged, v._ViewBase._selectionChanged # IDE shortcuts
 		p.EntityPage._onSubTabSelectionChanged
+
 		# Emits object, object, object, list - (subtab, subpage, view, entities)
-		self.signal_subTabSelectionChanged.emit(
-		    self, self.content, data['view'], data['selectedRowsData'])
+		self.signal_subTabSelectionChanged.emit(self, self.content,
+		                                        data[qgconst.SL_VIEW],
+		                                        data[qgconst.SL_ROWDATA])
 
 	def loadPanel(self, data):
 		self.content.load2(data)
