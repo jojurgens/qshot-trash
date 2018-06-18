@@ -587,7 +587,7 @@ def parse_args():
 	parser.add_argument("-logging", nargs='?', default='0')
 	return {
 	    'logging': parser.parse_args().logging != '0',
-	    'loglevel': int(parser.parse_args().logging) or level
+	    'loglevel': int(parser.parse_args().logging) or 20
 	}
 
 def setup_logging(level=0):

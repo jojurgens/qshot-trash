@@ -1,50 +1,42 @@
-﻿
+﻿**3.0-beta37 (June 18)**
 
-* develop:
-  Don't include shots with status Omit when calculating total length and shot count
-  Added render_explorer_panel.py - filebrowser in Render page
-
-  Tripletex Sabeltann fixing
-   - Better filters for Sylvia
-   - Case INSeNsItIvE Tripletex comment parsing
-   - Imported Sabeltann bid days from csv
-
-  Merge from PySide branch e50568ed1e05b91fd64e75b8742c9a420843a031
-  Fixed refresh_thumbnail() on Galleryfiles
-  Bugfix on loading new Assetfiles into grid after they've been added
-
-  Coverage
-  Exclude 'wtg' from tasks when Work Statuses Only is True; fixed sidebar reload when clicking checkBox
-  Task sidebar load - cleanup & tests
-  JOIN_OPERATOR constant
-  query clean & test
-  Imported Sabeltann q024.0_animatic3.5_v001, q027.0, q075.0
-
-  EDITORIAL
+  * Don't include shots with status Omit when calculating total length and shot count
+  * Added render_explorer_panel.py - filebrowser in Render page
+  * Fixed sending Note emails
+  * Fixed Qgrid sorting of groups
+  * Coverage
+  * Task sidebar load - cleanup & tests
+  * API:
+    - Start of major Query refactor
+    - Deprecated lots of arguments to api.Query, lots of old methods
+    - JOIN_OPERATOR constant
+    - Unit Tests
+    - Create current user (qshot.LoggedInUser) so that tests running with an 
+      empty SqLite db won't fail
+  * Editorial
     - Visitors
-  Updated export audio, save activity, for Sabeltann
-  Qcut Sabeltann - each shot starts on frame 1000++
-
-
-  .
-  Deprecated lots of arguments to api.Query, lots of old methods:
-    include_ids custom_filters joinedload lazyload query_magic - defer_hack, include_ids, add_joins, add_joins2, extract
+    - Imported first bunch of Sabeltann sequences
+    - Updated export audio, save activity, for Sabeltann
+    - Qcut Sabeltann - each shot starts on frame 1000++
+  * Tripletex Sabeltann fixing:
+    - Better filters for Sylvia
+    - Case INSeNsItIvE Tripletex comment parsing
+    - Imported Sabeltann bid days from csv
+  * Gallery:
+    - Fixed refresh_thumbnail() on Galleryfiles
+    - Bugfix on loading new Assetfiles into grid after they've been added
   QGrid imports cleanup
-   - Deprecated NEW_STYLE_STATUSES (old progressbar hack)
-   - Cleanup IconTextDelegate, ImageDelegate, CheckBoxDelegate - some overlap between these
+    - Deprecated NEW_STYLE_STATUSES (old progressbar hack)
+    - Cleanup IconTextDelegate, ImageDelegate, CheckBoxDelegate - some overlap between these
     - Deleted duplicate delegates> CurrentStepDelegate, IconColumn, ImageDelegate, VersionMasterDelegate, ProjectDelegate, NoteIconCell
     - Grid.updateRows() use new style DisplayData.updateRows()
-
-  Deleted CurrentStep contexmenu - steps is set automatically and menu wasn't working anyway
-  Streamline Set, Status, Link columns, context menus
-  StatusColumn pass project/entity type to get statuses
-  Take sidebar has no sidebarSettings() method. Ignore and build page anyway
-  Note summary unicode errors (æøå in author name)
-  .
-  Create current user (qshot.LoggedInUser) so that tests running with an  empty SqLite db won't fail
-  Added render_explorer_panel.py - filebrowser in Render page
-  2.7f
-  PlaybackSettingsMenu was missing setValue() method
+  * Misc
+    - Deleted CurrentStep contexmenu - steps is set automatically and menu wasn't working anyway
+    - Streamline Set, Status, Link columns, context menus
+    - StatusColumn pass project/entity type to get statuses
+    - Take sidebar has no sidebarSettings() method. Ignore and build page anyway
+    - Note summary unicode errors (æøå in author name)
+    - PlaybackSettingsMenu was missing setValue() method
 
 **3.0-beta36g (June 14)**
 * Tripletex fixes - importing Sabeltann design
