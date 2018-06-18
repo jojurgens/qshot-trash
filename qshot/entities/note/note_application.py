@@ -369,7 +369,7 @@ class NoteApplication(qshot.core.Application):
 		else:
 			raise Exception('play what')
 
-	def send_mail(self, recipients, comment='', callback=None, error_callback=None):
+	def send_note_mail(self, recipients, comment='', qt_widget=None, callback=None, error_callback=None):
 		import qshot.api.mail as mail
 		mailer = mail.send_note_mail(self.context.current_note, recipients,
 		                             qt_widget = qt_widget,
@@ -377,6 +377,13 @@ class NoteApplication(qshot.core.Application):
 		                             error_callback = error_callback,
 		                             comment = comment)
 		return mailer
+	
+	def connect_signals_2018(self, name, signal):
+		"""Just trying this out"""
+		func = getattr(self, name, None)
+		if func is None:
+			raise ArithmeticError('No signal')
+		signal.connect(lambda x: func(**x))
 
 
 def __send_reply_mail(note, reply_text, reply_id, widget=None):
@@ -389,7 +396,7 @@ def __send_reply_mail(note, reply_text, reply_id, widget=None):
 		return
 	note_author_mail = 'jojurgens@gmail.com'
 
-	SUBJECT = '%s repli2ed to note on %s %s - %s' % (qshot.LoggedInUser.name.capitalize(),
+	SUBJECT = '%s replied to note on %s %s - %s' % (qshot.LoggedInUser.name.capitalize(),
                                                      note['linked_entity_type'],
                                                      note['link_code'],
                                                      note['subject'])

@@ -1233,13 +1233,13 @@ def connect_app2018(thing, app=None, name='', signals=None,
 	app.register_widget(name or thing.objectName(), thing)
 
 	if signals:
-		for name, signal in signals:
-			if name == 'sign2018_send_note_mail':
-				try:
-					signal.connect(App_send_note_mail)
-				except:
-					warnings.warn("You ain't got mail") # disappeared in a refactor
-				return
+		##for name, signal in signals:
+		##	if name == 'sign2018_send_note_mail':
+		##		try:
+		##			signal.connect(App_send_note_mail)
+		##		except:
+		##			warnings.warn("You ain't got mail") # disappeared in a refactor
+		##		return
 		raise NotImplementedError('app signals')
 	return app
 

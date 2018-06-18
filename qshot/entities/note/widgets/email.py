@@ -8,9 +8,8 @@ class EmailForm(QtGui.QWidget):
 
 	def __init__(self, parent, noteApp2018):
 		super(EmailForm, self).__init__(parent)
-		self.noteApp2018 = qshot.connect_app2018(self, noteApp2018,
-		                                         signals=[['sign2018_send_note_mail',
-		                                                  self.sig2018_sendMail]])
+		self.noteApp2018 = qshot.connect_app2018(self, noteApp2018)
+		self.noteApp2018.connect_signals_2018('send_note_mail', self.sig2018_sendMail)
 
 		import qshot.entities.note.ui.mailwidget_ui as ui
 		self.ui = ui.Ui_Form()
@@ -74,19 +73,20 @@ class EmailForm(QtGui.QWidget):
 		##recipients = [{'email':'jo@qvisten.no'},
 		##              {'email':'jojurgens@gmail.com'}]
 
-		args = {'note_id': self.currentNoteId(),
-		        'recipients': recipients,
-		        'comment': self.ui.email_comment.text(),
-		        'qt_widget': self,
-		        'callback': lambda: self.setSendingMailState(False),
-		        'error_callback': self._onMailSendError}
+		args = {
+		    #'note_id': self.currentNoteId(),
+		    'recipients': recipients,
+		    'comment': self.ui.email_comment.text(),
+		    'qt_widget': self,
+		    'callback': lambda: self.setSendingMailState(False),
+		    'error_callback': self._onMailSendError
+		}
 		import qshot.api.mail as mail
-		thread = mail.send_note_mail(**args)
-		self.noteApp2018._threads.append(weakref.proxy(thread))
+		##thread = mail.send_note_mail(**args)
+		##self.noteApp2018._threads.append(weakref.proxy(thread))
 
 		# @093 Signals to App experiment
 		self.sig2018_sendMail.emit(args)
-
 
 	def setSendingMailState(self, state):
 ##		self._restoreTimer = \
