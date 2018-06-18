@@ -44,7 +44,7 @@ class TagCompleter(Completer):
 
 class AssetCompleter(Completer):
 	def __init__(self, words, parent, APP, entity_type = '', project_id = None, column = ''):
-		words = [entity_type, 'p:%s' % project_id, 'a','ab','abc']
+		# words = [entity_type, 'p:%s' % project_id, 'a','ab','abc'] huh
 		super(AssetCompleter, self).__init__(words, parent, APP)
 
 
@@ -119,7 +119,7 @@ class Editor2(xmultitagedit.XMultiTagEdit):
 				completer = self._completerClass(None, self, self.appx, **self._completer_arguments)
 			super(Editor2, self).setCompleter(completer)
 		except:
-			pass
+			self
 
 	def focusInEvent(self, event):
 		if not self._instaLoad:

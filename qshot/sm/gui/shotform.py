@@ -6,6 +6,7 @@ import datetime as dt
 import warnings
 
 from qshot.qt import QtCore, QtGui, Qt, QtWebKit
+import qshot.qgrid2.constants as qgconst
 import qshot.application
 import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
@@ -358,8 +359,8 @@ class Details(QtGui.QWidget):
 			1
 
 	def _formGridSelectionChanged(self, data):
-		if data['selectedRowsData']:
-			self.load(data['selectedRowsData'][0])
+		if data[qgconst.SL_ROWDATA]:
+			self.load(data[qgconst.SL_ROWDATA][0])
 
 
 	def load(self, entity, force=False):
@@ -417,8 +418,12 @@ class Details(QtGui.QWidget):
 			self._log.debug('set gridCombo')
 			self.gui.gridCombo.setValue(entity['code'])
 
-		# 3i93jd QuickScrub
-		self.signal_detailsPageLoaded.emit([entity]) # 3i93jd crappy fix for quick scrubbing
+		# 3i93jd QuickScrub - shithack
+		gridSelectionData = {
+		    qgconst.SL_ROWDATA: [entity],
+		    qgconst.SL_VIEW: self.formGrid
+		}
+		self.signal_detailsPageLoaded.emit([gridSelectionData]) # 3i93jd crappy fix for quick scrubbing
 
 	set_entity = load
 
@@ -719,7 +724,7 @@ class _FormBase(object):
 		for name, widget in editWidgets.items():
 			self.set_widget_value(name, widget, sourcedata)
 
-		scratch.setValue_assetBoxes(self, sourcedata[0].get('assets',[]))
+		scratch.setValue_assetBoxes(self, sourcedata[0].get(qshot.RELX+'assets',[]))
 
 		if self.app18.preferences2018.playPrefs['quicktime']['auto_load']:
 			self.daddy.showWebView(sourcedata)
@@ -1054,6 +1059,11 @@ class Form(_FormBase):
 
 		self.gui.f_code.DADDY_PANEL = self.daddy
 
+		# More hacks and then some
+		if self.daddy.projectname=='sabeltann':
+			for name, widget in self.widgets().items():
+				if name.startswith('f_vfx'):
+					widget.setDisabled(True)
 
 	def _fill_combos(self):
 		def fillCombo(name, data):
@@ -1240,18 +1250,22 @@ class Form(_FormBase):
 		tags.appx = qshot.core.connect_to_app2(tags, self.app18, 'DetailsForm/tagsCompleter')
 		props.appx = qshot.core.connect_to_app2(props, self.app18, 'DetailsForm/propsCompleter')
 		puppets.appx = qshot.core.connect_to_app2(puppets, self.app18, 'DetailsForm/puppetsCompleter')
+		if sets is not None:
+			sets.appx = qshot.core.connect_to_app2(sets, self.app18, 'DetailsForm/setCompleter')
 
 		if not which or 'tags' in which:
 			tags.setCompleterClass(column='tagstr', entity_type='Shot', project_id=pid)
 
 		if not which or 'prop' in which:
-			props.setCompleterClass(details_widgets.SmAssetCompleter, 'prop', pconfig=self.pconfig)
-
+			props.setCompleterClass(details_widgets.SmAssetCompleter, 'prop',
+			                       pconfig=self.pconfig, instaLoad=True)
 		if not which or 'puppet' in which:
-			puppets.setCompleterClass(details_widgets.SmAssetCompleter, 'puppet', pconfig=self.pconfig)
+			puppets.setCompleterClass(details_widgets.SmAssetCompleter, 'puppet',
+			                       pconfig=self.pconfig, instaLoad=False) # instaLoad huh - I dont understand
 
 		if sets is not None and (not which or 'sets' in which):
-			sets.setCompleterClass(details_widgets.SmAssetCompleter, 'sets', pconfig=self.pconfig)
+			sets.setCompleterClass(details_widgets.SmAssetCompleter, 'sets',
+			                       pconfig=self.pconfig, instaLoad=True)
 
 
 	def _on_widget_lost_focus(self, widget, value):
