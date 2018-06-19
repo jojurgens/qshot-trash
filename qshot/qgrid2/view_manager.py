@@ -13,7 +13,6 @@ class ViewManager(object):
 	_log = loggers.register_logger(loggers.get_logname(__file__))
 
 	def __init__(self, parent,
-	             APPX=None,
 	             globalGridOptions2018 = None,
 	             classes=None,
 	             controller = None,
@@ -26,11 +25,6 @@ class ViewManager(object):
 	             parentName2018 = '',
 	             **kwargs):
 		self._log.debug('')
-		if APPX:
-			qshot.RAISE_HELL('app')
-		#assert parent is not None # oh but why
-		if kwargs:
-			self._log.debug('ViewManager kwargs:' + unicode(kwargs))
 
 		self._parent = parent
 		self._globalGridOptions2018 = globalGridOptions2018
@@ -42,8 +36,7 @@ class ViewManager(object):
 		self.currentView = None
 		self._parentName2018 = parentName2018
 
-		self.setupTreeViews(APPX, **kwargs)
-
+		self.setupTreeViews()
 		if setupLayout:
 			self.setupLayout(parent)
 		self.setLayout(initialView)
@@ -52,7 +45,7 @@ class ViewManager(object):
 		self._log.nag('')
 		return self.gridView, self.boxView
 
-	def setupTreeViews(self, APPX, **kwargs):
+	def setupTreeViews(self):
 		self._log.debug('')
 		args = {
 			'parent': self._parent,
@@ -62,7 +55,6 @@ class ViewManager(object):
 			'model': self.controller.MODEL,
 		    'gridConfig': self.gridConfig
 		    }
-		##'APPX': APPX}
 		klass = self.classes['View']
 		self.gridView = klass(objectName2018=self._parentName2018+'/TrView', **args)
 
@@ -85,16 +77,7 @@ class ViewManager(object):
 
 		columns = self.columns()
 		colnames = columns.getColumnNames()
-		#initial_sort = self.sett
-##		for sortKey in ('code', 'name', 'Name'):
-##			if sortKey in colnames:
-##				colnum = columns.get(sortKey)['num']
-##				self._log.debug('do initial model sort by %s/%i' % (sortKey,colnum))
 
-# removed for qt5
-##		self.gridView.rowCountChanged.emit(len(self.controller.DATA))
-##		(QtCore.SIGNAL("rowCountChanged(int)"),
-##		                   len(self.controller.DATA)) # deprecate?
 	def clear(self, clear_model=False):
 		self._log.debug('')
 		#print DeprecationWarning('ViewManager.clear()')
@@ -106,7 +89,6 @@ class ViewManager(object):
 			# Test that later
 			self.gridView.clear()
 			self.boxView.clear()
-
 
 	def setupLayout(self, parent):
 		self._log.debug('')
@@ -139,25 +121,20 @@ class ViewManager(object):
 			l.addWidget(self.bottomLabel)
 			self.bottomBar.setContentsMargins(0, 5, 20, 0)
 
-			def SATAN_I_HELVETE(*x):
-				self.controller.signal_reload_no_limit_for_fucks_sake.emit()
-			self.bottomLabel.linkActivated.connect(SATAN_I_HELVETE)
+			self.bottomLabel.linkActivated.connect(
+			    lambda: self.controller.signal_reload_no_limit_for_fucks_sake.emit())
 
 			self.verticalLayout.addWidget(self.bottomBar)
 			self.bottomBar.hide()
 
 		return self.mainLayout
 
-
 	def setLayout(self, which):
 		self._log.debug('')
 		which = which or 'gridView'
 
 		if which==self.which:
-			if which=='gridView':#and self.currentView!=self.gridView:
-				# bug: this isnt always set - at least not in shot details.set_values
-				# Or maybe it wasn't a bug anyway, just me being stupid.
-				# 2016-08-10 - i have NO idea what this means
+			if which=='gridView':
 				self.currentView = self.gridView
 			elif which in ('boxView', 'cardView'):
 				self.currentView = self.boxView
@@ -167,7 +144,6 @@ class ViewManager(object):
 		self.currentViewType = which
 
 		if which=='gridView':
-			self.controller.MODEL.groupable = True
 			if self.gridView.parent():
 				# Stop widget from popping up for a brief moment during
 				# gui build, before it has been parented
@@ -204,13 +180,7 @@ class ViewManager(object):
 				self.controller.MODEL.clear(emitLayoutChanged=False)
 				self.controller.MODEL.modelGroupBy2 = None
 				self.controller.MODEL.setupModelData()
-		#self.switchViews.emit(which)
-		self
-##	def onSwitchView(self, which):
-##		if which=='treeView':
-##			self.toolbar.groupingButton.setEnabled(True)
-##		else:
-##			self.toolbar.groupingButton.setEnabled(False)
+				self._treeViewGrouping = grouping
 
 	def view(self): return self.controller.VIEW
 	def data(self): return self.controller.DATA
@@ -226,7 +196,6 @@ class ViewManager(object):
 		for view in self.views():
 			if hasattr(view, signalName):
 				getattr(view, signalName).connect(callback)
-
 
 	def __view_commands():pass
 
@@ -262,7 +231,6 @@ class ViewManager(object):
 		import qshot._compat.qgrid_compat as qgrid_compat
 		qgrid_compat.selectRowsByKey(self, key, values, blockSignals,
 		                             highlight, highlightColor)
-
 
 	def selectAll(self):
 		self.currentView.selectAll()

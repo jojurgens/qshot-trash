@@ -43,13 +43,11 @@ def _DEBUG(text):
 
 class _GroupingMixin(object):
 
-	def setGrouping(self, columns=None, secretArgument=None):#, refreshModel=True):
+	def setGrouping(self, columns):#, refreshModel=True):
 		"""
 		Make a few changes to view when grouping
 		"""
 		self._log.debug('')
-		if not secretArgument:
-			secretArgument
 		if self.columns()._columns_[0]['name']==' ':
 			self.showColumn(' ')
 			extraWidth = 10 if len(columns)==1 else 12

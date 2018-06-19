@@ -112,7 +112,7 @@ class Grouping2018(object):
 			self._grid.load(self._grid.sourceData(), emit_layout_changed=False)
 		else:
 			self._grid.MODEL.setGrouping(groupConf18, caller='')
-			self._grid.gridView.setGrouping(groupConf18, secretArgument=2383823)
+			self._grid.gridView.setGrouping(groupConf18)
 			if self._savedSettings.autoCollapseGroups:
 				self._grid.gridView.collapseAll()
 

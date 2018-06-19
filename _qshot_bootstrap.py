@@ -592,8 +592,9 @@ def parse_args():
 
 def setup_logging(level=0):
 	# Start logging as early as possible
-	args = parse_args()
-	level = parse_args()['loglevel'] or level
+	if not level:
+		args = parse_args()
+		level = parse_args()['loglevel'] or 0
 	import qshot.loggers2 as loggers2
 	if level:
 		loggers2.QSHOT_LOGGER.setLevel(level)
