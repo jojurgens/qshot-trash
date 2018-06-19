@@ -54,7 +54,10 @@ class Base(object):
 			if isinstance(self, QtGui.QLayout):
 				self.LAYOUTS[-1].addLayout(self)
 			else:
-				self.LAYOUTS[-1].addWidget(self)
+				if isinstance(self, QtGui.QSpacerItem):
+					self.LAYOUTS[-1].addItem(self)
+				else:
+					self.LAYOUTS[-1].addWidget(self)
 
 		if tip:
 			self.setToolTip(tip)
@@ -70,7 +73,8 @@ class Base(object):
 				sig.connect(slot)
 
 		# Avoid accidents if setting value AFTER connecting corresponding signal
-		self.blockSignals(True)
+		if hasattr(self, 'blockSignals'):
+			self.blockSignals(True)
 
 		for k, v in kwargs.items():
 			k
@@ -130,7 +134,8 @@ class Base(object):
 				elif v is not None:
 					func(v)
 
-		self.blockSignals(False)
+		if hasattr(self, 'blockSignals'):
+			self.blockSignals(False)
 
 	def print_(self, text='', prefix=''):
 		if _PRINTING:
@@ -284,6 +289,27 @@ class SpinBox(QtGui.QSpinBox, Base):
 ##		PushButton('a2')
 ##	widget.show()
 ##	app.exec_()
+
+class SpacerItem(QtGui.QSpacerItem, Base):
+	def __init__(self, parent, width=1, height=1, expandWidth=False, expandHeight=False, **kwargs):
+		if (expandWidth, expandHeight) == (False, False):
+			raise qshot.ArgumentError("Width and height can't both be False")
+		if expandWidth is True:
+			horPolicy = QtGui.QSizePolicy.Expanding
+		elif expandWidth is False:
+			horPolicy = QtGui.QSizePolicy.Fixed
+		else:
+			horPolicy = expandWidth
+
+		if expandHeight is True:
+			vertPolicy = QtGui.QSizePolicy.Expanding
+		elif expandHeight is False:
+			vertPolicy = QtGui.QSizePolicy.Fixed
+		else:
+			vertPolicy = expandHeight
+
+		QtGui.QSpacerItem.__init__(self, width, height, horPolicy, vertPolicy)
+		Base.__init__(self, **kwargs)
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])
