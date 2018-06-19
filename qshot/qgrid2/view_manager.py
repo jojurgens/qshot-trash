@@ -178,6 +178,9 @@ class ViewManager(object):
 			if hasattr(self, 'toolbar'):
 				self.toolbar.columnVisButton.setEnabled(True)
 				self.toolbar.groupingButton.setEnabled(True)
+			if hasattr(self, '_treeViewGrouping'):
+				self.controller.setGroupingNEW(self._treeViewGrouping)
+				del self._treeViewGrouping
 
 		elif which in ('boxView', 'cardView'):
 			self.controller.MODEL.groupable = False
@@ -196,9 +199,10 @@ class ViewManager(object):
 				self.toolbar.groupingButton.setEnabled(False)
 
 			# TODO: update view totally, don't crash with persistsne model pain?
-			if self.controller.gridGrouping():
+			grouping = self.controller.gridGrouping()
+			if grouping:
 				self.controller.MODEL.clear(emitLayoutChanged=False)
-				self.controller.MODEL.modelGroupBy = ''
+				self.controller.MODEL.modelGroupBy2 = None
 				self.controller.MODEL.setupModelData()
 		#self.switchViews.emit(which)
 		self
