@@ -150,6 +150,9 @@ class Controller(QtCore.QObject):
 		self._globalGridOptions2018 = None
 		if self.appGrid and hasattr(self.appGrid, 'global_config'):
 			self._globalGridOptions2018 = self.appGrid.global_config.savedQsettings['qgrid']
+			# Restore threading - the threads must be started when instancing filmstrip
+			# delegate, so can't be off by default
+			self._globalGridOptions2018['pixmap_thread'] = True
 		if not self._globalGridOptions2018:
 			import __init__
 			self._globalGridOptions2018 = __init__.GLOBAL_GRID_OPTIONS
