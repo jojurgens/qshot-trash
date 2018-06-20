@@ -845,11 +845,11 @@ class _FormBase(object):
 			elif isinstance(widget, details_widgets.CompletionTextEdit):
 				widget.setValue('')
 			elif isinstance(widget, QtGui.QLineEdit):
-				qth.setValue(widget, '')
+				qth.setValue2(widget, '')
 			elif isinstance(widget, QtGui.QComboBox):
-				qth.setValue(widget, 0)
+				qth.setValue2(widget, 0)
 			elif isinstance(widget, QtGui.QSpinBox):
-				qth.setValue(widget, -1)
+				qth.setValue2(widget, -1)
 			elif isinstance(widget, QtGui.QLabel):
 				widget.setText('')
 			elif isinstance(widget, (tagEditor2.TagEditor)):
