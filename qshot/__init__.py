@@ -516,7 +516,7 @@ USER_SIGNATURES = {
     'marius.j': 'mj',
     'martin':  'mask'
 }
-
+_REAL_BID = USERNAME == 'jo' or USERNAME.startswith('sylvia') # s7lv1a
 class LoggedInUser(object):
 	if HOSTNAME == 'production6':
 		_USERNAME = 'olve'

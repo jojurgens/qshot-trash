@@ -1,4 +1,4 @@
-import sys
+import os, sys
 edit = True
 import qshot.config_tasks as config_tasks
 import qshot.qgrid.columns as qgrid_columns
@@ -13,8 +13,10 @@ from qshot.entities.version.column import VersionColumn, VersionErrorsColumn, Ve
 import qshot.qgrid.delegates
 import qshot.configg.gui as QCONFIG2
 import qshot.icons2 as qicons
+from qshot.qt.color import Color2
 
 IS_DEV = False
+
 TIP = """<hr><b>Default Days:</b>
 The default estimate of how long each step on each sequence
 should take. This is calculated automatically by Qshot based
@@ -103,10 +105,16 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 		    ('priority',     '',                'int',     True  , {}),
 		    ('custom_task',  '',                'bool',    True  , {'hidden':True}),
 
-		    ('bid_days',     'Bid Days',        'float',   True  , {'tip': TIP}),
-		    ('bid_days2',    'Bid2',            'float',   True  , {'hidden':True, 'tip': 'The Bid Days value for each individual shot'}),
+		    ('bid_days',     'Bid Days',        'float',   True  , {'tip': TIP, # s7lv1a
+		                                                            'cellClass': BidDaysCell,
+		                                                            'cellDelegateClass': FunkyDelegate}),
+		    ('bid2',         '*Bid Days',       'float',   True  , {'hidden':  not qshot._REAL_BID,
+		                                                            'private': not qshot._REAL_BID,
+		                                                            'cellDelegateClass': FunkyDelegate,
+		                                                            'yet_another_color_config': Color2([72,63,77]),
+		                                                            'tip': 'Shhhh, dont tell anyone'}),
 		    ('days_adjust',  'Days Adjust',     'float',   True  , {'tip': TIP}),
-		    ('days_adjust2',  'Days Adjust 2',  'float',   True  , {'hidden':True, 'tip': 'The Days Adjust value for each individual shot'}),
+		    #('days_adjust2',  'Days Adjust 2',  'float',   True  , {'hidden':True, 'tip': 'The Days Adjust value for each individual shot'}),
 
 ##		    ('duration',   'Estimated Days',   'float',      True,
 ##		     {'cellContextMenu': task_menu.TaskDateMenu,
@@ -121,9 +129,17 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 
 		    #('progress',   '',   'int',      True  , {}),
 		    ('worked',     'Worked Days',     'float',   True  , {'tip': TIP}),
-		    ('worked2',       'Worked 2',     'float',   True  , {'hidden':True, 'tip': 'The Worked value for each individual shot'}),
-		    ('remaining',  'Remaining Days',  'float',   True  , {'tip': TIP}),
-		    ('remaining2',    'Remaining 2',     'float',   True  , {'hidden':True, 'tip': 'The Remaining value for each individual shot'}),
+		    #('worked2',       'Worked 2',     'float',   True  , {'hidden':True, 'tip': 'The Worked value for each individual shot'}),
+		    ('remaining',  'Remaining Days',  'float',   True  , {'tip': TIP, # s7lv1a
+		                                                          'cellClass': RemainingCell,
+		                                                          'cellDelegateClass': FunkyDelegate}),
+		    ('remaining2',  '*Remaining Days',  'float',   True  , {'hidden':  not qshot._REAL_BID,
+		                                                            'private': not qshot._REAL_BID,
+		                                                            'cellClass': Remaining2Cell,
+		                                                            'cellDelegateClass': FunkyDelegate,
+		                                                            'yet_another_color_config': Color2([72,63,77])}),
+
+		    #('remaining2',    'Remaining 2',     'float',   True  , {'hidden':True, 'tip': 'The Remaining value for each individual shot'}),
 		    #('remaining2',  'Remaining Days',  'float',   True  , {'tip': TIP}),
 
 		    ('status_changed_by', '',   'str',      False  , {'hidden':False}),
@@ -284,3 +300,51 @@ class TaskUserColumn(qgrid_columns.Column):
         'showMenuOnDoubleClick': True
         #'cellContextMenu': TaskStatusMenu
     }
+
+# s7lv1a
+import qshot.qgrid.data
+class BidDaysCell(qshot.qgrid.data.Cell):
+	def set_data(self):
+		sourcedata = self._rowSourceData
+		if qshot._REAL_BID:
+			self.value = sourcedata['bid_days']
+		else:
+			bid1, bid2 = sourcedata['bid_days'], sourcedata['bid2']
+			self.value = bid2 or bid1
+		self.value_sort = str(self.value or 'zzzZZZzzz')
+		self.value_display = str(self.value or '')
+		return self.value_display
+
+class RemainingCell(qshot.qgrid.data.Cell):
+	def set_data(self):
+		sourcedata = self._rowSourceData
+		if qshot._REAL_BID:
+			self.value = sourcedata['remaining']
+		else:
+			bid2, adj, work = ((sourcedata['bid2'] or sourcedata['bid_days']) or 0,
+			                   sourcedata['days_adjust'] or 0,
+			                   sourcedata['worked'] or 0)
+			self.value = bid2 + adj - work
+		self.value_sort = str(self.value or 'zzzZZZzzz')
+		self.value_display = str(self.value or '')
+		return self.value_display
+
+class Remaining2Cell(qshot.qgrid.data.Cell):
+	def set_data(self):
+		sourcedata = self._rowSourceData
+		self.value = sourcedata['remaining']
+		self.value_sort = str(self.value or 'zzzZZZzzz')
+		self.value_display = str(self.value or '')
+		return self.value_display
+
+import qshot.qgrid.delegates as dlg
+import qshot.scratch
+from qshot.qt import Qt, QtCore, QtGui
+class FunkyDelegate(dlg.BaseDelegate):
+	def paintText(self, painter, option, index,
+	              fontColor, data, text, margin_left=0, margin_right=0,
+	              horizontal_align=None, vertical_align=Qt.AlignTop):
+		#reload(qshot.scratch)
+		qshot.scratch.sylviasNumbers(self, painter, option, index,
+		                             fontColor, data, text, margin_left, margin_right,
+		                             horizontal_align, vertical_align)

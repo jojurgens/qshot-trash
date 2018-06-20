@@ -521,8 +521,14 @@ class TaskSummaryDelegate(_base_classes._base_TaskSummaryDelegate):
 			if task[k] is None:
 				task[k] = 0
 
-		BID, ADJUST, WORKED = task['bid_days'], task['days_adjust'], task['worked']
-		REMAIN = task['remaining']
+		if qshot._REAL_BID: # s7lv1a
+			BID, ADJUST, WORKED = task['bid_days'], task['days_adjust'], task['worked']
+			REMAIN = task['remaining']
+		else:
+			BID, ADJUST, WORKED = (task['bid2'] or task['bid_days'],
+			                       task['days_adjust'] or 0,
+			                       task['worked'] or 0)
+			REMAIN = BID + ADJUST - WORKED
 		#if BID + ADJUST != REMAIN:
 		#	print task['code'], 'remain', REMAIN, BID + ADJUST
 

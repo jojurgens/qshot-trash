@@ -858,4 +858,67 @@ def draw_progress_bar(painter, data, x, y, w, h, FISTFUCK=None):
 
 	#painter.drawLine(x, y, x+20, y)
 
+# s7lv1a
+import qshot
+from qshot.qt import Qt, QtCore, QtGui
+def sylviasNumbers(self, painter, option, index,
+                   fontColor, data, text, margin_left, margin_right,
+                   horizontal_align, vertical_align):
+		rect = option.rect
+		height = rect.height()
+		painter.save()
+		try:
+			painter.setPen(fontColor.toRgb()) # cache this! # fontColor.toRgb().red(),fontColor.toRgb().green(),fontColor.toRgb().blue()
+		except:
+			painter.setPen(fontColor)
 
+		vertical_align = Qt.AlignTop
+		horizontal_align = Qt.AlignRight
+		col = self.columnSingle.code
+
+		rowData = data._rowSourceData
+		if col=='bid_days':
+			if qshot._REAL_BID:
+				text = str(rowData['bid_days'])
+			else:
+				bid1, bid2 = rowData['bid_days'], rowData['bid2']
+				text = str(bid2 or bid1) or ''
+
+		elif col=='bid2':
+			if qshot._REAL_BID:
+				text = str(rowData['bid2'])
+			else:
+				text = ''
+
+		elif col=='remaining':
+			if qshot._REAL_BID:
+				value = rowData['remaining']
+			else:
+				bid2, adj, work = ((rowData['bid2'] or rowData['bid_days']) or 0,
+					               rowData['days_adjust'] or 0,
+					               rowData['worked'] or 0)
+				value = bid2 + adj - work
+			text = str(value)
+
+		elif col=='remaining2':
+			if qshot._REAL_BID:
+				if rowData['bid2']:
+					bid2, adj, work = ((rowData['bid2'] or rowData['bid_days']) or 0,
+						               rowData['days_adjust'] or 0,
+						               rowData['worked'] or 0)
+					value = bid2 + adj - work
+					text = str(value)
+				else:
+					text = ''
+			else:
+				text = ''
+
+
+		paintRect = QtCore.QRect(rect.x() + 2 + margin_left,
+		                         rect.y() + 2,
+		                         rect.width() - 4 - (margin_left + margin_right),
+		                         height - 4)
+		painter.setClipRect(paintRect)
+		painter.drawText(paintRect, vertical_align | horizontal_align, text)
+
+		painter.restore()
