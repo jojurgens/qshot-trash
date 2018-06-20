@@ -26,6 +26,20 @@ class HtmlBoxDelegate(delegates_filmstrip_load.ThumbnailBaseClass):
 	    'bgcolor':'BGCOLOR="#%s"' % cellcolor
 	}
 	boxColors['bgcolor'] = ''
+	_transparentThumbnail = {
+	    #'date': '2017-10-30 10:26:18',
+	    #'fit': 'square',
+	    #'imageHeight': 320,
+	    #'origin': 'c:\\users\\randi\\appdata\\local\\temp\\screengrab_randi_2017-10-30_10.26.11.png',
+	    # 'path': str(qicons.gui.transparent),
+	    'path': r"C:\qvisten_pipeline\qshot-dev\icons\gui\nothing.png",
+	    'sizes': [(320, 320)],
+	    #'source': 'S:/pipeline/qshot_storage2/thumbnail_source/Asset/7494/screengrab_randi_2017-10-30_10.26.11.png',
+	    #'source_date': '2017-10-30 10:26:14',
+	    #'source_dimensions': (540, 555),
+	    #'source_filesize': 359.92
+	}
+
 
 	htmlTemplate = '''
 		<table border="0"><!-- padding=1 cellpadding=1 -->
@@ -53,13 +67,11 @@ class HtmlBoxDelegate(delegates_filmstrip_load.ThumbnailBaseClass):
 		               'transparent': TRANSPARENT,
 		               'black_1pix':  qicons.gui.black_1pix}
 
-
 	def setDimensions(self, imageWidth):
 		self.imageWidth = imageWidth
 		self.imageHeight= int((imageWidth/self.delegateConfig['thumbnailRatio']))
 		self.totalWidth = self.imageWidth + 4
 		self.totalHeight = self.imageHeight + 20
-
 
 	def getThumbnailSize(self, imageSize):
 		for i, (width, height) in enumerate(self.thumbnailSizes):
@@ -70,7 +82,7 @@ class HtmlBoxDelegate(delegates_filmstrip_load.ThumbnailBaseClass):
 					return self.thumbnailSizes[i][0]
 		return self.thumbnailSizes[-1][0]
 
-	DOVCTIME = 0
+
 	_TIMING = {
 	    'calls': 0,
 	    'total': 0,
@@ -78,7 +90,6 @@ class HtmlBoxDelegate(delegates_filmstrip_load.ThumbnailBaseClass):
 	    'paint': 0,
 	    'print': False
 	}
-
 	def paint(self, painter, option, index):
 		#item, colConfig, rowSourceData, filmstrip, thumbnail = _getData(self, index)
 		itemX, colConfigX, rowDataX, cellDataX, filmstrip, thumbnail = delegates_filmstrip._getData(self, index)
@@ -89,31 +100,16 @@ class HtmlBoxDelegate(delegates_filmstrip_load.ThumbnailBaseClass):
 		self._TIMING['calls'] += 1
 		tm_total = ttime()
 
-##		imageColumnKey = [c.code for c in index.model().COLUMNS
-##		                  if c['datatype'] in ('image','filmstrip')]
-##		img = (item.getRowCellValue(imageColumnKey[0], eager=True)
-##		       if imageColumnKey else None)
-##
-### oh no fuckbrain - downport to 2.6
-####		if not img or img == 'deferred':
-####			self.paintBackground(painter, option, index, cell, drawTopGridLine=True)
-####			return
-##		if not img or img == 'deferred':
-##			img = ''
-##		else:
-##			img = img['thumbnail_path']
-##		if '%' in img:
-##			img = img % self.getThumbnailSize(self.imageWidth)
-
 		self.paintBackground(painter, option, index, colConfigX)
-
 		self._TIMING['total'] += ttime()-tm_total
 		tm_paint = ttime()
 
 		# do paint
+		if not thumbnail:
+			thumbnail = self._transparentThumbnail
 		delegates_filmstrip._paintFilmStrip(self, painter, option, index,
-		                                    itemX, colConfigX, rowDataX, cellDataX,
-		                                    filmstrip, thumbnail)
+	                                        itemX, colConfigX, rowDataX, cellDataX,
+	                                        filmstrip, thumbnail)
 
 		self._TIMING['total+paint'] += ttime()-tm_total
 		self._TIMING['paint'] += ttime()-tm_paint
