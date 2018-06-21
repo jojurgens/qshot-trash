@@ -129,18 +129,20 @@ def setValue_assetBoxes(self, assets):
 	except:
 		pass
 
-	assets_by_type = {'char':[], 'prop': [], 'set':[]}
+	assets_by_type = {'char':[], 'prop': [], 'set':[], 'other': []}
 	for x in assets:
 		asstype = x['type'].lower()
 		# goddamn monkey cant name things right
 		if 'prop' in asstype:
 			asstype = 'prop'
-		elif asstype == 'sets':
+		elif asstype in ('sets','set'):
 			asstype = 'set'
+		elif asstype == 'char':
+			asstype = 'char'
 		elif asstype in ('delete', 'removed'):
 			continue
 		else:
-			print 'Unsupported asset type', x['type'], x['code']
+			asstype = 'other'
 		assets_by_type[asstype].append(x['code'])
 
 	self.gui.f_sm_puppet.setValue(assets_by_type.get('char'))
@@ -154,6 +156,8 @@ def setValue_assetBoxes(self, assets):
 			qth.setValue2(self.gui.f_location, assets_by_type['set'][0])
 		else:
 			qth.setValue2(self.gui.f_location, '')
+	if hasattr(self.gui, 'f_asset_other'):
+		self.gui.f_asset_other.setValue(assets_by_type['other'])
 
 # Nice idea: but not gonna use it now - different asset boxes poer asset type,
 # using obujectName tag
@@ -221,6 +225,8 @@ def save_assets(self, widget, colname, value):
 
 	# Need to pass all assets to save function, so gather'em up
 	assets = self.gui.f_sm_puppet.tags() +  self.gui.f_sm_prop_anim.tags()
+	if hasattr( self.gui, 'f_asset_other'):
+		assets.extend(self.gui.f_asset_other.tags())
 	if hasattr(self.gui, 'f_sets'):
 		assets.extend(self.gui.f_sets.tags())
 	else:
@@ -237,6 +243,7 @@ def save_assets(self, widget, colname, value):
 	              'sm_prop_anim': 'Prop',
 	              'assets_set': 'Set',
 	              'sets': 'Set',
+	              'asset_other': 'UNKNOWN TYPE, PLEASE FIX',
 	              'location': 'Set'}[colname]
 
 	# Do save (and create new assest if user wants to)
@@ -289,7 +296,8 @@ def save(self, widget, colname, value):
 		LOG(colname)
 		self.setCursor(Qt.BusyCursor)
 
-		if colname in ('sm_puppet', 'sm_prop_anim', 'location', 'assets_set', 'sm_sets', 'sets'):# and value:
+		if colname in ('sm_puppet', 'sm_prop_anim', 'location', 'assets_set',
+		               'sm_sets', 'sets', 'asset_other'):# and value:
 			save_assets(self, widget, colname, value)
 			self.setCursor(Qt.ArrowCursor)
 			LOG('save done')

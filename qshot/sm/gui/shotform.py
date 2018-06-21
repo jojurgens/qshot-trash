@@ -1166,10 +1166,11 @@ class Form(_FormBase):
 		self.gui.f_tagstr._entity_type = 'Shot'
 		self.gui.f_tagstr._project_id = pid
 
-		tags, props, puppets, sets = (self.gui.f_tagstr,
-		                        self.gui.f_sm_prop_anim,
-		                        self.gui.f_sm_puppet,
-		                        getattr(self.gui, 'f_sets', None))
+		tags, props, puppets, sets, other = (self.gui.f_tagstr,
+		                                     self.gui.f_sm_prop_anim,
+		                                     self.gui.f_sm_puppet,
+		                                     getattr(self.gui, 'f_sets', None),
+		                                     getattr(self.gui, 'f_asset_other', None))
 		tags.APP = props.APP = puppets.APP = self.APP
 		if not which or 'tags' in which:
 			tags.setCompleterClass(column='tagstr', entity_type='Shot', project_id=pid)
@@ -1183,6 +1184,9 @@ class Form(_FormBase):
 		if sets is not None and (not which or 'sets' in which):
 			sets.setCompleterClass(details_widgets.SmAssetCompleter, 'sets', pconfig=self.pconfig)
 
+		if sets is not None and (not which or 'other' in which):
+			other.setCompleterClass(details_widgets.SmAssetCompleter, 'other', pconfig=self.pconfig)
+
 
 	def _on_widget_lost_focus(self, widget, value):
 		"""Called when ``looseFocus`` is emitted by the EditWidgets.
@@ -1193,12 +1197,13 @@ class Form(_FormBase):
 ##			print 'FOCUS LOST ON TAG WIDGET'
 ##		if not getattr(widget, '_defaultValue'):
 ##			return
-		if widget._defaultValue in (None, '') and value in (None,''):
-			return
-		if widget._defaultValue != value:
-			self.DADDY.save(widget, value)
-		elif key == 'sm_prop_anim' and (widget._defaultValue or value):
-			print 'SKIP %s: old/new value: %s/%s' % (key, widget._defaultValue, value)
+		if hasattr(widget, '_defaultValue'):
+			if widget._defaultValue in (None, '') and value in (None,''):
+				return
+			if widget._defaultValue != value:
+				self.DADDY.save(widget, value)
+			elif key == 'sm_prop_anim' and (widget._defaultValue or value):
+				print 'SKIP %s: old/new value: %s/%s' % (key, widget._defaultValue, value)
 
 
 	def __load(): pass
