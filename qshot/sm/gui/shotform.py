@@ -674,10 +674,10 @@ class _FormBase(object):
 		return rpr
 
 	def widgets(self):
-		return dict((name[2:], widget) \
-		            for name, widget in self.gui.__dict__.items() \
-		            if name.startswith('f_') or name.startswith('rb_'))
-
+		widgets = dict((name[2:], widget) \
+		               for name, widget in self.gui.__dict__.items() \
+		               if name.startswith('f_') or name.startswith('rb_'))
+		return widgets
 
 	def load(self, sourcedata):
 		self.__debug('_FormBase.load')
@@ -1012,7 +1012,8 @@ class Form(_FormBase):
 			if hasattr(self.gui, 'f_title'):
 				self.gui.f_title.setStyleSheet('color: rgb(22, 22, 22);')
 
-		self.gui.button_cameraAttachment.hide()
+		if hasattr(self.gui, 'button_cameraAttachment'):
+			self.gui.button_cameraAttachment.hide()
 
 		if UI3:
 			self.gui.shitScroll.hide()
@@ -1022,7 +1023,6 @@ class Form(_FormBase):
 			self.gui.button_create_take.clicked[bool].connect(self.create_take)
 		else:
 			self.shotGroup = None
-
 
 		if hasattr(self.gui, 'button_edit'):
 			self.editMenu = details_widgets.EditMenu(self.DADDY)
@@ -1197,13 +1197,12 @@ class Form(_FormBase):
 ##			print 'FOCUS LOST ON TAG WIDGET'
 ##		if not getattr(widget, '_defaultValue'):
 ##			return
-		if hasattr(widget, '_defaultValue'):
-			if widget._defaultValue in (None, '') and value in (None,''):
-				return
-			if widget._defaultValue != value:
-				self.DADDY.save(widget, value)
-			elif key == 'sm_prop_anim' and (widget._defaultValue or value):
-				print 'SKIP %s: old/new value: %s/%s' % (key, widget._defaultValue, value)
+		if widget._defaultValue in (None, '') and value in (None,''):
+			return
+		if widget._defaultValue != value:
+			self.DADDY.save(widget, value)
+		elif key == 'sm_prop_anim' and (widget._defaultValue or value):
+			print 'SKIP %s: old/new value: %s/%s' % (key, widget._defaultValue, value)
 
 
 	def __load(): pass
@@ -1215,7 +1214,8 @@ class Form(_FormBase):
 		self._set_framelength_label(sourcedata)
 
 		# dialogue radioButtons
-		self._set_dialogue_radioButtons(ent['has_dialogue'])
+		if hasattr(self.gui, 'rb_dialogueUnknown'):
+			self._set_dialogue_radioButtons(ent['has_dialogue'])
 
 		if self.shotGroup:
 			self.shotGroup.setText(sourcedata[0])

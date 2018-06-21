@@ -188,10 +188,12 @@ class SavedSettings(object):
 		qsettings.setValue('appliedDefaultGrouping', 1)
 
 		# grouping2017
-		slected = [x.sourcedata['id'] for x in self.DADDY.VIEW.getSelected()]
-		if all([isinstance(x, (int,long)) for x in slected]):
-			slected = map(int, slected)
-			qsettings.setValue('selected', slected)
+		slected = self.DADDY.VIEW.getSelected()
+		if slected and 'id' in slected[0].sourcedata:
+			slected = [x.sourcedata['id'] for x in self.DADDY.VIEW.getSelected()]
+			if all([isinstance(x, (int,long)) for x in slected]):
+				slected = map(int, slected)
+				qsettings.setValue('selected', slected)
 		# end grouping2017
 
 		#qsettings.setValue('forceRestoreSettings', {['Task','status_changed']: '2.7.7',
@@ -347,23 +349,23 @@ def doGroupColSummary(columnNames, ROWDATA, columnList=None):
 	return result
 
 
-def model_doGroupColSummary(columnNames, ROWDATA):
-	result = {}
-	if len(ROWDATA) < 2:
-		return {}
-	sourcedata = ROWDATA[0]['id']._rowSourceData
-	# this is too hard. aassets are lazy
-	if sourcedata['entity_type']=='Shot' and sourcedata['projectname']=='solan3':
-		result = dict((x,0) for x in CONFIG.SOLAN3_PUPPET_COUNT)
-		for k in result.keys():
-			result[k] = len([k for row in ROWDATA if row[k].value])
-			if not result[k]:
-				result[k] = ''
-	elif 'bid_days' in columnNames:
-		for k in ('bid_days','days_adjust','worked','remaining'):
-			result[k] = sum([x[k].value for x in ROWDATA if x[k ].value])
-			result[k] = round(result[k], 1)
-	return result
+##def model_doGroupColSummary(columnNames, ROWDATA):
+##	result = {}
+##	if len(ROWDATA) < 2:
+##		return {}
+##	sourcedata = ROWDATA[0]['id']._rowSourceData
+##	# this is too hard. aassets are lazy
+##	if sourcedata['entity_type']=='Shot' and sourcedata['projectname']=='solan3':
+##		result = dict((x,0) for x in CONFIG.SOLAN3_PUPPET_COUNT)
+##		for k in result.keys():
+##			result[k] = len([k for row in ROWDATA if row[k].value])
+##			if not result[k]:
+##				result[k] = ''
+##	elif 'bid_days' in columnNames:
+##		for k in ('bid_days','days_adjust','worked','remaining','bid2'):
+##			result[k] = sum([x[k].value for x in ROWDATA if x[k ].value])
+##			result[k] = round(result[k], 1)
+##	return result
 
 
 def delegate_paintGroupSummary(self, index, painter):
