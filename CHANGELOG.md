@@ -1,4 +1,10 @@
-﻿**3.0-beta37 (June 18)**
+﻿**3.0-beta37b (June 21)**
+  * Show text on HtmlBoxDelegate when no thumbnail (display placeholder)
+  * Restore pixmap threading on startup (don't use saved prefs)
+  * Fixed grouping when switching grid/box view
+  * Repaired dropping images to Gallery; Shot Details panel
+
+**3.0-beta37 (June 18)**
 
   * Don't include shots with status Omit when calculating total length and shot count
   * Added render_explorer_panel.py - filebrowser in Render page
@@ -11,7 +17,7 @@
     - Deprecated lots of arguments to api.Query, lots of old methods
     - JOIN_OPERATOR constant
     - Unit Tests
-    - Create current user (qshot.LoggedInUser) so that tests running with an 
+    - Create current user (qshot.LoggedInUser) so that tests running with an
       empty SqLite db won't fail
   * Editorial
     - Visitors

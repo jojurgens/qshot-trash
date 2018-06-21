@@ -9,6 +9,7 @@ except:
 	import _qshot_bootstrap
 
 from _qt import QtCore, QtGui, Qt
+QtGui.DARKSCHEME = True # ugly hack - fix later
 import qshot
 
 for pth in (qshot._QVISTEN_PYTHON,

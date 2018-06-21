@@ -1,7 +1,7 @@
 import qshot.loggers2 as logging
 from qshot.qt import QtGui
 
-if getattr(QtGui, 'DARKSCHEME', False):
+if getattr(QtGui, 'DARKSCHEME', True):
 	def clr(*rgb):
 		from qshot.qt.color import Color2
 		if len(rgb)==1:
@@ -47,6 +47,7 @@ if getattr(QtGui, 'DARKSCHEME', False):
         logging.NOTICE: QtGui.QColor(170, 255, 170)
 	})
 else:
+	# Light color scheme - not fully supported
 	TEXT = {
         logging.WARNING: QtGui.QColor(255, 0, 0),
         logging.ERROR: QtGui.QColor(255, 0, 0),

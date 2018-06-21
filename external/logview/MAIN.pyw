@@ -1,15 +1,14 @@
 import os, sys, time
 import logging
-try:
-	import qshot
-except:
-	opd = os.path.dirname
-	sys.path.append(opd(opd(opd(__file__))))
-	import qshot
+##try:
+##	import qshot
+##except:
+##	opd = os.path.dirname
+##	sys.path.append(opd(opd(opd(__file__))))
+##	import qshot
 
-from qshot.qt import QtGui, QtGui
-QtGui.DARKSCHEME = True
 from logview3 import * # linux fail (pyw)
+from qshot.qt import QtGui, QtGui
 
 #logging.getLogger('pyview').setLevel(logging.DEBUG)
 logging.getLogger('pyqode').setLevel(666)

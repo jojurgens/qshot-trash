@@ -60,21 +60,21 @@ class QshotLogger(logging.getLoggerClass()):
 		self.handle(record)
 
 	def nag(self, msg, *args, **kwargs):
-		if NAG < QSHOT_LOGGER.level: # and NAG < GLOBAL_LEVEL:
+		if self.name.startswith('qshot') and NAG < QSHOT_LOGGER.level: # and NAG < GLOBAL_LEVEL:
 			return
 		if self.isEnabledFor(NAG):
 			kwargs['caller_args'] = kwargs.pop('args', None)
 			self._log(NAG, msg, args, **kwargs)
 
 	def nag2(self, msg, *args, **kwargs):
-		if NAG2 < QSHOT_LOGGER.level: # and NAG2 < GLOBAL_LEVEL:
+		if self.name.startswith('qshot') and NAG2 < QSHOT_LOGGER.level: # and NAG2 < GLOBAL_LEVEL:
 			return
 		if self.isEnabledFor(NAG2):
 			kwargs['caller_args'] = kwargs.pop('args', None)
 			self._log(NAG2, msg, args, **kwargs)
 
 	def notice(self, msg, *args, **kwargs):
-		if NOTICE < QSHOT_LOGGER.level: # and NOTICE < GLOBAL_LEVEL:
+		if self.name.startswith('qshot') and NOTICE < QSHOT_LOGGER.level: # and NOTICE < GLOBAL_LEVEL:
 			return
 		if self.isEnabledFor(NOTICE):
 			kwargs['caller_args'] = kwargs.pop('args', None)
@@ -86,19 +86,19 @@ class QshotLogger(logging.getLoggerClass()):
 	# further method calls. This makes some difference speed wise when we
 	# have thousands of calls to the logger happening quickly.
 	def debug(self, msg, *args, **kwargs):
-		if DEBUG < QSHOT_LOGGER.level: # and DEBUG < GLOBAL_LEVEL:
+		if self.name.startswith('qshot') and DEBUG < QSHOT_LOGGER.level: # and DEBUG < GLOBAL_LEVEL:
 			return
 		if self.isEnabledFor(DEBUG):
 			self._log(DEBUG, msg, args, **kwargs)
 
 	def info(self, msg, *args, **kwargs):
-		if INFO < QSHOT_LOGGER.level: # and INFO < GLOBAL_LEVEL:
+		if self.name.startswith('qshot') and INFO < QSHOT_LOGGER.level: # and INFO < GLOBAL_LEVEL:
 			return
 		if self.isEnabledFor(INFO):
 			self._log(INFO, msg, args, **kwargs)
 
 	def warning(self, msg, *args, **kwargs):
-		if WARNING < QSHOT_LOGGER.level: # and WARNING < GLOBAL_LEVEL:
+		if self.name.startswith('qshot') and WARNING < QSHOT_LOGGER.level: # and WARNING < GLOBAL_LEVEL:
 			return
 		if self.isEnabledFor(WARNING):
 			self._log(WARNING, msg, args, **kwargs)
@@ -106,7 +106,7 @@ class QshotLogger(logging.getLoggerClass()):
 	warn = warning
 
 	def error(self, msg, *args, **kwargs):
-		if ERROR < QSHOT_LOGGER.level: # and ERROR < GLOBAL_LEVEL:
+		if self.name.startswith('qshot') and ERROR < QSHOT_LOGGER.level: # and ERROR < GLOBAL_LEVEL:
 			return
 		if self.isEnabledFor(ERROR):
 			self._log(ERROR, msg, args, **kwargs)
@@ -162,8 +162,8 @@ class QshotLogger(logging.getLoggerClass()):
 logging.setLoggerClass(QshotLogger)
 
 QSHOT_LOGGER = logging.getLogger('qshot')
-logging.getLogger('qshot.qgrid2').setLevel(NAG)
-logging.getLogger('qshot.NOTE').setLevel(INFO)
+#logging.getLogger('qshot.qgrid2').setLevel(NAG)
+#logging.getLogger('qshot.NOTE').setLevel(INFO)
 #QSHOT_LOGGER.addHandler(_NULLHANDLER)
 
 # Set the log level crazy high as default. We have no need for calls to the log
@@ -248,30 +248,30 @@ def showWindow(level=NAG):
 	subprocess.Popen('"%s" "%s/logview/MAIN.pyw"' % (qshot.PYTHONW, qshot.ROOT_EXTERNAL))
 	setLevel(NAG)
 
-class LogContext(object):
-	def __init__(self, level=None, stdout=False, socket=False):
-		if level is None:
-			if 'qshot-dev' in __file__:
-				level = NAG
-			else:
-				level = NOTICE
-		QSHOT_LOGGER.setLevel(level)
-		self._stdout = stdout
-		self._socket = socket
-
-	def __enter__(self):
-		if self._socket:
-			addSocketHandler()
-		if self._stdout:
-			addStdoutHandler()
-		return self
-
-	def __exit__(self, exc_type, exc_value, tb):
-		QSHOT_LOGGER.handlers = []
-		QSHOT_LOGGER.addHandler(logging.NullHandler)
-		QSHOT_LOGGER._stdoutHandler = False
-		QSHOT_LOGGER._socketHandler = False
-		QSHOT_LOGGER.level = 666
+##class LogContext(object):
+##	def __init__(self, level=None, stdout=False, socket=False):
+##		if level is None:
+##			if 'qshot-dev' in __file__:
+##				level = NAG
+##			else:
+##				level = NOTICE
+##		QSHOT_LOGGER.setLevel(level)
+##		self._stdout = stdout
+##		self._socket = socket
+##
+##	def __enter__(self):
+##		if self._socket:
+##			addSocketHandler()
+##		if self._stdout:
+##			addStdoutHandler()
+##		return self
+##
+##	def __exit__(self, exc_type, exc_value, tb):
+##		QSHOT_LOGGER.handlers = []
+##		QSHOT_LOGGER.addHandler(logging.NullHandler)
+##		QSHOT_LOGGER._stdoutHandler = False
+##		QSHOT_LOGGER._socketHandler = False
+##		QSHOT_LOGGER.level = 666
 
 def chooseLevel(logger, tm, treshold=0.5):
 	if tm < treshold:
