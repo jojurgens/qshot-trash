@@ -1,4 +1,11 @@
 # -*- coding: utf-8-*-
+import os as _os
+import sys as _sys
+USERNAME = _os.getenv('USERNAME', _os.getenv('USER')).lower()
+
+_REAL_BID = USERNAME == 'j2o' or USERNAME.startswith('sylvia')
+# -----------------------------------------------------------------------------
+
 
 # dbconfig
 _ASSETLIB_IGNORE = ('assetlib_demo', 'kutoppen_tv', 'pelle2_animatic1', 'solan',
@@ -9,8 +16,6 @@ _ASSETLIB_IGNORE = ('assetlib_demo', 'kutoppen_tv', 'pelle2_animatic1', 'solan',
 
 
 QSHOT_3 = False
-import os as _os
-import sys as _sys
 
 from _qshot_core import QT_VERSION, connect_to_app
 import datetime as _datetime
@@ -18,7 +23,6 @@ STARTED = _datetime.datetime.now()
 
 import socket as _socket
 HOSTNAME = _socket.gethostname().lower()
-USERNAME = _os.getenv('USERNAME', _os.getenv('USER')).lower()
 JOJU = USERNAME == 'jo'
 
 SESSION_ID = None
@@ -516,7 +520,7 @@ USER_SIGNATURES = {
     'marius.j': 'mj',
     'martin':  'mask'
 }
-_REAL_BID = USERNAME == 'jo' or USERNAME.startswith('sylvia') # s7lv1a
+
 class LoggedInUser(object):
 	if HOSTNAME == 'production6':
 		_USERNAME = 'olve'
