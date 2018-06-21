@@ -184,8 +184,9 @@ def _obfuscate_ShotDetails__connect_editSignal_to_setDirty(self, DADDY):
 			print TypeError("98981 - unsupported widget type: '%s' (%s)" \
 		                    % (name, str(widget)))
 
-	for rb, value in [(self.gui.rb_dialogueUnknown, None),
-                  (self.gui.rb_dialogueNo, False),
-                  (self.gui.rb_dialogueYes, True)]:
-		rb.clicked.connect(lambda w=rb, v=value, *x:
-	                           scratch.save(DADDY, w, 'has_dialogue', v))
+	if hasattr(self.gui, 'rb_dialogueUnknown'):
+		for rb, value in [(self.gui.rb_dialogueUnknown, None),
+		                  (self.gui.rb_dialogueNo, False),
+		                  (self.gui.rb_dialogueYes, True)]:
+			rb.clicked.connect(lambda w=rb, v=value, *x:
+			                   scratch.save(DADDY, w, 'has_dialogue', v))

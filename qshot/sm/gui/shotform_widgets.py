@@ -713,6 +713,8 @@ class SmAssetCompleter(tagEditor2.Completer):
 	def __init__(self, words, parent, APPX, column, pconfig):
 		if column=='prop':
 			words = pconfig.PROPS
+		elif column=='other':
+			words = [x['code'] for x in pconfig.OTHER]
 		elif column=='puppet':
 			words = pconfig.PUPPETS
 		elif column in ('set','sets'):
