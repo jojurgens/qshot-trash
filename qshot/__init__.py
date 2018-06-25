@@ -3,7 +3,7 @@ import os as _os
 import sys as _sys
 USERNAME = _os.getenv('USERNAME', _os.getenv('USER')).lower()
 
-_REAL_BID = USERNAME == 'j2o' or USERNAME.startswith('sylvia')
+_REAL_BID = USERNAME == 'jxo' or USERNAME.startswith('sylvia')
 # -----------------------------------------------------------------------------
 
 

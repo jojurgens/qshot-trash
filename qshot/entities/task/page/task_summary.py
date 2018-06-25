@@ -1,3 +1,4 @@
+# 2.7
 import os, time
 import datetime as dt
 import datetime
@@ -17,6 +18,7 @@ import qshot.entities.task.page.task_menu as task_menu
 import qshot.entities.task.page._base_classes as _base_classes
 import qshot.qgrid.delegates
 import qshot.entities.prettydate as prdate
+from qshot.entities.task.page.task_summary_delegate import TaskSummaryDelegate
 
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
@@ -203,7 +205,9 @@ class TaskDetailsCell(_base_classes._base_TaskSummaryCell):
 
 
 
-class TaskSummaryDelegate(_base_classes._base_TaskSummaryDelegate):
+# ---***---///---8//22-3/3--2-3-3-*23-*3-*2/2-3/-3*-2*-1-3e/r-e/r-q34-6236-/-*/*//*/----/*-
+
+class TaskSummaryDelegateOLD(_base_classes._base_TaskSummaryDelegate):
 	_debug = qshot.loggers.register_logger(_LOGNAME+'.TaskSummaryDelegate').debug
 	_cellTimeTotal = 0
 
@@ -226,6 +230,9 @@ class TaskSummaryDelegate(_base_classes._base_TaskSummaryDelegate):
 		self._grey100 = QtGui.QColor(100,100,100)
 		self._grey160 = QtGui.QColor(160,160,160)
 		self._emptyCellGreen = QtGui.QColor(122,122,1)
+
+
+		        #'overdueTextColor':   QtGui.QColor(250,70,70),
 
 	def createEditor(self, parent, option, index):
 		pass
@@ -335,6 +342,7 @@ class TaskSummaryDelegate(_base_classes._base_TaskSummaryDelegate):
 		if cell.highlighted:
 			grey = self._grey66
 
+		# ---------------------------------------------------------------------
 		if r.width() > 30:
 			if status in ('fin','omt'):
 				painter.setPen(self._greyPen)
@@ -401,6 +409,8 @@ class TaskSummaryDelegate(_base_classes._base_TaskSummaryDelegate):
 
 			_TIMING['paint-6'] += time.time()-tm1
 			tm1 = time.time()
+		# ---------------------------------------------------------------------
+
 		if bold: # restore none-bold font
 			font = QtGui.QFont()
 			painter.setFont(font)
