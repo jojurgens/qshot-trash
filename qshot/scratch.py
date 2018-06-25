@@ -879,16 +879,16 @@ def sylviasNumbers(self, painter, option, index,
 		rowData = data._rowSourceData
 		if col=='bid_days':
 			if qshot._REAL_BID:
-				text = str(rowData['bid_days'])
+				value = rowData['bid_days']
 			else:
 				bid1, bid2 = rowData['bid_days'], rowData['bid2']
-				text = str(bid2 or bid1) or ''
+				value = (bid2 or bid1) or None
 
 		elif col=='bid2':
 			if qshot._REAL_BID:
-				text = str(rowData['bid2'])
+				value = rowData['bid2']
 			else:
-				text = ''
+				value = None
 
 		elif col=='remaining':
 			if qshot._REAL_BID:
@@ -898,7 +898,6 @@ def sylviasNumbers(self, painter, option, index,
 					               rowData['days_adjust'] or 0,
 					               rowData['worked'] or 0)
 				value = bid2 + adj - work
-			text = str(value)
 
 		elif col=='remaining2':
 			if qshot._REAL_BID:
@@ -907,11 +906,11 @@ def sylviasNumbers(self, painter, option, index,
 						               rowData['days_adjust'] or 0,
 						               rowData['worked'] or 0)
 					value = bid2 + adj - work
-					text = str(value)
 				else:
-					text = ''
+					value = None
 			else:
-				text = ''
+				value = None
+		text = '' if value in ('',None,0) else str(value)
 
 
 		paintRect = QtCore.QRect(rect.x() + 2 + margin_left,

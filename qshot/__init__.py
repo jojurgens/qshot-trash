@@ -14,7 +14,6 @@ _ASSETLIB_IGNORE = ('assetlib_demo', 'kutoppen_tv', 'pelle2_animatic1', 'solan',
                     'hakkebakke_pilot', 'mayarigs', 'matrevolusjon',
                     'elias_filmkam','elias_island')
 
-
 QSHOT_3 = False
 
 from _qshot_core import QT_VERSION, connect_to_app
