@@ -1272,6 +1272,9 @@ class Form(_FormBase):
 		if sets is not None and (not which or 'other' in which):
 			other.setCompleterClass(details_widgets.SmAssetCompleter, 'other', pconfig=self.pconfig)
 
+		if sets is not None and (not which or 'other' in which):
+			other.setCompleterClass(details_widgets.SmAssetCompleter, 'other', pconfig=self.pconfig)
+
 
 	def _on_widget_lost_focus(self, widget, value):
 		"""Called when ``looseFocus`` is emitted by the EditWidgets.

@@ -411,6 +411,17 @@ class _DebugMenuActions(object):
 	def mainWindow(self):
 		return self.parent.parent()
 
+		if os.getenv('USERNAME').lower() in ('jo','sylvia'):# s7lv1a
+			qth.makeAction(submenu, 'Funky Banana',
+				           self.doFunkyBanana)
+
+	def doFunkyBanana(self):# s7lv1a
+		qshot._REAL_BID = not qshot._REAL_BID
+		QtGui.QMessageBox.information(self, 'Funky banana',
+		                              ('Showing real numbers' if qshot._REAL_BID
+		                               else 'Showing fake numbers'),
+		                              QtGui.QMessageBox.Ok)
+
 	def createDatabaseError(self):
 		from qshot.sql.model import Shot
 		shot = Shot(code=[1,2,3])

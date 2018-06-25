@@ -462,3 +462,70 @@ def removeMargins(page):
 
 	import qshot.qt.qthelpers as qth
 	qth.testGuiMargins(page)
+
+
+
+# s7lv1a
+import qshot
+from qshot.qt import Qt, QtCore, QtGui
+def sylviasNumbers(self, painter, option, index,
+                   colConfigX, rowDataX, cellDataX, fontColor):
+		rect = option.rect
+		height = rect.height()
+		margin_left = 1
+		margin_right = 1
+		painter.save()
+		try:
+			painter.setPen(fontColor.toRgb()) # cache this! # fontColor.toRgb().red(),fontColor.toRgb().green(),fontColor.toRgb().blue()
+		except:
+			painter.setPen(fontColor)
+
+		vertical_align = Qt.AlignTop
+		horizontal_align = Qt.AlignRight
+		col = self.columnSingle.code
+
+		rowData = rowDataX
+		if col=='bid_days':
+			if qshot._REAL_BID:
+				value = rowData['bid_days']
+			else:
+				bid1, bid2 = rowData['bid_days'], rowData['bid2']
+				value = (bid2 or bid1) or None
+
+		elif col=='bid2':
+			if qshot._REAL_BID:
+				value = rowData['bid2']
+			else:
+				value = None
+
+		elif col=='remaining':
+			if qshot._REAL_BID:
+				value = rowData['remaining']
+			else:
+				bid2, adj, work = ((rowData['bid2'] or rowData['bid_days']) or 0,
+					               rowData['days_adjust'] or 0,
+					               rowData['worked'] or 0)
+				value = bid2 + adj - work
+
+		elif col=='remaining2':
+			if qshot._REAL_BID:
+				if rowData['bid2']:
+					bid2, adj, work = ((rowData['bid2'] or rowData['bid_days']) or 0,
+						               rowData['days_adjust'] or 0,
+						               rowData['worked'] or 0)
+					value = bid2 + adj - work
+				else:
+					value = None
+			else:
+				value = None
+		text = '' if value in ('',None,0) else str(value)
+
+
+		paintRect = QtCore.QRect(rect.x() + 2 + margin_left,
+		                         rect.y() + 2,
+		                         rect.width() - 4 - (margin_left + margin_right),
+		                         height - 4)
+		painter.setClipRect(paintRect)
+		painter.drawText(paintRect, vertical_align | horizontal_align, text)
+
+		painter.restore()

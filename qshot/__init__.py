@@ -88,6 +88,7 @@ _tm = _time.time()
 
 QGRID_ENTITY = True
 RELX = '_'
+_REAL_BID = USERNAME == 'jo' or USERNAME.startswith('sylvia')
 
 
 def __IMPORTS(): pass

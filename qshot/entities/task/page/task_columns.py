@@ -1,6 +1,7 @@
-import sys
+import os, sys
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
+from qshot.qt.color import Color2
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.qgrid2.delegates as qgrid_delegates
 import qshot.configg.gui as QCONFIG2
@@ -45,10 +46,31 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    ('priority',     '',                'int',     True  , {}),
 		    ('custom_task',  '',                'bool',    True  , {'hidden':True}),
 
-		    ('bid_days',     'Bid Days',        'float',   True  , {}),
+		    ##('bid_days',     'Bid Days',        'float',   True  , {}),
+
+		    ('bid_days',     'Bid Days',        'float',   True  , {'cellDelegateClass': FunkyDelegate}),
+		    ('bid2',         '*Bid Days',       'float',   True  , {'hidden':  not qshot._REAL_BID,
+		                                                            'private': not qshot._REAL_BID,
+		                                                            #'cellDelegateClass': FunkyDelegate,
+		                                                            'yet_another_color_config': Color2([72,63,77]),
+		                                                            'tip': 'Shhhh, dont tell anyone'}),
+
+
+
 		    ('days_adjust',  'Days Adjust',     'float',   True  , {}),
 		    ('worked',      'Worked Days',     'float',   True   , {}),
-		    ('remaining',   'Remaining Days',  'float',   True   , {}),
+		    ##('remaining',   'Remaining Days',  'float',   True   , {}),
+
+		    ('remaining',  'Remaining Days',  'float',   True  , {#'tip': TIP, # s7lv1a
+		                                                          #'cellClass': RemainingCell,
+		                                                          'cellDelegateClass': FunkyDelegate}),
+		    ('remaining2',  '*Remaining Days',  'float',   True  , {'hidden':  not qshot._REAL_BID,
+		                                                            'private': not qshot._REAL_BID,
+		                                                            #'cellClass': Remaining2Cell,
+		                                                            'dataSetter': self._remaining2_getter,
+		                                                            'cellDelegateClass': FunkyDelegate,
+		                                                            'yet_another_color_config': Color2([72,63,77])}),
+
 
 		    ('status_changed_by', '',   'str',       False  , {'hidden':False}),
 		    ('status_changed',   '',    'date',      False  , {'hidden':False, 'width':75}),
@@ -107,7 +129,7 @@ estimate is usually made by the production manager.
 <br>
 <br>
 <b>Days Adjust:</b><br>
-Adds o subtracts time from the Bid Days value. The total amount of time given
+Adds or subtracts time from the Bid Days value. The total amount of time given
 to a task is <i>Bid Days + Days Adjust.</i><br>
 <br>
 <br>
@@ -124,6 +146,15 @@ days from the value of <i>Bid Days + Days Adjust.</i>.
 		for code in ('bid_days', 'days_adjust', 'worked', 'remaining'):
 			columns[code]['headerToolTip'] = schedule
 			columns[code]['tooltip'] = schedule
+
+	def _remaining2_getter(self, itemX, rowObjectX, colConfigX, rowDataX):
+		data = {'value': rowDataX['remaining']}
+		if data['value'] in ('',None,0):
+			data['display'] = ''
+			data['sort'] = 'zzzZZZzzz'
+		else:
+			data['display'] = data['sort'] = str(data['value'])
+		return data
 
 
 class TaskStepColumn(qgrid_columns.Column):
@@ -327,3 +358,65 @@ class TaskUserColumn(qgrid_columns.Column):
         'cellContextMenu': task_menu.TaskUserMenu,
         'showMenuOnDoubleClick': True
     }
+
+"""
+# s7lv1a
+import qshot.qgrid2.data
+class BidDaysCell(qshot.qgrid2.data.Cell):
+	def set_data(self):
+		sourcedata = self._rowSourceData
+		if qshot._REAL_BID:
+			self.value = sourcedata['bid_days']
+		else:
+			bid1, bid2 = sourcedata['bid_days'], sourcedata['bid2']
+			self.value = bid2 or bid1
+
+		if self.value in ('',None,0):
+			self.value_display = ''
+			self.value_sort = 'zzzZZZzzz'
+		else:
+			self.value_display = str(self.value)
+			self.value_sort = str(self.value)
+		return self.value_display
+
+class RemainingCell(qshot.qgrid2.data.Cell):
+	def set_data(self):
+		sourcedata = self._rowSourceData
+		if qshot._REAL_BID:
+			self.value = sourcedata['remaining']
+		else:
+			bid2, adj, work = ((sourcedata['bid2'] or sourcedata['bid_days']) or 0,
+			                   sourcedata['days_adjust'] or 0,
+			                   sourcedata['worked'] or 0)
+			self.value = bid2 + adj - work
+
+		if self.value in ('',None,0):
+			self.value_display = ''
+			self.value_sort = 'zzzZZZzzz'
+		else:
+			self.value_display = str(self.value)
+			self.value_sort = str(self.value)
+		return self.value_display
+
+class Remaining2Cell(qshot.qgrid2.data.Cell):
+	def set_data(self):
+		sourcedata = self._rowSourceData
+		self.value = sourcedata['remaining']
+		if self.value in ('',None,0):
+			self.value_display = ''
+			self.value_sort = 'zzzZZZzzz'
+		else:
+			self.value_display = str(self.value)
+			self.value_sort = str(self.value)
+		return self.value_display
+"""
+import qshot.qgrid2.delegates as dlg
+import qshot.scratch
+from qshot.qt import Qt, QtCore, QtGui
+class FunkyDelegate(dlg.BaseDelegate):
+	def paintText2019(self, painter, option, index, colConfigX, rowDataX, cellDataX,
+	                  fontColor, marginLeft=0, marginRight=0,
+	                  horizontalAlign=None, verticalAlign=Qt.AlignTop):
+		#reload(qshot.scratch)
+		qshot.scratch.sylviasNumbers(self, painter, option, index,
+		                             colConfigX, rowDataX, cellDataX, fontColor)

@@ -114,6 +114,19 @@ class SideBar(sidebar.SideBar):
 		self._log.debug('')
 		return self.get_filters('has_filters') != {}
 
+	def _change_task_status2(self, steps_statuses,
+		                     blockSignals=False): # @2qr2-1
+		"""Only used by task_status window"""
+		self.__debug('')
+		# Do NOT clear selist selectuon
+		## self.boxes['seqlist'].clear_selection(blockSignals=True)
+		self.boxes['taskfilters'].clear_selection(blockSignals=True)
+		for step, status in steps_statuses.items():
+			self.boxes['taskfilters'].set_values(step, None, status)
+		if not blockSignals:
+			self._emit_filters_changed('_change_task_status2')
+
+
 if __name__ == '__main__':
 	import qshot
 	sidebar._demo(SideBar, qshot.sdict(**{'projectname': 'kutoppen',
