@@ -404,7 +404,8 @@ class TaskSummaryDelegate(_base_classes._base_TaskSummaryDelegate):
 				WORKED = 0
 
 			if BID and WORKED:
-				result = BID - ADJUST - WORKED
+				result = BID + ADJUST - WORKED # oops
+				assert result==REMAIN
 				if result > 0:
 					bid_text += '\nResult: +{0:.1f}'.format(result)
 				else:
