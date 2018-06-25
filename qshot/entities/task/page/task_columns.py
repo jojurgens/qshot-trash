@@ -311,8 +311,13 @@ class BidDaysCell(qshot.qgrid.data.Cell):
 		else:
 			bid1, bid2 = sourcedata['bid_days'], sourcedata['bid2']
 			self.value = bid2 or bid1
-		self.value_sort = str(self.value or 'zzzZZZzzz')
-		self.value_display = str(self.value or '')
+
+		if self.value in ('',None,0):
+			self.value_display = ''
+			self.value_sort = 'zzzZZZzzz'
+		else:
+			self.value_display = str(self.value)
+			self.value_sort = str(self.value)
 		return self.value_display
 
 class RemainingCell(qshot.qgrid.data.Cell):
@@ -325,16 +330,25 @@ class RemainingCell(qshot.qgrid.data.Cell):
 			                   sourcedata['days_adjust'] or 0,
 			                   sourcedata['worked'] or 0)
 			self.value = bid2 + adj - work
-		self.value_sort = str(self.value or 'zzzZZZzzz')
-		self.value_display = str(self.value or '')
+
+		if self.value in ('',None,0):
+			self.value_display = ''
+			self.value_sort = 'zzzZZZzzz'
+		else:
+			self.value_display = str(self.value)
+			self.value_sort = str(self.value)
 		return self.value_display
 
 class Remaining2Cell(qshot.qgrid.data.Cell):
 	def set_data(self):
 		sourcedata = self._rowSourceData
 		self.value = sourcedata['remaining']
-		self.value_sort = str(self.value or 'zzzZZZzzz')
-		self.value_display = str(self.value or '')
+		if self.value in ('',None,0):
+			self.value_display = ''
+			self.value_sort = 'zzzZZZzzz'
+		else:
+			self.value_display = str(self.value)
+			self.value_sort = str(self.value)
 		return self.value_display
 
 import qshot.qgrid.delegates as dlg

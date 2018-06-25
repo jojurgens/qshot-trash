@@ -26,7 +26,7 @@ import qshot.apps.qtray.launcher_config as cnf
 
 if (socket.gethostname().lower() in ('stasjon68','hallofframe')
     or (os.getenv('USERNAME', os.getenv('USER')).lower()
-        in ('frode','raymond','jo','martin','carl','alexander',
+        in ('frode','raymond','joX','martin','carl','alexander',
             'arnfinn.moseng','alvaro','randi','are','vibeke'))):
 	# Maya beta/Qshot 3
 	import qshot.apps.qtray.ui.launcher2_ui as ui
@@ -37,7 +37,7 @@ POPUPWIDGET = (__name__!='__main__'
                and not getattr(__main__, 'CX_FREEZE', False))
 POPUP_MAXIMUM_WINDOW_HEIGHT = 280
 
-if 1:
+if __name__=='__main__':
 	import qshot.qt.projexui.xpopupwidget as xpopupwidget
 	class _base(xpopupwidget.XPopupWidget):#, ui.Ui_MainWindow):
 		def __init__(self, *args, **kwargs):
@@ -527,37 +527,61 @@ class MayaLaunchMenu(QtGui.QMenu):
 	def showEvent(self, event):
 		self.clear()
 		import qshot.qt.qthelpers as qth
+		launchFolder = Path(cnf.MAYA_LAUNCHSCRIPT_FOLDER)
 
-		qth.makeAction(self, 'QBoot...',
-		               lambda: os.startfile(cnf.QBOOT_PATH),
-		               qicons.Icon(r"S:\pipeline\qscripts\studio\studio-dev\studio\qboot\ui\if_command_prompt_98682.png"))
+		bats = launchFolder.files('*.bat')
+		if bats:
+			for bat in bats:
+				self._addBat(self, bat)
 
 		scriptdir = Path(cnf.MAYA_LAUNCHSCRIPT_FOLDER)
 		if not scriptdir.exists():
 			return
 		self.addSeparator()
-		items = []
-		for f in scriptdir.files('*.bat'):
-			text = f.read()
-			if text.startswith('::'):
-				label = text[2:].split('\n')[0].strip()
-				items.append([label, f])
-			else:
-				items.append([f.stem, f])
-
-		for label, bat in items:
-			qth.makeAction(self, label, partial(os.startfile, bat), qicons.logos.maya)
-
+		for subdir in launchFolder.dirs():
+			self._addSubdirMenu(self, subdir)
 
 		self.addSeparator()
+
+		qth.makeAction(self, 'QBoot...',
+		               lambda: os.startfile(cnf.QBOOT_PATH),
+		               qicons.Icon(r"S:\pipeline\qscripts\studio\studio-dev\studio\qboot\ui\if_command_prompt_98682.png"))
+
 		qth.makeAction(self, 'Open LaunchScript Folder...',
-		               lambda: os.startfile(r"S:\pipeline\qscripts\studio\studio-dev\launchers"),
+		               lambda: os.startfile(cnf.MAYA_LAUNCHSCRIPT_FOLDER),
 		               qicons.folders.folder_open)
+
+		env_py = Path(cnf.MAYA_LAUNCHSCRIPT_FOLDER).parent / 'studio/environment/environment.py'
 		qth.makeAction(self, 'Edit environment.py',
-		               lambda: Path("S:\pipeline\qscripts\studio\studio-dev\studio\environment\environment.py").selectfile(),
+		               lambda: Path(env_py).selectfile(),
 		               qicons.fileicons.python_file_16)
 
 		super(MayaLaunchMenu, self).showEvent(event)
+
+	def _addSubdirMenu(self, parent, subdir):
+		bats = subdir.files('*.bat')
+		if bats:
+			menu = QtGui.QMenu(self)
+			menu.setTitle(subdir.name.capitalize()),
+			menu.setIcon(qicons.folders.folder_open.QIcon)
+			parent.addMenu(menu)
+
+			for subsub in subdir.dirs():
+				self._addSubdirMenu(menu, subsub)
+
+			for bat in bats:
+				self._addBat(menu, bat)
+
+	def _addBat(self, menu, batfile):
+		text = batfile.read()
+		if text.startswith(':'):
+			label = text[2:].split('\n')[0].strip()
+		else:
+			label = batfile.stem.replace('_', ' ').capitalize()
+
+		icon = qicons.logos.houdini if 'houdini' in batfile.lower() else qicons.logos.maya
+		action = qth.makeAction(menu, label, partial(os.startfile, batfile), icon)
+		return action
 
 
 class ToolsMenu(QtGui.QMenu):
@@ -606,6 +630,10 @@ class ToolsMenu(QtGui.QMenu):
 		               icon = qicons.film.clapper_red)
 
 		self.addSeparator()
+		qth.makeAction(self, 'Logging',
+		               lambda *x: subprocess.Popen(r'C:\python27\pythonw.exe C:\qvisten_pipeline\qshot_testing\qshot-3\external\logview\MAIN.pyw'),
+		               icon = qicons.Icon(r"C:\qvisten_pipeline\qshot_testing\qshot-3\external\logview\ui\atagar.com__section_devLog.png").QIcon)
+
 		self.addMenu(self._qtrayMenu.menus['Rv'])
 		self.addMenu(self._qtrayMenu.menus['Programs'])
 		self.addMenu(self._qtrayMenu.menus['Python'])
