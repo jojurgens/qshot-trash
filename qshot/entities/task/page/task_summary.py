@@ -1,3 +1,4 @@
+# 3.0
 # Pretty decent refactor:
 
 """
@@ -51,6 +52,7 @@ import qshot.qgrid2.data as qgrid_data
 from qshot.qgrid2.delegates.delegates_base import TIMING
 
 import qshot.entities.prettydate as prdate
+from qshot.entities.task.page.task_summary_delegate import TaskSummaryDelegate
 
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
@@ -191,7 +193,7 @@ if 1:
 			raise KeyError('TaskSummaryCell.get_sort_value(%s)' % what)
 
 
-class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
+class TaskSummaryDelegateOLD(qgrid_delegates.BaseDelegate):
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.TaskSummaryDelegate').debug
 	_stepColorTest = True
 	_taskColors = {}
