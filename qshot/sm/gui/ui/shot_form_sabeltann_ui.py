@@ -1076,7 +1076,7 @@ class Ui_Form(object):
 		self.actionSetFocus_anim.setShortcut(_translate("Form", "Alt+A", None))
 
 from qshot.gui.tagEditor2 import TagEditor
-from qshot.qgrid.gridCombo import GridSelectCombo
+from qshot.qgrid2.gridCombo import GridSelectCombo
 from qshot.qt.widgets.stateful import StatefulSplitter
 from qshot.sm.gui.shotform_moviepanel import MovieAgeWarning, WebView, _AutoResizeScrollArera
 from qshot.sm.gui.shotform_widgets import CompletionTextEdit, LineEdit
