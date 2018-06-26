@@ -1153,7 +1153,7 @@ class LinkedTasksTab(EntityTab):
 		else:
 			self.content.GRID._afterLoad(extract, caller='LinkedTasksTab.load')
 
-	def reload(self):
+	def reloadShitHack(self):
 		self.load(self._last_loaded_data)
 
 

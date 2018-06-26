@@ -517,6 +517,10 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 	def load(self, filters=None, clear=True, force=False, inject=None,
 	         maintain_selection=True, caller='EntityPage', **kwargs):
 		self.__log.important("%s.load() - caller: %s" % (self.__class__.__name__, caller))
+		# Shithack to avoid reloading ALL tasks in subtab
+		if self.isSubTab() and self.page_type=='Task':
+			self.HACKSHIT_EntityTab.reloadShitHack()
+			return
 		# Not in use anywhere:
 		## self.CONTROLLER.signal_load_called.emit(self, filters or {})
 		self._current_filters = filters
