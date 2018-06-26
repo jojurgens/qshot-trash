@@ -555,7 +555,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			STEPCOLOR = COLORS['default']
 		return STEPCOLOR
 
-	def getColors2019(self, painter, option, index, columnConfig,
+	def getColors2019_FUCK_NO(self, painter, option, index, columnConfig,
 	                  itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
 		if TIMING_COLOR:
 			tm_total = time.time()
