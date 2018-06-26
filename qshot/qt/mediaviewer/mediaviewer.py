@@ -105,6 +105,7 @@ class MediaViewer(QtGui.QWidget):
 		                            name = "View 1",
 		                            parentedToMainWindow=self._parentWindow is not None)
 		self._imageViewer.enableHandDrag(True)
+		self._imageViewer.toggleFullscreen.connect(self.toggleFullscreen)
 		self._imageViewer._view.wheelChange.connect(self.switchImage)
 
 		self.toolbar = self._addToolBar()
@@ -299,24 +300,45 @@ class MediaViewer(QtGui.QWidget):
 	def hideEvent(self, event):
 		super(MediaViewer, self).hideEvent(event)
 
-	def toggleFullscreen(self, escape=False):
-		if self._parentWindow is not None:
-			if self.app.window.isFullScreen():
-				self.app.window.showNormal()
-			else:
-				self.app.window.showFullScreen()
-		elif escape and self.closeOnEscapePressed:
-			self.parent().close() # hacky
-			return
-
-		if self.isFullScreen() or escape:
-			self.showNormal()
-			self._imageViewer.fitToWindow(True)
+	def _fullscreenWindow(self):
+		if 'GalleryWindow' in str(self.parent()):
+			return self.parent()
+		elif self._parentWindow is not None:
+			return self.app.window
 		else:
-			self.showFullScreen()
+			return self
+
+
+	def toggleFullscreen(self, escape=False):
+		# Ugly bugfix
+		window = self._fullscreenWindow()
+
+		if window.isFullScreen():
+			window.showNormal()
+		else:
+			window.showFullScreen()
+
+##		if self._parentWindow is not None:
+##			if self.app.window.isFullScreen():
+##				self.app.window.showNormal()
+##			else:
+##				self.app.window.showFullScreen()
+##		elif escape and self.closeOnEscapePressed:
+##			self.parent().close() # hacky
+##			return
+##
+##		if self.isFullScreen() or escape:
+##			self.showNormal()
+##			self._imageViewer.fitToWindow(True)
+##		else:
+##			self.showFullScreen()
 
 	def keyPressEvent(self, keyEvent):
-		if keyEvent.key() in (QtCore.Qt.Key_Return, QtCore.Qt.Key_Enter):
+		if keyEvent.key()==Qt.Key_Escape:
+			if self._fullscreenWindow().isFullScreen():
+				self.toggleFullscreen()
+				return
+		elif keyEvent.key() in (Qt.Key_Return, Qt.Key_Enter):
 			self.toggleFullscreen()
 		super(MediaViewer, self).keyPressEvent(keyEvent)
 		# 739b28614d87aeab09073cec054abde115eb4ac8
