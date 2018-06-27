@@ -405,7 +405,9 @@ class TaskSummaryDelegate(_base_classes._base_TaskSummaryDelegate):
 
 			if BID and WORKED:
 				result = BID + ADJUST - WORKED # oops
-				assert result==REMAIN
+				if not round(result,1)==round(REMAIN,1):
+					if 'qshot-dev' in __file__:
+						raise Exception("FITTA")
 				if result > 0:
 					bid_text += '\nResult: +{0:.1f}'.format(result)
 				else:

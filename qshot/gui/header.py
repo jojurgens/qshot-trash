@@ -508,7 +508,10 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 	def _set_stylesheet(self):
 		self.top_navBar_scrollArea.setStyleSheet(CONFIG.look['stylesheets']['header'])
-		self.subTopBar.setStyleSheet(CONFIG.look['stylesheets']['header_subBar'])
+		if qshot._I_HATE_THIS_SHIT:
+			self.subTopBar.setStyleSheet('background-color: darkblue;')
+		else:
+			self.subTopBar.setStyleSheet(CONFIG.look['stylesheets']['header_subBar'])
 
 		self.top_navBar_scrollAreaWidgetContents.setPalette(QtGui.QPalette())
 

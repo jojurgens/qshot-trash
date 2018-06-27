@@ -94,6 +94,9 @@ class QLaunch(_base):
 		if hasattr(self.gui, 'b_mayabeta'):
 			self.mayaLaunchMenu = MayaLaunchMenu(self)
 			self.gui.b_mayabeta.setMenu(self.mayaLaunchMenu)
+			self.gui.l_mayabeta.setMenu(self.mayaLaunchMenu)
+			self.gui.l_mayabeta.setMinimumWidth(70)
+			self.gui.l_mayabeta.setText('MayaBeta')
 
 		self.config = cnf.PROGRAMS
 

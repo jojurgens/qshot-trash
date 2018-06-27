@@ -387,8 +387,8 @@ class ToolbarSettingsMenu(main_config.SettingsMenu):
 
 	def updateSettingsMenu(self):
 		main_config.SettingsMenu.updateSettingsMenu(self) # super
-		separateWindow = self.actions[c.mediaviewer_separate_window].isChecked()
-		reuse = self.actions[c.mediaviewer_reuse_window]
+		separateWindow = self._actions[c.mediaviewer_separate_window].isChecked()
+		reuse = self._actions[c.mediaviewer_reuse_window]
 		reuse.setEnabled(separateWindow)
 
 class SettingsContextMenu(QtGui.QMenu):

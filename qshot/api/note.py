@@ -131,16 +131,17 @@ def create_note( subject        = '',
 		linked = _get_linked_entity_from_tasks(tasks, linked)
 
 	if not linked:
-		raise qshot.DebugError('no linked entity') # compare to 2.x
-
-	# Assert that we're not linking the note to multiple entities of the same
-	# type. This is in fact perfectly possible, but not supported in the gui
-	# yet, so it's forbidden for now
-	for typ, entries in linked.items():
-		if len(entries)>1:
-			raise qshot.SchemaError(
-		        'Notes can be only be linked to a single %s' % typ.lower()[:-1])
-	del(typ, entries)
+		if data['type']!='bug':
+			raise qshot.DebugError('no linked entity') # compare to 2.x
+	else:
+		# Assert that we're not linking the note to multiple entities of the same
+		# type. This is in fact perfectly possible, but not supported in the gui
+		# yet, so it's forbidden for now
+		for typ, entries in linked.items():
+			if len(entries)>1:
+				raise qshot.SchemaError(
+					'Notes can be only be linked to a single %s' % typ.lower()[:-1])
+		del(typ, entries)
 
 	if not ticket and not any([len(x) for x in linked.values()]):
 		# todo 2017-04:: Allow notes that are only linked to project, user etc

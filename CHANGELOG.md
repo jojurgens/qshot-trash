@@ -1,6 +1,17 @@
 ﻿2.7
 =============
 
+**2.7.1** - 2018-06-27
+* Fixed toggling GalleryViewer fullscreen
+* Sylvia's hack
+* Cleanup TaskSummaryDelegate
+* Make new Maya startup system default in Qlaunch
+* Subfolders in new Maya menu
+* Sync TaskStatus selection with Asset page
+* Assign other asset types on Sabeltann (vehicle, vfx)
+* Fixed bug that would make Qshot load ALL tasks when hitting Reload button
+  in a Task tab on Asset and Shot pages
+
 **2.7g** - 2018-06-05
 * Fixed Refresh Thumbnail command on Gallery files
 * Don't include shots with status Omit when calculating total length and shot count

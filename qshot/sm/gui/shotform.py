@@ -1210,6 +1210,9 @@ class Form(_FormBase):
 	def load(self, sourcedata):
 		super(Form, self).load(sourcedata)
 		ent = sourcedata[0]
+		if not ent:
+			self.clearForm()
+			return
 		self.gui.f_id.setText(str(ent['id']))
 		self._set_framelength_label(sourcedata)
 

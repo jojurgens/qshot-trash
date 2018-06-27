@@ -220,3 +220,6 @@ def retire(entities, widget=None):
 			rec.retired = True
 	rec.commit()
 	return True
+
+def edit_in_photoshop(entities):
+	fuck
