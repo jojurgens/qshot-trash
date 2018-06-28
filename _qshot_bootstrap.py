@@ -34,10 +34,10 @@ STDOUT_TO_LOGGING = False
 # If running from a pyw file, disable stdout, as this can sometimes cause
 # 'Bad File Descriptor' errors.
 # June 2018 - suddenly started getting crashes with this. Turned it off
-STDUT_TO_NULLHANDLER = False #'pythonw' in sys.executable.lower()
+STDUT_TO_NULLHANDLER = 'pythonw' in sys.executable.lower()
 
 if STDUT_TO_NULLHANDLER:
-	class _SwallowStdOut:
+	class _SwallowStdX:
 		def write(self, string):
 			string #breakpoint
 		def close(self):
@@ -48,11 +48,9 @@ if STDUT_TO_NULLHANDLER:
 	def swallow_stdout():
 		"""Disable sys.stdout"""
 		if not hasattr(sys, '_original_sys_stdout'):
-			sys._original_sys_stdout = sys.stdout
-			sys.stdout = _SwallowStdOut()
-
-			sys._original_sys_stdout = sys.stdout
-			sys.stdout = _SwallowStdOut()
+			sys._original_sys_stdx = [sys.stdout, sys.stderr]
+			sys.stdout = _SwallowStdX()
+			sys.stderr = _SwallowStdX()
 
 			import warnings
 			warnings.filterwarnings("ignore")
