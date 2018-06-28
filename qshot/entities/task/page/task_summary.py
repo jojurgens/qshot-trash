@@ -1,4 +1,3 @@
-# 3.0
 # Pretty decent refactor:
 
 """

@@ -238,3 +238,6 @@ def __project_gallery_add_remove(widget, entities, operation, uuid): # 3.0
 		widget.signal_command.emit('setDirtyPage',
 		                           {'page_type': 'Overview',
 		                            'projectname': entities[0]['projectname']})
+									
+def edit_in_photoshop(entities):
+	fuck
