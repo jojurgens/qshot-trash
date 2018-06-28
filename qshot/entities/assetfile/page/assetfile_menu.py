@@ -135,6 +135,11 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addMenu(self.settingsMenu)
 		self.addSeparator()
 
+		if 'qshot-dev' in __file__:
+			psMenu = QtGui.QMenu(self)
+			psMenu.setTitle('Photoshop Beta')
+			self.makeAction('Fuck You', callback=actions.edit_in_photoshop(self.selectedEntities()))
+
 		if CONFIG.debug['show_menu_labels']:
 			self.makeAction('m-45789')
 

@@ -147,12 +147,13 @@ def create_note( subject        = '',
 	# Assert that we're not linking the note to multiple entities of the same
 	# type. This is in fact perfectly possible, but not supported in the gui
 	# yet, so it's forbidden for now
-	typ, entries = None, None
-	for typ, entries in linked.items():
-		if len(entries)>1:
-			raise qshot.SchemaError(
-		        'Notes can be only be linked to a single %s' % typ.lower()[:-1])
-	del typ, entries
+	if linked:
+		for typ, entries in linked.items():
+			if len(entries)>1:
+				raise qshot.SchemaError(
+					'Notes can be only be linked to a single %s' % typ.lower()[:-1])
+		del typ, entries
+
 	# 3.0, not in 2.7
 	'''
 	# If note is assigned to a task, but not an entity, link it to the task's

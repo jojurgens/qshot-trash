@@ -1305,6 +1305,9 @@ class Form(_FormBase):
 	def loadShotForm(self, sourcedata):
 		super(Form, self).loadShotForm(sourcedata)
 		ent = sourcedata[0]
+		if not ent:
+			self.clearForm()
+			return
 		self.gui.f_id.setText(str(ent['id']))
 		self._set_framelength_label(sourcedata)
 

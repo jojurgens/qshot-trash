@@ -26,7 +26,7 @@ import qshot.apps.qtray.launcher_config as cnf
 
 if (socket.gethostname().lower() in ('stasjon68','hallofframe')
     or (os.getenv('USERNAME', os.getenv('USER')).lower()
-        in ('frode','raymond','joX','martin','carl','alexander',
+        in ('frode','raymond','jo','martin','carl','alexander',
             'arnfinn.moseng','alvaro','randi','are','vibeke'))):
 	# Maya beta/Qshot 3
 	import qshot.apps.qtray.ui.launcher2_ui as ui
@@ -37,7 +37,7 @@ POPUPWIDGET = (__name__!='__main__'
                and not getattr(__main__, 'CX_FREEZE', False))
 POPUP_MAXIMUM_WINDOW_HEIGHT = 280
 
-if __name__=='__main__':
+if POPUPWIDGET:
 	import qshot.qt.projexui.xpopupwidget as xpopupwidget
 	class _base(xpopupwidget.XPopupWidget):#, ui.Ui_MainWindow):
 		def __init__(self, *args, **kwargs):
@@ -94,6 +94,9 @@ class QLaunch(_base):
 		if hasattr(self.gui, 'b_mayabeta'):
 			self.mayaLaunchMenu = MayaLaunchMenu(self)
 			self.gui.b_mayabeta.setMenu(self.mayaLaunchMenu)
+			self.gui.l_mayabeta.setMenu(self.mayaLaunchMenu)
+			self.gui.l_mayabeta.setMinimumWidth(70)
+			self.gui.l_mayabeta.setText('MayaBeta')
 
 		self.config = cnf.PROGRAMS
 

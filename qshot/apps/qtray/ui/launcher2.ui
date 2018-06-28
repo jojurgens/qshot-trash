@@ -802,7 +802,7 @@ QPushButton::pressed {
              </property>
              <property name="icon">
               <iconset>
-               <normaloff>../../../../../qshot/icons/icons/rails_unicorn.png</normaloff>../../../../../qshot/icons/icons/rails_unicorn.png</iconset>
+               <normaloff>../../../../icons/icons/rails_unicorn.png</normaloff>../../../../icons/icons/rails_unicorn.png</iconset>
              </property>
              <property name="iconSize">
               <size>
@@ -1230,6 +1230,112 @@ QPushButton::pressed {
             <number>0</number>
            </property>
            <item>
+            <widget class="QPushButton" name="b_mayabeta">
+             <property name="minimumSize">
+              <size>
+               <width>70</width>
+               <height>70</height>
+              </size>
+             </property>
+             <property name="maximumSize">
+              <size>
+               <width>70</width>
+               <height>70</height>
+              </size>
+             </property>
+             <property name="styleSheet">
+              <string notr="true">QPushButton {
+   padding: 5px;
+}
+QPushButton::hover {
+   border: 1px solid lightBlue;
+   background-color:rgb(76,76,76)
+}
+QPushButton::pressed {
+   border: 1px solid lightBlue;
+   background-color:rgb(90,90,90)
+}</string>
+             </property>
+             <property name="text">
+              <string/>
+             </property>
+             <property name="icon">
+              <iconset>
+               <normaloff>../../../../icons/logos/maya_beta.png</normaloff>../../../../icons/logos/maya_beta.png</iconset>
+             </property>
+             <property name="iconSize">
+              <size>
+               <width>64</width>
+               <height>64</height>
+              </size>
+             </property>
+             <property name="flat">
+              <bool>true</bool>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="l_mayabeta">
+             <property name="minimumSize">
+              <size>
+               <width>0</width>
+               <height>18</height>
+              </size>
+             </property>
+             <property name="maximumSize">
+              <size>
+               <width>65</width>
+               <height>18</height>
+              </size>
+             </property>
+             <property name="styleSheet">
+              <string notr="true">QPushButton{
+    color:white;
+ }QPushButton::pressed {
+    border: 1px transparent;
+ }</string>
+             </property>
+             <property name="text">
+              <string>Maya Beta</string>
+             </property>
+             <property name="flat">
+              <bool>true</bool>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="l_mayabeta2">
+             <property name="minimumSize">
+              <size>
+               <width>0</width>
+               <height>25</height>
+              </size>
+             </property>
+             <property name="maximumSize">
+              <size>
+               <width>16777215</width>
+               <height>25</height>
+              </size>
+             </property>
+             <property name="styleSheet">
+              <string notr="true">color:gray</string>
+             </property>
+             <property name="text">
+              <string/>
+             </property>
+             <property name="alignment">
+              <set>Qt::AlignCenter</set>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <layout class="QVBoxLayout" name="verticalLayout_4">
+           <property name="spacing">
+            <number>0</number>
+           </property>
+           <item>
             <widget class="QPushButton" name="b_maya">
              <property name="minimumSize">
               <size>
@@ -1319,100 +1425,6 @@ QPushButton::pressed {
              </property>
              <property name="alignment">
               <set>Qt::AlignCenter</set>
-             </property>
-            </widget>
-           </item>
-          </layout>
-         </item>
-         <item>
-          <layout class="QVBoxLayout" name="verticalLayout_4">
-           <property name="spacing">
-            <number>0</number>
-           </property>
-           <item>
-            <widget class="QPushButton" name="b_mayabeta">
-             <property name="minimumSize">
-              <size>
-               <width>70</width>
-               <height>70</height>
-              </size>
-             </property>
-             <property name="maximumSize">
-              <size>
-               <width>70</width>
-               <height>70</height>
-              </size>
-             </property>
-             <property name="styleSheet">
-              <string notr="true">QPushButton {
-   padding: 5px;
-}
-QPushButton::hover {
-   border: 1px solid lightBlue;
-   background-color:rgb(76,76,76)
-}
-QPushButton::pressed {
-   border: 1px solid lightBlue;
-   background-color:rgb(90,90,90)
-}</string>
-             </property>
-             <property name="text">
-              <string/>
-             </property>
-             <property name="icon">
-              <iconset>
-               <normaloff>../../../../icons/logos/maya_beta.png</normaloff>../../../../icons/logos/maya_beta.png</iconset>
-             </property>
-             <property name="iconSize">
-              <size>
-               <width>64</width>
-               <height>64</height>
-              </size>
-             </property>
-             <property name="flat">
-              <bool>true</bool>
-             </property>
-            </widget>
-           </item>
-           <item>
-            <widget class="QPushButton" name="l_mayabeta">
-             <property name="maximumSize">
-              <size>
-               <width>65</width>
-               <height>18</height>
-              </size>
-             </property>
-             <property name="styleSheet">
-              <string notr="true">QPushButton{
-    color:white;
- }QPushButton::pressed {
-    border: 1px transparent;
- }</string>
-             </property>
-             <property name="text">
-              <string>Maya Beta</string>
-             </property>
-             <property name="flat">
-              <bool>true</bool>
-             </property>
-            </widget>
-           </item>
-           <item>
-            <widget class="QLabel" name="label_2">
-             <property name="minimumSize">
-              <size>
-               <width>0</width>
-               <height>25</height>
-              </size>
-             </property>
-             <property name="maximumSize">
-              <size>
-               <width>16777215</width>
-               <height>26</height>
-              </size>
-             </property>
-             <property name="text">
-              <string/>
              </property>
             </widget>
            </item>

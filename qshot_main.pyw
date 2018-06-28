@@ -12,4 +12,5 @@ if __name__=='__main__':
 	import qshot.gui.manage
 	app, gui = qshot.gui.manage.launch(parent=None, splashscreen=splashscreen)
 
-	sys.exit(qapp.exec_())
+	# Wing was failing on sys.exit(qapp.exec_()), so only using qapp.exec_()
+	qapp.exec_()
