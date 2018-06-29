@@ -21,6 +21,8 @@ import qshot.gui.info as info
 import qshot.gui.custom_pages as custom_pages
 import qshot.core
 import _gui_deprecated
+from qshot.loggers2 import getLogger, getLogName
+LOG = getLogger(getLogName(__file__))
 
 SHOW_MENUBAR = True
 if SHOW_MENUBAR and not qsconfig.MINI:
@@ -52,6 +54,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 	def __init__(self, parent, APPX):
 		super(Header, self).__init__(parent)
+		LOG.debug('')
 		self._parent = parent
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'Header')
 		isinstance(self.appx, qshot.application.QshotApp)
@@ -70,11 +73,13 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		try:
 			self.noteCountLabel.setup(self.appx)
 			if _OPTIONS['note_count_thread']:
+				LOG.debug('Start noteCountThread')
 				self.noteCountLabel.noteCountThread.start()
-		except:
-			warnings.warn('NoteCountLabel fail')
+		except Exception as err:
+			LOG.exception(err)
 
 	def setActive(self, state):
+		LOG.nag(str(state))
 		self._active = state
 		if not state:
 			self.widget.setCursor(Qt.BusyCursor)
@@ -85,6 +90,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			self.widget.setCursor(Qt.ArrowCursor)
 
 	def setupUi(self, parent):
+		LOG.nag('')
 		super(Header, self).setupUi(parent)
 
 		self.headerButtons = _HeaderButtons(self)
@@ -261,9 +267,8 @@ QMenu::indicator {
 			self.signal_command('showPopupThing', {'message': 'You have received a new note',
 						                           'timeout': 6000,
 						                           'closable': True})
-			current_page = self._parent.current_page()
-			if current_page.page_type == 'Note':
-				current_page.load()
+			if self._parent.page().page_type == 'Note':
+				self._parent.page().load()
 
 		self._note_count = count_all, count_new
 
@@ -283,6 +288,7 @@ QMenu::indicator {
 
 	def _setup_login_button(self):
 		selectUser = qshot.LoggedInUser.name.lower()
+		LOG.nag('Set user to %s' % selectUser)
 		self.loginMenu = loginWidget.UserListMenu(self.centralwidget, selectUser)
 		self.login_button.setMenu(self.loginMenu)
 		self.loginMenu.signal_userSelected.connect(self._on_user_selected)
@@ -290,6 +296,7 @@ QMenu::indicator {
 		self._on_user_selected(self.loginMenu.user, True)
 
 	def _on_user_selected(self, user, blockSignals=False):
+		LOG.debug('')
 		self.signal_command.emit('showPopupThing',
 				                 {'message': 'You have received a new note',
 				                  'timeout': 6000,
@@ -314,6 +321,7 @@ QMenu::indicator {
 					self._parent.page().reloadGridFromPage()
 
 	def _setup_chrome(self):
+		LOG.nag('')
 		def button(icon, tip, clicked, fixedSize=None):
 			fixedSize = fixedSize or (30, 16)
 			return Button(self._parent, '', icon,
@@ -386,6 +394,7 @@ QMenu::indicator {
 		lay.addWidget(self.toolButton)
 
 	def _add_test_db_warning(self):
+		LOG.nag('')
 		warnings = []
 
 		path = __file__.replace('\\','/')
@@ -417,6 +426,7 @@ QMenu::indicator {
 			self.test_db_warning.setToolTip(path+'\n'+qshot.get_environment()['text'])
 
 	def _add_projectMenu(self):
+		LOG.nag(str(projectmenu))
 		self.projectMenu = projectmenu.ProjectMenu(self.projectButton,
 				                                   self.projectButton)
 		self.projectButton.setMenu(self.projectMenu)
@@ -424,6 +434,7 @@ QMenu::indicator {
 		self.appx.gui.set_widget_stylesheet('header_projectButton', self.projectButton)
 
 	def _addToolMenu(self):
+		LOG.nag('')
 		menu = misc.ConfigMenu(self._parent, self.appx)
 		menu.signal_command.connect(self.signal_command)
 		menu.signal_restore_defaults.connect(self._parent.restore_settings)
@@ -433,6 +444,7 @@ QMenu::indicator {
 			lambda: misc.show_database_connections(self._parent))
 
 		def show_database_queries():
+			LOG.nag('')
 			misc.show_database_queries(self._parent)
 		menu.signal_show_database_queries.connect(show_database_queries)
 
@@ -444,6 +456,7 @@ QMenu::indicator {
 		"""
 		Glue mouseEvent methods to the top navbar, to allow dragging it in order
 		to move the whole window."""
+		LOG.nag('')
 		def _mousePressEvent(widget, event):
 			if event.button() == Qt.LeftButton:
 				if self._parent.isMaximized():
@@ -467,11 +480,14 @@ QMenu::indicator {
 		bar.mouseMoveEvent = lambda event: _mouseMoveEvent(bar, event, self._parent)
 
 	def projectChanged(self, projectname):
+		LOG.debug(projectname)
 		hideTabs = ['Home', 'Task', 'Scene', 'Playlist', 'Cut', 'Take']
 		showTabs = []
 		if 1:#projectname and 1:#projectname in qsconfig.projects.show_movie(self.pagety):
+			LOG.debug('Show Movie tab')
 			showTabs.append('Movie')
 		if projectname in qsconfig.projects.has_takes:
+			LOG.debug('Show Take tab')
 			showTabs.append('Take')
 		if projectname in qsconfig.projects.has_render:
 			showTabs.append('Render')
@@ -487,6 +503,7 @@ QMenu::indicator {
 		self.nextButton.setIcon(qicons.Icon('boom').QIcon)
 
 	def _setStyleSheet(self):
+		LOG.nag('')
 		setStyle = self.appx.gui.set_widget_stylesheet
 		setStyle('headerStyle',  self.top_navBar_scrollArea, 'topHeader')
 		setStyle('headerStyle',  self.subTopBar,             'subHeader')
@@ -503,6 +520,7 @@ QMenu::indicator {
 				           .format(dark_colors.look.colors.window))
 
 	def _adjust_button_widths(self):
+		LOG.nag('')
 		if qsconfig.gui.SCHEME == 'motif':
 			for k in dir(self):
 				if 'pageLink_' in k and 'Sep' not in k:
@@ -527,6 +545,7 @@ QMenu::indicator {
 			self.pageLink_Render.hide()
 	"""
 	def _update_projectbutton(self, project, showCow=True):
+		LOG.nag(project['code'])
 		if project['code']=='qshot_test_project':
 			if not hasattr(self, 'movieLabel'):
 				self.movieLabel = QTextMovieLabel('', r'S:\pipeline\qshot_storage2\placeholders\jelly-cow.gif', 64, 64)
@@ -534,6 +553,7 @@ QMenu::indicator {
 			self.movieLabel.show()
 			self.logoButton.hide()
 			if showCow:
+				self.projectMenu.setProject(project, blockSignals=True)
 				return
 		else:
 			if hasattr(self, 'movieLabel'):
@@ -554,6 +574,7 @@ QMenu::indicator {
 			self.logoButton.setIcon(qicons.qvisten.qvisten_logo_black.getQIcon())
 
 	def setCheckedLink(self, pageType, blockSignals=True):
+		LOG.nag('')
 		name = 'pageLink_'+str(pageType)
 		if hasattr(self, name):
 			button = getattr(self, name)

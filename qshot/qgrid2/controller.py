@@ -667,7 +667,7 @@ class Controller(QtCore.QObject):
 				self.grouping2018.clearGrouping()
 
 	def getPreferences(self):
-		self._log.debug('%s - Get preferences' % self._logName)
+		self._log.nag2('%s - Get preferences' % self._logName)
 		if getattr(self, '_RESTORE_DEFAULTS', False):
 			return qshot.C.restore_defaults
 

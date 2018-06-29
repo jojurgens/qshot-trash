@@ -573,7 +573,7 @@ def rename_shots(daddy, daddyWidget=None):
 def copyPasteAssets(widget, controller, what, refreshGui=True):
 	import qshot.gui.titsEditor as tits
 	mainWindow = widget.topLevelWidget()
-	page =  mainWindow.current_page()
+	page =  mainWindow.page()
 	slected = controller.selectedData()
 	projectname = page.projectname
 	#window = self.parent().topLevelWidget()
@@ -597,12 +597,12 @@ def copyPasteAssets(widget, controller, what, refreshGui=True):
 
 	if what == 'copy_assets':
 		assets = []
-		if 'assets' not in slected[0]:
-			QtGui.QMessageBox.information(self, 'Error',
+		if qshot.RELX+'assets' not in slected[0]:
+			QtGui.QMessageBox.information(widget, 'Error',
 		                                  'No assets have been assigned to selected shot',
 		                                  QtGui.QMessageBox.Ok)
 			return
-		for x in slected[0]['assets']:
+		for x in slected[0][qshot.RELX+'assets']:
 			assets.append({'code': x['code'], 'type': x['type'], 'id': x['id']})
 		pasteBuffer['assets'] = assets
 
@@ -626,7 +626,7 @@ def copyPasteAssets(widget, controller, what, refreshGui=True):
 		                      if x['id'] not in paste_assets]
 			assets_on_shot.extend(paste_assets.values())
 
-			tits.save(mainWindow.current_page(),
+			tits.save(mainWindow.page(),
 		              project_id = slectedShot['project_id'],
 		              shot_id = slectedShot['id'],
 		              assets = assets_on_shot,

@@ -422,7 +422,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 		def clear_grid_selection():
 			self._log.debug('')
-			page = self.current_page()
+			page = self.page()
 			if hasattr(page, 'pageGrid'):
 				page.pageGrid.clearSelection(True)
 

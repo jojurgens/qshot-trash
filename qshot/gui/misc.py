@@ -521,6 +521,8 @@ class _DebugMenuActions(object):
 	                   lambda x: parent.resize_window(1680,1000))
 		qth.makeAction(windowSize, 'Resize 1920x1160',
 	                   lambda x: parent.resize_window(1920, 1160))
+		qth.makeAction(windowSize, 'Resize 2560x1160',
+	                   lambda x: parent.resize_window(2560, 1160))
 
 		def angelsQuickFix():
 			import qshot.sm.gui.shotform_scratch

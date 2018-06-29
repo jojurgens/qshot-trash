@@ -8,6 +8,8 @@ import qshot.qt.qthelpers as qth
 import qshot.qt.omnibar.omnibar as omnibar
 import qshot.qt.omnibar.loader as loader
 import qshot.qt.omnibar.constants as constants
+from qshot.loggers2 import getLogger, getLogName
+LOG = getLogger(getLogName(__file__))
 
 _LOGNAME = get_logname(__file__)
 _HACK_NAME_OVERRIDES = {
@@ -19,9 +21,9 @@ _HACK_NAME_OVERRIDES = {
 class ProjectMenu(QtGui.QMenu):
 	#changed = QtCore.pyqtSignal(object)
 	project_menu_changed = QtCore.pyqtSignal(object)
-	__debug = register_logger(_LOGNAME+'.ProjectButtonMenu').debug
 
 	def __init__(self, parent, button=None):
+		LOG.debug('')
 		assert parent is not None
 		super(ProjectMenu, self).__init__(parent)
 		import qshot.api.cache as api_cache # lazy import
@@ -89,10 +91,12 @@ class ProjectMenu(QtGui.QMenu):
 			self._add_project_actions(self, [x])
 
 	def setProject(self, project,  blockSignals=True):
+		LOG.debug('')
 		if isinstance(project, basestring):
 			self._project = self.findProject(project)
 		else:
 			self._project = project
+		LOG.debug(str(project))
 
 		name = self._project['name'] or self._project['code']
 		name = _HACK_NAME_OVERRIDES.get(name, name).replace('&','&&')
@@ -150,6 +154,7 @@ class ProjectMenu(QtGui.QMenu):
 		return icon
 
 	def _on_project_selected(self, project, icon):
+		LOG.debug(str(project))
 		if self.button:
 			name = project['name'].replace('&','&&')
 			self.button.setText(name+'  ')
@@ -162,6 +167,7 @@ class ProjectMenu(QtGui.QMenu):
 		self.project_menu_changed.emit(project)
 
 	def set_project(self, project, blockSignals=True, setButtonText=True):
+		LOG.debug(str(project))
 		self._project = project
 		if self.button and setButtonText:
 			name = project['name']
@@ -172,8 +178,8 @@ class ProjectMenu(QtGui.QMenu):
 			if icon:
 				self.button.setIcon(icon.getQIcon())
 
-
 	def _build_omnibar(self):
+		LOG.nag('')
 		import qshot.qt.omnibar.omnibar as omnibar
 		import qshot.qt.omnibar.loader as loader
 		import qshot.qt.omnibar.constants as constants
@@ -230,7 +236,7 @@ class DataLoader(loader.LoaderThread):
 			#item.setData(self._func, constants.COMMAND_ROLE)
 
 			self._model.appendRow(item)
-		#print 'OmniBar QThread got %i in %s' % (len(assets), time.time()-tm)
+		LOG.debug('OmniBar QThread got %i in %s' % (len(assets), time.time()-tm))
 
 
 class ProjectMenuButton(QtGui.QPushButton):
@@ -244,6 +250,7 @@ class ProjectMenuButton(QtGui.QPushButton):
 		self.menu.project_menu_changed.connect(self.changed)
 
 	def setProject(self, project):
+		LOG.debug(str(project))
 		return self.menu.setProject(project)
 
 	def project(self):
@@ -263,6 +270,7 @@ class ProjectMenuButton2(QtGui.QPushButton):
 	def __init__(self, parent, defaultText='Select Project'):
 		assert parent is not None
 		super(ProjectMenuButton2, self).__init__(parent)
+		LOG.debug('')
 		self.setObjectName('ProjectMenuButton2')
 		self.setText(defaultText)
 		self._defaultText = defaultText
@@ -272,6 +280,7 @@ class ProjectMenuButton2(QtGui.QPushButton):
 		self.menu.project_menu_changed.connect(self.setProject)
 
 	def setProject(self, project, blockSignals=False):
+		LOG.debug(str(project))
 		self.menu.set_project(project, blockSignals=True, setButtonText=False)
 		if not project:
 			self.setText(self._defaultText)
@@ -291,6 +300,7 @@ class ProjectMenuButton2(QtGui.QPushButton):
 		return project
 
 	def clearProject(self, blockSignals=False):
+		LOG.debug('')
 		self.setProject(None)
 		#self.menu.set_project(None, blockSignals=True, setButtonText=False)
 		#if not blockSignals:

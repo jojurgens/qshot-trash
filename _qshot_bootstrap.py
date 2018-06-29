@@ -595,6 +595,7 @@ def setup_logging(level=0):
 		level = parse_args()['loglevel'] or 0
 	import qshot.loggers2 as loggers2
 	if level:
+		loggers2.getLogger('').setLevel(level)
 		loggers2.QSHOT_LOGGER.setLevel(level)
 		loggers2.addSocketHandler()
 		if STDOUT_TO_LOGGING:

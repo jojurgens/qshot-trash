@@ -42,8 +42,8 @@ def get_techniques(parent, option, index):
 	return api.asset.AssetCache().get_techniques()
 
 def invalidate_assetType_cache(view, value):
-	types = get_types(None,None,None, view.topLevelWidget().current_page().projectname)
-	view.topLevelWidget().current_page().sidebar.boxes['assetType2'].load(types)
+	types = get_types(None,None,None, view.topLevelWidget().page().projectname)
+	view.topLevelWidget().page().sidebar.boxes['assetType2'].load(types)
 	cc = api.asset.AssetCache()
 	if cc._subtypes and value not in cc._subtypes:
 		api.asset.AssetCache()._subtypes = None
@@ -53,8 +53,8 @@ def refresh_sidebar_after_adding_new_asset_type(page):
 	page.sidebar.boxes['assetType2'].load(types)
 
 def invalidate_assetType_cache(view, value):
-	view.topLevelWidget().current_page().sidebar.boxes['assetType2'].load(
-	    get_types(None,None,None,view.topLevelWidget().current_page().projectname))
+	view.topLevelWidget().page().sidebar.boxes['assetType2'].load(
+	    get_types(None,None,None,view.topLevelWidget().page().projectname))
 	cc = api.asset.AssetCache()
 	if cc._subtypes and value not in cc._subtypes:
 		api.asset.AssetCache()._subtypes = None
@@ -70,7 +70,7 @@ def invalidate_asset_techniques_cache(value):
 		api.asset.AssetCache()._techniques = None
 
 def afterTagsChanged(view, value):
-	view.topLevelWidget().current_page().sidebar.boxes['tags'].load()
+	view.topLevelWidget().page().sidebar.boxes['tags'].load()
 
 
 class ColumnConfig(qgrid_columns.ColumnConfig2):

@@ -91,7 +91,7 @@ class ViewContextMenu(QtGui.QMenu):
 			data['ERRLOG: first selected entity'] = (f.get('projectname'), f.get('code'),
 			                                        f.get('id'), f.get('entity_type'))
 			window = self.parent().topLevelWidget()
-			page = window.current_page()
+			page = window.page()
 			data['ERRLOG: page'] = page
 		except:
 			pass

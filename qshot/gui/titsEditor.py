@@ -102,10 +102,10 @@ def save(parent, project_id, shot_id, assets, asset_type='', auto_create=True,
 	m.Shot.commit()
 	print 'SAVE ASSETS', round(time.time()-tm, 3)
 	#after_save(shot_id, assets)
-	parent.grid.gridUpdater.injectColumn2017('assets',
-	                                         {shot_id: [x.extract() for x in SHOT.assets]},
-	                                         'titsEditor.save',
-	                                         highlight = True)
+	parent.pageGrid.gridUpdater.injectColumn2017('assets',
+	                                        {shot_id: [x.extract() for x in SHOT.assets]},
+	                                        'titsEditor.save',
+	                                        highlight = True)
 	if refreshGui:
 		parent.reloadPanels()
 	return True, created_assets
@@ -136,7 +136,7 @@ def save(parent, project_id, shot_id, assets, asset_type='', auto_create=True,
 ##		assets_on_shot = [x['code'] for x in shot.get('assets', [])]
 ##		assets_on_shot.extend(assets)
 ##		assets_on_shot = list(sorted(assets_on_shot))
-##		save(menu.parent().topLevelWidget().current_page(),
+##		save(menu.parent().topLevelWidget().page(),
 ##			project_id = shot['project_id'],
 ##			shot_id = shot['id'],
 ##			assets = assets_on_shot,
@@ -156,7 +156,7 @@ def save(parent, project_id, shot_id, assets, asset_type='', auto_create=True,
 ##		for s in shots:
 ##			s.assets = []
 ##		m.Shot.commit()
-##		menu.parent().topLevelWidget().current_page().pageGrid.reload()
+##		menu.parent().topLevelWidget().page().pageGrid.reload()
 ##
 ##
 ##
@@ -172,7 +172,7 @@ def shotPanel_paste_assets(shotPanel):
 		assets_on_shot = [x['code'] for x in shot.get('assets', [])]
 		assets_on_shot.extend(assets)
 		assets_on_shot = list(sorted(assets_on_shot))
-		save(menu.parent().topLevelWidget().current_page(),
+		save(menu.parent().topLevelWidget().page(),
 			project_id = shot['project_id'],
 			shot_id = shot['id'],
 			assets = assets_on_shot,
@@ -192,13 +192,13 @@ def shotPanel_clear_assets(shotPanel):
 		for s in shots:
 			s.assets = []
 		m.Shot.commit()
-		menu.parent().topLevelWidget().current_page().pageGrid.reload()
+		menu.parent().topLevelWidget().page().pageGrid.reload()
 
 
 
 def afterDelegateSetValue(view, tags):
 	return
-	boxes = view.topLevelWidget().current_page().sidebar.boxes
+	boxes = view.topLevelWidget().page().sidebar.boxes
 	if 'tags' not in boxes:
 		return
 	box = boxes['tags']
@@ -210,4 +210,4 @@ def afterDelegateSetValue(view, tags):
 	currentTags = sorted(set(currentTags))
 	if len(currentTags) != currentTagsLen:
 		# this won't remove tags
-		view.topLevelWidget().current_page().sidebar.boxes['tags'].load(currentTags)
+		view.topLevelWidget().page().sidebar.boxes['tags'].load(currentTags)

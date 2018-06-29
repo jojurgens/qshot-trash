@@ -65,7 +65,7 @@ class LazyWidget(__LazyWidgetBase):
 
 			msg = ('Bult lazy tab: %s in %.3f sec'
 			       % (self.child_widget.__class__.__name__, time.time()-tm))
-			self._log.important(msg)
+			self._log.debug(msg)
 
 			loggers.MAIN_TIMING['subTabs'].setdefault(self._tabName_tabLabel[0], [])
 			loggers.MAIN_TIMING['subTabs'][self._tabName_tabLabel[0]].append(time.time()-tm)

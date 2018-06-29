@@ -396,7 +396,7 @@ class Column(DictMixin):
 	             gridConfig = None,
 	             **kwargs):
 		for k in kwargs:
-			if k not in self._global_defaults and k not in ('tooltip', 'dataGetter'):
+			if k not in self._global_defaults and k not in ('tooltip', 'dataGetter', 'dataSetter', 'hasIconsHack'):
 				loggers.getLogger('qshot.asjhjdhsjhd').warn('Unknown argument to Column: %s' % k)
 		if datatype == 'image':
 			warnings.warn('deprecated column datatype: image')
@@ -607,7 +607,7 @@ class ColumnList(DictMixin):
 		return [c for c in self._columns_ if not c['hidden']]
 
 	def getHidden(self):
-		self._log.debug('')
+		self._log.nag2('')
 		return [c for c in self._columns_ if c['hidden']]
 
 	def getAll(self):
