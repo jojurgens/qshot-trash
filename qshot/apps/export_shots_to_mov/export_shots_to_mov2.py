@@ -188,6 +188,8 @@ def export_quicktime(entity_type,
                      error_callback = None,
                      playback_settings = _OPTIONS, ):
                      renderargs=None,
+                     extra_rv_args_hack = None,
+                     ):
 	#print """import qshot.apps.export_shots_to_mov
 	kwargs = locals().copy()
 	kwargs.pop('entities')
@@ -230,7 +232,7 @@ ex.export_quicktime('{etyp}', {ent_ids},
 		_get_rvio_command_AND_check_date(entity, output_dir,
 		                                 NEW, SAME, UPDATE, ACTIVITY,
 		                                 kwargs['playback_settings'],
-		                                 prpaths)
+		                                 prpaths, extra_rv_args_hack)
 
 
 	# do submit to qube
@@ -295,7 +297,8 @@ ex.export_quicktime('{etyp}', {ent_ids},
 
 def _get_rvio_command_AND_check_date(entity, output_dir,
                                      NEW, SAME, UPDATE, ACTIVITY,
-                                     playback_settings, prpaths):
+                                     playback_settings, prpaths,
+                                     extra_rv_args_hack=None):
 	# Todo: separate Rvio and date check functionality
 	version = entity['version_latest']
 
@@ -480,6 +483,28 @@ ex.main(project = '{project}',
 	                          create_new, update_changed, overwrite_unchanged,
 	                          batch, qube)
 	return result
+
+	# Quick'n dirty hack to test which machines can render DNxHR
+	##from qshot.api import find
+	##comps = find('Computer', [['comprank_group','is_not', 0]],
+    ##             order_by=[('comprank_group', 'desc')])
+	##for puter in comps:
+	##	puter = puter['code']
+	##		renderargs = {
+	##			'hosts': str(puter),
+	##			'name': 'rvio test avid codec - %s' % puter,
+	##			'groups': '',
+	##			'omitgroups': '',
+	##			'package': {'#boing': 'custom args hey bollalooba'}
+	##		}
+	##		try:
+	##			result = export_quicktime('Shot', shotrecords, output_dir,
+	##				                      create_new, update_changed, overwrite_unchanged,
+	##				                      batch, qube,
+	##				                      renderargs = renderargs,
+	##				                      extra_rv_args_hack = {'movie_name': str(puter)})
+	##		except Exception as err:
+	##			print err
 
 
 # "{'project': u'kutoppen', 'overwrite_unchanged': True, 'steps': ['comp'], 'output_dir': '', 'shots': [u'q039.0_s005.0', u'q039.0_s003.0'], 'seqs': None, 'update_changed': True, 'create_new': True}"
