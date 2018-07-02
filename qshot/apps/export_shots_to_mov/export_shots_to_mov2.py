@@ -66,6 +66,7 @@ FLUSH()
 FORMAT = 'proxy'
 QUBE = True
 BATCH = True
+SAVE_ACTIVITY = False
 
 _OPTIONS = {'audio_offset': 0,
             'format': FORMAT,
@@ -186,10 +187,8 @@ def export_quicktime(entity_type,
                      batch = BATCH,
                      qube = QUBE,
                      error_callback = None,
-                     playback_settings = _OPTIONS, ):
-                     renderargs=None,
-                     extra_rv_args_hack = None,
-                     ):
+                     playback_settings = _OPTIONS,
+                     renderargs=None):
 	#print """import qshot.apps.export_shots_to_mov
 	kwargs = locals().copy()
 	kwargs.pop('entities')
@@ -232,7 +231,7 @@ ex.export_quicktime('{etyp}', {ent_ids},
 		_get_rvio_command_AND_check_date(entity, output_dir,
 		                                 NEW, SAME, UPDATE, ACTIVITY,
 		                                 kwargs['playback_settings'],
-		                                 prpaths, extra_rv_args_hack)
+		                                 prpaths)
 
 
 	# do submit to qube
@@ -297,8 +296,7 @@ ex.export_quicktime('{etyp}', {ent_ids},
 
 def _get_rvio_command_AND_check_date(entity, output_dir,
                                      NEW, SAME, UPDATE, ACTIVITY,
-                                     playback_settings, prpaths,
-                                     extra_rv_args_hack=None):
+                                     playback_settings, prpaths):
 	# Todo: separate Rvio and date check functionality
 	version = entity['version_latest']
 
@@ -375,7 +373,6 @@ def _get_movie_path(version, entity, prpaths):
 	return outpath
 
 
-def do_submit(what, projectname, project_id, entries, batch=BATCH, qube=QUBE):
 def do_submit(what, projectname, project_id, entries, batch=BATCH, qube=QUBE, renderargs=None):
 	TEXT = []
 	PATHS = []
@@ -412,32 +409,36 @@ def do_submit(what, projectname, project_id, entries, batch=BATCH, qube=QUBE, re
 	text += '\n\n' + '\n\n'.join(TEXT)
 	print text
 	FLUSH()
+	if SAVE_ACTIVITY:
+		args = {'projectname': projectname,
+			    'what': what, 'What': what.capitalize(),
+			    'now': now,
+			    'count': len(entries),
+			    's': ['','s'][len(entries)>1],
+			    'username': qshot.LoggedInUser.name.capitalize()}
 
-	args = {'projectname': projectname, 'what': what, 'What': what.capitalize(),
-	        'now': now, 'count': len(entries), 's': ['','s'][len(entries)>1],
-	        'username': qshot.LoggedInUser.name.capitalize()}
+		code = 'quicktime_{what}-{projectname}-{now}'.format(**args)
+		name = '{What} {count} Quicktime{s} ({projectname})'.format(**args)
+		description = ('{username} submitted {count} Quicktime '
+			           '{what} job{s} on {projectname}').format(**args)
 
-	code = 'quicktime_{what}-{projectname}-{now}'.format(**args)
-	name = '{What} {count} Quicktime{s} ({projectname})'.format(**args)
-	description = ('{username} submitted {count} Quicktime '
-	               '{what} job{s} on {projectname}').format(**args)
-
-##	activity = m.Activity(code        = code,
-##                          name        = name,
-##	                      group       = 'quicktime',
-##                          text        = text,
-##                          #data        = entries,
-##		                  description = description,
-##                          project_id  = project_id,
-##                          projectname = projectname)
+		activity = m.Activity(code        = code,
+	                          name        = name,
+	                          group       = 'quicktime',
+	                          text        = text,
+	                          #data        = entries,
+	                          description = description,
+	                          project_id  = project_id,
+	                          projectname = projectname)
 
 	# SUBMIT BATCH JOB ---------------------------------------------------------
 	if batch or not qube:
-		batchfile, job = submit.submit_batch_command(what, projectname, qube, BATCH_COMMANDS)
-
-##		activity.description += ' (Qube id: %i)' % job['id']
-##	activity.add_to_session()
-##	activity.commit()
+		batchfile, job = submit.submit_batch_command(what, projectname, qube,
+		                                             BATCH_COMMANDS, renderargs)
+	if SAVE_ACTIVITY:
+		activity.description += ' (Qube id: %i)' % job['id']
+		activity.add_to_session()
+		activity.commit()
 
 def main(project, steps, seqs=None, shots=None,
          create_new=True, update_changed=True, overwrite_unchanged=False,
@@ -457,8 +458,8 @@ def main(project, steps, seqs=None, shots=None,
 	if isinstance(shots, basestring):
 		shots = [shots]
 
-	PRINT('-'*200)
-	PRINT("""import qshot.apps.export_shots_to_mov.export_shots_to_mov2 as ex
+	print('-'*200)
+	message = ("""import qshot.apps.export_shots_to_mov.export_shots_to_mov2 as ex
 ex.main(project = '{project}',
         steps = {steps},
         seqs = {seqs},
@@ -468,11 +469,19 @@ ex.main(project = '{project}',
         update_changed = {update_changed},
         overwrite_unchanged = {overwrite_unchanged},
         qube = {qube})\n""".format(**locals()))
+	print(message)
+	##for line in message.split('\n'):
+	##	_LOG.nag(line)
 
 	shotrecords = get_shots(project, steps, seqs, shots)
 	if 'animatic' in steps and project=='sabeltann':
+		puters = ['stasjon104', 'stasjon109', 'stasjon110', 'stasjon112', 'stasjon113', 'hallofframe',
+		          'rb11', 'rb13', 'rb14', 'rb16', 'rb17', 'rb19', 'rb20', 'rb22', 'rb23', 'rb25', 'rb26',
+		          'rb28', 'rws07', 'stasjon49', 'stasjon52', 'stasjon53', 'stasjon58', 'stasjon64',
+		          'stasjon68', 'stasjon70', 'stasjon71', 'stasjon73', 'stasjon75', 'stasjon76', 'stasjon79',
+		          'stasjon80', 'stasjon82', 'stasjon83', 'stasjon91', 'stasjon97', 'stasjon98', 'stasjon103']
 		renderargs = {
-		    'omithosts': 'rws01,rws02,rws04,rws05,rws06,rws07,rws08,stasjon109',
+		    'hosts': ','.join(puters),
 		    'groups': '',
 		    'omitgroups': '',
 		    'package': {'#boing': 'custom args hey bollalooba'}
@@ -481,7 +490,8 @@ ex.main(project = '{project}',
 
 	result = export_quicktime('Shot', shotrecords, output_dir,
 	                          create_new, update_changed, overwrite_unchanged,
-	                          batch, qube)
+	                          batch, qube,
+	                          renderargs = renderargs)
 	return result
 
 	# Quick'n dirty hack to test which machines can render DNxHR

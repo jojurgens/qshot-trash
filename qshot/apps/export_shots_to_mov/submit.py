@@ -2,8 +2,8 @@ import os, sys
 import datetime as dt
 import pprint
 
-sys.path.append(r'S:\pipeline\qscripts\qScripts_beta\qscripts\packages\qrender\qrender_2_3')
-sys.path.append(r'S:\pipeline\qscripts\studio\studio_1.0')
+sys.path.append(r'S:\pipeline\qscripts\qrender\qrender_2.7')
+sys.path.append(r'S:\pipeline\qscripts\studio\studio-master')
 
 import qshot
 import qshot.programs.qube._qb as qb

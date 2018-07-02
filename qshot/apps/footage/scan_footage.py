@@ -331,7 +331,7 @@ class _OutputSettingsWidget(QtGui.QGroupBox):
 ##			warn(repr(err))
 ##			self.customPath = QtGui.QLineEdit(self)
 
-		self.customPath.setEnabled(False)
+		##self.customPath.setEnabled(False)
 		vbox.addWidget(self.customPath)
 
 	def _onChecked(self, *x):
@@ -342,7 +342,7 @@ class _OutputSettingsWidget(QtGui.QGroupBox):
 			self.customPath.setEnabled(False)
 			self.customPath.setText(self.project['path_root']+'/editorial')
 		elif outType == 'dailies':
-			self.customPath.setText(self.project['path_root']+'/editorial/%s'\
+			self.customPath.setText(self.project['path_root']+'/dailies/%s'\
 			                        % dt.datetime.now().strftime('%Y-%m-%d'))
 		else:
 			self.customPath.setText('')
@@ -352,59 +352,6 @@ class _OutputSettingsWidget(QtGui.QGroupBox):
 		outType = 'editorial'
 		if self.outputDailies.isChecked():
 			outType = 'dailies'
-			self.customPath
-		elif self.outputCustom.isChecked():
-			outType = 'custom'
-		return outType
-
-
-	def path(self):
-		if self.outputType() != 'editorial':
-			return self.customPath.text()
-		return ''
-
-
-class _OutputSettingsWidget(QtGui.QGroupBox):
-	def __init__(self, parent, project):
-		super(_OutputSettingsWidget, self).__init__(parent)
-		self.project = project
-		vbox = QtGui.QVBoxLayout()
-		self.setLayout(vbox)
-		hbox = QtGui.QHBoxLayout()
-		vbox.addLayout(hbox)
-
-		lab = QtGui.QLabel("Output Folder:")
-		lab.setStyleSheet('color:rgb(188,188,188)')
-		self.outputEditorial = QtGui.QRadioButton('Editorial (default)', self)
-		self.outputEditorial.setChecked(True)
-		self.outputDailies   = QtGui.QRadioButton('Dailies', self)
-		self.outputCustom    = QtGui.QRadioButton('Custom', self)
-		hbox.addWidget(lab)
-		for x in (self.outputEditorial, self.outputDailies, self.outputCustom):
-			hbox.addWidget(x)
-			x.clicked.connect(self._onChecked)
-		hbox.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
-	                                QtGui.QSizePolicy.Minimum))
-		self.customPath = pathWidget.PathWidget(self)
-		vbox.addWidget(self.customPath)
-		self._onChecked()
-
-	def _onChecked(self, *x):
-		outType = self.outputType()
-		self.customPath.setText('')
-		self.customPath.setEnabled(True)
-		if outType == 'editorial':
-			self.customPath.setEnabled(False)
-			self.customPath.setText(self.project['path_root']+'/editorial')
-		elif outType == 'dailies':
-			self.customPath.setText(self.project['path_root']+'/dailies/%s'\
-			                        % dt.datetime.now().strftime('%Y-%m-%d'))
-
-	def outputType(self):
-		outType = 'editorial'
-		if self.outputDailies.isChecked():
-			outType = 'dailies'
-			self.customPath
 		elif self.outputCustom.isChecked():
 			outType = 'custom'
 		return outType

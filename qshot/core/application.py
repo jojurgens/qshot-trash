@@ -905,8 +905,8 @@ class Gui(object):
 	def apply_dark_scheme(self, scheme=SCHEME, plastique=True, applyPalette=True):
 		if _IS_MAYA or 'houdini' in sys.executable:
 			return
-		widget = self.window.centralWidget() \
-		    if hasattr(self.window, 'centralWidget') else self.window
+		widget = (self.window.centralWidget() \
+		          if hasattr(self.window, 'centralWidget') else self.window) or self.window
 		import qshot.qt.style
 		timing = qshot.qt.style.applyStyle(widget, scheme, applyPalette)
 		self._timing['scheme'] = timing
