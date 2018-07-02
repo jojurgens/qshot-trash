@@ -38,28 +38,30 @@ TM_IMPORT = round(time.time()-TM_IMPORT, 3)
 #import qshot.entities.config.page.config_menu as config_menu
 
 
-##class LoadManager(qshot.gui.pages.entity_page.LoadManager):
-##	def load(self, *args, **kwargs):
-##		import qshot.programs.spiceworks as sp
-##		users, machines = sp.main()
-##		data = machines.workstations()._names.values()
-##		data = machines._names.values()
-##		data = [x.__dict__ for x in data]
-##		self.page.pageGrid.LOADER._afte2rLoad(data)
+##class LoadManager(qshot.gui.pages.entity_page.LoadManager): def
+##load(self, *args, **kwargs): import qshot.programs.spiceworks as sp
+##users, machines = sp.main() data =
+##machines.workstations()._names.values() data = machines._names.values()
+##data = [x.__dict__ for x in data]
+##self.page.pageGrid.LOADER._afte2rLoad(data)
 
 
 class Page(entity_page.EntityPage):
 	page_type = 'Computer'
 	_refactor_page_constructor = True
 
-	_config_overrides = { 'pageConfig2017': {
-	        'hideSidePanelFuckYouVeryMuch': True
+	_config_overrides = {
+	    'pageConfig2017': {
+	        'hideSidePanelFuckYouVeryMuch': True,
+	        'auto_load': True,
 	    },
 	    'classes': {
 	        'GridContextMenuX': computer_menu.ViewContextMenu,
 	        'GridContextMenuX_module': computer_menu
 	    },
 	}
+	def _afterBuild(self):
+		self._initialLoad(force=True)
 
 	def reloadGridFromPage(self, caller='', *x, **xx):
 		filters = {'qube_only': self.toolBar._qubeOnly.isChecked()}
@@ -115,7 +117,6 @@ class Window(QtGui.QMainWindow):
 	def view(self):
 		return self.page.pageGrid.view3()
 
-
 	def show(self):
 		self.restoreSettings()
 		super(Window, self).show()
@@ -134,8 +135,12 @@ class Window(QtGui.QMainWindow):
 			self.restoreGeometry(qsettings.value('Window_geo'))
 			self.restoreState(qsettings.value('Window_state'), 1)
 
+class ComputerGuiApp(qshot.core.Application):
+	def page(self):
+		return self.window.page
+
 def launch():
-	appx = qshot.core.Application(id_2018=[qshot.__id2__,'QPuters'])
+	appx = ComputerGuiApp(id_2018=[qshot.__id2__,'QPuters'])
 	gui = Window()
 	gui.bootstrap(appx)
 	appx.gui.apply_dark_scheme()

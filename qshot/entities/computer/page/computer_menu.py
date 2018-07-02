@@ -19,6 +19,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.makeAction("Open SpiceWorks web page",
 		                self.openWebPage,
 		                icon = qicons.icons.publish)
+		self.addSeparator()
+		self.makeAction("Delete Computer",
+		                self.retire,
+		                icon = qicons.actions.kill)
 
 ##		self.makeAction("Execute Command",
 ##		                lambda x: __executeCommand(self),
@@ -32,6 +36,17 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		url = 'http://helpdesk:9675/inventory/groups/devices/%s' \
 		    % self.first.sourcedata['spiceworks_id']
 		self.load_url(url)
+
+	def retire(self):
+		from qshot.api import find, resolve_entities
+		names = [x['code'] for x in self.selectedEntities()]
+		computers = find('Computer', [['code','is', names]])
+		computers = resolve_entities('Computer', computers)
+		for puter in computers:
+			puter.retired = True
+		puter.commit()
+		self.signal__reload_data.emit()
+
 
 
 class Example(QtGui.QDialog):

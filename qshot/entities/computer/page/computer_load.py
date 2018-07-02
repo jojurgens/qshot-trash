@@ -98,5 +98,11 @@ def _inject_qbhost_data(computers, hosts):
 
 
 if __name__=='__main__':
+	from qshot.api import find
+	comps = find('Computer', [['comprank_group','is_not', 0],
+	                          ['manufacturer', 'is', 'Hewlett-Packard']],
+	             order_by=[('comprank_group', 'ASC')])
+	for c in comps:
+		print c['code'], int(c['comprank_group'])
 	print len(load(qube_only=False))
 	print len(load(qube_only=True))
