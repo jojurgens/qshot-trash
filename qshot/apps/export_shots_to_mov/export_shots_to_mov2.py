@@ -187,6 +187,7 @@ def export_quicktime(entity_type,
                      qube = QUBE,
                      error_callback = None,
                      playback_settings = _OPTIONS, ):
+                     renderargs=None,
 	#print """import qshot.apps.export_shots_to_mov
 	kwargs = locals().copy()
 	kwargs.pop('entities')
@@ -259,7 +260,7 @@ ex.export_quicktime('{etyp}', {ent_ids},
 		if NEW and kwargs['create_new']:
 			# QUBE SUBMIT NEW
 			do_submit('create', projectname, project_id, NEW,
-				      kwargs['batch'], kwargs['qube'])
+				      kwargs['batch'], kwargs['qube'], renderargs)
 			for x in NEW:
 				did_what.append('NEW '+x['movie'])
 
@@ -273,7 +274,7 @@ ex.export_quicktime('{etyp}', {ent_ids},
 		if SAME and kwargs['overwrite_unchanged']:
 			# QUBE SUBMIT OVERWRITE
 			do_submit('overwrite', projectname, project_id, SAME,
-				      kwargs['batch'], kwargs['qube'])
+				      kwargs['batch'], kwargs['qube'], renderargs)
 			for x in SAME:
 				did_what.append('OVERWRITE '+x['movie'])
 
@@ -372,6 +373,7 @@ def _get_movie_path(version, entity, prpaths):
 
 
 def do_submit(what, projectname, project_id, entries, batch=BATCH, qube=QUBE):
+def do_submit(what, projectname, project_id, entries, batch=BATCH, qube=QUBE, renderargs=None):
 	TEXT = []
 	PATHS = []
 	now = dt.datetime.now().strftime('%Y-%m-%d_%H.%M.%S')
@@ -465,6 +467,14 @@ ex.main(project = '{project}',
         qube = {qube})\n""".format(**locals()))
 
 	shotrecords = get_shots(project, steps, seqs, shots)
+	if 'animatic' in steps and project=='sabeltann':
+		renderargs = {
+		    'omithosts': 'rws01,rws02,rws04,rws05,rws06,rws07,rws08,stasjon109',
+		    'groups': '',
+		    'omitgroups': '',
+		    'package': {'#boing': 'custom args hey bollalooba'}
+		}
+
 
 	result = export_quicktime('Shot', shotrecords, output_dir,
 	                          create_new, update_changed, overwrite_unchanged,
