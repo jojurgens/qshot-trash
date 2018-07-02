@@ -36,14 +36,14 @@ class GridLoader(object):
 		import entity_grid
 		isinstance(grid, entity_grid.PageGrid)
 
-		self.appx = qshot.core.connect_to_app2(self, APPX, 'GridLoader', False) # make restartable?
+		self.app18 = qshot.core.connect_app2018(self, APPX, 'GridLoader', False) # make restartable?
 		self.project = project
 		self.parent = parent
 		self.pageType = pageType
 		self.DADDY = DADDY
 		self._current_filters = qshot.NO_VALUE
 		self._logHack = _Logging(self.pageType)
-		isinstance(self.appx, qshot.application.QshotApp)
+		isinstance(self.app18, qshot.application.QshotApp)
 
 	def load17(self,
 	           filters = None,
@@ -263,7 +263,7 @@ class GridLoader(object):
 		"""
 		if what=='Task':
 			#grouping, sorting = self.daddyGrid.grouping(), "parent.CONTROLLER.sorting()"
-			# seq_has_tasks = self.appx.dbconfig.get_projects_with('sequence_has_tasks', True)
+			# seq_has_tasks = self.app18.dbconfig.get_projects_with('sequence_has_tasks', True)
 			import qshot.configg.step_status_config as cnf
 			if self.project['code'] in cnf.NO_TASKS:
 				return None
@@ -330,7 +330,6 @@ class GridLoader(object):
 		# This needs to be cleaned up bigtime of course, but let's leave it as is
 		# for the time being, since it's super stable.
 		import qshot.entities.version.summary as summary
-		import qshot.api.cache as api_cache
 		import qshot.api.version as api_version
 		import qshot.reader_new as read3 # lazy import
 		parent = self.daddyGrid
@@ -396,8 +395,9 @@ class GridLoader(object):
 		if strategy != 'thumbnails':
 			for v in versions.values():
 				# Add project
-				v['project'] = api_cache.ProjectCache.get(v['project_id'])
-				v['projectname'] = v['project']['code']
+				v['project'] = self.app18.cache.projects.get(v['project_id'])
+				v['projectname'] = v['project'].code
+
 				# Add paths to the version
 				v['path_proxy'] = api_version.get_path(v, fullres=False)
 				v['path_fullres'] = api_version.get_path(v, fullres=True)

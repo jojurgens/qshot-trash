@@ -7,9 +7,9 @@ import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
 from qshot.qt import QtCore
-from qshot.loggers import register_logger, get_logname
-_LOGNAME = get_logname(__file__)
 from qshot.lib.dicts import DictMixin
+from qshot.loggers import register_logger
+_LOG = register_logger('qshot.PREFS.old')
 
 DRAGDROP_HACK_USJA_BUSJA = {}
 _marker = object
@@ -17,10 +17,6 @@ _marker = object
 class GuiConfig(object):
 	_QSETTINGS_ID = [qshot.__id2__, 'OLD_CONFIG']
 	__shared_state = {}
-	__debug = register_logger(_LOGNAME+'.Config').debug
-	#import qshot.api.cache as api_cache
-	#projects = api_cache.ProjectCache()
-	_projects = None
 
 	_defaults = {
 	    'initial_page':  CONFIG.default_page,
@@ -139,16 +135,9 @@ class GuiConfig(object):
 			warnings.warn('Saved QSettings (2) contains QVariant. Restoring to default')
 			qsettings2.clear()
 
-	@property
-	def projects(self):
-		if not self._projects:
-			import qshot.api.cache as api_cache # lazy import
-			self.__class__._projects = api_cache.ProjectCache()
-		return self._projects
-
 	def get_saved_settings(self):
 		tm = time.time()
-		self.__debug('')
+		_LOG.debug('')
 		if qshot.QT_VERSION=='PyQt4':
 			self._fixStupidSettings()
 		exe = sys.executable.lower()
@@ -202,8 +191,9 @@ class GuiConfig(object):
 
 		if isinstance(prj, dict):
 			prj = prj['code']
+
 		try:
-			settings['initial_project'] = self.projects.get(prj)
+			settings['initial_project'] = self.app18.cache.projects.get(prj)
 		except qshot.FindOneError:
 			# If spanking new db, no project exists
 			settings['initial_project'] = None
@@ -219,10 +209,10 @@ class GuiConfig(object):
 		self.savedQsettings = settings
 
 		#self.__dict__.update(settings)
-		self.__debug('Read settings in %s seconds'%round(time.time()-tm, 4))
+		_LOG.debug('Read settings in %s seconds'%round(time.time()-tm, 4))
 
 	def set_defaults(self):
-		self.__debug('')
+		_LOG.debug('')
 		def set_values(sttngs, defaults):
 			for k, v in defaults.items():
 				if k in sttngs and sttngs[k] is not None:
@@ -248,14 +238,14 @@ class GuiConfig(object):
 		self.savedQsettings.pop('playback', None)
 
 	def save(self):
-		self.__debug('')
+		_LOG.debug('')
 		tm = time.time()
 		SAVE = self.savedQsettings
 
 		if hasattr(self, '_RESTORED_DEFAULTS'):
 			# The user has just restored defaults. don't save prefs if that's the
 			# case, so we don't write the current settings over again.
-			self.__debug('Cancel settingsWrite')
+			_LOG.debug('Cancel settingsWrite')
 			qsettings = QtCore.QSettings(*self._QSETTINGS_ID)
 			qsettings.setValue('restore_defaults', True)
 			return
@@ -322,7 +312,7 @@ class GuiConfig(object):
 
 
 	def save_widgets(self, qsettings=None):
-		self.__debug('')
+		_LOG.debug('')
 		qsettings = qsettings or QtCore.QSettings(*self._QSETTINGS_ID)
 		import qshot.qt.widgets.stateful as stateful
 
@@ -388,7 +378,7 @@ class GuiConfig(object):
 
 
 	def save_grids(self, qsettings):
-		self.__debug('')
+		_LOG.debug('')
 
 		def getGrids(topWidget):
 			import qshot.qgrid2.view as qgrid_view
@@ -414,7 +404,7 @@ class GuiConfig(object):
 ##			#	print 'GuiConfig.save_grids', repr(err)
 
 	def restore(self):
-		self.__debug('')
+		_LOG.debug('')
 		settings = QtCore.QSettings(*self._QSETTINGS_ID)
 		settings.clear()
 		self._RESTORED_DEFAULTS = True
@@ -466,6 +456,7 @@ class SettingsMenu(QtGui.QMenu):
 			return {}
 
 	def setSettingsValue(self, what, value, blockSignals=False):
+		_LOG.debug("Set %s='%s'" % (what, value))
 		self.settings()[what] = value
 		if not blockSignals:
 			self.updateSettingsMenu()
@@ -498,55 +489,8 @@ class SettingsMenu(QtGui.QMenu):
 		return action
 
 	def updateSettingsMenu(self):
+		_LOG.debug('')
 		settings = self.settings()
 		for key, action in self._actions.items():
 			value = self.settings().get(key, False)
 			action.setChecked(value)
-
-
-class __DbSettings(object):
-
-	def save(self):
-		# Save color settings on a per project and per user basis, although
-		# this hasn't actually beeen implemented yet
-		data = {
-		    'user': {
-		        'project': {
-		            'step_colors': {
-		                '_default': 'Dark Muted (default)',
-		                '_schemes': ['Dark Muted (default)',
-		                             'Dark Strong'],
-		                '_default_schemes': ['Dark Muted (default)',
-		                                     'Dark Strong'],
-
-		                'schemes': {
-		                    'Dark Muted (default)': {
-		                        'default':   {'rgb': (87, 92, 117)},
-		                    }
-		                }
-		            }
-		        }
-		    }
-		}
-
-
-##		def recurseWidgets(topWidget):
-##			try:
-##				for c in topWidget.children():
-##					try:
-##						if isinstance(c, QtGui.QWidget):
-##					recurseWidgets(c)
-##			except:
-##				pass
-##		recurseWidgets(self.widget)
-
-## We must have a nested function (function inside a function).
-## The nested function must refer to a value defined in the enclosing function.
-## The enclosing function must return the nested function.
-## def a():
-## 	x = 1
-## 	def b():
-## 		print x
-## 	return b
-## func = a()
-## func()

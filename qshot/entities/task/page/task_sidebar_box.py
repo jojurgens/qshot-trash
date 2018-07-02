@@ -22,9 +22,6 @@ from qshot.entities.task.page import BOXNAMES
 from qshot.qgrid2.controller import Controller
 import qshot.entities.task.page.task_sidebar_debug as tsb_debug
 
-import qshot.api as api
-PROJECTCACHE = api.cache.ProjectCache()
-
 import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
 

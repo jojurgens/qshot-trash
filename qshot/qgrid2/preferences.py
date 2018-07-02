@@ -4,11 +4,13 @@ import qshot
 from qshot.lib import helpers as h
 from qshot.qt import QtCore, QtGui
 
+import qshot.loggers2 as lg
+_LOG = lg.register_logger('qshot.PREFS.grid')
+
 
 class GridPreferences(object):
-	_log = lambda *x: x
-
 	def __init__(self, parent):
+		_LOG.debug("Init GridPreferences for '%s'" % parent.objectName())
 		self._grid = parent
 		self.objectName = parent.objectName()+'/GridPreferences'
 		self.app18 = qshot.connect_app2018(self, parent.appGrid)
@@ -21,6 +23,7 @@ class GridPreferences(object):
 		return self.__dict__[key]
 
 	def get(self, key, default=qshot.NULL):
+		_LOG.nag2(key)
 		if key not in self.__dict__:
 			if default != qshot.NULL:
 				return default
@@ -29,6 +32,7 @@ class GridPreferences(object):
 		return self.__dict__[key]
 
 	def setDefaults(self, preserve=None):
+		_LOG.debug('')
 		if preserve:
 			preservedValues = dict((k, getattr(self, k)) for k in preserve)
 		self.columnOrder        = None
@@ -49,11 +53,13 @@ class GridPreferences(object):
 				setattr(self, k, v)
 
 	def getAll(self):
+		_LOG.debug('')
 		data = dict((k,v) for k, v in self.__dict__.items()
 		            if not k.startswith('_') and k not in ('objectName','app18','DADDY'))
 		return data
 
 	def qsettings(self):
+		_LOG.debug('')
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		qsettings.beginGroup('views:'+self._grid.objectName2018)
 		return qsettings
@@ -78,11 +84,12 @@ class GridPreferences(object):
 		settings['appliedDefaultGrouping'] = True
 
 		self.app18.preferences2018._fix_string_bools(settings)
-		self._log('Read settings in %s seconds' % round(time.time()-tm, 3))
+		_LOG.debug('Read grid settings in %s seconds' % round(time.time()-tm, 3))
 		return settings
 
 	def update(self):
 		"""Update ``self`` to match current gui state"""
+		_LOG.debug('')
 		grid = self._grid
 		if not grid:
 			# Perhaps building this page failed? Not sure if we should keep saving

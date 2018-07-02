@@ -24,6 +24,9 @@ class CachedEntity(BasicDict):
 		return "<CachedEntity (%s/%s/%s) at %s>" \
 		       % (self.entity_type, self.code, self.id, address)
 
+	def __getitem__(self, key):
+		return self.__dict__[key]
+
 def _execute(entity_type, querystr, query_name = ''):
 	return db.execute(querystr,
 	                  query_name = query_name,

@@ -102,10 +102,12 @@ def save(parent, project_id, shot_id, assets, asset_type='', auto_create=True,
 	m.Shot.commit()
 	print 'SAVE ASSETS', round(time.time()-tm, 3)
 	#after_save(shot_id, assets)
-	parent.pageGrid.gridUpdater.injectColumn2017('assets',
-	                                        {shot_id: [x.extract() for x in SHOT.assets]},
-	                                        'titsEditor.save',
-	                                        highlight = True)
+	updateArgs = dict(key = 'assets',
+	                  new_data = {shot_id: [x.extract() for x in SHOT.assets]},
+	                  caller = 'titsEditor.save',
+	                  highlight = True)
+	parent.formGrid.gridUpdater.injectColumn2017(**updateArgs)
+	parent.mainPageGrid.gridUpdater.injectColumn2017(**updateArgs)
 	if refreshGui:
 		parent.reloadPanels()
 	return True, created_assets

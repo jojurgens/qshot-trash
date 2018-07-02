@@ -63,7 +63,7 @@ class PageManager(QtGui.QWidget):
 		self._log.info('init PageManager')
 		self.DICT = self.__dict__
 
-		self.appx = qshot.core.connect_to_app2(self, APPX, 'PageManager')
+		self.app18 = qshot.core.connect_app2018(self, APPX, 'PageManager')
 		self._app_id = APPX.app_id
 		self.config_global = APPX.global_config
 
@@ -202,7 +202,7 @@ class PageManager(QtGui.QWidget):
 		if page_module.Page._refactor_page_constructor:
 			name = '%s/%s-page[%i]' %  (project['code'], entity_type, pageNumber)
 			args2 = dict(parent     = self.gui.centralwidget,
-			             APPX        = self.appx,
+			             APPX        = self.app18,
 			             project     = project,#CONFIG.default_projects['NO_PROJECT'],
 			             app_id      = self._app_id, # deprecating
 			             config_page = kwargs.get('config_page', None),
@@ -223,7 +223,7 @@ class PageManager(QtGui.QWidget):
 ##
 ##			}
 			args.update(kwargs)
-			page = page_module.Page(self.gui.centralwidget, self.appx, **args)
+			page = page_module.Page(self.gui.centralwidget, self.app18, **args)
 		self._log.debug('Built {0} page in {1:.2f}'.format(entity_type, time.time()-tm))
 		assert isinstance(page, entity_page.EntityPage)
 		return page
@@ -334,18 +334,19 @@ class PageManager(QtGui.QWidget):
 			self.stackedLayout.setCurrentWidget(page)
 			if 'python' in qshot.EXECUTABLE:
 				headerWidget.setActive(True)
-				self.window().gui._update_projectbutton({'code':'qshot_test_project'})
+				testProject = self.app18.cache.projects.get('qshot_test_project')
+				self.window().gui._update_projectbutton(testProject)
 			return page
 		elif qshot.config.debug2.PAGESET_TEST:
 			self.stackedLayout.setCurrentWidget(page.PAGESET_HACK)
 		else:
 			self.stackedLayout.setCurrentWidget(page.widget)
 
-		# darn ugly hack to fix problem with disappearing sideBar layouts
-		# no idea if we still need this
-		window = self.parent().parent()
-		window.resize(window.width()+1, window.height()+1)
-		window.resize(window.width()-1, window.height()-1)
+##		# darn ugly hack to fix problem with disappearing sideBar layouts
+##		# no idea if we still need this
+##		window = self.parent().parent()
+##		window.resize(window.width()+1, window.height()+1)
+##		window.resize(window.width()-1, window.height()-1)
 
 		if clear:
 			page.clear()
@@ -392,10 +393,10 @@ class PageManager(QtGui.QWidget):
 			### Build page
 			##import qshot.core.support as sup
 			##module = sup.find_custom_page(project, page_type)
-			##page = module.main(parent=self.widget, app=self.appx, project=project)
+			##page = module.main(parent=self.widget, app=self.app18, project=project)
 			##page.pageId = (project, page_type)
 			import qshot.gui.custom_pages as cust
-			page = cust.buildPage(self.widget, self.appx, page_type, project)
+			page = cust.buildPage(self.widget, self.app18, page_type, project)
 			page.pageId = pageId
 			self._pages2017[pageId] = page
 			self.stackedLayout.addWidget(page)

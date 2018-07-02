@@ -1,7 +1,9 @@
 __all__ = ['Preferences']
-
+import time
 import warnings
 import qshot
+import qshot.loggers2 as lg
+_LOG = lg.register_logger('qshot.PREFS.main')
 
 DEFAULTS = {
     'playback': {
@@ -33,6 +35,7 @@ DEFAULTS = {
 	                                 'layout': (2,2),
 	                             }}}
     }
+
 class Preferences(object):
 	"""Save user settings to database. Qshot mostly uses QSettings, but we will
 	be changing to saving preferences to db, so that user settings remain the
@@ -40,6 +43,7 @@ class Preferences(object):
 	def __init__(self, app, preference_defaults, save_prefs_to_db):
 		if not isinstance(app.id_2018, (list, tuple)):
 			qshot.RAISE_HELL('App has no version number - settings will not be saved')
+		_LOG.info(str(app))
 		#self._save_prefs_to_db = save_prefs_to_db
 		self._app = app # app ok
 
@@ -95,14 +99,20 @@ class Preferences(object):
 	_marker = object()
 	def get(self, key, default=_marker):
 		if key in self.__dict__:
-			return self.__dict__[key]
+			x = self.__dict__[key]
 		elif key in self.children.keys():
-			return self.children[key]
+			x = self.children[key]
 		elif key in self.sidebars.keys():
-			return self.sidebars[key]
+			x = self.sidebars[key]
 		elif default != self._marker:
-			return default
-		raise KeyError(key)
+			x = default
+		else:
+			raise KeyError(key)
+		try:
+			_LOG.nag2('get %s: %s' % (key, str(x)[:50]))
+		except UnicodeDecodeError:
+			_LOG.nag2('get %s' % key)
+		return x
 
 	def keys(self):
 		return self.__dict__.keys()
@@ -225,6 +235,7 @@ class Preferences(object):
 					self._fix_string_bools(v)
 
 	def _setupPlaybackPrefs(self):
+		_LOG.nag('')
 		this = self.__dict__
 		for k,v in DEFAULTS['playback'].items():
 			if k not in self.playPrefs:
@@ -262,6 +273,7 @@ class Preferences(object):
 
 class QtSettings(object):
 	def __init__(self, id_2018):
+		_LOG.debug('')
 		from qshot.qt.QtCore import QSettings
 		self._id_2018 = id_2018
 		self._qsettings = QSettings(*id_2018)
@@ -269,6 +281,7 @@ class QtSettings(object):
 		self._saved_settings = None
 
 	def settings(self, refresh=False, echo=False):
+		tm = time.time()
 		self._saved_settings = {}
 		#return self._saved_settings
 		if not self._saved_settings or refresh:
@@ -285,9 +298,11 @@ class QtSettings(object):
 			print self._saved_settings.keys()
 			print self._saved_settings.get('children', {}).keys()
 			print self._saved_settings.get('widgets', {}).keys()
+		_LOG.debug('Got QSettings in {:.2f} seconds'.format(time.time()-tm))
 		return self._saved_settings
 
 	def save(self, data, echo=False):
+		tm = time.time()
 		self._saved_settings.setdefault('children', {})
 		for k, v in data.items():
 			if echo:
@@ -305,6 +320,7 @@ class QtSettings(object):
 ##				self._saved_settings['children'][k] = v
 ##			except TypeError as err:
 ##				print 'Error saving children/%s: %s' % (k, repr(err))
+		_LOG.debug('Saved QSettings in {:.2f} seconds'.format(time.time()-tm))
 		self.settings()
 
 class DbSettings(object):
@@ -329,6 +345,20 @@ class DbSettings(object):
 ##
 ##		qshot.LoggedInUser.user.settings = saved_settings
 ##		qshot.LoggedInUser.user.commit()
+
+
+
+## We must have a nested function (function inside a function).
+## The nested function must refer to a value defined in the enclosing function.
+## The enclosing function must return the nested function.
+## def a():
+## 	x = 1
+## 	def b():
+## 		print x
+## 	return b
+## func = a()
+## func()
+
 
 if __name__=='__main__':
 	import time

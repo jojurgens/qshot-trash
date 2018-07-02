@@ -41,7 +41,7 @@ class ProjectMenu(QtGui.QMenu):
 		#if not QtGui.qt5:
 		self.omnibar = self._build_omnibar()
 		self.omnibar.hide()
-		wac=QtGui.QWidgetAction(self)
+		wac = QtGui.QWidgetAction(self)
 		wac.setDefaultWidget(self.omnibar)
 		self.addAction(wac)
 
@@ -52,24 +52,7 @@ class ProjectMenu(QtGui.QMenu):
 		more_projects = project_cache._get_more_projects_hack()
 		test_projects = project_cache._get_testprojects()
 
-		show_last = []
-##		for p in projects1:
-##			if p['code'] in ('knutsen',
-##			                 'amnesty_international',
-##			                 'hakkebakke',
-##			                 'solan2'):
-##				main_projects.append(p)
-##			else:
-##				more_projects.append(p)
-
-##		for p in projects2:
-##			if p['code'] in ('rulletrappen',
-##			                 'solan',
-##			                 'hakkebakke_pilot'):
-##				show_last.append(p)
-
 		self.addSeparator()
-
 		self._add_project_actions(self, main_projects,
 		                          show_first=['kutoppen','sabeltann'])
 		self.addSeparator()
@@ -86,9 +69,6 @@ class ProjectMenu(QtGui.QMenu):
 		testProjectsMenu.setTitle('Tests')
 		self.addMenu(testProjectsMenu)
 		self._add_project_actions(testProjectsMenu, test_projects)
-
-		for x in sorted(show_last, key=lambda x: x['code']):
-			self._add_project_actions(self, [x])
 
 	def setProject(self, project,  blockSignals=True):
 		LOG.debug('')
