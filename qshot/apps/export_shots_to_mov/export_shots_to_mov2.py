@@ -32,13 +32,6 @@ del(imp, startup)
 ##print(args.accumulate(args.integers))
 ##argparse
 
-
-def FLUSH():
-	sys.stdout.flush()
-def PRINT(x):
-	print(x)
-	FLUSH()
-
 import qshot
 from qshot import Path
 import qshot.api
@@ -51,6 +44,23 @@ import qshot.apps.export_movie.output_paths as outpaths
 import qshot.programs.rv.session as rvsession
 import qshot.programs.rv.rv as rv
 import submit
+
+import qshot.loggers2 as lg
+_LOG = lg.getLogger(lg.getLogName(__file__))
+lg.setLevel(1)
+lg.addSocketHandler()
+
+if qshot.USERNAME=='jo':
+	_LOG.debug('Connect to Wing')
+	qshot.wing()
+
+def FLUSH():
+	sys.stdout.flush()
+
+def PRINT(x):
+	print(x)
+	_LOG._log(lg.DEBUG, x, ())
+	sys.stdout.flush()
 FLUSH()
 
 FORMAT = 'proxy'
@@ -143,7 +153,7 @@ def get_shots(projectname, steps, seqnames=None, shotnames=None):
 
 	tm = time.time()
 	shots = api.find('Shot', filters)
-	PRINT('# Fetched %i shot%s: %s sec' % (len(shots), ['','s'][len(shots)>1],
+	PRINT('Fetched %i shot%s: %s sec' % (len(shots), ['','s'][len(shots)>1],
 	                                     round(time.time()-tm, 3)))
 
 	tm = time.time()
@@ -162,8 +172,8 @@ def get_shots(projectname, steps, seqnames=None, shotnames=None):
 				s # breakpoint
 
 
-		PRINT('# Found %i %s versions on %i shots in %s sec' % (_found, step, len(shots),
-		                                                    round(time.time()-tm, 3)))
+		PRINT('Found %i %s versions on %i shots in %s sec' % (_found, step, len(shots),
+		                                                      round(time.time()-tm, 3)))
 
 	return shots_w_versions
 
@@ -181,7 +191,7 @@ def export_quicktime(entity_type,
 	kwargs = locals().copy()
 	kwargs.pop('entities')
 
-	print ("""
+	print(u"""
 ex.export_quicktime('{etyp}', {ent_ids},
                  output_dir = '{output_dir}',
                  create_new = {create_new},

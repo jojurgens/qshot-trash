@@ -16,6 +16,9 @@ from qshot.qt import QtGui, QtCore, Qt
 GET_STDOUT = False
 import qshot.config2.color as colorconf
 
+from qshot.loggers2 import getLogger, getLogName
+_LOG = getLogger(getLogName(__file__))
+
 class ProcessWidget(QtGui.QWidget):
 	finished = QtCore.Signal()
 
@@ -28,6 +31,7 @@ class ProcessWidget(QtGui.QWidget):
 	             showReport = False,
 	             lazy=False):
 		super(ProcessWidget, self).__init__(parent)
+		_LOG.debug('')
 		self._showReport = showReport
 		self._showProgressBar = showProgressBar
 		self._executable = executable
@@ -52,6 +56,7 @@ class ProcessWidget(QtGui.QWidget):
 
 	def setCommands(self, commands):
 		# bug: Setting text when adding the commands isnt working
+		_LOG.debug('')
 		self.addLine(self.output, __file__.replace('.pyc','.py'), True)
 		self.addLine(self.output, 'Set commands:', True)
 		for c in commands:
@@ -97,7 +102,6 @@ class ProcessWidget(QtGui.QWidget):
 		self.progressBar.setMinimumSize(QtCore.QSize(200, 0))
 		self.progressBar.hide()
 
-
 		if self._showReport:
 			self.splitter = QtGui.QSplitter(self)
 			self.splitter.setOrientation(Qt.Vertical)
@@ -127,11 +131,11 @@ class ProcessWidget(QtGui.QWidget):
 		self.process.started.connect(lambda: self.runButton.setEnabled(False))
 		self.process.finished.connect(lambda: self.commandDone())
 
-
-
 	def run(self, command=None):
 		command = command or self.commands.pop(0)
+		_LOG.debug(command)
 		if not self._running:
+			_LOG.debug('Set self._running=True')
 			self._running = True
 			self.output.setPlainText('')
 			if self._showReport:
@@ -143,6 +147,7 @@ class ProcessWidget(QtGui.QWidget):
 		num = self.count-len(self.commands)
 		self.progressBar.setValue(num-1)
 		self.progressLabel.setText('Running %i of %i jobs' % (num, self.count))
+		_LOG.info('Running %i of %i jobs' % (num, self.count))
 		if isinstance(command, basestring):
 			command = [command]
 
@@ -159,7 +164,7 @@ class ProcessWidget(QtGui.QWidget):
 		# ['-y', '-ss', '0', '-t', '10', '-i',
 		#  'C:\\qvisten_pipeline\\programfiles\\video\\ffmpeg\\ffmpeg\\bin\\faen.mp3',
 		#  'C:\\qvisten_pipeline\\programfiles\\video\\ffmpeg\\ffmpeg\\bin\\faen_0000.wav' ]
-
+		_LOG.debug('Start process: %s, %s' % (self._executable, command))
 		self.process.start(self._executable, command)
 		# DID IT
 # ------------------------------------------------------------------------------
@@ -189,15 +194,17 @@ class ProcessWidget(QtGui.QWidget):
 		if html:
 			cursor.insertHtml(text)
 		else:
-			cursor.insertText(unicode(text).replace('[SCAN_VERSIONS]',''))
+			cursor.insertText(str(text).replace('[SCAN_VERSIONS]',''))
 
 		widget.ensureCursorVisible()
 
-
 	def commandDone(self):
+		_LOG.debug('Command finished')
 		if self.commands:
+			_LOG.debug('Run next command')
 			self.run(self.commands.pop(0))
 		else:
+			_LOG.debug('Wrapping up')
 			self.progressLabel.setText('Done')
 			self.progressBar.setValue(self.count)
 			self.process.finished.connect(lambda: self.runButton.setEnabled(False))

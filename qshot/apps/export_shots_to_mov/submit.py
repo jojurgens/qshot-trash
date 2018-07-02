@@ -10,6 +10,14 @@ import qshot.programs.qube._qb as qb
 from studio.render_settings import RvioBatch as RVBATCH
 from qshot import Path
 
+import qshot.loggers2 as lg
+_LOG = lg.getLogger(lg.getLogName(__file__))
+
+def PRINT(x, level=lg.DEBUG):
+	print(x)
+	_LOG._log(lg.DEBUG, x, ())
+	sys.stdout.flush()
+
 DELETE_EXISTING = """
 
 def delete_existing_files(entry):
@@ -99,6 +107,7 @@ if __name__=='__main__':
 """.replace('DELETE_EXISTING',DELETE_EXISTING)
 
 def add_timeout(args):
+	_LOG.nag('Add timeout')
 	args.update({
 		'callbacks': [{'language': 'qube',
 		               'triggers': 'timeout-work-self-*',
@@ -117,10 +126,11 @@ def submit_batch_command(what='create', projectname='', qube=True, entries=None)
 	  'version_code': u'q001.0_s001.0_shoot_SC1A_2S001',
 	  'version_id': 67498L},
 	"""
-	print("submit_batch_command('{what}', '{projectname}', qube={qube}, entries=<{num} commands>)"
+	PRINT("submit_batch_command('{what}', '{projectname}', qube={qube}, entries=<{num} commands>)"
 	      .format(num=len(entries), **locals()))
 	if not entries:
-		print 'WARNING: No jobs defined. Aborting.'
+		print('WARNING: No jobs defined. Aborting.')
+		_LOG.warn('No jobs defined. Aborting.')
 		return None, None, None
 	# backw compatibility fix
 	for entry in entries:
@@ -128,6 +138,7 @@ def submit_batch_command(what='create', projectname='', qube=True, entries=None)
 			entry['output'] = entry.pop('movie')
 
 	batchfile = Path(r'S:\pipeline\qube\qube_batch\quicktime_export.py').append_date(now=True)
+	_LOG.debug('batchfile: %s' % batchfile)
 	if qube:
 		batchfile.write(BATCH_TEMPLATE_QUBE.format(pprint.pformat(entries)))
 	else:
@@ -143,12 +154,13 @@ def submit_batch_command(what='create', projectname='', qube=True, entries=None)
 		projectname += ': '
 
 	if qube:
+		_LOG.debug('Submit job to Qube')
 		ARGS = {
 	        'name': ('%sqshot_batch_rvio (%s - %s %i versions)'\
 	                 % (projectname, qshot.LoggedInUser.name, what, len(entries))),
 		    'agenda':    qb.genchunks(1, range_str),
 		    'cpus':           [len(entries), 5][len(entries)>5],
-		    'prod_show':     projectname,
+		    #'prod_show':     projectname,
 	        'notes':         '\n'.join([x['output'] for x in entries]),
 	        'package' : {
 	            'cmdline':          str(('%s %s QB_FRAME_NUMBER extra_argument_test'
@@ -163,10 +175,11 @@ def submit_batch_command(what='create', projectname='', qube=True, entries=None)
 		RVBATCH.add_defaults(ARGS)
 
 		job = qb.submit(ARGS)[0]
-		print("# Submitted batch file to Qube: '%s'" % batchfile)
-		print 'Qube job: ', job['id']
+		PRINT("Submitted batch file to Qube: '%s'" % batchfile, lg.INFO)
+		PRINT('Qube job: %i' % job['id'])
 		return batchfile, job
 	else:
+		_LOG.debug('Only return batchfile - no Qube submit')
 		return batchfile, None
 
 
@@ -230,7 +243,7 @@ def submit_rvio_to_qube(projectname, cmd):
 	for k, v in ARGS['package'].items():
 		if isinstance(v, unicode):
 			ARGS['package'][k] = str(v)
-
+	_LOG.debug('Do submit job to Qube')
 	job = qb.submit(ARGS)[0]
 
 	return job
