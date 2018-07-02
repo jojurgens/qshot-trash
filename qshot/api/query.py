@@ -267,7 +267,27 @@ class QuerySet(object):
 
 	def order_by(self, *columns):
 		#query_debug.RAISE_DEBUG('order_by')
-		self.query = self.query.order_by(*columns)
+		cols = []
+		for c in columns:
+			if isinstance(c, (list, tuple)):
+				c = list(c)
+				assert len(c)==2
+
+				if isinstance(c[0], str):
+					col = getattr(self.table, c[0])
+				else:
+					col = c[0]
+
+				if c[1].lower().startswith('asc'):
+					col = col.asc()
+				elif c[1].lower().startswith('desc'):
+					col = col.desc()
+				else:
+					raise qshot.ArgumentError("Second value in `order_by` entry must be 'asc' or 'desc'")
+				cols.append(col)
+			else:
+				cols.append(c)
+		self.query = self.query.order_by(*cols)
 		return self
 
 	def add_expressions(self, query_name, *expressions):
