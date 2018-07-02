@@ -1,3 +1,5 @@
+# -*- coding: cp1252-*-
+
 import re
 from qshot import sdict
 import _tripletex_import_repr as tx_repr
@@ -146,13 +148,19 @@ class TripleRowClean(sdict):
 				else:
 					print '*'*80
 					print 'WARNING'
-					print (u"    Failed to parse comment entry '%s' in line %s."
-					       " The comment will be ignored.") % (x, self._row_number)
+					try:
+						msg =  (u"    Failed to parse comment entry '%s' in line %s."
+						       " The comment will be ignored.") % (x, self._row_number)
+						print(msg)
+						self._warnings.append(msg)
+					except UnicodeDecodeError:
+						msg = ("    Failed to parse comment entry in line %s, probably because certain Scandinavian letters were used. "
+						       " The comment will be ignored.") % (self._row_number)
+						print(msg)
+						self._warnings.append(msg)
 					print '   ',self[NAME], '-', self[USER], '-', self[DATE]
 					print "    User comment: '%s'" % self[COMMENT].strip()
 					entity, hours = w, None
-					self._warnings.append(u"Failed to parse comment entry '%s' in line %s"
-					                      % (x, self._row_number))
 					print '*'*80
 			else:
 				# Single entity mentioned in comment
