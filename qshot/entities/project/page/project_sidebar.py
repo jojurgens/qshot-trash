@@ -28,6 +28,7 @@ import qshot.sql.helpers as sqh
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 import qshot.loggers
+import qshot.loggers2 as loggers2
 _LOGNAME = qshot.loggers.get_logname(__file__)
 
 GRID = False
@@ -113,53 +114,40 @@ del(ICONS, FOLDER)
 class ProjectFilterBox(sidebar_box2.ListFilterBox):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('ProjectFilterBox')
 
-# Asset
+
 class SideBar(sidebar.SideBar):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Project)')
+	_log = loggers2.getLogger('SIDEBAR.SideBar')
+	def __init__(self, *args , **kwargs):
+		super(SideBar, self).__init__(*args , **kwargs)
 
 	def _addItems(self):
-		self._debug('')
-
+		self._log.debug('')
 		ADD = self.gui.accordion_widget.addItem
+		PREFS = self.sideBarSavedPrefs
+		boxes = [('status',       'Status',    130, 200, STATUS),
+		         ('project_type', 'Type',      210, 120, TYPE),
+		         ('technique',    'Technique', 120, 150, TECHNIQUE),
+		         ('year',         'Year',      100, 120, YEAR),
+		         ('location',     'Location',  140, 150, LOCATION)]
 
-		self.boxes['status'] = ProjectFilterBox(self, what = 'status',
-		                                        objectName = self._WIDGETNAMEX+'/box/status',
-		                                        values = STATUS,
-		                                        height = 130)
-		self.accordions['status'] = ADD('status', 'Status', self.boxes['status'], False)
+		for code, label, height, maxHeight, values, in boxes:
+			box = ProjectFilterBox(self, what=code,
+			                       objectName=self._WIDGETNAMEX+'/box/'+code,
+			                       values=values, height=height,
+			                       setHeightFromItemCount = True,
+			                       maximumHeight = maxHeight,
+			                       appPrefsPassToBox=PREFS.get('boxes', {}).get(code, {}))
+			accordion = ADD(code, label, box,
+			                collapsed=code in PREFS.get('box_collapsed', []))
+			self.boxes[code] = box
+			self.accordions[code] = accordion
 
-		self.boxes['project_type'] = ProjectFilterBox(self, what = 'project_type',
-		                                              objectName = self._WIDGETNAMEX+'/box/project_type',
-		                                              values = TYPE,
-		                                              height = 210)
-		self.accordions['project_type'] = ADD('project_type', 'Type', self.boxes['project_type'], False)
-
-		self.boxes['technique'] = ProjectFilterBox(self, what = 'technique',
-		                                           objectName = self._WIDGETNAMEX+'/box/technique',
-		                                           values = TECHNIQUE,
-		                                           height = 120)
-		self.accordions['technique'] = ADD('technique', 'Technique', self.boxes['technique'], False)
-
-		self.boxes['year'] = ProjectFilterBox(self, what = 'year',
-		                                      objectName = self._WIDGETNAMEX+'/box/year',
-		                                      values = YEAR,
-		                                      height = 100)
-		self.accordions['year'] = ADD('year', 'Year', self.boxes['year'], False)
-
-		self.boxes['location'] = ProjectFilterBox(self, what = 'location',
-		                                          objectName = self._WIDGETNAMEX+'/box/location',
-		                                          values = LOCATION,
-		                                          height = 140)
-		self.accordions['location'] = ADD('location', 'Location', self.boxes['location'], False)
-
-		for name in self.boxes.keys():
-			box = self.boxes[name]
-			accordion = self.accordions[name]
 			accordion.clear_selection.connect(box.listWidget.clearSelection)
 			box.signal_box_changed_2015.connect(self._emit_filters_changed)
 
-
 	def getSidebarFilters(self, caller='?'):
+		self._log.nag('')
 		filters = self.get_standard_filters(caller)
 		if filters.get('custom_search_filter', None):
 			return filters
@@ -168,7 +156,6 @@ class SideBar(sidebar.SideBar):
 			selected = [x.text() for x in box.listWidget.selectedItems()]
 			if selected:
 				filters[name] = selected
-
 		return filters
 
 statuses = ('Pitch', 'Active', 'On Hold', 'Done', 'Cleanup',
@@ -180,10 +167,7 @@ if __name__ == '__main__':
 	import qshot.gui.main_config
 
 	from qshot.core import Application
-	class AppSb2019(Application):
-		__id__ = ['foo','bar']
-		pass
-	appSb2019 = AppSb2019()
+	appSb2019 = Application(id_2018=[qshot.__id2__,'Demo/ProjectSideBar'])
 
 	config_page={'projectname': 'test',
                  'name':'sidebarDemo',
