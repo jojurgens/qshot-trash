@@ -1,6 +1,6 @@
 import qshot
 import qshot.icons2 as qicons
-QBOOT_PATH = r"S:\pipeline\qscripts\studio\studio-dev\qboot.pyw"
+QBOOT_PATH = r"S:\pipeline\qscripts\studio\studio-master\qboot.pyw"
 NUKE_BAT = r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE.bat'
 NUKE_BAT_BETA = r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE-qnuke_beta.bat'
 MAYA_LAUNCHSCRIPT_FOLDER = r"S:\pipeline\qscripts\studio\studio-master\launchers"
