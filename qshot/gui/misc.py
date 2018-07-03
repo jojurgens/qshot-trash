@@ -91,6 +91,7 @@ class ConfigMenu(QtGui.QMenu):
 
 	def qsettings(self):
 		self._log.debug('')
+		qshot.RAISE_HELL('qsettings')
 		settings = QtCore.QSettings(*self._app_id)
 
 	def get_settings(self):

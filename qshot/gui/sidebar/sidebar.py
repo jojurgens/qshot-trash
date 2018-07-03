@@ -134,6 +134,8 @@ class SideBarGui(object):
 
 	def _buildBox2018(self, boxCode, boxClass, boxTitle, boxHeight=None,
 	                  boxCollapse=False, **kwargs):
+		# Prefrences for each box are grabbed from saved sidebar settings and passed to box.
+		# This is so that we can - hopefully - apply bookmarks to individual boxes
 		DADDY, pageConfig = self.DADDY, self.config_page
 		boxPrefs = self.appPrefs_sidebarSavedSettings.get('boxes',{}).get(boxCode)
 		if not boxPrefs:
@@ -234,8 +236,7 @@ class SideBar(stateful.StatefulScrollArea):
 		self._projectname = config_page['projectname']
 		self.config_page = config_page
 		self.accordions = {}
-		self.sideBarSavedPrefs = (sideBarSavedPrefs
-		            or self.app18.preferences2018.get(self.objectName(), {}))
+		self.sideBarSavedPrefs = self.app18.preferences2018.get(self.objectName(), {})
 
 		self._BUILDING = True
 		self.buildSidebar()

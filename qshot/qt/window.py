@@ -222,6 +222,7 @@ class MainWindow(QtGui.QMainWindow):
 
 
 	def qsettings(self):
+		#qshot.RAISE_HELL('qsettings')
 		if self._app_id_refactor:
 			return QtCore.QSettings(*self._app_id_refactor)
 		else:

@@ -59,6 +59,7 @@ class GridPreferences(object):
 		return data
 
 	def qsettings(self):
+		qshot.RAISE_HELL('qsettings')
 		_LOG.debug('')
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		qsettings.beginGroup('views:'+self._grid.objectName2018)

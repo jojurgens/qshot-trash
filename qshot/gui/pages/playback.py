@@ -138,7 +138,7 @@ class PlaybackMixin(object):
 
 class PlaybackSettingsMenu(SettingsMenu):
 	def build(self):
-		settings = self.settings()
+		settings = self.app18.preferences2018.playPrefs
 		self._actions_rvpush()
 		self.addSeparator()
 

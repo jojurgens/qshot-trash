@@ -221,6 +221,7 @@ class StatusBox(sidebar_box2.ListFilterBox):
 	@qshot.swallow
 	def applyBoxSettings(self): # version.Status
 		super(StatusBox, self).applyBoxSettings()
+		qshot.RAISE_HELL('applyBoxSettings')
 		settings = self.boxSettings()
 		if 'hide_purged' in settings:
 			qth.setValue(self.hidePurgedCheckbox, settings['hide_purged'], True)

@@ -47,7 +47,8 @@ class Box2(q.QFrame):
 		self.dwidgets = {}
 		##self._boxInited = False
 		if appPrefsPassToBox is None:
-			print "qshot.RAISE_HELL('appPrefsPassToBox')"
+			if 'project/page' not in str(self):
+				print "qshot.RAISE_HELL('appPrefsPassToBox')"
 		self._appPrefsPassToBox = appPrefsPassToBox or {}
 		self.config_page = config_page
 
@@ -146,6 +147,7 @@ class Box2(q.QFrame):
 		return self.getGuiValues()
 
 	def qsettings(self, values=False):
+		qshot.RAISE_HELL('qsettings')
 		return QtCore.QSettings(*qshot.__id__)
 
 	def boxSettings(self): # rename
@@ -529,6 +531,7 @@ class ListFilterBox(Box2):
 	#@qshot.swallow
 	def applyBoxSettings(self): # ListFilterBox
 		self._log.debug('')
+		qshot.RAISE_HELL('applyBoxSettings')
 		qsettings = self.boxSettings()
 		slected = qsettings.get('selected')
 		if slected:

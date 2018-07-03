@@ -326,6 +326,7 @@ class TaskFilterBox(QtGui.QFrame):
 	def __settings(self): pass
 
 	def qsettings(self, values=False):
+		qshot.RAISE_HELL('qsettings')
 		return QtCore.QSettings(*qshot.__id__)
 
 	def boxSettings(self): # rename
