@@ -27,10 +27,8 @@ import pprint
 
 if 'nuke' in sys.executable.lower():
 	import nuke
-	import nukescripts
 else:
-	import dummy_nuke as nuke
-	import dummy_nuke as nukescripts
+	from qnuke.startup._nuke_placeholder import nuke
 
 from hacks import get_projectname, get_shotname, get_seqname
 from qshot.lib.qpath import Path

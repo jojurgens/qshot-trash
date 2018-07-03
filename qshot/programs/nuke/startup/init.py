@@ -1,13 +1,12 @@
 import os, sys, time
 
 print 'Load Qshot Python scripts from', __file__
-import _debug
+from qnuke.startup import _debug
 
 if 'nuke' in sys.executable.lower():
 	import nuke
 else:
-	nuke = _debug._DummyNuke()
-
+	from qnuke.startup._nuke_placeholder import nuke
 
 #-------------------------------------------------------------------------------
 

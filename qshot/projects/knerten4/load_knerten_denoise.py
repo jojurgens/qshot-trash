@@ -1,5 +1,4 @@
 import nuke
-from _debug import wing
 
 def log(level, message, prefix='', prnt=True, linenumber=True):
 	if linenumber:
@@ -50,7 +49,6 @@ def main(NUKE_EXECUTE_ON_STARTUP = '',
          NUKE_DISABLE_NODES = '',
          NUKE_LUT = '',
          **swallow):
-	wing()
 	# TODO: Read env vars?
 
 	# When NUKE_EXECUTE_ON_STARTUP is 'solan2_denoise' OR sm_denoise we will have loaded the

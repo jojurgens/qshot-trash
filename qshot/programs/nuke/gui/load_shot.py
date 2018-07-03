@@ -25,7 +25,7 @@ try:
 	import nuke
 except:
 	# standalone debug; import fake nuke module
-	import qshot.programs.nuke.dummy_nuke as nuke
+	import qshot.programs.nuke._qread_nuke_placeholder as nuke
 
 import qshot
 from qshot.lib.qpath import Path

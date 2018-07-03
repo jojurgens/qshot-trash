@@ -5,45 +5,31 @@ DEV = USERNAME == 'jo'
 LOG_LEVEL = 666
 
 
-def catch_errors(error_message=''):
-	"""Decorator for cathing errors. Takes an optional error message to display"""
-	def real_decorator(function):
-		def wrapper(*args, **kwargs):
-			try:
-				res = function(*args, **kwargs)
-			except Exception as e:
-				if error_message:
-					print '%s\nCAUGHT ERROR: %s\nOriginal error: %s\n%s' \
-					      % (('.'*80), error_message, repr(e), ('.'*80))
-				else:
-					print '%s\nCAUGHT ERROR: %s\n%s' % repr(e, ('.'*80))
-				if DEV:
-					# dont catch Exceptions when dev. We catch everything
-					# in the release version, to ensure that Nuke actually starts.
-					# re-raise the original exception:
-					raise type(e), e, sys.exc_info()[2]
-				return
-			return res
-		return wrapper
-	return real_decorator
-
-
-class _DummyNuke(object):
-	_addOnScriptLoad = []
-	_pluginAddPath = []
-
-	def addOnScriptLoad(self, x):
-		self._addOnScriptLoad.append(x)
-
-	def pluginAddPath(self, x):
-		self._pluginAddPath.append(x)
-
-_dummy_nuke = _DummyNuke()
-
-
-def wing():
-	import qshot.lib.debug
-	qshot.lib.debug.wing()
+##def catch_errors(error_message=''):
+##	"""Decorator for cathing errors. Takes an optional error message to display"""
+##	def real_decorator(function):
+##		def wrapper(*args, **kwargs):
+##			try:
+##				res = function(*args, **kwargs)
+##			except Exception as e:
+##				if error_message:
+##					print '%s\nCAUGHT ERROR: %s\nOriginal error: %s\n%s' \
+##					      % (('.'*80), error_message, repr(e), ('.'*80))
+##				else:
+##					print '%s\nCAUGHT ERROR: %s\n%s' % repr(e, ('.'*80))
+##				if DEV:
+##					# dont catch Exceptions when dev. We catch everything
+##					# in the release version, to ensure that Nuke actually starts.
+##					# re-raise the original exception:
+##					raise type(e), e, sys.exc_info()[2]
+##				return
+##			return res
+##		return wrapper
+##	return real_decorator
+##
+##def wing():
+##	import qshot.lib.debug
+##	qshot.lib.debug.wing()
 
 
 # deprecated stuff from init.py

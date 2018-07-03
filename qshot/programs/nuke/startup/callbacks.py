@@ -7,7 +7,7 @@ import imp
 if 'nuke' in sys.executable.lower():
 	import nuke
 else:
-	from _debug import nuke
+	from qnuke.startup._nuke_placeholder import nuke
 from qshot.lib.debug import wing
 
 LOG_LEVEL = 39

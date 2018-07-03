@@ -1,9 +1,10 @@
-import os
+import os, sys
 
-try:
+if 'nuke' in sys.executable.lower():
 	import nuke
-except:
-	import dummy_nuke as nuke
+else:
+	#from startup._debug import DUMMY_NUKE as nuke
+	from qnuke.startup._nuke_placeholder import nuke
 
 import qshot.projectpaths as prp
 from qshot import Path
