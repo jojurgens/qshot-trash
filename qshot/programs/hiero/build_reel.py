@@ -1,21 +1,19 @@
 # 2018
 """
-import init
-import qshot
+try:
+    import init
+    import qshot
+except ImportError:
+    sys.path.append(r'C:\qvisten_pipeline\qshot_testing\qshot-3')
+    import qshot
 
-print '\n'.join(sys.path)
-qshot.wing()
-import qshot.projects.solan3.solan3_build_hiero as solan
+import qshot.projects.kutoppen.kutoppen_build_hiero as kutopp
 import qshot.programs.hiero.build_reel as hbuild
-reload(solan), reload(hbuild)
+#reload(kutopp), reload(hbuild)
 
-edl = (r"G:\solan3\offline\MIF_feature\fromPremiere\EDL\2018-05-23_MIF_mainEdit_v087.01_comp_trk1.edl")
-cutlist = solan.CutList(edl, seqname='q001.0')
-""
-
-import qshot.programs.hiero.build_reel as hbuild
-reload(hbuild)
-hbuild.build_reel(cutlist)
+edl = (r"N:\kutoppen\offline\feature\EDL\kutoppen_reel2_fromPremiere_v283.edl")
+cutlist = kutopp.CutList(edl)
+hbuild.build_reel(cutlist, proxy=True)
 """
 import time
 import copy
