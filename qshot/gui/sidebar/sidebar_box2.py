@@ -414,16 +414,14 @@ class ListFilterBox(Box2):
 		self._log.debug('ListFilterBox/%s.__init__' % self.__class__.__name__)
 
 		if setHeightFromItemCount:
-			height = len(values)*16
+			height = len(values) * 17
 			if maximumHeight and height>maximumHeight:
 				height = maximumHeight
-			#self.listWidget.setMinimumHeight(len(values)*16)
-			#self.listWidget.setMaximumHeight(len(values)*16)
 		if height:
 			if height < 70:
 				height = 70
-			self.setMinimumHeight(height)
-			self.setMaximumHeight(height)
+			self.listWidget.setMinimumHeight(height)
+			self.listWidget.setMaximumHeight(height)
 
 		# Sheeet - is signal_selectionChanged connected twice?
 		## self.listWidget.signal_selectionChanged.connect(self.set_box_dirty)
