@@ -1,4 +1,13 @@
-﻿**3.0-beta37b (June 21)**
+﻿**3.0-beta37b (July 3)**
+  * Placeholder Nuke module for standalone debugging
+  * Fixed saving prefs on Project Sidebar
+  * Fixed submitting DNxHR job to Rvio
+  * Fixed the Computer page
+  * Set height on listWidget, not box
+  * Save sidebar prefs with the rest, not separately
+  * Pass desc/asc to QuerySet.order_by
+
+**3.0-beta37b (June 21)**
   * Show text on HtmlBoxDelegate when no thumbnail (display placeholder)
   * Restore pixmap threading on startup (don't use saved prefs)
   * Fixed grouping when switching grid/box view

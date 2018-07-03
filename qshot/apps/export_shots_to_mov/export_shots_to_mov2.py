@@ -475,11 +475,13 @@ ex.main(project = '{project}',
 
 	shotrecords = get_shots(project, steps, seqs, shots)
 	if 'animatic' in steps and project=='sabeltann':
-		puters = ['stasjon104', 'stasjon109', 'stasjon110', 'stasjon112', 'stasjon113', 'hallofframe',
-		          'rb11', 'rb13', 'rb14', 'rb16', 'rb17', 'rb19', 'rb20', 'rb22', 'rb23', 'rb25', 'rb26',
-		          'rb28', 'rws07', 'stasjon49', 'stasjon52', 'stasjon53', 'stasjon58', 'stasjon64',
-		          'stasjon68', 'stasjon70', 'stasjon71', 'stasjon73', 'stasjon75', 'stasjon76', 'stasjon79',
-		          'stasjon80', 'stasjon82', 'stasjon83', 'stasjon91', 'stasjon97', 'stasjon98', 'stasjon103']
+		puters = ['hallofframe', 'rb11', 'rb13', 'rb14', 'rb16', 'rb17', 'rb19', 'rb20', 'rb22', 'rb23', 'rb25', 'rb26', 'rb28',
+		          'rws02', 'rws04', 'rws07', 'sm01', 'stasjon100', 'stasjon102', 'stasjon103', 'stasjon104', 'stasjon106',
+		          'stasjon109', 'stasjon110', 'stasjon112', 'stasjon113', 'stasjon49', 'stasjon52', 'stasjon53', 'stasjon58',
+		          'stasjon64', 'stasjon68', 'stasjon70', 'stasjon71', 'stasjon73', 'stasjon75', 'stasjon76', 'stasjon77',
+		          'stasjon79', 'stasjon80', 'stasjon82', 'stasjon83', 'stasjon85', 'stasjon88', 'stasjon89', 'stasjon91',
+		          'stasjon92', 'stasjon94', 'stasjon96', 'stasjon97', 'stasjon98']
+
 		renderargs = {
 		    'hosts': ','.join(puters),
 		    'groups': '',
