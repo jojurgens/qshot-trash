@@ -36,6 +36,7 @@ DEFAULTS = {
 	                             }}}
     }
 
+SEPARATE_SIDEBARS = False
 class Preferences(object):
 	"""Save user settings to database. Qshot mostly uses QSettings, but we will
 	be changing to saving preferences to db, so that user settings remain the
@@ -50,7 +51,8 @@ class Preferences(object):
 		# The following are set when reading prefs - but we set them here to help
 		# with code completion in Wing/PyCharm
 		self.children = {}
-		self.sidebars = {}
+		if SEPARATE_SIDEBARS:
+			self.sidebars = {}
 		self.widgets = {}
 		self.playPrefs = {}
 		self.app = {}
@@ -102,7 +104,7 @@ class Preferences(object):
 			x = self.__dict__[key]
 		elif key in self.children.keys():
 			x = self.children[key]
-		elif key in self.sidebars.keys():
+		elif SEPARATE_SIDEBARS and key in self.sidebars.keys():
 			x = self.sidebars[key]
 		elif default != self._marker:
 			x = default
@@ -111,6 +113,7 @@ class Preferences(object):
 		try:
 			_LOG.nag2('get %s: %s' % (key, str(x)[:50]))
 		except UnicodeDecodeError:
+			qshot.RAISE_HELL('log UnicodeDecodeError')
 			_LOG.nag2('get %s' % key)
 		return x
 
@@ -131,6 +134,8 @@ class Preferences(object):
 		children = {}
 		for item in self._app.registry.connected_list:
 			if any([hasattr(item, x) for x in ('getPreferences',
+			                                   'getPreferences_grid',
+			                                   'appPrefs_sidebarGetState',
 			                                   'currentState',
 			                                   'thisFuckingPrefsSavingRefactor')]):
 				name = self._validate_widget(item)
@@ -140,6 +145,12 @@ class Preferences(object):
 					if name in ('qshot_eventlog3',):
 						continue
 					self._log.RAISE('Duplicate objectName: %s' % name)
+				elif hasattr(item, 'appPrefs_sidebarGetState'):
+					if SEPARATE_SIDEBARS:
+						continue
+					prefs = item.appPrefs_sidebarGetState()
+				elif hasattr(item, 'getPreferences_grid'):
+					prefs = item.getPreferences_grid()
 				elif hasattr(item, 'getPreferences'):
 					prefs = item.getPreferences()
 				else:
@@ -154,11 +165,16 @@ class Preferences(object):
 			data['children'].update(children)
 			self.children.update(children)
 
+		if self._stateful_widgets:
+			qshot.RAISE_HELL('_stateful_widgets')
 		for name, widget in self._stateful_widgets.items():
 			self.widgets[name] = widget.statefulSettings()
 
-		builtSidebars = self.save_sidebars()
-		data['sidebars'].update(builtSidebars)
+		if SEPARATE_SIDEBARS:
+			builtSidebars = self.save_sidebars()
+			data['sidebars'].update(builtSidebars)
+		else:
+			data.pop('sidebars',None)
 		# Parts of the prefs are still in the old GuiConfig system, so call save
 		# on that as well. The actual data will be written by this class.
 		if hasattr(self._app, 'global_config'):
