@@ -557,7 +557,7 @@ class ToolBar(QtGui.QToolBar):
 
 	def _setup_buttons(self):
 		self.buttons = {}
-		self.buttons2 = {'Asset': {}, 'Sequence':{}, 'Shot':{}, 'Take': {}}
+		self.buttons2 = {'Asset': {}, 'Sequence':{}, 'Shot':{}, 'Take': {}, 'Render': {}}
 		self.addWidget(QtGui.QLabel('   '))
 
 		action = ex.create_action(self, text='TISSEFANT')
@@ -578,10 +578,11 @@ class ToolBar(QtGui.QToolBar):
 		for entity_type, category in (('Asset',self._get_buttons__asset()),
 				                      ('Sequence', self._get_buttons__sequence()),
 				                      ('Shot', self._get_buttons__shot()),
+				                      ('Render', self._get_buttons__render()),
 				                      ('Take', self._get_buttons__take())):
 			#for entity_type, category in [('Shot', self._get_buttons__shot())]:
 
-			if not X:
+			if entity_type=='Asset':
 				self.dev_checkBox = QtGui.QCheckBox('dev')
 				self.dev_checkBox.entity_type = 'Asset'
 				self.dev_checkBox.clicked[bool].connect(
@@ -648,6 +649,11 @@ class ToolBar(QtGui.QToolBar):
 						   ('Audio','audio'))
 		return names_codes
 
+	def _get_buttons__render(self):
+		names_codes = (('SourceFile','sourcefile'),
+	                   ('Ass','ass'),
+	                   ('Output','output'))
+		return names_codes
 	def _get_buttons__take(self):
 		names_codes = (('.dgn',  'scene_dir'),
 	                   ('Tests', 'test_dir'),
