@@ -129,10 +129,14 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addMenu(self.settingsMenu)
 		self.addSeparator()
 
-		if 'qshot-dev' in __file__:
-			psMenu = QtGui.QMenu(self)
-			psMenu.setTitle('Photoshop Beta')
-			self.makeAction('Fuck You', callback=actions.edit_in_photoshop(self.selectedEntities()))
+		#if 'qshot-dev' in __file__:
+		#	psMenu = QtGui.QMenu(self)
+		#	psMenu.setTitle('Photoshop Beta')
+		#	callback = lambda: actions.edit_in_photoshop(self.selectedEntities()[0], self)
+		if qshot.USERNAME in ('jo','carl'):
+			self.makeAction('Edit in Photoshop (beta)',
+				            callback=self.editInPhotoshop,
+				            icon=qicons.apps.photoshop.QIcon)
 
 		if CONFIG.debug['show_menu_labels']:
 			self.makeAction('m-45789')
@@ -198,6 +202,11 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		import qshot.entities.assetfile.page.gallery_viewer as gallery_viewer
 		gallery_viewer.showFloaters(self.APP.window, entities)
 		self.signal__reload_data.emit()
+
+	def editInPhotoshop(self):
+		import qshot.apps.ps_edit.actions as ps
+		ps.edit_in_photoshop(self.selectedEntities()[0], self)
+
 
 
 class TaskStatusMenu(QtGui.QMenu):
