@@ -479,7 +479,7 @@ class _ThumbnailMenu(QtGui.QMenu):
 	def __init__(self, parent):
 		super(_ThumbnailMenu, self).__init__(parent)
 		from qshot import Path
-		self._nag('')
+		self._log.nag('')
 
 		qth.makeAction(self, 'Annotate Image',
 		               lambda *x: parent.show_scribble_window(),

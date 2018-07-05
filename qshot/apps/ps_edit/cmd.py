@@ -3,6 +3,7 @@ import sys
 import json
 import pprint
 HERE = os.path.dirname(__file__)
+
 if __name__=='__main__':
 	for f in (HERE+'/1_args.txt', HERE+'/2_json.txt', HERE+'/3_error.txt'):
 		if os.path.exists(f):
@@ -20,3 +21,10 @@ if __name__=='__main__':
 	except Exception as err:
 		with open(HERE+'/3_error.txt', 'w') as f:
 			f.write(repr(err))
+
+	import create_ps_note
+	create_ps_note.main(gallery_item = int(data['galleryId']),
+	                    psdfile = data['rawPath'].replace('/s/pipeline/', 'S:/pipeline/'),
+	                    pngfile = data['proxyPath'].replace('/s/pipeline/', 'S:/pipeline/'),
+	                    note_subject = data['noteContent'],
+	                    note_content = data['noteContent'])

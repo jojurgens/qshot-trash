@@ -700,7 +700,6 @@ class NoteGuiApp(NoteApplication):
 
 		return app
 
-
 	def __attachments(self): pass
 
 
@@ -711,7 +710,7 @@ class Attachments(object):
 		self.app = app
 		isinstance(app, NoteApplication)
 
-	def attach_image(self, path):
+	def attach_image(self, imagefile):
 		self._log.info(path)
 		#reload(note_scratch); note_scratch.attach_image(self, path)
 		from qshot import Path
@@ -737,7 +736,8 @@ class Attachments(object):
 		note = self.app.find_one(note_id)
 
 		attachment = note.attachment or []
-		if attachment: # if note has existing attachments, add this one to the list
+		if attachment:
+			# If note has existing attachments, add this one to the list
 			if isinstance(attachment, basestring):
 				attachment = eval(attachment)
 
@@ -789,12 +789,12 @@ class Attachments(object):
 				                           self.app.context.current_note['id'],
 				                           attached[0]['thumbnail_source'],
 				                           annotated = True)
-		path = tpaths['cache']
-		path.parent.mkdir()
-		scribbleWindow.scribbleArea.saveImage(path, 'png')
+		imagefile = tpaths['cache']
+		imagefile.parent.mkdir()
+		scribbleWindow.scribbleArea.saveImage(imagefile, 'png')
 
 		import qshot.thumbnail_party as thumbnail_party
-		thumb = thumbnail_party.create_note_thumbnail(note, path)
+		thumb = thumbnail_party.create_note_thumbnail(note, imagefile)
 		thumb['annotated'] = True
 
 		attachment.append(thumb)
