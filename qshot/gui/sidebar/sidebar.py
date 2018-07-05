@@ -214,10 +214,8 @@ class SideBar(stateful.StatefulScrollArea):
 	_log = loggers2.getLogger('SIDEBAR.SideBar')
 
 	def __init__(self, parent, objectName2018='', config_page=None,
-	             SEARCH_FIELD_UGLY_HACK = None, APPX=None, sideBarSavedPrefs=None):
+	             SEARCH_FIELD_UGLY_HACK = None, APPX=None):
 		self.DICT = self.__dict__
-		if sideBarSavedPrefs:
-			self._log.RAISE('sideBarSavedPrefs')
 
 		# HACK $$af213: The search lineEdit and button are built by
 		# page_layout.SideBarWidget, but then they're connected to the sidebar by

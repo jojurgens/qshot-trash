@@ -57,10 +57,7 @@ class Box2(q.QFrame):
 			self.setMaximumHeight(height)
 
 		self.buildBox()
-		try:
-			self.appPrefs_boxApplyState()
-		except Exception as err:
-			self._log.exception(err)
+		self.appPrefs_boxApplyState()
 		self._log.nag("Box2.__init__ DONE (%s)" % objectName2018)
 
 	def buildBox(self):
@@ -343,9 +340,9 @@ class ComboFilterBox(Box2):
 		combo.currentIndexChanged.connect(lambda *x: self.onChanged())
 		return combo
 
-
-	#@qshot.swallow
+	@qshot.catch_errors
 	def appPrefs_boxApplyState(self, settings=None, blockSignals=True, caller=''):  # ComboFilterBox
+		# fixme: settings argument redundant?
 		assert isinstance(settings, (type(None), dict))
 		assert isinstance(blockSignals, bool)
 		assert isinstance(caller, basestring)
@@ -384,6 +381,7 @@ class ListFilterBox(Box2):
 	             show_count = False,
 	             objectName = '',
 	             setHeightFromItemCount = True,
+	             setHeightFromItemCount_heightFactorDamnit = 16,
 	             maximumHeight = None,
 	             appPrefsPassToBox = None,
 	             **swallow):

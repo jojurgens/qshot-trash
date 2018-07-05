@@ -38,15 +38,21 @@ DEFAULTS = {
 
 SEPARATE_SIDEBARS = False
 class Preferences(object):
-	"""Save user settings to database. Qshot mostly uses QSettings, but we will
+	"""
+	Save user settings to database. Qshot mostly uses QSettings, but we will
 	be changing to saving preferences to db, so that user settings remain the
-	same on all machines"""
+	same on all machines.
+
+	Note that *parts* of the settings are saved by the old main_config.GuiConfig
+	class. As usual, this class here comes from a refactor that wasn't finished.
+	"""
 	def __init__(self, app, preference_defaults, save_prefs_to_db):
 		if not isinstance(app.id_2018, (list, tuple)):
 			qshot.RAISE_HELL('App has no version number - settings will not be saved')
 		_LOG.info(str(app))
 		#self._save_prefs_to_db = save_prefs_to_db
 		self._app = app # app ok
+		self._cleared_settings = False
 
 		# The following are set when reading prefs - but we set them here to help
 		# with code completion in Wing/PyCharm
@@ -58,7 +64,7 @@ class Preferences(object):
 		self.app = {}
 
 		if save_prefs_to_db:
-			self._settings = DbSetting(self._app.id_2018)
+			self._settings = DbSettings(self._app.id_2018)
 		else:
 			self._settings = QtSettings(self._app.id_2018)
 		for k, v in self._settings.settings().items():
@@ -71,6 +77,7 @@ class Preferences(object):
 				this[k] = v
 
 		self._setupPlaybackPrefs()
+
 
 ##		name, version = self._id_2018 = id_2018
 ##
@@ -126,7 +133,9 @@ class Preferences(object):
 	def __setitem__(self, key, value):
 		self.__dict__[key] = value
 
-	def save(self, echo=False):
+	def save_preferences(self, echo=False):
+		if self._cleared_settings:
+			return
 		current_settings = self._settings.settings()
 		data = self.__dict__.copy()
 		[data.pop(k) for k in data.keys() if k.startswith('_')]
@@ -142,10 +151,12 @@ class Preferences(object):
 
 				if name in children:
 					# stuff we dont care about
-					if name in ('qshot_eventlog3',):
-						continue
+					#if name in ('qshot_eventlog3',):
+					#	continue
 					self._log.RAISE('Duplicate objectName: %s' % name)
-				elif hasattr(item, 'appPrefs_sidebarGetState'):
+				# The save preference methods are named differently, to make
+				# them easier to locate when searching for usages.
+				if hasattr(item, 'appPrefs_sidebarGetState'):
 					if SEPARATE_SIDEBARS:
 						continue
 					prefs = item.appPrefs_sidebarGetState()
@@ -175,15 +186,23 @@ class Preferences(object):
 			data['sidebars'].update(builtSidebars)
 		else:
 			data.pop('sidebars',None)
+
 		# Parts of the prefs are still in the old GuiConfig system, so call save
 		# on that as well. The actual data will be written by this class.
 		if hasattr(self._app, 'global_config'):
 			self._app.global_config.save()
-		data = data.copy()
-		#for k in data.keys():
-		#	if k.startswith('_') or k.startswith('OVERRIDE'):
-		#		data.pop(k)
+
 		self._settings.save(data, echo=echo)
+
+	def clear_preferences(self):
+		_LOG.debug('Restore defaults')
+		self._settings.clear_preferences()
+		self._cleared_settings = True
+
+		# CLear ugly old settings as well
+		_QSETTINGS_ID = [qshot.__id2__, 'OLD_CONFIG']
+		settings = QtCore.QSettings(*_QSETTINGS_ID)
+		settings.clear()
 
 	def _validate_widget(self, item):
 		if not hasattr(item, 'objectName'):
@@ -285,8 +304,6 @@ class Preferences(object):
 ##				app.preferences2018.save()
 ####	print 'SAVED USER PREFS {0:.2f}'.format(time.time()-tm)
 
-
-
 class QtSettings(object):
 	def __init__(self, id_2018):
 		_LOG.debug('')
@@ -338,6 +355,12 @@ class QtSettings(object):
 ##				print 'Error saving children/%s: %s' % (k, repr(err))
 		_LOG.debug('Saved QSettings in {:.2f} seconds'.format(time.time()-tm))
 		self.settings()
+
+	def clear_preferences(self):
+		_LOG.debug('')
+		self._qsettings.clear()
+		#self._saved_settings.clear()
+
 
 class DbSettings(object):
 	def __init__(self, id_2018):

@@ -580,17 +580,8 @@ class QshotWindow(qtwindow.MainWindow):
 		'''Overrides ``qshot.qt.window.MainWindow.settingsWrite()``.
 		QSettings are handled by ``GuiConfig``'''
 		self._log.debug('')
-		self.appx.save_preferences(echo=echo)
+		self.appx.preferences2018.save_preferences(echo=echo)
 		self.config_global.save()
-
-	@qshot.catch_errors
-	def restore_settings(self):
-		self._log.debug('')
-		self.config_global.restore()
-		QtGui.QMessageBox.information(self.gui.centralwidget,
-		                              'Restored defaults',
-		                              'Restart Qshot to see changes',
-		                              QtGui.QMessageBox.Ok)
 
 	@qshot.catch_errors
 	def restoreWindowSettings(self):
