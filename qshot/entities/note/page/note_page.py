@@ -3,9 +3,9 @@ import time
 import pprint
 import warnings
 from qshot.qt import QtGui, QtCore, Qt
-import qshot.gui.pages.entity_page
+import qshot.gui.pages.entity_page as entity_page
 import qshot.gui.pages.entity_page_gui as entity_page_gui
-import qshot.gui.pages.playback
+import qshot.gui.pages.playback as playback
 from qshot.loggers import get_logname, register_logger
 import qshot.entities.note.page.note_menu as note_menu
 import qshot.entities.note.page.note_toolbar as note_toolbar
@@ -25,6 +25,35 @@ _LOGNAME = get_logname(__file__)
 			print 'RULLEBAR', round(time.time()-tm, 3)
 """
 # 3.0
+
+
+class NoteLoadManager(entity_page.LoadManager):
+	def gigaLoad(self, filters=None, clear=True, force=False, inject=None,
+	             caller='', injectRows2018=False, **swallow):
+		#self._log.info(str(len(rows))+' rows')
+		import qshot.entities.note.page.note_page_scratch as scratch
+		result = scratch.find_notes(filters=filters, add_project=True)
+		if result:
+			#self.PAGEDADDY.noteGrid.LOADER.fillGrid(result, caller='NooNONONONON.load')
+			self.PAGEDADDY.pageGrid.LOADER.fillGrid(result, caller='NotePage.load')
+		else:
+			self.PAGEDADDY.pageGrid.clear()
+
+		if 'qshot-dev' in __file__\
+		   and (not filters
+		        or (not filters['text_search'] and not filters['link_code'])):
+			# Do extra query using old find notes function, to assert that results are the same
+			import qshot.entities.note.page.note_page_scratch_old as scratch_old
+			if not filters:
+				filters = scratch.DEFAULT_FILTERS
+			result_old = scratch_old.find_notes_old(None, filters, add_project=True)
+			if len(result) == len(result_old):
+				assert sorted([x['id'] for x in result]) == sorted([x['id'] for x in result_old])
+			else:
+				print('Old new note query mismatch: %i/%i' % (len(result), len(result_old)))
+				result_old = scratch_old.find_notes_old(None, filters, add_project=True)
+
+
 class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 
 	#@qshot.catch_errors
@@ -129,9 +158,9 @@ class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 
 
 
-class Page(qshot.gui.pages.entity_page.EntityPage,
-           qshot.gui.pages.playback.PlaybackMixin):
+class Page(entity_page.EntityPage, playback.PlaybackMixin):
 	page_type = 'Note'
+	_loadManagerClass = NoteLoadManager
 	_refactor_page_constructor = True
 
 	_config_overrides = {
@@ -192,29 +221,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 ##		                                       'toolbar': str(self.toolBar)})
 ##		print('RULLEBAR', round(time.time()-tm, 3))
 
-	def reloadGridFromPage(self, *args, **kwargs):
-		self.load(*args, **kwargs)
-
-	def load(self, *args, **kwargs):
-		self._log.info(str(len(rows))+' rows')
-		import qshot.entities.note.page.note_page_scratch as scratch
-		result = scratch.find_notes(filters=kwargs.get('filters'), add_project=True)
-		if result:
-			widget.noteGrid.LOADER.fillGrid(result, caller='NooNONONONON.load')
-			self.pageGrid._afterLoad(result, caller='NotePage.load')
-		else:
-			self.pageGrid.clear()
-
-		if 'qshot-dev' in __file__\
-		   and ('filters' not in kwargs
-		        or (not kwargs['filters']['text_search'] and not kwargs['filters']['link_code'])):
-			# Do extra query using old find notes function, to assert that results are the same
-			import qshot.entities.note.page.note_page_scratch_old as scratch_old
-			result_old = scratch_old.find_notes_old(None, add_project=True, *args, **kwargs)
-			if len(result) == len(result_old):
-				assert sorted([x['id'] for x in result]) == sorted([x['id'] for x in result_old])
-			else:
-				print('Old new note query mismatch: %i/%i' % (len(result), len(result_old)))
+##	def reloadGridFromPage(self, *args, **kwargs):
+##		self.load(*args, **kwargs)
 
 	def _after_grid_selection_changed(self, view, rows):
 		self._log.debug('')(str(len(rows))+' rows')
@@ -223,7 +231,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		else:
 			self.note_widget.noteGrid.load_notes([])
 
-
 	def _on_show_contextmenu(self, menu):
 		super(Page, self)._on_show_contextmenu(menu)
 		menu.signal_note_closed.connect(
@@ -231,13 +238,11 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		menu.signal_note_opened.connect(
 		    lambda *x: self._onNoteOpenClose('opened', *x))
 
-
 	def _onNoteOpenClose(self, what, ids, caller):
 		self.pageGrid.gridUpdater.injectColumn2017('closed',
 												   dict((x, what=='closed') for x in ids),
-		                                       'NotePage._onNoteOpenClose',
+		                                           'NotePage._onNoteOpenClose',
 												   highlight=True)
-
 
 	def _build_note_panel(self):
 		'''Extends ``EntityPage._build_note_panel``. Hides the grid that is
