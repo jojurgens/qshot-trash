@@ -41,10 +41,10 @@ Attachments.save_annotated_image
 
 qshot.wing()
 
-def attach_image(note, path, error_callback=None, photoshop_annotated=False, metadata=None):
+def attach_image(note, filepath, error_callback=None, photoshop_annotated=False, metadata=None):
 	note = resolve('Note', note)
-	##self._log.info(path)
-	#reload(note_scratch); note_scratch.attach_image(self, path)
+	##self._log.info(filepath)
+	#reload(note_scratch); note_scratch.attach_image(self, filepath)
 	import qshot.thumbnail_party as thumbnail_party # lazy import
 	##gui = self.app.window
     ##
@@ -59,7 +59,7 @@ def attach_image(note, path, error_callback=None, photoshop_annotated=False, met
 	##note_id = self.app.context.current_note['id']
 
 	##import qshot.qt.widgets.dialogs as qt_dialogs
-	##if not qt_dialogs.filepath_unicode_check(gui, path):
+	##if not qt_dialogs.filepath_unicode_check(gui, filepath):
 	##	return
 
 	##self.app.setBusyCursor()
@@ -73,8 +73,8 @@ def attach_image(note, path, error_callback=None, photoshop_annotated=False, met
 
 	for i, attach in enumerate(attachment):
 		if Path(attach[0]['thumbnail_origin']).exists():
-			if Path(path).same(attach[0]['thumbnail_origin']):
-				msg = ('Image already added: %s' % path)
+			if Path(filepath).same(attach[0]['thumbnail_origin']):
+				msg = ('Image already added: %s' % filepath)
 				if error_callback:
 					error_callback(msg)
 					return
@@ -84,7 +84,7 @@ def attach_image(note, path, error_callback=None, photoshop_annotated=False, met
 	# So far, the actual attachment data is simply the thumbnail dict.
 	# This needs to be changed in order to support video files, Rv sessions
 	# and other file types
-	entry = thumbnail_party.create_note_thumbnail(note, path)
+	entry = thumbnail_party.create_note_thumbnail(note, filepath)
 	if metadata:
 		entry['data'] = metadata
 
@@ -132,7 +132,7 @@ def save_annotated_image(note, attachment, imagepath, photoshop_annotated=False)
 		imagepath = tpaths['cache']
 		# Fixme: when calling from gui, make scribble save to a tempdir, then copy the file
 		##imagepath.parent.mkdir()
-		##scribbleWindow.scribbleArea.saveImage(path, 'png')
+		##scribbleWindow.scribbleArea.saveImage(filepath, 'png')
 
 	import qshot.thumbnail_party as thumbnail_party
 	thumb = thumbnail_party.create_note_thumbnail(note, imagepath)
@@ -151,6 +151,7 @@ def save_annotated_image(note, attachment, imagepath, photoshop_annotated=False)
 	##self.app.setArrowCursor()
 
 def main(gallery_item, psdfile, pngfile, note_subject, note_content, project=None):
+	qshot.wing()
 	def error_callback(text):
 		print text
 	if project is None:
@@ -161,6 +162,7 @@ def main(gallery_item, psdfile, pngfile, note_subject, note_content, project=Non
 	                   auto_create_tasks = True,
 	                   project = project,
 	                   subject = note_subject,
+	                   content = note_content,
 	                   type = 'todo')
 
 	note, attachment = attach_image(note, pngfile,
@@ -175,28 +177,28 @@ def main(gallery_item, psdfile, pngfile, note_subject, note_content, project=Non
 	                     photoshop_annotated=True)
 
 
-##if __name__=='__main__':
-##	def error_callback(text):
-##		print text
-##		21505
-##
-##	import datetime as dt
-##	note = create_note(**{'assetfiles': 21506,
-##	                      'author': u'Jo',
-##	                      'auto_create_tasks': True,
-##	                      'commit': True,
-##	                      'project': {'id': 1185, 'type': 'Project'},
-##	                      'subject': str(dt.datetime.now()),
-##	                      'type': 'todo'})
-##
-##	note, attachment = attach_image(note, r"H:\My Drive\pix\2018\2-116.jpg",
-##	                                error_callback=error_callback,
-##	                                photoshop_annotated=True)
-##
-##	save_annotated_image(note, attachment,
-##	                     r"C:\Users\jo\Desktop\edit.png",
-##	                     photoshop_annotated=True)
-##	note
+if __name__=='__main__':
+	def error_callback(text):
+		print text
+		21505
+
+	import datetime as dt
+	note = create_note(**{'assetfiles': 21523,
+	                      'author': u'Jo',
+	                      'auto_create_tasks': True,
+	                      'commit': True,
+	                      'project': {'id': 1185, 'type': 'Project'},
+	                      'subject': str(dt.datetime.now()),
+	                      'type': 'todo'})
+
+	note, attachment = attach_image(note, r"H:\My Drive\pix\2018\2-116.jpg",
+	                                error_callback=error_callback,
+	                                photoshop_annotated=True)
+
+	save_annotated_image(note, attachment,
+	                     r"C:\Users\jo\Desktop\edit.png",
+	                     photoshop_annotated=True)
+	note
 
 
 

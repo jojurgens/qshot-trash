@@ -6,7 +6,6 @@ def edit_in_photoshop(entity, widget=None):
 		raise Exception('file not exists')
 	copydir = Path(path.parent, 'photoshop').append_date(now=True)
 	path = path.copy_to(copydir)
-	copydir.startfile()
 
 	import win32com.client
 	psApp = win32com.client.Dispatch("Photoshop.Application")

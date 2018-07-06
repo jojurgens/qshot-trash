@@ -26,5 +26,5 @@ if __name__=='__main__':
 	create_ps_note.main(gallery_item = int(data['galleryId']),
 	                    psdfile = data['rawPath'].replace('/s/pipeline/', 'S:/pipeline/'),
 	                    pngfile = data['proxyPath'].replace('/s/pipeline/', 'S:/pipeline/'),
-	                    note_subject = data['noteContent'],
+	                    note_subject = data['noteTitle'],
 	                    note_content = data['noteContent'])
