@@ -176,7 +176,10 @@ def find_notes(filters=None, columns=COLUMNS, scoped_session=False,
 			query += '\tAND (Note.closed = 0 OR Note.closed IS NULL)\n'
 
 		if filters['active_projects']:
-			query += "\tAND Project_1.status = 'active'\n"
+			if user=='Jo':
+				query += "\tAND (Project_1.status = 'active' OR Project_1.id IN (98,943))\n"
+			else:
+				query += "\tAND Project_1.status = 'active'\n"
 
 	if qshot.LOCATION == 'animando':
 		query += "\tAND Project_1.tag_str = 'animando'\n"

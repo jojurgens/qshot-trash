@@ -49,6 +49,7 @@ class NoteLoadManager(entity_page.LoadManager):
 			result_old = scratch_old.find_notes_old(None, filters, add_project=True)
 			if len(result) == len(result_old):
 				assert sorted([x['id'] for x in result]) == sorted([x['id'] for x in result_old])
+				print('Old new note match: %i/%i' % (len(result), len(result_old)))
 			else:
 				print('Old new note query mismatch: %i/%i' % (len(result), len(result_old)))
 				result_old = scratch_old.find_notes_old(None, filters, add_project=True)

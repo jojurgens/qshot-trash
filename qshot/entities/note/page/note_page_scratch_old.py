@@ -99,14 +99,14 @@ def find_notes_old(widget, filters=None, columns=COLUMNS, scoped_session=False,
 	if not filters['tasks']:
 		query_select += 'FROM Note\n'
 	else:
-		query_select += 'FROM `Task`\n'
-		query_select += 'INNER JOIN `x_Note_Task` AS `x_Note_Task_1` ON `Task`.id = `x_Note_Task_1`.`Task_id`\n'
-		query_select += 'INNER JOIN `Note` ON `Note`.id = `x_Note_Task_1`.`Note_id`\n'
+		query_select += 'FROM Task\n'
+		query_select += 'INNER JOIN x_Note_Task AS x_Note_Task_1 ON Task.id = x_Note_Task_1.Task_id\n'
+		query_select += 'INNER JOIN Note ON Note.id = x_Note_Task_1.Note_id\n'
 
-	query_select += 'LEFT OUTER JOIN `Reply` AS `Reply_1` ON `Note`.id = `Reply_1`.note_id\n'
+	query_select += 'LEFT OUTER JOIN Reply AS Reply_1 ON Note.id = Reply_1.note_id\n'
 
 	if filters['active_projects'] or qshot.LOCATION=='animando':
-		query_select += 'LEFT OUTER JOIN `Project` AS `Project_1` ON `Project_1`.id = `Note`.project_id\n'
+		query_select += 'LEFT OUTER JOIN Project AS Project_1 ON Project_1.id = Note.project_id\n'
 
 
 	if id_search:
@@ -130,13 +130,13 @@ def find_notes_old(widget, filters=None, columns=COLUMNS, scoped_session=False,
 			query += equals_or_like('Note.author', filters['author'])
 
 		elif filters['tasks']:
-			query += "\tAND `task`.usernames='%s' AND Task.status NOT IN ('fin','omt','wtg')\n" % user
+			query += "\tAND Task.usernames='%s' AND Task.status NOT IN ('fin','omt','wtg')\n" % user
 
 		if filters['link_code']:
 			query += equals_or_like('Note.link_code', filters['link_code'])
 
 		if filters['subject']:
-			query += "\tAND (`note`.subject LIKE '%{0}%' OR `note`.content LIKE '%{0}%')\n".format(filters['subject'])
+			query += "\tAND (Note.subject LIKE '%{0}%' OR Note.content LIKE '%{0}%')\n".format(filters['subject'])
 
 		if filters['step']:
 			query += equals_or_like('Note.step', filters['step'])
@@ -150,15 +150,18 @@ def find_notes_old(widget, filters=None, columns=COLUMNS, scoped_session=False,
 				query += 'AND Note.project_id=%i\n' % filters['project']['id']
 
 		if filters['type'] == 'info':
-			query += "\tAND `note`.type IN ('info','comment')\n"
+			query += "\tAND Note.type IN ('info','comment')\n"
 		elif filters['type'] not in ('', 'all', None):
-			query += "\tAND `note`.type='%s'\n" % filters['type']
+			query += "\tAND Note.type='%s'\n" % filters['type']
 
 		if not filters['closed']:
 			query += '\tAND (Note.closed = 0 OR Note.closed IS NULL)\n'
 
 		if filters['active_projects']:
-			query += "\tAND Project_1.status = 'active'\n"
+			if user=='Jo':
+				query += "\tAND (Project_1.status = 'active' OR Project_1.id IN (98,943))\n"
+			else:
+				query += "\tAND Project_1.status = 'active'\n"
 
 	if qshot.LOCATION == 'animando':
 		query += "\tAND Project_1.tag_str = 'animando'\n"
@@ -193,7 +196,8 @@ def find_notes_old(widget, filters=None, columns=COLUMNS, scoped_session=False,
 			rec[k.replace('Note_','')] = rec.pop(k)
 		rec['entity_type'] = 'Note'
 	# --------------------------------------------------------------------------
-	if qshot.LoggedInUser._USERNAME.lower() in ('jo','carl')\
+	if qshot.LoggedInUser._USERNAME.lower() in ('kristian.w', 'carl', 'wangen',
+	                                            'kristian.wangen')\
 	   and filters['tasks']:
 		result = _editorial_query_hack(columns, filters, widget, scoped_session, result)
 	# --------------------------------------------------------------------------
@@ -226,7 +230,7 @@ LEFT OUTER JOIN `Reply` AS `Reply_1` ON `Note`.id = `Reply_1`.note_id
 {join_project}
 WHERE Note.step='editorial' {project_filter} {closed}
 GROUP BY Note.id""".format(**args)
-	extra_result = _do_query(widget, custom_query, scoped_session)
+	extra_result = sqh.execute(custom_query, scoped_session=scoped_session)
 	result_ids = [x['id'] for x in result]
 	for extra in extra_result:
 		if extra['id'] not in result_ids:
