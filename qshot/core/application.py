@@ -487,13 +487,7 @@ class Application(object):
 		"""Data validator. Must be implemented in child class"""
 		return True
 
-
-	def __settings(): pass
-
-	def save_preferences(self, echo=False):
-		self.preferences2018.save(echo=echo)
-
-	def saveSettings(self, window=False): # note branch
+	def __saveSettings(self, window=False): # note branch
 		warnings.warn('QSettings')
 		return
 		from qshot.qt import QtCore
@@ -515,8 +509,7 @@ class Application(object):
 		except:
 			print('Application.saveSettings failed')
 
-
-	def restoreSettings(self): # note branch
+	def __restoreSettings(self): # note branch
 		warnings.warn('QSettings')
 		from qshot.qt import QtCore
 		qsettings = QtCore.QSettings(*self.__id__)
@@ -574,7 +567,7 @@ class Gui(object):
 	def save_on_close(self, enable):
 		# consider using QApplication.aboutToQuit
 		def widgetCloseEvent(app, event):
-			app.save_preferences()
+			app.preferences2018.save_preferences()
 		if enable:
 			self.window.closeEvent = lambda ev: widgetCloseEvent(self.app, ev)
 		else:

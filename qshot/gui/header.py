@@ -437,7 +437,7 @@ QMenu::indicator {
 		LOG.nag('')
 		menu = misc.ConfigMenu(self._parent, self.appx)
 		menu.signal_command.connect(self.signal_command)
-		menu.signal_restore_defaults.connect(self._parent.restore_settings)
+		menu.signal_restore_defaults.connect(self.appx.preferences2018.clear_preferences)
 		menu.signal_save_settings.connect(self._parent.config_global.save)
 
 		menu.show_database_connections.connect(

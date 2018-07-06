@@ -200,7 +200,6 @@ class ConfigMenu(QtGui.QMenu):
 		               icon=qicons.view.calendar,
 		               enabled=False)
 
-
 		self.addMenu(schedule)
 		self.addMenu(history)
 		self.add_debug_menu()
@@ -234,7 +233,6 @@ class ConfigMenu(QtGui.QMenu):
 				    qicons.actions.undo_grey_16)
 		self.addSeparator()
 
-		#self.add_theme_menu()
 		qth.makeAction(self, 'About QShot',
 	                lambda *x: self.show_about_qshot.emit(),
 	                qicons.film.clapper_blue)
@@ -245,6 +243,10 @@ class ConfigMenu(QtGui.QMenu):
 	def _emit_restore_defaults(self):
 		self._log.debug('')
 		self.signal_restore_defaults.emit()
+		QtGui.QMessageBox.information(self.appx.window,
+		                              'Restored defaults',
+		                              'Restart Qshot to see changes',
+		                              QtGui.QMessageBox.Ok)
 
 	def _emit_save_settings(self):
 		self._log.debug('')

@@ -242,11 +242,12 @@ class GuiConfig(object):
 		tm = time.time()
 		SAVE = self.savedQsettings
 
-		if hasattr(self, '_RESTORED_DEFAULTS'):
-			# The user has just restored defaults. don't save prefs if that's the
-			# case, so we don't write the current settings over again.
+		if self.app18.preferences2018._cleared_settings:
+			# The user has just restored defaults, so don't write the current
+			# settings over again.
 			_LOG.debug('Cancel settingsWrite')
 			qsettings = QtCore.QSettings(*self._QSETTINGS_ID)
+			qsettings.clear()
 			qsettings.setValue('restore_defaults', True)
 			return
 
@@ -309,7 +310,6 @@ class GuiConfig(object):
 		# sidebars are saved differently, on a per box basis, on Shot, Version pages
 		# Fix this another day, man
 		qsettings.setValue('pages', page_settings)
-
 
 	def save_widgets(self, qsettings=None):
 		_LOG.debug('')
@@ -402,12 +402,6 @@ class GuiConfig(object):
 ##			grid.savedSettings.saveGridSettings()
 ##			#except Exception as err:
 ##			#	print 'GuiConfig.save_grids', repr(err)
-
-	def restore(self):
-		_LOG.debug('')
-		settings = QtCore.QSettings(*self._QSETTINGS_ID)
-		settings.clear()
-		self._RESTORED_DEFAULTS = True
 
 	def _deleteOutdatedSettings(self, qsettings, settings):
 		from fnmatch import fnmatch
