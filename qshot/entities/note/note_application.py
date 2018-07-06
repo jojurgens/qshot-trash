@@ -710,9 +710,8 @@ class Attachments(object):
 		self.app = app
 		isinstance(app, NoteApplication)
 
-	def attach_image(self, imagefile):
-		self._log.info(path)
-		#reload(note_scratch); note_scratch.attach_image(self, path)
+	def attach_image(self, filepath):
+		self._log.info(filepath)
 		from qshot import Path
 		import qshot.thumbnail_party as thumbnail_party # lazy import
 		gui = self.app.window
@@ -728,7 +727,7 @@ class Attachments(object):
 		note_id = self.app.context.current_note['id']
 
 		import qshot.qt.widgets.dialogs as qt_dialogs
-		if not qt_dialogs.filepath_unicode_check(gui, path):
+		if not qt_dialogs.filepath_unicode_check(gui, filepath):
 			return
 
 		self.app.setBusyCursor()
@@ -743,13 +742,13 @@ class Attachments(object):
 
 		for i, attach in enumerate(attachment):
 			if Path(attach[0]['thumbnail_origin']).exists():
-				if Path(path).same(attach[0]['thumbnail_origin']):
-					print('Image already added:',path)
+				if Path(filepath).same(attach[0]['thumbnail_origin']):
+					print('Image already added:',filepath)
 
 		# So far, the actual attachment data is simply the thumbnail dict.
 		# This needs to be changed in order to support video files, Rv sessions
 		# and other file types
-		entry = thumbnail_party.create_note_thumbnail(note, path)
+		entry = thumbnail_party.create_note_thumbnail(note, filepath)
 
 		attachment.append([entry])
 		note.attachment = unicode(attachment)
@@ -758,7 +757,6 @@ class Attachments(object):
 		#self._form.signal_request_reload.emit(note_id)
 		self.app.force_reload_damnit()
 		self.app.setArrowCursor()
-
 
 	def save_annotated_image(self, scribbleWindow, attachment):
 		self._log.debug('')
@@ -807,7 +805,6 @@ class Attachments(object):
 		#self.signal_request_reload.emit(note_id)
 		self.app.setArrowCursor()
 
-
 	def delete_attachment(self, attachment):
 		self._log.info('')
 		import qshot.api.note as api_note
@@ -819,7 +816,6 @@ class Attachments(object):
 
 		self.app.setArrowCursor()
 
-
 	def revert_annotations(self, attachment):
 		self._log.info('')
 		import qshot.api.note as api_note
@@ -830,7 +826,6 @@ class Attachments(object):
 		self.app.refresh_context()
 
 		self.app.setArrowCursor()
-
 
 	def paste_image(self, silent=True):
 		mimedata = QtGui.QApplication.clipboard().mimeData()
@@ -850,7 +845,6 @@ class Attachments(object):
 		for path in imagepaths:
 			self.attach_image(path)
 		self.app.setArrowCursor()
-
 
 	def screengrab(self, *x):
 		self._log.debug('')

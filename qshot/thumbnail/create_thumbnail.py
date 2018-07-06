@@ -216,16 +216,10 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 		thumbnail_data[x] = dict((k.replace(x+'_',''),v)\
 			                     for k, v in thumbnail_data.items() \
 			                     if k.startswith(x+'_'))
-
-
-
 	if callback:
 		callback([ENTITY.ID, 'thumbnail', str(thumbnail_data)],
 		         (ENTITY.ID, 'path_thumbnail_source', thumb_tpl),
 		         (ENTITY.ID, 'path_thumbnail', source))
-
-	import pprint
-	PRINT(pprint.pformat(thumbnail_data))
 	return thumbnail_data
 
 

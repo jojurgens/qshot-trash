@@ -49,7 +49,7 @@ def identify(img, errors='strict'):
 	aspect = float(width) / float(height)
 	aspect_str = '%s.%s' % (str(aspect).split('.')[0],
 	                          str(aspect).split('.')[1][:3])
-	shitfuck = {
+	data = {
 	    'format':     result[0].lower(),
 	    'dimensions': result[1],
 	    'width':      width,
@@ -59,7 +59,7 @@ def identify(img, errors='strict'):
 	    'depth':      result[3],
 	    'filesize':   result[5]
 	}
-	return shitfuck
+	return data
 
 
 def convert(source, dest, define='', resize=None, flagstring='',  prnt=False,
