@@ -704,8 +704,8 @@ class Attachments(object):
 		self.appx = app
 		isinstance(app, NoteApplication)
 
-	def attach_image(self, path):
-		self._log.info(path)
+	def attach_image(self, filepath):
+		self._log.info(filepath)
 		from qshot import Path
 		import qshot.thumbnail_party as thumbnail_party # lazy import
 		gui = self.appx.window
@@ -721,7 +721,7 @@ class Attachments(object):
 		note_id = self.appx.context.current_note['id']
 
 		import qshot.qt.widgets.dialogs as qt_dialogs
-		if not qt_dialogs.filepath_unicode_check(gui, path):
+		if not qt_dialogs.filepath_unicode_check(gui, filepath):
 			return
 
 		self.appx.gui.setBusyCursor()
@@ -729,19 +729,20 @@ class Attachments(object):
 		note = self.appx.find_one(note_id)
 
 		attachment = note.attachment or []
-		if attachment: # if note has existing attachments, add this one to the list
+		if attachment:
+			# If note has existing attachments, add this one to the list
 			if isinstance(attachment, basestring):
 				attachment = eval(attachment)
 
 		for i, attach in enumerate(attachment):
 			if Path(attach[0]['thumbnail_origin']).exists():
-				if Path(path).same(attach[0]['thumbnail_origin']):
-					print('Image already added:',path)
+				if Path(filepath).same(attach[0]['thumbnail_origin']):
+					print('Image already added:', filepath)
 
 		# So far, the actual attachment data is simply the thumbnail dict.
 		# This needs to be changed in order to support video files, Rv sessions
 		# and other file types
-		entry = thumbnail_party.create_note_thumbnail(note, path)
+		entry = thumbnail_party.create_note_thumbnail(note, filepath)
 
 		attachment.append([entry])
 		note.attachment = unicode(attachment)
@@ -749,7 +750,6 @@ class Attachments(object):
 
 		self.appx.force_reload_damnit()
 		self.appx.gui.setArrowCursor()
-
 
 	def save_annotated_image(self, scribbleWindow, attachment):
 		self._log.debug('')
@@ -780,12 +780,12 @@ class Attachments(object):
 				                           self.appx.context.current_note['id'],
 				                           attached[0]['thumbnail_source'],
 				                           annotated = True)
-		path = tpaths['cache']
-		path.parent.mkdir()
-		scribbleWindow.scribbleArea.saveImage(path, 'png')
+		imagefile = tpaths['cache']
+		imagefile.parent.mkdir()
+		scribbleWindow.scribbleArea.saveImage(imagefile, 'png')
 
 		import qshot.thumbnail_party as thumbnail_party
-		thumb = thumbnail_party.create_note_thumbnail(note, path)
+		thumb = thumbnail_party.create_note_thumbnail(note, imagefile)
 		thumb['annotated'] = True
 
 		attachment.append(thumb)

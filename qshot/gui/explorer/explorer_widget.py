@@ -557,7 +557,6 @@ class ToolBar(QtGui.QToolBar):
 			self.parent().set_shitfucker(entity_type, what, data=None,
 						                 change_shot=False, caller='ToolBar')
 
-		X = False
 		self.buttonGroup= QtGui.QActionGroup(self)
 
 		for entity_type, category in (('Asset',self._get_buttons__asset()),
@@ -567,7 +566,7 @@ class ToolBar(QtGui.QToolBar):
 				                      ('Take', self._get_buttons__take())):
 			#for entity_type, category in [('Shot', self._get_buttons__shot())]:
 
-			if not X:
+			if entity_type=='Asset':
 				self.dev_checkBox = QtGui.QCheckBox('dev')
 				self.dev_checkBox.entity_type = 'Asset'
 				self.dev_checkBox.clicked[bool].connect(

@@ -478,7 +478,7 @@ class _ThumbnailMenu(QtGui.QMenu):
 	def __init__(self, parent):
 		super(_ThumbnailMenu, self).__init__(parent)
 		from qshot import Path
-		self._nag('')
+		self._log.nag('')
 
 		qth.makeAction(self, 'Annotate Image',
 		               lambda *x: parent.show_scribble_window(),
@@ -1098,8 +1098,10 @@ class LinkedVersionButton(QtGui.QPushButton):
 		rect = self._shotNameRect(x, y, w, h)
 		vis = self.visibleRegion().rects()[0]
 		metrics = QtGui.QFontMetrics(self._painting['shotNameFont'])
-		elided  = metrics.elidedText(self._version['code']+ ' (%s)'%self._version['entity_type'],
-		                             Qt.ElideLeft, vis.width())
+		title =  (self._version['code'] + ' (%s)'
+		          %  ('Gallery' if self._version['entity_type']=='Assetfile'
+		              else self._version['entity_type']))
+		elided  = metrics.elidedText(title, Qt.ElideLeft, vis.width())
 
 		painter.drawText(rect,  Qt.AlignLeft | Qt.AlignTop, elided)
 
@@ -1112,10 +1114,10 @@ class LinkedVersionButton(QtGui.QPushButton):
 		painter.setPen(self._painting['infoPen'])
 		x,y,w,ht = self._versionInfoRectNumbers(thumbnailWidth)
 		if self._version['entity_type']=='Version':
-			prefix = 'Piss '
+			prefix = 'Rendered '
 			date = self._version['newest']
 		else:
-			prefix = 'Fuck modified '
+			prefix = 'Modified '
 			date = self._version['file_modified']
 
 		painter.drawText(x, y, w, ht,
@@ -1126,12 +1128,12 @@ class LinkedVersionButton(QtGui.QPushButton):
 				         Qt.AlignLeft | Qt.AlignTop,
 				         '(%s)' % h.time_ago(date))
 
-		if self._version['entity_type']=='Version':
+		if self._version['length']:
 			frames = ('1 frame' if self._version['length'] ==1 \
 		          else '%i frames' % self._version['length'])
 			painter.drawText(x, y+36, w, ht,
-				             Qt.AlignLeft | Qt.AlignTop,
-				             frames)
+		                     Qt.AlignLeft | Qt.AlignTop,
+		                     frames)
 
 	def _shotNameRect(self, x, y, w, h):
 		cnf = self.config

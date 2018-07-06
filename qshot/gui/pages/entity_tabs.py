@@ -1,6 +1,17 @@
 # -*- coding: utf-8 -*-
 raise Exception('This module is dead. DEAD, I say. Use qshot.gui.pages.tabs!')
 
+
+
+"""
+		if page_type in ('Project', 'Asset', 'Sequence', 'Shot', 'Task', 'Take',
+		                 'Assetfile', 'Movie', 'Version', 'Render'):
+			if page_type=='Render':
+				import qshot.entities.render.page.render_explorer_panel as ex
+				self.tabs['Explore'] = ex.RenderExplorerPanel(self, self.config_page)
+			else:
+				self.tabs['Explore'] = ExploreTab(self, self.config_page)#, app_id, config_global)
+"""
 import os, time
 import warnings
 import qshot

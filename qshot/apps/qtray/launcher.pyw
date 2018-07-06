@@ -548,7 +548,7 @@ class MayaLaunchMenu(QtGui.QMenu):
 
 		qth.makeAction(self, 'QBoot...',
 		               lambda: os.startfile(cnf.QBOOT_PATH),
-		               qicons.Icon(r"S:\pipeline\qscripts\studio\studio-dev\studio\qboot\ui\if_command_prompt_98682.png"))
+		               qicons.Icon(r"S:\pipeline\qscripts\studio\studio-master\studio\qboot\ui\if_command_prompt_98682.png"))
 
 		qth.makeAction(self, 'Open LaunchScript Folder...',
 		               lambda: os.startfile(cnf.MAYA_LAUNCHSCRIPT_FOLDER),

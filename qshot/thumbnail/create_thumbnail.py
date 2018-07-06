@@ -443,6 +443,7 @@ def copy_source_image(projectname, entity_type, entity_id, source, thumbpaths=No
 	source_exists = source!= '.' and source.exists()
 
 	if source_exists and not source_backup.exists():
+		tm = time.time()
 		try:
 			source.copy(source_backup)
 			_LOG.debug('Copied source file in {0:.2f} to {1}'.

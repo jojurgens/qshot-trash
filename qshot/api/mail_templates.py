@@ -79,7 +79,7 @@ NOTE_TEMPLATE = u"""
 
 """
 
-PREVIOUS_REPLY = """
+PREVIOUS_REPLY = u"""
 <br>
                     <!--<div style="color: rgb(110,110,110)">Previous reply:</div><br>-->
 <div style="padding-top:1px">
