@@ -15,7 +15,7 @@ import qshot._shameful_hacks as shame
 import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 import qshot.entities.note as note_init
-import qshot.entities.note.note_widgets as note_widgets
+import qshot.entities.note.widgets as note_widgets
 import qshot.entities.note.widgets.attachments as attachment_widgets
 import qshot.entities.note.note_scratch as note_scratch
 import qshot.gui.widgets as entity_widgets

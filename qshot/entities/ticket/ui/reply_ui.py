@@ -122,7 +122,7 @@ class Ui_Form(object):
 "b\n"
 "c", None, utf8))
 
-from qshot.entities.note.note_widgets import PlainTextEdit
+from qshot.entities.note.widgets import PlainTextEdit
 
 if __name__ == "__main__":
 	import sys

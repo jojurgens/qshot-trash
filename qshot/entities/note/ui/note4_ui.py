@@ -945,7 +945,7 @@ class Ui_Form(object):
 		self.combo_state.setItemText(5, _translate("Form", "add_reply", None))
 		self.xx_label_dirty.setText(_translate("Form", "dirty", None))
 
-from qshot.entities.note.note_widgets import (StepStatusTypeButtons, NoteStepCombo)
+from qshot.entities.note.widgets import (StepStatusTypeButtons, NoteStepCombo)
 from qshot.entities.note.widgets.crap import _NoteScrollArea, _NoteWidget, _NoteButton, _NoteRadioButton, _NoteLabel
 from qshot.entities.note.widgets.text import NoteSubjectLineEdit, AutoSizeTextEdit
 from qshot.entities.note.widgets.attachments import DroppableFrame

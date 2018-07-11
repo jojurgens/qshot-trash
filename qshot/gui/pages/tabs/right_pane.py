@@ -294,7 +294,7 @@ def SidebarRightTabs(*args, **kwargs):
 	return SidebarRightTabs(*args, **kwargs)
 
 
-import qshot.entities.note.note_widgets as note_widgets
+import qshot.entities.note.widgets as note_widgets
 
 class TitleWidget(QtGui.QWidget):
 	#_log = register_logger(_LOGNAME+'.EllideLabel')

@@ -1,7 +1,7 @@
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
 import qshot.entities.user.find as user_find
-import qshot.entities.note.note_widgets_scratch as widget_scratch
+import qshot.entities.note.widgets_scratch as widget_scratch
 
 import qshot.config as CONFIG
 

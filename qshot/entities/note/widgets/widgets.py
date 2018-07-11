@@ -1,5 +1,4 @@
 from __future__ import print_function
-__all__ = ['ButtonMenu', 'DroppableFrame', 'ClosedNotesCheckBox', '_NoteScrollArea _NoteWidget']
 
 import qshot
 import qshot.qt

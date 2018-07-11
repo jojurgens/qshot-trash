@@ -12,7 +12,7 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.config as CONFIG
 import qshot.entities.note.note_edit as note_edit
 import qshot.entities.note.__init__ as note_init
-import qshot.entities.note.note_widgets as note_widgets
+import qshot.entities.note.widgets as note_widgets
 import qshot.gui.pages.entity_grid as grid
 import qshot.entities.note.note_sidepanel__refactor as fuckfactor
 
@@ -580,7 +580,7 @@ class NoteGrid(grid.Grid):
 				data = v.underCursor['data']._rowSourceData
 
 				#import qshot.qt
-				#import qshot.entities.note.note_widgets as note_widgets
+				#import qshot.entities.note.widgets as note_widgets
 				#if self.menu_step and not qshot.qt.isdeleted(self.menu_step):
 				#	self.menu_step.deleteLater()
 				#self.menu_step = note_widgets.ButtonMenu(self.menuParent, what='step', button=None,

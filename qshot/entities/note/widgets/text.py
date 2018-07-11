@@ -1,7 +1,6 @@
 import qshot
 from qshot import icons2 as qicons
 from qshot.entities import note as note_init
-from qshot.entities.note.note_widgets import show_popup_message
 from qshot.loggers import register_logger
 from qshot.qt import Qt, QtGui, QtCore
 from qshot.qt.widgets import auto_resizing_text_edit as auto_resizing_text_edit
@@ -126,6 +125,7 @@ class NoteSubjectLineEdit(QtGui.QLineEdit, _Mixin_EditWidget):
 			   and self._noteLengthWarning.isVisible():
 				return
 			else:
+				from widgets import show_popup_message
 				pop = show_popup_message(noteWidget, 'subject_length_warning',
 					                     ("%i: Subject line shouldn't be more than %i "
 					                      "characters") % (self.i, note_init.SUBJECT_MAX_LENGTH),

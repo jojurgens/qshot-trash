@@ -6,7 +6,6 @@ from PyQt4.QtGui import QColor
 import qshot
 from qshot import loggers, icons2 as qicons
 from qshot.configg.gui import look
-from qshot.entities.note.note_widgets import _LOGNAME
 from qshot.lib import helpers as h
 import qshot.qt as qt
 from qshot.qt import qthelpers, QtGui, QtCore, Qt
