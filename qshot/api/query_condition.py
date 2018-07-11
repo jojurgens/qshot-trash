@@ -79,7 +79,7 @@ class SingleCondition(object):
 			return "<SingleCondition `%s` %s %s>" \
 			       % (self.column, self.operator, self.value)
 
-def do_condition(E, condition):
+def do_condition(E, condition, cond_joins):
 	"""
 	``condition`` can either be a complete CONDITION group: ::
 
@@ -93,24 +93,54 @@ def do_condition(E, condition):
 
 	The latter only occurs when this function is called recursively by itself.
 	"""
-	COND = []
 	clean_cond = _cleanup_condition(condition, False)
-
 	if isinstance(condition, dict):
 		condition.pop('hello', None)
-	#print '-----', condition
 
 	if isinstance(condition, dict):
 		"""If dict, this is a complete ENTRY -
 		eg {'operator': 'and', 'conditions':[...]}. Call this function recursively
 		to go through all child conditions"""
 		if condition['conditions'] is None:
+			qshot.RAISE_HELL('condition is None')
 			return None
 
 		more_conditions = []
 		for cond in condition['conditions']:
+			if 'join_path' in cond:
+				# Oh man, this is gonna be hard 2018-07-10
+				join_column_name   = cond['join_path'].split('.')[1]
+				join_column_schema = SCHEMA[E.__tablename__][join_column_name]
+				join_column        = getattr(E, join_column_name)
+				# We should be able to figure out what the table on the other side
+				# is using the schema, but that isn't implemented satisfactoraliy yet.
+				# So just use Shotgun style column names for now - we should support that anyway
+				#
+				# Current schema:
+				#   {'column_info': None,
+				#    'default': None,
+				#    'length': None,
+				#    'name': 'assets',
+				#    'nullable': False,
+				#    'relationship': {'_primaryjoin': None,
+				#   				  'back_populates': 'shots',
+				#   				  'backref': None,
+				#   				  'primaryjoin': [['Shot', 'id'],
+				#   				                  ['x_Shot_Asset', 'Shot_id']],
+				#   				  'primaryjoin_str': 'Shot.id>x_Shot_Asset.Shot_id',
+				#   				  'secondary': 'x_Shot_Asset',
+				#   				  'uselist': True},
+				#    'relationship_type': 'm2m',
+				#    'type': 'RelationshipProperty'}
+				other_table = m.TABLES[cond['join_path'].split('.')[2]]
+				join_conditions = do_condition(other_table, cond, cond_joins=None)
+				more_conditions.append(join_conditions)
+
+				# The join will be added to query upstairs
+				cond_joins.append(getattr(E, join_column_name))
+
 			# Recurse each entry, but skip hacky `custom_search` conditions
-			if isinstance(cond, dict) and cond.get('custom_search'):
+			elif isinstance(cond, dict) and cond.get('custom_search'):
 				custom_search = do_custom_search(E, cond)
 				more_conditions.append(custom_search)
 			else:
@@ -124,9 +154,9 @@ def do_condition(E, condition):
 				else:
 					# What's this? Refactor? Ive completely forgotten!
 					# no, wait, I know: it turns the condition into an instance
-					# qshot.api.query_condition.s - part of a
-					# refactor that was forgotten!
+					# qshot.api.query_conditions - part of a refactor that was forgotten!
 					condition.setdefault('refactor', [])
+
 
 					# No filthy hacks - go on
 					if isinstance(cond, list):
@@ -142,7 +172,7 @@ def do_condition(E, condition):
 						              and isinstance(cond['conditions'][1], basestring)
 						              and cond['conditions'][1] in kw._operators):
 							cond['conditions'] = [cond['conditions']]
-						append_condition = do_condition(E, cond)
+						append_condition = do_condition(E, cond, cond_joins=None)
 
 					if append_condition is not None:
 						more_conditions.append(append_condition)

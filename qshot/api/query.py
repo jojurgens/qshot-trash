@@ -230,10 +230,16 @@ class QuerySet(object):
 			# condition dict. If there are *no* other conditions, ``do_condition``
 			# will return None, instead of a BooleanClauseList
 			# TODO: Remove any relational clauses from condition dict first
-			vanilla_clauses = query_condition.do_condition(self.table, conditions)
+			cond_joins = []
+			vanilla_clauses = query_condition.do_condition(self.table, conditions, cond_joins)
 			if vanilla_clauses is not None:
 				self.query = self.query.filter(vanilla_clauses)
-
+			if joins:
+				assert len(joins)==1
+				self.query = self.query
+			if cond_joins:
+				assert len(cond_joins)==1
+				self.query = self.query.join(cond_joins[0])
 		# ----------------------------------------------------------------------
 
 		if qq_group_by: # this should be in Base.query()  (task_sidebar_load)
@@ -575,9 +581,9 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 
 		if MULTI_ALIAS:
 			aliases.append(aliased(m.Task))
-			clause  = query_condition.do_condition(aliases[-1], condition_group)
+			clause  = query_condition.do_condition(aliases[-1], condition_group, cond_joins=None)
 		else: # pragma: no cover
-			clause  = query_condition.do_condition(m.Task, condition_group)
+			clause  = query_condition.do_condition(m.Task, condition_group, cond_joins=None)
 		none_user_clauses.append(clause)
 
 	if none_user_clauses:

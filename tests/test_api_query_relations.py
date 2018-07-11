@@ -12,10 +12,14 @@ import unittest
 import _setup_testdata
 import qshot.api as api
 import qshot.sql.model_sqlite as m
+#import qshot.sql.model as m
+#from qshot.sql.model import *
 import qshot.sql.session
 from qshot import SchemaError
 
 from qshot.lib.helpers import assert_raises, run_test
+from qshot.api.query import QuerySet
+from qshot.api.query_custom import filter_shots_by_assets
 
 class AssetQueryTest(unittest.TestCase):
 
@@ -44,32 +48,105 @@ class AssetQueryTest(unittest.TestCase):
 		_setup_testdata.assign_assets_to_shots(SESSION['data'])
 		SESSION['data']
 
-	def test_old_query(self):
+	def _setup_old_query(self):
 		data = SESSION['data']
-		def cond(ids):
-			return {'filters': {
-			    'conditions': [
-			        {'conditions': [['id', 'is', ids]]}]},
-			    'project_id': SESSION['data']['project'].id}
-		from qshot.api.query import QuerySet
-		from qshot.api.query_custom import filter_shots_by_assets
-		args = cond([data['assets']['billy']])
+		#def cond(ids):
+		#	return {'filters': {
+		#	    'conditions': [
+		#	        {'conditions': [['id', 'is', ids]]}]},
+		#	    'project_id': SESSION['data']['project'].id}
 		assets = data['assets']
 		shots1 = data['shots1']
-		billy, bobby, benny = assets['bobby'], assets['billy'], assets['billy']
+		billy, bobby, benny = assets['billy'], assets['bobby'], assets['benny']
 
 		# entities must have ids
 		billy.commit()
-		has_billy_filter= [['assets', 'contains', [data['assets']['billy']]]]
-		has_billy = filter_shots_by_assets(has_billy_filter, project_id=data['project'].id)
-		assert sorted(has_billy[0][2]) == [shots1[1].id, shots1[2].id, shots1[3].id]
+		return data, assets, shots1, billy, bobby, benny
+
+	def _do_old_query(self, args, expect_filter_ids, expect_querystr, expect_length, expect_result_ids):
+		shot_filter = filter_shots_by_assets(**args)
+		assert sorted(shot_filter[0][2]) == expect_filter_ids
+
+		shot_query = QuerySet(entity_type='Shot', conditions={'conditions': shot_filter},
+		                      secret_argument='this comes from find.do_query')
+		assert expect_querystr in shot_query.format_query()
+		result = shot_query.query_all(secret_argument='skdjqw9u9eu9d')
+		assert len(result) == expect_length
+		assert [x.id for x in result] == expect_result_ids
+
+	def test_1a_old_query(self):
+		data, assets, shots1, billy, bobby, benny = self._setup_old_query()
+
+		args = {
+		    'filters': [['assets', 'contains', [billy]]],
+		    'project_id': data['project'].id}
+
+		self._do_old_query(args, expect_filter_ids=[shots1[1].id, shots1[2].id, shots1[3].id],
+		                   expect_querystr=("WHERE `Shot`.retired = 0 AND `Shot`.id IN (2, 3, 4)"),
+		                   expect_length=3,
+		                   expect_result_ids= [shots1[1].id, shots1[2].id, shots1[3].id])
+
+
+	def test_2a_old_query(self):
+		data, assets, shots1, billy, bobby, benny = self._setup_old_query()
+
+		args = {
+		    'filters': [['assets', 'contains', (billy, bobby)]],
+		    'project_id': data['project'].id}
+
+		self._do_old_query(args, expect_filter_ids=[shots1[0].id, shots1[1].id, shots1[2].id, shots1[3].id],
+		                   expect_querystr=("WHERE `Shot`.retired = 0 AND `Shot`.id IN (1, 2, 3, 4)"),
+		                   expect_length=4,
+		                   expect_result_ids = [shots1[0].id, shots1[1].id, shots1[2].id, shots1[3].id])
+
+	def _test_do_new_query(self, shot_filters, asset_filters, expect_length,
+	                       query_str, expect_result_ids):
+		data = SESSION['data']
+		cond = {
+		    'conditions': [
+		        ['project_id','is', data['project']['id']],
+		        {'join_path': 'Shot.assets.Asset',
+		         'operator': 'all',
+		         'conditions': [asset_filters]
+		         }]}
+		if shot_filters:
+			cond['conditions'].extend(shot_filters)
 
 		shot_query = QuerySet(entity_type='Shot',
-		                      conditions={'conditions': has_billy},
+		                      conditions=cond,
 		                      secret_argument='this comes from find.do_query')
-		assert ("WHERE `Shot`.retired = 0 AND `Shot`.id IN (2, 3, 4)"
-		        " ORDER BY `Shot`.code") in shot_query.format_query()
+		assert query_str in shot_query.format_query()
+
 		result = shot_query.query_all(secret_argument='skdjqw9u9eu9d')
+		assert len(result)==expect_length
+		assert [x.id for x in result] == expect_result_ids
+
+	def test_1b_new_query(self):
+		data = SESSION['data']
+		shots1 = SESSION['data']['shots1']
+		self._test_do_new_query(shot_filters = None,
+		                        asset_filters = ['code','is', 'billy'],
+		                        expect_length = 3,
+		                        query_str = "`Shot`.project_id = 1 AND `Asset`.code = 'billy'",
+		                        expect_result_ids = [shots1[1].id, shots1[2].id, shots1[3].id])
+		cond = {
+		    'conditions': [
+		        ['project_id','is', data['project']['id']],
+		        {'join_path': 'Shot.assets.Asset',
+		         'operator': 'all',
+		         'conditions': [
+		             ['code','is', 'billy']]
+		         }
+		    ]
+		}
+		shot_query = QuerySet(entity_type='Shot',
+		                      conditions=cond,
+		                      secret_argument='this comes from find.do_query')
+		assert "`Shot`.project_id = 1 AND `Asset`.code = 'billy'" in shot_query.format_query()
+		result = shot_query.query.all()
+
+		assert len(result)==3
+		shots1 = data['shots1']
 		assert [x.id for x in result] == [shots1[1].id, shots1[2].id, shots1[3].id]
 
 
