@@ -14,6 +14,7 @@ import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 import qshot.entities.note as note_init
 import qshot.entities.note.note_widgets as note_widgets
+import qshot.entities.note.widgets.attachments as attachment_widgets
 import qshot.entities.note.note_scratch as note_scratch
 import qshot.gui.widgets as entity_widgets
 import qshot.icons2 as qicons
@@ -289,7 +290,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			   and not isinstance(widget, (QtGui.QScrollArea,
 						                   QtGui.QHBoxLayout, QtGui.QVBoxLayout,
 						                   note_widgets._NoteScrollArea,
-						                   note_widgets.DroppableFrame,)):
+						                   attachment_widgets.DroppableFrame,)):
 				self.widgets[name] = widget
 
 		# set colors
@@ -355,7 +356,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 	def _addAttachmentButton(self, index):
 		self._nag('')
-		butt = note_widgets.ThumbnailButton(self)
+		butt = attachment_widgets.ThumbnailButton(self)
 		self.gui.noteAttachmentsWidget.layout().addWidget(butt)
 		self.picture_boxes.append(butt)
 ##		butt.signal_delete_attachment.connect(lambda: self.editAttachment.emit('delete_attachment'))

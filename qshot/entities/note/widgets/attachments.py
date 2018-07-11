@@ -1,0 +1,430 @@
+
+import os
+import qshot
+from qshot import loggers
+import qshot.qt as qt
+from qshot.qt import qthelpers
+from qshot import icons2
+import qshot.entities.note as note_init
+from qshot.loggers import get_logname, register_logger
+_LOGNAME = note_init.get_logname(__file__)
+
+DELETE_ATTACHMENT_BUTTON = True
+REMOVE_ANNOTATION = True
+DROP_FILETYPES=('jpg jpeg png gif tga tif tiff exr dpx cr2').split(' ') # move to central config
+
+class DroppableFrame(qt.QtGui.QFrame):
+	receivedDrop = qt.QtCore.Signal(str)
+	requestResize = qt.QtCore.Signal()
+	pasteImage = qt.QtCore.Signal()
+
+	_highlightWhenDragging = True
+
+	_log = loggers.register_logger(_LOGNAME+'.DroppableFrame')
+	_nag = _log.nag if note_init.LOTSALOG else lambda *x: x
+
+	def __init__(self, parent=None):
+		super(DroppableFrame, self).__init__(parent)
+		if self._highlightWhenDragging:
+			self.setStyleSheet('DroppableFrame{border: 1px solid transparent}')
+
+##	def focusInEvent(self, e):
+##		self.setStyleSheet('DroppableFrame{border: 1px solid magenta}')
+##		super(DroppableFrame, self).focusInEvent(e)
+
+	def focusOutEvent(self, e):
+		self._nag('')
+		self.showDragHighlight(False)
+		super(DroppableFrame, self).focusInEvent(e)
+
+	def dragEnterEvent(self, e):
+		self._nag('')
+		mime = e.mimeData()
+		if str(mime.data('entity_type'))=='Version':
+			e.ignore()
+		elif mime.hasFormat('application/qgrid_dragdrop'):
+			self.showDragHighlight(False)
+			e.accept()
+		elif mime.hasUrls():
+			url = mime.urls()[0].toLocalFile().lower()
+			if url.split('.')[-1] in DROP_FILETYPES:
+				self.showDragHighlight(True)
+				e.accept()
+		super(self.__class__, self).dragEnterEvent(e)
+
+	def showDragHighlight(self, state):
+		if self._highlightWhenDragging:
+			if state:
+				self.setStyleSheet('DroppableFrame{border: 1px solid rgb(183, 197, 223);}')
+			else:
+				self.setStyleSheet('DroppableFrame{border: 1px solid transparent}')
+			self.repaint()
+
+	def dragLeaveEvent(self, e):
+		self._nag('')
+		e.accept()
+		self.showDragHighlight(False)
+		super(self.__class__, self).dragLeaveEvent(e)
+
+	def dropEvent(self, e):
+		mime = e.mimeData()
+		if mime.hasUrls():
+			urls = map(unicode, [url.toLocalFile() for url in e.mimeData().urls()])
+			#print('DROPEVENT', map(unicode, urls))
+			for url in urls:
+				self._log.info(url)
+				self.showDragHighlight(False)
+				qt.QtGui.QApplication.processEvents()
+				self._log.info('Received drop: %s' % url)
+				self.receivedDrop.emit(url)
+		elif mime.hasFormat('application/qgrid_dragdrop'):
+			import cPickle
+			import pprint
+			sourcedata = cPickle.loads(mime.data('application/qgrid_dragdrop').data())
+			#print( pprint.pformat(sourcedata))
+			self._log.info('DROPEVENT application/qgrid_dragdrop')
+			e.ignore()
+		super(self.__class__, self).dropEvent(e)
+
+	def resizeEvent(self, event):
+		super(DroppableFrame, self).resizeEvent(event)
+		self.requestResize.emit()
+##		self._nag('')
+##		#try:
+##		note_widget = self.parent().parent().parent()
+##		note_widget.gui.note_picture.resizeThumbnail()
+##		#except Exception as err:
+##		#	print('DroppableFrame.resizeEvent() > Resizing thumbnail failed', repr(err))
+
+class _ThumbnailMenu(qt.QtGui.QMenu):
+	_log = loggers.register_logger(_LOGNAME+'.ThumbnailMenu')
+
+	def __init__(self, parent):
+		super(_ThumbnailMenu, self).__init__(parent)
+		from qshot import Path
+		self._log.nag('')
+
+		qthelpers.qth.makeAction(self, 'Annotate Image',
+		               lambda *x: parent.show_scribble_window(),
+		               (os.path.dirname(__file__)+'/ui/icons/Paintbrush.png'))
+
+		if DELETE_ATTACHMENT_BUTTON:
+			qthelpers.qth.makeAction(self, 'Delete Attachment',
+			               lambda *x: parent._deleteAttachment(),
+			               icons2.qicons.actions.trash_blue)
+
+		if REMOVE_ANNOTATION and len(parent.ALL_ATTACHMENTS) > 1:
+			qthelpers.qth.makeAction(self, 'Remove Annotations',
+			               lambda *x: parent._removeAnnotation(),
+			               icons2.qicons.actions.undo_blue_16)
+
+
+		thm = self.parent().THUMBNAIL[-1]
+
+		qthelpers.qth.makeAction(self, 'Show Attachment (original)',
+		               lambda *x: self.showAttachment(),
+		               icons2.qicons.folder_open,
+		               enabled = Path(thm['thumbnail_origin']).exists())
+
+		qthelpers.qth.makeAction(self, 'Show Attachments (cached)',
+		               lambda *x: self.showAttachment(False),
+		               icons2.qicons.folder_open)
+
+	def showAttachment(self, original=True):
+		self._log.debug('')
+		thm = self.parent().THUMBNAIL[0]
+		from qshot import Path
+		if original:
+			Path(thm['thumbnail_origin']).selectfile()
+		else:
+			Path(thm['thumbnail_source']).selectfile()
+
+class ThumbnailButton(qt.QtGui.QPushButton):
+	signal_saveAnnotations = qt.QtCore.Signal(object, list)
+	signal_deleteAttachment = qt.QtCore.pyqtSignal(list)
+	signal_revertAnnotations = qt.QtCore.pyqtSignal(list)
+
+	_log = loggers.register_logger(_LOGNAME+'.ThumbnailButton')
+	_nag = _log.nag if note_init.LOTSALOG else lambda *x: x
+	_nag2 = _log.nag if note_init.LOTSALOG else lambda *x: x
+
+	def __init__(self, parent):
+		super(ThumbnailButton, self).__init__(parent)
+		self._nag('')
+		self.DICT = self.__dict__
+		self.PIXMAP = None
+		self.THUMBNAIL = None
+		self.mouseIsOver = False
+		#self.menu = _ThumbnailMenu(self)
+		#self.setMenu
+		here = os.path.dirname(__file__)
+		self.pixmap = qt.QtGui.QPixmap(here+'/ui/icons/Paintbrush.png')
+		self.pixmap_trash = icons2.actions.trash_blue.QPixmap
+		self.pixmap_revert = icons2.actions.undo_blue_16.QPixmap
+		self._dimensions = {
+		    'thumbnail': (0, 0),
+		    'pixmap':  (0, 0),
+		    'button': (0, 0),
+		    'result':  (0, 0),
+		}
+
+	def contextMenuEvent(self, event):
+		self._nag('')
+		self.menu = qshot.attachments._ThumbnailMenu(self)
+		self.menu.exec_(event.globalPos())
+
+##		self.contextMenu = QtGui.QMenu(self)
+##		x = qth.makeAction(self.contextMenu, 'sjsjsjs')
+##		self.contextMenu.addAction(x)
+##		self.setMenu(self.contextMenu)
+
+
+	def setThumbnail(self, attachment, all_attachments):
+		self._nag('')
+		#print( i, Path(attached[-1]['thumbnail_path']).exists(),
+		#      str(button).split(' ')[-1][:-1], attached[-1]['thumbnail_path'])
+		pixmap = qt.QtGui.QPixmap(attachment[-1]['thumbnail_path'])
+		self.THUMBNAIL = attachment
+		#self.THUMBNAILSSSS = thumbnails
+		self.PIXMAP = pixmap
+		self.ALL_ATTACHMENTS = all_attachments
+		self.resizeThumbnail()
+		self.setToolTip(attachment)
+		self.setIcon(qt.QtGui.QIcon(self.PIXMAP))
+		# Update MediaViewwer if it's torn off. Fix later
+##		import qshot.qt.imageviewer as imageviewer
+##		if not imageviewer.PARENT_TO_MAIN_WINDOW and self.imageViewer:
+##			self.imageViewer.setImage(self.THUMBNAIL[-1]['thumbnail_path'])
+##
+##	def setIcon(self, pixmap):
+##		self._log.debug('')
+##		super(ThumbnailButton, self).setIcon(pixmap)
+	"""
+
+	def setIcon(self, pixmap):
+		self._log.debug('')
+		super(ThumbnailButton, self).setIcon(pixmap)
+		import qshot.qt.imageviewer as imageviewer
+		if not imageviewer.PARENT_TO_MAIN_WINDOW and self.imageViewer:
+			self.imageViewer.setImage(self.THUMBNAIL[-1]['thumbnail_path'])
+
+	"""
+	def clearThumbnail(self):
+		self._nag('')
+		self.PIXMAP = None
+		self.THUMBNAIL = None
+		self.setIcon(qt.QtGui.QIcon())
+
+	@qshot.swallow
+	def setToolTip(self, attached):
+		self._nag('')
+		if isinstance(attached, basestring):
+			return super(ThumbnailButton, self).setToolTip(attached)
+		import pprint
+		import qshot.lib.helpers as h
+		import datetime as dt
+		try:
+			filedate = dt.datetime.strptime(attached[0]['thumbnail_source_date'],
+			                                '%Y-%m-%d %H:%M:%S')
+			_prettyDate = filedate.strftime('%B %d, %Y - %H:%M')
+			age = h.time_ago(filedate)
+		except TypeError:
+			_prettyDate = attached[0].get('thumbnail_source_date')
+			age = ''
+
+		tooltip = ('{thumbnail_origin}<br>'
+		           '{_prettyDate} ({age})')\
+		    .format(thumbnail_origin = attached[0]['thumbnail_origin'],
+		            _prettyDate = _prettyDate,
+		            age = age)
+		if 'qshot-dev' in __file__:
+			tooltip += '<br><pre>%s</pre>' % pprint.pformat(attached[0])
+
+		super(ThumbnailButton, self).setToolTip(tooltip)
+		self.setStyleSheet('color:rgb(220,220,220)')
+
+
+	def resizeThumbnail(self):
+		# BUG: When resizing Note panel, only the FIRST picture box is called, so
+		# the remaining boxes arent resized. Just skip this for now.
+		if not getattr(self, 'PIXMAP', None):
+			return
+
+		w, h = self.PIXMAP.width(), self.PIXMAP.height()
+		if (w,h) == (0,0):
+			print('Image has no size', self.THUMBNAIL[0]['thumbnail_path'])
+			return
+		aspect = w/h
+		frame_width = self.parent().width()
+		max_width = frame_width - 20
+		scale_factor = float(w) / float(max_width)
+		max_height = float(h) / scale_factor
+		max_width, max_height = map(int, (max_width, max_height))
+
+		if max_width > 320:
+			max_width = 320
+		if max_height > 320:
+			max_height = 320
+		##if max_width < 220:
+		##	max_width = 220
+		##if max_height < 220:
+		##	max_height = 220
+
+		if self.width()!=max_width or self.height()!=max_height:
+			self._log.nag2('resizeThumbnail: %i/%i' % (max_width, max_height))
+			self.setFixedWidth(max_width)
+			self.setFixedHeight(max_height)
+			self.setIconSize(qt.QtCore.QSize(max_width, max_height))
+			self._dimensions = {
+				'thumbnail': (w, h),
+				'pixmap': (max_width, max_height),
+				'button': (self.width(),self.height()),
+				'result': (max_width, max_height)}
+		if self.iconSize().width()!=max_width or self.iconSize().height()!=max_height:
+			raise qshot.DebugError('iconSize')
+
+	##	print( max_height, max_height, self.THUMBNAIL[-1]['thumbnail_path'])
+	def enterEvent(self, event):
+		self._nag2('')
+		self.mouseIsOver = True
+		return super(ThumbnailButton, self).enterEvent(event)
+
+	def leaveEvent(self, event):
+		self._nag2('')
+		self.mouseIsOver = False
+		return super(ThumbnailButton, self).enterEvent(event)
+
+	def mouseMoveEvent(self, event):
+		self._nag2('')
+		super(ThumbnailButton, self).mouseMoveEvent(event)
+
+	def mousePressEvent(self, event):
+		"""Launch the Scribble window if mouse press is in upper right corner"""
+		pos = event.pos()
+		x, y = pos.x(), pos.y()
+		rect = self.rect()
+		w,y = rect.width(), rect.y()
+		x,y,w,h = pos.x(),pos.y(), rect.width(), rect.height()
+		##print('x/w: %i/%i - w-x: %i' % (x,w, (w-x)))
+
+		if x >= w-20 and y <= 25:
+			self._log.debug('show_scribble_window')
+			self.show_scribble_window()
+
+		elif DELETE_ATTACHMENT_BUTTON\
+		     and x >= w-45 and x < w-30  and y <= 25:
+			self._log.debug('_deleteAttachment')
+			self._deleteAttachment()
+
+		elif REMOVE_ANNOTATION\
+		     and x >= w-72 and x < w-50  and y <= 25\
+		     and len(self.THUMBNAIL) > 1:
+			self._log.debug('_removeAnnotation')
+			self._removeAnnotation()
+		else:
+			self._log.debug('call onClicked')
+			self.onClicked(event)
+
+	def _deleteAttachment(self):
+		self._log.debug('')
+		app = qshot._get_app_from_parent(self)
+		reply = app.show_question2('Are you sure you want to remove this attachment?',
+		                           'Delete attachment',
+		                           move_to_cursor=True)
+		if reply == qt.QtGui.QMessageBox.Yes:
+			self.signal_deleteAttachment.emit(self.THUMBNAIL)
+
+	def _removeAnnotation(self):
+		self._log.debug('')
+		app = qshot._get_app_from_parent(self)
+		reply = app.show_question2('Are you sure you want to remove all annotations?',
+		                           'Restore original',
+		                           move_to_cursor=True)
+		if reply == qt.QtGui.QMessageBox.Yes:
+			self.signal_revertAnnotations.emit(self.THUMBNAIL)
+
+	def onClicked(self, event):
+		"""Launch the ImageViewer window if mouse press is in upper right corner"""
+		if qt.QtGui.QApplication.mouseButtons() == qt.Qt.RightButton:
+			return
+		self._log.debug('')
+		# allAttachments = self.ALL_ATTACHMENTS
+		images, startAt = [], 0
+		for i, attachment in enumerate(self.ALL_ATTACHMENTS):
+			if attachment[-1] == self.THUMBNAIL:
+				startAt = i
+			images.append(attachment[-1])
+
+		# Not sure about this, but seems we need to modify `images`	to make
+		# compatible, since ImageViewer excepts Assetfile data
+		for i, img in enumerate(images):
+			img = img.copy()
+			img['path'] = img['thumbnail_source']
+			img['entity_type'] = 'atttachment_hack'
+			images[i] = img
+
+		import qshot.entities.assetfile.page.gallery_viewer as viewer
+		viewer.load(parent=self, mediaItems=images, startAt=startAt,
+		            showGalleryStatusWidgets=False) #  what='Note-ThumbnailButton',
+
+# draw a dark rectangle under attachment iconButtons
+##	def removeAnnotationRect(self, event, rect):
+##		w,y = rect.width(), rect.y()
+##		xrect = QtCore.QRect(w-72, y+2, 16, 16)
+##		print( rect)
+##		print( xrect)
+##		print( self.cursor().pos())
+##		print()
+##		return xrect, xrect.contains(self.cursor().pos())
+
+	def paintEvent(self, event):
+		super(ThumbnailButton, self).paintEvent(event)
+		if not self.THUMBNAIL:
+			return
+		painter = qt.QtGui.QPainter()
+		if self.mouseIsOver:
+			rect = self.rect()
+			w,y = rect.width(), rect.y()
+			painter.begin(self)
+
+# draw a dark rectangle under attachment iconButtons
+##			painter.setPen(QtGui.QColor(22,22,22))
+##			if REMOVE_ANNOTATION and  len(self.THUMBNAIL)>1:
+##				painter.drawRect(w-75, 0, w, 25)
+##				painter.fillRect(w-75, 0, w, 25, QtGui.QColor(1,1,1, 80))
+##			elif DELETE_ATTACHMENT_BUTTON:
+##				painter.drawRect(w-50, 0, w, 25)
+##				painter.fillRect(w-50, 0, w, 25, QtGui.QColor(1,1,1, 80))
+
+
+##			painter = QtGui.QPainter()
+			painter.drawPixmap(w-20, y+5, self.pixmap)
+			if DELETE_ATTACHMENT_BUTTON:
+##				annotationrect, hovering = self.removeAnnotationRect(event, rect)
+##				if hovering:
+##					painter.fillRect(paintRect, QtGui.QColor('yellow'))
+				painter.drawPixmap(w-45, y+5, self.pixmap_trash)
+
+			if REMOVE_ANNOTATION and len(self.THUMBNAIL)>1:
+				painter.drawPixmap(w-70, y+5, self.pixmap_revert)
+			painter.end()
+		painter.drawText(self.rect(), qt.Qt.AlignLeft | qt.Qt.AlignTop, str(self._dimensions))
+
+	def show_scribble_window(self):
+		self._log.debug('')
+		import qshot.qt.scribble as scribble
+		sourcefile = self.THUMBNAIL[-1]['thumbnail_source']#self.THUMBNAIL[-1].get('source', self.THUMBNAIL[-1]['path'])
+		self.scribbleWindow = scribble.ScribbleWindow(None, sourcefile, doSaveFile=False)
+		self.scribbleWindow.show()
+		self.scribbleWindow.signal_saveFile.connect(self.save_annotated_image)
+
+	def save_annotated_image(self):
+		self._log.debug('')
+		self.scribbleWindow.hide()
+		self.signal_saveAnnotations.emit(self.scribbleWindow, self.THUMBNAIL)
+
+
+
+
+
+
