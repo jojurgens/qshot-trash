@@ -1,7 +1,9 @@
 import weakref
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
+
 SG_TAG_WIDGET = True
+
 class EmailForm(QtGui.QWidget):
 	sig2018_sendMail = QtCore.Signal(dict) # @093 Signals to App experiment
 	sentMail = QtCore.Signal()

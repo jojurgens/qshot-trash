@@ -4,8 +4,10 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicon
 import qshot.entities.note.__init__ as note_init
 from qshot.entities.note import CSS
-import qshot.entities.note.note_widgets as note_widgets
+
 import qshot.entities.note._base_classes as base
+import qshot.entities.note.widgets as note_widgets
+import qshot.entities.note.widgets.text as text_widgets
 import qshot.config_tasks as config_tasks
 
 from qshot.loggers import register_logger
@@ -38,7 +40,7 @@ class NewNoteBox(QtGui.QFrame):
 		self.f_subject.textEdited.connect(self.startedEditing)
 		self.f_subject.textEdited.connect(lambda x: self.subjectEdited.emit(x))
 
-		self.f_content = note_widgets.AutoSizeTextEdit(self)
+		self.f_content = text_widgets.AutoSizeTextEdit(self)
 		self.f_content.setObjectName('f_content')
 
 		lay = self.mainLayout = QtGui.QVBoxLayout(self)
@@ -131,7 +133,7 @@ class NewNoteBox(QtGui.QFrame):
 		note_edit.set_create_note_mode('')
 
 import qshot.qt.qtwidgets as qtw
-from qshot.entities.note.note_widgets import NoteStepCombo
+from qshot.entities.note.widgets import NoteStepCombo
 class NewNoteBox2(NewNoteBox):
 	_buttonStyle = ("QPushButton {\n"
 	                "     border: 1px solid rgb(54,54,54);\n"

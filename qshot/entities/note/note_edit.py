@@ -14,7 +14,6 @@ import qshot._shameful_hacks as shame
 import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 import qshot.entities.note as note_init
-import qshot.entities.note.note_widgets as note_widgets
 import qshot.entities.note.note_scratch as note_scratch
 import qshot.gui.widgets as entity_widgets
 import qshot.icons2 as qicons
@@ -24,8 +23,11 @@ import qshot.qt.qtwidgets as qtw
 import qshot.entities.note.notepanel_vis as vis
 import qshot.entities.note.note_sidepanel__refactor as note_sidepanel__refactor
 import qshot.entities.note._base_classes as _base_classes
-import qshot.entities.note.widgets.email as emailwidget
+
+import qshot.entities.note.widgets as note_widgets
+import qshot.entities.note.widgets.email as email_widget
 import qshot.entities.note.widgets.attachments as attachment_widgets
+import qshot.entities.note.widgets.crap as crap_widgets
 
 from qshot.loggers import register_logger
 import qshot.entities.note.__init__ as note_init
@@ -254,11 +256,11 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		# make dicts of all widgets in gui
 		# We dont need this, but good for debugging (maybe)
 		for name, widget in gui.__dict__.items():
-			if type(widget) not in (note_widgets._NoteWidget, QtGui.QWidget, QtGui.QFrame)\
+			if type(widget) not in (crap_widgets._NoteWidget, QtGui.QWidget, QtGui.QFrame)\
 			   and not name.startswith('xx_')\
 			   and not isinstance(widget, (QtGui.QScrollArea,
 						                   QtGui.QHBoxLayout, QtGui.QVBoxLayout,
-						                   note_widgets._NoteScrollArea,
+										   crap_widgets._NoteScrollArea,
 										   attachment_widgets.DroppableFrame,)):
 				self.widgets[name] = widget
 
@@ -276,7 +278,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		# ---------------------------------------------------------------------
 
 		# Email Widget
-		self.emailForm = emailwidget.EmailForm(self, self.NoteApp)
+		self.emailForm = email_widget.EmailForm(self, self.NoteApp)
 		lay = self.gui._scrollAreaWidgetContents.layout()
 		lay.insertWidget(7, self.emailForm)
 		self.emailForm.hide()

@@ -366,7 +366,7 @@ class FinishShoot(object):
 
 	@qshot.catch_errors
 	def _show_note_dialog(self):
-		import qshot.entities.note.note_widgets as note_widgets
+		import qshot.entities.note.widgets as note_widgets
 		dialog = note_widgets.CreateNoteDialog(self.widget, self.shot,
 	                                           self.shoot_tasks[0])
 		dialog.exec_()
