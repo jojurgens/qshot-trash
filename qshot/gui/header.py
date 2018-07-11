@@ -311,15 +311,15 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			newButtn = setup_new_qshot_button(self.parent(), self.APP)
 			buttonLayout.addWidget(newButtn)
 
-##		bugButton = QtGui.QPushButton()
-##		bugButton.setIcon(qicons.icons.bug.getQIcon())
-##		bugButton.setFlat(True)
-##		bugButton.resize(30, 36)
-##		bugButton.setToolTip('Report Bug')
-##		bugButton.setStatusTip('Report Bug')
-##		bugButton.setStyleSheet('color:rgb(100,100,100)')
-##		bugButton.clicked.connect(lambda *x: misc.report_bug(self._parent, self._parent))
-##		buttonLayout.addWidget(bugButton)
+		bugButton = QtGui.QPushButton()
+		bugButton.setIcon(qicons.icons.bug.getQIcon())
+		bugButton.setFlat(True)
+		bugButton.resize(30, 36)
+		bugButton.setToolTip('Report Bug')
+		bugButton.setStatusTip('Report Bug')
+		bugButton.setStyleSheet('color:rgb(100,100,100)')
+		bugButton.clicked.connect(lambda *x: misc.report_bug(self._parent, self._parent))
+		buttonLayout.addWidget(bugButton)
 
 		qtrayIcon = qicons.qvistenIcons.qvistenGreen
 		qtrayIcon = qicons.qvistenIcons.qvisten_bw
