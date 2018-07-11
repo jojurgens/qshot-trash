@@ -1,6 +1,6 @@
 # -*- coding: utf-8-*-
-__all__ = ['create_note', 'set_step', 'attach_image', 'modify_attachments',
-           'find_notes_by_linked_entity']
+__all__ = ['create_note', 'set_step', 'attach_image', 'save_annotated_image',
+           'remove_annotated_image', 'find_notes_by_linked_entity']
 import sys, time
 import qshot
 import qshot.config as CONFIG
@@ -427,7 +427,6 @@ def update_note(note,
 	return note
 
 
-
 def __check_sticky_count(assets, shots, tasks, error_callback=None):
 	_log.debug('')
 	if tasks:
@@ -444,7 +443,6 @@ def __check_sticky_count(assets, shots, tasks, error_callback=None):
 		entity_notes = assets[0].notes
 		if any([n.type=='sticky' for n in entity_notes]):
 			raise Exception('Each shot may only have a single sticky note')
-
 
 def set_step(notes, step, commit=True):
 	_log.debug('')
@@ -474,7 +472,7 @@ def set_step(notes, step, commit=True):
 	return note
 
 
-def attach_image(note, path):
+def __DEPRECATED_attach_image(note, path):
 	#if not filepath_unicode_check(self, path):
 	#	return
 	_log.debug('')
@@ -500,7 +498,7 @@ def attach_image(note, path):
 	return thumb
 
 
-def modify_attachments(note, attachment, delete=False, remove_annotations=False, commit=True):
+def __DEPRECATED_modify_attachments(note, attachment, delete=False, remove_annotations=False, commit=True):
 	# This is called by NoteEditArea.delete_attachment(), remove_annotations()
 	# Each Note may have multiple attachments. Each attachment is a list,
 	# starting with the original, followd by each annotated version.
@@ -576,9 +574,6 @@ def _save_note_thumbnail(note, path): # bitch2
 	except Exception as err:
 		print err
 	return thumb
-
-
-
 def __filepath_unicode_check(widget, path):pass
 ##	try:
 ##		str(path)
@@ -767,6 +762,158 @@ def find_notes_by_linked_entity(link_type,
 """
 
 
+def attach_image(note, filepath, error_callback=None, photoshop_annotated=False, metadata=None):
+	note = base.resolve('Note', note)
+	##self._log.info(filepath)
+	#reload(note_scratch); note_scratch.attach_image(self, filepath)
+	import qshot.thumbnail_party as thumbnail_party # lazy import
+	##gui = self.app.window
+	##
+	##if not self.app.context.current_note \
+	##   or not self.app.context.current_note['id']:
+	##	from qshot.qt import QtGui, QtCore, Qt
+	##	QtGui.QMessageBox.information(gui, 'Note not saved',
+	##                                      'Notes must be saved before images can be added to them',
+	##                                      QtGui.QMessageBox.Ok)
+	##	return
+	##
+	##note_id = self.app.context.current_note['id']
+
+	##import qshot.qt.widgets.dialogs as qt_dialogs
+	##if not qt_dialogs.filepath_unicode_check(gui, filepath):
+	##	return
+
+	##self.app.setBusyCursor()
+
+	##note = self.app.find_one(note_id)
+
+	attachment = note.attachment or []
+	if attachment: # if note has existing attachments, add this one to the list
+		if isinstance(attachment, basestring):
+			attachment = eval(attachment)
+
+	for i, attach in enumerate(attachment):
+		if Path(attach[0]['thumbnail_origin']).exists():
+			if Path(filepath).same(attach[0]['thumbnail_origin']):
+				msg = ('Image already added: %s' % filepath)
+				if error_callback:
+					error_callback(msg)
+					return
+				else:
+					raise RuntimeError(msg)
+
+	# So far, the actual attachment data is simply the thumbnail dict.
+	# This needs to be changed in order to support video files, Rv sessions
+	# and other file types
+	entry = thumbnail_party.create_note_thumbnail(note, filepath)
+	if metadata:
+		entry['data'] = metadata
+
+	attachment.append([entry])
+	note.attachment = unicode(attachment)
+	note.commit()
+	if error_callback:
+		error_callback('hey diddle diddle')
+	return note, entry
+
+	##self._form.signal_request_reload.emit(note_id)
+	#self.app.force_reload_damnit()
+	#self.app.setArrowCursor()
+
+def save_annotated_image(note, attachment, imagefile,
+                         photoshop_annotated=False,
+                         get_path_only=False):
+	##self._log.debug('')
+	# Each note may have multiple attachments; match the one we've annotated by
+	# filename. Each attachment is a list, starting with the original, followed
+	# by each annotated version. When we find the matching attachment, we
+	# append it to the end of the list
+	##self.app.setBusyCursor()
+	##note_id = self.app.context.current_note['id']
+	##note = self.app.find_one(note_id)
+
+	note = base.resolve('Note', note)
+	all_attachments = eval(note.attachment)
+	specific_attachment_to_update = attachment
+	if isinstance(specific_attachment_to_update, dict):
+		specific_attachment_to_update = [specific_attachment_to_update]
+	attachment = None
+
+	for attached in all_attachments:
+		if (attached[0]['thumbnail_source'] \
+            == specific_attachment_to_update[0]['thumbnail_source']):
+			attachment = attached
+##	if not attachment:
+##		self.app.setArrowCursor()
+##		raise Exception('dkslkdlsdlk')
+
+	# save the attachment, oh but only if scribbling
+	if get_path_only:
+		import qshot._shameful_hacks as shame
+		tpaths = shame.thumbnail_path_2015('Note', note.projectname,
+                                           note.id, attached[0]['thumbnail_source'],
+                                           annotated = True)
+		return tpaths['cache']
+
+##		if copy_sourcefile:
+##			imagefile = Path(imagefile).copy_to(cachedir)
+##		elif move_sourcefile:
+##			imagefile = Path(imagefile).move_to(cachedir)
+		#imagefile = tpaths['cache']
+		# Fixme: when calling from gui, make scribble save to a tempdir, then copy the file
+		##imagefile.parent.mkdir()
+		##scribbleWindow.scribbleArea.saveImage(filepath, 'png')
+
+	import qshot.thumbnail_party as thumbnail_party
+	thumb = thumbnail_party.create_note_thumbnail(note, imagefile)
+	thumb['annotated'] = True
+	if photoshop_annotated:
+		thumb['photoshop_annotated'] = True
+
+	attachment.append(thumb)
+	note.attachment = str(all_attachments)
+	note.commit()
+
+	### stupid hack
+	##self.app.force_reload_damnit()
+	###self.app.context._notes = None
+	###self.signal_request_reload.emit(note_id)
+	##self.app.setArrowCursor()
+
+
+def remove_annotated_image(note, attachment, delete=False, remove_annotations=False, commit=True):
+	# This is called by NoteEditArea.delete_attachment(), remove_annotations()
+	# Each Note may have multiple attachments. Each attachment is a list,
+	# starting with the original, followd by each annotated version.
+
+	# This function is a bit outdated - some arguments have no effect. Fix later
+
+	if delete == remove_annotations:
+		raise qshot.ArgumentError('delete and revert_annotation have the same value')
+
+	note = base.resolve('Note', note)
+
+	all_attachments = eval(note.attachment)
+	delete_filename = Path(attachment[0]['thumbnail_path']).name
+	to_keep = []
+	to_remove = []
+	for entry in all_attachments:
+		if Path(entry[0]['thumbnail_path']).name == delete_filename:
+			if delete:
+				to_remove.append(entry)
+			else:
+				to_keep.append([entry[0]])
+		else:
+			to_keep.append(entry)
+
+	if to_keep:
+		note.attachment = str(to_keep)
+	else:
+		note.attachment = ''
+
+	if commit:
+		note.commit()
+	return note
 
 
 ##	import imp, sys
@@ -774,7 +921,7 @@ def find_notes_by_linked_entity(link_type,
 ##	test = imp.load_module('test', *imp.find_module('api_note', [qshot.testdir]))
 ##	test._run()
 
-if __name__=='__main__':
-	create_note('foo', 'bar',
-				project = 'big_buck_bunny',
-				assets = ['rabbit'])
+##if __name__=='__main__':
+##	create_note('foo', 'bar',
+##		   project = 'big_buck_bunny',
+##		   assets = ['rabbit'])

@@ -83,7 +83,7 @@ if 1:
 
 			if screengrab_file:
 				tm = time.time()
-				api_note.attach_image(note, screengrab_file)
+				note_attach_image(note, screengrab_file)
 			print 'Attached image in %s seconds' % round(time.time()-tm, 3)
 			if SHOW_POPUP:
 				show_info_popup(self, 'Submitted bug report')
@@ -236,3 +236,72 @@ def _connectToGmail():
 	gmail = GMail('Qshot <qshotmail@gmail.com>','Qvisten123')
 	gmail.connect()
 	return gmail
+
+
+def note_attach_image(note, path):
+	"""Only used by BugReport. Overlaps with normal attach function. Deprecating"""
+	#if not filepath_unicode_check(self, path):
+	#	return
+	attachment = note.attachment or []
+	if attachment:
+		if isinstance(attachment, basestring):
+			attachment = eval(attachment)
+
+	for i, attach in enumerate(attachment):
+		if Path(attach[0]['thumbnail_origin']).exists():
+			if Path(path).same(attach[0]['thumbnail_origin']):
+				print 'Image already added:',path
+
+	try:
+		thumb = save_note_thumbnail(note, path)
+		attachment.append([thumb])
+		note.attachment = str(attachment)
+	except Exception as err:
+		note.content += 'ATTACH IMAGE FAILED: '+repr(err)
+		note.commit()
+		raise type(err), err, sys.exc_info()[2]
+	note.commit()
+	return thumb
+
+
+def save_note_thumbnail(note, path): # bitch2
+	# called by bug_report_scratch > api_note.attach_image
+	import qshot.thumbnail_party as thumbnail
+##	if not note.id:
+##		import uuid
+##		note.id = str(uuid.uuid1())#'%s-%s' % (datetime.datetime.now().strftime('%Y-%m-%d %H.%M.%S'), uuid.uuid1())[
+##	thumb = thumbnail.create_note_thumbnail(None, 'Note', note['projectname'],
+##	                                 note['id'], path,
+##	                                 fit='none', fancy_return=True,
+##	                                 save_to_database = False)
+	thumb = thumbnail.create_note_thumbnail(note, path)
+
+	# copy sourcefile
+	# todo: handle cases where sourcefiles have same stem
+	import qshot._shameful_hacks as shame
+	source_copy = shame.copy_source_image_th25('Note',
+	                                           note.project, note.id,
+	                                           thumb['thumbnail_origin'])
+	thumb['thumbnail_source'] = str(source_copy).replace('//','/')
+
+	# hacky rename thumbnail - fix in thumbnail function
+	thumbfile = Path(thumb['thumbnail_path'])
+	sourcename = Path(thumb['thumbnail_source']).stem
+
+	thumbfile_modified = thumbfile.modified()
+	new_name = ('%s_%s.%s' % (sourcename, thumbfile_modified, thumbfile.ext[1:]))
+	import qshot.lib.helpers as h
+	new_name = h.str_safe(new_name)
+	thumbfile_new_name = thumbfile.parent / new_name
+
+	if thumbfile_new_name.exists():
+		try:
+			thumbfile_new_name.delete()
+		except Exception as err:
+			print err
+	try:
+		thumbfile.rename(thumbfile_new_name)
+		thumb['thumbnail_path'] = thumbfile_new_name
+	except Exception as err:
+		print err
+	return thumb
