@@ -377,7 +377,7 @@ class NoteApplication(qshot.core.Application):
 		                             error_callback = error_callback,
 		                             comment = comment)
 		return mailer
-	
+
 	def connect_signals_2018(self, name, signal):
 		"""Just trying this out"""
 		func = getattr(self, name, None)
@@ -880,7 +880,7 @@ class _NoteDemoWindow(QtGui.QWidget):
 			self.addToc()
 			lay.addWidget(self.tocWidget)
 		lay.addWidget(self.noteWidget)
-		self.appOld.restoreSettings()
+		#self.appOld.restoreSettings()
 		self.setWindowTitle('Note Browser')
 
 		for hotkey, callback in [

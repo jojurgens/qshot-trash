@@ -25,6 +25,7 @@ import qshot.entities.note.notepanel_vis as vis
 import qshot.entities.note.note_sidepanel__refactor as note_sidepanel__refactor
 import qshot.entities.note._base_classes as _base_classes
 import qshot.entities.note.widgets.email as emailwidget
+import qshot.entities.note.widgets.attachments as attachment_widgets
 
 from qshot.loggers import register_logger
 import qshot.entities.note.__init__ as note_init
@@ -258,7 +259,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			   and not isinstance(widget, (QtGui.QScrollArea,
 						                   QtGui.QHBoxLayout, QtGui.QVBoxLayout,
 						                   note_widgets._NoteScrollArea,
-						                   note_widgets.DroppableFrame,)):
+										   attachment_widgets.DroppableFrame,)):
 				self.widgets[name] = widget
 
 		# set stylesheet on edit widgets (subject QLineEdit, content AutoSizeEdit)
@@ -307,7 +308,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 ##			#  but... we're NOT - this is only called by self.build()
 ##			self._versionButton.hide()
 ##			self._versionButton.deleteLater()
-		butt = note_widgets.LinkedVersionButton(self)
+		butt = attachment_widgets.LinkedVersionButton(self)
 		butt.clicked.connect(self.NoteApp.play)
 		self.gui._row4_noteContent_vLayout.addWidget(butt)
 		self._versionButton = butt
@@ -319,7 +320,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			# eh.... why are we deleting the old one instead of reusing it?
 			self._assetfileButton.hide()
 			self._assetfileButton.deleteLater()
-		butt = note_widgets.LinkedAssetfileButton(self)
+		butt = attachment_widgets.LinkedAssetfileButton(self)
 		butt.clicked.connect(self.NoteApp.play)
 		self.gui._row4_noteContent_vLayout.addWidget(butt)
 		self._assetfileButton = butt
@@ -327,7 +328,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 	def _addAttachmentButton(self, index):
 		self._nag('')
-		butt = note_widgets.ThumbnailButton(self)
+		butt = attachment_widgets.ThumbnailButton(self)
 		self.gui.noteAttachmentsWidget.layout().addWidget(butt)
 		self.picture_boxes.append(butt)
 
