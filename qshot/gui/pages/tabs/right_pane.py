@@ -2,6 +2,7 @@ from __future__ import division
 import time
 
 import qshot
+import qshot.entities.note.widgets.text
 from qshot.qt import QtGui, Qt, QtCore
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
@@ -306,7 +307,7 @@ class TitleWidget(QtGui.QWidget):
 		self.setContentsMargins(0,0,0,0)
 		layout.setContentsMargins(0,0,0,0)
 
-		self.titleLabel = note_widgets.EllideLabel(self)
+		self.titleLabel = qshot.entities.note.widgets.text.EllideLabel(self)
 		self.titleLabel.setText('')
 		self.titleLabel.setFixedHeight(33)
 		self.titleLabel.setAlignment(Qt.AlignCenter)

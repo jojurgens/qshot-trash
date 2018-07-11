@@ -6,6 +6,7 @@ import time, sys, warnings
 from datetime import datetime
 import qshot
 from qshot import sdict
+import qshot.entities.note.widgets.text
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.config as CONFIG
 import qshot.entities.note.note_edit as note_edit
@@ -267,7 +268,7 @@ class NoteWidget(note_widgets._NoteWidget):
 
 	def build(self): # gui
 		self._log.debug('')
-		self.headerWidget = note_widgets.NotePanelHeader(self)
+		self.headerWidget = qshot.entities.note.widgets.text.NotePanelHeader(self)
 		if DEBUG_COLORS:
 			self.headerWidget.setStyleSheet('background:pink')
 			self.setStyleSheet('background:grey')

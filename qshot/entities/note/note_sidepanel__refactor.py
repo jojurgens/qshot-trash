@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 import qshot
+import qshot.entities.note.widgets.text
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicon
 import qshot.entities.note.__init__ as note_init
@@ -37,7 +38,7 @@ class NewNoteBox(QtGui.QFrame):
 		self.f_subject.textEdited.connect(self.startedEditing)
 		self.f_subject.textEdited.connect(lambda x: self.subjectEdited.emit(x))
 
-		self.f_content = note_widgets.AutoSizeTextEdit(self)
+		self.f_content = qshot.entities.note.widgets.text.AutoSizeTextEdit(self)
 		self.f_content.setObjectName('f_content')
 
 		lay = self.mainLayout = QtGui.QVBoxLayout(self)

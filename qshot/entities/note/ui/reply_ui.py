@@ -111,7 +111,8 @@ class Ui_Form(object):
 		self.label_2.setText(_translate("Form", "   Reply id: ", None))
 		self.f_created_at.setText(_translate("Form", "{date}", None))
 
-from qshot.entities.note.note_widgets import AutoSizeTextEdit
+
+from qshot.entities.note.widgets.text import AutoSizeTextEdit
 
 if __name__ == "__main__":
 	import sys
