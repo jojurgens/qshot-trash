@@ -9,6 +9,7 @@ import warnings
 import qshot
 from qshot import Path
 import qshot.entities.note.widgets.attachments
+import qshot.entities.note.widgets.crap
 from qshot.qt import QtCore, QtGui, Qt
 import qshot._shameful_hacks as shame
 import qshot.config as CONFIG
@@ -286,11 +287,11 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		# make dicts of all widgets in gui
 		# We dont need this, but good for debugging (maybe)
 		for name, widget in gui.__dict__.items():
-			if type(widget) not in (note_widgets._NoteWidget, QtGui.QWidget, QtGui.QFrame)\
+			if type(widget) not in (qshot.entities.note.widgets.crap._NoteWidget, QtGui.QWidget, QtGui.QFrame)\
 			   and not name.startswith('xx_')\
 			   and not isinstance(widget, (QtGui.QScrollArea,
 						                   QtGui.QHBoxLayout, QtGui.QVBoxLayout,
-						                   note_widgets._NoteScrollArea,
+										   qshot.entities.note.widgets.crap._NoteScrollArea,
 						                   attachment_widgets.DroppableFrame,)):
 				self.widgets[name] = widget
 
@@ -713,8 +714,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 	def _highlightStepNotSet(self, note):
 		self._log.debug('')
-		note_widgets.show_popup_message(self, 'step',
-				                        'Pipeline step not set')
+		note_widgets.show_popup_message(self, 'step', 'Pipeline step not set')
+
 		def highlightStepButton():
 			menu = self.gui.button_step
 			menu.setFlat(True)

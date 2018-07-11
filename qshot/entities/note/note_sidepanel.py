@@ -6,6 +6,7 @@ import time, sys, warnings
 from datetime import datetime
 import qshot
 from qshot import sdict
+import qshot.entities.note.widgets.crap
 import qshot.entities.note.widgets.text
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.config as CONFIG
@@ -17,12 +18,6 @@ import qshot.entities.note.note_sidepanel__refactor as fuckfactor
 
 BUTTONS_BOTTOM = ['button_screenGrab', 'button_toolsMenu']
 
-QGROUPS = False
-if QGROUPS:
-	_widgetOrQGroup = note_widgets._widgetOrQGroup_GROUP
-else:
-	_widgetOrQGroup = note_widgets._widgetOrQGroup_WIDGET
-
 from qshot.loggers import register_logger
 _LOGNAME = note_init.get_logname(__file__)
 
@@ -33,7 +28,7 @@ def qvBoxLayout(parent, objectName):
 	lay.setObjectName(objectName)
 	return lay
 
-class NoteWidget(note_widgets._NoteWidget):
+class NoteWidget(qshot.entities.note.widgets.crap._NoteWidget):
 	signal_note_saved = QtCore.Signal(list, str)
 	signal_note_closed = QtCore.Signal(list, str)
 	signal_note_opened = QtCore.Signal(list, str)
@@ -277,7 +272,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		self.GRID = self._build_grid()
 
 		if self.config_page['page_type'] != 'Note':
-			splitterTopFrame = note_widgets._NoteWidget(self)
+			splitterTopFrame = qshot.entities.note.widgets.crap._NoteWidget(self)
 			splitterTopFrame.setObjectName(self.name+'/splitterTopFrame-2393h')
 			splitterTopLayout = qvBoxLayout(None, 'splitterTopLayout')
 			splitterTopFrame.setLayout(splitterTopLayout)
@@ -319,7 +314,7 @@ class NoteWidget(note_widgets._NoteWidget):
 			self.GRID.CONTROLLER.gridView.hide()
 			#self.box.gui._mainWidget.hide()
 		else:
-			self.splitter = note_widgets._Splitter(self)
+			self.splitter = qshot.entities.note.widgets.crap._Splitter(self)
 			self.splitter.GRID = self.GRID.CONTROLLER.gridView
 			self.splitter.setOrientation(QtCore.Qt.Vertical)
 			self.mainLayout.addWidget(self.splitter)

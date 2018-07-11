@@ -1,8 +1,5 @@
 from __future__ import print_function
-__all__ = ['ButtonMenu', 'DroppableFrame',
-           'ClosedNotesCheckBox', '_Splitter', '_NoteScrollArea _NoteWidget',
-           '_NoteButton', '_NoteRadioButton', '_NoteComboBox', 'show_popup_message',
-           '_widgetOrQGroup_GROUP', '_widgetOrQGroup_WIDGET']
+__all__ = ['ButtonMenu', 'DroppableFrame', 'ClosedNotesCheckBox', '_NoteScrollArea _NoteWidget']
 
 import qshot
 import qshot.qt
@@ -346,89 +343,6 @@ class NoteStepCombo(EntityCombo):
 
 # ******************************************************************************
 
-def __QtWidgets(): pass
-
-class _Splitter(QtGui.QSplitter):
-	def createHandle(self):
-		class SplitterHandle(QtGui.QSplitterHandle):
-			def __init__(self, orientation,  parent):
-				super(SplitterHandle, self).__init__(orientation, parent)
-				palette = self.palette()
-				palette.setBrush(QtGui.QPalette.Window, QtGui.QBrush(QtGui.QColor(199,199,199)))
-				self.setPalette(palette)
-		return SplitterHandle(self.orientation(), self)
-
-
-class _NoteScrollArea(QtGui.QScrollArea):
-	def show(self):
-		super(_NoteScrollArea, self).show()
-	def hide(self):
-		super(_NoteScrollArea, self).hide()
-	def setVisible(self, state):
-		super(_NoteScrollArea, self).setVisible(state)
-
-##	def resizeEvent(self, event):
-##		gui = self.parent().parent().gui
-##		gui.f_created_at.setVisible(self.width()>225)
-##		gui.f_author.setToolTip('%s/%s' % (self.width(), gui.f_author.width()))
-##		return super(_NoteScrollArea, self).resizeEvent(event)
-
-
-class _NoteWidget(QtGui.QWidget):
-	def show(self):
-		super(_NoteWidget, self).show()
-	def hide(self):
-		super(_NoteWidget, self).hide()
-	def setVisible(self, state):
-		super(_NoteWidget, self).setVisible(state)
-
-	def setObjectName(self, name):
-		super(_NoteWidget, self).setObjectName(name)
-		if isinstance(self, QtGui.QGroupBox):
-			self.setTitle(name)
-
-	def setMinimumSize(self, size):
-		if isinstance(self, QtGui.QGroupBox):
-			size = QtCore.QSize(size.width(), size.height()+50)
-		super(_NoteWidget, self).setMinimumSize(size)
-
-
-class _NoteButton(QtGui.QPushButton):
-	def show(self):
-		super(_NoteButton, self).show()
-	def hide(self):
-		super(_NoteButton, self).hide()
-	def setVisible(self, state):
-		super(_NoteButton, self).setVisible(state)
-
-
-class _NoteRadioButton(QtGui.QRadioButton):
-	def show(self):
-		super(_NoteRadioButton, self).show()
-	def hide(self):
-		super(_NoteRadioButton, self).hide()
-	def setVisible(self, state):
-		super(_NoteRadioButton, self).setVisible(state)
-
-
-class _NoteComboBox(QtGui.QComboBox):
-	def show(self):
-		super(_NoteComboBox, self).show()
-	def hide(self):
-		super(_NoteComboBox, self).hide()
-	def setVisible(self, state):
-		super(_NoteComboBox, self).setVisible(state)
-
-
-class _NoteLabel(QtGui.QLabel):
-	def show(self):
-		super(_NoteLabel, self).show()
-	def hide(self):
-		super(_NoteLabel, self).hide()
-	def setVisible(self, state):
-		super(_NoteLabel, self).setVisible(state)
-
-
 def show_popup_message(parent, what, lines, timeout=4000):
 	popupParent = parent
 	popup = parent.NoteApp.showPopupThing('Step not set', parent=popupParent,
@@ -450,42 +364,29 @@ def show_popup_message(parent, what, lines, timeout=4000):
 	return popup
 
 
-class _widgetOrQGroup_GROUP(QtGui.QGroupBox):
-	def __init__(self, parent, name='', contentsMargin=False):
-		super(_widgetOrQGroup_GROUP, self).__init__(parent)
-		if name:
-			self.setTitle(name)
-			self.setObjectName(name)
-		if contentsMargin:
-			self.setContentsMargins(*contentsMargin)
+##	def resizeEvent(self, event):
+##		gui = self.parent().parent().gui
+##		gui.f_created_at.setVisible(self.width()>225)
+##		gui.f_author.setToolTip('%s/%s' % (self.width(), gui.f_author.width()))
+##		return super(_NoteScrollArea, self).resizeEvent(event)
 
-class _widgetOrQGroup_WIDGET(QtGui.QWidget):
-	def __init__(self, parent, name='', contentsMargin=False):
-		super(_widgetOrQGroup_WIDGET, self).__init__(parent)
-		if name:
-			self.setObjectName(name)
-		if contentsMargin:
-			self.setContentsMargins(*contentsMargin)
 
-	def setTitle(self, x):
-		pass
-
-if __name__=='__main__':
-	from qshot.entities.note.widgets.text import AutoSizeTextEdit
-	app = QtGui.QApplication([])
-	widget = QtGui.QWidget()
-	lay = QtGui.QVBoxLayout(widget)
-	text = AutoSizeTextEdit(None)
-
-	butt = QtGui.QPushButton('ButtonMenu')
-	menu = ButtonMenu(None, 'status', butt, 'Shot', 'knutsen')
-	butt.setMenu(menu)
-
-	frame = qshot.attachments.DroppableFrame(None)
-
-	lay.addWidget(text)
-	lay.addWidget(butt)
-	lay.addWidget(frame)
-
-	widget.show()
-	app.exec_()
+##if __name__=='__main__':
+##	from qshot.entities.note.widgets.text import AutoSizeTextEdit
+##	app = QtGui.QApplication([])
+##	widget = QtGui.QWidget()
+##	lay = QtGui.QVBoxLayout(widget)
+##	text = AutoSizeTextEdit(None)
+##
+##	butt = QtGui.QPushButton('ButtonMenu')
+##	menu = ButtonMenu(None, 'status', butt, 'Shot', 'knutsen')
+##	butt.setMenu(menu)
+##
+##	frame = qshot.attachments.DroppableFrame(None)
+##
+##	lay.addWidget(text)
+##	lay.addWidget(butt)
+##	lay.addWidget(frame)
+##
+##	widget.show()
+##	app.exec_()

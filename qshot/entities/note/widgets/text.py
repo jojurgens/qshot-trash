@@ -1,10 +1,12 @@
 import qshot
 from qshot import icons2 as qicons
 from qshot.entities import note as note_init
-from qshot.entities.note.note_widgets import _LOGNAME, show_popup_message
+from qshot.entities.note.note_widgets import show_popup_message
 from qshot.loggers import register_logger
 from qshot.qt import Qt, QtGui, QtCore
 from qshot.qt.widgets import auto_resizing_text_edit as auto_resizing_text_edit
+from qshot.loggers import register_logger
+_LOGNAME = note_init.get_logname(__file__)
 
 
 class _Mixin_EditWidget(object):

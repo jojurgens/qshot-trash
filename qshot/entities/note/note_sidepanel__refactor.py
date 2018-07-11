@@ -8,6 +8,7 @@ from qshot.entities.note import CSS
 import qshot.entities.note.note_widgets as note_widgets
 import qshot.entities.note._base_classes as base
 import qshot.config_tasks as config_tasks
+import qshot.entities.note.ui.reply_ui as reply_ui
 
 from qshot.loggers import register_logger
 _LOGNAME = note_init.get_logname(__file__)
@@ -282,8 +283,9 @@ class NewNoteLineEdit(QtGui.QLineEdit):
 			   and  noteWidget.edit_area.popups['subject_length_warning'].isVisible():
 				return
 			note_widgets.show_popup_message(
-		        noteWidget, 'subject_length_warning',
-		        "Subject line shouldn't be more than %i characters" % self.subject_max_length,
+		                        noteWidget, 'subject_length_warning',
+			                    ("Subject line shouldn't be more than %i characters"
+			                     % self.subject_max_length),
 		        timeout = 2000,
 		        move_to = self)
 		else:
@@ -304,7 +306,7 @@ class NewNoteLineEdit(QtGui.QLineEdit):
 	def returnPressed(self, *x):
 		super(NewNoteLineEdit, self).returnPressed(*x)
 
-import qshot.entities.note.ui.reply_ui as reply_ui
+
 class ReplyWidget(QtGui.QWidget):
 	log = register_logger(_LOGNAME+'.ReplyWidget')
 
