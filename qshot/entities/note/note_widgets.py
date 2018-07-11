@@ -4,23 +4,19 @@ __all__ = ['NoteSubjectLineEdit', 'AutoSizeTextEdit', 'ButtonMenu', 'DroppableFr
            'ClosedNotesCheckBox', '_Splitter', '_NoteScrollArea _NoteWidget',
            '_NoteButton', '_NoteRadioButton', '_NoteComboBox', 'show_popup_message',
            '_widgetOrQGroup_GROUP', '_widgetOrQGroup_WIDGET']
-import os, time
-import warnings
-import datetime as dt
 
 import qshot
 import qshot.qt
 
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
-import qshot.lib.helpers as h
 import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
 import qshot.config_tasks as config_tasks
 import qshot.entities.note as note_init
 from qshot.entities.note.page.note_cell import _ICONS2
 
-from qshot.loggers import get_logname, register_logger
+from qshot.loggers import register_logger
 _LOGNAME = note_init.get_logname(__file__)
 
 import qshot.config as CONFIG
@@ -551,279 +547,6 @@ class CopyPasteMenu(QtGui.QMenu):
 				           icon = ima.icon2('fa.repeat'))
 
 
-import qshot.qt.tank.playback_label as plb
-from qshot.qt.QtGui import QColor
-from qshot.configg.gui import look
-COLORS = look['colors']['accordion']
-
-class LinkedVersionButton(QtGui.QPushButton):
-	playLinkedVersion = QtCore.Signal(object)
-	_log = register_logger(_LOGNAME+'.LinkedVersionButton')
-
-	config = {'dayLabelHeight': 30,
-		      'emptySucker': 20,
-		      'shotBoxHeight': 105,
-		      'shotBoxSpacing': 5,
-		      'shotBoxWidth': 138,
-		      'shotSpacing': 15,
-		      'showThumbnails': True,
-		      'thumbnailHeight': 72,
-	          'offsetTop': 5,
-	          'offsetLeft': 7,
-	          'titleTop': True}
-	_offset = 7
-	_height = 105
-
-	def __init__(self, parent):
-		super(LinkedVersionButton, self).__init__(parent)
-		self._log.nag('')
-		self._version = None
-		self._hover = False
-		self._playIcon = qicons.Icon(qshot.ROOT+r'\qt\tank\playback_label\play_icon.png').QPixmap
-		self._playIconInactive = qicons.Icon(qshot.ROOT+r'\qt\tank\playback_label\play_icon_inactive.png').QPixmap
-
-		#self.setFixedWidth(140)
-		self.setFixedHeight(self._height)
-		self.setStyleSheet('background-color:fuchsia')
-		self.setObjectName('LinkedVersionButton')
-
-		boldFont = QtGui.QFont()
-		boldFont.setBold(True)
-		self._painting = {
-		    'rectColor': QColor(*COLORS['headerColor']),
-		    'shotNamePen': QtGui.QPen(QColor('lightBlue')),
-		    'shotNameFont': boldFont,
-		    'infoPen': QtGui.QPen(QColor(150,150,150)) # QtGui.QPalette.Shadow
-		    }
-		self._paintOptions = {
-		    'title_below_thumbnail': False,
-		    'shorten_shotname': True
-		}
-
-	def load(self, version):
-		self._log.nag('')
-		self.show()
-		self._version = version
-##		self.repaint()
-
-	def clear(self):
-		self._log.nag('')
-		self.hide()
-		self._version = None
-
-
-##	def playCommand(self):
-##		self._log.debug('')
-##		import qshot.gui.main_config as main_config
-##		import qshot.programs.rv.rv as rv
-##		import qshot.reader2 as read2
-##
-##		self.config_global = main_config.Config(self)
-##		self.page_type = 'Shot'
-##		read2.add_master_version_to_shot(shotlist, inject=True)
-##
-##		playback, playlist = rv.get_playlist_from_shotlist(self, shotlist)
-##		rv.Rv(playlist).play()
-
-
-	def paintEvent( self, event ):
-		if not self._version:
-			return
-
-		painter = QtGui.QPainter()
-		painter.begin(self)
-
-		rect = self.rect()
-		x, y, w, h = rect.x(), rect.y(), rect.width(), rect.height()
-
-		rect = QtCore.QRect(x, y, w, self._height)
-		painter.fillRect(rect, self._painting['rectColor'])
-
-		self._paintShotName(painter, x, y, w, h)
-		pixmap = self._paintThumbnail(painter, x, y, w, h)
-		self._paintVersionInfo(painter, pixmap.width())
-
-		if self._hover:
-			thumbnailRect = self._thumbnailRect(pixmap, x, y, w, h)
-##			x = w / 2
-##			y = y / 2
-##			x = (128/2)-(41/2) + self._offset
-			x = (thumbnailRect.width() / 2) - 20 + self._offset
-			y = thumbnailRect.y() + (thumbnailRect.height()/2) - (self._playIcon.height() / 2)
-			painter.setRenderHint(QtGui.QPainter.Antialiasing)
-			if QtGui.QApplication.mouseButtons() == Qt.LeftButton:
-				painter.drawPixmap(x, y, self._playIcon)
-			else:
-				painter.drawPixmap(x, y, self._playIconInactive)
-		painter.end()
-
-	def _paintThumbnail(self, painter, x, y, w, h):
-		thumbnail = self._version['thumbnail']
-
-		if thumbnail and thumbnail['thumbnail_path']:
-			img = thumbnail['thumbnail_path']
-			if '%' in img:
-				img = img % 64
-			pixmap = QtGui.QPixmap(img)
-			pixmap = pixmap.scaled(pixmap.width()*2, pixmap.height()*2)\
-		                    .scaled(120, 120, Qt.KeepAspectRatio, Qt.SmoothTransformation)
-
-			thumbNailRect = self._thumbnailRect(pixmap, x, y, w, h)
-			painter.drawPixmap(thumbNailRect.x(), thumbNailRect.y(), pixmap)
-			return pixmap
-
-	def _paintShotName(self, painter, x, y, w, h):
-		painter.save()
-		painter.setPen(self._painting['shotNamePen'])
-		painter.setFont(self._painting['shotNameFont'])
-
-		text = self._version['code']
-
-		# Ellide text from left, since usually that will be the shot name
-		rect = self._shotNameRect(x, y, w, h)
-		vis = self.visibleRegion().rects()[0]
-		metrics = QtGui.QFontMetrics(self._painting['shotNameFont'])
-		title =  (self._version['code'] + ' (%s)'
-		          %  ('Gallery' if self._version['entity_type']=='Assetfile'
-		              else self._version['entity_type']))
-		elided  = metrics.elidedText(title, Qt.ElideLeft, vis.width())
-
-		painter.drawText(rect,  Qt.AlignLeft | Qt.AlignTop, elided)
-
-		rect.setY(rect.y()+20)
-		painter.drawText(rect,  Qt.AlignLeft | Qt.AlignTop, str(self))
-
-		painter.restore()
-
-	def _paintVersionInfo(self, painter, thumbnailWidth, ):
-		painter.setPen(self._painting['infoPen'])
-		x,y,w,ht = self._versionInfoRectNumbers(thumbnailWidth)
-		if self._version['entity_type']=='Version':
-			prefix = 'Rendered '
-			date = self._version['newest']
-		else:
-			prefix = 'Modified '
-			date = self._version['file_modified']
-
-		painter.drawText(x, y, w, ht,
-				         Qt.AlignLeft | Qt.AlignTop,
-		                 prefix+self._prettyDate(date))
-
-		painter.drawText(x, y+18, w, ht,
-				         Qt.AlignLeft | Qt.AlignTop,
-				         '(%s)' % h.time_ago(date))
-
-		if self._version['length']:
-			frames = ('1 frame' if self._version['length'] ==1 \
-		          else '%i frames' % self._version['length'])
-			painter.drawText(x, y+36, w, ht,
-		                     Qt.AlignLeft | Qt.AlignTop,
-		                     frames)
-
-	def _shotNameRect(self, x, y, w, h):
-		cnf = self.config
-		if cnf['titleTop']:
-			y += 4
-		else:
-			if cnf['showThumbnails']:
-				y += cnf['thumbnailHeight'] + cnf['shotBoxSpacing'] * 2
-			else:
-				y += cnf['shotBoxSpacing']
-		return QtCore.QRect(x + cnf['offsetLeft'],
-		                    y + cnf['offsetTop'], w,  16)
-
-	def _thumbnailRect(self, pixmap, x, y, w, h):
-		cnf = self.config
-		pixw, pixh = pixmap.width(), pixmap.height()
-		if cnf['titleTop']:
-			return QtCore.QRect(x + cnf['offsetLeft'],
-			                    y + cnf['offsetTop'] + 25,
-				                pixw, pixh)
-		else:
-			return QtCore.QRect(x + self._offset,
-				                y + self._offset,
-				                pixw, pixh)
-
-	def _versionInfoRectNumbers(self, thumbnailWidth):
-		cnf = self.config
-		if cnf['titleTop']:
-			return (thumbnailWidth + cnf['offsetLeft'] + 10, cnf['offsetTop'] + 25, 200, 20)
-		else:
-			return (thumbnailWidth + cnf['offsetLeft'] + 10, cnf['offsetTop'], 200, 20)
-
-
-	def _prettyDate(self, date):
-		# This code is repeated in so many places
-		ddate = date.date()
-		datestring = date.strftime('%Y-%m-%d')
-		timestr = date.strftime('%H.%M.%S')
-		today = dt.datetime.now().date()
-
-		time_ago = ''
-		if ddate == today:
-			datestring = 'Today, '+timestr
-		elif ddate == today - dt.timedelta(1):
-			datestring = 'Yesterday, '+timestr
-		elif self.is_this_week(date):
-			datestring = date.strftime('%A %d,') + timestr
-		elif self._isLastWeek(date):
-			datestring = date.strftime('%A %d')
-		else:
-			datestring = date.strftime('%B %d, %Y')
-			datestring = datestring.replace(', 2017','')
-		return datestring
-
-	def is_this_week(self, day):
-		return day.isocalendar()[1] == dt.date.today().isocalendar()[1]
-
-	def _isLastWeek(self, day):
-		return day.isocalendar()[1] == dt.date.today().isocalendar()[1]-1
-
-
-	# Shotgun Tank:
-	def enterEvent(self, event):
-		"""
-		Fires when the mouse enters the widget space
-		"""
-		QtGui.QPushButton.enterEvent(self, event)
-		#if self._playable:
-		self._hover = True
-		self.repaint()
-
-	def leaveEvent(self, event):
-		"""
-		Fires when the mouse leaves the widget space
-		"""
-		QtGui.QPushButton.leaveEvent(self, event)
-		#if self._playable:
-		self._hover = False
-		self.repaint()
-
-	def mousePressEvent(self, event):
-		"""
-		Fires when the mouse is pressed
-		"""
-		QtGui.QPushButton.mousePressEvent(self, event)
-		#if self._playable and self._hover:
-		self.playLinkedVersion.emit(self)
-
-
-class LinkedAssetfileButton(LinkedVersionButton):
-	_height = 155
-
-	def _paintVersionInfo(self, painter, thumbnailWidth, ):
-		painter.setPen(self._painting['infoPen'])
-		x,y,w,ht = self._versionInfoRectNumbers(thumbnailWidth)
-
-		painter.drawText(x, y, w, ht,
-				         Qt.AlignLeft | Qt.AlignTop,
-		                 self._prettyDate(self._version['file_modified']))
-
-		painter.drawText(x, y+18, w, ht,
-				         Qt.AlignLeft | Qt.AlignTop,
-				         '(added by %s, %s)' % (self._version['created_by_str'],
-		                                        self._prettyDate(self._version['created_at'])))
-
 ##		frames = ('1 frame' if self._version['length'] ==1 \
 ##		          else '%i frames' % self._version['length'])
 ##		painter.drawText(x, y+36, w, ht,
@@ -1003,7 +726,6 @@ if __name__=='__main__':
 	menu = ButtonMenu(None, 'status', butt, 'Shot', 'knutsen')
 	butt.setMenu(menu)
 
-	import qshot.entities.note.widgets.attachments as attachment_widgets
 	frame = qshot.attachments.DroppableFrame(None)
 
 	lay.addWidget(text)
