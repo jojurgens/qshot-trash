@@ -223,30 +223,40 @@ class ThumbnailButton(qt.QtGui.QPushButton):
 	@qshot.swallow
 	def setToolTip(self, attached):
 		self._nag('')
+		self.setStyleSheet('color:rgb(55,55,55)')
 		if isinstance(attached, basestring):
 			return super(ThumbnailButton, self).setToolTip(attached)
+
 		import pprint
 		import qshot.lib.helpers as h
-		import datetime as dt
+
+		data = {
+			'file_prettyDate': attached[0].get('thumbnail_source_date'),
+			'added_prettyDate': attached[0].get('thumbnail_date'),
+			'file_age': '',
+			'added_age': ''
+		}
 		try:
 			filedate = dt.datetime.strptime(attached[0]['thumbnail_source_date'],
-			                                '%Y-%m-%d %H:%M:%S')
-			_prettyDate = filedate.strftime('%B %d, %Y - %H:%M')
-			age = h.time_ago(filedate)
-		except TypeError:
-			_prettyDate = attached[0].get('thumbnail_source_date')
-			age = ''
+				                            '%Y-%m-%d %H:%M:%S')
+			data['file_prettyDate'] = filedate.strftime('%B %d, %Y - %H:%M')
+			data['file_age'] = h.time_ago(filedate)
 
-		tooltip = ('{thumbnail_origin}<br>'
-		           '{_prettyDate} ({age})')\
-		    .format(thumbnail_origin = attached[0]['thumbnail_origin'],
-		            _prettyDate = _prettyDate,
-		            age = age)
+			added_date = dt.datetime.strptime(attached[0]['thumbnail_date'],
+				                              '%Y-%m-%d %H:%M:%S')
+			data['added_prettyDate'] = added_date.strftime('%B %d, %Y - %H:%M')
+			data['added_age']  = h.time_ago(added_date)
+		except TypeError:
+			pass
+
+		tooltip = (('<b>Source:</b> {thumbnail_origin}<br>'
+			       '<b>File Date:</b> {file_prettyDate} ({file_age})<br>'
+			       '<b>Added:</b> {added_prettyDate} ({added_age})')
+			       .format(thumbnail_origin = attached[0]['thumbnail_origin'], **data))
 		if 'qshot-dev' in __file__:
 			tooltip += '<br><pre>%s</pre>' % pprint.pformat(attached[0])
 
 		super(ThumbnailButton, self).setToolTip(tooltip)
-		self.setStyleSheet('color:rgb(220,220,220)')
 
 
 	def resizeThumbnail(self):
