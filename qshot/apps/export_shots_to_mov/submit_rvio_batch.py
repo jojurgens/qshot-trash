@@ -66,7 +66,11 @@ if __name__=='__main__':
 			print "Create output folder '%s'" % parentdir
 			os.mkdir(parentdir)
 
-		print 'Execute Rvio command'
+		print '-'*100
+		print 'Execute Rvio command:'
+		print entry['command']
+		print '-'*100,'\n'
+
 		process = subprocess.Popen(entry['command'])
 		print 'RESULT:', process.communicate()
 

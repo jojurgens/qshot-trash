@@ -70,7 +70,7 @@ SAVE_ACTIVITY = False
 
 _OPTIONS = {'audio_offset': 0,
             'format': FORMAT,
-##            'fullscreen': False,
+            #'fullscreen': False,
             'play_audio': True,
             'playback_range': {},
             'max_width': 1920,
@@ -312,8 +312,8 @@ def _get_rvio_command_AND_check_date(entity, output_dir,
 			fps = entity['project']['fps']
 		except:
 			fps = 25 if ('olsenbanden'  in entity['projectname']
-				        or 'kongsberg' in entity['projectname']
-				        or 'knerten4'  in entity['projectname']) \
+				         or 'kongsberg' in entity['projectname']
+				         or 'knerten4'  in entity['projectname']) \
 				else qshot.constants.FPS_DEFAULT
 
 	options, playlist = rv.get_playlist_from_shotlist(None, [entity],
@@ -475,12 +475,13 @@ ex.main(project = '{project}',
 
 	shotrecords = get_shots(project, steps, seqs, shots)
 	if 'animatic' in steps and project=='sabeltann':
-		puters = ['hallofframe', 'rb11', 'rb13', 'rb14', 'rb16', 'rb17', 'rb19', 'rb20', 'rb22', 'rb23', 'rb25', 'rb26', 'rb28',
-		          'rws02', 'rws04', 'rws07', 'sm01', 'stasjon100', 'stasjon102', 'stasjon103', 'stasjon104', 'stasjon106',
-		          'stasjon109', 'stasjon110', 'stasjon112', 'stasjon113', 'stasjon49', 'stasjon52', 'stasjon53', 'stasjon58',
-		          'stasjon64', 'stasjon68', 'stasjon70', 'stasjon71', 'stasjon73', 'stasjon75', 'stasjon76', 'stasjon77',
-		          'stasjon79', 'stasjon80', 'stasjon82', 'stasjon83', 'stasjon85', 'stasjon88', 'stasjon89', 'stasjon91',
-		          'stasjon92', 'stasjon94', 'stasjon96', 'stasjon97', 'stasjon98']
+		# Avid dnhxhr (or something like that) hack
+		puters = ['hallofframe', 'justinbieber01', 'rb11', 'rb13', 'rb14', 'rb16', 'rb17', 'rb19', 'rb20', 'rb22', 'rb23',
+		          'rb25', 'rb26', 'rb28', 'rws02', 'rws04', 'rws07', 'sm01', 'stasjon100', 'stasjon102', 'stasjon103',
+		          'stasjon104', 'stasjon106', 'stasjon109', 'stasjon110', 'stasjon112', 'stasjon113', 'stasjon49',
+		          'stasjon52', 'stasjon53', 'stasjon58', 'stasjon64', 'stasjon68', 'stasjon70', 'stasjon71', 'stasjon73',
+		          'stasjon75', 'stasjon76', 'stasjon77', 'stasjon79', 'stasjon80', 'stasjon82', 'stasjon83', 'stasjon85',
+		          'stasjon88', 'stasjon89', 'stasjon91', 'stasjon92', 'stasjon94', 'stasjon96', 'stasjon97', 'stasjon98']
 
 		renderargs = {
 		    'hosts': ','.join(puters),
@@ -499,7 +500,7 @@ ex.main(project = '{project}',
 	# Quick'n dirty hack to test which machines can render DNxHR
 	##from qshot.api import find
 	##comps = find('Computer', [['comprank_group','is_not', 0]],
-    ##             order_by=[('comprank_group', 'desc')])
+	##             order_by=[('comprank_group', 'desc')])
 	##for puter in comps:
 	##	puter = puter['code']
 	##		renderargs = {

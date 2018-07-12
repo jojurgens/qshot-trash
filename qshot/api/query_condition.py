@@ -87,7 +87,7 @@ def do_condition(E, condition, cond_joins):
 		'conditions': [['status', 'is', ['rdy']],
 	                   ['usernames', 'is', [u'Jo']]]}
 
-	Or just a single condition PREDICATE: ::
+	Or just a single condition PREDICATE (what the hell do we call these different things): ::
 
 	   ['usernames', 'is', [u'Jo']
 
@@ -97,6 +97,9 @@ def do_condition(E, condition, cond_joins):
 	if isinstance(condition, dict):
 		condition.pop('hello', None)
 
+	if not isinstance(condition, dict):
+		qshot.RAISE_HELL('condition aint dict, man')
+
 	if isinstance(condition, dict):
 		"""If dict, this is a complete ENTRY -
 		eg {'operator': 'and', 'conditions':[...]}. Call this function recursively
@@ -105,7 +108,7 @@ def do_condition(E, condition, cond_joins):
 			qshot.RAISE_HELL('condition is None')
 			return None
 
-		more_conditions = []
+		expr_list = []
 		for cond in condition['conditions']:
 			if c.JOIN_PATH in cond:
 				# Oh man, this is gonna be hard 2018-07-10
@@ -125,7 +128,9 @@ def do_condition(E, condition, cond_joins):
 							# no entity can be linked to ALL on the other side, okay?
 							# just ignore it
 							pass
-						clause = _one_to_many(E, join_column_name, 'shitboing', cond['conditions'][0][2])
+						expression = _one_to_many(E, join_column_name, 'shitboing',
+						                          cond['conditions'][0][2])
+						expr_list.append(expression)
 				else:
 					# Schema not in use yet
 					join_column_schema = SCHEMA[E.__tablename__][join_column_name]
@@ -151,16 +156,16 @@ def do_condition(E, condition, cond_joins):
 					#   				  'uselist': True},
 					#    'relationship_type': 'm2m',
 					#    'type': 'RelationshipProperty'}
-					join_conditions = do_condition(other_table, cond, cond_joins=None)
-					more_conditions.append(join_conditions)
+					expression = do_condition(other_table, cond, cond_joins=None)
+					expr_list.append(expression)
 
 					# The join will be added to query upstairs
 					cond_joins.append(getattr(E, join_column_name))
 
 			# Recurse each entry, but skip hacky `custom_search` conditions
 			elif isinstance(cond, dict) and cond.get('custom_search'):
-				custom_search = do_custom_search(E, cond)
-				more_conditions.append(custom_search)
+				custom_search_expression = do_custom_search(E, cond)
+				expr_list.append(custom_search_expression)
 			else:
 				# RELATIONAL CONDITION HACK - some old ugly whatever from 2016
 				##if (isinstance(cond, dict) and cond['conditions'] == 'RELATIONAL CONDITION HACK'):
@@ -175,11 +180,10 @@ def do_condition(E, condition, cond_joins):
 					# qshot.api.query_conditions - part of a refactor that was forgotten!
 					condition.setdefault('refactor', [])
 
-
 					# No filthy hacks - go on
 					if isinstance(cond, list):
 						condition['refactor'].append(SingleCondition(cond))
-						append_condition = do_single_clause(E, condition['refactor'][-1])
+						expression = do_single_clause(E, condition['refactor'][-1])
 					else:
 						# Condition dict formatting is a bit... over sensitive If we somehow
 						# got passed just a single condition entry (like from sidebar
@@ -190,24 +194,29 @@ def do_condition(E, condition, cond_joins):
 						              and isinstance(cond['conditions'][1], basestring)
 						              and cond['conditions'][1] in kw._operators):
 							cond['conditions'] = [cond['conditions']]
-						append_condition = do_condition(E, cond, cond_joins=None)
+						expression = do_condition(E, cond, cond_joins=None)
 
-					if append_condition is not None:
-						more_conditions.append(append_condition)
+					if expression is not None:
+						assert isinstance(expression, sqlalchemy.sql.elements.BinaryExpression)
+						expr_list.append(expression)
+					else:
+						expression # breakpoint 2018-07-12
 
-		if any([x is None for x in more_conditions]):
+		if any([x is None for x in expr_list]):
 			raise qshot.QueryError('predicate is None')
-		if more_conditions is None or more_conditions == []:
+
+		if expr_list is None or expr_list == []:
 			return None
 
-		if len(more_conditions)==1:
+		if len(expr_list)==1:
 			# it was only a single condition
-			thing = more_conditions[0]
+			final_expression = expr_list[0]
 		else:
-			# match all expressions, or any
+			# match all expr_list, or any
 			and_or = _get_and_or(condition)
-			thing  = and_or(*more_conditions)
-		return thing
+			final_expression  = and_or(*expr_list)
+		return final_expression
+
 
 def do_single_clause(E, condition):
 		"""Single clause/predicate (not sure what to call it - for example

@@ -10,6 +10,7 @@ del(imp, startup)
 
 import qshot
 from qshot.qt import QtCore, Qt, QtGui
+import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.config_tasks as config_tasks
 import qshot.qt.process_dialog as process_dialog
@@ -84,18 +85,16 @@ class Window(QtGui.QDialog):
 		                                                  showReport=False)
 		self.processWidget.setSizePolicy(QtGui.QSizePolicy.Expanding,
 		                                 QtGui.QSizePolicy.Expanding)
-		#self.processWidget.setStyleSheet('background-color:pink')
-		#if self.processWidget:
-##		self.processWidget.setMinimumWidth(800)
+
 		self.horLayout.addWidget(self.processWidget)
-		if 'qshot-dev' in __file__:
-			if len(sys.argv) > 1:
-				text = ' '.join(sys.argv)
-			else:
-				text = __file__
-			self._sysArgvLineEdit = QtGui.QLineEdit(text)
-			self._sysArgvLineEdit.setReadOnly(True)
-			self.mainLayout.addWidget(self._sysArgvLineEdit)
+		##if 'qshot-dev' in __file__:
+		if len(sys.argv) > 1:
+			text = ' '.join(sys.argv)
+		else:
+			text = __file__
+		self._sysArgvLineEdit = QtGui.QLineEdit(text)
+		self._sysArgvLineEdit.setReadOnly(True)
+		self.mainLayout.addWidget(self._sysArgvLineEdit)
 
 		#self.processWidget.layout().addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
 		#                                          QtGui.QSizePolicy.Minimum))
@@ -124,8 +123,7 @@ class Window(QtGui.QDialog):
 		#self.setLayout(lay)
 
 		self._buildControlPanel()
-
-		self.addAction
+		qth.addObjectNames(self)
 
 	def _buildControlPanel(self):
 		self.controlPanel = QtGui.QWidget()
@@ -340,6 +338,9 @@ class _OutputSettingsWidget(QtGui.QGroupBox):
 
 		##self.customPath.setEnabled(False)
 		vbox.addWidget(self.customPath)
+##		for name, widget in self.__dict__.items():
+##			if hasattr(widget, 'setObjectName') and not widget.objectName():
+##				widget.setObjectName(name)
 
 	def _onChecked(self, *x):
 		outType = self.outputType()
@@ -366,7 +367,7 @@ class _OutputSettingsWidget(QtGui.QGroupBox):
 
 	def path(self):
 		if self.outputType() != 'editorial':
-			_LOG.debug("path=''" % self.customPath.text())
+			_LOG.debug("path='%s'" % self.customPath.text())
 			return self.customPath.text()
 		return ''
 

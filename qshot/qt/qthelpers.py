@@ -510,6 +510,22 @@ def xyValues(thing):
 	else:
 		raise TypeError(str(thing))
 
+def addObjectNames(instance):
+	"""
+	Adds objectName to all widgets bound to given Qt widget instance, using
+	the attribute names on the parent instance. Ignores widgets that already
+	have their objectname set.
+	"""
+	for name, widget in instance.__dict__.items():
+		if isinstance(widget, dict):
+			for k, v in widget.items():
+				if hasattr(v, 'setObjectName') and not v.objectName():
+					v.setObjectName(k)
+					addObjectNames(v)
+		elif hasattr(widget, 'setObjectName') and not widget.objectName():
+			widget.setObjectName(name)
+			addObjectNames(widget)
+
 # dammit - can't get this to work
 def findByAddress(parent, address=''):
 	"""
