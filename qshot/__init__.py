@@ -402,7 +402,7 @@ class _Constants:
 	HASH_TYPE = 'entity_type'
 	STEP_SEPARATOR = '_'
 	JOIN_OPERATOR = '>#>'
-	JOIN_PATH = 'join _path'
+	JOIN_PATH = 'join_path'
 
 	# Refactoring Assetfile; Asset.files etc
 	# The table and properties will be renamed eventually

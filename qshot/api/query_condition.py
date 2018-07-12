@@ -107,37 +107,55 @@ def do_condition(E, condition, cond_joins):
 
 		more_conditions = []
 		for cond in condition['conditions']:
-			if 'join_path' in cond:
+			if c.JOIN_PATH in cond:
 				# Oh man, this is gonna be hard 2018-07-10
-				join_column_name   = cond['join_path'].split('.')[1]
-				join_column_schema = SCHEMA[E.__tablename__][join_column_name]
-				join_column        = getattr(E, join_column_name)
-				# We should be able to figure out what the table on the other side
-				# is using the schema, but that isn't implemented satisfactoraliy yet.
-				# So just use Shotgun style column names for now - we should support that anyway
-				#
-				# Current schema:
-				#   {'column_info': None,
-				#    'default': None,
-				#    'length': None,
-				#    'name': 'assets',
-				#    'nullable': False,
-				#    'relationship': {'_primaryjoin': None,
-				#   				  'back_populates': 'shots',
-				#   				  'backref': None,
-				#   				  'primaryjoin': [['Shot', 'id'],
-				#   				                  ['x_Shot_Asset', 'Shot_id']],
-				#   				  'primaryjoin_str': 'Shot.id>x_Shot_Asset.Shot_id',
-				#   				  'secondary': 'x_Shot_Asset',
-				#   				  'uselist': True},
-				#    'relationship_type': 'm2m',
-				#    'type': 'RelationshipProperty'}
-				other_table = m.TABLES[cond['join_path'].split('.')[2]]
-				join_conditions = do_condition(other_table, cond, cond_joins=None)
-				more_conditions.append(join_conditions)
+				tokens = cond[c.JOIN_PATH].split('.')
+				join_column_name   = tokens[0]
+				other_table_name = tokens[1]
+				other_table = m.TABLES[tokens[1]]
 
-				# The join will be added to query upstairs
-				cond_joins.append(getattr(E, join_column_name))
+				if len(tokens)==2 or tokens[2]=='id':
+					# cheap one2many hack
+					# we handle these further down as well - if condition is missing
+					# c.JOIN_PATH, it won't be picked up here. Will be deprecated
+					if is_m2o(E, join_column_name):
+						assert len(cond['conditions'])==1
+						if condition['operator']=='all':
+							# using `all` rather than `any` on a m2o query makes no sense.
+							# no entity can be linked to ALL on the other side, okay?
+							# just ignore it
+							pass
+						clause = _one_to_many(E, join_column_name, 'shitboing', cond['conditions'][0][2])
+				else:
+					# Schema not in use yet
+					join_column_schema = SCHEMA[E.__tablename__][join_column_name]
+
+					join_column        = getattr(E, join_column_name)
+					# We should be able to figure out what the table on the other side
+					# is using the schema, but that isn't implemented satisfactoraliy yet.
+					# So just use Shotgun style column names for now - we should support that anyway
+					#
+					# Current schema:
+					#   {'column_info': None,
+					#    'default': None,
+					#    'length': None,
+					#    'name': 'assets',
+					#    'nullable': False,
+					#    'relationship': {'_primaryjoin': None,
+					#   				  'back_populates': 'shots',
+					#   				  'backref': None,
+					#   				  'primaryjoin': [['Shot', 'id'],
+					#   				                  ['x_Shot_Asset', 'Shot_id']],
+					#   				  'primaryjoin_str': 'Shot.id>x_Shot_Asset.Shot_id',
+					#   				  'secondary': 'x_Shot_Asset',
+					#   				  'uselist': True},
+					#    'relationship_type': 'm2m',
+					#    'type': 'RelationshipProperty'}
+					join_conditions = do_condition(other_table, cond, cond_joins=None)
+					more_conditions.append(join_conditions)
+
+					# The join will be added to query upstairs
+					cond_joins.append(getattr(E, join_column_name))
 
 			# Recurse each entry, but skip hacky `custom_search` conditions
 			elif isinstance(cond, dict) and cond.get('custom_search'):
@@ -210,6 +228,7 @@ def do_single_clause(E, condition):
 		if is_m2o(E, attr):
 			# if column is on the many side of a one to many relationship, call a
 			# different function.
+			qshot.RAISE_HELL('o2m')
 			return _one_to_many(E, attr, comparison, value)
 
 		# Make sure comparision argument is named correctly
