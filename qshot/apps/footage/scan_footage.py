@@ -20,6 +20,8 @@ _LOG = getLogger(getLogName(__file__))
 
 
 class Window(QtGui.QDialog):
+	valueChanged = QtCore.Signal()
+
 	_windowTitle = 'VersionScanner'
 	_label = 'Search for Versions in %i Shots'
 	__id__ = ('qshot', 'scan_versions')
@@ -104,6 +106,7 @@ class Window(QtGui.QDialog):
 		if self.WHAT=='export_movie_dialog':
 			self.outputSettings = _OutputSettingsWidget(self , self.project)
 			self.processWidget.verticalLayout.addWidget(self.outputSettings)
+			self.outputSettings.valueChanged.connect(self.valueChanged)
 
 		title = QtGui.QLabel(self._label % len(self.shots))
 		if title:
@@ -169,6 +172,7 @@ class Window(QtGui.QDialog):
 ##					lay2.addWidget(Separator(self))
 			layout.addWidget(cb)
 			self.checkBoxes[code] = cb
+			cb.clicked.connect(self.valueChanged)
 
 	def _addStepCheckBoxes(self, lay2):
 		for step in self.steps:
@@ -184,6 +188,7 @@ class Window(QtGui.QDialog):
 				cb.setChecked(True)
 			lay2.addWidget(cb)
 			self.checkBoxes[step] = cb
+			cb.clicked.connect(self.valueChanged)
 
 	def getValues(self):
 		steps = []
@@ -194,12 +199,12 @@ class Window(QtGui.QDialog):
 		if self.WHAT=='export_movie_dialog':
 			pyscript = r'C:\qvisten_pipeline\qshot_beta\qshot\apps\export_shots_to_mov\export_shots_to_mov2.py'
 
-			seqs  = [x['code'] for x in self.seqs]   if self.seqs  else None
-			shots = [x['code'] for x in self.shots]  if self.shots else None
+			seqs  = map(str, [x['code'] for x in self.seqs] )  if self.seqs  else None
+			shots = map(str, [x['code'] for x in self.shots])  if self.shots else None
 
 			args = {
-				'project':     self.project['code'],
-				'steps':       steps,
+				'project':     str(self.project['code']),
+				'steps':       map(str, steps),
 				'seqs':        seqs,
 				'shots':       shots,
 				'output_dir':  self.outputSettings.path(),
@@ -304,6 +309,8 @@ class Window(QtGui.QDialog):
 
 
 class _OutputSettingsWidget(QtGui.QGroupBox):
+	valueChanged = QtCore.Signal()
+
 	def __init__(self, parent, project):
 		super(_OutputSettingsWidget, self).__init__(parent)
 		_LOG.debug('')
@@ -346,7 +353,7 @@ class _OutputSettingsWidget(QtGui.QGroupBox):
 			                        % dt.datetime.now().strftime('%Y-%m-%d'))
 		else:
 			self.customPath.setText('')
-
+		self.valueChanged.emit()
 
 	def outputType(self):
 		outType = 'editorial'
@@ -379,13 +386,20 @@ class BatchGuiApp(qshot.core.Application):
 		                                  id_2018=(qshot.__id2__, 'BatchGuiApp-%s' % what))
 		self.__dict__.update(self._initial_args)
 		del(self._initial_args)
-		#isinstance(self, qshot.core.Application)
-
+		isinstance(self, qshot.core.Application)
 
 	def build_gui(self):
 		self.window = Window(self._parent_widget, self.WHAT, project=self.project,
 		                     seqs=self.seqs, shots=self.shots)
 		self.window.accepted.connect(self.run)
+		self.window.valueChanged.connect(self._update_cmd_preview)
+		self._update_cmd_preview()
+
+	def _update_cmd_preview(self):
+		if hasattr(self.window, '_sysArgvLineEdit'):
+			cmd = self.compile_command()[0]
+			cmd = ('%s "%s"' % (' '.join(cmd[:-1]), cmd[-1]))
+			self.window._sysArgvLineEdit.setText(cmd)
 
 	def compile_command(self):
 		values = self.window.getValues()
