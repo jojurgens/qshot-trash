@@ -16,8 +16,17 @@ _LOGNAME = note_init.get_logname(__file__)
 
 DELETE_ATTACHMENT_BUTTON = True
 REMOVE_ANNOTATION = True
+DRAW_DARK_SQUARE = 1
 DROP_FILETYPES=('jpg jpeg png gif tga tif tiff exr dpx cr2').split(' ') # move to central config
 COLORS = look['colors']['accordion']
+
+class _Icons(object):
+	def __init__(self):
+		here = os.path.dirname(os.path.dirname(__file__))
+		self.paintBrush = qt.QtGui.QPixmap(here+'/ui/icons/Paintbrush.png')
+		self.trash = qicons.actions.trash_blue.QPixmap
+		self.revert = qicons.actions.undo_blue_16.QPixmap
+		self.photoshop = qicons.apps.photoshop.QPixmap
 
 class DroppableFrame(qt.QtGui.QFrame):
 	receivedDrop = qt.QtCore.Signal(str)
@@ -160,12 +169,9 @@ class ThumbnailButton(qt.QtGui.QPushButton):
 		self.PIXMAP = None
 		self.THUMBNAIL = None
 		self.mouseIsOver = False
+		self._icons = _Icons()
 		#self.menu = _ThumbnailMenu(self)
 		#self.setMenu
-		here = os.path.dirname(__file__)
-		self.pixmap = qt.QtGui.QPixmap(here+'/ui/icons/Paintbrush.png')
-		self.pixmap_trash = icons2.actions.trash_blue.QPixmap
-		self.pixmap_revert = icons2.actions.undo_blue_16.QPixmap
 		self._dimensions = {
 		    'thumbnail': (0, 0),
 		    'pixmap':  (0, 0),
@@ -380,52 +386,40 @@ class ThumbnailButton(qt.QtGui.QPushButton):
 
 		import qshot.entities.assetfile.page.gallery_viewer as viewer
 		viewer.load(parent=self, mediaItems=images, startAt=startAt,
-		            showGalleryStatusWidgets=False) #  what='Note-ThumbnailButton',
-
-# draw a dark rectangle under attachment iconButtons
-##	def removeAnnotationRect(self, event, rect):
-##		w,y = rect.width(), rect.y()
-##		xrect = QtCore.QRect(w-72, y+2, 16, 16)
-##		print( rect)
-##		print( xrect)
-##		print( self.cursor().pos())
-##		print()
-##		return xrect, xrect.contains(self.cursor().pos())
+		            showGalleryStatusWidgets=False)
 
 	def paintEvent(self, event):
 		super(ThumbnailButton, self).paintEvent(event)
 		if not self.THUMBNAIL:
 			return
+		if not self.mouseIsOver:
+			return
+
 		painter = qt.QtGui.QPainter()
-		if self.mouseIsOver:
-			rect = self.rect()
-			w,y = rect.width(), rect.y()
-			painter.begin(self)
+		rect = self.rect()
+		w, y = rect.width(), rect.y()
+		painter.begin(self)
 
-# draw a dark rectangle under attachment iconButtons
-##			painter.setPen(QtGui.QColor(22,22,22))
-##			if REMOVE_ANNOTATION and  len(self.THUMBNAIL)>1:
-##				painter.drawRect(w-75, 0, w, 25)
-##				painter.fillRect(w-75, 0, w, 25, QtGui.QColor(1,1,1, 80))
-##			elif DELETE_ATTACHMENT_BUTTON:
-##				painter.drawRect(w-50, 0, w, 25)
-##				painter.fillRect(w-50, 0, w, 25, QtGui.QColor(1,1,1, 80))
+		if DRAW_DARK_SQUARE:
+			# draw a dark rectangle under attachment iconButtons
+			painter.setPen(QtGui.QColor(22,22,22))
+			if REMOVE_ANNOTATION and  len(self.THUMBNAIL)>1:
+				painter.drawRect(w-75, 0, w, 25)
+				painter.fillRect(w-75, 0, w, 25, QtGui.QColor(1,1,1, 80))
+			elif DELETE_ATTACHMENT_BUTTON:
+				painter.drawRect(w-50, 0, w, 25)
+				painter.fillRect(w-50, 0, w, 25, QtGui.QColor(1,1,1, 80))
 
+		painter.drawPixmap(w-20, y+5, self._icons.paintBrush)
+		if DELETE_ATTACHMENT_BUTTON:
+			painter.drawPixmap(w-45, y+5, self._icons.trash)
 
-##			painter = QtGui.QPainter()
-			painter.drawPixmap(w-20, y+5, self.pixmap)
-			if DELETE_ATTACHMENT_BUTTON:
-##				annotationrect, hovering = self.removeAnnotationRect(event, rect)
-##				if hovering:
-##					painter.fillRect(paintRect, QtGui.QColor('yellow'))
-				painter.drawPixmap(w-45, y+5, self.pixmap_trash)
+		if REMOVE_ANNOTATION and len(self.THUMBNAIL)>1:
+			painter.drawPixmap(w-70, y+5, self._icons.revert)
+		##painter.drawText(self.rect(), qt.Qt.AlignLeft | qt.Qt.AlignTop, str(self._dimensions))
+		painter.end()
 
-			if REMOVE_ANNOTATION and len(self.THUMBNAIL)>1:
-				painter.drawPixmap(w-70, y+5, self.pixmap_revert)
-			painter.end()
-		painter.drawText(self.rect(), qt.Qt.AlignLeft | qt.Qt.AlignTop, str(self._dimensions))
-
-	def show_scribble_window(self):
+	def showScribbleWindow(self):
 		self._log.debug('')
 		import qshot.qt.scribble as scribble
 		sourcefile = self.THUMBNAIL[-1]['thumbnail_source']#self.THUMBNAIL[-1].get('source', self.THUMBNAIL[-1]['path'])
