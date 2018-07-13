@@ -24,7 +24,7 @@ from qshot.api.query_custom import filter_shots_by_assets
 class _base(unittest.TestCase):
 
 	def __init__(self, x):
-		super(AssetQueryTest_CompareToOld, self).__init__(x)
+		super(_base, self).__init__(x)
 		self.startSession()
 
 	def startSession(self):

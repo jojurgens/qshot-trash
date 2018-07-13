@@ -93,9 +93,9 @@ def do_condition(E, condition, cond_joins):
 
 	The latter only occurs when this function is called recursively by itself.
 	"""
-	clean_cond = _cleanup_condition(condition, False)
-	if isinstance(condition, dict):
-		condition.pop('hello', None)
+	##clean_cond = _cleanup_condition(condition, False)
+	##if isinstance(condition, dict):
+	##	condition.pop('hello', None)
 
 	if not isinstance(condition, dict):
 		qshot.RAISE_HELL('condition aint dict, man')
@@ -111,59 +111,14 @@ def do_condition(E, condition, cond_joins):
 		expr_list = []
 		for cond in condition['conditions']:
 			if c.JOIN_PATH in cond:
-				# Oh man, this is gonna be hard 2018-07-10
-				tokens = cond[c.JOIN_PATH].split('.')
-				join_column_name   = tokens[0]
-				other_table_name = tokens[1]
-				other_table = m.TABLES[tokens[1]]
-
-				if len(tokens)==2 or tokens[2]=='id':
-					# cheap one2many hack
-					# we handle these further down as well - if condition is missing
-					# c.JOIN_PATH, it won't be picked up here. Will be deprecated
-					if is_m2o(E, join_column_name):
-						assert len(cond['conditions'])==1
-						if condition['operator']=='all':
-							# using `all` rather than `any` on a m2o query makes no sense.
-							# no entity can be linked to ALL on the other side, okay?
-							# just ignore it
-							pass
-						expression = _one_to_many(E, join_column_name, 'shitboing',
-						                          cond['conditions'][0][2])
-						expr_list.append(expression)
-				else:
-					# Schema not in use yet
-					join_column_schema = SCHEMA[E.__tablename__][join_column_name]
-
-					join_column        = getattr(E, join_column_name)
-					# We should be able to figure out what the table on the other side
-					# is using the schema, but that isn't implemented satisfactoraliy yet.
-					# So just use Shotgun style column names for now - we should support that anyway
-					#
-					# Current schema:
-					#   {'column_info': None,
-					#    'default': None,
-					#    'length': None,
-					#    'name': 'assets',
-					#    'nullable': False,
-					#    'relationship': {'_primaryjoin': None,
-					#   				  'back_populates': 'shots',
-					#   				  'backref': None,
-					#   				  'primaryjoin': [['Shot', 'id'],
-					#   				                  ['x_Shot_Asset', 'Shot_id']],
-					#   				  'primaryjoin_str': 'Shot.id>x_Shot_Asset.Shot_id',
-					#   				  'secondary': 'x_Shot_Asset',
-					#   				  'uselist': True},
-					#    'relationship_type': 'm2m',
-					#    'type': 'RelationshipProperty'}
-					expression = do_condition(other_table, cond, cond_joins=None)
+				expression, join = _do_relational(E, cond)
+				if expression is not None:
 					expr_list.append(expression)
+				if join:
+					cond_joins.append(join)
 
-					# The join will be added to query upstairs
-					cond_joins.append(getattr(E, join_column_name))
-
-			# Recurse each entry, but skip hacky `custom_search` conditions
 			elif isinstance(cond, dict) and cond.get('custom_search'):
+				# Hacky `custom_search` conditions
 				custom_search_expression = do_custom_search(E, cond)
 				expr_list.append(custom_search_expression)
 			else:
@@ -206,6 +161,7 @@ def do_condition(E, condition, cond_joins):
 			raise qshot.QueryError('predicate is None')
 
 		if expr_list is None or expr_list == []:
+			qshot.RAISE_HELL('no expressions')
 			return None
 
 		if len(expr_list)==1:
@@ -216,6 +172,58 @@ def do_condition(E, condition, cond_joins):
 			and_or = _get_and_or(condition)
 			final_expression  = and_or(*expr_list)
 		return final_expression
+
+def _do_relational(E, cond):
+	# Oh man, this is gonna be hard 2018-07-10
+	tokens = cond[c.JOIN_PATH].split('.')
+	join_column_name   = tokens[0]
+	other_table_name = tokens[1]
+	other_table = m.TABLES[tokens[1]]
+
+	if len(tokens)==2 or tokens[2]=='id':
+		# cheap one2many hack
+		# we handle these further down as well - if condition is missing
+		# c.JOIN_PATH, it won't be picked up here. Will be deprecated
+		if is_m2o(E, join_column_name):
+			assert len(cond['conditions'])==1
+			if cond['operator']=='all':
+				# using `all` rather than `any` on a m2o query makes no sense.
+				# no entity can be linked to ALL on the other side, okay?
+				# just ignore it
+				pass
+			expression = _one_to_many(E, join_column_name, 'shitboing',
+			                          cond['conditions'][0][2])
+			#expr_list.append(expression)
+			return expression, None
+		else:
+			join_column        = getattr(E, join_column_name)
+			# We should be able to figure out what the table on the other side
+			# is using the schema, but that isn't implemented satisfactorally yet.
+			# So just use Shotgun style column names for now - we should support that anyway
+			__scema = SCHEMA[E.__tablename__][join_column_name]
+
+			# Currently, the schema for a m2m column looks more or less like this:
+			#   {'column_info': None,
+			#    'default': None,
+			#    'length': None,
+			#    'name': 'assets',
+			#    'nullable': False,
+			#    'relationship': {'_primaryjoin': None,
+			#   				  'back_populates': 'shots',
+			#   				  'backref': None,
+			#   				  'primaryjoin': [['Shot', 'id'],
+			#   				                  ['x_Shot_Asset', 'Shot_id']],
+			#   				  'primaryjoin_str': 'Shot.id>x_Shot_Asset.Shot_id',
+			#   				  'secondary': 'x_Shot_Asset',
+			#   				  'uselist': True},
+			#    'relationship_type': 'm2m',
+			#    'type': 'RelationshipProperty'}
+			expression = do_condition(other_table, cond, cond_joins=None)
+			##expr_list.append(expression)
+            ##
+			### The join will be added to query upstairs
+			##cond_joins.append(getattr(E, join_column_name))
+			return expression, getattr(E, join_column_name)
 
 
 def do_single_clause(E, condition):
@@ -527,7 +535,7 @@ def tag_hack(field, comparison, value):
 			                like('{0}#%'.format(v))])
 	return and_or(*clauses)
 
-def _cleanup_condition(cond, prettyprint=True):
+def __cleanup_condition(cond, prettyprint=True):
 	def clean(c):
 		if isinstance(c, dict):
 			c.pop('_hello',None)
