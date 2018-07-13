@@ -901,7 +901,7 @@ def _extract_thumbnail(entity, sql=False):
 	elif entity.get('_thumbnail') in (None,{},'deferred',''):
 		return {}
 	else:
-		data = None
+		data = {}
 ##		if isinstance(entity, dict):
 ##			if entity.get('_thumbnail2'):
 ##				data = json.loads(entity['_thumbnail2'])

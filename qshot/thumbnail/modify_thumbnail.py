@@ -84,7 +84,7 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 					#          format='', callback=None, error_callback=None,
 					#          thumbnail_data=None, save_to_database=True,
 					#          caller='')
-					args = {'entity_type': qshot.constants.GALLERY,
+					args = {'entity_type': 'Assetfile',
 					        'projectname': ent['projectname'],
 					        'entity_id':   ent['id'],
 					        'source':      source,
@@ -92,7 +92,7 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 					        'save_to_database': True}
 					RESULT.append(cr_thumb.create(**args))
 				continue
-				
+
 		# source origin is the original file; source_path is Qshot's copy of the
 		# original. This is for Assets; not Versions - not sure about other types
 		if not thumb_db \

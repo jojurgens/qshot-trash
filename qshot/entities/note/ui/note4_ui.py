@@ -629,7 +629,6 @@ class Ui_Form(object):
 		self.noteAttachmentsWidget_placeholder.setStyleSheet(_fromUtf8("border: 1px solid transparent;background-color:yellow"))
 		self.noteAttachmentsWidget_placeholder.setObjectName(_fromUtf8("noteAttachmentsWidget_placeholder"))
 		self._verticalLayout_2.addWidget(self.noteAttachmentsWidget_placeholder)
-		self._verticalLayout_7.addWidget(self.noteAttachmentsWidget)
 
 		self.widget = QtGui.QWidget(self._scrollAreaWidgetContents)
 		self.widget.setMinimumSize(QtCore.QSize(0, 66))
@@ -749,6 +748,7 @@ class Ui_Form(object):
 		self.verticalLayout.addWidget(self._row8_writeReply)
 		self.horizontalLayout.addLayout(self.verticalLayout)
 		self._verticalLayout_7.addWidget(self.widget)
+		self._verticalLayout_7.addWidget(self.noteAttachmentsWidget)
 
 		spacerItem10 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self._verticalLayout_7.addItem(spacerItem10)

@@ -4,12 +4,13 @@ import os
 from PyQt4.QtGui import QColor
 
 import qshot
-from qshot import loggers, icons2 as qicons
+from qshot.qt import QtGui, QtCore, Qt
+import qshot.qt.qthelpers as qth
+from qshot import loggers
+from qshot import icons2 as qicons
 from qshot.configg.gui import look
 from qshot.lib import helpers as h
 import qshot.qt as qt
-from qshot.qt import qthelpers, QtGui, QtCore, Qt
-from qshot import icons2
 import qshot.entities.note as note_init
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = note_init.get_logname(__file__)
@@ -118,31 +119,31 @@ class _ThumbnailMenu(qt.QtGui.QMenu):
 		from qshot import Path
 		self._log.nag('')
 
-		qthelpers.qth.makeAction(self, 'Annotate Image',
-		               lambda *x: parent.show_scribble_window(),
+		qth.makeAction(self, 'Annotate Image',
+		               lambda *x: parent.showScribbleWindow(),
 		               (os.path.dirname(__file__)+'/ui/icons/Paintbrush.png'))
 
 		if DELETE_ATTACHMENT_BUTTON:
-			qthelpers.qth.makeAction(self, 'Delete Attachment',
+			qth.makeAction(self, 'Delete Attachment',
 			               lambda *x: parent._deleteAttachment(),
-			               icons2.qicons.actions.trash_blue)
+			               qicons.actions.trash_blue)
 
 		if REMOVE_ANNOTATION and len(parent.ALL_ATTACHMENTS) > 1:
-			qthelpers.qth.makeAction(self, 'Remove Annotations',
+			qth.makeAction(self, 'Remove Annotations',
 			               lambda *x: parent._removeAnnotation(),
-			               icons2.qicons.actions.undo_blue_16)
+			               qicons.actions.undo_blue_16)
 
 
 		thm = self.parent().THUMBNAIL[-1]
 
-		qthelpers.qth.makeAction(self, 'Show Attachment (original)',
+		qth.makeAction(self, 'Show Attachment (original)',
 		               lambda *x: self.showAttachment(),
-		               icons2.qicons.folder_open,
+		               qicons.folder_open,
 		               enabled = Path(thm['thumbnail_origin']).exists())
 
-		qthelpers.qth.makeAction(self, 'Show Attachments (cached)',
+		qth.makeAction(self, 'Show Attachments (cached)',
 		               lambda *x: self.showAttachment(False),
-		               icons2.qicons.folder_open)
+		               qicons.folder_open)
 
 	def showAttachment(self, original=True):
 		self._log.debug('')
@@ -152,6 +153,7 @@ class _ThumbnailMenu(qt.QtGui.QMenu):
 			Path(thm['thumbnail_origin']).selectfile()
 		else:
 			Path(thm['thumbnail_source']).selectfile()
+
 
 class ThumbnailButton(qt.QtGui.QPushButton):
 	signal_saveAnnotations = qt.QtCore.Signal(object, list)
@@ -181,14 +183,8 @@ class ThumbnailButton(qt.QtGui.QPushButton):
 
 	def contextMenuEvent(self, event):
 		self._nag('')
-		self.menu = qshot.attachments._ThumbnailMenu(self)
+		self.menu = _ThumbnailMenu(self)
 		self.menu.exec_(event.globalPos())
-
-##		self.contextMenu = QtGui.QMenu(self)
-##		x = qth.makeAction(self.contextMenu, 'sjsjsjs')
-##		self.contextMenu.addAction(x)
-##		self.setMenu(self.contextMenu)
-
 
 	def setThumbnail(self, attachment, all_attachments):
 		self._nag('')
@@ -210,16 +206,10 @@ class ThumbnailButton(qt.QtGui.QPushButton):
 ##	def setIcon(self, pixmap):
 ##		self._log.debug('')
 ##		super(ThumbnailButton, self).setIcon(pixmap)
-	"""
+##		import qshot.qt.imageviewer as imageviewer
+##		if not imageviewer.PARENT_TO_MAIN_WINDOW and self.imageViewer:
+##			self.imageViewer.setImage(self.THUMBNAIL[-1]['thumbnail_path'])
 
-	def setIcon(self, pixmap):
-		self._log.debug('')
-		super(ThumbnailButton, self).setIcon(pixmap)
-		import qshot.qt.imageviewer as imageviewer
-		if not imageviewer.PARENT_TO_MAIN_WINDOW and self.imageViewer:
-			self.imageViewer.setImage(self.THUMBNAIL[-1]['thumbnail_path'])
-
-	"""
 	def clearThumbnail(self):
 		self._nag('')
 		self.PIXMAP = None
@@ -329,8 +319,8 @@ class ThumbnailButton(qt.QtGui.QPushButton):
 		##print('x/w: %i/%i - w-x: %i' % (x,w, (w-x)))
 
 		if x >= w-20 and y <= 25:
-			self._log.debug('show_scribble_window')
-			self.show_scribble_window()
+			self._log.debug('showScribbleWindow')
+			self.showScribbleWindow()
 
 		elif DELETE_ATTACHMENT_BUTTON\
 		     and x >= w-45 and x < w-30  and y <= 25:
@@ -464,6 +454,7 @@ class LinkedVersionButton(QtGui.QPushButton):
 		self.setFixedHeight(self._height)
 		self.setStyleSheet('background-color:fuchsia')
 		self.setObjectName('LinkedVersionButton')
+		self.setMouseTracking(True)
 
 		boldFont = QtGui.QFont()
 		boldFont.setBold(True)
@@ -489,7 +480,6 @@ class LinkedVersionButton(QtGui.QPushButton):
 		self.hide()
 		self._version = None
 
-
 ##	def playCommand(self):
 ##		self._log.debug('')
 ##		import qshot.gui.main_config as main_config
@@ -504,7 +494,7 @@ class LinkedVersionButton(QtGui.QPushButton):
 ##		rv.Rv(playlist).play()
 
 
-	def paintEvent( self, event ):
+	def paintEvent(self, event ):
 		if not self._version:
 			return
 
@@ -534,6 +524,7 @@ class LinkedVersionButton(QtGui.QPushButton):
 				painter.drawPixmap(x, y, self._playIcon)
 			else:
 				painter.drawPixmap(x, y, self._playIconInactive)
+
 		painter.end()
 
 	def _paintThumbnail(self, painter, x, y, w, h):
@@ -550,32 +541,6 @@ class LinkedVersionButton(QtGui.QPushButton):
 			thumbNailRect = self._thumbnailRect(pixmap, x, y, w, h)
 			painter.drawPixmap(thumbNailRect.x(), thumbNailRect.y(), pixmap)
 			return pixmap
-
-	def _paintToolIcons(self, painter, x, y, w, h):
-		self._iconPositions = {'scribble': None, 'trash': None, 'revert': None}
-		FITTEVAGINA = QtGui.QColor(255,255,255,40)
-		pos = self.mapFromGlobal(QtGui.QCursor.pos())
-		offset = 20
-		W, H = 21, 20
-
-		self._iconPositions['scribble'] = QtCore.QRect(w-offset-3, y+3, W, H)
-		if self._iconPositions['scribble'].contains(pos):
-			painter.fillRect(self._iconPositions['scribble'], FITTEVAGINA)
-		painter.drawPixmap(w-offset, y+5, self._icons.paintBrush)
-
-		if self._showDeleteAttachment():
-			offset += 25
-			self._iconPositions['trash'] = QtCore.QRect(w-offset-3, y+3, W, H)
-			if self._iconPositions['trash'].contains(pos):
-				painter.fillRect(self._iconPositions['trash'], FITTEVAGINA)
-			painter.drawPixmap(w-offset, y+5, self._icons.trash)
-
-		if self._showRemoveAnnotation():
-			offset += 25
-			self._iconPositions['revert'] = QtCore.QRect(w-offset-3, y+3, W, H)
-			if self._iconPositions['revert'].contains(pos):
-				painter.fillRect(self._iconPositions['revert'], FITTEVAGINA)
-			painter.drawPixmap(w-offset, y+5, self._icons.revert)
 
 	def _paintShotName(self, painter, x, y, w, h):
 		painter.save()
@@ -602,7 +567,7 @@ class LinkedVersionButton(QtGui.QPushButton):
 
 	def _paintVersionInfo(self, painter, thumbnailWidth, ):
 		painter.setPen(self._painting['infoPen'])
-		x,y,w,ht = self._versionInfoRectNumbers(thumbnailWidth)
+		x, y, w, ht = self._versionInfoRectNumbers(thumbnailWidth)
 		if self._version['entity_type']=='Version':
 			prefix = 'Rendered '
 			date = self._version['newest']
@@ -624,6 +589,32 @@ class LinkedVersionButton(QtGui.QPushButton):
 			painter.drawText(x, y+36, w, ht,
 		                     Qt.AlignLeft | Qt.AlignTop,
 		                     frames)
+
+	def _paintToolIcons(self, painter, x, y, w, h):
+		self._iconPositions = {'scribble': None, 'trash': None, 'revert': None}
+		FITTEVAGINA = QtGui.QColor(255,255,255,40)
+		pos = self.mapFromGlobal(QtGui.QCursor.pos())
+		offset = 20
+		W, H = 21, 20
+		if self._showScribbleIcon():
+			self._iconPositions['scribble'] = QtCore.QRect(w-offset-3, y+3, W, H)
+			if self._iconPositions['scribble'].contains(pos):
+				painter.fillRect(self._iconPositions['scribble'], FITTEVAGINA)
+			painter.drawPixmap(w-offset, y+5, self._icons.paintBrush)
+
+		if self._showDeleteAttachmentIcon():
+			offset += 25
+			self._iconPositions['trash'] = QtCore.QRect(w-offset-3, y+3, W, H)
+			if self._iconPositions['trash'].contains(pos):
+				painter.fillRect(self._iconPositions['trash'], FITTEVAGINA)
+			painter.drawPixmap(w-offset, y+5, self._icons.trash)
+
+		if self._showRemoveAnnotationIcon():
+			offset += 25
+			self._iconPositions['revert'] = QtCore.QRect(w-offset-3, y+3, W, H)
+			if self._iconPositions['revert'].contains(pos):
+				painter.fillRect(self._iconPositions['revert'], FITTEVAGINA)
+			painter.drawPixmap(w-offset, y+5, self._icons.revert)
 
 	def _shotNameRect(self, x, y, w, h):
 		cnf = self.config
@@ -656,7 +647,6 @@ class LinkedVersionButton(QtGui.QPushButton):
 		else:
 			return (thumbnailWidth + cnf['offsetLeft'] + 10, cnf['offsetTop'], 200, 20)
 
-
 	def _prettyDate(self, date):
 		# This code is repeated in so many places
 		ddate = date.date()
@@ -684,23 +674,13 @@ class LinkedVersionButton(QtGui.QPushButton):
 	def _isLastWeek(self, day):
 		return day.isocalendar()[1] == dt.date.today().isocalendar()[1]-1
 
-
-	# Shotgun Tank:
 	def enterEvent(self, event):
-		"""
-		Fires when the mouse enters the widget space
-		"""
-		QtGui.QPushButton.enterEvent(self, event)
-		#if self._playable:
+		super(LinkedVersionButton, self).enterEvent(event)
 		self._hover = True
 		self.repaint()
 
 	def leaveEvent(self, event):
-		"""
-		Fires when the mouse leaves the widget space
-		"""
-		QtGui.QPushButton.leaveEvent(self, event)
-		#if self._playable:
+		super(LinkedVersionButton, self).leaveEvent(event)
 		self._hover = False
 		self.repaint()
 
@@ -733,24 +713,17 @@ class LinkedVersionButton(QtGui.QPushButton):
 			##print self._iconPositions['revert'], pos, self._iconPositions['revert'].contains(pos)
 			self._log.debug('clicked revert')
 			self._deleteAttachment()
-##
-##		elif self._showRemoveAnnotation()\
-##		     and x >= w-72 and x < w-50  and y <= 25\
-##		     and len(self.THUMBNAIL) > 1:
-##			print('_removeAnnotation')
-##			#self._removeAnnotation()
-##		else:
-##			print('call onClicked')
-##			#self.onClicked(event)
-##			#self.playLinkedVersion.emit(self)
 
-	def _showRemoveAnnotation(self):
+	def _showRemoveAnnotationIcon(self):
 		# len(self.THUMBNAIL) > 1
-		return True
+		return self._version['entity_type'] != 'Version'
 
-	def _showDeleteAttachment(self):
+	def _showDeleteAttachmentIcon(self):
 		# len(self.THUMBNAIL) > 1
-		return True
+		return self._version['entity_type'] != 'Version'
+
+	def _showScribbleIcon(self):
+		return self._version['entity_type'] != 'Version'
 
 	def showScribbleWindow(self):
 		print 'showScribbleWindow'
