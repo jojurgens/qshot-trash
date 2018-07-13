@@ -456,6 +456,7 @@ class LinkedVersionButton(QtGui.QPushButton):
 		self._log.nag('')
 		self._version = None
 		self._hover = False
+		self._icons = _Icons()
 		self._playIcon = qicons.Icon(qshot.ROOT+r'\qt\tank\playback_label\play_icon.png').QPixmap
 		self._playIconInactive = qicons.Icon(qshot.ROOT+r'\qt\tank\playback_label\play_icon_inactive.png').QPixmap
 
@@ -520,6 +521,7 @@ class LinkedVersionButton(QtGui.QPushButton):
 		pixmap = self._paintThumbnail(painter, x, y, w, h)
 		self._paintVersionInfo(painter, pixmap.width())
 
+		self._paintToolIcons(painter, x, y, w, h)
 		if self._hover:
 			thumbnailRect = self._thumbnailRect(pixmap, x, y, w, h)
 ##			x = w / 2
@@ -543,11 +545,37 @@ class LinkedVersionButton(QtGui.QPushButton):
 				img = img % 64
 			pixmap = QtGui.QPixmap(img)
 			pixmap = pixmap.scaled(pixmap.width()*2, pixmap.height()*2)\
-		                    .scaled(120, 120, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+		                   .scaled(120, 120, Qt.KeepAspectRatio, Qt.SmoothTransformation)
 
 			thumbNailRect = self._thumbnailRect(pixmap, x, y, w, h)
 			painter.drawPixmap(thumbNailRect.x(), thumbNailRect.y(), pixmap)
 			return pixmap
+
+	def _paintToolIcons(self, painter, x, y, w, h):
+		self._iconPositions = {'scribble': None, 'trash': None, 'revert': None}
+		FITTEVAGINA = QtGui.QColor(255,255,255,40)
+		pos = self.mapFromGlobal(QtGui.QCursor.pos())
+		offset = 20
+		W, H = 21, 20
+
+		self._iconPositions['scribble'] = QtCore.QRect(w-offset-3, y+3, W, H)
+		if self._iconPositions['scribble'].contains(pos):
+			painter.fillRect(self._iconPositions['scribble'], FITTEVAGINA)
+		painter.drawPixmap(w-offset, y+5, self._icons.paintBrush)
+
+		if self._showDeleteAttachment():
+			offset += 25
+			self._iconPositions['trash'] = QtCore.QRect(w-offset-3, y+3, W, H)
+			if self._iconPositions['trash'].contains(pos):
+				painter.fillRect(self._iconPositions['trash'], FITTEVAGINA)
+			painter.drawPixmap(w-offset, y+5, self._icons.trash)
+
+		if self._showRemoveAnnotation():
+			offset += 25
+			self._iconPositions['revert'] = QtCore.QRect(w-offset-3, y+3, W, H)
+			if self._iconPositions['revert'].contains(pos):
+				painter.fillRect(self._iconPositions['revert'], FITTEVAGINA)
+			painter.drawPixmap(w-offset, y+5, self._icons.revert)
 
 	def _paintShotName(self, painter, x, y, w, h):
 		painter.save()
@@ -676,13 +704,65 @@ class LinkedVersionButton(QtGui.QPushButton):
 		self._hover = False
 		self.repaint()
 
+	def mouseMoveEvent(self, e):
+		if e.pos().x() > self.width()-100 and e.pos().y() < 30:
+			self.repaint()
+		super(LinkedVersionButton, self).mouseMoveEvent(e)
+
 	def mousePressEvent(self, event):
-		"""
-		Fires when the mouse is pressed
-		"""
-		QtGui.QPushButton.mousePressEvent(self, event)
-		#if self._playable and self._hover:
-		self.playLinkedVersion.emit(self)
+		"""Launch the Scribble window if mouse press is in upper right corner"""
+		pos = event.pos()
+		x, y = pos.x(), pos.y()
+		rect = self.rect()
+		w,y = rect.width(), rect.y()
+		x,y,w,h = pos.x(),pos.y(), rect.width(), rect.height()
+		##print('x/w: %i/%i - w-x: %i' % (x,w, (w-x)))
+
+		#if x >= self._iconPositions['scribble'] and y <= 25:
+		if self._iconPositions['scribble'] and self._iconPositions['scribble'].contains(pos):
+			##print self._iconPositions['scribble'], pos, self._iconPositions['scribble'].contains(pos)
+			self._log.debug('clicked scribble')
+			self.showScribbleWindow()
+
+		elif self._iconPositions['trash'] and self._iconPositions['trash'].contains(pos):
+			##print self._iconPositions['trash'], pos, self._iconPositions['trash'].contains(pos)
+			self._log.debug('clicked trash')
+			self._removeAnnotation()
+
+		elif self._iconPositions['revert'] and self._iconPositions['revert'].contains(pos):
+			##print self._iconPositions['revert'], pos, self._iconPositions['revert'].contains(pos)
+			self._log.debug('clicked revert')
+			self._deleteAttachment()
+##
+##		elif self._showRemoveAnnotation()\
+##		     and x >= w-72 and x < w-50  and y <= 25\
+##		     and len(self.THUMBNAIL) > 1:
+##			print('_removeAnnotation')
+##			#self._removeAnnotation()
+##		else:
+##			print('call onClicked')
+##			#self.onClicked(event)
+##			#self.playLinkedVersion.emit(self)
+
+	def _showRemoveAnnotation(self):
+		# len(self.THUMBNAIL) > 1
+		return True
+
+	def _showDeleteAttachment(self):
+		# len(self.THUMBNAIL) > 1
+		return True
+
+	def showScribbleWindow(self):
+		print 'showScribbleWindow'
+
+	def _removeAnnotation(self):
+		print '_removeAnnotation'
+
+	def _deleteAttachment(self):
+		print '_deleteAttachment'
+
+
+
 
 
 class LinkedAssetfileButton(LinkedVersionButton):
