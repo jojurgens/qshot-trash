@@ -80,6 +80,12 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		# ---------------------------------------------------------------------
 		self.addSeparator()
 
+		if qshot.USERNAME in ('jo', 'carl', 'are', 'martin'):
+			self.makeAction('Edit in Photoshop (beta)',
+				            callback=self.editInPhotoshop,
+				            icon=qicons.apps.photoshop.QIcon)
+			self.addSeparator()
+
 		if not all([x['format'] =='movie' for x in entities]):
 			if not all([x['format'] in ('imseq','movie') for x in entities]):
 				self.makeAction("Show as Image Sequence",
@@ -128,15 +134,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.settingsMenu = SettingsContextMenu(self, self.APP)
 		self.addMenu(self.settingsMenu)
 		self.addSeparator()
-
-		#if 'qshot-dev' in __file__:
-		#	psMenu = QtGui.QMenu(self)
-		#	psMenu.setTitle('Photoshop Beta')
-		#	callback = lambda: actions.edit_in_photoshop(self.selectedEntities()[0], self)
-		if qshot.USERNAME in ('jo','carl'):
-			self.makeAction('Edit in Photoshop (beta)',
-				            callback=self.editInPhotoshop,
-				            icon=qicons.apps.photoshop.QIcon)
 
 		if CONFIG.debug['show_menu_labels']:
 			self.makeAction('m-45789')
@@ -204,8 +201,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.signal__reload_data.emit()
 
 	def editInPhotoshop(self):
-		import qshot.apps.ps_edit.actions as ps
-		ps.edit_in_photoshop(self.selectedEntities()[0], self)
+		import qshot.entities.assetfile.page.assetfile_actions as ac
+		ac.edit_in_photoshop(self.selectedEntities()[0], self)
 
 
 
