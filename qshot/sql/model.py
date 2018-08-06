@@ -593,15 +593,14 @@ class Scene(_b.EntityBase, DeclarativeBase,
 		return value
 
 # Sequence > Scene
-Sequence.scenes = sq.orm.relationship(cap('Scene'),   back_populates='sequence', lazy='select')
-Scene.sequence = sq.orm.relationship(cap('Sequence'), back_populates='scenes', lazy='subquery')
-##                                     primaryjoin='Scene.sequence_id==Sequence.id',
-##                                      lazy=False)
-Scene.sequence_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Sequence.id')))
-
+##Sequence.scenes = sq.orm.relationship(cap('Scene'),   back_populates='sequence', lazy='select')
+##Scene.sequence = sq.orm.relationship(cap('Sequence'), back_populates='scenes', lazy='subquery')
+####                                     primaryjoin='Scene.sequence_id==Sequence.id',
+####                                      lazy=False)
+##Scene.sequence_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Sequence.id')))
+sqh.setup_one_to_many(Sequence, Scene)
 
 # =============================================================================
-
 
 class Shot(_b.EntityBase, DeclarativeBase,
            _b.ProjectLink_mixin,
@@ -1220,15 +1219,16 @@ class Reply(_b.EntityBase, DeclarativeBase):
 	status         = sq.Column(sq.String(16))
 	content        = sq.Column(sq.String(4444))
 
-Note.replies = sq.orm.relationship(cap('Reply'),
-                                   back_populates = 'note',
-                                   lazy=True)
-Reply.note = sq.orm.relationship(cap('Note'),
-                                 back_populates='replies',
-                                 primaryjoin='Reply.note_id==Note.id',
-                                 lazy=True)
-Reply.note_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Note.id')))
+##Note.replies = sq.orm.relationship(cap('Reply'),
+##                                   back_populates = 'note',
+##                                   lazy=True)
+##Reply.note = sq.orm.relationship(cap('Note'),
+##                                 back_populates='replies',
+##                                 primaryjoin='Reply.note_id==Note.id',
+##                                 lazy=True)
+##Reply.note_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Note.id')))
 
+sqh.setup_one_to_many(Note, Reply)
 
 # =============================================================================
 
@@ -1684,8 +1684,18 @@ class Renderjob(Base, DeclarativeBase):
 	tm_timecomplete   = sq.Column(sq.Integer)
 	project_done      = sq.Column(sq.Integer, index=True, default=0)
 
-# =============================================================================
+##Shot.fuckers = sq.orm.relationship(cap('RenderJob'),
+##                                   back_populates = 'shot',
+##                                   lazy=True,
+##                                   primaryjoin=low('RenderJob.shot_id==Shot.id'))
+##RenderJob.shot        = sq.orm.relationship(low('Shot'),
+##                                  #backref=sq.backref('renderjobs', uselist=True),
+##                                  back_populates='fuckers',
+##                                  lazy=True,
+##                                  primaryjoin=low('RenderJob.shot_id==Shot.id')
+##                                  )
 
+# =============================================================================
 
 class Media(_b.EntityBase, DeclarativeBase,
             _b.ProjectLink_mixin):
