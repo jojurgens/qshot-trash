@@ -654,6 +654,7 @@ class ToolBar(QtGui.QToolBar):
 	                   ('Ass','ass'),
 	                   ('Output','output'))
 		return names_codes
+
 	def _get_buttons__take(self):
 		names_codes = (('.dgn',  'scene_dir'),
 	                   ('Tests', 'test_dir'),
@@ -663,7 +664,6 @@ class ToolBar(QtGui.QToolBar):
 	                   ('X1','x1'),
 	                   ('X2','x2'),
 	                   ('X3','x3'))
-
 		return names_codes
 
 	def _get_buttons__asset(self):

@@ -632,7 +632,6 @@ class EntityTabWidget(TearOffableTabWidget):
 				seqname = data[-1]['code']
 				self.tabs['SmCuts'].load(self.config_page['projectname'], seqname)
 
-		# temp page hack
 		elif page_type=='Shot':
 			if projectname=='':
 				raise ValueError('projectname')
