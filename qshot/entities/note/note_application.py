@@ -82,8 +82,8 @@ class NoteContext(qshot.context.Context):
 	def __repr__(self):
 		note_ids = [n['id'] for n in self.notes]
 		currr = self.current_note['id'] if self.current_note else None
-		text = "<%s(%s), # %s notes (%s) at %s>" \
-		    % (self.__class__.__name__, self._ID['entity'], len(note_ids), currr, hex(id(self)))
+		text = ("<%s(%s), # %s notes (%s) at %s>"
+		        % (self.__class__.__name__, self._ID['entity'], len(note_ids), currr, hex(id(self))))
 		return text
 
 	def get_notes(self, closed=False):
@@ -521,7 +521,7 @@ class NoteGuiApp(NoteApplication):
 
 			notes = ctx.notes if show_closed else ctx._open_notes
 			self._log.debug('Found %i notes to show in gui. Showing closed notes: %s'
-			              % (len(notes), show_closed)) # debug log helper
+			                % (len(notes), show_closed)) # debug log helper
 			if notes:
 				self.load_gui(notes=notes, panel=True, grid=True,
 				              form=True, caller='set_context')
@@ -715,8 +715,8 @@ class Attachments(object):
 		    or not self.app.context.current_note['id']):
 			from qshot.qt import QtGui, QtCore, Qt
 			QtGui.QMessageBox.information(gui, 'Note not saved',
-				                              'Notes must be saved before images can be added to them',
-				                              QtGui.QMessageBox.Ok)
+				                          'Notes must be saved before images can be added to them',
+				                           QtGui.QMessageBox.Ok)
 			return
 
 		note_id = self.app.context.current_note['id']
@@ -728,32 +728,32 @@ class Attachments(object):
 
 		if 1:#self.API_REFACTOR:
 			api_note.attach_image(note = self.app.context.current_note,
-			                            filepath = filepath,
-			                            error_callback = self.app.show_error,
-			                            photoshop_annotated = False,
-			                            metadata = None)
+			                      filepath = filepath,
+			                      error_callback = self.app.show_error,
+			                      photoshop_annotated = False,
+			                      metadata = None)
 		##else:
 		##	import qshot.thumbnail_party as thumbnail_party
-        ##
+	##
 		##	note_id = self.app.context.current_note['id']
 		##	note = self.app.find_one(note_id)
-        ##
+	##
 		##	attachment = note.attachment or []
 		##	if attachment:
 		##		# If note has existing attachments, add this one to the list
 		##		if isinstance(attachment, basestring):
 		##			attachment = eval(attachment)
-        ##
+	##
 		##	for i, attach in enumerate(attachment):
 		##		if Path(attach[0]['thumbnail_origin']).exists():
 		##			if Path(filepath).same(attach[0]['thumbnail_origin']):
 		##				print('Image already added:',filepath)
-        ##
+	##
 		##	# So far, the actual attachment data is simply the thumbnail dict.
 		##	# This needs to be changed in order to support video files, Rv sessions
 		##	# and other file types
 		##	entry = thumbnail_party.create_note_thumbnail(note, filepath)
-        ##
+	##
 		##	attachment.append([entry])
 		##	note.attachment = unicode(attachment)
 		##	note.commit()
@@ -776,20 +776,20 @@ class Attachments(object):
 			#tempfile = Path(Path().tempdir(), 'scribbled.png').append_date(now=True)
 
 			filepath = api_note.save_annotated_image(self.app.context.current_note,
-			                                               attachment, '',
-			                                               get_path_only = True)
+			                                         attachment, '',
+			                                         get_path_only = True)
 
 			scribbleWindow.scribbleArea.saveImage(filepath, 'png')
 			api_note.save_annotated_image(self.app.context.current_note,
-			                                    attachment, filepath)
+			                              attachment, filepath)
 		##else:
 		#note_id = self.app.context.current_note['id']
 		#note = self.app.find_one(note_id)
-        ##
+	##
 		##	all_attachments = eval(note.attachment)
 		##	specific_attachment_to_update = attachment
 		##	attachment = None
-        ##
+	##
 		##	for attached in all_attachments:
 		##		if (attached[0]['thumbnail_source'] \
 		##			== specific_attachment_to_update[0]['thumbnail_source']):
@@ -797,7 +797,7 @@ class Attachments(object):
 		##	if not attachment:
 		#	self.app.setArrowCursor()
 		##		raise Exception('dkslkdlsdlk')
-        ##
+	##
 		##	# save the attachment
 		##	import qshot._shameful_hacks as shame
 		##	tpaths = shame.thumbnail_path_2015('Note',
@@ -808,11 +808,11 @@ class Attachments(object):
 		##	imagefile = tpaths['cache']
 		##	imagefile.parent.mkdir()
 		##	scribbleWindow.scribbleArea.saveImage(imagefile, 'png')
-        ##
+	##
 		##	import qshot.thumbnail_party as thumbnail_party
 		##	thumb = thumbnail_party.create_note_thumbnail(note, imagefile)
 		##	thumb['annotated'] = True
-        ##
+	##
 		##	attachment.append(thumb)
 		##	note.attachment = str(all_attachments)
 		##	note.commit()

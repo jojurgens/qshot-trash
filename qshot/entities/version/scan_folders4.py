@@ -231,13 +231,19 @@ class SearchShotFolder(object):
 			return self.renderdir
 		else:
 			if not self.path_template:
-				# Use template system to get the render output path - eg G:/hakkebakke/footage/q001.0/shots/q001.0_s004.0/output_comp/VERSION/q001.0_s004.0_comp_VERSION.%04d.jpeg
+				# Use template system to get the render output path - 
+				# eg G:/hakkebakke/footage/q001.0/shots/q001.0_s004.0/output_comp/VERSION/q001.0_s004.0_comp_VERSION.%04d.jpeg
 				step = 'render' if self.step=='preview' else self.step # chea ugly hack
 				tpl = qversion.get_path_template(self.projectname,
 			                                     self.seqname,
 			                                     self.shotname,
 			                                     step,
 			                                     projectdir=self.project.path_root)
+
+					# NEWSTRUCTURE Here we start switching over to the new system.
+					# This is gonna be a mess
+					if self.step=='vfx':
+						tpl = tpl.split('/{layer}-VERSION')[0]
 
 				if self.step=='preview':
 					# cheap hack, fix soon!
@@ -284,6 +290,14 @@ class SearchShotFolder(object):
 					render_subdirs = [Path(renderdir, 'v001/preview')]
 				else:
 					render_subdirs = renderdir.dirs() # where exactly do we do name matching - maybe have project hooks
+
+					# NEWSTRUCTURE
+					if self.step=='vfx':
+						subdirs2 = []
+						for subdir in render_subdirs:
+							if (subdir / 'preview').exists():
+								subdirs2.append(subdir / 'preview')
+						render_subdirs = subdirs2
 
 		if dirname_match:
 			if '*' not in dirname_match:
