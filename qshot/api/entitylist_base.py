@@ -877,7 +877,7 @@ class EntityList(_List_BaseClass, _basebase):
 			#self._queryset.query.count()
 			#self._timing['count'] = time.time()-tm
 			#tm = time.time()
-			self._records = self._queryset.query_all('skdjqw9u9eu9d')
+			self._records = self._queryset.query_all()
 			self._timing['query']	= time.time()-tm
 		return self._records
 
@@ -939,7 +939,7 @@ class EntityList(_List_BaseClass, _basebase):
 ##		return self
 
 
-	def _add_some_shit_and_make_nice(self, map_to_entity=True):
+	def _cast_to_entity(self, map_to_entity=True):
 		len(self)
 ##		self._timing['add projectcache/init entities'] = time.time()
 ##		for row in self._raw:
@@ -1011,7 +1011,7 @@ class EntityList(_List_BaseClass, _basebase):
 		self._expired = True
 		self._count = len(data)
 		if make_nice:
-			self._add_some_shit_and_make_nice()
+			self._cast_to_entity()
 		else:
 			raise Exception('always make nice')
 		return self

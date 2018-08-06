@@ -315,7 +315,7 @@ def setup_one_to_many(One, Many, print_=False, backref='', one_attr='', many_att
 	x['one_name']   = One.__tablename__
 	x['many_name']  = Many.__tablename__
 	x['one_lower']  = one_attr  or x['one_name'].lower()
-	x['many_lower'] = many_attr or x['many_name'].lower()
+	x['many_lower'] =  x['many_name'].lower()
 
 	if x['one_lower'].endswith('y'):
 		x['one_plural']  = '%sies' % x['one_lower'][:-1]

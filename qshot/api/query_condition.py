@@ -152,7 +152,8 @@ def do_condition(E, condition, cond_joins):
 						expression = do_condition(E, cond, cond_joins=None)
 
 					if expression is not None:
-						assert isinstance(expression, sqlalchemy.sql.elements.BinaryExpression)
+						assert isinstance(expression, (sqlalchemy.sql.elements.BinaryExpression,
+						                               sqlalchemy.sql.elements.BooleanClauseList))
 						expr_list.append(expression)
 					else:
 						expression # breakpoint 2018-07-12

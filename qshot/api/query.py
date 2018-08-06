@@ -506,24 +506,15 @@ class QuerySet(object):
 	def format_query(self, pretty=True):
 		return sqh.format_query(self.query, pretty=pretty)
 
-	def query_all(self, secret_argument=''): # pragma: no cover
+	def query_all(self): # pragma: no cover
 		"""Execute all() on SqlAlchemy query instance."""
 		# Only used by EntityList.records, but perhaps we want to support it and
 		# use it more? Easier to debug with this, since we handle errors in a way
 		# that is more useful in the error log.
-		if secret_argument!='skdjqw9u9eu9d':
-			qshot.RAISE_HELL('query_all')
-		try:
-			tm = time.time()
-			self._result = self.query.all()
-			self.time = time.time()-tm
-			return self._result
-		except Exception as err:
-			# Oops, query failed for some reason. Put it into a string, so that we can
-			# see it in the error log, then reraise the exception
-			import sys
-			__RAW_QUERYSTR = self.format_query()
-			raise type(err), err, sys.exc_info()[2]
+		tm = time.time()
+		self._result = self.query.all()
+		self.time = time.time()-tm
+		return self._result
 
 	# disabled 2017-04
 	# last edit 2014-04
@@ -552,6 +543,9 @@ class QuerySet(object):
 			qshot.RAISE_HELL('add_filter')
 		self.query = self.query.filter(*args)
 		return self.query
+
+	def _debug_info(self):
+		return {'ERRLOG:querystr': self.format_query()}
 
 
 def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,

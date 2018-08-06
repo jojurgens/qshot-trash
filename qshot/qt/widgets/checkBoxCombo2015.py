@@ -9,7 +9,8 @@ from qshot.lib.dicts import odict
 
 import qshot.loggers
 _logname = qshot.loggers.get_logname(__file__)
-NAG = qshot.loggers.annoying_logging['qt.widgets.CheckBoxCombo']
+_LOG = qshot.loggers.register_logger(_logname)
+_NAG = qshot.loggers.annoying_logging['qt.widgets.CheckBoxCombo']
 
 class _ComboModel(QStandardItemModel):
 	def __init__(self, *args):
@@ -33,11 +34,9 @@ class _ComboView(QtGui.QListView):
 	enterKeyPressed = QtCore.pyqtSignal(object)
 	hideView = QtCore.pyqtSignal()
 
-	__debug = qshot.loggers.register_logger(_logname+'._ComboView').info \
-	    if NAG else lambda *x: x
-
 	def __init__(self, parent):
 		super(_ComboView, self).__init__(parent)
+		_LOG.nag('')
 		self.setFocusPolicy(Qt.NoFocus)
 		self.setMouseTracking(True)
 		self.setStyleSheet('QListView::item:hover {'
@@ -46,12 +45,12 @@ class _ComboView(QtGui.QListView):
 
 	def event(self, event):
 		if (event.type()==QEvent.KeyPress) and (event.key()==Qt.Key_Tab):
-			self.__debug('emit tabKeyPressed')
+			_LOG.nag('emit tabKeyPressed')
 			self.tabKeyPressed.emit(event)
 			return True
 		if (event.type()==QEvent.KeyPress) \
 		   and event.matches(QKeySequence.InsertParagraphSeparator):
-			self.__debug('emit enterKeyPressed')
+			_LOG.nag('emit enterKeyPressed')
 			#self.enterKeyPressed.emit(event)
 			event.ignore()
 			return False
@@ -61,16 +60,15 @@ class _ComboView(QtGui.QListView):
 	def mouseReleaseEvent(self, event):
 		'''Figure out if user clicked a checkBox or the text area, based on mouse
 		position.'''
-		self.__debug('')
 		pos =  event.pos()
-		self.__debug(str(pos))
+		_LOG.nag(str(pos))
 		self.CLICKED_CHECKBOX = pos.x() < 17
 		return super(_ComboView, self).mouseReleaseEvent(event)
 
 	def hideEvent(self, event):
-		self.__debug('')
+		_LOG.nag('')
 		super(_ComboView, self).hideEvent(event)
-		self.__debug('emit hideView')
+		_LOG.nag('emit hideView')
 		self.hideView.emit()
 
 
@@ -84,7 +82,7 @@ class CheckBoxCombo(QComboBox):
 
 	__logger = qshot.loggers.register_logger(_logname+'.CheckBoxCombo')
 	__debug = __logger.debug
-	__debug2 = __logger.nag if NAG else lambda *x: x
+	__debug2 = __logger.nag if _NAG else lambda *x: x
 
 	def __init__(self,  parent=None,
 	             items = None,
@@ -175,25 +173,26 @@ class CheckBoxCombo(QComboBox):
 		ed.stupidHack = self.onLineEditDoubleClicked
 		'''
 
-
 	def getCheckedItems(self):
-		self.__debug2('')
 		checked = [item for item in self.children if item.checkState()]
+		_LOG.nag2(str(checked))
 		return checked
 	checkedItems = getCheckedItems
 
 	def getCheckedData(self, key=''):
-		self.__debug2('')
 		items = self.getCheckedItems()
 		if key:
 			checked = []
 			for item in items:
 				if not hasattr(item.DATA, 'silly_billy'):
 					checked.append(item.DATA[key])
+			_LOG.nag2(str(checked))
 			return checked
 			#return [item.DATA[key] for item in items
 			#        if not hasattr(item.DATA, 'silly_billy')]
-		return [item.DATA for item in items]
+		checked = [item.DATA for item in items]
+		_LOG.nag2(str(checked))
+		return checked
 	checkedData = getCheckedData
 
 	def clear(self): # 2.6.5 tags
@@ -206,9 +205,6 @@ class CheckBoxCombo(QComboBox):
 		#self.ModelChildren = self.model().childItems
 		if not self.orig_data:
 			self.orig_data = data
-
-##		if data is not self.DATA:
-##			raise Exception('clap face')
 
 		item = QtGui.QStandardItem('')
 		item.setFlags(Qt.ItemIsEnabled)
@@ -246,10 +242,9 @@ class CheckBoxCombo(QComboBox):
 		if any([row.defaultChecked for row in self.DATA[1:]]):
 			self.setLineEditText(defaultChecked)
 
-
 	def onClicked(self, index, caller=''):
 		clickedCheckBox = self.view().CLICKED_CHECKBOX
-		self.__debug('onClicked (clickedCheckBox: %s)' % (clickedCheckBox))
+		_LOG.debug('onClicked (clickedCheckBox: %s)' % (clickedCheckBox))
 
 		rowNum = index.row()
 		item = self.children[rowNum]
@@ -281,7 +276,6 @@ class CheckBoxCombo(QComboBox):
 			self.__debug2('Call hideCheckBox')
 			self.hidePopup()
 
-
 	def setLineEditText(self, checkedItems):
 		lineEdit = self.lineEdit()
 		if hasattr(lineEdit, 'setFittableText'):
@@ -292,9 +286,8 @@ class CheckBoxCombo(QComboBox):
 			                 for v in checkedItems if v not in ('',None)])
 			lineEdit.setText(text)
 
-
 	def setValues(self, items, singleLine=-1, blockSignals=False):
-		self.__debug2('')
+		_LOG.nag2('')
 ##		this works w strings as data, I think. deal w later
 ##		values = []
 ##		for it in items:
@@ -311,17 +304,15 @@ class CheckBoxCombo(QComboBox):
 		if not blockSignals:
 			self.checkStateChanged.emit(values)
 
-
 	def onViewHide(self):
-		self.__debug2('')
+		_LOG.nag2('')
 		checked = self.getCheckedData()
 		self._lastEmit = checked
 		self.__debug('emit finishedEditing')
 		self.finishedEditing.emit(checked)
 
-
 	def hidePopup(self):
-		self.__debug2('')
+		_LOG.nag2('')
 		lineEdit = self.lineEdit()
 		if getattr(lineEdit, 'MOUSE_WAS_JUST_PRESSED', False):
 			print 'MOUSE_WAS_JUST_PRESSED'
@@ -329,15 +320,14 @@ class CheckBoxCombo(QComboBox):
 		super(CheckBoxCombo, self).hidePopup()
 ####	# ebba: poo8k  b6ghjj mk,iipl  mmu
 
-
 	def setCheckStateFromText(self, text=''):
 		'''Set check state on items based on editText'''
-		self.__debug2('')
+		_LOG.nag2('')
 		self.setCheckState(text.split(self.separator))
 
 
 	def setCheckState(self, checkedItems, setText=False):
-		self.__debug2('')
+		_LOG.nag2('')
 		self.blockSignals(True)
 		checkedItems = checkedItems or []
 		if all([isinstance(x, basestring) for x in checkedItems]):
@@ -353,11 +343,9 @@ class CheckBoxCombo(QComboBox):
 			self.setLineEditText(words)
 		self.blockSignals(False)
 
-
 	def onTabKeyPressed(self, *args):
 		'''Hide combo popup.'''
-		self.__debug2('')
-		print 'CheckBoxCombo.onTabKeyPressed', args
+		_LOG.nag2('')
 		self.hidePopup()
 		checked = self.getCheckedData()
 		# do we really need to emit here_ Isnt it covered by onViewHide?
@@ -374,12 +362,11 @@ class CheckBoxCombo(QComboBox):
 ##		#self.finishedEditing.emit(checked)
 ##		super(CheckBoxCombo, self).focusOutEvent(event)
 
-
 	def onEnterKey(self, *args):
 		'''THIS DOESNT BLOODY WORK!
 		Avoid having enter key make the active list item the ONLY checked
 		one; and to uncheck items when hitting enter over checked ones.'''
-		self.__debug2('')
+		_LOG.warn('onEnterKey doesnt work')
 		return
 		self.setCurrentIndex(0)
 ##		pos = self.view().mapFromGlobal(QtGui.QCursor.pos())
@@ -432,7 +419,6 @@ class CheckBoxCombo(QComboBox):
 ####		prinxt text
 
 	def setModel(self, model):
-		self.__debug2('')
 		super(CheckBoxCombo, self).setModel(model)
 		if self.completion:
 			self.pFilterModel.setSourceModel(model)
@@ -442,17 +428,13 @@ class CheckBoxCombo(QComboBox):
 		else:
 			model.childItems = self.children
 
-
 	def setModelColumn(self, column):
-		self.__debug2('')
 		if self.completion:
 			self.completer.setCompletionColumn(column)
 			self.pFilterModel.setFilterKeyColumn(column)
 		super(CheckBoxCombo, self).setModelColumn(column)
 
-
 	def view(self):
-		self.__debug2('')
 		if self.completion:
 			view = self.completer.popup()
 			view.selectionModel().clicked.connect(self.onClicked)
@@ -472,9 +454,7 @@ class CheckBoxCombo(QComboBox):
 	def text(self):
 		return self.lineEdit().text()
 
-
 	def fitHeight(self, maxHeight=None):
-		self.__debug2('')
 		maxHeight = maxHeight or self.maxHeight
 		v=self.view()
 		h = len(self.children)*13
@@ -497,7 +477,6 @@ class _LineEdit(QtGui.QLineEdit):
 		QTimer.singleShot(500,
 		        lambda: setattr(combo, '_keepShowingPopuphack', False))
 
-
 	def setFittableText(self, values, separator=', '):
 		"""Hacky setText method that will try to squeeze as much text as
 		possible into the lineEdit - by reducing the font size, removing spaces,
@@ -506,7 +485,6 @@ class _LineEdit(QtGui.QLineEdit):
 		tm = time.time()
 		if separator in (' ',','):
 			separator = ', '
-
 		words = []
 		for v in values:
 			if isinstance(v, basestring):
@@ -529,11 +507,16 @@ class _LineEdit(QtGui.QLineEdit):
 		if notEnough(font, text):
 			words = []
 			for v in values:
-				if v.name not in ('',None):
-					if v.shortText:
-						words.append(v.shortText)
-					else:
-						words.append(v.name.strip())
+				if isinstance(v, basestring):
+					_LOG.warn('string, not Bobby')
+					if v not in ('',None):
+						words.append(v.strip())
+				else:
+					if v.name not in ('',None):
+						if v.shortText:
+							words.append(v.shortText)
+						else:
+							words.append(v.name.strip())
 			text = separator.join(words)
 
 		if notEnough(font, text):
