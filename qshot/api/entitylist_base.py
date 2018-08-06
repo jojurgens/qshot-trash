@@ -906,21 +906,30 @@ class EntityList(_List_BaseClass, _basebase):
 		This method uses MySQLdb unless an SqlALchemy ``session`` instance is passed.
 		"""
 		self._errorcheck(expire)
-		self._querystring = _sqh.format_query(self._queryset.query, pretty=False)
+		self._querystring, self._connection, self._raw = \
+		    self.execute_raw(query_name, session, connection, return_result_only=False)
 
-		self._connection = _db.ConnectionWrapper(connection = connection,
-		                                         session = session,
-		                                         _timing=self._timing)
-
-		self._raw = self._connection.execute(self._querystring,
-		                                     query_name = query_name or self._queryset._query_name)
-		self._add_some_shit_and_make_nice(map_to_entity)
+		self._cast_to_entity(map_to_entity)
 
 		if expire:
 			self.expire()
 		return self
 
+	def execute_raw(self, query_name='', session=None, connection=None, return_result_only=True):
+		"""
+		Execute query without any funky magic - just return dicts,
+		not entity instances, and don't add any custom data to result."""
+		querystring = _sqh.format_query(self._queryset.query, pretty=False)
 
+		connection = _db.ConnectionWrapper(connection = connection,
+		                                   session = session,
+		                                   _timing=self._timing)
+
+		result = connection.execute(querystring,
+		                            query_name = query_name or self._queryset._query_name)
+		if return_result_only:
+			return result
+		return querystring, connection, result
 ##	def execute2(self, connection_or_expire=True):
 ##		"""Same as ``execute()`` but auto expires queries"""
 ##		if connection_or_expire not in (None,True,False):
