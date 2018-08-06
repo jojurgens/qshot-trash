@@ -36,13 +36,16 @@ def identify(img, errors='strict'):
 	cmd = u'%sidentify.exe "%s"' % (IMAGEMAGICK, img)
 	LOG.nag(cmd)
 	tm = time.time()
+	LOG.debug(cmd)
+
 	process = subprocess.Popen(cmd, shell=False,
 	                           stdin = subprocess.PIPE,
 	                           stdout=subprocess.PIPE,
 	                           stderr=subprocess.PIPE,
 	                           creationflags=0x08000000)
 	result = process.communicate()#[0]
-	print 'identify:', round(time.time()-tm, 3), cmd
+	LOG.debug('Ran identify in {:02f} sec'.format(time.time()-tm, 3))
+
 	if result[1]:
 		if errors=='strict':
 			raise OSError(result[1])
@@ -126,7 +129,9 @@ def convert(source, dest, define='', resize=None, flagstring='',  prnt=False,
 			LOG.debug('Target file exists - abort')
 			return None
 
-	dest.parent.mkdir()
+	if not dest.parent.exists():
+		LOG.nag("Create parent folder")
+		dest.parent.mkdir()
 
 	exe = 'convert'
 	psd_layer = ''
@@ -178,6 +183,10 @@ def convert(source, dest, define='', resize=None, flagstring='',  prnt=False,
 
 		if prnt:
 			print stdout
+		if 'invalid argument' in stdout:
+			LOG.warn('ImageMagick: '+stdout)
+		elif stdout:
+			LOG.info('ImageMagick: '+stdout)
 		if stderr:
 			print stderr
 			if errors=='strict':

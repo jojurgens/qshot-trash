@@ -335,7 +335,11 @@ def setShot(shotName, timeLineRange=True):
 		p.setFocus(currentPanelWithFocus)
 
 	loadShotAudio(shotNode)
+	afterShotChanged(shotNode)
 
+def afterShotChanged(shotNode):
+	import qcache.applyCache as applyCache
+	applyCache.apply_cache(shotNode.name())
 
 def loadShotAudio(shotNode):
 	"""
@@ -536,12 +540,15 @@ def goToShot(whichShot, startEnd, blockScriptJobs=False):
 		else:
 			currentShot = p.PyNode(currentShot)
 
+		changeShot = False
 		if whichShot=='current':
 			shot = currentShot
 		elif whichShot=='previous':
 			shot = getPreviousShot(currentShot)
+			changeShot = True
 		elif whichShot=='next':
 			shot = getNextShot(currentShot)
+			changeShot = True
 		#elif isinstance(shot, int):
 		#	# go to shot by index number
 		#	pass
@@ -557,6 +564,9 @@ def goToShot(whichShot, startEnd, blockScriptJobs=False):
 		else:
 			print 'Could not figure out where to go, sorry'
 			print locals()
+
+		if changeShot:
+			afterShotChanged(shot)
 		return shot
 
 	if blockScriptJobs:

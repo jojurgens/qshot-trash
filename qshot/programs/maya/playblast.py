@@ -372,6 +372,7 @@ class PlayBlast(object):
 			#	scan_folders4.scan_shot(projectname, shotName, self.step,
 			#		                    refresh_thumbnail=self.config['updateThumbnails'])
 			try:
+				import qshot.entities.version.scan_folders4 as scan_folders4
 				scan_folders4.scan_shot(projectname, shotName, self.step,
 					                    refresh_thumbnail=self.config['updateThumbnails'])
 			except:

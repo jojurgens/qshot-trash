@@ -1,4 +1,11 @@
-﻿**3.0-beta37b (July 3)**
+﻿**3.0-PySide2-beta10**
+* Added afterShotChanged command - calls qcache.applyCache when switching shots
+* Updated QCut for Sabeltann
+* More logging
+* Works with Qscripts 2.2.1
+* Fixed stupid bug that stopped QLoad snapshot list from loading
+
+**3.0-beta37b (July 3)**
   * Placeholder Nuke module for standalone debugging
   * Fixed saving prefs on Project Sidebar
   * Fixed submitting DNxHR job to Rvio
@@ -14,7 +21,6 @@
   * Repaired dropping images to Gallery; Shot Details panel
 
 **3.0-beta37 (June 18)**
-
   * Don't include shots with status Omit when calculating total length and shot count
   * Added render_explorer_panel.py - filebrowser in Render page
   * Fixed sending Note emails
