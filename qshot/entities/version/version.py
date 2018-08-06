@@ -165,7 +165,7 @@ class FileSystemVersion(object):
 					self.errors.append('#1:Version number mismatch')
 
 		if self.args['requires_fullres'] and not self._fullres\
-		   and step not in ('layout','block','anim','cache_anim'):
+		   and step not in ('layout','block','anim','cache_anim','vfx'):
 			print '    Missing fullres', self.path_full
 			self.errors.append('#2:Missing fullres')
 
