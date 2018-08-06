@@ -142,7 +142,7 @@ def scan_versions_command(entities, steps=None, projectname='', execute=True, de
 			                 args['projectname'], args['steps'], args['shotnames']])
 		return commands
 
-
+# kutoppen vfx q001.0_s006.0
 if __name__=='__main__':
 	print '"' + '"'.join(sys.argv) + '"'
 	print '-' * 100

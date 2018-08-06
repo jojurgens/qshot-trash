@@ -81,7 +81,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addSeparator()
 
 		if qshot.USERNAME in ('jo', 'carl', 'are', 'martin'):
-			self.makeAction('Edit in Photoshop (beta)',
+			self.makeAction('Create Photoshop Note (beta)',
 				            callback=self.editInPhotoshop,
 				            icon=qicons.apps.photoshop.QIcon)
 			self.addSeparator()
