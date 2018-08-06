@@ -10,6 +10,13 @@ import datetime as dt
 import warnings
 
 PUBLISH_TABLE = True
+PROPERTIES = False
+DATA_TABLE = True
+
+if PROPERTIES:
+	__all__.extend(['Property', 'PropertyGroup'])
+if DATA_TABLE:
+	__all__.append('ShotData')
 
 if __name__=='__main__':
 	import imp; x = os.path.dirname(__file__)
@@ -948,8 +955,54 @@ class Shot(_b.EntityBase, DeclarativeBase,
 			return (self.cut_duration / 24) / self.sec_per_day
 		return 0
 
-
 # =============================================================================
+if DATA_TABLE:
+
+	class ShotData(_b.EntityBase, DeclarativeBase,
+	               _b.ProjectLink_mixin):
+		__tablename__ =  cap('ShotData')
+
+		def __init__(self, shot, datatype, code, value, multi=False, **kwargs):
+			self.shot = shot
+			self.code = code
+			self.datatype = datatype
+			self.multi = multi
+			if 'project' not in kwargs:
+				kwargs['project'] = shot.project
+
+			if datatype=='str':
+				self.text_value = value
+			elif datatype=='int':
+				self.int_value = value
+			elif datatype=='float':
+				self.float_value = value
+			elif datatype=='bool':
+				self.bool_value = value
+			elif datatype=='date':
+				self.date_value = value
+			elif datatype=='datetime':
+				self.datetime_value = value
+			elif datatype=='pickle':
+				self.pickle_value = value
+			else:
+				raise TypeError(datatype)
+
+		code             = sq.Column(sq.String(256),   default='')
+		description      = sq.Column(sq.Unicode(2048), default=u'')
+		shotname         = sq.Column(sq.String(256),   default='')
+
+		#linktype         = sq.Column(sq.String(16), nullable=False)
+		datatype         = sq.Column(sq.String(16), nullable=False)
+		multi            = sq.Column(sq.Boolean, default=False)
+
+		text_value       = sq.Column(sq.Unicode(9999))
+		int_value        = sq.Column(sq.Integer)
+		float_value      = sq.Column(sq.Float)
+		bool_value       = sq.Column(sq.Boolean)
+		date_value       = sq.Column(sq.DateTime)
+		datetime_value   = sq.Column(sq.DateTime)
+		pickle_value     = sq.Column(sq.PickleType)
+sqh.setup_one_to_many(Shot, ShotData, many_attr='properties')
 
 
 class Shotgroup(_b.EntityBase, DeclarativeBase,
@@ -1792,9 +1845,38 @@ class Activity(_b.EntityBase, DeclarativeBase,
 		self.shotname    = shot['code']
 		self.shot_id     = shot['id']
 
-
 # =============================================================================
 
+if PROPERTIES:
+	class PropertyGroup(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
+		__tablename__ =  'PropertyGroup'
+
+		code             = sq.Column(sq.String(256),  nullable=False)
+		name             = sq.Column(sq.String(256),  nullable=False)
+		entity_type      = sq.Column(sq.String(16),   nullable=False)
+		description      = sq.Column(sq.Unicode(2048), default=u'')
+
+	class Property(_b.EntityBase, DeclarativeBase):
+		__tablename__ =  'Property'
+
+		def __init__(self, code, group, datatype=None, description=''):
+			kwargs = locals().copy(); del kwargs['self']
+			kwargs['name'] = code
+			kwargs['code'] = '%s/%s' % (group.code, code)
+			kwargs['groupname'] = group.code
+			super(Property, self).__init__(**kwargs)
+
+		code             = sq.Column(sq.String(256),   default='')
+		name             = sq.Column(sq.String(256),   default='')
+		datatype         = sq.Column(sq.String(16),    default=u'')
+		description      = sq.Column(sq.Unicode(2048), default=u'')
+		groupname        = sq.Column(sq.String(256),   default='')
+
+	sqh.setup_one_to_many(PropertyGroup, Property, one_attr='group')
+	##sqh.setup_one_to_many(Property, Shot)
+	##sqh.setup_one_to_many(Property, Asset)
+
+# =============================================================================
 
 class Thumbnail(_b.EntityBase, DeclarativeBase):
 	__tablename__ = 'Thumbnail'
@@ -1891,6 +1973,12 @@ x_Scene_Asset     = sqh.setup_many_to_many(Scene,     Asset,     lazy='select')
 x_Project_User    = sqh.setup_many_to_many(Project,   User,      lazy='select')
 x_Task_User       = sqh.setup_many_to_many(Task,      User,      lazy_first='subquery', lazy_second='select')
 x_Shot_Take       = sqh.setup_many_to_many(Shot,      Take,      lazy='select')
+
+if PROPERTIES:
+	x_Property_Shot     = sqh.setup_many_to_many(Property, Shot,     lazy='select')
+	x_Property_Asset    = sqh.setup_many_to_many(Property, Asset,    lazy='select')
+	x_Property_Sequence = sqh.setup_many_to_many(Property, Sequence, lazy='select')
+	x_Property_Project  = sqh.setup_many_to_many(Property, Project,  lazy='select')
 
 x_Note_Asset      = sqh.setup_many_to_many(Note,      Asset,     lazy='select')
 x_Note_Sequence   = sqh.setup_many_to_many(Note,      Sequence,  lazy='select')
