@@ -37,6 +37,11 @@ DEFAULTS = {
     }
 
 SEPARATE_SIDEBARS = False
+
+class _Constants:
+	PROJECT = 'project2018'
+CONSTANTS = _Constants()
+
 class Preferences(object):
 	"""
 	Save user settings to database. Qshot mostly uses QSettings, but we will
@@ -132,6 +137,9 @@ class Preferences(object):
 
 	def __setitem__(self, key, value):
 		self.__dict__[key] = value
+
+	def set_preference_value(self, key, value):
+		self._settings.set_preference_value(key, value)
 
 	def save_preferences(self, echo=False):
 		if self._cleared_settings:
@@ -334,7 +342,12 @@ class QtSettings(object):
 		_LOG.debug('Got QSettings in {:.2f} seconds'.format(time.time()-tm))
 		return self._saved_settings
 
+	def set_preference_value(self, key, value):
+		_LOG.debug('')
+		self._qsettings.setValue(key, value)
+
 	def save(self, data, echo=False):
+		_LOG.nag('Saving settings')
 		tm = time.time()
 		self._saved_settings.setdefault('children', {})
 		for k, v in data.items():

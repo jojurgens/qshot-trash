@@ -12,6 +12,8 @@ from _qshot_bootstrap import QT_VERSION, _IS_MAYA, _IS_NUKE, _IS_RV, __detailed_
 import _qshot_bootstrap
 from support import ErrorLogger, Debug
 import exceptions as exc
+import preferences as prefs
+from preferences import CONSTANTS as prefconst
 
 # ------------------------------------------------------------------------------
 # Core gui configs
@@ -103,9 +105,8 @@ class Application(object):
 		if parent_app:
 			self.preferences2018 = None
 		else:
-			import preferences
 			defaults = getattr(self, '_preference_defaults', {})
-			self.preferences2018 = preferences.Preferences(self, defaults, save_prefs_to_db)
+			self.preferences2018 = prefs.Preferences(self, defaults, save_prefs_to_db)
 
 		if save_settings_on_close:
 			self.gui.save_on_close(True)
@@ -276,24 +277,30 @@ class Application(object):
 			#raise Exception('No project')
 			project = os.getenv('PROJECTNAME', '')
 		if not project:
-			raise Exception('No project specified')
+			if hasattr(self.preferences2018, prefconst.PROJECT):
+				self.project = self.preferences2018[prefconst.PROJECT]
+				self.set_context(self.project)
+				return self.project
+			else:
+				raise Exception('No project specified')
+		else:
+			from qshot.api import Entity, cache
+			if isinstance(project, (Entity, cache.CachedEntity)):
+				self.project = project
+			elif isinstance(project, (dict, basestring, int, long)):
+				##import qshot.api.cache as api_cache
+				##projectcache = api_cache.ProjectCache()
+				##if not isinstance(project, (basestring, int, long)):
+				##	project = self.project.get('id', self.project.get('code'))
+				##if not project:
+				##	# WHAAAAAAAAT - bug on Randi's machine. Fix later, just hack it now
+				##	project = 'kutoppen'
+				self.project = self.cache.projects.get(project)
 
-		from qshot.api import Entity, cache
-		if isinstance(project, (Entity, cache.CachedEntity)):
-			self.project = project
-		elif isinstance(project, (dict, basestring, int, long)):
-			##import qshot.api.cache as api_cache
-			##projectcache = api_cache.ProjectCache()
-			##if not isinstance(project, (basestring, int, long)):
-			##	project = self.project.get('id', self.project.get('code'))
-			##if not project:
-			##	# WHAAAAAAAAT - bug on Randi's machine. Fix later, just hack it now
-			##	project = 'kutoppen'
-			self.project = self.cache.projects.get(project)
-
-		self.set_context(self.project)
-		self.saveSettings()
-		return self.project
+			self.set_context(self.project)
+			self.preferences2018.set_preference_value(prefconst.PROJECT,
+				                                      self.project._HASH)
+			return self.project
 
 	def __commands(self): pass
 
