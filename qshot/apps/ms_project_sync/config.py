@@ -9,27 +9,28 @@ import qshot as _qshot
 
 # Qshot/MsProject column names and sync direction
 COLUMNS = [
-    # direction  name             datatype     enabled   qs key          ms key           shortlabel
-    ('to_ms',    'Duration',      'time',      True,     'remaining',    'Duration',      'dur',    {'magic': True}),
-    ('to_ms',    'Days Remaining','floatstr',  True,     'remaining',    'Text13',        'drm2',   {'gui': False}),
-    ('to_ms',    'Remaining',     'time',      True,     'remaining',    'RemainingWork', 'drm',    {'magic': True}),
-    ('to_ms',    'Bid Days',      'floatstr',  True,     'bid_days',     'Text10',        'bid',    {}),
-    ('to_ms',    'Days Adjust',   'float',     True,     'days_adjust',  'Number12',      'adj',    {}),
-    ('to_ms',    'Worked',        'floatstr',  True,     'worked',       'Text11',        'wrkd',   {}),
-    ('to_ms',    'Status',        'str',       True,     'status',       'Text6',         'stat',   {}),
-    ('both',     'Priority',      'int',       True,     'priority',     'Priority',      'prio',   {}),
-    ('both',     'ResourceNames', 'entity',    True,     'usernames',    'ResourceNames', 'usr',    {'magic': True}),
-    ##('to_qs',    'UniqueID',      'int',       False,    'int1',         'UniqueID',      'unqId',  {}),
+    # direction  name               datatype     enabled   qs key          ms key             shortlabel
+    ('to_ms',    'Duration',        'time',      True,     'remaining',    'Duration',        'dur',    {'magic': True}),
+    ('to_ms',    'Days Remaining',  'floatstr',  True,     'remaining',    'Number13',        'drm2',   {'gui': False}),
+    ('to_ms',    'Remaining',       'time',      True,     'remaining',    'RemainingWork',   'drm',    {'magic': True}),
+    ('to_ms',    'qs Bid Days',     'floatstr',  True,     'bid_days',     'Number10',        'bid',    {}),
+    ('to_ms',    'qs Days Adjust',  'float',     True,     'days_adjust',  'Number11',        'adj',    {}),
+    ('to_ms',    'qs Days Worked',  'floatstr',  True,     'worked',       'Number12',        'wrkd',   {}),
+    ('to_ms',    'qs Status',       'str',       True,     'status',       'Text5',           'stat',   {}),
+    ('both',     'Priority',        'int',       True,     'priority',     'Priority',        'prio',   {}),
+    ('both',     'ResourceNames',   'entity',    True,     'usernames',    'ResourceNames',   'usr',    {'magic': True}),
+    ##('to_qs',    'UniqueID',       'int',       False,    'int1',         'UniqueID',        'unqId',  {}),
 
-    # Not syncable columns; should be set when creating MsTask or fixed manually
-    # these entries are only needed for column maping when creating new MsTasks
-    ('none',   'Name',          'str',       False,    'entity_code',  'Name',            'nam',    {'gui': False}),
-    ('none',   'Asset/Shot ID', 'int',       False,    'entity_id',    'Text1',          'entId',  {'gui': False}),
-    ('none',   'Qs Task Id',    'int',       False,    'id',           'Text2',          'qsId',   {'gui': False}),
-    ('none',   'Qs Task Name',  'str',       False,    'code',         'Text5',          'code',   {'gui': False}),
-    ('none',   'Step',          'str',       False,    'step',         'Text4',          'stp',    {'gui': False}),
-    ('none',   'Asset Type',    'str',       False,    'type',         'Text3',          'typ',    {'gui': False}),
-    ('none',   'Account',       'int',       False,    'account',      'Number4',        'acc',    {'gui': False}),
+    # Not syncable columns; should  be set when creating MsTask or fixed manually
+    # these entries are only needed  for column maping when creating new MsTasks
+    ('none',   'Name',              'str',       False,    'code',         'Name',            'nam',    {'gui': False}),
+    ('none',   'qs Entity id',      'int',       False,    'entity_id',    'Number1',         'entId',  {'gui': False}),
+    ('none',   'qs Task id',        'int',       False,    'id',           'Number2',         'qsId',   {'gui': False}),
+    ('none',   'qs Ent Type',       'str',       False,    'type',         'Text1',           'typ',    {'gui': False}),
+    ('none',   'qs Entity name',    'str',       False,    'code',         'Text2',           'code',   {'gui': False}),
+    ('none',   'qs Step',           'str',       False,    'step',         'Text3',           'stp',    {'gui': False}),
+    ('none',   'qs Asset Type',     'str',       False,    'type',         'Text4',           'typ',    {'gui': False}),
+    ('none',   'Account',           'int',       False,    'account',      'Number4',         'acc',    {'gui': False}),
 ]
 	#('to_ms',    'Qs Entity id',  'int',       False,    'entity_id',    'Text1',         'entId' ),
 
@@ -62,10 +63,6 @@ class _ResolveError:
 	res_display_qs = '<ResolveError>'
 
 RESOLVE_ERROR = _ResolveError()
-
-
-
-
 
 def ms_colname(name, ms_only=False, qs_only=False):
 	# todo: Support lowercase?

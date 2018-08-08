@@ -96,9 +96,6 @@ class MsSyncApp(_base_class):
 		#   * `ms_retired_tasks` (list) - Ms tasks that *do* have a Qshot id, but no match
 		#      found in Qshot - most likely because the Qshot task has been retired.
 		#   * `orphans_db` - Qshot tasks with no matching task found in MsProject
-		#
-		# This method is called automatically by ``__init__`` unless ``lazy`` is False
-
 
 		# * Fetch user database records from Qshot db
 		# * Connect to MsProject and fetch all tasks that are visible and active.

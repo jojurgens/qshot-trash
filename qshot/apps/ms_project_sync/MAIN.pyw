@@ -6,6 +6,14 @@ if __name__=='__main__':
 	del(x,imp)
 
 	import qshot
+	import qshot.loggers2 as _loggers
+	LOG = _loggers.getLogger('qshot.apps.ms_project_sync')
+	_loggers.setLevel(_loggers.NAG2)
+	if not LOG.handlers:
+		_loggers.addSocketHandler(LOG)
+		_loggers.addStdoutHandler(LOG)
+
+
 	from _qshot_bootstrap import _show_splashscreen
 	from _qshot_bootstrap import _show_splashscreen
 	_SPLASHSCREEN = qshot.ROOT_PACKAGE+'/splashscreens/georg/georgs_happy_helper.jpg'
@@ -16,6 +24,6 @@ import app
 
 if __name__=='__main__':
 	app, gui = app.launch(None, _SPLASHSCREEN)
-	import qshot.lib.debug
-	qshot.lib.debug.show_logwindow()
+	##import qshot.lib.debug
+	##qshot.lib.debug.show_logwindow()
 	app.gui._GUI_exec_()

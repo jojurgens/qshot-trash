@@ -281,8 +281,9 @@ class TaskSync(object):
 		   remaining
 		   USERNAME
 		"""
-		ms_task = changes.values()[0].ms_task
-		print 'sync %s' % changes.values()[0].qs_task.code
+		change1 = changes.values()[0]
+		ms_task = change1.ms_task
+		print 'sync %s' % change1.qs_task.code
 		RESET_DURATION = True
 		SET_RESOURCENAMES_TWICE = True
 
@@ -363,11 +364,11 @@ class TaskSync(object):
 
 		# When syncing to Ms, we use Compare.resolved_qs.res_value_ms.
 		# When syncing to Qs, we use Compare.resolved_ms.res_value_qs.
-		old_ms_value = (entry.resolved_ms.res_value_ms
-	                    if entry.resolved_ms else '')
+		old_ms_value = (entry._compare.resolved_ms.res_value_ms
+	                    if entry._compare.resolved_ms else '')
 
-		new_ms_value = (entry.resolved_qs.res_value_ms
-	                    if entry.resolved_qs else '')
+		new_ms_value = (entry._compare.resolved_qs.res_value_ms
+	                    if entry._compare.resolved_qs else '')
 
 		if isinstance(new_ms_value, float):
 			new_ms_value = round(new_ms_value, ROUND_DIGITS)

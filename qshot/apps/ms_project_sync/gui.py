@@ -22,6 +22,7 @@ from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
 import qshot.qt.widgets.checkBoxCombo2015 as checkBoxCombo2015
+from qshot.qt.color import namedColors
 import qshot.configg.gui as guiconfig
 import qshot.config2.color as colorconf
 import qshot.qt.qtwidgets as qtw
@@ -63,12 +64,12 @@ class MsSyncWindow(QtGui.QMainWindow):
 		self.setWindowIcon(qicons.launcher.gantt2.getQIcon())
 
 		self.DICT = self.__dict__
-		self.setWindowTitle("%s %s - Qshot %s with Cheese" % (__init__._gui_name,
-		                                         __init__.__version__,
-		                                         qshot.__detailed_version__))
+		self.setWindowTitle(u"%s (%s - Qshot %s with Cheese)" % (__init__._gui_name,
+		                                                      __init__.__version__,
+		                                                      qshot.__detailed_version__))
 		self.resize(1200, 900)
 
-	def build(self):
+	def buildMainGui(self):
 		self._guiStuff = {}
 		self.centralwidget = widget = QtGui.QWidget(self)
 		self._guiStuff['mainLayout'] = lay = QtGui.QVBoxLayout(widget)
@@ -221,7 +222,7 @@ class MsSyncWindow(QtGui.QMainWindow):
 		return filters
 
 	def filterRows(self):
-		self.loadGrid()
+		self._loadGrid()
 
 	def load(self, *x):
 		"""
@@ -282,9 +283,9 @@ class MsSyncWindow(QtGui.QMainWindow):
 				                              message, QtGui.QMessageBox.Ok)
 		else:
 			# def load(self, data, columnNames, searchText, changesOnly, **swallow):
-			self.loadGrid()
+			self._loadGrid()
 
-	def loadGrid(self):
+	def _loadGrid(self):
 		"""
 		Loads the grid with current data, without fetching from
 		Qshot/MsProject. We probably don't need a separate method for this.
@@ -464,7 +465,8 @@ class Grid(Controller):
 				'editable': editable,
 				'width': column_widths.get(code, 50)
 			})
-			from qshot.qt.color import namedColors
+			columns[-1].update(config)
+
 			if code.startswith('qs'):
 				columns[-1]['textColor'] = namedColors.sky_blue_light
 			elif code == 'ms_value_old':
@@ -514,7 +516,12 @@ class Grid(Controller):
 
 		}
 
-	def load(self, data, columnNames, searchText, changesOnly, direction, **swallow):
+	def load(self, data=None, **kwargs):
+		self._log.debug('Update view with %i rows' % len(data))
+		displayData = self.displayData(data)
+		Controller.load(self, displayData)#, **kwargs) # super
+
+	def __load_OLD(self, data, columnNames, searchText, changesOnly, direction, **swallow):
 		self._log.debug('load %i entries' % len(data))
 		assert all([isinstance(x, basestring) for x in columnNames])
 		self.data = data
@@ -552,10 +559,11 @@ class Grid(Controller):
 			qs_display = compare.resolved_qs.res_display_qs if compare.resolved_qs else ''
 			entry = {'id':               i,
 			         'attribute':        '',
+			         'hello':            '02i020209',
 			         'ms_value_display': ms_display,
 			         'qs_value_display': qs_display,
 			         'step':             compare.step,
-			         'int1':             compare.int1,
+			         #'int1':             compare.int1,
 			         'qshot_task_id':    compare.qshot_task_id,
 			         'qshot_task_name':  compare.qshot_task_name,
 			         'qs_key':           compare.qs_key,
@@ -572,10 +580,6 @@ class Grid(Controller):
 			         }
 			displayData.append(entry)
 		return displayData
-
-	def load(self, data=None, **kwargs):
-		self._log.debug('Update view with %i rows' % len(data))
-		Controller.load(self, data, **kwargs) # super
 
 _greenButton = """
     QPushButton {
