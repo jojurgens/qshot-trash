@@ -343,7 +343,10 @@ def doGroupColSummary(columnNames, ROWDATA, columnList=None):
 		                                                   len(set(assets_by_type.get('set', []))))
 
 	elif 'bid_days' in columnNames:
-		for k in ('bid_days','days_adjust','worked','remaining','bid2'):# s7lv1a
+		keys = ('bid_days','days_adjust','worked','remaining','bid2')
+		if qshot._SYLVIAS_HACK:
+			keys.append('bid2')
+		for k in keys:
 			result[k] = sum([x[k].value for x in ROWDATA if x[k ].value])
 			result[k] = round(result[k], 1)
 	return result

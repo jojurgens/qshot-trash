@@ -105,14 +105,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 		    ('priority',     '',                'int',     True  , {}),
 		    ('custom_task',  '',                'bool',    True  , {'hidden':True}),
 
-		    ('bid_days',     'Bid Days',        'float',   True  , {'tip': TIP, # s7lv1a
+		    ('bid_days',     'Bid Days',        'float',   True  , {'tip': TIP,
 		                                                            'cellClass': BidDaysCell,
 		                                                            'cellDelegateClass': FunkyDelegate}),
-		    ('bid2',         '*Bid Days',       'float',   True  , {'hidden':  not qshot._REAL_BID,
-		                                                            'private': not qshot._REAL_BID,
-		                                                            'cellDelegateClass': FunkyDelegate,
-		                                                            'yet_another_color_config': Color2([72,63,77]),
-		                                                            'tip': 'Shhhh, dont tell anyone'}),
 		    ('days_adjust',  'Days Adjust',     'float',   True  , {'tip': TIP}),
 		    #('days_adjust2',  'Days Adjust 2',  'float',   True  , {'hidden':True, 'tip': 'The Days Adjust value for each individual shot'}),
 
@@ -130,14 +125,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 		    #('progress',   '',   'int',      True  , {}),
 		    ('worked',     'Worked Days',     'float',   True  , {'tip': TIP}),
 		    #('worked2',       'Worked 2',     'float',   True  , {'hidden':True, 'tip': 'The Worked value for each individual shot'}),
-		    ('remaining',  'Remaining Days',  'float',   True  , {'tip': TIP, # s7lv1a
+		    ('remaining',  'Remaining Days',  'float',   True  , {'tip': TIP,
 		                                                          'cellClass': RemainingCell,
 		                                                          'cellDelegateClass': FunkyDelegate}),
-		    ('remaining2',  '*Remaining Days',  'float',   True  , {'hidden':  not qshot._REAL_BID,
-		                                                            'private': not qshot._REAL_BID,
-		                                                            'cellClass': Remaining2Cell,
-		                                                            'cellDelegateClass': FunkyDelegate,
-		                                                            'yet_another_color_config': Color2([72,63,77])}),
 
 		    #('remaining2',    'Remaining 2',     'float',   True  , {'hidden':True, 'tip': 'The Remaining value for each individual shot'}),
 		    #('remaining2',  'Remaining Days',  'float',   True  , {'tip': TIP}),
@@ -164,6 +154,20 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 			#('sg',            'Shotgun Id',  'int',        False, {'hidden': not IS_DEV}),
 			#('comment',       '',          'str',        edit , {'wordwrap': True})
 		]
+		if qshot._SYLVIAS_HACK:
+			self._columns_config.extend([
+			    ('bid2',         '*Bid Days',       'float',   True  , {'hidden':  not qshot._REAL_BID and not qshot._SYLVIAS_HACK,
+			                                                            'private': not qshot._REAL_BID and not qshot._SYLVIAS_HACK,
+			                                                            'cellDelegateClass': FunkyDelegate,
+			                                                            'yet_another_color_config': Color2([72,63,77]),
+			                                                            'tip': 'Shhhh, dont tell anyone'}),
+
+		    ('remaining2',  '*Remaining Days',  'float',   True  , {'hidden':  not qshot._REAL_BID and not qshot._SYLVIAS_HACK,
+		                                                            'private':  not qshot._REAL_BID and not qshot._SYLVIAS_HACK,
+		                                                            'cellClass': Remaining2Cell,
+		                                                            'cellDelegateClass': FunkyDelegate,
+		                                                            'yet_another_color_config': Color2([72,63,77])})
+			])
 
 		self.do_that_thing()
 		self.columns_by_name['created_at']['hidden'] = False
@@ -301,12 +305,11 @@ class TaskUserColumn(qgrid_columns.Column):
         #'cellContextMenu': TaskStatusMenu
     }
 
-# s7lv1a
 import qshot.qgrid.data
 class BidDaysCell(qshot.qgrid.data.Cell):
 	def set_data(self):
 		sourcedata = self._rowSourceData
-		if qshot._REAL_BID:
+		if not qshot._SYLVIAS_HACK or qshot._REAL_BID:
 			self.value = sourcedata['bid_days']
 		else:
 			bid1, bid2 = sourcedata['bid_days'], sourcedata['bid2']
@@ -323,7 +326,7 @@ class BidDaysCell(qshot.qgrid.data.Cell):
 class RemainingCell(qshot.qgrid.data.Cell):
 	def set_data(self):
 		sourcedata = self._rowSourceData
-		if qshot._REAL_BID:
+		if not qshot._SYLVIAS_HACK or qshot._REAL_BID:
 			self.value = sourcedata['remaining']
 		else:
 			bid2, adj, work = ((sourcedata['bid2'] or sourcedata['bid_days']) or 0,

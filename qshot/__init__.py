@@ -3,6 +3,10 @@ import os as _os
 import sys as _sys
 USERNAME = _os.getenv('USERNAME', _os.getenv('USER')).lower()
 
+# Silly old Bid Days hack for showing FAKE numbers to artists.
+# Disabled, but we'll leave it around for a while, in case
+# Sylvia or Arntzen want it back
+_SYLVIAS_HACK = False
 _REAL_BID = USERNAME == 'jo' or USERNAME.startswith('sylvia')
 _I_HATE_THIS_SHIT = False
 # -----------------------------------------------------------------------------

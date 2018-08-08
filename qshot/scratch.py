@@ -878,20 +878,20 @@ def sylviasNumbers(self, painter, option, index,
 
 		rowData = data._rowSourceData
 		if col=='bid_days':
-			if qshot._REAL_BID:
+			if not qshot._SYLVIAS_HACK or qshot._REAL_BID:
 				value = rowData['bid_days']
 			else:
 				bid1, bid2 = rowData['bid_days'], rowData['bid2']
 				value = (bid2 or bid1) or None
 
-		elif col=='bid2':
-			if qshot._REAL_BID:
+		elif col=='bid2' and qshot._SYLVIAS_HACK:
+			if not qshot._REAL_BID:
 				value = rowData['bid2']
 			else:
 				value = None
 
 		elif col=='remaining':
-			if qshot._REAL_BID:
+			if not qshot._SYLVIAS_HACK or qshot._REAL_BID:
 				value = rowData['remaining']
 			else:
 				bid2, adj, work = ((rowData['bid2'] or rowData['bid_days']) or 0,
@@ -900,7 +900,7 @@ def sylviasNumbers(self, painter, option, index,
 				value = bid2 + adj - work
 
 		elif col=='remaining2':
-			if qshot._REAL_BID:
+			if not qshot._SYLVIAS_HACK or qshot._REAL_BID:
 				if rowData['bid2']:
 					bid2, adj, work = ((rowData['bid2'] or rowData['bid_days']) or 0,
 						               rowData['days_adjust'] or 0,
@@ -910,8 +910,7 @@ def sylviasNumbers(self, painter, option, index,
 					value = None
 			else:
 				value = None
-		text = '' if value in ('',None,0) else str(value)
-
+		text = '' if value in ('', None, 0) else str(value)
 
 		paintRect = QtCore.QRect(rect.x() + 2 + margin_left,
 		                         rect.y() + 2,
