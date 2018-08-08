@@ -423,25 +423,32 @@ class Grid(Controller):
 				         'qshot_task_name': 163,
 				         'step': 58}
 
-		for code, name, typ, editable, hidden in [
-			('id',                   '',             'int',  False, True),
-			('attribute',            '',             'str',  False, True),
-			('int1',                 'Unique ID',    'int',  False, True),
-			('step',                 '',             'str',  False, False),
-			('qshot_task_id',        '',             'int',  False, False),
-			('qshot_task_name',      '',             'str',  False, False),
-			('qs_key',               '',             'str',  False, False),
+		for code, name, typ, editable, hidden, config in [
+			('id',                   '',             'int',  False, True, {}),
+			('attribute',            '',             'str',  False, True, {}),
+			('int1',                 'Unique ID',    'int',  False, True, {}),
+			('step',                 '',             'str',  False, False, {}),
+			('qshot_task_id',        'Qs Task id',   'int',  False, True, {}),
+			('qshot_task_name',      'Qs Task Name', 'str',  False, False, {}),
+			('qs_key',               'Qs Column',    'str',  False, True, {}),
 
-			('ms_task_name',         '',             'str',  False, False),
-			('ms_key',               '',             'str',  False, False),
+			('columns',             '',              'str',  False, False, {'dataSetter': self._dataSetter_columnNames,
+		                                                                    'wordwrap': True, 'html': True,
+		                                                                    'width': 100}),
+			('values',              '',              'str',  False, False, {'dataSetter': self._dataSetter_value,
+		                                                                    'wordwrap': True, 'html': True,
+		                                                                    'width': 200}),
 
-			('qs_value_display',     'Qs Value',     'str',  False, False),
-			('ms_value_display',     'Ms Value',     'str',  False, False),
-			('datatype',             '',             'str',  False, True),
-			('change',               '',             'bool', False, False),
-			('same',                 '',             'bool', False, False),
-			('both_sides_none',      'Both None',    'bool', False, False),
-			('messages',             'Messages',     'str',  False, False),
+			('ms_task_name',         'Ms Task Name', 'str',  False, True, {}),
+			('ms_key',               '',             'str',  False, True, {}),
+
+			('qs_value_display',     'Qs Value',     'str',  False, True, {}),
+			('ms_value_display',     'Ms Value',     'str',  False, True, {}),
+			('datatype',             '',             'str',  False, True, {}),
+			('change',               '',             'bool', False, False, {}),
+			('same',                 '',             'bool', False, False, {}),
+			('both_sides_none',      'Both None',    'bool', False, False, {}),
+			('messages',             'Messages',     'str',  False, False, {})
 			]:
 ##			if code=='step':
 ##				columns.append(TaskStepColumn(editable=False))
@@ -473,7 +480,39 @@ class Grid(Controller):
 		                           lazy = False,
 		                           objectName2018 = 'MsSync/grid-msy',
 		                           APPX = appx,
-		                           columnConfig = columns)
+		                           columnConfig = columns,
+		                           rowHeight = 35)
+
+
+	def _dataSetter_columnNames(self, item, rowObject, colConfig, rowData):
+		blue = map(int, [x * 255 for x in namedColors.sky_blue_light])
+		green = map(int, [x * 255 for x in namedColors.lawn_green])
+		return {
+	        'value': 'tiss',
+	        'sort': 'kuk',
+	        'display': ('<span style="color:rgb({0},{1},{2})">{x}</span><br>'.format(x=rowData['qs_key'], *blue) + \
+		                '<span style="color:rgb({0},{1},{2})">{x}</span><br>'.format(x=rowData['ms_key'], *green))
+		}
+
+	def _dataSetter_value(self, item, rowObject, colConfig, rowData):
+		blue = map(int, [x * 255 for x in namedColors.sky_blue_light])
+		green = map(int, [x * 255 for x in namedColors.lawn_green])
+		msv = rowData['ms_value_display']
+		qsv = rowData['qs_value_display']
+		if '(' in msv:
+			msv = '{0}<span style="color:grey"> ({1}</span>'.format(*msv.split(' ('))
+
+		if 'RESOLVE ERROR' in qsv:
+			qsv = '<font color=red>%s</font>' % qsv
+		elif '(' in qsv:
+			qsv = '{0}<span style="color:grey"> ({1}</span>'.format(*qsv.split(' ('))
+		return {
+	        'value': 'tiss',
+	        'sort': 'kuk',
+		    'display': ('<span style="color:rgb({0},{1},{2})">{x}</span><br>'.format(x=qsv, *blue) +\
+		                '<span style="color:rgb({0},{1},{2})">{x}</span><br>'.format(x=msv, *green))
+
+		}
 
 	def load(self, data, columnNames, searchText, changesOnly, direction, **swallow):
 		self._log.debug('load %i entries' % len(data))
