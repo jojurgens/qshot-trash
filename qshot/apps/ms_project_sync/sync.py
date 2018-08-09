@@ -219,7 +219,6 @@ class TaskSync(object):
 	                         })
 		self.changes.append(compare)
 
-
 	def sync_to_project(self, changes=None):
 		tm = time.time()
 		log = self._log
@@ -230,6 +229,7 @@ class TaskSync(object):
 		# Sync Selected.
 		changes_all = changes or self.changes
 		if all([isinstance(x, dict) for x in changes_all]):
+			qshot.RAISE_HELL('git ros or something, not Compare objects')
 			changes_all = [x['_compare'] for x in changes_all]
 
 		# Magic MsProject columns need to be synced separately,
@@ -335,21 +335,22 @@ class TaskSync(object):
 		# Sync the user again
 		ms_task.ResourceNames = resource_value
 
-
-	def _sync_project_cell(self, entry, ms_key=''):
+	def _sync_project_cell(self, compare_entry, ms_key=''):
+		"""Called by sync_to_project() and  _sync_magic_columns(), """
 		log = self._log
-		ms_key = ms_key or entry.ms_key
-		_DEBUG = {'qshot_task_id': entry.qshot_task_id,
-	              'qs_key': entry.qs_key,
+		if not ms_key:
+			ms_key = compare_entry.ms_key
+		_DEBUG = {'qshot_task_id': compare_entry.qshot_task_id,
+	              'qs_key': compare_entry.qs_key,
 	              'ms_key': ms_key,
-	              'qshot_task_name': entry.qshot_task_name} # Rollbar
+	              'qshot_task_name': compare_entry.qshot_task_name} # Rollbar
 
-		##if entry.qs_key=='days_adjust':
+		##if compare_entry.qs_key=='days_adjust':
 		##	change_entries.append("Cannot sync '{qs_key}' ({qshot_task_name})".format(**_DEBUG))
 		##	log.nag('Cannot sync {qshot_task_name} - {qs_key}'.format(**_DEBUG))
 		##	continue
 
-		if not entry.change:
+		if not compare_entry.change:
 			log.nag('No change: {qshot_task_name} - {qs_key}'.format(**_DEBUG))
 			return False
 
@@ -364,22 +365,22 @@ class TaskSync(object):
 
 		# When syncing to Ms, we use Compare.resolved_qs.res_value_ms.
 		# When syncing to Qs, we use Compare.resolved_ms.res_value_qs.
-		old_ms_value = (entry._compare.resolved_ms.res_value_ms
-	                    if entry._compare.resolved_ms else '')
+		old_ms_value = (compare_entry.resolved_ms.res_value_ms
+	                    if compare_entry.resolved_ms else '')
 
-		new_ms_value = (entry._compare.resolved_qs.res_value_ms
-	                    if entry._compare.resolved_qs else '')
+		new_ms_value = (compare_entry.resolved_qs.res_value_ms
+	                    if compare_entry.resolved_qs else '')
 
 		if isinstance(new_ms_value, float):
 			new_ms_value = round(new_ms_value, ROUND_DIGITS)
 
-		if entry.datatype in ('float','floatstr'):
+		if compare_entry.datatype in ('float','floatstr'):
 			new_ms_value = floatstr(new_ms_value, ndigits=ROUND_DIGITS)
 
 		log.debug(('sync {qshot_task_name} - {qs_key}: {0} > {1}'
 	               .format(old_ms_value, new_ms_value, **_DEBUG)))
 
-		return self._do_set_ms_attr(entry, ms_key, old_ms_value, new_ms_value)
+		return self._do_set_ms_attr(compare_entry, ms_key, old_ms_value, new_ms_value)
 
 	def _do_set_ms_attr(self, entry, ms_key, old_ms_value, new_ms_value):
 		try:

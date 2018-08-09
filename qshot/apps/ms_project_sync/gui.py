@@ -34,6 +34,7 @@ from qshot.qgrid2.controller import Controller
 
 import qshot.programs.msproject as msproject
 import config as appconfig
+import sync
 
 import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
@@ -282,7 +283,7 @@ class MsSyncWindow(QtGui.QMainWindow):
 				QtGui.QMessageBox.information(self.centralwidget, 'Nope, sorry',
 				                              message, QtGui.QMessageBox.Ok)
 		else:
-			# def load(self, data, columnNames, searchText, changesOnly, **swallow):
+##			def load(self, data, columnNames, searchText, changesOnly, **swallow):
 			self._loadGrid()
 
 	def _loadGrid(self):
@@ -309,13 +310,15 @@ class MsSyncWindow(QtGui.QMainWindow):
 	def _sync_command(self, direction, selectedOnly=False):
 		if isinstance(selectedOnly, dict):
 			selectedOnly = selectedOnly['selectedOnly'] # hack boooooh
-		if selectedOnly:
-			changes = self.grid.selectedData()
-		else:
-			changes = self.grid.sourceData()
-		change_columns = sorted(set([x['qs_key'] for x in changes]))
+		rows = self.grid.selectedData() if selectedOnly else self.grid.sourceData()
+##		change_columns = sorted(set([x['qs_key'] for x in rows]))
+		changes = [x['_compare'] for x in rows]
 
-		syncColumns = [x.data for x in self.toolbar.selectColumnCombo.checkedData()]
+		import qshot.qgrid2.data
+		assert isinstance(rows[0], qshot.qgrid2.data.RowDataX)
+		assert isinstance(changes[0], sync.Compare)
+
+##		syncColumns = [x.data for x in self.toolbar.selectColumnCombo.checkedData()]
 
 		if appconfig.SHOW_QUESTIONS:
 			if direction == 'sync_to_project':
