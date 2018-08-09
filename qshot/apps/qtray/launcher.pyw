@@ -1,5 +1,6 @@
 import os, sys, time, subprocess
 from functools import partial
+
 import socket
 import __main__
 TM = time.time()
@@ -24,11 +25,11 @@ import qshot.apps.qtray.stuff as stuff
 import qshot.apps.qtray.launcher_config as cnf
 
 
+_QS3_USERS = ('frode','raymond','jo','martin','carl','alexander',
+              'arnfinn','alvaro','randi','are','vibeke',
+              'fredrik','sylvia','david','william')
 if (socket.gethostname().lower() in ('stasjon68','hallofframe')
-    or (os.getenv('USERNAME', os.getenv('USER')).lower()
-        in ('frode','raymond','jo','martin','carl','alexander',
-            'arnfinn.moseng','alvaro','randi','are','vibeke'))):
-	# Maya beta/Qshot 3
+    or any([qshot.USERNAME.startswith(x) for x in _QS3_USERS])):
 	import qshot.apps.qtray.ui.launcher2_ui as ui
 else:
 	import qshot.apps.qtray.ui.launcher_ui as ui
