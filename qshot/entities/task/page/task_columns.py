@@ -357,11 +357,65 @@ class Remaining2Cell(qshot.qgrid.data.Cell):
 import qshot.qgrid.delegates as dlg
 import qshot.scratch
 from qshot.qt import Qt, QtCore, QtGui
+
+
 class FunkyDelegate(dlg.BaseDelegate):
 	def paintText(self, painter, option, index,
 	              fontColor, data, text, margin_left=0, margin_right=0,
 	              horizontal_align=None, vertical_align=Qt.AlignTop):
-		#reload(qshot.scratch)
-		qshot.scratch.sylviasNumbers(self, painter, option, index,
-		                             fontColor, data, text, margin_left, margin_right,
-		                             horizontal_align, vertical_align)
+		rect = option.rect
+		height = rect.height()
+		painter.save()
+		try:
+			painter.setPen(fontColor.toRgb()) # cache this! # fontColor.toRgb().red(),fontColor.toRgb().green(),fontColor.toRgb().blue()
+		except:
+			painter.setPen(fontColor)
+
+		vertical_align = Qt.AlignTop
+		horizontal_align = Qt.AlignRight
+		col = self.columnSingle.code
+
+		rowData = data._rowSourceData
+		if col=='bid_days':
+			if not qshot._SYLVIAS_HACK or qshot._REAL_BID:
+				value = rowData['bid_days']
+			else:
+				bid1, bid2 = rowData['bid_days'], rowData['bid2']
+				value = (bid2 or bid1) or None
+
+		elif col=='bid2' and qshot._SYLVIAS_HACK:
+			if not qshot._REAL_BID:
+				value = rowData['bid2']
+			else:
+				value = None
+
+		elif col=='remaining':
+			if not qshot._SYLVIAS_HACK or qshot._REAL_BID:
+				value = rowData['remaining']
+			else:
+				bid2, adj, work = ((rowData['bid2'] or rowData['bid_days']) or 0,
+					               rowData['days_adjust'] or 0,
+					               rowData['worked'] or 0)
+				value = bid2 + adj - work
+
+		elif col=='remaining2':
+			if not qshot._SYLVIAS_HACK or qshot._REAL_BID:
+				if rowData['bid2']:
+					bid2, adj, work = ((rowData['bid2'] or rowData['bid_days']) or 0,
+						               rowData['days_adjust'] or 0,
+						               rowData['worked'] or 0)
+					value = bid2 + adj - work
+				else:
+					value = None
+			else:
+				value = None
+		text = '' if value in ('', None, 0) else str(value)
+
+		paintRect = QtCore.QRect(rect.x() + 2 + margin_left,
+		                         rect.y() + 2,
+		                         rect.width() - 4 - (margin_left + margin_right),
+		                         height - 4)
+		painter.setClipRect(paintRect)
+		painter.drawText(paintRect, vertical_align | horizontal_align, text)
+
+		painter.restore()
