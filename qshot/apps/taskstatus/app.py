@@ -82,14 +82,16 @@ class StatusApp(qshot.core.Application):
 				                  defaultHeight=900)
 		tabs = [
 				['Asset', 'sabeltann', 'Sabeltann Assets'], ##, qicons.shotgun.Asset.QIcon],
-				['Asset', 'kutoppen', 'Kutoppen Assets'], ##, qicons.shotgun.Asset.QIcon],
+		        ['Shot',  'sabeltann', 'Sabeltann Seqs'], ##, qicons.shotgun.Shot.QIcon],
+				#['Asset', 'kutoppen', 'Kutoppen Assets'], ##, qicons.shotgun.Asset.QIcon],
 		        ['Shot',  'kutoppen', 'Kutoppen Seqs'], ##, qicons.shotgun.Shot.QIcon],
-				['Asset', 'elias', 'Elias Assets'], ##, qicons.shotgun.Asset.QIcon],
+				#['Asset', 'elias', 'Elias Assets'], ##, qicons.shotgun.Asset.QIcon],
 				['Shot',  'elias', 'Elias Seqs']] ##, qicons.shotgun.Shot.QIcon]]
 
 		for i, (entity_type, projectname, label) in enumerate(tabs):
 			window.addTab(entity_type, projectname, label)
-		window.addSolanWeeklyOutput()
+		if tsconfig.SHOW_SOLAN_WEEKLY:
+			window.addSolanWeeklyOutput()
 
 		self.window = window
 		return window

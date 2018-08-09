@@ -381,19 +381,25 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			tm = time.time()
 		#fontColor = QtGui.QColor(150,150,150)
 		pen = TEXTCOLORS['daysRemainingPen']
-
-		for k in ('bid_days','bid2','days_adjust','worked','remaining'):
+		keys = ('bid_days','bid2','days_adjust','worked','remaining')
+		if qshot._SYLVIAS_HACK:
+			keys.append('bid2')
+		for k in keys:
 			if task[k] is None:
 				task[k] = 0
 
-		if qshot._REAL_BID: # s7lv1a
+		if not qshot._SYLVIAS_HACK:
 			BID, ADJUST, WORKED = task['bid_days'], task['days_adjust'], task['worked']
 			REMAIN = task['remaining']
 		else:
-			BID, ADJUST, WORKED = (task['bid2'] or task['bid_days'],
-			                       task['days_adjust'] or 0,
-			                       task['worked'] or 0)
-			REMAIN = BID + ADJUST - WORKED
+			if qshot._REAL_BID:
+				BID, ADJUST, WORKED = task['bid_days'], task['days_adjust'], task['worked']
+				REMAIN = task['remaining']
+			else:
+				BID, ADJUST, WORKED = (task['bid2'] or task['bid_days'],
+					                   task['days_adjust'] or 0,
+					                   task['worked'] or 0)
+				REMAIN = BID + ADJUST - WORKED
 		#if BID + ADJUST != REMAIN:
 		#	print task['code'], 'remain', REMAIN, BID + ADJUST
 

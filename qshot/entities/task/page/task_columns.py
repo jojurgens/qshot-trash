@@ -49,13 +49,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    ##('bid_days',     'Bid Days',        'float',   True  , {}),
 
 		    ('bid_days',     'Bid Days',        'float',   True  , {'cellDelegateClass': FunkyDelegate}),
-		    ('bid2',         '*Bid Days',       'float',   True  , {'hidden':  not qshot._REAL_BID,
-		                                                            'private': not qshot._REAL_BID,
-		                                                            #'cellDelegateClass': FunkyDelegate,
-		                                                            'yet_another_color_config': Color2([72,63,77]),
-		                                                            'tip': 'Shhhh, dont tell anyone'}),
-
-
 
 		    ('days_adjust',  'Days Adjust',     'float',   True  , {}),
 		    ('worked',      'Worked Days',     'float',   True   , {}),
@@ -64,13 +57,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    ('remaining',  'Remaining Days',  'float',   True  , {#'tip': TIP, # s7lv1a
 		                                                          #'cellClass': RemainingCell,
 		                                                          'cellDelegateClass': FunkyDelegate}),
-		    ('remaining2',  '*Remaining Days',  'float',   True  , {'hidden':  not qshot._REAL_BID,
-		                                                            'private': not qshot._REAL_BID,
-		                                                            #'cellClass': Remaining2Cell,
-		                                                            'dataSetter': self._remaining2_getter,
-		                                                            'cellDelegateClass': FunkyDelegate,
-		                                                            'yet_another_color_config': Color2([72,63,77])}),
-
 
 		    ('status_changed_by', '',   'str',       False  , {'hidden':False}),
 		    ('status_changed',   '',    'date',      False  , {'hidden':False, 'width':75}),
@@ -89,6 +75,21 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		             'cellContextMenu': task_menu.TaskDateMenu,
 		             'showMenuOnDoubleClick': True}),
 		]
+
+		if qshot._SYLVIAS_HACK:
+			columnConfig.extend([
+			    ('bid2',         '*Bid Days',       'float',   True  , {'hidden':  not qshot._REAL_BID and not qshot._SYLVIAS_HACK,
+			                                                            'private': not qshot._REAL_BID and not qshot._SYLVIAS_HACK,
+			                                                            'cellDelegateClass': FunkyDelegate,
+			                                                            'yet_another_color_config': Color2([72,63,77]),
+			                                                            'tip': 'Shhhh, dont tell anyone'}),
+
+		    ('remaining2',  '*Remaining Days',  'float',   True  , {'hidden':  not qshot._REAL_BID and not qshot._SYLVIAS_HACK,
+		                                                            'private':  not qshot._REAL_BID and not qshot._SYLVIAS_HACK,
+		                                                            'cellClass': Remaining2Cell,
+		                                                            'cellDelegateClass': FunkyDelegate,
+		                                                            'yet_another_color_config': Color2([72,63,77])})
+			])
 		return columnConfig
 
 	def getSettingsData(self, *x):

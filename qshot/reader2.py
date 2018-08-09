@@ -252,7 +252,9 @@ def _fetch_linked_tasks(link_type,
 	elif not columns:
 		columns = ('id, code, step, status, usernames, %s, status_changed,'
 		           ' status_changed_by, _note_count, projectname,'
-		           ' bid_days, bid2, days_adjust, remaining, worked') % link_id_column
+		           ' bid_days, days_adjust, remaining, worked') % link_id_column
+		if qshot._SYLVIAS_HACK:
+			columns += ', bid2'
 
 	if step is not None:
 		if isinstance(step, (list,tuple)):
