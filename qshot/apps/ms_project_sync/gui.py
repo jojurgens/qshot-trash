@@ -290,12 +290,12 @@ class MsSyncWindow(QtGui.QMainWindow):
 		Loads the grid with current data, without fetching from
 		Qshot/MsProject. We probably don't need a separate method for this.
 		"""
-		args = dict(columnNames = [x['qs_key'] for x in self.columns()],
-		            searchText = self.toolbar.searchText(),
-		            direction = self.toolbar.direction(),
-		            changesOnly = self.toolbar.w_changesOnly.isChecked())
+##		args = dict(columnNames = [x['qs_key'] for x in self.columns()],
+##		            searchText = self.toolbar.searchText(),
+##		            direction = self.toolbar.direction(),
+##		            changesOnly = self.toolbar.w_changesOnly.isChecked())
 		filters = self.getFilters()
-		self.grid.load(self.data, **filters)
+		self.grid.load(self.data, filters)
 		self.grid.VIEW.selectRows(0)
 
 	def keyPressEvent(self, event):
@@ -516,9 +516,24 @@ class Grid(Controller):
 
 		}
 
-	def load(self, data=None, **kwargs):
+	def load(self, data, filters):
 		self._log.debug('Update view with %i rows' % len(data))
-		displayData = self.displayData(data)
+		filteredRows = []
+		for row in data:
+			isinstance(row, sync.Compare)
+			if filters['changesOnly'] and row.same:
+				continue
+			colConfig = COLUMN_MAPPING[row.qs_key]
+			if (filters['direction']=='to_ms'
+			    and colConfig['direction'] not in ('to_ms', 'both')):
+				pass
+			elif (filters['direction']=='to_qs'
+			      and colConfig['direction'] not in ('to_qs', 'both')):
+				pass
+			else:
+				filteredRows.append(row)
+
+		displayData = self.displayData(filteredRows)
 		Controller.load(self, displayData)#, **kwargs) # super
 
 	def __load_OLD(self, data, columnNames, searchText, changesOnly, direction, **swallow):
