@@ -20,7 +20,6 @@ import pywintypes
 import qshot
 from qshot import Path, sdict, odict, LoggedInUser
 
-
 import msproject
 import config as appconfig
 if appconfig.SET_USERNAME:
@@ -33,6 +32,10 @@ _LOGNAME = _loggers.get_logname(__file__)
 HOURS_PER_DAY = 7.5 # dbconfig
 ROUND_DIGITS = 2
 DOT = ','
+
+SYNC_DURATION = True
+RESET_DURATION = True
+SET_RESOURCENAMES_TWICE = True
 
 t1 = '0   '
 t1 = '1      '
@@ -237,7 +240,7 @@ class TaskSync(object):
 		# columns to sync - and then sync them at the end in the correct
 		# order (currently ResourceNames, Duration, Remaining, ResourceNames.
 		# We need to sync ResourceNames TWICE, before AND after setting
-		# RemainingWork and Duratuion, to try to stop Project from doing
+		# RemainingWork and Duration, to try to stop Project from doing
 		# overly fancy magic shit behind the scenes)
 		# Fixme: What if we're just syncing specific magic columns by selecting them in gui list
 		magic, changes = {}, []
@@ -284,8 +287,6 @@ class TaskSync(object):
 		change1 = changes.values()[0]
 		ms_task = change1.ms_task
 		print 'sync %s' % change1.qs_task.code
-		RESET_DURATION = True
-		SET_RESOURCENAMES_TWICE = True
 
 		if 'Duration' in changes:
 			# Use Qshot's `remaining` value on ms Duration and RemainingWork
@@ -391,10 +392,10 @@ class TaskSync(object):
 		          ).format(action = 'set',
 		                   ms_key = ms_key,
 			               qs_key = entry.qs_key,
-		                   value = new_ms_value,
-		                   name = entry.qshot_task_name,
-		                   uid = entry.ms_task['UniqueId'],
-		                   err = repr(err)))
+		                   value  = new_ms_value,
+		                   name   = entry.qshot_task_name,
+		                   uid    = entry.ms_task['UniqueId'],
+		                   err    = repr(err)))
 			self._messages['change_entries'].append(msg)
 			self._log.error(msg)
 			return False

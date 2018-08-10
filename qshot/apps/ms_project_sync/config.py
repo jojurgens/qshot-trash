@@ -11,14 +11,16 @@ import qshot as _qshot
 COLUMNS = [
     # direction  name               datatype     enabled   qs key          ms key             shortlabel
     ('to_ms',    'Duration',        'time',      True,     'remaining',    'Duration',        'dur',    {'magic': True}),
-    ('to_ms',    'Days Remaining',  'floatstr',  True,     'remaining',    'Number13',        'drm2',   {'gui': False}),
     ('to_ms',    'Remaining',       'time',      True,     'remaining',    'RemainingWork',   'drm',    {'magic': True}),
+    ('both',     'ResourceNames',   'entity',    True,     'usernames',    'ResourceNames',   'usr',    {'magic': True}),
+    ('both',     'Priority',        'int',       True,     'priority',     'Priority',        'prio',   {}),
+
+    ('to_ms',    'Days Remaining',  'floatstr',  True,     'remaining',    'Number13',        'drm2',   {'gui': False}),
     ('to_ms',    'qs Bid Days',     'floatstr',  True,     'bid_days',     'Number10',        'bid',    {}),
     ('to_ms',    'qs Days Adjust',  'float',     True,     'days_adjust',  'Number11',        'adj',    {}),
     ('to_ms',    'qs Days Worked',  'floatstr',  True,     'worked',       'Number12',        'wrkd',   {}),
+    ('to_ms',    'qs Days Remaining',  'floatstr',  True,     'remaining',       'Number13',        'rmn',   {}),
     ('to_ms',    'qs Status',       'str',       True,     'status',       'Text5',           'stat',   {}),
-    ('both',     'Priority',        'int',       True,     'priority',     'Priority',        'prio',   {}),
-    ('both',     'ResourceNames',   'entity',    True,     'usernames',    'ResourceNames',   'usr',    {'magic': True}),
     ##('to_qs',    'UniqueID',       'int',       False,    'int1',         'UniqueID',        'unqId',  {}),
 
     # Not syncable columns; should  be set when creating MsTask or fixed manually
@@ -27,7 +29,7 @@ COLUMNS = [
     ('none',   'qs Entity id',      'int',       False,    'entity_id',    'Number1',         'entId',  {'gui': False}),
     ('none',   'qs Task id',        'int',       False,    'id',           'Number2',         'qsId',   {'gui': False}),
     ('none',   'qs Ent Type',       'str',       False,    'type',         'Text1',           'typ',    {'gui': False}),
-    ('none',   'qs Entity name',    'str',       False,    'code',         'Text2',           'code',   {'gui': False}),
+    ('none',   'qs Entity name',    'str',       False,    'entity',       'Text2',           'code',   {'gui': False}),
     ('none',   'qs Step',           'str',       False,    'step',         'Text3',           'stp',    {'gui': False}),
     ('none',   'qs Asset Type',     'str',       False,    'type',         'Text4',           'typ',    {'gui': False}),
     ('none',   'Account',           'int',       False,    'account',      'Number4',         'acc',    {'gui': False}),

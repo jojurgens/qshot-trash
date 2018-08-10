@@ -381,7 +381,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			tm = time.time()
 		#fontColor = QtGui.QColor(150,150,150)
 		pen = TEXTCOLORS['daysRemainingPen']
-		keys = ('bid_days','bid2','days_adjust','worked','remaining')
+		keys = ('bid_days','days_adjust','worked','remaining')
 		if qshot._SYLVIAS_HACK:
 			keys.append('bid2')
 		for k in keys:

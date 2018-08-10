@@ -97,7 +97,7 @@ def build_debug_button(what, parent, parentLayout):
 	signal = {
 	    'wing': wing,
 	    'reload': reload_scripts,
-	    'log': lambda *x: os.startfile(qshot.ROOT_EXTERNAL+ '/logview/logview3.pyw')}
+	    'log': lambda *x: os.startfile(qshot.ROOT_EXTERNAL+ '/logview/MAIN.pyw')}
 
 	button = qtw.FlatHoverButt2(parent, icon=icons[what],
 	                            flat=True, fixedSize=(30, 16),
