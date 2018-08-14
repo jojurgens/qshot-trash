@@ -1859,7 +1859,10 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 # on the QTreeView/QList View classes, as PySide doesn't notice overriden methods
 # in inherited classes.
 ##TreeView.selectionChanged = TreeView._selectionChanged
-##TreeView.mousePressEvent = TreeView._mousePressEvent
+
+# _mousePressEvent was disabled on TreeView (not ListView) - don't know why.
+TreeView.mousePressEvent = TreeView._mousePressEvent
+
 TreeView.mouseReleaseEvent = TreeView._mouseReleaseEvent
 TreeView.mouseMoveEvent = TreeView._mouseMoveEvent
 TreeView.dragEnterEvent = TreeView._dragEnterEvent
