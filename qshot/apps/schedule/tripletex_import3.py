@@ -128,8 +128,16 @@ TRIPROW_REFACTOR = True
 if TRIPROW_REFACTOR:
 	import tripletex_import_tripleRowCleanup
 
-print 'Qshot', qshot.__version__
-print __file__
+import qshot.loggers2 as _log
+LOG = _log.getLogger('qshot.tripletex', 1)
+_log.setLevel(1)
+_log.addSocketHandler(LOG)
+
+def PRINT(x):
+	print(x)
+
+PRINT('Qshot %s' % qshot.__version__)
+PRINT(__file__)
 
 # ------------------------------------------------------------------------------
 
@@ -145,9 +153,9 @@ if __name__=='__main__':
 		if c['COUNT(code)'] > 1:
 			dupes.append(str(c))
 	if dupes:
-		print '-'*50
+		PRINT('-'*50)
 		print 'DUPLICATE TASKS:'
-		print '\n'.join(dupes)
+		print '\n'.join(map(str, dupes))
 		raw_input('Found duplicate tasks. Please tell Jo immediately, and delete'
 		          ' them manually from Qshot.\nPress Enter to continue')
 
@@ -161,9 +169,9 @@ def setup_ipython():
 	def task_summary(tasks):
 		bid_hours = sum([t.bid_days for t in tasks if t.bid_days])
 		worked_hours = sum([t.worked for t in tasks if t.worked])
-		print('%i tasks       ' % len(tasks))
-		print('Bid Days:    %s' % round(bid_hours / 7.5, 2))
-		print('Worked Days: %s' % round(worked_hours / 7.5, 2))
+		LOG.notice('%i tasks       ' % len(tasks))
+		LOG.notice('Bid Days:    %s' % round(bid_hours / 7.5, 2))
+		LOG.notice('Worked Days: %s' % round(worked_hours / 7.5, 2))
 
 	return wing, table, task_summary, display, HTML
 
@@ -171,6 +179,7 @@ class TruckerTexas(object):
 	__classes = {}
 	def __init__(self, projectname, path, steps=None, lazy=False,
 	             entity_types=None, task_query_filters=None):
+		LOG.info('TruckerTexas')
 		self._csv_path = path
 		self._projectname = projectname
 		self._import_steps = steps or config_tasks.get_steps_all()
@@ -258,7 +267,8 @@ class TruckerTexas(object):
 			del(logentry)
 
 		if not self.logentries_resolved:
-			print 'No relevant Tripletex entries found in csv. Aborting'
+			LOG.notice('No relevant Tripletex entries found in csv. Aborting')
+			LOG.warn('No relevant Tripletex entries found in csv. Aborting')
 			return
 
 		if self._critical_errors():
@@ -267,15 +277,16 @@ class TruckerTexas(object):
 		self._warnings()
 		tasks = self._make_summary()
 		self.tasks = TaskSummaryList(tasks)
-		print 'Parsed %i lines in TruckerTexas csv' % len(self._rows)
-		print "Identified %i relevant Trucker entries\n" % len(self.logentries_resolved)
+		LOG.info( 'Parsed %i lines in TruckerTexas csv' % len(self._rows))
+		LOG.info( "Identified %i relevant Trucker entries\n" % len(self.logentries_resolved))
 
 		if self.logentries_unresolved:
-			print '-'*100
-			print 'Unable to figure out which tasks to use for the following CSV lines:'
+			PRINT('-'*100)
+			PRINT( 'Unable to figure out which tasks to use for the following CSV lines:')
 			for x in self.logentries_unresolved:
-				print '\t', x[NAME], x[DATE], x[USER], x[COMMENT]
-			print "To get rid of this warning for any rows, add the text ' QSHOT:IGNORE' to the comment in Tripletex"
+				#PRINT('\t {NAME} {DATE} {USER} {COMMENT}'.format(**x))
+				PRINT('\t {0} {1} {2} {3}'.format(x[NAME], x[DATE], x[USER], x[COMMENT]))
+			PRINT( "To get rid of this warning for any rows, add the text ' QSHOT:IGNORE' to the comment in Tripletex")
 
 	def _read_csv(self):
 		"""Extract each row in the csv to a dict"""
@@ -366,10 +377,10 @@ class TruckerTexas(object):
 	def print_logentries(self):
 		for entry in self.logentries_resolved:
 			entry.print_()
-		print '-' * 80
-		print 'RESOLVED:   %i' % len(self.logentries_resolved)
-		print 'UNRESOLVED: %i' % len(self.logentries_unresolved)
-		print 'IGNORED:    %i' % len(self.logentries_no_step)
+		LOG.notice( '-' * 80)
+		LOG.notice( 'RESOLVED:   %i' % len(self.logentries_resolved))
+		LOG.notice( 'UNRESOLVED: %i' % len(self.logentries_unresolved))
+		LOG.notice( 'IGNORED:    %i' % len(self.logentries_no_step))
 
 
 	def get_task(self, code):
@@ -383,8 +394,8 @@ class TruckerTexas(object):
 		tasks_all = dict((x['id'],x) for x in self._tasks_by_name.values())
 		for tid, data in task_summaries.items(): # tid = task_summaries.keys()[0]; data = task_summaries[tid]
 			task = tasks_all.get(tid)
-			print task['code'], '-', round(data['summary']['total_task_hours'],0), 'h'
-			print '\t' + '\n\t'.join(data['summary']['text'])
+			LOG.notice( task['code'], '-', round(data['summary']['total_task_hours'],0), 'h')
+			LOG.notice( '\t' + '\n\t'.join(data['summary']['text']))
 
 
 	def _repr_html_(self):
@@ -466,12 +477,12 @@ class TruckerTexas(object):
 			for x in self._task_timelogs:
 				errors.extend(x._critical_errors)
 			errors = sorted(set(errors))
-			print '*'*100
-			print '\nCRITICAL ERRORS:'
-			print '\n'.join(errors)
-			print (u'No changes made. Please make sure that the user%s exists in '
-			       u'Qshot and the employee id has been set.\n') % ['','s'][len(x._critical_errors)>1]
-			print '*'*100
+			LOG.notice( '*'*100)
+			LOG.notice( '\nCRITICAL ERRORS:')
+			LOG.notice( '\n'.join(errors))
+			LOG.notice(u'No changes made. Please make sure that the user%s exists in '
+			      u'Qshot and the employee id has been set.\n') % ['','s'][len(x._critical_errors)>1]
+			LOG.notice( '*'*100)
 			return True
 		return False
 
@@ -518,8 +529,8 @@ def _get_tasks_from_db(entity_types, projectname, filters=''):
 	steps = list(set([x['step'] for x in tasks]))
 	tasks_by_name = dict((x['code'],x) for x in tasks)
 
-	print 'Fetched %i tasks from Qshot, for %i entities' \
-	      % (len(tasks), len(task_linked_entities))
+	LOG.debug( 'Fetched %i tasks from Qshot, for %i entities' \
+	      % (len(tasks), len(task_linked_entities)))
 	return tasks_by_name, steps, task_linked_entities
 
 
@@ -696,16 +707,16 @@ class TripleRow(sdict):
 					# hours specified in comment - eg 'seq1:1, seq2:3'
 					entity, hours = splat
 				else:
-					print '*'*80
-					print 'WARNING'
-					print (u"    Failed to parse comment entry '%s' in line %s."
-					       " The comment will be ignored.") % (x, self._row_number)
-					print '   ',self[NAME], '-', self[USER], '-', self[DATE]
-					print "    User comment: '%s'" % self[COMMENT].strip()
+					LOG.notice( '*'*80)
+					LOG.notice( 'WARNING')
+					LOG.notice(u"    Failed to parse comment entry '%s' in line %s."
+					      " The comment will be ignored.") % (x, self._row_number)
+					LOG.notice( '   ',self[NAME], '-', self[USER], '-', self[DATE])
+					LOG.notice( "    User comment: '%s'" % self[COMMENT].strip())
 					entity, hours = w, None
 					self._warnings.append(u"Failed to parse comment entry '%s' in line %s"
 					                      % (x, self._row_number))
-					print '*'*80
+					LOG.notice( '*'*80)
 			else:
 				# single entity mentioned in comment
 				entity, hours = w, None
@@ -745,11 +756,11 @@ class TripleRow(sdict):
 				try:
 					wrn = ('WARNING line %i - No matching task: %s %s, %s - "%s"'\
 					       % (self._row_number, self[NAME], self[USER], self.dato, self[COMMENT]))
-					print '\n'+wrn
+					LOG.notice( '\n'+wrn)
 				except:
 					wrn = 'WARNING line %i - No matching task: %s - "%s"' \
 					    % (self._row_number, self.dato, self[COMMENT])
-					print '\n'+wrn
+					LOG.notice( '\n'+wrn)
 				self._warnings.append(wrn)
 
 			else:
@@ -1036,7 +1047,7 @@ class TaskSummaryList(UserList):
 		text = [u'\t'.join(headers)]
 		for row in rows:
 			text.append(u'\t'.join(map(unicode, row)))
-		print u'\n'.join(text)
+		LOG.notice( u'\n'.join(text))
 		Path(path).write(u'\n'.join(text))
 
 	def changes(self):
@@ -1072,10 +1083,10 @@ def set_seq_length(projectname, seqs=None, preview=False, commit=True):
 		seq_length = sum([s.cut_duration for s in shots])
 		shot_count = len(shots)
 		if seq_length != seq.cut_duration:
-			print 'UPDATE Sequence SET cut_duration = %s WHERE id=%s;' % (seq_length, seq.id)
+			LOG.debug( '%s: Change length from %s to %s' % (seq.code, seq.cut_duration, seq.shot_count))
 			changes.append([seq, 'cut_duration', seq_length])
 		if shot_count != seq.shot_count:
-			print 'UPDATE Sequence SET shot_count = %s WHERE id=%s;' % (shot_count, seq.id)
+			LOG.debug( '%s: Change shotcount from %s to %s' % (seq.code, seq.cut_duration, seq.shot_count))
 			changes.append([seq, 'shot_count', shot_count])
 
 		# Just to be on the safe side:
@@ -1123,8 +1134,8 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 	BATCH_UPDATES = {}
 	ADD_BATCH_ENTRY = _add_batch_entry
 	#updates_text = []
-	def _stupidprint(x):
-		print x
+	##def _stupidprnt(x):
+	##	LOG.notice( x)
 ##	assert isinstance(steps, (list,tuple)), TypeError('steps should be list')
 
 	#---------------------------------------------------------------------------
@@ -1134,16 +1145,19 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 	# `task_summaries` is dict of `TaskSummary` entries, keyed by dbtask id
 	task_summaries = dict((x['id'],x) for x in task_summaries)
 	if options['entity_type']=='Asset':
+		LOG.nag('Fetch %i asset tasks' % len(task_ids))
 		db_tasks = m.Task.find(m.Task.id.in_(task_ids),
 		                       m.Task.asset_id != None,
 		                       joinedload=['asset'],
 		                       precommit=qshot.NOCOMMIT)
 	elif options['entity_type']=='Sequence':
+		LOG.nag('Fetch %i seq tasks' % len(task_ids))
 		db_tasks = m.Task.find(m.Task.id.in_(task_ids),
 		                       m.Task.sequence_id != None,
 		                       joinedload=['shot','sequence'],
 		                       precommit=qshot.NOCOMMIT)
 	else:
+		LOG.nag('Fetch %i tasks (any link type)' % len(task_ids))
 		db_tasks = m.Task.find(m.Task.id.in_(task_ids),
 		                       joinedload=['shot','asset','sequence'],
 		                       precommit=qshot.NOCOMMIT)
@@ -1156,6 +1170,7 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 
 
 	for i, dbtask in enumerate(db_tasks):
+		#LOG.nag2('Update %s' % dbtask)
 		# `tasksummary` is a `TaskSummary` instance, which contains
 		# all log entries for one task, and the `total_task_hours` value
 		tasksummary = task_summaries.get(dbtask.id)
@@ -1188,6 +1203,7 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 
 			elif dbtask.link_type=='Sequence':
 				if dbtask.status=='omt':
+					LOG.debug('Skip %s - status is Omit' % dbtask.code)
 					continue # fix this - and should this only be on Sequence tasks?
 
 				# Just set seq bid_days right away if needed and fuck all,
@@ -1215,8 +1231,8 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 							seq_per_day = projectconfig.seq_per_day(projectname, 'layout')
 							warnings.warn('`sec_per_day` not set on all shots.'
 							              ' Using default value to calculate anim bid_days')
-							print ('`sec_per_day` not set on all shots in sequence %s' % seq.code)
 							bid_days = seq.cut_duration / fps / seq_per_day
+							LOG.notice('`sec_per_day` not set on all shots in sequence %s' % seq.code)
 					else:
 						# No shots on sequence. Skipping.
 						continue
@@ -1318,8 +1334,8 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 
 	if not options['preview']:
 		if not BATCH_UPDATES:
-			print '\n' + '-'*80
-			print 'No changes to save on asset or sequence tasks'
+			LOG.notice( '\n' + '-'*80)
+			LOG.notice( 'No changes to save on asset or sequence tasks')
 			if options['raw_input'] and (not options['entity_type']
 				                         or options['entity_type']=='Sequence'):
 
@@ -1328,7 +1344,7 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 				sys.exit(0)
 
 			elif options['print_changes']:
-				print 'No changes to save'
+				LOG.notice( 'No changes to save')
 				return False
 		else:
 			# add changes to text list for printing. Note that there may be cases where
@@ -1341,13 +1357,13 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 			if options['print_changes']:
 				# Glitch: Metadata gets written no matter what, even if it doesn't
 				# have any changes. 2017-08-13: may have been fixed now
-				print 'CHANGES:' if options['commit'] else 'PREVIEW:'
+				PRINT('CHANGES:' if options['commit'] else 'PREVIEW:')
 	##			print '\n'.join(sorted([x for x in updates_text if 'remaining' not in x]))
-				print '\n'.join(sorted(updates_text))
+				PRINT('\n'.join(sorted(updates_text)))
 
 			if updates_text and options['raw_input'] \
 			   and options['raw_input'] and not options['entity_type']:
-				print '\n' + '-'*80
+				PRINT('\n' + '-'*80)
 				raw_input('\nPress Enter to submit changes to the database (%s)' % projectname)
 
 		if BATCH_UPDATES and options['commit']:
@@ -1368,14 +1384,14 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 
 
 	##		result = db.batch_update2(UPDATES)
-			print '\n' + '-'*80
-			print 'Updating database...\n'
+			LOG.notice( '\n' + '-'*80)
+			LOG.notice( 'Updating database...\n')
 			for key, entry in BATCH_UPDATES.items():
 				for k, v in entry.items():
 					if k not in ('entity_type','id',) and not k.startswith('__'):
 						setattr(entry['__record'], k, v)
 						if entry['entity_type'] == 'Task' and k!='_metadata':
-							print 'UPDATE Task SET `%s` = "%s" WHERE id=%s;' % (k, v, entry['id'])
+							LOG.notice( 'UPDATE Task SET `%s` = "%s" WHERE id=%s;' % (k, v, entry['id']))
 
 			m.Task.commit()
 		else:
@@ -1387,6 +1403,7 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 def _add_batch_entry(entity, column, value, BATCH_UPDATES):
 	# Just set value straight away on entity
 	# We might want to use db.batch_update() later after the NEXT refactor
+	LOG.nag('Set %s = %s on %s' % (column, value, entity))
 	old_value = getattr(entity, column)
 	if value in (0,None,'',False) and old_value in (0,None,'',False):
 		return
@@ -1421,7 +1438,7 @@ def _add_batch_entry(entity, column, value, BATCH_UPDATES):
 
 
 def copy_seq_to_shot(projectname, commit=True):
-	print 'Updating shots...'
+	LOG.info( 'Copy seq values to shots...')
 	if not commit:
 		warnings.warn('commit is False, so no changes will be applied')
 
@@ -1429,13 +1446,13 @@ def copy_seq_to_shot(projectname, commit=True):
 	seqs = api.find('Sequence', projectname=projectname)
 	shots = seqs.shots
 	seq_tasks = seqs.tasks
-	print ('API: Found %i sequences with %i shots in %s sec' \
-	       % (len(seqs), len(shots), round(time.time()-tm, 3)))
+	LOG.debug('API: Found %i sequences with %i shots in %s sec' \
+	          % (len(seqs), len(shots), round(time.time()-tm, 3)))
 
 	tm = time.time()
 	shot_tasks = shots.tasks
-	print ('API: Found %i shot-tasks in %s sec' \
-	       % (len(shot_tasks), round(time.time()-tm, 3)))
+	LOG.debug('API: Found %i shot-tasks in %s sec' \
+	          % (len(shot_tasks), round(time.time()-tm, 3)))
 
 ##	# todo:
 ##	Shot.tasks > find_matching_task('Sequence')
@@ -1471,12 +1488,12 @@ def copy_seq_to_shot(projectname, commit=True):
 ##			                'worked':    seqtasks[0].worked,
 ##			                'remaining': seqtasks[0].remaining})
 	if not UPDATES:
-		print 'No changes to shot tasks'
+		LOG.info( 'No changes to shot tasks')
 	elif commit and UPDATES:
-		print 'Update %i shots' % len(UPDATES)
+		LOG.info( 'Update %i shots' % len(UPDATES))
 		#wing()
 		result = db.batch_update2(UPDATES, commit_for_real=True)
-		print 'Updated shots'
+		LOG.debug('Updated shots')
 		return result
 	return UPDATES
 
@@ -1495,8 +1512,8 @@ def update_bid_days(projectname, commit=True):
 	for i, seq in enumerate(seqs):
 		shot_ids.extend([s.id for s in seq.shots])
 	##                       joinedload=['tasks','shots'])
-	print ('SQL: Found %i sequences with %i shots in %s sec' \
-	       % (len(seqs), len(shot_ids), round(time.time()-tm, 3)))
+	LOG.notice('SQL: Found %i sequences with %i shots in %s sec' \
+	      % (len(seqs), len(shot_ids), round(time.time()-tm, 3)))
 	set_seq_length(projectname, seqs)
 
 	#shottasks = m.Task.find(m.Task.projectname==projectname, m.Task.shot_id!=None, precommit=qshot.NOCOMMIT)
@@ -1510,7 +1527,7 @@ def update_bid_days(projectname, commit=True):
 		ttm = time.time()
 		anim_tasks = m.Task.find(m.Task.sequence_id==seq.id, m.Task.step=='anim')
 
-		#print 'Seq %i of %i: %s - %s sec' % (i+1, len(seqs), seq.code, round(time.time()-ttm, 3))
+		##print 'Seq %i of %i: %s - %s sec' % (i+1, len(seqs), seq.code, round(time.time()-ttm, 3))
 		zerodivision = False
 		if anim_tasks:
 			if 1:
@@ -1527,7 +1544,7 @@ def update_bid_days(projectname, commit=True):
 
 				if round(bid_days, ROUND) != round(anim_tasks[0].bid_days, ROUND):
 					seqchanges = True
-					print 'Change bid days on %s from %s to %s' % (seq, anim_tasks[0].bid_days, bid_days)
+					LOG.notice( 'Change bid days on %s from %s to %s' % (seq, anim_tasks[0].bid_days, bid_days))
 					if commit:
 						anim_tasks[0].bid_days = bid_days
 					changes.append(seq)
@@ -1536,19 +1553,20 @@ def update_bid_days(projectname, commit=True):
 
 	if changes:
 		if commit:
-			print '\nUpdating %i sequence tasks' % len(changes)
-			print 'Now updating shots'
+			PRINT('\nUpdating %i sequence tasks' % len(changes))
+			PRINT('Now updating shots')
 			m.commit()
 		else:
-			print '\nFound changes on %i sequence tasks' % len(changes)
-			print 'COMMIT is False, so no changes saved'
+			PRINT('\nFound changes on %i sequence tasks' % len(changes))
+			PRINT('COMMIT is False, so no changes saved')
 	else:
-		print '\nFound no changes on sequence tasks, but checking shots in any case'
+		LOG.debug('Found no changes on sequence tasks, but checking shots in any case')
+		print('\nFound no changes on sequence tasks, but checking shots in any case')
 
 	if commit:
 		copy_seq_to_shot(projectname, commit=True)
 
-	print '\nFinished update_bid_days in %s sec' % round(time.time()-tm, 3)
+	PRINT('\nFinished update_bid_days in %s sec' % round(time.time()-tm, 3))
 
 
 
@@ -1557,7 +1575,7 @@ def _set_default_remaining_days():
 	                    m.Task.remaining==None,
 	                    m.Task.bid_days!=None)
 	for t in tasks:
-		print 'set remaining', t, t.bid_days
+		LOG.notice('Set remaining: %s %s' % (t, t.bid_days))
 		t.remaining = t.bid_days
 	#m.Task.commit()
 
@@ -1579,7 +1597,7 @@ def hackfix_days_adjust(seqtask):
 	else:
 		days_adjust = 0
 	if seqtask.days_adjust != days_adjust:
-		print 'Setting `days_adjust` on %s to %s' % (seqtask.code, days_adjust)
+		LOG.notice('Setting `days_adjust` on %s to %s' % (seqtask.code, days_adjust))
 		seqtask.days_adjust = days_adjust
 	return days_adjust
 
