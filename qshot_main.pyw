@@ -10,7 +10,9 @@ if __name__=='__main__':
 	print 'init qt', round(time.time()-tm, 3)
 
 	import qshot.gui.manage
-	app, gui = qshot.gui.manage.launch(parent=None, splashscreen=splashscreen)
+	app, gui = qshot.gui.manage.launch(parent=None,
+	                                   splashscreen=splashscreen,
+	                                   errorlogger='rollbar')
 
 	# Wing was failing on sys.exit(qapp.exec_()), so only using qapp.exec_()
 	qapp.exec_()
