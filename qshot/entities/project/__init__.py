@@ -1,9 +1,9 @@
 
 
-def seq_per_day(projectname, step):
+def sec_per_day(projectname, step):
 	# dbconfig
 	SEC_PER_DAY = {
-	    'default': {'layout': 140,
+	    'default': {'layout': 40,
 	                'anim': 15},
 	    'elias': {'layout': 40,
 	              'anim': 5.3,},
@@ -18,7 +18,7 @@ if __name__=='__main__':
 	for prj, step in [('elias', 'layout'), ('elias', 'block'),
 	                  ('kutoppen', 'layout'), ('kutoppen', 'block'),
 	                  ('knerten4', 'layout'), ('knerten4', 'anim')]:
-		print prj, step, seq_per_day(prj, step)
+		print prj, step, sec_per_day(prj, step)
 
 if __name__=='__main__':
 	def slash(pr):

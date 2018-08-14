@@ -22,6 +22,7 @@ from qshot import Path, sdict, odict, LoggedInUser
 
 import msproject
 import config as appconfig
+c = appconfig.CONSTANTS
 if appconfig.SET_USERNAME:
 	LoggedInUser.set_user('MsProject')
 import qshot.lib.helpers as h

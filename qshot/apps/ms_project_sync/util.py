@@ -27,10 +27,16 @@ def parent_task(all_tasks, this_task):
 		return None
 
 	parent_tasks = [t for t in all_tasks if t['step'] == this_step['parent']]
+
+	if not parent_tasks and STEPS[this_step['code']]['parent'] is not None:
+		parent_tasks = [t for t in all_tasks if t['step'] == STEPS['default']['code']]
+
 	if not parent_tasks:
 		return None
 
 	parent = parent_tasks[0]
+	if parent is this_task:
+		return None
 	if parent['status']=='omt':
 		return parent_task(all_tasks, parent)
 	return parent
@@ -64,12 +70,14 @@ def set_predecessors(ms_tasks):
 
 	for t in taskdict.values():
 		predecessor = parent_task(taskdict.values(), t)
-		predecessor = parent_task(taskdict.values(), t)
-		if predecessor:
+		if predecessor:#t and t.ms_task.Predecessors != predecessor.wbs:
 			print('Link %s to %s' % (t, predecessor))
 			setattr(t.ms_task, 'Predecessors', predecessor.wbs)
 		elif t.step != 'design':
+			if t.ms_task.Predecessors:
+				t.ms_task.Predecessors = ''
 			print('Found no predecessors for %s' % t)
+			predecessor = parent_task(taskdict.values(), t)
 
 if __name__=='__main__':
 	PROJECTNAME = 'kutoppen'

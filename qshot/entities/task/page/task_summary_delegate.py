@@ -436,7 +436,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 
 			if BID and WORKED:
 				result = BID + ADJUST - WORKED # oops
-				assert result==REMAIN
+				assert round(result, 3) == round(REMAIN, 3)
 				if result > 0:
 					bid_text += '\nResult: +{0:.1f}'.format(result)
 				else:

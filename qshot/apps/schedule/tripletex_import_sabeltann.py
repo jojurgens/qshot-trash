@@ -25,12 +25,11 @@ TruckerTexas.__classes = {
 
 def main(projectname, csv_path, entity_types=None, **kwargs):
 	kwargs = {}
-	entity_types = entity_types or ['Asset'] # dbconfig
-	warnings.warn('Updating seq length and seq/shot bid days is not enabled on Sabeltann yet')
+	update_bid_days(projectname, True)
 
 	reader = TruckerTexas('sabeltann',
 	                     path=csv_path,
-	                     entity_types=entity_types or ['Asset'] # dbconfig,
+	                     entity_types=entity_types or ['Asset','Sequence'], # dbconfig,
 	                     **kwargs)
 	reader
 	updates = trip.update_db_tasks('', 'sabeltann', reader.tasks,
@@ -43,12 +42,13 @@ def main(projectname, csv_path, entity_types=None, **kwargs):
 	trip.copy_seq_to_shot(projectname)
 
 	if trip.RAW_INPUT:
-		raw_input('Done')
+		raw_input('Done. You can close this window now.')
 
 if __name__=='__main__':
 	import time
 	print '%s/tripletex_%s.csv' % (trip.CSV_DIR, 'sabeltann')
 	if os.getenv("USERNAME") == 'jo':
+		#main('sabeltann', r'S:\Schedule\jo\tripletex_Sabeltann_layout.csv')
 		main('sabeltann', '%s/tripletex_%s.csv' % (trip.CSV_DIR, 'sabeltann'))
 	else:
 		try:

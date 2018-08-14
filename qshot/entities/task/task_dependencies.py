@@ -34,9 +34,11 @@ STEPS['fur']    = {'code': 'fur',    'parent': 'model'}
 STEPS['look']   = {'code': 'look',   'parent': 'model'}
 STEPS['texture']= {'code': 'texture','parent': 'model'}
 STEPS['shapes'] = {'code': 'shapes', 'parent': 'model'}
+STEPS['setdress'] = {'code': 'shapes', 'parent': 'model'}
 
 STEPS['fx']  = {'code': 'fx',  'parent': 'cloth'}
 STEPS['rig'] = {'code': 'rig', 'parent': 'shapes'}
+STEPS['default'] = STEPS['model']
 
 # -----------------------------------------------------------------------------
 

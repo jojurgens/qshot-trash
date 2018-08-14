@@ -1265,8 +1265,8 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 
 				# Use default for layout; Shot.sec_per_day OR default for anim
 				if dbtask.step=='layout':
-					seq_per_day = projectconfig.seq_per_day(projectname, 'layout')
-					bid_days = seq.cut_duration / fps / seq_per_day
+					sec_per_day = projectconfig.sec_per_day(projectname, 'layout')
+					bid_days = seq.cut_duration / fps / sec_per_day
 				elif dbtask.step=='anim':
 					seq_shots = shots.get(seq.id)
 					if seq_shots:
@@ -1279,11 +1279,11 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 								             for x in seq_shots]
 							bid_days = sum(shot_bid_days)
 						else:
-							seq_per_day = projectconfig.seq_per_day(projectname, 'layout')
+							sec_per_day = projectconfig.sec_per_day(projectname, 'layout')
 							warnings.warn('`sec_per_day` not set on all shots.'
 							              ' Using default value to calculate anim bid_days')
 							print ('`sec_per_day` not set on all shots in sequence %s' % seq.code)
-							bid_days = seq.cut_duration / fps / seq_per_day
+							bid_days = seq.cut_duration / fps / sec_per_day
 					else:
 						# No shots on sequence. Skipping.
 						continue

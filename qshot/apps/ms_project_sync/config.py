@@ -7,6 +7,12 @@ import qshot as _qshot
 ##    'ResourceNames'
 ##]
 
+class _Constants:
+	DURATION       = 'Duration'
+	REMAINING_WORK = 'RemainingWork'
+	RESOURCE_NAMES = 'ResourceNames'
+CONSTANTS = _Constants()
+
 # Qshot/MsProject column names and sync direction
 COLUMNS = [
     # direction  name               datatype     enabled   qs key          ms key             shortlabel
