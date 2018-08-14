@@ -325,13 +325,12 @@ class GridLoader(object):
 		# This will make thumbnails a liiiiittle faster - but the difference is just
 		# 1/3 of a second. So unless we only load for visualIndexes first, it's a
 		# bloody waste of time that just makes the code harder to understand.
-		# Aditionally - we still have the old way of loading (all data at once)
+		# Additionally - we still have the old way of loading (all data at once)
 		# left in the code - in case we change our minds.
 		# This needs to be cleaned up bigtime of course, but let's leave it as is
 		# for the time being, since it's super stable.
-		import qshot.entities.version.summary as summary
-		import qshot.api.version as api_version
-		import qshot.reader_new as read3 # lazy import
+		import qshot.reader_new as read3
+
 		parent = self.daddyGrid
 		tm1 = time.time()
 		logMsg = '_loadVersions, strategy: %s, %i entites' % (strategy, len(entity_list))
@@ -389,18 +388,6 @@ class GridLoader(object):
 
 			if strategy=='thumbnails' and SEPARATE_THUMBNAIL_DEBUG:
 				self._loadtime.nag('Loaded Version thumbnails: %i versions, %s sec' % (len(versions), round(time.time()-tm, 3)))
-
-		# Add project and path info
-		tm = time.time()
-		if strategy != 'thumbnails':
-			for v in versions.values():
-				# Add project
-				v['project'] = self.app18.cache.projects.get(v['project_id'])
-				v['projectname'] = v['project'].code
-
-				# Add paths to the version
-				v['path_proxy'] = api_version.get_path(v, fullres=False)
-				v['path_fullres'] = api_version.get_path(v, fullres=True)
 
 		_print_timing_9312(versions, self, TITS)
 

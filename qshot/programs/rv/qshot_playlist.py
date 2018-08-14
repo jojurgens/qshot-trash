@@ -31,20 +31,9 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 			print('force date as playback step with sequence')
 			STEP = 'date'#self.step
 
-		entities = _fetch_version_data(entities, STEP, qshot)
-		# 2.6.5 Jan 2017
-		""""
-		if BETA:
-			entities = api.find('Shot', sequence_id=[e['id'] for e in entities])
-			entities._SHITFUCK_ITER_HACK = True
-			entities.execute(True, 'get_playlist_from_shotlist')
-			entities.fetch_master_versions(STEP)
-		else:
-			entities = qshot.reader2.get_shots_in_sequences(
-			                                 entities, versions=True, step=STEP)
-			# 2.5.2 add tasks
-			qshot.reader2._fetch_linked_tasks('Shot', entities, inject=True)
-		"""
+		from qshot import api
+		entities = api.find('Shot', sequence_id=[e['id'] for e in entities])
+		entities.fetch_master_versions(STEP)
 
 	# --------------------------------------------------------------------------
 	if any([e['entity_type']=='Take' for e in entities]):
@@ -307,33 +296,13 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 ##	OPTIONS.pop('rvpush', None) # cleanup
 	OPTIONS = dict((str(k), v) for k,v in OPTIONS.items())
 
-
 	# final fixes - these may belong in different places
 	for cut in playback_shots:
 		cut['fps'] = _set_fps(cut, OPTIONS)
 		if cut['audio']:
 			if ':' not in cut['audio']:
 				cut['audio'] = cut['_entity']['project']['path_root'] + '/' + cut['audio']
-
 	return OPTIONS, playback_shots
-
-
-def _fetch_version_data(entities, STEP, qshot):
-	"""
-	Only parts of the version data are loaded on the shot page, so in order
-	to be able to play everything, we need to fetch more from the database
-	first."""
-	if BETA:
-		entities = api.find('Shot', sequence_id=[e['id'] for e in entities])
-		entities._SHITFUCK_ITER_HACK = True
-		entities.execute(True, 'get_playlist_from_shotlist')
-		entities.fetch_master_versions(STEP)
-	else:
-		entities = qshot.reader2.get_shots_in_sequences(
-		                                 entities, versions=True, step=STEP)
-		# 2.5.2 add tasks
-		qshot.reader2._fetch_linked_tasks('Shot', entities, inject=True)
-	return entities
 
 
 def _set_fps(cut, rv_options):

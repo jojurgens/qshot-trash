@@ -161,6 +161,16 @@ def add_master_version_to_shot(entities,
 				if inject_thumbnail:
 					s['thumbnail'] = {}
 
+		projectcache = api.cache.ProjectCache()
+		for v in versions.values():
+			# Add project
+			v['project'] = projectcache.get(v['project_id'])
+			v['projectname'] = v['project'].code
+
+			# Add paths to the version
+			v['path_proxy'] = api.version.get_path(v, fullres=False)
+			v['path_fullres'] = api.version.get_path(v, fullres=True)
+
 	if _MASTER_VERSIONS_DEBUG and versions_by_shot_id:
 		if 1:
 			if 1:
@@ -170,8 +180,6 @@ def add_master_version_to_shot(entities,
 
 	if prnt:
 		print '* Linked versions query', round(time.time()-tm, 3)
-
-	V = m.Version
 	return versions
 
 
@@ -214,6 +222,8 @@ def READ_find_versions(filters, query_name='q::READ_find_versions'):
 
 	for v in versions:
 		summary.get_version_summary2(v)
+		v['path_proxy'] = api.version.get_path(v, fullres=False)
+		v['path_fullres'] = api.version.get_path(v, fullres=True)
 	return versions
 
 
