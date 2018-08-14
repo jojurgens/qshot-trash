@@ -53,7 +53,7 @@ class StatusGrid(Controller):
 
 					    (COL["x21_id"],          'id',                'int',      False,    {'hidden': True, 'private': True}),
 					    (COL["x21_code"],        'Sort Column',       'str',      False,    {'hidden':True}),
-					    task_columns.TaskStepColumn3(editable=False,  code=COL["step"],   nicename='Step'),
+					    task_columns.TaskStepColumn(editable=False,  code=COL["step"],   nicename='Step'),
 					    TaskStatusColumn(editable=False, code=COL["status"], nicename='Status'),
 					    (COL["percent_frames"],  'Percent\nframes',   'int',      False,    {'delegate': 'ProgressBar',
 					                                                                         'cellClass': FloatCell}),
@@ -204,7 +204,7 @@ class DetailsGrid(StatusGrid):
 		class ColumnConfig(qshot.qgrid2.columns.ColumnConfig):
 			def __init__(self):
 				self._columns_config = [
-				    task_columns.TaskStepColumn3(editable=False,  nicename='Step', hidden=True),
+				    task_columns.TaskStepColumn(editable=False,  nicename='Step', hidden=True),
 				    ('id',              'id',               'int',      False,    {'hidden':True}),
 				    ('weeknum',         'Week',             'str',      False,    {'align':'right'}),
 				    ('date',            'Date',             'str',      False,    {}),

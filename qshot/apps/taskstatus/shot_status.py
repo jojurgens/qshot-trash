@@ -92,9 +92,9 @@ class ShotStatus(object):
 		# Fetch all shots and tasks from db
 		tm = time.time()
 		self._query = ShotQuery(projectname)
-		print __file__
-		print 'ShotStatus query: %s sec, %s tasks/%i linked entities' \
-			  % ( round(time.time()-tm, 3), len(self._query.tasks), len(self._query.entities))
+
+		self._log.info('ShotStatus query: %s sec, %s tasks/%i linked entities' \
+		               % ( round(time.time()-tm, 3), len(self._query.tasks), len(self._query.entities)))
 
 		# Get all task steps for shots in current project, omitting those
 		# specified in DEFAULT_IGNORE (usually animatic and editorial)
@@ -234,8 +234,6 @@ class ShotStatus(object):
 	   """
 		for shot_id, data in tasks_by_entity_id.items():
 			for step, task in data['tasks'].items():
-
-
 				STEP = self.tasks_by_step[step]
 				STEP['_STEP'] = step
 				assert STEP['_STEP'] == STEP['_step']
