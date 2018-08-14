@@ -1,4 +1,5 @@
 import _task_properties
+ASSERT_VALUE_WAS_SET = False
 
 DATE_FORMAT = '%Y-%m-%d %H:%M'
 #DATE_FORMAT2 = '%Y-%m-%d'
@@ -81,12 +82,15 @@ class WrappedObject(object):
 		getattr(self.obj, colname)
 		setattr(self.obj, colname, value)
 
-		# test that value was actually set - this is slow and should be optional
-		ms_value = getattr(self.obj, colname)
-		if isinstance(ms_value, basestring) and isinstance(value, (int, long)):
-			assert ms_value == str(value)
-		else:
-			assert getattr(self.obj, colname) == value
+		if ASSERT_VALUE_WAS_SET:
+			# test that value was actually set - this is slow and should be optional
+			ms_value = getattr(self.obj, colname)
+			if isinstance(ms_value, basestring) and isinstance(value, (int, long)):
+				assert ms_value == str(value)
+			elif colname=='ResourceNames':
+				assert getattr(self.obj, colname).split('[')[0] == value
+			else:
+				assert getattr(self.obj, colname) == value
 
 		attr = self._cached_name(colname)
 		self.__dict__[attr] = value
