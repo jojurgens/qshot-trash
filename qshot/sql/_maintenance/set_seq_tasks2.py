@@ -137,6 +137,7 @@ def do_the_shit(TASKS, commit=False, dry_run=False):
 		return
 	_ptable = pretty.PrettyTable(["Task code", "Column", "Same", "Old", "New"])
 	_debug_data = []
+	changed_seq_status = False
 
 	for seqname in sorted(TASKS.keys()):
 		seqtasks_all = TASKS[seqname]
@@ -194,8 +195,8 @@ def do_the_shit(TASKS, commit=False, dry_run=False):
 			all_shot_statuses.extend([x[0].code for x in seq_stepdata['status']])
 
 			# this is where the main magic happens:
-			status_count, status_sorted, lowest_step = get_seqtask_data(seq_stepdata)
-			_debug_data.append({'lowest_shot_status': lowest_step,
+			status_count, status_sorted, lowest_status = get_seqtask_data(seq_stepdata)
+			_debug_data.append({'lowest_shot_status': lowest_status,
 			                    'seqname': seq_stepdata['_seq'].code,
 			                    'step': step_code,
 			                    'shot_statuses': [x[0].code for x in seq_stepdata['status']]})
@@ -204,10 +205,10 @@ def do_the_shit(TASKS, commit=False, dry_run=False):
 			VALUES.update({
 			    'start_date': start_date['first'],
 			    'due_date':   due_date['first'],
-			    'status':     lowest_step,
+			    'status':     lowest_status,
 			    '_metadata':  unicode(status_sorted)})
 
-			del(lowest_step, status_sorted, status_count, start_date, due_date)
+			del(lowest_status, status_sorted, status_count, start_date, due_date)
 
 			# Get corresponding task on sequence. This assumes that all seqs have tasks
 			seqtask = [x for x in seq_stepdata['_seq'].tasks if x.step==step_code]
@@ -250,19 +251,20 @@ def do_the_shit(TASKS, commit=False, dry_run=False):
 
 		SET_SEQ_STATUS = get_sequence_status(all_shot_statuses, seq.projectname)
 		if not dry_run:
-			if seq.status=='omt':
-				seq
-			else:
+			if seq.status!='omt':
 				seq.setattr('status', SET_SEQ_STATUS)
+				changed_seq_status = True
 
 	if CHANGES:
 		print(_ptable)
 
-	if CHANGES and commit and not dry_run:
+	if (CHANGES or changed_seq_status) and commit and not dry_run:
 		api.batch_update2(CHANGES.values())
+	if changed_seq_status:
+		seq.commit()
 
-	if commit and not dry_run: # CHANGE_SEQSTATUS and 
-		m.Sequence.commit()
+##	if commit and not dry_run and (CHANGES or changed_seq_status): # CHANGE_SEQSTATUS and
+##		m.Sequence.commit()
 
 	changes = CHANGES
 	return locals()
@@ -275,6 +277,7 @@ def ANY(require, statuses):
 	return any([x in require for x in statuses])
 
 def get_sequence_status(all_shot_statuses, projectname=''):
+	# Todo: Deal with all statuses being Omit or ONE other thing - sabel q006.0 - ['omt', 'omt', 'omt', 'wtg', 'omt', 'wtg', 'wtg', 'wtg', 'wtg']
 	all_shot_statuses = list(set(all_shot_statuses))
 	#seq = seqtasks_all.values()[0]['_seq']
 	_WAITING, _WORKING, _FINAL,_NOT_FINAL = \

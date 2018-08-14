@@ -134,6 +134,8 @@ class MaintenanceApp(qshot.core.Application):
 	def set_seq_tasks(self):
 		import qshot.sql._maintenance.set_seq_tasks2 as set_seq_tasks2
 		for prj in self.projectnames:
+			if prj in ('solan3','kutoppen'):
+				continue
 			set_seq_tasks2.run(prj)
 
 	@timing
