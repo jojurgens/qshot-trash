@@ -289,30 +289,34 @@ class TaskSync(object):
 		ms_task = change1.ms_task
 		print 'sync %s' % change1.qs_task.code
 
-		if 'Duration' in changes:
+		if c.DURATION in changes:
 			# Use Qshot's `remaining` value on ms Duration and RemainingWork
-			duration = changes['Duration']
-			duration_value = changes['Duration'].qs.qs_value
-		elif 'RemainingWork' in changes:
+			compare_entry = changes[c.DURATION]
+			duration_value = compare_entry.qs.qs_value
+		elif c.REMAINING_WORK in changes:
 			# Use Qshot's `remaining` value on ms Duration and RemainingWork
-			duration = changes['RemainingWork']
-			duration_value = changes['RemainingWork'].qs.qs_value
+			compare_entry = changes[c.REMAINING_WORK]
+			duration_value = compare_entry.qs.qs_value
 
 		else:
 			# Neither Duration or RemainingWork found among values syncing from
 			# Qshot. Guess we're just syncing ResourceNames.
 			# Store the current value and reset it after user has been synced,
 			# to avoid annoying [n%] in name
-			duration = None
+			compare_entry = None
 			if RESET_DURATION:
-				duration_value = ms_task.Duration
+				duration_value = ms_task[c.DURATION]
 
 		# First sync the user, if it's to be changed
-		if 'ResourceNames' in changes:
-			self._sync_project_cell(changes['ResourceNames'])
+		if c.RESOURCE_NAMES in changes:
+			self._sync_project_cell(changes[c.RESOURCE_NAMES])
 			# Store the value, for resetting it after setting Duration/RemainingWork
-			if changes['ResourceNames'].qs:
-				resource_value = changes['ResourceNames'].qs.ms_value
+			if changes[c.RESOURCE_NAMES].qs:
+				try:
+					resource_value = changes[c.RESOURCE_NAMES].qs.ms_value
+				except:
+					print 'RESOLVE FUCK', changes[c.RESOURCE_NAMES].qs
+					return
 			else:
 				# ChangeEntry.qs is None, meaning no user is assigned in Qshot
 				# Fixme: Whataboaut resolve erors? test it
@@ -320,22 +324,24 @@ class TaskSync(object):
 
 		elif SET_RESOURCENAMES_TWICE:
 			# No changes. Just store the current value in order to reset it afterwards
-			resource_value = ms_task.ResourceNames
+			resource_value = ms_task[c.RESOURCE_NAMES]
 
 		# Sync Duration/Remaining
-		if duration:
-			self._sync_project_cell(duration, 'Duration')
-			self._sync_project_cell(duration, 'RemainingWork')
+		if compare_entry:
+			if SYNC_DURATION:
+				self._sync_project_cell(compare_entry, c.DURATION)
+			self._sync_project_cell(compare_entry, c.REMAINING_WORK)
 
 		elif RESET_DURATION:
 			# We've set the user, so even though duration/remaining haven't
 			# changed, reset them to previous value, just to be on the safe side.
 			# Set the value directly, since we don't want it to be included in the log (stupid?)
-			ms_task.Duration = duration_value
-			ms_task.RemainingWork = duration_value
+			if SYNC_DURATION:
+				setattr(ms_task, c.DURATION, duration_value)
+			setattr(ms_task, c.REMAINING_WORK, duration_value)
 
 		# Sync the user again
-		ms_task.ResourceNames = resource_value
+		setattr(ms_task, c.RESOURCE_NAMES, resource_value)
 
 	def _sync_project_cell(self, compare_entry, ms_key=''):
 		"""Called by sync_to_project() and  _sync_magic_columns(), """
