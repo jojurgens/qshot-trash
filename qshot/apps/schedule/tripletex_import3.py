@@ -1070,32 +1070,33 @@ class TaskSummaryList(UserList):
 
 
 def set_seq_length(projectname, seqs=None, preview=False, commit=True):
-	changes = []
 
+	changes = []
 	if not seqs:
 		seqs = m.Sequence.find(m.Sequence.projectname==projectname,
 			                   joinedload=['shots'])
-	for seq in seqs:
-		seq.cut_duration = None
-		seq.shot_count = None
+	LOG.debug('Update sequence length & shot count on %i seqs' % len(seqs))
 
-		shots = [s for s in seq.shots if s.cut_duration and not s.retired]
-		seq_length = sum([s.cut_duration for s in shots])
+	for seq in seqs:
+		shots = [s for s in seq.shots
+		         if s.cut_duration and not s.retired and s.status!='omt']
 		shot_count = len(shots)
+		seq_length = sum([s.cut_duration for s in shots])
+
 		if seq_length != seq.cut_duration:
-			LOG.debug( '%s: Change length from %s to %s' % (seq.code, seq.cut_duration, seq.shot_count))
+			LOG.debug( '%s: Change length from %s to %s' % (seq.code, seq.cut_duration, seq_length))
 			changes.append([seq, 'cut_duration', seq_length])
+
 		if shot_count != seq.shot_count:
-			LOG.debug( '%s: Change shotcount from %s to %s' % (seq.code, seq.cut_duration, seq.shot_count))
+			LOG.debug( '%s: Change shotcount from %s to %s' % (seq.code, seq.shot_count, shot_count))
 			changes.append([seq, 'shot_count', shot_count])
 
-		# Just to be on the safe side:
-		#if not preview:
-		if seq.cut_duration is None and not seq_length:
-			print 'UPDATE Sequence SET cut_duration = 0 WHERE id=%s;' % seq.id
+		# Just to be on the safe side - no wait, this is covered already
+		if seq.cut_duration is None and not seq_length and shots:
+			qshot.RAISE_HELL('UPDATE Sequence SET cut_duration = 0 WHERE id=%s;' % seq.id)
 			changes.append([seq, 'cut_duration', 0])
-		if seq.shot_count is None and not shot_count:
-			print 'UPDATE Sequence SET shot_count = 0 WHERE id=%s;' % seq.id
+		if seq.shot_count is None and not shot_count and shots:
+			qshot.RAISE_HELL('UPDATE Sequence SET shot_count = 0 WHERE id=%s;' % seq.id)
 			changes.append([seq, 'shot_count', 0])
 
 	if changes and commit:
@@ -1214,8 +1215,16 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 
 				# Use default for layout; Shot.sec_per_day OR default for anim
 				if dbtask.step=='layout':
-					seq_per_day = projectconfig.seq_per_day(projectname, 'layout')
-					bid_days = seq.cut_duration / fps / seq_per_day
+					sec_per_day = projectconfig.sec_per_day(projectname, 'layout')
+					bid_days = seq.cut_duration / fps / sec_per_day
+					if (not dbtask.bid_days \
+						or round(dbtask.bid_days, ROUND) != round(bid_days, ROUND))\
+						and not (dbtask.bid_days==0 and bid_days==0):
+						LOG.nag('Auto change bid_days on %s from %s to %s - %s/%s/%s (length/fps/sec_per_day)'
+							      % (dbtask.code, dbtask.bid_days, bid_days, seq.cut_duration, fps, sec_per_day))
+					else:
+						LOG.nag2('Dont change bid days (%s)' % bid_days)
+
 				elif dbtask.step=='anim':
 					seq_shots = shots.get(seq.id)
 					if seq_shots:
@@ -1228,11 +1237,11 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 								             for x in seq_shots]
 							bid_days = sum(shot_bid_days)
 						else:
-							seq_per_day = projectconfig.seq_per_day(projectname, 'layout')
+							sec_per_day = projectconfig.sec_per_day(projectname, 'layout')
 							warnings.warn('`sec_per_day` not set on all shots.'
 							              ' Using default value to calculate anim bid_days')
-							bid_days = seq.cut_duration / fps / seq_per_day
 							LOG.notice('`sec_per_day` not set on all shots in sequence %s' % seq.code)
+							bid_days = seq.cut_duration / fps / sec_per_day
 					else:
 						# No shots on sequence. Skipping.
 						continue
@@ -1498,6 +1507,8 @@ def copy_seq_to_shot(projectname, commit=True):
 	return UPDATES
 
 def update_bid_days(projectname, commit=True):
+	"""Sets bid days on sequences. This is then copied to shots by copy_seq_to_shot(). Not sure about layout"""
+	LOG.notice("update_bid_days on %s" % projectname)
 	tm = time.time()
 
 	##if not seqs:
@@ -1563,8 +1574,7 @@ def update_bid_days(projectname, commit=True):
 		LOG.debug('Found no changes on sequence tasks, but checking shots in any case')
 		print('\nFound no changes on sequence tasks, but checking shots in any case')
 
-	if commit:
-		copy_seq_to_shot(projectname, commit=True)
+	copy_seq_to_shot(projectname, commit=commit)
 
 	PRINT('\nFinished update_bid_days in %s sec' % round(time.time()-tm, 3))
 
