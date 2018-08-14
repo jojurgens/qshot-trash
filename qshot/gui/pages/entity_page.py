@@ -1198,7 +1198,7 @@ class EntityPage(object):
 			paths = []
 			mimedata = QtGui.QApplication.clipboard().mimeData()
 			if mimedata.hasImage():
-				paths = (Path().tempdir() / 'pasted_image.png').append_date(now=True)
+				paths = (Path().tempdir() / 'qshot_pasted_images/img.png').append_date(now=True)
 				image = QtGui.QApplication.clipboard().image()
 				image.save(paths)
 			elif mimedata.hasUrls():
@@ -1213,11 +1213,15 @@ class EntityPage(object):
 			self._on_received_drop(None, selected[0], paths)
 
 	def cmd_thumbnail_command(self, operation):
-		self._log.debug(u"EntityPage.cmd_thumbnail_command(what='%s')" % operation)
+		self._log.info('Thumbnail command: %s' % operation)
 		entities = self.selectedEntities()
 		try:
-			self.app18.thumbnail_command(operation, entities)
-			self.reloadGridFromPage(caller='cmd_thumbnail_command>%s'%operation)
+			for ent in entities:
+				callback = (self.pageGrid.gridUpdater.updateThumbnail
+				            if operation=='crop' else None)
+				result = self.app18.thumbnail_command(operation, [ent], callback)
+				if result:
+					self.pageGrid.gridUpdater.updateThumbnail(ent['id'], result[0])
 		except Exception as err:
 			self.app18.gui.show_error(err)
 			self.app18.raise_exception(err)

@@ -233,6 +233,9 @@ class DisplayData(QtCore.QObject):
 		For missing rows, add them to sourceData if `insertNew` is True, or
 		raise ``qshot.ArgumentError``. Matching is done on the id column'
 		"""
+		if isinstance(rows, dict):
+			qshot.RAISE_HELL('Expected list of dicts')
+			rows = [rows]
 		existingRows, newRows = [], []
 		for row in rows:
 			# Match on id to find rows that already exist in grid.

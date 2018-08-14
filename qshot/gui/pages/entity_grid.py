@@ -364,13 +364,8 @@ class GridInject(object):
 		else:
 			row['_thumbnail'] = str(thumbnail)
 		row.pop('thumbnail', None)
-		self.daddyGrid.updateRows(row)
+		self.daddyGrid.updateRows([row])
 		self.daddyGrid.VIEW.delegates['thumbnail']._loadedPixmaps.clear()
-		##else:
-		##	row['thumbnail'] = thumbnail
-		##row._rowCachedAttributes18.clear()
-		##self.daddyGrid.MODEL.layoutChanged.emit()
-
 
 	def injectColumn2017(self, key, new_data, caller, highlight=NotImplemented):
 		"""

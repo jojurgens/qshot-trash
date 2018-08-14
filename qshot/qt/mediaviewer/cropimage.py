@@ -145,15 +145,15 @@ class CropDialog(QtGui.QDialog):
 		self.buttonBox.accepted.connect(self.accept)
 		self.buttonBox.rejected.connect(self.reject)
 
-def cropThumbnail(parent, entity):
+def cropThumbnail(parent, entity, guiCallback):
 	aspect = qthmb.entity_aspect_ratio(entity['entity_type'])
 	dialog = CropDialog(parent, aspectRatio=aspect)
 	thumb = entity['thumbnail']['thumbnail_source']
 	dialog.setImage(thumb)
-	dialog.croppedImage.connect(lambda *x: _cropThumbnailCallback(entity, *x))
+	dialog.croppedImage.connect(lambda *x: _cropThumbnailCallback(entity, guiCallback, *x))
 	dialog.exec_()
 
-def _cropThumbnailCallback(entity, path, coords):
+def _cropThumbnailCallback(entity, guiCallback, path, coords):
 	aspect = qthmb.entity_aspect_ratio(entity['entity_type'])
 	thumbnail = entity['thumbnail'] = entity['thumbnail']
 
@@ -175,6 +175,7 @@ def _cropThumbnailCallback(entity, path, coords):
 	thumbnail['thumbnail_sizes'] = [(w,h)]
 	entity._thumbnail = unicode(thumbnail)
 	entity.commit()
+	guiCallback(entity.id, thumbnail)
 
 if __name__ == '__main__':
 	myQApplication = QtGui.QApplication([])
