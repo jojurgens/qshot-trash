@@ -85,7 +85,10 @@ TASK_DISPLAY = {
     'show_assigned_omit': False,
     'show_unassigned_omit': False,
     'show_all_on_final': False, # not used
-    'show_time_range': True}
+    'show_time_range': True,
+
+    'ALWAYS_SHOW_WTG': True
+}
 
 
 import qshot.configg.gui
@@ -848,11 +851,8 @@ class TaskSummaryColumn(qgrid_columns.Column):
 		if '_ICON_PIXMAP' not in task \
 		   or task['_ICON_STATUS'] != task['status']:
 			task['_ICON_STATUS'] = task['status']
-			if task['status'] == 'wtg': # dbconfig
-				task['_ICON_PIXMAP'] = None
-			elif task['status']:
-				status_icon = self.STATUS_ICONS.get(task['status']).QPixmap
-				task['_ICON_PIXMAP'] = status_icon
+			if task['status']:
+				task['_ICON_PIXMAP'] = self.STATUS_ICONS.get(task['status']).QPixmap
 			else:
 				task['_ICON_PIXMAP'] = None
 
