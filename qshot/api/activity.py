@@ -179,13 +179,13 @@ def shot_created(projectname=''):
 		code = action['code'].format(projectname=projectname,
 		                             code=shot['code'], id=shot['id'])
 		activity = 	Activity(code,
-		                        group = group,
+		                    group = group,
 		                    #_thumbnail = versions.get(shot['id'], ''),
 		                    name = action['name'],
 		                    created_by_str = shot['created_by_str'],
 		                    created_by_id = shot['created_by_id'])
 		_add_shot_data(activity, shot)
-		activity.data = {'activity_created_by': 'batch %s' %qshot.__detailed_version__}
+		activity.data = {'activity_created_by': 'batch %s' % qshot.__detailed_version__}
 
 		# HACK: subtract one second from Shot.created_at, since it often has exact
 		# same creation date as the first version. Just so it's oredred nicely in gui
@@ -203,7 +203,7 @@ def shot_created(projectname=''):
 	return new_records
 
 
-def __shot_renamed(projectname='', events=False):
+def shot_renamed(projectname='', events=False):
 	"""
 	Create Activity records for cases where shots are renamed.
 
@@ -214,14 +214,15 @@ def __shot_renamed(projectname='', events=False):
 	action = ACTIONS[group]
 	if projectname:
 		projectname = " AND projectname='%s'" % projectname
-	projectname = ''
 
-	events_query = ("SELECT id,old_value,new_value,entity_id,user,created_at,entity_name,projectname"
-	                " FROM EventLog WHERE entity_type='Shot' AND attribute_name='code'"
-	                " AND old_value IS NOT NULL"
-	                ' AND new_value NOT LIKE "%%RETIRED)\'"'
-	                ' AND new_value NOT LIKE "%%DELETED\'" %s' % projectname)
-	events_query = execute(events_query)
+	querystr = ("SELECT id,old_value,new_value,entity_id,user,created_at,entity_name,projectname"
+	            " FROM EventLog WHERE entity_type='Shot' AND attribute_name='code'"
+	            " AND old_value IS NOT NULL"
+	            ' AND new_value NOT LIKE "%%RETIRED)\'"'
+	            ' AND new_value NOT LIKE "%%DELETED\'" %s' % projectname)
+	events_query = execute(querystr)
+	if not events_query:
+		return []
 
 	events = []
 	for e in events_query:
@@ -539,8 +540,6 @@ def shot_length_changed(projectname):
 		WHERE projectname = '%s'
 		AND entity_type='Shot'
 		AND attribute_name = 'cut_duration'
-		    AND old_value < 2000
-		    AND new_value < 2000
 		    AND old_value > 0
 		    AND new_value > -1
 		AND old_value IS NOT NULL
@@ -560,7 +559,7 @@ def shot_length_changed(projectname):
 		if (event['created_at'], event['entity_id']) in activities:
 			continue
 		projectcache = ProjectCache()
-		activity = 	Activity(code,
+		activity   =   Activity(code,
 		                        name        = ACTION['name'],
 		                        group       = group,
 		                        entity_type = 'Shot',
@@ -750,6 +749,9 @@ class TaskStatus(object):
 				e['new_value'] = e['new_value'].replace("'",'')
 				e['new_status_name'] = _get_status_name(e['new_value'])
 
+			if e['old_value'] in ('', None) and  e['new_value'] in ('', None):
+				continue
+
 			e['action'] = 'changed' if e['old_value'] else 'set'
 			text = '{task_code} - {User} {action} status on {step_name} to {new_status_name}'.format(**e)
 
@@ -856,18 +858,18 @@ WHERE  ( `publishevent`.retired != 1 OR `publishevent`.retired IS NULL )
 def main(what):
 	import qshot.sql.model as m
 	DRY_RUN = False
-	active_projects = ['kutoppen', 'solan3', 'sabeltann']
+	active_projects = ['qshot_test_project', 'sabeltann']
+	active_projects = ['qshot_test_project']#, 'kutoppen', 'solan3', 'sabeltann']
 	#active_projects = ['solan3']
 	CONFIG = {
-	    'task_status':         active_projects, # ('elias','odd','knutsen','hakkebakke')
+	    'task_status':         active_projects,
 	    'asset_published':     active_projects,
 	    'take_shoot':          ['solan3'],
 	    'shot_created':        active_projects,
-	    'version_created':     active_projects,#['kongsberg_protector', 'knerten4'],
-	    'version_updated':     active_projects,#['kongsberg_protector', 'knerten4'],
-	    ##'take_shoot':          [],
-	    ##'shot_created':        [], #'version_created':     [],
-	    ##'shot_length_changed': ['kutoppen', 'pode', 'qshot_test_project']
+	    'version_created':     active_projects,
+	    'version_updated':     active_projects,
+	    'shot_length_changed': active_projects,
+	    'shot_renamed':        active_projects
 	}
 
 	result = dict((k, {}) for k in CONFIG.keys())
@@ -893,16 +895,16 @@ def main(what):
 				      % (project, round(time.time()-tm, 3), ts.result['activity_count'])
 		print "\nACTIVITY: task_status total: %s" % round(time.time()-tm_task_status, 3)
 
-	if what==['all'] or 'take_shoot' in what:
-		for project in CONFIG['take_shoot']:
-			tm = time.time()
-			result['take_shoot'] = take_shoot(project)
-			print "\nACTIVITY: take_shoot('%s'): %s sec - Created %i, updated %i entries" \
-				  % (project, round(time.time()-tm, 3),
-				     len(result['take_shoot'][0]),
-				     len(result['take_shoot'][1]))
-			m.Activity._replace_sessions(print_=False)
-
+	# No more SM activities :-(
+	##if what==['all'] or 'take_shoot' in what:
+	##	for project in CONFIG['take_shoot']:
+	##		tm = time.time()
+	##		result['take_shoot'] = take_shoot(project)
+	##		print "\nACTIVITY: take_shoot('%s'): %s sec - Created %i, updated %i entries" \
+	##			  % (project, round(time.time()-tm, 3),
+	##			     len(result['take_shoot'][0]),
+	##			     len(result['take_shoot'][1]))
+	##		m.Activity._replace_sessions(print_=False)
 
 	# shot_created
 	if what==['all'] or 'shot_created' in what:
@@ -942,12 +944,19 @@ def main(what):
 			  % (round(time.time()-tm, 3), len(result['asset_published']))
 		m.Activity._replace_sessions(print_=False)
 
-##	# Dont use this yet - creates way too maby records on Solan/Knerten
-##	for project in CONFIG['shot_length_changed']:
-##		result['shot_renamed'] = shot_renamed(project)
-##		print "shot_renamed('%s'): %s sec - %i entries" \
-##			  % (PROJECT, round(time.time()-tm, 3), len(result['shot_renamed']))
-##		tm = time.time()
+	for project in CONFIG['shot_renamed']:
+		tm = time.time()
+		result['shot_renamed'] = shot_renamed(project)
+		print "shot_renamed('%s'): %s sec - %i entries" \
+			  % (project, round(time.time()-tm, 3), len(result['shot_renamed']))
+		tm = time.time()
+
+	for project in CONFIG['shot_length_changed']:
+		tm = time.time()
+		result['shot_length_changed'] = shot_length_changed(project)
+		print "shot_length_changed('%s'): %s sec - %i entries" \
+			  % (project, round(time.time()-tm, 3), len(result['shot_length_changed']))
+		tm = time.time()
 
 
 if __name__=='__main__':
@@ -956,3 +965,123 @@ if __name__=='__main__':
 		main(what)
 		print dt.datetime.now()
 		time.sleep(600)
+
+
+
+"""
+shot_length_changed('sabeltann'): 24.952 sec - 114 entries
+shot_length_changed: sabeltann q005.0_s002.0 From 24 to 33
+shot_length_changed: sabeltann q005.0_s002.0 From 33 to 24
+shot_length_changed: sabeltann q005.0_s003.0 From 145 to 152
+shot_length_changed: sabeltann q005.0_s003.0 From 152 to 154
+shot_length_changed: sabeltann q005.0_s003.0 From 154 to 145
+shot_length_changed: sabeltann q005.0_s004.0 From 55 to 62
+shot_length_changed: sabeltann q005.0_s004.0 From 62 to 55
+shot_length_changed: sabeltann q005.0_s004.0 From 62 to 55
+shot_length_changed: sabeltann q005.0_s005.0 From 28 to 249
+shot_length_changed: sabeltann q005.0_s022.0 From 85 to 95
+shot_length_changed: sabeltann q005.0_s022.0 From 95 to 85
+shot_length_changed: sabeltann q005.0_s025.0 From 221 to 87
+shot_length_changed: sabeltann q005.0_s029.0 From 82 to 228
+shot_length_changed: sabeltann q005.0_s030.0 From 147 to 146
+shot_length_changed: sabeltann q005.0_s030.0 From 202 to 147
+shot_length_changed: sabeltann q005.0_s031.0 From 13 to 70
+shot_length_changed: sabeltann q005.0_s031.0 From 70 to 69
+shot_length_changed: sabeltann q005.0_s034.0 From 37 to 34
+shot_length_changed: sabeltann q005.0_s035.0 From 42 to 136
+shot_length_changed: sabeltann q005.0_s041.0 From 32 to 122
+shot_length_changed: sabeltann q007.0_s012.0 From 36 to 77
+shot_length_changed: sabeltann q012.0_s002.0 From 21 to 30
+shot_length_changed: sabeltann q012.0_s011.0 From 90 to 182
+shot_length_changed: sabeltann q024.0_s001.0 From 122 to 22
+shot_length_changed: sabeltann q024.0_s001.0 From 122 to 92
+shot_length_changed: sabeltann q024.0_s001.0 From 22 to 122
+shot_length_changed: sabeltann q024.0_s001.0 From 92 to 93
+shot_length_changed: sabeltann q024.0_s001.0 From 93 to 122
+shot_length_changed: sabeltann q024.0_s002.0 From 100 to 170
+shot_length_changed: sabeltann q024.0_s003.0 From 155 to 85
+shot_length_changed: sabeltann q024.0_s003.0 From 85 to 77
+shot_length_changed: sabeltann q024.0_s004.0 From 107 to 115
+shot_length_changed: sabeltann q024.0_s010.0 From 39 to 267
+shot_length_changed: sabeltann q026.0_s001.0 From 56 to 141
+shot_length_changed: sabeltann q026.0_s008.0 From 42 to 38
+shot_length_changed: sabeltann q026.0_s009.0 From 70 to 43
+shot_length_changed: sabeltann q026.0_s009.5 From 31 to 30
+shot_length_changed: sabeltann q026.0_s010.0 From 35 to 157
+shot_length_changed: sabeltann q026.0_s018.0 From 35 to 32
+shot_length_changed: sabeltann q026.0_s019.0 From 39 to 32
+shot_length_changed: sabeltann q026.0_s020.0 From 24 to 17
+shot_length_changed: sabeltann q026.0_s021.0 From 18 to 12
+shot_length_changed: sabeltann q026.0_s028.0 From 177 to 91
+shot_length_changed: sabeltann q026.0_s029.0 From 60 to 52
+shot_length_changed: sabeltann q026.0_s031.0 From 42 to 66
+shot_length_changed: sabeltann q028.0_s001.0 From 168 to 248
+shot_length_changed: sabeltann q030.0_s001.0 From 100 to 85
+shot_length_changed: sabeltann q030.0_s002.0 From 24 to 156
+shot_length_changed: sabeltann q030.0_s002.0 From 43 to 24
+shot_length_changed: sabeltann q030.0_s003.0 From 109 to 132
+shot_length_changed: sabeltann q030.0_s004.0 From 149 to 142
+shot_length_changed: sabeltann q030.0_s005.0 From 209 to 63
+shot_length_changed: sabeltann q030.0_s007.0 From 102 to 126
+shot_length_changed: sabeltann q035.0_s016.0 From 74 to 66
+shot_length_changed: sabeltann q035.0_s018.0 From 85 to 80
+shot_length_changed: sabeltann q035.0_s019.0 From 57 to 37
+shot_length_changed: sabeltann q036.0_s001.0 From 152 to 170
+shot_length_changed: sabeltann q036.0_s001.0 From 170 to 152
+shot_length_changed: sabeltann q036.0_s001.0 From 170 to 188
+shot_length_changed: sabeltann q036.0_s001.0 From 188 to 198
+shot_length_changed: sabeltann q036.0_s001.0 From 198 to 170
+shot_length_changed: sabeltann q036.0_s001.0 From 209 to 170
+shot_length_changed: sabeltann q036.0_s001.0 From 227 to 209
+shot_length_changed: sabeltann q036.0_s001.0 From 84 to 227
+shot_length_changed: sabeltann q038.0_s001.0 From 86 to 143
+shot_length_changed: sabeltann q038.0_s003.0 From 292 to 278
+shot_length_changed: sabeltann q038.0_s004.0 From 248 to 262
+shot_length_changed: sabeltann q038.0_s004.0 From 262 to 179
+shot_length_changed: sabeltann q038.0_s004.5 From 200 to 84
+shot_length_changed: sabeltann q038.0_s004.5 From 84 to 83
+shot_length_changed: sabeltann q039.0_s001.0 From 58 to 74
+shot_length_changed: sabeltann q039.0_s002.0 From 108 to 124
+shot_length_changed: sabeltann q039.0_s015.0 From 143 to 155
+shot_length_changed: sabeltann q039.0_s016.0 From 62 to 50
+shot_length_changed: sabeltann q039.0_s021.0 From 116 to 309
+shot_length_changed: sabeltann q039.0_s021.0 From 309 to 250
+shot_length_changed: sabeltann q041.0_s007.0 From 118 to 119
+shot_length_changed: sabeltann q041.0_s007.0 From 32 to 118
+shot_length_changed: sabeltann q041.0_s009.0 From 148 to 106
+shot_length_changed: sabeltann q041.0_s018.0 From 86 to 363
+shot_length_changed: sabeltann q063.0_s002.0 From 45 to 79
+shot_length_changed: sabeltann q063.0_s003.0 From 85 to 51
+shot_length_changed: sabeltann q063.0_s004.0 From 36 to 60
+shot_length_changed: sabeltann q063.0_s014.0 From 28 to 256
+shot_length_changed: sabeltann q063.0_s016.0 From 180 to 76
+shot_length_changed: sabeltann q063.0_s016.5 From 103 to 104
+shot_length_changed: sabeltann q064.0_s005.0 From 74 to 88
+shot_length_changed: sabeltann q064.0_s006.0 From 114 to 52
+shot_length_changed: sabeltann q064.0_s006.0 From 128 to 114
+shot_length_changed: sabeltann q090.0_s002.0 From 222 to 345
+shot_length_changed: sabeltann q090.0_s005.0 From 123 to 363
+shot_length_changed: sabeltann q502.0_s002.0 From 15 to 240
+shot_length_changed: sabeltann q502.0_s004.0 From 101 to 150
+shot_length_changed: sabeltann q502.0_s014.5 From 401 to 201
+shot_length_changed: sabeltann q502.0_s015.0 From 600 to 40
+shot_length_changed: sabeltann q502.0_s017.0 From 24 to 93
+shot_length_changed: sabeltann q502.0_s018.0 From 1000 to 201
+shot_length_changed: sabeltann q502.0_s024.0 From 40 to 56
+shot_length_changed: sabeltann q502.0_s026.0 From 1300 to 200
+shot_length_changed: sabeltann q502.0_s026.0 From 200 to 117
+shot_length_changed: sabeltann q502.0_s026.0 From 300 to 1300
+shot_length_changed: sabeltann q502.0_s032.0 From 116 to 131
+shot_length_changed: sabeltann q502.0_s032.0 From 116 to 16
+shot_length_changed: sabeltann q502.0_s032.0 From 131 to 116
+shot_length_changed: sabeltann q502.0_s032.0 From 16 to 116
+shot_length_changed: sabeltann q502.0_s035.0 From 24 to 25
+shot_length_changed: sabeltann q502.0_s035.0 From 25 to 41
+shot_length_changed: sabeltann q502.0_s035.0 From 25 to 41
+shot_length_changed: sabeltann q502.0_s035.0 From 25 to 99
+shot_length_changed: sabeltann q502.0_s035.0 From 41 to 25
+shot_length_changed: sabeltann q502.0_s035.0 From 41 to 25
+shot_length_changed: sabeltann q502.0_s038.0 From 401 to 121
+shot_length_changed: sabeltann q502.0_s051.0 From 266 to 227
+shot_length_changed: sabeltann q502.0_s064.0 From 200 to 70
+"""
