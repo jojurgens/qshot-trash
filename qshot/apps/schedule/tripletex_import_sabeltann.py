@@ -38,7 +38,8 @@ def main(projectname, csv_path, entity_types=None, **kwargs):
 	                               raw_input_= trip.RAW_INPUT,
 	                               preview = False,
 	                               print_changes = True)
-	# todo: pass changed sequences to this function
+	# TODO: pass changed sequences to this function
+	# FIXME: update_bid_days() is also calling copy_seq_to_shot. Do we really need to do it twice?
 	trip.copy_seq_to_shot(projectname)
 
 	if trip.RAW_INPUT:

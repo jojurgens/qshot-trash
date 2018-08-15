@@ -192,6 +192,9 @@ class TripleRowClean(sdict):
 					##self._warnings.append(u'Failed to extract hours - got %s' % hours)
 					hours = None
 				else:
+					if hours=='.0.5':
+						# fuuuuuuck
+						hours = '0.5'
 					hours = float(hours)
 			else:
 				hours = None

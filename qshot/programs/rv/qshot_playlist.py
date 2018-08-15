@@ -339,7 +339,7 @@ def _set_handles(shot, version, options,
 	projectname, step = version['projectname'], version['step']
 	play_range = options['playback_range'].get(projectname)
 
-	if projectname in ('solan2','solan3','hakkebakke'):
+	if projectname in ('solan2','solan3','hakkebakke'): # dbconfig
 		# stop motion playback hack
 		if play_range == 'handles':
 			# screw handles - it's just a 4+4 frame diff with whole range,

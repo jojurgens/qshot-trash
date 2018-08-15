@@ -188,6 +188,7 @@ def saveTask2018(self, args):
 	isinstance(self.pageGrid.gridUpdater, GridInject)
 	import qshot.api.task as api_task # lazy import
 	self.widget.setCursor(Qt.BusyCursor)
+	currentSelection = self.selectedEntities()
 
 	tasks = api_task.create_or_update(args['step'],
 	                                  args[C.grSave_entities],
@@ -212,7 +213,7 @@ def saveTask2018(self, args):
 
 	from qshot.entities.note.create_task_status_notes import show_taskstatus_notes_dialog
 	note = show_taskstatus_notes_dialog(self.widget, self.page_type,
-                                        args['step'], self.selectedEntities(),
+                                        args['step'], currentSelection,
                                         args['values'])
 	if note and self.panels['noteWidget']:
 		# todo: Reload parent when this is called from subtab

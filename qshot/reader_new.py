@@ -47,35 +47,16 @@ if CONFIG.VERSIONS_IN_SHOTLIST:
 	LOAD_COLUMNS['Version']['main'].append('Version.movie_path')
 
 
-_MASTER_VERSIONS_DEBUG = True
 def add_master_version_to_shot(entities,
                                step = 'date',
                                inject = False,
-                               inject_thumbnail = None,
-                               columns = False,
+                               columns = None,
                                caller = '',
-                               prnt = False):
-	"""Called by find_shots"""
+                               prnt = False,
+                               **swallow):
 	tm = time.time()
-	if _MASTER_VERSIONS_DEBUG:
-		if 1:
-			if 1:
-				if 1:
-					if inject_thumbnail:
-						qshot.RAISE_HELL('inject_thumbnail')
-
-					# Careful with argument order; ShotList.fetch_master_versions is different
-					if 'ShotList.fetch_master_versions' not in caller\
-					   and caller not in ('_loadVersions','maintenance.sequence_thumbnail',
-					                      'export_shots_to_mov2','use_as_seqthumb'):
-						qshot.RAISE_HELL('add_master_version_to_shot')
-					caller += 'reader_new.add_master_version_to_shot >'
-
-					if not entities:
-						#return []
-						raise qshot.RAISE_HELL('entities=[]')
-
-	# -------------------------------------------------------------------------
+	if swallow:
+		qshot.RAISE_HELL('unknown args')
 
 	fancyfind_args = {'shot_id': [s['id'] for s in entities],
 	                  'master': True}
@@ -148,18 +129,18 @@ def add_master_version_to_shot(entities,
 			versions[s['id']] = latest_version
 			if inject:
 				s['version_latest'] = latest_version
-				if inject_thumbnail:
-					if s['version_latest'] and 'thumbnail' in latest_version:
-						s['thumbnail'] = latest_version['thumbnail']
-					else:
-						s['thumbnail'] = {}
+				##if inject_thumbnail:
+				##	if s['version_latest'] and 'thumbnail' in latest_version:
+				##		s['thumbnail'] = latest_version['thumbnail']
+				##	else:
+				##		s['thumbnail'] = {}
 		else:
 			if inject:
 				# todo: Maybe should have empty version placeholder here
 				# at least dict is better than None, so that shot.version_latest.get('key') wont fail
 				s['version_latest'] = {}
-				if inject_thumbnail:
-					s['thumbnail'] = {}
+				##if inject_thumbnail:
+				##	s['thumbnail'] = {}
 
 		projectcache = api.cache.ProjectCache()
 		for v in versions.values():
@@ -170,16 +151,6 @@ def add_master_version_to_shot(entities,
 			# Add paths to the version
 			v['path_proxy'] = api.version.get_path(v, fullres=False)
 			v['path_fullres'] = api.version.get_path(v, fullres=True)
-
-	if _MASTER_VERSIONS_DEBUG and versions_by_shot_id:
-		if 1:
-			if 1:
-				if 1:
-					if all([x is None for x in versions_by_shot_id.values()]):# breakpoint
-						qshot.RAISE_HELL('all versions are None') # bug 38721 breakpoint
-
-	if prnt:
-		print '* Linked versions query', round(time.time()-tm, 3)
 	return versions
 
 

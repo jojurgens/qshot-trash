@@ -144,14 +144,14 @@ PRINT(__file__)
 if __name__=='__main__':
 	# Check for duplicate tasks. Old Qshot bug
 	check_dupes = db.execute(("SELECT COUNT(code), code, projectname FROM  task"
-                              " WHERE projectname in ('kutoppen')"
-                              " AND LINK_TYPE='Shot'"
+                              " WHERE projectname in ('sabeltann')"
+                              " /* AND LINK_TYPE='Sequence' */"
                               " AND retired=0"
                               " GROUP BY projectname, code"))
 	dupes = []
 	for c in check_dupes:
 		if c['COUNT(code)'] > 1:
-			dupes.append(str(c))
+			dupes.append(c)
 	if dupes:
 		PRINT('-'*50)
 		print 'DUPLICATE TASKS:'
@@ -1105,7 +1105,10 @@ def set_seq_length(projectname, seqs=None, preview=False, commit=True):
 
 		for seq, attr, value in changes:
 			setattr(seq, attr, value)
+		LOG.debug('Commit changes')
 		m.Sequence.commit()
+	else:
+		LOG.nag('No changes')
 
 
 def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_path='',
@@ -1280,6 +1283,8 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 				# ((dbtask.bid_days,bid_days), (dbtask.days_adjust,days_adjust), (dbtask.worked,worked))
 
 				if remaining != round(dbtask.remaining or 0, ROUND):
+					LOG.nag('Change remaining on %s from %s to %s'
+							      % (dbtask.code, dbtask.remaining, remaining))
 					ADD_BATCH_ENTRY(dbtask, 'remaining', remaining, BATCH_UPDATES)
 				del(remaining)
 			del(days_adjust, worked)
@@ -1400,7 +1405,7 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 					if k not in ('entity_type','id',) and not k.startswith('__'):
 						setattr(entry['__record'], k, v)
 						if entry['entity_type'] == 'Task' and k!='_metadata':
-							LOG.notice( 'UPDATE Task SET `%s` = "%s" WHERE id=%s;' % (k, v, entry['id']))
+							LOG.nag2('UPDATE Task SET `%s` = "%s" WHERE id=%s;' % (k, v, entry['id']))
 
 			m.Task.commit()
 		else:
@@ -1447,7 +1452,7 @@ def _add_batch_entry(entity, column, value, BATCH_UPDATES):
 
 
 def copy_seq_to_shot(projectname, commit=True):
-	LOG.info( 'Copy seq values to shots...')
+	LOG.debug( 'copy_seq_to_shot() - Copy seq values to shots...')
 	if not commit:
 		warnings.warn('commit is False, so no changes will be applied')
 
@@ -1478,6 +1483,7 @@ def copy_seq_to_shot(projectname, commit=True):
 					continue
 				if shottask[k] != seqtasks[0][k]:
 					shotchange[k] = seqtasks[0][k]
+					LOG.nag('Change %s on %s from %s to %s' % (k, shottask.code, shottask[k], seqtasks[0][k]))
 					#print 'Update',shottask, k+':', shottask[k], '>', seqtasks[0][k]
 			if shotchange:
 				shotchange.update({'entity_type': 'Task',
@@ -1497,7 +1503,7 @@ def copy_seq_to_shot(projectname, commit=True):
 ##			                'worked':    seqtasks[0].worked,
 ##			                'remaining': seqtasks[0].remaining})
 	if not UPDATES:
-		LOG.info( 'No changes to shot tasks')
+		LOG.debug('No changes to shot tasks')
 	elif commit and UPDATES:
 		LOG.info( 'Update %i shots' % len(UPDATES))
 		#wing()
@@ -1530,16 +1536,11 @@ def update_bid_days(projectname, commit=True):
 	#shottasks = m.Task.find(m.Task.projectname==projectname, m.Task.shot_id!=None, precommit=qshot.NOCOMMIT)
 	changes = []
 	for i, seq in enumerate(seqs):
-		if (projectname=='elias' and seq.code in ('q501.0','q504.0','q505.0','q901.0',
-                                                  'q902.0','q903.0','xAnimatic 1'))\
-           or (projectname=='kutoppen' and seq.code in [u'q501.0', u'q502.0']):
-			continue
 		seqchanges = False
 		ttm = time.time()
 		anim_tasks = m.Task.find(m.Task.sequence_id==seq.id, m.Task.step=='anim')
+		##LOG.nag('Find tasks on seq %i of %i: %s - %s sec' % (i+1, len(seqs), seq.code, round(time.time()-ttm, 3)))
 
-		##print 'Seq %i of %i: %s - %s sec' % (i+1, len(seqs), seq.code, round(time.time()-ttm, 3))
-		zerodivision = False
 		if anim_tasks:
 			if 1:
 				# Show warning for shots with sec_per_day==0 - not really any point
@@ -1550,7 +1551,9 @@ def update_bid_days(projectname, commit=True):
 				                 for s in seq.shots
 				                 if s.cut_duration > 0 and  s.sec_per_day>0]
 				bid_days = sum(shot_bid_days)
+
 				if anim_tasks[0].bid_days is None:
+					LOG.nag('Set bid_days to 0 on %s' % anim_tasks[0])
 					anim_tasks[0].bid_days = 0
 
 				if round(bid_days, ROUND) != round(anim_tasks[0].bid_days, ROUND):
@@ -1564,7 +1567,7 @@ def update_bid_days(projectname, commit=True):
 
 	if changes:
 		if commit:
-			PRINT('\nUpdating %i sequence tasks' % len(changes))
+			msg='Updating %i sequence tasks' % len(changes); PRINT('\n'+msg); LOG.info(msg)
 			PRINT('Now updating shots')
 			m.commit()
 		else:
@@ -1577,6 +1580,7 @@ def update_bid_days(projectname, commit=True):
 	copy_seq_to_shot(projectname, commit=commit)
 
 	PRINT('\nFinished update_bid_days in %s sec' % round(time.time()-tm, 3))
+	LOG.debug('Finished update_bid_days in %s sec' % round(time.time()-tm, 3))
 
 
 
@@ -1607,7 +1611,7 @@ def hackfix_days_adjust(seqtask):
 	else:
 		days_adjust = 0
 	if seqtask.days_adjust != days_adjust:
-		LOG.notice('Setting `days_adjust` on %s to %s' % (seqtask.code, days_adjust))
+		LOG.debug('Setting `days_adjust` on %s to %s' % (seqtask.code, days_adjust))
 		seqtask.days_adjust = days_adjust
 	return days_adjust
 
@@ -1639,7 +1643,7 @@ if __name__=='__main__':
 	if len(sys.argv)==2:
 		PROJECTNAME = sys.argv[1]
 	else:
-		PROJECTNAME = 'kutoppen'
+		PROJECTNAME = 'sabeltann'
 	import time
 	if os.getenv("USERNAME") == 'jo':
 		main(PROJECTNAME, '%s/tripletex_%s.csv' % (CSV_DIR, PROJECTNAME))

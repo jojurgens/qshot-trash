@@ -363,7 +363,6 @@ class GridLoader(object):
 				versions = read3.add_master_version_to_shot(entity_list,
 				                                            self.DADDY.page.step,
 				                                            inject = False,
-				                                            inject_thumbnail = False,
 				                                            columns = columns,
 				                                            caller = '_loadVersions')
 				self._loadtime.notice('SEPARATE_THUMBNAIL_DEBUG - VERSION OLD STYLE %s'
@@ -382,7 +381,6 @@ class GridLoader(object):
 			versions = read3.add_master_version_to_shot(entity_list,
 			                                            self.DADDY.page.step,
 			                                            inject = False,
-			                                            inject_thumbnail = False,
 			                                            columns = columns,
 			                                            caller = '_loadVersions')
 
@@ -442,7 +440,6 @@ class GridLoader(object):
 		columns = read3.LOAD_COLUMNS['Version']['main']
 		versions = read3.add_master_version_to_shot(entity_list, self.DADDY.step,
 		                                            inject = False,
-		                                            inject_thumbnail = False,
 		                                            columns = columns,
 		                                            caller = '_loadVersions')
 		tm1 = time.time()-tm1

@@ -87,7 +87,8 @@ def create_note( subject        = '',
 
 	# todo 2017-04:: if passing step AND tasks: check that step and task.step match
 	if step and tasks:
-		raise exception('test this')
+		if not all([t['step']==step for t in tasks]):
+			raise qshot.DebugError('Step mismatch')
 
 	if not subject and not content:
 		# gui will already have checked for this - I think

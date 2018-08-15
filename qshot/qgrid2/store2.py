@@ -136,7 +136,6 @@ if 1:
 					sortValue = cellDataX['sort']
 				else:
 					sortValue = cellDataX['display']
-					#                cellDataX.get('value_sort', cellDataX['value']))
 
 				sortDict[sortValue, i] = item
 				# Moved a lot of deprecated sorting code to qgrid2\_deprecated\model_sort.py
@@ -284,7 +283,9 @@ class GroupingStore(object):
 		self.flatGroupList = _FlatGroupList(self.mainStore.items, self.modelGroupBy2, self.COLUMNS)
 		self._logTime.info('setupGrouping > setupGrouping {0:.2f} sec'.format(time.time()-tm))
 
+##		groupItems = []
 		_FLAT_GROUPS = self.flatGroupList.groups # debug
+
 		topGroups = [g for g in self.flatGroupList.groups.values() if g['groupLevel']==0]
 		tm = time.time()
 		for group in topGroups:#[g for g in groups.values()]:# if g['groupLevel']==0]:
@@ -339,7 +340,7 @@ class GroupingStore(object):
 						                                        'children': {145432360L: "<qshot.qgrid2.model.TreeItem object at 0x0000000008AB1F28>"}}}}"""
 			if _TIMING:
 				tmg = time.time()
-			self._createGroupItem(group, self.rootItem, caller)
+			groupItem = self._createGroupItem(group, self.rootItem, caller)
 			if _TIMING:
 				_TIMING['GroupingStore 1x _createGroupItem total'][0] += 1
 				_TIMING['GroupingStore 1x _createGroupItem total'][1] += time.time()-tmg# - _TIMING['GroupingStore._doCreateGroupItem'][1]
@@ -632,6 +633,7 @@ class _FlatGroupList(object):
 				_TIMING['GroupDefinition'][0] += 1
 				_TIMING['GroupDefinition'][1] += time.time()-tm
 				tm = time.time()
+
 			if hasChildGroups:
 				childKey, entry = self._createGroupEntry(level+1, item,
 				                                         parentGroupKey=key)
@@ -785,7 +787,6 @@ if 1:
 					sortValue = cellDataX['sort']
 				else:
 					sortValue = cellDataX['display']
-					#                cellDataX.get('value_sort', cellDataX['value']))
 
 				sortDict[sortValue, i] = item
 				# Moved a lot of deprecated sorting code to qgrid2\_deprecated\model_sort.py

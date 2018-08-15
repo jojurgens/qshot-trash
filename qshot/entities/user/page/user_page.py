@@ -103,6 +103,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage): # Refactor Page.__init__ @93
 			clauses.append(['long_gone','is_not', True])
 
 		conditions = {'conditions': clauses, 'operator': 'all'}
+		if conditions=={'conditions': [], 'operator': 'all'}:
+			conditions = {}
 
 		# Just an experiment: Don't return filters to load method. Instead pass
 		# the filters on to the loadManager. This makes it possible to debug
