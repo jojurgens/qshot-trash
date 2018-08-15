@@ -40,10 +40,10 @@ def main():
 	TM = time.time()
 	what = sys.argv[1:] or ['all']
 	# cleanup_projectname,version_set_shotseqname,set_shot_thumbnail,set_sm_dop_animator
-	PROJECTNAME = what[1].split(',') if len(what)>1 else []
-	SKIP_PROJECTS = None if PROJECTNAME else ['solan2','hakkebakke','knutsen']
+	PROJECTNAME = what[1].split(',') if len(what)>1 else ['sabeltann']
 
-	qshot.LoggedInUser.set_user('qclean(%s)' % what[0])
+	# this is too buggy
+	##qshot.LoggedInUser.set_user('qclean(%s)' % what[0])
 
 	APP = maint.MaintenanceApp(projectnames=PROJECTNAME)
 	def replace_sessions():

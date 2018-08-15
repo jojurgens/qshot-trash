@@ -92,7 +92,9 @@ def before_update(mapper, connection, target):
 	##		if CRAZY_LOGGING:
 	##			log.nag('Set updated_by_str', classname='events')
 	##		target.updated_by_str = username
-
+	if NO_EVENTS2:
+		log.nag2('No before_update events', classname='events')
+		return
 	if target.__tablename__=='Task':
 		if CRAZY_LOGGING:
 			log.nag('Call Task._set_usernames', classname='events')
@@ -365,6 +367,10 @@ def after_commit(session):
 
 	http://docs.sqlalchemy.org/en/latest/orm/events.html#sqlalchemy.orm.events.SessionEvents.after_commit
 	"""
+	if NO_EVENTS2:
+		log.nag2('NO_EVENTS2', classname='events')
+		return
+
 	def _set_ids_names(event, entity):
 		event.entity_id   = entity.id
 		event.entity_name = entity.code
@@ -372,10 +378,6 @@ def after_commit(session):
 			event.projectname = entity.projectname
 		if hasattr(entity, 'project_id'):
 			event.project_id = entity.project_id
-
-	if NO_EVENTS2:
-		log.nag2('NO_EVENTS2', classname='events')
-		return
 
 	pending_events = {}
 	# ``Session.new``: The set of all instances marked as 'new' within this ``Session``.
@@ -390,9 +392,10 @@ def after_commit(session):
 		if pending_events[event_type]:
 			got_events = True
 
-##	if not got_events:
-##		log.nag2('No events', classname='events')
-##		return
+	if not got_events:
+		log.nag2('No pending events', classname='events')
+		return
+
 
 	for event in pending_events['create']:
 		if event.ENTITY.code:

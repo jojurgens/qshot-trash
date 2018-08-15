@@ -111,7 +111,7 @@ class MaintenanceApp(qshot.core.Application):
 	@timing
 	def note_set_links(self, events=True):
 		for prj in self.projectnames:
-			note_set_links(prj, events=events)
+			note_set_links(prj, events=events, print_=True)
 			sqh.replace_sessions()
 
 	@timing
@@ -134,15 +134,12 @@ class MaintenanceApp(qshot.core.Application):
 	def set_seq_tasks(self):
 		import qshot.sql._maintenance.set_seq_tasks2 as set_seq_tasks2
 		for prj in self.projectnames:
-			if prj in ('solan3','kutoppen'):
-				continue
 			set_seq_tasks2.run(prj)
 
 	@timing
 	def set_sm_dop_animator(self, projectname='solan3'):
 		import maintenance_sm
 		maintenance_sm.set_sm_animator_dop(projectname)
-
 
 	def set_shot_thumbnail(self):
 		import maintenance_files
@@ -472,6 +469,7 @@ def task_set_thumbnail_shot(projectname = '',
                             events = None,
                             printt = False,
                             return_records = False):
+	qshot.sql.events.NO_EVENTS2 = not events
 ##	qshot.sql.events.NO_EVENTS2 = not events
 	# old style: only gets projects that have tasks
 ##	projects_query, projects, project_ids = _project_tasks_query(projectname)
@@ -563,6 +561,7 @@ def task_set_thumbnail_shot(projectname = '',
 
 	if _DEBUG_RAISE_ON_ALL:
 		raise MaintenanceError('task_set_thumbnail_shot')
+	qshot.sql.events.NO_EVENTS2 = False
 	return CHANGES
 
 

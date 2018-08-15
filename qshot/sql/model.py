@@ -11,7 +11,7 @@ import warnings
 
 PUBLISH_TABLE = True
 PROPERTIES = False
-DATA_TABLE = True
+DATA_TABLE = False
 
 if PROPERTIES:
 	__all__.extend(['Property', 'PropertyGroup'])
@@ -980,7 +980,8 @@ if DATA_TABLE:
 		date_value       = sq.Column(sq.DateTime)
 		datetime_value   = sq.Column(sq.DateTime)
 		pickle_value     = sq.Column(sq.PickleType)
-sqh.setup_one_to_many(Shot, ShotData, many_attr='properties')
+
+	sqh.setup_one_to_many(Shot, ShotData, many_attr='properties')
 
 
 class Shotgroup(_b.EntityBase, DeclarativeBase,

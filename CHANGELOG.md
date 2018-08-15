@@ -1,62 +1,33 @@
 ﻿**3.0-beta38**
 
 
-  Updating MsProjectSync for Sabeltann
-  Double rows for column names and values
-  Edit in Photoshop, save back to Qshot.
-  Moved Note widgets code to subpackage
+  * MsProjectSync
+    - Updating MsProjectSync for Sabeltann
+    - Double rows for column names and values
+    - Edit in Photoshop, save back to Qshot.
+    - Moved Note widgets code to subpackage
 
-  App save project setting; restore previous project in QLoad
-  Use sqh.setup_one_to_many, not writing explicit relations
-  Separate execute_raw method with no magic
-  Starting Shot properties/ShotData
+  * Schedule
+    - Sync Tripletex seq/shot data on Sabeltann
+    - Added Sabeltann seqs to TaskStatus window
+    - Disabled Sylvia's hack
 
-  QTray update (2.7.1f)
-  PUBLISH 2.7.1f
-  Added Sabeltann seqs to TaskStatus window
-  Disabled Sylvia's hack
-  Manual merge from PySide branch (beta10b - 89fb304216587f191af171d71bda6afa4b4bf319)
-  PUBLISH 2.7.1e
-  Ugly file structure hacks (new system - vfx folder)
-  Explorer tab in Render page
-  Faen, ferien ferdig
-  .
-  Show icons in LinkVersion/Gallery box
-  Cleanup icons in ThumbnailButton
-  Move/cleanup Edit in Photoshop commands
-  Separate function for relational conditions
-  .
-  Show comnnadline preview in batch movie submit gui
-  m2o queries
-  Attachment tooltip
-  Move attachment fucntions to api.note - attach_image(), save_annotated_image(), remove_annotated_image()
-  Moved ugly old BugReport/Ticket attach image functions from api to bug_report_scratch.py
-  Moved Note widgets
-  Moved Note widgets
-  Moved Note crap widgets
-  Moved Note text widgets
-  Moved Note attachment widgets
-  Moved Note attachment widgets (3.0)
-  Moved Note attachment widgets
-  Started new m2m join query system
-  Cleaning/bugfixing Note page query
-  Moved Page.load to custom NoteLoadManager class
-  .
-  Photoshop edit fixes
-  Edit in Photoshop, save back to Qshot.
-  prefs
-  Starting Photoshop integration
-  Explorer tab in Render page
-  PUBLISH 2.7.1d
-  Use studio-master, not studio-dev
-  Mail died when ÆØÅ in reply text
+  * Api
+    - Starting Shot properties/ShotData
+    - Started new m2m join query system
+    - Separate function for relational conditions
+    - Use sqh.setup_one_to_many(), not writing explicit relations
+    - Set extra data on versions with reader, not grid loader (project, path_roxy, etc)
 
-
-
-
-
-
-
+  * Misc
+    - App save project setting; restore previous project in QLoad
+    - Separate execute_raw method with no magic
+    - Manual merge from PySide branch
+    - Thumbnail paste/screengrab/crop buigfixes & streamlining
+    - Moved note widgets to subfolder
+    - Show commandline preview in batch movie submit gui
+    - Cleaning/bugfixing Note page query
+    - Fix QtGrid sort groups
 
 
 **3.0-PySide2-beta10**
