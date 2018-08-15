@@ -40,9 +40,14 @@ from qshot.qt import QtCore, QtGui, isdeleted
 
 Signal = QtCore.Signal
 import qshot.loggers as _loggers
-
 _LOGGING = True
 _CRAZY_LOGGING = False
+
+if __name__=='__main__':
+	import qshot.loggers2 as _log
+	LOG = _log.getLogger('qshot.splittab', 1)
+	_log.setLevel(1)
+	_log.addSocketHandler(LOG)
 
 
 class SplitTabWidget(QtGui.QSplitter):
@@ -68,7 +73,7 @@ class SplitTabWidget(QtGui.QSplitter):
 	_HS_WEST = -6
 	_HS_OUTSIDE = -7
 
-	_log = (_loggers.register_logger('SplitTabWidget')
+	_log = (_loggers.register_logger('qshot.splittab.SplitTabWidget')
 		    if _LOGGING else _loggers._fake_logger)
 
 	def __init__(self, parent, objectName='SplitTabWidget'):#jj
@@ -154,7 +159,8 @@ class SplitTabWidget(QtGui.QSplitter):
 		self._log.debug('')
 
 		# Ensure we are not restoring to a non-empty widget.
-		assert self.count() == 0
+		if self.count() != 0:
+			print 'Count is', self.count()
 
 		self._restore_qsplitter(state, factory, self)
 
@@ -464,102 +470,121 @@ class SplitTabWidget(QtGui.QSplitter):
 			self._selected_tab_widget = tw
 			self._selected_hotspot = hs
 
-	def _drop(self, pos, stab_w, stab):
-		self._log.debug('')
-		if not hasattr(self, '_rband') \
-		   or self._rband is None:
-			print 'SplitTabWidget drop fail - attr _rband not set'
+	def _drop(self, pos, droppedTab, droppedTabIndex): # stab_w, stab
+		droppedTabName = droppedTab.widget(droppedTabIndex).objectName()
+		self._log.debug('Dropped %s/%i' % (droppedTabName, droppedTabIndex))
+
+		if not hasattr(self, '_rband') or self._rband is None:
+			self._log.warn('SplitTabWidget drop fail - attr _rband not set')
 			return
 		self._rband.hide()
 
 		# Get the destination locations.
-		dtab_w = self._selected_tab_widget
-		dhs = self._selected_hotspot
-		print 'hotspot',dhs
-		if dhs == self._HS_NONE:
+		selectedTab = self._selected_tab_widget # dtab_w
+		selectedHotspot = self._selected_hotspot # dhs
+		self._log.nag('   hotspot %s' % selectedHotspot)
+
+		if selectedHotspot == self._HS_NONE:
 			return
-		elif dhs != self._HS_OUTSIDE:
-			dsplit_w = dtab_w.parent()
-			while not isinstance(dsplit_w, SplitTabWidget):
-				dsplit_w = dsplit_w.parent()
+		elif selectedHotspot != self._HS_OUTSIDE:
+			splitTabW = selectedTab.parent() # dsplit_w
+			while not isinstance(splitTabW, SplitTabWidget):
+				splitTabW = splitTabW.parent() # dsplit_w
+		self._log.nag("  dropped on SplitTabWidget '%s'" % splitTabW.objectName())
 
 		self._selected_tab_widget = None
 		self._selected_hotspot = self._HS_NONE
 
 		# See if the tab is being moved to a new window.
-		if dhs == self._HS_OUTSIDE:
+		if selectedHotspot == self._HS_OUTSIDE:
 			# Disable tab tear-out for now. It works, but this is something that
 			# should be turned on manually. We need an interface for this.
-			#ticon, ttext, ttextcolor, twidg = self._remove_tab(stab_w, stab)
-			#self.new_window_request.emit(pos, twidg)
+			#ticon, ttext, ttextcolor, removedWidget = self._remove_tab(droppedTab, droppedTabIndex)
+			#self.new_window_request.emit(pos, removedWidget)
 			return
 
 		# See if the tab is being moved to an existing tab widget.
-		if dhs >= 0 or dhs == self._HS_AFTER_LAST_TAB:
+		if selectedHotspot >= 0 or selectedHotspot == self._HS_AFTER_LAST_TAB:
+
 			# Make sure it really is being moved.
-			if stab_w is dtab_w:
-				if stab == dhs:
+			if droppedTab is selectedTab:
+				if droppedTabIndex == selectedHotspot:
 					return
 
-				if dhs == self._HS_AFTER_LAST_TAB and stab == stab_w.count()-1:
+				if (selectedHotspot == self._HS_AFTER_LAST_TAB
+				    and droppedTabIndex == droppedTab.count()-1):
 					return
 
 			self._qApp.blockSignals(True)
+			self._log.info('Moving to existing tabWidget (%s)' % splitTabW.objectName())
 
-			ticon, ttext, ttextcolor, twidg = self._remove_tab(stab_w, stab)
+			ticon, ttext, ttextcolor, removedWidget = self._remove_tab(droppedTab, droppedTabIndex) # twidg
 
-			if dhs == self._HS_AFTER_LAST_TAB:
-				idx = dtab_w.addTab(twidg, ticon, ttext)
-				dtab_w.tabBar().setTabTextColor(idx, ttextcolor)
-			elif dtab_w is stab_w:
+			if selectedHotspot == self._HS_AFTER_LAST_TAB:
+				self._log.nag('  selectedHotspot is after last tab')
+				insertIndex = selectedTab.addTab(removedWidget, ticon, ttext) # insertIndex
+				selectedTab.tabBar().setTabTextColor(insertIndex, ttextcolor)
+
+			elif selectedTab is droppedTab:
 				# Adjust the index if necessary in case the removal of the tab
 				# from its old position has skewed things.
-				dst = dhs
+				self._log.nag('  selectedTab is droppedTab')
+				dst = selectedHotspot
 
-				if dhs > stab:
+				if selectedHotspot > droppedTabIndex:
 					dst -= 1
 
-				idx = dtab_w.insertTab(dst, twidg, ticon, ttext)
-				dtab_w.tabBar().setTabTextColor(idx, ttextcolor)
+				insertIndex = selectedTab.insertTab(dst, removedWidget, ticon, ttext)
+				selectedTab.tabBar().setTabTextColor(insertIndex, ttextcolor)
 			else:
-				idx = dtab_w.insertTab(dhs, twidg, ticon, ttext)
-				dtab_w.tabBar().setTabTextColor(idx, ttextcolor)
+				self._log.nag('  fuck you')
+				insertIndex = selectedTab.insertTab(selectedHotspot, removedWidget, ticon, ttext)
+				selectedTab.tabBar().setTabTextColor(insertIndex, ttextcolor)
 
-			dsplit_w._set_current_tab(dtab_w, idx)
+			self._log.nag('  splitTabW._set_current_tab(selectedTab, insertIndex)')
+			splitTabW._set_current_tab(selectedTab, insertIndex)
 
 		else:
 			# Ignore drops to the same tab widget when it only has one tab.
-			if stab_w is dtab_w and stab_w.count() == 1:
+			if droppedTab is selectedTab and droppedTab.count() == 1:
+				self._log.info('Ignore drops to the same tab widget when it only has one tab')
 				return
+			self._log.info('Moving to NEW tabWidget')
 
 			self._qApp.blockSignals(True)
 
 			# Remove the tab from its current tab widget and create a new one
 			# for it.
-			ticon, ttext, ttextcolor, twidg = self._remove_tab(stab_w, stab)
-			new_tw = _TabWidget(dsplit_w)
-			new_tw.addTab(twidg, ticon, ttext)
-			new_tw.tabBar().setTabTextColor(0, ttextcolor)
+			self._log.nag('Remove tab from its current tabWidget and create a new one')
+			ticon, ttext, ttextcolor, removedWidget = self._remove_tab(droppedTab, droppedTabIndex) # twidg
+
+			newTab = _TabWidget(splitTabW)
+			newTab.addTab(removedWidget, ticon, ttext)
+			newTab.tabBar().setTabTextColor(0, ttextcolor)
 
 			# Get the splitter containing the destination tab widget.
-			dspl = dtab_w.parent()
-			dspl_idx = dspl.indexOf(dtab_w)
+			destSplitWdg = selectedTab.parent()
+			dspl_idx = destSplitWdg.indexOf(selectedTab)
 
-			if dhs in (self._HS_NORTH, self._HS_SOUTH):
-				dspl, dspl_idx = dsplit_w._horizontal_split(dspl, dspl_idx, dhs)
+			if selectedHotspot in (self._HS_NORTH, self._HS_SOUTH):
+				self._log.debug('  make horizontal split')
+				destSplitWdg, dspl_idx = \
+				    splitTabW._horizontal_split(destSplitWdg, dspl_idx, selectedHotspot)
 			else:
-				dspl, dspl_idx = dsplit_w._vertical_split(dspl, dspl_idx, dhs)
+				self._log.debug('  make vertical split')
+				destSplitWdg, dspl_idx = \
+				    splitTabW._vertical_split(destSplitWdg, dspl_idx, selectedHotspot)
 
 			# Add the new tab widget in the right place.
-			dspl.insertWidget(dspl_idx, new_tw)
+			destSplitWdg.insertWidget(dspl_idx, newTab)
 
-			dsplit_w._set_current_tab(new_tw, 0)
+			splitTabW._set_current_tab(newTab, 0)
 
-		dsplit_w._set_focus()
+		splitTabW._set_focus()
 
 		# Signal that the tab's SplitTabWidget has changed, if necessary.
-		if dsplit_w != self:
-			self.tab_window_changed.emit(twidg)
+		if splitTabW != self:
+			self.tab_window_changed.emit(removedWidget)
 
 		self._qApp.blockSignals(False)
 
@@ -580,6 +605,7 @@ class SplitTabWidget(QtGui.QSplitter):
 				idx = -1
 		else:
 			new_spl = QtGui.QSplitter(QtCore.Qt.Vertical)
+			new_spl.setObjectName(spl.objectName()+'-splitter')
 			new_spl.addWidget(spl.widget(idx))
 			spl.insertWidget(idx, new_spl)
 
@@ -610,6 +636,7 @@ class SplitTabWidget(QtGui.QSplitter):
 				idx = -1
 		else:
 			new_spl = QtGui.QSplitter(QtCore.Qt.Horizontal)
+			new_spl.setObjectName(spl.objectName()+'-splitter')
 			new_spl.addWidget(spl.widget(idx))
 			spl.insertWidget(idx, new_spl)
 
@@ -834,10 +861,10 @@ class _TabWidget(QtGui.QTabWidget):
 	# The active icon.  It is created when it is first needed.
 	_active_icon = None
 
-	_log = (_loggers.register_logger('_TabWidget')
+	_log = (_loggers.register_logger('qshot.splittab._TabWidget')
 		    if _LOGGING else _loggers._fake_logger)
 
-	def __init__(self, root, *args):
+	def __init__(self, root, objectName='', *args):
 		""" Initialise the instance. """
 		self._log.nag('Init splitTabWidget._TabWidget')
 		assert isinstance(root, SplitTabWidget)
@@ -850,7 +877,7 @@ class _TabWidget(QtGui.QTabWidget):
 			self.setDocumentMode(True)
 		#self.setStyleSheet(inactive_style)
 		self.setMouseTracking(True)
-
+		self.setObjectName(objectName)
 		self._root = root
 
 		# in PyQt v4.2 and earlier.
@@ -942,7 +969,7 @@ class _DragableTabBar(QtGui.QTabBar):
 	""" The _DragableTabBar class is a QTabBar that can be dragged around. """
 	mouseReleased = QtCore.Signal(object)
 
-	_log = (_loggers.register_logger('_DragableTabBar')
+	_log = (_loggers.register_logger('qshot.splittab._DragableTabBar')
 		    if _LOGGING else _loggers._fake_logger)
 
 	def __init__(self, root, parent):
@@ -1058,7 +1085,7 @@ class _DragableTabBar(QtGui.QTabBar):
 class _DragState(object):
 	""" The _DragState class handles most of the work when dragging a tab. """
 
-	_log = (_loggers.register_logger('_DragState')
+	_log = (_loggers.register_logger('qshot.splittab._DragState')
 		    if _LOGGING else _loggers._fake_logger)
 
 	def __init__(self, root, tab_bar, tab, start_pos):
@@ -1188,6 +1215,7 @@ if __name__=='__main__':
 	def restoreState():
 		bottomTabs.removeTabWidgets(delete=False)
 		rightTabs.removeTabWidgets(delete=False)
+		QtGui.QApplication.processEvents()
 		bottomTabs.restoreState(bottomTabs.STATE, restoreFactory)
 		rightTabs.restoreState(rightTabs.STATE, restoreFactory)
 
@@ -1197,27 +1225,31 @@ if __name__=='__main__':
 	# -------------------------------------------------------------------------
 
 	# Create the actual tabs and set up layout
-	TABS = {'Assets':    _TabWidget(bottomTabs),
-	        'Versions':  _TabWidget(bottomTabs),
-	        'Tasks':     _TabWidget(bottomTabs),
-	        'Gallery':   _TabWidget(bottomTabs),
-	        'Notes':     _TabWidget(bottomTabs),
-	        'Details':   _TabWidget(bottomTabs),
-	        'Movie':     _TabWidget(bottomTabs),
-	        'AutoMoved': _TabWidget(bottomTabs)}
+	TABS = {' A ': _TabWidget(bottomTabs, 'tab_A'),
+	        ' B ': _TabWidget(bottomTabs, 'tab_B'),
+	        ' C ': _TabWidget(bottomTabs, 'tab_C'),
+	        ' D ': _TabWidget(bottomTabs, 'tab_D'),
+	        ' E ': _TabWidget(bottomTabs, 'tab_E'),
+	        ' F ': _TabWidget(bottomTabs, 'tab_F'),
+	        ' G ': _TabWidget(bottomTabs, 'tab_G'),
+	        ' X ': _TabWidget(bottomTabs, 'tab_X')}
+	for name, widget in TABS.items():
+		#widget.setTitle('background: blue')
+		widget.setStyleSheet('background: blue')
 
 
-	state1 = (None, [(0, [(u'', u'Assets'),
-	                      (u'', u'Versions'),
-	                      (u'', u'Tasks'),
-	                      (u'', u'Gallery')])])
-	state2 = (None,[(0, [(u'', u'Notes'),
-	                     (u'', u'Details'),
-	                     (u'', u'AutoMoved'),
-	                     (u'', u'Movie')])])
+	state1 = (None, [(0, [('', ' A '),
+	                      ('', ' B '),
+	                      ('', ' C '),
+	                      ('', ' D ')])])
+	state2 = (None, [(1, [('', ' E '),
+	                      ('', ' F '),
+	                      ('', ' X '),
+	                      ('', ' G ')])])
 
 	bottomTabs.restoreState(state1, restoreFactory)
 	rightTabs.restoreState(state2, restoreFactory)
+	saveState()
 	# -------------------------------------------------------------------------
 
 	# Show the widget
@@ -1227,5 +1259,6 @@ if __name__=='__main__':
 	saveButton.setStyleSheet(BUTTON_CSS['greyButton2'])
 	restoreButton.setStyleSheet(BUTTON_CSS['greyButton2'])
 	viggo.resize(800, 600)
+	viggo.move(1000, 300)
 	viggo.show()
 	qapp.exec_()
