@@ -240,7 +240,8 @@ class GroupingStore(object):
 		if self.modelGroupBy2:
 			# Sort group rows on the groupKey. Bit hacky
 			groupsOnThisLevelMyGod = self.rootItem._store.items
-			sortGroups = sorted(groupsOnThisLevelMyGod, key=lambda x: x.groupKey)
+			sortGroups = sorted(groupsOnThisLevelMyGod,
+			                    key=lambda x: x.groupDefinition.groupSortValue)
 			self.rootItem._store.items = sortGroups
 
 			# Sort the children in each group.
@@ -295,7 +296,7 @@ class GroupingStore(object):
 				'key': '|type-prop',
 				'parent': None,
 				'value': 'prop',
-				'debug': {'groupSortValue': 'prop',
+				'debug': {'groupSortValue': '3 prop',
 						  'groupValue': 'prop',
 						  'group_columnName': 'type'},
 				'children': {144283464L: "<qshot.qgrid2.model.TreeItem object at 0x0000000008999748>",
@@ -312,7 +313,7 @@ class GroupingStore(object):
 				'key': '|type-prop',
 				'parent': None,
 				'value': 'prop',
-				'debug': {'groupSortValue': 'prop',
+				'debug': {'groupSortValue': '3 prop',
 						  'groupValue': 'prop',
 						  'group_columnName': 'type',
 						  'hello': 'je393j3'},
@@ -361,21 +362,22 @@ class GroupingStore(object):
 		else:
 			children = groupDefinition['children'].values()
 
-		ARGS = dict(
-		    #groupKey        = groupDefinition['key'],
-		    #groupValue      = groupDefinition['value'],
-		    groupSortValue  = 'code',# implement this
-		    #count           = len(groupDefinition['children']),
-		    #columnNames     = self.COLUMNS.getColumnNames(),
-		    #parents         = parentItem,
-		    childItems      = children,
-		    #groupLevel      = groupDefinition['groupLevel'],
-		    groupDefinition = groupDefinition)
-
+		##ARGS = dict(
+		##    #groupKey        = groupDefinition['key'],
+		##    #groupValue      = groupDefinition['value'],
+		##    #groupSortValue  = 'FUCK YOU, WHORE',# implement this
+		##    #count           = len(groupDefinition['children']),
+		##    #columnNames     = self.COLUMNS.getColumnNames(),
+		##    #parents         = parentItem,
+		##    childItems      = children,
+		##    #groupLevel      = groupDefinition['groupLevel'],
+		##    groupDefinition = groupDefinition)
+        ##
 		# Wing debugging removed from here - _x_parentItem_ = [str(getattr(parentItem,'groupLevel','x'))
 		if _TIMING:
 			tm = time.time()
-		groupItem = self._doCreateGroupItem(**ARGS)
+
+		groupItem = self._doCreateGroupItem(groupDefinition, children)
 		if _TIMING:
 			_TIMING['GroupingStore 2d _doCreateGroupItem total'][0] += 1
 			_TIMING['GroupingStore 2d _doCreateGroupItem total'][1] += time.time()-tm
@@ -441,7 +443,7 @@ class GroupingStore(object):
 ####			for c in children_sorted: # sort here?
 ####				groupItem.appendChild(c)# = groupDefinition['children'].values()
 
-	def _doCreateGroupItem(self, groupDefinition, groupSortValue, childItems):
+	def _doCreateGroupItem(self, groupDefinition, childItems):
 		if LOGLEVELS['store._doCreateGroupItem']:
 			self._log.nag('')
 		if _TIMING:
@@ -502,7 +504,7 @@ class GroupingStore(object):
 				'value': groupText,
 				'value_display': groupText,
 				'value_edit': groupText,
-				# 'value_sort': grp['groupSortValue'],
+			    #'value_sort': grp['groupSortValue'],
 				'editable': False,
 				'font': {'bold': True},
 				'tooltip': tooltip,
@@ -524,32 +526,28 @@ class GroupingStore(object):
 
 		args = dict(rowObject = groupRowObject,
 		            groupLevel = grp['groupLevel'],
-		            groupSortValue = groupSortValue,
+		            groupSortValue = grp.groupSortValue,
 		            groupKey = grp['key'],
 		            groupDefinition = grp,
 		            caller = 'GroupingStore._doCreateGroupItem')
 		groupItem = qgrid_model.GroupItem(**args)
+		self.rows[grp['key']] = groupItem
+
 		if _TIMING:
 			_TIMING['GroupingStore 2c _doCreateGroupItem > init GroupItem'][0] += 1
 			_TIMING['GroupingStore 2c _doCreateGroupItem > init GroupItem'][1] += time.time()-tm
 
-		assert groupItem.groupDefinition == grp
-		assert groupItem.groupSortValue == groupSortValue
-		assert groupItem.groupKey == grp['key']
-		assert groupItem.rowObject == groupRowObject
-
-		#groupItem.groupKey = grp['key']
-		#groupItem.rowObject = groupRowObject
-		self.rows[grp['key']] = groupItem
-		# Make subsequent rows children of the group row
-		##parent = groupItem
 		return groupItem
 
 
 class GroupDefinition(sdict):
+	def __init__(self, **data):
+		super(GroupDefinition, self).__init__(**data)
+
 	def __repr__(self):
 		address = str(hex(id(self)).upper().replace('X', 'x'))[0:-1]
 		return "<GroupDefinition '%s' at %s>" % (self.key, address)
+
 
 class _FlatGroupList(object):
 	"""Contains all groups, including subgroups inside groups, in a single, flat hierarchy"""
@@ -620,6 +618,7 @@ class _FlatGroupList(object):
 					'groupLevel': level,
 					'hasChildGroups': hasChildGroups,
 					'value': groupValue,
+				    'groupSortValue': groupSortValue,
 					'children': {},
 					'parent': None,
 					'key': key,
