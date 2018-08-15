@@ -218,7 +218,9 @@ class QuerySet(object):
 			if 'RELATIONAL CONDITION HACK' in unicode(conditions):
 				raise qshot.FilterError('RELATIONAL CONDITION HACK')
 		"""
-		if conditions:
+		if conditions and not conditions['conditions']:
+			log.debug('Empty condition')
+		elif conditions:
 			# Look for relational filters on the top level of the condition and do those separately
 			assert 'conditions' in conditions
 			##assert 'operator' in conditions
