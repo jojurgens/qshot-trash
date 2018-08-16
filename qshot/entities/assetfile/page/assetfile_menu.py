@@ -80,7 +80,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		# ---------------------------------------------------------------------
 		self.addSeparator()
 
-		if any([qshot.USERNAME.startswith(x) for x in ('jo', 'carl', 'are', 'martin')]):
+		if (any([qshot.USERNAME.startswith(x) for x in ('jo', 'carl', 'are', 'martin')])
+		    or os.path.exists(r"C:\Program Files (x86)\Common Files\Adobe\CEP\extensions"
+		                      r"\com.qvisten.qshotphotoshop\js\main.js")):
 			self.makeAction('Create Photoshop Note (beta)',
 				            callback=self.editInPhotoshop,
 				            icon=qicons.apps.photoshop.QIcon)

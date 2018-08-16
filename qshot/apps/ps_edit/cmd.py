@@ -47,8 +47,8 @@ def create_ps_note(gallery_item, psdfile, pngfile, note_subject, note_content, p
 	print 'note_id:%s' % note.id
 
 if __name__=='__main__':
-	print 'SKROTSKALLE'
-	qshot.wing()
+	#print 'SKROTSKALLE'
+	#qshot.wing()
 	import json
 	with open(sys.argv[1]) as f:
 		data = json.load(f, encoding='utf8')

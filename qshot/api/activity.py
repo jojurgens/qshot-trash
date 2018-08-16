@@ -859,7 +859,6 @@ def main(what):
 	import qshot.sql.model as m
 	DRY_RUN = False
 	active_projects = ['qshot_test_project', 'sabeltann']
-	active_projects = ['qshot_test_project']#, 'kutoppen', 'solan3', 'sabeltann']
 	#active_projects = ['solan3']
 	CONFIG = {
 	    'task_status':         active_projects,
