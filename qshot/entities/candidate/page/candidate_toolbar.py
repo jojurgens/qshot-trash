@@ -24,6 +24,68 @@ class ToolBar(tb3.ToolBar):
 	filtersChanged = QtCore.Signal()
 
 	def add_items(self):
+		return
+		self.widgets = self.w = _Widgets()
+
+		self.w.textSearch = lineEdit2.FunkyLineEdit(self, delay=0.3)
+		self.w.textSearch.setPlaceholderText('Search...')
+		self.w.textSearch.setMinimumWidth(120)
+		self.w.textSearch.setMaximumSize(QtCore.QSize(170, 16777215))
+		self.w.textSearch.textEditedUndelayed.connect(lambda *x: self.filtersChanged.emit())
+		self.w.textSearch.textEditDone.connect(lambda *x: self.filtersChanged.emit())
+		self.mainLayout.addWidget(self.w.textSearch)
+
+		self.filterWidgets = {'search': self.w.textSearch}
+
+		#----------------------------------------------------------------------
+		# Show hidden
+		self.w.showHidden = QtGui.QCheckBox('Show Hidden')
+		self.mainLayout.addWidget(self.w.showHidden)
+		self.filterWidgets['show_hidden'] = self.w.showHidden
+		self.w.showHidden.clicked.connect(lambda *x: self.filtersChanged.emit())
+
+		#----------------------------------------------------------------------
+		# Submitted after
+		self.w.submittedCheckBox = QtGui.QCheckBox('Submitted After')
+		self.mainLayout.addWidget(self.w.submittedCheckBox)
+
+		previous_monday = h.days_in_week(offset=0)[0]
+		date = self.w.submitted = QtGui.QDateEdit(self)
+		date.setMinimumSize(QtCore.QSize(88, 0))
+		date.setMaximumSize(QtCore.QSize(88, 16777215))
+		date.setDate(QtCore.QDate(previous_monday))
+		date.setCalendarPopup(True)
+		date.setEnabled(False)
+		self.filterWidgets['submitted'] = self.w.submitted
+
+		self.w.submittedCheckBox.clicked.connect(lambda x: self.w.submitted.setEnabled(x))
+		self.w.submittedCheckBox.clicked.connect(lambda *x: self.filtersChanged.emit())
+		date.dateChanged.connect(lambda *x: self.filtersChanged.emit())
+		wrapWidgetInWidget(self, [self.w.submittedCheckBox, self.w.submitted], self.mainLayout)
+
+		#----------------------------------------------------------------------
+		# Chrome button
+		self.w.webButton = qtw.FlatHoverButt2(self, '',
+		                                     icon=qicons.apps.chrome.QIcon,
+		                                     clicked=self.launchWebPage,
+		                                     objectName='WebButton',
+		                                     tip='Load Web Form page')
+		wrapWidgetInWidget(self, [QtGui.QLabel(''), self.w.showHidden], self.mainLayout)
+		wrapWidgetInWidget(self, [QtGui.QLabel(''), self.w.webButton], self.mainLayout)
+
+		qth.createSpacer(self.mainLayout, 1, 1, True)
+
+	def launchWebPage(self):
+		os.system(r'"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" https://www.qvistenanimation.no/wp-login.php?redirect_to=https%3A%2F%2Fwww.qvistenanimation.no%2Fwp-admin%2Fadmin.php%3Fpage%3Dgf_export%26sucuriscan_lastlogin%3D1&reauth=1')
+
+	def getFilters(self):
+		import qshot.entities.candidate.form.candidate_form_scratch as scratch
+		reload(scratch)
+		return scratch.getFilters(self)
+
+class __OldToolBar(ToolBar):
+
+	def add_items(self):
 		self.widgets = self.w = _Widgets()
 		self.w.titleLabel = qtw.Label(self, value='Candidates  ',
 		                            objectname = 'candidatesLabel',
@@ -106,8 +168,6 @@ class ToolBar(tb3.ToolBar):
 		##wrapWidgetInWidget(self, [QtGui.QLabel(''), self.syncButton], self.mainLayout)
 		qth.createSpacer(self.mainLayout, 1, 1, True)
 
-	def launchWebPage(self):
-		os.system(r'"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" https://www.qvistenanimation.no/wp-login.php?redirect_to=https%3A%2F%2Fwww.qvistenanimation.no%2Fwp-admin%2Fadmin.php%3Fpage%3Dgf_export%26sucuriscan_lastlogin%3D1&reauth=1')
 
 	# Need Qshot 3 b30 for this to work
 	##def syncGoogle(self):
