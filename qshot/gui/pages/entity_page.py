@@ -287,7 +287,7 @@ class EntityPage(object):
 		self.DICT = self.__dict__
 
 		for x in ('load','megaLoadFromPage','CONTROLLER','GRID','grid'):
-			if 'qube_frames_tab' not in str(self):
+			if 'qube_frames_tab' not in str(self) and 'candidate_page' not in str(self):
 				if hasattr(self, x):
 					qshot.RAISE_HELL('class has deprecated method: %s' % x)
 

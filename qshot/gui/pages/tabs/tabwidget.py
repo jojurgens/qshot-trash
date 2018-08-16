@@ -271,7 +271,8 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		if isinstance(icon, str):
 			icon = qicons.iconFromString(icon).QIcon
 
-		if not getattr(class_, '_tabRefactor', False):
+		if not getattr(class_, '_tabRefactor', False) and qshot.DEV:
+			# Gives a visual indication that we're using an older style class
 			label = '[%s]' % label
 
 		self.addTab(lazyWidget, icon, label)

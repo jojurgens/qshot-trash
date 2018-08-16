@@ -903,6 +903,7 @@ class PageLoader(object):
 			# cannot be allowed to fail, as the entire gui will fail to load then
 			self._log.exception(err)
 			self.x_setPage('Help')
+
 			if qshot.DEV:
 				self.w.appx.raise_exception(err)
 

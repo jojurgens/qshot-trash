@@ -16,7 +16,7 @@ DATA_TABLE = os.getenv('RUNNING_UNITTEST')=='True'
 if PROPERTIES:
 	__all__.extend(['Property', 'PropertyGroup'])
 if DATA_TABLE:
-	__all__.append('ShotData')
+	__all__.append('ShotProperty')
 
 if __name__=='__main__':
 	import imp; x = os.path.dirname(__file__)
@@ -933,85 +933,6 @@ class Shot(_b.EntityBase, DeclarativeBase,
 			return (self.cut_duration / 24) / self.sec_per_day
 		return 0
 
-# =============================================================================
-if DATA_TABLE:
-
-	class ShotData(_b.EntityBase, DeclarativeBase,
-	               _b.ProjectLink_mixin):
-		__tablename__ =  cap('ShotData')
-
-		def __init__(self, shot, datatype, code, value, multi=False, **kwargs):
-			self.shot = shot
-			self.code = code
-			self.datatype = datatype
-			self.multi = multi
-			if 'project' not in kwargs:
-				kwargs['project'] = shot.project
-
-			self.value = unicode(value)
-
-			##if datatype=='str':
-			##	self.text_value = value
-			if datatype=='int':
-				self.int_value = value
-			elif datatype=='float':
-				self.float_value = value
-			elif datatype=='bool':
-				self.bool_value = value
-			elif datatype=='date':
-				self.date_value = value
-			elif datatype=='datetime':
-				self.datetime_value = value
-			##elif datatype=='pickle':
-			##	self.pickle_value = value
-			##else:
-			##	raise TypeError(datatype)
-
-		code             = sq.Column(sq.String(256),   default='')
-		datatype         = sq.Column(sq.String(16), nullable=False)
-		value            = sq.Column(sq.Unicode(9999))
-		int_value        = sq.Column(sq.Integer)
-		float_value      = sq.Column(sq.Float)
-		bool_value       = sq.Column(sq.Boolean)
-		date_value       = sq.Column(sq.DateTime)
-		datetime_value   = sq.Column(sq.DateTime)
-		#pickle_value     = sq.Column(sq.PickleType)
-
-	sqh.setup_one_to_many(Shot, ShotData, many_attr='properties')
-	"""
-	CREATE TABLE `shotdata` (
-	`id` int(11) NOT NULL AUTO_INCREMENT,
-	`created_by_str` varchar(64) DEFAULT NULL,
-	`updated_by_str` varchar(64) DEFAULT NULL,
-	`created_at` datetime DEFAULT NULL,
-	`updated_at` datetime DEFAULT NULL,
-	`retired` tinyint(1) NOT NULL,
-	`projectname` varchar(64) DEFAULT NULL,
-	`code` varchar(256) DEFAULT NULL,
-	`datatype` varchar(16) NOT NULL,
-	`value` varchar(9999) DEFAULT NULL,
-	`int_value` int(11) DEFAULT NULL,
-	`float_value` float DEFAULT NULL,
-	`bool_value` tinyint(1) DEFAULT NULL,
-	`date_value` datetime DEFAULT NULL,
-	`datetime_value` datetime DEFAULT NULL,
-	`updated_by_id` int(11) DEFAULT NULL,
-	`created_by_id` int(11) DEFAULT NULL,
-	`project_id` int(11) DEFAULT NULL,
-	`shot_id` int(11) DEFAULT NULL,
-	PRIMARY KEY (`id`),
-	KEY `ShotData.updated_by_id` (`updated_by_id`),
-	KEY `ShotData.created_by_id` (`created_by_id`),
-	KEY `fk_ShotData_project_id` (`project_id`),
-	KEY `ShotData_Shot` (`shot_id`),
-	CONSTRAINT `ShotData.created_by_id` FOREIGN KEY (`created_by_id`) REFERENCES `user` (`id`),
-	CONSTRAINT `ShotData.updated_by_id` FOREIGN KEY (`updated_by_id`) REFERENCES `user` (`id`),
-	CONSTRAINT `ShotData_Shot` FOREIGN KEY (`shot_id`) REFERENCES `shot` (`id`),
-	CONSTRAINT `fk_ShotData_project_id` FOREIGN KEY (`project_id`) REFERENCES `project` (`id`)
-  ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
-  """
-
-
 class Shotgroup(_b.EntityBase, DeclarativeBase,
                 _b.ProjectLink_mixin):
 	__tablename__ =  cap('Shotgroup')
@@ -1782,7 +1703,7 @@ class Activity(_b.EntityBase, DeclarativeBase,
 		except:
 			return value
 
-	def _set_stupid_shotdata(self, shot):
+	def _set_stupid_ShotProperty(self, shot):
 		"""Activity shot names will be refactored, so until then we use this to makle sure we fill everything"""
 		self.entity_type = 'Shot'
 		self.entity_code = shot['code']
@@ -1889,6 +1810,92 @@ class Thumbnail(_b.EntityBase, DeclarativeBase):
 
 	def add_to_session(self):
 		self.session.add(self)
+
+# =============================================================================
+if DATA_TABLE:
+
+	class _Properties(object):
+		__tablename__ =  cap('ShotProperty')
+
+		def __init__(self, shot, datatype, code, value, multi=False, **kwargs):
+			self.shot = shot
+			self.code = code
+			self.datatype = datatype
+			self.multi = multi
+			if 'project' not in kwargs:
+				kwargs['project'] = shot.project
+
+			self.value = unicode(value)
+
+			##if datatype=='str':
+			##	self.text_value = value
+			if datatype=='int':
+				self.int_value = value
+			elif datatype=='float':
+				self.float_value = value
+			elif datatype=='bool':
+				self.bool_value = value
+			elif datatype=='date':
+				self.date_value = value
+			elif datatype=='datetime':
+				self.datetime_value = value
+			##elif datatype=='pickle':
+			##	self.pickle_value = value
+			##else:
+			##	raise TypeError(datatype)
+
+		code             = sq.Column(sq.String(256),   default='')
+		datatype         = sq.Column(sq.String(16), nullable=False)
+		value            = sq.Column(sq.Unicode(9999))
+		int_value        = sq.Column(sq.Integer)
+		float_value      = sq.Column(sq.Float)
+		bool_value       = sq.Column(sq.Boolean)
+		date_value       = sq.Column(sq.DateTime)
+		datetime_value   = sq.Column(sq.DateTime)
+		#pickle_value     = sq.Column(sq.PickleType)
+
+	"""
+	CREATE TABLE `ShotProperty` (
+	`id` int(11) NOT NULL AUTO_INCREMENT,
+	`created_by_str` varchar(64) DEFAULT NULL,
+	`updated_by_str` varchar(64) DEFAULT NULL,
+	`created_at` datetime DEFAULT NULL,
+	`updated_at` datetime DEFAULT NULL,
+	`retired` tinyint(1) NOT NULL,
+	`projectname` varchar(64) DEFAULT NULL,
+	`code` varchar(256) DEFAULT NULL,
+	`datatype` varchar(16) NOT NULL,
+	`value` varchar(9999) DEFAULT NULL,
+	`int_value` int(11) DEFAULT NULL,
+	`float_value` float DEFAULT NULL,
+	`bool_value` tinyint(1) DEFAULT NULL,
+	`date_value` datetime DEFAULT NULL,
+	`datetime_value` datetime DEFAULT NULL,
+	`updated_by_id` int(11) DEFAULT NULL,
+	`created_by_id` int(11) DEFAULT NULL,
+	`project_id` int(11) DEFAULT NULL,
+	`shot_id` int(11) DEFAULT NULL,
+	PRIMARY KEY (`id`),
+	KEY `ShotProperty.updated_by_id` (`updated_by_id`),
+	KEY `ShotProperty.created_by_id` (`created_by_id`),
+	KEY `fk_ShotProperty_project_id` (`project_id`),
+	KEY `ShotProperty_Shot` (`shot_id`),
+	CONSTRAINT `ShotProperty.created_by_id` FOREIGN KEY (`created_by_id`) REFERENCES `user` (`id`),
+	CONSTRAINT `ShotProperty.updated_by_id` FOREIGN KEY (`updated_by_id`) REFERENCES `user` (`id`),
+	CONSTRAINT `ShotProperty_Shot` FOREIGN KEY (`shot_id`) REFERENCES `shot` (`id`),
+	CONSTRAINT `fk_ShotProperty_project_id` FOREIGN KEY (`project_id`) REFERENCES `project` (`id`)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+  """
+
+
+
+class ShotProperty(_Properties,
+                   _b.EntityBase,
+                   _b.DeclarativeBase,
+                   _b.ProjectLink_mixin):
+	__tablename__ =  cap('ShotProperty')
+sqh.setup_one_to_many(Shot, ShotProperty, many_attr='properties')
+
 
 # *****************************************************************************
 # *****************************************************************************

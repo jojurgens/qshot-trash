@@ -57,7 +57,10 @@ class Box2(q.QFrame):
 			self.setMaximumHeight(height)
 
 		self.buildBox()
-		self.appPrefs_boxApplyState()
+		if hasattr(self, 'appPrefs_boxApplyState'):
+			self.appPrefs_boxApplyState()
+		else:
+			self._log.warn('%s has no method named appPrefs_boxApplyState' % self)
 		self._log.nag("Box2.__init__ DONE (%s)" % objectName2018)
 
 	def buildBox(self):

@@ -6,7 +6,7 @@ import unittest
 from qshot.api import find, EntityList
 import qshot.sql.model_sqlite as m
 from  qshot.sql.helpers import print_query, execute
-from  qshot.sql.model_sqlite import Shot, ShotData, Sequence, Project
+from  qshot.sql.model_sqlite import Shot, ShotProperty, Sequence, Project
 from qshot.lib.helpers import assert_raises, run_test
 
 import _setup_testdata
@@ -22,17 +22,17 @@ SHOT3 = Shot('s3', PROJ, sequence=SEQ1)
 
 
 SHOT1.properties = [
-    ShotData(SHOT1, 'bool', 'yes_no', True),
-    ShotData(SHOT1, 'str', 'things', 'thing1', multi=True)
+    ShotProperty(SHOT1, 'bool', 'yes_no', True),
+    ShotProperty(SHOT1, 'str', 'things', 'thing1', multi=True)
 ]
 SHOT2.properties = [
-    ShotData(SHOT2, 'bool', 'yes_no', False),
-    ShotData(SHOT2, 'str', 'things', 'thing2', multi=True)
+    ShotProperty(SHOT2, 'bool', 'yes_no', False),
+    ShotProperty(SHOT2, 'str', 'things', 'thing2', multi=True)
 ]
 SHOT3.properties = [
-    ShotData(SHOT3, 'str', 'foo', 'bar'),
-    ShotData(SHOT3, 'bool', 'yes_no', False),
-    ShotData(SHOT3, 'str', 'things', 'thing2', multi=True)
+    ShotProperty(SHOT3, 'str', 'foo', 'bar'),
+    ShotProperty(SHOT3, 'bool', 'yes_no', False),
+    ShotProperty(SHOT3, 'str', 'things', 'thing2', multi=True)
 ]
 
 PROJ.add_to_session(commit=True)
@@ -45,13 +45,13 @@ isinstance(entitylist, EntityList)
 # Get the query, so that we can modify it
 api_query = entitylist._queryset.query
 
-rel_columns = [ShotData.code,
-               ShotData.id,
-               ShotData.datatype,
-               ShotData.value]
+rel_columns = [ShotProperty.code,
+               ShotProperty.id,
+               ShotProperty.datatype,
+               ShotProperty.value]
 rel_columns = [x.label('properties__'+x.name) for x in rel_columns]
 
-new_query = api_query.add_columns(*rel_columns).outerjoin(ShotData)
+new_query = api_query.add_columns(*rel_columns).outerjoin(ShotProperty)
 entitylist._queryset.query = new_query
 entitylist.print_query()
 
@@ -111,3 +111,5 @@ assert sorted(merged[SHOT3.id]['_properties']) \
 assert merged[SHOT3.id]['properties'] == {'foo': u'bar',
                                           'things': u'thing2',
                                           'yes_no': False}
+
+merged

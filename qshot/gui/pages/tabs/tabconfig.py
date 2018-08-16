@@ -70,6 +70,9 @@ class TabConfig(splitTabManager.SplitTabManager):
 					          'trf_pageType': 'Take', 'code': TABNAMES.take,
 					          'title': 'Takes', 'icon': qicons.shotgun.Shot.QIcon}])
 
+
+			if 0: # Ide navigation helper
+				from qshot.entities.render.page.render_page import RenderTab
 			TABS.append([TABNAMES.take,
 		                 {'class': 'qshot.entities.render.page.render_page.RenderTab',
 		                  'trf_pageType': 'Render', 'code': TABNAMES.render,
@@ -87,6 +90,8 @@ class TabConfig(splitTabManager.SplitTabManager):
 			#ADD_TAB(self.tabs['Task'], qicons2.shotgun.Task.getQIcon(), 'Shot Tasks')
 
 			if self._stopMotion:
+				if 0: # Ide navigation helper
+					from qshot.entities.smcuts.page.smcuts_tab import SmCutsTab
 				TABS.append([TABNAMES.smcuts,
 					         {'class': 'qshot.entities.smcuts.page.smcuts_tab.SmCutsTab',
 					          'trf_pageType': 'SmCuts', 'code': TABNAMES.smcuts,
@@ -244,12 +249,15 @@ class TabConfig(splitTabManager.SplitTabManager):
 			TABS.append(['Project Details', self._addProjectDetailsTab])
 
 		if self._pageType == 'Render':
-			def lazyLoadJobInfoPanel(*x, **xx):
+			##def lazyLoadJobInfoPanel(*x, **xx):
+			##	from qshot.entities.render.page.jobinfo_panel import JobInfoPanel
+			##	return JobInfoPanel(*x, **xx)
+			##lazyLoadJobInfoPanel._tabRefactor = True
+			if 0:
 				from qshot.entities.render.page.jobinfo_panel import JobInfoPanel
-				return JobInfoPanel(*x, **xx)
-			lazyLoadJobInfoPanel._tabRefactor = True
 			TABS.append(['jobinfo',
-				         {'class': lazyLoadJobInfoPanel,
+				         {#'class': lazyLoadJobInfoPanel,
+			              'class': 'qshot.entities.render.page.jobinfo_panel.JobInfoPanel',
 				          'trf_pageType': 'jobinfo',
 				          'code': 'render',
 				          'title': 'Job Info',
@@ -262,7 +270,11 @@ class TabConfig(splitTabManager.SplitTabManager):
 			TABS.append(['Note', self._addNoteTab])
 
 			from _qshot_bootstrap import _IS_NUKE
+
 		if self._pageType in ('Shot', 'Asset', 'Task') and not _IS_NUKE:
+			self._addInfoTab()
+
+		if self._pageType in ('Shot', 'Asset', 'Task', 'Sequence', 'Project') and not _IS_NUKE:
 			self._addInfoTab()
 
 		if pageConfig.get('side_tabs'):
