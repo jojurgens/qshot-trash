@@ -255,9 +255,6 @@ class TabConfig(splitTabManager.SplitTabManager):
 				          'title': 'Job Info',
 				          'icon': 'qicons.logos.qube_artistview'}])
 
-		if self._pageType == 'Candidate':
-			TABS.append(['Candidate', self._addCandidateTab])
-
 		if self._pageType == 'Qube':
 			TABS.append(['Kuk', self._addQubeTab])
 
@@ -306,17 +303,6 @@ class TabConfig(splitTabManager.SplitTabManager):
 		self.daddy.addLazyTab(project_details.ProjectDetails,
 	                          'Fuxk UO', 'Shickamaboing',
 	                          qicons.actions.edit_document.getQIcon())
-
-	def _addCandidateTab(self):
-		import qshot.entities.candidate.form.candidate_form as form
-		cnf =  {'class': form.Form,
-		        'trf_pageType': 'Candidate',
-		        'code': 'candidate',
-		        'name': 'Candidate',
-		        'icon': 'shotgun.User'}
-		self.tabs['bottom'].append(['Candidate', cnf])
-		#self.daddy.addLazyTab(form.Form, TABNAMES.candidate, 'Details',
-		#                      qicons.shotgun.User.getQIcon())
 
 
 

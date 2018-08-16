@@ -24,8 +24,10 @@ from qshot.api.cache import GigaCache
 _STRFTIME='%Y-%m-%d %H:%M'
 
 class Form(object):
-	def __init__(self, parent, appx, **swallow):
-		self.appx = appx
+	_tabRefactor = True
+
+	def __init__(self, parent, app, **swallow):
+		self.appx = app
 		self.widget = FormWidget(parent, self)
 		self.widget.formChanged.connect(lambda x: self.save(x))
 		self.widget.launchWebPage.connect(self.launch_webpage)

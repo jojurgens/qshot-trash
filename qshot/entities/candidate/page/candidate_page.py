@@ -7,12 +7,14 @@ import qshot.sql.helpers as sqh
 import qshot.loggers as loggers
 from qshot.qgrid2.columns import Column
 import qshot.entities.candidate.page.candidate_menu as menu
+import qshot.entities.candidate.form.candidate_form as form
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 _debug = register_logger(_LOGNAME).debug
 
 class PissPanel(QtGui.QWidget):
+
 	def __init__(self, parent, *args, **kwargs):
 		super(PissPanel, self).__init__(parent)
 
@@ -38,7 +40,13 @@ class Page(entity_page.EntityPage):
 	    'pageConfig2017': {
 	        'has_right_sidebar': True,
 	        'has_sidebar': True,
-	        'side_tabs': [('FishFuck', {'class': PissPanel,
+	        'side_tabs': [
+	            ('Form', {'class': form.Form,
+	                      'trf_pageType': 'Booooooo',
+	                      'code': 'candidate',
+	                      'name': 'Candidate',
+	                      'icon': 'shotgun.User'}),
+	            ('FishFuck', {'class': PissPanel,
 	                                    'code': 't*fishfuck',
 	                                    'name': 'Fokk YEAH!',
 	                                    'icon': qicons.actions.edit_document.QIcon,
