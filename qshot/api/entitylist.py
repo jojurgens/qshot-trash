@@ -15,6 +15,7 @@ import find as _find
 import _base
 import db as _db
 import qshot.entities.version.model as vmodel
+RELX = qshot.RELX # backwards compatibility stupidity
 
 def __mixins(): pass
 
@@ -26,12 +27,11 @@ class _TaskMixin(object):
 
 	@property
 	def tasks(self): # unittest @iwueiwu
-		#if self._debug_task_property:
-		#	raise Exception('ajsdhljhdljksadhlajksdhlakjdhlkajs')
-		if not hasattr(self, '_tasks'):
-			self._tasks = self.fetch_tasks()
-		self._debug_task_property = True # huh?
-		return self._tasks
+		key = RELX+'tasks'
+		if not hasattr(self, key):
+			setattr(self, key, self.fetch_tasks())
+		self._debug_task_property = True # huh? some unittest thing, i think
+		return getattr(self, key)
 
 	# unittest 78393
 	# todo: handle when empty shotlist, no tasks, etc
@@ -110,9 +110,10 @@ class _ShotParentMixin(object):
 
 	@property
 	def shots(self):
-		if not hasattr(self, '_shots'):
-			self._shots = self.fetch_shots()
-		return self._shots
+		key = RELX+'shots'
+		if not hasattr(self, key):
+			setattr(self, key, self.fetch_shots())
+		return getattr(self, key)
 
 	def fetch_shots(self):
 		# todo: figure out this is o2m or m2m
@@ -820,19 +821,19 @@ class TaskList(EntityList):
 
 	@property
 	def assets(self): # not implemented: self._assets not set
-		return getattr(self, '_assets', self.fetch('Asset'))
+		return getattr(self, RELX+'assets', self.fetch('Asset'))
 
 	@property
 	def sequences(self):
-		return getattr(self, '_sequences', self.fetch('Sequence'))
+		return getattr(self, RELX+'sequences', self.fetch('Sequence'))
 
 	@property
 	def shots(self):
-		return getattr(self, '_shots', self, self.fetch('Shot'))
+		return getattr(self, RELX+'shots', self, self.fetch('Shot'))
 
 	@property
 	def users(self):
-		return getattr(self, '_users', self._fetch_many_to_many('User'))
+		return getattr(self, RELX+'users', self._fetch_many_to_many('User'))
 
 
 
