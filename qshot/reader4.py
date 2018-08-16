@@ -138,7 +138,7 @@ def find_2018_w_properties(entity_type, relatives=True, **kwargs):
 			propty['value'] = propty['value']=='True'
 		elif propty['datatype'] in ('date','datetime'):
 			raise NotImplementedError('date/daatetime')
-		return proptymerged = {}
+		return proptymerged
 
 	for ent in result:
 		if ent['id'] not in merged:

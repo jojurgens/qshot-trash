@@ -21,6 +21,7 @@ _ASSET_STEPS = [
 	_(code='setdress'  , weight=1170, default=False, parent=['model'] , icon=''),
 	_(code='mattepaint', weight=1180, default=False, parent=['design'], icon='qshot.texture'),
 	_(code='assembly'  , weight=1190, default=False, parent=[]        , icon=''),
+	_(code='assfx'     , weight=1200, default=False, parent=[], icon='' ),
 ]
 STEP2017 = odict()
 for _step in _ASSET_STEPS:

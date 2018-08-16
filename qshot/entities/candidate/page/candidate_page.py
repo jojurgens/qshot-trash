@@ -43,6 +43,7 @@ class Page(entity_page.EntityPage):
 	        'side_tabs': [
 	            ('Form', {'class': form.Form,
 	                      'trf_pageType': 'Booooooo',
+	                      'trf_hello': '3disw',
 	                      'code': 'candidate',
 	                      'name': 'Candidate',
 	                      'icon': 'shotgun.User'}),

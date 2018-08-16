@@ -231,20 +231,24 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			if getattr(class_, '_tabRefactor', False):
 				tabpanels.GalleryPanel
 				tabpanels.PagePanel.__init__
-
-				tab = class_(parent = self,
-				             app             = self.app18,
-				             trf_pageType    = trf_pageType or getattr(class_, 'trf_pageType'),
-				             trf_parentPage  = self.HACK_SHIT_daddy_Page,
-				             trf_objectName  = self.objectName()+'/'+tabname,
-				             trf_initialView = kwargs.pop('trf_initialView', 'boxView'),
-				             trf_sortBy      = kwargs.pop('trf_sortBy', {}),
-				             trf_gridConfig  = kwargs.pop('trf_gridConfig', {}),
-				             trf_tabConfig   = kwargs.pop('trf_tabConfig', {}),
-				             trf_defaultGrouping = kwargs.pop('trf_defaultGrouping', {}),
-				             **kwargs)
-				if kwargs:
-					qshot.ArgumentError('Unused arguments to _buildTabCallback')
+				ARGS = {
+				    'parent':              self,
+				    'app':                 self.app18,
+				    'trf_pageType':        trf_pageType or getattr(class_, 'trf_pageType'),
+				    'trf_parentPage':      self.HACK_SHIT_daddy_Page,
+				    'trf_objectName':      self.objectName()+'/'+tabname,
+				    'trf_initialView':     kwargs.pop('trf_initialView', 'boxView'),
+				    'trf_sortBy':          kwargs.pop('trf_sortBy', {}),
+				    'trf_hello':           kwargs.pop('trf_hello', ''),
+				    'trf_gridConfig':      kwargs.pop('trf_gridConfig', {}),
+				    'trf_tabConfig':       kwargs.pop('trf_tabConfig', {}),
+				    'trf_defaultGrouping': kwargs.pop('trf_defaultGrouping', {})
+				}
+				tab = class_(**ARGS)
+				if qshot.DEV:
+					import pprint
+					ARGS['hello2'] = '2vb1'
+					tab.setToolTip(pprint.pformat(ARGS))
 			else:
 				tab = class_(self, self.app18, config_page=self.config_page, **kwargs)
 

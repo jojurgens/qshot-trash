@@ -68,7 +68,63 @@ def __task_set_thumbnail_shot_testing():
 		PRINT( 'NO THUMBNAIL %s' % api.repr_(task))
 		NO_THUMBNAILS.append(task.id)
 	PRINT( 'LEN CHANGES 2 %s' %len(CHANGES))
+	
+	
+	##	from qshot import Path
+	##	import pprint
+	##	f = Path(__file__).parent / 'task_set_thumbnail_shot.py'
+	##	f.write(pprint.pformat(CHANGES))	
+	# --------------------------------------------------------------------------
 
+	def eval_thumbstr(text):
+		if text not in (None,'','None'):
+			1
+			
+	
+def __find_dupe_tasks(app=None):
+
+	# Delete dupes
+	"""
+		# Delete dupes
+		ids = []
+		for bunch in dupes:
+			for t in bunch[1:]:
+				print t.code, t.sequence_id, t.shot_id, t.link_type, t.status, t.usernames
+				ids.append(t.id)
+		raw_input(recs = m.Task.find(m.Task.id.in_(ids)))
+		import qshot.api.retire as ret
+		for rec in recs:
+			ret.retire_task(rec)
+	"""
+	# Alternative solution:
+	"""
+	check_dupes = db.execute(("SELECT COUNT(CODE), CODE FROM  task "
+	                           "WHERE projectname='elias' AND LINK_TYPE='Shot' "
+	                           "AND shot_id IS NOT NULL "
+	                           "GROUP BY CODE"))
+	dupes = []
+	for c in check_dupes:
+		if c['COUNT(CODE)'] > 1:
+			dupes.append(str(c['CODE']))
+	shots = m.Task.find(m.Task.projectname=='elias', m.Task.code.in_(dupes))
+	if dupes:
+		pri nt '-'*50
+		pri nt 'DUPLICATE TASKS:'
+		pri nt '\n'.join(dupes)
+		rai se Exception('Found duplicate tasks')
+	else:   
+		pri nt 'No dupes'
+		#
+
+	from qshot.lib.gmail import GMail, Message
+	gmail = GMail('Qshot <qshotmail@gmail.com>','Qvisten123')
+	message = Message(to = 'jo@qvisten.no,jojurgens@gmail.com', subject = 'QSHOT ERROR: Duplicate Tasks',
+		              text = ('This is an auto generated massage from your friend Python.\n\n' 'There are duplicate tasks in the database. Please do something!\n\n'+\
+	                          '\n'.join(dupes)), sender = 'Qshot <qshotmail@gmail.com>')
+	gmail.send(message)
+	"""
+	
+	
 
 def __set_seqtask_biddays():
 	from qshot.sql.model import Task
@@ -104,8 +160,8 @@ def __set_seqtask_biddays():
 
 	#trip.set_seq_length()
 	Task.commit()
-
-
+	
+	
 def __shot_set_thumbnail_from_version(projectnames=None, commit=False, events=False):
 	qshot.sql.events.NO_EVENTS2 = not events
 	from qshot.entities.version.version import get_latest_version
@@ -149,3 +205,4 @@ def __shot_set_thumbnail_from_version(projectnames=None, commit=False, events=Fa
 			y += 1
 	_commit()
 	qshot.sql.events.NO_EVENTS2 = False
+		##	#cleanup_files() # skip this	

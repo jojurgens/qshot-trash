@@ -145,12 +145,13 @@ def add_master_version_to_shot(entities,
 		projectcache = api.cache.ProjectCache()
 		for v in versions.values():
 			# Add project
-			v['project'] = projectcache.get(v['project_id'])
+			v['project'] = projectcache.get(s['project'])
 			v['projectname'] = v['project'].code
 
 			# Add paths to the version
-			v['path_proxy'] = api.version.get_path(v, fullres=False)
-			v['path_fullres'] = api.version.get_path(v, fullres=True)
+			if 'path_root' in v:
+				v['path_proxy'] = api.version.get_path(v, fullres=False)
+				v['path_fullres'] = api.version.get_path(v, fullres=True)
 	return versions
 
 

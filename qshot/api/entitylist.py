@@ -402,7 +402,6 @@ class VersionEntity(Entity):
 
 	@property
 	def shot(self):
-		print 'VersionEntity.shot()'
 		return self._get_parent('Shot')
 
 	@property
@@ -484,7 +483,7 @@ class VersionList(EntityList):
 		ids = map(str, [x[relation_column] for x in self if x[relation_column]])
 
 		filters = kwargs.pop('filters',[])
-		filters.append([relation_column,'is',ids])
+		filters.append(['id','is',ids])
 		other_side = _find.find(link_type, filters, **kwargs)
 		return other_side
 

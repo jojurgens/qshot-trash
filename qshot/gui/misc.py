@@ -288,6 +288,7 @@ class DebugMenu(QtGui.QMenu):
 		self.DARKERSTYLE = True
 		self._actions = _DebugMenuActions(self, parent, self.appx)
 
+
 class _DebugMenuActions(object):
 	_log = register_logger(_LOGNAME+'.ConfigMenu')
 	def __init__(self, menu, parent, APPX):

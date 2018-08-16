@@ -10,6 +10,23 @@ if __name__=='__main__':
 
 
 """
+UPDATE Activity SET `group`='tripletex' WHERE CODE LIKE 'tripletex%';
+UPDATE Activity SET `group`='set_solan_main_takes' WHERE CODE LIKE 'set_solan_main_takes%';
+UPDATE Activity SET `group`='purge_version' WHERE CODE LIKE 'purged_version%';
+UPDATE Activity SET `group`='quicktime' WHERE CODE LIKE 'quicktime_%';
+UPDATE Activity SET `group`='update_sequence_tasks' WHERE CODE LIKE 'update_sequence_tasks%';
+UPDATE Activity SET `group`='update_bid_days' WHERE CODE LIKE 'update_bid_days_%';
+UPDATE Activity SET `group`='purge_version' WHERE CODE LIKE 'version_already_purged%';
+UPDATE Activity SET `text`='' WHERE `text` IS NULL;
+UPDATE Activity SET `description`='' WHERE `description` IS NULL;
+SELECT COUNT(`group`), `group` FROM Activity GROUP BY `group`
+
+
+SELECT *  FROM EventLog WHERE attribute_name='_thumbnail';
+DELETE FROM EventLog WHERE attribute_name='_metadata';
+DELETE FROM EventLog WHERE attribute_name='projectname';
+DELETE FROM EventLog WHERE attribute_name='_path_meta';
+DELETE FROM EventLog WHERE entity_type='Version' AND attribute_name IN ('size','age_difference','_filetypes');
 
 
 
@@ -52,7 +69,15 @@ if __name__=='__main__':
 ##		seq.commit()
 
 
-def _version_cleanup_seqid():
+from qshot import PRINT
+import qshot.api as api
+import qshot.sql.model as m
+from qshot.entities.version.version import get_latest_version
+import qshot.sql.model as m
+import qshot.sql.helpers as sqh
+import qshot.sql.events
+
+
 def find_entities_without_tasks(entity_type, projectname):
 	from qshot.config_tasks import get_steps3
 	steps = get_steps3(entity_type, projectname)
@@ -87,6 +112,7 @@ def version_cleanup_seqid():
 			v.sequence_id = v.shot.sequence_id
 	m.Version.commit()
 	qshot.sql.events.NO_EVENTS = False
+
 ##if __name__=='__main__':
 ##	version_cleanup_seqid()
 
@@ -244,6 +270,7 @@ def notes_cleanup2():
 
 	m.Note.commit()
 	qshot.sql.events.NO_EVENTS = False
+
 
 
 def task_cleanup_code(projectname, entity_types=None):

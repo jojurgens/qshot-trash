@@ -37,8 +37,8 @@ class TabConfig(splitTabManager.SplitTabManager):
 				        'Movie', 'Version'):
 			self.addExplorerTab(TABS)
 
-		if pageType == 'Asset':
-			self.addQload()
+		##if pageType == 'Asset':
+		##	self.addQload()
 
 		if pageType in ('Asset','Sequence','Shot'):
 			self._addLinkedAssetSeqShot()
@@ -46,8 +46,11 @@ class TabConfig(splitTabManager.SplitTabManager):
 		if pageType=='Sequence':
 			TABS.append([TABNAMES.shotsLinkedToSeq,
 			             {'class': panels.LinkedShotsTab,
-			              'trf_pageType': 'Shot', 'code': TABNAMES.shotsLinkedToSeq,
-			              'title': 'Shots', 'icon': qicons.shotgun.Shot.QIcon}])
+			              'trf_pageType': 'Shot',
+			              'code': TABNAMES.shotsLinkedToSeq,
+			              'title': 'Shots',
+			              'icon': qicons.shotgun.Shot.QIcon,
+			              'trf_hello': '54ag'}])
 
 		# Version
 		if pageType in ('Shot', 'Task', 'Take', 'Movie'):
@@ -67,16 +70,21 @@ class TabConfig(splitTabManager.SplitTabManager):
 			if self._stopMotion or self._project['code']=='knerten4': # dbconfig
 				TABS.append([TABNAMES.take,
 					         {'class': panels.LinkedTakesTab,
-					          'trf_pageType': 'Take', 'code': TABNAMES.take,
-					          'title': 'Takes', 'icon': qicons.shotgun.Shot.QIcon}])
+					          'trf_pageType': 'Take',
+				              'code': TABNAMES.take,
+					          'title': 'Takes',
+				              'icon': qicons.shotgun.Shot.QIcon,
+				              'trf_hello': '32fq2'}])
 
 
 			if 0: # Ide navigation helper
 				from qshot.entities.render.page.render_page import RenderTab
 			TABS.append([TABNAMES.take,
 		                 {'class': 'qshot.entities.render.page.render_page.RenderTab',
-		                  'trf_pageType': 'Render', 'code': TABNAMES.render,
-		                  'title': 'Render', 'icon': qicons.logos.qube_artistview.QIcon}])
+		                  'trf_pageType': 'Render',
+			              'code': TABNAMES.render,
+		                  'title': 'Render', 'icon': qicons.logos.qube_artistview.QIcon,
+			              'trf_hello': '5ha34'}])
 
 ##			if self._stopMotion:
 ##				TABS.append([TABNAMES.shotcards,
@@ -94,9 +102,11 @@ class TabConfig(splitTabManager.SplitTabManager):
 					from qshot.entities.smcuts.page.smcuts_tab import SmCutsTab
 				TABS.append([TABNAMES.smcuts,
 					         {'class': 'qshot.entities.smcuts.page.smcuts_tab.SmCutsTab',
-					          'trf_pageType': 'SmCuts', 'code': TABNAMES.smcuts,
+					          'trf_pageType': 'SmCuts',
+				              'code': TABNAMES.smcuts,
 					          'title': 'DragonFrame',
-				              'icon': qicons.shotgun.dragon_scenefolder_16.QIcon}])
+				              'icon': qicons.shotgun.dragon_scenefolder_16.QIcon,
+				              'trf_hello': '2344tr'}])
 
 
 	def addExplorerTab(self, TABS):
@@ -110,15 +120,17 @@ class TabConfig(splitTabManager.SplitTabManager):
 	                  'trf_pageType': TABNAMES.explore,
 		              'code': TABNAMES.explore,
 	                  'title': 'File Browser',
-		              'icon': ima.icon('browse_tab')}])
+		              'icon': ima.icon('browse_tab'),
+		              'trf_hello': '322ras'}])
 
-	def addQload(self):
+	def __addQload(self):
 		self.tabs['bottom'].append(['qload',
 		                            {'class': qshot.gui.pages.tabs.tabpanels.QloadTab,
 		                             'trf_pageType': 'QLoad',
 		                             'code': TABNAMES.explore,
 		                             'title': 'QLoad',
-		                             'icon': qicons.qshot.load4_grey.QIcon}])
+		                             'icon': qicons.qshot.load4_grey.QIcon,
+		                             'trf_hello': '23e2'}])
 
 
 	def _addLinkedAssetSeqShot(self):
@@ -190,21 +202,24 @@ class TabConfig(splitTabManager.SplitTabManager):
 		self.daddy.addLazyTab(class_ = panels.GalleryPanel,
 		                      trf_pageType = 'AssetFile',
 		                      tabname = TABNAMES.gallery,
-		                      label = label+'2',
+		                      label = label,
 		                      icon = 'icons.gallery_grey',
-		                      trf_tabConfig = {'link_type': self._pageType})
+		                      trf_tabConfig = {'link_type': self._pageType},
+		                      trf_hello = '20dk')
 
 	def _addLinkedVersionsTab(self):
 		self.daddy.addLazyTab(panels.LinkedVersionsTab, TABNAMES.version,
 		                      'Versions', qicons.shotgun.Version.QIcon,
-		                      trf_pageType='Version')
+		                      trf_pageType='Version',
+		                      trf_hello = '24rf2')
 
 	def _addLinkedTasksTab(self):
 		self.daddy.addLazyTab(panels.LinkedTasksTab, tabname=TABNAMES.task, trf_pageType='Task',
 		                      label = ['Tasks','Related Tasks'][self._pageType in (_GALLERY, 'Task')],
 		                      icon = 'shotgun.Task',
 		                      trf_initialView = 'initialView',
-		                      trf_sortBy='SORT_FIELD')
+		                      trf_sortBy='SORT_FIELD',
+		                      trf_hello = '24rta')
 
 	def _addLinkedTakesTab(self):
 		self.daddy.addLazyTab(panels.LinkedTakesTab, TABNAMES.take, 'Takes',
@@ -216,7 +231,8 @@ class TabConfig(splitTabManager.SplitTabManager):
 		                      trf_pageType = 'Note',
 		                      tabname = TABNAMES.notes,
 		                      label = 'Notes',
-		                      icon = 'qshot.Note')
+		                      icon = 'qshot.Note',
+		                      trf_hello = 'f3442')
 
 #One has to jump between the Workers, Running Instances and Jobs tabs all the time - as all contain important info
 
@@ -229,14 +245,16 @@ class TabConfig(splitTabManager.SplitTabManager):
 		              'trf_pageType': 'QubeFramesTab',
 		              'code': 'QubeFramesTab',
 		              'title': 'Work/Frames',
-		              'icon': 'qicons.apps.qube_grey'}])
+		              'icon': 'qicons.apps.qube_grey',
+		              'trf_hello': '5st3a'}])
 
 		tabs.append(['QubeZabbixTab',
                      {'class': qubetab.ZabbixTab,
                       'trf_pageType': 'Zabbix',
                       'code': 'Zabbix',
                       'title': 'Zabbix',
-                      'icon': 'qicons.apps.qube_grey'}])
+                      'icon': 'qicons.apps.qube_grey',
+		              'trf_hello': '4ha1a'}])
 
 
 	def _addWhateverTab(self):
@@ -261,7 +279,8 @@ class TabConfig(splitTabManager.SplitTabManager):
 				          'trf_pageType': 'jobinfo',
 				          'code': 'render',
 				          'title': 'Job Info',
-				          'icon': 'qicons.logos.qube_artistview'}])
+				          'icon': 'qicons.logos.qube_artistview',
+			              'trf_hello': '96er9'}])
 
 		if self._pageType == 'Qube':
 			TABS.append(['Kuk', self._addQubeTab])
@@ -288,7 +307,8 @@ class TabConfig(splitTabManager.SplitTabManager):
 				          'trf_pageType': 'ConfigEdit',
 				          'code': 'edit',
 				          'title': 'ConfigEdit',
-				          'icon': 'qicons.actions.edit_document'}])
+				          'icon': 'qicons.actions.edit_document',
+			              'trf_hello': '9er2'}])
 
 	def _addInfoTab(self):
 		def lazyLoadMoviePanel(*x, **xx):
@@ -299,7 +319,8 @@ class TabConfig(splitTabManager.SplitTabManager):
 	           'trf_pageType': 'Info',
 	           'code': TABNAMES.movie,
 	           'title': 'Info',
-	           'icon': 'qicons.filetypes.mov'}
+	           'icon': 'qicons.filetypes.mov',
+		       'trf_hello': '56qd'}
 		self.tabs['bottom'].append(['Info', cnf])
 
 	def _addPublishEventTab(self):
@@ -307,7 +328,8 @@ class TabConfig(splitTabManager.SplitTabManager):
 		        'trf_pageType': 'PublishEvent',
 		        'code': 'PublishEvent',
 		        'title': 'Snapshots',
-		        'icon': 'actions.save_grey'}
+		        'icon': 'actions.save_grey',
+		        'trf_hello': '6g2a'}
 		self.tabs['bottom'].append(['PublishEvent', cnf])
 
 	def _addProjectDetailsTab(self):

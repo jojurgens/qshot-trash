@@ -48,7 +48,9 @@ class ProjectFile_TabConfig(tabs.TabConfig):
 		self.addExplorerTab(self.tabs['bottom'])
 
 		tabs.append([TABNAMES.qload_eventLog,
-		             {'class': LogTab, 'trf_pageType': 'Log',
+		             {'class': LogTab,
+		              'trf_pageType': 'Log',
+		              'trf_hello': '3q2d',
 		              'code': TABNAMES.qload_eventLog,
 		              'title': 'Log', 'icon': ima.icon('database')}])
 

@@ -1889,12 +1889,12 @@ if DATA_TABLE:
 
 
 
-class ShotProperty(_Properties,
-                   _b.EntityBase,
-                   _b.DeclarativeBase,
-                   _b.ProjectLink_mixin):
-	__tablename__ =  cap('ShotProperty')
-sqh.setup_one_to_many(Shot, ShotProperty, many_attr='properties')
+	class ShotProperty(_Properties,
+		               _b.EntityBase,
+		               _b.DeclarativeBase,
+		               _b.ProjectLink_mixin):
+		__tablename__ =  cap('ShotProperty')
+	sqh.setup_one_to_many(Shot, ShotProperty, many_attr='properties')
 
 
 # *****************************************************************************

@@ -609,9 +609,9 @@ def __cleanup_files(projectname, commit=True, events=False):
 		assname = ass.code
 		if assname.endswith('_props'):
 			continue
-		if 'EXTW' in assname:
-			ass
+
 		# get template path
+		dr = assetdir('sabeltann', 'langemann', 'rig', db=False)
 		default_root = ass.ppaths().root
 		default_ref  = ass.ppaths().ref
 
@@ -978,3 +978,7 @@ def find_dupe_tasks(app=None):
 
 def _commit():
 	m.Project.commit()
+
+
+if __name__=='__main__':
+	__cleanup_files('elias')

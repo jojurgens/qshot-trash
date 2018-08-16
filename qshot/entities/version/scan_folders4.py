@@ -85,7 +85,7 @@ def CODE(projectname, step, shotname, path):
 
 	path = Path(path)
 	#version, rendername = path.parent.stem, path.stem
-	versiondir = path.split('/')[-2]
+	versiondir = path.fslash.split('/')[-2]
 
 	# projectconfig NEW LAYER NAME STYLE
 	if projectname=='knerten4' and step=='shoot': # temp knerten4 takes hack
@@ -231,7 +231,7 @@ class SearchShotFolder(object):
 			return self.renderdir
 		else:
 			if not self.path_template:
-				# Use template system to get the render output path - 
+				# Use template system to get the render output path -
 				# eg G:/hakkebakke/footage/q001.0/shots/q001.0_s004.0/output_comp/VERSION/q001.0_s004.0_comp_VERSION.%04d.jpeg
 				step = 'render' if self.step=='preview' else self.step # chea ugly hack
 				tpl = qversion.get_path_template(self.projectname,
@@ -240,10 +240,10 @@ class SearchShotFolder(object):
 			                                     step,
 			                                     projectdir=self.project.path_root)
 
-					# NEWSTRUCTURE Here we start switching over to the new system.
-					# This is gonna be a mess
-					if self.step=='vfx':
-						tpl = tpl.split('/{layer}-VERSION')[0]
+				# NEWSTRUCTURE Here we start switching over to the new system.
+				# This is gonna be a mess
+				if self.step=='vfx':
+					tpl = tpl.split('/{layer}-VERSION')[0]
 
 				if self.step=='preview':
 					# cheap hack, fix soon!
@@ -430,7 +430,7 @@ def extract_filesystem_version(imseqs, step='',
 	NOTE: We are assuming that the current folder only contains ONE version for ONE shot
 	'''
 	# TODO: Handle multiple versions per folder?
-	
+
 	if not imseqs:
 		raise ValueError('no imseqs')
 
