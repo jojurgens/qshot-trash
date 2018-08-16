@@ -540,7 +540,7 @@ def resolve_user(pattern, records=None, errors='strict'):
 	return user
 
 
-def merge_parents_children(parents, attr_on_parent, children, attr_on_child, match_on):
+def merge_parents_children(parents, attr_on_parent, children, attr_on_child, match_on, list_class=None):
 	# eg:
 	#  'attr_on_parent': '_shots',
 	#  'parents': ['<SequenceEntity 08_a-team (big_buck_bunny/469)>', '<SequenceEntity 09_tree_trunk (big_buck_bunny/470)>'],
@@ -574,9 +574,16 @@ def merge_parents_children(parents, attr_on_parent, children, attr_on_child, mat
 		# For each parent entity, find children with matching id -
 		# eg if parent is Sequence, find shots with matching sequence_id
 		parents_children = children_grouped_by_parent.get(parent['id'], [])
+
+		if list_class: # $list_class
+			# Cast the list of children to the relevant EntityList class.
+			# For eample, Asset.tasks will be a TaskList instance
+			parents_children2 = list_class()
+			parents_children = parents_children2._inject_data(parents_children)
+
 		if attr_on_parent:
 			parent.set_relationship_attr(attr_on_parent,
-			                             children_grouped_by_parent.get(parent['id'], []),
+			                             parents_children,
 			                             use_list = True) # eg Sequence.shots = ShotList
 		if attr_on_child:
 			for child in parents_children:

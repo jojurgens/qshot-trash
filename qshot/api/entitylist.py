@@ -59,8 +59,11 @@ class _TaskMixin(object):
 		                                      caller = '_TaskMixin.fetch_tasks',
 		                                      _return_locals = True)
 		if not taskresult:
-			return []
-		all_tasks = TaskList()._inject_data(taskresult['data'])
+			# FixMe: Still need to inject
+			print 'No tasks found, oh noes'
+			all_tasks = TaskList()
+		else:
+			all_tasks = TaskList()._inject_data(taskresult['data'])
 
 		if _inject_debug_data:
 			all_tasks._inject_debug_data = _inject_debug_data
@@ -77,10 +80,11 @@ class _TaskMixin(object):
 		if step or status or user:
 			print 'Warning: Merging incomplete tasklist into %s' % self.repr_object()
 		_base.merge_parents_children(parents        = entities,
-		                             attr_on_parent = 'tasks',
+		                             attr_on_parent = RELX+'tasks',
 		                             children       = all_tasks,#taskresult['data'],
 		                             attr_on_child  = enttype,
-		                             match_on       = enttype+'_id')
+		                             match_on       = enttype+'_id',
+		                             list_class     = TaskList) # $list_class
 		if print_: print '    fetch_tasks B merge: %s sec' % (round(time.time()-tm, 3))
 
 		if print_:

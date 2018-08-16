@@ -616,7 +616,12 @@ class Entity(_basebase):
 			key = key[1:]
 
 		if use_list:
-			if not value:
+			# $list_class bugfix
+			# Passing EntityList instance with no members would lead to
+			# attr being set as [], which is not what we may expect in other places
+			if isinstance(value, EntityList):
+				elist = value
+			elif not value:
 				elist = []
 			else:
 				import qshot.api as api

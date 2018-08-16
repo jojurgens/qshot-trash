@@ -53,6 +53,31 @@ if __name__=='__main__':
 
 
 def _version_cleanup_seqid():
+def find_entities_without_tasks(entity_type, projectname):
+	from qshot.config_tasks import get_steps3
+	steps = get_steps3(entity_type, projectname)
+	steps = [x.code for x in steps]
+	for crap in ('animatic','editorial'):
+		if crap in steps:
+			steps.pop(steps.index(crap))
+
+	entities = api.find(entity_type, projectname=projectname)
+	#tasks = entities.fetch_tasks()
+	entities.tasks
+	for e in entities: # e = entities[0]
+		#tasks_by_steps = dict((t.step, t) for t in e.tasks)
+		#tasks_by_steps
+		shot_task_steps = e.tasks.to_dict('step').keys()
+		for step in steps:
+			if step not in shot_task_steps:
+				print 'MISSING', e, step
+
+##if __name__=='__main__':
+##	find_entities_without_tasks('Asset','sabeltann')
+##	find_entities_without_tasks('Sequence','sabeltann')
+##	find_entities_without_tasks('Shot','sabeltann')
+
+def version_cleanup_seqid():
 	# not important
 	qshot.sql.events.NO_EVENTS = True
 	versions = m.Version.find(m.Version.sequence_id==None)
@@ -65,42 +90,33 @@ def _version_cleanup_seqid():
 ##if __name__=='__main__':
 ##	version_cleanup_seqid()
 
-def version_cleanup_name():
-	qshot.sql.events.NO_EVENTS = True
-	import qshot.sql.model as m
-	import qshot.entities.version.scan_folders4 as skank
-	#versions = m.Version.find()
-	versions = api.find('Version',
-	                    projectname='olsenbanden_2016',
-	                    columns=['id','code','name','projectname','step','shot_id'])
-	api.entitylist.version_fetch_shots(versions, columns=['id','code'])#columns=['id','code'])
-	for v in versions:
-		if v.projectname in ('pelle2','solan'):
-			continue
-		name, code = skank.CODE(v['projectname'], v['step'],
-	                            v['shot']['code'], v['path_base'])
-		if v.name != name:
-			print v.projectname, v.name,'>', name
-		v.code = code
-	m.Version.commit()
-	qshot.sql.events.NO_EVENTS = False
-if __name__=='__main__':
-	version_cleanup_name()
-
-def __rulletrappen_version_cleanup_name():
-	qshot.sql.events.NO_EVENTS = True
-	import qshot.sql.model as m
-	import qshot.entities.version.scan_folders2 as skank
-	versions = m.Version.find()
-	for v in versions:
-		if v.projectname in ('pelle2','solan'):
-			continue
-		name, code = skank.CODE(v.projectname, v['step'],
-	                            v['shot']['code'], v['path_base'])
-		v.name = name
-		v.code = code
-	m.Version.commit()
-	qshot.sql.events.NO_EVENTS = False
+##def version_cleanup_name(projectname):
+####	qshot.sql.events.NO_EVENTS = True
+##	import qshot.sql.model as m
+##	import qshot.entities.version.scan_folders4 as skank
+##	#versions = m.Version.find()
+##	versions = api.find('Version',
+##	                    projectname=projectname,
+##	                    query_name = 'q::shitboingbangBOOM',
+##	                    columns=['id','code','name','projectname','step','shot_id','path_base'])
+##	shots = versions.fetch_shots2(columns=['id','code'],
+##	                              query_name = 'q::shitboingbangBOOM')
+##	for v in versions:
+##		if v.step=='animatic':
+##			continue
+##		if v.projectname in ('pelle2','solan'):
+##			continue
+##		versiondir, code, layer = skank.CODE(v['projectname'], v['step'],
+##		                                     v['shot']['code'], v['path_base'])
+##		if v.code != code:
+##			print v.projectname, v.code,'>', code
+####		v.code = code
+####	m.Version.commit()
+####	qshot.sql.events.NO_EVENTS = False
+##if __name__=='__main__':
+##	version_cleanup_name('elias')
+##	version_cleanup_name('kutoppen')
+##	version_cleanup_name('sabeltann')
 
 
 def version_cleanup_master(projectnames=None):
