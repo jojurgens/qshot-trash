@@ -34,21 +34,13 @@ if 1:
 			filters = {}
 		filters = filters or {}
 
-		if project == 'Qvisten': # hack
-			project = 'All'
+		##if project == 'Qvisten': # hack
+		##	project = 'All'
 
 		if isinstance(project, basestring):
 			projectname = project
 		else:
 			projectname = project['code']
-
-		# CUT
-		if entity_type == 'Cut':
-			raise qshot.ArgumentError('Cut')
-
-		# PLAYLIST
-		#if entity_type == 'Playlist':
-		#	return find_playlist(filters)
 
 		# SHOT
 		if entity_type=='Shot':

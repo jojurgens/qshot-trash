@@ -221,6 +221,8 @@ def find_shots(conditions = None,
 
 	# do query
 	shotlist = api.find('Shot', **args)
+	#import reader4
+	#shotlist = reader4.find_2018_w_properties('Shot', **args)
 
 	for entity in shotlist:
 		func = entity.update_data if qshot.QGRID_ENTITY else entity.update

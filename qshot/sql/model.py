@@ -11,7 +11,7 @@ import warnings
 
 PUBLISH_TABLE = True
 PROPERTIES = False
-DATA_TABLE = False
+DATA_TABLE = os.getenv('RUNNING_UNITTEST')=='True'
 
 if PROPERTIES:
 	__all__.extend(['Property', 'PropertyGroup'])
@@ -948,9 +948,11 @@ if DATA_TABLE:
 			if 'project' not in kwargs:
 				kwargs['project'] = shot.project
 
-			if datatype=='str':
-				self.text_value = value
-			elif datatype=='int':
+			self.value = unicode(value)
+
+			##if datatype=='str':
+			##	self.text_value = value
+			if datatype=='int':
 				self.int_value = value
 			elif datatype=='float':
 				self.float_value = value
@@ -960,28 +962,54 @@ if DATA_TABLE:
 				self.date_value = value
 			elif datatype=='datetime':
 				self.datetime_value = value
-			elif datatype=='pickle':
-				self.pickle_value = value
-			else:
-				raise TypeError(datatype)
+			##elif datatype=='pickle':
+			##	self.pickle_value = value
+			##else:
+			##	raise TypeError(datatype)
 
 		code             = sq.Column(sq.String(256),   default='')
-		description      = sq.Column(sq.Unicode(2048), default=u'')
-		shotname         = sq.Column(sq.String(256),   default='')
-
-		#linktype         = sq.Column(sq.String(16), nullable=False)
 		datatype         = sq.Column(sq.String(16), nullable=False)
-		multi            = sq.Column(sq.Boolean, default=False)
-
-		text_value       = sq.Column(sq.Unicode(9999))
+		value            = sq.Column(sq.Unicode(9999))
 		int_value        = sq.Column(sq.Integer)
 		float_value      = sq.Column(sq.Float)
 		bool_value       = sq.Column(sq.Boolean)
 		date_value       = sq.Column(sq.DateTime)
 		datetime_value   = sq.Column(sq.DateTime)
-		pickle_value     = sq.Column(sq.PickleType)
+		#pickle_value     = sq.Column(sq.PickleType)
 
 	sqh.setup_one_to_many(Shot, ShotData, many_attr='properties')
+	"""
+	CREATE TABLE `shotdata` (
+	`id` int(11) NOT NULL AUTO_INCREMENT,
+	`created_by_str` varchar(64) DEFAULT NULL,
+	`updated_by_str` varchar(64) DEFAULT NULL,
+	`created_at` datetime DEFAULT NULL,
+	`updated_at` datetime DEFAULT NULL,
+	`retired` tinyint(1) NOT NULL,
+	`projectname` varchar(64) DEFAULT NULL,
+	`code` varchar(256) DEFAULT NULL,
+	`datatype` varchar(16) NOT NULL,
+	`value` varchar(9999) DEFAULT NULL,
+	`int_value` int(11) DEFAULT NULL,
+	`float_value` float DEFAULT NULL,
+	`bool_value` tinyint(1) DEFAULT NULL,
+	`date_value` datetime DEFAULT NULL,
+	`datetime_value` datetime DEFAULT NULL,
+	`updated_by_id` int(11) DEFAULT NULL,
+	`created_by_id` int(11) DEFAULT NULL,
+	`project_id` int(11) DEFAULT NULL,
+	`shot_id` int(11) DEFAULT NULL,
+	PRIMARY KEY (`id`),
+	KEY `ShotData.updated_by_id` (`updated_by_id`),
+	KEY `ShotData.created_by_id` (`created_by_id`),
+	KEY `fk_ShotData_project_id` (`project_id`),
+	KEY `ShotData_Shot` (`shot_id`),
+	CONSTRAINT `ShotData.created_by_id` FOREIGN KEY (`created_by_id`) REFERENCES `user` (`id`),
+	CONSTRAINT `ShotData.updated_by_id` FOREIGN KEY (`updated_by_id`) REFERENCES `user` (`id`),
+	CONSTRAINT `ShotData_Shot` FOREIGN KEY (`shot_id`) REFERENCES `shot` (`id`),
+	CONSTRAINT `fk_ShotData_project_id` FOREIGN KEY (`project_id`) REFERENCES `project` (`id`)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+  """
 
 
 class Shotgroup(_b.EntityBase, DeclarativeBase,

@@ -75,6 +75,8 @@ def init(database  = _dbconfig.database,
 		# todo: check if table exists
 		tm = time.time()
 		import base
+		import model
+		#import qshot.entities.version.model
 		base.DeclarativeBase.metadata.create_all(engine)
 		##print 'DeclarativeBase.metadata.create_all(engine)', time.time()-tm
 
@@ -83,7 +85,7 @@ def init(database  = _dbconfig.database,
 	session = sessionmaker()
 	session._ENGINE = engine
 
-	if event_logging:
+	if event_logging and not create:
 		##sqlalchemy.event.listen(mapper, 'before_insert', before_insert)
 		import qshot.sql.events as events
 		events._install_event(session, 'after_commit', events.after_commit)
@@ -127,12 +129,12 @@ def _make_things_fail():
 	shot.add_to_session()
 	shot.commit(auto_reconnect=False)
 
-if os.getenv('QSHOT_SQLITE', False):
+
+if __name__=='__main__':
+	init(create=True, echo=False)
+elif os.getenv('QSHOT_SQLITE', False):
 	SESSION = init(database='sqlite', create=True, echo=False)
 elif not qshot.sql.FLASK_SQA_HACK:
-	if __name__=='__main__':
-		init(create=True, echo=False)
-	else:
 		# The main session
 		SESSION = init()
 		if qshot.database_config.sqlite:

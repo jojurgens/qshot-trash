@@ -13,7 +13,7 @@ from qshot.api.cache import ProjectCache
 def find_2018(entity_type, relatives=False, defer=None, return_query=False,
               execute=False, *args, **kwargs):
 	# Use api.find to compile the query, but without executing it
-	entitylist = api.find('Assetfile', *args, **kwargs)
+	entitylist = api.find(entity_type, *args, **kwargs)
 
 	# Get the query, so that we can modify it
 	query = entitylist._queryset.query
@@ -107,6 +107,58 @@ def find_gallery(**filters):
 	                   relatives = ['shot', 'asset', 'sequence', 'task'],
 	                  **filters)
 	return result
+
+def find_2018_w_properties(entity_type, relatives=True, **kwargs):
+	# Use api.find to compile the query, but without executing it
+	entitylist = api.find(entity_type, *args, **kwargs)
+
+	# Get the query, so that we can modify it
+	query = entitylist._queryset.query
+
+	if not relatives:
+		return entitylist
+
+	proptable = m.ShotData
+	rel_columns = [proptable.code,
+	               proptable.id,
+	               proptable.datatype,
+	               proptable.value]
+	rel_columns = [x.label('properties__'+x.name) for x in rel_columns]
+
+	new_query = query.add_columns(*rel_columns).outerjoin(proptable)
+	entitylist._queryset.query = new_query
+	result = entitylist.execute_raw()
+
+	def map_value(propty):
+		if propty['datatype']=='int':
+			propty['value'] = int(propty['value'])
+		elif propty['datatype']=='float':
+			propty['value'] = float(propty['value'])
+		elif propty['datatype']=='bool':
+			propty['value'] = propty['value']=='True'
+		elif propty['datatype'] in ('date','datetime'):
+			raise NotImplementedError('date/daatetime')
+		return proptymerged = {}
+
+	for ent in result:
+		if ent['id'] not in merged:
+			merged[ent['id']] = ent
+
+		entry = merged[ent['id']]
+		entry.setdefault('_properties', [])
+		entry.setdefault('properties', {})
+
+		propty = {}
+		for rel_attr in rel_columns:
+			main_attr, child_attr = rel_attr.name.split('__')
+			propty[child_attr] = ent.pop(rel_attr.name)
+
+		propty = map_value(propty)
+		entry['_properties'].append(propty)
+		entry['properties'][str(propty['code'])] = propty['value']
+
+	return result
+
 
 # .............................................................................
 
