@@ -114,6 +114,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		        'text':               QtGui.QColor(20,20,20),
 		        #'overdueTextColor':   QtGui.QColor(250,70,70),
 		        'daysRemainingPen':   QtGui.QPen(QtGui.QColor(50,50,50)),
+		        'errorPen':           QtGui.QPen(QtGui.QColor('red')),
 		        'overduePen':         QtGui.QPen(QtGui.QColor(255,80,80)),
 				'overdueFinalPen':    QtGui.QPen(QtGui.QColor(220,50,50)),
 		        'darkGreenPen':       QtGui.QPen(QtGui.QColor('darkgreen')),
@@ -123,6 +124,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		        'text':               QtGui.QColor(220,220,220),
 		        'overdueTextColor':   QtGui.QColor(250,70,70),
 		        'daysRemainingPen':   QtGui.QPen(QtGui.QColor(180,180,180)),
+		        'errorPen':           QtGui.QPen(QtGui.QColor('yellow')),
 		        'overduePen':         QtGui.QPen(QtGui.QColor(250,70,70)),
 				'overdueFinalPen':    QtGui.QPen(QtGui.QColor(200,100,100)),
 		        'darkGreenPen':       QtGui.QPen(QtGui.QColor('darkgreen'))
@@ -388,18 +390,22 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			if task[k] is None:
 				task[k] = 0
 
+		WHERE = 0 # debug
 		if not qshot._SYLVIAS_HACK:
 			BID, ADJUST, WORKED = task['bid_days'], task['days_adjust'], task['worked']
 			REMAIN = task['remaining']
+			WHERE = 1
 		else:
 			if qshot._REAL_BID:
 				BID, ADJUST, WORKED = task['bid_days'], task['days_adjust'], task['worked']
 				REMAIN = task['remaining']
+				WHERE = 2
 			else:
 				BID, ADJUST, WORKED = (task['bid2'] or task['bid_days'],
 					                   task['days_adjust'] or 0,
 					                   task['worked'] or 0)
 				REMAIN = BID + ADJUST - WORKED
+				WHERE = 3
 		#if BID + ADJUST != REMAIN:
 		#	print task['code'], 'remain', REMAIN, BID + ADJUST
 
@@ -434,13 +440,18 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			else:
 				WORKED = 0
 
+			REMAIN_ERROR = False
 			if BID and WORKED:
 				result = BID + ADJUST - WORKED # oops
-				assert round(result, 3) == round(REMAIN, 3)
-				if result > 0:
-					bid_text += '\nResult: +{0:.1f}'.format(result)
+				if round(result, 3) != round(REMAIN, 3):
+					REMAIN_ERROR = True
+					print 'REMAIN ERROR: %s -  %s/%s' % (task['code'], round(result, 3), round(REMAIN, 3))
+					bid_text = 'ERROR: %s/%s' % (round(result, 3), round(REMAIN, 3))
 				else:
-					bid_text += '\nResult: {0:.1f}'.format(result)
+					if result > 0:
+						bid_text += '\nResult: +{0:.1f}'.format(result)
+					else:
+						bid_text += '\nResult: {0:.1f}'.format(result)
 
 			# 2.7 merge
 			"""
@@ -451,7 +462,9 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 					self._overdueFinalPen = QtGui.QPen(QtGui.QColor(200,100,100))
 					pen = self._overdueFinalPen
 			"""
-			if REMAIN < 0:
+			if REMAIN_ERROR:
+				pen =  TEXTCOLORS['errorPen']
+			elif REMAIN < 0:
 				if task['status'] in ('apr','wish','fin'):
 					pen = TEXTCOLORS['overdueFinalPen']
 				else:

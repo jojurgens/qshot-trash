@@ -43,12 +43,13 @@ def main():
 	PROJECTNAME = what[1].split(',') if len(what)>1 else ['sabeltann']
 
 	# this is too buggy
-	##qshot.LoggedInUser.set_user('qclean(%s)' % what[0])
+	qshot.LoggedInUser.set_user('qclean(%s)' % what[0])
 
 	APP = maint.MaintenanceApp(projectnames=PROJECTNAME)
 	def replace_sessions():
 		if what==['all']:
 			sqh.replace_sessions(print_=False)
+			qshot.LoggedInUser.set_user('qclean(%s)' % what[0])
 
 	if what!=['all']:
 		now = dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S')

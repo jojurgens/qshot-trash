@@ -171,6 +171,10 @@ def replace_sessions(caller='', print_=True, exception=None):
 		print 'New session: %s - %s, %s' % (round(time.time()-tm, 3),
 	                                        session.SESSION, session.EVENTLOG_SESSION)
 
+	# Remove saved user from LoggedInUser, since it belongs to an expired session?
+	qshot.LoggedInUser.clear()
+
+
 	return session.SESSION
 
 

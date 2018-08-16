@@ -236,7 +236,8 @@ Svein.Otto Svein.Otto.Vesteng
 				cls._USER = users[0]
 			else:
 				cls._USER = User.find_one(User.shortname=='Unknown User',
-				                          precommit=False)
+			                              precommit=False)
+
 		return cls._USER
 	_get_user=classmethod(_get_user)
 
@@ -282,6 +283,10 @@ Svein.Otto Svein.Otto.Vesteng
 		cls.user = user
 		cls.id = user.id
 		cls.signature =cls._get_signature()
+
+	@classmethod
+	def clear(cls):
+		cls._USER = None
 
 
 # ------------------------------------------------------------------------------
