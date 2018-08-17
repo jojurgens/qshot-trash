@@ -26,7 +26,7 @@ def batch_update(entity_type,
 		result = _update_raw(entity_type, changes)
 
 	if activity:
-		import qshot.api.activity as api_activity
+		import qshot.apps.activity.batch_update as api_activity
 		if isinstance(activity, (list, tuple)):
 			api_activity.create_batch_update_activity(changes, result, *activity)
 		else:

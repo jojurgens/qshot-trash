@@ -6,7 +6,6 @@ from qshot.api.retire import *
 import qshot.sql.model as model
 import qshot.sql.model as m
 
-import qshot.api.activity
 import qshot.api.asset as asset
 import qshot.api.cache as cache
 import qshot.api.config as config
