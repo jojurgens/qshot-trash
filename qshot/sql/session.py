@@ -134,7 +134,7 @@ if __name__=='__main__':
 	init(create=True, echo=False)
 elif os.getenv('QSHOT_SQLITE', False):
 	SESSION = init(database='sqlite', create=True, echo=False)
-elif not qshot.sql.FLASK_SQA_HACK:
+elif not qshot.sql.FLASK_SQA_HACK and not os.getenv('CREATING_DB', None):
 		# The main session
 		SESSION = init()
 		if qshot.database_config.sqlite:
