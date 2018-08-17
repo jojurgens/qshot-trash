@@ -290,15 +290,18 @@ class TabConfig(splitTabManager.SplitTabManager):
 
 			from _qshot_bootstrap import _IS_NUKE
 
-		if self._pageType in ('Shot', 'Asset', 'Task') and not _IS_NUKE:
+		if self._pageType in ('Shot', 'Asset') and not _IS_NUKE:
 			self._addInfoTab()
 
-		if self._pageType in ('Shot', 'Asset', 'Task', 'Sequence', 'Project') and not _IS_NUKE:
-			self._addInfoTab()
-
-		if pageConfig.get('side_tabs'):
-			for name, tabCallable in pageConfig['side_tabs']:
-				TABS.append([name, tabCallable])
+		if (qshot.config.debug2.data_tables
+		    and self._pageType in ('Shot', 'Asset', 'Sequence')):
+			TABS.append(['Vagina',
+				        {'class': 'qshot.gui.widgets.data_panel.DataPanel',
+			             'trf_pageType': 'Property',
+			             'code': 'DataPanel',
+			             'title': 'Properties',
+			             'icon': 'qicons.filetypes.mov',
+			             'trf_hello': '5d85w2'}])
 
 		if self._pageType == 'Config':
 			import qshot.entities.config.page.config_page as page

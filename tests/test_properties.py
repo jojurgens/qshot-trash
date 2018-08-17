@@ -6,7 +6,7 @@ import unittest
 from qshot.api import find, EntityList
 import qshot.sql.model_sqlite as m
 from  qshot.sql.helpers import print_query, execute
-from  qshot.sql.model_sqlite import Shot, ShotProperty, Sequence, Project
+from  qshot.sql.model_sqlite import Shot, Property, Sequence, Project
 from qshot.lib.helpers import assert_raises, run_test
 
 import _setup_testdata
@@ -22,17 +22,17 @@ SHOT3 = Shot('s3', PROJ, sequence=SEQ1)
 
 
 SHOT1.properties = [
-    ShotProperty(SHOT1, 'bool', 'yes_no', True),
-    ShotProperty(SHOT1, 'str', 'things', 'thing1', multi=True)
+    Property(SHOT1, 'bool', 'yes_no', True),
+    Property(SHOT1, 'str', 'things', 'thing1', multi=True)
 ]
 SHOT2.properties = [
-    ShotProperty(SHOT2, 'bool', 'yes_no', False),
-    ShotProperty(SHOT2, 'str', 'things', 'thing2', multi=True)
+    Property(SHOT2, 'bool', 'yes_no', False),
+    Property(SHOT2, 'str', 'things', 'thing2', multi=True)
 ]
 SHOT3.properties = [
-    ShotProperty(SHOT3, 'str', 'foo', 'bar'),
-    ShotProperty(SHOT3, 'bool', 'yes_no', False),
-    ShotProperty(SHOT3, 'str', 'things', 'thing2', multi=True)
+    Property(SHOT3, 'str', 'foo', 'bar'),
+    Property(SHOT3, 'bool', 'yes_no', False),
+    Property(SHOT3, 'str', 'things', 'thing2', multi=True)
 ]
 
 PROJ.add_to_session(commit=True)
@@ -45,13 +45,13 @@ isinstance(entitylist, EntityList)
 # Get the query, so that we can modify it
 api_query = entitylist._queryset.query
 
-rel_columns = [ShotProperty.code,
-               ShotProperty.id,
-               ShotProperty.datatype,
-               ShotProperty.value]
+rel_columns = [Property.code,
+               Property.id,
+               Property.datatype,
+               Property.value]
 rel_columns = [x.label('properties__'+x.name) for x in rel_columns]
 
-new_query = api_query.add_columns(*rel_columns).outerjoin(ShotProperty)
+new_query = api_query.add_columns(*rel_columns).outerjoin(Property)
 entitylist._queryset.query = new_query
 entitylist.print_query()
 

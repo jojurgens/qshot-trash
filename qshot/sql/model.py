@@ -9,9 +9,10 @@ import os, time, sys
 import datetime as dt
 import warnings
 
+import qshot
 PUBLISH_TABLE = True
 PROPERTIES = False
-DATA_TABLE = os.getenv('RUNNING_UNITTEST')=='True'
+DATA_TABLE = qshot.config.debug2.data_tables
 
 if PROPERTIES:
 	__all__.extend(['Property', 'PropertyGroup'])
@@ -651,35 +652,36 @@ class Shot(_b.EntityBase, DeclarativeBase,
 	sm_moco            = sq.Column(sq.Unicode(200), default=u'', info={'name': 'Moco'})
 	sm_vfx             = sq.Column(sq.Unicode(1000), default=u'', info={'name': 'Vfx notes'})
 	sm_mattepaint      = sq.Column(sq.Unicode(256),  default=u'')
-	##sm_custom_light    = sq.Column(sq.Unicode(128),  default=u'')
-	##sm_shoot_comment   = _DEFERRED(sq.Column(sq.Unicode(32), default=u''))
+	if DATA_TABLE:
+		sm_custom_light    = sq.Column(sq.Unicode(128),  default=u'')
+		sm_shoot_comment   = _DEFERRED(sq.Column(sq.Unicode(32), default=u''))
 
-	##vfx_chromakey      = sq.Column(sq.Boolean, default=False)
-	##vfx_mattepainting  = sq.Column(sq.Boolean, default=False)
-	##vfx_backdrop       = sq.Column(sq.Boolean, default=False)
-	##vfx_setextension   = sq.Column(sq.Boolean, default=False)
-	##vfx_rigremoval     = sq.Column(sq.Boolean, default=False)
-	##vfx_cg             = sq.Column(sq.Boolean, default=False)
-	##vfx_tracking       = sq.Column(sq.Boolean, default=False)
-	##vfx_roto           = sq.Column(sq.Boolean, default=False)
-	##vfx_prep           = sq.Column(sq.Boolean, default=False)
-	##vfx_comp           = sq.Column(sq.Boolean, default=False)
-	##vfx_deflicker      = sq.Column(sq.Boolean, default=False)
-	##vfx_5k             = sq.Column(sq.Boolean, default=False)
+		vfx_chromakey      = sq.Column(sq.Boolean, default=False)
+		vfx_mattepainting  = sq.Column(sq.Boolean, default=False)
+		vfx_backdrop       = sq.Column(sq.Boolean, default=False)
+		vfx_setextension   = sq.Column(sq.Boolean, default=False)
+		vfx_rigremoval     = sq.Column(sq.Boolean, default=False)
+		vfx_cg             = sq.Column(sq.Boolean, default=False)
+		vfx_tracking       = sq.Column(sq.Boolean, default=False)
+		vfx_roto           = sq.Column(sq.Boolean, default=False)
+		vfx_prep           = sq.Column(sq.Boolean, default=False)
+		vfx_comp           = sq.Column(sq.Boolean, default=False)
+		vfx_deflicker      = sq.Column(sq.Boolean, default=False)
+		vfx_5k             = sq.Column(sq.Boolean, default=False)
 
-	##sched_setup_time   = sq.Column(sq.Float,  default=0.0, info={'name': 'Scheduled setup time'})
-	##sched_light_time   = sq.Column(sq.Float,  default=0.0, info={'name': 'Scheduled lighting time'})
-	##sched_unit         = sq.Column(sq.Integer,  info={'name': 'Scheduled unit'})
-	##sched_date         = sq.Column(sq.DateTime, info={'name': 'Scheduled date'})
-	##sched_anim         = sq.Column(sq.String(32), default='', info={'name': 'Scheduled anmator'})
-	##sched_dop          = sq.Column(sq.String(32), default='', info={'name': 'Scheduled cinematographer'})
-	##shoot_started      = sq.Column(sq.DateTime)
-	##shoot_finished     = sq.Column(sq.DateTime)
-	##shoot_week         = sq.Column(sq.Integer)
-	##comp_week          = _DEFERRED(sq.Column(sq.Integer))
-	##audio_created      = _DEFERRED(sq.Column(sq.Date))
-	##xsheet_created     = _DEFERRED(sq.Column(sq.Date))
-	##xsheet_audio_offset= _DEFERRED(sq.Column(sq.Integer))
+		sched_setup_time   = sq.Column(sq.Float,  default=0.0, info={'name': 'Scheduled setup time'})
+		sched_light_time   = sq.Column(sq.Float,  default=0.0, info={'name': 'Scheduled lighting time'})
+		sched_unit         = sq.Column(sq.Integer,  info={'name': 'Scheduled unit'})
+		sched_date         = sq.Column(sq.DateTime, info={'name': 'Scheduled date'})
+		sched_anim         = sq.Column(sq.String(32), default='', info={'name': 'Scheduled anmator'})
+		sched_dop          = sq.Column(sq.String(32), default='', info={'name': 'Scheduled cinematographer'})
+		shoot_started      = sq.Column(sq.DateTime)
+		shoot_finished     = sq.Column(sq.DateTime)
+		shoot_week         = sq.Column(sq.Integer)
+		comp_week          = _DEFERRED(sq.Column(sq.Integer))
+		audio_created      = _DEFERRED(sq.Column(sq.Date))
+		xsheet_created     = _DEFERRED(sq.Column(sq.Date))
+		xsheet_audio_offset= _DEFERRED(sq.Column(sq.Integer))
 
 	##renderjobs = sq.orm.relationship(low('RenderJob'), back_populates='shot', lazy='select',
 	##                                 primaryjoin=low('Shot.id==RenderJob.id'))
@@ -1716,37 +1718,6 @@ class Activity(_b.EntityBase, DeclarativeBase,
 
 # =============================================================================
 
-if PROPERTIES:
-	class PropertyGroup(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
-		__tablename__ =  'PropertyGroup'
-
-		code             = sq.Column(sq.String(256),  nullable=False)
-		name             = sq.Column(sq.String(256),  nullable=False)
-		entity_type      = sq.Column(sq.String(16),   nullable=False)
-		description      = sq.Column(sq.Unicode(2048), default=u'')
-
-	class Property(_b.EntityBase, DeclarativeBase):
-		__tablename__ =  'Property'
-
-		def __init__(self, code, group, datatype=None, description=''):
-			kwargs = locals().copy(); del kwargs['self']
-			kwargs['name'] = code
-			kwargs['code'] = '%s/%s' % (group.code, code)
-			kwargs['groupname'] = group.code
-			super(Property, self).__init__(**kwargs)
-
-		code             = sq.Column(sq.String(256),   default='')
-		name             = sq.Column(sq.String(256),   default='')
-		datatype         = sq.Column(sq.String(16),    default=u'')
-		description      = sq.Column(sq.Unicode(2048), default=u'')
-		groupname        = sq.Column(sq.String(256),   default='')
-
-	sqh.setup_one_to_many(PropertyGroup, Property, one_attr='group')
-	##sqh.setup_one_to_many(Property, Shot)
-	##sqh.setup_one_to_many(Property, Asset)
-
-# =============================================================================
-
 class Thumbnail(_b.EntityBase, DeclarativeBase):
 	__tablename__ = 'Thumbnail'
 	entity_type          = sq.Column(sq.String(16), default='')
@@ -1814,45 +1785,60 @@ class Thumbnail(_b.EntityBase, DeclarativeBase):
 # =============================================================================
 if DATA_TABLE:
 
-	class _Properties(object):
-		__tablename__ =  cap('ShotProperty')
+		__tablename__ =  'PropertySchema'
 
-		def __init__(self, shot, datatype, code, value, multi=False, **kwargs):
-			self.shot = shot
-			self.code = code
-			self.datatype = datatype
-			self.multi = multi
-			if 'project' not in kwargs:
-				kwargs['project'] = shot.project
+		code         = sq.Column(sq.String(256),  nullable=False)
+		name         = sq.Column(sq.String(256),  nullable=False)
+		entity_type  = sq.Column(sq.String(16),   nullable=False)
+		datatype     = sq.Column(sq.String(16),   nullable=False)
+		description  = sq.Column(sq.Unicode(2048), default=u'')
+
+
+	class Property(DeclarativeBase, _b.EntityBase, _b.ProjectLink_mixin):
+		__tablename__ =  'Property'
+
+		def __init__(self, entity, schema, value):
+			self.shot = entity
+			self.code = schema.code
+			self.datatype = schema.datatype
+			self.project = entity.project
+			self.schema = schema
+			#self.multi = multi
+			#if 'project' not in kwargs:
+			#	kwargs['project'] = shot.project
 
 			self.value = unicode(value)
 
 			##if datatype=='str':
 			##	self.text_value = value
-			if datatype=='int':
+			if self.datatype=='int':
 				self.int_value = value
-			elif datatype=='float':
+			elif self.datatype=='float':
 				self.float_value = value
-			elif datatype=='bool':
+			elif self.datatype=='bool':
 				self.bool_value = value
-			elif datatype=='date':
+			elif self.datatype=='date':
 				self.date_value = value
-			elif datatype=='datetime':
+			elif self.datatype=='datetime':
 				self.datetime_value = value
 			##elif datatype=='pickle':
 			##	self.pickle_value = value
 			##else:
 			##	raise TypeError(datatype)
 
-		code             = sq.Column(sq.String(256),   default='')
+		#id               = sq.Column(sq.Integer, primary_key=True)
+		#code             = sq.Column(sq.String(256), default='')
+		name             = sq.Column(sq.String(256), default='')
 		datatype         = sq.Column(sq.String(16), nullable=False)
 		value            = sq.Column(sq.Unicode(9999))
 		int_value        = sq.Column(sq.Integer)
 		float_value      = sq.Column(sq.Float)
 		bool_value       = sq.Column(sq.Boolean)
-		date_value       = sq.Column(sq.DateTime)
+		date_value       = sq.Column(sq.Date)
 		datetime_value   = sq.Column(sq.DateTime)
 		#pickle_value     = sq.Column(sq.PickleType)
+
+	sqh.setup_one_to_many(PropertySchema, Property, one_attr='schema')
 
 	"""
 	CREATE TABLE `ShotProperty` (
@@ -1862,7 +1848,7 @@ if DATA_TABLE:
 	`created_at` datetime DEFAULT NULL,
 	`updated_at` datetime DEFAULT NULL,
 	`retired` tinyint(1) NOT NULL,
-	`projectname` varchar(64) DEFAULT NULL,
+	`projectname` varchar  (64) DEFAULT NULL,
 	`code` varchar(256) DEFAULT NULL,
 	`datatype` varchar(16) NOT NULL,
 	`value` varchar(9999) DEFAULT NULL,
@@ -1887,14 +1873,35 @@ if DATA_TABLE:
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
   """
 
+##	class Property(_b.EntityBase, DeclarativeBase):
+##		__tablename__ =  'Property'
+##
+##		def __init__(self, code, group, datatype=None, description=''):
+##			kwargs = locals().copy(); del kwargs['self']
+##			kwargs['name'] = code
+##			kwargs['code'] = '%s/%s' % (group.code, code)
+##			kwargs['groupname'] = group.code
+##			super(Property, self).__init__(**kwargs)
+##
+##		code             = sq.Column(sq.String(256),   default='')
+##		name             = sq.Column(sq.String(256),   default='')
+##		datatype         = sq.Column(sq.String(16),    default=u'')
+##		description      = sq.Column(sq.Unicode(2048), default=u'')
+##		groupname        = sq.Column(sq.String(256),   default='')
+##
+##	sqh.setup_one_to_many(PropertyGroup, Property, one_attr='group')
+##	##sqh.setup_one_to_many(Property, Shot)
+##	##sqh.setup_one_to_many(Property, Asset)
+
+# =============================================================================
 
 
-	class ShotProperty(_Properties,
-		               _b.EntityBase,
-		               _b.DeclarativeBase,
-		               _b.ProjectLink_mixin):
-		__tablename__ =  cap('ShotProperty')
-	sqh.setup_one_to_many(Shot, ShotProperty, many_attr='properties')
+##	class ShotProperty(_Properties,
+##		               _b.EntityBase,
+##		               _b.DeclarativeBase,
+##		               _b.ProjectLink_mixin):
+##		__tablename__ =  cap('ShotProperty')
+##	sqh.setup_one_to_many(Shot, ShotProperty, many_attr='properties')
 
 
 # *****************************************************************************

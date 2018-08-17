@@ -38,12 +38,13 @@ copy_paste = alpha
 copy_paste_hotkeys = alpha
 text_search_delay = None
 omnibar_shotsearch = False
+data_tables = True
 
 # debug helpers
-show_menu_labels = beta
+##show_menu_labels = beta
 
 # things that havent been tested properly yet
-rv_fullscreen = False
+##rv_fullscreen = False
 
 # QGrid
 modelTest = False
