@@ -1784,6 +1784,7 @@ class Thumbnail(_b.EntityBase, DeclarativeBase):
 
 # =============================================================================
 if DATA_TABLE:
+	class PropertySchema(DeclarativeBase, _b.EntityBase, _b.ProjectLink_mixin):
 
 		__tablename__ =  'PropertySchema'
 

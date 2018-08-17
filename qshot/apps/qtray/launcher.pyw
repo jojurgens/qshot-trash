@@ -27,7 +27,7 @@ import qshot.apps.qtray.launcher_config as cnf
 
 _QS3_USERS = ('frode','raymond','jo','martin','carl','alexander',
               'arnfinn','alvaro','randi','are','vibeke',
-              'fredrik','sylvia','david','william')
+              'fredrik','sylvia','david','will','mads')
 if (socket.gethostname().lower() in ('stasjon68','hallofframe')
     or any([qshot.USERNAME.startswith(x) for x in _QS3_USERS])):
 	import qshot.apps.qtray.ui.launcher2_ui as ui

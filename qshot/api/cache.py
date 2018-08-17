@@ -301,7 +301,7 @@ class ProjectCache(object):
 		"""Returns main data for projects projects with status *active*"""
 		if not cls.active_projects or refresh:
 			query = ('SELECT %s FROM Project'
-			         ' WHERE (status="active" AND retired=0) OR id IN (1001, 1000, 1180)'
+			         ' WHERE (status="active" AND retired=0) OR id IN (1001, 1000, 1180, 999)'
 			         ' ORDER BY name')% ', '.join(cls._columnsxxxxxxxxx)
 			result = _execute('Project',  query,
 			                  query_name = 'q::ProjectCache.get_active_projects')

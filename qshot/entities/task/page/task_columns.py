@@ -418,6 +418,58 @@ class FunkyDelegate(dlg.BaseDelegate):
 	def paintText2019(self, painter, option, index, colConfigX, rowDataX, cellDataX,
 	                  fontColor, marginLeft=0, marginRight=0,
 	                  horizontalAlign=None, verticalAlign=Qt.AlignTop):
-		#reload(qshot.scratch)
-		qshot.scratch.sylviasNumbers(self, painter, option, index,
-		                             colConfigX, rowDataX, cellDataX, fontColor)
+		rect = option.rect
+		height = rect.height()
+		painter.save()
+		try:
+			painter.setPen(fontColor.toRgb()) # cache this! # fontColor.toRgb().red(),fontColor.toRgb().green(),fontColor.toRgb().blue()
+		except:
+			painter.setPen(fontColor)
+
+		vertical_align = Qt.AlignTop
+		horizontal_align = Qt.AlignRight
+		col = self.columnSingle.code
+
+		if col=='bid_days':
+			if not qshot._SYLVIAS_HACK or qshot._REAL_BID:
+				value = rowDataX['bid_days']
+			else:
+				bid1, bid2 = rowDataX['bid_days'], rowDataX['bid2']
+				value = (bid2 or bid1) or None
+
+		elif col=='bid2' and qshot._SYLVIAS_HACK:
+			if not qshot._REAL_BID:
+				value = rowDataX['bid2']
+			else:
+				value = None
+
+		elif col=='remaining':
+			if not qshot._SYLVIAS_HACK or qshot._REAL_BID:
+				value = rowDataX['remaining']
+			else:
+				bid2, adj, work = ((rowDataX['bid2'] or rowDataX['bid_days']) or 0,
+					               rowDataX['days_adjust'] or 0,
+					               rowDataX['worked'] or 0)
+				value = bid2 + adj - work
+
+		elif col=='remaining2':
+			if not qshot._SYLVIAS_HACK or qshot._REAL_BID:
+				if rowDataX['bid2']:
+					bid2, adj, work = ((rowDataX['bid2'] or rowDataX['bid_days']) or 0,
+						               rowDataX['days_adjust'] or 0,
+						               rowDataX['worked'] or 0)
+					value = bid2 + adj - work
+				else:
+					value = None
+			else:
+				value = None
+		text = '' if value in ('', None, 0) else str(value)
+
+		paintRect = QtCore.QRect(rect.x() + 2 + marginLeft,
+		                         rect.y() + 2,
+		                         rect.width() - 4 - (marginLeft + marginRight),
+		                         height - 4)
+		painter.setClipRect(paintRect)
+		painter.drawText(paintRect, vertical_align | horizontal_align, text)
+
+		painter.restore()
