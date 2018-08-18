@@ -17,7 +17,7 @@ DATA_TABLE = qshot.config.debug2.data_tables
 if PROPERTIES:
 	__all__.extend(['Property', 'PropertyGroup'])
 if DATA_TABLE:
-	__all__.append('ShotProperty')
+	__all__.extend(['Property', 'PropertySchema'])
 
 if __name__=='__main__':
 	import imp; x = os.path.dirname(__file__)
@@ -65,7 +65,7 @@ class Project(_b.EntityBase, DeclarativeBase,
 	status       = sq.Column(sq.String(32),     nullable=True)
 	description  = sq.Column(sq.Unicode(2000))
 	tag_str      = sq.Column(sq.Unicode(512),   default=u'')
-	properties   = sq.Column(sq.Unicode(2048),  default=u'')
+	##properties   = sq.Column(sq.Unicode(2048),  default=u'')
 
 	# production info
 	start_date   = sq.Column(sq.Date) # default can't be '' because SqLite will fail
@@ -101,7 +101,7 @@ class Project(_b.EntityBase, DeclarativeBase,
 	path_offline_exists = sq.Column(sq.Boolean, default=False)
 	##_thumbnail_source_exists = sq.Column(sq.Boolean, default=False)
 
-	properties          = sq.Column(sq.Unicode(2048),   default=u'')
+	##properties          = sq.Column(sq.Unicode(2048),   default=u'')
 	youtube             = sq.Column(sq.String(256),  nullable=True) #lc
 	vimeo               = sq.Column(sq.String(256))  #lc
 	#report              = sq.Column(sq.String(256))
@@ -669,8 +669,8 @@ class Shot(_b.EntityBase, DeclarativeBase,
 		vfx_deflicker      = sq.Column(sq.Boolean, default=False)
 		vfx_5k             = sq.Column(sq.Boolean, default=False)
 
-		sched_setup_time   = sq.Column(sq.Float,  default=0.0, info={'name': 'Scheduled setup time'})
-		sched_light_time   = sq.Column(sq.Float,  default=0.0, info={'name': 'Scheduled lighting time'})
+		#sched_setup_time   = sq.Column(sq.Float,  default=0.0, info={'name': 'Scheduled setup time'})
+		#sched_light_time   = sq.Column(sq.Float,  default=0.0, info={'name': 'Scheduled lighting time'})
 		sched_unit         = sq.Column(sq.Integer,  info={'name': 'Scheduled unit'})
 		sched_date         = sq.Column(sq.DateTime, info={'name': 'Scheduled date'})
 		sched_anim         = sq.Column(sq.String(32), default='', info={'name': 'Scheduled anmator'})
@@ -1784,34 +1784,33 @@ class Thumbnail(_b.EntityBase, DeclarativeBase):
 
 # =============================================================================
 if DATA_TABLE:
-	class PropertySchema(DeclarativeBase, _b.EntityBase, _b.ProjectLink_mixin):
-
+	class PropertySchema(Base, DeclarativeBase, _b.ProjectLink_mixin):
 		__tablename__ =  'PropertySchema'
 
-		code         = sq.Column(sq.String(256),  nullable=False)
-		name         = sq.Column(sq.String(256),  nullable=False)
-		entity_type  = sq.Column(sq.String(16),   nullable=False)
-		datatype     = sq.Column(sq.String(16),   nullable=False)
+		name         = sq.Column(sq.String(256),   nullable=False)
+		link_type    = sq.Column(sq.String(16),    nullable=False)
+		datatype     = sq.Column(sq.String(16),    nullable=False)
 		description  = sq.Column(sq.Unicode(2048), default=u'')
+		tagstr       = sq.Column(sq.Unicode(666),  default=u'')
 
-
-	class Property(DeclarativeBase, _b.EntityBase, _b.ProjectLink_mixin):
+	class Property(Base, DeclarativeBase, _b.ProjectLink_mixin):
 		__tablename__ =  'Property'
 
-		def __init__(self, entity, schema, value):
-			self.shot = entity
-			self.code = schema.code
+		def __init__(self, schema, value, shot=None, asset=None, project=None):
+			super(Property, self).__init__()
+
+			for etype, entity in (('shot', shot), ('asset',asset),
+			                      ('project',project), ('schema',schema)):
+				if isinstance(entity, (int, long)):
+					setattr(self, etype+'_id', entity)
+				else:
+					setattr(self, etype, entity)
+
+			self.code     = schema.code
 			self.datatype = schema.datatype
-			self.project = entity.project
-			self.schema = schema
-			#self.multi = multi
-			#if 'project' not in kwargs:
-			#	kwargs['project'] = shot.project
+			self.schema   = schema
+			self.value    = unicode(value)
 
-			self.value = unicode(value)
-
-			##if datatype=='str':
-			##	self.text_value = value
 			if self.datatype=='int':
 				self.int_value = value
 			elif self.datatype=='float':
@@ -1822,14 +1821,8 @@ if DATA_TABLE:
 				self.date_value = value
 			elif self.datatype=='datetime':
 				self.datetime_value = value
-			##elif datatype=='pickle':
-			##	self.pickle_value = value
-			##else:
-			##	raise TypeError(datatype)
 
-		#id               = sq.Column(sq.Integer, primary_key=True)
-		#code             = sq.Column(sq.String(256), default='')
-		name             = sq.Column(sq.String(256), default='')
+		#name            = sq.Column(sq.String(256), default='')
 		datatype         = sq.Column(sq.String(16), nullable=False)
 		value            = sq.Column(sq.Unicode(9999))
 		int_value        = sq.Column(sq.Integer)
@@ -1837,72 +1830,9 @@ if DATA_TABLE:
 		bool_value       = sq.Column(sq.Boolean)
 		date_value       = sq.Column(sq.Date)
 		datetime_value   = sq.Column(sq.DateTime)
-		#pickle_value     = sq.Column(sq.PickleType)
 
 	sqh.setup_one_to_many(PropertySchema, Property, one_attr='schema')
-
-	"""
-	CREATE TABLE `ShotProperty` (
-	`id` int(11) NOT NULL AUTO_INCREMENT,
-	`created_by_str` varchar(64) DEFAULT NULL,
-	`updated_by_str` varchar(64) DEFAULT NULL,
-	`created_at` datetime DEFAULT NULL,
-	`updated_at` datetime DEFAULT NULL,
-	`retired` tinyint(1) NOT NULL,
-	`projectname` varchar  (64) DEFAULT NULL,
-	`code` varchar(256) DEFAULT NULL,
-	`datatype` varchar(16) NOT NULL,
-	`value` varchar(9999) DEFAULT NULL,
-	`int_value` int(11) DEFAULT NULL,
-	`float_value` float DEFAULT NULL,
-	`bool_value` tinyint(1) DEFAULT NULL,
-	`date_value` datetime DEFAULT NULL,
-	`datetime_value` datetime DEFAULT NULL,
-	`updated_by_id` int(11) DEFAULT NULL,
-	`created_by_id` int(11) DEFAULT NULL,
-	`project_id` int(11) DEFAULT NULL,
-	`shot_id` int(11) DEFAULT NULL,
-	PRIMARY KEY (`id`),
-	KEY `ShotProperty.updated_by_id` (`updated_by_id`),
-	KEY `ShotProperty.created_by_id` (`created_by_id`),
-	KEY `fk_ShotProperty_project_id` (`project_id`),
-	KEY `ShotProperty_Shot` (`shot_id`),
-	CONSTRAINT `ShotProperty.created_by_id` FOREIGN KEY (`created_by_id`) REFERENCES `user` (`id`),
-	CONSTRAINT `ShotProperty.updated_by_id` FOREIGN KEY (`updated_by_id`) REFERENCES `user` (`id`),
-	CONSTRAINT `ShotProperty_Shot` FOREIGN KEY (`shot_id`) REFERENCES `shot` (`id`),
-	CONSTRAINT `fk_ShotProperty_project_id` FOREIGN KEY (`project_id`) REFERENCES `project` (`id`)
-  ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
-  """
-
-##	class Property(_b.EntityBase, DeclarativeBase):
-##		__tablename__ =  'Property'
-##
-##		def __init__(self, code, group, datatype=None, description=''):
-##			kwargs = locals().copy(); del kwargs['self']
-##			kwargs['name'] = code
-##			kwargs['code'] = '%s/%s' % (group.code, code)
-##			kwargs['groupname'] = group.code
-##			super(Property, self).__init__(**kwargs)
-##
-##		code             = sq.Column(sq.String(256),   default='')
-##		name             = sq.Column(sq.String(256),   default='')
-##		datatype         = sq.Column(sq.String(16),    default=u'')
-##		description      = sq.Column(sq.Unicode(2048), default=u'')
-##		groupname        = sq.Column(sq.String(256),   default='')
-##
-##	sqh.setup_one_to_many(PropertyGroup, Property, one_attr='group')
-##	##sqh.setup_one_to_many(Property, Shot)
-##	##sqh.setup_one_to_many(Property, Asset)
-
-# =============================================================================
-
-
-##	class ShotProperty(_Properties,
-##		               _b.EntityBase,
-##		               _b.DeclarativeBase,
-##		               _b.ProjectLink_mixin):
-##		__tablename__ =  cap('ShotProperty')
-##	sqh.setup_one_to_many(Shot, ShotProperty, many_attr='properties')
+	sqh.setup_one_to_many(Shot, Property)
 
 
 # *****************************************************************************
