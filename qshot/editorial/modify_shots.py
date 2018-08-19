@@ -17,7 +17,6 @@ from qshot.sql.model import Project, Sequence, Shot, Version, Activity
 
 
 DONT_COPY_COLUMNS = ['id','sg','code','project_id', 'projectname', 'retired',
-                     'sm_puppet_count',
                      'created_at', 'created_by_id','created_by_str',
                      'updated_at','updated_by_id','updated_by_str']
 

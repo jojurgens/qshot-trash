@@ -50,10 +50,9 @@ def _extract_shotdata(shotdata):
 
 		if s['cut_duration'] and s['sec_per_day']:
 			ss['days_total'] = (s['cut_duration'] / 24) / s['sec_per_day']
-			if s['sched_light_time']:
-				ss['days_total'] += s['sched_light_time']
-			if s['sched_setup_time']:
-				ss['days_total'] += s['sched_setup_time']
+			# Deprecated columns - Carlos never used them
+			ss['days_total'] += s.get('sched_light_time', 0.3)
+			ss['days_total'] += s.get('sched_setup_time', 0.3)
 			ss['days_total'] = round(ss['days_total'], 1)
 		else:
 			ss['days_total'] = 0

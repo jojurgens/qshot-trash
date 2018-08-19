@@ -1,11 +1,15 @@
-import os
+import os, sys, imp
 os.environ['CREATING_DB'] = '1'
+if __name__=='__main__':
+	x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
 import sqlalchemy
 
 import qshot
-import base
-import model
+import qshot.sql.base as base
+import qshot.sql.model
 
 _dbconfig = qshot.database_config
 _dbconfig.init(caller='session')

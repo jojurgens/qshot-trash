@@ -244,6 +244,13 @@ def before_insert(mapper, connection, target):
 			##	qshot.RAISE_HELL("target.status = ''")
 			target.status = ''
 
+	if not target.created_at:
+		# __init__ won't be called if class inherits DeclarativeBase
+		#  BEFORE Base/EntityBase.
+		qshot.RAISE_HELL(('__init__ has not been called on %s. '
+		                  'Please check class inheritance order')
+		                 % str(target.__class__).split("'")[1])
+
 	if not NO_EVENTS2:
 		event = eventlog_entry(target, None, 'create', None, None)
 

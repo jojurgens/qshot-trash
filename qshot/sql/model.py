@@ -596,9 +596,6 @@ class Shot(_b.EntityBase, DeclarativeBase,
 
 	seqname     = sq.Column(sq.String(64))
 	scenename   = sq.Column(sq.String(256),nullable=True)
-	##shortname   = _DEFERRED(sq.String(16)) - Solan 2 only
-	##_color      = _DEFERRED(sq.Column(sq.String(16))) - Solan 2 only
-
 	title       = sq.Column(sq.String(256))
 	description = sq.Column(sq.Unicode(1000))
 	tagstr      = sq.Column(sq.Unicode(512), default=u'')

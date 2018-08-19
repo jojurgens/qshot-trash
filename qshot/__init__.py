@@ -519,11 +519,18 @@ def entity_hash(entities, update_entity=True):
 		if '_HASH' in data:
 			hashes.append(entity['_HASH'])
 		else:
-			hush = {C.HASH_TYPE: entity[C.ENTITY_TYPE],
-			        'code': entity['code'],
-			        'id': int(entity['id'])}
-			if 'name' in entity:
-				hush['name'] = entity['name']
+			if hasattr(entity, '__tablename__'):
+				etype = getattr(entity, '__tablename__')
+				#name = getattr(entity, 'name')
+			else:
+				etype = entity[C.ENTITY_TYPE]
+				#name = entity.get('name')
+			hush = {
+			    C.HASH_TYPE: etype,
+			    'code': entity['code'],
+			    'id': int(entity['id'])}
+			if 'name' in data:
+				hush['name'] = data['name']
 			if update_entity and '_HASH' not in data:
 				entity['_HASH'] = hush
 			hashes.append(hush)
