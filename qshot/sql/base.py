@@ -135,6 +135,10 @@ class Base(object):
 		    and not os.getenv('DONT_SET_USER')):
 			self.created_by_str = qshot.LoggedInUser.name
 
+		### __init__ won't be called if class inherits DeclarativeBase
+		###  BEFORE Base/EntityBase. We'll raise an exception later if that happens
+		##self.__init_called = True
+
 
 	def _set_joined_attr(self, key, value):
 		columns = self.__table__.columns._data
@@ -179,10 +183,12 @@ class Base(object):
 		return self.__tablename__
 
 
-	def extract(self, extract_thumbnails=True):
-		'''Attempt to extract all data to a dict containg no SqlAlchemy classes.
-		This should be safe for pickling and deepcopy.'''
+	def extract(self, extract_thumbnails=True, simplified=False):
+		"""
+		Attempt to extract all data to a dict containg no SqlAlchemy classes.
+		This should be safe for pickling and deepcopy."""
 		# ERROR: Version.render_passes > str
+		qshot.entity_hash(self)
 		data = {'id': self.id, 'entity_type': self.__tablename__.capitalize()}
 
 		keys = sorted(self.__dict__.keys())
@@ -213,11 +219,17 @@ class Base(object):
 				data['note_count'] = {}
 			del(data['_note_count'])
 
-		if data.get('project_id') \
+		if 'project' in data \
 		   and self.__tablename__ not in ('Candidate','Project','Renderjob'):
 			data['project'] = self.project.extract(extract_thumbnails=extract_thumbnails)
-			return data
 
+		if simplified:
+			# Return entity hashes, not whole entity
+			for k, v in data.items():
+				if isinstance(data[k], dict) and k not in ('_HASH', 'thumbnail'):
+					data[k] = data[k]['_HASH']
+				elif isinstance(data[k], list):
+					data[k] = [x['_HASH'] for x in data[k]]
 		return data
 
 	def __session(): pass
