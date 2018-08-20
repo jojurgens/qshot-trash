@@ -218,7 +218,9 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			index = [i for i,x in enumerate(self._columns_config)
 				     if isinstance(x, (list, tuple)) and x[0] == 'time_of_day']
 			index = index[0] + 1
-			self._columns_config.insert(index, ('sec_per_day', 'Sec/Day', 'float', True,
+			self._columns_config.insert(index, ('sec_per_day_layout', 'Layout Sec/Day', 'float', True,
+				                                {'hidden': True, 'columnGroup': 'Schedule Estimate'}))
+			self._columns_config.insert(index, ('sec_per_day', 'Anim Sec/Day', 'float', True,
 				                                {'hidden': False, 'columnGroup': 'Schedule Estimate'}))
 			self._columns_config.insert(index+1, ('anim_days', '', 'float', False,
 				                                  {'hidden': False,
