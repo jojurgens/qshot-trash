@@ -86,7 +86,6 @@ TASK_DISPLAY = {
     'show_unassigned_omit': False,
     'show_all_on_final': False, # not used
     'show_time_range': True,
-
     'ALWAYS_SHOW_WTG': True
 }
 

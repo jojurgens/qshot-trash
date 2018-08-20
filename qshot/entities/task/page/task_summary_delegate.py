@@ -253,8 +253,9 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		fontColor, backgroundColor = self.getColors2019(painter, option, index, columnConfig)
 		painter.fillRect(option.rect, backgroundColor)
 
-		if PAINT_EMPTY and \
-	       (CONFIG.IS_DEV or qshot.USERNAME in ('jo','joju','georg')):
+		showNone = any([qshot.USERNAME.startswith(x)
+		                for x in ['jo','martin','fredrik','georg','sylvia']])
+		if PAINT_EMPTY and showNone:
 			painter.setPen(self.textColors['sillyGeorg'])
 			painter.drawText(r.x() + 5,
 		                     r.y() + 2,

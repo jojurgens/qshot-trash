@@ -666,6 +666,8 @@ class Shot(_b.EntityBase, DeclarativeBase,
 		vfx_deflicker      = sq.Column(sq.Boolean, default=False)
 		vfx_5k             = sq.Column(sq.Boolean, default=False)
 
+		sec_per_day        = sq.Column(sq.Float,  default=0.0, info={'name': 'Scheduled seconds per day'})
+		sec_per_day_layout = sq.Column(sq.Float,  default=0.0, info={'name': 'Scheduled seconds per day (layout)'})
 		#sched_setup_time   = sq.Column(sq.Float,  default=0.0, info={'name': 'Scheduled setup time'})
 		#sched_light_time   = sq.Column(sq.Float,  default=0.0, info={'name': 'Scheduled lighting time'})
 		sched_unit         = sq.Column(sq.Integer,  info={'name': 'Scheduled unit'})
