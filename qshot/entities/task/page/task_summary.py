@@ -39,7 +39,7 @@ TASK_DISPLAY = {
     'show_unassigned_omit': False,
     'show_all_on_final': False,
     'show_time_range': True}
-
+HIDE_WTG_ON_EMPTY_TASKS = False
 
 import qshot.configg.gui
 colorConfig = qshot.configg.gui.look['colors']['taskSummary']['gridBackground']
@@ -126,7 +126,7 @@ class TaskSummaryCell(_base_classes._base_TaskSummaryCell):
 				self.PIXMAP(status_icon)
 			else:
 				# paint wtg icon if we have an artist assigned, or it'll look ugly
-				if task['usernames']:
+				if task['usernames'] or HIDE_WTG_ON_EMPTY_TASKS is False:
 					self.get_icon('wtg', iconOnly_ohButWhy__bugfix_blahhrgg=True)
 				else:
 					self.pixmap = None
