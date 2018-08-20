@@ -52,7 +52,7 @@ del(x)
 
 # Various internal settings
 SEPARATE_APP = True
-SKIP_INACTIVE = True
+SKIP_INACTIVE = False
 SKIP_IF_QS_EMPTY = False
 SKIP_IF_MS_EMPTY = False
 SET_USERNAME = False
@@ -62,6 +62,15 @@ SHOW_QUESTIONS = _qshot.USERNAME!='jo'
 VERBOSITY = 2
 HISTORY_TAB = True
 TASK_TAB = True
+
+# sync.py settings
+SYNC_DURATION = True
+RESET_DURATION = True
+SET_RESOURCENAMES_TWICE = True
+IGNORE_NEGATIVE_REMAINING = True
+HOURS_PER_DAY = 7.5 # dbconfig
+ROUND_DIGITS = 2
+DOT = ','
 
 class MsError(Exception):
 	pass

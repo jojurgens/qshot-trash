@@ -23,6 +23,8 @@ from qshot import Path, sdict, odict, LoggedInUser
 import msproject
 import config as appconfig
 c = appconfig.CONSTANTS
+from config import (SYNC_DURATION, RESET_DURATION, SET_RESOURCENAMES_TWICE, IGNORE_NEGATIVE_REMAINING,
+                    HOURS_PER_DAY, ROUND_DIGITS, DOT)
 if appconfig.SET_USERNAME:
 	LoggedInUser.set_user('MsProject')
 import qshot.lib.helpers as h
@@ -30,15 +32,6 @@ import qshot.sql.model as m
 
 import qshot.loggers2 as _loggers
 _LOGNAME = _loggers.getLogName(__file__)
-
-HOURS_PER_DAY = 7.5 # dbconfig
-ROUND_DIGITS = 2
-DOT = ','
-
-SYNC_DURATION = True
-RESET_DURATION = True
-SET_RESOURCENAMES_TWICE = True
-IGNORE_NEGATIVE_REMAINING = True
 
 t1 = '  '
 t1 = t1 * 2
