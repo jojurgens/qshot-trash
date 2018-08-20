@@ -37,6 +37,7 @@ DOT = ','
 SYNC_DURATION = True
 RESET_DURATION = True
 SET_RESOURCENAMES_TWICE = True
+IGNORE_NEGATIVE_REMAINING = True
 
 t1 = '0   '
 t1 = '1      '
@@ -385,8 +386,22 @@ class TaskSync(object):
 		if compare_entry.datatype in ('float','floatstr'):
 			new_ms_value = floatstr(new_ms_value, ndigits=ROUND_DIGITS)
 
-		log.debug(('sync {qshot_task_name} - {qs_key}: {0} > {1}'
-	               .format(old_ms_value, new_ms_value, **_DEBUG)))
+		if ms_key in (c.DURATION, c.REMAINING_WORK) and new_ms_value < 0:
+			if IGNORE_NEGATIVE_REMAINING:
+				# Shit fails when Qshot's remaining value is less than 0
+				# Just set the value to 0 in MsProject, that should still work.
+				# Or at least thats' what Georg says
+				log.debug(('sync {qshot_task_name} - {qs_key}: {0} > 0 (forcing zero - real value: {1})'
+					       .format(old_ms_value, new_ms_value, **_DEBUG)))
+				new_ms_value = 0
+			else:
+				if ms_key==c.REMAINING_WORK:
+					self._log.warn('RemainingWork cant be set to negative values. Will be set to 0')
+				else:
+					raise ArithmeticError('kwedjiwidiwsudisidu')
+		else:
+			log.debug((u'sync {qshot_task_name} - {qs_key}: {0} > {1}'
+			           .format(old_ms_value, new_ms_value, **_DEBUG)))
 
 		return self._do_set_ms_attr(compare_entry, ms_key, old_ms_value, new_ms_value)
 
@@ -712,12 +727,23 @@ class Compare(object):
 		else:
 			self.change = self.resolved_ms.res_value_qs != self.resolved_qs.res_value_qs
 			self.same = not self.change
-			if self.change:
+
+			if (IGNORE_NEGATIVE_REMAINING
+			    and ms_key in ('Duration', 'RemainingWork')
+			    and self.resolved_qs.res_value_qs < 0
+			    and self.resolved_ms.res_value_qs == 0):
+				log.debug('Ignore duration values below 0')
+				self.messages = 'Ignore below 0'
+				self.change = False
+				self.same = True
+			elif self.change:
 				self.messages = 'Different values'
-				log.debug(t1+'Different values on %s: %s/%s' % (kwargs['qs_task']['code'], qs_key, ms_key))
+				log.debug(u'%sDifferent values on %s %s/%s: %s/%s'
+				          % (t1, kwargs['qs_task']['code'], qs_key, ms_key,
+				             self.resolved_ms.res_value_qs, self.resolved_qs.res_value_qs))
 			else:
 				self.messages = 'Same values'
-				log.nag2(t2+'Same values')
+				log.nag2(u'%sSame values (%s)' % (t2, self.resolved_ms.res_value_qs))
 
 	@property
 	def ms(self):
