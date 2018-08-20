@@ -1178,13 +1178,13 @@ class ExportMenuController(QtCore.QObject):
 			    'icon':     qicons.logos.MicrosoftExcel,
 			    'tooltip':  ('Export visible data to an Excel spreadsheet')},
 			}
-		#if self.entity_type=='Shot' and self.appx.projectname=='solan3':
-		# This shouldnt be visible in toolbar menu - only selected?
-		self.actions['carlos_window'] = {
-	        'label':    'Export Annotated Thumbnails',
-	        'callback': lambda: self.exportAnnotatedThumbnails(),
-	        'icon':     qicons.fileicons.image,
-	        'tooltip':  ("Carlos' Pretty Window")}
+		if self.entity_type=='Shot' and self.appx.projectname=='solan3':
+			# This shouldnt be visible in toolbar menu - only selected?
+			self.actions['carlos_window'] = {
+				'label':    'Export Annotated Thumbnails',
+				'callback': lambda: self.exportAnnotatedThumbnails(),
+				'icon':     qicons.fileicons.image,
+				'tooltip':  ("Carlos' Pretty Window")}
 
 
 	def exportExcel(self):

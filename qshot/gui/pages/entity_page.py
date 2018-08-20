@@ -1078,7 +1078,7 @@ class EntityPage(object):
 			if not entities:
 				self.app18.gui.show_warning('Nothing selected.')
 				return
-			self.app18.open_dir(entities, page=self, **args)
+			self.app18.gui.open_dir(entities, **args)
 
 		elif what == 'open_dir_signalBanana':
 			self.cmd_open_dir(args)

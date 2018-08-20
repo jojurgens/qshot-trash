@@ -80,7 +80,7 @@ def set_predecessors(ms_tasks):
 			predecessor = parent_task(taskdict.values(), t)
 
 if __name__=='__main__':
-	PROJECTNAME = 'kutoppen'
+	PROJECTNAME = 'sabeltann'
 	app = _app.MsSyncApp()
 	app.load('Asset', PROJECTNAME, diff=False)
 	set_predecessors(app.ms.ms_tasks_all)

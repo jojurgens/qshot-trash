@@ -95,7 +95,7 @@ PAINT_EMPTY = False
 
 
 class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
-	__debug = qshot.loggers.register_logger(_LOGNAME+'.TaskSummaryDelegate').debug
+	_log = qshot.loggers.register_logger(_LOGNAME+'.TaskSummaryDelegate')
 	_stepColorTest = True
 	_taskColors = {}
 
@@ -566,14 +566,16 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 ##			# The _stepColors dict on the Colors class may have been emptied,
 ##			# for example by code reload
 ##			COLORS = self._colors.stepColors(refresh=True)
-
-		# Refactoring how colors work, so disable caching for now
-		COLORS = colorconf.COLORCONFIG_STEP._currentSchemeFucker
-		if columnConfig.step in COLORS and self._stepColorTest:
-			STEPCOLOR = COLORS[columnConfig.step]
-		else:
-			STEPCOLOR = COLORS['default']
-		return STEPCOLOR
+		try:
+			# Refactoring how colors work, so disable caching for now
+			COLORS = colorconf.COLORCONFIG_STEP._currentSchemeFucker
+			if columnConfig.step in COLORS and self._stepColorTest:
+				STEPCOLOR = COLORS[columnConfig.step]
+			else:
+				STEPCOLOR = COLORS['default']
+			return STEPCOLOR
+		except Exception as err:
+			self._log.exception(err)
 
 	def getColors2019_FUCK_NO(self, painter, option, index, columnConfig,
 	                  itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
