@@ -1,6 +1,7 @@
 # -*- coding: cp1252-*-
 
 import re
+import qshot
 from qshot import sdict
 import _tripletex_import_repr as tx_repr
 
@@ -50,7 +51,11 @@ class TripleRowClean(sdict):
 	def __init__(self, import_steps, tasks_all, task_linked_entities, users, data, row_number):
 		self._critical_errors = []
 		self._warnings = []
-		self._row_step = data[NAME].split(' ')[-1].lower()
+		# Need some method to resolve Tripletex step names against Qshot. Just hack it for now
+		if data[NAME]=='CHAR ASSET FX':
+			self._row_step = 'assfx'
+		else:
+			self._row_step = data[NAME].split(' ')[-1].lower()
 		self._entities_unresolved = []
 		##self._tasks_unresolved = []
 		self._no_task_found = []
@@ -257,7 +262,13 @@ class TripleRowClean(sdict):
 		etype = words[0].replace(':','').capitalize()
 		if any([words[0].startswith(x) for x in MAP_NAME_TO_TYPE]):
 			etype = MAP_NAME_TO_TYPE[words[0]]
-		step = words[-1]
+		# Hack hack hack
+		if self._row_step=='assfx':
+			step = 'assfx'
+		else:
+			step = words[-1]
+			if step!=self._row_step:
+				qshot.RAISE_HELL('step')
 
 		if step=='design':
 			# yet another hack. This time so we don't have to bother Sylvia with\
@@ -265,6 +276,8 @@ class TripleRowClean(sdict):
 			self._entity_type, self._row_step = 'Asset', 'design'
 		elif step in steps\
 		   and etype in ('Asset','Sequence','Seq','Shot'):
+			self._entity_type, self._row_step =  etype, step
+		elif step=='assfx' and etype in ('Char', 'Asset'):
 			self._entity_type, self._row_step =  etype, step
 		else:
 			self._entity_type, self._row_step = '', ''

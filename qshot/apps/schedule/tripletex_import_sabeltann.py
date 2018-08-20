@@ -29,7 +29,7 @@ def main(projectname, csv_path, entity_types=None, **kwargs):
 
 	reader = TruckerTexas('sabeltann',
 	                     path=csv_path,
-	                     entity_types=entity_types or ['Asset','Sequence'], # dbconfig,
+	                     entity_types=entity_types or ['Asset'],#,'Sequence'], # dbconfig,
 	                     **kwargs)
 	reader
 	updates = trip.update_db_tasks('', 'sabeltann', reader.tasks,

@@ -89,7 +89,7 @@ IGNORE = [
     ['Frode Mohrsen','2016-02-02'],
     ['Frode Mohrsen','2016-03-17'],]
 
-NAME_CAN_START_WITH = ('asset','sequence','seq','shot','char:','prop:','set:')
+NAME_CAN_START_WITH = ('asset','sequence','seq','shot','char:','char asset fx','prop:','set:')
 STEP_NAMES = ('design',)
 MAP_NAME_TO_TYPE = {'char:':'Asset', 'prop:':'Asset', 'set:':'Asset'}
 
