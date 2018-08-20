@@ -23,8 +23,9 @@ from __init__ import __version__
 
 # ------------------------------------------------------------------------------
 
-import qshot.loggers as _loggers
-_LOGNAME = _loggers.get_logname(__file__)
+import qshot.loggers2 as _loggers
+_LOGNAME = _loggers.getLogName(__file__)
+LOG = _loggers.getLogger(_LOGNAME)
 
 
 if appconfig.SEPARATE_APP:
@@ -281,6 +282,7 @@ class MsGuiApp(qshot.core.Application):
 _timing = {'tm': time.time(), 'total': time.time()}
 
 def launch(parent=None, splashscreen=None):
+	LOG.info('Launch gui')
 	import qshot.gui.main_config as main_config
 	import qshot.gui.misc
 	import gui
@@ -331,10 +333,12 @@ def launch(parent=None, splashscreen=None):
 	_timing['tm'] = time.time()
 	try:
 		gui.load()
-	except:
+	except Exception as err:
 		# Don't worry as long as we're still developing this - we just want the
 		# gui to show even if load isn't working
 		print 'Initial load failed'
+		LOG.exception(err)
+
 	gui.show()
 	# Show it
 	if splashscreen is not None:

@@ -5,6 +5,10 @@ import traceback
 import pythoncom
 import win32com.client
 
+import qshot.loggers2 as _loggers
+_LOGNAME = _loggers.getLogName(__file__)
+LOG = _loggers.getLogger(_LOGNAME)
+
 class ConnectionError(Exception):
 	"""Failed to connect to MS Project"""
 	pass
@@ -21,7 +25,7 @@ def connect(verbosity=3, start_time=None):
 	``<COMObject <unknown>>``
 	"""
 	tm = time.time()
-	_log('', 1, 'Connect to MsProject', verbosity, start_time, -2)
+	LOG.debug('Connect to MsProject', verbosity, start_time, -2)
 	try:
 		application = win32com.client.Dispatch('MSProject.Application')
 	except Exception as err:
@@ -37,7 +41,7 @@ def connect(verbosity=3, start_time=None):
 		print msg
 		raise ActiveDocumentError('Could not find any active Project document - ' + repr(err))
 	#_log('', 1, 'Connected to MsProject', verbosity, start_time, -2)
-	print 'connected', round(time.time()-tm, 3)
+	LOG.debug('Connected in {0:.2f} seconds'.format(time.time()-tm))
 	return application, active_project
 
 

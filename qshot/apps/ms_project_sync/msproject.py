@@ -4,8 +4,9 @@ import config as appconfig
 import qshot.config_tasks
 import qshot.programs.msproject as _msproject
 from qshot.programs.msproject import connect, _log, MsTask
-import qshot.loggers as _loggers
-_LOGNAME = _loggers.get_logname(__file__)
+
+import qshot.loggers2 as _loggers
+_LOGNAME = _loggers.getLogName(__file__)
 
 COLUMN_MAPPING = dict((x['qs_key'], x) for x in appconfig.COLUMNS)
 
@@ -32,6 +33,7 @@ class MsProject(object):
 
 	def load(self, visible_only=True, active_only=appconfig.SKIP_INACTIVE):##, row_range=None):
 		# TODO: maybe this should be iterable or page'able or something
+		self._log.info('Load MsProject rows')
 		if not self.Application:
 			self.connect()
 
@@ -41,7 +43,7 @@ class MsProject(object):
 ##	def get_ms_tasks(self, filtered=True, active_only=appconfig.SKIP_INACTIVE, row_range=None):
 		# TODO: this should be a class on its own
 		tm = time.time()
-		self.log(1, 'Find Ms tasks')
+		self._printlog(1, 'Find Ms tasks')
 
 # row_range is disabled for now
 ##		if row_range:
@@ -86,7 +88,8 @@ class MsProject(object):
 				mstask.id = task_id
 
 		message = 'Found %i MsTasks in %s seconds' % (len(ms_tasks), round(time.time()-tm, 1))
-		self.log(1, message)
+		self._printlog(1, message)
+		self._log.info(message)
 		self.ms_tasks_w_qs_id, self.ms_tasks_no_qs_id, self.ms_tasks_all = ms_tasks, orphans, all_tasks
 
 	def _get_com_objects(self, visible_only, active_only):
@@ -103,14 +106,14 @@ class MsProject(object):
 			tasks = self.ProjectFile.Tasks
 		return tasks
 
-	def log(self, level, message):
+	def _printlog(self, level, message):
 		_msproject._log('', 1, message, self.verbosity, self.start_time, -4)
 		return message
 
 	def add_warning(self, message):
 		self.warnings.append(message)
 		self._log.warn(message)
-		self.log(1, message)
+		self._printlog(1, message)
 
 	def load_all_columns(self):
 		"""

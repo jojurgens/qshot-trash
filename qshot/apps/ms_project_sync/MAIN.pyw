@@ -9,9 +9,11 @@ if __name__=='__main__':
 	import qshot.loggers2 as _loggers
 	LOG = _loggers.getLogger('qshot.apps.ms_project_sync')
 	_loggers.setLevel(_loggers.NAG2)
+	_loggers.getLogger('qshot.programs.msproject').setLevel(_loggers.DEBUG)
+
 	if not LOG.handlers:
 		_loggers.addSocketHandler(LOG)
-		_loggers.addStdoutHandler(LOG)
+		#_loggers.addStdoutHandler(LOG)
 
 
 	from _qshot_bootstrap import _show_splashscreen

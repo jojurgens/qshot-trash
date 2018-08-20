@@ -28,8 +28,9 @@ if appconfig.SET_USERNAME:
 import qshot.lib.helpers as h
 import qshot.sql.model as m
 
-import qshot.loggers as _loggers
-_LOGNAME = _loggers.get_logname(__file__)
+import qshot.loggers2 as _loggers
+_LOGNAME = _loggers.getLogName(__file__)
+
 HOURS_PER_DAY = 7.5 # dbconfig
 ROUND_DIGITS = 2
 DOT = ','
@@ -39,9 +40,9 @@ RESET_DURATION = True
 SET_RESOURCENAMES_TWICE = True
 IGNORE_NEGATIVE_REMAINING = True
 
-t1 = '0   '
-t1 = '1      '
-t2 = '2         '
+t1 = '  '
+t1 = t1 * 2
+t2 = t1 * 3
 
 
 class TaskSync(object):
@@ -73,17 +74,18 @@ class TaskSync(object):
 		 self.ms_retired_tasks,
 		 self.orphans_db) = self.match_tasks()
 
-	def log(self, level, message):
+	def _printlog(self, level, message):
 		msproject._log('', 1, message, self.verbosity, self.start_time, -4)
 		return message
 
 	def _add_warning(self, message):
 		self.warnings.append(message)
 		self._log.warn(message)
-		self.log(1, message)
+		self._printlog(1, message)
 
 	def match_tasks(self):
-		self.log(2, 'match_tasks')
+		self._log.debug('match_tasks')
+		self._printlog(2, 'match_tasks')
 ##		UPDATES = []
 		orphans_ms = []
 		orphans_db = []
@@ -144,7 +146,8 @@ class TaskSync(object):
 					orphans_ms.append(ms_task)
 
 			if i % 10 == 0:
-				self.log(3, 'Matched %i of %i Ms tasks' % (i, len(self.ms_tasks)))
+				self._log.debug('Matched %i of %i Ms tasks' % (i, len(self.ms_tasks)))
+				self._printlog(3, 'Matched %i of %i Ms tasks' % (i, len(self.ms_tasks)))
 
 		# Look or QsTasks that have no matching MsTask
 		for t in self.qs_tasks.values():
@@ -161,7 +164,8 @@ class TaskSync(object):
 		message = 'Found %i matches, %s ms orphans, %i db orphans in %s seconds (MsTasks without Qshot id already excluded)'\
 		    % (len(matches), len(orphans_ms), len(orphans_db), round(time.time()-tm, 1))
 
-		self.log(2, message)
+		self._log.info(message)
+		self._printlog(2, message)
 		return matches, orphans_ms, orphans_db
 
 
@@ -193,7 +197,7 @@ class TaskSync(object):
 
 	def _compare_attr(self, datatype, task_ms, ms_key, task_qs, qs_key, error_callback):
 		debug, info, nag, nag2 = self._log.debug, self._log.info, self._log.nag, self._log.nag2
-		nag(t1+'%s/%s sync' % (qs_key,ms_key))
+		nag(t1+'%s/%s sync' % (qs_key, ms_key))
 		# get the default columns from Ms that we always want
 
 		task_attrs = {'Name': task_ms.Name, 'UniqueId': task_ms['UniqueId']}
@@ -315,8 +319,8 @@ class TaskSync(object):
 			if changes[c.RESOURCE_NAMES].qs:
 				try:
 					resource_value = changes[c.RESOURCE_NAMES].qs.ms_value
-				except:
-					print 'RESOLVE FUCK', changes[c.RESOURCE_NAMES].qs
+				except Exception as err:
+					print( 'RESOLVE ERROR on %s - %s' % (changes[c.RESOURCE_NAMES].qs, repr(err)))
 					return
 			else:
 				# ChangeEntry.qs is None, meaning no user is assigned in Qshot
@@ -363,7 +367,7 @@ class TaskSync(object):
 			log.nag('No change: {qshot_task_name} - {qs_key}'.format(**_DEBUG))
 			return False
 
-		log.debug('sync {qshot_task_name} - {qs_key}'.format(**_DEBUG))
+		#log.debug('sync {qshot_task_name} - {qs_key}'.format(**_DEBUG))
 
 		# Each Compare object holds two resolved values: The current Ms value
 		# and the current Qs value. Each is represented by a ResolveValue
@@ -704,13 +708,12 @@ class Compare(object):
 		self.resolved_ms = result['resolved_ms']
 		self.resolved_qs = result['resolved_qs']
 
-
 		log = self._log
 		if isinstance(self.resolved_ms, ResolveError)\
 		   or isinstance(self.resolved_qs, ResolveError):
 			self.error = True
 			self.messages = 'Resolve error'
-			log.info(t1+'Resolve error on %s/%s' % (qs_key, ms_key))
+			log.warn(t1+'Resolve error on %s/%s' % (qs_key, ms_key))
 		elif (self.resolved_ms in (None, '')
 		    and self.resolved_qs in (None, '')):
 			# TODO: We probably won't allow None on text and number fields.
