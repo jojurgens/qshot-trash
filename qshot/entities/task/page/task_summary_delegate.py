@@ -218,9 +218,9 @@ class TaskSummaryDelegate(_base_classes._base_TaskSummaryDelegate):
 
 	def paintEmptyCell(self, painter, option, index):
 		self._super_paintEmptyCell(painter, option, index)
-		if PAINT_EMPTY and \
-		   (CONFIG.IS_DEV or os.getenv('USER', os.getenv('USERNAME'))
-			in ('jo','joju','georg')):
+		showNone = any([qshot.USERNAME.startswith(x)
+		                for x in ['jo','martin','fredrik','georg','sylvia']])
+		if PAINT_EMPTY and (CONFIG.IS_DEV or showNone):
 			r = option.rect
 			painter.setPen(self._emptyCellGreen)
 			painter.drawText(r.x() + 5,
