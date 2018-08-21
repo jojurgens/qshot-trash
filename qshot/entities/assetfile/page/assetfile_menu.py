@@ -25,7 +25,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		qth.makeAction(self, 'Show in New Window',
 		               lambda: self.showInNewWindow.emit(self.selectedEntities()),
-		               icon = ima.icon('newwindow'))
+		               icon = ima.spyderIcon('newwindow'))
 
 		self.makeAction("Floaters (beta)", self.showFloaters,
 		                icon = qicons.icons.gallery_grey,

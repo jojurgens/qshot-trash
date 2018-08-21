@@ -239,6 +239,7 @@ def icon(name, resample=False):
     _resource['loaded'] = True
     args, kwargs = SPYDER_FONTS[name]
     return qta.icon(*args, **kwargs)
+spyderIcon = icon
 
 def icon2(name, **kwargs):
     """Get icon using original FontAwesome name.
