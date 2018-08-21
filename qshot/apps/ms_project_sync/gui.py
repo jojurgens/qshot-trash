@@ -19,6 +19,7 @@ import qshot
 from qshot import __version__
 from qshot.qgrid2 import constants as qgconst
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
+import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
 import qshot.qt.widgets.checkBoxCombo2015 as checkBoxCombo2015
@@ -82,7 +83,7 @@ class MsSyncWindow(QtGui.QMainWindow):
 		self.statusBar = QtGui.QStatusBar(self)
 		self.setStatusBar(self.statusBar)
 
-		self.toolbar = ToolBar(self)
+		self.toolbar = ToolBar(self, self.appx)
 		self.toolbar.load.connect(lambda: self.load())
 		self.toolbar.filterRows.connect(lambda: self.filterRows())
 		self.toolbar.qsToMsButton.clicked.connect(lambda: self.filterRows())
@@ -514,8 +515,8 @@ class Grid(Controller):
 		return {
 	        'value': 'tiss',
 	        'sort': 'kuk',
-		    'display': ('<span style="color:rgb({0},{1},{2})">{x}</span><br>'.format(x=qsv, *blue) +\
-		                '<span style="color:rgb({0},{1},{2})">{x}</span><br>'.format(x=msv, *green))
+		    'display': (u'<span style="color:rgb({0},{1},{2})">{x}</span><br>'.format(x=qsv, *blue) +\
+		                u'<span style="color:rgb({0},{1},{2})">{x}</span><br>'.format(x=msv, *green))
 
 		}
 
@@ -622,9 +623,10 @@ class ToolBar(QtGui.QWidget):
 	filterRows = QtCore.Signal()
 	signal_command = QtCore.Signal(str, object)
 
-	def __init__(self, parent):
+	def __init__(self, parent, app):
 		super(ToolBar, self).__init__(parent)
 		self._parent = parent
+		self.app18 = qshot.connect_app2018(self, app)
 		self._guiStuff = {}
 		self.build()
 

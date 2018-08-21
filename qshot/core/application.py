@@ -199,7 +199,6 @@ class Application(object):
 		self.registry.connected_signals.append(signal)
 		signal.connect(lambda *x: self.execute_command(*x))
 
-
 	@property
 	def dbconfig(self):
 		import qshot.api.config2 as api_config2
@@ -314,7 +313,6 @@ class Application(object):
 			[args.pop(x, None) for x in ('caller','page','hello')]
 			self.gui._show_messagebox(**args)
 
-
 	def execute_command(self, operation, args=None):
 		from qshot import constants as c
 		if not isinstance(operation, basestring):
@@ -370,7 +368,6 @@ class Application(object):
 		else:
 			raise RuntimeError("Unknown operation: '%s'" % operation)
 
-
 	def _execute_with_catch(self, func, *args, **kwargs):
 		if 'qshot-dev' in __file__:
 			func(*args, **kwargs)
@@ -392,7 +389,6 @@ class Application(object):
 		"""Re-raise an exception with the original message and traceback."""
 		#self.__log.error(repr(err))
 		raise type(err), err, sys.exc_info()[2]
-
 
 	def run_database_maintenance(self, *args, **kwargs):
 		import qshot
@@ -435,7 +431,6 @@ class Application(object):
 		else:
 			qapp.exec_()
 
-
 	def __rollbar(self): pass
 
 	def report_exception(self, exc_info=None, extra_data=None,
@@ -460,8 +455,6 @@ class Application(object):
 		if args.pop('test'):
 			raise ArithmeticError('deprecated argument: test')
 		return self._errorlogger.report_rollbar_message(**args)
-
-
 
 	def __data(self): pass
 	# Not quite sure if these belong here, or should be on QshotApp class
@@ -532,7 +525,6 @@ class Application(object):
 
 	def restart(self):
 		pass
-
 
 	def shutdown(self):
 		# Reset self.__dict__ to remove any references to Qt objects,
