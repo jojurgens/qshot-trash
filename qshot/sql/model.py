@@ -325,6 +325,7 @@ class Asset(_b.EntityBase, DeclarativeBase,
 ##	_thumbnail2 = sq.Column(sq.VARCHAR(2048))
 	_path_meta  = sq.Column(sq.VARCHAR(2048), doc='Decrepating')
 	animatable  = sq.Column(sq.String(256), default=False)
+	priority    = sq.Column(sq.Integer, default=50)
 ##	track_shots = _DEFERRED(sq.Column(sq.Boolean, default=True))
 
 	def ppaths(self):
@@ -684,6 +685,7 @@ class Shot(_b.EntityBase, DeclarativeBase,
 	description = sq.Column(sq.Unicode(2000), nullable=True)
 	tagstr      = sq.Column(sq.Unicode(512), default=u'')
 	status      = sq.Column(sq.String(64), default='')
+	priority    = sq.Column(sq.Integer, default=500)
 
 	# solan
 	time_of_day  = sq.Column(sq.String(64), default='')

@@ -632,6 +632,15 @@ def get_user_task_count_by_step(entity_type, projectname, print_timing=False):
 		print 'get_user_task_count_by_step', entity_type, round(time.time()-tm, 4)
 	return users
 
+def push_priority_to_tasks(entities):
+	##qshot.sql.events.NO_EVENTS2 = True
+	assert all([x['entity_type']==entities[0]['entity_type'] for x in entities])
+	base.resolve_entities2
+	entities = base.resolve_entities2(entities[0]['entity_type'], entities, joinedload=['tasks'])
+	for e in entities:
+		for t in e.tasks:
+			t.priority = e.priority
+	##qshot.sql.events.NO_EVENTS2 = False
 
 if __name__=='__main__':
 	q1 = find(project='knutsen', asset='ludvigsen').all()

@@ -9,6 +9,7 @@ import qshot.entities.task.page.task_cell as task_cell #import task_cell.TaskCod
 import qshot.entities.task.page.task_summary as task_summary
 import qshot.entities.task.page.task_menu as task_menu
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
+from qshot.gui.columns.entity_columns import PriorityDelegate
 from qshot.entities.version.column import VersionColumn, VersionErrorsColumn, VersionCountColumn
 import qshot.qgrid.delegates
 import qshot.configg.gui as QCONFIG2
@@ -102,7 +103,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 		    TaskStatusColumn(gridConfig=gridConfig),
 		    TaskUserColumn(gridConfig=gridConfig),
 
-		    ('priority',     '',                'int',     True  , {}),
+		    ('priority',     '',                'int',     True  , {'cellDelegateClass': PriorityDelegate}),
 		    ('custom_task',  '',                'bool',    True  , {'hidden':True}),
 
 		    ('bid_days',     'Bid Days',        'float',   True  , {'tip': TIP,

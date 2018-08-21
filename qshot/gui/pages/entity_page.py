@@ -1304,6 +1304,20 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		elif what in ('thumbnail_screengrab', 'gallery_screengrab', 'pasteImage'):
 			self.addImage(what, **args)
 
+		elif what == 'push_priority_to_tasks':
+			import qshot.api.task as api_task
+			api_task.push_priority_to_tasks(self.get_selected_entities())
+			self.sub_tabs.tabs['Task'].reloadShitHack()
+
+		elif what == 'push_priority_to_shots':
+			import qshot.api.shot as api_shot
+			api_shot.push_priority_to_shots(self.get_selected_entities())
+			for x in ('Shot','Task'):
+				try:
+					self.sub_tabs.tabs[x].reloadShitHack()
+				except:
+					pass # yes, really
+
 		else:
 			# suckbug:
 			# Signals emitted from subtabs arent sent up to MainWindow.

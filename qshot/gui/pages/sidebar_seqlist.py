@@ -134,7 +134,7 @@ class Box_SeqList(sidebar.Box):
 		               qicons2.actions.sort_az)
 
 		#if self.config_page['projectname'] == 'kutoppen': # dbconfig
-		qth.makeAction(menu, 'Production Order',
+		qth.makeAction(menu, 'Priority',
 	                   lambda *x: self.load('order_by', 'production_order'),
 	                   qicons2.actions.sort_az)
 

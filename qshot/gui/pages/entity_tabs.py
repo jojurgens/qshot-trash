@@ -905,11 +905,15 @@ class LinkedShotsTab(EntityTab):
 
 
 	def load(self, data):
+		self._last_loaded_data = data
 		# VERSION TAB REFACTOR THIS, MAN!
 		filters = {'conditions': {
 			'conditions': [['sequence_id', 'is', [d['id'] for d in data]]],
 			'operator': 'and'}}
 		self.content.load(filters, clear=False, caller='LinkedShotsTab')
+
+	def reloadShitHack(self):
+		self.content.reloadGrid()
 
 
 class Linked_Asset_to_Seqs_Tab(EntityTab):

@@ -210,6 +210,18 @@ class ViewContextMenu(QtGui.QMenu):
 			self.selectionMenu.setTitle('Selection')
 			self.selectionMenu.setIcon(qicons.actions.select_row.getQIcon())
 
+
+		if data['entity_type'] in ('Shot', 'Asset') and conf.code=='priority':
+			self.makeAction('Push Priority to Tasks',
+			                lambda *x: self.signal_command.emit('push_priority_to_tasks', {}),
+			                icon=ima.icon2('fa.sort-numeric-asc',
+			                               color=QtGui.QColor(200, 200, 200)))
+		elif data['entity_type'] == 'Sequence'  and conf.code=='production_order':
+			self.makeAction('Push Priority to Shots and Tasks',
+			                lambda *x: self.signal_command.emit('push_priority_to_shots', {}),
+			                icon=ima.icon2('fa.sort-numeric-asc',
+			                               color=QtGui.QColor(200, 200, 200)))
+
 	def add_items(self):
 		pass
 
