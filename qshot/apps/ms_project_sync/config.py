@@ -71,6 +71,7 @@ IGNORE_NEGATIVE_REMAINING = True
 HOURS_PER_DAY = 7.5 # dbconfig
 ROUND_DIGITS = 2
 DOT = ','
+APP_PREFS = False # filthy test
 
 class MsError(Exception):
 	pass

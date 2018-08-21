@@ -681,6 +681,12 @@ class ToolBar(QtGui.QWidget):
 		self.w_changesOnly.setChecked(True)
 		layout.addWidget(self.w_changesOnly)
 
+		if appconfig.APP_PREFS:
+			self.prefButton = QtGui.QPushButton('Options')
+			menu = AppSettingsMenu(self, self.app18)
+			self.prefButton.setMenu(menu)
+			layout.addWidget(self.prefButton)
+
 ##		layout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
 ##				                         QtGui.QSizePolicy.Minimum))
 
@@ -797,6 +803,70 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def add_items_last(self):
 		pass
+
+
+
+class AppSettingsMenu(QtGui.QMenu):
+	_what = 'MsSync'
+	settingChanged = QtCore.Signal(dict)
+
+	def __init__(self, parent, app):
+		super(AppSettingsMenu, self).__init__(parent)
+		self.DICT = self.__dict__
+		self.setTearOffEnabled(True)
+		self.app18 = qshot.connect_app2018(self, app)
+		self._actions = {}
+		self._actionGroups = {}
+		self.build()
+		if hasattr(self, 'setValue'):
+			qshot.RAISE_HELL('setValue method')
+
+	def build(self):
+		settings = self.app18.preferences2018
+		for entry in self.app18._preference_defaults['_meta']:
+			name = entry.get('name', entry['code'].replace('_', ' ').capitalize())
+			self.createAction(name, entry['code'])
+
+	def setSettingsValue(self, what, value, blockSignals=False):
+		#_LOG.debug("Set %s='%s'" % (what, value))
+		settings = self.app18.preferences2018
+		settings[what] = value
+		if not blockSignals:
+			self.updateSettingsMenu()
+		self.settingChanged.emit({what: value})
+
+	def showEvent(self, event):
+		self.updateSettingsMenu()
+
+	def createAction(self, label, key, callback=None, actionGroup=None,
+	                 enabled=True, checkable=True, checked=None,
+	                 tooltip='', parent=None):
+		parent = parent or self
+		assert isinstance(label, basestring)
+		assert isinstance(key, str)
+		assert actionGroup is None or isinstance(actionGroup, QtGui.QActionGroup)
+		assert isinstance(checkable, bool)
+		if callback is None:
+			callback = lambda x: self.setSettingsValue(key, x)
+		else:
+			assert(callable(callback))
+			assert not isinstance(callback, QtGui.QActionGroup)
+		action = qth.makeAction(parent, label, callback,
+		                        checkable=checkable, checked=checked,
+		                        tooltip=tooltip)
+		self._actions[key] = action
+		if actionGroup:
+			actionGroup.addAction(action)
+		#parent.addAction(action)
+		action.setEnabled(enabled)
+		return action
+
+	def updateSettingsMenu(self):
+		settings = self.app18.preferences2018
+		for key, action in self._actions.items():
+			value = settings.get(key, 2)
+			action.setChecked(value)
+
 
 
 def launch(show_splashscreen=True):

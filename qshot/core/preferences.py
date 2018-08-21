@@ -60,12 +60,13 @@ class Preferences(object):
 		self._cleared_settings = False
 
 		# The following are set when reading prefs - but we set them here to help
-		# with code completion in Wing/PyCharm
+		# with code completion in Wing/PyCharm. Note that these are QshotGui only - need to refactor
+		#if app.id_2018[0]=='Qshot':
 		self.children = {}
+
 		if SEPARATE_SIDEBARS:
 			self.sidebars = {}
 		self.widgets = {}
-		self.playPrefs = {}
 		self.app = {}
 
 		if save_prefs_to_db:
@@ -77,11 +78,18 @@ class Preferences(object):
 
 		self._stateful_widgets = {}
 		this = self.__dict__
-		for k, v in DEFAULTS.items():
-			if k not in this:
-				this[k] = v
+		if preference_defaults:
+			for k, v in preference_defaults.items():
+				if k not in this and k!='_meta':
+					this[k] = v
+		else: # stupid, I know
+			for k, v in DEFAULTS.items():
+				if k not in this and k!='_meta':
+					this[k] = v
 
-		self._setupPlaybackPrefs()
+		if app.id_2018[0] in ('Qshot','MsSync'):
+			self.playPrefs = {}
+			self._setupPlaybackPrefs()
 
 
 ##		name, version = self._id_2018 = id_2018

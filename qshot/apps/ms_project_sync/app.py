@@ -40,6 +40,12 @@ class MsSyncApp(_base_class):
 	_show_messages = {
         'tasklist_qshot_id': qshot.DEV,
     }
+	_preference_defaults = {
+	    'hours_per_day': appconfig.HOURS_PER_DAY,
+	    'round_digits': appconfig.ROUND_DIGITS,
+	    'decimal_point': appconfig.DOT,
+	    'show_questions': appconfig.SHOW_QUESTIONS
+	}
 
 	def __init__(self, test=False, window=None, *args, **kwargs):
 		_tm = time.time()
@@ -239,6 +245,24 @@ class MsGuiApp(qshot.core.Application):
 	__version__ = qshot.__id__
 	_log = _loggers.register_logger(_loggers.get_logname(__file__)+'.MsGuiApp')
 
+	if appconfig.APP_PREFS:
+		_preference_defaults = {
+			'hours_per_day': appconfig.HOURS_PER_DAY,
+			'round_digits': appconfig.ROUND_DIGITS,
+			'decimal_point': appconfig.DOT,
+			'show_questions': appconfig.SHOW_QUESTIONS,
+			'show_changes_only': True,
+			'zero_negative_remaining': appconfig.IGNORE_NEGATIVE_REMAINING,
+			'fuckdolly': False,
+			'_meta': [
+			    {'code': 'show_changes_only'},
+			    {'code': 'zero_negative_remaining',
+			     'name': 'Set negative remaining/duration to 0',
+			     'tip': "Set RemainingWork and Duration to 0 when the Qshot tasks's remaing value negative"},
+			    {'code': 'hours_per_day', 'datatype': 'str'},
+			    {'code': 'hours_per_day', 'name': 'Test!'},
+			]
+		}
 	_show_messages = {
 	    'tasklist_qshot_id': qshot.DEV,
 	}

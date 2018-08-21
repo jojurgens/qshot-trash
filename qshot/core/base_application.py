@@ -1,5 +1,6 @@
 import qshot
 import application
+import preferences as prefs
 
 class BaseApplication(object):
 	"""
@@ -12,13 +13,10 @@ class BaseApplication(object):
 
 	def __init__(self,
 	             errorlogger='',
-	             application_name='',
+	             error_logger = '',
 	             window = None):
-		#if not self.__id__:
-		#	raise Exception('Application.__id__ not set')
-
-		if application_name:
-			self.__name__ = application_name
+		defaults = getattr(self, '_preference_defaults', {})
+		self.preferences2018 = prefs.Preferences(self, defaults, save_prefs_to_db=False)
 
 		self.debug = application._init_class('debug', self)
 		isinstance(self.debug, application.Debug)
