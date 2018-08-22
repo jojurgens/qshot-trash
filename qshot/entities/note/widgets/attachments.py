@@ -383,7 +383,7 @@ class ThumbnailButton(qt.QtGui.QPushButton):
 
 class LinkedVersionButton(QtGui.QPushButton):
 	playLinkedVersion = QtCore.Signal(object)
-	linkButtonSignal = QtCore.Signal(str)
+	linkButtonSignal = QtCore.Signal(str, dict)
 
 	_log = register_logger(_LOGNAME+'.LinkedVersionButton')
 
@@ -453,6 +453,37 @@ class LinkedVersionButton(QtGui.QPushButton):
 ##		playback, playlist = rv.get_playlist_from_shotlist(self, shotlist)
 ##		rv.Rv(playlist).play()
 
+	def mousePressEvent(self, event):
+		pos, iconPos = event.pos(), self._iconPositions
+
+		what = ''
+		if iconPos['scribble'] and iconPos['scribble'].contains(pos):
+			what = 'show_scribble'
+		elif iconPos['trash'] and iconPos['trash'].contains(pos):
+			what = 'remove_attachment'
+		elif iconPos['revert'] and iconPos['revert'].contains(pos):
+			what = 'revert_annotations'
+		else:
+			what = 'show_thingamaboob'
+
+		if what:
+			self._log.debug('emit '+what)
+			self.linkButtonSignal.emit(what, {'attachment': None})
+
+	def mouseMoveEvent(self, e):
+		if e.pos().x() > self.width()-100 and e.pos().y() < 30:
+			self.repaint()
+		super(LinkedVersionButton, self).mouseMoveEvent(e)
+
+	def enterEvent(self, event):
+		super(LinkedVersionButton, self).enterEvent(event)
+		self._hover = True
+		self.repaint()
+
+	def leaveEvent(self, event):
+		super(LinkedVersionButton, self).leaveEvent(event)
+		self._hover = False
+		self.repaint()
 
 	def paintEvent(self, event ):
 		if not self._version:
@@ -507,7 +538,7 @@ class LinkedVersionButton(QtGui.QPushButton):
 		text = self._version['code']
 
 		# Ellide text from left, since usually that will be the shot name
-		if self._hover:
+		if self._hover and self._showScribbleIcon():
 			w -= 80
 		rect = self._shotNameRect(x, y, w, h)
 		vis = self.visibleRegion().rects()[0]
@@ -682,18 +713,6 @@ class LinkedVersionButton(QtGui.QPushButton):
 		#return self._version['entity_type'] != 'Version'
 
 	def _showScribbleIcon(self):
-
-	def showScribbleWindow(self):
-		print 'showScribbleWindow'
-
-	def _removeAnnotation(self):
-		print '_removeAnnotation'
-
-	def _deleteAttachment(self):
-		print '_deleteAttachment'
-
-
-
 
 
 class LinkedAssetfileButton(LinkedVersionButton):

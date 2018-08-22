@@ -48,6 +48,7 @@ class NoteFormController(object):
 
 		import qshot.entities.note.note_application as note_application
 		isinstance(self.NoteApp, note_application.NoteApplication)
+		isinstance(self.NoteApp.attachments, note_application.Attachments)
 
 		gui.f_subject_edit.textChanged.connect(
 			lambda text: self._onEditingStuff('edit_subject'))
@@ -323,6 +324,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 ##			self._versionButton.hide()
 ##			self._versionButton.deleteLater()
 		butt = qshot.entities.note.widgets.attachments.LinkedVersionButton(self)
+		butt.linkButtonSignal.connect(lambda x: self.note_signal.emit(x, {}))
 		butt.clicked.connect(self.NoteApp.play)
 		self.gui._row4_noteContent_vLayout.addWidget(butt)
 		self._versionButton = butt
