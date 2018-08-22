@@ -15,8 +15,6 @@ import qshot.entities.note as note_init
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = note_init.get_logname(__file__)
 
-DELETE_ATTACHMENT_BUTTON = True
-REMOVE_ANNOTATION = True
 DRAW_DARK_SQUARE = 1
 DROP_FILETYPES=('jpg jpeg png gif tga tif tiff exr dpx cr2').split(' ') # move to central config
 COLORS = look['colors']['accordion']
@@ -123,16 +121,14 @@ class _ThumbnailMenu(qt.QtGui.QMenu):
 		               lambda *x: parent.showScribbleWindow(),
 		               (os.path.dirname(__file__)+'/ui/icons/Paintbrush.png'))
 
-		if DELETE_ATTACHMENT_BUTTON:
-			qth.makeAction(self, 'Delete Attachment',
-			               lambda *x: parent._deleteAttachment(),
-			               qicons.actions.trash_blue)
+		qth.makeAction(self, 'Delete Attachment',
+	                   lambda *x: parent._deleteAttachment(),
+	                   qicons.actions.trash_blue)
 
-		if REMOVE_ANNOTATION and len(parent.ALL_ATTACHMENTS) > 1:
+		if len(parent.ALL_ATTACHMENTS) > 1:
 			qth.makeAction(self, 'Remove Annotations',
 			               lambda *x: parent._removeAnnotation(),
 			               qicons.actions.undo_blue_16)
-
 
 		thm = self.parent().THUMBNAIL[-1]
 
@@ -320,16 +316,13 @@ class ThumbnailButton(qt.QtGui.QPushButton):
 			self._log.debug('showScribbleWindow')
 			self.thumbnailButtonSignal.emit('show_scribble', {'attachment': self.THUMBNAIL})
 
-		elif DELETE_ATTACHMENT_BUTTON\
-		     and x >= w-45 and x < w-30  and y <= 25:
+		elif  x >= w-45 and x < w-30  and y <= 25:
 			self._log.debug('_deleteAttachment')
 			self.thumbnailButtonSignal.emit('remove_attachment', {'attachment': self.THUMBNAIL})
 
-		elif REMOVE_ANNOTATION\
-		     and x >= w-72 and x < w-50  and y <= 25\
-		     and len(self.THUMBNAIL) > 1:
+		elif x >= w-72 and x < w-50  and y <= 25 and len(self.THUMBNAIL) > 1:
 			self._log.debug('_removeAnnotation')
-			self.thumbnailButtonSignal.emit('remove_annotation', {'attachment': self.THUMBNAIL})
+			self.thumbnailButtonSignal.emit('revert_annotations', {'attachment': self.THUMBNAIL})
 		else:
 			self._log.debug('call onClicked')
 			self.onClicked(event)
@@ -373,18 +366,16 @@ class ThumbnailButton(qt.QtGui.QPushButton):
 		if DRAW_DARK_SQUARE:
 			# draw a dark rectangle under attachment iconButtons
 			painter.setPen(QtGui.QColor(22,22,22))
-			if REMOVE_ANNOTATION and  len(self.THUMBNAIL)>1:
+			if len(self.THUMBNAIL)>1:
 				painter.drawRect(w-75, 0, w, 25)
 				painter.fillRect(w-75, 0, w, 25, QtGui.QColor(1,1,1, 80))
-			elif DELETE_ATTACHMENT_BUTTON:
+			else:
 				painter.drawRect(w-50, 0, w, 25)
 				painter.fillRect(w-50, 0, w, 25, QtGui.QColor(1,1,1, 80))
 
 		painter.drawPixmap(w-20, y+5, self._icons.paintBrush)
-		if DELETE_ATTACHMENT_BUTTON:
-			painter.drawPixmap(w-45, y+5, self._icons.trash)
-
-		if REMOVE_ANNOTATION and len(self.THUMBNAIL)>1:
+		painter.drawPixmap(w-45, y+5, self._icons.trash)
+		if  len(self.THUMBNAIL) > 1:
 			painter.drawPixmap(w-70, y+5, self._icons.revert)
 		##painter.drawText(self.rect(), qt.Qt.AlignLeft | qt.Qt.AlignTop, str(self._dimensions))
 		painter.end()
@@ -473,19 +464,16 @@ class LinkedVersionButton(QtGui.QPushButton):
 		rect = self.rect()
 		x, y, w, h = rect.x(), rect.y(), rect.width(), rect.height()
 
-		rect = QtCore.QRect(x, y, w, self._height)
-		painter.fillRect(rect, self._painting['rectColor'])
+		paintRect = QtCore.QRect(x, y, w, self._height)
+		painter.fillRect(paintRect, self._painting['rectColor'])
 
 		self._paintShotName(painter, x, y, w, h)
 		pixmap = self._paintThumbnail(painter, x, y, w, h)
 		self._paintVersionInfo(painter, pixmap.width())
 
-		self._paintToolIcons(painter, x, y, w, h)
 		if self._hover:
+			self._paintToolIcons(painter, x, y, w, h)
 			thumbnailRect = self._thumbnailRect(pixmap, x, y, w, h)
-##			x = w / 2
-##			y = y / 2
-##			x = (128/2)-(41/2) + self._offset
 			x = (thumbnailRect.width() / 2) - 20 + self._offset
 			y = thumbnailRect.y() + (thumbnailRect.height()/2) - (self._playIcon.height() / 2)
 			painter.setRenderHint(QtGui.QPainter.Antialiasing)
@@ -519,6 +507,8 @@ class LinkedVersionButton(QtGui.QPushButton):
 		text = self._version['code']
 
 		# Ellide text from left, since usually that will be the shot name
+		if self._hover:
+			w -= 80
 		rect = self._shotNameRect(x, y, w, h)
 		vis = self.visibleRegion().rects()[0]
 		metrics = QtGui.QFontMetrics(self._painting['shotNameFont'])
@@ -530,7 +520,7 @@ class LinkedVersionButton(QtGui.QPushButton):
 		painter.drawText(rect,  Qt.AlignLeft | Qt.AlignTop, elided)
 
 		rect.setY(rect.y()+20)
-		painter.drawText(rect,  Qt.AlignLeft | Qt.AlignTop, str(self))
+		painter.drawText(rect,  Qt.AlignLeft | Qt.AlignTop, str((x, y, w, h)))
 
 		painter.restore()
 
@@ -561,28 +551,28 @@ class LinkedVersionButton(QtGui.QPushButton):
 
 	def _paintToolIcons(self, painter, x, y, w, h):
 		self._iconPositions = {'scribble': None, 'trash': None, 'revert': None}
-		FITTEVAGINA = QtGui.QColor(255,255,255,40)
+		bgColor = QtGui.QColor(255,255,255,40)
 		pos = self.mapFromGlobal(QtGui.QCursor.pos())
 		offset = 20
 		W, H = 21, 20
 		if self._showScribbleIcon():
 			self._iconPositions['scribble'] = QtCore.QRect(w-offset-3, y+3, W, H)
 			if self._iconPositions['scribble'].contains(pos):
-				painter.fillRect(self._iconPositions['scribble'], FITTEVAGINA)
+				painter.fillRect(self._iconPositions['scribble'], bgColor)
 			painter.drawPixmap(w-offset, y+5, self._icons.paintBrush)
 
 		if self._showDeleteAttachmentIcon():
 			offset += 25
 			self._iconPositions['trash'] = QtCore.QRect(w-offset-3, y+3, W, H)
 			if self._iconPositions['trash'].contains(pos):
-				painter.fillRect(self._iconPositions['trash'], FITTEVAGINA)
+				painter.fillRect(self._iconPositions['trash'], bgColor)
 			painter.drawPixmap(w-offset, y+5, self._icons.trash)
 
 		if self._showRemoveAnnotationIcon():
 			offset += 25
 			self._iconPositions['revert'] = QtCore.QRect(w-offset-3, y+3, W, H)
 			if self._iconPositions['revert'].contains(pos):
-				painter.fillRect(self._iconPositions['revert'], FITTEVAGINA)
+				painter.fillRect(self._iconPositions['revert'], bgColor)
 			painter.drawPixmap(w-offset, y+5, self._icons.revert)
 
 	def _shotNameRect(self, x, y, w, h):
@@ -684,15 +674,14 @@ class LinkedVersionButton(QtGui.QPushButton):
 			self._deleteAttachment()
 
 	def _showRemoveAnnotationIcon(self):
-		# len(self.THUMBNAIL) > 1
-		return self._version['entity_type'] != 'Version'
+		return False
+		#return self._version['entity_type'] != 'Version'
 
 	def _showDeleteAttachmentIcon(self):
-		# len(self.THUMBNAIL) > 1
-		return self._version['entity_type'] != 'Version'
+		return False
+		#return self._version['entity_type'] != 'Version'
 
 	def _showScribbleIcon(self):
-		return self._version['entity_type'] != 'Version'
 
 	def showScribbleWindow(self):
 		print 'showScribbleWindow'
