@@ -313,7 +313,7 @@ class TaskSync(object):
 				try:
 					resource_value = changes[c.RESOURCE_NAMES].qs.ms_value
 				except Exception as err:
-					print( 'RESOLVE ERROR on %s - %s' % (changes[c.RESOURCE_NAMES].qs, repr(err)))
+					print('RESOLVE ERROR on %s - %s' % (changes[c.RESOURCE_NAMES].qs, repr(err)))
 					return
 			else:
 				# ChangeEntry.qs is None, meaning no user is assigned in Qshot
@@ -798,8 +798,15 @@ class Compare(object):
 		self._users_resolved = None
 
 		if ms_value:
-			username = ms_value.split('[')[0] # get rid of [n%] in name
-			userentity = self.users['by_ms_name'].get(username.lower())
+			if ms_value.lower().startswith('gregor'):
+				# hacketi hopp 2018-08-22
+				userentity = self.users['by_shortname'].get('gregor')
+			elif ms_value.lower().startswith('bjarmi'):
+				# hacketi hopp 2018-08-22
+				userentity = self.users['by_shortname'].get('bjarmi')
+			else:
+				username = ms_value.split('[')[0] # get rid of [n%] in name
+				userentity = self.users['by_ms_name'].get(username.lower())
 			if userentity:
 				resolved_ms = ResolvedValue('entity', ms_key, qs_key, userentity)
 				log.nag2(t2+'Resolved ms user: %s > %s' % (ms_value, resolved_ms.res_display_ms))
