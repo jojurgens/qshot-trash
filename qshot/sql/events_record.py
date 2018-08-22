@@ -121,3 +121,9 @@ class EventLog(DeclarativeBase):
 		import qshot.sql.model as m
 		self.table_id = m.TABLE_IDS.get(value)
 		return value
+
+	@sq.orm.validates('description', 'old_value', 'new_value', 'meta')
+	def validate_attribute_name(self, key, value):
+		if len(value)>2047:
+			value = value[:2047]
+		return value
