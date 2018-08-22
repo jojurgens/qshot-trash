@@ -638,7 +638,7 @@ class LinkedVersionButton(QtGui.QPushButton):
 			return (thumbnailWidth + cnf['offsetLeft'] + 10, cnf['offsetTop'], 200, 20)
 
 	def _prettyDate(self, date):
-		# This code is repeated in so many places
+		# FixMe: This code is repeated in so many places
 		ddate = date.date()
 		datestring = date.strftime('%Y-%m-%d')
 		timestr = date.strftime('%H.%M.%S')
@@ -664,46 +664,6 @@ class LinkedVersionButton(QtGui.QPushButton):
 	def _isLastWeek(self, day):
 		return day.isocalendar()[1] == dt.date.today().isocalendar()[1]-1
 
-	def enterEvent(self, event):
-		super(LinkedVersionButton, self).enterEvent(event)
-		self._hover = True
-		self.repaint()
-
-	def leaveEvent(self, event):
-		super(LinkedVersionButton, self).leaveEvent(event)
-		self._hover = False
-		self.repaint()
-
-	def mouseMoveEvent(self, e):
-		if e.pos().x() > self.width()-100 and e.pos().y() < 30:
-			self.repaint()
-		super(LinkedVersionButton, self).mouseMoveEvent(e)
-
-	def mousePressEvent(self, event):
-		"""Launch the Scribble window if mouse press is in upper right corner"""
-		pos = event.pos()
-		x, y = pos.x(), pos.y()
-		rect = self.rect()
-		w,y = rect.width(), rect.y()
-		x,y,w,h = pos.x(),pos.y(), rect.width(), rect.height()
-		##print('x/w: %i/%i - w-x: %i' % (x,w, (w-x)))
-
-		#if x >= self._iconPositions['scribble'] and y <= 25:
-		if self._iconPositions['scribble'] and self._iconPositions['scribble'].contains(pos):
-			##print self._iconPositions['scribble'], pos, self._iconPositions['scribble'].contains(pos)
-			self._log.debug('clicked scribble')
-			self.showScribbleWindow()
-
-		elif self._iconPositions['trash'] and self._iconPositions['trash'].contains(pos):
-			##print self._iconPositions['trash'], pos, self._iconPositions['trash'].contains(pos)
-			self._log.debug('clicked trash')
-			self._removeAnnotation()
-
-		elif self._iconPositions['revert'] and self._iconPositions['revert'].contains(pos):
-			##print self._iconPositions['revert'], pos, self._iconPositions['revert'].contains(pos)
-			self._log.debug('clicked revert')
-			self._deleteAttachment()
-
 	def _showRemoveAnnotationIcon(self):
 		return False
 		#return self._version['entity_type'] != 'Version'
@@ -713,6 +673,8 @@ class LinkedVersionButton(QtGui.QPushButton):
 		#return self._version['entity_type'] != 'Version'
 
 	def _showScribbleIcon(self):
+		return False
+		#return self._version['entity_type'] != 'Version'
 
 
 class LinkedAssetfileButton(LinkedVersionButton):

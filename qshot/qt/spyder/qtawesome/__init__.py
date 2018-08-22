@@ -18,7 +18,8 @@ Font-Awesome and other iconic fonts for PyQt / PySide applications.
 
 from .iconic_font import IconicFont, set_global_defaults
 from .animation import Pulse, Spin
-from ._version import version_info, __version__
+version_info = (0, 5, 0, 'dev0')
+__version__ = '.'.join(map(str, version_info))
 
 _resource = { 'iconic': None }
 
@@ -42,9 +43,9 @@ def icon(*names, **kwargs):
     """
     Return a QIcon object corresponding to the provided icon name(s).
 
-    This function is the main interface of qtawesome. 
+    This function is the main interface of qtawesome.
 
-    It can be used to create a QIcon instance from a single glyph 
+    It can be used to create a QIcon instance from a single glyph
     or from a list of glyphs that are displayed on the top of each other.
     Such icon stacks are generally used to combine multiple glyphs to make
     more complex icons.
@@ -84,7 +85,7 @@ def icon(*names, **kwargs):
           The user is interacting with the icon, for example, moving the mouse
           over it or clicking it.
         - ``Selected``: The item represented by the icon is selected.
- 
+
     The glyph for the Normal mode is the one specified with the main positional
     argument.
 
@@ -95,7 +96,7 @@ def icon(*names, **kwargs):
      - ``offset``: tuple (x, y) corresponding to the horizontal and vertical
        offsets for the glyph, specified as a proportion of the icon size.
      - ``animation``: animation object for the icon.
-     - ``scale_factor``: multiplicative scale factor to be used for the glyph. 
+     - ``scale_factor``: multiplicative scale factor to be used for the glyph.
 
     The following options apply to the different modes of the icon
 

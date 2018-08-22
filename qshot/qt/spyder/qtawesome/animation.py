@@ -1,4 +1,4 @@
-from qtpy.QtCore import QTimer
+from qshot.qt.QtCore import QTimer
 
 
 class Spin:

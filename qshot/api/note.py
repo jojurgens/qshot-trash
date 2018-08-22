@@ -531,28 +531,7 @@ def find_notes_by_linked_entity(link_type,
 
 def attach_image(note, filepath, error_callback=None, photoshop_annotated=False, metadata=None):
 	note = base.resolve('Note', note)
-	##self._log.info(filepath)
-	#reload(note_scratch); note_scratch.attach_image(self, filepath)
 	import qshot.thumbnail_party as thumbnail_party # lazy import
-	##gui = self.app.window
-	##
-	##if not self.app.context.current_note \
-	##   or not self.app.context.current_note['id']:
-	##	from qshot.qt import QtGui, QtCore, Qt
-	##	QtGui.QMessageBox.information(gui, 'Note not saved',
-	##                                      'Notes must be saved before images can be added to them',
-	##                                      QtGui.QMessageBox.Ok)
-	##	return
-	##
-	##note_id = self.app.context.current_note['id']
-
-	##import qshot.qt.widgets.dialogs as qt_dialogs
-	##if not qt_dialogs.filepath_unicode_check(gui, filepath):
-	##	return
-
-	##self.app.setBusyCursor()
-
-	##note = self.app.find_one(note_id)
 
 	attachment = note.attachment or []
 	if attachment: # if note has existing attachments, add this one to the list
@@ -579,13 +558,7 @@ def attach_image(note, filepath, error_callback=None, photoshop_annotated=False,
 	attachment.append([entry])
 	note.attachment = unicode(attachment)
 	note.commit()
-	if error_callback:
-		error_callback('hey diddle diddle')
 	return note, entry
-
-	##self._form.signal_request_reload.emit(note_id)
-	#self.app.force_reload_damnit()
-	#self.app.setArrowCursor()
 
 def save_annotated_image(note, attachment, imagefile,
                          photoshop_annotated=False,
@@ -648,14 +621,14 @@ def save_annotated_image(note, attachment, imagefile,
 	##self.app.setArrowCursor()
 
 
-def remove_annotated_image(note, attachment, delete=False, remove_annotations=False, commit=True):
-	# This is called by NoteEditArea.delete_attachment(), remove_annotations()
+def remove_annotated_image(note, attachment, delete=False, revert_annotations=False, commit=True):
+	# This is called by NoteEditArea.delete_attachment(), revert_annotations()
 	# Each Note may have multiple attachments. Each attachment is a list,
 	# starting with the original, followd by each annotated version.
 
 	# This function is a bit outdated - some arguments have no effect. Fix later
 
-	if delete == remove_annotations:
+	if delete == revert_annotations:
 		raise qshot.ArgumentError('delete and revert_annotation have the same value')
 
 	note = base.resolve('Note', note)

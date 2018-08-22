@@ -61,7 +61,7 @@ class NoteContext(_qshot_core.Context):
 	def __repr__(self):
 		note_ids = [n['id'] for n in self.notes]
 		currr = self.current_note['id'] if self.current_note else None
-		text = ("<%s(%s), # %s notes (%s) at %s>" 
+		text = ("<%s(%s), # %s notes (%s) at %s>"
 		        % (self.__class__.__name__, self._ID['entity'], len(note_ids), currr, hex(id(self))))
 		return text
 
@@ -206,7 +206,6 @@ class NoteApplication(_qshot_core.Application):
 		self.context.current_note = None
 		self.set_context(self.context.entity, current_note)
 
-
 	def refresh_context(self):
 		self._log.debug('Refresh Context')
 		current_note = self.context.current_note
@@ -214,12 +213,10 @@ class NoteApplication(_qshot_core.Application):
 		if current_note:
 			ctx.set_current_note(current_note['id'])
 
-
 	def find_one(self, note_id, joinedload=None):
 		self._log.debug('Find one note (id: %i)' % note_id)
 		from qshot.sql.model import Note
 		return Note.find_one(Note.id==note_id, joinedload=joinedload)
-
 
 	def create(self, **kwargs):
 		"""
@@ -242,12 +239,10 @@ class NoteApplication(_qshot_core.Application):
 			raise qshot.ArgumentError('Why are you passing id when creating a new note?')
 		return self.SAVE(**kwargs)
 
-
 	def save_reply(self, note, content, callback=None, refresh_context=True, caller=''):
 		self._log.important('Save reply on %s' % self.context._note_text())
 		return self.SAVE(note, content=content, save_reply=True, callback=callback,
 		                 refresh_context=refresh_context, caller=caller)
-
 
 	def SAVE(self, id=None, link_type=NULL, link_ids=None,
 	         subject=NULL, content=NULL, status=NULL, step=NULL,
@@ -267,9 +262,7 @@ class NoteApplication(_qshot_core.Application):
 				self.signals.note_updated.emit('create_note', [result])
 			else:
 				self.signals.note_updated.emit('update_note', [result])
-
 		return result
-
 
 	def _get_step_from_text(self, text, steps):
 		self._log.nag(text)
@@ -288,7 +281,6 @@ class NoteApplication(_qshot_core.Application):
 		if firstword2 in [x['code'] for x in steps]:
 			return firstword, [x for x in steps if x['code']==firstword2][0]
 		return '', None
-
 
 	def find_notes_by_linked_entity(self, link_type, linked_entity,
 	                                caller='', replies=None,
@@ -321,11 +313,10 @@ class NoteApplication(_qshot_core.Application):
 			raise TypeError('notes should be dict')
 		return notes
 
-
 	def open_note(self):
 		self._log.debug('')
 		from qshot.sql.model import Note
-		note = self.context.current_note
+		note = self.context.current_note # rollbar
 		note_id = note['id'] # rollbar
 
 		note = self.find_one(note_id)
@@ -334,7 +325,6 @@ class NoteApplication(_qshot_core.Application):
 
 		self.set_context(self.context.entity, note.extract())
 		return self.context.current_note
-
 
 	def close_note(self, note=None):
 		self._log.debug('')
@@ -353,7 +343,6 @@ class NoteApplication(_qshot_core.Application):
 		self.set_context(self.context.entity, self.context.current_note,
 		                 force_include_notes=force_include)
 		return self.context.current_note
-
 
 	def play(self):
 		note = self.context.current_note
@@ -432,8 +421,6 @@ def __send_reply_mail(note, reply_text, reply_id, widget=None):
 		self.send_mail_thread.start()
 	else:
 		raise Exception('reply mail')
-
-
 
 
 class NoteGuiApp(NoteApplication):
@@ -536,7 +523,6 @@ class NoteGuiApp(NoteApplication):
 			self._log.debug('Finished loading context in gui in %0.3f seconds' % (time.time()-tm))
 		return ctx
 
-
 	def set_current_note(self, note):
 		# Save note/reply if required
 		if self.window.form.checkForUnsavedChanges():
@@ -547,7 +533,6 @@ class NoteGuiApp(NoteApplication):
 			self.window.box.clearNoteEdit()
 		else:
 			self.load_gui(form=True, caller='set_current_note')
-
 
 	def load_gui(self, panel=False, grid=False, form=False,
 	             caller='', force_refresh_gui=False, notes=None):
@@ -566,7 +551,6 @@ class NoteGuiApp(NoteApplication):
 			self.window.form.loadNoteForm2(self.context,
                                            force_refresh_gui=force_refresh_gui)
 		self.window.setBusy(False)
-
 
 	def execute_command(self, what, args):
 		self._log.info("execute_command '%s' %s" % (what, unicode(args)[:100]))
@@ -679,8 +663,8 @@ class NoteGuiApp(NoteApplication):
 		if attachments:
 			for att in attachments:
 				path = att[-1]['thumbnail_source']
-				self.attachments.attach_image(path)
-
+				if Path(path).exists():
+					self.attachments.attach_image(path)
 
 	def restart_app(self):
 		self._log.info('')
@@ -705,8 +689,6 @@ class NoteGuiApp(NoteApplication):
 
 		return app
 
-	def __attachments(self): pass
-
 
 class Attachments(object):
 	_log = register_logger(_LOGNAME+'.Attachments')
@@ -715,8 +697,6 @@ class Attachments(object):
 		self.app = app
 		isinstance(app, NoteApplication)
 
-
-	##API_REFACTOR = True
 	def attach_image(self, filepath):
 		self._log.info(filepath)
 		gui = self.app.window
@@ -732,15 +712,13 @@ class Attachments(object):
 		import qshot.qt.widgets.dialogs as qt_dialogs
 		if not qt_dialogs.filepath_unicode_check(gui, filepath):
 			return
-
 		self.app.setBusyCursor()
 
-		if 1:#self.API_REFACTOR:
-			api_note.attach_image(note = self.app.context.current_note,
-			                      filepath = filepath,
-			                      error_callback = self.app.show_error,
-			                      photoshop_annotated = False,
-			                      metadata = None)
+		api_note.attach_image(note = self.app.context.current_note,
+		                      filepath = filepath,
+		                      error_callback = self.app.show_error,
+		                      photoshop_annotated = False,
+		                      metadata = None)
 		self.app.force_reload_damnit()
 		self.app.setArrowCursor()
 

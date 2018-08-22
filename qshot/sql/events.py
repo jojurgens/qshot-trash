@@ -364,25 +364,7 @@ def after_commit(session):
 		event.description = event.description \
 		    % {'parent': event.PARENT_ENTITY, 'child': event.CHILD_ENTITY}
 		_set_ids_names(event, event.ENTITY)
-
-	#events['previous_commits'] = {'update': events['update'],
-	#	                          'create': events['create']}
-	#events['update'] = {}
-	#events['create'] = []
 	EventLog.session.commit()
-
-
-##def eventlog_entry(entity, attribute_name, event_type, old_value,  new_value, meta=None):
-##	#entity = entity.__tablename__
-##	entity_type = entity.__tablename__
-##	if entity_type in ('Take', 'solan_take', 'solan_imseq'):
-##		return
-##
-##	try:
-##		entry = _eventlog_entry(meta, old_value, entity, event_type, new_value,
-##				                attribute_name, entity_type)
-##	except:
-##		pass
 
 def eventlog_entry(entity, attribute_name, event_type, old_value, new_value, meta=None):
 	eventlog_key = unicode('%(event_type)s %(entity)s.%(attribute_name)s: %(old_value)s > %(new_value)s' \

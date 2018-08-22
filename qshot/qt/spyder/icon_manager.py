@@ -3,7 +3,7 @@ import qtawesome as qta
 ##from baseconfig import get_image_path
 #from spyderlib.config import CONF
 import qshot
-from qshot.qt.QtGui import QIcon, QWidget, QStyle
+from qshot.qt.QtGui import QIcon, QWidget, QStyle, QColor
 
 
 _resource = {
@@ -254,6 +254,9 @@ def icon2(name, **kwargs):
         'scale_factor': 1.0,
         }
     """
+    if 'color' not in kwargs:
+        kwargs['color'] = QColor(200,200,200) # darkscheme
+
     if any([k not in ('color', 'color_disabled', 'opacity', 'scale_factor') for k in kwargs]):
         raise qshot.ArgumentError('Unknown argument to icon_manager.icon2')
     if name in SPYDER_FONTS:

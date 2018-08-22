@@ -110,7 +110,6 @@ class EventLog(DeclarativeBase):
 	def query(cls):
 		return cls.session.query(EventLog)
 
-
 	@sq.orm.validates('attribute_name')
 	def validate_attribute_name(self, key, value):
 		self.attribute_id = ATTRIBUTE_KEYS.get(value)
@@ -124,6 +123,6 @@ class EventLog(DeclarativeBase):
 
 	@sq.orm.validates('description', 'old_value', 'new_value', 'meta')
 	def validate_attribute_name(self, key, value):
-		if len(value)>2047:
+		if isinstance(value, basestring) and len(value)>2047:
 			value = value[:2047]
 		return value
