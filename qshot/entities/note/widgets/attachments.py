@@ -156,9 +156,7 @@ class _ThumbnailMenu(qt.QtGui.QMenu):
 
 
 class ThumbnailButton(qt.QtGui.QPushButton):
-	signal_saveAnnotations = qt.QtCore.Signal(object, list)
-	signal_deleteAttachment = qt.QtCore.pyqtSignal(list)
-	signal_revertAnnotations = qt.QtCore.pyqtSignal(list)
+	thumbnailButtonSignal = QtCore.Signal(str, dict)
 
 	_log = loggers.register_logger(_LOGNAME+'.ThumbnailButton')
 	_nag = _log.nag if note_init.LOTSALOG else lambda *x: x
@@ -320,39 +318,21 @@ class ThumbnailButton(qt.QtGui.QPushButton):
 
 		if x >= w-20 and y <= 25:
 			self._log.debug('showScribbleWindow')
-			self.showScribbleWindow()
+			self.thumbnailButtonSignal.emit('show_scribble', {'attachment': self.THUMBNAIL})
 
 		elif DELETE_ATTACHMENT_BUTTON\
 		     and x >= w-45 and x < w-30  and y <= 25:
 			self._log.debug('_deleteAttachment')
-			self._deleteAttachment()
+			self.thumbnailButtonSignal.emit('remove_attachment', {'attachment': self.THUMBNAIL})
 
 		elif REMOVE_ANNOTATION\
 		     and x >= w-72 and x < w-50  and y <= 25\
 		     and len(self.THUMBNAIL) > 1:
 			self._log.debug('_removeAnnotation')
-			self._removeAnnotation()
+			self.thumbnailButtonSignal.emit('remove_annotation', {'attachment': self.THUMBNAIL})
 		else:
 			self._log.debug('call onClicked')
 			self.onClicked(event)
-
-	def _deleteAttachment(self):
-		self._log.debug('')
-		app = qshot._get_app_from_parent(self)
-		reply = app.show_question2('Are you sure you want to remove this attachment?',
-		                           'Delete attachment',
-		                           move_to_cursor=True)
-		if reply == qt.QtGui.QMessageBox.Yes:
-			self.signal_deleteAttachment.emit(self.THUMBNAIL)
-
-	def _removeAnnotation(self):
-		self._log.debug('')
-		app = qshot._get_app_from_parent(self)
-		reply = app.show_question2('Are you sure you want to remove all annotations?',
-		                           'Restore original',
-		                           move_to_cursor=True)
-		if reply == qt.QtGui.QMessageBox.Yes:
-			self.signal_revertAnnotations.emit(self.THUMBNAIL)
 
 	def onClicked(self, event):
 		"""Launch the ImageViewer window if mouse press is in upper right corner"""
@@ -409,22 +389,11 @@ class ThumbnailButton(qt.QtGui.QPushButton):
 		##painter.drawText(self.rect(), qt.Qt.AlignLeft | qt.Qt.AlignTop, str(self._dimensions))
 		painter.end()
 
-	def showScribbleWindow(self):
-		self._log.debug('')
-		import qshot.qt.scribble as scribble
-		sourcefile = self.THUMBNAIL[-1]['thumbnail_source']#self.THUMBNAIL[-1].get('source', self.THUMBNAIL[-1]['path'])
-		self.scribbleWindow = scribble.ScribbleWindow(None, sourcefile, doSaveFile=False)
-		self.scribbleWindow.show()
-		self.scribbleWindow.signal_saveFile.connect(self.save_annotated_image)
-
-	def save_annotated_image(self):
-		self._log.debug('')
-		self.scribbleWindow.hide()
-		self.signal_saveAnnotations.emit(self.scribbleWindow, self.THUMBNAIL)
-
 
 class LinkedVersionButton(QtGui.QPushButton):
 	playLinkedVersion = QtCore.Signal(object)
+	linkButtonSignal = QtCore.Signal(str)
+
 	_log = register_logger(_LOGNAME+'.LinkedVersionButton')
 
 	config = {'dayLabelHeight': 30,

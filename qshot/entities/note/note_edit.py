@@ -72,19 +72,6 @@ class NoteFormController(object):
 		gui.button_screenGrab.clicked[bool].connect(self.NoteApp.attachments.screengrab)
 		gui._row4_noteContent.receivedDrop.connect(self.NoteApp.attachments.attach_image)
 
-		form.signal_saveAnnotations.connect(self.NoteApp.attachments.save_annotated_image)
-		form.signal_deleteAttachment.connect(self.NoteApp.attachments.delete_attachment)
-		form.signal_revertAnnotations.connect(self.NoteApp.attachments.revert_annotations)
-
-##		def editAttachment(what, args):
-##			if what=='delete_attachment':
-##				self.NoteApp.attachments.delete_attachment()
-##			if what=='revert_annotations':
-##				self.NoteApp.attachments.revert_annotations()
-##			if what=='save_annotated_image':
-##				self.NoteApp.attachments.save_annotated_image()
-##		self._form.editAttachment.connect(editAttachment)
-
 
 	def _onEditingStuff(self, what):
 		self._nag(what)
@@ -164,9 +151,6 @@ class NoteFormController(object):
 
 class NoteEditArea(_base_classes._NoteEditArea_base):
 	note_signal = QtCore.Signal(str, dict)
-	signal_saveAnnotations = QtCore.Signal(object, list)
-	signal_deleteAttachment = QtCore.pyqtSignal(list)
-	signal_revertAnnotations = QtCore.pyqtSignal(list)
 
 	_log = register_logger(_LOGNAME+'.NoteEditArea')
 	_nag = _log.nag if note_init.LOTSALOG else lambda *x: x
@@ -361,16 +345,10 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		butt = attachment_widgets.ThumbnailButton(self)
 		self.gui.noteAttachmentsWidget.layout().addWidget(butt)
 		self.picture_boxes.append(butt)
-##		butt.signal_delete_attachment.connect(lambda: self.editAttachment.emit('delete_attachment'))
-##		butt.signal_revert_annotations.connect(lambda: self.editAttachment.emit('revert_annotations'))
-##		butt.signal_save_annotated_image.connect(lambda: self.editAttachment.emit('save_annotated_image'))
-		butt.signal_saveAnnotations.connect(self.signal_saveAnnotations)
-		butt.signal_deleteAttachment.connect(self.signal_deleteAttachment)
-		butt.signal_revertAnnotations.connect(self.signal_revertAnnotations)
+		butt.thumbnailButtonSignal.connect(self.note_signal)
 		butt.hide()
 		butt.setToolTip('pictureBox_%i'%index)
 		butt.setObjectName('pictureBox_%i'%index)
-
 
 	def __gui_state(): pass
 
