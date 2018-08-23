@@ -402,7 +402,7 @@ class LinkedVersionButton(QtGui.QPushButton):
 	def __init__(self, parent, app):
 		super(LinkedVersionButton, self).__init__(parent)
 		self._log.nag('')
-		self._version = None
+		self.entity = None
 		self._hover = False
 		self._icons = _Icons()
 		self.app = app
@@ -428,7 +428,6 @@ class LinkedVersionButton(QtGui.QPushButton):
 		    'shorten_shotname': True
 		}
 
-	def load(self, version):
 	def load(self, version, attachments):
 		self._log.nag('')
 		self.show()
@@ -439,7 +438,7 @@ class LinkedVersionButton(QtGui.QPushButton):
 	def clear(self):
 		self._log.nag('')
 		self.hide()
-		self._version = None
+		self.entity = None
 
 ##	def playCommand(self):
 ##		self._log.debug('')
@@ -457,16 +456,16 @@ class LinkedVersionButton(QtGui.QPushButton):
 	def mousePressEvent(self, event):
 		pos, iconPos = event.pos(), self._iconPositions
 
-		if self._version['entity_type']=='Version':
+		if self.entity['entity_type']=='Version':
 			self.linkButtonSignal.emit('play_version',
-			                           {'version': self._version})
-		elif self._version['entity_type']=='Assetfile':
+			                           {'version': self.entity})
+		elif self.entity['entity_type']=='Assetfile':
 			# This signal is never received by app for some bizarre reason
 			##self.linkButtonSignal.emit('show_in_viewer',
-			##                           {'mediaItems': [self._version], 'startAt': 0})
+			##                           {'mediaItems': [self.entity], 'startAt': 0})
 			# just call app directly and deal with this some other sunny day
 			self.app.execute_command('show_in_viewer',
-			                           {'mediaItems': [self._version], 'startAt': 0})
+			                           {'mediaItems': [self.entity], 'startAt': 0})
 		else:
 			what = ''
 			if iconPos['scribble'] and iconPos['scribble'].contains(pos):
@@ -497,7 +496,7 @@ class LinkedVersionButton(QtGui.QPushButton):
 		self.repaint()
 
 	def paintEvent(self, event ):
-		if not self._version:
+		if not self.entity:
 			return
 
 		painter = QtGui.QPainter()
@@ -549,7 +548,7 @@ class LinkedVersionButton(QtGui.QPushButton):
 		painter.setPen(self._painting['shotNamePen'])
 		painter.setFont(self._painting['shotNameFont'])
 
-		text = self._version['code']
+		text = self.entity['code']
 
 		# Ellide text from left, since usually that will be the shot name
 		if self._hover and self._showScribbleIcon():
@@ -557,9 +556,9 @@ class LinkedVersionButton(QtGui.QPushButton):
 		rect = self._shotNameRect(x, y, w, h)
 		vis = self.visibleRegion().rects()[0]
 		metrics = QtGui.QFontMetrics(self._painting['shotNameFont'])
-		title =  (self._version['code'] + ' (%s)'
-		          %  ('Gallery' if self._version['entity_type']=='Assetfile'
-		              else self._version['entity_type']))
+		title =  (self.entity['code'] + ' (%s)'
+		          %  ('Gallery' if self.entity['entity_type']=='Assetfile'
+		              else self.entity['entity_type']))
 		elided  = metrics.elidedText(title, Qt.ElideLeft, vis.width())
 
 		painter.drawText(rect,  Qt.AlignLeft | Qt.AlignTop, elided)
@@ -572,12 +571,12 @@ class LinkedVersionButton(QtGui.QPushButton):
 	def _paintVersionInfo(self, painter, thumbnailWidth, ):
 		painter.setPen(self._painting['infoPen'])
 		x, y, w, ht = self._versionInfoRectNumbers(thumbnailWidth)
-		if self._version['entity_type']=='Version':
+		if self.entity['entity_type']=='Version':
 			prefix = 'Rendered '
-			date = self._version['newest']
+			date = self.entity['newest']
 		else:
 			prefix = 'Modified '
-			date = self._version['file_modified']
+			date = self.entity['file_modified']
 
 		painter.drawText(x, y, w, ht,
 				         Qt.AlignLeft | Qt.AlignTop,
@@ -587,9 +586,9 @@ class LinkedVersionButton(QtGui.QPushButton):
 				         Qt.AlignLeft | Qt.AlignTop,
 				         '(%s)' % h.time_ago(date))
 
-		if self._version['length']:
-			frames = ('1 frame' if self._version['length'] ==1 \
-		          else '%i frames' % self._version['length'])
+		if self.entity['length']:
+			frames = ('1 frame' if self.entity['length'] ==1 \
+		          else '%i frames' % self.entity['length'])
 			painter.drawText(x, y+36, w, ht,
 		                     Qt.AlignLeft | Qt.AlignTop,
 		                     frames)
@@ -680,15 +679,15 @@ class LinkedVersionButton(QtGui.QPushButton):
 
 	def _showRemoveAnnotationIcon(self):
 		return False
-		#return self._version['entity_type'] != 'Version'
+		#return self.entity['entity_type'] != 'Version'
 
 	def _showDeleteAttachmentIcon(self):
 		return False
-		#return self._version['entity_type'] != 'Version'
+		#return self.entity['entity_type'] != 'Version'
 
 	def _showScribbleIcon(self):
 		return False
-		#return self._version['entity_type'] != 'Version'
+		#return self.entity['entity_type'] != 'Version'
 
 
 class LinkedAssetfileButton(LinkedVersionButton):
@@ -700,9 +699,9 @@ class LinkedAssetfileButton(LinkedVersionButton):
 
 		painter.drawText(x, y, w, ht,
 				         Qt.AlignLeft | Qt.AlignTop,
-		                 self._prettyDate(self._version['file_modified']))
+		                 self._prettyDate(self.entity['file_modified']))
 
 		painter.drawText(x, y+18, w, ht,
 				         Qt.AlignLeft | Qt.AlignTop,
-				         '(added by %s, %s)' % (self._version['created_by_str'],
-		                                        self._prettyDate(self._version['created_at'])))
+				         '(added by %s, %s)' % (self.entity['created_by_str'],
+		                                        self._prettyDate(self.entity['created_at'])))
