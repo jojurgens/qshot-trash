@@ -379,11 +379,11 @@ class ThumbnailButton(qt.QtGui.QPushButton):
 		painter.end()
 
 
-class LinkedVersionButton(QtGui.QPushButton):
+class LinkedImageButton(QtGui.QPushButton):
 	playLinkedVersion = QtCore.Signal(object)
 	linkButtonSignal = QtCore.Signal(str, dict)
 
-	_log = register_logger(_LOGNAME+'.LinkedVersionButton')
+	_log = register_logger(_LOGNAME+'.LinkedImageButton')
 
 	config = {'dayLabelHeight': 30,
 		      'emptySucker': 20,
@@ -400,19 +400,20 @@ class LinkedVersionButton(QtGui.QPushButton):
 	_height = 105
 
 	def __init__(self, parent, app):
-		super(LinkedVersionButton, self).__init__(parent)
+		super(LinkedImageButton, self).__init__(parent)
 		self._log.nag('')
 		self.entity = None
 		self._hover = False
 		self._icons = _Icons()
 		self.app = app
+		self.DICT = self.__dict__
 		self._playIcon = qicons.Icon(qshot.ROOT+r'\qt\tank\playback_label\play_icon.png').QPixmap
 		self._playIconInactive = qicons.Icon(qshot.ROOT+r'\qt\tank\playback_label\play_icon_inactive.png').QPixmap
 
 		#self.setFixedWidth(140)
 		self.setFixedHeight(self._height)
 		self.setStyleSheet('background-color:fuchsia')
-		self.setObjectName('LinkedVersionButton')
+		self.setObjectName('LinkedImageButton')
 		self.setMouseTracking(True)
 
 		boldFont = QtGui.QFont()
@@ -428,11 +429,12 @@ class LinkedVersionButton(QtGui.QPushButton):
 		    'shorten_shotname': True
 		}
 
-	def load(self, version, attachments):
+	def loadAttachment(self, version, attachments=None):
 		self._log.nag('')
 		self.show()
 		self.entity = version
 		self.attachments = attachments
+	load = loadAttachment
 ##		self.repaint()
 
 	def clear(self):
@@ -460,12 +462,30 @@ class LinkedVersionButton(QtGui.QPushButton):
 			self.linkButtonSignal.emit('play_version',
 			                           {'version': self.entity})
 		elif self.entity['entity_type']=='Assetfile':
+			images, startAt = [], 0
+			if self.attachments:
+				#for i, attachment in enumerate(self.attachments):
+				#	if attachment[-1] == self.THUMBNAIL:
+				#		startAt = i
+				#	images.append(attachment[-1])
+				images = [self.attachments[0][-1]]
+
+				# Not sure about this, but seems we need to modify `images`	to make
+				# compatible, since ImageViewer excepts Assetfile data
+				for i, img in enumerate(images):
+					img = img.copy()
+					img['path'] = img['thumbnail_source']
+					img['entity_type'] = 'atttachment_hack'
+					images[i] = img
+			else:
+				images = [self.entity]
+
 			# This signal is never received by app for some bizarre reason
 			##self.linkButtonSignal.emit('show_in_viewer',
 			##                           {'mediaItems': [self.entity], 'startAt': 0})
 			# just call app directly and deal with this some other sunny day
 			self.app.execute_command('show_in_viewer',
-			                           {'mediaItems': [self.entity], 'startAt': 0})
+			                         {'mediaItems': images, 'startAt': startAt})
 		else:
 			what = ''
 			if iconPos['scribble'] and iconPos['scribble'].contains(pos):
@@ -483,15 +503,15 @@ class LinkedVersionButton(QtGui.QPushButton):
 	def mouseMoveEvent(self, e):
 		if e.pos().x() > self.width()-100 and e.pos().y() < 30:
 			self.repaint()
-		super(LinkedVersionButton, self).mouseMoveEvent(e)
+		super(LinkedImageButton, self).mouseMoveEvent(e)
 
 	def enterEvent(self, event):
-		super(LinkedVersionButton, self).enterEvent(event)
+		super(LinkedImageButton, self).enterEvent(event)
 		self._hover = True
 		self.repaint()
 
 	def leaveEvent(self, event):
-		super(LinkedVersionButton, self).leaveEvent(event)
+		super(LinkedImageButton, self).leaveEvent(event)
 		self._hover = False
 		self.repaint()
 
@@ -556,9 +576,12 @@ class LinkedVersionButton(QtGui.QPushButton):
 		rect = self._shotNameRect(x, y, w, h)
 		vis = self.visibleRegion().rects()[0]
 		metrics = QtGui.QFontMetrics(self._painting['shotNameFont'])
-		title =  (self.entity['code'] + ' (%s)'
-		          %  ('Gallery' if self.entity['entity_type']=='Assetfile'
-		              else self.entity['entity_type']))
+		if self.attachments:
+			title =  os.path.basename(self.attachments[0][0]['thumbnail_source'])
+		else:
+			title =  (self.entity['code'] + ' (%s)'
+				      %  ('Gallery' if self.entity['entity_type']=='Assetfile'
+				          else self.entity['entity_type']))
 		elided  = metrics.elidedText(title, Qt.ElideLeft, vis.width())
 
 		painter.drawText(rect,  Qt.AlignLeft | Qt.AlignTop, elided)
@@ -690,7 +713,10 @@ class LinkedVersionButton(QtGui.QPushButton):
 		#return self.entity['entity_type'] != 'Version'
 
 
-class LinkedAssetfileButton(LinkedVersionButton):
+class LinkedVersionButton(LinkedImageButton):
+	pass
+
+class LinkedAssetfileButton(LinkedImageButton):
 	_height = 155
 
 	def _paintVersionInfo(self, painter, thumbnailWidth, ):
