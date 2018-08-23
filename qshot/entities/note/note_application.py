@@ -583,6 +583,10 @@ class NoteGuiApp(NoteApplication):
 			self.attachments.show_scribble(**args)
 		elif what=='revert_annotations':
 			self.attachments.revert_annotations(**args)
+		elif what=='show_in_viewer':
+			self.attachments.show_in_viewer(**args)
+		elif what=='play_version':
+			self.attachments.play_version(**args)
 		else:
 			super(NoteGuiApp, self).execute_command(what, args)
 
@@ -816,6 +820,20 @@ class Attachments(object):
 		dlg.grabbedImages.connect(lambda images: callback(self, images))
 		dlg.capture()
 		dlg.exec_()
+
+	def show_in_viewer(self, mediaItems, startAt):
+		import qshot.entities.assetfile.page.gallery_viewer as viewer
+		viewer.load(self.app.window, mediaItems, startAt,
+		            showGalleryStatusWidgets=False)
+
+	def play_version(self, version):
+		import qshot.gui.pages.playback as playback
+		rv = playback.do_rv('Version', [version],
+		                    self.app._parent_app.global_config['playback'],
+		                    self.app.show_error)
+		if rv:
+			rv.play()
+
 
 
 def _camel_to_snake(name):

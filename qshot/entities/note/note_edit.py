@@ -323,8 +323,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 ##			#  but... we're NOT - this is only called by self.build()
 ##			self._versionButton.hide()
 ##			self._versionButton.deleteLater()
-		butt = qshot.entities.note.widgets.attachments.LinkedVersionButton(self)
-		butt.linkButtonSignal.connect(lambda x: self.note_signal.emit(x, {}))
+		butt = qshot.entities.note.widgets.attachments.LinkedVersionButton(self, self.NoteApp)
+		butt.linkButtonSignal.connect(lambda *x: self.note_signal.emit(*x))
 		butt.clicked.connect(self.NoteApp.play)
 		self.gui._row4_noteContent_vLayout.addWidget(butt)
 		self._versionButton = butt
@@ -336,7 +336,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			# eh.... why are we deleting the old one instead of reusing it?
 			self._assetfileButton.hide()
 			self._assetfileButton.deleteLater()
-		butt = qshot.entities.note.widgets.attachments.LinkedAssetfileButton(self)
+		butt = qshot.entities.note.widgets.attachments.LinkedAssetfileButton(self, self.NoteApp)
 		butt.clicked.connect(self.NoteApp.play)
 		self.gui._row4_noteContent_vLayout.addWidget(butt)
 		self._assetfileButton = butt

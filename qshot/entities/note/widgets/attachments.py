@@ -346,10 +346,8 @@ class ThumbnailButton(qt.QtGui.QPushButton):
 			img['path'] = img['thumbnail_source']
 			img['entity_type'] = 'atttachment_hack'
 			images[i] = img
-
-		import qshot.entities.assetfile.page.gallery_viewer as viewer
-		viewer.load(parent=self, mediaItems=images, startAt=startAt,
-		            showGalleryStatusWidgets=False)
+		self.thumbnailButtonSignal.emit('show_in_viewer',
+		                                {'mediaItems': images, 'startAt': startAt})
 
 	def paintEvent(self, event):
 		super(ThumbnailButton, self).paintEvent(event)
@@ -401,12 +399,13 @@ class LinkedVersionButton(QtGui.QPushButton):
 	_offset = 7
 	_height = 105
 
-	def __init__(self, parent):
+	def __init__(self, parent, app):
 		super(LinkedVersionButton, self).__init__(parent)
 		self._log.nag('')
 		self._version = None
 		self._hover = False
 		self._icons = _Icons()
+		self.app = app
 		self._playIcon = qicons.Icon(qshot.ROOT+r'\qt\tank\playback_label\play_icon.png').QPixmap
 		self._playIconInactive = qicons.Icon(qshot.ROOT+r'\qt\tank\playback_label\play_icon_inactive.png').QPixmap
 
@@ -456,17 +455,27 @@ class LinkedVersionButton(QtGui.QPushButton):
 	def mousePressEvent(self, event):
 		pos, iconPos = event.pos(), self._iconPositions
 
-		what = ''
-		if iconPos['scribble'] and iconPos['scribble'].contains(pos):
-			what = 'show_scribble'
-		elif iconPos['trash'] and iconPos['trash'].contains(pos):
-			what = 'remove_attachment'
-		elif iconPos['revert'] and iconPos['revert'].contains(pos):
-			what = 'revert_annotations'
+		if self._version['entity_type']=='Version':
+			self.linkButtonSignal.emit('play_version',
+			                           {'version': self._version})
+		elif self._version['entity_type']=='Assetfile':
+			# This signal is never received by app for some bizarre reason
+			##self.linkButtonSignal.emit('show_in_viewer',
+			##                           {'mediaItems': [self._version], 'startAt': 0})
+			# just call app directly and deal with this some other sunny day
+			self.app.execute_command('show_in_viewer',
+			                           {'mediaItems': [self._version], 'startAt': 0})
 		else:
-			what = 'show_thingamaboob'
+			what = ''
+			if iconPos['scribble'] and iconPos['scribble'].contains(pos):
+				what = 'show_scribble'
+			elif iconPos['trash'] and iconPos['trash'].contains(pos):
+				what = 'remove_attachment'
+			elif iconPos['revert'] and iconPos['revert'].contains(pos):
+				what = 'revert_annotations'
+			else:
+				self
 
-		if what:
 			self._log.debug('emit '+what)
 			self.linkButtonSignal.emit(what, {'attachment': None})
 
