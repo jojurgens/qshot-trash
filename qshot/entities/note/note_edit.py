@@ -465,7 +465,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			if len(note['assetfiles'])>1:
 				warnings.warn('Note is connected to more than 1 assetfiles')
 				self._log.warn('Note is connected to more than 1 assetfiles')
-			self._assetfileButton.load(note['assetfiles'][0])
+			self._assetfileButton.load(note['assetfiles'][0], note['attachment'])
 
 	@property
 	def _note_values(self):

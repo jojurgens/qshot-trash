@@ -429,9 +429,11 @@ class LinkedVersionButton(QtGui.QPushButton):
 		}
 
 	def load(self, version):
+	def load(self, version, attachments):
 		self._log.nag('')
 		self.show()
-		self._version = version
+		self.entity = version
+		self.attachments = attachments
 ##		self.repaint()
 
 	def clear(self):
@@ -525,7 +527,10 @@ class LinkedVersionButton(QtGui.QPushButton):
 		painter.end()
 
 	def _paintThumbnail(self, painter, x, y, w, h):
-		thumbnail = self._version['thumbnail']
+		if self.attachments:
+			thumbnail = self.attachments[0][-1]
+		else:
+			thumbnail = self.entity['thumbnail']
 
 		if thumbnail and thumbnail['thumbnail_path']:
 			img = thumbnail['thumbnail_path']
