@@ -532,17 +532,18 @@ class StatusBarInfo(object):
 		for s in self.selected:
 			for t in s['tasks']:
 				step = t['step']
-				tasks[step]['bid_days']  += t['bid_days'] or 0
-				tasks[step]['worked']    += t['worked'] or 0
-				tasks[step]['remaining'] += t['remaining'] or 0
+				if step in tasks:
+					tasks[step]['bid_days']  += t['bid_days'] or 0
+					tasks[step]['worked']    += t['worked'] or 0
+					tasks[step]['remaining'] += t['remaining'] or 0
 
 		data = [
 		    '<table cellpadding="2" style="font-size:small; border: 1px solid grey; border-collapse:collapse;">',
 		    '<tr style="background:rgb(40,40,40);color:white">'
 		    '<td></td>'
-		    '<td style="border: 1px solid grey">Bid</td>'
-		    '<td style="border: 1px solid grey">Worked</td>'
-		    '<td style="border: 1px solid grey">Remain</td></tr>']
+		    '<td style="border: 1px solid grey; width:25px">Bid</td>'
+		    '<td style="border: 1px solid grey; width:25px">Worked</td>'
+		    '<td style="border: 1px solid grey; width:25px">Remain</td></tr>']
 
 		for step in steps:
 			if step.code not in ('animatic','editorial','sculpt','mockup'):

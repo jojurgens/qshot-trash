@@ -105,8 +105,9 @@ def html(entity_type, entities, options=None, APP=None):
 		          '\n       created_by_str, created_at, data'
 		          '\n  FROM Activity'
 		          '\n  WHERE {link_type}_id = {link_id}'
+		          '\n  AND {link_type}_id = {link_id}'
 		          '\n    AND `group`="task_status"'
-		          '\n AND hide=0')
+		          '\n    AND hide=0')
 		         .format(link_id=link_id, **task))
 
 	else:
@@ -122,8 +123,15 @@ def html(entity_type, entities, options=None, APP=None):
 
 		query = ('SELECT id, _thumbnail, name, `group`, entity_code, text, created_by_str,'
 		         ' created_at, data, shotname'
-		         ' FROM Activity WHERE %s = %i ORDER BY created_at DESC'
+		         ' FROM Activity WHERE %s = %i '
+		         ' ORDER BY created_at DESC'
 			     % (id_column, ids[0])) #','.join(map(str, ids))))
+		# ' `text` NOT LIKE "%%to Omit"' # no damnit, NULL and stuff
+		# test only showing publishes
+		##query = ('SELECT id, _thumbnail, name, `group`, entity_code, text, created_by_str,'
+		##         ' created_at, data, shotname'
+		##         ' FROM Activity WHERE `group`="asset_published" ORDER BY created_at DESC LIMIT 20')
+
 
 	result = execute(query, scoped_session=True)
 	if not result:

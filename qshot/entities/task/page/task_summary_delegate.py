@@ -411,7 +411,8 @@ class TaskSummaryDelegate(_base_classes._base_TaskSummaryDelegate):
 				result = BID + ADJUST - WORKED # oops
 				if not round(result,1)==round(REMAIN,1):
 					if 'qshot-dev' in __file__:
-						raise Exception("FITTA")
+						taskname = task['code'],task['id']
+						print("remain mismatch: bid:{BID:.1f} + adj:{ADJUST:.1f} - wor:{WORKED:.1f} = {result} (db: {REMAIN}) on {taskname}".format(**locals()))
 				if result > 0:
 					bid_text += '\nResult: +{0:.1f}'.format(result)
 				else:

@@ -82,6 +82,7 @@ class ActivityLoadThread(QtCore.QThread):
 		html = activity_html.html(self.entity_type, self.entities)
 		self.result.emit(self, html)
 
+
 if __name__=='__main__':
 	app = QtGui.QApplication([])
 	widget = ActivityTab(None, None)

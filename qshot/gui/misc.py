@@ -239,10 +239,10 @@ class ConfigMenu(QtGui.QMenu):
 		               lambda *x: run_jupyter(),
 		               icon=qicons.logos.tripletex_16)
 
-##		qth.makeAction(schedule, 'Microsoft Project Sync...',
-##		               lambda *x: run_script('/apps/schedule/msproject_sync_gui.py'),
-##		               icon=qicons.apps.msproject,
-##		               enabled=False)
+		qth.makeAction(schedule, 'Microsoft Project Sync...',
+		               run_msproject_sync,
+		               icon=qicons.apps.msproject,
+		               enabled=False)
 ##		schedule.addSeparator()
 ##		qth.makeAction(schedule, 'Export Assets to MsProject Csv',
 ##		               lambda *x: run_script('/apps/schedule/export_qshot_asset_csv.py'),
@@ -1060,6 +1060,7 @@ def run_turtlesex():
 	root = r'C:\qvisten_pipeline\qshot_testing\qshot-3\qshot\apps\schedule'
 	os.startfile(root+'\\tripletex_import_kutoppen.bat')
 	#os.startfile(root+'\\tripletex_import_sabeltann.bat')
+
 def run_jupyter():
 	import os
 	notebook_path = ''
@@ -1074,3 +1075,8 @@ def run_jupyter():
 	print "os.chdir(r'C:\qvisten_pipeline\qshot_testing\qshot-3\scripts\jupyter')"
 	print "os.startfile(r'%s')" % notebook_path
 	os.startfile(notebook_path)
+
+def run_msproject_sync():
+	import subprocess
+	subprocess.Popen(r"C:\python27\pythonw.exe",
+	                 r"C:\qvisten_pipeline\qshot_testing\qshot-3\qshot\apps\ms_project_sync\MAIN.pyw")

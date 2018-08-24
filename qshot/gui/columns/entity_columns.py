@@ -82,9 +82,11 @@ class PriorityDelegate(qgrid_delegates.BaseDelegate):
 			#if not self._colorRange:
 			self.defineColors()
 			prio = int(data.value)
-			if prio < 4:
+			if prio==0:
+				return  QtGui.QColor('darkgrey'), bgColor
+			elif prio < 4:
 				return  QtGui.QColor(1,1,1), QtGui.QColor('orange')
-			if prio < 16:
+			elif prio < 16:
 				start = Color("yellow")
 				end = Color('orange')
 				colorRange = list(start.range_to(end,10))
