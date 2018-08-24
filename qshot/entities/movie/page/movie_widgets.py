@@ -124,14 +124,18 @@ class MovieView(QtWebKit.QWebView):
 		self.webView.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Vertical, QtCore.Qt.ScrollBarAlwaysOn)
 		self.webView.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Horizontal, QtCore.Qt.ScrollBarAlwaysOff)
 
-	def loadInfoPanel(self, entity, notes=None, page=None):
-		if not entity:
+	def loadInfoPanel(self, page, notes=None):
+		entities = page.selectedEntities()
+		if not entities[0]:
 			self.webView.setHtml('')
-		elif entity and ['entity_type']=='Movie':
+			return
+
+		entity = entities[0]
+		if entity and ['entity_type']=='Movie':
 			self.loadMovieInfo(entity)
 		else:
 			note_html = []
-			if notes:
+			if notes and len(entities)==1:
 				notes = [x for x in notes if not x['closed']]
 				closed = [x for x in notes if x['closed']]
 				if notes:
@@ -163,13 +167,14 @@ class MovieView(QtWebKit.QWebView):
 ##			note_html.append('<div style="font-size:14px;'
 ##			                 'font-weight:bold; margin-bottom:5px">Activity:</div>')
 			# -----------------------------------------------------------------
+			if len(entities)==1:
+				import qshot.apps.activity.activity_html as activity_html
+				activity_html = activity_html.html(entity['entity_type'], [entity], page) # Hack @40923: Pass page so we can do all the statistics/info stuff
+			else:
+				activity_html = ''
 
-			import qshot.apps.activity.activity_html as activity_html
-			activity_html = activity_html.html(entity['entity_type'], [entity], page) # Hack @40923: Pass page so we can do all the statistics/info stuff
-			html = []
-
+			html = ['<body style="color:rgb(230,230,230); font-family:arial; font-size:12px">']
 			import qshot.gui.info as info
-			reload(info)
 			hack = info.StatusBarInfo(page.page_type, page.ENTITY_LIST2,
 			                                    page.selectedEntities())
 			text = hack.selectionInfoText(detailed=True)
@@ -190,7 +195,6 @@ class MovieView(QtWebKit.QWebView):
 				    '<div style="padding:10px">%s</div>' % note_html,
 				    ('<hr style="border-color: rgb(55,55,55);'
 				     'border-top: 1px dashed #8c8b8b; margin-top:5px; margin-bottom:15px">')])
-
 
 			if activity_html:
 				html.extend(['<span style="font-size:14px;font-weight:bold;">Activity:</span>',

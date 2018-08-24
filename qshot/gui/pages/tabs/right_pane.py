@@ -373,7 +373,7 @@ class InfoPanel(QtGui.QWidget):
 		self.newNoteWidget.reset()
 		self.newNoteWidget.fillStepCombo(entity)
 		tm = time.time()
-		self.webView.loadInfoPanel(entity, notes, page) # Hack @40923: Pass page so we can do all the statistics/info stuff
+		self.webView.loadInfoPanel(page, notes) # Hack @40923: Pass page so we can do all the statistics/info stuff
 		print 'Load panel:', round(time.time()-tm, 3)
 
 	def clear(self):

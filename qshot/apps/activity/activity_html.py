@@ -292,12 +292,10 @@ def html(entity_type, entities, options=None, APP=None):
 			else:
 				html.append(TEMPLATE_1.format(**x))
 
-	header = '<body style="color:rgb(230,230,230); font-family:arial; font-size:12px">'
-	#print 'GENERATED HTML', round(time.time()-tm, 3)
 	if 'qshot-dev' in __file__:
 		html.append('<i>Generated in %s seconds</i>' % round(time.time()-tm, 3))
 
-	return header + '\n'.join(html)
+	return '\n'.join(html)
 
 
 
