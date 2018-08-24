@@ -509,22 +509,39 @@ def find_notes_by_linked_entity(link_type,
 
 	if link_type=='Shot':
 		# xeftt1
-		query = Note.query(joinedload=['versions','tasks','assetfiles'])\
-		            .join(table.notes).filter(table.id==linked_id)
+		query = Note.query(joinedload=['versions','tasks','assetfiles'])
 	else:
-		query = Note.query(joinedload=['tasks','assetfiles'])\
-		            .join(table.notes).filter(table.id==linked_id)
+		query = Note.query(joinedload=['tasks','assetfiles'])
 
+	query = query.join(table.notes)
 	if force_include_notes:
-		query = query.filter(m.or_(table.id==linked_id, Note.id.in_(force_include_notes)))
+		query = query.join(table.notes).filter(m.or_(table.id==linked_id,
+		                                             Note.id.in_(force_include_notes)))
 	else:
-		query = query.filter(table.id==linked_id)
+		query = query.join(table.notes).filter(table.id==linked_id)
 
+	m.sqh.print_query(query)
 	result = query.all()
+
 	if return_query:
 		return query
 	elif extract:
-		return [x.extract() for x in query.all()]
+		notes = [x.extract() for x in query.all()]
+
+		if link_type=='Shot' and extract:
+			# Append any sticky sequence notes
+			import time
+			tm = time.time()
+			seqnotes = Note.query(joinedload=['versions','tasks','assetfiles'])\
+				           .join(m.Sequence.notes)\
+				           .filter(m.Sequence.id==parent_entity['sequence_id'],
+				                   Note.type=='sticky')
+			seqnotes = [x.extract() for x in seqnotes.all()]
+			for x in seqnotes:
+				x['SEQNOTE_ON_SHOTS'] = parent_entity['seqname']
+			notes.extend(seqnotes)
+			print 'Add seq query {0:.2f}'.format(time.time()-tm)
+		return notes
 	else:
 		return query.all()
 
