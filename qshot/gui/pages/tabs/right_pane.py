@@ -112,7 +112,8 @@ class RightPane(QtGui.QWidget):
 			notes = ctx.notes
 
 			if 'Activity' in visiblePanels or force:
-				self.activityPanel.load(entity, notes)
+				# Hack @40923: Pass page so we can do all the statistics/info stuff
+				self.activityPanel.loadInfoPanel(entity, notes, self.page)
 
 			if self._paneConfig.hasMedia and ('Media' in visiblePanels or force):
 				movie = self.getMovie(entity)
@@ -125,8 +126,14 @@ class RightPane(QtGui.QWidget):
 
 				if entity['entity_type']=='Version':
 					self.mediaPanel.gui.filmStripWidget.setThumbnail(entity)
-				else:
+				elif entity['entity_type']=='Shot':
 					self.mediaPanel.gui.filmStripWidget.setThumbnail(entity['version_latest'])
+				else:
+					# Seems this may get called when clicking a Gallery item.
+					# Perhaps we do want to load the item in the sidebar, but
+					# we'll deal with that later
+					self.setTitle(entity)
+					return
 				self.mediaPanel.gui.filmStripWidget.repaint()
 				setVlcStyleSheet(self.mediaPanel)
 			self.setTitle(entity)
@@ -360,13 +367,13 @@ class InfoPanel(QtGui.QWidget):
 		self.mainLayout.addWidget(self.newNoteWidget)
 		self.mainLayout.addWidget(self.webView)
 
-	def load(self, entity, notes=None):
+	def loadInfoPanel(self, entity, notes=None, page=None):
 		self.log.debug('')
 		self._current = (entity, notes)
 		self.newNoteWidget.reset()
 		self.newNoteWidget.fillStepCombo(entity)
 		tm = time.time()
-		self.webView.load(entity, notes)
+		self.webView.loadInfoPanel(entity, notes, page) # Hack @40923: Pass page so we can do all the statistics/info stuff
 		print 'Load panel:', round(time.time()-tm, 3)
 
 	def clear(self):

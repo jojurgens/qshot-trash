@@ -124,7 +124,7 @@ class MovieView(QtWebKit.QWebView):
 		self.webView.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Vertical, QtCore.Qt.ScrollBarAlwaysOn)
 		self.webView.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Horizontal, QtCore.Qt.ScrollBarAlwaysOff)
 
-	def load(self, entity, notes=None):
+	def loadInfoPanel(self, entity, notes=None, page=None):
 		if not entity:
 			self.webView.setHtml('')
 		elif entity and ['entity_type']=='Movie':
@@ -162,10 +162,27 @@ class MovieView(QtWebKit.QWebView):
 ##				                     'border-top: 1px dashed #8c8b8b; margin-top:15px">')
 ##			note_html.append('<div style="font-size:14px;'
 ##			                 'font-weight:bold; margin-bottom:5px">Activity:</div>')
+			# -----------------------------------------------------------------
 
 			import qshot.apps.activity.activity_html as activity_html
-			activity_html = activity_html.html(entity['entity_type'], [entity])
+			activity_html = activity_html.html(entity['entity_type'], [entity], page) # Hack @40923: Pass page so we can do all the statistics/info stuff
 			html = []
+
+			import qshot.gui.info as info
+			reload(info)
+			hack = info.StatusBarInfo(page.page_type, page.ENTITY_LIST2,
+			                                    page.selectedEntities())
+			text = hack.selectionInfoText(detailed=True)
+			html.append('<b>' + text[0] + '</font></b>')
+
+			if len(text)==2:
+				html.append('<br>%s<br><br>' % text[1])
+
+			html.extend(hack.selectedTaskInfo())
+
+			html.append(('<hr style="border-color: rgb(55,55,55);'
+			             'border-top: 1px dashed #8c8b8b; margin-top:5px; margin-bottom:15px">'))
+
 			if note_html:
 				note_html = '<br>'.join(note_html)
 				html.extend([
@@ -173,6 +190,8 @@ class MovieView(QtWebKit.QWebView):
 				    '<div style="padding:10px">%s</div>' % note_html,
 				    ('<hr style="border-color: rgb(55,55,55);'
 				     'border-top: 1px dashed #8c8b8b; margin-top:5px; margin-bottom:15px">')])
+
+
 			if activity_html:
 				html.extend(['<span style="font-size:14px;font-weight:bold;">Activity:</span>',
 			             '<div style="padding:10px">%s</div>' % activity_html])
