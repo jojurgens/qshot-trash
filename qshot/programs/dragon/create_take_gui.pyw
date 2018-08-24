@@ -531,7 +531,7 @@ class CreateTakeGui(window2.MainWindow):
 
 
 import qshot.sm.gui.shotform as shotform
-class Form(QtCore.QObject, details._FormBase):
+class Form(QtCore.QObject, shotform._FormBase):
 	signal_shoot_frame = QtCore	.pyqtSignal()
 	signal_save = QtCore.pyqtSignal()
 	signal_set_status = QtCore.pyqtSignal(str)
@@ -1239,6 +1239,7 @@ class AngryBobby(QtGui.QDialog):
 
 		self.gui.buttonBox.rejected.connect(lambda *x: self.onClicked('Cancel'))
 		self.gui.buttonBox.accepted.connect(lambda *x: self.onClicked('OK'))
+		self.gui.copyMessageButton.clicked.connect(self.copyMessage)
 
 	def update(self, title, message, more_text):
 		self.setWindowTitle(title)
@@ -1254,6 +1255,10 @@ class AngryBobby(QtGui.QDialog):
 		#self.setResult(self.resultCodes[what])
 		self.resultText = what
 		self.close()
+
+	def copyMessage(self):
+		clipboard = QtGui.QApplication.clipboard()
+		clipboard.setText(self.gui.plainTextEdit.toPlainText())
 
 
 def show_cuts(parent, shotname):

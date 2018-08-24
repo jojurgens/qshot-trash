@@ -398,7 +398,7 @@ class Application(object):
 	                          unicode(exception))
 
 		from qshot.lib.error_handling import stacktrace
-		stack = stacktrace(exception)
+		self._stack = stacktrace(exception)
 
 		if 'stacktrace_window' not in self.THINGS:
 			import qshot.programs.dragon.create_take_gui as crui
@@ -408,7 +408,7 @@ class Application(object):
 
 		dlg = self.THINGS['stacktrace_window']
 		dlg.update(exception.__class__.__name__,
-		           unicode(exception), '\n'.join(stack))
+		           unicode(exception), '\n'.join(self._stack))
 		dlg.show()
 
 		self.raise_exception(exception)
