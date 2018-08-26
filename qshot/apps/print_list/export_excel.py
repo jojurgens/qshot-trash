@@ -342,12 +342,14 @@ def write_excel(headers, data):
 	else:
 		code_index = -1
 
-	for row, rowdata in enumerate(expenses):
+	for rownum, rowdata in enumerate(expenses):
 		for i, value in enumerate(rowdata):
-			if i == code_index:
-				format = format_blue
-			elif row==0:
+			if value in ('""', None):
+				value = ''
+			if rownum==0:
 				format = format_header
+			elif i==code_index:
+				format = format_blue
 			else:
 				format = None
 			worksheet.write(row, i, value, format)
