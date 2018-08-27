@@ -437,6 +437,29 @@ class GigaCache(object):
 			                  'time_query': round(time.time()-tm, 3)}
 		return cls._data[key]['data']
 
+class PropertySchemaCache(object):
+	_schemas = {}
+	_schema_dict = {}
+
+	@classmethod
+	def get(self, link_type, project, refresh=False):
+		if not isinstance(project, CachedEntity):
+			project = ProjectCache.get(project)
+		key = (project.code, link_type)
+		if refresh or key not in self._schemas:
+			querystr = ("SELECT * FROM PropertySchema"
+				        " WHERE link_type='%s'"
+				        " AND project_id=%i AND retired=0") % (link_type, project.id)
+			schemas = db.execute(querystr)
+			for sch in schemas:
+				sch['project'] = project
+				sch['entity_type'] = 'PropertySchema'
+
+			schemas = map(CachedEntity, schemas)
+			self._schemas[key] = schemas
+			self._schema_dict.update(dict((x['code'],x) for x in schemas))
+		return self._schemas[key]
+
 
 if __name__=='__main__':
 	#ShotCache.shots(409, scoped_session=True)
