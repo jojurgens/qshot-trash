@@ -12,6 +12,8 @@ _LOGNAME = get_logname(__file__)
 class ToolBar(ToolBar):
 	page_type = 'PropertySchema'
 	filters_changed = QtCore.Signal(dict)
+	_searchColumns = ['code', 'name', 'link_type', 'datatype',
+	                  'description', 'category', 'projectname']
 
 	__debug = register_logger(_LOGNAME+'.ToolBar').debug
 
@@ -43,7 +45,7 @@ class ToolBar(ToolBar):
 		self.searchColumnsCombo = QtGui.QComboBox()
 		self.searchColumnsCombo.setToolTip('Select which columns to search in')
 		self.searchColumnsCombo.setStatusTip('Select which columns to search in')
-		for x in ('All', 'code', 'name','link_type', 'datatype', 'tagstr', 'description', 'projectname'):
+		for x in ['All'] + self._searchColumns:
 			self.searchColumnsCombo.addItem(x)
 		lay.addWidget(self.searchColumnsCombo)
 		self.searchColumnsCombo.currentIndexChanged.connect(self._emitChanged)
@@ -84,15 +86,15 @@ class ToolBar(ToolBar):
 		}
 
 		text = self.searchLine.text()
-		columns = self.searchColumnsCombo.currentText().lower()
-		if columns == 'all':
-			columns = None
-		if columns=='project':
-			columns = 'projectname'
-		filters = {'column': None, 'text': None}
 		if text:
-			filters = {
-			    'column':  columns,
-			    'text':     self.searchLine.text()
-		}
-		self.filters_changed.emit(filters)
+			column = self.searchColumnsCombo.currentText().lower()
+			if column == 'all':
+				filters = [[x, 'is', text]
+				           for x in self._searchColumns]
+				cond['conditions'].append({'conditions': filters,
+				                           'operator': 'any',
+				                           'hello': 3029201})
+			else:
+				cond['conditions'].append([column, 'contains', text])
+
+		self.filters_changed.emit(cond)
