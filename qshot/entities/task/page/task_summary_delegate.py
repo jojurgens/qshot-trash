@@ -446,7 +446,8 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 				result = BID + ADJUST - WORKED # oops
 				if round(result, 3) != round(REMAIN, 3):
 					REMAIN_ERROR = True
-					print 'REMAIN ERROR: %s -  %s/%s' % (task['code'], round(result, 3), round(REMAIN, 3))
+					taskname = task['code'],task['id']
+					print("remain mismatch: bid:{BID:.1f} + adj:{ADJUST:.1f} - wor:{WORKED:.1f} = {result} (db: {REMAIN}) on {taskname}".format(**locals()))
 					bid_text = 'ERROR: %s/%s' % (round(result, 3), round(REMAIN, 3))
 				else:
 					if result > 0:

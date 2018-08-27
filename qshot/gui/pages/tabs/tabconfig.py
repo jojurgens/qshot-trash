@@ -120,7 +120,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 	                  'trf_pageType': TABNAMES.explore,
 		              'code': TABNAMES.explore,
 	                  'title': 'File Browser',
-		              'icon': ima.icon('browse_tab'),
+		              'icon': ima.icon2('fa.folder'),
 		              'trf_hello': '322ras'}])
 
 	def __addQload(self):

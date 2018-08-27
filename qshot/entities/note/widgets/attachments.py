@@ -111,16 +111,14 @@ class _ThumbnailMenu(QtGui.QMenu):
 		               lambda *x: parent.show_scribble_window(),
 		               (os.path.dirname(__file__)+'/ui/icons/Paintbrush.png'))
 
-		if DELETE_ATTACHMENT_BUTTON:
-			qth.makeAction(self, 'Delete Attachment',
-			               lambda *x: parent._deleteAttachment(),
-			               qicons.actions.trash_blue)
+		qth.makeAction(self, 'Delete Attachment',
+	                   lambda *x: parent._deleteAttachment(),
+	                   qicons.actions.trash_blue)
 
-		if REMOVE_ANNOTATION and len(parent.ALL_ATTACHMENTS) > 1:
+		if len(parent.ALL_ATTACHMENTS) > 1:
 			qth.makeAction(self, 'Remove Annotations',
 			               lambda *x: parent._removeAnnotation(),
 			               qicons.actions.undo_blue_16)
-
 
 		thm = self.parent().THUMBNAIL[-1]
 
@@ -144,9 +142,7 @@ class _ThumbnailMenu(QtGui.QMenu):
 
 
 class ThumbnailButton(QtGui.QPushButton):
-	signal_saveAnnotations = QtCore.Signal(object, list)
-	signal_deleteAttachment = QtCore.pyqtSignal(list)
-	signal_revertAnnotations = QtCore.pyqtSignal(list)
+	thumbnailButtonSignal = QtCore.Signal(str, dict)
 
 	_log = register_logger(_LOGNAME+'.ThumbnailButton')
 	_nag = _log.nag if note_init.LOTSALOG else lambda *x: x
@@ -312,40 +308,19 @@ class ThumbnailButton(QtGui.QPushButton):
 		##print('x/w: %i/%i - w-x: %i' % (x,w, (w-x)))
 
 		if x >= w-20 and y <= 25:
-			self._log.debug('show_scribble_window')
-			self.show_scribble_window()
+			self._log.debug('showScribbleWindow')
+			self.thumbnailButtonSignal.emit('show_scribble', {'attachment': self.THUMBNAIL})
 
-		elif DELETE_ATTACHMENT_BUTTON\
-		     and x >= w-45 and x < w-30  and y <= 25:
+		elif  x >= w-45 and x < w-30  and y <= 25:
 			self._log.debug('_deleteAttachment')
-			self._deleteAttachment()
+			self.thumbnailButtonSignal.emit('remove_attachment', {'attachment': self.THUMBNAIL})
 
-		elif REMOVE_ANNOTATION\
-		     and x >= w-72 and x < w-50  and y <= 25\
-		     and len(self.THUMBNAIL) > 1:
+		elif x >= w-72 and x < w-50  and y <= 25 and len(self.THUMBNAIL) > 1:
 			self._log.debug('_removeAnnotation')
-			self._removeAnnotation()
+			self.thumbnailButtonSignal.emit('revert_annotations', {'attachment': self.THUMBNAIL})
 		else:
 			self._log.debug('call onClicked')
 			self.onClicked(event)
-
-	def _deleteAttachment(self):
-		self._log.debug('')
-		appi = qshot.core.get_app_from_parent(self);
-		reply = appi.gui.show_question2('Are you sure you want to remove this attachment?',
-		                                'Delete attachment',
-		                                move_to_cursor=True)
-		if reply == QtGui.QMessageBox.Yes:
-			self.signal_deleteAttachment.emit(self.THUMBNAIL)
-
-	def _removeAnnotation(self):
-		self._log.debug('')
-		appi = qshot.core.get_app_from_parent(self)
-		reply = appi.gui.show_question2('Are you sure you want to remove all annotations?',
-		                           'Restore original',
-		                           move_to_cursor=True)
-		if reply == QtGui.QMessageBox.Yes:
-			self.signal_revertAnnotations.emit(self.THUMBNAIL)
 
 	def onClicked(self, event):
 		"""Launch the ImageViewer window if mouse press is in upper right corner"""
@@ -366,12 +341,9 @@ class ThumbnailButton(QtGui.QPushButton):
 			img['path'] = img['thumbnail_source']
 			img['entity_type'] = 'atttachment_hack'
 			images[i] = img
+		self.thumbnailButtonSignal.emit('show_in_viewer',
+		                                {'mediaItems': images, 'startAt': startAt})
 
-		import qshot.entities.assetfile.page.gallery_viewer as viewer
-		viewer.load(parent=self, mediaItems=images, startAt=startAt,
-		            showGalleryStatusWidgets=False) #  what='Note-ThumbnailButton',
-
-# draw a dark rectangle under attachment iconButtons
 ##	def removeAnnotationRect(self, event, rect):
 ##		w,y = rect.width(), rect.y()
 ##		xrect = QtCore.QRect(w-72, y+2, 16, 16)
@@ -391,46 +363,29 @@ class ThumbnailButton(QtGui.QPushButton):
 			w,y = rect.width(), rect.y()
 			painter.begin(self)
 
-# draw a dark rectangle under attachment iconButtons
-##			painter.setPen(QtGui.QColor(22,22,22))
-##			if REMOVE_ANNOTATION and  len(self.THUMBNAIL)>1:
-##				painter.drawRect(w-75, 0, w, 25)
-##				painter.fillRect(w-75, 0, w, 25, QtGui.QColor(1,1,1, 80))
-##			elif DELETE_ATTACHMENT_BUTTON:
-##				painter.drawRect(w-50, 0, w, 25)
-##				painter.fillRect(w-50, 0, w, 25, QtGui.QColor(1,1,1, 80))
+		if DRAW_DARK_SQUARE:
+			# draw a dark rectangle under attachment iconButtons
+			painter.setPen(QtGui.QColor(22,22,22))
+			if len(self.THUMBNAIL)>1:
+				painter.drawRect(w-75, 0, w, 25)
+				painter.fillRect(w-75, 0, w, 25, QtGui.QColor(1,1,1, 80))
+			else:
+				painter.drawRect(w-50, 0, w, 25)
+				painter.fillRect(w-50, 0, w, 25, QtGui.QColor(1,1,1, 80))
+
+		painter.drawPixmap(w-20, y+5, self._icons.paintBrush)
+		painter.drawPixmap(w-45, y+5, self._icons.trash)
+		if  len(self.THUMBNAIL) > 1:
+			painter.drawPixmap(w-70, y+5, self._icons.revert)
+		##painter.drawText(self.rect(), qt.Qt.AlignLeft | qt.Qt.AlignTop, str(self._dimensions))
+		painter.end()
 
 
-##			painter = QtGui.QPainter()
-			painter.drawPixmap(w-20, y+5, self.pixmap)
-			if DELETE_ATTACHMENT_BUTTON:
-##				annotationrect, hovering = self.removeAnnotationRect(event, rect)
-##				if hovering:
-##					painter.fillRect(paintRect, QtGui.QColor('yellow'))
-				painter.drawPixmap(w-45, y+5, self.pixmap_trash)
-
-			if REMOVE_ANNOTATION and len(self.THUMBNAIL)>1:
-				painter.drawPixmap(w-70, y+5, self.pixmap_revert)
-			painter.end()
-		painter.drawText(self.rect(), Qt.AlignLeft | Qt.AlignTop, str(self._dimensions))
-
-	def show_scribble_window(self):
-		self._log.debug('')
-		import qshot.qt.scribble as scribble
-		sourcefile = self.THUMBNAIL[-1]['thumbnail_source']#self.THUMBNAIL[-1].get('source', self.THUMBNAIL[-1]['path'])
-		self.scribbleWindow = scribble.ScribbleWindow(self, sourcefile, doSaveFile=False)
-		self.scribbleWindow.show()
-		self.scribbleWindow.signal_saveFile.connect(self.save_annotated_image)
-
-	def save_annotated_image(self):
-		self._log.debug('')
-		self.scribbleWindow.hide()
-		self.signal_saveAnnotations.emit(self.scribbleWindow, self.THUMBNAIL)
-
-
-class LinkedVersionButton(QtGui.QPushButton):
+class LinkedImageButton(QtGui.QPushButton):
 	playLinkedVersion = QtCore.Signal(object)
-	_log = register_logger(_LOGNAME+'.LinkedVersionButton')
+	linkButtonSignal = QtCore.Signal(str, dict)
+
+	_log = register_logger(_LOGNAME+'.LinkedImageButton')
 
 	config = {'dayLabelHeight': 30,
 		      'emptySucker': 20,
@@ -446,18 +401,20 @@ class LinkedVersionButton(QtGui.QPushButton):
 	_offset = 7
 	_height = 105
 
-	def __init__(self, parent):
-		super(LinkedVersionButton, self).__init__(parent)
+	def __init__(self, parent, app):
+		super(LinkedImageButton, self).__init__(parent)
 		self._log.nag('')
-		self._version = None
+		self.entity = None
 		self._hover = False
+		self.app = app
+		self.DICT = self.__dict__
 		self._playIcon = qicons.Icon(qshot.ROOT+r'\qt\tank\playback_label\play_icon.png').QPixmap
 		self._playIconInactive = qicons.Icon(qshot.ROOT+r'\qt\tank\playback_label\play_icon_inactive.png').QPixmap
 
 		#self.setFixedWidth(140)
 		self.setFixedHeight(self._height)
 		self.setStyleSheet('background-color:fuchsia')
-		self.setObjectName('LinkedVersionButton')
+		self.setObjectName('LinkedImageButton')
 
 		boldFont = QtGui.QFont()
 		boldFont.setBold(True)
@@ -472,17 +429,18 @@ class LinkedVersionButton(QtGui.QPushButton):
 		    'shorten_shotname': True
 		}
 
-	def load(self, version):
+	def loadAttachment(self, version, attachments=None):
 		self._log.nag('')
 		self.show()
-		self._version = version
+		self.entity = version
+		self.attachments = attachments
+	load = loadAttachment
 ##		self.repaint()
 
 	def clear(self):
 		self._log.nag('')
 		self.hide()
-		self._version = None
-
+		self.entity = None
 
 ##	def playCommand(self):
 ##		self._log.debug('')
@@ -497,9 +455,68 @@ class LinkedVersionButton(QtGui.QPushButton):
 ##		playback, playlist = rv.get_playlist_from_shotlist(self, shotlist)
 ##		rv.Rv(playlist).play()
 
+	def mousePressEvent(self, event):
+		pos, iconPos = event.pos(), self._iconPositions
 
-	def paintEvent( self, event ):
-		if not self._version:
+		if self.entity['entity_type']=='Version':
+			self.linkButtonSignal.emit('play_version',
+			                           {'version': self.entity})
+		elif self.entity['entity_type']=='Assetfile':
+			images, startAt = [], 0
+			if self.attachments:
+				#for i, attachment in enumerate(self.attachments):
+				#	if attachment[-1] == self.THUMBNAIL:
+				#		startAt = i
+				#	images.append(attachment[-1])
+				images = [self.attachments[0][-1]]
+
+				# Not sure about this, but seems we need to modify `images`	to make
+				# compatible, since ImageViewer excepts Assetfile data
+				for i, img in enumerate(images):
+					img = img.copy()
+					img['path'] = img['thumbnail_source']
+					img['entity_type'] = 'atttachment_hack'
+					images[i] = img
+			else:
+				images = [self.entity]
+
+			# This signal is never received by app for some bizarre reason
+			##self.linkButtonSignal.emit('show_in_viewer',
+			##                           {'mediaItems': [self.entity], 'startAt': 0})
+			# just call app directly and deal with this some other sunny day
+			self.app.execute_command('show_in_viewer',
+			                         {'mediaItems': images, 'startAt': startAt})
+		else:
+			what = ''
+			if iconPos['scribble'] and iconPos['scribble'].contains(pos):
+				what = 'show_scribble'
+			elif iconPos['trash'] and iconPos['trash'].contains(pos):
+				what = 'remove_attachment'
+			elif iconPos['revert'] and iconPos['revert'].contains(pos):
+				what = 'revert_annotations'
+			else:
+				self
+
+			self._log.debug('emit '+what)
+			self.linkButtonSignal.emit(what, {'attachment': None})
+
+	def mouseMoveEvent(self, e):
+		if e.pos().x() > self.width()-100 and e.pos().y() < 30:
+			self.repaint()
+		super(LinkedImageButton, self).mouseMoveEvent(e)
+
+	def enterEvent(self, event):
+		super(LinkedImageButton, self).enterEvent(event)
+		self._hover = True
+		self.repaint()
+
+	def leaveEvent(self, event):
+		super(LinkedImageButton, self).leaveEvent(event)
+		self._hover = False
+		self.repaint()
+
+	def paintEvent(self, event ):
+		if not self.entity:
 			return
 
 		painter = QtGui.QPainter()
@@ -508,18 +525,16 @@ class LinkedVersionButton(QtGui.QPushButton):
 		rect = self.rect()
 		x, y, w, h = rect.x(), rect.y(), rect.width(), rect.height()
 
-		rect = QtCore.QRect(x, y, w, self._height)
-		painter.fillRect(rect, self._painting['rectColor'])
+		paintRect = QtCore.QRect(x, y, w, self._height)
+		painter.fillRect(paintRect, self._painting['rectColor'])
 
 		self._paintShotName(painter, x, y, w, h)
 		pixmap = self._paintThumbnail(painter, x, y, w, h)
 		self._paintVersionInfo(painter, pixmap.width())
 
 		if self._hover:
+			self._paintToolIcons(painter, x, y, w, h)
 			thumbnailRect = self._thumbnailRect(pixmap, x, y, w, h)
-##			x = w / 2
-##			y = y / 2
-##			x = (128/2)-(41/2) + self._offset
 			x = (thumbnailRect.width() / 2) - 20 + self._offset
 			y = thumbnailRect.y() + (thumbnailRect.height()/2) - (self._playIcon.height() / 2)
 			painter.setRenderHint(QtGui.QPainter.Antialiasing)
@@ -527,10 +542,14 @@ class LinkedVersionButton(QtGui.QPushButton):
 				painter.drawPixmap(x, y, self._playIcon)
 			else:
 				painter.drawPixmap(x, y, self._playIconInactive)
+
 		painter.end()
 
 	def _paintThumbnail(self, painter, x, y, w, h):
-		thumbnail = self._version['thumbnail']
+		if self.attachments:
+			thumbnail = self.attachments[0][-1]
+		else:
+			thumbnail = self.entity['thumbnail']
 
 		if thumbnail and thumbnail['thumbnail_path']:
 			img = thumbnail['thumbnail_path']
@@ -538,7 +557,7 @@ class LinkedVersionButton(QtGui.QPushButton):
 				img = img % 64
 			pixmap = QtGui.QPixmap(img)
 			pixmap = pixmap.scaled(pixmap.width()*2, pixmap.height()*2)\
-		                    .scaled(120, 120, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+		                   .scaled(120, 120, Qt.KeepAspectRatio, Qt.SmoothTransformation)
 
 			thumbNailRect = self._thumbnailRect(pixmap, x, y, w, h)
 			painter.drawPixmap(thumbNailRect.x(), thumbNailRect.y(), pixmap)
@@ -549,33 +568,38 @@ class LinkedVersionButton(QtGui.QPushButton):
 		painter.setPen(self._painting['shotNamePen'])
 		painter.setFont(self._painting['shotNameFont'])
 
-		text = self._version['code']
+		text = self.entity['code']
 
 		# Ellide text from left, since usually that will be the shot name
+		if self._hover and self._showScribbleIcon():
+			w -= 80
 		rect = self._shotNameRect(x, y, w, h)
 		vis = self.visibleRegion().rects()[0]
 		metrics = QtGui.QFontMetrics(self._painting['shotNameFont'])
-		title =  (self._version['code'] + ' (%s)'
-		          %  ('Gallery' if self._version['entity_type']=='Assetfile'
-		              else self._version['entity_type']))
+		if self.attachments:
+			title =  os.path.basename(self.attachments[0][0]['thumbnail_source'])
+		else:
+			title =  (self.entity['code'] + ' (%s)'
+				      %  ('Gallery' if self.entity['entity_type']=='Assetfile'
+				          else self.entity['entity_type']))
 		elided  = metrics.elidedText(title, Qt.ElideLeft, vis.width())
 
 		painter.drawText(rect,  Qt.AlignLeft | Qt.AlignTop, elided)
 
 		rect.setY(rect.y()+20)
-		painter.drawText(rect,  Qt.AlignLeft | Qt.AlignTop, str(self))
+		painter.drawText(rect,  Qt.AlignLeft | Qt.AlignTop, str((x, y, w, h)))
 
 		painter.restore()
 
 	def _paintVersionInfo(self, painter, thumbnailWidth, ):
 		painter.setPen(self._painting['infoPen'])
-		x,y,w,ht = self._versionInfoRectNumbers(thumbnailWidth)
-		if self._version['entity_type']=='Version':
+		x, y, w, ht = self._versionInfoRectNumbers(thumbnailWidth)
+		if self.entity['entity_type']=='Version':
 			prefix = 'Rendered '
-			date = self._version['newest']
+			date = self.entity['newest']
 		else:
 			prefix = 'Modified '
-			date = self._version['file_modified']
+			date = self.entity['file_modified']
 
 		painter.drawText(x, y, w, ht,
 				         Qt.AlignLeft | Qt.AlignTop,
@@ -585,12 +609,38 @@ class LinkedVersionButton(QtGui.QPushButton):
 				         Qt.AlignLeft | Qt.AlignTop,
 				         '(%s)' % h.time_ago(date))
 
-		if self._version['length']:
-			frames = ('1 frame' if self._version['length'] ==1 \
-		          else '%i frames' % self._version['length'])
+		if self.entity['length']:
+			frames = ('1 frame' if self.entity['length'] ==1 \
+		          else '%i frames' % self.entity['length'])
 			painter.drawText(x, y+36, w, ht,
 		                     Qt.AlignLeft | Qt.AlignTop,
 		                     frames)
+
+	def _paintToolIcons(self, painter, x, y, w, h):
+		self._iconPositions = {'scribble': None, 'trash': None, 'revert': None}
+		bgColor = QtGui.QColor(255,255,255,40)
+		pos = self.mapFromGlobal(QtGui.QCursor.pos())
+		offset = 20
+		W, H = 21, 20
+		if self._showScribbleIcon():
+			self._iconPositions['scribble'] = QtCore.QRect(w-offset-3, y+3, W, H)
+			if self._iconPositions['scribble'].contains(pos):
+				painter.fillRect(self._iconPositions['scribble'], bgColor)
+			painter.drawPixmap(w-offset, y+5, self._icons.paintBrush)
+
+		if self._showDeleteAttachmentIcon():
+			offset += 25
+			self._iconPositions['trash'] = QtCore.QRect(w-offset-3, y+3, W, H)
+			if self._iconPositions['trash'].contains(pos):
+				painter.fillRect(self._iconPositions['trash'], bgColor)
+			painter.drawPixmap(w-offset, y+5, self._icons.trash)
+
+		if self._showRemoveAnnotationIcon():
+			offset += 25
+			self._iconPositions['revert'] = QtCore.QRect(w-offset-3, y+3, W, H)
+			if self._iconPositions['revert'].contains(pos):
+				painter.fillRect(self._iconPositions['revert'], bgColor)
+			painter.drawPixmap(w-offset, y+5, self._icons.revert)
 
 	def _shotNameRect(self, x, y, w, h):
 		cnf = self.config
@@ -623,9 +673,8 @@ class LinkedVersionButton(QtGui.QPushButton):
 		else:
 			return (thumbnailWidth + cnf['offsetLeft'] + 10, cnf['offsetTop'], 200, 20)
 
-
 	def _prettyDate(self, date):
-		# This code is repeated in so many places
+		# FixMe: This code is repeated in so many places
 		ddate = date.date()
 		datestring = date.strftime('%Y-%m-%d')
 		timestr = date.strftime('%H.%M.%S')
@@ -651,36 +700,23 @@ class LinkedVersionButton(QtGui.QPushButton):
 	def _isLastWeek(self, day):
 		return day.isocalendar()[1] == dt.date.today().isocalendar()[1]-1
 
+	def _showRemoveAnnotationIcon(self):
+		return False
+		#return self.entity['entity_type'] != 'Version'
 
-	# Shotgun Tank:
-	def enterEvent(self, event):
-		"""
-		Fires when the mouse enters the widget space
-		"""
-		QtGui.QPushButton.enterEvent(self, event)
-		#if self._playable:
-		self._hover = True
-		self.repaint()
+	def _showDeleteAttachmentIcon(self):
+		return False
+		#return self.entity['entity_type'] != 'Version'
 
-	def leaveEvent(self, event):
-		"""
-		Fires when the mouse leaves the widget space
-		"""
-		QtGui.QPushButton.leaveEvent(self, event)
-		#if self._playable:
-		self._hover = False
-		self.repaint()
-
-	def mousePressEvent(self, event):
-		"""
-		Fires when the mouse is pressed
-		"""
-		QtGui.QPushButton.mousePressEvent(self, event)
-		#if self._playable and self._hover:
-		self.playLinkedVersion.emit(self)
+	def _showScribbleIcon(self):
+		return False
+		#return self.entity['entity_type'] != 'Version'
 
 
-class LinkedAssetfileButton(LinkedVersionButton):
+class LinkedVersionButton(LinkedImageButton):
+	pass
+
+class LinkedAssetfileButton(LinkedImageButton):
 	_height = 155
 
 	def _paintVersionInfo(self, painter, thumbnailWidth, ):
@@ -689,9 +725,9 @@ class LinkedAssetfileButton(LinkedVersionButton):
 
 		painter.drawText(x, y, w, ht,
 				         Qt.AlignLeft | Qt.AlignTop,
-		                 self._prettyDate(self._version['file_modified']))
+		                 self._prettyDate(self.entity['file_modified']))
 
 		painter.drawText(x, y+18, w, ht,
 				         Qt.AlignLeft | Qt.AlignTop,
-				         '(added by %s, %s)' % (self._version['created_by_str'],
-		                                        self._prettyDate(self._version['created_at'])))
+				         '(added by %s, %s)' % (self.entity['created_by_str'],
+		                                        self._prettyDate(self.entity['created_at'])))

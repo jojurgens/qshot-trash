@@ -151,17 +151,21 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		projectpaths = self._projectpaths_from_selection()
 
 		self.folderMenu = FolderMenu(self, projectpaths)
+
+		#shotOpenAction = self.folderMenu._open_shotfolder_action()
+		#self.addAction(shotOpenAction)
 		self.addMenu(self.folderMenu)
-		self.setup_quicktime_actions()
+		self.setup_quicktime_actions(self, showFolders=True, showMovies=True)
 		self.addSeparator()
 
-
-	def setup_quicktime_actions(self):
+	def setup_quicktime_actions(self, parent, showMovies, showFolders):
 		self.__debug('')
-		folders_submenu = QuicktimeMenu(self, self.projectpaths)
+		folders_submenu = QuicktimeMenu(parent, self.projectpaths,
+		                                showFolders, showMovies)
 		folders_submenu.setTitle('Quicktime')
 		folders_submenu.setIcon(qicons2.filetypes.mov.getQIcon())
-		self.addAction(folders_submenu.menuAction())
+		parent.addAction(folders_submenu.menuAction())
+		#getpath = self.projectpaths.get
 
 
 	def _projectpaths_from_selection(self):
@@ -222,20 +226,17 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 			    ('Light Folder',    'lightdir',        '', shotSelected),
 			    ('Comp Folder',     'compdir',         '', shotSelected),
 			    ('','','',''),
-			    ('Playblast Output',     'output_anim',     '', shotSelected),
-			    ('Render Output',        'output_render',   '', shotSelected),
-			    ('Comp Output',          'output_comp',     '', shotSelected)
+			    ('Playblast Output', 'output_anim',     '', shotSelected),
+			    ('Anim Cache',       'output_cache_anim','', shotSelected),
+			    ('Ass',              'output_ass_shotdir','', shotSelected),
+			    ('Render Output',    'output_render',   '', shotSelected),
+			    ('Comp Output',      'output_comp',     '', shotSelected)
 		    ])
 			if slected[0]['projectname']=='elias': # dbconfig
 				actions.append(('','','',''))
 				actions.append(('Water Output','output_water_dir','',shotSelected))
 				actions.append(('Anim Cache','output_cache_anim','',shotSelected))
 				actions.append(('Ass','output_ass_shotdir','',shotSelected))
-			elif slected[0]['projectname']=='kutoppen': # dbconfig
-				actions.append(('','','',''))
-				actions.append(('Anim Cache','output_cache_anim','',shotSelected))
-				actions.append(('Ass','output_ass_shotdir','',shotSelected))
-
 
 		for name, key, path, enable in actions:
 			if not name:
@@ -266,6 +267,12 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 				   icon = self._icons.get(key, self._icons['default']),
 				   enabled = enable and Path(path).exists())
 
+		editorialMenu = QuicktimeMenu(self, self.projectpaths,
+		                          showFolders=True, showMovies=False)
+		editorialMenu.setTitle('Editorial')
+		editorialMenu.setIcon(qicons2.filetypes.mov.getQIcon())
+		self.addAction(editorialMenu.menuAction())
+
 		if CONFIG.debug['show_menu_labels']:
 			makeAction(self, 'm-98986')
 
@@ -284,12 +291,18 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 
 
 class QuicktimeMenu(QtGui.QMenu):
-	def __init__(self, parent, projectpaths):
+	def __init__(self, parent, projectpaths, showFolders=True, showMovies=False):
 		super(QuicktimeMenu, self).__init__(parent)
 		self.projectpaths = projectpaths
+		self.showMovies = showMovies
+		self.showFolders = showFolders
 		self.DICT = self.__dict__
 
-	def setupActions(self, slected):
+	def setupActions(self, slected, showFolders=None, showMovies=None):
+		if showFolders is None:
+			showFolders = self.showFolders
+		if showMovies is None:
+			showMovies = self.showMovies
 		[self.removeAction(ac) for ac in self.actions()]
 		getpath = self.projectpaths.get
 		stop_motion = slected[0]['project']['technique']=='Stop Motion'
@@ -312,24 +325,36 @@ class QuicktimeMenu(QtGui.QMenu):
 			    ('Shot Cleanup movie folder', 'moviedir_shot_cleanup',   getpath('movie_shot', step='cleanup')),
 			    ('Shot Comp movie folder',    'moviedir_shot_comp',      getpath('movie_shot', step='comp'))])
 		else:
-			actions.extend([
-			    ('','',''),
-		        ('Shot Layout movie',  'movie_shot_layout', getpath('movie_shot',step='layout')),
-		        ('Shot Block movie',   'movie_shot_block',  getpath('movie_shot',step='block')),
-		        ('Shot Anim movie',    'movie_shot_anim',   getpath('movie_shot',step='anim')),
-		        ('Shot Render movie',  'movie_shot_render', getpath('movie_shot',step='light')),
-		        ('Shot Comp movie ',   'movie_shot_comp',   getpath('movie_shot',step='comp')),
-			    ('','',''),
-		        ('Shot Layout movie folder', 'moviedir_shot_layout', getpath('movie_shot',step='layout')),
-		        ('Shot Block movie folder',  'moviedir_shot_block',  getpath('movie_shot',step='block')),
-		        ('Shot Anim movie folder',   'moviedir_shot_anim',   getpath('movie_shot',step='anim')),
-		        ('Shot Render movie folder', 'moviedir_shot_render', getpath('movie_shot',step='light')),
-		        ('Shot Comp movie movie',    'moviedir_shot_comp',   getpath('movie_shot',step='comp')),
-			    #('','',''),
-			    #('Seq Anim movie',  'movie_seq_anim',   getpath('movie_sequence',step='block')),
-			    #('Seq Render movie','movie_seq_render', getpath('movie_sequence',step='light')),
-			    #('Seq Comp movie ', 'movie_seq_comp',   getpath('movie_sequence',step='comp'))
-			    ])
+			if showMovies:
+				if slected[0]['projectname']=='sabeltann':
+					# dbconfig
+					actions.append(['Seq Animatic Movie',  '',
+							        Path(('N:/sabeltann/editorial/qshot_import/'
+					                      'animatic3.5/{0}_animatic3.5_v001/{0}_animatic3.5_v001_stb.mov')
+					                     .format(slected[0]['seqname']))])
+				actions.extend([
+				    ('Shot Layout movie',  'movie_shot_layout', getpath('movie_shot',step='layout')),
+				    ('Shot Block movie',   'movie_shot_block',  getpath('movie_shot',step='block')),
+				    ('Shot Anim movie',    'movie_shot_anim',   getpath('movie_shot',step='anim')),
+				    ('Shot Render movie',  'movie_shot_render', getpath('movie_shot',step='light')),
+				    ('Shot Comp movie ',   'movie_shot_comp',   getpath('movie_shot',step='comp'))])
+
+			if showFolders:
+				actions.append(('','',''))
+				if slected[0]['projectname']=='sabeltann':
+					# dbconfig
+					actions.append(['Animatic Folder',  'animaticdir',
+							        Path('N:/sabeltann/editorial/qshot_import/animatic3.5/%s_animatic3.5_v001' % slected[0]['seqname'])])
+				actions.extend([
+				    ('Shot Layout movie folder', 'moviedir_shot_layout', getpath('movie_shot',step='layout')),
+				    ('Shot Block movie folder',  'moviedir_shot_block',  getpath('movie_shot',step='block')),
+				    ('Shot Anim movie folder',   'moviedir_shot_anim',   getpath('movie_shot',step='anim')),
+				    ('Shot Render movie folder', 'moviedir_shot_render', getpath('movie_shot',step='light')),
+				    ('Shot Comp movie movie',    'moviedir_shot_comp',   getpath('movie_shot',step='comp'))])
+				#('','',''),
+				#('Seq Anim movie',  'movie_seq_anim',   getpath('movie_sequence',step='block')),
+				#('Seq Render movie','movie_seq_render', getpath('movie_sequence',step='light')),
+				#('Seq Comp movie ', 'movie_seq_comp',   getpath('movie_sequence',step='comp'))
 		for name, key, path in actions:
 			if name == '':
 				self.addSeparator()

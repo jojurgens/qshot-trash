@@ -442,7 +442,7 @@ def _update_session_info(column, value):
 def check_drive_mapping(mainWindow): # qvisten specific
 	missing = []
 	import qshot
-	check_drives = ('S:/','G:/','N:/','P:/')
+	check_drives = ('S:/','N:/','P:/')
 	if qshot.LOCATION=='grini':
 		check_drives = ('S:/','G:/','N:/')
 

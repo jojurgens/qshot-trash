@@ -289,14 +289,22 @@ class StatusBarInfo(object):
 		self.selected = selected
 
 	def text(self):
+		return self.selectionInfoText(False)[0]
+
+	def selectionInfoText(self, detailed=False):
+		if not self.entities:
+			return ['']
 		if self.pageType=='Shot':
-			return self.shotText()
+			text = [self.shotText().replace('/', ' of ').replace('shots ', 'shots selected')]
+			if detailed and len(self.entities) != len(self.selected):
+				text.append('Total: ' + self.shotText(show_total=True))
+			return text
 		elif self.pageType == 'Version':
-			return self.versionText()
+			return [self.versionText()]
 		elif self.pageType=='Take':
-			return self.takeText()
+			return [self.takeText()]
 		elif self.pageType=='Render':
-			return self.renderText()
+			return [self.renderText()]
 
 		count_all = len(self.entities)#self.length()
 		items = self.selected
@@ -306,16 +314,15 @@ class StatusBarInfo(object):
 		if what=='assetfile':
 			what = 'item'
 		if count_all==0:
-			text = ''
+			text = ['']
 		elif items and count_all!=count_selected:
-			text = '%i/%s %ss' % (count_selected, count_all, what)
+			text = ['%i/%s %ss' % (count_selected, count_all, what)]
 		else:
-			text = '%i %ss' % (count_all, what)
-		#self.__log.debug('Got info in {0:.3f} sec: {1}'.format(time.time()-tm, text))
+			text = ['%i %ss' % (count_all, what)]
 
 		return text
 
-	def shotText(self, length_key=''):
+	def shotText(self, length_key='', show_total=False):
 		tm = time.time()
 		what = self.pageType.lower() + 's'
 		length_key = 'cut_duration'
@@ -343,6 +350,8 @@ class StatusBarInfo(object):
 				shots_by_type[k].update({'count': len(v['shots']), 'length': 0, 'atleast':''})
 
 		slected = [s for s in self.selected if s['status'] != 'omt']
+		if show_total:
+			slected = []
 		omitted['selected'] = [s for s in self.selected if s['status'] == 'omt']
 		slected_mainshots = 0
 		slected_childshots = 0
@@ -374,7 +383,7 @@ class StatusBarInfo(object):
 				    'count': shots_by_type['main']['count'] + shots_by_type['child']['count'],
 				    'length': shots_by_type['main']['length'] + shots_by_type['child']['length'],
 				    'seconds': shots_by_type['main']['seconds'] + shots_by_type['child']['seconds']}
-					
+
 				# subshots - only used on Solan3 up until this point
 				text = ('{main[count]} shots/{child[count]} subshots'
 				        ' - {main[length]}/{child[length]} frames,'
@@ -551,6 +560,55 @@ class StatusBarInfo(object):
 				d = dt.datetime(1,1,1) + sec
 				return '%i min, %i sec' % (d.minute, d.second)
 			return '%i sec' % seconds
+
+	def selectedTaskInfo(self):
+		tasks = {}
+		e = self.entities[0]
+		steps = config_tasks.get_steps3(e['entity_type'], e['projectname'])
+		for step in steps:
+			tasks[step.code] = {'bid_days': 0, 'worked': 0, 'remaining': 0}
+
+		for s in self.selected:
+			if s['tasks']=='deferred_load':
+				continue
+			for t in s['tasks']:
+				step = t['step']
+				if step in tasks:
+					tasks[step]['bid_days']  += t['bid_days'] or 0
+					tasks[step]['worked']    += t['worked'] or 0
+					tasks[step]['remaining'] += t['remaining'] or 0
+
+		data = [
+		    '<table cellpadding="2" style="font-size:small; border: 1px solid grey; border-collapse:collapse;">',
+		    '<tr style="background:rgb(40,40,40);color:white">'
+		    '<td></td>'
+		    '<td style="border: 1px solid grey; width:25px">Bid</td>'
+		    '<td style="border: 1px solid grey; width:25px">Worked</td>'
+		    '<td style="border: 1px solid grey; width:25px">Remain</td></tr>']
+
+		for step in steps:
+			if step.code not in ('animatic','editorial','sculpt','mockup'):
+				entry = tasks.get(step.code, '')
+
+				data.append(('<tr style="border: 1px solid grey">'
+					         '<td align=right style="border: 1px solid grey"><b>{step}</b></td>'
+					         '<td align=right style="border: 1px solid grey">{bid_days}</td>'
+					         '<td align=right style="border: 1px solid grey">{worked}</td>'
+					         '<td align=right style="border: 1px solid grey">{remaining}</td>')
+				            .format(step=step,
+				                    bid_days = round(entry['bid_days'], 1) if entry['bid_days'] else '',
+				                    worked = round(entry['worked'], 1) if entry['worked'] else '',
+				                    remaining = round(entry['remaining'], 1) if entry['remaining'] else ''))
+			#rows.append(str(entry)+'<br>')
+
+			#ask_data['icon'] = cached_icons[status].fslash
+			#oc.addResource(QtGui.QTextDocument.ImageResource,
+	        #       cached_icons[status].QUrl,
+	        #       cached_icons[status].QPixmap)
+            #
+		data.append('</table>')
+		return data
+
 
 ##	def projectText(self):
 ##

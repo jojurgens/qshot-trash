@@ -285,6 +285,9 @@ class NoteSummaryDelegate(NoteIconDelegate):
 		elif rowdata['step']:
 			subject = rowdata['step'].capitalize()
 
+		if 'SEQNOTE_ON_SHOTS' in rowdata:
+			subject = '%s: %s' % (rowdata['SEQNOTE_ON_SHOTS'], subject)
+
 		rightTextOffset = self.subjectFontMetrics.width(rowdata['author'])
 		rightTextStart = r-rightTextOffset-rightIconOffset
 

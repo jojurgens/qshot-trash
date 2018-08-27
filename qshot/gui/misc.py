@@ -182,23 +182,34 @@ class ConfigMenu(QtGui.QMenu):
 		               icon=qicons.logos.tripletex_16)
 
 		qth.makeAction(schedule, 'Microsoft Project Sync...',
-		               lambda *x: run_script('/apps/schedule/msproject_sync_gui.py'),
+		               run_msproject_sync,
 		               icon=qicons.apps.msproject,
-		               enabled=True)
+		               enabled=False)
+
 		schedule.addSeparator()
-		qth.makeAction(schedule, 'Export Assets to MsProject Csv',
-		               lambda *x: run_script('/apps/schedule/export_qshot_asset_csv.py'),
-		               icon=qicons.filetypes.csv,
-		               enabled=False)
-		qth.makeAction(schedule, 'Export Shots to MsProject Csv',
-		               lambda *x: run_script('/apps/schedule/export_qshot_shot_csv.py'),
-		               icon=qicons.filetypes.csv,
-		               enabled=False)
+
+		qth.makeAction(schedule, 'Export Asset Tasks to Excel',
+		               lambda *x: self.exportData('excel', 'sabeltann'),
+		               icon=qicons.filetypes.excel)
+
+		qth.makeAction(schedule, 'Export Asset Tasks to MsProject Csv',
+		               lambda *x: self.exportData('msproject', 'sabeltann'),
+		               icon=qicons.filetypes.csv)
+
 		schedule.addSeparator()
-		qth.makeAction(schedule, 'Set Bid Days',
-		               lambda *x: run_script('/apps/schedule/set_bid_days.py'),
-		               icon=qicons.view.calendar,
-		               enabled=False)
+##		qth.makeAction(schedule, 'Export Assets to MsProject Csv',
+##		               lambda *x: run_script('/apps/schedule/export_qshot_asset_csv.py'),
+##		               icon=qicons.filetypes.csv,
+##		               enabled=False)
+##		qth.makeAction(schedule, 'Export Shots to MsProject Csv',
+##		               lambda *x: run_script('/apps/schedule/export_qshot_shot_csv.py'),
+##		               icon=qicons.filetypes.csv,
+##		               enabled=False)
+##		schedule.addSeparator()
+##		qth.makeAction(schedule, 'Set Bid Days',
+##		               lambda *x: run_script('/apps/schedule/set_bid_days.py'),
+##		               icon=qicons.view.calendar,
+##		               enabled=False)
 
 		self.addMenu(schedule)
 		self.addMenu(history)
@@ -264,7 +275,6 @@ class ConfigMenu(QtGui.QMenu):
 		self.DARKERSTYLE = not self.DARKERSTYLE
 		QtGui.QApplication.setStyleSheet(QtGui.QApplication.instance(), css)
 
-
 	def add_debug_menu(self):
 		submenu = DebugMenu(self, self.appx)
 		submenu.shitACtion.setShortcut('Alt+1')
@@ -275,6 +285,21 @@ class ConfigMenu(QtGui.QMenu):
 
 	def mainWindow(self):
 		return self.parent()
+
+	def exportData(self, what, projectname):
+		self.setCursor(Qt.BusyCursor)
+		import qshot.apps.print_list.qshot_dump as dump
+		dumper = dump.QshotDumptasks('Asset', projectname)
+
+		if what=='msproject':
+			writer = dumper.csv(msproject=True)
+		else:
+			writer = dumper.excel()
+
+		f = writer.save(append_date=True)
+		f.selectfile()
+		self.setCursor(Qt.ArrowCursor)
+
 
 
 class DebugMenu(QtGui.QMenu):
@@ -943,6 +968,10 @@ def run_turtlesex():
 	root = r'C:\qvisten_pipeline\qshot_testing\qshot-3\qshot\apps\schedule'
 	os.startfile(root+'\\tripletex_import_kutoppen.bat')
 	##os.startfile(root+'\\tripletex_import_sabeltann.bat')
+
+def run_msproject_sync():
+	root = r'C:\qvisten_pipeline\qshot_testing\qshot-3\qshot\apps\ms_project_sync'
+	os.startfile(r'C:\qvisten_pipeline\qshot_testing\qshot-3\qshot\apps\ms_project_sync\MAIN.pyw')
 
 def run_jupyter():
 	import os

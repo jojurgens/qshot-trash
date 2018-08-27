@@ -702,16 +702,16 @@ def find_notes_by_linked_entity(link_type,
 	# note merge: 3.0 - query = Note.query().join(table.notes)
 	if link_type=='Shot':
 		# xeftt1
-		query = Note.query(joinedload=['versions','tasks','assetfiles'])\
-		            .join(table.notes).filter(table.id==linked_id)
+		query = Note.query(joinedload=['versions','tasks','assetfiles'])
 	else:
-		query = Note.query(joinedload=['tasks','assetfiles'])\
-		            .join(table.notes).filter(table.id==linked_id)
+		query = Note.query(joinedload=['tasks','assetfiles'])
 
+	query = query.join(table.notes)
 	if force_include_notes:
-		query = query.filter(m.or_(table.id==linked_id, Note.id.in_(force_include_notes)))
+		query = query.join(table.notes).filter(m.or_(table.id==linked_id,
+		                                             Note.id.in_(force_include_notes)))
 	else:
-		query = query.filter(table.id==linked_id)
+		query = query.join(table.notes).filter(table.id==linked_id)
 
 	"""
 	# Every derived table must have its own alias
@@ -721,7 +721,6 @@ def find_notes_by_linked_entity(link_type,
 	    .join(table.notes)\
 	    .filter(table.id==linked_id)
 	rquery = aReply.query().join(query).filter(aReply.note_id==aNote.id)
-	m.sqh.print_query(rquery)
 	rquery.all()
 	if return_query:
 		return query
@@ -757,7 +756,21 @@ def find_notes_by_linked_entity(link_type,
 	if return_query:
 		return query
 	elif extract:
-		return [x.extract() for x in query.all()]
+		# 2.7.2
+		if link_type=='Shot' and extract:
+			# Append any sticky sequence notes
+			import time
+			tm = time.time()
+			seqnotes = Note.query(joinedload=['versions','tasks','assetfiles'])\
+				           .join(m.Sequence.notes)\
+				           .filter(m.Sequence.id==parent_entity['sequence_id'],
+				                   Note.type=='sticky')
+			seqnotes = [x.extract() for x in seqnotes.all()]
+			for x in seqnotes:
+				x['SEQNOTE_ON_SHOTS'] = parent_entity['seqname']
+			notes.extend(seqnotes)
+			print 'Add seq query {0:.2f}'.format(time.time()-tm)
+		return notes
 	else:
 		return query.all()
 """
@@ -765,28 +778,7 @@ def find_notes_by_linked_entity(link_type,
 
 def attach_image(note, filepath, error_callback=None, photoshop_annotated=False, metadata=None):
 	note = base.resolve('Note', note)
-	##self._log.info(filepath)
-	#reload(note_scratch); note_scratch.attach_image(self, filepath)
 	import qshot.thumbnail_party as thumbnail_party # lazy import
-	##gui = self.app.window
-	##
-	##if not self.app.context.current_note \
-	##   or not self.app.context.current_note['id']:
-	##	from qshot.qt import QtGui, QtCore, Qt
-	##	QtGui.QMessageBox.information(gui, 'Note not saved',
-	##                                      'Notes must be saved before images can be added to them',
-	##                                      QtGui.QMessageBox.Ok)
-	##	return
-	##
-	##note_id = self.app.context.current_note['id']
-
-	##import qshot.qt.widgets.dialogs as qt_dialogs
-	##if not qt_dialogs.filepath_unicode_check(gui, filepath):
-	##	return
-
-	##self.app.setBusyCursor()
-
-	##note = self.app.find_one(note_id)
 
 	attachment = note.attachment or []
 	if attachment: # if note has existing attachments, add this one to the list
@@ -813,8 +805,6 @@ def attach_image(note, filepath, error_callback=None, photoshop_annotated=False,
 	attachment.append([entry])
 	note.attachment = unicode(attachment)
 	note.commit()
-	if error_callback:
-		error_callback('hey diddle diddle')
 	return note, entry
 
 	##self._form.signal_request_reload.emit(note_id)
@@ -882,14 +872,14 @@ def save_annotated_image(note, attachment, imagefile,
 	##self.app.setArrowCursor()
 
 
-def remove_annotated_image(note, attachment, delete=False, remove_annotations=False, commit=True):
-	# This is called by NoteEditArea.delete_attachment(), remove_annotations()
+def remove_annotated_image(note, attachment, delete=False, revert_annotations=False, commit=True):
+	# This is called by NoteEditArea.delete_attachment(), revert_annotations()
 	# Each Note may have multiple attachments. Each attachment is a list,
 	# starting with the original, followd by each annotated version.
 
 	# This function is a bit outdated - some arguments have no effect. Fix later
 
-	if delete == remove_annotations:
+	if delete == revert_annotations:
 		raise qshot.ArgumentError('delete and revert_annotation have the same value')
 
 	note = base.resolve('Note', note)

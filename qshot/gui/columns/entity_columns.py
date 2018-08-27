@@ -191,7 +191,7 @@ class PriorityDelegate(qgrid_delegates.BaseDelegate):
 			                                                                itemX, colConfigX, rowDataX, cellDataX)
 			#if not self._colorRange:
 			self.defineColors()
-			prio = int(cellDataX['value'])
+			prio = 666 if cellDataX['value'] is None else cellDataX['value']
 
 			if prio < 1:
 				return  QtGui.QColor('darkgrey'), bgColor

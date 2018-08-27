@@ -155,7 +155,7 @@ class WebViewPanel(QtGui.QWidget): # removed in 2.7 branch
 			self.newNoteWidget.reset()
 			self.newNoteWidget.fillStepCombo(entity)
 		tm = time.time()
-		self.webView.load(entity, notes)
+		self.webView.loadInfoPanel(entity, notes)
 		print 'Load panel:', round(time.time()-tm, 3)
 
 	def saveNote(self):
@@ -187,13 +187,19 @@ class MovieView(webview):
 		self.webView.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Vertical, QtCore.Qt.ScrollBarAlwaysOn)
 		self.webView.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Horizontal, QtCore.Qt.ScrollBarAlwaysOff)
 
-	def load(self, entity, notes=None):
-		if not entity:
+	def loadInfoPanel(self, entity, notes=None):
+		app = qshot.core.get_app_from_parent(self)
+		page = app.page() # fuckit 2.7.2
+		entities = page.selectedEntities()
+		if not entities[0]:
 			self.webView.setHtml('')
-		elif entity and ['entity_type']=='Movie':
+			return
+
+		entity = entities[0]
+		if entity and ['entity_type']=='Movie':
 			self.loadMovieInfo(entity)
 		else:
-			if notes:
+			if notes and len(entities)==1:
 				note_html = []
 				#if notes:
 				notes = [x for x in notes if not x['closed']]
@@ -227,10 +233,28 @@ class MovieView(webview):
 ##				                 'font-weight:bold; margin-bottom:5px">Activity:</div>')
 			else:
 				note_html = ''
+			# -----------------------------------------------------------------
+			if len(entities)==1:
+				import qshot.apps.activity.activity_html as activity_html
+				activity_html = activity_html.html(entity['entity_type'], [entity], page) # Hack @40923: Pass page so we can do all the statistics/info stuff
+			else:
+				activity_html = ''
 
-			import qshot.apps.activity.activity_html as activity_html
-			activity_html = activity_html.html(entity['entity_type'], [entity])
-			html = []
+			html = ['<body style="color:rgb(230,230,230); font-family:arial; font-size:12px">']
+			import qshot.gui.info as info
+			hack = info.StatusBarInfo(page.page_type, page.ENTITY_LIST2,
+			                          page.selectedEntities())
+			text = hack.selectionInfoText(detailed=True)
+			html.append('<b>' + text[0] + '</font></b>')
+
+			if len(text)==2:
+				html.append('<br>%s<br><br>' % text[1])
+
+			html.extend(hack.selectedTaskInfo())
+
+			html.append(('<hr style="border-color: rgb(55,55,55);'
+			             'border-top: 1px dashed #8c8b8b; margin-top:5px; margin-bottom:15px">'))
+
 			if note_html:
 				note_html = '<br>'.join(note_html)
 				html.extend([
@@ -238,6 +262,7 @@ class MovieView(webview):
 				    '<div style="padding:10px">%s</div>' % note_html,
 				    ('<hr style="border-color: rgb(55,55,55);'
 				     'border-top: 1px dashed #8c8b8b; margin-top:5px; margin-bottom:15px">')])
+
 			if activity_html:
 				html.extend(['<span style="font-size:14px;font-weight:bold;">Activity:</span>',
 			             '<div style="padding:10px">%s</div>' % activity_html])

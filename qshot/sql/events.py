@@ -442,26 +442,8 @@ def after_commit(session):
 		# remove_many2many event fail. Fixed but not tested (event.CHILD_ENTITY)
 		# 2.6.3 _set_ids_names(event, event.ENTITY)
 		_set_ids_names(event, event.CHILD_ENTITY) # breakpoint 2016-08
-
-	# Apr 29, 2014
-	#events['previous_commits'] = {'update': events['update'],
-	#	                          'create': events['create']}
-	#events['update'] = {}
-	#events['create'] = []
 	EventLog.commit()
 
-# Apr 29, 2014
-##def eventlog_entry(entity, attribute_name, event_type, old_value,  new_value, meta=None):
-##	#entity = entity.__tablename__
-##	entity_type = entity.__tablename__
-##	if entity_type in ('Take', 'solan_take', 'solan_imseq'):
-##		return
-##
-##	try:
-##		entry = _eventlog_entry(meta, old_value, entity, event_type, new_value,
-##				                attribute_name, entity_type)
-##	except:
-##		pass
 
 def eventlog_entry(entity, attribute_name, event_type, old_value, new_value, meta=None):
 	eventlog_key = unicode('%(event_type)s %(entity)s.%(attribute_name)s: %(old_value)s > %(new_value)s' \

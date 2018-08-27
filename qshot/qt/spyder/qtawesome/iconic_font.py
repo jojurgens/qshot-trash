@@ -1,27 +1,60 @@
-"""Classes handling iconic fonts"""
+r"""
 
-#from __future__ import print_function
-from qshot.qt.QtCore import Qt, QObject, QPoint, QRect, QByteArray
-from qshot.qt.QtGui import (QIcon, QColor, QIconEngine, QPainter, QPixmap,
-                                QFontDatabase, QFont)
+Iconic Font
+===========
+
+A lightweight module handling iconic fonts.
+
+It is designed to provide a simple way for creating QIcons from glyphs.
+
+From a user's viewpoint, the main entry point is the ``IconicFont`` class which
+contains methods for loading new iconic fonts with their character map and
+methods returning instances of ``QIcon``.
+
+"""
+
+# Standard library imports
+from __future__ import print_function
 import json
 import os
-#from six import unichr
+import hashlib
+import warnings
+
+# Third party imports
+from qshot.qt.QtCore import QObject, QPoint, QRect, qRound, Qt
+from qshot.qt.QtGui import (QColor, QFont, QFontDatabase, QIcon, QIconEngine,
+                        QPainter, QPixmap)
+from qshot.qt.QtGui import QApplication
+from six import unichr
+
+
+# Linux packagers, please set this to True if you want to make qtawesome
+# use system fonts
+SYSTEM_FONTS = False
 
 
 _default_options = {
-    'color': QColor(210, 210, 210), # jj cheap darkscheme hack
+    'color': QColor(50, 50, 50),
     'color_disabled': QColor(150, 150, 150),
     'opacity': 1.0,
     'scale_factor': 1.0,
-    }
+}
 
 
 def set_global_defaults(**kwargs):
-    """Set global defaults for all icons"""
-    valid_options = ['active', 'animation', 'color', 'color_active',
-                     'color_disabled', 'color_selected', 'disabled', 'offset',
-                     'scale_factor', 'selected']
+    """Set global defaults for the options passed to the icon painter."""
+
+    valid_options = [
+        'active', 'selected', 'disabled', 'on', 'off',
+        'on_active', 'on_selected', 'on_disabled',
+        'off_active', 'off_selected', 'off_disabled',
+        'color', 'color_on', 'color_off',
+        'color_active', 'color_selected', 'color_disabled',
+        'color_on_selected', 'color_on_active', 'color_on_disabled',
+        'color_off_selected', 'color_off_active', 'color_off_disabled',
+        'animation', 'offset', 'scale_factor',
+        ]
+
     for kw in kwargs:
         if kw in valid_options:
             _default_options[kw] = kwargs[kw]
@@ -32,34 +65,51 @@ def set_global_defaults(**kwargs):
 
 class CharIconPainter:
 
-    """Char icon painter"""
+    """Char icon painter."""
 
     def paint(self, iconic, painter, rect, mode, state, options):
-        """Main paint method"""
+        """Main paint method."""
         for opt in options:
             self._paint_icon(iconic, painter, rect, mode, state, opt)
 
     def _paint_icon(self, iconic, painter, rect, mode, state, options):
-        """Paint a single icon"""
+        """Paint a single icon."""
         painter.save()
-        color, char = options['color'], options['char']
+        color = options['color']
+        char = options['char']
 
-        if mode == QIcon.Disabled:
-            color = options.get('color_disabled', color)
-            char = options.get('disabled', char)
-        elif mode == QIcon.Active:
-            color = options.get('color_active', color)
-            char = options.get('active', char)
-        elif mode == QIcon.Selected:
-            color = options.get('color_selected', color)
-            char = options.get('selected', char)
+        color_options = {
+            QIcon.On: {
+                QIcon.Normal: (options['color_on'], options['on']),
+                QIcon.Disabled: (options['color_on_disabled'],
+                                 options['on_disabled']),
+                QIcon.Active: (options['color_on_active'],
+                               options['on_active']),
+                QIcon.Selected: (options['color_on_selected'],
+                                 options['on_selected'])
+            },
+
+            QIcon.Off: {
+                QIcon.Normal: (options['color_off'], options['off']),
+                QIcon.Disabled: (options['color_off_disabled'],
+                                 options['off_disabled']),
+                QIcon.Active: (options['color_off_active'],
+                               options['off_active']),
+                QIcon.Selected: (options['color_off_selected'],
+                                 options['off_selected'])
+            }
+        }
+
+        color, char = color_options[state][mode]
 
         painter.setPen(QColor(color))
+
         # A 16 pixel-high icon yields a font size of 14, which is pixel perfect
         # for font-awesome. 16 * 0.875 = 14
-        # The reason for not using full-sized glyphs is the negative bearing of
-        # fonts.
-        draw_size = 0.875 * round(rect.height() * options['scale_factor'])
+        # The reason why the glyph size is smaller than the icon size is to
+        # account for font bearing.
+
+        draw_size = 0.875 * qRound(rect.height() * options['scale_factor'])
         prefix = options['prefix']
 
         # Animation setup hook
@@ -79,9 +129,13 @@ class CharIconPainter:
         painter.restore()
 
 
+class FontError(Exception):
+    """Exception for font errors."""
+
+
 class CharIconEngine(QIconEngine):
 
-    """Specialization of QIconEngine used to draw font-based icons"""
+    """Specialization of QIconEngine used to draw font-based icons."""
 
     def __init__(self, iconic, painter, options):
         super(CharIconEngine, self).__init__()
@@ -102,21 +156,22 @@ class CharIconEngine(QIconEngine):
 
 class IconicFont(QObject):
 
-    """Main class for managing iconic fonts"""
+    """Main class for managing iconic fonts."""
 
     def __init__(self, *args):
-        """Constructor
+        """IconicFont Constructor.
 
-        :param *args: tuples
-            Each positional argument is a tuple of 3 or 4 values
-            - The prefix string to be used when accessing a given font set
-            - The ttf font filename
-            - The json charmap filename
+        Parameters
+        ----------
+        ``*args``: tuples
+            Each positional argument is a tuple of 3 or 4 values:
+            - The prefix string to be used when accessing a given font set,
+            - The ttf font filename,
+            - The json charmap filename,
             - Optionally, the directory containing these files. When not
-              provided, the files will be looked up in ./fonts/
+              provided, the files will be looked for in ``./fonts/``.
         """
         super(IconicFont, self).__init__()
-        self.setObjectName('IconicFont:%s' % args[1][1])
         self.painter = CharIconPainter()
         self.painters = {}
         self.fontname = {}
@@ -125,20 +180,20 @@ class IconicFont(QObject):
             self.load_font(*fargs)
 
     def load_font(self, prefix, ttf_filename, charmap_filename, directory=None):
-        """Loads a font file and the associated charmap
+        """Loads a font file and the associated charmap.
 
-        If `directory` is None, the files will be looked up in ./fonts/
+        If ``directory`` is None, the files will be looked for in ``./fonts/``.
 
-        Arguments
-        ---------
+        Parameters
+        ----------
         prefix: str
-            prefix string to be used when accessing a given font set
+            Prefix string to be used when accessing a given font set
         ttf_filename: str
-            ttf font filename
+            Ttf font filename
         charmap_filename: str
-            charmap filename
+            Charmap filename
         directory: str or None, optional
-            directory for font and charmap files
+            Directory for font and charmap files
         """
 
         def hook(obj):
@@ -146,37 +201,50 @@ class IconicFont(QObject):
             for key in obj:
                 result[key] = unichr(int(obj[key], 16))
             return result
-        D = directory
-        #if directory is None:
-        directory = os.path.join(
-            os.path.dirname(os.path.realpath(__file__)), 'fonts')
 
-        with open(os.path.join(directory, ttf_filename), 'rb') as f:
-            font_data = QByteArray(f.read())
+        if directory is None:
+            directory = os.path.join(
+                os.path.dirname(os.path.realpath(__file__)), 'fonts')
 
-        with open(os.path.join(directory, charmap_filename), 'r') as codes:
-            self.charmap[prefix] = json.load(codes, object_hook=hook)
+        # Load font
+        if QApplication.instance() is not None:
+            id_ = QFontDatabase.addApplicationFont(os.path.join(directory,
+                                                                ttf_filename))
+            loadedFontFamilies = QFontDatabase.applicationFontFamilies(id_)
+            if(loadedFontFamilies):
+                self.fontname[prefix] = loadedFontFamilies[0]
+            else:
+                raise FontError(u"Font at '{0}' appears to be empty. "
+                                "If you are on Windows 10, please read "
+                                "https://support.microsoft.com/"
+                                "en-us/kb/3053676 "
+                                "to know how to prevent Windows from blocking "
+                                "the fonts that come with QtAwesome.".format(
+                                        os.path.join(directory, ttf_filename)))
 
-        id_ = QFontDatabase.addApplicationFontFromData(font_data)
-        loadedFontFamilies = QFontDatabase.applicationFontFamilies(id_)
+            with open(os.path.join(directory, charmap_filename), 'r') as codes:
+                self.charmap[prefix] = json.load(codes, object_hook=hook)
 
-        if(loadedFontFamilies):
-            self.fontname[prefix] = loadedFontFamilies[0]
-        else:
-            print('Font is empty')
+            # Verify that vendorized fonts are not corrupt
+            if not SYSTEM_FONTS:
+                md5_hashes = {'fontawesome-webfont.ttf':
+                              'b06871f281fee6b241d60582ae9369b9',
+                              'elusiveicons-webfont.ttf':
+                              '207966b04c032d5b873fd595a211582e'}
+                ttf_hash = md5_hashes.get(ttf_filename, None)
+                if ttf_hash is not None:
+                    hasher = hashlib.md5()
+                    with open(os.path.join(directory, ttf_filename),
+                              'rb') as f:
+                        content = f.read()
+                        hasher.update(content)
+                    ttf_calculated_hash_code = hasher.hexdigest()
+                    if ttf_calculated_hash_code != ttf_hash:
+                        raise FontError(u"Font is corrupt at: '{0}'".format(
+                                        os.path.join(directory, ttf_filename)))
 
     def icon(self, *names, **kwargs):
-        """Returns a QIcon object corresponding to the provided icon name
-        (including prefix)
-
-        Arguments
-        ---------
-        names: list of str
-            icon name, of the form PREFIX.NAME
-
-        options: dict
-            options to be passed to the icon painter
-        """
+        """Return a QIcon object corresponding to the provided icon name."""
         options_list = kwargs.pop('options', [{}] * len(names))
         general_options = kwargs
 
@@ -184,39 +252,80 @@ class IconicFont(QObject):
             error = '"options" must be a list of size {0}'.format(len(names))
             raise Exception(error)
 
-        parsed_options = []
-        for i in range(len(options_list)):
-            specific_options = options_list[i]
-            parsed_options.append(self._parse_options(specific_options,
-                                                      general_options,
-                                                      names[i]))
+        if QApplication.instance() is not None:
+            parsed_options = []
+            for i in range(len(options_list)):
+                specific_options = options_list[i]
+                parsed_options.append(self._parse_options(specific_options,
+                                                          general_options,
+                                                          names[i]))
 
-        # Process high level API
-        api_options = parsed_options
+            # Process high level API
+            api_options = parsed_options
 
-        return self._icon_by_painter(self.painter, api_options)
+            return self._icon_by_painter(self.painter, api_options)
+        else:
+            warnings.warn("You need to have a running "
+                          "QApplication to use QtAwesome!")
+            return QIcon()
 
     def _parse_options(self, specific_options, general_options, name):
-        """ """
         options = dict(_default_options, **general_options)
         options.update(specific_options)
 
-        # Handle icons for states
-        icon_kw = ['disabled', 'active', 'selected', 'char']
-        names = [options.get(kw, name) for kw in icon_kw]
+        # Handle icons for modes (Active, Disabled, Selected, Normal)
+        # and states (On, Off)
+        icon_kw = ['char', 'on', 'off', 'active', 'selected', 'disabled',
+                   'on_active', 'on_selected', 'on_disabled', 'off_active',
+                   'off_selected', 'off_disabled']
+        char = options.get('char', name)
+        on = options.get('on', char)
+        off = options.get('off', char)
+        active = options.get('active', on)
+        selected = options.get('selected', active)
+        disabled = options.get('disabled', char)
+        on_active = options.get('on_active', active)
+        on_selected = options.get('on_selected', selected)
+        on_disabled = options.get('on_disabled', disabled)
+        off_active = options.get('off_active', active)
+        off_selected = options.get('off_selected', selected)
+        off_disabled = options.get('off_disabled', disabled)
+
+        icon_dict = {'char': char,
+                     'on': on,
+                     'off': off,
+                     'active': active,
+                     'selected': selected,
+                     'disabled': disabled,
+                     'on_active': on_active,
+                     'on_selected': on_selected,
+                     'on_disabled': on_disabled,
+                     'off_active': off_active,
+                     'off_selected': off_selected,
+                     'off_disabled': off_disabled,
+                     }
+        names = [icon_dict.get(kw, name) for kw in icon_kw]
         prefix, chars = self._get_prefix_chars(names)
         options.update(dict(zip(*(icon_kw, chars))))
         options.update({'prefix': prefix})
 
-        # Handle colors for states
-        color_kw = ['color_active', 'color_selected']
-        colors = [options.get(kw, options['color']) for kw in color_kw]
-        options.update(dict(zip(*(color_kw, colors))))
+        # Handle colors for modes (Active, Disabled, Selected, Normal)
+        # and states (On, Off)
+        color = options.get('color')
+        options.setdefault('color_on', color)
+        options.setdefault('color_active', options['color_on'])
+        options.setdefault('color_selected', options['color_active'])
+        options.setdefault('color_on_active', options['color_active'])
+        options.setdefault('color_on_selected', options['color_selected'])
+        options.setdefault('color_on_disabled', options['color_disabled'])
+        options.setdefault('color_off', color)
+        options.setdefault('color_off_active', options['color_active'])
+        options.setdefault('color_off_selected', options['color_selected'])
+        options.setdefault('color_off_disabled', options['color_disabled'])
 
         return options
 
     def _get_prefix_chars(self, names):
-        """ """
         chars = []
         for name in names:
             if '.' in name:
@@ -237,36 +346,29 @@ class IconicFont(QObject):
         return prefix, chars
 
     def font(self, prefix, size):
-        """Returns QFont corresponding to the given prefix and size
-
-        Arguments
-        ---------
-        prefix: str
-            prefix string of the loaded font
-        size: int
-            size for the font
-        """
+        """Return a QFont corresponding to the given prefix and size."""
         font = QFont(self.fontname[prefix])
         font.setPixelSize(size)
         return font
 
     def set_custom_icon(self, name, painter):
-        """Associates a user-provided CharIconPainter to an icon name
+        """Associate a user-provided CharIconPainter to an icon name.
+
         The custom icon can later be addressed by calling
         icon('custom.NAME') where NAME is the provided name for that icon.
 
-        Arguments
-        ---------
+        Parameters
+        ----------
         name: str
             name of the custom icon
         painter: CharIconPainter
             The icon painter, implementing
-            `paint(self, iconic, painter, rect, mode, state, options)`
+            ``paint(self, iconic, painter, rect, mode, state, options)``
         """
         self.painters[name] = painter
 
     def _custom_icon(self, name, **kwargs):
-        """Returns the custom icon corresponding to the given name"""
+        """Return the custom icon corresponding to the given name."""
         options = dict(_default_options, **kwargs)
         if name in self.painters:
             painter = self.painters[name]
@@ -275,6 +377,6 @@ class IconicFont(QObject):
             return QIcon()
 
     def _icon_by_painter(self, painter, options):
-        """Returns the icon corresponding to the given painter"""
+        """Return the icon corresponding to the given painter."""
         engine = CharIconEngine(self, painter, options)
         return QIcon(engine)

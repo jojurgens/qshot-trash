@@ -49,6 +49,7 @@ class NoteFormController(object):
 
 		import qshot.entities.note.note_application as note_application
 		isinstance(self.NoteApp, note_application.NoteApplication)
+		isinstance(self.NoteApp.attachments, note_application.Attachments)
 
 		gui.f_subject_edit.textChanged.connect(
 			lambda text: self._onEditingStuff('edit_subject'))
@@ -72,11 +73,6 @@ class NoteFormController(object):
 
 		gui.button_screenGrab.clicked[bool].connect(self.NoteApp.attachments.screengrab)
 		gui._row4_noteContent.receivedDrop.connect(self.NoteApp.attachments.attach_image)
-
-		form.signal_saveAnnotations.connect(self.NoteApp.attachments.save_annotated_image)
-		form.signal_deleteAttachment.connect(self.NoteApp.attachments.delete_attachment)
-		form.signal_revertAnnotations.connect(self.NoteApp.attachments.revert_annotations)
-
 
 	def _onEditingStuff(self, what):
 		self._nag(what)
@@ -155,9 +151,6 @@ class NoteFormController(object):
 
 class NoteEditArea(_base_classes._NoteEditArea_base):
 	note_signal = QtCore.Signal(str, dict)
-	signal_saveAnnotations = QtCore.Signal(object, list)
-	signal_deleteAttachment = QtCore.pyqtSignal(list)
-	signal_revertAnnotations = QtCore.pyqtSignal(list)
 
 	_log = register_logger(_LOGNAME+'.NoteEditArea')
 	_nag = _log.nag if note_init.LOTSALOG else lambda *x: x
@@ -310,7 +303,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 ##			#  but... we're NOT - this is only called by self.build()
 ##			self._versionButton.hide()
 ##			self._versionButton.deleteLater()
-		butt = attachment_widgets.LinkedVersionButton(self)
+		butt = attachment_widgets.LinkedVersionButton(self, self.NoteApp)
+		butt.linkButtonSignal.connect(lambda *x: self.note_signal.emit(*x))
 		butt.clicked.connect(self.NoteApp.play)
 		self.gui._row4_noteContent_vLayout.addWidget(butt)
 		self._versionButton = butt
@@ -322,7 +316,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			# eh.... why are we deleting the old one instead of reusing it?
 			self._assetfileButton.hide()
 			self._assetfileButton.deleteLater()
-		butt = attachment_widgets.LinkedAssetfileButton(self)
+		butt = qshot.entities.note.widgets.attachments.LinkedAssetfileButton(self, self.NoteApp)
 		butt.clicked.connect(self.NoteApp.play)
 		self.gui._row4_noteContent_vLayout.addWidget(butt)
 		self._assetfileButton = butt
@@ -334,13 +328,10 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.gui.noteAttachmentsWidget.layout().addWidget(butt)
 		self.picture_boxes.append(butt)
 
-		butt.signal_saveAnnotations.connect(self.signal_saveAnnotations)
-		butt.signal_deleteAttachment.connect(self.signal_deleteAttachment)
-		butt.signal_revertAnnotations.connect(self.signal_revertAnnotations)
+		butt.thumbnailButtonSignal.connect(self.note_signal)
 		butt.hide()
 		butt.setToolTip('pictureBox_%i'%index)
 		butt.setObjectName('pictureBox_%i'%index)
-
 
 	def __gui_state(): pass
 
@@ -431,14 +422,14 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self._assetfileButton.clear()
 		# show hide buttons for linked entities (Version, Assetfile)
 		if self.NoteApp.context.entity_type == 'Version':
-			self._versionButton.load(self.NoteApp.context.entity)
+			self._versionButton.loadAttachment(self.NoteApp.context.entity)
 		elif self.NoteApp.context.entity_type == 'Assetfile':
-			self._assetfileButton.load(self.NoteApp.context.entity)
+			self._assetfileButton.loadAttachment(self.NoteApp.context.entity)
 		elif note.get('versions'):
 			if len(note['versions'])>1:
 				warnings.warn('Note is connected to more than 1 version')
 				self._log.warn('Note is connected to more than 1 version')
-			self._versionButton.load(note['versions'][0])
+			self._versionButton.loadAttachment(note['versions'][0])
 		elif note.get('assetfiles'):
 			# Versions are added as Gallery links, so make sure we dont make
 			# both buttons visible.
@@ -446,7 +437,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			if len(note['assetfiles'])>1:
 				warnings.warn('Note is connected to more than 1 assetfiles')
 				self._log.warn('Note is connected to more than 1 assetfiles')
-			self._assetfileButton.load(note['assetfiles'][0])
+			self._assetfileButton.loadAttachment(note['assetfiles'][0], note['attachment'])
 
 	@property
 	def _note_values(self):

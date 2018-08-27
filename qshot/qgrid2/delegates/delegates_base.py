@@ -392,11 +392,8 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 
 		if itemX.isGroupingRow: # This must be at beginning of all sizeHint methods
 			return self.paintGroupRow(painter, option, index)
-		try:
-			x = self.getColors2019(painter, option, index, colConfigX,
-			                       itemX, colConfigX, rowDataX, cellDataX)
-		except TypeError:
-			x = self.getColors2019(painter, option, index, colConfigX)
+		x = self.getColors2019(painter, option, index, colConfigX,
+	                           itemX, colConfigX, rowDataX, cellDataX)
 
 		fontColor, backgroundColor = x
 		painter.fillRect(option.rect, backgroundColor)
