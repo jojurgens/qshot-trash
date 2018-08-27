@@ -43,7 +43,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 		    ('usernames',    'Artist',          'str',     True  , {'cellContextMenu': task_menu.TaskUserMenu,
 		                                                            'showMenuOnDoubleClick': True}),
-		    ('priority',     '',                'int',     True  , {}),
+		    ('priority',     '',                'int',     True  , {'cellDelegateClass': entity_columns.PriorityDelegate}),
 		    ('custom_task',  '',                'bool',    True  , {'hidden':True}),
 
 		    ##('bid_days',     'Bid Days',        'float',   True  , {}),

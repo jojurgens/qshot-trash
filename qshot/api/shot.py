@@ -665,6 +665,21 @@ def _subshot_ugly_xsheet_hack(paths):
 	paths['xsheet'] = Path(paths['xsheet'].parent[:-1], paths['xsheet'].name)
 	return paths
 
+def push_priority_to_shots(sequences, tasks=True):
+	##import qshot.sql.events
+	##qshot.sql.events.NO_EVENTS2 = True
+	assert all([x['entity_type']=='Sequence' for x in sequences])
+	sequences = base.resolve_entities2('Sequence', sequences, joinedload=['shots'])
+	for seq in sequences:
+		for s in seq.shots:
+			s.priority = seq.production_order
+			if tasks:
+				for t in s.tasks:
+					t.priority = seq.production_order
+	sequences[0].commit()
+	## qshot.sql.events.NO_EVENTS2 = False
+
+
 if __name__=='__main__':
 	def _test_get_neighbours(shot, expect):
 		before, after = get_neighbours(shot)

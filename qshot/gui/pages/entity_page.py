@@ -1129,6 +1129,21 @@ class EntityPage(object):
 			import qshot.entities.hakketasks.page.hakketasks_cell as cell
 			cell.updateStatusColumn(self, **args)
 			self.reloadPanel('Task')
+
+		elif what == 'push_priority_to_tasks':
+			import qshot.api.task as api_task
+			api_task.push_priority_to_tasks(self.get_selected_entities())
+			self.sub_tabs.tabs['Task'].reloadShitHack()
+
+		elif what == 'push_priority_to_shots':
+			import qshot.api.shot as api_shot
+			api_shot.push_priority_to_shots(self.get_selected_entities())
+			for x in ('Shot','Task'):
+				try:
+					self.sub_tabs.tabs[x].reloadShitHack()
+				except:
+					pass # yes, really
+					
 		else:
 			"""2.6
 

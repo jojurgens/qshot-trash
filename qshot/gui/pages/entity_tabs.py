@@ -1190,11 +1190,15 @@ class LinkedShotsTab(EntityTab):
 
 
 	def load(self, entities):
+		self._last_loaded_data = data
 		# VERSION TAB REFACTOR THIS, MAN!
 		filters = {'conditions': {
 			'conditions': [['sequence_id', 'is', [d['id'] for d in entities]]],
 			'operator': 'and'}}
 		self.content.loadManager.load(filters, clear=False, caller='LinkedShotsTab')
+
+	def reloadShitHack(self):
+		self.content.reloadGrid()
 
 
 class SeqList_on_AssPage(EntityTab):

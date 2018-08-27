@@ -32,7 +32,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 		    current_step.CurrentStepColumn(width=100, gridConfig=gridConfig),
 
-			('production_order','Order',   'int',  True, {'cellDelegateClass': entity_columns.PriorityDelegate,
+			('production_order','Priority',  'int',  True, {'cellDelegateClass': entity_columns.PriorityDelegate,
 		                                                  'visible': not SM}),
 			('cut_duration',   'Frames',    'int',  DEV, {}),
 			('seconds',        '',          'int',  DEV, {}),
