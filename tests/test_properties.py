@@ -21,6 +21,25 @@ SHOT2 = Shot('s2', PROJ, sequence=SEQ1)
 SHOT3 = Shot('s3', PROJ, sequence=SEQ1)
 
 
+
+if __name__=='__main__':
+	import datetime as dt
+	NOW = dt.datetime.now()
+	#asset1 = m.Asset.find_one(m.Asset.id==6658)
+	#asset2 = m.Asset.find_one(m.Asset.id==8833)
+	schema = get_schema('Asset', asset1.project,
+	                    code = '%s/%s/%s' % (asset1.project.code, 'Asset', 'foo'),
+	                    datatype = 'datetime',
+	                    create_missing = True,
+	                    commit = True)
+
+	propt1 = create(asset1, schema, NOW)
+	propt2 = create(asset2, schema, NOW)
+	print propt1
+
+
+
+"""
 SHOT1.properties = [
     Property(SHOT1, 'bool', 'yes_no', True),
     Property(SHOT1, 'str', 'things', 'thing1', multi=True)
@@ -112,4 +131,4 @@ assert merged[SHOT3.id]['properties'] == {'foo': u'bar',
                                           'things': u'thing2',
                                           'yes_no': False}
 
-merged
+"""

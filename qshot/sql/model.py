@@ -1797,6 +1797,15 @@ if DATA_TABLE:
 	class Property(Base, DeclarativeBase, _b.ProjectLink_mixin):
 		__tablename__ =  'Property'
 
+		#name            = sq.Column(sq.String(256), default='')
+		#datatype         = sq.Column(sq.String(16), nullable=False)
+		value            = sq.Column(sq.Unicode(9999))
+		int_value        = sq.Column(sq.Integer)
+		float_value      = sq.Column(sq.Float)
+		bool_value       = sq.Column(sq.Boolean)
+		date_value       = sq.Column(sq.Date, nullable=True)
+		datetime_value   = sq.Column(sq.DateTime, nullable=True)
+
 		def __init__(self, schema, value, shot=None, asset=None, project=None):
 			super(Property, self).__init__()
 
@@ -1808,32 +1817,34 @@ if DATA_TABLE:
 					setattr(self, etype, entity)
 
 			self.code     = schema.code
-			self.datatype = schema.datatype
+			#self.datatype = schema.datatype
 			self.schema   = schema
 			self.value    = unicode(value)
 
-			if self.datatype=='int':
+			if schema.datatype=='int':
 				self.int_value = value
-			elif self.datatype=='float':
+			elif schema.datatype=='float':
 				self.float_value = value
-			elif self.datatype=='bool':
+			elif schema.datatype=='bool':
 				self.bool_value = value
-			elif self.datatype=='date':
+			elif schema.datatype=='date':
 				self.date_value = value
-			elif self.datatype=='datetime':
+			elif schema.datatype=='datetime':
 				self.datetime_value = value
+			else:
+				raise qshot.SchemaError("Unknown datatype '%s'" % schema.datatype)
 
-		#name            = sq.Column(sq.String(256), default='')
-		datatype         = sq.Column(sq.String(16), nullable=False)
-		value            = sq.Column(sq.Unicode(9999))
-		int_value        = sq.Column(sq.Integer)
-		float_value      = sq.Column(sq.Float)
-		bool_value       = sq.Column(sq.Boolean)
-		date_value       = sq.Column(sq.Date)
-		datetime_value   = sq.Column(sq.DateTime)
+		def __repr__(self):
+			try:
+				return str("%s('%s'='%s')" \
+					       % (self.__tablename__, self.code, self.value))
+			except UnicodeDecodeError:
+				return ("%s('%s'=<unicode>)" \
+					    % (self.__class__.__name__, self.code))
 
 	sqh.setup_one_to_many(PropertySchema, Property, one_attr='schema')
 	sqh.setup_one_to_many(Shot, Property)
+	sqh.setup_one_to_many(Asset, Property)
 
 
 # *****************************************************************************

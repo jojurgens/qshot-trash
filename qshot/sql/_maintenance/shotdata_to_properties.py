@@ -1,3 +1,4 @@
+
 SCHEMA = {
     'sm_anim': {'column_info': {'name': 'Animation Comments'},
                 'default': u'',
