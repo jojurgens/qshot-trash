@@ -1021,6 +1021,58 @@ class EntityList(_List_BaseClass, _basebase):
 			raise Exception('always make nice')
 		return self
 
+	def _inject_properties(self):
+		if self.entity_type!='Shot':
+			return
+
+		# This fails if Shotlist contains shots from diffrent projects,
+		# but that's very rare, so don't worry
+		import qshot.api.cache as cache
+		schema = cache.PropertySchemaCache.get('Shot', self[0]['project'])
+
+		querystr = (("SELECT `code`, `value`, `shot_id` FROM Property"
+			        " WHERE shot_id IN (%s) AND retired=0")
+			        % (','.join([str(s['id']) for s in self]))) # project_id=%i AND shotlist[0]['project_id'],
+		properties = _db.execute(querystr)
+
+		propdict = dict((s['id'],{}) for s in self)
+		for prop in properties:
+			propdict[prop['shot_id']][prop['code']] = prop
+			prop['schema'] = cache.PropertySchemaCache._schema_dict[prop['code']]
+
+		for s in self:
+			s['_properties'] = {}
+			for entry in schema:
+				code = entry['code']
+				colname = code.split('/')[-1]
+				if code in propdict[s['id']]:
+					propt = propdict[s['id']][code]
+					s['_properties'][colname] = propt
+					s[colname] = self._cast_property(propt)['value']
+				else:
+					s['_properties'][colname] = None
+					s[colname] = 'anal'
+
+	def _cast_property(self, propt, in_place=True):
+		schema = propt['schema']
+		if schema['datatype']=='str':
+			value = propt['value']
+		elif schema['datatype']=='int':
+			value = int(propt['value'])
+		elif schema['datatype']=='float':
+			value = float(propt['value'])
+		elif schema['datatype']=='bool':
+			value = propt['value']=='True'
+		elif schema['datatype'] in ('date','datetime'):
+			#raise NotImplementedError('date/daatetime')
+			value = None
+		if in_place:
+			propt['_original_value'] = propt['value']
+			propt['value'] = value
+		else:
+			return value
+		return propt
+
 	def expire(self):
 		"""Remove references to the ``QuerySet``, ``ConnectionWrapper``, close any
 		open database connections on object, and clear ``self._records``'"""

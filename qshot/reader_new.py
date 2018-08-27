@@ -222,6 +222,7 @@ def find_shots(conditions = None,
 
 	# do query
 	shotlist = api.find('Shot', **args)
+	isinstance(shotlist, api.ShotList)
 	#import reader4
 	#shotlist = reader4.find_2018_w_properties('Shot', **args)
 
@@ -253,6 +254,7 @@ def find_shots(conditions = None,
 		else:
 			entity['seconds'] = h.sec2str(float(entity['cut_duration']) / 24, shortname=True, decimals=1)
 
+	shotlist._inject_properties()
 	return shotlist
 
 
