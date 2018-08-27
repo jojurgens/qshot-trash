@@ -21,28 +21,29 @@ import qshot.config as CONFIG
 
 class PageManager(QtGui.QWidget):
 	pages = {
-	    	 'standalone_pages': ('Help', 'Project', 'MyTasks', 'Tasks',
+	    	 'standalone_pages': ('Help', 'Project', 'MyTasks', 'Tasks', 'PropertySchema',
 	                              'User', 'Note', 'Ticket', 'Candidate', 'Qube'),
 			 'Help': None,
-	         'Note':{},
-	         'Cut':{},
-	         'Task':{},
 	         'Project': None,
 	         'MyTasks': None,
 	         'Ticket': None,
 	         'User': None,
 	         'Candidate': None,
 	         'Qube': None,
+	         'PropertySchema': None,
 
+	         'Note': {},
+	         'Cut': {},
+	         'Task': {},
 	         'Overview': {},
-	         'Asset':{},
+	         'Asset': {},
 	         'Sequence': {},
-	         'Scene':{},
-	         'Shot':{},
-	         'Take':{},
-	         'Version':{},
-	         'Movie':{},
-	         'Render':{},
+	         'Scene': {},
+	         'Shot': {},
+	         'Take': {},
+	         'Version': {},
+	         'Movie': {},
+	         'Render': {},
 	         qshot.constants.GALLERY:{}}
 	pageSets = dict((x, []) for x in pages.keys())
 

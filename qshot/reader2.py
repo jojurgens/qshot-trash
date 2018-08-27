@@ -111,7 +111,8 @@ if 1:
 
 			if not filters and not projectname:
 				raise qshot.FilterError('This would have been a biiiiig query. Try some filters!')
-
+			if entity_type=='PropertySchema':
+				projectname = None
 			result = api.find(entity_type, filters,
 			                  project = projectname,
 			                  query_name=query_name)

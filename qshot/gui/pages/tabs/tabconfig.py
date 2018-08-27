@@ -293,15 +293,15 @@ class TabConfig(splitTabManager.SplitTabManager):
 		if self._pageType in ('Shot', 'Asset') and not _IS_NUKE:
 			self._addInfoTab()
 
-		if (qshot.config.debug2.data_tables
-		    and self._pageType in ('Shot', 'Asset', 'Sequence')):
-			TABS.append(['Vagina',
-				        {'class': 'qshot.gui.widgets.data_panel.DataPanel',
-			             'trf_pageType': 'Property',
-			             'code': 'DataPanel',
-			             'title': 'Properties',
-			             'icon': 'qicons.filetypes.mov',
-			             'trf_hello': '5d85w2'}])
+##		if (qshot.config.debug2.data_tables
+##		    and self._pageType in ('Shot', 'Asset', 'Sequence')):
+##			TABS.append(['Vagina',
+##				        {'class': 'qshot.gui.widgets.data_panel.DataPanel',
+##			             'trf_pageType': 'Property',
+##			             'code': 'DataPanel',
+##			             'title': 'Properties',
+##			             'icon': 'qicons.filetypes.mov',
+##			             'trf_hello': '5d85w2'}])
 
 		if self._pageType == 'Config':
 			import qshot.entities.config.page.config_page as page
