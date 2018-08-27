@@ -1,8 +1,12 @@
 import qshot
-from qshot.entities.shot.page.shot_toolbar import *
+import qshot.qt.qthelpers as qth
 from qshot.qt.widgets.lineEdit import ClearableLineEdit
+from qshot.gui.widgets.projectmenu import ProjectMenuButton2
+from qshot.entities.shot.page.shot_toolbar import *
 import qshot.qgrid2.menus as qgrid_menus
 import qshot.qgrid2.toolbar as qgrid_toolbar
+from __init__ import _SHOW_ALL_PROJECTS_HACK
+
 _LOGNAME = get_logname(__file__)
 
 class ToolBar(ToolBar):
@@ -16,7 +20,13 @@ class ToolBar(ToolBar):
 
 	def add_items(self):
 		lay = self.mainLayout
-		self._add_create_button(force=True)
+		self.projectButton = ProjectMenuButton2(self,
+		                                        insertFirst=[_SHOW_ALL_PROJECTS_HACK])
+		self.projectButton.setProject(_SHOW_ALL_PROJECTS_HACK)
+		self.projectButton.changed.connect(self._emitChanged)
+		self.mainLayout.addWidget(self.projectButton)
+
+		self._add_create_button(force=True, label='Add Property')
 		self.add_spacer(20,1,False)
 
 		lay.addWidget(QtGui.QLabel('   Search: '))
@@ -25,7 +35,7 @@ class ToolBar(ToolBar):
 		self.searchLine.setDelay(0.1)
 		self.searchLine.setPlaceholderText('')
 		self.searchLine.setMaximumWidth(220)
-		self.searchLine.textEditedDelayed.connect(self._emitChanged)
+		self.searchLine.enterKeyPressed.connect(self._emitChanged)
 		lay.addWidget(self.searchLine)
 
 		lay.addWidget(QtGui.QLabel('  '))
@@ -33,7 +43,7 @@ class ToolBar(ToolBar):
 		self.searchColumnsCombo = QtGui.QComboBox()
 		self.searchColumnsCombo.setToolTip('Select which columns to search in')
 		self.searchColumnsCombo.setStatusTip('Select which columns to search in')
-		for x in ('All', 'Project', 'Category','Code', 'Description'):
+		for x in ('All', 'code', 'name','link_type', 'datatype', 'tagstr', 'description', 'projectname'):
 			self.searchColumnsCombo.addItem(x)
 		lay.addWidget(self.searchColumnsCombo)
 		self.searchColumnsCombo.currentIndexChanged.connect(self._emitChanged)
@@ -62,6 +72,17 @@ class ToolBar(ToolBar):
 		self.addWidget(butt)
 
 	def _emitChanged(self, *x):
+		project = self.projectButton.project()
+		if project['code']=='All':
+			filters = [['project_id', 'is_not', -1]]
+		else:
+			filters = [['project_id', 'is', project['id']]]
+		cond = {
+		    'conditions': filters,
+		    'operator': 'all',
+		    'hello': 1233023
+		}
+
 		text = self.searchLine.text()
 		columns = self.searchColumnsCombo.currentText().lower()
 		if columns == 'all':

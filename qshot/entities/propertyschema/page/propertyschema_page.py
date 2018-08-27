@@ -28,7 +28,8 @@ import qshot.api.db as db
 import qshot.gui.pages.entity_page
 import qshot.gui.main_config as main_config
 import qshot.qt.darkscheme as scheme
-import qshot.entities.propertyschema.page.propertyschema_menu as propertyschema_menu
+import propertyschema_menu
+from __init__ import _SHOW_ALL_PROJECTS_HACK
 import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
 
@@ -57,7 +58,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 	def filterData(self, filters):
 		self._log.debug(filters)
-		self.pageGrid.LOADER.load(filters)
+		self.pageGrid.LOADER.load17(filters)
 
 	def _after_grid_selection_changed_DATA(self, view, rows,
 	                                       thisSuckerIsCalledByDetailsTab=False):
@@ -120,7 +121,7 @@ class PropertySchemaWindow(QtGui.QMainWindow):
 		tm = TM = time.time()
 		self.page = Page(self, self.app18,
 		                 objectName2018 = 'ConfigGrid',
-		                 project = CONFIG.default_projects['solan3'],
+		                 project = _SHOW_ALL_PROJECTS_HACK,
 		                 gridConfig = {'defaultGrouping': 'category'}
 		                 )
 		self.page.buildPage()
