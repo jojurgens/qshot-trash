@@ -530,6 +530,8 @@ class StatusBarInfo(object):
 			tasks[step.code] = {'bid_days': 0, 'worked': 0, 'remaining': 0}
 
 		for s in self.selected:
+			if s['tasks']=='deferred_load':
+				continue
 			for t in s['tasks']:
 				step = t['step']
 				if step in tasks:

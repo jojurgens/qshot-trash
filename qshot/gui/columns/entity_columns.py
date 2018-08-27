@@ -81,8 +81,8 @@ class PriorityDelegate(qgrid_delegates.BaseDelegate):
 			data = data or index.internalPointer().itemData[index.column()]
 			#if not self._colorRange:
 			self.defineColors()
-			prio = int(data.value)
-			if prio==0:
+			prio = 50 if data.value is None else int(data.value)
+			if prio < 1:
 				return  QtGui.QColor('darkgrey'), bgColor
 			elif prio < 4:
 				return  QtGui.QColor(1,1,1), QtGui.QColor('orange')

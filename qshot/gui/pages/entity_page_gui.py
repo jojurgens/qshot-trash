@@ -39,7 +39,7 @@ class Panels(object):
 		self.hasDetails = config['has_details']
 
 		self.hasMedia = (page.page_type=='Shot'
-		                 and page.projectname in ("elias","hakkebakke","knerten4",
+		                 and page.projectname in ("elias","hakkebakke","knerten4","sabeltann",
 		                                          "knutsen","kutoppen","odd","solan3",
 		                                          "olsenbanden_2016","pode","solan2")) # dbconfig
 

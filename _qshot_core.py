@@ -991,7 +991,7 @@ def _init_qt():
 	return QtCore, QtGui, Qt, qapp
 
 
-_SPLASHCREEN_FILENAME = 'qshot_2.7.jpg'
+_SPLASHCREEN_FILENAME = 'qshot_2.7.2.jpg'
 def show_splashscreen(filename=_SPLASHCREEN_FILENAME):
 	with open(_version_txt, 'r') as f:
 		_text = f.read().split('\n')
@@ -1052,9 +1052,9 @@ def show_splashscreen(filename=_SPLASHCREEN_FILENAME):
 
 	# Resize the image if needed
 	screen = QtGui.QDesktopWidget().screenGeometry()
-	if filename=='qshot_2.7.jpg' \
+	if filename=='qshot_2.7.2.jpg' \
 	   and QtGui.QDesktopWidget().screenGeometry().width() < 2000:
-		splash_pix = splash_pix.scaled(700, 600,
+		splash_pix = splash_pix.scaled(700, 500,
 		                               Qt.KeepAspectRatio, Qt.SmoothTransformation)
 
 	SPLASH = Splash(splash_pix)
