@@ -10,24 +10,26 @@ ASSERTS = 'qshot-dev' in __file__
 
 class QshotDumptasks(object):
 
-	columns = [('id', 'qs Task id'),
-	           ('link_type', 'qs Entity type'),
-	           ('asset_type', 'qs Asset type'),
-	           ('link_id', 'qs Entity id'),
-	           ('link_name', 'qs Entity'),
-	           ('step', 'qs Step'),
-	           ('status', 'qs Status'),
-	           ('code', 'Name'),
-	           ('assignees', 'ResourceNames'),
-	           ('assignee_ids', 'ResourceNames'),
-	           ('bid_days','qs Bid Days'),
-	           ('days_adjust','qs Days Adjust'),
-	           ('worked', 'qs Days Worked'),
-	           ('remaining', 'qs Days Remaining')]
+	columns = [
+	    # qshot              Pretty             Ms Project
+	    ('code',             'Name',           'Name'),
+	    ('id',               'Task id',        'qs Task id'),
+	    ('link_type',        'Entity type',    'qs Entity type'),
+	    ('asset_type',       'Asset type',     'qs Asset type'),
+	    ('link_id',          'Entity id',      'qs Entity id'),
+	    ('link_name',        'Entity',         'qs Entity'),
+	    ('step',             'Step',           'qs Step'),
+	    ('status',           'Status',         'qs Status'),
+	    ('assignees',        'Assignees',      'ResourceNames'),
+	    ('assignee_ids',     'Assignee ids',   'qs User id'),
+	    ('bid_days',         'Bid Days',       'qs Bid Days'),
+	    ('days_adjust',      'Days Adjust',    'qs Days Adjust'),
+	    ('worked',           'Days Worked',    'qs Days Worked'),
+	    ('remaining',        'Days Remaining', 'qs Days Remaining')]
 
-	def __init__(self, link_type, projectname, msproject_compatible=False, limit=None):
-		self.link_type, self.projectname, self.msproject_compatible, self.limit \
-		    = (link_type, projectname, msproject_compatible, limit)
+	def __init__(self, link_type, projectname, limit=None, entity_ids=None):
+		self.link_type, self.projectname, self.limit, self.entity_ids \
+		    = (link_type, projectname, limit, entity_ids)
 		self.rows = None
 		self._writers = {}
 
@@ -42,14 +44,16 @@ class QshotDumptasks(object):
 			query = query.limit(self.limit)
 		if filters:
 			query = query.filter(**filters)
+		if self.entity_ids:
+			query = query.filter(table.id.in_(self.entity_ids))
 		records = query.all()
 
 		# Fetch tasks, since we need to eagerload users. Maybe that can be done
 		# when eagerloading tasks on Shot/Asset?
 		# Node.children.property.strategy.join_depth or something like that
 		tasks = Task.find(Task.link_type==link_type,
-	                  Task.projectname==self.projectname,
-	                  joinedload=['users', link_type.lower()], precommit=False)
+		                  Task.projectname==self.projectname,
+		                  joinedload=['users', link_type.lower()], precommit=False)
 
 		if ASSERTS and not self.limit: # just chekin'
 			tasks2 = [rec for rec in records
@@ -64,10 +68,10 @@ class QshotDumptasks(object):
 		self.table, self.query, self.records, self.tasks = (table, query, records, tasks)
 		return self
 
-	def export_tasks(self, **filters):
+	def extract_data(self, **filters):
 		self.fetch(**filters)
 		rows = []
-		columnnames = [x[0] for x in self.columns]
+		column_names = [x[0] for x in self.columns]
 
 		for t in sorted(self.tasks, key=lambda t: t.code.lower()):#[:22]:
 			if t.status=='omt' or t.step in ('mockup','sculpt'):
@@ -87,7 +91,7 @@ class QshotDumptasks(object):
 				data[c] = v
 
 			if t.users:
-				data['assignees'] = u'זרו-%s' % (t.users[0].ms_project_name or t.users[0].shortname)
+				data['assignees'] = (t.users[0].ms_project_name or t.users[0].shortname)
 				data['assignee_ids'] = t.users[0].id
 			else:
 				data['assignees'] = ''
@@ -98,17 +102,12 @@ class QshotDumptasks(object):
 			data['link_name'] = t.asset.code
 			data['link_type'] = 'Asset'
 			rows.append(data)
-
-		#self.lines = [';'.join([x[0][1] for x in rows[0]])]
-		#for row in rows:
-		#	self.lines.append(u';'.join([unicode(x[1]) for x in row]))
-		#return self.lines
 		self.rows = rows
 		return self
 
 	def table(self):
 		if 'table' not in self._writers:
-			rows = self.rows or self.export_tasks().rows
+			rows = self.rows or self.extract_data().rows
 			w = TableWriter(self.columns, rows)
 			self._writers['table'] = w
 		else:
@@ -116,26 +115,25 @@ class QshotDumptasks(object):
 		isinstance(w, TableWriter)
 		return w
 
-	def csv(self):
+	def csv(self, msproject=False):
 		if 'csv' not in self._writers:
-			rows = self.rows or self.export_tasks().rows
-			w = CsvWriter(self.columns, rows)
+			rows = self.rows or self.extract_data().rows
+			w = CsvWriter(self.columns, rows, msproject=msproject)
 			self._writers['csv'] = w
 		else:
 			w = self._writers['csv']
 		isinstance(w, CsvWriter)
 		return w
 
-	def table(self):
+	def excel(self):
 		if 'excel' not in self._writers:
-			rows = self.rows or self.export_tasks().rows
+			rows = self.rows or self.extract_data().rows
 			w = ExcelWriter(self.columns, rows)
 			self._writers['table'] = w
 		else:
 			w = self._writers['table']
 		isinstance(w, ExcelWriter)
 		return w
-
 
 
 class Writer(object):
@@ -145,76 +143,149 @@ class Writer(object):
 		self.rows = rows
 		self.data = None
 
-	def build(self):
+	def _build(self):
 		raise RuntimeError('build method must be implemented in subclass')
 
 	def print_(self):
-		data = self.data or self.build()
+		data = self.data or self._build()
 		print data
 
-	def _filepath(self, filepath, parentdir, append_date):
-		filepath = Path(filepath) or Path(parentdir, 'qshot_dump.'+self.ext)
+	def _filepath(self, filepath, parentdir, filename, append_date=False):
+		filepath = Path(filepath) or Path(parentdir, filename+'.'+self.ext)
 		if append_date:
 			filepath = filepath.append_date(now=True)
 		return filepath
 
-	def save(self, filepath='', parentdir=r'c:\qvisten_pipeline', append_date=False):
-		data = self.data or self.build()
-		self.filepath = self._filepath(filepath, parentdir, append_date)
+	def save(self, filepath='', parentdir=r'c:\qvisten_pipeline', filename='qshot_dump', append_date=False):
+		data = self.data or self._build()
+		self.filepath = self._filepath(filepath, parentdir, filename, append_date)
 		self.filepath.write(unicode(data))
 		return self.filepath
 
-class ExcelWriter(Writer):
 
+class ExcelWriter(Writer):
+	ext = 'xlsx'
+
+	def __init__(self, *args, **kwargs):
+		super(ExcelWriter, self).__init__(*args, **kwargs)
+		self.workbook = None
+
+	def _build(self, filepath):
+		try:
+			import xlsxwriter
+		except:
+			sys.path.append(r'S:\pipeline\external\python\site-packages')
+			import xlsxwriter
+
+		self.workbook = wb = xlsxwriter.Workbook(filepath)
+		self.worksheet = worksheet = wb.add_worksheet()
+
+		bold = wb.add_format({'bold': True})
+		hidden_column = wb.add_format({'color': '#C0C0C0'})#, 'hidden': True, 'locked': True})
+		header_format = wb.add_format({'bold': True, 'bg_color': '#C0C0C0', 'color': 'green'})
+
+		column_names  = [x[0] for x in self.columns]
+		column_labels = [x[1] for x in self.columns]
+
+		rows = [column_labels]
+		for entry in self.rows:
+			rows.append([entry[c] for c in column_names])
+
+		# Trying to hide columns
+		for i, label in enumerate(column_labels):
+			if label.lower() in ('id', 'task id', 'entity type',
+			                       'assignee ids','entity id'):
+
+				worksheet.set_column(i, None, None, {'hidden': i})
+		wb.add_format({'bold': 0})
+
+		# Start from the first cell. Rows and columns are zero indexed.
+		startrow = 0
+		col = 0
+
+		for rownum, rowdata in enumerate(rows):
+			for i, value in enumerate(rowdata):
+				if value in ('""', None):
+					value = ''
+				if rownum==0:
+					format = header_format
+				elif column_labels[i]=='Name':
+					format = bold
+				elif column_labels[i].lower() in ('id', 'task id', 'entity type',
+				                                  'assignee ids','entity id'):
+					format = hidden_column
+				else:
+					format = None
+				worksheet.write(startrow+rownum, i, value, format)
+
+		# Freeze pane on the top row and left column.
+		worksheet.freeze_panes(1, 1)
+
+		# Set width of first column
+		worksheet.set_column(0, 0, 30)
+
+		wb.close()
+		return wb
+
+	def print_(self):
+		print self.workbook
+
+	def save(self, filepath='', parentdir=r'c:\qvisten_pipeline',
+	         filename='qshot_dump', append_date=False):
+		self.filepath = self._filepath(filepath, parentdir, filename, append_date)
+		self._build(self.filepath)
+		return self.filepath
 
 class TableWriter(Writer):
 	ext = 'txt'
-
-	def build(self):
+	def _build(self):
 		from qshot.lib.prettytable import PrettyTable
-		columnnames = [x[0] for x in self.columns]
-		t = PrettyTable(columnnames)
+		column_names = [x[1] for x in self.columns]
+
+		t = PrettyTable(column_names)
 		t.sortby = "code"
 		t.float_format = "1.1f"
-		for c in columnnames:
+		for c in column_names:
 			t.align[c]='r' if c in ('bid_days','days_adjust','worked','remaining','assignee_ids') else 'l'
 
 		for row in self.rows:
-			row = [row[c] for c in columnnames]
+			row = [row[c] for c in column_names]
 			t.add_row(row)
 		self.data = t
 		return self.data
-
 
 class CsvWriter(Writer):
 	ext = 'csv'
 	separator = ';'
 
-	def build(self):
-		columnnames = [x[0] for x in self.columns]
-		self.raw_data = [columnnames]
+	def __init__(self, *args, **kwargs):
+		self.msproject = kwargs.pop('msproject', False)
+		super(CsvWriter, self).__init__(*args, **kwargs)
+
+	def _build(self):
+		column_names = [x[0] for x in self.columns]
+		column_labels = ([x[2] for x in self.columns]
+		                 if self.msproject else [x[0] for x in self.columns])
+
+		self.raw_data = [column_labels]
 		for row in self.rows:
-			csvrow = [row[c] for c in columnnames]
+			csvrow = [row[c] for c in column_names]
 			self.raw_data.append(csvrow)
 		lines = [map(unicode, row) for row in self.raw_data]
 		self.data = '\n'.join([self.separator.join(line) for line in lines])
 		return self.data
 
 
-
-
 if __name__=="__main__":
-	dump = QshotDumptasks('Asset', 'sabeltann', limit=100)
-	table = dump.table()
-	#table.print_()
-	fp_table = table.save()
+	dump = QshotDumptasks('Asset', 'sabeltann', limit=10)
+	##table = dump.table()
+	###table.print_()
+	##fp_table = table.save()
 
-	csv = dump.csv()
+	csv = dump.csv(msproject=True)
 	csv.print_()
-	fp_csv = csv.save()
+	fp_csv = csv.save(filename='vagina', append_date=True)
 
-	from qshot import Path
-	csv = Path(r'S:\Schedule\sabeltann\csv\qshot_assets.csv').append_date(now=True)
-	print 'Saved',csv
-	csv.write('\n'.join(lines))
-	time.sleep(60)
+	excel = dump.excel()
+	excel.print_()
+	fp_excel = excel.save(filename='piss-bunny')

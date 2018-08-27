@@ -243,11 +243,17 @@ class ConfigMenu(QtGui.QMenu):
 		               run_msproject_sync,
 		               icon=qicons.apps.msproject,
 		               enabled=False)
-##		schedule.addSeparator()
-##		qth.makeAction(schedule, 'Export Assets to MsProject Csv',
-##		               lambda *x: run_script('/apps/schedule/export_qshot_asset_csv.py'),
-##		               icon=qicons.filetypes.csv,
-##		               enabled=False)
+
+		schedule.addSeparator()
+
+		qth.makeAction(schedule, 'Export Asset Tasks to Excel',
+		               lambda *x: self.exportData('excel', 'sabeltann'),
+		               icon=qicons.filetypes.excel)
+
+		qth.makeAction(schedule, 'Export Asset Tasks to MsProject Csv',
+		               lambda *x: self.exportData('msproject', 'sabeltann'),
+		               icon=qicons.filetypes.csv)
+
 ##		qth.makeAction(schedule, 'Export Shots to MsProject Csv',
 ##		               lambda *x: run_script('/apps/schedule/export_qshot_shot_csv.py'),
 ##		               icon=qicons.filetypes.csv,
@@ -348,6 +354,20 @@ class ConfigMenu(QtGui.QMenu):
 		window.currentPage().page_layout.kakkakak.setContentsMargins(0, 0, 0, 0)
 ##		except:
 ##			pass
+
+	def exportData(self, what, projectname):
+		self.setCursor(Qt.BusyCursor)
+		import qshot.apps.print_list.qshot_dump as dump
+		dumper = dump.QshotDumptasks('Asset', projectname)
+
+		if what=='msproject':
+			writer = dumper.csv(msproject=True)
+		else:
+			writer = dumper.excel()
+
+		f = writer.save(append_date=True)
+		f.selectfile()
+		self.setCursor(Qt.ArrowCursor)
 
 
 
@@ -982,7 +1002,6 @@ def _STEUP_SHACKALACKA(self, typ):
 		pikk = typ
 		callback = lambda x, t=pikk: self.pages.set_page(self.project, t)
 		button.clicked[bool].connect(callback)
-
 
 def runPageTest(window):
 	import main_config

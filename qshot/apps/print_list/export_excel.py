@@ -352,7 +352,7 @@ def write_excel(headers, data):
 				format = format_blue
 			else:
 				format = None
-			worksheet.write(row, i, value, format)
+			worksheet.write(0, i, value, format)
 
 ##	worksheet.conditional_format(0, len(data), headers.index('Deflicker'), headers.index('Deflicker')+1,
 ##	                             {'type':     'cell',
