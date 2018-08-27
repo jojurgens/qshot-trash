@@ -22,7 +22,7 @@ class ProjectMenu(QtGui.QMenu):
 	#changed = QtCore.pyqtSignal(object)
 	project_menu_changed = QtCore.pyqtSignal(object)
 
-	def __init__(self, parent, button=None):
+	def __init__(self, parent, button=None, insertFirst=None):
 		LOG.debug('')
 		assert parent is not None
 		super(ProjectMenu, self).__init__(parent)
@@ -44,6 +44,14 @@ class ProjectMenu(QtGui.QMenu):
 		wac = QtGui.QWidgetAction(self)
 		wac.setDefaultWidget(self.omnibar)
 		self.addAction(wac)
+
+		if insertFirst:
+			for prj in insertFirst:
+				name = prj['name'] or prj['code']
+				icon = self._get_icon(prj)
+				callback = lambda x, p=prj, ic=icon: self._on_project_selected(p, ic)
+				ac = qth.makeAction(self, name, callback, icon)
+				ac._DATA = prj
 
 		project_cache = api_cache.ProjectCache()
 		main_projects = project_cache.active_projects
@@ -222,11 +230,11 @@ class DataLoader(loader.LoaderThread):
 class ProjectMenuButton(QtGui.QPushButton):
 	changed = QtCore.pyqtSignal(dict)
 	useGetValue = True
-	def __init__(self, parent):
+	def __init__(self, parent, insertFirst=None):
 		super(ProjectMenuButton, self).__init__(parent)
 		self.setText('Select Project')
 
-		self.menu = ProjectMenu(self, self)
+		self.menu = ProjectMenu(self, self, insertFirst)
 		self.menu.project_menu_changed.connect(self.changed)
 
 	def setProject(self, project):
@@ -247,7 +255,7 @@ class ProjectMenuButton2(QtGui.QPushButton):
 	"""Same as above, but uses signal from ProjectMenu to change button text"""
 	changed = QtCore.pyqtSignal(object)
 
-	def __init__(self, parent, defaultText='Select Project'):
+	def __init__(self, parent, defaultText='Select Project', insertFirst=None):
 		assert parent is not None
 		super(ProjectMenuButton2, self).__init__(parent)
 		LOG.debug('')
@@ -255,7 +263,7 @@ class ProjectMenuButton2(QtGui.QPushButton):
 		self.setText(defaultText)
 		self._defaultText = defaultText
 
-		self.menu = ProjectMenu(self, self)
+		self.menu = ProjectMenu(self, self, insertFirst)
 		self.setMenu(self.menu)
 		self.menu.project_menu_changed.connect(self.setProject)
 
