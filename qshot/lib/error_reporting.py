@@ -281,13 +281,35 @@ def _get_error_reporter(): # closure
 	return _get_rollbar
 get_error_reporter = _get_error_reporter()
 
-def report_exception():
-	rollbar = get_error_reporter()
-	rollbar.report_exc_info()
 
-def report_message():
-	rollbar = get_error_reporter()
-	rollbar.report_exc_info()
+def report_exception(exc_info=None, extra_data=None, request=None,
+                     payload_data=None, level=None, print_=False,
+                     return_all_data=False, use_qshot_errorlogger=True):
+	if use_qshot_errorlogger:
+		rollbar = ErrorLogger(environment='qshot', suppress_reinit_warning=True)
+		return rollbar.report_exception(exc_info, extra_data, request,
+		                                payload_data, level, print_)
+	else:
+		rollbar = get_error_reporter()
+		return rollbar.report_exc_info(exc_info, extra_data, request,
+		                                payload_data, level)
+
+
+def report_message(message, level='info', extra_data=None, request=None,
+                   payload_data=None, return_all_data=False, use_qshot_errorlogger=True):
+	"""
+	Send a message to RollBar - optionally using original ``rollbar`` module
+	instead of ``ErrorLogger`` if ``use_qshot_errorlogger`` is False"""
+	if use_qshot_errorlogger:
+		rollbar = ErrorLogger(environment='qshot', suppress_reinit_warning=True)
+		return rollbar.report_message(message, level, extra_data, request,
+		                              payload_data, return_all_data)
+	else:
+		# FixMe - Does it make any sense to not use the ErrorLogger class for all this?
+		rollbar = get_error_reporter()
+		return rollbar.report_message(message, level, extra_data, request, payload_data)
+
+
 
 ##class report_exception2():
 ##	_rollbar = False
