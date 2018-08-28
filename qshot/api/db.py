@@ -23,6 +23,16 @@ def PRINT(text, do_it=_PRINT_TIMING):
 	if do_it:
 		print(text)
 
+class c(qshot._Constants):
+	CHANGED    = 'changed-x'
+	UNCHANGED  = 'unchanged-x'
+	ENTITY_TYPE= 'entity_type-x'
+	CHANGED2   = 'changed'
+	UNCHANGED2 = 'unchanged'
+	OLD_VALUE  = 'old_value'
+	NEW_VALUE  = 'new_value'
+
+
 def batch_update(entity_type,
                  changes,
                  activity = None,
@@ -88,12 +98,12 @@ def batch_update(entity_type,
 	if batch_update_activity:
 		activity = batch_update_activity # hack hack hack
 
-	if result['changed'] and activity:
+	if result[c.CHANGED] and activity:
 		##import activity as api_activity
 		activity = activity.copy()
 		activity.setdefault('data',{})
-		activity['data']['changes'] = sorted(result['changed'].values(),
-		                                     key=lambda x: (x['entity_type'],x['code']))
+		activity['data']['changes'] = sorted(result[c.CHANGED].values(),
+		                                     key=lambda x: (x[c.ENTITY_TYPE], x['code']))
 		##activity_record = api_activity.create(activity, commit=False)
 		if not activity.get('name') and not activity.get('code'):
 			activity['code'] = activity['group']
@@ -184,15 +194,15 @@ def batch_update2(changes,
 		changes_by_type.setdefault(entry['entity_type'], [])
 		changes_by_type[entry['entity_type']].append(entry)
 
-	result = {'changed': [], 'unchanged': []}
+	result = {c.CHANGED2: [], c.UNCHANGED2: []}
 	for entity_type, entity_changes in changes_by_type.items():
 		enttype_result = batch_update(entity_type, changes=entity_changes,
 		                              activity=activity, precommit=precommit,
 		                              events=events, callback=callback,
 		                              commit_for_real=commit_for_real,
 		                              batch_update_activity=batch_update_activity)
-		result['changed'].extend(enttype_result['changed'])
-		result['unchanged'].extend(enttype_result['unchanged'])
+		result[c.CHANGED2].extend(enttype_result[c.CHANGED])
+		result[c.UNCHANGED2].extend(enttype_result[c.UNCHANGED])
 	return result
 
 # This hasnt been used in a very long while, so disabld until we can see if we want to keep it
@@ -225,7 +235,7 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 	"""Perform given changes, using qshot.sql.model."""
 	# Todo: Option to pass actual SqlAlchemy records, in cases where we've
 	# already fetched those in script calling this function
-	# Todo: Maube merge this with set_value()
+	# Todo: Maybe merge this with set_value()
 	kwargs = locals().copy()
 	del(entity_type, changes, events, commit)
 
@@ -249,9 +259,9 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 	del(ids)
 	entities_by_id = dict((x.id,x) for x in entities)
 
-	result = {'changed': {},
-	          'unchanged': [],
-	          'entity_type': kwargs['entity_type'],
+	result = {c.CHANGED: {},
+	          c.UNCHANGED: [],
+	          c.ENTITY_TYPE: kwargs['entity_type'],
 	          'events_logged': kwargs['events']}
 
 	for change in kwargs['changes']:
@@ -272,7 +282,7 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 			if value == value_orig:
 				# Todo 2015-03-24: Improve comparing old and new values when
 				# using datetime (tz, date vs datetime vs string)
-				result['unchanged'].append({'record': record,
+				result[c.UNCHANGED].append({'record': record,
 				                            'column': colname, 'value': value})
 			else:
 				#================================#
@@ -280,22 +290,22 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 				setattr(record, colname, value)  #
 				#================================#
 
-				result['changed'].setdefault(record.id, {'code': record.code,
+				result[c.CHANGED].setdefault(record.id, {'code': record.code,
 					                                     'id':   record.id,
 					                                     'entity_type': kwargs['entity_type']})
 
-				if colname in result['changed'][record.id]:
+				if colname in result[c.CHANGED][record.id]:
 					if colname=='code':
 						# Stupid bug - we're setting code above, but what if we
 						# actually want to change the code?
-						result['changed']['code'] = value
+						result[c.CHANGED]['code'] = value
 					else:
 						# Todo: Check for this *before* we start modifying the SqlAlchemy records
 						raise qshot.ArgumentError('got multiple entries for column %s on %s %i' \
 						                          % (colname, kwargs['entity_type'], record.id))
 
-				result['changed'][record.id][colname] = {'old_value': value_orig,
-					                                     'new_value': value}
+				result[c.CHANGED][record.id][colname] = {c.OLD_VALUE: value_orig,
+				                                          c.NEW_VALUE: value}
 
 	if kwargs['commit']:
 		m.commit()
