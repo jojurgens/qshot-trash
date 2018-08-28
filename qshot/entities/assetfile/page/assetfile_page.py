@@ -9,6 +9,7 @@ from qshot import Path
 import qshot.projectpaths.fix_paths as fix_paths
 import qshot.gui.pages.entity_page
 import qshot.entities.assetfile.page.assetfile_menu as assetfile_menu
+import qshot.entities.assetfile.page.assetfile_actions as assetfile_actions
 import qshot.gui.widgets.filepath_widgets as filepath_widgets
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
@@ -259,9 +260,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 				'callback':  self._on_imgviewer_set_task_value}
 		super(Page, self)._command_delegator(c.GALLERY_SET_TASK_STATUS, args)
 
-	def setItemStatus(self, colName, entities):
+	def setItemStatus(self, status, entities):
+		entities = assetfile_actions.set_value(entities, 'status', status)
 		qshot.C.MEDIAVIEWER_STATUSCHANGED # ide navigation
-		self.GRID.inject_update_records(colName, entities)
+		self.GRID.inject_update_records('status', entities)
 		for e in entities:
 			row = self.data().find_one('id', e['id'])
 			cell = row.get('summary')
@@ -285,7 +287,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		else:
 			# guess this is the main Gallery page, so attempt to reload contents
 			# of 'Related Tasks' tab
-			self.sub_tabs.tabs['Task'].reload()
+			self.sub_tabs.tabs['Task'].reloadShitHack()
 
 
 if __name__=='__main__':
