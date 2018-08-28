@@ -154,6 +154,77 @@ class Config(object):
 			self.config[res['code']] = res
 
 
+class Config2(Config):
+
+	def get_default_gonna_refactor(self, code, default=qshot.NULL, value_only=True):
+		return self.get('', code, self.HACK, default, value_only)
+
+	#@classmethod
+	HACK = object()
+
+	def get_projects_with(self, code, value=qshot.NULL):
+		found = []
+		# self.projects['elias']['sequence_has_tasks']['value']
+		for projectname, configs in self.projects.items():
+			if code in configs.keys():
+				if value is qshot.NULL:
+					found.append(projectname)
+				elif configs[code]['value'] == value:
+					found.append(projectname)
+		return found
+
+	def get(self, projectname_or_code='', code=None,
+	        third_argument_hack = HACK,
+	        default = qshot.NULL,
+	        value_only = True):
+		"""
+		The first argument can be either projectname or the config code.
+		If projectname is given, then the second argument must be the code.
+		The remaining arguments must be passed as keyword arguments for this to work. """
+		if third_argument_hack is not self.HACK:
+			raise qshot.ArgumentError('Only the first two arguments can be passed'
+			                          ' as positional arguments. Use keyword'
+			                          ' arguments for the rest')
+		if projectname_or_code and not code:
+			code = projectname_or_code
+			projectname = None
+		else:
+			projectname = projectname_or_code
+
+		if qshot.database_config.sqlite:
+			if code == 'project_statuses':
+				return 'Pitch,Active,On Hold,Done,Cleanup,Ready to Archive,Archive,Test'.split(',')
+			if code == 'project_types':
+				return ('Commercial,Design,Feature Film,Illustration,Misc,Music Video,'
+				        'Short Film,Promotion,Reversioning,Stills,Tv Series,Web/App').split(',')
+			if code == 'asset_types':
+				return ('Char,Prop,Set').split(',')
+			if code == 'project_techniques':
+				return '3d,2d Digital,2d hand Drawn,Editorial,Misc,Stop Motion'.split(',')
+
+
+##		if not projectname \
+##		   and code not in self.config \
+##		   and code in self.projects['default']:
+##			raise qshot.ArgumentError("Must specify project, or 'default' as project name")
+
+		value = qshot.NULL
+		if projectname:
+			value = self.projects[projectname].get(code, default)
+		elif code in self.config:
+			value = self.config.get(code)
+		elif code in self.projects['-default']:
+			value = self.projects['-default'].get(code)
+		else:
+			if default is not qshot.NULL:
+				return default
+
+		if value==qshot.NULL:
+			raise KeyError(code)
+
+		if value_only:
+			return value['value']
+		return value
 
 if __name__=='__main__':
 	pcache = Config()

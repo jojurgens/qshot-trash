@@ -201,11 +201,11 @@ class Application(object):
 
 	@property
 	def dbconfig(self):
-		import qshot.api.config2 as api_config2
-		return api_config2.Config2()
+		import qshot.api.config as config
+		return api_config.Config2()
 ##		if not self._dbconfig:
-##			import qshot.api.config2 as api_config2
-##			self._dbconfig = api_config2.Config2()
+##			import qshot.api.config as api_config
+##			self._dbconfig = api_config.Config2()
 ##		return self._dbconfig
 
 	def set_context(self, entity, project=None, task=None, version=None,

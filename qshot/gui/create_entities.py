@@ -60,11 +60,11 @@ class CreateEntity(qtwindow.MainWindow):
 		super(CreateEntity, self).__init__(parent)
 
 	def get_config(self, code):
-		import qshot.api.config2 as api_config2
-		self._dbconfig = api_config2.Config2()
+		import qshot.api.config as config
+		self._dbconfig = config.Config2()
 		return self._dbconfig.get(code)
 ##		if not self.appx:
-##			import qshot.api.config2 as api_config
+##			import qshot.api.config as api_config
 ##			self._dbconfig = api_config.Config2()
 ##			return self._dbconfig.get(code)
 ##		else:
@@ -307,8 +307,8 @@ class CreateConfig(CreateEntity):
 	import qshot.ui.create.create_config_ui as ui_file
 
 	def _create_entities(self, **kwargs):
-		import qshot.api.config2 as api_config2
-		conf = api_config2.Config2().add(**kwargs)
+		import qshot.api.config as api_config
+		conf = api_config.Config2().add(**kwargs)
 		return [conf]
 
 
