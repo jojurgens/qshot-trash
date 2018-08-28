@@ -176,21 +176,6 @@ def catch_errors(func):
 	return catch_errors_wrapper
 
 
-def report_errors(func):
-	"""Decorator. Report the error, then raise the exception."""
-	def catch_errors_wrapper(*args, **kw):
-		try:
-			res = func(*args, **kw)
-		except Exception as e:
-			from qshot.config import DEBUG_SETTINGS
-			if DEBUG_SETTINGS['rollbar'] or DEBUG_SETTINGS['sentry']:
-				logger = ErrorLogger('qscripts', suppress_reinit_warning=True)
-			logger.report_exception()
-			return
-		return res
-	return catch_errors_wrapper
-
-
 class CatchErrorContext():
 	"""Context manager that reports any errors that are raised inside the context to Rollbar.::
 
@@ -310,6 +295,20 @@ def report_message(message, level='info', extra_data=None, request=None,
 		return rollbar.report_message(message, level, extra_data, request, payload_data)
 
 
+def __report_errors(func):
+	"""Decorator. Report the error, then raise the exception."""
+	# FixMe: Not sure what to call this - or whether it should just be merged with the catch_errors decorator
+	def catch_errors_wrapper(*args, **kw):
+		try:
+			res = func(*args, **kw)
+		except Exception as e:
+			from qshot.config import DEBUG_SETTINGS
+			if DEBUG_SETTINGS['rollbar'] or DEBUG_SETTINGS['sentry']:
+				logger = ErrorLogger('qscripts', suppress_reinit_warning=True)
+			logger.report_exception()
+			return
+		return res
+	return catch_errors_wrapper
 
 ##class report_exception2():
 ##	_rollbar = False
