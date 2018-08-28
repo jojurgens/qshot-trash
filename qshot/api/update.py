@@ -1,7 +1,6 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
-__all__ = ['ConnectionWrapper', 'batch_update', 'batch_update2',
-           'connect', 'execute', 'set_column_value']
+__all__ = ['batch_update', 'batch_update2', 'set_column_value']
 
 import time
 import datetime as dt
@@ -15,23 +14,7 @@ from qshot.config.debug2 import api_db_print_timing as _PRINT_TIMING
 from qshot.lib.debug import typecheck
 import qshot.loggers as _loggers
 import qshot._timing as _timing
-_log = _loggers.register_logger('qshot.api.db')
-
-def PRINT(text, do_it=_PRINT_TIMING):
-	if not isinstance(do_it, bool):
-		raise TypeError('do_it must be bool')
-	if do_it:
-		print(text)
-
-class c(qshot._Constants):
-	CHANGED    = 'changed-x'
-	UNCHANGED  = 'unchanged-x'
-	ENTITY_TYPE= 'entity_type-x'
-	CHANGED2   = 'changed'
-	UNCHANGED2 = 'unchanged'
-	OLD_VALUE  = 'old_value'
-	NEW_VALUE  = 'new_value'
-
+_log = _loggers.register_logger('qshot.api.db.update')
 
 def batch_update(entity_type,
                  changes,
@@ -98,12 +81,12 @@ def batch_update(entity_type,
 	if batch_update_activity:
 		activity = batch_update_activity # hack hack hack
 
-	if result[c.CHANGED] and activity:
+	if result['changed'] and activity:
 		##import activity as api_activity
 		activity = activity.copy()
 		activity.setdefault('data',{})
-		activity['data']['changes'] = sorted(result[c.CHANGED].values(),
-		                                     key=lambda x: (x[c.ENTITY_TYPE], x['code']))
+		activity['data']['changes'] = sorted(result['changed'].values(),
+		                                     key=lambda x: (x['entity_type'],x['code']))
 		##activity_record = api_activity.create(activity, commit=False)
 		if not activity.get('name') and not activity.get('code'):
 			activity['code'] = activity['group']
@@ -194,15 +177,15 @@ def batch_update2(changes,
 		changes_by_type.setdefault(entry['entity_type'], [])
 		changes_by_type[entry['entity_type']].append(entry)
 
-	result = {c.CHANGED2: [], c.UNCHANGED2: []}
+	result = {'changed': [], 'unchanged': []}
 	for entity_type, entity_changes in changes_by_type.items():
 		enttype_result = batch_update(entity_type, changes=entity_changes,
 		                              activity=activity, precommit=precommit,
 		                              events=events, callback=callback,
 		                              commit_for_real=commit_for_real,
 		                              batch_update_activity=batch_update_activity)
-		result[c.CHANGED2].extend(enttype_result[c.CHANGED])
-		result[c.UNCHANGED2].extend(enttype_result[c.UNCHANGED])
+		result['changed'].extend(enttype_result['changed'])
+		result['unchanged'].extend(enttype_result['unchanged'])
 	return result
 
 # This hasnt been used in a very long while, so disabld until we can see if we want to keep it
@@ -235,7 +218,7 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 	"""Perform given changes, using qshot.sql.model."""
 	# Todo: Option to pass actual SqlAlchemy records, in cases where we've
 	# already fetched those in script calling this function
-	# Todo: Maybe merge this with set_value()
+	# Todo: Maube merge this with set_value()
 	kwargs = locals().copy()
 	del(entity_type, changes, events, commit)
 
@@ -259,9 +242,9 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 	del(ids)
 	entities_by_id = dict((x.id,x) for x in entities)
 
-	result = {c.CHANGED: {},
-	          c.UNCHANGED: [],
-	          c.ENTITY_TYPE: kwargs['entity_type'],
+	result = {'changed': {},
+	          'unchanged': [],
+	          'entity_type': kwargs['entity_type'],
 	          'events_logged': kwargs['events']}
 
 	for change in kwargs['changes']:
@@ -282,7 +265,7 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 			if value == value_orig:
 				# Todo 2015-03-24: Improve comparing old and new values when
 				# using datetime (tz, date vs datetime vs string)
-				result[c.UNCHANGED].append({'record': record,
+				result['unchanged'].append({'record': record,
 				                            'column': colname, 'value': value})
 			else:
 				#================================#
@@ -290,22 +273,22 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 				setattr(record, colname, value)  #
 				#================================#
 
-				result[c.CHANGED].setdefault(record.id, {'code': record.code,
+				result['changed'].setdefault(record.id, {'code': record.code,
 					                                     'id':   record.id,
 					                                     'entity_type': kwargs['entity_type']})
 
-				if colname in result[c.CHANGED][record.id]:
+				if colname in result['changed'][record.id]:
 					if colname=='code':
 						# Stupid bug - we're setting code above, but what if we
 						# actually want to change the code?
-						result[c.CHANGED]['code'] = value
+						result['changed']['code'] = value
 					else:
 						# Todo: Check for this *before* we start modifying the SqlAlchemy records
 						raise qshot.ArgumentError('got multiple entries for column %s on %s %i' \
 						                          % (colname, kwargs['entity_type'], record.id))
 
-				result[c.CHANGED][record.id][colname] = {c.OLD_VALUE: value_orig,
-				                                          c.NEW_VALUE: value}
+				result['changed'][record.id][colname] = {'old_value': value_orig,
+					                                     'new_value': value}
 
 	if kwargs['commit']:
 		m.commit()
@@ -394,264 +377,3 @@ def set_column_value(entity_type, ids, column, value, return_type, _secret_arg=N
 ##	    .values({'_thumbnail': 'asdasd'})#k: value,
 ##		#.values(_thumbnail='asssdd23d')#k: value,
 ##		#.values({'_thumbnail': 'asdasd'})#k: value,
-
-
-
-class ConnectionWrapper(object): # Will be deprecated - waste of time
-	"""
-    Execute a query using standard SQL instead of SqlAlchemy.
-    The query string is executed by compiling ``self._queryset.query``
-    to a SELECT statement.
-
-    Result is a list of dicts.
-
-    * **expire** (bool):
-      If True, immediately delete session and do not store
-      any SqlAlchemy objects in Entity object.
-    * **query_name**:
-      Used for debug and logging
-    * **session**:
-      Execute query on given session, rather than opening a new
-      MySQLdb session. Note that the session will not be auto committed.
-	"""
-	def __init__(self,
-	             connection = None,
-	             session = None,
-	             _timing = None,
-	             auto_close = True):
-		if connection:
-			import MySQLdb.connections
-			if not isinstance(session, MySQLdb.connections.Connection):
-				raise TypeError('connection must be instance of MySQLdb.connections.Connection')
-
-		if _timing is None:
-			self._timing = {}
-		else:
-			self._timing = _timing
-		self._auto_close = auto_close
-		self.result = None
-		self.connection = connection
-
-	def execute(self, query='', query_name='', **kwargs):
-		tm = time.time()
-		querystring = self._compile_sqlalchemy_query(query)
-
-		if not self.connection:
-			self.connect()
-
-		querystring = querystring.replace('"Asset".','Asset.')
-		result = execute(querystring,
-	                     query_name = query_name,
-	                     inject = kwargs,
-	                     cursor = self.cursor(),
-		                 timing=self._timing)
-		if not _dbconfig.sqlite and self._auto_close:
-			self.connection.close()
-			self.connection = None
-		return result
-
-	def connect(self):
-		"""Connecting with MySQLdb is slightly faster than using an SqlALchemy
-		session. At least I think so"""
-		if _dbconfig.sqlite:
-			return
-		tm = time.time()
-		self.connection = connect()
-		#self.cursor().execute('SELECT 1')
-		self._timing['connect'] = round(time.time()-tm, 4)
-		return self.connection
-
-	def cursor(self):
-		if _dbconfig.sqlite:
-			return
-		if not self.connection:
-			self.connection = self.connect()
-
-		# should we reuse the cursor?
-		if hasattr(self.connection, 'CURSOR'):
-			self._cursor = self.connection.CURSOR
-		else:
-			self._cursor = self.connection.cursor()
-			self.connection.CURSOR = self._cursor
-
-		return self._cursor
-
-	def close(self):
-		if self.connection:
-			self.connection.close()
-		self.connection = None
-		self._cursor = None
-
-	def commit(self):
-		self.connection.commit()
-
-	def _compile_sqlalchemy_query(self, query):
-		if not isinstance(query, basestring) \
-		   and ('sqlalchemy.orm.query.Query' in repr(query)
-		        or 'flask_sqlalchemy' in repr(query)):
-			from qshot.sql.helpers import format_query
-			query = format_query(query)
-		return query
-
-
-def connect(dictcursor=True):
-	dbconfig = qshot.database_config
-	dbconfig.init('api.db.connect')
-	kwargs = {
-	    'host':        dbconfig._mysql_hostname,
-	    'port':        dbconfig._mysql_port,
-	    'user':        dbconfig._mysql_user,
-	    'passwd':      dbconfig._mysql_password,
-	    'db':          dbconfig._db_name,
-	    'use_unicode': True,
-	    'charset':    'utf8'}
-	if dictcursor:
-		kwargs['cursorclass'] = MySQLdb.cursors.DictCursor
-
-	connection = MySQLdb.connect(**kwargs)
-	return connection
-
-
-def execute(statement,
-            query_name = '',
-            connection = None,
-            cursor = None,
-            caller = '',
-            commit = None,
-            _kdowbfpo2bfol = False,
-            #close = None,
-            inject = None,
-            record_class = None,
-
-            # just for compatibility w sqh.execute
-            print_query = False,
-            _PRINT_TIMING = False,
-            scoped_session = None,
-            timing = None):
-	"""Executes SELECT, INSERT, or UPDATE statements.
-
-    Returns...
-
-     * SELECT: List of dicts
-     * INSERT: Last row id
-     * UPDATE: Number of rows affected
-	 """
-	# todo: Do we need to support precommit with existing connections?
-	# todo: Passing connection not working, we dont get cursor
-	# test with c:\qvisten_pipeline\qshot-dev\qshot\sql\_maintenance\maintenance_2_6_x.py
-	reuse_connection = connection is not None
-	def EXECUTE(cursor, x):
-		tm = time.time()
-		if _dbconfig.sqlite:
-			from qshot.sql.session import SESSION
-			resultproxy = SESSION.execute(x)
-			#print(str(SESSION).split(' ')[-1][:-1], x)
-			timing['execute'] = time.time() - tm
-			return resultproxy
-		else:
-			cursor = cursor or connection.cursor()
-			result = cursor.execute(x)
-			timing['execute'] = time.time() - tm
-			return cursor
-	if timing is not None:
-		timing['execute'] = {}
-		timing = timing['execute']
-	else:
-		timing = {}
-	timing['time_total'] = time.time()
-
-	if query_name in (None,'','api.find'): # figure out the query name - this is useful for debug purposes but not important
-		if caller:
-			query_name = caller
-		else:
-			query_name = statement.replace('\t',' ') \
-			    .replace('\n',' ')
-			if query_name.lower().startswith('select'):
-				query_name = ("\nSELECT ... " + query_name.split('FROM ')[-1][:100])
-
-	if query_name is not None and not isinstance(query_name, basestring):
-		raise TypeError(query_name)
-
-	# Connect to MySQL database - unless an already established connection has
-	# been passed. If this is an SqLite unittest, we do other shit
-	existing_connection = connection is not None
-	if not _dbconfig.sqlite and (not connection and not cursor):
-		tm = time.time()
-		connection = connect()
-		timing['connect'] = time.time() - tm
-
-	# Figure out if query is SELECT, UPDATE, INSERT or DELETE
-	operation = _get_operation(statement, _kdowbfpo2bfol) # select, update, insert etc
-
-	tm = time.time()
-	if not _dbconfig.sqlite:# and not reuse_connection:
-		cursor = EXECUTE(cursor, "SET NAMES 'utf8'")
-
-	timing['start'] = time.time() - tm
-
-	sqlite_resultproxy = None
-	if isinstance(statement, (list,tuple)):
-		raise TypeError('statement is list or tuple')
-##		for x in statement:
-##			cursor = EXECUTE(cursor, x)
-	else:
-		if _dbconfig.sqlite:
-			sqlite_resultproxy = EXECUTE(cursor, statement)
-		else:
-			EXECUTE(cursor, statement)
-
-	if commit or (operation != 'select' and commit is not False):
-		tm = time.time()
-		connection.commit()
-		timing['commit'] = time.time() - tm
-
-	if not _dbconfig.sqlite and connection and not existing_connection:
-		tm = time.time()
-		connection.close()
-		timing['close'] = time.time() - tm
-
-	if operation=='select':
-		tm = time.time()
-		if _dbconfig.sqlite:
-			result = []
-			for row in sqlite_resultproxy.cursor.fetchall():
-				result.append(dict(zip(sqlite_resultproxy.keys(), row)))
-		else:
-			result = cursor.fetchall()
-
-		timing['fetchall'] = time.time() - tm
-
-		if inject:
-			for k,v in inject.items():
-				for res in result:
-					res[k] = v
-		if record_class:
-			result = map(record_class, result)
-		result = list(result)
-
-	elif operation == 'insert':
-		result = cursor.lastrowid
-
-	else:
-		result = cursor.rowcount
-
-	timing['time_total'] = time.time() - timing['time_total']
-	_timing.TIMING_QUERY2.append((timing['time_total'], query_name, timing))
-	return result
-
-def _get_operation(statement, _kdowbfpo2bfol):
-	"""Figure out if query is SELECT, UPDATE, INSERT or DELETE"""
-	if isinstance(statement, (list,tuple)):
-		operation = statement[0][:30].lower().strip().split(' ')[0]
-	else:
-		operation = statement[:30].lower()\
-		    .strip().split(' ')[0].split('\t')[0]
-
-	# Incredibly stupid protection against SQL injection. Better than
-	# nothing I guess, at least for providing a false feeling of security
-	if _kdowbfpo2bfol!='ejdieje0wjeo':
-		if operation.strip() not in ('select','update','insert')\
-		   and not (operation == 'delete' and _kdowbfpo2bfol)\
-		   and statement != 'SHOW PROCESSLIST':
-			qshot.RAISE_HELL('Security through stupidity')
-	return operation
