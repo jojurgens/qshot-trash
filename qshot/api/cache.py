@@ -8,6 +8,7 @@ from qshot.lib.dicts import BasicDict
 import qshot.sql.helpers as sqh
 from qshot.api import _base
 from qshot.api import db
+import qshot.sql.model as m
 
 import qshot.loggers as _loggers
 LOG = _loggers.register_logger(_loggers.get_logname(__file__))
@@ -96,7 +97,6 @@ def __ApiCacheThread(parent, entity_type, project_id):
 				self.found_entities.emit(entities)
 
 	return ApiCacheThread(parent, entity_type, project_id)
-
 ##if __name__=='__main__':
 ##	tm = time.time()
 ##	def doodah(entities):
@@ -194,7 +194,6 @@ class ProjectCache(object):
 
 		self.get_active_projects()
 		self.project_dict = {}
-		self._add_shit(self.active_projects)
 		self._count_users = None
 ##		self.count('Sequence')
 ##		self.count('Shot')
@@ -250,7 +249,6 @@ class ProjectCache(object):
 		if not code_or_id:
 			raise qshot.ArgumentError('No project code or id specified')
 
-		import qshot.sql.model as m
 		if isinstance(code_or_id, (dict, m.Project)):
 			code_or_id = code_or_id['id']
 
@@ -297,8 +295,8 @@ class ProjectCache(object):
 
 	@classmethod
 	def get_active_projects(cls, refresh=False):
-		assert refresh in (True,False,None)
 		"""Returns main data for projects projects with status *active*"""
+		assert refresh in (True, False, None)
 		if not cls.active_projects or refresh:
 			query = ('SELECT %s FROM Project'
 			         ' WHERE (status="active" AND retired=0) OR id IN (1001, 1000, 1180, 999)'

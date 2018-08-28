@@ -5,7 +5,7 @@ from qshot.gui.widgets.projectmenu import ProjectMenuButton2
 from qshot.entities.shot.page.shot_toolbar import *
 import qshot.qgrid2.menus as qgrid_menus
 import qshot.qgrid2.toolbar as qgrid_toolbar
-from __init__ import _SHOW_ALL_PROJECTS_HACK
+from qshot.entities.propertyschema.page.__init__ import _SHOW_ALL_PROJECTS_HACK
 
 _LOGNAME = get_logname(__file__)
 
@@ -17,19 +17,18 @@ class ToolBar(ToolBar):
 
 	__debug = register_logger(_LOGNAME+'.ToolBar').debug
 
-##	def __init__(self, *args, **kwargs):
-##		super(ToolBar, self).__init__(*args, **kwargs)
-
 	def add_items(self):
 		lay = self.mainLayout
+
+		self._add_create_button(force=True, label='Add Property')
+		self.add_spacer(20,1,False)
+
+		lay.addWidget(QtGui.QLabel('  Project: '))
 		self.projectButton = ProjectMenuButton2(self,
 		                                        insertFirst=[_SHOW_ALL_PROJECTS_HACK])
 		self.projectButton.setProject(_SHOW_ALL_PROJECTS_HACK)
 		self.projectButton.changed.connect(self._emitChanged)
 		self.mainLayout.addWidget(self.projectButton)
-
-		self._add_create_button(force=True, label='Add Property')
-		self.add_spacer(20,1,False)
 
 		lay.addWidget(QtGui.QLabel('   Search: '))
 
@@ -49,20 +48,6 @@ class ToolBar(ToolBar):
 			self.searchColumnsCombo.addItem(x)
 		lay.addWidget(self.searchColumnsCombo)
 		self.searchColumnsCombo.currentIndexChanged.connect(self._emitChanged)
-
-##		self.cb_all       = QtGui.QRadioButton('All ')
-##		self.cb_ok        = QtGui.QRadioButton('Ok ')
-##		self.cb_errors    = QtGui.QRadioButton('Errors ')
-##		self.cb_not_fin   = QtGui.QRadioButton('Not Final ')
-##		self.cb_all.setChecked(True)
-##		#self.cb_head_tail = QtGui.QCheckBox('Head/Tail ')
-##
-##		for cb in (self.cb_all, self.cb_ok, self.cb_errors, self.cb_not_fin):#, self.cb_head_tail):
-##			lay.addWidget(cb)
-##			#cb.setChecked(True)
-##			cb.setFocusPolicy(Qt.NoFocus)
-##			cb.clicked.connect(self._emitChanged)
-
 
 	def add_last(self):
 		pass

@@ -11,7 +11,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ('name',          '',                'str',  True,   {}),
 		    ('link_type',     '',                'str',  True,   {}),
 		    ('datatype',      '',                'str',  True,   {}),
-		    ('tagstr',        'Tags',            'str',  True,   {}),
+		    ('category',      'Tags',            'str',  True,   {}),
 		    ('description',   '',                'str',  True,   {}),
 		    ('projectname',   'Project\nName',   'str',  True,   {}),
 		]

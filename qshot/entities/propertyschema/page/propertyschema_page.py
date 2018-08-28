@@ -28,8 +28,9 @@ import qshot.api.db as db
 import qshot.gui.pages.entity_page
 import qshot.gui.main_config as main_config
 import qshot.qt.darkscheme as scheme
-import propertyschema_menu
-from __init__ import _SHOW_ALL_PROJECTS_HACK
+import qshot.entities.propertyschema.page.propertyschema_menu as propertyschema_menu
+from qshot.entities.propertyschema.page.__init__ import _SHOW_ALL_PROJECTS_HACK
+
 import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
 

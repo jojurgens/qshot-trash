@@ -328,6 +328,10 @@ class IconicFont(QObject):
     def _get_prefix_chars(self, names):
         chars = []
         for name in names:
+            if name.startswith('fa-'):
+                name = 'fa.'+name[3:]
+            elif not name.startswith('fa.'):
+                name = 'fa.'+name
             if '.' in name:
                 prefix, n = name.split('.')
                 if prefix in self.charmap:

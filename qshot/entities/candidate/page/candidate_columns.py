@@ -16,7 +16,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid2.grid_delegat
 		self.__debug('')
 
 		_columns_config = [
-		    # code            name           type     editable  hidden   html   config
+		    # code                name               type     editable  hidden   html   config
 			('hack',              '.',                'str',  False,  {'width':15, 'hidden':True, 'private':True}),
 		    ('thumbnail',         '',                 'thumbnail',False,  {'width':128}),
 		    ('category',          '',                 'str',  True,   {'multiEdit':True,

@@ -89,12 +89,12 @@ class QtBrowser(QtGui.QWidget):
         self.locationEdit.returnPressed.connect(self.changeLocation)
 
         toolBar = self.addToolBar()
-        actions = [['ArrowBack', QtWebKit.QWebPage.Back],
-                   ['ArrowForward', QtWebKit.QWebPage.Forward],
-                   ['reload', QtWebKit.QWebPage.Reload]]
+        actions = [['arrow-circle-left', QtWebKit.QWebPage.Back],
+                   ['arrow-circle-right', QtWebKit.QWebPage.Forward],
+                   ['refresh', QtWebKit.QWebPage.Reload]]
         for icon, webAction in actions:
             ac = self.view.pageAction(webAction)
-            ac.setIcon(ima.icon(icon))
+            ac.setIcon(ima.icon2(icon))
             toolBar.addAction(ac)
         toolBar.addWidget(self.locationEdit)
 
