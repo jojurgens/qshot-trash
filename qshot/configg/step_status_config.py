@@ -178,8 +178,8 @@ CONFIG = _(
             # they're sorted chronologically:
             steps = _(
                 Asset    = ('design', 'sculpt', 'model', 'proxy', 'shapes',
-                            'rig', 'facerig', 'customrig', 'skin',
-                            'uv', 'texture', 'shading', 'look',
+                            'rig', 'facerig', 'customrig', 'skin', 'assfx',
+                            'uv', 'texture', 'shading', 'look', 'mockup',
                             'hair', 'fur', 'cloth', 'sim', 'setdress', 'assembly'),
                 Sequence = ('animatic', 'animatic1', 'animatic2', 'animatic3', 'editorial',
                             'setup', 'solve', 'layout','block','anim','focus',
