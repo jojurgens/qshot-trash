@@ -238,34 +238,28 @@ class CatchErrorContext():
 
 			if DEBUG_SETTINGS['raise_caught_exceptions']:
 				raise exc_type, exc_val, traceback
-
-			if self.return_value:
-				# eh... does this work? no, dont think so
-				return self.return_value
-
+			return True # Exception will be swallowed - see PEP-0343
 
 # ------------------------------------------------------------------------------
 
 # Stupid shit functions that just repeat existing functionality
 # These report to the Qshot project, though - not Qscripts. Gotta fix support for both
 
-
-
-def _get_rollbar():
-	global ROLLBAR
-	if ROLLBAR:
-		import rollbar
-		return rollbar
-	else:
-		environment = get_environment()
-		version = __detailed_version__
-
-		if ROOT_EXTERNAL not in _sys.path:
-			_sys.path.append(ROOT_EXTERNAL)
-		import rollbar
-		rollbar.init('f976dc84a1d047af9051fe37d5dbaf1f', version)
-		ROLLBAR = True
-	return rollbar
+##def _get_rollbar():
+##	global ROLLBAR
+##	if ROLLBAR:
+##		import rollbar
+##		return rollbar
+##	else:
+##		environment = get_environment()
+##		version = __detailed_version__
+##
+##		if ROOT_EXTERNAL not in _sys.path:
+##			_sys.path.append(ROOT_EXTERNAL)
+##		import rollbar
+##		rollbar.init('f976dc84a1d047af9051fe37d5dbaf1f', version)
+##		ROLLBAR = True
+##	return rollbar
 
 
 def _get_error_reporter(): # closure
