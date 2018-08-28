@@ -139,6 +139,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    ##                                                        'private': not SM,
 		    ##                                                        'columnGroup': 'Vfx'}),
 			]
+
 		if CONFIG.VERSIONS_IN_SHOTLIST:
 			grey = Color2('#BAA793')
 			xversion_columns = [
@@ -198,8 +199,27 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			index = index[0] + 1
 			self._columns_config.insert(index, ('sm_anim', 'Rv Comment', 'str', True, {'hidden': True}))
 
-
+		self._addCustomColumns()
 		return self._columns_config
+
+	def _addCustomColumns(self):
+		if not qshot.config.debug2.data_tables:
+			return
+		if self.projectname!='qshot_test_project':
+			return
+		import qshot.api.cache as cache
+		propschema = cache.PropertySchemaCache().get('Shot', self.projectname)
+
+		index = [i for i,x in enumerate(self._columns_config)
+		         if isinstance(x, version_columns.VersionColumn)][0]
+		for prop in propschema:
+			entry = [prop.code.split('/')[-1],
+			         prop.name,
+			         prop.datatype,
+			         True,
+			         {'hidden': True, 'columnGroup': 'Custom Columns'}]
+			self._columns_config.insert(index, entry)
+			index += 1
 
 
 	def _addStuffLast(self):
