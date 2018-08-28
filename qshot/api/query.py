@@ -11,7 +11,6 @@ from qshot import ArgumentError
 
 import qshot.lib.helpers as h
 import qshot.sql.helpers as sqh
-import query_helpers as qh
 import qshot.sql.model as m
 from qshot.sql.model import AND, OR, NOT
 from qshot.sql.schema import SCHEMA
