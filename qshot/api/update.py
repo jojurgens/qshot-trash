@@ -251,16 +251,27 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 	del(ids)
 	entities_by_id = dict((x.id,x) for x in entities)
 
-	result = {c.CHANGED: {},
-	          c.UNCHANGED: [],
-	          c.ENTITY_TYPE: kwargs['entity_type'],
-	          'events_logged': kwargs['events']}
+	result = {
+	    c.CHANGED: {},
+	    c.UNCHANGED: {},
+	    c.ENTITY_TYPE: kwargs['entity_type'],
+	    'events_logged': kwargs['events']}
 
 	for change in kwargs['changes']:
 		# For each change entry, get the record object with corresponding id
 		record = entities_by_id.get(change['id'])
 
+		i = 0
 		for colname, value in change.items():
+			entry = {
+			    'code': record.code,
+			    'id':   record.id,
+			    'record': record,
+			    'boohoo': i,
+			    'columns': {},
+			    'entity_type': kwargs['entity_type']
+			}
+
 			# Set the values in the change dict on the record object
 			if colname in ('id','entity_type') or colname.startswith('__'):
 				# We obviously don't want to set the id on an existing record.
@@ -274,30 +285,27 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 			if value == value_orig:
 				# Todo 2015-03-24: Improve comparing old and new values when
 				# using datetime (tz, date vs datetime vs string)
-				result[c.UNCHANGED].append({'record': record,
-				                            'column': colname, 'value': value})
+				entry = result[c.UNCHANGED].setdefault(record.id, entry)
+				entry['columns'][colname] = value
 			else:
 				#================================#
 				# Set value on record            #
 				setattr(record, colname, value)  #
 				#================================#
+				entry = result[c.CHANGED].setdefault(record.id, entry)
 
-				result[c.CHANGED].setdefault(record.id, {'code': record.code,
-					                                     'id':   record.id,
-					                                     'entity_type': kwargs['entity_type']})
+				if colname in entry['columns']:
+					##if colname=='code':
+					##	# Stupid bug - we're setting code above, but what if we
+					##	# actually want to change the code?
+					##	entry['columns']['code'] = value
+					##else:
+					# Todo: Check for this *before* we start modifying the SqlAlchemy records
+					raise qshot.ArgumentError('got multiple entries for column %s on %s %i' \
+				                              % (colname, kwargs['entity_type'], record.id))
 
-				if colname in result[c.CHANGED][record.id]:
-					if colname=='code':
-						# Stupid bug - we're setting code above, but what if we
-						# actually want to change the code?
-						result[c.CHANGED]['code'] = value
-					else:
-						# Todo: Check for this *before* we start modifying the SqlAlchemy records
-						raise qshot.ArgumentError('got multiple entries for column %s on %s %i' \
-						                          % (colname, kwargs['entity_type'], record.id))
-
-				result[c.CHANGED][record.id][colname] = {c.OLD_VALUE: value_orig,
-				                                          c.NEW_VALUE: value}
+				entry['columns'][colname] = {c.OLD_VALUE: value_orig,
+				                             c.NEW_VALUE: value}
 
 	if kwargs['commit']:
 		m.commit()
@@ -305,6 +313,10 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 	if kwargs['events'] is not None:
 		qshot.sql.events.NO_EVENTS2 = current_event_state
 
+	# For convenience, result['changed/unchanged'] are dicts keyed by entity id
+	# inside this function, but we want to return them as lists
+	result[c.CHANGED] = sorted(result[c.CHANGED].values(), key=lambda x: x.pop('boohoo'))
+	result[c.UNCHANGED] = sorted(result[c.UNCHANGED].values(), key=lambda x: x.pop('boohoo'))
 	return result
 
 def select(table, columns, where, group_by='', order_by='code', _secret_arg=None):
