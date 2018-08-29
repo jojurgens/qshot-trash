@@ -24,9 +24,7 @@ def startup():
 def check_drive_mapping(mainWindow): # qvisten specific
 	missing = []
 	import qshot
-	check_drives = ('S:/','G:/','N:/','P:/')
-	if qshot.LOCATION=='grini':
-		check_drives = ('S:/','G:/','N:/')
+	check_drives = ('S:/','N:/','P:/')
 
 	if qshot.HOSTNAME=='joju': #jo@home
 		check_drives = ('S:/','N:/')
