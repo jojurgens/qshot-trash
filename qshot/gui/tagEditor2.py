@@ -118,8 +118,8 @@ class Editor2(xmultitagedit.XMultiTagEdit):
 			if completer is None:
 				completer = self._completerClass(None, self, self.appx, **self._completer_arguments)
 			super(Editor2, self).setCompleter(completer)
-		except:
-			self
+		except Exception as err:
+			err
 
 	def focusInEvent(self, event):
 		if not self._instaLoad:
