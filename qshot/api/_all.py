@@ -16,25 +16,25 @@ REFACTOR = {
      'fix_un_nested_filters': True
 }
 
-__prnt__ = False
-if __prnt__:
-	tm_TOTAL = time.time()
-	def _print_time(x, tm):
-		print(('{0:<5} ({1:<5}): {2}'.format(str(round(time.time()-tm,3)).rjust(5),
-			                                round(time.time()-tm_TOTAL,3),
-			                                x)))
-		return time.time()
-
-	tm = time.time()
+##__prnt__ = True
+##if __prnt__:
+##	tm_TOTAL = time.time()
+##	def _print_time(x, tm):
+##		print(('{0:<5} ({1:<5}): {2}'.format(str(round(time.time()-tm,3)).rjust(5),
+##			                                round(time.time()-tm_TOTAL,3),
+##			                                x)))
+##		return time.time()
+##
+##	tm = time.time()
 
 import MySQLdb
-if __prnt__: tm = _print_time('MySQLdb', tm)
+##if __prnt__: tm = _print_time('MySQLdb', tm)
 
 import sqlalchemy
-if __prnt__: tm = _print_time('sqlalchemy', tm)
+##if __prnt__: tm = _print_time('sqlalchemy', tm)
 
 import qshot.sql._sqlalchemy_imports as sqa
-if __prnt__: tm = _print_time('sqlalchemy all', tm)
+##if __prnt__: tm = _print_time('sqlalchemy all', tm)
 del(sqlalchemy, sqa, MySQLdb)
 
 if os.getenv('QSHOT_SQLITE'):
@@ -44,49 +44,53 @@ if os.getenv('QSHOT_SQLITE'):
 	import qshot.sql.model_sqlite as model
 
 import qshot.sql.session as _session
-if __prnt__: tm = _print_time('sql.session', tm)
+##if __prnt__: tm = _print_time('sql.session', tm)
 
 import qshot.sql.events as events
-if __prnt__: tm = _print_time('sql.events', tm)
+##if __prnt__: tm = _print_time('sql.events', tm)
 
-if __prnt__: import qshot.sql.base as _base
-if __prnt__: tm = _print_time('sql.base', tm)
+##if __prnt__: import qshot.sql.base as _base
+##if __prnt__: tm = _print_time('sql.base', tm)
 
 if not os.getenv('QSHOT_SQLITE'):
 	import qshot.sql.model as m
 	import qshot.sql.model as model
 	from qshot.sql.helpers import print_query, format_query
-	if __prnt__: tm = _print_time('sql.model', tm)
+	##if __prnt__: tm = _print_time('sql.model', tm)
 
 from ._base import *
-if __prnt__: tm = _print_time('api._base', tm)
+##if __prnt__: tm = _print_time('api._base', tm)
 
 from . import db
 from .db import *
-if __prnt__: tm = _print_time('db', tm)
+##if __prnt__: tm = _print_time('db', tm)
 
 from .query import *
 from . import query
-if __prnt__: tm = _print_time('query', tm)
+##if __prnt__: tm = _print_time('query', tm)
 
 from . import query_condition
-if __prnt__: tm = _print_time('query_condition', tm)
+##if __prnt__: tm = _print_time('query_condition', tm)
 
 import qshot.config_tasks as config_tasks
-if __prnt__: tm = _print_time('qshot.config_tasks', tm)
+##if __prnt__: tm = _print_time('qshot.config_tasks', tm)
 
 
 from .find import *
-if __prnt__: tm = _print_time('find', tm)
+##if __prnt__: tm = _print_time('find', tm)
 
 from .entitylist_base import Entity, EntityList
 from . import entitylist
 from .entitylist import *
-if __prnt__: tm = _print_time('entitylist', tm)
+##if __prnt__: tm = _print_time('entitylist', tm)
+
+from .cache import *
+from .properties import *
+##if __prnt__: tm = _print_time('cache', tm)
 
 from . import requests
 #from requests import *
-if __prnt__: tm = _print_time('requests', tm)
+##if __prnt__: tm = _print_time('requests', tm)
 
 from update import set_column_value, batch_update2, _set_record_value
 
@@ -100,6 +104,7 @@ from . import note
 from . import project
 from . import retire
 from . import publish
+from . import properties
 from . import sequence
 from . import shot
 from . import shotgroup
@@ -108,9 +113,10 @@ from . import task
 from . import update
 from . import user
 from . import version
+#cache.ColumnSchemaCache = properties.ColumnSchemaCache # temphack
 
-if __prnt__: _print_time('REST OF THE SHIT', tm)
-if __prnt__: print(('Imported api in %s seconds' % round(time.time()-tm_TOTAL, 3)))
+##if __prnt__: _print_time('REST OF THE SHIT', tm)
+##if __prnt__: print(('Imported api in %s seconds' % round(time.time()-tm_TOTAL, 3)))
 
 os = sys = time = x = AND = OR = NOT = DELETES = api_cache = tm = __prnt__ = 0
 del(os, sys, time, x, AND, OR, NOT, DELETES, api_cache, tm, query_condition, __prnt__)
