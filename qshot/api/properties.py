@@ -1,4 +1,5 @@
 # -*- coding: utf-8-*-
+__all__ = ['ColumnSchemaError', 'ColumnSchemaCache', 'get_schema', 'create_property']
 from fnmatch import fnmatch
 import qshot
 import qshot.sql.model as m
@@ -20,6 +21,42 @@ def get_schema(link_type, project, datatype, code, name='', create_missing=False
 	else:
 		if not create_missing:
 			raise qshot.FindOneError("No PropertySchema named '%s' exists" % code)
+
+class ColumnSchemaCache(object):
+	_schemas = {}
+	_schemas_by_code = {}
+	_schemas_by_project = {}
+
+	@classmethod
+	def get(self, link_type, project, refresh=False, return_dict=False):
+		from . import cache
+		if not isinstance(project, cache.CachedEntity):
+			project = cache.ProjectCache.get(project)
+		key = (project.code, link_type)
+		if refresh or key not in self._schemas:
+			querystr = ("SELECT * FROM PropertySchema"
+				        " WHERE link_type='%s'"
+				        " AND project_id=%i AND retired=0") % (link_type, project.id)
+			schemas = db.execute(querystr)
+			for sch in schemas:
+				sch['project'] = project
+				sch['entity_type'] = 'PropertySchema'
+
+			schemas = map(cache.CachedEntity, schemas)
+			self._schemas[key] = schemas
+
+			schema_dict = {}
+			for entry in schemas:
+				if entry['code'] in schema_dict:
+					raise RuntimeError('duplicate schema key: %s' % entry['code'])
+				schema_dict[entry['code']] = entry
+
+			self._schemas_by_project[project.code] = schema_dict
+			self._schemas_by_code.update(schema_dict)
+
+		if return_dict:
+			return  self._schemas_by_project[project.code]
+		return self._schemas[key]
 
 		if not fnmatch(code, '%s/%s/*' % (project.code, link_type)):
 			if '/' in code or project.code.lower() in code or link_type in code:

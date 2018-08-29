@@ -16,6 +16,7 @@ import qshot.gui.columns.editorial_columns as editorial_columns
 import qshot.gui.columns.misc_columns as misc_columns
 from qshot.configg.gui import look
 import qshot.gui.columns.entity_columns as entity_columns
+from qshot.api import ColumnSchemaCache
 
 _EDIT = qshot.USERNAME.lower() in ('carl','arnfinn','jo','joju')
 
@@ -208,7 +209,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		if self.projectname!='qshot_test_project':
 			return
 		import qshot.api.cache as cache
-		propschema = cache.PropertySchemaCache().get('Shot', self.projectname)
+		propschema = ColumnSchemaCache.get('Shot', self.projectname)
 
 		index = [i for i,x in enumerate(self._columns_config)
 		         if isinstance(x, version_columns.VersionColumn)][0]
