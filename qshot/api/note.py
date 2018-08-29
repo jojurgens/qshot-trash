@@ -15,6 +15,7 @@ if qshot.debug.API_REORGANIZE:
 else:
 	import db
 	import _base as base
+	from update import _set_record_value
 import task as api_task
 
 import qshot.loggers2 as loggers
@@ -414,15 +415,9 @@ def update_note(note,
 
 	for k,v in d.items():
 		if k != 'author':
-			if not hasattr(m.Note, k):
-				raise qshot.SchemaError(k)
-			if v == qshot.NULL:
-				continue
 			if caller=='create_note' and getattr(note, k, None) not in (None,''):
 				raise Exception('value of %s already set huh bobo' % k)
-			if v != qshot.NULL:
-				##changes[k] = {'key': k 'old_value': getattr(note, k), 'new_value': v}
-				setattr(note, k, v)
+			_set_record_value(note, k, v, placeholder_hack=True)
 	if commit:
 		note.commit()
 	return note

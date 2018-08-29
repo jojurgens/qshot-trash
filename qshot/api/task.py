@@ -9,6 +9,7 @@ import qshot.config as CONFIG
 import qshot.sql.model as m
 from sqlalchemy.sql.expression import _BinaryExpression
 import qshot.config_tasks as config_tasks
+from update import _set_record_value
 Task = m.Task
 
 if qshot.debug.API_REORGANIZE:
@@ -224,7 +225,7 @@ def update(tasks,
 				LOG.debug(u'%s.%s = %s' % (task, key, value))
 				if task[key] != value:
 					##print 'Update %s > %s = %s' % (task, key, value)
-					setattr(task, key, value)
+					_set_record_value(task, key, value)
 					updated.append(task)
 
 		for k, v in kw.items():

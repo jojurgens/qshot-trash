@@ -288,10 +288,8 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 				entry = result[c.UNCHANGED].setdefault(record.id, entry)
 				entry['columns'][colname] = value
 			else:
-				#================================#
-				# Set value on record            #
-				setattr(record, colname, value)  #
-				#================================#
+# DO IT!!!
+				_set_record_value(record, colname, value)
 				entry = result[c.CHANGED].setdefault(record.id, entry)
 
 				if colname in entry['columns']:
@@ -393,6 +391,33 @@ def set_column_value(entity_type, ids, column, value, return_type, _secret_arg=N
 
 # How to do update with sqlalchemy.core. No point (other than for raw
 # updates), since validators and events won't work:
+def _set_record_value(record, column, value, placeholder_hack=False):
+def _set_record_value(record, column, value, validate=True, placeholder_hack=False):
+	"""
+	Set value on an SqlAlchemy record. This is exactly the same as setting
+	the value directly on the record, but we route as many record updates as
+	possible through this, in order to keep track of what changes are made by
+	all parts of Qshot.
+	"""
+	LOG.warn(u"  _set_record_value(%s, %s, %s')" % (record, column, value))
+
+	if value == qshot.NULL:
+		return qshot.NULL, None
+
+	if placeholder_hack:
+		setattr(record, column, value)
+		current_value = qshot.NULL
+	elif not hasattr(record, column):
+		raise qshot.SchemaError("'%s' is not a column on %s" %
+		                        (column, record.__tablename__))
+	else:
+		current_value = getattr(record, column)
+		if current_value == value:
+			return current_value, qshot.NULL
+		else:
+			setattr(record, column, value)
+	return current_value, getattr(record, column)
+
 ##	update = table.__table__.update()\
 ##	    .where(table.id==change['id'])\
 ##	    .values({'_thumbnail': 'asdasd'})#k: value,
