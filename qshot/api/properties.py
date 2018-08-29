@@ -5,22 +5,14 @@ import qshot
 import qshot.sql.model as m
 from   qshot.sql.model import Property, PropertySchema
 
-from api import db, resolve_one
+from _all import db, resolve_one # circle jerk: cache
 from qshot.loggers import register_logger
 LOG = register_logger('qshot.api.properties')
-
 COMMIT = False
 
-def get_schema(link_type, project, datatype, code, name='', create_missing=False, commit=COMMIT):
-	schema = PropertySchema.find(PropertySchema.code==code, precommit=False)
+class ColumnSchemaError(qshot.QshotError):
+	pass
 
-	if len(schema) > 1:
-		raise qshot.FindOneError('Found more than one PropertySchema named '+code)
-	elif schema:
-		return schema[0]
-	else:
-		if not create_missing:
-			raise qshot.FindOneError("No PropertySchema named '%s' exists" % code)
 
 class ColumnSchemaCache(object):
 	_schemas = {}
@@ -58,13 +50,39 @@ class ColumnSchemaCache(object):
 			return  self._schemas_by_project[project.code]
 		return self._schemas[key]
 
+
+def get_schema(link_type, project, code, datatype='', name='',
+               create_missing=False, commit=COMMIT):
+	from . import cache
+	project = cache.ProjectCache.get(project)
+
+	if not fnmatch(code, '%s/%s/*' % (project.code, link_type)):
+		if '/' in code or project.code.lower() in code or link_type in code:
+			raise qshot.SchemaError('Incorrect PropertySchema name')
+		code = '%s/%s/%s' % (project.code.lower(), link_type, code.lower())
+
+	schema_cache = ColumnSchemaCache.get(link_type, project, return_dict=True)
+	if code not in schema_cache:
+		# Try once more, but refresh cache first - in case schema has just been created
+		schema_cache = ColumnSchemaCache.get(link_type, project,
+		                                             refresh=True, return_dict=True)
+	schema = schema_cache.get(code)
+	#schema = PropertySchema.find(PropertySchema.code==code, precommit=False)
+
+	#if len(schema) > 1:
+	#	raise qshot.FindOneError('Found more than one PropertySchema named '+code)
+	if not schema and not create_missing:
+		raise ColumnSchemaError("No PropertySchema named '%s' exists" % code)
+	elif not schema:
 		if not fnmatch(code, '%s/%s/*' % (project.code, link_type)):
 			if '/' in code or project.code.lower() in code or link_type in code:
-				raise qshot.SchemaError('Incorrect PropertySchema name')
+				raise ColumnSchemaError('Incorrect PropertySchema name')
 			code = '%s/%s/%s' % (project.code.lower(), link_type, code.lower())
 
 		if not name:
 			name = code.split('/')[-1]
+		if not datatype:
+			raise qshot.ArgumentError('datatype not specified')
 
 		args = {
 		    'link_type': link_type,
@@ -83,26 +101,41 @@ class ColumnSchemaCache(object):
 	return schema
 
 def create(entity, schema, value, commit=COMMIT):
+	##"""
+	##``entity`` - a resolvable entity, hash or database id
+	##
+	##``schema`` can be any of the following:
+    ##
+	## * A SqlAlchemy, CachedEntity or Entity instance
+	## * The schema code (either *projectname/link_type/code* or just the code - eg
+	##   *myproject/shot/myproperty* or simply *myproperty*
+	## * The schema id
+	##"""
 	# todo: preserve db connection
 	entity = resolve_one(entity['entity_type'], entity)
 
 	if isinstance(schema, PropertySchema):
 		pass
 	elif isinstance(schema, str):
-		schema_name = schema
-		if '/' not in schema_name:
-			schema_name = '%s/%s/%s' % (entity.project.code, entity.entity_type, schema_name)
-
-		schema = PropertySchema.find(PropertySchema.code==schema_name, precommit=COMMIT)
-		if not schema:
-			raise qshot.FindOneError('No PropertySchema exists for '+schema_name)
-		elif len(schema) > 1:
-				raise qshot.FindOneError('Found more than one PropertySchema for '+schema_name)
-		else:
-			schema = schema[0]
-	else:
-		schema = resolve_one('PropertySchema', schema, project=None,  precommit=False)
-
+		# Here we will allow resolving schemas based on their names, but we'll
+		# make sure the rest of the system is stable first
+		raise TypeError('schema')
+		#schema = get_schema(entity.entity_type, entity.project, schema)
+		###schema_name = schema
+		###if '/' not in schema_name:
+		###	schema_name = '%s/%s/%s' % (entity.project.code, entity.entity_type, schema_name)
+        ###
+		###schema = PropertySchema.find(PropertySchema.code==schema_name, precommit=COMMIT)
+		###if not schema:
+		###	raise qshot.FindOneError('No PropertySchema exists for '+schema_name)
+		###elif len(schema) > 1:
+		###		raise qshot.FindOneError('Found more than one PropertySchema for '+schema_name)
+		###else:
+		###	schema = schema[0]
+	#else:
+	#	schema = resolve_one('PropertySchema', schema, project=None,  precommit=False)
+	##if not schema:
+	##	raise ColumnSchemaError('Found no schema for column %s' % code)
 	# Look for existing property on entity and use that - or create new one
 	propts = [x for x in entity.properties if x.code==schema.code]
 	if len(propts) > 1:
@@ -116,7 +149,7 @@ def create(entity, schema, value, commit=COMMIT):
 	else:
 		# Create new property
 		args = {
-		    'schema': schema,
+		    'schema': resolve_one('PropertySchema', schema),
 		    'project': entity.project,
 		    'value': value,
 		    entity.entity_type.lower(): entity
@@ -126,3 +159,5 @@ def create(entity, schema, value, commit=COMMIT):
 			propt.add_to_session(True)
 
 	return propt
+
+create_property = create
