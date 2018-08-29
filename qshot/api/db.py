@@ -9,12 +9,15 @@ import MySQLdb
 import MySQLdb.cursors
 
 import qshot
-import qshot.loggers as _loggers
+_dbconfig = qshot.database_config
+from update import *
+
 import qshot._timing as _timing
-_log = _loggers.register_logger('qshot.api.db.connection')
+import qshot.loggers as _loggers
+LOG = _loggers.register_logger('qshot.api.db')
 
 def select(table, columns, where, group_by='', order_by='code', _secret_arg=None):
-	_log.debug("table='%s', columns='%s', where='%s'" % (table, columns, where))
+	LOG.debug("table='%s', columns='%s', where='%s'" % (table, columns, where))
 	if _secret_arg != '3jkedjeie':
 		print('api.request.select called') # breakpoint 2016-03-12
 	if 'retired' not in where.lower():

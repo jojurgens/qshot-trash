@@ -325,12 +325,13 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 		##cursor.setPosition(0)
 		##cursor.setPosition(len(value), QtGui.QTextCursor.KeepAnchor)
 
-	def setModelData(self, editor, model, index, value=qshot.NULL):
+	_NULL = qshot.NULL
+	def setModelData(self, editor, model, index, value=_NULL):
 		self.__debug('')
 		if not self.editable:
 			return
 
-		if value is qshot.NULL:
+		if value is self._NULL:
 			value = self.eeditor.getValue()
 
 		if not value and self.columnSingle.code == 'code':

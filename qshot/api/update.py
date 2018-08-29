@@ -12,9 +12,11 @@ import qshot
 _dbconfig = qshot.database_config
 from qshot.config.debug2 import api_db_print_timing as _PRINT_TIMING
 from qshot.lib.debug import typecheck
-import qshot.loggers as _loggers
+
+import qshot.loggers2 as _loggers
 import qshot._timing as _timing
-_log = _loggers.register_logger('qshot.api.db.update')
+LOG = _loggers.getLogger('qshot.api.update')
+
 class c(qshot._Constants):
 	CHANGED    = 'changed-x'
 	UNCHANGED  = 'unchanged-x'
@@ -63,7 +65,7 @@ def batch_update(entity_type,
     ##False, they will be executed as raw SQL statements. This is a lot faster than
     ##``_update_declarative`` - but changes will not be saved in the EventLog, and
     ##you may get unexpected results, since no model validators are executed.
-	_log.info(u'batch_update %s (%i changes)' % (entity_type, len(changes)))
+	LOG.info(u'batch_update %s (%i changes)' % (entity_type, len(changes)))
 	typecheck(entity_type, str)
 	typecheck(changes, (list, tuple))
 	typecheck(entity_type, basestring)
@@ -276,12 +278,12 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 			if colname in ('id','entity_type') or colname.startswith('__'):
 				# We obviously don't want to set the id on an existing record.
 				# entity_type is not a database column, and dict keys starting
-				# with __ are only used for debuggin.
+				# with __ are only used for debugging.
 				continue
-			elif not hasattr(record, colname):
-				raise KeyError('%s is not a column on %s' % (colname, kwargs['entity_type']))
+			##elif not hasattr(record, colname):
+			##	raise qshot.SchemaError('%s is not a column on %s' % (colname, kwargs['entity_type']))
 
-			value_orig = getattr(record, colname)
+			value_orig = getattr(record, colname, None)
 			if value == value_orig:
 				# Todo 2015-03-24: Improve comparing old and new values when
 				# using datetime (tz, date vs datetime vs string)
@@ -317,8 +319,9 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 	result[c.UNCHANGED] = sorted(result[c.UNCHANGED].values(), key=lambda x: x.pop('boohoo'))
 	return result
 
+
 def select(table, columns, where, group_by='', order_by='code', _secret_arg=None):
-	_log.debug("table='%s', columns='%s', where='%s'" % (table, columns, where))
+	LOG.debug("table='%s', columns='%s', where='%s'" % (table, columns, where))
 	if _secret_arg != '3jkedjeie':
 		print('api.request.select called') # breakpoint 2016-03-12
 	if 'retired' not in where.lower():
@@ -399,6 +402,7 @@ def set_column_value(entity_type, ids, column, value, return_type='dict'):
 	else:
 		return result
 
+
 def _set_record_value(record, column, value, validate=True, placeholder_hack=False):
 	"""
 	Set value on an SqlAlchemy record. This is exactly the same as setting
@@ -425,6 +429,8 @@ def _set_record_value(record, column, value, validate=True, placeholder_hack=Fal
 			setattr(record, column, value)
 	return current_value, getattr(record, column)
 
+# Example of how to do update with sqlalchemy.core. No point (other than
+# for raw updates), since validators and events won't work:
 ##	update = table.__table__.update()\
 ##	    .where(table.id==change['id'])\
 ##	    .values({'_thumbnail': 'asdasd'})#k: value,

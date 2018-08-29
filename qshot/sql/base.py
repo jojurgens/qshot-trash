@@ -470,7 +470,7 @@ class Base(object):
 		msg = ('Found %i %s%s in %s seconds'
 		            % (len(result), cls.__tablename__, ('','s')[len(result)>1],
 		               round(time.time()-tm, 4)))
-		cls._log.info(msg, classname=cls.__name__)
+		cls._log.nag(msg, classname=cls.__name__)
 
 		return result
 

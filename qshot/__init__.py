@@ -426,6 +426,7 @@ class _Constants:
 
 	precommit = True
 	precommit_true = True
+	precommit_false = False
 
 	mediaviewer_enableStuff = True
 	mediaviewer_separate_window = 'separate_window'
