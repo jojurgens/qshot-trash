@@ -334,7 +334,7 @@ def select(table, columns, where, group_by='', order_by='code', _secret_arg=None
 	return execute(query)
 
 
-def set_column_value(entity_type, ids, column, value, return_type, _secret_arg=None):
+def set_column_value(entity_type, ids, column, value, return_type='dict'):
 	"""
 	Set a value on a record in the database. This is only for simple operations
 	- for more complex updates involving multiple columns and entities, use `batch_update2()`
@@ -343,24 +343,30 @@ def set_column_value(entity_type, ids, column, value, return_type, _secret_arg=N
 	    entity_type (str): Shot, Asset, Task etc
 		ids (int/list): A single database id or a lost of ids for records to update.
 		column (string): Name of column to update.
-		value (mixed): Value to save on `column` in database
+		value (mixed): Value to save on `column` in database.
 	::
 
 	    set_column_value('Shot', 312, 'status', 'ip')
 	    set_column_value('Shot', [312, 313, 314], 'status', 'ip')
 
 	"""
-	# Todo: maybe merge this with _update_declarative()
-	_log.info(u"entity_type='%s', ids=%s, column='%s', value=%s" % (entity_type, ids, column, value))
-
-	if entity_type=='Version' and column=='errors':
-		qshot.RAISE_HELL('_errors')
-	if _secret_arg != '3jkedjeie':
-		qshot.RAISE_HELL('api.request.select called')
-
+	LOG.notice(u"set_column_value(entity_type='%s', ids=%s, column='%s', value=%s" % (entity_type, ids, column, value))
 	assert isinstance(entity_type, basestring), TypeError('entity_type: expected string')
 	assert isinstance(ids, (int, long, list, tuple)), TypeError('id: expected int, long, list or tuple')
 
+	if ids is None:
+		raise TypeError('ids')
+	if not isinstance(ids, (list,tuple, set)):
+		ids = [ids]
+
+	changes = []
+	for id in ids:
+		changes.append({'entity_type': entity_type, 'id': id, column: value})
+	result = batch_update2(changes, precommit=False)
+	records = [x['record'] for x in result[c.CHANGED2]]
+
+	# old verson that does this directly, rather than using batch_update2
+	"""
 	import qshot.sql.model as model
 	table = model.TABLES[entity_type]
 
@@ -377,6 +383,7 @@ def set_column_value(entity_type, ids, column, value, return_type, _secret_arg=N
 	for rec in records:
 		setattr(rec, column, value)
 	table.commit()
+	"""
 
 	# Todo: Return record, entity or just dict? Current default is just dicts.
 	if return_type=='dict':
@@ -384,14 +391,14 @@ def set_column_value(entity_type, ids, column, value, return_type, _secret_arg=N
 	else:
 		raise qshot.ArgumentError('Missing return_type')
 
+
+	# Do the CustomColumn thing here maybe
+
 	if isinstance(ids, (int, long)):
 		return result[0]
 	else:
 		return result
 
-# How to do update with sqlalchemy.core. No point (other than for raw
-# updates), since validators and events won't work:
-def _set_record_value(record, column, value, placeholder_hack=False):
 def _set_record_value(record, column, value, validate=True, placeholder_hack=False):
 	"""
 	Set value on an SqlAlchemy record. This is exactly the same as setting
