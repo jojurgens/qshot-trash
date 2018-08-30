@@ -5,6 +5,7 @@ import qshot.qt.qthelpers as qth
 import qshot.loggers as _loggers
 import qshot.icons2 as qicons
 import qshot.qt.tank.screen_grab as screen_grab
+from qshot.apps.snapshot._debug import GlobalTimer
 ##__crashprint = qshot.crashprint
 
 MAYA = 'maya' in sys.executable
@@ -113,6 +114,8 @@ class SaveSnapShotDialog(ScreenGrabDialog):
 	             windowTitle = 'Save Snapshot',
 	             screenGrab = False):
 		self.__log.debug('')
+
+		self._timer = GlobalTimer('SaveSnapShotDialog')
 		self._screenGrab = screenGrab
 		self._snapfile = None
 		##__crashprint('qload_thumbnail', 'SaveSnapShotDialog 1')
@@ -272,24 +275,25 @@ class GodamnFuckMonkey(SaveSnapShotDialog):
 
 	def keyPressEvent(self, event): #QKeyEvent
 		if event.key() == Qt.Key_Enter:
-			print_message(3, 'Key_Enter pressed')
+			self.__log.debug('Key_Enter pressed')
 
 		# pass the event up the chain or we will eat the event
-		super(GodamnFuckMonkey, self).keyPressEvent(event)
+		super(MainDialog, self).keyPressEvent(event)
 
 	def accept(self):
+		self._timer = GlobalTimer('MainDialog')
 		sourcefile = ''
 		if self._images:
 			self.__log.debug('images: %s' % ', '.join(self._images))
 			# Not sure if this is ever called
-			##__crashprint('qload_thumbnail', 'GodamnFuckMonkey.accept 1')
+			##__crashprint('qload_thumbnail', 'MainDialog.accept 1')
 			self.grabbedImages.emit(self._images)
-			##__crashprint('qload_thumbnail', 'GodamnFuckMonkey.accept 2')
+			##__crashprint('qload_thumbnail', 'MainDialog.accept 2')
 			sourcefile = str(self._images[-1])
-			##__crashprint('qload_thumbnail', 'GodamnFuckMonkey.accept 3')
+			##__crashprint('qload_thumbnail', 'MainDialog.accept 3')
 			self.ok.emit(self._gui.commit_message.toPlainText(),
 			             self._images[-1], self._maya_save_file)
-			##__crashprint('qload_thumbnail', 'GodamnFuckMonkey.accept 4')
+			##__crashprint('qload_thumbnail', 'MainDialog.accept 4')
 		elif self._snapfile:
 			# capture.snap() image has already been saved to file
 			# Todo: Maybe just create QPixMap from clipboard
@@ -300,6 +304,7 @@ class GodamnFuckMonkey(SaveSnapShotDialog):
 			# Shotgun screengrab only stores image as pixmap, so it needs to be saved first
 			tempfile = Path().tempfile(suffix='.png')
 			self.pixmap.save(tempfile, 'png')
+			self._timer.log('Saved screengrab to %s' % tempfile)
 			sourcefile = tempfile.str
 			#tempfile.startfile()
 			self.__log.debug('pixmap: %s' % sourcefile)

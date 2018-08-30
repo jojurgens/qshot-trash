@@ -326,9 +326,10 @@ def report_message(message, level='info', extra_data=None, request=None,
 		return rollbar.report_message(message, level, extra_data, request, payload_data)
 
 
-def __report_errors(func):
+def report_errors(func):
 	"""Decorator. Report the error, then raise the exception."""
-	# FixMe: Not sure what to call this - or whether it should just be merged with the catch_errors decorator
+	# FixMe: Not sure what to call this - or whether it should just be merged with the catch_errors decorator.
+	# Maya still needs it, so will have to fix qscripts statup first
 	def catch_errors_wrapper(*args, **kw):
 		try:
 			res = func(*args, **kw)

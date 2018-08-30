@@ -189,11 +189,13 @@ def register_new_workfile(filepath, context, operation, message='',
 
 	if screengrab_path:
 		# thumbnail will be done in QThread eventually
+		from qshot.apps.snapshot._debug import GlobalTimer
 		thumbnail = thumb.create_workfile_thumbnail(entity = projectfile,
 		                                            projectname = context.project.code,
 		                                            entity_type = 'ProjectFile',
 		                                            source = screengrab_path,
-		                                            save_to_database = True)
+		                                            save_to_database = True,
+		                                            TIMER = GlobalTimer('thumbnail'))
 	else:
 		thumbnail = _DEFAULT_THUMBNAIL
 		projectfile._thumbnail = str(thumbnail)

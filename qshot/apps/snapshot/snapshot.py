@@ -17,6 +17,7 @@ from qshot.thumbnail import DEFAULT_THUMBNAILS, DEFAULT_THUMBNAIL_FILES
 
 import qshot.loggers as _loggers
 from qshot.lib.error_reporting import catch_errors, ErrorLogger
+from qshot.apps.snapshot._debug import GlobalTimer
 #REPORTER = ErrorLogger(environment='qshot', suppress_reinit_warning=False)
 
 PLACEHOLDER_SCREENGRAB_IMAGE=r"S:\pipeline\qshot_storage2\placeholders\IndianHeadTestPattern16x9.png"
@@ -97,6 +98,8 @@ class SnapShot(object):
 		print('-'*100)
 
 		self._progress = 0
+
+		self._timer = GlobalTimer('Snapshot')
 		if not lazy:
 			self.execute(screengrab_tempfile)
 
@@ -127,6 +130,7 @@ class SnapShot(object):
 		dlg.ok.connect(lambda *x: self._dialog_callback(self.sourcefile, *x))
 		dlg.setModal(True)
 		self.dialog = dlg
+		self._timer.log('Showing dialog')
 
 		if MAYA:
 			self._log.debug("Maya: grabImage")
@@ -147,6 +151,7 @@ class SnapShot(object):
 				self._log.debug("Standalone: Saved screenshot to '%s'" % tempfile)
 			dlg._gui.screenGrabButton.setImage(screenGrab)
 			dlg.pixmap = screenGrab
+		self._timer.log('Created screengrab')
 		dlg.show()
 
 		if DONT_WAIT_FOR_INPUT:
@@ -169,14 +174,15 @@ class SnapShot(object):
 		self._copy_snapshot_log_pyw()
 		screengrab_tempfile = Path(screengrab_tempfile)
 
-		msg = "create_snapshot('%s', '%s', '%s')" % (self.sourcefile, message, screengrab_tempfile)
-		print_message(1, msg); self._log.info(msg)
+		msg = "Start create_snapshot('%s', '%s', '%s')" % (self.sourcefile, message, screengrab_tempfile)
+		self._timer.log(msg); self._log.info(msg)
 
 		if self.args['save_file'] and self.args['maya']:
 			self._show_progress('Save scene')
 			self._log.debug("Save Maya file %s" % p.sceneName())
 			p.mel.eval('file -save')
 			self._show_progress('Save scene done')
+			self._timers('Save scene done')
 
 		self._copy_sourcefile(paths)
 
@@ -189,6 +195,7 @@ class SnapShot(object):
 		else:
 			self.compress()
 		self.write_metadata()
+		self._timer.echo(reset_all=True)
 
 	def _copy_snapshot_log_pyw(self):
 		snapshot_log = (self.paths.sourcefile.parent / '_snapshots/snapshot_log.pyw')
@@ -205,7 +212,6 @@ class SnapShot(object):
 		# but not much chanse of that, I hope). Copying with RoboCopy is fast
 		# enough though.
 		self._log.info('')
-		tm = time.time()
 		self._show_progress('Copy file')
 		if self.extra_files:
 			files = [self.sourcefile] + self.extra_files.values()
@@ -221,8 +227,8 @@ class SnapShot(object):
 			process, stdout, stderr = h.subprocess(cmd, communicate=True)
 			if SHOW_PROGRESS:
 				print(stdout)
-			msg = 'Copied file in %s seconds' % round(time.time()-tm, 3)
-			print_message(1, msg);self._log.info('  # '+msg)
+			msg = "Copied '%s' to '%s'" % (source, target)
+			self._timer.log(msg); self._log.info('  # '+msg)
 
 	def _do_screengrab_things(self, screengrab_tempfile):
 		# `screengrab_tempfile` will usually be created by the SnapShot dialog.
@@ -277,6 +283,7 @@ class SnapShot(object):
 		            #projectfile = self.args['projectfile']
 		            metadata = self.args['metadata'])
 		self.metadata = register.WriteMeta(**args)
+		self._timer.log('Saved metadata')
 
 		saved_data, json_file, yaml_file = self.metadata.save()
 
@@ -292,6 +299,7 @@ class SnapShot(object):
 		                        thumbnail_data = self.args['thumbnail_data'],
 		                        json_path = json_file,
 		                        yaml_path = yaml_file)
+		self._timer.log('Registered entry in database')
 
 
 	def compress(self, qt_thread=False):
@@ -306,8 +314,9 @@ class SnapShot(object):
 				if not text:
 					text = self.process.readAllStandardError()
 				text = '\n  *  '.join(unicode(text).split('\n'))
-				print_message(1, text) # dont log this, and printing should probably be disabled or optional
+				print_message(1, text, self._timer) # dont log this, and printing should probably be disabled or optional
 				self._log.info('  # Finished compressing file')
+				self._timer.log('Compressed file')
 
 			self.process = QtCore.QProcess()
 			if SHOW_PROGRESS:
@@ -321,7 +330,7 @@ class SnapShot(object):
 					                     zipfile = self.paths.snapshot_compressed,
 					                     as_list = True)
 				self._log.debug('Run QProcess')
-				print_message(1,'Compressing file. This may take a while, and will run in the background')
+				print_message(1,'Compressing file. This may take a while, and will run in the background', self._timer)
 				self.process.start(flags[0], flags[1:])
 			else:
 				self._log.warn('COMPRESS_FILE is False')
@@ -347,7 +356,7 @@ class SnapShot(object):
 				if not text:
 					text = self.process.readAllStandardError()
 				text = '\n  *  '.join(unicode(text).split('\n'))
-				print_message(1, text)# info
+				print_message(1, text, self._timer)# info
 
 			#compress(self.paths.snapshot_file, self.paths.snapshot_compressed, self._compress_callback)
 			# fixme: It's pointless to compress super-small files, like py
@@ -380,7 +389,7 @@ class SnapShot(object):
 					# since that runs the final cleanup code. Fix later
 					self._compress_callback()
 
-			print_message(1,'Compressing file. This may take a while, and will run in the background')
+			print_message(1,'Compressing file. This may take a while, and will run in the background', self._timer)
 			if self.dialog:
 				QtGui.QDialog.accept(self.dialog)
 
@@ -415,7 +424,7 @@ class SnapShot(object):
 				       % (round(time.time()-self._tm, 3),
 				          round(self.paths.snapshot_file.size_kb()/1024, 2),
 				          zipfile_size))
-			print_message(1, msg); self._log.info('  # '+msg)
+		print_message(1, msg); self._log.info('  # '+msg)
 
 		self._show_progress('Done')
 
@@ -454,7 +463,7 @@ class SnapShot(object):
 				       % (round(time.time()-self._tm, 3),
 				          round(self.paths.snapshot_file.size_kb()/1024, 2),
 				          zipfile_size))
-			print_message(1, msg); self._log.info('  # '+msg)
+			print_message(1, msg, self._timer); self._log.info('  # '+msg)
 			self._show_progress('Done')
 # FUCK
 ##			if self.args['delete_snapshot_file'] and zip_exists:
@@ -495,10 +504,14 @@ class SnapShot(object):
 			QtGui.QApplication.processEvents()
 		self._log.nag('_show_progress %i %s' % (self._progress, message))
 
-def print_message(level, text):
-	print('# [snapshot] '+text)
+def print_message(level, text, timer=None):
+	if timer:
+		timer.log(text)
+	else:
+		print('# [snapshot] '+text)
 
 def main(sourcefile='', **kwargs):
+
 	if MAYA:
 		if not sourcefile:
 			sourcefile = p.sceneName()
