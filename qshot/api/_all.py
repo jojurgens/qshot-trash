@@ -85,7 +85,11 @@ from .entitylist import *
 ##if __prnt__: tm = _print_time('entitylist', tm)
 
 from .cache import *
-from .properties import *
+import qshot
+if qshot.CUSTOM_COLUMNS:
+	from .properties import *
+	from . import properties
+
 ##if __prnt__: tm = _print_time('cache', tm)
 
 from . import requests
@@ -104,7 +108,6 @@ from . import note
 from . import project
 from . import retire
 from . import publish
-from . import properties
 from . import sequence
 from . import shot
 from . import shotgroup

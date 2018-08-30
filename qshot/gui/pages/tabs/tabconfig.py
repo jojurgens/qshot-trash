@@ -293,7 +293,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 		if self._pageType in ('Shot', 'Asset') and not _IS_NUKE:
 			self._addInfoTab()
 
-##		if (qshot.config.debug2.data_tables
+##		if (qshot.CUSTOM_COLUMNS
 ##		    and self._pageType in ('Shot', 'Asset', 'Sequence')):
 ##			TABS.append(['Vagina',
 ##				        {'class': 'qshot.gui.widgets.data_panel.DataPanel',

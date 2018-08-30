@@ -254,7 +254,8 @@ def find_shots(conditions = None,
 		else:
 			entity['seconds'] = h.sec2str(float(entity['cut_duration']) / 24, shortname=True, decimals=1)
 
-	shotlist._inject_properties()
+	if qshot.CUSTOM_COLUMNS:
+		shotlist._inject_properties()
 	return shotlist
 
 

@@ -39,8 +39,6 @@ copy_paste_hotkeys = alpha
 text_search_delay = None
 omnibar_shotsearch = False
 
-data_tables = alpha
-
 # debug helpers
 ##show_menu_labels = beta
 
