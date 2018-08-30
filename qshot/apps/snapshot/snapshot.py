@@ -120,13 +120,13 @@ class SnapShot(object):
 			raise qshot.ArgumentError('Write boring error message here')
 		self._log.debug("show_thumbnail_dialog(%s, '%s', %s)")
 		args = self.args
-		dlg = snapshot_widget.GodamnFuckMonkey(
+		dlg = snapshot_widget.MainDialog(
 		                         parent or args['qt_widget'],
 			                     restrict_16_9 = args['screengrab_aspect_ratio'] in ('16:9',1.7),
 			                     restrict_1_1 = args['screengrab_aspect_ratio'] in ('1',1),
 			                     hideParent = False,
 			                     windowTitle = 'Create Snapshot - %s' % self.sourcefile.name,
-			                     message = args['message'])
+		                         message = args['message'])
 		dlg.ok.connect(lambda *x: self._dialog_callback(self.sourcefile, *x))
 		dlg.setModal(True)
 		self.dialog = dlg
@@ -256,11 +256,15 @@ class SnapShot(object):
 				screengrab_tempfile.copy(paths.snapshot_dir/'thumbnail.png')
 				self._default_screengrab = True
 			elif screengrab_tempfile:
-				# Copy screengrab file from it's current location (usually temp folder)
-				# Fixme: just move it if it's in the temp folder (but then we'll
-				# need to change the path that will be passed tos RegisterDb)
-				screengrab_tempfile.rename(paths.snapshot_dir/'screengrab.png')
-				self._default_screengrab = False
+				if not screengrab_tempfile.exists():
+					print('Screengrab tempfile doesnt exist for some reason (%s)' % screengrab_tempfile)
+					self._default_screengrab = None
+				else:
+					# Copy screengrab file from it's current location (usually temp folder)
+					# Fixme: just move it if it's in the temp folder (but then we'll
+					# need to change the path that will be passed tos RegisterDb)
+					screengrab_tempfile.rename(paths.snapshot_dir/'screengrab.png')
+					self._default_screengrab = False
 			else:
 				self._default_screengrab = None
 
@@ -550,7 +554,7 @@ def main(sourcefile='', **kwargs):
 
 if __name__=='__main__':
 	ARGS = {
-	    'dialog': False,
+	    'dialog': True,
 	    'extra_files': {'cache_info': u'S:/pipeline/test_projects/qshot_test_project/asset/prop/thing_01/.config/pub_model.py',
 	                    'official_abc': u'S:/pipeline/test_projects/qshot_test_project/asset/prop/thing_01/model\\thing_01_model.abc',
 	                    'official_model': u'S:/pipeline/test_projects/qshot_test_project/asset/prop/thing_01/model\\thing_01_model.mb'},

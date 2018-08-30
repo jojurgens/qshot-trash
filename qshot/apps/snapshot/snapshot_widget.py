@@ -178,7 +178,7 @@ class SaveSnapShotDialog(ScreenGrabDialog):
 				tm = time.time()
 				self._snapfile = screengrab.screengrab(step=step)
 				self.pixmap = QtGui.QPixmap(self._snapfile)
-				self.__log.info('Grabbed image in {:.2f} seconds'.format(time.time()-tm))
+				self.__log.info('Made screengrab in {:.2f} seconds'.format(time.time()-tm))
 		else:
 			##__crashprint('qload_thumbnail', 'SaveSnapShotDialog.grabImage 3')
 			winId = QtGui.QApplication.instance().desktop().winId()
@@ -245,8 +245,7 @@ class QTextEdit_w_KeyEvents(QtGui.QTextEdit):
 		super(QTextEdit_w_KeyEvents, self).keyPressEvent(event)
 
 
-
-class GodamnFuckMonkey(SaveSnapShotDialog):
+class MainDialog(SaveSnapShotDialog):
 	__log = _loggers.register_logger(_LOGNAME+'.SaveSnapShotDialog2')
 	def __init__(self, parent,
 	             restrict_1_1 = False,
@@ -258,13 +257,13 @@ class GodamnFuckMonkey(SaveSnapShotDialog):
 	             screenGrab = False):
 		self._maya_save_file = maya_save_file
 		kwargs = locals().copy(); del(kwargs['self'], kwargs['maya_save_file'])
-		#super(GodamnFuckMonkey, self).__init__(*args, **kwargs)
+		#super(MainDialog, self).__init__(*args, **kwargs)
 		SaveSnapShotDialog.__init__(self, **kwargs) # super
-		#if MAYA:
-		#	# What up with PySide2?
-		##self._gui.buttonBox.accepted.connect(self.accept)
-		##self._gui.buttonBox.rejected.connect(self.reject)
-		#else:
+		##if MAYA:
+		##	# What up with PySide2?
+		##	self._gui.buttonBox.accepted.connect(self.accept)
+		##	self._gui.buttonBox.rejected.connect(self.reject)
+		##else:
 		self._gui.okButton.clicked.connect(self.accept)
 		self._gui.cancelButton.clicked.connect(self.reject)
 		self._gui.bottomLabel.hide()
@@ -317,12 +316,13 @@ class GodamnFuckMonkey(SaveSnapShotDialog):
 		if MAYA:
 			# Save no matter what
 			self.hide()
+			self._timer.reset('all')
 			if self._maya_save_file and p.sceneName():
 				self.__log.info('Cancelled snapshot - saving file')
-				print_message(1,'# Cancelled snapshot - saving file')
+				self._timer.log('Cancelled snapshot - saving file')
 				p.saveFile()
-				print_message(1,'# '+p.sceneName())
-		super(GodamnFuckMonkey, self).reject()
+				self._timer.log('Saved '+p.sceneName()); self.__log.debug('Saved '+p.sceneName())
+		super(MainDialog, self).reject()
 
 
 def showSnapshotDialog(parent, message='', callback=None):

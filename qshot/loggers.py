@@ -184,7 +184,7 @@ def setup(force=False, log_to_stdout=LOG_TO_STDOUT):
 	LOADLOG = register_logger('loading').info
 	LOADLOG2 = register_logger('loading').debug
 
-	if log_to_stdout:
+	if log_to_stdout: # and 'maya' not in sys.executable.lower()
 		handler = logging.StreamHandler(sys.stdout)
 		handler.setLevel(LOGLEVEL) # set it to debug or nag?
 		formatter = logging.Formatter('PRINTFUCK %(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s')
