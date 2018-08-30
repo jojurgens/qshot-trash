@@ -114,6 +114,12 @@ def screenGrab(appi, entities):
 	if not entities:
 		appi.gui.show_error('Nothing selected')
 		return
+	elif not entities[0]['id']:
+		appi.gui.show_warning("Cannot add thumbnail to a file that hasn't"
+		                      " been registered in the database.\n"
+		                      "Please right click the project file and do that.")
+		return
+
 	if MAYA:
 		import qshot.programs.maya.gui as mayagui
 

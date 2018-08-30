@@ -137,12 +137,18 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self._openDir()
 
 	def _assignThumbnail(self):
-		entity = self.selectedEntities()[0]
-		pub_id, prf_id = entity['id'], entity['fuckingHackOhMyGod']
-		if entity['fuckingHackOhMyGod']:
+		publishevent = self.selectedEntities()[0]
+		assert publishevent['entity_type']=='PublishEvent'
+		projectfile = entity['PROJECTFILE_WHORE_HACK']
+		assert projectfile['entity_type']=='ProjectFile'
+
+		pub_id, prf_id = entity['id'], projectfile['id']
+			self.APP_HACK.gui.show_warning("Cannot add thumbnail to a file that hasn't"
+			                               " been registered in the database. Please right"
+			                               " click the project file and do that.")
 			from qshot.api.db import execute
 			statement = ('UPDATE ProjectFile SET _thumbnail="%s" WHERE id=%i'
-			             % (entity['_thumbnail'], entity['fuckingHackOhMyGod']))
+			             % (entity['_thumbnail'], entity['fuckingHackOhMyGod']['id']))
 			execute(statement)
 			self.APP_HACK._something_happened('shithack_copy_thumbnail', {})
 

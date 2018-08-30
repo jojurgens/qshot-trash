@@ -862,16 +862,14 @@ def enabled_actions(projectfile, context):
 
 	if not projectfile['id'] and projectfile['dev']['exists']:
 		if not MAYA or current_selected:
-			enabled.append('register')
-	else:
-		enabled.append(HOOKS.create_thumbnail)
+			enabled.extend('register')
 
 	if projectfile['dev']['exists']:
-		enabled.append(HOOKS.launch_file)
+		enabled.extend([HOOKS.launch_file,
+		                HOOKS.create_thumbnail])
 		if current_selected:
 			# Current file is loaded
-			enabled.extend([HOOKS.launch_file,
-			                HOOKS.publish,
+			enabled.extend([HOOKS.publish,
 			                HOOKS.open_file,
 			                HOOKS.save_snapshot,])
 		else:
@@ -890,6 +888,7 @@ def enabled_actions(projectfile, context):
 					                HOOKS.import_file])
 
 	elif projectfile['pub']['exists']:
+		enabled.append(HOOKS.create_thumbnail)
 		if MAYA:
 			enabled.extend([HOOKS.import_file,
 			                HOOKS.reference_file,
