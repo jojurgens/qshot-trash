@@ -218,8 +218,8 @@ if 1:
 ####				v.setEnabled(k != HOOKS.create_file)
 		# what kind of AMAZING mess is this. Passing the main page to
 		# `loadSnapshotList` and then loading it from THERE
-	 	loadSnapshotList(self, sourceData['full_path'], publishPage,
-		                  fuckingHackOhMyGod=sourceData['id'])
+	 	loadSnapshotList(self, sourceData, publishPage,
+		                 fuckingHackOhMyGod=sourceData['id'])
 
 
 	def loadSnapshotList(self, sourceData, publishPage, just_the_path=False,
@@ -275,7 +275,7 @@ if 1:
 		if isinstance(sourceData, basestring):
 			path_full = sourceData
 		else:
-			path_full = sourceData['path_full']
+			path_full = sourceData['full_path']
 
 		path_full = Path(path_full).fslash
 		if path_full.isfile():
