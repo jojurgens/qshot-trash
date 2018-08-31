@@ -143,6 +143,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		assert projectfile['entity_type']=='ProjectFile'
 
 		pub_id, prf_id = entity['id'], projectfile['id']
+		if not prf_id:
 			self.APP_HACK.gui.show_warning("Cannot add thumbnail to a file that hasn't"
 			                               " been registered in the database. Please right"
 			                               " click the project file and do that.")

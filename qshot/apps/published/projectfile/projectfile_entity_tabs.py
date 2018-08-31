@@ -52,7 +52,8 @@ class ProjectFile_TabConfig(tabs.TabConfig):
 		              'trf_pageType': 'Log',
 		              'trf_hello': '3q2d',
 		              'code': TABNAMES.qload_eventLog,
-		              'title': 'Log', 'icon': ima.icon('database')}])
+		              'title': 'Log',
+		              'icon': ima.icon2('database')}])
 
 
 EntityTabWidget._TabConfig_class = ProjectFile_TabConfig

@@ -15,7 +15,7 @@ IMAGEMAGICK = env.getenv('IMAGEMAGICK_LOCAL', env.getenv('IMAGEMAGICK', True), T
 
 import qshot.loggers2 as _loggers
 _LOG = _loggers.getLogger(_loggers.getLogName(__file__))
-_LOG = _logger.debug
+_LOG = _loggers.debug
 
 def temp_create_thumbnail(entity_type, projectname, code, source, **kwargs):
 	_LOG.RAISE('temp_create_thumbnail')
@@ -453,7 +453,7 @@ def _get_dimensions(imagepath):
 
 def copy_source_image(projectname, entity_type, entity_id, source,
                       thumbpaths=None, TIMER=None):
-	_LOG.debug("copy_source_image('%s', '%s', %s, '%s', %s)"
+	_LOG.debug("copy_source_image('%s', '%s', %s, '%s', %s)")
 	if not TIMER:
 		TIMER = _TimerPlaceHolder()
 	TM = time.time()

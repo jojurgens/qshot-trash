@@ -20,16 +20,10 @@ import qshot.gui.misc as misc
 import qshot.gui.info as info
 import qshot.gui.custom_pages as custom_pages
 import qshot.core
+import qshot.ui.qshot_header2_ui as qshot_ui # use qshot_header_ui for no menuBar
 import _gui_deprecated
 from qshot.loggers2 import getLogger, getLogName
 LOG = getLogger(getLogName(__file__))
-
-SHOW_MENUBAR = True
-if SHOW_MENUBAR and not qsconfig.MINI:
-	import qshot.ui.qshot_header2_ui as qshot_ui
-else:
-	import qshot.ui.qshot_header_ui as qshot_ui
-	SHOW_MENUBAR = False
 
 
 extra_debug_buttons = qshot.USERNAME == 'jo'
@@ -110,7 +104,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		# Hide bunch'a buttons
 		self.projectChanged('')
 
-		if SHOW_MENUBAR:
+		if 1:#SHOW_MENUBAR:
 			self.menuWidget.layout().addWidget(self.menuBar)
 			# Very hacky: Add various stuff to the menu - whether we will have a menuBar
 			# is still being tested, so won't spend too much time on it at this point
@@ -333,8 +327,6 @@ QMenu::indicator {
 			self.window_closeButton.hide()
 			self.window_minimizeButton.hide()
 			self.window_maximizeButton.hide()
-		if qsconfig.MINI:
-			return
 
 		lay = self.horizontalLayout_3
 		Button = qtw.PushButton
@@ -561,14 +553,13 @@ QMenu::indicator {
 				self.logoButton.show()
 
 		self.projectMenu.setProject(project, blockSignals=True)
-		if not qsconfig.MINI:
-			self.logoButton.setIconSize(QtCore.QSize(60, 60))
+		self.logoButton.setIconSize(QtCore.QSize(60, 60))
 
 		import qshot.api.project as api_project
 		icon = api_project.get_project_icon(project['code'])
 		if icon:
 			self.logoButton.setIcon(icon.QIcon)
-			if project['code']=='kutoppen' and not qsconfig.MINI:
+			if project['code']=='kutoppen':
 				self.logoButton.setIconSize(QtCore.QSize(60, 50))
 		else:
 			self.logoButton.setIcon(qicons.qvisten.qvisten_logo_black.getQIcon())
