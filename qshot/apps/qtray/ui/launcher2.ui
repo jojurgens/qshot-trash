@@ -6,9 +6,15 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>272</width>
+    <width>269</width>
     <height>553</height>
    </rect>
+  </property>
+  <property name="maximumSize">
+   <size>
+    <width>269</width>
+    <height>16777215</height>
+   </size>
   </property>
   <property name="palette">
    <palette>
@@ -433,6 +439,12 @@
     <normaloff>../../../../icons/icons/qvisten/qvistenGreen.png</normaloff>../../../../icons/icons/qvisten/qvistenGreen.png</iconset>
   </property>
   <widget class="QWidget" name="centralwidget">
+   <property name="maximumSize">
+    <size>
+     <width>269</width>
+     <height>16777215</height>
+    </size>
+   </property>
    <layout class="QVBoxLayout" name="verticalLayout_18">
     <property name="margin">
      <number>0</number>
@@ -1261,7 +1273,7 @@ QPushButton::pressed {
              </property>
              <property name="icon">
               <iconset>
-               <normaloff>../../../../icons/logos/maya_beta.png</normaloff>../../../../icons/logos/maya_beta.png</iconset>
+               <normaloff>../../../../icons/logos/maya.png</normaloff>../../../../icons/logos/maya.png</iconset>
              </property>
              <property name="iconSize">
               <size>
@@ -1296,7 +1308,7 @@ QPushButton::pressed {
  }</string>
              </property>
              <property name="text">
-              <string>Maya Beta</string>
+              <string>Maya</string>
              </property>
              <property name="flat">
               <bool>true</bool>
@@ -1367,7 +1379,7 @@ QPushButton::pressed {
              </property>
              <property name="icon">
               <iconset>
-               <normaloff>../../../../icons/logos/maya.png</normaloff>../../../../icons/logos/maya.png</iconset>
+               <normaloff>../../../../icons/logos/maya_grey.png</normaloff>../../../../icons/logos/maya_grey.png</iconset>
              </property>
              <property name="iconSize">
               <size>
@@ -1390,13 +1402,13 @@ QPushButton::pressed {
              </property>
              <property name="styleSheet">
               <string notr="true">QPushButton{
-    color:white;
+    color:grey;
  }QPushButton::pressed {
     border: 1px transparent;
  }</string>
              </property>
              <property name="text">
-              <string>Maya</string>
+              <string>Maya Old</string>
              </property>
              <property name="flat">
               <bool>true</bool>
