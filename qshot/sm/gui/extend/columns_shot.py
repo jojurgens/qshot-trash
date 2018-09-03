@@ -47,6 +47,7 @@ if 1:
 			                             {'private': not SM,
 			                              'hidden': True,
 			                              'wordwrap': False,
+			                              'customColumn': True,
 			                              'columnGroup': ['Breakdown', 'Vfx']['vfx' in code],
 			                              #'cellContextMenu': contextmenus.get(code),
 			                              'lineBreaks': code.startswith('sm_'),
@@ -146,15 +147,16 @@ if 1:
 ##		                                                         'columnGroup': 'Schedule'}),
 
 		    ('sm_notes',    'Breakdown Notes',          'str',      True,    {'private': not S12H,
-		                                                                   'hidden': not SM,
-		                                                                   'showCellTooltip': True,
-		                                                                   'wordwrap': True,
-		                                                                   'lineBreaks': True})]
+		                                                                      'hidden': not SM,
+		                                                                      'showCellTooltip': True,
+		                                                                      'wordwrap': True,
+		                                                                      'lineBreaks': True})]
 		start_at = 0
 		for i, col in enumerate(self._columns_config):
 			if isinstance(col, (list,tuple)) and col[0]=='audio_offset':
 				start_at = i+1
 		for i, col in enumerate(schedule_cols):
+			col[-1]['customColumn'] = True
 			self._columns_config.insert(start_at+i, col)
 
 

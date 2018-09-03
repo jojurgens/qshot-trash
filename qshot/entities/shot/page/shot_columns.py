@@ -176,8 +176,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			# Add a whole lot of stop motion specific columns
 			from qshot.sm.gui.extend import columns_shot
 			columns_shot.addSmColumns(self)
-
-		if not SM:
+		else:
 			index = [i for i,x in enumerate(self._columns_config)
 				     if isinstance(x, (list, tuple)) and x[0] == 'time_of_day']
 			index = index[0] + 1
@@ -195,11 +194,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 	                                               'dataSetter': self.dataSetter_anim_days,
 				                                   'columnGroup': 'Schedule'}))
 
-
-			index = [i for i,x in enumerate(self._columns_config)
-				     if isinstance(x, (list, tuple)) and x[0] == 'description']
-			index = index[0] + 1
-			self._columns_config.insert(index, ('sm_anim', 'Rv Comment', 'str', True, {'hidden': True}))
+			# sm_anim is used for Rv comment, which ended up never being used
+			## index = [i for i,x in enumerate(self._columns_config)
+			## 	     if isinstance(x, (list, tuple)) and x[0] == 'description']
+			## index = index[0] + 1
+			## self._columns_config.insert(index, ('sm_anim', 'Rv Comment', 'str', True, {'hidden': True}))
 
 		if qshot.CUSTOM_COLUMNS:
 			self._addCustomColumns()
@@ -210,17 +209,25 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			return
 		if self.projectname!='qshot_test_project':
 			return
+
 		import qshot.api.cache as cache
-		propschema = ColumnSchemaCache.get('Shot', self.projectname)
+		schema = ColumnSchemaCache.get('Shot', self.projectname)
 
 		index = [i for i,x in enumerate(self._columns_config)
 		         if isinstance(x, version_columns.VersionColumn)][0]
-		for prop in propschema:
-			entry = [prop.code.split('/')[-1],
-			         prop.name,
-			         prop.datatype,
-			         True,
-			         {'hidden': True, 'columnGroup': 'Custom Columns'}]
+
+##		columnNames = []
+##		for entry in self._columns_config:
+##			if isinstance(entry, (list,tuple)):
+##				columnNames.append(entry[0])
+##			else:
+##				columnNames.append(entry['code'])
+
+		for prop in schema:
+			code = prop.code.split('/')[-1]
+			##if code not in columnNames:
+			entry = [code, prop.name, prop.datatype, True,
+		             {'hidden': True, 'columnGroup': 'Custom Columns'}]
 			self._columns_config.insert(index, entry)
 			index += 1
 

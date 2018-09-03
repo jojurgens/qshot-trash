@@ -1,5 +1,9 @@
 # -*- coding: utf-8-*-
-__all__ = ['ColumnSchemaError', 'ColumnSchemaCache', 'get_schema', 'create_property']
+from __future__ import print_function
+__all__ = ['ColumnSchemaError', 'ColumnSchemaCache',
+           'get_custom_column_schema', 'set_custom_column', 'fetch_custom_columns']
+
+import time
 from fnmatch import fnmatch
 import qshot
 import qshot.sql.model as m
@@ -9,6 +13,17 @@ from _all import db, resolve_one # circle jerk: cache
 from qshot.loggers import register_logger
 LOG = register_logger('qshot.api.properties')
 COMMIT = False
+
+##class __CustomColumns(object):
+##	def __init__(self, entity, schemas):
+##		self.entity = entity
+##		self.schemas = schemas
+##		self.columns = []
+##
+##	def set(self, colname, value):
+##		set_custom_column(self, entity, self.schemas[colname], value)
+##
+##	def fetch(self):
 
 class ColumnSchemaError(qshot.QshotError):
 	pass
@@ -20,7 +35,7 @@ class ColumnSchemaCache(object):
 	_schemas_by_project = {}
 
 	@classmethod
-	def get(self, link_type, project, refresh=False, return_dict=False):
+	def get(self, link_type, project, column_name='', refresh=False, return_dict=False):
 		from . import cache
 		if not isinstance(project, cache.CachedEntity):
 			project = cache.ProjectCache.get(project)
@@ -46,9 +61,15 @@ class ColumnSchemaCache(object):
 			self._schemas_by_project[project.code] = schema_dict
 			self._schemas_by_code.update(schema_dict)
 
-		if return_dict:
+		if column_name and return_dict:
+			raise qshot.ArgumentError("column_name and return_dict can't both be True")
+		elif column_name:
+			column_name = get_column_name(link_type, project, code)
+			return self._schemas_by_code[column_name]
+		elif return_dict:
 			return  self._schemas_by_project[project.code]
-		return self._schemas[key]
+		else:
+			return self._schemas[key]
 
 
 def get_schema(link_type, project, code, datatype='', name='',
@@ -56,10 +77,7 @@ def get_schema(link_type, project, code, datatype='', name='',
 	from . import cache
 	project = cache.ProjectCache.get(project)
 
-	if not fnmatch(code, '%s/%s/*' % (project.code, link_type)):
-		if '/' in code or project.code.lower() in code or link_type in code:
-			raise qshot.SchemaError('Incorrect PropertySchema name')
-		code = '%s/%s/%s' % (project.code.lower(), link_type, code.lower())
+	code = get_column_name(project, code, link_type)
 
 	schema_cache = ColumnSchemaCache.get(link_type, project, return_dict=True)
 	if code not in schema_cache:
@@ -100,7 +118,14 @@ def get_schema(link_type, project, code, datatype='', name='',
 			schema.add_to_session(True)
 	return schema
 
-def create(entity, schema, value, commit=COMMIT):
+def get_column_name(project, code, link_type):
+	if not fnmatch(code, '%s/%s/*' % (project.code, link_type)):
+		if '/' in code or project.code.lower() in code or link_type in code:
+			raise qshot.SchemaError('Incorrect PropertySchema name')
+		code = '%s/%s/%s' % (project.code.lower(), link_type, code.lower())
+	return code
+
+def set_data(entity, schema, value, commit=COMMIT):
 	##"""
 	##``entity`` - a resolvable entity, hash or database id
 	##

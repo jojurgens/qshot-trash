@@ -1813,15 +1813,14 @@ if qshot.CUSTOM_COLUMNS:
 			super(Property, self).__init__()
 
 			for etype, entity in (('shot', shot), ('asset',asset),
-			                      ('project',project), ('schema',schema)):
+			                      ('project',project)):
 				if isinstance(entity, (int, long)):
 					setattr(self, etype+'_id', entity)
 				else:
 					setattr(self, etype, entity)
 
-			self.code     = schema.code
-			#self.datatype = schema.datatype
 			self.schema   = schema
+			self.code     = schema.code
 			self.value    = unicode(value)
 
 			if schema.datatype=='int':
@@ -1834,14 +1833,14 @@ if qshot.CUSTOM_COLUMNS:
 				self.date_value = value
 			elif schema.datatype=='datetime':
 				self.datetime_value = value
-			else:
+			elif schema.datatype!='str':
 				raise qshot.SchemaError("Unknown datatype '%s'" % schema.datatype)
 
 		def __repr__(self):
 			try:
 				return str("%s('%s'='%s')" \
 					       % (self.__tablename__, self.code, self.value))
-			except UnicodeDecodeError:
+			except UnicodeEncodeError:
 				return ("%s('%s'=<unicode>)" \
 					    % (self.__class__.__name__, self.code))
 

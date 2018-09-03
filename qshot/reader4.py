@@ -108,9 +108,9 @@ def find_gallery(**filters):
 	                  **filters)
 	return result
 
-def find_2018_w_properties(entity_type, relatives=True, **kwargs):
+def __find_2018_w_properties(entity_type, relatives=True, **kwargs):
 	# Use api.find to compile the query, but without executing it
-	entitylist = api.find(entity_type, *args, **kwargs)
+	entitylist = api.find(entity_type, **kwargs)
 
 	# Get the query, so that we can modify it
 	query = entitylist._queryset.query
@@ -118,10 +118,10 @@ def find_2018_w_properties(entity_type, relatives=True, **kwargs):
 	if not relatives:
 		return entitylist
 
-	proptable = m.ShotData
+	proptable = m.Property
 	rel_columns = [proptable.code,
 	               proptable.id,
-	               proptable.datatype,
+	               proptable.schema_id,
 	               proptable.value]
 	rel_columns = [x.label('properties__'+x.name) for x in rel_columns]
 

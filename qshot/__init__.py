@@ -87,8 +87,8 @@ import time as _time
 _tm = _time.time()
 
 QGRID_ENTITY = True
+CUSTOM_COLUMNS = True
 RELX = '_' # backwards compatibility stupidity
-CUSTOM_COLUMNS = False
 
 # Silly Bid Days hack for showing FAKE numbers to artists.
 # Disabled, but we'll leave it around for a while, in case
