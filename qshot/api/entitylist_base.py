@@ -824,8 +824,7 @@ class EntityList(_List_BaseClass, _basebase):
 			if not raw:
 				raise Exception('no shit found')
 			return raw[key]
-		else:
-			raise AttributeError(key)
+		return getattr(self, key)
 
 	def __slice__(self, key):
 		if isinstance(key, int):
