@@ -329,9 +329,9 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 				   enabled = enable and Path(path).exists())
 
 		editorialMenu = QuicktimeMenu(self, self.projectpaths,
-		                          showFolders=True, showMovies=False)
+		                              showFolders=True, showMovies=False)
 		editorialMenu.setTitle('Editorial')
-		editorialMenu.setIcon(qicons2.filetypes.mov.getQIcon())
+		editorialMenu.setIcon(qicons2.qshot.cut.getQIcon())
 		self.addAction(editorialMenu.menuAction())
 
 		if CONFIG.debug['show_menu_labels']:
@@ -423,14 +423,14 @@ class QuicktimeMenu(QtGui.QMenu):
 				if 'moviedir' in key:
 					action = makeAction(self, name,
 					                    lambda x, pth=path: pth.selectfile(),
-					                    icon = qicons.filetype_folder_open,
+					                    icon = qicons.folders.folder_mov,
 					                    enabled=path.exists())
 					action.setToolTip(path.parent.str)
 				else:
 					callback = os.startfile if key in ('editdir', 'animaticdir') else self.startfile
 					action = makeAction(self, name,
 					                    lambda x, pth=path, cb=callback: cb(pth),
-					                    icon = (qicons.filetype_folder_open
+					                    icon = (qicons.folders.folder_mov
 					                            if key in ('editdir','animaticdir')\
 					                            else qicons2.filetypes.mov),
 					                    enabled=path.exists())
