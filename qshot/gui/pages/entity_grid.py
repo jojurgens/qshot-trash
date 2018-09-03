@@ -211,7 +211,7 @@ class PageGrid(qgrid_controller.Controller):
 
 
 class GridInject(object):
-	_log = loggers.register_logger(_LOGNAME+'.GridInject')
+	_log = loggers.register_logger('qshot.LOADING.GridInject')
 	def __init__(self, grid):
 		self.daddyGrid = grid
 
@@ -390,7 +390,7 @@ class GridInject(object):
 		key = 'Lu'
 		data = {28272: False, 28277: False}
 		"""
-		self._log.debug('injectColumn2017 (%s on %i entities) - caller: %s' % (key, len(new_data), caller))
+		self._log.nag('injectColumn2017 (%s on %i entities) - caller: %s' % (key, len(new_data), caller))
 		if not caller.startswith('GridLoader') and caller not in ('reader.load_takes','titsEditor.save'):
 			caller # breakpoint 2018-06-01
 		dataNewStyle = []

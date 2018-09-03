@@ -840,6 +840,7 @@ def get_next_shotnumber(shots, insert_after=None):
 	if not shots:
 		return 1
 	import qconfig.naming as qname
+	shots = sorted(shots, key=lambda s: s['code'])
 	if not insert_after:
 		shotnum = qname.shotnum(shots[-1])
 		shotnum = int(str(shotnum).split('.')[0]) + 1

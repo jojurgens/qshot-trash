@@ -1011,7 +1011,8 @@ class TaskHtmlTooltip(object):
 			html = self._create_entry(task, data, webpage)
 		else:
 			# standard tooltip
-			if not any([data[x] for x in ('_metadata','duration','bid_days','start_date','due_date')]):
+			# 48471 deprecate Task.duration/duration_str
+			if not any([data[x] for x in ('_metadata', 'bid_days', 'start_date', 'due_date')]):
 				html = crap.TASK_SUMMARY_BASIC
 				if 'qshot-dev' in __file__:
 					html += '`font color=grey^#agg66`/font^'

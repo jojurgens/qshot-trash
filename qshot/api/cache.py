@@ -6,8 +6,8 @@ import qshot
 import qshot.config as CONFIG
 from qshot.lib.dicts import BasicDict
 import qshot.sql.helpers as sqh
-from qshot.api import _base
-from qshot.api import db
+from . import _base
+from . import db
 import qshot.sql.model as m
 
 import qshot.loggers as _loggers
