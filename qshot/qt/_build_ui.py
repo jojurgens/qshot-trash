@@ -91,6 +91,8 @@ class ''' + script[1]
 				line = line.replace('"../../qshot/', 'ROOT_PACKAGE+"/')
 				line = line.replace('"../../../qshot/', 'ROOT_PACKAGE+"/')
 				line = line.replace('"../../../../qshot/', 'ROOT_PACKAGE+"/')
+				line = line.replace('"../../../icons/', 'ROOT_PACKAGE+"/icons')
+				line = line.replace('"../../../../icons', 'ROOT_PACKAGE+"/icons')
 			code.append(line)
 	code = '\n'.join(code)
 

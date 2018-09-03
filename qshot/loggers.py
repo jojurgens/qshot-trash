@@ -2,7 +2,10 @@ import time, sys, os, socket, types
 #import qshot.config
 import qshot
 import qshot.config as CONFIG
-LOGGING = qshot.LOG_TO_FILE or os.getenv('QSHOT_LOGGING','') == '1' or 'logging' in sys.argv
+LOGGING = (qshot.LOG_TO_FILE
+           or os.getenv('QSHOT_LOGGING','')=='1'
+           or os.getenv('QTRAY_LOGGING','')=='1'
+           or 'logging' in sys.argv)
 
 LOCALS = False
 LOG_TO_STDOUT = False
