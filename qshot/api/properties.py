@@ -160,4 +160,75 @@ def create(entity, schema, value, commit=COMMIT):
 
 	return propt
 
-create_property = create
+def fetch(entitylist, inject=True):
+	enttype = entitylist['entity_type']
+	if enttype != 'Shot':
+		return
+
+	# This fails if Shotlist contains shots from different projects,
+	# but that's very rare, so don't worry
+	schema = ColumnSchemaCache.get(enttype, entitylist[0]['project'])
+
+	querystr = ("SELECT `code`, `value`, `{pk}`, `id` FROM Property"
+                " WHERE {pk} IN ({ids}) AND retired=0"
+	            ).format(pk = enttype.lower()+'_id',
+			            ids = ','.join([str(x['id']) for x in entitylist]))
+	tm = time.time()
+	coldata = db.execute(querystr)
+	#print('{0:.2f} sec: {1}'.format(time.time()-tm, querystr))
+	print('Custom columns: {0:.2f} sec'.format(time.time()-tm))
+
+	coldata_dict = dict((s['id'],{}) for s in entitylist)
+	schemas, errors = [], []
+	for prop in coldata:
+		coldata_dict[prop['shot_id']][prop['code']] = prop
+		col_schema = ColumnSchemaCache._schemas_by_code.get(prop['code'])
+		prop['schema'] = col_schema
+		if not col_schema:
+			errors.append(prop['code'])
+
+	if errors:
+		errors = sorted(set(errors))
+		msg = ('No ColumnSchema exists for propert%s %s' % ('y' if len(errors)==1 else 'ies',
+		                                                    ', '.join(errors)))
+		import qshot.lib.error_reporting as reporter
+		reporter.report_message(msg, 'critical')
+
+	for s in entitylist:
+		s['_properties'] = {}
+		s['_property_schema'] = {}
+		for entry in schema:
+			code = entry['code']
+			colname = code.split('/')[-1]
+			if code in coldata_dict[s['id']]:
+				propt = coldata_dict[s['id']][code]
+				s['_properties'][colname] = propt
+				s[colname] = _convert_datatype(propt)['value']
+			else:
+				s['_properties'][colname] = None
+				s[colname] = ''
+
+def _convert_datatype(propt, in_place=True):
+	schema = propt['schema']
+	if schema['datatype']=='str':
+		value = 'cunt:'+propt['value']
+	elif schema['datatype']=='int':
+		value = int(propt['value'])
+	elif schema['datatype']=='float':
+		value = float(propt['value'])
+	elif schema['datatype']=='bool':
+		value = propt['value']=='True'
+	elif schema['datatype'] in ('date','datetime'):
+		#raise NotImplementedError('date/daatetime')
+		value = None
+
+	if in_place:
+		propt['_original_value'] = propt['value']
+		propt['value'] = value
+		return propt
+	else:
+		return value
+
+get_custom_column_schema = get_schema
+set_custom_column = set_data
+fetch_custom_columns = fetch

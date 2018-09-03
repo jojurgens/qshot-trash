@@ -183,7 +183,7 @@ class Base(object):
 		return self.__tablename__
 
 
-	def extract(self, extract_thumbnails=True, simplified=False):
+	def extract(self, extract_thumbnails=True, simplified=False, custom_columns=False):
 		"""
 		Attempt to extract all data to a dict containg no SqlAlchemy classes.
 		This should be safe for pickling and deepcopy."""
@@ -230,6 +230,10 @@ class Base(object):
 					data[k] = data[k]['_HASH']
 				elif isinstance(data[k], list):
 					data[k] = [x['_HASH'] for x in data[k]]
+
+		if custom_columns:
+			import qshot.api.db as db
+			db.inject_custom_columns([self])
 		return data
 
 	def __session(): pass
