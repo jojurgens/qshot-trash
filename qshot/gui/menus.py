@@ -446,7 +446,14 @@ class ViewContextMenu(QtGui.QMenu):
 
 
 	def selectedEntities(self):
-		return [x.sourcedata for x in self.parent().getSelected()]
+		try:
+			# Hack. We need to access page to figure out what is selected when
+			# this menu is shown anywhere else than in the grid - such as
+			# the toolbar Folders button
+			page = self.toolbarParentPage
+			return page.selectedEntities()
+		except: # ok
+			return [x.sourcedata for x in self.parent().getSelected()]
 
 	def selectedRows(self):
 		return self.selected

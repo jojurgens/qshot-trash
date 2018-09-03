@@ -341,13 +341,17 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 		self.setup_folder_actions()
 		super(FolderMenu, self).showEvent(event)
 
-	def selectedEntities(self):
-		return self.parent().selectedEntities()
-
 	def _debug_info(self):
 		return {
 		    '-parent': self.parent(),
 		    '-entities': self.selectedEntities()}
+
+	def selectedEntities(self):
+		parent = self.parent()
+		if hasattr(parent, 'toolbarParentPage'):
+			return parent.toolbarParentPage.selectedEntities()
+		else:
+			return self.parent().selectedEntities()
 
 
 
