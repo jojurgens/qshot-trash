@@ -31,6 +31,7 @@ if __name__=='__main__':
 	import qshot
 	class BoffaBoffa(_qshot_core.Application):
 		__id__ = ('qScripts','asdfasdf%s' % qshot.__version__)
+		_app_id_2018 = ('MovieDrop')
 	APP = BoffaBoffa()
 
 	SPLASH = None

@@ -29,18 +29,8 @@ import qshot.apps.qtray.launch_program as launch_program
 import qshot.loggers as logging
 LOG = logging.register_logger('qshot.qtray.launcher')
 
-OLD_MAYA = True
-_QS3_USERS = ('frode','raymond','jo','martin','carl','alexander',
-              'arnfinn','alvaro','randi','are','vibeke',
-              'fredrik','sylvia','david','will','mads')
-if qshot.USERNAME.lower() in ('jo','raymond'):
-	import qshot.apps.qtray.ui.launcher3_ui as ui
-	OLD_MAYA = False
-elif (socket.gethostname().lower() in ('stasjon68','hallofframe')
-    or any([qshot.USERNAME.startswith(x) for x in _QS3_USERS])):
-	import qshot.apps.qtray.ui.launcher2_ui as ui
-else:
-	import qshot.apps.qtray.ui.launcher_ui as ui
+OLD_MAYA = False
+import qshot.apps.qtray.ui.launcher3_ui as ui
 
 CX_FREEZE = False
 POPUPWIDGET = (__name__!='__main__'
@@ -146,8 +136,6 @@ class QLaunch(_base):
 			self.gui.b_tearoff.clicked.connect(self.tearoff)
 
 		self._setup_nuke_menu()
-		if OLD_MAYA:
-			self._setup_houdini_menu()
 		self._setup_qube_menu()
 		self._setup_qshot_menu()
 		self._setup_web_menu()

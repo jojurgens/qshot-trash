@@ -28,7 +28,7 @@ from qshot.qt.QtGui import QApplication
 try:
     from six import unichr
 except:
-    print "Missing module six"
+    print("Missing module six")
 
 # Linux packagers, please set this to True if you want to make qtawesome
 # use system fonts

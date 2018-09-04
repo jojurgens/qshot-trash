@@ -1319,16 +1319,13 @@ QPushButton::pressed {
             <widget class="QPushButton" name="l_mayabeta2">
              <property name="minimumSize">
               <size>
-               <width>0</width>
+               <width>73</width>
                <height>25</height>
               </size>
              </property>
              <property name="styleSheet">
               <string notr="true">QPushButton{
 	color:grey;
-
-	background-color: rgb(0, 255, 0);
-
  }QPushButton::pressed {
 	border: 1px transparent;
  }
@@ -1425,16 +1422,13 @@ QPushButton::pressed {
             <widget class="QPushButton" name="l_houdini2">
              <property name="minimumSize">
               <size>
-               <width>0</width>
+               <width>73</width>
                <height>25</height>
               </size>
              </property>
              <property name="styleSheet">
               <string notr="true">QPushButton{
 	color:grey;
-
-	background-color: rgb(0, 255, 0);
-
  }QPushButton::pressed {
 	border: 1px transparent;
  }

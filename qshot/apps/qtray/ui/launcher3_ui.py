@@ -631,12 +631,9 @@ class Ui_MainWindow(object):
 		self.verticalLayout_2.addWidget(self.l_mayabeta)
 
 		self.l_mayabeta2 = QtGui.QPushButton(self.widget_2)
-		self.l_mayabeta2.setMinimumSize(QtCore.QSize(0, 25))
+		self.l_mayabeta2.setMinimumSize(QtCore.QSize(73, 25))
 		self.l_mayabeta2.setStyleSheet(_fromUtf8("QPushButton{\n"
 "	color:grey;\n"
-"\n"
-"	background-color: rgb(0, 255, 0);\n"
-"\n"
 " }QPushButton::pressed {\n"
 "	border: 1px transparent;\n"
 " }\n"
@@ -691,12 +688,9 @@ class Ui_MainWindow(object):
 		self.verticalLayout_4.addWidget(self.l_houdini)
 
 		self.l_houdini2 = QtGui.QPushButton(self.widget_2)
-		self.l_houdini2.setMinimumSize(QtCore.QSize(0, 25))
+		self.l_houdini2.setMinimumSize(QtCore.QSize(73, 25))
 		self.l_houdini2.setStyleSheet(_fromUtf8("QPushButton{\n"
 "	color:grey;\n"
-"\n"
-"	background-color: rgb(0, 255, 0);\n"
-"\n"
 " }QPushButton::pressed {\n"
 "	border: 1px transparent;\n"
 " }\n"

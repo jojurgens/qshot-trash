@@ -166,21 +166,6 @@ class Config(DictMixin):
 			settings['dragDrop'] = self._defaults['dragDrop']
 		self._saved_settings = settings
 
-
-
-
-
-
-
-		settings['initial_page'] = 'Help'
-
-
-
-
-
-
-
-
 		# hack hack hack hack hack hack hack hack hack hack
 		if not DRAGDROP_HACK_USJA_BUSJA:
 			DRAGDROP_HACK_USJA_BUSJA.update(settings['dragDrop'])
