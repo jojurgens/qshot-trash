@@ -236,9 +236,6 @@ class CreateEntity(qtwindow.MainWindow):
 		return self.popup
 
 
-
-
-
 class CreateTask(CreateEntity):
 	entity_type = 'Task'
 	ui_file = create_task_ui

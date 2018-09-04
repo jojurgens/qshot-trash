@@ -16,21 +16,17 @@ import qshot.icons2 as qicons
 import qshot.qt.qtwidgets as qtw
 import qshot.apps.qtray._launcher
 import qshot.lib.debug
+import qshot.gui.actions as actions
 import qshot.gui.misc as misc
 import qshot.gui.info as info
 import qshot.gui.custom_pages as custom_pages
+import qshot.ui.qshot_header2_ui as qshot_ui
 import qshot.core
 import _gui_deprecated
 from qshot.loggers2 import getLogger, getLogName
 LOG = getLogger(getLogName(__file__))
 
-SHOW_MENUBAR = True
-if SHOW_MENUBAR and not qsconfig.MINI:
-	import qshot.ui.qshot_header2_ui as qshot_ui
-else:
-	import qshot.ui.qshot_header_ui as qshot_ui
-	SHOW_MENUBAR = False
-
+SHOW_MENUBAR = False
 
 extra_debug_buttons = qshot.USERNAME == 'jo'
 _OPTIONS = {
@@ -110,7 +106,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		# Hide bunch'a buttons
 		self.projectChanged('')
 
-		if SHOW_MENUBAR:
+		if 1:#SHOW_MENUBAR:
 			self.menuWidget.layout().addWidget(self.menuBar)
 			# Very hacky: Add various stuff to the menu - whether we will have a menuBar
 			# is still being tested, so won't spend too much time on it at this point
@@ -120,33 +116,17 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			self.menuBar.addMenu(self._menuBar_toolmenu)
 			#self.menuBar.addMenu(self._menuBar_toolmenu.debugMenu)
 
-			def createProject():
-				import qshot.entities.project.page.project_details as prj
-				self.createProjectDialog = prj.Demo(self.centralwidget)
-				self.createProjectDialog.show()
+			kw = {'app': self.appx, 'parent': self.centralwidget}
+			self.actionCreateProject.triggered.connect(lambda: actions.createEntity('Project', **kw))
+			self.actionCreateUser.triggered.connect(lambda: actions.createEntity('User', **kw))
+			self.actionCreateAsset.triggered.connect(lambda: actions.createEntity('Asset', **kw))
+			self.actionCreateSequence.triggered.connect(lambda: actions.createEntity('Sequence', **kw))
+			self.actionCreateShot.triggered.connect(lambda: actions.createEntity('Shot', **kw))
+			self.actionCreateTask.triggered.connect(lambda: actions.createEntity('Task', **kw))
 
-			def createThing(what, appx):
-				import create_entities as cr
-				if what=='User':
-					widget = cr.CreateUsers(self.centralwidget, appx)
-				if what=='Asset':
-					widget = cr.CreateAsset(self.centralwidget, appx, appx.projectname)
-				if what=='Sequence':
-					widget = cr.CreateSequence(self.centralwidget, appx, appx.projectname)
-				if what=='Shot':
-					widget = cr.CreateShots(self.centralwidget, appx, appx.projectname)
-				if what=='Task':
-					widget = cr.CreateConfig(self.centralwidget, appx, appx.projectname)
-				widget.show()
-
-			self.actionCreateProject.triggered.connect(createProject)
-			self.actionCreateUser.triggered.connect(lambda: createThing('User', self.appx))
-			self.actionCreateAsset.triggered.connect(lambda: createThing('Asset', self.appx))
-			self.actionCreateSequence.triggered.connect(lambda: createThing('Sequence', self.appx))
-			self.actionCreateShot.triggered.connect(lambda: createThing('Shot', self.appx))
-			self.actionCreateTask.triggered.connect(lambda: createThing('Task', self.appx))
-
-			m = QtGui.QMenu(self.menuBar); m.setTitle('Help');      self.menuBar.addMenu(m)
+			m = QtGui.QMenu(self.menuBar);
+			m.setTitle('Help');
+			self.menuBar.addMenu(m)
 
 			#self._menuBar_toolmenu.debugMenu.setStyleSheet('background-color:rgb(245,245,245);color:rgb(40,40,40)')
 			if not qshot.core.SCHEME=='light':
@@ -335,7 +315,6 @@ QMenu::indicator {
 			self.window_maximizeButton.hide()
 		if qsconfig.MINI:
 			return
-
 		lay = self.horizontalLayout_3
 		Button = qtw.PushButton
 

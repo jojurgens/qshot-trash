@@ -181,3 +181,31 @@ def showCarlosWindow(parent):
 def extractXsheetDialogue():
 	import os
 	os.startfile(qshot.ROOT + '/programs/dragon/xsheeet_extract.py')
+def createEntity(what, app, parent):
+	import create_entities as cr
+	if what=='User':
+		widget = cr.CreateUsers(parent, app)
+	elif what=='Asset':
+		widget = cr.CreateAsset(parent, app, app.projectname)
+	elif what=='Sequence':
+		widget = cr.CreateSequence(parent, app, app.projectname)
+	elif what=='Task':
+		widget = cr.CreateConfig(parent, app, app.projectname)
+	elif what=='Project':
+		import qshot.entities.project.page.project_details as prj
+		widget = prj.Demo(parent)
+	elif what=='Shot':
+		page = app.page()
+		if page.page_type != 'Shot':
+			app.gui.show_warning('Shots can only be created on the Shot page')
+			return
+		sequences = sorted(set([x['sequence_id'] for x in page.ENTITY_LIST2]))
+		if not sequences:
+			app.gui.show_warning('No sequence selected')
+			return
+		elif len(sequences) > 1:
+			app.gui.show_warning('More than one sequence loaded')
+			return
+		widget = cr.CreateShots(parent, app, app.projectname, sequences[0])
+	widget.show()
+	return widget

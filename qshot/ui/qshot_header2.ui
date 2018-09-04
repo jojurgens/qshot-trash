@@ -4804,23 +4804,11 @@ color: rgb(139, 139, 139); background-color:rgb(55,55,55)
     <property name="title">
      <string>Create</string>
     </property>
-    <addaction name="actionCreateProject"/>
     <addaction name="actionCreateUser"/>
     <addaction name="actionCreateAsset"/>
-    <addaction name="actionCreateSequence"/>
     <addaction name="actionCreateShot"/>
-    <addaction name="actionCreateNote"/>
-    <addaction name="actionCreateTask"/>
-   </widget>
-   <widget class="QMenu" name="menuBookmarks">
-    <property name="title">
-     <string>Bookmarks</string>
-    </property>
-    <addaction name="actionElias_Shots"/>
-    <addaction name="actionSolan_SHots"/>
    </widget>
    <addaction name="menuCreate"/>
-   <addaction name="menuBookmarks"/>
   </widget>
   <action name="actionPlay_All">
    <property name="text">
@@ -5034,6 +5022,9 @@ color: rgb(139, 139, 139); background-color:rgb(55,55,55)
    </property>
   </action>
   <action name="actionCreateProject">
+   <property name="enabled">
+    <bool>false</bool>
+   </property>
    <property name="text">
     <string>Project</string>
    </property>
@@ -5054,11 +5045,17 @@ color: rgb(139, 139, 139); background-color:rgb(55,55,55)
    </property>
   </action>
   <action name="actionCreateNote">
+   <property name="enabled">
+    <bool>false</bool>
+   </property>
    <property name="text">
     <string>Note</string>
    </property>
   </action>
   <action name="actionCreateTask">
+   <property name="enabled">
+    <bool>false</bool>
+   </property>
    <property name="text">
     <string>Task</string>
    </property>
