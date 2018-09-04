@@ -1,7 +1,7 @@
 import os, sys, time, subprocess
 from functools import partial
 
-import socket
+import os, socket
 import __main__
 TM = time.time()
 # ------------------------------------------------------------------------------
@@ -13,27 +13,26 @@ while os.path.basename(x) != 'qshot':
 imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
 
+os.environ['QTRAY_LOGGING'] = '1'
+
 import qshot
 from qshot import PYTHON, PYTHONW
 import qshot.icons2 as qicons
-import qshot.icons2 as qicons2
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 from qshot.qt.widgets.separator import Separator
 import qshot.qt.qthelpers as qth
 from qshot import Path
 import qshot.apps.qtray.stuff as stuff
 import qshot.apps.qtray.launcher_config as cnf
+import qshot.apps.qtray.launch_program as launch_program
 
+import qshot.loggers as logging
+LOG = logging.register_logger('qshot.qtray.launcher')
 
-_QS3_USERS = ('frode','raymond','jo','martin','carl','alexander',
-              'arnfinn','alvaro','randi','are','vibeke',
-              'fredrik','sylvia','david','will','mads')
-if (socket.gethostname().lower() in ('stasjon68','hallofframe')
-    or any([qshot.USERNAME.startswith(x) for x in _QS3_USERS])):
-	import qshot.apps.qtray.ui.launcher2_ui as ui
-else:
-	import qshot.apps.qtray.ui.launcher_ui as ui
+OLD_MAYA = False
+import qshot.apps.qtray.ui.launcher3_ui as ui
 
+CX_FREEZE = False
 POPUPWIDGET = (__name__!='__main__'
                and not getattr(__main__, 'CX_FREEZE', False))
 POPUP_MAXIMUM_WINDOW_HEIGHT = 280
@@ -52,13 +51,12 @@ else:
 	class _base(QtGui.QMainWindow):#, ui.Ui_MainWindow):
 		pass
 
-
 ##if Path('c:/qvisten_pipeline/qshot-dev').exists()\
 ##   and qshot.USERNAME in ('jo','joju'):
 ##	cnf.PROGRAMS['qshot_menuItems'].insert(2, 'Qshot Dev')
 
 class QLaunch(_base):
-	_buttons_with_click_command=('qshot','qwiki', 'maya', 'nuke', 'houdini')
+	_buttons_with_click_command=('qshot','qwiki', 'mayabeta', 'nuke', 'houdini')
 
 	def __init__(self, parent=None, standalone=POPUPWIDGET,
 	             solan=True, moveStuffLala=True, cx_freeze=False):
@@ -92,23 +90,22 @@ class QLaunch(_base):
 		self.toolsMenu = ToolsMenu(self)
 		self.gui.b_create_project.setMenu(self.toolsMenu)
 
-		if hasattr(self.gui, 'b_mayabeta'):
-			self.mayaLaunchMenu = MayaLaunchMenu(self)
-			self.gui.b_mayabeta.setMenu(self.mayaLaunchMenu)
-			self.gui.l_mayabeta.setMenu(self.mayaLaunchMenu)
-			self.gui.l_mayabeta.setMinimumWidth(70)
-			self.gui.l_mayabeta.setText('MayaBeta')
-
 		self.config = cnf.PROGRAMS
 
 		settings = QtCore.QSettings('qscripts', 'qtray')
 		self.versions = {
-		    'houdini': settings.value('houdini', 'Houdini 15.5 Elias'),
-		    'nuke':    settings.value('nuke', 'Nuke 8'),
-		    'maya':    settings.value('maya', 'Maya 2014'),
-		    'qshot':   settings.value('qshot', 'Qshot'),
-		    'qube':    settings.value('qube', 'ArtistView')
+		    'houdini':  settings.value('houdini',
+		                              {'batfile': cnf.DEFAULT_HOUDINI_BAT,
+		                               'name': r'Sabeltann 16.5.323_core'}),
+		    'nuke':         settings.value('nuke', 'Nuke 8'),
+		    'mayabeta':     settings.value('mayabeta',
+		                                   {'batfile': cnf.DEFAULT_MAYA_BAT,
+		                                    'name': r'Sabeltann'}),
+		    'qshot':        settings.value('qshot', 'Qshot'),
+		    'qube':         settings.value('qube', 'ArtistView')
 		}
+		self._setupLaunchButton('mayabeta')
+		self._setupLaunchButton('houdini')
 
 		if POPUPWIDGET:
 			self.setAnchor(self.Anchor.BottomCenter)
@@ -139,15 +136,9 @@ class QLaunch(_base):
 			self.gui.b_tearoff.clicked.connect(self.tearoff)
 
 		self._setup_nuke_menu()
-		self._setup_houdini_menu()
 		self._setup_qube_menu()
 		self._setup_qshot_menu()
 		self._setup_web_menu()
-
-		self.menu_maya = MayaMenu(self)
-		self.set_app_version('maya', self.versions['maya'])
-		self.gui.l_maya.setMenu(self.menu_maya)
-
 
 	def _setup_app_buttons(self):
 		for thing in self._buttons_with_click_command:
@@ -164,9 +155,43 @@ class QLaunch(_base):
 			if button:
 				button.clicked[bool].connect(lambda b, x=thing: self.launch_something(x))
 
+	def _setupLaunchButton(self, what):
+		if what=='mayabeta':
+			menu = self.mayaLaunchMenu = launch_program.MayaLaunchMenu(self)
+			label, label2 = self.gui.l_mayabeta, self.gui.l_mayabeta2
+		else:
+			menu = self.houdiniLaunchMenu = launch_program.HoudiniLaunchMenu(self)
+			label, label2 = self.gui.l_houdini, self.gui.l_houdini2
+
+		# Can't just set menu on info text button, as we don't get enough room
+		# for the label text then
+		label2.clicked.connect(lambda *x: menu.exec_(QtGui.QCursor.pos()))
+
+		menu.programVersionSelected.connect(
+	        lambda l, b: self.set_app_version(what, {'name': l, 'batfile': b}, launch=True))
+		self.setLabelText(label2, self.versions[what]['name'])
+
+	def setLabelText(self, label, text): # ShotCode (tm)
+		LOG.debug(text)
+		lines = []
+		text = text.strip()
+		if ' ' in text:
+			splat = text.split(' ')
+			lines = [splat[0], ' '.join(splat[1:])]
+		elif '\n' in text:
+			lines = text.split('\n')
+		else:
+			lines = [text, ' ']
+		if len(lines)==1:
+			lines.append('')
+
+		metrics = QtGui.QFontMetrics(label.font())
+		for i, line in enumerate(lines):
+			elided = metrics.elidedText(line, Qt.ElideMiddle, label.width())
+			lines[i] = elided
+		label.setText('\n'.join(lines))
 
 	def _setup_qshot_menu(self):
-		# qshot
 		self.menu_qshot = QtGui.QMenu(self)
 
 		for i, version in enumerate(self.config['qshot_menuItems']):
@@ -194,22 +219,12 @@ class QLaunch(_base):
 			self.set_app_version('qshot', self.config['qshot_menuItems'][0])
 		self.gui.l_qshot.setMenu(self.menu_qshot)
 
-
 		qth.makeAction(self.menu_qshot, 'Restore Defaults',
 		               lambda *x: qshot_restore_defaults(self),
 		               icon = qicons.actions.undo_grey_16)
 
-
-	def _setup_maya_menu(self):
-		for name, path in _get_maya_versions():
-			if name in ('-', 'separator'):
-				self.menu_maya.addSeparator()
-			else:
-				callback = lambda x, v=name: self.set_app_version('maya', v, True)
-				action = qth.makeAction(self.menu_maya, name,
-				                        callback, qicons.logos.maya)
-
 	def startfileandclose(self, menu, path):
+		LOG.info(path)
 		os.startfile(path)
 		#menu.hide()
 		if POPUPWIDGET:
@@ -247,35 +262,6 @@ class QLaunch(_base):
 		else:
 			self.set_app_version('nuke', self.versions['nuke'])
 		self.gui.l_nuke.setMenu(self.menu_nuke)
-#
-
-	def _setup_houdini_menu(self):
-		# merge this with nuke method
-		if hasattr(self.gui, 'b_houdini'):
-			self.menu_houdini = QtGui.QMenu(self)
-			for version in self.config['houdini_versions']:
-				if version == '-':
-					self.menu_houdini.addSeparator()
-					continue
-				if version not in self.config['houdini']:
-					continue
-				cnf = self.config['houdini'][version]
-				if isinstance(cnf, list):
-					icon, path = cnf
-					label = version
-					action = qth.makeAction(self.menu_houdini, version, icon=icon)
-					action.triggered[bool].connect(lambda x, v=version: \
-						                           self.set_app_version('houdini', v, True))
-				else:
-					action = qth.makeAction(self.menu_houdini,
-						                    cnf.get('menuLabel', version),
-						                    icon=cnf['icon'])
-				action.triggered[bool].connect(lambda x, v=version: \
-					                           self.set_app_version('houdini', v, True))
-
-			self.set_app_version('houdini', self.versions['houdini'])
-			self.gui.l_houdini.setMenu(self.menu_houdini)
-
 
 	def _setup_qube_menu(self):
 		self.menu_qube = QtGui.QMenu(self)
@@ -286,7 +272,6 @@ class QLaunch(_base):
 			                               self.set_app_version('qube', v, True))
 		self.set_app_version('qube', self.versions['qube'])
 		self.gui.l_qube.setMenu(self.menu_qube)
-
 
 	def _setup_web_menu(self):
 		def opentab(x):
@@ -305,52 +290,29 @@ class QLaunch(_base):
 				action = qth.makeAction(self.menu_web, thing, icon=icon)
 				action.triggered.connect(lambda x, t=path: opentab(t))
 
-
 	def set_app_version(self, what, version=None, launch=False):
-		if what == 'nuke':
+		LOG.info(what)
+		settings = QtCore.QSettings('qscripts', 'qtray')
+		if what == 'maya':
+			raise DeprecationWarning('old maya')
+
+		elif what == 'nuke':
 			if version not in self.config['nuke']:
 				version = self.config['nuke_default']
 			self.versions['nuke'] = version
-			settings = QtCore.QSettings('qscripts', 'qtray')
 			settings.setValue('nuke', version)
 			# set icon and label on button
 			cnf = self.config['nuke'][version]
 			self.gui.b_nuke.setIcon(cnf['icon'].getQIcon())
 			self.gui.l_nuke.setText(cnf.get('buttonLabel', version))
 
-		if what == 'houdini' and hasattr(self.gui, 'b_houdini'):
-			if version not in self.config['houdini']:
-				version = self.config['houdini_default']
-			self.versions['houdini'] = version
-			settings = QtCore.QSettings('qscripts', 'qtray')
-			settings.setValue('houdini', version)
-			# set icon and label on button
-			cnf = self.config['houdini'][version]
-			self.gui.b_houdini.setIcon(cnf['icon'].getQIcon())
-			self.gui.l_houdini.setText(cnf.get('buttonLabel', version))
+		elif what in ('mayabeta', 'houdini'):
+			self.versions[what] = version
+			settings.setValue(what, version)
+			label = getattr(self.gui, 'l_%s2' % what)
+			self.setLabelText(label, version['name'])
 
-		if what == 'maya':
-			self.versions['maya'] = version
-			settings = QtCore.QSettings('qscripts', 'qtray')
-			settings.setValue('maya', version)
-			try:
-				mayas = dict((name, [qicons.logos.maya, path])
-				             for name,path in _get_maya_versions())
-				puke = mayas[version]
-				self.gui.b_maya.setIcon(mayas[version][0].getQIcon())
-			except:
-				pass
-			if version == 'Maya 2014':
-				self.gui.l_maya2.setText('')
-			else:
-				splat = version.split(' ')
-				if len(version.split(' ')) > 2:
-					version = '%s %s\n%s' % (splat[0], splat[1], ' '.join(splat[2:]))
-				else:
-					version += '\n'
-				self.gui.l_maya2.setText(version)
-
-		if what == 'qshot':
+		elif what == 'qshot':
 			self.versions['qshot'] = version
 			settings = QtCore.QSettings('qscripts', 'qtray')
 			settings.setValue('qshot', version)
@@ -360,7 +322,7 @@ class QLaunch(_base):
 			else:
 				self.gui.l_qshot2.setText(version)
 
-		if what == 'qube':
+		elif what == 'qube':
 			self.versions['qube'] = version
 			settings = QtCore.QSettings('qscripts', 'qtray')
 			settings.setValue('qube', version)
@@ -379,27 +341,26 @@ class QLaunch(_base):
 				else:
 					self._launch_application(what)
 
-
 	def _launch_application(self, what):
+		LOG.info(what)
 		if what=='qshot':
 			self._launch_qshot()
 		elif what=='qwiki':
 			os.system(r'"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" %s'\
 			          % cnf.PROGRAMS['web']['qWiki'][1])
 		elif what=='maya':
-			version = self.versions['maya']
-			mayas = dict((name, path)
-			             for name,path in _get_maya_versions())
-			startfile(mayas[version])
+			raise DeprecationWarning('old maya')
+		elif what in ('mayabeta', 'houdini'):
+			startfile(self.versions[what]['batfile'])
 		else:
 			version = self.versions[what]
 			puke = self.config[what][version]
-			print puke['execute']
 			startfile(puke['execute'], write_bat=True)
 		if POPUPWIDGET:
 			self.hide()
 
 	def _launch_qshot(self, *x):
+		LOG.info(what)
 		version = self.versions['qshot']
 		if version == 'Qshot Debug':
 			startfile(self.config['qshot'][version][1], write_bat=True)
@@ -416,7 +377,6 @@ class QLaunch(_base):
 	def tearoff(self, *x):
 		startfile(__file__.replace('.pyc','.pyw'))
 		self.hide()
-
 
 	def show(self):
 		desktop = QtGui.QApplication.desktop()
@@ -457,10 +417,6 @@ class QLaunch(_base):
 ####			for x in ('l_select_shot', 'b_open_in_qshot', 'b_open_folder', 'b_play_shot', 'b_play_sequence'):
 ####				getattr(self, x).hide()
 
-
-	def _on_shot_selected(self, shot):
-		self.current_shot = shot
-
 	def keyPressEvent(self, event):
 		if event.key() == Qt.Key_Escape:
 			if POPUPWIDGET or CX_FREEZE:
@@ -470,6 +426,7 @@ class QLaunch(_base):
 			super(QLaunch, self).keyPressEvent(event)
 
 	def launch_something(self, what):
+		LOG.info(what)
 		version = self.versions.get(what)
 		launch_something(what, version, self)
 		#func = globals().get('launch_'+what)
@@ -479,8 +436,8 @@ class QLaunch(_base):
 			self.hide()
 
 
-
 def startfile(path, widget=None, write_bat=False):
+	LOG.info(path)
 	path = path.replace('"','')
 	if ':' in path:
 		# Qvisten UNC hack
@@ -505,87 +462,15 @@ def startfile(path, widget=None, write_bat=False):
 		#                       creationflags=0x08000000)
 		os.startfile(path)
 
-def launch_qube(version, widget=None):
-	import qshot.apps.qtray.stuff as stuff
-	if version=='ArtistView':
-		startfile(stuff.PATHS['qube_artistview'], widget)
-	else:
-		startfile(stuff.PATHS['qube_wranglerview'], widget)
-	if POPUPWIDGET:
-		widget.hide()
-
 
 def launch_something(what, version, widget):
+	LOG.info(what)
 	func = globals().get('launch_'+what)
 	if func:
 		func(version, widget)
 	else:
 		path = stuff.PATHS[what]
 		startfile(path, widget)
-
-class MayaLaunchMenu(QtGui.QMenu):
-	def __init__(self, parent):
-		super(MayaLaunchMenu, self).__init__(parent)
-		self.DICT = self.__dict__
-
-	def showEvent(self, event):
-		self.clear()
-		import qshot.qt.qthelpers as qth
-		launchFolder = Path(cnf.MAYA_LAUNCHSCRIPT_FOLDER)
-
-		bats = launchFolder.files('*.bat')
-		if bats:
-			for bat in bats:
-				self._addBat(self, bat)
-
-		scriptdir = Path(cnf.MAYA_LAUNCHSCRIPT_FOLDER)
-		if not scriptdir.exists():
-			return
-		self.addSeparator()
-		for subdir in launchFolder.dirs():
-			self._addSubdirMenu(self, subdir)
-
-		self.addSeparator()
-
-		qth.makeAction(self, 'QBoot...',
-		               lambda: os.startfile(cnf.QBOOT_PATH),
-		               qicons.Icon(r"S:\pipeline\qscripts\studio\studio-master\studio\qboot\ui\if_command_prompt_98682.png"))
-
-		qth.makeAction(self, 'Open LaunchScript Folder...',
-		               lambda: os.startfile(cnf.MAYA_LAUNCHSCRIPT_FOLDER),
-		               qicons.folders.folder_open)
-
-		env_py = Path(cnf.MAYA_LAUNCHSCRIPT_FOLDER).parent / 'studio/environment/environment.py'
-		qth.makeAction(self, 'Edit environment.py',
-		               lambda: Path(env_py).selectfile(),
-		               qicons.fileicons.python_file_16)
-
-		super(MayaLaunchMenu, self).showEvent(event)
-
-	def _addSubdirMenu(self, parent, subdir):
-		bats = subdir.files('*.bat')
-		if bats:
-			menu = QtGui.QMenu(self)
-			menu.setTitle(subdir.name.capitalize()),
-			menu.setIcon(qicons.folders.folder_open.QIcon)
-			parent.addMenu(menu)
-
-			for subsub in subdir.dirs():
-				self._addSubdirMenu(menu, subsub)
-
-			for bat in bats:
-				self._addBat(menu, bat)
-
-	def _addBat(self, menu, batfile):
-		text = batfile.read()
-		if text.startswith(':'):
-			label = text[2:].split('\n')[0].strip()
-		else:
-			label = batfile.stem.replace('_', ' ').capitalize()
-
-		icon = qicons.logos.houdini if 'houdini' in batfile.lower() else qicons.logos.maya
-		action = qth.makeAction(menu, label, partial(os.startfile, batfile), icon)
-		return action
 
 
 class ToolsMenu(QtGui.QMenu):
@@ -608,7 +493,7 @@ class ToolsMenu(QtGui.QMenu):
 ##		self.addSeparator()
 ##		qth.makeAction(self, 'Tripletex Sync',
 ##		               lambda *x: os.startfile(r"C:\qvisten_pipeline\qshot_beta\qshot\apps\schedule\tripletex_import.py"),
-##		               icon=qicons2.logos.tripletex_16)
+##		               icon=qicons.logos.tripletex_16)
 
 ##		self.addSeparator()
 ##		qth.makeAction(self, 'Qube Statistics',
@@ -618,11 +503,11 @@ class ToolsMenu(QtGui.QMenu):
 
 ##		qth.makeAction(self, 'QConfig',
 ##		               lambda *x: os.startfile(r"C:\qvisten_pipeline\qshot_testing\qshot_3_0_pyside2\qshot\entities\config\page\config_page.py"),
-##		               icon=qicons2.actions.config_dark)
+##		               icon=qicons.actions.config_dark)
 ##
 ##		qth.makeAction(self, 'QPuters',
 ##		               lambda *x: os.startfile(r"C:\qvisten_pipeline\qshot_testing\qshot_3_0_pyside2\qshot\entities\computer\page\computer_page.py"),
-##		               icon=qicons2.actions.config_dark)
+##		               icon=qicons.actions.config_dark)
 
 		self.addSeparator()
 		qth.makeAction(self, 'Update Qshot',
@@ -676,23 +561,6 @@ def qshot_restore_defaults(parent):
 		subprocess.Popen('%s "%s" clear_settings'\
 	                     % (qshot.PYTHON,
 	                        qshot.gui.main.__file__.replace('.pyc','.py')))
-
-
-class MayaMenu(QtGui.QMenu):
-	def __init__(self, parent):
-		super(MayaMenu, self).__init__(parent)
-
-	def showEvent(self, event):
-		self.clear()
-		self.parent()._setup_maya_menu()
-		super(MayaMenu, self).showEvent(event)
-
-
-def _get_maya_versions():
-	import imp
-	x = imp.load_module('qtray_maya_versions',
-                        *imp.find_module('qtray_maya_versions', [cnf.STUDIO_DIR]))
-	return x.MAYA_VERSIONS
 
 def main(cx_freeze=False):
 	import sys

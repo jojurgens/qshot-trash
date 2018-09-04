@@ -443,8 +443,6 @@ def check_drive_mapping(mainWindow): # qvisten specific
 	missing = []
 	import qshot
 	check_drives = ('S:/','N:/','P:/')
-	if qshot.LOCATION=='grini':
-		check_drives = ('S:/','G:/','N:/')
 
 	if qshot.HOSTNAME=='joju': #jo@home
 		check_drives = ('S:/','N:/')

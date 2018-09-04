@@ -181,6 +181,7 @@ PATHS = {
     'app_wingIDE':        PROG + 'applications/Wing IDE 5.0/bin/wing.exe',
     'qube_artistview':    r"C:\Program Files\pfx\qube\qubeArtistView\qubeArtistView.exe",
     'qubelocker':         r"C:\Program Files\pfx\qube\bin\qubeLocker.exe",
+    'qube':               _QUBE,
     'qube_wranglerview':  _QUBE,
     'app_lupas_rename':   PROG + 'util/rename/LupasRename/LupasRename.exe',
     'app_ReNamer':        PROG + 'util/rename/Renamer/ReNamer.exe',

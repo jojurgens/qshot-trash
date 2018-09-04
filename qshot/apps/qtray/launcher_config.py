@@ -1,15 +1,31 @@
-import qshot
-import qshot.icons2 as qicons
-QBOOT_PATH = r"S:\pipeline\qscripts\studio\studio-master\qboot.pyw"
-NUKE_BAT = r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE.bat'
-NUKE_BAT_BETA = r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE-qnuke_beta.bat'
-MAYA_LAUNCHSCRIPT_FOLDER = r"S:\pipeline\qscripts\studio\studio-master\launchers"
+import os
+import sys
+try:
+	from studio.environment import Environment, Template
+except:
+	sys.path.append(r'\\qfile01\pipeline\pipeline\qscripts\studio\studio-master')
+	from studio.environment.environment import Environment, Template
 
+try:
+	import qshot
+	import qshot.icons2 as qicons
+except:
+	# todo: get rid of silly Qshot dependency
+	sys.path.append(Template.QSHOT)
 
-STUDIO_DIR = r'S:\pipeline\qscripts\studio\studio_1.0\studio'
-if 'qshot-dev' in __file__:
-	STUDIO_DIR = r'S:\pipeline\qscripts\studio\studio-dev\studio'
+ENV = Environment('','')
+ENV.set_envs()
 
+MAIN_SCRIPTDIR = ENV.MAIN_SCRIPTDIR
+QBOOT_PATH     = MAIN_SCRIPTDIR + r"\studio\studio-master\qboot.pyw"
+NUKE_BAT       = r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE.bat'
+NUKE_BAT_BETA  = r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE-qnuke_beta.bat'
+
+MAYA_LAUNCHSCRIPT_FOLDER    = MAIN_SCRIPTDIR + r"\studio\studio-master\launchers"
+HOUDINI_LAUNCHSCRIPT_FOLDER = MAYA_LAUNCHSCRIPT_FOLDER + '\\houdini'
+
+DEFAULT_MAYA_BAT    = MAYA_LAUNCHSCRIPT_FOLDER + '\\sabeltann.bat'
+DEFAULT_HOUDINI_BAT = HOUDINI_LAUNCHSCRIPT_FOLDER + '\\houdini_16.5.323_core.bat'
 
 def launch_qshot_debug():
 	import subprocess
@@ -18,7 +34,8 @@ def launch_qshot_debug():
 	bat.write(r'c:\python27\python.exe "C:\qvisten_pipeline\qshot-dev\qshot\gui\main.py" logging')
 	bat.startfile()
 
-PROGRAMS  = {
+
+PROGRAMS = {
     'nuke_versions': ['Nuke 9', 'NukeX 9', 'NukeX 9 Assist',
                       'Nuke 9 (no scripts/plugins)',
                       '-',
@@ -131,33 +148,21 @@ PROGRAMS  = {
             'execute': NUKE_BAT_BETA + ' nuke10 --player'},
 
       },
-    'houdini': {
-        'Houdini 15.0 Elias': {
-            'buttonLabel': 'Hou 15.0',
-            'icon': qicons.logos.houdini,
-            'execute': r"N:\elias\houdini_15.0_elias.bat"},
-        'Houdini 15.5 Elias': {
-            'buttonLabel': 'Hou 15.5',
-            'icon': qicons.logos.houdini,
-            'execute': r"N:\elias\houdini_15.0_elias.bat"}},
-    'houdini_versions': ['Houdini 15.0 Elias', 'Houdini 15.5 Elias'],
-
 
     'qshot': {
         'Qshot':        [qicons.film.clapper_blue,
                         r'%s\qshot_main.pyw' % qshot.ROOT_PACKAGE],
-        'Qshot Debug':  [qicons.icons.command_prompt_16, launch_qshot_debug],
+        'Qshot Debug':  [qicons.icons.command_prompt_16,
+                         launch_qshot_debug],
         #'Qshot 2.7':   [qicons.film.clapper_red,
         #                 r'C:\qvisten_pipeline\qshot_testing\qshot-2.7\qshot_main.pyw'],
         'Qshot Previous Version':  [qicons.film.clapper_green,
-                                    r"S:\pipeline\qscripts\deploy\qshot_2_6_13\qshot_main.pyw"],
+                                    MAIN_SCRIPTDIR + r"\deploy\qshot_2_6_13\qshot_main.pyw"],
         'Qshot Dev':    [qicons.icons.firebug_16,
                          launch_qshot_debug],
         },
 
     'qshot_menuItems': ['Qshot', '-', 'Qshot Debug', '-', 'Qshot Previous Version'],
-
-    #'maya': dict((name, [qicons.logos.maya, path]) for name,path in MAYA_VERSIONS),
 
     'qube': {
         'WranglerView': [qicons.logos.qube,
@@ -167,24 +172,24 @@ PROGRAMS  = {
         },
 
     'web': {
-        'qWiki':      [qicons.logos.google_sites_16,
-                       'https://sites.google.com/a/qvisten.no/qwiki/'],
-        'Install':    [qicons.actions.install,
-                       'http://install.qvisten.no/'],
-        'Licenses':   [qicons.icons.info_12,
-                       'http://license_usage.qvisten.no/'],
-        'Kutoppen Wiki': [qicons.qvisten.kutoppen,
-                          'https://sites.google.com/a/qvisten.no/kutoppen-wiki/home?pli=1'],
-        'Elias Wiki': [qicons.qvisten.elias,
-                       'https://sites.google.com/a/qvisten.no/elias-wiki/'],
+        'qWiki':          [qicons.logos.google_sites_16,
+                           'https://sites.google.com/a/qvisten.no/qwiki/'],
+        'Install':        [qicons.actions.install,
+                           'http://install.qvisten.no/'],
+        'Licenses':       [qicons.icons.info_12,
+                           'http://license_usage.qvisten.no/'],
+        'Kutoppen Wiki':  [qicons.qvisten.kutoppen,
+                           'https://sites.google.com/a/qvisten.no/kutoppen-wiki/home?pli=1'],
+        'Elias Wiki':     [qicons.qvisten.elias,
+                          'https://sites.google.com/a/qvisten.no/elias-wiki/'],
         'Sabeltann Wiki': [qicons.qvisten.kutoppen,
-                  'https://sites.google.com/a/qvisten.no/sabeltann-wiki/'],
-        'Rv Docs': [qicons.apps.rv,
-                    'http://www.tweaksoftware.com/static/documentation/rv/current/html/rv_manual.html'],
-        'Qube Docs': [qicons.apps.qube,
-                    'http://docs.pipelinefx.com/display/QUBE/Qube%21+Documentation'],
-        'Tripletex': [qicons.logos.tripletex,
-                    'https://www.tripletex.no/']
+                           'https://sites.google.com/a/qvisten.no/sabeltann-wiki/'],
+        'Rv Docs':        [qicons.apps.rv,
+                           'http://www.tweaksoftware.com/static/documentation/rv/current/html/rv_manual.html'],
+        'Qube Docs':       [qicons.apps.qube,
+                            'http://docs.pipelinefx.com/display/QUBE/Qube%21+Documentation'],
+        'Tripletex':       [qicons.logos.tripletex,
+                            'https://www.tripletex.no/']
     },
     'webpages': ['qWiki','Install','Licenses','Kutoppen Wiki','Elias Wiki','-','Tripletex']
 }
