@@ -20,6 +20,7 @@ _LOGNAME = note_init.get_logname(__file__)
 DROP_FILETYPES=('jpg jpeg png gif tga tif tiff exr dpx cr2').split(' ') # move to central config
 DELETE_ATTACHMENT_BUTTON = True
 REMOVE_ANNOTATION = True
+DRAW_DARK_SQUARE = True
 
 class DroppableFrame(QtGui.QFrame):
 	receivedDrop = QtCore.Signal(str)
@@ -158,9 +159,12 @@ class ThumbnailButton(QtGui.QPushButton):
 		#self.menu = _ThumbnailMenu(self)
 		#self.setMenu
 		here = os.path.dirname(__file__)
-		self.pixmap = QtGui.QPixmap(here+'/ui/icons/Paintbrush.png')
-		self.pixmap_trash = qicons.actions.trash_blue.QPixmap
-		self.pixmap_revert = qicons.actions.undo_blue_16.QPixmap
+
+		self._icons = {
+		    'brush': QtGui.QPixmap(qshot.ROOT+r'\entities\note\ui\icons\Paintbrush.png'),
+		    'trash': qicons.actions.trash_blue.QPixmap,
+		    'revert':  qicons.actions.undo_blue_16.QPixmap
+		}
 		self._dimensions = {
 		    'thumbnail': (0, 0),
 		    'pixmap':  (0, 0),
@@ -355,30 +359,30 @@ class ThumbnailButton(QtGui.QPushButton):
 
 	def paintEvent(self, event):
 		super(ThumbnailButton, self).paintEvent(event)
-		if not self.THUMBNAIL:
-			return
-		painter = QtGui.QPainter()
-		if self.mouseIsOver:
+
+		if self.THUMBNAIL and self.mouseIsOver:
+			painter = QtGui.QPainter()
 			rect = self.rect()
-			w,y = rect.width(), rect.y()
+			w, y = rect.width(), rect.y()
 			painter.begin(self)
 
-		if DRAW_DARK_SQUARE:
-			# draw a dark rectangle under attachment iconButtons
-			painter.setPen(QtGui.QColor(22,22,22))
-			if len(self.THUMBNAIL)>1:
-				painter.drawRect(w-75, 0, w, 25)
-				painter.fillRect(w-75, 0, w, 25, QtGui.QColor(1,1,1, 80))
-			else:
-				painter.drawRect(w-50, 0, w, 25)
-				painter.fillRect(w-50, 0, w, 25, QtGui.QColor(1,1,1, 80))
+			if DRAW_DARK_SQUARE:
+				# draw a dark rectangle under attachment iconButtons
+				painter.setPen(QtGui.QColor(22,22,22))
+				if len(self.THUMBNAIL)>1:
+					painter.drawRect(w-75, 0, w, 25)
+					painter.fillRect(w-75, 0, w, 25, QtGui.QColor(1,1,1, 80))
+				else:
+					painter.drawRect(w-50, 0, w, 25)
+					painter.fillRect(w-50, 0, w, 25, QtGui.QColor(1,1,1, 80))
 
-		painter.drawPixmap(w-20, y+5, self._icons.paintBrush)
-		painter.drawPixmap(w-45, y+5, self._icons.trash)
-		if  len(self.THUMBNAIL) > 1:
-			painter.drawPixmap(w-70, y+5, self._icons.revert)
-		##painter.drawText(self.rect(), qt.Qt.AlignLeft | qt.Qt.AlignTop, str(self._dimensions))
-		painter.end()
+			painter.drawPixmap(w-20, y+5, self._icons['brush'])
+			painter.drawPixmap(w-45, y+5, self._icons['trash'])
+			if  len(self.THUMBNAIL) > 1:
+				painter.drawPixmap(w-70, y+5, self._icons['revert'])
+			##painter.drawText(self.rect(), qt.Qt.AlignLeft | qt.Qt.AlignTop, str(self._dimensions))
+			painter.end()
+
 
 
 class LinkedImageButton(QtGui.QPushButton):
