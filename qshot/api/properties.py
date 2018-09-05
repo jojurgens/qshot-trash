@@ -64,7 +64,7 @@ class ColumnSchemaCache(object):
 		if column_name and return_dict:
 			raise qshot.ArgumentError("column_name and return_dict can't both be True")
 		elif column_name:
-			column_name = get_column_name(link_type, project, code)
+			column_name = get_column_name(link_type, project, column_name)
 			return self._schemas_by_code[column_name]
 		elif return_dict:
 			return  self._schemas_by_project[project.code]
@@ -77,7 +77,7 @@ def get_schema(link_type, project, code, datatype='', name='',
 	from . import cache
 	project = cache.ProjectCache.get(project)
 
-	code = get_column_name(project, code, link_type)
+	code = get_column_name(link_type, project, code)
 
 	schema_cache = ColumnSchemaCache.get(link_type, project, return_dict=True)
 	if code not in schema_cache:
@@ -118,7 +118,7 @@ def get_schema(link_type, project, code, datatype='', name='',
 			schema.add_to_session(True)
 	return schema
 
-def get_column_name(project, code, link_type):
+def get_column_name(link_type, project, code):
 	if not fnmatch(code, '%s/%s/*' % (project.code, link_type)):
 		if '/' in code or project.code.lower() in code or link_type in code:
 			raise qshot.SchemaError('Incorrect PropertySchema name')
@@ -186,13 +186,13 @@ def set_data(entity, schema, value, commit=COMMIT):
 	return entity, propt
 
 def fetch(entitylist, inject=True):
-	enttype = entitylist['entity_type']
+	enttype = entitylist[0]['entity_type']
 	if enttype != 'Shot':
 		return
 
 	# This fails if Shotlist contains shots from different projects,
 	# but that's very rare, so don't worry
-	schema = ColumnSchemaCache.get(enttype, entitylist[0]['project'])
+	schema = ColumnSchemaCache.get(enttype, entitylist[0]['project_id'])
 
 	querystr = ("SELECT `code`, `value`, `{pk}`, `id` FROM Property"
                 " WHERE {pk} IN ({ids}) AND retired=0"

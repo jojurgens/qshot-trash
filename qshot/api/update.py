@@ -10,6 +10,7 @@ import MySQLdb.cursors
 
 import qshot
 _dbconfig = qshot.database_config
+import qshot.sql.model as m
 from qshot.config.debug2 import api_db_print_timing as _PRINT_TIMING
 from qshot.lib.debug import typecheck
 
@@ -368,8 +369,9 @@ def set_column_value(entity_type, ids, column, value, return_type='dict'):
 	changes = []
 	for id in ids:
 		changes.append({'entity_type': entity_type, 'id': id, column: value})
+
 	result = batch_update2(changes, precommit=False)
-	records = [x['record'] for x in result[c.CHANGED2]]
+	#records = [x['record'] for x in result[c.CHANGED2]]
 
 	# old verson that does this directly, rather than using batch_update2
 	"""

@@ -1,40 +1,37 @@
-import os
-os.environ['QSHOT_SQLITE'] = 'True'
-os.environ['RUNNING_UNITTEST'] = 'True'
+##import os
+##os.environ['QSHOT_SQLITE'] = 'True'
+##os.environ['RUNNING_UNITTEST'] = 'True'
+##
+##import unittest
+##from qshot.api import find, EntityList
+import qshot.sql.model as m
+##from  qshot.sql.helpers import print_query, execute
+##from  qshot.sql.model_sqlite import Shot, Property, Sequence, Project
+##from qshot.lib.helpers import assert_raises, run_test
+##
+##import _setup_testdata
+##_setup_testdata.create_current_user()
 
-import unittest
-from qshot.api import find, EntityList
-import qshot.sql.model_sqlite as m
-from  qshot.sql.helpers import print_query, execute
-from  qshot.sql.model_sqlite import Shot, Property, Sequence, Project
-from qshot.lib.helpers import assert_raises, run_test
-
-import _setup_testdata
-_setup_testdata.create_current_user()
-
-#class test_Model_Note(unittest.TestCase):
-
-PROJ = Project('my_project')
-SEQ1 = Sequence('seq1', PROJ)
-SHOT1 = Shot('s1', PROJ, sequence=SEQ1)
-SHOT2 = Shot('s2', PROJ, sequence=SEQ1)
-SHOT3 = Shot('s3', PROJ, sequence=SEQ1)
+from qshot.api.properties import get_schema, create
 
 
 
 if __name__=='__main__':
 	import datetime as dt
 	NOW = dt.datetime.now()
-	#asset1 = m.Asset.find_one(m.Asset.id==6658)
-	#asset2 = m.Asset.find_one(m.Asset.id==8833)
-	schema = get_schema('Asset', asset1.project,
-	                    code = '%s/%s/%s' % (asset1.project.code, 'Asset', 'foo'),
-	                    datatype = 'datetime',
-	                    create_missing = True,
-	                    commit = True)
+	SHOTS = [36674, 36675]
 
-	propt1 = create(asset1, schema, NOW)
-	propt2 = create(asset2, schema, NOW)
+	shot1 = m.Shot.find_one(m.Shot.id==SHOTS[0])
+	shot2 = m.Shot.find_one(m.Shot.id==SHOTS[1])
+	schema = get_schema('Shot', 'qshot_test_project', code = 'vagina',
+	                    #datatype = 'str',
+	                    #create_missing = True,
+	                    #commit = True)
+	                    )
+
+	propt1 = create(shot1, schema, 'strutsekule-2392029')
+	propt2 = create(shot2, schema, 'voldelig_sperm-6454')
+	propt2.commit()
 	print propt1
 
 

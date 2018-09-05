@@ -819,13 +819,14 @@ class Message(QtGui.QDialog):
 		print self.width(), self.height()
 
 
-def SHOW_HISTORY_FUCK_YEAH(parent, entity_type, entity_id, standalone=False, column=''):
+def SHOW_HISTORY_FUCK_YEAH(parent, entity, standalone=False, column=''):
 	import qshot.api.db as db # lazy import
 	import qshot.qgrid2.controller as qgrid_controller
 	app = qshot.core.get_app_from_parent(parent)
 	if standalone:
 		qapp = QtGui.QApplication([])
 	from qshot.qgrid2.controller import Controller
+	entity_type, entity_id = entity['entity_type'], entity['id']
 
 	columns = []
 	column_widths = {'attribute_name': 106,
@@ -842,7 +843,7 @@ def SHOW_HISTORY_FUCK_YEAH(parent, entity_type, entity_id, standalone=False, col
 	for code, typ, hid in [
 	    ('id', 'int', True),
 	    ('user', 'str', False),
-	    ('created_at', 'str', False),
+	    ('created_at', 'date', False),
 	    ('event_type', 'str', True),
 	    ('entity_type', 'str', True),
 	    ('entity_name', 'str', True),
@@ -861,8 +862,16 @@ def SHOW_HISTORY_FUCK_YEAH(parent, entity_type, entity_id, standalone=False, col
 		    'width': column_widths.get(code, 50)
 		})
 
-	if column:
-		column = " AND attribute_name='%s' " % column
+	qshot.CUSTOM_COLUMNS
+##	if column and column in entity.get(qshot.C.properties, {}):
+##		from qshot.api import ColumnSchemaCache
+##		custcols = schema_cache = ColumnSchemaCache.get(entity['entity_type'],
+##		                                                entity['project'],
+##		                                                return_dict=True)
+##		custcols = dict((k.split('/')[-1], v) for k,v in custcols.items())
+##	else:
+##		custcols = None
+
 	query = ("SELECT id, user, created_at, event_type, entity_type, entity_name, "
 	         "attribute_name, old_value, new_value, description FROM eventlog "
 	         "WHERE entity_type='%s' AND entity_id=%s %s "
