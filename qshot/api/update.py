@@ -306,6 +306,8 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 
 				entry['columns'][colname] = {c.OLD_VALUE: value_orig,
 				                             c.NEW_VALUE: value}
+				qshot.CUSTOM_COLUMNS # ide helper
+				entry[qshot.C.api_customcolumn] = setvalue_result[qshot.C.api_customcolumn]
 
 	if kwargs['commit']:
 		m.commit()
@@ -390,7 +392,25 @@ def set_column_value(entity_type, ids, column, value, return_type='dict'):
 
 	# Todo: Return record, entity or just dict? Current default is just dicts.
 	if return_type=='dict':
-		result = [r.extract() for r in records]
+##		extracted = []
+##		for entry in result[c.api_changedvalue]:
+##			qshot.CUSTOM_COLUMNS # ide helper
+##			data = entry['record'].extract()
+##			##if entry[qshot.C.api_customcolumn]:
+##			##	print( 'CUNT COL', data['code'])
+##			##	from properties import fetch_custom_columns
+##			if entity_type=='Shot':
+##				from properties import fetch_custom_columns
+##				fetch_custom_columns(entitylist)
+		result = [r['record'].extract() for r in result[c.CHANGED2]]
+
+		if entity_type in m._HAS_CUSTOM_COLUMNS:
+			# Lots of opportunities for optimization here, like only fetching
+			# custcols for entities that have actually changed, and reusing
+			# previously fetched cols for the remaining
+			assert qshot.CUSTOM_COLUMNS # ide helper
+			import properties as api_custcol
+			api_custcol.fetch(result)
 	else:
 		raise qshot.ArgumentError('Missing return_type')
 
@@ -411,23 +431,40 @@ def _set_record_value(record, column, value, validate=True, placeholder_hack=Fal
 	all parts of Qshot.
 	"""
 	LOG.warn(u"  _set_record_value(%s, %s, %s')" % (record, column, value))
-
+	#assert isinstance(record, m.)
 	if value == qshot.NULL:
 		return qshot.NULL, None
 
 	if placeholder_hack:
 		setattr(record, column, value)
 		current_value = qshot.NULL
+
 	elif not hasattr(record, column):
-		raise qshot.SchemaError("'%s' is not a column on %s" %
-		                        (column, record.__tablename__))
+		if not qshot.CUSTOM_COLUMNS:
+			raise qshot.SchemaError("'%s' is not a column on %s" %
+				                    (column, record.__tablename__))
+		else:
+			# See if this is a custom colum
+			from qshot.api import ColumnSchemaCache
+			schema = ColumnSchemaCache.get(record.entity_type, record.project, column)
+			if schema:
+				import properties as api_custcol
+				entity, custcol = api_custcol.set_data(record, schema, value)
+				return {
+				    'current_value': qshot.NULL,
+				    qshot.C.api_customcolumn: custcol
+					}
+			else:
+				raise qshot.SchemaError("'%s' is not a column on %s" %
+					                    (column, record.__tablename__))
 	else:
 		current_value = getattr(record, column)
 		if current_value == value:
 			return current_value, qshot.NULL
 		else:
 			setattr(record, column, value)
-	return current_value, getattr(record, column)
+	return {'current_value': getattr(record, column),
+	        qshot.C.api_customcolumn: False}
 
 # Example of how to do update with sqlalchemy.core. No point (other than
 # for raw updates), since validators and events won't work:

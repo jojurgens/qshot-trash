@@ -109,10 +109,20 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 	# Move this to app: Returning only the changed columns AS WELL AS any
 	# other affected columns - eg frames/seconds when changing cut_in/out
 	changed = []
-	for x in result:
-		changed.append({'entity_type': x['entity_type'],
-		                'id': x['id'],
-	                    column: x[column]})
+	for ent in result:
+		if column in ent:
+			changed.append({'entity_type': ent['entity_type'],
+				            'id': ent['id'],
+				            column: ent[column]})
+		else:
+			qshot.CUSTOM_COLUMNS # ide helper
+			custom_column = [c for c in ent[C.properties] if c['code'].endswith('/'+column)]
+			if custom_column:
+				changed.append({'entity_type': ent['entity_type'],
+				                'id': ent['id'],
+				                column: custom_column[0]['value']})
+			else:
+				qshot.RAISE_HELL('custom column fuckfail')
 
 	# Update the source data and delete any cached attributes on each row.
 	# Todo: highligh cells

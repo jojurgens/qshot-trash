@@ -183,7 +183,7 @@ def set_data(entity, schema, value, commit=COMMIT):
 		if commit:
 			propt.add_to_session(True)
 
-	return propt
+	return entity, propt
 
 def fetch(entitylist, inject=True):
 	enttype = entitylist['entity_type']

@@ -1821,20 +1821,7 @@ if qshot.CUSTOM_COLUMNS:
 
 			self.schema   = schema
 			self.code     = schema.code
-			self.value    = unicode(value)
-
-			if schema.datatype=='int':
-				self.int_value = value
-			elif schema.datatype=='float':
-				self.float_value = value
-			elif schema.datatype=='bool':
-				self.bool_value = value
-			elif schema.datatype=='date':
-				self.date_value = value
-			elif schema.datatype=='datetime':
-				self.datetime_value = value
-			elif schema.datatype!='str':
-				raise qshot.SchemaError("Unknown datatype '%s'" % schema.datatype)
+			self.value    = value
 
 		def __repr__(self):
 			try:
@@ -1842,11 +1829,27 @@ if qshot.CUSTOM_COLUMNS:
 					       % (self.__tablename__, self.code, self.value))
 			except UnicodeEncodeError:
 				return ("%s('%s'=<unicode>)" \
-					    % (self.__class__.__name__, self.code))
+				        % (self.__class__.__name__, self.code))
+
+		@sq.orm.validates('value')
+		def validate_value(self, key, value):
+			if self.schema.datatype=='int':
+				self.int_value = value
+			elif self.schema.datatype=='float':
+				self.float_value = value
+			elif self.schema.datatype=='bool':
+				self.bool_value = value
+			elif self.schema.datatype=='date':
+				self.date_value = value
+			elif self.schema.datatype=='datetime':
+				self.datetime_value = value
+			elif self.schema.datatype!='str':
+				raise qshot.SchemaError("Unknown datatype '%s'" % self.schema.datatype)
+			return unicode(value)
 
 	sqh.setup_one_to_many(PropertySchema, Property, one_attr='schema')
 	sqh.setup_one_to_many(Shot, Property)
-	sqh.setup_one_to_many(Asset, Property)
+	##sqh.setup_one_to_many(Asset, Property)
 
 
 # *****************************************************************************
@@ -2023,6 +2026,8 @@ _PROJECTABLE = [t for t in TABLES.values() if issubclass(t, _b.ProjectLink_mixin
 
 _HAS_THUMBNAIL = dict((t.__tablename__,t)
                       for t in TABLES.values() if issubclass(t, _b.Thumbnail_mixin))
+
+_HAS_CUSTOM_COLUMNS = ['Shot']
 # -----------------------------------------------------------------------------
 
 _dbconf = qshot.database_config
