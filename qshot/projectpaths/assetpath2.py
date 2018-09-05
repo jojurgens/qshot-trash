@@ -7,11 +7,12 @@ import qshot
 from qshot import Path, constants, ArgumentError
 import qshot.lib.helpers as h
 
-def _normpath(*tokens):
+def normpath(*tokens):
 	# todo: UNC paths
 	if not tokens:
 		return tokens
-	path = os.path.join(*tokens)
+	if isinstance(tokens, (list, tuple)):
+		path = os.path.join(*tokens)
 	path = os.path.normpath(path)
 	if path=='.':
 		path = ''
@@ -19,6 +20,42 @@ def _normpath(*tokens):
 	if path.endswith('/'):
 		path = path[:-1]
 	return path
+_normpath = normpath
+
+def relative_path(projectdir, path):
+	projectdir =  normpath(projectdir)
+	path = normpath(path)
+	if path.lower().startswith(projectdir.lower()):
+		path2 = path[len(projectdir)+1:]
+		return path2
+	return path
+
+def expand(projectdir, path):
+	projectdir =  normpath(projectdir)
+	path = normpath(path)
+	if projectdir.lower() not in path.lower():
+		path = normpath('%s/%s' % (projectdir, path))
+	else:
+		# use the same upper/lower case as projectdir value
+		path = '%s/%s' % (projectdir, path[len(projectdir)+1:])
+	return path
+
+if __name__=='__main__':
+	assert 'asset/balle/boll.mb' == relative_path('c:/myProject', 'asset/balle/boll.mb')
+	assert 'asset/balle/boll.mb' == relative_path('c:/myProject', 'c:/myProject/asset/balle/boll.mb')
+	assert 'asset/balle/boll.mb' == relative_path('c:\\myProject', 'c:/myProject/asset/balle/boll.mb')
+	assert 'asset/balle/boll.mb' == relative_path('c:\\myProject', 'C:/MYPROJECT/asset/balle/boll.mb')
+	assert 'asset/balle/boll.mb' == relative_path('c:\\myProject\\', 'C:/MYPROJECT\\asset/balle\\boll.mb')
+
+	assert 'c:/myProject/asset/balle/boll.mb' == expand('c:/myProject', 'asset/balle/boll.mb')
+	assert 'c:/myProject/asset/balle/boll.mb' == expand('c:/myProject', 'c:/myProject/asset/balle/boll.mb')
+	assert 'c:/myProject/asset/balle/boll.mb' == expand('c:\\myProject', 'c:/myProject/asset/balle/boll.mb')
+	assert 'c:/myProject/asset/balle/boll.mb' == expand('c:\\myProject', 'C:/MYPROJECT/asset/balle/boll.mb')
+	assert 'c:/myProject/asset/balle/boll.mb' == expand('c:\\myProject\\', 'C:/MYPROJECT\\asset/balle\\boll.mb')
+	assert 'c:/mYpRoJeCt/asset/balle/boll.mb' == expand('c:\\mYpRoJeCt\\', 'C:/MYPROJECT\\asset/balle\\boll.mb')
+
+
+
 
 def _resolve(asset):
 	import time
@@ -65,7 +102,7 @@ def ap2_assetdir_from_entity(asset, step='', default_devfile=False, default_pubf
 	##	qshot.PRINT((u'    Resolved db in %s sec: %s, %s/%i'
 	##                 % (round(time.time()-tm, 3), project['code'], asset['code'], asset['id'])))
 
-	projectdir = _normpath(asset['project']['path_root'] or '').replace('\\','/')
+	projectdir = normpath(asset['project']['path_root'] or '').replace('\\','/')
 	asset_root = (asset.get('path_root') or '').replace('\\','/')
 
 	ARGS = {'projectdir':projectdir,
@@ -77,7 +114,7 @@ def ap2_assetdir_from_entity(asset, step='', default_devfile=False, default_pubf
 		# If `path_root` is set on asset, check if it is a relative path
 		# and join it with project root if it is
 		if projectdir and projectdir not in asset_root:
-			asset_root = _normpath(projectdir, asset_root)
+			asset_root = normpath(projectdir, asset_root)
 	else:
 		if not projectdir:
 			raise ResolvePathError('need projectdir')
@@ -103,7 +140,7 @@ assetpath_from_entity = ap2_assetdir_from_entity
 
 def ap2_default_folders(parent_dir, step, assetname,
                         safe=True, default_create=True):
-	parent_dir = _normpath(parent_dir)
+	parent_dir = normpath(parent_dir)
 	if not parent_dir.endswith('/'+step):
 		asset_root = parent_dir
 		parent_dir = parent_dir+'/'+step
@@ -138,7 +175,7 @@ def ap2_default_folders(parent_dir, step, assetname,
 
 def ap2_default_files(parent_dir, step, assetname,
                       safe=True, default_create=True):
-	parent_dir = _normpath(parent_dir)
+	parent_dir = normpath(parent_dir)
 	if not parent_dir.endswith('/'+step):
 		parent_dir = parent_dir+'/'+step
 	if safe:
@@ -153,6 +190,23 @@ def ap2_default_files(parent_dir, step, assetname,
 		return sorted(paths)
 
 
+def ap2_default_files2(asset, step): # , safe=True
+	# Yet another attempt - trying to figure out whats the best interface for this
+	parent_dir = ap2_assetdir_from_entity(asset, step)
+	##if safe:
+	##	assetname = h.str_safe(assetname)
+	if step in ('design', 'texture', 'sculpt'):
+		paths = {'dev': [], 'publish': {}}
+	else:
+		paths = {}
+		format_args = {'ass': asset['code'],
+		               'step': step,
+		               'sep': constants.STEP_SEPARATOR}
+		paths['dev']     = [Path(parent_dir, 'dev/{ass}{sep}{step}.ma'.format(**format_args))]
+		paths['publish'] = [Path(parent_dir, '{ass}{sep}{step}.mb'.format(**format_args))]
+	return paths
+
+
 if __name__=='__main__':
 	PROJECT = {'code': 'MyMovie', 'path_root': 'X:/MyMovie'}
 	ASSET = {'code': 'bunny', 'type': 'Char'}
@@ -161,3 +215,29 @@ if __name__=='__main__':
 	print 'model       ', assetpath_from_entity(ID, 'model')
 	print 'model mb    ', assetpath_from_entity(ID, 'model', default_pubfile=True)
 	print 'model/dev/ma', assetpath_from_entity(ID, 'model', default_devfile=True)
+
+
+# QSHOT 2:
+# contextMenu:
+"""
+main.py,  line 1077
+  main(*sys.argv)
+main.py,  line 1058, in main
+  **kwargs)
+window.py,  line 79, in launch
+  return launch(self, *args, **kwargs)
+launch.py,  line 153, in launch
+  sys.exit(app.exec_())
+view.py,  line 1243, in contextMenu
+  menu.exec_(globalPosition)
+asset_menu.py,  line 21, in _openDirCommand
+  self.signal_command.emit('open_dir_2018', {})
+entity_page.py,  line 391, in <lambda>
+  self.CONTROLLER.signal_command.connect(lambda *x: self._command_delegator(*x))
+entity_page.py,  line 1223, in _command_delegator
+  self.APP.open_dir(entities, page=self, **args)
+application.py,  line 173, in open_dir
+  selected_task_step=args.get('selected_task_step'))
+asset_actions.py,  line 43, in open_asset_folders
+  paths = _get_asset_paths(entities, selected_task_step)
+"""
