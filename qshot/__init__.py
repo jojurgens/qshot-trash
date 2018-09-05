@@ -498,8 +498,20 @@ class _Constants:
 	THUMBNAIL_SCREENGRAB = 'thumbnail_screengrab'
 	PASTE_IMAGE= 'pasteImage'
 
+	api_customcolumn = 'CUSTOM CUNT'
+	api_changedvalue = 'CHANGED CUNT'
+
+	#api_changed    = 'changed-x'
+	#api_unchanged  = 'unchanged-x'
+	#api_entity_type= 'entity_type-x'
+	#api_changed2   = 'changed'
+	#api_unchanged2 = 'unchanged'
+	#api_old_value  = 'old_value'
+	#api_new_value  = 'new_value'
+
 	class qload:
 		pf_step = 'step'
+	properties = 'properties'
 C = constants = _Constants()
 
 NOCOMMIT = False

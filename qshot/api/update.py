@@ -25,6 +25,7 @@ class c(qshot._Constants):
 	UNCHANGED2 = 'unchanged'
 	OLD_VALUE  = 'old_value'
 	NEW_VALUE  = 'new_value'
+from qshot import constants as qc
 
 
 def batch_update(entity_type,
@@ -92,11 +93,11 @@ def batch_update(entity_type,
 	if batch_update_activity:
 		activity = batch_update_activity # hack hack hack
 
-	if result[c.CHANGED] and activity:
+	if result[qc.api_changedvalue] and activity:
 		##import activity as api_activity
 		activity = activity.copy()
 		activity.setdefault('data',{})
-		activity['data']['changes'] = sorted(result[c.CHANGED].values(),
+		activity['data']['changes'] = sorted(result[qc.api_changedvalue].values(),
 		                                     key=lambda x: (x[c.ENTITY_TYPE], x['code']))
 		##activity_record = api_activity.create(activity, commit=False)
 		if not activity.get('name') and not activity.get('code'):
@@ -195,7 +196,7 @@ def batch_update2(changes,
 		                              events=events, callback=callback,
 		                              commit_for_real=commit_for_real,
 		                              batch_update_activity=batch_update_activity)
-		result[c.CHANGED2].extend(enttype_result[c.CHANGED])
+		result[c.CHANGED2].extend(enttype_result[qc.api_changedvalue])
 		result[c.UNCHANGED2].extend(enttype_result[c.UNCHANGED])
 	return result
 
@@ -254,7 +255,7 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 	entities_by_id = dict((x.id,x) for x in entities)
 
 	result = {
-	    c.CHANGED: {},
+	    qc.api_changedvalue: {},
 	    c.UNCHANGED: {},
 	    c.ENTITY_TYPE: kwargs['entity_type'],
 	    'events_logged': kwargs['events']}
@@ -291,8 +292,8 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 				entry['columns'][colname] = value
 			else:
 # DO IT!!!
-				_set_record_value(record, colname, value)
-				entry = result[c.CHANGED].setdefault(record.id, entry)
+				setvalue_result = _set_record_value(record, colname, value)
+				entry = result[qc.api_changedvalue].setdefault(record.id, entry)
 
 				if colname in entry['columns']:
 					##if colname=='code':
@@ -317,7 +318,7 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 
 	# For convenience, result['changed/unchanged'] are dicts keyed by entity id
 	# inside this function, but we want to return them as lists
-	result[c.CHANGED] = sorted(result[c.CHANGED].values(), key=lambda x: x.pop('boohoo'))
+	result[qc.api_changedvalue] = sorted(result[qc.api_changedvalue].values(), key=lambda x: x.pop('boohoo'))
 	result[c.UNCHANGED] = sorted(result[c.UNCHANGED].values(), key=lambda x: x.pop('boohoo'))
 	return result
 

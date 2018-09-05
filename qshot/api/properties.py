@@ -162,7 +162,7 @@ def set_data(entity, schema, value, commit=COMMIT):
 	##if not schema:
 	##	raise ColumnSchemaError('Found no schema for column %s' % code)
 	# Look for existing property on entity and use that - or create new one
-	propts = [x for x in entity.properties if x.code==schema.code]
+	propts = [x for x in entity[qshot.C.properties] if x.code==schema.code]
 	if len(propts) > 1:
 		# Oh darn, something's not working
 		raise qshot.FindOneError("Found more than one Property named '%s' on entity '%s'"
