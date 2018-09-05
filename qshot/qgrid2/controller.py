@@ -229,16 +229,16 @@ class Controller(QtCore.QObject):
 			'GridContextMenuX_module': self._classes.get('GridContextMenuX_module',_qgrid_menus) # temp hack
 		})
 		self._initColumns(columnConfig)
-
-		if data:
-			raise qshot.ArgumentError('data passed to controller')
 		self.DATA = None #self._setupData(data)
 		self.MODEL = self._setupModel()
 
 		if not lazy:
-			self.build(columnConfig, data)
+			self.build()
 
-	def build(self, columnConfig, data):
+			if data:
+				self.load(data)
+
+	def build(self):
 		self._log.debug('%s - Build' % self._logName)
 		tm = time.time()
 
