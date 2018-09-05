@@ -92,7 +92,7 @@ class QLaunch(_base):
 
 		self.config = cnf.PROGRAMS
 
-		settings = QtCore.QSettings('qscripts', 'qtray')
+		settings = QtCore.QSettings('qscripts', 'qtray-2.7.2')
 		self.versions = {
 		    'houdini':  settings.value('houdini',
 		                              {'batfile': cnf.DEFAULT_HOUDINI_BAT,
@@ -360,7 +360,7 @@ class QLaunch(_base):
 			self.hide()
 
 	def _launch_qshot(self, *x):
-		LOG.info(what)
+		LOG.info('qshot')
 		version = self.versions['qshot']
 		if version == 'Qshot Debug':
 			startfile(self.config['qshot'][version][1], write_bat=True)
