@@ -1,4 +1,5 @@
 
+from qshot import ROOT_PACKAGE
 from qshot.qt import QtCore, QtGui
 def tr(x, text, *xxx):
 	return text
@@ -12,6 +13,10 @@ utf = unicode
 _fromUtf8 = unicode
 
 class Ui_MainWindow(object):
+
+	def __getitem__(self, key):
+		return self.__dict__[key]
+
 	def setupUi(self, MainWindow):
 		MainWindow.setObjectName(_fromUtf8("MainWindow"))
 
@@ -25,8 +30,8 @@ class Ui_MainWindow(object):
 		self.centralwidget.setObjectName(_fromUtf8("centralwidget"))
 
 		self.verticalLayout = QtGui.QVBoxLayout(self.centralwidget)
-		self.verticalLayout.setSpacing(0)
 		self.verticalLayout.setMargin(0)
+		self.verticalLayout.setSpacing(0)
 		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
 
 		self.widget = QtGui.QWidget(self.centralwidget)
@@ -35,8 +40,8 @@ class Ui_MainWindow(object):
 		self.widget.setObjectName(_fromUtf8("widget"))
 
 		self.verticalLayout_3 = QtGui.QVBoxLayout(self.widget)
-		self.verticalLayout_3.setSpacing(0)
 		self.verticalLayout_3.setMargin(0)
+		self.verticalLayout_3.setSpacing(0)
 		self.verticalLayout_3.setObjectName(_fromUtf8("verticalLayout_3"))
 
 		self.top_navBar_scrollArea = QtGui.QScrollArea(self.widget)
@@ -56,8 +61,8 @@ class Ui_MainWindow(object):
 		self.top_navBar_scrollAreaWidgetContents.setObjectName(_fromUtf8("top_navBar_scrollAreaWidgetContents"))
 
 		self.horizontalLayout_6 = QtGui.QHBoxLayout(self.top_navBar_scrollAreaWidgetContents)
-		self.horizontalLayout_6.setSpacing(0)
 		self.horizontalLayout_6.setContentsMargins(10, 0, 0, 0)
+		self.horizontalLayout_6.setSpacing(0)
 		self.horizontalLayout_6.setObjectName(_fromUtf8("horizontalLayout_6"))
 
 		self.verticalLayout_4 = QtGui.QVBoxLayout()
@@ -94,8 +99,8 @@ class Ui_MainWindow(object):
 		self.menuWidget.setObjectName(_fromUtf8("menuWidget"))
 
 		self.horizontalLayout = QtGui.QHBoxLayout(self.menuWidget)
-		self.horizontalLayout.setSpacing(0)
 		self.horizontalLayout.setContentsMargins(5, 0, 0, 0)
+		self.horizontalLayout.setSpacing(0)
 		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
 
 		spacerItem2 = QtGui.QSpacerItem(1, 18, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Fixed)
@@ -103,8 +108,8 @@ class Ui_MainWindow(object):
 		self.verticalLayout_2.addWidget(self.menuWidget)
 
 		self.horizontalLayout_2 = QtGui.QHBoxLayout()
-		self.horizontalLayout_2.setSpacing(8)
 		self.horizontalLayout_2.setContentsMargins(10, 0, -1, 8)
+		self.horizontalLayout_2.setSpacing(8)
 		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
 
 		self.pageLink_Project = QtGui.QPushButton(self.top_navBar_scrollAreaWidgetContents)
@@ -1446,7 +1451,7 @@ class Ui_MainWindow(object):
 		self.window_minimizeButton.setText(_fromUtf8(""))
 
 		icon2 = QtGui.QIcon()
-		icon2.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/gui/windows7_minimize.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon2.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/gui/windows7_minimize.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.window_minimizeButton.setIcon(icon2)
 		self.window_minimizeButton.setIconSize(QtCore.QSize(29, 20))
 		self.window_minimizeButton.setFlat(True)
@@ -1460,7 +1465,7 @@ class Ui_MainWindow(object):
 		self.window_maximizeButton.setText(_fromUtf8(""))
 
 		icon3 = QtGui.QIcon()
-		icon3.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/gui/windows7_maximize.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon3.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/gui/windows7_maximize.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.window_maximizeButton.setIcon(icon3)
 		self.window_maximizeButton.setIconSize(QtCore.QSize(27, 20))
 		self.window_maximizeButton.setFlat(True)
@@ -1474,7 +1479,7 @@ class Ui_MainWindow(object):
 		self.window_closeButton.setText(_fromUtf8(""))
 
 		icon4 = QtGui.QIcon()
-		icon4.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/gui/windows7_close.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon4.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/gui/windows7_close.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.window_closeButton.setIcon(icon4)
 		self.window_closeButton.setIconSize(QtCore.QSize(49, 20))
 		self.window_closeButton.setFlat(True)
@@ -1516,7 +1521,7 @@ class Ui_MainWindow(object):
 "QPushButton:hover{color:orange;}"))
 
 		icon5 = QtGui.QIcon()
-		icon5.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/link24.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon5.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/icons/link24.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.linkButton_2.setIcon(icon5)
 		self.linkButton_2.setIconSize(QtCore.QSize(18, 18))
 		self.linkButton_2.setFlat(True)
@@ -1552,7 +1557,7 @@ class Ui_MainWindow(object):
 "QPushButton:hover{color:orange;}"))
 
 		icon7 = QtGui.QIcon()
-		icon7.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/actions/config_dark.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon7.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/icons/actions/config_dark.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.toolButton.setIcon(icon7)
 		self.toolButton.setIconSize(QtCore.QSize(18, 18))
 		self.toolButton.setFlat(True)
@@ -1584,7 +1589,7 @@ class Ui_MainWindow(object):
 		self.previousButton.setText(_fromUtf8(""))
 
 		icon8 = QtGui.QIcon()
-		icon8.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/arrow/chrome_left.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon8.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/icons/arrow/chrome_left.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.previousButton.setIcon(icon8)
 		self.previousButton.setFlat(True)
 		self.previousButton.setObjectName(_fromUtf8("previousButton"))
@@ -1597,7 +1602,7 @@ class Ui_MainWindow(object):
 		self.nextButton.setText(_fromUtf8(""))
 
 		icon9 = QtGui.QIcon()
-		icon9.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/arrow/chrome_right.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon9.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/icons/arrow/chrome_right.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.nextButton.setIcon(icon9)
 		self.nextButton.setFlat(True)
 		self.nextButton.setObjectName(_fromUtf8("nextButton"))
@@ -1619,8 +1624,8 @@ class Ui_MainWindow(object):
 		self.subTopBar_widgetContents.setObjectName(_fromUtf8("subTopBar_widgetContents"))
 
 		self.horizontalLayout_9 = QtGui.QHBoxLayout(self.subTopBar_widgetContents)
-		self.horizontalLayout_9.setSpacing(11)
 		self.horizontalLayout_9.setContentsMargins(7, 0, 0, 0)
+		self.horizontalLayout_9.setSpacing(11)
 		self.horizontalLayout_9.setObjectName(_fromUtf8("horizontalLayout_9"))
 
 		self.pageLink_Overview = QtGui.QPushButton(self.subTopBar_widgetContents)
@@ -2018,7 +2023,7 @@ class Ui_MainWindow(object):
 		self.button_open_projectdir.setText(_fromUtf8(""))
 
 		icon10 = QtGui.QIcon()
-		icon10.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon10.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.button_open_projectdir.setIcon(icon10)
 		self.button_open_projectdir.setFlat(True)
 		self.button_open_projectdir.setObjectName(_fromUtf8("button_open_projectdir"))
@@ -2035,7 +2040,7 @@ class Ui_MainWindow(object):
 		self.linkButton.setText(_fromUtf8(""))
 
 		icon11 = QtGui.QIcon()
-		icon11.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/link.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon11.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/icons/link.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.linkButton.setIcon(icon11)
 		self.linkButton.setObjectName(_fromUtf8("linkButton"))
 		self.horizontalLayout_4.addWidget(self.linkButton)
@@ -2048,7 +2053,6 @@ class Ui_MainWindow(object):
 		self.restartWarningWidget.setObjectName(_fromUtf8("restartWarningWidget"))
 
 		self.horizontalLayout_11 = QtGui.QHBoxLayout(self.restartWarningWidget)
-		self.horizontalLayout_11.setMargin(0)
 		self.horizontalLayout_11.setObjectName(_fromUtf8("horizontalLayout_11"))
 
 		spacerItem10 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
@@ -2064,7 +2068,7 @@ class Ui_MainWindow(object):
 		self.restartButton_2.setStyleSheet(_fromUtf8("color:black"))
 
 		icon12 = QtGui.QIcon()
-		icon12.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/actions/undo_grey_16.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon12.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/icons/actions/undo_grey_16.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.restartButton_2.setIcon(icon12)
 		self.restartButton_2.setFlat(True)
 		self.restartButton_2.setObjectName(_fromUtf8("restartButton_2"))
@@ -2089,8 +2093,8 @@ class Ui_MainWindow(object):
 		self.verticalLayout.addWidget(self.url_frame)
 
 		self.horizontalLayout_10 = QtGui.QHBoxLayout()
-		self.horizontalLayout_10.setSpacing(6)
 		self.horizontalLayout_10.setContentsMargins(6, 2, 6, -1)
+		self.horizontalLayout_10.setSpacing(6)
 		self.horizontalLayout_10.setObjectName(_fromUtf8("horizontalLayout_10"))
 
 		self.url = QtGui.QLineEdit(self.centralwidget)
@@ -2182,9 +2186,6 @@ class Ui_MainWindow(object):
 
 		self.menuCreate = QtGui.QMenu(self.menuBar)
 		self.menuCreate.setObjectName(_fromUtf8("menuCreate"))
-
-		self.menuBookmarks = QtGui.QMenu(self.menuBar)
-		self.menuBookmarks.setObjectName(_fromUtf8("menuBookmarks"))
 		MainWindow.setMenuBar(self.menuBar)
 
 		self.actionPlay_All = QtGui.QAction(MainWindow)
@@ -2317,6 +2318,7 @@ class Ui_MainWindow(object):
 		self.actionHealthCheck.setObjectName(_fromUtf8("actionHealthCheck"))
 
 		self.actionCreateProject1 = QtGui.QAction(MainWindow)
+		self.actionCreateProject1.setEnabled(False)
 		self.actionCreateProject1.setObjectName(_fromUtf8("actionCreateProject1"))
 
 		self.actionCreateAsset1 = QtGui.QAction(MainWindow)
@@ -2329,9 +2331,11 @@ class Ui_MainWindow(object):
 		self.actionCreateShot1.setObjectName(_fromUtf8("actionCreateShot1"))
 
 		self.actionCreateNote = QtGui.QAction(MainWindow)
+		self.actionCreateNote.setEnabled(False)
 		self.actionCreateNote.setObjectName(_fromUtf8("actionCreateNote"))
 
 		self.actionCreateTask = QtGui.QAction(MainWindow)
+		self.actionCreateTask.setEnabled(False)
 		self.actionCreateTask.setObjectName(_fromUtf8("actionCreateTask"))
 
 		self.actionCopy_Link = QtGui.QAction(MainWindow)
@@ -2372,20 +2376,13 @@ class Ui_MainWindow(object):
 
 		self.actionCreateUser = QtGui.QAction(MainWindow)
 		self.actionCreateUser.setObjectName(_fromUtf8("actionCreateUser"))
-		self.menuCreate.addAction(self.actionCreateProject)
 		self.menuCreate.addAction(self.actionCreateUser)
 		self.menuCreate.addAction(self.actionCreateAsset)
-		self.menuCreate.addAction(self.actionCreateSequence)
 		self.menuCreate.addAction(self.actionCreateShot)
-		self.menuCreate.addAction(self.actionCreateNote)
-		self.menuCreate.addAction(self.actionCreateTask)
-		self.menuBookmarks.addAction(self.actionElias_Shots)
-		self.menuBookmarks.addAction(self.actionSolan_SHots)
 		self.menuBar.addAction(self.menuCreate.menuAction())
-		self.menuBar.addAction(self.menuBookmarks.menuAction())
 
 		self.retranslateUi(MainWindow)
-		#QtCore.QObject.connect(self.window_closeButton, QtCore.SIGNAL(_fromUtf8("clicked()")), MainWindow.close)
+		QtCore.QObject.connect(self.window_closeButton, QtCore.SIGNAL(_fromUtf8("clicked()")), MainWindow.close)
 		QtCore.QMetaObject.connectSlotsByName(MainWindow)
 
 	def retranslateUi(self, MainWindow):
@@ -2442,7 +2439,6 @@ class Ui_MainWindow(object):
 		self.pushButton_4.setText(_translate("MainWindow", "Paste Link", None))
 		self.pushButton_5.setText(_translate("MainWindow", "Favorites", None))
 		self.menuCreate.setTitle(_translate("MainWindow", "Create", None))
-		self.menuBookmarks.setTitle(_translate("MainWindow", "Bookmarks", None))
 		self.actionPlay_All.setText(_translate("MainWindow", "Play All", None))
 		self.actionPlay_Selected.setText(_translate("MainWindow", "Play Selected", None))
 		self.actionPlay_Versions.setText(_translate("MainWindow", "Play Versions", None))

@@ -18,6 +18,12 @@ from loggers2 import register_logger
 ##	LOGGING = _qshot_bootstrap.LOGGING #or 'qshot-dev' in __file__
 ##else:
 ##	LOGGING = _qshot_bootstrap.LOGGING #or 'qshot-dev' in __file__
+""" 2.7.2
+LOGGING = qshot.LOG_TO_FILE or os.getenv('QSHOT_LOGGING','') == '1' or 'logging' in sys.argv
+           or os.getenv('QSHOT_LOGGING','')=='1'
+           or os.getenv('QTRAY_LOGGING','')=='1'
+           or 'logging' in sys.argv)
+"""
 LOGGING = False
 
 LOCALS = False

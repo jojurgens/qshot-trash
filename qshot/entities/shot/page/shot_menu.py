@@ -268,9 +268,9 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 				   enabled = enable and Path(path).exists())
 
 		editorialMenu = QuicktimeMenu(self, self.projectpaths,
-		                          showFolders=True, showMovies=False)
+		                              showFolders=True, showMovies=False)
 		editorialMenu.setTitle('Editorial')
-		editorialMenu.setIcon(qicons2.filetypes.mov.getQIcon())
+		editorialMenu.setIcon(qicons2.qshot.cut.getQIcon())
 		self.addAction(editorialMenu.menuAction())
 
 		if CONFIG.debug['show_menu_labels']:
@@ -280,13 +280,17 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 		self.setup_folder_actions()
 		super(FolderMenu, self).showEvent(event)
 
-	def selectedEntities(self):
-		return self.parent().selectedEntities()
-
 	def _debug_info(self):
 		return {
 		    '-parent': self.parent(),
 		    '-entities': self.selectedEntities()}
+
+	def selectedEntities(self):
+		parent = self.parent()
+		if hasattr(parent, 'toolbarParentPage'):
+			return parent.toolbarParentPage.selectedEntities()
+		else:
+			return self.parent().selectedEntities()
 
 
 
@@ -305,16 +309,17 @@ class QuicktimeMenu(QtGui.QMenu):
 			showMovies = self.showMovies
 		[self.removeAction(ac) for ac in self.actions()]
 		getpath = self.projectpaths.get
-		stop_motion = slected[0]['project']['technique']=='Stop Motion'
+
 		actions = [
 	        ('Movie Folder',  'editdir',   getpath('movie_shot', step='block').parent.parent),
 	        ]
-		if slected[0]['projectname']=='elias':
+
+		if slected and slected[0]['projectname']=='elias':
 			# dbconfig
 			actions.append(['Animatic Folder',  'animaticdir',
 				            Path('N:/elias/editorial/qshot_import/%s_animatic1_v001' % slected[0]['seqname'])])
 
-		if stop_motion:
+		if slected and slected[0]['project']['technique']=='Stop Motion':
 			actions.extend([
 			    ('','',''),
 			    ('Shot Denoise movie ',  'movie_shot_denoise',      getpath('movie_shot', step='denoise')),
@@ -326,7 +331,7 @@ class QuicktimeMenu(QtGui.QMenu):
 			    ('Shot Comp movie folder',    'moviedir_shot_comp',      getpath('movie_shot', step='comp'))])
 		else:
 			if showMovies:
-				if slected[0]['projectname']=='sabeltann':
+				if slected and slected[0]['projectname']=='sabeltann':
 					# dbconfig
 					actions.append(['Seq Animatic Movie',  '',
 							        Path(('N:/sabeltann/editorial/qshot_import/'
@@ -341,7 +346,7 @@ class QuicktimeMenu(QtGui.QMenu):
 
 			if showFolders:
 				actions.append(('','',''))
-				if slected[0]['projectname']=='sabeltann':
+				if slected and slected[0]['projectname']=='sabeltann':
 					# dbconfig
 					actions.append(['Animatic Folder',  'animaticdir',
 							        Path('N:/sabeltann/editorial/qshot_import/animatic3.5/%s_animatic3.5_v001' % slected[0]['seqname'])])
@@ -362,14 +367,14 @@ class QuicktimeMenu(QtGui.QMenu):
 				if 'moviedir' in key:
 					action = makeAction(self, name,
 					                    lambda x, pth=path: pth.selectfile(),
-					                    icon = qicons.filetype_folder_open,
+					                    icon = qicons.folders.folder_mov,
 					                    enabled=path.exists())
 					action.setToolTip(path.parent.str)
 				else:
 					callback = os.startfile if key in ('editdir', 'animaticdir') else self.startfile
 					action = makeAction(self, name,
 					                    lambda x, pth=path, cb=callback: cb(pth),
-					                    icon = (qicons.filetype_folder_open
+					                    icon = (qicons.folders.folder_mov
 					                            if key in ('editdir','animaticdir')\
 					                            else qicons2.filetypes.mov),
 					                    enabled=path.exists())
@@ -417,10 +422,11 @@ class FolderButtonMenu(FolderMenu):
 		self.setup_folder_actions(slected, shotSelected)
 
 		self.addSeparator()
-		self.quickTimeMenu.projectpaths = self.projectpaths
-		self.quickTimeMenu.setupActions(slected)
-		for ac in self.quickTimeMenu.actions():
-			self.addAction(ac)
+##		self.quickTimeMenu.projectpaths = self.projectpaths
+##		self.quickTimeMenu.setupActions(slected)
+##		for ac in self.quickTimeMenu.actions():
+			#shotOpenAction = self.folderMenu._open_shotfolder_action()
+##			self.addAction(ac)
 
 	def _debug_info(self):
 		selected = self.app18.page().selectedEntities()

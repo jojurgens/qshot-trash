@@ -178,7 +178,7 @@ STEP_STATUS_CONFIG = _(
             status = _STATUS_DEFAULT,
             # The following is used to set the weight on each step, so that
             # they're sorted chronologically:
-            steps = _(
+            steps = _( # fixme 2.7.2 - assfx mockup
                 Asset    = conf2017.STEP2017.keys(),
 
                 Sequence = ('animatic', 'animatic1', 'animatic2', 'animatic3', 'editorial',

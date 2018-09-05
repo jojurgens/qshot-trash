@@ -10,6 +10,12 @@
     <height>553</height>
    </rect>
   </property>
+  <property name="maximumSize">
+   <size>
+    <width>272</width>
+    <height>16777215</height>
+   </size>
+  </property>
   <property name="palette">
    <palette>
     <active>
@@ -1270,7 +1276,7 @@ QPushButton::pressed {
              </property>
              <property name="icon">
               <iconset>
-               <normaloff>../../../../icons/logos/maya_beta.png</normaloff>../../../../icons/logos/maya_beta.png</iconset>
+               <normaloff>../../../../icons/logos/maya.png</normaloff>../../../../icons/logos/maya.png</iconset>
              </property>
              <property name="iconSize">
               <size>
@@ -1373,7 +1379,7 @@ QPushButton::pressed {
              </property>
              <property name="icon">
               <iconset>
-               <normaloff>../../../../icons/logos/maya.png</normaloff>../../../../icons/logos/maya.png</iconset>
+               <normaloff>../../../../icons/logos/maya_grey.png</normaloff>../../../../icons/logos/maya_grey.png</iconset>
              </property>
              <property name="iconSize">
               <size>
@@ -1396,13 +1402,13 @@ QPushButton::pressed {
              </property>
              <property name="styleSheet">
               <string notr="true">QPushButton{
-    color:white;
+    color:grey;
  }QPushButton::pressed {
     border: 1px transparent;
  }</string>
              </property>
              <property name="text">
-              <string>Maya</string>
+              <string>Maya Old</string>
              </property>
              <property name="flat">
               <bool>true</bool>

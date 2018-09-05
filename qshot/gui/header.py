@@ -25,7 +25,7 @@ import qshot.ui.qshot_header2_ui as qshot_ui # use qshot_header_ui for no menuBa
 import _gui_deprecated
 from qshot.loggers2 import getLogger, getLogName
 LOG = getLogger(getLogName(__file__))
-
+SHOW_MENUBAR = False
 
 extra_debug_buttons = qshot.USERNAME == 'jo'
 _OPTIONS = {

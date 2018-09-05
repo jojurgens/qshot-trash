@@ -79,6 +79,63 @@ def cleanup_project_paths():
 					pr['path_'+key+'_exists'] = False
 	m.Project.commit()
 
+
+def cleanup_assetpaths(projectname, assets=None, commit=True, events=True):
+	import qshot.projectpaths.assetpath as asspath1
+	import qshot.projectpaths.assetpath2 as asp
+	reltv = asp.relative_path
+
+	QGRID_ENTITY_CURRENTVALUE = qshot.QGRID_ENTITY
+	qshot.QGRID_ENTITY = True # fuckhack, so this works in gui
+	qshot.sql.events.NO_EVENTS2 = not events
+	##if assets:
+	##	assets = api.resolve_entities2(assets)
+	##else:
+	assets = api.find('Asset', projectname=projectname)
+	ass_by_code = assets.to_dict2()
+	MISS = []
+	PATHS = []
+	#prinxt '\n'.join([a.path_root for a in assets if a.path_root])
+
+	for ass in assets:
+		isinstance(ass, api.AssetEntity)
+		projectdir = ass.project.path_root
+		assname = ass.code
+		if assname.endswith('_props'):
+			continue # knutsen hack, maybe used on some other movies as well
+##
+		default_root = asp.ap2_assetdir_from_entity(ass)
+		default_root_relative = reltv(projectdir, default_root)
+		default_files = asp.ap2_default_files2(ass, 'rig')
+
+		meta = ass.path_meta
+
+		# fuck this - just reset everything
+		if ass.path_root in ('', None, default_root, default_root_relative):
+			ass.setattr('path_root', '')
+			meta.update({'root_exists': default_root.exists(),
+				         'root_default': True})
+		else:
+			print 'root not default', ass, ass.path_root, default_root
+			meta.update({'root_exists': Path(ass.path_root).exists(),
+				         'root_default': False})
+
+		default_rigfile = default_files['publish'][0]
+		default_rigfile_relative = reltv(projectdir, default_files['publish'][0])
+
+		if ass.path_ref in ('', None, default_rigfile, default_rigfile_relative, default_rigfile.name):
+			ass.setattr('path_ref', '')
+			meta.update({'ref_exists': default_rigfile.exists(),
+				         'ref_default': True})
+		else:
+			print 'ref not default', ass, ass.path_ref, default_rigfile
+			meta.update({'ref_exists': Path(ass.path_root).exists(),
+				         'ref_default': False})
+		ass.setattr('_path_meta', str(meta))
+	updates = ass._UPDATES.copy()
+	ass.commit()
+	return updates
+
 ##def set_shot_thumbnail(projectname, **kwargs):
 ##	def equals(a,b):
 ##		if a in (None,'',{}) and b in (None,'',{}):
@@ -103,4 +160,5 @@ def cleanup_project_paths():
 
 
 if __name__=='__main__':
-	cleanup_project_paths()
+	#cleanup_project_paths()
+	cleanup_assetpaths('qshot_test_project')

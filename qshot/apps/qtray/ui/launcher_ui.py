@@ -19,6 +19,7 @@ class Ui_MainWindow(object):
 
 	def setupUi(self, MainWindow):
 		MainWindow.setObjectName(_fromUtf8("MainWindow"))
+		MainWindow.setMaximumSize(QtCore.QSize(272, 16777215))
 
 		palette = QtGui.QPalette()
 
@@ -204,7 +205,7 @@ class Ui_MainWindow(object):
 		MainWindow.setPalette(palette)
 
 		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/icons/qvisten/qvistenGreen.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon.addPixmap(QtGui.QPixmap(_fromUtf8(ROOT_PACKAGE+"/icons/icons/qvisten/qvistenGreen.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		MainWindow.setWindowIcon(icon)
 
 		self.centralwidget = QtGui.QWidget(MainWindow)
@@ -230,7 +231,7 @@ class Ui_MainWindow(object):
 		self.logoButton.setText(_fromUtf8(""))
 
 		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/icons/qvisten/cow_big.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon1.addPixmap(QtGui.QPixmap(_fromUtf8(ROOT_PACKAGE+"/icons/icons/qvisten/cow_big.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.logoButton.setIcon(icon1)
 		self.logoButton.setIconSize(QtCore.QSize(92, 92))
 		self.logoButton.setFlat(True)
@@ -267,7 +268,7 @@ class Ui_MainWindow(object):
 		self.b_tearoff.setText(_fromUtf8(""))
 
 		icon2 = QtGui.QIcon()
-		icon2.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/gui/open_in_new_window.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon2.addPixmap(QtGui.QPixmap(_fromUtf8(ROOT_PACKAGE+"/icons/gui/open_in_new_window.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_tearoff.setIcon(icon2)
 		self.b_tearoff.setIconSize(QtCore.QSize(20, 20))
 		self.b_tearoff.setFlat(True)
@@ -287,7 +288,7 @@ class Ui_MainWindow(object):
 		self.b_close.setText(_fromUtf8(""))
 
 		icon3 = QtGui.QIcon()
-		icon3.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/gui/circle_close.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon3.addPixmap(QtGui.QPixmap(_fromUtf8(ROOT_PACKAGE+"/icons/gui/circle_close.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_close.setIcon(icon3)
 		self.b_close.setIconSize(QtCore.QSize(20, 20))
 		self.b_close.setFlat(True)
@@ -336,7 +337,7 @@ class Ui_MainWindow(object):
 		self.b_qshot.setText(_fromUtf8(""))
 
 		icon4 = QtGui.QIcon()
-		icon4.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/launcher/film_clapper_black.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon4.addPixmap(QtGui.QPixmap(_fromUtf8(ROOT_PACKAGE+"/icons/launcher/film_clapper_black.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_qshot.setIcon(icon4)
 		self.b_qshot.setIconSize(QtCore.QSize(64, 64))
 		self.b_qshot.setFlat(True)
@@ -386,7 +387,7 @@ class Ui_MainWindow(object):
 		self.b_status.setText(_fromUtf8(""))
 
 		icon5 = QtGui.QIcon()
-		icon5.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/launcher/bar-chart-5-xxl.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon5.addPixmap(QtGui.QPixmap(_fromUtf8(ROOT_PACKAGE+"/icons/launcher/bar-chart-5-xxl.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_status.setIcon(icon5)
 		self.b_status.setIconSize(QtCore.QSize(64, 64))
 		self.b_status.setFlat(True)
@@ -437,7 +438,7 @@ class Ui_MainWindow(object):
 		self.b_create_project.setText(_fromUtf8(""))
 
 		icon6 = QtGui.QIcon()
-		icon6.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/launcher/tools.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon6.addPixmap(QtGui.QPixmap(_fromUtf8(ROOT_PACKAGE+"/icons/launcher/tools.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_create_project.setIcon(icon6)
 		self.b_create_project.setIconSize(QtCore.QSize(64, 64))
 		self.b_create_project.setFlat(True)
@@ -486,7 +487,7 @@ class Ui_MainWindow(object):
 		self.b_qwiki.setText(_fromUtf8(""))
 
 		icon7 = QtGui.QIcon()
-		icon7.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/launcher/help-bubble.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon7.addPixmap(QtGui.QPixmap(_fromUtf8(ROOT_PACKAGE+"/icons/launcher/help-bubble.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_qwiki.setIcon(icon7)
 		self.b_qwiki.setIconSize(QtCore.QSize(64, 64))
 		self.b_qwiki.setFlat(True)
@@ -525,7 +526,7 @@ class Ui_MainWindow(object):
 		self.b_moviedrop.setText(_fromUtf8(""))
 
 		icon8 = QtGui.QIcon()
-		icon8.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/launcher/QuickTime.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon8.addPixmap(QtGui.QPixmap(_fromUtf8(ROOT_PACKAGE+"/icons/launcher/QuickTime.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_moviedrop.setIcon(icon8)
 		self.b_moviedrop.setIconSize(QtCore.QSize(64, 64))
 		self.b_moviedrop.setFlat(True)
@@ -560,7 +561,7 @@ class Ui_MainWindow(object):
 		self.b_qsend.setText(_fromUtf8(""))
 
 		icon9 = QtGui.QIcon()
-		icon9.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/launcher/qsend.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon9.addPixmap(QtGui.QPixmap(_fromUtf8(ROOT_PACKAGE+"/icons/launcher/qsend.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_qsend.setIcon(icon9)
 		self.b_qsend.setIconSize(QtCore.QSize(68, 68))
 		self.b_qsend.setFlat(True)
@@ -610,7 +611,7 @@ class Ui_MainWindow(object):
 		self.b_mayabeta.setText(_fromUtf8(""))
 
 		icon10 = QtGui.QIcon()
-		icon10.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/logos/maya_beta.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon10.addPixmap(QtGui.QPixmap(_fromUtf8(ROOT_PACKAGE+"/icons/logos/maya.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_mayabeta.setIcon(icon10)
 		self.b_mayabeta.setIconSize(QtCore.QSize(64, 64))
 		self.b_mayabeta.setFlat(True)
@@ -659,7 +660,7 @@ class Ui_MainWindow(object):
 		self.b_maya.setText(_fromUtf8(""))
 
 		icon11 = QtGui.QIcon()
-		icon11.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/logos/maya.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon11.addPixmap(QtGui.QPixmap(_fromUtf8(ROOT_PACKAGE+"/icons/logos/maya_grey.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_maya.setIcon(icon11)
 		self.b_maya.setIconSize(QtCore.QSize(64, 64))
 		self.b_maya.setFlat(True)
@@ -669,7 +670,7 @@ class Ui_MainWindow(object):
 		self.l_maya = QtGui.QPushButton(self.widget_2)
 		self.l_maya.setMaximumSize(QtCore.QSize(65, 18))
 		self.l_maya.setStyleSheet(_fromUtf8("QPushButton{\n"
-"    color:white;\n"
+"    color:grey;\n"
 " }QPushButton::pressed {\n"
 "    border: 1px transparent;\n"
 " }"))
@@ -707,7 +708,7 @@ class Ui_MainWindow(object):
 		self.b_nuke.setText(_fromUtf8(""))
 
 		icon12 = QtGui.QIcon()
-		icon12.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/logos/nuke7.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon12.addPixmap(QtGui.QPixmap(_fromUtf8(ROOT_PACKAGE+"/icons/logos/nuke7.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_nuke.setIcon(icon12)
 		self.b_nuke.setIconSize(QtCore.QSize(64, 64))
 		self.b_nuke.setFlat(True)
@@ -759,7 +760,7 @@ class Ui_MainWindow(object):
 		self.b_rv.setText(_fromUtf8(""))
 
 		icon13 = QtGui.QIcon()
-		icon13.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/logos/rv-127x111.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon13.addPixmap(QtGui.QPixmap(_fromUtf8(ROOT_PACKAGE+"/icons/logos/rv-127x111.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_rv.setIcon(icon13)
 		self.b_rv.setIconSize(QtCore.QSize(64, 64))
 		self.b_rv.setFlat(True)
@@ -804,7 +805,7 @@ class Ui_MainWindow(object):
 		self.b_qube.setText(_fromUtf8(""))
 
 		icon14 = QtGui.QIcon()
-		icon14.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/logos/qube.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon14.addPixmap(QtGui.QPixmap(_fromUtf8(ROOT_PACKAGE+"/icons/logos/qube.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_qube.setIcon(icon14)
 		self.b_qube.setIconSize(QtCore.QSize(64, 64))
 		self.b_qube.setFlat(True)
@@ -852,7 +853,7 @@ class Ui_MainWindow(object):
 		self.b_qubelocker.setText(_fromUtf8(""))
 
 		icon15 = QtGui.QIcon()
-		icon15.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/logos/qubelocker.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon15.addPixmap(QtGui.QPixmap(_fromUtf8(ROOT_PACKAGE+"/icons/logos/qubelocker.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_qubelocker.setIcon(icon15)
 		self.b_qubelocker.setIconSize(QtCore.QSize(64, 64))
 		self.b_qubelocker.setFlat(True)
@@ -898,7 +899,7 @@ class Ui_MainWindow(object):
 		self.label_13.setText(_translate("MainWindow", "MovieDrop", None))
 		self.label_5.setText(_translate("MainWindow", "QSend", None))
 		self.l_mayabeta.setText(_translate("MainWindow", "Maya Beta", None))
-		self.l_maya.setText(_translate("MainWindow", "Maya", None))
+		self.l_maya.setText(_translate("MainWindow", "Maya Old", None))
 		self.l_nuke.setText(_translate("MainWindow", "Nuke", None))
 		self.l_rv.setText(_translate("MainWindow", "Rv", None))
 		self.l_qube.setText(_translate("MainWindow", "Qube", None))
