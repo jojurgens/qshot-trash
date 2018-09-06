@@ -674,7 +674,7 @@ def rename_shots(daddy, daddyWidget=None):
 
 
 
-def copyPasteAssets(widget, controller, what, refreshGui=True):
+def copyPasteAssets(widget, controller, what):
 	import qshot.gui.titsEditor as tits
 	mainWindow = widget.topLevelWidget()
 	page =  mainWindow.current_page()
@@ -744,12 +744,12 @@ def copyPasteAssets(widget, controller, what, refreshGui=True):
 
 		from qshot.sql.model import Asset
 		Asset.commit()
-
-		if refreshGui:
-			widget.reloadPanels()
+		widget.reloadPanels()
 
 	elif what=='clear_assets':
 		tits.clear(widget, [x['id'] for x in slected], refreshGui=True)
+		widget.reloadPanels()
+
 
 def clearShotData(widget, controller, what):
 	import qshot.api._base as api
