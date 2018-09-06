@@ -4,6 +4,7 @@ __all__ = ['Details', 'Form', 'prent2']
 import os
 import datetime as dt
 import warnings
+from  functools import partial
 
 from qshot.qt import QtCore, QtGui, Qt, QtWebKit
 import qshot.icons2 as qicons2
@@ -1131,16 +1132,21 @@ class Form(_FormBase):
 
 	def _connect_copyPasteButtons(self):
 		contr = self.DADDY.controller()
-		self.gui.prop_copy.clicked.connect(
-		    lambda *x: shat.copyPasteAssets(self.DADDY, contr, 'copy_assets'))
-		self.gui.prop_paste.clicked.connect(
-		    lambda *x: shat.copyPasteAssets(self.DADDY, contr, 'paste_prop'))
+		if hasattr(self.gui, 'puppet_copy'):
+			self.gui.puppet_copy.clicked.connect(
+				lambda *x: shat.copyPasteAssets(self.DADDY, contr, 'copy_assets'))
+			self.gui.puppet_paste.clicked.connect(
+				lambda *x: shat.copyPasteAssets(self.DADDY, contr, 'paste_char'))
 
-		self.gui.puppet_copy.clicked.connect(
-		    lambda *x: shat.copyPasteAssets(self.DADDY, contr, 'copy_assets'))
-		self.gui.puppet_paste.clicked.connect(
-		    lambda *x: shat.copyPasteAssets(self.DADDY, contr, 'paste_char'))
-
+		for typ in ('char','prop','set','other','vfx','vehicle','setdress'):
+			if hasattr(self.gui, typ+'_copy'):
+				copy, paste = getattr(self.gui, typ+'_copy'), getattr(self.gui, typ+'_paste')
+				copy.clicked.connect(
+				    lambda *x: shat.copyPasteAssets(self.DADDY, contr, 'copy_assets'))
+				paste.clicked.connect(
+				    partial(shat.copyPasteAssets, self.DADDY, contr, 'paste_'+typ))
+				if 'qshot-dev' in __file__:
+					copy.setToolTip(copy.toolTip()+'\ncopy_assets/paste_'+typ)
 
 	# obfuscate fails here
 	def _connect_editSignal_to_setDirty(self, DADDY):

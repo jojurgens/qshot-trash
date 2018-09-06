@@ -19,7 +19,7 @@ class Ui_Form(object):
 
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
-		Form.resize(1205, 851)
+		Form.resize(1205, 793)
 		Form.setStyleSheet(_fromUtf8(""))
 
 		self.horizontalLayout_8 = QtGui.QHBoxLayout(Form)
@@ -86,7 +86,7 @@ class Ui_Form(object):
 
 		icon1 = QtGui.QIcon()
 		icon1.addPixmap(QtGui.QPixmap(_fromUtf8(":/icons/help.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		icon1.addPixmap(QtGui.QPixmap(_fromUtf8("../../../icons/icons/kukmerke.png")), QtGui.QIcon.Normal, QtGui.QIcon.On)
+		icon1.addPixmap(QtGui.QPixmap(_fromUtf8(ROOT_PACKAGE+"/iconsicons/kukmerke.png")), QtGui.QIcon.Normal, QtGui.QIcon.On)
 		self.helpButton.setIcon(icon1)
 		self.helpButton.setCheckable(True)
 		self.helpButton.setFlat(True)
@@ -108,7 +108,7 @@ class Ui_Form(object):
 		self.TOP_SHITBANG.setObjectName(_fromUtf8("TOP_SHITBANG"))
 
 		self.filmStripAndWebView_scrollAreaWidgetContents = QtGui.QWidget()
-		self.filmStripAndWebView_scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 400, 97))
+		self.filmStripAndWebView_scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 400, 90))
 		self.filmStripAndWebView_scrollAreaWidgetContents.setStyleSheet(_fromUtf8(""))
 		self.filmStripAndWebView_scrollAreaWidgetContents.setObjectName(_fromUtf8("filmStripAndWebView_scrollAreaWidgetContents"))
 
@@ -563,7 +563,7 @@ class Ui_Form(object):
 		self.left_scrollArea.setObjectName(_fromUtf8("left_scrollArea"))
 
 		self.scrollAreaWidgetContents = QtGui.QWidget()
-		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 774, 762))
+		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 774, 704))
 		self.scrollAreaWidgetContents.setObjectName(_fromUtf8("scrollAreaWidgetContents"))
 
 		self.verticalLayout_12 = QtGui.QVBoxLayout(self.scrollAreaWidgetContents)
@@ -581,7 +581,7 @@ class Ui_Form(object):
 		self.verticalLayout_26.setObjectName(_fromUtf8("verticalLayout_26"))
 
 		self.frame_1_layers_anim_notes = QtGui.QFrame(self.widget)
-		self.frame_1_layers_anim_notes.setMinimumSize(QtCore.QSize(0, 350))
+		self.frame_1_layers_anim_notes.setMinimumSize(QtCore.QSize(0, 300))
 		self.frame_1_layers_anim_notes.setStyleSheet(_fromUtf8(""))
 		self.frame_1_layers_anim_notes.setFrameShape(QtGui.QFrame.NoFrame)
 		self.frame_1_layers_anim_notes.setFrameShadow(QtGui.QFrame.Plain)
@@ -893,6 +893,24 @@ class Ui_Form(object):
 		self.f_location.addItem(_fromUtf8(""))
 		self.f_location.setItemText(0, _fromUtf8(""))
 		self.horizontalLayout_26.addWidget(self.f_location)
+
+		self.set_copy = QtGui.QPushButton(self.box_sets_props)
+		self.set_copy.setMaximumSize(QtCore.QSize(14, 14))
+		self.set_copy.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.set_copy.setText(_fromUtf8(""))
+		self.set_copy.setIcon(icon2)
+		self.set_copy.setFlat(True)
+		self.set_copy.setObjectName(_fromUtf8("set_copy"))
+		self.horizontalLayout_26.addWidget(self.set_copy)
+
+		self.set_paste = QtGui.QPushButton(self.box_sets_props)
+		self.set_paste.setMaximumSize(QtCore.QSize(14, 14))
+		self.set_paste.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.set_paste.setText(_fromUtf8(""))
+		self.set_paste.setIcon(icon3)
+		self.set_paste.setFlat(True)
+		self.set_paste.setObjectName(_fromUtf8("set_paste"))
+		self.horizontalLayout_26.addWidget(self.set_paste)
 		self.verticalLayout_2.addLayout(self.horizontalLayout_26)
 
 		self.f_sets = TagEditor(self.box_sets_props)
@@ -924,6 +942,24 @@ class Ui_Form(object):
 
 		spacerItem9 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_9.addItem(spacerItem9)
+
+		self.other_copy = QtGui.QPushButton(self.box_sets_props)
+		self.other_copy.setMaximumSize(QtCore.QSize(14, 14))
+		self.other_copy.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.other_copy.setText(_fromUtf8(""))
+		self.other_copy.setIcon(icon2)
+		self.other_copy.setFlat(True)
+		self.other_copy.setObjectName(_fromUtf8("other_copy"))
+		self.horizontalLayout_9.addWidget(self.other_copy)
+
+		self.other_paste = QtGui.QPushButton(self.box_sets_props)
+		self.other_paste.setMaximumSize(QtCore.QSize(14, 14))
+		self.other_paste.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.other_paste.setText(_fromUtf8(""))
+		self.other_paste.setIcon(icon3)
+		self.other_paste.setFlat(True)
+		self.other_paste.setObjectName(_fromUtf8("other_paste"))
+		self.horizontalLayout_9.addWidget(self.other_paste)
 		self.verticalLayout_2.addLayout(self.horizontalLayout_9)
 
 		self.f_asset_other = TagEditor(self.box_sets_props)
@@ -1066,7 +1102,19 @@ class Ui_Form(object):
 "<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:8pt;\"><br /></span></p></body></html>", None))
 		self.label.setText(_translate("Form", "Sets/Props", None))
 		self.label_4.setText(_translate("Form", "Set", None))
+		self.set_copy.setToolTip(_translate("Form", "Copy ALL assets", None))
+		self.set_copy.setStatusTip(_translate("Form", "Copy ALL assets", None))
+		self.set_paste.setToolTip(_translate("Form", "Paste props", None))
+		self.set_paste.setStatusTip(_translate("Form", "Paste props", None))
+		self.label_10.setToolTip(_translate("Form", "Assign Vehicles, SetDress, Vfx etc to selected shot", None))
+		self.label_10.setStatusTip(_translate("Form", "Assign Vehicles, SetDress, Vfx etc to selected shot", None))
 		self.label_10.setText(_translate("Form", "Other", None))
+		self.other_copy.setToolTip(_translate("Form", "Copy ALL assets", None))
+		self.other_copy.setStatusTip(_translate("Form", "Copy ALL assets", None))
+		self.other_paste.setToolTip(_translate("Form", "Paste Vehicles, SetDress, Vfx, etc", None))
+		self.other_paste.setStatusTip(_translate("Form", "Paste Vehicles, SetDress, Vfx, etc", None))
+		self.f_asset_other.setToolTip(_translate("Form", "Assign Vehicles, SetDress, Vfx etc to selected shot", None))
+		self.f_asset_other.setStatusTip(_translate("Form", "Assign Vehicles, SetDress, Vfx etc to selected shot", None))
 		self.label_9.setText(_translate("Form", "Props", None))
 		self.prop_copy.setToolTip(_translate("Form", "Copy ALL assets", None))
 		self.prop_copy.setStatusTip(_translate("Form", "Copy ALL assets", None))

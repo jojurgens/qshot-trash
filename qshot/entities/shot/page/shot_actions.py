@@ -691,7 +691,7 @@ def copyPasteAssets(widget, controller, what, refreshGui=True):
 	pasteBuffer = pasteBuffer[projectname]['Shot']
 
 	if not pasteBuffer:
-		# Incompatibility wioth Copy Shot Data command
+		# Incompatibility with Copy Shot Data command
 		text = QtGui.QApplication.clipboard().text()
 		if text.startswith('PASTE SHOT:'):
 			import qshot.api._base as api
@@ -709,12 +709,15 @@ def copyPasteAssets(widget, controller, what, refreshGui=True):
 		for x in slected[0]['assets']:
 			assets.append({'code': x['code'], 'type': x['type'], 'id': x['id']})
 		pasteBuffer['assets'] = assets
-		##
 
 	elif what.startswith('paste'):
 		if what=='paste_assets':
 			paste_assets = dict((x['id'],x)
 		                        for x in pasteBuffer.get('assets'))
+		elif what=='paste_other':
+			paste_assets = dict((x['id'],x)
+		                        for x in pasteBuffer.get('assets')
+		                        if x['type'].lower() not in ('char','prop','set'))
 		else:
 			typ = what.split('_')[1]
 			paste_assets = dict((x['id'],x)
