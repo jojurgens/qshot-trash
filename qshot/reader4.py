@@ -118,7 +118,7 @@ def __find_2018_w_properties(entity_type, relatives=True, **kwargs):
 	if not relatives:
 		return entitylist
 
-	proptable = m.Property
+	proptable = m.CustomColumn
 	rel_columns = [proptable.code,
 	               proptable.id,
 	               proptable.schema_id,

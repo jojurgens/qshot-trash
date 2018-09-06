@@ -38,7 +38,7 @@ TM_IMPORT = round(time.time()-TM_IMPORT, 3)
 TM_QUERY  = 0
 
 class Page(qshot.gui.pages.entity_page.EntityPage):
-	page_type = 'PropertySchema'
+	page_type = 'ColumnSchema'
 	_log = _loggers.register_logger(_LOGNAME+'.ConfigPage')
 
 	_config_overrides = {
@@ -81,7 +81,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			self.pageGrid.insertGridRows([new.extract()])
 		elif what == 'delete_entry':
 			import qshot.api.retire as retire
-			retire.retire('PropertySchema', args['selected'])
+			retire.retire('ColumnSchema', args['selected'])
 			self.reloadGridFromPage('delete_entry')
 		else:
 			super(Page, self)._command_delegator(what, args)

@@ -112,7 +112,7 @@ if 1:
 			if not filters and not projectname:
 				raise qshot.FilterError('This would have been a biiiiig query. Try some filters!')
 
-			if entity_type=='PropertySchema' and projectname=='All':
+			if entity_type=='ColumnSchema' and projectname=='All':
 				# Silly hack to show all schemas
 				projectname = None
 

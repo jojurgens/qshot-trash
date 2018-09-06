@@ -511,7 +511,7 @@ class _Constants:
 
 	class qload:
 		pf_step = 'step'
-	properties = 'properties'
+	properties = 'customcolumns'
 C = constants = _Constants()
 
 NOCOMMIT = False

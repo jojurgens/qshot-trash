@@ -297,7 +297,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 ##		    and self._pageType in ('Shot', 'Asset', 'Sequence')):
 ##			TABS.append(['Vagina',
 ##				        {'class': 'qshot.gui.widgets.data_panel.DataPanel',
-##			             'trf_pageType': 'Property',
+##			             'trf_pageType': 'CustomColumn',
 ##			             'code': 'DataPanel',
 ##			             'title': 'Properties',
 ##			             'icon': 'qicons.filetypes.mov',

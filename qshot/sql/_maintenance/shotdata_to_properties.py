@@ -147,7 +147,7 @@ SCHEMA = {
 import qshot
 from  qshot.api import execute
 import qshot.sql.events
-from qshot.sql.model import Project, Property, PropertySchema, Shot, and_
+from qshot.sql.model import Project, CustomColumn, ColumnSchema, Shot, and_
 qshot.sql.events.NO_EVENTS2 = True
 
 def property_schema(project, link_type, code, name, datatype,
@@ -156,20 +156,20 @@ def property_schema(project, link_type, code, name, datatype,
 	del ARGS['create_missing'], ARGS['commit'], ARGS['tags']
 	ARGS['tagstr'] = '#'.join(tags) if isinstance(tags, (list, tuple)) else tags
 
-	records = PropertySchema.find(PropertySchema.link_type == link_type,
-	                              PropertySchema.project_id == project.id,
-	                              PropertySchema.code == code,
-	                              precommit=False)
+	records = ColumnSchema.find(ColumnSchema.link_type == link_type,
+	                            ColumnSchema.project_id == project.id,
+	                            ColumnSchema.code == code,
+	                            precommit=False)
 
 	if not records:
 		if not create_missing:
-			raise qshot.NothingFoundError('Property %s not found')
+			raise qshot.NothingFoundError('CustomColumn %s not found')
 		else:
-			propschema = PropertySchema(**ARGS)
+			propschema = ColumnSchema(**ARGS)
 			#if commit:
 			propschema.add_to_session(commit=True)
 	elif len(records) > 1:
-		raise qshot.FindOneError('Found more than one PropertySchema matching filters')
+		raise qshot.FindOneError('Found more than one ColumnSchema matching filters')
 	else:
 		propschema = records[0]
 	return propschema
@@ -208,11 +208,11 @@ def create_properties(project, column_schema, schema_only=False, commit=False):
                              commit = commit)
 
 	for e in entities:
-		prop = Property(schema, e[colname], shot=e['id'], project=project)
+		prop = CustomColumn(schema, e[colname], shot=e['id'], project=project)
 		records.append(prop)
 	if commit:
 		[rec.add_to_session() for rec in records]
-		Property.commit()
+		CustomColumn.commit()
 	return schema, records
 
 def find_projects_with_column(column):
@@ -261,7 +261,7 @@ if __name__=='__main__':
 		return entities if return_list else entities[0]
 
 	#result = {}
-	existing_properties = []# [x.code for x in PropertySchema.find(precommit=False)]
+	existing_properties = []# [x.code for x in ColumnSchema.find(precommit=False)]
 	#for
 	schemas = {}
 	for colname in sorted(vaginas):

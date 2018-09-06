@@ -10,7 +10,7 @@ from qshot.entities.propertyschema.page.__init__ import _SHOW_ALL_PROJECTS_HACK
 _LOGNAME = get_logname(__file__)
 
 class ToolBar(ToolBar):
-	page_type = 'PropertySchema'
+	page_type = 'ColumnSchema'
 	filters_changed = QtCore.Signal(dict)
 	_searchColumns = ['code', 'name', 'link_type', 'datatype',
 	                  'description', 'category', 'projectname']

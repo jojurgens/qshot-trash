@@ -14,9 +14,9 @@ PUBLISH_TABLE = True
 PROPERTIES = False
 
 if PROPERTIES:
-	__all__.extend(['Property', 'PropertyGroup'])
+	__all__.extend(['CustomColumn', 'PropertyGroup'])
 if qshot.CUSTOM_COLUMNS:
-	__all__.extend(['Property', 'PropertySchema'])
+	__all__.extend(['CustomColumn', 'ColumnSchema'])
 
 if __name__=='__main__':
 	import imp; x = os.path.dirname(__file__)
@@ -1785,8 +1785,8 @@ class Thumbnail(_b.EntityBase, DeclarativeBase):
 
 # =============================================================================
 if qshot.CUSTOM_COLUMNS:
-	class PropertySchema(Base, DeclarativeBase, _b.ProjectLink_mixin):
-		__tablename__ =  'PropertySchema'
+	class ColumnSchema(Base, DeclarativeBase, _b.ProjectLink_mixin):
+		__tablename__ =  'ColumnSchema'
 		ColumnSchema = None
 
 		name         = sq.Column(sq.String(256),   nullable=False)
@@ -1797,8 +1797,8 @@ if qshot.CUSTOM_COLUMNS:
 		#default      = sq.C
 		#grid_hide    = False
 
-	class Property(Base, DeclarativeBase, _b.ProjectLink_mixin):
-		__tablename__ =  'Property'
+	class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
+		__tablename__ =  'CustomColumn'
 
 		#name            = sq.Column(sq.String(256), default='')
 		#datatype         = sq.Column(sq.String(16), nullable=False)
@@ -1810,7 +1810,7 @@ if qshot.CUSTOM_COLUMNS:
 		datetime_value   = sq.Column(sq.DateTime, nullable=True)
 
 		def __init__(self, schema, value, shot=None, asset=None, project=None):
-			super(Property, self).__init__()
+			super(CustomColumn, self).__init__()
 
 			for etype, entity in (('shot', shot), ('asset',asset),
 			                      ('project',project)):
@@ -1847,9 +1847,9 @@ if qshot.CUSTOM_COLUMNS:
 				raise qshot.SchemaError("Unknown datatype '%s'" % self.schema.datatype)
 			return unicode(value)
 
-	sqh.setup_one_to_many(PropertySchema, Property, one_attr='schema')
-	sqh.setup_one_to_many(Shot, Property)
-	##sqh.setup_one_to_many(Asset, Property)
+	sqh.setup_one_to_many(ColumnSchema, CustomColumn, one_attr='schema')
+	sqh.setup_one_to_many(Shot, CustomColumn)
+	##sqh.setup_one_to_many(Asset, CustomColumn)
 
 
 # *****************************************************************************
@@ -1884,10 +1884,10 @@ x_Task_User       = sqh.setup_many_to_many(Task,      User,      lazy_first='sub
 x_Shot_Take       = sqh.setup_many_to_many(Shot,      Take,      lazy='select')
 
 if PROPERTIES:
-	x_Property_Shot     = sqh.setup_many_to_many(Property, Shot,     lazy='select')
-	x_Property_Asset    = sqh.setup_many_to_many(Property, Asset,    lazy='select')
-	x_Property_Sequence = sqh.setup_many_to_many(Property, Sequence, lazy='select')
-	x_Property_Project  = sqh.setup_many_to_many(Property, Project,  lazy='select')
+	x_Property_Shot     = sqh.setup_many_to_many(CustomColumn, Shot,     lazy='select')
+	x_Property_Asset    = sqh.setup_many_to_many(CustomColumn, Asset,    lazy='select')
+	x_Property_Sequence = sqh.setup_many_to_many(CustomColumn, Sequence, lazy='select')
+	x_Property_Project  = sqh.setup_many_to_many(CustomColumn, Project,  lazy='select')
 
 x_Note_Asset      = sqh.setup_many_to_many(Note,      Asset,     lazy='select')
 x_Note_Sequence   = sqh.setup_many_to_many(Note,      Sequence,  lazy='select')

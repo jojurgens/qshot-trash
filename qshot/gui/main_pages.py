@@ -21,7 +21,7 @@ import qshot.config as CONFIG
 
 class PageManager(QtGui.QWidget):
 	pages = {
-	    	 'standalone_pages': ('Help', 'Project', 'MyTasks', 'Tasks', 'PropertySchema',
+	    	 'standalone_pages': ('Help', 'Project', 'MyTasks', 'Tasks', 'ColumnSchema',
 	                              'User', 'Note', 'Ticket', 'Candidate', 'Qube'),
 			 'Help': None,
 	         'Project': None,
@@ -30,7 +30,7 @@ class PageManager(QtGui.QWidget):
 	         'User': None,
 	         'Candidate': None,
 	         'Qube': None,
-	         'PropertySchema': None,
+	         'ColumnSchema': None,
 
 	         'Note': {},
 	         'Cut': {},
