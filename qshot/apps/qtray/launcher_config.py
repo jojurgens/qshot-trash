@@ -1,11 +1,27 @@
 import os
 import sys
-try:
-	from studio.environment import Environment, Template
-except:
-	sys.path.append(r'\\qfile01\pipeline\pipeline\qscripts\studio\studio-master')
-	from studio.environment.environment import Environment, Template
 
+_STUDIO = False
+##try:
+##	from studio.environment import Environment, Template
+##	_STUDIO = True
+##except:
+STUDIO_SCRIPTDIR = ''
+for p in (r'\\qfile01\pipeline\pipeline\qscripts\studio\studio-master',
+              r'C:\Users\Jo\QVISTENSCRIPTS\studio\studio-master'):
+	if os.path.exists(p):
+		#sys.path.append(p)
+		STUDIO_SCRIPTDIR = p
+		break
+
+##if _STUDIO:
+##	#from studio.environment.environment import Environment, Template
+##	#ENV = Environment('','')
+##	#ENV.set_envs()
+##	STUDIO_SCRIPTDIR = ENV.MAIN_SCRIPTDIR
+##else:
+##	MAIN_SCRIPTDIR = 'missing/'
+##del ENV
 try:
 	import qshot
 	import qshot.icons2 as qicons
@@ -13,16 +29,12 @@ except:
 	# todo: get rid of silly Qshot dependency
 	sys.path.append(Template.QSHOT)
 
-ENV = Environment('','')
-ENV.set_envs()
-
-MAIN_SCRIPTDIR = ENV.MAIN_SCRIPTDIR
-QBOOT_PATH     = MAIN_SCRIPTDIR + r"\studio\studio-master\qboot.pyw"
+QBOOT_PATH     = os.path.normpath(STUDIO_SCRIPTDIR + '/qboot.pyw')
 NUKE_BAT       = r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE.bat'
 NUKE_BAT_BETA  = r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE-qnuke_beta.bat'
 
-MAYA_LAUNCHSCRIPT_FOLDER    = MAIN_SCRIPTDIR + r"\studio\studio-master\launchers"
-HOUDINI_LAUNCHSCRIPT_FOLDER = MAYA_LAUNCHSCRIPT_FOLDER + '\\houdini'
+MAYA_LAUNCHSCRIPT_FOLDER    = os.path.normpath(STUDIO_SCRIPTDIR + '/launchers')
+HOUDINI_LAUNCHSCRIPT_FOLDER = os.path.normpath(STUDIO_SCRIPTDIR + '/launchers/houdini')
 
 DEFAULT_MAYA_BAT    = MAYA_LAUNCHSCRIPT_FOLDER + '\\sabeltann.bat'
 DEFAULT_HOUDINI_BAT = HOUDINI_LAUNCHSCRIPT_FOLDER + '\\houdini_16.5.323_core.bat'
@@ -154,10 +166,10 @@ PROGRAMS = {
                         r'%s\qshot_main.pyw' % qshot.ROOT_PACKAGE],
         'Qshot Debug':  [qicons.icons.command_prompt_16,
                          launch_qshot_debug],
-        #'Qshot 2.7':   [qicons.film.clapper_red,
-        #                 r'C:\qvisten_pipeline\qshot_testing\qshot-2.7\qshot_main.pyw'],
-        'Qshot Previous Version':  [qicons.film.clapper_green,
-                                    MAIN_SCRIPTDIR + r"\deploy\qshot_2_6_13\qshot_main.pyw"],
+        ##'Qshot 2.7':   [qicons.film.clapper_red,
+        ##                 r'C:\qvisten_pipeline\qshot_testing\qshot-2.7\qshot_main.pyw'],
+        ##'Qshot Previous Version':  [qicons.film.clapper_green,
+        ##                            MAIN_SCRIPTDIR + r"\deploy\qshot_2_6_13\qshot_main.pyw"],
         'Qshot Dev':    [qicons.icons.firebug_16,
                          launch_qshot_debug],
         },
