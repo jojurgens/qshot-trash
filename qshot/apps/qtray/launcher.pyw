@@ -165,6 +165,7 @@ class QLaunch(_base):
 
 		# Can't just set menu on info text button, as we don't get enough room
 		# for the label text then
+		label.setMenu(menu)
 		label2.clicked.connect(lambda *x: menu.exec_(QtGui.QCursor.pos()))
 
 		menu.programVersionSelected.connect(
