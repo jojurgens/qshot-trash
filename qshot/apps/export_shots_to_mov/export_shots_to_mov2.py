@@ -477,11 +477,16 @@ ex.main(project = '{project}',
 	if 'animatic' in steps and project=='sabeltann':
 		# Avid dnhxhr (or something like that) hack
 		puters = ['hallofframe', 'justinbieber01', 'rb11', 'rb13', 'rb14', 'rb16', 'rb17', 'rb19', 'rb20', 'rb22', 'rb23',
-		          'rb25', 'rb26', 'rb28', 'rws02', 'rws04', 'rws07', 'sm01', 'stasjon100', 'stasjon102', 'stasjon103',
+		          'rb25', 'rb26', 'rb28', 'rws02', 'rws04', 'sm01', 'stasjon100', 'stasjon102', 'stasjon103',
 		          'stasjon104', 'stasjon106', 'stasjon109', 'stasjon110', 'stasjon112', 'stasjon113', 'stasjon49',
 		          'stasjon52', 'stasjon53', 'stasjon58', 'stasjon64', 'stasjon68', 'stasjon70', 'stasjon71', 'stasjon73',
 		          'stasjon75', 'stasjon76', 'stasjon77', 'stasjon79', 'stasjon80', 'stasjon82', 'stasjon83', 'stasjon85',
 		          'stasjon88', 'stasjon89', 'stasjon91', 'stasjon92', 'stasjon94', 'stasjon96', 'stasjon97', 'stasjon98']
+
+		# I HATE YOU: 'rws07',
+		import qb
+		available = sorted([x['name'].lower() for x in qb.hostinfo()])
+		puters = [x for x in puters if x in available]
 
 		renderargs = {
 		    'hosts': ','.join(puters),

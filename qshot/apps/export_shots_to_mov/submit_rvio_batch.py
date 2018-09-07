@@ -26,7 +26,8 @@ def delete_existing_files(entry):
             print 'ERROR deleting', f
 """
 
-BATCH_TEMPLATE_QUBE = """# -*- coding: utf-8-*-
+BATCH_TEMPLATE_QUBE = ("""# -*- coding: utf-8-*-
+# Written by THIS_FILE (BATCH_TEMPLATE_QUBE)
 
 import sys, subprocess, pprint, datetime, time, os
 sys.path.append(r'C:\qvisten_pipeline\qshot')
@@ -36,59 +37,63 @@ BATCH_COMMANDS = {0}
 DELETE_EXISTING
 
 if __name__=='__main__':
-	print 'SYS.ARGV:', sys.argv
-	if len(sys.argv)==1:
-		raise RuntimeError('Command arguments error')
+    print 'SYS.ARGV:', sys.argv
+    if len(sys.argv)==1:
+        raise RuntimeError('Command arguments error')
 
-	if sys.argv[1] == 'QB_FRAME_NUMBER':
-		print 'Use environment variable QB_FRAME_NUMBER: %s' % os.getenv('QB_FRAME_NUMBER')
-		index = int(os.getenv('QB_FRAME_NUMBER'))
-	else:
-		index = int(sys.argv[1])
-	action = sys.argv[2]
+    if sys.argv[1] == 'QB_FRAME_NUMBER':
+        print 'Use environment variable QB_FRAME_NUMBER: %s' % os.getenv('QB_FRAME_NUMBER')
+        index = int(os.getenv('QB_FRAME_NUMBER'))
+    else:
+        index = int(sys.argv[1])
+    action = sys.argv[2]
 
-	print '\\nCOMMAND: "%s %s %s %s\\n"' % (sys.executable, sys.argv[0], index, action)
+    print '\\nCOMMAND: "%s %s %s %s\\n"' % (sys.executable, sys.argv[0], index, action)
 
-	entry = BATCH_COMMANDS[index]
+    entry = BATCH_COMMANDS[index]
 
-	if action == 'rvio':
-		print 'Run Rvio job %i of %i' % (index+1, len(BATCH_COMMANDS))
+    if action == 'rvio':
+        print 'Run Rvio job %i of %i' % (index+1, len(BATCH_COMMANDS))
 
-		if entry.get('delete_existing'):
-			delete_existing_files(entry['delete_existing'])
+        if entry.get('delete_existing'):
+            delete_existing_files(entry['delete_existing'])
 
-		##pprint.pprint(entry)
-		##print '-'*80
-		print 'Writing '+entry['output']
+        ##pprint.pprint(entry)
+        ##print '-'*80
+        print 'Writing '+entry['output']
 
-		parentdir = os.path.dirname(entry['output'])
-		if not os.path.exists(parentdir):
-			print "Create output folder '%s'" % parentdir
-			os.mkdir(parentdir)
+        parentdir = os.path.dirname(entry['output'])
+        if not os.path.exists(parentdir):
+            print "Create output folder '%s'" % parentdir
+            os.mkdir(parentdir)
 
-		print '-'*100
-		print 'Execute Rvio command:'
-		print entry['command']
-		print '-'*100,'\n'
+        print '-'*100
+        print 'Execute Rvio command:'
+        print entry['command']
+        print '-'*100
+        print
 
-		process = subprocess.Popen(entry['command'])
-		print 'RESULT:', process.communicate()
+        process = subprocess.Popen(entry['command'])
+        print 'RESULT:', process.communicate()
 
-		print '-'*80
-		print 'Finished %i of %i' % (index+1, len(BATCH_COMMANDS))
-		print 'COMMAND:', entry['command']
-		print entry['output']
+        print '-'*80
+        print 'Finished %i of %i' % (index+1, len(BATCH_COMMANDS))
+        print 'COMMAND:', entry['command']
+        print entry['output']
 
-	elif action=='qshot':
-		cmd = ('"C:/python27/python.exe"'
-		       ' "C:/qvisten_pipeline/qshot/qshot/entities/version/scan_folders_command_4.py"'
-		       ' {{projectname}} {{step}} {{shotname}}').format(**entry)
+    elif action=='qshot':
+        cmd = ('"C:/python27/python.exe"'
+               ' "C:/qvisten_pipeline/qshot/qshot/entities/version/scan_folders_command_4.py"'
+               ' {{projectname}} {{step}} {{shotname}}').format(**entry)
 
-		process = subprocess.Popen(cmd)
-		process.communicate()
-	print 'Done'""".replace('DELETE_EXISTING',DELETE_EXISTING)
+        process = subprocess.Popen(cmd)
+        process.communicate()
+    print 'Done'
+""".replace('DELETE_EXISTING', DELETE_EXISTING)
+   .replace('THIS_FILE', __file__))
 
-BATCH_TEMPLATE_STANDALONE = """# -*- coding: utf-8-*-
+BATCH_TEMPLATE_STANDALONE = ("""# -*- coding: utf-8-*-
+# Written by THIS_FILE (BATCH_TEMPLATE_STANDALONE)
 
 import sys, subprocess, pprint, datetime, time, os
 sys.path.append(r'C:\qvisten_pipeline\qshot')
@@ -120,7 +125,8 @@ if __name__=='__main__':
             print entry['output']
     print 'Finished all in %s seconds/%s minutes' % (round(time.time()-tm, 1),
                                                      round((time.time()-tm)/60, 1))
-""".replace('DELETE_EXISTING',DELETE_EXISTING)
+""".replace('DELETE_EXISTING', DELETE_EXISTING)
+   .replace('THIS_FILE', __file__))
 
 def add_timeout(args):
 	args.update({
