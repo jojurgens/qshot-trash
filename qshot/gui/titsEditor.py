@@ -54,6 +54,9 @@ def save(parent, project_id, shot_id, assets, asset_type='', auto_create=True,
 	if not assets:
 		SHOT = m.Shot.find_one(m.Shot.id==shot_id)
 		SHOT.assets = []
+		parent.GRID.inject_column('assets', {shot_id: []}, highlight = True)
+		if refreshGui:
+			parent.reloadPanels()
 		return True, None
 
 	if not isinstance(assets[0], basestring):
@@ -106,8 +109,8 @@ def save(parent, project_id, shot_id, assets, asset_type='', auto_create=True,
 	                      m.Asset.code.in_(assets))
 	SHOT.assets = ASSETS
 	m.Shot.commit()
-	print 'SAVE ASSETS', round(time.time()-tm, 3)
-	#after_save(shot_id, assets)
+	##print 'SAVE ASSETS', round(time.time()-tm, 3)
+	##after_save(shot_id, assets)
 	parent.GRID.inject_column('assets',
 	                          {shot_id: [x.extract() for x in SHOT.assets]},
 	                          highlight = True)

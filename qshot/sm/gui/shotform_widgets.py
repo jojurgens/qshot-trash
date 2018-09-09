@@ -714,7 +714,7 @@ class EditMenu(QtGui.QMenu):
 
 
 class SmAssetCompleter(tagEditor2.Completer):
-	def __init__(self, words, parent, APP, column, pconfig):
+	def __init__(self, words, parent, APP, column, pconfig, **swallow):
 		self.APP = APP
 		if column=='prop':
 			words = pconfig.PROPS
@@ -726,3 +726,9 @@ class SmAssetCompleter(tagEditor2.Completer):
 			words = pconfig.SETS
 
 		super(SmAssetCompleter, self).__init__(words, parent, APP, column)
+
+
+class SabelAssetCompleter2018(tagEditor2.Completer):
+	def __init__(self, words, parent, APP, assetType, assets):
+		words = [x['code'] for x in assets if x['type'].lower()==assetType]
+		super(SabelAssetCompleter2018, self).__init__(words, parent, APP)

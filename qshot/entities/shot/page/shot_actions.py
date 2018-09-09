@@ -730,14 +730,14 @@ def copyPasteAssets(widget, controller, what):
 			return
 
 		for slectedShot in slected:
-			assets_on_shot = [x for x in slectedShot.get('assets', [])
+			shot_assets = [x for x in slectedShot.get('assets', [])
 		                      if x['id'] not in paste_assets]
-			assets_on_shot.extend(paste_assets.values())
+			shot_assets.extend(paste_assets.values())
 
 			tits.save(mainWindow.current_page(),
 		              project_id = slectedShot['project_id'],
 		              shot_id = slectedShot['id'],
-		              assets = assets_on_shot,
+		              assets = shot_assets,
 		              auto_create = False,
 		              commit = False,
 		              refreshGui = False)

@@ -232,7 +232,8 @@ class Details(QtGui.QWidget):
 
 		if hasattr(self.gui, 'f_sm_moco'):
 			editWidgetPalette(self.gui.f_sm_moco)
-		editWidgetPalette(self.gui.f_sm_puppet)
+		if hasattr(self.gui, 'f_sm_puppet'):
+			editWidgetPalette(self.gui.f_sm_puppet)
 
 		for w in self.gui.__dict__.values():
 			if isinstance(w, QtGui.QWidget):
@@ -697,7 +698,8 @@ class _FormBase(object):
 		editWidgets = self.widgets()
 
 		for name, widget in editWidgets.items():
-			self.set_widget_value(name, widget, sourcedata)
+			if not isinstance(widget, tagEditor2.TagEditor):
+				self.set_widget_value(name, widget, sourcedata)
 
 		scratch.setValue_assetBoxes(self, sourcedata[0].get('assets',[]))
 
@@ -1171,7 +1173,9 @@ class Form(_FormBase):
 		pid = self.DADDY.config_page['project']['id']
 		self.gui.f_tagstr._entity_type = 'Shot'
 		self.gui.f_tagstr._project_id = pid
-
+		if self.DADDY.projectname=='sabeltann':
+			self._setupCompleters_sabeltann(self, refresh, which)
+			return
 		tags, props, puppets, sets, other = (self.gui.f_tagstr,
 		                                     self.gui.f_sm_prop_anim,
 		                                     self.gui.f_sm_puppet,
@@ -1193,6 +1197,78 @@ class Form(_FormBase):
 		if sets is not None and (not which or 'other' in which):
 			other.setCompleterClass(details_widgets.SmAssetCompleter, 'other', pconfig=self.pconfig)
 
+	def _setupCompleters(self, refresh=False, which=None,
+	                     caller='Details._setupCompleters'):
+		if refresh:
+			self.pconfig = getPageConfig(self.DADDY.projectname, True)
+			self.DADDY.pconfig = self.pconfig
+
+		pid = self.DADDY.config_page['project']['id']
+		self.gui.f_tagstr._entity_type = 'Shot'
+		self.gui.f_tagstr._project_id = pid
+		if self.DADDY.projectname=='sabeltann':
+			self._setupCompleters_sabeltann(refresh, which)
+		else:
+			# older projects
+			tags, props, puppets, sets, other = (self.gui.f_tagstr,
+		                                     self.gui.f_sm_prop_anim,
+		                                     self.gui.f_sm_puppet,
+		                                     getattr(self.gui, 'f_sets', None),
+		                                     getattr(self.gui, 'f_asset_other', None))
+			tags.APP = props.APP = puppets.APP = self.APP
+			if not which or 'tags' in which:
+				tags.setCompleterClass(tagEditor2.TagCompleter, entity_type='Shot', project_id=pid)
+
+			if not which or 'prop' in which:
+				props.setCompleterClass(details_widgets.SmAssetCompleter,
+				                        column='prop', pconfig=self.pconfig)
+
+			if not which or 'puppet' in which:
+				puppets.setCompleterClass(details_widgets.SmAssetCompleter,
+				                          column='puppet', pconfig=self.pconfig)
+
+			if sets is not None and (not which or 'sets' in which):
+				sets.setCompleterClass(details_widgets.SmAssetCompleter,
+				                       column='sets', pconfig=self.pconfig)
+
+			if sets is not None and (not which or 'other' in which):
+				other.setCompleterClass(details_widgets.SmAssetCompleter,
+				                        column='other', pconfig=self.pconfig)
+
+##(self, completerClass=None, column=None,
+##	                      instaLoad=False, **kwargs):
+
+	def _setupCompleters_sabeltann(self, refresh, which):
+		self.gui.f_tagstr.setCompleterClass(tagEditor2.TagCompleter,
+		                                    entity_type='Shot',
+		                                    project_id=self.DADDY.config_page['project']['id'])
+		#project_id=self.DADDY.config_page['project']['id'],)
+
+
+		for asstype in ('char','prop','set','setdress','vfx','vehicle'):
+			widget = getattr(self.gui, 'f_asset_'+asstype)
+			widget.setCompleterClass(completerClass = details_widgets.SabelAssetCompleter2018,
+			                        assetType=asstype, assets=self.pconfig.ASSETS)
+
+##			tags, char, prop, vfx, vehicle, sets, setdress = (
+##			    self.gui.f_tagstr, self.gui.f_asset_char, self.gui.asset_prop,
+##		                                     self.gui.f_sm_prop_anim,
+##		                                     self.gui.f_sm_puppet,
+##		                                     getattr(self.gui, 'f_sets', None),
+##		                                     getattr(self.gui, 'f_asset_other', None))
+
+##			if not which or 'prop' in which:
+##				props.setCompleterClass(details_widgets.SmAssetCompleter, 'prop', pconfig=self.pconfig)
+##
+##			if not which or 'puppet' in which:
+##				puppets.setCompleterClass(details_widgets.SmAssetCompleter, 'puppet', pconfig=self.pconfig)
+##
+##			if sets is not None and (not which or 'sets' in which):
+##				sets.setCompleterClass(details_widgets.SmAssetCompleter, 'sets', pconfig=self.pconfig)
+##
+##			if sets is not None and (not which or 'other' in which):
+##				other.setCompleterClass(details_widgets.SmAssetCompleter, 'other', pconfig=self.pconfig)
+
 
 	def _on_widget_lost_focus(self, widget, value):
 		"""Called when ``looseFocus`` is emitted by the EditWidgets.
@@ -1205,6 +1281,8 @@ class Form(_FormBase):
 ##			return
 		if widget._defaultValue in (None, '') and value in (None,''):
 			return
+		if isinstance(widget._defaultValue, list):
+			widget._defaultValue
 		if widget._defaultValue != value:
 			self.DADDY.save(widget, value)
 		elif key == 'sm_prop_anim' and (widget._defaultValue or value):

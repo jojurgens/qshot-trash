@@ -10,7 +10,7 @@ from qshot.lib.qpath import Path
 import qshot.sql.model as m
 #import qshot.sm.gui.shotform_config as cnf
 import qshot.sm.gui.shotform_widgets as details_widgets
-import qshot.gui.tagEditor as tagEditor
+import qshot.gui.tagEditor2 as tagEditor2
 #from copy import deepcopy
 import pprint
 
@@ -121,13 +121,7 @@ def _after_grid_selection_changed(self, view, rows):
 
 
 def setValue_assetBoxes(self, assets):
-##	if self.DADDY.projectname == 'odd':
-##		setValue_assetBoxes_ODD(self, assets)
-##		return
-	try:
-		LOG(','.join([x['code'] for x in assets]))
-	except:
-		pass
+	LOG(','.join([x['code'] for x in assets]))
 
 	assets_by_type = {'char':[], 'prop': [], 'set':[], 'other': []}
 	for x in assets:
@@ -145,21 +139,36 @@ def setValue_assetBoxes(self, assets):
 			asstype = 'other'
 		assets_by_type[asstype].append(x['code'])
 
-	self.gui.f_sm_puppet.setValue(assets_by_type.get('char'))
-	self.gui.f_sm_prop_anim.setValue(assets_by_type['prop'])
-	if hasattr(self.gui, 'f_assets_set'):
-		self.gui.f_assets_set.setValue(assets_by_type['set'])
-	if hasattr(self.gui, 'f_sets'):
-		self.gui.f_sets.setValue(assets_by_type['set'])
-	else:
-		if assets_by_type['set']:
-			qth.setValue2(self.gui.f_location, assets_by_type['set'][0])
+	if hasattr(self.gui, 'f_sm_puppet'):
+		self.gui.f_sm_puppet.setValue(assets_by_type.get('char'))
+		self.gui.f_sm_prop_anim.setValue(assets_by_type['prop'])
+		if hasattr(self.gui, 'f_assets_set'):
+			self.gui.f_assets_set.setValue(assets_by_type['set'])
+		if hasattr(self.gui, 'f_sets'):
+			self.gui.f_sets.setValue(assets_by_type['set'])
 		else:
-			qth.setValue2(self.gui.f_location, '')
-	if hasattr(self.gui, 'f_asset_other'):
-		self.gui.f_asset_other.setValue(assets_by_type['other'])
+			if assets_by_type['set']:
+				qth.setValue2(self.gui.f_location, assets_by_type['set'][0])
+			else:
+				qth.setValue2(self.gui.f_location, '')
+		if hasattr(self.gui, 'f_asset_other'):
+			self.gui.f_asset_other.setValue(assets_by_type['other'])
+	else:
+		# new sabeltann style (tm)
+		for asstype in ('char','prop','set','setdress','vfx','vehicle'):
+			widget = getattr(self.gui, 'f_asset_'+asstype)
+			assets = assets_by_type.get(asstype)
+			if assets:
+				widget = getattr(self.gui, 'f_asset_'+asstype)
+				widget.setValue(assets_by_type[asstype])
+				widget._defaultValue = '#'.join(assets_by_type[asstype])
+			else:
+				widget.clear()
+				widget._defaultValue = ''
 
-# Nice idea: but not gonna use it now - different asset boxes poer asset type,
+
+
+# Nice idea: but not gonna use it now - different asset boxes per asset type,
 # using obujectName tag
 """
 def setValue_assetBoxes_ODD(self, assets):
@@ -211,42 +220,48 @@ def load_shitbang(self, data):
 		self.page.clear()
 
 
-def save_assets(self, widget, colname, value):
+def save_assets(self, widget, asset_type, value):
 	LOG('')
 	if not self.gui.f_id.text():
 		QtGui.QMessageBox.warning(widget, 'Has hecho algo mal',
 		                          '-     No shot selected     -',
 		                          QtGui.QMessageBox.Ok)
 		return
-##	if self.GRID.CONTROLLER.viewManager.currentView.hasFocus():
-##		print 'GONNA CRASH NOW BABY'
-##		return
-	import qshot.gui.titsEditor as tits
+	assets = [tag for widget in self.form.widgets().values()
+	          if isinstance(widget, tagEditor2.TagEditor)
+	          for tag in widget.tags()]
 
-	# Need to pass all assets to save function, so gather'em up
-	assets = self.gui.f_sm_puppet.tags() +  self.gui.f_sm_prop_anim.tags()
-	if hasattr( self.gui, 'f_asset_other'):
-		assets.extend(self.gui.f_asset_other.tags())
-	if hasattr(self.gui, 'f_sets'):
-		assets.extend(self.gui.f_sets.tags())
-	else:
-		if hasattr(self.gui, 'f_assets_set'):
-			assets.extend(self.gui.f_assets_set.tags())
-		else:
-			assets.append(self.gui.f_location.currentText())
-	assets = [x for x in assets if x]
-
-
-	# if user entered a NEW name into the box, we need to create an asset of
-	# that type, so figure out the type based on which box user typed into
-	asset_type = {'sm_puppet': 'Char',
-	              'sm_prop_anim': 'Prop',
-	              'assets_set': 'Set',
-	              'sets': 'Set',
-	              'asset_other': 'UNKNOWN TYPE, PLEASE FIX',
-	              'location': 'Set'}[colname]
+	assets2 = []
+	for widget in [w for w in self.form.widgets().values()
+	               if isinstance(w, tagEditor2.TagEditor)]:
+		assets2.extend(widget.tags())
+	assert assets == assets2
+# Old stop motion movies - fix later
+##	# Need to pass all assets to save function, so gather'em up
+##	assets = self.gui.f_sm_puppet.tags() +  self.gui.f_sm_prop_anim.tags()
+##	if hasattr( self.gui, 'f_asset_other'):
+##		assets.extend(self.gui.f_asset_other.tags())
+##	if hasattr(self.gui, 'f_sets'):
+##		assets.extend(self.gui.f_sets.tags())
+##	else:
+##		if hasattr(self.gui, 'f_assets_set'):
+##			assets.extend(self.gui.f_assets_set.tags())
+##		else:
+##			assets.append(self.gui.f_location.currentText())
+##	assets = [x for x in assets if x]
+##
+##
+##	# if user entered a NEW name into the box, we need to create an asset of
+##	# that type, so figure out the type based on which box user typed into
+##	asset_type = {'sm_puppet': 'Char',
+##	              'sm_prop_anim': 'Prop',
+##	              'assets_set': 'Set',
+##	              'sets': 'Set',
+##	              'asset_other': 'UNKNOWN TYPE, PLEASE FIX',
+##	              'location': 'Set'}[colname]
 
 	# Do save (and create new assest if user wants to)
+	import qshot.gui.titsEditor as tits
 	saved, created_new = tits.save(self,
 	                               project_id = self.config_page['project']['id'],
 	                               shot_id = int(self.gui.f_id.text()),
@@ -296,9 +311,10 @@ def save(self, widget, colname, value):
 		LOG(colname)
 		self.setCursor(Qt.BusyCursor)
 
-		if colname in ('sm_puppet', 'sm_prop_anim', 'location', 'assets_set',
-		               'sm_sets', 'sets', 'asset_other'):# and value:
-			save_assets(self, widget, colname, value)
+		if (colname.startswith('asset_')
+		    or colname in ('sm_puppet', 'sm_prop_anim', 'location', 'assets_set',
+		                   'sm_sets', 'sets', 'asset_other')):# and value:
+			save_assets(self, widget, colname.capitalize(), value)
 			self.setCursor(Qt.ArrowCursor)
 			LOG('save done')
 			return
