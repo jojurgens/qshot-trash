@@ -41,13 +41,15 @@ def clear(parent, shot_ids, commit=True, refreshGui=True):
 
 
 def save(parent, project_id, shot_id, assets, asset_type='', auto_create=True,
-         commit=True, refreshGui=True):
+         refreshGui=True, **swallow):
 	tm = time.time()
 	from qshot.sql.helpers import execute
 	#assets = value.split('#')
 	if not assets:
 		SHOT = m.Shot.find_one(m.Shot.id==shot_id)
 		SHOT.assets = []
+		SHOT.commit()
+		_refrshGuiAfterSave(SHOT, shot_id, parent, refreshGui)
 		return True, None
 
 	if not isinstance(assets[0], basestring):
@@ -90,8 +92,7 @@ def save(parent, project_id, shot_id, assets, asset_type='', auto_create=True,
 		for code in missing:
 			ass = Asset(code=code, project=project, type=asset_type)
 			ass.add_to_session()
-		if commit:
-			Asset.commit()
+		Asset.commit()
 		created_assets = True
 
 	#shot_id = int(self.gui.f_id.text())
@@ -100,8 +101,11 @@ def save(parent, project_id, shot_id, assets, asset_type='', auto_create=True,
 	                      m.Asset.code.in_(assets))
 	SHOT.assets = ASSETS
 	m.Shot.commit()
-	print 'SAVE ASSETS', round(time.time()-tm, 3)
-	#after_save(shot_id, assets)
+
+	_refrshGuiAfterSave(SHOT, shot_id, parent, refreshGui)
+	return True, created_assets
+
+def _refrshGuiAfterSave(SHOT, shot_id, parent, refreshGui):
 	updateArgs = dict(key = 'assets',
 	                  new_data = {shot_id: [x.extract() for x in SHOT.assets]},
 	                  caller = 'titsEditor.save',
@@ -110,7 +114,6 @@ def save(parent, project_id, shot_id, assets, asset_type='', auto_create=True,
 	parent.mainPageGrid.gridUpdater.injectColumn2017(**updateArgs)
 	if refreshGui:
 		parent.reloadPanels()
-	return True, created_assets
 
 
 ##def afterSave(widget, controller):

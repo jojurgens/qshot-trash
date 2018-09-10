@@ -570,7 +570,7 @@ def rename_shots(daddy, daddyWidget=None):
 
 
 
-def copyPasteAssets(widget, controller, what, refreshGui=True):
+def copyPasteAssets(widget, controller, what):
 	import qshot.gui.titsEditor as tits
 	mainWindow = widget.topLevelWidget()
 	page =  mainWindow.page()
@@ -610,6 +610,10 @@ def copyPasteAssets(widget, controller, what, refreshGui=True):
 		if what=='paste_assets':
 			paste_assets = dict((x['id'],x)
 		                        for x in pasteBuffer.get('assets'))
+		elif what=='paste_other':
+			paste_assets = dict((x['id'],x)
+		                        for x in pasteBuffer.get('assets')
+		                        if x['type'].lower() not in ('char','prop','set'))
 		else:
 			typ = what.split('_')[1]
 			paste_assets = dict((x['id'],x)
@@ -622,26 +626,26 @@ def copyPasteAssets(widget, controller, what, refreshGui=True):
 			return
 
 		for slectedShot in slected:
-			assets_on_shot = [x for x in slectedShot.get('assets', [])
+			shot_assets = [x for x in slectedShot.get('assets', [])
 		                      if x['id'] not in paste_assets]
-			assets_on_shot.extend(paste_assets.values())
+			shot_assets.extend(paste_assets.values())
 
 			tits.save(mainWindow.page(),
 		              project_id = slectedShot['project_id'],
 		              shot_id = slectedShot['id'],
-		              assets = assets_on_shot,
+		              assets = shot_assets,
 		              auto_create = False,
 		              commit = False,
 		              refreshGui = False)
 
 		from qshot.sql.model import Asset
 		Asset.commit()
-
-		if refreshGui:
-			widget.reloadPanels()
+		widget.reloadPanels()
 
 	elif what=='clear_assets':
 		tits.clear(widget, [x['id'] for x in slected], refreshGui=True)
+		widget.reloadPanels()
+
 
 def clearShotData(widget, controller, what):
 	import qshot.api._base as api

@@ -30,7 +30,8 @@ def delete_existing_files(entry):
             print 'ERROR deleting', f
 """
 
-BATCH_TEMPLATE_QUBE = """# -*- coding: utf-8-*-
+BATCH_TEMPLATE_QUBE = ("""# -*- coding: utf-8-*-
+# Written by THIS_FILE (BATCH_TEMPLATE_QUBE)
 
 import sys, subprocess, pprint, datetime, time, os
 sys.path.append(r'C:\qvisten_pipeline\qshot')
@@ -40,43 +41,46 @@ BATCH_COMMANDS = {0}
 DELETE_EXISTING
 
 if __name__=='__main__':
-	print 'SYS.ARGV:', sys.argv
-	if len(sys.argv)==1:
-		raise RuntimeError('Command arguments error')
-	index = int(sys.argv[1])
-	print 'Run job %i of %i' % (index+1, len(BATCH_COMMANDS))
+    print 'SYS.ARGV:', sys.argv
+    if len(sys.argv)==1:
+        raise RuntimeError('Command arguments error')
+    index = int(sys.argv[1])
+    print 'Run job %i of %i' % (index+1, len(BATCH_COMMANDS))
 
-	entry = BATCH_COMMANDS[index]
+    entry = BATCH_COMMANDS[index]
 
-	if 1: # extra tab, for easier diffing with submit_rvio_batch
-		if entry.get('delete_existing'):
-			delete_existing_files(entry['delete_existing'])
+    if 1: # extra tab, for easier diffing with submit_rvio_batch
+        if entry.get('delete_existing'):
+            delete_existing_files(entry['delete_existing'])
 
-		##pprint.pprint(entry)
-		##print '-'*80
-		print 'Writing '+entry['output']
+        ##pprint.pprint(entry)
+        ##print '-'*80
+        print 'Writing '+entry['output']
 
-		parentdir = os.path.dirname(entry['output'])
-		if not os.path.exists(parentdir):
-			print "Create output folder '%s'" % parentdir
-			os.mkdir(parentdir)
+        parentdir = os.path.dirname(entry['output'])
+        if not os.path.exists(parentdir):
+            print "Create output folder '%s'" % parentdir
+            os.mkdir(parentdir)
 
-		print '-'*100
-		print 'Execute Rvio command:'
-		print entry['command']
-		print '-'*100,'\n'
+        print '-'*100
+        print 'Execute Rvio command:'
+        print entry['command']
+        print '-'*100
+        print
 
-		process = subprocess.Popen(entry['command'])
-		print 'RESULT:', process.communicate()
+        process = subprocess.Popen(entry['command'])
+        print 'RESULT:', process.communicate()
 
-		print '-'*80
-		print 'Finished %i of %i' % (index+1, len(BATCH_COMMANDS))
-		print 'COMMAND:', entry['command']
-		print entry['output']
+        print '-'*80
+        print 'Finished %i of %i' % (index+1, len(BATCH_COMMANDS))
+        print 'COMMAND:', entry['command']
+        print entry['output']
 
-	sys.exit(0)#""".replace('DELETE_EXISTING',DELETE_EXISTING)
+    sys.exit(0)#""".replace('DELETE_EXISTING', DELETE_EXISTING)
+                   .replace('THIS_FILE', __file__))
 
-BATCH_TEMPLATE_STANDALONE = """# -*- coding: utf-8-*-
+BATCH_TEMPLATE_STANDALONE = ("""# -*- coding: utf-8-*-
+# Written by THIS_FILE (BATCH_TEMPLATE_STANDALONE)
 
 import sys, subprocess, pprint, datetime, time, os
 sys.path.append(r'C:\qvisten_pipeline\qshot')
@@ -108,7 +112,8 @@ if __name__=='__main__':
             print entry['output']
     print 'Finished all in %s seconds/%s minutes' % (round(time.time()-tm, 1),
                                                      round((time.time()-tm)/60, 1))
-""".replace('DELETE_EXISTING',DELETE_EXISTING)
+""".replace('DELETE_EXISTING', DELETE_EXISTING)
+   .replace('THIS_FILE', __file__))
 
 def add_timeout(args):
 	_LOG.nag('Add timeout')
@@ -120,7 +125,8 @@ def add_timeout(args):
 	})
 
 def submit_batch_command(what='create', projectname='', qube=True, entries=None, renderargs=None):
-	"""Write a batch file for rendering multiple movies with just one Qube job.
+	"""
+	Write a batch file for rendering multiple movies with just one Qube job.
 
 	[{'command': '"S:/pipeline/programfiles/rv/rv-win32-x86-3.12.20/bin/rvio.exe" S:\\pipeline\\qube\\temp\\rv_jo\\2017-03-22\\22\\caff8770-0f4a-11e7-ae77-180373326c4f.rv  -outfps 25  -codec "avc1"  -quality 0.9  -outgamma 0.8  -rthreads 6   -v  -o "\\\\qfiLe01\\feature\\knerten4\\editorial\\sequences\\q001.0\\shots\\shoot\\q001.0_s001.0_shoot.mov"',
 	  'movie': 'N:/knerten4/editorial/sequences/q001.0/shots/shoot/q001.0_s001.0_shoot.mov',
