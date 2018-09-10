@@ -5,7 +5,7 @@ from qshot.gui.widgets.projectmenu import ProjectMenuButton2
 from qshot.entities.shot.page.shot_toolbar import *
 import qshot.qgrid2.menus as qgrid_menus
 import qshot.qgrid2.toolbar as qgrid_toolbar
-from qshot.entities.propertyschema.page.__init__ import _SHOW_ALL_PROJECTS_HACK
+from qshot.entities.columnschema.page.__init__ import _SHOW_ALL_PROJECTS_HACK
 
 _LOGNAME = get_logname(__file__)
 

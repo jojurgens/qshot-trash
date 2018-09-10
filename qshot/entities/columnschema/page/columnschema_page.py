@@ -28,8 +28,8 @@ import qshot.api.db as db
 import qshot.gui.pages.entity_page
 import qshot.gui.main_config as main_config
 import qshot.qt.darkscheme as scheme
-import qshot.entities.propertyschema.page.propertyschema_menu as propertyschema_menu
-from qshot.entities.propertyschema.page.__init__ import _SHOW_ALL_PROJECTS_HACK
+import qshot.entities.columnschema.page.columnschema_menu as columnschema_menu
+from qshot.entities.columnschema.page.__init__ import _SHOW_ALL_PROJECTS_HACK
 
 import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
@@ -47,8 +47,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        'auto_load': True
 	        },
 	    'classes': {
-	        'GridContextMenuX': propertyschema_menu.ViewContextMenu,
-	        'GridContextMenuX_module': propertyschema_menu
+	        'GridContextMenuX': columnschema_menu.ViewContextMenu,
+	        'GridContextMenuX_module': columnschema_menu
 	    },
 	}
 	def _afterBuild(self):
@@ -98,12 +98,12 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	def createdConfig(self, entities):
 		self.pageGrid.gridUpdater.insertGridRows(entities)
 
-class PropertySchemaWindow(QtGui.QMainWindow):
+class ColumnSchemaWindow(QtGui.QMainWindow):
 	def __init__(self, parent, APPX):
-		super(PropertySchemaWindow, self).__init__(None)#app_id = qshot.__id__)
+		super(ColumnSchemaWindow, self).__init__(None)#app_id = qshot.__id__)
 		tm = time.time()
 		self.DICT = self.__dict__
-		self.app18 = qshot.connect_app2018(self, APPX, 'PropertySchemaWindow')
+		self.app18 = qshot.connect_app2018(self, APPX, 'ColumnSchemaWindow')
 		self._app_id = self.app18.__id__
 		self.config_global = main_config.GuiConfig(self, self.app18, standalone=True)
 		print 'load config', round(time.time()-tm, 3)
@@ -149,22 +149,22 @@ class PropertySchemaWindow(QtGui.QMainWindow):
 
 ##	def show(self):
 ##		self.restoreSettings()
-##		super(PropertySchemaWindow, self).show()
+##		super(ColumnSchemaWindow, self).show()
 ##		#_SPLASHSCREEN.hide()
 
 	def closeEvent(self, event):
 		qsettings = self.config_global.save()
-		qsettings.setValue('PropertySchemaWindow_geo', self.saveGeometry())
-		qsettings.setValue('PropertySchemaWindow_state', self.saveState())
+		qsettings.setValue('ColumnSchemaWindow_geo', self.saveGeometry())
+		qsettings.setValue('ColumnSchemaWindow_state', self.saveState())
 
 ##	#@qshot.catch_errors
 ##	def restoreSettings(self):
 ##		qsettings = QtCore.QSettings(*self._app_id)
 ##		if not qsettings.allKeys():
 ##			self.resize(1500, 800)
-##		if qsettings.value('PropertySchemaWindow_geo'):
-##			self.restoreGeometry(qsettings.value('PropertySchemaWindow_geo'))
-##			self.restoreState(qsettings.value('PropertySchemaWindow_state'), 1)
+##		if qsettings.value('ColumnSchemaWindow_geo'):
+##			self.restoreGeometry(qsettings.value('ColumnSchemaWindow_geo'))
+##			self.restoreState(qsettings.value('ColumnSchemaWindow_state'), 1)
 
 
 from qshot.gui.pages.tabs import tabpanel
@@ -187,11 +187,11 @@ class EditTab(tabpanel.PagePanel):
 
 
 class ConfigEditorApp(qshot.application.QshotApp):
-	id_2018 = ('Qshot PropertySchemaWindow', '2.4')
+	id_2018 = ('Qshot ColumnSchemaWindow', '2.4')
 
 	def build_gui(self, parent=None):
 		"""Implement in subclass"""
-		self.window = PropertySchemaWindow(parent, self)
+		self.window = ColumnSchemaWindow(parent, self)
 		self.window.buildWindow()
 		self.gui.apply_dark_scheme()
 		return self.window
