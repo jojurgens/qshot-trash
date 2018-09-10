@@ -269,12 +269,12 @@ def save_assets(self, widget, asset_type, value):
 ##	              'location': 'Set'}[colname]
 
 	# Do save (and create new assest if user wants to)
-	import qshot.gui.titsEditor as tits
-	saved, created_new = tits.save(self,
-	                               project_id = self.config_page['project']['id'],
-	                               shot_id = int(self.gui.f_id.text()),
-	                               assets = assets,
-	                               asset_type=asset_type)
+	import qshot.sm.gui.shotform_assetboxes as assetboxes
+	saved, created_new = assetboxes.save(self,
+	                                     project_id = self.config_page['project']['id'],
+	                                     shot_id = int(self.gui.f_id.text()),
+	                                     assets = assets,
+	                                     asset_type=asset_type)
 	if not saved:
 		#self.reloadPanels(reloadGrid=True)
 		#self.set_entity(self.current_entity, force=True)

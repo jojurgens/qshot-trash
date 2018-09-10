@@ -1,4 +1,4 @@
-# Please see titsEditor.py for some leftover code
+# Please see shotform_assetboxes.py for some leftover code
 import qshot
 from qshot.qt import Qt, QtGui as qg, QtCore as qc
 import qshot.qt.qthelpers as qth

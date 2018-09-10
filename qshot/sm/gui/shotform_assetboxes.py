@@ -33,7 +33,7 @@ def clear(parent, shot_ids, commit=True, refreshGui=True):
 	if commit:
 		m.Shot.commit()
 
-	self.grid.gridUpdater.injectColumn2017('assets', refreshData, 'titseditor.clear', highlight=True)
+	self.grid.gridUpdater.injectColumn2017('assets', refreshData, 'shotform_assetboxes.clear', highlight=True)
 	if refreshGui:
 		parent.reloadPanels()#injectColumn = {'assets', refreshData}, highlight=True)
 
@@ -108,7 +108,7 @@ def save(parent, project_id, shot_id, assets, asset_type='', auto_create=True,
 def _refrshGuiAfterSave(SHOT, shot_id, parent, refreshGui):
 	updateArgs = dict(key = 'assets',
 	                  new_data = {shot_id: [x.extract() for x in SHOT.assets]},
-	                  caller = 'titsEditor.save',
+	                  caller = 'shotform_assetboxes.save',
 	                  highlight = True)
 	parent.formGrid.gridUpdater.injectColumn2017(**updateArgs)
 	parent.mainPageGrid.gridUpdater.injectColumn2017(**updateArgs)
