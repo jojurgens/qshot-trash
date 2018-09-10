@@ -10,10 +10,94 @@ import qshot.api.cache as api_cache
 import qshot.qt.projexui.xmultitagedit as xmultitagedit
 import qshot.qt.projexui.xmultitagedit as xmultitagedit
 from qshot.configg.gui import COLORS
+import qshot.qt.qthelpers as qth
 
-import qshot.qgrid2.data as qgrid_data
-import qshot.qgrid2.columns as qgrid_columns
-import qshot.qgrid2.delegates as qgrid_delegates
+def loadAssetBoxes(self, assets):
+	#LOG(','.join([x['code'] for x in assets]))
+
+	if self.app18.page().project['code']=='sabeltann':
+		assets_by_type = dict((x,[]) for x in ('char','prop','set',
+		                                       'setdress','vfx','vehicle'))
+		for ass in assets:
+			asstype = ass['type'].lower()
+			if asstype in assets_by_type:
+				assets_by_type[ass['type'].lower()].append(ass['code'])
+
+		for asstype in ('char','prop','set','setdress','vfx','vehicle'):
+			widget = getattr(self.gui, 'f_asset_'+asstype)
+			assets = assets_by_type.get(asstype)
+			if assets:
+				widget = getattr(self.gui, 'f_asset_'+asstype)
+				widget.setValue(assets_by_type[asstype])
+				widget._defaultValue = '#'.join(assets_by_type[asstype])
+			else:
+				widget.clear()
+				widget._defaultValue = ''
+	else:
+		assets_by_type = {'char':[], 'prop': [], 'set':[], 'other': []}
+		for x in assets:
+			asstype = x['type'].lower()
+			# goddamn monkey cant name things right
+			if 'prop' in asstype:
+				asstype = 'prop'
+			elif asstype in ('sets','set'):
+				asstype = 'set'
+			elif asstype == 'char':
+				asstype = 'char'
+			elif asstype in ('delete', 'removed'):
+				continue
+			else:
+				asstype = 'other'
+			assets_by_type[asstype].append(x['code'])
+
+		if hasattr(self.gui, 'f_sm_puppet'):
+			self.gui.f_sm_puppet.setValue(assets_by_type.get('char'))
+			self.gui.f_sm_prop_anim.setValue(assets_by_type['prop'])
+			if hasattr(self.gui, 'f_assets_set'):
+				self.gui.f_assets_set.setValue(assets_by_type['set'])
+			if hasattr(self.gui, 'f_sets'):
+				self.gui.f_sets.setValue(assets_by_type['set'])
+			else:
+				if assets_by_type['set']:
+					qth.setValue2(self.gui.f_location, assets_by_type['set'][0])
+				else:
+					qth.setValue2(self.gui.f_location, '')
+			if hasattr(self.gui, 'f_asset_other'):
+				self.gui.f_asset_other.setValue(assets_by_type['other'])
+
+
+# Nice idea: but not gonna use it now - different asset boxes per asset type,
+# using obujectName tag
+
+
+"""
+def setValue_assetBoxes_ODD(self, assets):
+	asset_types = set([x['type'].lower() for x in assets])
+	asset_types = dict((x,[]) for x in asset_types)
+	asset_widgets = {}
+	for widget in [x for x in self.form.widgets().values()
+	                if x.whatsThis().startswith('asset:')]:
+		asstype = widget.whatsThis().lower().split(':')[1]
+		asset_widgets[asstype] = widget
+
+	for x in assets:
+		asset_types[x['type'].lower()].append(x)
+
+	if asset_types:
+		for asstype, widget in asset_widgets.items():
+			if asstype in asset_types:
+				ass_strings = [x['code'] for x in asset_types[asstype]]
+				widget.setValue(ass_strings)
+			else:
+				widget.clear()
+	else:
+		for widget in asset_widgets.values():
+			widget.clear()
+
+
+
+
+"""
 
 
 def clear(parent, shot_ids, commit=True, refreshGui=True):
@@ -33,7 +117,7 @@ def clear(parent, shot_ids, commit=True, refreshGui=True):
 	if commit:
 		m.Shot.commit()
 
-	self.grid.gridUpdater.injectColumn2017('assets', refreshData, 'titseditor.clear', highlight=True)
+	self.grid.gridUpdater.injectColumn2017('assets', refreshData, 'shotform_assetboxes.clear', highlight=True)
 	if refreshGui:
 		parent.reloadPanels()#injectColumn = {'assets', refreshData}, highlight=True)
 
@@ -89,13 +173,23 @@ def save(parent, project_id, shot_id, assets, asset_type='', auto_create=True,
 		#from qshot.gui.create_entities import CreateAsset
 		from qshot.sql.model import Asset, Project
 		project = Project.find_one(Project.id==project_id)
+		asset_type = asset_type.lower().replace('asset_','').capitalize()
+		import qshot.gui.create_entities as cr
+
 		for code in missing:
-			ass = Asset(code=code, project=project, type=asset_type)
-			ass.add_to_session()
-		Asset.commit()
+			createDialog = cr.DialogWrapper(parent, parent.app18, 'Asset',
+			                                project=project_id,
+			                                entityData = {'code': code,
+			                                              'type': asset_type})
+			createDialog.exec_()
+			##			#ass = Asset(code=code, project=project, type=asset_type)
+			##			#ass.add_to_session()
+			##		#if commit:
+			##		#	Asset.commit()
 		created_assets = True
 
-	#shot_id = int(self.gui.f_id.text())
+	# Assign assets to shot. If we created a new one AND renamed it in CreateAsset
+	# dialog, it won't show up here. But fix that another time.
 	SHOT = m.Shot.find_one(m.Shot.id==shot_id)
 	ASSETS = m.Asset.find(m.Asset.project_id==project_id,
 	                      m.Asset.code.in_(assets))
@@ -108,7 +202,7 @@ def save(parent, project_id, shot_id, assets, asset_type='', auto_create=True,
 def _refrshGuiAfterSave(SHOT, shot_id, parent, refreshGui):
 	updateArgs = dict(key = 'assets',
 	                  new_data = {shot_id: [x.extract() for x in SHOT.assets]},
-	                  caller = 'titsEditor.save',
+	                  caller = 'shotform_assetboxes.save',
 	                  highlight = True)
 	parent.formGrid.gridUpdater.injectColumn2017(**updateArgs)
 	parent.mainPageGrid.gridUpdater.injectColumn2017(**updateArgs)
@@ -171,7 +265,7 @@ def shotPanel_copy_assets(shotPanel):
 	qg.QApplication.clipboard().setText(','.join(assetcodes))
 
 
-def shotPanel_paste_assets(shotPanel):
+def __shotPanel_paste_assets(shotPanel):
 	assets = qg.QApplication.clipboard().text().split(',')
 	for shot in menu.selectedEntities():
 		assets_on_shot = [x['code'] for x in shot.get('assets', [])]

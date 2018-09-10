@@ -10,6 +10,7 @@ from qshot.lib.qpath import Path
 import qshot.sql.model as m
 import qshot.sm.gui.shotform_widgets as details_widgets
 import qshot.gui.tagEditor2 as tagEditor2
+import qshot.sm.gui.shotform_assetboxes as shotform_assetboxes
 import pprint
 
 from qshot.loggers import register_logger
@@ -119,90 +120,6 @@ def _after_grid_selection_changed(self, view, rows):
 		                                        thisSuckerIsCalledByDetailsTab=True)
 
 
-def setValue_assetBoxes(self, assets):
-	LOG(','.join([x['code'] for x in assets]))
-
-	if self.app18.projectname=='sabeltann':
-		assets_by_type = dict((x,[]) for x in ('char','prop','set',
-		                                       'setdress','vfx','vehicle'))
-		for ass in assets:
-			asstype = ass['type'].lower()
-			if asstype in assets_by_type:
-				assets_by_type[ass['type'].lower()].append(ass['code'])
-
-		for asstype in ('char','prop','set','setdress','vfx','vehicle'):
-			widget = getattr(self.gui, 'f_asset_'+asstype)
-			assets = assets_by_type.get(asstype)
-			if assets:
-				widget = getattr(self.gui, 'f_asset_'+asstype)
-				widget.setValue(assets_by_type[asstype])
-				widget._defaultValue = '#'.join(assets_by_type[asstype])
-			else:
-				widget.clear()
-				widget._defaultValue = ''
-	else:
-		assets_by_type = {'char':[], 'prop': [], 'set':[], 'other': []}
-		for x in assets:
-			asstype = x['type'].lower()
-			# goddamn monkey cant name things right
-			if 'prop' in asstype:
-				asstype = 'prop'
-			elif asstype in ('sets','set'):
-				asstype = 'set'
-			elif asstype == 'char':
-				asstype = 'char'
-			elif asstype in ('delete', 'removed'):
-				continue
-			else:
-				asstype = 'other'
-			assets_by_type[asstype].append(x['code'])
-
-		if hasattr(self.gui, 'f_sm_puppet'):
-			self.gui.f_sm_puppet.setValue(assets_by_type.get('char'))
-			self.gui.f_sm_prop_anim.setValue(assets_by_type['prop'])
-			if hasattr(self.gui, 'f_assets_set'):
-				self.gui.f_assets_set.setValue(assets_by_type['set'])
-			if hasattr(self.gui, 'f_sets'):
-				self.gui.f_sets.setValue(assets_by_type['set'])
-			else:
-				if assets_by_type['set']:
-					qth.setValue2(self.gui.f_location, assets_by_type['set'][0])
-				else:
-					qth.setValue2(self.gui.f_location, '')
-			if hasattr(self.gui, 'f_asset_other'):
-				self.gui.f_asset_other.setValue(assets_by_type['other'])
-
-# Nice idea: but not gonna use it now - different asset boxes per asset type,
-# using obujectName tag
-"""
-def setValue_assetBoxes_ODD(self, assets):
-	asset_types = set([x['type'].lower() for x in assets])
-	asset_types = dict((x,[]) for x in asset_types)
-	asset_widgets = {}
-	for widget in [x for x in self.form.widgets().values()
-	                if x.whatsThis().startswith('asset:')]:
-		asstype = widget.whatsThis().lower().split(':')[1]
-		asset_widgets[asstype] = widget
-
-	for x in assets:
-		asset_types[x['type'].lower()].append(x)
-
-	if asset_types:
-		for asstype, widget in asset_widgets.items():
-			if asstype in asset_types:
-				ass_strings = [x['code'] for x in asset_types[asstype]]
-				widget.setValue(ass_strings)
-			else:
-				widget.clear()
-	else:
-		for widget in asset_widgets.values():
-			widget.clear()
-
-
-
-
-"""
-
 def load_shitbang(self, data):
 	LOG('')
 	raise Exception('load_shitbang')
@@ -244,6 +161,7 @@ def save_assets(self, widget, asset_type, value):
 	               if isinstance(w, tagEditor2.Editor2)]:
 		assets2.extend(widget.tags())
 	assert assets == assets2
+	asset_type = asset_type.replace('asset_','').capitalize()
 # Old stop motion movies - fix later
 ##	# Need to pass all assets to save function, so gather'em up
 ##	assets = self.gui.f_sm_puppet.tags() +  self.gui.f_sm_prop_anim.tags()
@@ -269,19 +187,19 @@ def save_assets(self, widget, asset_type, value):
 ##	              'location': 'Set'}[colname]
 
 	# Do save (and create new assest if user wants to)
-	import qshot.gui.titsEditor as tits
-	saved, created_new = tits.save(self,
-	                               project_id = self.config_page['project']['id'],
-	                               shot_id = int(self.gui.f_id.text()),
-	                               assets = assets,
-	                               asset_type=asset_type)
+	import qshot.sm.gui.shotform_assetboxes as assetboxes
+	saved, created_new = assetboxes.save(self,
+	                                     project_id = self.config_page['project']['id'],
+	                                     shot_id = int(self.gui.f_id.text()),
+	                                     assets = assets,
+	                                     asset_type=asset_type)
 	if not saved:
 		#self.reloadPanels(reloadGrid=True)
 		#self.set_entity(self.current_entity, force=True)
 		self.setCursor(Qt.ArrowCursor)
 		#self.gui.f_sm_puppet.takeTag(value)
 		if self.current_entity.get('assets'):
-			setValue_assetBoxes(self, self.current_entity['assets'])
+			assetboxes.loadAssetBoxes(self, self.current_entity['assets'])
 		_tagEditor_setFocus(widget)
 		return
 

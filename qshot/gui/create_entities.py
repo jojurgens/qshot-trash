@@ -51,9 +51,17 @@ class CreateEntity(qtwindow.MainWindow):
 
 		return qtwindow.MainWindow.__new__(cls)
 
-	def __init__(self, parent, APPX, project=None, standalone=False):
-		self.appx = qshot.core.connect_to_app2(self, APPX, self.__class__.__name__)
+	def __init__(self, parent, APPX, project=None, standalone=False,
+	             entityData=None, closeWhenDone=False):
+		if APPX:
+			self.appx = qshot.core.connect_to_app2(self, APPX, self.__class__.__name__)
+		else:
+			# Not sure if we do need app here - buyt leave it as is for the time being
+			self.appx = None
+
 		self.project = api.resolve('Project', project) if project else None
+		self._entityData = entityData
+		self._closeWhenDone = closeWhenDone
 		self._app_id = ('qScripts','Create%s_%s' \
 		                % (self.entity_type, qshot.__version__))
 		self.popup = None
@@ -205,13 +213,16 @@ class CreateEntity(qtwindow.MainWindow):
 		entities = self._create_entities(**values)
 
 		if entities:
-			self.after_save.emit(entities)
 			if hasattr(self.gui, 'db_id'):
 				self.gui.db_id.setText(
 					'Database id: '+', '.join([str(e.id) for e in entities]))
 
 		self.setCursor(Qt.ArrowCursor)
 		self.gui.saveButton.setDisabled(False)
+		if entities:
+			self.after_save.emit(entities)
+		if self._closeWhenDone:
+			self.close()
 
 
 	def _create_entities(self, **kwargs):
@@ -351,9 +362,14 @@ class CreateAsset(CreateEntity):
 	entity_type = 'Asset'
 	ui_file = create_asset_ui
 
-	def __init__(self, parent,  APPX, project, standalone=False):
-		super(CreateAsset, self).__init__(parent, APPX, project)
+	##def __init__(self, parent,  APPX, project, standalone=False):
+	##	super(CreateAsset, self).__init__(parent, APPX, project)
 
+	def __init__(self, parent, APPX, project, standalone=False, app=None,
+	             entityData=None, closeWhenDone=False):
+		super(CreateAsset, self).__init__(parent, APPX, project,
+		                                  entityData=entityData,
+		                                  closeWhenDone=closeWhenDone)
 
 		#self.resize(370,250)
 
@@ -378,6 +394,12 @@ class CreateAsset(CreateEntity):
 			self.gui.f_thumbnail.setImageOnDrop = False
 			self.gui.f_thumbnail.signal_receivedDrop.connect(self.handleDrop)
 		self._fillTypeMenu()
+
+		if self._entityData:
+			for k, v in self._entityData.items():
+				widget = getattr(self.gui, 'f_'+k)
+				qth.setValue2(widget, v)
+
 
 
 	def _fillTypeMenu(self):
@@ -807,12 +829,31 @@ def show_dialog(parent, APPX, entity_type, project=None, sequence=None):
 	return dialog
 
 
+class DialogWrapper(QtGui.QDialog):
+	def __init__(self, parent, app, entity_type='Asset', project='', **kwargs):
+		super(DialogWrapper, self).__init__(parent)
+		if entity_type!='Asset':
+			raise NotImplementedError('no boogie')
+		self._window = CreateAsset(self, app, project, closeWhenDone=False, **kwargs)
+		self._window.after_save.connect(lambda *x: self.close())
+		lay = QtGui.QVBoxLayout(self)
+		lay.addWidget(self._window.centralWidget())
+		self.setLayout(lay)
+
+##	def close(self):
+##		self
+
+
 if __name__=='__main__':
-	CreateConfig.launch(dark=True, standalone=True, sysexit=False)
-	"""
-	CreateTask.launch(dark=True, project='elias', standalone=True, sysexit=False)
-	cuts = CreateAsset.launch(dark=True, project='knutsen', sysexit=False)
-	CreateUsers.launch(dark=True, sysexit=False)
-	CreateSequence.launch(dark=True, project='knutsen', sysexit=False)
-	CreateConfig.launch(dark=True, project='knutsen', sysexit=False)
-	"""
+	app = QtGui.QApplication([])
+	widget = DialogWrapper(None, None, 'Asset', project='sabeltann')
+	widget.show()
+	app.exec_()
+##if __name__=='__main__':
+##	CreateAsset.launch(dark=True, project='sabeltann', standalone=True, sysexit=False,
+##	                   entityData = {'code': 'fiskepenis', 'type': 'DingBat'}, closeWhenDone=True)
+##	#CreateTask.launch(dark=True, project='elias', standalone=True, sysexit=False)
+######	CreateShots.launch(dark=True, project='knutsen', sequence='q001.0', sysexit=False)
+######	CreateUsers.launch(dark=True, sysexit=False)
+######	CreateSequence.launch(dark=True, project='knutsen', sysexit=False)
+######	CreateConfig.launch(dark=True, project='knutsen', sysexit=False)
