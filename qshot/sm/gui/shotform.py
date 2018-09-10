@@ -1374,8 +1374,10 @@ class Form(_FormBase):
 			widget.blockSignals(False)
 		else:
 			name = widget.whatsThis()
-
-		self.gui.f_sm_puppet.addTag(name)
+		if hasattr(self.gui, 'f_sm_puppet'):
+			self.gui.f_sm_puppet.addTag(name)
+		else:
+			self.gui.f_asset_char.addTag(name)
 
 
 	def clearForm(self, *x): # carl only

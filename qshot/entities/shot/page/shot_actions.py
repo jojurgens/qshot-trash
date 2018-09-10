@@ -702,7 +702,7 @@ def copyPasteAssets(widget, controller, what):
 	if what == 'copy_assets':
 		assets = []
 		if 'assets' not in slected[0]:
-			QtGui.QMessageBox.information(self, 'Error',
+			QtGui.QMessageBox.information(widget, 'Error',
 		                                  'No assets have been assigned to selected shot',
 		                                  QtGui.QMessageBox.Ok)
 			return
@@ -722,7 +722,7 @@ def copyPasteAssets(widget, controller, what):
 			typ = what.split('_')[1]
 			paste_assets = dict((x['id'],x)
 		                        for x in pasteBuffer.get('assets')
-		                        if x['type'].lower().startswith(typ))
+		                        if x['type'].lower()==typ)
 
 		if not paste_assets:
 			QtGui.QMessageBox.warning(widget, 'Error', 'Nothing to paste',

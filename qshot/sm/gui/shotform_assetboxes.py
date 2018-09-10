@@ -17,11 +17,18 @@ from qshot.configg.gui import COLORS
 import qshot.qt.qthelpers as qth
 
 def loadAssetBoxes(self, assets):
-	#shotform_scratch.LOG(','.join([x['code'] for x in assets]))
+	#LOG(','.join([x['code'] for x in assets]))
+
 	if self.APP.page().project['code']=='sabeltann':
+		assets_by_type = dict((x,[]) for x in ('char','prop','set',
+		                                       'setdress','vfx','vehicle'))
+		for ass in assets:
+			asstype = ass['type'].lower()
+			if asstype in assets_by_type:
+				assets_by_type[ass['type'].lower()].append(ass['code'])
+
 		for asstype in ('char','prop','set','setdress','vfx','vehicle'):
 			widget = getattr(self.gui, 'f_asset_'+asstype)
-
 			assets = assets_by_type.get(asstype)
 			if assets:
 				widget = getattr(self.gui, 'f_asset_'+asstype)
@@ -56,9 +63,9 @@ def loadAssetBoxes(self, assets):
 				self.gui.f_sets.setValue(assets_by_type['set'])
 			else:
 				if assets_by_type['set']:
-					qth.qth.setValue2(self.gui.f_location, assets_by_type['set'][0])
+					qth.setValue2(self.gui.f_location, assets_by_type['set'][0])
 				else:
-					qth.qth.setValue2(self.gui.f_location, '')
+					qth.setValue2(self.gui.f_location, '')
 			if hasattr(self.gui, 'f_asset_other'):
 				self.gui.f_asset_other.setValue(assets_by_type['other'])
 
@@ -244,7 +251,7 @@ def shotPanel_copy_assets(shotPanel):
 	qg.QApplication.clipboard().setText(','.join(assetcodes))
 
 
-def shotPanel_paste_assets(shotPanel):
+def __shotPanel_paste_assets(shotPanel):
 	assets = qg.QApplication.clipboard().text().split(',')
 	for shot in menu.selectedEntities():
 		assets_on_shot = [x['code'] for x in shot.get('assets', [])]

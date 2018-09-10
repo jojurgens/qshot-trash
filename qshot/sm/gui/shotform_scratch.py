@@ -199,7 +199,7 @@ def save_assets(self, widget, asset_type, value):
 		self.setCursor(Qt.ArrowCursor)
 		#self.gui.f_sm_puppet.takeTag(value)
 		if self.current_entity.get('assets'):
-			shotform_assetboxes.loa(self, self.current_entity['assets'])
+			shotform_assetboxes.loadAssetBoxes(self, self.current_entity['assets'])
 		_tagEditor_setFocus(widget)
 		return
 
