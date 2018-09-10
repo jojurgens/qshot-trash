@@ -559,7 +559,7 @@ class Details(QtGui.QWidget):
 		# and Prop widgets.
 		if self.current_entity:
 			currentEntityAssets = data.get(self.current_entity['id'], [])
-			scratch.setValue_assetBoxes(self, currentEntityAssets)
+			shotform_assetboxes.loadAssetBoxes(self, currentEntityAssets)
 
 
 	def __save():pass
@@ -1472,8 +1472,10 @@ class Form(_FormBase):
 			widget.blockSignals(False)
 		else:
 			name = widget.whatsThis()
-
-		self.gui.f_sm_puppet.addTag(name)
+		if hasattr(self.gui, 'f_sm_puppet'):
+			self.gui.f_sm_puppet.addTag(name)
+		else:
+			self.gui.f_asset_char.addTag(name)
 
 
 	def clearForm(self, *x): # carl only

@@ -10,16 +10,12 @@ import qshot.api.cache as api_cache
 import qshot.qt.projexui.xmultitagedit as xmultitagedit
 import qshot.qt.projexui.xmultitagedit as xmultitagedit
 from qshot.configg.gui import COLORS
-
-import qshot.qgrid2.data as qgrid_data
-import qshot.qgrid2.columns as qgrid_columns
-import qshot.qgrid2.delegates as qgrid_delegates
-
+import qshot.qt.qthelpers as qth
 
 def loadAssetBoxes(self, assets):
 	#LOG(','.join([x['code'] for x in assets]))
 
-	if self.app18.projectname=='sabeltann':
+	if self.app18.page().project['code']=='sabeltann':
 		assets_by_type = dict((x,[]) for x in ('char','prop','set',
 		                                       'setdress','vfx','vehicle'))
 		for ass in assets:
@@ -69,8 +65,11 @@ def loadAssetBoxes(self, assets):
 			if hasattr(self.gui, 'f_asset_other'):
 				self.gui.f_asset_other.setValue(assets_by_type['other'])
 
+
 # Nice idea: but not gonna use it now - different asset boxes per asset type,
 # using obujectName tag
+
+
 """
 def setValue_assetBoxes_ODD(self, assets):
 	asset_types = set([x['type'].lower() for x in assets])
@@ -174,13 +173,23 @@ def save(parent, project_id, shot_id, assets, asset_type='', auto_create=True,
 		#from qshot.gui.create_entities import CreateAsset
 		from qshot.sql.model import Asset, Project
 		project = Project.find_one(Project.id==project_id)
+		asset_type = asset_type.lower().replace('asset_','').capitalize()
+		import qshot.gui.create_entities as cr
+
 		for code in missing:
-			ass = Asset(code=code, project=project, type=asset_type)
-			ass.add_to_session()
-		Asset.commit()
+			createDialog = cr.DialogWrapper(parent, parent.app18, 'Asset',
+			                                project=project_id,
+			                                entityData = {'code': code,
+			                                              'type': asset_type})
+			createDialog.exec_()
+			##			#ass = Asset(code=code, project=project, type=asset_type)
+			##			#ass.add_to_session()
+			##		#if commit:
+			##		#	Asset.commit()
 		created_assets = True
 
-	#shot_id = int(self.gui.f_id.text())
+	# Assign assets to shot. If we created a new one AND renamed it in CreateAsset
+	# dialog, it won't show up here. But fix that another time.
 	SHOT = m.Shot.find_one(m.Shot.id==shot_id)
 	ASSETS = m.Asset.find(m.Asset.project_id==project_id,
 	                      m.Asset.code.in_(assets))
@@ -256,7 +265,7 @@ def shotPanel_copy_assets(shotPanel):
 	qg.QApplication.clipboard().setText(','.join(assetcodes))
 
 
-def shotPanel_paste_assets(shotPanel):
+def __shotPanel_paste_assets(shotPanel):
 	assets = qg.QApplication.clipboard().text().split(',')
 	for shot in menu.selectedEntities():
 		assets_on_shot = [x['code'] for x in shot.get('assets', [])]

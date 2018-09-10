@@ -10,6 +10,7 @@ from qshot.lib.qpath import Path
 import qshot.sql.model as m
 import qshot.sm.gui.shotform_widgets as details_widgets
 import qshot.gui.tagEditor2 as tagEditor2
+import qshot.sm.gui.shotform_assetboxes as shotform_assetboxes
 import pprint
 
 from qshot.loggers import register_logger
@@ -160,6 +161,7 @@ def save_assets(self, widget, asset_type, value):
 	               if isinstance(w, tagEditor2.Editor2)]:
 		assets2.extend(widget.tags())
 	assert assets == assets2
+	asset_type = asset_type.replace('asset_','').capitalize()
 # Old stop motion movies - fix later
 ##	# Need to pass all assets to save function, so gather'em up
 ##	assets = self.gui.f_sm_puppet.tags() +  self.gui.f_sm_prop_anim.tags()

@@ -618,7 +618,7 @@ def copyPasteAssets(widget, controller, what):
 			typ = what.split('_')[1]
 			paste_assets = dict((x['id'],x)
 		                        for x in pasteBuffer.get('assets')
-		                        if x['type'].lower().startswith(typ))
+		                        if x['type'].lower()==typ)
 
 		if not paste_assets:
 			QtGui.QMessageBox.warning(widget, 'Error', 'Nothing to paste',
