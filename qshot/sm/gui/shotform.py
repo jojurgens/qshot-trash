@@ -16,6 +16,7 @@ import qshot.gui.tagEditor2 as tagEditor2
 import qshot.sm.gui.shotform_widgets as details_widgets
 import qshot.sm.gui.shotform_moviepanel as details_moviepanel
 from qshot.sm.gui.shotform_config  import getPageConfig
+import qshot.sm.gui.shotform_assetboxes as shotform_assetboxes
 import qshot.sm.gui.shotform_scratch as scratch
 import qshot._shameful_hacks as shame
 import qshot.entities.shot.page.shot_actions as shat
@@ -553,7 +554,7 @@ class Details(QtGui.QWidget):
 		and Prop widgets."""
 		if self.current_entity:
 			currentEntityAssets = data.get(self.current_entity['id'], [])
-			scratch.setValue_assetBoxes(self, currentEntityAssets)
+			shotform_assetboxes.loadAssetBoxes(self, currentEntityAssets)
 
 
 	def __save():pass
@@ -701,7 +702,7 @@ class _FormBase(object):
 			if not isinstance(widget, tagEditor2.TagEditor):
 				self.set_widget_value(name, widget, sourcedata)
 
-		scratch.setValue_assetBoxes(self, sourcedata[0].get('assets',[]))
+		shotform_assetboxes.loadAssetBoxes(self, sourcedata[0].get('assets',[]))
 
 		if self.DADDY.DADDY.config_global['playback']['quicktime']['auto_load']:
 			self.DADDY.showWebView(sourcedata)
