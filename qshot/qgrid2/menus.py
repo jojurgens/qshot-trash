@@ -53,8 +53,7 @@ class ViewMenu(_BaseMenu):
 	sig_setViewLayout_box = QtCore.pyqtSignal()
 	sig_setViewLayout_card = QtCore.pyqtSignal()
 
-	sig_showHideColumn = QtCore.pyqtSignal(str)
-	sig_showHideMultipleColumns = QtCore.pyqtSignal(str, list)
+	sig_showHideColumns = QtCore.pyqtSignal(str, list)
 	sig_sortTaskColumn = QtCore.pyqtSignal(str, str)
 
 	sig_setGrouping = QtCore.pyqtSignal(str)
@@ -93,8 +92,6 @@ class ViewMenu(_BaseMenu):
 			self.sig_setViewLayout_box.emit(*args)
 		elif what=='setViewLayout_card':
 			self.sig_setViewLayout_card.emit(*args)
-		elif what=='showHideColumn':
-			self.sig_showHideColumn.emit(*args)
 		elif what=='setGrouping':
 			self.sig_setGrouping.emit(*args)
 		elif what=='setGroupingOff':
@@ -145,15 +142,13 @@ class ViewMenu(_BaseMenu):
 
 		# Colummn visibility subMenu
 		action = self.columnsMenu()
-		action.sig_showHideColumn.connect(
-		        lambda code: self.emit_signal('showHideColumn', code))
-		action.sig_showHideMultipleColumns.connect(
-		        lambda *x: self.sig_showHideMultipleColumns.emit(*x))
+		action.sig_showHideColumns.connect(
+		        lambda *x: self.sig_showHideColumns.emit(*x))
 		action.setIcon(icons['columnVisibility'].getQIcon())
 
 		if clicked_column_name:
 			qth.makeAction(self, 'Hide '+columnConfig['nicename'],
-			           lambda x: self.emit_signal('showHideColumn', clicked_column_name),
+			               lambda: self.sig_showHideColumns.emit('hide', [clicked_column_name])
 			           #icon = ima.icon2('ei.eye-close')
 			           )
 
@@ -316,8 +311,7 @@ class ColumnsMenu(_BaseMenu):
 	__logname = 'qgrid.menus.ColumnsMenu'
 	_debug = qshot.loggers.register_logger(__logname).debug
 
-	sig_showHideColumn = QtCore.pyqtSignal(str)
-	sig_showHideMultipleColumns = QtCore.pyqtSignal(str, list)
+	sig_showHideColumns = QtCore.pyqtSignal(str, list)
 
 	def __init__(self, parent, APP_HACK, columns, title='', showRestoreAction=True):
 		super(ColumnsMenu, self).__init__(parent, APP_HACK)
@@ -360,7 +354,7 @@ class ColumnsMenu(_BaseMenu):
 
 			action = QtGui.QAction(menu)
 			action.triggered[bool].connect(
-		        lambda x, n=col['code']: self.sig_showHideColumn.emit(n))
+		        lambda x, n=col['code']: self.sig_showHideColumns.emit('toggle', [n]))
 
 			action.setText(col['nicename'])
 			action.setCheckable(True)
@@ -387,8 +381,7 @@ class ColumnsMenu(_BaseMenu):
 
 	def showHideAllMenu(self, menu, colgroup=''):
 		def emit(what, columns):
-			print what, columns
-			self.sig_showHideMultipleColumns.emit(what, columns)
+			self.sig_showHideColumns.emit(what, columns)
 		action1 = QtGui.QAction(menu)
 		action2 = QtGui.QAction(menu)
 		action1.setText('Show All')

@@ -1216,8 +1216,7 @@ class _ViewBase(_DragDropMixin):
 		                      itemAt = itemAt)
 		menu.setupMenu(colname)
 
-		menu.sig_showHideColumn.connect(lambda x: self.showHideColumn(x))
-		menu.sig_showHideMultipleColumns.connect(lambda *x: self.showHideColumns(*x))
+		menu.sig_showHideColumns.connect(lambda *x: self.showHideColumns(*x))
 		menu.sig_setGlobalGridOption.connect(lambda x: self.setGlobalGridOption(**x))
 		menu.sig_restoreGridDefaults.connect(self.CONTROLLER.restoreDefaults)
 
@@ -1703,21 +1702,15 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 
 	def __columns(): pass
 
-	def showHideColumn(self, name):
-		if self.columns().isVisible(name):
-			self.hideColumn(name)
-		else:
-			self.showColumn(name)
-		if SIGNALS:
-			self.model().layoutChanged.emit()
+	def showHideColumns(self, operation, names):
+		if operation=='toggle':
+			operation = 'hide' if self.columns().isVisible(names[0]) else 'show'
 
-	def showHideColumns(self, showHide, names):
 		for name in names:
-			if showHide=='show':
+			if operation=='show':
 				self.showColumn(name)
 			else:
-				if name!='code':
-					self.hideColumn(name)
+				self.hideColumn(name)
 		if SIGNALS:
 			self.model().layoutChanged.emit()
 
