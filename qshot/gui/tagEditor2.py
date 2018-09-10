@@ -31,21 +31,24 @@ class Completer(qg.QCompleter):
 
 	def __init__(self, words, parent, APPX, column = ''):
 		super(Completer, self).__init__(words, parent)
-		self.appx = qshot.core.connect_to_app2(self, APPX, 'TagCompleter')
+		if APPX:
+			self.appx = qshot.core.connect_to_app2(self, APPX, 'TagCompleter')
+		else:
+			self.appx = None
 		self.setCaseSensitivity(Qt.CaseInsensitive)
 		self.setPopup(CompleterPopup(parent))
 
 
 class TagCompleter(Completer):
-	def __init__(self, words, parent, APP, entity_type = '', project_id = None, column = ''):
+	def __init__(self, words, parent, APP, entity_type='', project_id=None, **swallow):
 		words = APP.cache.tags.get(entity_type, project_id)
 		super(TagCompleter, self).__init__(words, parent, APP)
 
 
-class AssetCompleter(Completer):
-	def __init__(self, words, parent, APP, entity_type = '', project_id = None, column = ''):
-		# words = [entity_type, 'p:%s' % project_id, 'a','ab','abc'] huh
-		super(AssetCompleter, self).__init__(words, parent, APP)
+##class AssetCompleter(Completer):
+##	def __init__(self, words, parent, APP, entity_type = '', project_id = None, column = ''):
+##		words = [entity_type, 'p:%s' % project_id, 'a','ab','abc']
+##		super(AssetCompleter, self).__init__(words, parent, APP)
 
 
 class Editor2(xmultitagedit.XMultiTagEdit):
@@ -75,18 +78,10 @@ class Editor2(xmultitagedit.XMultiTagEdit):
 		palette.setBrush(QPalette.Highlight, QBrush(QColor(60, 60, 60)))
 		self.setPalette(palette)
 
-	def setCompleterClass(self, completerClass=None, column=None,
-	                      instaLoad=False, **kwargs):
-		self._completer_arguments = kwargs
-		kwargs['column'] = column
-		if completerClass:
-			self._completerClass = completerClass
-		elif column == 'tagstr':
-			self._completerClass = TagCompleter
-		elif column == 'assets':
-			self._completerClass = AssetCompleter
-		elif column == 'sets':
-			self._completerClass = AssetCompleter
+	def setCompleterClass(self, completerClass=None,
+	                      instaLoad=False, **completerArguments):
+		self._completerArguments = completerArguments
+		self._completerClass = completerClass
 		if instaLoad:
 			self._instaLoad = True
 			self.setCompleter()
@@ -111,15 +106,13 @@ class Editor2(xmultitagedit.XMultiTagEdit):
 		if pasteButton:
 			pasteButton.clicked.connect(lambda *x: self.paste())
 
+	@qshot.catch_errors
 	def setCompleter(self, completer=None):
-		# SmAssetCompleter(words, parent, column, pconfig)
-		# AssetCompleter(words, parent, APP, entity_type = '', project_id = None, column = '')
-		try:
-			if completer is None:
-				completer = self._completerClass(None, self, self.appx, **self._completer_arguments)
-			super(Editor2, self).setCompleter(completer)
-		except Exception as err:
-			err
+		if completer is None:
+			completer = self._completerClass(words=None, parent=self,
+			                                 APP=self.appx,
+			                                 **self._completerArguments)
+		super(Editor2, self).setCompleter(completer)
 
 	def focusInEvent(self, event):
 		if not self._instaLoad:

@@ -4,6 +4,7 @@ __all__ = ['Details', 'Form', 'prent2']
 import os
 import datetime as dt
 import warnings
+from  functools import partial
 
 from qshot.qt import QtCore, QtGui, Qt, QtWebKit
 import qshot.qgrid2.constants as qgconst
@@ -235,7 +236,8 @@ class Details(QtGui.QWidget):
 
 		if hasattr(self.gui, 'f_sm_moco'):
 			editWidgetPalette(self.gui.f_sm_moco)
-		editWidgetPalette(self.gui.f_sm_puppet)
+		if hasattr(self.gui, 'f_sm_puppet'):
+			editWidgetPalette(self.gui.f_sm_puppet)
 
 		for w in self.gui.__dict__.values():
 			if isinstance(w, QtGui.QWidget):
@@ -722,7 +724,8 @@ class _FormBase(object):
 		editWidgets = self.widgets()
 
 		for name, widget in editWidgets.items():
-			self.set_widget_value(name, widget, sourcedata)
+			if not isinstance(widget, tagEditor2.TagEditor):
+				self.set_widget_value(name, widget, sourcedata)
 
 		scratch.setValue_assetBoxes(self, sourcedata[0].get(qshot.RELX+'assets',[]))
 
@@ -1119,11 +1122,11 @@ class Form(_FormBase):
 
 
 	def _connect_slots(self):
-		DADDY = self.daddy
+		daddy = self.daddy
 
-		self._connect_help(DADDY)
+		self._connect_help(daddy)
 		self._connect_tabbing()
-		self._connect_editSignal_to_setDirty(DADDY)
+		self._connect_editSignal_to_setDirty(daddy)
 		self._connect_copyPasteButtons()
 		self._connect_puppet_widgets()
 
@@ -1135,14 +1138,14 @@ class Form(_FormBase):
 				lambda: self.shotGroup.loadGroupInGrid())
 
 
-	def _connect_help(self, DADDY):
-		action = QtGui.QAction(DADDY)
+	def _connect_help(self, daddy):
+		action = QtGui.QAction(daddy)
 		action.setShortcut('F1')
 		def show_help(*x):
 			self.show_help(not self._popup_messages_showing)
 		action.triggered[bool].connect(show_help)
-		DADDY.addAction(action)
-		self.gui.helpButton.clicked.connect(lambda *x: show_help(DADDY))
+		daddy.addAction(action)
+		self.gui.helpButton.clicked.connect(lambda *x: show_help(daddy))
 
 
 	def _connect_tabbing(self):
@@ -1161,21 +1164,26 @@ class Form(_FormBase):
 
 	def _connect_copyPasteButtons(self):
 		contr = self.daddy.controller()
-		self.gui.prop_copy.clicked.connect(
-		    lambda *x: shat.copyPasteAssets(self.daddy, contr, 'copy_assets'))
-		self.gui.prop_paste.clicked.connect(
-		    lambda *x: shat.copyPasteAssets(self.daddy, contr, 'paste_prop'))
+		if hasattr(self.gui, 'puppet_copy'):
+			self.gui.puppet_copy.clicked.connect(
+				lambda *x: shat.copyPasteAssets(self.daddy, contr, 'copy_assets'))
+			self.gui.puppet_paste.clicked.connect(
+				lambda *x: shat.copyPasteAssets(self.daddy, contr, 'paste_char'))
 
-		self.gui.puppet_copy.clicked.connect(
-		    lambda *x: shat.copyPasteAssets(self.daddy, contr, 'copy_assets'))
-		self.gui.puppet_paste.clicked.connect(
-		    lambda *x: shat.copyPasteAssets(self.daddy, contr, 'paste_char'))
-
+		for typ in ('char','prop','set','other','vfx','vehicle','setdress'):
+			if hasattr(self.gui, typ+'_copy'):
+				copy, paste = getattr(self.gui, typ+'_copy'), getattr(self.gui, typ+'_paste')
+				copy.clicked.connect(
+				    lambda *x: shat.copyPasteAssets(self.daddy, contr, 'copy_assets'))
+				paste.clicked.connect(
+				    partial(shat.copyPasteAssets, self.daddy, contr, 'paste_'+typ))
+				if 'qshot-dev' in __file__:
+					copy.setToolTip(copy.toolTip()+'\ncopy_assets/paste_'+typ)
 
 	# obfuscate fails here
-	def _connect_editSignal_to_setDirty(self, DADDY):
+	def _connect_editSignal_to_setDirty(self, daddy):
 		self._log.debug('Connect edited signals on widgets to self.set_dirty')
-		shame._obfuscate_ShotDetails__connect_editSignal_to_setDirty(self, DADDY)
+		shame._obfuscate_ShotDetails__connect_editSignal_to_setDirty(self, daddy)
 		# This has been removed in 2.6.6 - I think
 		"""
 ##		for name, widget in self.widgets().items():
@@ -1186,21 +1194,21 @@ class Form(_FormBase):
 ##			if hotkey:
 ##				def focusBunny(widget):
 ##					widget.setFocus()
-##				action = QtGui.QAction(DADDY)
+##				action = QtGui.QAction(daddy)
 ##				action.setShortcut(hotkey)
 ##				action.triggered[bool].connect(lambda x, w=widget: focusBunny(w)) # pyobfuscate
-##				DADDY.addAction(action)
+##				daddy.addAction(action)
 ##
 ##			if isinstance(widget, details_widgets.ComboBox):
 ##				# The ComboBox custom widgets emits signals for changes to lineEdit as well.
 ##				# Use this for all editable combos
 ##				# do we need editFinished or does it emit currentIndexChanged
 ##				widget.valueChanged.connect(
-##			        lambda combo, value, key=name: scratch.save(DADDY, combo, key, value))
+##			        lambda combo, value, key=name: scratch.save(daddy, combo, key, value))
 ##
 ##			elif isinstance(widget, QtGui.QComboBox):
 ##				widget.currentIndexChanged[str].connect(
-##			        lambda value, n=name, w=widget: scratch.save(DADDY, w, n, value))
+##			        lambda value, n=name, w=widget: scratch.save(daddy, w, n, value))
 ##
 ##			elif isinstance(widget, (details_widgets.CompletionTextEdit,
 ##			                         details_widgets.LineEdit)):
@@ -1208,7 +1216,7 @@ class Form(_FormBase):
 ##				widget.looseFocus.connect(lambda *x: self._on_widget_lost_focus(*x))
 ##
 ##			elif isinstance(widget, (QtGui.QCheckBox)):
-##				widget.toggled[bool].connect(lambda x, w=widget: DADDY.save(w, x))
+##				widget.toggled[bool].connect(lambda x, w=widget: daddy.save(w, x))
 ##
 ##			elif isinstance(widget, details_widgets.TagWidget):
 ##				widget.valueChanged.connect(lambda *x: self._on_widget_lost_focus(*x))
@@ -1221,7 +1229,7 @@ class Form(_FormBase):
 ##	                  (self.gui.rb_dialogueNo, False),
 ##	                  (self.gui.rb_dialogueYes, True)]:
 ##			rb.clicked.connect(lambda w=rb, v=value, *x:
-##		                           scratch.save(DADDY, w, 'has_dialogue', v))
+##		                           scratch.save(daddy, w, 'has_dialogue', v))
 		"""
 
 
@@ -1242,7 +1250,9 @@ class Form(_FormBase):
 		pid = self.daddy.project['id']
 		self.gui.f_tagstr._entity_type = 'Shot'
 		self.gui.f_tagstr._project_id = pid
-
+		if self.daddy.projectname=='sabeltann':
+			self._setupCompleters_sabeltann(self, refresh, which)
+			return
 		tags, props, puppets, sets, other = (self.gui.f_tagstr,
 		                                     self.gui.f_sm_prop_anim,
 		                                     self.gui.f_sm_puppet,
@@ -1275,6 +1285,78 @@ class Form(_FormBase):
 		if sets is not None and (not which or 'other' in which):
 			other.setCompleterClass(details_widgets.SmAssetCompleter, 'other', pconfig=self.pconfig)
 
+	def _setupCompleters(self, refresh=False, which=None,
+	                     caller='Details._setupCompleters'):
+		if refresh:
+			self.pconfig = getPageConfig(self.daddy.projectname, True)
+			self.daddy.pconfig = self.pconfig
+
+		pid = self.daddy.config_page['project']['id']
+		self.gui.f_tagstr._entity_type = 'Shot'
+		self.gui.f_tagstr._project_id = pid
+		if self.daddy.projectname=='sabeltann':
+			self._setupCompleters_sabeltann(refresh, which)
+		else:
+			# older projects
+			tags, props, puppets, sets, other = (self.gui.f_tagstr,
+			                                     self.gui.f_sm_prop_anim,
+			                                     self.gui.f_sm_puppet,
+			                                     getattr(self.gui, 'f_sets', None),
+			                                     getattr(self.gui, 'f_asset_other', None))
+			tags.APP = props.APP = puppets.APP = self.APP
+			if not which or 'tags' in which:
+				tags.setCompleterClass(tagEditor2.TagCompleter, entity_type='Shot', project_id=pid)
+
+			if not which or 'prop' in which:
+				props.setCompleterClass(details_widgets.SmAssetCompleter,
+				                        column='prop', pconfig=self.pconfig)
+
+			if not which or 'puppet' in which:
+				puppets.setCompleterClass(details_widgets.SmAssetCompleter,
+				                          column='puppet', pconfig=self.pconfig)
+
+			if sets is not None and (not which or 'sets' in which):
+				sets.setCompleterClass(details_widgets.SmAssetCompleter,
+				                       column='sets', pconfig=self.pconfig)
+
+			if sets is not None and (not which or 'other' in which):
+				other.setCompleterClass(details_widgets.SmAssetCompleter,
+				                        column='other', pconfig=self.pconfig)
+
+##(self, completerClass=None, column=None,
+##	                      instaLoad=False, **kwargs):
+
+	def _setupCompleters_sabeltann(self, refresh, which):
+		self.gui.f_tagstr.setCompleterClass(tagEditor2.TagCompleter,
+		                                    entity_type='Shot',
+		                                    project_id=self.daddy.config_page['project']['id'])
+		#project_id=self.daddy.config_page['project']['id'],)
+
+
+		for asstype in ('char','prop','set','setdress','vfx','vehicle'):
+			widget = getattr(self.gui, 'f_asset_'+asstype)
+			widget.setCompleterClass(completerClass = details_widgets.SabelAssetCompleter2018,
+			                        assetType=asstype, assets=self.pconfig.ASSETS)
+
+##			tags, char, prop, vfx, vehicle, sets, setdress = (
+##			    self.gui.f_tagstr, self.gui.f_asset_char, self.gui.asset_prop,
+##		                                     self.gui.f_sm_prop_anim,
+##		                                     self.gui.f_sm_puppet,
+##		                                     getattr(self.gui, 'f_sets', None),
+##		                                     getattr(self.gui, 'f_asset_other', None))
+
+##			if not which or 'prop' in which:
+##				props.setCompleterClass(details_widgets.SmAssetCompleter, 'prop', pconfig=self.pconfig)
+##
+##			if not which or 'puppet' in which:
+##				puppets.setCompleterClass(details_widgets.SmAssetCompleter, 'puppet', pconfig=self.pconfig)
+##
+##			if sets is not None and (not which or 'sets' in which):
+##				sets.setCompleterClass(details_widgets.SmAssetCompleter, 'sets', pconfig=self.pconfig)
+##
+##			if sets is not None and (not which or 'other' in which):
+##				other.setCompleterClass(details_widgets.SmAssetCompleter, 'other', pconfig=self.pconfig)
+
 
 	def _on_widget_lost_focus(self, widget, value):
 		"""Called when ``looseFocus`` is emitted by the EditWidgets.
@@ -1287,6 +1369,9 @@ class Form(_FormBase):
 		if hasattr(widget, '_defaultValue') \
 		   and widget._defaultValue in (None, '') and value in (None,''):
 			return
+		if isinstance(widget._defaultValue, list):
+			qshot.RAISE_HELL('widget._defaultValue')
+
 		if not hasattr(widget, '_defaultValue'):
 			warnings.warn("widget has no property '_defaultValue'")
 			if key == 'sm_prop_anim':# and (widget._defaultValue or value):
