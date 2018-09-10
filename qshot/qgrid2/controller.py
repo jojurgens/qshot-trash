@@ -366,7 +366,7 @@ class Controller(QtCore.QObject):
 			view.signal_afterGridSelectionChanged.connect(self.signal_afterGridSelectionChanged)
 			view.signal_mouseReleased.connect(self.signal_mouseReleased) # @d939 Subtab change NotePanel etc
 
-		vm.gridView.restoreDefaults.connect(lambda *x: self.settingsRestore(*x)) # deprecate? - well, some guis may need it?
+		vm.gridView.restoreDefaults.connect(lambda *x: self.__settingsRestore(*x))
 		vm.gridView.signal_setGrouping.connect(
 		    lambda *x: self.setGroupingNEW(caller='gridView.signal', *x))
 		vm.gridView.sig_setTaskGrouping.connect(lambda *x: self.setTaskGrouping(*x))
@@ -683,13 +683,17 @@ class Controller(QtCore.QObject):
 		self.COLUMNS.setColumnsWidth(self.savedSettings.columnsWidth)
 		self.gridView.setColumnWidths()
 
-	def restoreDefaults(self):
+	def __restoreDefaults(self):
 		self._log.info('%s - Apply preferences' % self._logName)
 		self._RESTORE_DEFAULTS = True
 		self.savedSettings.setDefaults(preserve=['currentView',
 		                                         'autoCollapseGroups','selected'])
-		self.load(self.DATA.gridRows18)
-		self.applyPreferences()
+		#self.load(self.DATA.gridRows18)
+		#self.applyPreferences()
+		v = self.VIEW
+		visible = [x['code'] for x in self.COLUMNS._initialColumnConfig if not x['hidden']]
+		for col, conf in self.COLUMNS._initialColumnConfig.items():
+			v.setColumnHidden(conf['hidden'])
 
 		def doIt():
 			columnOrder = self.COLUMNS.getColName

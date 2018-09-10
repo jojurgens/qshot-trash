@@ -152,9 +152,11 @@ class ViewMenu(_BaseMenu):
 			           #icon = ima.icon2('ei.eye-close')
 			           )
 
-		qth.makeAction(self, 'Restore Defaults',
-	               lambda x: self.emit_signal('restoreGridDefaults', clicked_column_name),
-			           icon = ima.icon2('fa.undo'))
+		# QGrid restore defaults doesnt really work all that well.
+		# Not important - fix later
+		##qth.makeAction(self, 'Restore Defaults',
+		##               lambda x: self.sig_restoreGridDefaults.emit(),
+		##	           icon = ima.icon2('fa.undo'))
 
 		self.addSeparator()
 

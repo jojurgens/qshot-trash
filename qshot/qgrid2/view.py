@@ -1218,8 +1218,9 @@ class _ViewBase(_DragDropMixin):
 
 		menu.sig_showHideColumns.connect(lambda *x: self.showHideColumns(*x))
 		menu.sig_setGlobalGridOption.connect(lambda x: self.setGlobalGridOption(**x))
-		menu.sig_restoreGridDefaults.connect(self.CONTROLLER.restoreDefaults)
-
+		#menu.sig_restoreGridDefaults.connect(self.CONTROLLER.__restoreDefaults)
+		menu.sig_addCustomColumn.connect(
+		    lambda: self.CONTROLLER.signal_command_view.emit('addCustomColumn', {}))
 		menu.sig_sortTaskColumn.connect( lambda *x: self.sortTaskColumn(*x))
 
 		if CONTEXT_SIGNALS and hasattr(menu, 'groupingMenu') and isinstance(self, TreeView):
