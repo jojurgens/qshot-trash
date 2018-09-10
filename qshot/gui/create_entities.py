@@ -24,6 +24,7 @@ import qshot.ui.create.create_task_ui  as create_task_ui
 import qshot.ui.create.create_asset_ui as create_asset_ui
 import qshot.ui.create.create_thing_ui as create_thing_ui
 import qshot.ui.create.create_shots_ui as create_shots_ui
+import qshot.ui.create.create_columnschema_ui as create_columnschema_ui
 from qshot.config import default_projects
 
 import qshot.config as CONFIG
@@ -77,7 +78,6 @@ class CreateEntity(qtwindow.MainWindow):
 ##			return self._dbconfig.get(code)
 ##		else:
 ##			return self.appx.dbconfig.get(code)
-
 
 	def setupUi(self, parent=None):
 		self.__debug('execute ui file')
@@ -224,7 +224,6 @@ class CreateEntity(qtwindow.MainWindow):
 		if self._closeWhenDone:
 			self.close()
 
-
 	def _create_entities(self, **kwargs):
 		raise Exception("The '_create_entities' method must be implemented in the entity subclass")
 
@@ -319,6 +318,50 @@ class CreateConfig(CreateEntity):
 		conf = api_config.Config2().add(**kwargs)
 		return [conf]
 
+class CreateColumnSchema(CreateEntity):
+	entity_type = 'ColumnSchema'
+	ui_file = create_columnschema_ui
+
+	def setupUi(self, parent=None):
+		super(CreateColumnSchema, self).setupUi(parent)
+		self.gui.f_name.textChanged.connect(self._nameEdited)
+		self.gui.f_code.textEdited.connect(
+		    lambda *x: setattr(self.gui.f_code, 'EDITED', True))
+		self.gui.f_code.EDITED = False
+
+	def _nameEdited(self, text):
+		code = text.lower().replace(' ', '_')
+		#codeValue = self.gui.f_code.text()
+		#if codeValue=='' or code.startswith(codeValue):
+		if code==self.gui.f_code.text():
+			self.gui.f_code.EDITED = False
+		if not self.gui.f_code.EDITED:
+			self.gui.f_code.setText(code)
+
+	def _create_entities(self, project, code, name, datatype, link_type,
+	                     category='', description=''):
+		import qshot.api.properties as custcol
+		project = api.resolve_one('Project', project)
+		code = custcol.get_column_name(link_type, project, code)
+
+		args = locals().copy(); del args['self'], args['custcol']
+
+		column = custcol.ColumnSchemaCache.get(link_type, project,
+		                                       column_name=code,
+		                                       refresh=True)
+		if column:
+			QtGui.QMessageBox.warning(self, 'Column Exists',
+			                              "A column named '%s' already exists on this project",
+			                              QtGui.QMessageBox.Ok)
+			return
+
+		column = custcol.get_custom_column_schema(create_missing=True,
+		                                          commit=True, **args)
+		QtGui.QMessageBox.information(self, 'Created Column',
+		                              ("Please restart Qshot, then go to the\n"
+		                               "columns menu to make your new column visible"),
+		                              QtGui.QMessageBox.Ok)
+
 
 class CreateUsers(CreateEntity):
 	entity_type = 'User'
@@ -370,8 +413,6 @@ class CreateAsset(CreateEntity):
 		super(CreateAsset, self).__init__(parent, APPX, project,
 		                                  entityData=entityData,
 		                                  closeWhenDone=closeWhenDone)
-
-		#self.resize(370,250)
 
 		# dont try to do anything smart if user has dropped a folder or file;
 		# it may be none-default
@@ -830,11 +871,19 @@ def show_dialog(parent, APPX, entity_type, project=None, sequence=None):
 
 
 class DialogWrapper(QtGui.QDialog):
+	_widgetClasses = {
+	    'Asset': CreateAsset,
+	    'ColumnSchema': CreateColumnSchema
+	    }
 	def __init__(self, parent, app, entity_type='Asset', project='', **kwargs):
 		super(DialogWrapper, self).__init__(parent)
-		if entity_type!='Asset':
+
+		if entity_type in self._widgetClasses:
+			cls = self._widgetClasses[entity_type]
+		else:
 			raise NotImplementedError('no boogie')
-		self._window = CreateAsset(self, app, project, closeWhenDone=False, **kwargs)
+
+		self._window = cls(self, app, project, closeWhenDone=False, **kwargs)
 		self._window.after_save.connect(lambda *x: self.close())
 		lay = QtGui.QVBoxLayout(self)
 		lay.addWidget(self._window.centralWidget())
@@ -846,7 +895,7 @@ class DialogWrapper(QtGui.QDialog):
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])
-	widget = DialogWrapper(None, None, 'Asset', project='sabeltann')
+	widget = DialogWrapper(None, None, 'ColumnSchema', project='sabeltann')
 	widget.show()
 	app.exec_()
 ##if __name__=='__main__':

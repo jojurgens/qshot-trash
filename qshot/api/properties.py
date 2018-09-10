@@ -73,7 +73,7 @@ class ColumnSchemaCache(object):
 
 
 def get_schema(link_type, project, code, datatype='', name='',
-               create_missing=False, commit=COMMIT):
+               create_missing=False, commit=COMMIT, **args):
 	from . import cache
 	project = cache.ProjectCache.get(project)
 
@@ -102,20 +102,22 @@ def get_schema(link_type, project, code, datatype='', name='',
 		if not datatype:
 			raise qshot.ArgumentError('datatype not specified')
 
-		args = {
+		args.update({
 		    'link_type': link_type,
 		    'code': code,
 		    'name': name,
 		    'datatype': datatype
-		}
+		})
 		if isinstance(project, (int, long)):
 			args['project_id'] = project
 		else:
-			args['project'] = project
-		schema = ColumnSchema(**args)
+			args['project_id'] = project['id']
 
+		schema = ColumnSchema(**args)
 		if commit:
 			schema.add_to_session(True)
+		ColumnSchemaCache.clear()
+
 	return schema
 
 def get_column_name(link_type, project, code):
