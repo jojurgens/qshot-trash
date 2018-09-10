@@ -16,6 +16,91 @@ import qshot.qgrid2.columns as qgrid_columns
 import qshot.qgrid2.delegates as qgrid_delegates
 
 
+def loadAssetBoxes(self, assets):
+	#LOG(','.join([x['code'] for x in assets]))
+
+	if self.app18.projectname=='sabeltann':
+		assets_by_type = dict((x,[]) for x in ('char','prop','set',
+		                                       'setdress','vfx','vehicle'))
+		for ass in assets:
+			asstype = ass['type'].lower()
+			if asstype in assets_by_type:
+				assets_by_type[ass['type'].lower()].append(ass['code'])
+
+		for asstype in ('char','prop','set','setdress','vfx','vehicle'):
+			widget = getattr(self.gui, 'f_asset_'+asstype)
+			assets = assets_by_type.get(asstype)
+			if assets:
+				widget = getattr(self.gui, 'f_asset_'+asstype)
+				widget.setValue(assets_by_type[asstype])
+				widget._defaultValue = '#'.join(assets_by_type[asstype])
+			else:
+				widget.clear()
+				widget._defaultValue = ''
+	else:
+		assets_by_type = {'char':[], 'prop': [], 'set':[], 'other': []}
+		for x in assets:
+			asstype = x['type'].lower()
+			# goddamn monkey cant name things right
+			if 'prop' in asstype:
+				asstype = 'prop'
+			elif asstype in ('sets','set'):
+				asstype = 'set'
+			elif asstype == 'char':
+				asstype = 'char'
+			elif asstype in ('delete', 'removed'):
+				continue
+			else:
+				asstype = 'other'
+			assets_by_type[asstype].append(x['code'])
+
+		if hasattr(self.gui, 'f_sm_puppet'):
+			self.gui.f_sm_puppet.setValue(assets_by_type.get('char'))
+			self.gui.f_sm_prop_anim.setValue(assets_by_type['prop'])
+			if hasattr(self.gui, 'f_assets_set'):
+				self.gui.f_assets_set.setValue(assets_by_type['set'])
+			if hasattr(self.gui, 'f_sets'):
+				self.gui.f_sets.setValue(assets_by_type['set'])
+			else:
+				if assets_by_type['set']:
+					qth.setValue2(self.gui.f_location, assets_by_type['set'][0])
+				else:
+					qth.setValue2(self.gui.f_location, '')
+			if hasattr(self.gui, 'f_asset_other'):
+				self.gui.f_asset_other.setValue(assets_by_type['other'])
+
+# Nice idea: but not gonna use it now - different asset boxes per asset type,
+# using obujectName tag
+"""
+def setValue_assetBoxes_ODD(self, assets):
+	asset_types = set([x['type'].lower() for x in assets])
+	asset_types = dict((x,[]) for x in asset_types)
+	asset_widgets = {}
+	for widget in [x for x in self.form.widgets().values()
+	                if x.whatsThis().startswith('asset:')]:
+		asstype = widget.whatsThis().lower().split(':')[1]
+		asset_widgets[asstype] = widget
+
+	for x in assets:
+		asset_types[x['type'].lower()].append(x)
+
+	if asset_types:
+		for asstype, widget in asset_widgets.items():
+			if asstype in asset_types:
+				ass_strings = [x['code'] for x in asset_types[asstype]]
+				widget.setValue(ass_strings)
+			else:
+				widget.clear()
+	else:
+		for widget in asset_widgets.values():
+			widget.clear()
+
+
+
+
+"""
+
+
 def clear(parent, shot_ids, commit=True, refreshGui=True):
 	reply = qg.QMessageBox.question(parent,
 	                                "Remove assets from shot",

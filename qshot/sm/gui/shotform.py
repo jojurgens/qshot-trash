@@ -16,7 +16,8 @@ import qshot.config as CONFIG
 import qshot.qt.delayedSignalProxy
 import qshot.sm.gui.shotform_widgets as details_widgets
 import qshot.gui.tagEditor2 as tagEditor2
-import qshot.sm.gui.shotform_moviepanel as details_moviepanel
+import qshot.sm.gui.shotform_moviepanel as shotform_moviepanel
+import qshot.sm.gui.shotform_assetboxes as shotform_assetboxes
 from qshot.sm.gui.shotform_config import getPageConfig
 import qshot.sm.gui.shotform_scratch as scratch
 import qshot._shameful_hacks as shame
@@ -155,7 +156,7 @@ class Details(QtGui.QWidget):
 		# deprecate:
 		if hasattr(self.gui, 'quicktimeMenu'):
 			self.gui.quicktimeMenu = \
-				details_moviepanel.QuicktimeSettingsMenu(self, self.mainPage.config_global)
+				shotform_moviepanel.QuicktimeSettingsMenu(self, self.mainPage.config_global)
 			self.gui.quicktimeSettingsButton.setMenu(self.gui.quicktimeMenu)
 			self.gui.quicktimeSettingsButton.setIcon(qicons2.apps.quicktime_grey.getQIcon())
 
@@ -188,7 +189,7 @@ class Details(QtGui.QWidget):
 		self.gui.f_id.setMinimumWidth(80)
 		self.gui.puppet_combo.view().setMinimumWidth(120)
 
-		self.thumbController = details_moviepanel.ThumbnailController(self)
+		self.thumbController = shotform_moviepanel.ThumbnailController(self)
 
 		import qshot.gui.misc
 		fontMenu = qshot.gui.misc.FontSizeMenu(self)
@@ -727,7 +728,7 @@ class _FormBase(object):
 			if not isinstance(widget, tagEditor2.TagEditor):
 				self.set_widget_value(name, widget, sourcedata)
 
-		scratch.setValue_assetBoxes(self, sourcedata[0].get(qshot.RELX+'assets',[]))
+		shotform_assetboxes.loadAssetBoxes(self, sourcedata[0].get(qshot.RELX+'assets',[]))
 
 		if self.app18.preferences2018.playPrefs['quicktime']['auto_load']:
 			self.daddy.showWebView(sourcedata)
