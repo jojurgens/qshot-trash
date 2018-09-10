@@ -1303,7 +1303,7 @@ class Form(_FormBase):
 			                                     self.gui.f_sm_puppet,
 			                                     getattr(self.gui, 'f_sets', None),
 			                                     getattr(self.gui, 'f_asset_other', None))
-			tags.APP = props.APP = puppets.APP = self.APP
+			tags.APP = props.APP = puppets.APP = self.app18
 			if not which or 'tags' in which:
 				tags.setCompleterClass(tagEditor2.TagCompleter, entity_type='Shot', project_id=pid)
 
@@ -1397,7 +1397,7 @@ class Form(_FormBase):
 		self._set_framelength_label(sourcedata)
 
 		# dialogue radioButtons
-		if hasattr(self.gui, 'rb_dialogueUnknown'):
+		if hasattr(self.gui, 'rb_dialogueUnknown') and 'has_dialogue' in ent:
 			self._set_dialogue_radioButtons(ent['has_dialogue'])
 
 		if self.shotGroup:

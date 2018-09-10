@@ -122,38 +122,14 @@ def _after_grid_selection_changed(self, view, rows):
 def setValue_assetBoxes(self, assets):
 	LOG(','.join([x['code'] for x in assets]))
 
-	assets_by_type = {'char':[], 'prop': [], 'set':[], 'other': []}
-	for x in assets:
-		asstype = x['type'].lower()
-		# goddamn monkey cant name things right
-		if 'prop' in asstype:
-			asstype = 'prop'
-		elif asstype in ('sets','set'):
-			asstype = 'set'
-		elif asstype == 'char':
-			asstype = 'char'
-		elif asstype in ('delete', 'removed'):
-			continue
-		else:
-			asstype = 'other'
-		assets_by_type[asstype].append(x['code'])
+	if self.app18.projectname=='sabeltann':
+		assets_by_type = dict((x,[]) for x in ('char','prop','set',
+		                                       'setdress','vfx','vehicle'))
+		for ass in assets:
+			asstype = ass['type'].lower()
+			if asstype in assets_by_type:
+				assets_by_type[ass['type'].lower()].append(ass['code'])
 
-	if hasattr(self.gui, 'f_sm_puppet'):
-		self.gui.f_sm_puppet.setValue(assets_by_type.get('char'))
-		self.gui.f_sm_prop_anim.setValue(assets_by_type['prop'])
-		if hasattr(self.gui, 'f_assets_set'):
-			self.gui.f_assets_set.setValue(assets_by_type['set'])
-		if hasattr(self.gui, 'f_sets'):
-			self.gui.f_sets.setValue(assets_by_type['set'])
-		else:
-			if assets_by_type['set']:
-				qth.setValue2(self.gui.f_location, assets_by_type['set'][0])
-			else:
-				qth.setValue2(self.gui.f_location, '')
-		if hasattr(self.gui, 'f_asset_other'):
-			self.gui.f_asset_other.setValue(assets_by_type['other'])
-	else:
-		# new sabeltann style (tm)
 		for asstype in ('char','prop','set','setdress','vfx','vehicle'):
 			widget = getattr(self.gui, 'f_asset_'+asstype)
 			assets = assets_by_type.get(asstype)
@@ -164,8 +140,37 @@ def setValue_assetBoxes(self, assets):
 			else:
 				widget.clear()
 				widget._defaultValue = ''
+	else:
+		assets_by_type = {'char':[], 'prop': [], 'set':[], 'other': []}
+		for x in assets:
+			asstype = x['type'].lower()
+			# goddamn monkey cant name things right
+			if 'prop' in asstype:
+				asstype = 'prop'
+			elif asstype in ('sets','set'):
+				asstype = 'set'
+			elif asstype == 'char':
+				asstype = 'char'
+			elif asstype in ('delete', 'removed'):
+				continue
+			else:
+				asstype = 'other'
+			assets_by_type[asstype].append(x['code'])
 
-
+		if hasattr(self.gui, 'f_sm_puppet'):
+			self.gui.f_sm_puppet.setValue(assets_by_type.get('char'))
+			self.gui.f_sm_prop_anim.setValue(assets_by_type['prop'])
+			if hasattr(self.gui, 'f_assets_set'):
+				self.gui.f_assets_set.setValue(assets_by_type['set'])
+			if hasattr(self.gui, 'f_sets'):
+				self.gui.f_sets.setValue(assets_by_type['set'])
+			else:
+				if assets_by_type['set']:
+					qth.setValue2(self.gui.f_location, assets_by_type['set'][0])
+				else:
+					qth.setValue2(self.gui.f_location, '')
+			if hasattr(self.gui, 'f_asset_other'):
+				self.gui.f_asset_other.setValue(assets_by_type['other'])
 
 # Nice idea: but not gonna use it now - different asset boxes per asset type,
 # using obujectName tag
@@ -313,11 +318,12 @@ def save(self, widget, colname, value):
 			return
 		LOG(colname)
 		self.setCursor(Qt.BusyCursor)
-
-		if (colname.startswith('asset_')
-		    or colname in ('sm_puppet', 'sm_prop_anim', 'location', 'assets_set',
-		                   'sm_sets', 'sets', 'asset_other')):# and value:
-			save_assets(self, widget, colname.capitalize(), value)
+		if colname in ('sm_puppet', 'sm_prop_anim', 'location', 'assets_set',
+		                   'sm_sets', 'sets', 'asset_other'):
+			raise DeprecationWarning('old asset shitboxes')
+		if colname.startswith('asset_'):
+			asstype = colname.replace('asset_','').capitalize()
+			save_assets(self, widget, asstype, value)
 			self.setCursor(Qt.ArrowCursor)
 			LOG('save done')
 			return

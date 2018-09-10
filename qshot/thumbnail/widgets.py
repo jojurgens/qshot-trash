@@ -42,14 +42,13 @@ class FilmStrip(object):
 		painter = QtGui.QPainter()
 		self._option.rect.rect = self.rect()
 		painter.begin(self)
-		qgrid_delegates_filmstrip._paintFilmStrip(
-		                               self, painter, self._option, None,
-		                               self.rect(),
-		                               self._thumbnail,
-		                               self._filmstrip,
-		                               parentIsWidget = True,
-		                               showQuicktimeIcon = self._showQuicktimeIcon,
-		)
+		delegates_filmstrip._paintFilmStrip(
+		                    self, painter, self._option, None,
+		                    self.rect(),
+		                    self._thumbnail,
+		                    self._filmstrip,
+		                    parentIsWidget = True,
+		                    showQuicktimeIcon = self._showQuicktimeIcon)
 		if text:
 			painter.drawText(*text)
 		painter.end()
