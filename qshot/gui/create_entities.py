@@ -19,6 +19,7 @@ import qshot
 import qconfig.naming as qname
 import qshot.loggers as logger
 import qshot.qt.window as qtwindow
+import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.ui.create.create_user_ui  as create_user_ui
 import qshot.ui.create.create_task_ui  as create_task_ui
@@ -54,9 +55,11 @@ class CreateEntity(qtwindow.MainWindow):
 
 		return qtwindow.MainWindow.__new__(cls)
 
-	def __init__(self, parent, project=None, standalone=False, app=None):
+	def __init__(self, parent, project=None, standalone=False, app=None, entityData=None, closeWhenDone=False):
 		self.APP = app
 		self.project = resolve('Project', project) if project else None
+		self._entityData = entityData
+		self._closeWhenDone = closeWhenDone
 		self._app_id = ('qScripts','Create%s_%s' \
 		                % (self.entity_type, qshot.__version__))
 		self.popup = None
@@ -214,6 +217,8 @@ class CreateEntity(qtwindow.MainWindow):
 
 		self.setCursor(Qt.ArrowCursor)
 		self.gui.saveButton.setDisabled(False)
+		if self._closeWhenDone:
+			self.close()
 
 
 	def _create_entities(self, **kwargs):
@@ -360,8 +365,9 @@ class CreateAsset(CreateEntity):
 	entity_type = 'Asset'
 	ui_file = create_asset_ui
 
-	def __init__(self, parent, project, standalone=False, app=None):
-		super(CreateAsset, self).__init__(parent, project, app=app)
+	def __init__(self, parent, project, standalone=False, app=None, entityData=None, closeWhenDone=False):
+		super(CreateAsset, self).__init__(parent, project, app=app,
+		                                  entityData=entityData, closeWhenDone=closeWhenDone)
 
 		#self.resize(370,250)
 
@@ -389,6 +395,12 @@ class CreateAsset(CreateEntity):
 			else:
 				self.gui.f_thumbnail.hide()
 		self._fillTypeMenu()
+
+		if self._entityData:
+			for k, v in self._entityData.items():
+				widget = getattr(self.gui, 'f_'+k)
+				qth.setValue2(widget, v)
+
 
 
 	def _fillTypeMenu(self):
@@ -828,8 +840,18 @@ def show_dialog(parent, entity_type, project=None, sequence=None, app=None):
 	return dialog
 
 
+class WrappedInDialog(QtGui.QDialog):
+	def __init__(self, parent, entity_type='Asset', **kwargs):
+		super(CreateDialog, self).__init__(parent)
+		if entity_type!='Asset':
+			raise NotImplementedError('no boogie')
+		self._window = cr.CreateAsset(parent=self, **kwargs)
+		self.setLayout(self._window.layout())
+
+
 if __name__=='__main__':
-	CreateAsset.launch(dark=True, project='kongsberg_ics', standalone=True, sysexit=False)
+	CreateAsset.launch(dark=True, project='sabeltann', standalone=True, sysexit=False,
+	                   entityData = {'code': 'fiskepenis', 'type': 'DingBat'}, closeWhenDone=True)
 	#CreateTask.launch(dark=True, project='elias', standalone=True, sysexit=False)
 ####	CreateShots.launch(dark=True, project='knutsen', sequence='q001.0', sysexit=False)
 ####	CreateUsers.launch(dark=True, sysexit=False)

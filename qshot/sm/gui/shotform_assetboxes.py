@@ -173,11 +173,18 @@ def save(parent, project_id, shot_id, assets, asset_type='', auto_create=True,
 		#from qshot.gui.create_entities import CreateAsset
 		from qshot.sql.model import Asset, Project
 		project = Project.find_one(Project.id==project_id)
+		asset_type = asset_type.replace('asset_','').capitalize()
+		import qshot.gui.create_entities as cr
+
 		for code in missing:
-			ass = Asset(code=code, project=project, type=asset_type)
-			ass.add_to_session()
-		if commit:
-			Asset.commit()
+			createDialog = cr.CreateAsset(parent=parent, project=project_id,
+			                              entityData = {'code': code, 'type': asset_type},
+			                              closeWhenDone=True)
+			createDialog.show()
+##			#ass = Asset(code=code, project=project, type=asset_type)
+##			#ass.add_to_session()
+##		#if commit:
+##		#	Asset.commit()
 		created_assets = True
 
 	#shot_id = int(self.gui.f_id.text())

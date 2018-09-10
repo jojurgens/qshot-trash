@@ -162,6 +162,7 @@ def save_assets(self, widget, asset_type, value):
 	               if isinstance(w, tagEditor2.TagEditor)]:
 		assets2.extend(widget.tags())
 	assert assets == assets2
+	asset_type = asset_type.replace('asset_','').capitalize()
 # Old stop motion movies - fix later
 ##	# Need to pass all assets to save function, so gather'em up
 ##	assets = self.gui.f_sm_puppet.tags() +  self.gui.f_sm_prop_anim.tags()
@@ -311,8 +312,8 @@ def save(self, widget, colname, value):
 
 
 def _restorePreviousSelection(self):
-		self.GRID.reload(select_rows=[self.current_entity['id']])
-		self.reloadPanels()
+	self.GRID.reload(select_rows=[self.current_entity['id']])
+	self.reloadPanels()
 
 
 ##def _refresh_tags_after_save(self, value):
