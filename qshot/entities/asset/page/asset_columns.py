@@ -73,7 +73,7 @@ def afterTagsChanged(view, value):
 
 
 class AssetCell(qshot.qgrid.data.Cell):
-	# almost identical to titsEditor.Cell
+	# almost identical to shotform_assetboxes.Cell
 
 	def set_data(self):
 		self.value = self._rowSourceData.get(self._columnConfig.code) or ''

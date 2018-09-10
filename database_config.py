@@ -24,12 +24,12 @@ else:
 
 	# ==========================================================================
 	# DAAAANGEEEEROUS OH MY GOD WE ALL GONNA DIIIIIEEEEE
-	TEST_DB = False
+	TEST_DB = True
 
 	if TEST_DB:
 		# Make absolutely sure that we're actually supposed to run with test db,
 		# in case we deployed this while drunk
-		if not ((_username=='jo' and _hostname == 'stasjon70') \
+		if not ((_username=='jo' and _hostname in ('stasjon70', 'stasjon109')) \
 		        or ('qshot-test_db' in __file__))\
 		   or '/qshot/' in __file__.replace('\\','/')\
 		   or 'stable' in __file__:

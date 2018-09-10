@@ -12,7 +12,7 @@ import qshot.entities.shot.page.shot_cell as shot_cell
 import qshot.entities.qgrid as qgrid
 import qshot.entities.prettydate as prdate
 import qshot.gui.tagEditor2 as tagEditor
-import qshot.gui.titsEditor as titsEditor
+import qshot.sm.gui.shotform_assetboxes as shotform_assetboxes
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 import qshot.gui.columns.editorial_columns as editorial_columns
 import qshot.gui.columns.path_columns as path_columns
@@ -28,7 +28,6 @@ import qshot.icons2 as qicons
 WORDWRAP = True
 
 class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
-
 	def __init__(self, projectname='', gridConfig=None, **swallow):
 		self.projectname = projectname
 		SOLAN2  = projectname == 'solan2'
@@ -87,7 +86,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    tagEditor.Column('vfx_tags', nicename='Vfx Tags',
 		                     hidden=True, private=not SM,
 		                     editable=False),
-		    titsEditor.Column('assets', hidden=K4),
+		    shotform_assetboxes.Column('assets', hidden=K4),
 
 		    ('set',       'Set',       'str',      False,    {'hidden': options['show_set'],
 		                                                      'textColor': Color2(look.colors.asset.set2)}),

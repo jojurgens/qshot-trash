@@ -32,7 +32,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def add_items(self):
 		self.__debug('')
 ##		if self.first.columnConfig.code == 'assets':
-##			import qshot.gui.titsEditor as tits
+##			import qshot.sm.gui.shotform_assetboxes as tits
 ##			self.makeAction("Copy Assets",
 ##				            lambda: tits.menu_copy_assets(self),
 ##				            icon = qicons2.Icon(r"C:\qvisten_pipeline\qshot\qshot\ui\icons_gui\actions\copy.png"))

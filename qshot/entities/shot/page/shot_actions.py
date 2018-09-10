@@ -675,7 +675,7 @@ def rename_shots(daddy, daddyWidget=None):
 
 
 def copyPasteAssets(widget, controller, what):
-	import qshot.gui.titsEditor as tits
+	import qshot.sm.gui.shotform_assetboxes as assetboxes
 	mainWindow = widget.topLevelWidget()
 	page =  mainWindow.current_page()
 	slected = controller.selectedData()
@@ -734,7 +734,7 @@ def copyPasteAssets(widget, controller, what):
 		                      if x['id'] not in paste_assets]
 			shot_assets.extend(paste_assets.values())
 
-			tits.save(mainWindow.current_page(),
+			assetboxes.save(mainWindow.current_page(),
 		              project_id = slectedShot['project_id'],
 		              shot_id = slectedShot['id'],
 		              assets = shot_assets,
@@ -747,7 +747,7 @@ def copyPasteAssets(widget, controller, what):
 		widget.reloadPanels()
 
 	elif what=='clear_assets':
-		tits.clear(widget, [x['id'] for x in slected], refreshGui=True)
+		assetboxes.clear(widget, [x['id'] for x in slected], refreshGui=True)
 		widget.reloadPanels()
 
 
