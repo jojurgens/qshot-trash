@@ -210,13 +210,14 @@ class CreateEntity(qtwindow.MainWindow):
 		entities = self._create_entities(**values)
 
 		if entities:
-			self.after_save.emit(entities)
 			if hasattr(self.gui, 'db_id'):
 				self.gui.db_id.setText(
 					'Database id: '+', '.join([str(e.id) for e in entities]))
 
 		self.setCursor(Qt.ArrowCursor)
 		self.gui.saveButton.setDisabled(False)
+		if entities:
+			self.after_save.emit(entities)
 		if self._closeWhenDone:
 			self.close()
 
@@ -840,20 +841,31 @@ def show_dialog(parent, entity_type, project=None, sequence=None, app=None):
 	return dialog
 
 
-class WrappedInDialog(QtGui.QDialog):
+class DialogWrapper(QtGui.QDialog):
 	def __init__(self, parent, entity_type='Asset', **kwargs):
-		super(CreateDialog, self).__init__(parent)
+		super(DialogWrapper, self).__init__(parent)
 		if entity_type!='Asset':
 			raise NotImplementedError('no boogie')
-		self._window = cr.CreateAsset(parent=self, **kwargs)
-		self.setLayout(self._window.layout())
+		self._window = CreateAsset(parent=self, closeWhenDone=False, **kwargs)
+		self._window.after_save.connect(lambda *x: self.close())
+		lay = QtGui.QVBoxLayout(self)
+		lay.addWidget(self._window.centralWidget())
+		self.setLayout(lay)
+
+##	def close(self):
+##		self
 
 
 if __name__=='__main__':
-	CreateAsset.launch(dark=True, project='sabeltann', standalone=True, sysexit=False,
-	                   entityData = {'code': 'fiskepenis', 'type': 'DingBat'}, closeWhenDone=True)
-	#CreateTask.launch(dark=True, project='elias', standalone=True, sysexit=False)
-####	CreateShots.launch(dark=True, project='knutsen', sequence='q001.0', sysexit=False)
-####	CreateUsers.launch(dark=True, sysexit=False)
-####	CreateSequence.launch(dark=True, project='knutsen', sysexit=False)
-####	CreateConfig.launch(dark=True, project='knutsen', sysexit=False)
+	app = QtGui.QApplication([])
+	widget = DialogWrapper(None, 'Asset', project='sabeltann')
+	widget.show()
+	app.exec_()
+##if __name__=='__main__':
+##	CreateAsset.launch(dark=True, project='sabeltann', standalone=True, sysexit=False,
+##	                   entityData = {'code': 'fiskepenis', 'type': 'DingBat'}, closeWhenDone=True)
+##	#CreateTask.launch(dark=True, project='elias', standalone=True, sysexit=False)
+######	CreateShots.launch(dark=True, project='knutsen', sequence='q001.0', sysexit=False)
+######	CreateUsers.launch(dark=True, sysexit=False)
+######	CreateSequence.launch(dark=True, project='knutsen', sysexit=False)
+######	CreateConfig.launch(dark=True, project='knutsen', sysexit=False)
