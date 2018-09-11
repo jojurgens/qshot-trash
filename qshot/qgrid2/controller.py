@@ -122,6 +122,7 @@ class Controller(QtCore.QObject):
 	             dark = True,
 	             focusShit = True,
 		         thumbnailRatio = 1,
+	             addCustomColumns = False,
 
 		         lazy = False,
 	             objectName2018 = '',
@@ -181,6 +182,7 @@ class Controller(QtCore.QObject):
 
 		    'config_page':config_page,
 		    'focusShit':  focusShit,
+		    'addCustomColumns': addCustomColumns,
 
 			'delegates':  {
 				'cardWidth': cardWidth,

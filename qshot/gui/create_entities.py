@@ -329,6 +329,10 @@ class CreateColumnSchema(CreateEntity):
 		    lambda *x: setattr(self.gui.f_code, 'EDITED', True))
 		self.gui.f_code.EDITED = False
 
+		qth.setValue(self.gui.f_project, self.project['code'])
+		qth.setValue(self.gui.f_link_type,
+		             self._entityData.get('link_type', 'Shot'))
+
 	def _nameEdited(self, text):
 		code = text.lower().replace(' ', '_')
 		#codeValue = self.gui.f_code.text()
@@ -846,7 +850,8 @@ class CreateShots(CreateEntity):
 
 
 
-def show_dialog(parent, APPX, entity_type, project=None, sequence=None):
+def show_dialog(parent, APPX, entity_type, project=None, sequence=None,
+                entityData=None):
 	if project==default_projects['NO_PROJECT']['code']:
 		project = None
 	if entity_type == 'User':
@@ -857,6 +862,9 @@ def show_dialog(parent, APPX, entity_type, project=None, sequence=None):
 		dialog.show()
 	if entity_type == 'Asset':
 		dialog = CreateAsset(parent, APPX, project)
+		dialog.show()
+	if entity_type == 'ColumnSchema':
+		dialog = CreateColumnSchema(parent, APPX, project, entityData=entityData, closeWhenDone=True)
 		dialog.show()
 	if entity_type == 'Sequence':
 		dialog = CreateSequence(parent, APPX, project)

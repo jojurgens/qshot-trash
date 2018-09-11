@@ -27,6 +27,7 @@ class PageGrid(qgrid_controller.Controller):
 	             subtabNameHack = None,
 	             columnConfig = None,
 	             objectName2018  = None,
+	             addCustomColumns = False,
 	             logName = '',
 	             **swallow):
 		import qshot.api
@@ -91,6 +92,7 @@ class PageGrid(qgrid_controller.Controller):
 		                                     #subtabNameHack = self._subtabNameHack,
 		                                     objectName2018 = objectName2018,
 		                                     logName = logName,
+		                                     addCustomColumns = addCustomColumns,
 		                                     **self.gridConfig)
 		self.signal_modelDataEdited.connect(lambda x: self._onDataChanged(**x))
 		self._views = self.viewManager

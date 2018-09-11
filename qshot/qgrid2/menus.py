@@ -63,6 +63,7 @@ class ViewMenu(_BaseMenu):
 	sig_expandGroups = QtCore.pyqtSignal()
 	sig_collapseGroups = QtCore.pyqtSignal()
 	sig_restoreGridDefaults = QtCore.Signal()
+	sig_addCustomColumn = QtCore.Signal()
 
 	__logname = 'qgrid.menus.ViewMenu'
 	_debug = qshot.loggers.register_logger(__logname).debug
@@ -370,6 +371,10 @@ class ColumnsMenu(_BaseMenu):
 
 		for menu,action in members:
 			menu.addAction(action)
+
+		self.addSeparator()
+		qth.makeAction(self, 'Add Custom Column...',
+		               lambda: self.sig_addCustomColumn.emit())
 
 		if QCONFIG.debug['show_menu_labels']:
 			self.addAction('m-7133')
