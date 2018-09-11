@@ -244,7 +244,7 @@ class _DragDropMixin(QtCore.QObject):
 		print 'dragging %i files' % len(slected)
 
 		isWithinDragArea = True
-		mimeData, pixmap = self._dragHandler(slected, indexAt)
+		mimeData, pixmap = self._setMimeData(slected, indexAt)
 		if mimeData is None:
 			return
 		# create the drag
@@ -254,7 +254,7 @@ class _DragDropMixin(QtCore.QObject):
 		#drag.setHotSpot(event.pos())
 		dropAction = drag.exec_(Qt.CopyAction, Qt.CopyAction)
 
-	def _dragHandler(self, slected, indexAt):
+	def _setMimeData(self, slected, indexAt):
 		"""Qshot specific code"""
 		from qshot import Path
 		import view_drag_drop
