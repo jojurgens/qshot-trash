@@ -129,7 +129,7 @@ class NoteMail(Email):
 			raise Exception('Dont know who wrote this note')
 
 		data = self.note.extract()
-		data['projectname'] = data['project']['name']
+		data['projectname'] = data['projectname']
 		if data['subject'] is None:
 			data['subject'] = ''
 		if data['content'] is None:
@@ -268,7 +268,7 @@ def send_mail_when_reply_added(reply_id, qt_widget=None):
 
 
 def send_note_mail(note_id, recipients=None,  comment='',
-                   callback=None, error_callback=None, qt_widget=None,):
+                   callback=None, error_callback=None, qt_widget=None):
 	tm = time.time()
 	mail = NoteMail(note_id, recipients, qt_widget, comment=comment)
 	mail.send(qthread=qt_widget is not None,
