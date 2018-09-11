@@ -223,6 +223,10 @@ class ToolBar(QtGui.QToolBar):
 		                                 ['grid','box','card'])
 		v = self.view_buttons_controller = \
 	        qgrid_toolbar.ViewButtonsController(self, self.view_controller, gridViews)
+
+		v.signal_from_qgrid_toolbar.connect(
+		    lambda *x: self.signal_command.emit(*x))
+
 		self.view_buttons = v.buttonWidget
 		self.view_buttons_menuButton = v.menuButton
 		self.mainLayout.addWidget(v.menuButton)

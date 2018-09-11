@@ -1,3 +1,9 @@
+# Column/grouping menus receive Controller and/or Controller.gridConfig.
+# GroupingMenu calls methods on Controller directly. This is because I'm a
+# lazy bastard who can't be bothered to hook up signals correctly. Signals are
+# passed up to parent menu OR toolbar buttons in truly clunky ways.
+# Should clean this up before 2027
+
 __all__ = ['ViewMenu', 'ColumnsMenu', 'GroupingMenu', 'ViewContextMenu']
 
 import os, time
@@ -143,15 +149,13 @@ class ViewMenu(_BaseMenu):
 
 		# Colummn visibility subMenu
 		action = self.columnsMenu()
-		action.sig_showHideColumns.connect(
-		        lambda *x: self.sig_showHideColumns.emit(*x))
+		action.sig_showHideColumns.connect(lambda *x: self.sig_showHideColumns.emit(*x))
+		action.sig_addCustomColumn.connect(lambda: self.sig_addCustomColumn.emit())
 		action.setIcon(icons['columnVisibility'].getQIcon())
 
 		if clicked_column_name:
 			qth.makeAction(self, 'Hide '+columnConfig['nicename'],
-			               lambda: self.sig_showHideColumns.emit('hide', [clicked_column_name])
-			           #icon = ima.icon2('ei.eye-close')
-			           )
+			               lambda: self.sig_showHideColumns.emit('hide', [clicked_column_name]))
 
 		# QGrid restore defaults doesnt really work all that well.
 		# Not important - fix later
@@ -283,7 +287,8 @@ class ViewMenu(_BaseMenu):
 		super(ViewMenu, self).showEvent(event)
 
 	def columnsMenu(self):
-		menu = ColumnsMenu(self, self.appGrid, self.COLUMNS)#, columnsOnly=True)
+		menu = ColumnsMenu(self, self.appGrid, self.COLUMNS,
+		                   gridConfig2019=self.CONTROLLER.gridConfig)#, columnsOnly=True)
 		self.addAction(menu.menuAction())
 
 		menu.setTitle("Columns")
@@ -314,15 +319,17 @@ class ColumnsMenu(_BaseMenu):
 	__logname = 'qgrid.menus.ColumnsMenu'
 	_debug = qshot.loggers.register_logger(__logname).debug
 
-	sig_showHideColumns = QtCore.pyqtSignal(str, list)
+	sig_showHideColumns = QtCore.Signal(str, list)
+	sig_addCustomColumn = QtCore.Signal()
 
-	def __init__(self, parent, APP_HACK, columns, title='', showRestoreAction=True):
+	def __init__(self, parent, APP_HACK, columns, title='',
+	             showRestoreAction=True, gridConfig2019=None):
 		super(ColumnsMenu, self).__init__(parent, APP_HACK)
 		self.DICT = self.__dict__
 		self.actions = {}
 		self.columns = columns
 		self.columnGroupMenus = {}
-
+		self.gridConfig2019 = gridConfig2019
 		self.addItems()
 
 	def addItems(self):
@@ -372,9 +379,11 @@ class ColumnsMenu(_BaseMenu):
 		for menu,action in members:
 			menu.addAction(action)
 
-		self.addSeparator()
-		qth.makeAction(self, 'Add Custom Column...',
-		               lambda: self.sig_addCustomColumn.emit())
+		#cnt = self.parent().CONTROLLER
+		if self.gridConfig2019['addCustomColumns']:
+			self.addSeparator()
+			qth.makeAction(self, 'Add Custom Column...',
+				           lambda: self.sig_addCustomColumn.emit())
 
 		if QCONFIG.debug['show_menu_labels']:
 			self.addAction('m-7133')
@@ -384,7 +393,6 @@ class ColumnsMenu(_BaseMenu):
 		visible = [c['code'] for c in self.columns.getVisible()]
 		for name, action in self.actions.items():
 			action.setChecked(name in visible)
-
 
 	def showHideAllMenu(self, menu, colgroup=''):
 		def emit(what, columns):
@@ -541,7 +549,12 @@ class GroupingMenu(_BaseMenu):
 		for act in self.actions.values():
 			act.setChecked(False)
 		if self.VIEW.CONTROLLER.gridGrouping():
-			for groupEntry in self.VIEW.CONTROLLER.grouping2018.groupConf18:
+			groupEntries = self.VIEW.CONTROLLER.grouping2018.groupConf18
+			if isinstance(groupEntries, basestring):
+				# yeah whatev, bug
+				groupEntries = [{'column': groupEntries}]
+
+			for groupEntry in groupEntries:
 				if groupEntry['column'] in self.actions.values():
 					self.actions[groupEntry['column']].setChecked(True)
 

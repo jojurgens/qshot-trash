@@ -1,3 +1,8 @@
+# Some ugly hacking here to save a lot of hassle passing signals around.
+# QGrid controller is passed to this toolbar and then called directly when
+# various signals are emitted by the buttons menus.
+# Will clean this up in 2023 (maybe)
+
 __all__ = ['ViewButtonsController']
 
 import qshot
@@ -21,6 +26,7 @@ class ViewButtonsController(QtCore.QObject):
 	signal_setView = QtCore.pyqtSignal(str)
 	signal_setThumbSize = QtCore.pyqtSignal(int)
 	signal_viewSliderPressed = QtCore.pyqtSignal()
+	signal_from_qgrid_toolbar = QtCore.Signal(str, object)
 
 	def __init__(self, parent, viewController, gridViews):
 		super(ViewButtonsController, self).__init__(parent)
@@ -63,9 +69,15 @@ class ViewButtonsController(QtCore.QObject):
 			# column vis menu
 			menu = qgrid_menus.ColumnsMenu(self.buttonWidget,
 			                               viewController.appGrid,
-			                               viewController.COLUMNS)
+			                               viewController.COLUMNS,
+			                               gridConfig2019 = viewController.gridConfig)
 			menu.sig_showHideColumns.connect(
 			    lambda *x: viewController.gridView.showHideColumns(*x))
+
+			# ugly hack - to much hassle connecting this in a more sensible way
+			menu.sig_addCustomColumn.connect(
+			    lambda: self.signal_from_qgrid_toolbar.emit('addCustomColumn',{}))
+
 			butts['setColumnVisibility'].setMenu(menu)
 
 			# groupingMenu
