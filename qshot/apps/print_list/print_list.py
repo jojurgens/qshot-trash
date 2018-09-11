@@ -13,6 +13,7 @@ import qshot
 from qshot import Path
 from qshot.api import find
 import qshot.config_tasks as config_tasks
+import qshot.core.support
 
 HERE = Path(__file__).parent
 ASSET_HEADER   = HERE / 'tpl/assetlist_page.html'
@@ -118,9 +119,9 @@ def print_shotlist(entities, carls_reel_info_hack=True):
 				                'value': u'<b>{code}</b></br>{title}<br>{cut_duration} fr'.format(**ent)}
 		else:
 			entry['summary'] = {'id': 'summary',
-				                'value': ('<b>{code}</b></br>'
-			                              '{title}<br>{cut_duration} frames, {seconds} sec<br>'
-			                              '{shot_count} shots').format(**ent)}
+				                'value': (u'<b>{code}</b></br>'
+			                              u'{title}<br>{cut_duration} frames, {seconds} sec<br>'
+			                              u'{shot_count} shots').format(**ent)}
 		if carls_reel_info_hack:
 			reel_html = shot_info.get_reel_summary_html(ent['cut_data'])
 			reel_html = reel_html.replace('<font color=grey>Source','<br><font color=grey>Source')
@@ -129,7 +130,7 @@ def print_shotlist(entities, carls_reel_info_hack=True):
 
 		# ----------------------------------------------------------------------
 		_task_summary_cell(ent, entry, projectname)
-		entry['thumbnail'] = _shot_thumbnail(ent, 128)
+		entry['thumbnail'] = qshot.core.support.get_entity_thumbnail(ent, 128)
 		# ----------------------------------------------------------------------
 		data.append(entry)
 
@@ -144,28 +145,8 @@ def print_shotlist(entities, carls_reel_info_hack=True):
 	return f, tpl_header % text
 
 
-def _shot_thumbnail(ent, size):
-	thumbnail = ''
-	try:
-		# 3.0
-		if ent.thumbnail:
-			thumbnail = ent.thumbnail_path()
-		else:
-			thumbnail = ''
-	except:
-		try:
-			if ent['thumbnail'] not in (None,'','deferred'):
-				thumbnail = ent['thumbnail']['thumbnail_path']
-			else:
-				thumbnail = qshot.core.extract_thumbnail(ent['version_latest'])
-				thumbnail = thumbnail['thumbnail_path'] % size
-		except:
-			pass
-	return thumbnail
-
-
 def _task_summary_cell(ent, entry, projectname):
-	if ent['tasks'] in (None, [], 'deferred_load'):
+	if ent.get('tasks') in (None, [], 'deferred_load'):
 		entry['tasks'] = {'id': 'tasks', 'value': ''}
 		return
 
@@ -203,9 +184,8 @@ def print_shot_gallery(entities):
 	entity_type = entities[0]['entity_type']
 	shots_html = []
 	for ent in entities:
-		entry = {}
-		thumbnail = _shot_thumbnail(ent, 512)
-		data = {}
+		entry, data = {}, {}
+		thumbnail = qshot.core.support.get_entity_thumbnail(ent, 512)
 
 		if entity_type == 'Shot':
 			html = """
