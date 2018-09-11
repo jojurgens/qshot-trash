@@ -483,23 +483,26 @@ class _DragDropMixin(QtCore.QObject):
 		       and itemAt.columnConfig(indexAt).datatype \
 		       in ('filmstrip','thumbnail')
 
-	def _dragEnterEvent(self, event):
-		if event.mimeData().hasUrls()\
-		   or str(event.mimeData().data('entity_type'))=='Note':
-			# only accept drags that have urls - ie dragged from
-			# file system or a web browser
-			self._log.debug('dragEnterEvent accept')
-			event.accept()
-		else:
-			self._log.debug('dragEnterEvent ignore')
-			event.ignore()
-
-	def _dragMoveEvent(self, event):
+	def _dragAcceptable(self, event):
 		if str(event.mimeData().data('dragSource')) == str(id(self)):
-			event.ignore()
-			return
-		if event.mimeData().hasUrls()\
-		   or str(event.mimeData().data('entity_type'))=='Note':
+			# Mouse is over view that drag originated from.
+			return False
+
+		elif event.mimeData().hasUrls():
+			# Dragging files. Not all entity types accept this, but deal with later
+			return True
+
+		else:
+			# hack
+			draggedType = str(event.mimeData().data('entity_type'))
+			pageType = str(self.CONTROLLER.page_type)
+			if draggedType=='Asset' and pageType=='Shot':
+				return True
+			else:
+				return False
+
+	def _dragEvent(self, event):
+		if self._dragAcceptable(event):
 			event.accept()
 		else:
 			event.ignore()
