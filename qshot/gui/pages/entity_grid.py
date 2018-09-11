@@ -34,7 +34,7 @@ class PageGrid(qgrid_controller.Controller):
 		assert isinstance(page_type, basestring)
 		assert isinstance(projectname, basestring)
 		assert isinstance(parent_widget, QtGui.QWidget)
-		assert gridConfig is None or isinstance(gridConfig, dict)
+		#assert gridConfig is None or isinstance(gridConfig, dict)
 		assert modules is None or isinstance(modules, dict)
 
 		import qshot.core.application

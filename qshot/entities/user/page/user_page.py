@@ -39,7 +39,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage): # Refactor Page.__init__ @93
 	    'gridConfig2017': {
 	        #'thumbnailRatio': 3.9,
 	        #'defaultGrouping': 'seqname',
-	        'GRIDCONFIG_HELLO': 3989392,
+	        'gridConfig (page) hello': 398392,
 	        'acceptDropXXX': True
 	    },
 	    'pageConfig2017': {

@@ -20,6 +20,7 @@ from qshot.qt import QtCore, QtGui
 import qshot.application
 from qshot.config2.color import COLORCONFIG_STEP
 Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
+from qshot.lib.dicts import sdict
 import qshot.gui.menus
 import _stuff as _stuff
 import entity_page_gui as entity_page_gui
@@ -1354,11 +1355,9 @@ class EntityPage(object):
 						   '# selected': [x['id'] for x in self.selectedEntities()]})
 		return errlog
 
-from qshot.lib.dicts import sdict
 class PageConfig(sdict):
 	_pageTypeSpecific = {
 	    'has_sidebar':     'Task Shot Asset Cut Movie Note Playlist Project Take Version'.split(' '),
-
 
 	    'has_subtabs':     ('Task Shot Asset Assetfile Computer Movie Note Playlist '
 	                        'Project PublishFile Sequence Task Version').split(' '),
@@ -1376,6 +1375,22 @@ class PageConfig(sdict):
 	    'has_retire':      ['Asset', 'Shot', 'Version', 'Task','Take'],
 	    'has_editMenu':    ['Shot'],
 	    #'has_gallery': ['Project', 'Asset', 'Sequence', 'Shot', 'Take'],
+	    'grid': {
+	        'enableDragXXX': [], #['Asset', 'Assetfile', 'Version', 'Shot', 'Note', 'Movie', 'Take'],
+	        'acceptDropXXX': ['Asset', 'Assetfile','Sequence','Shot', 'Movie', 'Project', 'User'],
+	        'thumbnailRatio': {
+	            'default': 1,
+	            'Project': 1.7777777,
+	            'PublishEvent': 1.7777777,
+	            'PublishFile': 1.7777777,
+	            'Shot': 1.7777777,
+	            'Scene': 1.7777777,
+	            'Sequence': 1.7777777,
+	            'Version': 1.7777777,
+	            'Take': 1.7777777,
+	            'Movie': 1.7777777,
+	            'Cut': 1.7777777}
+	    }
 	}
 	_hideInSubtabs = [k for k in _pageTypeSpecific.keys() if k not in ('has_retire','has_editMenu')]
 	_defaultValues = {
@@ -1390,6 +1405,13 @@ class PageConfig(sdict):
 			qshot.RAISE_HELL('config_page_passed')
 		del(config_page_passed)
 
+		# Just grab some shit from parent page
+		self.page_type = owner.page_type
+		self.project = owner.project
+		self.projectname = owner.projectname
+		self.objectName2018 = owner.objectName2018
+		self.config_global = owner.config_global
+
 		pageArguments2 = {}
 		pageArguments_novalue = {}
 		for k, v in pageArguments.items():
@@ -1399,26 +1421,14 @@ class PageConfig(sdict):
 				pageArguments2[k] = v
 
 		self.classes = config_overrides.get('classes', {})
-		pageConfig       = config_overrides.get('pageConfig2017', {})
+		pageConfig = config_overrides.get('pageConfig2017', {})
+		self._getGridConfig(pageConfig, config_overrides, owner, gridConfig)
+		del(owner)
+
 		self.is_subtab = subTab
 
-		if 'gridConfig' in pageConfig:
-			qshot.RAISE_HELL("'gridConfig' in pageConfig")
-		self.gridConfig = config_overrides.get('gridConfig2017', {})
-		self.gridConfig['config_global'] = owner.config_global
-		self.gridConfig['config_page'] = self
-		if gridConfig:
-			self.gridConfig.update(gridConfig)
 
 		del(config_overrides, subTab, gridConfig)
-
-		# Just grab some shit from parent page
-		self.page_type = owner.page_type
-		self.project = owner.project
-		self.projectname = owner.projectname
-		self.objectName2018 = owner.objectName2018
-		self.config_global = owner.config_global
-		del(owner)
 
 		for k, v in pageArguments2.items():
 			self[k] = v
@@ -1447,6 +1457,59 @@ class PageConfig(sdict):
 
 		self.setLoadLimit()
 
+	def _getGridConfig(self, pageConfig, config_overrides, owner, gridConfig):
+		if gridConfig:
+			gridConfig # breakpoint 2018-09-11
+		if 'gridConfig' in pageConfig:
+			qshot.RAISE_HELL("'gridConfig' in pageConfig")
+		if 'gridConfig' in config_overrides:
+			qshot.RAISE_HELL('old gridConfig')
+
+		self.gridConfig = PageGridConfig(**config_overrides.get('gridConfig2017', {}))
+		self.gridConfig['gridConfig-HELLO'] = 'kedoe2'
+		# Try to get rid of old trash:
+		self.gridConfig['config_global-DISABLED!'] = owner.config_global
+		self.gridConfig['config_page-DISABLED!'] = self
+
+		if gridConfig:
+			self.gridConfig.update(gridConfig)
+
+		#	def __init__(self,
+		#         initialView = '',
+		#         junior = False,
+        #
+	    #         overrideSavedGrouping = False, # grouping branch only
+	    #         defaultGrouping = None,
+        #
+	    #         sort2016 = None,
+	    #         defaultSorting = None,
+        #
+		#         colors = None, # not implemented
+	    #         dark = True,
+	    #         focusShit = True,
+		#         thumbnailRatio = 1,
+	    #         addCustomColumns = False,
+        #
+		#         lazy = False,
+	    #         objectName2018 = '',
+	    #         logName = '',
+	    #         **swallow
+		#         ):
+		grid = self._pageTypeSpecific['grid']
+		self._setGridConfig('enableDragXXX', self.page_type in grid['enableDragXXX'], True)
+		self._setGridConfig('acceptDropXXX', self.page_type in grid['acceptDropXXX'], True)
+		self._setGridConfig('thumbnailRatio', grid['thumbnailRatio'].get(self.page_type, 1), False)
+
+	def _setGridConfig(self, key, value, warnIfSet=False):
+		if key in self.gridConfig:
+			if warnIfSet:
+				key # breakpoint 2018-09-11
+		else:
+			if key=='thumbnailRatio' and value is False:
+				qshot.RAISE_HELL('thumbnailRatio')
+				value = 1
+			self.gridConfig[key] = value
+
 	def setLoadLimit(self, limit=None):
 		if limit is not None:
 			self.loadRowLimit = limit
@@ -1458,6 +1521,9 @@ class PageConfig(sdict):
 	def copy(self):
 		# fuckit
 		return self.__dict__.copy()
+
+class PageGridConfig(sdict):
+	pass
 
 
 # From 2.7- right pane is kind'a broken in 3.0 at the moment, so leave this

@@ -26,8 +26,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	    },
 	    'gridConfig2017': {
 	        'thumbnailRatio': 1.77777777,
-	        'defaultGrouping': 'seqname',
-	        'gridArg': 123
+	        'defaultGrouping': 'seqname'
 	    }
 	}
 	_log = _loggers.register_logger(_LOGNAME+'.ShotPage')

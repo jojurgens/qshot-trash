@@ -53,10 +53,9 @@ def hasMainTabs(config_page):
 
 
 
-grids = {
-    'enableDragXXX': ['Asset','Assetfile', 'Version', 'Shot', 'Note', 'Movie', 'Take'],
-    'acceptDropXXX': ['Asset','Assetfile','Sequence','Shot', 'Movie'	,
-                      'Project', 'User'],
+ENTITY_GRIDCONFIG = {
+    'enableDragXXX': [], #['Asset', 'Assetfile', 'Version', 'Shot', 'Note', 'Movie', 'Take'],
+    'acceptDropXXX': ['Asset', 'Assetfile','Sequence','Shot', 'Movie', 'Project', 'User'],
     'thumbnailRatio': {'default': 1,
                        'Project': 1.7777777,
                        'PublishEvent': 1.7777777,

@@ -20,7 +20,7 @@ class Page(entity_page.EntityPage):
 	    'gridConfig2017': {
 	        'thumbnailRatio': 1,
 	        'defaultGrouping': 'category',
-	        'GRIDCONFIG_HELLO': 87871,
+	        'gridConfig (page) hello': 87871,
 	        'acceptDropXXX': True
 	    }
 	}
