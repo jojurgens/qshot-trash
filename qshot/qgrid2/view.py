@@ -783,6 +783,9 @@ class _ViewBase(_DragDropMixin):
 			qshot.RAISE_HELL('app on view')
 
 		self.CONTROLLER = controller
+		import controller
+		isinstance(self.CONTROLLER, controller.Controller) # ide helper
+
 		self.viewManager = viewManager
 		self._underCursor = {'index': None, 'data': None}
 		self._classes = classes or {}

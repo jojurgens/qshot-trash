@@ -15,7 +15,6 @@ IMAGEMAGICK = env.getenv('IMAGEMAGICK_LOCAL', env.getenv('IMAGEMAGICK', True), T
 
 import qshot.loggers2 as _loggers
 _LOG = _loggers.getLogger(_loggers.getLogName(__file__))
-_LOG = _loggers.debug
 
 def temp_create_thumbnail(entity_type, projectname, code, source, **kwargs):
 	_LOG.RAISE('temp_create_thumbnail')
@@ -32,8 +31,8 @@ def temp_create_thumbnail(entity_type, projectname, code, source, **kwargs):
 	return create(None, projectname, entity_type, result[0]['id'], source, **kwargs)
 
 class _TimerPlaceHolder(object):
-	log = lambda x: x
-	reset = lambda: 1
+	log = lambda *x: x
+	reset = lambda *x: 1
 
 def create(entity=None, projectname='', entity_type='', entity_id=None,
            source='',  target = '',
@@ -374,61 +373,61 @@ def convert_image(source, target, fit='16:9',
 			              flagstring = flagstring, overwrite = True, prnt=False)
 			return target
 
-		else: # NEVER CALLED? ************************************************#
-			qshot.RAISE_HELL('oh, so it IS getting called')                   #
-			args = {}                                                         #
-			target = target.replace('.jpg','.png')                            #
-                                                                              #
-			if source_width==source_height:                                   #
-				if fit=='square':                                             #
-					args['size'] = '%ix%i' % (target_width, target_height)    #
-					args['extent'] = '%ix%i' % (target_width, target_height)  #
-				else:                                                         #
-					# fix this, it ain't always 320                           #
-					args['size'] = '320x320'                                  #
-					args['extent'] = '-extent 320x320'                        #
-			elif source_width > source_height:                                #
-				if fill or fit=='height':                                     #
-					args['size'] = 'x320'                                     #
-					args['extent'] = '-extent 320x320^'                       #
-				else:                                                         #
-					args['size'] = '320x'                                     #
-					args['extent'] = '-extent 320^x320'                       #
-			else:                                                             #
-				if fill or fit=='width':                                      #
-					args['size'] = '320x'                                     #
-					args['extent'] = '-extent 320^x320'                       #
-				else:                                                         #
-					args['size'] = 'x320'                                     #
-					args['extent'] = '-extent 320^x320'                       #
-                                                                              #
-			# hackfix until we know we don't break anything else - no idea    #
-			# why we're passing flag name with extent, since command is built #
-			# from dict keys and values                                       #
-			args['extent'] = args['extent'].replace('-extent ','')            #
-                                                                              #
-			if fit in ('','free'):                                            #
-				FLAGSTRING = '-thumbnail ' + args['size']                     #
-			else:                                                             #
-				FLAGSTRING = (' -thumbnail {size}'                            #
-				              ' -gravity center'                              #
-				              ' -background transparent'                      #
-				              ' -extent {extent}').format(**args)             #
-			# Suddenly we got the wrong flags - "-extent -extent 320^x320"    #
-			# But don't wanna risk changing anything (PySide branch)          #
-			FLAGSTRING = FLAGSTRING.replace('-extent -extent ','-extent ')    #
-                                                                              #
-			image.convert(source, target,                                     #
-			              pil=PIL_HACK,                                       #
-			              pil_square=PIL_SQUARE,                              #
-			              pil_force_fit = fit,                                #
-		                  #define = 'jpeg:size=640x480',                      #
-		                  flagstring = FLAGSTRING,                            #
-		                  #thumbnail = '320x', -extent {extent}               #
-		                  #gravity = 'center',                                #
-		                  #extent = '150^x180',                               #
-		                  overwrite = True,                                   #
-			              mogrify=False)                                      #
+		else:
+			# fit not specified - figure it out (Asset thumbnails, for example)
+			args = {}
+			target = target.replace('.jpg','.png')
+
+			if source_width==source_height:
+				if fit=='square':
+					args['size'] = '%ix%i' % (target_width, target_height)
+					args['extent'] = '%ix%i' % (target_width, target_height)
+				else:
+					# fix this, it ain't always 320
+					args['size'] = '320x320'
+					args['extent'] = '-extent 320x320'
+			elif source_width > source_height:
+				if fill or fit=='height':
+					args['size'] = 'x320'
+					args['extent'] = '-extent 320x320^'
+				else:
+					args['size'] = '320x'
+					args['extent'] = '-extent 320^x320'
+			else:
+				if fill or fit=='width':
+					args['size'] = '320x'
+					args['extent'] = '-extent 320^x320'
+				else:
+					args['size'] = 'x320'
+					args['extent'] = '-extent 320^x320'
+
+			# hackfix until we know we don't break anything else - no idea
+			# why we're passing flag name with extent, since command is built
+			# from dict keys and values
+			args['extent'] = args['extent'].replace('-extent ','')
+
+			if fit in ('','free'):
+				FLAGSTRING = '-thumbnail ' + args['size']
+			else:
+				FLAGSTRING = (' -thumbnail {size}'
+				              ' -gravity center'
+				              ' -background transparent'
+				              ' -extent {extent}').format(**args)
+			# Suddenly we got the wrong flags - "-extent -extent 320^x320"
+			# But don't wanna risk changing anything (PySide branch)
+			FLAGSTRING = FLAGSTRING.replace('-extent -extent ','-extent ')
+
+			image.convert(source, target,
+			              pil=PIL_HACK,
+			              pil_square=PIL_SQUARE,
+			              pil_force_fit = fit,
+		                  #define = 'jpeg:size=640x480',
+		                  flagstring = FLAGSTRING,
+		                  #thumbnail = '320x', -extent {extent}
+		                  #gravity = 'center',
+		                  #extent = '150^x180',
+		                  overwrite = True,
+			              mogrify=False)
 			_LOG.debug('Converted thumbnail in {0:.2f} sec'.format(time.time()-tm))
 			return target
 

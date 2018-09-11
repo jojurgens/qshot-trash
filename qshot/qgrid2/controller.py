@@ -409,12 +409,10 @@ class Controller(QtCore.QObject):
 	def __load(): pass
 
 	def load(self, data=None, emit_layout_changed=True,
-	         inject=False, caller='', highlight=None, selectRows=False,
-	         **DEPRECATE_KWARGS):
+	         inject=False, highlight=None, selectRows=False, **DEPRECATE_KWARGS):
 		self._log.debug('%s - Load' % self._logName)
-		caller += 'Cntr.load > '
 		if DEPRECATE_KWARGS:
-			raise Exception('Controller.load got kwargs %s' % DEPRECATE_KWARGS)
+			qshot.RAISE_HELL('Controller.load got kwargs %s' % DEPRECATE_KWARGS)
 
 		if inject:
 			new_rows = self.DATA.appendRow(data)
@@ -560,7 +558,6 @@ class Controller(QtCore.QObject):
 			view._visibleRowsWhenSizeSliderPressed = \
 			    [(ix.row(),ix.column()) for ix in view.visibleIndexes()]
 		viewButtonsController.signal_viewSliderPressed.connect(shitfuckBanana)
-
 
 	def __grouping__sorting(): pass
 

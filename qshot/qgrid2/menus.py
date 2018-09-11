@@ -14,6 +14,8 @@ import qshot.icons2 as qicons
 import qshot.loggers
 import qshot.config as QCONFIG
 import qshot.qt.spyder.icon_manager as ima
+##import qshot.loggers2 as loggers
+##LOG =  loggers.register_logger('qshot.QGridMenu')
 
 _iconDir = qshot.ROOT + '/qgrid/icons/10/'
 _viewIcons = {

@@ -65,11 +65,17 @@ class ColumnSchemaCache(object):
 			raise qshot.ArgumentError("column_name and return_dict can't both be True")
 		elif column_name:
 			column_name = get_column_name(link_type, project, column_name)
-			return self._schemas_by_code[column_name]
+			return self._schemas_by_code.get(column_name)
 		elif return_dict:
 			return  self._schemas_by_project[project.code]
 		else:
 			return self._schemas[key]
+
+	@classmethod
+	def clear(cls):
+		cls._schemas.clear()
+		cls._schemas_by_code.clear()
+		cls._schemas_by_project.clear()
 
 
 def get_schema(link_type, project, code, datatype='', name='',
@@ -238,7 +244,7 @@ def fetch(entitylist, inject=True):
 def _convert_datatype(propt, in_place=True):
 	schema = propt['schema']
 	if schema['datatype']=='str':
-		value = 'cunt:'+propt['value']
+		value = propt['value']
 	elif schema['datatype']=='int':
 		value = int(propt['value'])
 	elif schema['datatype']=='float':

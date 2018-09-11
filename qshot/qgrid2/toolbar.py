@@ -16,7 +16,6 @@ import qshot.config2.color as colorconf
 import menus as qgrid_menus
 
 _WIDTH = 193
-##_WIDTH_W_SLIDER = 298
 _INDIVIDUAL_BUTTONS = True
 _TIP = QCONFIG._set_tooltip
 _FLAT = False

@@ -459,6 +459,7 @@ class ColumnList(DictMixin):
 
 	def __init__(self, columns=None, data=None, columnOrder=None, gridConfig=None):
 		self._log.debug('')
+
 		self._initialColumnConfig = columns[:]
 
 		if columns[0].get('code') != ' ':

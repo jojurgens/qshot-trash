@@ -207,10 +207,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 	def _addCustomColumns(self):
 		if not qshot.CUSTOM_COLUMNS:
 			return
-		if self.projectname!='qshot_test_project':
-			return
 
-		import qshot.api.cache as cache
+		from qshot.api import ColumnSchemaCache
 		schema = ColumnSchemaCache.get('Shot', self.projectname)
 
 		index = [i for i,x in enumerate(self._columns_config)
