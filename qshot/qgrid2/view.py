@@ -323,91 +323,10 @@ class _DragDropMixin(QtCore.QObject):
 			paths = [os.path.normpath(x['path_base']) for x in slected]
 			mimeData.setUrls(map(QtCore.QUrl.fromLocalFile, paths))
 
-		elif entity_type == 'Asset':
-			pass
-
-		else:
-			operation = 'reference'
-			paths = []
-			entity_type = slected[0]['entity_type']
-			if entity_type=='Shot':
-				slected = [slected[0]]
-				operation = 'open'
-
-			paths = self._getDragFiles(entity_type, slected)
-
-			if not paths:
-				return None, None
-
-			if any([e['error'] for e in paths]):
-				self.showPopupMessage(
-			        '<br>'.join([e['error'] for e in paths if e['error']]),
-			        showWhileMouseDown = True,
-			        timeout = 1000,
-			        pos = event.pos()
-			    )
-
-			# for assets, use custom drag metadata format, in order to drag drop assets into Maya
-			# TODO: Different drag options for shots/seqs: Maya Nuke Premiere etc
-			if entity_type in ('Asset', 'Shot'):
-				paths = 'qshot_drag|%s|%s||%s' % (entity_type, operation, paths)
-				mimeData.setUrls([QtCore.QUrl.fromLocalFile(paths)])
-			else:
-				# two different path keys around here - path and filepath
-				paths = [p.get('path', p.get('filepath')) for p in paths]
-				urls = map(QtCore.QUrl.fromLocalFile, paths)
-				mimeData.setUrls(urls)
+		# Removed a lot of filthy hack code to drag'n drop assets into Maya.
+		# This has to be redone in a more professional way that works  with QLoad.
+		# Last version of code in Git 8f115e27a94d6bc45e16c601bf7c7312a20edc3c
 		return mimeData, pixmap
-
-	def _getDragPath(self, x):
-		filepath = ''
-		entity_type = x['entity_type']
-		code = x['code']
-		if entity_type=='Asset':
-			filepath = x['path_ref']
-			if not filepath:
-				return
-			if filepath and '/' not in filepath:
-				# new/old style
-				filepath = '{path_root}/{path_ref}'.format(**x)
-
-		elif entity_type==qshot.constants.GALLERY:
-			filepath = x['path']
-
-		elif entity_type == 'Shot':
-			scene_id = x['scene_id']
-			if scene_id:
-				from qshot.sql.model import Scene
-				scene = Scene.find_one(Scene.id == scene_id)
-				filepath = 'WHAT FUCKING HACK IS THIS /footage/%s/anim/%s_anim.ma' \
-			        % (scene.seqname, scene.code)
-
-		return filepath
-
-	def _getDragFiles(self, entity_type, slected):
-		paths = []
-		for x in slected:
-			filepath = Path(self._getDragPath(x))
-			entry = {'entity_type': entity_type,
-		             'error': '',
-		             'filepath': unicode(filepath),
-		             'path': unicode(filepath)}
-
-			if not filepath or filepath=='.':
-				entry['error'] = ("<b>%s:</b> No master file." % x['code'])
-				continue
-			elif not Path(filepath).exists():
-				entry['error'] = ("<b>%s:</b> File not found." % x['code'])
-				continue
-			elif Path(filepath).size_bytes()==0:
-				entry['error'] = ("<b>%s:</b> File is 0 kb." % x['code'])
-				continue
-
-			if entity_type=='Asset':
-				entry['namespace'] = x['code']
-
-			paths.append(entry)
-		return paths
 
 	def _getDragImage(self, slected, indexAt):
 		visualRect = self.visualRect(indexAt)
