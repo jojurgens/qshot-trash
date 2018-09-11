@@ -115,11 +115,11 @@ class ViewMenu(_BaseMenu):
 			raise ValueError('unknown signal: '+what)
 
 
-	def setupMenu(self, clicked_column_name):
+	def setupMenu(self, userClickedColumn):
 		self.TIMING['build'] = time.time()
 		self.TIMING['calls'] += 1
 		# todo: buildthis once, them get clicked column in another way
-		columnConfig = clicked_column_name and self.COLUMNS[clicked_column_name] or {}
+		columnConfig = userClickedColumn and self.COLUMNS[userClickedColumn] or {}
 		icons = _viewIcons
 		if self.appGrid and hasattr(self.appGrid, 'global_config'):
 			settings = (self.appGrid.global_config.savedQsettings.get('qgrid',{})\
@@ -155,9 +155,9 @@ class ViewMenu(_BaseMenu):
 		action.sig_addCustomColumn.connect(lambda: self.sig_addCustomColumn.emit())
 		action.setIcon(icons['columnVisibility'].getQIcon())
 
-		if clicked_column_name:
+		if userClickedColumn:
 			qth.makeAction(self, 'Hide '+columnConfig['nicename'],
-			               lambda: self.sig_showHideColumns.emit('hide', [clicked_column_name]))
+			               lambda: self.sig_showHideColumns.emit('hide', [userClickedColumn]))
 
 		# QGrid restore defaults doesnt really work all that well.
 		# Not important - fix later
@@ -187,47 +187,7 @@ class ViewMenu(_BaseMenu):
 			action.setIcon(icons['grouping'].getQIcon())
 			action.sig_setGrouping.connect(
 				lambda n: self.emit_signal('setGrouping', n))
-
-			qth.makeAction(self, 'Advanced Grouping...',
-		                   lambda: self.sig_showAdvancedGrouping.emit(),
-		                   icon=ima.icon2('fa.wrench'))
-			self.addSeparator()
-
-			if clicked_column_name:
-				if columnConfig.get('datatype') == 'task':
-					qth.makeAction(self, 'Group by Artist',
-						       lambda x: self.sig_setTaskGrouping.emit(
-					                             columnConfig['step'], 'artist'),
-						       icon = qicons.shotgun.HumanUser)
-					qth.makeAction(self, 'Group by Status',
-						       lambda x: self.sig_setTaskGrouping.emit(
-					                             columnConfig['step'], 'status'),
-						       icon = qicons.shotgun.Task)
-
-				elif columnConfig['grouping'] and columnConfig['code'] != 'thumbnail':
-					self.actions['groupBy'] = \
-						qth.makeAction(self, 'Group By '+columnConfig['nicename'],
-						           lambda x: self.emit_signal('setGrouping',
-						                                      clicked_column_name),
-					               icons['grouping'].QIcon)
-
-
-				qth.makeAction(self, 'Turn off Grouping', lambda: self.sig_setGroupingOff.emit(),
-				               icon = ima.icon2('fa.ban'))
-				qth.makeAction(self, 'Expand All',
-				               lambda: self.sig_expandGroups.emit(),
-				               icon = ima.icon2('fa.angle-down'))
-				qth.makeAction(self, 'Collapse All',
-				               lambda: self.sig_collapseGroups.emit(),
-				               icon = ima.icon2('fa.angle-up'))
-
-			# fixMe: Only show if Grouping enabled on grid
-			qth.makeAction(self, 'Auto Collapse Groups',
-		                   self.CONTROLLER.grouping2018.setAutoCollapseGroups,
-		                   checkable = True,
-		                   checked = self.CONTROLLER.savedSettings.autoCollapseGroups)
-
-			self.addSeparator()
+			_groupingCommands(self, self, userClickedColumn, columnConfig)
 
 		actionGroup_click = QtGui.QActionGroup(self)
 		actionGroup_click.setExclusive(True)
@@ -449,7 +409,7 @@ class GroupingMenu(_BaseMenu):
 	"""
 
 	def __init__(self, parent, appGrid, columns, title='', view=None,
-	             columnsOnly=False, addNoneValue=False):
+	             columnsOnly=False, addNoneValue=False, showGroupingCommands=False):
 		assert parent is not None
 		super(GroupingMenu, self).__init__(parent, appGrid)
 		self.DICT = self.__dict__
@@ -459,14 +419,17 @@ class GroupingMenu(_BaseMenu):
 		self.columnGroupMenus = {}
 		self.actions = {}
 		self.actionGroup = QtGui.QActionGroup(self)
-		self.addItems(addNoneValue)
+		self.addItems(addNoneValue, showGroupingCommands)
 
 
-	def addItems(self, addNoneValue=False):
+	def addItems(self, addNoneValue=False, showGroupingCommands=False):
 		if not self.columnsOnly:
 			qth.makeAction(self, 'Expand All',        lambda *x: self.sig_expandGroups.emit())
 			qth.makeAction(self, 'Collapse All',      lambda *x: self.sig_collapseGroups.emit())
 			qth.makeAction(self, 'Turn off Grouping', lambda *x: self.sig_setGroupingOff.emit())
+			if 0:
+				_groupingCommands(self, self, '', self.columns)
+			#_groupingCommands(mainMenu, subMenu, userClickedColumn, columnConfig)
 			self.addSeparator()
 
 		self.aboutToShow.connect(self.onShow)
@@ -590,13 +553,61 @@ class ViewContextMenu(QtGui.QMenu):
 		thumbnail.photoshop_jalla_balla(entities)
 		self.signal__reload_data.emit()
 
-
 	def setup_menu(self):
 		self._debug('')
 		qth.makeAction(self, 'Reload Data',
 		           lambda: self.signal__reload_data.emit(),
 		           qicons.actions.refresh)
 
+
+def _groupingCommands(mainMenu, subMenu, userClickedColumn, columnConfig):
+	icons = _viewIcons
+	if subMenu is None:
+		subMenu = mainMenu
+
+	qth.makeAction(subMenu, 'Advanced Grouping...',
+                   lambda: mainMenu.sig_showAdvancedGrouping.emit(),
+                   icon=ima.icon2('fa.wrench'))
+	subMenu.addSeparator()
+
+	if userClickedColumn:
+		if columnConfig.get('datatype') == 'task':
+			qth.makeAction(subMenu, 'Group by Artist',
+		               lambda x: mainMenu.sig_setTaskGrouping.emit(
+		                                 columnConfig['step'], 'artist'),
+		               enabled = False,
+		               icon = qicons.shotgun.HumanUser)
+			qth.makeAction(subMenu, 'Group by Status',
+		               lambda x: mainMenu.sig_setTaskGrouping.emit(
+		                                 columnConfig['step'], 'status'),
+		               enabled = False,
+		               icon = qicons.shotgun.Task)
+
+		elif columnConfig['grouping'] and columnConfig['code'] != 'thumbnail':
+			#self.actions['groupBy'] = \
+			qth.makeAction(subMenu, 'Group By '+columnConfig['nicename'],
+		               lambda x: mainMenu.emit_signal('setGrouping',
+		                                          userClickedColumn),
+		               icons['grouping'].QIcon)
+
+	qth.makeAction(subMenu, 'Turn off Grouping',
+                   lambda: mainMenu.sig_setGroupingOff.emit(),
+                   icon = ima.icon2('fa.ban'))
+	qth.makeAction(subMenu, 'Expand All',
+                   lambda: mainMenu.sig_expandGroups.emit(),
+                   icon = ima.icon2('fa.angle-down'))
+	qth.makeAction(subMenu, 'Collapse All',
+                   lambda: mainMenu.sig_collapseGroups.emit(),
+                   icon = ima.icon2('fa.angle-up'))
+
+	# fixMe: Only show if Grouping enabled on grid
+	try:
+		qth.makeAction(subMenu, 'Auto Collapse Groups',
+			           mainMenu.CONTROLLER.grouping2018.setAutoCollapseGroups,
+			           checkable = True,
+			           checked = mainMenu.CONTROLLER.savedSettings.autoCollapseGroups)
+	except AttributeError:
+		print 'GroupingMenu signals hack fail'
 
 
 class TaskDisplayMenu(QtGui.QMenu):
