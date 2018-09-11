@@ -8,5 +8,8 @@ class Page(shot_page.Page): # EntityPage
 	    'classes': {
 	        'GridContextMenuX': sequence_menu.ViewContextMenu,
 	        'GridContextMenuX_module': sequence_menu
+	    },
+	    'gridConfig2017': {
+	        'thumbnailRatio': 1.77777777
 	    }
 	}

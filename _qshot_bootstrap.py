@@ -1,8 +1,8 @@
 from __future__ import print_function
 import os, sys, socket, time
 
-__version__ = '3.0-beta39c'
-__detailed_version__ = '3.0-beta39c'
+__version__ = '3.0-beta39d'
+__detailed_version__ = '3.0-beta39d'
 __doc_version__ = '3.0-beta39'
 __previous_version__ = '3.0-beta37'
 __release_date__ = '2063-04-05'
@@ -202,7 +202,7 @@ class DatabaseConfig:
 				# Make absolutely sure that we're actually supposed to run with test db,
 				# in case we deployed this while drunk
 				if not ((self._username in ('jo', 'carl')
-				         and self._hostname in ['stasjon70','stasjon85'])\
+				         and self._hostname in ['stasjon70','stasjon109'])\
 				    or '/qshot/' in __file__.replace('\\','/')):
 					TESTDB = False
 		return TESTDB
