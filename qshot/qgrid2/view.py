@@ -6,6 +6,7 @@ http://doc.qt.io/qt-4.8/qtreeview-members.html
 __all__ = ['TreeView','ListView']
 
 import os, time
+import cPickle
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.QtGui import QTreeView
@@ -463,11 +464,11 @@ class _DragDropMixin(QtCore.QObject):
 		curPos = (self.cursor().pos())
 
 		if h<100:
-			return curPos.y() < y + 10 #or curPos.x() < x + 10
-		elif h<200:
 			return curPos.y() < y + 20 #or curPos.x() < x + 10
+		elif h<200:
+			return curPos.y() < y + 40 #or curPos.x() < x + 10
 		else:
-			return curPos.y() < y + 30 #or curPos.x() < x + 10
+			return curPos.y() < y + 60 #or curPos.x() < x + 10
 
 	def isDraggable(self, event, indexAt, itemAt):
 		'''Returns True if currently selected cell can be dragged.
@@ -534,12 +535,19 @@ class _DragDropMixin(QtCore.QObject):
 
 	def _dropEvent(self, event):
 		self._log.debug('')
+		if not self._dragAcceptable(event):
+			return
+
+		if event.mimeData().hasFormat('application/qgrid_dragdrop'):
+			self.receivedDropShit.emit(self, dataUnderCursor, filepaths)
+			return
+
 		if str(event.mimeData().data('entity_type'))=='Note':
 			# cheap Note drag hack
 			index = self.indexAt(event.pos())
 			internalPointer = index.internalPointer()
-			dataAtPointer = internalPointer and internalPointer.itemData[index.column()] or None
-			sourcedata = dataAtPointer._rowSourceData18
+			dataUnderCursor = internalPointer and internalPointer.itemData[index.column()] or None
+			sourcedata = dataUnderCursor._rowSourceData18
 			if sourcedata['entity_type'] == 'Shot':
 				note_id = int(event.mimeData().data('note_id'))
 				import qshot.sql.model as m
@@ -557,20 +565,21 @@ class _DragDropMixin(QtCore.QObject):
 				return
 
 		url_strings = [url.toString() for url in event.mimeData().urls()]
-		print 'DragDropListWidget.QDropEvent: %s items' % len(url_strings)
-		filepaths = []
+		#print 'DragDropListWidget.QDropEvent: %s items' % len(url_strings)
 
-		if event.mimeData().hasFormat('application/qgrid_dragdrop'):
+
+		if 0:#event.mimeData().hasFormat('application/qgrid_dragdrop'):
 			if str(event.mimeData().data('dragSource')) == str(id(self)):
-				print 'Reject drop from same view'
+				# Reject drop from same view
 				return
-			# accept drop if this is a file path
+			# Accept drop if this is a file path
 			for url in url_strings:
 				if not url.startswith('file:///'):
 					print 'Rejecting drop from another grid'
 					event.ignore()
 					return
 
+		filepaths = []
 		for url in event.mimeData().urls():
 			if isinstance(url, QtCore.QUrl): # probably dont need this
 				urlString = url.toString()
@@ -596,11 +605,22 @@ class _DragDropMixin(QtCore.QObject):
 		indexAt = self.indexAt(event.pos())
 		if indexAt.isValid():
 			item = indexAt.internalPointer()
-			dataAtPointer = item.rowInfo('row', index2017=indexAt)
+			dataUnderCursor = item.rowInfo('row', index2017=indexAt)
 		else:
-			dataAtPointer = None
-		if SIGNALS:
-			self.receivedDropShit.emit(self, dataAtPointer, filepaths)
+			dataUnderCursor = None
+		if event.mimeData().hasFormat('droppedEntities'):
+			droppedEntities = cPickle.loads(str(event.mimeData().data('droppedEntities')))
+		else:
+			droppedEntities = []
+
+			dropData = {
+		    'droppedFiles': filepaths,
+		    'droppedEntities': droppedEntities,
+		    'entity_type': str(event.mimeData().data('entity_type')),
+		    #'entity_id': int(entity_id) if entity_id else None,
+		}
+		self.receivedDropShit.emit(self, dataUnderCursor, dropData)
+
 
 	def _downloadImage(self, url):
 		message = ("Couldn't figure out image url.\n\n"
@@ -627,29 +647,6 @@ class _DragDropMixin(QtCore.QObject):
 		        'Error', message, QtGui.QMessageBox.Ok)
 			return
 		return tempdir+'/'+filename
-
-	# text drop
-	def __dragMoveEvent(self, event):
-		self._log.debug('')
-		if event.mimeData().hasUrls:
-			event.setDropAction(Qt.CopyAction)
-			event.accept()
-		else:
-			event.ignore()
-
-	# text drop
-	def __dropEvent(self, event):
-		self._log.debug('')
-		if event.mimeData().hasUrls:
-			event.setDropAction(Qt.CopyAction)
-			event.accept()
-			l = []
-			for url in event.mimeData().urls():
-				l.append(str(url.toLocalFile()))
-			if SIGNALS:
-				self.emit(SIGNAL("dropped"), l)
-		else:
-			event.ignore()
 
 
 # ==============================================================================
@@ -1341,7 +1338,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 	showingContextMenu = QtCore.pyqtSignal(object)
 	restoreDefaults = QtCore.pyqtSignal()
 
-	receivedDropShit = QtCore.pyqtSignal(object, object, list)
+	receivedDropShit = QtCore.pyqtSignal(object, object, dict)
 	mousePressed = QtCore.pyqtSignal(object)
 
 	def __init__(self,
@@ -1886,8 +1883,8 @@ TreeView.mousePressEvent = TreeView._mousePressEvent
 
 TreeView.mouseReleaseEvent = TreeView._mouseReleaseEvent
 TreeView.mouseMoveEvent = TreeView._mouseMoveEvent
-TreeView.dragEnterEvent = TreeView._dragEnterEvent
-TreeView.dragMoveEvent = TreeView._dragMoveEvent
+TreeView.dragEnterEvent = TreeView._dragEvent
+TreeView.dragMoveEvent = TreeView._dragEvent
 TreeView.dropEvent = TreeView._dropEvent
 TreeView.focusInEvent = TreeView._focusInEvent
 TreeView.focusOutEvent = TreeView._focusOutEvent
@@ -1904,7 +1901,7 @@ class ListView(QtGui.QListView, _ViewBase):
 	_delayedSignalReceiver = QtCore.pyqtSignal(object)
 	signal_command_view = QtCore.pyqtSignal(str, dict)
 	showingContextMenu = QtCore.pyqtSignal(object)
-	receivedDropShit = QtCore.pyqtSignal(object, object, list)
+	receivedDropShit = QtCore.pyqtSignal(object, object, dict)
 	signal_requestResize = QtCore.pyqtSignal(int)
 	mousePressed = QtCore.pyqtSignal(object)
 
@@ -2023,8 +2020,8 @@ ListView.selectionChanged = TreeView._selectionChanged
 ListView.mousePressEvent = TreeView._mousePressEvent
 ListView.mouseReleaseEvent = TreeView._mouseReleaseEvent
 ListView.mouseMoveEvent = TreeView._mouseMoveEvent
-ListView.dragEnterEvent = TreeView._dragEnterEvent
-ListView.dragMoveEvent = TreeView._dragMoveEvent
+ListView.dragEnterEvent = TreeView._dragAcceptable
+ListView.dragMoveEvent = TreeView._dragAcceptable
 ListView.dropEvent = TreeView._dropEvent
 ListView.focusInEvent = TreeView._focusInEvent
 ListView.focusOutEvent = TreeView._focusOutEvent
