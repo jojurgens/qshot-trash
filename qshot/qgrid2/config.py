@@ -60,7 +60,7 @@ _INSANE_LOGGING = False
 LOGLEVELS = {
 	'controller': _loggers.NOTICE,
 	'model':      _loggers.NOTICE,
-    'view':       _loggers.NOTICE,
+    'view':       _loggers.DEBUG,
 	'store':      _loggers.NOTICE,
 	'filmstrip':  _loggers.DEBUG,
 

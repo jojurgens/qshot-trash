@@ -126,8 +126,6 @@ class QshotLogger(logging.getLoggerClass()):
 			except exception as err:
 				self.exception(err)
 
-
-
 ##	def exception(self, msg, *args, **kwargs):
 ##		"""
 ##		Delegate an exception call to the underlying logger, after adding
@@ -162,9 +160,6 @@ class QshotLogger(logging.getLoggerClass()):
 logging.setLoggerClass(QshotLogger)
 
 QSHOT_LOGGER = logging.getLogger('qshot')
-#logging.getLogger('qshot.qgrid2').setLevel(NAG)
-#logging.getLogger('qshot.NOTE').setLevel(INFO)
-#QSHOT_LOGGER.addHandler(_NULLHANDLER)
 
 # Set the log level crazy high as default. We have no need for calls to the log
 # methods getting any further until a handler has been added
@@ -173,7 +168,7 @@ QSHOT_LOGGER.level = 666
 # Avoid passing log events up to the root logger, so that we don't get duplicate
 # log messages being printed in cases where both the Qshot logger and the root
 # logger have an stdout handler.
-#https://docs.python.org/2/library/logging.html#logging.Logger.propagate
+# https://docs.python.org/2/library/logging.html#logging.Logger.propagate
 QSHOT_LOGGER.propagate = False
 LOGGERS = {'qshot': QSHOT_LOGGER}
 
@@ -185,7 +180,7 @@ def getLogger(name, level=0):
 	return logger
 register_logger= getLogger
 
-def get_logname(path):
+def getLogName(path):
 	"""Qshot/Qvisten hack"""
 	path2 = path.replace('\\','/')
 	if '/qshot' in path2:
@@ -204,7 +199,7 @@ def get_logname(path):
 	#		path2 = path2.split('/%s/' % thing)[-1]
 	#		print '.'+thing+path2.replace('/','.')
 	return path2.replace('/','.')
-getLogName = get_logname
+get_logname = getLogName
 
 def setLevel(level):
 	QSHOT_LOGGER.setLevel(level)

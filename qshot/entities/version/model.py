@@ -283,8 +283,8 @@ def _extract_error_list(version):
 	return err
 
 def pathXX_deprecated(version, fullres=False):
-	if not version['project']: # breakpoint 2018-04-23
-		raise KeyError('Version.project')
+	if not version['project']:
+		qshot.RAISE_HELL('Version.project')
 	project_root = version['project']['path_root']
 	if not version['path_base']:
 		return ''

@@ -51,23 +51,6 @@ def hasMainTabs(config_page):
 		                                  'sabeltann', 'qshot_test_project', 'kutoppen')
 	return False
 
-
-
-ENTITY_GRIDCONFIG = {
-    'enableDragXXX': [], #['Asset', 'Assetfile', 'Version', 'Shot', 'Note', 'Movie', 'Take'],
-    'acceptDropXXX': ['Asset', 'Assetfile','Sequence','Shot', 'Movie', 'Project', 'User'],
-    'thumbnailRatio': {'default': 1,
-                       'Project': 1.7777777,
-                       'PublishEvent': 1.7777777,
-                       'PublishFile': 1.7777777,
-                       'Shot': 1.7777777,
-                       'Scene': 1.7777777,
-                       'Sequence': 1.7777777,
-                       'Version': 1.7777777,
-                       'Take': 1.7777777,
-                       'Movie': 1.7777777,
-                       'Cut': 1.7777777}
-}
 # dbconfig
 permissions = sdict(
     edit = sdict(**{

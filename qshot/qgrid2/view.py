@@ -29,7 +29,7 @@ import constants as qgconst
 import qshot.loggers2 as loggers2
 _LOGNAME = loggers2.getLogName(__file__)
 from config import LOGLEVELS
-_LOGLEVEL = _qgrid_config.LOGLEVELS['store']
+_LOGLEVEL = _qgrid_config.LOGLEVELS['view']
 
 _CRAZYPRINT = False
 _CHECKBOX_BETA = False
@@ -174,10 +174,10 @@ class _DragDropMixin(QtCore.QObject):
 		else:
 			self._super_mouseMoveEvent(event)
 			indexAt = self.indexAt(event.pos())
-			if not indexAt and 'qshot-dev' in __file_original__:
-				# event.pos OR cursor pos - isnt that completely pointless
-				raise Exception("indexAt = self.indexAt(self.cursor().pos())")
-			elif not indexAt:
+##			if not indexAt and 'qshot-dev' in __file_original__:
+##				# event.pos OR cursor pos - isnt that completely pointless
+##				raise Exception("indexAt = self.indexAt(self.cursor().pos())")
+			if not indexAt:
 				indexAt = self.indexAt(self.cursor().pos())
 			if not indexAt:
 				return
@@ -884,6 +884,7 @@ class _ViewBase(_DragDropMixin):
 			self._super_mouseReleaseEvent(event)
 			selectedRowIds2 = [item.sourceData['id'] for item in self.getSelectedItems()]
 			if selectedRowIds != selectedRowIds2:
+				# breakpoint 2018-09-11
 				self._emitSelectionChange('afterSelectionChanged', '_mouseReleaseEvent')
 			return
 
@@ -1469,7 +1470,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		this method - is emitted for every single click when the
 		mouse is *released* - and *not* when drag selecting.
 
-		or maybe
+		or maybe...
 
 		The ``clicked`` signal - which calls
 		this method - is emitted for every single click when the
@@ -1479,6 +1480,10 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		end up being called quite a bit later. Therefore, we may want to implement
 		some custom mousePress/mouseReleaseEvent stuff later'''
 		# some kinda bug here; only called on doubleClick
+		# CLEANUP THIS:
+		# Call order is _mouseReleaseEvent > super > this (this method is
+		# connected to clicked signal). There's not really any point having any
+		# code here, is there? Should all be done by _mouseReleaseEvent
 		if not CLICK:
 			return
 		item = index.internalPointer()
@@ -1494,17 +1499,17 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		if qshotConfig.ASSTOOL_TEST:
 			self.setActiveCell(index)
 
-		if _CHECKBOX_BETA:
-			cell = index.internalPointer().itemData[index.column()]
-			if cell.datatype=='bool':
-				cell.value = not data['value']
-			self.model().layoutChanged.emit()
+##		if _CHECKBOX_BETA:
+##			cell = index.internalPointer().itemData[index.column()]
+##			if cell.datatype=='bool':
+##				cell.value = not data['value']
+##			self.model().layoutChanged.emit()
 
-		row,col = index.row(), index.column()
+		row, col = index.row(), index.column()
 		if self.DELEGATE_WITH_EDITOR \
 		   and self.DELEGATE_WITH_EDITOR[:2] != [row, col]:
 			# why are we doing this?
-			# Probly some old cheap CompleterDelegate thing or something *- dont remember
+			# Probably some old cheap CompleterDelegate thing or something *- dont remember
 			print 'onClicked ', self.DELEGATE_WITH_EDITOR[:2],  [row, col], self.DELEGATE_WITH_EDITOR[:2] == [row, col]
 			self.DELEGATE_WITH_EDITOR[2].widget.close()
 			self.DELEGATE_WITH_EDITOR = None
@@ -1829,7 +1834,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 	# otherwise.
 	def _super_mousePressEvent(self, event):
 		import model
-		model.ii['i'] = 0
+		model.ii['i'] = 0 # Ugly old code dealing with various crashes with PyQt5 and Python 2.7.
 		model.ii['getItem'] = 0
 		model.MOUSE_PRESSED = True
 		super(TreeView, self).mousePressEvent(event)
