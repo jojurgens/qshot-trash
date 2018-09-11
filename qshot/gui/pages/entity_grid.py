@@ -82,6 +82,11 @@ class PageGrid(qgrid_controller.Controller):
 			columnConfig = columnClass(projectname=self.projectname,
 			                           gridConfig = self.gridConfig)
 
+		if 'acceptDrops' not in self.gridConfig:
+			self.gridConfig['acceptDropXXX'] = self.page_type in ['Shot', 'Asset', 'Assetfile']
+		if 'enableDragXXX' not in self.gridConfig:
+			self.gridConfig['enableDragXXX'] = self.page_type in ['Shot', 'Asset']
+
 		qgrid_controller.Controller.__init__(self, # super
 		                                     APPX = APPX,
 		                                     parent = self._parent_widget,

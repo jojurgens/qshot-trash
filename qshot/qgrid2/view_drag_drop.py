@@ -4,6 +4,26 @@ from qshot.qt import QtCore, QtGui
 import qshot.icons2 as qicons
 from qshot.gui.main_config import DRAGDROP_HACK_USJA_BUSJA as dragOptions
 
+
+##class DragHandler(object):
+##    """
+##    Setup mimedata with various things, depending on which entity type is beig dragged.
+##    This is QShot specific, and so doesn't really belong inside QGrid, but we'll clean that up later.
+##    """
+##	# code still resides in view.py
+##	def __init__(self, view, slected, indexAt):
+##		pass
+##
+##	def handleShot(self):
+##		pass
+##
+##	def handleVersion(self):
+##		pass
+##
+##	def handleMovie(self):
+##		pass
+
+
 def _dragToNuke(entity_type, sourcedata, mimeData):
 	i = 0
 	nuke_readNode_text = []
