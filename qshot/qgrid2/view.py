@@ -112,7 +112,7 @@ class _DragDropMixin(QtCore.QObject):
 		indexAt = self.indexAt(event.pos())
 		itemAt = indexAt.internalPointer()
 		selectedIndexes = self.getSelectedIndexes('_DragDropMixin._mousePressEvent')
-		self._selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT = [idx.row() for idx in selectedIndexes]
+		self._selectedOnMousePress = [item.sourceData['id'] for item in self.getSelectedItems()]
 
 		if self.isDraggable(event, indexAt, itemAt):
 			"""
@@ -223,7 +223,7 @@ class _DragDropMixin(QtCore.QObject):
 			self._updateThumbnailSize()
 
 		selectedIndexes = self.getSelectedIndexes('_DragDropMixin._mouseMoveEvent')
-		self._selectedRowsOnMouseDown = [idx.row() for idx in selectedIndexes]
+##		self._selectedRowsOnMouseDown = [idx.row() for idx in selectedIndexes]
 
 	def _startDragging(self, event):
 		DRAG_ACTION = None
@@ -800,8 +800,8 @@ class _ViewBase(_DragDropMixin):
 		self._popupMessage = None
 		self._isEditingCell = False
 		self._resizingColumns = None
-		self._selectedRowsOnMouseDown = []
-		self._selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT = []
+##		self._selectedRowsOnMouseDown = []
+		self._selectedOnMousePress = []
 		self._wheelEventHappened = None
 		if qshotConfig.SHOW_GRID_FOCUS:
 			self.setStyleSheet('{noFocus}{header}'.format(**self._styleSheets))
@@ -848,7 +848,7 @@ class _ViewBase(_DragDropMixin):
 	# on each view, as putting them on mixin classes doesn't work with PySide
 	def _mouseReleaseEvent(self, event): # knut 14 apr removed
 		indexes = self.getSelectedIndexes()
-		selected = [idx.row() for idx in indexes]
+		selectedRowIds = [item.sourceData['id'] for item in self.getSelectedItems()]
 
 		if self._focused==2 and isinstance(self, TreeView):
 			# Possible bug: What happens if releasing a drop
@@ -869,23 +869,30 @@ class _ViewBase(_DragDropMixin):
 		# 0: Not focused, 1: focused, 2: set after first mousePress
 		self._focused = 2
 
-##		print selected != self._selectedRowsOnMouseDown, selected, self._selectedRowsOnMouseDown
-##		print selected != self._selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT, selected, self._selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT
-		if selected == self._selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT:
+##		if selectedRowIds == self._selectedOnMousePress:
+##			# Oh lord, what does this thing do
+##			print 'selected......%s' % selectedRowIds
+##			print 'onMouseDown...%s' % self._selectedRowsOnMouseDown
+##			print 'notOnDrag.....%s' % self._selectedOnMousePress
+
+		# .....................................................................
+		# I *think* this is some kind of hack that has to do with dragging multiple
+		# rows, but not sure. Adding some debug code here to see how it operates
+		if selectedRowIds == self._selectedOnMousePress:
 			# hmmm, should we call super or will that mess up dragging or what
 			# i think this works, but let's be careful
 			self._super_mouseReleaseEvent(event)
-			selected = [idx.row() for idx in self.getSelectedIndexes()]
-			if selected != self._selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT:
+			selectedRowIds2 = [item.sourceData['id'] for item in self.getSelectedItems()]
+			if selectedRowIds != selectedRowIds2:
 				self._emitSelectionChange('afterSelectionChanged', '_mouseReleaseEvent')
 			return
 
 		# mouseReleased is emitted every time - @d939 Subtab change NotePanel etc
 		self.signal_mouseReleased.emit(self, indexes)
 
-		# selectionChanged signals are onl emitted when user has selected a
+		# selectionChanged signals are only emitted when user has selected a
 		# *different* row
-		if selected != self._selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT:
+		if selectedRowIds != self._selectedOnMousePress:
 			self._emitSelectionChange('afterSelectionChanged', '_mouseReleaseEvent')
 
 		if hasattr(self, 'stopDrag'): # if inheriting DragDrop_mixin
@@ -1908,7 +1915,7 @@ class ListView(QtGui.QListView, _ViewBase):
 		loc = locals().copy(); del(loc['self'])
 		_ViewBase.__init__(self, groupBy=None, sortBy=None, **loc)
 
-		self._selectedRowsOnMouseDown = []
+##		self._selectedRowsOnMouseDown = []
 		self._classes = classes or {}
 		self.setVerticalScrollMode(QtGui.QAbstractItemView.ScrollPerItem)
 		self._log.debug('')
