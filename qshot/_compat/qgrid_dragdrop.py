@@ -13,6 +13,15 @@ if 1:
 			dropped = [dropped]
 
 		if self.page_type == 'Version'\
+		if self.page_type=='Asset':
+			# Handle dropping asset folders, Maya files etc on asset
+			import qshot.gui.actions as actions
+			result = actions.DragDropToAsset(self, receivingRow['id'],
+			                                 dropped['droppedFiles']
+			                                 ).execute()
+			if result:
+				return
+
 		   and hasattr(self, 'SUBTAB_PARENT_ENTITIES_HACK'):
 			import qshot.entities.version.scan_folders4 as scan
 			self._log.info('Doing version dragndrop hack')
