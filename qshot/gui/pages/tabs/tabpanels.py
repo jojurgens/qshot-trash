@@ -249,17 +249,17 @@ class LinkedTasksTab(PagePanel):
 
 			elif data['link_type'] == 'Asset':
 				link_id = data['asset_id'] or -1
-				result = api.find('Task', ['asset_id', 'is', link_id])
+				result = api._gui_find('Task', ['asset_id', 'is', link_id])
 
 			elif data['link_type'] == 'Shot':
 				link_id = data['shot_id'] or -1
-				result = api.find('Task', ['shot_id', 'is', link_id])
+				result = api._gui_find('Task', ['shot_id', 'is', link_id])
 
 		elif page_type=='Asset':
-			result = api.find('Task', ['asset_id','is',ids])
+			result = api._gui_find('Task', ['asset_id','is',ids])
 
 		elif page_type=='Shot':
-			result = api.find('Task', ['shot_id','is',ids])
+			result = api._gui_find('Task', ['shot_id','is',ids])
 
 		elif page_type=='Sequence': # 2.6.7 seq shottask tab
 			from qshot.sql.model import Task
@@ -280,23 +280,23 @@ class LinkedTasksTab(PagePanel):
 			shot_ids = [e['shot_id'] for e in data if e['shot_id']]
 
 			if asset_ids and shot_ids:
-				result = api.find('Task', {'conditions':  [['shot_id','is',shot_ids],
+				result = api._gui_find('Task', {'conditions':  [['shot_id','is',shot_ids],
 				                                            ['asset_id','is',asset_ids]],
-								            'operator': 'or'})
+				                                'operator': 'or'})
 
 			elif asset_ids:
-				result = api.find('Task', ['asset_id','is',asset_ids])
+				result = api._gui_find('Task', ['asset_id','is',asset_ids])
 
 			elif shot_ids:
-				result = api.find('Task', ['shot_id','is',shot_ids])
+				result = api._gui_find('Task', ['shot_id','is',shot_ids])
 
 		elif page_type=='Movie':
 			shot_ids = list(set([x['shot_id'] for x in data]))
-			result = api.find('Task', ['shot_id','is',shot_ids])
+			result = api._gui_find('Task', ['shot_id','is',shot_ids])
 
 		elif page_type=='Version':
 			shot_ids = list(set([x['shot_id'] for x in data]))
-			result = api.find('Task', ['shot_id','is',shot_ids])
+			result = api._gui_find('Task', ['shot_id','is',shot_ids])
 
 		elif page_type=='Take':
 			print 'Take page tasks disabled'

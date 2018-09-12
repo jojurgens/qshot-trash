@@ -162,12 +162,12 @@ def READ_find_versions(filters, query_name='q::READ_find_versions'):
 	import qshot.entities.version.summary as summary
 
 	tm = time.time()
-	versions = api.find('Version',
-		                conditions = filters['conditions'],
-		                project = filters['project'],
-		                #linked = linked,
-		                query_name = query_name,
-		                text_search = filters.get('text_search'))
+	versions = api._gui_find('Version',
+	                         conditions = filters['conditions'],
+	                         project = filters['project'],
+	                         #linked = linked,
+	                         query_name = query_name,
+	                         text_search = filters.get('text_search'))
 
 	# add some shot data
 	# if we're filtering by shot related data, this could be optimized even
@@ -223,7 +223,7 @@ def find_shots(conditions = None,
 		        query_name = query_name)
 
 	# do query
-	shotlist = api.find('Shot', **args)
+	shotlist = api._gui_find('Shot', **args)
 	isinstance(shotlist, api.ShotList)
 
 ##	import reader4
@@ -271,10 +271,10 @@ def find_tasks(filters, limit=None, query_name=''):
 		       'dates':       filters.get('dates'),
 		       'text_search': filters.get('text_search')}
 
-	result = api.find('Task',
-		              caller='Main Grid.load',
-		              query_name=query_name,
-		              **filters)
+	result = api._gui_find('Task',
+	                       caller='Main Grid.load',
+	                       query_name=query_name,
+	                       **filters)
 
 	if CONFIG.TASK_LIMIT_BANG:
 		if limit and result.count > limit: # ugly

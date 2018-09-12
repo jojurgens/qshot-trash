@@ -50,9 +50,9 @@ if 1:
 			                          **filters)
 		# SEQUENCE
 		elif entity_type=='Sequence':
-			result = api.find('Sequence', filters,
-			                  projectname = projectname,
-			                  query_name=query_name)
+			result = api._gui_find('Sequence', filters,
+			                       projectname = projectname,
+			                       query_name=query_name)
 			result.execute(True, caller)
 
 		# TAKE
@@ -116,9 +116,9 @@ if 1:
 				# Silly hack to show all schemas
 				projectname = None
 
-			result = api.find(entity_type, filters,
-			                  project = projectname,
-			                  query_name=query_name)
+			result = api._gui_find(entity_type, filters,
+			                       project = projectname,
+			                       query_name=query_name)
 
 		return result
 

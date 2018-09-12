@@ -13,7 +13,7 @@ from qshot.api.cache import ProjectCache
 def find_2018(entity_type, relatives=False, defer=None, return_query=False,
               execute=False, *args, **kwargs):
 	# Use api.find to compile the query, but without executing it
-	entitylist = api.find(entity_type, *args, **kwargs)
+	entitylist = api._gui_find(entity_type, *args, **kwargs)
 
 	# Get the query, so that we can modify it
 	query = entitylist._queryset.query

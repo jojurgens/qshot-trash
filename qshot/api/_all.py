@@ -77,6 +77,7 @@ import qshot.config_tasks as config_tasks
 
 
 from .find import *
+from .find import _gui_find
 ##if __prnt__: tm = _print_time('find', tm)
 
 from .entitylist_base import Entity, EntityList

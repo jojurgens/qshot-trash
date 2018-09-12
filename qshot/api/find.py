@@ -299,6 +299,10 @@ def _resolve_magic_argument(magic, expressions, fancyfilters, conditions, text_s
 
 	return expressions, fancyfilters, conditions, text_search
 
+def _gui_find(*args, **kwargs):
+	"""Route all queries from Qshot gui through here, to simplify debugging"""
+	return find(map_entity=False, *args, **kwargs)
+
 
 def _sanitize_find_arguments(args):
 	for k in ('exclude_omitted', 'master_versions', 'return_old', 'return_new',
