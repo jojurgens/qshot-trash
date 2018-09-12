@@ -242,7 +242,7 @@ class _DragDropMixin(QtCore.QObject):
 		else:
 			indexes = self.getSelected()
 			slected = [x.sourcedata for x in indexes]
-		print 'dragging %i files' % len(slected)
+		#print 'dragging %i files' % len(slected)
 
 		isWithinDragArea = True
 		mimeData, pixmap = self._setMimeData(slected, indexAt)
@@ -256,8 +256,7 @@ class _DragDropMixin(QtCore.QObject):
 		dropAction = drag.exec_(Qt.CopyAction, Qt.CopyAction)
 
 	def _setMimeData(self, slected, indexAt):
-		"""Qshot specific code"""
-		from qshot import Path
+		"""Mostly Qshot specific code"""
 		import view_drag_drop
 		from qshot.gui.main_config import DRAGDROP_HACK_USJA_BUSJA as dragOptions
 
@@ -269,47 +268,42 @@ class _DragDropMixin(QtCore.QObject):
 		mimeData.setData('application/qgrid_dragdrop', qshot.__version__)
 
 		# Store selection data as pickle
-		##for row in slected:
-		##	cleaned = {}
-		##	for k, v in row.items():
-		##		if v is None or isinstance(v, dict):
-		##			continue
-		mimeData.setData('droppedEntities', str(cPickle.dumps(slected)))
+		selectedData = []
+		for row in slected:
+			cleaned = {}
+			for k, v in row.items():
+				if v is None or isinstance(v, (dict, list, tuple)):
+					continue
+				elif isinstance(v, (int, float, long, basestring, bool)):
+					cleaned[k] = v
+				else:
+					cleaned[k] = unicode(v)
+			selectedData.append(cleaned)
+
+		mimeData.setData('droppedEntities', str(cPickle.dumps(selectedData)))
 
 		# We store the object id for this grid, so that we can reject dropEvents
 		# originating from the same grid
 		mimeData.setData('dragSource', str(id(self)))
 
 		# Bit redundant, but hey...
-		mimeData.setData('entity_type', str(slected[0]['entity_type']))
+		entity_type = slected[0]['entity_type']
+		mimeData.setData('entity_type', entity_type)
 
 		# Set text to entity code, so that we can drag drop into mails etc
 		# Note that if urls are added to the MimeData, that takes precedense
 		mimeData.setText(', '.join([x['code'] for x in slected]))
-		return mimeData, pixmap
 
 		# A whole bunch of stuff below for adding files to the MimeData. Gonna fix...
 		#mimeData.setUrls([QtCore.QUrl.fromLocalFile(__file__)])
 
-		# Dragn'drop a note to a shot to duplicate it
-		## if entity_type == 'Note':
-		##	mimeData.setData('note_id', sourcedata['id'])
-		##	mimeData.setText("  ### Please drop this note on a shot ###")
-		#if entity_type in ('Shot', 'Take', 'Version'):
-		#	mimeData.setData('shot_id', str(sourcedata['id'])) # do we need this?
-		#	if dragOptions['Shot']=='nukeReadNode':
-		#		view_drag_drop._dragToNuke('Shot', slected, mimeData)
-		#	else:
-		#		view_drag_drop._dragFile('Shot', dragOptions['Shot'], slected, mimeData)
-		#		DRAG_ACTION = Qt.CopyAction
-
+		# In addition to various Qshot data, we will add files (usually
+		# thumbnails or version frames) or Nuke ReadNodes to the MimeData
 		if entity_type == 'Shot':
-			mimeData.setData('shot_id', str(sourcedata['id']))
 			if dragOptions['Shot']=='nukeReadNode':
 				view_drag_drop._dragToNuke('Shot', slected, mimeData)
 			else:
 				view_drag_drop._dragFile('Shot', dragOptions['Shot'], slected, mimeData)
-				##DRAG_ACTION = Qt.CopyAction
 
 		elif entity_type in ('Take', 'Version'):
 			if dragOptions['Shot']=='nukeReadNode':
