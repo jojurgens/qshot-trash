@@ -370,7 +370,8 @@ class LinkedAssetsTab(PagePanel):
 		super(LinkedAssetsTab, self).__init__(*args, **kwargs)
 
 	def loadPanel(self, data):
-		from qshot.sql.model import Asset,Shot,Sequence
+		self._parentSourceData = data
+		from qshot.sql.model import Asset, Shot, Sequence
 		if self._trf_tabConfig['linked_entity_type']=='Sequence':
 			if data[0]['entity_type'] == 'Shot':
 				ids = [x['sequence_id'] for x in data]

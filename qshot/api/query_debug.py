@@ -153,9 +153,9 @@ def debug_query_arguments_stupidity(kwargs, secret_argument, query_name,
 		if not any([query_name.startswith(x) for x in ('q::task.sidebar.BuildBoxQuery',)])\
 		and query_name not in ('q::task.sidebar.BuildBoxQuery',
 		                       'q::tripletex',
-	                          'q::reader.add_master_version_to_shot',
-	                          'q::reader2.load_takes>versions',
-		                      'q::shitboingbangBOOM'):
+		                       'q::reader.add_master_version_to_shot',
+		                       'q::reader2.load_takes>versions',
+		                       'q::shitboingbangBOOM'):
 			# BuildBoxQuery example: [m.func.count(m.Task.status), m.Task.status]
 			# add_master_version_to_shot - the main version columns
 			qshot.RAISE_HELL('columns')
