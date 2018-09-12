@@ -105,12 +105,15 @@ class QubeStatusDelegate(qgrid.BaseDelegate):
 
 class QubeTextDelegate(qgrid.BaseDelegate):
 
-	def getColors2019(self, painter, option, index, columnConfig):
+	def getColors2019(self, painter, option, index, columnConfig,
+	                  itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
+		args = locals().copy(); args.pop('self')
 		fontColor, backgroundColor = \
-		    qgrid.BaseDelegate.getColors2019(self, painter, option, index, columnConfig)
+		    qgrid.BaseDelegate.getColors2019(self, **args)
 
 		return scratch.QubeTextDelegate_getColors(self, painter, option, index,
-		                                          columnConfig, fontColor, backgroundColor)
+		                                          columnConfig, fontColor,
+		                                          backgroundColor)
 
 """
 import qshot.entities.prettydate as prdate
