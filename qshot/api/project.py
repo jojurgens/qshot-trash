@@ -10,7 +10,7 @@ else:
 	from _base import _auto_session, m, UniqueNameError
 
 @_auto_session
-def create(code='', name='', commit=True, **kwargs):
+def _create_project(code='', name='', commit=True, **kwargs):
 	if not name:
 		import qshot.lib.helpers as h
 		name = code

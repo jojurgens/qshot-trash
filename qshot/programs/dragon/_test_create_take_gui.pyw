@@ -33,18 +33,18 @@ def setup_project():
 	PRJ   = api.project.create(code=_PROJECTNAME,
 		                       rootdir=take_paths.DRIVE+_PROJECTNAME, commit=False)
 
-	SEQ   = api.sequence.create(code=_SEQNAME, project=PRJ, commit=False)
+	SEQ   = api.sequence.create_sequence(code=_SEQNAME, project=PRJ, commit=False)
 
-	SHOT  = api.shot.create(code=_SHOTNAME, project=PRJ, sequence=SEQ,
-		                    cut_in=1, cut_out=100, edit_in=1, edit_out=100,
-		                    audio_shot = take_paths.DRIVE + 'beep.wav',
-		                    assert_unique=False, commit=False)
+	SHOT  = api.shot.create_shot(code=_SHOTNAME, project=PRJ, sequence=SEQ,
+	                             cut_in=1, cut_out=100, edit_in=1, edit_out=100,
+	                             audio_shot = take_paths.DRIVE + 'beep.wav',
+	                             assert_unique=False, commit=False)
 
-	BOBBY = api.user.create('Bobby', 'Bang', commit=False)
-	BILLY = api.user.create('Billy', 'Boing', commit=False)
+	BOBBY = api.user.create_user('Bobby', 'Bang', commit=False)
+	BILLY = api.user.create_user('Billy', 'Boing', commit=False)
 
-	TASK_anim  = api.task.create(SHOT, step='anim',  status='wtg', artist=BOBBY,  commit=False)
-	TASK_light = api.task.create(SHOT, step='light', status='wtg', artist=BILLY,  commit=False)
+	TASK_anim  = api.task.create_task(SHOT, step='anim',  status='wtg', artist=BOBBY,  commit=False)
+	TASK_light = api.task.create_task(SHOT, step='light', status='wtg', artist=BILLY,  commit=False)
 
 	PRJ.commit()
 

@@ -351,7 +351,7 @@ class FinishShoot(object):
 
 	def create_task(self):
 		import qshot.api.task as api_task
-		self.shoot_tasks = [api_task.create(self.shot, 'shoot')]
+		self.shoot_tasks = [api_task.create_task(self.shot, 'shoot')]
 
 
 	def validate_has_takes(self):

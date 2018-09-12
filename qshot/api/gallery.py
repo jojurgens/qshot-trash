@@ -94,10 +94,11 @@ def find_galleryitems(fancyfilters=None, conditions=None, show_latest_version=Fa
 	return result
 
 def find(*args, **kwargs):
-	qshot.RAISE_HELL('renamed function')
+	qshot.RAISE_HELL('renamed function find')
 	return find_galleryitems(*args, **kwargs)
 
-def create(entity, dropped,
+def create_galleryitem(
+           entity, dropped,
            type = None,
            version = '',
            single_frame = '',
@@ -321,6 +322,10 @@ def create(entity, dropped,
 
 	_log(1, message, verbosity, start_time)
 	return records, existing_files, message
+
+def create(*args, **kwargs):
+	qshot.RAISE_HELL('renamed function create')
+	return create_galleryitem(*args, **kwargs)
 
 
 class _CaseSensitivitySucks(unicode):

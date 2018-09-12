@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-__all__ = ['AssetCache', 'batch_create', 'create']
+__all__ = ['AssetCache', 'batch_create', 'create_asset']
 
 import time
 import qshot
@@ -18,11 +18,11 @@ import qshot.loggers2 as loggers
 _log = loggers.getLogger(loggers.getLogName(__file__))
 
 
-def create(code    = '',
-           project = None,
-           assert_unique = True,
-           commit = True,
-           **kwargs):
+def create_asset(code    = '',
+                 project = None,
+                 assert_unique = True,
+                 commit = True,
+                 **kwargs):
 	"""
 	Create an Asset record. The ``project`` and ``code`` arguments are required.
 
@@ -78,9 +78,13 @@ def create(code    = '',
 
 	return ENTITY
 
-def batch_create(project, xassets, assert_unique = True,
-                 add_to_session = None, commit = True,
-                 error_callback=None):
+def create(*args, **kwargs):
+	qshot.RAISE_HELL('renamed function create')
+	return find_galleryitems(*args, **kwargs)
+
+def batch_create_assets(project, xassets, assert_unique = True,
+                        add_to_session = None, commit = True,
+                        error_callback=None):
 	# TODO: Not sure if add_to_session works correcvtly
 	_log.notice('create ASSET')
 	if add_to_session is False and commit is True:
@@ -194,7 +198,6 @@ class AssetCache(object):
 			print 'AssetCache - get_projects_with_subtypes', round(time.time()-tm, 3)
 		return self._projects_with_subtypes
 
-
 	def get_projects_with_descriptions(self, refresh=False): # unittest 237239
 		"""Returns list of projects that have the description field set."""
 		# This is meant to be used by asset_columns to decide whether to show the
@@ -212,7 +215,6 @@ class AssetCache(object):
 			self._projects_with_descriptions = [x['projectname'] for x in result]
 			print 'AssetCache - get_projects_with_descriptions', round(time.time()-tm, 3)
 		return self._projects_with_descriptions
-
 
 	def get_subtypes(self, refresh=False, project_id=None): # unittest 237239
 		"""Returns list of all asset subtypes on all projects."""

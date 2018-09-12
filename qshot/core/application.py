@@ -1089,8 +1089,8 @@ class Api(object):
 		tasks = Task.find(link_column==link_id, Task.step==step)
 		if not tasks:
 			import qshot.api.task as api_task
-			task = api_task.create({'entity_type': link_type, 'id': link_id},
-			                       step = step, **kwargs)
+			task = api_task.create_task({'entity_type': link_type, 'id': link_id},
+			                            step = step, **kwargs)
 			return [task]
 		else:
 			for t in tasks:

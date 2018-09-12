@@ -38,7 +38,7 @@ LOG = register_logger(get_logname(__file__))
 
 # 2017-12-30 - find() exists in 2.7 but appearently has been removed here
 
-def create(entity,
+def create_task(entity,
            step       = NULL,
            status     = NULL,
            artist     = NULL,
@@ -78,7 +78,7 @@ def create(entity,
       ... project = m.Project('my_movie')
       ... user = m.User('bobby')
       ... asset = m.Asset('thing', type='Prop', project=project)
-      ... task = api.task.create(asset, step='model', artist=user)
+      ... task = api.task.create_task(asset, step='model', artist=user)
       ...
       >>> task
       Task(code='thing_model', id=79927)
@@ -163,6 +163,10 @@ def create(entity,
 	if commit:
 		task.commit()
 	return task
+
+def create(*args, **kwargs):
+	qshot.RAISE_HELL('renamed function create')
+	return create_task(*args, **kwargs)
 
 
 def update(tasks,

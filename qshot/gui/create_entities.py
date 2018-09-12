@@ -284,7 +284,7 @@ class CreateTask(CreateEntity):
 			                          'Task Name is empty',
 			                          QtGui.QMessageBox.Ok)
 			return
-		new_task = api.task.create(entity          = None,
+		new_task = api.task.create_task(entity          = None,
 		                           #step            = '',
 		                           status          = 'rdy',
 		                           pipeline_task   = False,
@@ -373,7 +373,7 @@ class CreateUsers(CreateEntity):
 
 	def _create_entities(self, firstname, lastname, **kwargs):
 		try:
-			create = api.user.create(firstname, lastname, **kwargs)
+			create = api.user.create_user(firstname, lastname, **kwargs)
 		except api.user.UniqueNameError as err:
 			self.show_error('Duplicate name error', unicode(err))
 			return False
@@ -550,7 +550,7 @@ class CreateAsset(CreateEntity):
 		entities = []
 		for c in codes:
 			entities.append(
-			    api.asset.create(code=c, **kwargs))
+			    api.asset.create_asset(code=c, **kwargs))
 ##			                     #project=self.project,
 ##			                     #thumbnail_path = kwargs.pop('thumbnail'),
 ##			                     **kwargs))
@@ -725,10 +725,10 @@ class CreateSequence(CreateEntity):
 		kwargs.pop('project',None)
 		for c in codes:
 			entities.append(
-			    api.sequence.create(project = self.project,
-			                        code = c,
-			                        assert_unique = False,
-			                        commit = False, **kwargs))
+			    api.sequence.create_sequence(project = self.project,
+			                                 code = c,
+			                                 assert_unique = False,
+			                                 commit = False, **kwargs))
 
 		m.commit()
 		return entities

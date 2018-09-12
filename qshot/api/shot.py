@@ -25,12 +25,12 @@ TABLE = m.Shot
 from qshot.loggers import register_logger, get_logname
 LOG = register_logger(get_logname(__file__))
 
-def create(code        = '',
-           project = None,
-           sequence = None,
-           assert_unique = True,
-           commit = True,
-           **kwargs):
+def create_shot(code        = '',
+                project = None,
+                sequence = None,
+                assert_unique = True,
+                commit = True,
+                **kwargs):
 	LOG.debug(u'Create shot: %s (%s/%s)' % (code, project, sequence))
 	args = kwargs.copy()
 	args['code'] = code
@@ -67,6 +67,10 @@ def create(code        = '',
 
 	LOG.info(u'Created shot: %s/%s (%s/%s)' % (code, ENTITY.id, project, sequence))
 	return ENTITY
+
+def create(*args, **kwargs):
+	qshot.RAISE_HELL('renamed function create')
+	return create_shot(*args, **kwargs)
 
 def linked_tasks(shots): # not in use yet
 	"""Given a list of shots, fetches tasks for each shot and adds them to
@@ -604,7 +608,7 @@ def create_subshots(parent, childnames, copy_animatic=True):
 		             'cleanup', 'geotrack', 'vfx', 'vfx_3d', 'vfx_sim', 'comp', 'textless'):
 			for child in children:
 				status = 'omt' if step in ('animatic','editorial','xsheet') else 'wtg'
-				api_task.create(child.duplicate, step=step, status=status, commit=False)
+				api_task.create_task(child.duplicate, step=step, status=status, commit=False)
 
 	child_ids =  '_'.join(map(str, [c.duplicate.id for c in children]))
 	child_names = ', '.join([c.duplicate.code for c in children])

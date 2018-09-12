@@ -10,7 +10,6 @@ os.environ['RUNNING_UNITTEST'] = 'True'
 import qshot.sql.model_sqlite as m
 import qshot.sql.base as base
 import qshot.api as api
-api_asset = api.asset
 import qshot.api._base as api_base
 from qshot.lib.helpers import assert_raises, run_test
 sys.path.insert(0, os.path.dirname(__file__))
@@ -51,11 +50,11 @@ class test_Api_Asset(unittest.TestCase):
 		prj.add_to_session()
 		prj.commit() # project must be comitted in order to check uniqueness. Probably stupid
 
-		ass1 = api_asset.create('fish', project=prj, commit=True)
-		ass2 = api_asset.create('fish2', project=prj, commit=True)
+		ass1 = api.asset.create_asset('fish', project=prj, commit=True)
+		ass2 = api.asset.create_asset('fish2', project=prj, commit=True)
 		prj.commit()
 		try:
-			ass3 = api_asset.create('fish', project=prj)
+			ass3 = api.asset.create_asset('fish', project=prj)
 			raise Exception('Shoulda raised')
 		except api_base.UniqueNameError:
 			return
