@@ -112,7 +112,9 @@ class _DragDropMixin(QtCore.QObject):
 		indexAt = self.indexAt(event.pos())
 		itemAt = indexAt.internalPointer()
 		selectedIndexes = self.getSelectedIndexes('_DragDropMixin._mousePressEvent')
-		self._selectedOnMousePress = [item.sourceData['id'] for item in self.getSelectedItems()]
+		self._selectedOnMousePress = [item.sourceData['id']
+		                              for item in self.getSelectedItems()
+		                              if not item.isGroupingRow]
 
 		if self.isDraggable(event, indexAt, itemAt):
 			"""

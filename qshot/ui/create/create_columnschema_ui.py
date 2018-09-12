@@ -243,7 +243,7 @@ class Ui_MainWindow(object):
 		self.clearButton.setText(_translate("MainWindow", "Clear", None))
 		self.saveButton.setText(_translate("MainWindow", "Save", None))
 
-from qshot.entities.note.note_widgets import AutoSizeTextEdit
+from qshot.entities.note.widgets import AutoSizeTextEdit
 
 if __name__ == "__main__":
 	import sys

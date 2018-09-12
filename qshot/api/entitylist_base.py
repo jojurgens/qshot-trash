@@ -363,16 +363,19 @@ class Entity(_basebase):
 		if key == '__dict__':
 			self.__dict__ = value
 		meta = self._meta
-		if key not in meta['schema'] \
-		   and key not in meta['custom_columns'] \
-		   and key not in meta['extra_shitbang'] \
-		   and not key.startswith('Version>')\
-		   and key not in ('_fuckers','PATH','_path','_inject_debug_data',
-		                   'thumbnail', '_thumbnail', 'source_path', 'set',
-		                   '_thumbnail_decoded', 'version_latest','shot_count')\
-		   and key not in ['So','SoSu','Lu','LuSu','Re',
-		                   'Vi','ViSu','Wid','Plo','Em']:
-			print 'Entity.__setattr__', key
+		# Som debug code for detecting wrongly setting attrs on entity. Just too
+		# bloody annoying, and doesnt work properly with CustomColumns, so deal
+		# with this later...
+		##if key not in meta['schema'] \
+		##   and key not in meta['custom_columns'] \
+		##   and key not in meta['extra_shitbang'] \
+		##   and not key.startswith('Version>')\
+		##   and key not in ('_fuckers','PATH','_path','_inject_debug_data',
+		##                   'thumbnail', '_thumbnail', 'source_path', 'set',
+		##                   '_thumbnail_decoded', 'version_latest','shot_count')\
+		##   and key not in ['So','SoSu','Lu','LuSu','Re',
+		##                   'Vi','ViSu','Wid','Plo','Em']:
+		##	print 'Entity.__setattr__', key
 		self.__dict__[key] = value
 
 		# fastgrid
@@ -980,13 +983,13 @@ class EntityList(_List_BaseClass, _basebase):
 
 		tm = time.time()
 		ENTITIES = False
-		if self.__entity_class__ and map_to_entity:
+		if self.__entity_class__ and map_entity:
 			for i, x in enumerate(self._raw):
-				if _qshot.QGRID_ENTITY:
-					if not isinstance(x, self.__entity_class__):
-						self._raw[i] = self.__entity_class__(x)
-				else:
-					_qshot.QGRID_ENTITY # breakpoint
+##				if _qshot.QGRID_ENTITY:
+				if not isinstance(x, self.__entity_class__):
+					self._raw[i] = self.__entity_class__(x)
+##				else:
+##					_qshot.QGRID_ENTITY # breakpoint
 ##				else:
 ##					x['_KoLuMnS'] = x.keys()
 		self._timing['init entities'] = round(time.time()-tm, 3)

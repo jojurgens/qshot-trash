@@ -300,7 +300,7 @@ class QuerySet(object):
 	def add_expressions(self, query_name, *expressions):
 		##if not os.getenv('RUNNING_UNITTEST'):
 		##	allow = ['q::reader.add_master_version_to_shot',
-		##	         ' > api.project.find',
+		##	         ' > api.project.find_project',
 		##	         'q::GridLoader._loadProgressively']
 		##	if not any([x in query_name for x in allow]):
 		##		qshot.RAISE_HELL('expressions')

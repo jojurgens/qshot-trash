@@ -116,7 +116,7 @@ class GridLoader(object):
 			                                query_name = 'q::GridLoader.load %s' % self.pageType)
 
 			if entity_list == 'FUCK OFF': # take hack
-				warnings.warn("breakpoint 2015-07-06 - entity_list2 == 'FUCK OFF'")
+				qshot.RAISE_HELL("breakpoint 2015-07-06 - entity_list2 == 'FUCK OFF'")
 				return
 			else:
 				entity_list2 = extract_entitylist(entity_list)

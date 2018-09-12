@@ -1789,13 +1789,14 @@ if qshot.CUSTOM_COLUMNS:
 		__tablename__ =  'ColumnSchema'
 		ColumnSchema = None
 
-		name         = sq.Column(sq.String(256),   nullable=False)
-		link_type    = sq.Column(sq.String(16),    nullable=False)
-		datatype     = sq.Column(sq.String(16),    nullable=False)
-		description  = sq.Column(sq.Unicode(2048), default=u'')
-		category     = sq.Column(sq.Unicode(666),  default=u'')
-		#default      = sq.C
-		#grid_hide    = False
+		name          = sq.Column(sq.String(256),   nullable=False)
+		link_type     = sq.Column(sq.String(16),    nullable=False)
+		datatype      = sq.Column(sq.String(16),    nullable=False)
+		description   = sq.Column(sq.Unicode(2048), default=u'')
+		category      = sq.Column(sq.Unicode(666),  default=u'')
+		default_value = sq.Column(sq.Unicode(666),  default=u'')
+		default_visible = sq.Column(sq.Boolean, default=False)
+		gui_hide      = sq.Column(sq.Boolean, default=False)
 
 	class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
 		__tablename__ =  'CustomColumn'

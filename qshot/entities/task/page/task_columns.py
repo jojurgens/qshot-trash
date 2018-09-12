@@ -19,14 +19,12 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 	def getColumnsData(self):
 		gridConfig = self.gridConfig
-		isSubTab = self.gridConfig['config_page'].is_subtab
 
 		columnConfig = [
 			('hack',          '.',         'str',        False, {'hidden':True, 'private':True}),
 		    ('SORT_FIELD',   '',           'int',        False, {'hidden':True, 'private':True}),
 			('thumbnail',     '',          'filmstrip',  False, {}),
 			('id',            '',          'id',         False, {'hidden': True}),
-		    #('projectname',   'Project',   'str',        False, {'hidden': isSubTab, 'private': isSubTab}),
 		    TaskProjectColumn(),
 		    TaskLinkColumn('link', ),
 

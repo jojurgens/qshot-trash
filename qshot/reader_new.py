@@ -219,7 +219,7 @@ def find_shots(conditions = None,
 		        #sequences = sequences,
 		        qq_linked = qq_linked,
 		        text_search = text_search,
-		        caller = caller,
+	            caller = caller,
 		        query_name = query_name)
 
 	# do query
@@ -230,14 +230,14 @@ def find_shots(conditions = None,
 ##	shotlist = reader4.find_2018_w_properties('Shot', **args)
 
 	for entity in shotlist:
-		func = entity.update_data if qshot.QGRID_ENTITY else entity.update
-		func({
-			'hello':     'reader_new.find_shots(92921)',
-			'hello-defer':'reader_new.find_shots(98989899)',
-			'tasks':     'deferred_load',
-			'versions':  'deferred_load',
-			'thumbnail': 'deferred',
-			'version_latest': 'deferred_load'
+		#func = entity.update_data if qshot.QGRID_ENTITY else entity.update
+		entity.update({
+		    'hello':     'reader_new.find_shots(92921)',
+		    'hello-defer':'reader_new.find_shots(98989899)',
+		    'tasks':     'deferred_load',
+		    'versions':  'deferred_load',
+		    'thumbnail': 'deferred',
+		    'version_latest': 'deferred_load'
 		})
 
 		try:

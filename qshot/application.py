@@ -445,6 +445,8 @@ class DataReader(QtCore.QObject):
 	         limit = None,
 	         caller = '',
 	         query_name = ''):
+		raise DeprecationWarning('App.api')
+		"""
 		caller += 'App.reader.load> '
 
 		if entity_type=='Shot':
@@ -531,6 +533,7 @@ class DataReader(QtCore.QObject):
 			result = api.find(entity_type, filters, project = projectname, query_name=query_name)
 
 		return result
+		"""
 ##		# OTHERS
 ##		else:
 ##			if isinstance(filters, int):
