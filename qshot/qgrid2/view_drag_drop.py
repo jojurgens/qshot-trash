@@ -30,30 +30,23 @@ def _dragToNuke(entity_type, sourcedata, mimeData):
 	passes = []
 	if isinstance(sourcedata, list):
 		sourcedata = sourcedata[0] # TODO 2015-08-28: should be able to drag more than one
+
 	if entity_type=='Shot':
 		sourcedata = sourcedata['version_latest']
 		if not sourcedata:
 			return
-		if sourcedata['projectname'] == 'solan2':
-			passes = ['X1']
-		else:
-			passes = ['beauty']
+		passes = ['beauty']
 	else:
-		if sourcedata['projectname'] == 'solan2':
-			passes = ['X1']
-		else:
-			passes = sourcedata['_render_passes'] or ''
-			passes = passes.split(',')
-			if 'beauty' not in passes:
-				passes.append('beauty')
+		passes = sourcedata['_render_passes'] or ''
+		passes = passes.split(',')
+		if 'beauty' not in passes:
+			passes.append('beauty')
 
 	for rpass in passes:
-		if sourcedata['step']=='animatic' and 'solan' in sourcedata['projectname']:
-			return
 		footage = sourcedata['path_fullres'].replace('-beauty', '-%s'%rpass).replace('\\','/')
-		layer = ''
-		if sourcedata['layer']:
-			layer = sourcedata['layer']+'_'
+##		layer = ''
+##		if sourcedata['layer']:
+##			layer = sourcedata['layer']+'_'
 
 		# @project_config
 		if sourcedata['projectname']:

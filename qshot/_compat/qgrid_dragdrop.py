@@ -14,7 +14,7 @@ if 1:
 
 		if receivingRow['entity_type']=='Shot' and dropped['entity_type']=='Asset':
 			import qshot.entities.shot.page.shot_actions as shot_actions
-			shot_actions.addAssets(self, receivingRow, dropped['entities'])
+			shot_actions.addAssets(self, receivingRow, dropped['droppedEntities'])
 			return
 
 		if self.page_type=='Asset':

@@ -417,11 +417,11 @@ class _DragDropMixin(QtCore.QObject):
 		curPos = (self.cursor().pos())
 
 		if h<100:
-			return curPos.y() < y + 20 #or curPos.x() < x + 10
+			return curPos.y() < y + 30 #or curPos.x() < x + 10
 		elif h<200:
-			return curPos.y() < y + 40 #or curPos.x() < x + 10
-		else:
 			return curPos.y() < y + 60 #or curPos.x() < x + 10
+		else:
+			return curPos.y() < y + 100 #or curPos.x() < x + 10
 
 	def isDraggable(self, event, indexAt, itemAt):
 		'''Returns True if currently selected cell can be dragged.
@@ -491,11 +491,7 @@ class _DragDropMixin(QtCore.QObject):
 		if not self._dragAcceptable(event):
 			return
 
-		if event.mimeData().hasFormat('application/qgrid_dragdrop'):
-			self.receivedDropShit.emit(self, dataUnderCursor, filepaths)
-			return
-
-		if str(event.mimeData().data('entity_type'))=='Note':
+		if 0 and str(event.mimeData().data('entity_type'))=='Note':
 			# cheap Note drag hack
 			index = self.indexAt(event.pos())
 			internalPointer = index.internalPointer()
@@ -555,23 +551,24 @@ class _DragDropMixin(QtCore.QObject):
 			else:
 				filepaths.append(unicode(url.toLocalFile()))
 
+
 		indexAt = self.indexAt(event.pos())
 		if indexAt.isValid():
 			item = indexAt.internalPointer()
 			dataUnderCursor = item.rowInfo('row', index2017=indexAt)
 		else:
 			dataUnderCursor = None
+
+		droppedEntities = []
 		if event.mimeData().hasFormat('droppedEntities'):
 			droppedEntities = cPickle.loads(str(event.mimeData().data('droppedEntities')))
-		else:
-			droppedEntities = []
 
-			dropData = {
-		    'droppedFiles': filepaths,
-		    'droppedEntities': droppedEntities,
-		    'entity_type': str(event.mimeData().data('entity_type')),
-		    #'entity_id': int(entity_id) if entity_id else None,
-		}
+		dropData = {
+	        'droppedFiles': filepaths,
+	        'droppedEntities': droppedEntities,
+	        'entity_type': str(event.mimeData().data('entity_type')),
+	        #'entity_id': int(entity_id) if entity_id else None,
+	    }
 		self.receivedDropShit.emit(self, dataUnderCursor, dropData)
 
 
@@ -1886,7 +1883,6 @@ class ListView(QtGui.QListView, _ViewBase):
 		self._classes = classes or {}
 		self.setVerticalScrollMode(QtGui.QAbstractItemView.ScrollPerItem)
 		self._log.debug('')
-		self._underCursor = {'index': None, 'data': None}
 
 		self.delegate = \
 		    delegates.HtmlBoxDelegate(self,

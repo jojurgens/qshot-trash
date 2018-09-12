@@ -706,12 +706,10 @@ def addAssets(page, shot, assets):
 	shot.assets.extend(assets)
 	shot.commit()
 
-	#if page.isDetailtab:
-	#	page.formGrid.gridUpdater.injectColumn2017(**updateArgs)
-	#	page.mainPageGrid.gridUpdater.injectColumn2017(**updateArgs)
-	#	page.reloadPanels()
-	#else:
-	#	page
+	##if page.isDetailtab:
+	##	page.formGrid.gridUpdater.injectColumn2017(**updateArgs)
+	##	page.mainPageGrid.gridUpdater.injectColumn2017(**updateArgs)
+	##	page.reloadPanels()
 
 	updateArgs = dict(key = 'assets',
 	                  new_data = {shot.id: [x.extract() for x in shot.assets]},
