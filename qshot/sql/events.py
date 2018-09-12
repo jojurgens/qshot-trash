@@ -92,9 +92,7 @@ def before_update(mapper, connection, target):
 	##		if CRAZY_LOGGING:
 	##			log.nag('Set updated_by_str', classname='events')
 	##		target.updated_by_str = username
-	if NO_EVENTS2:
-		log.nag2('No before_update events', classname='events')
-		return
+
 	if target.__tablename__=='Task':
 		if CRAZY_LOGGING:
 			log.nag('Call Task._set_usernames', classname='events')

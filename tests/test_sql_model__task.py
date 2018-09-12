@@ -81,7 +81,7 @@ class test_Model_Task(unittest.TestCase):
 
 		TASK2 = m.Task('s1_anim', step='anim')#, users=users.values())
 		TASK2._usernames_debug = None
-
+		assert TASK2.users == []
 		TASK2.users = users
 		assert TASK2.usernames == ''
 		TASK2.commit()
