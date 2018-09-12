@@ -329,28 +329,68 @@ class _DragDropMixin(QtCore.QObject):
 		return mimeData, pixmap
 
 	def _getDragImage(self, slected, indexAt):
-		visualRect = self.visualRect(indexAt)
-		if isinstance(self, QtGui.QTreeView) and self.header().isVisible():
-			visualRect = QtCore.QRect(visualRect.x(),
-		                              visualRect.y() + self.header().height(),
-		                              visualRect.width(),
-		                              visualRect.height())# + self.header().height())
+		QImage, QPainter, QRect, QColor = (QtGui.QImage, QtGui.QPainter,
+		                                   QtCore.QRect, QtGui.QColor)
+		offsetIncrease_X = 3
+		offsetIncrease_Y = 3
+		thumbnails = []
+		for x in slected:
+			if 'thumbnail' in x and isinstance(x['thumbnail'], dict):# not in (None,'','deferred',):
+				thumbnails.append(x['thumbnail']['thumbnail_path'])
+		if '%' in thumbnails[0]:
+			thumbnails = [t % 128 for t in thumbnails]
 
-		pixmap = QtGui.QPixmap.grabWidget(self, visualRect)
+		thumb1 = QImage(thumbnails[0])
+		thumb1 = thumb1.scaled(128, 96, Qt.IgnoreAspectRatio|Qt.SmoothTransformation)
 
-		painter = QtGui.QPainter(pixmap)
-		r = pixmap.rect()
+		count = len(thumbnails)
+		count = 5 if count>5 else count
 
-		if len(slected)>1:
-			##painter.setCompositionMode(painter.CompositionMode_DestinationIn)
-			painter.fillRect(pixmap.rect(), QtGui.QColor(188, 188, 188, 200))
-			textRect = QtCore.QRect(r.x()+3, r.y(), r.width(), r.height()-2)
-			painter.drawText(textRect,
-		                     Qt.AlignLeft | Qt.AlignBottom, '%i files' % len(slected))
-		else:
-			painter.setCompositionMode(painter.CompositionMode_DestinationIn)
-			painter.fillRect(pixmap.rect(), QtGui.QColor(0, 0, 0, 210))
+		totalSize = (thumb1.width() + (offsetIncrease_X * (count-1)),
+	                 thumb1.height() + (offsetIncrease_Y * (count-1)))
+
+		image = QtGui.QImage(r"C:\qvisten_pipeline\qshot-dev\icons\gui\transparent.png")
+		image = image.scaled(*totalSize)
+
+		painter = QPainter()
+		painter.setOpacity(10)
+		painter.begin(image)
+
+		painter.setCompositionMode(QPainter.CompositionMode_Source)
+		r = image.rect()
+		imgRect = QtCore.QRect(r.x(), r.y(), totalSize[0], totalSize[1])
+		painter.fillRect(imgRect, Qt.transparent)
+
+		offsetX, offsetY = 0, 0
+		for thumbnail_path in thumbnails:
+			thumb = QImage(thumbnail_path)
+			thumb = thumb.scaled(128, 96, Qt.IgnoreAspectRatio|Qt.SmoothTransformation)
+
+			painter.setCompositionMode(QPainter.CompositionMode_SourceOver)
+			painter.drawImage(offsetX, offsetY, thumb)
+
+			offsetX += offsetIncrease_X
+			offsetY += offsetIncrease_Y
+
+		if len(slected) > 1:
+			# draw a dark rectangle under attachment iconButtons
+			#painter.setPen(QColor(255,255,255))
+			#text = '%i items' % len(slected)
+			box = QRect(imgRect.x() + (imgRect.width()  / 2 - 25) + (offsetIncrease_X * (count-1)),
+		                imgRect.y() + (imgRect.height() / 2 - 10) + (offsetIncrease_Y * (count-1)),
+		                45, 20)
+			##pixmap1 = QtGui.QPixmap.fromImage(image)
+			##box = QRect(pixmap1.width() - (totalSize[0] / 2) -25,
+			##            pixmap1.height() - (totalSize[1] / 2) -10,
+			##            45, 20)
+			painter.fillRect(box, QColor(204, 232, 255, 200))
+
+			painter.setPen(QtGui.QPen(QColor('black')))
+			painter.drawText(box,
+		                     Qt.AlignCenter | Qt.AlignCenter, '%i items' % len(slected))
+
 		painter.end()
+		pixmap = QtGui.QPixmap.fromImage(image)
 		return pixmap
 
 	def isInDragArea(self, indexAt, itemAt=None):#, event):
