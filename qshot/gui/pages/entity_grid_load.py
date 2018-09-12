@@ -382,6 +382,7 @@ class GridLoader(object):
 			                                            self.DADDY.page.step,
 			                                            inject = False,
 			                                            columns = columns,
+			                                            map_entity = False,
 			                                            caller = '_loadVersions')
 
 			if strategy=='thumbnails' and SEPARATE_THUMBNAIL_DEBUG:

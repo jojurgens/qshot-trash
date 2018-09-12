@@ -771,6 +771,7 @@ class EntityList(_List_BaseClass, _basebase):
 	             extract_thumbnails = None,
 	             _timing = None,
 	             auto_execute = _AUTO_EXECUTE,
+	             map_entity = None,
 	             empty = False):
 		if empty:
 			self._records, self._raw = [], []
@@ -795,10 +796,13 @@ class EntityList(_List_BaseClass, _basebase):
 				self.entity_type = None
 
 		#self._columns = columns
-		self._config = {'extract_thumbnails':extract_thumbnails,
-		                'initial_args': initial_args,
-		                'auto_execute': auto_execute,
-		                'load_id': load_id}
+		self._config = {
+		    'extract_thumbnails':extract_thumbnails,
+		    'initial_args': initial_args,
+		    'auto_execute': auto_execute,
+		    'load_id': load_id,
+		    'map_entity': map_entity
+		}
 		self._timing = _timing or {}
 
 		self._records = None
@@ -894,7 +898,7 @@ class EntityList(_List_BaseClass, _basebase):
 	def __execute(): pass
 
 	def execute(self, expire=_DEFAULT_EXPIRE, query_name='',
-	            session=None, connection=None, map_to_entity=True):
+	            session=None, connection=None, map_entity=None):
 		"""
 		Compile a ``QuerySet`` to a standard Sql SELECT statement and execute it.
 		This is significantly faster than using SqlAlchemy.
@@ -913,7 +917,7 @@ class EntityList(_List_BaseClass, _basebase):
 		self._querystring, self._connection, self._raw = \
 		    self.execute_raw(query_name, session, connection, return_result_only=False)
 
-		self._cast_to_entity(map_to_entity)
+		self._cast_to_entity(map_entity)
 
 		if expire:
 			self.expire()
@@ -943,12 +947,16 @@ class EntityList(_List_BaseClass, _basebase):
 ##		return self
 
 
-	def _cast_to_entity(self, map_to_entity=True):
-		len(self)
+	def _cast_to_entity(self, map_entity=None):
+		#len(self)
 ##		self._timing['add projectcache/init entities'] = time.time()
 ##		for row in self._raw:
+		if map_entity is None:
+			map_entity = self._config['map_entity']
+
 		for row in self._raw:
 			row['entity_type'] = self.entity_type
+
 		if self._raw:
 			import cache as _api_cache
 			tm = time.time()

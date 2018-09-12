@@ -53,6 +53,7 @@ def add_master_version_to_shot(entities,
                                columns = None,
                                caller = '',
                                prnt = False,
+                               map_entity = None,
                                **swallow):
 	tm = time.time()
 	if swallow:
@@ -71,6 +72,7 @@ def add_master_version_to_shot(entities,
 	                 columns = columns,
 	                 project = entities[0]['project'],
 	                 query_name = 'q::reader.add_master_version_to_shot',
+	                 map_entity = map_entity,
 	                 **fancyfind_args)
 	versions = elist.execute(expire=True, query_name=caller)
 

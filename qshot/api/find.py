@@ -24,6 +24,8 @@ _log = loggers.getLogger(loggers.getLogName(__file__))
 NULL = _qshot.NULL
 _DEFAULT_EXPIRE = True
 
+class MapEntityError(qshot.QshotError):
+	pass
 
 
 # TODO
@@ -84,6 +86,7 @@ def find(entity_type,
          caller         = 'api.find',
          query_name     = '',
          secret         = '',
+         map_entity     = None,
          **kwargs
          ):
 	# ....................................................
@@ -94,6 +97,10 @@ def find(entity_type,
 	##_log.info('FIND %s, %s' % entity_type, extra=_log_args)
 	_log.info('FIND %s, %s, %s, %s' % (entity_type, magic, fancyfilters, conditions))
 	##del _log_args, k, v
+	if map_entity is None:
+		if not qshot.QGRID_ENTITY and qshot.DEV:
+			raise MapEntityError(entity_type)
+		map_entity = qshot.QGRID_ENTITY
 	# ....................................................
 
 	if 'precommit' in kwargs:
@@ -158,7 +165,7 @@ def find(entity_type,
 	for k in ('conditions', 'text_search', 'sequences', 'fancyfilters',
 	          'columns', 'column_names', 'qq_group_by', 'order_by', 'caller', 'query_name',
 	          'project', 'joinedload', 'expressions', 'qq_linked', 'custom_filters',
-	          'goddamn_linked_task_hack'):
+	          'goddamn_linked_task_hack', 'map_entity'):
 		if k in ARGS:
 			QUERY_ARGS[k] = ARGS.pop(k)
 
@@ -197,7 +204,8 @@ def find(entity_type,
 	import entitylist as entitylist # avoid circular import
 	queryresult_class = entitylist._get_class(entity_type)
 	result = queryresult_class(queryset, initial_args, columns,
-	                           load_id, extract_thumbnails)
+	                           load_id, extract_thumbnails,
+	                           map_entity=map_entity)
 	return result
 
 def _raise_on_unknown_kwargs(v, k, ARGS, TABLE):
