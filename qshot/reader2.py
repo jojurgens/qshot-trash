@@ -79,8 +79,8 @@ if 1:
 
 		# PROJECT
 		elif entity_type=='Project':
-			import qshot.entities.project.find as project_find
-			result = project_find.find(filters, query_name=query_name)
+			from qshot.entities.project.find import find_project
+			result = find_project(filters, query_name=query_name, map_entity=True)
 
 		# TASK
 		elif entity_type=='Task':
@@ -88,9 +88,9 @@ if 1:
 
 		# ASSETFILE
 		elif entity_type==qshot.constants.GALLERY:
-			result = api.gallery.find(query_name=query_name,
-			                          resolve_relation_names=True,
-			                          **filters)#query_name = 'GET_FUCKSHIT Gallery',
+			result = api.gallery.find_galleryitems(query_name=query_name,
+			                                       resolve_relation_names=True,
+			                                       **filters)#query_name = 'GET_FUCKSHIT Gallery',
 
 		elif entity_type=='Qube':
 			import qshot.entities.qube.page.qube_load as qube_load

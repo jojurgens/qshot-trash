@@ -25,18 +25,6 @@ TABLE = m.Shot
 from qshot.loggers import register_logger, get_logname
 LOG = register_logger(get_logname(__file__))
 
-"""
-S:\pipeline\external\python\site-packages\sqlalchemy\sql\expression.py:1921:
-SAWarning: The IN-predicate on "Version.shot_id" was invoked with an empty
-sequence. This results in a contradiction, which nonetheless can be expensive
-to evaluate. Consider alternative strategies for improved performance.
-
-  return self._in_impl(operators.in_op, operators.notin_op, other)
-"""
-def find(*args, **kwargs): # i hink qshot calls reader.find_shots most of the time
-	raise Exception("api.find('Shot', *args, **kwargs)")
-
-
 def create(code        = '',
            project = None,
            sequence = None,

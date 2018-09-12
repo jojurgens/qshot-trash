@@ -7,15 +7,16 @@ import qshot.api as api
 import qshot.configg.gui as CONFIG2
 
 import qshot.loggers
-_LOGNAME = 'qshot.entities.project.find'
+_LOGNAME = 'qshot.entities.project.find_project'
 LOG = qshot.loggers.register_logger(_LOGNAME)
 _PRINT_QUERY_TIMING = qshot.loggers.print_calls['startup']
 
-def find(filters, extract=True, return_query=False, count_links=True, caller='', query_name=''):
-	"""Called by Project page - has some custom stupidity sto can't just use api.find()"""
+def find_project(filters, extract=True, return_query=False, count_links=True,
+                 caller='', query_name='', map_entity=None):
+	"""Called by Project page - has some custom stupidity so can't just use api.find()"""
 	LOG.important(unicode(filters))
 	initial_args = locals().copy()
-	query_name = query_name + ' > api.project.find'
+	query_name = query_name + ' > api.project.find_project'
 	if return_query:
 		raise Exception('return_query')
 
@@ -85,6 +86,11 @@ def find(filters, extract=True, return_query=False, count_links=True, caller='',
 		and path to Root, Online, and Movie.
 		Press Esc to clear the search field.'''
 
-	projects = api.find('Project', query_name=query_name,
-	                    expressions=expressions)
+	func = api._gui_find if map_entity else api.find
+	projects = func('Project', query_name=query_name,
+	                expressions=expressions)
 	return projects
+
+def find(*args, **kwargs):
+	qshot.RAISE_HELL('renamed function')
+	return find_project(*args, **kwargs)
