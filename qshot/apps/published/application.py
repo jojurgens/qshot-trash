@@ -59,15 +59,15 @@ class PublishApp(qshot.core.application.Application):
 		# Same code exists on App, AppCommands, CommandManager
 		self.cmd = AppCommands(self)
 
-	def _install_commands(self, command_manager=None):
+	def _install_commands(self, command_manager=None, qt_parent=None):
 		self._log.debug('')
 		# Delay adding commands until we have the gui, since CommandManager is
 		# a QObject instance. This needs to be fixed so that it works when running
 		# without gui as well
-		if not self.window:
+		if not self.window and not qt_parent:
 			return #raise RuntimeError('no window')
 
-		self._commands = actions.CommandManager(self.window, self)
+		self._commands = actions.CommandManager(self.window or qt_parent, self)
 		self._commands.something_happened.connect(
 		    lambda *x: self._something_happened(*x))
 
@@ -89,7 +89,8 @@ class PublishApp(qshot.core.application.Application):
 
 	def execute_command(self, operation, args=None):
 		self._log.info(operation)
-		self.window.logEntry('execute '+operation, args)
+		if self.window:
+			self.window.logEntry('execute '+operation, args)
 
 		if operation == HOOKS.publish:
 			self.show_qpublish()
@@ -165,9 +166,11 @@ class PublishApp(qshot.core.application.Application):
 
 		# hackbang because of silly scratch module
 		if operation == 'log':
-			self.window.logEntry(data.pop('operation'), data)
+			if self.window:
+				self.window.logEntry(data.pop('operation'), data)
 			return
-		self.window.logEntry(operation, data)
+		if self.window:
+			self.window.logEntry(operation, data)
 		if operation in (HOOKS.create_file,
 		                 HOOKS.open_file,
 		                 HOOKS.save_as,
@@ -184,7 +187,8 @@ class PublishApp(qshot.core.application.Application):
 		                 HOOKS.remove_reference,
 		                 'shithack_copy_thumbnail'):
 			# FIXME: may get two reloads on integrator_create_file/register_workfile
-			self.window.fileList.reloadGridFromPage(highlight=1000)
+			if self.window:
+				self.window.fileList.reloadGridFromPage(highlight=1000)
 
 
 	def _on_assets_created(self, records):

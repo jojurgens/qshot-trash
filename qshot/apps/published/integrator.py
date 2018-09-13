@@ -5,10 +5,11 @@ from qshot import Path
 from constants import HOOKS
 import lib
 
-MAYA, NUKE, RV, PYTHON = False, False, False, False
+MAYA, NUKE, RV, PYTHON, FAKE_MAYA = False, False, False, False, False
 if qshot.EXECUTABLE == 'maya':
 	MAYA = True
 	import pymel.all as p
+	import pymel.core as pc
 	import qshot.programs.maya.scene as scene
 elif qshot.EXECUTABLE == 'nuke':
 	NUKE = True
@@ -17,6 +18,7 @@ elif qshot.EXECUTABLE == 'rv':
 	RV = True
 else:
 	PYTHON = True
+	FAKE_MAYA = qshot.DEV
 
 import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
@@ -228,14 +230,12 @@ class SceneOperation(object):
 		print ("pymel.core.createReference('%s', namespace='%s', ignoreVersion=True)"
 		       % (filepath, namespace))
 
-		if MAYA:
-			import pymel.core as pc
-
+		if MAYA or FAKE_MAYA:
 			pc.createReference(str(filepath),
 			                   ignoreVersion = True,
 			                   namespace=str(namespace))
 
-			try:
+		if MAYA or FAKE_MAYA:
 				scene = Path(p.sceneName())
 				from qshot.sql.model import Activity
 				#from qshot.api import resolve_one
