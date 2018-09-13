@@ -45,6 +45,7 @@ from qshot.lib.error_reporting import CatchErrorContext
 from qshot.lib.dicts import odict, sdict, DictMixin
 import qshot.programs.maya.scene as scene
 import qshot.projectpaths.resolve_path as resolve_path
+from qshot.projectpaths.resolve_path import ResolvePathError
 from qshot.sql.model import Project, Sequence, Scene, Shot
 
 import qshot.loggers
@@ -786,22 +787,46 @@ def get_db_project(project):
 ##		                       path = Path(splat[0], splat[1]))
 ##		return entity
 
+def showError(title, message, exception=None):
+	from qshot.qt import getWindowParent, QtGui
+	QtGui.QMessageBox.critical(getWindowParent(), title, message,
+	                           QtGui.QMessageBox.Ok)
+	if exception:
+		raise qshot.HandledError(repr(exception))
+
+def resolve_projectname(path, error_handling='strict'):
+	path = Path(str(path).replace('\\','/'))
+	try:
+		projectname = resolve_path.project(path, assert_match_envvar=True)
+	except ResolvePathError as err:
+		msg = unicode(err)
+		if msg.startswith('Assumed project folder'):
+			showError('Environment error',
+			          (msg+'\n\nPlease make sure that you started Maya with the correct project'))
+		else:
+			showError(err.__class__.__name__, unicode(err))
+		if error_handling=='strict':
+			raise type(err), err, _sys.exc_info()[2]
+	return projectname
+
+
 def seq_from_path(path=''):
-	"""Think I was trying to be fancy here - can't remember"""
 	LOG.debug(path)
 	path = path or p.sceneName()
 	if not path:
-		raise Exception('No scene loaded, or current scene not saved')
+		showError('Scene error', 'No scene loaded, or current scene not saved', ResolvePathError)
 
 	path = Path(str(path).replace('\\','/'))
-	project = resolve_path.project(path)
+	projectname = resolve_projectname(path)
+
 	if path.parent.stem in ('light','anim'):
 		return _ContextEntity(entity_type = 'Sequence',
-		                     code = path.parent.parent.name,
-		                     path = path.parent.parent,
-		                     project = project)
+		                      code = path.parent.parent.name,
+		                      path = path.parent.parent,
+		                      project = projectname)
 	else:
-		raise Exception('Cannot extract sequence name from filepath: '+sceneName)
+		showError('Path error', "Current file is not saved in a folder named 'anim' or 'light'.",
+		          ResolvePathError)
 
 
 ##def batch_publish():
