@@ -428,7 +428,7 @@ class SnapShot(object):
 				       % (round(time.time()-self._tm, 3),
 				          round(self.paths.snapshot_file.size_kb()/1024, 2),
 				          zipfile_size))
-		print_message(1, msg); self._log.info('  # '+msg)
+			print_message(1, msg, self._timer); self._log.info('  # '+msg)
 
 		self._show_progress('Done')
 

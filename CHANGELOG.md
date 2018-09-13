@@ -28,7 +28,29 @@
     - Show commandline preview in batch movie submit gui
     - Cleaning/bugfixing Note page query
     - Fix QtGrid sort groups
+    
+**3.0-PySide2-beta12** - 2018-09-12
 
+* Load assets into scene based on Qshot assignments
+* Qload
+  - QLoad simple api
+  - Context.paths2 - using assetpath2 (backported from Qshot3)
+  - Improve running Qload outside Maya (for debugging)
+  - Made is_referenced_in_hostapp() accept a vanilla filepath as argument
+* Refactored seq_from_path(); added resolve_projectname()
+* Raise if Maya scene is not in anim/light folder or projectdir does not
+  match envvar PROJECTNAME
+* Funky new TextDialog
+* Works with Qscripts 2.2.2
+
+**3.0-PySide2-beta11**
+
+* Snapshot/thumbnail timing
+* Strange/idiotic bugs made QCut fail
+* Fixed stupid Create Thumbnail bug
+* Pass sourceData to loadSnapshotList(), not just file path
+* Fixed stupid bug that stopped QLoad snapshot list from loading
+* Always enable Update Thumbnail command - show sensible error when file not registered in db
 
 **3.0-PySide2-beta10**
 * Added afterShotChanged command - calls qcache.applyCache when switching shots

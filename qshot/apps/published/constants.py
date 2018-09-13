@@ -16,3 +16,7 @@ class HOOKS:
 	register_existing_file  = 'register_existing_file'
 	register_default_file   = 'register_default_file'
 	create_thumbnail        = 'integrator_create_thumbnail'
+
+class BUGFIX:
+	pass_context_to_integrator = 'pass_context_to_integrator'
+	pass_filepath_to_integrator= 'pass_filepath_to_integrator'

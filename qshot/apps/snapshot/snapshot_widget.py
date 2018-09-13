@@ -282,6 +282,7 @@ class MainDialog(SaveSnapShotDialog):
 	def accept(self):
 		self._timer = GlobalTimer('MainDialog')
 		sourcefile = ''
+		#print 'accept - images: {_images}, snapfile: {_snapfile}, pixmap: {pixmap}'.format(**self.__dict__)
 		if self._images:
 			self.__log.debug('images: %s' % ', '.join(self._images))
 			# Not sure if this is ever called

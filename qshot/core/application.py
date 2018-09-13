@@ -229,6 +229,8 @@ class Application(object):
 		Returns a context for the given entity - and task and version when passed.
 		The context is *not* set as the app-wide context.
 		Use ``Application.set_context()`` for that."""
+		if isinstance(entity, (basestring, int, long)):
+			raise TypeError('Not enough information to resolve entity')
 		if not project:
 			if entity.get('entity_type', entity.get('type', None))=='Project':
 				project = entity # stupid, but helps us avoid some bugs

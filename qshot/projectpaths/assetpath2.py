@@ -190,7 +190,10 @@ def ap2_default_files(parent_dir, step, assetname,
 
 
 def ap2_default_files2(asset, step): # , safe=True
-	# Yet another attempt - trying to figure out whats the best interface for this
+	"""
+	Yet another attempt - trying to figure out what's the best interface for
+	this. Takes the entity as it's argument - not the parent dir.
+	"""
 	parent_dir = ap2_assetdir_from_entity(asset, step)
 	##if safe:
 	##	assetname = h.str_safe(assetname)

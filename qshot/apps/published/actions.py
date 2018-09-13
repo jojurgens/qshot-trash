@@ -26,7 +26,10 @@ from constants import HOOKS
 _LOGNAME = _loggers.get_logname(__file__)
 MAYA = 'maya' in sys.executable
 if MAYA:
+	FAKE_MAYA = False
 	import pymel.all as p
+else:
+	FAKE_MAYA = qshot.DEV
 
 FILE_NOT_REGISTERED = 'FILE_NOT_REGISTERED'
 SNAPSHOT_SAVE_FIRST = True
@@ -877,7 +880,7 @@ def enabled_actions(projectfile, context):
 				# Current file is referenced
 				enabled.extend(['integrator_unreference_file',
 						        HOOKS.remove_reference])
-			if MAYA:
+			if MAYA or FAKE_MAYA:
 				if projectfile['dev']['exists']:
 					#HOOKS.reference_file,
 					enabled.extend([HOOKS.reference_workfile,
@@ -889,7 +892,7 @@ def enabled_actions(projectfile, context):
 
 	elif projectfile['pub']['exists']:
 		enabled.append(HOOKS.create_thumbnail)
-		if MAYA:
+		if MAYA or FAKE_MAYA:
 			enabled.extend([HOOKS.import_file,
 			                HOOKS.reference_file,
 			                'integrator_reference_default-FUCKNO',

@@ -37,7 +37,7 @@ _LOGNAME = get_logname(__file__)
 
 NAME = '%s %s' % (_init.__name__, qshot.__version__)
 MAYA = 'maya' in sys.executable
-PROJECT_CODE = os.getenv('PROJECT_CODE')
+PROJECT_CODE = os.getenv('PROJECT_CODE', os.getenv('PROJECTNAME'))
 class ProjectShit(object):
 	_log = register_logger(_LOGNAME+'.ProjectShit')
 
