@@ -92,5 +92,5 @@ def find_project(filters, extract=True, return_query=False, count_links=True,
 	return projects
 
 def find(*args, **kwargs):
-	qshot.RAISE_HELL('renamed function')
+	qshot.RAISE_HELL('renamed function find')
 	return find_project(*args, **kwargs)

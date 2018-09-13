@@ -606,6 +606,32 @@ def setup_logging(level=0):
 	loggers2.QSHOT_LOGGER.critical('CLEAR_LOG')
 	return level
 
+def create_unittest_user():
+	"""
+	Create current user (qshot.LoggedInUser) so that tests running with an
+	empty SqLite db won't fail.
+	"""
+	os.environ['DONT_SET_USER'] = '1'
+	if os.name=='nt':
+		os.environ['USER'] = 'unittest-user'
+	else:
+		os.environ['USERNAME'] = 'unittest-user'
+	import qshot
+	import qshot.startup as startup
+	import qshot.sql.model as m
+	#if not startup.LoggedInUser._USER:
+	qshot.USERNAME = 'unittest-user'
+	startup.USERNAME = 'unittest-user'
+	#USERNAME = os.getenv('USER', os.getenv('USERNAME'))
+	if not m.User.find(m.User.login=='unittest-user', precommit=False):
+		user = m.User(code='unittest-user',
+			          shortname='unittest-user',
+			          email='unittest-user@qvisten.no',
+			          login='unittest-user')
+		user.add_to_session()
+	del os.environ['DONT_SET_USER']
+	return user
+
 if __name__=='__main__':
 	from qshot.qt import QtGui,Qt,QtCore
 	qapp = QtGui.QApplication([])

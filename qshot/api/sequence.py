@@ -18,8 +18,8 @@ import qshot.loggers2 as loggers
 _log = loggers.getLogger(loggers.getLogName(__file__))
 
 # used by qshot.gui.create_entities.CreateSequence
-def create_sequence(project     = '',
-                    code        = '',
+def create_sequence(code        = '',
+                    project     = '',
                     description = '',
                     assert_unique = True,
                     commit = True):

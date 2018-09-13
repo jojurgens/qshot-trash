@@ -158,7 +158,7 @@ class MapColumnsWidget(QtGui.QWidget):
         from qshot import Path
         print Path(self.fileName+'2.csv').read()
         import qshot.api.asset as api_asset
-        api_asset.batch_create_assets(1155, rows)
+        bulk_create_assets(1155, rows)
 
     @QtCore.Slot()
     def on_pushButtonLoad_clicked(self):

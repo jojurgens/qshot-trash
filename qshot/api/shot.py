@@ -25,7 +25,7 @@ TABLE = m.Shot
 from qshot.loggers import register_logger, get_logname
 LOG = register_logger(get_logname(__file__))
 
-def create_shot(code        = '',
+def create_shot(code = '',
                 project = None,
                 sequence = None,
                 assert_unique = True,
@@ -35,8 +35,8 @@ def create_shot(code        = '',
 	args = kwargs.copy()
 	args['code'] = code
 
-	if not code:
-		raise ValueError('Code field is empty')
+	if not all([code, project, sequence]):
+		raise qshot.ArgumentError('Missing required arguments (code, project, sequence)')
 	project = base.resolve_entity('Project', project)
 	sequence = base.resolve_entity('Sequence', sequence, project)
 	args['project'] = project

@@ -21,7 +21,7 @@ def setup_project():
 	_PROJECTNAME = 'sm_%i' % random.randint(1,999)
 	_SEQNAME     = 'q%03d.0' % random.randint(1,999)
 	_SHOTNAME    = '%s_s%03d.0' % (_SEQNAME, random.randint(1,999))
-	PRJ   = api.project._create_project(code=_PROJECTNAME,
+	PRJ   = api.project.create_project(code=_PROJECTNAME,
 		                       rootdir=take_paths.DRIVE+_PROJECTNAME, commit=False)
 
 	SEQ   = api.sequence.create_sequence(code=_SEQNAME, project=PRJ, commit=False)

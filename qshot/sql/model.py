@@ -64,7 +64,7 @@ class Project(_b.EntityBase, DeclarativeBase,
 	status       = sq.Column(sq.String(32),     nullable=True)
 	description  = sq.Column(sq.Unicode(2000))
 	tag_str      = sq.Column(sq.Unicode(512),   default=u'')
-	##properties   = sq.Column(sq.Unicode(2048),  default=u'')
+	properties   = sq.Column(sq.Unicode(2048),  default=u'')
 
 	# production info
 	start_date   = sq.Column(sq.Date) # default can't be '' because SqLite will fail
@@ -1797,6 +1797,9 @@ if qshot.CUSTOM_COLUMNS:
 		default_value = sq.Column(sq.Unicode(666),  default=u'')
 		default_visible = sq.Column(sq.Boolean, default=False)
 		gui_hide      = sq.Column(sq.Boolean, default=False)
+
+		def __repr__(self):
+			return str("%s('%s', id=%s)"  % (self.__tablename__, self.code, self.id))
 
 	class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
 		__tablename__ =  'CustomColumn'

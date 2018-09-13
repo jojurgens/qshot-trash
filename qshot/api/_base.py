@@ -577,7 +577,7 @@ def merge_parents_children(parents, attr_on_parent, children, attr_on_child, mat
 
 		if list_class: # $list_class
 			# Cast the list of children to the relevant EntityList class.
-			# For eample, Asset.tasks will be a TaskList instance
+			# For example, Asset.tasks will be a TaskList instance
 			parents_children2 = list_class()
 			parents_children = parents_children2._inject_data(parents_children)
 

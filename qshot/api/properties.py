@@ -12,7 +12,7 @@ from   qshot.sql.model import CustomColumn, ColumnSchema
 from _all import db, resolve_one # circle jerk: cache
 from qshot.loggers import register_logger
 LOG = register_logger('qshot.api.properties')
-COMMIT = False
+COMMIT = True
 
 ##class __CustomColumns(object):
 ##	def __init__(self, entity, schemas):
@@ -191,7 +191,7 @@ def set_data(entity, schema, value, commit=COMMIT):
 		if commit:
 			propt.add_to_session(True)
 
-	return entity, propt
+	return propt
 
 def fetch(entitylist, inject=True):
 	enttype = entitylist[0]['entity_type']
@@ -209,7 +209,7 @@ def fetch(entitylist, inject=True):
 	tm = time.time()
 	coldata = db.execute(querystr)
 	#print('{0:.2f} sec: {1}'.format(time.time()-tm, querystr))
-	print('Custom columns: {0:.2f} sec'.format(time.time()-tm))
+	#print('Custom columns: {0:.2f} sec'.format(time.time()-tm))
 
 	coldata_dict = dict((s['id'],{}) for s in entitylist)
 	schemas, errors = [], []
@@ -222,8 +222,8 @@ def fetch(entitylist, inject=True):
 
 	if errors:
 		errors = sorted(set(errors))
-		msg = ('No ColumnSchema exists for propert%s %s' % ('y' if len(errors)==1 else 'ies',
-		                                                    ', '.join(errors)))
+		msg = ('No ColumnSchema exists for propert%s %s'
+		       % ('y' if len(errors)==1 else 'ies', ', '.join(errors)))
 		import qshot.lib.error_reporting as reporter
 		reporter.report_message(msg, 'critical')
 

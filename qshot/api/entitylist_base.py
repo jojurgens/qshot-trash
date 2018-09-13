@@ -799,6 +799,8 @@ class EntityList(_List_BaseClass, _basebase):
 				self.entity_type = None
 
 		#self._columns = columns
+		if map_entity is None:
+			map_entity = _qshot.QGRID_ENTITY
 		self._config = {
 		    'extract_thumbnails':extract_thumbnails,
 		    'initial_args': initial_args,

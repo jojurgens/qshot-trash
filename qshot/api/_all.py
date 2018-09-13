@@ -119,6 +119,15 @@ from . import user
 from . import version
 #cache.ColumnSchemaCache = properties.ColumnSchemaCache # temphack
 
+from .project import create_project
+from .asset import create_asset
+from .gallery import create_galleryitem
+from .sequence import create_sequence
+from .shot import create_shot
+from .task import create_task
+from .user import create_user
+
+
 ##if __prnt__: _print_time('REST OF THE SHIT', tm)
 ##if __prnt__: print(('Imported api in %s seconds' % round(time.time()-tm_TOTAL, 3)))
 

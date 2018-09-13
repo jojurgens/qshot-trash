@@ -452,7 +452,7 @@ def _set_record_value(record, column, value, validate=True, placeholder_hack=Fal
 			schema = ColumnSchemaCache.get(record.entity_type, record.project, column)
 			if schema:
 				import properties as api_custcol
-				entity, custcol = api_custcol.set_data(record, schema, value)
+				custcol = api_custcol.set_data(record, schema, value)
 				return {
 				    'current_value': qshot.NULL,
 				    qshot.C.api_customcolumn: custcol

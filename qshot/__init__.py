@@ -157,6 +157,13 @@ def playblast():
 	qshot.programs.maya.playblast_gui.PlayblastGui()
 
 def qshot(*args, **kwargs):
+	# This is kind'a broken, though works inside Maya
+	##from _qshot_bootstrap import _show_splashscreen
+	##qapp, splashscreen = _show_splashscreen()
+	##
+	##import qshot.gui.manage as manage
+	##app, window = manage.launch(splashscreen=splashscreen)
+	##qapp.exec_()
 	import qshot.gui.manage as manage
 	app, window = manage.launch()
 	return app, window
