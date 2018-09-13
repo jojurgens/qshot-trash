@@ -2,6 +2,7 @@ import os
 import time
 import qshot
 from qshot import Path, ArgumentError, sdict
+import qshot.projectpaths.assetpath2 as ap2
 
 #def resolve_first_argument(entity):
 
@@ -61,6 +62,7 @@ class Context(object):
 		self.path = path or ''
 		self.filepath = self.path
 		self._projectpaths = None
+		self.paths2 = AssetContextPaths(self.entity)
 
 		if step:
 			if self.task and self.task['step'] != step:
@@ -260,6 +262,39 @@ class Context(object):
 		else:
 			raise NotImplementedError(self.entity_type)
 		return paths
+
+	#@property
+	#def paths2(self):
+	#	#if not self._contextpath2018:
+	#	#	self._contextpath2018 = AssetContextPaths(self.entity)
+	#	#isinstance(self._contextpath2018, AssetContextPaths) # ide helper
+	#	#return self._contextpath2018
+	#	return AssetContextPaths(self.entity)
+
+
+class AssetContextPaths(object):
+	def __init__(self, entity):
+		self.entity = entity
+
+	def assetdir(self):
+		return ap2.ap2_assetdir_from_entity(self.entity)
+
+	def stepdir(self, step):
+		return ap2.ap2_assetdir_from_entity(self.entity, step)
+
+	def default_folders(self, step):
+		stepdir = self.stepdir(step)
+		return ap2.ap2_default_folders(stepdir, step, self.entity.code, safe=True)
+
+	def default_files(self, step):
+		stepdir = self.stepdir(step)
+		return ap2.ap2_default_files2(self.entity, step)
+
+	def main_pubfile(self, step):
+		return self.default_files(step)['publish'][0]
+
+	def main_workfile(self, step):
+		return self.default_files(step)['dev'][0]
 
 
 def _handle_error(message, error_level='strict'):
