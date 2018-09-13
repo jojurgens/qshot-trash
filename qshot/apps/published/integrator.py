@@ -236,21 +236,35 @@ class SceneOperation(object):
 			                   namespace=str(namespace))
 
 		if MAYA or FAKE_MAYA:
+			if 0:
+				# Not creating Activities yet - need some magic (probably on context)
+				# to figure out the current seq, scene and shot
 				scene = Path(p.sceneName())
+				scene = qshot.api.find('Scene', project_id=context.project.id,
+				                       code=scene.stem.replace('_anim',''))
+				if scene:
+					scene = scene[0]
+				else:
+					return True
+
 				from qshot.sql.model import Activity
-				#from qshot.api import resolve_one
-				data ={'entity':    {'code': context.entity['code'],
-								     'id': context.entity['id'],
-				                     'type': context.entity['entity_type']},
-				       'task':      {'code': context.task['code'],
-				                     'step': context.task['step'],
-				                     'id': context.task['id']},
-				       'reference_file':  str(filepath),
-				       'reference_file_date': filepath.modified().datetime,
-				       'operation': operation,
-				       'scene':     scene,
-				       'scene_date':scene.modified().datetime,
-				       'qshot_version': qshot.__detailed_version__}
+				data = {
+				    'entity':    {'code': context.entity['code'],
+				                  'id': context.entity['id'],
+				                  'type': context.entity['entity_type']},
+				    'task':      None,
+				    'reference_file':  str(filepath),
+				    'reference_file_date': filepath.modified().datetime,
+				    'operation': operation,
+				    'scene':     scene,
+				    'scene_date':scene.modified().datetime,
+				    'qshot_version': qshot.__detailed_version__
+				}
+				if context.task:
+					data['task'] = {'code': context.task['code'],
+					                'step': context.task['step'],
+					                'id': context.task['id']}
+
 				ARGS = dict(code=('Referenced %s into %s'
 				           % (filepath.name,scene.name)),
 				            name  = 'Referenced asset %s' % scene.name,
@@ -259,17 +273,16 @@ class SceneOperation(object):
 				            project_id    = context.project.id,
 				            projectname   = context.project.code,
 				            entity_type   = 'Scene',
-				            entity_code   = scene.stem,
-				            entity_id     = None,
+				            entity_code   = scene['code'],
+				            entity_id     = scene['id'],
 				            sequence_id   = None,
 				            sequence_code = None,
 				            #user_name     = qshot.LoggedInUser.name,
 				            created_by_id  = qshot.LoggedInUser.id, # BUGFIX ALERT!
 				            data = data)
 				ac = Activity(**ARGS)
-				ac.add_to_session(commit=True)
-			except:
-				pass
+				if MAYA:
+					ac.add_to_session(commit=True)
 			return True
 		return False
 
