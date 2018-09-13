@@ -26,7 +26,7 @@ from qshot.apps.published import __version__
 from qshot import Path
 import qshot.loggers as loggers
 import qshot.lib.helpers as h
-from constants import HOOKS
+from constants import HOOKS, BUGFIX
 import actions
 import publish_scratch
 
@@ -105,10 +105,20 @@ class PublishApp(qshot.core.application.Application):
 			### Goddamn hack FUCK - need to add the files to contet as well, in case
 			### Context.path is a non-existent dev file and pub file DOES exist
 			##self.context.PATHS_HACK_DAMNIT = args['entities']
-			_Appl.execute_command # ide helper
+
+			if args.get(BUGFIX.pass_context_to_integrator):
+				context = args['context']
+			else:
+				context = self.context
+
+			if args.get(BUGFIX.pass_filepath_to_integrator):
+				filepath = args['filepath']
+			else:
+				filepath = context.filepath
+
 			return super(PublishApp, self).execute_command(operation,
-			                                               {'filepath': self.context.filepath,
-			                                                'context': self.context})
+			                                               {'filepath': filepath,
+			                                                'context': context})
 
 		elif operation in (HOOKS.open_file, HOOKS.import_file, HOOKS.launch_file,
 		                   HOOKS.reference_file, HOOKS.reference_workfile,
