@@ -54,6 +54,8 @@ class SnapshotPaths(object):
 		for k in sorted(self.__dict__):
 			print(k.rjust(20)+': '+self.__dict__[k])
 			LOG.debug(k.ljust(20)+': '+self.__dict__[k])
+
+
 class SnapShot(object):
 	_log = LOG
 

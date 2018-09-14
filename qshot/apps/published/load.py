@@ -1,5 +1,6 @@
 import os, sys, time
 import qshot
+import qshot.api as api
 from qshot import constants as c
 from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt
@@ -438,11 +439,10 @@ def fetch_assets_tasks(projectname):
 		except:
 			pass
 
-	import qshot.api.find as find
 
 	tm = tm_total = time.time()
-	assets = find('Asset', project=projectname,
-	              query_name='fetch_assets_tasks')
+	assets = api._gui_find('Asset', project=projectname,
+	                       query_name='fetch_assets_tasks')
 	assets.execute()
 	##print 'published.sidebar: Fetch %i assets: %s sec' % (len(assets), round(time.time()-tm, 3))
 	tm = time.time()

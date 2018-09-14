@@ -67,8 +67,8 @@ def APP_execute_command(self, operation, args, __superclass_hack):
 		# todo: support multi selection
 		path = Path(self.context.filepath).parent
 		if not path.exists():
-			if self.show_question(('Folder does not exist: %s'
-						           '\nDo you want to create it?') % path):
+			if self.gui.show_question(('Folder does not exist: %s'
+			                           '\nDo you want to create it?') % path):
 				path.mkdir()
 			else:
 				return

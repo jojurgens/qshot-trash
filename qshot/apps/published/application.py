@@ -89,6 +89,8 @@ class PublishApp(qshot.core.application.Application):
 
 	def execute_command(self, operation, args=None):
 		self._log.info(operation)
+		if args is None:
+			args = {} # breakpoint 2018-09-14
 		if self.window:
 			self.window.logEntry('execute '+operation, args)
 

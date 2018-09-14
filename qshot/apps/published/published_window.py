@@ -286,7 +286,8 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			if entities:
 				if len(entities)==1:
 					self.currentEntity = self.appx.find_one(entities[0]['entity_type'],
-						                                   id=entities[0]['id'])
+						                                   id=entities[0]['id'],
+					                                       map_entity=False)
 					self.appx.set_context(None)
 					self.windowLoadFiles([self.currentEntity])
 				else:
@@ -310,7 +311,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		"""
 		Called when selection is changed in the sidebar's Asset list. Clears or
 		loads the FileList and subtabs"""
-		# Dude, are you shitting me? We have TWO Methods for this? (see below)
 		self._log.debug('')
 		self._multiLoad_entitities_refactor = entities
 		if entities and entities[0] in ('Favorites', 'Recent', 'References'):
@@ -363,7 +363,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.appx.set_context(**data['context_data'])
 		filepath = data['code']
 
-		self.appx.execute_command(HOOKS.open_file)
+		self.appx.execute_command(HOOKS.open_file, {})
 		#self.fileList.reloadGridFromPage()
 		self._log.debug('_onFileListDoubleClick done')
 

@@ -322,7 +322,7 @@ def _extract_from_path(path, errors='strict', entity=True, step=True, tasks=Fals
 	asset = resolve.asset(path)
 	project = resolve.project(path)
 
-	entity = find_one('Asset', projectname=project, code=asset)
+	entity = find_one('Asset', projectname=project, code=asset, map_entity=True)
 	#if not entity:
 	#	raise ArithmeticError('Could not resolve entity from path %s' % path)
 
@@ -332,7 +332,7 @@ def _extract_from_path(path, errors='strict', entity=True, step=True, tasks=Fals
 		step2 = ''
 
 	if step2 and tasks:
-		tasks2  = find('Task', asset_id=entity['id'], step=step2)
+		tasks2  = find('Task', asset_id=entity['id'], step=step2, map_entity=True)
 	else:
 		tasks2 = None
 

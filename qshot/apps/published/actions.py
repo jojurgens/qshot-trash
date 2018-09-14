@@ -803,7 +803,13 @@ class SaveAsCommand(Command):
 
 	def execute(self, filepath, context):
 		filepath = Path(filepath)
-		message = "Do you want to save the currently open file as '%s'?" % filepath.name
+		try:
+			currentfile = p.sceneName().name
+			message = ("Do you want to save the currently open file (%s) as '%s'?"
+			           % (currentfile, filepath.name))
+		except:
+			message = ("Do you want to save the currently open file as '%s'?" % filepath.name)
+
 		if filepath.exists():
 			message += '\nThe file that currently exists in this location will be overwritten.'
 		else:
@@ -812,7 +818,9 @@ class SaveAsCommand(Command):
 		if self.appx.gui.show_question(message, "Save As"):
 			self._integrator.execute(self._operation, filepath, context)
 			return True
-		return False
+		else:
+			raise qshot.HandledError('User cancelled SaveAsCommand')
+
 
 
 class ImportCommand(Command):
