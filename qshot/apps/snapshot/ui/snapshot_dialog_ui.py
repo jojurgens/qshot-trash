@@ -235,7 +235,7 @@ class Ui_Dialog(object):
 		self.verticalLayout_4.addWidget(self.widget)
 
 		self.retranslateUi(Dialog)
-		QtCore.QMetaObject.connectSlotsByName(Dialog)
+		#QtCore.QMetaObject.connectSlotsByName(Dialog)
 
 	def retranslateUi(self, Dialog):
 		Dialog.setWindowTitle(_translate("Dialog", "Create Snapshot", None))

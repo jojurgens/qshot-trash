@@ -151,7 +151,7 @@ def screenGrab(appi, entities):
 ##	if 'screen_grabX' not in appi.app_widgets:
 	if 1:
 		import qshot.qt.tank.screen_grab as screen_grab
-		dlg = screen_grab.ScreenGrabDialog(appi.window, restrict_16_9=True)
+		dlg = screen_grab.ScreenGrabDialog(appi.window, aspectRatio='16:9')
 		dlg._gui.screenGrabButton.grabbedImage.connect(lambda x:onGrabbedImage(dlg, x))
 		dlg._gui.screenGrabButton.startGrab.connect(onStartGrab)
 		dlg.grabbedImages.connect(lambda img: saveImage(entities, img))
