@@ -61,9 +61,11 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 									  caller = 'publishfile_page.Page.load')
 
 		# Select first, unless a previously saved selection has already been applied
-		if selectFirstRow and not self.pageGrid.selectedItems():
-			v = self.pageGrid.view3()
-			v.selectRows(0)
+##		if selectFirstRow and not self.pageGrid.selectedItems():
+##			print('select row')
+##			v = self.pageGrid.view3()
+##			v.selectRows(0)
+##			print('select row DONE')
 
 	def reloadGridFromPage(self, highlight=None, caller='', busyCursor='NOT IMPLEMENTED'):
 		if not isinstance(caller, basestring):

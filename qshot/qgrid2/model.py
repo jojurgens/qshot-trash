@@ -414,7 +414,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 		childItem = self.getItem(index, 'parent')
 
 		if childItem.__class__.__name__ not in ('TreeItem','RootItem','GroupItem'):
-			raise TypeError('childItem isnt instance of TreeItem')
+			raise TypeError("childItem is %s - not instance of TreeItem" % type(childItem))
 
 		parentItem = childItem.parent()
 		if parentItem == self.rootItem:
