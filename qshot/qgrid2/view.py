@@ -331,8 +331,11 @@ class _DragDropMixin(QtCore.QObject):
 		for x in slected:
 			if 'thumbnail' in x and isinstance(x['thumbnail'], dict):# not in (None,'','deferred',):
 				thumbnails.append(x['thumbnail']['thumbnail_path'])
-		if '%' in thumbnails[0]:
-			thumbnails = [t % 128 for t in thumbnails]
+
+		if not thumbnails:
+			thumbnails = [r"S:\pipeline\qshot_storage2\thumbnails\qshot_test_project\Assetfile\12911\2000px_Impossible_cube_illusion_angle.svg_320.png"]
+		elif '%' in thumbnails[0]:
+			thumbnails = [t % 128 for t in thumbnails if t]
 
 		thumb1 = QImage(thumbnails[0])
 		thumb1 = thumb1.scaled(128, 96, Qt.IgnoreAspectRatio|Qt.SmoothTransformation)

@@ -135,7 +135,7 @@ class LoggedInUser(object):
 	if HOSTNAME=='adnoctum':
 		_USERNAME = 'eva'
 	else:
-		_USERNAME = USERNAME+'anus'
+		_USERNAME = USERNAME
  	_USER = None
 
 	USER_SIGNATURES = {
