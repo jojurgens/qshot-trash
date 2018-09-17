@@ -606,6 +606,16 @@ def setup_logging(level=0):
 	loggers2.QSHOT_LOGGER.critical('CLEAR_LOG')
 	return level
 
+
+def setup_test_environment():
+	os.environ['QSHOT_SQLITE'] = 'True'
+	os.environ['RUNNING_UNITTEST'] = 'True'
+	DatabaseConfig().init(sqlite=True)
+
+	import qshot.sql.events as e
+	e.NO_EVENTS2 = True
+	create_unittest_user()
+
 def create_unittest_user():
 	"""
 	Create current user (qshot.LoggedInUser) so that tests running with an
@@ -616,6 +626,7 @@ def create_unittest_user():
 		os.environ['USER'] = 'unittest-user'
 	else:
 		os.environ['USERNAME'] = 'unittest-user'
+
 	import qshot
 	import qshot.startup as startup
 	import qshot.sql.model as m
