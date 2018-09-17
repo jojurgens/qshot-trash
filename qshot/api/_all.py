@@ -122,6 +122,7 @@ from . import version
 from .project import create_project
 from .asset import create_asset
 from .gallery import create_galleryitem
+from .note import create_note
 from .sequence import create_sequence
 from .shot import create_shot
 from .task import create_task

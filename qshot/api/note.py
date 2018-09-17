@@ -87,6 +87,8 @@ def create_note( subject        = '',
 		raise qshot.SchemaError('Cannot link to assets and shots at the same time')
 
 	# todo 2017-04:: if passing step AND tasks: check that step and task.step match
+	if tasks and not isinstance(tasks, (list, tuple)):
+		tasks = [tasks]
 	if step and tasks:
 		if not all([t['step']==step for t in tasks]):
 			raise qshot.DebugError('Step mismatch')

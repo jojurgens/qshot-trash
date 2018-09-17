@@ -18,7 +18,7 @@ import qshot.loggers2 as loggers
 _log = loggers.getLogger(loggers.getLogName(__file__))
 
 
-def create_asset(code    = '',
+def create_asset(code, type='',
                  project = None,
                  assert_unique = True,
                  commit = True,

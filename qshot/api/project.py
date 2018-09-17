@@ -1,6 +1,7 @@
 import qshot
 import qshot.sql.helpers as sqh
 import qshot.config as CONFIG
+import qshot.lib.helpers as h
 
 if qshot.debug.API_REORGANIZE:
 	from .. import db
@@ -10,12 +11,36 @@ else:
 	from _base import _auto_session, m, UniqueNameError
 
 @_auto_session
-def create_project(code='', name='', commit=True, **kwargs):
+def create_project(code,
+                   name         = '',
+                   client       = '',
+                   project_type = '',
+                   technique    = '',
+                   status       = '',
+                   description  = '',
+                   tag_str      = '',
+                   start_date   = None,
+                   due_date     = None,
+                   year         = None,
+                   agency       = '',
+                   pitch        = False,
+                   resolution   = '',
+                   fps          = 24,
+                   commit=True, **kwargs):
+	kwargs.update(**locals())
+	del kwargs['code'], kwargs['name'], kwargs['commit']
+
 	if not name:
-		import qshot.lib.helpers as h
+		if not code:
+			raise qshot.ArgumentError('Must specify name or code')
 		name = code
 		code = h.str_safe(code.lower())
+	if not code:
+		code = h.str_safe(name.lower())
+
 	entity = m.Project(code=code, name=name, **kwargs)
+	if commit:
+		entity.add_to_session(True)
 	return entity
 
 
