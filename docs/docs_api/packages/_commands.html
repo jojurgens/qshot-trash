@@ -8,7 +8,7 @@
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>Commands &mdash; Qshot 3.0-beta31c documentation</title>
+  <title>Commands &mdash; Qshot 3.0-beta40 documentation</title>
   
 
   
@@ -26,19 +26,22 @@
 
   
   
-    <link rel="stylesheet" href="../../_static/css/theme.css" type="text/css" />
+    <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
   
 
   
 
   
         <link rel="index" title="Index"
-              href="../../genindex.html"/>
-        <link rel="search" title="Search" href="../../search.html"/>
-    <link rel="top" title="Qshot 3.0-beta31c documentation" href="../../index.html"/> 
+              href="../genindex.html"/>
+        <link rel="search" title="Search" href="../search.html"/>
+    <link rel="top" title="Qshot 3.0-beta40 documentation" href="../index.html"/>
+        <link rel="up" title="Qshot Modules" href="../toc_modules.html"/>
+        <link rel="next" title="qshot.core" href="../individual_modules/packages/qshot.core.html"/>
+        <link rel="prev" title="qshot.api.util" href="api-util.html"/> 
 
   
-  <script src="../../_static/js/modernizr.min.js"></script>
+  <script src="../_static/js/modernizr.min.js"></script>
 
 </head>
 
@@ -54,7 +57,7 @@
           
 
           
-            <a href="../../index.html" class="icon icon-home"> Qshot
+            <a href="../index.html" class="icon icon-home"> Qshot
           
 
           
@@ -64,14 +67,14 @@
             
             
               <div class="version">
-                3.0-beta31c
+                3.0-beta40
               </div>
             
           
 
           
 <div role="search">
-  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
     <input type="text" name="q" placeholder="Search docs" />
     <input type="hidden" name="check_keywords" value="yes" />
     <input type="hidden" name="area" value="default" />
@@ -89,15 +92,38 @@
             
             
               <ul>
-<li class="toctree-l1"><a class="reference internal" href="../../toc_sql.html">Database &amp; Api</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../toc_api.html">Api</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../toc_tutorials.html">Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../toc_sql.html">SQL &amp; Database</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../toc_api.html">Api</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../toc_tutorials.html">Tutorials</a></li>
 </ul>
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="../../toc_api.html">Api</a></li>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../toc_modules.html">Qshot Modules</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="api-main.html">Api Main</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api-entities.html">API Entity Types</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api-util.html">qshot.api.util</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Commands</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#qshot-commands">qshot.commands</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#qshot-gui-actions">qshot.gui.actions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.gui.create_entities">Create Entities</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.apps.published.actions">QLoad</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.programs.dragon.actions">DragonFrame</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.entities.asset.asset_actions">Entity Actions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.entities.shot.shot_commands">Shot Actions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#footage-versions">Footage/Versions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.projectpaths.commands.nuke_filecommands">ProjectPaths</a></li>
 </ul>
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="../../toc_modules.html">Qshot Modules</a></li>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../individual_modules/packages/qshot.core.html">qshot.core</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../individual_modules/packages/qshot.lib.edl.html">qshot.lib.edl</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../individual_modules/packages/qshot.lib.qpath.html">qshot.lib.qpath</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../individual_modules/packages/qshot.lib.html">qshot.lib</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../individual_modules/packages/qshot.projectpaths.html">qshot.projectpaths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../individual_modules/packages/qshot.projectpaths.commands.html">qshot.projectpaths.commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../individual_modules/packages/qshot.sql.html">qshot.sql</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../individual_modules/packages/qshot.programs.maya.html">qshot.programs.maya</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../individual_modules/packages/qshot.programs.dragon.html">qshot.programs.dragon</a></li>
+</ul>
+</li>
 </ul>
 
             
@@ -112,7 +138,7 @@
       <nav class="wy-nav-top" role="navigation" aria-label="top navigation">
         
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../index.html">Qshot</a>
+          <a href="../index.html">Qshot</a>
         
       </nav>
 
@@ -140,7 +166,9 @@
 
   <ul class="wy-breadcrumbs">
     
-      <li><a href="../../index.html">Docs</a> &raquo;</li>
+      <li><a href="../index.html">Docs</a> &raquo;</li>
+        
+          <li><a href="../toc_modules.html">Qshot Modules</a> &raquo;</li>
         
       <li>Commands</li>
     
@@ -148,7 +176,7 @@
       <li class="wy-breadcrumbs-aside">
         
             
-            <a href="../../_sources/individual_modules/packages/_commands.rst.txt" rel="nofollow"> View page source</a>
+            <a href="../_sources/packages/_commands.rst.txt" rel="nofollow"> View page source</a>
           
         
       </li>
@@ -278,7 +306,7 @@ Each entry is a <code class="docutils literal notranslate"><span class="pre">qsh
 <h2>qshot.gui.actions<a class="headerlink" href="#qshot-gui-actions" title="Permalink to this headline">¶</a></h2>
 <span class="target" id="module-qshot.gui.actions"></span><dl class="class">
 <dt id="qshot.gui.actions.DragDropToAsset">
-<em class="property">class </em><code class="descclassname">qshot.gui.actions.</code><code class="descname">DragDropToAsset</code><span class="sig-paren">(</span><em>parent</em>, <em>asset_id</em>, <em>dropped</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.gui.actions.DragDropToAsset" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><code class="descclassname">qshot.gui.actions.</code><code class="descname">DragDropToAsset</code><span class="sig-paren">(</span><em>parent</em>, <em>asset_id</em>, <em>dropped</em>, <em>lazy=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.gui.actions.DragDropToAsset" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">qshot.Command</span></code></p>
 <dl class="method">
 <dt id="qshot.gui.actions.DragDropToAsset.get_asset">
@@ -306,6 +334,11 @@ Each entry is a <code class="docutils literal notranslate"><span class="pre">qsh
 <dd></dd></dl>
 
 </dd></dl>
+
+<dl class="function">
+<dt id="qshot.gui.actions.createEntity">
+<code class="descclassname">qshot.gui.actions.</code><code class="descname">createEntity</code><span class="sig-paren">(</span><em>what</em>, <em>app</em>, <em>parent</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.gui.actions.createEntity" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.gui.actions.extractXsheetDialogue">
@@ -354,7 +387,7 @@ Each entry is a <code class="docutils literal notranslate"><span class="pre">qsh
 <span id="create-entities"></span><h2>Create Entities<a class="headerlink" href="#module-qshot.gui.create_entities" title="Permalink to this headline">¶</a></h2>
 <dl class="class">
 <dt id="qshot.gui.create_entities.CreateAsset">
-<em class="property">class </em><code class="descclassname">qshot.gui.create_entities.</code><code class="descname">CreateAsset</code><span class="sig-paren">(</span><em>parent</em>, <em>APPX</em>, <em>project</em>, <em>standalone=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.gui.create_entities.CreateAsset" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><code class="descclassname">qshot.gui.create_entities.</code><code class="descname">CreateAsset</code><span class="sig-paren">(</span><em>parent</em>, <em>APPX</em>, <em>project</em>, <em>standalone=False</em>, <em>app=None</em>, <em>entityData=None</em>, <em>closeWhenDone=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.gui.create_entities.CreateAsset" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qshot.gui.create_entities.CreateEntity" title="qshot.gui.create_entities.CreateEntity"><code class="xref py py-class docutils literal notranslate"><span class="pre">qshot.gui.create_entities.CreateEntity</span></code></a></p>
 <dl class="method">
 <dt id="qshot.gui.create_entities.CreateAsset.dragEnterEvent">
@@ -414,8 +447,32 @@ have a setupUi method (ie it isn’t based on a QT Designer .ui file).</p>
 </dd></dl>
 
 <dl class="class">
+<dt id="qshot.gui.create_entities.CreateColumnSchema">
+<em class="property">class </em><code class="descclassname">qshot.gui.create_entities.</code><code class="descname">CreateColumnSchema</code><span class="sig-paren">(</span><em>parent</em>, <em>APPX</em>, <em>project=None</em>, <em>standalone=False</em>, <em>entityData=None</em>, <em>closeWhenDone=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.gui.create_entities.CreateColumnSchema" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.gui.create_entities.CreateEntity" title="qshot.gui.create_entities.CreateEntity"><code class="xref py py-class docutils literal notranslate"><span class="pre">qshot.gui.create_entities.CreateEntity</span></code></a></p>
+<dl class="attribute">
+<dt id="qshot.gui.create_entities.CreateColumnSchema.entity_type">
+<code class="descname">entity_type</code><em class="property"> = 'ColumnSchema'</em><a class="headerlink" href="#qshot.gui.create_entities.CreateColumnSchema.entity_type" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.gui.create_entities.CreateColumnSchema.setupUi">
+<code class="descname">setupUi</code><span class="sig-paren">(</span><em>parent=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.gui.create_entities.CreateColumnSchema.setupUi" title="Permalink to this definition">¶</a></dt>
+<dd><p>Just a placeholder for cases where the child class does not
+have a setupUi method (ie it isn’t based on a QT Designer .ui file).</p>
+<p>This is just a placeholder; the method must be implemented on the child class.</p>
+</dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.gui.create_entities.CreateColumnSchema.ui_file">
+<code class="descname">ui_file</code><em class="property"> = &lt;module 'qshot.ui.create.create_columnschema_ui' from 'c:\qvisten_pipeline\qshot-dev\qshot\ui\create\create_columnschema_ui.pyc'&gt;</em><a class="headerlink" href="#qshot.gui.create_entities.CreateColumnSchema.ui_file" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
 <dt id="qshot.gui.create_entities.CreateConfig">
-<em class="property">class </em><code class="descclassname">qshot.gui.create_entities.</code><code class="descname">CreateConfig</code><span class="sig-paren">(</span><em>parent</em>, <em>APPX</em>, <em>project=None</em>, <em>standalone=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.gui.create_entities.CreateConfig" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><code class="descclassname">qshot.gui.create_entities.</code><code class="descname">CreateConfig</code><span class="sig-paren">(</span><em>parent</em>, <em>APPX</em>, <em>project=None</em>, <em>standalone=False</em>, <em>entityData=None</em>, <em>closeWhenDone=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.gui.create_entities.CreateConfig" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qshot.gui.create_entities.CreateEntity" title="qshot.gui.create_entities.CreateEntity"><code class="xref py py-class docutils literal notranslate"><span class="pre">qshot.gui.create_entities.CreateEntity</span></code></a></p>
 <dl class="attribute">
 <dt id="qshot.gui.create_entities.CreateConfig.entity_type">
@@ -431,7 +488,7 @@ have a setupUi method (ie it isn’t based on a QT Designer .ui file).</p>
 
 <dl class="class">
 <dt id="qshot.gui.create_entities.CreateEntity">
-<em class="property">class </em><code class="descclassname">qshot.gui.create_entities.</code><code class="descname">CreateEntity</code><span class="sig-paren">(</span><em>parent</em>, <em>APPX</em>, <em>project=None</em>, <em>standalone=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.gui.create_entities.CreateEntity" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><code class="descclassname">qshot.gui.create_entities.</code><code class="descname">CreateEntity</code><span class="sig-paren">(</span><em>parent</em>, <em>APPX</em>, <em>project=None</em>, <em>standalone=False</em>, <em>entityData=None</em>, <em>closeWhenDone=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.gui.create_entities.CreateEntity" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">qshot.qt.window.MainWindow</span></code></p>
 <dl class="attribute">
 <dt id="qshot.gui.create_entities.CreateEntity.after_save">
@@ -532,7 +589,7 @@ have a setupUi method (ie it isn’t based on a QT Designer .ui file).</p>
 
 <dl class="class">
 <dt id="qshot.gui.create_entities.CreateSequence">
-<em class="property">class </em><code class="descclassname">qshot.gui.create_entities.</code><code class="descname">CreateSequence</code><span class="sig-paren">(</span><em>parent</em>, <em>APPX</em>, <em>project=None</em>, <em>standalone=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.gui.create_entities.CreateSequence" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><code class="descclassname">qshot.gui.create_entities.</code><code class="descname">CreateSequence</code><span class="sig-paren">(</span><em>parent</em>, <em>APPX</em>, <em>project=None</em>, <em>standalone=False</em>, <em>entityData=None</em>, <em>closeWhenDone=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.gui.create_entities.CreateSequence" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qshot.gui.create_entities.CreateEntity" title="qshot.gui.create_entities.CreateEntity"><code class="xref py py-class docutils literal notranslate"><span class="pre">qshot.gui.create_entities.CreateEntity</span></code></a></p>
 <dl class="attribute">
 <dt id="qshot.gui.create_entities.CreateSequence.entity_type">
@@ -626,7 +683,7 @@ update(self, int, int, int, int)</p>
 
 <dl class="class">
 <dt id="qshot.gui.create_entities.CreateUsers">
-<em class="property">class </em><code class="descclassname">qshot.gui.create_entities.</code><code class="descname">CreateUsers</code><span class="sig-paren">(</span><em>parent</em>, <em>APPX</em>, <em>project=None</em>, <em>standalone=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.gui.create_entities.CreateUsers" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><code class="descclassname">qshot.gui.create_entities.</code><code class="descname">CreateUsers</code><span class="sig-paren">(</span><em>parent</em>, <em>APPX</em>, <em>project=None</em>, <em>standalone=False</em>, <em>entityData=None</em>, <em>closeWhenDone=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.gui.create_entities.CreateUsers" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qshot.gui.create_entities.CreateEntity" title="qshot.gui.create_entities.CreateEntity"><code class="xref py py-class docutils literal notranslate"><span class="pre">qshot.gui.create_entities.CreateEntity</span></code></a></p>
 <dl class="attribute">
 <dt id="qshot.gui.create_entities.CreateUsers.entity_type">
@@ -640,6 +697,12 @@ update(self, int, int, int, int)</p>
 
 </dd></dl>
 
+<dl class="class">
+<dt id="qshot.gui.create_entities.DialogWrapper">
+<em class="property">class </em><code class="descclassname">qshot.gui.create_entities.</code><code class="descname">DialogWrapper</code><span class="sig-paren">(</span><em>parent</em>, <em>app</em>, <em>entity_type='Asset'</em>, <em>project=''</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.gui.create_entities.DialogWrapper" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">PyQt4.QtGui.QDialog</span></code></p>
+</dd></dl>
+
 <dl class="function">
 <dt id="qshot.gui.create_entities.resolve_asset_from_path">
 <code class="descclassname">qshot.gui.create_entities.</code><code class="descname">resolve_asset_from_path</code><span class="sig-paren">(</span><em>path</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.gui.create_entities.resolve_asset_from_path" title="Permalink to this definition">¶</a></dt>
@@ -647,7 +710,7 @@ update(self, int, int, int, int)</p>
 
 <dl class="function">
 <dt id="qshot.gui.create_entities.show_dialog">
-<code class="descclassname">qshot.gui.create_entities.</code><code class="descname">show_dialog</code><span class="sig-paren">(</span><em>parent</em>, <em>APPX</em>, <em>entity_type</em>, <em>project=None</em>, <em>sequence=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.gui.create_entities.show_dialog" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.gui.create_entities.</code><code class="descname">show_dialog</code><span class="sig-paren">(</span><em>parent</em>, <em>APPX</em>, <em>entity_type</em>, <em>project=None</em>, <em>sequence=None</em>, <em>entityData=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.gui.create_entities.show_dialog" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </div>
@@ -962,7 +1025,7 @@ QObject instance. This gonna be refactored</p>
 <span class="target" id="module-qshot.programs.dragon.commands"></span><dl class="class">
 <dt id="qshot.programs.dragon.commands.ApproveShoot">
 <em class="property">class </em><code class="descclassname">qshot.programs.dragon.commands.</code><code class="descname">ApproveShoot</code><span class="sig-paren">(</span><em>shot</em>, <em>callback=None</em>, <em>widget=None</em>, <em>lazy=False</em>, <em>error_callback=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.dragon.commands.ApproveShoot" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <a class="reference internal" href="qshot.programs.dragon.html#qshot.programs.dragon.commands.FinishShoot" title="qshot.programs.dragon.commands.FinishShoot"><code class="xref py py-class docutils literal notranslate"><span class="pre">qshot.programs.dragon.commands.FinishShoot</span></code></a></p>
+<dd><p>Bases: <a class="reference internal" href="#qshot.programs.dragon.commands.FinishShoot" title="qshot.programs.dragon.commands.FinishShoot"><code class="xref py py-class docutils literal notranslate"><span class="pre">qshot.programs.dragon.commands.FinishShoot</span></code></a></p>
 <dl class="method">
 <dt id="qshot.programs.dragon.commands.ApproveShoot.main">
 <code class="descname">main</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.dragon.commands.ApproveShoot.main" title="Permalink to this definition">¶</a></dt>
@@ -1123,8 +1186,8 @@ This function has been cleaned a bit, but is still kind of a mess.</p>
 <dd></dd></dl>
 
 <span class="target" id="module-qshot.entities.assetfile.page.assetfile_actions"></span><dl class="function">
-<dt id="qshot.entities.assetfile.page.assetfile_actions.add_to_project_gallery">
-<code class="descclassname">qshot.entities.assetfile.page.assetfile_actions.</code><code class="descname">add_to_project_gallery</code><span class="sig-paren">(</span><em>widget</em>, <em>entities=None</em>, <em>uuid=''</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.entities.assetfile.page.assetfile_actions.add_to_project_gallery" title="Permalink to this definition">¶</a></dt>
+<dt id="qshot.entities.assetfile.page.assetfile_actions.edit_in_photoshop">
+<code class="descclassname">qshot.entities.assetfile.page.assetfile_actions.</code><code class="descname">edit_in_photoshop</code><span class="sig-paren">(</span><em>entity</em>, <em>widget=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.entities.assetfile.page.assetfile_actions.edit_in_photoshop" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
@@ -1133,18 +1196,23 @@ This function has been cleaned a bit, but is still kind of a mess.</p>
 <dd></dd></dl>
 
 <dl class="function">
-<dt id="qshot.entities.assetfile.page.assetfile_actions.remove_from_project_gallery">
-<code class="descclassname">qshot.entities.assetfile.page.assetfile_actions.</code><code class="descname">remove_from_project_gallery</code><span class="sig-paren">(</span><em>widget</em>, <em>entities=None</em>, <em>uuid=''</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.entities.assetfile.page.assetfile_actions.remove_from_project_gallery" title="Permalink to this definition">¶</a></dt>
+<dt id="qshot.entities.assetfile.page.assetfile_actions.open_cachedir">
+<code class="descclassname">qshot.entities.assetfile.page.assetfile_actions.</code><code class="descname">open_cachedir</code><span class="sig-paren">(</span><em>entities</em>, <em>widget=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.entities.assetfile.page.assetfile_actions.open_cachedir" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.entities.assetfile.page.assetfile_actions.open_sourcefile">
+<code class="descclassname">qshot.entities.assetfile.page.assetfile_actions.</code><code class="descname">open_sourcefile</code><span class="sig-paren">(</span><em>entities</em>, <em>parentdir=False</em>, <em>widget=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.entities.assetfile.page.assetfile_actions.open_sourcefile" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.entities.assetfile.page.assetfile_actions.retire">
-<code class="descclassname">qshot.entities.assetfile.page.assetfile_actions.</code><code class="descname">retire</code><span class="sig-paren">(</span><em>widget</em>, <em>entities=None</em>, <em>uuid=''</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.entities.assetfile.page.assetfile_actions.retire" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.entities.assetfile.page.assetfile_actions.</code><code class="descname">retire</code><span class="sig-paren">(</span><em>entities</em>, <em>widget=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.entities.assetfile.page.assetfile_actions.retire" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
-<dt id="qshot.entities.assetfile.page.assetfile_actions.set_show_as_image_sequence">
-<code class="descclassname">qshot.entities.assetfile.page.assetfile_actions.</code><code class="descname">set_show_as_image_sequence</code><span class="sig-paren">(</span><em>widget</em>, <em>entities=None</em>, <em>uuid=''</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.entities.assetfile.page.assetfile_actions.set_show_as_image_sequence" title="Permalink to this definition">¶</a></dt>
+<dt id="qshot.entities.assetfile.page.assetfile_actions.set_value">
+<code class="descclassname">qshot.entities.assetfile.page.assetfile_actions.</code><code class="descname">set_value</code><span class="sig-paren">(</span><em>entities</em>, <em>columnName</em>, <em>value</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.entities.assetfile.page.assetfile_actions.set_value" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </div>
@@ -1178,11 +1246,6 @@ show error messages in gui instead of raising exceptions</p>
 <dd></dd></dl>
 
 <span class="target" id="module-qshot.entities.shot.page.shot_actions"></span><dl class="function">
-<dt id="qshot.entities.shot.page.shot_actions.after_shoot_finished">
-<code class="descclassname">qshot.entities.shot.page.shot_actions.</code><code class="descname">after_shoot_finished</code><span class="sig-paren">(</span><em>parent</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.entities.shot.page.shot_actions.after_shoot_finished" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
 <dt id="qshot.entities.shot.page.shot_actions.apply_audio">
 <code class="descclassname">qshot.entities.shot.page.shot_actions.</code><code class="descname">apply_audio</code><span class="sig-paren">(</span><em>menu</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.entities.shot.page.shot_actions.apply_audio" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
@@ -1194,7 +1257,7 @@ show error messages in gui instead of raising exceptions</p>
 
 <dl class="function">
 <dt id="qshot.entities.shot.page.shot_actions.copyPasteAssets">
-<code class="descclassname">qshot.entities.shot.page.shot_actions.</code><code class="descname">copyPasteAssets</code><span class="sig-paren">(</span><em>widget</em>, <em>controller</em>, <em>what</em>, <em>refreshGui=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.entities.shot.page.shot_actions.copyPasteAssets" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.entities.shot.page.shot_actions.</code><code class="descname">copyPasteAssets</code><span class="sig-paren">(</span><em>widget</em>, <em>controller</em>, <em>what</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.entities.shot.page.shot_actions.copyPasteAssets" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
@@ -1402,7 +1465,38 @@ obsolete code from Knutsen, and needs a big cleanup as soon as possible</p>
 <code class="descclassname">qshot.entities.version.scan_folders4.</code><code class="descname">set_master</code><span class="sig-paren">(</span><em>*args</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.entities.version.scan_folders4.set_master" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
-<span class="target" id="module-qshot.entities.version.purge_frames"></span><dl class="function">
+<span class="target" id="module-qshot.entities.version.purge_frames"></span><dl class="data">
+<dt id="qshot.entities.version.purge_frames.RESULT_CODES">
+<code class="descclassname">qshot.entities.version.purge_frames.</code><code class="descname">RESULT_CODES</code><em class="property"> = {0: 'No errors occurred, and no copying was done. The source and destination directory trees are completely synchronized.', 1: 'One or more files were copied successfully.', 2: 'Some Extra files or directories were detected. No files were copied. Examine the output log for details.', 3: 'Print list only(?)', 4: 'Some Mismatched files or directories were detected. Examine the output log. Some housekeeping may be needed.', 8: 'Some files or directories could not be copied (copy errors occurred and the retry limit was exceeded). Check these errors further.', 16: 'Serious error. Robocopy did not copy any files. Either a usage error or an error due to insufficient access privileges on the source or destination directories. '}</em><a class="headerlink" href="#qshot.entities.version.purge_frames.RESULT_CODES" title="Permalink to this definition">¶</a></dt>
+<dd><p><em>RoboCopy Exit Codes</em> –</p>
+<ul class="simple">
+<li>1     One or more files were copied successfully (that is, new files have arrived).</li>
+<li><dl class="first docutils">
+<dt>2     Some Extra files or directories were detected. No files were copied</dt>
+<dd>Examine the output log for details.</dd>
+</dl>
+</li>
+<li><dl class="first docutils">
+<dt>4     Some Mismatched files or directories were detected.</dt>
+<dd>Examine the output log. Some housekeeping may be needed.</dd>
+</dl>
+</li>
+<li><dl class="first docutils">
+<dt>8     Some files or directories could not be copied</dt>
+<dd>(copy errors occurred and the retry limit was exceeded).
+Check these errors further.</dd>
+</dl>
+</li>
+<li><dl class="first docutils">
+<dt>16     Serious error. Robocopy did not copy any files.</dt>
+<dd>Either a usage error or an error due to insufficient access privileges
+on the source or destination directories.</dd>
+</dl>
+</li>
+</ul>
+</dd></dl>
+
+<dl class="function">
 <dt id="qshot.entities.version.purge_frames.purge_version">
 <code class="descclassname">qshot.entities.version.purge_frames.</code><code class="descname">purge_version</code><span class="sig-paren">(</span><em>action</em>, <em>entity</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.entities.version.purge_frames.purge_version" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
@@ -1413,24 +1507,9 @@ obsolete code from Knutsen, and needs a big cleanup as soon as possible</p>
 <dd></dd></dl>
 
 </div>
-<div class="section" id="module-qshot.projectpaths.fix_paths">
-<span id="projectpaths"></span><h2>ProjectPaths<a class="headerlink" href="#module-qshot.projectpaths.fix_paths" title="Permalink to this headline">¶</a></h2>
-<dl class="function">
-<dt id="qshot.projectpaths.fix_paths.fix_path">
-<code class="descclassname">qshot.projectpaths.fix_paths.</code><code class="descname">fix_path</code><span class="sig-paren">(</span><em>entity_type</em>, <em>operation</em>, <em>column</em>, <em>entities</em>, <em>text</em>, <em>text2=''</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.projectpaths.fix_paths.fix_path" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
-<dt id="qshot.projectpaths.fix_paths.join_projectdir">
-<code class="descclassname">qshot.projectpaths.fix_paths.</code><code class="descname">join_projectdir</code><span class="sig-paren">(</span><em>projectdir</em>, <em>path</em>, <em>return_exists=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.projectpaths.fix_paths.join_projectdir" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
-<dt id="qshot.projectpaths.fix_paths.set_project_root">
-<code class="descclassname">qshot.projectpaths.fix_paths.</code><code class="descname">set_project_root</code><span class="sig-paren">(</span><em>projectname</em>, <em>new_root</em>, <em>old_root=''</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.projectpaths.fix_paths.set_project_root" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<span class="target" id="module-qshot.projectpaths.commands.nuke_filecommands"></span><dl class="class">
+<div class="section" id="module-qshot.projectpaths.commands.nuke_filecommands">
+<span id="projectpaths"></span><h2>ProjectPaths<a class="headerlink" href="#module-qshot.projectpaths.commands.nuke_filecommands" title="Permalink to this headline">¶</a></h2>
+<dl class="class">
 <dt id="qshot.projectpaths.commands.nuke_filecommands.NukeActions">
 <em class="property">class </em><code class="descclassname">qshot.projectpaths.commands.nuke_filecommands.</code><code class="descname">NukeActions</code><span class="sig-paren">(</span><em>parent</em>, <em>parent_menu_entity_type</em>, <em>lazy=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.projectpaths.commands.nuke_filecommands.NukeActions" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">PyQt4.QtCore.QObject</span></code></p>
@@ -1473,7 +1552,7 @@ obsolete code from Knutsen, and needs a big cleanup as soon as possible</p>
 
 <dl class="function">
 <dt id="qshot.projectpaths.commands.nuke_filecommands.launch_nukefile">
-<code class="descclassname">qshot.projectpaths.commands.nuke_filecommands.</code><code class="descname">launch_nukefile</code><span class="sig-paren">(</span><em>filepath</em>, <em>nuke_version=9</em>, <em>nukeX=False</em>, <em>assist=False</em>, <em>**swallow</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.projectpaths.commands.nuke_filecommands.launch_nukefile" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.projectpaths.commands.nuke_filecommands.</code><code class="descname">launch_nukefile</code><span class="sig-paren">(</span><em>filepath</em>, <em>nuke_version=9</em>, <em>nukeX=False</em>, <em>assist=False</em>, <em>beta=False</em>, <em>**swallow</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.projectpaths.commands.nuke_filecommands.launch_nukefile" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
@@ -1491,6 +1570,15 @@ obsolete code from Knutsen, and needs a big cleanup as soon as possible</p>
            </div>
           </div>
           <footer>
+  
+    <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
+      
+        <a href="../individual_modules/packages/qshot.core.html" class="btn btn-neutral float-right" title="qshot.core" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right"></span></a>
+      
+      
+        <a href="api-util.html" class="btn btn-neutral" title="qshot.api.util" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left"></span> Previous</a>
+      
+    </div>
   
 
   <hr/>
@@ -1518,23 +1606,23 @@ obsolete code from Knutsen, and needs a big cleanup as soon as possible</p>
 
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
-            URL_ROOT:'../../',
-            VERSION:'3.0-beta31c',
+            URL_ROOT:'../',
+            VERSION:'3.0-beta40',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true,
             SOURCELINK_SUFFIX: '.txt'
         };
     </script>
-      <script type="text/javascript" src="../../_static/jquery.js"></script>
-      <script type="text/javascript" src="../../_static/underscore.js"></script>
-      <script type="text/javascript" src="../../_static/doctools.js"></script>
+      <script type="text/javascript" src="../_static/jquery.js"></script>
+      <script type="text/javascript" src="../_static/underscore.js"></script>
+      <script type="text/javascript" src="../_static/doctools.js"></script>
 
   
 
   
   
-    <script type="text/javascript" src="../../_static/js/theme.js"></script>
+    <script type="text/javascript" src="../_static/js/theme.js"></script>
   
 
   

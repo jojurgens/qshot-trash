@@ -13,8 +13,8 @@ qshot.core
    ../modules/qshot.core.application
    ../modules/qshot.core.base_application
    ../modules/qshot.core.exceptions
-   ../modules/qshot.entities.note.note_application
-   ../modules/qshot.entities.note.note_application
+   ../modules/qshot.core.preferences
+   ../modules/qshot.core.support
 
 
 application
@@ -40,37 +40,29 @@ base_application
 exceptions
 ----------
 
+
 .. automodule:: qshot.core.exceptions
     :members:
     :undoc-members:
     :show-inheritance:
 
-Other Apps
-==========
 
-Qshot
-----------------
+preferences
+-----------
 
-.. automodule:: qshot.application
+
+.. automodule:: qshot.core.preferences
     :members:
     :undoc-members:
     :show-inheritance:
 
 
-Notes
-----------------
+support
+-------
 
 
-.. automodule:: qshot.entities.note.note_application
+.. automodule:: qshot.core.support
     :members:
     :undoc-members:
     :show-inheritance:
 
-
-QLoad
-----------------
-
-.. automodule:: qshot.apps.published.application
-    :members:
-    :undoc-members:
-    :show-inheritance:

@@ -1,18 +1,27 @@
 SqlAlchemy Querying
 **************************
 
+.. Warning::
+ Read the page on :ref:`my-reference-label`, or you may DESTROY Qshot.
+
 .. contents::
     :local:
 
 Here are a few quick examples to give a basic idea of how querying works:
 
-    >>> from qshot.sql.model import Project, Asset, Sequence, Shot
-    >>> projects = Project.find(Project.code=='big_buck_bunny')
-    >>> project = projects[0]
-    >>> project
-    Project(name='Big Buck Bunny', code='big_buck_bunny', id=98)
+  >>> import _qshot_bootstrap
+  >>> _qshot_bootstrap.setup_test_environment()
+  >>> from qshot.sql.model import Project, Asset, Sequence, Shot
+  ...
+  >>> projects = Project.find(Project.code=='big_buck_bunny')
+  >>> project = projects[0]
+  >>> project
+  Project(name='Big Buck Bunny', code='big_buck_bunny', id=98)
 
-Note the use of '==' instead of '='. The arguments are *not* keyword arguments, They are turned into Sql expression when the query is executed, so that ``Project.code.like_('rabb%','squirrel'])`` for example, becomes ```Project`.code LIKE '%buck%'`` in Sql.
+Note the use of '==' instead of '='. The arguments are *not* keyword arguments,
+They are turned into Sql expression when the query is executed, so that
+``Project.code.like_('rabb%','squirrel%'])`` for example, becomes
+```Project`.code LIKE 'rabb%' OR Project`.code LIKE 'squirrel%`` in Sql.
 
 Using ``find``, we can do a lot of advanced operations that can't be written with standard keyword arguments: ::
 

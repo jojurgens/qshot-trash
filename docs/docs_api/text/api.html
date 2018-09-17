@@ -8,7 +8,7 @@
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>Api (Incomplete) &mdash; Qshot 3.0-beta31c documentation</title>
+  <title>Api &mdash; Qshot 3.0-beta40 documentation</title>
   
 
   
@@ -35,9 +35,9 @@
         <link rel="index" title="Index"
               href="../genindex.html"/>
         <link rel="search" title="Search" href="../search.html"/>
-    <link rel="top" title="Qshot 3.0-beta31c documentation" href="../index.html"/>
+    <link rel="top" title="Qshot 3.0-beta40 documentation" href="../index.html"/>
         <link rel="up" title="Api" href="../toc_api.html"/>
-        <link rel="next" title="Cookbook" href="cookbook.html"/>
+        <link rel="next" title="Custom Columns" href="api_custom_columns.html"/>
         <link rel="prev" title="Api" href="../toc_api.html"/> 
 
   
@@ -67,7 +67,7 @@
             
             
               <div class="version">
-                3.0-beta31c
+                3.0-beta40
               </div>
             
           
@@ -92,96 +92,21 @@
             
             
               <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="../toc_sql.html">Database &amp; Api</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../toc_sql.html">SQL &amp; Database</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="../toc_api.html">Api</a><ul class="current">
-<li class="toctree-l2 current"><a class="current reference internal" href="#">Api (Incomplete)</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#api">Api</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#creating-records">Creating records</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#searching">Searching</a><ul>
-<li class="toctree-l5"><a class="reference internal" href="#basic-use">Basic use:</a></li>
-<li class="toctree-l5"><a class="reference internal" href="#fetching-relatives">Fetching relatives:</a></li>
-<li class="toctree-l5"><a class="reference internal" href="#filter-syntax">Filter syntax</a></li>
-<li class="toctree-l5"><a class="reference internal" href="#basic-filters">Basic filters:</a></li>
-<li class="toctree-l5"><a class="reference internal" href="#advanced-conditions">Advanced conditions</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Api</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#creating-projects">Creating projects</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#adding-assets-and-shots">Adding assets and shots</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#complete-example">Complete example</a></li>
 </ul>
 </li>
+<li class="toctree-l3"><a class="reference internal" href="#searching">Searching</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="#id1">Creating records</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#id2">Searching</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#id3">Basic use:</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#id4">Fetching relatives:</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#updating-records">Updating records</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="#id5">Filter syntax</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#id6">Basic filters:</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#id7">Advanced conditions</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="#more-about-the-api">More about the Api</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#id8">Creating records</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#id9">Searching</a><ul>
-<li class="toctree-l5"><a class="reference internal" href="#id10">Basic use:</a></li>
-<li class="toctree-l5"><a class="reference internal" href="#id11">Fetching relatives:</a></li>
-<li class="toctree-l5"><a class="reference internal" href="#id12">Filter syntax</a></li>
-<li class="toctree-l5"><a class="reference internal" href="#id13">Basic filters:</a></li>
-<li class="toctree-l5"><a class="reference internal" href="#id14">Advanced conditions</a></li>
-</ul>
-</li>
-</ul>
-</li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="cookbook.html">Cookbook</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api_custom_columns.html">Custom Columns</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../toc_tutorials.html">Tutorials</a></li>
-</ul>
-<ul class="current">
-<li class="toctree-l1 current"><a class="reference internal" href="../toc_api.html">Api</a><ul class="current">
-<li class="toctree-l2 current"><a class="current reference internal" href="#">Api (Incomplete)</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#api">Api</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#creating-records">Creating records</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#searching">Searching</a><ul>
-<li class="toctree-l5"><a class="reference internal" href="#basic-use">Basic use:</a></li>
-<li class="toctree-l5"><a class="reference internal" href="#fetching-relatives">Fetching relatives:</a></li>
-<li class="toctree-l5"><a class="reference internal" href="#filter-syntax">Filter syntax</a></li>
-<li class="toctree-l5"><a class="reference internal" href="#basic-filters">Basic filters:</a></li>
-<li class="toctree-l5"><a class="reference internal" href="#advanced-conditions">Advanced conditions</a></li>
-</ul>
-</li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="#id1">Creating records</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#id2">Searching</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#id3">Basic use:</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#id4">Fetching relatives:</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#updating-records">Updating records</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="#id5">Filter syntax</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#id6">Basic filters:</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#id7">Advanced conditions</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="#more-about-the-api">More about the Api</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#id8">Creating records</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#id9">Searching</a><ul>
-<li class="toctree-l5"><a class="reference internal" href="#id10">Basic use:</a></li>
-<li class="toctree-l5"><a class="reference internal" href="#id11">Fetching relatives:</a></li>
-<li class="toctree-l5"><a class="reference internal" href="#id12">Filter syntax</a></li>
-<li class="toctree-l5"><a class="reference internal" href="#id13">Basic filters:</a></li>
-<li class="toctree-l5"><a class="reference internal" href="#id14">Advanced conditions</a></li>
-</ul>
-</li>
-</ul>
-</li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="cookbook.html">Cookbook</a></li>
-</ul>
-</li>
 </ul>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../toc_modules.html">Qshot Modules</a></li>
@@ -231,7 +156,7 @@
         
           <li><a href="../toc_api.html">Api</a> &raquo;</li>
         
-      <li>Api (Incomplete)</li>
+      <li>Api</li>
     
     
       <li class="wy-breadcrumbs-aside">
@@ -250,441 +175,288 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
             
-  <div class="section" id="api-incomplete">
-<h1>Api (Incomplete)<a class="headerlink" href="#api-incomplete" title="Permalink to this headline">¶</a></h1>
+  <div class="section" id="api">
+<h1>Api<a class="headerlink" href="#api" title="Permalink to this headline">¶</a></h1>
+<div class="admonition warning">
+<p class="first admonition-title">Warning</p>
+<p class="last">Read the page on <a class="reference internal" href="sqlite.html#my-reference-label"><span class="std std-ref">Using SqlLite for testing</span></a>, or you may DESTROY Qshot.</p>
+</div>
 <div class="contents local topic" id="contents">
 <ul class="simple">
-<li><a class="reference internal" href="#api" id="id15">Api</a><ul>
-<li><a class="reference internal" href="#creating-records" id="id16">Creating records</a></li>
-<li><a class="reference internal" href="#searching" id="id17">Searching</a><ul>
-<li><a class="reference internal" href="#basic-use" id="id18">Basic use:</a></li>
-<li><a class="reference internal" href="#fetching-relatives" id="id19">Fetching relatives:</a></li>
-<li><a class="reference internal" href="#filter-syntax" id="id20">Filter syntax</a></li>
-<li><a class="reference internal" href="#basic-filters" id="id21">Basic filters:</a></li>
-<li><a class="reference internal" href="#advanced-conditions" id="id22">Advanced conditions</a></li>
+<li><a class="reference internal" href="#creating-projects" id="id1">Creating projects</a><ul>
+<li><a class="reference internal" href="#adding-assets-and-shots" id="id2">Adding assets and shots</a></li>
+<li><a class="reference internal" href="#complete-example" id="id3">Complete example</a></li>
 </ul>
 </li>
-</ul>
-</li>
-<li><a class="reference internal" href="#id1" id="id23">Creating records</a></li>
-<li><a class="reference internal" href="#id2" id="id24">Searching</a><ul>
-<li><a class="reference internal" href="#id3" id="id25">Basic use:</a></li>
-<li><a class="reference internal" href="#id4" id="id26">Fetching relatives:</a></li>
-<li><a class="reference internal" href="#updating-records" id="id27">Updating records</a></li>
-</ul>
-</li>
-<li><a class="reference internal" href="#id5" id="id28">Filter syntax</a><ul>
-<li><a class="reference internal" href="#id6" id="id29">Basic filters:</a></li>
-<li><a class="reference internal" href="#id7" id="id30">Advanced conditions</a></li>
-</ul>
-</li>
-<li><a class="reference internal" href="#more-about-the-api" id="id31">More about the Api</a><ul>
-<li><a class="reference internal" href="#id8" id="id32">Creating records</a></li>
-<li><a class="reference internal" href="#id9" id="id33">Searching</a><ul>
-<li><a class="reference internal" href="#id10" id="id34">Basic use:</a></li>
-<li><a class="reference internal" href="#id11" id="id35">Fetching relatives:</a></li>
-<li><a class="reference internal" href="#id12" id="id36">Filter syntax</a></li>
-<li><a class="reference internal" href="#id13" id="id37">Basic filters:</a></li>
-<li><a class="reference internal" href="#id14" id="id38">Advanced conditions</a></li>
-</ul>
-</li>
-</ul>
-</li>
+<li><a class="reference internal" href="#searching" id="id4">Searching</a></li>
 </ul>
 </div>
-<p>A lot of this is completely imaginary - writing these doc are part of the design process</p>
-<div class="section" id="api">
-<h2><a class="toc-backref" href="#id15">Api</a><a class="headerlink" href="#api" title="Permalink to this headline">¶</a></h2>
-<div class="section" id="creating-records">
-<h3><a class="toc-backref" href="#id16">Creating records</a><a class="headerlink" href="#creating-records" title="Permalink to this headline">¶</a></h3>
+<div class="section" id="creating-projects">
+<h2><a class="toc-backref" href="#id1">Creating projects</a><a class="headerlink" href="#creating-projects" title="Permalink to this headline">¶</a></h2>
 <p>This is more or less how it’s done</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">qshot.api.all</span> <span class="k">as</span> <span class="nn">api</span>
-<span class="n">project</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="s1">&#39;Project&#39;</span><span class="p">,</span> <span class="s1">&#39;my_happy_project&#39;</span><span class="p">)</span>
-<span class="n">project</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="nb">type</span><span class="o">=</span><span class="s1">&#39;commercial&#39;</span><span class="p">,</span> <span class="n">technique</span><span class="o">=</span><span class="s1">&#39;3d&#39;</span><span class="p">)</span>
-
-<span class="n">sequence</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="s1">&#39;Sequence&#39;</span><span class="p">,</span> <span class="s1">&#39;seq1&#39;</span><span class="p">,</span> <span class="n">project</span><span class="o">=</span><span class="n">project</span><span class="p">)</span>
-
-<span class="n">shots</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="s1">&#39;Shot&#39;</span><span class="p">,</span> <span class="s1">&#39;seq1_shot1&#39;</span><span class="p">,</span> <span class="p">,</span> <span class="n">sequence</span><span class="o">=</span><span class="n">sequence</span><span class="p">)</span>
-<span class="c1"># or</span>
-<span class="n">shots</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">create_many</span><span class="p">(</span><span class="s1">&#39;Shot&#39;</span><span class="p">,</span> <span class="p">[{</span><span class="s1">&#39;code: &#39;</span><span class="n">seq1_shot1</span><span class="s1">&#39;, &#39;</span><span class="n">title</span><span class="s1">&#39;: &#39;</span><span class="n">length</span><span class="s1">&#39;: 291, sequence=sequence},</span>
-                                 <span class="p">{</span><span class="s1">&#39;code: &#39;</span><span class="n">seq1_shot1</span><span class="s1">&#39;, &#39;</span><span class="n">title</span><span class="s1">&#39;: &#39;</span><span class="n">length</span><span class="s1">&#39;: 291},sequence=sequence}]))</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">_qshot_bootstrap</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_qshot_bootstrap</span><span class="o">.</span><span class="n">setup_test_environment</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">qshot.api</span> <span class="k">as</span> <span class="nn">api</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">projects</span> <span class="o">=</span> <span class="p">[</span>
+<span class="gp">... </span>    <span class="n">api</span><span class="o">.</span><span class="n">create_project</span><span class="p">(</span><span class="n">name</span> <span class="o">=</span> <span class="s1">&#39;Feature Film 1&#39;</span><span class="p">,</span>
+<span class="gp">... </span>                       <span class="n">code</span> <span class="o">=</span> <span class="s1">&#39;feature&#39;</span><span class="p">,</span>
+<span class="gp">... </span>                       <span class="n">project_type</span> <span class="o">=</span> <span class="s1">&#39;Feature Film&#39;</span><span class="p">),</span>
+<span class="gp">... </span>    <span class="n">api</span><span class="o">.</span><span class="n">create_project</span><span class="p">(</span><span class="s1">&#39;Feature Film 2&#39;</span><span class="p">,</span>
+<span class="gp">... </span>                       <span class="n">project_type</span><span class="o">=</span><span class="s1">&#39;Feature Film&#39;</span><span class="p">),</span>
+<span class="gp">... </span>    <span class="n">api</span><span class="o">.</span><span class="n">create_project</span><span class="p">(</span><span class="s1">&#39;My Commercial&#39;</span><span class="p">,</span>
+<span class="gp">... </span>                       <span class="n">project_type</span><span class="o">=</span><span class="s1">&#39;Commercial&#39;</span><span class="p">),</span>
+<span class="gp">... </span>    <span class="n">api</span><span class="o">.</span><span class="n">create_project</span><span class="p">(</span><span class="s1">&#39;My Design project&#39;</span><span class="p">,</span>
+<span class="gp">... </span>                       <span class="n">project_type</span><span class="o">=</span><span class="s1">&#39;Design&#39;</span><span class="p">)]</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">projects</span>
+<span class="go">[Project(name=&#39;Feature Film 1&#39;, code=&#39;feature&#39;, id=1),</span>
+<span class="go"> Project(name=&#39;Feature Film 2&#39;, code=&#39;feature_film_2&#39;, id=2),</span>
+<span class="go"> Project(name=&#39;My Commercial&#39;, code=&#39;my_commercial&#39;, id=3),</span>
+<span class="go"> Project(name=&#39;My Design project&#39;, code=&#39;my_design_project&#39;, id=4)]</span>
 </pre></div>
+</div>
+<p>Once we’ve created the projects, we can try to search for them using <code class="docutils literal notranslate"><span class="pre">api.find()</span></code>.
+We will cover searching in greater detail later, vbut here are some quick examples:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">api</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s1">&#39;Project&#39;</span><span class="p">)</span>
+<span class="go">[&#39;&lt;ProjectEntity feature (1)&gt;&#39;, &#39;&lt;ProjectEntity feature_film_2 (2)&gt;&#39;,</span>
+<span class="go"> &#39;&lt;ProjectEntity my_commercial (3)&gt;&#39;, &#39;&lt;ProjectEntity my_design_project (4)&gt;&#39;]</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">api</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s1">&#39;Project&#39;</span><span class="p">,</span> <span class="n">project_type</span><span class="o">=</span><span class="s1">&#39;Feature Film&#39;</span><span class="p">)</span>
+<span class="go">[&#39;&lt;ProjectEntity feature (1)&gt;&#39;, &#39;&lt;ProjectEntity feature_film_2 (2)&gt;&#39;]</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">api</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s1">&#39;Project&#39;</span><span class="p">,</span> <span class="p">[[</span><span class="s1">&#39;code&#39;</span><span class="p">,</span> <span class="s1">&#39;startswith&#39;</span><span class="p">,</span> <span class="s1">&#39;feature&#39;</span><span class="p">]])</span>
+<span class="go">[&#39;&lt;ProjectEntity feature (1)&gt;&#39;, &#39;&lt;ProjectEntity feature_film_2 (2)&gt;&#39;]</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">api</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s1">&#39;Project&#39;</span><span class="p">,</span> <span class="p">[[</span><span class="s1">&#39;project_type&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="p">[</span><span class="s1">&#39;Commercial&#39;</span><span class="p">,</span><span class="s1">&#39;Design&#39;</span><span class="p">]]])</span>
+<span class="go">[&#39;&lt;ProjectEntity my_commercial (3)&gt;&#39;, &#39;&lt;ProjectEntity my_design_project (4)&gt;&#39;]</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="first admonition-title">Note</p>
+<p class="last">While the <code class="docutils literal notranslate"><span class="pre">create</span></code> functions return the full SqlAlchemy records,
+<code class="docutils literal notranslate"><span class="pre">api.find()</span></code> returns Entity instances. We’ll explain what this means later,
+but for now - if you want to get the same entities as SqlAlchemy records,
+use SqlAlchemy’s filter syntax:</p>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span> <span class="nn">qshot.sql.model</span> <span class="k">import</span> <span class="n">Project</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">Project</span><span class="o">.</span><span class="n">find</span><span class="p">()</span>
+<span class="go">[Project(name=&#39;Feature Film 1&#39;, code=&#39;feature&#39;, id=1),</span>
+<span class="go"> Project(name=&#39;Feature Film 2&#39;, code=&#39;feature_film_2&#39;, id=2),</span>
+<span class="go"> Project(name=&#39;My Commercial&#39;, code=&#39;my_commercial&#39;, id=3),</span>
+<span class="go"> Project(name=&#39;My Design project&#39;, code=&#39;my_design_project&#39;, id=4)]</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">Project</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Project</span><span class="o">.</span><span class="n">project_type</span><span class="o">==</span><span class="s1">&#39;Feature Film&#39;</span><span class="p">)</span>
+<span class="go">[Project(name=&#39;Feature Film 1&#39;, code=&#39;feature&#39;, id=1),</span>
+<span class="go"> Project(name=&#39;Feature Film 2&#39;, code=&#39;feature_film_2&#39;, id=2)]</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">Project</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Project</span><span class="o">.</span><span class="n">project_type</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">&#39;feature&#39;</span><span class="p">))</span>
+<span class="go">[Project(name=&#39;Feature Film 1&#39;, code=&#39;feature&#39;, id=1),</span>
+<span class="go"> Project(name=&#39;Feature Film 2&#39;, code=&#39;feature_film_2&#39;, id=2)]</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">Project</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Project</span><span class="o">.</span><span class="n">project_type</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s1">&#39;Commercial&#39;</span><span class="p">,</span><span class="s1">&#39;Design&#39;</span><span class="p">]))</span>
+<span class="go">[Project(name=&#39;My Commercial&#39;, code=&#39;my_commercial&#39;, id=3),</span>
+<span class="go"> Project(name=&#39;My Design project&#39;, code=&#39;my_design_project&#39;, id=4)]</span>
+</pre></div>
+</div>
+<div class="section" id="adding-assets-and-shots">
+<h3><a class="toc-backref" href="#id2">Adding assets and shots</a><a class="headerlink" href="#adding-assets-and-shots" title="Permalink to this headline">¶</a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">assets</span> <span class="o">=</span> <span class="p">[</span>
+<span class="gp">... </span>  <span class="n">api</span><span class="o">.</span><span class="n">create_asset</span><span class="p">(</span><span class="s1">&#39;billy&#39;</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="s1">&#39;Char&#39;</span><span class="p">,</span> <span class="n">project</span><span class="o">=</span><span class="n">projects</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span>
+<span class="gp">... </span>  <span class="n">api</span><span class="o">.</span><span class="n">create_asset</span><span class="p">(</span><span class="s1">&#39;bobby&#39;</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="s1">&#39;Char&#39;</span><span class="p">,</span> <span class="n">project</span><span class="o">=</span><span class="n">projects</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span>
+<span class="gp">... </span>  <span class="n">api</span><span class="o">.</span><span class="n">create_asset</span><span class="p">(</span><span class="s1">&#39;house&#39;</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="s1">&#39;Set&#39;</span><span class="p">,</span> <span class="n">project</span><span class="o">=</span><span class="n">projects</span><span class="p">[</span><span class="mi">0</span><span class="p">])]</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">assets</span>
+<span class="go">[Asset(code=&#39;billy&#39;, id=1), Asset(code=&#39;bobby&#39;, id=2), Asset(code=&#39;house&#39;, id=3)]</span>
+</pre></div>
+</div>
+<p>Each <code class="docutils literal notranslate"><span class="pre">Project</span></code> instance has a list of assets belonging to that
+project - and</p>
+<p>You can access the parent project on each asset through <code class="docutils literal notranslate"><span class="pre">Asset.project</span></code>, and
+get a list of all assets belonging to the project through <code class="docutils literal notranslate"><span class="pre">Project.assets</span></code>.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">assets</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">project</span>
+<span class="go">Project(name=&#39;Feature Film 1&#39;, code=&#39;feature&#39;, id=1)</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">projects</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">assets</span>
+<span class="go">[Asset(code=&#39;billy&#39;, id=1), Asset(code=&#39;bobby&#39;, id=2), Asset(code=&#39;house&#39;, id=3)]</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">projects</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">assets</span>
+<span class="go">[]</span>
+</pre></div>
+</div>
+<p>Finally, let’s create a sequence and a couple of shots. Again, the sequence is
+linked to one project an can have links to multiple shots. Each shot is linked
+to one project and one sequence.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">sequence</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">create_sequence</span><span class="p">(</span><span class="s1">&#39;q001.0&#39;</span><span class="p">,</span> <span class="n">project</span><span class="o">=</span><span class="n">projects</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">sequence</span>
+<span class="go">Sequence(code=&#39;q001.0&#39;, id=1)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">shots</span> <span class="o">=</span> <span class="p">[</span>
+<span class="gp">... </span>    <span class="n">api</span><span class="o">.</span><span class="n">create_shot</span><span class="p">(</span><span class="s1">&#39;q001.0_s001.0&#39;</span><span class="p">,</span> <span class="n">project</span><span class="o">=</span><span class="n">projects</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">sequence</span><span class="o">=</span><span class="n">sequence</span><span class="p">),</span>
+<span class="gp">... </span>    <span class="n">api</span><span class="o">.</span><span class="n">create_shot</span><span class="p">(</span><span class="s1">&#39;q001.0_s002.0&#39;</span><span class="p">,</span> <span class="n">project</span><span class="o">=</span><span class="n">projects</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">sequence</span><span class="o">=</span><span class="n">sequence</span><span class="p">),</span>
+<span class="gp">... </span>    <span class="n">api</span><span class="o">.</span><span class="n">create_shot</span><span class="p">(</span><span class="s1">&#39;q001.0_s003.0&#39;</span><span class="p">,</span> <span class="n">project</span><span class="o">=</span><span class="n">projects</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">sequence</span><span class="o">=</span><span class="n">sequence</span><span class="p">)]</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">shots</span>
+<span class="go">[Shot(code=&#39;q001.0_s001.0&#39;, id=1),</span>
+<span class="go"> Shot(code=&#39;q001.0_s002.0&#39;, id=2),</span>
+<span class="go"> Shot(code=&#39;q001.0_s003.0&#39;, id=3)]</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">sequence</span><span class="o">.</span><span class="n">shots</span>
+<span class="go">[Shot(code=&#39;q001.0_s001.0&#39;, id=1),</span>
+<span class="go"> Shot(code=&#39;q001.0_s002.0&#39;, id=2),</span>
+<span class="go"> Shot(code=&#39;q001.0_s003.0&#39;, id=3)]</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">shots</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">sequence</span>
+<span class="go">Sequence(code=&#39;q001.0&#39;, id=1)</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">projects</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">sequences</span>
+<span class="go">[Sequence(code=&#39;q001.0&#39;, id=1)]</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">projects</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">shots</span>
+<span class="go">[Shot(code=&#39;q001.0_s001.0&#39;, id=1),</span>
+<span class="go"> Shot(code=&#39;q001.0_s002.0&#39;, id=2),</span>
+<span class="go"> Shot(code=&#39;q001.0_s003.0&#39;, id=3)]</span>
+</pre></div>
+</div>
+</div>
+<div class="section" id="complete-example">
+<h3><a class="toc-backref" href="#id3">Complete example</a><a class="headerlink" href="#complete-example" title="Permalink to this headline">¶</a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">_qshot_bootstrap</span>
+<span class="n">_qshot_bootstrap</span><span class="o">.</span><span class="n">setup_test_environment</span><span class="p">()</span>
+
+<span class="kn">import</span> <span class="nn">qshot.api</span> <span class="k">as</span> <span class="nn">api</span>
+<span class="kn">import</span> <span class="nn">qshot.api.api_constants</span> <span class="k">as</span> <span class="nn">c</span>
+<span class="kn">import</span> <span class="nn">qshot.sql.model</span> <span class="k">as</span> <span class="nn">m</span>
+
+<span class="n">project</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">create_project</span><span class="p">(</span><span class="n">name</span> <span class="o">=</span> <span class="s1">&#39;Feature Film 1&#39;</span><span class="p">,</span>
+                             <span class="n">code</span> <span class="o">=</span> <span class="s1">&#39;feature&#39;</span><span class="p">,</span>
+                             <span class="n">project_type</span> <span class="o">=</span> <span class="s1">&#39;Feature Film&#39;</span><span class="p">)</span>
+
+<span class="n">assets</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">code</span><span class="p">,</span> <span class="n">asstype</span> <span class="ow">in</span> <span class="p">((</span><span class="s1">&#39;billy&#39;</span><span class="p">,</span> <span class="s1">&#39;Char&#39;</span><span class="p">),</span> <span class="p">(</span><span class="s1">&#39;bobby&#39;</span><span class="p">,</span> <span class="s1">&#39;Char&#39;</span><span class="p">),</span> <span class="p">(</span><span class="s1">&#39;house&#39;</span><span class="p">,</span> <span class="s1">&#39;set&#39;</span><span class="p">)):</span>
+   <span class="n">assets</span><span class="p">[</span><span class="n">code</span><span class="p">]</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">create_asset</span><span class="p">(</span><span class="n">code</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">asstype</span><span class="p">,</span> <span class="n">project</span><span class="o">=</span><span class="n">project</span><span class="p">)</span>
+
+<span class="n">sequence</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">create_sequence</span><span class="p">(</span><span class="s1">&#39;q001.0&#39;</span><span class="p">,</span> <span class="n">project</span><span class="o">=</span><span class="n">project</span><span class="p">)</span>
+
+<span class="n">shots</span> <span class="o">=</span> <span class="p">[</span>
+ <span class="n">api</span><span class="o">.</span><span class="n">create_shot</span><span class="p">(</span><span class="s1">&#39;q001.0_s001.0&#39;</span><span class="p">,</span> <span class="n">project</span><span class="o">=</span><span class="n">project</span><span class="p">,</span>
+                 <span class="n">sequence</span><span class="o">=</span><span class="n">sequence</span><span class="p">,</span> <span class="n">cut_in</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">cut_out</span><span class="o">=</span><span class="mi">98</span><span class="p">),</span>
+ <span class="n">api</span><span class="o">.</span><span class="n">create_shot</span><span class="p">(</span><span class="s1">&#39;q001.0_s002.0&#39;</span><span class="p">,</span> <span class="n">project</span><span class="o">=</span><span class="n">project</span>
+                 <span class="n">sequence</span><span class="o">=</span><span class="n">sequence</span><span class="p">,</span> <span class="n">cut_in</span><span class="o">=</span><span class="mi">99</span><span class="p">,</span> <span class="n">cut_out</span><span class="o">=</span><span class="mi">157</span><span class="p">),</span>
+ <span class="n">api</span><span class="o">.</span><span class="n">create_shot</span><span class="p">(</span><span class="s1">&#39;q001.0_s003.0&#39;</span><span class="p">,</span> <span class="n">project</span><span class="o">=</span><span class="n">project</span><span class="p">,</span>
+                 <span class="n">sequence</span><span class="o">=</span><span class="n">sequence</span><span class="p">,</span> <span class="n">cut_in</span><span class="o">=</span><span class="mi">158</span><span class="p">,</span> <span class="n">cut_out</span><span class="o">=</span><span class="mi">200</span><span class="p">)]</span>
+
+<span class="n">tasks</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">&#39;design&#39;</span><span class="p">,</span> <span class="s1">&#39;model&#39;</span><span class="p">,</span> <span class="s1">&#39;rig&#39;</span><span class="p">):</span>
+   <span class="n">tasks</span><span class="p">[</span><span class="n">step</span><span class="p">]</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">create_task</span><span class="p">(</span><span class="n">assets</span><span class="p">[</span><span class="s1">&#39;billy&#39;</span><span class="p">],</span> <span class="n">step</span><span class="o">=</span><span class="n">step</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="s1">&#39;wtg&#39;</span><span class="p">)</span>
+
+<span class="n">api</span><span class="o">.</span><span class="n">create_note</span><span class="p">(</span><span class="n">subject</span> <span class="o">=</span> <span class="s1">&#39;A note on the design&#39;</span><span class="p">,</span>
+                <span class="n">content</span> <span class="o">=</span> <span class="s1">&#39;Needs a lot more blue&#39;</span><span class="p">,</span>
+                <span class="n">step</span> <span class="o">=</span> <span class="s1">&#39;design&#39;</span><span class="p">,</span>
+                <span class="n">project</span> <span class="o">=</span> <span class="n">project</span><span class="p">,</span>
+                <span class="n">assets</span> <span class="o">=</span> <span class="n">assets</span><span class="p">[</span><span class="s1">&#39;billy&#39;</span><span class="p">],</span>
+                <span class="n">tasks</span> <span class="o">=</span> <span class="n">tasks</span><span class="p">[</span><span class="s1">&#39;design&#39;</span><span class="p">])</span>
+</pre></div>
+</div>
 </div>
 </div>
 <div class="section" id="searching">
-<h3><a class="toc-backref" href="#id17">Searching</a><a class="headerlink" href="#searching" title="Permalink to this headline">¶</a></h3>
-<p>The design of this hasn’t been settled at all</p>
-<div class="section" id="basic-use">
-<h4><a class="toc-backref" href="#id18">Basic use:</a><a class="headerlink" href="#basic-use" title="Permalink to this headline">¶</a></h4>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">qshot.api.all</span> <span class="k">as</span> <span class="nn">api</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">project</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s1">&#39;Project&#39;</span><span class="p">,</span> <span class="n">code</span><span class="o">=</span><span class="s1">&#39;my_happy_project&#39;</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">project</span>
-<span class="go">&lt;QueryResult&gt;</span>
-<span class="gp">...</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">project</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-<span class="go">{&#39;entity_type&#39;: &#39;Project&#39;, &#39;code&#39;: &#39;my_happy_project&#39;, &#39;id&#39;: 387 ... }</span>
-<span class="gp">...</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="c1"># or maybe...</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">project</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-<span class="go">Entity(&#39;Project&#39;, code=&#39;my_happy_project&#39;, id=387)</span>
-
-<span class="gp">&gt;&gt;&gt; </span><span class="n">project</span><span class="o">.</span><span class="n">records</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-<span class="go">&lt;qshot.sql.model.Project&gt;</span>
-
-<span class="go">sequence = api.find(&#39;Sequence&#39;, project=project, code=&#39;seq1&#39;)</span>
-<span class="go">shots = api.find(&#39;Shot&#39;, sequence=sequence)</span>
+<h2><a class="toc-backref" href="#id4">Searching</a><a class="headerlink" href="#searching" title="Permalink to this headline">¶</a></h2>
+<p>A bunch of examples of searches we can make after running the above <code class="docutils literal notranslate"><span class="pre">Complete</span> <span class="pre">Example</span></code>.</p>
+<p>Use positional arguments for simple <code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">equals</span> <span class="pre">y</span></code> queries. You can pass a list
+of values to search for entities with any of those values.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">api</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s1">&#39;Asset&#39;</span><span class="p">,</span> <span class="n">code</span><span class="o">=</span><span class="s1">&#39;bobby&#39;</span><span class="p">)</span>
+<span class="go">[&#39;&lt;AssetEntity bobby (feature/2)&gt;&#39;]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">api</span><span class="o">.</span><span class="n">find_one</span><span class="p">(</span><span class="s1">&#39;Asset&#39;</span><span class="p">,</span> <span class="n">code</span><span class="o">=</span><span class="s1">&#39;bobby&#39;</span><span class="p">)</span>
+<span class="go">&lt;AssetEntity bobby (feature/2)&gt;</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">api</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s1">&#39;Asset&#39;</span><span class="p">,</span> <span class="n">code</span><span class="o">=</span><span class="p">[</span><span class="s1">&#39;bobby&#39;</span><span class="p">,</span><span class="s1">&#39;billy&#39;</span><span class="p">])</span>
+<span class="go">[&#39;&lt;AssetEntity billy (feature/1)&gt;&#39;, &#39;&lt;AssetEntity bobby (feature/2)&gt;&#39;]</span>
 </pre></div>
 </div>
-</div>
-<div class="section" id="fetching-relatives">
-<h4><a class="toc-backref" href="#id19">Fetching relatives:</a><a class="headerlink" href="#fetching-relatives" title="Permalink to this headline">¶</a></h4>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">shots</span> <span class="o">=</span> <span class="n">project</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;shots&#39;</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">shots</span>
-<span class="go">&lt;QueryResult&gt;</span>
+<p>For more complex queries, Qshot provides a filtering syntax (very similar to Shotgun’s):</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">api</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s1">&#39;Asset&#39;</span><span class="p">,</span> <span class="p">[[</span><span class="s1">&#39;code&#39;</span><span class="p">,</span><span class="s1">&#39;is_not&#39;</span><span class="p">,</span> <span class="s1">&#39;bobby&#39;</span><span class="p">],</span>
+<span class="gp">... </span>                   <span class="p">[</span><span class="s1">&#39;type&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="s1">&#39;Char&#39;</span><span class="p">]])</span>
+<span class="go">[&#39;&lt;AssetEntity billy (feature/1)&gt;&#39;]</span>
 <span class="gp">...</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">shots</span><span class="o">.</span><span class="n">data</span>
-<span class="go">[{&#39;code&#39;: &#39;seq1_shot1&#39;, &#39;entity_type&#39;: &#39;Shot&#39;, &#39;id&#39;: 237 ...},</span>
-<span class="go"> {&#39;code&#39;: &#39;seq1_shot2&#39;, &#39;entity_type&#39;: &#39;Shot&#39;, &#39;id&#39;: 238 ...},</span>
-<span class="go"> {&#39;code&#39;: &#39;seq1_shot3&#39;, &#39;entity_type&#39;: &#39;Shot&#39;, &#39;id&#39;: 239 ...}]</span>
-<span class="gp">...</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="c1"># or maybe...</span>
-<span class="go">EntityList(&#39;Shot&#39;)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">EntityList</span><span class="o">.</span><span class="n">data</span>
-<span class="go">[{&#39;code&#39;: &#39;seq1_shot1&#39;, &#39;entity_type&#39;: &#39;Shot&#39;, &#39;id&#39;: 237 ...},</span>
-<span class="go"> {&#39;code&#39;: &#39;seq1_shot2&#39;, &#39;entity_type&#39;: &#39;Shot&#39;, &#39;id&#39;: 238 ...},</span>
-<span class="go"> {&#39;code&#39;: &#39;seq1_shot3&#39;, &#39;entity_type&#39;: &#39;Shot&#39;, &#39;id&#39;: 239 ...}]</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="c1"># or maybe...</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">EntityList</span><span class="o">.</span><span class="n">data</span>
-<span class="go">[ShotEntity{&#39;seq1_shot1&#39;, 237),</span>
-<span class="go"> ShotEntity{&#39;seq1_shot2&#39;, 238),</span>
-<span class="go"> ShotEntity{&#39;seq1_shot3&#39;, 239)]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">api</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s1">&#39;Asset&#39;</span><span class="p">,</span> <span class="p">[[</span><span class="s1">&#39;code&#39;</span><span class="p">,</span> <span class="s1">&#39;startswith&#39;</span><span class="p">,</span> <span class="s1">&#39;kitchen_&#39;</span><span class="p">]])</span>
+<span class="go">[&#39;&lt;AssetEntity kitchen_fork (feature/6)&gt;&#39;, &#39;&lt;AssetEntity kitchen_knife (feature/5)&gt;&#39;]</span>
 </pre></div>
 </div>
+<p>Finally, condition dicts allow us to build a much more complex query with clauses
+joined by AND or OR:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">api</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s1">&#39;Asset&#39;</span><span class="p">,</span> <span class="p">{</span>
+<span class="gp">... </span>    <span class="s1">&#39;operator&#39;</span><span class="p">:</span> <span class="s1">&#39;any&#39;</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="s1">&#39;conditions&#39;</span><span class="p">:[{</span>
+<span class="gp">... </span>        <span class="s1">&#39;operator&#39;</span><span class="p">:</span> <span class="s1">&#39;all&#39;</span><span class="p">,</span>
+<span class="gp">... </span>        <span class="s1">&#39;conditions&#39;</span><span class="p">:</span> <span class="p">[[</span><span class="s1">&#39;code&#39;</span><span class="p">,</span><span class="s1">&#39;is_not&#39;</span><span class="p">,</span> <span class="s1">&#39;bobby&#39;</span><span class="p">],</span>
+<span class="gp">... </span>                       <span class="p">[</span><span class="s1">&#39;type&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="s1">&#39;Char&#39;</span><span class="p">]]</span>
+<span class="gp">... </span>        <span class="p">},{</span>
+<span class="gp">... </span>        <span class="s1">&#39;operator&#39;</span><span class="p">:</span> <span class="s1">&#39;all&#39;</span><span class="p">,</span>
+<span class="gp">... </span>        <span class="s1">&#39;conditions&#39;</span><span class="p">:</span> <span class="p">[[</span><span class="s1">&#39;code&#39;</span><span class="p">,</span> <span class="s1">&#39;startswith&#39;</span><span class="p">,</span> <span class="s1">&#39;kitchen_&#39;</span><span class="p">]]</span>
+<span class="gp">... </span>        <span class="p">}</span>
+<span class="gp">... </span>    <span class="p">]})</span>
+<span class="gp">...</span>
+<span class="go">[&#39;&lt;AssetEntity billy (feature/1)&gt;&#39;,</span>
+<span class="go"> &#39;&lt;AssetEntity kitchen_fork (feature/6)&gt;&#39;,</span>
+<span class="go"> &#39;&lt;AssetEntity kitchen_knife (feature/5)&gt;&#39;]</span>
+</pre></div>
 </div>
-<div class="section" id="filter-syntax">
-<h4><a class="toc-backref" href="#id20">Filter syntax</a><a class="headerlink" href="#filter-syntax" title="Permalink to this headline">¶</a></h4>
-<p>Qshot’s api uses a query language that allows us to express very advaned queries. This is used by Qshot’s guis, and can also be used by web apis</p>
-</div>
-<div class="section" id="basic-filters">
-<h4><a class="toc-backref" href="#id21">Basic filters:</a><a class="headerlink" href="#basic-filters" title="Permalink to this headline">¶</a></h4>
+<p>Now, let’s look at filtering more in detail…</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">api</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s1">&#39;Shot&#39;</span><span class="p">,</span> <span class="p">[[</span><span class="s1">&#39;length&#39;</span><span class="p">,</span> <span class="s1">&#39;larger_than&#39;</span><span class="p">,</span> <span class="mi">100</span><span class="p">],</span>
                   <span class="p">[</span><span class="n">length</span><span class="s1">&#39;, &#39;</span><span class="n">smaller_than</span><span class="s1">&#39;, 100],</span>
                   <span class="p">[</span><span class="s1">&#39;sequence&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="p">[</span><span class="s1">&#39;seq4&#39;</span><span class="p">,</span> <span class="s1">&#39;seq5&#39;</span><span class="p">],</span>
                   <span class="p">[</span><span class="s1">&#39;project&#39;</span><span class="p">:</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="s1">&#39;my_happy_project&#39;</span><span class="p">]])</span>
 </pre></div>
 </div>
-</div>
-<div class="section" id="advanced-conditions">
-<h4><a class="toc-backref" href="#id22">Advanced conditions</a><a class="headerlink" href="#advanced-conditions" title="Permalink to this headline">¶</a></h4>
-<p>Just to show off, here’s an example of an advanced condition filter. These can be quite difficult to write by hand, but provide a lot of control over queries. They are generated automatically when filtering in Qshot</p>
-<p>Find all shots that…</p>
-<ul>
-<li><p class="first">Belong to solan2</p>
-</li>
-<li><p class="first">Are in sequence q002.0</p>
-</li>
-<li><p class="first">Do NOT have Ludvig in them</p>
-</li>
-<li><p class="first">Use the Reodor House ext set</p>
-</li>
-<li><p class="first">Shoot task is approved</p>
-</li>
-<li><p class="first">Comp task is NOT Approved, Omit, Wishlist or Final</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">&#39;conditions&#39;</span><span class="p">:</span>
- <span class="p">[{</span><span class="s1">&#39;operator&#39;</span><span class="p">:</span> <span class="s1">&#39;and&#39;</span><span class="p">,</span>
-   <span class="s1">&#39;conditions&#39;</span><span class="p">:</span> <span class="p">[[</span><span class="s1">&#39;sm_puppet&#39;</span><span class="p">,</span> <span class="s1">&#39;not_contains&#39;</span><span class="p">,</span> <span class="sa">u</span><span class="s1">&#39;Solan&#39;</span><span class="p">],</span>
-                  <span class="p">[</span><span class="s1">&#39;location&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="sa">u</span><span class="s1">&#39;Reodor House ext.&#39;</span><span class="p">],</span>
-                  <span class="p">[</span><span class="s1">&#39;sequence_id&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="mi">2347</span><span class="p">],</span>
-                  <span class="p">[</span><span class="s1">&#39;project_id&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="mi">408</span><span class="p">]],</span>
-   <span class="p">},</span>
-  <span class="p">{</span><span class="s1">&#39;path&#39;</span><span class="p">:</span> <span class="s1">&#39;Shot.tasks&#39;</span><span class="p">,</span>
+<p>Blablabla</p>
+<p>Conditions can be a bit difficult to write by hand, but provide a lot of control
+over queries. They are generated automatically when filtering in Qshot.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># A complex condition which will find all shots that...</span>
+<span class="c1">#  * Belong to the project solan3</span>
+<span class="c1">#  * Are in sequence q002.0</span>
+<span class="c1">#  * Do NOT have Ludvig in them{</span>
+<span class="c1">#  * Use the Reodor House ext set  &#39;operator&#39;: &#39;all&#39;,</span>
+<span class="c1">#  * Shoot task is approved  &#39;conditions&#39;: [</span>
+<span class="c1">#  * Comp task is NOT Approved, Omit, Wishlist or Final</span>
+
+<span class="p">{</span>
    <span class="s1">&#39;operator&#39;</span><span class="p">:</span> <span class="s1">&#39;and&#39;</span><span class="p">,</span>
-   <span class="s1">&#39;conditions&#39;</span><span class="p">:</span> <span class="p">[{</span><span class="s1">&#39;conditions&#39;</span><span class="p">:</span> <span class="p">[[</span><span class="s1">&#39;status&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="p">[</span><span class="s1">&#39;apr&#39;</span><span class="p">,</span> <span class="s1">&#39;fin&#39;</span><span class="p">]],</span>
-                                  <span class="p">[</span><span class="s1">&#39;step&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="s1">&#39;shoot&#39;</span><span class="p">],</span>
-                                  <span class="p">[</span><span class="s1">&#39;project_id&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="mi">408</span><span class="p">],</span>
-                                  <span class="p">[</span><span class="s1">&#39;link_type&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="s1">&#39;Shot&#39;</span><span class="p">]],</span>
-                   <span class="s1">&#39;operator&#39;</span><span class="p">:</span> <span class="s1">&#39;and&#39;</span><span class="p">},</span>
-                  <span class="p">{</span><span class="s1">&#39;conditions&#39;</span><span class="p">:</span> <span class="p">[[</span><span class="s1">&#39;status&#39;</span><span class="p">,</span> <span class="s1">&#39;is_not&#39;</span><span class="p">,</span> <span class="p">[</span><span class="s1">&#39;apr&#39;</span><span class="p">,</span> <span class="s1">&#39;wish&#39;</span><span class="p">,</span> <span class="s1">&#39;fin&#39;</span><span class="p">,</span> <span class="s1">&#39;omt&#39;</span><span class="p">]],</span>
-                                  <span class="p">[</span><span class="s1">&#39;step&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="s1">&#39;comp&#39;</span><span class="p">],</span>
-                                  <span class="p">[</span><span class="s1">&#39;project_id&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="mi">408</span><span class="p">],</span>
-                                  <span class="p">[</span><span class="s1">&#39;link_type&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="s1">&#39;Shot&#39;</span><span class="p">]],</span>
-                   <span class="s1">&#39;operator&#39;</span><span class="p">:</span> <span class="s1">&#39;and&#39;</span><span class="p">}]}</span>
-  <span class="p">],</span>
- <span class="s1">&#39;operator&#39;</span><span class="p">:</span> <span class="s1">&#39;all&#39;</span><span class="p">}</span>
+   <span class="s1">&#39;conditions&#39;</span><span class="p">:</span> <span class="p">[</span>
+      <span class="p">{</span>
+          <span class="s1">&#39;operator&#39;</span><span class="p">:</span> <span class="s1">&#39;and&#39;</span><span class="p">,</span>
+          <span class="s1">&#39;conditions&#39;</span><span class="p">:</span> <span class="p">[</span>
+             <span class="p">[</span><span class="s1">&#39;sm_puppet&#39;</span><span class="p">,</span> <span class="s1">&#39;not_contains&#39;</span><span class="p">,</span> <span class="sa">u</span><span class="s1">&#39;Solan&#39;</span><span class="p">],</span>
+             <span class="p">[</span><span class="s1">&#39;location&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="sa">u</span><span class="s1">&#39;Reodor House ext.&#39;</span><span class="p">],</span>
+             <span class="p">[</span><span class="s1">&#39;sequence_id&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="mi">2347</span><span class="p">],</span>
+             <span class="p">[</span><span class="s1">&#39;project_id&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="mi">408</span><span class="p">]</span>
+             <span class="p">],</span>
+          <span class="p">},</span>
+       <span class="p">{</span>
+           <span class="s1">&#39;path&#39;</span><span class="p">:</span> <span class="s1">&#39;Shot.tasks&#39;</span><span class="p">,</span>
+           <span class="s1">&#39;operator&#39;</span><span class="p">:</span> <span class="s1">&#39;and&#39;</span><span class="p">,</span>
+           <span class="s1">&#39;conditions&#39;</span><span class="p">:</span> <span class="p">[</span>
+               <span class="p">{</span>
+                   <span class="s1">&#39;operator&#39;</span><span class="p">:</span> <span class="s1">&#39;and&#39;</span><span class="p">,</span>
+                   <span class="s1">&#39;conditions&#39;</span><span class="p">:</span> <span class="p">[</span>
+                       <span class="p">[</span><span class="s1">&#39;status&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="p">[</span><span class="s1">&#39;apr&#39;</span><span class="p">,</span> <span class="s1">&#39;fin&#39;</span><span class="p">]],</span>
+                       <span class="p">[</span><span class="s1">&#39;step&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="s1">&#39;shoot&#39;</span><span class="p">],</span>
+                       <span class="p">[</span><span class="s1">&#39;project_id&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="mi">408</span><span class="p">],</span>
+                       <span class="p">[</span><span class="s1">&#39;link_type&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="s1">&#39;Shot&#39;</span><span class="p">]</span>
+                   <span class="p">]</span>
+                <span class="p">},</span>
+               <span class="p">{</span>
+                   <span class="s1">&#39;operator&#39;</span><span class="p">:</span> <span class="s1">&#39;and&#39;</span><span class="p">,</span>
+                   <span class="s1">&#39;conditions&#39;</span><span class="p">:</span> <span class="p">[</span>
+                       <span class="p">[</span><span class="s1">&#39;status&#39;</span><span class="p">,</span> <span class="s1">&#39;is_not&#39;</span><span class="p">,</span> <span class="p">[</span><span class="s1">&#39;apr&#39;</span><span class="p">,</span> <span class="s1">&#39;wish&#39;</span><span class="p">,</span> <span class="s1">&#39;fin&#39;</span><span class="p">,</span> <span class="s1">&#39;omt&#39;</span><span class="p">]],</span>
+                       <span class="p">[</span><span class="s1">&#39;step&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="s1">&#39;comp&#39;</span><span class="p">],</span>
+                       <span class="p">[</span><span class="s1">&#39;project_id&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="mi">408</span><span class="p">],</span>
+                       <span class="p">[</span><span class="s1">&#39;link_type&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="s1">&#39;Shot&#39;</span><span class="p">]</span>
+                   <span class="p">]</span>
+               <span class="p">}</span>
+           <span class="p">]</span>
+       <span class="p">}</span>
+   <span class="p">]</span>
+<span class="p">}</span>
 </pre></div>
-</div>
-</li>
-</ul>
-</div>
-</div>
-</div>
-<div class="section" id="id1">
-<h2><a class="toc-backref" href="#id23">Creating records</a><a class="headerlink" href="#id1" title="Permalink to this headline">¶</a></h2>
-<p>This is more or less how it’s done</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">qshot.api.all</span> <span class="k">as</span> <span class="nn">api</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">project</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="s1">&#39;Project&#39;</span><span class="p">,</span> <span class="s1">&#39;my_happy_project&#39;</span><span class="p">)</span>
-<span class="go">project</span>
-<span class="go">&lt;Entity(&#39;Project&#39;, &#39;my_happy_project&#39;, id=1)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="c1"># or</span>
-<span class="go">project</span>
-<span class="go">qshot.sql.model.Project(,,)</span>
-<span class="go">project.update(type=&#39;commercial&#39;, technique=&#39;3d&#39;)</span>
-<span class="go">project.data</span>
-
-
-<span class="go">api.create(&#39;Sequence&#39;, &#39;seq1&#39;, project=project)</span>
-<span class="go">Entity(&#39;Sequence&#39;, 382, &#39;seq1&#39;)</span>
-
-<span class="go">shots = api.create(&#39;Shot&#39;, &#39;seq1_shot1&#39;, , sequence=sequence)</span>
-<span class="go"># or</span>
-<span class="go">shots = api.create_many(&#39;Shot&#39;, [{&#39;code: &#39;seq1_shot1&#39;, &#39;title&#39;: &#39;length&#39;: 291, sequence=sequence},</span>
-<span class="go">                                 {&#39;code: &#39;seq1_shot1&#39;, &#39;title&#39;: &#39;length&#39;: 291},sequence=sequence}]))</span>
-</pre></div>
-</div>
-</div>
-<div class="section" id="id2">
-<h2><a class="toc-backref" href="#id24">Searching</a><a class="headerlink" href="#id2" title="Permalink to this headline">¶</a></h2>
-<p>The design of this hasn’t been settled at all</p>
-<div class="section" id="id3">
-<h3><a class="toc-backref" href="#id25">Basic use:</a><a class="headerlink" href="#id3" title="Permalink to this headline">¶</a></h3>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">qshot.api.all</span> <span class="k">as</span> <span class="nn">api</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">project</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s1">&#39;Project&#39;</span><span class="p">,</span> <span class="n">code</span><span class="o">=</span><span class="s1">&#39;my_happy_project&#39;</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">project</span>
-<span class="go">&lt;QueryResult&gt;</span>
-<span class="gp">...</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">project</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-<span class="go">{&#39;entity_type&#39;: &#39;Project&#39;, &#39;code&#39;: &#39;my_happy_project&#39;, &#39;id&#39;: 387 ... }</span>
-<span class="gp">...</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">project</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-<span class="go">Entity(&#39;Project&#39;, &#39;my_happy_project&#39;, 387)</span>
-
-<span class="gp">&gt;&gt;&gt; </span><span class="n">project</span><span class="o">.</span><span class="n">entities</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-<span class="go">Entity(&#39;Project&#39;, &#39;my_happy_project&#39;, 387)</span>
-
-<span class="gp">&gt;&gt;&gt; </span><span class="n">project</span><span class="o">.</span><span class="n">records</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-<span class="go">&lt;qshot.sql.model.Project&gt;</span>
-
-<span class="go">sequence = api.find(&#39;Sequence&#39;, project=project, code=&#39;seq1&#39;)</span>
-<span class="go">shots = api.find(&#39;Shot&#39;, sequence=sequence)</span>
-</pre></div>
-</div>
-</div>
-<div class="section" id="id4">
-<h3><a class="toc-backref" href="#id26">Fetching relatives:</a><a class="headerlink" href="#id4" title="Permalink to this headline">¶</a></h3>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">shots</span> <span class="o">=</span> <span class="n">project</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;shots&#39;</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">shots</span>
-<span class="go">&lt;QueryResult&gt;</span>
-<span class="gp">...</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">shots</span><span class="o">.</span><span class="n">data</span> <span class="c1"># (dicts with raw data from database)</span>
-<span class="go">[{&#39;code&#39;: &#39;seq1_shot1&#39;, &#39;entity_type&#39;: &#39;Shot&#39;, &#39;id&#39;: 237 ...},</span>
-<span class="go"> {&#39;code&#39;: &#39;seq1_shot2&#39;, &#39;entity_type&#39;: &#39;Shot&#39;, &#39;id&#39;: 238 ...},</span>
-<span class="go"> {&#39;code&#39;: &#39;seq1_shot3&#39;, &#39;entity_type&#39;: &#39;Shot&#39;, &#39;id&#39;: 239 ...}]</span>
-<span class="gp">...</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">shots</span><span class="o">.</span><span class="n">entities</span>
-<span class="go">[ShotEntity{&#39;seq1_shot1&#39;, 237),</span>
-<span class="go"> ShotEntity{&#39;seq1_shot2&#39;, 238),</span>
-<span class="go"> ShotEntity{&#39;seq1_shot3&#39;, 239)]</span>
-<span class="gp">...</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">shots</span><span class="o">.</span><span class="n">records</span> <span class="c1"># (SqlAlchemy objects)</span>
-<span class="go">[Shot(code=&#39;seq1_shot1&#39;, id=237),</span>
-<span class="go"> Shot(code=&#39;seq1_shot2&#39;, id=238),</span>
-<span class="go"> Shot{code=&#39;seq1_shot3&#39;, id=239)]</span>
-</pre></div>
-</div>
-</div>
-<div class="section" id="updating-records">
-<h3><a class="toc-backref" href="#id27">Updating records</a><a class="headerlink" href="#updating-records" title="Permalink to this headline">¶</a></h3>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">api</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">project</span><span class="p">,</span>
-           <span class="n">status</span> <span class="o">=</span> <span class="s1">&#39;active&#39;</span>
-           <span class="n">technique</span> <span class="o">=</span> <span class="s1">&#39;stopmotion&#39;</span><span class="p">)</span>
-
-<span class="n">api</span><span class="o">.</span><span class="n">batch_update</span><span class="p">(</span><span class="n">shotlist</span><span class="p">,</span>
-                 <span class="n">status</span> <span class="o">=</span> <span class="s1">&#39;rejected&#39;</span><span class="p">,</span>
-                 <span class="n">overwrite</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span>
-</pre></div>
-</div>
-</div>
-</div>
-<div class="section" id="id5">
-<h2><a class="toc-backref" href="#id28">Filter syntax</a><a class="headerlink" href="#id5" title="Permalink to this headline">¶</a></h2>
-<p>Qshot’s api uses a query language that allows us to express very advanced queries. This is used by Qshot’s guis, and can also be used by web apis</p>
-<div class="section" id="id6">
-<h3><a class="toc-backref" href="#id29">Basic filters:</a><a class="headerlink" href="#id6" title="Permalink to this headline">¶</a></h3>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">api</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s1">&#39;Shot&#39;</span><span class="p">,</span> <span class="p">[[</span><span class="s1">&#39;length&#39;</span><span class="p">,</span> <span class="s1">&#39;larger_than&#39;</span><span class="p">,</span> <span class="mi">100</span><span class="p">],</span>
-                  <span class="p">[</span><span class="n">length</span><span class="s1">&#39;, &#39;</span><span class="n">smaller_than</span><span class="s1">&#39;, 100],</span>
-                  <span class="p">[</span><span class="s1">&#39;sequence&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="p">[</span><span class="s1">&#39;seq4&#39;</span><span class="p">,</span> <span class="s1">&#39;seq5&#39;</span><span class="p">],</span>
-                  <span class="p">[</span><span class="s1">&#39;project&#39;</span><span class="p">:</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="s1">&#39;my_happy_project&#39;</span><span class="p">]])</span>
-</pre></div>
-</div>
-</div>
-<div class="section" id="id7">
-<h3><a class="toc-backref" href="#id30">Advanced conditions</a><a class="headerlink" href="#id7" title="Permalink to this headline">¶</a></h3>
-<p>Just to show off, here’s an example of an advanced condition filter. These can be quite difficult to write by hand, but provide a lot of control over queries. They are generated automatically when filtering in Qshot</p>
-<p>Find all shots that…</p>
-<blockquote>
-<div><ul>
-<li><p class="first">Belong to solan2</p>
-</li>
-<li><p class="first">Are in sequence q002.0</p>
-</li>
-<li><p class="first">Do NOT have Ludvig in them</p>
-</li>
-<li><p class="first">Use the Reodor House ext set</p>
-</li>
-<li><p class="first">Shoot task is approved</p>
-</li>
-<li><p class="first">Comp task is NOT Approved, Omit, Wishlist or Final</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">&#39;conditions&#39;</span><span class="p">:</span>
- <span class="p">[{</span><span class="s1">&#39;operator&#39;</span><span class="p">:</span> <span class="s1">&#39;and&#39;</span><span class="p">,</span>
-   <span class="s1">&#39;conditions&#39;</span><span class="p">:</span> <span class="p">[[</span><span class="s1">&#39;sm_puppet&#39;</span><span class="p">,</span> <span class="s1">&#39;not_contains&#39;</span><span class="p">,</span> <span class="sa">u</span><span class="s1">&#39;Solan&#39;</span><span class="p">],</span>
-                  <span class="p">[</span><span class="s1">&#39;location&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="sa">u</span><span class="s1">&#39;Reodor House ext.&#39;</span><span class="p">],</span>
-                  <span class="p">[</span><span class="s1">&#39;sequence_id&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="mi">2347</span><span class="p">],</span>
-                  <span class="p">[</span><span class="s1">&#39;project_id&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="mi">408</span><span class="p">]],</span>
-   <span class="p">},</span>
-  <span class="p">{</span><span class="s1">&#39;path&#39;</span><span class="p">:</span> <span class="s1">&#39;Shot.tasks&#39;</span><span class="p">,</span>
-   <span class="s1">&#39;operator&#39;</span><span class="p">:</span> <span class="s1">&#39;and&#39;</span><span class="p">,</span>
-   <span class="s1">&#39;conditions&#39;</span><span class="p">:</span> <span class="p">[{</span><span class="s1">&#39;conditions&#39;</span><span class="p">:</span> <span class="p">[[</span><span class="s1">&#39;status&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="p">[</span><span class="s1">&#39;apr&#39;</span><span class="p">,</span> <span class="s1">&#39;fin&#39;</span><span class="p">]],</span>
-                                  <span class="p">[</span><span class="s1">&#39;step&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="s1">&#39;shoot&#39;</span><span class="p">],</span>
-                                  <span class="p">[</span><span class="s1">&#39;project_id&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="mi">408</span><span class="p">],</span>
-                                  <span class="p">[</span><span class="s1">&#39;link_type&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="s1">&#39;Shot&#39;</span><span class="p">]],</span>
-                   <span class="s1">&#39;operator&#39;</span><span class="p">:</span> <span class="s1">&#39;and&#39;</span><span class="p">},</span>
-                  <span class="p">{</span><span class="s1">&#39;conditions&#39;</span><span class="p">:</span> <span class="p">[[</span><span class="s1">&#39;status&#39;</span><span class="p">,</span> <span class="s1">&#39;is_not&#39;</span><span class="p">,</span> <span class="p">[</span><span class="s1">&#39;apr&#39;</span><span class="p">,</span> <span class="s1">&#39;wish&#39;</span><span class="p">,</span> <span class="s1">&#39;fin&#39;</span><span class="p">,</span> <span class="s1">&#39;omt&#39;</span><span class="p">]],</span>
-                                  <span class="p">[</span><span class="s1">&#39;step&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="s1">&#39;comp&#39;</span><span class="p">],</span>
-                                  <span class="p">[</span><span class="s1">&#39;project_id&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="mi">408</span><span class="p">],</span>
-                                  <span class="p">[</span><span class="s1">&#39;link_type&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="s1">&#39;Shot&#39;</span><span class="p">]],</span>
-                   <span class="s1">&#39;operator&#39;</span><span class="p">:</span> <span class="s1">&#39;and&#39;</span><span class="p">}]}</span>
-  <span class="p">],</span>
- <span class="s1">&#39;operator&#39;</span><span class="p">:</span> <span class="s1">&#39;all&#39;</span><span class="p">}</span>
-</pre></div>
-</div>
-</li>
-</ul>
-</div></blockquote>
-</div>
-</div>
-<div class="section" id="more-about-the-api">
-<h2><a class="toc-backref" href="#id31">More about the Api</a><a class="headerlink" href="#more-about-the-api" title="Permalink to this headline">¶</a></h2>
-<div class="section" id="id8">
-<h3><a class="toc-backref" href="#id32">Creating records</a><a class="headerlink" href="#id8" title="Permalink to this headline">¶</a></h3>
-<p>This is more or less how it’s done</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">qshot.api.all</span> <span class="k">as</span> <span class="nn">api</span>
-<span class="n">project</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="s1">&#39;Project&#39;</span><span class="p">,</span> <span class="s1">&#39;my_happy_project&#39;</span><span class="p">)</span>
-<span class="n">project</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="nb">type</span><span class="o">=</span><span class="s1">&#39;commercial&#39;</span><span class="p">,</span> <span class="n">technique</span><span class="o">=</span><span class="s1">&#39;3d&#39;</span><span class="p">)</span>
-
-<span class="n">sequence</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="s1">&#39;Sequence&#39;</span><span class="p">,</span> <span class="s1">&#39;seq1&#39;</span><span class="p">,</span> <span class="n">project</span><span class="o">=</span><span class="n">project</span><span class="p">)</span>
-
-<span class="n">shots</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="s1">&#39;Shot&#39;</span><span class="p">,</span> <span class="s1">&#39;seq1_shot1&#39;</span><span class="p">,</span> <span class="p">,</span> <span class="n">sequence</span><span class="o">=</span><span class="n">sequence</span><span class="p">)</span>
-<span class="c1"># or</span>
-<span class="n">shots</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">create_many</span><span class="p">(</span><span class="s1">&#39;Shot&#39;</span><span class="p">,</span> <span class="p">[{</span><span class="s1">&#39;code: &#39;</span><span class="n">seq1_shot1</span><span class="s1">&#39;, &#39;</span><span class="n">title</span><span class="s1">&#39;: &#39;</span><span class="n">length</span><span class="s1">&#39;: 291, sequence=sequence},</span>
-                                 <span class="p">{</span><span class="s1">&#39;code: &#39;</span><span class="n">seq1_shot1</span><span class="s1">&#39;, &#39;</span><span class="n">title</span><span class="s1">&#39;: &#39;</span><span class="n">length</span><span class="s1">&#39;: 291},sequence=sequence}]))</span>
-</pre></div>
-</div>
-</div>
-<div class="section" id="id9">
-<h3><a class="toc-backref" href="#id33">Searching</a><a class="headerlink" href="#id9" title="Permalink to this headline">¶</a></h3>
-<p>The design of this hasn’t been settled at all</p>
-<div class="section" id="id10">
-<h4><a class="toc-backref" href="#id34">Basic use:</a><a class="headerlink" href="#id10" title="Permalink to this headline">¶</a></h4>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">qshot.api.all</span> <span class="k">as</span> <span class="nn">api</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">project</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s1">&#39;Project&#39;</span><span class="p">,</span> <span class="n">code</span><span class="o">=</span><span class="s1">&#39;my_happy_project&#39;</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">project</span>
-<span class="go">&lt;QueryResult&gt;</span>
-<span class="gp">...</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">project</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-<span class="go">{&#39;entity_type&#39;: &#39;Project&#39;, &#39;code&#39;: &#39;my_happy_project&#39;, &#39;id&#39;: 387 ... }</span>
-<span class="gp">...</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="c1"># or maybe...</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">project</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-<span class="go">Entity(&#39;Project&#39;, code=&#39;my_happy_project&#39;, id=387)</span>
-
-<span class="gp">&gt;&gt;&gt; </span><span class="n">project</span><span class="o">.</span><span class="n">records</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-<span class="go">&lt;qshot.sql.model.Project&gt;</span>
-
-<span class="go">sequence = api.find(&#39;Sequence&#39;, project=project, code=&#39;seq1&#39;)</span>
-<span class="go">shots = api.find(&#39;Shot&#39;, sequence=sequence)</span>
-</pre></div>
-</div>
-</div>
-<div class="section" id="id11">
-<h4><a class="toc-backref" href="#id35">Fetching relatives:</a><a class="headerlink" href="#id11" title="Permalink to this headline">¶</a></h4>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">shots</span> <span class="o">=</span> <span class="n">project</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;shots&#39;</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">shots</span>
-<span class="go">&lt;QueryResult&gt;</span>
-<span class="gp">...</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">shots</span><span class="o">.</span><span class="n">data</span>
-<span class="go">[{&#39;code&#39;: &#39;seq1_shot1&#39;, &#39;entity_type&#39;: &#39;Shot&#39;, &#39;id&#39;: 237 ...},</span>
-<span class="go"> {&#39;code&#39;: &#39;seq1_shot2&#39;, &#39;entity_type&#39;: &#39;Shot&#39;, &#39;id&#39;: 238 ...},</span>
-<span class="go"> {&#39;code&#39;: &#39;seq1_shot3&#39;, &#39;entity_type&#39;: &#39;Shot&#39;, &#39;id&#39;: 239 ...}]</span>
-<span class="gp">...</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="c1"># or maybe...</span>
-<span class="go">EntityList(&#39;Shot&#39;)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">EntityList</span><span class="o">.</span><span class="n">data</span>
-<span class="go">[{&#39;code&#39;: &#39;seq1_shot1&#39;, &#39;entity_type&#39;: &#39;Shot&#39;, &#39;id&#39;: 237 ...},</span>
-<span class="go"> {&#39;code&#39;: &#39;seq1_shot2&#39;, &#39;entity_type&#39;: &#39;Shot&#39;, &#39;id&#39;: 238 ...},</span>
-<span class="go"> {&#39;code&#39;: &#39;seq1_shot3&#39;, &#39;entity_type&#39;: &#39;Shot&#39;, &#39;id&#39;: 239 ...}]</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="c1"># or maybe...</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">EntityList</span><span class="o">.</span><span class="n">data</span>
-<span class="go">[ShotEntity{&#39;seq1_shot1&#39;, 237),</span>
-<span class="go"> ShotEntity{&#39;seq1_shot2&#39;, 238),</span>
-<span class="go"> ShotEntity{&#39;seq1_shot3&#39;, 239)]</span>
-</pre></div>
-</div>
-</div>
-<div class="section" id="id12">
-<h4><a class="toc-backref" href="#id36">Filter syntax</a><a class="headerlink" href="#id12" title="Permalink to this headline">¶</a></h4>
-<p>Qshot’s api uses a query language that allows us to express very advaned queries. This is used by Qshot’s guis, and can also be used by web apis</p>
-</div>
-<div class="section" id="id13">
-<h4><a class="toc-backref" href="#id37">Basic filters:</a><a class="headerlink" href="#id13" title="Permalink to this headline">¶</a></h4>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">api</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s1">&#39;Shot&#39;</span><span class="p">,</span> <span class="p">[[</span><span class="s1">&#39;length&#39;</span><span class="p">,</span> <span class="s1">&#39;larger_than&#39;</span><span class="p">,</span> <span class="mi">100</span><span class="p">],</span>
-                  <span class="p">[</span><span class="n">length</span><span class="s1">&#39;, &#39;</span><span class="n">smaller_than</span><span class="s1">&#39;, 100],</span>
-                  <span class="p">[</span><span class="s1">&#39;sequence&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="p">[</span><span class="s1">&#39;seq4&#39;</span><span class="p">,</span> <span class="s1">&#39;seq5&#39;</span><span class="p">],</span>
-                  <span class="p">[</span><span class="s1">&#39;project&#39;</span><span class="p">:</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="s1">&#39;my_happy_project&#39;</span><span class="p">]])</span>
-</pre></div>
-</div>
-</div>
-<div class="section" id="id14">
-<h4><a class="toc-backref" href="#id38">Advanced conditions</a><a class="headerlink" href="#id14" title="Permalink to this headline">¶</a></h4>
-<p>Just to show off, here’s an example of an advanced condition filter. These can be quite difficult to write by hand, but provide a lot of control over queries. They are generated automatically when filtering in Qshot</p>
-<p>Find all shots that…</p>
-<ul>
-<li><p class="first">Belong to solan2</p>
-</li>
-<li><p class="first">Are in sequence q002.0</p>
-</li>
-<li><p class="first">Do NOT have Ludvig in them</p>
-</li>
-<li><p class="first">Use the Reodor House ext set</p>
-</li>
-<li><p class="first">Shoot task is approved</p>
-</li>
-<li><p class="first">Comp task is NOT Approved, Omit, Wishlist or Final</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">&#39;conditions&#39;</span><span class="p">:</span>
- <span class="p">[{</span><span class="s1">&#39;operator&#39;</span><span class="p">:</span> <span class="s1">&#39;and&#39;</span><span class="p">,</span>
-   <span class="s1">&#39;conditions&#39;</span><span class="p">:</span> <span class="p">[[</span><span class="s1">&#39;sm_puppet&#39;</span><span class="p">,</span> <span class="s1">&#39;not_contains&#39;</span><span class="p">,</span> <span class="sa">u</span><span class="s1">&#39;Solan&#39;</span><span class="p">],</span>
-                  <span class="p">[</span><span class="s1">&#39;location&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="sa">u</span><span class="s1">&#39;Reodor House ext.&#39;</span><span class="p">],</span>
-                  <span class="p">[</span><span class="s1">&#39;sequence_id&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="mi">2347</span><span class="p">],</span>
-                  <span class="p">[</span><span class="s1">&#39;project_id&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="mi">408</span><span class="p">]],</span>
-   <span class="p">},</span>
-  <span class="p">{</span><span class="s1">&#39;path&#39;</span><span class="p">:</span> <span class="s1">&#39;Shot.tasks&#39;</span><span class="p">,</span>
-   <span class="s1">&#39;operator&#39;</span><span class="p">:</span> <span class="s1">&#39;and&#39;</span><span class="p">,</span>
-   <span class="s1">&#39;conditions&#39;</span><span class="p">:</span> <span class="p">[{</span><span class="s1">&#39;conditions&#39;</span><span class="p">:</span> <span class="p">[[</span><span class="s1">&#39;status&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="p">[</span><span class="s1">&#39;apr&#39;</span><span class="p">,</span> <span class="s1">&#39;fin&#39;</span><span class="p">]],</span>
-                                  <span class="p">[</span><span class="s1">&#39;step&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="s1">&#39;shoot&#39;</span><span class="p">],</span>
-                                  <span class="p">[</span><span class="s1">&#39;project_id&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="mi">408</span><span class="p">],</span>
-                                  <span class="p">[</span><span class="s1">&#39;link_type&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="s1">&#39;Shot&#39;</span><span class="p">]],</span>
-                   <span class="s1">&#39;operator&#39;</span><span class="p">:</span> <span class="s1">&#39;and&#39;</span><span class="p">},</span>
-                  <span class="p">{</span><span class="s1">&#39;conditions&#39;</span><span class="p">:</span> <span class="p">[[</span><span class="s1">&#39;status&#39;</span><span class="p">,</span> <span class="s1">&#39;is_not&#39;</span><span class="p">,</span> <span class="p">[</span><span class="s1">&#39;apr&#39;</span><span class="p">,</span> <span class="s1">&#39;wish&#39;</span><span class="p">,</span> <span class="s1">&#39;fin&#39;</span><span class="p">,</span> <span class="s1">&#39;omt&#39;</span><span class="p">]],</span>
-                                  <span class="p">[</span><span class="s1">&#39;step&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="s1">&#39;comp&#39;</span><span class="p">],</span>
-                                  <span class="p">[</span><span class="s1">&#39;project_id&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="mi">408</span><span class="p">],</span>
-                                  <span class="p">[</span><span class="s1">&#39;link_type&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="s1">&#39;Shot&#39;</span><span class="p">]],</span>
-                   <span class="s1">&#39;operator&#39;</span><span class="p">:</span> <span class="s1">&#39;and&#39;</span><span class="p">}]}</span>
-  <span class="p">],</span>
- <span class="s1">&#39;operator&#39;</span><span class="p">:</span> <span class="s1">&#39;all&#39;</span><span class="p">}</span>
-</pre></div>
-</div>
-</li>
-</ul>
-</div>
 </div>
 </div>
 </div>
@@ -699,7 +471,7 @@
   
     <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
       
-        <a href="cookbook.html" class="btn btn-neutral float-right" title="Cookbook" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right"></span></a>
+        <a href="api_custom_columns.html" class="btn btn-neutral float-right" title="Custom Columns" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right"></span></a>
       
       
         <a href="../toc_api.html" class="btn btn-neutral" title="Api" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left"></span> Previous</a>
@@ -733,7 +505,7 @@
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../',
-            VERSION:'3.0-beta31c',
+            VERSION:'3.0-beta40',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true,

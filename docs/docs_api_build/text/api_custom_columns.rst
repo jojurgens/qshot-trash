@@ -1,39 +1,20 @@
 Custom Columns
 **************************
 
+.. Warning::
+ Read the page on :ref:`my-reference-label`, or you may DESTROY Qshot.
+
 .. contents::
-    :local:
-
-
-Testing Setup
-=========================
-
-Set up a testing environment that uses an Sqlite database, rather than
-the standard Qshot database. This is so we can create database records
-and do whatever we like without messing up the real database
-Note that this must be done *before* importing any qshot scripts. ::
-
-  >>> import os
-  ... os.environ['QSHOT_SQLITE'] = 'True'
-  ... os.environ['RUNNING_UNITTEST'] = 'True'
-  ...
-  ... import _qshot_bootstrap
-  ... _qshot_bootstrap.create_unittest_user()
-
-The rest of the code is the same whether we're running with a test
-database or the real thing. ::
-
-  >>> import qshot.api as api
-  ... import qshot.sql.model as m
-  ... import qshot.api.properties as col
-  sqlite session: 0x0000000004D85898
-
+ :local:
 
 Creating Schema
 ----------------------------------------
 
 Create a few entities for testing: ::
-
+   >>> import _qshot_bootstrap
+   >>> _qshot_bootstrap.setup_test_environment()
+   >>> import qshot.api as api
+   ...
    >>> PROJECT = api.create_project('my_movie', status='active')
    ... SEQ = api.create_sequence('seq1', PROJECT)
    ... SHOTS = [

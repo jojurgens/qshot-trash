@@ -14,7 +14,6 @@ Api Main
    ../modules/qshot.api.db
    ../modules/qshot.api.entitylist
    ../modules/qshot.api.entitylist_base
-   ../modules/qshot.api.fetch
    ../modules/qshot.api.find
    ../modules/qshot.api.query
    ../modules/qshot.api.query_condition
@@ -55,16 +54,6 @@ entitylist_base
 
 
 .. automodule:: qshot.api.entitylist_base
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-
-fetch
------
-
-
-.. automodule:: qshot.api.fetch
     :members:
     :undoc-members:
     :show-inheritance:

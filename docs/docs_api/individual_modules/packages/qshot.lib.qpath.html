@@ -8,7 +8,7 @@
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>qshot.lib.qpath &mdash; Qshot 3.0-beta31c documentation</title>
+  <title>qshot.lib.qpath &mdash; Qshot 3.0-beta40 documentation</title>
   
 
   
@@ -35,7 +35,10 @@
         <link rel="index" title="Index"
               href="../../genindex.html"/>
         <link rel="search" title="Search" href="../../search.html"/>
-    <link rel="top" title="Qshot 3.0-beta31c documentation" href="../../index.html"/> 
+    <link rel="top" title="Qshot 3.0-beta40 documentation" href="../../index.html"/>
+        <link rel="up" title="Qshot Modules" href="../../toc_modules.html"/>
+        <link rel="next" title="qshot.lib" href="qshot.lib.html"/>
+        <link rel="prev" title="qshot.lib.edl" href="qshot.lib.edl.html"/> 
 
   
   <script src="../../_static/js/modernizr.min.js"></script>
@@ -64,7 +67,7 @@
             
             
               <div class="version">
-                3.0-beta31c
+                3.0-beta40
               </div>
             
           
@@ -89,15 +92,37 @@
             
             
               <ul>
-<li class="toctree-l1"><a class="reference internal" href="../../toc_sql.html">Database &amp; Api</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../toc_sql.html">SQL &amp; Database</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../toc_api.html">Api</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../toc_tutorials.html">Tutorials</a></li>
 </ul>
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="../../toc_api.html">Api</a></li>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../../toc_modules.html">Qshot Modules</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../packages/api-main.html">Api Main</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../packages/api-entities.html">API Entity Types</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../packages/api-util.html">qshot.api.util</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../packages/_commands.html">Commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.core.html">qshot.core</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.edl.html">qshot.lib.edl</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">qshot.lib.qpath</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.qpath.fastwalk">fastwalk</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.qpath.imseq">imseq</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.qpath.imseq2">imseq2</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.qpath.imseq_fast">imseq_fast</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.qpath.pathstr">pathstr</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.qpath.qpath">qpath</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.qpath.qpath_junior">qpath_junior</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.qpath.scandir">scandir</a></li>
 </ul>
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="../../toc_modules.html">Qshot Modules</a></li>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.html">qshot.lib</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.projectpaths.html">qshot.projectpaths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.projectpaths.commands.html">qshot.projectpaths.commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.sql.html">qshot.sql</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html">qshot.programs.maya</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.dragon.html">qshot.programs.dragon</a></li>
+</ul>
+</li>
 </ul>
 
             
@@ -141,6 +166,8 @@
   <ul class="wy-breadcrumbs">
     
       <li><a href="../../index.html">Docs</a> &raquo;</li>
+        
+          <li><a href="../../toc_modules.html">Qshot Modules</a> &raquo;</li>
         
       <li>qshot.lib.qpath</li>
     
@@ -945,7 +972,7 @@ This is always empty on systems that don’t use drive specifiers.</p>
 
 <dl class="attribute">
 <dt id="qshot.lib.qpath.qpath.PathStr.environ">
-<code class="descname">environ</code><em class="property"> = {&quot;ALLUSERSPROFILE&quot;: u'C:\ProgramData', &quot;APPDATA&quot;: u'C:\Users\Jo\AppData\Roaming', &quot;BETTER_EXCEPTIONS&quot;: u'1', &quot;CHOCOLATEYINSTALL&quot;: u'C:\ProgramData\chocolatey', &quot;CHOCOLATEYLASTPATHUPDATE&quot;: u'Sat Jan 13 13:08:53 2018', &quot;COMMONPROGRAMFILES&quot;: u'C:\Program Files\Common Files', &quot;COMMONPROGRAMFILES(X86)&quot;: u'C:\Program Files (x86)\Common Files', &quot;COMMONPROGRAMW6432&quot;: u'C:\Program Files\Common Files', &quot;COMPUTERNAME&quot;: u'JOJU', &quot;COMSPEC&quot;: u'C:\WINDOWS\system32\cmd.exe', &quot;FPS_BROWSER_APP_PROFILE_STRING&quot;: u'Internet Explorer', &quot;FPS_BROWSER_USER_PROFILE_STRING&quot;: u'Default', &quot;GYP_MSVS_VERSION&quot;: u'2015', &quot;HOMEDRIVE&quot;: u'C:', &quot;HOMEPATH&quot;: u'\Users\Jo', &quot;JAVA_HOME&quot;: u'C:\Program Files\Java\jre1.8.0_151', &quot;JD2_HOME&quot;: u'C:\Users\Jo\AppData\Local\JDownloader v2.0', &quot;LOCALAPPDATA&quot;: u'C:\Users\Jo\AppData\Local', &quot;LOGONSERVER&quot;: u'\\JOJU', &quot;NUMBER_OF_PROCESSORS&quot;: u'8', &quot;ONEDRIVE&quot;: u'C:\Users\Jo\OneDrive - QVISTEN ANIMATION AS', &quot;OS&quot;: u'Windows_NT', &quot;PATH&quot;: u'C:\Python27\Library\bin;C:\ProgramData\Oracle\Java\javapath;C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\Program Files\TortoiseGit\bin;C:\Program Files (x86)\Calibre2\;C:\Python27\Scripts;C:\Python27;C:\qvisten_pipeline\qshot;C:\Program Files\nodejs\;C:\Program Files (x86)\Windows Kits\8.1\Windows Performance Toolkit\;C:\Program Files\Git\cmd;C:\Program Files (x86)\Wing IDE 6.0\bin;C:\ProgramData\chocolatey\bin;C:\Program Files\PuTTY\;C:\Users\Jo\AppData\Local\Microsoft\WindowsApps;C:\Users\Jo\AppData\Roaming\npm;C:\Users\Jo\AppData\Local\GitHubDesktop\bin;E:\ProgramFiles\Microsoft VS Code\bin;C:\Users\Jo\AppData\Local\Microsoft\WindowsApps;C:\Program Files\Java\jre1.8.0_151\bin;C:\Users\Jo\AppData\Local\atom\bin', &quot;PATHEXT&quot;: u'.COM;.EXE;.BAT;.CMD;.VBS;.VBE;.JS;.JSE;.WSF;.WSH;.MSC', &quot;PROCESSOR_ARCHITECTURE&quot;: u'AMD64', &quot;PROCESSOR_IDENTIFIER&quot;: u'Intel64 Family 6 Model 58 Stepping 9, GenuineIntel', &quot;PROCESSOR_LEVEL&quot;: u'6', &quot;PROCESSOR_REVISION&quot;: u'3a09', &quot;PROGRAMDATA&quot;: u'C:\ProgramData', &quot;PROGRAMFILES&quot;: u'C:\Program Files', &quot;PROGRAMFILES(X86)&quot;: u'C:\Program Files (x86)', &quot;PROGRAMW6432&quot;: u'C:\Program Files', &quot;PSMODULEPATH&quot;: u'C:\Program Files\WindowsPowerShell\Modules;C:\WINDOWS\system32\WindowsPowerShell\v1.0\Modules', &quot;PUBLIC&quot;: u'C:\Users\Public', &quot;PYTHONIOENCODING&quot;: u'cp437', &quot;PYTHONPATH&quot;: u'C:\qvisten_pipeline\programfiles\rv\src\python\sgtk\bundle_cache\manual\tk-core\v1.0.33\python;c:\qvisten_pipeline\qshot-dev', &quot;SESSIONNAME&quot;: u'Console', &quot;SYSTEMDRIVE&quot;: u'C:', &quot;SYSTEMROOT&quot;: u'C:\WINDOWS', &quot;TEMP&quot;: u'C:\Users\Jo\AppData\Local\Temp', &quot;TMP&quot;: u'C:\Users\Jo\AppData\Local\Temp', &quot;USERDOMAIN&quot;: u'JOJU', &quot;USERDOMAIN_ROAMINGPROFILE&quot;: u'JOJU', &quot;USERNAME&quot;: u'Jo', &quot;USERPROFILE&quot;: u'C:\Users\Jo', &quot;VS140COMNTOOLS&quot;: u'C:\Program Files (x86)\Microsoft Visual Studio 14.0\Common7\Tools\', &quot;WINDIR&quot;: u'C:\WINDOWS'}</em><a class="headerlink" href="#qshot.lib.qpath.qpath.PathStr.environ" title="Permalink to this definition">¶</a></dt>
+<code class="descname">environ</code><em class="property"> = {&quot;ALLUSERSPROFILE&quot;: u'C:\ProgramData', &quot;APPDATA&quot;: u'C:\Users\Jo\AppData\Roaming', &quot;ASL.LOG&quot;: u'Destination=file', &quot;BETTER_EXCEPTIONS&quot;: u'1', &quot;CHOCOLATEYINSTALL&quot;: u'C:\ProgramData\chocolatey', &quot;CHOCOLATEYLASTPATHUPDATE&quot;: u'Sat Jan 13 13:08:53 2018', &quot;COMMONPROGRAMFILES&quot;: u'C:\Program Files\Common Files', &quot;COMMONPROGRAMFILES(X86)&quot;: u'C:\Program Files (x86)\Common Files', &quot;COMMONPROGRAMW6432&quot;: u'C:\Program Files\Common Files', &quot;COMPUTERNAME&quot;: u'JOJU', &quot;COMSPEC&quot;: u'C:\WINDOWS\system32\cmd.exe', &quot;DRIVERDATA&quot;: u'C:\Windows\System32\Drivers\DriverData', &quot;FOUNDRY_LICENSE_FILE&quot;: u'\\QLICENSE\license\foundry_client.lic', &quot;FPS_BROWSER_APP_PROFILE_STRING&quot;: u'Internet Explorer', &quot;FPS_BROWSER_USER_PROFILE_STRING&quot;: u'Default', &quot;GYP_MSVS_VERSION&quot;: u'2015', &quot;HOMEDRIVE&quot;: u'C:', &quot;HOMEPATH&quot;: u'\Users\Jo', &quot;JAVA_HOME&quot;: u'C:\Program Files\Java\jre1.8.0_151', &quot;JD2_HOME&quot;: u'C:\Users\Jo\AppData\Local\JDownloader v2.0', &quot;LOCALAPPDATA&quot;: u'C:\Users\Jo\AppData\Local', &quot;LOGONSERVER&quot;: u'\\JOJU', &quot;NUKE_PATH&quot;: u'S:/pipeline/qscripts/qscripts_current/qscripts/apps/nuke', &quot;NUMBER_OF_PROCESSORS&quot;: u'8', &quot;ONEDRIVE&quot;: u'C:\Users\Jo\OneDrive - QVISTEN ANIMATION AS', &quot;OS&quot;: u'Windows_NT', &quot;PATH&quot;: u'C:\Python27\Library\bin;C:\Program Files (x86)\Common Files\Oracle\Java\javapath;C:\ProgramData\Oracle\Java\javapath;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\Program Files (x86)\Calibre2\;C:\Python27\Scripts;C:\Python27;C:\qvisten_pipeline\qshot;C:\Program Files\nodejs\;C:\Program Files\Git\cmd;C:\Program Files (x86)\Wing IDE 6.0\bin;C:\ProgramData\chocolatey\bin;C:\Program Files\PuTTY\;C:\qvisten_pipeline\programfiles\video\mplayer-svn-38055-x86_64;;C:\WINDOWS\System32\OpenSSH\;C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common;C:\Program Files\TortoiseGit\bin;C:\Users\Jo\AppData\Local\Microsoft\WindowsApps;C:\Users\Jo\AppData\Roaming\npm;C:\Users\Jo\AppData\Local\GitHubDesktop\bin;E:\ProgramFiles\Microsoft VS Code\bin;C:\Program Files\Java\jre1.8.0_151\bin;C:\Users\Jo\AppData\Local\atom\bin;%USERPROFILE%\AppData\Local\Microsoft\WindowsApps;', &quot;PATHEXT&quot;: u'.COM;.EXE;.BAT;.CMD;.VBS;.VBE;.JS;.JSE;.WSF;.WSH;.MSC', &quot;PROCESSOR_ARCHITECTURE&quot;: u'AMD64', &quot;PROCESSOR_IDENTIFIER&quot;: u'Intel64 Family 6 Model 58 Stepping 9, GenuineIntel', &quot;PROCESSOR_LEVEL&quot;: u'6', &quot;PROCESSOR_REVISION&quot;: u'3a09', &quot;PROGRAMDATA&quot;: u'C:\ProgramData', &quot;PROGRAMFILES&quot;: u'C:\Program Files', &quot;PROGRAMFILES(X86)&quot;: u'C:\Program Files (x86)', &quot;PROGRAMW6432&quot;: u'C:\Program Files', &quot;PSMODULEPATH&quot;: u'C:\Program Files\WindowsPowerShell\Modules;C:\WINDOWS\system32\WindowsPowerShell\v1.0\Modules', &quot;PUBLIC&quot;: u'C:\Users\Public', &quot;PYTHONIOENCODING&quot;: u'cp437', &quot;PYTHONPATH&quot;: u'C:\qvisten_pipeline\programfiles\rv\src\python\sgtk\bundle_cache\manual\tk-core\v1.0.33\python;c:\qvisten_pipeline\qshot-dev', &quot;SESSIONNAME&quot;: u'Console', &quot;SYSTEMDRIVE&quot;: u'C:', &quot;SYSTEMROOT&quot;: u'C:\WINDOWS', &quot;TEMP&quot;: u'C:\Users\Jo\AppData\Local\Temp', &quot;TMP&quot;: u'C:\Users\Jo\AppData\Local\Temp', &quot;USERDOMAIN&quot;: u'JOJU', &quot;USERDOMAIN_ROAMINGPROFILE&quot;: u'JOJU', &quot;USERNAME&quot;: u'Jo', &quot;USERPROFILE&quot;: u'C:\Users\Jo', &quot;VS140COMNTOOLS&quot;: u'C:\Program Files (x86)\Microsoft Visual Studio 14.0\Common7\Tools\', &quot;WINDIR&quot;: u'C:\WINDOWS'}</em><a class="headerlink" href="#qshot.lib.qpath.qpath.PathStr.environ" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
@@ -1560,7 +1587,7 @@ Use another file’s modified date.</li>
 <li><strong>separator</strong> – <code class="docutils literal notranslate"><span class="pre">str</span></code>
 Separator between file name and date string. Default <code class="docutils literal notranslate"><span class="pre">'__'</span></code></li>
 <li><strong>format</strong> – <code class="docutils literal notranslate"><span class="pre">str</span></code>
-Format of date (duh). Default: <code class="docutils literal notranslate"><span class="pre">%Y-%m-%d_%H.%M.%S</span></code> (1898-08-22_16.07.41)</li>
+Format of date. Default: <code class="docutils literal notranslate"><span class="pre">%Y-%m-%d_%H.%M.%S</span></code> (1898-08-22_16.07.41)</li>
 </ul>
 </td>
 </tr>
@@ -2417,6 +2444,15 @@ Example: Path(‘/home/guido/python.tar.gz’).stem =&gt; ‘python.tar’</p>
           </div>
           <footer>
   
+    <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
+      
+        <a href="qshot.lib.html" class="btn btn-neutral float-right" title="qshot.lib" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right"></span></a>
+      
+      
+        <a href="qshot.lib.edl.html" class="btn btn-neutral" title="qshot.lib.edl" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left"></span> Previous</a>
+      
+    </div>
+  
 
   <hr/>
 
@@ -2444,7 +2480,7 @@ Example: Path(‘/home/guido/python.tar.gz’).stem =&gt; ‘python.tar’</p>
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../../',
-            VERSION:'3.0-beta31c',
+            VERSION:'3.0-beta40',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true,

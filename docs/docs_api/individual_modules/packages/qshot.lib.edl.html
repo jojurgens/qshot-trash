@@ -8,9 +8,11 @@
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>qshot.lib.edl &mdash; Qshot 3.0_alpha_2 documentation</title>
+  <title>qshot.lib.edl &mdash; Qshot 3.0-beta40 documentation</title>
   
 
+  
+  
   
   
 
@@ -30,10 +32,13 @@
   
 
   
-    <link rel="top" title="Qshot 3.0_alpha_2 documentation" href="../../index.html"/>
-        <link rel="up" title="Qshot modules" href="../../package_qshot.html"/>
-        <link rel="next" title="qshot.programs.dragon" href="qshot.programs.dragon.html"/>
-        <link rel="prev" title="qshot.lib" href="qshot.lib.html"/> 
+        <link rel="index" title="Index"
+              href="../../genindex.html"/>
+        <link rel="search" title="Search" href="../../search.html"/>
+    <link rel="top" title="Qshot 3.0-beta40 documentation" href="../../index.html"/>
+        <link rel="up" title="Qshot Modules" href="../../toc_modules.html"/>
+        <link rel="next" title="qshot.lib.qpath" href="qshot.lib.qpath.html"/>
+        <link rel="prev" title="qshot.core" href="qshot.core.html"/> 
 
   
   <script src="../../_static/js/modernizr.min.js"></script>
@@ -42,30 +47,32 @@
 
 <body class="wy-body-for-nav" role="document">
 
+   
   <div class="wy-grid-for-nav">
 
     
     <nav data-toggle="wy-nav-shift" class="wy-nav-side">
-      <div class="wy-side-nav-search">
-        
-
-        
-          <a href="../../index.html" class="icon icon-home"> Qshot
-        
-
-        
-        </a>
-
-        
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search">
           
-          
-            <div class="version">
-              3.0 alpha 2
-            </div>
-          
-        
 
-        
+          
+            <a href="../../index.html" class="icon icon-home"> Qshot
+          
+
+          
+          </a>
+
+          
+            
+            
+              <div class="version">
+                3.0-beta40
+              </div>
+            
+          
+
+          
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
     <input type="text" name="q" placeholder="Search docs" />
@@ -74,19 +81,29 @@
   </form>
 </div>
 
-        
-      </div>
+          
+        </div>
 
-      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
-        
+        <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
           
-          
-              <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="../../text/_tutorials.html">Titorials</a></li>
-<li class="toctree-l1 current"><a class="reference internal" href="../../package_qshot.html">Qshot modules</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="qshot.api.html">qshot.api</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.lib.html">qshot.lib</a></li>
-<li class="toctree-l2 current"><a class="current reference internal" href="">qshot.lib.edl</a><ul>
+            
+            
+              
+            
+            
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../toc_sql.html">SQL &amp; Database</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../toc_api.html">Api</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../toc_tutorials.html">Tutorials</a></li>
+</ul>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../../toc_modules.html">Qshot Modules</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../packages/api-main.html">Api Main</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../packages/api-entities.html">API Entity Types</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../packages/api-util.html">qshot.api.util</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../packages/_commands.html">Commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.core.html">qshot.core</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">qshot.lib.edl</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#edl">EDL</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.edl.apply_sequences">apply_sequences</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#id1">EDL</a></li>
@@ -94,33 +111,31 @@
 <li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.edl.util">util</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.programs.dragon.html">qshot.programs.dragon</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html">qshot.programs.maya</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.sequencer.html">qshot.programs.maya.sequencer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.qpath.html">qshot.lib.qpath</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.html">qshot.lib</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.projectpaths.html">qshot.projectpaths</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.qgrid.html">qshot.qgrid</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.qt.html">qshot.qt</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.qt.widgets.html">qshot.qt.widgets</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.projectpaths.commands.html">qshot.projectpaths.commands</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.sql.html">qshot.sql</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html">qshot.gui.pages</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html">qshot.gui</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../package_qshot.html#indices-and-tables">Indices and tables</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html">qshot.programs.maya</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.dragon.html">qshot.programs.dragon</a></li>
 </ul>
 </li>
 </ul>
 
+            
           
-        
+        </div>
       </div>
-      &nbsp;
     </nav>
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
 
       
       <nav class="wy-nav-top" role="navigation" aria-label="top navigation">
-        <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-        <a href="../../index.html">Qshot</a>
+        
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Qshot</a>
+        
       </nav>
 
 
@@ -133,21 +148,38 @@
 
 
 
+
+
+
+
+
+
+
+
+
+
 <div role="navigation" aria-label="breadcrumbs navigation">
+
   <ul class="wy-breadcrumbs">
-    <li><a href="../../index.html">Docs</a> &raquo;</li>
-      
-          <li><a href="../../package_qshot.html">Qshot modules</a> &raquo;</li>
-      
-    <li>qshot.lib.edl</li>
+    
+      <li><a href="../../index.html">Docs</a> &raquo;</li>
+        
+          <li><a href="../../toc_modules.html">Qshot Modules</a> &raquo;</li>
+        
+      <li>qshot.lib.edl</li>
+    
+    
       <li class="wy-breadcrumbs-aside">
         
-          
-            <a href="../../_sources/individual_modules/packages/qshot.lib.edl.txt" rel="nofollow"> View page source</a>
+            
+            <a href="../../_sources/individual_modules/packages/qshot.lib.edl.rst.txt" rel="nofollow"> View page source</a>
           
         
       </li>
+    
   </ul>
+
+  
   <hr/>
 </div>
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
@@ -159,8 +191,8 @@
 <h2>EDL<a class="headerlink" href="#edl" title="Permalink to this headline">¶</a></h2>
 <p>qBrain provides a number of tools for converting data from EDLs into seq and
 shots with timecode data that can be used with qBrain and ShotGun.</p>
-<p>For more details, read <a href="#id8"><span class="problematic" id="id9">`this page&lt;../text/edl.htm&gt;`_</span></a>.</p>
-<p>Functions and classes avaialable by executing <tt class="docutils literal"><span class="pre">import</span> <span class="pre">edl</span></tt>:</p>
+<p>For more details, read <a href="#id10"><span class="problematic" id="id11">`this page&lt;../text/edl.htm&gt;`_</span></a>.</p>
+<p>Functions and classes avaialable by executing <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">edl</span></code>:</p>
 <blockquote>
 <div><ul class="simple">
 <li>EditList</li>
@@ -173,35 +205,33 @@ shots with timecode data that can be used with qBrain and ShotGun.</p>
 </div>
 <p><strong>Modules:</strong></p>
 <div class="toctree-wrapper compound">
-<ul class="simple">
-</ul>
 </div>
 <div class="section" id="module-qshot.lib.edl.apply_sequences">
 <span id="apply-sequences"></span><h2>apply_sequences<a class="headerlink" href="#module-qshot.lib.edl.apply_sequences" title="Permalink to this headline">¶</a></h2>
 <dl class="function">
 <dt id="qshot.lib.edl.apply_sequences.apply_sequences">
-<tt class="descclassname">qshot.lib.edl.apply_sequences.</tt><tt class="descname">apply_sequences</tt><big>(</big><em>seqlist</em>, <em>shotlist</em><big>)</big><a class="reference internal" href="../../_modules/qshot/lib/edl/apply_sequences.html#apply_sequences"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.edl.apply_sequences.apply_sequences" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.edl.apply_sequences.</code><code class="descname">apply_sequences</code><span class="sig-paren">(</span><em>seqlist</em>, <em>shotlist</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.edl.apply_sequences.apply_sequences" title="Permalink to this definition">¶</a></dt>
 <dd><p>When given a CutList with a list of shots <em>and</em> one containing cuts
 representing sequences, applies the corresponding sequence to each shot
 object, by matching on edit in/out.</p>
 <p>For example, two sequences with the following in/out:</p>
-<div class="highlight-python"><div class="highlight"><pre>seq1: 1-1000
-seq2: 1001-2000
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">seq1</span><span class="p">:</span> <span class="mi">1</span><span class="o">-</span><span class="mi">1000</span>
+<span class="n">seq2</span><span class="p">:</span> <span class="mi">1001</span><span class="o">-</span><span class="mi">2000</span>
 </pre></div>
 </div>
 <p>And a bunch of shots:</p>
-<div class="highlight-python"><div class="highlight"><pre>shot1: 1-300
-shot2: 309-1000
-shot3: 1001-1500
-shot4: 1501-2000
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">shot1</span><span class="p">:</span> <span class="mi">1</span><span class="o">-</span><span class="mi">300</span>
+<span class="n">shot2</span><span class="p">:</span> <span class="mi">309</span><span class="o">-</span><span class="mi">1000</span>
+<span class="n">shot3</span><span class="p">:</span> <span class="mi">1001</span><span class="o">-</span><span class="mi">1500</span>
+<span class="n">shot4</span><span class="p">:</span> <span class="mi">1501</span><span class="o">-</span><span class="mi">2000</span>
 </pre></div>
 </div>
 <p>Will result in:</p>
-<div class="highlight-python"><div class="highlight"><pre>seq1: shot1, shot2
-seq2: shot3, shot4
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">seq1</span><span class="p">:</span> <span class="n">shot1</span><span class="p">,</span> <span class="n">shot2</span>
+<span class="n">seq2</span><span class="p">:</span> <span class="n">shot3</span><span class="p">,</span> <span class="n">shot4</span>
 </pre></div>
 </div>
-<p>Raises <tt class="docutils literal"><span class="pre">ValueError</span></tt> if any shot in list overlaps between two different sequences</p>
+<p>Raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> if any shot in list overlaps between two different sequences</p>
 </dd></dl>
 
 </div>
@@ -210,7 +240,7 @@ seq2: shot3, shot4
 <span class="target" id="module-qshot.lib.edl.EDL"></span><p>Reads an edl and converts to list of separate edits, with in/out data etc.</p>
 <div class="admonition note">
 <p class="first admonition-title">Note</p>
-<p>Based on <tt class="docutils literal"><span class="pre">import_edl</span></tt> by Campbell Barton</p>
+<p>Based on <code class="docutils literal notranslate"><span class="pre">import_edl</span></code> by Campbell Barton</p>
 <p>License: GPL - Copyright (C) 2009: Campbell Barton, <a class="reference external" href="mailto:ideasman42&#37;&#52;&#48;gmail&#46;com">ideasman42<span>&#64;</span>gmail<span>&#46;</span>com</a></p>
 <p>Original source: <a class="reference external" href="http://blenderartists.org/forum/showthread.php?t=147999">http://blenderartists.org/forum/showthread.php?t=147999</a></p>
 <p>Changes:</p>
@@ -223,10 +253,10 @@ seq2: shot3, shot4
 </div></blockquote>
 </div>
 <p><strong>Example</strong></p>
-<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">edlFile</span> <span class="o">=</span> <span class="s">r&#39;S:\pipeline\qscripts\qscripts_jj\qscripts\packages\qshot\qshot_self.CONTROLLER\qshot\edl\_testfiles\knerten_new.edl&#39;</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">edlFile</span> <span class="o">=</span> <span class="sa">r</span><span class="s1">&#39;S:\pipeline\qscripts\qscripts_jj\qscripts\packages\qshot\qshot_self.CONTROLLER\qshot\edl\_testfiles\knerten_new.edl&#39;</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">edl</span> <span class="o">=</span> <span class="n">EditList</span><span class="p">(</span><span class="n">edlFile</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">edit</span> <span class="ow">in</span> <span class="n">edl</span><span class="p">[:</span><span class="mi">3</span><span class="p">]:</span>
-<span class="gp">... </span>   <span class="k">print</span> <span class="n">edit</span><span class="o">.</span><span class="n">lines</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="gp">... </span>   <span class="nb">print</span> <span class="n">edit</span><span class="o">.</span><span class="n">lines</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
 <span class="go">001  A004C003 V     C        16:58:14:15 16:58:20:15 10:00:23:23 10:00:29:23</span>
 <span class="go">002  A004C003 V     C        16:58:22:10 16:58:26:08 10:00:31:18 10:00:35:16</span>
 <span class="go">003  A110C060 V     C        16:28:31:19 16:28:37:05 10:00:49:16 10:00:55:02</span>
@@ -238,127 +268,133 @@ seq2: shot3, shot4
 <p>See xxx for an extended explanation with several examples.</p>
 <dl class="class">
 <dt id="qshot.lib.edl.EDL.Cut">
-<em class="property">class </em><tt class="descclassname">qshot.lib.edl.EDL.</tt><tt class="descname">Cut</tt><big>(</big><em>text=None</em>, <em>fps=24</em>, <em>subtract=True</em><big>)</big><a class="reference internal" href="../../_modules/qshot/lib/edl/EDL.html#Cut"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.edl.EDL.Cut" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <a class="reference external" href="http://docs.python.org/library/functions.html#object" title="(in Python v2.7)"><tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></a></p>
+<em class="property">class </em><code class="descclassname">qshot.lib.edl.EDL.</code><code class="descname">Cut</code><span class="sig-paren">(</span><em>text=None</em>, <em>fps=24</em>, <em>subtract=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.edl.EDL.Cut" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <p>Holds all data for a single edit.</p>
 <dl class="method">
 <dt id="qshot.lib.edl.EDL.Cut.copy">
-<tt class="descname">copy</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/lib/edl/EDL.html#Cut.copy"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.edl.EDL.Cut.copy" title="Permalink to this definition">¶</a></dt>
+<code class="descname">copy</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.edl.EDL.Cut.copy" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.edl.EDL.Cut.deepcopy">
-<tt class="descname">deepcopy</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/lib/edl/EDL.html#Cut.deepcopy"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.edl.EDL.Cut.deepcopy" title="Permalink to this definition">¶</a></dt>
+<code class="descname">deepcopy</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.edl.EDL.Cut.deepcopy" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.edl.EDL.Cut.get">
-<tt class="descname">get</tt><big>(</big><em>key</em>, <em>default=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/lib/edl/EDL.html#Cut.get"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.edl.EDL.Cut.get" title="Permalink to this definition">¶</a></dt>
+<code class="descname">get</code><span class="sig-paren">(</span><em>key</em>, <em>default=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.edl.EDL.Cut.get" title="Permalink to this definition">¶</a></dt>
 <dd><p>Equivalent to <a href="#id2"><span class="problematic" id="id3">``</span></a>self.__dict__.get()</p>
 </dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.edl.EDL.Cut.info">
-<tt class="descname">info</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/lib/edl/EDL.html#Cut.info"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.edl.EDL.Cut.info" title="Permalink to this definition">¶</a></dt>
+<code class="descname">info</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.edl.EDL.Cut.info" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.edl.EDL.Cut.read">
-<tt class="descname">read</tt><big>(</big><em>line</em>, <em>fps</em><big>)</big><a class="reference internal" href="../../_modules/qshot/lib/edl/EDL.html#Cut.read"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.edl.EDL.Cut.read" title="Permalink to this definition">¶</a></dt>
+<code class="descname">read</code><span class="sig-paren">(</span><em>line</em>, <em>fps</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.edl.EDL.Cut.read" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.edl.EDL.Cut.read_parse">
-<tt class="descname">read_parse</tt><big>(</big><em>line</em>, <em>index</em>, <em>fps</em><big>)</big><a class="reference internal" href="../../_modules/qshot/lib/edl/EDL.html#Cut.read_parse"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.edl.EDL.Cut.read_parse" title="Permalink to this definition">¶</a></dt>
+<code class="descname">read_parse</code><span class="sig-paren">(</span><em>line</em>, <em>index</em>, <em>fps</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.edl.EDL.Cut.read_parse" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.edl.EDL.Cut.renumber">
-<tt class="descname">renumber</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/lib/edl/EDL.html#Cut.renumber"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.edl.EDL.Cut.renumber" title="Permalink to this definition">¶</a></dt>
+<code class="descname">renumber</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.edl.EDL.Cut.renumber" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
 <dl class="class">
 <dt id="qshot.lib.edl.EDL.EditList">
-<em class="property">class </em><tt class="descclassname">qshot.lib.edl.EDL.</tt><tt class="descname">EditList</tt><big>(</big><em>edl_file=''</em>, <em>fps=24</em>, <em>edits=None</em>, <em>text=''</em>, <em>lazy=False</em>, <em>parser=None</em>, <em>pretty=None</em>, <em>skip_black=True</em><big>)</big><a class="reference internal" href="../../_modules/qshot/lib/edl/EDL.html#EditList"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.edl.EDL.EditList" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <a class="reference external" href="http://docs.python.org/library/userdict.html#UserList.UserList" title="(in Python v2.7)"><tt class="xref py py-class docutils literal"><span class="pre">UserList.UserList</span></tt></a></p>
+<em class="property">class </em><code class="descclassname">qshot.lib.edl.EDL.</code><code class="descname">EditList</code><span class="sig-paren">(</span><em>edl_file=''</em>, <em>fps=24</em>, <em>edits=None</em>, <em>text=''</em>, <em>lazy=False</em>, <em>parser=None</em>, <em>pretty=None</em>, <em>skip_black=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.edl.EDL.EditList" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">UserList.UserList</span></code></p>
 <table class="docutils field-list" frame="void" rules="none">
 <col class="field-name" />
 <col class="field-body" />
 <tbody valign="top">
 <tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
-<li><strong>file</strong> (<a class="reference external" href="http://docs.python.org/library/functions.html#str" title="(in Python v2.7)"><em>str</em></a>) &#8211; Path to edl file.</li>
-<li><strong>fps</strong> (<a class="reference external" href="http://docs.python.org/library/functions.html#int" title="(in Python v2.7)"><em>int</em></a>) &#8211; Frames per second. Default is 24. STOOPID, it&#8217;s in the edl, dude</li>
-<li><strong>edits</strong> (<a class="reference external" href="http://docs.python.org/library/functions.html#list" title="(in Python v2.7)"><em>list</em></a>) &#8211; <tt class="xref py py-class docutils literal"><span class="pre">edl.parse.Cut</span></tt> objects.</li>
-<li><strong>lines</strong> (<a class="reference external" href="http://docs.python.org/library/functions.html#list" title="(in Python v2.7)"><em>list</em></a>) &#8211; Lines of text from edl file.</li>
-<li><strong>str</strong> (<em>text</em>) &#8211; Text from edl file.</li>
-<li><strong>bool</strong> (<em>lazy</em>) &#8211; Don&#8217;t evaluate passed edl. Use when instancing an empty <tt class="xref py py-class docutils literal"><span class="pre">edl.parse.EditList</span></tt>.</li>
-<li><strong>parser</strong> (<a class="reference external" href="http://docs.python.org/library/functions.html#object" title="(in Python v2.7)"><em>object</em></a>) &#8211; The class to use for extracting the edit data. By default, this is
-the <a href="#id4"><span class="problematic" id="id5">|Parser|</span></a> class, but the user may pass any class that returns a
-list of <tt class="xref py py-class docutils literal"><span class="pre">edl.parse.Cut</span></tt> objects. When converting a qBrain <tt class="xref py py-class docutils literal"><span class="pre">qbrain.core.entities.shotlist.ShotList</span></tt> to an edl,
-we pass the <a href="#id6"><span class="problematic" id="id7">|ShotListEdl|</span></a> class.</li>
+<li><strong>file</strong> (<em>str</em>) – Path to edl file.</li>
+<li><strong>fps</strong> (<em>int</em>) – Frames per second. Default is 24. STOOPID, it’s in the edl, dude</li>
+<li><strong>edits</strong> (<em>list</em>) – <code class="xref py py-class docutils literal notranslate"><span class="pre">edl.parse.Cut</span></code> objects.</li>
+<li><strong>lines</strong> (<em>list</em>) – Lines of text from edl file.</li>
+<li><strong>str</strong> (<em>text</em>) – Text from edl file.</li>
+<li><strong>bool</strong> (<em>lazy</em>) – Don’t evaluate passed edl. Use when instancing an empty <code class="xref py py-class docutils literal notranslate"><span class="pre">edl.parse.EditList</span></code>.</li>
+<li><strong>parser</strong> (<em>object</em>) – The class to use for extracting the edit data. By default, this is
+the <a href="#id6"><span class="problematic" id="id7">|Parser|</span></a> class, but the user may pass any class that returns a
+list of <code class="xref py py-class docutils literal notranslate"><span class="pre">edl.parse.Cut</span></code> objects. When converting a qBrain <code class="xref py py-class docutils literal notranslate"><span class="pre">qbrain.core.entities.shotlist.ShotList</span></code> to an edl,
+we pass the <a href="#id8"><span class="problematic" id="id9">|ShotListEdl|</span></a> class.</li>
 </ul>
 </td>
 </tr>
 </tbody>
 </table>
-<p>Inherits from <tt class="docutils literal"><span class="pre">list</span></tt>, so all list methods (<tt class="docutils literal"><span class="pre">append</span></tt>, <tt class="docutils literal"><span class="pre">insert</span></tt>) and operators works.</p>
+<p>Inherits from <code class="docutils literal notranslate"><span class="pre">list</span></code>, so all list methods (<code class="docutils literal notranslate"><span class="pre">append</span></code>, <code class="docutils literal notranslate"><span class="pre">insert</span></code>) and operators works.</p>
 <p><strong>REALLY FUCKING IMPORTANT:</strong></p>
 <p>start_frame = TimeCode(start).frame
 end_frame = TimeCode(end).frame - 1
 length = TimeCode(end) - TimeCode(start)</p>
 <dl class="method">
 <dt id="qshot.lib.edl.EDL.EditList.append">
-<tt class="descname">append</tt><big>(</big><em>item</em><big>)</big><a class="reference internal" href="../../_modules/qshot/lib/edl/EDL.html#EditList.append"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.edl.EDL.EditList.append" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
+<code class="descname">append</code><span class="sig-paren">(</span><em>item</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.edl.EDL.EditList.append" title="Permalink to this definition">¶</a></dt>
+<dd><p>S.append(object) – append object to the end of the sequence</p>
+</dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.edl.EDL.EditList.delete_black">
-<tt class="descname">delete_black</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/lib/edl/EDL.html#EditList.delete_black"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.edl.EDL.EditList.delete_black" title="Permalink to this definition">¶</a></dt>
-<dd><p>Removes any BL (black/empty) clips from <tt class="docutils literal"><span class="pre">self.data</span></tt>.</p>
+<code class="descname">delete_black</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.edl.EDL.EditList.delete_black" title="Permalink to this definition">¶</a></dt>
+<dd><p>Removes any BL (black/empty) clips from <code class="docutils literal notranslate"><span class="pre">self.data</span></code>.</p>
 <p>This alters the list permanently. Returns number of clips that were removed.</p>
 </dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.edl.EDL.EditList.extract">
-<tt class="descname">extract</tt><big>(</big><em>edits</em>, <em>deepcopy=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/lib/edl/EDL.html#EditList.extract"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.edl.EDL.EditList.extract" title="Permalink to this definition">¶</a></dt>
+<code class="descname">extract</code><span class="sig-paren">(</span><em>edits</em>, <em>deepcopy=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.edl.EDL.EditList.extract" title="Permalink to this definition">¶</a></dt>
 <dd><p>Extract given edits to a new EditList.</p>
-<p><tt class="docutils literal"><span class="pre">edits</span></tt> may be a list of existing edits index numbers, or a
-list of <tt class="xref py py-class docutils literal"><span class="pre">edl.parse.Cut</span></tt> objects.</p>
-<p>If <tt class="docutils literal"><span class="pre">deepcopy</span></tt>, the new EditList will hold deep copies of passed
+<p><code class="docutils literal notranslate"><span class="pre">edits</span></code> may be a list of existing edits index numbers, or a
+list of <code class="xref py py-class docutils literal notranslate"><span class="pre">edl.parse.Cut</span></code> objects.</p>
+<p>If <code class="docutils literal notranslate"><span class="pre">deepcopy</span></code>, the new EditList will hold deep copies of passed
 edits, rather than just instances.</p>
 </dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.edl.EDL.EditList.extract_video">
-<tt class="descname">extract_video</tt><big>(</big><em>black=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/lib/edl/EDL.html#EditList.extract_video"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.edl.EDL.EditList.extract_video" title="Permalink to this definition">¶</a></dt>
-<dd><p>Returns a new <tt class="docutils literal"><span class="pre">EditList</span></tt> containing only video clips (not audio, etc).
-If <tt class="docutils literal"><span class="pre">black</span></tt>, black clips (bl) are included.</p>
+<code class="descname">extract_video</code><span class="sig-paren">(</span><em>black=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.edl.EDL.EditList.extract_video" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns a new <code class="docutils literal notranslate"><span class="pre">EditList</span></code> containing only video clips (not audio, etc).
+If <code class="docutils literal notranslate"><span class="pre">black</span></code>, black clips (bl) are included.</p>
 </dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.edl.EDL.EditList.get_reels">
-<tt class="descname">get_reels</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/lib/edl/EDL.html#EditList.get_reels"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.edl.EDL.EditList.get_reels" title="Permalink to this definition">¶</a></dt>
+<code class="descname">get_reels</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.edl.EDL.EditList.get_reels" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.edl.EDL.EditList.insert">
-<tt class="descname">insert</tt><big>(</big><em>i</em>, <em>item</em><big>)</big><a class="reference internal" href="../../_modules/qshot/lib/edl/EDL.html#EditList.insert"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.edl.EDL.EditList.insert" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
+<code class="descname">insert</code><span class="sig-paren">(</span><em>i</em>, <em>item</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.edl.EDL.EditList.insert" title="Permalink to this definition">¶</a></dt>
+<dd><p>S.insert(index, object) – insert object before index</p>
+</dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.edl.EDL.EditList.read">
-<tt class="descname">read</tt><big>(</big><em>edl_file</em>, <em>fps=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/lib/edl/EDL.html#EditList.read"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.edl.EDL.EditList.read" title="Permalink to this definition">¶</a></dt>
+<code class="descname">read</code><span class="sig-paren">(</span><em>edl_file</em>, <em>fps=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.edl.EDL.EditList.read" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.edl.EDL.EditList.serialize">
+<code class="descname">serialize</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.edl.EDL.EditList.serialize" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
 <dl class="data">
 <dt id="qshot.lib.edl.EDL.GLOBALS">
-<tt class="descclassname">qshot.lib.edl.EDL.</tt><tt class="descname">GLOBALS</tt><em class="property"> = &lt;qshot.lib.edl.EDL._globalSettings object at 0x0000000011031A90&gt;</em><a class="headerlink" href="#qshot.lib.edl.EDL.GLOBALS" title="Permalink to this definition">¶</a></dt>
-<dd><p>Most systems:
-Non-dropframe: 1:00:00:00 - colon in last position
+<code class="descclassname">qshot.lib.edl.EDL.</code><code class="descname">GLOBALS</code><em class="property"> = &lt;qshot.lib.edl.EDL._globalSettings object&gt;</em><a class="headerlink" href="#qshot.lib.edl.EDL.GLOBALS" title="Permalink to this definition">¶</a></dt>
+<dd><p><a href="#id4"><span class="problematic" id="id5">**</span></a>Most systems* – Non-dropframe* – 1:00:00:00 - colon in last position
 Dropframe: 1:00:00;00 - semicolon in last position
 PAL/SECAM: 1:00:00:00 - colon in last position</p>
 <p>SONY:
@@ -369,62 +405,62 @@ PAL/SECAM: 1:00:00.00 - period in last position</p>
 
 <dl class="function">
 <dt id="qshot.lib.edl.EDL.MINUS_ONE">
-<tt class="descclassname">qshot.lib.edl.EDL.</tt><tt class="descname">MINUS_ONE</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/lib/edl/EDL.html#MINUS_ONE"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.edl.EDL.MINUS_ONE" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.edl.EDL.</code><code class="descname">MINUS_ONE</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.edl.EDL.MINUS_ONE" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="class">
 <dt id="qshot.lib.edl.EDL.Parser">
-<em class="property">class </em><tt class="descclassname">qshot.lib.edl.EDL.</tt><tt class="descname">Parser</tt><big>(</big><em>edl_file=''</em>, <em>text=''</em>, <em>fps=24</em>, <em>skip_black=True</em><big>)</big><a class="reference internal" href="../../_modules/qshot/lib/edl/EDL.html#Parser"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.edl.EDL.Parser" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <a class="reference external" href="http://docs.python.org/library/functions.html#object" title="(in Python v2.7)"><tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></a></p>
-<p>Reads an edl and extracts data for each cut to <tt class="xref py py-class docutils literal"><span class="pre">edl.parse.Cut</span></tt> objects.</p>
+<em class="property">class </em><code class="descclassname">qshot.lib.edl.EDL.</code><code class="descname">Parser</code><span class="sig-paren">(</span><em>edl_file=''</em>, <em>text=''</em>, <em>fps=24</em>, <em>skip_black=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.edl.EDL.Parser" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Reads an edl and extracts data for each cut to <code class="xref py py-class docutils literal notranslate"><span class="pre">edl.parse.Cut</span></code> objects.</p>
 <dl class="attribute">
 <dt id="qshot.lib.edl.EDL.Parser.edl_lines">
-<tt class="descname">edl_lines</tt><a class="reference internal" href="../../_modules/qshot/lib/edl/EDL.html#Parser.edl_lines"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.edl.EDL.Parser.edl_lines" title="Permalink to this definition">¶</a></dt>
-<dd><p>Property. The lines of text in the edl we&#8217;re parsing.</p>
+<code class="descname">edl_lines</code><a class="headerlink" href="#qshot.lib.edl.EDL.Parser.edl_lines" title="Permalink to this definition">¶</a></dt>
+<dd><p>Property. The lines of text in the edl we’re parsing.</p>
 </dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.edl.EDL.Parser.is_black">
-<tt class="descname">is_black</tt><big>(</big><em>line</em><big>)</big><a class="reference internal" href="../../_modules/qshot/lib/edl/EDL.html#Parser.is_black"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.edl.EDL.Parser.is_black" title="Permalink to this definition">¶</a></dt>
-<dd><p>BL indicates a gap in the timeline. Premiere writes these as separate clips, ie...:</p>
-<div class="highlight-python"><div class="highlight"><pre>002  A110C060 V     C        16:26:42:22 16:26:46:26 00:00:24:06 00:00:28:10
-* FROM CLIP NAME: liveaction_002
+<code class="descname">is_black</code><span class="sig-paren">(</span><em>line</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.edl.EDL.Parser.is_black" title="Permalink to this definition">¶</a></dt>
+<dd><p>BL indicates a gap in the timeline. Premiere writes these as separate clips, ie…:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="mi">002</span>  <span class="n">A110C060</span> <span class="n">V</span>     <span class="n">C</span>        <span class="mi">16</span><span class="p">:</span><span class="mi">26</span><span class="p">:</span><span class="mi">42</span><span class="p">:</span><span class="mi">22</span> <span class="mi">16</span><span class="p">:</span><span class="mi">26</span><span class="p">:</span><span class="mi">46</span><span class="p">:</span><span class="mi">26</span> <span class="mi">00</span><span class="p">:</span><span class="mi">00</span><span class="p">:</span><span class="mi">24</span><span class="p">:</span><span class="mi">06</span> <span class="mi">00</span><span class="p">:</span><span class="mi">00</span><span class="p">:</span><span class="mi">28</span><span class="p">:</span><span class="mi">10</span>
+<span class="o">*</span> <span class="n">FROM</span> <span class="n">CLIP</span> <span class="n">NAME</span><span class="p">:</span> <span class="n">liveaction_002</span>
 
-003  BL       V     C        00:00:00:00 00:00:03:06 00:00:28:10 00:00:31:16
+<span class="mi">003</span>  <span class="n">BL</span>       <span class="n">V</span>     <span class="n">C</span>        <span class="mi">00</span><span class="p">:</span><span class="mi">00</span><span class="p">:</span><span class="mi">00</span><span class="p">:</span><span class="mi">00</span> <span class="mi">00</span><span class="p">:</span><span class="mi">00</span><span class="p">:</span><span class="mi">03</span><span class="p">:</span><span class="mi">06</span> <span class="mi">00</span><span class="p">:</span><span class="mi">00</span><span class="p">:</span><span class="mi">28</span><span class="p">:</span><span class="mi">10</span> <span class="mi">00</span><span class="p">:</span><span class="mi">00</span><span class="p">:</span><span class="mi">31</span><span class="p">:</span><span class="mi">16</span>
 
-004  A110C064 V     C        16:57:57:22 16:58:09:06 00:00:31:16 00:00:42:28
-* FROM CLIP NAME: liveaction_004
+<span class="mi">004</span>  <span class="n">A110C064</span> <span class="n">V</span>     <span class="n">C</span>        <span class="mi">16</span><span class="p">:</span><span class="mi">57</span><span class="p">:</span><span class="mi">57</span><span class="p">:</span><span class="mi">22</span> <span class="mi">16</span><span class="p">:</span><span class="mi">58</span><span class="p">:</span><span class="mi">09</span><span class="p">:</span><span class="mi">06</span> <span class="mi">00</span><span class="p">:</span><span class="mi">00</span><span class="p">:</span><span class="mi">31</span><span class="p">:</span><span class="mi">16</span> <span class="mi">00</span><span class="p">:</span><span class="mi">00</span><span class="p">:</span><span class="mi">42</span><span class="p">:</span><span class="mi">28</span>
+<span class="o">*</span> <span class="n">FROM</span> <span class="n">CLIP</span> <span class="n">NAME</span><span class="p">:</span> <span class="n">liveaction_004</span>
 </pre></div>
 </div>
-<p>Whereas FinalCut writes them to the same clip...</p>
-<div class="highlight-python"><div class="highlight"><pre>049        BL V     K B      00:00:00:00 00:00:02:20 01:03:16:05 01:03:19:01
-049  A109C005 V     K    000 14:44:55:13 14:44:55:13 01:03:16:05 01:03:16:05
-* KEY CLIP NAME:  A109_C005_1007T8.MOV
+<p>Whereas FinalCut writes them to the same clip…</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="mi">049</span>        <span class="n">BL</span> <span class="n">V</span>     <span class="n">K</span> <span class="n">B</span>      <span class="mi">00</span><span class="p">:</span><span class="mi">00</span><span class="p">:</span><span class="mi">00</span><span class="p">:</span><span class="mi">00</span> <span class="mi">00</span><span class="p">:</span><span class="mi">00</span><span class="p">:</span><span class="mi">02</span><span class="p">:</span><span class="mi">20</span> <span class="mi">01</span><span class="p">:</span><span class="mi">03</span><span class="p">:</span><span class="mi">16</span><span class="p">:</span><span class="mi">05</span> <span class="mi">01</span><span class="p">:</span><span class="mi">03</span><span class="p">:</span><span class="mi">19</span><span class="p">:</span><span class="mi">01</span>
+<span class="mi">049</span>  <span class="n">A109C005</span> <span class="n">V</span>     <span class="n">K</span>    <span class="mi">000</span> <span class="mi">14</span><span class="p">:</span><span class="mi">44</span><span class="p">:</span><span class="mi">55</span><span class="p">:</span><span class="mi">13</span> <span class="mi">14</span><span class="p">:</span><span class="mi">44</span><span class="p">:</span><span class="mi">55</span><span class="p">:</span><span class="mi">13</span> <span class="mi">01</span><span class="p">:</span><span class="mi">03</span><span class="p">:</span><span class="mi">16</span><span class="p">:</span><span class="mi">05</span> <span class="mi">01</span><span class="p">:</span><span class="mi">03</span><span class="p">:</span><span class="mi">16</span><span class="p">:</span><span class="mi">05</span>
+<span class="o">*</span> <span class="n">KEY</span> <span class="n">CLIP</span> <span class="n">NAME</span><span class="p">:</span>  <span class="n">A109_C005_1007T8</span><span class="o">.</span><span class="n">MOV</span>
 </pre></div>
 </div>
 </dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.edl.EDL.Parser.is_blip">
-<tt class="descname">is_blip</tt><big>(</big><em>line</em><big>)</big><a class="reference internal" href="../../_modules/qshot/lib/edl/EDL.html#Parser.is_blip"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.edl.EDL.Parser.is_blip" title="Permalink to this definition">¶</a></dt>
+<code class="descname">is_blip</code><span class="sig-paren">(</span><em>line</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.edl.EDL.Parser.is_blip" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.edl.EDL.Parser.is_clip_start">
-<tt class="descname">is_clip_start</tt><big>(</big><em>line</em><big>)</big><a class="reference internal" href="../../_modules/qshot/lib/edl/EDL.html#Parser.is_clip_start"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.edl.EDL.Parser.is_clip_start" title="Permalink to this definition">¶</a></dt>
+<code class="descname">is_clip_start</code><span class="sig-paren">(</span><em>line</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.edl.EDL.Parser.is_clip_start" title="Permalink to this definition">¶</a></dt>
 <dd><p>True if line is the beginning of a new clip.:</p>
-<p>056  A110C006 V     K    000 15:43:48:18 15:43:48:18 01:03:40:10 ...</p>
+<p>056  A110C006 V     K    000 15:43:48:18 15:43:48:18 01:03:40:10 …</p>
 </dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.edl.EDL.Parser.is_timecode">
-<tt class="descname">is_timecode</tt><big>(</big><em>word</em><big>)</big><a class="reference internal" href="../../_modules/qshot/lib/edl/EDL.html#Parser.is_timecode"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.edl.EDL.Parser.is_timecode" title="Permalink to this definition">¶</a></dt>
+<code class="descname">is_timecode</code><span class="sig-paren">(</span><em>word</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.edl.EDL.Parser.is_timecode" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.edl.EDL.Parser.main">
-<tt class="descname">main</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/lib/edl/EDL.html#Parser.main"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.edl.EDL.Parser.main" title="Permalink to this definition">¶</a></dt>
-<dd><p>Does the magic stuff. Returns/sets <tt class="docutils literal"><span class="pre">self.edits</span></tt>.</p>
+<code class="descname">main</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.edl.EDL.Parser.main" title="Permalink to this definition">¶</a></dt>
+<dd><p>Does the magic stuff. Returns/sets <code class="docutils literal notranslate"><span class="pre">self.edits</span></code>.</p>
 </dd></dl>
 
 </dd></dl>
@@ -434,31 +470,31 @@ PAL/SECAM: 1:00:00.00 - period in last position</p>
 <span id="timecode"></span><h2>timecode<a class="headerlink" href="#module-qshot.lib.edl.timecode" title="Permalink to this headline">¶</a></h2>
 <dl class="class">
 <dt id="qshot.lib.edl.timecode.TimeCode">
-<em class="property">class </em><tt class="descclassname">qshot.lib.edl.timecode.</tt><tt class="descname">TimeCode</tt><big>(</big><em>data</em>, <em>fps=24</em><big>)</big><a class="reference internal" href="../../_modules/qshot/lib/edl/timecode.html#TimeCode"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.edl.timecode.TimeCode" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">unicode</span></tt></p>
+<em class="property">class </em><code class="descclassname">qshot.lib.edl.timecode.</code><code class="descname">TimeCode</code><span class="sig-paren">(</span><em>data</em>, <em>fps=24</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.edl.timecode.TimeCode" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">unicode</span></code></p>
 <p>Simple timecode class. Also supports conversion from other time strings used by EDL</p>
-<p>TODO: convert between fps&#8217;es.</p>
+<p>TODO: convert between fps’es.</p>
 <p>To save some typing, you can pass an incomplete timecode string. This will be
-interpreted as being a timecode as long as there&#8217;s a colon or space in the
-string. A single numeric value - whether it&#8217;s passed as string or int, is
+interpreted as being a timecode as long as there’s a colon or space in the
+string. A single numeric value - whether it’s passed as string or int, is
 interpreted as frames.</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">TimeCode</span><span class="p">(</span><span class="s">&#39;1&#39;</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">TimeCode</span><span class="p">(</span><span class="s1">&#39;1&#39;</span><span class="p">)</span>
 <span class="go">u&#39;00:00:00:01&#39;</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">TimeCode</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
 <span class="go">u&#39;00:00:00:01&#39;</span>
 </pre></div>
 </div>
-<p>Casting a <tt class="docutils literal"><span class="pre">TimeCode</span> <span class="pre">object</span> <span class="pre">to</span> <span class="pre">``int</span></tt> returns the frame number. The
+<p>Casting a <code class="docutils literal notranslate"><span class="pre">TimeCode</span> <span class="pre">object</span> <span class="pre">to</span> <span class="pre">``int</span></code> returns the frame number. The
 conversion depends on the frame rate (default is 24):</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="nb">int</span><span class="p">(</span><span class="n">TimeCode</span><span class="p">(</span><span class="s">&#39;00:00:10:15&#39;</span><span class="p">))</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nb">int</span><span class="p">(</span><span class="n">TimeCode</span><span class="p">(</span><span class="s1">&#39;00:00:10:15&#39;</span><span class="p">))</span>
 <span class="go">255</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="nb">int</span><span class="p">(</span><span class="n">TimeCode</span><span class="p">(</span><span class="s">&#39;00:00:10:15&#39;</span><span class="p">,</span> <span class="mi">30</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">int</span><span class="p">(</span><span class="n">TimeCode</span><span class="p">(</span><span class="s1">&#39;00:00:10:15&#39;</span><span class="p">,</span> <span class="mi">30</span><span class="p">))</span>
 <span class="go">315</span>
 </pre></div>
 </div>
 <p>Any frame number is automatically converted to the equivalent timecode. The
 conversion depends on what fps is set to. Default is 24.:</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">TimeCode</span><span class="p">(</span><span class="mi">24</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">TimeCode</span><span class="p">(</span><span class="mi">24</span><span class="p">)</span>
 <span class="go">u&#39;00:00:01:00&#39;</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">TimeCode</span><span class="p">(</span><span class="mi">24</span><span class="p">,</span> <span class="n">fps</span><span class="o">=</span><span class="mi">25</span><span class="p">)</span>
 <span class="go">u&#39;00:00:00:24&#39;</span>
@@ -466,48 +502,48 @@ conversion depends on what fps is set to. Default is 24.:</p>
 </div>
 <p>When the string <em>starts</em> with a colon, it is interpreted as being the <em>end</em>
 of a timecode string:</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">TimeCode</span><span class="p">(</span><span class="s">&#39;:1:10&#39;</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">TimeCode</span><span class="p">(</span><span class="s1">&#39;:1:10&#39;</span><span class="p">)</span>
 <span class="go">u&#39;00:00:01:10&#39;</span>
 </pre></div>
 </div>
 <p>When string <em>ends</em> with a colon, it is interpreted as being the <em>start</em> of a timecode:</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">TimeCode</span><span class="p">(</span><span class="s">&#39;0:3:2&#39;</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">TimeCode</span><span class="p">(</span><span class="s1">&#39;0:3:2&#39;</span><span class="p">)</span>
 <span class="go">u&#39;00:03:02:00&#39;</span>
 </pre></div>
 </div>
 <p>Spaces work too:</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">TimeCode</span><span class="p">(</span><span class="s">&#39;1 2 3 4&#39;</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">TimeCode</span><span class="p">(</span><span class="s1">&#39;1 2 3 4&#39;</span><span class="p">)</span>
 <span class="go">u&#39;01:02:03:04&#39;</span>
 </pre></div>
 </div>
-<p>You can do mathematical operations on  <tt class="docutils literal"><span class="pre">TimeCode</span></tt> objects.</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">TimeCode</span><span class="p">(</span><span class="s">&#39;1:&#39;</span><span class="p">)</span> <span class="o">+</span> <span class="n">TimeCode</span><span class="p">(</span><span class="s">&#39;1:&#39;</span><span class="p">)</span>
+<p>You can do mathematical operations on  <code class="docutils literal notranslate"><span class="pre">TimeCode</span></code> objects.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">TimeCode</span><span class="p">(</span><span class="s1">&#39;1:&#39;</span><span class="p">)</span> <span class="o">+</span> <span class="n">TimeCode</span><span class="p">(</span><span class="s1">&#39;1:&#39;</span><span class="p">)</span>
 <span class="go">u&#39;02:00:00:00&#39;</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">TimeCode</span><span class="p">(</span><span class="s">&#39;1:0:0:0&#39;</span><span class="p">)</span> <span class="o">+</span> <span class="n">TimeCode</span><span class="p">(</span><span class="s">&#39;0:30&#39;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">TimeCode</span><span class="p">(</span><span class="s1">&#39;1:0:0:0&#39;</span><span class="p">)</span> <span class="o">+</span> <span class="n">TimeCode</span><span class="p">(</span><span class="s1">&#39;0:30&#39;</span><span class="p">)</span>
 <span class="go">u&#39;01:30:00:00&#39;</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">TimeCode</span><span class="p">(</span><span class="s">&#39;1:&#39;</span><span class="p">)</span> <span class="o">+</span> <span class="n">TimeCode</span><span class="p">(</span><span class="s">&#39;1:&#39;</span><span class="p">)</span> <span class="o">+</span> <span class="n">TimeCode</span><span class="p">(</span><span class="s">&#39;0:1&#39;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">TimeCode</span><span class="p">(</span><span class="s1">&#39;1:&#39;</span><span class="p">)</span> <span class="o">+</span> <span class="n">TimeCode</span><span class="p">(</span><span class="s1">&#39;1:&#39;</span><span class="p">)</span> <span class="o">+</span> <span class="n">TimeCode</span><span class="p">(</span><span class="s1">&#39;0:1&#39;</span><span class="p">)</span>
 <span class="go">u&#39;02:01:00:00&#39;</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">TimeCode</span><span class="p">(</span><span class="s">&#39;1:&#39;</span><span class="p">)</span><span class="o">-</span><span class="n">TimeCode</span><span class="p">(</span><span class="s">&#39;0 15&#39;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">TimeCode</span><span class="p">(</span><span class="s1">&#39;1:&#39;</span><span class="p">)</span><span class="o">-</span><span class="n">TimeCode</span><span class="p">(</span><span class="s1">&#39;0 15&#39;</span><span class="p">)</span>
 <span class="go">u&#39;00:45:00:00&#39;</span>
 </pre></div>
 </div>
 <dl class="attribute">
 <dt id="qshot.lib.edl.timecode.TimeCode.frame">
-<tt class="descname">frame</tt><a class="reference internal" href="../../_modules/qshot/lib/edl/timecode.html#TimeCode.frame"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.edl.timecode.TimeCode.frame" title="Permalink to this definition">¶</a></dt>
+<code class="descname">frame</code><a class="headerlink" href="#qshot.lib.edl.timecode.TimeCode.frame" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.edl.timecode.TimeCode.framenum">
-<tt class="descname">framenum</tt><big>(</big><em>fps=24</em><big>)</big><a class="reference internal" href="../../_modules/qshot/lib/edl/timecode.html#TimeCode.framenum"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.edl.timecode.TimeCode.framenum" title="Permalink to this definition">¶</a></dt>
+<code class="descname">framenum</code><span class="sig-paren">(</span><em>fps=24</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.edl.timecode.TimeCode.framenum" title="Permalink to this definition">¶</a></dt>
 <dd><p>Returns timecode as frame number. Result depends on fps setting.
 This is the same as casting directly to int.</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">TimeCode</span><span class="p">(</span><span class="s">&#39;00:00:10:15&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">framenum</span><span class="p">()</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">TimeCode</span><span class="p">(</span><span class="s1">&#39;00:00:10:15&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">framenum</span><span class="p">()</span>
 <span class="go">255</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">TimeCode</span><span class="p">(</span><span class="s">&#39;00:00:10:15&#39;</span><span class="p">,</span> <span class="mi">30</span><span class="p">)</span><span class="o">.</span><span class="n">framenum</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">TimeCode</span><span class="p">(</span><span class="s1">&#39;00:00:10:15&#39;</span><span class="p">,</span> <span class="mi">30</span><span class="p">)</span><span class="o">.</span><span class="n">framenum</span><span class="p">()</span>
 <span class="go">315</span>
 
 <span class="go"># casting to int gives the same result</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="nb">int</span><span class="p">(</span><span class="n">TimeCode</span><span class="p">(</span><span class="s">&#39;00:00:10:15&#39;</span><span class="p">,</span> <span class="mi">30</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">int</span><span class="p">(</span><span class="n">TimeCode</span><span class="p">(</span><span class="s1">&#39;00:00:10:15&#39;</span><span class="p">,</span> <span class="mi">30</span><span class="p">))</span>
 <span class="go">315</span>
 </pre></div>
 </div>
@@ -515,45 +551,45 @@ This is the same as casting directly to int.</p>
 
 <dl class="method">
 <dt id="qshot.lib.edl.timecode.TimeCode.pad">
-<tt class="descname">pad</tt><big>(</big><em>pads</em><big>)</big><a class="reference internal" href="../../_modules/qshot/lib/edl/timecode.html#TimeCode.pad"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.edl.timecode.TimeCode.pad" title="Permalink to this definition">¶</a></dt>
+<code class="descname">pad</code><span class="sig-paren">(</span><em>pads</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.edl.timecode.TimeCode.pad" title="Permalink to this definition">¶</a></dt>
 <dd><p>Return timecode as padded numeric string.</p>
 </dd></dl>
 
 <dl class="attribute">
 <dt id="qshot.lib.edl.timecode.TimeCode.str">
-<tt class="descname">str</tt><a class="reference internal" href="../../_modules/qshot/lib/edl/timecode.html#TimeCode.str"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.edl.timecode.TimeCode.str" title="Permalink to this definition">¶</a></dt>
+<code class="descname">str</code><a class="headerlink" href="#qshot.lib.edl.timecode.TimeCode.str" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.edl.timecode.f2t">
-<tt class="descclassname">qshot.lib.edl.timecode.</tt><tt class="descname">f2t</tt><big>(</big><em>frames</em>, <em>fps=24</em><big>)</big><a class="reference internal" href="../../_modules/qshot/lib/edl/timecode.html#f2t"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.edl.timecode.f2t" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.edl.timecode.</code><code class="descname">f2t</code><span class="sig-paren">(</span><em>frames</em>, <em>fps=24</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.edl.timecode.f2t" title="Permalink to this definition">¶</a></dt>
 <dd><p>From frames to timecode.</p>
 </dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.edl.timecode.red_timecode">
-<tt class="descclassname">qshot.lib.edl.timecode.</tt><tt class="descname">red_timecode</tt><big>(</big><em>path</em>, <em>FPS=24</em><big>)</big><a class="reference internal" href="../../_modules/qshot/lib/edl/timecode.html#red_timecode"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.edl.timecode.red_timecode" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.edl.timecode.</code><code class="descname">red_timecode</code><span class="sig-paren">(</span><em>path</em>, <em>FPS=24</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.edl.timecode.red_timecode" title="Permalink to this definition">¶</a></dt>
 <dd><p>Extracts the meta data from a Red camera dpx frame. Unsupported.</p>
 </dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.edl.timecode.t2f">
-<tt class="descclassname">qshot.lib.edl.timecode.</tt><tt class="descname">t2f</tt><big>(</big><em>timecode</em>, <em>fps=24</em><big>)</big><a class="reference internal" href="../../_modules/qshot/lib/edl/timecode.html#t2f"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.edl.timecode.t2f" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.edl.timecode.</code><code class="descname">t2f</code><span class="sig-paren">(</span><em>timecode</em>, <em>fps=24</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.edl.timecode.t2f" title="Permalink to this definition">¶</a></dt>
 <dd><p>This func calculates number of frames from timecode.
-It expects string like &#8216;00:00:00:00&#8217; or &#8216;123&#8217; which means:
-&#8216;00:00:01:23&#8217;</p>
+It expects string like ‘00:00:00:00’ or ‘123’ which means:
+‘00:00:01:23’</p>
 </dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.edl.timecode.test">
-<tt class="descclassname">qshot.lib.edl.timecode.</tt><tt class="descname">test</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/lib/edl/timecode.html#test"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.edl.timecode.test" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.edl.timecode.</code><code class="descname">test</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.edl.timecode.test" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.edl.timecode.time_pretty">
-<tt class="descclassname">qshot.lib.edl.timecode.</tt><tt class="descname">time_pretty</tt><big>(</big><em>duration</em><big>)</big><a class="reference internal" href="../../_modules/qshot/lib/edl/timecode.html#time_pretty"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.edl.timecode.time_pretty" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.edl.timecode.</code><code class="descname">time_pretty</code><span class="sig-paren">(</span><em>duration</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.edl.timecode.time_pretty" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </div>
@@ -561,46 +597,46 @@ It expects string like &#8216;00:00:00:00&#8217; or &#8216;123&#8217; which mean
 <span id="util"></span><h2>util<a class="headerlink" href="#module-qshot.lib.edl.util" title="Permalink to this headline">¶</a></h2>
 <dl class="function">
 <dt id="qshot.lib.edl.util.diff">
-<tt class="descclassname">qshot.lib.edl.util.</tt><tt class="descname">diff</tt><big>(</big><em>first</em>, <em>second</em><big>)</big><a class="reference internal" href="../../_modules/qshot/lib/edl/util.html#diff"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.edl.util.diff" title="Permalink to this definition">¶</a></dt>
-<dd><p>Compares two edl&#8217;s and returns dict of...</p>
+<code class="descclassname">qshot.lib.edl.util.</code><code class="descname">diff</code><span class="sig-paren">(</span><em>first</em>, <em>second</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.edl.util.diff" title="Permalink to this definition">¶</a></dt>
+<dd><p>Compares two edl’s and returns dict of…</p>
 <ul class="simple">
 <li><strong>match</strong> -  Edits found in both first and second edl.
 (tuple of first edit, second edit)</li>
 <li><strong>diff_first</strong> - Edits found in first edl only.</li>
 <li><strong>diff_second</strong> - Edits found in second edl only.</li>
 </ul>
-<p>Input can be <tt class="xref py py-class docutils literal"><span class="pre">edl.parse.EditList</span></tt>, path to edl file, or edl text.</p>
+<p>Input can be <code class="xref py py-class docutils literal notranslate"><span class="pre">edl.parse.EditList</span></code>, path to edl file, or edl text.</p>
 </dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.edl.util.diff_report">
-<tt class="descclassname">qshot.lib.edl.util.</tt><tt class="descname">diff_report</tt><big>(</big><em>diff</em>, <em>name_first</em>, <em>name_second</em><big>)</big><a class="reference internal" href="../../_modules/qshot/lib/edl/util.html#diff_report"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.edl.util.diff_report" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.edl.util.</code><code class="descname">diff_report</code><span class="sig-paren">(</span><em>diff</em>, <em>name_first</em>, <em>name_second</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.edl.util.diff_report" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.edl.util.find">
-<tt class="descclassname">qshot.lib.edl.util.</tt><tt class="descname">find</tt><big>(</big><em>shots</em>, <em>edit_in=None</em>, <em>edit_out=None</em>, <em>outside=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/lib/edl/util.html#find"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.edl.util.find" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.edl.util.</code><code class="descname">find</code><span class="sig-paren">(</span><em>shots</em>, <em>edit_in=None</em>, <em>edit_out=None</em>, <em>outside=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.edl.util.find" title="Permalink to this definition">¶</a></dt>
 <dd><p>Find shots by position in edit.</p>
 <ul class="simple">
-<li>If only <tt class="docutils literal"><span class="pre">edit_in</span></tt> is given, returns all shots from that point and after.</li>
-<li>Same with <tt class="docutils literal"><span class="pre">edit_out</span></tt></li>
-<li>If <tt class="docutils literal"><span class="pre">outside</span></tt> is True, also returns shots where either start or end
+<li>If only <code class="docutils literal notranslate"><span class="pre">edit_in</span></code> is given, returns all shots from that point and after.</li>
+<li>Same with <code class="docutils literal notranslate"><span class="pre">edit_out</span></code></li>
+<li>If <code class="docutils literal notranslate"><span class="pre">outside</span></code> is True, also returns shots where either start or end
 of shot is within given range.</li>
 </ul>
 </dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.edl.util.merge">
-<tt class="descclassname">qshot.lib.edl.util.</tt><tt class="descname">merge</tt><big>(</big><em>first</em>, <em>second</em><big>)</big><a class="reference internal" href="../../_modules/qshot/lib/edl/util.html#merge"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.edl.util.merge" title="Permalink to this definition">¶</a></dt>
-<dd><p>Merge two EDLs to a new <tt class="xref py py-class docutils literal"><span class="pre">edl.parse.EditList</span></tt>.</p>
-<p>Edits in <tt class="docutils literal"><span class="pre">first</span></tt> overrides edits in <tt class="docutils literal"><span class="pre">second</span></tt> when <tt class="docutils literal"><span class="pre">edit_in</span></tt>/<tt class="docutils literal"><span class="pre">edit_out</span></tt>
-match exactly. If there&#8217;s a mismatch, even by just a single frame, both cuts
+<code class="descclassname">qshot.lib.edl.util.</code><code class="descname">merge</code><span class="sig-paren">(</span><em>first</em>, <em>second</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.edl.util.merge" title="Permalink to this definition">¶</a></dt>
+<dd><p>Merge two EDLs to a new <code class="xref py py-class docutils literal notranslate"><span class="pre">edl.parse.EditList</span></code>.</p>
+<p>Edits in <code class="docutils literal notranslate"><span class="pre">first</span></code> overrides edits in <code class="docutils literal notranslate"><span class="pre">second</span></code> when <code class="docutils literal notranslate"><span class="pre">edit_in</span></code>/<code class="docutils literal notranslate"><span class="pre">edit_out</span></code>
+match exactly. If there’s a mismatch, even by just a single frame, both cuts
 are included in the new EditList.</p>
 </dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.edl.util.prettykey">
-<tt class="descclassname">qshot.lib.edl.util.</tt><tt class="descname">prettykey</tt><big>(</big><em>edits</em><big>)</big><a class="reference internal" href="../../_modules/qshot/lib/edl/util.html#prettykey"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.edl.util.prettykey" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.edl.util.</code><code class="descname">prettykey</code><span class="sig-paren">(</span><em>edits</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.edl.util.prettykey" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </div>
@@ -608,15 +644,18 @@ are included in the new EditList.</p>
 
 
            </div>
+           <div class="articleComments">
+            
+           </div>
           </div>
           <footer>
   
     <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
       
-        <a href="qshot.programs.dragon.html" class="btn btn-neutral float-right" title="qshot.programs.dragon" accesskey="n">Next <span class="fa fa-arrow-circle-right"></span></a>
+        <a href="qshot.lib.qpath.html" class="btn btn-neutral float-right" title="qshot.lib.qpath" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right"></span></a>
       
       
-        <a href="qshot.lib.html" class="btn btn-neutral" title="qshot.lib" accesskey="p"><span class="fa fa-arrow-circle-left"></span> Previous</a>
+        <a href="qshot.core.html" class="btn btn-neutral" title="qshot.core" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left"></span> Previous</a>
       
     </div>
   
@@ -625,12 +664,11 @@ are included in the new EditList.</p>
 
   <div role="contentinfo">
     <p>
-    FUCK YOUR UGLY FACE (tm)
         &copy; Copyright 2016, Jo Jurgens.
 
     </p>
   </div>
-  Built with <a href="http://sphinx-doc.org/">Sphinx</a> using a <a href="https://github.com/snide/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+  Built with <a href="http://sphinx-doc.org/">Sphinx</a> using a <a href="https://github.com/snide/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>. 
 
 </footer>
 
@@ -648,10 +686,11 @@ are included in the new EditList.</p>
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../../',
-            VERSION:'3.0_alpha_2',
+            VERSION:'3.0-beta40',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
-            HAS_SOURCE:  true
+            HAS_SOURCE:  true,
+            SOURCELINK_SUFFIX: '.txt'
         };
     </script>
       <script type="text/javascript" src="../../_static/jquery.js"></script>

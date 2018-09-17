@@ -8,7 +8,7 @@
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>qshot.lib &mdash; Qshot 3.0-beta31c documentation</title>
+  <title>qshot.lib &mdash; Qshot 3.0-beta40 documentation</title>
   
 
   
@@ -35,7 +35,10 @@
         <link rel="index" title="Index"
               href="../../genindex.html"/>
         <link rel="search" title="Search" href="../../search.html"/>
-    <link rel="top" title="Qshot 3.0-beta31c documentation" href="../../index.html"/> 
+    <link rel="top" title="Qshot 3.0-beta40 documentation" href="../../index.html"/>
+        <link rel="up" title="Qshot Modules" href="../../toc_modules.html"/>
+        <link rel="next" title="qshot.projectpaths" href="qshot.projectpaths.html"/>
+        <link rel="prev" title="qshot.lib.qpath" href="qshot.lib.qpath.html"/> 
 
   
   <script src="../../_static/js/modernizr.min.js"></script>
@@ -64,7 +67,7 @@
             
             
               <div class="version">
-                3.0-beta31c
+                3.0-beta40
               </div>
             
           
@@ -89,15 +92,37 @@
             
             
               <ul>
-<li class="toctree-l1"><a class="reference internal" href="../../toc_sql.html">Database &amp; Api</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../toc_sql.html">SQL &amp; Database</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../toc_api.html">Api</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../toc_tutorials.html">Tutorials</a></li>
 </ul>
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="../../toc_api.html">Api</a></li>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../../toc_modules.html">Qshot Modules</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../packages/api-main.html">Api Main</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../packages/api-entities.html">API Entity Types</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../packages/api-util.html">qshot.api.util</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../packages/_commands.html">Commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.core.html">qshot.core</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.edl.html">qshot.lib.edl</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.qpath.html">qshot.lib.qpath</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">qshot.lib</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.debug">debug</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.dicts">dicts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.error_handling">error_handling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.error_reporting">error_reporting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.helpers">helpers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.image">image</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.timedate">timedate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.video">video</a></li>
 </ul>
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="../../toc_modules.html">Qshot Modules</a></li>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.projectpaths.html">qshot.projectpaths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.projectpaths.commands.html">qshot.projectpaths.commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.sql.html">qshot.sql</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html">qshot.programs.maya</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.dragon.html">qshot.programs.dragon</a></li>
+</ul>
+</li>
 </ul>
 
             
@@ -142,6 +167,8 @@
     
       <li><a href="../../index.html">Docs</a> &raquo;</li>
         
+          <li><a href="../../toc_modules.html">Qshot Modules</a> &raquo;</li>
+        
       <li>qshot.lib</li>
     
     
@@ -174,6 +201,11 @@
 <dd><p>Create Qt buttons that can be added to any gui for Wing debug, reloading
 scripts and showing the log window.</p>
 </dd></dl>
+
+<dl class="function">
+<dt id="qshot.lib.debug.build_debugbar">
+<code class="descclassname">qshot.lib.debug.</code><code class="descname">build_debugbar</code><span class="sig-paren">(</span><em>parent</em>, <em>app</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.debug.build_debugbar" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.debug.build_reload_button">
@@ -215,12 +247,6 @@ a lengthy restart.</p>
 parent classes that live in different modules. This is partuclarly the case
 with PyQt/PySide derrived classes.</p>
 <p><em>Copyright (c) 2005, Enthought, Inc. - BSD License</em></p>
-</dd></dl>
-
-<dl class="function">
-<dt id="qshot.lib.debug.show_logwindow">
-<code class="descclassname">qshot.lib.debug.</code><code class="descname">show_logwindow</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.debug.show_logwindow" title="Permalink to this definition">¶</a></dt>
-<dd><p>Show the funky Qt LogWIndow</p>
 </dd></dl>
 
 <dl class="function">
@@ -688,7 +714,7 @@ you can analyze more closely what was going on when Python keeled over.</p>
 <span id="error-reporting"></span><h2>error_reporting<a class="headerlink" href="#module-qshot.lib.error_reporting" title="Permalink to this headline">¶</a></h2>
 <dl class="class">
 <dt id="qshot.lib.error_reporting.CatchErrorContext">
-<em class="property">class </em><code class="descclassname">qshot.lib.error_reporting.</code><code class="descname">CatchErrorContext</code><span class="sig-paren">(</span><em>message=''</em>, <em>return_value=None</em>, <em>dialog=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_reporting.CatchErrorContext" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><code class="descclassname">qshot.lib.error_reporting.</code><code class="descname">CatchErrorContext</code><span class="sig-paren">(</span><em>message=''</em>, <em>dialog=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_reporting.CatchErrorContext" title="Permalink to this definition">¶</a></dt>
 <dd><p>Context manager that reports any errors that are raised inside the context to Rollbar.:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">with</span> <span class="n">CatchErrorContext</span><span class="p">(</span><span class="n">message</span> <span class="o">=</span> <span class="s1">&#39;oh darn&#39;</span><span class="p">):</span>
        <span class="n">result</span> <span class="o">=</span> <span class="n">foobar</span><span class="p">()</span>
@@ -701,7 +727,6 @@ you can analyze more closely what was going on when Python keeled over.</p>
 <tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
 <li><strong>message</strong> (<em>str</em>) – A message that will be printed if an eception is failed.
 When not passed (default), the eception message will be printed instead.</li>
-<li><strong>return_value</strong> (<em>mixed</em>) – A value to return to the caller if an eception is raised.</li>
 <li><strong>dialog</strong> (<em>bool</em>) – Display the error message in a Qt dialog. Only implemented in Maya for now.</li>
 </ul>
 </td>
@@ -840,13 +865,15 @@ exception will be raised. This is recommended for dev environments.</p>
 
 <dl class="function">
 <dt id="qshot.lib.error_reporting.report_exception">
-<code class="descclassname">qshot.lib.error_reporting.</code><code class="descname">report_exception</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_reporting.report_exception" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.error_reporting.</code><code class="descname">report_exception</code><span class="sig-paren">(</span><em>exc_info=None</em>, <em>extra_data=None</em>, <em>request=None</em>, <em>payload_data=None</em>, <em>level=None</em>, <em>print_=False</em>, <em>return_all_data=False</em>, <em>use_qshot_errorlogger=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_reporting.report_exception" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.error_reporting.report_message">
-<code class="descclassname">qshot.lib.error_reporting.</code><code class="descname">report_message</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_reporting.report_message" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
+<code class="descclassname">qshot.lib.error_reporting.</code><code class="descname">report_message</code><span class="sig-paren">(</span><em>message</em>, <em>level='info'</em>, <em>extra_data=None</em>, <em>request=None</em>, <em>payload_data=None</em>, <em>return_all_data=False</em>, <em>use_qshot_errorlogger=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_reporting.report_message" title="Permalink to this definition">¶</a></dt>
+<dd><p>Send a message to RollBar - optionally using original <code class="docutils literal notranslate"><span class="pre">rollbar</span></code> module
+instead of <code class="docutils literal notranslate"><span class="pre">ErrorLogger</span></code> if <code class="docutils literal notranslate"><span class="pre">use_qshot_errorlogger</span></code> is False</p>
+</dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.error_reporting.simple_traceback">
@@ -1192,7 +1219,7 @@ whereby microseconds with leading zeroes come out wrong. For example,
 <dl class="function">
 <dt id="qshot.lib.helpers.str_safe">
 <code class="descclassname">qshot.lib.helpers.</code><code class="descname">str_safe</code><span class="sig-paren">(</span><em>text</em>, <em>replace='_'</em>, <em>allow='_.'</em>, <em>scandinavian=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.helpers.str_safe" title="Permalink to this definition">¶</a></dt>
-<dd><p>Return string with all evil characters removed. Allows <a href="#id7"><span class="problematic" id="id8">azAZ_</span></a>.09</p>
+<dd><p>Return string with all evil characters removed. Allows <a href="#id5"><span class="problematic" id="id6">azAZ_</span></a>.09</p>
 </dd></dl>
 
 <dl class="function">
@@ -1258,8 +1285,6 @@ is passed, the image’s longest side is fitted to given value.</p>
 <p>Photoshop only - convert <em>all</em> layers rather than just the first flattened one.</p>
 </li>
 </ul>
-<p>Note that resizing with ImageMagick is significantly faster than using PIL,
-at least on Linux.</p>
 </dd></dl>
 
 <dl class="function">
@@ -1293,79 +1318,6 @@ size:       an integer or a list or tuple of two integers [width, height]</p>
 </dd></dl>
 
 </div>
-<div class="section" id="module-qshot.lib.qrender_util">
-<span id="qrender-util"></span><h2>qrender_util<a class="headerlink" href="#module-qshot.lib.qrender_util" title="Permalink to this headline">¶</a></h2>
-<p>Various utility functions for submitting renders. Note that more such
-functions are available in <code class="xref py py-mod docutils literal notranslate"><span class="pre">renderargs</span></code></p>
-<dl class="function">
-<dt id="qshot.lib.qrender_util.extract_sys_argv">
-<code class="descclassname">qshot.lib.qrender_util.</code><code class="descname">extract_sys_argv</code><span class="sig-paren">(</span><em>lst</em>, <em>dct</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.qrender_util.extract_sys_argv" title="Permalink to this definition">¶</a></dt>
-<dd><p>Dirt ugly hack to extract keyword arguments from commandline call.</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>&gt;&gt; $ hello.py -arg1 val1 -arg2 val2
-</pre></div>
-</div>
-<p>{‘arg1’: ‘val1’, ‘arg2’: ‘val2’}</p>
-</dd></dl>
-
-<dl class="function">
-<dt id="qshot.lib.qrender_util.get_reservations">
-<code class="descclassname">qshot.lib.qrender_util.</code><code class="descname">get_reservations</code><span class="sig-paren">(</span><em>project=''</em>, <em>reservations=None</em>, <em>**args</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.qrender_util.get_reservations" title="Permalink to this definition">¶</a></dt>
-<dd><p>Project specific overrides for Knerten and Jotun. <strong>DEPRECATEd</strong>.</p>
-</dd></dl>
-
-<dl class="function">
-<dt id="qshot.lib.qrender_util.notes">
-<code class="descclassname">qshot.lib.qrender_util.</code><code class="descname">notes</code><span class="sig-paren">(</span><em>source</em>, <em>dest</em>, <em>cmd=''</em>, <em>notes=''</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.qrender_util.notes" title="Permalink to this definition">¶</a></dt>
-<dd><p>Append source and output paths to the notes. Just to make the Qube properties
-panel easier to use. <strong>DEPRECATEd</strong>.</p>
-</dd></dl>
-
-<dl class="function">
-<dt id="qshot.lib.qrender_util.pad">
-<code class="descclassname">qshot.lib.qrender_util.</code><code class="descname">pad</code><span class="sig-paren">(</span><em>num</em>, <em>pad=4</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.qrender_util.pad" title="Permalink to this definition">¶</a></dt>
-<dd><p>Pads given number (int, float or str). Returns <code class="docutils literal notranslate"><span class="pre">str</span></code>. Uses first
-digit when given a range string.:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">pad</span><span class="p">(</span><span class="s1">&#39;1-22&#39;</span><span class="p">)</span>
-<span class="go">&#39;0001&#39;</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">pad</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
-<span class="go">&#39;0001&#39;</span>
-</pre></div>
-</div>
-</dd></dl>
-
-<dl class="function">
-<dt id="qshot.lib.qrender_util.refresh">
-<code class="descclassname">qshot.lib.qrender_util.</code><code class="descname">refresh</code><span class="sig-paren">(</span><em>*modules</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.qrender_util.refresh" title="Permalink to this definition">¶</a></dt>
-<dd><p>Reloads <code class="docutils literal notranslate"><span class="pre">modules</span></code> and calls the <code class="docutils literal notranslate"><span class="pre">refresh</span></code> function on each one.</p>
-</dd></dl>
-
-<dl class="function">
-<dt id="qshot.lib.qrender_util.splitrange">
-<code class="descclassname">qshot.lib.qrender_util.</code><code class="descname">splitrange</code><span class="sig-paren">(</span><em>value</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.qrender_util.splitrange" title="Permalink to this definition">¶</a></dt>
-<dd><p>Split a frame range string into separate numbers.:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">splitrange</span><span class="p">(</span><span class="s1">&#39;8-2&#39;</span><span class="p">)</span>
-</pre></div>
-</div>
-<p>[8, 2]
-&gt;&gt;&gt; splitrange(‘8-12, 18-19, 20’)
-[8, 12, 18, 19, 20]</p>
-</dd></dl>
-
-<dl class="function">
-<dt id="qshot.lib.qrender_util.to_unc">
-<code class="descclassname">qshot.lib.qrender_util.</code><code class="descname">to_unc</code><span class="sig-paren">(</span><em>pth</em>, <em>drivemap=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.qrender_util.to_unc" title="Permalink to this definition">¶</a></dt>
-<dd><blockquote>
-<div>Replaces drive letters in given path with corresponding unc path on Windows.</div></blockquote>
-<p>Uses <a href="#id1"><span class="problematic" id="id2">``</span></a>config.drivemap` if no mapping passed.</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span> <span class="n">to_unc</span><span class="p">(</span><span class="s1">&#39;P:/myProject&#39;</span><span class="p">,</span> <span class="p">{</span><span class="s1">&#39;p:&#39;</span><span class="p">:</span> <span class="sa">r</span><span class="s1">&#39;\server/projects&#39;</span><span class="p">})</span>
-<span class="go">\server\projects\myProject</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span> <span class="n">to_unc</span><span class="p">(</span><span class="s1">&#39;P:/myProject&#39;</span><span class="p">,</span> <span class="p">{</span><span class="s1">&#39;P&#39;</span><span class="p">:</span> <span class="sa">r</span><span class="s1">&#39;\server\projects&#39;</span><span class="p">})</span>
-<span class="go">\server\projects\myProject</span>
-</pre></div>
-</div>
-</dd></dl>
-
-</div>
 <div class="section" id="module-qshot.lib.timedate">
 <span id="timedate"></span><h2>timedate<a class="headerlink" href="#module-qshot.lib.timedate" title="Permalink to this headline">¶</a></h2>
 <dl class="function">
@@ -1383,7 +1335,7 @@ digit when given a range string.:</p>
 </div>
 <p>time.struct_time(tm_year=2013, tm_mon=4, tm_mday=26, tm_hour=12, tm_min=28, tm_sec=37, tm_wday=4, tm_yday=116, tm_isdst=1)
 …
-&gt;&gt;&gt; dt.datetime.combine(dt.datetime(<a href="#id3"><span class="problematic" id="id4">*</span></a>struct[0:3]), dt.time(<a href="#id5"><span class="problematic" id="id6">*</span></a>struct[3:7]))
+&gt;&gt;&gt; dt.datetime.combine(dt.datetime(<a href="#id1"><span class="problematic" id="id2">*</span></a>struct[0:3]), dt.time(<a href="#id3"><span class="problematic" id="id4">*</span></a>struct[3:7]))
 datetime.datetime(2013, 4, 26, 12, 28, 37, 4)
 …
 &gt;&gt;&gt; dt.datetime.fromtimestamp(time.mktime(struct)) # throws away microseconds
@@ -1586,6 +1538,15 @@ thumbnails for videos that are newer than the existing thumbnails.</li>
           </div>
           <footer>
   
+    <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
+      
+        <a href="qshot.projectpaths.html" class="btn btn-neutral float-right" title="qshot.projectpaths" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right"></span></a>
+      
+      
+        <a href="qshot.lib.qpath.html" class="btn btn-neutral" title="qshot.lib.qpath" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left"></span> Previous</a>
+      
+    </div>
+  
 
   <hr/>
 
@@ -1613,7 +1574,7 @@ thumbnails for videos that are newer than the existing thumbnails.</li>
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../../',
-            VERSION:'3.0-beta31c',
+            VERSION:'3.0-beta40',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true,

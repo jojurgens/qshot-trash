@@ -1,0 +1,429 @@
+
+
+<!DOCTYPE html>
+<!--[if IE 8]><html class="no-js lt-ie9" lang="en" > <![endif]-->
+<!--[if gt IE 8]><!--> <html class="no-js" lang="en" > <!--<![endif]-->
+<head>
+  <meta charset="utf-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <title>Custom Columns &mdash; Qshot 3.0-beta40 documentation</title>
+  
+
+  
+  
+  
+  
+
+  
+
+  
+  
+    
+
+  
+
+  
+  
+    <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
+  
+
+  
+
+  
+        <link rel="index" title="Index"
+              href="../genindex.html"/>
+        <link rel="search" title="Search" href="../search.html"/>
+    <link rel="top" title="Qshot 3.0-beta40 documentation" href="../index.html"/>
+        <link rel="up" title="Api" href="../toc_api.html"/>
+        <link rel="next" title="Tutorials" href="../toc_tutorials.html"/>
+        <link rel="prev" title="Api" href="api.html"/> 
+
+  
+  <script src="../_static/js/modernizr.min.js"></script>
+
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+   
+  <div class="wy-grid-for-nav">
+
+    
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search">
+          
+
+          
+            <a href="../index.html" class="icon icon-home"> Qshot
+          
+
+          
+          </a>
+
+          
+            
+            
+              <div class="version">
+                3.0-beta40
+              </div>
+            
+          
+
+          
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+          
+        </div>
+
+        <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
+          
+            
+            
+              
+            
+            
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../toc_sql.html">SQL &amp; Database</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../toc_api.html">Api</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="api.html">Api</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Custom Columns</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#creating-schema">Creating Schema</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#setting-column-values-api">Setting column values (api)</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#complete-example">Complete Example</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#using-sqlalchemy">Using SqlAlchemy</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../toc_tutorials.html">Tutorials</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../toc_modules.html">Qshot Modules</a></li>
+</ul>
+
+            
+          
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+
+      
+      <nav class="wy-nav-top" role="navigation" aria-label="top navigation">
+        
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Qshot</a>
+        
+      </nav>
+
+
+      
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div role="navigation" aria-label="breadcrumbs navigation">
+
+  <ul class="wy-breadcrumbs">
+    
+      <li><a href="../index.html">Docs</a> &raquo;</li>
+        
+          <li><a href="../toc_api.html">Api</a> &raquo;</li>
+        
+      <li>Custom Columns</li>
+    
+    
+      <li class="wy-breadcrumbs-aside">
+        
+            
+            <a href="../_sources/text/api_custom_columns.rst.txt" rel="nofollow"> View page source</a>
+          
+        
+      </li>
+    
+  </ul>
+
+  
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+            
+  <div class="section" id="custom-columns">
+<h1>Custom Columns<a class="headerlink" href="#custom-columns" title="Permalink to this headline">¶</a></h1>
+<div class="admonition warning">
+<p class="first admonition-title">Warning</p>
+<p class="last">Read the page on <a class="reference internal" href="sqlite.html#my-reference-label"><span class="std std-ref">Using SqlLite for testing</span></a>, or you may DESTROY Qshot.</p>
+</div>
+<div class="contents local topic" id="contents">
+<ul class="simple">
+<li><a class="reference internal" href="#creating-schema" id="id1">Creating Schema</a></li>
+<li><a class="reference internal" href="#setting-column-values-api" id="id2">Setting column values (api)</a><ul>
+<li><a class="reference internal" href="#complete-example" id="id3">Complete Example</a></li>
+<li><a class="reference internal" href="#using-sqlalchemy" id="id4">Using SqlAlchemy</a></li>
+</ul>
+</li>
+</ul>
+</div>
+<div class="section" id="creating-schema">
+<h2><a class="toc-backref" href="#id1">Creating Schema</a><a class="headerlink" href="#creating-schema" title="Permalink to this headline">¶</a></h2>
+<dl class="docutils">
+<dt>Create a few entities for testing: ::</dt>
+<dd><div class="first last highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">_qshot_bootstrap</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_qshot_bootstrap</span><span class="o">.</span><span class="n">setup_test_environment</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">qshot.api</span> <span class="k">as</span> <span class="nn">api</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">PROJECT</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">create_project</span><span class="p">(</span><span class="s1">&#39;my_movie&#39;</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="s1">&#39;active&#39;</span><span class="p">)</span>
+<span class="gp">... </span><span class="n">SEQ</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">create_sequence</span><span class="p">(</span><span class="s1">&#39;seq1&#39;</span><span class="p">,</span> <span class="n">PROJECT</span><span class="p">)</span>
+<span class="gp">... </span><span class="n">SHOTS</span> <span class="o">=</span> <span class="p">[</span>
+<span class="gp">... </span>    <span class="n">api</span><span class="o">.</span><span class="n">create_shot</span><span class="p">(</span><span class="s1">&#39;shot1&#39;</span><span class="p">,</span> <span class="n">PROJECT</span><span class="p">,</span> <span class="n">SEQ</span><span class="p">),</span>
+<span class="gp">... </span>    <span class="n">api</span><span class="o">.</span><span class="n">create_shot</span><span class="p">(</span><span class="s1">&#39;shot2&#39;</span><span class="p">,</span> <span class="n">PROJECT</span><span class="p">,</span> <span class="n">SEQ</span><span class="p">),</span>
+<span class="gp">... </span>    <span class="n">api</span><span class="o">.</span><span class="n">create_shot</span><span class="p">(</span><span class="s1">&#39;shot3&#39;</span><span class="p">,</span> <span class="n">PROJECT</span><span class="p">,</span> <span class="n">SEQ</span><span class="p">)</span>
+<span class="gp">... </span><span class="p">]</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">PROJECT</span>
+<span class="go">Project(name=&#39;my_movie&#39;, code=&#39;my_movie&#39;, id=1)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">SHOTS</span>
+<span class="go">[Shot(code=&#39;shot1&#39;, id=1), Shot(code=&#39;shot2&#39;, id=2), Shot(code=&#39;shot3&#39;, id=3)]</span>
+</pre></div>
+</div>
+</dd>
+</dl>
+<p>Create a custom column schema named <code class="docutils literal notranslate"><span class="pre">shading_look</span></code>. If it already exists,
+the existing schema is returned instead.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">SCHEMA</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">get_custom_column_schema</span><span class="p">(</span><span class="n">link_type</span> <span class="o">=</span> <span class="s1">&#39;Shot&#39;</span><span class="p">,</span>
+<span class="gp">... </span>                                      <span class="n">project</span> <span class="o">=</span> <span class="n">PROJECT</span><span class="p">,</span>
+<span class="gp">... </span>                                      <span class="n">code</span> <span class="o">=</span> <span class="s1">&#39;shading_look&#39;</span><span class="p">,</span>
+<span class="gp">... </span>                                      <span class="n">datatype</span> <span class="o">=</span> <span class="s1">&#39;str&#39;</span><span class="p">,</span>
+<span class="gp">... </span>                                      <span class="n">name</span> <span class="o">=</span> <span class="s1">&#39;Shading Look&#39;</span><span class="p">,</span>
+<span class="gp">... </span>                                      <span class="n">create_missing</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">SCHEMA</span>
+<span class="go">ColumnSchema(&#39;my_movie/Shot/shading_look&#39;, id=1)</span>
+</pre></div>
+</div>
+</div>
+<div class="section" id="setting-column-values-api">
+<h2><a class="toc-backref" href="#id2">Setting column values (api)</a><a class="headerlink" href="#setting-column-values-api" title="Permalink to this headline">¶</a></h2>
+<p>Once we’ve created a schema, it will act just like any other database column
+when we use the api.</p>
+<p>First, fetch the shots we created above. Since no custom column values have been
+set yet, we just get the default value when accessing them :</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">shotlist</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s1">&#39;Shot&#39;</span><span class="p">,</span> <span class="n">projectname</span><span class="o">=</span><span class="s1">&#39;my_movie&#39;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">shotlist</span><span class="o">.</span><span class="n">fetch_custom_columns</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">shotlist</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">shading_look</span>
+<span class="go">u&#39;&#39;</span>
+</pre></div>
+</div>
+<p>Set custom column values on the first two shots:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">shotlist</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">setattr</span><span class="p">(</span><span class="s1">&#39;shading_look&#39;</span><span class="p">,</span> <span class="s1">&#39;dirty&#39;</span><span class="p">)</span>
+<span class="gp">... </span><span class="n">shotlist</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">setattr</span><span class="p">(</span><span class="s1">&#39;shading_look&#39;</span><span class="p">,</span> <span class="s1">&#39;wet&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Make sure you call commit on any of the shot entities (doesn’t matter which one),
+so that your changes are saved to the database. Note that commit returns quite a
+lot of data, which you normally wont need.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">shotlist</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
+<span class="go">{&#39;changed&#39;: [{&#39;custom_column&#39;: CustomColumn(&#39;my_movie/Shot/shading_look&#39;=&#39;dirty&#39;),</span>
+<span class="go">              &#39;code&#39;: u&#39;shot1&#39;,</span>
+<span class="go">              &#39;columns&#39;: {&#39;shading_look&#39;: {&#39;new_value&#39;: &#39;dirty&#39;,</span>
+<span class="go">                                           &#39;old_value&#39;: None}},</span>
+<span class="go">              &#39;entity_type&#39;: &#39;Shot&#39;,</span>
+<span class="go">              &#39;id&#39;: 1,</span>
+<span class="go">              &#39;record&#39;: Shot(code=&#39;shot1&#39;, id=1)},</span>
+<span class="go">             {&#39;custom_column&#39;: CustomColumn(&#39;my_movie/Shot/shading_look&#39;=&#39;wet&#39;),</span>
+<span class="go">              &#39;code&#39;: u&#39;shot2&#39;,</span>
+<span class="go">              &#39;columns&#39;: {&#39;shading_look&#39;: {&#39;new_value&#39;: &#39;wet&#39;,</span>
+<span class="go">                                           &#39;old_value&#39;: None}},</span>
+<span class="go">              &#39;entity_type&#39;: &#39;Shot&#39;,</span>
+<span class="go">              &#39;id&#39;: 2,</span>
+<span class="go">              &#39;record&#39;: Shot(code=&#39;shot2&#39;, id=2)}],</span>
+<span class="go"> &#39;unchanged&#39;: []}</span>
+</pre></div>
+</div>
+<p>That’s pretty much it. To sum it all up</p>
+<blockquote>
+<div><ul class="simple">
+<li>Create a CustomColumnSchema using <code class="docutils literal notranslate"><span class="pre">api.get_custom_column_schema()</span></code>.</li>
+<li>Fetch entities from the database using <code class="docutils literal notranslate"><span class="pre">api.find()</span></code>.</li>
+<li>Set custom column values using <code class="docutils literal notranslate"><span class="pre">Shot.setattr()</span></code>.</li>
+<li>Commit the changes.</li>
+</ul>
+</div></blockquote>
+<div class="section" id="complete-example">
+<h3><a class="toc-backref" href="#id3">Complete Example</a><a class="headerlink" href="#complete-example" title="Permalink to this headline">¶</a></h3>
+<blockquote>
+<div><p>Here’s the above code as a single script that you can copy/paste and run:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># Set up a testing environment</span>
+<span class="kn">import</span> <span class="nn">os</span>
+<span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">&#39;QSHOT_SQLITE&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="s1">&#39;True&#39;</span>
+<span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">&#39;RUNNING_UNITTEST&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="s1">&#39;True&#39;</span>
+
+<span class="kn">import</span> <span class="nn">_qshot_bootstrap</span>
+<span class="n">_qshot_bootstrap</span><span class="o">.</span><span class="n">create_unittest_user</span><span class="p">()</span>
+<span class="c1"># -----------------------------------------------------------------------------</span>
+
+<span class="kn">import</span> <span class="nn">qshot.api</span> <span class="k">as</span> <span class="nn">api</span>
+<span class="kn">import</span> <span class="nn">qshot.sql.model</span> <span class="k">as</span> <span class="nn">m</span>
+<span class="kn">import</span> <span class="nn">qshot.api.properties</span> <span class="k">as</span> <span class="nn">col</span>
+
+<span class="c1"># Create a few entities for testing</span>
+<span class="n">PROJECT</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">create_project</span><span class="p">(</span><span class="s1">&#39;my_movie&#39;</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="s1">&#39;active&#39;</span><span class="p">)</span>
+<span class="n">SEQ</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">create_sequence</span><span class="p">(</span><span class="s1">&#39;seq1&#39;</span><span class="p">,</span> <span class="n">PROJECT</span><span class="p">)</span>
+<span class="n">SHOTS</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="n">api</span><span class="o">.</span><span class="n">create_shot</span><span class="p">(</span><span class="s1">&#39;shot1&#39;</span><span class="p">,</span> <span class="n">PROJECT</span><span class="p">,</span> <span class="n">SEQ</span><span class="p">),</span>
+    <span class="n">api</span><span class="o">.</span><span class="n">create_shot</span><span class="p">(</span><span class="s1">&#39;shot2&#39;</span><span class="p">,</span> <span class="n">PROJECT</span><span class="p">,</span> <span class="n">SEQ</span><span class="p">),</span>
+    <span class="n">api</span><span class="o">.</span><span class="n">create_shot</span><span class="p">(</span><span class="s1">&#39;shot3&#39;</span><span class="p">,</span> <span class="n">PROJECT</span><span class="p">,</span> <span class="n">SEQ</span><span class="p">)</span>
+<span class="p">]</span>
+
+<span class="c1"># Create a custom column schema named shading_look. If it already exists,</span>
+<span class="c1"># the existing schema is returned instead</span>
+<span class="n">SCHEMA</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">get_custom_column_schema</span><span class="p">(</span><span class="n">link_type</span> <span class="o">=</span> <span class="s1">&#39;Shot&#39;</span><span class="p">,</span>
+                                      <span class="n">project</span> <span class="o">=</span> <span class="n">PROJECT</span><span class="p">,</span>
+                                      <span class="n">code</span> <span class="o">=</span> <span class="s1">&#39;shading_look&#39;</span><span class="p">,</span>
+                                      <span class="n">datatype</span> <span class="o">=</span> <span class="s1">&#39;str&#39;</span><span class="p">,</span>
+                                      <span class="n">name</span> <span class="o">=</span> <span class="s1">&#39;Shading Look&#39;</span><span class="p">,</span>
+                                      <span class="n">create_missing</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span>
+
+<span class="c1"># Fetch an EntityList instance using api.find()</span>
+<span class="n">shotlist</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s1">&#39;Shot&#39;</span><span class="p">,</span> <span class="n">projectname</span><span class="o">=</span><span class="s1">&#39;my_movie&#39;</span><span class="p">)</span>
+<span class="n">shotlist</span><span class="o">.</span><span class="n">fetch_custom_columns</span><span class="p">()</span>
+<span class="n">shotlist</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">setattr</span><span class="p">(</span><span class="s1">&#39;shading_look&#39;</span><span class="p">,</span> <span class="s1">&#39;dirty&#39;</span><span class="p">)</span>
+<span class="n">shotlist</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">setattr</span><span class="p">(</span><span class="s1">&#39;shading_look&#39;</span><span class="p">,</span> <span class="s1">&#39;wet&#39;</span><span class="p">)</span>
+<span class="n">shotlist</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
+
+<span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">shotlist</span><span class="p">:</span>
+     <span class="nb">print</span> <span class="s2">&quot;</span><span class="si">%s</span><span class="s2"> - shading_look=&#39;</span><span class="si">%s</span><span class="s2">&#39;&quot;</span> <span class="o">%</span> <span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">code</span><span class="p">,</span> <span class="n">s</span><span class="o">.</span><span class="n">shading_look</span><span class="p">)</span>
+</pre></div>
+</div>
+</div></blockquote>
+</div>
+<div class="section" id="using-sqlalchemy">
+<h3><a class="toc-backref" href="#id4">Using SqlAlchemy</a><a class="headerlink" href="#using-sqlalchemy" title="Permalink to this headline">¶</a></h3>
+<p>This is a but more complex. If you don’t know SqlAlchemy, just skip this.</p>
+<p>Assuming that we’ve already created the shots and the <code class="docutils literal notranslate"><span class="pre">shading_look</span></code> schema…</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">col</span><span class="o">.</span><span class="n">set_data</span><span class="p">(</span><span class="n">SHOTS</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">SCHEMA</span><span class="p">,</span> <span class="s1">&#39;dirty&#39;</span><span class="p">)</span>
+<span class="gp">... </span><span class="n">col</span><span class="o">.</span><span class="n">set_data</span><span class="p">(</span><span class="n">SHOTS</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">SCHEMA</span><span class="p">,</span> <span class="s1">&#39;wet&#39;</span><span class="p">)</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">SHOTS</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">customcolumns</span>
+<span class="go">[CustomColumn(&#39;my_movie/Shot/shading_look&#39;=&#39;dirty&#39;)]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">SHOTS</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">customcolumns</span>
+<span class="go">[CustomColumn(&#39;my_movie/Shot/shading_look&#39;=&#39;wet&#39;)]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">SHOTS</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">customcolumns</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">id</span>
+<span class="go">1</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">SHOTS</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">customcolumns</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">schema</span>
+<span class="go">ColumnSchema(&#39;my_movie/Shot/shading_look&#39;, id=1)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">SHOTS</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">customcolumns</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">value</span>
+<span class="go">u&#39;dirty&#39;</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">SHOTS</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">customcolumns</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">shot</span>
+<span class="go">Shot(code=&#39;shot1&#39;, id=1)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">col</span><span class="o">.</span><span class="n">set_data</span><span class="p">(</span><span class="n">SHOTS</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">SCHEMA</span><span class="p">,</span> <span class="s1">&#39;clean&#39;</span><span class="p">)</span>
+<span class="go">CustomColumn(&#39;my_movie/Shot/shading_look&#39;=&#39;clean&#39;)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">SHOTS</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">customcolumns</span>
+<span class="go">[CustomColumn(&#39;my_movie/Shot/shading_look&#39;=&#39;clean&#39;)]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">SHOTS</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">customcolumns</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">id</span>
+<span class="go">1</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+
+
+           </div>
+           <div class="articleComments">
+            
+           </div>
+          </div>
+          <footer>
+  
+    <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
+      
+        <a href="../toc_tutorials.html" class="btn btn-neutral float-right" title="Tutorials" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right"></span></a>
+      
+      
+        <a href="api.html" class="btn btn-neutral" title="Api" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left"></span> Previous</a>
+      
+    </div>
+  
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>
+        &copy; Copyright 2016, Jo Jurgens.
+
+    </p>
+  </div>
+  Built with <a href="http://sphinx-doc.org/">Sphinx</a> using a <a href="https://github.com/snide/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>. 
+
+</footer>
+
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+  
+
+
+  
+
+    <script type="text/javascript">
+        var DOCUMENTATION_OPTIONS = {
+            URL_ROOT:'../',
+            VERSION:'3.0-beta40',
+            COLLAPSE_INDEX:false,
+            FILE_SUFFIX:'.html',
+            HAS_SOURCE:  true,
+            SOURCELINK_SUFFIX: '.txt'
+        };
+    </script>
+      <script type="text/javascript" src="../_static/jquery.js"></script>
+      <script type="text/javascript" src="../_static/underscore.js"></script>
+      <script type="text/javascript" src="../_static/doctools.js"></script>
+
+  
+
+  
+  
+    <script type="text/javascript" src="../_static/js/theme.js"></script>
+  
+
+  
+  
+  <script type="text/javascript">
+      jQuery(function () {
+          SphinxRtdTheme.StickyNav.enable();
+      });
+  </script>
+   
+
+</body>
+</html>

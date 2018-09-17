@@ -30,21 +30,14 @@ In this article, we'll give a basic introduction to the model and certain parts 
 Using SqlLite for testing
 -------------------
 
-.. WARNING::
-   If you dont't read the following, you may DESTROY Qshot. Seriously. So please read it:
+ .. WARNING::
+   Read the section on :ref:`my-reference-label`., or you may DESTROY Qshot.
 
-When using the model, by default, you are interacting directly with Qshot's official database. So any mistake you make while learning how to use SqlALchemy and Qshot could potentially lead to a lot of data being overwritten!
+TLDR: Put this at the beginning of you script while testing: ::
 
-The solution is to either have a local install of MySQL, and work with a mirror of the Qshot database, or to simply use an in-memory SqLite database. SqLite comes bundled with Python, so you can start testing the database functionality straight away without having to install anything.
-
-Whereas a local MySQL setup will let you interact with all the data that exists in Qshot, every time you run a script while using SqLite, it starts with an empty database. It only exists in memory, and disappears into the ether, never to be seen again, the moment the script finishes.
-
-To switch from MySQL to SqLite, simply include the following at the beginning of your script - before you import any other Qshot modules: ::
-
-  import qshot
-  qshot.database_config.init(sqlite=True)
-
-To use a local version of the MySql database, hack the ``_qshot_bootstrap.DatabaseConfig`` class.
+ import _qshot_bootstrap
+ _qshot_bootstrap.setup_test_environment()
+ from qshot.sql.model import *
 
 
 SqlAlchemy Introduction
@@ -60,6 +53,7 @@ So anyway... Normally, we would access the database using some kind of system ba
 
 With SqlAlchemy, tables are represented by classes, and all SQL statements can be written in a much more Pythonic, object oriented way: ::
 
+   >>> from qshot.sql.model import *
    >>> shot = Shot.find_by(projectname='my_movie', code='seq1_shot1')[0]
    >>> if shot.length > 800:
    ...     shot.description = 'A very long shot'
@@ -108,7 +102,7 @@ With standard SQL, in order to create a database table, we can run an SQL statem
 
 This table can be represented in SqlAlchemy by writing a class such as: ::
 
-    from qshot.sql.model_sqlite import *
+    from qshot.sql.model import *
 
     class Project(EntityBase):
         __tablename__ = 'Project'
@@ -197,7 +191,7 @@ In order to create a new database record, you need to do the following:
 
 Here's how to do it: ::
 
-  >>> from qshot.sql.model_sqlite import *
+  >>> from qshot.sql.model import *
   >>> project = Project(code='MyHappyProject')
   >>> project
   Project(name='MyHappyProject', code='MyHappyProject', id=None)
@@ -206,7 +200,7 @@ Here's how to do it: ::
   >>> project
   Project(name='MyHappyProject', code='MyHappyProject', id=1)
 
-This is equivalent to executing this SQL statement: ::
+This is equivalent to executing this SQL statement:
 
 .. code-block:: sql
 
@@ -245,7 +239,7 @@ Task.users         many    User.tasks         many
 
 Here are a few examples of how to create relationships between records with SqlAlchemy: ::
 
-    >>> from qshot.sql.model_sqlite import *
+    >>> from qshot.sql.model import *
     >>> myproject = Project('test_project')
     >>> shot1 = Shot('shot1', project=myproject)
     >>>
@@ -283,7 +277,7 @@ Complete example
 
 More of the same, using what we've learned so far ::
 
-   >>> from qshot.sql.model_sqlite import *
+   >>> from qshot.sql.model import *
    >>> prj = Project('test', name='Test')
    >>> prj
    Project(name='Test', code='test', id=None)

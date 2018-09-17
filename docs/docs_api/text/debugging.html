@@ -8,7 +8,7 @@
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>Debugging &mdash; Qshot 3.0-beta31c documentation</title>
+  <title>Debugging &mdash; Qshot 3.0-beta40 documentation</title>
   
 
   
@@ -35,7 +35,7 @@
         <link rel="index" title="Index"
               href="../genindex.html"/>
         <link rel="search" title="Search" href="../search.html"/>
-    <link rel="top" title="Qshot 3.0-beta31c documentation" href="../index.html"/>
+    <link rel="top" title="Qshot 3.0-beta40 documentation" href="../index.html"/>
         <link rel="up" title="Tutorials" href="../toc_tutorials.html"/>
         <link rel="next" title="Submitting Renders" href="submit_arnold.html"/>
         <link rel="prev" title="Tutorials" href="../toc_tutorials.html"/> 
@@ -67,7 +67,7 @@
             
             
               <div class="version">
-                3.0-beta31c
+                3.0-beta40
               </div>
             
           
@@ -92,7 +92,7 @@
             
             
               <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="../toc_sql.html">Database &amp; Api</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../toc_sql.html">SQL &amp; Database</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../toc_api.html">Api</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="../toc_tutorials.html">Tutorials</a><ul class="current">
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Debugging</a><ul>
@@ -117,9 +117,6 @@
 <li class="toctree-l2"><a class="reference internal" href="truckertexas.html">Tripletex</a></li>
 </ul>
 </li>
-</ul>
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="../toc_api.html">Api</a></li>
 </ul>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../toc_modules.html">Qshot Modules</a></li>
@@ -350,7 +347,7 @@ what error message to show, and whether to display a gui dialog or just print th
 <span id="qshot-lib-error-reporting"></span><h2>qshot.lib.error_reporting<a class="headerlink" href="#module-qshot.lib.error_reporting" title="Permalink to this headline">¶</a></h2>
 <dl class="class">
 <dt id="qshot.lib.error_reporting.CatchErrorContext">
-<em class="property">class </em><code class="descclassname">qshot.lib.error_reporting.</code><code class="descname">CatchErrorContext</code><span class="sig-paren">(</span><em>message=''</em>, <em>return_value=None</em>, <em>dialog=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_reporting.CatchErrorContext" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><code class="descclassname">qshot.lib.error_reporting.</code><code class="descname">CatchErrorContext</code><span class="sig-paren">(</span><em>message=''</em>, <em>dialog=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_reporting.CatchErrorContext" title="Permalink to this definition">¶</a></dt>
 <dd><p>Context manager that reports any errors that are raised inside the context to Rollbar.:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">with</span> <span class="n">CatchErrorContext</span><span class="p">(</span><span class="n">message</span> <span class="o">=</span> <span class="s1">&#39;oh darn&#39;</span><span class="p">):</span>
        <span class="n">result</span> <span class="o">=</span> <span class="n">foobar</span><span class="p">()</span>
@@ -363,7 +360,6 @@ what error message to show, and whether to display a gui dialog or just print th
 <tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
 <li><strong>message</strong> (<em>str</em>) – A message that will be printed if an eception is failed.
 When not passed (default), the eception message will be printed instead.</li>
-<li><strong>return_value</strong> (<em>mixed</em>) – A value to return to the caller if an eception is raised.</li>
 <li><strong>dialog</strong> (<em>bool</em>) – Display the error message in a Qt dialog. Only implemented in Maya for now.</li>
 </ul>
 </td>
@@ -502,13 +498,15 @@ exception will be raised. This is recommended for dev environments.</p>
 
 <dl class="function">
 <dt id="qshot.lib.error_reporting.report_exception">
-<code class="descclassname">qshot.lib.error_reporting.</code><code class="descname">report_exception</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_reporting.report_exception" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.error_reporting.</code><code class="descname">report_exception</code><span class="sig-paren">(</span><em>exc_info=None</em>, <em>extra_data=None</em>, <em>request=None</em>, <em>payload_data=None</em>, <em>level=None</em>, <em>print_=False</em>, <em>return_all_data=False</em>, <em>use_qshot_errorlogger=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_reporting.report_exception" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.error_reporting.report_message">
-<code class="descclassname">qshot.lib.error_reporting.</code><code class="descname">report_message</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_reporting.report_message" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
+<code class="descclassname">qshot.lib.error_reporting.</code><code class="descname">report_message</code><span class="sig-paren">(</span><em>message</em>, <em>level='info'</em>, <em>extra_data=None</em>, <em>request=None</em>, <em>payload_data=None</em>, <em>return_all_data=False</em>, <em>use_qshot_errorlogger=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_reporting.report_message" title="Permalink to this definition">¶</a></dt>
+<dd><p>Send a message to RollBar - optionally using original <code class="docutils literal notranslate"><span class="pre">rollbar</span></code> module
+instead of <code class="docutils literal notranslate"><span class="pre">ErrorLogger</span></code> if <code class="docutils literal notranslate"><span class="pre">use_qshot_errorlogger</span></code> is False</p>
+</dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.error_reporting.simple_traceback">
@@ -563,7 +561,7 @@ exception will be raised. This is recommended for dev environments.</p>
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../',
-            VERSION:'3.0-beta31c',
+            VERSION:'3.0-beta40',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true,

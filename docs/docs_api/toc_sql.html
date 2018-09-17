@@ -8,7 +8,7 @@
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>Database &amp; Api &mdash; Qshot 3.0-beta31c documentation</title>
+  <title>SQL &amp; Database &mdash; Qshot 3.0-beta40 documentation</title>
   
 
   
@@ -35,7 +35,7 @@
         <link rel="index" title="Index"
               href="genindex.html"/>
         <link rel="search" title="Search" href="search.html"/>
-    <link rel="top" title="Qshot 3.0-beta31c documentation" href="index.html"/>
+    <link rel="top" title="Qshot 3.0-beta40 documentation" href="index.html"/>
         <link rel="next" title="SqlAlchemy" href="text/sql.html"/>
         <link rel="prev" title="Qshot Documentation" href="index.html"/> 
 
@@ -66,7 +66,7 @@
             
             
               <div class="version">
-                3.0-beta31c
+                3.0-beta40
               </div>
             
           
@@ -91,18 +91,15 @@
             
             
               <ul class="current">
-<li class="toctree-l1 current"><a class="current reference internal" href="#">Database &amp; Api</a><ul>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">SQL &amp; Database</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="text/sql.html">SqlAlchemy</a></li>
 <li class="toctree-l2"><a class="reference internal" href="text/sql_querying.html">SqlAlchemy Querying</a></li>
 <li class="toctree-l2"><a class="reference internal" href="text/sql_advanced.html">Advanced SqlAlchemy</a></li>
-<li class="toctree-l2"><a class="reference internal" href="text/model.html">Database Tables</a></li>
+<li class="toctree-l2"><a class="reference internal" href="text/model.html">Database Model Classes</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="toc_api.html">Api</a></li>
 <li class="toctree-l1"><a class="reference internal" href="toc_tutorials.html">Tutorials</a></li>
-</ul>
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="toc_api.html">Api</a></li>
 </ul>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="toc_modules.html">Qshot Modules</a></li>
@@ -150,7 +147,7 @@
     
       <li><a href="index.html">Docs</a> &raquo;</li>
         
-      <li>Database &amp; Api</li>
+      <li>SQL &amp; Database</li>
     
     
       <li class="wy-breadcrumbs-aside">
@@ -169,8 +166,24 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
             
-  <div class="section" id="database-api">
-<h1>Database &amp; Api<a class="headerlink" href="#database-api" title="Permalink to this headline">¶</a></h1>
+  <div class="section" id="sql-database">
+<h1>SQL &amp; Database<a class="headerlink" href="#sql-database" title="Permalink to this headline">¶</a></h1>
+<div class="admonition warning">
+<p class="first admonition-title">Warning</p>
+<p class="last">Read the page on <a class="reference internal" href="text/sqlite.html#my-reference-label"><span class="std std-ref">Using SqlLite for testing</span></a>, or you may DESTROY Qshot.</p>
+</div>
+<p>Qshot offers two layers of control for interacting with the database.</p>
+<blockquote>
+<div><ul class="simple">
+<li><strong>qshot.api</strong> provides a number of functions for finding,
+creating and updating database records.</li>
+<li><strong>qshot.sql.model</strong> is the underlying system for communicating with the database.
+It uses <code class="docutils literal notranslate"><span class="pre">SqlAlchemy</span></code>.</li>
+</ul>
+</div></blockquote>
+<p>Generally, the api is easier to use, but it is not complete yet.</p>
+<p>You should have at least a basic understanding of how the model works,
+but with some exceptions, the api should be enough for general use.</p>
 <div class="toctree-wrapper compound">
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="text/sql.html">SqlAlchemy</a><ul>
@@ -209,22 +222,23 @@
 <li class="toctree-l2"><a class="reference internal" href="text/sql_advanced.html#threading">Threading</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="text/model.html">Database Tables</a><ul>
+<li class="toctree-l1"><a class="reference internal" href="text/model.html">Database Model Classes</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="text/model.html#activity">Activity</a></li>
 <li class="toctree-l2"><a class="reference internal" href="text/model.html#asset">Asset</a></li>
 <li class="toctree-l2"><a class="reference internal" href="text/model.html#assetfile">Assetfile</a></li>
 <li class="toctree-l2"><a class="reference internal" href="text/model.html#audiofile">Audiofile</a></li>
 <li class="toctree-l2"><a class="reference internal" href="text/model.html#candidate">Candidate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="text/model.html#columnschema">ColumnSchema</a></li>
 <li class="toctree-l2"><a class="reference internal" href="text/model.html#computer">Computer</a></li>
 <li class="toctree-l2"><a class="reference internal" href="text/model.html#config">Config</a></li>
+<li class="toctree-l2"><a class="reference internal" href="text/model.html#customcolumn">CustomColumn</a></li>
 <li class="toctree-l2"><a class="reference internal" href="text/model.html#media">Media</a></li>
 <li class="toctree-l2"><a class="reference internal" href="text/model.html#movie">Movie</a></li>
 <li class="toctree-l2"><a class="reference internal" href="text/model.html#note">Note</a></li>
-<li class="toctree-l2"><a class="reference internal" href="text/model.html#playlist">Playlist</a></li>
-<li class="toctree-l2"><a class="reference internal" href="text/model.html#playlistentry">Playlistentry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="text/model.html#project">Project</a></li>
 <li class="toctree-l2"><a class="reference internal" href="text/model.html#projectfile">ProjectFile</a></li>
 <li class="toctree-l2"><a class="reference internal" href="text/model.html#publishevent">PublishEvent</a></li>
+<li class="toctree-l2"><a class="reference internal" href="text/model.html#renderjob">Renderjob</a></li>
 <li class="toctree-l2"><a class="reference internal" href="text/model.html#reply">Reply</a></li>
 <li class="toctree-l2"><a class="reference internal" href="text/model.html#retired">Retired</a></li>
 <li class="toctree-l2"><a class="reference internal" href="text/model.html#scene">Scene</a></li>
@@ -286,7 +300,7 @@
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'./',
-            VERSION:'3.0-beta31c',
+            VERSION:'3.0-beta40',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true,

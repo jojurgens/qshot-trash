@@ -1,8 +1,8 @@
-API Util
-===========
+qshot.api.util
+==============
 
 
-.. automodule:: qshot.api.__init__
+.. automodule:: qshot.api.util.__init__
     :members:
 
 **Modules:**
@@ -10,39 +10,47 @@ API Util
 .. toctree::
    :maxdepth: 1
 
-   ../modules/qshot.api.duplicate
-   ../modules/qshot.api.mail
-   ../modules/qshot.api.retire
+   ../modules/qshot.api.util.bulk_create
+   ../modules/qshot.api.util.copy_move
+   ../modules/qshot.api.util.move
+   ../modules/qshot.api.util.restore
 
 
-duplicate
+bulk_create
+-----------
+
+
+.. automodule:: qshot.api.util.bulk_create
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+
+copy_move
 ---------
 
 
-.. automodule:: qshot.api.duplicate
+.. automodule:: qshot.api.util.copy_move
     :members:
     :undoc-members:
     :show-inheritance:
 
 
-
-mail
+move
 ----
 
 
-.. automodule:: qshot.api.mail
+.. automodule:: qshot.api.util.move
     :members:
     :undoc-members:
     :show-inheritance:
 
 
+restore
+-------
 
 
-retire
-------
-
-
-.. automodule:: qshot.api.retire
+.. automodule:: qshot.api.util.restore
     :members:
     :undoc-members:
     :show-inheritance:

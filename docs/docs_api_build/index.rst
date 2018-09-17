@@ -2,10 +2,10 @@
 Qshot Documentation
 ********************************************************************************
 
-.. WARNING::
-   Except for the Database & Api tutorial, most of this documentation is incomplete, outdated or flat out wrong!!!
+Very incomplete documentation for Qshot developers. A lot of work remains
+on this, but at least it's a start if Jo is hit by a bus.
 
-Tutorials
+Api & DatabaseShit
 ===========================================================
 
 .. toctree::
@@ -14,14 +14,6 @@ Tutorials
    toc_sql
    toc_api
    toc_tutorials
-
-Qshot Api
-===========================================================
-
-.. toctree::
-   :maxdepth: 4
-
-   toc_api
 
 Stuff
 ===========================================================

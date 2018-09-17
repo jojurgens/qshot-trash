@@ -1,0 +1,920 @@
+
+
+<!DOCTYPE html>
+<!--[if IE 8]><html class="no-js lt-ie9" lang="en" > <![endif]-->
+<!--[if gt IE 8]><!--> <html class="no-js" lang="en" > <!--<![endif]-->
+<head>
+  <meta charset="utf-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <title>qshot.core &mdash; Qshot 3.0-beta40 documentation</title>
+  
+
+  
+  
+  
+  
+
+  
+
+  
+  
+    
+
+  
+
+  
+  
+    <link rel="stylesheet" href="../../_static/css/theme.css" type="text/css" />
+  
+
+  
+
+  
+        <link rel="index" title="Index"
+              href="../../genindex.html"/>
+        <link rel="search" title="Search" href="../../search.html"/>
+    <link rel="top" title="Qshot 3.0-beta40 documentation" href="../../index.html"/>
+        <link rel="up" title="Qshot Modules" href="../../toc_modules.html"/>
+        <link rel="next" title="qshot.lib.edl" href="qshot.lib.edl.html"/>
+        <link rel="prev" title="Commands" href="../../packages/_commands.html"/> 
+
+  
+  <script src="../../_static/js/modernizr.min.js"></script>
+
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+   
+  <div class="wy-grid-for-nav">
+
+    
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search">
+          
+
+          
+            <a href="../../index.html" class="icon icon-home"> Qshot
+          
+
+          
+          </a>
+
+          
+            
+            
+              <div class="version">
+                3.0-beta40
+              </div>
+            
+          
+
+          
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+          
+        </div>
+
+        <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
+          
+            
+            
+              
+            
+            
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../toc_sql.html">SQL &amp; Database</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../toc_api.html">Api</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../toc_tutorials.html">Tutorials</a></li>
+</ul>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../../toc_modules.html">Qshot Modules</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../packages/api-main.html">Api Main</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../packages/api-entities.html">API Entity Types</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../packages/api-util.html">qshot.api.util</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../packages/_commands.html">Commands</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">qshot.core</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.core.application">application</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.core.base_application">base_application</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.core.exceptions">exceptions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.core.preferences">preferences</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.core.support">support</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.edl.html">qshot.lib.edl</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.qpath.html">qshot.lib.qpath</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.html">qshot.lib</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.projectpaths.html">qshot.projectpaths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.projectpaths.commands.html">qshot.projectpaths.commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.sql.html">qshot.sql</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html">qshot.programs.maya</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.dragon.html">qshot.programs.dragon</a></li>
+</ul>
+</li>
+</ul>
+
+            
+          
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+
+      
+      <nav class="wy-nav-top" role="navigation" aria-label="top navigation">
+        
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Qshot</a>
+        
+      </nav>
+
+
+      
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div role="navigation" aria-label="breadcrumbs navigation">
+
+  <ul class="wy-breadcrumbs">
+    
+      <li><a href="../../index.html">Docs</a> &raquo;</li>
+        
+          <li><a href="../../toc_modules.html">Qshot Modules</a> &raquo;</li>
+        
+      <li>qshot.core</li>
+    
+    
+      <li class="wy-breadcrumbs-aside">
+        
+            
+            <a href="../../_sources/individual_modules/packages/qshot.core.rst.txt" rel="nofollow"> View page source</a>
+          
+        
+      </li>
+    
+  </ul>
+
+  
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+            
+  <div class="section" id="module-qshot.core.__init__">
+<span id="qshot-core"></span><h1>qshot.core<a class="headerlink" href="#module-qshot.core.__init__" title="Permalink to this headline">¶</a></h1>
+<p><strong>Modules:</strong></p>
+<div class="toctree-wrapper compound">
+</div>
+<div class="section" id="module-qshot.core.application">
+<span id="application"></span><h2>application<a class="headerlink" href="#module-qshot.core.application" title="Permalink to this headline">¶</a></h2>
+<dl class="class">
+<dt id="qshot.core.application.Api">
+<em class="property">class </em><code class="descclassname">qshot.core.application.</code><code class="descname">Api</code><span class="sig-paren">(</span><em>app</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Api" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<dl class="attribute">
+<dt id="qshot.core.application.Api.data_source">
+<code class="descname">data_source</code><em class="property"> = 'api'</em><a class="headerlink" href="#qshot.core.application.Api.data_source" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.application.Api.find">
+<code class="descname">find</code><span class="sig-paren">(</span><em>*args</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Api.find" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.application.Api.find_one">
+<code class="descname">find_one</code><span class="sig-paren">(</span><em>*args</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Api.find_one" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.application.Api.select">
+<code class="descname">select</code><span class="sig-paren">(</span><em>table</em>, <em>columns</em>, <em>where</em>, <em>group_by=''</em>, <em>order_by='code'</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Api.select" title="Permalink to this definition">¶</a></dt>
+<dd><p>Execute an Sql query - table, columns, where, group_by, order_by</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.application.Api.set_column_value">
+<code class="descname">set_column_value</code><span class="sig-paren">(</span><em>entity_type</em>, <em>ids</em>, <em>key</em>, <em>value</em>, <em>return_type</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Api.set_column_value" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.application.Api.set_task_value">
+<code class="descname">set_task_value</code><span class="sig-paren">(</span><em>link_type</em>, <em>link_id</em>, <em>step</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Api.set_task_value" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.core.application.AppRegistry">
+<em class="property">class </em><code class="descclassname">qshot.core.application.</code><code class="descname">AppRegistry</code><span class="sig-paren">(</span><em>app</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.AppRegistry" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.core.application.Application">
+<em class="property">class </em><code class="descclassname">qshot.core.application.</code><code class="descname">Application</code><span class="sig-paren">(</span><em>parent_app=None</em>, <em>parent_widget=None</em>, <em>project=''</em>, <em>errorlogger=''</em>, <em>registry=None</em>, <em>save_settings_on_close=False</em>, <em>overrides=None</em>, <em>id_2018=None</em>, <em>save_prefs_to_db=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Application" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<dl class="method">
+<dt id="qshot.core.application.Application.app_command">
+<code class="descname">app_command</code><span class="sig-paren">(</span><em>operation</em>, <em>args</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Application.app_command" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.application.Application.clear_context">
+<code class="descname">clear_context</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Application.clear_context" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.application.Application.connect_signal">
+<code class="descname">connect_signal</code><span class="sig-paren">(</span><em>signal</em>, <em>slot=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Application.connect_signal" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.application.Application.context_from_path">
+<code class="descname">context_from_path</code><span class="sig-paren">(</span><em>path</em>, <em>caller=''</em>, <em>errors='strict'</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Application.context_from_path" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.core.application.Application.dbconfig">
+<code class="descname">dbconfig</code><a class="headerlink" href="#qshot.core.application.Application.dbconfig" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.application.Application.entity_from_path">
+<code class="descname">entity_from_path</code><span class="sig-paren">(</span><em>path</em>, <em>errors='strict'</em>, <em>caller=''</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Application.entity_from_path" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.application.Application.exec_">
+<code class="descname">exec_</code><span class="sig-paren">(</span><em>exit_on_close=True</em>, <em>dark_scheme=True</em>, <em>plastique=True</em>, <em>splashscreen=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Application.exec_" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.application.Application.execute_command">
+<code class="descname">execute_command</code><span class="sig-paren">(</span><em>operation</em>, <em>args=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Application.execute_command" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.application.Application.find">
+<code class="descname">find</code><span class="sig-paren">(</span><em>*args</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Application.find" title="Permalink to this definition">¶</a></dt>
+<dd><p>Find something. Shortcut to <a href="#id1"><span class="problematic" id="id2">``</span></a>self.api.find()`</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.application.Application.find_one">
+<code class="descname">find_one</code><span class="sig-paren">(</span><em>*args</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Application.find_one" title="Permalink to this definition">¶</a></dt>
+<dd><p>Find just one thing. Shortcut to <a href="#id3"><span class="problematic" id="id4">``</span></a>self.api.find_one()`</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.application.Application.get_context">
+<code class="descname">get_context</code><span class="sig-paren">(</span><em>entity</em>, <em>project=None</em>, <em>task=None</em>, <em>version=None</em>, <em>step=''</em>, <em>path=''</em>, <em>**swallow</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Application.get_context" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns a context for the given entity - and task and version when passed.
+The context is <em>not</em> set as the app-wide context.
+Use <code class="docutils literal notranslate"><span class="pre">Application.set_context()</span></code> for that.</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.application.Application.raise_exception">
+<code class="descname">raise_exception</code><span class="sig-paren">(</span><em>err</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Application.raise_exception" title="Permalink to this definition">¶</a></dt>
+<dd><p>Re-raise an exception with the original message and traceback.</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.application.Application.register_widget">
+<code class="descname">register_widget</code><span class="sig-paren">(</span><em>name</em>, <em>widget</em>, <em>persistent=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Application.register_widget" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.application.Application.report_exception">
+<code class="descname">report_exception</code><span class="sig-paren">(</span><em>exc_info=None</em>, <em>extra_data=None</em>, <em>request=None</em>, <em>payload_data=None</em>, <em>level=None</em>, <em>print_=False</em>, <em>ignore_if_attached=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Application.report_exception" title="Permalink to this definition">¶</a></dt>
+<dd><p>Helper method for calling <code class="docutils literal notranslate"><span class="pre">App.debug.errorlogger.report_rollbar_exception</span></code></p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.application.Application.report_message">
+<code class="descname">report_message</code><span class="sig-paren">(</span><em>message</em>, <em>level='debug'</em>, <em>extra_data=None</em>, <em>request=None</em>, <em>payload_data=None</em>, <em>test=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Application.report_message" title="Permalink to this definition">¶</a></dt>
+<dd><p>Helper method for calling <code class="docutils literal notranslate"><span class="pre">App.debug.errorlogger.report_rollbar_message</span></code></p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.application.Application.restart">
+<code class="descname">restart</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Application.restart" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.application.Application.run_database_maintenance">
+<code class="descname">run_database_maintenance</code><span class="sig-paren">(</span><em>*args</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Application.run_database_maintenance" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.application.Application.select">
+<code class="descname">select</code><span class="sig-paren">(</span><em>*args</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Application.select" title="Permalink to this definition">¶</a></dt>
+<dd><p>Execute an Sql query - table, columns, where, group_by, order_by.
+Shortcut to <a href="#id5"><span class="problematic" id="id6">``</span></a>self.api.select()`</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.application.Application.set_context">
+<code class="descname">set_context</code><span class="sig-paren">(</span><em>entity</em>, <em>project=None</em>, <em>task=None</em>, <em>version=None</em>, <em>step=''</em>, <em>path=''</em>, <em>**swallow</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Application.set_context" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.application.Application.set_project">
+<code class="descname">set_project</code><span class="sig-paren">(</span><em>project=None</em>, <em>set_default=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Application.set_project" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.application.Application.shutdown">
+<code class="descname">shutdown</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Application.shutdown" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.application.Application.validate">
+<code class="descname">validate</code><span class="sig-paren">(</span><em>*args</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Application.validate" title="Permalink to this definition">¶</a></dt>
+<dd><p>Data validator. Must be implemented in child class</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.core.application.Cache">
+<em class="property">class </em><code class="descclassname">qshot.core.application.</code><code class="descname">Cache</code><span class="sig-paren">(</span><em>app</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Cache" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Different versions of this implemented all over the place</p>
+<dl class="method">
+<dt id="qshot.core.application.Cache.get">
+<code class="descname">get</code><span class="sig-paren">(</span><em>what</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Cache.get" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.core.application.Cache.projects">
+<code class="descname">projects</code><a class="headerlink" href="#qshot.core.application.Cache.projects" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.core.application.Cache.tags">
+<code class="descname">tags</code><a class="headerlink" href="#qshot.core.application.Cache.tags" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.application.Cache.update_and_get_and_stuff">
+<code class="descname">update_and_get_and_stuff</code><span class="sig-paren">(</span><em>what</em>, <em>insert_values=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Cache.update_and_get_and_stuff" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.core.application.Commands">
+<em class="property">class </em><code class="descclassname">qshot.core.application.</code><code class="descname">Commands</code><a class="headerlink" href="#qshot.core.application.Commands" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.core.application.Gui">
+<em class="property">class </em><code class="descclassname">qshot.core.application.</code><code class="descname">Gui</code><span class="sig-paren">(</span><em>app</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Gui" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<dl class="method">
+<dt id="qshot.core.application.Gui.apply_dark_scheme">
+<code class="descname">apply_dark_scheme</code><span class="sig-paren">(</span><em>scheme='dark'</em>, <em>plastique=True</em>, <em>applyPalette=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Gui.apply_dark_scheme" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.application.Gui.build_reload_button">
+<code class="descname">build_reload_button</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Gui.build_reload_button" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.application.Gui.build_wing_button">
+<code class="descname">build_wing_button</code><span class="sig-paren">(</span><em>parent=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Gui.build_wing_button" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.application.Gui.hidePopupThing">
+<code class="descname">hidePopupThing</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Gui.hidePopupThing" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.application.Gui.orphan_widgets">
+<code class="descname">orphan_widgets</code><span class="sig-paren">(</span><em>print_=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Gui.orphan_widgets" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.application.Gui.qapplication">
+<code class="descname">qapplication</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Gui.qapplication" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.application.Gui.register_thing">
+<code class="descname">register_thing</code><span class="sig-paren">(</span><em>what</em>, <em>widget</em>, <em>weakref=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Gui.register_thing" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.application.Gui.reload_stylesheet">
+<code class="descname">reload_stylesheet</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Gui.reload_stylesheet" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.application.Gui.save_on_close">
+<code class="descname">save_on_close</code><span class="sig-paren">(</span><em>enable</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Gui.save_on_close" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.application.Gui.setArrowCursor">
+<code class="descname">setArrowCursor</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Gui.setArrowCursor" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.application.Gui.setBusyCursor">
+<code class="descname">setBusyCursor</code><span class="sig-paren">(</span><em>restore=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Gui.setBusyCursor" title="Permalink to this definition">¶</a></dt>
+<dd><p>Set the cursor to BusyCursor on App’s window. Optionally run a timer
+that restores to ArrowCursor after given amount of time (in milliseconds),
+in case something fails in the calling code, so that the cursor is never
+restored there</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.application.Gui.set_widget_stylesheet">
+<code class="descname">set_widget_stylesheet</code><span class="sig-paren">(</span><em>name</em>, <em>widget</em>, <em>*args</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Gui.set_widget_stylesheet" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.application.Gui.showPopupThing">
+<code class="descname">showPopupThing</code><span class="sig-paren">(</span><em>message</em>, <em>timeout=4000</em>, <em>parent=None</em>, <em>underMouse=False</em>, <em>point=None</em>, <em>dev=False</em>, <em>closable=False</em>, <em>undoable=False</em>, <em>undo_callback=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Gui.showPopupThing" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.application.Gui.show_error">
+<code class="descname">show_error</code><span class="sig-paren">(</span><em>message</em>, <em>title=''</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Gui.show_error" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.application.Gui.show_info">
+<code class="descname">show_info</code><span class="sig-paren">(</span><em>message</em>, <em>title=''</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Gui.show_info" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.application.Gui.show_question">
+<code class="descname">show_question</code><span class="sig-paren">(</span><em>question</em>, <em>title='Question'</em>, <em>default_yes=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Gui.show_question" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.application.Gui.show_question2">
+<code class="descname">show_question2</code><span class="sig-paren">(</span><em>text</em>, <em>title='Question'</em>, <em>informative_text=''</em>, <em>detailed_text=''</em>, <em>default_button=None</em>, <em>buttons=None</em>, <em>move_to_cursor=True</em>, <em>move_to_widget=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Gui.show_question2" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.application.Gui.show_scripteditor">
+<code class="descname">show_scripteditor</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Gui.show_scripteditor" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.application.Gui.show_shell">
+<code class="descname">show_shell</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Gui.show_shell" title="Permalink to this definition">¶</a></dt>
+<dd><p>Add a spyderlib internalShell</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.application.Gui.show_traceback">
+<code class="descname">show_traceback</code><span class="sig-paren">(</span><em>exception</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Gui.show_traceback" title="Permalink to this definition">¶</a></dt>
+<dd><p>Show a big and scary dialog to the user displaying a complete traceback
+and the exception text. Then re-raise the actual exception.</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.application.Gui.show_warning">
+<code class="descname">show_warning</code><span class="sig-paren">(</span><em>message</em>, <em>title=''</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Gui.show_warning" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.application.Gui.vlc_widget">
+<code class="descname">vlc_widget</code><span class="sig-paren">(</span><em>parent</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.Gui.vlc_widget" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.core.application.Gui.window">
+<code class="descname">window</code><a class="headerlink" href="#qshot.core.application.Gui.window" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.core.application.app_factory">
+<code class="descclassname">qshot.core.application.</code><code class="descname">app_factory</code><span class="sig-paren">(</span><em>id</em>, <em>window</em>, <em>appplication_class=&lt;class 'qshot.core.application.Application'&gt;</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.app_factory" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.core.application.connect_app2018">
+<code class="descclassname">qshot.core.application.</code><code class="descname">connect_app2018</code><span class="sig-paren">(</span><em>thing</em>, <em>app=None</em>, <em>name=''</em>, <em>signals=None</em>, <em>get_from_parent=True</em>, <em>persistent=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.connect_app2018" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.core.application.connect_to_app2">
+<code class="descclassname">qshot.core.application.</code><code class="descname">connect_to_app2</code><span class="sig-paren">(</span><em>widget</em>, <em>app=None</em>, <em>name=''</em>, <em>persistent=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.connect_to_app2" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.core.application.get_app_from_parent">
+<code class="descclassname">qshot.core.application.</code><code class="descname">get_app_from_parent</code><span class="sig-paren">(</span><em>widget</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.get_app_from_parent" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.core.application.restart_app">
+<code class="descclassname">qshot.core.application.</code><code class="descname">restart_app</code><span class="sig-paren">(</span><em>current</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.restart_app" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</div>
+<div class="section" id="module-qshot.core.base_application">
+<span id="base-application"></span><h2>base_application<a class="headerlink" href="#module-qshot.core.base_application" title="Permalink to this headline">¶</a></h2>
+<dl class="class">
+<dt id="qshot.core.base_application.BaseApplication">
+<em class="property">class </em><code class="descclassname">qshot.core.base_application.</code><code class="descname">BaseApplication</code><span class="sig-paren">(</span><em>errorlogger=''</em>, <em>error_logger=''</em>, <em>window=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.base_application.BaseApplication" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Experiment with NOT having the whole App shebang on simple app classes
+that don’t need everything - such as MsSync</p>
+<dl class="attribute">
+<dt id="qshot.core.base_application.BaseApplication.dbconfig">
+<code class="descname">dbconfig</code><a class="headerlink" href="#qshot.core.base_application.BaseApplication.dbconfig" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.base_application.BaseApplication.raise_exception">
+<code class="descname">raise_exception</code><span class="sig-paren">(</span><em>err</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.base_application.BaseApplication.raise_exception" title="Permalink to this definition">¶</a></dt>
+<dd><p>Re-raise an exception with the original message and traceback.</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.base_application.BaseApplication.report_exception">
+<code class="descname">report_exception</code><span class="sig-paren">(</span><em>exc_info=None</em>, <em>extra_data=None</em>, <em>request=None</em>, <em>payload_data=None</em>, <em>level=None</em>, <em>print_=False</em>, <em>ignore_if_attached=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.base_application.BaseApplication.report_exception" title="Permalink to this definition">¶</a></dt>
+<dd><p>Helper method for calling <code class="docutils literal notranslate"><span class="pre">App.debug.errorlogger.report_rollbar_exception</span></code></p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.base_application.BaseApplication.report_message">
+<code class="descname">report_message</code><span class="sig-paren">(</span><em>message</em>, <em>level='debug'</em>, <em>extra_data=None</em>, <em>request=None</em>, <em>payload_data=None</em>, <em>test=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.base_application.BaseApplication.report_message" title="Permalink to this definition">¶</a></dt>
+<dd><p>Helper method for calling <code class="docutils literal notranslate"><span class="pre">App.debug.errorlogger.report_rollbar_message</span></code></p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.core.base_application.Gui">
+<em class="property">class </em><code class="descclassname">qshot.core.base_application.</code><code class="descname">Gui</code><span class="sig-paren">(</span><em>widget</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.base_application.Gui" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Quick hack to support having calls to a few basic gui methods, for
+showing messages, setting BusyCursor, etc in standalone apps without
+having them fail because no gui exists.</p>
+<dl class="method">
+<dt id="qshot.core.base_application.Gui.setArrowCursor">
+<code class="descname">setArrowCursor</code><span class="sig-paren">(</span><em>*args</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.base_application.Gui.setArrowCursor" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.base_application.Gui.setBusyCursor">
+<code class="descname">setBusyCursor</code><span class="sig-paren">(</span><em>*args</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.base_application.Gui.setBusyCursor" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.base_application.Gui.show_error">
+<code class="descname">show_error</code><span class="sig-paren">(</span><em>message</em>, <em>title=''</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.base_application.Gui.show_error" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.base_application.Gui.show_info">
+<code class="descname">show_info</code><span class="sig-paren">(</span><em>message</em>, <em>title=''</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.base_application.Gui.show_info" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.base_application.Gui.show_warning">
+<code class="descname">show_warning</code><span class="sig-paren">(</span><em>message</em>, <em>title=''</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.base_application.Gui.show_warning" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+</div>
+<div class="section" id="module-qshot.core.exceptions">
+<span id="exceptions"></span><h2>exceptions<a class="headerlink" href="#module-qshot.core.exceptions" title="Permalink to this headline">¶</a></h2>
+<dl class="exception">
+<dt id="qshot.core.exceptions.ArgumentError">
+<em class="property">exception </em><code class="descclassname">qshot.core.exceptions.</code><code class="descname">ArgumentError</code><a class="headerlink" href="#qshot.core.exceptions.ArgumentError" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.core.exceptions.QshotError" title="qshot.core.exceptions.QshotError"><code class="xref py py-class docutils literal notranslate"><span class="pre">qshot.core.exceptions.QshotError</span></code></a></p>
+</dd></dl>
+
+<dl class="exception">
+<dt id="qshot.core.exceptions.DatabaseError">
+<em class="property">exception </em><code class="descclassname">qshot.core.exceptions.</code><code class="descname">DatabaseError</code><a class="headerlink" href="#qshot.core.exceptions.DatabaseError" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.core.exceptions.QshotError" title="qshot.core.exceptions.QshotError"><code class="xref py py-class docutils literal notranslate"><span class="pre">qshot.core.exceptions.QshotError</span></code></a></p>
+</dd></dl>
+
+<dl class="exception">
+<dt id="qshot.core.exceptions.DebugError">
+<em class="property">exception </em><code class="descclassname">qshot.core.exceptions.</code><code class="descname">DebugError</code><a class="headerlink" href="#qshot.core.exceptions.DebugError" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.core.exceptions.QshotError" title="qshot.core.exceptions.QshotError"><code class="xref py py-class docutils literal notranslate"><span class="pre">qshot.core.exceptions.QshotError</span></code></a></p>
+</dd></dl>
+
+<dl class="exception">
+<dt id="qshot.core.exceptions.FilterError">
+<em class="property">exception </em><code class="descclassname">qshot.core.exceptions.</code><code class="descname">FilterError</code><a class="headerlink" href="#qshot.core.exceptions.FilterError" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.core.exceptions.QshotError" title="qshot.core.exceptions.QshotError"><code class="xref py py-class docutils literal notranslate"><span class="pre">qshot.core.exceptions.QshotError</span></code></a></p>
+</dd></dl>
+
+<dl class="exception">
+<dt id="qshot.core.exceptions.FindOneError">
+<em class="property">exception </em><code class="descclassname">qshot.core.exceptions.</code><code class="descname">FindOneError</code><a class="headerlink" href="#qshot.core.exceptions.FindOneError" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.core.exceptions.QshotError" title="qshot.core.exceptions.QshotError"><code class="xref py py-class docutils literal notranslate"><span class="pre">qshot.core.exceptions.QshotError</span></code></a></p>
+</dd></dl>
+
+<dl class="exception">
+<dt id="qshot.core.exceptions.HandledError">
+<em class="property">exception </em><code class="descclassname">qshot.core.exceptions.</code><code class="descname">HandledError</code><a class="headerlink" href="#qshot.core.exceptions.HandledError" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.core.exceptions.QshotError" title="qshot.core.exceptions.QshotError"><code class="xref py py-class docutils literal notranslate"><span class="pre">qshot.core.exceptions.QshotError</span></code></a></p>
+<p>An error that has already been dealt with - meaning we can disregard
+any occurrences in error logs and similar</p>
+</dd></dl>
+
+<dl class="exception">
+<dt id="qshot.core.exceptions.NothingFoundError">
+<em class="property">exception </em><code class="descclassname">qshot.core.exceptions.</code><code class="descname">NothingFoundError</code><a class="headerlink" href="#qshot.core.exceptions.NothingFoundError" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.core.exceptions.QshotError" title="qshot.core.exceptions.QshotError"><code class="xref py py-class docutils literal notranslate"><span class="pre">qshot.core.exceptions.QshotError</span></code></a></p>
+</dd></dl>
+
+<dl class="exception">
+<dt id="qshot.core.exceptions.QshotError">
+<em class="property">exception </em><code class="descclassname">qshot.core.exceptions.</code><code class="descname">QshotError</code><a class="headerlink" href="#qshot.core.exceptions.QshotError" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">exceptions.Exception</span></code></p>
+</dd></dl>
+
+<dl class="exception">
+<dt id="qshot.core.exceptions.QueryError">
+<em class="property">exception </em><code class="descclassname">qshot.core.exceptions.</code><code class="descname">QueryError</code><a class="headerlink" href="#qshot.core.exceptions.QueryError" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.core.exceptions.QshotError" title="qshot.core.exceptions.QshotError"><code class="xref py py-class docutils literal notranslate"><span class="pre">qshot.core.exceptions.QshotError</span></code></a></p>
+</dd></dl>
+
+<dl class="exception">
+<dt id="qshot.core.exceptions.QueryRefactorError">
+<em class="property">exception </em><code class="descclassname">qshot.core.exceptions.</code><code class="descname">QueryRefactorError</code><a class="headerlink" href="#qshot.core.exceptions.QueryRefactorError" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.core.exceptions.QshotError" title="qshot.core.exceptions.QshotError"><code class="xref py py-class docutils literal notranslate"><span class="pre">qshot.core.exceptions.QshotError</span></code></a></p>
+</dd></dl>
+
+<dl class="exception">
+<dt id="qshot.core.exceptions.SchemaError">
+<em class="property">exception </em><code class="descclassname">qshot.core.exceptions.</code><code class="descname">SchemaError</code><a class="headerlink" href="#qshot.core.exceptions.SchemaError" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.core.exceptions.QshotError" title="qshot.core.exceptions.QshotError"><code class="xref py py-class docutils literal notranslate"><span class="pre">qshot.core.exceptions.QshotError</span></code></a></p>
+</dd></dl>
+
+<dl class="exception">
+<dt id="qshot.core.exceptions.UniqueNameError">
+<em class="property">exception </em><code class="descclassname">qshot.core.exceptions.</code><code class="descname">UniqueNameError</code><a class="headerlink" href="#qshot.core.exceptions.UniqueNameError" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.core.exceptions.QshotError" title="qshot.core.exceptions.QshotError"><code class="xref py py-class docutils literal notranslate"><span class="pre">qshot.core.exceptions.QshotError</span></code></a></p>
+</dd></dl>
+
+<dl class="exception">
+<dt id="qshot.core.exceptions.UserError">
+<em class="property">exception </em><code class="descclassname">qshot.core.exceptions.</code><code class="descname">UserError</code><a class="headerlink" href="#qshot.core.exceptions.UserError" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.core.exceptions.QshotError" title="qshot.core.exceptions.QshotError"><code class="xref py py-class docutils literal notranslate"><span class="pre">qshot.core.exceptions.QshotError</span></code></a></p>
+</dd></dl>
+
+</div>
+<div class="section" id="module-qshot.core.preferences">
+<span id="preferences"></span><h2>preferences<a class="headerlink" href="#module-qshot.core.preferences" title="Permalink to this headline">¶</a></h2>
+<dl class="class">
+<dt id="qshot.core.preferences.Preferences">
+<em class="property">class </em><code class="descclassname">qshot.core.preferences.</code><code class="descname">Preferences</code><span class="sig-paren">(</span><em>app</em>, <em>preference_defaults</em>, <em>save_prefs_to_db</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.preferences.Preferences" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Save user settings to database. Qshot mostly uses QSettings, but we will
+be changing to saving preferences to db, so that user settings remain the
+same on all machines.</p>
+<p>Note that <em>parts</em> of the settings are saved by the old main_config.GuiConfig
+class. As usual, this class here comes from a refactor that wasn’t finished.</p>
+<dl class="method">
+<dt id="qshot.core.preferences.Preferences.clear_preferences">
+<code class="descname">clear_preferences</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.preferences.Preferences.clear_preferences" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.preferences.Preferences.get">
+<code class="descname">get</code><span class="sig-paren">(</span><em>key</em>, <em>default=&lt;object object&gt;</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.preferences.Preferences.get" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.preferences.Preferences.keys">
+<code class="descname">keys</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.preferences.Preferences.keys" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.preferences.Preferences.save_preferences">
+<code class="descname">save_preferences</code><span class="sig-paren">(</span><em>echo=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.preferences.Preferences.save_preferences" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.preferences.Preferences.save_sidebars">
+<code class="descname">save_sidebars</code><span class="sig-paren">(</span><em>echo=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.preferences.Preferences.save_sidebars" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.preferences.Preferences.set_preference_value">
+<code class="descname">set_preference_value</code><span class="sig-paren">(</span><em>key</em>, <em>value</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.preferences.Preferences.set_preference_value" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+</div>
+<div class="section" id="module-qshot.core.support">
+<span id="support"></span><h2>support<a class="headerlink" href="#module-qshot.core.support" title="Permalink to this headline">¶</a></h2>
+<dl class="class">
+<dt id="qshot.core.support.ErrorLogger">
+<em class="property">class </em><code class="descclassname">qshot.core.support.</code><code class="descname">ErrorLogger</code><a class="headerlink" href="#qshot.core.support.ErrorLogger" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p><strong>Rollbar</strong> is an online error tracking tool that Qvisten currently has a
+subscription to. We can use this to log errors and messages from any
+program. Support for other error trackers may be added in the future.</p>
+<p>All errors that occur in Qshot (when not running inside Maya, Nuke or
+similar) are logged automatically. For other systems, we need to decide
+which functions to track errors on.</p>
+<dl class="method">
+<dt id="qshot.core.support.ErrorLogger.attach_rollbar">
+<code class="descname">attach_rollbar</code><span class="sig-paren">(</span><em>swallow_stdout=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.support.ErrorLogger.attach_rollbar" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.core.support.ErrorLogger.environment">
+<code class="descname">environment</code><em class="property"> = ''</em><a class="headerlink" href="#qshot.core.support.ErrorLogger.environment" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="classmethod">
+<dt id="qshot.core.support.ErrorLogger.init_rollbar">
+<em class="property">classmethod </em><code class="descname">init_rollbar</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.support.ErrorLogger.init_rollbar" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.support.ErrorLogger.report_rollbar_exception">
+<code class="descname">report_rollbar_exception</code><span class="sig-paren">(</span><em>exc_info=None</em>, <em>extra_data=None</em>, <em>request=None</em>, <em>payload_data=None</em>, <em>level=None</em>, <em>print_=False</em>, <em>ignore_if_attached=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.support.ErrorLogger.report_rollbar_exception" title="Permalink to this definition">¶</a></dt>
+<dd><p>Reports an exception to Rollbar, using exc_info (from calling sys.exc_info())</p>
+<p>exc_info: optional, should be the result of calling sys.exc_info(). If omitted, sys.exc_info() will be called here.
+request: optional, a WebOb or Werkzeug-based request object.
+extra_data: optional, will be included in the ‘custom’ section of the payload
+payload_data: optional, dict that will override values in the final payload</p>
+<blockquote>
+<div>(e.g. ‘level’ or ‘fingerprint’)</div></blockquote>
+<p>kw: provided for legacy purposes; unused.</p>
+<p>rollbar.init(access_token=’YOUR_PROJECT_ACCESS_TOKEN’)
+try:</p>
+<blockquote>
+<div>do_something()</div></blockquote>
+<dl class="docutils">
+<dt>except:</dt>
+<dd>rollbar.report_exc_info(sys.exc_info(), request, {‘foo’: ‘bar’}, {‘level’: ‘warning’})</dd>
+</dl>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.core.support.ErrorLogger.report_rollbar_message">
+<code class="descname">report_rollbar_message</code><span class="sig-paren">(</span><em>message</em>, <em>level='info'</em>, <em>extra_data=None</em>, <em>request=None</em>, <em>payload_data=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.support.ErrorLogger.report_rollbar_message" title="Permalink to this definition">¶</a></dt>
+<dd><p>Reports an arbitrary string message to Rollbar.</p>
+<p>message: the string body of the message
+level: level to report at. One of: ‘critical’, ‘error’, ‘warning’, ‘info’, ‘debug’
+request: the request object for the context of the message
+extra_data: dictionary of params to include with the message. ‘body’ is reserved.
+payload_data: param names to pass in the ‘data’ level of the payload; overrides defaults.</p>
+</dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.core.support.ErrorLogger.rollbar">
+<code class="descname">rollbar</code><em class="property"> = &lt;module 'rollbar' from 'c:\qvisten_pipeline\qshot-dev\external\rollbar\__init__.pyc'&gt;</em><a class="headerlink" href="#qshot.core.support.ErrorLogger.rollbar" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.core.support.catch_errors">
+<code class="descclassname">qshot.core.support.</code><code class="descname">catch_errors</code><span class="sig-paren">(</span><em>func</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.support.catch_errors" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.core.support.swallow">
+<code class="descclassname">qshot.core.support.</code><code class="descname">swallow</code><span class="sig-paren">(</span><em>func</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.support.swallow" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.core.support.RAISE_HELL">
+<code class="descclassname">qshot.core.support.</code><code class="descname">RAISE_HELL</code><span class="sig-paren">(</span><em>message</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.support.RAISE_HELL" title="Permalink to this definition">¶</a></dt>
+<dd><p>Raise an exception when running in debug mode. Otherwise, just keep on truckin’</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.core.support.get_rollbar">
+<code class="descclassname">qshot.core.support.</code><code class="descname">get_rollbar</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.support.get_rollbar" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.core.support.get_page_module">
+<code class="descclassname">qshot.core.support.</code><code class="descname">get_page_module</code><span class="sig-paren">(</span><em>page_type</em>, <em>projectname</em>, <em>what</em>, <em>default=None</em>, <em>modules=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.support.get_page_module" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.core.support.extract_thumbnail">
+<code class="descclassname">qshot.core.support.</code><code class="descname">extract_thumbnail</code><span class="sig-paren">(</span><em>entity</em>, <em>sql=False</em>, <em>inject=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.support.extract_thumbnail" title="Permalink to this definition">¶</a></dt>
+<dd><p>Old version from Qshot 2 - creating thumbnails broke</p>
+</dd></dl>
+
+</div>
+</div>
+
+
+           </div>
+           <div class="articleComments">
+            
+           </div>
+          </div>
+          <footer>
+  
+    <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
+      
+        <a href="qshot.lib.edl.html" class="btn btn-neutral float-right" title="qshot.lib.edl" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right"></span></a>
+      
+      
+        <a href="../../packages/_commands.html" class="btn btn-neutral" title="Commands" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left"></span> Previous</a>
+      
+    </div>
+  
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>
+        &copy; Copyright 2016, Jo Jurgens.
+
+    </p>
+  </div>
+  Built with <a href="http://sphinx-doc.org/">Sphinx</a> using a <a href="https://github.com/snide/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>. 
+
+</footer>
+
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+  
+
+
+  
+
+    <script type="text/javascript">
+        var DOCUMENTATION_OPTIONS = {
+            URL_ROOT:'../../',
+            VERSION:'3.0-beta40',
+            COLLAPSE_INDEX:false,
+            FILE_SUFFIX:'.html',
+            HAS_SOURCE:  true,
+            SOURCELINK_SUFFIX: '.txt'
+        };
+    </script>
+      <script type="text/javascript" src="../../_static/jquery.js"></script>
+      <script type="text/javascript" src="../../_static/underscore.js"></script>
+      <script type="text/javascript" src="../../_static/doctools.js"></script>
+
+  
+
+  
+  
+    <script type="text/javascript" src="../../_static/js/theme.js"></script>
+  
+
+  
+  
+  <script type="text/javascript">
+      jQuery(function () {
+          SphinxRtdTheme.StickyNav.enable();
+      });
+  </script>
+   
+
+</body>
+</html>

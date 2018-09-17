@@ -8,7 +8,7 @@
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>SqlAlchemy &mdash; Qshot 3.0-beta31c documentation</title>
+  <title>SqlAlchemy &mdash; Qshot 3.0-beta40 documentation</title>
   
 
   
@@ -35,10 +35,10 @@
         <link rel="index" title="Index"
               href="../genindex.html"/>
         <link rel="search" title="Search" href="../search.html"/>
-    <link rel="top" title="Qshot 3.0-beta31c documentation" href="../index.html"/>
-        <link rel="up" title="Database &amp; Api" href="../toc_sql.html"/>
+    <link rel="top" title="Qshot 3.0-beta40 documentation" href="../index.html"/>
+        <link rel="up" title="SQL &amp; Database" href="../toc_sql.html"/>
         <link rel="next" title="SqlAlchemy Querying" href="sql_querying.html"/>
-        <link rel="prev" title="Database &amp; Api" href="../toc_sql.html"/> 
+        <link rel="prev" title="SQL &amp; Database" href="../toc_sql.html"/> 
 
   
   <script src="../_static/js/modernizr.min.js"></script>
@@ -67,7 +67,7 @@
             
             
               <div class="version">
-                3.0-beta31c
+                3.0-beta40
               </div>
             
           
@@ -92,7 +92,7 @@
             
             
               <ul class="current">
-<li class="toctree-l1 current"><a class="reference internal" href="../toc_sql.html">Database &amp; Api</a><ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../toc_sql.html">SQL &amp; Database</a><ul class="current">
 <li class="toctree-l2 current"><a class="current reference internal" href="#">SqlAlchemy</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#introduction">Introduction</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#using-sqllite-for-testing">Using SqlLite for testing</a></li>
@@ -114,14 +114,11 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="sql_querying.html">SqlAlchemy Querying</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sql_advanced.html">Advanced SqlAlchemy</a></li>
-<li class="toctree-l2"><a class="reference internal" href="model.html">Database Tables</a></li>
+<li class="toctree-l2"><a class="reference internal" href="model.html">Database Model Classes</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../toc_api.html">Api</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../toc_tutorials.html">Tutorials</a></li>
-</ul>
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="../toc_api.html">Api</a></li>
 </ul>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../toc_modules.html">Qshot Modules</a></li>
@@ -169,7 +166,7 @@
     
       <li><a href="../index.html">Docs</a> &raquo;</li>
         
-          <li><a href="../toc_sql.html">Database &amp; Api</a> &raquo;</li>
+          <li><a href="../toc_sql.html">SQL &amp; Database</a> &raquo;</li>
         
       <li>SqlAlchemy</li>
     
@@ -225,19 +222,18 @@
 <p>In this article, we’ll give a basic introduction to the model and certain parts of SqlAlchemy. SqlAchemy is a gigantic system - one of the largest and most complex ever wrtten in Python - and can be quite dificult to learn. While Qshot’s model makes things a lite easier, you should still expect to spend quite a lot of time figuring out how it works. Reading the <a class="reference external" href="http://docs.sqlalchemy.org/en/rel_0_9/orm/tutorial.html">documentation</a> - which is very good and quite incomprehensible at times ;-) - is a must.</p>
 <div class="section" id="using-sqllite-for-testing">
 <h3><a class="toc-backref" href="#id2">Using SqlLite for testing</a><a class="headerlink" href="#using-sqllite-for-testing" title="Permalink to this headline">¶</a></h3>
-<div class="admonition warning">
+<blockquote>
+<div><div class="admonition warning">
 <p class="first admonition-title">Warning</p>
-<p class="last">If you dont’t read the following, you may DESTROY Qshot. Seriously. So please read it:</p>
+<p class="last">Read the section on <a class="reference internal" href="sqlite.html#my-reference-label"><span class="std std-ref">Using SqlLite for testing</span></a>., or you may DESTROY Qshot.</p>
 </div>
-<p>When using the model, by default, you are interacting directly with Qshot’s official database. So any mistake you make while learning how to use SqlALchemy and Qshot could potentially lead to a lot of data being overwritten!</p>
-<p>The solution is to either have a local install of MySQL, and work with a mirror of the Qshot database, or to simply use an in-memory SqLite database. SqLite comes bundled with Python, so you can start testing the database functionality straight away without having to install anything.</p>
-<p>Whereas a local MySQL setup will let you interact with all the data that exists in Qshot, every time you run a script while using SqLite, it starts with an empty database. It only exists in memory, and disappears into the ether, never to be seen again, the moment the script finishes.</p>
-<p>To switch from MySQL to SqLite, simply include the following at the beginning of your script - before you import any other Qshot modules:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">qshot</span>
-<span class="n">qshot</span><span class="o">.</span><span class="n">database_config</span><span class="o">.</span><span class="n">init</span><span class="p">(</span><span class="n">sqlite</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</div></blockquote>
+<p>TLDR: Put this at the beginning of you script while testing:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">_qshot_bootstrap</span>
+<span class="n">_qshot_bootstrap</span><span class="o">.</span><span class="n">setup_test_environment</span><span class="p">()</span>
+<span class="kn">from</span> <span class="nn">qshot.sql.model</span> <span class="k">import</span> <span class="o">*</span>
 </pre></div>
 </div>
-<p>To use a local version of the MySql database, hack the <code class="docutils literal notranslate"><span class="pre">_qshot_bootstrap.DatabaseConfig</span></code> class.</p>
 </div>
 </div>
 <div class="section" id="sqlalchemy-introduction">
@@ -250,7 +246,8 @@
 </pre></div>
 </div>
 <p>With SqlAlchemy, tables are represented by classes, and all SQL statements can be written in a much more Pythonic, object oriented way:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">shot</span> <span class="o">=</span> <span class="n">Shot</span><span class="o">.</span><span class="n">find_by</span><span class="p">(</span><span class="n">projectname</span><span class="o">=</span><span class="s1">&#39;my_movie&#39;</span><span class="p">,</span> <span class="n">code</span><span class="o">=</span><span class="s1">&#39;seq1_shot1&#39;</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span> <span class="nn">qshot.sql.model</span> <span class="k">import</span> <span class="o">*</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">shot</span> <span class="o">=</span> <span class="n">Shot</span><span class="o">.</span><span class="n">find_by</span><span class="p">(</span><span class="n">projectname</span><span class="o">=</span><span class="s1">&#39;my_movie&#39;</span><span class="p">,</span> <span class="n">code</span><span class="o">=</span><span class="s1">&#39;seq1_shot1&#39;</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="k">if</span> <span class="n">shot</span><span class="o">.</span><span class="n">length</span> <span class="o">&gt;</span> <span class="mi">800</span><span class="p">:</span>
 <span class="gp">... </span>    <span class="n">shot</span><span class="o">.</span><span class="n">description</span> <span class="o">=</span> <span class="s1">&#39;A very long shot&#39;</span>
 <span class="gp">... </span>    <span class="n">shot</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
@@ -294,7 +291,7 @@ PRIMARY KEY (`id`))
 </pre></div>
 </div>
 <p>This table can be represented in SqlAlchemy by writing a class such as:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">qshot.sql.model_sqlite</span> <span class="k">import</span> <span class="o">*</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">qshot.sql.model</span> <span class="k">import</span> <span class="o">*</span>
 
 <span class="k">class</span> <span class="nc">Project</span><span class="p">(</span><span class="n">EntityBase</span><span class="p">):</span>
     <span class="n">__tablename__</span> <span class="o">=</span> <span class="s1">&#39;Project&#39;</span>
@@ -378,7 +375,7 @@ it on.</p>
 </ol>
 </div></blockquote>
 <p>Here’s how to do it:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span> <span class="nn">qshot.sql.model_sqlite</span> <span class="k">import</span> <span class="o">*</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span> <span class="nn">qshot.sql.model</span> <span class="k">import</span> <span class="o">*</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">project</span> <span class="o">=</span> <span class="n">Project</span><span class="p">(</span><span class="n">code</span><span class="o">=</span><span class="s1">&#39;MyHappyProject&#39;</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">project</span>
 <span class="go">Project(name=&#39;MyHappyProject&#39;, code=&#39;MyHappyProject&#39;, id=None)</span>
@@ -389,15 +386,10 @@ it on.</p>
 </pre></div>
 </div>
 <p>This is equivalent to executing this SQL statement:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">..</span> <span class="n">code</span><span class="o">-</span><span class="n">block</span><span class="p">::</span> <span class="n">sql</span>
+<div class="highlight-sql notranslate"><div class="highlight"><pre><span></span><span class="k">INSERT</span> <span class="k">INTO</span> <span class="o">`</span><span class="n">qshot3</span><span class="o">`</span><span class="p">.</span><span class="o">`</span><span class="n">project</span><span class="o">`</span> <span class="p">(</span><span class="o">`</span><span class="n">code</span><span class="o">`</span><span class="p">,</span> <span class="o">`</span><span class="n">status</span><span class="o">`</span><span class="p">,</span> <span class="o">`</span><span class="n">description</span><span class="o">`</span><span class="p">)</span>
+ <span class="k">VALUES</span> <span class="p">(</span><span class="s1">&#39;test_project&#39;</span><span class="p">,</span> <span class="s1">&#39;done&#39;</span><span class="p">,</span> <span class="s1">&#39;Our nice movie&#39;</span><span class="p">);</span>
 </pre></div>
 </div>
-<blockquote>
-<div><dl class="docutils">
-<dt>INSERT INTO <cite>qshot3</cite>.`project` (<cite>code</cite>, <cite>status</cite>, <cite>description</cite>)</dt>
-<dd>VALUES (‘test_project’, ‘done’, ‘Our nice movie’);</dd>
-</dl>
-</div></blockquote>
 <p>You can set additional properties after creating the instance.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">project</span><span class="o">.</span><span class="n">description</span><span class="o">=</span><span class="s1">&#39;Our nice movie&#39;</span>
 <span class="n">project</span><span class="o">.</span><span class="n">status</span><span class="o">=</span><span class="s1">&#39;In Progress&#39;</span>
@@ -466,7 +458,7 @@ it on.</p>
 </tbody>
 </table>
 <p>Here are a few examples of how to create relationships between records with SqlAlchemy:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span> <span class="nn">qshot.sql.model_sqlite</span> <span class="k">import</span> <span class="o">*</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span> <span class="nn">qshot.sql.model</span> <span class="k">import</span> <span class="o">*</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">myproject</span> <span class="o">=</span> <span class="n">Project</span><span class="p">(</span><span class="s1">&#39;test_project&#39;</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">shot1</span> <span class="o">=</span> <span class="n">Shot</span><span class="p">(</span><span class="s1">&#39;shot1&#39;</span><span class="p">,</span> <span class="n">project</span><span class="o">=</span><span class="n">myproject</span><span class="p">)</span>
 <span class="go">&gt;&gt;&gt;</span>
@@ -502,7 +494,7 @@ added to the session automatically, since they’re all connected to
 <div class="section" id="complete-example">
 <h3><a class="toc-backref" href="#id10">Complete example</a><a class="headerlink" href="#complete-example" title="Permalink to this headline">¶</a></h3>
 <p>More of the same, using what we’ve learned so far</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span> <span class="nn">qshot.sql.model_sqlite</span> <span class="k">import</span> <span class="o">*</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span> <span class="nn">qshot.sql.model</span> <span class="k">import</span> <span class="o">*</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">prj</span> <span class="o">=</span> <span class="n">Project</span><span class="p">(</span><span class="s1">&#39;test&#39;</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s1">&#39;Test&#39;</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">prj</span>
 <span class="go">Project(name=&#39;Test&#39;, code=&#39;test&#39;, id=None)</span>
@@ -571,7 +563,7 @@ added to the session automatically, since they’re all connected to
         <a href="sql_querying.html" class="btn btn-neutral float-right" title="SqlAlchemy Querying" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right"></span></a>
       
       
-        <a href="../toc_sql.html" class="btn btn-neutral" title="Database &amp; Api" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left"></span> Previous</a>
+        <a href="../toc_sql.html" class="btn btn-neutral" title="SQL &amp; Database" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left"></span> Previous</a>
       
     </div>
   
@@ -602,7 +594,7 @@ added to the session automatically, since they’re all connected to
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../',
-            VERSION:'3.0-beta31c',
+            VERSION:'3.0-beta40',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true,
