@@ -32,16 +32,30 @@ def delete_existing_files(entry):
 
 BATCH_TEMPLATE_QUBE = ("""# -*- coding: utf-8-*-
 # Written by THIS_FILE (BATCH_TEMPLATE_QUBE)
+# Qshot QSHOT_VERSION
 
 import sys, subprocess, pprint, datetime, time, os
 sys.path.append(r'C:\qvisten_pipeline\qshot')
 from qshot import Path
 
-BATCH_COMMANDS = {0}
+
+FLAGS = {'RVIO': os.getenv('RVIO', 'C:/qvisten_pipeline/programfiles/rv/bin/rvio_hw.exe')}
+
+for k in ('codec', 'outparams', 'outgamma', 'quality', 'outfps'):
+    env = os.getenv('RV_'+k.upper())
+    #if all([x in list('0123456789.') for x in env]): FLAGS[k.upper()] = '-%s %s' %  (k, env)
+    if env:
+        FLAGS[k.upper()] = '-%s %s' %  (k, env)
+    else:
+        FLAGS[k.upper()] = ''
+
+BATCH_COMMANDS = <<<BATCH_COMMANDS>>>
 DELETE_EXISTING
 
 if __name__=='__main__':
     print 'SYS.ARGV:', sys.argv
+    print 'FLAGS:', FLAGS
+
     if len(sys.argv)==1:
         raise RuntimeError('Command arguments error')
     index = int(sys.argv[1])
@@ -67,6 +81,7 @@ if __name__=='__main__':
         print entry['command']
         print '-'*100
         print
+        sys.stdout.flush()
 
         process = subprocess.Popen(entry['command'])
         print 'RESULT:', process.communicate()
@@ -77,7 +92,8 @@ if __name__=='__main__':
         print entry['output']
 
     sys.exit(0)#""".replace('DELETE_EXISTING', DELETE_EXISTING)
-                   .replace('THIS_FILE', __file__))
+                   .replace('THIS_FILE', __file__)
+                   .replace('QSHOT_VERSION', qshot.__version__))
 
 BATCH_TEMPLATE_STANDALONE = ("""# -*- coding: utf-8-*-
 # Written by THIS_FILE (BATCH_TEMPLATE_STANDALONE)
@@ -85,6 +101,12 @@ BATCH_TEMPLATE_STANDALONE = ("""# -*- coding: utf-8-*-
 import sys, subprocess, pprint, datetime, time, os
 sys.path.append(r'C:\qvisten_pipeline\qshot')
 from qshot import Path
+FLAGS = {}
+for k in ('codec', 'outparams', 'outgamma', 'quality', 'outfps'):
+    if os.getenv(k):
+        FLAGS[k.upper()] = '-%s %s' %  (k, os.getenv(k))
+    else:
+        FLAGS[k.upper()] = ''
 
 BATCH_COMMANDS = {0}
 DELETE_EXISTING
@@ -149,10 +171,17 @@ def submit_batch_command(what='create', projectname='', qube=True, entries=None,
 
 	batchfile = Path(r'S:\pipeline\qube\qube_batch\quicktime_export.py').append_date(now=True)
 	_LOG.debug('batchfile: %s' % batchfile)
+	command_string = pprint.pformat(entries)
+	command_string = command_string.replace("<<<COMMAND_END>>>\'", "'.format(**FLAGS)")
+	template = BATCH_TEMPLATE_QUBE.replace('<<<BATCH_COMMANDS>>>', command_string)\
+	                              .replace('<<<QSHOT_VERSION>>>', qshot.__version__)
+	print template
+
 	if qube:
-		batchfile.write(BATCH_TEMPLATE_QUBE.format(pprint.pformat(entries)))
+		batchfile.write(template)
 	else:
-		batchfile.write(BATCH_TEMPLATE_STANDALONE.format(pprint.pformat(entries)))
+		raise NotImplemented('Local Rvio submit is currently disabled')
+		batchfile.write(template)
 
 	if len(entries)==1:
 		range_str = '0'
@@ -170,6 +199,14 @@ def submit_batch_command(what='create', projectname='', qube=True, entries=None,
 	                 % (projectname, qshot.LoggedInUser.name, what, len(entries))),
 		    'agenda':    qb.genchunks(1, range_str),
 		    'cpus':           [len(entries), 5][len(entries)>5],
+		    'env': {
+		        'RVIO': 'C:/qvisten_pipeline/programfiles/rv/bin/rvio_hw.exe',
+		        'RV_CODEC': 'libx264',
+		        'RV_OUTPARAMS': 'pix_fmt=yuv420p vcc:b=2000000 acc:b=160000 vcc:g=30 vcc:profile=high vcc:bf=0',
+		        'RV_QUALITY': '0.9',
+		        'RV_OUTFPS': '24',
+		        'RV_OUTGAMMA': '0.8',
+		    },
 		    #'prod_show':     projectname,
 	        'notes':         '\n'.join([x['output'] for x in entries]),
 	        'package' : {

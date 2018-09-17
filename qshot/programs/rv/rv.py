@@ -210,8 +210,8 @@ class PlayList(sdict):
 		self.__dict__[key] = value
 
 
-	def rvio_command(self, output=None, tempname=True, head=0, tail=0,
-	                 max_width=None, max_height=None, **kwargs):
+	def rvio_command(self, output=None, tempname=True, env_vars=False,
+	                 head=0, tail=0, max_width=None, max_height=None, **kwargs):
 		self.__debug('')
 		# BUG 9198: get_input/outout are using self.rv_options, not whatever is passed here
 		for k,v in kwargs.items():
@@ -274,17 +274,28 @@ class PlayList(sdict):
 ##			self.add_overlay(shot)
 ##		else:
 ##			args['overlay'] = ''
-		cmd = ('"%(executable)s" %(source)s '
-		       ' -outfps %(outfps)s '
-		       ' -codec "%(codec)s" '
-		       ' -quality %(quality)s'
-		       ' -rthreads %(rthreads)s '
-		       '%(outgamma)s'
-		       '%(cineon_srgb)s'
-		       '%(outres)s'
-		       ' %(overlay)s'
-		       ' -v '
-		       ' -o "%(output)s"') % args
+		if env_vars:
+			cmd = ('"{RVIO}" %(source)s'
+			       ' {CODEC} {OUTPARAMS} {OUTGAMMA} {QUALITY} {OUTFPS}'
+				   ' -rthreads %(rthreads)s '
+				   '%(cineon_srgb)s'
+				   '%(outres)s'
+				   ' %(overlay)s'
+				   ' -v '
+				   ' -o "%(output)s"<<<COMMAND_END>>>') % args
+
+		else:
+			cmd = ('"%(executable)s" %(source)s '
+				   ' -outfps %(outfps)s '
+				   ' -codec "%(codec)s" '
+				   ' -quality %(quality)s'
+				   ' -rthreads %(rthreads)s '
+				   '%(outgamma)s'
+				   '%(cineon_srgb)s'
+				   '%(outres)s'
+				   ' %(overlay)s'
+				   ' -v '
+				   ' -o "%(output)s"') % args
 
 		cmd = _RvioCommand(cmd, args)
 		return cmd
@@ -846,7 +857,7 @@ class Rv(object):
 		return self
 
 
-	def get_command(self, output, head=0, tail=0, tempname=False, **kwargs):
+	def get_command(self, output, head=0, tail=0, tempname=False, env_vars=False, **kwargs):
 		"""Build an RVIO command."""
 		# No point updating self.rv_options with kwargs,
 		# playlist.rvio_command does that
@@ -855,7 +866,7 @@ class Rv(object):
 		##	if k not in kwargs:
 		##		kwargs[k] = v
 		##rv_options.update(kwargs)
-		return self.playlist.rvio_command(output, tempname=tempname,
+		return self.playlist.rvio_command(output, tempname=tempname, env_vars=env_vars,
 		                                  head=head, tail=tail, **kwargs)
 
 
