@@ -13,7 +13,7 @@ from .. import config as qgridconfig
 from .. config import THUMBNAIL_CONFIG, QT_IMAGE_CLASS
 from delegates_base import BaseDelegate
 
-FAST_AND_BUGGY = True
+FAST_AND_BUGGY = False
 if FAST_AND_BUGGY:
 	from delegates_filmstrip_load import _getThumbnailPath, ThumbnailBaseClass
 else:
@@ -84,8 +84,8 @@ if 1:
 			# Ugly none-threaded hacks. Gonna get rid of this. Used this with PyQt5,
 			# When this is called by a delegate, the QPixmap loading *may* be
 			# done in a separate thread
-			if (self._globalGridOptions2018['pixmap_thread']
-			    or self._globalGridOptions2018['pixmap_thread']):
+			if ((FAST_AND_BUGGY and self.delegateConfig['instaLoadThumbnails'])
+			    or not self._globalGridOptions2018['pixmap_thread']):
 				path = _getThumbnailPath(path_template, thumbOrigWidth, self._globalGridOptions2018)
 				img = QT_IMAGE_CLASS(path)
 				if key not in self._loadedPixmaps:
