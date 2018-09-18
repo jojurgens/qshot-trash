@@ -67,11 +67,13 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 									  caller = 'publishfile_page.Page.load')
 
 		# Select first, unless a previously saved selection has already been applied
-##		if selectFirstRow and not self.pageGrid.selectedItems():
-##			print('select row')
-##			v = self.pageGrid.view3()
-##			v.selectRows(0)
-##			print('select row DONE')
+		# DISABLED 2018-09-18 - This causes A LOT of crashing!
+		if qload._CRAZYCRASH:
+			if selectFirstRow and not self.pageGrid.selectedItems():
+				self._log.warn('select row')
+				v = self.pageGrid.view3()
+				v.selectRows(0)
+				self._log.nag('select row DONE')
 
 	def reloadGridFromPage(self, highlight=None, caller='', busyCursor='NOT IMPLEMENTED'):
 		self._log.debug('')
