@@ -81,7 +81,13 @@ class Editor2(xmultitagedit.XMultiTagEdit):
 	def setCompleterClass(self, completerClass=None,
 	                      instaLoad=False, **completerArguments):
 		self._completerArguments = completerArguments
-		self._completerClass = completerClass
+		if completerClass:
+			self._completerClass = completerClass
+		elif completerArguments['column']=='tagstr':
+			self._completerClass = TagCompleter
+		else:
+			raise qshot.ArgumentError('completerClass')
+
 		if instaLoad:
 			self._instaLoad = True
 			self.setCompleter()
@@ -281,10 +287,12 @@ class TagColumn(qgrid_columns.Column):
 				'wordwrap': True,
 				'width': 80,
 				'ASSET_COLUMN_HACK': False,
-				'cellDelegateArgs': {'listGetter': None,
-				                     'allow_custom': True,
-				                     'whatsThisThing': 'Tags',
-				                     'listWidth': 80}}
+				'cellDelegateArgs': {
+		            'listGetter': None,
+		            'allow_custom': True,
+		            'whatsThisThing': 'Tags',
+		            'listWidth': 80
+		        }}
 
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
 		tags = rowDataX.get(self.code)
