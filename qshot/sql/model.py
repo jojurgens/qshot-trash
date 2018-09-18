@@ -174,6 +174,8 @@ class Project(_b.EntityBase, DeclarativeBase,
 		for key, data in SCHEMA['Project'].items():
 			if key in ('created_by','updated_by'):
 				continue
+			if key=='columnschemas' and not qshot.CUSTOM_COLUMNS:
+				continue
 			if data['type']=='RelationshipProperty':
 				entities = getattr(self, key)
 				if entities and hasattr(entities[0], 'projectname'):

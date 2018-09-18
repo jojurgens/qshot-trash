@@ -37,8 +37,8 @@ def launch(parent=None, show=True, project=_PROJECTNAME):
 		parent = qshot.qt.getWindowParent()
 
 	# First initialize the application
-	appi = application.PublishApp(overrides=overrides.OVERRIDES)
-	##                              project=project)
+	appi = application.PublishApp(overrides=overrides.OVERRIDES,
+	                             project=_PROJECTNAME)
 	application.PublishApp._reload_app = reload_app
 
 	# Initialize the gui

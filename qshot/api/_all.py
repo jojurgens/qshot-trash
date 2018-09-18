@@ -99,7 +99,6 @@ from . import requests
 
 from update import set_column_value, batch_update2, _set_record_value
 
-from . import config2
 from . import activity
 from . import asset
 from . import cache

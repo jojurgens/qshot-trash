@@ -850,7 +850,9 @@ class _ViewBase(_DragDropMixin):
 	# on each view, as putting them on mixin classes doesn't work with PySide
 	def _mouseReleaseEvent(self, event): # knut 14 apr removed
 		indexes = self.getSelectedIndexes()
-		selectedRowIds = [item.sourceData['id'] for item in self.getSelectedItems()]
+		selectedRowIds = [item.sourceData['id']
+		                  for item in self.getSelectedItems()
+		                  if not item.isGroupingRow]
 
 		if self._focused==2 and isinstance(self, TreeView):
 			# Possible bug: What happens if releasing a drop

@@ -52,7 +52,7 @@ default_projects = {
     'qshot_test_project': {
         'code': 'qshot_test_project',
         'id': 943,
-        'name': 'Qshot Test Project',
+        'name': "The Girl who Ate Hitler's Brain",
         'technique': '3d',
         'project_type': 'Commercial',
         'hello238': 'qshot.config.default_projects',
@@ -206,6 +206,6 @@ for x in default_projects.values():
 
 # The project to load when starting Qshot for the first time
 if os.getenv('QSHOT_SQLITE'):
-	default_projects['default'] = default_projects['big_buck_bunny']
+	default_projects['default'] = default_projects['qshot_test_project']
 else:
-	default_projects['default'] = default_projects['kutoppen']
+	default_projects['default'] = default_projects['sabeltann']

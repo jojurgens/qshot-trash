@@ -283,7 +283,9 @@ class Application(object):
 				self.set_context(self.project)
 				return self.project
 			else:
-				raise Exception('No project specified')
+				from qshot.config import default_projects
+				prj = default_projects['default']
+				project = self.cache.projects.get(prj['id'])
 		else:
 			from qshot.api import Entity, cache
 			if isinstance(project, (Entity, cache.CachedEntity)):

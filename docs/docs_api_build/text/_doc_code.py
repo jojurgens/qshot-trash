@@ -2,7 +2,6 @@ import _qshot_bootstrap
 _qshot_bootstrap.setup_test_environment()
 
 import qshot.api as api
-import qshot.api.api_constants as c
 import qshot.sql.model as m
 
 project = api.create_project(name = 'Feature Film 1',
