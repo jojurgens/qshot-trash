@@ -197,8 +197,10 @@ class ColumnConfig2(ColumnConfig):
 	# This seems like a decent start for another refactor:
 	# c:\qvisten_pipeline\qshot-dev\qshot\apps\published\projectfile\projectfile_columns.py
 
-	def __init__(self, projectname='', gridConfig=None, **swallow):
-		self.projectname = projectname
+	def __init__(self, projectname=None, gridConfig=None, **swallow):
+		if isinstance(projectname, basestring):
+			qshot.RAISE_HELL('not projectname')
+		self.project = self.projectname = projectname # hack
 		self.gridConfig = gridConfig
 
 ##		if hasattr(self, '__settings'):
