@@ -12,7 +12,12 @@ import qshot._timing
 from .. import config as qgridconfig
 from .. config import THUMBNAIL_CONFIG, QT_IMAGE_CLASS
 from delegates_base import BaseDelegate
-from delegates_filmstrip_load import _getThumbnailPath, ThumbnailBaseClass
+
+FAST_AND_BUGGY = True
+if FAST_AND_BUGGY:
+	from delegates_filmstrip_load import _getThumbnailPath, ThumbnailBaseClass
+else:
+	from delegates_filmstrip_loadslow import _getThumbnailPath, ThumbnailBaseClass
 
 import qshot.loggers2 as loggers2
 _LOGNAME = 'qshot.qgrid2.delegates'
