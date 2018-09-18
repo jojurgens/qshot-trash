@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-__all__ = ['AssetCache', 'batch_create', 'create_asset']
+__all__ = ['AssetInfo', 'batch_create', 'create_asset']
 
 import time
 import qshot
@@ -72,7 +72,9 @@ def create_asset(code, type='',
 	qshot.constants.GALLERY
 	if commit:
 		ENTITY.commit()
-		AssetCache.clear()
+		from . import cache
+		cache.AssetCache.clear()
+		AssetInfo.clear()
 	else:
 		raise qshot.ArgumentError('commit is False') # must have done something stupid
 
@@ -83,11 +85,11 @@ def create(*args, **kwargs):
 	return find_galleryitems(*args, **kwargs)
 
 
-class AssetCache(object):
+class AssetInfo(object):
 	"""
 	Holds various asset data. Fetches data the first time it is requested, then
 	caches it and returns the cached data upon subsequent requets. Call each method
-	with ``refresh=True``, or use Use ``AssetCache.clear()`` to refresh the data.
+	with ``refresh=True``, or use Use ``AssetInfo.clear()`` to refresh the data.
 	"""
 
 	__shared_state__ = {'_subtypes': None,
@@ -121,7 +123,7 @@ class AssetCache(object):
 			self._project_assets[projectname] = \
 			    db.execute(("SELECT code, type, id FROM asset"
 			                 " WHERE projectname = '%s' AND retired=0") % projectname,
-			               query_name = 'q::AssetCache.get_assets_in_project')
+			               query_name = 'q::AssetInfo.get_assets_in_project')
 		return self._project_assets[projectname]
 
 	def get_projects_with_subtypes(self, refresh=False): # unittest 237239
@@ -136,10 +138,10 @@ class AssetCache(object):
 			result = db.execute(('SELECT projectname FROM Asset'
 			                     ' WHERE subtype IS NOT NULL AND subtype!=""'
 			                     ' GROUP BY project_id'),
-			                    query_name = 'q::AssetCache.get_projects_with_subtypes')
+			                    query_name = 'q::AssetInfo.get_projects_with_subtypes')
 
 			self._projects_with_subtypes = [x['projectname'] for x in result]
-			print 'AssetCache - get_projects_with_subtypes', round(time.time()-tm, 3)
+			print 'AssetInfo - get_projects_with_subtypes', round(time.time()-tm, 3)
 		return self._projects_with_subtypes
 
 	def get_projects_with_descriptions(self, refresh=False): # unittest 237239
@@ -154,10 +156,10 @@ class AssetCache(object):
 			                     ' WHERE description IS NOT NULL'
 			                     ' AND description != "" AND projectname!="knutsen"'
 			                     ' GROUP BY projectname'''),
-			                    query_name = 'q::AssetCache.get_projects_with_descriptions')
+			                    query_name = 'q::AssetInfo.get_projects_with_descriptions')
 
 			self._projects_with_descriptions = [x['projectname'] for x in result]
-			print 'AssetCache - get_projects_with_descriptions', round(time.time()-tm, 3)
+			print 'AssetInfo - get_projects_with_descriptions', round(time.time()-tm, 3)
 		return self._projects_with_descriptions
 
 	def get_subtypes(self, refresh=False, project_id=None): # unittest 237239
@@ -174,10 +176,9 @@ class AssetCache(object):
 				            "    'Object Characters', 'Old School Characters', 'Character', 'Stationary')"
 				            "    AND subtype IS NOT NULL"
 				            " GROUP BY subtype ORDER BY subtype")
-			result = db.execute(querystr, query_name = 'q::AssetCache.get_subtypes')
+			result = db.execute(querystr, query_name = 'q::AssetInfo.get_subtypes')
 			self.subtypes = [x['subtype'] for x in result if x['subtype']]
 		return self.subtypes
-
 
 	def get_techniques(self, refresh=False): # unittest 237239
 		"""Returns list of values that have been set in the Asset.techniques column
@@ -187,9 +188,9 @@ class AssetCache(object):
 			result = db.execute(('SELECT technique FROM asset '
 			                      'WHERE technique IS NOT NULL AND technique!="" '
 			                      'GROUP BY technique ORDER BY technique'),
-			                     query_name = 'q::AssetCache.get_techniques')
+			                     query_name = 'q::AssetInfo.get_techniques')
 			self._techniques = [x['technique'] for x in result]
-			print 'AssetCache - get_techniques', round(time.time()-tm, 3)
+			print 'AssetInfo - get_techniques', round(time.time()-tm, 3)
 		return self._techniques
 
 

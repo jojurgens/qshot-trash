@@ -2,6 +2,7 @@ import time
 
 import qshot
 import qshot.api as api
+from qshot.api.asset import AssetInfo
 import qshot.config_tasks as config_tasks
 import qshot.gui.tagEditor2 as tagEditor2
 import qshot.gui.columns.icon_columns as icon_columns
@@ -115,7 +116,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    ##'cellDelegateClass': qgrid_delegates.CompleterDelegate,
 		    ##'html': True,
 		    ##'wordwrap': True,
-		    ##'hidden': projectname not in api.asset.AssetCache().get_projects_with_subtypes(),
+		    ##'hidden': projectname not in AssetInfo().get_projects_with_subtypes(),
 		    ##'cellDelegateArgs': {
 		    ##    'listGetter': get_subtypes,
 		    ##    'allow_custom': True,

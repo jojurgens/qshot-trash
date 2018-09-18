@@ -61,10 +61,10 @@ class test_Api_Asset(unittest.TestCase):
 		raise Exception('Shoulda raised')
 
 
-	def test_AssetCache(self): # unittest 237239
+	def test_AssetInfo(self): # unittest 237239
 		"""Silly test, just test that it doesn't fail"""
-		from qshot.api.asset import AssetCache
-		c = AssetCache()
+		from qshot.api.asset import AssetInfo
+		c = AssetInfo()
 		projectA, projectB = m.Project('prjA'), m.Project('prjB')
 		def ass(project, code, subtype=None, description=None):
 			a = m.Asset(code,
@@ -102,7 +102,7 @@ class test_Api_Asset(unittest.TestCase):
 		assert [c['code'] for c in projectA_assets] == ['a1', 'a2', 'a3']
 		assert [c['code'] for c in projectB_assets] == ['b1', 'b2', 'b3']
 
-		c = AssetCache()
+		c = AssetInfo()
 		c.clear()
 		projectA_assets2 = c.get_assets_in_project(projectA.id)
 		projectB_assets2 = c.get_assets_in_project(projectB.id)
