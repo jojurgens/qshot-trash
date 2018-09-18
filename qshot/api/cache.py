@@ -256,7 +256,8 @@ class ProjectCache(object):
 	def __getitem__(self, key):
 		return self.__dict__[key]
 
-	def _execute_query(self, querystr, query_name = ''):
+	@classmethod
+	def _execute_query(cls, querystr, query_name = ''):
 		return db.execute(querystr,
 			              query_name = query_name,
 			              record_class = CachedEntity,
@@ -306,7 +307,7 @@ class ProjectCache(object):
 
 		if id:
 			if id not in cls.projects_by_id:
-				result = self._execute_query('Project',
+				result = cls._execute_query(
 				                  ('SELECT %s FROM Project WHERE id=%i') \
 				                  % (', '.join(cls._columnsxxxxxxxxx), id),
 				                  query_name = 'q::ProjectCache.get')
@@ -323,7 +324,7 @@ class ProjectCache(object):
 				return CONFIG.default_projects[code]
 
 			if code not in cls.projects:
-				result = self._execute_query('Project',
+				result = cls._execute_query(
 				                  "SELECT %s FROM Project WHERE code='%s'"\
 				                  % (', '.join(cls._columnsxxxxxxxxx), code),
 				                  query_name = 'q::ProjectCache.get')
@@ -346,8 +347,8 @@ class ProjectCache(object):
 			query = ('SELECT %s FROM Project'
 			         ' WHERE (status="active" AND retired=0) OR id IN (1001, 1000, 1180, 999)'
 			         ' ORDER BY name')% ', '.join(cls._columnsxxxxxxxxx)
-			result = self._execute_query('Project',  query,
-			                  query_name = 'q::ProjectCache.get_active_projects')
+			result = cls._execute_query(query,
+			                            query_name = 'q::ProjectCache.get_active_projects')
 			#cls.projects.update(dict((p['code'],p) for p in result))
 			cls._add_shit(result)
 			cls.active_projects = result
@@ -369,8 +370,8 @@ class ProjectCache(object):
 			       AND (Project.status='active' %s)
 			    GROUP BY Project.id
 			    ORDER BY Project.name"""% (', '.join(cls._columnsxxxxxxxxx), _INCLUDE_BUNNY)
-			cls._active_projects_with_tasks = self._execute_query('Project', query,
-			                                           query_name = 'q::ProjectCache.get_active_projects_with_tasks')
+			cls._active_projects_with_tasks = cls._execute_query(query,
+			                                                     query_name = 'q::ProjectCache.get_active_projects_with_tasks')
 
 		for p in cls._active_projects_with_tasks:
 			if p['id'] not in cls.projects:
@@ -387,8 +388,8 @@ class ProjectCache(object):
 			    OR (year>2017 AND status!='active')
 			ORDER BY name'''% ', '.join(self._columnsxxxxxxxxx)
 			self.__class__._more_projects_hack =\
-			    self._execute_query('Project', query,
-			             query_name = 'q::ProjectCache._get_more_projects_hack')
+			    self._execute_query(query,
+			                       query_name = 'q::ProjectCache._get_more_projects_hack')
 			self.projects.update(dict((p['code'],p) for p in self._more_projects_hack))
 		return self._more_projects_hack
 
@@ -398,8 +399,8 @@ class ProjectCache(object):
 			         "AND retired!=1  ORDER BY name ") \
 			         % ', '.join(self._columnsxxxxxxxxx)
 			self.__class__._testprojects =\
-			    self._execute_query('Project', query,
-			             query_name = 'q::ProjectCache._get_testprojects')
+			    self._execute_query(query,
+			                       query_name = 'q::ProjectCache._get_testprojects')
 			self.projects.update(dict((p['code'],p) for p in self._testprojects))
 		return self._testprojects
 
@@ -421,8 +422,8 @@ class ProjectCache(object):
 	def count_users(self, refresh=False):
 		if not self._count_users:
 			result = self._execute_query(('SELECT Project_id AS id, COUNT(User_id) AS entity_count '
-			                   'FROM `x_project_user` GROUP BY Project_id'),
-			                  query_name = 'q::ProjectCache.count_users')
+			                             'FROM `x_project_user` GROUP BY Project_id'),
+			                            query_name = 'q::ProjectCache.count_users')
 			self._count_users = dict((e['id'], e['entity_count']) for e in result)
 		return self._count_users
 

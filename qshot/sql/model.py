@@ -1798,7 +1798,7 @@ if qshot.CUSTOM_COLUMNS:
 		category      = sq.Column(sq.Unicode(666),  default=u'')
 		default_value = sq.Column(sq.Unicode(666),  default=u'')
 		default_visible = sq.Column(sq.Boolean, default=False)
-		gui_hide      = sq.Column(sq.Boolean, default=False)
+		gui_visible   = sq.Column(sq.Boolean, default=False)
 
 		def __repr__(self):
 			return str("%s('%s', id=%s)"  % (self.__tablename__, self.code, self.id))

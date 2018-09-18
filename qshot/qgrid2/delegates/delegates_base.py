@@ -352,7 +352,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 
 	def getCellDataX(self, index):
 		item = index.internalPointer()
-		if item.isGroupingRow:
+		if not item or item.isGroupingRow:
 			return item, None, None, None
 		else:
 			itemX, colConfigX, rowDataX, cellDataX \

@@ -1,4 +1,158 @@
-﻿**3.0-beta38**
+﻿Merge branch 'develop' into master_3.0
+
+  RVIO REFACTOR - pass env vars via Qube in order to set conversion flags
+
+  Qgrid
+  instaLoadThumbnails - disable threaded loading in subtabs
+  Restored old slow FilmStrip loading
+  Cleanup gridConfig
+
+  QLoad
+  Don't select first row when loading fileList - causes lots of crashing
+
+  Api
+  Clean api.create functions
+  api._gui_find()
+  api.find() - map_entity
+  Renamed find functions (shot. gallery, project)
+  New EnityCache class, inherited by AssetCache, SequenceCache, ShotCache
+
+* develop:
+  Added setup_test_environment()
+  Mega cleanup userlist based on AD data
+  QLoad bugfixing
+  QLOAD CRASHING - maybe projectfile.Page.pageLoadFiles - and getting wrong datatype on TreeItems...
+  Stupid SnapShot dialog Ok button keeps failing. Disabled QtCore.QMetaObject.connectSlotsByName in ui file
+  Compare to PROJECTNAME env var when resolving Maya path to project
+  Refactored seq_from_path(); added resolve_projectname() - raises if Maya scene is not in anim/light folder or projectdir does not match env var PROJECTNAME
+  is_referenced_in_hostapp() accepts a vanilla filepath as argument
+  Disabled saving Activity entries when referencing
+  Running outside Maya (for debugging)
+  Context/filepath passing stupidity
+  Context.paths2 - using assetpath2
+  Merge from Pyside/Maya branch - (PySide2-beta12 - 90c6419d0a1c80c6728901eee24f0c89f4613b47)
+  .
+  Renamed api.create() functions
+  Checking for NO_EVENTS was added August 2018, and is TOTALLY wrong! Bad Bad Bad!
+  .
+  Fixed Shot/Render tab (delegate colors)
+  .
+  Bugfix `_selectedOnMousePress` (I hope)
+  Extracted Qgrid menu's grouping commands to separate function
+  .
+  Passing gridConfig to Columns menu. Throwing signals around all over the place
+  Add custom columns from QGrid rightclick
+  Disable QGrid restoreDefaults
+  Merged methods and signals gor showing/hiding columns into one
+  Create CustomColumn dialog
+  Renamed propertyschema > columnschema
+  Renamed to CustomColumn, ColumnSchema
+  .
+  Constants
+  Allow passing data to grid Controller when initing
+  Save to custom columns
+  .
+  Separate action for creating entities
+  Use getattr for __getitem__
+  Custom columns
+  Inject custom columns (shot only)
+  Works in Maya
+  Switch qshot.CUSTOM_COLUMNS
+  Manual merge from PySide2 branch, beta11
+  Pass sourceData to loadSnapshotList(), not just file path
+  Always enable Update Thumbnail command - show sensible error when file not registered in db
+  Thumbnail/Snapshot timing
+  Disable printing
+  Mega improved custom columns - get_shema(), create()
+  ColumnSchemaCache()
+  .
+  set_column_value() uses batch_update2()
+  `_set_record_value`() - function for setting value on SqlAlchemy record
+  Takin' out the trash
+  Deleted api/config2.py
+  Cleanup return values from `_update_declarative`() + unit test
+  Constants
+  renaming api.db
+  constants
+  rn db
+
+  RollBar cleanup
+    Deprecating (?) report_errors decorator
+    report_exception() and report_message() can use ErrorLogger or rollbar directly
+    Context swallows exceptions
+  .
+  CUSTOM COLUMNS
+  Mega big and nice new feature
+
+  Add custom coluns to Shot columnConfig
+  Added PropertySchemaCache
+  Inject properties into EntityList
+  Filter PropertySchema page by text in columns
+  Filter PropertySchemas by project
+  Insert extra projects in ProjectMenu (All hack for PropertySchema page)
+  PropertySchema page
+  Started api.properties
+
+
+
+
+
+**3.0-beta39**
+* ShotForm asset boxes
+  - Improved adding assets to shots
+  - Drag'n drop
+  - Separate boxes for Fx, Vehicles, SetDress
+* Gui
+  - Bugfix attachment icons
+  - Separate action for creating entities - disabled most in gui
+  - Simplified Candidate page right tabs config
+  - Enable RollBar when launching Qshot pyw
+  - Always show wtg icon in Task Summary
+  - Start implementing gui callbacks for thumbnail commands
+* Api/database
+  - Set Duration/RemainingWork to 0 on tasks with negative remaining values in Qshot
+  - Optionally only use entity hashes for extract/serialize
+  - Separate script to create db
+  - Improve casting fetched relatives to EntityList
+  - Maintenance scripts work on Sabeltann
+* Page loading
+  - show_all_when_no_filters
+  - Do return text search if that is the only filter
+  - Hacky getting selected entities
+  - Avoid errors on empty conditions - just ignore them (user page query w Long Gone off)
+  - Set extra data on versions with reader, not grid loader (project, path_roxy, etc)
+  - Better thumbnail getting
+* Scheduling
+  - Syncing MsProject/Qshot kind'a works (Sabeltann)
+  - Disabled verifying values after setting them in MsProject. Way too slow
+  - Sync Tripletex Sabeltann seqs/shots
+  - Task dependencies; set predecessors in MsProject
+  - Started implementing App.prefrences for MsSync. Will have to wait
+* LoggedInUser
+  - Clear record from LoggedInUser when replacing session
+  - Only use User.name_os for determining Login user + Birtles fix
+* AssetPath
+  - Refactoring Asset.path_roor/ref - don't set anything as long as value is default
+  - Added assetpath relative_path(), expand()
+* QGrid
+  - Fix, cleanup sort groups. Use groupSortValue as set by dataSetter method
+  - Re-enabled TreeView._mousePressEvent()
+* QGrid DragDrop mega refactor:
+  - Clean `_setMimeData()`
+  - Stack thumbnails in preview image when dragging multiple rows
+  - Removed a lot of filthy hacks to drag'n drop assets into Maya.
+  - receiveDrop cleaning
+  - Drag assets to shots
+  - `_DragDropMixin` cleanup
+  - Removed `_dragEnterEvent`, `_dragMoveEvent` -
+    added simpler `_dragEvent` & `_dragAcceptable`
+* Misc:
+  - Send error report when using `App.show_error()`, `show_traceback()`
+  - Mail bugfix - note data doesnt always contain project, so use projectname
+  - Rvio submit bugfixes (goddamn Avid codec)
+
+
+**3.0-beta38**
 
 
   * MsProjectSync
@@ -28,7 +182,7 @@
     - Show commandline preview in batch movie submit gui
     - Cleaning/bugfixing Note page query
     - Fix QtGrid sort groups
-    
+
 **3.0-PySide2-beta12** - 2018-09-12
 
 * Load assets into scene based on Qshot assignments

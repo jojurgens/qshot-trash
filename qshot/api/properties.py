@@ -138,7 +138,7 @@ def set_data(entity, schema, value, commit=COMMIT):
 	##``entity`` - a resolvable entity, hash or database id
 	##
 	##``schema`` can be any of the following:
-    ##
+	##
 	## * A SqlAlchemy, CachedEntity or Entity instance
 	## * The schema code (either *projectname/link_type/code* or just the code - eg
 	##   *myproject/shot/myproperty* or simply *myproperty*
@@ -157,7 +157,7 @@ def set_data(entity, schema, value, commit=COMMIT):
 		###schema_name = schema
 		###if '/' not in schema_name:
 		###	schema_name = '%s/%s/%s' % (entity.project.code, entity.entity_type, schema_name)
-        ###
+	###
 		###schema = ColumnSchema.find(ColumnSchema.code==schema_name, precommit=COMMIT)
 		###if not schema:
 		###	raise qshot.FindOneError('No ColumnSchema exists for '+schema_name)
@@ -204,8 +204,8 @@ def fetch(entitylist, inject=True):
 
 	querystr = ("SELECT `code`, `value`, `{pk}`, `id` FROM CustomColumn"
                 " WHERE {pk} IN ({ids}) AND retired=0"
-	            ).format(pk = enttype.lower()+'_id',
-			            ids = ','.join([str(x['id']) for x in entitylist]))
+                ).format(pk = enttype.lower()+'_id',
+                         ids = ','.join([str(x['id']) for x in entitylist]))
 	tm = time.time()
 	coldata = db.execute(querystr)
 	#print('{0:.2f} sec: {1}'.format(time.time()-tm, querystr))

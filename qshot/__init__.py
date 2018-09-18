@@ -87,7 +87,12 @@ import time as _time
 _tm = _time.time()
 
 QGRID_ENTITY = True
-CUSTOM_COLUMNS = False
+try:
+	import _test_database
+	CUSTOM_COLUMNS = _test_database.USE_TEST_DB
+except:
+	CUSTOM_COLUMNS = False
+
 RELX = '_' # backwards compatibility stupidity
 
 # Silly Bid Days hack for showing FAKE numbers to artists.
