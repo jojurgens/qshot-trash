@@ -1,4 +1,61 @@
-﻿**3.0-beta38**
+﻿**3.0-beta39**
+
+* ShotForm asset boxes
+  - Improved adding assets to shots
+  - Drag'n drop
+  - Separate boxes for Fx, Vehicles, SetDress
+* Gui
+  - Bugfix attachment icons
+  - Separate action for creating entities - disabled most in gui
+  - Simplified Candidate page right tabs config
+  - Enable RollBar when launching Qshot pyw
+  - Always show wtg icon in Task Summary
+  - Start implementing gui callbacks for thumbnail commands
+* Api/database
+  - Set Duration/RemainingWork to 0 on tasks with negative remaining values in Qshot
+  - Optionally only use entity hashes for extract/serialize
+  - Separate script to create db
+  - Improve casting fetched relatives to EntityList
+  - Maintenance scripts work on Sabeltann
+* Page loading
+  - show_all_when_no_filters
+  - Do return text search if that is the only filter
+  - Hacky getting selected entities
+  - Avoid errors on empty conditions - just ignore them (user page query w Long Gone off)
+  - Set extra data on versions with reader, not grid loader (project, path_roxy, etc)
+  - Better thumbnail getting
+* Scheduling
+  - Syncing MsProject/Qshot kind'a works (Sabeltann)
+  - Disabled verifying values after setting them in MsProject. Way too slow
+  - Sync Tripletex Sabeltann seqs/shots
+  - Task dependencies; set predecessors in MsProject
+  - Started implementing App.prefrences for MsSync. Will have to wait
+* LoggedInUser
+  - Clear record from LoggedInUser when replacing session
+  - Only use User.name_os for determining Login user + Birtles fix
+* AssetPath
+  - Refactoring Asset.path_roor/ref - don't set anything as long as value is default
+  - Added assetpath relative_path(), expand()
+* QGrid
+  - Fix, cleanup sort groups. Use groupSortValue as set by dataSetter method
+  - Re-enabled TreeView._mousePressEvent()
+* QGrid DragDrop mega refactor:
+  - Clean `_setMimeData()`
+  - Stack thumbnails in preview image when dragging multiple rows
+  - Removed a lot of filthy hacks to drag'n drop assets into Maya.
+  - receiveDrop cleaning
+  - Drag assets to shots
+  - `_DragDropMixin` cleanup
+  - Removed `_dragEnterEvent`, `_dragMoveEvent` -
+    added simpler `_dragEvent` & `_dragAcceptable`
+* Misc:
+  - Send error report when using `App.show_error()`, `show_traceback()`
+  - Mail bugfix - note data doesnt always contain project, so use projectname
+  - Rvio submit bugfixes (goddamn Avid codec)
+
+
+
+**3.0-beta38**
 
 
   * MsProjectSync
