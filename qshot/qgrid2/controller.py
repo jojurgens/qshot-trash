@@ -99,6 +99,7 @@ class Controller(QtCore.QObject):
 	             sort2016 = None,
 	             defaultSorting = None,
 
+	             instaLoadThumbnails   = False,
 		         alternatingRowColors = _qgrid_config.delegate_defaults['alternatingRowColors'],
 		         highlightSelectedRow = _qgrid_config.delegate_defaults['highlightSelectedRow'],
 		         hoverCells           = _qgrid_config.delegate_defaults['hoverCells'],
@@ -185,6 +186,7 @@ class Controller(QtCore.QObject):
 		    'addCustomColumns': addCustomColumns,
 
 			'delegates':  {
+		        'instaLoadThumbnails': instaLoadThumbnails,
 				'cardWidth': cardWidth,
 				'thumbnailRatio': thumbnailRatio,
 				'alternatingRowColors': alternatingRowColors,

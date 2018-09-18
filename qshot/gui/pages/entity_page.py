@@ -234,8 +234,38 @@ class EntityPage(object):
 	#    'gridConfig2017': { 'cardWidth': 300,
 	#        'thumbnailRatio': 1,
 	#        'defaultGrouping': 'category'
-	#    }
-	#}
+
+	# Controller options:
+	##	'acceptDropXXX': acceptDropXXX,
+	##	'enableDragXXX': enableDragXXX,
+    ##
+	##	#'grouping2016': grouping2016,
+	##	'defaultGrouping': defaultGrouping,
+	##	'sort2016': sort2016,
+	##	'defaultSorting': defaultSorting,
+    ##
+	##	'config_page':config_page,
+	##	'focusShit':  focusShit,
+	##	'addCustomColumns': addCustomColumns,
+    ##
+	##	'delegates':  {
+	##        'instaLoadThumbnail': instaLoadThumbnail,
+	##        'cardWidth': cardWidth,
+	##        'thumbnailRatio': thumbnailRatio,
+	##        'alternatingRowColors': alternatingRowColors,
+	##        'highlightSelectedRow': highlightSelectedRow,
+	##        'hoverCells': hoverCells,
+	##        'hoverRows': hoverRows,
+	##        'showHorizontalLines': showHorizontalLines,
+	##        'showVerticalLines': showVerticalLines,
+	##        'minimumColumnWidth': minimumColumnWidth,
+	##        'minimumRowHeight': minimumRowHeight,
+	##        'maximumRowHeight': maximumRowHeight,
+	##        'rowHeight': rowHeight or minimumRowHeight,
+	##        'showGridLines': showGridLines,
+	##        'showColumnBorders': showColumnBorders,
+	##        'showTree': showTree,
+	##        'showBottomBorder': showBottomBorder,
 	## fuck no
 
 	# Refactor Page.__init__ @934034
@@ -1421,14 +1451,11 @@ class PageConfig(sdict):
 				pageArguments2[k] = v
 
 		self.classes = config_overrides.get('classes', {})
-		pageConfig = config_overrides.get('pageConfig2017', {})
-		self._getGridConfig(pageConfig, config_overrides, owner, gridConfig)
-		del(owner)
-
 		self.is_subtab = subTab
 
-
-		del(config_overrides, subTab, gridConfig)
+		pageConfig = config_overrides.get('pageConfig2017', {})
+		self._getGridConfig(pageConfig, config_overrides, owner, gridConfig)
+		del(owner, config_overrides, subTab, gridConfig)
 
 		for k, v in pageArguments2.items():
 			self[k] = v
@@ -1496,6 +1523,7 @@ class PageConfig(sdict):
 	    #         **swallow
 		#         ):
 		grid = self._pageTypeSpecific['grid']
+		self._setGridConfig('instaLoadThumbnails', self.is_subtab)
 		self._setGridConfig('enableDragXXX', self.page_type in grid['enableDragXXX'], True)
 		self._setGridConfig('acceptDropXXX', self.page_type in grid['acceptDropXXX'], True)
 		self._setGridConfig('thumbnailRatio', grid['thumbnailRatio'].get(self.page_type, 1), False)
