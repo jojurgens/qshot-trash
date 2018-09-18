@@ -92,7 +92,8 @@ class AssetInfo(object):
 	with ``refresh=True``, or use Use ``AssetInfo.clear()`` to refresh the data.
 	"""
 
-	__shared_state__ = {'_subtypes': None,
+	__shared_state__ = {'_types': {},
+	                    '_subtypes': None,
 	                    '_techniques': None,
 	                    '_projects_with_subtypes': None,
 	                    '_projects_with_descriptions': None,
@@ -162,6 +163,23 @@ class AssetInfo(object):
 			print 'AssetInfo - get_projects_with_descriptions', round(time.time()-tm, 3)
 		return self._projects_with_descriptions
 
+	def get_types(self, project_id, refresh=False):
+		"""Returns list of all asset types on given project"""
+		if project_id not in self._types or refresh:
+			querystr = ("SELECT `type` FROM Asset"
+			            " WHERE `type`!='' AND `type` IS NOT NULL AND project_id=%i"
+			            " GROUP BY `type` ORDER BY `type`") % project_id
+			result = db.execute(querystr, query_name = 'q::AssetInfo.get_subtypes')
+
+			types = [x['type'] for x in result]
+			types_lower = [x['type'] for x in result]
+
+			for x in ('Char', 'Set', 'Prop'):
+				if x.lower() not in types_lower:
+					types.append(x)
+			self._types[project_id] = sorted(set([t.capitalize() for t in types]))
+		return self._types[project_id]
+
 	def get_subtypes(self, refresh=False, project_id=None): # unittest 237239
 		"""Returns list of all asset subtypes on all projects."""
 		if not self._subtypes or refresh:
@@ -190,7 +208,7 @@ class AssetInfo(object):
 			                      'GROUP BY technique ORDER BY technique'),
 			                     query_name = 'q::AssetInfo.get_techniques')
 			self._techniques = [x['technique'] for x in result]
-			print 'AssetInfo - get_techniques', round(time.time()-tm, 3)
+			#print 'AssetInfo - get_techniques', round(time.time()-tm, 3)
 		return self._techniques
 
 
