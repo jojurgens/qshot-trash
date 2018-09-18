@@ -19,13 +19,9 @@ if __name__=='__main__':
 		projectname = sys.argv[1]
 		if len(sys.argv)>2:
 			steps = sys.argv[2].split(',')
-##		if 'solan' in projectname or 'solan' in projectname:
-##			_batch_update_solan()
-##			MOVIES = Movie.find(Movie._info==None,
-##			                  or_(Movie.info_date==None,
-##			                      Movie.info_date < Movie.file_date),
-##			                  Movie.projectname=='solan2')
-##		else:
+		else:
+			steps = ['layout', 'block', 'anim', 'outout_cache', 'render', 'comp']
+
 		api.movie.scan_movies(projectname, steps)
 		MOVIES = Movie.query().filter(or_(Movie._info==None,
 	                                    Movie.info_date==None,
@@ -34,9 +30,7 @@ if __name__=='__main__':
 
 	else:
 		tm = time.time()
-		print '\nScanning Solan, Kutoppen, Pode'
-		api.movie.scan_movies('solan3', ['denoise', 'cleanup', 'comp'])
-		api.movie.scan_movies('kutoppen', ['layout', 'block', 'anim', 'outout_cache', 'render', 'comp'])
+		api.movie.scan_movies('sabeltann', ['layout', 'block', 'anim', 'outout_cache', 'render', 'comp'])
 
 		MOVIES = Movie.query().filter(or_(Movie._info==None,
 	                                      Movie._info=='',
