@@ -697,7 +697,12 @@ def pasteShotData(widget, source_shot, target_shot, vfx=False, tags_only=False):
 	                       columns=None)
 
 def addAssets(page, shot, assets):
-	# A bit similar to shotform_assetboxes.save(),
+	if page.config_page['is_subtab']:
+		QtGui.QMessageBox.warning(page.widget, 'Sorry, but...',
+		                          'Cannot drag drop assets to the Shot Detaikls tab. Please use the main ShotList tab',
+		                          QtGui.QMessageBox.Ok)
+		return
+		# A bit similar to shotform_assetboxes.save(),
 	# but that is being phased out, so we have another version here
 	import qshot.api as api
 

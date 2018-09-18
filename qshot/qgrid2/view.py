@@ -333,7 +333,7 @@ class _DragDropMixin(QtCore.QObject):
 				thumbnails.append(x['thumbnail']['thumbnail_path'])
 
 		if not thumbnails:
-			thumbnails = [r"S:\pipeline\qshot_storage2\thumbnails\qshot_test_project\Assetfile\12911\2000px_Impossible_cube_illusion_angle.svg_320.png"]
+			thumbnails = [r"S:\pipeline\qshot_storage2\misc\placeholders\square_163.png"]
 		elif '%' in thumbnails[0]:
 			thumbnails = [t % 128 for t in thumbnails if t]
 
