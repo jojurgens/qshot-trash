@@ -287,8 +287,8 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 
 	def selectedEntities(self):
 		parent = self.parent()
-		if hasattr(parent, 'toolbarParentPage'):
-			return parent.toolbarParentPage.selectedEntities()
+		if hasattr(parent, 'page'):
+			return parent.page.selectedEntities()
 		else:
 			return self.parent().selectedEntities()
 
