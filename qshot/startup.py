@@ -161,6 +161,9 @@ class LoggedInUser(object):
 	_get_user_shortname=classmethod(_get_user_shortname)
 
 	def _get_user(cls):
+		if USERNAME=='Birtles':
+			cls._USERNAME = 'Kjetil.Birtles'
+
 		if not cls._USER:# or cls._USER.shortname!=cls._USERNAME:
 			##if [os.getenv('QSHOT_SQLITE'), os.getenv('RUNNING_UNITTEST')==['True', 'True']
 			##    cls._USER cls._make_unittest_default_user()
