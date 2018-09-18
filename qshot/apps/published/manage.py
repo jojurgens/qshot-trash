@@ -9,10 +9,14 @@ if __name__=='__main__':
 
 	import _qshot_bootstrap
 	_qapp, _splashscreen = _qshot_bootstrap._show_splashscreen('qshot_loader.jpg')
-	qshot_logger = _qshot_bootstrap.setup_logging(level=1)
+
+	import qshot.loggers2 as loggers
+	loggers.setLevel(loggers.INFO)
+	qload_logger = loggers.getLogger('qload')
+	qload_logger.setLevel(1)
+	loggers.addSocketHandler(qload_logger)
 
 import _qshot_bootstrap
-_qshot_bootstrap.LOGGING = True
 import qshot
 import qshot.core.application
 import qshot.lib.refresh

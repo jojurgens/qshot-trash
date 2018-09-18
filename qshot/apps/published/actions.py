@@ -206,8 +206,7 @@ class CommandManager(QtCore.QObject):
 			yield row
 
 	def _execute_command(self, operation, filepath, context):
-		import qshot.lib.helpers as h
-		print 'EXECUTE', h.address(self), operation
+		self.__log.debug(operation)
 
 		if operation.startswith('register'):
 			result =  self.register_file(filepath, context, operation)
@@ -257,11 +256,13 @@ class CommandManager(QtCore.QObject):
 
 
 	def integrator_open_file(self, filepath, context):
+		self.__log.nag(filepath)
 		self._execute_command(HOOKS.open_file, filepath, context)
 
 
 	def integrator_launch_file(self, filepath, context=None):
 		# this command has no context, but we allow passing it, to make life easier
+		self.__log.nag(filepath)
 		if context:
 			warnings.warn('The `%s` command has no context' % HOOKS.launch_file)
 		self._execute_command(HOOKS.launch_file, filepath, None)
@@ -270,6 +271,7 @@ class CommandManager(QtCore.QObject):
 	def integrator_create_file(self, filepath, context):
 		# If trying to open a file that does not exist...
 		# OpenCommand.execute() > self._manager.integrator_create_file(path, context)
+		self.__log.nag(filepath)
 		created_scene = self._execute_command(HOOKS.create_file,
 		                                      filepath, context)
 		if created_scene:
@@ -280,6 +282,7 @@ class CommandManager(QtCore.QObject):
 		# Called when CreateCommand.shit_created is emitted, after that class has created a file
 
 		# `something_happened` refreshes the gui
+		self.__log.debug(filepath)
 		self.something_happened.emit('create_default_file',
 		                             {'filepath':filepath,
 		                              'context':context})
@@ -288,6 +291,7 @@ class CommandManager(QtCore.QObject):
 
 	def register_file(self, filepath, context, operation=HOOKS.register_default_file,
 	                  show_thumbnail_dialog=True, message=''):
+		self.__log.nag(filepath)
 		filepath = filepath or context.filepath
 		command = self._commands[operation]
 		return command.execute(filepath, context, operation, show_thumbnail_dialog, message)
@@ -338,15 +342,12 @@ class CommandManager(QtCore.QObject):
 		raise NotImplementedError('publish')
 
 
-
-
 class Command(QtCore.QObject):
 	"""Not actually an action, but uses Qt signals, so it has to be a
 	QObject instance. This gonna be refactored"""
 	__log = _loggers.register_logger(_LOGNAME+'.Command')
 
 	def __init__(self, widget, manager, APPX, integrator, operation='', **kwargs):
-		self.__log.debug('')
 		if not widget:
 			raise Exception('no parent')
 		super(Command, self).__init__(widget)
@@ -361,7 +362,7 @@ class Command(QtCore.QObject):
 		self._name = self.__class__.__name__
 		self.DICT = self.__dict__
 
-		self.__log.debug(self._name)
+		self.__log.nag(self._name)
 
 	def raise_exception(self, err):
 		self.__log.error(repr(err))

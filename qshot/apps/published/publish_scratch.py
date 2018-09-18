@@ -35,7 +35,9 @@ MISSING_FILES_THUMBNAIL['thumbnail'].update(
 
 def APP_execute_command(self, operation, args, __superclass_hack):
 	print "APP_execute_command '%s', %s" % (operation, args)
-	self._log.debug("APP_execute_command '%s', %s" % (operation, args))
+	if operation not in (HOOKS.create_thumbnail, 'copy_path', 'open_parent',):
+		self._log.debug("'%s', %s" % (operation, args))
+
 ##		if operation in self._commands._commands:
 ##			if operation in (HOOKS.open_file, HOOKS.create_file):
 ##				raise RuntimeError(operation)
@@ -49,12 +51,14 @@ def APP_execute_command(self, operation, args, __superclass_hack):
 
 	if args.get('entities'):
 		if args['entities'][0]['full_path'] != self.context.filepath:
-			print 'WRONG PATH OR EMPTY CONTEXT'
+			self._log.warn('WRONG PATH OR EMPTY CONTEXT')
 
 	if operation==HOOKS.create_thumbnail:
+		self._log.debug("'%s', %s" % (operation, args))
 		screenGrab(self, args['entities'])
 
 	elif operation=='copy_path':
+		self._log.info("'%s', %s" % (operation, args))
 		# todo: support multi selection
 		if args['what']=='parent':
 			path = Path(self.context.filepath).parent.slash()
@@ -64,6 +68,7 @@ def APP_execute_command(self, operation, args, __superclass_hack):
 		clipboard.setText(path)
 
 	elif operation=='open_parent':
+		self._log.info("'%s', %s" % (operation, args))
 		# todo: support multi selection
 		path = Path(self.context.filepath).parent
 		if not path.exists():

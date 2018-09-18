@@ -206,7 +206,7 @@ def setLevel(level):
 
 def addSocketHandler(logger=None, format_template=_FORMATTING_TEMPLATE):
 	logger = logger or QSHOT_LOGGER
-	if getattr(QSHOT_LOGGER, '_socketHandler', False):
+	if getattr(logger, '_socketHandler', False):
 		return
 	handler = logging.handlers.SocketHandler('localhost', 9020)
 	formatter = logging.Formatter(format_template)

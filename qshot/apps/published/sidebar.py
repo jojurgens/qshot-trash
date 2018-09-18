@@ -10,11 +10,13 @@ import qshot.icons2 as qicons
 import qshot.qt.projexui
 import projexui.widgets.xtreewidget.xtreewidget as xtree
 import qshot._config.status as cnf_status
-from qshot.loggers import register_logger, get_logname
 import qshot.gui.widgets.projectmenu as projectmenu
 from qshot.qt.widgets.lineEdit import ClearableLineEdit
 import qshot.lib.debug as qsdebug
 import load
+
+import qshot.loggers2 as loggers
+_LOGNAME = loggers.getLogName(__file__)
 
 CACHE = Path(Path(__file__).parent, '_cache/pickle_%s_%s.pcl')
 def WITH(x):
@@ -22,6 +24,7 @@ def WITH(x):
 
 
 class SideBar(QtGui.QWidget):
+
 	def __init__(self, parent, APPX):
 		#assert parent is not None
 		super(SideBar, self).__init__(parent)
@@ -90,6 +93,7 @@ class SideBar(QtGui.QWidget):
 class SearchListWidget(QtGui.QWidget):
 	itemClicked = QtCore.Signal(object, int)
 	entitySelectionChanged = QtCore.Signal(list)
+	_log = loggers.getLogger(_LOGNAME+'.SideBar')
 
 	def __init__(self, parent, APPX):
 		super(SearchListWidget, self).__init__(parent)
@@ -123,14 +127,18 @@ class SearchListWidget(QtGui.QWidget):
 		lay.addWidget(self.listWidget)
 
 	def _onTextChanged(self, text):
+		self._log.nag(text)
 		text = text.split(',')
 		text = ', '.join(x.strip() for x in text)
+		self._log.nag('_onTextChanged > listWidget.filterItems')
 		self.listWidget.filterItems(text, filterColumnsHack=[0])
 
 	def load(self, *args, **kwargs):
+		self._log.nag('')
 		self.listWidget.load(*args, **kwargs)
 
 	def saveSettings(self, qsettings=None):
+		self._log.nag('')
 		if qsettings is not None:
 			self.listWidget.saveSettings(qsettings)
 
@@ -142,8 +150,9 @@ class AssetTocMenu(QtGui.QMenu):
 
 
 class AssetTocWidget(xtree.XTreeWidget):
-	_log = register_logger(get_logname(__file__)+'.AssetTocWidget')
 	entitySelectionChanged = QtCore.Signal(list)
+	_log = loggers.getLogger(_LOGNAME+'.AssetTocWidget')
+
 	def __init__(self, parent, APPX):
 		super(AssetTocWidget, self).__init__(parent)
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'AssetTocWidget')
@@ -177,6 +186,7 @@ class AssetTocWidget(xtree.XTreeWidget):
 		self._contextMenu.requestReload.connect(self.reload)
 
 	def reload(self):
+		self._log.nag('')
 		self.load(self.projectname)
 
 	def load(self, projectname):
@@ -184,6 +194,7 @@ class AssetTocWidget(xtree.XTreeWidget):
 		return load.load_assetlist(self, projectname)
 
 	def selectionChanged(self, *selection):
+		self._log.debug('')
 		items = self.selectedItems()
 		entities = []
 		for it in items: # it = items[0]
@@ -204,6 +215,7 @@ class AssetTocWidget(xtree.XTreeWidget):
 		super(AssetTocWidget, self).selectionChanged(*selection)
 
 	def contextMenu(self, position):
+		self._log.debug('')
 		globalPosition = self.viewport().mapToGlobal(position)
 		self._contextMenu.exec_(globalPosition)
 

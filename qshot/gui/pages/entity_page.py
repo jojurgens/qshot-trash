@@ -762,7 +762,7 @@ class EntityPage(object):
 			self._internal['is_loading'] = False
 
 	def _on_show_contextmenu(self, menu):
-		self._log.debug('')
+		self._log.nag('')
 
 		if hasattr(menu, 'signal_set_task_value'):
 			menu.signal_set_task_value.connect(

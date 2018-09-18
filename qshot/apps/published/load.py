@@ -18,7 +18,7 @@ LOG = _loggers.register_logger(_LOGNAME)
 
 def load_filelist(self, entities, loadWhat, filters):
 	"""Goddamn hack"""
-	LOG.info('')
+	LOG.debug("%i entities, loadWhat='%s'" % (len(entities), loadWhat))
 	filters = filters or {}
 	db_files = paths.get_projectfiles2(entities, loadWhat, filters, multi_select=True)
 	db_files_by_entity = {}
@@ -53,7 +53,6 @@ def load_filelist(self, entities, loadWhat, filters):
 			files2.append(f)
 		else:
 			f['placeholder'] = False
-
 
 	"""HACKY CODE ALERT 1"""
 	# Add entity to each file instance
@@ -238,6 +237,7 @@ if 1:
 ##			publishevents1 = projectfile_db.publish_events
 ##		else:
 ##			publishevents1 = []
+		LOG.debug('')
 		publishevents1 = []
 		dirpath_relative = None
 		path_full = None

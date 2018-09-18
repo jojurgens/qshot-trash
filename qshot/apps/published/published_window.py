@@ -74,6 +74,7 @@ import toolbar
 import paths
 import actions
 from constants import HOOKS
+
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 
@@ -504,7 +505,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 	def __misc(self): pass
 
 	def logEntry(self, operation, data):
-		self._log.nag('logEntry %s' % operation)
+		self._log.nag2('logEntry %s' % operation)
 		data = data or {}
 		data = data.copy()
 		data.update({'operation': operation,
