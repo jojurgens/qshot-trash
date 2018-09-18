@@ -61,6 +61,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		self._log.debug(filters)
 		self.pageGrid.LOADER.load17(filters)
 
+	def reloadGridFromPage(self, *args, **kwargs):
+		cond = self.toolBar.getCondition()
+		self.filterData(cond)
+
 	def _after_grid_selection_changed_DATA(self, view, rows,
 	                                       thisSuckerIsCalledByDetailsTab=False):
 		self._log.debug(filters)

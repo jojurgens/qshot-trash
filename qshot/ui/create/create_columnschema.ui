@@ -169,28 +169,10 @@
           </widget>
          </item>
          <item row="0" column="1">
-          <widget class="QComboBox" name="f_project">
-           <property name="enabled">
-            <bool>false</bool>
+          <widget class="ProjectMenuButton" name="f_project">
+           <property name="text">
+            <string>PushButton</string>
            </property>
-           <property name="editable">
-            <bool>true</bool>
-           </property>
-           <item>
-            <property name="text">
-             <string>sabeltann</string>
-            </property>
-           </item>
-           <item>
-            <property name="text">
-             <string>kardemomme_pitch</string>
-            </property>
-           </item>
-           <item>
-            <property name="text">
-             <string>qshot_test_project</string>
-            </property>
-           </item>
           </widget>
          </item>
         </layout>
@@ -366,22 +348,22 @@
         </layout>
        </item>
        <item>
-        <widget class="QCheckBox" name="f_gui_hide">
+        <widget class="QCheckBox" name="f_default_visible">
          <property name="enabled">
-          <bool>false</bool>
+          <bool>true</bool>
          </property>
          <property name="text">
-          <string>Hide column in gui</string>
+          <string>Make column visible by default</string>
          </property>
         </widget>
        </item>
        <item>
-        <widget class="QCheckBox" name="f_default_visible">
+        <widget class="QCheckBox" name="f_gui_visible">
          <property name="enabled">
-          <bool>false</bool>
+          <bool>true</bool>
          </property>
          <property name="text">
-          <string>Make column visible by default</string>
+          <string>Hide column in gui</string>
          </property>
         </widget>
        </item>
@@ -479,11 +461,15 @@ QPushButton::disabled {
   <customwidget>
    <class>AutoSizeTextEdit</class>
    <extends>QTextEdit</extends>
-   <header>qshot.entities.note.note_widgets</header>
+   <header>qshot.entities.note.widgets</header>
+  </customwidget>
+  <customwidget>
+   <class>ProjectMenuButton</class>
+   <extends>QPushButton</extends>
+   <header location="global">qshot.gui.widgets.projectmenu</header>
   </customwidget>
  </customwidgets>
  <tabstops>
-  <tabstop>f_project</tabstop>
   <tabstop>f_name</tabstop>
   <tabstop>f_code</tabstop>
   <tabstop>f_link_type</tabstop>

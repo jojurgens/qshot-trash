@@ -1,10 +1,12 @@
 import qshot
 import qshot.qt.qthelpers as qth
+import qshot.qt.qtwidgets2 as qtw
 from qshot.qt.widgets.lineEdit import ClearableLineEdit
 from qshot.gui.widgets.projectmenu import ProjectMenuButton2
 from qshot.entities.shot.page.shot_toolbar import *
 import qshot.qgrid2.menus as qgrid_menus
 import qshot.qgrid2.toolbar as qgrid_toolbar
+import qshot.icons2 as qicons
 from qshot.entities.columnschema.page.__init__ import _SHOW_ALL_PROJECTS_HACK
 
 _LOGNAME = get_logname(__file__)
@@ -20,7 +22,14 @@ class ToolBar(ToolBar):
 	def add_items(self):
 		lay = self.mainLayout
 
-		self._add_create_button(force=True, label='Add Property')
+		#self._add_create_button(force=True, label='Add Property')
+		self.addColumnButton = qtw.PushButton(self,
+		                                      objectName = self.objectName()+'/createButton',
+		                                      text = 'Add Column',
+		                                      icon = qicons.actions.new.getQIcon(),
+		                                      clicked = self.showAddColumnDialog,
+		                                      parentLayout = lay)
+
 		self.add_spacer(20,1,False)
 
 		lay.addWidget(QtGui.QLabel('  Project: '))
@@ -58,7 +67,7 @@ class ToolBar(ToolBar):
 		butt = build_reload_button(self)
 		self.addWidget(butt)
 
-	def _emitChanged(self, *x):
+	def getCondition(self, *x):
 		project = self.projectButton.project()
 		if project['code']=='All':
 			filters = [['project_id', 'is_not', -1]]
@@ -81,5 +90,22 @@ class ToolBar(ToolBar):
 				                           'hello': 3029201})
 			else:
 				cond['conditions'].append([column, 'contains', text])
+		return cond
 
+	def _emitChanged(self, *x):
+		cond = self.getCondition()
 		self.filters_changed.emit(cond)
+
+	def showAddColumnDialog(self):
+		import qshot.gui.create_entities as cr
+		project = self.projectButton.project()
+		if project['code']=='All':
+			from qshot.config import default_projects
+			project = default_projects['default']
+
+		self.dialog = cr.DialogWrapper(self, self.app18, 'ColumnSchema',
+		                               project=project,
+		                               showRestartMessage = False,
+		                               entityData={'link_type': 'Shot'})
+		self.dialog._window.after_save.connect(lambda *x: self.signal_reload_grid.emit())
+		self.dialog.show()

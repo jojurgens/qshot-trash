@@ -245,7 +245,10 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 		current_event_state = qshot.sql.events.NO_EVENTS2
 		qshot.sql.events.NO_EVENTS2 = not kwargs['events']
 
-	table = m.TABLES[kwargs['entity_type']]
+	if kwargs['entity_type']=='Columnschema':
+		table = m.TABLES['ColumnSchema'] # hack
+	else:
+		table = m.TABLES[kwargs['entity_type']]
 
 	# Fetch SqlAlchemy records for all entitities specified in `changes`
 	ids = sorted(set([x['id'] for x in kwargs['changes']]))

@@ -11,21 +11,24 @@ if __name__=='__main__':
 
 import qshot
 import qconfig.naming as qname
-import qshot.api as api
+from qshot.config import default_projects
+from qshot import api
+
 from qshot.qt import QtCore, QtGui
 from qshot.qt.QtCore import Qt
 import qshot.qt.qthelpers as qth
+import qshot.qt.window as qtwindow
+import qshot.gui.widgets.projectmenu as projectmenu
+import qshot.icons2 as qicons
+
 import qshot.lib.helpers as h
 import qshot.loggers as logger
-import qshot.qt.window as qtwindow
-import qshot.icons2 as qicons
 import qshot.ui.create.create_user_ui  as create_user_ui
 import qshot.ui.create.create_task_ui  as create_task_ui
 import qshot.ui.create.create_asset_ui as create_asset_ui
 import qshot.ui.create.create_thing_ui as create_thing_ui
 import qshot.ui.create.create_shots_ui as create_shots_ui
 import qshot.ui.create.create_columnschema_ui as create_columnschema_ui
-from qshot.config import default_projects
 
 import qshot.config as CONFIG
 from qshot.config import drives
@@ -86,6 +89,13 @@ class CreateEntity(qtwindow.MainWindow):
 		self.gui.setupUi(self)
 		if hasattr(self.gui, 'testButton'):
 			self.gui.testButton.hide()
+
+	def insertProjectMenu(self, project, layout, index):
+		w = self.gui.f_project = qshot.gui.widgets.projectmenu.ProjectMenuButton(self)
+		layout.insertWidget(index, w)
+		if project:
+			w.setProject(project['code'])
+			w.setText(project.get('name', project['code']))
 
 
 	def initSlots(self):
@@ -308,7 +318,6 @@ class CreateTask(CreateEntity):
 		self.after_save.emit([new_task])
 
 
-
 class CreateConfig(CreateEntity):
 	entity_type = 'Config'
 	import qshot.ui.create.create_config_ui as ui_file
@@ -318,9 +327,16 @@ class CreateConfig(CreateEntity):
 		conf = api_config.Config2().add(**kwargs)
 		return [conf]
 
+
 class CreateColumnSchema(CreateEntity):
 	entity_type = 'ColumnSchema'
 	ui_file = create_columnschema_ui
+
+	def __init__(self, parent, APPX, project=None, standalone=False,
+	             entityData=None, closeWhenDone=False, showRestartMessage=False):
+		super(CreateColumnSchema, self).__init__(parent, APPX, project,
+		                                         standalone, entityData, closeWhenDone)
+		self._showRestartMessage = showRestartMessage
 
 	def setupUi(self, parent=None):
 		super(CreateColumnSchema, self).setupUi(parent)
@@ -329,42 +345,44 @@ class CreateColumnSchema(CreateEntity):
 		    lambda *x: setattr(self.gui.f_code, 'EDITED', True))
 		self.gui.f_code.EDITED = False
 
-		qth.setValue(self.gui.f_project, self.project['code'])
+		self.gui.f_project.setProject(self.project)
 		qth.setValue(self.gui.f_link_type,
 		             self._entityData.get('link_type', 'Shot'))
 
+		#nsertProjectMenu
+
 	def _nameEdited(self, text):
-		code = text.lower().replace(' ', '_')
-		#codeValue = self.gui.f_code.text()
-		#if codeValue=='' or code.startswith(codeValue):
+		code = h.str_safe(text).lower()
 		if code==self.gui.f_code.text():
 			self.gui.f_code.EDITED = False
 		if not self.gui.f_code.EDITED:
 			self.gui.f_code.setText(code)
 
-	def _create_entities(self, project, code, name, datatype, link_type,
-	                     category='', description=''):
+	def _create_entities(self, project, code, name, datatype, link_type, **kwargs):
 		import qshot.api.properties as custcol
 		project = api.resolve_one('Project', project)
 		code = custcol.get_column_name(link_type, project, code)
 
-		args = locals().copy(); del args['self'], args['custcol']
+		kwargs.update(locals().copy())
+		del kwargs['self'], kwargs['custcol'], kwargs['kwargs']
 
 		column = custcol.ColumnSchemaCache.get(link_type, project,
 		                                       column_name=code,
 		                                       refresh=True)
 		if column:
 			QtGui.QMessageBox.warning(self, 'Column Exists',
-			                              "A column named '%s' already exists on this project",
-			                              QtGui.QMessageBox.Ok)
+			                          "A column named '%s' already exists on this project",
+			                          QtGui.QMessageBox.Ok)
 			return
 
 		column = custcol.get_custom_column_schema(create_missing=True,
-		                                          commit=True, **args)
-		QtGui.QMessageBox.information(self, 'Created Column',
+		                                          commit=True, **kwargs)
+		if self._showRestartMessage:
+			QtGui.QMessageBox.information(self, 'Created Column',
 		                              ("Please restart Qshot, then go to the\n"
 		                               "columns menu to make your new column visible"),
 		                              QtGui.QMessageBox.Ok)
+		self.after_save.emit([column])
 
 
 class CreateUsers(CreateEntity):
@@ -892,7 +910,8 @@ class DialogWrapper(QtGui.QDialog):
 			raise NotImplementedError('no boogie')
 
 		self._window = cls(self, app, project, closeWhenDone=False, **kwargs)
-		self._window.after_save.connect(lambda *x: self.close())
+		if kwargs.get('closeWhenDone'):
+			self._window.after_save.connect(lambda *x: self.close())
 		lay = QtGui.QVBoxLayout(self)
 		lay.addWidget(self._window.centralWidget())
 		self.setLayout(lay)
@@ -903,7 +922,8 @@ class DialogWrapper(QtGui.QDialog):
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])
-	widget = DialogWrapper(None, None, 'ColumnSchema', project='sabeltann')
+	widget = DialogWrapper(None, None, 'ColumnSchema',
+	                       project='sabeltann', entityData={'link_type': 'Shot'})
 	widget.show()
 	app.exec_()
 ##if __name__=='__main__':
