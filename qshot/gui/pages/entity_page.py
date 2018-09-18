@@ -737,8 +737,8 @@ class EntityPage(object):
 		if self.notePanel():
 			self.loadManager.loadNotes('NO_NOTES_CLEAR_PANEL') # breakpoint 2018-03-09
 
-		if not filters or self._emptyFilters(filters):
-			#raise Exception('yeah okay, so that happened')
+		if ((not filters or self._emptyFilters(filters))
+		    and not self.config_page.get('show_all_when_no_filters')):
 			self._loadlog.debug('clear page')
 			self.clear()
 		else:
@@ -1143,7 +1143,7 @@ class EntityPage(object):
 					self.sub_tabs.tabs[x].reloadShitHack()
 				except:
 					pass # yes, really
-					
+
 		else:
 			"""2.6
 
