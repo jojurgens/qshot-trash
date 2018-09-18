@@ -539,6 +539,8 @@ class LoggedInUser(object):
 
 	def _get_user(cls):
 		if not cls._USER or cls._USER.shortname!=cls._USERNAME:
+			if cls._USERNAME=='Birtles':
+				cls._USERNAME = 'Kjetil.Birtles'
 			from qshot.sql.model import User
 			users = User.find(User.login==cls._USERNAME)
 			if not users:
