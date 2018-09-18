@@ -1,12 +1,17 @@
 import os
 import sys
+import socket
 
 _STUDIO = False
 STUDIO_SCRIPTDIR = ''
-for p in (r'\\qfile01\pipeline\pipeline\qscripts\studio\studio-master',
-              r'C:\Users\Jo\QVISTENSCRIPTS\studio\studio-master'):
+
+_studio_locations = (r'\\qfile01\pipeline\pipeline\qscripts\studio\studio-master',
+                     r'C:\Users\Jo\QVISTENSCRIPTS\studio\studio-master')
+if socket.gethostname()=='joju': # working at home:
+	_studio_locations = (r'C:\Users\Jo\QVISTENSCRIPTS\studio\studio-master',)
+
+for p in _studio_locations:
 	if os.path.exists(p):
-		#sys.path.append(p)
 		STUDIO_SCRIPTDIR = p
 		break
 
