@@ -210,6 +210,8 @@ WHERE entity_type = 'Task'
 		data = db.execute(query)
 		import datetime as dt
 		for i, d in enumerate(data):
+			if 'id' not in d:
+				d['id'] = i
 			d['time_ago'] = h.time_ago(d['created_at'])
 			d['code'] = '%05d %s' % (i, d['created_at'])
 		self.grid.load(data)
@@ -303,7 +305,7 @@ class EditorialHistory(TaskHistory):
 		self.f_date = QtGui.QDateEdit(self)
 		self.f_date.setMinimumSize(QtCore.QSize(88, 0))
 		self.f_date.setMaximumSize(QtCore.QSize(88, 16777215))
-		self.f_date.setDate(QtCore.QDate(2016, 01, 01))
+		self.f_date.setDate(QtCore.QDate(2018, 01, 01))
 		self.f_date.setCalendarPopup(True)
 		self.f_date.dateChanged.connect(lambda *x: self.load())
 
@@ -399,37 +401,39 @@ class EditorialHistory(TaskHistory):
 		self.execute_query(query)
 
 
-def show_history(what, appi, standalone=False, projectname=''):
+def show_history(what, appi, standalone=True, projectname=''):
 	if isinstance(appi, bool):
 		raise TypeError('appi')
 
 	if standalone and appi is None:
 		import qshot.core
 		appi = qshot.core.Application(id_2018=[qshot.__id2__,'History-%s' % what])
-		appi.gui.apply_dark_scheme()
 
 	if standalone:
 		qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 
 	window = QtGui.QMainWindow()
 	window.setWindowIcon(qicons.icons.history.QIcon)
+	appi.window = window
+
 	if what.lower()=='task':
 		gui = TaskHistory(window, appi, projectname=projectname)
-		window.setWindowTitle('Task History')
+		window.setWindowTitle('%s Task History' % projectname.capitalize())
 	elif what.lower()=='eventlog':
 		gui = EventLog(None, appi, projectname=projectname)
-		window.setWindowTitle('EventLog')
+		window.setWindowTitle('%s EventLog' % projectname.capitalize())
 	else:
 		gui = EditorialHistory(window, appi, projectname=projectname)
-		window.setWindowTitle('Editorial History')
+		window.setWindowTitle('%s Editorial History' % projectname.capitalize())
 	window.setCentralWidget(gui)
-
-	if standalone:
-		appi.gui.apply_dark_scheme()
 
 	window.resize(800, 1000)
 	window.move(400, 100)
+
+	if standalone:
+		appi.gui.apply_dark_scheme()
 	window.show()
+
 	QtGui.QApplication.processEvents()
 	gui.load()
 
