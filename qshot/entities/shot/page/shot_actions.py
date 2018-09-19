@@ -695,3 +695,35 @@ def pasteShotData(widget, source_shot, target_shot, vfx=False, tags_only=False):
 	                       copy_asset_assignments=True,
 	                       copy_versions=True,
 	                       columns=None)
+
+def addAssets(page, shot, assets):
+	if page.config_page['is_subtab']:
+		QtGui.QMessageBox.warning(page.widget, 'Sorry, but...',
+		                          'Cannot drag drop assets to the Shot Detaikls tab. Please use the main ShotList tab',
+		                          QtGui.QMessageBox.Ok)
+		return
+		# A bit similar to shotform_assetboxes.save(),
+	# but that is being phased out, so we have another version here
+	import qshot.api as api
+
+	shot = api.resolve_one('Shot', shot, project=page.project)
+	assets = api.resolve('Asset', assets, project=page.project)
+	shot.assets.extend(assets)
+	shot.commit()
+
+	##if page.isDetailtab:
+	##	page.formGrid.gridUpdater.injectColumn2017(**updateArgs)
+	##	page.mainPageGrid.gridUpdater.injectColumn2017(**updateArgs)
+	##	page.reloadPanels()
+
+	updateArgs = dict(key = 'assets',
+	                  new_data = {shot.id: [x.extract() for x in shot.assets]},
+	                  caller = 'shot_actions.dropAssets',
+	                  highlight = True)
+	page.pageGrid.gridUpdater.injectColumn2017(**updateArgs)
+
+	from qshot.gui.pages.tabs import TABNAMES, LazyWidget
+	tab = page.sub_tabs.tabs[TABNAMES.shotPage_linkedAssets]
+	if not isinstance(tab, LazyWidget):
+		if any([x['id']==shot.id for x in tab._parentSourceData]):
+			tab.loadPanel([shot.extract()])

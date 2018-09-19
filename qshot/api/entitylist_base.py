@@ -777,6 +777,7 @@ class EntityList(_List_BaseClass, _basebase):
 	             map_entity = None,
 	             empty = False):
 		if empty:
+			self._empty = True
 			self._records, self._raw = [], []
 			return
 		self.__class__._call_counter +=1
@@ -842,6 +843,8 @@ class EntityList(_List_BaseClass, _basebase):
 			raise AttributeError(key)
 
 	def __len__(self):
+		if self._raw == []:
+			return 0
 		if self._raw is None and not self._config['auto_execute']:
 			# The best thing would be to execute the query automatically when
 			# __len__ is called, but this may result in queries when stopping

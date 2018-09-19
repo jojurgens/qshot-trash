@@ -44,7 +44,8 @@ if 1:
 		#query_condition.clean_condition(filters['conditions'])
 		qshot.lib.debug.pprintTooltip(self, filters, 'k920')
 
-		if filters['conditions']['conditions'] or 'qq_linked' in filters:
+		if (filters['conditions']['conditions']
+		    or any([x in filters for x in ('qq_linked','text_search')])):
 			return filters
 		return {}
 

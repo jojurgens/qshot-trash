@@ -13,7 +13,8 @@ while os.path.basename(x) != 'qshot':
 imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
 
-os.environ['QTRAY_LOGGING'] = '1'
+if __name__=='__main__':
+	os.environ['QTRAY_LOGGING'] = '1'
 
 import qshot
 from qshot import PYTHON, PYTHONW

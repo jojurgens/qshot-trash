@@ -14,9 +14,9 @@ class Page(entity_page.EntityPage):
 	        'GridContextMenuX': asset_menu.ViewContextMenu,
 	        'GridContextMenuX_module': asset_menu
 	    },
-	    ##'pageConfig2017': {
-	    ##    'sidebar_width': 280
-	    ##},
+	    'pageConfig2017': {
+	        'show_all_when_no_filters': True
+	    },
 	    'gridConfig2017': {
 	        'thumbnailRatio': 1,
 	        'defaultGrouping': 'category',

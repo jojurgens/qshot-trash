@@ -6,6 +6,7 @@ http://doc.qt.io/qt-4.8/qtreeview-members.html
 __all__ = ['TreeView','ListView']
 
 import os, time
+import cPickle
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.QtGui import QTreeView
@@ -243,10 +244,10 @@ class _DragDropMixin(QtCore.QObject):
 		else:
 			indexes = self.getSelected()
 			slected = [x.sourcedata for x in indexes]
-		print 'dragging %i files' % len(slected)
+		#print 'dragging %i files' % len(slected)
 
 		isWithinDragArea = True
-		mimeData, pixmap = self._dragHandler(slected, indexAt)
+		mimeData, pixmap = self._setMimeData(slected, indexAt)
 		if mimeData is None:
 			return
 		# create the drag
@@ -256,165 +257,139 @@ class _DragDropMixin(QtCore.QObject):
 		#drag.setHotSpot(event.pos())
 		dropAction = drag.exec_(Qt.CopyAction, Qt.CopyAction)
 
-	def _dragHandler(self, slected, indexAt):
-		"""Qshot specific code"""
-		from qshot import Path
+	def _setMimeData(self, slected, indexAt):
+		"""Mostly Qshot specific code"""
 		import view_drag_drop
 		from qshot.gui.main_config import DRAGDROP_HACK_USJA_BUSJA as dragOptions
 
 		pixmap = self._getDragImage(slected, indexAt)
 		mimeData = QtCore.QMimeData()
 
-		# set pickled row data. This is used - among other things - when dropping to Maya
-		sourcedata = indexAt.internalPointer().sourceData()
-		sourcedata = sourcedata.copy()
+		# This will tell the drop handlers that drop originates from Qshot
+		# (it's not files or text dragged rom antoer application, etc)
+		mimeData.setData('application/qgrid_dragdrop', qshot.__version__)
 
-		for k, v in sourcedata.items():
-			if v is None or isinstance(v, dict):
-				continue
-			if isinstance(v, Path):
-				sourcedata[k] = unicode(v)
-			elif not isinstance(v, (basestring, int, float)):
-				sourcedata[k] = unicode(v)
+		# Store selection data as pickle
+		selectedData = []
+		for row in slected:
+			cleaned = {}
+			for k, v in row.items():
+				if v is None or isinstance(v, (dict, list, tuple)):
+					continue
+				elif isinstance(v, (int, float, long, basestring, bool)):
+					cleaned[k] = v
+				else:
+					cleaned[k] = unicode(v)
+			selectedData.append(cleaned)
 
-		try:
-			mimeData.setData('application/qgrid_dragdrop', cPickle.dumps(sourcedata))
-		except:
-			pass
+		mimeData.setData('droppedEntities', str(cPickle.dumps(selectedData)))
+
+		# We store the object id for this grid, so that we can reject dropEvents
+		# originating from the same grid
 		mimeData.setData('dragSource', str(id(self)))
-		mimeData.setData('entity_type', sourcedata['entity_type'])
 
-		# Dragn'drop a note to a shot to duplicate it
-		##if sourcedata['entity_type'] == 'Note':
-		##	mimeData.setData('note_id', sourcedata['id'])
-		##	mimeData.setText("  ### Please drop this note on a shot ###")
+		# Bit redundant, but hey...
+		entity_type = slected[0]['entity_type']
+		mimeData.setData('entity_type', entity_type)
 
-		if sourcedata['entity_type'] == 'Shot':
-			mimeData.setData('shot_id', str(sourcedata['id']))
+		# Set text to entity code, so that we can drag drop into mails etc
+		# Note that if urls are added to the MimeData, that takes precedense
+		mimeData.setText(', '.join([x['code'] for x in slected]))
+
+		# A whole bunch of stuff below for adding files to the MimeData. Gonna fix...
+		#mimeData.setUrls([QtCore.QUrl.fromLocalFile(__file__)])
+
+		# In addition to various Qshot data, we will add files (usually
+		# thumbnails or version frames) or Nuke ReadNodes to the MimeData
+		if entity_type == 'Shot':
 			if dragOptions['Shot']=='nukeReadNode':
 				view_drag_drop._dragToNuke('Shot', slected, mimeData)
 			else:
 				view_drag_drop._dragFile('Shot', dragOptions['Shot'], slected, mimeData)
-				DRAG_ACTION = Qt.CopyAction
 
-		elif sourcedata['entity_type'] in ('Take', 'Version'):
+		elif entity_type in ('Take', 'Version'):
 			if dragOptions['Shot']=='nukeReadNode':
-				view_drag_drop._dragToNuke(sourcedata['entity_type'],
+				view_drag_drop._dragToNuke(entity_type,
 				                           sourcedata, mimeData)
 			else:
-				view_drag_drop._dragFile(sourcedata['entity_type'],
-			                            dragOptions['Shot'], slected, mimeData)
+				view_drag_drop._dragFile(entity_type,
+				                         dragOptions['Shot'], slected, mimeData)
 
-		elif sourcedata['entity_type'] == 'Movie':
+		elif entity_type == 'Movie':
 			paths = [os.path.normpath(x['path_base']) for x in slected]
 			mimeData.setUrls(map(QtCore.QUrl.fromLocalFile, paths))
 
-		else:
-			operation = 'reference'
-			paths = []
-			entity_type = slected[0]['entity_type']
-			if entity_type=='Shot':
-				slected = [slected[0]]
-				operation = 'open'
-
-			paths = self._getDragFiles(entity_type, slected)
-
-			if not paths:
-				return None, None
-
-			if any([e['error'] for e in paths]):
-				self.showPopupMessage(
-			        '<br>'.join([e['error'] for e in paths if e['error']]),
-			        showWhileMouseDown = True,
-			        timeout = 1000,
-			        pos = event.pos()
-			    )
-
-			# for assets, use custom drag metadata format, in order to drag drop assets into Maya
-			# TODO: Different drag options for shots/seqs: Maya Nuke Premiere etc
-			if entity_type in ('Asset', 'Shot'):
-				paths = 'qshot_drag|%s|%s||%s' % (entity_type, operation, paths)
-				mimeData.setUrls([QtCore.QUrl.fromLocalFile(paths)])
-			else:
-				# two different path keys around here - path and filepath
-				paths = [p.get('path', p.get('filepath')) for p in paths]
-				urls = map(QtCore.QUrl.fromLocalFile, paths)
-				mimeData.setUrls(urls)
+		# Removed a lot of filthy hack code to drag'n drop assets into Maya.
+		# This has to be redone in a more professional way that works  with QLoad.
+		# Last version of code in Git 8f115e27a94d6bc45e16c601bf7c7312a20edc3c
 		return mimeData, pixmap
 
-	def _getDragPath(self, x):
-		filepath = ''
-		entity_type = x['entity_type']
-		code = x['code']
-		if entity_type=='Asset':
-			filepath = x['path_ref']
-			if not filepath:
-				return
-			if filepath and '/' not in filepath:
-				# new/old style
-				filepath = '{path_root}/{path_ref}'.format(**x)
-
-		elif entity_type==qshot.constants.GALLERY:
-			filepath = x['path']
-
-		elif entity_type == 'Shot':
-			scene_id = x['scene_id']
-			if scene_id:
-				from qshot.sql.model import Scene
-				scene = Scene.find_one(Scene.id == scene_id)
-				filepath = 'WHAT FUCKING HACK IS THIS /footage/%s/anim/%s_anim.ma' \
-			        % (scene.seqname, scene.code)
-
-		return filepath
-
-	def _getDragFiles(self, entity_type, slected):
-		paths = []
-		for x in slected:
-			filepath = Path(self._getDragPath(x))
-			entry = {'entity_type': entity_type,
-		             'error': '',
-		             'filepath': unicode(filepath),
-		             'path': unicode(filepath)}
-
-			if not filepath or filepath=='.':
-				entry['error'] = ("<b>%s:</b> No master file." % x['code'])
-				continue
-			elif not Path(filepath).exists():
-				entry['error'] = ("<b>%s:</b> File not found." % x['code'])
-				continue
-			elif Path(filepath).size_bytes()==0:
-				entry['error'] = ("<b>%s:</b> File is 0 kb." % x['code'])
-				continue
-
-			if entity_type=='Asset':
-				entry['namespace'] = x['code']
-
-			paths.append(entry)
-		return paths
-
 	def _getDragImage(self, slected, indexAt):
-		visualRect = self.visualRect(indexAt)
-		if isinstance(self, QtGui.QTreeView) and self.header().isVisible():
-			visualRect = QtCore.QRect(visualRect.x(),
-		                              visualRect.y() + self.header().height(),
-		                              visualRect.width(),
-		                              visualRect.height())# + self.header().height())
+		QImage, QPainter, QRect, QColor = (QtGui.QImage, QtGui.QPainter,
+		                                   QtCore.QRect, QtGui.QColor)
+		offsetIncrease_X = 3
+		offsetIncrease_Y = 3
+		thumbnails = []
+		for x in slected:
+			if 'thumbnail' in x and isinstance(x['thumbnail'], dict):# not in (None,'','deferred',):
+				thumbnails.append(x['thumbnail']['thumbnail_path'])
 
-		pixmap = QtGui.QPixmap.grabWidget(self, visualRect)
+		if not thumbnails:
+			thumbnails = [r"S:\pipeline\qshot_storage2\misc\placeholders\square_163.png"]
+		elif '%' in thumbnails[0]:
+			thumbnails = [t % 128 for t in thumbnails if t]
 
-		painter = QtGui.QPainter(pixmap)
-		r = pixmap.rect()
+		thumb1 = QImage(thumbnails[0])
+		thumb1 = thumb1.scaled(128, 96, Qt.IgnoreAspectRatio|Qt.SmoothTransformation)
 
-		if len(slected)>1:
-			##painter.setCompositionMode(painter.CompositionMode_DestinationIn)
-			painter.fillRect(pixmap.rect(), QtGui.QColor(188, 188, 188, 200))
-			textRect = QtCore.QRect(r.x()+3, r.y(), r.width(), r.height()-2)
-			painter.drawText(textRect,
-		                     Qt.AlignLeft | Qt.AlignBottom, '%i files' % len(slected))
-		else:
-			painter.setCompositionMode(painter.CompositionMode_DestinationIn)
-			painter.fillRect(pixmap.rect(), QtGui.QColor(0, 0, 0, 210))
+		count = len(thumbnails)
+		count = 5 if count>5 else count
+
+		totalSize = (thumb1.width() + (offsetIncrease_X * (count-1)),
+	                 thumb1.height() + (offsetIncrease_Y * (count-1)))
+
+		image = QtGui.QImage(r"C:\qvisten_pipeline\qshot-dev\icons\gui\transparent.png")
+		image = image.scaled(*totalSize)
+
+		painter = QPainter()
+		painter.setOpacity(10)
+		painter.begin(image)
+
+		painter.setCompositionMode(QPainter.CompositionMode_Source)
+		r = image.rect()
+		imgRect = QtCore.QRect(r.x(), r.y(), totalSize[0], totalSize[1])
+		painter.fillRect(imgRect, Qt.transparent)
+
+		offsetX, offsetY = 0, 0
+		for thumbnail_path in thumbnails:
+			thumb = QImage(thumbnail_path)
+			thumb = thumb.scaled(128, 96, Qt.IgnoreAspectRatio|Qt.SmoothTransformation)
+
+			painter.setCompositionMode(QPainter.CompositionMode_SourceOver)
+			painter.drawImage(offsetX, offsetY, thumb)
+
+			offsetX += offsetIncrease_X
+			offsetY += offsetIncrease_Y
+
+		if len(slected) > 1:
+			# draw a dark rectangle under attachment iconButtons
+			#painter.setPen(QColor(255,255,255))
+			#text = '%i items' % len(slected)
+			box = QRect(imgRect.x() + (imgRect.width()  / 2 - 25) + (offsetIncrease_X * (count-1)),
+		                imgRect.y() + (imgRect.height() / 2 - 10) + (offsetIncrease_Y * (count-1)),
+		                45, 20)
+			##pixmap1 = QtGui.QPixmap.fromImage(image)
+			##box = QRect(pixmap1.width() - (totalSize[0] / 2) -25,
+			##            pixmap1.height() - (totalSize[1] / 2) -10,
+			##            45, 20)
+			painter.fillRect(box, QColor(204, 232, 255, 200))
+
+			painter.setPen(QtGui.QPen(QColor('black')))
+			painter.drawText(box,
+		                     Qt.AlignCenter | Qt.AlignCenter, '%i items' % len(slected))
+
 		painter.end()
+		pixmap = QtGui.QPixmap.fromImage(image)
 		return pixmap
 
 	def isInDragArea(self, indexAt, itemAt=None):#, event):
@@ -447,11 +422,11 @@ class _DragDropMixin(QtCore.QObject):
 		curPos = (self.cursor().pos())
 
 		if h<100:
-			return curPos.y() < y + 10 #or curPos.x() < x + 10
-		elif h<200:
-			return curPos.y() < y + 20 #or curPos.x() < x + 10
-		else:
 			return curPos.y() < y + 30 #or curPos.x() < x + 10
+		elif h<200:
+			return curPos.y() < y + 60 #or curPos.x() < x + 10
+		else:
+			return curPos.y() < y + 100 #or curPos.x() < x + 10
 
 	def isDraggable(self, event, indexAt, itemAt):
 		'''Returns True if currently selected cell can be dragged.
@@ -485,23 +460,26 @@ class _DragDropMixin(QtCore.QObject):
 		       and itemAt.columnConfig(indexAt).datatype \
 		       in ('filmstrip','thumbnail')
 
-	def _dragEnterEvent(self, event):
-		if event.mimeData().hasUrls()\
-		   or str(event.mimeData().data('entity_type'))=='Note':
-			# only accept drags that have urls - ie dragged from
-			# file system or a web browser
-			self._log.debug('dragEnterEvent accept')
-			event.accept()
-		else:
-			self._log.debug('dragEnterEvent ignore')
-			event.ignore()
-
-	def _dragMoveEvent(self, event):
+	def _dragAcceptable(self, event):
 		if str(event.mimeData().data('dragSource')) == str(id(self)):
-			event.ignore()
-			return
-		if event.mimeData().hasUrls()\
-		   or str(event.mimeData().data('entity_type'))=='Note':
+			# Mouse is over view that drag originated from.
+			return False
+
+		elif event.mimeData().hasUrls():
+			# Dragging files. Not all entity types accept this, but deal with later
+			return True
+
+		else:
+			# hack
+			draggedType = str(event.mimeData().data('entity_type'))
+			pageType = str(self.CONTROLLER.page_type)
+			if draggedType=='Asset' and pageType=='Shot':
+				return True
+			else:
+				return False
+
+	def _dragEvent(self, event):
+		if self._dragAcceptable(event):
 			event.accept()
 		else:
 			event.ignore()
@@ -515,12 +493,15 @@ class _DragDropMixin(QtCore.QObject):
 
 	def _dropEvent(self, event):
 		self._log.debug('')
-		if str(event.mimeData().data('entity_type'))=='Note':
+		if not self._dragAcceptable(event):
+			return
+
+		if 0 and str(event.mimeData().data('entity_type'))=='Note':
 			# cheap Note drag hack
 			index = self.indexAt(event.pos())
 			internalPointer = index.internalPointer()
-			dataAtPointer = internalPointer and internalPointer.itemData[index.column()] or None
-			sourcedata = dataAtPointer._rowSourceData18
+			dataUnderCursor = internalPointer and internalPointer.itemData[index.column()] or None
+			sourcedata = dataUnderCursor._rowSourceData18
 			if sourcedata['entity_type'] == 'Shot':
 				note_id = int(event.mimeData().data('note_id'))
 				import qshot.sql.model as m
@@ -538,20 +519,21 @@ class _DragDropMixin(QtCore.QObject):
 				return
 
 		url_strings = [url.toString() for url in event.mimeData().urls()]
-		print 'DragDropListWidget.QDropEvent: %s items' % len(url_strings)
-		filepaths = []
+		#print 'DragDropListWidget.QDropEvent: %s items' % len(url_strings)
 
-		if event.mimeData().hasFormat('application/qgrid_dragdrop'):
+
+		if 0:#event.mimeData().hasFormat('application/qgrid_dragdrop'):
 			if str(event.mimeData().data('dragSource')) == str(id(self)):
-				print 'Reject drop from same view'
+				# Reject drop from same view
 				return
-			# accept drop if this is a file path
+			# Accept drop if this is a file path
 			for url in url_strings:
 				if not url.startswith('file:///'):
 					print 'Rejecting drop from another grid'
 					event.ignore()
 					return
 
+		filepaths = []
 		for url in event.mimeData().urls():
 			if isinstance(url, QtCore.QUrl): # probably dont need this
 				urlString = url.toString()
@@ -574,14 +556,26 @@ class _DragDropMixin(QtCore.QObject):
 			else:
 				filepaths.append(unicode(url.toLocalFile()))
 
+
 		indexAt = self.indexAt(event.pos())
 		if indexAt.isValid():
 			item = indexAt.internalPointer()
-			dataAtPointer = item.rowInfo('row', index2017=indexAt)
+			dataUnderCursor = item.rowInfo('row', index2017=indexAt)
 		else:
-			dataAtPointer = None
-		if SIGNALS:
-			self.receivedDropShit.emit(self, dataAtPointer, filepaths)
+			dataUnderCursor = None
+
+		droppedEntities = []
+		if event.mimeData().hasFormat('droppedEntities'):
+			droppedEntities = cPickle.loads(str(event.mimeData().data('droppedEntities')))
+
+		dropData = {
+	        'droppedFiles': filepaths,
+	        'droppedEntities': droppedEntities,
+	        'entity_type': str(event.mimeData().data('entity_type')),
+	        #'entity_id': int(entity_id) if entity_id else None,
+	    }
+		self.receivedDropShit.emit(self, dataUnderCursor, dropData)
+
 
 	def _downloadImage(self, url):
 		message = ("Couldn't figure out image url.\n\n"
@@ -608,29 +602,6 @@ class _DragDropMixin(QtCore.QObject):
 		        'Error', message, QtGui.QMessageBox.Ok)
 			return
 		return tempdir+'/'+filename
-
-	# text drop
-	def __dragMoveEvent(self, event):
-		self._log.debug('')
-		if event.mimeData().hasUrls:
-			event.setDropAction(Qt.CopyAction)
-			event.accept()
-		else:
-			event.ignore()
-
-	# text drop
-	def __dropEvent(self, event):
-		self._log.debug('')
-		if event.mimeData().hasUrls:
-			event.setDropAction(Qt.CopyAction)
-			event.accept()
-			l = []
-			for url in event.mimeData().urls():
-				l.append(str(url.toLocalFile()))
-			if SIGNALS:
-				self.emit(SIGNAL("dropped"), l)
-		else:
-			event.ignore()
 
 
 # ==============================================================================
@@ -1352,7 +1323,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 	showingContextMenu = QtCore.pyqtSignal(object)
 	restoreDefaults = QtCore.pyqtSignal()
 
-	receivedDropShit = QtCore.pyqtSignal(object, object, list)
+	receivedDropShit = QtCore.pyqtSignal(object, object, dict)
 	mousePressed = QtCore.pyqtSignal(object)
 
 	def __init__(self,
@@ -1895,8 +1866,8 @@ TreeView.mousePressEvent = TreeView._mousePressEvent
 
 TreeView.mouseReleaseEvent = TreeView._mouseReleaseEvent
 TreeView.mouseMoveEvent = TreeView._mouseMoveEvent
-TreeView.dragEnterEvent = TreeView._dragEnterEvent
-TreeView.dragMoveEvent = TreeView._dragMoveEvent
+TreeView.dragEnterEvent = TreeView._dragEvent
+TreeView.dragMoveEvent = TreeView._dragEvent
 TreeView.dropEvent = TreeView._dropEvent
 TreeView.focusInEvent = TreeView._focusInEvent
 TreeView.focusOutEvent = TreeView._focusOutEvent
@@ -1913,7 +1884,7 @@ class ListView(QtGui.QListView, _ViewBase):
 	_delayedSignalReceiver = QtCore.pyqtSignal(object)
 	signal_command_view = QtCore.pyqtSignal(str, dict)
 	showingContextMenu = QtCore.pyqtSignal(object)
-	receivedDropShit = QtCore.pyqtSignal(object, object, list)
+	receivedDropShit = QtCore.pyqtSignal(object, object, dict)
 	signal_requestResize = QtCore.pyqtSignal(int)
 	mousePressed = QtCore.pyqtSignal(object)
 
@@ -1945,7 +1916,6 @@ class ListView(QtGui.QListView, _ViewBase):
 		self._classes = classes or {}
 		self.setVerticalScrollMode(QtGui.QAbstractItemView.ScrollPerItem)
 		self._log.debug('')
-		self._underCursor = {'index': None, 'data': None}
 
 		self.delegate = \
 		    delegates.HtmlBoxDelegate(self,
@@ -2032,8 +2002,8 @@ ListView.selectionChanged = TreeView._selectionChanged
 ListView.mousePressEvent = TreeView._mousePressEvent
 ListView.mouseReleaseEvent = TreeView._mouseReleaseEvent
 ListView.mouseMoveEvent = TreeView._mouseMoveEvent
-ListView.dragEnterEvent = TreeView._dragEnterEvent
-ListView.dragMoveEvent = TreeView._dragMoveEvent
+ListView.dragEnterEvent = TreeView._dragAcceptable
+ListView.dragMoveEvent = TreeView._dragAcceptable
 ListView.dropEvent = TreeView._dropEvent
 ListView.focusInEvent = TreeView._focusInEvent
 ListView.focusOutEvent = TreeView._focusOutEvent

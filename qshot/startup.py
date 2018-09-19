@@ -132,75 +132,11 @@ def _maya_startup(maya_mel):
 # ------------------------------------------------------------------------------
 
 class LoggedInUser(object):
-	# Buggy hack changes from 2.6.10
-	# This is insanely stupid, we've split the username so that
-	# firstname.lastname is shown as firstname only, but that goes straight
-	# down the drain the moment we have more than one user with the same
-	# firstname. Cannot fix that right here, as it will mess up wherever
-	# `username` is set in db, so only fix for those people we know about where
-	# this is an issue
-	"""
-users = User.find(User.shortname.like('%.%'), User.login!=None, User.login!='')
-
-for usr in users:
-	print usr.shortname, usr.login
-
-Christian m. Christian.Enger
-David.b David.Beer
-Henrik.Dyrkorn Henrik.Dyrkorn
-Jonas.r jonas.ny
-Kristian.w Kristian.Wangen
-Kristian.k Kristian.Karijord
-Marius.j Marius.Jacobsen
-M@rius.s marius
-Morten.l morten.lund.hansen
-Morten.S morten.s
-Ola.Haldor Ola.Haldor
-Stig.s Stig.Saxegaard
-Svein.Otto Svein.Otto.Vesteng
-
-##		if cls._USERNAME in ('kristian','david','espen'):
-##			#return cls.user.shortname
-##		else:
-##			return cls._USERNAME
-		# Damnit, completely broke Qshot here for a few people
-		loginname = USERNAME
-		if USERNAME == 'kristian':#,'david','espen'):
-			return "Kristian.k"
-		if cls._USERNAME == 'david':#,'david','espen'):
-			return "David.b"
-
-			from qshot.sql.model import User
-			_os_user = _os.getenv('USERNAME', _os.getenv('USER'))
-			users = User.find(User.login==_os_user)
-			if not users:
-			users = User.find(User.shortname==cls._USERNAME)
-			if not users:
-				# @340948
-				# Eh.... something happened that made Qshot fail on startup if
-				# NO user can be found. Just fixing this for now with an
-				# <Unknown User> record
-				users = User.find(User.shortname=='Unknown User')
-				cls._USER = sdict(users[0].extract())
-"""
-	_USER = None
-##	if HOSTNAME == 'production6':
-##		_USERNAME = 'olve'
-##	else:
-##		_USERNAME = USERNAME
-##
-##	# qvisten hack
-##	if _USERNAME=='joju':
-##		_USERNAME = 'jo'
-##	elif _USERNAME.lower()=='qvisteninstall':
-##		_USERNAME = 'kristin'
-##	elif _USERNAME=='williamashurst':
-##		_USERNAME = 'will'
-##	elif _USERNAME=='alisonhell':
-##		_USERNAME = 'eva'
-##
-##	if '.' in _USERNAME:
-##		_USERNAME = _USERNAME.split('.')[0]
+	if HOSTNAME=='adnoctum':
+		_USERNAME = 'eva'
+	else:
+		_USERNAME = USERNAME
+ 	_USER = None
 
 	USER_SIGNATURES = {
         'even':   'eho',
@@ -225,19 +161,21 @@ Svein.Otto Svein.Otto.Vesteng
 	_get_user_shortname=classmethod(_get_user_shortname)
 
 	def _get_user(cls):
+		if USERNAME=='Birtles':
+			cls._USERNAME = 'Kjetil.Birtles'
+
 		if not cls._USER:# or cls._USER.shortname!=cls._USERNAME:
 			##if [os.getenv('QSHOT_SQLITE'), os.getenv('RUNNING_UNITTEST')==['True', 'True']
 			##    cls._USER cls._make_unittest_default_user()
 			from qshot.sql.model import User
 			# Do not precommit this query - User may be fetched by an SqlAlchemy
 			# event in the middle of another commit!
-			users = User.find(User.login==USERNAME, precommit=False)
+			users = User.find(User.login==cls._USERNAME, precommit=False)
 			if len(users)==1:
 				cls._USER = users[0]
 			else:
 				cls._USER = User.find_one(User.shortname=='Unknown User',
 			                              precommit=False)
-
 		return cls._USER
 	_get_user=classmethod(_get_user)
 

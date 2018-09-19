@@ -10,27 +10,26 @@ import tripletex_import3 as trip
 from tripletex_import3 import setup_ipython, update_bid_days, update_db_tasks, copy_seq_to_shot
 
 
-class TruckerTexas(trip.TruckerTexas):
-	def _ignore_row(self, row):
-		return trip.TruckerTexas._ignore_row(self, row)
+##class TripleRow_Sabel(trip.TripleRow):
+##	def __init__(self, *args, **kwargs):
+##		return trip.TripleRow.__init__(self, *args, **kwargs)
+##
+##class TruckerTexas_Sabel(trip.TruckerTexas):
+##	_classes = trip.TruckerTexas._classes.copy()
+##	_classes['TripleRow'] = TripleRow_Sabel
+##
+##	def _ignore_row(self, row):
+##		return trip.TruckerTexas._ignore_row(self, row)
 
-
-class SabelTripleRow(trip.TripleRow):
-	def __init__(self, *args, **kwargs):
-		return trip.TripleRow.__init__(self, *args, **kwargs)
-
-TruckerTexas.__classes = {
-    'TripleRow': SabelTripleRow
-    }
 
 def main(projectname, csv_path, entity_types=None, **kwargs):
 	kwargs = {}
 	update_bid_days(projectname, True)
 
-	reader = TruckerTexas('sabeltann',
-	                     path=csv_path,
-	                     entity_types=entity_types or ['Asset','Sequence'], # dbconfig,
-	                     **kwargs)
+	reader = trip.TruckerTexas('sabeltann',
+	                           path=csv_path,
+	                           entity_types=entity_types or ['Asset','Sequence'], # dbconfig,
+	                           **kwargs)
 	reader
 	updates = trip.update_db_tasks('', 'sabeltann', reader.tasks,
 	                               commit = True, #'qshot-dev' not in __file__,

@@ -1,6 +1,6 @@
 # -*- coding: utf-8-*-
 import os, time, sys
-
+from functools import partial
 import qshot
 import qshot.core
 from qshot import constants as c
@@ -111,7 +111,6 @@ class ConfigMenu(QtGui.QMenu):
 		self._log.debug('')
 		os.startfile(qshot.ROOT_EXTERNAL+ '/logview/logview3.pyw')
 
-
 	def add_items(self):
 		self._log.debug('')
 		settings = self.get_settings()
@@ -126,7 +125,6 @@ class ConfigMenu(QtGui.QMenu):
 			print 'RUN SCRIPT', pyfile
 			os.startfile(pyfile)
 
-
 		def run_qshot_script(what):
 			pyfile = qshot.ROOT + '\\' + what
 			print 'RUN SCRIPT', pyfile
@@ -140,34 +138,20 @@ class ConfigMenu(QtGui.QMenu):
 		history = QtGui.QMenu(self)
 		history.setTitle('History')
 		history.setTearOffEnabled(True)
-		for prj in ('kutoppen','solan3','sabeltann','pode'): # dbconfig
+		for prj in ('sabeltann','kardemomme_pitch', 'knutsen2'): # dbconfig
 			qth.makeAction(history, '%s Task History' % prj.capitalize(),
-				           lambda x, p=prj: show_history('task', p),
+				           lambda x, p=prj: show_history('task', prj),
 			               icon=qicons.icons.history.QIcon)
 			qth.makeAction(history, '%s Editorial History' % prj.capitalize(),
-				           lambda x, p=prj: show_history('editorial', p),
+				           lambda x, p=prj: show_history('editorial', prj),
 			               icon=qicons.icons.history.QIcon)
+			history.addSeparator()
+
+		for prj in ('sabeltann','kardemomme_pitch', 'knutsen2'): # dbconfig
 			if qshot.BETA:
 				qth.makeAction(history, '%s EventLog' % prj.capitalize(),
 					           lambda x, p=prj: show_history('eventlog', p),
 					           icon=qicons.icons.history.QIcon)
-			history.addSeparator()
-
-
-##		self.addSeparator()
-##		apps = QtGui.QMenu(self)
-##		apps.setTitle('Apps')
-##		apps.setTearOffEnabled(True)
-##		self.addMenu(apps)
-
-##		qth.makeAction(apps, 'MovieDrop',
-##		               lambda: os.startfile(qshot.ROOT + '/apps/export_movie/gui.pyw'),
-##		               icon=qicons.icons.monkey128)
-##
-##		qth.makeAction(apps, 'Import XML',
-##		               lambda: os.startfile(qshot.ROOT + '/apps/qcut/cutlist_gui.py'),
-##		               icon=qicons.filetypes.xml)
-##		apps.addSeparator()
 
 		schedule = QtGui.QMenu(self)
 		schedule.setTitle('Scheduling')
@@ -188,15 +172,18 @@ class ConfigMenu(QtGui.QMenu):
 
 		schedule.addSeparator()
 
-		qth.makeAction(schedule, 'Export Asset Tasks to Excel',
-		               lambda *x: self.exportData('excel', 'sabeltann'),
-		               icon=qicons.filetypes.excel)
+		for projectname, linktype in [('sabeltann',('Asset','Sequence','Shot')),
+		                              ('knutsen2',('Asset',))]:
+			for typ in linktype:
+				qth.makeAction(schedule, ('Export %s Tasks to Excel (%s)'
+				                          % (typ.capitalize(), projectname.capitalize())),
+				               partial(self.exportData, 'excel', typ, projectname),
+				               icon = qicons.filetypes.excel)
 
-		qth.makeAction(schedule, 'Export Asset Tasks to MsProject Csv',
-		               lambda *x: self.exportData('msproject', 'sabeltann'),
-		               icon=qicons.filetypes.csv)
+		qth.makeAction(schedule, 'Export Asset Tasks to MsProject Csv (Sabeltann)',
+	                   lambda *x: self.exportData('msproject', 'Asset', projectname),
+	                   icon=qicons.filetypes.csv)
 
-		schedule.addSeparator()
 ##		qth.makeAction(schedule, 'Export Assets to MsProject Csv',
 ##		               lambda *x: run_script('/apps/schedule/export_qshot_asset_csv.py'),
 ##		               icon=qicons.filetypes.csv,
@@ -286,10 +273,11 @@ class ConfigMenu(QtGui.QMenu):
 	def mainWindow(self):
 		return self.parent()
 
-	def exportData(self, what, projectname):
+	def exportData(self, what, entity_type, projectname):
 		self.setCursor(Qt.BusyCursor)
 		import qshot.apps.print_list.qshot_dump as dump
-		dumper = dump.QshotDumptasks('Asset', projectname)
+		reload(dump)
+		dumper = dump.QshotDumpTasks(entity_type, projectname)
 
 		if what=='msproject':
 			writer = dumper.csv(msproject=True)
@@ -975,8 +963,8 @@ class FontSizeMenu(QtGui.QMenu):
 
 def run_turtlesex():
 	root = r'C:\qvisten_pipeline\qshot_testing\qshot-3\qshot\apps\schedule'
-	os.startfile(root+'\\tripletex_import_kutoppen.bat')
-	##os.startfile(root+'\\tripletex_import_sabeltann.bat')
+	os.startfile(root+'\\tripletex_import_knutsen2.bat')
+	os.startfile(root+'\\tripletex_import_sabeltann.bat')
 
 def run_msproject_sync():
 	root = r'C:\qvisten_pipeline\qshot_testing\qshot-3\qshot\apps\ms_project_sync'

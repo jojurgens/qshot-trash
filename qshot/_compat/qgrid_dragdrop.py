@@ -4,16 +4,30 @@ from qshot.core import extract_thumbnail
 import qshot.gui.pages.entity_page as pag
 
 if 1:
-	def entityPage_receiveDrop(self, view, rowDict, dropped):
+	def entityPage_receiveDrop(self, view, receivingRow, dropped):
 		"""Handle dropped thumbnail"""
 		isinstance(self, pag.EntityPage)
 		if not dropped:
 			self._log.warn('%sPage received drop, but it was empty' % self.page_type)
 			return
-		if not isinstance(dropped, (list, tuple)):
-			dropped = [dropped]
+		##if not isinstance(dropped, (list, tuple)):
+		##	dropped = [dropped]
 
-		if self.page_type == 'Version'\
+		if receivingRow['entity_type']=='Shot' and dropped['entity_type']=='Asset':
+			import qshot.entities.shot.page.shot_actions as shot_actions
+			shot_actions.addAssets(self, receivingRow, dropped['droppedEntities'])
+			return
+
+		if self.page_type=='Asset':
+			# Handle dropping asset folders, Maya files etc on asset
+			import qshot.gui.actions as actions
+			result = actions.DragDropToAsset(self, receivingRow['id'],
+			                                 dropped['droppedFiles']
+			                                 ).execute()
+			if result:
+				return
+
+		if self.page_type == '____Version'\
 		   and hasattr(self, 'SUBTAB_PARENT_ENTITIES_HACK'):
 			import qshot.entities.version.scan_folders4 as scan
 			self._log.info('Doing version dragndrop hack')
@@ -36,17 +50,12 @@ if 1:
 			"""
 			return
 
-		if dropped[0].startswith('qshot_drag'):
-			self._log.debug('Received Qshot dragndrop hack - %s' % dropped[0])
-			dropped[0] = eval(dropped[0].split('|')[-1])
-			dropped[0] = dropped[0][0]['path']
+		##if dropped[0].startswith('qshot_drag'):
+		##	self._log.debug('Received Qshot dragndrop hack - %s' % dropped[0])
+		##	dropped[0] = eval(dropped[0].split('|')[-1])
+		##	dropped[0] = dropped[0][0]['path']
 
 		if self.page_type=='Asset':
-			import qshot.gui.actions as actions
-			if 'id' not in rowDict:
-				rowDict = rowDict.sourcedata
-			if actions.DragDropToAsset(self, rowDict['id'], dropped).execute():
-				return
 			# 2.6.6 - Old code for setting root paths on asset:
 			"""
 			if any([dropped[0].endswith(x) for x in ('.ma','.mb','.blend','.obj','.ztl')]):
@@ -66,8 +75,9 @@ if 1:
 				self.reloadGridFromPage(caller='_on_received_drop')
 				return
 			"""
+			pass
 
-		if any([Path(f).filetype!='image' for f in dropped]):
+		if any([Path(f).filetype!='image' for f in dropped['droppedFiles']]):
 			# Appearently we had some code here for adding movies, but that was
 			# deprecated milennias ago
 			# c:\qvisten_pipeline\qshot-dev\qshot\thumbnail\_deprecated\deprecated_2014-16.py
@@ -85,14 +95,14 @@ if 1:
 		import qshot.thumbnail_party as thm
 		args = dict(projectname = self.projectname,
 		            entity_type = self.page_type,
-		            entity_id = rowDict['id'],
-		            source = dropped[0],
+		            entity_id = receivingRow['id'],
+		            source = dropped['droppedFiles'][0],
 		            fit = fit,
 		            error_callback = lambda *x: self.app18.gui.show_error(*x),
 		            target_width = w,
 		            target_height = h)
 		thumbnail_data = thm.create_from_drop(**args)
-		self.pageGrid.gridUpdater.updateThumbnail(rowDict['id'],  thumbnail_data)
+		self.pageGrid.gridUpdater.updateThumbnail(receivingRow['id'],  thumbnail_data)
 
 	def galleryPage_receiveDrop(self, view, cell, dropped):
 		"""Handle dropped thumbnail"""
@@ -177,7 +187,7 @@ if 1:
 			self._log.info('Nothing added')
 
 
-	def EntityPage_mainWidget_on_received_drop(self, view, cell, dropped): # anchor
+	def __EntityPage_mainWidget_on_received_drop(self, view, cell, dropped): # anchor
 		"""Handle dropped thumbnail"""
 		isinstance(self, pag.EntityPage)
 		if self.page_type == 'Version'\
@@ -244,7 +254,7 @@ qRead2 {
 """
 
 
-def qgrid_drag_to_nuke(entity_type, entities, mimeData):
+def __qgrid_drag_to_nuke(entity_type, entities, mimeData):
 	i = 0
 	nuke_readNode_text = []
 	passes = []
@@ -351,7 +361,7 @@ def qgrid_drag_to_nuke(entity_type, entities, mimeData):
 # Not sure if this is needed (from 2.6.6)
 from qshot.qt import QtCore, QtGui
 import qshot.icons2 as qicons
-def qgrid_dragFile(entity_type, what, entities, mimeData):
+def __qgrid_dragFile(entity_type, what, entities, mimeData):
 	import datetime
 	from qshot import Path
 	i = 0

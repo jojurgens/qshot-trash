@@ -51,6 +51,9 @@ elif qshot.QT_VERSION=='PySide':
 elif qshot.QT_VERSION=='PySide2':
     from PySide2 import QtNetwork
 
+import qshot.loggers2 as loggers
+LOG = loggers.getLogger(loggers.getLogName(__file__))
+
 try:
     import jquery_rc3
 except ImportError:
@@ -60,8 +63,11 @@ except ImportError:
         pass
 import qshot.qt.spyder.icon_manager as ima
 
+URL = 'file:///S:/pipeline/qscripts/deploy/qshot_docs_api/index.html'
+
 class QtBrowser(QtGui.QWidget):
     def __init__(self, parent, url):
+        LOG.info('')
         super(QtBrowser, self).__init__(parent)
 
         self.progress = 0
@@ -91,10 +97,13 @@ class QtBrowser(QtGui.QWidget):
         toolBar = self.addToolBar()
         actions = [['arrow-circle-left', QtWebKit.QWebPage.Back],
                    ['arrow-circle-right', QtWebKit.QWebPage.Forward],
-                   ['refresh', QtWebKit.QWebPage.Reload]]
+                   ['sync', QtWebKit.QWebPage.Reload]]
         for icon, webAction in actions:
             ac = self.view.pageAction(webAction)
-            ac.setIcon(ima.icon2(icon))
+            try:
+                ac.setIcon(ima.icon2('sync'))
+            except Exception as err:
+                LOG.error('Couldnt load icon %s' % icon)
             toolBar.addAction(ac)
         toolBar.addWidget(self.locationEdit)
 
@@ -103,9 +112,11 @@ class QtBrowser(QtGui.QWidget):
         lay.addWidget(self.view)
 
     def adjustLocation(self):
+        LOG.debug('')
         self.locationEdit.setText(self.view.url().toString())
 
     def changeLocation(self):
+        LOG.debug(self.locationEdit.text())
         url = QtCore.QUrl.fromUserInput(self.locationEdit.text())
         self.view.load(url)
         self.view.setFocus()
@@ -121,6 +132,7 @@ class QtBrowser(QtGui.QWidget):
         self.adjustTitle()
 
     def finishLoading(self):
+        LOG.debug('')
         self.progress = 100
         self.adjustTitle()
         self.view.page().mainFrame().evaluateJavaScript(self.jQuery)
@@ -130,9 +142,10 @@ class QtBrowser(QtGui.QWidget):
         return self._toolBar
 
 
-def main(parent, app, project, url=''):
-    if not url:
-        url = 'file:///%s/docs/docs_api/index.html' % qshot.ROOT_PACKAGE.replace('\\','/')
+def main(parent, app, project, url=URL):
+    #if not url:
+    #    #url = 'file:///%s/docs/docs_api/index.html' % qshot.ROOT_PACKAGE.replace('\\','/')
+    #
     browser = QtBrowser(parent, QtCore.QUrl(url))
     #widget = browser.centralWidget()
     #widget._WINDOW = browser

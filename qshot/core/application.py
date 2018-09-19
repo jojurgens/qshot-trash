@@ -775,7 +775,7 @@ class Gui(object):
 	def show_warning(self, message, title=''):
 		self._show_messagebox('warn', message, title)
 
-	def show_error(self, message, title=''):
+	def show_error(self, message, title='', raise_exception=False):
 		if isinstance(message, Exception):
 			if not title:
 				self._show_messagebox('critical', message.message,
@@ -784,8 +784,12 @@ class Gui(object):
 				self._show_messagebox('critical', repr(message), title)
 		else:
 			self._show_messagebox('critical', message, title)
+		if raise_exception:
+			self.app.raise_exception(exception)
+		else:
+			self.app.report_exception()
 
-	def show_traceback(self, exception):
+	def show_traceback(self, exception, raise_exception=False):
 		"""
 		Show a big and scary dialog to the user displaying a complete traceback
 		and the exception text. Then re-raise the actual exception.

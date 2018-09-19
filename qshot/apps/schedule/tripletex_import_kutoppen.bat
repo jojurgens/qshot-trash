@@ -1,1 +1,0 @@
-"C:\Python27\python.exe" -W ignore %~dp0\tripletex_import3.py kutoppen

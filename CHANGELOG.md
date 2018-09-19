@@ -98,6 +98,7 @@
 
 
 **3.0-beta39**
+
 * ShotForm asset boxes
   - Improved adding assets to shots
   - Drag'n drop

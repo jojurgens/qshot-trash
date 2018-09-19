@@ -207,9 +207,11 @@ class Gui(qshot.core.Gui):
 
 
 	def scan_movies(self, project=None, entities=None, page=None, **xx):
-		entities = entities or self.selectedEntities(page)
+		entities = entities or self.app.selectedEntities()
 		project = project or entities[0]['project']
-		cmd = (qshot.PYTHON + _qshot.ROOT + '/api/movie.py ' + project['code'])
+
+		cmd = (r'{python} {root}\scripts\maintenance\scan_movies.py {projectname}'
+		       .format(python=qshot.PYTHON, root=qshot.ROOT_PACKAGE, projectname=project['code']))
 
 		bat = Path().tempfile(suffix='.bat').write(cmd)
 		print(bat)
