@@ -17,7 +17,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 	_insert_tasks_after_column = 'location'
 
 	def getColumnsData(self):
-		projectname, gridConfig = self.projectname, self.gridConfig
+		projectname, gridConfig = self.project['code'], self.gridConfig
 		SM = projectname.startswith('solan') or projectname=='hakkebakke'
 		KNUTSEN = projectname == 'knutsen'
 		columns = [
@@ -85,7 +85,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		return settings
 
 	def insert_task_columns(self, insert_after): # move to super- same as shotcols
-		steps = config_tasks.get_steps('Sequence', self.projectname)
+		steps = config_tasks.get_steps('Sequence', self.project['code'])
 		#i = len(_columns_config)
 		# insert after, INDCEX
 		# find index of column after which we'll insert the task columns

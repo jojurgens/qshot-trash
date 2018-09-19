@@ -267,7 +267,8 @@ def loadMainRenderPage(self, conditions):
 
 	if limit:
 		jobfind = find('Renderjob', conditions=conditions,
-		                order_by=[m.Renderjob.id.desc()])
+		                order_by=[m.Renderjob.id.desc()],
+		                map_entity = False)
 		jobfind._queryset.query = jobfind._queryset.query.limit(limit)
 	else:
 		jobfind = find('Renderjob', conditions=conditions, return_query=True)

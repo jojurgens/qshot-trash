@@ -267,7 +267,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 
 	def insert_task_columns(self, insert_after): # move to super
-		steps = config_tasks.get_steps('Shot', self.projectname)
+		projectname = self.project['code']
+		steps = config_tasks.get_steps('Shot', projectname)
 		i = [i for i,x in enumerate(self._columns_config) \
 		     if isinstance(x, (list, tuple)) and x[0]==insert_after][0]
 
@@ -276,22 +277,22 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 				continue
 			i += 1
 			width = 66
-			if (self.projectname=='knutsen' and step=='block')\
-			   or (self.projectname=='knerten4' and step in ['animatic', 'editorial', 'shoot',])\
+			if (projectname=='knutsen' and step=='block')\
+			   or (projectname=='knerten4' and step in ['animatic', 'editorial', 'shoot',])\
 			   or step in ('xsheet','convert','editorial'):
 				width = 25
 
 			task_column = task_summary.TaskSummaryColumn(step)
 
-			if self.projectname=='hakkebakke' \
+			if projectname=='hakkebakke' \
 			   and step not in ('shoot','editorial','comp','cleanup'):
 				# todo: dbconfig for which task steps to show/hide by default:
 				task_column.hidden = True
-			if self.projectname=='solan3':
+			if projectname=='solan3':
 				task_column.hidden = True
 			self._columns_config.insert(i, task_column)
 
-			if self.projectname=='elias'\
+			if projectname=='elias'\
 			   and step in ('block','anim','water','cache_anim','light','render','comp'):
 				i += 1
 				self._columns_config.insert(i, ('task:%s.status_changed'%step,

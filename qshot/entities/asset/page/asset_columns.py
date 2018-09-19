@@ -167,7 +167,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		return settings
 
 	def insert_task_columns(self, insert_after): # move to super- same as shotcols
-		steps = config_tasks.get_steps('Asset', self.projectname)
+		projectname = self.project['code']
+		steps = config_tasks.get_steps('Asset', projectname)
 		for i, conf in enumerate(self._columns_config):
 			if isinstance(conf, (list, tuple)):
 				if conf[0] == insert_after:
@@ -182,13 +183,13 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			width = 25 if step in ('xsheet','convert','editorial') else 66
 
 			task_column = task_summary.TaskSummaryColumn(step, width = 30)
-			#if self.projectname=='knutsen' and step not in ('layout','block','anim', 'light'):
+			#if projectname=='knutsen' and step not in ('layout','block','anim', 'light'):
 			#	task_column.hidden = True
-			if self.projectname=='solan2' and step not in ('shoot','editorial','comp','cleanup'):
+			if projectname=='solan2' and step not in ('shoot','editorial','comp','cleanup'):
 				task_column.hidden = True
-			#if self.projectname in ('solan2_animatic35', ':# and step not in ('anim', 'light'):
+			#if projectname in ('solan2_animatic35', ':# and step not in ('anim', 'light'):
 			#	task_column.hidden = True
-			if self.projectname=='elias' and step.code=='fur':
+			if projectname=='elias' and step.code=='fur':
 				task_column.hidden = True
 			self._columns_config.insert(i, task_column)
 
