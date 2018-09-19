@@ -854,22 +854,39 @@ class _ViewBase(_DragDropMixin):
 		                  for item in self.getSelectedItems()
 		                  if not item.isGroupingRow]
 
-		if self._focused==2 and isinstance(self, TreeView):
-			# Possible bug: What happens if releasing a drop
-			# self._focused==2 means that this is the second time user clicks the grid.
-			# This is to avoid accidentally setting vakues when focusing the grid.
+		if _qgrid_config.INSTACLICK_CHECKBOX and isinstance(self, TreeView):
+			# Just act immediately when clicking checkboxes, rather than waiting
+			# for second click. Requiring another click was done to avoid accidental
+			# value changes when focusing the grid, but it's just bloody annoying
+			# and makes the user (me!) think that he checkBox isn't working
 			indexAt = self.indexAt(event.pos())
 			cbRect, cursLocPos, hovering = \
-			    delegates.checkBoxRect(self, self.visualRect(indexAt))
+		        delegates.checkBoxRect(self, self.visualRect(indexAt))
 			if hovering:
 				item = indexAt.internalPointer()
 				colConfigX, rowDataX, cellDataX = item.rowInfo(['col','row','cell'], index2017=indexAt, caller='_mouseReleaseEvent')
 
 				if colConfigX.datatype=='bool':
 					self.model().modelDataEdited.emit({'column': colConfigX.code,
-							                           'rows':   [rowDataX],
-							                           'value':  not cellDataX['value'],
-							                           'caller': 'Model.setData'})
+				                                       'rows':   [rowDataX],
+				                                       'value':  not cellDataX['value'],
+				                                       'caller': 'Model.setData'})
+		elif self._focused==2 and isinstance(self, TreeView):
+			# Possible bug: What happens if releasing a drop
+			# self._focused==2 means that this is the second time user clicks the grid.
+			# This is to avoid accidentally setting vakues when focusing the grid.
+			indexAt = self.indexAt(event.pos())
+			cbRect, cursLocPos, hovering = \
+		        delegates.checkBoxRect(self, self.visualRect(indexAt))
+			if hovering:
+				item = indexAt.internalPointer()
+				colConfigX, rowDataX, cellDataX = item.rowInfo(['col','row','cell'], index2017=indexAt, caller='_mouseReleaseEvent')
+
+				if colConfigX.datatype=='bool':
+					self.model().modelDataEdited.emit({'column': colConfigX.code,
+				                                       'rows':   [rowDataX],
+				                                       'value':  not cellDataX['value'],
+				                                       'caller': 'Model.setData'})
 		# 0: Not focused, 1: focused, 2: set after first mousePress
 		self._focused = 2
 
