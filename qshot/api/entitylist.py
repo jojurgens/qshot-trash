@@ -27,6 +27,11 @@ class _TaskMixin(object):
 
 	@property
 	def tasks(self): # unittest @iwueiwu
+		if not len(self):
+			x = TaskList(empty=True)
+			assert len(x) == 0
+			return x
+
 		key = RELX+'tasks'
 		if not hasattr(self, key):
 			setattr(self, key, self.fetch_tasks())
@@ -120,6 +125,11 @@ class _ShotParentMixin(object):
 		return getattr(self, key)
 
 	def fetch_shots(self):
+		if not len(self):
+			x = ShotList(empty=True)
+			assert len(x) == 0
+			return x
+
 		# todo: figure out this is o2m or m2m
 		if self.entity_type in ('Project','Sequence','Scene','Version'):
 			if isinstance(self, EntityList):
