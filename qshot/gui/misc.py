@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 import os, time, sys
+from functools import partial
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
@@ -220,7 +221,7 @@ class ConfigMenu(QtGui.QMenu):
 		history = QtGui.QMenu(self)
 		history.setTitle('History')
 		history.setTearOffEnabled(True)
-		for prj in ('kutoppen','solan3','sabeltann','pode'): # dbconfig
+		for prj in ('sabeltann','kardemomme_pitch', 'knutsen2'): # dbconfig
 			qth.makeAction(history, '%s Task History' % prj.capitalize(),
 				           lambda x, p=prj: self.signal_show_task_history.emit(p))
 			qth.makeAction(history, '%s Editorial History' % prj.capitalize(),
@@ -246,13 +247,17 @@ class ConfigMenu(QtGui.QMenu):
 
 		schedule.addSeparator()
 
-		qth.makeAction(schedule, 'Export Asset Tasks to Excel',
-		               lambda *x: self.exportData('excel', 'sabeltann'),
-		               icon=qicons.filetypes.excel)
+		for projectname, linktype in [('sabeltann',('Asset','Sequence','Shot')),
+		                              ('knutsen2',('Asset',))]:
+			for typ in linktype:
+				qth.makeAction(schedule, ('Export %s Tasks to Excel (%s)'
+				                          % (typ.capitalize(), projectname.capitalize())),
+				               partial(self.exportData, 'excel', typ, projectname),
+				               icon = qicons.filetypes.excel)
 
-		qth.makeAction(schedule, 'Export Asset Tasks to MsProject Csv',
-		               lambda *x: self.exportData('msproject', 'sabeltann'),
-		               icon=qicons.filetypes.csv)
+		qth.makeAction(schedule, 'Export Asset Tasks to MsProject Csv (Sabeltann)',
+	                   lambda *x: self.exportData('msproject', 'Asset', projectname),
+	                   icon=qicons.filetypes.csv)
 
 ##		qth.makeAction(schedule, 'Export Shots to MsProject Csv',
 ##		               lambda *x: run_script('/apps/schedule/export_qshot_shot_csv.py'),
@@ -355,10 +360,11 @@ class ConfigMenu(QtGui.QMenu):
 ##		except:
 ##			pass
 
-	def exportData(self, what, projectname):
+	def exportData(self, what, entity_type, projectname):
 		self.setCursor(Qt.BusyCursor)
 		import qshot.apps.print_list.qshot_dump as dump
-		dumper = dump.QshotDumptasks('Asset', projectname)
+		reload(dump)
+		dumper = dump.QshotDumpTasks(entity_type, projectname)
 
 		if what=='msproject':
 			writer = dumper.csv(msproject=True)
@@ -1077,8 +1083,8 @@ def runPageTest(window):
 
 def run_turtlesex():
 	root = r'C:\qvisten_pipeline\qshot_testing\qshot-3\qshot\apps\schedule'
-	os.startfile(root+'\\tripletex_import_kutoppen.bat')
-	#os.startfile(root+'\\tripletex_import_sabeltann.bat')
+	os.startfile(root+'\\tripletex_import_knutsen2.bat')
+	os.startfile(root+'\\tripletex_import_sabeltann.bat')
 
 def run_jupyter():
 	import os
