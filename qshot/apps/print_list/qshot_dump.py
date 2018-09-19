@@ -7,10 +7,11 @@ from qshot import Path
 from qshot.sql.model import Asset, Shot, Task, TABLES
 ASSERTS = 'qshot-dev' in __file__
 
+DEFAULT_SAVEDIR = r'c:\qvisten_pipeline\qshot_dump'
+DEFAULT_FILENAME = '%s_%s'
 
-class QshotDumptasks(object):
-
-	columns = [
+class QshotDumpTasks(object):
+	_columns = [
 	    # qshot              Pretty             Ms Project
 	    ('code',             'Name',           'Name'),
 	    ('id',               'Task id',        'qs Task id'),
@@ -118,17 +119,18 @@ class QshotDumptasks(object):
 	def csv(self, msproject=False):
 		if 'csv' not in self._writers:
 			rows = self.rows or self.extract_data().rows
-			w = CsvWriter(self.columns, rows, msproject=msproject)
+			w = CsvWriter(self.projectname, self.link_type,
+			              self.columns, rows, msproject=msproject)
 			self._writers['csv'] = w
 		else:
 			w = self._writers['csv']
 		isinstance(w, CsvWriter)
 		return w
 
-	def excel(self):
+	def excel(self, path=''):
 		if 'excel' not in self._writers:
 			rows = self.rows or self.extract_data().rows
-			w = ExcelWriter(self.columns, rows)
+			w = ExcelWriter(self.projectname, self.link_type, self.columns, rows)
 			self._writers['table'] = w
 		else:
 			w = self._writers['table']
@@ -138,7 +140,9 @@ class QshotDumptasks(object):
 
 class Writer(object):
 	ext = None
-	def __init__(self, columns, rows):
+	def __init__(self, projectname, link_type, columns, rows):
+		self.projectname = projectname
+		self.link_type = link_type
 		self.columns = columns
 		self.rows = rows
 		self.data = None
@@ -150,15 +154,20 @@ class Writer(object):
 		data = self.data or self._build()
 		print data
 
-	def _filepath(self, filepath, parentdir, filename, append_date=False):
-		filepath = Path(filepath) or Path(parentdir, filename+'.'+self.ext)
+	def _filepath(self, folderpath, filename='qshot_dump', append_date=False):
+		if not filename:
+			filename = DEFAULT_FILENAME % (self.projectname, self.link_type)
+		if not folderpath:
+			folderpath = DEFAULT_SAVEDIR
+
+		filepath = Path(folderpath, filename+'.'+self.ext)
 		if append_date:
 			filepath = filepath.append_date(now=True)
 		return filepath
 
-	def save(self, filepath='', parentdir=r'c:\qvisten_pipeline', filename='qshot_dump', append_date=False):
+	def save(self, folderpath='', filename='', append_date=False):
 		data = self.data or self._build()
-		self.filepath = self._filepath(filepath, parentdir, filename, append_date)
+		self.filepath = self._filepath(folderpath, filename, append_date)
 		self.filepath.write(unicode(data))
 		return self.filepath
 
@@ -230,9 +239,9 @@ class ExcelWriter(Writer):
 	def print_(self):
 		print self.workbook
 
-	def save(self, filepath='', parentdir=r'c:\qvisten_pipeline',
-	         filename='qshot_dump', append_date=False):
-		self.filepath = self._filepath(filepath, parentdir, filename, append_date)
+	def save(self, folderpath='',  filename='', append_date=False):
+		self.filepath = self._filepath(folderpath, filename, append_date)
+		self.filepath.parent.mkdir()
 		self._build(self.filepath)
 		return self.filepath
 
@@ -277,15 +286,15 @@ class CsvWriter(Writer):
 
 
 if __name__=="__main__":
-	dump = QshotDumptasks('Asset', 'sabeltann', limit=10)
+	dump = QshotDumpTasks('Asset', 'knutsen2', limit=11110)
 	##table = dump.table()
 	###table.print_()
 	##fp_table = table.save()
 
-	csv = dump.csv(msproject=True)
+	csv = dump.excel()
 	csv.print_()
-	fp_csv = csv.save(filename='vagina', append_date=True)
+	fp_csv = csv.save(append_date=True)
 
 	excel = dump.excel()
 	excel.print_()
-	fp_excel = excel.save(filename='piss-bunny')
+	fp_excel = excel.save(append_date=True)
