@@ -7,10 +7,11 @@ from qshot import Path
 from qshot.sql.model import Asset, Shot, Task, TABLES
 ASSERTS = 'qshot-dev' in __file__
 
+DEFAULT_SAVEDIR = r'c:\qvisten_pipeline\qshot_dump'
+DEFAULT_FILENAME = '%s_%s'
 
-class QshotDumptasks(object):
-
-	columns = [
+class QshotDumpTasks(object):
+	_columns = [
 	    # qshot              Pretty             Ms Project
 	    ('code',             'Name',           'Name'),
 	    ('id',               'Task id',        'qs Task id'),
@@ -30,6 +31,12 @@ class QshotDumptasks(object):
 	def __init__(self, link_type, projectname, limit=None, entity_ids=None):
 		self.link_type, self.projectname, self.limit, self.entity_ids \
 		    = (link_type, projectname, limit, entity_ids)
+		if self.link_type=='Asset':
+			self.columns = self._columns
+		else:
+			self.columns = self._columns[:]
+			self.columns.pop(self.columns.index(('asset_type', 'Asset type', 'qs Asset type')))
+
 		self.rows = None
 		self._writers = {}
 
@@ -46,14 +53,20 @@ class QshotDumptasks(object):
 			query = query.filter(**filters)
 		if self.entity_ids:
 			query = query.filter(table.id.in_(self.entity_ids))
+
+		##import qshot.sql.helpers as sqh; sqh.print_query(query)
 		records = query.all()
 
 		# Fetch tasks, since we need to eagerload users. Maybe that can be done
 		# when eagerloading tasks on Shot/Asset?
 		# Node.children.property.strategy.join_depth or something like that
-		tasks = Task.find(Task.link_type==link_type,
-		                  Task.projectname==self.projectname,
-		                  joinedload=['users', link_type.lower()], precommit=False)
+		taskquery = Task.query(joinedload=['users', link_type.lower()], precommit=False)\
+		                .filter(Task.link_type==link_type,
+		                        Task.projectname==self.projectname)
+		tasks = taskquery.all()
+		for t in tasks:
+			t.ENTITY = getattr(t, self.link_type.lower())
+			t.ENTITY_ID = getattr(t, self.link_type.lower()+'_id')
 
 		if ASSERTS and not self.limit: # just chekin'
 			tasks2 = [rec for rec in records
@@ -97,10 +110,14 @@ class QshotDumptasks(object):
 				data['assignees'] = ''
 				data['assignee_ids'] = ''
 
-			data['asset_type'] = t.asset.type  # shots not implemented here yet
-			data['link_id'] = t.asset_id  # shots not implemented here yet
-			data['link_name'] = t.asset.code
-			data['link_type'] = 'Asset'
+			if self.link_type=='Asset':
+				data['asset_type'] = t.asset.type  # shots not implemented here yet
+			else:
+				data['asset_type'] = ''
+
+			data['link_id'] = t.ENTITY_ID  # shots not implemented here yet
+			data['link_name'] = t.ENTITY.code
+			data['link_type'] = t.link_type
 			rows.append(data)
 		self.rows = rows
 		return self
@@ -118,17 +135,18 @@ class QshotDumptasks(object):
 	def csv(self, msproject=False):
 		if 'csv' not in self._writers:
 			rows = self.rows or self.extract_data().rows
-			w = CsvWriter(self.columns, rows, msproject=msproject)
+			w = CsvWriter(self.projectname, self.link_type,
+			              self.columns, rows, msproject=msproject)
 			self._writers['csv'] = w
 		else:
 			w = self._writers['csv']
 		isinstance(w, CsvWriter)
 		return w
 
-	def excel(self):
+	def excel(self, path=''):
 		if 'excel' not in self._writers:
 			rows = self.rows or self.extract_data().rows
-			w = ExcelWriter(self.columns, rows)
+			w = ExcelWriter(self.projectname, self.link_type, self.columns, rows)
 			self._writers['table'] = w
 		else:
 			w = self._writers['table']
@@ -138,7 +156,9 @@ class QshotDumptasks(object):
 
 class Writer(object):
 	ext = None
-	def __init__(self, columns, rows):
+	def __init__(self, projectname, link_type, columns, rows):
+		self.projectname = projectname
+		self.link_type = link_type
 		self.columns = columns
 		self.rows = rows
 		self.data = None
@@ -150,15 +170,20 @@ class Writer(object):
 		data = self.data or self._build()
 		print data
 
-	def _filepath(self, filepath, parentdir, filename, append_date=False):
-		filepath = Path(filepath) or Path(parentdir, filename+'.'+self.ext)
+	def _filepath(self, folderpath, filename='qshot_dump', append_date=False):
+		if not filename:
+			filename = DEFAULT_FILENAME % (self.projectname, self.link_type)
+		if not folderpath:
+			folderpath = DEFAULT_SAVEDIR
+
+		filepath = Path(folderpath, filename+'.'+self.ext)
 		if append_date:
 			filepath = filepath.append_date(now=True)
 		return filepath
 
-	def save(self, filepath='', parentdir=r'c:\qvisten_pipeline', filename='qshot_dump', append_date=False):
+	def save(self, folderpath='', filename='', append_date=False):
 		data = self.data or self._build()
-		self.filepath = self._filepath(filepath, parentdir, filename, append_date)
+		self.filepath = self._filepath(folderpath, filename, append_date)
 		self.filepath.write(unicode(data))
 		return self.filepath
 
@@ -230,9 +255,9 @@ class ExcelWriter(Writer):
 	def print_(self):
 		print self.workbook
 
-	def save(self, filepath='', parentdir=r'c:\qvisten_pipeline',
-	         filename='qshot_dump', append_date=False):
-		self.filepath = self._filepath(filepath, parentdir, filename, append_date)
+	def save(self, folderpath='',  filename='', append_date=False):
+		self.filepath = self._filepath(folderpath, filename, append_date)
+		self.filepath.parent.mkdir()
 		self._build(self.filepath)
 		return self.filepath
 
@@ -277,15 +302,15 @@ class CsvWriter(Writer):
 
 
 if __name__=="__main__":
-	dump = QshotDumptasks('Asset', 'sabeltann', limit=10)
+	dump = QshotDumpTasks('Asset', 'knutsen2', limit=11110)
 	##table = dump.table()
 	###table.print_()
 	##fp_table = table.save()
 
-	csv = dump.csv(msproject=True)
+	csv = dump.excel()
 	csv.print_()
-	fp_csv = csv.save(filename='vagina', append_date=True)
+	fp_csv = csv.save(append_date=True)
 
 	excel = dump.excel()
 	excel.print_()
-	fp_excel = excel.save(filename='piss-bunny')
+	fp_excel = excel.save(append_date=True)
