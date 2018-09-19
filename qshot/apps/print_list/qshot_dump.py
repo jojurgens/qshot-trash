@@ -31,6 +31,12 @@ class QshotDumpTasks(object):
 	def __init__(self, link_type, projectname, limit=None, entity_ids=None):
 		self.link_type, self.projectname, self.limit, self.entity_ids \
 		    = (link_type, projectname, limit, entity_ids)
+		if self.link_type=='Asset':
+			self.columns = self._columns
+		else:
+			self.columns = self._columns[:]
+			self.columns.pop(self.columns.index(('asset_type', 'Asset type', 'qs Asset type')))
+
 		self.rows = None
 		self._writers = {}
 
@@ -47,14 +53,20 @@ class QshotDumpTasks(object):
 			query = query.filter(**filters)
 		if self.entity_ids:
 			query = query.filter(table.id.in_(self.entity_ids))
+
+		##import qshot.sql.helpers as sqh; sqh.print_query(query)
 		records = query.all()
 
 		# Fetch tasks, since we need to eagerload users. Maybe that can be done
 		# when eagerloading tasks on Shot/Asset?
 		# Node.children.property.strategy.join_depth or something like that
-		tasks = Task.find(Task.link_type==link_type,
-		                  Task.projectname==self.projectname,
-		                  joinedload=['users', link_type.lower()], precommit=False)
+		taskquery = Task.query(joinedload=['users', link_type.lower()], precommit=False)\
+		                .filter(Task.link_type==link_type,
+		                        Task.projectname==self.projectname)
+		tasks = taskquery.all()
+		for t in tasks:
+			t.ENTITY = getattr(t, self.link_type.lower())
+			t.ENTITY_ID = getattr(t, self.link_type.lower()+'_id')
 
 		if ASSERTS and not self.limit: # just chekin'
 			tasks2 = [rec for rec in records
@@ -98,10 +110,14 @@ class QshotDumpTasks(object):
 				data['assignees'] = ''
 				data['assignee_ids'] = ''
 
-			data['asset_type'] = t.asset.type  # shots not implemented here yet
-			data['link_id'] = t.asset_id  # shots not implemented here yet
-			data['link_name'] = t.asset.code
-			data['link_type'] = 'Asset'
+			if self.link_type=='Asset':
+				data['asset_type'] = t.asset.type  # shots not implemented here yet
+			else:
+				data['asset_type'] = ''
+
+			data['link_id'] = t.ENTITY_ID  # shots not implemented here yet
+			data['link_name'] = t.ENTITY.code
+			data['link_type'] = t.link_type
 			rows.append(data)
 		self.rows = rows
 		return self
