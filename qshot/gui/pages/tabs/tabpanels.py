@@ -371,23 +371,18 @@ class LinkedAssetsTab(PagePanel):
 
 	def loadPanel(self, data):
 		from qshot.sql.model import Asset,Shot,Sequence
-		if self._trf_tabConfig['linked_entity_type']=='Sequence':
+		linktype = self._trf_tabConfig['linked_entity_type']
+		if linktype=='Sequence':
 			if data[0]['entity_type'] == 'Shot':
 				ids = [x['sequence_id'] for x in data]
 				ids = list(set(ids))
 			else:
 				ids = [x['id'] for x in data]
-
-			assets = Asset.query(Asset.id)\
-				          .filter(Asset.sequences.any(Sequence.id.in_(ids))).all()
 		else:
 			ids = [d['id'] for d in data]
-			assets = Asset.query(Asset.id)\
-				          .filter(Asset.shots.any(Shot.id.in_(ids))).all()
 
-		asset_id = [x[0] for x in assets]
-		conndition = {'conditions': {'conditions': [['id', 'is', asset_id]],
-		                             'operator': 'and'}}
+		conndition = api.requests.assets_linked_to_seqshots(linktype, ids,
+		                                                    execute=False)
 		self.content.pageGrid.LOADER.load17(conndition)
 
 
