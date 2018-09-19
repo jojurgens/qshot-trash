@@ -91,7 +91,7 @@ try:
 	import _test_database
 	CUSTOM_COLUMNS = _test_database.USE_TEST_DB
 except:
-	CUSTOM_COLUMNS = False
+	CUSTOM_COLUMNS = HOSTNAME=='joju'
 
 RELX = '_' # backwards compatibility stupidity
 
@@ -99,7 +99,7 @@ RELX = '_' # backwards compatibility stupidity
 # Disabled, but we'll leave it around for a while, in case
 # Sylvia or Arntzen want it back
 _SYLVIAS_HACK = False
-_REAL_BID = False ## USERNAME == 'j2o' or USERNAME.startswith('sylvia')
+_REAL_BID = False
 
 
 def __IMPORTS(): pass

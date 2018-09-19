@@ -7,7 +7,7 @@ import time
 from fnmatch import fnmatch
 import qshot
 import qshot.sql.model as m
-from   qshot.sql.model import CustomColumn, ColumnSchema
+from qshot.sql.model import CustomColumn, ColumnSchema
 
 from _all import db, resolve_one # circle jerk: cache
 from qshot.loggers import register_logger

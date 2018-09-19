@@ -1791,14 +1791,14 @@ if qshot.CUSTOM_COLUMNS:
 		__tablename__ =  'ColumnSchema'
 		ColumnSchema = None
 
-		name          = sq.Column(sq.String(256),   nullable=False)
-		link_type     = sq.Column(sq.String(16),    nullable=False)
-		datatype      = sq.Column(sq.String(16),    nullable=False)
-		description   = sq.Column(sq.Unicode(2048), default=u'')
-		category      = sq.Column(sq.Unicode(666),  default=u'')
-		default_value = sq.Column(sq.Unicode(666),  default=u'')
+		name            = sq.Column(sq.String(256),   nullable=False)
+		link_type       = sq.Column(sq.String(16),    nullable=False)
+		datatype        = sq.Column(sq.String(16),    nullable=False)
+		description     = sq.Column(sq.Unicode(2048), default=u'')
+		category        = sq.Column(sq.Unicode(666),  default=u'')
+		default_value   = sq.Column(sq.Unicode(666),  default=u'')
 		default_visible = sq.Column(sq.Boolean, default=False)
-		gui_visible   = sq.Column(sq.Boolean, default=False)
+		gui_visible     = sq.Column(sq.Boolean, default=True)
 
 		def __repr__(self):
 			return str("%s('%s', id=%s)"  % (self.__tablename__, self.code, self.id))

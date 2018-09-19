@@ -40,6 +40,8 @@ CONTEXT_SIGNALS = True
 MODELTEST = True
 THUMBNAIL_PROXY = False
 
+INSTACLICK_CHECKBOX = True
+
 # DELEGATE_DRAW_GRID is an attempt at painting the grid only once,
 # rather than on every cell, but it ain't working  properly
 DRAW_GRID = True
