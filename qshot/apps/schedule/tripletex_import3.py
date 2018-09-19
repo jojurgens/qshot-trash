@@ -176,7 +176,11 @@ def setup_ipython():
 	return wing, table, task_summary, display, HTML
 
 class TruckerTexas(object):
-	__classes = {}
+	# The _classes dict lets us override what classes are used by this one.
+	# It is populated at the bottom of the file.
+	# There's a pattern for this, but I can't remember what it's called
+	_classes = {}
+
 	def __init__(self, projectname, path, steps=None, lazy=False,
 	             entity_types=None, task_query_filters=None):
 		LOG.info('TruckerTexas')
@@ -231,7 +235,8 @@ class TruckerTexas(object):
 				# Extract a `TripleRow` by reading the comment.
 				# Each `TripleRow` represents one TripleTask, and may contain
 				# entries for multiple entities:
-				cls = self.__classes.get('TripleRow', TripleRow)
+				cls = self._classes['TripleRow']
+				isinstance(cls, TripleRow) # IDE helper (main point of use)
 				logentry = cls(self._import_steps, self._tasks_by_name,
 				               self._entities,
 				               self._users, row, i+2)
@@ -1348,8 +1353,9 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 
 	if not options['preview']:
 		if not BATCH_UPDATES:
-			LOG.notice( '\n' + '-'*80)
 			LOG.notice( 'No changes to save on asset or sequence tasks')
+			print( '\n' + '-'*80)
+			print( 'No changes to save on asset or sequence tasks')
 			if options['raw_input'] and (not options['entity_type']
 				                         or options['entity_type']=='Sequence'):
 
@@ -1458,6 +1464,10 @@ def copy_seq_to_shot(projectname, commit=True):
 
 	tm = time.time()
 	seqs = api.find('Sequence', projectname=projectname)
+	if not seqs:
+		LOG.warn('API: Found no sequences')
+		return
+
 	shots = seqs.shots
 	seq_tasks = seqs.tasks
 	LOG.debug('API: Found %i sequences with %i shots in %s sec' \
@@ -1638,6 +1648,8 @@ def main(projectname, csv_path, entity_types=None, **kwargs):
 
 	if RAW_INPUT:
 		raw_input('Done')
+
+TruckerTexas._classes['TripleRow'] = TripleRow
 
 if __name__=='__main__':
 	if len(sys.argv)==2:
