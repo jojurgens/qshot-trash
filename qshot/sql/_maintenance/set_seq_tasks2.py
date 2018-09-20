@@ -156,7 +156,7 @@ def do_the_shit(TASKS, commit=False, dry_run=False):
 		seq = seqtasks_all.values()[0]['_seq']
 
 		for step_code in sorted(seqtasks_all.keys()):
-			if step_code in ('fx','editorial','xsheet','edit'): # dbconfig
+			if step_code in ('fx', 'editorial', 'xsheet', 'edit'): # dbconfig
 				continue
 
 			"""
@@ -280,7 +280,7 @@ def get_sequence_status(all_shot_statuses, projectname=''):
 	# Todo: Deal with all statuses being Omit or ONE other thing - sabel q006.0 - ['omt', 'omt', 'omt', 'wtg', 'omt', 'wtg', 'wtg', 'wtg', 'wtg']
 	all_shot_statuses = list(set(all_shot_statuses))
 	#seq = seqtasks_all.values()[0]['_seq']
-	_WAITING, _WORKING, _FINAL,_NOT_FINAL = \
+	_WAITING, _WORKING, _FINAL, _NOT_FINAL = \
 	    STATUS_WAITING, STATUS_WORKING, STATUS_FINAL, STATUS_NOT_FINAL
 ##	if projectname=='solan2':
 ##		_WORKING = ['ip', 'rev','tchk','tfix', 'rev']
@@ -290,6 +290,9 @@ def get_sequence_status(all_shot_statuses, projectname=''):
 
 	if ALL(_FINAL, all_shot_statuses):#([x in _FINAL for x in all_shot_statuses]):
 		result = 'fin'
+
+	elif 'apr' in all_shot_statuses and ALL(['fin', 'apr', 'omt', 'wtg', 'rdy'], all_shot_statuses):
+		result = 'paused'
 
 	elif ALL(WISHLIST, all_shot_statuses):#all([x in WISHLIST for x in all_shot_statuses]):
 		result = 'wish'
@@ -410,15 +413,19 @@ def get_seqtask_data(seq_stepdata):
 	# have status, this may result in the sequence task being set to Not Ready
 	lowest_step = ''
 	all_statuses = sorted(set([st[0] for st in status_sorted]))
+
 	if all_statuses in (['wish'],['omt','wish'],['fin','omt','wish']):
 		# If all shots are Final or Omited, use Final
 		lowest_step = 'wish'
 	elif all_statuses == ['fin','omt']:
 		# If all shots are Final or Omited, use Final
 		lowest_step = 'fin'
-	elif all_statuses in (['fin', 'rdy', 'wtg'],['fin', 'omt', 'rdy', 'wtg'],
-	                      ['fin', 'wtg'], ['fin', 'omt', 'wtg'],
-	                      ['fin','rdy'], ['fin','omt','rdy']):
+	elif all_statuses in (['fin', 'rdy', 'wtg'],
+	                      ['fin', 'omt', 'rdy', 'wtg'],
+	                      ['fin', 'wtg'],
+	                      ['fin', 'omt', 'wtg'],
+	                      ['fin','rdy'],
+	                      ['fin','omt','rdy']):
 		# If all shots are Final or Omited, use Final
 		lowest_step = 'ip'
 	elif all([st[0] == 'omt' for st in status_sorted]):
@@ -543,7 +550,4 @@ def run(projectname, seqname=None):
 ##			lowest_step = 'fin'
 
 if __name__=='__main__':
-	#import sys
-	#run('hakkebakke')
-	run('elias')
-	#run('odd')
+	run('sabeltann')
