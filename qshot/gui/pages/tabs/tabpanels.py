@@ -381,9 +381,34 @@ class LinkedAssetsTab(PagePanel):
 		else:
 			ids = [d['id'] for d in data]
 
-		conndition = api.requests.assets_linked_to_seqshots(linktype, ids,
+		condition = api.requests.assets_linked_to_seqshots(linktype, ids,
 		                                                    execute=False)
-		self.content.pageGrid.LOADER.load17(conndition)
+		self.content.pageGrid.LOADER.load17(condition)
+
+
+
+class ShotAssetPropertyPanel(PagePanel):
+	_widget_namex = 'ShotAssetPropertyPanel'
+	def __init__(self, *args, **kwargs):
+		#self._linked_entity_type = kwargs['linked_entity_type']
+		#self._asset_tracking_level = kwargs['asset_tracking_level']
+		super(ShotAssetPropertyPanel, self).__init__(*args, **kwargs)
+
+	def loadPanel(self, data):
+		#self._parentSourceData = data
+		linktype = self._trf_tabConfig['linked_entity_type']
+		if linktype=='Sequence':
+			if data[0]['entity_type'] == 'Shot':
+				ids = [x['sequence_id'] for x in data]
+				ids = list(set(ids))
+			else:
+				ids = [x['id'] for x in data]
+		else:
+			ids = [d['id'] for d in data]
+
+		condition = api.requests.assets_linked_to_seqshots(linktype, ids,
+		                                                    execute=False)
+		self.content.pageGrid.LOADER.load17(condition)
 
 
 

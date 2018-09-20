@@ -22,6 +22,7 @@ class TABNAMES:
 	render    = prefix+'Render'
 	publishEvents = 'PublishEvent'
 	shotPage_linkedAssets = prefix+'assetsLinkedToShots'
+	shotPage_assetPropertyPanel = 'shotPage_shotAssetPropertyPanel'
 	seqPage_assetsLinkedToSeqs  = prefix+'seqPage_assetsLinkedToSeqs'
 	seqPage_assetsLinkedToShots = prefix+'seqPage_assetsLinkedToShots'
 	seqList_on_AssPage = prefix+'seqList_on_AssPage'

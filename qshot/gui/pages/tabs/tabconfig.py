@@ -155,6 +155,17 @@ class TabConfig(splitTabManager.SplitTabManager):
 				              'icon': qicons.shotgun.Asset.QIcon,
 				              'trf_hello': 'skdsqaodk',
 				              'trf_tabConfig': {'linked_entity_type': linked_entity_type}}])
+				if self._pageConfig['projectname']=='sabeltann':
+					# bigtime hacking
+					TABS.append([TABNAMES.shotPage_assetPropertyPanel,
+					             {'class': panels.ShotAssetPropertyPanel,
+					              'trf_pageType': 'Asset',
+					              'code': TABNAMES.shotPage_assetPropertyPanel,
+					              'title': 'Asset Propts',
+					              'icon': qicons.gui.grid.QIcon,
+					              'trf_hello': 'sk23-9dsq',
+					              'trf_tabConfig': {'linked_entity_type': linked_entity_type}}])
+
 
 		elif self._pageType == 'Sequence':
 			# Seq page Asset tab - projects that track assets on a seq by seq basis
