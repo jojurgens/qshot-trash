@@ -874,7 +874,9 @@ class _ViewBase(_DragDropMixin):
 			# hmmm, should we call super or will that mess up dragging or what
 			# i think this works, but let's be careful
 			self._super_mouseReleaseEvent(event)
-			selectedRowIds2 = [item.sourceData['id'] for item in self.getSelectedItems()]
+			selectedRowIds2 = [item.sourceData['id']
+			                   for item in self.getSelectedItems()
+			                   if not item.isGroupingRow]
 			if selectedRowIds != selectedRowIds2:
 				# breakpoint 2018-09-11
 				self._emitSelectionChange('afterSelectionChanged', '_mouseReleaseEvent')

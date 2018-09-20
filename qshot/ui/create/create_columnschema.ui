@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>305</width>
-    <height>523</height>
+    <height>526</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -114,27 +114,27 @@
           <widget class="QComboBox" name="f_datatype">
            <item>
             <property name="text">
-             <string>str</string>
+             <string>Text (str)</string>
             </property>
            </item>
            <item>
             <property name="text">
-             <string>bool</string>
+             <string>Checkbox (bool)</string>
             </property>
            </item>
            <item>
             <property name="text">
-             <string>int</string>
+             <string>Number (int)</string>
             </property>
            </item>
            <item>
             <property name="text">
-             <string>float</string>
+             <string>Decimal Number (float)</string>
             </property>
            </item>
            <item>
             <property name="text">
-             <string>assetlist</string>
+             <string>Asset List</string>
             </property>
            </item>
           </widget>

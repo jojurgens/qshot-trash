@@ -27,7 +27,7 @@ class _TaskMixin(object):
 
 	@property
 	def tasks(self): # unittest @iwueiwu
-		if not len(self):
+		if isinstance(self, EntityList) and not len(self):
 			x = TaskList(empty=True)
 			assert len(x) == 0
 			return x
@@ -125,7 +125,7 @@ class _ShotParentMixin(object):
 		return getattr(self, key)
 
 	def fetch_shots(self):
-		if not len(self):
+		if isinstance(self, EntityList) and not len(self):
 			x = ShotList(empty=True)
 			assert len(x) == 0
 			return x
