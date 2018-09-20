@@ -425,7 +425,16 @@ class sdict(DictMixin):
 		#if any([isinstance(v, unicode) for v in self.values()]):
 		#	return u'{'+u','.join(uni(self.__dict__))+u'}'
 		#else:
-		return '{'+', '.join(uni(self.__dict__))+'}'
+		address = hex(id(self)).upper().replace('X', 'x')
+		try:
+			return '<%s  %s at %s>' % (self.__class__.__name__, str(self.__dict__), address)
+		except:
+			try:
+				return '<%s  {%s} at %s>' % (self.__class__.__name__,
+				                        ', '.join(uni(self.__dict__)), address)
+			except:
+				return '<%s at %s>' % (self.__class__.__name__, address)
+
 
 	#---------------------------------------------------------------------------
 
