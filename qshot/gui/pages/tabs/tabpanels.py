@@ -383,6 +383,7 @@ class LinkedAssetsTab(PagePanel):
 
 		condition = api.requests.assets_linked_to_seqshots(linktype, ids,
 		                                                    execute=False)
+
 		self.content.pageGrid.LOADER.load17(condition)
 
 
@@ -395,20 +396,24 @@ class ShotAssetPropertyPanel(PagePanel):
 		super(ShotAssetPropertyPanel, self).__init__(*args, **kwargs)
 
 	def loadPanel(self, data):
-		#self._parentSourceData = data
-		linktype = self._trf_tabConfig['linked_entity_type']
-		if linktype=='Sequence':
-			if data[0]['entity_type'] == 'Shot':
-				ids = [x['sequence_id'] for x in data]
-				ids = list(set(ids))
-			else:
-				ids = [x['id'] for x in data]
-		else:
-			ids = [d['id'] for d in data]
+		randomhack = ('SELECT id FROM Asset'
+		              #' WHERE project_id NOT IN (1185, 834, 1155, 1159, 770, 1152, 966, 880, 151)'
+		              ' WHERE project_id = 1003'
+		              " AND _thumbnail != '' AND retired=0"
+		              ' ORDER BY RAND() LIMIT 10')
+		asset_ids = [x['id'] for x in api.execute(randomhack)]
 
-		condition = api.requests.assets_linked_to_seqshots(linktype, ids,
-		                                                    execute=False)
-		self.content.pageGrid.LOADER.load17(condition)
+		from random import randint
+		randomdata = {}
+		for assid in asset_ids:
+			randomdata[assid] = {'stupid_test': randint(0,1),
+			                     'path_root':   str(randint(0,1)),
+			                     'path_master': str(randint(0,1))}
+
+		condition = {'conditions': {'conditions': [['id', 'is', asset_ids]],
+		                            'operator': 'and'}}
+		self.content.pageGrid.LOADER.load17(condition,
+		                                    injectDataIntoRows=randomdata)
 
 
 
