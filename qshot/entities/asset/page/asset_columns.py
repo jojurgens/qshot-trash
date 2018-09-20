@@ -56,6 +56,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		SHOW_SHOTCOUNT = (projectname in ('elias','knutsen','odd','sabeltann') or SM)
 		SEQ_SHOT_STR = 'Seq' if projectname in ('elias','knutsen') else 'Shot'
 
+		PROPTS = self.gridConfig.get('ShotAssetPropertyPanel')
+
+		statusColumn = stepstatus_columns.StatusColumn(gridConfig=gridConfig)
 		columns = [
 			('hack',          '.',         'str',      False, {'width':15, 'hidden':True, 'private':True}),
 			('thumbnail',     '',          'thumbnail',False, {}),
@@ -63,7 +66,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('projectname',   'Project',   'str',      False, {'wordwrap': True, 'hidden': projectname != 'All'}),
 		    entity_columns.AssetCodeColumn(),
 			('shortname',     'Short Name', 'str',      True,  {'hidden':not SM}),
-		    stepstatus_columns.StatusColumn(gridConfig=gridConfig),
+		    statusColumn,
 
 		    {'code': 'type',
 		     'editable': True,
@@ -80,7 +83,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		       'nicename': 'SubType', 'editable': True,
 		       'cellDelegateClass': qgrid_delegates.CompleterDelegate,
 		       'html': True, 'wordwrap': True,
-		       'hidden': projectname not in AssetInfo().get_projects_with_subtypes(),
+		       'hidden': projectname not in AssetInfo().get_projects_with_subtypes() or PROPTS,
 		       'cellDelegateArgs': {
 		           'listGetter': lambda *x: getAssetInfo('subtype', self.project['id']),
 		           'allow_custom': True,
@@ -94,7 +97,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 		    tagEditor2.TagColumn(),
 
-		    ('shotcount_text', SEQ_SHOT_STR+' Count/Length', 'str',    False, {'align':'right', 'private': not SHOW_SHOTCOUNT, 'dataSetter': self.dataSetter_shotCount}),
+		    ('shotcount_text', SEQ_SHOT_STR+' Count/Length', 'str',    False, {'hidden': PROPTS, 'align':'right', 'private': not SHOW_SHOTCOUNT, 'dataSetter': self.dataSetter_shotCount}),
 			('screen_time',    SEQ_SHOT_STR+' Length',       'float',  True,  {'hidden': True,  'private': not SHOW_SHOTCOUNT, 'dataSetter': self.dataSetter_screenTime}),
 			('shotcount',      SEQ_SHOT_STR+' Count',        'int',    True,  {'hidden': True,  'private': not SHOW_SHOTCOUNT}),
 
@@ -110,25 +113,21 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		        },
 		    }]
 
+		if PROPTS:
+			index = columns.index(statusColumn)
+			columns.insert(index, ('stupid_test',  '', 'bool', True,  {}))
+
 		columns.extend([
 		    path_columns.AssetPathColumn(code = 'path_ref',
 		                                 nicename = 'Master File',
 		                                 html = True,
-		                                 cellContextMenu = path_columns.AssetPathMenu),
+		                                 cellContextMenu = path_columns.AssetPathMenu,
+		                                 hidden = PROPTS),
 		    path_columns.AssetPathColumn(code = 'path_root',
 		                                 nicename = 'Root Folder',
 		                                 html = True,
-		                                 cellContextMenu = path_columns.AssetPathMenu),
-			#('path_root',     'Root Folder', 'str',        True,  {'wordwrap': True,
-		    #                                                       'html':True,
-		    #                                                       'cellContextMenu': path_columns.AssetPathMenu,
-		    #                                                       'dataSetter': path_columns.AssetPathCell}),
-            #
-##			('path_ref',      'Master File', 'str',        True,  {'wordwrap': True,
-##		                                                           'html':True,
-##		                                                           'isFileName': True,
-##		                                                           #'cellContextMenu': AssetPathMenu,
-##		                                                           'cellClass': path_columns.AssetPathCell}),
+		                                 cellContextMenu = path_columns.AssetPathMenu,
+		                                 hidden = PROPTS),
 
 			('_path_meta',      'Path Metadata', 'str',    True,  {'wordwrap': True,
 		                                                           'html':True,
@@ -160,7 +159,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			                        'tag_str': 72,
 			                        'url': 72,
 			                        'technique': 50,
-			                        'thumbnail': 49,
+			                        'thumbnail': 25 if self.gridConfig.get('ShotAssetPropertyPanel') else 50,
 			                        'type': 50},
 			'columns_hide': {},
 			'tooltips': self._tooltips()}

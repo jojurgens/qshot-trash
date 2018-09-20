@@ -155,17 +155,6 @@ class TabConfig(splitTabManager.SplitTabManager):
 				              'icon': qicons.shotgun.Asset.QIcon,
 				              'trf_hello': 'skdsqaodk',
 				              'trf_tabConfig': {'linked_entity_type': linked_entity_type}}])
-				if self._pageConfig['projectname']=='sabeltann':
-					# bigtime hacking
-					TABS.append([TABNAMES.shotPage_assetPropertyPanel,
-					             {'class': panels.ShotAssetPropertyPanel,
-					              'trf_pageType': 'Asset',
-					              'code': TABNAMES.shotPage_assetPropertyPanel,
-					              'title': 'Asset Propts',
-					              'icon': qicons.gui.grid.QIcon,
-					              'trf_hello': 'sk23-9dsq',
-					              'trf_tabConfig': {'linked_entity_type': linked_entity_type}}])
-
 
 		elif self._pageType == 'Sequence':
 			# Seq page Asset tab - projects that track assets on a seq by seq basis
@@ -299,8 +288,18 @@ class TabConfig(splitTabManager.SplitTabManager):
 		if pageConfig.get(c.HAS_NOTES):
 			TABS.append(['Note', self._addNoteTab])
 
-			from _qshot_bootstrap import _IS_NUKE
+		if self._pageType=='Shot':# and self._pageConfig['projectname']=='sabeltann':
+			# bigtime hacking
+			TABS.append([TABNAMES.shotPage_assetPropertyPanel,
+	                     {'class': panels.ShotAssetPropertyPanel,
+	                      'trf_pageType': 'Asset',
+	                      'code': TABNAMES.shotPage_assetPropertyPanel,
+	                      'title': 'Properties',
+	                      'icon': qicons.gui.grid.QIcon,
+	                      'trf_hello': 'sk23-9dsq',
+	                      'trf_tabConfig': {'linked_entity_type': 'Shot'}}])
 
+		from _qshot_bootstrap import _IS_NUKE
 		if self._pageType in ('Shot', 'Asset') and not _IS_NUKE:
 			self._addInfoTab()
 

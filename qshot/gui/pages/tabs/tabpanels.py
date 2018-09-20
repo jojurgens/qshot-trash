@@ -393,6 +393,8 @@ class ShotAssetPropertyPanel(PagePanel):
 	def __init__(self, *args, **kwargs):
 		#self._linked_entity_type = kwargs['linked_entity_type']
 		#self._asset_tracking_level = kwargs['asset_tracking_level']
+		kwargs['trf_gridConfig'] = {'ShotAssetPropertyPanel': True,
+		                            'doubleTallHeader': True}
 		super(ShotAssetPropertyPanel, self).__init__(*args, **kwargs)
 
 	def loadPanel(self, data):
