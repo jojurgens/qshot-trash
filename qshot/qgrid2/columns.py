@@ -146,7 +146,7 @@ class ColumnConfig(object):
 		    'code':     code,
 		    'name':     code,
 		    'grouping': code not in self.args['no_grouping'],
-		    'nicename': name or self.get_nicename(code),
+		    'nicename': self.get_nicename(name, code),
 		    'datatype': datatype,
 		    'editable': editable,
 		    'width':    defaultWidths.get(code, 50)
@@ -180,8 +180,19 @@ class ColumnConfig(object):
 			entry['hidden'] = True
 			entry['private'] = True
 
-	def get_nicename(self, name): # not touched
-		return ' '.join([x.capitalize() for x in name.split('_')])
+	def get_nicename(self, name, code=''): # not touched
+		#return ' '.join([x.capitalize() for x in name.split('_')])
+		if not name:
+			name = code
+			name = ' '.join([x.capitalize() for x in name.split('_')])
+
+		if name!='.' and hasattr(self, 'gridConfig') and self.gridConfig.get('doubleTallHeader'):
+			if ' ' in name:
+				tokens = name.split(' ')
+				name = tokens[0] + '\n' + ' '.join(tokens[1:])
+			#else:
+			#	name = '\n'+name
+		return name
 
 	def set_colors(self):
 		pass
