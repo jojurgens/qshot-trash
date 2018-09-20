@@ -361,19 +361,25 @@ def prettyday(day):
 
 
 
+import qshot.lib.error_reporting
 def _unpickle(x): # corrupt: kutoppen q012.0_s001.0
 	if x['data']:
+		fail = False
 		if isinstance(x['data'], str):
 			try:
 				x['data'] = cPickle.loads(x['data'])
-			except EOFError as err:
+			except Exception as err:
+				x['text'] = 'ERROR %s' % repr(err)
 				x['data'] = None
+				qshot.lib.error_reporting.report_message(
+				    'Pickle Error (%s) on Activity %s (%i)' % (err.__class__.__name__,
+				                                        x['group'], x['id']),
+				    level='warn')
+
+			if x['text'] and x['data']:
 				try:
-					raise cPickle.UnpicklingError('EOFError on Activity %s (%i)' % (x['group'], x['id']))
-				except:
-					qshot.report_exception()
-				return
-			if x['text']:
-				x['text'] = x['text'].format(**x['data'])
-##		except:
-##			x['data'] = None
+					x['text'] = x['text'].format(**x['data'])
+				except Exception as err:
+					x['text'] = 'ERROR %s' % repr(err)
+					x['data'] = None
+					qshot.lib.error_reporting.report_exception()
