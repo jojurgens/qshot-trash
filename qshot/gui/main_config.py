@@ -240,7 +240,6 @@ class GuiConfig(object):
 	def save(self):
 		_LOG.debug('')
 		tm = time.time()
-		SAVE = self.savedQsettings
 
 		if self.app18.preferences2018._cleared_settings:
 			# The user has just restored defaults, so don't write the current
@@ -251,6 +250,7 @@ class GuiConfig(object):
 			qsettings.setValue('restore_defaults', True)
 			return
 
+		SAVE = self.savedQsettings
 		qsettings = QtCore.QSettings(*self._QSETTINGS_ID)
 
 		if not self._standalone and hasattr(self.app18, 'page'):

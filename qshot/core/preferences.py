@@ -87,7 +87,7 @@ class Preferences(object):
 				if k not in this and k!='_meta':
 					this[k] = v
 
-		if app.id_2018[0] in ('Qshot','MsSync'):
+		if app.id_2018[1]=='QshotWindow' or app.id_2018[0]=='MsSync':
 			self.playPrefs = {}
 			self._setupPlaybackPrefs()
 
@@ -216,6 +216,7 @@ class Preferences(object):
 		self._cleared_settings = True
 
 		# CLear ugly old settings as well
+		from qshot.qt import QtCore
 		_QSETTINGS_ID = [qshot.__id2__, 'OLD_CONFIG']
 		settings = QtCore.QSettings(*_QSETTINGS_ID)
 		settings.clear()
@@ -360,6 +361,7 @@ class QtSettings(object):
 		self._saved_settings.setdefault('children', {})
 		for k, v in data.items():
 			if echo:
+				qshot.RAISE_HELL('too much information')
 				print '   save pref-  %s: ' % k,
 				print v
 			self._qsettings.setValue(k, v)

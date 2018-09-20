@@ -563,7 +563,7 @@ import qshot.application
 
 
 class EntityWindowApp(QshotApp):
-	__id__ = ('qScripts','AssetWindow')
+	id_2018 = qshot.__id2__, 'EntityWindowApp'
 	name = 'AssetWindow'
 
 class EntityWindow(QtGui.QMainWindow):
@@ -587,7 +587,7 @@ class EntityWindow(QtGui.QMainWindow):
 			             subTab      = False,
 			             initialView = kwargs.pop('initialView', None),
 			             parentPage  = None,
-			             name2017    =  'standalone/%s' %  pageClass.page_type,
+			             objectName2018 = 'standalone/%s' %  pageClass.page_type,
 			             **kwargs)
 			self.page = pageClass(**args2)
 		else:

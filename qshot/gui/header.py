@@ -321,7 +321,7 @@ QMenu::indicator {
 
 		if _OPTIONS['button_save']:
 			saveButton = button(qicons.actions.save_grey.QIcon, 'Save Preferences',
-						        lambda *x: self._parent.settingsWrite(echo=True))
+						        lambda *x: self._parent.settingsWrite())
 
 		if _OPTIONS['button_reload']:
 			reloadButtn = qshot.lib.debug.build_debug_button('reload', self.widget, lay)
