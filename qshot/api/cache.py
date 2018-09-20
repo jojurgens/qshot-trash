@@ -101,9 +101,10 @@ class EntityCache(object):
 		else:
 			return data
 
-	def clear(self):
-		self.projects.clear()
-		self.entities.clear()
+	@classmethod
+	def clear(cls):
+		cls.projects.clear()
+		cls.entities.clear()
 
 class AssetCache(EntityCache):
 	entity_type = 'Sequence'

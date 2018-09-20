@@ -161,12 +161,16 @@ class LoggedInUser(object):
 	_get_user_shortname=classmethod(_get_user_shortname)
 
 	def _get_user(cls):
-		if USERNAME=='Birtles':
+		if [os.getenv('QSHOT_SQLITE'), os.getenv('RUNNING_UNITTEST')]==['True', 'True']:
+			cls._USERNAME = 'unittest-user'
+			assert USERNAME == 'unittest-user'
+
+		if USERNAME=='Birtles': # damnit
 			cls._USERNAME = 'Kjetil.Birtles'
 
 		if not cls._USER:# or cls._USER.shortname!=cls._USERNAME:
-			##if [os.getenv('QSHOT_SQLITE'), os.getenv('RUNNING_UNITTEST')==['True', 'True']
-			##    cls._USER cls._make_unittest_default_user()
+			#if [os.getenv('QSHOT_SQLITE'), os.getenv('RUNNING_UNITTEST')==['True', 'True']:
+			#    cls._USER = cls._make_unittest_default_user()
 			from qshot.sql.model import User
 			# Do not precommit this query - User may be fetched by an SqlAlchemy
 			# event in the middle of another commit!

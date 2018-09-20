@@ -6,6 +6,8 @@ def create_current_user():
 	Create current user (qshot.LoggedInUser) so that tests running with an
 	empty SqLite db won't fail.
 	"""
+	# fixme: this overlaps with _qshot_bootstrap.create_unittest_user
+
 	os.environ['DONT_SET_USER'] = '1'
 	if os.name=='nt':
 		os.environ['USER'] = 'unittest-user'

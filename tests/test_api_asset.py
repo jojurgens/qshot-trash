@@ -3,10 +3,11 @@
 import os
 import sys
 import unittest
-import qshot
-qshot.database_config.init(sqlite=True)
-os.environ['RUNNING_UNITTEST'] = 'True'
 
+import _qshot_bootstrap
+_qshot_bootstrap.setup_test_environment()
+
+import qshot
 import qshot.sql.model_sqlite as m
 import qshot.sql.base as base
 import qshot.api as api

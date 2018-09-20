@@ -633,6 +633,7 @@ def create_unittest_user():
 	#if not startup.LoggedInUser._USER:
 	qshot.USERNAME = 'unittest-user'
 	startup.USERNAME = 'unittest-user'
+	#startup.USERNAME = 'unittest-user'
 	#USERNAME = os.getenv('USER', os.getenv('USERNAME'))
 	if not m.User.find(m.User.login=='unittest-user', precommit=False):
 		user = m.User(code='unittest-user',
