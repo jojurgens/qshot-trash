@@ -87,11 +87,7 @@ import time as _time
 _tm = _time.time()
 
 QGRID_ENTITY = True
-try:
-	import _test_database
-	CUSTOM_COLUMNS = _test_database.USE_TEST_DB
-except:
-	CUSTOM_COLUMNS = HOSTNAME=='joju'
+CUSTOM_COLUMNS = True
 
 RELX = '_' # backwards compatibility stupidity
 
