@@ -288,17 +288,19 @@ class TabConfig(splitTabManager.SplitTabManager):
 		if pageConfig.get(c.HAS_NOTES):
 			TABS.append(['Note', self._addNoteTab])
 
-		if self._pageType=='Shot':# and self._pageConfig['projectname']=='sabeltann':
-			# bigtime hacking
-			TABS.append([TABNAMES.shotPage_assetPropertyPanel,
-	                     {'class': panels.ShotAssetPropertyPanel,
-	                      'trf_pageType': 'Asset',
-	                      'code': TABNAMES.shotPage_assetPropertyPanel,
-	                      'title': 'Properties',
-	                      'icon': qicons.gui.grid.QIcon,
-	                      'trf_hello': 'sk23-9dsq',
-	                      'trf_tabConfig': {'linked_entity_type': 'Shot'}}])
-
+		# Attempt at editing Shot/asset properties in an Asset list.
+		# Way too much hassle - will have to wait!
+		##if self._pageType=='Shot':# and self._pageConfig['projectname']=='sabeltann':
+		##	# bigtime hacking
+		##	TABS.append([TABNAMES.shotPage_assetPropertyPanel,
+	    ##                 {'class': panels.ShotAssetPropertyPanel,
+	    ##                  'trf_pageType': 'Asset',
+	    ##                  'code': TABNAMES.shotPage_assetPropertyPanel,
+	    ##                  'title': 'Properties',
+	    ##                  'icon': qicons.gui.grid.QIcon,
+	    ##                  'trf_hello': 'sk23-9dsq',
+	    ##                  'trf_tabConfig': {'linked_entity_type': 'Shot'}}])
+        ##
 		from _qshot_bootstrap import _IS_NUKE
 		if self._pageType in ('Shot', 'Asset') and not _IS_NUKE:
 			self._addInfoTab()
