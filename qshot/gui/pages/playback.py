@@ -191,6 +191,12 @@ class PlaybackMixin(object):
 		if rrvv:
 			rrvv.play()
 
+		rv_session = rrvv.playlist.get_input(rvpush=False)
+		import urllib
+		url = 'rvlink://%s' % urllib.quote('-l -play ' +  rv_session)
+		from qshot.qt import QtGui
+		clipboard = QtGui.QApplication.clipboard()
+		clipboard.setText(url)
 
 
 
