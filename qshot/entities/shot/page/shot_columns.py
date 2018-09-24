@@ -27,7 +27,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 	_insert_tasks_after_column = 'audio_offset'
 
 	def getColumnsData(self):
-		projectname, gridConfig = self.projectname, self.gridConfig
+		projectname, gridConfig = self.PROJECTNAME_SERIOUSLY, self.gridConfig
 		SM = 'solan' in projectname or 'hakkebakke' in projectname
 
 		options = {
@@ -209,7 +209,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			return
 
 		from qshot.api import ColumnSchemaCache
-		schema = ColumnSchemaCache.get('Shot', self.projectname)
+		schema = ColumnSchemaCache.get('Shot', self.PROJECTNAME_SERIOUSLY)
 
 		index = [i for i,x in enumerate(self._columns_config)
 		         if isinstance(x, version_columns.VersionColumn)][0]
@@ -226,17 +226,21 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			##if code not in columnNames:
 			entry = [code, prop.name, prop.datatype, True,
 		             {'hidden': True, 'columnGroup': 'Custom Columns'}]
-			self._columns_config.insert(index, entry)
+			if code==qshot.C.CLOTH_PROPT_HACK:
+				col = tagEditor.AssetColumn(code=qshot.C.CLOTH_PROPT_HACK)
+				self._columns_config.insert(index, col)
+			else:
+				self._columns_config.insert(index, entry)
 			index += 1
 
 
 	def _addStuffLast(self):
-		if self.projectname == 'elias':
+		if self.PROJECTNAME_SERIOUSLY == 'elias':
 			# woohoo, just trying this new way out
 			import qshot.projects.elias.elias_gui_extras as extras
 			extra = extras.ShotColumns().shot(self.columns)
 
-		if 'solan' in self.projectname or 'hakkebakke' in self.projectname:# and 'jj' in __file__:
+		if 'solan' in self.PROJECTNAME_SERIOUSLY or 'hakkebakke' in self.PROJECTNAME_SERIOUSLY:# and 'jj' in __file__:
 			from qshot.sm.gui.extend import columns_shot
 			columns_shot.addSmStuff(self)
 
@@ -407,7 +411,7 @@ are used in the Maya Camera Sequencer.'''
 		if 'scenename' in self.columns_by_name:
 			self.columns_by_name['scenename']['headerToolTip'] = 'The Maya scene file that contains this shot'
 
-		if 'solan' in self.projectname or 'hakkebakke' in self.projectname:
+		if 'solan' in self.PROJECTNAME_SERIOUSLY or 'hakkebakke' in self.PROJECTNAME_SERIOUSLY:
 			from qshot.sm.gui.extend import columns_shot
 			columns_shot.setHeaderToolTips(self)
 

@@ -186,7 +186,8 @@ class ColumnConfig(object):
 			name = code
 			name = ' '.join([x.capitalize() for x in name.split('_')])
 
-		if name!='.' and hasattr(self, 'gridConfig') and self.gridConfig.get('doubleTallHeader'):
+		if (name!='.' and hasattr(self, 'gridConfig')
+		    and self.gridConfig and self.gridConfig.get('doubleTallHeader')):
 			if ' ' in name:
 				tokens = name.split(' ')
 				name = tokens[0] + '\n' + ' '.join(tokens[1:])

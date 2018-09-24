@@ -118,10 +118,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid2.grid_delegat
 		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
 		self._add_auditing_columns()
 
-
-	def get_nicename(self, name): # not touched
-		return ' '.join([x.capitalize() for x in name.split('_')])
-
 import qshot.gui.menus
 class ContextMenu(qshot.gui.menus.ViewContextMenu):
 	def __init__(self, parent, *args, **kwargs):

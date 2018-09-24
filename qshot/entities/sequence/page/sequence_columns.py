@@ -159,12 +159,3 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 		self._add_auditing_columns()
 		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
-		#self.set_colors()
-		#self.set_tool_tip()
-		1
-
-	def get_nicename(self, name): # not touched
-		return ' '.join([x.capitalize() for x in name.split('_')])
-
-	#def set_colors(self, *x, **xx):
-	#	pass
