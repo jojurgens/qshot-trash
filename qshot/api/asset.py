@@ -21,6 +21,7 @@ _log = loggers.getLogger(loggers.getLogName(__file__))
 def create_asset(code, type='',
                  project = None,
                  assert_unique = True,
+                 add_to_session = True,
                  commit = True,
                  **kwargs):
 	"""
@@ -42,13 +43,21 @@ def create_asset(code, type='',
 	   UniqueNameError: An Asset named 'monkey' already exists on project 'my_happy_project'
 	"""
 	_log.notice('Create Asset')
-	args = kwargs.copy()
-	args['code'] = code
+	args = dict((k,v) for k,v in locals().items()
+	                  if k not in ('assert_unique', 'add_to_session', 'commit',
+	                               'kwargs', 'project', 'code'))
+	args.update(kwargs)
+
+	columns, wrongness = m.Asset.columns(), []
+	for k in sorted(args.keys()):
+		if k not in columns:
+			wrongness.append(k)
+	if wrongness:
+		raise qshot.SchemaError("Asset has no column(s) named %s" % ', '.join(wrongness))
 
 	if not code:
 		raise ValueError('Code field is empty')
 	project = _base.resolve('Project', project)
-	args['project'] = project
 
 	if assert_unique:
 		if not project or project.id is None:
@@ -61,23 +70,15 @@ def create_asset(code, type='',
 			raise qshot.UniqueNameError("An Asset named '%s' already exists on project '%s'"
 			                           % (code, project.code))
 
-	ARGS = {}
-	columns = m.Asset.columns()
-	for k, v in args.items():
-		if k in columns:
-			ARGS[k] = v
+	ENTITY = m.Asset(code, project, **args)
+	if add_to_session or commit:
+		ENTITY.add_to_session()
 
-	ENTITY = m.Asset(**ARGS)
-	ENTITY.add_to_session()
-	qshot.constants.GALLERY
 	if commit:
 		ENTITY.commit()
 		from . import cache
 		cache.AssetCache.clear()
 		AssetInfo.clear()
-	else:
-		raise qshot.ArgumentError('commit is False') # must have done something stupid
-
 	return ENTITY
 
 def create(*args, **kwargs):

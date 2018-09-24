@@ -149,8 +149,12 @@ def create_task(entity,
 	# Hook up to entity
 	if pipeline_task:
 		task[entity.entity_type.lower()] = entity
-	else:
-		task.link_type = kw.pop('link_type', '')
+
+# link_type is redundant - validator does it
+##	else:
+##		if kw.get('link_type'):
+##			assert kw['link_type'], entity['entity_type']
+##		task.link_type = entity['entity_type']
 
 	# Set any other data on it
 	update(task, commit=False, **kw)
