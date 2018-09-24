@@ -389,15 +389,16 @@ def after_commit(session):
 	new_instances = [e for e in EventLog.session.new]
 	_dirty = EventLog.session.dirty
 
-	got_events = False
+	got_events = False # deprecate this
 	for event_type in ('create', 'update', 'set_one2many',
 	                   'append_many2many', 'remove_many2many'):
 		pending_events[event_type] = [e for e in new_instances
 		                              if e.event_type==event_type]
 		if pending_events[event_type]:
-			got_events = True
+			got_events = True # deprecate this
 
-	if not got_events:
+	assert any([e!=[] for e in pending_events.values()]) == got_events  # deprecate this
+	if not any([e!=[] for e in pending_events.values()]):
 		log.nag2('No pending events', classname='events')
 		return
 
@@ -449,6 +450,13 @@ def eventlog_entry(entity, attribute_name, event_type, old_value, new_value, met
 	# todo: only save latest edit when doing multiple on one attr
 
 	entity_type = entity.__tablename__
+	if entity_type=='CustomColumn' and isinstance(new_value, (list,tuple)):
+		# HACK
+		# CustomColumn.validate_value() is called AFTER slq.events.set_(),
+		# so the value may still be a list at the time that this event is created.
+		# This has never been an issue before - deal with it later
+		new_value = entity.validate_value('', new_value)
+
 	username, user = get_user()
 
 	meta = meta or {}
