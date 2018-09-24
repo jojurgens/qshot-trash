@@ -1235,6 +1235,20 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		elif what == 'play':
 			self.cmd_play(**args)
 
+		elif what=='copyUrl':
+			rv = self.cmd_play(slectedOnly=True, do_play=False)
+
+			rv_session = rv.playlist.get_input(rvpush=False)
+			import urllib
+			url = 'rvlink://%s' % urllib.quote('-l -play ' +  rv_session)
+
+			#rvlink = ('rvlink:// -play ' + rv_session).encode('hex')
+			# 'rvlink://-l%20-play%20S%3A%5Cpipeline%5Cqshot_storage2%5Canimando%5Crv%5Crv_jo%5C2018-09-21%5C17%5C347162e1-bdb0-11e8-8022-1860247dfd52.rv'
+			# ('rvlink:// -play ' + rv_session).encode('hex')
+			# rvlink://72766c696e6b3a5c5c202d706c617920533a5c706970656c696e655c7173686f745f73746f72616765325c616e696d616e646f5c72765c72765f6a6f5c323031382d30392d32315c31375c33343731363265312d626462302d313165382d383032322d3138363032343764666435322e7276
+			clipboard = QtGui.QApplication.clipboard()
+			clipboard.setText(url)
+
 		elif what=='save_multiple':
 			if self.page_type=='Shot':
 				import qshot.sm.gui.shotform_scratch as scratch

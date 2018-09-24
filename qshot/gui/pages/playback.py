@@ -134,7 +134,7 @@ class PlaybackMixin(object):
 
 
 	def cmd_play(self, slectedOnly=False, step='', I_MEAN_CONVERT=False,
-	             play_neighbors=False):
+	             play_neighbors=False, do_play = True):
 		self._debug('PLAY')
 		slected = self.get_selected_entities()
 		if self.page_type=='Task':
@@ -188,16 +188,10 @@ class PlaybackMixin(object):
 		             quicktime_TEMP_HACK2=quicktime_TEMP_HACK2,
 	                 playback_settings=self.config_global['playback'],
 	                 error_callback=self.show_error)
-		if rrvv:
+		if rrvv and do_play:
 			rrvv.play()
 
-		rv_session = rrvv.playlist.get_input(rvpush=False)
-		import urllib
-		url = 'rvlink://%s' % urllib.quote('-l -play ' +  rv_session)
-		from qshot.qt import QtGui
-		clipboard = QtGui.QApplication.clipboard()
-		clipboard.setText(url)
-
+		return rrvv
 
 
 ##		if self.projectname in ('solan2_animatic','solan2_animatic2')\
