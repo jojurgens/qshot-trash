@@ -97,14 +97,18 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 		self._log.debug('%s - Return _onTakeStatusChanged()' % self._logName)
 		return _onTakeStatusChanged(self, rows, value)
 
-	ARGS = dict(entity_type = entity_type,
-	            ids = ids,
-	            key = column,
-	            value = value,
-	            return_type='dict')
-	self._log.debug('%s - Tell app to save stuff on %s/%s'
-	                % (self._logName, entity_type, ids))
-	result = self.appGrid.api.set_column_value(**ARGS)
+	# -------------------------------------------------------------------------
+	if (column==C.CLOTH_PROPT_HACK and entities[0]['entity_type']=='Asset'):
+		_disgustingCustomColumnHack(self, entities, value)
+		return
+	# -------------------------------------------------------------------------
+
+	self._log.debug('%s - Tell app to save stuff on %s/%s' % (self._logName, entity_type, ids))
+	result = self.appGrid.api.set_column_value(entity_type = entity_type,
+	                                           ids = ids,
+	                                           key = column,
+	                                           value = value,
+	                                           return_type = 'dict')
 
 	# Move this to app: Returning only the changed columns AS WELL AS any
 	# other affected columns - eg frames/seconds when changing cut_in/out
@@ -129,6 +133,61 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 	self._log.debug('%s - Save done - update grid' % self._logName)
 	self.gridUpdater.updateRows(changed, highlight=len(changed)>1, caller='save_refactor.GRID_onDataChanged')
 	self.appGrid.window.setCursor(Qt.ArrowCursor)
+
+
+def _disgustingCustomColumnHack(self, entities, value):
+	# Save asset custom_columns on shots, when change is made in
+	# an asset list in gui. This is gonna be sooo fucking hacky, but
+	# just need it to work so Raymond can get on with his thing.
+	# Major refactor will be done later
+	qshot.CUSTOM_COLUMNS # ide helper
+
+	checkboxValues = dict((ass['id'], ass[C.CLOTH_PROPT_HACK])
+	                      for ass in self.ENTITY_LIST2)
+	#asset_ids = [ass['id'] for ass in assets if ass[c.CLOTH_PROPT_HACK]]
+	shot_ids = [entities[0]['SHOT_IDS'][0]]
+
+	for ent in entities:
+		assert ent['entity_type'] == 'Asset'
+		assert ent['id'] in checkboxValues
+		checkboxValues[ent['id']] = value
+	checkedAssets = [id for id, state in checkboxValues.items() if state]
+
+	result = self.appGrid.api.set_column_value('Shot',
+	                                           ids = shot_ids,
+	                                           key = C.CLOTH_PROPT_HACK,
+	                                           value = checkedAssets,
+	                                           return_type = 'dict')
+
+	# inject canged value
+	##result = self.appGrid.api.UGLY_SHOTPROPT_HACK(C.CLOTH_PROPT_HACK,
+	##                                              entities, value, 'dict')
+	changed = [{
+	    'entity_type': 'Asset',
+	    'id': entities[0]['id'],
+	    C.CLOTH_PROPT_HACK: value}]
+
+	self._log.debug('%s - Save done - update grid' % self._logName)
+	self.gridUpdater.updateRows(changed, highlight=True,
+	                            caller='save_refactor._disgustingCustomColumnHack')
+
+	# Oh my God, let's try to make Python BLEED
+	# Somehow we need to update the parent shot grid, and we don't wanna spend time on that now.
+
+	# Get hold of parent Shot page - just FUCK it and go via app
+	shotChanged = [{
+	    'entity_type': 'Shot',
+	    'id': shot_ids[0],
+	    #C.CLOTH_PROPT_HACK: ','.join(map(str, checkedAssets))
+	    C.CLOTH_PROPT_HACK: checkedAssets
+	}]
+
+	shotpage = self.appGrid.page()
+	shotpage.pageGrid.gridUpdater.updateRows(shotChanged, highlight=True,
+	                                         caller='save_refactor._disgustingCustomColumnHack')
+	self.appGrid.window.setCursor(Qt.ArrowCursor)
+
+	shotpage.pageGrid.view3().repaint()
 
 
 def _onTakeStatusChanged(self, rows, value):

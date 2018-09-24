@@ -1849,6 +1849,13 @@ if qshot.CUSTOM_COLUMNS:
 				self.date_value = value
 			elif self.schema.datatype=='datetime':
 				self.datetime_value = value
+			elif self.schema.datatype=='assetlist':
+				if isinstance(value, (list, tuple)):
+					value = ','.join(map(str, value))
+				elif isinstance(value, (int, long)):
+					value = str(value)
+				elif not isinstance(value, basestring):
+					raise TypeError('assetlist')
 			elif self.schema.datatype!='str':
 				raise qshot.SchemaError("Unknown datatype '%s'" % self.schema.datatype)
 			return unicode(value)

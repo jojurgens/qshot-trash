@@ -358,9 +358,22 @@ class AssetColumn(TagColumn):
 		if isinstance(tags, basestring):
 			raise TypeError('this has been refactored, dude')
 
+		#if self._CODE==qshot.C.CLOTH_PROPT_HACK:
+		#	text = ', '.join(map(str, sorted(rowDataX['cloth_sim'])))
+		#	entry = {
+		#		'value':   rowDataX['cloth_sim'],
+		#		'display': text,
+		#		'hello':   'k39e1dk'
+		#	}
+		#	return entry
+
 		display = []
 		for x in tags:
+			#if self._CODE=='assets':
 			text = x.get('shortname') or x['code']
+			#else:
+			#	text = x.get('shortname') or x['code']
+            #
 			asstype = x['type'].lower()
 			if asstype == 'char':
 				text = '<font color=%s>%s</font>' % (COLORS.asset.char, text)

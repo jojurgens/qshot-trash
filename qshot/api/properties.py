@@ -200,7 +200,7 @@ def fetch(entitylist, inject=True):
 
 	# This fails if Shotlist contains shots from different projects,
 	# but that's very rare, so don't worry
-	schema = ColumnSchemaCache.get(enttype, entitylist[0]['project_id'])
+	schemas = ColumnSchemaCache.get(enttype, entitylist[0]['project_id'])
 
 	querystr = ("SELECT `code`, `value`, `{pk}`, `id` FROM CustomColumn"
                 " WHERE {pk} IN ({ids}) AND retired=0"
@@ -212,7 +212,7 @@ def fetch(entitylist, inject=True):
 	#print('Custom columns: {0:.2f} sec'.format(time.time()-tm))
 
 	coldata_dict = dict((s['id'],{}) for s in entitylist)
-	schemas, errors = [], []
+	errors = []
 	for prop in coldata:
 		coldata_dict[prop['shot_id']][prop['code']] = prop
 		col_schema = ColumnSchemaCache._schemas_by_code.get(prop['code'])
@@ -227,10 +227,11 @@ def fetch(entitylist, inject=True):
 		import qshot.lib.error_reporting as reporter
 		reporter.report_message(msg, 'critical')
 
+	asset_ids = []
 	for s in entitylist:
 		s['_properties'] = {}
 		s['_property_schema'] = {}
-		for entry in schema:
+		for entry in schemas:
 			code = entry['code']
 			colname = code.split('/')[-1]
 			if code in coldata_dict[s['id']]:
@@ -240,6 +241,35 @@ def fetch(entitylist, inject=True):
 			else:
 				s['_properties'][colname] = None
 				s[colname] = ''
+			if s[colname] and entry['datatype']=='assetlist':
+				asset_ids.extend(s[colname])
+
+	# For any assetlist columns, replace ids with caced asset data
+	if asset_ids:
+		_resolve_entities(asset_ids, entitylist, schemas)
+
+def _resolve_entities(asset_ids, entitylist, schemas):
+	# Make sure we have all affected assets in cache
+	from . import cache
+	assets = cache.AssetCache.get(set(asset_ids), columns=['project_id'])
+	assets = dict((x['id'], x) for x in assets)
+	# Ugly hack - make it so that ed80h
+
+	for ent in entitylist:
+		for entry in schemas:
+			if entry['datatype'] == 'assetlist':
+				code = entry['code']
+				colname = code.split('/')[-1]
+				listvalue = ent[colname]
+				hackadoodle = []
+				for ass_id in ent[colname]:
+					hackadoodle.append(
+					    assets.get(ass_id, {'entity_type': 'Asset', 'id': -1,
+					                        'code': 'UNKNOWN ASSET',
+					                        'type': 'NO IDEA'}))
+				ent[colname] = hackadoodle
+
+
 
 def _convert_datatype(propt, in_place=True):
 	schema = propt['schema']
@@ -251,6 +281,12 @@ def _convert_datatype(propt, in_place=True):
 		value = float(propt['value'])
 	elif schema['datatype']=='bool':
 		value = propt['value']=='True'
+	elif schema['datatype']=='assetlist':
+		if propt['value']:
+			value = propt['value'].replace(', ', ',')
+			value = map(int, value.split(','))
+		else:
+			value = []
 	elif schema['datatype'] in ('date','datetime'):
 		#raise NotImplementedError('date/daatetime')
 		value = None
