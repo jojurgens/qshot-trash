@@ -388,35 +388,32 @@ class LinkedAssetsTab(PagePanel):
 
 
 
-class __ShotAssetPropertyPanel(PagePanel):
-	_widget_namex = '__ShotAssetPropertyPanel'
+class ShotAssetPropertyPanel(PagePanel):
+	_widget_namex = 'ShotAssetPropertyPanel'
 	def __init__(self, *args, **kwargs):
 		#self._linked_entity_type = kwargs['linked_entity_type']
 		#self._asset_tracking_level = kwargs['asset_tracking_level']
-		kwargs['trf_gridConfig'] = {'__ShotAssetPropertyPanel': True,
+		kwargs['trf_gridConfig'] = {'ShotAssetPropertyPanel': True,
 		                            'doubleTallHeader': True}
-		super(__ShotAssetPropertyPanel, self).__init__(*args, **kwargs)
+		super(ShotAssetPropertyPanel, self).__init__(*args, **kwargs)
 
 	def loadPanel(self, data):
-		##randomhack = ('SELECT id FROM Asset'
-		##              #' WHERE project_id NOT IN (1185, 834, 1155, 1159, 770, 1152, 966, 880, 151)'
-		##              ' WHERE project_id = 1003'
-		##              " AND _thumbnail != '' AND retired=0"
-		##              ' ORDER BY RAND() LIMIT 10')
-		##asset_ids = [x['id'] for x in api.execute(randomhack)]
+		# Ugly hacking. Just need to get this up and running
+		qshot.C.CLOTH_PROPT_HACK
+		data = [data[0]]
 		shot_ids = [x['id'] for x in data]
+		cloth_sim = [x for s in data for x in s['cloth_sim']]
 		condition = api.requests.assets_linked_to_seqshots('Shot', shot_ids,
 		                                                   execute=False)
 		asset_ids = condition['conditions']['conditions'][0][2]
-		from random import randint
 		randomdata = {}
 		for assid in asset_ids:
-			randomdata[assid] = {'stupid_test': randint(0,1),
-			                     'path_root':   str(randint(0,1)),
-			                     'path_master': str(randint(0,1))}
+			randomdata[assid] = {
+			    'cloth_sim': assid in cloth_sim,
+			    'SHOT_NAMES': data[0]['code'],
+			    'SHOT_IDS':  [s['id'] for s in data]
+			}
 
-##		condition = {'conditions': {'conditions': [['id', 'is', asset_ids]],
-##		                            'operator': 'and'}}
 		self.content.pageGrid.LOADER.load17(condition['conditions'],
 		                                    injectDataIntoRows=randomdata)
 
