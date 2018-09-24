@@ -2,6 +2,7 @@ __all__ = ['CachedEntity', 'ProjectCache', 'SequenceCache', 'ShotCache',
            'TagCache', 'GigaCache']
 
 import time
+import datetime as dt
 import qshot
 import qshot.config as CONFIG
 from qshot.lib.dicts import BasicDict
@@ -28,6 +29,8 @@ class CachedEntity(BasicDict):
 	def __getitem__(self, key):
 		return self.__dict__[key]
 
+class CachedProject(CachedEntity):
+	pass
 
 class EntityCache(object):
 	entity_type = ''
@@ -35,10 +38,14 @@ class EntityCache(object):
 	projects = {}
 	entities = {}
 
-	def execute(self, columns, code='', id=None, project_id=None):
-		querystr = 'SELECT %s FROM %s' % (','.join(columns), self.entity_type)
-		if id:
-			querystr += ' WHERE id=%i' % id
+	@classmethod
+	def execute(cls, columns, code='', ids=None, project_id=None):
+		querystr = 'SELECT %s FROM %s' % (','.join(columns), cls.entity_type)
+		if ids:
+			if isinstance(id, (long,int)):
+				querystr += ' WHERE id=%i' % ids
+			else:
+				querystr += ' WHERE id IN (%s)' % ', '.join(map(str, ids))
 		else:
 			if project_id and code:
 				querystr += " WHERE project_id=%i and code='%s'" % (project_id, code)
@@ -48,52 +55,74 @@ class EntityCache(object):
 		data = db.execute(querystr)
 		return data
 
-	def _make_nice(self, data, project_id=None):
+	@classmethod
+	def _make_nice(cls, data, project_id=None):
 		now = dt.datetime.now()
 
 		for x in data:
-			x['entity_type'] = self.entity_type
+			x['entity_type'] = cls.entity_type
 			x['fetched'] = now
 			if '_thumbnail' in x:
 				x['thumbnail'] = qshot.core.support.extract_thumbnail(x, inject=True)
 				x.pop('_thumbnail')
 
-			self.entities[x['id']] = x
+			cls.entities[x['id']] = x
 			pid = project_id if project_id else x.get('project_id')
 			if pid:
 				x['project_id'] = pid
 				x['project'] = ProjectCache.get(pid)
 				x['projectname'] = x['code']
 
-				self.projects.setdefault(x['project_id'], [])
-				self.projects[x['project_id']].append(x)
+				cls.projects.setdefault(x['project_id'], [])
+				cls.projects[x['project_id']].append(x)
 		return data
 
-	def get(self, arg='', project_id=None, columns=None, refresh=False):
+	@classmethod
+	def get(cls, arg='', project_id=None, columns=None, refresh=False):
 		if columns:
-			columns = sorted(set(columns+self.columns))
+			columns = sorted(set(columns + cls.columns))
 		else:
-			columns = self.columns
+			columns = cls.columns
 
 		if isinstance(arg, (long, int)):
-			if arg in self.entities and not refresh:
-				return self.entities[arg]
+			if arg in cls.entities and not refresh:
+				return cls.entities[arg]
 			else:
 				columns.append('project_id')
-				data = self.execute(columns, id=arg)
-		elif arg:
-			if not project_id:
-				raise qshot.ArgumentError('Must specify project when passing code')
-			else:
-				if not refresh:
-					data = [x for x in self.projects.get(project_id) if x['code']==arg]
-				if not data:
-					data = self.execute(columns, code=arg, project_id=project_id)
-		elif project_id:
-			if project_id not in self.projects or refresh:
-				data = self.execute(columns, project_id=project_id)
+				data = cls.execute(columns, id=arg)
 
-		data = self._make_nice(data, project_id)
+		elif arg:
+			if isinstance(arg, (list,set,tuple)):
+				# User just passed list of entities. Simply return matching
+				# results, without adding to project specific list of entities
+				if not all([isinstance(x, (int,long)) for x in arg]):
+					raise TypeError('All members of list must be int')
+				if refresh:
+					found, missing = [], arg
+				else:
+					found = [cls.entities[id] for id in arg if id in cls.entities]
+					missing = [id for id in arg if id not in cls.entities]
+
+				missing = cls.execute(columns, ids=missing)
+				cls._make_nice(missing, None)
+
+				missing_dict = dict((x['id'], x) for x in missing)
+				cls.entities.update(missing_dict)
+				return sorted(found + missing, key=lambda x: x['code'])
+
+			else:
+				if not project_id:
+					raise qshot.ArgumentError('Must specify project when passing code')
+				if not refresh:
+					data = [x for x in cls.projects.get(project_id) if x['code']==arg]
+				if not data:
+					data = cls.execute(columns, code=arg, project_id=project_id)
+
+		elif project_id:
+			if project_id not in cls.projects or refresh:
+				data = cls.execute(columns, project_id=project_id)
+
+		data = cls._make_nice(data, project_id)
 
 		if arg:
 			assert len(data)==1
@@ -107,7 +136,7 @@ class EntityCache(object):
 		cls.entities.clear()
 
 class AssetCache(EntityCache):
-	entity_type = 'Sequence'
+	entity_type = 'Asset'
 	columns = ['id', 'code', 'type', 'subtype']
 
 class SequenceCache(EntityCache):
@@ -261,7 +290,7 @@ class ProjectCache(object):
 	def _execute_query(cls, querystr, query_name = ''):
 		return db.execute(querystr,
 			              query_name = query_name,
-			              record_class = CachedEntity,
+			              record_class = CachedProject,
 			              inject = {'entity_type': 'Project'})
 
 	@classmethod
