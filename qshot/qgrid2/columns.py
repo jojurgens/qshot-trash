@@ -212,6 +212,7 @@ class ColumnConfig2(ColumnConfig):
 		if isinstance(projectname, basestring):
 			qshot.RAISE_HELL('not projectname')
 		self.project = self.projectname = projectname # hack
+		self.PROJECTNAME_SERIOUSLY = self.project['code']
 		self.gridConfig = gridConfig
 
 ##		if hasattr(self, '__settings'):

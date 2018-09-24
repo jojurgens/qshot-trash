@@ -231,7 +231,7 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 	"""Perform given changes, using qshot.sql.model."""
 	# Todo: Option to pass actual SqlAlchemy records, in cases where we've
 	# already fetched those in script calling this function
-	# Todo: Maube merge this with set_value()
+	# Todo: Maybe merge this with set_value()
 	kwargs = locals().copy()
 	del(entity_type, changes, events, commit)
 
@@ -419,9 +419,6 @@ def set_column_value(entity_type, ids, column, value, return_type='dict'):
 			api_custcol.fetch(result)
 	else:
 		raise qshot.ArgumentError('Missing return_type')
-
-
-	# Do the CustomColumn thing here maybe
 
 	if isinstance(ids, (int, long)):
 		return result[0]

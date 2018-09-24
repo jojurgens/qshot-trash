@@ -1,7 +1,8 @@
 #!/usr/bin/env python
 #-*- coding:utf-8 -*-
-import csv
+import csv, os
 csv.register_dialect('google', delimiter='\t', quotechar='"')
+HERE = os.path.dirname(__file__)
 
 def unicode_csv_reader(utf8_data, dialect='google', **kwargs):
     """http://stackoverflow.com/questions/904041/reading-a-utf8-csv-file-with-python"""
@@ -25,6 +26,14 @@ SEQUENCES
 
 SHOTS
    q001.0 q001.0_s001.0  length
+
+ignore task columsn
+
+
+        self._ignore = ['Entity type', 'Asset type', 'Entity id',  'Step', 'Status',
+                        'Assignees', 'Assignee ids', 'Bid Days', 'Days Adjust',
+                        'Days Worked', 'Days Remaining']
+
 """
 
 
@@ -106,7 +115,6 @@ class MapColumnsWidget(QtGui.QWidget):
         for rownum, rowdata in enumerate(rows):
             rowdata = rowdata
             for colnum, entry in enumerate(rowdata):
-                print rownum, colnum, entry
                 newitem = QtGui.QTableWidgetItem(entry)
                 self.table.setItem(rownum, colnum, newitem)
             self.table.setRowHeight(rownum, 25)
@@ -193,24 +201,28 @@ class MapColumnsWidget(QtGui.QWidget):
 
 
 class SelectMappingCombo(QtGui.QComboBox):
-    def __init__(self, parent, entity_type, projectname='', lazy=False):
+    def __init__(self, parent, entity_type, projectname='sabeltann', lazy=False):
         super(SelectMappingCombo, self).__init__(parent)
+        self.DICT = self.__dict__
         self._entity_type = entity_type
         self._projectname = projectname
         if not lazy:
             self.refresh(projectname)
 
     def getColumns(self, projectname=''):
-        import qshot.entities.shot.page.shot_columns as colconfig
+        import qshot.entities.task.page.task_columns as colconfig
         from qshot.sql.schema import SCHEMA
 
-        self._db_colummns = dict((x['name'],x) for x in SCHEMA['Shot'].values()
+        self._db_colummns = dict((x['name'],x) for x in SCHEMA['Task'].values()
                            if not x['type']=='RelationshipProperty')
 
-        self._gui_columns = colconfig.ColumnConfig(projectname=projectname)
+        from qshot import api
+        project = api.resolve_one('Project', projectname)
+        self._gui_columns = colconfig.ColumnConfig(projectname=project)
         self._ignore = ('_thumbnail sequence_id project_id seqname scenename '
                         ' created_by_str created_at'
-                        ' updated_by_str updated_at').split(' ')
+                        ' updated_by_str updated_at'
+                         ).split(' ')
 
         self._columns = []
         for guicol in self._gui_columns.columns:
@@ -267,139 +279,6 @@ garden	set	mia	ip	with flowers'n shit
 street	set			outside house
 
 """
-
-    CSV = """
-Name	Days
-q001.0_s001.0	6
-q001.0_s002.0	5
-q001.0_s002.0	5
-q002.0_s001.0	5
-q004.0_s056.0	6
-q005.0_s074.0	5
-q005.0_s076.0	5
-q005.0_s077.0	5
-q005.0_s078.0	5
-q006.0_s105.0	5
-q007.0_s137.0	6
-q008.0_s155.0	5
-q008.0_s159.0	5
-q008.0_s162.0	5
-q008.0_s164.0	5
-q008.0_s165.0	5
-q009.0_s194.0	5
-q009.0_s196.0	5
-q010.0_s205.0	5
-q010.0_s268.0	5
-q010.0_s269.0	5
-q012.0_s312.0	5
-q012.0_s313.0	5
-q012.0_s315.0	6
-q014.0_s331.0	5
-q014.0_s332.0	5
-q014.0_s333.0	6
-q015.0_s354.0	5
-q015.0_s355.0	5
-q016.0_s380.0	4
-q016.0_s383.0	4
-q016.0_s394.0	5
-q016.0_s395.0	5
-q016.0_s396.0	5
-q017.0_s413.0	5
-q017.0_s413.0	5
-q018.0_s420.0	5
-q018.0_s421.0	5
-q018.0_s422.0	5
-q018.0_s423.0	5
-q018.0_s426.0	5
-q018.0_s428.0	5
-q018.0_s430.0	5
-q018.0_s431.0	5
-q018.0_s432.0	5
-q018.0_s434.0	5
-q018.0_s436.0	5
-q018.0_s437.0	5
-q018.0_s438.0	5
-q018.0_s440.0	5
-q018.0_s443.0	5
-q018.0_s444.0	4
-q018.0_s445.0	5
-q018.0_s446.0	4
-q018.0_s448.0	4
-q018.0_s449.0	5
-q018.0_s451.0	5
-q018.0_s453.0	5
-q018.0_s455.0	5
-q018.0_s457.0	4
-q020.0_s511.0	5
-q020.0_s513.0	5
-q020.0_s517.0	5
-q020.0_s523.0	5
-q021.0_s544.0	6
-q021.0_s546.0	6
-q021.0_s548.0	6
-q021.0_s549.0	5
-q021.0_s550.0	5
-q021.0_s552.0	5
-q021.0_s554.0	5
-q021.0_s555.0	5
-q021.0_s556.0	5
-q021.0_s557.0	5
-q021.0_s559.0	6
-q021.0_s563.0	6
-q021.0_s565.0	5
-q021.0_s568.0	6
-q021.0_s570.0	5
-q021.0_s572.0	5
-q021.0_s573.0	5
-q021.0_s574.0	5
-q022.0_s577.0	6
-q022.0_s582.0	5
-q022.0_s584.0	5
-q022.0_s586.0	5
-q022.0_s611.0	4
-q022.0_s612.0	5
-q022.0_s614.0	5
-q023.0_s615.0	5
-q023.0_s617.0	5
-q023.0_s619.0	5
-q023.0_s621.0	5
-q023.0_s622.0	5
-q023.0_s624.0	5
-q023.0_s625.0	5
-q023.0_s626.0	5
-q024.0_s638.0	5
-q024.0_s640.0	5
-q024.0_s642.0	5
-q025.0_s653.0	5
-q025.0_s655.0	5
-q027.0_s691.0	5
-q027.0_s693.0	5
-q027.0_s694.0	5
-q027.0_s695.0	5
-q027.0_s702.0	5
-q027.0_s704.0	5
-q027.0_s706.0	5
-q027.0_s709.0	5
-q028.0_s711.0	5
-q028.0_s713.0	5
-q028.0_s716.0	5
-q028.0_s734.0	5
-q030.0_s756.0	5
-q030.0_s758.0	5
-q033.0_s872.0	5
-q033.0_s892.0	5
-q033.0_s895.0	5
-q033.0_s911.0	5
-q035.0_s959.0	5
-q037.0_s986.0	5
-q037.0_s987.0	5
-q037.0_s988.0	5
-q037.0_s989.0	5
-q037.0_s990.0	5
-q037.0_s991.0	5
-q039.0_s1010.0	5
-q039.0_s1012.0	5
-q039.0_s1028.0	6"""
     with open('xxx.csv', 'w') as f:
         f.write(CSV)
     import sys

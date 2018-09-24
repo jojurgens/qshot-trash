@@ -95,7 +95,7 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 
 	if entity_type == 'Take' and column=='status':
 		self._log.debug('%s - Return _onTakeStatusChanged()' % self._logName)
-		return _onTakeStatusChanged(entities, self, value)
+		return _onTakeStatusChanged(self, rows, value)
 
 	ARGS = dict(entity_type = entity_type,
 	            ids = ids,
@@ -131,7 +131,7 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 	self.appGrid.window.setCursor(Qt.ArrowCursor)
 
 
-def _onTakeStatusChanged(rows, self, value):
+def _onTakeStatusChanged(self, rows, value):
 	import qshot.programs.dragon.commands as take_commands
 	changed = False
 	for row in rows:

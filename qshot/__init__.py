@@ -520,6 +520,10 @@ class _Constants:
 	class qload:
 		pf_step = 'step'
 	properties = 'customcolumns'
+
+	# IDE navigation helpers
+	CLOTH_PROPT_HACK = 'cloth_sim'
+
 C = constants = _Constants()
 
 NOCOMMIT = False

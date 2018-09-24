@@ -295,10 +295,11 @@ class GridInject(object):
 		# Called by GridLoader.injectAssets_callback
 		#           PageGrid.onDataChanged
 		#           save_refactor.GRID_onDataChanged
-		if caller not in ('GridLoader.injectAssets_callback',
-		                  'PageGrid.onDataChanged',
-		                  'save_refactor.GRID_onDataChanged'):
+		#           save_refactor._disgustingCustomColumnHack
+		if caller not in ('GridLoader.injectAssets_callback', 'PageGrid.onDataChanged',
+		                  'save_refactor.GRID_onDataChanged', 'save_refactor._disgustingCustomColumnHack'):
 			qshot.RAISE_HELL('updateRows')
+
 		for ent in updatedEntities:
 			for k, v in ent.items():
 				if k in ('tasks', 'assets'):
