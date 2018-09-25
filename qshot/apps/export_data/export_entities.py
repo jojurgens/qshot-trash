@@ -10,43 +10,7 @@ ASSERTS = 'qshot-dev' in __file__
 DEFAULT_SAVEDIR = r'c:\qvisten_pipeline\qshot_dump'
 DEFAULT_FILENAME = '%s_%s'
 
-"""
-
-Id
-Code	Gui
-Label	Link
-Type	Data
-Type
-Category	Default
-Value	Default
-Visible
-Description	Project
-Name
-"367"	"kutoppen/Shot/action"	"Action"	"Shot"	"bool"	""	""	"0"	""	""
-"369"	"kutoppen/Shot/cam_move"	"Cam Move"	"Shot"	"bool"	""	""	"0"	""	""
-"368"	"kutoppen/Shot/char_count"	"Char Count"	"Shot"	"int"	""	""	"0"	""	""
-"359"	"kutoppen/Shot/framing"	"Framing"	"Shot"	"str"	""	""	"0"	""	""
-"360"	"kutoppen/Shot/framing_cu"	"Fr CU"	"Shot"	"bool"	""	""	"0"	""	""
-"361"	"kutoppen/Shot/framing_mid"	"Fr mid"	"Shot"	"bool"	""	""	"0"	""	""
-"365"	"kutoppen/Shot/framing_wide"	"Fr Wide"	"Shot"	"bool"	""	""	"0"	""	""
-"370"	"kutoppen/Shot/has_dialogue"	"Dialogue"	"Shot"	"bool"	""	""	"0"	""	""
-"""
-
-class QshotDumpTasks(object):
-	##_columns = [
-	##    # qshot              Pretty             Ms Project
-	##    ('code',             'Name',           ''),
-	##    ('id',               'Id',        ''),
-	##    ('seqname',          'Sequence',       ''),
-	##    ('action',           'Action',     ''),
-	##    ('cam_move',         'Cam Move',      ''),
-	##    ('char_count',       'Char Count',         ''),
-	##    ('framing',          'Framing',           ''),
-	##    ('framing_cu',       'Fr CU',         ''),
-	##    ('framing_mid',      'Fr mid',         ''),
-	##    ('framing_wide',     'Fr Wide',      ''),
-	##    ('has_dialogue',     'Dialogue',   '')]
-
+class Exporter(object):
 	_columns = [
 	    {'code': 'code',             'name': 'Name',       'datatype': 'str'},
 	    {'code': 'id',               'name': 'Id',         'datatype': 'int', 'hidden': True},
@@ -58,7 +22,9 @@ class QshotDumpTasks(object):
 	    {'code': 'framing_cu',       'name': 'Fr CU',      'datatype': 'bool'},
 	    {'code': 'framing_mid',      'name': 'Fr mid',     'datatype': 'bool'},
 	    {'code': 'framing_wide',     'name': 'Fr Wide',    'datatype': 'bool'},
-	    {'code': 'has_dialogue',     'name': 'Dialogue',   'datatype': 'bool'}]
+	    {'code': 'has_dialogue',     'name': 'Dialogue',   'datatype': 'bool'},
+	    {'code': 'cut_duration',     'name': 'Length',     'datatype': 'int'},
+	    {'code': 'location',         'name': 'Set',     'datatype': 'str'}]
 
 
 	def __init__(self, entity_type, projectname, limit=None, entity_ids=None, ):
@@ -179,7 +145,6 @@ class Writer(object):
 						row[code] = '' if self.options['hide_zero'] else 0
 		return cleaned
 
-
 	def print_(self):
 		data = self.data or self._build()
 		print data
@@ -231,6 +196,7 @@ class TableWriter(Writer):
 		self.data = t
 		return self.data
 
+
 class CsvWriter(Writer):
 	ext = 'csv'
 	separator = ';'
@@ -256,6 +222,8 @@ class CsvWriter(Writer):
 		lines = [map(unicode, row) for row in self.raw_data]
 		self.data = '\n'.join([separator.join(line) for line in lines])
 		return self.data
+
+
 
 class ExcelWriter(Writer):
 	ext = 'xlsx'
@@ -335,7 +303,7 @@ class ExcelWriter(Writer):
 
 
 if __name__=="__main__":
-	dump = QshotDumpTasks('Shot', 'kutoppen', limit=11110)
+	dump = Exporter('Shot', 'kutoppen', limit=11110)
 	table = dump.table()
 	table.print_()
 	##fp_table = table.save()
