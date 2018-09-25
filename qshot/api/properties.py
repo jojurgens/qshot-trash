@@ -283,8 +283,11 @@ def _convert_datatype(propt, in_place=True):
 		value = propt['value']=='True'
 	elif schema['datatype']=='assetlist':
 		if propt['value']:
-			value = propt['value'].replace(', ', ',')
-			value = map(int, value.split(','))
+			try:
+				value = propt['value'].replace(', ', ',')
+				value = map(int, value.split(','))
+			except:
+				value = []
 		else:
 			value = []
 	elif schema['datatype'] in ('date','datetime'):

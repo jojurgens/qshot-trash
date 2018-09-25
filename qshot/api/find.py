@@ -104,7 +104,7 @@ def find(entity_type,
 	# ....................................................
 
 	if 'precommit' in kwargs:
-		raise DeprecationWarning('precommit')
+		raise DeprecationWarning('precommit') # WHAT THE FUCK YOU COCKSUCKER JURGENS
 	if not REFACTOR['expressions_as_args']:
 		# f18: Deprecated passing SqlA expressions as positional args. Too much magic
 		for v in locals().values():

@@ -419,7 +419,7 @@ class EntityPage(object):
 
 	def _afterBuild(self):
 		# this belongs on gui class, but keep one here to make subclassing easier
-		pass
+		self.widget
 
 	def _init_slots_after_build(self):
 		self._log.debug('')

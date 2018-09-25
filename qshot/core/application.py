@@ -1143,6 +1143,8 @@ class Cache(object):
 					api_cache.Tags.insert(**insert_values)
 			return self.registry.things['tags']
 
+	def ensure_we_have_the_cache_hohey(self, project):
+		self
 
 	def get(self, what):
 		return self.tags
