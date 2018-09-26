@@ -8,7 +8,8 @@ LOG = register_logger(_LOGNAME)
 
 
 """
-Args is aved to a pickled file. How silly.
+    Args are saved to a pickled file. How silly.
+
 	ARGS = {
 	    'project': _project,
 	    'seqs': None,

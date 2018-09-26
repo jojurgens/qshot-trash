@@ -66,6 +66,7 @@ def go_baby(projects, steps=None, shotnames=None,
 				# dont use resolve; it fires separate queries for each entry
 				LOG.debug('Do step %s' % step)
 				print('\n'+('-'*80))
+
 				# Don't use resolve - it fires separate queries for each entry
 				shotquery = m.Shot.query(joinedload=['versions','sequence'])\
 			        .filter(m.Shot.projectname==projectname)
@@ -74,8 +75,8 @@ def go_baby(projects, steps=None, shotnames=None,
 				shots = shotquery.all()
 
 				for shot in shots:
-					LOG.info("Search %s for %s versions in %s"
-					         % (projectname, step, ', '.join(shotnames)))
+					LOG.important("Search %s for %s versions in %s"
+					              % (projectname, step, ', '.join(shotnames)))
 
 					found_versions.extend(
 				        scan.scan_shot(None, shot, step, metadata=metadata))

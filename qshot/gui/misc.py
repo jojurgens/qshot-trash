@@ -563,6 +563,7 @@ class DebugMenu(QtGui.QMenu):
 		dlg = scheme.EditScheme(window)
 		dlg.show()
 
+
 def report_bug(self, window):
 	LOG.debug('')
 	import database_config
@@ -816,7 +817,7 @@ class Message(QtGui.QDialog):
 		print self.width(), self.height()
 
 
-def SHOW_HISTORY_FUCK_YEAH(parent, entity_type, entity_id, standalone=False, column=''):
+def showHistoryWindow(parent, entity_type, entity_id, standalone=False, column=''):
 	LOG.debug(entity_type)
 	if standalone:
 		app = QtGui.QApplication([])
@@ -944,84 +945,22 @@ class FontSizeMenu(QtGui.QMenu):
 		super(FontSizeMenu, self).__init__(parent)
 		self.setTearOffEnabled(True)
 		self.setTitle('Font Size')
-		qth.makeAction(self, 'Increase (Control +)', lambda *x: self.signal_setFontSize.emit('+'))
-		qth.makeAction(self, 'Decrease (Control -)', lambda *x: self.signal_setFontSize.emit('-'))
+		qth.makeAction(self, 'Increase (Control +)', lambda *x: self.emitSignal('+'))
+		qth.makeAction(self, 'Decrease (Control -)', lambda *x: self.emitSignal('-'))
 		self.addSeparator()
-		qth.makeAction(self,  '9', lambda *x: self.signal_setFontSize.emit( '9'))
-		qth.makeAction(self, '10', lambda *x: self.signal_setFontSize.emit('10'))
-		qth.makeAction(self, '11', lambda *x: self.signal_setFontSize.emit('11'))
-		qth.makeAction(self, '12', lambda *x: self.signal_setFontSize.emit('12'))
-		qth.makeAction(self, '13', lambda *x: self.signal_setFontSize.emit('12'))
-		qth.makeAction(self, '14', lambda *x: self.signal_setFontSize.emit('14'))
-		qth.makeAction(self, '16', lambda *x: self.signal_setFontSize.emit('16'))
+		qth.makeAction(self,  '9', lambda *x: self.emitSignal( '9'))
+		qth.makeAction(self, '10', lambda *x: self.emitSignal('10'))
+		qth.makeAction(self, '11', lambda *x: self.emitSignal('11'))
+		qth.makeAction(self, '12', lambda *x: self.emitSignal('12'))
+		qth.makeAction(self, '13', lambda *x: self.emitSignal('12'))
+		qth.makeAction(self, '14', lambda *x: self.emitSignal('14'))
+		qth.makeAction(self, '16', lambda *x: self.emitSignal('16'))
 		self.addSeparator()
-		qth.makeAction(self, 'Restore',              lambda *x: self.signal_setFontSize.emit('-1'))
+		qth.makeAction(self, 'Restore', lambda *x: self.emitSignal('-1'))
 
-"""
-##class __HistoryMenu(QtGui.QMenu):
-####	def __init__(self, parent):
-####		super(HistoryMenu, self).__init__(parent)
-####		#self.DADDY = daddy
-##
-##	def showMenu(self, pos):
-##		misc.historyMenu__showMenu(self,pos)
-##
-##class BookmarkMenu(QtGui.QMenu):
-##	set_bookmarked_page = QtCore.pyqtSignal(str, str)
-##
-##	def __init__(self, parent, parent_window):
-##		super(BookmarkMenu, self).__init__(parent)
-##		self._inited = False
-##		self._parent_window = parent_window
-##
-##	def showEvent(self, x):
-##		misc._BookmarkMenu__showEvent(self)
-##		super(BookmarkMenu, self).showEvent(x)
-##
-##	def	setPage(self, project, page):
-##		self._parent_window.set_page2(project, page)
-##
-##	def addBookmark(self, *x):
-##		reload(misc)
-##		misc._BookmarkMenu__addBookmark(self)
-##
-##	def editBookmarks(self, *x):
-##		reload(misc)
-##		misc._BookmarkMenu__editBookmarks(self)
-##def _BookmarkMenu__showEvent(self):
-##
-##	if not self._inited:
-##		from qshot.qt.qthelpers import makeAction
-##		bookmarks = [
-##			({'code': 'knutsen', 'name': 'Knutsen', 'id': 408}, 'Shot'),
-##			({'code': 'knutsen', 'name': 'Knutsen', 'id': 408}, 'Asset'),
-##			({'code': 'solan2', 'name': 'Solan og Ludvig 2', 'id': 409}, 'Shot')]
-##
-##		for project, page in bookmarks:
-##			makeAction(self, '%s - %s' % (project['name'], page),
-##			           lambda x, pr=project, pg=page: self.setPage(pr,pg))
-##		self.addSeparator()
-##		makeAction(self, 'Add bookmark')
-##		makeAction(self, 'Edit bokkmarks...')
-##		self._inited = True
-##
-##
-##def _BookmarkMenu__addBookmark(self):
-##	self
-##def _BookmarkMenu__editBookmarks(self):
-##	self
-"""
-
-
-# things that don;t work with pyobfuscate
-
-def _STEUP_SHACKALACKA(self, typ):
-	button = getattr(self.gui, 'pageLink_'+typ, None)
-	if button:
-		pikk = typ
-		callback = lambda x, t=pikk: self.pages.set_page(self.project, t)
-		button.clicked[bool].connect(callback)
+	def emitSignal(self, size):
 		LOG.debug(size)
+		self.signal_setFontSize.emit(size)
 
 def runPageTest(window):
 	LOG.debug('')

@@ -215,7 +215,7 @@ CONFIG = _(
         ),
 
         # PROJECT SPECIFIC TASKS
-        All = _(
+        All = _( # this isnt used, is it?
             steps = _(
                 Asset = ('design','model','rig'))
         ),
