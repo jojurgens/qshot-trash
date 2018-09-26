@@ -6,3 +6,6 @@ playback_by_date__exclude_steps = ('vfx', 'assetsim')
 
 playback_by_date__order_by = 'newest'
 """Column to sort by when displaying versions by date in shotlist"""
+
+shotlist_load___dont_defer_thumbnails = ('kongsberg_uae','elias')
+"""Show the thumbnails embedded in Shot record, not the thumbnail for whichever version is loaded subsequently"""

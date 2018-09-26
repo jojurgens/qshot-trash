@@ -717,7 +717,11 @@ def find_shots(conditions = None,
 		    'tasks': 'deferred_load',
 		    #'thumbnail': 'deferred'
 		})
-		if data['projectname'] not in ('kongsberg_uae','elias'):# dbconfig
+		if data['projectname'] in dbconfig.shotlist_load___dont_defer_thumbnails:
+			# Show the thumbnails embedded in Shot record, not the thumbnail for
+			# whichever version is loaded subsequently
+			pass
+		else:
 			data['thumbnail'] = 'deferred'
 			try:
 				if sequences:
