@@ -799,10 +799,6 @@ def save_versions(projectdir,
 
 @_timing
 def set_master(versions, step, take=None, commit=False):
-	if step in ('color2d','assetsim'):
-		# Versions thats should never be master
-		return
-
 	if step=='water': # project specific hack - elias
 		layers_high = sorted([v for v in versions if v.layer=='preview_high'])
 		layers_low  = sorted([v for v in versions if v.layer=='preview_low'])
