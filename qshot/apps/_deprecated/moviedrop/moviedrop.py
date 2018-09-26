@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-
+import qshot.core
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.apps.moviedrop.gui import ExportMovieWindow
 import qshot.qt.darkscheme as darkscheme
@@ -8,15 +8,19 @@ from qshot import Path
 import qshot.lib.qpath.scandir
 from qshot import loggers
 
+class MovieDropApp(qshot.core.Application):
+	id_2018 = ['fuck','you']
+
+
 class MovieDrop(QtCore.QObject):
 	snabel = QtCore.Signal(str)
 	__debug = loggers.register_logger('mov.moviedrop.MovieDrop').debug
 
 	def __init__(self, parent):
-		assert parent is not None
 		super(MovieDrop, self).__init__(parent)
+		self.app = MovieDropApp()
 		self.__debug('')
-		self.gui = ExportMovieWindow(parent)
+		self.gui = ExportMovieWindow(parent, app=self.app)
 		self.__debug('FINISHED GUI')
 		self.gui.DADDY_HACK = self
 
@@ -282,11 +286,10 @@ def get_movie_info(movie):
 
 if __name__=='__main__':
 	qapp = QtGui.QApplication([])
-	gui = MovieDrop()
+	gui = MovieDrop(None)
 	def prant(x):
 		print 'SNABEL', x
 	gui.snabel.connect(prant)
-	darkscheme.applyScheme(gui)
 	gui.show()
 	gui.scan([u'O:/AK 381 gb/AK Herman Final 183g/G/HH_Production/footage/q015.0/comp/q015.0_s007_elephant_image_sequence/q015.0_s007_elephant.25106.jpg',
 	         r'C:\QVISTEN\solan2\footage\q002.0\shots\q002.0_s001.0'])
