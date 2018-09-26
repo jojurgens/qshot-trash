@@ -256,7 +256,7 @@ class ViewContextMenu(QtGui.QMenu):
 			                qicons.icons.publish)
 		self.addSeparator()
 		self.makeAction('Show History',
-		                self.SHOW_HISTORY_FUCK_YEAH,
+		                self.showHistoryWindow,
 		                actionName='show_row_history')
 
 		columnName = self.first.kolumnConfig.nicename
@@ -350,10 +350,10 @@ class ViewContextMenu(QtGui.QMenu):
 	def purge(self, *x):
 		self._delete_or_purge('purge')
 
-	def SHOW_HISTORY_FUCK_YEAH(self):
+	def showHistoryWindow(self):
 		self.__debug('')
 		import qshot.gui.misc as misc
-		misc.SHOW_HISTORY_FUCK_YEAH(
+		misc.showHistoryWindow(
 		    self.parent().topLevelWidget(),
 		    self.first.sourcedata['entity_type'],
 		    self.first.sourcedata['id'])
@@ -361,7 +361,7 @@ class ViewContextMenu(QtGui.QMenu):
 	def SHOW_HISTORY_FUCK_YEAH_column(self):
 		self.__debug('')
 		import qshot.gui.misc as misc
-		misc.SHOW_HISTORY_FUCK_YEAH(
+		misc.showHistoryWindow(
 		    self.parent().topLevelWidget(),
 		    self.first.sourcedata,
 		    column =  self.first.kolumnConfig.code)

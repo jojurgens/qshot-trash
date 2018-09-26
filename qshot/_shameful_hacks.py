@@ -6,19 +6,16 @@ from qshot import Path
 import qshot.lib.helpers as h
 import qshot.config as CONFIG
 import qshot.loggers as _loggers
-import qshot.loggers as _loggers
-
-import qshot.loggers as _loggers
-LOG = _loggers.register_logger('shame')
+LOG = _loggers.register_logger('qshot.shame')
 
 def thumbnail_path_2015(entity_type, projectname, id,
                         source='', filename='', annotated=False):
-	LOG.debug('')
-	import qshot.sql.model as m # lazy import
-	storage = qshot.storage(projectname)
-
+	LOG.nag('')
+	import qshot.sql.model as m
 	assert entity_type in m.TABLES.keys()
 	assert isinstance(id, (int,long))
+
+	storage = qshot.storage(projectname)
 	thumbdir = storage / 'thumbnails/{entity_type}/{id}/'.format(**locals())
 
 	if entity_type in ('Note', 'Assetfile'):

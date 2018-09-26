@@ -5,6 +5,7 @@ import qshot
 import qshot.qgrid2.columns as qgrid_columns
 from qshot.qt.color import Color2
 import qshot.config as CONFIG
+from qshot.config import dbconfig as dconf
 import qshot.config_tasks as config_tasks
 import qshot.entities.version.page.version_cell as version_columns
 import qshot.entities.task.page.task_summary as task_summary
@@ -30,13 +31,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		projectname, gridConfig = self.PROJECTNAME_SERIOUSLY, self.gridConfig
 		SM = 'solan' in projectname or 'hakkebakke' in projectname
 
-		options = {
-		    'show_title': not SM and projectname not in ('kongsberg_uae','odd',
-		                                                 'dbconfig','knerten4'),
-		    'show_set': not SM and projectname not in ('elias','dbconfig'),
-		    'show_description': projectname not in ('bug_buck_bunny','sintel',
-		                                            'knerten_02','dmt','elias','dbconfig')
-		}
 		_audit_column = {'hidden': True,
 		                 'textColor': Color2('grey'),
 		                 'columnGroup': 'Auditing'}
@@ -59,7 +53,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    ('code',            'Name',     'str',      True,  	{'wordwrap': False,
 		                                                        'cellDelegateClass': entity_columns.ShotNameDelegate,
 		                                                         'multiEdit': False}),
-		    ('title',          '',         'str',      True,    {'hidden': options['show_title'],
+		    ('title',          '',         'str',      True,    {'hidden': dconf.grid_shot__show_title.getbool(projectname),
 		                                                         'wordwrap': WORDWRAP,
 		                                                         'multiEdit': True,
 		                                                         'columnGroup': 'Main'}),
@@ -71,12 +65,12 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                        editable=False),
 		    tagEditor.AssetColumn(),
 
-			('set',         'Set',          'str',  False,      {'hidden': not SM  and projectname not in ('elias','dbconfig'),
+			('set',         'Set',          'str',  False,      {'private': not dconf.grid_shot__show_set.getbool(projectname),
 		                                                         'textColor': Color2(look.colors.asset.set2) if SM else None}),
 			('location',    'Location',     'str',  True,       {'hidden': not SM,
 		                                                         'private': SM,
 		                                                         'multiEdit': True}),
-		    ('cut_duration','Frames',       'int',  True,       {'align': 'right',
+		    ('cut_duration',  'Frames',    'int',      True,    {'align': 'right',
 		                                                         'hidden': True,
 		                                                         'columnGroup': 'Editorial'}),
 		    ('seconds',     'Seconds',      'str',  False,      {'hidden': True,
@@ -120,11 +114,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		   ##                                                      'columnGroup': 'Editorial'}),
 		    ('audio_offset',      '',       'int',  True,    {'hidden':True,
 		                                                      'columnGroup': 'Editorial'}),
-		    ('description',     '',          'str', edit,   {'hidden': options['show_description'],
+		    ('description',     '',          'str', edit,   {'hidden': not dconf.grid_shot__show_description.getbool(projectname),
 		                                                     'lineBreaks': True,
 		                                                     'width':50,
 		                                                     'showCellTooltip': True}),
-		    ('time_of_day',      'Time of Day','str',True,  {'hidden': not SM and projectname not in ('elias','dbconfig'),
+		    ('time_of_day',      'Time of Day','str',True,  {'hidden': not dconf.grid_shot__show_time_of_day.getbool(projectname),
 		                                                     'cellDelegateClass': misc_columns.TimeOfDayDelegate,
 		                                                     'wordwrap':  False,
 		                                                     'multiEdit': True}),

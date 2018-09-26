@@ -1,3 +1,50 @@
+"""
+
+			sort_column = dconf.playback_by_date__order_by.getconf(entities[0]['projectname'])
+			exclude_steps = dconf.playback_by_date__exclude_steps.getconf(entities[0]['projectname'])
+			shot_versions = sorted(shot_versions, key=lambda v: v['newest'])
+
+			# Exclude a few steps we don't want to show by default when
+			# showing by date (vfx, assetsim, etc)
+			shot_versions = [v for v in shot_versions_all
+		                     if v['step'] not in exclude_steps]
+			if not shot_versions:
+				# Oh darn, we have nothing to show. Very well, show the
+				# ignored suckers after all then
+				shot_versions = shot_versions_all
+
+
+
+			sort_column = dconf.playback_by_date__order_by.getconf(entities[0]['projectname'])
+			exclude_steps = dconf.playback_by_date__exclude_steps.getconf(entities[0]['projectname'])
+				shot_versions = sorted(shot_versions, key=lambda v: v['newest'])
+
+				# Exclude a few steps we don't want to show by default when
+				# showing by date (vfx, assetsim, etc)
+				shot_versions = [v for v in shot_versions_all
+				                 if v['step'] not in exclude_steps]
+				if not shot_versions:
+					# Oh darn, we have nothing to show. Very well, show the
+					# ignored suckers after all then
+					shot_versions = shot_versions_all
+
+
+		if data['projectname'] not in ('kongsberg_uae','elias'):# dbconfig
+			# Show the thumbnails embedded in Shot record, not the thumbnail for
+			# whichever version is loaded subsequently
+			pass
+		else:
+		 .>>
+
+		if dconf.shotlist_load__defer_thumbnails.getbool(data['projectname']):
+			# Show the thumbnails embedded in Shot record, not the thumbnail for
+			# whichever version is loaded subsequently
+			pass
+		else:
+			data['thumbnail'] = 'deferred'
+			try:
+				if sequences:
+"""
 import time
 import datetime as dt
 
@@ -13,6 +60,7 @@ import qshot.loggers as loggers
 PRTIME= loggers.print_timing
 
 NO_VALUE = qshot.NO_VALUE
+import qshot.config.dbconfig as dconf
 if 1:
 	def GET_FUCKSHIT(entity_type, project, filters,
 	                 step = '',
@@ -214,6 +262,7 @@ def _fetch_linked_tasks(link_type,
                         caller = '',
                         prnt = False,
                         _return_locals = False):
+
 	# used by EntityGrid._load_progressively()
 	tm = time.time()
 	if not entity_list:
@@ -401,8 +450,9 @@ def _shot_asset_entry(ass):
 	    'type': ass['Asset.type']}
 
 def shot_fetch_assets(shots, callback):
+	track_by_seq = dconf.track_shot_asset_by_seq.getbool(shots[0]['projectname'])
 	tm = time.time()
-	if shots[0]['projectname'] in ('elias','kutoppen','knutsen'): #dbconfig
+	if track_by_seq:
 		ids = ','.join([str(x['sequence_id']) for x in shots])
 		querystr =  _SEQ_ASSET_QUERY % ids
 	else:
@@ -412,7 +462,7 @@ def shot_fetch_assets(shots, callback):
 	result = db.execute(querystr)#, inject={'entitytype': 'Asset'})
 
 	assets = {}
-	if shots[0]['projectname'] in ('elias','kutoppen','knutsen'): #dbconfig
+	if track_by_seq:
 		assets_by_seq_id = {}
 		for ass in result:
 			assets_by_seq_id.setdefault(ass['Sequence.id'], [])
@@ -440,7 +490,7 @@ def shot_fetch_assets(shots, callback):
 def asset_fetch_shotcount(projectname, assets, callback):
 	ids = ','.join([str(x['id']) for x in assets])
 	tm = time.time()
-	if projectname in ('knutsen','elias'): # dbconfig
+	if projectname in dconf.track_shot_asset_by_seq:
 		query = """
 		SELECT x_Sequence_Asset.Asset_id, COUNT(Sequence.id) AS shot_count,
 		       Sequence.code AS seqname, Sequence.cut_duration

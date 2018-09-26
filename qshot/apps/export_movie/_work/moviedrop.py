@@ -1,3 +1,7 @@
+"""
+This is PROBABLY an unfinished attempt to extract the imseq scanner to none-gui
+app. I'm not sure.
+"""
 # ------------------------------------------------------------------------------
 # set sys.path
 import os,sys,imp

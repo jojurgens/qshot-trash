@@ -289,12 +289,12 @@ class TaskSummaryMenu(_TaskSummaryMenu_base,
 			try:
 				if self.first.sourcedata['entity_type']=='Task':
 					self.makeAction('Show History',
-					                self.SHOW_HISTORY_FUCK_YEAH)
+						            self.showHistoryWindow)
 				else:
 					tasks = [t for t in self.first.sourcedata['tasks']\
 					         if t['step']==self.columnConfig['step']]
 					self.makeAction('Show Task History',
-					                self.SHOW_HISTORY_FUCK_YEAH,
+						            self.showHistoryWindow,
 					                enabled = len(tasks)>0)
 			except:
 				pass
@@ -303,16 +303,16 @@ class TaskSummaryMenu(_TaskSummaryMenu_base,
 			qth.makeAction(self, 'm-9231')
 
 
-	def SHOW_HISTORY_FUCK_YEAH(self):
+	def showHistoryWindow(self):
 		import qshot.gui.misc as misc
 		if self.first.sourcedata['entity_type']=='Task':
-			misc.SHOW_HISTORY_FUCK_YEAH(self.parent(), 'Task', self.first.sourcedata['id'])
+			misc.showHistoryWindow(self.parent(), 'Task', self.first.sourcedata['id'])
 		else:
 			step = self.columnConfig['step']
 			tasks = [t for t in self.first.sourcedata['tasks']\
 			         if t['step']==self.columnConfig['step']]
 			for task in tasks:
-				misc.SHOW_HISTORY_FUCK_YEAH(self.parent(), 'Task', tasks[0]['id'])
+				misc.showHistoryWindow(self.parent(), 'Task', tasks[0]['id'])
 
 
 class TaskStatusMenu(TaskSummaryMenu):

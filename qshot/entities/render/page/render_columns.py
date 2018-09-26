@@ -2,7 +2,7 @@ import time
 import qshot.qgrid2 as qgrid
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
-from qshot.qgrid2.columns import Column
+import qshot.qgrid2.columns as qgrid_columns
 from qshot.loggers import register_logger
 import qshot.programs.dragon.cuts as cuts
 import qshot.entities.prettydate as prdate
@@ -178,7 +178,7 @@ class WeekCell(qgrid.Cell):
 """
 
 IS_DEV = False
-class ColumnConfig(object):
+class ColumnConfig(qgrid_columns.ColumnConfig2):
 	__debug = register_logger(_LOGNAME + '.ColumnConfig').debug
 	def __init__(self, projectname=None, **swallow):
 		self.__debug('')
@@ -280,7 +280,7 @@ class ColumnConfig(object):
 
 				self.columns.append(col)
 			else:
-				if not isinstance(entry, Column):
+				if not isinstance(entry, qgrid_columns.Column):
 					raise TypeError(str(entry))
 				if entry.code in columns_width:
 					entry.width = columns_width[entry.code]
@@ -314,7 +314,7 @@ class ColumnConfig(object):
 ####				}
 ####				if config:
 ####					col.update(config)
-####				self.columns.append(Column(**col))
+####				self.columns.append(qgrid_columns.Column(**col))
 ##
 ##		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
 

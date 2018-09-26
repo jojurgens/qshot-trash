@@ -17,31 +17,30 @@ import qshot.entities.version.scan_folders4 as scan
 import qshot.config as CONFIG
 import qshot.thumbnail_party as thumbnail_party
 
+from qshot.loggers import register_logger, get_logname
+_LOGNAME = get_logname(__file__)
+LOG = register_logger(_LOGNAME)
+
+
+import logging
+ch = logging.StreamHandler(sys.stdout)
+ch.setLevel(logging.INFO)
+#formatter = logging.Formatter('%(levelname)s %(funcName)s/%(lineno)d - %(message)s')
+formatter = logging.Formatter('%(funcName)s: %(message)s')
+ch.setFormatter(formatter)
+logging.getLogger().addHandler(ch)
+
+
 #import qshot.cleanup as cleanup
 TM = time.time()
 DO_SCAN = True
 DO_THUMBNAILS = True
 REFRESH_THUMBNAIL = False
 
-# Qube env vars:
-#   QBJOBID....................... 207228
-#   QBPGRPID...................... 207228
-#   QBSUBID....................... 0
-#   QB_ALLOCATIONS................ host.processors=1
-#   QB_DIR........................ C:\Program Files\pfx\qube\
-#   QB_DOMAIN..................... qube
-#   QB_JOBSLOTS................... 1
-#   QB_SUPERVISOR................. qb.qvisten.no
-##for k in sorted(os.environ.keys()):
-##	print k.ljust(30,'.'),os.environ[k]
-
-def PRINT(text):
-	print text
-	sys.stdout.flush()
-
-def go_baby(projects, steps=None, shotnames=None,
+def main(projects, steps=None, shotnames=None,
             do_scan=DO_SCAN, do_thumbnails=DO_THUMBNAILS,
             metadata = None):
+	LOG.important('projects=%s, steps=%s, shotnames=%s' % (projects, steps, shotnames))
 	if isinstance(projects, basestring):
 		projects = [projects]
 	if isinstance(steps, basestring):
@@ -51,64 +50,30 @@ def go_baby(projects, steps=None, shotnames=None,
 	if do_scan:
 		for projectname in projects:
 			for step in steps:
-				PRINT('\n\n'+('-'*80))
-				# dont use resolve; it fires separate queries for each entry
+				LOG.debug('Do step %s' % step)
+				print('\n'+('-'*80))
+
+				# Don't use resolve - it fires separate queries for each entry
 				shotquery = m.Shot.query(joinedload=['versions','sequence'])\
 			        .filter(m.Shot.projectname==projectname)
 				if shotnames:
 					shotquery = shotquery.filter(m.Shot.code.in_(shotnames))
 				shots = shotquery.all()
 
-				PRINT('Search %s for %s versions in %s' % (projectname, step, ', '.join(shotnames)))
 				for shot in shots:
+					LOG.important("Search %s for %s versions in %s"
+					              % (projectname, step, ', '.join(shotnames)))
+
 					found_versions.extend(
 				        scan.scan_shot(None, shot, step, metadata=metadata))
-
 	if do_thumbnails:
 		if found_versions:
 			thumbnail_party.create_filmstrip(found_versions, refresh=REFRESH_THUMBNAIL)
 
-	PRINT('.'*100)
-	PRINT('FINISHED SCANNING IN %i SECONDS' % (time.time()-tm))
+	print('.'*100)
+	LOG.important('FINISHED SCANNING IN %i SECONDS' % (time.time()-tm))
 
 
-def scan_versions_command(entities, steps=None, projectname='', execute=True, debug=False):
-	if not projectname:
-		if len(set([x['project']['code'] for x in entities])) > 1:
-			raise qshot.ArgumentError('entities belong to more than one project')
-		projectname = entities[0]['project']['code']
-
-	args = {'python': qshot.PYTHON,
-            'root': qshot.ROOT,
-            'projectname': projectname or entities[0]['project']['code'],
-            'steps': ','.join(steps),
-            'shotnames': ','.join([e['code'] for e in entities])}
-
-	if debug:
-		raise DeprecationWarning('esodeodedo')
-	elif execute:
-		raise DeprecationWarning('asdas;d80oasyd')
-	else:
-		commands = []
-
-		if projectname  in ('solan2','solan3','hakkebakke'):
-			if 'denoise' in steps:
-				commands.append([qshot.ROOT+'/sm/footage/scan_plate_footage.py',
-				                 'denoise',
-				                 args['projectname'], args['shotnames'], 'x', 'x'])
-			if 'cleanup' in steps:
-				commands.append([qshot.ROOT+'/sm/footage/scan_plate_footage.py',
-				                 'cleanup',
-				                 args['projectname'], args['shotnames'], 'x', 'x'])
-			if 'comp' in steps:
-				commands.append([qshot.ROOT+'/entities/version/scan_folders_command_4.py',
-			                 args['projectname'], 'comp', args['shotnames']])
-		else:
-			commands.append([qshot.ROOT+'/entities/version/scan_folders_command_4.py',
-			                 args['projectname'], args['steps'], args['shotnames']])
-		return commands
-
-# kutoppen vfx q001.0_s006.0
 if __name__=='__main__':
 	print '"' + '"'.join(sys.argv) + '"'
 	print '-' * 100
@@ -122,6 +87,8 @@ if __name__=='__main__':
 			debug.wing()
 		except:
 			pass
+	##else:
+	##	qshot.attach_rollbar(swallow_stdout=False)
 
 	tm = time.time()
 	metadata = None
@@ -158,4 +125,4 @@ if __name__=='__main__':
 	if metadata and len(shotnames)>1:
 		print 'WARNING: Metadata shouldnt be passsed with multiple shots'
 
-	go_baby(projects, steps, shotnames, metadata=metadata)
+	main(projects, steps, shotnames, metadata=metadata)

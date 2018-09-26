@@ -459,8 +459,8 @@ def filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 	            frame_string = ' '.join(existing_frames),
 	            out_path     = path_filmstrip)
 
-	LOG.debug('.'*100)
-	LOG.debug(montage_cmd.strip())
+	LOG.nag('.'*100)
+	LOG.nag(montage_cmd.strip())
 	tm = time.time()
 	import subprocess
 	process = subprocess.Popen(montage_cmd.strip(),
@@ -477,11 +477,12 @@ def filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 
 	if not Path(path_filmstrip).exists():
 		Path
-	LOG.debug(result)
-	PRINT('Created filmstrip in %s sec: %s' % (round(time.time()-tm, 3), path_filmstrip),
-	      what = 'create_filmstrip')
-	LOG.debug('Filmstrip: %s %s' % (Path(path_filmstrip).exists(), path_filmstrip))
-	LOG.debug('.'*100)
+	LOG.nag(result)
+	msg = ('Created filmstrip in %s sec: Exists: %s, Path: %s'
+			 % (round(time.time()-tm, 3), Path(path_filmstrip).exists(), path_filmstrip))
+	PRINT(msg)
+	LOG.debug(msg)
+	LOG.nag('.'*100)
 	return path_filmstrip
 
 

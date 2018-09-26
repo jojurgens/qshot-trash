@@ -471,7 +471,7 @@ class Base(object):
 		query = cls._query_default_order_by(query)
 		result = query.all()
 
-		msg = ('Found %i %s%s in %s seconds'
+		msg = ('SQL Query: Found %i %s%s in %s seconds'
 		            % (len(result), cls.__tablename__, ('','s')[len(result)>1],
 		               round(time.time()-tm, 4)))
 		cls._log.nag(msg, classname=cls.__name__)
