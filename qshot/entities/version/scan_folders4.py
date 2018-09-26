@@ -39,8 +39,6 @@ import qshot.thumbnail
 from qshot.loggers import register_logger, get_logname
 LOG = register_logger(get_logname(__file__))
 
-PRINT = qshot.PRINT # lambda *x: x
-
 FILETYPES = ('exr', 'dpx', 'jpg', 'jpeg', 'png',
              'tga',  'cr2', 'nef', 'tif', 'tiff') #  todo: move to config
 
@@ -60,8 +58,8 @@ def _timing(func):
 		return result
 	return wrapper
 
-PRINT(__file__    , flush=False)
-PRINT(sys.argv[1:], flush=True)
+print(__file__)
+print(sys.argv[1:])
 
 #@_timing
 def CODE(projectname, step, shotname, path):
@@ -355,10 +353,10 @@ def	find_versions_on_disk(step,
 
 	fileversions = []
 	for i, subdir in enumerate(render_subdirs): # loop through the renderdirs that were discovered by find_versiondirs()
-		PRINT('    scanning %i of %i subdirs: %s' % (i+1, len(render_subdirs), subdir), flush=True)
+		LOG.info('    scanning %i of %i subdirs: %s' % (i+1, len(render_subdirs), subdir))
 
 		if not subdir.exists():
-			PRINT('Missing folder: %s' % subdir, flush=True)
+			LOG.info('Missing folder: %s' % subdir, flush=True)
 			continue
 
 		tm = time.time()
@@ -366,7 +364,7 @@ def	find_versions_on_disk(step,
 
 		if not files:
 			# Add to list of empty folders. This isnt't returned - handle it however you like
-			PRINT('empty: '+subdir, flush=True)
+			LOG.info('empty: '+subdir, flush=True)
 			EMPTY_DIRS.append(subdir)
 			continue
 
@@ -389,7 +387,7 @@ def	find_versions_on_disk(step,
 			           % (len(files),
 			              fileversion._fullres and len(fileversion._fullres[0].files) or 0,
 			              fileversion._proxy   and len(fileversion._proxy[0].files)   or 0))
-			PRINT(message)
+			LOG.info(message)
 
 ##		check_errors = [v for v in fileversions \
 ##	                    if not any([x in v.code.lower() for x in ('error','x00','test','trash')])]
@@ -606,7 +604,7 @@ def save_versions(projectdir,
 	args = locals().copy()
 
 
-##	PRINT(u'save_versions(**'+unicode(locals())+')',
+##	LOG.info(u'save_versions(**'+unicode(locals())+')',
 ##          error_text='save_versions(**UNICODE ERROR)',
 ##          flush=True)
 
@@ -619,7 +617,7 @@ def save_versions(projectdir,
 		db_version_dict = {}
 		for v in db_versions:
 			if not v.path_base:
-				PRINT('VERSION ERROR %s' % v, flush=True)
+				LOG.info('VERSION ERROR %s' % v, flush=True)
 			else:
 				db_version_dict[v.path_base.lower()] = v
 		#dict((v.path_base.lower(), v) for v in db_versions)
@@ -661,7 +659,7 @@ def save_versions(projectdir,
 			db_versions_new.append(db_version)
 			NEW_FUCKSHITTERS.append(db_version)
 
-			print ("CREATE VERSION: code='{code}', layer='{layer}', step='{step}',"
+			LOG.info ("CREATE VERSION: code='{code}', layer='{layer}', step='{step}',"
 			       " project='{project.code}', shot='{shot.code}', take={take}").format(**db_version_args)
 			del(db_version_args)
 
@@ -767,8 +765,8 @@ def save_versions(projectdir,
 		if UPDATES and db_version.id:
 			keys_values = ['%s=%s' % (key,value) for (key,value) in sorted(UPDATES)]
 			if not db_version.__NEW__:
-				PRINT('UPDATED %s' % db_version, flush=False)
-			PRINT('    %s' % ', '.join(keys_values), flush=True)
+				LOG.info('UPDATED %s' % db_version, flush=False)
+			LOG.info('    %s' % ', '.join(keys_values))
 
 	versions = db_versions_new + db_versions_updated
 	if not versions:
@@ -780,7 +778,7 @@ def save_versions(projectdir,
 	if db_versions_new:
 		SAVED_NEW.extend(db_versions_new)
 
-##		PRINT('\n'.join(['[SCAN_VERSIONS] Created %s' % v for v in db_versions_new]), flush=True)
+##		LOG.info('\n'.join(['[SCAN_VERSIONS] Created %s' % v for v in db_versions_new]))
 
 	return db_versions_new, db_versions_updated
 
@@ -819,26 +817,26 @@ def set_master(versions, step, take=None, commit=False):
 
 		if any([v.master is True for v in extra_layers]):
 			for v in extra_layers:
-				PRINT('set_master: Version is master, but is not master layer: %s' % v, flush=True)
+				LOG.info('set_master: Version is master, but is not master layer: %s' % v, flush=True)
 				v.master = False
 
 ##		real_versions = [v for v in main_versions
 ##		                 if v.status not in exclude]
 ##		if real_versions and not real_versions[0].master:
-##			print 'Last not master',v
+##			LOG.info 'Last not master',v
 ##			v
 ##		del(real_versions)
 
 		if all([v.status in ('purge','purged','omt','missing') for v in main_versions])\
 		   and not any([v.master for v in main_versions]):
 			if main_versions:
-				PRINT('set_master: All master layer versions are purge/omit; use last one: %s' % v, flush=True)
+				LOG.info('set_master: All master layer versions are purge/omit; use last one: %s' % v, flush=True)
 				# silly man, maybe there ISNT any main folder - knutsen q087.0_s029.0
 				main_versions[0].master = True
 				if commit:
 					Version.commit()
 			else:
-				PRINT('set_master: Found no master versions on shot %s' % versions[0].shot_id, flush=True)
+				LOG.info('set_master: Found no master versions on shot %s' % versions[0].shot_id, flush=True)
 
 			return
 
@@ -846,17 +844,17 @@ def set_master(versions, step, take=None, commit=False):
 			if v.layer == 'main':
 				if v.status in ('purge','purged','omt','missing'):
 					if v.master:
-						PRINT('set_master: Unset master on version with status %s: %s)' % (v.status,v), flush=True)
+						LOG.info('set_master: Unset master on version with status %s: %s)' % (v.status,v))
 				else:
 					if found_master:
 						if v.master is True:
-							PRINT('set_master: Unset old master on %s; new master is %s' % (v, current_master), flush=True)
+							LOG.info('set_master: Unset old master on %s; new master is %s' % (v, current_master))
 							v.master = False
 					else:
 						# first decent version
 						# todo: check length
 						if v.master in (False, None):
-							PRINT('set_master: Set MASTER: %s' % v, flush=True)
+							LOG.info('set_master: Set MASTER: %s' % v, flush=True)
 							v.master = True
 						found_master = True
 						current_master = v
@@ -867,7 +865,7 @@ def set_master(versions, step, take=None, commit=False):
 			try:
 				versions[0].master = take.main
 			except:
-				PRINT('Failed to set version.master to Take.main (%s)' % take.main, flush=True)
+				LOG.info('Failed to set version.master to Take.main (%s)' % take.main, flush=True)
 			#if 'anim1' in versions[0].code or step=='comp':
 			#	versions[0].master = True
 		elif v.step=='sim':
@@ -945,11 +943,11 @@ def scan_shot(project,
 			printdata[k] = printdata[k]['code'] \
 				if (printdata[k] and not isinstance(printdata[k], basestring)) else project
 		msg = (u"scan_shot(project='{project}', shot='{shot}, step={step}), renderdir='{renderdir}'").format(**printdata)
-		qshot.PRINT(msg, "scan_shot(project, shot, step)")
+		qshot.LOG.info(msg, "scan_shot(project, shot, step)")
 		LOG.info(msg)
 		del(printdata)
 	except:
-		print "scan_shot(project, shot, step)"
+		LOG.info("scan_shot(project, shot, step)")
 
 	# --------------------------------------------------------------------------
 	tm = time.time()
@@ -978,7 +976,7 @@ def scan_shot(project,
 	versions_on_disk = scanner.find_versions_on_disk()#dirname_match='*main-v013')
 
 	if not versions_on_disk:
-		PRINT('No versions on %s' % shot, flush=True)
+		LOG.info('No versions on %s' % shot, flush=True)
 		return []
 
 	if len(versions_on_disk)>1:
@@ -995,10 +993,10 @@ def scan_shot(project,
 	                  shot = shot,
 	                  isDragNDropHack = isDragNDropHack)
 ##	for v in db_versions_new + db_versions_updated:
-##		PRINT('%s %s, %s files' % (v, v.newest, v.length), flush=True)
+##		LOG.info('%s %s, %s files' % (v, v.newest, v.length))
 ##
-##	PRINT('Updated Qshot versions on %s %s in %s seconds' \
-##	      % (shot.code, step, round(time.time()-tm,1)), flush=True)
+##	LOG.info('Updated Qshot versions on %s %s in %s seconds' \
+##	      % (shot.code, step, round(time.time()-tm,1)))
 
 	if callable(callback_after):
 		callback_after(shot, db_versions)
@@ -1017,5 +1015,5 @@ def _VERSION_DROP_HACK_(shot, dropped):
 	          isDragNDropHack=True)
 
 if __name__=='__main__':
-	PRINT('scan_shot start', flush=True)
+	LOG.info('scan_shot start')
 	scan_shot(*sys.argv[1:])

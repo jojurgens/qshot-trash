@@ -13,7 +13,7 @@ import qshot.gui.actions as actions
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
-_LOG = register_logger(_LOGNAME).debug
+LOG = register_logger(_LOGNAME).debug
 
 
 def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
@@ -581,7 +581,7 @@ def show_database_connections(parent):
 	# self.appi.engine.errorlogger.report_rollbar_message('go fuck yourself, mama bear')
 	if qshot.database_config.sqlite:
 		return
-	_LOG('show_database_connections')
+	LOG.debug('show_database_connections')
 	from qshot.sql.helpers import execute
 	processlist = execute('SHOW PROCESSLIST')
 	hosts = {}
@@ -653,7 +653,7 @@ def test_database_connection(parent):
 
 
 def show_database_error(parent, what, err, message='', raise_exception=True):
-	_LOG('show_database_error')
+	LOG.debug('show_database_error')
 	if isinstance(err, (list, tuple)):
 		err = err[0]
 	try:

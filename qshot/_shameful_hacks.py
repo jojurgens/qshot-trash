@@ -7,13 +7,13 @@ import qshot.lib.helpers as h
 import qshot.config as CONFIG
 import qshot.loggers as _loggers
 import qshot.loggers as _loggers
-_logger = _loggers.register_logger('shame')
-_DEBUG = _logger.debug
 
+import qshot.loggers as _loggers
+LOG = _loggers.register_logger('shame')
 
 def thumbnail_path_2015(entity_type, projectname, id,
                         source='', filename='', annotated=False):
-	_DEBUG('')
+	LOG.debug('')
 	import qshot.sql.model as m # lazy import
 	storage = qshot.storage(projectname)
 
@@ -55,7 +55,7 @@ def thumbnail_path_2015(entity_type, projectname, id,
 
 
 def thumbnail_source_backup(entity_type, projectname, entity_id, source, annotated=False):
-	_DEBUG('')
+	LOG.debug('')
 	import qshot.sql.model as m # lazy import
 	if entity_type=='Version':
 		return None
@@ -84,7 +84,7 @@ def thumbnail_source_backup(entity_type, projectname, entity_id, source, annotat
 
 
 def copy_source_image_th25(entity_type, projectname, entity_id, source):
-	_DEBUG('')
+	LOG.debug('')
 	thumbpaths = thumbnail_path_2015(entity_type, projectname, entity_id, source)
 	#LOG('%s, %s, %s' % (entity_type, id, source))
 	source = Path(source)

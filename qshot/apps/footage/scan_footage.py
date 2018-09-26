@@ -17,7 +17,7 @@ import qshot.qt.process_dialog as process_dialog
 from qshot.qt.widgets.separator import Separator
 import qshot.qt.widgets.pathWidget as pathWidget
 from qshot.loggers2 import getLogger, getLogName
-_LOG = getLogger(getLogName(__file__))
+LOG = getLogger(getLogName(__file__))
 
 
 class Window(QtGui.QDialog):
@@ -30,7 +30,7 @@ class Window(QtGui.QDialog):
 	def __init__(self, parent, what,
 	             seqs=None, shots=None, project=None):
 		super(Window, self).__init__(parent)
-		_LOG.debug('')
+		LOG.debug('')
 		if project:
 			self.project = project
 		elif seqs:
@@ -64,7 +64,7 @@ class Window(QtGui.QDialog):
 
 
 	def build(self):
-		_LOG.nag('')
+		LOG.nag('')
 		settings = self.settings()
 		self.mainLayout = QtGui.QVBoxLayout(self)
 		self.horLayout = QtGui.QHBoxLayout()
@@ -220,7 +220,7 @@ class Window(QtGui.QDialog):
 			result = {'steps':steps}
 			#commands = cmd.scan_versions_command(self.shots, steps, execute=False)
 			#self.processWidget.output.setPlainText(commands)
-		_LOG.debug(str(args))
+		LOG.debug(str(args))
 		return result
 
 
@@ -252,7 +252,7 @@ class Window(QtGui.QDialog):
 ##			steps = ','.join([x['code'] for x in self.steps])
 
 	def accept(self):
-		_LOG.debug('emit accepted')
+		LOG.debug('emit accepted')
 		self.accepted.emit()
 		#commands = self.compile_command()
 		#if not self._validate_command():
@@ -265,14 +265,14 @@ class Window(QtGui.QDialog):
 		self.buttonBox.setEnabled(False)
 
 	def onProcessFinished(self):
-		_LOG.nag('')
+		LOG.nag('')
 		self.buttonBox.setEnabled(True)
 		QtGui.QMessageBox.information(self, 'Finito', 'Finished',
 		                           QtGui.QMessageBox.Ok)
 ##		self.info.close()
 
 	def reject(self):
-		_LOG.debug('')
+		LOG.debug('')
 		if self.processWidget._running:
 			reply = QtGui.QMessageBox.question(self.parent(),
 			            'Still running',
@@ -311,7 +311,7 @@ class _OutputSettingsWidget(QtGui.QGroupBox):
 
 	def __init__(self, parent, project):
 		super(_OutputSettingsWidget, self).__init__(parent)
-		_LOG.debug('')
+		LOG.debug('')
 		self.project = project
 		vbox = QtGui.QVBoxLayout()
 		self.setLayout(vbox)
@@ -344,7 +344,7 @@ class _OutputSettingsWidget(QtGui.QGroupBox):
 
 	def _onChecked(self, *x):
 		outType = self.outputType()
-		_LOG.debug('outType=%s'%outType)
+		LOG.debug('outType=%s'%outType)
 		self.customPath.setEnabled(True)
 		if outType == 'editorial':
 			self.customPath.setEnabled(False)
@@ -367,7 +367,7 @@ class _OutputSettingsWidget(QtGui.QGroupBox):
 
 	def path(self):
 		if self.outputType() != 'editorial':
-			_LOG.debug("path='%s'" % self.customPath.text())
+			LOG.debug("path='%s'" % self.customPath.text())
 			return self.customPath.text()
 		return ''
 
@@ -429,7 +429,6 @@ class BatchGuiApp(qshot.core.Application):
 
 		self.window.processWidget.setCommands(commands)
 		self.window.processWidget.run()
-##		self.window.info.show()
 
 
 ##		else:

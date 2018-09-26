@@ -6,8 +6,8 @@ from qshot.lib.qpath import Path
 import qshot.thumbnail
 from qshot.thumbnail.config_thumbnail import IMAGEMAGICK
 from qshot.loggers import get_logname, register_logger
-_logger = register_logger(get_logname(__file__))
-LOG = _logger.debug
+LOG = register_logger(get_logname(__file__))
+
 class ImageMagickError(Exception):
 	pass
 
@@ -21,7 +21,7 @@ def convert_thumbnail(source, target,
                       crop=False,
                       rotate=0,
                       error_handling=qshot.thumbnail.ERROR_HANDLING):
-	LOG('convert_thumbnail: %s, %s, %s' % (source, target, fit))
+	LOG.debug('convert_thumbnail: %s, %s, %s' % (source, target, fit))
 	qshot.PRINT(("convert_image_25('{source}', '{target}', '{fit}', {source_width}, "
 	             "{source_height}, {target_width}, {target_height}, fill={fill}, "
 	             "crop={crop}, rotate={rotate}) # 3ui3j3").format(**locals()),
