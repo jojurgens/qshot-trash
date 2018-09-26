@@ -9,9 +9,10 @@ import qshot.sql.helpers as sqh
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.gui.actions as actions
+
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
-_LOG = register_logger(_LOGNAME).debug
+LOG = register_logger(_LOGNAME)
 
 
 def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
@@ -36,10 +37,12 @@ def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
                'scan_footage_window.pyw "{pickle}"').format(python = qshot.PYTHON,
                                                             root = qshot.ROOT,
                                                             pickle = pickle)
-	print command
+	LOG.info(command)
+
 	if os.getenv('USERNAME', os.getenv('USER')) in ('jo','joju'):
 		clipboard = QtGui.QApplication.clipboard()
 		clipboard.setText(command)
+		LOG.debug('Copied command to clipboard')
 
 	import subprocess
 	process = subprocess.Popen(command,
@@ -50,6 +53,7 @@ def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
 
 
 def history_go(self, where): # self.history_current, self.history = -1,[]
+	LOG.debug('')
 	if (self.history_current, where) == (-1, 1):
 		return
 ##	if self.history_current == where:
@@ -68,6 +72,7 @@ def history_go(self, where): # self.history_current, self.history = -1,[]
 	self.history_current = self.history_current + where
 
 def __historyMenu__showMenu(self, pos):
+	LOG.debug('')
 	for ac in self.actions():
 		self.removeAction(ac)
 	from qshot.qt.qthelpers import makeAction
@@ -558,9 +563,8 @@ class DebugMenu(QtGui.QMenu):
 		dlg = scheme.EditScheme(window)
 		dlg.show()
 
-
-
 def report_bug(self, window):
+	LOG.debug('')
 	import database_config
 	import qshot.apps.bug_report.bug_report as bug_report
 	if database_config.mysql_hostname == 'localhost':
@@ -575,17 +579,19 @@ def report_bug(self, window):
         lambda note_id: on_saved_bug_report(window, note_id))
 
 def export_solan_shotlist():
+	LOG.debug('')
 	import qshot.projects.solan2.export_breakdown_shotlist as ex
 	reload(ex)
 	ex.gui(standalone=False)
 
 def on_saved_bug_report(mainwindow, note_id):
+	LOG.debug('')
 	if mainwindow.pages.pages['Ticket']:
 		mainwindow.pages.pages['Ticket'].load(force=[note_id]) # and highlight row
 
 
 def show_database_connections(parent):
-	_LOG('show_database_connections')
+	LOG.debug('show_database_connections')
 	from qshot.sql.helpers import execute
 	processlist = execute('SHOW PROCESSLIST')
 	hosts = {}
@@ -601,6 +607,7 @@ def show_database_connections(parent):
 
 
 def show_database_queries(parent):
+	LOG.debug('')
 	import qshot.sql.session as session
 
 	class DatabaseQueries(QtGui.QWidget):
@@ -638,7 +645,8 @@ def show_database_queries(parent):
 def test_database_connection(parent):
 	from qshot.sql.helpers import execute
 	try:
-		execute('SHOW PROCESSLIST', scoped_session=True)
+		processes = execute('SHOW PROCESSLIST', scoped_session=True)
+		LOG.debug(str(processes))
 		return True
 	except Exception as err:
 		show_database_error(parent, 'connection', err)
@@ -655,7 +663,7 @@ def test_database_connection(parent):
 
 
 def show_database_error(parent, what, err, message='', raise_exception=True):
-	_LOG('show_database_error')
+	LOG.debug('')
 	if isinstance(err, (list, tuple)):
 		err = err[0]
 	try:
@@ -693,6 +701,7 @@ def show_database_error(parent, what, err, message='', raise_exception=True):
 
 
 def showTextDialog(parent, text, width=600, height=300):
+	LOG.debug('')
 	class AboutDialog(QtGui.QDialog):
 		def __init__(self, parent):
 			super(AboutDialog, self).__init__(parent)
@@ -727,6 +736,7 @@ def showTextDialog(parent, text, width=600, height=300):
 	return dialog
 
 def show_about_qshot(parent):
+	LOG.debug('')
 
 	class AboutDialog(QtGui.QDialog):
 		def __init__(self, parent):
@@ -786,6 +796,7 @@ def show_about_qshot(parent):
 
 class Message(QtGui.QDialog):
 	def __init__(self, parent=None, title='Message', message=""):
+		LOG.debug(message)
 		super(Message, self).__init__(parent)
 		unicorn = qicons.qvisten.rails_unicorn
 		from qshot.ui.the_unicorn_says_ui import Ui_Form
@@ -806,6 +817,7 @@ class Message(QtGui.QDialog):
 
 
 def SHOW_HISTORY_FUCK_YEAH(parent, entity_type, entity_id, standalone=False, column=''):
+	LOG.debug(entity_type)
 	if standalone:
 		app = QtGui.QApplication([])
 	from qshot.qgrid.controller import Controller
@@ -906,6 +918,7 @@ class HelpPage(QtGui.QWidget):
 	_url = 'file:///%s/docs/index.html' % qshot.ROOT_PACKAGE
 	def __init__(self, parent):
 		super(HelpPage, self).__init__(parent)
+		LOG.debug(self._url)
 		assert parent is not None
 		self.config_page = {'auto_load': True} # hacky schmacky
 		self.page_type = 'Help'
@@ -1008,8 +1021,10 @@ def _STEUP_SHACKALACKA(self, typ):
 		pikk = typ
 		callback = lambda x, t=pikk: self.pages.set_page(self.project, t)
 		button.clicked[bool].connect(callback)
+		LOG.debug(size)
 
 def runPageTest(window):
+	LOG.debug('')
 	import main_config
 	if qshot.QT_VERSION=='PySide':
 		from PySide.QtTest import QTest
@@ -1082,11 +1097,13 @@ def runPageTest(window):
 
 
 def run_turtlesex():
+	LOG.debug('')
 	root = r'C:\qvisten_pipeline\qshot_testing\qshot-3\qshot\apps\schedule'
 	os.startfile(root+'\\tripletex_import_knutsen2.bat')
 	os.startfile(root+'\\tripletex_import_sabeltann.bat')
 
 def run_jupyter():
+	LOG.debug('')
 	import os
 	notebook_path = ''
 	notebook_paths = [r"C:\Python27\Scripts\jupyter-notebook.exe",
@@ -1102,6 +1119,7 @@ def run_jupyter():
 	os.startfile(notebook_path)
 
 def run_msproject_sync():
+	LOG.debug('')
 	import subprocess
 	subprocess.Popen(r"C:\python27\pythonw.exe",
 	                 r"C:\qvisten_pipeline\qshot_testing\qshot-3\qshot\apps\ms_project_sync\MAIN.pyw")

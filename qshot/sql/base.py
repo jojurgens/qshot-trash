@@ -323,7 +323,7 @@ class Base(object):
 	#@ classproperty
 	def _get_session(cls):
 		if not cls._SESSION:
-			_LOG.critical('init session')
+			_LOG.info('init session')
 			import qshot.sql.session
 			cls._SESSION.append(qshot.sql.session.SESSION)
 			#cls._SHITBANG.append((cls, id(cls._SESSION)))
@@ -531,7 +531,7 @@ class Base(object):
 		query = cls._query_default_order_by(query)
 		result = query.all()
 
-		_LOG.warn('SQL Query: found %i %s%s in %s seconds'
+		_LOG.info('SQL Query: found %i %s%s in %s seconds'
 					  % (len(result), cls.__tablename__, ('','s')[len(result)>1],
 						 round(time.time()-tm, 4)))
 

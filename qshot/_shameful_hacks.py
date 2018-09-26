@@ -8,8 +8,7 @@ import qshot.config as CONFIG
 import database_config
 
 import qshot.loggers as _loggers
-_logger = _loggers.register_logger('shame')
-_DEBUG = _logger.debug
+LOG = _loggers.register_logger('shame')
 
 def is_local(f):
 	if f.lower().startswith('c:/qvisten/solan')\
@@ -21,7 +20,7 @@ def is_local(f):
 
 def thumbnail_path_2015(entity_type, projectname, id,
                         source='', filename='', annotated=False):
-	_DEBUG('')
+	LOG.nag('')
 	storage = qshot.storage(projectname)
 
 	assert entity_type in m.TABLES.keys()
@@ -62,7 +61,7 @@ def thumbnail_path_2015(entity_type, projectname, id,
 
 
 def thumbnail_source_backup(entity_type, projectname, entity_id, source, annotated=False):
-	_DEBUG('')
+	LOG.debug('')
 	if entity_type=='Version':
 		return None
 	assert entity_type in m.TABLES.keys()
@@ -90,7 +89,7 @@ def thumbnail_source_backup(entity_type, projectname, entity_id, source, annotat
 
 
 def copy_source_image_th25(entity_type, projectname, entity_id, source):
-	_DEBUG('')
+	LOG.debug('')
 	thumbpaths = thumbnail_path_2015(entity_type, projectname, entity_id, source)
 	#LOG('%s, %s, %s' % (entity_type, id, source))
 	source = Path(source)

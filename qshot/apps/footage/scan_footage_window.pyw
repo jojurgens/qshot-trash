@@ -1,9 +1,14 @@
-import sys
+import os, sys
+os.environ['QSHOT_LOGGING'] = '1'
 import scan_footage
 from qshot import Path
+from qshot.loggers import register_logger, get_logname
+_LOGNAME = get_logname(__file__)
+LOG = register_logger(_LOGNAME)
+
 
 """
-
+Args is aved to a pickled file. How silly.
 	ARGS = {
 	    'project': _project,
 	    'seqs': None,
@@ -13,10 +18,8 @@ from qshot import Path
 """
 
 if __name__ == "__main__":
+	LOG.info(sys.argv[1])
 	args = Path(sys.argv[1]).read(pickle=True)
-	#print 'PISS'
-	#print sys.argv
-	#ARGS = eval(sys.argv[1])
-	#_project = {'code': u'odd', 'id': 977, 'path_root': u'N:/Odd'}
+	LOG.debug('%s: %i shots' % (args['what'], len(args['shots'])))
 	app = scan_footage.BatchGuiApp(None, None, **args)
 	app.exec_()

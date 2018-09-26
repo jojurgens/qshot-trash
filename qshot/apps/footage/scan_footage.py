@@ -15,6 +15,10 @@ import qshot.qt.process_dialog as process_dialog
 import qshot.qt.widgets.pathWidget as pathWidget
 from qshot.qt.widgets.separator import Separator
 
+from qshot.loggers import register_logger, get_logname
+_LOGNAME = get_logname(__file__)
+LOG = register_logger(_LOGNAME)
+
 
 class Window(Qg.QDialog):
 	_windowTitle = 'VersionScanner'
@@ -24,6 +28,7 @@ class Window(Qg.QDialog):
 	def __init__(self, parent, what,
 	             seqs=None, shots=None, project=None):
 		super(Window, self).__init__(parent)
+		LOG.debug('')
 
 		if project:
 			self.project = project
@@ -182,6 +187,7 @@ class Window(Qg.QDialog):
 			self.checkBoxes[step] = cb
 
 	def getValues(self):
+		LOG.debug('')
 		steps = []
 		for step, widget in self.checkBoxes.items():
 			if step not in ('create','update','overwrite')\
@@ -210,6 +216,7 @@ class Window(Qg.QDialog):
 ##			args = {'steps': [x['code'] for x in steps]}
 			#'shots': ','.join([x['code'] for x in self.shots]),
 			#','.join([x['code'] for x in self.steps])
+			LOG.debug(', '.join(steps))
 			return {'steps':steps}
 			#commands = cmd.scan_versions_command(self.shots, steps, execute=False)
 			#self.processWidget.output.setPlainText(commands)
@@ -243,6 +250,7 @@ class Window(Qg.QDialog):
 ##			steps = ','.join([x['code'] for x in self.steps])
 
 	def accept(self):
+		LOG.debug('')
 		self.accepted.emit()
 		#commands = self.compile_command()
 		#if not self._validate_command():
@@ -255,12 +263,14 @@ class Window(Qg.QDialog):
 		self.buttonBox.setEnabled(False)
 
 	def onProcessFinished(self):
+		LOG.nag('')
 		self.buttonBox.setEnabled(True)
 		Qg.QMessageBox.information(self, 'Finito', 'Finished',
 		                           Qg.QMessageBox.Ok)
 ##		self.info.close()
 
 	def reject(self):
+		LOG.debug('')
 		if self.processWidget._running:
 			reply = Qg.QMessageBox.question(self.parent(),
 			            'Still running',
@@ -278,11 +288,13 @@ class Window(Qg.QDialog):
 		       .value('export_shots_to_mov-'+self.project['code'], {})
 
 	def saveSettings(self):
+		LOG.debug('')
 		values = dict((k, cb.isChecked()) for k,cb in self.checkBoxes.items())
 		Qc.QSettings(*self._app_id)\
 		    .setValue('export_shots_to_mov-'+self.project['code'], values)
 
 	def applySettings(self, settings=None):
+		LOG.debug('')
 		settings = settings or self.settings()
 		if settings:
 			for k, v in settings.items():
@@ -295,6 +307,7 @@ class Window(Qg.QDialog):
 
 class _OutputSettingsWidget(Qg.QGroupBox):
 	def __init__(self, parent, project):
+		LOG.debug('')
 		super(_OutputSettingsWidget, self).__init__(parent)
 		self.project = project
 		vbox = Qg.QVBoxLayout()
@@ -318,8 +331,8 @@ class _OutputSettingsWidget(Qg.QGroupBox):
 		self.customPath.setEnabled(False)
 		vbox.addWidget(self.customPath)
 
-
 	def _onChecked(self, *x):
+		LOG.debug('')
 		outType = self.outputType()
 		self.customPath.setEnabled(True)
 		if outType == 'editorial':
@@ -339,13 +352,16 @@ class _OutputSettingsWidget(Qg.QGroupBox):
 			self.customPath
 		elif self.outputCustom.isChecked():
 			outType = 'custom'
+		LOG.debug(outType)
 		return outType
-
 
 	def path(self):
 		if self.outputType() != 'editorial':
-			return self.customPath.text()
-		return ''
+			path = self.customPath.text()
+			LOG.nag(path)
+		else:
+			path = ''
+		return path
 
 
 class _OutputSettingsWidget(Qg.QGroupBox):
@@ -374,6 +390,7 @@ class _OutputSettingsWidget(Qg.QGroupBox):
 		self._onChecked()
 
 	def _onChecked(self, *x):
+		LOG.debug('')
 		outType = self.outputType()
 		self.customPath.setText('')
 		self.customPath.setEnabled(True)
@@ -391,14 +408,17 @@ class _OutputSettingsWidget(Qg.QGroupBox):
 			self.customPath
 		elif self.outputCustom.isChecked():
 			outType = 'custom'
+		LOG.debug(outType)
 		return outType
 
 
 	def path(self):
 		if self.outputType() != 'editorial':
-			return self.customPath.text()
-		return ''
-
+			path = self.customPath.text()
+			LOG.nag(path)
+		else:
+			path = ''
+		return path
 
 
 import _qshot_core
@@ -408,6 +428,7 @@ class BatchGuiApp(_qshot_core.Application):
 
 	def __init__(self, app, widget, project, what,
 	             seqs=None, shots=None):
+		LOG.debug('')
 		self._initial_args = {'project':project,
 		                      'WHAT': what,
 		                      'seqs': seqs,
@@ -425,6 +446,7 @@ class BatchGuiApp(_qshot_core.Application):
 		self.window.accepted.connect(self.run)
 
 	def compile_command(self):
+		LOG.debug('')
 		values = self.window.getValues()
 		if self.WHAT=='export_movie_dialog':
 			pyscript = r'C:\qvisten_pipeline\qshot_testing\qshot_3_0_pyside2\qshot\apps\export_shots_to_mov\export_shots_to_mov2.py'
@@ -435,16 +457,21 @@ class BatchGuiApp(_qshot_core.Application):
 			commands = cmd.scan_versions_command(self.shots, values['steps'],
 			                                     self.project['code'], execute=False)
 			return commands
+		for c in commands:
+			LOG.debug(c)
 
 	def _validate_command(self):
 		if self.WHAT=='export_movie_dialog':
 			if self.window.outputSettings.path().lower().startswith('c:'):
-				return self.show_question(('Your output folder appears to be on your local C drive. '
-				                           'This will probably not work, as the movie conversion will '
-				                           'be run on the renderfarm.\nAre you sure you want to continue?'))
+				msg = ('Your output folder appears to be on your local C drive. '
+				       'This will probably not work, as the movie conversion will '
+				       'be run on the renderfarm.\nAre you sure you want to continue?')
+				LOG.warn(msg)
+				return self.show_question(msg)
 		return True
 
 	def run(self):
+		LOG.info('')
 		commands = self.compile_command()
 		if not self._validate_command():
 			return
