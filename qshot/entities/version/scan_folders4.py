@@ -60,9 +60,12 @@ def CODE(projectname, step, shotname, path):
 	"""	Big and messy function that figures out the name, code and layer for given
 	version. This contains a lot of obsolete code from Knutsen, and needs a
 	big cleanup as soon as possible"""
-	if step=='cache_anim':
+	if step in ('cache_anim', 'assetsim'):
 		path = Path(path)
 		return path.split('/')[-3], path.stem.split('.%0')[0], 'main'
+	elif '/preview/' in path:
+		LOG.warn('Path contains /preview/')
+
 
 	path = unicode(path.replace('\\','/'))
 	if step=='[step]':
@@ -796,8 +799,10 @@ def save_versions(projectdir,
 
 @_timing
 def set_master(versions, step, take=None, commit=False):
-	if step=='color2d':
-		return # project specific hack - odd
+	if step in ('color2d','assetsim'):
+		# Versions thats should never be master
+		return
+
 	if step=='water': # project specific hack - elias
 		layers_high = sorted([v for v in versions if v.layer=='preview_high'])
 		layers_low  = sorted([v for v in versions if v.layer=='preview_low'])
