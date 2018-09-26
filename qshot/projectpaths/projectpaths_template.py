@@ -133,12 +133,13 @@ tpl['output_layout']      = Entry('self.shotdir / output_layout', 'footage')
 tpl['output_block']       = Entry('self.shotdir / output_block', 'footage')
 tpl['output_anim']        = Entry('self.shotdir / output_anim', 'footage')
 
-# The new Kutoppen folder structure
+# The new Kutoppen/Sabeltann folder structure
 tpl['output_render']      = Entry('self.output / render/SEQ/shots/SHOT', 'output')
 tpl['output_comp']        = Entry('self.shotdir/output_comp', 'footage')
 tpl['output_cache_anim']  = Entry('self.output / cache_anim/SEQ/shots/SHOT', 'output')
 tpl['output_water_dir']   = Entry('self.output/water/SEQ/shots/SHOT', 'output')
 tpl['output_vfx_dir']     = Entry('self.output/vfx/SEQ/shots/SHOT/{layer}-VERSION/preview', 'output')
+tpl['output_assetsim_dir'] = Entry('self.output/assetsim/SEQ/shots/SHOT/{layer}-VERSION/preview', 'output')
 tpl['output_ass_shotdir'] = Entry(r'\\qtemp\rendertemp\kutoppen\output\render\SEQ\shots\SHOT', 'output') # kutoppen hack
 
 tpl['image_sequence_animatic'] = Entry('self.editorial / animatic / image_sequence / SEQ / SEQ_animatic[sep][framenum].[imformat_blast]', 'editorial')
@@ -158,6 +159,7 @@ tpl['image_sequence_light']    = Entry('self.output_render / VERSION / SHOT-beau
 tpl['image_sequence_render']   = Entry(tpl['image_sequence_light'], 'output')
 tpl['image_sequence_comp']     = Entry('self.shotdir / output_comp / VERSION / SHOT_comp_VERSION[sep][framenum].[imformat_comp]', 'footage')
 tpl['image_sequence_vfx']      = Entry('self.output_vfx_dir / SHOT_vfx_VERSION[sep][framenum].[imformat_comp]', 'footage')
+tpl['image_sequence_assetsim'] = Entry('self.output_assetsim_dir / SHOT_assetsim-{layer}-VERSION[sep][framenum].[imformat_blast]', 'footage')
 
 tpl['IMSEQ_NAME_RENDER']  = Entry('SHOT-RENDER--{layer}-{rpass}---VERSION-{quality}.[framenum].[imformat_render]', 'output')
 tpl['IMSEQ_NAME_VFX']     = Entry('SHOT-VFX--{layer}---VERSION[sep][framenum].[imformat_blast]', 'output')

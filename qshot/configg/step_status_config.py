@@ -134,7 +134,7 @@ CONFIG = _(
                       'layout','block','anim','sim','light','render',CLEAN,
                       'denoise', VFX,'comp','geotrack','plate','mocap',
                       'shoot', 'clean','slap', 'offline', 'color2d',
-                      'water','cache_anim','preview'],
+                      'water','cache_anim','assetsim', 'preview'],
 
     playable_steps_2 = _( # @049231
         knutsen = ('layout', 'block', 'anim', 'sim',  'render', 'comp'),
@@ -491,6 +491,7 @@ def get_step_icon(step):
 	    'render': qicons2.tasks.render_12,
 	    'preview':qicons2.tasks.render_12,
 	    'assfx':  qicons2.tasks.fx_12,
+	    'assetsim': qicons2.filetypes.document_12,
 	    'vfx':    qicons2.tasks.fx_12,
 	    'comp':   qicons2.tasks.comp_12,
 	    'cleanup':qicons2.tasks.cleanup_12,
