@@ -420,6 +420,40 @@ class _OutputSettingsWidget(Qg.QGroupBox):
 			path = ''
 		return path
 
+def scan_versions_command(entities, steps=None, projectname=''):
+	LOG.debug('')
+	if not projectname:
+		if len(set([x['project']['code'] for x in entities])) > 1:
+			raise qshot.ArgumentError('entities belong to more than one project')
+		projectname = entities[0]['project']['code']
+
+	args = {
+	    'python': qshot.PYTHON,
+	    'root': qshot.ROOT,
+	    'projectname': projectname or entities[0]['project']['code'],
+	    'steps': ','.join(steps),
+	    'shotnames': ','.join([e['code'] for e in entities])}
+
+	commands = []
+	if projectname in ('solan2', 'solan3', 'hakkebakke'):
+		# Use different scripts when scanning stop motion footage
+		if 'denoise' in steps:
+			commands.append([qshot.ROOT+'/sm/footage/scan_plate_footage.py',
+		                     'denoise',
+		                     args['projectname'], args['shotnames'], 'x', 'x'])
+		if 'cleanup' in steps:
+			commands.append([qshot.ROOT+'/sm/footage/scan_plate_footage.py',
+		                     'cleanup',
+		                     args['projectname'], args['shotnames'], 'x', 'x'])
+		if 'comp' in steps:
+			commands.append([qshot.ROOT+'/entities/version/scan_folders_command_4.py',
+		                 args['projectname'], 'comp', args['shotnames']])
+	else:
+		commands.append([qshot.ROOT+'/entities/version/scan_folders_command_4.py',
+	                     args['projectname'], args['steps'], args['shotnames']])
+	for c in commands:
+		LOG.debug(c)
+	return commands
 
 import _qshot_core
 class BatchGuiApp(_qshot_core.Application):
