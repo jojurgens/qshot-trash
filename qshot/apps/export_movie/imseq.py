@@ -1,5 +1,10 @@
+"""
+apps.export_movie.moviedrop uses  apps.export_movie.imseq
+Should at least use imseq_fast!
+"""
 import os, time
 from UserList import UserList
+import qshot
 from qshot.lib.qpath import Path
 from qshot.lib.qpath.pathstr import splitnum
 from qshot.lib.dicts import sdict
