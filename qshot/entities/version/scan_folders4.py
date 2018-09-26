@@ -16,17 +16,12 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
 
-FASTWALK = True
-
 import qshot
 from qshot.lib.qpath import Path
 from qshot.sql.model import Version
 import qshot.api._base as api
 import qshot.entities.version.version as qversion
-if FASTWALK:
-	import qshot.lib.qpath.imseq_fast as qpath_imseq
-else:
-	import qshot.lib.qpath.imseq as qpath_imseq
+import qshot.lib.qpath.imseq_fast as qpath_imseq
 import qshot.sql.model as m
 import qshot.thumbnail
 
@@ -433,12 +428,9 @@ def	find_versions_on_disk(step,
 
 @_timing
 def get_subdir_files(subdir):
-	if FASTWALK:
-		import qshot.lib.qpath._scandir.scandir as scandir
-		scanner = scandir.scandir(subdir)
-		files = [x for x in scanner]
-	else:
-		files = subdir.files()
+	import qshot.lib.qpath._scandir.scandir as scandir
+	scanner = scandir.scandir(subdir)
+	files = [x for x in scanner]
 	return files
 
 ##@_timing
@@ -463,10 +455,7 @@ def extract_filesystem_version(imseqs, step='',
 		raise TypeError('imseqs')
 
 	# Make sure that all passed file belong to the same folder
-	if FASTWALK:
-		parentdirs = [os.path.dirname(imq.files[0].path) for imq in imseqs]
-	else:
-		parentdirs = [os.path.dirname(imq.files[0]) for imq in imseqs]
+	parentdirs = [os.path.dirname(imq.files[0].path) for imq in imseqs]
 
 	if len(set(parentdirs))>1:
 		raise ValueError('All image sequences must belong to the same folder')
@@ -476,10 +465,7 @@ def extract_filesystem_version(imseqs, step='',
 	if isinstance(imseqs[0], basestring):
 		raise TypeError('Expected list of image sequences; got list of strings')
 
-	if FASTWALK:
-		name = os.path.basename(os.path.dirname(imseqs[0].files[0].path))
-	else:
-		name = os.path.basename(os.path.dirname(imseqs[0].files[0]))
+	name = os.path.basename(os.path.dirname(imseqs[0].files[0].path))
 
 	if step in ('light', 'render', 'preview'):
 		if extract_passes:
@@ -490,20 +476,16 @@ def extract_filesystem_version(imseqs, step='',
 			render_passes, beauty = None, None, imseqs
 
 		if not beauty:
-			# probably some strangely named shot, so use whichever files were found
+			# Probably some strangely named shot, so use whichever files were found
 			# N:\elias\footage\q061.0\shots\q061.0_s034.0\output_render\custom_normal-v002
 			# only filename: q061.0_s034.0-custom_normal-v002.8501.exr
 			beauty = [imseqs[0]] # damnit
 		version = qversion.FileSystemVersion('code', 'name',
 		                                     beauty, render_passes,
-		                                     metadata = metadata,
-		                                     FASTWALK = FASTWALK)
-
+		                                     metadata = metadata)
 	else:
 		version = qversion.FileSystemVersion('CODE', name, imseqs,
-		                                     metadata=metadata,
-		                                     FASTWALK = FASTWALK)
-
+		                                     metadata=metadata)
 
 	return version
 
