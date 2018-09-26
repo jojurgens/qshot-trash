@@ -3,6 +3,7 @@ edit = True#'jj' in __file__
 _MAYA = False#'maya' in sys.executable
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.config as CONFIG
+from qshot.config import dbconfig as dconf
 import qshot.config_tasks as config_tasks
 import qshot.qgrid.columns
 import qshot.entities.version.column as version_columns
@@ -34,13 +35,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		SM = 'solan' in projectname or 'hakkebakke' in projectname
 		K4 = projectname == 'knerten4'
 
-		options = {
-		    'show_title': not SM and projectname not in ('kongsberg_uae','odd',
-		                                                 'dbconfig','knerten4'),
-		    'show_set': not SM and projectname not in ('elias','dbconfig'),
-		    'show_description': projectname not in ('bug_buck_bunny','sintel',
-		                                            'knerten_02','dmt','elias','dbconfig')
-		}
 		_audit_column = {'hidden': True,
 		                 'textColor': Color2('grey'),
 		                 'columnGroup': 'Auditing'}
@@ -76,7 +70,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                        'font': {'bold': True},
 		                                                        'columnGroup': 'Main'}),
 
-		    ('title',          '',         'str',      True,    {'hidden': options['show_title'],
+		    ('title',          '',         'str',      True,    {'hidden': dconf.grid_shot__show_title.getbool(projectname),
 		                                                         'wordwrap': WORDWRAP,
 		                                                         'multiEdit': True,
 		                                                         'columnGroup': 'Main'}),
@@ -88,10 +82,9 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                     editable=False),
 		    shotform_assetboxes.Column('assets', hidden=K4),
 
-		    ('set',       'Set',       'str',      False,    {'hidden': options['show_set'],
+		    ('set',       'Set',       'str',      False,    {'private': not dconf.grid_shot__show_set.getbool(projectname),
 		                                                      'textColor': Color2(look.colors.asset.set2)}),
-		    ('location',       'Location',       'str',      True,    {'hidden': SM or K4,
-		                                                               'private': SM or K4,
+		    ('location',       'Location',       'str',      True,    {'private': SM or K4,
 		                                                               'multiEdit': True}),
 		    ('cut_duration',  'Frames',    'int',      True,    {'align': 'right',
 		                                                         'hidden': True,
@@ -154,11 +147,11 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('audio_offset',  '',         'int',       True,    {'hidden':True,
 		                                                         'columnGroup': 'Editorial'}),
 
-		    ('description',    '',         'str',      edit   , {'hidden': options['show_description'],
+		    ('description',    '',         'str',      edit   , {'hidden': not dconf.grid_shot__show_description.getbool(projectname),
 		                                                         'lineBreaks': True,
 		                                                         'width':50,
 		                                                         'showTooltip': True}),
-		    ('time_of_day',    'Time of Day','str',    True   , {'hidden': not SM and projectname not in ('elias','dbconfig'),
+		    ('time_of_day',    'Time of Day','str',    True   , {'hidden':  not dconf.grid_shot__show_time_of_day.getbool(projectname),
 		                                                         'cellDelegateClass': misc_columns.TimeOfDayDelegate,
 		                                                         'wordwrap':  False,
 		                                                         'multiEdit': True}),

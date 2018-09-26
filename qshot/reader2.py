@@ -46,7 +46,7 @@ import qshot.config_tasks as config_tasks
 import qshot.api.project as api_project
 import qshot.sql.helpers as sqh
 NO_VALUE = qshot.NO_VALUE
-from qshot.config import dbconfig
+import qshot.config.dbconfig as dconf
 FLUSH = False
 COUNT_CALLS = 0
 if 1:
@@ -389,16 +389,16 @@ def add_master_version_to_shot(entities, step='date', inject=False,
 			versions_by_shot[v['shot_id']].append(v)
 		if step == 'date':
 			versions = []
-			sort_column = dbconfig.playback_by_date__order_by
+			sort_column = dconf.playback_by_date__order_by.getconf(entities[0]['projectname'])
+			exclude_steps = dconf.playback_by_date__exclude_steps.getconf(entities[0]['projectname'])
 
 			for shot_versions in versions_by_shot.values():
-				shot_versions_all = sorted(shot_versions,
-				                           key=lambda v: v[dbconfig.playback_by_date__order_by])
+				shot_versions_all = sorted(shot_versions, key=lambda v: sort_column)
 
 				# Exclude a few steps we don't want to show by default when
 				# showing by date (vfx, assetsim, etc)
 				shot_versions = [v for v in shot_versions_all
-				                 if v['step'] not in dbconfig.playback_by_date__exclude_steps]
+				                 if v['step'] not in exclude_steps]
 				if not shot_versions:
 					# Oh darn, we have nothing to show. Very well, show the
 					# ignored suckers after all then
@@ -717,7 +717,8 @@ def find_shots(conditions = None,
 		    'tasks': 'deferred_load',
 		    #'thumbnail': 'deferred'
 		})
-		if data['projectname'] in dbconfig.shotlist_load___dont_defer_thumbnails:
+
+		if dconf.shotlist_load__defer_thumbnails.getbool(data['projectname']):
 			# Show the thumbnails embedded in Shot record, not the thumbnail for
 			# whichever version is loaded subsequently
 			pass
@@ -1006,8 +1007,9 @@ def _shot_asset_entry(ass):
 	    'type': ass['Asset.type']}
 
 def shot_fetch_assets(shots, callback):
+	track_by_seq = dconf.track_shot_asset_by_seq.getbool(shots[0]['projectname'])
 	tm = time.time()
-	if shots[0]['projectname'] in ('elias','kutoppen','knutsen'): #dbconfig
+	if track_by_seq:
 		ids = ','.join([str(x['sequence_id']) for x in shots])
 		querystr =  _SEQ_ASSET_QUERY % ids
 	else:
@@ -1017,7 +1019,7 @@ def shot_fetch_assets(shots, callback):
 	result = sqh.execute(querystr)#, inject={'entitytype': 'Asset'})
 
 	assets = {}
-	if shots[0]['projectname'] in ('elias','kutoppen','knutsen'): #dbconfig
+	if track_by_seq:
 		assets_by_seq_id = {}
 		for ass in result:
 			assets_by_seq_id.setdefault(ass['Sequence.id'], [])
@@ -1045,7 +1047,7 @@ def shot_fetch_assets(shots, callback):
 def asset_fetch_shotcount(projectname, assets, callback):
 	ids = ','.join([str(x['id']) for x in assets])
 	tm = time.time()
-	if projectname in ('knutsen','elias'): # dbconfig
+	if projectname in dconf.track_shot_asset_by_seq:
 		query = """
 		SELECT x_Sequence_Asset.Asset_id, COUNT(Sequence.id) AS shot_count,
 		       Sequence.code AS seqname, Sequence.cut_duration
