@@ -38,7 +38,6 @@ import qshot.thumbnail
 
 from qshot.loggers import register_logger, get_logname
 LOG = register_logger(get_logname(__file__))
-
 PRINT = qshot.PRINT # lambda *x: x
 
 FILETYPES = ('exr', 'dpx', 'jpg', 'jpeg', 'png',
@@ -60,8 +59,8 @@ def _timing(func):
 		return result
 	return wrapper
 
-PRINT(__file__    , flush=False)
-PRINT(sys.argv[1:], flush=True)
+print(__file__)
+sys.stdout.flush()
 
 def _debug_raise(message):
 	#raise DeprecationWarning(message)
@@ -231,19 +230,19 @@ class SearchShotFolder(object):
 
 	def get_renderdir(self):
 		if self.renderdir:
-			LOG.info('Renderdir: %s' % self.renderdir)
+			LOG.debug('Renderdir: %s' % self.renderdir)
 			return self.renderdir
 		else:
 			if self.shot.path_root:
 				# TODO: Should we have an option to set the root directly on shots?
 				# Only in use on knerten, but expected by shot_menu.setup_path_actions
-				PRINT('NotImplementedError: Shot.path_root') # breakpoint 2015-12
+				LOG.critical('NotImplementedError: Shot.path_root') # breakpoint 2015-12
 			else:
 				if not self.path_template:
 					# Use template system to get the render output path -
 					# eg G:/hakkebakke/footage/q001.0/shots/q001.0_s004.0/output_comp/VERSION/q001.0_s004.0_comp_VERSION.%04d.jpeg
 
-					step = 'render' if self.step=='preview' else self.step # chea ugly hack
+					step = 'render' if self.step=='preview' else self.step # cheap ugly hack
 					tpl = qversion.get_path_template(self.projectname,
 					                                 self.seqname,
 					                                 self.shotname,
@@ -252,7 +251,8 @@ class SearchShotFolder(object):
 
 					# NEWSTRUCTURE Here we start switching over to the new system.
 					# This is gonna be a mess
-					if self.step=='vfx':
+					if self.step in ('vfx', 'assetsim'):
+						LOG.nag2('Cheap vfx/assetsim hack')
 						tpl = tpl.split('/{layer}-VERSION')[0]
 
 					if self.step=='preview':
@@ -260,15 +260,15 @@ class SearchShotFolder(object):
 						tpl = tpl.replace('/render/','/preview/')
 					self.path_template = tpl
 
-				renderdir = self.path_template.replace('\\','/').split('/VERSION/')[0]
+				renderdir = Path(self.path_template.replace('\\','/').split('/VERSION/')[0])
 				self.metadata['path_template'] = self.path_template
 				#if self.step == 'light': renderdir = renderdir.replace('output_render','output_light')
 
-		renderdir = Path(renderdir)
-		LOG.info('Renderdir: %s' % renderdir)
+		LOG.debug('Renderdir: %s' % renderdir)
 
 		if not renderdir.exists():
 			# parent of version dir doesn't exist, abort
+			LOG.debug('renderdir missing - abort')
 			return None
 		else:
 			return renderdir
@@ -315,12 +315,13 @@ class SearchShotFolder(object):
 					render_subdirs = renderdir.dirs() # where exactly do we do name matching - maybe have project hooks
 
 					# NEWSTRUCTURE
-					if self.step=='vfx':
+					if self.step in ('vfx', 'assetsim'):
 						subdirs2 = []
 						for subdir in render_subdirs:
 							if (subdir / 'preview').exists():
 								subdirs2.append(subdir / 'preview')
 						render_subdirs = subdirs2
+						LOG.nag2('Cheap vfx/assetsim hack 2 - subirs: %s' % ', '.join(render_subdirs))
 
 		if dirname_match:
 			if '*' not in dirname_match:
@@ -378,13 +379,15 @@ def	find_versions_on_disk(step,
 	if isinstance(render_subdirs, basestring):
 		render_subdirs = [render_subdirs]
 	render_subdirs = map(Path, render_subdirs)
+	LOG.debug('find_versions_on_disk (%s)' % step)
 
 	fileversions = []
-	for i, subdir in enumerate(render_subdirs): # loop through the renderdirs that were discovered by find_versiondirs()
-		PRINT('    scanning %i of %i subdirs: %s' % (i+1, len(render_subdirs), subdir), flush=True)
+	for i, subdir in enumerate(render_subdirs):
+		# Loop through the renderdirs that were discovered by find_versiondirs()
+		LOG.info('Scanning %i of %i subdirs: %s' % (i+1, len(render_subdirs), subdir))
 
 		if not subdir.exists():
-			PRINT('Missing folder: %s' % subdir, flush=True)
+			LOG.warn('Missing folder: %s' % subdir)
 			continue
 
 		tm = time.time()
@@ -392,7 +395,7 @@ def	find_versions_on_disk(step,
 
 		if not files:
 			# Add to list of empty folders. This isnt't returned - handle it however you like
-			PRINT('empty: '+subdir, flush=True)
+			LOG.info('empty subdir: '+subdir)
 			EMPTY_DIRS.append(subdir)
 			continue
 
@@ -411,11 +414,10 @@ def	find_versions_on_disk(step,
 		if fileversion:
 ##			_check_version_errors(fileversion, step)
 			fileversions.append(fileversion)
-			message = ('    - %i files - fullres: %i, proxy: %i' \
-			           % (len(files),
-			              fileversion._fullres and len(fileversion._fullres[0].files) or 0,
-			              fileversion._proxy   and len(fileversion._proxy[0].files)   or 0))
-			PRINT(message)
+			LOG.info(('Found %i files - fullres: %i, proxy: %i' \
+			          % (len(files),
+			             fileversion._fullres and len(fileversion._fullres[0].files) or 0,
+			             fileversion._proxy   and len(fileversion._proxy[0].files)   or 0)))
 
 ##		check_errors = [v for v in fileversions \
 ##	                    if not any([x in v.code.lower() for x in ('error','x00','test','trash')])]
@@ -430,7 +432,9 @@ def	find_versions_on_disk(step,
 ####		if versions_by_name != versions_by_date:
 ####			for v in fileversions:
 ####				v.errors.insert(0, '#1:Alphabetical/chronological order mismatch')
-	LOG.info('Found %i fileversions: %s' % (len(fileversions), ', '.join([Path(x.path_base).stem for x in fileversions])))
+
+	LOG.important('Found %i fileversions: %s'
+	              % (len(fileversions), ', '.join([Path(x.path_base).stem for x in fileversions])))
 	return fileversions, files
 
 @_timing
@@ -633,7 +637,7 @@ def save_versions(projectdir,
 	args = locals().copy()
 
 
-##	PRINT(u'save_versions(**'+unicode(locals())+')',
+##	LOG.info(u'save_versions(**'+unicode(locals())+')',
 ##          error_text='save_versions(**UNICODE ERROR)',
 ##          flush=True)
 
@@ -646,7 +650,7 @@ def save_versions(projectdir,
 		db_version_dict = {}
 		for v in db_versions:
 			if not v.path_base:
-				PRINT('VERSION ERROR %s' % v, flush=True)
+				LOG.warn('VERSION ERROR: %s' % v)
 			else:
 				db_version_dict[v.path_base.lower()] = v
 		#dict((v.path_base.lower(), v) for v in db_versions)
@@ -666,6 +670,7 @@ def save_versions(projectdir,
 			step = 'render'
 
 		if db_version is None:
+			LOG.important('Create new version')
 			# 2015-02-27: only set code,layer,step,project shot etc on NEW versions
 			if isDragNDropHack:
 				code = Path(versions_on_disk[0].files[0]).splitnum('%', True).name
@@ -688,13 +693,15 @@ def save_versions(projectdir,
 			db_versions_new.append(db_version)
 			NEW_FUCKSHITTERS.append(db_version)
 
-			print ("CREATE VERSION: code='{code}', layer='{layer}', step='{step}',"
-			       " project='{project.code}', shot='{shot.code}', take={take}").format(**db_version_args)
+			LOG.important(("CREATE VERSION: code='{code}', layer='{layer}', step='{step}',"
+			               " project='{project.code}', shot='{shot.code}', take={take}")
+			              .format(**db_version_args))
 			del(db_version_args)
 
 			if commit:
 				Version.session.add(db_version)
 		else:
+			LOG.important('Update version %s' % db_version)
 			if RENAME_VERSIONS and 'preview' in db_version.code:
 				name, code, layer = CODE(v.metadata['projectname'], step,
 				                         v.metadata['shotname'], v.path_base)
@@ -707,7 +714,7 @@ def save_versions(projectdir,
 			db_version.__NEW__ = False
 			db_versions_updated.append(db_version)
 
-			# hackety fuck - still fixin water
+			# hackety splat - still fixing water
 			if step=='water':
 				db_version.name, db_version.code, db_version.layer = \
 				    CODE(v.metadata['projectname'], 'water', v.metadata['shotname'], v.path_base)
@@ -794,8 +801,8 @@ def save_versions(projectdir,
 		if UPDATES and db_version.id:
 			keys_values = ['%s=%s' % (key,value) for (key,value) in sorted(UPDATES)]
 			if not db_version.__NEW__:
-				PRINT('UPDATED %s' % db_version, flush=False)
-			PRINT('    %s' % ', '.join(keys_values), flush=True)
+				LOG.important('UPDATED %s' % db_version)
+			LOG.info('    %s' % ', '.join(keys_values))
 
 	versions = db_versions_new + db_versions_updated
 	if not versions:
@@ -807,7 +814,7 @@ def save_versions(projectdir,
 	if db_versions_new:
 		SAVED_NEW.extend(db_versions_new)
 
-##		PRINT('\n'.join(['[SCAN_VERSIONS] Created %s' % v for v in db_versions_new]), flush=True)
+##		LOG.info('\n'.join(['[SCAN_VERSIONS] Created %s' % v for v in db_versions_new]))
 
 	return db_versions_new, db_versions_updated
 
@@ -846,7 +853,7 @@ def set_master(versions, step, take=None, commit=False):
 
 		if any([v.master is True for v in extra_layers]):
 			for v in extra_layers:
-				PRINT('set_master: Version is master, but is not master layer: %s' % v, flush=True)
+				LOG.info('set_master: Version is master, but is not master layer: %s' % v)
 				v.master = False
 
 ##		real_versions = [v for v in main_versions
@@ -859,13 +866,13 @@ def set_master(versions, step, take=None, commit=False):
 		if all([v.status in ('purge','purged','omt','missing') for v in main_versions])\
 		   and not any([v.master for v in main_versions]):
 			if main_versions:
-				PRINT('set_master: All master layer versions are purge/omit; use last one: %s' % v, flush=True)
+				LOG.info('set_master: All master layer versions are purge/omit; use last one: %s' % v)
 				# silly man, maybe there ISNT any main folder - knutsen q087.0_s029.0
 				main_versions[0].master = True
 				if commit:
 					Version.commit()
 			else:
-				PRINT('set_master: Found no master versions on shot %s' % versions[0].shot_id, flush=True)
+				LOG.info('set_master: Found no master versions on shot %s' % versions[0].shot_id)
 
 			return
 
@@ -873,17 +880,17 @@ def set_master(versions, step, take=None, commit=False):
 			if v.layer == 'main':
 				if v.status in ('purge','purged','omt','missing'):
 					if v.master:
-						PRINT('set_master: Unset master on version with status %s: %s)' % (v.status,v), flush=True)
+						LOG.info('set_master: Unset master on version with status %s: %s)' % (v.status,v))
 				else:
 					if found_master:
 						if v.master is True:
-							PRINT('set_master: Unset old master on %s; new master is %s' % (v, current_master), flush=True)
+							LOG.info('set_master: Unset old master on %s; new master is %s' % (v, current_master))
 							v.master = False
 					else:
 						# first decent version
 						# todo: check length
 						if v.master in (False, None):
-							PRINT('set_master: Set MASTER: %s' % v, flush=True)
+							LOG.info('set_master: Set MASTER: %s' % v)
 							v.master = True
 						found_master = True
 						current_master = v
@@ -897,7 +904,7 @@ def set_master(versions, step, take=None, commit=False):
 			try:
 				versions[0].master = take.main
 			except:
-				PRINT('Failed to set version.master to Take.main (%s)' % take.main, flush=True)
+				LOG.info('set_master: Failed to set version.master to Take.main (%s)' % take.main)
 			#if 'anim1' in versions[0].code or step=='comp':
 			#	versions[0].master = True
 		elif v.step=='sim':
@@ -969,17 +976,14 @@ def scan_shot(project,
               search_subdirs = True,
               isDragNDropHack = False):
 	"""Search a single shot for new versions of given step (anim, render, comp) etc"""
-	try:
-		printdata = locals().copy()
-		for k in ('project', 'shot'):
-			printdata[k] = printdata[k]['code'] \
-				if (printdata[k] and not isinstance(printdata[k], basestring)) else project
-		msg = (u"scan_shot(project='{project}', shot='{shot}, step={step}), renderdir='{renderdir}'").format(**printdata)
-		qshot.PRINT(msg, "scan_shot(project, shot, step)")
-		LOG.info(msg)
-		del(printdata)
-	except:
-		print "scan_shot(project, shot, step)"
+	printdata = locals().copy()
+	for k in ('project', 'shot'):
+		printdata[k] = printdata[k]['code'] \
+	        if (printdata[k] and not isinstance(printdata[k], basestring)) else project
+	msg = (u"scan_shot(project='{project}', shot='{shot}, step={step}),"
+           u" renderdir='{renderdir}'").format(**printdata)
+	LOG.important(msg)
+	del(printdata, msg)
 
 	# --------------------------------------------------------------------------
 	tm = time.time()
@@ -995,9 +999,9 @@ def scan_shot(project,
 
 	if callable(callback_before):
 		callback_before(shot)
-	LOG.debug('Resolved project: %s' % project)
-	LOG.debug('Resolved shot: %s' % shot)
-	LOG.debug('Resolved %i versions' % len(db_versions))
+	LOG.info('Resolved project: %s' % project)
+	LOG.info('Resolved shot: %s' % shot)
+	LOG.info('Resolved %i versions' % len(db_versions))
 
 	# do the scan
 	scanner = SearchShotFolder(step, shot, metadata=metadata,
@@ -1006,9 +1010,10 @@ def scan_shot(project,
                                isDragNDropHack = isDragNDropHack)
 
 	versions_on_disk = scanner.find_versions_on_disk()#dirname_match='*main-v013')
+	sys.stdout.flush()
 
 	if not versions_on_disk:
-		PRINT('No versions on %s' % shot, flush=True)
+		LOG.info('No versions on %s' % shot)
 		return []
 
 	if len(versions_on_disk)>1:
@@ -1024,19 +1029,24 @@ def scan_shot(project,
 	                  sequence = shot.sequence,
 	                  shot = shot,
 	                  isDragNDropHack = isDragNDropHack)
+	sys.stdout.flush()
 ##	for v in db_versions_new + db_versions_updated:
-##		PRINT('%s %s, %s files' % (v, v.newest, v.length), flush=True)
+##		LOG.info('%s %s, %s files' % (v, v.newest, v.length))
 ##
-##	PRINT('Updated Qshot versions on %s %s in %s seconds' \
-##	      % (shot.code, step, round(time.time()-tm,1)), flush=True)
+##	LOG.info('Updated Qshot versions on %s %s in %s seconds' \
+##	      % (shot.code, step, round(time.time()-tm,1)))
 
 	if callable(callback_after):
 		callback_after(shot, db_versions)
 
 	if create_thumbnails or refresh_thumbnail:
 		import qshot.thumbnail_party as thumbnail_party
-		thumbnail_party.create_filmstrip(db_versions,
-		                                 refresh=refresh_thumbnail)
+		for version in db_versions:
+			LOG.debug('Call create_filmstrip')
+			thumbnail_party.create_filmstrip([version],
+				                             refresh=refresh_thumbnail)
+			sys.stdout.flush()
+
 	return db_versions_new + db_versions_updated
 
 def _VERSION_DROP_HACK_(shot, dropped):
@@ -1052,7 +1062,7 @@ if __name__=='__main__':
 	# scan_shot('solan2', 'q009.0_s020.0', 'resize')
 	# olsenbanden_2016 comp 'q004.0_s005.0
 	# elias "q009.0_s001.0,q009.0_s002.0,q009.0_s003.0,q009.0_s004.0,q009.0_s005.0,q009.0_s006.0,q009.0_s007.0,q009.0_s008.0" 'cache_anim
-	PRINT('scan_shot start', flush=True)
+	LOG.info('scan_shot start')
 	scan_shot(*sys.argv[1:])
 	#  C:/Python2x/python.exe "c:/qvisten_pipeline/qshot-dev/qshot/entities/version/scan_folders_command_4.py"
 	# knutsen layout,block,anim,sim,render,comp q002.0_s020.0
