@@ -681,7 +681,7 @@ def save_versions(projectdir,
 				Version.session.add(db_version)
 		else:
 			LOG.important('Update version %s' % db_version)
-			if RENAME_VERSIONS and 'preview' in db_version.code:
+			if RENAME_VERSIONS and 'assetsim' in db_version.code:
 				name, code, layer = CODE(v.metadata['projectname'], step,
 				                         v.metadata['shotname'], v.path_base)
 				db_version.code = code
@@ -976,13 +976,11 @@ def scan_shot(project,
 	if not project:
 		project = shot.project
 
-	db_versions = shot.versions
 
 	if callable(callback_before):
 		callback_before(shot)
 	LOG.info('Resolved project: %s' % project)
 	LOG.info('Resolved shot: %s' % shot)
-	LOG.info('Resolved %i versions' % len(db_versions))
 
 	# do the scan
 	scanner = SearchShotFolder(step, shot, metadata=metadata,
@@ -1004,7 +1002,7 @@ def scan_shot(project,
 	db_versions_new, db_versions_updated = \
 	    save_versions(projectdir = project.path_root,
 	                  versions_on_disk = versions_on_disk,
-	                  db_versions = db_versions,
+	                  db_versions = shot.versions,
 	                  step = step,
 	                  project = project,
 	                  sequence = shot.sequence,

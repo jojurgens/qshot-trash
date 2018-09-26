@@ -37,7 +37,7 @@ DO_SCAN = True
 DO_THUMBNAILS = True
 REFRESH_THUMBNAIL = False
 
-def go_baby(projects, steps=None, shotnames=None,
+def main(projects, steps=None, shotnames=None,
             do_scan=DO_SCAN, do_thumbnails=DO_THUMBNAILS,
             metadata = None):
 	LOG.important('projects=%s, steps=%s, shotnames=%s' % (projects, steps, shotnames))
@@ -121,7 +121,7 @@ if __name__=='__main__':
 	if metadata and len(shotnames)>1:
 		print 'WARNING: Metadata shouldnt be passsed with multiple shots'
 
-	go_baby(projects, steps, shotnames, metadata=metadata)
+	main(projects, steps, shotnames, metadata=metadata)
 
 	#print('Did whole thing in %i seconds' % (time.time()-TM))
 	print __file__
