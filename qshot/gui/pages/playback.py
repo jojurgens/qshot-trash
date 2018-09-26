@@ -81,7 +81,7 @@ class PlaybackMixin(object):
 		if value=='False': value = False
 		self.app18.preferences2018.playPrefs[key] = value
 
-	def cmd_play(self, slectedOnly=False, step='', play_neighbors=False):
+	def cmd_play(self, slectedOnly=False, step='', play_neighbors=False, do_play=True):
 		self._debug('PLAY')
 		slected = self.get_selected_entities()
 		if self.page_type=='Task':
@@ -127,8 +127,10 @@ class PlaybackMixin(object):
 		             quicktime_TEMP_HACK2=quicktime_TEMP_HACK2,
 	                 playback_settings = self.app18.preferences2018.playPrefs,
 	                 error_callback = self.app18.gui.show_error) # step arg is 2.4
-		if rrvv:
+		if rrvv and do_play:
 			rrvv.play()
+
+		return rrvv
 
 	def cmd_export(self, *x): # deprecated
 		self._debug('')
