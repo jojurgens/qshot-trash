@@ -208,15 +208,6 @@ class SchemaError(QshotError):
 	pass
 
 from qshot.lib.error_reporting import report_exception, report_message
-def swallow(func):
-	def wrapper(*args, **kw):
-		try:
-			res = func(*args, **kw)
-		except Exception as err:
-			print 'CAUGHT ERROR: '+repr(err)
-			return
-		return res
-	return wrapper
 
 _DIE_ON_ALL  = 'qshot-dev' in __file__ or 'qshot-2' in __file__ or USERNAME in ('jo','joju')
 _DIE_ON_ALL2 = 'qshot-dev' in __file__ or 'qshot-2' in __file__ or USERNAME in ('jo','joju')
@@ -228,6 +219,8 @@ def catch_errors(func):
 			try:
 				res = func(*args, **kw)
 			except Exception as err:
+				import qshot.lib.error_handling as liberr
+				stakk = liberr.stacktrace(err)
 				print 'CAUGHT ERROR: '+repr(err)
 				return
 		return res
@@ -236,28 +229,25 @@ def catch_errors(func):
 def swallow(func):
 	def wrapper(*args, **kw):
 		if _DIE_ON_ALL2:
-			res = func(*args, **kw)
-		try:
-			res = func(*args, **kw)
-		except Exception as err:
-			return
-		return res
-	return wrapper
-
-
-def fuckface(func):
-	def goddamn_idiot(*args, **kw):
+			return func(*args, **kw)
 		try:
 			res = func(*args, **kw)
 		except Exception as err:
 			import qshot.lib.error_handling as liberr
 			stakk = liberr.stacktrace(err)
-			print '\n'.join(stakk)
-			##liberr.send_mail(subject='Fuckface made a booboo',
-			##                 message='\n'.join(stakk))
+			print 'CAUGHT ERROR: '+repr(err)
 			return
 		return res
-	return goddamn_idiot
+	return wrapper
+
+def RAISE_HELL(message):
+	"""Raise an exception when running in debug mode. Otherwise, just keep on truckin'"""
+	from exceptions import DebugError
+	if _DIE_ON_ALL:
+		raise DebugError(message)
+	else:
+		import warnings
+		warnings.warn(message)
 
 # ------------------------------------------------------------------------------
 
