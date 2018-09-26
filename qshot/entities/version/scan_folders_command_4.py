@@ -37,22 +37,6 @@ DO_SCAN = True
 DO_THUMBNAILS = True
 REFRESH_THUMBNAIL = False
 
-# Qube env vars:
-#   QBJOBID....................... 207228
-#   QBPGRPID...................... 207228
-#   QBSUBID....................... 0
-#   QB_ALLOCATIONS................ host.processors=1
-#   QB_DIR........................ C:\Program Files\pfx\qube\
-#   QB_DOMAIN..................... qube
-#   QB_JOBSLOTS................... 1
-#   QB_SUPERVISOR................. qb.qvisten.no
-##for k in sorted(os.environ.keys()):
-##	print k.ljust(30,'.'),os.environ[k]
-
-def PRINT(text):
-	print text
-	sys.stdout.flush()
-
 def go_baby(projects, steps=None, shotnames=None,
             do_scan=DO_SCAN, do_thumbnails=DO_THUMBNAILS,
             metadata = None):
@@ -61,9 +45,7 @@ def go_baby(projects, steps=None, shotnames=None,
 	found_versions = []
 	if do_scan:
 		for projectname in projects:
-			#project = resolve('Project', projectname)
 			for step in steps:
-				# dont use resolve; it fires separate queries for each entry
 				LOG.debug('Do step %s' % step)
 				print('\n'+('-'*80))
 
@@ -80,19 +62,14 @@ def go_baby(projects, steps=None, shotnames=None,
 
 					found_versions.extend(
 				        scan.scan_shot(None, shot, step, metadata=metadata))
-
 	if do_thumbnails:
 		if found_versions:
 			thumbnail_party.create_filmstrip(found_versions, refresh=REFRESH_THUMBNAIL)
 
-	PRINT('.'*100)
-	PRINT('FINISHED SCANNING IN %i SECONDS' % (time.time()-tm))
-
-
 	print('.'*100)
 	LOG.important('FINISHED SCANNING IN %i SECONDS' % (time.time()-tm))
 
-# kutoppen vfx q001.0_s006.0
+
 if __name__=='__main__':
 	print '"' + '"'.join(sys.argv) + '"'
 	print '-' * 100
@@ -106,8 +83,8 @@ if __name__=='__main__':
 			debug.wing()
 		except:
 			pass
-	#else:
-	#	qshot.attach_rollbar(swallow_stdout=False)
+	##else:
+	##	qshot.attach_rollbar(swallow_stdout=False)
 
 	tm = time.time()
 	metadata = None

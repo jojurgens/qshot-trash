@@ -8,18 +8,12 @@ import datetime as dt
 import socket
 import warnings
 
-# ------------------------------------------------------------------------------
-# set sys.path
-if 'maya' not in sys.executable:
+if __name__=='__main__':
 	import imp
 	x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot':
 		x = os.path.dirname(x)
-		if os.path.basename(x)=='':
-			raise Exception('cant find qshot directory')
-	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-	startup.startup()
-	del(imp, startup)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
 
 FASTWALK = True
@@ -1057,12 +1051,5 @@ def _VERSION_DROP_HACK_(shot, dropped):
 	          isDragNDropHack=True)
 
 if __name__=='__main__':
-	# sys.argv hakkebakke  'q001.0_s003.0' comp
-	#scan_shot('rulletrappen', 'render', 'q003.0_s001.0', None, True, True)
-	# scan_shot('solan2', 'q009.0_s020.0', 'resize')
-	# olsenbanden_2016 comp 'q004.0_s005.0
-	# elias "q009.0_s001.0,q009.0_s002.0,q009.0_s003.0,q009.0_s004.0,q009.0_s005.0,q009.0_s006.0,q009.0_s007.0,q009.0_s008.0" 'cache_anim
 	LOG.info('scan_shot start')
 	scan_shot(*sys.argv[1:])
-	#  C:/Python2x/python.exe "c:/qvisten_pipeline/qshot-dev/qshot/entities/version/scan_folders_command_4.py"
-	# knutsen layout,block,anim,sim,render,comp q002.0_s020.0

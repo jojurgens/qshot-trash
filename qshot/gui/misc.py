@@ -28,11 +28,7 @@ def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
             'seqs': None,
             'what': 'export_versions_dialog'}
 	pickle = Path().tempfile(suffix='.pcl').write(args, pickle=True)
-	##		# c:\qvisten_pipeline\qshot-dev\qshot\apps\footage\scan_footage_window.pyw
-	##		commands.append(('{python} {root}/apps/footage/scan_footage_window.pyw '
-	##			      ' "{args}"').format(python = qshot.PYTHON,
-	##		                              root = qshot.ROOT,
-	##		                              args = args)
+
 	command = ('{python} {root}/apps/footage/'
                'scan_footage_window.pyw "{pickle}"').format(python = qshot.PYTHON,
                                                             root = qshot.ROOT,
@@ -91,10 +87,6 @@ def __historyMenu__showMenu(self, pos):
 	self.exec_(QtGui.QCursor.pos())
 
 
-
-
-
-
 class ConfigMenu(QtGui.QMenu):
 	signal_restore_defaults = QtCore.pyqtSignal()
 	signal_save_settings = QtCore.pyqtSignal()
@@ -113,18 +105,15 @@ class ConfigMenu(QtGui.QMenu):
 		QtGui.QMenu.__init__(self, parent)
 		self._DICT = self.__dict__
 
-		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 		if qshot.MEGA:
 			self.APP = MEGA
 			self._app_id = MEGA.__id__
 		else:
 			self._app_id = MEGA.__id__
-		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 		self.report_window = None
 		self.setTearOffEnabled(True)
 		self.add_items()
-
 
 	def qsettings(self):
 		self._log.debug('')
@@ -142,9 +131,6 @@ class ConfigMenu(QtGui.QMenu):
 		}
 		return settings
 	settings = get_settings
-
-##	def show_logwindow(self, *x):
-##		os.startfile(qshot.ROOT_EXTERNAL+ '/logview/logview3.pyw')
 
 	def show_dicteditor(self):
 		if not any(['spyderlib-py26' in p for p in sys.path]):
@@ -181,33 +167,6 @@ class ConfigMenu(QtGui.QMenu):
 	def add_items(self):
 ##		self._log.debug('')
 		settings = self.get_settings()
-##		import socket
-##		if socket.gethostname().lower() in ('stasjon70','knut','virtuell01'):
-##			qth.makeAction(self, 'Qshot Junior',
-##				           self.show_junior,
-##			               checkable=True,)
-##			self.addSeparator()
-
-##		if 'qshot-dev' in __file__:
-##			qth.makeAction(self, 'Show Shell',
-##				           lambda: self.APP.execute_command('show_shell'),
-##			               qicons.icons.command_prompt_16)
-##
-##			qth.makeAction(self, 'Show Log Window',
-##			               lambda: self.APP.execute_command('show_logwindow'),
-##			               qshot.ROOT_EXTERNAL+ '/logview/atagar.com__section_devLog.png')
-##
-##			qth.makeAction(self, 'DictEditor',
-##			               self.show_dicteditor,
-##			               qshot.ROOT_EXTERNAL+ '/spyderlib-dictedit.png')
-##
-##			def api_docs():
-##				sys.path.insert(1, qshot.ROOT_EXTERNAL+'/spyderlib-py26')
-##			qth.makeAction(self, 'Api Docs...',
-##			               lambda *x: os.startfile(r'"%s/spyderlib-py26/spyderlib/widgets/pydocgui.pyw"' % qshot.ROOT_EXTERNAL),
-##			               qicons.icons.kukmerke)
-##
-##			self.addSeparator()
 
 		def _show_editorial_history(*x):
 			import qshot.gui.history as history
@@ -237,7 +196,6 @@ class ConfigMenu(QtGui.QMenu):
 		schedule.setTitle('Scheduling')
 		schedule.setTearOffEnabled(True)
 
-
 		qth.makeAction(schedule, 'Tripletex Sync',
 		               lambda *x: run_turtlesex(),
 		               icon=qicons.logos.tripletex_16)
@@ -263,18 +221,6 @@ class ConfigMenu(QtGui.QMenu):
 		qth.makeAction(schedule, 'Export Asset Tasks to MsProject Csv (Sabeltann)',
 	                   lambda *x: self.exportData('msproject', 'Asset', projectname),
 	                   icon=qicons.filetypes.csv)
-
-##		qth.makeAction(schedule, 'Export Shots to MsProject Csv',
-##		               lambda *x: run_script('/apps/schedule/export_qshot_shot_csv.py'),
-##		               icon=qicons.filetypes.csv,
-##		               enabled=False)
-##		schedule.addSeparator()
-##		qth.makeAction(schedule, 'Set Bid Days',
-##		               lambda *x: run_script('/apps/schedule/set_bid_days.py'),
-##		               icon=qicons.view.calendar,
-##		               enabled=False)
-
-
 		self.addMenu(schedule)
 		self.addMenu(history)
 		self.add_debug_menu()
@@ -312,7 +258,6 @@ class ConfigMenu(QtGui.QMenu):
 		qth.makeAction(self, 'About QShot',
 	                lambda *x: self.show_about_qshot.emit(),
 	                qicons.film.clapper_blue)
-
 
 		if CONFIG.debug['show_menu_labels']:
 			qth.makeAction(self, 'm-9731')
@@ -362,8 +307,6 @@ class ConfigMenu(QtGui.QMenu):
 		except:
 			pass
 		window.currentPage().page_layout.kakkakak.setContentsMargins(0, 0, 0, 0)
-##		except:
-##			pass
 
 	def exportData(self, what, entity_type, projectname):
 		self.setCursor(Qt.BusyCursor)
@@ -381,7 +324,6 @@ class ConfigMenu(QtGui.QMenu):
 		self.setCursor(Qt.ArrowCursor)
 
 
-
 class DebugMenu(QtGui.QMenu):
 	_log = register_logger(_LOGNAME+'.ConfigMenu')
 
@@ -395,7 +337,6 @@ class DebugMenu(QtGui.QMenu):
 		submenu.setTearOffEnabled(True)
 
 		parent.addAction(submenu.menuAction())
-
 
 		qth.makeAction(submenu, 'Run Database Maintenance',
 		               lambda *x: parent.signal_command.emit('run_database_maintenance',
@@ -413,10 +354,6 @@ class DebugMenu(QtGui.QMenu):
 		qth.makeAction(submenu, 'Show Shell',
 		               lambda: self.APP.execute_command('show_shell'),
 		               qshot.ROOT_EXTERNAL+ '/cmdprompt.png')
-
-##		qth.makeAction(submenu, 'ObjBrowser',
-##		               self.objBrowser,
-##		               qshot.ROOT_EXTERNAL + '/external/cmdprompt.png')
 
 		qth.makeAction(submenu, 'Show Log Window',
 	                lambda: self.APP.execute_command('show_logwindow'),
@@ -457,7 +394,6 @@ class DebugMenu(QtGui.QMenu):
 		               lambda *x: self.showStackTrace(),
 		               qicons.icons.firebug)
 
-
 		qth.makeAction(submenu, 'Database Connections',
 	                lambda x: parent.show_database_connections.emit(),
 	                qicons.icons.database)
@@ -467,12 +403,8 @@ class DebugMenu(QtGui.QMenu):
 		               lambda *x: self.addWidgetToolTips(),
 		               qicons.icons.info_12)
 
-		qth.makeAction(submenu, 'Find Widget by Address',
-		               lambda *x: qth.findByAddress(self.APP.window),
-		               qicons.icons.info_12)
-
-##		qth.makeAction(submenu, 'Find Widget bny Address',
-##		               lambda *x: self.findByAddress(),
+##		qth.makeAction(submenu, 'Find Widget by Address',
+##		               lambda *x: qth.findByAddress(self.APP.window),
 ##		               qicons.icons.info_12)
 		submenu.addSeparator()
 
@@ -590,7 +522,6 @@ def on_saved_bug_report(mainwindow, note_id):
 	if mainwindow.pages.pages['Ticket']:
 		mainwindow.pages.pages['Ticket'].load(force=[note_id]) # and highlight row
 
-
 def show_database_connections(parent):
 	LOG.debug('show_database_connections')
 	from qshot.sql.helpers import execute
@@ -603,7 +534,6 @@ def show_database_connections(parent):
 
 	text = '%i database connections\n' % (len(processlist))
 	text += '\n'.join(['%s: %i'%(k,v) for k,v in hosts.items()])
-
 	parent.show_message('Database Connections', text)
 
 
@@ -652,16 +582,6 @@ def test_database_connection(parent):
 	except Exception as err:
 		show_database_error(parent, 'connection', err)
 		return False
-##		import qshot.qt.window as qtwin
-##		win = qtwin.MessageDialog(parent, 'Database Error',
-##	        ('Could not connect to the database. This may be caused by a network error, '
-##	         'or because the database is being restarted. Please wait a little, then try '
-##	         'again. If the problem continues for more than 5 minutes, please alert Jo and Alecxander'),
-##		    message2='',
-##	        showCancel = False)
-##		win.show()
-##		win.buttonClicked.connect(lambda *x: sys.exit(0))
-
 
 def show_database_error(parent, what, err, message='', raise_exception=True):
 	LOG.debug('')
@@ -931,12 +851,6 @@ class HelpPage(QtGui.QWidget):
 		self.webview.settings().setAttribute(QtWebKit.QWebSettings.PluginsEnabled, True);
 		layout.addWidget(self.webview)
 		self.webview.setUrl(QtCore.QUrl(self._url))
-
-##	def _swallow(self, *args, **kwargs):
-##		pass
-##
-##	hotkey_pressed = _swallow
-
 
 
 class FontSizeMenu(QtGui.QMenu):

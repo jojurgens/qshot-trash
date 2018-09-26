@@ -61,7 +61,6 @@ class Window(Qg.QDialog):
 		self.build()
 		self.applySettings()
 
-
 	def build(self):
 		settings = self.settings()
 		self.mainLayout = Qg.QVBoxLayout(self)
@@ -98,9 +97,8 @@ class Window(Qg.QDialog):
 
 		#self.processWidget.layout().addItem(Qg.QSpacerItem(1, 1, Qg.QSizePolicy.Expanding,
 		#                                          Qg.QSizePolicy.Minimum))
-
-##		if self.WHAT=='scan_versions':
-##			self.processWidget.hide()
+		#if self.WHAT=='scan_versions':
+		#	self.processWidget.hide()
 
 		if self.WHAT=='export_movie_dialog':
 			self.outputSettings = _OutputSettingsWidget(self , self.project)
@@ -144,9 +142,6 @@ class Window(Qg.QDialog):
 					lay2.addItem(Qg.QSpacerItem(1, 20, Qg.QSizePolicy.Fixed,
 				                                   Qg.QSizePolicy.Fixed))
 
-			##		self.button = Qg.QPushButton('Submit')
-			##		self.button.setStyleSheet(process_dialog.ProcessWidget._buttonStyleSheet)
-			##		self.button.clicked.connect(self.go)
 					lay2.addWidget(self.buttonBox)
 					lay2.addItem(Qg.QSpacerItem(1, 1,
 				                                Qg.QSizePolicy.Fixed,
@@ -193,6 +188,7 @@ class Window(Qg.QDialog):
 			if step not in ('create','update','overwrite')\
 		        and widget.isChecked():
 					steps.append(step)
+
 		if self.WHAT=='export_movie_dialog':
 			pyscript = r'C:\qvisten_pipeline\qshot_beta\qshot\apps\export_shots_to_mov\export_shots_to_mov2.py'
 
@@ -209,57 +205,13 @@ class Window(Qg.QDialog):
 				'update_changed': self.checkBoxes['update'].isChecked(),
 				'overwrite_unchanged': self.checkBoxes['overwrite'].isChecked()}
 			return args
-##			commands = [[pyscript, str(self.args)]]
-##			return commands
 		else:
-##			import qshot.entities.version.scan_folders_command_4 as cmd
-##			args = {'steps': [x['code'] for x in steps]}
-			#'shots': ','.join([x['code'] for x in self.shots]),
-			#','.join([x['code'] for x in self.steps])
 			LOG.debug(', '.join(steps))
 			return {'steps':steps}
-			#commands = cmd.scan_versions_command(self.shots, steps, execute=False)
-			#self.processWidget.output.setPlainText(commands)
-
-
-##	def compile_command(self):
-##		if self.WHAT=='export_movie_dialog':
-##			steps = []
-##			for step, widget in self.checkBoxes.items():
-##				if step not in ('create','update','overwrite')\
-##					and widget.isChecked():
-##						steps.append(step)
-##			pyscript = r'C:\qvisten_pipeline\qshot_beta\qshot\apps\export_shots_to_mov\export_shots_to_mov2.py'
-##
-##			seqs  = [x['code'] for x in self.seqs]   if self.seqs  else None
-##			shots = [x['code'] for x in self.shots]  if self.shots else None
-##
-##			self.args = {
-##				'project':     self.project['code'],
-##				'steps':       steps,
-##				'seqs':        seqs,
-##				'shots':       shots,
-##				'output_dir':  self.outputSettings.path(),
-##				'create_new':  self.checkBoxes['create'].isChecked(),
-##				'update_changed': self.checkBoxes['update'].isChecked(),
-##				'overwrite_unchanged': self.checkBoxes['overwrite'].isChecked()}
-##			commands = [[pyscript, str(self.args)]]
-##			return commands
-##		else:
-##			shots = ','.join([x['code'] for x in self.shots])
-##			steps = ','.join([x['code'] for x in self.steps])
 
 	def accept(self):
 		LOG.debug('')
 		self.accepted.emit()
-		#commands = self.compile_command()
-		#if not self._validate_command():
-		#	return
-
-		#self.processWidget.setCommands(commands)
-		#self.processWidget.run()
-		#self.info.show()
-
 		self.buttonBox.setEnabled(False)
 
 	def onProcessFinished(self):
@@ -267,7 +219,6 @@ class Window(Qg.QDialog):
 		self.buttonBox.setEnabled(True)
 		Qg.QMessageBox.information(self, 'Finito', 'Finished',
 		                           Qg.QMessageBox.Ok)
-##		self.info.close()
 
 	def reject(self):
 		LOG.debug('')
@@ -343,7 +294,6 @@ class _OutputSettingsWidget(Qg.QGroupBox):
 			                        % dt.datetime.now().strftime('%Y-%m-%d'))
 		else:
 			self.customPath.setText('')
-
 
 	def outputType(self):
 		outType = 'editorial'
@@ -470,8 +420,6 @@ class BatchGuiApp(_qshot_core.Application):
 		super(BatchGuiApp, self).__init__(app, widget)
 		self.__dict__.update(self._initial_args)
 		del(self._initial_args)
-		#isinstance(self, _qshot_core.Application)
-
 
 	def build_gui(self):
 		self.qapplication()
@@ -485,14 +433,15 @@ class BatchGuiApp(_qshot_core.Application):
 		if self.WHAT=='export_movie_dialog':
 			pyscript = r'C:\qvisten_pipeline\qshot_testing\qshot_3_0_pyside2\qshot\apps\export_shots_to_mov\export_shots_to_mov2.py'
 			commands = [[pyscript, str(values)]]
-			return commands
+			#return commands
 		else:
 			import qshot.entities.version.scan_folders_command_4 as cmd
-			commands = cmd.scan_versions_command(self.shots, values['steps'],
-			                                     self.project['code'], execute=False)
-			return commands
+			commands = scan_versions_command(self.shots, values['steps'],
+			                                 self.project['code'])
+			#return commands
 		for c in commands:
 			LOG.debug(c)
+		return commands
 
 	def _validate_command(self):
 		if self.WHAT=='export_movie_dialog':
@@ -512,18 +461,6 @@ class BatchGuiApp(_qshot_core.Application):
 
 		self.window.processWidget.setCommands(commands)
 		self.window.processWidget.run()
-##		self.window.info.show()
-
-
-##		else:
-##			import qshot.entities.version.scan_folders_command_4 as cmd
-##			shots = ','.join([x['code'] for x in self.shots])
-##			steps = ','.join([x['code'] for x in self.steps])
-##			commands = cmd.scan_versions_command(self.shots, steps, execute=False)
-##			self.processWidget.output.setPlainText(commands)
-
-
-
 
 
 if __name__ == "__main__":
