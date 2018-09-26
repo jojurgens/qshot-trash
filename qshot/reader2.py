@@ -46,6 +46,7 @@ import qshot.config_tasks as config_tasks
 import qshot.api.project as api_project
 import qshot.sql.helpers as sqh
 NO_VALUE = qshot.NO_VALUE
+from qshot.config import dbconfig
 FLUSH = False
 COUNT_CALLS = 0
 if 1:
@@ -388,9 +389,20 @@ def add_master_version_to_shot(entities, step='date', inject=False,
 			versions_by_shot[v['shot_id']].append(v)
 		if step == 'date':
 			versions = []
+			sort_column = dbconfig.playback_by_date__order_by
 
 			for shot_versions in versions_by_shot.values():
-				shot_versions = sorted(shot_versions, key=lambda v: v['newest'])
+				shot_versions_all = sorted(shot_versions,
+				                           key=lambda v: v[dbconfig.playback_by_date__order_by])
+
+				# Exclude a few steps we don't want to show by default when
+				# showing by date (vfx, assetsim, etc)
+				shot_versions = [v for v in shot_versions_all
+				                 if v['step'] not in dbconfig.playback_by_date__exclude_steps]
+				if not shot_versions:
+					# Oh darn, we have nothing to show. Very well, show the
+					# ignored suckers after all then
+					shot_versions = shot_versions_all
 				if shot_versions:
 					versions.append(shot_versions[-1])
 
