@@ -38,7 +38,9 @@ class AppRegistry(object):
 		               'tags': None, # cache
 		               # qshot main gui only
 		               'BatchGuiApp':[],
-		               'tagCombo': {},
+		               'subscribers': {
+		                   'tagWidgets': {},
+		                   },
 		               'import_take': None }
 		self.pagewidgets = {'tagListWidget': {}}
 		self.qtwidgets = {} # only used by qshot.qt.qtwidgets
@@ -1056,6 +1058,13 @@ class Gui(object):
 			self.__class__._vlc_widget = vlcgui.PlayerWidget(parent, self)
 		return self._vlc_widget
 
+	def data_changed(self, **args):
+		# Some Qshot specific hacking here. We gonna fix this soonishly
+		# Do stuff after Api.set_column_value etc has been called.
+		#Not sure how to implement this yet.
+		if hasattr(self.window, 'data_changed'):
+			self.window.data_changed(args)
+
 Application._gui_class = Gui
 
 
@@ -1077,9 +1086,13 @@ class Api(object):
 		return self._db.select(table, columns, where,
 		                            group_by, order_by, _secret_arg='3jkedjeie')
 
-	def set_column_value(self, entity_type, ids, key, value, return_type):
-		self.registry_set_column_value.append([entity_type, ids, key, value])
-		return self._db.set_column_value(entity_type, ids, key, value, return_type)
+	def set_column_value(self, entity_type, ids, column, value, return_type):
+		args = locals().copy(); del args['self'], args['return_type']
+		self.registry_set_column_value.append([entity_type, ids, column, value])
+
+		args['result'] = self._db.set_column_value(**args)
+		self.app.gui.data_changed(what='set_column_value', **args)
+		return args['result']
 
 	def find(self, *args, **kwargs):
 		self.registry_find.append([args, kwargs])
