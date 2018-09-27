@@ -63,7 +63,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    tagEditor.TagColumn('vfx_tags', nicename='Vfx Tags',
 		                        hidden=True, private=not SM,
 		                        editable=False),
-		    tagEditor.AssetColumn(),
+		    tagEditor.AssetColumn(editable=False),
 
 			('set',         'Set',          'str',  False,      {'private': not dconf.grid_shot__show_set.getbool(projectname),
 		                                                         'textColor': Color2(look.colors.asset.set2) if SM else None}),
@@ -205,27 +205,27 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		from qshot.api import ColumnSchemaCache
 		schema = ColumnSchemaCache.get('Shot', self.PROJECTNAME_SERIOUSLY)
 
-		index = [i for i,x in enumerate(self._columns_config)
-		         if isinstance(x, version_columns.VersionColumn)][0]
-
-##		columnNames = []
-##		for entry in self._columns_config:
-##			if isinstance(entry, (list,tuple)):
-##				columnNames.append(entry[0])
-##			else:
-##				columnNames.append(entry['code'])
+		insertIndex = [i for i,x in enumerate(self._columns_config)
+		               if isinstance(x, version_columns.VersionColumn)][0]
 
 		for prop in schema:
 			code = prop.code.split('/')[-1]
 			##if code not in columnNames:
 			entry = [code, prop.name, prop.datatype, True,
-		             {'hidden': True, 'columnGroup': 'Custom Columns'}]
-			if code==qshot.C.CLOTH_PROPT_HACK:
-				col = tagEditor.AssetColumn(code=qshot.C.CLOTH_PROPT_HACK)
-				self._columns_config.insert(index, col)
+		             {'hidden': prop.default_visible,
+			          'private': prop.gui_visible,
+			          'columnGroup': prop.category or 'Custom Columns'
+			          }]
+			if prop.datatype=='assetlist':
+				qshot.C.CLOTH_PROPT_HACK
+				col = tagEditor.AssetColumn(code=code,
+				                            editable=False,
+				                            nicename=prop.name,
+				                            **entry[-1])
+				self._columns_config.insert(insertIndex, col)
 			else:
-				self._columns_config.insert(index, entry)
-			index += 1
+				self._columns_config.insert(insertIndex, entry)
+			insertIndex += 1
 
 
 	def _addStuffLast(self):

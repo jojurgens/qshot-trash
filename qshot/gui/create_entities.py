@@ -349,8 +349,6 @@ class CreateColumnSchema(CreateEntity):
 		qth.setValue(self.gui.f_link_type,
 		             self._entityData.get('link_type', 'Shot'))
 
-		#nsertProjectMenu
-
 	def _nameEdited(self, text):
 		code = h.str_safe(text).lower()
 		if code==self.gui.f_code.text():
@@ -371,7 +369,7 @@ class CreateColumnSchema(CreateEntity):
 		                                       refresh=True)
 		if column:
 			QtGui.QMessageBox.warning(self, 'Column Exists',
-			                          "A column named '%s' already exists on this project",
+			                          "A column named '%s' already exists on this project" % code,
 			                          QtGui.QMessageBox.Ok)
 			return
 
@@ -379,8 +377,8 @@ class CreateColumnSchema(CreateEntity):
 		                                          commit=True, **kwargs)
 		if self._showRestartMessage:
 			QtGui.QMessageBox.information(self, 'Created Column',
-		                              ("Please restart Qshot, then go to the\n"
-		                               "columns menu to make your new column visible"),
+		                              ("Created %s\n\nPlease restart Qshot, then go to the\n"
+		                               "columns menu to make your new column visible") % column,
 		                              QtGui.QMessageBox.Ok)
 		self.after_save.emit([column])
 
@@ -882,7 +880,8 @@ def show_dialog(parent, APPX, entity_type, project=None, sequence=None,
 		dialog = CreateAsset(parent, APPX, project)
 		dialog.show()
 	if entity_type == 'ColumnSchema':
-		dialog = CreateColumnSchema(parent, APPX, project, entityData=entityData, closeWhenDone=True)
+		dialog = CreateColumnSchema(parent, APPX, project, entityData=entityData,
+		                            closeWhenDone=True, showRestartMessage=True)
 		dialog.show()
 	if entity_type == 'Sequence':
 		dialog = CreateSequence(parent, APPX, project)

@@ -153,18 +153,18 @@ def _disgustingCustomColumnHack(self, entities, value):
 		checkboxValues[ent['id']] = value
 	checkedAssets = [id for id, state in checkboxValues.items() if state]
 
+	self._log.debug('Call appGrid.api.set_column_value to set %s = %s')
 	result = self.appGrid.api.set_column_value('Shot',
 	                                           ids = shot_ids,
 	                                           key = C.CLOTH_PROPT_HACK,
 	                                           value = checkedAssets,
 	                                           return_type = 'dict')
 
-	# inject canged value
-	##result = self.appGrid.api.UGLY_SHOTPROPT_HACK(C.CLOTH_PROPT_HACK,
-	##                                              entities, value, 'dict')
+	# inject changed value
 	changed = [{
 	    'entity_type': 'Asset',
 	    'id': entities[0]['id'],
+	    'customColumnJallaBalla': True,
 	    C.CLOTH_PROPT_HACK: value}]
 
 	self._log.debug('%s - Save done - update grid' % self._logName)
@@ -172,14 +172,19 @@ def _disgustingCustomColumnHack(self, entities, value):
 	                            caller='save_refactor._disgustingCustomColumnHack')
 
 	# Oh my God, let's try to make Python BLEED
-	# Somehow we need to update the parent shot grid, and we don't wanna spend time on that now.
+	# Somehow we need to update the parent shot grid - but we don't wanna spend
+	# time on that now, so just do it in a quick and ugly way.
 
 	# Get hold of parent Shot page - just FUCK it and go via app
+	self._log.warn('Ugly shot page update hack')
+	from qshot.api import find
+	shots = find('Shot', id=shot_ids[0], map_entity=True)
+	shots.fetch_custom_columns()
+
 	shotChanged = [{
 	    'entity_type': 'Shot',
 	    'id': shot_ids[0],
-	    #C.CLOTH_PROPT_HACK: ','.join(map(str, checkedAssets))
-	    C.CLOTH_PROPT_HACK: checkedAssets
+	    C.CLOTH_PROPT_HACK: shots[0][C.CLOTH_PROPT_HACK]
 	}]
 
 	shotpage = self.appGrid.page()
