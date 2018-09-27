@@ -1364,14 +1364,10 @@ class Form(_FormBase):
 		This fires off ``save``."""
 		key = widget.objectName()[2:]
 		self._log.debug(key)
-##		if key in ('sm_puppet', 'sm_prop_anim'):
-##			print 'FOCUS LOST ON TAG WIDGET'
 
 		if hasattr(widget, '_defaultValue') \
 		   and widget._defaultValue in (None, '') and value in (None,''):
 			return
-		if isinstance(widget._defaultValue, list):
-			qshot.RAISE_HELL('widget._defaultValue')
 
 		if not hasattr(widget, '_defaultValue'):
 			warnings.warn("widget has no property '_defaultValue'")
@@ -1380,6 +1376,8 @@ class Form(_FormBase):
 			else:
 				self.daddy.save(widget, value)
 		else:
+			if isinstance(widget._defaultValue, list):
+				qshot.RAISE_HELL('widget._defaultValue')
 			if widget._defaultValue != value:
 				self.daddy.save(widget, value)
 			elif key == 'sm_prop_anim' and (widget._defaultValue or value):

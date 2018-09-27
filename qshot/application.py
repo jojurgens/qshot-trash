@@ -316,7 +316,7 @@ class Gui(qshot.core.Gui):
 	def tags_updated(self, colname, rowdata, values):
 		"""Called from TagColumn and TagEditor after saving tags"""
 		import qshot.gui.tagEditor2 as tageditor
-		tageditor.application_refreshTagWidgets(self, colname, rowdata, values)
+		tageditor.application_refreshTagWidgets(self.app, colname, rowdata, values)
 
 	def _shell_globals(self, print_=False):
 		glob = super(Gui, self)._shell_globals(print_=False)

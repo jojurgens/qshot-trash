@@ -151,7 +151,7 @@ class PageGrid(qgrid_controller.Controller):
 
 		result = self.appx.set_column_value(entity_type = rows[0]['entity_type'],
 		                                    ids = [d['id'] for d in rows],
-		                                    key = column,
+		                                    column = column,
 		                                    value = value,
 		                                    return_type='dict')
 

@@ -106,7 +106,7 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 	self._log.debug('%s - Tell app to save stuff on %s/%s' % (self._logName, entity_type, ids))
 	result = self.appGrid.api.set_column_value(entity_type = entity_type,
 	                                           ids = ids,
-	                                           key = column,
+	                                           column = column,
 	                                           value = value,
 	                                           return_type = 'dict')
 
@@ -156,7 +156,7 @@ def _disgustingCustomColumnHack(self, entities, value):
 	self._log.debug('Call appGrid.api.set_column_value to set %s = %s')
 	result = self.appGrid.api.set_column_value('Shot',
 	                                           ids = shot_ids,
-	                                           key = C.CLOTH_PROPT_HACK,
+	                                           column = C.CLOTH_PROPT_HACK,
 	                                           value = checkedAssets,
 	                                           return_type = 'dict')
 
@@ -170,6 +170,7 @@ def _disgustingCustomColumnHack(self, entities, value):
 	self._log.debug('%s - Save done - update grid' % self._logName)
 	self.gridUpdater.updateRows(changed, highlight=True,
 	                            caller='save_refactor._disgustingCustomColumnHack')
+	self.view3().repaint()
 
 	# Oh my God, let's try to make Python BLEED
 	# Somehow we need to update the parent shot grid - but we don't wanna spend
@@ -191,7 +192,6 @@ def _disgustingCustomColumnHack(self, entities, value):
 	shotpage.pageGrid.gridUpdater.updateRows(shotChanged, highlight=True,
 	                                         caller='save_refactor._disgustingCustomColumnHack')
 	self.appGrid.window.setCursor(Qt.ArrowCursor)
-
 	shotpage.pageGrid.view3().repaint()
 
 

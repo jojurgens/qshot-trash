@@ -17,18 +17,14 @@ COMPLETER_DEFAULT_MINIMUMWIDTH = 200
 
 
 class CompleterPopup(qg.QListView):
-
 	def showEvent(self, event):
 		if self.verticalScrollBar().isVisible():
 			self.setMinimumWidth(self.sizeHintForColumn(0) + 20)
 		else:
 			self.setMinimumWidth(self.sizeHintForColumn(0) + 5)
-##		self.setMinimumHeight(self.sizeHint().height())
 		super(CompleterPopup, self).showEvent(event)
 
-
 class Completer(qg.QCompleter):
-
 	def __init__(self, words, parent, APPX, column = ''):
 		super(Completer, self).__init__(words, parent)
 		if APPX:
@@ -36,17 +32,10 @@ class Completer(qg.QCompleter):
 		self.setCaseSensitivity(Qt.CaseInsensitive)
 		self.setPopup(CompleterPopup(parent))
 
-
 class TagCompleter(Completer):
 	def __init__(self, words, parent, APP, entity_type='', project_id=None, **swallow):
 		words = APP.cache.tags.get(entity_type, project_id)
 		super(TagCompleter, self).__init__(words, parent, APP)
-
-
-##class AssetCompleter(Completer):
-##	def __init__(self, words, parent, APP, entity_type = '', project_id = None, column = ''):
-##		words = [entity_type, 'p:%s' % project_id, 'a','ab','abc']
-##		super(AssetCompleter, self).__init__(words, parent, APP)
 
 
 class Editor2(xmultitagedit.XMultiTagEdit):
@@ -314,7 +303,6 @@ class TagColumn(qgrid_columns.Column):
 			}
 		return entry
 
-
 	def _onDelegateSetModelData(self, view, editor, index, values):
 		# good god, this is ugly, but just want to get this to work.
 		# This needs to be refactored to using signals as soon as possible
@@ -353,29 +341,13 @@ class AssetColumn(TagColumn):
 		if isinstance(tags, basestring):
 			raise TypeError('this has been refactored, dude')
 
-		#if self._CODE==qshot.C.CLOTH_PROPT_HACK:
-		#	text = ', '.join(map(str, sorted(rowDataX['cloth_sim'])))
-		#	entry = {
-		#		'value':   rowDataX['cloth_sim'],
-		#		'display': text,
-		#		'hello':   'k39e1dk'
-		#	}
-		#	return entry
-
 		display = []
 		for x in tags:
-			#if self._CODE=='assets':
 			text = x.get('shortname') or x['code']
-			#else:
-			#	text = x.get('shortname') or x['code']
-            #
+
 			asstype = x['type'].lower()
 			if asstype == 'char':
 				text = '<font color=%s>%s</font>' % (COLORS.asset.char, text)
-##			elif 'morten' in asstype:
-##				text = '<font color=%s>%s</font>' % (COLORS.asset.prop_morten, text)
-##			elif 'bakery' in asstype:
-##				text = '<font color=%s>%s</font>' % (COLORS.asset.prop_bakery, text)
 			elif asstype.startswith('prop'):
 				text = '<font color=%s>%s</font>' % (COLORS.asset.prop2, text)
 			elif asstype == 'set':
@@ -393,7 +365,7 @@ class AssetColumn(TagColumn):
 	    }
 		return entry
 
-	def _TOOOOOOOOLTIP(self):
+	def __TOOOOOOOOLTIP(self):
 		assets = sorted(self.value, key=lambda x: (x['type'], x['code'].lower()))
 		text = [u'<table>']
 		text = []
@@ -411,18 +383,7 @@ class AssetColumn(TagColumn):
 
 class TagDelegate(qgrid_delegates.HtmlDelegate):
 	_cachedTags = {}
-##	_parsedTags = {}
-##	_completerClass = DictionaryCompleter
 	_editorClass = Editor2
-
-
-##	def __init__(self, parent, *args, **kwargs):
-##		super(TagDelegate, self).__init__(parent, *args, **kwargs)
-####		self.after_delegate_setvalue = kwargs.get('after_delegate_setvalue')
-####
-######		self.fitteBANG = None
-######		return
-
 
 	def createEditor(self, parent, option, index):
 		##import qshot.scratch; qshot.scratch.tageditorCraete(self, index, parent, option)
@@ -448,8 +409,8 @@ class TagDelegate(qgrid_delegates.HtmlDelegate):
 		self.eeditor.setFocus()
 
 		palette = self.eeditor.palette()
-		palette.setBrush(QtGui.QPalette.Light,
-		                 QtGui.QBrush(QtGui.QColor(50,50,50)))
+		palette.setBrush(qg.QPalette.Light,
+		                 qg.QBrush(qg.QColor(50,50,50)))
 		self.eeditor.setPalette(palette)
 		self.eeditor.show()
 
@@ -505,7 +466,6 @@ def application_refreshTagWidgets(APP, colname, rowdata, values): # 2.6.5 tags
 		listWidgets[0].load(tags)
 
 
-
 if __name__=='__main__':
 	class Test(Dialog):
 		def __init__(self, *x):
@@ -527,7 +487,6 @@ if __name__=='__main__':
 
 	def cb(*x):
 		print x
-
 
 	widget.valueChanged.connect(cb)
 	qapp.exec_()

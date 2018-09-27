@@ -402,7 +402,7 @@ class ShotAssetPropertyPanel(PagePanel):
 		qshot.C.CLOTH_PROPT_HACK
 		data = [data[0]]
 		shot_ids = [x['id'] for x in data]
-		cloth_sim = [x for s in data for x in s['cloth_sim']]
+		cloth_sim = [x['id'] for s in data for x in s['cloth_sim']]
 		condition = api.requests.assets_linked_to_seqshots('Shot', shot_ids,
 		                                                   execute=False)
 		asset_ids = condition['conditions']['conditions'][0][2]
