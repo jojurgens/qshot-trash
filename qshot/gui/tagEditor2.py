@@ -430,8 +430,56 @@ class TagDelegate(qgrid_delegates.HtmlDelegate):
 
 
 	def createEditor(self, parent, option, index):
-		import qshot.scratch
-		return qshot.scratch.tageditorCraete(self, index, parent, option)
+		#import qshot.scratch; qshot.scratch.tageditorCraete(self, index, parent, option)
+		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
+		if not colConfigX.editable:
+			return
+
+		# Failed: Parent the editor to the view, not the editor widget, so that
+		# it can be bigger than the cell
+##		view = parent.parent().parent()
+		self.eeditor = self._editorClass(parent)
+		self.eeditor.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+		self.eeditor.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+
+		self.eeditor._uglyTabHack = False
+		self.eeditor._autoResizeToContents = True
+		self.eeditor._showSelectionBorder = True
+##		self.eeditor.setFocusPolicy(Qt.StrongFocus)
+		self.eeditor.setCompleterClass(completerClass=None, column='tagstr',
+		                               entity_type=rowDataX['entity_type'],
+		                               project_id=rowDataX.get('project_id'))
+		self.eeditor.setCompleter()
+		self.eeditor.setFocus()
+###		#get, cell_coordinates relative to viewport, move widget
+##		r = option.rect#.getCoords()
+##		#self.eeditor.setGeometry(self.rect())
+##		#self.eeditor.move(r.x(),r.y())
+##		#self.eeditor._resizeToContents = True
+
+		palette = self.eeditor.palette()
+		palette.setBrush(QtGui.QPalette.Light,
+		                 QtGui.QBrush(QtGui.QColor(50,50,50)))
+		self.eeditor.setPalette(palette)
+
+
+##		self.eeditor.resize(r.width()+100,
+##	                        r.height()+100)
+##		self.eeditor.setMinimumWidth(150)
+##		self.eeditor.setMinimumHeight(60)
+##		self.eeditor.setStyleSheet('border:solid 1px blue')
+##		#vrect = view.visualRect(index)
+##		vrect = QtCore.QRect(111,111,111,111)
+####		vpoint = QtCore.QPoint(vrect.x(), vrect.y())
+####		vpoint = view.mapToGlobal(vpoint)
+##		#self.eeditor.move(vpoint)
+##		#self.eeditor.move(300, 100)
+##		self.eeditor.setGeometry(vrect)
+		self.eeditor.show()
+
+		self.parent().isEditing = True # must be included in all createEditor methods
+		return self.eeditor
+
 
 
 	def setEditorData(self, editor, index):
