@@ -430,14 +430,15 @@ class TagDelegate(qgrid_delegates.HtmlDelegate):
 
 
 	def createEditor(self, parent, option, index):
-		#import qshot.scratch; qshot.scratch.tageditorCraete(self, index, parent, option)
+		##import qshot.scratch; qshot.scratch.tageditorCraete(self, index, parent, option)
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
 		if not colConfigX.editable:
 			return
 
-		# Failed: Parent the editor to the view, not the editor widget, so that
-		# it can be bigger than the cell
-##		view = parent.parent().parent()
+		# Removed failed attempt at parenting the editor to the view instead of
+		# the editor widget, so that it can be bigger than the cell.
+		# Last version in Git 6ff0e882ef210e82cfa4c593227ef7ca51188233
+
 		self.eeditor = self._editorClass(parent)
 		self.eeditor.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
 		self.eeditor.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
@@ -445,52 +446,26 @@ class TagDelegate(qgrid_delegates.HtmlDelegate):
 		self.eeditor._uglyTabHack = False
 		self.eeditor._autoResizeToContents = True
 		self.eeditor._showSelectionBorder = True
-##		self.eeditor.setFocusPolicy(Qt.StrongFocus)
 		self.eeditor.setCompleterClass(completerClass=None, column='tagstr',
 		                               entity_type=rowDataX['entity_type'],
 		                               project_id=rowDataX.get('project_id'))
 		self.eeditor.setCompleter()
 		self.eeditor.setFocus()
-###		#get, cell_coordinates relative to viewport, move widget
-##		r = option.rect#.getCoords()
-##		#self.eeditor.setGeometry(self.rect())
-##		#self.eeditor.move(r.x(),r.y())
-##		#self.eeditor._resizeToContents = True
 
 		palette = self.eeditor.palette()
 		palette.setBrush(QtGui.QPalette.Light,
 		                 QtGui.QBrush(QtGui.QColor(50,50,50)))
 		self.eeditor.setPalette(palette)
-
-
-##		self.eeditor.resize(r.width()+100,
-##	                        r.height()+100)
-##		self.eeditor.setMinimumWidth(150)
-##		self.eeditor.setMinimumHeight(60)
-##		self.eeditor.setStyleSheet('border:solid 1px blue')
-##		#vrect = view.visualRect(index)
-##		vrect = QtCore.QRect(111,111,111,111)
-####		vpoint = QtCore.QPoint(vrect.x(), vrect.y())
-####		vpoint = view.mapToGlobal(vpoint)
-##		#self.eeditor.move(vpoint)
-##		#self.eeditor.move(300, 100)
-##		self.eeditor.setGeometry(vrect)
 		self.eeditor.show()
 
 		self.parent().isEditing = True # must be included in all createEditor methods
 		return self.eeditor
-
-
 
 	def setEditorData(self, editor, index):
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
 		value = cellDataX['edit']
 
 		if value:
-##			print 'setEditorData', value
-##			if self.fitteBANG and self.fitteBANG == value:
-##				self.fitteBANG
-##			self.fitteBANG = value
 			self.eeditor.clear()
 			if isinstance(value, (list,tuple)):
 				if isinstance(value[0], dict):
@@ -499,19 +474,16 @@ class TagDelegate(qgrid_delegates.HtmlDelegate):
 					self.eeditor.setTags(value)
 			else:
 				self.eeditor.setTags(value.split('#'))
-			# Always create an item so we dont type into the first tag, and typing works right away
+
+		# Always create an item so we dont type into the first tag, and typing works right away
 		self.editItem = self.eeditor.createItem()
 		self.eeditor.setCurrentItem(self.editItem)
 		self.eeditor.editItem(self.editItem)
-		#self.eeditor.setFocus(True)
 
 	def setModelData(self, editor, model, index):
 		tags = self.eeditor.tags()
 		tagstr = u'#'.join(tags)
 		model.setData(index, tagstr, Qt.EditRole)
-##		self.columnSingle._onDelegateSetModelData(self.parent(), editor, index, tags)
-##		super(TagDelegate, self).setModelData(editor, model, index)
-
 
 
 def application_refreshTagWidgets(APP, colname, rowdata, values): # 2.6.5 tags
