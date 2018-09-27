@@ -33,8 +33,6 @@ class Completer(qg.QCompleter):
 		super(Completer, self).__init__(words, parent)
 		if APPX:
 			self.appx = qshot.core.connect_to_app2(self, APPX, 'TagCompleter')
-		else:
-			self.appx = None
 		self.setCaseSensitivity(Qt.CaseInsensitive)
 		self.setPopup(CompleterPopup(parent))
 
@@ -59,14 +57,8 @@ class Editor2(xmultitagedit.XMultiTagEdit):
 		super(Editor2, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.__debug('')
-		if not APPX:
-			APPX = qshot.core.get_app_from_parent(parent)
-		try:
-			self.appx = qshot.core.connect_to_app2(self, APPX, 'TagEditor2')
-		except:
-			# Fix later: app not set on any parent when instancing Editor in ui file
-			self.appx = None
-			print('app not set on any parent when instancing Editor in ui file')
+		if APPX:
+			self.app18 = qshot.core.connect_to_app2(self, APPX, 'TagEditor2')
 		self.tagCreated.connect(self._emitValueChanged)
 		self.tagRemoved.connect(self._emitValueChanged)
 		self._instaLoad = False
@@ -114,9 +106,12 @@ class Editor2(xmultitagedit.XMultiTagEdit):
 
 	@qshot.catch_errors
 	def setCompleter(self, completer=None):
+		#Hack:  We need to pass app to completer, in order to be able to get tags from App.
+		if not hasattr(self, 'app18'):
+			self.app18 = qshot.core.get_app_from_parent(self)
 		if completer is None:
 			completer = self._completerClass(words=None, parent=self,
-			                                 APP=self.appx,
+			                                 APP=self.app18,
 			                                 **self._completerArguments)
 		super(Editor2, self).setCompleter(completer)
 
@@ -493,12 +488,12 @@ def application_refreshTagWidgets(APP, colname, rowdata, values): # 2.6.5 tags
 	if etype=='Shot':
 		# Refresh the tag cache if any new values inserted
 		cache = APP.cache.update_and_get_and_stuff('tags', {'entity_type': etype,
-		                                                       'project_id': pid,
-		                                                       'values': values})
+		                                                    'project_id': pid,
+		                                                    'values': values})
 		tags = cache.get(etype, pid)
 
-		combos = APP.registry.things['tagCombo'][(etype, pid)]
-		for combo in APP.registry.things['tagCombo'][(etype, pid)]:
+		widgets = APP.registry.things['tagCombo'].get((etype, pid))
+		for combo in widgets:
 			try:
 				combo.setComboData(tags)
 			except:
