@@ -169,13 +169,12 @@ if 1:
 
 
 	def tageditorCraete(self, index, parent, option):
-		self.model = self.parent().model()
-		self.index = index
-		item = index.internalPointer()
-		data = item.itemRowSourceData
+		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
+		if not colConfigX.editable:
+			return
 
-##		# Parent the editor to the view, not the editor widget, so that it can
-##		# be bigger than the cell
+		# Failed: Parent the editor to the view, not the editor widget, so that
+		# it can be bigger than the cell
 ##		view = parent.parent().parent()
 		self.eeditor = self._editorClass(parent)
 		self.eeditor.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
@@ -186,8 +185,8 @@ if 1:
 		self.eeditor._showSelectionBorder = True
 ##		self.eeditor.setFocusPolicy(Qt.StrongFocus)
 		self.eeditor.setCompleterClass(completerClass=None, column='tagstr',
-		                               entity_type=data['entity_type'],
-		                               project_id=data.get('project_id'))
+		                               entity_type=rowDataX['entity_type'],
+		                               project_id=rowDataX.get('project_id'))
 		self.eeditor.setCompleter()
 		self.eeditor.setFocus()
 ###		#get, cell_coordinates relative to viewport, move widget
@@ -207,8 +206,6 @@ if 1:
 ##		self.eeditor.setMinimumWidth(150)
 ##		self.eeditor.setMinimumHeight(60)
 ##		self.eeditor.setStyleSheet('border:solid 1px blue')
-
-
 ##		#vrect = view.visualRect(index)
 ##		vrect = QtCore.QRect(111,111,111,111)
 ####		vpoint = QtCore.QPoint(vrect.x(), vrect.y())
@@ -220,15 +217,6 @@ if 1:
 
 		self.parent().isEditing = True # must be included in all createEditor methods
 		return self.eeditor
-
-##		# tags completer
-##		import qshot.api.cache as api_cache
-##		tags = self.cachedData(item._sourceData_)
-
-##		editItem = self.eeditor.createItem()
-##		if editItem:
-##			self.eeditor.setCurrentItem(editItem)
-##			self.eeditor.editItem(editItem)
 
 
 def qtrayGAGA(parent, button):
