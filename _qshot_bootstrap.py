@@ -1,9 +1,9 @@
 from __future__ import print_function
 import os, sys, socket, time
 
-__version__ = '3.0-beta40b'
-__detailed_version__ = '3.0-beta40b'
-__doc_version__ = '3.0-beta39'
+__version__ = '3.0-beta40c'
+__detailed_version__ = '3.0-beta40c'
+__doc_version__ = '3.0-beta40c'
 __previous_version__ = '3.0-beta37'
 __release_date__ = '2063-04-05'
 
@@ -382,7 +382,7 @@ class _SplashScreenDummy:
 	def hide(self, *x, **xx): pass
 
 SPLASHSCREEN = _SplashScreenDummy()
-_SPLASHSCREEN_PATH = 'qshot_3.0.jpg'
+_SPLASHSCREEN_PATH = 'qshot_3.0_beta40.jpg'
 
 def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH):
 	VERSION_COLOR = (44,44,44)

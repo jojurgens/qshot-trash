@@ -212,17 +212,19 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			code = prop.code.split('/')[-1]
 			##if code not in columnNames:
 			entry = [code, prop.name, prop.datatype, True,
-		             {'hidden': prop.default_visible,
-			          'private': prop.gui_visible,
+		             {'hidden': True,# not prop.default_visible,
+			          'private': False, #not prop.gui_visible,
 			          'columnGroup': prop.category or 'Custom Columns'
 			          }]
 			if prop.datatype=='assetlist':
 				qshot.C.CLOTH_PROPT_HACK
+				clothInsertIndex = [i for i, x in enumerate(self._columns_config)
+				                    if isinstance(x, tagEditor.AssetColumn)][0]
 				col = tagEditor.AssetColumn(code=code,
 				                            editable=False,
 				                            nicename=prop.name,
 				                            **entry[-1])
-				self._columns_config.insert(insertIndex, col)
+				self._columns_config.insert(clothInsertIndex, col)
 			else:
 				self._columns_config.insert(insertIndex, entry)
 			insertIndex += 1
