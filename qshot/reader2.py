@@ -1047,7 +1047,7 @@ def shot_fetch_assets(shots, callback):
 def asset_fetch_shotcount(projectname, assets, callback):
 	ids = ','.join([str(x['id']) for x in assets])
 	tm = time.time()
-	if projectname in dconf.track_shot_asset_by_seq:
+	if dconf.track_shot_asset_by_seq.getbool(projectname):
 		query = """
 		SELECT x_Sequence_Asset.Asset_id, COUNT(Sequence.id) AS shot_count,
 		       Sequence.code AS seqname, Sequence.cut_duration
