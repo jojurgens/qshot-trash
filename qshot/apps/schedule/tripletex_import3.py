@@ -224,9 +224,16 @@ class TruckerTexas(object):
 		                                projectname=self._projectname,
 		                                filters = self._task_query_filters)
 		(self._tasks_by_name, self._steps_in_csv, self._entities) = task_query
+		print('Got tasks from database')
+		LOG.info('Got tasks from database, ho hey')
+		sys.stdout.flush()
 
 		# Go through each line and parse them, unless they should be ignored
 		for i, row in enumerate(self._rows):
+			if i % 100 == 0:
+				print( 'Reading row %i of %i' % ((i+1), len(self._rows)))
+				sys.stdout.flush()
+
 			if self._ignore_row(row):
 				self.logentries_ignored.append(_IgnoredTripleRow(row))
 ##				print self.logentries_ignored[-1]

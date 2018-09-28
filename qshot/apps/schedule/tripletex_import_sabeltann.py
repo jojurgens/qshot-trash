@@ -6,6 +6,7 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
 
+from tripletex_import3 import *
 import tripletex_import3 as trip
 from tripletex_import3 import setup_ipython, update_bid_days, update_db_tasks, copy_seq_to_shot
 
