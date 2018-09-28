@@ -143,18 +143,20 @@ def add_master_version_to_shot(entities,
 				s['version_latest'] = {}
 				##if inject_thumbnail:
 				##	s['thumbnail'] = {}
-
-		projectcache = api.cache.ProjectCache()
-		for v in versions.values():
-			# Add project
-			v['project'] = projectcache.get(s['project'])
-			v['projectname'] = v['project'].code
-
-			# Add paths to the version
-			if 'path_root' in v:
-				v['path_proxy'] = api.version.get_path(v, fullres=False)
-				v['path_fullres'] = api.version.get_path(v, fullres=True)
+		_add_paths_to_versions(s['project'], versions.values())
 	return versions
+
+def _add_paths_to_versions(project, versions):
+	projectcache = api.cache.ProjectCache()
+	for v in versions:
+		# Add project
+		v['project'] = projectcache.get(project)
+		v['projectname'] = v['project'].code
+
+		# Add paths to the version
+		if 'path_root' in v:
+			v['path_proxy'] = api.version.get_path(v, fullres=False)
+			v['path_fullres'] = api.version.get_path(v, fullres=True)
 
 
 def READ_find_versions(filters, query_name='q::READ_find_versions'):

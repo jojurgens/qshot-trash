@@ -353,7 +353,8 @@ class GridLoader(object):
 			ids = map(str, loaded_versions.keys())
 			query = 'SELECT %s FROM Version WHERE id IN (%s)' % (','.join(columns), ','.join(ids))
 			versiondata = execute(query)
-
+			import qshot.reader_new as rn
+			rn._add_paths_to_versions(self.project, versiondata)
 			for v in versiondata:
 				loaded_versions[v['id']].update(v)
 
