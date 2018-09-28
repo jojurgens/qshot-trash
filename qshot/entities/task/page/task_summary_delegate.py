@@ -140,7 +140,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		item, colConfig, rowSourceData, cellDataX = self.getCellDataX(index)
 		task = cellDataX['value']
 
-		STEPCOLOR = self.colorConfig(colConfig)
+		STEPCOLOR = self.colorConfig(colConfig, rowSourceData)
 		TEXTCOLORS = self.textColors[STEPCOLOR.textColorScheme]
 
 		if item.isGroupingRow:
@@ -560,26 +560,30 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 	def createEditor(self, parent, option, index):
 		pass
 
-	def colorConfig(self, columnConfig):
-##		#COLORS = self._colors.stepColors(refresh=True)
-##		COLORS = self._colors._stepColors
-##		if not COLORS:
-##			# The _stepColors dict on the Colors class may have been emptied,
-##			# for example by code reload
-##			COLORS = self._colors.stepColors(refresh=True)
-		try:
-			# Refactoring how colors work, so disable caching for now
-			COLORS = colorconf.COLORCONFIG_STEP._currentSchemeFucker
-			if columnConfig.step in COLORS and self._stepColorTest:
-				STEPCOLOR = COLORS[columnConfig.step]
-			else:
-				STEPCOLOR = COLORS['default']
-			return STEPCOLOR
-		except Exception as err:
-			self._log.exception(err)
+	def colorConfig(self, colConfigX, rowDataX):
+####		#COLORS = self._colors.stepColors(refresh=True)
+####		COLORS = self._colors._stepColors
+####		if not COLORS:
+####			# The _stepColors dict on the Colors class may have been emptied,
+####			# for example by code reload
+####			COLORS = self._colors.stepColors(refresh=True)
+##		try:
+##			# Refactoring how colors work, so disable caching for now
+		COLORS = colorconf.COLORCONFIG_STEP
+		if not hasattr(COLORS, '_currentSchemeFucker'):
+			COLORS.loadPROJECTSPECIFIC(rowDataX['project'])
+
+		scheme = COLORS._currentSchemeFucker
+		if colConfigX.step in scheme and self._stepColorTest:
+			STEPCOLOR = scheme[colConfigX.step]
+		else:
+			STEPCOLOR = scheme['default']
+		return STEPCOLOR
+##		except Exception as err:
+##			self._log.exception(err)
 
 	def getColors2019_FUCK_NO(self, painter, option, index, columnConfig,
-	                  itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
+	                          itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
 		if TIMING_COLOR:
 			tm_total = time.time()
 
