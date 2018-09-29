@@ -136,15 +136,15 @@ class ProxyModel(QtGui.QSortFilterProxyModel):
 		item matches the filter string, wildcard string or regular expression.
 		"""
 		index = self.sourceModel().index(sourceRow, 0, sourceParent)
-		data = str(index.data(constants.FILTER_ROLE))
-		return self._text in data
+		data = index.data(constants.FILTER_ROLE)
+		return self._text.lower() in data.lower()
 
 
 import qshot.qt.widgets.lineEdit
 class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 	somethingSelected = QtCore.pyqtSignal(object)
 
-	_placeHolderText = 'Loading Shots...'
+	_placeHolderText = 'Loading...'
 	_viewMaximumWidth = 250
 	_viewMaximumHeight = 350
 	_sourceModelClass = QtGui.QStandardItemModel
@@ -153,12 +153,14 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 	_completerClass = OmniCompleter
 	_delegateClass = OmnibarDelegate
 
+	#__debug = register_logger(_LOGNAME+'.EntityBar').debug
+
 	def __init__(self, parent, loader=None,
 	             showSpinner=True, autoClose=False, objectName=''):
 		#assert parent is not None
 		super(Omnibar, self).__init__(parent)
-		self.NAME = objectName or 'OmniBar'
-		self.setObjectName(self.NAME)
+		self._objectName = objectName or 'OmniBar'
+		self.setObjectName(self._objectName)
 		self._autoClose = autoClose
 		self._showSpinner = showSpinner
 
@@ -185,7 +187,7 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 		self._loader = loader
 
 		view = QtGui.QListView(self)
-		view.setObjectName(self.NAME+'/view')
+		view.setObjectName(self._objectName+'/view')
 		self._view = view
 
 		if self._viewMaximumWidth:
@@ -195,14 +197,14 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 
 		self._sourceModel = self._sourceModelClass(self)
 		self._proxyModel = self._proxyModelClass(self)
-		self._sourceModel.setObjectName(self.NAME+'/sourceModel')
-		self._proxyModel.setObjectName(self.NAME+'/proxyModel')
+		self._sourceModel.setObjectName(self._objectName+'/sourceModel')
+		self._proxyModel.setObjectName(self._objectName+'/proxyModel')
 
 		if self._proxyFilterRole:
 			self._proxyModel.setFilterRole(self._proxyFilterRole)
 
 		self._completer = self._completerClass(self._proxyModel, self)
-		self._proxyModel.setObjectName(self.NAME+'/completer')
+		self._proxyModel.setObjectName(self._objectName+'/completer')
 		self._loader.setModel(self._sourceModel)
 		self.setCompleter(self._completer)
 
@@ -212,11 +214,12 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 
 		view.setModel(self._proxyModel)
 		delegate = self._delegateClass(self, self, len(self._loader))
-		delegate.setObjectName(self.NAME+'/delegate')
+		delegate.setObjectName(self._objectName+'/delegate')
 		view.setItemDelegate(delegate)
 
 		# -- Events
-		self._completer.activated[QtCore.QModelIndex].connect(lambda x: self.doit(x))
+		self._completer.activated[QtCore.QModelIndex].connect(
+		    lambda x: self.completionSelected(x))
 		self._loader.finished.connect(lambda: self.endGather())
 
 		if self._label:
@@ -232,14 +235,15 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 		self.setText('')
 		return super(Omnibar, self).showEvent(event)
 
-	def doit(self, index):
+	def completionSelected(self, index):
 		"""Handles executing the proper function based on item selection"""
 		if isinstance(index, basestring):
 			# bug 37839 - _completer.activated passes string, not data
+			qshot.RAISE_HELL('_DATA_HACK')
 			data = self._loader._DATA_HACK
-			entry = dict((x['name'],x) for x in data).get(index)
+			entry = dict((x['name'], x) for x in data).get(index)
 			if not entry:
-				entry = dict((x['code'],x) for x in data).get(index)
+				entry = dict((x['code'], x) for x in data).get(index)
 			self.somethingSelected.emit(entry)
 		else:
 			self.somethingSelected.emit(index.data(constants.DATA_ROLE))
@@ -272,16 +276,16 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 	def _buildSpinner(self):
 		self._movie = QtGui.QMovie(self)
 		self._movie.setFileName(str(Path(__file__).parent / 'spinner.gif'))
-		self._movie.setObjectName(self.NAME+'/spinner-QMovie')
+		self._movie.setObjectName(self._objectName+'/spinner-QMovie')
 
 		self.button = QtGui.QToolButton(self)
-		self.button.setObjectName(self.NAME+'/searchButton')
+		self.button.setObjectName(self._objectName+'/searchButton')
 		self.button.setIcon(qicons2.actions.search.getQIcon())
 		self.button.setStyleSheet('border: 3px; padding: 3px;')
 		self.button.setCursor(QtCore.Qt.ArrowCursor)
 
 		self._label = QtGui.QLabel(self)
-		self._label.setObjectName(self.NAME+'/spinnerLabel')
+		self._label.setObjectName(self._objectName+'/spinnerLabel')
 		self._label.setMovie(self._movie)
 		self._label.move(self.width() - 18, 2)
 		self._label_hidden = False
