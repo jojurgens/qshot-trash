@@ -234,7 +234,7 @@ del(_executable)
 def _set_qt_globals():
 	# Do core Qt stuff here, so that splashscreen is shown before the rest of
 	# Qshot is imported (takes about 0.5 seconds, and since we're really into
-	# premature optimization, that's way too long to wait for the spashscreen)
+	# premature optimization, that's way too long to wait for the splashscreen)
 	"""
 	Set the default Qt version. This will be switched automatically to PySide/PySide2
 	inside Maya/Nuke when Qt is imported. To force using PySide with standalone
@@ -264,6 +264,7 @@ def _set_qt_globals():
 	_PYSIDE2 = QT_VERSION=='PySide2'
 	_PYSIDE  = _PYSIDE1 or _PYSIDE2
 	_QT5     = _PYQT5 or _PYSIDE2
+	_AVOID_QT5_ERRORS = _PYQT5 or _PYSIDE2
 	# QWebEngineView currently doesnt work in PySide2 (dont't know about Maya).
 	# We will set _QWEBVIEW to None if importing fails
 	_QWEBVIEW = True
@@ -280,9 +281,11 @@ def _set_qt_globals():
 	        _PYSIDE2,
 	        _PYSIDE,
 	        _QT5,
+	        _AVOID_QT5_ERRORS,
 	        _QWEBVIEW)
 
-(QT_VERSION, ROOTDIR, _PYQT, _PYQT4, _PYQT5, _PYSIDE1, _PYSIDE2, _PYSIDE, _QT5, _QWEBVIEW) = _set_qt_globals()
+(QT_VERSION, ROOTDIR, _PYQT, _PYQT4, _PYQT5, _PYSIDE1, _PYSIDE2, _PYSIDE,
+ _QT5, _AVOID_QT5_ERRORS, _QWEBVIEW) = _set_qt_globals()
 
 def _init_qt(get_qt_modules=False):
 	"""
@@ -299,15 +302,11 @@ def _init_qt(get_qt_modules=False):
 			import PyQt4
 			try:
 				import sip
-				sip.setapi(u'QDate', 2)
-				sip.setapi(u'QDateTime', 2)
-				sip.setapi(u'QString', 2)
-				sip.setapi(u'QTextStream', 2)
-				sip.setapi(u'QTime', 2)
-				sip.setapi(u'QUrl', 2)
-				sip.setapi(u'QVariant', 2)
+				for thing in ('QDate', 'QDateTime', 'QString', 'QTextStream',
+					          'QTime', 'QUrl', 'QVariant'):
+					sip.setapi(thing, 2)
 			except:
-				# Let's just asume this has already been done; it will fail soon enough otherwise
+				# Let's just asume this has already been done - Qt will fail soon enough otherwise
 				pass
 		except:
 			try:
@@ -323,7 +322,6 @@ def _init_qt(get_qt_modules=False):
 
 	tm = time.time()
 	if QT_VERSION=='PyQt4':
-
 		try:
 			from PyQt4 import QtCore, QtGui
 			QtWidgets = QtGui
@@ -355,16 +353,19 @@ def _init_qt(get_qt_modules=False):
 		# installed at some point, but leaving it here in case we need it again.
 		os.environ['QT_QPA_PLATFORM_PLUGIN_PATH'] = r'C:\qvisten_pipeline\miniconda_27-64_qt5\Library\plugins\platforms'
 		from PyQt5 import QtCore, QtGui, QtWidgets
-		QtGui.QApplication = QtWidgets.QApplication
-		QtGui.QSplashScreen = QtWidgets.QSplashScreen
+		for x in ('QApplication', 'QSplashScreen', 'QDesktopWidget'):
+			setattr(QtGui, x, getattr(QtWidgets, x))
 
 	elif QT_VERSION=='PySide2':
 		from PySide2 import QtCore, QtWidgets, QtGui
-		QtGui.QApplication = QtWidgets.QApplication
 
 	else:
 		from PySide import QtCore, QtGui
 		QtWidgets = QtGui
+
+	if QT_VERSION in ('PyQt5', 'PySide2'):
+		for x in ('QApplication', 'QSplashScreen', 'QDesktopWidget'):
+			setattr(QtGui, x, getattr(QtWidgets, x))
 
 	Qt = QtCore.Qt
 
@@ -475,7 +476,6 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH):
 		def hideEvent(self, event):
 			super(Splash, self).hideEvent(event)
 			self.__class__.VISIBLE = False
-
 
 	splashdir = ROOTDIR + '/splashscreens/'
 	if os.path.exists(splashdir+filename):
