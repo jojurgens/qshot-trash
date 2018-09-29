@@ -1,39 +1,16 @@
-#!/usr/bin/python
-# -*- coding: utf-8-*-
-
-
-#Copyright (c) 2012 Brett Dixon
-
-#Permission is hereby granted, free of charge, to any person obtaining a copy of
-#this software and associated documentation files (the "Software"), to deal in
-#the Software without restriction, including without limitation the rights to use,
-#copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the
-#Software, and to permit persons to whom the Software is furnished to do so,
-#subject to the following conditions:
-
-#The above copyright notice and this permission notice shall be included in all
-#copies or substantial portions of the Software.
-
-#THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-#IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
-#FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
-#COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
-#IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
-#WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-
-"""Omnibar widget"""
 import os, sys, datetime, time
 from fnmatch import fnmatch
 from qshot import Path
 from qshot.core import extract_thumbnail
-from qshot.qt import QtGui,QtCore,Qt
+from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.omnibar.constants as constants
 import qshot.qt.omnibar.omnibar as omnibar
 import qshot.qt.omnibar.loader as loader
 
 from qshot.api.shot import shot_searchstring
-
 from qshot.loggers import register_logger, get_logname
+from qshot import api
+import qshot.api.shot as api_shot
 _LOGNAME = get_logname('ShotGroup')
 
 class EntityDelegate(omnibar.OmnibarDelegate):
@@ -49,7 +26,6 @@ class EntityDelegate(omnibar.OmnibarDelegate):
 		srcindex = index.model().mapToSource(index)
 		data = srcindex.data(constants.DATA_ROLE)
 
-		# todo: what if no thumbnail
 		if 'thumbnail' not in data:
 			try:
 				data['thumbnail'] = extract_thumbnail(data)['thumbnail_path'] % 128
@@ -62,12 +38,19 @@ class EntityDelegate(omnibar.OmnibarDelegate):
 		doc.addResource(QtGui.QTextDocument.ImageResource,
 				        QtCore.QUrl(url), self.pixmaps[url])
 
-		html = u"""
-			<table><tr>
-			<td> <img src="{url}" width=64 height=36>
-			<td><b>{code}</b> - {cut_duration} f<br>
-			{title}</td></tr></table>""".format(**data)
-		doc.setHtml(html)
+		if data['entity_type']=='Shot':
+			html = (
+			'<table><tr>'
+			'<td> <img src="{url}" width=64 height=36>'
+			'<td><b>{code}</b> - {cut_duration} f<br>'
+			'{title}</td></tr></table>')
+		else:
+			html = (
+			'<table><tr>'
+			'<td> <img src="{url}" width=64 height=36>'
+			'<td><b>{code}</b> (sequence)<br>'
+			'{title}</td></tr></table>')
+		doc.setHtml(html.format(**data))
 
 		option.text = ''
 		QtGui.QApplication.style().drawControl(QtGui.QStyle.CE_ItemViewItem, option, painter)
@@ -75,7 +58,6 @@ class EntityDelegate(omnibar.OmnibarDelegate):
 		painter.translate(option.rect.left(), option.rect.top())
 		clip = QtCore.QRectF(0, 0, option.rect.width(), option.rect.height())
 		doc.drawContents(painter, clip)
-
 		painter.restore()
 
 
@@ -83,49 +65,30 @@ class ProxyModel(QtGui.QSortFilterProxyModel):
 	_searchStrings = {}
 	def __init__(self, parent):
 		super(ProxyModel, self).__init__(parent)
-		self._path = ''
+		self._text = ''
+		self._matcher = api_shot._ShotNameMatch()
 		#self.setDynamicSortFilter(True) # force re-evaluate
 
 	def filterAcceptsRow(self, sourceRow, sourceParent):
-		if not self._path:
+		"""
+		Returns true if the item in the row indicated by the given source_row and
+		source_parent should be included in the model; otherwise returns false.
+
+		The default implementation returns true if the value held by the relevant
+		item matches the filter string, wildcard string or regular expression.
+		"""
+		if not self._text:
 			return True
-		if self._path=='**':
-			return True
-		print 'filterAcceptsRow', self._path
-		if self._path not in self._searchStrings:
-			try:
-				self._searchStrings[self._path] = shot_searchstring(self._path)
-			except:
-				return False
-		index0 = self.sourceModel().index(sourceRow, 0, sourceParent)
-		text = self.sourceModel().data(index0).lower()
-		return fnmatch(text, self._searchStrings[self._path])
+		if self._text in self._searchStrings:
+			text = self._searchStrings[self._text]
+		else:
+			self._matcher.setSearchText(self._text)
+			text = self._matcher.wildcard_text
+			self._searchStrings[self._text] = text
 
-
-class ShotCompleter(QtGui.QCompleter):
-	def __init__(self, proxy, parent=None):
-		assert parent is not None
-		super(ShotCompleter, self).__init__(parent)
-		self._proxy = proxy
-		self.setObjectName('ShotCompleter')
-
-	def splitPath(self, path):
-		self._proxy.setFilterFixedString(str(path).lower())
-		return []
-
-	#def setModel(self, model):
-	#	self._sourceModel = model
-	#	self._sourceModel_noReally = model
-	#	super(ShotCompleter, self).setModel(model)
-    #
-	#def splitPath(self, path):
-	#	self._proxyModel = ProxyModel(self)
-	#	self._proxyModel._path = path
-	#	#self.parent()._view.setModel(self._proxyModel)
-	#	self._proxyModel.setSourceModel(self._sourceModel_noReally)
-	#	#self.setModel(self._proxyModel)
-	#	self._proxyModel.setFilterFixedString(str(path).lower())
-	#	return path
+		index = self.sourceModel().index(sourceRow, 0, sourceParent)
+		data = index.data(constants.FILTER_ROLE)
+		return fnmatch(data, text)
 
 
 class EntityBar(omnibar.Omnibar):
@@ -138,8 +101,8 @@ class EntityBar(omnibar.Omnibar):
 	_viewMaximumHeight = 350
 	_sourceModelClass = QtGui.QStandardItemModel
 	_proxyModelClass = ProxyModel
-	_proxyFilterRole = None
-	_completerClass = ShotCompleter
+	#_proxyFilterRole = None
+	#_completerClass = ShotCompleter
 	_delegateClass = EntityDelegate
 
 	def doit(self, index):
@@ -164,15 +127,12 @@ class EntityBar(omnibar.Omnibar):
 ##		QtCore.QTimer.singleShot(500, lambda: self._completer.blockSignals(False))
 
 
-
-class ShotLoader(loader.LoaderThread):
-	#dataLoaded = QtCore.Signal(list)
-
-	__debug = register_logger(_LOGNAME+'.ShotLoader').debug
+class SeqShotLoader(loader.LoaderThread):
+	__debug = register_logger(_LOGNAME+'.SeqShotLoader').debug
 
 	def __init__(self, root='', mask=None, func=None, parent=None,
 		         additional_columns=None, projectname=''):
-		super(ShotLoader, self).__init__(func, parent)
+		super(SeqShotLoader, self).__init__(func, parent)
 		self.__debug('init 1')
 
 		self._root = root
@@ -185,34 +145,46 @@ class ShotLoader(loader.LoaderThread):
 		tm = time.time()
 		from qshot.sql.helpers import execute
 		if self._additional_columns:
-			querystr = ("SELECT id, code, %s, cut_duration, title, _thumbnail "
-						"FROM Shot WHERE projectname='%s' and retired=0 "
-						"ORDER BY code") % (self._projectname,
-						                    ', '.join(self._additional_columns))
+			columns = (', ' + (', '.join(self._additional_columns))
+			           if self._additional_columns else '')
+			querystr_shot = ("SELECT id, code, cut_duration, title, _thumbnail %s"
+			                 " FROM Shot WHERE projectname='%s' and retired=0"
+			                 " ORDER BY code") % (columns, self._projectname)
 		else:
-			querystr = ("SELECT id, code, cut_duration, title, _thumbnail "
-						"FROM Shot WHERE projectname='%s' and retired=0 "
-						"ORDER BY code")  % self._projectname
-		entities = execute(querystr, scoped_session=True)
+			querystr_shot = ("SELECT id, code, cut_duration, title, _thumbnail"
+			                 " FROM Shot WHERE projectname='%s' and retired=0 "
+			                 " ORDER BY code")  % self._projectname
 
-		for s in entities:
-			s['entity_type'] = 'Shot'
+		shots = api.execute(querystr_shot, scoped_session=True,
+		                    inject={'entity_type': 'Shot'})
+
+		querystr_seq = ("SELECT id, code, title, _thumbnail"
+		                " FROM Sequence WHERE projectname='%s' and retired=0 "
+		                " ORDER BY code")  % self._projectname
+		seqs = api.execute(querystr_seq, scoped_session=True,
+		                   inject={'entity_type': 'Sequence'})
+
+		for entity in seqs + shots:
+			#s['entity_type'] = 'Shot'
 			# loader adds items to model (which has been set by EntityBar.setupCompletion)
 			# These are then accessed by ShotCompleter.update()
-			item = QtGui.QStandardItem(s['code'])
-			item.setData(s['code'], constants.FILTER_ROLE)
-			item.setData(s, constants.DATA_ROLE)
+			for k, v in entity.items():
+				if v is None:
+					entity[k] = ''
+			item = QtGui.QStandardItem(entity['code'])
+			item.setData(entity['code'], constants.FILTER_ROLE)
+			item.setData(entity, constants.DATA_ROLE)
 			self._model.appendRow(item)
 
 		self.finished.emit()
-		print 'got %i in %s' % (len(entities), time.time()-tm)
+		#print 'got %i in %s' % (len(entities), time.time()-tm)
 
 
 def main(parent, projectname, standalone=True):
 	if standalone:
 		qapp = QtGui.QApplication(sys.argv)
 
-	loader = ShotLoader(projectname=projectname)
+	loader = SeqShotLoader(projectname=projectname, additional_columns=['description'])
 	omnibar = EntityBar(parent, loader)
 
 	omnibar.setMaximumSize(QtCore.QSize(200,20))
@@ -229,15 +201,4 @@ def main(parent, projectname, standalone=True):
 
 
 if __name__=='__main__':
-	main(0, 'elias', True)
-	#qapp = QtGui.QApplication([])
-	#mainWidget = QtGui.QWidget(None)
-	#layout = QtGui.QVBoxLayout(mainWidget)
-	#
-	#loader = ShotLoader(projectname='elias')
-	#omnibar1 = EntityBar(mainWidget, loader=loader, autoClose=False)
-	#
-	#layout.addWidget(omnibar1)
-	#mainWidget.show()
-	#
-	#qapp.exec_()
+	main(0, 'kutoppen', True)
