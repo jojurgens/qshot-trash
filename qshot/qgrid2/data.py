@@ -4,6 +4,7 @@ __all__ = ['DisplayData', 'GroupingRow'] # not Row
 import time
 import qshot
 from qshot import sdict
+import qshot.qt
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.lib.dicts import DictMixin
 from columns import _EmptyCellValues
@@ -178,7 +179,7 @@ class DisplayData(QtCore.QObject):
 
 	def __init__(self, sourceData, columns, controller, requestRefreshCallback=None,
 		         gridConfig=None, **kwargs):
-		if qshot._QT5:
+		if qshot.qt._QT5:
 			super(DisplayData, self).__init__('orphan qobject')
 		else:
 			super(DisplayData, self).__init__()

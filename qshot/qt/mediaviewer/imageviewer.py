@@ -22,7 +22,7 @@ import sys
 import qshot
 
 # avoid total Maya 2017 crash on QGraphicsScene.sceneChanged signal
-_SCENE_CHANGED_SIGNAL = False # not qshot._PYSIDE2
+_SCENE_CHANGED_SIGNAL = False # not qshot.qt._PYSIDE2
 _ENABLE_METHODS_THAT_DO_NOTHING = False
 from qshot.qt import QtCore, QtGui, Qt
 
@@ -373,7 +373,7 @@ class ImageViewer(QtGui.QFrame):
 	# ------------------------------------------------------------------
 
 
-	if _SCENE_CHANGED_SIGNAL:# and not qshot._PYSIDE2:
+	if _SCENE_CHANGED_SIGNAL:# and not qshot.qt._PYSIDE2:
 		#sceneChanged = QtCore.Signal('QList<QRectF>')
 		sceneChanged = QtCore.Signal(QtCore.QRectF)
 		"""Scene Changed **Signal**.

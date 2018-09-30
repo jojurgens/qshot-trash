@@ -896,17 +896,15 @@ class HelpPage(QtGui.QWidget):
 		self.setObjectName('HelpPage')
 		if qshot.EXECUTABLE in ('nuke','houdini'):
 			return
-		try:
+		import qshot.qt.QtWebKit as QtWebKit
+		if QtWebKit._ENABLE_QTWEBKIT:
 			from qshot.qt.QtWebKit import QWebView
-		except:
-			return
-
-		layout = QtGui.QVBoxLayout(self)
-		self.webview = QWebView(self)
-		layout.addWidget(self.webview)
-		if qshot._QWEBVIEW:
+			layout = QtGui.QVBoxLayout(self)
+			self.webview = QtWebKit.QWebView(self)
+			layout.addWidget(self.webview)
 			#self.webview.settings().setAttribute(QWebSettings.PluginsEnabled, True);
 			self.webview.setUrl(QtCore.QUrl(self._url))
+
 class FontSizeMenu(QtGui.QMenu):
 	signal_setFontSize = QtCore.Signal(str)
 	def __init__(self, parent):

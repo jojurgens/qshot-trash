@@ -496,7 +496,7 @@ class SeqListWidget(QtGui.QListWidget):
 		value = verticalScrollBar.value()
 
 		# Usually, delta is 120 when scrolling upwards; -120 when scrolling down
-		if qshot._QT5:
+		if qshot.qt._QT5:
 			delta = event.angleDelta().y()
 		else:
 			delta = event.delta()

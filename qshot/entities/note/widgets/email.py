@@ -1,5 +1,6 @@
 import weakref
 import qshot
+import qshot.qt
 from qshot.qt import QtGui, QtCore, Qt
 
 SG_TAG_WIDGET = True
@@ -14,7 +15,7 @@ class EmailForm(QtGui.QWidget):
 		self.noteApp2018.connect_signals_2018('send_note_mail', self.sig2018_sendMail)
 
 		import qshot.entities.note.ui.mailwidget_ui as ui
-		if not qshot._AVOID_QT5_ERRORS:
+		if not qshot.qt._AVOID_QT5_ERRORS:
 			self.ui = ui.Ui_Form()
 			self.ui.setupUi(self)
 			self.ui.button_send_mail.clicked.connect(self.sendMail)
@@ -116,6 +117,6 @@ class EmailForm(QtGui.QWidget):
 		                           QtGui.QMessageBox.Ok)
 
 	def clear(self):
-		if not qshot._AVOID_QT5_ERRORS:
+		if not qshot.qt._AVOID_QT5_ERRORS:
 			recipients = self.ui.email_recipients.clear()
 			self.ui.email_comment.setText('')

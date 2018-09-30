@@ -25,6 +25,7 @@ Changes:
   #
 '''
 import os
+import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.QtCore import Qt, pyqtSignal, QRect, QEvent, QMimeData
 from qshot.qt.QtGui import QApplication, QVBoxLayout, QWidget, QScrollArea, QCursor

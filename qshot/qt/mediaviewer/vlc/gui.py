@@ -452,7 +452,7 @@ class PlayerWithFilmstrip(PlayerWidget):
 ##		self.loadDeferredMovie()
 ##		super(PlayerWidget, self).showEvent(event)
 
-##if qshot._PYSIDE2:
+##if qshot.qt._PYSIDE2:
 ##	class VlcPlaceHolder(QtGui.QWidget):
 ##		"""
 ##		Vlc makes PySide2 crash. This placeholder widget swallows all method

@@ -1,3 +1,4 @@
+
 """
 Qshot's ``qt`` module wraps PyQt and PySide, to minimize incompatibilities
 between the two. By default, it will select PyQt4 - except when running
@@ -52,13 +53,16 @@ When importing PyQt4, Qshot automatically sets ``sip.api`` to version 2.
 """
 __all__ = ['BlockAppSignals', 'CommandThread', 'CommandWrapper', 'MAYA_THREADING',
            'NoCrashThread', 'PIXMAP_THREAD', 'PYSIDE_QSETTINGS', 'PainterSaveRestore',
-           'assertParent', 'getWindowParent', 'isValid', 'isdeleted', 'loadUi',
+           'getWindowParent', 'isValid', 'isdeleted', 'loadUi',
            'mayaWindow', 'setObjectName2018', 'setPasteBuffer', 'set_windows_app_id',
-           'QtGui', 'QtCore', 'Qt', 'QT_VERSION']
+           'QtGui', 'QtCore', 'Qt', 'QT_VERSION', '_PYQT', '_PYQT4', '_PYQT5', '_PYSIDE1',
+           '_PYSIDE2', '_PYSIDE', '_QT5', '_AVOID_QT5_ERRORS']
 
 import os, sys
+from _qshot_bootstrap import QT_VERSION
 import qshot
-from qshot import QT_VERSION
+from _qshot_bootstrap import (QT_VERSION,  _PYQT, _PYQT4, _PYQT5, _PYSIDE1,
+                              _PYSIDE2, _PYSIDE, _QT5, _AVOID_QT5_ERRORS)
 
 # -----------------------------------------------------------------------------
 
@@ -83,23 +87,25 @@ def __do_some_import_stuff():
 	else:
 		if QT_VERSION=='PyQt5':
 			import PyQt5 as _binding
+			from PyQt5 import QtCore
 		else:
 			import PyQt4 as _binding
+			from PyQt4 import QtCore
 
-		__versiondata__ = {'binding_version': _binding.QtCore.PYQT_VERSION_STR,
-			               'qt_version': _binding.QtCore.QT_VERSION_STR}
+		__versiondata__ = {'binding_version': QtCore.PYQT_VERSION_STR,
+			               'qt_version': QtCore.QT_VERSION_STR}
 
 	__versiondata__.update({'binding': QT_VERSION,
 		                    'binding_path': os.path.dirname(_binding.__file__)})
 
 	__version__ = '{binding} {binding_version} (Qt {qt_version})'.format(**__versiondata__)
 	return __versiondata__, __version__
+__versiondata__, __version__ = __do_some_import_stuff()
 
 import QtGui
 import QtCore
 QtWidgets = QtGui
 Qt = QtCore.Qt
-__versiondata__, __version__ = __do_some_import_stuff()
 
 def _import_qtest():
 	if QT_VERSION=='PySide':
@@ -202,9 +208,9 @@ class PainterSaveRestore():
 def sipboken():
 	"""Import sip, shiboken or shiboken2, depending on which Qt binding is being used."""
 	if QT_VERSION.startswith('PySide'):
-		if qshot.QT_VERSION =='PySide':
+		if QT_VERSION =='PySide':
 			import PySide.shiboken as module
-		elif qshot.QT_VERSION=='PySide2':
+		elif QT_VERSION=='PySide2':
 			try:
 				import shiboken2 as module
 			except ImportError:
@@ -214,7 +220,7 @@ def sipboken():
 	return module
 
 def isdeleted(widget):
-	if qshot._PYQT:
+	if _PYQT:
 		return sipboken().isdeleted(widget)
 	else:
 		return sipboken().isValid(widget)
@@ -254,7 +260,7 @@ def getWindowParent():
 	elif qshot.EXECUTABLE=='maya':
 		import maya.OpenMayaUI as apiUI
 
-		if qshot._PYSIDE:
+		if _PYSIDE:
 			if QT_VERSION=='PySide':
 				import shiboken
 			else:
@@ -267,15 +273,6 @@ def getWindowParent():
 			mainWindow = apiUI.MQtUtil.mainWindow()
 			return sip.wrapinstance(long(mainWindow), QtGui.QObject)
 mayaWindow = getWindowParent
-
-def assertParent(parent):
-	if parent=='noparent':
-		parent = None
-	elif parent is None:
-		raise RuntimeError('parent is None')
-	elif not isinstance(parent, QtGui.QWidget):
-		raise TypeError("parent isn't QWidget instance")
-	return parent
 
 _OBJECTNAMES = []
 def setObjectName2018(widget, name):

@@ -6,6 +6,7 @@ import warnings
 import qshot
 import qshot.config as qsconfig
 import qshot.configg.gui as guiConfig
+import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.color import Color2
 import qshot.icons2 as qicons2
@@ -199,7 +200,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 		rect = option.rect
 
 
-		if qshot._QT5:
+		if qshot.qt._QT5:
 			QLine_F = QtCore.QLineF
 		else:
 			QLine_F = QtCore.QLine

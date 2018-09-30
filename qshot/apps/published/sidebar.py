@@ -4,7 +4,8 @@ import warnings
 
 import qshot
 from qshot import Path
-from qshot.qt import QtGui,QtCore,Qt
+import qshot.qt
+from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.qt.projexui
@@ -204,7 +205,7 @@ class AssetTocWidget(xtree.XTreeWidget):
 				return
 			if not key:
 				continue
-			if qshot._PYSIDE:
+			if qshot.qt._PYSIDE:
 				# PySide/PyQt incompatibility - tuple is cast to list
 				key = tuple(key)
 
@@ -241,7 +242,7 @@ class QCustomDelegate (QtGui.QItemDelegate):
 			#data = m.data(index, QtCore.Qt.EditRole)
 		elif column == 1:
 			key = index.model().data(index, QtCore.Qt.EditRole)
-			if qshot._PYSIDE:
+			if qshot.qt._PYSIDE:
 				# PySide/PyQt incmpatibility - tuple is cast to list
 				key = tuple(key)
 

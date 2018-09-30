@@ -1,16 +1,16 @@
 import os, sys
-import qshot
-import qshot.config
-
+from _qshot_bootstrap import (QT_VERSION, _QT5, _AVOID_QT5_ERRORS,
+                              _PYQT, _PYQT4, _PYQT5, _PYSIDE, _PYSIDE1,
+                              _PYSIDE2, _QWEBVIEW)
 
 PYSIDE_CRASH = False
 """Enable various debugging functionality, mainly borrowed from Tank. Not currently
 supported, but keep it until we figure out if we want to remove it altogether or reimplement."""
 
-if qshot.QT_VERSION == 'PyQt4':
+if QT_VERSION == 'PyQt4':
 	from PyQt4.QtGui import *
 
-elif qshot.QT_VERSION == 'PyQt5':
+elif QT_VERSION == 'PyQt5':
 	from PyQt5.QtGui import *
 	if PYSIDE_CRASH:
 		import _patch
@@ -22,10 +22,10 @@ elif qshot.QT_VERSION == 'PyQt5':
 		from PyQt5.QtWidgets import *
 	from PyQt5 import QtCore
 
-elif qshot.QT_VERSION == 'PySide':
+elif QT_VERSION == 'PySide':
 	from PySide.QtGui import *
 
-elif qshot.QT_VERSION == 'PySide2':
+elif QT_VERSION == 'PySide2':
 	from PySide2.QtGui import *
 	from PySide2.QtWidgets import *
 
@@ -52,39 +52,39 @@ elif qshot.QT_VERSION == 'PySide2':
 
 	from PySide2 import QtCore
 
-if qshot.QT_VERSION in ('PyQt5', 'PySide2'):
+if QT_VERSION in ('PyQt5', 'PySide2'):
 	QAbstractProxyModel = QtCore.QAbstractProxyModel
 	QSortFilterProxyModel = QtCore.QSortFilterProxyModel
 	QItemSelection = QtCore.QItemSelection
 	QItemSelectionModel = QtCore.QItemSelectionModel
 	QItemSelectionRange = QtCore.QItemSelectionRange
-	if qshot.QT_VERSION=='PyQt5':
+	if QT_VERSION=='PyQt5':
 		QStringListModel = QtCore.QStringListModel
 	del(QtCore)
 
 ##import qshot as _qshot
 ##from _QtWrapper.QtGui import *
 ##
-##PYSIDE = _qshot.qshot.QT_VERSION.startswith('PySide')
+##PYSIDE = _qshot.QT_VERSION.startswith('PySide')
 ##
-##if _qshot.qshot.QT_VERSION in ('PySide2', 'PyQt5'):
+##if _qshot.QT_VERSION in ('PySide2', 'PyQt5'):
 ##	from _QtWrapper.QtWidgets import *
 ##else:
 ##	from PyQt4.QtGui import *
 ##
-##PYSIDE = _qshot.qshot.QT_VERSION.startswith('PySide2')
+##PYSIDE = _qshot.QT_VERSION.startswith('PySide2')
 ##
 ####import os,sys
-####from qshot import qshot.QT_VERSION
+####from qshot import QT_VERSION
 ####
-####if qshot.QT_VERSION.lower() == 'pyside':
+####if QT_VERSION.lower() == 'pyside':
 ####	print 'PySide.QtGui'
 ####	from PySide.QtGui import *
 ####	qt5 = False
 ####	PYSIDE = True
 ####	import PySide.QtGui as PyQt_or_PySide
 ####
-####elif qshot.QT_VERSION.lower() == 'pyside2':
+####elif QT_VERSION.lower() == 'pyside2':
 ####	print 'PySide2.QtGui'
 ####	from PySide2.QtGui import *
 ####	qt5 = True
@@ -92,7 +92,7 @@ if qshot.QT_VERSION in ('PyQt5', 'PySide2'):
 ####	import PySide2.QtGui as PyQt_or_PySide
 ####
 ####else:
-####	if qshot.QT_VERSION=='PyQt5':
+####	if QT_VERSION=='PyQt5':
 ####		from PyQt5.QtGui import *
 ####		import PyQt5.QtGui as PyQt_or_PySide
 ####		qt5 = True
@@ -112,7 +112,7 @@ if qshot.QT_VERSION in ('PyQt5', 'PySide2'):
 ####del(PyQt_or_PySide)
 ####
 
-if  qshot.QT_VERSION in ('PySide', 'PySide2', 'PyQt5'):
+if  QT_VERSION in ('PySide', 'PySide2', 'PyQt5'):
 	def _setMargin(self, value):
 		"""Adds a setMargin(n) method. This is obsolete in Qt 4.3, but still available in PyQt4"""
 		self.setContentsMargins(value,value,value,value)
@@ -139,7 +139,7 @@ if  qshot.QT_VERSION in ('PySide', 'PySide2', 'PyQt5'):
 	QWidget.topLevelWidget =  topLevelWidget
 
 
-if qshot.QT_VERSION in ('PyQt5','PySide2'):
+if QT_VERSION in ('PyQt5','PySide2'):
 	import warnings
 	def deprecatedMethod(name, *x):
 		warnings.warn('PyQt5/PySide2 deprecated method: '+name)
@@ -147,7 +147,7 @@ if qshot.QT_VERSION in ('PyQt5','PySide2'):
 	QHeaderView.setMovable = lambda *x: deprecatedMethod('QHeaderView.setMovable', *x)
 	QHeaderView.setClickable = lambda *x: deprecatedMethod('QHeaderView.setClickable', *x)
 
-if qshot.QT_VERSION == 'PyQt5':
+if QT_VERSION == 'PyQt5':
 	# Monkeypatch a few things. This is safer than subclassing, to avoid wrong
 	# results when calling isisnstace(x, QApplication) etc
 	QApplication.UnicodeUTF8 = 111
@@ -168,4 +168,4 @@ if qshot.QT_VERSION == 'PyQt5':
 ##			return text
 
 
-del(os,qshot)
+del(os)

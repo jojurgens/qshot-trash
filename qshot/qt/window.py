@@ -1,5 +1,5 @@
 import os, sys
-from qshot.qt import QtCore, QtGui, Qt, assertParent
+from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
 
 class MainWindow(QtGui.QMainWindow):
@@ -383,7 +383,7 @@ class MessageDialog(QtGui.QDialog):
 	             exitOnClose = False,
 	             showDetails= False
 	             ):
-		parent = assertParent(parent)
+		parent = qth.assertParent(parent)
 		super(MessageDialog, self).__init__(parent)
 
 		self.setWindowModality(QtCore.Qt.ApplicationModal)

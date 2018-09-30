@@ -1,5 +1,6 @@
 
 import qshot
+import _qshot_bootstrap
 from qshot.qt import QtCore, QtGui, QtWebKit
 
 
@@ -10,7 +11,7 @@ class ActivityTab(QtGui.QWidget):
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'ActivityTab')
 		lay = QtGui.QVBoxLayout(self)
 
-		if qshot._QWEBVIEW:
+		if QtWebKit._ENABLE_QTWEBKIT:
 			self.textEdit = QtWebKit.QWebView(self)
 		else:
 			self.textEdit = QtGui.QTextEdit(self)
@@ -62,7 +63,7 @@ class ActivityTab(QtGui.QWidget):
 		##self._do_load(ids)
 
 	def _do_load(self, thread, html):
-		if not qshot._QWEBVIEW:
+		if not QtWebKit._ENABLE_QTWEBKIT:
 			self.textEdit.setHtml('')
 			self.textEdit.setHtml(html)
 		else:

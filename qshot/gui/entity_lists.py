@@ -5,7 +5,8 @@ import sys, os
 import qshot
 from qshot import Path
 import qshot.api as api
-from qshot.qt import QtGui,QtCore,Qt
+import qshot.qt
+from qshot.qt import QtGui, QtCore ,Qt
 from qshot.qt.projexui.xwidgets import xtreewidget
 import qshot.config_tasks as config_tasks
 from qshot.config import status as cnf_status
@@ -108,7 +109,7 @@ class EntityListDelegate (QtGui.QItemDelegate):
 			#data = m.data(index, QtCore.Qt.EditRole)
 		elif column == 1:
 			key = index.model().data(index, QtCore.Qt.EditRole)
-			if qshot._PYSIDE:
+			if qshot.qt._PYSIDE:
 				# PySide/PyQt incmpatibility - tuple is cast to list
 				key = tuple(key)
 
