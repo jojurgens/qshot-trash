@@ -49,7 +49,7 @@ if 1:
 
 		if state not in ('no_notes', 'no_entity', 'create_note', 'read_note',
 		                 'edit_note', 'add_reply', 'no_visible'):
-			raise qshot.ArgumentError('state=%s' % state)
+			raise qshot.exc.ArgumentError('state=%s' % state)
 
 		self.DADDY.newNoteBox.setVisible(state!='no_entity' and not isNotePage)
 

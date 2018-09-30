@@ -163,13 +163,13 @@ def property_schema(project, link_type, code, name, datatype,
 
 	if not records:
 		if not create_missing:
-			raise qshot.NothingFoundError('CustomColumn %s not found')
+			raise qshot.exc.NothingFoundError('CustomColumn %s not found')
 		else:
 			propschema = ColumnSchema(**ARGS)
 			#if commit:
 			propschema.add_to_session(commit=True)
 	elif len(records) > 1:
-		raise qshot.FindOneError('Found more than one ColumnSchema matching filters')
+		raise qshot.exc.FindOneError('Found more than one ColumnSchema matching filters')
 	else:
 		propschema = records[0]
 	return propschema

@@ -46,16 +46,16 @@ def split_shot(project, shot,
 	if second_shot_name:
 		if Shot.find(Shot.code==second_shot_name,
 	                 Shot.project_id==project['id']):
-			raise qshot.UniqueNameError('A shot named %s in project %s already exists' \
+			raise qshot.exc.UniqueNameError('A shot named %s in project %s already exists' \
 		                                % (second_shot_name, project['code']))
 
 	import qconfig.naming as qname
 	if not qname.is_shotname(second_shot_name):
-		raise qshot.ArgumentError('Shot name not correctly formatted')
+		raise qshot.exc.ArgumentError('Shot name not correctly formatted')
 
 	if second_shot_startframe <= shot['edit_in'] \
 	   or second_shot_startframe > shot['edit_out']:
-		raise qshot.ArgumentError('Start frame must be within the bounds of'
+		raise qshot.exc.ArgumentError('Start frame must be within the bounds of'
 				                  ' shot being split (%i-%i)' % (shot['edit_in'], shot['edit_out']))
 
 	# todo: compensate for play_in/play_out?

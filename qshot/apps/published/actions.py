@@ -820,7 +820,7 @@ class SaveAsCommand(Command):
 			self._integrator.execute(self._operation, filepath, context)
 			return True
 		else:
-			raise qshot.HandledError('User cancelled SaveAsCommand')
+			raise qshot.exc.HandledError('User cancelled SaveAsCommand')
 
 
 

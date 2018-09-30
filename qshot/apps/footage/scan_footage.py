@@ -333,7 +333,7 @@ def __scan_versions_command__QSHOT_2(entities, steps=None, projectname=''):
 	LOG.debug('')
 	if not projectname:
 		if len(set([x['project']['code'] for x in entities])) > 1:
-			raise qshot.ArgumentError('entities belong to more than one project')
+			raise qshot.exc.ArgumentError('entities belong to more than one project')
 		projectname = entities[0]['project']['code']
 
 	args = {
@@ -367,7 +367,7 @@ def __scan_versions_command__QSHOT_2(entities, steps=None, projectname=''):
 def scan_versions_command(entities, steps=None, projectname=''):
 	if not projectname:
 		if len(set([x['project']['code'] for x in entities])) > 1:
-			raise qshot.ArgumentError('entities belong to more than one project')
+			raise qshot.exc.ArgumentError('entities belong to more than one project')
 		projectname = entities[0]['project']['code']
 
 	args = {'python': qshot.PYTHON,

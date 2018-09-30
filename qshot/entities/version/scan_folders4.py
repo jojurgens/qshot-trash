@@ -786,7 +786,7 @@ def set_master(versions, step, take=None, commit=False):
 	shot_ids = [v.shot_id for v in versions]
 	shot_ids = [v.shot_id for v in versions if v.shot_id is not None]
 	if len(set(shot_ids)) > 1:
-		raise qshot.ArgumentError('Versions belong to more than one shot')
+		raise qshot.exc.ArgumentError('Versions belong to more than one shot')
 
 	versions = sorted(versions, key=lambda x: x.code)
 	versions.reverse()

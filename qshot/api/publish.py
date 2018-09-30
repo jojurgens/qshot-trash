@@ -28,7 +28,7 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 	                              ('entity',entity), ('category',category), ('step',step),
 	                              ('workfile',workfile)) if y in ('',None)]
 	if missing_args:
-		raise qshot.ArgumentError('Missing required argument: %s' % ', '.join(missing_args))
+		raise qshot.exc.ArgumentError('Missing required argument: %s' % ', '.join(missing_args))
 	if not isinstance(entity, (list,set,tuple, EntityList)):
 		# We allow passing list OR single entity. This is then set on
 		# ProjectFile.shots, ProjectFile.assets etc. Should probably rename the argument.
@@ -42,7 +42,7 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 		thumbnail = str(thumbnail)
 
 	if not add_to_session and commit:
-		raise qshot.ArgumentError('`add_to_session` cannot be False when `commit` is True')
+		raise qshot.exc.ArgumentError('`add_to_session` cannot be False when `commit` is True')
 	#---------------------------------------------------------------------------
 
 	if isinstance(workfile, ProjectFile):
@@ -201,10 +201,10 @@ def register_publish(workfile, release_files, public_files, snapshot_file='',
 
 	# TODO: Single/multi version workflow - raise if re-publishing with multi workflow
 	##if workfile.publish_event:
-	##    raise qshot.DatabaseError('WorkFile %s has already been published')
+	##    raise qshot.exc.DatabaseError('WorkFile %s has already been published')
 
 	if not add_to_session and commit:
-		raise qshot.ArgumentError('`add_to_session` cannot be True when `commit` is False')
+		raise qshot.exc.ArgumentError('`add_to_session` cannot be True when `commit` is False')
 	path = Path(workfile.code)
 
 	if isinstance(thumbnail, dict):

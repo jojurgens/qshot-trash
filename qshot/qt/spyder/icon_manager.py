@@ -258,7 +258,7 @@ def icon2(name, **kwargs):
         kwargs['color'] = QColor(200,200,200) # darkscheme
 
     if any([k not in ('color', 'color_disabled', 'opacity', 'scale_factor') for k in kwargs]):
-        raise qshot.ArgumentError('Unknown argument to icon_manager.icon2')
+        raise qshot.exc.ArgumentError('Unknown argument to icon_manager.icon2')
     if name in SPYDER_FONTS:
         args, kwargs2 = SPYDER_FONTS[name]
         kwargs2.update(kwargs)

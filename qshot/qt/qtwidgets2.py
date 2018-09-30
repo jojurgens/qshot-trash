@@ -293,7 +293,7 @@ class SpinBox(QtGui.QSpinBox, Base):
 class SpacerItem(QtGui.QSpacerItem, Base):
 	def __init__(self, parent, width=1, height=1, expandWidth=False, expandHeight=False, **kwargs):
 		if (expandWidth, expandHeight) == (False, False):
-			raise qshot.ArgumentError("Width and height can't both be False")
+			raise qshot.exc.ArgumentError("Width and height can't both be False")
 		if expandWidth is True:
 			horPolicy = QtGui.QSizePolicy.Expanding
 		elif expandWidth is False:

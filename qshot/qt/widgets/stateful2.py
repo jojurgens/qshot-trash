@@ -18,9 +18,9 @@ class StatefulWidget(object):
 		self.DICT = self.__dict__
 
 		if not objectName2018:
-			raise qshot.ArgumentError('objectName2018 cannot be empty')
+			raise qshot.exc.ArgumentError('objectName2018 cannot be empty')
 		if objectName2018 in self._objectNames:
-			raise qshot.ArgumentError("A stateful widget named '%s' already exists" % objectName2018)
+			raise qshot.exc.ArgumentError("A stateful widget named '%s' already exists" % objectName2018)
 
 		self._OBJECTNAME = objectName2018
 		self.setObjectName(objectName2018)

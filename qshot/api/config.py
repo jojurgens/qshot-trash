@@ -74,7 +74,7 @@ class Config(object):
 ##		if not projectname \
 ##		   and code not in self.config \
 ##		   and code in self.projects['default']:
-##			raise qshot.ArgumentError("Must specify project, or 'default' as project name")
+##			raise qshot.exc.ArgumentError("Must specify project, or 'default' as project name")
 
 		value = qshot.NULL
 		if projectname:
@@ -182,7 +182,7 @@ class Config2(Config):
 		If projectname is given, then the second argument must be the code.
 		The remaining arguments must be passed as keyword arguments for this to work. """
 		if third_argument_hack is not self.HACK:
-			raise qshot.ArgumentError('Only the first two arguments can be passed'
+			raise qshot.exc.ArgumentError('Only the first two arguments can be passed'
 			                          ' as positional arguments. Use keyword'
 			                          ' arguments for the rest')
 		if projectname_or_code and not code:
@@ -206,7 +206,7 @@ class Config2(Config):
 ##		if not projectname \
 ##		   and code not in self.config \
 ##		   and code in self.projects['default']:
-##			raise qshot.ArgumentError("Must specify project, or 'default' as project name")
+##			raise qshot.exc.ArgumentError("Must specify project, or 'default' as project name")
 
 		value = qshot.NULL
 		if projectname:

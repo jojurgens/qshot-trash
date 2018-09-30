@@ -150,7 +150,7 @@ class TruckerTexas(object):
 			if isinstance(entity_types, basestring):
 				entity_types = [entity_types]
 			if any([x not in ('Sequence','Asset') for x in entity_types]):
-				raise qshot.ArgumentError("entity_types can only be 'Sequence' and/or 'Asset'")
+				raise qshot.exc.ArgumentError("entity_types can only be 'Sequence' and/or 'Asset'")
 			self._entity_types = entity_types
 		else:
 			self._entity_types = ('Sequence','Asset')

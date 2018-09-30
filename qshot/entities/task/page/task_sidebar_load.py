@@ -247,7 +247,7 @@ def getSidebarFilters(taskSidebarGuiValues, caller):
 	_debug2('getSidebarFilters - caller: %s' % caller)
 	assert caller
 	if not taskSidebarGuiValues:
-		raise qshot.ArgumentError('taskSidebarGuiValues')
+		raise qshot.exc.ArgumentError('taskSidebarGuiValues')
 	gui_values = taskSidebarGuiValues
 	f = taskSidebarGuiValues.copy()
 

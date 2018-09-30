@@ -480,7 +480,7 @@ class Controller(QtCore.QObject):
 			# Hmm... DisplayData isn't set when grid is empty - eg no filters
 			# matched - which causes problems when we add new rows
 			if not insertNew:
-				raise qshot.ArgumentError('Found no matching rows to update'
+				raise qshot.exc.ArgumentError('Found no matching rows to update'
 				                          '- try passing `insertNew=True`')
 			else:
 				self.load(rows)

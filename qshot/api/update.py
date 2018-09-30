@@ -83,7 +83,7 @@ def batch_update(entity_type,
 		warnings.warn('batch_update %s: No changes to save' % entity_type)
 		return
 	if not declarative and events:
-		raise qshot.ArgumentError('events cannot be used when declarative is False')
+		raise qshot.exc.ArgumentError('events cannot be used when declarative is False')
 
 	if declarative:
 		result = _update_declarative(entity_type, changes, events,
@@ -115,7 +115,7 @@ def batch_update(entity_type,
 
 	if commit_for_real: # hack hack hack
 		if not declarative:
-			raise qshot.ArgumentError('commit_for_real and not declarative')
+			raise qshot.exc.ArgumentError('commit_for_real and not declarative')
 
 		import qshot.sql.model as m
 		m.commit(events=events)
@@ -254,7 +254,7 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 	ids = sorted(set([x['id'] for x in kwargs['changes']]))
 	entities = table.find(table.id.in_(ids))
 	if len(ids) != len(entities):
-		raise qshot.FilterError('Could not find all entities specified in update list')
+		raise qshot.exc.FilterError('Could not find all entities specified in update list')
 	del(ids)
 	entities_by_id = dict((x.id,x) for x in entities)
 
@@ -286,7 +286,7 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 				# with __ are only used for debugging.
 				continue
 			##elif not hasattr(record, colname):
-			##	raise qshot.SchemaError('%s is not a column on %s' % (colname, kwargs['entity_type']))
+			##	raise qshot.exc.SchemaError('%s is not a column on %s' % (colname, kwargs['entity_type']))
 
 			value_orig = getattr(record, colname, None)
 			if value == value_orig:
@@ -306,7 +306,7 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 					##	entry['columns']['code'] = value
 					##else:
 					# Todo: Check for this *before* we start modifying the SqlAlchemy records
-					raise qshot.ArgumentError('got multiple entries for column %s on %s %i' \
+					raise qshot.exc.ArgumentError('got multiple entries for column %s on %s %i' \
 				                              % (colname, kwargs['entity_type'], record.id))
 
 				entry['columns'][colname] = {c.OLD_VALUE: value_orig,
@@ -389,7 +389,7 @@ def set_column_value(entity_type, ids, column, value, return_type='dict'):
 		records = table.find(table.id.in_(ids))
 
 	if not records:
-		raise qshot.NothingFoundError('found nothing')
+		raise qshot.exc.NothingFoundError('found nothing')
 
 	for rec in records:
 		setattr(rec, column, value)
@@ -418,7 +418,7 @@ def set_column_value(entity_type, ids, column, value, return_type='dict'):
 			import properties as api_custcol
 			api_custcol.fetch(result)
 	else:
-		raise qshot.ArgumentError('Missing return_type')
+		raise qshot.exc.ArgumentError('Missing return_type')
 
 	if isinstance(ids, (int, long)):
 		return result[0]
@@ -444,7 +444,7 @@ def _set_record_value(record, column, value, validate=True, placeholder_hack=Fal
 
 	elif not hasattr(record, column):
 		if not qshot.CUSTOM_COLUMNS:
-			raise qshot.SchemaError("'%s' is not a column on %s" %
+			raise qshot.exc.SchemaError("'%s' is not a column on %s" %
 				                    (column, record.__tablename__))
 		else:
 			# See if this is a custom colum
@@ -458,7 +458,7 @@ def _set_record_value(record, column, value, validate=True, placeholder_hack=Fal
 				    qshot.C.api_customcolumn: custcol
 					}
 			else:
-				raise qshot.SchemaError("'%s' is not a column on %s" %
+				raise qshot.exc.SchemaError("'%s' is not a column on %s" %
 					                    (column, record.__tablename__))
 	else:
 		current_value = getattr(record, column)

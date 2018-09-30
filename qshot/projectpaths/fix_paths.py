@@ -24,7 +24,7 @@ def fix_path(entity_type, operation, column, entities, text, text2=''):
 			elif operation=='replace':
 				new_path = old_path.replace(text, text2)
 			else:
-				raise qshot.ArgumentError('replace')
+				raise qshot.exc.ArgumentError('replace')
 
 			if old_path != new_path:
 				if new_path.startswith('/'):

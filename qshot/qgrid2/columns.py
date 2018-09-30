@@ -153,7 +153,7 @@ class ColumnConfig(object):
 		}
 		if code in self.args.get('hideColumns2016', []):
 			if 'hidden' in kwargs:
-				raise qshot.ArgumentError('hidden specified in both self.args and column config')
+				raise qshot.exc.ArgumentError('hidden specified in both self.args and column config')
 			col['hidden'] = True
 
 		col.update(kwargs)
@@ -290,7 +290,7 @@ class ColumnConfig2(ColumnConfig):
 			self.editable = editable
 		if not hasattr(self, 'code'):
 			if not self.name:
-				raise qshot.ArgumentError('code/name missing in column definition')
+				raise qshot.exc.ArgumentError('code/name missing in column definition')
 			self.code = self.name
 
 		self._CODE = code
@@ -731,7 +731,7 @@ class ColumnList(DictMixin):
 		if errors=='ignore':
 			return None
 		else:
-			raise qshot.ArgumentError("No column named %s found" % colName)
+			raise qshot.exc.ArgumentError("No column named %s found" % colName)
 
 	def _addDebugTooltip(self, c):
 		def _tr(label, value):

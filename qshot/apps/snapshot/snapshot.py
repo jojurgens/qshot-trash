@@ -119,7 +119,7 @@ class SnapShot(object):
 	def show_thumbnail_dialog(self, parent=None):
 ##		self._log.info('')
 		if self.args['thumbnail_data']:
-			raise qshot.ArgumentError('Write boring error message here')
+			raise qshot.exc.ArgumentError('Write boring error message here')
 		self._log.debug("show_thumbnail_dialog(%s, '%s', %s)")
 		args = self.args
 		dlg = snapshot_widget.MainDialog(
@@ -524,7 +524,7 @@ def main(sourcefile='', **kwargs):
 		widget = getWindowParent()
 	else:
 		if not sourcefile:
-			raise qshot.ArgumentError('Missing sourcefile')
+			raise qshot.exc.ArgumentError('Missing sourcefile')
 		app = QtGui.QApplication([])
 		from qshot.qt.darkscheme import applyScheme
 		applyScheme(app, style='Plastique')

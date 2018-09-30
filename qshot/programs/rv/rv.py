@@ -216,7 +216,7 @@ class PlayList(sdict):
 		# BUG 9198: get_input/outout are using self.rv_options, not whatever is passed here
 		for k,v in kwargs.items():
 			if k in self.rv_options and self.rv_options[k] != v:
-				raise qshot.ArgumentError('kwargs/rv_options mismatch: %s' % k)
+				raise qshot.exc.ArgumentError('kwargs/rv_options mismatch: %s' % k)
 
 		# Create the session file, or the footage string - [ source.#exr audio.wav ]
 		source = self.get_input(head=head, tail=tail, unc=output.endswith('.mov'), rvio=True)
@@ -376,7 +376,7 @@ class PlayList(sdict):
 		for shot in INPUT:
 			# 2015-03-16: Only pass audio as part of input
 			if self.args.get('audio') not in (None,'', False, -666):
-				raise qshot.ArgumentError('audio')
+				raise qshot.exc.ArgumentError('audio')
 
 		if self.use_session():
 			import qshot.programs.rv.session as session

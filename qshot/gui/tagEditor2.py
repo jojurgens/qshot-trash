@@ -67,7 +67,7 @@ class Editor2(xmultitagedit.XMultiTagEdit):
 		elif completerArguments['column']=='tagstr':
 			self._completerClass = TagCompleter
 		else:
-			raise qshot.ArgumentError('completerClass')
+			raise qshot.exc.ArgumentError('completerClass')
 
 		if instaLoad:
 			self._instaLoad = True

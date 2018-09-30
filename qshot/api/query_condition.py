@@ -7,7 +7,7 @@ import datetime as dt
 import warnings
 import qshot
 from qshot import constants as c
-from qshot import ArgumentError, FilterError
+from qshot.core.exceptions import ArgumentError, FilterError
 import sqlalchemy
 from sqlalchemy.sql.expression import BooleanClauseList
 import qshot.sql.model as m
@@ -128,7 +128,7 @@ def do_condition(E, condition, cond_joins):
 				if isinstance(cond, list) and c.JOIN_OPERATOR in cond[0]: # join2
 					# 9786976 -relational condition removed
 					# Cheap hacks galore
-					raise qshot.FilterError('deprecated operator: >#>')
+					raise qshot.exc.FilterError('deprecated operator: >#>')
 				else:
 					# What's this? Refactor? Ive completely forgotten!
 					# no, wait, I know: it turns the condition into an instance
@@ -159,7 +159,7 @@ def do_condition(E, condition, cond_joins):
 						expression # breakpoint 2018-07-12
 
 		if any([x is None for x in expr_list]):
-			raise qshot.QueryError('predicate is None')
+			raise qshot.exc.QueryError('predicate is None')
 
 		if expr_list is None or expr_list == []:
 			qshot.RAISE_HELL('no expressions')
@@ -363,7 +363,7 @@ def do_single_clause(E, condition):
 					elif comparison in kw._like_operators:
 						clause = OR(*[like(attr, comparison, v) for v in values])
 					else:
-						raise qshot.FilterError('skldjsjdiksjidjsiudi9su')
+						raise qshot.exc.FilterError('skldjsjdiksjidjsiudi9su')
 
 		elif isinstance(value, dict):
 			if comparison != 'is':
@@ -395,7 +395,7 @@ def do_single_clause(E, condition):
 				clause = attr.__ge__(value)
 			elif comparison == kw.on:
 				if str(attr.property.columns[0].type) not in ('DATE','DATETIME'):
-					raise qshot.FilterError("'on' comparisions can only be used on date and datetime columns")
+					raise qshot.exc.FilterError("'on' comparisions can only be used on date and datetime columns")
 				else:
 					clause = _on_date(attr, value)
 			else:
@@ -408,15 +408,15 @@ def _check_comparision_argument(comparison):
 	op = comparison
 	if op.startswith('!'):
 		#op = op[1:]
-		raise qshot.FilterError('Negating operators is disabled for the time being')
+		raise qshot.exc.FilterError('Negating operators is disabled for the time being')
 
 	if op not in kw._operators:
 		if op in kw._allowed:
 			warn = ("Filter operator name: '%s' should be '%s'"
 	                % (op, kw._allowed[op]))
-			raise qshot.FilterError(warn)
+			raise qshot.exc.FilterError(warn)
 		else:
-			raise qshot.FilterError("Unknown filter operator: '%s'" % op)
+			raise qshot.exc.FilterError("Unknown filter operator: '%s'" % op)
 
 	return comparison
 
@@ -442,7 +442,7 @@ def _any_or_none(field, comparison, value):
 	errormessage = ("Invalid operator '%s' for filtering by NULL/empty strings. "
 	                "Only 'is' and 'is_not' are supported.") % comparison
 	if value in (None,'','- None','None','NONE','NULL','- All','- Any'):
-		#raise qshot.FilterError("Use '$NULL' when filtering by NULL or empty strings")
+		#raise qshot.exc.FilterError("Use '$NULL' when filtering by NULL or empty strings")
 		value = '$NULL'
 	if isinstance(value, tuple):
 		raise TypeError('tuple') # why the fuck. We do allow lists
@@ -455,7 +455,7 @@ def _any_or_none(field, comparison, value):
 			if x in (None,'','- None','None','NONE','NULL','- All','- Any'):
 				value[i] = '$NULL'
 		#if any([x in (None,'','- None','- All') for x in value]):
-		#	raise qshot.FilterError("Use '$NULL' when filtering by NULL or empty strings")
+		#	raise qshot.exc.FilterError("Use '$NULL' when filtering by NULL or empty strings")
 
 		if '$NULL' in value:
 			value = value[:]
@@ -466,7 +466,7 @@ def _any_or_none(field, comparison, value):
 			elif comparison=='is_not':
 				return AND(field.notin_(value), field != None)
 			else:
-				raise qshot.FilterError(errormessage)
+				raise qshot.exc.FilterError(errormessage)
 		return
 
 	elif value == '$NULL':
@@ -805,7 +805,7 @@ def _get_rid_of_bobby(value):
 		if hasattr(value, 'this_is_bobby'):
 			value = value.value
 		elif hasattr(value, 'silly_billy'):
-			raise qshot.FilterError('This is the wrong Bobby!')
+			raise qshot.exc.FilterError('This is the wrong Bobby!')
 	return value
 
 def _terrible_version_light_render_step_hack(value):

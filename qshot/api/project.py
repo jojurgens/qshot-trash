@@ -32,7 +32,7 @@ def create_project(code,
 
 	if not name:
 		if not code:
-			raise qshot.ArgumentError('Must specify name or code')
+			raise qshot.exc.ArgumentError('Must specify name or code')
 		name = code
 		code = h.str_safe(code.lower())
 	if not code:

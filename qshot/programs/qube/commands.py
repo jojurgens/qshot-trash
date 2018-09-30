@@ -48,7 +48,7 @@ def qube_gui_command(operation, arg, jobids):
 	elif operation=='search_versions':
 		search_versions(jobs)
 	else:
-		raise qshot.ArgumentError('Unknown operation: %s' % operation)
+		raise qshot.exc.ArgumentError('Unknown operation: %s' % operation)
 
 
 def search_versions(jobs):

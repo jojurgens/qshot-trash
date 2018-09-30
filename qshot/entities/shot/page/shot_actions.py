@@ -213,7 +213,7 @@ def create_subshots(parent, shot):
 		try:
 			qshot.api.shot.create_subshots(shot, childnames)
 		except Exception as err:
-			if isinstance(err, (qshot.UserError, qshot.ArgumentError, qshot.UniqueNameError)):
+			if isinstance(err, (qshot.exc.UserError, qshot.exc.ArgumentError, qshot.exc.UniqueNameError)):
 				QtGui.QMessageBox.critical(parent, err.__class__.__name__,
 				                           unicode(err), QtGui.QMessageBox.Ok)
 				return

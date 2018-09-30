@@ -159,7 +159,7 @@ def save(parent, project_id, shot_id, assets, asset_type='', auto_create=True,
 				                        "No asset named %s exists." % " or ".join(misssing_strs),
 				                        qg.QMessageBox.Ok)
 				return
-			raise qshot.DatabaseError('Unknown asset(s): %s'+missing)
+			raise qshot.exc.DatabaseError('Unknown asset(s): %s'+missing)
 
 		if parent:
 			message = ("No asset named %s exists. Do you want to create %s now?"

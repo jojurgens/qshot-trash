@@ -17,7 +17,7 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 	"""Extracts Rv playlist data from a list of Shot or Version entities"""
 	if page is not None:
 		if OPTIONS or PAGE_TYPE:
-			raise qshot.ArgumentError('Cannot pass both page and page_type/options')
+			raise qshot.exc.ArgumentError('Cannot pass both page and page_type/options')
 		OPTIONS = page.config_global['playback'].copy()
 		PAGE_TYPE = page.page_type
 

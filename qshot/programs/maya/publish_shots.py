@@ -792,7 +792,7 @@ def showError(title, message, exception=None):
 	QtGui.QMessageBox.critical(getWindowParent(), title, message,
 	                           QtGui.QMessageBox.Ok)
 	if exception:
-		raise qshot.HandledError(repr(exception))
+		raise qshot.exc.HandledError(repr(exception))
 
 def resolve_projectname(path, error_handling='strict'):
 	path = Path(str(path).replace('\\','/'))

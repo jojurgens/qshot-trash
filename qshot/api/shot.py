@@ -36,7 +36,7 @@ def create_shot(code = '',
 	args['code'] = code
 
 	if not all([code, project, sequence]):
-		raise qshot.ArgumentError('Missing required arguments (code, project, sequence)')
+		raise qshot.exc.ArgumentError('Missing required arguments (code, project, sequence)')
 	project = base.resolve_entity('Project', project)
 	sequence = base.resolve_entity('Sequence', sequence, project)
 	args['project'] = project
@@ -575,16 +575,16 @@ def create_subshots(parent, childnames, copy_animatic=True):
 	# TODO: Copy tasks
 	childnames = [c.strip() for c in childnames if c]
 	if not childnames:
-		raise qshot.ArgumentError("No subshots specified")
+		raise qshot.exc.ArgumentError("No subshots specified")
 	if len(childnames) != len(set(childnames)):
-		raise qshot.ArgumentError("Duplicate subshot names")
+		raise qshot.exc.ArgumentError("Duplicate subshot names")
 
 	import qconfig.naming as nam
 	for c in childnames:
 		if not nam.is_shotname(c):
-			raise qshot.ArgumentError("'%s' is not a legal shot name" % c)
+			raise qshot.exc.ArgumentError("'%s' is not a legal shot name" % c)
 		if c.endswith('a'):
-			raise qshot.ArgumentError("Subshot names can't end with 'a'")
+			raise qshot.exc.ArgumentError("Subshot names can't end with 'a'")
 
 
 	import qshot.api.duplicate as api_duplicate

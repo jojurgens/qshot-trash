@@ -96,7 +96,7 @@ def find(project, seq, shot, version=None):
 
 		# There should only be ONE master version ever
 		if not versions:
-			raise qshot.FindOneError('No matching version found for %s' % shot.code)
+			raise qshot.exc.FindOneError('No matching version found for %s' % shot.code)
 
 		if len(versions)>1:
 			print 'WARNING: More than one master version: %s' % ', '.join([v.code for v in versions])

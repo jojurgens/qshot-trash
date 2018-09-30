@@ -6,7 +6,7 @@ def bulk_create_assets(project, xassets, assert_unique = True,
 	# TODO: Not sure if add_to_session works correcvtly
 	_log.notice('create ASSET')
 	if add_to_session is False and commit is True:
-		raise qshot.ArgumentError("add_to_session is False and commit is True")
+		raise qshot.exc.ArgumentError("add_to_session is False and commit is True")
 	if commit:
 		add_to_session = True
 

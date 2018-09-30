@@ -194,7 +194,7 @@ class TruckerTexas(object):
 			if isinstance(entity_types, basestring):
 				entity_types = [entity_types]
 			if any([x not in ('Sequence','Asset') for x in entity_types]):
-				raise qshot.ArgumentError("entity_types can only be 'Sequence' and/or 'Asset'")
+				raise qshot.exc.ArgumentError("entity_types can only be 'Sequence' and/or 'Asset'")
 			self._entity_types = entity_types
 		else:
 			self._entity_types = ('Sequence','Asset')
@@ -1106,7 +1106,7 @@ def set_seq_length(projectname, seqs=None, preview=False, commit=True):
 
 	if changes and commit:
 		if preview:
-			raise qshot.ArgumentError("Cannot update database when 'preview' is True")
+			raise qshot.exc.ArgumentError("Cannot update database when 'preview' is True")
 
 		for seq, attr, value in changes:
 			setattr(seq, attr, value)
@@ -1630,7 +1630,7 @@ RAW_INPUT = True
 def main(projectname, csv_path, entity_types=None, **kwargs):
 	kwargs = {}
 	if projectname=='sabeltann':
-		raise qshot.ArgumentError('Do not use this script for Sabeltann')
+		raise qshot.exc.ArgumentError('Do not use this script for Sabeltann')
 	else:
 		entity_types = entity_types or ['Asset','Sequence']
 		update_bid_days(PROJECTNAME, True)

@@ -102,7 +102,7 @@ class Importer(object):
 
 		for k in ('projectname','seqname'):
 			if k in swallow:
-				raise qshot.ArgumentError(k)
+				raise qshot.exc.ArgumentError(k)
 		##for k in ('self', 'project', 'sequence', 'app'):
 		##	del(self.__dict__[k])
 		self.app = app

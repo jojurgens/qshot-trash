@@ -131,7 +131,7 @@ def ap2_assetdir_from_entity(asset, step='', default_devfile=False, default_pubf
 			return Path(asset_root, step)
 	else:
 		if default_pubfile or default_devfile:
-			raise qshot.ArgumentError("default_pubfile/default_pubfile cannot be used when step isn't passed")
+			raise qshot.exc.ArgumentError("default_pubfile/default_pubfile cannot be used when step isn't passed")
 		return Path(asset_root)
 
 assetpath_from_entity = ap2_assetdir_from_entity

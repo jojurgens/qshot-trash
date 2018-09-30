@@ -428,7 +428,7 @@ class AccordionItem(QGroupBox):
 
 	def setShowClearButton(self, state, repaint=False):
 		if state not in (0,1,True,False):
-			raise qshot.ArgumentError('state')
+			raise qshot.exc.ArgumentError('state')
 		self._showClearButton = state
 		if repaint:
 			self.repaint()

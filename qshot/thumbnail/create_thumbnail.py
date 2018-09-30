@@ -25,9 +25,9 @@ def temp_create_thumbnail(entity_type, projectname, code, source, **kwargs):
 	PRINT(querystr)
 	result = sqh.execute(querystr)
 	if not result:
-		raise qshot.FindOneError('Found no matching entities')
+		raise qshot.exc.FindOneError('Found no matching entities')
 	if len(result) > 1:
-		raise qshot.FindOneError('Found more han one matching entity')
+		raise qshot.exc.FindOneError('Found more han one matching entity')
 	return create(None, projectname, entity_type, result[0]['id'], source, **kwargs)
 
 class _TimerPlaceHolder(object):
@@ -78,9 +78,9 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 		# Get entity database record. Note that if save_to_database is False,
 		# given entity must include projectname, or user must pass it explicitely.
 		if entity_type and entity_type != entity['entity_type']:
-			raise qshot.ArgumentError('entity_type')
+			raise qshot.exc.ArgumentError('entity_type')
 		if entity_id and entity_id != entity['id']:
-			raise qshot.ArgumentError('entity_id')
+			raise qshot.exc.ArgumentError('entity_id')
 		entity_type = entity['entity_type']
 		entity_id = entity['id']
 
@@ -88,11 +88,11 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 			projectname = None
 		elif projectname != 'UNKNOWN_PROJECT':
 			if entity['project']['code'] != projectname:
-				raise qshot.ArgumentError('projectname')
+				raise qshot.exc.ArgumentError('projectname')
 			projectname = entity.get('projectname')
 
 	if not source: # clear thumbnail
-		raise qshot.ArgumentError('Missing source path')
+		raise qshot.exc.ArgumentError('Missing source path')
 
 	source = Path(source)
 	# bug: shame.thumbnail_path_2015 fails if save_to_database=False and entity_id not given
@@ -148,7 +148,7 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 	if entity_type in ('ProjectFile','PublishEvent'):
 		fit = ''
 	elif not fit:
-		PRINT(qshot.ArgumentError('fit'))
+		PRINT(qshot.exc.ArgumentError('fit'))
 
 
 	if format: # 'bah.{0}'.format('jpg')

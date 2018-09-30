@@ -10,7 +10,7 @@ from sqlalchemy.orm.collections import InstrumentedList
 
 import qshot
 from qshot import C
-from qshot import ArgumentError
+from qshot.core.exceptions import ArgumentError
 import qshot.config
 import qshot.lib.helpers as h
 from qshot.lib.error_handling import ERROR
@@ -395,7 +395,7 @@ class Base(object):
 			if k in kwargs:
 				v = kwargs[k]
 				if v == -1:
-					raise qshot.ArgumentError(k)
+					raise qshot.exc.ArgumentError(k)
 				elif 'InstrumentedAttribute' in str(type(v)):
 					kwargs[k] = [v]
 				elif v == qshot.NO_VALUE:

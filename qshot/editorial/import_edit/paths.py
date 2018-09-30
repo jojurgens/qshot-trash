@@ -47,7 +47,7 @@ class EditPaths(sdict):
 	             lazy = False,
 		         **swallow):
 		#if edit_name and version:
-		#	raise qshot.ArgumentError('Cannot pass both `edit_name` and `version`')
+		#	raise qshot.exc.ArgumentError('Cannot pass both `edit_name` and `version`')
 		LOG.debug('')
 		self._path_overrides = path_overrides = (path_overrides or {})
 		self._args = locals().copy()

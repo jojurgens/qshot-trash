@@ -87,10 +87,10 @@ class QshotApp(qshot.core.Application):
 
 	def get_entity_type(self, entities):
 		if not entities:
-			raise qshot.ArgumentError('No entities specified')
+			raise qshot.exc.ArgumentError('No entities specified')
 		typ = [e['entity_type'] for e in entities]
 		if len(set(typ)) > 1:
-			raise qshot.ArgumentError('More than one entity type in list')
+			raise qshot.exc.ArgumentError('More than one entity type in list')
 		return typ[0]
 
 	def set_task_value(self, link_type, link_id, step, callback=None, **kwargs):
@@ -482,7 +482,7 @@ class DataReader(QtCore.QObject):
 
 		# CUT
 		if entity_type == 'Cut':
-			raise qshot.ArgumentError('Cut')
+			raise qshot.exc.ArgumentError('Cut')
 
 		# PLAYLIST
 		if entity_type == 'Playlist':
@@ -531,7 +531,7 @@ class DataReader(QtCore.QObject):
 			for k in ['custom_search_filter', 'with_path', 'with_thumbnail']:
 				filters.pop(k, None)
 			if not filters and not projectname:
-				raise qshot.FilterError('This would have been a biiiiig query. Try some filters!')
+				raise qshot.exc.FilterError('This would have been a biiiiig query. Try some filters!')
 			result = api.find(entity_type, filters, project = projectname, query_name=query_name)
 
 		return result

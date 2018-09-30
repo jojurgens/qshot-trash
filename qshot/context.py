@@ -409,9 +409,9 @@ def resolve_entity(first, second):
 		project = second
 
 	if not entity:
-		raise qshot.ArgumentError('Could not resolve entity')
+		raise qshot.exc.ArgumentError('Could not resolve entity')
 	if not project:
-		raise qshot.ArgumentError('Could not resolve project')
+		raise qshot.exc.ArgumentError('Could not resolve project')
 
 	return entity, project
 

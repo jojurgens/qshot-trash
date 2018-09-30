@@ -31,7 +31,7 @@ class Grouping2018(object):
 			LOG.warn('_setgroupConf18 - Unknown calller %s' % caller)
 
 		if groupConf18 in (None, False, '', [],{},[{}],'turnOffMotherFucker'):
-			raise qshot.ArgumentError('group what?')
+			raise qshot.exc.ArgumentError('group what?')
 			return
 
 		groupConf18 = self._validateAndClean(groupConf18)

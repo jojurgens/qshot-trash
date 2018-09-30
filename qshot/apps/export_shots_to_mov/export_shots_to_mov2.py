@@ -87,7 +87,7 @@ _OPTIONS = {'audio_offset': 0,
 ##	#from qshot.api.entitylist import VersionList
 ##	tm = time.time()
 ##	if seqnames and shotnames:
-##		raise qshot.ArgumentError('seqnames and shotnames cant be used simultaneously')
+##		raise qshot.exc.ArgumentError('seqnames and shotnames cant be used simultaneously')
 ##
 ##	filters = [['projectname','is',projectname],
 ##	           ['step', 'is', step],
@@ -141,7 +141,7 @@ def get_shots(projectname, steps, seqnames=None, shotnames=None):
 	import qshot.reader_new as read
 	tm = time.time()
 	if seqnames and shotnames:
-		raise qshot.ArgumentError('seqnames and shotnames cant be used simultaneously')
+		raise qshot.exc.ArgumentError('seqnames and shotnames cant be used simultaneously')
 	if isinstance(steps, basestring):
 		steps = [steps]
 

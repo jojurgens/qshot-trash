@@ -610,7 +610,7 @@ class _MatchOptions(QtGui.QWidget):
 		elif value=='any':
 			self.rb_groupOperator_any.setChecked(True)
 		else:
-			raise qshot.ArgumentError('setGroupOperator: %s'%value)
+			raise qshot.exc.ArgumentError('setGroupOperator: %s'%value)
 
 	if SHOW_COMBO_COMPARISION:
 		def clauseOperator(self):

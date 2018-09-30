@@ -189,7 +189,7 @@ def register_new_workfile(filepath, context, operation, message='',
 	elif operation=='SaveShitBang':
 		pass
 	else:
-		raise qshot.ArgumentError('Unknown operation: %s' % operation)
+		raise qshot.exc.ArgumentError('Unknown operation: %s' % operation)
 
 	projectfile = api_publish.register_workfile(entity_type = context.entity_type,
 	                                            project = context.project,

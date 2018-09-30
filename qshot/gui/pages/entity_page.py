@@ -332,7 +332,7 @@ class EntityPage(object):
 
 		# Don't think this matters - self.app18.global_config will have changed after restart
 		##if config_global and config_global is not self.app18.global_config:
-		##	warnings.warn(qshot.ArgumentError('config_global'))
+		##	warnings.warn(qshot.exc.ArgumentError('config_global'))
 
 		#app_id = self.app18.__id__
 		config_global = self.app18.global_config
@@ -1304,7 +1304,7 @@ class EntityPage(object):
 			self._command_delegator('open_dir_2018', {})
 			return
 		if paths:
-			raise qshot.ArgumentError('Okay, paths ARE being passed to cmd_open_dir')
+			raise qshot.exc.ArgumentError('Okay, paths ARE being passed to cmd_open_dir')
 
 		if use_view_under_mouse:
 			rows = self.pageGrid.viewUnderMouse().getSelected()
@@ -1609,7 +1609,7 @@ def __currentMainTab(self, errors='ignore'):
 		else:
 			print('This page has no mainTabs')
 		if errors=='strict':
-			raise qshot.UserError('This page has no mainTabs')
+			raise qshot.exc.UserError('This page has no mainTabs')
 	else:
 		curr = self.page_layout.shitTab.currentIndex()
 		if curr==0:

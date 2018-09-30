@@ -111,13 +111,13 @@ def create_task(entity,
 	_check_input_arguments(kw)
 
 	if pipeline_task and not entity:
-		raise qshot.ArgumentError("Must specify entity when 'pipeline_task ' is True")
+		raise qshot.exc.ArgumentError("Must specify entity when 'pipeline_task ' is True")
 
 	# Resolve entities
 	entity = base.resolve_one(entity['entity_type'], entity)
 
 	if entity['entity_type'] not in ('Asset', 'Shot'):
-		raise qshot.SchemaError('Tasks can only be linked to shots or assets (for now)')
+		raise qshot.exc.SchemaError('Tasks can only be linked to shots or assets (for now)')
 
 	if not pipeline_task:
 		if kw.get('project'):
@@ -125,11 +125,11 @@ def create_task(entity,
 	else:
 		kw['project'] = entity.project
 		if step in (-1,'',None, NULL, qshot.NO_VALUE):
-			raise qshot.ArgumentError('step is empty')
+			raise qshot.exc.ArgumentError('step is empty')
 
 	# Auto-set code unless it's been passed
 	if code in (-1, ''):
-		raise qshot.ArgumentError('code')
+		raise qshot.exc.ArgumentError('code')
 	elif code is NULL:
 		# TODO: Should just raise if creating new task and equivalent task
 		# already exist for given entity/kw['step']?
@@ -137,7 +137,7 @@ def create_task(entity,
 			# Code can be set automatically on default pipeline tasks
 			code = entity.code+'_'+kw['step'].lower()
 		else:
-			raise qshot.ArgumentError('code missing')
+			raise qshot.exc.ArgumentError('code missing')
 
 	#---------------------------------------------------------------------------
 
@@ -197,7 +197,7 @@ def update(tasks,
 	kw = dict((k,v) for k,v in kw.items() if v!=NULL)
 	for k in ('entity','step','pipeline_task','project'):
 		if k in kw:
-			raise qshot.ArgumentError('%s can only be set when creating a new task' % k)
+			raise qshot.exc.ArgumentError('%s can only be set when creating a new task' % k)
 
 	_check_input_arguments(kw)
 
@@ -209,7 +209,7 @@ def update(tasks,
 
 	# 2.7
 	##if not allow_no_artist and artist in (-1,'',None) and 'qshot-dev' in __file__:
-	##	raise qshot.ArgumentError('NULL')
+	##	raise qshot.exc.ArgumentError('NULL')
     ##
 	##if artist not in ('', -1, None, [], NULL):
 	##	artist_record = base.resolve_user(artist, records=user_records)
@@ -229,7 +229,7 @@ def update(tasks,
 		def set_value(task, key, value):
 			if value is not NULL:
 				if key=='progress':
-					raise qshot.ArgumentError('Task.progress column not in use')
+					raise qshot.exc.ArgumentError('Task.progress column not in use')
 				LOG.debug(u'%s.%s = %s' % (task, key, value))
 				if task[key] != value:
 					##print 'Update %s > %s = %s' % (task, key, value)
@@ -298,7 +298,7 @@ def _check_input_arguments(args):
 	columns = m.Task.columns()
 	errors = [x for x in args.keys() if x not in columns and x != 'artist']
 	if errors:
-		raise qshot.SchemaError("Task has no column%s named '%s'" \
+		raise qshot.exc.SchemaError("Task has no column%s named '%s'" \
 		                        % (['','s'][len(errors)>1], ', '.join(errors)))
 
 	for k in ('step','status'):
@@ -312,7 +312,7 @@ def _check_input_arguments(args):
 # Deprecated: duration_str/duration
 ##	for k in ('duration_str','duration'):
 ##		if k in args:
-##			raise qshot.ArgumentError("'Deprecated argument: '%s'" % k)
+##			raise qshot.exc.ArgumentError("'Deprecated argument: '%s'" % k)
 
 
 ##if SET_TASK_DURATION:
@@ -388,7 +388,7 @@ def create_or_update(step, entities, return_entities=False, **kwargs):
 	linked_entity_ids   = [e[1] for e in entities if e[0]!='Task']
 
 	if len(set(linked_entity_types))>1:
-		raise qshot.ArgumentError('More than one entity type')
+		raise qshot.exc.ArgumentError('More than one entity type')
 
 	if task_ids:
 		TASKS = Task.find(Task.id.in_(task_ids))
@@ -465,9 +465,9 @@ def __get_tasks_by_status(project,
                           playable = False,
                           final = False):
 	if statuses and any([not_started, in_progress, final]):
-		raise qshot.ArgumentError('dhasdcjhadchad')
+		raise qshot.exc.ArgumentError('dhasdcjhadchad')
 	if not statuses and not any([not_started, in_progress, final]):
-		raise qshot.ArgumentError('we;idufhw309')
+		raise qshot.exc.ArgumentError('we;idufhw309')
 
 	statuses = statuses or []
 

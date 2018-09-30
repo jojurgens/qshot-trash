@@ -666,7 +666,7 @@ class EntityPage_Gui(object):
 			else:
 				print('This page has no mainTabs')
 			if errors=='strict':
-				raise qshot.UserError('This page has no mainTabs')
+				raise qshot.exc.UserError('This page has no mainTabs')
 		else:
 			curr = self.panels['main'].page_layout.centerTabWidget.currentIndex() # this need refactor, oh man
 			if curr==0:

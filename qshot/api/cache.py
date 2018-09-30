@@ -112,7 +112,7 @@ class EntityCache(object):
 
 			else:
 				if not project_id:
-					raise qshot.ArgumentError('Must specify project when passing code')
+					raise qshot.exc.ArgumentError('Must specify project when passing code')
 				if not refresh:
 					data = [x for x in cls.projects.get(project_id) if x['code']==arg]
 				if not data:
@@ -323,7 +323,7 @@ class ProjectCache(object):
 				raise TypeError('code_or_id is Entity, but not Project')
 
 		if not code_or_id:
-			raise qshot.ArgumentError('No project code or id specified')
+			raise qshot.exc.ArgumentError('No project code or id specified')
 
 		if isinstance(code_or_id, (dict, m.Project)):
 			code_or_id = code_or_id['id']
@@ -344,7 +344,7 @@ class ProjectCache(object):
 				if result:
 					cls._add_shit(result)
 				else:
-					raise qshot.FindOneError('No project found')
+					raise qshot.exc.FindOneError('No project found')
 
 			return cls.projects_by_id[id]
 
@@ -365,7 +365,7 @@ class ProjectCache(object):
 						import project
 						return project.create_default_project()
 					else:
-						raise qshot.FindOneError('No project found')
+						raise qshot.exc.FindOneError('No project found')
 			return cls.projects[code]
 		raise ArithmeticError('Failed to figure out project')
 

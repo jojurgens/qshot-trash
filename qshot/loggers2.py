@@ -113,16 +113,16 @@ class QshotLogger(logging.getLoggerClass()):
 
 	def RAISE(self, msg, *args, **kwargs):
 		"""
-		Raise ``qshot.DebugError`` if debug mode is on, otherwise log an
+		Raise ``qshot.exc.DebugError`` if debug mode is on, otherwise log an
 		Exception message. This is for catching none-critical errors that are
 		allowed to happen when running in production mode
 		"""
 		import qshot.core.support
 		if qshot.core.support._DIE_ON_ALL:
-			raise qshot.DebugError(msg)
+			raise qshot.exc.DebugError(msg)
 		else:
 			try:
-				raise qshot.DebugError(msg)
+				raise qshot.exc.DebugError(msg)
 			except exception as err:
 				self.exception(err)
 

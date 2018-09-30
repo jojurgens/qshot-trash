@@ -778,14 +778,14 @@ def _stupid_load_debug(kwargs, filters):
 		kwargs
 
 	if filters in (None, qshot.NO_VALUE, qshot.NULL):
-		raise qshot.FilterError('load: filters=qshot.NO_VALUE')
+		raise qshot.exc.FilterError('load: filters=qshot.NO_VALUE')
 
 	if filters and filters == {'custom_search_filter': False,
 	                           'text_search': u''}:
-		raise qshot.FilterError('custom_search_filter, text_search')
+		raise qshot.exc.FilterError('custom_search_filter, text_search')
 
 	if isinstance(filters, dict) and sorted(filters.keys()) == ['text_search', 'uid'] :
-		raise qshot.FilterError('text_search, uid')
+		raise qshot.exc.FilterError('text_search, uid')
 
 
 

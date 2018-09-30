@@ -95,7 +95,7 @@ def init(database  = _dbconfig.database,
 
 def _init_events(): # huh?
 	if qshot.database_config.sqlite:
-		raise qshot.DatabaseError('sqlite')
+		raise qshot.exc.DatabaseError('sqlite')
 
 	from sqlalchemy import event
 

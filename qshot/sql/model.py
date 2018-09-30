@@ -158,11 +158,11 @@ class Project(_b.EntityBase, DeclarativeBase,
 	def _validate_code(self, key, value):
 		"""Update ``projectname`` value on all entitities that are linked to this project"""
 		if value=='default':
-			raise qshot.ArgumentError("A project's code cannot be 'default'")
+			raise qshot.exc.ArgumentError("A project's code cannot be 'default'")
 
 		if not self.id:
 			if not value:
-				raise qshot.SchemaError('Project code is empty')
+				raise qshot.exc.SchemaError('Project code is empty')
 			if not self.name:
 				self.name = value
 
@@ -187,7 +187,7 @@ class Project(_b.EntityBase, DeclarativeBase,
 # This should be a pre commit-event:
 ##	def commit(self, *args, **kwargs):
 ##		if not self.code:
-##			raise qshot.SchemaError('Missing project code')
+##			raise qshot.exc.SchemaError('Missing project code')
 ##		if not self.name:
 ##			self.name = self.code
 ##		super(Project, self).commit(*args, **kwargs)
@@ -1488,7 +1488,7 @@ class ProjectFile(_b.EntityBase, DeclarativeBase,
 	def __init__(self, *args, **kwargs):
 		# Set project first; since we will need in order to remove project path root from file path
 		if 'project' not in kwargs:
-			raise qshot.ArgumentError("'project' must be passed when initializing ProjectFile records")
+			raise qshot.exc.ArgumentError("'project' must be passed when initializing ProjectFile records")
 		if kwargs.get('path_base'):
 			# We normally extract path_base from code, unless it's passed explicitely
 			self.path_base = kwargs.pop('path_base')
@@ -1857,7 +1857,7 @@ if qshot.CUSTOM_COLUMNS:
 				elif not isinstance(value, basestring):
 					raise TypeError('assetlist')
 			elif self.schema.datatype!='str':
-				raise qshot.SchemaError("Unknown datatype '%s'" % self.schema.datatype)
+				raise qshot.exc.SchemaError("Unknown datatype '%s'" % self.schema.datatype)
 			return unicode(value)
 
 	sqh.setup_one_to_many(ColumnSchema, CustomColumn, one_attr='schema')

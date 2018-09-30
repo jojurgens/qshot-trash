@@ -71,7 +71,7 @@ class _Widget(QtGui.QWidget):
 			layout =  qtw.qHBoxLayout(self, objectName+'/HBoxLayout',
 			                          margin=margin, spacing=spacing)
 		elif direction:
-			raise qshot.ArgumentError("direction")
+			raise qshot.exc.ArgumentError("direction")
 
 		if layout:
 			self.setLayout(layout)

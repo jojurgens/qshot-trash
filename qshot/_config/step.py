@@ -203,7 +203,7 @@ class Steps3(_Steps):
 			return [] # breakpoint 2016-05-16
 		if entity_type not in ('Shot','Sequence','Asset','Take', 'Shoot Status',
 		                       'Playlist'): # dbconfig
-			print qshot.ArgumentError('entity type %s does not have pipeline steps' % entity_type)
+			print qshot.exc.ArgumentError('entity type %s does not have pipeline steps' % entity_type)
 			return []
 
 
@@ -304,7 +304,7 @@ def get_steps3(entity_type, projectname, playable=False):
 		steps = STEPS3._all.values()
 	else:
 		if projectname in ('Asset','Sequence','Shot'):
-			raise qshot.ArgumentError('entity_type argument goes first')
+			raise qshot.exc.ArgumentError('entity_type argument goes first')
 		steps = STEPS3.get(entity_type, projectname, playable=playable)
 		if steps is False:
 			return []

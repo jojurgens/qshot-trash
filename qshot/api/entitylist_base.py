@@ -1308,7 +1308,7 @@ class EntityList(_List_BaseClass, _basebase):
 			func = getattr(self, 'fetch_'+key)
 			data = func()
 			if hasattr(self, RELX+key):
-				raise qshot.QueryRefactorError(RELX+key)
+				raise qshot.exc.QueryRefactorError(RELX+key)
 			setattr(self, RELX+key, func())
 		return getattr(self, RELX+key)
 

@@ -7,7 +7,7 @@ from copy import deepcopy
 
 import qshot
 from qshot import constants as c
-from qshot import ArgumentError
+from qshot.core.exceptions import ArgumentError
 
 import qshot.lib.helpers as h
 import qshot.sql.helpers as sqh
@@ -215,7 +215,7 @@ class QuerySet(object):
 							cond['conditions'] = 'RELATIONAL CONDITION HACK'
 		except:
 			if 'RELATIONAL CONDITION HACK' in unicode(conditions):
-				raise qshot.FilterError('RELATIONAL CONDITION HACK')
+				raise qshot.exc.FilterError('RELATIONAL CONDITION HACK')
 		"""
 		if conditions and not conditions['conditions']:
 			log.debug('Empty condition')
@@ -290,7 +290,7 @@ class QuerySet(object):
 				elif c[1].lower().startswith('desc'):
 					col = col.desc()
 				else:
-					raise qshot.ArgumentError("Second value in `order_by` entry must be 'asc' or 'desc'")
+					raise ArgumentError("Second value in `order_by` entry must be 'asc' or 'desc'")
 				cols.append(col)
 			else:
 				cols.append(c)

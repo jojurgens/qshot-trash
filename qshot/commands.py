@@ -118,7 +118,7 @@ def get_asset_thumbnail(projectname, assetname, errors='warn'):
 	if not asset:
 		error = 'Found no matching asset (%s/%s)' % (projectname, assetname)
 		if errors == 'strict':
-			raise qshot.QueryError(message)
+			raise qshot.exc.QueryError(message)
 		elif errors=='warn':
 			print error
 		return None

@@ -156,7 +156,7 @@ class ButtonMenu(QtGui.QMenu):
 		elif what=='type':
 			self.values = note_delegates._ICONS2['type']
 		else:
-			raise qshot.ArgumentError(what)
+			raise qshot.exc.ArgumentError(what)
 
 		if what != 'type':
 			self.values.insert(0, ['', '', None])

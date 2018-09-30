@@ -115,7 +115,7 @@ if 1:
 			sortDict = {}
 			for i, item in enumerate(items):
 				if isinstance(item, qgrid_model.GroupItem):
-					raise qshot.DebugError('akdlaskdlkasdl')
+					raise qshot.exc.DebugError('akdlaskdlkasdl')
 				##	return self.sort(self, item, numcol, direction)
 
 				if _TIMING:

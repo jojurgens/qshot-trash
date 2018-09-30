@@ -53,7 +53,7 @@ def create_asset(code, type='',
 		if k not in columns:
 			wrongness.append(k)
 	if wrongness:
-		raise qshot.SchemaError("Asset has no column(s) named %s" % ', '.join(wrongness))
+		raise qshot.exc.SchemaError("Asset has no column(s) named %s" % ', '.join(wrongness))
 
 	if not code:
 		raise ValueError('Code field is empty')
@@ -62,12 +62,12 @@ def create_asset(code, type='',
 	if assert_unique:
 		if not project or project.id is None:
 			# project must be comitted in order to check uniqueness. Probably stupid
-			raise qshot.ArgumentError('Cannot check uniqueness of asset name when no project '
+			raise qshot.exc.ArgumentError('Cannot check uniqueness of asset name when no project '
 			                          'specified, or project hasn\'t been comitted yet')
 		assets_w_same_code = db.execute(
 		    "SELECT id, code from Asset where code='%s' and project_id=%s" % (code, project.id))
 		if assets_w_same_code:
-			raise qshot.UniqueNameError("An Asset named '%s' already exists on project '%s'"
+			raise qshot.exc.UniqueNameError("An Asset named '%s' already exists on project '%s'"
 			                           % (code, project.code))
 
 	ENTITY = m.Asset(code, project, **args)
