@@ -15,8 +15,7 @@ PRINTING   = {'disabled': True,
               'create_thumbnails': False,
               'create_thumbnails_detailed': False}
 
-NO_VALUE = -666.12345 # sometimes we want to use None, '' or 0; so test against this
-NO_VALUE_WHY = NO_VALUE
+#_NO_VALUE = -666.12345 # sometimes we want to use None, '' or 0; so test against this
 
 
 # -----------------------------------------------------------------------------

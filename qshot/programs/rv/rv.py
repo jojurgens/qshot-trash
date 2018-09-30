@@ -431,7 +431,7 @@ class PlayList(sdict):
 		self.__debug('')
 		if not isinstance(shot, dict):
 			raise TypeError('Shot definition must be dict')
-		if audio_string not in ('',None,-1,qshot.NO_VALUE):
+		if audio_string not in ('',None,-1,qshot._NO_VALUE):
 			raise DeprecationWarning('audio_string')
 		self.set_shot_audio(shot)
 
@@ -753,7 +753,7 @@ class Rv(object):
 		if input_string ==-1: # no_value break
 			print 'no_value break 989898'
 
-		if input_string in (-1, qshot.NO_VALUE):
+		if input_string in (-1, qshot._NO_VALUE):
 			return
 
 		if 'rv/bin' in sys.executable.replace('\\','/').lower():

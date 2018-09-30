@@ -58,9 +58,6 @@
   Geography.
 """
 from __future__ import print_function
-
-# globals for some things we're testing right now
-
 import os as _os
 import sys as _sys
 
@@ -72,10 +69,10 @@ database_config = DatabaseConfig()
 
 import qshot.startup as _startup
 from qshot.startup import (LoggedInUser, get_environment,
-                           USERNAME, HOSTNAME, EXECUTABLE, STANDALONE,
+                           USERNAME, HOSTNAME, EXECUTABLE,
                            _SESSION, ROOT, ROOT_PACKAGE, ROOT_EXTERNAL,
-                           DEV, LOCATION, _QVISTEN_PYTHON)
-_PY2 = _sys.version_info[0] == 2
+                           DEV, _QVISTEN_PYTHON)
+from qshot.startup import LOCATION as _LOCATION
 
 _startup.startup()
 del(_startup, DatabaseConfig)
@@ -85,9 +82,10 @@ del(_startup, DatabaseConfig)
 import time as _time
 _tm = _time.time()
 
-QGRID_ENTITY = True
-CUSTOM_COLUMNS = True
-RELX = '_' # backwards compatibility stupidity
+_QGRID_ENTITY = True
+_CUSTOM_COLUMNS = True
+_RELX = '_' # backwards compatibility stupidity
+_NOCOMMIT = False
 
 # Silly Bid Days hack for showing FAKE numbers to artists.
 # Disabled, but we'll leave it around for a while, in case
@@ -101,11 +99,7 @@ def __IMPORTS(): pass
 from qshot.lib.qpath import Path, PathStr
 import qshot.lib.helpers as helpers
 from qshot.lib.dicts import sdict, odict
-#import qshot.config as qsconfig
 
-# Set the default Qt version. This will be switched automatically to PySide
-# inside Maya/Nuke when Qt is imported. To force using PySide with standalone
-# Python, change this here
 import qshot.core as core
 import qshot.config.debug2 as debug
 import qshot.config.beta as beta
@@ -116,18 +110,14 @@ from qshot.core import (connect_to_app2, connect_app2018, RAISE_HELL, catch_erro
 
 #-------------------------------------------------------------------------------
 def __SCRIPT_PATHS(): pass
-PYTHON  = 'C:/python27/python.exe'
-PYTHONW = 'C:/python27/pythonw.exe'
-if not _os.path.exists(PYTHON):
-	PYTHON  = 'C:/python2'+'6/python.exe'
-	PYTHONW = 'C:/python2'+'6/pythonw.exe'
+_PYTHON  = 'C:/python27/python.exe'
+_PYTHONW = 'C:/python27/pythonw.exe'
 
 # ==============================================================================
 
 def __CONSTANTS(): pass
 
-NO_VALUE = -666.12345 # sometimes we want to use None, '' or 0; so test against this
-NO_VALUE_WHY = NO_VALUE
+_NO_VALUE = -666.12345 # sometimes we want to use None, '' or 0; so test against this
 
 class _NULL:
 	def __nonzero__(self):
@@ -343,7 +333,7 @@ class Command(object):
 
 def storage(what=''):
 	what = what or ''
-	if 'elias' in what or LOCATION == 'animando':
+	if 'elias' in what or _LOCATION == 'animando':
 		storage = 'S:/pipeline/qshot_storage2/animando'
 	elif 'kongsberg_protector' in what:
 		storage = 'P:/kongsberg_protector/.config'
@@ -396,12 +386,6 @@ def PRINT(text, error_text='', flush=False, what='', dev=False):
 			_sys.stdout.flush()
 		except Exception as err:
 			print('Print error: ' + repr(err))
-
-def crashprint(category, text):
-	# qload_thumbnail - c:\qvisten_pipeline\qshot-dev\qshot\apps\published\actions.py
-	# tagcrash
-	if category=='adfadfasdfasdf':
-		print(text)
 
 
 class _Constants:
@@ -526,9 +510,7 @@ class _Constants:
 
 C = constants = _Constants()
 
-NOCOMMIT = False
-
-def entity_hash(entities, update_entity=True):
+def _entity_hash(entities, update_entity=True):
 	if not entities:
 		return entities
 
@@ -562,11 +544,16 @@ def entity_hash(entities, update_entity=True):
 		return hashes[0]
 	return hashes
 
-
 if __name__=='__main__':
+	#import qshot
+	#things = []
+	#for k in sorted(dir(qshot)):
+	#	if not k.startswith('__'):
+	#		things.append('%s %s' % (str(type(getattr(qshot,k))).rjust(20), k))
+	#print('\n'.join(sorted(things)))
 	import qshot
 	things = []
-	for k in sorted(dir(qshot)):
+	for k in sorted(globals()):
 		if not k.startswith('__'):
-			things.append('%s %s' % (str(type(getattr(qshot,k))).rjust(20), k))
+			things.append('%s %s' % (str(type(globals()[k])).rjust(20), k))
 	print('\n'.join(sorted(things)))

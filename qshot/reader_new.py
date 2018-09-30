@@ -13,7 +13,7 @@ from qshot.sql.session import SESSION
 import qshot.entities.version.version as version
 import qshot.config as CONFIG
 import qshot.sql.helpers as sqh
-NO_VALUE = qshot.NO_VALUE
+_NO_VALUE = qshot._NO_VALUE
 
 
 LOAD_COLUMNS = {
@@ -184,7 +184,7 @@ def READ_find_versions(filters, query_name='q::READ_find_versions'):
 			##print '    Shots in versions query: %s sec' % round(time.time()-tm, 3)
 			shots_on_versions = dict((sv['id'], sv) for sv in shots_on_versions)
 			for v in versions:
-				if qshot.QGRID_ENTITY: # @ent_or_dict
+				if qshot._QGRID_ENTITY: # @ent_or_dict
 					v.set_relationship_attr('shot',
 										    shots_on_versions.get(v['shot_id']))
 					v.shot['entity_type'] = 'Shot'
@@ -232,7 +232,7 @@ def find_shots(conditions = None,
 ##	shotlist = reader4.find_2018_w_properties('Shot', **args)
 
 	for entity in shotlist:
-		#func = entity.update_data if qshot.QGRID_ENTITY else entity.update
+		#func = entity.update_data if qshot._QGRID_ENTITY else entity.update
 		entity.update({
 		    'hello':     'reader_new.find_shots(92921)',
 		    'hello-defer':'reader_new.find_shots(98989899)',
@@ -259,7 +259,7 @@ def find_shots(conditions = None,
 		else:
 			entity['seconds'] = h.sec2str(float(entity['cut_duration']) / 24, shortname=True, decimals=1)
 
-	if qshot.CUSTOM_COLUMNS and len(shotlist):
+	if qshot._CUSTOM_COLUMNS and len(shotlist):
 		shotlist.fetch_custom_columns()
 	return shotlist
 

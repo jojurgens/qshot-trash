@@ -59,7 +59,7 @@ import qshot.reader_new as read3
 import qshot.loggers as loggers
 PRTIME= loggers.print_timing
 
-NO_VALUE = qshot.NO_VALUE
+_NO_VALUE = qshot._NO_VALUE
 import qshot.config.dbconfig as dconf
 if 1:
 	def GET_FUCKSHIT(entity_type, project, filters,
@@ -77,7 +77,7 @@ if 1:
 			print 'Warning: load filters not set'
 			# no_value break
 			filters = {}
-		elif filters == NO_VALUE:
+		elif filters == _NO_VALUE:
 			print 'Warning: load filters not set'
 			filters = {}
 		filters = filters or {}
@@ -107,7 +107,7 @@ if 1:
 		elif entity_type=='Assetfile':
 			if isinstance(filters, dict):
 				filters.pop('show_latest_version', '') # deprecated Elias hack
-			import qshot.reader4 as read4 # FUCK! Gotta lazy import this cause it sets qshot.QGRID_ENTITY to False
+			import qshot.reader4 as read4 # FUCK! Gotta lazy import this cause it sets qshot._QGRID_ENTITY to False
 			result = read4.find_gallery(project = projectname,
 			                            caller = caller,
 			                            query_name = query_name,

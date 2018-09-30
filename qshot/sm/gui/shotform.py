@@ -728,7 +728,7 @@ class _FormBase(object):
 			if not isinstance(widget, tagEditor2.TagEditor):
 				self.set_widget_value(name, widget, sourcedata)
 
-		shotform_assetboxes.loadAssetBoxes(self, sourcedata[0].get(qshot.RELX+'assets',[]))
+		shotform_assetboxes.loadAssetBoxes(self, sourcedata[0].get(qshot._RELX+'assets',[]))
 
 		if self.app18.preferences2018.playPrefs['quicktime']['auto_load']:
 			self.daddy.showWebView(sourcedata)

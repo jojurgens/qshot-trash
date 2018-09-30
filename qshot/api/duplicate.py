@@ -130,7 +130,7 @@ class DuplicateEntity(object):
 		# ToDo: How to handle commit()?
 		table = self.table
 		ents_w_same_name = table.find(table.project_id==self.project.id,
-		                              table.code==code, precommit=qshot.NOCOMMIT)
+		                              table.code==code, precommit=qshot._NOCOMMIT)
 		if ents_w_same_name:
 			msg = ("A{n} {entity_type} named '{code}' already exists in project '{projectname}'"
 		           .format(n = 's' if any([self.entity_type.startswith(x) for x in ('A','E','I','O')]) else '',

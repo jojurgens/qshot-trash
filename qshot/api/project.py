@@ -55,10 +55,10 @@ class ProjectConfig(object):
 		self.__class__.all = result
 
 	@classmethod
-	def get(self, projectname, key, default=qshot.NO_VALUE):
+	def get(self, projectname, key, default=qshot._NO_VALUE):
 		value = self.projects.get(projectname, {}).get(key)
 		if not value:
-			if default != qshot.NO_VALUE:
+			if default != qshot._NO_VALUE:
 				return default
 			return self.projects['default'][key]
 		return value

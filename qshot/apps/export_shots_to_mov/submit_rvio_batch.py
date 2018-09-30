@@ -182,7 +182,7 @@ def submit_batch_command(what='create', projectname='', qube=True, entries=None)
 	        'notes':         '\n'.join([x['output'] for x in entries]),
 	        'package' : {
 	            'cmdline':          str(('%s %s QB_FRAME_NUMBER rvio '
-	                                     % (qshot.PYTHON,batchfile))),
+	                                     % (qshot._PYTHON,batchfile))),
 	            'priority':         30,
 	            'padding':          0,
 	            'range':            range_str,

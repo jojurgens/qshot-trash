@@ -198,19 +198,19 @@ class Importer(object):
 		# FixMe: Importer shouldn't really do this. Perhaps create placeholder shot entries
 		if not self.sequence: #self.app.api.find_one('Project', code=self._projectname)
 			self.project = Project.find_one(Project.code==self._projectname,
-						                    precommit=qshot.NOCOMMIT)
+						                    precommit=qshot._NOCOMMIT)
 			self._log.debug('Found project %s' % self.project)
 
 			sequences = Sequence.find(Sequence.project==self.project,
 						              Sequence.code==self._seqname,
-						              precommit=qshot.NOCOMMIT)
+						              precommit=qshot._NOCOMMIT)
 			if sequences:
 				self._log.debug('Use existing sequence %s' % sequences[0])
 				self.sequence = sequences[0]
 			else:
 				if auto_create:
 					self.sequence = Sequence(code=self._seqname,
-										     project=self.project, precommit=qshot.NOCOMMIT)
+										     project=self.project, precommit=qshot._NOCOMMIT)
 					if not self.dry_run:
 						LOG.nag2('Add sequence to session: %s' % self.sequence)
 						_add_to_session(self.sequence)
@@ -224,7 +224,7 @@ class Importer(object):
 			else:
 				# If sequence did exist, fetch shots on it. If sequence had to be created, that means we will have to create shots as well
 				self.shots = Shot.find(Shot.sequence_id==self.sequence.id,
-					                   joinedload=['versions'], precommit=qshot.NOCOMMIT)
+					                   joinedload=['versions'], precommit=qshot._NOCOMMIT)
 				self.shots = dict((s.code,s) for s in self.shots)
 				self._log.debug('Found %i shots in db')
 		else:

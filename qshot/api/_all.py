@@ -87,7 +87,7 @@ from .entitylist import *
 
 from .cache import *
 import qshot
-if qshot.CUSTOM_COLUMNS:
+if qshot._CUSTOM_COLUMNS:
 	from .properties import *
 	from . import properties
 

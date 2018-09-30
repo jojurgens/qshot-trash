@@ -6,7 +6,6 @@ import qshot.loggers as _loggers
 import qshot.icons2 as qicons
 import qshot.qt.tank.screen_grab as screen_grab
 from qshot.apps.snapshot._debug import GlobalTimer
-##__crashprint = qshot.crashprint
 
 MAYA = 'maya' in sys.executable
 _LOGNAME = _loggers.get_logname(__file__)

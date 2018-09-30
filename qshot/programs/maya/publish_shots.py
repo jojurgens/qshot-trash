@@ -568,7 +568,7 @@ class Cutlist_to_Qshot(object):
 		'''Find entities matching filters.
 		If any matching record is retired, unretire it.'''
 		self._log.debug('')
-		query = table.query_include_retired(precommit=qshot.NOCOMMIT, **kwargs).filter(*filters)
+		query = table.query_include_retired(precommit=qshot._NOCOMMIT, **kwargs).filter(*filters)
 		result = query.all()
 		return result
 
@@ -890,7 +890,7 @@ def mayaPublish():
 			except Exception as err:
 				# maybe failed because of disconnected db connection. Do it command line
 				pyfile = __file__.replace('.pyc','.py')
-				cmd = (qshot.PYTHON + r' "{pyfile}" {project} {seqName} "{cachefile}"'\
+				cmd = (qshot._PYTHON + r' "{pyfile}" {project} {seqName} "{cachefile}"'\
 				       .format(**locals()))
 
 				bat = Path().tempfile(suffix='.bat').write(cmd)

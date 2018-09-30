@@ -188,7 +188,7 @@ class Base(object):
 		Attempt to extract all data to a dict containg no SqlAlchemy classes.
 		This should be safe for pickling and deepcopy."""
 		# ERROR: Version.render_passes > str
-		qshot.entity_hash(self)
+		qshot._entity_hash(self)
 		data = {'id': self.id, 'entity_type': self.__tablename__.capitalize()}
 
 		keys = sorted(self.__dict__.keys())
@@ -398,8 +398,8 @@ class Base(object):
 					raise qshot.exc.ArgumentError(k)
 				elif 'InstrumentedAttribute' in str(type(v)):
 					kwargs[k] = [v]
-				elif v == qshot.NO_VALUE:
-					raise Exception('v == qshot.NO_VALUE')
+				elif v == qshot._NO_VALUE:
+					raise Exception('v == qshot._NO_VALUE')
 				elif v is None or v=='':
 					kwargs.pop(k)
 				elif not isinstance(kwargs.get(k), (list,tuple)):

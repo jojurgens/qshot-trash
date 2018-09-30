@@ -234,7 +234,7 @@ class GridInject(object):
 			raise TypeError('Elements of rows have different types')
 
 		if any([isinstance(x, dict) for x in rows]):
-			if qshot.QGRID_ENTITY:
+			if qshot._QGRID_ENTITY:
 				# by default, row data is just list of dicts. But we support
 				# EntityList as well
 				import qshot.api.entitylist as entitylist # lazy import
@@ -272,13 +272,13 @@ class GridInject(object):
 		# Update tasks that already exist on entities
 		for entity_id, newtask in tasks.items():
 			row = self.daddyGrid.DATA.find_one('id', entity_id)
-			tasklist = row[qshot.RELX+'tasks']
+			tasklist = row[qshot._RELX+'tasks']
 			existing_task = [t for t in tasklist if t['id']==newtask['id']]
 			if existing_task:
 				existing_task[0].update(newtask)
 			else:
 				#orphans[entity_id] = newtask
-				row[qshot.RELX+'tasks'].append(newtask)
+				row[qshot._RELX+'tasks'].append(newtask)
 			row._rowCachedAttributes18.clear()
 
 	def updateRows(self, updatedEntities, highlight=False,
@@ -304,7 +304,7 @@ class GridInject(object):
 			for k, v in ent.items():
 				if k in ('tasks', 'assets'):
 					# api.EntityList stupidity hack
-					ent[qshot.RELX+k] = ent.pop(k)
+					ent[qshot._RELX+k] = ent.pop(k)
 					qshot.RAISE_HELL('TASKS/ASSETS')
 
 		self._log.debug('updateRows (%i entities), caller: %s' % (len(updatedEntities), caller))
@@ -321,19 +321,19 @@ class GridInject(object):
 				# Handle injecting assets/tasks. Copied from injectColumn2017 - not in use yet
 				if key=='tasks':
 					qshot.RAISE_HELL('Copied this from injectColumn2017 - not in use yet')
-					if qshot.QGRID_ENTITY: # breakpoint 2018-05-14
+					if qshot._QGRID_ENTITY: # breakpoint 2018-05-14
 						rowdata.set_relationship_attr(key, inject_data, use_list=False)
 					else:
-						rowdata[qshot.RELX+key] = inject_data
+						rowdata[qshot._RELX+key] = inject_data
 				elif key=='assets':
 					qshot.RAISE_HELL('Copied this from injectColumn2017 - not in use yet')
 					# Cheap hack. We used to have separate html colors for this
 					# but that has to wait
 					inject_data = '#'.join([x['code'] for x in inject_data])
-					if qshot.QGRID_ENTITY:
+					if qshot._QGRID_ENTITY:
 						rowdata.set_relationship_attr(key, inject_data, use_list=False)
 					else:
-						rowdata[qshot.RELX+key] = inject_data
+						rowdata[qshot._RELX+key] = inject_data
 				elif key not in ('id', 'entity_type'):
 					currentData[key] = value
 
@@ -404,7 +404,7 @@ class GridInject(object):
 		dataNewStyle = []
 		if key in ('tasks', 'assets'):
 			# api.EntityList stupidity hack
-			key = qshot.RELX+key
+			key = qshot._RELX+key
 		for id, value in new_data.items():
 			dataNewStyle.append({'id': id, key: value})
 		self.daddyGrid.DATA.updateRows(dataNewStyle)
@@ -448,19 +448,19 @@ class GridInject(object):
 				# for name in ['task:'+step, 'task:%s.status_changed'%step,
 				# 'task:%s.status_changed_by'%step]:
 				#for entry in inject_data:
-				if qshot.QGRID_ENTITY:
+				if qshot._QGRID_ENTITY:
 					rowdata.set_relationship_attr(key, inject_data, use_list=False)
 				else:
-					rowdata[qshot.RELX+key] = inject_data
+					rowdata[qshot._RELX+key] = inject_data
 
 			elif key=='assets':
 				# Cheap hack. We used to have separate html colors for this
 				# but that has to wait
 				inject_data = '#'.join([x['code'] for x in inject_data])
-				if qshot.QGRID_ENTITY:
+				if qshot._QGRID_ENTITY:
 					rowdata.set_relationship_attr(key, inject_data, use_list=False)
 				else:
-					rowdata[qshot.RELX+key] = inject_data
+					rowdata[qshot._RELX+key] = inject_data
 				continue
 			else:
 				C.grSave_saveTask # debugging

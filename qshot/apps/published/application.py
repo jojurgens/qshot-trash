@@ -12,7 +12,7 @@ if __name__=='__main__':
 # ------------------------------------------------------------------------------
 
 import qshot
-qshot.QGRID_ENTITY = False
+qshot._QGRID_ENTITY = False
 
 if __name__=='__main__':
 	# Show the splashscreen as early as possible, before importing all of Qshot

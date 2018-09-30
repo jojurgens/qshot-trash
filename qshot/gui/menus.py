@@ -1166,14 +1166,14 @@ class ExportMenuController(QtCore.QObject):
 			    'label':    "Export Selected to Quicktime",
 			    'callback': lambda: self.signal_command.emit('export_selected_mov', {}),
 			    'icon':     qicons.apps.qube,
-				'enabled':  qshot.LOCATION not in ('external','animando'),
+				'enabled':  qshot._LOCATION not in ('external','animando'),
 			    'tooltip':  qhelp.shot_export_mov_selected},
 
 			'export_all_mov': {
 			    'label':    "Export All to Quicktime",
 			    'callback': lambda: self.signal_command.emit('export_all_mov', {}),
 			    'icon':     qicons.apps.qube,
-				'enabled':  qshot.LOCATION not in ('external','animando'),
+				'enabled':  qshot._LOCATION not in ('external','animando'),
 			    'tooltip':  qhelp.shot_export_mov},
 
 			'export_entitylist_webpage': {

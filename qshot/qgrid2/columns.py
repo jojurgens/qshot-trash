@@ -249,13 +249,13 @@ class ColumnConfig2(ColumnConfig):
 	"""
 		def __init__(self,
 	             code=None,
-	             nicename=qshot.NO_VALUE,
-	             datatype=qshot.NO_VALUE,
-	             editable=qshot.NO_VALUE,
+	             nicename=qshot._NO_VALUE,
+	             datatype=qshot._NO_VALUE,
+	             editable=qshot._NO_VALUE,
 	             gridConfig=None,
 	             **kwargs):
 		args = dict((k,v) for k,v in locals().items() \
-		            if v not in (None,-1,'',qshot.NO_VALUE) \
+		            if v not in (None,-1,'',qshot._NO_VALUE) \
 		            and k in ('code', 'nicename', 'datatype',
 		                      'editable', 'gridConfig'))
 		#kwargs.update(args)
@@ -275,18 +275,18 @@ class ColumnConfig2(ColumnConfig):
 
 		# Some defaults may override passed values when we just do dict update,
 		# so make sure they're set correctly
-		if code not in (None,-1,'',qshot.NO_VALUE):
+		if code not in (None,-1,'',qshot._NO_VALUE):
 			self.code = code
 		self.name = self.code # goddamn stupidity
 
-		if nicename not in (None,-1,'',qshot.NO_VALUE):
+		if nicename not in (None,-1,'',qshot._NO_VALUE):
 			self.nicename = nicename
 		elif not self.nicename:
 			self.nicename = self._get_nicename(self.code)
 
-		if datatype not in (None,-1,'',qshot.NO_VALUE):
+		if datatype not in (None,-1,'',qshot._NO_VALUE):
 			self.datatype = datatype
-		if editable not in (None,-1,'',qshot.NO_VALUE):
+		if editable not in (None,-1,'',qshot._NO_VALUE):
 			self.editable = editable
 		if not hasattr(self, 'code'):
 			if not self.name:

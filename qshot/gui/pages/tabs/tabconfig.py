@@ -305,7 +305,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 	                      'trf_hello': 'sk23-9dsq',
 	                      'trf_tabConfig': {'linked_entity_type': 'Shot'}}])
 
-##		if (qshot.CUSTOM_COLUMNS
+##		if (qshot._CUSTOM_COLUMNS
 ##		    and self._pageType in ('Shot', 'Asset', 'Sequence')):
 ##			TABS.append(['Vagina',
 ##				        {'class': 'qshot.gui.widgets.data_panel.DataPanel',

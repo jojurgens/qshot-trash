@@ -311,7 +311,7 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 
 				entry['columns'][colname] = {c.OLD_VALUE: value_orig,
 				                             c.NEW_VALUE: value}
-				qshot.CUSTOM_COLUMNS # ide helper
+				qshot._CUSTOM_COLUMNS # ide helper
 				entry[qshot.C.api_customcolumn] = setvalue_result[qshot.C.api_customcolumn]
 
 	if kwargs['commit']:
@@ -400,7 +400,7 @@ def set_column_value(entity_type, ids, column, value, return_type='dict'):
 	if return_type=='dict':
 ##		extracted = []
 ##		for entry in result[c.api_changedvalue]:
-##			qshot.CUSTOM_COLUMNS # ide helper
+##			qshot._CUSTOM_COLUMNS # ide helper
 ##			data = entry['record'].extract()
 ##			##if entry[qshot.C.api_customcolumn]:
 ##			##	print( 'CUNT COL', data['code'])
@@ -414,7 +414,7 @@ def set_column_value(entity_type, ids, column, value, return_type='dict'):
 			# Lots of opportunities for optimization here, like only fetching
 			# custcols for entities that have actually changed, and reusing
 			# previously fetched cols for the remaining
-			assert qshot.CUSTOM_COLUMNS # ide helper
+			assert qshot._CUSTOM_COLUMNS # ide helper
 			import properties as api_custcol
 			api_custcol.fetch(result)
 	else:
@@ -443,7 +443,7 @@ def _set_record_value(record, column, value, validate=True, placeholder_hack=Fal
 		current_value = qshot.NULL
 
 	elif not hasattr(record, column):
-		if not qshot.CUSTOM_COLUMNS:
+		if not qshot._CUSTOM_COLUMNS:
 			raise qshot.exc.SchemaError("'%s' is not a column on %s" %
 				                    (column, record.__tablename__))
 		else:

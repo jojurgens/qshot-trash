@@ -15,7 +15,6 @@ import lib
 import qshot.loggers as _loggers
 import publish_scratch
 from constants import HOOKS
-## crashprint = qshot.crashprint
 
 ##def refresh():
 ##	reload(integrator)

@@ -151,7 +151,7 @@ if 1:
 			               'projectname': entity['name']})
 		else:
 			entity = self._taskpage_bugfix()[0]
-		self._log.debug('Entity: %s' % qshot.entity_hash(entity))
+		self._log.debug('Entity: %s' % qshot._entity_hash(entity))
 
 		added, exists, message = \
 		    api.gallery.create_galleryitem(entity, dropped,

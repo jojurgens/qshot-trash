@@ -211,7 +211,7 @@ class Gui(qshot.core.Gui):
 		project = project or entities[0]['project']
 
 		cmd = (r'{python} {root}\scripts\maintenance\scan_movies.py {projectname}'
-		       .format(python=qshot.PYTHON, root=qshot.ROOT_PACKAGE, projectname=project['code']))
+		       .format(python=qshot._PYTHON, root=qshot.ROOT_PACKAGE, projectname=project['code']))
 
 		bat = Path().tempfile(suffix='.bat').write(cmd)
 		print(bat)
@@ -467,7 +467,7 @@ class DataReader(QtCore.QObject):
 		if filters == -1: # no_value break
 			raise Exception('-1')
 			filters = {}
-		elif filters == _qshot.NO_VALUE:
+		elif filters == _qshot._NO_VALUE:
 			warnings.warn('load filters not set')
 			filters = {}
 		filters = filters or {}

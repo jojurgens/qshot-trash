@@ -25,8 +25,8 @@ def check_initial_args(entity_type = '',
 	so just raise an exception if `query_name` is unknown.
 	"""
 	for k, v in locals().items():
-		if v in (qshot.NO_VALUE, qshot.NO_VALUE_WHY, -1):
-			raise QueryRefactorError('qshot.NO_VALUE')
+		if v in (qshot._NO_VALUE, -1):
+			raise QueryRefactorError('qshot._NO_VALUE')
 
 	if expressions and not os.getenv('RUNNING_UNITTEST')\
 	   and 'q::GridLoader._loadProgressively' not in query_name :
@@ -80,8 +80,8 @@ def check_initial_args_OLD(entity_type = '',
 	so just raise an exception if `query_name` is unknown.
 	"""
 	for k, v in locals().items():
-		if v in (qshot.NO_VALUE, qshot.NO_VALUE_WHY, -1):
-			raise RuntimeError('qshot.NO_VALUE')
+		if v in (qshot._NO_VALUE, -1):
+			raise RuntimeError('qshot._NO_VALUE')
 
 	if expressions and not os.getenv('RUNNING_UNITTEST')\
 	   and 'q::GridLoader._loadProgressively' not in query_name :
@@ -145,7 +145,7 @@ def debug_query_arguments_stupidity(kwargs, secret_argument, query_name,
 		if qshot.debug.EXCEPTIONS['api'] and not os.getenv('RUNNING_UNITTEST'):
 			raise qshot.exc.ArgumentError('missing query_name argument (%s)' % entity_type)
 
-	if conditions in (qshot.NO_VALUE, -1) or fancyfilters in (qshot.NO_VALUE, -1):
+	if conditions in (qshot._NO_VALUE, -1) or fancyfilters in (qshot._NO_VALUE, -1):
 		raise qshot.exc.ArgumentError('conditions/fancyfilters')
 
 	if columns:

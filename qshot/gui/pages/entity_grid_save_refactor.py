@@ -32,7 +32,7 @@ def emitSaveSignal(self, what, column, value):
 			LOG.debug('%s - %s, %s' % (what, column, value))
 			step = self.first.kolumnConfig.step
 			for entity in self.selectedEntities():
-				tasks_by_step = dict((x['step'], x) for x in entity[qshot.RELX+'tasks'])
+				tasks_by_step = dict((x['step'], x) for x in entity[qshot._RELX+'tasks'])
 				task = tasks_by_step.get(step)
 				if task:
 					entities.append({
@@ -119,7 +119,7 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 				            'id': ent['id'],
 				            column: ent[column]})
 		else:
-			qshot.CUSTOM_COLUMNS # ide helper
+			qshot._CUSTOM_COLUMNS # ide helper
 			custom_column = [c for c in ent[C.properties] if c['code'].endswith('/'+column)]
 			if custom_column:
 				changed.append({'entity_type': ent['entity_type'],
@@ -140,7 +140,7 @@ def _disgustingCustomColumnHack(self, entities, value):
 	# an asset list in gui. This is gonna be sooo fucking hacky, but
 	# just need it to work so Raymond can get on with his thing.
 	# Major refactor will be done later
-	qshot.CUSTOM_COLUMNS # ide helper
+	qshot._CUSTOM_COLUMNS # ide helper
 
 	checkboxValues = dict((ass['id'], ass[C.CLOTH_PROPT_HACK])
 	                      for ass in self.ENTITY_LIST2)

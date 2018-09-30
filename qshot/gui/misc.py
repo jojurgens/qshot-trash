@@ -31,7 +31,7 @@ def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
 	pickle = Path().tempfile(suffix='.pcl').write(args, pickle=True)
 
 	command = ('{python} {root}/apps/footage/'
-	           'scan_footage_window.pyw "{pickle}"').format(python = qshot.PYTHON,
+	           'scan_footage_window.pyw "{pickle}"').format(python = qshot._PYTHON,
 	                                                        root = qshot.ROOT,
 	                                                        pickle = pickle)
 	LOG.info(command)
@@ -111,7 +111,7 @@ class ConfigMenu(QtGui.QMenu):
 		def show_history(what, projectname):
 			pyscript = os.path.normpath(qshot.ROOT + '/apps/history/history.py')
 			import subprocess
-			subprocess.Popen(' '.join([qshot.PYTHONW, pyscript, what, projectname]))
+			subprocess.Popen(' '.join([qshot._PYTHONW, pyscript, what, projectname]))
 
 		def run_script(what):
 			pyfile = qshot.ROOT + what
@@ -817,7 +817,7 @@ def showHistoryWindow(parent, entity, standalone=False, column=''):
 		    'width': column_widths.get(code, 50)
 		})
 
-	qshot.CUSTOM_COLUMNS
+	qshot._CUSTOM_COLUMNS
 ##	if column and column in entity.get(qshot.C.properties, {}):
 ##		from qshot.api import ColumnSchemaCache
 ##		custcols = schema_cache = ColumnSchemaCache.get(entity['entity_type'],

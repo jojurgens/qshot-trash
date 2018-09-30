@@ -108,7 +108,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def purgeMove(self, action):
 		ids = [q.sourcedata['id'] for q in self.selected]
-		purgepy = qshot.PYTHON + ' ' + qshot.ROOT + '/entities/version/purge_frames.py'
+		purgepy = qshot._PYTHON + ' ' + qshot.ROOT + '/entities/version/purge_frames.py'
 		command = '%s %s %s' % (purgepy, action,  ' '.join(map(str, ids)))
 		print command
 

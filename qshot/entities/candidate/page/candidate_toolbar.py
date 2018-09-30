@@ -179,7 +179,7 @@ class __OldToolBar(ToolBar):
 	##		return
 	##	pyfile = qshot.ROOT + r'\entities\candidate\scripts\import_candidates.py'
 	##	from qshot import Path
-	##	Path().tempfile(suffix='.bat').write(r'%s %s' % (qshot.PYTHON, pyfile)).startfile()
+	##	Path().tempfile(suffix='.bat').write(r'%s %s' % (qshot._PYTHON, pyfile)).startfile()
 
 	def buildFilterCombo(self, label, data):
 		combo = cb.CheckBoxCombo(self, None)#, completion=True)

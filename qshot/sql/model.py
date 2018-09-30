@@ -15,7 +15,7 @@ PROPERTIES = False
 
 if PROPERTIES:
 	__all__.extend(['CustomColumn', 'PropertyGroup'])
-if qshot.CUSTOM_COLUMNS:
+if qshot._CUSTOM_COLUMNS:
 	__all__.extend(['CustomColumn', 'ColumnSchema'])
 
 if __name__=='__main__':
@@ -174,7 +174,7 @@ class Project(_b.EntityBase, DeclarativeBase,
 		for key, data in SCHEMA['Project'].items():
 			if key in ('created_by','updated_by'):
 				continue
-			if key=='columnschemas' and not qshot.CUSTOM_COLUMNS:
+			if key=='columnschemas' and not qshot._CUSTOM_COLUMNS:
 				continue
 			if data['type']=='RelationshipProperty':
 				entities = getattr(self, key)
@@ -640,7 +640,7 @@ class Shot(_b.EntityBase, DeclarativeBase,
 	# path_root = _DEFERRED(sq.Unicode(256)) # Only knerten_02 knerten_03 big_buck_bunny
 	sec_per_day        = sq.Column(sq.Float,  default=0.0, info={'name': 'Scheduled seconds per day'})
 
-	if not qshot.CUSTOM_COLUMNS:
+	if not qshot._CUSTOM_COLUMNS:
 		# The remaining are stop motion columns. We'll just hide most of them in Qshot 3
 		sm_passes          = sq.Column(sq.Unicode(400),  default=u'', info={'name': 'Layers to shoot'})
 		sm_notes           = sq.Column(sq.Unicode(800),  default=u'')
@@ -1086,7 +1086,7 @@ class Note(_b.EntityBase, DeclarativeBase,
 			linked_ids = [x.id for x in self.shots]
 			tasks = Task.find(Task.shot_id.in_(linked_ids),
 						      Task.step == step,
-			                  precommit = qshot.NOCOMMIT)
+			                  precommit = qshot._NOCOMMIT)
 		else:
 			raise Exception('not implemented')
 			##self.step = step
@@ -1786,7 +1786,7 @@ class Thumbnail(_b.EntityBase, DeclarativeBase):
 		self.session.add(self)
 
 # =============================================================================
-if qshot.CUSTOM_COLUMNS:
+if qshot._CUSTOM_COLUMNS:
 	class ColumnSchema(Base, DeclarativeBase, _b.ProjectLink_mixin):
 		__tablename__ =  'ColumnSchema'
 		ColumnSchema = None

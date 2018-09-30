@@ -17,7 +17,7 @@ if __name__=='__main__':
 	os.environ['QTRAY_LOGGING'] = '1'
 
 import qshot
-from qshot import PYTHON, PYTHONW
+from qshot import _PYTHON, _PYTHONW
 import qshot.icons2 as qicons
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 from qshot.qt.widgets.separator import Separator
@@ -561,7 +561,7 @@ def qshot_restore_defaults(parent):
 		import qshot.gui.main
 		import subprocess
 		subprocess.Popen('%s "%s" clear_settings'\
-	                     % (qshot.PYTHON,
+	                     % (qshot._PYTHON,
 	                        qshot.gui.main.__file__.replace('.pyc','.py')))
 
 def main(cx_freeze=False):

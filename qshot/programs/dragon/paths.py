@@ -328,7 +328,7 @@ def get_paths(projectname = '',
 			shot = Shot.find_one(Shot.projectname==projectname,
 				                 Shot.code==shotname,
 				                 joinedload=['sequence'],
-			                     precommit=qshot.NOCOMMIT)
+			                     precommit=qshot._NOCOMMIT)
 		audio_seq, audio_shot =  map(Path, get_db_audio(args, shot, '%s'))
 
 		if not qshot.database_config.test_db:

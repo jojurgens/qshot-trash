@@ -430,7 +430,7 @@ class RegisterDb(object):
 ##		if not self._projectfile:
 		self._projectfile  = api_base.resolve('ProjectFile',
 		                                      self.metadata['path_full'],
-		                                      precommit=qshot.NOCOMMIT,
+		                                      precommit=qshot._NOCOMMIT,
 		                                      errors='ignore')
 		if self._projectfile:
 			dbdata['files'] = [self._projectfile]

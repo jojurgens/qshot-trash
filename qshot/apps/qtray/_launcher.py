@@ -13,7 +13,7 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
 
 import qshot
-from qshot import PYTHON, PYTHONW
+from qshot import _PYTHON, _PYTHONW
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
@@ -39,7 +39,7 @@ else:
 		pass
 
 
-PY_QSHOT = PY_QTRAY = PY_QTAKE = PYTHONW
+PY_QSHOT = PY_QTRAY = PY_QTAKE = _PYTHONW
 if os.path.exists('c:/python27/qvisten_pythons/qshot.exe'):
 	PY_QSHOT = 'c:/python27/qvisten_pythons/qshot.exe'
 if os.path.exists('c:/python27/qvisten_pythons/qtake.exe'):
@@ -734,7 +734,7 @@ def qshot_restore_defaults(parent):
 		import qshot.gui.main
 		import subprocess
 		subprocess.Popen('%s "%s" clear_settings'\
-	                     % (qshot.PYTHON,
+	                     % (qshot._PYTHON,
 	                        qshot.gui.main.__file__.replace('.pyc','.py')))
 
 

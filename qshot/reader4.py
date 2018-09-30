@@ -1,7 +1,7 @@
 from __future__ import division
 import time
 import qshot
-qshot.QGRID_ENTITY = False
+qshot._QGRID_ENTITY = False
 
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
@@ -39,7 +39,7 @@ def find_2018(entity_type, relatives=False, defer=None, return_query=False,
 		if execute:
 			result = entitylist.execute()
 			for ent in result: # ent=result[0]
-				#if qshot.QGRID_ENTITY: fix later
+				#if qshot._QGRID_ENTITY: fix later
 				ent['entity_type'] = entity_type
 				ent['project'] = ProjectCache.get(ent['project_id'])
 				ent['link'] = None

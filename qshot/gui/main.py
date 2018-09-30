@@ -32,7 +32,7 @@ else:
 # ------------------------------------------------------------------------------
 
 import qshot
-qshot.QGRID_ENTITY = False
+qshot._QGRID_ENTITY = False
 
 _tm = time.time()
 _SPLASHSCREEN.showMessage('Loading Scripts', True)

@@ -337,7 +337,7 @@ def __scan_versions_command__QSHOT_2(entities, steps=None, projectname=''):
 		projectname = entities[0]['project']['code']
 
 	args = {
-	    'python': qshot.PYTHON,
+	    'python': qshot._PYTHON,
 	    'root': qshot.ROOT,
 	    'projectname': projectname or entities[0]['project']['code'],
 	    'steps': ','.join(steps),
@@ -370,7 +370,7 @@ def scan_versions_command(entities, steps=None, projectname=''):
 			raise qshot.exc.ArgumentError('entities belong to more than one project')
 		projectname = entities[0]['project']['code']
 
-	args = {'python': qshot.PYTHON,
+	args = {'python': qshot._PYTHON,
             'root': qshot.ROOT,
             'projectname': projectname or entities[0]['project']['code'],
             'steps': ','.join(steps),

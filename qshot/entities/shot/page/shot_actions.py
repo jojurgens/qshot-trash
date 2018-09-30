@@ -597,12 +597,12 @@ def copyPasteAssets(widget, controller, what):
 
 	if what == 'copy_assets':
 		assets = []
-		if qshot.RELX+'assets' not in slected[0]:
+		if qshot._RELX+'assets' not in slected[0]:
 			QtGui.QMessageBox.information(widget, 'Error',
 		                                  'No assets have been assigned to selected shot',
 		                                  QtGui.QMessageBox.Ok)
 			return
-		for x in slected[0][qshot.RELX+'assets']:
+		for x in slected[0][qshot._RELX+'assets']:
 			assets.append({'code': x['code'], 'type': x['type'], 'id': x['id']})
 		pasteBuffer['assets'] = assets
 

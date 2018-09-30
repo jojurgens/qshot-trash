@@ -85,8 +85,8 @@ def cleanup_assetpaths(projectname, assets=None, commit=True, events=True):
 	import qshot.projectpaths.assetpath2 as asp
 	reltv = asp.relative_path
 
-	QGRID_ENTITY_CURRENTVALUE = qshot.QGRID_ENTITY
-	qshot.QGRID_ENTITY = True # fuckhack, so this works in gui
+	QGRID_ENTITY_CURRENTVALUE = qshot._QGRID_ENTITY
+	qshot._QGRID_ENTITY = True # fuckhack, so this works in gui
 	qshot.sql.events.NO_EVENTS2 = not events
 	##if assets:
 	##	assets = api.resolve_entities2(assets)

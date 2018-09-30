@@ -12,7 +12,7 @@ if __name__=='__main__':
 import time
 import datetime
 import qshot
-qshot.QGRID_ENTITY = True
+qshot._QGRID_ENTITY = True
 from qshot import Path
 import qshot.api as api
 import qshot.api.db as db

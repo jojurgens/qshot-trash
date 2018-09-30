@@ -8,7 +8,7 @@ import qshot.entities.computer.page.computer_load as computer_load
 def load(**filters):
 	#running = find('Renderjob', status='running')
 	#running = execute("SELECT * FROM renderjob WHERE status='running'")
-	if qshot.LOCATION not in ('oslo','grini'):
+	if qshot._LOCATION not in ('oslo','grini'):
 		return []
 	running = qube_jobinfo3.get_hosts_agendas(resolve_entities=True)
 

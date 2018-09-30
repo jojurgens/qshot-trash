@@ -108,11 +108,11 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 		super(Version, self).__init__(_dont_set_code=True, **kwargs)
 
 
-	def get(self, key, default=qshot.NO_VALUE):
+	def get(self, key, default=qshot._NO_VALUE):
 		if key=='missing':
 			# temp hack for backwards compatibility
 			return self._missing_frames in (None, '')
-		if default==qshot.NO_VALUE:
+		if default==qshot._NO_VALUE:
 			return self.__dict__[key]
 		return self.__dict__.get(key, default)
 

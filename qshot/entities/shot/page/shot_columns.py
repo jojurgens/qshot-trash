@@ -17,7 +17,7 @@ import qshot.gui.columns.editorial_columns as editorial_columns
 import qshot.gui.columns.misc_columns as misc_columns
 from qshot.configg.gui import look
 import qshot.gui.columns.entity_columns as entity_columns
-if qshot.CUSTOM_COLUMNS:
+if qshot._CUSTOM_COLUMNS:
 	from qshot.api import ColumnSchemaCache
 
 _EDIT = qshot.USERNAME.lower() in ('carl','arnfinn','jo','joju')
@@ -194,12 +194,12 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			## index = index[0] + 1
 			## self._columns_config.insert(index, ('sm_anim', 'Rv Comment', 'str', True, {'hidden': True}))
 
-		if qshot.CUSTOM_COLUMNS:
+		if qshot._CUSTOM_COLUMNS:
 			self._addCustomColumns()
 		return self._columns_config
 
 	def _addCustomColumns(self):
-		if not qshot.CUSTOM_COLUMNS:
+		if not qshot._CUSTOM_COLUMNS:
 			return
 
 		from qshot.api import ColumnSchemaCache

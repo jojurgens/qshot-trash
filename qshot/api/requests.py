@@ -169,6 +169,6 @@ def assets_linked_to_seqshots(link_type, link_ids, execute=False):
 	condition = {'conditions': {'conditions': [['id', 'is', asset_ids]],
 	                            'operator': 'and'}}
 	if execute:
-		return find('Asset', condition, map_entity=qshot.QGRID_ENTITY)
+		return find('Asset', condition, map_entity=qshot._QGRID_ENTITY)
 	else:
 		return condition

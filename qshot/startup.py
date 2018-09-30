@@ -20,7 +20,6 @@ USERNAME = os.getenv('USER', os.getenv('USERNAME')).lower()
 
 DEV   = 'qshot-dev' in __file__   # Just enable various debug functionality, not features
 
-STANDALONE = True
 EXECUTABLE = 'python26-32'
 
 if '2.7' in sys.version:
@@ -32,7 +31,6 @@ if '2.7' in sys.version:
 for k in ('maya','hiero','nuke','rv'):
 	if k in sys.executable.lower():
 		EXECUTABLE = k
-		STANDALONE = False
 
 ROOT = os.path.dirname(__file__)
 ROOT_PACKAGE = os.path.dirname(ROOT)
@@ -49,9 +47,8 @@ if _socket.gethostbyname(HOSTNAME).split('.')[1] == '2':
 elif HOSTNAME=='desktop-jbst71s' \
      or _socket.gethostbyname(HOSTNAME).split('.')[1] == '10':
 	LOCATION = 'animando'
-elif HOSTNAME=='knut':
-	LOCATION = 'home'
-	# jo@home
+elif HOSTNAME=='joju':
+	LOCATION = 'home' # jo testing @ home
 else:
 	LOCATION = 'oslo'
 

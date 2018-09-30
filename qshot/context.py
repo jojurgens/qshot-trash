@@ -45,7 +45,7 @@ class Context(object):
 		for key, item in {'entity': self.entity, 'project': self.project,
 		                  'task': self.task, 'version': self.version}.items():
 			if item:
-				qshot.entity_hash(item)
+				qshot._entity_hash(item)
 			if isinstance(item, dict):
 				setattr(self, key, sdict(**item))
 

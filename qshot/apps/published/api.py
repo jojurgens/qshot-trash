@@ -5,7 +5,7 @@ import qshot.api as api
 import qshot.apps.published.application as application
 from qshot.apps.published.constants import HOOKS, BUGFIX
 
-#qshot.QGRID_ENTITY = True
+#qshot._QGRID_ENTITY = True
 
 ##def asset_main_pubfileed(projectname, assetname, step):
 ##	ent = api.find_one('Asset', code=assetname,

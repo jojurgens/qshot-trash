@@ -98,7 +98,7 @@ def create_task(entity,
 	# TODO 2017-12-30:
 	"""
 	* is link_type set correctly? By model?
-	* cleanup checking that no args are None,'',-1,qshot.NO_VALUE -
+	* cleanup checking that no args are None,'',-1,qshot._NO_VALUE -
 	  `_check_input_arguments()` does this, but not for all args
 	* whats the `allow_no_artist` in 2.7?
 	"""
@@ -124,7 +124,7 @@ def create_task(entity,
 			kw['project'] = base.resolve_one('Project', kw['project'])
 	else:
 		kw['project'] = entity.project
-		if step in (-1,'',None, NULL, qshot.NO_VALUE):
+		if step in (-1,'',None, NULL, qshot._NO_VALUE):
 			raise qshot.exc.ArgumentError('step is empty')
 
 	# Auto-set code unless it's been passed
@@ -292,8 +292,8 @@ def _set_task_user(artist, task):
 def _check_input_arguments(args):
 	for k in ['code','artist','code']:
 		if k in args:
-			assert args[k] not in (-1, '', None, qshot.NO_VALUE)
-	assert args.get('status','foobar') not in (-1, None, qshot.NO_VALUE)
+			assert args[k] not in (-1, '', None, qshot._NO_VALUE)
+	assert args.get('status','foobar') not in (-1, None, qshot._NO_VALUE)
 
 	columns = m.Task.columns()
 	errors = [x for x in args.keys() if x not in columns and x != 'artist']

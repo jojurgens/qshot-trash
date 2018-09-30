@@ -240,7 +240,7 @@ def showWindow(level=NAG):
 	import qshot
 	import subprocess
 	addSocketHandler()
-	subprocess.Popen('"%s" "%s/logview/MAIN.pyw"' % (qshot.PYTHONW, qshot.ROOT_EXTERNAL))
+	subprocess.Popen('"%s" "%s/logview/MAIN.pyw"' % (qshot._PYTHONW, qshot.ROOT_EXTERNAL))
 	setLevel(NAG)
 
 ##class LogContext(object):

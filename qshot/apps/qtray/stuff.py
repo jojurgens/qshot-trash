@@ -78,7 +78,7 @@ def refresh_pth_file(version=''):
 	set_paths_py = (script_root+'qscripts_%s/qscripts/install/set_paths.py' % version)
 	print set_paths_py + '\n'
 	import subprocess
-	pr = subprocess.Popen(qshot.PYTHON+' '+set_paths_py)#, creationflags=0x08000000)
+	pr = subprocess.Popen(qshot._PYTHON+' '+set_paths_py)#, creationflags=0x08000000)
 	return pr
 	#os.system(set_paths_py)
 

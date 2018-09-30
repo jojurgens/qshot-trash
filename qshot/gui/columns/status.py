@@ -148,7 +148,7 @@ class StatusContextMenu(ViewContextMenu):
 		#   'step': 'model',
 		#   'values': {'status': 'ip'}}
 		args = {'column': self.first.kolumnConfig.code,
-		        'entities': qshot.entity_hash(self.selectedEntities()),
+		        'entities': qshot._entity_hash(self.selectedEntities()),
 		        'hello': 3038,
 		        'value': status_code}
 		self.signal_command.emit('save_multiple_jan2017', args)

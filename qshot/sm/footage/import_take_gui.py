@@ -117,7 +117,7 @@ class ImportTakeProgressWidget(ProcessWidget):
 		#           '{projectname} {seqname} {shotname} {layer} {takenum} "{sourcedir}" {dry_run}')\
 		#    .format(**args)
 		print ' '.join(command)
-		self.process.start(qshot.PYTHON, command)
+		self.process.start(qshot._PYTHON, command)
 
 
 	def commandDone(self):

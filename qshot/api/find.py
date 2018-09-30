@@ -99,9 +99,9 @@ def find(entity_type,
 	_log.info('FIND %s, %s, %s, %s' % (entity_type, magic, fancyfilters, conditions))
 	##del _log_args, k, v
 	if map_entity is None:
-		if not qshot.QGRID_ENTITY and qshot.DEV:
+		if not qshot._QGRID_ENTITY and qshot.DEV:
 			raise MapEntityError(entity_type)
-		map_entity = qshot.QGRID_ENTITY
+		map_entity = qshot._QGRID_ENTITY
 	# ....................................................
 
 	if 'precommit' in kwargs:
@@ -134,7 +134,7 @@ def find(entity_type,
 		# Move to Query - no, let's have a cleanup conditions function
 		conditions['operator'] = 'all'
 
-	if project in (qshot.NO_VALUE, 0, -1, ''):
+	if project in (qshot._NO_VALUE, 0, -1, ''):
 		raise ArgumentError('project')
 	elif project and project not in ('NO_PROJECT', 'qvisten_assets',
 	                                 'qvisten_characters', 'qvisten_stopmotion'):

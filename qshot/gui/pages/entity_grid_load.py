@@ -41,7 +41,7 @@ class GridLoader(object):
 		self.parent = parent
 		self.pageType = pageType
 		self.DADDY = DADDY
-		self._current_filters = qshot.NO_VALUE
+		self._current_filters = qshot._NO_VALUE
 		self._logHack = _Logging(self.pageType)
 		isinstance(self.app18, qshot.application.QshotApp)
 
@@ -66,7 +66,7 @@ class GridLoader(object):
 			SPLASHSCREEN.showMessage('Loading data', True)
 
 		# get filters ----------------------------------------------------------
-		if filters in (None, qshot.NO_VALUE, qshot.NULL):
+		if filters in (None, qshot._NO_VALUE, qshot.NULL):
 			filters = {}
 			if self.DADDY.isSubTab() and self.DADDY.page_type=='Take':
 				# PageGrid reload BUG: `_current_filters` may not be set on page if it's a subtab.
@@ -301,7 +301,7 @@ class GridLoader(object):
 			                                  caller='_loadTasks2')
 			self._loadtime.debug('GET TASK SHIT: {0:.2f} sec'.format(time.time()-tm))
 			for e in entity_list:
-				if qshot.QGRID_ENTITY:
+				if qshot._QGRID_ENTITY:
 					e.set_relationship_attr('tasks', tasks.get(e['id']), [])
 				else:
 					e['tasks'] = result['tasks_by_entity'].get(e['id'], [])
@@ -463,7 +463,7 @@ class GridLoader(object):
 				shots_by_id[shot_id]['version_latest'] = version
 
 				if CONFIG.VERSIONS_IN_SHOTLIST:
-					if qshot.QGRID_ENTITY:
+					if qshot._QGRID_ENTITY:
 						for c in version._KoLuMnS:
 							shots_by_id[shot_id]['Version>'+c] = version[c]
 						else:
@@ -503,7 +503,7 @@ class GridLoader(object):
 		for id, shotassets in data.items():
 			inject[id] = {'id':id,
 			              'set': '', 'locations': '',
-			              qshot.RELX+'assets': shotassets}
+			              qshot._RELX+'assets': shotassets}
 
 			sets = [x for x in shotassets if x['type'].lower()=='set']
 			if sets:
@@ -521,7 +521,7 @@ class GridLoader(object):
 			if ent['id'] not in data.keys():
 				inject[ent['id']] = {'id':ent['id'],
 				                     'set': '<28912>', 'locations': '<28912>',
-				                     qshot.RELX+'assets': []}
+				                     qshot._RELX+'assets': []}
 
 
 		if self.project['code'].startswith('solan'):
@@ -598,11 +598,11 @@ class GridLoader(object):
 			grid.view3().setCursor(Qt.BusyCursor)
 		caller = ('reload', 'reload called by '+caller)[caller!='']
 		filters = filters or self._current_filters
-		if filters==qshot.NO_VALUE:
+		if filters==qshot._NO_VALUE:
 			filters
 		# _current_filters isnt set on Note page
 
-		if not filters or filters==qshot.NO_VALUE and self.entityList:
+		if not filters or filters==qshot._NO_VALUE and self.entityList:
 			# just reload ids. Maybe this should be a specific argument and raise hell if filters is none
 			ids = [e['id'] for e in self.entityList]
 			if force_load:
@@ -777,8 +777,8 @@ def _stupid_load_debug(kwargs, filters):
 	if 'LOAD_ID' in kwargs:
 		kwargs
 
-	if filters in (None, qshot.NO_VALUE, qshot.NULL):
-		raise qshot.exc.FilterError('load: filters=qshot.NO_VALUE')
+	if filters in (None, qshot._NO_VALUE, qshot.NULL):
+		raise qshot.exc.FilterError('load: filters=qshot._NO_VALUE')
 
 	if filters and filters == {'custom_search_filter': False,
 	                           'text_search': u''}:
@@ -904,12 +904,12 @@ class _Logging:
 
 def extract_entitylist(entitylist):
 	from qshot import api
-	qshot.QGRID_ENTITY
-	if qshot.QGRID_ENTITY:
+	qshot._QGRID_ENTITY
+	if qshot._QGRID_ENTITY:
 		assert isinstance(entitylist, api.EntityList)
 
 	for x in entitylist:
-		if qshot.QGRID_ENTITY:
+		if qshot._QGRID_ENTITY:
 			assert isinstance(x, api.Entity)
 		else:
 			assert isinstance(x, dict)

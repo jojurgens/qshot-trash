@@ -45,10 +45,9 @@ The usual dict methods all return dict content alphabetized by key: ::
 '''
 # TODO: `sorted` will fail if mixing string and numbers in Python 3
 
-import time
+import sys, time
 import qshot
 _MARKER = object()
-
 
 class BasicDict(object):
 	"""A class that emulates most - but not all - of the functionality of a
@@ -274,7 +273,7 @@ class DictMixin(DictMixin_python_orig):
 		def uni(item):
 			for key in self.keys():
 				val = item[key]
-				if qshot._PY2:
+				if sys.version_info[0] == 2:
 					if isinstance(val, str):
 						val = "'%s'" % val
 					if isinstance(val, unicode):

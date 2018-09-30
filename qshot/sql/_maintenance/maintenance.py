@@ -173,7 +173,7 @@ def _cleanup_task_users_get_stuff(projectname):
 		api_tasks._fetch_many_to_many('User')
 		api_tasks.users
 
-	users = m.User.find(precommit=qshot.NOCOMMIT)
+	users = m.User.find(precommit=qshot._NOCOMMIT)
 	users = dict((usr.shortname.lower(), usr) for usr in users)
 
 	if _TASK_USERS_API_TEST:
@@ -336,7 +336,7 @@ def task_set_note_count(tasks=None, prnt=True, commit=True, events=False, precom
 			_project_tasks_query('', precommit=precommit)
 		tasks = m.Task.find(m.Task.project_id.in_(project_ids),
 				            joinedload=['notes'],
-				            precommit=qshot.NOCOMMIT)
+				            precommit=qshot._NOCOMMIT)
 
 	tm = TM = time.time()
 	changed = []
@@ -443,7 +443,7 @@ def task_set_thumbnail_asset(projectname='', commit=True, events=False):
 
 	assets = m.Asset.find(m.Asset.project_id.in_(project_ids),
 		                  joinedload=['tasks'],
-		                  precommit=qshot.NOCOMMIT)
+		                  precommit=qshot._NOCOMMIT)
 	for ass in assets:
 		for t in ass.tasks:
 			if t._thumbnail != ass._thumbnail:
@@ -578,7 +578,7 @@ def note_set_thumbnail(notes=None,
 	if notes:
 		if not isinstance(notes, (list, tuple)):
 			notes = [notes]
-		notes = api.resolve('Note', notes, precommit=qshot.NOCOMMIT)
+		notes = api.resolve('Note', notes, precommit=qshot._NOCOMMIT)
 	else:
 		project_ids = [x.id for x in _get_projects(projectname, skip_projects)]
 		notes = m.Note.find(m.Note.project_id.in_(project_ids),
