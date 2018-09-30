@@ -4,7 +4,7 @@ Much simplified version of ``assetpath``, which just has way too much magic
 import os, time
 from resolve_path import ResolvePathError
 import qshot
-from qshot import Path, constants, ArgumentError
+from qshot import Path, constants
 import qshot.lib.helpers as h
 
 def normpath(*tokens):

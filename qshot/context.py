@@ -1,7 +1,8 @@
 import os
 import time
 import qshot
-from qshot import Path, ArgumentError, sdict
+from qshot import Path, sdict
+from  qshot.core.exceptions import ArgumentError
 import qshot.projectpaths.assetpath2 as ap2
 
 #def resolve_first_argument(entity):

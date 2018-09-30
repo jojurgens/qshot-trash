@@ -19,7 +19,6 @@ __all__ = ['USERNAME',
 USERNAME = os.getenv('USER', os.getenv('USERNAME')).lower()
 
 DEV   = 'qshot-dev' in __file__   # Just enable various debug functionality, not features
-BETA  = USERNAME=='jo'   # Enable unstable features
 
 STANDALONE = True
 EXECUTABLE = 'python26-32'

@@ -141,7 +141,7 @@ class ConfigMenu(QtGui.QMenu):
 			history.addSeparator()
 
 		for prj in ('sabeltann','kardemomme_pitch', 'knutsen2'): # dbconfig
-			if qshot.BETA:
+			if qshot.beta.SHOW_EVENTLOG:
 				qth.makeAction(history, '%s EventLog' % prj.capitalize(),
 					           lambda x, p=prj: show_history('eventlog', p),
 					           icon=qicons.icons.history.QIcon)

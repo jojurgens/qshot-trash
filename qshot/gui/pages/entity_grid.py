@@ -62,7 +62,7 @@ class PageGrid(qgrid_controller.Controller):
 		self.projectname = projectname
 		self._parent_widget = parent_widget
 		self.modules = modules or {}
-		if not qshot.SHARE_DATA:
+		if not qshot.beta.SHARE_DATA:
 			self.ENTITY_LIST2 = []
 ##		self.RECEIVED = []
 		self._selected_rows = []
@@ -104,7 +104,7 @@ class PageGrid(qgrid_controller.Controller):
 		self.select_rows_by_id = self.viewManager.selectRowsById
 
 
-	if qshot.SHARE_DATA:
+	if qshot.beta.SHARE_DATA:
 		@property
 		def ENTITY_LIST2(self):
 			return self.DATA.gridRows18

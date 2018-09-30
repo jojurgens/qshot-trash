@@ -495,7 +495,7 @@ class EntityPage(object):
 		"Do a reload of any right side or bottom panel. Not fully implemented yet"""
 		print "self.GUI.sub_tabs.reloadPanel(pageType)"
 
-	if qshot.SHARE_DATA:
+	if qshot.beta.SHARE_DATA:
 		@property
 		def ENTITY_LIST2(self):
 			data = self.pageGrid.DATA

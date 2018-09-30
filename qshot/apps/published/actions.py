@@ -39,7 +39,7 @@ if MAYA:
 	import pymel.all as p
 
 def _tooltip(command, text):
-	if qshot.DEV:
+	if qshot.beta.DEV:
 		return '<b>%s</b><br>%s <font color=grey># 83471</font>' % (command, text)
 	return text
 

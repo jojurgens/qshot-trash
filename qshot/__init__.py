@@ -60,7 +60,6 @@
 from __future__ import print_function
 
 # globals for some things we're testing right now
-SHARE_DATA = True
 
 import os as _os
 import sys as _sys
@@ -75,7 +74,7 @@ import qshot.startup as _startup
 from qshot.startup import (LoggedInUser, get_environment,
                            USERNAME, HOSTNAME, EXECUTABLE, STANDALONE,
                            _SESSION, ROOT, ROOT_PACKAGE, ROOT_EXTERNAL,
-                           DEV, BETA, LOCATION, _QVISTEN_PYTHON)
+                           DEV, LOCATION, _QVISTEN_PYTHON)
 _PY2 = _sys.version_info[0] == 2
 
 _startup.startup()
@@ -88,7 +87,6 @@ _tm = _time.time()
 
 QGRID_ENTITY = True
 CUSTOM_COLUMNS = True
-
 RELX = '_' # backwards compatibility stupidity
 
 # Silly Bid Days hack for showing FAKE numbers to artists.
@@ -110,6 +108,7 @@ from qshot.lib.dicts import sdict, odict
 # Python, change this here
 import qshot.core as core
 import qshot.config.debug2 as debug
+import qshot.config.beta as beta
 import qshot.core.exceptions as exc
 #from  qshot.core.exceptions import ArgumentError
 from qshot.core import (connect_to_app2, connect_app2018, RAISE_HELL, catch_errors,
