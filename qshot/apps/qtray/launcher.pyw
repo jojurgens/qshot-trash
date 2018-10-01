@@ -239,7 +239,7 @@ class QLaunch(_base):
 		self.menu_nuke.addMenu(oldNuke)
 
 		for i, version in enumerate(self.config['nuke_versions']):
-			menu = oldNuke if i < 15 else self.menu_nuke
+			menu = oldNuke if i < 13 else self.menu_nuke
 			if version == '-':
 				menu.addSeparator()
 				continue
