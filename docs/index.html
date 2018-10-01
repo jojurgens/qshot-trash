@@ -128,60 +128,73 @@ FISK FJERT KUK
 <h1>Qshot 3.0 beta 40
 </h1>
 <pre style="background-color:rgb(51,51,51); font-size:11px" >
-  CUSTOM COLUMNS
+  **CUSTOM COLUMNS**
   Mega big and nice new feature
 
-  Add custom coluns to Shot columnConfig
-  Added PropertySchemaCache
-  Inject properties into EntityList
-  Filter PropertySchema page by text in columns
-  Filter PropertySchemas by project
-  Insert extra projects in ProjectMenu (All hack for PropertySchema page)
-  PropertySchema page
-  Started api.properties
-  Create CustomColumn dialog
+  * Add custom coluns to Shot columnConfig
+  * Added PropertySchemaCache
+  * Inject properties into EntityList
+  * Filter PropertySchema page by text in columns
+  * Filter PropertySchemas by project
+  * Insert extra projects in ProjectMenu (All hack for PropertySchema page)
+  * PropertySchema page
+  * Started api.properties
+  * Create CustomColumn dialog
 
   -----------------------------------------------------------------------------
 
   RVIO REFACTOR - pass env vars via Qube in order to set conversion flags
 
-  Qgrid
-  instaLoadThumbnails - disable threaded loading in subtabs
-  Restored old slow FilmStrip loading
-  Cleanup gridConfig
-  Extracted Qgrid menu's grouping commands to separate function
-  Passing gridConfig to Columns menu. Throwing signals around all over the place
-  Merged methods and signals for showing/hiding columns into one
-  Disable QGrid restoreDefaults
-  Allow passing data to grid Controller when initing
-  Bugfix `_selectedOnMousePress` (I hope)
-  Save to custom columns
-* QGrid double tall header
-* injectDataIntoRows - adding extra data (or overrides) to Grid rows
-* InstaClick checkboxes (tm)
-  Act immediately when clicking checkboxes, rather than waiting for second click
+  **Qgrid**
+  * Thumbnail fixes
+	- instaLoadThumbnails - disable threaded loading in subtabs
+	- Restored old slow FilmStrip loading
+  * Cleanup gridConfig
+  * Extracted Qgrid menu's grouping commands to separate function
+  * Passing gridConfig to Columns menu. Throwing signals around all over the place
+  * Merged methods and signals for showing/hiding columns into one
+  * Disable QGrid restoreDefaults
+  * Allow passing data to grid Controller when initing
+  * Bugfix `_selectedOnMousePress` (I hope)
+  * Save to custom columns
+  * QGrid double tall header
+  * injectDataIntoRows - adding extra data (or overrides) to Grid rows
+  * InstaClick checkboxes (tm)
+  * Act immediately when clicking checkboxes, rather than waiting for second click
+
+  **QLoad/Maya**
+  * QLOAD CRASHING
+    - Don't select first row when loading fileList - causes lots of crashing
+    - Some crashing ppears to be caused by `projectfile.Page.pageLoadFiles`,
+	  and getting wrong datatype on TreeItems...
+  * Stupid SnapShot dialog Ok button keeps failing.
+    Disabled QtCore.QMetaObject.connectSlotsByName in ui file
+  * Compare to PROJECTNAME env var when resolving Maya path to project
+  * Refactored seq_from_path(); added resolve_projectname() - raises if Maya
+    scene is not in anim/light folder or projectdir does not match env var PROJECTNAME
+  * is_referenced_in_hostapp() accepts a vanilla filepath as argument
+  * Disabled saving Activity entries when referencing
+  * Running outside Maya (for debugging)
+  * Context/filepath passing stupidity
+  * Context.paths2 - using assetpath2
+  * Merge from Pyside/Maya branch - (90c6419d0a1c80c6728901eee24f0c89f4613b47)
+  * Pass sourceData to loadSnapshotList(), not just file path
+  * Always enable Update Thumbnail command - show sensible error when file not
+	registered in db
 
 
-  QLoad/Maya
-  Don't select first row when loading fileList - causes lots of crashing
-  QLoad bugfixing
-  QLOAD CRASHING - maybe projectfile.Page.pageLoadFiles - and getting wrong datatype on TreeItems...
-  Stupid SnapShot dialog Ok button keeps failing. Disabled QtCore.QMetaObject.connectSlotsByName in ui file
-  Compare to PROJECTNAME env var when resolving Maya path to project
-  Refactored seq_from_path(); added resolve_projectname() - raises if Maya scene is not in anim/light folder or projectdir does not match env var PROJECTNAME
-  is_referenced_in_hostapp() accepts a vanilla filepath as argument
-  Disabled saving Activity entries when referencing
-  Running outside Maya (for debugging)
-  Context/filepath passing stupidity
-  Context.paths2 - using assetpath2
-  Merge from Pyside/Maya branch - (PySide2-beta12 - 90c6419d0a1c80c6728901eee24f0c89f4613b47)
-
-  Api
-  Clean api.create functions
-  api._gui_find()
-  api.find() - map_entity
-  Renamed find functions (shot. gallery, project)
-  New EnityCache class, inherited by AssetCache, SequenceCache, ShotCache
+  **Api**
+  * Clean api.create functions
+  * api._gui_find()
+  * api.find() - map_entity
+  * Renamed find functions (shot. gallery, project)
+  * New EnityCache class, inherited by AssetCache, SequenceCache, ShotCache
+  Renamed api.create() functions
+  Checking for NO_EVENTS was added August 2018, and is TOTALLY wrong! Bad Bad Bad!
+  set_column_value() uses batch_update2()
+  Deleted api/config2.py
+  Cleanup return values from `_update_declarative`() + unit test
+  `_set_record_value`() - function for setting value on SqlAlchemy record
 
   **Unit Testing/Debug**
   Added setup_test_environment()
@@ -190,37 +203,13 @@ FISK FJERT KUK
     report_exception() and report_message() can use ErrorLogger or rollbar directly
     Context swallows exceptions
 
-
+  **Gui**
+  Fixed Shot/Render tab (delegate colors)
+* Trying out callbacks and stuff on App when setting column values
+* Setting App on TagEditor and its completers (ugly)
   -----------------------------------------------------------------------------
 
 * Shit and Shat:
-  Mega cleanup userlist based on AD data
-  Renamed api.create() functions
-  Checking for NO_EVENTS was added August 2018, and is TOTALLY wrong! Bad Bad Bad!
-  Fixed Shot/Render tab (delegate colors)
-  Constants
-  Separate action for creating entities
-  Use getattr for __getitem__)
-  Switch qshot.CUSTOM_COLUMNS
-  Manual merge from PySide2 branch, beta11
-  Pass sourceData to loadSnapshotList(), not just file path
-  Always enable Update Thumbnail command - show sensible error when file not registered in db
-  Thumbnail/Snapshot timing
-  Disable printing
-  Mega improved custom columns - get_shema(), create()
-  ColumnSchemaCache()
-  set_column_value() uses batch_update2()
-  `_set_record_value`() - function for setting value on SqlAlchemy record
-  Takin' out the trash
-  Deleted api/config2.py
-  Cleanup return values from `_update_declarative`() + unit test
-  Constants
-  renaming api.db
-  constants
-
-  AND MORE SHIT:
-* Trying out callbacks and stuff on App when setting column values
-* Setting App on TagEditor and its completers (ugly)
 * Removed failed attempt at parenting the editor to the view instead of the editor widget, so that it can be bigger than the cell.
 * Moved TagDelegate.createEditor() from scratch back to class
 * Don't show editor on tag column (ShotList.assets) when editable is False

@@ -54,7 +54,7 @@ class BooleanConfig(object):
 		column = result[0].keys()[0]
 		result = sorted(set([x[column] for x in result
 		                     if x[column] not in ('',None)]))
-		print('Truthy query: {0:.2f} sec'.format(time.time()-tm))
+		print('Truthy query: {0:.2f} sec - {1}'.format(time.time()-tm, querystr))
 		return result
 
 
