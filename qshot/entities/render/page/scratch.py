@@ -9,7 +9,7 @@ from decimal import Decimal
 import qshot.loggers as _loggers
 LOG = _loggers.register_logger(_loggers.get_logname(__file__))
 
-
+import qshot.api as api
 from qshot.api.find import find
 
 from qshot.qt import QtGui, QtCore, Qt
@@ -243,7 +243,7 @@ def loadSubTab(self, entities, arnold_only=True, last_7_days=False, limit_shots=
 		                              ['timecomplete', '>=', date]]})
 
 	conditions = {'operator':'all', 'conditions': filters}
-	jobfind = find('Renderjob', conditions=conditions)
+	jobfind = api._gui_find('Renderjob', conditions=conditions)
 	import qshot.sql.helpers as sqh
 
 	tm1 = time.time()
@@ -267,7 +267,8 @@ def loadMainRenderPage(self, conditions):
 
 	if limit:
 		jobfind = find('Renderjob', conditions=conditions,
-		                order_by=[m.Renderjob.id.desc()])
+		                order_by=[m.Renderjob.id.desc()],
+		                map_entity = False)
 		jobfind._queryset.query = jobfind._queryset.query.limit(limit)
 	else:
 		jobfind = find('Renderjob', conditions=conditions, return_query=True)

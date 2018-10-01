@@ -213,7 +213,7 @@ def create_subshots(parent, shot):
 		try:
 			qshot.api.shot.create_subshots(shot, childnames)
 		except Exception as err:
-			if isinstance(err, (qshot.UserError, qshot.ArgumentError, qshot.UniqueNameError)):
+			if isinstance(err, (qshot.exc.UserError, qshot.exc.ArgumentError, qshot.exc.UniqueNameError)):
 				QtGui.QMessageBox.critical(parent, err.__class__.__name__,
 				                           unicode(err), QtGui.QMessageBox.Ok)
 				return
@@ -597,12 +597,12 @@ def copyPasteAssets(widget, controller, what):
 
 	if what == 'copy_assets':
 		assets = []
-		if qshot.RELX+'assets' not in slected[0]:
+		if qshot._RELX+'assets' not in slected[0]:
 			QtGui.QMessageBox.information(widget, 'Error',
 		                                  'No assets have been assigned to selected shot',
 		                                  QtGui.QMessageBox.Ok)
 			return
-		for x in slected[0][qshot.RELX+'assets']:
+		for x in slected[0][qshot._RELX+'assets']:
 			assets.append({'code': x['code'], 'type': x['type'], 'id': x['id']})
 		pasteBuffer['assets'] = assets
 

@@ -1,3 +1,5 @@
+__all__ = ['NoteSubjectLineEdit', 'AutoSizeTextEdit', 'NotePanelHeader', 'EllideLabel']
+
 import qshot
 from qshot import icons2 as qicons
 from qshot.entities import note as note_init

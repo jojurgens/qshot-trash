@@ -1,25 +1,26 @@
 import os,sys
-import qshot
-from qshot import QT_VERSION
+import _qshot_bootstrap
+from _qshot_bootstrap import QT_VERSION
+_ENABLE_QTWEBKIT = True
 
 if QT_VERSION.lower() == 'pyside':
 	from PySide.QtWebKit import *
 	import PySide.QtWebKit as PyQt_or_PySide
-	PYSIDE = True
+
 elif QT_VERSION.lower() == 'pyside2':
 	try:
 		from PySide2.QtWebKit import *
 		from PySide2.QtWebKitWidgets import QWebView
 		import PySide2.QtWebKit as PyQt_or_PySide
-		qshot._QWEBVIEW = True
 	except ImportError:
 		# Silly hack - just avoid sadness when importing classes that inherit QWebView
 		# Of course any use of QWebView methods will produce errors
 		PyQt_or_PySide = None
 		import PySide2.QtWidgets as PyQt_or_PySide
 		from PySide2.QtWidgets import QWidget as QWebView
-		qshot._QWEBVIEW = False
+		_ENABLE_QTWEBKIT = False
 	PYSIDE = True
+
 else:
 	if QT_VERSION=='PyQt5':
 		from PyQt5.QtWebKit import *

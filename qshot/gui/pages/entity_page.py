@@ -20,6 +20,7 @@ from qshot.qt import QtCore, QtGui
 import qshot.application
 from qshot.config2.color import COLORCONFIG_STEP
 Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
+from qshot.lib.dicts import sdict
 import qshot.gui.menus
 import _stuff as _stuff
 import entity_page_gui as entity_page_gui
@@ -233,8 +234,38 @@ class EntityPage(object):
 	#    'gridConfig2017': { 'cardWidth': 300,
 	#        'thumbnailRatio': 1,
 	#        'defaultGrouping': 'category'
-	#    }
-	#}
+
+	# Controller options:
+	##	'acceptDropXXX': acceptDropXXX,
+	##	'enableDragXXX': enableDragXXX,
+    ##
+	##	#'grouping2016': grouping2016,
+	##	'defaultGrouping': defaultGrouping,
+	##	'sort2016': sort2016,
+	##	'defaultSorting': defaultSorting,
+    ##
+	##	'config_page':config_page,
+	##	'focusShit':  focusShit,
+	##	'addCustomColumns': addCustomColumns,
+    ##
+	##	'delegates':  {
+	##        'instaLoadThumbnail': instaLoadThumbnail,
+	##        'cardWidth': cardWidth,
+	##        'thumbnailRatio': thumbnailRatio,
+	##        'alternatingRowColors': alternatingRowColors,
+	##        'highlightSelectedRow': highlightSelectedRow,
+	##        'hoverCells': hoverCells,
+	##        'hoverRows': hoverRows,
+	##        'showHorizontalLines': showHorizontalLines,
+	##        'showVerticalLines': showVerticalLines,
+	##        'minimumColumnWidth': minimumColumnWidth,
+	##        'minimumRowHeight': minimumRowHeight,
+	##        'maximumRowHeight': maximumRowHeight,
+	##        'rowHeight': rowHeight or minimumRowHeight,
+	##        'showGridLines': showGridLines,
+	##        'showColumnBorders': showColumnBorders,
+	##        'showTree': showTree,
+	##        'showBottomBorder': showBottomBorder,
 	## fuck no
 
 	# Refactor Page.__init__ @934034
@@ -301,7 +332,7 @@ class EntityPage(object):
 
 		# Don't think this matters - self.app18.global_config will have changed after restart
 		##if config_global and config_global is not self.app18.global_config:
-		##	warnings.warn(qshot.ArgumentError('config_global'))
+		##	warnings.warn(qshot.exc.ArgumentError('config_global'))
 
 		#app_id = self.app18.__id__
 		config_global = self.app18.global_config
@@ -388,7 +419,7 @@ class EntityPage(object):
 
 	def _afterBuild(self):
 		# this belongs on gui class, but keep one here to make subclassing easier
-		pass
+		self.widget
 
 	def _init_slots_after_build(self):
 		self._log.debug('')
@@ -464,7 +495,7 @@ class EntityPage(object):
 		"Do a reload of any right side or bottom panel. Not fully implemented yet"""
 		print "self.GUI.sub_tabs.reloadPanel(pageType)"
 
-	if qshot.SHARE_DATA:
+	if qshot.beta.SHARE_DATA:
 		@property
 		def ENTITY_LIST2(self):
 			data = self.pageGrid.DATA
@@ -721,7 +752,8 @@ class EntityPage(object):
 		# TODO: This is used on task_sidebar AND shot_page, needs to be cleaned up a bit
 		if self.page_type == 'Shot':
 			if self._internal['is_loading']:
-				raise Exception('Page is already loading')
+				qshot.RAISE_HELL('Page is already loading')
+				return
 			self._internal['is_loading'] = True
 			def self_loading_false():
 				self._internal['is_loading'] = False
@@ -760,7 +792,7 @@ class EntityPage(object):
 			self._internal['is_loading'] = False
 
 	def _on_show_contextmenu(self, menu):
-		self._log.debug('')
+		self._log.nag('')
 
 		if hasattr(menu, 'signal_set_task_value'):
 			menu.signal_set_task_value.connect(
@@ -1094,6 +1126,20 @@ class EntityPage(object):
 		elif what == 'play':
 			self.cmd_play(**args)
 
+		elif what=='copyUrl':
+			rv = self.cmd_play(slectedOnly=True, do_play=False)
+
+			rv_session = rv.playlist.get_input(rvpush=False)
+			import urllib
+			url = 'rvlink://%s' % urllib.quote('-l -play ' +  rv_session)
+
+			#rvlink = ('rvlink:// -play ' + rv_session).encode('hex')
+			# 'rvlink://-l%20-play%20S%3A%5Cpipeline%5Cqshot_storage2%5Canimando%5Crv%5Crv_jo%5C2018-09-21%5C17%5C347162e1-bdb0-11e8-8022-1860247dfd52.rv'
+			# ('rvlink:// -play ' + rv_session).encode('hex')
+			# rvlink://72766c696e6b3a5c5c202d706c617920533a5c706970656c696e655c7173686f745f73746f72616765325c616e696d616e646f5c72765c72765f6a6f5c323031382d30392d32315c31375c33343731363265312d626462302d313165382d383032322d3138363032343764666435322e7276
+			clipboard = QtGui.QApplication.clipboard()
+			clipboard.setText(url)
+
 		elif what in ('save_multiple', 'save_multiple_sep2014',
 		               'save_multiple_jan2017', 'gridSave2018', c.grSave_saveTask):
 			return entity_grid_save_refactor.PAGE_command_delegator(self, what, args)
@@ -1143,6 +1189,17 @@ class EntityPage(object):
 					self.sub_tabs.tabs[x].reloadShitHack()
 				except:
 					pass # yes, really
+
+		elif what == 'addCustomColumn':
+			if self.page_type=='Shot':
+				import qshot.gui.create_entities as cr
+				gui = cr.show_dialog(self.widget, self.app18, 'ColumnSchema',
+				                     project = self.projectname,
+				                     entityData={'link_type': self.pageType})
+			else:
+				self.app18.gui.show_warning(("Custom columns have only been implemented"
+				                             " for shots\nCan't do much here. Sorry, dude"))
+				return
 
 		else:
 			"""2.6
@@ -1247,7 +1304,7 @@ class EntityPage(object):
 			self._command_delegator('open_dir_2018', {})
 			return
 		if paths:
-			raise qshot.ArgumentError('Okay, paths ARE being passed to cmd_open_dir')
+			raise qshot.exc.ArgumentError('Okay, paths ARE being passed to cmd_open_dir')
 
 		if use_view_under_mouse:
 			rows = self.pageGrid.viewUnderMouse().getSelected()
@@ -1342,11 +1399,9 @@ class EntityPage(object):
 						   '# selected': [x['id'] for x in self.selectedEntities()]})
 		return errlog
 
-from qshot.lib.dicts import sdict
 class PageConfig(sdict):
 	_pageTypeSpecific = {
 	    'has_sidebar':     'Task Shot Asset Cut Movie Note Playlist Project Take Version'.split(' '),
-
 
 	    'has_subtabs':     ('Task Shot Asset Assetfile Computer Movie Note Playlist '
 	                        'Project PublishFile Sequence Task Version').split(' '),
@@ -1394,6 +1449,13 @@ class PageConfig(sdict):
 			qshot.RAISE_HELL('config_page_passed')
 		del(config_page_passed)
 
+		# Just grab some shit from parent page
+		self.page_type = owner.page_type
+		self.project = owner.project
+		self.projectname = owner.projectname
+		self.objectName2018 = owner.objectName2018
+		self.config_global = owner.config_global
+
 		pageArguments2 = {}
 		pageArguments_novalue = {}
 		for k, v in pageArguments.items():
@@ -1403,26 +1465,11 @@ class PageConfig(sdict):
 				pageArguments2[k] = v
 
 		self.classes = config_overrides.get('classes', {})
-		pageConfig       = config_overrides.get('pageConfig2017', {})
 		self.is_subtab = subTab
 
-		if 'gridConfig' in pageConfig:
-			qshot.RAISE_HELL("'gridConfig' in pageConfig")
-		self.gridConfig = config_overrides.get('gridConfig2017', {})
-		self.gridConfig['config_global'] = owner.config_global
-		self.gridConfig['config_page'] = self
-		if gridConfig:
-			self.gridConfig.update(gridConfig)
-
-		del(config_overrides, subTab, gridConfig)
-
-		# Just grab some shit from parent page
-		self.page_type = owner.page_type
-		self.project = owner.project
-		self.projectname = owner.projectname
-		self.objectName2018 = owner.objectName2018
-		self.config_global = owner.config_global
-		del(owner)
+		pageConfig = config_overrides.get('pageConfig2017', {})
+		self._getGridConfig(pageConfig, config_overrides, owner, gridConfig)
+		del(owner, config_overrides, subTab, gridConfig)
 
 		for k, v in pageArguments2.items():
 			self[k] = v
@@ -1451,6 +1498,60 @@ class PageConfig(sdict):
 
 		self.setLoadLimit()
 
+	def _getGridConfig(self, pageConfig, config_overrides, owner, gridConfig):
+		if gridConfig:
+			gridConfig # breakpoint 2018-09-11
+		if 'gridConfig' in pageConfig:
+			qshot.RAISE_HELL("'gridConfig' in pageConfig")
+		if 'gridConfig' in config_overrides:
+			qshot.RAISE_HELL('old gridConfig')
+
+		self.gridConfig = PageGridConfig(**config_overrides.get('gridConfig2017', {}))
+		self.gridConfig['gridConfig-HELLO'] = 'kedoe2'
+		# Try to get rid of old trash:
+		self.gridConfig['config_global-DISABLED!'] = owner.config_global
+		self.gridConfig['config_page-DISABLED!'] = self
+
+		if gridConfig:
+			self.gridConfig.update(gridConfig)
+
+		#	def __init__(self,
+		#         initialView = '',
+		#         junior = False,
+        #
+	    #         overrideSavedGrouping = False, # grouping branch only
+	    #         defaultGrouping = None,
+        #
+	    #         sort2016 = None,
+	    #         defaultSorting = None,
+        #
+		#         colors = None, # not implemented
+	    #         dark = True,
+	    #         focusShit = True,
+		#         thumbnailRatio = 1,
+	    #         addCustomColumns = False,
+        #
+		#         lazy = False,
+	    #         objectName2018 = '',
+	    #         logName = '',
+	    #         **swallow
+		#         ):
+		grid = self._pageTypeSpecific['grid']
+		self._setGridConfig('instaLoadThumbnails', self.is_subtab)
+		self._setGridConfig('enableDragXXX', self.page_type in grid['enableDragXXX'], True)
+		self._setGridConfig('acceptDropXXX', self.page_type in grid['acceptDropXXX'], True)
+		self._setGridConfig('thumbnailRatio', grid['thumbnailRatio'].get(self.page_type, 1), False)
+
+	def _setGridConfig(self, key, value, warnIfSet=False):
+		if key in self.gridConfig:
+			if warnIfSet:
+				key # breakpoint 2018-09-11
+		else:
+			if key=='thumbnailRatio' and value is False:
+				qshot.RAISE_HELL('thumbnailRatio')
+				value = 1
+			self.gridConfig[key] = value
+
 	def setLoadLimit(self, limit=None):
 		if limit is not None:
 			self.loadRowLimit = limit
@@ -1462,6 +1563,9 @@ class PageConfig(sdict):
 	def copy(self):
 		# fuckit
 		return self.__dict__.copy()
+
+class PageGridConfig(sdict):
+	pass
 
 
 # From 2.7- right pane is kind'a broken in 3.0 at the moment, so leave this
@@ -1505,7 +1609,7 @@ def __currentMainTab(self, errors='ignore'):
 		else:
 			print('This page has no mainTabs')
 		if errors=='strict':
-			raise qshot.UserError('This page has no mainTabs')
+			raise qshot.exc.UserError('This page has no mainTabs')
 	else:
 		curr = self.page_layout.shitTab.currentIndex()
 		if curr==0:

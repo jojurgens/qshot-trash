@@ -16,8 +16,9 @@ import qshot.config_tasks as config_tasks
 import qshot.qt.process_dialog as process_dialog
 from qshot.qt.widgets.separator import Separator
 import qshot.qt.widgets.pathWidget as pathWidget
+
 from qshot.loggers2 import getLogger, getLogName
-_LOG = getLogger(getLogName(__file__))
+LOG = getLogger(getLogName(__file__))
 
 
 class Window(QtGui.QDialog):
@@ -30,7 +31,8 @@ class Window(QtGui.QDialog):
 	def __init__(self, parent, what,
 	             seqs=None, shots=None, project=None):
 		super(Window, self).__init__(parent)
-		_LOG.debug('')
+		LOG.debug('')
+		LOG.debug('')
 		if project:
 			self.project = project
 		elif seqs:
@@ -62,9 +64,8 @@ class Window(QtGui.QDialog):
 		self.build()
 		self.applySettings()
 
-
 	def build(self):
-		_LOG.nag('')
+		LOG.nag('')
 		settings = self.settings()
 		self.mainLayout = QtGui.QVBoxLayout(self)
 		self.horLayout = QtGui.QHBoxLayout()
@@ -99,8 +100,8 @@ class Window(QtGui.QDialog):
 		#self.processWidget.layout().addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
 		#                                          QtGui.QSizePolicy.Minimum))
 
-##		if self.WHAT=='scan_versions':
-##			self.processWidget.hide()
+		#if self.WHAT=='scan_versions':
+		#	self.processWidget.hide()
 
 		if self.WHAT=='export_movie_dialog':
 			self.outputSettings = _OutputSettingsWidget(self , self.project)
@@ -143,10 +144,6 @@ class Window(QtGui.QDialog):
 
 					lay2.addItem(QtGui.QSpacerItem(1, 20, QtGui.QSizePolicy.Fixed,
 				                                   QtGui.QSizePolicy.Fixed))
-
-			##		self.button = QtGui.QPushButton('Submit')
-			##		self.button.setStyleSheet(process_dialog.ProcessWidget._buttonStyleSheet)
-			##		self.button.clicked.connect(self.go)
 					lay2.addWidget(self.buttonBox)
 					lay2.addItem(QtGui.QSpacerItem(1, 1,
 				                                QtGui.QSizePolicy.Fixed,
@@ -189,11 +186,13 @@ class Window(QtGui.QDialog):
 			cb.clicked.connect(self.valueChanged)
 
 	def getValues(self):
+		LOG.debug('')
 		steps = []
 		for step, widget in self.checkBoxes.items():
 			if step not in ('create','update','overwrite')\
 		        and widget.isChecked():
 					steps.append(step)
+
 		if self.WHAT=='export_movie_dialog':
 			pyscript = r'C:\qvisten_pipeline\qshot_beta\qshot\apps\export_shots_to_mov\export_shots_to_mov2.py'
 
@@ -210,69 +209,24 @@ class Window(QtGui.QDialog):
 				'update_changed': self.checkBoxes['update'].isChecked(),
 				'overwrite_unchanged': self.checkBoxes['overwrite'].isChecked()}
 			result = args
-##			commands = [[pyscript, str(self.args)]]
-##			return commands
 		else:
-##			import qshot.entities.version.scan_folders_command_4 as cmd
-##			args = {'steps': [x['code'] for x in steps]}
-			#'shots': ','.join([x['code'] for x in self.shots]),
-			#','.join([x['code'] for x in self.steps])
 			result = {'steps':steps}
-			#commands = cmd.scan_versions_command(self.shots, steps, execute=False)
-			#self.processWidget.output.setPlainText(commands)
-		_LOG.debug(str(args))
+		LOG.debug(str(result))
 		return result
 
-
-##	def compile_command(self):
-##		if self.WHAT=='export_movie_dialog':
-##			steps = []
-##			for step, widget in self.checkBoxes.items():
-##				if step not in ('create','update','overwrite')\
-##					and widget.isChecked():
-##						steps.append(step)
-##			pyscript = r'C:\qvisten_pipeline\qshot_beta\qshot\apps\export_shots_to_mov\export_shots_to_mov2.py'
-##
-##			seqs  = [x['code'] for x in self.seqs]   if self.seqs  else None
-##			shots = [x['code'] for x in self.shots]  if self.shots else None
-##
-##			self.args = {
-##				'project':     self.project['code'],
-##				'steps':       steps,
-##				'seqs':        seqs,
-##				'shots':       shots,
-##				'output_dir':  self.outputSettings.path(),
-##				'create_new':  self.checkBoxes['create'].isChecked(),
-##				'update_changed': self.checkBoxes['update'].isChecked(),
-##				'overwrite_unchanged': self.checkBoxes['overwrite'].isChecked()}
-##			commands = [[pyscript, str(self.args)]]
-##			return commands
-##		else:
-##			shots = ','.join([x['code'] for x in self.shots])
-##			steps = ','.join([x['code'] for x in self.steps])
-
 	def accept(self):
-		_LOG.debug('emit accepted')
+		LOG.debug('emit accepted')
 		self.accepted.emit()
-		#commands = self.compile_command()
-		#if not self._validate_command():
-		#	return
-
-		#self.processWidget.setCommands(commands)
-		#self.processWidget.run()
-		#self.info.show()
-
 		self.buttonBox.setEnabled(False)
 
 	def onProcessFinished(self):
-		_LOG.nag('')
+		LOG.nag('')
 		self.buttonBox.setEnabled(True)
 		QtGui.QMessageBox.information(self, 'Finito', 'Finished',
-		                           QtGui.QMessageBox.Ok)
-##		self.info.close()
+		                              QtGui.QMessageBox.Ok)
 
 	def reject(self):
-		_LOG.debug('')
+		LOG.debug('')
 		if self.processWidget._running:
 			reply = QtGui.QMessageBox.question(self.parent(),
 			            'Still running',
@@ -290,11 +244,13 @@ class Window(QtGui.QDialog):
 		       .value('export_shots_to_mov-'+self.project['code'], {})
 
 	def saveSettings(self):
+		LOG.debug('')
 		values = dict((k, cb.isChecked()) for k,cb in self.checkBoxes.items())
 		QtCore.QSettings(*self._app_id)\
 		    .setValue('export_shots_to_mov-'+self.project['code'], values)
 
 	def applySettings(self, settings=None):
+		LOG.debug('')
 		settings = settings or self.settings()
 		if settings:
 			for k, v in settings.items():
@@ -310,8 +266,9 @@ class _OutputSettingsWidget(QtGui.QGroupBox):
 	valueChanged = QtCore.Signal()
 
 	def __init__(self, parent, project):
+		LOG.debug('')
 		super(_OutputSettingsWidget, self).__init__(parent)
-		_LOG.debug('')
+		LOG.debug('')
 		self.project = project
 		vbox = QtGui.QVBoxLayout()
 		self.setLayout(vbox)
@@ -341,10 +298,10 @@ class _OutputSettingsWidget(QtGui.QGroupBox):
 ##		for name, widget in self.__dict__.items():
 ##			if hasattr(widget, 'setObjectName') and not widget.objectName():
 ##				widget.setObjectName(name)
-
 	def _onChecked(self, *x):
+		LOG.debug('')
 		outType = self.outputType()
-		_LOG.debug('outType=%s'%outType)
+		LOG.debug('outType=%s'%outType)
 		self.customPath.setEnabled(True)
 		if outType == 'editorial':
 			self.customPath.setEnabled(False)
@@ -355,29 +312,95 @@ class _OutputSettingsWidget(QtGui.QGroupBox):
 		else:
 			self.customPath.setText('')
 		self.valueChanged.emit()
-
 	def outputType(self):
 		outType = 'editorial'
 		if self.outputDailies.isChecked():
 			outType = 'dailies'
 		elif self.outputCustom.isChecked():
 			outType = 'custom'
+		LOG.debug(outType)
 		return outType
-
 
 	def path(self):
 		if self.outputType() != 'editorial':
-			_LOG.debug("path='%s'" % self.customPath.text())
-			return self.customPath.text()
-		return ''
+			path = self.customPath.text()
+			LOG.nag(path)
+		else:
+			path = ''
+		return path
 
+def __scan_versions_command__QSHOT_2(entities, steps=None, projectname=''):
+	LOG.debug('')
+	if not projectname:
+		if len(set([x['project']['code'] for x in entities])) > 1:
+			raise qshot.exc.ArgumentError('entities belong to more than one project')
+		projectname = entities[0]['project']['code']
 
+	args = {
+	    'python': qshot._PYTHON,
+	    'root': qshot.ROOT,
+	    'projectname': projectname or entities[0]['project']['code'],
+	    'steps': ','.join(steps),
+	    'shotnames': ','.join([e['code'] for e in entities])}
+
+	commands = []
+	if projectname in ('solan2', 'solan3', 'hakkebakke'):
+		# Use different scripts when scanning stop motion footage
+		if 'denoise' in steps:
+			commands.append([qshot.ROOT+'/sm/footage/scan_plate_footage.py',
+		                     'denoise',
+		                     args['projectname'], args['shotnames'], 'x', 'x'])
+		if 'cleanup' in steps:
+			commands.append([qshot.ROOT+'/sm/footage/scan_plate_footage.py',
+		                     'cleanup',
+		                     args['projectname'], args['shotnames'], 'x', 'x'])
+		if 'comp' in steps:
+			commands.append([qshot.ROOT+'/entities/version/scan_folders_command_4.py',
+		                 args['projectname'], 'comp', args['shotnames']])
+	else:
+		commands.append([qshot.ROOT+'/entities/version/scan_folders_command_4.py',
+	                     args['projectname'], args['steps'], args['shotnames']])
+	for c in commands:
+		LOG.debug(c)
+	return commands
+
+def scan_versions_command(entities, steps=None, projectname=''):
+	if not projectname:
+		if len(set([x['project']['code'] for x in entities])) > 1:
+			raise qshot.exc.ArgumentError('entities belong to more than one project')
+		projectname = entities[0]['project']['code']
+
+	args = {'python': qshot._PYTHON,
+            'root': qshot.ROOT,
+            'projectname': projectname or entities[0]['project']['code'],
+            'steps': ','.join(steps),
+            'shotnames': ','.join([e['code'] for e in entities])}
+
+	commands = []
+	if projectname  in ('solan2','solan3','hakkebakke'):
+		# Use different scripts when scanning stop motion footage
+		if 'denoise' in steps:
+			commands.append([qshot.ROOT+'/sm/footage/scan_plate_footage.py',
+		                     'denoise',
+		                     args['projectname'], args['shotnames'], 'x', 'x'])
+		if 'cleanup' in steps:
+			commands.append([qshot.ROOT+'/sm/footage/scan_plate_footage.py',
+		                     'cleanup',
+		                     args['projectname'], args['shotnames'], 'x', 'x'])
+		if 'comp' in steps:
+			commands.append([qshot.ROOT+'/entities/version/scan_folders_command_4.py',
+		                 args['projectname'], 'comp', args['shotnames']])
+	else:
+		commands.append([qshot.ROOT+'/entities/version/scan_folders_command_4.py',
+	                     args['projectname'], args['steps'], args['shotnames']])
+	return commands
 
 import qshot.core
 class BatchGuiApp(qshot.core.Application):
 
 	def __init__(self, parent_app, parent_widget, project, what,
 	             seqs=None, shots=None):
+		LOG.debug('')
 		self._initial_args = {'project':project,
 		                      'WHAT': what,
 		                      'seqs': seqs,
@@ -403,44 +426,37 @@ class BatchGuiApp(qshot.core.Application):
 			self.window._sysArgvLineEdit.setText(cmd)
 
 	def compile_command(self):
+		LOG.debug('')
 		values = self.window.getValues()
 		if self.WHAT=='export_movie_dialog':
 			pyscript = qshot.ROOT + r'\apps\export_shots_to_mov\export_shots_to_mov2.py'
 			commands = [[pyscript, str(values)]]
-			return commands
 		else:
 			import qshot.entities.version.scan_folders_command_4 as cmd
-			commands = cmd.scan_versions_command(self.shots, values['steps'],
-			                                     self.project['code'], execute=False)
-			return commands
+			commands = scan_versions_command(self.shots, values['steps'],
+			                                 self.project['code'])
+		for c in commands:
+			LOG.debug(c)
+		return commands
 
 	def _validate_command(self):
 		if self.WHAT=='export_movie_dialog':
 			if self.window.outputSettings.path().lower().startswith('c:'):
-				return self.show_question(('Your output folder appears to be on your local C drive. '
-				                           'This will probably not work, as the movie conversion will '
-				                           'be run on the renderfarm.\nAre you sure you want to continue?'))
+				msg = ('Your output folder appears to be on your local C drive. '
+				       'This will probably not work, as the movie conversion will '
+				       'be run on the renderfarm.\nAre you sure you want to continue?')
+				LOG.warn(msg)
+				return self.show_question(msg)
 		return True
 
 	def run(self):
+		LOG.info('')
 		commands = self.compile_command()
 		if not self._validate_command():
 			return
 
 		self.window.processWidget.setCommands(commands)
 		self.window.processWidget.run()
-##		self.window.info.show()
-
-
-##		else:
-##			import qshot.entities.version.scan_folders_command_4 as cmd
-##			shots = ','.join([x['code'] for x in self.shots])
-##			steps = ','.join([x['code'] for x in self.steps])
-##			commands = cmd.scan_versions_command(self.shots, steps, execute=False)
-##			self.processWidget.output.setPlainText(commands)
-
-
-
 
 
 if __name__ == "__main__":

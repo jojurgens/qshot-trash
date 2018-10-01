@@ -21,6 +21,7 @@ API Entity Types
    ../modules/qshot.api.note
    ../modules/qshot.api.playlist
    ../modules/qshot.api.project
+   ../modules/qshot.api.properties
    ../modules/qshot.api.publish
    ../modules/qshot.api.query_custom
    ../modules/qshot.api.query_debug
@@ -134,6 +135,16 @@ project
     :undoc-members:
     :show-inheritance:
 
+
+
+properties
+-------
+
+
+.. automodule:: qshot.api.properties
+    :members:
+    :undoc-members:
+    :show-inheritance:
 
 publish
 -------

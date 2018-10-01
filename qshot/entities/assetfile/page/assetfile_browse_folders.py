@@ -2,7 +2,8 @@ import time
 import sys, os
 import qshot
 from qshot import Path
-from qshot.qt import QtGui,QtCore,Qt
+import qshot.qt
+from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.projexui
 import qshot._config.status as cnf_status
 import projexui.widgets.xtreewidget.xtreewidget as xtree
@@ -270,7 +271,7 @@ class AssetTocWidget(xtree.XTreeWidget):
 		entities = []
 		for it in items: # it = items[0]
 			key = it.data(1, QtCore.Qt.EditRole)
-			if qshot._PYSIDE:
+			if qshot.qt._PYSIDE:
 				# PySide/PyQt incmpatibility - tuple is cast to list
 				key = tuple(key)
 			if key:
@@ -304,7 +305,7 @@ class QCustomDelegate (QtGui.QItemDelegate):
 ##			#data = m.data(index, QtCore.Qt.EditRole)
 ##		elif column == 1:
 		key = index.model().data(index, QtCore.Qt.EditRole)
-		if qshot._PYSIDE:
+		if qshot.qt._PYSIDE:
 			# PySide/PyQt incmpatibility - tuple is cast to list
 			key = tuple(key)
 

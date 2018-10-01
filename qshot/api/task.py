@@ -9,6 +9,7 @@ import qshot.config as CONFIG
 import qshot.sql.model as m
 from sqlalchemy.sql.expression import _BinaryExpression
 import qshot.config_tasks as config_tasks
+from update import _set_record_value
 Task = m.Task
 
 if qshot.debug.API_REORGANIZE:
@@ -37,7 +38,7 @@ LOG = register_logger(get_logname(__file__))
 
 # 2017-12-30 - find() exists in 2.7 but appearently has been removed here
 
-def create(entity,
+def create_task(entity,
            step       = NULL,
            status     = NULL,
            artist     = NULL,
@@ -77,7 +78,7 @@ def create(entity,
       ... project = m.Project('my_movie')
       ... user = m.User('bobby')
       ... asset = m.Asset('thing', type='Prop', project=project)
-      ... task = api.task.create(asset, step='model', artist=user)
+      ... task = api.task.create_task(asset, step='model', artist=user)
       ...
       >>> task
       Task(code='thing_model', id=79927)
@@ -97,7 +98,7 @@ def create(entity,
 	# TODO 2017-12-30:
 	"""
 	* is link_type set correctly? By model?
-	* cleanup checking that no args are None,'',-1,qshot.NO_VALUE -
+	* cleanup checking that no args are None,'',-1,qshot._NO_VALUE -
 	  `_check_input_arguments()` does this, but not for all args
 	* whats the `allow_no_artist` in 2.7?
 	"""
@@ -110,25 +111,25 @@ def create(entity,
 	_check_input_arguments(kw)
 
 	if pipeline_task and not entity:
-		raise qshot.ArgumentError("Must specify entity when 'pipeline_task ' is True")
+		raise qshot.exc.ArgumentError("Must specify entity when 'pipeline_task ' is True")
 
 	# Resolve entities
 	entity = base.resolve_one(entity['entity_type'], entity)
 
 	if entity['entity_type'] not in ('Asset', 'Shot'):
-		raise qshot.SchemaError('Tasks can only be linked to shots or assets (for now)')
+		raise qshot.exc.SchemaError('Tasks can only be linked to shots or assets (for now)')
 
 	if not pipeline_task:
 		if kw.get('project'):
 			kw['project'] = base.resolve_one('Project', kw['project'])
 	else:
 		kw['project'] = entity.project
-		if step in (-1,'',None, NULL, qshot.NO_VALUE):
-			raise qshot.ArgumentError('step is empty')
+		if step in (-1,'',None, NULL, qshot._NO_VALUE):
+			raise qshot.exc.ArgumentError('step is empty')
 
 	# Auto-set code unless it's been passed
 	if code in (-1, ''):
-		raise qshot.ArgumentError('code')
+		raise qshot.exc.ArgumentError('code')
 	elif code is NULL:
 		# TODO: Should just raise if creating new task and equivalent task
 		# already exist for given entity/kw['step']?
@@ -136,7 +137,7 @@ def create(entity,
 			# Code can be set automatically on default pipeline tasks
 			code = entity.code+'_'+kw['step'].lower()
 		else:
-			raise qshot.ArgumentError('code missing')
+			raise qshot.exc.ArgumentError('code missing')
 
 	#---------------------------------------------------------------------------
 
@@ -148,8 +149,12 @@ def create(entity,
 	# Hook up to entity
 	if pipeline_task:
 		task[entity.entity_type.lower()] = entity
-	else:
-		task.link_type = kw.pop('link_type', '')
+
+# link_type is redundant - validator does it
+##	else:
+##		if kw.get('link_type'):
+##			assert kw['link_type'], entity['entity_type']
+##		task.link_type = entity['entity_type']
 
 	# Set any other data on it
 	update(task, commit=False, **kw)
@@ -162,6 +167,10 @@ def create(entity,
 	if commit:
 		task.commit()
 	return task
+
+def create(*args, **kwargs):
+	qshot.RAISE_HELL('renamed function create')
+	return create_task(*args, **kwargs)
 
 
 def update(tasks,
@@ -188,7 +197,7 @@ def update(tasks,
 	kw = dict((k,v) for k,v in kw.items() if v!=NULL)
 	for k in ('entity','step','pipeline_task','project'):
 		if k in kw:
-			raise qshot.ArgumentError('%s can only be set when creating a new task' % k)
+			raise qshot.exc.ArgumentError('%s can only be set when creating a new task' % k)
 
 	_check_input_arguments(kw)
 
@@ -200,7 +209,7 @@ def update(tasks,
 
 	# 2.7
 	##if not allow_no_artist and artist in (-1,'',None) and 'qshot-dev' in __file__:
-	##	raise qshot.ArgumentError('NULL')
+	##	raise qshot.exc.ArgumentError('NULL')
     ##
 	##if artist not in ('', -1, None, [], NULL):
 	##	artist_record = base.resolve_user(artist, records=user_records)
@@ -220,11 +229,11 @@ def update(tasks,
 		def set_value(task, key, value):
 			if value is not NULL:
 				if key=='progress':
-					raise qshot.ArgumentError('Task.progress column not in use')
+					raise qshot.exc.ArgumentError('Task.progress column not in use')
 				LOG.debug(u'%s.%s = %s' % (task, key, value))
 				if task[key] != value:
 					##print 'Update %s > %s = %s' % (task, key, value)
-					setattr(task, key, value)
+					_set_record_value(task, key, value)
 					updated.append(task)
 
 		for k, v in kw.items():
@@ -283,13 +292,13 @@ def _set_task_user(artist, task):
 def _check_input_arguments(args):
 	for k in ['code','artist','code']:
 		if k in args:
-			assert args[k] not in (-1, '', None, qshot.NO_VALUE)
-	assert args.get('status','foobar') not in (-1, None, qshot.NO_VALUE)
+			assert args[k] not in (-1, '', None, qshot._NO_VALUE)
+	assert args.get('status','foobar') not in (-1, None, qshot._NO_VALUE)
 
 	columns = m.Task.columns()
 	errors = [x for x in args.keys() if x not in columns and x != 'artist']
 	if errors:
-		raise qshot.SchemaError("Task has no column%s named '%s'" \
+		raise qshot.exc.SchemaError("Task has no column%s named '%s'" \
 		                        % (['','s'][len(errors)>1], ', '.join(errors)))
 
 	for k in ('step','status'):
@@ -303,7 +312,7 @@ def _check_input_arguments(args):
 # Deprecated: duration_str/duration
 ##	for k in ('duration_str','duration'):
 ##		if k in args:
-##			raise qshot.ArgumentError("'Deprecated argument: '%s'" % k)
+##			raise qshot.exc.ArgumentError("'Deprecated argument: '%s'" % k)
 
 
 ##if SET_TASK_DURATION:
@@ -379,7 +388,7 @@ def create_or_update(step, entities, return_entities=False, **kwargs):
 	linked_entity_ids   = [e[1] for e in entities if e[0]!='Task']
 
 	if len(set(linked_entity_types))>1:
-		raise qshot.ArgumentError('More than one entity type')
+		raise qshot.exc.ArgumentError('More than one entity type')
 
 	if task_ids:
 		TASKS = Task.find(Task.id.in_(task_ids))
@@ -456,9 +465,9 @@ def __get_tasks_by_status(project,
                           playable = False,
                           final = False):
 	if statuses and any([not_started, in_progress, final]):
-		raise qshot.ArgumentError('dhasdcjhadchad')
+		raise qshot.exc.ArgumentError('dhasdcjhadchad')
 	if not statuses and not any([not_started, in_progress, final]):
-		raise qshot.ArgumentError('we;idufhw309')
+		raise qshot.exc.ArgumentError('we;idufhw309')
 
 	statuses = statuses or []
 

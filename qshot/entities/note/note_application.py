@@ -116,7 +116,7 @@ class NoteContext(qshot.context.Context):
 			note = [n for n in self.notes if n['id']==note][0]
 		else:
 			if note and note['id'] not in [n['id'] for n in self.notes]:
-				raise qshot.ArgumentError('Note %i is not among the currently loaded notes' % note['id'])
+				raise qshot.exc.ArgumentError('Note %i is not among the currently loaded notes' % note['id'])
 		self._log.debug('set_current_note %s' % self._note_text(note))
 		self.current_note = note
 		return note
@@ -252,7 +252,7 @@ class NoteApplication(qshot.core.Application):
 		"""
 		self._log.important('Create note %s' % unicode(kwargs)[:100])
 		if kwargs.get('id'):
-			raise qshot.ArgumentError('Why are you passing id when creating a new note?')
+			raise qshot.exc.ArgumentError('Why are you passing id when creating a new note?')
 		return self.SAVE(**kwargs)
 
 	def save_reply(self, note, content, callback=None, refresh_context=True, caller=''):
@@ -642,7 +642,7 @@ class NoteGuiApp(NoteApplication):
 
 		check_paste = pastefile.read(pickle=True)
 		if check_paste != data:
-			raise qshot.QshotError('saved paste doesnt match copied note')
+			raise qshot.exc.QshotError('saved paste doesnt match copied note')
 
 	def _i_haz_paste_lol(self):
 		try:

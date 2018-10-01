@@ -113,20 +113,18 @@ class QshotLogger(logging.getLoggerClass()):
 
 	def RAISE(self, msg, *args, **kwargs):
 		"""
-		Raise ``qshot.DebugError`` if debug mode is on, otherwise log an
+		Raise ``qshot.exc.DebugError`` if debug mode is on, otherwise log an
 		Exception message. This is for catching none-critical errors that are
 		allowed to happen when running in production mode
 		"""
 		import qshot.core.support
 		if qshot.core.support._DIE_ON_ALL:
-			raise qshot.DebugError(msg)
+			raise qshot.exc.DebugError(msg)
 		else:
 			try:
-				raise qshot.DebugError(msg)
+				raise qshot.exc.DebugError(msg)
 			except exception as err:
 				self.exception(err)
-
-
 
 ##	def exception(self, msg, *args, **kwargs):
 ##		"""
@@ -162,9 +160,6 @@ class QshotLogger(logging.getLoggerClass()):
 logging.setLoggerClass(QshotLogger)
 
 QSHOT_LOGGER = logging.getLogger('qshot')
-#logging.getLogger('qshot.qgrid2').setLevel(NAG)
-#logging.getLogger('qshot.NOTE').setLevel(INFO)
-#QSHOT_LOGGER.addHandler(_NULLHANDLER)
 
 # Set the log level crazy high as default. We have no need for calls to the log
 # methods getting any further until a handler has been added
@@ -173,7 +168,7 @@ QSHOT_LOGGER.level = 666
 # Avoid passing log events up to the root logger, so that we don't get duplicate
 # log messages being printed in cases where both the Qshot logger and the root
 # logger have an stdout handler.
-#https://docs.python.org/2/library/logging.html#logging.Logger.propagate
+# https://docs.python.org/2/library/logging.html#logging.Logger.propagate
 QSHOT_LOGGER.propagate = False
 LOGGERS = {'qshot': QSHOT_LOGGER}
 
@@ -185,7 +180,7 @@ def getLogger(name, level=0):
 	return logger
 register_logger= getLogger
 
-def get_logname(path):
+def getLogName(path):
 	"""Qshot/Qvisten hack"""
 	path2 = path.replace('\\','/')
 	if '/qshot' in path2:
@@ -204,14 +199,14 @@ def get_logname(path):
 	#		path2 = path2.split('/%s/' % thing)[-1]
 	#		print '.'+thing+path2.replace('/','.')
 	return path2.replace('/','.')
-getLogName = get_logname
+get_logname = getLogName
 
 def setLevel(level):
 	QSHOT_LOGGER.setLevel(level)
 
 def addSocketHandler(logger=None, format_template=_FORMATTING_TEMPLATE):
 	logger = logger or QSHOT_LOGGER
-	if getattr(QSHOT_LOGGER, '_socketHandler', False):
+	if getattr(logger, '_socketHandler', False):
 		return
 	handler = logging.handlers.SocketHandler('localhost', 9020)
 	formatter = logging.Formatter(format_template)
@@ -245,7 +240,7 @@ def showWindow(level=NAG):
 	import qshot
 	import subprocess
 	addSocketHandler()
-	subprocess.Popen('"%s" "%s/logview/MAIN.pyw"' % (qshot.PYTHONW, qshot.ROOT_EXTERNAL))
+	subprocess.Popen('"%s" "%s/logview/MAIN.pyw"' % (qshot._PYTHONW, qshot.ROOT_EXTERNAL))
 	setLevel(NAG)
 
 ##class LogContext(object):

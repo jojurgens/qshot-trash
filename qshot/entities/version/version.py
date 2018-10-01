@@ -3,11 +3,12 @@ import os
 import re
 import datetime as dt
 import qconfig.naming as qname
+import qshot.lib.helpers as h
 from qshot.lib.timedate import epoch_to_datetime
 from qshot.lib.qpath import Path
-import qshot.lib.qpath.imseq
+
 from qshot.loggers import register_logger
-_debug = register_logger('qshot.entities.version.version').debug
+LOG = register_logger('qshot.entities.version.version')
 
 JPG_ALWAYS_PROXY = True
 
@@ -19,7 +20,6 @@ class FileSystemVersion(object):
 	Usually, we will find a collection of image sequences, sort them into versions,
 	then save that to the database. From that point on, we should generally use
 	the database Version class; not this one.'''
-	__debug = register_logger('qshot.projectpaths.ImseqVersion').debug
 
 	_defaults = {
 	    '_fullres': [],
@@ -54,8 +54,8 @@ class FileSystemVersion(object):
 	             metadata = None,
 	             requires_fullres = True,
 	             requires_proxy = True,
-	             requires_one_imseq_per_type=True,
-	             FASTWALK = False):
+	             requires_one_imseq_per_type=True):
+		####self.__debug(str(locals()))
 
 		for (key, default) in self._defaults.items():
 			if isinstance(default, list):
@@ -64,7 +64,6 @@ class FileSystemVersion(object):
 				default = {}
 			self.__dict__[key] = default
 
-		self.FASTWALK     = FASTWALK
 		self.code         = code or imseqs[0].name
 		self.name         = name or self.code
 		self.metadata     = metadata or {}
@@ -284,8 +283,7 @@ class FileSystemVersion(object):
 		missing_ranges2 = sorted(missing_ranges2)
 		self.missing_frames = sorted(set(self.missing_frames))
 		#self.missing_frameranges = missing_ranges2
-		self.missing_frameranges = \
-		    qshot.lib.qpath.imseq.range_str(sorted(missing_ranges2))
+		self.missing_frameranges = h.range_str(sorted(missing_ranges2))
 
 		# todo: only assert equal length on beauty/proxy?
 		length = self.imseqs[0].length
@@ -456,7 +454,7 @@ def get_latest_version(step, versions, master_only=False):
 def latest_version(versions):#, completion=75, strict_naming=True, auto_skip_test=True):
 	'''Figure out latest proper version from a list of
 	:class:`qshot.entities.version.model.Version`` objects.'''
-	_debug('')
+	LOG.debug('')
 ##	# ensure that all versions belomg to same entity
 ##	# todo: fix this when versions only have one parent - IF they do
 ##	shots = []
@@ -482,7 +480,7 @@ def latest_version(versions):#, completion=75, strict_naming=True, auto_skip_tes
 
 
 def other_versions(versions, latest=None):
-	_debug('')
+	LOG.debug('')
 	latest = latest or latest_version(versions)
 	others = [v for v in versions if v is not latest]
 	others_sorted = sorted(others, key=lambda v: v['newest'])
@@ -494,24 +492,31 @@ def get_path_template(projectname, seqname, shotname, step, version='VERSION',
                       projectpaths=None, projectdir=''):
 	"""Get the image sequence for a specific pipeline step;
 	eg *preview/seq/shot/block, preview/seq/shot/anim/."""
-	_debug(str(locals()))
+	LOG.debug(str(locals()))
 	import qshot.projectpaths as prp
 	projectpaths = projectpaths or prp.ProjectPaths(projectname,
 	                                                projectdir=projectdir)
 
 	if 'image_sequence_' + step in projectpaths.paths: # ie 'image_sequence_animatic'
+		msg = ("projectpaths.get('image_sequence_{step}', '{seqname}',"
+		       " '{shotname}', step='{step}', version='{version}')").format(**locals())
+		LOG.nag(msg)
 		pth = projectpaths.get(('image_sequence_' + step),
 				               seqname=seqname, shotname=shotname, step=step,
 				               version=version)
 		if projectname=='knutsen':
 			pth = pth.replace('%04d', '%05d')
+		LOG.nag("path: %s" % pth)
 	else:
-		pth = Path(projectpaths.get(('image_sequence'),
+		LOG.nag('Get generic projectpath')
+		msg = ("projectpaths.get('image_sequence', '{seqname}',"
+		       " '{shotname}', step='{step}', version='{version}')").format(**locals())
+		LOG.nag(msg)
+		pth = Path(projectpaths.get('image_sequence',
 		                            seqname=seqname, shotname=shotname, step=step,
-		                            version=version).format(step=step))
-
-##		pth = self.get(('image_sequence'),
-##				       seqname=seqname, shotname=shotname, step=step, version=version)
+		                            version=version))
+		LOG.nag("path ('image_sequence') = '%s'" % pth)
+		pth = pth.format(step=step)
 	return pth
 
 
@@ -519,7 +524,6 @@ def get_path_template(projectname, seqname, shotname, step, version='VERSION',
 
 
 if __name__=='__main__':
-	import qshot.lib.qpath.imseq as qpath_imseq
 	files = ['a/x.%02d.exr'%i for i in range(20)]
 	imseqs = qpath_imseq.extract_sequences(files)
 	v = FileSystemVersion(None, None, imseqs)

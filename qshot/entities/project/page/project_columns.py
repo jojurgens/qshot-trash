@@ -136,11 +136,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		self._add_auditing_columns()
 
 
-	def get_nicename(self, name): # not touched
-		return ' '.join([x.capitalize() for x in name.split('_')])
-
-import qshot.api.config2 as api_config2
-DBCONFIG = api_config2.Config2()
+import qshot.api.config as api_config
+DBCONFIG = api_config.Config2()
 import qshot.entities.project.page.project_sidebar as sb # obviously we will move config when we can be bothered
 
 class ProjectStatusColumn(qgrid_columns.Column):

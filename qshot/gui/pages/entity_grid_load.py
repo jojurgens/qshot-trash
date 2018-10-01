@@ -41,7 +41,7 @@ class GridLoader(object):
 		self.parent = parent
 		self.pageType = pageType
 		self.DADDY = DADDY
-		self._current_filters = qshot.NO_VALUE
+		self._current_filters = qshot._NO_VALUE
 		self._logHack = _Logging(self.pageType)
 		isinstance(self.app18, qshot.application.QshotApp)
 
@@ -56,6 +56,7 @@ class GridLoader(object):
 	           emit_selection_changed = False,
 	           limit = None,
 	           injectRows2018 = False,
+	           injectDataIntoRows = None,
 	           **kwargs):
 		self._loadlog.notice("%s.load() - page: %s, caller: %s"
 		                     % (self.__class__.__name__, self.pageType, caller))
@@ -65,7 +66,7 @@ class GridLoader(object):
 			SPLASHSCREEN.showMessage('Loading data', True)
 
 		# get filters ----------------------------------------------------------
-		if filters in (None, qshot.NO_VALUE, qshot.NULL):
+		if filters in (None, qshot._NO_VALUE, qshot.NULL):
 			filters = {}
 			if self.DADDY.isSubTab() and self.DADDY.page_type=='Take':
 				# PageGrid reload BUG: `_current_filters` may not be set on page if it's a subtab.
@@ -109,6 +110,7 @@ class GridLoader(object):
 				raise NotImplementedError('injectRows2018 on  progressively loaded suckers')
 			self._loadProgressively(self.pageType, filters,
 			                        emit_selection_changed = emit_selection_changed,
+			                        injectDataIntoRows = injectDataIntoRows,
 			                        caller = caller)
 		else:
 			entity_list = self.GET_FUCKSHIT(filters,
@@ -116,7 +118,7 @@ class GridLoader(object):
 			                                query_name = 'q::GridLoader.load %s' % self.pageType)
 
 			if entity_list == 'FUCK OFF': # take hack
-				warnings.warn("breakpoint 2015-07-06 - entity_list2 == 'FUCK OFF'")
+				qshot.RAISE_HELL("breakpoint 2015-07-06 - entity_list2 == 'FUCK OFF'")
 				return
 			else:
 				entity_list2 = extract_entitylist(entity_list)
@@ -125,11 +127,12 @@ class GridLoader(object):
 
 			# Load results in grid
 			if injectRows2018: #entity_list2[0]['task']
-				#for ent in entity_list2:
+				# breakpoint 2018-09-20
 				self.daddyGrid.updateRows(entity_list2, insertNew=True)
 			else:
 				self.fillGrid(entity_list2,
 				              caller='PageGrid.load',
+				              injectDataIntoRows = injectDataIntoRows,
 				              emit_selection_changed=emit_selection_changed)
 
 			_print_timing_3145(self, entity_list2)
@@ -137,6 +140,7 @@ class GridLoader(object):
 
 
 	def _loadProgressively(self, entity_type, filters,
+	                       injectDataIntoRows = None,
 	                       emit_selection_changed=False, caller=''):
 		self._loadprog.info('_loadProgressively %s (caller: %s)' % (entity_type, caller))
 		TITS = _TIMING() if _TIMING else None
@@ -202,6 +206,7 @@ class GridLoader(object):
 
 		self._loadprog.debug("Fill grid")
 		self.fillGrid(entity_list, caller='PageGrid._loadProgressively',
+		              injectDataIntoRows=injectDataIntoRows,
 		              emit_selection_changed=emit_selection_changed)
 		self._loadprog.debug('Fill grid DONE - %i rows: %s sec'\
 		                   % (len(entity_list), round(time.time()-tm, 3)))
@@ -296,7 +301,7 @@ class GridLoader(object):
 			                                  caller='_loadTasks2')
 			self._loadtime.debug('GET TASK SHIT: {0:.2f} sec'.format(time.time()-tm))
 			for e in entity_list:
-				if qshot.QGRID_ENTITY:
+				if qshot._QGRID_ENTITY:
 					e.set_relationship_attr('tasks', tasks.get(e['id']), [])
 				else:
 					e['tasks'] = result['tasks_by_entity'].get(e['id'], [])
@@ -348,7 +353,8 @@ class GridLoader(object):
 			ids = map(str, loaded_versions.keys())
 			query = 'SELECT %s FROM Version WHERE id IN (%s)' % (','.join(columns), ','.join(ids))
 			versiondata = execute(query)
-
+			import qshot.reader_new as rn
+			rn._add_paths_to_versions(self.project, versiondata)
 			for v in versiondata:
 				loaded_versions[v['id']].update(v)
 
@@ -382,6 +388,7 @@ class GridLoader(object):
 			                                            self.DADDY.page.step,
 			                                            inject = False,
 			                                            columns = columns,
+			                                            map_entity = False,
 			                                            caller = '_loadVersions')
 
 			if strategy=='thumbnails' and SEPARATE_THUMBNAIL_DEBUG:
@@ -456,7 +463,7 @@ class GridLoader(object):
 				shots_by_id[shot_id]['version_latest'] = version
 
 				if CONFIG.VERSIONS_IN_SHOTLIST:
-					if qshot.QGRID_ENTITY:
+					if qshot._QGRID_ENTITY:
 						for c in version._KoLuMnS:
 							shots_by_id[shot_id]['Version>'+c] = version[c]
 						else:
@@ -496,7 +503,7 @@ class GridLoader(object):
 		for id, shotassets in data.items():
 			inject[id] = {'id':id,
 			              'set': '', 'locations': '',
-			              qshot.RELX+'assets': shotassets}
+			              qshot._RELX+'assets': shotassets}
 
 			sets = [x for x in shotassets if x['type'].lower()=='set']
 			if sets:
@@ -514,7 +521,7 @@ class GridLoader(object):
 			if ent['id'] not in data.keys():
 				inject[ent['id']] = {'id':ent['id'],
 				                     'set': '<28912>', 'locations': '<28912>',
-				                     qshot.RELX+'assets': []}
+				                     qshot._RELX+'assets': []}
 
 
 		if self.project['code'].startswith('solan'):
@@ -591,11 +598,11 @@ class GridLoader(object):
 			grid.view3().setCursor(Qt.BusyCursor)
 		caller = ('reload', 'reload called by '+caller)[caller!='']
 		filters = filters or self._current_filters
-		if filters==qshot.NO_VALUE:
+		if filters==qshot._NO_VALUE:
 			filters
 		# _current_filters isnt set on Note page
 
-		if not filters or filters==qshot.NO_VALUE and self.entityList:
+		if not filters or filters==qshot._NO_VALUE and self.entityList:
 			# just reload ids. Maybe this should be a specific argument and raise hell if filters is none
 			ids = [e['id'] for e in self.entityList]
 			if force_load:
@@ -649,41 +656,44 @@ class GridLoader(object):
 			self.DADDY.clearSubtabs()
 
 
-	def fillGrid(self, entitylist=None, inject=False,
+	def fillGrid(self, entities=None, inject=False,
 	             LOAD_ID_deprecated=None,
 	             emit_selection_changed=False, caller='?',
-	             selectRows=None,
+	             selectRows=None, injectDataIntoRows=None,
 	             highlight=0, highlightColor=None):
+		# FixMe: rename `inject` to append_rows or something
 		grid = self.daddyGrid
 
-		nonetype = type(None)
 		from qshot.api import EntityList
-		assert isinstance(entitylist, (list, nonetype)) \
-		       or 'api.note.NoteList' in str(entitylist.__class__) \
-		       or 'api.entitylist' in str(entitylist.__class__)
+		if not isinstance(entities, (EntityList, list, type(None))):
+			qshot.RAISE_HELL('entities')
+		#       or 'api.note.NoteList' in str(entities.__class__) \
+		#       or 'api.entities' in str(entities.__class__)
 		assert isinstance(inject, bool)
 		assert LOAD_ID_deprecated is None
 		assert isinstance(emit_selection_changed, bool)
 		assert isinstance(caller, str)
-		assert isinstance(selectRows, (nonetype,list,tuple))
+		assert isinstance(selectRows, (type(None), list, tuple))
 		assert isinstance(highlight, int)
 
-		message =  ('%s.fillGrid() - %s entities; called from %s' \
-		            % (self.__class__.__name__, len(entitylist), caller))
-		self._loadlog.debug(message)
+		_msg =  ('%s.fillGrid() - %s entities; called from %s' \
+		            % (self.__class__.__name__, len(entities), caller))
+		self._loadlog.debug(_msg)
+		del EntityList, _msg
 
-		if not entitylist:
-			if inject:
+		if not entities:
+			if inject or injectDataIntoRows:
 				raise Exception('CHECK THIS: inject no data; clear controller/sourcedata')
 
 			if not hasattr(self.DADDY, 'page_type'):
 				qshot.RAISE_HELL('filthy monkey bug')
+
 			elif self.DADDY.page_type=='Take'\
 			     and hasattr(self.DADDY, 'HACKSHIT_EntityTab'):
 				# Fix Knut's load Qtake bug - entity_lists not cleared in all places
 				# This must be implemented everywhere, but only Take subtab in 2.2.3
 				#
-				# We want to have the SAME entitylist everywhere. Lots of TODO
+				# We want to have the SAME entities everywhere. Lots of TODO
 				id_grid = id(self.entityList)
 				id_page = id(self.DADDY.ENTITY_LIST2)
 				id_cont = id(grid.DATA.gridRows18)
@@ -701,10 +711,17 @@ class GridLoader(object):
 			return
 
 		tm = time.time()
-		if inject and self.entityList: # huh wtf, extend?
-			self.entityList.extend(entitylist)
-		elif not qshot.SHARE_DATA:
-			grid.ENTITY_LIST2 = entitylist # qshot.SHARE_DATA
+		if injectDataIntoRows:
+			# Add extra values to each row's data
+			entdict = dict((e['id'], e) for e in entities)
+			for id, entry in injectDataIntoRows.items():
+				if id in entdict:
+					entdict[id].update(entry)
+
+		if inject and self.entityList:
+			self.entityList.extend(entities) # breakpoint 2018-09-20
+		elif not qshot.beta.SHARE_DATA:
+			grid.ENTITY_LIST2 = entities # qshot.beta.SHARE_DATA
 		_printtime_0292(self, tm)
 
 		# ======================================================================
@@ -714,7 +731,7 @@ class GridLoader(object):
 
 		h = grid.VIEW.header()
 		h.setStyleSheet('')
-		grid.load(entitylist,
+		grid.load(entities,
 		          emit_layout_changed = True,
 		          inject = inject)
 		self._loadlog.debug('PageGrid.fillGrid > grid.load DONE')
@@ -734,11 +751,11 @@ class GridLoader(object):
 
 		grid.view3().setCursor(Qt.ArrowCursor)
 
-		_printtime_3832(self, entitylist, tm)
+		_printtime_3832(self, entities, tm)
 
 		if SPLASHSCREEN.VISIBLE:
 			SPLASHSCREEN.showMessage('Loaded data', True)
-		#grid.signal_dataLoaded.emit(entitylist)
+		#grid.signal_dataLoaded.emit(entities)
 
 	@property
 	def entityList(self):
@@ -760,15 +777,15 @@ def _stupid_load_debug(kwargs, filters):
 	if 'LOAD_ID' in kwargs:
 		kwargs
 
-	if filters in (None, qshot.NO_VALUE, qshot.NULL):
-		raise qshot.FilterError('load: filters=qshot.NO_VALUE')
+	if filters in (None, qshot._NO_VALUE, qshot.NULL):
+		raise qshot.exc.FilterError('load: filters=qshot._NO_VALUE')
 
 	if filters and filters == {'custom_search_filter': False,
 	                           'text_search': u''}:
-		raise qshot.FilterError('custom_search_filter, text_search')
+		raise qshot.exc.FilterError('custom_search_filter, text_search')
 
 	if isinstance(filters, dict) and sorted(filters.keys()) == ['text_search', 'uid'] :
-		raise qshot.FilterError('text_search, uid')
+		raise qshot.exc.FilterError('text_search, uid')
 
 
 
@@ -887,12 +904,12 @@ class _Logging:
 
 def extract_entitylist(entitylist):
 	from qshot import api
-	qshot.QGRID_ENTITY
-	if qshot.QGRID_ENTITY:
+	qshot._QGRID_ENTITY
+	if qshot._QGRID_ENTITY:
 		assert isinstance(entitylist, api.EntityList)
 
 	for x in entitylist:
-		if qshot.QGRID_ENTITY:
+		if qshot._QGRID_ENTITY:
 			assert isinstance(x, api.Entity)
 		else:
 			assert isinstance(x, dict)

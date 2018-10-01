@@ -4,6 +4,7 @@ import qshot.gui.pages.entity_page
 import projectfile_scratch as scratch
 from qshot.config import default_projects
 
+import qshot.apps.published as qload
 import qshot.apps.published.load as load
 import projectfile_columns
 import projectfile_entity_tabs
@@ -12,9 +13,13 @@ import projectfile_toolbar
 import projectfile_scratch
 import qshot.apps.published.load as load
 
+import qshot.loggers as _loggers
+_LOGNAME = _loggers.get_logname(__file__)
+
 class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'PublishFile'
 	_refactor_page_constructor = True
+	_log = _loggers.register_logger(_LOGNAME+'.Page')
 
 	_config_overrides = {
 	    'classes': {
@@ -37,6 +42,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	}
 	def pageLoadFiles(self, parentEntities, context, selectFirstRow=True,
 	                  emit_selection_changed=True):
+		self._log.debug('')
 		self._loadArguments_hack = (parentEntities, context)
 
 		filters = self.toolBar.getFilters()
@@ -61,11 +67,16 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 									  caller = 'publishfile_page.Page.load')
 
 		# Select first, unless a previously saved selection has already been applied
-		if selectFirstRow and not self.pageGrid.selectedItems():
-			v = self.pageGrid.view3()
-			v.selectRows(0)
+		# DISABLED 2018-09-18 - This causes A LOT of crashing!
+		if qload._CRAZYCRASH:
+			if selectFirstRow and not self.pageGrid.selectedItems():
+				self._log.warn('select row')
+				v = self.pageGrid.view3()
+				v.selectRows(0)
+				self._log.nag('select row DONE')
 
 	def reloadGridFromPage(self, highlight=None, caller='', busyCursor='NOT IMPLEMENTED'):
+		self._log.debug('')
 		if not isinstance(caller, basestring):
 			raise TypeError('caller')
 		if highlight and not isinstance(highlight, int):
@@ -81,10 +92,12 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		##                                          highlight=highlight)
 
 	def signal_from_subtab_2019(self, what, args):
+		self._log.debug(what)
 		print what, args
 		self._command_delegator(what, args)
 
 	def _command_delegator(self, operation, args):
+		self._log.nag(operation)
 		# cheap hack, should use signals and fanciness
 		if 'entities' not in args:
 			args['entities'] = self.selectedEntities()
@@ -93,6 +106,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 
 	def _on_received_drop(self, view, cell, dropped):
+		self._log.debug('')
 		if cell is None:
 			self
 		rowdata = cell._rowSourceData

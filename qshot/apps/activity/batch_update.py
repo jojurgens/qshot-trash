@@ -139,7 +139,7 @@ def create_batch_update_activity(changes, result, what, uuid='', entities=None):
 
 	entry = ACTIONS.get(what)
 	if not entry:
-		raise qshot.ArgumentError('Unknown activity type: '+what)
+		raise qshot.exc.ArgumentError('Unknown activity type: '+what)
 	group, name, description = entry
 
 	name = entry[0].format(**locals())

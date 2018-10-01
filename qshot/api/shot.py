@@ -25,30 +25,18 @@ TABLE = m.Shot
 from qshot.loggers import register_logger, get_logname
 LOG = register_logger(get_logname(__file__))
 
-"""
-S:\pipeline\external\python\site-packages\sqlalchemy\sql\expression.py:1921:
-SAWarning: The IN-predicate on "Version.shot_id" was invoked with an empty
-sequence. This results in a contradiction, which nonetheless can be expensive
-to evaluate. Consider alternative strategies for improved performance.
-
-  return self._in_impl(operators.in_op, operators.notin_op, other)
-"""
-def find(*args, **kwargs): # i hink qshot calls reader.find_shots most of the time
-	raise Exception("api.find('Shot', *args, **kwargs)")
-
-
-def create(code        = '',
-           project = None,
-           sequence = None,
-           assert_unique = True,
-           commit = True,
-           **kwargs):
+def create_shot(code = '',
+                project = None,
+                sequence = None,
+                assert_unique = True,
+                commit = True,
+                **kwargs):
 	LOG.debug(u'Create shot: %s (%s/%s)' % (code, project, sequence))
 	args = kwargs.copy()
 	args['code'] = code
 
-	if not code:
-		raise ValueError('Code field is empty')
+	if not all([code, project, sequence]):
+		raise qshot.exc.ArgumentError('Missing required arguments (code, project, sequence)')
 	project = base.resolve_entity('Project', project)
 	sequence = base.resolve_entity('Sequence', sequence, project)
 	args['project'] = project
@@ -79,6 +67,10 @@ def create(code        = '',
 
 	LOG.info(u'Created shot: %s/%s (%s/%s)' % (code, ENTITY.id, project, sequence))
 	return ENTITY
+
+def create(*args, **kwargs):
+	qshot.RAISE_HELL('renamed function create')
+	return create_shot(*args, **kwargs)
 
 def linked_tasks(shots): # not in use yet
 	"""Given a list of shots, fetches tasks for each shot and adds them to
@@ -583,16 +575,16 @@ def create_subshots(parent, childnames, copy_animatic=True):
 	# TODO: Copy tasks
 	childnames = [c.strip() for c in childnames if c]
 	if not childnames:
-		raise qshot.ArgumentError("No subshots specified")
+		raise qshot.exc.ArgumentError("No subshots specified")
 	if len(childnames) != len(set(childnames)):
-		raise qshot.ArgumentError("Duplicate subshot names")
+		raise qshot.exc.ArgumentError("Duplicate subshot names")
 
 	import qconfig.naming as nam
 	for c in childnames:
 		if not nam.is_shotname(c):
-			raise qshot.ArgumentError("'%s' is not a legal shot name" % c)
+			raise qshot.exc.ArgumentError("'%s' is not a legal shot name" % c)
 		if c.endswith('a'):
-			raise qshot.ArgumentError("Subshot names can't end with 'a'")
+			raise qshot.exc.ArgumentError("Subshot names can't end with 'a'")
 
 
 	import qshot.api.duplicate as api_duplicate
@@ -616,7 +608,7 @@ def create_subshots(parent, childnames, copy_animatic=True):
 		             'cleanup', 'geotrack', 'vfx', 'vfx_3d', 'vfx_sim', 'comp', 'textless'):
 			for child in children:
 				status = 'omt' if step in ('animatic','editorial','xsheet') else 'wtg'
-				api_task.create(child.duplicate, step=step, status=status, commit=False)
+				api_task.create_task(child.duplicate, step=step, status=status, commit=False)
 
 	child_ids =  '_'.join(map(str, [c.duplicate.id for c in children]))
 	child_names = ', '.join([c.duplicate.code for c in children])
@@ -840,6 +832,7 @@ def get_next_shotnumber(shots, insert_after=None):
 	if not shots:
 		return 1
 	import qconfig.naming as qname
+	shots = sorted(shots, key=lambda s: s['code'])
 	if not insert_after:
 		shotnum = qname.shotnum(shots[-1])
 		shotnum = int(str(shotnum).split('.')[0]) + 1

@@ -75,7 +75,7 @@ class UserListMenu(QtGui.QMenu):
 		entries = get_active_users_by_location()
 
 		try:
-			top_menu = entries.pop(qshot.LOCATION)
+			top_menu = entries.pop(qshot._LOCATION)
 			self._make_menu(self, top_menu[1], selectUser)
 			self.addSeparator()
 		except Exception as err:

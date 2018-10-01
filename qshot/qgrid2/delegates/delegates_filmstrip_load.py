@@ -157,19 +157,16 @@ class ThumbnailBaseClass(BaseDelegate):
 			# Loads each thumbnail into a QImage, so that the image exists in memory,
 			# then emits a signal telling the delegate to create the thumbnail pixmap
 			self._pixmapThread = _PixmapThread(self)
-			if _UGLY_OLD_LOAD:
-				self._pixmapThread.loadedPixmap.connect(lambda *x: self._uglyOldOnPixmapLoaded(*x))
-			else:
-				self._pixmapThread.loadedPixmap.connect(lambda *x: self._onPixmapLoaded(*x))
-				self._pixmapThread.start()
-				self._loadedPixmaps = self._pixmapThread.LOADED
+			self._pixmapThread.loadedPixmap.connect(lambda *x: self._onPixmapLoaded(*x))
+			self._pixmapThread.start()
+			self._loadedPixmaps = self._pixmapThread.LOADED
 
-				# Emits a signal (several times) that tells the FilmStrip delegate to
-				# refresh once new thumbnails are loaded
-				self._pixmapRefreshThread = PixmapRefreshThread(self.parent())
-				#viewName = view.objectName().split('/')[-1]
-				self._pixmapRefreshThread.goBaby.connect(self.refresh)
-				self._pixmapRefreshThread.start()
+			# Emits a signal (several times) that tells the FilmStrip delegate to
+			# refresh once new thumbnails are loaded
+			self._pixmapRefreshThread = PixmapRefreshThread(self.parent())
+			#viewName = view.objectName().split('/')[-1]
+			self._pixmapRefreshThread.goBaby.connect(self.refresh)
+			self._pixmapRefreshThread.start()
 
 	def _onPixmapLoaded(self, pathTemplate, thumbOrigWidth, row, column):
 		view = self.parent()
@@ -202,29 +199,3 @@ class ThumbnailBaseClass(BaseDelegate):
 			#QtGui.QApplication.processEvents()
 		else:
 			LOADLOG.nag2('View hidden: <%s>' % view.objectName())
-
-	if _UGLY_OLD_LOAD:
-		def _uglyOldOnPixmapLoaded(self, pathTemplate, thumbOrigWidth, row, column):
-			if '%' in pathTemplate:
-				self._loadedPixmaps2[(pathTemplate, thumbOrigWidth)] = (pathTemplate % thumbOrigWidth)
-			else:
-				self._loadedPixmaps2[(pathTemplate, thumbOrigWidth)] = pathTemplate
-			def dooba(index):
-				self.parent().model().layoutChanged.emit()
-
-			index = self.parent().model().index(row, column)
-
-			dooba(index)
-			if QtGui.QApplication.instance().mouseButtons() == Qt.LeftButton:
-				QtCore.QTimer.singleShot(250, lambda: dooba(index))
-				QtCore.QTimer.singleShot(500, lambda: dooba(index))
-				QtCore.QTimer.singleShot(1000, lambda: dooba(index))
-			else:
-				QtCore.QTimer.singleShot(500, lambda: dooba(index))
-				#QtCore.QTimer.singleShot(750, lambda: dooba(index))
-				QtCore.QTimer.singleShot(1000, lambda: dooba(index))
-				#QtCore.QTimer.singleShot(1250, lambda: dooba(index))
-				QtCore.QTimer.singleShot(1500, lambda: dooba(index))
-				QtCore.QTimer.singleShot(2000, lambda: dooba(index))
-				QtCore.QTimer.singleShot(3000, lambda: dooba(index))
-				QtCore.QTimer.singleShot(5000, lambda: dooba(index))

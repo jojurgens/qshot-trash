@@ -279,7 +279,7 @@ def selectRowsByKey(self, key, values, blockSignals=False,
 
 	if any([x is None for x in values]):
 		# We can't reselect rows if id isnt set on all rows
-		raise qshot.ArgumentError('Some values are None')
+		raise qshot.exc.ArgumentError('Some values are None')
 
 	indexes = []
 	for index in view.getIndexes():

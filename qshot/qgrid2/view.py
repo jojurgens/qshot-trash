@@ -30,7 +30,7 @@ import constants as qgconst
 import qshot.loggers2 as loggers2
 _LOGNAME = loggers2.getLogName(__file__)
 from config import LOGLEVELS
-_LOGLEVEL = _qgrid_config.LOGLEVELS['store']
+_LOGLEVEL = _qgrid_config.LOGLEVELS['view']
 
 _CRAZYPRINT = False
 _CHECKBOX_BETA = False
@@ -113,7 +113,9 @@ class _DragDropMixin(QtCore.QObject):
 		indexAt = self.indexAt(event.pos())
 		itemAt = indexAt.internalPointer()
 		selectedIndexes = self.getSelectedIndexes('_DragDropMixin._mousePressEvent')
-		self._selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT = [idx.row() for idx in selectedIndexes]
+		self._selectedOnMousePress = [item.sourceData['id']
+		                              for item in self.getSelectedItems()
+		                              if not item.isGroupingRow]
 
 		if self.isDraggable(event, indexAt, itemAt):
 			"""
@@ -175,10 +177,10 @@ class _DragDropMixin(QtCore.QObject):
 		else:
 			self._super_mouseMoveEvent(event)
 			indexAt = self.indexAt(event.pos())
-			if not indexAt and 'qshot-dev' in __file_original__:
-				# event.pos OR cursor pos - isnt that completely pointless
-				raise Exception("indexAt = self.indexAt(self.cursor().pos())")
-			elif not indexAt:
+##			if not indexAt and 'qshot-dev' in __file_original__:
+##				# event.pos OR cursor pos - isnt that completely pointless
+##				raise Exception("indexAt = self.indexAt(self.cursor().pos())")
+			if not indexAt:
 				indexAt = self.indexAt(self.cursor().pos())
 			if not indexAt:
 				return
@@ -224,7 +226,7 @@ class _DragDropMixin(QtCore.QObject):
 			self._updateThumbnailSize()
 
 		selectedIndexes = self.getSelectedIndexes('_DragDropMixin._mouseMoveEvent')
-		self._selectedRowsOnMouseDown = [idx.row() for idx in selectedIndexes]
+##		self._selectedRowsOnMouseDown = [idx.row() for idx in selectedIndexes]
 
 	def _startDragging(self, event):
 		DRAG_ACTION = None
@@ -754,6 +756,9 @@ class _ViewBase(_DragDropMixin):
 			qshot.RAISE_HELL('app on view')
 
 		self.CONTROLLER = controller
+		import controller
+		isinstance(self.CONTROLLER, controller.Controller) # ide helper
+
 		self.viewManager = viewManager
 		self._underCursor = {'index': None, 'data': None}
 		self._classes = classes or {}
@@ -768,8 +773,8 @@ class _ViewBase(_DragDropMixin):
 		self._popupMessage = None
 		self._isEditingCell = False
 		self._resizingColumns = None
-		self._selectedRowsOnMouseDown = []
-		self._selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT = []
+##		self._selectedRowsOnMouseDown = []
+		self._selectedOnMousePress = []
 		self._wheelEventHappened = None
 		if qshotConfig.SHOW_GRID_FOCUS:
 			self.setStyleSheet('{noFocus}{header}'.format(**self._styleSheets))
@@ -816,44 +821,73 @@ class _ViewBase(_DragDropMixin):
 	# on each view, as putting them on mixin classes doesn't work with PySide
 	def _mouseReleaseEvent(self, event): # knut 14 apr removed
 		indexes = self.getSelectedIndexes()
-		selected = [idx.row() for idx in indexes]
+		selectedRowIds = [item.sourceData['id']
+		                  for item in self.getSelectedItems()
+		                  if not item.isGroupingRow]
 
-		if self._focused==2 and isinstance(self, TreeView):
-			# Possible bug: What happens if releasing a drop
-			# self._focused==2 means that this is the second time user clicks the grid.
-			# This is to avoid accidentally setting vakues when focusing the grid.
+		if _qgrid_config.INSTACLICK_CHECKBOX and isinstance(self, TreeView):
+			# Just act immediately when clicking checkboxes, rather than waiting
+			# for second click. Requiring another click was done to avoid accidental
+			# value changes when focusing the grid, but it's just bloody annoying
+			# and makes the user (me!) think that he checkBox isn't working
 			indexAt = self.indexAt(event.pos())
 			cbRect, cursLocPos, hovering = \
-			    delegates.checkBoxRect(self, self.visualRect(indexAt))
+		        delegates.checkBoxRect(self, self.visualRect(indexAt))
 			if hovering:
 				item = indexAt.internalPointer()
 				colConfigX, rowDataX, cellDataX = item.rowInfo(['col','row','cell'], index2017=indexAt, caller='_mouseReleaseEvent')
 
 				if colConfigX.datatype=='bool':
 					self.model().modelDataEdited.emit({'column': colConfigX.code,
-							                           'rows':   [rowDataX],
-							                           'value':  not cellDataX['value'],
-							                           'caller': 'Model.setData'})
+				                                       'rows':   [rowDataX],
+				                                       'value':  not cellDataX['value'],
+				                                       'caller': 'Model.setData'})
+		elif self._focused==2 and isinstance(self, TreeView):
+			# Possible bug: What happens if releasing a drop
+			# self._focused==2 means that this is the second time user clicks the grid.
+			# This is to avoid accidentally setting vakues when focusing the grid.
+			indexAt = self.indexAt(event.pos())
+			cbRect, cursLocPos, hovering = \
+		        delegates.checkBoxRect(self, self.visualRect(indexAt))
+			if hovering:
+				item = indexAt.internalPointer()
+				colConfigX, rowDataX, cellDataX = item.rowInfo(['col','row','cell'], index2017=indexAt, caller='_mouseReleaseEvent')
+
+				if colConfigX.datatype=='bool':
+					self.model().modelDataEdited.emit({'column': colConfigX.code,
+				                                       'rows':   [rowDataX],
+				                                       'value':  not cellDataX['value'],
+				                                       'caller': 'Model.setData'})
 		# 0: Not focused, 1: focused, 2: set after first mousePress
 		self._focused = 2
 
-##		print selected != self._selectedRowsOnMouseDown, selected, self._selectedRowsOnMouseDown
-##		print selected != self._selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT, selected, self._selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT
-		if selected == self._selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT:
+##		if selectedRowIds == self._selectedOnMousePress:
+##			# Oh lord, what does this thing do
+##			print 'selected......%s' % selectedRowIds
+##			print 'onMouseDown...%s' % self._selectedRowsOnMouseDown
+##			print 'notOnDrag.....%s' % self._selectedOnMousePress
+
+		# .....................................................................
+		# I *think* this is some kind of hack that has to do with dragging multiple
+		# rows, but not sure. Adding some debug code here to see how it operates
+		if selectedRowIds == self._selectedOnMousePress:
 			# hmmm, should we call super or will that mess up dragging or what
 			# i think this works, but let's be careful
 			self._super_mouseReleaseEvent(event)
-			selected = [idx.row() for idx in self.getSelectedIndexes()]
-			if selected != self._selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT:
+			selectedRowIds2 = [item.sourceData['id']
+			                   for item in self.getSelectedItems()
+			                   if not item.isGroupingRow]
+			if selectedRowIds != selectedRowIds2:
+				# breakpoint 2018-09-11
 				self._emitSelectionChange('afterSelectionChanged', '_mouseReleaseEvent')
 			return
 
 		# mouseReleased is emitted every time - @d939 Subtab change NotePanel etc
 		self.signal_mouseReleased.emit(self, indexes)
 
-		# selectionChanged signals are onl emitted when user has selected a
+		# selectionChanged signals are only emitted when user has selected a
 		# *different* row
-		if selected != self._selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT:
+		if selectedRowIds != self._selectedOnMousePress:
 			self._emitSelectionChange('afterSelectionChanged', '_mouseReleaseEvent')
 
 		if hasattr(self, 'stopDrag'): # if inheriting DragDrop_mixin
@@ -1187,11 +1221,11 @@ class _ViewBase(_DragDropMixin):
 		                      itemAt = itemAt)
 		menu.setupMenu(colname)
 
-		menu.sig_showHideColumn.connect(lambda x: self.showHideColumn(x))
-		menu.sig_showHideMultipleColumns.connect(lambda *x: self.showHideColumns(*x))
+		menu.sig_showHideColumns.connect(lambda *x: self.showHideColumns(*x))
 		menu.sig_setGlobalGridOption.connect(lambda x: self.setGlobalGridOption(**x))
-		menu.sig_restoreGridDefaults.connect(self.CONTROLLER.restoreDefaults)
-
+		#menu.sig_restoreGridDefaults.connect(self.CONTROLLER.__restoreDefaults)
+		menu.sig_addCustomColumn.connect(
+		    lambda: self.CONTROLLER.signal_command_view.emit('addCustomColumn', {}))
 		menu.sig_sortTaskColumn.connect( lambda *x: self.sortTaskColumn(*x))
 
 		if CONTEXT_SIGNALS and hasattr(menu, 'groupingMenu') and isinstance(self, TreeView):
@@ -1430,7 +1464,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		this method - is emitted for every single click when the
 		mouse is *released* - and *not* when drag selecting.
 
-		or maybe
+		or maybe...
 
 		The ``clicked`` signal - which calls
 		this method - is emitted for every single click when the
@@ -1440,6 +1474,10 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		end up being called quite a bit later. Therefore, we may want to implement
 		some custom mousePress/mouseReleaseEvent stuff later'''
 		# some kinda bug here; only called on doubleClick
+		# CLEANUP THIS:
+		# Call order is _mouseReleaseEvent > super > this (this method is
+		# connected to clicked signal). There's not really any point having any
+		# code here, is there? Should all be done by _mouseReleaseEvent
 		if not CLICK:
 			return
 		item = index.internalPointer()
@@ -1455,17 +1493,17 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		if qshotConfig.ASSTOOL_TEST:
 			self.setActiveCell(index)
 
-		if _CHECKBOX_BETA:
-			cell = index.internalPointer().itemData[index.column()]
-			if cell.datatype=='bool':
-				cell.value = not data['value']
-			self.model().layoutChanged.emit()
+##		if _CHECKBOX_BETA:
+##			cell = index.internalPointer().itemData[index.column()]
+##			if cell.datatype=='bool':
+##				cell.value = not data['value']
+##			self.model().layoutChanged.emit()
 
-		row,col = index.row(), index.column()
+		row, col = index.row(), index.column()
 		if self.DELEGATE_WITH_EDITOR \
 		   and self.DELEGATE_WITH_EDITOR[:2] != [row, col]:
 			# why are we doing this?
-			# Probly some old cheap CompleterDelegate thing or something *- dont remember
+			# Probably some old cheap CompleterDelegate thing or something *- dont remember
 			print 'onClicked ', self.DELEGATE_WITH_EDITOR[:2],  [row, col], self.DELEGATE_WITH_EDITOR[:2] == [row, col]
 			self.DELEGATE_WITH_EDITOR[2].widget.close()
 			self.DELEGATE_WITH_EDITOR = None
@@ -1674,21 +1712,15 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 
 	def __columns(): pass
 
-	def showHideColumn(self, name):
-		if self.columns().isVisible(name):
-			self.hideColumn(name)
-		else:
-			self.showColumn(name)
-		if SIGNALS:
-			self.model().layoutChanged.emit()
+	def showHideColumns(self, operation, names):
+		if operation=='toggle':
+			operation = 'hide' if self.columns().isVisible(names[0]) else 'show'
 
-	def showHideColumns(self, showHide, names):
 		for name in names:
-			if showHide=='show':
+			if operation=='show':
 				self.showColumn(name)
 			else:
-				if name!='code':
-					self.hideColumn(name)
+				self.hideColumn(name)
 		if SIGNALS:
 			self.model().layoutChanged.emit()
 
@@ -1796,7 +1828,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 	# otherwise.
 	def _super_mousePressEvent(self, event):
 		import model
-		model.ii['i'] = 0
+		model.ii['i'] = 0 # Ugly old code dealing with various crashes with PyQt5 and Python 2.7.
 		model.ii['getItem'] = 0
 		model.MOUSE_PRESSED = True
 		super(TreeView, self).mousePressEvent(event)
@@ -1882,7 +1914,7 @@ class ListView(QtGui.QListView, _ViewBase):
 		loc = locals().copy(); del(loc['self'])
 		_ViewBase.__init__(self, groupBy=None, sortBy=None, **loc)
 
-		self._selectedRowsOnMouseDown = []
+##		self._selectedRowsOnMouseDown = []
 		self._classes = classes or {}
 		self.setVerticalScrollMode(QtGui.QAbstractItemView.ScrollPerItem)
 		self._log.debug('')

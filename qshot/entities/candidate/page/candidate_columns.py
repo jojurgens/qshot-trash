@@ -16,7 +16,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid2.grid_delegat
 		self.__debug('')
 
 		_columns_config = [
-		    # code            name           type     editable  hidden   html   config
+		    # code                name               type     editable  hidden   html   config
 			('hack',              '.',                'str',  False,  {'width':15, 'hidden':True, 'private':True}),
 		    ('thumbnail',         '',                 'thumbnail',False,  {'width':128}),
 		    ('category',          '',                 'str',  True,   {'multiEdit':True,
@@ -117,10 +117,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid2.grid_delegat
 
 		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
 		self._add_auditing_columns()
-
-
-	def get_nicename(self, name): # not touched
-		return ' '.join([x.capitalize() for x in name.split('_')])
 
 import qshot.gui.menus
 class ContextMenu(qshot.gui.menus.ViewContextMenu):

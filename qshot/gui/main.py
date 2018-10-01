@@ -32,7 +32,7 @@ else:
 # ------------------------------------------------------------------------------
 
 import qshot
-qshot.QGRID_ENTITY = False
+qshot._QGRID_ENTITY = False
 
 _tm = time.time()
 _SPLASHSCREEN.showMessage('Loading Scripts', True)
@@ -69,7 +69,7 @@ class QshotWindow(qtwindow.MainWindow):
 	signal_somethingHappened = QtCore.Signal(str, dict)
 	"""Emitted by several different methods, like setPage, setProject,
 	selectionChanged. This is mainly useful to tell the host app that the gui
-	sstate has changed - when Qshot is launched inside Maya, Nuke, Rv etc.
+	state has changed - when Qshot is launched inside Maya, Nuke, Rv etc.
 	Not really in use at this point.)"""
 
 	def __init__(self, parent=None, junior=False):

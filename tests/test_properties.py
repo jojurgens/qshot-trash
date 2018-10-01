@@ -1,26 +1,80 @@
-import os
-os.environ['QSHOT_SQLITE'] = 'True'
-os.environ['RUNNING_UNITTEST'] = 'True'
+# Set up a testing environment that uses an Sqlite database, rather than
+# the standard Qshot database. This is so we can create database records
+# and do whatever we like without messing up the real database
+# Note that this must be done BEFORE importing any qshot scripts
 
-import unittest
-from qshot.api import find, EntityList
-import qshot.sql.model_sqlite as m
-from  qshot.sql.helpers import print_query, execute
-from  qshot.sql.model_sqlite import Shot, Property, Sequence, Project
-from qshot.lib.helpers import assert_raises, run_test
+import _qshot_bootstrap
+_qshot_bootstrap.setup_test_environment()
+# -----------------------------------------------------------------------------
 
-import _setup_testdata
-_setup_testdata.create_current_user()
+# The rest of the code is the same whether we're running with a test
+# database or the real thing
 
-#class test_Model_Note(unittest.TestCase):
+import qshot.api as api
+import qshot.sql.model as m
+import qshot.api.properties as col
 
-PROJ = Project('my_project')
-SEQ1 = Sequence('seq1', PROJ)
-SHOT1 = Shot('s1', PROJ, sequence=SEQ1)
-SHOT2 = Shot('s2', PROJ, sequence=SEQ1)
-SHOT3 = Shot('s3', PROJ, sequence=SEQ1)
+### Create a few entities for testing
+PROJECT = api.create_project('my_movie')
+SEQ = api.create_sequence('seq1', PROJECT)
+SHOTS = [
+    api.create_shot('shot1', PROJECT, SEQ),
+    api.create_shot('shot2', PROJECT, SEQ),
+    api.create_shot('shot3', PROJECT, SEQ)
+]
+
+# Create a custom column schema named shading_look. If it already exists,
+# the existing schema is returned instead
+SCHEMA = col.get_schema(link_type = 'Shot',
+                        project = PROJECT,
+                        code = 'shading_look',
+                        datatype = 'str',
+                        name = 'Shading Look',
+                        create_missing = True)
+
+# Set values for the custom column on the first two shots
+col.set_data(SHOTS[0], SCHEMA, 'dirty')
+col.set_data(SHOTS[1], SCHEMA, 'wet')
+
+"""
+There are two ways to access custom columns - depending on whether we're using
+SqlAlchemy records - with ``qshot.sql.model``, or api.Entity instances.
+
+Here's SqlAlchemy: ::
+
+    >>> SHOTS[0].customcolumns
+    [CustomColumn('my_movie/Shot/shading_look'='dirty')]
+
+And here's the api way: ::
+"""
+shotlist = api.find('Shot', project_id=PROJECT.id)
+shotlist.fetch_custom_columns()
+
+for s in shotlist:
+	print "%s: '%s'" % (s.code, s.shading_look)
 
 
+if __name__=='__main__':
+	import datetime as dt
+	NOW = dt.datetime.now()
+	SHOTS = [36674, 36675]
+
+	shot1 = m.Shot.find_one(m.Shot.id==SHOTS[0])
+	shot2 = m.Shot.find_one(m.Shot.id==SHOTS[1])
+	schema = get_schema('Shot', 'qshot_test_project', code = 'vagina',
+	                    #datatype = 'str',
+	                    #create_missing = True,
+	                    #commit = True)
+	                    )
+
+	propt1 = create(shot1, schema, 'strutsekule-2392029')
+	propt2 = create(shot2, schema, 'voldelig_sperm-6454')
+	propt2.commit()
+	print propt1
+
+
+
+"""
 SHOT1.properties = [
     Property(SHOT1, 'bool', 'yes_no', True),
     Property(SHOT1, 'str', 'things', 'thing1', multi=True)
@@ -112,4 +166,4 @@ assert merged[SHOT3.id]['properties'] == {'foo': u'bar',
                                           'things': u'thing2',
                                           'yes_no': False}
 
-merged
+"""

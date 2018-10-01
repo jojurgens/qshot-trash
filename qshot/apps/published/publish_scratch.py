@@ -35,7 +35,9 @@ MISSING_FILES_THUMBNAIL['thumbnail'].update(
 
 def APP_execute_command(self, operation, args, __superclass_hack):
 	print "APP_execute_command '%s', %s" % (operation, args)
-	self._log.debug("APP_execute_command '%s', %s" % (operation, args))
+	if operation not in (HOOKS.create_thumbnail, 'copy_path', 'open_parent',):
+		self._log.debug("'%s', %s" % (operation, args))
+
 ##		if operation in self._commands._commands:
 ##			if operation in (HOOKS.open_file, HOOKS.create_file):
 ##				raise RuntimeError(operation)
@@ -49,12 +51,14 @@ def APP_execute_command(self, operation, args, __superclass_hack):
 
 	if args.get('entities'):
 		if args['entities'][0]['full_path'] != self.context.filepath:
-			print 'WRONG PATH OR EMPTY CONTEXT'
+			self._log.warn('WRONG PATH OR EMPTY CONTEXT')
 
 	if operation==HOOKS.create_thumbnail:
+		self._log.debug("'%s', %s" % (operation, args))
 		screenGrab(self, args['entities'])
 
 	elif operation=='copy_path':
+		self._log.info("'%s', %s" % (operation, args))
 		# todo: support multi selection
 		if args['what']=='parent':
 			path = Path(self.context.filepath).parent.slash()
@@ -64,11 +68,12 @@ def APP_execute_command(self, operation, args, __superclass_hack):
 		clipboard.setText(path)
 
 	elif operation=='open_parent':
+		self._log.info("'%s', %s" % (operation, args))
 		# todo: support multi selection
 		path = Path(self.context.filepath).parent
 		if not path.exists():
-			if self.show_question(('Folder does not exist: %s'
-						           '\nDo you want to create it?') % path):
+			if self.gui.show_question(('Folder does not exist: %s'
+			                           '\nDo you want to create it?') % path):
 				path.mkdir()
 			else:
 				return
@@ -114,6 +119,12 @@ def screenGrab(appi, entities):
 	if not entities:
 		appi.gui.show_error('Nothing selected')
 		return
+	elif not entities[0]['id']:
+		appi.gui.show_warning("Cannot add thumbnail to a file that hasn't"
+		                      " been registered in the database.\n"
+		                      "Please right click the project file and do that.")
+		return
+
 	if MAYA:
 		import qshot.programs.maya.gui as mayagui
 
@@ -145,7 +156,7 @@ def screenGrab(appi, entities):
 ##	if 'screen_grabX' not in appi.app_widgets:
 	if 1:
 		import qshot.qt.tank.screen_grab as screen_grab
-		dlg = screen_grab.ScreenGrabDialog(appi.window, restrict_16_9=True)
+		dlg = screen_grab.ScreenGrabDialog(appi.window, aspectRatio='16:9')
 		dlg._gui.screenGrabButton.grabbedImage.connect(lambda x:onGrabbedImage(dlg, x))
 		dlg._gui.screenGrabButton.startGrab.connect(onStartGrab)
 		dlg.grabbedImages.connect(lambda img: saveImage(entities, img))
@@ -178,7 +189,7 @@ def register_new_workfile(filepath, context, operation, message='',
 	elif operation=='SaveShitBang':
 		pass
 	else:
-		raise qshot.ArgumentError('Unknown operation: %s' % operation)
+		raise qshot.exc.ArgumentError('Unknown operation: %s' % operation)
 
 	projectfile = api_publish.register_workfile(entity_type = context.entity_type,
 	                                            project = context.project,
@@ -189,11 +200,13 @@ def register_new_workfile(filepath, context, operation, message='',
 
 	if screengrab_path:
 		# thumbnail will be done in QThread eventually
+		from qshot.apps.snapshot._debug import GlobalTimer
 		thumbnail = thumb.create_workfile_thumbnail(entity = projectfile,
 		                                            projectname = context.project.code,
 		                                            entity_type = 'ProjectFile',
 		                                            source = screengrab_path,
-		                                            save_to_database = True)
+		                                            save_to_database = True,
+		                                            TIMER = GlobalTimer('thumbnail'))
 	else:
 		thumbnail = _DEFAULT_THUMBNAIL
 		projectfile._thumbnail = str(thumbnail)

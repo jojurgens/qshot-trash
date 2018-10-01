@@ -65,7 +65,7 @@ import time, re
 from socket import gethostname
 
 import qshot
-from qshot import Path, ArgumentError, odict
+from qshot import Path, odict
 from qshot.config import drives, SYMLINK, TAKES_IN_SHOTDIR
 
 
@@ -328,7 +328,7 @@ def get_paths(projectname = '',
 			shot = Shot.find_one(Shot.projectname==projectname,
 				                 Shot.code==shotname,
 				                 joinedload=['sequence'],
-			                     precommit=qshot.NOCOMMIT)
+			                     precommit=qshot._NOCOMMIT)
 		audio_seq, audio_shot =  map(Path, get_db_audio(args, shot, '%s'))
 
 		if not qshot.database_config.test_db:
@@ -413,7 +413,8 @@ def resolve_takedata_from_path(takedir):#, exposure_dir=False):
 	This *only* works with Qvisten naming conventions."""
 	x = {}
 	if takedir.endswith('.dgn'):
-		raise ArgumentError('resolve_takedata_from_path() does not accept the main Dragon dgn folder as argument')
+		raise qshot.exc.ArgumentError('resolve_takedata_from_path() does not accept'
+		                              ' the main Dragon dgn folder as argument')
 
 	takedir = Path(takedir).fslash
 	x['local_shoot'], x['hostname'] = False, ''
@@ -445,7 +446,8 @@ def resolve_takedata_from_path(takedir):#, exposure_dir=False):
 	x['local_shoot'] = '/shooting/' in basedir.fslash.lower()
 
 	if basedir[-3:-1] == '_X' and basedir[-1].isdigit():
-		raise ArgumentError('resolve_takedata_from_path() does not accept the exposure folder as argument')
+		raise qshot.exc.ArgumentError('resolve_takedata_from_path() does not accept'
+		                              ' the exposure folder as argument')
 
 	# $93u3yh support extra letter in shotnames
 	x.update(dict(

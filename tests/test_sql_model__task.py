@@ -61,7 +61,7 @@ class test_Model_Task(unittest.TestCase):
 		assert TASK.usernames == ''
 		assert TASK.status == ''
 
-	def test_validator_user(self):
+	def test_1validator_user(self):
 		#if os.getenv('QSHOT_SQLITE'):
 		#	warnings.warn('test_validator_user cannot run when using sqlite')
 		users = _setup_testdata.create_users({}, commit=False)
@@ -81,7 +81,7 @@ class test_Model_Task(unittest.TestCase):
 
 		TASK2 = m.Task('s1_anim', step='anim')#, users=users.values())
 		TASK2._usernames_debug = None
-
+		assert TASK2.users == []
 		TASK2.users = users
 		assert TASK2.usernames == ''
 		TASK2.commit()

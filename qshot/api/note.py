@@ -15,6 +15,7 @@ if qshot.debug.API_REORGANIZE:
 else:
 	import db
 	import _base as base
+	from update import _set_record_value
 import task as api_task
 
 import qshot.loggers2 as loggers
@@ -83,16 +84,18 @@ def create_note( subject        = '',
 		raise NotImplementedError('tasks cant be linked to takes')
 
 	if assets and shots:
-		raise qshot.SchemaError('Cannot link to assets and shots at the same time')
+		raise qshot.exc.SchemaError('Cannot link to assets and shots at the same time')
 
 	# todo 2017-04:: if passing step AND tasks: check that step and task.step match
+	if tasks and not isinstance(tasks, (list, tuple)):
+		tasks = [tasks]
 	if step and tasks:
 		if not all([t['step']==step for t in tasks]):
-			raise qshot.DebugError('Step mismatch')
+			raise qshot.exc.DebugError('Step mismatch')
 
 	if not subject and not content:
 		# gui will already have checked for this - I think
-		raise qshot.ArgumentError('Subject and content fields are empty')
+		raise qshot.exc.ArgumentError('Subject and content fields are empty')
 
 	if not author:
 		author = qshot.LoggedInUser.user.shortname
@@ -143,7 +146,7 @@ def create_note( subject        = '',
 		linked = _get_linked_entity_from_tasks(tasks, linked)
 
 	if not linked and not ticket:
-		raise qshot.SchemaError('Notes must be linked to an entity') # compare to 2.x
+		raise qshot.exc.SchemaError('Notes must be linked to an entity') # compare to 2.x
 
 	# Assert that we're not linking the note to multiple entities of the same
 	# type. This is in fact perfectly possible, but not supported in the gui
@@ -151,7 +154,7 @@ def create_note( subject        = '',
 	if linked:
 		for typ, entries in linked.items():
 			if len(entries)>1:
-				raise qshot.SchemaError(
+				raise qshot.exc.SchemaError(
 					'Notes can be only be linked to a single %s' % typ.lower()[:-1])
 		del typ, entries
 
@@ -179,11 +182,11 @@ def create_note( subject        = '',
 
 	if not ticket and not any([len(x) for x in linked.values()]):
 		# todo 2017-04:: Allow notes that are only linked to project, user etc
-		raise qshot.SchemaError(u'Notes must be linked to an entity')
+		raise qshot.exc.SchemaError(u'Notes must be linked to an entity')
 
 # todo: Which type of links to allow - eg both shot and asset
 ##	if sum([len(x) for x in linked.values()]) != 1:
-##		raise qshot.SchemaError('Notes can only be linked to a single entity')
+##		raise qshot.exc.SchemaError('Notes can only be linked to a single entity')
 
 ##	if linked['assets']:
 ##		linked = NOTE.linked['assets'] = linked['assets']
@@ -219,7 +222,7 @@ def create_note( subject        = '',
 				continue
 			if not hasattr(m.Note, attr):
 				# Raise if trying to set none-existing column value on note
-				raise qshot.SchemaError('Note has no attribute %s' % attr)
+				raise qshot.exc.SchemaError('Note has no attribute %s' % attr)
 			setattr(NOTE, attr, entities)
 			linked_entities.extend(entities)
 
@@ -240,7 +243,7 @@ def create_note( subject        = '',
 				# Set project on note to same project as on entities
 				if len(entities) != 1:
 					# todo 2017-04: Check if all entities have same project
-					raise qshot.SchemaError(('Can only auto-set project when Note is linked '
+					raise qshot.exc.SchemaError(('Can only auto-set project when Note is linked '
 				                             'to a single entity'))
 				NOTE.project = entities[0].project
 		del(attr, entities)
@@ -414,15 +417,9 @@ def update_note(note,
 
 	for k,v in d.items():
 		if k != 'author':
-			if not hasattr(m.Note, k):
-				raise qshot.SchemaError(k)
-			if v == qshot.NULL:
-				continue
 			if caller=='create_note' and getattr(note, k, None) not in (None,''):
 				raise Exception('value of %s already set huh bobo' % k)
-			if v != qshot.NULL:
-				##changes[k] = {'key': k 'old_value': getattr(note, k), 'new_value': v}
-				setattr(note, k, v)
+			_set_record_value(note, k, v, placeholder_hack=True)
 	if commit:
 		note.commit()
 	return note
@@ -506,7 +503,7 @@ def __DEPRECATED_modify_attachments(note, attachment, delete=False, remove_annot
 	_log.debug('')
 
 	if delete == remove_annotations:
-		raise qshot.ArgumentError('delete and revert_annotation have the same value')
+		raise qshot.exc.ArgumentError('delete and revert_annotation have the same value')
 
 	note = base.resolve('Note', note)
 
@@ -880,7 +877,7 @@ def remove_annotated_image(note, attachment, delete=False, revert_annotations=Fa
 	# This function is a bit outdated - some arguments have no effect. Fix later
 
 	if delete == revert_annotations:
-		raise qshot.ArgumentError('delete and revert_annotation have the same value')
+		raise qshot.exc.ArgumentError('delete and revert_annotation have the same value')
 
 	note = base.resolve('Note', note)
 

@@ -281,7 +281,7 @@ class ProjectPaths(_properties_mixin.ProjectPaths_Properties_mixin):
 					errors.append(attr)
 
 			if errors:
-				raise qshot.ArgumentError('Missing required data: '+', '.join(errors))
+				raise qshot.exc.ArgumentError('Missing required data: '+', '.join(errors))
 
 
 			if 'qshot-dev' in __file__:

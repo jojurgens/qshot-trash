@@ -12,7 +12,12 @@ import qshot._timing
 from .. import config as qgridconfig
 from .. config import THUMBNAIL_CONFIG, QT_IMAGE_CLASS
 from delegates_base import BaseDelegate
-from delegates_filmstrip_load import _getThumbnailPath, ThumbnailBaseClass
+
+FAST_AND_BUGGY = False
+if FAST_AND_BUGGY:
+	from delegates_filmstrip_load import _getThumbnailPath, ThumbnailBaseClass
+else:
+	from delegates_filmstrip_loadslow import _getThumbnailPath, ThumbnailBaseClass
 
 import qshot.loggers2 as loggers2
 _LOGNAME = 'qshot.qgrid2.delegates'
@@ -65,7 +70,6 @@ class FilmStripDelegate(ThumbnailBaseClass):
 		# BaseDelegate's createEditor isn't called by PySide for some reason
 		pass
 
-
 if 1:
 	def _getPixmap(self, index, path_template, thumbOrigWidth):
 		if _SHOW_TESTIMAGE:
@@ -80,30 +84,14 @@ if 1:
 			# Ugly none-threaded hacks. Gonna get rid of this. Used this with PyQt5,
 			# When this is called by a delegate, the QPixmap loading *may* be
 			# done in a separate thread
-			if not self._globalGridOptions2018['pixmap_thread']:
-				# Threaded loading is disabled, so instance QImage directly. Caching is
-				# currently disabled in Qt5, due to insane amounts of crashing when running
-				# on Python27. To implement this properly, we should use QPixmap when threaded
-				# load is disabled, as QImage is at least 10 slower than QPIxmap.
+			if ((FAST_AND_BUGGY and self.delegateConfig['instaLoadThumbnails'])
+			    or not self._globalGridOptions2018['pixmap_thread']):
 				path = _getThumbnailPath(path_template, thumbOrigWidth, self._globalGridOptions2018)
-				##if '%' in path_template:
-				##	pth = path_template % thumbOrigWidth
-				##	##tm = time.time()
-				##	img = QT_IMAGE_CLASS(pth) # set QT_IMAGE_CLASS to QPixMap
-				##	##img = QtGui.QImage(path_template % thumbOrigWidth)
-				##	##SLOWFUCK['QImage'] += time.time()-tm
-				##
-				##	##tm = time.time()
-				##	##pixmap = QtGui.QPixmap(path_template % thumbOrigWidth)
-				##	##SLOWFUCK['QPixmap'] += time.time()-tm
-				##else:
-				##	img = QT_IMAGE_CLASS(path_template) # os.path.exists(path_template)
-				img = QT_IMAGE_CLASS(path) # os.path.exists(path_template)
+				img = QT_IMAGE_CLASS(path)
 				if key not in self._loadedPixmaps:
 					self._loadedPixmaps[key] = img
-
 			else:
-
+				# Threaded thumbnail loading
 				if key in self._loadedPixmaps:
 					if qgridconfig.USE_QIMAGE:
 						# Use the QImage that already has been instanced by _PixmapThread

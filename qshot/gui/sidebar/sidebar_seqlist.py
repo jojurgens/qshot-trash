@@ -350,7 +350,7 @@ class SeqListWidget(QtGui.QListWidget):
 		self._log.nag('')
 		entities = [x.DATA for x in self.selectedItems()]
 		for i, e in enumerate(entities):
-			entities[i] = qshot.entity_hash(e, update_entity=False)
+			entities[i] = qshot._entity_hash(e, update_entity=False)
 		return entities
 
 	def selectionChanged(self, *x):
@@ -496,7 +496,7 @@ class SeqListWidget(QtGui.QListWidget):
 		value = verticalScrollBar.value()
 
 		# Usually, delta is 120 when scrolling upwards; -120 when scrolling down
-		if qshot._QT5:
+		if qshot.qt._QT5:
 			delta = event.angleDelta().y()
 		else:
 			delta = event.delta()
@@ -510,7 +510,7 @@ class SeqListWidget(QtGui.QListWidget):
 
 	def refreshSeqStatuses(self):
 		command = (r'%s %s/sql/_maintenance/set_seq_tasks.py %s' \
-		           % (qshot.PYTHON, qshot.ROOT, self.config_page['projectname']))
+		           % (qshot._PYTHON, qshot.ROOT, self.config_page['projectname']))
 		import os
 		os.system(command)
 		self.reload()

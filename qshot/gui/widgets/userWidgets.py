@@ -42,7 +42,7 @@ class _Base(object):
 				if error_level=='warn':
 					warnings.warn('Invalid email address: %s' % usr)
 				else:
-					raise qshot.ArgumentError('Invalid email address: %s' % usr)
+					raise qshot.exc.ArgumentError('Invalid email address: %s' % usr)
 		return users
 
 	def _fetchUsers(self):
@@ -174,7 +174,7 @@ class UserTagWidget(Editor2, _Base):
 				if error_level=='warn':
 					warnings.warn('Invalid email address: %s' % usr)
 				else:
-					raise qshot.ArgumentError('Invalid email address: %s' % usr)
+					raise qshot.exc.ArgumentError('Invalid email address: %s' % usr)
 		return users
 
 	def setCompleter(self, completer=None):

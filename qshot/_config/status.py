@@ -308,7 +308,7 @@ def get_statuses(entity_type, projectname, step='', caller=''):
 	#print 'get_statuses', caller
 ##	from qshot.sql.model import TABLES
 ##	if entity_type not in TABLES.keys():
-##		raise qshot.ArgumentError('entity_type')
+##		raise qshot.exc.ArgumentError('entity_type')
 
 ##	if entity_type == 'Shot':
 ##		#status_list = STATUSES._projects.get(projectname, {}).get('Shot', []) # first see if a specific list of statuses have been defined for entities of given type on given project

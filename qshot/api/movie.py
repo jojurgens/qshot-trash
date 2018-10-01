@@ -44,7 +44,7 @@ def _set_values(record, data):
 def create_or_update(entity, step='', moviefile='', is_master=False, commit=True):
 	if not moviefile:
 		raise ValueError('not step or not moviefile')
-	entity = api.resolve(entity['entity_type'], entity, precommit=qshot.NOCOMMIT)
+	entity = api.resolve(entity['entity_type'], entity, precommit=qshot._NOCOMMIT)
 	moviefile = Path(moviefile).fslash
 	movie = None
 	result = ''
@@ -349,7 +349,7 @@ def find_outdated_movies(projectname, step):
 
 
 _DECLARATIVE = True
-def _sync_movies_versions(projectname, step=qshot.NO_VALUE):
+def _sync_movies_versions(projectname, step=qshot._NO_VALUE):
 	"""Hack to set version on movie and movie_path on version"""
 	movie_step = step
 	# This doesn't really make sense on Hakkebakke, because reasons:
@@ -360,7 +360,7 @@ def _sync_movies_versions(projectname, step=qshot.NO_VALUE):
 	# on the denoise, cleanup or comp version
 	"""
 	_DECLARATIVE = True
-	def sync_movies_versions(projectname, step=qshot.NO_VALUE):
+	def sync_movies_versions(projectname, step=qshot._NO_VALUE):
 	    tm = time.time()
 	    versions = find('Version', shotname='q001.0_s001.0',
 	                        projectname=projectname, step='comp').execute()

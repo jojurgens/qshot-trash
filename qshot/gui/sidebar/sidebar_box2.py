@@ -400,7 +400,7 @@ class ListFilterBox(Box2):
 			if 'code' in swallow:
 				what = swallow.pop('code')
 			else:
-				raise qshot.ArgumentError('what')
+				raise qshot.exc.ArgumentError('what')
 
 		self.values = values
 		self.dirty = False
@@ -484,9 +484,9 @@ class ListFilterBox(Box2):
 	def loadListFilterBox(self, values):
 		self._log.debug('')
 		self.listWidget.load(values)
-		qshot.RAISE_HELL('Well, hello there')
 
 	def load(self, values):
+		qshot.RAISE_HELL('Well, hello there')
 		self.loadBox(values)
 
 	def clearSelection(self, blockSignals):

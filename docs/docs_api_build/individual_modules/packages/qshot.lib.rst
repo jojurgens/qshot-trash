@@ -18,7 +18,6 @@ qshot.lib
    ../modules/qshot.lib.image
    ../modules/qshot.lib.timedate
    ../modules/qshot.lib.video
-   ../modules/qshot.lib.qrender_util
 
 
 debug
@@ -79,17 +78,6 @@ image
     :members:
     :undoc-members:
     :show-inheritance:
-
-
-qrender_util
-------------
-
-
-.. automodule:: qshot.lib.qrender_util
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
 
 timedate
 --------

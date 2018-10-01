@@ -4,16 +4,16 @@ __all__ = ['DisplayData', 'GroupingRow'] # not Row
 import time
 import qshot
 from qshot import sdict
+import qshot.qt
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.lib.dicts import DictMixin
 from columns import _EmptyCellValues
 
 import qshot._timing as qtm
-import qshot.loggers as loggers
+import qshot.loggers2 as loggers
 _TIMING = None
 if qtm.OPTIONS[qtm.QGRID_DATA]:
 	_TIMING = qtm.MAIN_TIMING[qtm.QGRID_DATA]
-_LOGNAME = loggers.get_logname(__file__)
 
 FUCKFACTOR = True
 MEMORY_LEAK_FIX = True
@@ -175,10 +175,11 @@ class GroupingRow(DictMixin):
 class DisplayData(QtCore.QObject):
 	emitLayoutChanged = QtCore.pyqtSignal() # tells the model to emit layoutChanged
 	COLOR2 = False
+	_log = loggers.getLogger('qshot.LOADING.DisplayData')
 
 	def __init__(self, sourceData, columns, controller, requestRefreshCallback=None,
 		         gridConfig=None, **kwargs):
-		if qshot._QT5:
+		if qshot.qt._QT5:
 			super(DisplayData, self).__init__('orphan qobject')
 		else:
 			super(DisplayData, self).__init__()
@@ -225,14 +226,14 @@ class DisplayData(QtCore.QObject):
 				# Ugly nam ing, to make it easier to locate usage in code
 				row['_rowC olumnConfig18'] = self.columns
 				row['_rowC achedAttributes18'] = {}
-		self
 
 	def updateRows(self, rows, insertNew=False, updateSourceData=True):
 		"""
 		For rows that exist in grid, inject passed data into each row's source data.
 		For missing rows, add them to sourceData if `insertNew` is True, or
-		raise ``qshot.ArgumentError``. Matching is done on the id column'
+		raise ``qshot.exc.ArgumentError``. Matching is done on the id column'
 		"""
+		self._log.nag2('Update %i rows' % len(rows))
 		if isinstance(rows, dict):
 			qshot.RAISE_HELL('Expected list of dicts')
 			rows = [rows]
@@ -247,7 +248,7 @@ class DisplayData(QtCore.QObject):
 			elif insertNew:
 				newRows.append(row)
 			else:
-				raise qshot.ArgumentError('Found no matching rows to update - try passing'
+				raise qshot.exc.ArgumentError('Found no matching rows to update - try passing'
 				                          ' `insertNew=True` if you intend to do that')
 		for old, new in existingRows:
 			if MEMORY_LEAK_FIX:
@@ -260,6 +261,7 @@ class DisplayData(QtCore.QObject):
 		return newRows, existingRows
 
 	def addRows(self, sourceData):
+		self._log.debug('Add %i rows' % len(sourceData))
 		if MEMORY_LEAK_FIX:
 			for rowData in sourceData:
 				row = RowDataX(rowData, self.columns)

@@ -1,7 +1,9 @@
 import time
 
 import qshot
+import qshot.qt as qt
 import qshot.api as api
+from qshot.api.asset import AssetInfo
 import qshot.config_tasks as config_tasks
 import qshot.gui.tagEditor2 as tagEditor2
 import qshot.gui.columns.icon_columns as icon_columns
@@ -18,56 +20,24 @@ EDIT = True
 _MAYA = False#'maya' in sys.executable
 
 
-def get_types(parent, option, index, projectname=None):
-	if not projectname:
-		it = index.internalPointer()
-		it.itemRowSourceData['projectname']
-	return get_types_query(projectname)
+def getAssetInfo(what, project_id, refresh=False):
+	assinfo = api.asset.AssetInfo()
+	if what=='type':
+		return assinfo.get_types(project_id, refresh=refresh)
+	if what=='subtype':
+		return assinfo.get_subtypes(project_id=project_id, refresh=refresh)
+	if what=='technique':
+		return assinfo.get_techniques()
 
-def get_types_query(projectname): # mov this to AssetCache
-	types = api.requests.select('Asset', 'type',
-	                        'type!="" AND projectname="%s" AND retired=0' % projectname,
-	                        'type', 'type')
-	types = [x['type'].capitalize() for x in types]
-	#for x in  ['Char', 'Prop', 'Set', 'Setdress', 'Vehicle']:
-	#	if x not in types:
-	#		types.append(x)
-	return sorted(set(types))
-
-def get_subtypes(parent, option, index):
-	pid = index.internalPointer().itemRowSourceData['project_id']
-	return api.asset.AssetCache().get_subtypes(project_id=pid)
-
-def get_techniques(parent, option, index):
-	return api.asset.AssetCache().get_techniques()
-
-def invalidate_assetType_cache(view, value):
-	types = get_types(None,None,None, view.topLevelWidget().page().projectname)
-	view.topLevelWidget().page().sidebar.boxes['assetType2'].load(types)
-	cc = api.asset.AssetCache()
-	if cc._subtypes and value not in cc._subtypes:
-		api.asset.AssetCache()._subtypes = None
-
-def refresh_sidebar_after_adding_new_asset_type(page):
-	types = get_types_query(page.projectname)
-	page.sidebar.boxes['assetType2'].load(types)
-
-def invalidate_assetType_cache(view, value):
-	view.topLevelWidget().page().sidebar.boxes['assetType2'].load(
-	    get_types(None,None,None,view.topLevelWidget().page().projectname))
-	cc = api.asset.AssetCache()
-	if cc._subtypes and value not in cc._subtypes:
-		api.asset.AssetCache()._subtypes = None
-
-def invalidate_asset_subtypes_cache(value):
-	cc = api.asset.AssetCache()
-	if cc._subtypes and value not in cc._subtypes:
-		api.asset.AssetCache()._subtypes = None
-
-def invalidate_asset_techniques_cache(value):
-	cc = api.asset.AssetCache()
-	if cc._techniques and value not in cc._techniques:
-		api.asset.AssetCache()._techniques = None
+def _refreshSidebar_and_invalidateCache(what, project_id, view, value):
+	types = getAssetInfo(what, project_id, refresh=True)
+	page = view.CONTROLLER.appGrid.page()
+	if what=='type':
+		with qt.BlockAppSignals():
+			page.sidebar.boxes['assetType2'].loadListFilterBox(types)
+	elif what=='subtype':
+		with qt.BlockAppSignals():
+			page.sidebar.boxes['asset_subtype'].loadListFilterBox(types)
 
 def afterTagsChanged(view, value):
 	view.topLevelWidget().page().sidebar.boxes['tags'].load()
@@ -76,116 +46,90 @@ def afterTagsChanged(view, value):
 class ColumnConfig(qgrid_columns.ColumnConfig2):
 	_insert_tasks_after_column = 'path_root'
 
+	def _stuffChanged(self, what, view, value):
+		_refreshSidebar_and_invalidateCache(what, self.project['id'], view, value)
+
 	def getColumnsData(self):
-		projectname, gridConfig = self.projectname, self.gridConfig
+		projectname, gridConfig = self.projectname['code'], self.gridConfig
 		SM = projectname in ('hakkebakke','solan3')
 		#SHOW_SHOTCOUNT = SM and not gridConfig.get('subtabNameHack')
 		SHOW_SHOTCOUNT = (projectname in ('elias','knutsen','odd','sabeltann') or SM)
 		SEQ_SHOT_STR = 'Seq' if projectname in ('elias','knutsen') else 'Shot'
 
+		PROPTS = self.gridConfig.get('ShotAssetPropertyPanel')
+
+		statusColumn = stepstatus_columns.StatusColumn(gridConfig=gridConfig)
 		columns = [
 			('hack',          '.',         'str',      False, {'width':15, 'hidden':True, 'private':True}),
 			('thumbnail',     '',          'thumbnail',False, {}),
 			('id',            '',          'id',       False, {'hidden': True}),
 			('projectname',   'Project',   'str',      False, {'wordwrap': True, 'hidden': projectname != 'All'}),
-
-			#('code',          'Name',       'str',      True,  {'cellClass': AssetCell,
-		    #                                                    'html':False,
-		    #                                                    'wordwrap': True}),
 		    entity_columns.AssetCodeColumn(),
 			('shortname',     'Short Name', 'str',      True,  {'hidden':not SM}),
-		    #                                                    'cellDelegateClass': EntityCodeDelegate}),
-		    stepstatus_columns.StatusColumn(gridConfig=gridConfig),
-
-		    ##('type', 'Type', 'str',  True, {
-		    ##    #'cellClass': AssetCell,
-		    ##    'cellDelegateClass': qgrid_delegates.CompleterDelegate,
-		    ##    'html': True,
-		    ##    'wordwrap': True,
-		    ##    'cellDelegateArgs': {
-		    ##        'listGetter': get_types,
-		    ##        'allow_custom': True,
-		    ##        'whatsThisThing': 'Asset Type',
-		    ##        'after_delegate_setvalue': invalidate_assetType_cache,
-		    ##        'listWidth': 80
-		    ##    }
-		    ##}),
-		    ##('subtype', 'SubType', 'str',  True, {
-		    ###'cellClass': AssetCell,
-		    ##'cellDelegateClass': qgrid_delegates.CompleterDelegate,
-		    ##'html': True,
-		    ##'wordwrap': True,
-		    ##'hidden': projectname not in api.asset.AssetCache().get_projects_with_subtypes(),
-		    ##'cellDelegateArgs': {
-		    ##    'listGetter': get_subtypes,
-		    ##    'allow_custom': True,
-		    ##    'whatsThisThing': 'Asset SubType',
-		    ##    'after_delegate_setvalue': invalidate_assetType_cache,
-		    ##    'listWidth': 150
-		    ##}
-		    ##}),
+		    statusColumn,
 
 		    {'code': 'type',
 		     'editable': True,
 		     'cellDelegateClass': qgrid_delegates.CompleterDelegate,
 		     'html': True, 'wordwrap': True,
 		     'cellDelegateArgs': {
-		         'listGetter': get_types,
-		         'allow_custom': True,
-		         'whatsThisThing': 'Asset Type',
-		         'after_delegate_setvalue': invalidate_assetType_cache,
-		         'listWidth': 80}
+		        'listGetter': lambda *x: getAssetInfo('type', self.project['id']),
+		        'allow_custom': True,
+		        'whatsThisThing': 'Asset Type',
+		        'after_delegate_setvalue': lambda *x: self._stuffChanged('type', *x),
+		        'listWidth': 80
+		     }
 		    },{'code': 'subtype',
 		       'nicename': 'SubType', 'editable': True,
 		       'cellDelegateClass': qgrid_delegates.CompleterDelegate,
 		       'html': True, 'wordwrap': True,
-		       'hidden': projectname not in api.asset.AssetCache().get_projects_with_subtypes(),
+		       'hidden': projectname not in AssetInfo().get_projects_with_subtypes() or PROPTS,
 		       'cellDelegateArgs': {
-		           'listGetter': get_subtypes,
+		           'listGetter': lambda *x: getAssetInfo('subtype', self.project['id']),
 		           'allow_custom': True,
 		           'whatsThisThing': 'Asset SubType',
-		           'after_delegate_setvalue': invalidate_assetType_cache,
-		           'listWidth': 150}
+		           'after_delegate_setvalue': lambda *x: self._stuffChanged('subtype', *x),
+		           'listWidth': 150
+		       }
 		    },
 			('description',   '',           'str',      True,  {'hidden': not SM}),
 			('animatable',    '',           'str',      True,  {'hidden': not SM, 'private': not SM}),
 
 		    tagEditor2.TagColumn(),
 
-		    ('shotcount_text', SEQ_SHOT_STR+' Count/Length', 'str',    False, {'align':'right', 'private': not SHOW_SHOTCOUNT, 'dataSetter': self.dataSetter_shotCount}),
+		    ('shotcount_text', SEQ_SHOT_STR+' Count/Length', 'str',    False, {'hidden': PROPTS, 'align':'right', 'private': not SHOW_SHOTCOUNT, 'dataSetter': self.dataSetter_shotCount}),
 			('screen_time',    SEQ_SHOT_STR+' Length',       'float',  True,  {'hidden': True,  'private': not SHOW_SHOTCOUNT, 'dataSetter': self.dataSetter_screenTime}),
 			('shotcount',      SEQ_SHOT_STR+' Count',        'int',    True,  {'hidden': True,  'private': not SHOW_SHOTCOUNT}),
 
 		    {'code': 'technique', 'editable': True, 'hidden': True,
 		     'cellDelegateClass': qgrid_delegates.CompleterDelegate,
 		     'cellDelegateArgs': {
-		         'listGetter': get_techniques,
+		         #'listGetter': get_techniques,
+		         'listGetter': lambda *x: getAssetInfo('technique', self.project['id']),
 		         'allow_custom': True,
 		         'whatsThisThing': 'Asset Technique',
-		         'after_delegate_setvalue': invalidate_asset_techniques_cache,
+		         'after_delegate_setvalue': lambda *x: self._stuffChanged('technique', *x),
 		         'listWidth': 300
 		        },
 		    }]
+
+		if PROPTS:
+			index = columns.index(statusColumn)
+			columns.insert(index, ('SHOT_NAMES',   'Shots',     'str',  False, {}))
+			columns.insert(index+1, (qshot.C.CLOTH_PROPT_HACK,
+			                         'Cloth Sim', 'bool', True,  {}))
 
 		columns.extend([
 		    path_columns.AssetPathColumn(code = 'path_ref',
 		                                 nicename = 'Master File',
 		                                 html = True,
-		                                 cellContextMenu = path_columns.AssetPathMenu),
+		                                 cellContextMenu = path_columns.AssetPathMenu,
+		                                 hidden = PROPTS),
 		    path_columns.AssetPathColumn(code = 'path_root',
 		                                 nicename = 'Root Folder',
 		                                 html = True,
-		                                 cellContextMenu = path_columns.AssetPathMenu),
-			#('path_root',     'Root Folder', 'str',        True,  {'wordwrap': True,
-		    #                                                       'html':True,
-		    #                                                       'cellContextMenu': path_columns.AssetPathMenu,
-		    #                                                       'dataSetter': path_columns.AssetPathCell}),
-            #
-##			('path_ref',      'Master File', 'str',        True,  {'wordwrap': True,
-##		                                                           'html':True,
-##		                                                           'isFileName': True,
-##		                                                           #'cellContextMenu': AssetPathMenu,
-##		                                                           'cellClass': path_columns.AssetPathCell}),
+		                                 cellContextMenu = path_columns.AssetPathMenu,
+		                                 hidden = PROPTS),
 
 			('_path_meta',      'Path Metadata', 'str',    True,  {'wordwrap': True,
 		                                                           'html':True,
@@ -217,14 +161,15 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			                        'tag_str': 72,
 			                        'url': 72,
 			                        'technique': 50,
-			                        'thumbnail': 49,
+			                        'thumbnail': 25 if self.gridConfig.get('ShotAssetPropertyPanel') else 50,
 			                        'type': 50},
 			'columns_hide': {},
 			'tooltips': self._tooltips()}
 		return settings
 
 	def insert_task_columns(self, insert_after): # move to super- same as shotcols
-		steps = config_tasks.get_steps('Asset', self.projectname)
+		projectname = self.project['code']
+		steps = config_tasks.get_steps('Asset', projectname)
 		for i, conf in enumerate(self._columns_config):
 			if isinstance(conf, (list, tuple)):
 				if conf[0] == insert_after:
@@ -239,13 +184,13 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			width = 25 if step in ('xsheet','convert','editorial') else 66
 
 			task_column = task_summary.TaskSummaryColumn(step, width = 30)
-			#if self.projectname=='knutsen' and step not in ('layout','block','anim', 'light'):
+			#if projectname=='knutsen' and step not in ('layout','block','anim', 'light'):
 			#	task_column.hidden = True
-			if self.projectname=='solan2' and step not in ('shoot','editorial','comp','cleanup'):
+			if projectname=='solan2' and step not in ('shoot','editorial','comp','cleanup'):
 				task_column.hidden = True
-			#if self.projectname in ('solan2_animatic35', ':# and step not in ('anim', 'light'):
+			#if projectname in ('solan2_animatic35', ':# and step not in ('anim', 'light'):
 			#	task_column.hidden = True
-			if self.projectname=='elias' and step.code=='fur':
+			if projectname=='elias' and step.code=='fur':
 				task_column.hidden = True
 			self._columns_config.insert(i, task_column)
 

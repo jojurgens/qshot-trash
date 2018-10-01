@@ -10,24 +10,16 @@ qshot.sql
 .. toctree::
    :maxdepth: 1
 
-   ../modules/qshot.sql.api
    ../modules/qshot.sql.base
-   ../modules/qshot.sql.create
    ../modules/qshot.sql.events
+   ../modules/qshot.sql.events_record
    ../modules/qshot.sql.helpers
-   ../modules/qshot.sql.save
    ../modules/qshot.sql.schema
    ../modules/qshot.sql.session
+   ../modules/qshot.sql.util.create_db
+   ../modules/qshot.sql.util.introspect
+   ../modules/qshot.sql.util.sqlalchemy_schemadisplay
 
-
-api
----
-
-
-.. automodule:: qshot.sql.api
-    :members:
-    :undoc-members:
-    :show-inheritance:
 
 
 base
@@ -35,16 +27,6 @@ base
 
 
 .. automodule:: qshot.sql.base
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-
-create
-------
-
-
-.. automodule:: qshot.sql.create
     :members:
     :undoc-members:
     :show-inheritance:
@@ -60,6 +42,16 @@ events
     :show-inheritance:
 
 
+events_record
+-------------
+
+
+.. automodule:: qshot.sql.events_record
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+
 helpers
 -------
 
@@ -69,15 +61,6 @@ helpers
     :undoc-members:
     :show-inheritance:
 
-
-save
-----
-
-
-.. automodule:: qshot.sql.save
-    :members:
-    :undoc-members:
-    :show-inheritance:
 
 
 schema
@@ -99,3 +82,24 @@ session
     :undoc-members:
     :show-inheritance:
 
+
+
+
+create_db
+---------
+
+
+.. automodule:: qshot.sql.util.create_db
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+
+introspect
+----------
+
+
+.. automodule:: qshot.sql.util.introspect
+    :members:
+    :undoc-members:
+    :show-inheritance:

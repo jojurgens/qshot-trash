@@ -6,6 +6,7 @@ import warnings
 import qshot
 import qshot.config as qsconfig
 import qshot.configg.gui as guiConfig
+import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.color import Color2
 import qshot.icons2 as qicons2
@@ -199,7 +200,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 		rect = option.rect
 
 
-		if qshot._QT5:
+		if qshot.qt._QT5:
 			QLine_F = QtCore.QLineF
 		else:
 			QLine_F = QtCore.QLine
@@ -325,12 +326,13 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 		##cursor.setPosition(0)
 		##cursor.setPosition(len(value), QtGui.QTextCursor.KeepAnchor)
 
-	def setModelData(self, editor, model, index, value=qshot.NULL):
+	_NULL = qshot.NULL
+	def setModelData(self, editor, model, index, value=_NULL):
 		self.__debug('')
 		if not self.editable:
 			return
 
-		if value is qshot.NULL:
+		if value is self._NULL:
 			value = self.eeditor.getValue()
 
 		if not value and self.columnSingle.code == 'code':
@@ -351,7 +353,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 
 	def getCellDataX(self, index):
 		item = index.internalPointer()
-		if item.isGroupingRow:
+		if not item or item.isGroupingRow:
 			return item, None, None, None
 		else:
 			itemX, colConfigX, rowDataX, cellDataX \

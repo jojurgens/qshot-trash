@@ -87,7 +87,7 @@ _OPTIONS = {'audio_offset': 0,
 ##	#from qshot.api.entitylist import VersionList
 ##	tm = time.time()
 ##	if seqnames and shotnames:
-##		raise qshot.ArgumentError('seqnames and shotnames cant be used simultaneously')
+##		raise qshot.exc.ArgumentError('seqnames and shotnames cant be used simultaneously')
 ##
 ##	filters = [['projectname','is',projectname],
 ##	           ['step', 'is', step],
@@ -141,7 +141,7 @@ def get_shots(projectname, steps, seqnames=None, shotnames=None):
 	import qshot.reader_new as read
 	tm = time.time()
 	if seqnames and shotnames:
-		raise qshot.ArgumentError('seqnames and shotnames cant be used simultaneously')
+		raise qshot.exc.ArgumentError('seqnames and shotnames cant be used simultaneously')
 	if isinstance(steps, basestring):
 		steps = [steps]
 
@@ -232,7 +232,6 @@ ex.export_quicktime('{etyp}', {ent_ids},
 		                                 NEW, SAME, UPDATE, ACTIVITY,
 		                                 kwargs['playback_settings'],
 		                                 prpaths)
-
 
 	# do submit to qube
 	did_what = []
@@ -340,7 +339,8 @@ def _get_rvio_command_AND_check_date(entity, output_dir,
 	if version.projectname in MAX_SIZES and version.step in MAX_SIZES[version.projectname]:
 		max_width = MAX_SIZES[version.projectname][version.step][0]
 		max_height = MAX_SIZES[version.projectname][version.step][1]
-	cmd = session.get_command(outpath, max_width=max_width, max_height=max_height, outfps=fps)
+	cmd = session.get_command(outpath, max_width=max_width, max_height=max_height,
+	                          outfps=fps, env_vars=True)
 
 	entry = {'version_code': version['code'],
 	         'version_id': version['id'],
@@ -528,6 +528,8 @@ ex.main(project = '{project}',
 # "{'project': u'kutoppen', 'overwrite_unchanged': True, 'steps': ['comp'], 'output_dir': '', 'shots': [u'q039.0_s005.0', u'q039.0_s003.0'], 'seqs': None, 'update_changed': True, 'create_new': True}"
 
 if __name__=='__main__':
+	if qshot.DEV:
+		qshot.wing()
 	print '-'*80
 	print sys.argv[0]
 	print '-'*80

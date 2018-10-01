@@ -146,14 +146,14 @@ class ColumnConfig(object):
 		    'code':     code,
 		    'name':     code,
 		    'grouping': code not in self.args['no_grouping'],
-		    'nicename': name or self.get_nicename(code),
+		    'nicename': self.get_nicename(name, code),
 		    'datatype': datatype,
 		    'editable': editable,
 		    'width':    defaultWidths.get(code, 50)
 		}
 		if code in self.args.get('hideColumns2016', []):
 			if 'hidden' in kwargs:
-				raise qshot.ArgumentError('hidden specified in both self.args and column config')
+				raise qshot.exc.ArgumentError('hidden specified in both self.args and column config')
 			col['hidden'] = True
 
 		col.update(kwargs)
@@ -180,8 +180,20 @@ class ColumnConfig(object):
 			entry['hidden'] = True
 			entry['private'] = True
 
-	def get_nicename(self, name): # not touched
-		return ' '.join([x.capitalize() for x in name.split('_')])
+	def get_nicename(self, name, code=''): # not touched
+		#return ' '.join([x.capitalize() for x in name.split('_')])
+		if not name:
+			name = code
+			name = ' '.join([x.capitalize() for x in name.split('_')])
+
+		if (name!='.' and hasattr(self, 'gridConfig')
+		    and self.gridConfig and self.gridConfig.get('doubleTallHeader')):
+			if ' ' in name:
+				tokens = name.split(' ')
+				name = tokens[0] + '\n' + ' '.join(tokens[1:])
+			#else:
+			#	name = '\n'+name
+		return name
 
 	def set_colors(self):
 		pass
@@ -197,8 +209,11 @@ class ColumnConfig2(ColumnConfig):
 	# This seems like a decent start for another refactor:
 	# c:\qvisten_pipeline\qshot-dev\qshot\apps\published\projectfile\projectfile_columns.py
 
-	def __init__(self, projectname='', gridConfig=None, **swallow):
-		self.projectname = projectname
+	def __init__(self, projectname=None, gridConfig=None, **swallow):
+		if isinstance(projectname, basestring):
+			qshot.RAISE_HELL('not projectname')
+		self.project = self.projectname = projectname # hack
+		self.PROJECTNAME_SERIOUSLY = self.project['code']
 		self.gridConfig = gridConfig
 
 ##		if hasattr(self, '__settings'):
@@ -234,13 +249,13 @@ class ColumnConfig2(ColumnConfig):
 	"""
 		def __init__(self,
 	             code=None,
-	             nicename=qshot.NO_VALUE,
-	             datatype=qshot.NO_VALUE,
-	             editable=qshot.NO_VALUE,
+	             nicename=qshot._NO_VALUE,
+	             datatype=qshot._NO_VALUE,
+	             editable=qshot._NO_VALUE,
 	             gridConfig=None,
 	             **kwargs):
 		args = dict((k,v) for k,v in locals().items() \
-		            if v not in (None,-1,'',qshot.NO_VALUE) \
+		            if v not in (None,-1,'',qshot._NO_VALUE) \
 		            and k in ('code', 'nicename', 'datatype',
 		                      'editable', 'gridConfig'))
 		#kwargs.update(args)
@@ -260,22 +275,22 @@ class ColumnConfig2(ColumnConfig):
 
 		# Some defaults may override passed values when we just do dict update,
 		# so make sure they're set correctly
-		if code not in (None,-1,'',qshot.NO_VALUE):
+		if code not in (None,-1,'',qshot._NO_VALUE):
 			self.code = code
 		self.name = self.code # goddamn stupidity
 
-		if nicename not in (None,-1,'',qshot.NO_VALUE):
+		if nicename not in (None,-1,'',qshot._NO_VALUE):
 			self.nicename = nicename
 		elif not self.nicename:
 			self.nicename = self._get_nicename(self.code)
 
-		if datatype not in (None,-1,'',qshot.NO_VALUE):
+		if datatype not in (None,-1,'',qshot._NO_VALUE):
 			self.datatype = datatype
-		if editable not in (None,-1,'',qshot.NO_VALUE):
+		if editable not in (None,-1,'',qshot._NO_VALUE):
 			self.editable = editable
 		if not hasattr(self, 'code'):
 			if not self.name:
-				raise qshot.ArgumentError('code/name missing in column definition')
+				raise qshot.exc.ArgumentError('code/name missing in column definition')
 			self.code = self.name
 
 		self._CODE = code
@@ -459,6 +474,7 @@ class ColumnList(DictMixin):
 
 	def __init__(self, columns=None, data=None, columnOrder=None, gridConfig=None):
 		self._log.debug('')
+
 		self._initialColumnConfig = columns[:]
 
 		if columns[0].get('code') != ' ':
@@ -715,7 +731,7 @@ class ColumnList(DictMixin):
 		if errors=='ignore':
 			return None
 		else:
-			raise qshot.ArgumentError("No column named %s found" % colName)
+			raise qshot.exc.ArgumentError("No column named %s found" % colName)
 
 	def _addDebugTooltip(self, c):
 		def _tr(label, value):

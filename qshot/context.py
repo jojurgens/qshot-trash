@@ -1,7 +1,9 @@
 import os
 import time
 import qshot
-from qshot import Path, ArgumentError, sdict
+from qshot import Path, sdict
+from  qshot.core.exceptions import ArgumentError
+import qshot.projectpaths.assetpath2 as ap2
 
 #def resolve_first_argument(entity):
 
@@ -43,7 +45,7 @@ class Context(object):
 		for key, item in {'entity': self.entity, 'project': self.project,
 		                  'task': self.task, 'version': self.version}.items():
 			if item:
-				qshot.entity_hash(item)
+				qshot._entity_hash(item)
 			if isinstance(item, dict):
 				setattr(self, key, sdict(**item))
 
@@ -61,6 +63,7 @@ class Context(object):
 		self.path = path or ''
 		self.filepath = self.path
 		self._projectpaths = None
+		self.paths2 = AssetContextPaths(self.entity)
 
 		if step:
 			if self.task and self.task['step'] != step:
@@ -261,6 +264,39 @@ class Context(object):
 			raise NotImplementedError(self.entity_type)
 		return paths
 
+	#@property
+	#def paths2(self):
+	#	#if not self._contextpath2018:
+	#	#	self._contextpath2018 = AssetContextPaths(self.entity)
+	#	#isinstance(self._contextpath2018, AssetContextPaths) # ide helper
+	#	#return self._contextpath2018
+	#	return AssetContextPaths(self.entity)
+
+
+class AssetContextPaths(object):
+	def __init__(self, entity):
+		self.entity = entity
+
+	def assetdir(self):
+		return ap2.ap2_assetdir_from_entity(self.entity)
+
+	def stepdir(self, step):
+		return ap2.ap2_assetdir_from_entity(self.entity, step)
+
+	def default_folders(self, step):
+		stepdir = self.stepdir(step)
+		return ap2.ap2_default_folders(stepdir, step, self.entity.code, safe=True)
+
+	def default_files(self, step):
+		stepdir = self.stepdir(step)
+		return ap2.ap2_default_files2(self.entity, step)
+
+	def main_pubfile(self, step):
+		return self.default_files(step)['publish'][0]
+
+	def main_workfile(self, step):
+		return self.default_files(step)['dev'][0]
+
 
 def _handle_error(message, error_level='strict'):
 	if error_level=='interactive':
@@ -287,7 +323,7 @@ def _extract_from_path(path, errors='strict', entity=True, step=True, tasks=Fals
 	asset = resolve.asset(path)
 	project = resolve.project(path)
 
-	entity = find_one('Asset', projectname=project, code=asset)
+	entity = find_one('Asset', projectname=project, code=asset, map_entity=True)
 	#if not entity:
 	#	raise ArithmeticError('Could not resolve entity from path %s' % path)
 
@@ -297,7 +333,7 @@ def _extract_from_path(path, errors='strict', entity=True, step=True, tasks=Fals
 		step2 = ''
 
 	if step2 and tasks:
-		tasks2  = find('Task', asset_id=entity['id'], step=step2)
+		tasks2  = find('Task', asset_id=entity['id'], step=step2, map_entity=True)
 	else:
 		tasks2 = None
 
@@ -374,9 +410,9 @@ def resolve_entity(first, second):
 		project = second
 
 	if not entity:
-		raise qshot.ArgumentError('Could not resolve entity')
+		raise qshot.exc.ArgumentError('Could not resolve entity')
 	if not project:
-		raise qshot.ArgumentError('Could not resolve project')
+		raise qshot.exc.ArgumentError('Could not resolve project')
 
 	return entity, project
 

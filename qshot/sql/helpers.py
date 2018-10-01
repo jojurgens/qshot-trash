@@ -38,9 +38,9 @@ def execute(query_str,
 			raise TypeError('inject must be a list of lists')
 
 	if precommit and (scoped_session or session):
-		raise qshot.ArgumentError('Cannot use precommit with pre-existing or scoped session')
+		raise qshot.exc.ArgumentError('Cannot use precommit with pre-existing or scoped session')
 	if scoped_session and session:
-		raise qshot.ArgumentError('Cannot use pre-existing session and scoped session simultaneously')
+		raise qshot.exc.ArgumentError('Cannot use pre-existing session and scoped session simultaneously')
 	# -------------------------------------------------------------------------
 
 	tm = time.time()

@@ -25,6 +25,7 @@ Changes:
   #
 '''
 import os
+import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.QtCore import Qt, pyqtSignal, QRect, QEvent, QMimeData
 from qshot.qt.QtGui import QApplication, QVBoxLayout, QWidget, QScrollArea, QCursor
@@ -427,7 +428,7 @@ class AccordionItem(QGroupBox):
 
 	def setShowClearButton(self, state, repaint=False):
 		if state not in (0,1,True,False):
-			raise qshot.ArgumentError('state')
+			raise qshot.exc.ArgumentError('state')
 		self._showClearButton = state
 		if repaint:
 			self.repaint()

@@ -8,7 +8,7 @@
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>qshot.projectpaths &mdash; Qshot 3.0-beta31c documentation</title>
+  <title>qshot.projectpaths &mdash; Qshot 3.0-beta40 documentation</title>
   
 
   
@@ -35,7 +35,10 @@
         <link rel="index" title="Index"
               href="../../genindex.html"/>
         <link rel="search" title="Search" href="../../search.html"/>
-    <link rel="top" title="Qshot 3.0-beta31c documentation" href="../../index.html"/> 
+    <link rel="top" title="Qshot 3.0-beta40 documentation" href="../../index.html"/>
+        <link rel="up" title="Qshot Modules" href="../../toc_modules.html"/>
+        <link rel="next" title="qshot.projectpaths.commands" href="qshot.projectpaths.commands.html"/>
+        <link rel="prev" title="qshot.lib" href="qshot.lib.html"/> 
 
   
   <script src="../../_static/js/modernizr.min.js"></script>
@@ -64,7 +67,7 @@
             
             
               <div class="version">
-                3.0-beta31c
+                3.0-beta40
               </div>
             
           
@@ -89,15 +92,42 @@
             
             
               <ul>
-<li class="toctree-l1"><a class="reference internal" href="../../toc_sql.html">Database &amp; Api</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../toc_sql.html">SQL &amp; Database</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../toc_api.html">Api</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../toc_tutorials.html">Tutorials</a></li>
 </ul>
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="../../toc_api.html">Api</a></li>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../../toc_modules.html">Qshot Modules</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../packages/api-main.html">Api Main</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../packages/api-entities.html">API Entity Types</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../packages/api-util.html">qshot.api.util</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../packages/_commands.html">Commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.core.html">qshot.core</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.edl.html">qshot.lib.edl</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.qpath.html">qshot.lib.qpath</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.html">qshot.lib</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">qshot.projectpaths</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.projectpaths.assetpath">assetpath</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.projectpaths.assetpath2">assetpath2</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.projectpaths.projectpaths">projectpaths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.projectpaths.resolve_path">resolve_path</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.projectpaths.resolve_path2">resolve_path2</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.projectpaths.resolve_path3">resolve_path3</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.projectpaths.seqpath">seqpath</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.projectpaths.util">util</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.projectpaths.version_path">version_path</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.projectpaths.commands.create_files">create_files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.projectpaths.commands.fix_paths">fix_paths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#maya-filecommands">maya_filecommands</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.projectpaths.commands.nuke_filecommands">nuke_filecommands</a></li>
 </ul>
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="../../toc_modules.html">Qshot Modules</a></li>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.projectpaths.commands.html">qshot.projectpaths.commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.sql.html">qshot.sql</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html">qshot.programs.maya</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.dragon.html">qshot.programs.dragon</a></li>
+</ul>
+</li>
 </ul>
 
             
@@ -141,6 +171,8 @@
   <ul class="wy-breadcrumbs">
     
       <li><a href="../../index.html">Docs</a> &raquo;</li>
+        
+          <li><a href="../../toc_modules.html">Qshot Modules</a> &raquo;</li>
         
       <li>qshot.projectpaths</li>
     
@@ -402,6 +434,11 @@
 <dd></dd></dl>
 
 <dl class="attribute">
+<dt id="qshot.projectpaths.assetpath.AssetPath.setdress">
+<code class="descname">setdress</code><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetPath.setdress" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
 <dt id="qshot.projectpaths.assetpath.AssetPath.shading">
 <code class="descname">shading</code><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetPath.shading" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
@@ -409,11 +446,6 @@
 <dl class="attribute">
 <dt id="qshot.projectpaths.assetpath.AssetPath.shapes">
 <code class="descname">shapes</code><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetPath.shapes" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.projectpaths.assetpath.AssetPath.sim">
-<code class="descname">sim</code><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetPath.sim" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -640,7 +672,7 @@
 <dl class="class">
 <dt id="qshot.projectpaths.assetpath.MayaScene">
 <em class="property">class </em><code class="descclassname">qshot.projectpaths.assetpath.</code><code class="descname">MayaScene</code><span class="sig-paren">(</span><em>*args</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.projectpaths.assetpath.MayaScene" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <a class="reference internal" href="qshot.programs.maya.html#qshot.programs.maya.scene.scene.MayaScene" title="qshot.programs.maya.scene.scene.MayaScene"><code class="xref py py-class docutils literal notranslate"><span class="pre">qshot.programs.maya.scene.scene.MayaScene</span></code></a></p>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">qshot.programs.maya.scene.scene.MayaScene</span></code></p>
 <dl class="method">
 <dt id="qshot.projectpaths.assetpath.MayaScene.create">
 <code class="descname">create</code><span class="sig-paren">(</span><em>errors='warn'</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.projectpaths.assetpath.MayaScene.create" title="Permalink to this definition">¶</a></dt>
@@ -679,21 +711,49 @@
 <dd></dd></dl>
 
 </div>
-<div class="section" id="module-qshot.projectpaths.fix_paths">
-<span id="fix-paths"></span><h2>fix_paths<a class="headerlink" href="#module-qshot.projectpaths.fix_paths" title="Permalink to this headline">¶</a></h2>
+<div class="section" id="module-qshot.projectpaths.assetpath2">
+<span id="assetpath2"></span><h2>assetpath2<a class="headerlink" href="#module-qshot.projectpaths.assetpath2" title="Permalink to this headline">¶</a></h2>
+<p>Much simplified version of <code class="docutils literal notranslate"><span class="pre">assetpath</span></code>, which just has way too much magic</p>
 <dl class="function">
-<dt id="qshot.projectpaths.fix_paths.fix_path">
-<code class="descclassname">qshot.projectpaths.fix_paths.</code><code class="descname">fix_path</code><span class="sig-paren">(</span><em>entity_type</em>, <em>operation</em>, <em>column</em>, <em>entities</em>, <em>text</em>, <em>text2=''</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.projectpaths.fix_paths.fix_path" title="Permalink to this definition">¶</a></dt>
+<dt id="qshot.projectpaths.assetpath2.ap2_assetdir_from_entity">
+<code class="descclassname">qshot.projectpaths.assetpath2.</code><code class="descname">ap2_assetdir_from_entity</code><span class="sig-paren">(</span><em>asset</em>, <em>step=''</em>, <em>default_devfile=False</em>, <em>default_pubfile=False</em>, <em>db=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.projectpaths.assetpath2.ap2_assetdir_from_entity" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
-<dt id="qshot.projectpaths.fix_paths.join_projectdir">
-<code class="descclassname">qshot.projectpaths.fix_paths.</code><code class="descname">join_projectdir</code><span class="sig-paren">(</span><em>projectdir</em>, <em>path</em>, <em>return_exists=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.projectpaths.fix_paths.join_projectdir" title="Permalink to this definition">¶</a></dt>
+<dt id="qshot.projectpaths.assetpath2.ap2_default_files">
+<code class="descclassname">qshot.projectpaths.assetpath2.</code><code class="descname">ap2_default_files</code><span class="sig-paren">(</span><em>parent_dir</em>, <em>step</em>, <em>assetname</em>, <em>safe=True</em>, <em>default_create=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.projectpaths.assetpath2.ap2_default_files" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
-<dt id="qshot.projectpaths.fix_paths.set_project_root">
-<code class="descclassname">qshot.projectpaths.fix_paths.</code><code class="descname">set_project_root</code><span class="sig-paren">(</span><em>projectname</em>, <em>new_root</em>, <em>old_root=''</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.projectpaths.fix_paths.set_project_root" title="Permalink to this definition">¶</a></dt>
+<dt id="qshot.projectpaths.assetpath2.ap2_default_files2">
+<code class="descclassname">qshot.projectpaths.assetpath2.</code><code class="descname">ap2_default_files2</code><span class="sig-paren">(</span><em>asset</em>, <em>step</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.projectpaths.assetpath2.ap2_default_files2" title="Permalink to this definition">¶</a></dt>
+<dd><p>Yet another attempt - trying to figure out what’s the best interface for
+this. Takes the entity as it’s argument - not the parent dir.</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.projectpaths.assetpath2.ap2_default_folders">
+<code class="descclassname">qshot.projectpaths.assetpath2.</code><code class="descname">ap2_default_folders</code><span class="sig-paren">(</span><em>parent_dir</em>, <em>step</em>, <em>assetname</em>, <em>safe=True</em>, <em>default_create=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.projectpaths.assetpath2.ap2_default_folders" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.projectpaths.assetpath2.assetpath_from_entity">
+<code class="descclassname">qshot.projectpaths.assetpath2.</code><code class="descname">assetpath_from_entity</code><span class="sig-paren">(</span><em>asset</em>, <em>step=''</em>, <em>default_devfile=False</em>, <em>default_pubfile=False</em>, <em>db=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.projectpaths.assetpath2.assetpath_from_entity" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.projectpaths.assetpath2.expand">
+<code class="descclassname">qshot.projectpaths.assetpath2.</code><code class="descname">expand</code><span class="sig-paren">(</span><em>projectdir</em>, <em>path</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.projectpaths.assetpath2.expand" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.projectpaths.assetpath2.normpath">
+<code class="descclassname">qshot.projectpaths.assetpath2.</code><code class="descname">normpath</code><span class="sig-paren">(</span><em>*tokens</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.projectpaths.assetpath2.normpath" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.projectpaths.assetpath2.relative_path">
+<code class="descclassname">qshot.projectpaths.assetpath2.</code><code class="descname">relative_path</code><span class="sig-paren">(</span><em>projectdir</em>, <em>path</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.projectpaths.assetpath2.relative_path" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </div>
@@ -838,91 +898,6 @@ otherwise the project template.</li>
 <dd></dd></dl>
 
 </div>
-<div class="section" id="module-qshot.projectpaths.projectpaths_template">
-<span id="projectpaths-template"></span><h2>projectpaths_template<a class="headerlink" href="#module-qshot.projectpaths.projectpaths_template" title="Permalink to this headline">¶</a></h2>
-<dl class="class">
-<dt id="qshot.projectpaths.projectpaths_template.Entry">
-<em class="property">class </em><code class="descclassname">qshot.projectpaths.projectpaths_template.</code><code class="descname">Entry</code><span class="sig-paren">(</span><em>value</em>, <em>type=''</em>, <em>doc=''</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.projectpaths.projectpaths_template.Entry" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">unicode</span></code></p>
-<dl class="method">
-<dt id="qshot.projectpaths.projectpaths_template.Entry.set_requires">
-<code class="descname">set_requires</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.projectpaths.projectpaths_template.Entry.set_requires" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-</dd></dl>
-
-<dl class="class">
-<dt id="qshot.projectpaths.projectpaths_template.Template">
-<em class="property">class </em><code class="descclassname">qshot.projectpaths.projectpaths_template.</code><code class="descname">Template</code><span class="sig-paren">(</span><em>template=None</em>, <em>**overrides</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.projectpaths.projectpaths_template.Template" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
-<dl class="method">
-<dt id="qshot.projectpaths.projectpaths_template.Template.fix_slash">
-<code class="descname">fix_slash</code><span class="sig-paren">(</span><em>values</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.projectpaths.projectpaths_template.Template.fix_slash" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qshot.projectpaths.projectpaths_template.Template.get_type">
-<code class="descname">get_type</code><span class="sig-paren">(</span><em>type</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.projectpaths.projectpaths_template.Template.get_type" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.projectpaths.projectpaths_template.Template.types">
-<code class="descname">types</code><em class="property"> = ('project', 'sequence', 'shot', 'take', 'render', 'editorial', 'asset', 'publish')</em><a class="headerlink" href="#qshot.projectpaths.projectpaths_template.Template.types" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-</dd></dl>
-
-<dl class="function">
-<dt id="qshot.projectpaths.projectpaths_template.get_root">
-<code class="descclassname">qshot.projectpaths.projectpaths_template.</code><code class="descname">get_root</code><span class="sig-paren">(</span><em>unc=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.projectpaths.projectpaths_template.get_root" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-</div>
-<div class="section" id="projectpaths-template-kutoppen">
-<h2>projectpaths_template_kutoppen<a class="headerlink" href="#projectpaths-template-kutoppen" title="Permalink to this headline">¶</a></h2>
-</div>
-<div class="section" id="module-qshot.projectpaths.projectpaths_template_old">
-<span id="projectpaths-template-old"></span><h2>projectpaths_template_old<a class="headerlink" href="#module-qshot.projectpaths.projectpaths_template_old" title="Permalink to this headline">¶</a></h2>
-<p>Used on Knutsen, Elias and a few other movies. This is the older system
-without the Output folder; woth the rtenders inside the footage folder</p>
-<dl class="class">
-<dt id="qshot.projectpaths.projectpaths_template_old.Entry">
-<em class="property">class </em><code class="descclassname">qshot.projectpaths.projectpaths_template_old.</code><code class="descname">Entry</code><span class="sig-paren">(</span><em>value</em>, <em>type=''</em>, <em>doc=''</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.projectpaths.projectpaths_template_old.Entry" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">unicode</span></code></p>
-<dl class="method">
-<dt id="qshot.projectpaths.projectpaths_template_old.Entry.set_requires">
-<code class="descname">set_requires</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.projectpaths.projectpaths_template_old.Entry.set_requires" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-</dd></dl>
-
-<dl class="class">
-<dt id="qshot.projectpaths.projectpaths_template_old.Template">
-<em class="property">class </em><code class="descclassname">qshot.projectpaths.projectpaths_template_old.</code><code class="descname">Template</code><span class="sig-paren">(</span><em>template=None</em>, <em>**overrides</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.projectpaths.projectpaths_template_old.Template" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
-<dl class="method">
-<dt id="qshot.projectpaths.projectpaths_template_old.Template.fix_slash">
-<code class="descname">fix_slash</code><span class="sig-paren">(</span><em>values</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.projectpaths.projectpaths_template_old.Template.fix_slash" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qshot.projectpaths.projectpaths_template_old.Template.get_type">
-<code class="descname">get_type</code><span class="sig-paren">(</span><em>type</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.projectpaths.projectpaths_template_old.Template.get_type" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.projectpaths.projectpaths_template_old.Template.types">
-<code class="descname">types</code><em class="property"> = ('project', 'sequence', 'shot', 'take', 'render', 'editorial', 'asset', 'publish')</em><a class="headerlink" href="#qshot.projectpaths.projectpaths_template_old.Template.types" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-</dd></dl>
-
-<dl class="function">
-<dt id="qshot.projectpaths.projectpaths_template_old.get_root">
-<code class="descclassname">qshot.projectpaths.projectpaths_template_old.</code><code class="descname">get_root</code><span class="sig-paren">(</span><em>unc=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.projectpaths.projectpaths_template_old.get_root" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-</div>
 <div class="section" id="module-qshot.projectpaths.resolve_path">
 <span id="resolve-path"></span><h2>resolve_path<a class="headerlink" href="#module-qshot.projectpaths.resolve_path" title="Permalink to this headline">¶</a></h2>
 <p>Functions related to figuring out project name, asset type and name, sequences
@@ -939,7 +914,7 @@ based on some kind of filepath template system.</p>
 <dl class="exception">
 <dt id="qshot.projectpaths.resolve_path.ResolvePathError">
 <em class="property">exception </em><code class="descclassname">qshot.projectpaths.resolve_path.</code><code class="descname">ResolvePathError</code><a class="headerlink" href="#qshot.projectpaths.resolve_path.ResolvePathError" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">exceptions.Exception</span></code></p>
+<dd><p>Bases: <a class="reference internal" href="#qshot.projectpaths.resolve_path.ResolveError" title="qshot.projectpaths.resolve_path.ResolveError"><code class="xref py py-class docutils literal notranslate"><span class="pre">qshot.projectpaths.resolve_path.ResolveError</span></code></a></p>
 </dd></dl>
 
 <dl class="function">
@@ -997,7 +972,7 @@ based on some kind of filepath template system.</p>
 
 <dl class="function">
 <dt id="qshot.projectpaths.resolve_path.project">
-<code class="descclassname">qshot.projectpaths.resolve_path.</code><code class="descname">project</code><span class="sig-paren">(</span><em>path</em>, <em>projectdir=''</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.projectpaths.resolve_path.project" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.projectpaths.resolve_path.</code><code class="descname">project</code><span class="sig-paren">(</span><em>path</em>, <em>projectdir=''</em>, <em>assert_match_envvar=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.projectpaths.resolve_path.project" title="Permalink to this definition">¶</a></dt>
 <dd><p>Extracts the projectname from a path. Note that this will maintain the
 case of the folder name, which may not match the project code in Qshot (the
 root folder name should always be lower case)</p>
@@ -1284,6 +1259,19 @@ structure - {drive}/{projectname} - eg N:/knutsen</p>
 <dd></dd></dl>
 
 </div>
+<div class="section" id="module-qshot.projectpaths.resolve_path3">
+<span id="resolve-path3"></span><h2>resolve_path3<a class="headerlink" href="#module-qshot.projectpaths.resolve_path3" title="Permalink to this headline">¶</a></h2>
+<dl class="function">
+<dt id="qshot.projectpaths.resolve_path3.asset">
+<code class="descclassname">qshot.projectpaths.resolve_path3.</code><code class="descname">asset</code><span class="sig-paren">(</span><em>path</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.projectpaths.resolve_path3.asset" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.projectpaths.resolve_path3.project">
+<code class="descclassname">qshot.projectpaths.resolve_path3.</code><code class="descname">project</code><span class="sig-paren">(</span><em>path</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.projectpaths.resolve_path3.project" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</div>
 <div class="section" id="module-qshot.projectpaths.seqpath">
 <span id="seqpath"></span><h2>seqpath<a class="headerlink" href="#module-qshot.projectpaths.seqpath" title="Permalink to this headline">¶</a></h2>
 <dl class="class">
@@ -1362,6 +1350,49 @@ the smaller version in the <em>feed/hq</em> folder instead. Or something like th
 </dd></dl>
 
 </div>
+<div class="section" id="module-qshot.projectpaths.commands.create_files">
+<span id="create-files"></span><h2>create_files<a class="headerlink" href="#module-qshot.projectpaths.commands.create_files" title="Permalink to this headline">¶</a></h2>
+<dl class="function">
+<dt id="qshot.projectpaths.commands.create_files.context_create_mayafile">
+<code class="descclassname">qshot.projectpaths.commands.create_files.</code><code class="descname">context_create_mayafile</code><span class="sig-paren">(</span><em>context</em>, <em>filepath</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.projectpaths.commands.create_files.context_create_mayafile" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.projectpaths.commands.create_files.create_asset_step_files">
+<code class="descclassname">qshot.projectpaths.commands.create_files.</code><code class="descname">create_asset_step_files</code><span class="sig-paren">(</span><em>widget</em>, <em>assetdata</em>, <em>step</em>, <em>task=None</em>, <em>create_rootdir=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.projectpaths.commands.create_files.create_asset_step_files" title="Permalink to this definition">¶</a></dt>
+<dd><p>Create asset step folders/files. Called from Task menu and TaskSummary menu.
+This function has been cleaned a bit, but is still kind of a mess.</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.projectpaths.commands.create_files.create_mayafile">
+<code class="descclassname">qshot.projectpaths.commands.create_files.</code><code class="descname">create_mayafile</code><span class="sig-paren">(</span><em>step</em>, <em>projectdir</em>, <em>filepath</em>, <em>assetdata=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.projectpaths.commands.create_files.create_mayafile" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.projectpaths.commands.create_files.maya_asset_startfile">
+<code class="descclassname">qshot.projectpaths.commands.create_files.</code><code class="descname">maya_asset_startfile</code><span class="sig-paren">(</span><em>*x</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.projectpaths.commands.create_files.maya_asset_startfile" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</div>
+<div class="section" id="module-qshot.projectpaths.commands.fix_paths">
+<span id="fix-paths"></span><h2>fix_paths<a class="headerlink" href="#module-qshot.projectpaths.commands.fix_paths" title="Permalink to this headline">¶</a></h2>
+<dl class="function">
+<dt id="qshot.projectpaths.commands.fix_paths.fix_path">
+<code class="descclassname">qshot.projectpaths.commands.fix_paths.</code><code class="descname">fix_path</code><span class="sig-paren">(</span><em>entity_type</em>, <em>operation</em>, <em>column</em>, <em>entities</em>, <em>text</em>, <em>text2=''</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.projectpaths.commands.fix_paths.fix_path" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.projectpaths.commands.fix_paths.join_projectdir">
+<code class="descclassname">qshot.projectpaths.commands.fix_paths.</code><code class="descname">join_projectdir</code><span class="sig-paren">(</span><em>projectdir</em>, <em>path</em>, <em>return_exists=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.projectpaths.commands.fix_paths.join_projectdir" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.projectpaths.commands.fix_paths.set_project_root">
+<code class="descclassname">qshot.projectpaths.commands.fix_paths.</code><code class="descname">set_project_root</code><span class="sig-paren">(</span><em>projectname</em>, <em>new_root</em>, <em>old_root=''</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.projectpaths.commands.fix_paths.set_project_root" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</div>
 <div class="section" id="maya-filecommands">
 <h2>maya_filecommands<a class="headerlink" href="#maya-filecommands" title="Permalink to this headline">¶</a></h2>
 </div>
@@ -1410,7 +1441,7 @@ the smaller version in the <em>feed/hq</em> folder instead. Or something like th
 
 <dl class="function">
 <dt id="qshot.projectpaths.commands.nuke_filecommands.launch_nukefile">
-<code class="descclassname">qshot.projectpaths.commands.nuke_filecommands.</code><code class="descname">launch_nukefile</code><span class="sig-paren">(</span><em>filepath</em>, <em>nuke_version=9</em>, <em>nukeX=False</em>, <em>assist=False</em>, <em>**swallow</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.projectpaths.commands.nuke_filecommands.launch_nukefile" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.projectpaths.commands.nuke_filecommands.</code><code class="descname">launch_nukefile</code><span class="sig-paren">(</span><em>filepath</em>, <em>nuke_version=9</em>, <em>nukeX=False</em>, <em>assist=False</em>, <em>beta=False</em>, <em>**swallow</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.projectpaths.commands.nuke_filecommands.launch_nukefile" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
@@ -1428,6 +1459,15 @@ the smaller version in the <em>feed/hq</em> folder instead. Or something like th
            </div>
           </div>
           <footer>
+  
+    <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
+      
+        <a href="qshot.projectpaths.commands.html" class="btn btn-neutral float-right" title="qshot.projectpaths.commands" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right"></span></a>
+      
+      
+        <a href="qshot.lib.html" class="btn btn-neutral" title="qshot.lib" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left"></span> Previous</a>
+      
+    </div>
   
 
   <hr/>
@@ -1456,7 +1496,7 @@ the smaller version in the <em>feed/hq</em> folder instead. Or something like th
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../../',
-            VERSION:'3.0-beta31c',
+            VERSION:'3.0-beta40',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true,

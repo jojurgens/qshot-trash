@@ -180,9 +180,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid_entities.grid
 		self.columns_by_name = dict([(c['code'], c) for c in self.columns])
 		self.set_colors()
 
-	def get_nicename(self, name): # not touched
-		return ' '.join([x.capitalize() for x in name.split('_')])
-
 	def set_colors(self):
 		import qshot._compat.qgrid_compat as compat
 		compat.setColumnColors(self)

@@ -15,7 +15,7 @@ import find as _find
 import _base
 import db as _db
 import qshot.entities.version.model as vmodel
-RELX = qshot.RELX # backwards compatibility stupidity
+_RELX = qshot._RELX # backwards compatibility stupidity
 
 def __mixins(): pass
 
@@ -27,12 +27,12 @@ class _TaskMixin(object):
 
 	@property
 	def tasks(self): # unittest @iwueiwu
-		if not len(self):
+		if isinstance(self, EntityList) and not len(self):
 			x = TaskList(empty=True)
 			assert len(x) == 0
 			return x
 
-		key = RELX+'tasks'
+		key = _RELX+'tasks'
 		if not hasattr(self, key):
 			setattr(self, key, self.fetch_tasks())
 		self._debug_task_property = True # huh? some unittest thing, i think
@@ -85,7 +85,7 @@ class _TaskMixin(object):
 		if step or status or user:
 			print 'Warning: Merging incomplete tasklist into %s' % self.repr_object()
 		_base.merge_parents_children(parents        = entities,
-		                             attr_on_parent = RELX+'tasks',
+		                             attr_on_parent = _RELX+'tasks',
 		                             children       = all_tasks,#taskresult['data'],
 		                             attr_on_child  = enttype,
 		                             match_on       = enttype+'_id',
@@ -119,13 +119,13 @@ class _ShotParentMixin(object):
 
 	@property
 	def shots(self):
-		key = RELX+'shots'
+		key = _RELX+'shots'
 		if not hasattr(self, key):
 			setattr(self, key, self.fetch_shots())
 		return getattr(self, key)
 
 	def fetch_shots(self):
-		if not len(self):
+		if isinstance(self, EntityList) and not len(self):
 			x = ShotList(empty=True)
 			assert len(x) == 0
 			return x
@@ -161,7 +161,7 @@ class ProjectEntity(Entity):
 		  [setup, block, anim, light, vfx, comp]
 		"""
 		if playable_only and entity_type == 'Asset':
-			raise qshot.ArgumentError('Asset steps have no playable setting')
+			raise qshot.exc.ArgumentError('Asset steps have no playable setting')
 		import qshot.config_tasks as config_tasks
 		return config_tasks.STEPS3.get(entity_type, self.code, playable_only)
 
@@ -262,7 +262,7 @@ class ShotEntity(Entity, _TaskMixin):
 		else:
 			tasks = self.get_tasks_by_status(status)
 		if len(tasks)>1:
-			raise qshot.FindOneError('Found %i tasks with step %s on %s'\
+			raise qshot.exc.FindOneError('Found %i tasks with step %s on %s'\
 			                         % (len(tasks), step, self))
 		if tasks:
 			return tasks[0]
@@ -277,7 +277,7 @@ class ShotEntity(Entity, _TaskMixin):
 	@property
 	def takes(self):
 		if not hasattr(self, '_takes'):
-			raise qshot.QueryError('Not implemented: takes is m2m. Feth takes on ShotList')
+			raise qshot.exc.QueryError('Not implemented: takes is m2m. Feth takes on ShotList')
 		return self._takes
 
 	@property
@@ -434,9 +434,9 @@ class VersionEntity(Entity):
 	@classmethod
 	def find(cls, *args):
 		if len(args) not in (1,2):
-			raise qshot.ArgumentError('id or code, projectname')
+			raise qshot.exc.ArgumentError('id or code, projectname')
 		if len(args) == 1 and isinstance(args[0], basestring):
-			raise qshot.ArgumentError('id or code, projectname')
+			raise qshot.exc.ArgumentError('id or code, projectname')
 		return _find.find_one(cls.entity_type, *args)
 
 ##	def play(self):
@@ -487,7 +487,7 @@ class VersionList(EntityList):
 		relation_column = kwargs.get('relation_column', link_type.lower()+'_id') # shot_id
 
 		if any ([relation_column not in x for x in self]):
-			raise qshot.UserError('Not all versions in list contain %s' % relation_column)
+			raise qshot.exc.UserError('Not all versions in list contain %s' % relation_column)
 
 		#this_side_versions = dict((x[relation_column],x) for x in self)
 		ids = map(str, [x[relation_column] for x in self if x[relation_column]])
@@ -594,7 +594,7 @@ def fetch_linked(entities, *args, **kwargs):
 	relation_column = kwargs.get('relation_column', link_type.lower()+'_id')
 
 	if any([relation_column not in x for x in entities]):
-		raise qshot.UserError('Not all entities in list contain %s' % relation_column)
+		raise qshot.exc.UserError('Not all entities in list contain %s' % relation_column)
 
 	#this_side_versions = dict((x[relation_column],x) for x in self)
 	ids = map(str, [x[relation_column] for x in entities if x[relation_column]])
@@ -624,7 +624,7 @@ def fetch_shots(entities, *args, **kwargs):
 	# The relation column is or example Version.shot_id when fetching shots on versions
 	relation_column = kwargs.get('relation_column', link_type.lower()+'_id')
 	if not hasattr(table, relation_column):
-		raise qshot.SchemaError("%s has no column named %s" % (link_type, relation_column))
+		raise qshot.exc.SchemaError("%s has no column named %s" % (link_type, relation_column))
 
 	other_side = fetch_linked('Shot', *args, **kwargs)
 	#if kwargs.get('columns',None):
@@ -834,19 +834,19 @@ class TaskList(EntityList):
 
 	@property
 	def assets(self): # not implemented: self._assets not set
-		return getattr(self, RELX+'assets', self.fetch('Asset'))
+		return getattr(self, _RELX+'assets', self.fetch('Asset'))
 
 	@property
 	def sequences(self):
-		return getattr(self, RELX+'sequences', self.fetch('Sequence'))
+		return getattr(self, _RELX+'sequences', self.fetch('Sequence'))
 
 	@property
 	def shots(self):
-		return getattr(self, RELX+'shots', self, self.fetch('Shot'))
+		return getattr(self, _RELX+'shots', self, self.fetch('Shot'))
 
 	@property
 	def users(self):
-		return getattr(self, RELX+'users', self._fetch_many_to_many('User'))
+		return getattr(self, _RELX+'users', self._fetch_many_to_many('User'))
 
 
 

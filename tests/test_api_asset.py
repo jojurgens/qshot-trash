@@ -3,14 +3,14 @@
 import os
 import sys
 import unittest
-import qshot
-qshot.database_config.init(sqlite=True)
-os.environ['RUNNING_UNITTEST'] = 'True'
 
+import _qshot_bootstrap
+_qshot_bootstrap.setup_test_environment()
+
+import qshot
 import qshot.sql.model_sqlite as m
 import qshot.sql.base as base
 import qshot.api as api
-api_asset = api.asset
 import qshot.api._base as api_base
 from qshot.lib.helpers import assert_raises, run_test
 sys.path.insert(0, os.path.dirname(__file__))
@@ -51,21 +51,21 @@ class test_Api_Asset(unittest.TestCase):
 		prj.add_to_session()
 		prj.commit() # project must be comitted in order to check uniqueness. Probably stupid
 
-		ass1 = api_asset.create('fish', project=prj, commit=True)
-		ass2 = api_asset.create('fish2', project=prj, commit=True)
+		ass1 = api.asset.create_asset('fish', project=prj, commit=True)
+		ass2 = api.asset.create_asset('fish2', project=prj, commit=True)
 		prj.commit()
 		try:
-			ass3 = api_asset.create('fish', project=prj)
+			ass3 = api.asset.create_asset('fish', project=prj)
 			raise Exception('Shoulda raised')
 		except api_base.UniqueNameError:
 			return
 		raise Exception('Shoulda raised')
 
 
-	def test_AssetCache(self): # unittest 237239
+	def test_AssetInfo(self): # unittest 237239
 		"""Silly test, just test that it doesn't fail"""
-		from qshot.api.asset import AssetCache
-		c = AssetCache()
+		from qshot.api.asset import AssetInfo
+		c = AssetInfo()
 		projectA, projectB = m.Project('prjA'), m.Project('prjB')
 		def ass(project, code, subtype=None, description=None):
 			a = m.Asset(code,
@@ -103,7 +103,7 @@ class test_Api_Asset(unittest.TestCase):
 		assert [c['code'] for c in projectA_assets] == ['a1', 'a2', 'a3']
 		assert [c['code'] for c in projectB_assets] == ['b1', 'b2', 'b3']
 
-		c = AssetCache()
+		c = AssetInfo()
 		c.clear()
 		projectA_assets2 = c.get_assets_in_project(projectA.id)
 		projectB_assets2 = c.get_assets_in_project(projectB.id)

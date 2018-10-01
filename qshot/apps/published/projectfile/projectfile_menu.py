@@ -41,7 +41,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			qth.makeAction(self, 'Update Thumbnail',
                            lambda: emit(HOOKS.create_thumbnail, entity_arg),
                            qicons.film.camera_negative,
-                           enabled = self.single and data['id'] is not None)
+                           enabled = self.single and HOOKS.create_thumbnail in enabled_actions)
 			if qshot.USERNAME in ('jo','joju'):
 				self._addThumbnailMenu()
 			self.addSeparator()
@@ -102,7 +102,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		qth.makeAction(self, 'Open Parent Folder',
                        lambda: self.signal_command.emit('open_parent', {}),
-                       ima.icon('fileopen'),
+                       ima.icon2('folder-open'),
                        enabled = self.single)
 		self.addSeparator()
 
@@ -114,10 +114,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		qth.makeAction(self, 'Copy Folder Path',
                        lambda: self.signal_command.emit('copy_path', {'what': 'parent'}),
-                       ima.icon('editpaste'))
+                       ima.icon2('paste'))
 		qth.makeAction(self, 'Copy File Path',
                        lambda: self.signal_command.emit('copy_path', {'what': 'file'}),
-                       ima.icon('editpaste'))
+                       ima.icon2('paste'))
 
 		if qshot.DEV:
 			self.addSeparator()

@@ -43,8 +43,8 @@ class BaseApplication(object):
 
 	@property
 	def dbconfig(self):
-		import qshot.api.config2 as api_config2
-		return api_config2.Config2()
+		import qshot.api.config as api_config
+		return api_config.Config2()
 
 	def raise_exception(self, err):
 		"""Re-raise an exception with the original message and traceback."""

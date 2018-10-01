@@ -7,6 +7,13 @@ class UserError(QshotError):
 class DebugError(QshotError):
 	pass
 
+class HandledError(QshotError):
+	"""
+	An error that has already been dealt with - meaning we can disregard
+	any occurrences in error logs and similar
+	"""
+	pass
+
 # Api/db errors
 class FindOneError(QshotError):
 	pass

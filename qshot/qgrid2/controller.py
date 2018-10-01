@@ -99,6 +99,7 @@ class Controller(QtCore.QObject):
 	             sort2016 = None,
 	             defaultSorting = None,
 
+	             instaLoadThumbnails   = False,
 		         alternatingRowColors = _qgrid_config.delegate_defaults['alternatingRowColors'],
 		         highlightSelectedRow = _qgrid_config.delegate_defaults['highlightSelectedRow'],
 		         hoverCells           = _qgrid_config.delegate_defaults['hoverCells'],
@@ -122,6 +123,7 @@ class Controller(QtCore.QObject):
 	             dark = True,
 	             focusShit = True,
 		         thumbnailRatio = 1,
+	             addCustomColumns = False,
 
 		         lazy = False,
 	             objectName2018 = '',
@@ -181,8 +183,10 @@ class Controller(QtCore.QObject):
 
 		    'config_page':config_page,
 		    'focusShit':  focusShit,
+		    'addCustomColumns': addCustomColumns,
 
 			'delegates':  {
+		        'instaLoadThumbnails': instaLoadThumbnails,
 				'cardWidth': cardWidth,
 				'thumbnailRatio': thumbnailRatio,
 				'alternatingRowColors': alternatingRowColors,
@@ -229,16 +233,16 @@ class Controller(QtCore.QObject):
 			'GridContextMenuX_module': self._classes.get('GridContextMenuX_module',_qgrid_menus) # temp hack
 		})
 		self._initColumns(columnConfig)
-
-		if data:
-			raise qshot.ArgumentError('data passed to controller')
 		self.DATA = None #self._setupData(data)
 		self.MODEL = self._setupModel()
 
 		if not lazy:
-			self.build(columnConfig, data)
+			self.build()
 
-	def build(self, columnConfig, data):
+			if data:
+				self.load(data)
+
+	def build(self):
 		self._log.debug('%s - Build' % self._logName)
 		tm = time.time()
 
@@ -366,7 +370,7 @@ class Controller(QtCore.QObject):
 			view.signal_afterGridSelectionChanged.connect(self.signal_afterGridSelectionChanged)
 			view.signal_mouseReleased.connect(self.signal_mouseReleased) # @d939 Subtab change NotePanel etc
 
-		vm.gridView.restoreDefaults.connect(lambda *x: self.settingsRestore(*x)) # deprecate? - well, some guis may need it?
+		vm.gridView.restoreDefaults.connect(lambda *x: self.__settingsRestore(*x))
 		vm.gridView.signal_setGrouping.connect(
 		    lambda *x: self.setGroupingNEW(caller='gridView.signal', *x))
 		vm.gridView.sig_setTaskGrouping.connect(lambda *x: self.setTaskGrouping(*x))
@@ -407,12 +411,10 @@ class Controller(QtCore.QObject):
 	def __load(): pass
 
 	def load(self, data=None, emit_layout_changed=True,
-	         inject=False, caller='', highlight=None, selectRows=False,
-	         **DEPRECATE_KWARGS):
+	         inject=False, highlight=None, selectRows=False, **DEPRECATE_KWARGS):
 		self._log.debug('%s - Load' % self._logName)
-		caller += 'Cntr.load > '
 		if DEPRECATE_KWARGS:
-			raise Exception('Controller.load got kwargs %s' % DEPRECATE_KWARGS)
+			qshot.RAISE_HELL('Controller.load got kwargs %s' % DEPRECATE_KWARGS)
 
 		if inject:
 			new_rows = self.DATA.appendRow(data)
@@ -478,7 +480,7 @@ class Controller(QtCore.QObject):
 			# Hmm... DisplayData isn't set when grid is empty - eg no filters
 			# matched - which causes problems when we add new rows
 			if not insertNew:
-				raise qshot.ArgumentError('Found no matching rows to update'
+				raise qshot.exc.ArgumentError('Found no matching rows to update'
 				                          '- try passing `insertNew=True`')
 			else:
 				self.load(rows)
@@ -558,7 +560,6 @@ class Controller(QtCore.QObject):
 			view._visibleRowsWhenSizeSliderPressed = \
 			    [(ix.row(),ix.column()) for ix in view.visibleIndexes()]
 		viewButtonsController.signal_viewSliderPressed.connect(shitfuckBanana)
-
 
 	def __grouping__sorting(): pass
 
@@ -683,13 +684,17 @@ class Controller(QtCore.QObject):
 		self.COLUMNS.setColumnsWidth(self.savedSettings.columnsWidth)
 		self.gridView.setColumnWidths()
 
-	def restoreDefaults(self):
+	def __restoreDefaults(self):
 		self._log.info('%s - Apply preferences' % self._logName)
 		self._RESTORE_DEFAULTS = True
 		self.savedSettings.setDefaults(preserve=['currentView',
 		                                         'autoCollapseGroups','selected'])
-		self.load(self.DATA.gridRows18)
-		self.applyPreferences()
+		#self.load(self.DATA.gridRows18)
+		#self.applyPreferences()
+		v = self.VIEW
+		visible = [x['code'] for x in self.COLUMNS._initialColumnConfig if not x['hidden']]
+		for col, conf in self.COLUMNS._initialColumnConfig.items():
+			v.setColumnHidden(conf['hidden'])
 
 		def doIt():
 			columnOrder = self.COLUMNS.getColName

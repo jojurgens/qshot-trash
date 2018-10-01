@@ -1,5 +1,6 @@
 import os, sys, time
 import qshot
+import qshot.api as api
 from qshot import constants as c
 from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt
@@ -17,7 +18,7 @@ LOG = _loggers.register_logger(_LOGNAME)
 
 def load_filelist(self, entities, loadWhat, filters):
 	"""Goddamn hack"""
-	LOG.info('')
+	LOG.debug("%i entities, loadWhat='%s'" % (len(entities), loadWhat))
 	filters = filters or {}
 	db_files = paths.get_projectfiles2(entities, loadWhat, filters, multi_select=True)
 	db_files_by_entity = {}
@@ -52,7 +53,6 @@ def load_filelist(self, entities, loadWhat, filters):
 			files2.append(f)
 		else:
 			f['placeholder'] = False
-
 
 	"""HACKY CODE ALERT 1"""
 	# Add entity to each file instance
@@ -218,8 +218,8 @@ if 1:
 ####				v.setEnabled(k != HOOKS.create_file)
 		# what kind of AMAZING mess is this. Passing the main page to
 		# `loadSnapshotList` and then loading it from THERE
-	 	loadSnapshotList(self, sourceData['full_path'], publishPage,
-		                  fuckingHackOhMyGod=sourceData['id'])
+	 	loadSnapshotList(self, sourceData, publishPage,
+		                 fuckingHackOhMyGod=sourceData['id'])
 
 
 	def loadSnapshotList(self, sourceData, publishPage, just_the_path=False,
@@ -237,6 +237,7 @@ if 1:
 ##			publishevents1 = projectfile_db.publish_events
 ##		else:
 ##			publishevents1 = []
+		LOG.debug('')
 		publishevents1 = []
 		dirpath_relative = None
 		path_full = None
@@ -275,7 +276,7 @@ if 1:
 		if isinstance(sourceData, basestring):
 			path_full = sourceData
 		else:
-			path_full = sourceData['path_full']
+			path_full = sourceData['full_path']
 
 		path_full = Path(path_full).fslash
 		if path_full.isfile():
@@ -438,11 +439,10 @@ def fetch_assets_tasks(projectname):
 		except:
 			pass
 
-	import qshot.api.find as find
 
 	tm = tm_total = time.time()
-	assets = find('Asset', project=projectname,
-	              query_name='fetch_assets_tasks')
+	assets = api._gui_find('Asset', project=projectname,
+	                       query_name='fetch_assets_tasks')
 	assets.execute()
 	##print 'published.sidebar: Fetch %i assets: %s sec' % (len(assets), round(time.time()-tm, 3))
 	tm = time.time()

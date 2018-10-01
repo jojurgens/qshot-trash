@@ -28,7 +28,7 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 	                              ('entity',entity), ('category',category), ('step',step),
 	                              ('workfile',workfile)) if y in ('',None)]
 	if missing_args:
-		raise qshot.ArgumentError('Missing required argument: %s' % ', '.join(missing_args))
+		raise qshot.exc.ArgumentError('Missing required argument: %s' % ', '.join(missing_args))
 	if not isinstance(entity, (list,set,tuple, EntityList)):
 		# We allow passing list OR single entity. This is then set on
 		# ProjectFile.shots, ProjectFile.assets etc. Should probably rename the argument.
@@ -42,7 +42,7 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 		thumbnail = str(thumbnail)
 
 	if not add_to_session and commit:
-		raise qshot.ArgumentError('`add_to_session` cannot be False when `commit` is True')
+		raise qshot.exc.ArgumentError('`add_to_session` cannot be False when `commit` is True')
 	#---------------------------------------------------------------------------
 
 	if isinstance(workfile, ProjectFile):
@@ -76,14 +76,14 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 			# done from that one file.
 			workfile = ProjectFile.find(ProjectFile.path_base==path_base,
 			                            ProjectFile.project_id==project.id,
-			                            precommit=qshot.NOCOMMIT)
+			                            precommit=qshot._NOCOMMIT)
 
 		if workfile:
 			workfile = workfile[0] # huh, why list? Must be wrongness
 		else:
 			# No record exists - create it
-			project = _base.resolve('Project', project, precommit=qshot.NOCOMMIT)
-			entity  = _base.resolve(entity_type, entity, project, precommit=qshot.NOCOMMIT)
+			project = _base.resolve('Project', project, precommit=qshot._NOCOMMIT)
+			entity  = _base.resolve(entity_type, entity, project, precommit=qshot._NOCOMMIT)
 
 			# Try to extract version number from file name
 			# Just an ugly temp hack
@@ -93,7 +93,7 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 			except:
 				version_number = None
 
-			project_record = _base.resolve_one('Project', project, precommit=qshot.NOCOMMIT)
+			project_record = _base.resolve_one('Project', project, precommit=qshot._NOCOMMIT)
 			kwargs.update({'code':       str(path),
 			               'path_base':  path_base,
 			               'file_name':  path.split('/')[-1],
@@ -170,13 +170,13 @@ def register_publish(workfile, release_files, public_files, snapshot_file='',
 		print("register_workfile(<{workfile}>)".format(**locals()))
 
 	# expects user to pass path_base; need to handle full paths:
-	workfile  = _base.resolve('ProjectFile', workfile, precommit=qshot.NOCOMMIT)
+	workfile  = _base.resolve('ProjectFile', workfile, precommit=qshot._NOCOMMIT)
 
 	def check_args(what, data):
 		if data:
 			if not isinstance(data, (list, set, tuple, EntityList)):
 				raise TypeError(what+' must be list, set, tuple or EntityList')
-			return _base.resolve('ProjectFile', data, precommit=qshot.NOCOMMIT)
+			return _base.resolve('ProjectFile', data, precommit=qshot._NOCOMMIT)
 		else:
 			return []
 
@@ -201,10 +201,10 @@ def register_publish(workfile, release_files, public_files, snapshot_file='',
 
 	# TODO: Single/multi version workflow - raise if re-publishing with multi workflow
 	##if workfile.publish_event:
-	##    raise qshot.DatabaseError('WorkFile %s has already been published')
+	##    raise qshot.exc.DatabaseError('WorkFile %s has already been published')
 
 	if not add_to_session and commit:
-		raise qshot.ArgumentError('`add_to_session` cannot be True when `commit` is False')
+		raise qshot.exc.ArgumentError('`add_to_session` cannot be True when `commit` is False')
 	path = Path(workfile.code)
 
 	if isinstance(thumbnail, dict):

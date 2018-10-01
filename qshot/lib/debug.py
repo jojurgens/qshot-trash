@@ -248,7 +248,7 @@ def pprintTooltip(widget, data, hello):
 
 def typecheck(value, objtype, required=False, name=''):
 	if value in (None,'') and required:
-		raise qshot.ArgumentError('Required argument is None')
+		raise qshot.exc.ArgumentError('Required argument is None')
 	elif value and not isinstance(value, objtype):
 		raise TypeError('Argument is %s - expected %s' % (type(value), objtype))
 

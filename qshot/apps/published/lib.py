@@ -43,12 +43,15 @@ def _get_references(to_dict=False):
 
 
 def is_referenced_in_hostapp(projectfile):
+	references = _get_references()
+	if isinstance(projectfile, basestring):
+		filepath = Path(projectfile)
+		return any([filepath.equal(unicode(ref).split('{')[0]) for ref in references])
 	#import __main__
 	filepath_dev = Path(projectfile['dev_path'])
 	filepath_pub = Path(projectfile['pub_path'])
 	#if __main__.__dict__.get('CURRENT_FILE'):
 	#	return filepath.equal(__main__.CURRENT_FILE)
-	references = _get_references()
 
 ##	if 'maya' in sys.executable.lower():
 ##		import pymel.all as p

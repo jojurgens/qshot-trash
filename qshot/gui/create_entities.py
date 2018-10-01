@@ -11,20 +11,24 @@ if __name__=='__main__':
 
 import qshot
 import qconfig.naming as qname
-import qshot.api as api
+from qshot.config import default_projects
+from qshot import api
+
 from qshot.qt import QtCore, QtGui
 from qshot.qt.QtCore import Qt
 import qshot.qt.qthelpers as qth
+import qshot.qt.window as qtwindow
+import qshot.gui.widgets.projectmenu as projectmenu
+import qshot.icons2 as qicons
+
 import qshot.lib.helpers as h
 import qshot.loggers as logger
-import qshot.qt.window as qtwindow
-import qshot.icons2 as qicons
 import qshot.ui.create.create_user_ui  as create_user_ui
 import qshot.ui.create.create_task_ui  as create_task_ui
 import qshot.ui.create.create_asset_ui as create_asset_ui
 import qshot.ui.create.create_thing_ui as create_thing_ui
 import qshot.ui.create.create_shots_ui as create_shots_ui
-from qshot.config import default_projects
+import qshot.ui.create.create_columnschema_ui as create_columnschema_ui
 
 import qshot.config as CONFIG
 from qshot.config import drives
@@ -68,16 +72,15 @@ class CreateEntity(qtwindow.MainWindow):
 		super(CreateEntity, self).__init__(parent)
 
 	def get_config(self, code):
-		import qshot.api.config2 as api_config2
-		self._dbconfig = api_config2.Config2()
+		import qshot.api.config as config
+		self._dbconfig = config.Config2()
 		return self._dbconfig.get(code)
 ##		if not self.appx:
-##			import qshot.api.config2 as api_config
+##			import qshot.api.config as api_config
 ##			self._dbconfig = api_config.Config2()
 ##			return self._dbconfig.get(code)
 ##		else:
 ##			return self.appx.dbconfig.get(code)
-
 
 	def setupUi(self, parent=None):
 		self.__debug('execute ui file')
@@ -86,6 +89,13 @@ class CreateEntity(qtwindow.MainWindow):
 		self.gui.setupUi(self)
 		if hasattr(self.gui, 'testButton'):
 			self.gui.testButton.hide()
+
+	def insertProjectMenu(self, project, layout, index):
+		w = self.gui.f_project = qshot.gui.widgets.projectmenu.ProjectMenuButton(self)
+		layout.insertWidget(index, w)
+		if project:
+			w.setProject(project['code'])
+			w.setText(project.get('name', project['code']))
 
 
 	def initSlots(self):
@@ -224,7 +234,6 @@ class CreateEntity(qtwindow.MainWindow):
 		if self._closeWhenDone:
 			self.close()
 
-
 	def _create_entities(self, **kwargs):
 		raise Exception("The '_create_entities' method must be implemented in the entity subclass")
 
@@ -285,7 +294,7 @@ class CreateTask(CreateEntity):
 			                          'Task Name is empty',
 			                          QtGui.QMessageBox.Ok)
 			return
-		new_task = api.task.create(entity          = None,
+		new_task = api.task.create_task(entity          = None,
 		                           #step            = '',
 		                           status          = 'rdy',
 		                           pipeline_task   = False,
@@ -309,15 +318,69 @@ class CreateTask(CreateEntity):
 		self.after_save.emit([new_task])
 
 
-
 class CreateConfig(CreateEntity):
 	entity_type = 'Config'
 	import qshot.ui.create.create_config_ui as ui_file
 
 	def _create_entities(self, **kwargs):
-		import qshot.api.config2 as api_config2
-		conf = api_config2.Config2().add(**kwargs)
+		import qshot.api.config as api_config
+		conf = api_config.Config2().add(**kwargs)
 		return [conf]
+
+
+class CreateColumnSchema(CreateEntity):
+	entity_type = 'ColumnSchema'
+	ui_file = create_columnschema_ui
+
+	def __init__(self, parent, APPX, project=None, standalone=False,
+	             entityData=None, closeWhenDone=False, showRestartMessage=False):
+		super(CreateColumnSchema, self).__init__(parent, APPX, project,
+		                                         standalone, entityData, closeWhenDone)
+		self._showRestartMessage = showRestartMessage
+
+	def setupUi(self, parent=None):
+		super(CreateColumnSchema, self).setupUi(parent)
+		self.gui.f_name.textChanged.connect(self._nameEdited)
+		self.gui.f_code.textEdited.connect(
+		    lambda *x: setattr(self.gui.f_code, 'EDITED', True))
+		self.gui.f_code.EDITED = False
+
+		self.gui.f_project.setProject(self.project)
+		qth.setValue(self.gui.f_link_type,
+		             self._entityData.get('link_type', 'Shot'))
+
+	def _nameEdited(self, text):
+		code = h.str_safe(text).lower()
+		if code==self.gui.f_code.text():
+			self.gui.f_code.EDITED = False
+		if not self.gui.f_code.EDITED:
+			self.gui.f_code.setText(code)
+
+	def _create_entities(self, project, code, name, datatype, link_type, **kwargs):
+		import qshot.api.properties as custcol
+		project = api.resolve_one('Project', project)
+		code = custcol.get_column_name(link_type, project, code)
+
+		kwargs.update(locals().copy())
+		del kwargs['self'], kwargs['custcol'], kwargs['kwargs']
+
+		column = custcol.ColumnSchemaCache.get(link_type, project,
+		                                       column_name=code,
+		                                       refresh=True)
+		if column:
+			QtGui.QMessageBox.warning(self, 'Column Exists',
+			                          "A column named '%s' already exists on this project" % code,
+			                          QtGui.QMessageBox.Ok)
+			return
+
+		column = custcol.get_custom_column_schema(create_missing=True,
+		                                          commit=True, **kwargs)
+		if self._showRestartMessage:
+			QtGui.QMessageBox.information(self, 'Created Column',
+		                              ("Created %s\n\nPlease restart Qshot, then go to the\n"
+		                               "columns menu to make your new column visible") % column,
+		                              QtGui.QMessageBox.Ok)
+		self.after_save.emit([column])
 
 
 class CreateUsers(CreateEntity):
@@ -326,7 +389,7 @@ class CreateUsers(CreateEntity):
 
 	def _create_entities(self, firstname, lastname, **kwargs):
 		try:
-			create = api.user.create(firstname, lastname, **kwargs)
+			create = api.user.create_user(firstname, lastname, **kwargs)
 		except api.user.UniqueNameError as err:
 			self.show_error('Duplicate name error', unicode(err))
 			return False
@@ -370,8 +433,6 @@ class CreateAsset(CreateEntity):
 		super(CreateAsset, self).__init__(parent, APPX, project,
 		                                  entityData=entityData,
 		                                  closeWhenDone=closeWhenDone)
-
-		#self.resize(370,250)
 
 		# dont try to do anything smart if user has dropped a folder or file;
 		# it may be none-default
@@ -505,7 +566,7 @@ class CreateAsset(CreateEntity):
 		entities = []
 		for c in codes:
 			entities.append(
-			    api.asset.create(code=c, **kwargs))
+			    api.asset.create_asset(code=c, **kwargs))
 ##			                     #project=self.project,
 ##			                     #thumbnail_path = kwargs.pop('thumbnail'),
 ##			                     **kwargs))
@@ -680,10 +741,10 @@ class CreateSequence(CreateEntity):
 		kwargs.pop('project',None)
 		for c in codes:
 			entities.append(
-			    api.sequence.create(project = self.project,
-			                        code = c,
-			                        assert_unique = False,
-			                        commit = False, **kwargs))
+			    api.sequence.create_sequence(project = self.project,
+			                                 code = c,
+			                                 assert_unique = False,
+			                                 commit = False, **kwargs))
 
 		m.commit()
 		return entities
@@ -805,7 +866,8 @@ class CreateShots(CreateEntity):
 
 
 
-def show_dialog(parent, APPX, entity_type, project=None, sequence=None):
+def show_dialog(parent, APPX, entity_type, project=None, sequence=None,
+                entityData=None):
 	if project==default_projects['NO_PROJECT']['code']:
 		project = None
 	if entity_type == 'User':
@@ -816,6 +878,10 @@ def show_dialog(parent, APPX, entity_type, project=None, sequence=None):
 		dialog.show()
 	if entity_type == 'Asset':
 		dialog = CreateAsset(parent, APPX, project)
+		dialog.show()
+	if entity_type == 'ColumnSchema':
+		dialog = CreateColumnSchema(parent, APPX, project, entityData=entityData,
+		                            closeWhenDone=True, showRestartMessage=True)
 		dialog.show()
 	if entity_type == 'Sequence':
 		dialog = CreateSequence(parent, APPX, project)
@@ -830,12 +896,21 @@ def show_dialog(parent, APPX, entity_type, project=None, sequence=None):
 
 
 class DialogWrapper(QtGui.QDialog):
+	_widgetClasses = {
+	    'Asset': CreateAsset,
+	    'ColumnSchema': CreateColumnSchema
+	    }
 	def __init__(self, parent, app, entity_type='Asset', project='', **kwargs):
 		super(DialogWrapper, self).__init__(parent)
-		if entity_type!='Asset':
+
+		if entity_type in self._widgetClasses:
+			cls = self._widgetClasses[entity_type]
+		else:
 			raise NotImplementedError('no boogie')
-		self._window = CreateAsset(self, app, project, closeWhenDone=False, **kwargs)
-		self._window.after_save.connect(lambda *x: self.close())
+
+		self._window = cls(self, app, project, closeWhenDone=False, **kwargs)
+		if kwargs.get('closeWhenDone'):
+			self._window.after_save.connect(lambda *x: self.close())
 		lay = QtGui.QVBoxLayout(self)
 		lay.addWidget(self._window.centralWidget())
 		self.setLayout(lay)
@@ -846,7 +921,8 @@ class DialogWrapper(QtGui.QDialog):
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])
-	widget = DialogWrapper(None, None, 'Asset', project='sabeltann')
+	widget = DialogWrapper(None, None, 'ColumnSchema',
+	                       project='sabeltann', entityData={'link_type': 'Shot'})
 	widget.show()
 	app.exec_()
 ##if __name__=='__main__':

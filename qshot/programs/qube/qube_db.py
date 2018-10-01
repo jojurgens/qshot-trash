@@ -103,7 +103,7 @@ def jobquery_wait_retry(timeout=10, retry_rate=1, *args, **kwargs):
 	Should report this bug to PipelineFx
 	"""
 	if args:
-		raise qshot.ArgumentError('Only keyword arguments, please')
+		raise qshot.exc.ArgumentError('Only keyword arguments, please')
 	try:
 		return qb.query.jobinfo(**kwargs)
 	except Exception as err:

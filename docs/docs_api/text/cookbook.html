@@ -8,7 +8,7 @@
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>Cookbook &mdash; Qshot 3.0-beta31c documentation</title>
+  <title>Cookbook &mdash; Qshot 3.0-beta40 documentation</title>
   
 
   
@@ -35,10 +35,7 @@
         <link rel="index" title="Index"
               href="../genindex.html"/>
         <link rel="search" title="Search" href="../search.html"/>
-    <link rel="top" title="Qshot 3.0-beta31c documentation" href="../index.html"/>
-        <link rel="up" title="Api" href="../toc_api.html"/>
-        <link rel="next" title="Tutorials" href="../toc_tutorials.html"/>
-        <link rel="prev" title="Api (Incomplete)" href="api.html"/> 
+    <link rel="top" title="Qshot 3.0-beta40 documentation" href="../index.html"/> 
 
   
   <script src="../_static/js/modernizr.min.js"></script>
@@ -67,7 +64,7 @@
             
             
               <div class="version">
-                3.0-beta31c
+                3.0-beta40
               </div>
             
           
@@ -91,47 +88,10 @@
               
             
             
-              <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="../toc_sql.html">Database &amp; Api</a></li>
-<li class="toctree-l1 current"><a class="reference internal" href="../toc_api.html">Api</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="api.html">Api (Incomplete)</a></li>
-<li class="toctree-l2 current"><a class="current reference internal" href="#">Cookbook</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#using-sqllite-for-testing">Using SqlLite for testing</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#creating-a-new-project">Creating a new project</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#project-root-folder">Project root folder</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#adding-assets">Adding Assets</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#create-tasks">Create Tasks</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="#examples">Examples</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#create-sequence-from-edl">Create Sequence from EDL</a></li>
-</ul>
-</li>
-</ul>
-</li>
-</ul>
-</li>
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../toc_sql.html">SQL &amp; Database</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../toc_api.html">Api</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../toc_tutorials.html">Tutorials</a></li>
-</ul>
-<ul class="current">
-<li class="toctree-l1 current"><a class="reference internal" href="../toc_api.html">Api</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="api.html">Api (Incomplete)</a></li>
-<li class="toctree-l2 current"><a class="current reference internal" href="#">Cookbook</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#using-sqllite-for-testing">Using SqlLite for testing</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#creating-a-new-project">Creating a new project</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#project-root-folder">Project root folder</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#adding-assets">Adding Assets</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#create-tasks">Create Tasks</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="#examples">Examples</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#create-sequence-from-edl">Create Sequence from EDL</a></li>
-</ul>
-</li>
-</ul>
-</li>
-</ul>
-</li>
 </ul>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../toc_modules.html">Qshot Modules</a></li>
@@ -179,8 +139,6 @@
     
       <li><a href="../index.html">Docs</a> &raquo;</li>
         
-          <li><a href="../toc_api.html">Api</a> &raquo;</li>
-        
       <li>Cookbook</li>
     
     
@@ -202,28 +160,30 @@
             
   <div class="section" id="cookbook">
 <h1>Cookbook<a class="headerlink" href="#cookbook" title="Permalink to this headline">¶</a></h1>
-<p>Her are a few quick tutorials and exmples showing how to create a Qshot
+<p>Her are a few quick tutorials and examples showing how to create a Qshot
 project, and add assets, sequences, shots etc. You should read the <strong>Database Model</strong>
 tutorial first. Knowing a litttle bit about databases in general and SqlAlchemy in particular helps too.</p>
 <p>The following examples <em>mostly</em> use Qshot’s SqlAlchemy classes.
 The Qshot API - which provides a more high level and user riendly interface to the database, only supports creating some entity types.</p>
-<div class="section" id="using-sqllite-for-testing">
-<h2>Using SqlLite for testing<a class="headerlink" href="#using-sqllite-for-testing" title="Permalink to this headline">¶</a></h2>
+<div class="section" id="testing-setup">
+<h2>Testing Setup<a class="headerlink" href="#testing-setup" title="Permalink to this headline">¶</a></h2>
 <div class="admonition warning">
 <p class="first admonition-title">Warning</p>
-<p class="last">If you dont’t read the following, you may DESTROY Qshot. Seriously. So please read it:</p>
+<p class="last">Read the following very carefully, or you may <strong>DESTROY</strong> Qshot!</p>
 </div>
-<p>When using the model, by default, you are interacting directly with Qshot’s official database. So any mistake you make while learning how to use SqlALchemy and Qshot could potentially lead to a lot of data being overwritten!</p>
-<p>The simplest way to avoid this is to use SqLite while trying out the examples
-in this tutorial. An SqLite database simply exists in memory while the script
-is running. The next time you run the script, an empty new database will be
-created.:</p>
-<p>To switch from MySQL to SqLite, simply include the following at the beginning of your script - before you import any other Qshot modules:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">qshot</span>
-<span class="n">qshot</span><span class="o">.</span><span class="n">database_config</span><span class="o">.</span><span class="n">init</span><span class="p">(</span><span class="n">sqlite</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<p>To test the code in this tutorial, you should set up a testing environment
+that uses an Sqlite database, rather than the standard Qshot database. This
+is so we can create database records and do whatever we like without
+messing up the real database Note that this must be done <em>before</em> importing
+any qshot scripts.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">_qshot_bootstrap</span>
+<span class="n">_qshot_bootstrap</span><span class="o">.</span><span class="n">setup_test_environment</span><span class="p">()</span>
+
+<span class="kn">import</span> <span class="nn">qshot.api</span> <span class="k">as</span> <span class="nn">api</span>
 </pre></div>
 </div>
-<p>To use a local version of the MySql database, hack the <code class="docutils literal notranslate"><span class="pre">_qshot_bootstrap.DatabaseConfig</span></code> class.</p>
+<p>If you do want to write to the real database, just import <code class="docutils literal notranslate"><span class="pre">qshot.api</span></code>
+and get on with your thing.</p>
 </div>
 <div class="section" id="creating-a-new-project">
 <h2>Creating a new project<a class="headerlink" href="#creating-a-new-project" title="Permalink to this headline">¶</a></h2>
@@ -447,15 +407,6 @@ assets belonging to it:</p>
           </div>
           <footer>
   
-    <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
-      
-        <a href="../toc_tutorials.html" class="btn btn-neutral float-right" title="Tutorials" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right"></span></a>
-      
-      
-        <a href="api.html" class="btn btn-neutral" title="Api (Incomplete)" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left"></span> Previous</a>
-      
-    </div>
-  
 
   <hr/>
 
@@ -483,7 +434,7 @@ assets belonging to it:</p>
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../',
-            VERSION:'3.0-beta31c',
+            VERSION:'3.0-beta40',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true,

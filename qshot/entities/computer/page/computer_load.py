@@ -2,9 +2,8 @@
 import time
 import datetime as dt
 import qshot
-qshot.QGRID_ENTITY = False
 import qshot.programs.qube._qb as qb
-from qshot.api import find
+import qshot.api as api
 import qshot.programs.qube.qube_db as qdb
 
 qb_hostState_str = {
@@ -13,7 +12,6 @@ qb_hostState_str = {
             2 : 'panic',
             257 : 'down',
     }
-
 
 class ComputerLoader(object):
 	hosts = {}
@@ -32,7 +30,7 @@ def load(qube_only=False, query_name='', **xx):
 	#if qube_only:
 	#	puters = find('Computer', ['qbstate','is_not',None])
 	#else:
-	puters = find('Computer', query_name=query_name)
+	puters = api._gui_find('Computer', query_name=query_name)
 
 	if qube_only:
 		puters = [x for x in puters if x['code'] in hosts]

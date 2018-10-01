@@ -194,7 +194,7 @@ class TruckerTexas(object):
 			if isinstance(entity_types, basestring):
 				entity_types = [entity_types]
 			if any([x not in ('Sequence','Asset') for x in entity_types]):
-				raise qshot.ArgumentError("entity_types can only be 'Sequence' and/or 'Asset'")
+				raise qshot.exc.ArgumentError("entity_types can only be 'Sequence' and/or 'Asset'")
 			self._entity_types = entity_types
 		else:
 			self._entity_types = ('Sequence','Asset')
@@ -1113,7 +1113,7 @@ def set_seq_length(projectname, seqs=None, preview=False, commit=True):
 
 	if changes and commit:
 		if preview:
-			raise qshot.ArgumentError("Cannot update database when 'preview' is True")
+			raise qshot.exc.ArgumentError("Cannot update database when 'preview' is True")
 
 		for seq, attr, value in changes:
 			setattr(seq, attr, value)
@@ -1165,18 +1165,18 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 		db_tasks = m.Task.find(m.Task.id.in_(task_ids),
 		                       m.Task.asset_id != None,
 		                       joinedload=['asset'],
-		                       precommit=qshot.NOCOMMIT)
+		                       precommit=qshot._NOCOMMIT)
 	elif options['entity_type']=='Sequence':
 		LOG.nag('Fetch %i seq tasks' % len(task_ids))
 		db_tasks = m.Task.find(m.Task.id.in_(task_ids),
 		                       m.Task.sequence_id != None,
 		                       joinedload=['shot','sequence'],
-		                       precommit=qshot.NOCOMMIT)
+		                       precommit=qshot._NOCOMMIT)
 	else:
 		LOG.nag('Fetch %i tasks (any link type)' % len(task_ids))
 		db_tasks = m.Task.find(m.Task.id.in_(task_ids),
 		                       joinedload=['shot','asset','sequence'],
-		                       precommit=qshot.NOCOMMIT)
+		                       precommit=qshot._NOCOMMIT)
 
 	if any([x.sequence_id for x in db_tasks]):
 		shots = _get_shots(projectname)
@@ -1550,7 +1550,7 @@ def update_bid_days(projectname, commit=True):
 	      % (len(seqs), len(shot_ids), round(time.time()-tm, 3)))
 	set_seq_length(projectname, seqs)
 
-	#shottasks = m.Task.find(m.Task.projectname==projectname, m.Task.shot_id!=None, precommit=qshot.NOCOMMIT)
+	#shottasks = m.Task.find(m.Task.projectname==projectname, m.Task.shot_id!=None, precommit=qshot._NOCOMMIT)
 	changes = []
 	for i, seq in enumerate(seqs):
 		seqchanges = False
@@ -1637,7 +1637,7 @@ RAW_INPUT = True
 def main(projectname, csv_path, entity_types=None, **kwargs):
 	kwargs = {}
 	if projectname=='sabeltann':
-		raise qshot.ArgumentError('Do not use this script for Sabeltann')
+		raise qshot.exc.ArgumentError('Do not use this script for Sabeltann')
 	else:
 		entity_types = entity_types or ['Asset','Sequence']
 		update_bid_days(PROJECTNAME, True)

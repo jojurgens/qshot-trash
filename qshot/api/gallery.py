@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-__all__ = ['find', 'create', 'check_unc'] # not extract_video_thumbnail, copy_source
+__all__ = ['find_galleryitems', 'create', 'check_unc'] # not extract_video_thumbnail, copy_source
 
 # fail rb16 rb25
 if __name__=='__main__':
@@ -44,9 +44,8 @@ LATEST_SHITBANG_VERSION = True
 _GALLERY = qshot.constants.GALLERY
 
 
-
-def find(fancyfilters=None, conditions=None, show_latest_version=False,
-         resolve_relation_names=True, query_name='q::api.gallery.find'):
+def find_galleryitems(fancyfilters=None, conditions=None, show_latest_version=False,
+                      resolve_relation_names=True, query_name='q::api.gallery.find'):
 	tm = time.time() # fixme: Belongs to reader, not api
 
 	find = api.find(_GALLERY, fancyfilters=fancyfilters,
@@ -92,12 +91,14 @@ def find(fancyfilters=None, conditions=None, show_latest_version=False,
 	#	for rel in relation_columns:
 	#		column = rel['']
 	#	relations
-
-
-
 	return result
 
-def create(entity, dropped,
+def find(*args, **kwargs):
+	qshot.RAISE_HELL('renamed function find')
+	return find_galleryitems(*args, **kwargs)
+
+def create_galleryitem(
+           entity, dropped,
            type = None,
            version = '',
            single_frame = '',
@@ -321,6 +322,10 @@ def create(entity, dropped,
 
 	_log(1, message, verbosity, start_time)
 	return records, existing_files, message
+
+def create(*args, **kwargs):
+	qshot.RAISE_HELL('renamed function create')
+	return create_galleryitem(*args, **kwargs)
 
 
 class _CaseSensitivitySucks(unicode):

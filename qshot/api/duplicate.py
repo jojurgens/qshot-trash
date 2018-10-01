@@ -122,7 +122,7 @@ class DuplicateEntity(object):
 				if rel:
 					self.values[relcolumn] = rel
 			elif rel:
-				raise qshot.ArgumentError("%s has no '%s' column" % (self.entity_type,relcolumn))
+				raise qshot.exc.ArgumentError("%s has no '%s' column" % (self.entity_type,relcolumn))
 		self
 
 	def _assert_unique(self, code):
@@ -130,14 +130,14 @@ class DuplicateEntity(object):
 		# ToDo: How to handle commit()?
 		table = self.table
 		ents_w_same_name = table.find(table.project_id==self.project.id,
-		                              table.code==code, precommit=qshot.NOCOMMIT)
+		                              table.code==code, precommit=qshot._NOCOMMIT)
 		if ents_w_same_name:
 			msg = ("A{n} {entity_type} named '{code}' already exists in project '{projectname}'"
 		           .format(n = 's' if any([self.entity_type.startswith(x) for x in ('A','E','I','O')]) else '',
 		                   entity_type = self.entity_type.lower(),
 		                   code = code,
 		                   projectname = self.project.code))
-			raise qshot.UniqueNameError(msg)
+			raise qshot.exc.UniqueNameError(msg)
 
 
 	@property
@@ -157,7 +157,7 @@ class DuplicateEntity(object):
 
 		if columns:
 			if columns_ignore:
-				raise qshot.ArgumentError("Cannot pass 'columns_ignore' when also passing 'columns'")
+				raise qshot.exc.ArgumentError("Cannot pass 'columns_ignore' when also passing 'columns'")
 			columns = dict((x, db_columns[x]) for x in db_columns.keys() if x in columns)
 
 		if not columns:
@@ -281,7 +281,7 @@ if __name__=='__main__':
 	# misc testing
 	# Error when new shot has duplicate name
 	from qshot.lib.helpers import assert_raises
-	assert_raises(qshot.UniqueNameError, DuplicateShot, 21716, code='q021.0_s001.1')
+	assert_raises(qshot.exc.UniqueNameError, DuplicateShot, 21716, code='q021.0_s001.1')
 
 	# pass columns or columns_ignore
 	dupe = DuplicateShot(21716, columns=['code','id'])
@@ -289,7 +289,7 @@ if __name__=='__main__':
 	assert dupe.get_data() == {'code': dupe.original.code,
 	                           'id': dupe.original.id}
 
-	assert_raises(qshot.ArgumentError, DuplicateShot, 21716,
+	assert_raises(qshot.exc.ArgumentError, DuplicateShot, 21716,
 	              columns=['code','id'], columns_ignore=[1,2,3])
 
 	skip = ['audio','cut_in','cut_out','cut_duration']

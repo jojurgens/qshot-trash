@@ -125,7 +125,117 @@ FISK FJERT KUK
 <br>
 <br>
 <!-- end top links-->
+<h1>Qshot 3.0 beta 40
+</h1>
+<pre style="background-color:rgb(51,51,51); font-size:11px" >
+  **CUSTOM COLUMNS**
+  Mega big and nice new feature
 
+  * Add custom coluns to Shot columnConfig
+  * Added PropertySchemaCache
+  * Inject properties into EntityList
+  * Filter PropertySchema page by text in columns
+  * Filter PropertySchemas by project
+  * Insert extra projects in ProjectMenu (All hack for PropertySchema page)
+  * PropertySchema page
+  * Started api.properties
+  * Create CustomColumn dialog
+
+  -----------------------------------------------------------------------------
+
+  RVIO REFACTOR - pass env vars via Qube in order to set conversion flags
+
+  **Qgrid**
+  * Thumbnail fixes
+	- instaLoadThumbnails - disable threaded loading in subtabs
+	- Restored old slow FilmStrip loading
+  * Cleanup gridConfig
+  * Extracted Qgrid menu's grouping commands to separate function
+  * Passing gridConfig to Columns menu. Throwing signals around all over the place
+  * Merged methods and signals for showing/hiding columns into one
+  * Disable QGrid restoreDefaults
+  * Allow passing data to grid Controller when initing
+  * Bugfix `_selectedOnMousePress` (I hope)
+  * Save to custom columns
+  * QGrid double tall header
+  * injectDataIntoRows - adding extra data (or overrides) to Grid rows
+  * InstaClick checkboxes (tm)
+  * Act immediately when clicking checkboxes, rather than waiting for second click
+
+  **QLoad/Maya**
+  * QLOAD CRASHING
+    - Don't select first row when loading fileList - causes lots of crashing
+    - Some crashing ppears to be caused by `projectfile.Page.pageLoadFiles`,
+	  and getting wrong datatype on TreeItems...
+  * Stupid SnapShot dialog Ok button keeps failing.
+    Disabled QtCore.QMetaObject.connectSlotsByName in ui file
+  * Compare to PROJECTNAME env var when resolving Maya path to project
+  * Refactored seq_from_path(); added resolve_projectname() - raises if Maya
+    scene is not in anim/light folder or projectdir does not match env var PROJECTNAME
+  * is_referenced_in_hostapp() accepts a vanilla filepath as argument
+  * Disabled saving Activity entries when referencing
+  * Running outside Maya (for debugging)
+  * Context/filepath passing stupidity
+  * Context.paths2 - using assetpath2
+  * Merge from Pyside/Maya branch - (90c6419d0a1c80c6728901eee24f0c89f4613b47)
+  * Pass sourceData to loadSnapshotList(), not just file path
+  * Always enable Update Thumbnail command - show sensible error when file not
+	registered in db
+
+
+  **Api**
+  * Clean api.create functions
+  * api._gui_find()
+  * api.find() - map_entity
+  * Renamed find functions (shot. gallery, project)
+  * New EnityCache class, inherited by AssetCache, SequenceCache, ShotCache
+  Renamed api.create() functions
+  Checking for NO_EVENTS was added August 2018, and is TOTALLY wrong! Bad Bad Bad!
+  set_column_value() uses batch_update2()
+  Deleted api/config2.py
+  Cleanup return values from `_update_declarative`() + unit test
+  `_set_record_value`() - function for setting value on SqlAlchemy record
+
+  **Unit Testing/Debug**
+  Added setup_test_environment()
+  RollBar cleanup
+    Deprecating (?) report_errors decorator
+    report_exception() and report_message() can use ErrorLogger or rollbar directly
+    Context swallows exceptions
+
+  **Gui**
+  Fixed Shot/Render tab (delegate colors)
+* Trying out callbacks and stuff on App when setting column values
+* Setting App on TagEditor and its completers (ugly)
+  -----------------------------------------------------------------------------
+
+* Shit and Shat:
+* Removed failed attempt at parenting the editor to the view instead of the editor widget, so that it can be bigger than the cell.
+* Moved TagDelegate.createEditor() from scratch back to class
+* Don't show editor on tag column (ShotList.assets) when editable is False
+* Custom Column cloth_sim works!
+* MovieDrop refactor mess
+* Added export_entities
+* Renamed apps.print_list > export_data; Renamed qshot_dump.py > export_tasks.py
+* PUBLISH 3.0 beta40 to Carl
+* Shot page Asset properties (cloth_sim)
+* Hackfix validating value when creating event (set listener is called BEFORE validator)
+* EntityCache - accept only ids as argument; add project even when project_id not passed
+* Restored asset properties panel on Shot page
+* Removed redundant get_nicename() methods
+* Create Asset/Task cleaning
+* Clunky csv importer (Sabel vfx assets)
+* Shot asset properties panel
+* Swallow/report pickle errors on activities
+* When seq tasks have statuses fin apr omt wtg rdy, set seq status to paused
+* Doing ShotAssetPropertyPanel (Raymond's custom columns)
+* Save/Restore prefs bugfixes
+* Avoid recursion errors on sdict.__repr__()
+* Disable Shot.has_dialogue (need this as a custom column on kutoppen)
+* PUBLISH 3.0 beta40 to Julija (kutoppen custom columns)
+* Fixed setting LoggedInUser while running unittests
+* QgridØ
+  </pre>
 
 <h1>Qshot 3.0 beta 39
 </h1>
@@ -195,11 +305,11 @@ FISK FJERT KUK
   - Send error report when using `App.show_error()`, `show_traceback()`
   - Mail bugfix - note data doesnt always contain project, so use projectname
   - Rvio submit bugfixes (goddamn Avid codec)
-</pre></div> 
+</pre></div>
 
 <br><strong>Known bugs and limitations</strong>:<br>
 <ul>
-  <li>Some page load bugs. Ususally, reloading the page contents solves 
+  <li>Some page load bugs. Ususally, reloading the page contents solves
     most of these issues </li>
   <li>Thumbnails don't always show up until you move mouse over them</li>
   <li>Some pages don't really work (Projects, Takes, Movies).</li>
@@ -207,8 +317,8 @@ FISK FJERT KUK
   <li>Not all preferences are saved</li>
   <li>A lot of stop-motion related functionality does not work. Use Qshot 2.7 for that.</li>
 </ul>
-  
-  
+
+
 
 <h1>Qshot 3.0 beta 38
 </h1>
@@ -254,13 +364,13 @@ To use it, install the Qshot Photoshop
   <li>Improved exporting asset tasks to CSV and Excel. You can find the new exporter in the <em>Tools&gt;Schedule </em>menu.</li>
 
 </ul>
-<img src="images/2.7/gallerysetstatus.gif" width="292" height="25" alt=""/><br> 
+<img src="images/2.7/gallerysetstatus.gif" width="292" height="25" alt=""/><br>
 Fixed setting status on Gallery items from the viewer window
 
 
 <h1>Qshot 3.0 beta 36</h1>
 <ul>
-  
+
 <ul>
   <li><strong>3.0-beta36f (June 5)</strong>
     <ul>
@@ -268,7 +378,7 @@ Fixed setting status on Gallery items from the viewer window
       <li>Restored project validator - was failing to set projectname on records</li>
       <li>Improving editorial import</li>
     </ul>
-    
+
   <li><strong>3.0-beta36e (June 4)</strong>
     <ul>
       <li>Fixed Gallery load issues (was showing all images for whole project, rather than selected asset)</li>
@@ -314,7 +424,7 @@ There's currently an annoying bug in the TaskStatus window where the frame count
   <li>Repaired Playback Settings menu</li>
   <li> Removed Qshot 2.7 beta. It's the official version now</li>
 </ul>
-...<img src="images/2.7/notepanel.png" width="361" height="410">Most of the Note functionality remains the same, but with several improvements - including a simplified and improved design of the Note panel.<img src="images/2.7/versionnotes.png" width="335" height="224"    style="padding-left:15px;"  align=right >You can write notes on versions and gallery items. The note is saved on both the version and the shot, and on the Gallery item and the corresponding shot or asset. 
+...<img src="images/2.7/notepanel.png" width="361" height="410">Most of the Note functionality remains the same, but with several improvements - including a simplified and improved design of the Note panel.<img src="images/2.7/versionnotes.png" width="335" height="224"    style="padding-left:15px;"  align=right >You can write notes on versions and gallery items. The note is saved on both the version and the shot, and on the Gallery item and the corresponding shot or asset.
 <div style="clear:both"></div>
 <h3><img src="images/2.7/moviepanel.png" width="364" height="438"style="padding-left:15px;"  align=right ></h3>
 <h3>Movie playback</h3>
@@ -348,7 +458,7 @@ BigTime improvements to the screengrab system, as well as pasting images to note
 <h1 id="qshot-2612">Qshot 2.6.12</h1>
 <strong>February 13</strong>
 <h3 id="asset---create-files--folders">Asset - Create Files &amp; Folders</h3>
- 
+
 <div>
   <table width="200" border="1">
     <tbody>
@@ -383,13 +493,13 @@ And you can see which sequences each asset is assigned to, and which assets each
     <td valign="top"><strong>Search Qube</strong><br>
     Filtering shots by Qube status enabled on Kutoppen. This feature is still being tested, and may be a bit buggy here and there.</td>
   </tr>
-    
+
   <tr>
     <td valign="top"><img src="images/2.6/rendertab.jpg" alt="" width="268" height="167" ><br>      <br></td>
     <td valign="top"><strong>Funky Qube Panel</strong><br>
     View render info for each shot, and block running jobs..</td>
   </tr>
-    
+
   <tr>
     <td width="274" valign="top"><img src="images/2.6/taskstatuswindow.jpg" alt="" width="267" height="219"><br>      <br></td>
     <td width="510" valign="top"><strong>Task Status</strong> <br>
@@ -401,13 +511,13 @@ And you can see which sequences each asset is assigned to, and which assets each
     <td valign="top"><strong>Nuke Commands</strong> <br>
     Added Open in Nuke commands to Kutoppen shots </td>
   </tr>
-    
+
   <tr>
     <td height="154" valign="top"><img src="images/2.7/seq_order.gif" width="269" height="133"><br></td>
     <td valign="top"><strong>Sequence Production Order</strong> <br>
     Added a column to control the ordering of sequences. You can sort the SeqList in the Shot page by this</td>
   </tr>
-    
+
 </table>
 <ul>
   <li>Fixed the File Browser on Solan</li>
@@ -426,7 +536,7 @@ And you can see which sequences each asset is assigned to, and which assets each
 </ul>
 <h1>Qshot 2.6.9</h1>
 <strong>September 14</strong>
-    
+
 <h3>Qload 2.1</h3>
 <img src="images/2.6/qload_references.png" width="350" height="122">Upgraded QLoad for Maya 2018. Lots of improvements - including right click commands to unload, reload and remove references.Getting QLoad to work in Maya 2018 has been quite a nightmare, due to a number of changes Autodesk has made to Maya. If you experience crashing with QLoad, try very hard to remember exactly what you were doing at the moment you crashed, and report it.
 <h3>Subshots</h3>
@@ -450,23 +560,23 @@ Qshot 2.6.8</h1>
 <h3>Render Info
 </h3>
 Improved the panel that shows info about previous renders on each shot. You can see average time per frame, maximum memory use, and a lot more.
-    
-    
+
+
 <h3>This and that</h3>
 Extra Task Status columns. In addition to seeing the assigned artist, time spent and status on tasks in the shotlist, you can also display columns showing when each task status was changed, and by who. Go to Task Details in the column list to change this.  Sort sequences in production order (Elias only)The 'shortcuts' in the task status menu have been redesigned to better reflect how we calculate statuses on Elias.
   RV: Fixed matte/raw playback on Solan
 <h1>Qshot 2.6.7</h1>
 <strong>February 8</strong>
-    
+
 <h3>Task Status window</h3>
   Elias only for now: The good old Task Status window has been updated quite a lot. You can open this from QTray, or the toolbars in the shot and task pages.<img src="images/2.6/taskstatuswindow.jpg" width="606" height="499">For each step, it shows three statuses giving a calculated summary of the status on each step. These are...<strong>None</strong><br>
 <img src="../icons/shotgun/status/icon_rdy.png" width="14" height="14" alt=""/> <em>Not Started, Ready</em><strong>Work</strong><br>
 <strong><img src="../icons/shotgun/status/icon_ip.png" width="14" height="14" alt=""/> <img src="../icons/shotgun/status/icon_rej.png" width="14" height="14" /></strong> <img src="../icons/qshot/status/techCheck.png" width="14" height="14" /> <img src="../icons/qshot/status/techFix.png" width="14" height="14" /> <img src="../icons/qshot/status/stop.png" width="12" height="12" alt=""/><em> In Progress, Rejected, TechCheck, TechFix</em><strong>Done</strong> -<br>
 <strong><img src="../icons/shotgun/status/icon_rev.png" width="14" height="14" /> <img src="../icons/qshot/status/view.png" width="12" height="12" alt=""/></strong><img src="../icons/shotgun/status/icon_apr.png" width="14" height="14" /> <img src="../icons/shotgun/status/icon_fin.png" width="14" height="14" /> <em>To Appproval, View, Approved, Wishlist, Final</em>On the right is a panel that shows the progress per week (Tuesday to Tuesday), and the status on the current day compared to last Tuesday. It also has a somple calculator that you can use to see how many frames need to be finished per week in order to make it to the current deadline.
-  
+
 <h3>Activity Panel</h3>
 <img src="images/2.6/activity_panel.jpg" width="310" height="267" style="padding-left:15px;"  align=right> Added
-    
+
     a panel showing a summary of what has happened to a shot, including.
 <ul>
   <li>The latest change in status on each task</li>
@@ -485,7 +595,7 @@ The Activity panel is is located below the Note panel in the Shot and Sequence p
 <b>Work Avg</b>: Minutes spent rendering - not including retries.<br><br>
 <b>Cpu Hours</b>: Total hours spent rendering - including retries
    The groupin rows show the total averages for all jobs, and the total number of frajes and total CPU hours used..
-    
+
 <h1>Qshot 2.6.6</h1>
 <strong>February 2</strong>
 A lot of fixes for Solan 3 and Knerten 4, bugfixes and improvements, and of course some new exciting bugs!
@@ -612,7 +722,7 @@ A lot of fixes for Solan 3 and Knerten 4, bugfixes and improvements, and of cour
 * MediaInfo: Extract milliseconds (movies less than 1 sec)
 * VERSION added tags column/filterbox
 </pre></div>
-  
+
 <br><br>
 <h1>Qshot 2.6.5</h1>
 <strong>December 1 2016</strong><br>
@@ -655,7 +765,7 @@ A lot of fixes for Solan 3 and Knerten 4, bugfixes and improvements, and of cour
     Export pretty thumbnails with shot name and other data. This is only available on Solan at the moment - let me know if you really want it on Elias</td>
   </tr>
 </table>
-  
+
 <h3>Qload</h3>
 <table width="796">
   <tr>
@@ -703,7 +813,7 @@ A lot of fixes for Solan 3 and Knerten 4, bugfixes and improvements, and of cour
   <li>Removed Screenplay tab from Elias</li>
   <li>Edit checkBoxes with a single click, instead of right clicking</li>
 </ul>
-  
+
 <div id="showmenu4" width=999>
   <i><img src="../icons/shotgun/status/icon_dlvr.png" width="14" height="14">
   Show complete list of changes</i></div>
@@ -842,7 +952,7 @@ PlayBlast
 
 </pre>
 </div>
-  
+
 <!-- ------------------------------------------------------------------------ -->
 <h1>Qshot 2.6.4</h1>
 <strong>September 29</strong>
@@ -853,7 +963,7 @@ PlayBlast
 <div style="clear:both"></div>
 <br>
 <img src="images/2.6/gallery_task_status.png" alt="" width="415" height="174" style="padding-right:15px;"  align=left>Set status on tasks by right clicking an image, or using the menu in the viewer.
-  
+
 <div style="clear:both"></div>
 <img src="images/2.6/gallery_filter_status.jpg" width="88" height="93"> Filter by multiple statuses at the same time.When showing items that Qshot can't display - such as image sequences, mov, psd and exr -  the Gallery viewer will offer to open files in Rv or the default program, instead of just skipping them.When the Gallery viewer is embedded in the main Qshot window, pressing the main window's close button will only close the viewer, not Qshot itself.
 <h3>Fixes </h3>
@@ -866,14 +976,14 @@ PlayBlast
 <strong>September 13</strong>
 <h3><a id="versionscanning"></a>Version scanning 10x faster</h3>
 Redesigned the version scanning system. Scanning all 4600 versions on Hakkebakke, for example, now takes 9 minutes instead of 95<img src="images/2.6/version_errors.png" alt="" width="249" height="229"  style="padding-right:15px;"  align=left>Improved the error detection system, so that render errors are reported on the versions. You can search for versions by error on the Version page. This is still being tested, so please report any wrong or missing error messages.
-  
+
 <div style="clear:both"></div>
-  
+
 <br>
 <img src="images/2.6/versions_date.png" alt="" width="256" height="164" style="padding-right:15px;"  align=left>Note that you can also search versions by date on the Version page. This was added a while ago, but no one seems to have noticed.
 <div style="clear:both"></div>
-  
-  
+
+
 <h3><a id="conformpage"></a>Conform Page</h3>
 <img src="images/2.6/cut_page.jpg" alt="" width="632" height="349">Added a page to Hakkebakke for loading EDLs. As long uses as the EDL uses the correct footage, each cut is connected automatically to the corresponding shot. A lot of the usual shot functionality - such as Rv playback and opening folders -also works on this page.The Cut page has an option to play Quicktimes in Rv, instead of image sequences. This loads much faster, and will be implemented on the shot page as well.This will be made available for Elias as well quite soonishly<strong>Also...</strong>When opening Gallery images, they are now embedded in the main Qshot window instead of opening in a new window. Press Enter for full screen.<br>
 <h3>&nbsp;</h3>
@@ -885,7 +995,7 @@ To locate a note in Qshot, copy the id number that will be included in each mail
 <h3><a id="explorerimprovement"></a>Explorer</h3>
 Numerous improvements to the Explorer panel.<img src="images/2.6/fileExplorer.jpg" width="726" height="257">
 <ul>
-    
+
   <li> Whenever you select a shot or asset that doesn't exist on disk, the Explorer will move up to the nearest existing parent folder. It will also offer to create the folder for you.</li>
   <li> Improved and speeded up the Explorer Preview panel, which shows previews or info for several file types - including Nuke, and Maya .ma files.</li>
 </ul>
@@ -1023,10 +1133,10 @@ A whole bunch of improvements - including...
 
 </pre>
 </div>
-  
+
 <!-- ------------------------------------------------------------------------ -->
-  
-  
+
+
 <h1>Qshot 2.6.1</h1>
 <strong>2.6.1c - May 27</strong><br>
 Several Hakkebakke improvements:<strong> <br>
@@ -1048,12 +1158,12 @@ Several Hakkebakke improvements:<strong> <br>
     <li>BugFixes</li>
   </ul>
 </ul>
-  
+
 <div id="showmenu2" width=999>
   <i><img src="../icons/shotgun/status/icon_dlvr.png" width="14" height="14">
   Show complete list of changes</i></div>
 <div class="menu2" style="display: none;">
-    
+
   <pre style="background-color:rgb(51,51,51); font-size:11px" >
 2.6.1n - 2016-08-05
 * july hotfixes
@@ -1159,7 +1269,7 @@ Several Hakkebakke improvements:<strong> <br>
 <img src="images/2.6/custom_tasks.png" width="300" height="159"   style="padding-right:15px;"  align=left> Qshot now supports tasks that are NOT linked to a specific shot or asset. These work just as normal tasks, in that they can be assigned to a specific user, can have statuses, and one can write notes on them.<img src="images/2.6/task_type_filters.png" width="150" height="36"   style="padding-left:15px;"  align=right>Custom Tasks show up in the Task page, as long as the <em>All</em> or <em>Other</em> filters are enabled.<br>
 <h3><strong>Shot search</strong></h3>
 <strong><img src="images/2.6/shot_search_multi.png" alt="" width="278" height="36"  align=left style="padding-right:15px;"></strong>You can search for multiple shots, assets etc at the same time, by entering a a list of names separated by spaces, commas or line breaks.Qshot already lets you  search for shots by using shorter version of the shot names. This has been expanded to also work with versions, takes and tasks. So now you can search for items using search text like this:
-  
+
 <ul>
   <li><em>1 8</em></li>
   <li><em>q1s8</em> - or <em>q1 s8</em></li>
@@ -1169,7 +1279,7 @@ Several Hakkebakke improvements:<strong> <br>
 With all of these variations - and many others - Qshot will search for shots named <em>q004.0_s008.0</em>, or takes, versions or tasks whose name starts with that shotname.
 <h3><strong>Notes: Auto set step</strong></h3>
 <img src="images/2.6/note_auto_step.png" alt="" width="226" height="90"  align=right  style="padding-left:15px;"> If you type the name of the pipeline step first in
-  the subject line for a note, Qshot will automatically set that as the step on the note. 
+  the subject line for a note, Qshot will automatically set that as the step on the note.
 <ul>
   <li>You can't type <em>only</em> the name of the step - the subject line needs to actually contain something. Otherwise we'll just end up with a million notes with the subject <em>anim</em>.</li>
   <li>If you separate the step and subject text with a colon ( : ), the step is removed from the subject line
@@ -1205,7 +1315,7 @@ Added a tool to import footage from takes that are named wrong or created outsid
 </ul>
 <div id="showmenu" width=999><i><img src="../icons/shotgun/status/icon_dlvr.png" width="14" height="14"> Show complete list of changes</i></div>
 <div class="menu" style="display: none;">
-    
+
   <pre style="background-color:rgb(51,51,51); font-size:11px" >
 This is the first Animando/Elias Qshot version
 
@@ -1304,10 +1414,10 @@ This is the first Animando/Elias Qshot version
   - Task summary cell: Show days worked on final tasks; red font on overdue tasks
   - Avoid ugly printing error by create_thumbnail (bad file descriptor)
 </pre>
-    
+
 </div>
 <br><br>
-  
+
 <h1>Qshot 2.5.6</h1>
 <strong>April 13</strong>
 <ul>
@@ -1321,8 +1431,8 @@ This is the first Animando/Elias Qshot version
 <strong>March 21 </strong>
 <h3>QSend</h3>
 <img src="../icons/launcher/qsend.png" width="68" height="68" style="padding-right:15px;"  align=left>Added Carl's glorious little tool to QLauncher.  This lets you upload images, movies, zip archives and anything else to the FTP server, and gives you a link that you can send to clients.You can also use it to convert Quicktime movies  to various formats. By default, the movie is saved to the FTP server, but you can skip the FTP step by ticking the <em>Save to Same Folder</em> box.
-    
-    
+
+
 <h3>Rv Playback</h3>
 Restored playback with handles for Hakkebakke.
 <br>
@@ -1389,11 +1499,11 @@ If you select a note or task, then press spacebar or click the Play button, Qsho
 
 <div style="clear:both"></div>
 <h3>Status/Schedule Windows</h3>
-<img src="images/schedule_windows.jpg" width="700" height="292">Merged the Task Status and Hakkebakke Weekly Schedule windows into one window.<img src="images/shotweekoverview.png" width="292" height="117" align="right"  ><img src="images/scheduleboard_playback.png" alt="" width="90" height="67"  align=left  style="padding-right:15px;">Added playback to the shot boxes in the ScheduleBoard. 
+<img src="images/schedule_windows.jpg" width="700" height="292">Merged the Task Status and Hakkebakke Weekly Schedule windows into one window.<img src="images/shotweekoverview.png" width="292" height="117" align="right"  ><img src="images/scheduleboard_playback.png" alt="" width="90" height="67"  align=left  style="padding-right:15px;">Added playback to the shot boxes in the ScheduleBoard.
 </p>
 Added a Weekly Overview button to the Hakkebakke Schedule Board. This will launch a web page with the shotcards for the selected week.
 <h3>Search for multiple characters/puppets and props</h3>
-The menus for searching for assets in the Shot page now have checkboxes so that you can search for shots by multiple assets 
+The menus for searching for assets in the Shot page now have checkboxes so that you can search for shots by multiple assets
 <h3><strong>Edit multiple Notes</strong></h3>
 If you select multiple notes in the Note page, you can change the pipeline step or close them all at once by right clicking.
 <h3><strong>This and that</strong></h3>
@@ -1416,7 +1526,7 @@ Resize Quicktime preview in Shot Details page.Also fixed Quicktime playback on O
 <h1><strong>Qshot 2.5</strong>.1</h1>
 <h3>Task Status/Weekly Output</h3>
 <img src="images/taskstatus_hakke.jpg" width="400" height="403">Updated the Task Status Window from Knutsen/Solan to work with Odd and Hakkebakke. <br>
-You can open this from the Shot menu on Hakkebakke<img src="images/taskstatusbutton1.png" width="80" height="67">, or the click the <img src="images/taskstatusbutton2.png" width="66" height="26">Task Status button in the shot toolbar.The window is synchronized with Qshot, so that if you click a row in any of the tabs (except Weekly Output) Qshot will load the shots/assets that have the task status you selected (as long as the corresponding page is selected in Qshot) 
+You can open this from the Shot menu on Hakkebakke<img src="images/taskstatusbutton1.png" width="80" height="67">, or the click the <img src="images/taskstatusbutton2.png" width="66" height="26">Task Status button in the shot toolbar.The window is synchronized with Qshot, so that if you click a row in any of the tabs (except Weekly Output) Qshot will load the shots/assets that have the task status you selected (as long as the corresponding page is selected in Qshot)
 <h3>Asset Colors</h3>
 <img src="images/asset_tooltip.png" width="250" height="151" style="padding-right:15px;"  align=left >Asset names have different colors, showing whether they are <span style="color:#eff4a7">Character/Puppet,</span> <span style="color:#94d39b">Prop</span> or <span style="color:#adc9ea">Set</span>.Added tooltips to the Asset column in the shotlist.
 
@@ -1664,7 +1774,7 @@ As you've probably noticed, the conversion from raw to exr runs once or twice a 
 </ul>
 <h1>October 15</h1>
 <h2>Qshot 2.3</h2>
-<img src="../splashscreens/qshot_2.2.9.jpg" width="600" height="400">This new release brings the Knutsen and Solan versions of Qshot in sync, so the 3d people can benefit from all the niceness that has been done for Solan. 
+<img src="../splashscreens/qshot_2.2.9.jpg" width="600" height="400">This new release brings the Knutsen and Solan versions of Qshot in sync, so the 3d people can benefit from all the niceness that has been done for Solan.
 <h3>Handles</h3>
 Implemented playback with handles.There are a few new options in the Playback menu:
 <ul>
@@ -1707,9 +1817,9 @@ The following are things that have changed since Qshot 2.2.4, which is what has 
 <img src="images/edit_multiple.png" alt="" width="115" height="90" style="padding-right:15px"  align=left>Edit multiple rows at the same time by right clicking a cell while more than one row is selected, and select <em>Edit (column name)</em>. This only work with text and number columns at this point. To edit checkboxes, right click and select <em>Check</em> or <em>Uncheck</em>.
 <h3></h3>
 <h3>Load all siblings</h3>
-<img src="images/load_all_shots.png" width="231" height="85"  align=left style="padding-right:15px">When you have a filter active that makes Qshot show selected shots from multiple sequence (such as task status searches, and the schedule and unit filters on Solan), right click any number of shots and select <em>Load all Shots in Sequence</em>. 
+<img src="images/load_all_shots.png" width="231" height="85"  align=left style="padding-right:15px">When you have a filter active that makes Qshot show selected shots from multiple sequence (such as task status searches, and the schedule and unit filters on Solan), right click any number of shots and select <em>Load all Shots in Sequence</em>.
 <h3>Solan: Play with Matte</h3>
-Select 66% Matte or 100% Matte from the playback menu. This does not crop to the pushinyet - will try to fix that soon. 
+Select 66% Matte or 100% Matte from the playback menu. This does not crop to the pushinyet - will try to fix that soon.
 <h3>Switch project pages</h3>
 <img src="images/pagelink_switchPage.png" alt="" width="200" height="193" align=left style="padding-right:15px" >You can switch between pages and projects at the same time by right clicking the page links in the header. So if you're on the Knutsen shot page and want to jump straingt to the Solan asset page, just right click the asset link and select Solan from the menu that shows up.
 <div style="clear:both"></div>
@@ -1727,9 +1837,9 @@ This is Solan only release
 <h3><img src="images/take_status.png" alt="" width="86" height="100" style="padding-right:15px"  align=left>Solan: Set take/shoot status</h3>
 The workflow for setting status on takes and the shoot task has been simplified and improved.
 <h3>Solan: Rotate takes</h3>
-Right click the takes in the Takes tab and select Rotate. Wait for 10-20 seconds while the thumbnails are updated. This makes things play correctly in Rv. 
+Right click the takes in the Takes tab and select Rotate. Wait for 10-20 seconds while the thumbnails are updated. This makes things play correctly in Rv.
 <h3><img src="images/play_dragon_take.png" alt="" width="193" height="135" style="padding-right:15px"  align=left>Solan: Select which take version to play</h3>
-Switch between playing low quality 1k (default), 5k and raw. Please understand that attempting to play raw files may make your machine explode.If you are having problems with Rv playback, please talk to Jo. 
+Switch between playing low quality 1k (default), 5k and raw. Please understand that attempting to play raw files may make your machine explode.If you are having problems with Rv playback, please talk to Jo.
 <h3>Solan: Play with Matte</h3>
 Select 66% Matte or 100% Matte from the playback menu. This does not crop to the pushin yet - will try to fix that soon.
 <h3>Shot Tools Button</h3>
@@ -1741,7 +1851,7 @@ Select 66% Matte or 100% Matte from the playback menu. This does not crop to the
 
 <h2><strong>September 18</strong><strong></strong></h2>
 Qtake remembers settings (aperture, shutter, animator etc) from the previous time it was used.Animatic playback works on the Shot Details page. Just click the thumbnail to load the Quicktime inside Qshot. <br>
-Note that if the movie does'nt load and you only see some weird looking error image, you need to reinstall Q!uciktime on your machine.<img src="images/playback_step_solan.png" alt="" width="150" height="120"   align=left style="padding-right:15px" >Takes can be played in Rv from the shotlist. Set pipeline step to Date and playback to Rv for this to work. Set it to Animatic to play animatics exclusively.The audio is currently 10 frames out of sync when playing takes. This will be fixed as soon as possible.Playback of takes that have NOT been conformed will look fairly strange, as Rv plays the image sequence straight through, without bothering with deleted frames and retiming in Dragon 
+Note that if the movie does'nt load and you only see some weird looking error image, you need to reinstall Q!uciktime on your machine.<img src="images/playback_step_solan.png" alt="" width="150" height="120"   align=left style="padding-right:15px" >Takes can be played in Rv from the shotlist. Set pipeline step to Date and playback to Rv for this to work. Set it to Animatic to play animatics exclusively.The audio is currently 10 frames out of sync when playing takes. This will be fixed as soon as possible.Playback of takes that have NOT been conformed will look fairly strange, as Rv plays the image sequence straight through, without bothering with deleted frames and retiming in Dragon
 <h2><strong>September 10</strong><strong></strong></h2>
 <img src="../icons/fileicons/quicktime_mov_16.png" width="16" height="16"> Qshot can now play both shots and sequences in Quicktime Player rather than Rv. To do so, select Quicktime from the playback menu.<img src="../icons/applications/rv.png" width="16" height="16"> Qshot can play animation takes mixed in with animatic shots (very beta)<img src="../icons/icons/actions/search.png" width="16" height="16"> Improved the functionality for quickly filtering shots by shoot start date, units and status.<img src="../icons/icons/view/calendar_color.png" width="16" height="16"> Added a digital representation of the shoot schedule, with a layout similar to the BigBoard upstairs.<img src="../icons/icons/firebug_16.png" width="16" height="16">Fixed a few bugs in Qtray and QLaunch.Read all about it:
 <h3>Solan Quicktime Playback</h3>
@@ -1749,7 +1859,7 @@ Note that if the movie does'nt load and you only see some weird looking error im
 <h3>Takes playback</h3>
 Qshot will <em>attempt</em> to play the correct animation takes interleaved with animatic shots when you press play in the shotlist. This is an Rv only feature for now, so set playback to use Rv (see above).<img src="images/playback_step_solan.png" width="126" height="109"  align=left style="padding-right:15px"  >The Playback Step menu in the shotlist toolbar decides which pipeline step (animatic, shoot, and then comp in a little while) Qshot should play for each shot. Just set it to date, which makes Qshot  always play the latest version. Set it to animatic when you want to force Qshot to only play the animatic, which is usefuil when the animation take is still so short that there's no point watching it.This is still in the early testing stages, so I make no guarantee that it will work all the time. For example, Qshot gets confused when there are multiple takes of the animation layer.
 <h3>Faster takes playback</h3>
-Qshot now plays the footage in the feed/hq instead of the 5k jpgs. This will make takes load a lot faster. 
+Qshot now plays the footage in the feed/hq instead of the 5k jpgs. This will make takes load a lot faster.
 <h3>Solan Shot Filters</h3>
 <img src="images/shotfilters.png" alt="" width="259" height="201" style="padding-right:15px"  align=left >Improved the functionality for quickly filtering shots by shoot start date and units.You can filter by shoot status as well, so to quickly see everything that's been approved this week, for example, just click the <em>This Week</em> date filter and the <em>Apr/Final</em> buttonPlease note that shots are only filtered by their start date for now. So if a shoot starts on Friday and finishes on Tuesday, it won't show up when Monday and Tuesday is selected.Aditionally, the text in the filter box headers turn blue when they're active, and there's a tiny button in the top right of each box to clear all active filters.<div style="clear:both"></p>
 <div style="clear:both">
@@ -1776,7 +1886,7 @@ Fixed some Rv playback bugs. q012.0 and q045.0 will play correctly in Rv now.<im
 </p>
 <img src="../splashscreens/qshot_2.2.2.png" width="650" height="441">
 <h3>Solan Quick Links</h3>
-<img src="images/solan_quicklinks.jpg" width="278" height="100" align=left style="padding-right:15px" >The sidebar on the Solan shot page now has a couple of links for loading shots that are scheduled for shooting on the current day, the day after, and so on. This makes it possible for the crew to very quickly find the shots that they are most interested in. 
+<img src="images/solan_quicklinks.jpg" width="278" height="100" align=left style="padding-right:15px" >The sidebar on the Solan shot page now has a couple of links for loading shots that are scheduled for shooting on the current day, the day after, and so on. This makes it possible for the crew to very quickly find the shots that they are most interested in.
 <div style="clear:both"></p>
 <h3>Switch project pages</h3>
 <img src="images/pagelink_switchPage.png" alt="" width="200" height="193" align=left style="padding-right:15px" >You can switch between pages and projects at the same time by right clicking the page links in the header. So if you're on the Knutsen shot page and want to jump straingt to the Solan asset page, just right click the asset link and select Solan from the menu that shows up.
@@ -1802,7 +1912,7 @@ Fixed some Rv playback bugs. q012.0 and q045.0 will play correctly in Rv now.<im
 <h2><strong>August 11</strong><strong></strong></h2>
 <strong><font size=+1>qShot 2.2.5</font></strong>
 <h3>Solan Shot Search<br>
-  
+
 </h3>
 <img src="images/solan_shotsearch.png" width="155" height="196"  align=left style="padding-right:15px"  >Added a box for searching shots on Solan. This lets you search for most data - such as puppets and props (only one a time at this point), sets, time of day and so on.You can search for text in any of the data fields (notes, rig comments and so on). Select which field to search from the menu at the top of the box, then type the text in the field below.To search for all fields of given type that contain text, type * and press enter. To search for all <em>empty</em> fields, type /
 <h3>Solan Shot Tagging<br>
@@ -1847,11 +1957,11 @@ The Playback Step menu also affects which thumbnails are displayed in the shotli
 <h3>Test renders in Gallery</h3>
 <img src="images/testRenders.png" width="422" height="66"  align=right style="padding-right:15px">All test renders of shots on Knutsen that are submitted the right way (talk to Jo), are automatically added to the corresponding shot's Gallery. This includes info on render time and memory use, extracted from Qube.
 <h3>Task status: <em>Not Ready</em></h3>
-<img src="images/waiting_to_start.png" width="103" height="59" align=left style="padding-right:15px" >Renamed the <em>Waiting to Start</em> task status to <em>Not Ready</em>. Also changed the icon.Please note that although qShot tells you that something isn't ready, that may not be true. Usually, Hege or Georg will change the status from <em>Not Ready</em> to <em>Ready to Start</em>, but they don't always have time to do this often enough. So if you see that the previous task step is approved, it <em>may</em> be possible to start the task anyway. 
+<img src="images/waiting_to_start.png" width="103" height="59" align=left style="padding-right:15px" >Renamed the <em>Waiting to Start</em> task status to <em>Not Ready</em>. Also changed the icon.Please note that although qShot tells you that something isn't ready, that may not be true. Usually, Hege or Georg will change the status from <em>Not Ready</em> to <em>Ready to Start</em>, but they don't always have time to do this often enough. So if you see that the previous task step is approved, it <em>may</em> be possible to start the task anyway.
 <h3>Screengrabs</h3>
 <img src="images/screengrab1.png" width="350" height="287"  align=left style="padding-right:15px" >Added a tool for doing screen captures. You can use this to create thumbnails on assets, and to add images to the Gallery and to notes.To use a screengrab as a thumbnail, right click the thumbnail in any asset list or similar, and select <em>Thumbnail &gt; Screengrab to Thumbnail</em>. The thumbnail will be attached to the selected entity.You can use this on any entity type, but please note that the thumbnails for shots, versions and tasks are updated automatically by qShot on a regular basis, so you may loose your custom thumbnail.To use it in the Gallery, click the tiny <img src="images/screengrab2.png" width="22" height="18"> camera button in the toolbar.To add screengrabs to notes, click the camera button below the note, next to the <em>Add Reply</em> button.
 <h3>Navigation</h3>
-<img src="images/project_search.JPG" width="160" height="103" align=left style="padding-right:15px">A few improvements to make navigating qShot easier: 
+<img src="images/project_search.JPG" width="160" height="103" align=left style="padding-right:15px">A few improvements to make navigating qShot easier:
 <ul>
   <li>Search for projects from the Project menu.</li>
   <li>Enabled keyboard navigation in all the entity lists. Use the up and down arrow keys  to switch between tasks, shots, assets etc </li>
@@ -2058,7 +2168,7 @@ You can drag and drop versions from qShot to Nuke. This will create Read nodes f
 <h2><strong>February 24</strong></h2>
 <strong><font size=+2><img src="../splashscreens/qshot_2.0.png" width="470" height="525"></font></strong><strong><font size=+2>qShot 2.1</font></strong>
 <h3><span>Notes</span> Page</h3>
-There have been a lot of bug fixes and improvements to the Note editor. 
+There have been a lot of bug fixes and improvements to the Note editor.
 <table>
   <tr>
     <td width="387" valign=top>The Notes page has been improved. It gives you an overview of all your notes. You can edit and reply to existing notes, and mark notes as read. <br />

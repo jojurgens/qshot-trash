@@ -70,7 +70,7 @@ def find_duplicates(tasks, columns, visible_only=False):
 		columns = list(columns)
 
 	if tasks and visible_only:
-		raise qshot.ArgumentError('Cannot use visible_only argument when passing tasks')
+		raise qshot.exc.ArgumentError('Cannot use visible_only argument when passing tasks')
 
 	if not tasks:
 		app, prj = _get_application_project()

@@ -98,13 +98,11 @@ class Ui_Form(object):
 		QtCore.QMetaObject.connectSlotsByName(Form)
 
 	def retranslateUi(self, Form):
-		Form.setWindowTitle(QtGui.QApplication.translate("Form", "Form", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_change_picture.setText(QtGui.QApplication.translate("Form", "Change Picture", None, QtGui.QApplication.UnicodeUTF8))
-		self.pushButton.setText(QtGui.QApplication.translate("Form", "Open Project Folder", None, QtGui.QApplication.UnicodeUTF8))
-		self.label.setText(QtGui.QApplication.translate("Form", "<b>Client:</b>Skabb\n"
-"<b>Fisk:</b>Pung\n"
-"", None, QtGui.QApplication.UnicodeUTF8))
-		self.tabWidget.setTabText(self.tabWidget.indexOf(self.tab_3), QtGui.QApplication.translate("Form", "Project Gallery", None, QtGui.QApplication.UnicodeUTF8))
+		Form.setWindowTitle("Form")
+		self.button_change_picture.setText("Change Picture")
+		self.pushButton.setText("Open Project Folder")
+		self.label.setText("<b>Client:</b>Skabb\n"
+"<b>Fisk:</b>Pung\n")
 
 from qshot.qt import QtWebKit
 

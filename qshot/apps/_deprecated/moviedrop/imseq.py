@@ -7,14 +7,14 @@ from qshot.lib.qpath import scandir
 from qshot.lib.qpath.pathstr import splitnum
 from qshot.lib.dicts import sdict
 import qshot.config as CONFIG
-import qshot.entities.version.scan_folders5 as scan
+import qshot.entities.version.scan_folders4 as scan
 import qshot.lib.qpath.imseq as qpath_imseq
 
 FILETYPES = ['jpg','jpeg','exr','png','tif','tiff','tga','dpx','iff'] # make this a global config
 
 
 
-		
+
 class ImSeq(sdict):
 	def __init__(self, files, **swallow):
 		if not files:
@@ -108,7 +108,7 @@ class ScanDir(UserList):
 		self.versions = []
 
 		for f in folders:
-			for entry in scandir.walk(f):				
+			for entry in scandir.walk(f):
 				imseqs = qpath_imseq.extract_sequences(entry,
 						                               minimum_length=6,
 						                               get_size=False,
@@ -126,13 +126,13 @@ class ScanDir(UserList):
 		imseq_info = get_imseq_info(version.files2()[0])
 		version.image_info = imseq_info[0]
 		version.info = imseq_info[1]
-	
-		thumbnail = get_thumbnail(version.files2())			
-		
+
+		thumbnail = get_thumbnail(version.files2())
+
 		try:
 			version.thumbnail = {'thumbnail': {
 		                            'path': thumbnail,
-		                            'sizes': [(imseq_info[1]['width'], 
+		                            'sizes': [(imseq_info[1]['width'],
 		                                       imseq_info[1]['height'])]}}
 		except:
 			pass # fail 2015

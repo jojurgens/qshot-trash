@@ -26,7 +26,7 @@ except:
 _DEFAULT_EXPIRE = False
 _AUTO_EXECUTE = True
 _MAX_REPR_LIST_LENGTH = 20
-RELX = _qshot.RELX
+_RELX = _qshot._RELX
 
 class _basebase(object):
 	_call_counter = 0
@@ -264,7 +264,7 @@ class _basebase(object):
 		# on each shot where corresponding tasks were found. But we must set
 		# shot._tasks=[] on the ones without match.
 		##self._by_code_['q001.0_s001.0'].takes
-		backref_name = RELX + here_backref
+		backref_name = _RELX + here_backref
 		if isinstance(self, EntityList):
 			for x in self:
 				if backref_name not in x.__dict__:
@@ -347,7 +347,7 @@ class Entity(_basebase):
 			        '_html_summary_frames',
 			    ]})
 ##		if self._meta['virtual_columns']:
-##			self.__dict__.update(dict((RELX+x,None) for x in self._meta['virtual_columns']))
+##			self.__dict__.update(dict((_RELX+x,None) for x in self._meta['virtual_columns']))
 
 ##			self.__class__._meta = {
 ##			    'class': self.__class__,
@@ -363,16 +363,19 @@ class Entity(_basebase):
 		if key == '__dict__':
 			self.__dict__ = value
 		meta = self._meta
-		if key not in meta['schema'] \
-		   and key not in meta['custom_columns'] \
-		   and key not in meta['extra_shitbang'] \
-		   and not key.startswith('Version>')\
-		   and key not in ('_fuckers','PATH','_path','_inject_debug_data',
-		                   'thumbnail', '_thumbnail', 'source_path', 'set',
-		                   '_thumbnail_decoded', 'version_latest','shot_count')\
-		   and key not in ['So','SoSu','Lu','LuSu','Re',
-		                   'Vi','ViSu','Wid','Plo','Em']:
-			print 'Entity.__setattr__', key
+		# Som debug code for detecting wrongly setting attrs on entity. Just too
+		# bloody annoying, and doesnt work properly with CustomColumns, so deal
+		# with this later...
+		##if key not in meta['schema'] \
+		##   and key not in meta['custom_columns'] \
+		##   and key not in meta['extra_shitbang'] \
+		##   and not key.startswith('Version>')\
+		##   and key not in ('_fuckers','PATH','_path','_inject_debug_data',
+		##                   'thumbnail', '_thumbnail', 'source_path', 'set',
+		##                   '_thumbnail_decoded', 'version_latest','shot_count')\
+		##   and key not in ['So','SoSu','Lu','LuSu','Re',
+		##                   'Vi','ViSu','Wid','Plo','Em']:
+		##	print 'Entity.__setattr__', key
 		self.__dict__[key] = value
 
 		# fastgrid
@@ -520,12 +523,12 @@ class Entity(_basebase):
 		assert schema['relationship_type'] == 'm2o'#in ('m2o','o2o','m2m')
 		#assert not schema.get('many_to_many') == 'list'
 
-		if not use_cache or not hasattr(self, RELX+link_column):
+		if not use_cache or not hasattr(self, _RELX+link_column):
 			parent_ent = _find_one(parent_type,
 			                       id=self[link_column+'_id'])
 			self.set_relationship_attr(link_column, parent_ent, use_list=False)
 			return parent_ent
-		return self[RELX+link_column]
+		return self[_RELX+link_column]
 
 
 	def _fetch_children(self, child_type,
@@ -537,8 +540,8 @@ class Entity(_basebase):
 		link_column = child_type.lower() + 's'                                  # versions
 		relation_column = relation_column or self.entity_type.lower()+'_id'     # take_id
 
-		if use_cache and hasattr(self, RELX+link_column):
-			return self[RELX+link_column]
+		if use_cache and hasattr(self, _RELX+link_column):
+			return self[_RELX+link_column]
 
 		other_side = _find(child_type,
 		                   [[relation_column, 'is', self.id]],
@@ -611,7 +614,7 @@ class Entity(_basebase):
 
 
 	def set_relationship_attr(self, key, value, use_list=False):#, inject_hack_shit=False):
-		if RELX and key.startswith(RELX):
+		if _RELX and key.startswith(_RELX):
 			warnings.warn("Entity.set_relationship_attr() - key shouldn't start with underscore")
 			key = key[1:]
 
@@ -634,17 +637,17 @@ class Entity(_basebase):
 							value[i] = entity_class(ent)
 				elist = value[0].__entitylist_class__()
 				elist._inject_data(value)
-			self.__dict__[RELX+key] = elist
+			self.__dict__[_RELX+key] = elist
 			self._KoLuMnS[key] = 'set_relationship_attr'
 			return elist
 		else:
 ##			# fastgrid
 ##			if inject_hack_shit:# @ent_or_dict
-##				self.__dict__[RELX+key] = value
+##				self.__dict__[_RELX+key] = value
 ##				# /fastgrid
 ##			else:
-##				self.__dict__[RELX+key] = value
-			self.__dict__[RELX+key] = value
+##				self.__dict__[_RELX+key] = value
+			self.__dict__[_RELX+key] = value
 			self._KoLuMnS[key] = 'set_relationship_attr'
 			return value
 
@@ -697,8 +700,8 @@ class _List_BaseClass(object):
 		return repr(txt)
 
 	def repr_object(self, html=False):
-		text = ('{RELX}{name} ({count} items) at {address}{suffix}'\
-		        .format(RELX = '&lt;'if html else '<',
+		text = ('{_RELX}{name} ({count} items) at {address}{suffix}'\
+		        .format(_RELX = '&lt;'if html else '<',
 		                suffix = '&gt;'if html else '>',
 		                name = self.__class__.__name__,
 		                address = hex(id(self)).upper().replace('X', 'x'),
@@ -771,6 +774,7 @@ class EntityList(_List_BaseClass, _basebase):
 	             extract_thumbnails = None,
 	             _timing = None,
 	             auto_execute = _AUTO_EXECUTE,
+	             map_entity = None,
 	             empty = False):
 		if empty:
 			self._empty = True
@@ -796,10 +800,15 @@ class EntityList(_List_BaseClass, _basebase):
 				self.entity_type = None
 
 		#self._columns = columns
-		self._config = {'extract_thumbnails':extract_thumbnails,
-		                'initial_args': initial_args,
-		                'auto_execute': auto_execute,
-		                'load_id': load_id}
+		if map_entity is None:
+			map_entity = _qshot._QGRID_ENTITY
+		self._config = {
+		    'extract_thumbnails':extract_thumbnails,
+		    'initial_args': initial_args,
+		    'auto_execute': auto_execute,
+		    'load_id': load_id,
+		    'map_entity': map_entity
+		}
 		self._timing = _timing or {}
 
 		self._records = None
@@ -825,8 +834,7 @@ class EntityList(_List_BaseClass, _basebase):
 			if not raw:
 				raise Exception('no shit found')
 			return raw[key]
-		else:
-			raise AttributeError(key)
+		return getattr(self, key)
 
 	def __slice__(self, key):
 		if isinstance(key, int):
@@ -898,7 +906,7 @@ class EntityList(_List_BaseClass, _basebase):
 	def __execute(): pass
 
 	def execute(self, expire=_DEFAULT_EXPIRE, query_name='',
-	            session=None, connection=None, map_to_entity=True):
+	            session=None, connection=None, map_entity=None):
 		"""
 		Compile a ``QuerySet`` to a standard Sql SELECT statement and execute it.
 		This is significantly faster than using SqlAlchemy.
@@ -917,7 +925,7 @@ class EntityList(_List_BaseClass, _basebase):
 		self._querystring, self._connection, self._raw = \
 		    self.execute_raw(query_name, session, connection, return_result_only=False)
 
-		self._cast_to_entity(map_to_entity)
+		self._cast_to_entity(map_entity)
 
 		if expire:
 			self.expire()
@@ -947,12 +955,16 @@ class EntityList(_List_BaseClass, _basebase):
 ##		return self
 
 
-	def _cast_to_entity(self, map_to_entity=True):
-		len(self)
+	def _cast_to_entity(self, map_entity=None):
+		#len(self)
 ##		self._timing['add projectcache/init entities'] = time.time()
 ##		for row in self._raw:
+		if map_entity is None:
+			map_entity = self._config['map_entity']
+
 		for row in self._raw:
 			row['entity_type'] = self.entity_type
+
 		if self._raw:
 			import cache as _api_cache
 			tm = time.time()
@@ -976,13 +988,13 @@ class EntityList(_List_BaseClass, _basebase):
 
 		tm = time.time()
 		ENTITIES = False
-		if self.__entity_class__ and map_to_entity:
+		if self.__entity_class__ and map_entity:
 			for i, x in enumerate(self._raw):
-				if _qshot.QGRID_ENTITY:
-					if not isinstance(x, self.__entity_class__):
-						self._raw[i] = self.__entity_class__(x)
-				else:
-					_qshot.QGRID_ENTITY # breakpoint
+##				if _qshot._QGRID_ENTITY:
+				if not isinstance(x, self.__entity_class__):
+					self._raw[i] = self.__entity_class__(x)
+##				else:
+##					_qshot._QGRID_ENTITY # breakpoint
 ##				else:
 ##					x['_KoLuMnS'] = x.keys()
 		self._timing['init entities'] = round(time.time()-tm, 3)
@@ -1023,6 +1035,10 @@ class EntityList(_List_BaseClass, _basebase):
 		else:
 			raise Exception('always make nice')
 		return self
+
+	def fetch_custom_columns(self):
+		import qshot.api.properties
+		qshot.api.properties.fetch(self)
 
 	def expire(self):
 		"""Remove references to the ``QuerySet``, ``ConnectionWrapper``, close any
@@ -1165,8 +1181,8 @@ class EntityList(_List_BaseClass, _basebase):
 			raise TypeError('expire/query')
 
 		joinedload = self._queryset.args.get('joinedload')
-		if joinedload==_qshot.NO_VALUE:
-			raise Exception("self._queryset.args['joinedload'] = _qshot.NO_VALUE")
+		if joinedload==_qshot._NO_VALUE:
+			raise Exception("self._queryset.args['joinedload'] = _qshot._NO_VALUE")
 
 		if joinedload:
 			raise QueryError('Queries that have joinedload can only be executed through SqlALchemy')
@@ -1288,13 +1304,13 @@ class EntityList(_List_BaseClass, _basebase):
 		return data
 
 	def _fetch_or_return_fetched(self, key):
-		if not hasattr(self, RELX+key):
+		if not hasattr(self, _RELX+key):
 			func = getattr(self, 'fetch_'+key)
 			data = func()
-			if hasattr(self, RELX+key):
-				raise qshot.QueryRefactorError(RELX+key)
-			setattr(self, RELX+key, func())
-		return getattr(self, RELX+key)
+			if hasattr(self, _RELX+key):
+				raise qshot.exc.QueryRefactorError(_RELX+key)
+			setattr(self, _RELX+key, func())
+		return getattr(self, _RELX+key)
 
 
 ##if __name__=='__main__':

@@ -58,25 +58,21 @@
   Geography.
 """
 from __future__ import print_function
-
-# globals for some things we're testing right now
-SHARE_DATA = True
-
 import os as _os
 import sys as _sys
 
 from _qshot_bootstrap import (__version__, __detailed_version__, __version_string__,
                               __doc_version__, __release_date__, __previous_version__,
-                              __id__,  __id2__, DatabaseConfig, QT_VERSION, _QT5,
-                              _PYQT, _PYQT4, _PYQT5, _PYSIDE, _PYSIDE1, _PYSIDE2, _QWEBVIEW)
+                              __id__,  __id2__, DatabaseConfig, QT_VERSION, _QT5, _AVOID_QT5_ERRORS,
+                              _PYQT5, _PYSIDE, _PYSIDE1, _PYSIDE2, _QWEBVIEW)
 database_config = DatabaseConfig()
 
 import qshot.startup as _startup
 from qshot.startup import (LoggedInUser, get_environment,
-                           USERNAME, HOSTNAME, EXECUTABLE, STANDALONE,
+                           USERNAME, HOSTNAME, EXECUTABLE,
                            _SESSION, ROOT, ROOT_PACKAGE, ROOT_EXTERNAL,
-                           DEV, BETA, LOCATION, _QVISTEN_PYTHON)
-_PY2 = _sys.version_info[0] == 2
+                           DEV, _QVISTEN_PYTHON)
+from qshot.startup import LOCATION as _LOCATION
 
 _startup.startup()
 del(_startup, DatabaseConfig)
@@ -86,14 +82,16 @@ del(_startup, DatabaseConfig)
 import time as _time
 _tm = _time.time()
 
-QGRID_ENTITY = True
-RELX = '_' # backwards compatibility stupidity
+_QGRID_ENTITY = True
+_CUSTOM_COLUMNS = True
+_RELX = '_' # backwards compatibility stupidity
+_NOCOMMIT = False
 
 # Silly Bid Days hack for showing FAKE numbers to artists.
 # Disabled, but we'll leave it around for a while, in case
 # Sylvia or Arntzen want it back
 _SYLVIAS_HACK = False
-_REAL_BID = False ## USERNAME == 'j2o' or USERNAME.startswith('sylvia')
+_REAL_BID = False
 
 
 def __IMPORTS(): pass
@@ -101,31 +99,25 @@ def __IMPORTS(): pass
 from qshot.lib.qpath import Path, PathStr
 import qshot.lib.helpers as helpers
 from qshot.lib.dicts import sdict, odict
-#import qshot.config as qsconfig
 
-# Set the default Qt version. This will be switched automatically to PySide
-# inside Maya/Nuke when Qt is imported. To force using PySide with standalone
-# Python, change this here
 import qshot.core as core
 import qshot.config.debug2 as debug
-from qshot.core.exceptions import *
+import qshot.config.beta as beta
+import qshot.core.exceptions as exc
+#from  qshot.core.exceptions import ArgumentError
 from qshot.core import (connect_to_app2, connect_app2018, RAISE_HELL, catch_errors,
                         swallow)
 
 #-------------------------------------------------------------------------------
 def __SCRIPT_PATHS(): pass
-PYTHON  = 'C:/python27/python.exe'
-PYTHONW = 'C:/python27/pythonw.exe'
-if not _os.path.exists(PYTHON):
-	PYTHON  = 'C:/python2'+'6/python.exe'
-	PYTHONW = 'C:/python2'+'6/pythonw.exe'
+_PYTHON  = 'C:/python27/python.exe'
+_PYTHONW = 'C:/python27/pythonw.exe'
 
 # ==============================================================================
 
 def __CONSTANTS(): pass
 
-NO_VALUE = -666.12345 # sometimes we want to use None, '' or 0; so test against this
-NO_VALUE_WHY = NO_VALUE
+_NO_VALUE = -666.12345 # sometimes we want to use None, '' or 0; so test against this
 
 class _NULL:
 	def __nonzero__(self):
@@ -156,6 +148,13 @@ def playblast():
 	qshot.programs.maya.playblast_gui.PlayblastGui()
 
 def qshot(*args, **kwargs):
+	# This is kind'a broken, though works inside Maya
+	##from _qshot_bootstrap import _show_splashscreen
+	##qapp, splashscreen = _show_splashscreen()
+	##
+	##import qshot.gui.manage as manage
+	##app, window = manage.launch(splashscreen=splashscreen)
+	##qapp.exec_()
 	import qshot.gui.manage as manage
 	app, window = manage.launch()
 	return app, window
@@ -188,8 +187,6 @@ def snapshot(sourcefile='', gui=True, **kwargs):
 		import pymel.all as p
 		sourcefile = p.sceneName()
 		if not sourcefile:
-			return
-		if '/anim/' in sourcefile and not p.optionVar.get('qload_snapshotAnim'):
 			return
 		snap.main(sourcefile, dialog=gui, **kwargs)
 	else:
@@ -336,7 +333,7 @@ class Command(object):
 
 def storage(what=''):
 	what = what or ''
-	if 'elias' in what or LOCATION == 'animando':
+	if 'elias' in what or _LOCATION == 'animando':
 		storage = 'S:/pipeline/qshot_storage2/animando'
 	elif 'kongsberg_protector' in what:
 		storage = 'P:/kongsberg_protector/.config'
@@ -390,12 +387,6 @@ def PRINT(text, error_text='', flush=False, what='', dev=False):
 		except Exception as err:
 			print('Print error: ' + repr(err))
 
-def crashprint(category, text):
-	# qload_thumbnail - c:\qvisten_pipeline\qshot-dev\qshot\apps\published\actions.py
-	# tagcrash
-	if category=='adfadfasdfasdf':
-		print(text)
-
 
 class _Constants:
 	from  qshot.lib.qpath.qpath import FILETYPES_DOCUMENT, FILETYPES_IMAGE, FILETYPES_MOVIE
@@ -426,6 +417,7 @@ class _Constants:
 
 	precommit = True
 	precommit_true = True
+	precommit_false = False
 
 	mediaviewer_enableStuff = True
 	mediaviewer_separate_window = 'separate_window'
@@ -498,13 +490,27 @@ class _Constants:
 	THUMBNAIL_SCREENGRAB = 'thumbnail_screengrab'
 	PASTE_IMAGE= 'pasteImage'
 
+	api_customcolumn = 'CUSTOM CUNT'
+	api_changedvalue = 'CHANGED CUNT'
+
+	#api_changed    = 'changed-x'
+	#api_unchanged  = 'unchanged-x'
+	#api_entity_type= 'entity_type-x'
+	#api_changed2   = 'changed'
+	#api_unchanged2 = 'unchanged'
+	#api_old_value  = 'old_value'
+	#api_new_value  = 'new_value'
+
 	class qload:
 		pf_step = 'step'
+	properties = 'customcolumns'
+
+	# IDE navigation helpers
+	CLOTH_PROPT_HACK = 'cloth_sim'
+
 C = constants = _Constants()
 
-NOCOMMIT = False
-
-def entity_hash(entities, update_entity=True):
+def _entity_hash(entities, update_entity=True):
 	if not entities:
 		return entities
 
@@ -538,11 +544,16 @@ def entity_hash(entities, update_entity=True):
 		return hashes[0]
 	return hashes
 
-
 if __name__=='__main__':
+	#import qshot
+	#things = []
+	#for k in sorted(dir(qshot)):
+	#	if not k.startswith('__'):
+	#		things.append('%s %s' % (str(type(getattr(qshot,k))).rjust(20), k))
+	#print('\n'.join(sorted(things)))
 	import qshot
 	things = []
-	for k in sorted(dir(qshot)):
+	for k in sorted(globals()):
 		if not k.startswith('__'):
-			things.append('%s %s' % (str(type(getattr(qshot,k))).rjust(20), k))
+			things.append('%s %s' % (str(type(globals()[k])).rjust(20), k))
 	print('\n'.join(sorted(things)))

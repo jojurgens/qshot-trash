@@ -473,6 +473,7 @@ class EntityPage_Gui(object):
 		            modules        = self.config_page.classes,
 		            gridConfig     = self.config_page['gridConfig'],
 		            objectName2018 = self.parentName2018+'/grd',
+		            addCustomColumns=self.page_type=='Shot',
 		            logName        =  (('%sPage' if self.config_page['is_subtab']
 		                                else '%sSubTab') % self.config_page['page_type'])
 		            )
@@ -665,7 +666,7 @@ class EntityPage_Gui(object):
 			else:
 				print('This page has no mainTabs')
 			if errors=='strict':
-				raise qshot.UserError('This page has no mainTabs')
+				raise qshot.exc.UserError('This page has no mainTabs')
 		else:
 			curr = self.panels['main'].page_layout.centerTabWidget.currentIndex() # this need refactor, oh man
 			if curr==0:

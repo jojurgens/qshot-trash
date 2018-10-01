@@ -3,6 +3,8 @@ def launch():
 	from manage import launch
 	return launch()
 
+_CRAZYCRASH = False
+
 # to run in Maya:
 '''
 """

@@ -1,7 +1,7 @@
 # -*- coding: utf-8-*-
 
 import os, time, sys
-from qshot.qt import QtGui, QtCore, Qt, assertParent
+from qshot.qt import QtGui, QtCore, Qt
 tm = time.time()
 # ------------------------------------------------------------------------------
 # set sys.path

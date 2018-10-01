@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-__all__ = ['AssetCache', 'batch_create', 'create']
+__all__ = ['AssetInfo', 'batch_create', 'create_asset']
 
 import time
 import qshot
@@ -18,11 +18,12 @@ import qshot.loggers2 as loggers
 _log = loggers.getLogger(loggers.getLogName(__file__))
 
 
-def create(code    = '',
-           project = None,
-           assert_unique = True,
-           commit = True,
-           **kwargs):
+def create_asset(code, type='',
+                 project = None,
+                 assert_unique = True,
+                 add_to_session = True,
+                 commit = True,
+                 **kwargs):
 	"""
 	Create an Asset record. The ``project`` and ``code`` arguments are required.
 
@@ -42,107 +43,58 @@ def create(code    = '',
 	   UniqueNameError: An Asset named 'monkey' already exists on project 'my_happy_project'
 	"""
 	_log.notice('Create Asset')
-	args = kwargs.copy()
-	args['code'] = code
+	args = dict((k,v) for k,v in locals().items()
+	                  if k not in ('assert_unique', 'add_to_session', 'commit',
+	                               'kwargs', 'project', 'code'))
+	args.update(kwargs)
+
+	columns, wrongness = m.Asset.columns(), []
+	for k in sorted(args.keys()):
+		if k not in columns:
+			wrongness.append(k)
+	if wrongness:
+		raise qshot.exc.SchemaError("Asset has no column(s) named %s" % ', '.join(wrongness))
 
 	if not code:
 		raise ValueError('Code field is empty')
 	project = _base.resolve('Project', project)
-	args['project'] = project
 
 	if assert_unique:
 		if not project or project.id is None:
 			# project must be comitted in order to check uniqueness. Probably stupid
-			raise qshot.ArgumentError('Cannot check uniqueness of asset name when no project '
+			raise qshot.exc.ArgumentError('Cannot check uniqueness of asset name when no project '
 			                          'specified, or project hasn\'t been comitted yet')
 		assets_w_same_code = db.execute(
 		    "SELECT id, code from Asset where code='%s' and project_id=%s" % (code, project.id))
 		if assets_w_same_code:
-			raise qshot.UniqueNameError("An Asset named '%s' already exists on project '%s'"
+			raise qshot.exc.UniqueNameError("An Asset named '%s' already exists on project '%s'"
 			                           % (code, project.code))
 
-	ARGS = {}
-	columns = m.Asset.columns()
-	for k, v in args.items():
-		if k in columns:
-			ARGS[k] = v
+	ENTITY = m.Asset(code, project, **args)
+	if add_to_session or commit:
+		ENTITY.add_to_session()
 
-	ENTITY = m.Asset(**ARGS)
-	ENTITY.add_to_session()
-	qshot.constants.GALLERY
 	if commit:
 		ENTITY.commit()
-		AssetCache.clear()
-	else:
-		raise qshot.ArgumentError('commit is False') # must have done something stupid
-
+		from . import cache
+		cache.AssetCache.clear()
+		AssetInfo.clear()
 	return ENTITY
 
-def batch_create(project, xassets, assert_unique = True,
-                 add_to_session = None, commit = True,
-                 error_callback=None):
-	# TODO: Not sure if add_to_session works correcvtly
-	_log.notice('create ASSET')
-	if add_to_session is False and commit is True:
-		raise qshot.ArgumentError("add_to_session is False and commit is True")
-	if commit:
-		add_to_session = True
-
-	if not error_callback:
-		def error_callback(error):
-			raise Exception(error)
-
-	asset_codes = [x.get('code') for x in xassets]
-	if any([x is None for x in asset_codes]):
-		error_callback('Name missing on some assets')
-
-	if len(xassets) != len(set(asset_codes)):
-		import collections
-		dupes = set([x for x in asset_codes if asset_codes.count(x) > 1])
-		error_callback('Duplicate asset names: %s' % dupes)
-
-	project = _base.resolve('Project', project)
-	querystr = ("SELECT code FROM Asset where project_id=%i AND retired=0 AND code IN ('%s')"
-	            % (project.id, "','".join(asset_codes)))
-	dupes = db.execute(querystr)
-
-	if len(dupes)==1:
-		error_callback("An asset named '%s' already exists" % dupes[0]['code'])
-	elif len(dupes) > 1:
-		error_callback("Assets named '%s' already exists" % '","'.join(asset_codes))
-
-	db_assets = []
-	for data in xassets:
-		ass = m.Asset()
-		db_assets.append(ass)
-		if add_to_session:
-			ass.project = project
-		#db_assets.
-		columns = m.Asset.columns()
-		for k, v in data.items():
-			if k in columns:
-				ass[k] = v
-			else:
-				print "Warning: No column named '%s' exists on table Asset" % k
-		print ass
-
-	if commit or add_to_session:
-		[ass.add_to_session() for ass in db_assets]
-	if commit:
-		m.Asset.commit()
-		AssetCache.clear()
-
-	return db_assets
+def create(*args, **kwargs):
+	qshot.RAISE_HELL('renamed function create')
+	return find_galleryitems(*args, **kwargs)
 
 
-class AssetCache(object):
+class AssetInfo(object):
 	"""
 	Holds various asset data. Fetches data the first time it is requested, then
 	caches it and returns the cached data upon subsequent requets. Call each method
-	with ``refresh=True``, or use Use ``AssetCache.clear()`` to refresh the data.
+	with ``refresh=True``, or use Use ``AssetInfo.clear()`` to refresh the data.
 	"""
 
-	__shared_state__ = {'_subtypes': None,
+	__shared_state__ = {'_types': {},
+	                    '_subtypes': None,
 	                    '_techniques': None,
 	                    '_projects_with_subtypes': None,
 	                    '_projects_with_descriptions': None,
@@ -173,7 +125,7 @@ class AssetCache(object):
 			self._project_assets[projectname] = \
 			    db.execute(("SELECT code, type, id FROM asset"
 			                 " WHERE projectname = '%s' AND retired=0") % projectname,
-			               query_name = 'q::AssetCache.get_assets_in_project')
+			               query_name = 'q::AssetInfo.get_assets_in_project')
 		return self._project_assets[projectname]
 
 	def get_projects_with_subtypes(self, refresh=False): # unittest 237239
@@ -188,12 +140,11 @@ class AssetCache(object):
 			result = db.execute(('SELECT projectname FROM Asset'
 			                     ' WHERE subtype IS NOT NULL AND subtype!=""'
 			                     ' GROUP BY project_id'),
-			                    query_name = 'q::AssetCache.get_projects_with_subtypes')
+			                    query_name = 'q::AssetInfo.get_projects_with_subtypes')
 
 			self._projects_with_subtypes = [x['projectname'] for x in result]
-			print 'AssetCache - get_projects_with_subtypes', round(time.time()-tm, 3)
+			print 'AssetInfo - get_projects_with_subtypes', round(time.time()-tm, 3)
 		return self._projects_with_subtypes
-
 
 	def get_projects_with_descriptions(self, refresh=False): # unittest 237239
 		"""Returns list of projects that have the description field set."""
@@ -207,12 +158,28 @@ class AssetCache(object):
 			                     ' WHERE description IS NOT NULL'
 			                     ' AND description != "" AND projectname!="knutsen"'
 			                     ' GROUP BY projectname'''),
-			                    query_name = 'q::AssetCache.get_projects_with_descriptions')
+			                    query_name = 'q::AssetInfo.get_projects_with_descriptions')
 
 			self._projects_with_descriptions = [x['projectname'] for x in result]
-			print 'AssetCache - get_projects_with_descriptions', round(time.time()-tm, 3)
+			print 'AssetInfo - get_projects_with_descriptions', round(time.time()-tm, 3)
 		return self._projects_with_descriptions
 
+	def get_types(self, project_id, refresh=False):
+		"""Returns list of all asset types on given project"""
+		if project_id not in self._types or refresh:
+			querystr = ("SELECT `type` FROM Asset"
+			            " WHERE `type`!='' AND `type` IS NOT NULL AND project_id=%i"
+			            " GROUP BY `type` ORDER BY `type`") % project_id
+			result = db.execute(querystr, query_name = 'q::AssetInfo.get_subtypes')
+
+			types = [x['type'] for x in result]
+			types_lower = [x['type'] for x in result]
+
+			for x in ('Char', 'Set', 'Prop'):
+				if x.lower() not in types_lower:
+					types.append(x)
+			self._types[project_id] = sorted(set([t.capitalize() for t in types]))
+		return self._types[project_id]
 
 	def get_subtypes(self, refresh=False, project_id=None): # unittest 237239
 		"""Returns list of all asset subtypes on all projects."""
@@ -228,10 +195,9 @@ class AssetCache(object):
 				            "    'Object Characters', 'Old School Characters', 'Character', 'Stationary')"
 				            "    AND subtype IS NOT NULL"
 				            " GROUP BY subtype ORDER BY subtype")
-			result = db.execute(querystr, query_name = 'q::AssetCache.get_subtypes')
+			result = db.execute(querystr, query_name = 'q::AssetInfo.get_subtypes')
 			self.subtypes = [x['subtype'] for x in result if x['subtype']]
 		return self.subtypes
-
 
 	def get_techniques(self, refresh=False): # unittest 237239
 		"""Returns list of values that have been set in the Asset.techniques column
@@ -241,9 +207,9 @@ class AssetCache(object):
 			result = db.execute(('SELECT technique FROM asset '
 			                      'WHERE technique IS NOT NULL AND technique!="" '
 			                      'GROUP BY technique ORDER BY technique'),
-			                     query_name = 'q::AssetCache.get_techniques')
+			                     query_name = 'q::AssetInfo.get_techniques')
 			self._techniques = [x['technique'] for x in result]
-			print 'AssetCache - get_techniques', round(time.time()-tm, 3)
+			#print 'AssetInfo - get_techniques', round(time.time()-tm, 3)
 		return self._techniques
 
 

@@ -38,7 +38,9 @@ class AppRegistry(object):
 		               'tags': None, # cache
 		               # qshot main gui only
 		               'BatchGuiApp':[],
-		               'tagCombo': {},
+		               'subscribers': {
+		                   'tagWidgets': {},
+		                   },
 		               'import_take': None }
 		self.pagewidgets = {'tagListWidget': {}}
 		self.qtwidgets = {} # only used by qshot.qt.qtwidgets
@@ -201,11 +203,11 @@ class Application(object):
 
 	@property
 	def dbconfig(self):
-		import qshot.api.config2 as api_config2
-		return api_config2.Config2()
+		import qshot.api.config as config
+		return api_config.Config2()
 ##		if not self._dbconfig:
-##			import qshot.api.config2 as api_config2
-##			self._dbconfig = api_config2.Config2()
+##			import qshot.api.config as api_config
+##			self._dbconfig = api_config.Config2()
 ##		return self._dbconfig
 
 	def set_context(self, entity, project=None, task=None, version=None,
@@ -229,6 +231,8 @@ class Application(object):
 		Returns a context for the given entity - and task and version when passed.
 		The context is *not* set as the app-wide context.
 		Use ``Application.set_context()`` for that."""
+		if isinstance(entity, (basestring, int, long)):
+			raise TypeError('Not enough information to resolve entity')
 		if not project:
 			if entity.get('entity_type', entity.get('type', None))=='Project':
 				project = entity # stupid, but helps us avoid some bugs
@@ -281,7 +285,9 @@ class Application(object):
 				self.set_context(self.project)
 				return self.project
 			else:
-				raise Exception('No project specified')
+				from qshot.config import default_projects
+				prj = default_projects['default']
+				project = self.cache.projects.get(prj['id'])
 		else:
 			from qshot.api import Entity, cache
 			if isinstance(project, (Entity, cache.CachedEntity)):
@@ -1052,6 +1058,13 @@ class Gui(object):
 			self.__class__._vlc_widget = vlcgui.PlayerWidget(parent, self)
 		return self._vlc_widget
 
+	def data_changed(self, **args):
+		# Some Qshot specific hacking here. We gonna fix this soonishly
+		# Do stuff after Api.set_column_value etc has been called.
+		#Not sure how to implement this yet.
+		if hasattr(self.window, 'data_changed'):
+			self.window.data_changed(args)
+
 Application._gui_class = Gui
 
 
@@ -1073,10 +1086,13 @@ class Api(object):
 		return self._db.select(table, columns, where,
 		                            group_by, order_by, _secret_arg='3jkedjeie')
 
-	def set_column_value(self, entity_type, ids, key, value, return_type):
-		self.registry_set_column_value.append([entity_type, ids, key, value])
-		return self._db.set_column_value(entity_type, ids, key, value, return_type,
-		                                 _secret_arg='3jkedjeie')
+	def set_column_value(self, entity_type, ids, column, value, return_type):
+		args = locals().copy(); del args['self'], args['return_type']
+		self.registry_set_column_value.append([entity_type, ids, column, value])
+
+		args['result'] = self._db.set_column_value(**args)
+		self.app.gui.data_changed(what='set_column_value', **args)
+		return args['result']
 
 	def find(self, *args, **kwargs):
 		self.registry_find.append([args, kwargs])
@@ -1094,8 +1110,8 @@ class Api(object):
 		tasks = Task.find(link_column==link_id, Task.step==step)
 		if not tasks:
 			import qshot.api.task as api_task
-			task = api_task.create({'entity_type': link_type, 'id': link_id},
-			                       step = step, **kwargs)
+			task = api_task.create_task({'entity_type': link_type, 'id': link_id},
+			                            step = step, **kwargs)
 			return [task]
 		else:
 			for t in tasks:
@@ -1140,6 +1156,8 @@ class Cache(object):
 					api_cache.Tags.insert(**insert_values)
 			return self.registry.things['tags']
 
+	def ensure_we_have_the_cache_hohey(self, project):
+		self
 
 	def get(self, what):
 		return self.tags

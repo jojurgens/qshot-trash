@@ -7,11 +7,10 @@ from copy import deepcopy
 
 import qshot
 from qshot import constants as c
-from qshot import ArgumentError
+from qshot.core.exceptions import ArgumentError
 
 import qshot.lib.helpers as h
 import qshot.sql.helpers as sqh
-import query_helpers as qh
 import qshot.sql.model as m
 from qshot.sql.model import AND, OR, NOT
 from qshot.sql.schema import SCHEMA
@@ -216,7 +215,7 @@ class QuerySet(object):
 							cond['conditions'] = 'RELATIONAL CONDITION HACK'
 		except:
 			if 'RELATIONAL CONDITION HACK' in unicode(conditions):
-				raise qshot.FilterError('RELATIONAL CONDITION HACK')
+				raise qshot.exc.FilterError('RELATIONAL CONDITION HACK')
 		"""
 		if conditions and not conditions['conditions']:
 			log.debug('Empty condition')
@@ -291,7 +290,7 @@ class QuerySet(object):
 				elif c[1].lower().startswith('desc'):
 					col = col.desc()
 				else:
-					raise qshot.ArgumentError("Second value in `order_by` entry must be 'asc' or 'desc'")
+					raise ArgumentError("Second value in `order_by` entry must be 'asc' or 'desc'")
 				cols.append(col)
 			else:
 				cols.append(c)
@@ -301,7 +300,7 @@ class QuerySet(object):
 	def add_expressions(self, query_name, *expressions):
 		##if not os.getenv('RUNNING_UNITTEST'):
 		##	allow = ['q::reader.add_master_version_to_shot',
-		##	         ' > api.project.find',
+		##	         ' > api.project.find_project',
 		##	         'q::GridLoader._loadProgressively']
 		##	if not any([x in query_name for x in allow]):
 		##		qshot.RAISE_HELL('expressions')

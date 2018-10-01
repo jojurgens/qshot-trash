@@ -31,7 +31,7 @@ class Grouping2018(object):
 			LOG.warn('_setgroupConf18 - Unknown calller %s' % caller)
 
 		if groupConf18 in (None, False, '', [],{},[{}],'turnOffMotherFucker'):
-			raise qshot.ArgumentError('group what?')
+			raise qshot.exc.ArgumentError('group what?')
 			return
 
 		groupConf18 = self._validateAndClean(groupConf18)
@@ -221,7 +221,7 @@ class GroupingControl(QtGui.QWidget):
 						            clicked = self.app18.preferences2018.save)
 					qtw2.PushButton(self, fixedSize=(20,29), flat = True,
 						            icon = qicons.actions.undo_grey_16,
-						            clicked = self._grid.restoreDefaults)
+						            clicked = self._grid.__restoreDefaults)
 					build_reload_button(self, self.buttonLayout)
 					build_wing_button(self, self.buttonLayout)
 
@@ -265,7 +265,7 @@ class GroupingControl(QtGui.QWidget):
 
 	def _startNew(self):
 		import subprocess
-		command = r'%s %s\qgrid2\demos\demo_grouping.pyw' % (qshot.PYTHONW, qshot.ROOT)
+		command = r'%s %s\qgrid2\demos\demo_grouping.pyw' % (qshot._PYTHONW, qshot.ROOT)
 		print command
 		subprocess.Popen(command)
 

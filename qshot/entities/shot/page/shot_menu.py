@@ -75,19 +75,19 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 					       self.purge,
 					       qicons2.actions.kill,
 					       tooltip = qhelp.purge_shot,
-				           enabled=qshot.LOCATION!='external')
+				           enabled=qshot._LOCATION!='external')
 
 			makeAction(editMenu, "Delete Shot",
 				       self.retire,
 				       qicons2.actions.kill,
 				       tooltip = qhelp.delete_shot,
-				            enabled=qshot.LOCATION!='external')
+				            enabled=qshot._LOCATION!='external')
 
 	def setup_version_actions(self):
 		self.makeAction('Search for new versions',
 	                    self.scan_versions,
 	                    qicons2.actions.search,
-		                enabled=qshot.LOCATION!='external')
+		                enabled=qshot._LOCATION!='external')
 
 	def addActions_editShot(self):
 		editMenu = QtGui.QMenu(self)
@@ -117,7 +117,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	               qicons.filetypes.wav.getQIcon(),
 		           tooltip = ("Apply a single audio file to selected shots,\n"
 		                      "and set 'Audio offset' to match 'Edit In'"),
-		           enabled=qshot.LOCATION!='external')
+		           enabled=qshot._LOCATION!='external')
 
 		return editMenu
 

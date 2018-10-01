@@ -17,38 +17,25 @@ COMPLETER_DEFAULT_MINIMUMWIDTH = 200
 
 
 class CompleterPopup(qg.QListView):
-
 	def showEvent(self, event):
 		if self.verticalScrollBar().isVisible():
 			self.setMinimumWidth(self.sizeHintForColumn(0) + 20)
 		else:
 			self.setMinimumWidth(self.sizeHintForColumn(0) + 5)
-##		self.setMinimumHeight(self.sizeHint().height())
 		super(CompleterPopup, self).showEvent(event)
 
-
 class Completer(qg.QCompleter):
-
 	def __init__(self, words, parent, APPX, column = ''):
 		super(Completer, self).__init__(words, parent)
 		if APPX:
 			self.appx = qshot.core.connect_to_app2(self, APPX, 'TagCompleter')
-		else:
-			self.appx = None
 		self.setCaseSensitivity(Qt.CaseInsensitive)
 		self.setPopup(CompleterPopup(parent))
-
 
 class TagCompleter(Completer):
 	def __init__(self, words, parent, APP, entity_type='', project_id=None, **swallow):
 		words = APP.cache.tags.get(entity_type, project_id)
 		super(TagCompleter, self).__init__(words, parent, APP)
-
-
-##class AssetCompleter(Completer):
-##	def __init__(self, words, parent, APP, entity_type = '', project_id = None, column = ''):
-##		words = [entity_type, 'p:%s' % project_id, 'a','ab','abc']
-##		super(AssetCompleter, self).__init__(words, parent, APP)
 
 
 class Editor2(xmultitagedit.XMultiTagEdit):
@@ -59,14 +46,8 @@ class Editor2(xmultitagedit.XMultiTagEdit):
 		super(Editor2, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.__debug('')
-		if not APPX:
-			APPX = qshot.core.get_app_from_parent(parent)
-		try:
-			self.appx = qshot.core.connect_to_app2(self, APPX, 'TagEditor2')
-		except:
-			# Fix later: app not set on any parent when instancing Editor in ui file
-			self.appx = None
-			print('app not set on any parent when instancing Editor in ui file')
+		if APPX:
+			self.app18 = qshot.core.connect_to_app2(self, APPX, 'TagEditor2')
 		self.tagCreated.connect(self._emitValueChanged)
 		self.tagRemoved.connect(self._emitValueChanged)
 		self._instaLoad = False
@@ -81,7 +62,13 @@ class Editor2(xmultitagedit.XMultiTagEdit):
 	def setCompleterClass(self, completerClass=None,
 	                      instaLoad=False, **completerArguments):
 		self._completerArguments = completerArguments
-		self._completerClass = completerClass
+		if completerClass:
+			self._completerClass = completerClass
+		elif completerArguments['column']=='tagstr':
+			self._completerClass = TagCompleter
+		else:
+			raise qshot.exc.ArgumentError('completerClass')
+
 		if instaLoad:
 			self._instaLoad = True
 			self.setCompleter()
@@ -108,9 +95,12 @@ class Editor2(xmultitagedit.XMultiTagEdit):
 
 	@qshot.catch_errors
 	def setCompleter(self, completer=None):
+		#Hack:  We need to pass app to completer, in order to be able to get tags from App.
+		if not hasattr(self, 'app18'):
+			self.app18 = qshot.core.get_app_from_parent(self)
 		if completer is None:
 			completer = self._completerClass(words=None, parent=self,
-			                                 APP=self.appx,
+			                                 APP=self.app18,
 			                                 **self._completerArguments)
 		super(Editor2, self).setCompleter(completer)
 
@@ -281,10 +271,12 @@ class TagColumn(qgrid_columns.Column):
 				'wordwrap': True,
 				'width': 80,
 				'ASSET_COLUMN_HACK': False,
-				'cellDelegateArgs': {'listGetter': None,
-				                     'allow_custom': True,
-				                     'whatsThisThing': 'Tags',
-				                     'listWidth': 80}}
+				'cellDelegateArgs': {
+		            'listGetter': None,
+		            'allow_custom': True,
+		            'whatsThisThing': 'Tags',
+		            'listWidth': 80
+		        }}
 
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
 		tags = rowDataX.get(self.code)
@@ -310,7 +302,6 @@ class TagColumn(qgrid_columns.Column):
 			    'hello':   'qr2r234rrft3rt'
 			}
 		return entry
-
 
 	def _onDelegateSetModelData(self, view, editor, index, values):
 		# good god, this is ugly, but just want to get this to work.
@@ -353,13 +344,10 @@ class AssetColumn(TagColumn):
 		display = []
 		for x in tags:
 			text = x.get('shortname') or x['code']
+
 			asstype = x['type'].lower()
 			if asstype == 'char':
 				text = '<font color=%s>%s</font>' % (COLORS.asset.char, text)
-##			elif 'morten' in asstype:
-##				text = '<font color=%s>%s</font>' % (COLORS.asset.prop_morten, text)
-##			elif 'bakery' in asstype:
-##				text = '<font color=%s>%s</font>' % (COLORS.asset.prop_bakery, text)
 			elif asstype.startswith('prop'):
 				text = '<font color=%s>%s</font>' % (COLORS.asset.prop2, text)
 			elif asstype == 'set':
@@ -377,7 +365,7 @@ class AssetColumn(TagColumn):
 	    }
 		return entry
 
-	def _TOOOOOOOOLTIP(self):
+	def __TOOOOOOOOLTIP(self):
 		assets = sorted(self.value, key=lambda x: (x['type'], x['code'].lower()))
 		text = [u'<table>']
 		text = []
@@ -395,33 +383,45 @@ class AssetColumn(TagColumn):
 
 class TagDelegate(qgrid_delegates.HtmlDelegate):
 	_cachedTags = {}
-##	_parsedTags = {}
-##	_completerClass = DictionaryCompleter
 	_editorClass = Editor2
 
-
-##	def __init__(self, parent, *args, **kwargs):
-##		super(TagDelegate, self).__init__(parent, *args, **kwargs)
-####		self.after_delegate_setvalue = kwargs.get('after_delegate_setvalue')
-####
-######		self.fitteBANG = None
-######		return
-
-
 	def createEditor(self, parent, option, index):
-		import qshot.scratch
-		return qshot.scratch.tageditorCraete(self, index, parent, option)
+		##import qshot.scratch; qshot.scratch.tageditorCraete(self, index, parent, option)
+		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
+		if not colConfigX.editable:
+			return
 
+		# Removed failed attempt at parenting the editor to the view instead of
+		# the editor widget, so that it can be bigger than the cell.
+		# Last version in Git 6ff0e882ef210e82cfa4c593227ef7ca51188233
+
+		self.eeditor = self._editorClass(parent)
+		self.eeditor.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+		self.eeditor.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+
+		self.eeditor._uglyTabHack = False
+		self.eeditor._autoResizeToContents = True
+		self.eeditor._showSelectionBorder = True
+		self.eeditor.setCompleterClass(completerClass=None, column='tagstr',
+		                               entity_type=rowDataX['entity_type'],
+		                               project_id=rowDataX.get('project_id'))
+		self.eeditor.setCompleter()
+		self.eeditor.setFocus()
+
+		palette = self.eeditor.palette()
+		palette.setBrush(qg.QPalette.Light,
+		                 qg.QBrush(qg.QColor(50,50,50)))
+		self.eeditor.setPalette(palette)
+		self.eeditor.show()
+
+		self.parent().isEditing = True # must be included in all createEditor methods
+		return self.eeditor
 
 	def setEditorData(self, editor, index):
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
 		value = cellDataX['edit']
 
 		if value:
-##			print 'setEditorData', value
-##			if self.fitteBANG and self.fitteBANG == value:
-##				self.fitteBANG
-##			self.fitteBANG = value
 			self.eeditor.clear()
 			if isinstance(value, (list,tuple)):
 				if isinstance(value[0], dict):
@@ -430,19 +430,16 @@ class TagDelegate(qgrid_delegates.HtmlDelegate):
 					self.eeditor.setTags(value)
 			else:
 				self.eeditor.setTags(value.split('#'))
-			# Always create an item so we dont type into the first tag, and typing works right away
+
+		# Always create an item so we dont type into the first tag, and typing works right away
 		self.editItem = self.eeditor.createItem()
 		self.eeditor.setCurrentItem(self.editItem)
 		self.eeditor.editItem(self.editItem)
-		#self.eeditor.setFocus(True)
 
 	def setModelData(self, editor, model, index):
 		tags = self.eeditor.tags()
 		tagstr = u'#'.join(tags)
 		model.setData(index, tagstr, Qt.EditRole)
-##		self.columnSingle._onDelegateSetModelData(self.parent(), editor, index, tags)
-##		super(TagDelegate, self).setModelData(editor, model, index)
-
 
 
 def application_refreshTagWidgets(APP, colname, rowdata, values): # 2.6.5 tags
@@ -452,12 +449,12 @@ def application_refreshTagWidgets(APP, colname, rowdata, values): # 2.6.5 tags
 	if etype=='Shot':
 		# Refresh the tag cache if any new values inserted
 		cache = APP.cache.update_and_get_and_stuff('tags', {'entity_type': etype,
-		                                                       'project_id': pid,
-		                                                       'values': values})
+		                                                    'project_id': pid,
+		                                                    'values': values})
 		tags = cache.get(etype, pid)
 
-		combos = APP.registry.things['tagCombo'][(etype, pid)]
-		for combo in APP.registry.things['tagCombo'][(etype, pid)]:
+		widgets = APP.registry.things['tagCombo'].get((etype, pid))
+		for combo in widgets:
 			try:
 				combo.setComboData(tags)
 			except:
@@ -467,7 +464,6 @@ def application_refreshTagWidgets(APP, colname, rowdata, values): # 2.6.5 tags
 		import qshot.api.requests as api_requests
 		tags = api_requests._asset_sidebar__get_stuff('tags', rowdata['projectname'])
 		listWidgets[0].load(tags)
-
 
 
 if __name__=='__main__':
@@ -491,7 +487,6 @@ if __name__=='__main__':
 
 	def cb(*x):
 		print x
-
 
 	widget.valueChanged.connect(cb)
 	qapp.exec_()

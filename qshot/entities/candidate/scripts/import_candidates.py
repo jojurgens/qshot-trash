@@ -23,8 +23,8 @@ except ImportError:
     import pandas as pd
     import numpy as np
 
-if os.getenv('USER', os.getenv('USERN2AME'))=='jo':
-    CSV = r"C:\Users\jo\Downloads\job-application-2018-02-23.csv"
+if os.getenv('USER', os.getenv('USERNAME'))=='jo':
+    CSV = r"S:\Schedule\jo\job-application-2018-08-31.csv"
 else:
     CSV = raw_input('\nEnter path to csv - or drag and drop it here - then press Enter\n')
 CSV = CSV.replace('"','')

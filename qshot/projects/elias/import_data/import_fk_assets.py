@@ -60,7 +60,7 @@ def do_dang_dang(FILES, tag, existing_assets, ignore=None):
 				'description': '\n'.join([f.bslash for f in files])})
 
 	import qshot.api.asset as api_asset
-	db_assets = api_asset.batch_create('elias', save_assets, commit=True)
+	db_assets = api.util.bulk_create_assets('elias', save_assets, commit=True)
 	return db_assets
 
 if __name__=='__main__':

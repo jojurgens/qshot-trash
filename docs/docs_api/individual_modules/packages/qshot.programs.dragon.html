@@ -8,7 +8,7 @@
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>qshot.programs.dragon &mdash; Qshot 3.0-beta31c documentation</title>
+  <title>qshot.programs.dragon &mdash; Qshot 3.0-beta40 documentation</title>
   
 
   
@@ -35,7 +35,9 @@
         <link rel="index" title="Index"
               href="../../genindex.html"/>
         <link rel="search" title="Search" href="../../search.html"/>
-    <link rel="top" title="Qshot 3.0-beta31c documentation" href="../../index.html"/> 
+    <link rel="top" title="Qshot 3.0-beta40 documentation" href="../../index.html"/>
+        <link rel="up" title="Qshot Modules" href="../../toc_modules.html"/>
+        <link rel="prev" title="qshot.programs.maya" href="qshot.programs.maya.html"/> 
 
   
   <script src="../../_static/js/modernizr.min.js"></script>
@@ -64,7 +66,7 @@
             
             
               <div class="version">
-                3.0-beta31c
+                3.0-beta40
               </div>
             
           
@@ -89,15 +91,42 @@
             
             
               <ul>
-<li class="toctree-l1"><a class="reference internal" href="../../toc_sql.html">Database &amp; Api</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../toc_sql.html">SQL &amp; Database</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../toc_api.html">Api</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../toc_tutorials.html">Tutorials</a></li>
 </ul>
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="../../toc_api.html">Api</a></li>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../../toc_modules.html">Qshot Modules</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../packages/api-main.html">Api Main</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../packages/api-entities.html">API Entity Types</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../packages/api-util.html">qshot.api.util</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../packages/_commands.html">Commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.core.html">qshot.core</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.edl.html">qshot.lib.edl</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.qpath.html">qshot.lib.qpath</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.html">qshot.lib</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.projectpaths.html">qshot.projectpaths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.projectpaths.commands.html">qshot.projectpaths.commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.sql.html">qshot.sql</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html">qshot.programs.maya</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">qshot.programs.dragon</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.programs.dragon.actions">actions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.programs.dragon.commands">commands</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.programs.dragon.config">config</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.programs.dragon.create_take">create_take</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.programs.dragon.cuts">cuts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.programs.dragon.export_audio">export_audio</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.programs.dragon.helpers">helpers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.programs.dragon.paths">paths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.programs.dragon.path_template">path_template</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.programs.dragon.scan_scene">scan_scene</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#scan-scene-denoise">scan_scene_denoise</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.programs.dragon.xml_read">xml_read</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.programs.dragon.xml_template">xml_template</a></li>
 </ul>
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="../../toc_modules.html">Qshot Modules</a></li>
+</li>
+</ul>
+</li>
 </ul>
 
             
@@ -141,6 +170,8 @@
   <ul class="wy-breadcrumbs">
     
       <li><a href="../../index.html">Docs</a> &raquo;</li>
+        
+          <li><a href="../../toc_modules.html">Qshot Modules</a> &raquo;</li>
         
       <li>qshot.programs.dragon</li>
     
@@ -263,7 +294,7 @@ echo %* 1&gt;&gt;”C:qvisten_pipelinedragon_log.txt”</p>
 <dl class="class">
 <dt id="qshot.programs.dragon.commands.ApproveShoot">
 <em class="property">class </em><code class="descclassname">qshot.programs.dragon.commands.</code><code class="descname">ApproveShoot</code><span class="sig-paren">(</span><em>shot</em>, <em>callback=None</em>, <em>widget=None</em>, <em>lazy=False</em>, <em>error_callback=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.dragon.commands.ApproveShoot" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <a class="reference internal" href="#qshot.programs.dragon.commands.FinishShoot" title="qshot.programs.dragon.commands.FinishShoot"><code class="xref py py-class docutils literal notranslate"><span class="pre">qshot.programs.dragon.commands.FinishShoot</span></code></a></p>
+<dd><p>Bases: <a class="reference internal" href="../../packages/_commands.html#qshot.programs.dragon.commands.FinishShoot" title="qshot.programs.dragon.commands.FinishShoot"><code class="xref py py-class docutils literal notranslate"><span class="pre">qshot.programs.dragon.commands.FinishShoot</span></code></a></p>
 <dl class="method">
 <dt id="qshot.programs.dragon.commands.ApproveShoot.main">
 <code class="descname">main</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.dragon.commands.ApproveShoot.main" title="Permalink to this definition">¶</a></dt>
@@ -792,6 +823,13 @@ if value==’anim1’ and not self.main:</p>
           </div>
           <footer>
   
+    <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
+      
+      
+        <a href="qshot.programs.maya.html" class="btn btn-neutral" title="qshot.programs.maya" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left"></span> Previous</a>
+      
+    </div>
+  
 
   <hr/>
 
@@ -819,7 +857,7 @@ if value==’anim1’ and not self.main:</p>
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../../',
-            VERSION:'3.0-beta31c',
+            VERSION:'3.0-beta40',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true,

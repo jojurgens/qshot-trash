@@ -277,7 +277,7 @@ def submit_qshot(projectname, take_name, step='denoise',
                  parent_jobs=None):
 	uuid = UUID
 
-	cmdline = ('"%s"' % qshot.PYTHON +\
+	cmdline = ('"%s"' % qshot._PYTHON +\
 		       r' "c:\qvisten_pipeline\qshot_64\qshot\sm\footage\scan_footage.py"' +\
 		       " denoise {projectname} x {take_name} {uuid}/{parent_jobs}").format(**locals())
 	jobname = str('solan3: denoise %s_x%s (qshot, %s)' % (take_name, exposure, USERNAME))

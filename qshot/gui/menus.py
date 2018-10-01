@@ -172,9 +172,8 @@ class ViewContextMenu(QtGui.QMenu):
 	def _addCopyMenu(self):
 		self.copyMenu = CopyMenu(self, {'page_type': 'Shot'})
 		self.copyMenu.signal_copyUrl.connect(
-	        lambda: self.signal_command.emit('copyLink',
-		                                     {'entities': self.selectedEntities(),
-		                                      'secretArgument':2309309}))
+		    lambda x: self.signal_command.emit('copyUrl', {'what': 'rv'}))
+##		self.addAction(self.copyMenu._copyLinkAction)
 		self.addMenu(self.copyMenu)
 		self.copyMenu.setTitle('Copy')
 		self.copyMenu.setIcon(qicons.actions.paste.getQIcon())
@@ -257,7 +256,7 @@ class ViewContextMenu(QtGui.QMenu):
 			                qicons.icons.publish)
 		self.addSeparator()
 		self.makeAction('Show History',
-		                self.SHOW_HISTORY_FUCK_YEAH,
+		                self.showHistoryWindow,
 		                actionName='show_row_history')
 
 		columnName = self.first.kolumnConfig.nicename
@@ -351,10 +350,10 @@ class ViewContextMenu(QtGui.QMenu):
 	def purge(self, *x):
 		self._delete_or_purge('purge')
 
-	def SHOW_HISTORY_FUCK_YEAH(self):
+	def showHistoryWindow(self):
 		self.__debug('')
 		import qshot.gui.misc as misc
-		misc.SHOW_HISTORY_FUCK_YEAH(
+		misc.showHistoryWindow(
 		    self.parent().topLevelWidget(),
 		    self.first.sourcedata['entity_type'],
 		    self.first.sourcedata['id'])
@@ -362,10 +361,9 @@ class ViewContextMenu(QtGui.QMenu):
 	def SHOW_HISTORY_FUCK_YEAH_column(self):
 		self.__debug('')
 		import qshot.gui.misc as misc
-		misc.SHOW_HISTORY_FUCK_YEAH(
+		misc.showHistoryWindow(
 		    self.parent().topLevelWidget(),
-		    self.first.sourcedata['entity_type'],
-		    self.first.sourcedata['id'],
+		    self.first.sourcedata,
 		    column =  self.first.kolumnConfig.code)
 
 	def setup_rv_actions(self):
@@ -832,7 +830,8 @@ class SelectionMenu(QtGui.QMenu):
 
 class CopyMenu(QtGui.QMenu):
 	useSelectedRows = True
-	signal_copyUrl = QtCore.Signal()
+	signal_copyUrl = QtCore.Signal(str)
+
 	def __init__(self, parent, config_page):
 		super(CopyMenu, self).__init__(parent)
 		self.config_page = config_page
@@ -841,14 +840,15 @@ class CopyMenu(QtGui.QMenu):
 
 		if self.page_type in ('Shot','Asset') and CONFIG.debug2.copy_paste:
 			self._copyLinkAction = makeAction(self, "Copy Qshot Link  (control+C)",
-			                                  lambda x: self.signal_copyUrl.emit(),
+			                                  lambda x: self.signal_copyUrl.emit('qshot'),
 			                                  icon = qicons.icons.link)
 		else:
 			self._copyLinkAction = None
 
-##		self._copyRvLinkAction = makeAction(self, "Copy Rv Link  (control+R)",
-##		                                  lambda x: self.signal_copyUrl.emit(),
-##		                                  icon = qicons.icons.link)
+		if self.page_type in ('Shot', 'Version', 'Sequence', 'Take', 'Task'):
+			self._copyRvLinkAction = makeAction(self, "Copy Rv Link",#  (Control+R)",
+			                                    lambda x: self.signal_copyUrl.emit('rv'),
+			                                    icon = qicons.apps.rv)
 		#ac.setShortcut('Ctrl+L')
 		self.addSeparator()
 
@@ -1166,14 +1166,14 @@ class ExportMenuController(QtCore.QObject):
 			    'label':    "Export Selected to Quicktime",
 			    'callback': lambda: self.signal_command.emit('export_selected_mov', {}),
 			    'icon':     qicons.apps.qube,
-				'enabled':  qshot.LOCATION not in ('external','animando'),
+				'enabled':  qshot._LOCATION not in ('external','animando'),
 			    'tooltip':  qhelp.shot_export_mov_selected},
 
 			'export_all_mov': {
 			    'label':    "Export All to Quicktime",
 			    'callback': lambda: self.signal_command.emit('export_all_mov', {}),
 			    'icon':     qicons.apps.qube,
-				'enabled':  qshot.LOCATION not in ('external','animando'),
+				'enabled':  qshot._LOCATION not in ('external','animando'),
 			    'tooltip':  qhelp.shot_export_mov},
 
 			'export_entitylist_webpage': {

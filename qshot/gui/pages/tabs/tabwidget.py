@@ -1,5 +1,6 @@
 import os, time
 import warnings
+import qshot.qt
 from qshot.qt import QtCore, QtGui
 import qshot.icons2 as qicons
 from qshot.lib.debug import typecheck
@@ -182,7 +183,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			self.__log.debug('expand subTabs')
 			splitter = self.parent().parent()
 			splitter.setSizes([splitter.height()-300, 300])
-			if not qshot._QT5:
+			if not qshot.qt._QT5:
 				self.__log.debug('processEvents')
 				QtGui.QApplication.processEvents()
 

@@ -525,7 +525,7 @@ def get_values(self):
 
 		if v==-1:
 			print 'no_value break 38389'
-		if v in (-1, '', qshot.NO_VALUE):
+		if v in (-1, '', qshot._NO_VALUE):
 			v = None
 
 		cleaned[k] = v

@@ -249,17 +249,17 @@ class LinkedTasksTab(PagePanel):
 
 			elif data['link_type'] == 'Asset':
 				link_id = data['asset_id'] or -1
-				result = api.find('Task', ['asset_id', 'is', link_id])
+				result = api._gui_find('Task', ['asset_id', 'is', link_id])
 
 			elif data['link_type'] == 'Shot':
 				link_id = data['shot_id'] or -1
-				result = api.find('Task', ['shot_id', 'is', link_id])
+				result = api._gui_find('Task', ['shot_id', 'is', link_id])
 
 		elif page_type=='Asset':
-			result = api.find('Task', ['asset_id','is',ids])
+			result = api._gui_find('Task', ['asset_id','is',ids])
 
 		elif page_type=='Shot':
-			result = api.find('Task', ['shot_id','is',ids])
+			result = api._gui_find('Task', ['shot_id','is',ids])
 
 		elif page_type=='Sequence': # 2.6.7 seq shottask tab
 			from qshot.sql.model import Task
@@ -280,23 +280,23 @@ class LinkedTasksTab(PagePanel):
 			shot_ids = [e['shot_id'] for e in data if e['shot_id']]
 
 			if asset_ids and shot_ids:
-				result = api.find('Task', {'conditions':  [['shot_id','is',shot_ids],
+				result = api._gui_find('Task', {'conditions':  [['shot_id','is',shot_ids],
 				                                            ['asset_id','is',asset_ids]],
-								            'operator': 'or'})
+				                                'operator': 'or'})
 
 			elif asset_ids:
-				result = api.find('Task', ['asset_id','is',asset_ids])
+				result = api._gui_find('Task', ['asset_id','is',asset_ids])
 
 			elif shot_ids:
-				result = api.find('Task', ['shot_id','is',shot_ids])
+				result = api._gui_find('Task', ['shot_id','is',shot_ids])
 
 		elif page_type=='Movie':
 			shot_ids = list(set([x['shot_id'] for x in data]))
-			result = api.find('Task', ['shot_id','is',shot_ids])
+			result = api._gui_find('Task', ['shot_id','is',shot_ids])
 
 		elif page_type=='Version':
 			shot_ids = list(set([x['shot_id'] for x in data]))
-			result = api.find('Task', ['shot_id','is',shot_ids])
+			result = api._gui_find('Task', ['shot_id','is',shot_ids])
 
 		elif page_type=='Take':
 			print 'Take page tasks disabled'
@@ -370,26 +370,52 @@ class LinkedAssetsTab(PagePanel):
 		super(LinkedAssetsTab, self).__init__(*args, **kwargs)
 
 	def loadPanel(self, data):
-		self._parentSourceData = data
-		from qshot.sql.model import Asset, Shot, Sequence
-		if self._trf_tabConfig['linked_entity_type']=='Sequence':
+		#self._parentSourceData = data
+		linktype = self._trf_tabConfig['linked_entity_type']
+		if linktype=='Sequence':
 			if data[0]['entity_type'] == 'Shot':
 				ids = [x['sequence_id'] for x in data]
 				ids = list(set(ids))
 			else:
 				ids = [x['id'] for x in data]
-
-			assets = Asset.query(Asset.id)\
-				          .filter(Asset.sequences.any(Sequence.id.in_(ids))).all()
 		else:
 			ids = [d['id'] for d in data]
-			assets = Asset.query(Asset.id)\
-				          .filter(Asset.shots.any(Shot.id.in_(ids))).all()
 
-		asset_id = [x[0] for x in assets]
-		conndition = {'conditions': {'conditions': [['id', 'is', asset_id]],
-		                             'operator': 'and'}}
-		self.content.pageGrid.LOADER.load17(conndition)
+		condition = api.requests.assets_linked_to_seqshots(linktype, ids,
+		                                                    execute=False)
+
+		self.content.pageGrid.LOADER.load17(condition)
+
+
+
+class ShotAssetPropertyPanel(PagePanel):
+	_widget_namex = 'ShotAssetPropertyPanel'
+	def __init__(self, *args, **kwargs):
+		#self._linked_entity_type = kwargs['linked_entity_type']
+		#self._asset_tracking_level = kwargs['asset_tracking_level']
+		kwargs['trf_gridConfig'] = {'ShotAssetPropertyPanel': True,
+		                            'doubleTallHeader': True}
+		super(ShotAssetPropertyPanel, self).__init__(*args, **kwargs)
+
+	def loadPanel(self, data):
+		# Ugly hacking. Just need to get this up and running
+		qshot.C.CLOTH_PROPT_HACK
+		data = [data[0]]
+		shot_ids = [x['id'] for x in data]
+		cloth_sim = [x['id'] for s in data for x in s['cloth_sim']]
+		condition = api.requests.assets_linked_to_seqshots('Shot', shot_ids,
+		                                                   execute=False)
+		asset_ids = condition['conditions']['conditions'][0][2]
+		randomdata = {}
+		for assid in asset_ids:
+			randomdata[assid] = {
+			    'cloth_sim': assid in cloth_sim,
+			    'SHOT_NAMES': data[0]['code'],
+			    'SHOT_IDS':  [s['id'] for s in data]
+			}
+
+		self.content.pageGrid.LOADER.load17(condition['conditions'],
+		                                    injectDataIntoRows=randomdata)
 
 
 

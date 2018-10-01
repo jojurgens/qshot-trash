@@ -4,7 +4,7 @@ Much simplified version of ``assetpath``, which just has way too much magic
 import os, time
 from resolve_path import ResolvePathError
 import qshot
-from qshot import Path, constants, ArgumentError
+from qshot import Path, constants
 import qshot.lib.helpers as h
 
 def normpath(*tokens):
@@ -131,7 +131,7 @@ def ap2_assetdir_from_entity(asset, step='', default_devfile=False, default_pubf
 			return Path(asset_root, step)
 	else:
 		if default_pubfile or default_devfile:
-			raise qshot.ArgumentError("default_pubfile/default_pubfile cannot be used when step isn't passed")
+			raise qshot.exc.ArgumentError("default_pubfile/default_pubfile cannot be used when step isn't passed")
 		return Path(asset_root)
 
 assetpath_from_entity = ap2_assetdir_from_entity
@@ -190,7 +190,10 @@ def ap2_default_files(parent_dir, step, assetname,
 
 
 def ap2_default_files2(asset, step): # , safe=True
-	# Yet another attempt - trying to figure out whats the best interface for this
+	"""
+	Yet another attempt - trying to figure out what's the best interface for
+	this. Takes the entity as it's argument - not the parent dir.
+	"""
 	parent_dir = ap2_assetdir_from_entity(asset, step)
 	##if safe:
 	##	assetname = h.str_safe(assetname)

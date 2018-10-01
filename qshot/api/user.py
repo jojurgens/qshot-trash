@@ -29,7 +29,7 @@ else:
 ##	return entity
 
 
-def create(firstname, lastname='', code='', shortname='', assert_unique=True, commit=True, **kwargs):
+def create_user(firstname, lastname='', code='', shortname='', assert_unique=True, commit=True, **kwargs):
 	name = kwargs.pop('name', '%s %s' % (firstname, lastname))
 	U = User
 	if not code:
@@ -76,6 +76,10 @@ def create(firstname, lastname='', code='', shortname='', assert_unique=True, co
 		usrfind.CachedQueries().clear()
 
 	return entity
+
+def create(*args, **kwargs):
+	qshot.RAISE_HELL('renamed function create')
+	return create_user(*args, **kwargs)
 
 
 def get_user(arg, users):

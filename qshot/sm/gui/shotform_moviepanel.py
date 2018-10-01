@@ -64,7 +64,7 @@ class WebView(QtWebKit.QWebView):
 		super(WebView, self).__init__(parent)
 		self.__debug('')
 		self.DICT = self.__dict__
-		if qshot._PYSIDE2:
+		if qshot.qt._PYSIDE2:
 			return
 		self.setUrl(QtCore.QUrl('file://'))
 		##self.settings().setAttribute(QtWebKit.QWebSettings.PluginsEnabled, True)
@@ -154,7 +154,7 @@ class WebView(QtWebKit.QWebView):
 		if self.PANEL.CONFIG['has_webview']:
 			# this is same codeas in set+webview. Clean up after schema refactor
 			movie_path = ''
-			if rows == qshot.NO_VALUE:
+			if rows == qshot._NO_VALUE:
 				pass
 
 			elif rows and self.projectname=='solan':

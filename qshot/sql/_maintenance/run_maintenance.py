@@ -45,6 +45,7 @@ def main():
 	# this is too buggy
 	qshot.LoggedInUser.set_user('qclean(%s)' % what[0])
 
+
 	APP = maint.MaintenanceApp(projectnames=PROJECTNAME)
 	def replace_sessions():
 		if what==['all']:

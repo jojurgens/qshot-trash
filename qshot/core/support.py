@@ -157,7 +157,7 @@ class Debug(object):
 			errorlogger.attach_rollbar(swallow_stdout=swallow_stdout)
 		elif swallow_stdout:
 			import qshot
-			raise qshot.ArgumentError("'swallow_stdout' can't be True when 'attach' is False")
+			raise qshot.exc.ArgumentError("'swallow_stdout' can't be True when 'attach' is False")
 		return errorlogger
 
 _DIE_ON_ALL  = USERNAME == 'jo'
@@ -183,6 +183,9 @@ def swallow(func):
 		try:
 			res = func(*args, **kw)
 		except Exception as err:
+			#import qshot.lib.error_handling as liberr
+			#stakk = liberr.stacktrace(err)
+			#print '\n'.join(stakk)
 			return
 		return res
 	return swallow_wrapper

@@ -4,7 +4,7 @@ Quick and dirty hack to create *all* non-existent tasks on given project/entity 
 import sys
 sys.path.append(r'c:\qvisten_pipeline\qshot-dev')
 from qshot.api.find import find
-from qshot.api.task import create
+from qshot.api.task import create_task
 from qshot.config_tasks import get_steps3
 
 ENTITY_TYPE = 'Asset'
@@ -43,10 +43,10 @@ if __name__=='__main__':
 		raw_input('Nothing to do here')
 		sys.exit(0)
 
-	raw_input('Press Enter to create %i new tasks\n' % len(tasks_create))
+	raw_input('Press Enter to create_task %i new tasks\n' % len(tasks_create))
 
 	for i, (entity, step) in enumerate(sorted(tasks_create.values())):
-		result = create(entity, step)
+		result = create_task(entity, step)
 		print '%i of %i: %s' % (i+1, len(tasks_create), result)
 
 	raw_input('Done')

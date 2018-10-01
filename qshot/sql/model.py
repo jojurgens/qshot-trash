@@ -12,12 +12,11 @@ import warnings
 import qshot
 PUBLISH_TABLE = True
 PROPERTIES = False
-DATA_TABLE = qshot.config.debug2.data_tables
 
 if PROPERTIES:
-	__all__.extend(['Property', 'PropertyGroup'])
-if DATA_TABLE:
-	__all__.extend(['Property', 'PropertySchema'])
+	__all__.extend(['CustomColumn', 'PropertyGroup'])
+if qshot._CUSTOM_COLUMNS:
+	__all__.extend(['CustomColumn', 'ColumnSchema'])
 
 if __name__=='__main__':
 	import imp; x = os.path.dirname(__file__)
@@ -65,7 +64,7 @@ class Project(_b.EntityBase, DeclarativeBase,
 	status       = sq.Column(sq.String(32),     nullable=True)
 	description  = sq.Column(sq.Unicode(2000))
 	tag_str      = sq.Column(sq.Unicode(512),   default=u'')
-	##properties   = sq.Column(sq.Unicode(2048),  default=u'')
+	properties   = sq.Column(sq.Unicode(2048),  default=u'')
 
 	# production info
 	start_date   = sq.Column(sq.Date) # default can't be '' because SqLite will fail
@@ -159,11 +158,11 @@ class Project(_b.EntityBase, DeclarativeBase,
 	def _validate_code(self, key, value):
 		"""Update ``projectname`` value on all entitities that are linked to this project"""
 		if value=='default':
-			raise qshot.ArgumentError("A project's code cannot be 'default'")
+			raise qshot.exc.ArgumentError("A project's code cannot be 'default'")
 
 		if not self.id:
 			if not value:
-				raise qshot.SchemaError('Project code is empty')
+				raise qshot.exc.SchemaError('Project code is empty')
 			if not self.name:
 				self.name = value
 
@@ -174,6 +173,8 @@ class Project(_b.EntityBase, DeclarativeBase,
 		projectschema = SCHEMA['Project']
 		for key, data in SCHEMA['Project'].items():
 			if key in ('created_by','updated_by'):
+				continue
+			if key=='columnschemas' and not qshot._CUSTOM_COLUMNS:
 				continue
 			if data['type']=='RelationshipProperty':
 				entities = getattr(self, key)
@@ -186,7 +187,7 @@ class Project(_b.EntityBase, DeclarativeBase,
 # This should be a pre commit-event:
 ##	def commit(self, *args, **kwargs):
 ##		if not self.code:
-##			raise qshot.SchemaError('Missing project code')
+##			raise qshot.exc.SchemaError('Missing project code')
 ##		if not self.name:
 ##			self.name = self.code
 ##		super(Project, self).commit(*args, **kwargs)
@@ -606,7 +607,7 @@ class Shot(_b.EntityBase, DeclarativeBase,
 	# solan
 	time_of_day  = sq.Column(sq.String(64), default='')
 	location     = sq.Column(sq.String(64), default='')
-	has_dialogue = _DEFERRED(sq.Column(sq.Boolean, default=0))
+	# has_dialogue = _DEFERRED(sq.Column(sq.Boolean, default=0)) need this as a custom column on kutoppen
 	screenplay   = _DEFERRED(sq.Column(sq.Text, default=u''))
 
 	cut_duration = sq.Column(sq.Integer, default=0)
@@ -639,50 +640,51 @@ class Shot(_b.EntityBase, DeclarativeBase,
 	# path_root = _DEFERRED(sq.Unicode(256)) # Only knerten_02 knerten_03 big_buck_bunny
 	sec_per_day        = sq.Column(sq.Float,  default=0.0, info={'name': 'Scheduled seconds per day'})
 
-	# The remaining are stop motion columns. We'll just hide most of them in Qshot 3
-	sm_passes          = sq.Column(sq.Unicode(400),  default=u'', info={'name': 'Layers to shoot'})
-	sm_notes           = sq.Column(sq.Unicode(800),  default=u'')
-	sm_anim            = sq.Column(sq.Unicode(1000), default=u'', info={'name': 'Animation notes'})
-	sm_set             = sq.Column(sq.Unicode(512),  default=u'', info={'name': 'Set notes'})
-	sm_prop_anim       = sq.Column(sq.Unicode(256),  default=u'')
-	##sm_puppet_count    = sq.Column(sq.Integer,       default=0)
-	sm_rig             = sq.Column(sq.Unicode(1111), default=u'', info={'name': 'Rig notes'})
-	sm_camera          = sq.Column(sq.Unicode(260),  default=u'', info={'name': 'Camera notes'})
-	sm_moco            = sq.Column(sq.Unicode(200), default=u'', info={'name': 'Moco'})
-	sm_vfx             = sq.Column(sq.Unicode(1000), default=u'', info={'name': 'Vfx notes'})
-	sm_mattepaint      = sq.Column(sq.Unicode(256),  default=u'')
-	if DATA_TABLE:
-		sm_custom_light    = sq.Column(sq.Unicode(128),  default=u'')
-		sm_shoot_comment   = _DEFERRED(sq.Column(sq.Unicode(32), default=u''))
+	if not qshot._CUSTOM_COLUMNS:
+		# The remaining are stop motion columns. We'll just hide most of them in Qshot 3
+		sm_passes          = sq.Column(sq.Unicode(400),  default=u'', info={'name': 'Layers to shoot'})
+		sm_notes           = sq.Column(sq.Unicode(800),  default=u'')
+		sm_anim            = sq.Column(sq.Unicode(1000), default=u'', info={'name': 'Animation notes'})
+		sm_set             = sq.Column(sq.Unicode(512),  default=u'', info={'name': 'Set notes'})
+		sm_prop_anim       = sq.Column(sq.Unicode(256),  default=u'')
+		##sm_puppet_count    = sq.Column(sq.Integer,       default=0)
+		sm_rig             = sq.Column(sq.Unicode(1111), default=u'', info={'name': 'Rig notes'})
+		sm_camera          = sq.Column(sq.Unicode(260),  default=u'', info={'name': 'Camera notes'})
+		sm_moco            = sq.Column(sq.Unicode(200), default=u'', info={'name': 'Moco'})
+		sm_vfx             = sq.Column(sq.Unicode(1000), default=u'', info={'name': 'Vfx notes'})
+		sm_mattepaint      = sq.Column(sq.Unicode(256),  default=u'')
 
-		vfx_chromakey      = sq.Column(sq.Boolean, default=False)
-		vfx_mattepainting  = sq.Column(sq.Boolean, default=False)
-		vfx_backdrop       = sq.Column(sq.Boolean, default=False)
-		vfx_setextension   = sq.Column(sq.Boolean, default=False)
-		vfx_rigremoval     = sq.Column(sq.Boolean, default=False)
-		vfx_cg             = sq.Column(sq.Boolean, default=False)
-		vfx_tracking       = sq.Column(sq.Boolean, default=False)
-		vfx_roto           = sq.Column(sq.Boolean, default=False)
-		vfx_prep           = sq.Column(sq.Boolean, default=False)
-		vfx_comp           = sq.Column(sq.Boolean, default=False)
-		vfx_deflicker      = sq.Column(sq.Boolean, default=False)
-		vfx_5k             = sq.Column(sq.Boolean, default=False)
-
-		sec_per_day        = sq.Column(sq.Float,  default=0.0, info={'name': 'Scheduled seconds per day'})
-		#sec_per_day_layout = sq.Column(sq.Float,  default=0.0, info={'name': 'Scheduled seconds per day (layout)'})
-		#sched_setup_time   = sq.Column(sq.Float,  default=0.0, info={'name': 'Scheduled setup time'})
-		#sched_light_time   = sq.Column(sq.Float,  default=0.0, info={'name': 'Scheduled lighting time'})
-		sched_unit         = sq.Column(sq.Integer,  info={'name': 'Scheduled unit'})
-		sched_date         = sq.Column(sq.DateTime, info={'name': 'Scheduled date'})
-		sched_anim         = sq.Column(sq.String(32), default='', info={'name': 'Scheduled anmator'})
-		sched_dop          = sq.Column(sq.String(32), default='', info={'name': 'Scheduled cinematographer'})
-		shoot_started      = sq.Column(sq.DateTime)
-		shoot_finished     = sq.Column(sq.DateTime)
-		shoot_week         = sq.Column(sq.Integer)
-		comp_week          = _DEFERRED(sq.Column(sq.Integer))
-		audio_created      = _DEFERRED(sq.Column(sq.Date))
-		xsheet_created     = _DEFERRED(sq.Column(sq.Date))
-		xsheet_audio_offset= _DEFERRED(sq.Column(sq.Integer))
+##		sm_custom_light    = sq.Column(sq.Unicode(128),  default=u'')
+##		sm_shoot_comment   = _DEFERRED(sq.Column(sq.Unicode(32), default=u''))
+##
+##		vfx_chromakey      = sq.Column(sq.Boolean, default=False)
+##		vfx_mattepainting  = sq.Column(sq.Boolean, default=False)
+##		vfx_backdrop       = sq.Column(sq.Boolean, default=False)
+##		vfx_setextension   = sq.Column(sq.Boolean, default=False)
+##		vfx_rigremoval     = sq.Column(sq.Boolean, default=False)
+##		vfx_cg             = sq.Column(sq.Boolean, default=False)
+##		vfx_tracking       = sq.Column(sq.Boolean, default=False)
+##		vfx_roto           = sq.Column(sq.Boolean, default=False)
+##		vfx_prep           = sq.Column(sq.Boolean, default=False)
+##		vfx_comp           = sq.Column(sq.Boolean, default=False)
+##		vfx_deflicker      = sq.Column(sq.Boolean, default=False)
+##		vfx_5k             = sq.Column(sq.Boolean, default=False)
+##
+##		sec_per_day        = sq.Column(sq.Float,  default=0.0, info={'name': 'Scheduled seconds per day'})
+##		#sec_per_day_layout = sq.Column(sq.Float,  default=0.0, info={'name': 'Scheduled seconds per day (layout)'})
+##		#sched_setup_time   = sq.Column(sq.Float,  default=0.0, info={'name': 'Scheduled setup time'})
+##		#sched_light_time   = sq.Column(sq.Float,  default=0.0, info={'name': 'Scheduled lighting time'})
+##		sched_unit         = sq.Column(sq.Integer,  info={'name': 'Scheduled unit'})
+##		sched_date         = sq.Column(sq.DateTime, info={'name': 'Scheduled date'})
+##		sched_anim         = sq.Column(sq.String(32), default='', info={'name': 'Scheduled anmator'})
+##		sched_dop          = sq.Column(sq.String(32), default='', info={'name': 'Scheduled cinematographer'})
+##		shoot_started      = sq.Column(sq.DateTime)
+##		shoot_finished     = sq.Column(sq.DateTime)
+##		shoot_week         = sq.Column(sq.Integer)
+##		comp_week          = _DEFERRED(sq.Column(sq.Integer))
+##		audio_created      = _DEFERRED(sq.Column(sq.Date))
+##		xsheet_created     = _DEFERRED(sq.Column(sq.Date))
+##		xsheet_audio_offset= _DEFERRED(sq.Column(sq.Integer))
 
 	##renderjobs = sq.orm.relationship(low('RenderJob'), back_populates='shot', lazy='select',
 	##                                 primaryjoin=low('Shot.id==RenderJob.id'))
@@ -1084,7 +1086,7 @@ class Note(_b.EntityBase, DeclarativeBase,
 			linked_ids = [x.id for x in self.shots]
 			tasks = Task.find(Task.shot_id.in_(linked_ids),
 						      Task.step == step,
-			                  precommit = qshot.NOCOMMIT)
+			                  precommit = qshot._NOCOMMIT)
 		else:
 			raise Exception('not implemented')
 			##self.step = step
@@ -1486,7 +1488,7 @@ class ProjectFile(_b.EntityBase, DeclarativeBase,
 	def __init__(self, *args, **kwargs):
 		# Set project first; since we will need in order to remove project path root from file path
 		if 'project' not in kwargs:
-			raise qshot.ArgumentError("'project' must be passed when initializing ProjectFile records")
+			raise qshot.exc.ArgumentError("'project' must be passed when initializing ProjectFile records")
 		if kwargs.get('path_base'):
 			# We normally extract path_base from code, unless it's passed explicitely
 			self.path_base = kwargs.pop('path_base')
@@ -1784,56 +1786,83 @@ class Thumbnail(_b.EntityBase, DeclarativeBase):
 		self.session.add(self)
 
 # =============================================================================
-if DATA_TABLE:
-	class PropertySchema(Base, DeclarativeBase, _b.ProjectLink_mixin):
-		__tablename__ =  'PropertySchema'
+if qshot._CUSTOM_COLUMNS:
+	class ColumnSchema(Base, DeclarativeBase, _b.ProjectLink_mixin):
+		__tablename__ =  'ColumnSchema'
+		ColumnSchema = None
 
-		name         = sq.Column(sq.String(256),   nullable=False)
-		link_type    = sq.Column(sq.String(16),    nullable=False)
-		datatype     = sq.Column(sq.String(16),    nullable=False)
-		description  = sq.Column(sq.Unicode(2048), default=u'')
-		tagstr       = sq.Column(sq.Unicode(666),  default=u'')
+		name            = sq.Column(sq.String(256),   nullable=False)
+		link_type       = sq.Column(sq.String(16),    nullable=False)
+		datatype        = sq.Column(sq.String(16),    nullable=False)
+		description     = sq.Column(sq.Unicode(2048), default=u'')
+		category        = sq.Column(sq.Unicode(666),  default=u'')
+		default_value   = sq.Column(sq.Unicode(666),  default=u'')
+		default_visible = sq.Column(sq.Boolean, default=False)
+		gui_visible     = sq.Column(sq.Boolean, default=True)
 
-	class Property(Base, DeclarativeBase, _b.ProjectLink_mixin):
-		__tablename__ =  'Property'
+		def __repr__(self):
+			return str("%s('%s', id=%s)"  % (self.__tablename__, self.code, self.id))
+
+	class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
+		__tablename__ =  'CustomColumn'
+
+		#name            = sq.Column(sq.String(256), default='')
+		#datatype         = sq.Column(sq.String(16), nullable=False)
+		value            = sq.Column(sq.Unicode(9999))
+		int_value        = sq.Column(sq.Integer)
+		float_value      = sq.Column(sq.Float)
+		bool_value       = sq.Column(sq.Boolean)
+		date_value       = sq.Column(sq.Date, nullable=True)
+		datetime_value   = sq.Column(sq.DateTime, nullable=True)
 
 		def __init__(self, schema, value, shot=None, asset=None, project=None):
-			super(Property, self).__init__()
+			super(CustomColumn, self).__init__()
 
 			for etype, entity in (('shot', shot), ('asset',asset),
-			                      ('project',project), ('schema',schema)):
+			                      ('project',project)):
 				if isinstance(entity, (int, long)):
 					setattr(self, etype+'_id', entity)
 				else:
 					setattr(self, etype, entity)
 
-			self.code     = schema.code
-			self.datatype = schema.datatype
 			self.schema   = schema
-			self.value    = unicode(value)
+			self.code     = schema.code
+			self.value    = value
 
-			if self.datatype=='int':
+		def __repr__(self):
+			try:
+				return str("%s('%s'='%s')" \
+					       % (self.__tablename__, self.code, self.value))
+			except UnicodeEncodeError:
+				return ("%s('%s'=<unicode>)" \
+				        % (self.__class__.__name__, self.code))
+
+		@sq.orm.validates('value')
+		def validate_value(self, key, value):
+			if self.schema.datatype=='int':
 				self.int_value = value
-			elif self.datatype=='float':
+			elif self.schema.datatype=='float':
 				self.float_value = value
-			elif self.datatype=='bool':
+			elif self.schema.datatype=='bool':
 				self.bool_value = value
-			elif self.datatype=='date':
+			elif self.schema.datatype=='date':
 				self.date_value = value
-			elif self.datatype=='datetime':
+			elif self.schema.datatype=='datetime':
 				self.datetime_value = value
+			elif self.schema.datatype=='assetlist':
+				if isinstance(value, (list, tuple)):
+					value = ','.join(map(str, value))
+				elif isinstance(value, (int, long)):
+					value = str(value)
+				elif not isinstance(value, basestring):
+					raise TypeError('assetlist')
+			elif self.schema.datatype!='str':
+				raise qshot.exc.SchemaError("Unknown datatype '%s'" % self.schema.datatype)
+			return unicode(value)
 
-		#name            = sq.Column(sq.String(256), default='')
-		datatype         = sq.Column(sq.String(16), nullable=False)
-		value            = sq.Column(sq.Unicode(9999))
-		int_value        = sq.Column(sq.Integer)
-		float_value      = sq.Column(sq.Float)
-		bool_value       = sq.Column(sq.Boolean)
-		date_value       = sq.Column(sq.Date)
-		datetime_value   = sq.Column(sq.DateTime)
-
-	sqh.setup_one_to_many(PropertySchema, Property, one_attr='schema')
-	sqh.setup_one_to_many(Shot, Property)
+	sqh.setup_one_to_many(ColumnSchema, CustomColumn, one_attr='schema')
+	sqh.setup_one_to_many(Shot, CustomColumn)
+	##sqh.setup_one_to_many(Asset, CustomColumn)
 
 
 # *****************************************************************************
@@ -1868,10 +1897,10 @@ x_Task_User       = sqh.setup_many_to_many(Task,      User,      lazy_first='sub
 x_Shot_Take       = sqh.setup_many_to_many(Shot,      Take,      lazy='select')
 
 if PROPERTIES:
-	x_Property_Shot     = sqh.setup_many_to_many(Property, Shot,     lazy='select')
-	x_Property_Asset    = sqh.setup_many_to_many(Property, Asset,    lazy='select')
-	x_Property_Sequence = sqh.setup_many_to_many(Property, Sequence, lazy='select')
-	x_Property_Project  = sqh.setup_many_to_many(Property, Project,  lazy='select')
+	x_Property_Shot     = sqh.setup_many_to_many(CustomColumn, Shot,     lazy='select')
+	x_Property_Asset    = sqh.setup_many_to_many(CustomColumn, Asset,    lazy='select')
+	x_Property_Sequence = sqh.setup_many_to_many(CustomColumn, Sequence, lazy='select')
+	x_Property_Project  = sqh.setup_many_to_many(CustomColumn, Project,  lazy='select')
 
 x_Note_Asset      = sqh.setup_many_to_many(Note,      Asset,     lazy='select')
 x_Note_Sequence   = sqh.setup_many_to_many(Note,      Sequence,  lazy='select')
@@ -2010,6 +2039,8 @@ _PROJECTABLE = [t for t in TABLES.values() if issubclass(t, _b.ProjectLink_mixin
 
 _HAS_THUMBNAIL = dict((t.__tablename__,t)
                       for t in TABLES.values() if issubclass(t, _b.Thumbnail_mixin))
+
+_HAS_CUSTOM_COLUMNS = ['Shot']
 # -----------------------------------------------------------------------------
 
 _dbconf = qshot.database_config

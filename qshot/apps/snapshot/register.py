@@ -430,7 +430,7 @@ class RegisterDb(object):
 ##		if not self._projectfile:
 		self._projectfile  = api_base.resolve('ProjectFile',
 		                                      self.metadata['path_full'],
-		                                      precommit=qshot.NOCOMMIT,
+		                                      precommit=qshot._NOCOMMIT,
 		                                      errors='ignore')
 		if self._projectfile:
 			dbdata['files'] = [self._projectfile]
@@ -447,13 +447,15 @@ class RegisterDb(object):
 		elif self._screengrab_path and self._screengrab_path.exists():
 			# fixme: We should use WriteMeta class to create the thumbnail - no point doing it here
 			import qshot.thumbnail_party as thumb
+			from qshot.apps.snapshot._debug import GlobalTimer
 			projectname = self._project.get('code') if self._project else 'UNKNOWN_PROJECT'
 			self._thumbnail_data = \
 			    thumb.create_workfile_thumbnail(entity = publish_record,
 			                                    projectname = projectname,
 			                                    entity_type = 'PublishEvent',
 			                                    source = self._screengrab_path,
-			                                    save_to_database = True)
+			                                    save_to_database = True,
+			                                    TIMER = GlobalTimer('Thumbnail'))
 		# Screw copying thumbnails to snapdir; we dont need them more places,
 		# since any additional guis will just use Qshot thumbfile. Can always
 		# create thumbnals later

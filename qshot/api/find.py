@@ -4,7 +4,8 @@ import time
 import datetime as _dt
 import warnings
 from sqlalchemy.sql.expression import _BinaryExpression
-from qshot import ArgumentError, FilterError, FindOneError, QueryError, QueryRefactorError
+from qshot.core.exceptions import (ArgumentError, FilterError, FindOneError,
+                                   QueryError, QueryRefactorError)
 
 import qshot as _qshot
 import qshot
@@ -24,6 +25,8 @@ _log = loggers.getLogger(loggers.getLogName(__file__))
 NULL = _qshot.NULL
 _DEFAULT_EXPIRE = True
 
+class MapEntityError(qshot.exc.QshotError):
+	pass
 
 
 # TODO
@@ -43,7 +46,7 @@ Much better:
 
 
 def find_one(entity_type, *args, **kwargs):
-	"""Returns a single ``Entity`` matching filters. Raises ``qshot.FindOneError``
+	"""Returns a single ``Entity`` matching filters. Raises ``qshot.exc.FindOneError``
 	if no records, or more than one record, is found in database"""
 	entitylist = find(entity_type, *args, **kwargs)
 	if len(entitylist)==0:
@@ -84,6 +87,7 @@ def find(entity_type,
          caller         = 'api.find',
          query_name     = '',
          secret         = '',
+         map_entity     = None,
          **kwargs
          ):
 	# ....................................................
@@ -94,16 +98,20 @@ def find(entity_type,
 	##_log.info('FIND %s, %s' % entity_type, extra=_log_args)
 	_log.info('FIND %s, %s, %s, %s' % (entity_type, magic, fancyfilters, conditions))
 	##del _log_args, k, v
+	if map_entity is None:
+		if not qshot._QGRID_ENTITY and qshot.DEV:
+			raise MapEntityError(entity_type)
+		map_entity = qshot._QGRID_ENTITY
 	# ....................................................
 
 	if 'precommit' in kwargs:
-		raise DeprecationWarning('precommit')
+		raise DeprecationWarning('precommit') # WHAT THE FUCK YOU COCKSUCKER JURGENS
 	if not REFACTOR['expressions_as_args']:
 		# f18: Deprecated passing SqlA expressions as positional args. Too much magic
 		for v in locals().values():
 			if ('BinaryExpression' in str(type(v))
 				or 'BooleanClauseList' in str(type(v))):
-				raise qshot.FilterError('SqlAlchemy expresions must be passed in list, not positional arguments')
+				raise qshot.exc.FilterError('SqlAlchemy expresions must be passed in list, not positional arguments')
 	tm = time.time()
 
 	magic, expressions, qq_linked, custom_filters = \
@@ -126,7 +134,7 @@ def find(entity_type,
 		# Move to Query - no, let's have a cleanup conditions function
 		conditions['operator'] = 'all'
 
-	if project in (qshot.NO_VALUE, 0, -1, ''):
+	if project in (qshot._NO_VALUE, 0, -1, ''):
 		raise ArgumentError('project')
 	elif project and project not in ('NO_PROJECT', 'qvisten_assets',
 	                                 'qvisten_characters', 'qvisten_stopmotion'):
@@ -158,7 +166,7 @@ def find(entity_type,
 	for k in ('conditions', 'text_search', 'sequences', 'fancyfilters',
 	          'columns', 'column_names', 'qq_group_by', 'order_by', 'caller', 'query_name',
 	          'project', 'joinedload', 'expressions', 'qq_linked', 'custom_filters',
-	          'goddamn_linked_task_hack'):
+	          'goddamn_linked_task_hack', 'map_entity'):
 		if k in ARGS:
 			QUERY_ARGS[k] = ARGS.pop(k)
 
@@ -197,7 +205,8 @@ def find(entity_type,
 	import entitylist as entitylist # avoid circular import
 	queryresult_class = entitylist._get_class(entity_type)
 	result = queryresult_class(queryset, initial_args, columns,
-	                           load_id, extract_thumbnails)
+	                           load_id, extract_thumbnails,
+	                           map_entity=map_entity)
 	return result
 
 def _raise_on_unknown_kwargs(v, k, ARGS, TABLE):
@@ -217,7 +226,7 @@ def _raise_on_unknown_kwargs(v, k, ARGS, TABLE):
 def _check_arguments(magic, expressions, qq_linked, custom_filters, kwargs):
 	# f18: Deprecated passing SqlA expressions as positional args. Too much magic
 	if 'expression' in kwargs:
-		raise qshot.ArgumentError("'expressions', not 'expression'")
+		raise qshot.exc.ArgumentError("'expressions', not 'expression'")
 	elif expressions is None:
 		expressions = []
 	elif not isinstance(expressions, (list,tuple)):
@@ -291,6 +300,10 @@ def _resolve_magic_argument(magic, expressions, fancyfilters, conditions, text_s
 
 	return expressions, fancyfilters, conditions, text_search
 
+def _gui_find(*args, **kwargs):
+	"""Route all queries from Qshot gui through here, to simplify debugging"""
+	return find(map_entity=False, *args, **kwargs)
+
 
 def _sanitize_find_arguments(args):
 	for k in ('exclude_omitted', 'master_versions', 'return_old', 'return_new',
@@ -319,13 +332,13 @@ def _sanitize_find_arguments(args):
 				args['fancyfilters'] = [args['fancyfilters']]
 				warnings.warn('filters should be a list of lists')
 			else:
-				raise qshot.FilterError('fix_un_nested_filters')
+				raise qshot.exc.FilterError('fix_un_nested_filters')
 
 		for entry in args['fancyfilters']:
 			if not isinstance(entry, (list, tuple)): # FixMe 2018
-				raise qshot.FilterError("All members of 'filters' must be lists")
+				raise qshot.exc.FilterError("All members of 'filters' must be lists")
 			if not len(entry)==3:
-				raise qshot.FilterError("'filters' entry has wrong length")
+				raise qshot.exc.FilterError("'filters' entry has wrong length")
 			query_condition._check_comparision_argument(entry[1])
 	return args
 

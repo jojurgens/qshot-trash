@@ -360,6 +360,7 @@ class PlayBlast(object):
 		print '-'*80
 		print 'UPDATE QSHOT VERSION'
 
+		# Fix this: with qscripts.CatchErrorContext(dialog=True):
 		if qshot.USERNAME == 'jo':
 			import qshot.entities.version.scan_folders4 as scan_folders4
 			reload(scan_folders4)

@@ -219,7 +219,7 @@ def showFloaters(parent, mediaItems):
 ##def loadStandaloneFloaters(mediaItems):
 ##	images = [x['path'] for x in mediaItems]
 ##	command = '{python} "{pyw}" "{images}"'\
-##	    .format(python=qshot.PYTHONW,
+##	    .format(python=qshot._PYTHONW,
 ##	            pyw = qshot.ROOT+'/qt/mediaviewer/floaters.pyw',
 ##	            images = '" "'.join(images))
 ##	from qshot.lib.helpers import subprocess

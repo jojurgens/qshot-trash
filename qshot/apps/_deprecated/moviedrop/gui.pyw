@@ -12,7 +12,7 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 #import qshot.configg.gui as guiconfig
 #guiconfig.SCHEME = 'motif'
-import qshot.apps.moviedrop.gui as gui
+import qshot.apps.moviedrop.gui2 as gui
 import qshot
 from qshot.qt import QtCore, QtGui
 

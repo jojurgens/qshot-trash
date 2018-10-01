@@ -339,7 +339,7 @@ def setShot(shotName, timeLineRange=True):
 
 def afterShotChanged(shotNode):
 	import qcache.applyCache as applyCache
-	applyCache.apply_cache(shotNode.name())
+	applyCache.apply_cache(shotNode.shotName.get())
 
 def loadShotAudio(shotNode):
 	"""

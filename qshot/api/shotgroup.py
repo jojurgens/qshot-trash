@@ -41,7 +41,7 @@ def get_name(id):
 	if group:
 		return group[0]['name']
 	else:
-		raise qshot.FindOneError(querystr)
+		raise qshot.exc.FindOneError(querystr)
 
 def find_one(shot, project=None, join_shots=True, join_versions=False,
              precommit=qshot.C.precommit):

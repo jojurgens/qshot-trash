@@ -137,7 +137,7 @@ def get_values(self):
 
 		if v==-1: # no_value break
 			print 'no_value break 3839833'
-		if v in (-1, '', qshot.NO_VALUE):
+		if v in (-1, '', qshot._NO_VALUE):
 			v = None
 
 		cleaned[k] = v
@@ -196,7 +196,7 @@ def save(self, parent_gui, values):
 
 			if v==-1: # no_value break
 				print 'no_value break 3938'
-			if v in (-1, qshot.NO_VALUE):
+			if v in (-1, qshot._NO_VALUE):
 				'dont do nothing'
 				continue
 

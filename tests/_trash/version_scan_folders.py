@@ -40,7 +40,7 @@ class Test_Scan_Solan(unittest.TestCase):
 		assert V1.dates is V1._fullres[0].dates
 
 		# set date on jpg, won't show up in Version?
-		from qshot.lib.qpath.imseq import epoch_to_datetime
+		from qshot.lib.timedate import epoch_to_datetime
 		files[5][1] = EPOCH - 100000 # 2013-04-25 08:41:57.000003
 		V2 = self.FIND(files)
 

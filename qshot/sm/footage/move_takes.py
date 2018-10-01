@@ -116,7 +116,7 @@ def submit_move_job(projectname, shotname):
 	        'kind':          'robocopy',
 		    'prototype':     'pyCmdline',
 		    'package' : {
-		        'cmdline':   '%s %s %s %s' % (qshot.PYTHON, this_file, projectname, shotname),
+		        'cmdline':   '%s %s %s %s' % (qshot._PYTHON, this_file, projectname, shotname),
 		        'prototype': 'pyCmdrange',
 	            'qshot':     qshot.__detailed_version__,
 	            'submitted_from': this_file + ' (03jkd02)',

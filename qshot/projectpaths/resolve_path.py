@@ -14,8 +14,10 @@ from qshot import Path
 class ResolveError(Exception):
 	pass
 
-class ResolvePathError(Exception):
-	pass
+class ResolvePathError(ResolveError):
+	class _messages:
+		envvar_projectdir_mismatch = 'Assumed project folder (%s) does not match PROJECTNAME environment variable (%s)'
+		windows_driveletters_only = 'Windows drive letter paths only'
 
 def resolve_path(what, path=''):
 	"""Helper function that can extract the names of project, asset, sequence
@@ -116,7 +118,8 @@ def expand_basepath(project_root, base, entity_root=''):
 		return project_root + '/' + base
 	return base
 
-def project(path, projectdir=''):
+
+def project(path, projectdir='', assert_match_envvar=False):
 	"""Extracts the projectname from a path. Note that this will maintain the
 	case of the folder name, which may not match the project code in Qshot (the
 	root folder name should always be lower case)
@@ -135,7 +138,7 @@ def project(path, projectdir=''):
 	  >>> project('C:/qvisten/solan2')
 	  'solan2'
 	"""
-
+	# Used by qshot\programs\maya\publish_shots.py
 	# TODO: Support unc paths and qarchive/R: paths
 	# TODO: Support PROJECTDIR env variable that is passed to Maya?
 	# As a last resort, maybe analyze the contents of each folder to figure
@@ -147,18 +150,19 @@ def project(path, projectdir=''):
 
 	if projectdir:
 		projectdir = _normpath(projectdir)
-		return projectdir.split('/')[-1]
-
-	# Temp goddamn Solan3 local shoot hack
-	if 'qvisten/solan3/shooting' in path:
-		return 'solan3'
-
-	if ':/' not in path:
-		raise ResolveError('Windows drive letter paths only')
-	if ':/qvisten/' in path.lower():
-		projectname = path.split('/')[2]
+		projectname = projectdir.split('/')[-1]
 	else:
-		projectname = path.split('/')[1]
+		if ':/' not in path:
+			raise ResolvePathError(ResolvePathError._messages.windows_driveletters_only)
+		if ':/qvisten/' in path.lower():
+			projectname = path.split('/')[2]
+		else:
+			projectname = path.split('/')[1]
+	if assert_match_envvar:
+		envvar = os.getenv('PROJECTNAME', os.getenv('PROJECT_CODE'))
+		if projectname.lower() != envvar:
+			raise ResolvePathError(ResolvePathError._messages.envvar_projectdir_mismatch
+			                       % (projectname, envvar))
 	return projectname
 
 if __name__=='__main__':

@@ -20,12 +20,11 @@ import qshot.gui.actions as actions
 import qshot.gui.misc as misc
 import qshot.gui.info as info
 import qshot.gui.custom_pages as custom_pages
-import qshot.ui.qshot_header2_ui as qshot_ui
 import qshot.core
+import qshot.ui.qshot_header2_ui as qshot_ui # use qshot_header_ui for no menuBar
 import _gui_deprecated
 from qshot.loggers2 import getLogger, getLogName
 LOG = getLogger(getLogName(__file__))
-
 SHOW_MENUBAR = False
 
 extra_debug_buttons = qshot.USERNAME == 'jo'
@@ -313,8 +312,7 @@ QMenu::indicator {
 			self.window_closeButton.hide()
 			self.window_minimizeButton.hide()
 			self.window_maximizeButton.hide()
-		if qsconfig.MINI:
-			return
+
 		lay = self.horizontalLayout_3
 		Button = qtw.PushButton
 
@@ -323,7 +321,7 @@ QMenu::indicator {
 
 		if _OPTIONS['button_save']:
 			saveButton = button(qicons.actions.save_grey.QIcon, 'Save Preferences',
-						        lambda *x: self._parent.settingsWrite(echo=True))
+						        lambda *x: self._parent.settingsWrite())
 
 		if _OPTIONS['button_reload']:
 			reloadButtn = qshot.lib.debug.build_debug_button('reload', self.widget, lay)
@@ -540,14 +538,13 @@ QMenu::indicator {
 				self.logoButton.show()
 
 		self.projectMenu.setProject(project, blockSignals=True)
-		if not qsconfig.MINI:
-			self.logoButton.setIconSize(QtCore.QSize(60, 60))
+		self.logoButton.setIconSize(QtCore.QSize(60, 60))
 
 		import qshot.api.project as api_project
 		icon = api_project.get_project_icon(project['code'])
 		if icon:
 			self.logoButton.setIcon(icon.QIcon)
-			if project['code']=='kutoppen' and not qsconfig.MINI:
+			if project['code']=='kutoppen':
 				self.logoButton.setIconSize(QtCore.QSize(60, 50))
 		else:
 			self.logoButton.setIcon(qicons.qvisten.qvisten_logo_black.getQIcon())

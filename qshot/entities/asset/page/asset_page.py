@@ -20,7 +20,7 @@ class Page(entity_page.EntityPage):
 	    'gridConfig2017': {
 	        'thumbnailRatio': 1,
 	        'defaultGrouping': 'category',
-	        'GRIDCONFIG_HELLO': 87871,
+	        'gridConfig (page) hello': 87871,
 	        'acceptDropXXX': True
 	    }
 	}
@@ -62,8 +62,7 @@ class Page(entity_page.EntityPage):
 if __name__=='__main__':
 	import qshot.application
 	qshot.application.EntityWindow.asset(has_sidebar=False,
-	                                    has_notes=False,
-	                                    has_movie=False,
-	                                    auto_load=False,
-	                                    has_subtabs=False,
-	                                    debugButtonInToolbar = True)
+	                                     has_notes=False,
+	                                     has_movie=False,
+	                                     auto_load=False,
+	                                     has_subtabs=False)

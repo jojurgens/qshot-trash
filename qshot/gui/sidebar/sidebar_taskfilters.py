@@ -368,11 +368,11 @@ class TaskFilterRow(QtGui.QWidget):
 		self.clearButton.hide()
 		self.task_filters_changed.emit()
 
-	def setValues(self, artist=qshot.NO_VALUE, status=qshot.NO_VALUE,
-	              operator=qshot.NO_VALUE,
+	def setValues(self, artist=qshot._NO_VALUE, status=qshot._NO_VALUE,
+	              operator=qshot._NO_VALUE,
 	              setClearButton=True, blockSignals=True, **swallow):
 		self._log.debug('')
-		if artist != qshot.NO_VALUE:
+		if artist != qshot._NO_VALUE:
 			if isinstance(artist, dict):
 				artist_text = artist['shortname']
 			elif isinstance(artist, basestring) and artist:
@@ -382,10 +382,10 @@ class TaskFilterRow(QtGui.QWidget):
 				artist_text = ''
 			qth.setComboValue(self.artist_combo, artist_text, blockSignals, addMissing=True)
 
-		if status != qshot.NO_VALUE:
+		if status != qshot._NO_VALUE:
 			status = status or ''
 			self.status_combo.setValues3(status, blockSignals=blockSignals)
-		if operator != qshot.NO_VALUE:
+		if operator != qshot._NO_VALUE:
 			self.is_not = operator=='is_not'
 			self.operatorButton.setChecked(operator=='is_not')
 			self.operatorButton.setShit()
@@ -610,7 +610,7 @@ class _MatchOptions(QtGui.QWidget):
 		elif value=='any':
 			self.rb_groupOperator_any.setChecked(True)
 		else:
-			raise qshot.ArgumentError('setGroupOperator: %s'%value)
+			raise qshot.exc.ArgumentError('setGroupOperator: %s'%value)
 
 	if SHOW_COMBO_COMPARISION:
 		def clauseOperator(self):

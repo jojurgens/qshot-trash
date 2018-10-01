@@ -382,7 +382,7 @@ class NoteGrid(grid.PageGrid):
 		# Called from App.load_gui() ONLY
 		self._log.info('Load %i notes in grid (current note: %i' % (len(notes), current_note['id']))
 		assert notes
-		if not qshot.SHARE_DATA:
+		if not qshot.beta.SHARE_DATA:
 			self.ENTITY_LIST2 = notes
 		self.LOADER.fillGrid(notes, caller='NoteGrid.loadNotesGrid2')
 

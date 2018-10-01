@@ -27,7 +27,7 @@ class GalleryLoadManager(qshot.gui.pages.entity_page.LoadManager):
 	             injectRows2018 = False,
 	             step=''):
 		if injectRows2018:
-			raise qshot.ArgumentError('injectRows2018 not supported by this method. Call grid loader method directly')
+			raise qshot.exc.ArgumentError('injectRows2018 not supported by this method. Call grid loader method directly')
 
 		# Current parentEntities are whichever parentEntities were selected in the parent grid.
 		# If this is on the task page, it'll be the linked entity; not the task itself.

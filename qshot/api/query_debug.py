@@ -25,8 +25,8 @@ def check_initial_args(entity_type = '',
 	so just raise an exception if `query_name` is unknown.
 	"""
 	for k, v in locals().items():
-		if v in (qshot.NO_VALUE, qshot.NO_VALUE_WHY, -1):
-			raise QueryRefactorError('qshot.NO_VALUE')
+		if v in (qshot._NO_VALUE, -1):
+			raise QueryRefactorError('qshot._NO_VALUE')
 
 	if expressions and not os.getenv('RUNNING_UNITTEST')\
 	   and 'q::GridLoader._loadProgressively' not in query_name :
@@ -80,8 +80,8 @@ def check_initial_args_OLD(entity_type = '',
 	so just raise an exception if `query_name` is unknown.
 	"""
 	for k, v in locals().items():
-		if v in (qshot.NO_VALUE, qshot.NO_VALUE_WHY, -1):
-			raise RuntimeError('qshot.NO_VALUE')
+		if v in (qshot._NO_VALUE, -1):
+			raise RuntimeError('qshot._NO_VALUE')
 
 	if expressions and not os.getenv('RUNNING_UNITTEST')\
 	   and 'q::GridLoader._loadProgressively' not in query_name :
@@ -143,10 +143,10 @@ def debug_query_arguments_stupidity(kwargs, secret_argument, query_name,
 			print 'Warning: missing query_name argument (%s)' % entity_type
 
 		if qshot.debug.EXCEPTIONS['api'] and not os.getenv('RUNNING_UNITTEST'):
-			raise qshot.ArgumentError('missing query_name argument (%s)' % entity_type)
+			raise qshot.exc.ArgumentError('missing query_name argument (%s)' % entity_type)
 
-	if conditions in (qshot.NO_VALUE, -1) or fancyfilters in (qshot.NO_VALUE, -1):
-		raise qshot.ArgumentError('conditions/fancyfilters')
+	if conditions in (qshot._NO_VALUE, -1) or fancyfilters in (qshot._NO_VALUE, -1):
+		raise qshot.exc.ArgumentError('conditions/fancyfilters')
 
 	if columns:
 		# breakpoint 2018-06-06
@@ -190,7 +190,7 @@ def validate_project_argument(project, entity_type, query_name, CLS):
 		if qshot.debug.EXCEPTIONS['api']:
 			raise RuntimeError('project is None')
 		##if 'qshot-dev' in __file__:
-		##	raise qshot.QueryRefactorError('project is None')
+		##	raise qshot.exc.QueryRefactorError('project is None')
 		##else:
 		##if qshot.debug.WARNINGS['api']:
 		##	print 'Warning: Project not specified in query'
@@ -236,7 +236,7 @@ def __merge_fancyfilters_w_conditions(conditions, fancyfilters):# move to find
 				conditions['conditions'].extend(fancyfilters)
 				conditions['conditions'] = list(set(conditions['conditions']))
 			else:
-				raise qshot.FilterError(("Cannot pass filters when also passing "
+				raise qshot.exc.FilterError(("Cannot pass filters when also passing "
 				                         "condition group where operator is 'any'"))
 		else:
 			conditions = {'operator': 'all', 'conditions': fancyfilters}

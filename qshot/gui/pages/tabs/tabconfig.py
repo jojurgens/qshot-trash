@@ -288,16 +288,28 @@ class TabConfig(splitTabManager.SplitTabManager):
 		if pageConfig.get(c.HAS_NOTES):
 			TABS.append(['Note', self._addNoteTab])
 
-			from _qshot_bootstrap import _IS_NUKE
-
+		from _qshot_bootstrap import _IS_NUKE
 		if self._pageType in ('Shot', 'Asset') and not _IS_NUKE:
 			self._addInfoTab()
 
-##		if (qshot.config.debug2.data_tables
+		# Attempt at editing Shot/asset properties in an Asset list.
+		# Way too much hassle - will have to wait!
+		if self._pageType=='Shot':# and self._pageConfig['projectname']=='sabeltann':
+			# bigtime hacking
+			TABS.append([TABNAMES.shotPage_assetPropertyPanel,
+	                     {'class': panels.ShotAssetPropertyPanel,
+	                      'trf_pageType': 'Asset',
+	                      'code': TABNAMES.shotPage_assetPropertyPanel,
+	                      'title': 'Properties',
+	                      'icon': qicons.gui.grid.QIcon,
+	                      'trf_hello': 'sk23-9dsq',
+	                      'trf_tabConfig': {'linked_entity_type': 'Shot'}}])
+
+##		if (qshot._CUSTOM_COLUMNS
 ##		    and self._pageType in ('Shot', 'Asset', 'Sequence')):
 ##			TABS.append(['Vagina',
 ##				        {'class': 'qshot.gui.widgets.data_panel.DataPanel',
-##			             'trf_pageType': 'Property',
+##			             'trf_pageType': 'CustomColumn',
 ##			             'code': 'DataPanel',
 ##			             'title': 'Properties',
 ##			             'icon': 'qicons.filetypes.mov',

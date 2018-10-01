@@ -1,8 +1,12 @@
 import os, sys
 import warnings
 import traceback
-# ophWERgaa0jbbWqt4lv8
+# ophWERgaa0jbbWqt4lv83
 
+_ROLLBAR_ACCESS_TOKEN = {
+	    'qshot': 'f976dc84a1d047af9051fe37d5dbaf1f',
+	    'qscripts': 'ac72ab5a436641f5bca72d850699fdfb'
+	}
 class ErrorLogger(object):
 	"""
     Send error and debug messages to RollBar - an online error logging error
@@ -14,10 +18,7 @@ class ErrorLogger(object):
 	_rollbar = None
 	_shared_state = {}
 	_original_sys_stdout = None
-	_ROLLBAR_ACCESS_TOKEN = {
-	    'qshot': 'f976dc84a1d047af9051fe37d5dbaf1f',
-	    'qscripts': 'ac72ab5a436641f5bca72d850699fdfb'
-	}
+
 
 	def __init__(self, environment='qshot', suppress_reinit_warning=False):
 		self.__dict__ = self._shared_state
@@ -31,9 +32,9 @@ class ErrorLogger(object):
 		if self.rollbar:
 			return
 		if any([self.environment.startswith(x) for x in ('maya','nuke','qscripts')]):
-			token = self._ROLLBAR_ACCESS_TOKEN['qscripts']
+			token = _ROLLBAR_ACCESS_TOKEN['qscripts']
 		else:
-			token = self._ROLLBAR_ACCESS_TOKEN['qshot']
+			token = _ROLLBAR_ACCESS_TOKEN['qshot']
 
 		import rollbar
 		rollbar.init(token, self.environment)
@@ -84,8 +85,8 @@ class ErrorLogger(object):
 		if print_:
 			print('{0}\nROLLBAR EXCEPTION\n{1}\n{0}'.format('-'*100, exc_info))
 		payload_data = payload_data or get_payload_data()
-		result = self.rollbar.report_exc_info(exc_info, extra_data=extra_data,
-		                                      payload_data=payload_data)
+		result = self.rollbar.report_exc_info(exc_info, request, extra_data,
+		                                      payload_data, level)
 		return result
 
 
@@ -111,6 +112,13 @@ class ErrorLogger(object):
 		result = self.rollbar.report_message(message, level, request, extra_data, payload_data)
 		return result
 	send_message = report_message
+
+##_ERRORLOGGER = None
+##def ERRORLOGGER():
+##	global _ERRORLOGGER
+##	if _ERRORLOGGER is None:
+##		_ERRORLOGGER = ErrorLogger()
+##	return _ERRORLOGGER
 
 def get_payload_data():
 	if 'maya' in sys.executable.lower():
@@ -176,21 +184,6 @@ def catch_errors(func):
 	return catch_errors_wrapper
 
 
-def report_errors(func):
-	"""Decorator. Report the error, then raise the exception."""
-	def catch_errors_wrapper(*args, **kw):
-		try:
-			res = func(*args, **kw)
-		except Exception as e:
-			from qshot.config import DEBUG_SETTINGS
-			if DEBUG_SETTINGS['rollbar'] or DEBUG_SETTINGS['sentry']:
-				logger = ErrorLogger('qscripts', suppress_reinit_warning=True)
-			logger.report_exception()
-			return
-		return res
-	return catch_errors_wrapper
-
-
 class CatchErrorContext():
 	"""Context manager that reports any errors that are raised inside the context to Rollbar.::
 
@@ -200,14 +193,12 @@ class CatchErrorContext():
     Args:
        message (str): A message that will be printed if an eception is failed.
           When not passed (default), the eception message will be printed instead.
-       return_value (mixed): A value to return to the caller if an exception is raised.
        dialog (bool): Display the error message in a Qt dialog. Only implemented in Maya for now.
 
 
     """
-	def __init__(self, message='', return_value=None, dialog=False):
+	def __init__(self, message='', dialog=False):
 		self.message = message
-		self.return_value = return_value
 		self.dialog = dialog
 
 	def __enter__(self):
@@ -238,34 +229,28 @@ class CatchErrorContext():
 
 			if DEBUG_SETTINGS['raise_caught_exceptions']:
 				raise exc_type, exc_val, traceback
-
-			if self.return_value:
-				# eh... does this work? no, dont think so
-				return self.return_value
-
+			return True # Exception will be swallowed - see PEP-0343
 
 # ------------------------------------------------------------------------------
 
 # Stupid shit functions that just repeat existing functionality
 # These report to the Qshot project, though - not Qscripts. Gotta fix support for both
 
-
-
-def _get_rollbar():
-	global ROLLBAR
-	if ROLLBAR:
-		import rollbar
-		return rollbar
-	else:
-		environment = get_environment()
-		version = __detailed_version__
-
-		if ROOT_EXTERNAL not in _sys.path:
-			_sys.path.append(ROOT_EXTERNAL)
-		import rollbar
-		rollbar.init('f976dc84a1d047af9051fe37d5dbaf1f', version)
-		ROLLBAR = True
-	return rollbar
+##def _get_rollbar():
+##	global ROLLBAR
+##	if ROLLBAR:
+##		import rollbar
+##		return rollbar
+##	else:
+##		environment = get_environment()
+##		version = __detailed_version__
+##
+##		if ROOT_EXTERNAL not in _sys.path:
+##			_sys.path.append(ROOT_EXTERNAL)
+##		import rollbar
+##		rollbar.init('f976dc84a1d047af9051fe37d5dbaf1f', version)
+##		ROLLBAR = True
+##	return rollbar
 
 
 def _get_error_reporter(): # closure
@@ -285,15 +270,77 @@ def _get_error_reporter(): # closure
 			ROLLBAR['module'] = rollbar
 		return rollbar
 	return _get_rollbar
-get_error_reporter = _get_error_reporter()
+get_error_reporter = _get_error_reporter() # closure
 
-def report_exception():
-	rollbar = get_error_reporter()
-	rollbar.report_exc_info()
 
-def report_message():
-	rollbar = get_error_reporter()
-	rollbar.report_exc_info()
+
+##_BOOGER = {'inited': {'qshot': False, 'qscripts': False},
+##            'module': None}
+##def fuckdiddle(project='qshot', environment=''):
+##	import qshot
+##	#def _get_rollbar():
+##	#if ROLLBAR['inited']:
+##	#	import rollbar
+##	#	return rollbar
+##	#else:
+##	if qshot.ROOT_EXTERNAL not in sys.path:
+##		sys.path.append(qshot.ROOT_EXTERNAL)
+##	import rollbar
+##	if project=='qshot':
+##		environment = environment or qshot.__version__
+##	else:
+##		environment = environment or 'qscripts'
+##	basj = rollbar.init(_ROLLBAR_ACCESS_TOKEN[project], environment)
+##
+##	_BOOGER['inited'][environment] = True
+##	_BOOGER['module'] = rollbar
+##	return rollbar
+
+
+
+def report_exception(exc_info=None, extra_data=None, request=None,
+                     payload_data=None, level=None, print_=False,
+                     return_all_data=False, use_qshot_errorlogger=True):
+	if use_qshot_errorlogger:
+		rollbar = ErrorLogger(environment='qshot', suppress_reinit_warning=True)
+		return rollbar.report_exception(exc_info, extra_data, request,
+		                                payload_data, level, print_)
+	else:
+		rollbar = get_error_reporter()
+		return rollbar.report_exc_info(exc_info, extra_data, request,
+		                                payload_data, level)
+
+
+def report_message(message, level='info', extra_data=None, request=None,
+                   payload_data=None, return_all_data=False, use_qshot_errorlogger=True):
+	"""
+	Send a message to RollBar - optionally using original ``rollbar`` module
+	instead of ``ErrorLogger`` if ``use_qshot_errorlogger`` is False"""
+	if use_qshot_errorlogger:
+		rollbar = ErrorLogger(environment='qshot', suppress_reinit_warning=True)
+		return rollbar.report_message(message, level, extra_data, request,
+		                              payload_data, return_all_data)
+	else:
+		# FixMe - Does it make any sense to not use the ErrorLogger class for all this?
+		rollbar = get_error_reporter()
+		return rollbar.report_message(message, level, extra_data, request, payload_data)
+
+
+def report_errors(func):
+	"""Decorator. Report the error, then raise the exception."""
+	# FixMe: Not sure what to call this - or whether it should just be merged with the catch_errors decorator.
+	# Maya still needs it, so will have to fix qscripts statup first
+	def catch_errors_wrapper(*args, **kw):
+		try:
+			res = func(*args, **kw)
+		except Exception as e:
+			from qshot.config import DEBUG_SETTINGS
+			if DEBUG_SETTINGS['rollbar'] or DEBUG_SETTINGS['sentry']:
+				logger = ErrorLogger('qscripts', suppress_reinit_warning=True)
+			logger.report_exception()
+			return
+		return res
+	return catch_errors_wrapper
 
 ##class report_exception2():
 ##	_rollbar = False
@@ -312,13 +359,33 @@ def report_message():
 ##		import rollbar
 ##		self._rollbar.init('f976dc84a1d047af9051fe37d5dbaf1f', version)
 
+##if __name__=='__main__':
+##	report_message('oh noes', use_qshot_errorlogger=True)
+##	report_message('oh noes 2', use_qshot_errorlogger=False)
+####	qshot_logger    = fuckdiddle('qshot')
+####	qscripts_logger = fuckdiddle('qscripts')
+####	qshot_logger.report_message('qshot fuckdiddle', 'info')
+####	qscripts_logger.report_message('qscripts fuckdiddle', 'info')
+
+# no workie
+##	qshot_logger = ErrorLogger(environment='qshot',
+##	                           suppress_reinit_warning=False)
+##	qshot_logger2 = ErrorLogger(environment='qshot',
+##	                            suppress_reinit_warning=False)
+##	qscripts_logger = ErrorLogger(environment='qscripts',
+##	                              suppress_reinit_warning=False)
+##	qshot_logger.report_message('Qshot message')
+##	qscripts_logger.report_message('Qscripts message')
+
 if __name__=='__main__':
+##	report_message('fun with bananas', use_qshot_errorlogger=True)
+##	report_message('more fun with bananas', use_qshot_errorlogger=False)
 	@catch_errors
 	def _make_mistake():
 		decorator_fail()
 
 	def _do_nice_thing():
-		pass
+		return 123
 
 	def _context_fail1():
 		_context_fail2()
@@ -326,22 +393,21 @@ if __name__=='__main__':
 	def _context_fail2():
 		this_will_fail()
 
-	#_make_mistake()
+	_make_mistake()
 
-	with CatchErrorContext(message='oh darn', return_value=123):
+	with CatchErrorContext(message='oh darn'): # won't swallow anything
 		result = _do_nice_thing()
-		assert result==None
-	with CatchErrorContext(message='oh darn', return_value=123):
-		result2 = _context_fail1()
-		assert result2 == 123
+		assert result==123
 
-##if __name__=='__main__':
+	with CatchErrorContext(message='oh darn'): # will swallow
+		result2 = _context_fail1()
+
 ##	logger = ErrorLogger('Test')
 ##	logger = ErrorLogger('Pung')
 ##	try:
 ##		FUNKY_BANANA()
 ##	except:
-##		logger.report_exception()
+##		report_exception()
 ##
 ##	try:
 ##		UGLY_WATER()

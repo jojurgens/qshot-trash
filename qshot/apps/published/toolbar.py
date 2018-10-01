@@ -207,7 +207,7 @@ class ToolBar(QtGui.QToolBar):
 ##			ids = [r['id'] for r in records]
 ##			appi = qshot.core.get_app_from_parent(self)
 ##			appi.assets_created(records)
-##			#self.filelireloadGrid(caller='cmd_create', filters=qshot.NO_VALUE,
+##			#self.filelireloadGrid(caller='cmd_create', filters=qshot._NO_VALUE,
 ##			#                      force_load=ids, select_rows=ids)
 		import qshot.gui.create_entities as cr
 		gui = cr.show_dialog(self, 'Asset', project=self.parent().appi.project['code'])

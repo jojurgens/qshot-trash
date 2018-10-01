@@ -2,6 +2,7 @@ import time
 import warnings
 import qshot
 from qshot import Path
+import qshot.qt
 from qshot.qt import QtGui, QtCore, Qt, QtWebKit
 import qshot.icons2 as qicons
 from qshot.qt.widgets.stateful import _SplitterWithCustomHandle
@@ -169,7 +170,7 @@ class WebViewPanel(QtGui.QWidget): # removed in 2.7 branch
 		self.noteApp18.SAVE(**data)
 		self.load(self._current[0], self.noteApp18.context.notes)
 
-if qshot._PYSIDE2:
+if qshot.qt._PYSIDE2:
 	# Seems
 	# 	from PySide2.QtWebEngineWidgets import QWebEngineView
 	webview = QtGui.QWidget

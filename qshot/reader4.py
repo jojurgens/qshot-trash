@@ -1,7 +1,7 @@
 from __future__ import division
 import time
 import qshot
-qshot.QGRID_ENTITY = False
+qshot._QGRID_ENTITY = False
 
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
@@ -13,7 +13,7 @@ from qshot.api.cache import ProjectCache
 def find_2018(entity_type, relatives=False, defer=None, return_query=False,
               execute=False, *args, **kwargs):
 	# Use api.find to compile the query, but without executing it
-	entitylist = api.find(entity_type, *args, **kwargs)
+	entitylist = api._gui_find(entity_type, *args, **kwargs)
 
 	# Get the query, so that we can modify it
 	query = entitylist._queryset.query
@@ -39,7 +39,7 @@ def find_2018(entity_type, relatives=False, defer=None, return_query=False,
 		if execute:
 			result = entitylist.execute()
 			for ent in result: # ent=result[0]
-				#if qshot.QGRID_ENTITY: fix later
+				#if qshot._QGRID_ENTITY: fix later
 				ent['entity_type'] = entity_type
 				ent['project'] = ProjectCache.get(ent['project_id'])
 				ent['link'] = None
@@ -108,9 +108,9 @@ def find_gallery(**filters):
 	                  **filters)
 	return result
 
-def find_2018_w_properties(entity_type, relatives=True, **kwargs):
+def __find_2018_w_properties(entity_type, relatives=True, **kwargs):
 	# Use api.find to compile the query, but without executing it
-	entitylist = api.find(entity_type, *args, **kwargs)
+	entitylist = api.find(entity_type, **kwargs)
 
 	# Get the query, so that we can modify it
 	query = entitylist._queryset.query
@@ -118,10 +118,10 @@ def find_2018_w_properties(entity_type, relatives=True, **kwargs):
 	if not relatives:
 		return entitylist
 
-	proptable = m.ShotData
+	proptable = m.CustomColumn
 	rel_columns = [proptable.code,
 	               proptable.id,
-	               proptable.datatype,
+	               proptable.schema_id,
 	               proptable.value]
 	rel_columns = [x.label('properties__'+x.name) for x in rel_columns]
 

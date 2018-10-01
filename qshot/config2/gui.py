@@ -1,8 +1,9 @@
 import qshot
+import qshot.qt
 import qshot.core
 SCHEME = qshot.core.SCHEME
 
-splitTabWidget = not qshot._PYQT5
+splitTabWidget = not qshot.qt._PYQT5
 """Use funky splittable tabWidget in sub panels. Not tested with PyQt5/PySide2"""
 
 if SCHEME=='light':

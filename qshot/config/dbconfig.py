@@ -1,0 +1,126 @@
+# A lot of different config that we will eventually movie into the database
+# Just putting them here, so we can refactor it later
+import time
+import qshot.sql.model as m
+TRUTHY_QUERIES = 0
+
+class ConfigEntry(object):
+	def __init__(self, default_value, **projectconfigs):
+		self.data = {
+		    'default': default_value
+		}
+		if projectconfigs:
+			self.data.update(projectconfigs)
+
+	def __repr__(self):
+		return '<ConfigEntry %s>' % self.data
+
+	def getconf(self, projectname=''):
+		return self.data.get(projectname, self.data['default'])
+	#get = _getval
+
+class BooleanConfig(object):
+	def __init__(self, default, true=None, false=None, true_query=''):
+		self.default = default
+		self._true_query = true_query
+		self.true = [] if true is None else true
+		self.false = [] if false is None else false
+
+	def __repr__(self):
+		return ('<BooleanConfig default=%s, true=%s, false=%s>'
+		        % (self.default, self.true, self.false))
+
+	def getbool(self, projectname=''):
+		if self.true==[] and self._true_query:
+			self.true = self._execute_query(self._true_query)
+			self._true_query = None
+		if projectname in self.true:
+			return True
+		if projectname in self.false:
+			return False
+		return self.default
+
+	def _execute_query(self, querystr):
+		# Tip: Don't use GROUP BY project_id or similar in these queries. It
+		# requires reading the entire table sequentially, so it can be a lot
+		# slower than fetching everything and stripping duplicates with Python.
+		#
+		# For example: SELECT `status` FROM task GROUP BY `status`
+		# takes approx 0.002/ on 120 000 rows. When grouping by project_id,
+		# it takes 0.3 seconds!
+		from qshot.api.db import execute
+		tm = time.time()
+		result = execute(querystr)
+		column = result[0].keys()[0]
+		result = sorted(set([x[column] for x in result
+		                     if x[column] not in ('',None)]))
+		print('Truthy query: {0:.2f} sec - {1}'.format(time.time()-tm, querystr))
+		return result
+
+
+# .............................................................................
+
+playback_by_date__exclude_steps = \
+    ConfigEntry(['basjesteppet'], sabeltann=('vfx', 'assetsim'), elias=['water'])
+playback_by_date__exclude_steps.__doc__ = """\
+Exclude a few steps we don't want to show by default when
+displaying versions by date in shotlist"""
+# .............................................................................
+
+playback_by_date__order_by = \
+    ConfigEntry('newest', hakkebakke='code')
+playback_by_date__order_by.__doc__ = """\
+Column to sort by when displaying versions by date in shotlist"""
+# .............................................................................
+
+shotlist_load__defer_thumbnails = \
+    BooleanConfig(False, ('kongsberg_uae','elias'))
+shotlist_load__defer_thumbnails.__doc__ = """\
+Show the thumbnails embedded in Shot record, not the thumbnail for
+whichever version is loaded subsequently"""
+# .............................................................................
+
+track_shot_asset_by_seq = \
+    BooleanConfig(False, true=('elias','kutoppen','knutsen'))
+track_shot_asset_by_seq.__doc__ = """\
+Only tracking assets on a sequence basis"""
+# .............................................................................
+
+grid_shot__show_title = \
+    BooleanConfig(False,
+                  true_query=("SELECT projectname FROM Shot WHERE retired=0"
+                              " AND title !='' AND title IS NOT NULL"))# GROUP BY project_id"))
+grid_shot__show_title.__doc__ = """Make the title column in ShotList visible by default"""
+# .............................................................................
+grid_shot__show_description = \
+    BooleanConfig(False, true_query=(
+        "SELECT projectname FROM Shot"
+        " WHERE project_id NOT IN (999,1003, 408) AND retired=0"
+        " AND description !='' AND description IS NOT NULL"))# GROUP BY project_id"))
+grid_shot__show_description.__doc__ = """Make the title column in ShotList visible by default"""
+# .............................................................................
+
+grid_shot__show_time_of_day = \
+    BooleanConfig(False, true_query=(
+        "SELECT projectname FROM Shot WHERE project_id NOT IN (1001,324) AND retired=0"
+        " AND time_of_day !='' AND time_of_day IS NOT NULL"))# GROUP BY project_id"))
+grid_shot__show_description.__doc__ = """Make the time_of_day column in ShotList visible by default"""
+# .............................................................................
+
+grid_shot__show_set = \
+    BooleanConfig(False, true=('elias','solan1','solan2','solan3','hakkebakke'))
+grid_shot__show_set.__doc__ = """\
+Show the Set column in ShotList, or hide it altogheter This is not the same as the Location column (I think)"""
+# .............................................................................
+
+
+if __name__=='__main__':
+	from qshot.api.db import execute
+	execute('select * from shot where id=-1')
+	grid_shot__show_title.getbool('solan2')
+
+	SHITBOING = ConfigEntry(123, **{'sabeltann': 666, 'elias': 99999})
+	vagina1 = playback_by_date__exclude_steps()
+	vagina2 = playback_by_date__exclude_steps('sabeltann')
+	vagina3 = playback_by_date__exclude_steps('elias')
+	vagina1

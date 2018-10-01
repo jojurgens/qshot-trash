@@ -169,7 +169,10 @@ def saveScene(projectName, seqName):
 		                   'Please save the scene manually')%filePath)
 		return
 	filePath.parent.mkdir()
-	p.mel.eval('file -rename "%s"' % filePath)
+	# WHATTHEFUCK 2018-09-10
+	filePath2 = str(filePath).replace('\\','/')
+	print 'WHATTHEFUCK 2018-09-10:', filePath2
+	p.mel.eval('file -rename "%s"' % filePath2)
 	p.mel.eval('file -f -save  -options "v=0" -type "mayaAscii";')
 	filePath.parent.startfile()
 

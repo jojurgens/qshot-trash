@@ -91,7 +91,3 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 
 		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
 		self._add_auditing_columns()
-
-
-	def get_nicename(self, name): # not touched
-		return ' '.join([x.capitalize() for x in name.split('_')])

@@ -1,30 +1,41 @@
+
 """
 Qshot's ``qt`` module wraps PyQt and PySide, to minimize incompatibilities
-between the two. By default, it will select PyQt4 - except when running inside
-Maya, Rv or Nuke/Hiero, in which case PySide or PySide2 will be preferred.
+between the two. By default, it will select PyQt4 - except when running
+inside Maya, Rv or Nuke/Hiero, in which case PySide or PySide2 will be
+preferred.
 
-   >>> from qshot.qt import QtGui
-   >>> QtGui.PYSIDE
-   False
-   >>> QtGui.__file__
-   'C:\\qvisten_pipeline\\qshot\\qshot\\qt\\QtGui.py'
-   >>> QtGui.__file_original__
-   'C:\\Python27\\lib\\site-packages\\PyQt4\\QtGui.pyd'
+The PySide/PyQt compatibility is dirty and hacky - and is *not* a proper
+library like ``Qt.py``. Its only purpose is to allow running Qshot with
+PyQt5 or PySide without having to make any changes to the code. This is
+done by merging the contents of QtWidgets and QtGui into one module.
 
-You can change the default, as long as you do it *before* importing Qt: ::
+    >>> import qshot.qt
+    >>> from qshot.qt import QtGui, QtWidgets, QtCore, Qt
+    >>> qshot.qt.__version__
+    'PyQt4 4.11.4 (Qt 4.8.7)'
+    >>>
+    >>> qshot.qt._binding
+    <module 'PyQt4' from 'C:\Python27\lib\site-packages\PyQt4\__init__.pyc'>
 
-   >>> import qshot
-   >>> QT_VERSION = 'PySide'
-   >>> from qshot.qt import QtGui
-   >>> QtGui.PYSIDE
-   True
-   >>> QtGui.__file_original__
-   'C:\\Python27\\lib\\site-packages\\PySide\\QtGui.pyd'
+You can change the default, as long as you do it *before* importing any part of Qshot: ::
 
-When importing PyQt4, Qshot automatically sets ``sip.api`` to version 2.
+    >>> import _qshot_bootstrap
+    >>> _qshot_bootstrap.QT_VERSION = 'PySide2'
+	>>> # or...
+	>>> os.environ['QSHOT_QT_VERSION'] = 'PySide2'
+    >>> import qshot.qt
+    >>> from qshot.qt import QtGui, QtWidgets, QtCore, Qt
+    >>> qshot.qt.__version__
+    'PySide2 5.9.0a1.dev1528389443 (Qt 5.9.6)'
+    >>>
+    >>> qshot.qt._binding
+    <module 'PySide2' from 'C:\Python27\lib\site-packages\PySide2\__init__.pyc'>
 
-PyQt4 is the only oficially supported Qt binding. PySide, PySide2 and PyQt5 can
-all be used, but expect some bugs here and there.
+* PyQt4 is the only oficially supported Qt binding.
+* PySide probably works, but is not tested.
+* PySide2 is more or less supported - though not much tested outside Maya
+* PyQt5 will be supported once QShot is ported to Python 3
 
 To load ui files, qshot provides a wrapper function that uses the appropiate
 PySide or PyQt equivalent (``QtUiTools.QUiLoader`` for PySide, ``uic`` for PyQt). ::
@@ -37,96 +48,64 @@ The same goes for finding the main Maya window: ::
    from qshot.qt import mayaWindow
    mayaWindow()
    # Result: <PySide.QtGui.QMainWindow object at 0x000000001FB53548> #
+
+When importing PyQt4, Qshot automatically sets ``sip.api`` to version 2.
 """
 __all__ = ['BlockAppSignals', 'CommandThread', 'CommandWrapper', 'MAYA_THREADING',
            'NoCrashThread', 'PIXMAP_THREAD', 'PYSIDE_QSETTINGS', 'PainterSaveRestore',
-           'assertParent', 'getWindowParent', 'isValid', 'isdeleted', 'loadUi',
+           'getWindowParent', 'isValid', 'isdeleted', 'loadUi',
            'mayaWindow', 'setObjectName2018', 'setPasteBuffer', 'set_windows_app_id',
-           'QtGui', 'QtCore', 'Qt']
+           'QtGui', 'QtCore', 'Qt', 'QT_VERSION', '_PYQT', '_PYQT4', '_PYQT5', '_PYSIDE1',
+           '_PYSIDE2', '_PYSIDE', '_QT5', '_AVOID_QT5_ERRORS']
 
 import os, sys
+from _qshot_bootstrap import QT_VERSION
 import qshot
-from qshot import QT_VERSION
+from _qshot_bootstrap import (QT_VERSION,  _PYQT, _PYQT4, _PYQT5, _PYSIDE1,
+                              _PYSIDE2, _PYSIDE, _QT5, _AVOID_QT5_ERRORS)
 
-##if QT_VERSION.lower() == 'pyqt5':
-##	#import tank.pyside2_patcher as _patch
-##	#_patch.main()
+# -----------------------------------------------------------------------------
 
-if QT_VERSION == 'PyQt4':
-	try:
-		import sip
-		sip.setapi(u'QDate', 2)
-		sip.setapi(u'QDateTime', 2)
-		sip.setapi(u'QString', 2)
-		sip.setapi(u'QTextStream', 2)
-		sip.setapi(u'QTime', 2)
-		sip.setapi(u'QUrl', 2)
-		sip.setapi(u'QVariant', 2)
-	except:
-		# Let's just asume this has already been done; it will fail soon enough otherwise
-		pass
-
-PYSIDE_QSETTINGS = True
-
-##if QT_VERSION in ('PySide2','PyQt5'):
-##	import _QtWrapper
-##	from _QtWrapper import QtGui, QtWidgets, QtCore
-##	Qt = QtCore.Qt
-##	#QT_VERSION = _QtWrapper.__qt_version__
-##	__version__ = _QtWrapper.__qt_version__
-##	for k in dir(QtWidgets):
-##		setattr(QtGui, k, getattr(QtWidgets, k))
-##	#Qt.__binding_version__ = Qt._QtCore.PYQT_VERSION_STR
-##else:
-if 1:
-	import QtGui
-	import QtCore
-
-	Qt = QtCore.Qt
-
-##	if QT_VERSION.startswith('PySide'):
-##		QtCore.PYSIDE = True
-##		QtGui.PYSIDE = True
-##	else:
-##		QtCore.PYSIDE = True
-##		QtGui.PYSIDE = True
-
-	# Todo: Assert version info is correct
-	"""
-	from PyQt4.QtCore import QT_VERSION_STR
-	from PyQt4.pyqtconfig import Configuration
-
-	print("Qt version:", QT_VERSION_STR)
-	cfg = Configuration()
-	print("SIP version:", cfg.sip_version_str)
-	print("PyQt version:", cfg.pyqt_version_str)
-	"""
+def __do_some_import_stuff():
+	if QT_VERSION == 'PyQt4':
+		try:
+			import sip
+			for thing in ('QDate', 'QDateTime', 'QString', 'QTextStream',
+				          'QTime', 'QUrl', 'QVariant'):
+				sip.setapi(thing, 2)
+		except:
+			# Let's just asume this has already been done - Qt will fail soon enough otherwise
+			pass
 
 	if QT_VERSION.startswith('PySide'):
 		if QT_VERSION=='PySide':
-			import PySide as PyQt_or_PySide
+			import PySide as _binding
 		else:
-			import PySide2 as PyQt_or_PySide
-		__versiondata__ = {'binding_version': PyQt_or_PySide.__version__,
-		                   'qt_version': PyQt_or_PySide.QtCore.__version__}
+			import PySide2 as _binding
+		__versiondata__ = {'binding_version': _binding.__version__,
+			               'qt_version': _binding.QtCore.__version__}
 	else:
 		if QT_VERSION=='PyQt5':
-			import PyQt5 as PyQt_or_PySide
+			import PyQt5 as _binding
+			from PyQt5 import QtCore
 		else:
-			import PyQt4 as PyQt_or_PySide
+			import PyQt4 as _binding
+			from PyQt4 import QtCore
 
-		__versiondata__ = {'binding_version': PyQt_or_PySide.QtCore.PYQT_VERSION_STR,
-		                   'qt_version': PyQt_or_PySide.QtCore.QT_VERSION_STR}
+		__versiondata__ = {'binding_version': QtCore.PYQT_VERSION_STR,
+			               'qt_version': QtCore.QT_VERSION_STR}
 
 	__versiondata__.update({'binding': QT_VERSION,
-	                        'binding_path': os.path.dirname(PyQt_or_PySide.__file__)})
+		                    'binding_path': os.path.dirname(_binding.__file__)})
 
-	del(PyQt_or_PySide)
+	__version__ = '{binding} {binding_version} (Qt {qt_version})'.format(**__versiondata__)
+	return __versiondata__, __version__
+__versiondata__, __version__ = __do_some_import_stuff()
 
-# PySide 1.2.4 (Qt 4.8.7)
-# PyQt4 4.11.3 (Qt 4.8.6)
-__version__ = '{binding} {binding_version} (Qt {qt_version})'.format(**__versiondata__)
-
+import QtGui
+import QtCore
+QtWidgets = QtGui
+Qt = QtCore.Qt
 
 def _import_qtest():
 	if QT_VERSION=='PySide':
@@ -139,13 +118,14 @@ def _import_qtest():
 		from PyQt4.QtTest import QTest
 	return QTest
 
-##"""Init Statuses
-##
-#This is only done here, so that we dont waste time (0.2 sec) on it
-#while just importing the API"""
-import qshot.config_tasks as config_tasks
-config_tasks.STATUSES._init()
-del(config_tasks)
+# -----------------------------------------------------------------------------
+
+# Init Statuses
+# This is only done here, so that we dont waste time (0.2 sec) on it
+# while just importing the API"""
+##import qshot.config_tasks as config_tasks
+##config_tasks.STATUSES._init()
+##del(config_tasks)
 
 def set_windows_app_id(name):
 	"""
@@ -181,29 +161,10 @@ def set_windows_app_id(name):
 		except:
 			pass
 
-
-##class Base(object):
-##	def topLevelWidget(self):
-##		"""Step up in widget hierarchy until we hit a QMainWindow or QDialog"""
-##		self
-
-
 def setPasteBuffer(command, force=False):
 	if force or qshot.USERNAME in ('jo','joju'):
 		clipboard = QtGui.QApplication.clipboard()
 		clipboard.setText(command)
-
-
-##def blockAppSignals(func):
-##	def wrapper(*args, **kwargs):
-##		if not kwargs.get('blockSignals') is False:
-##			QtGui.QApplication.instance().blockSignals(True)
-##		res = func(*args, **kwargs)
-##		if not kwargs.get('blockSignals') is False:
-##			QtGui.QApplication.instance().blockSignals(False)
-##		return res
-##	return wrapper
-
 
 class BlockAppSignals():
 	_state = False
@@ -213,20 +174,19 @@ class BlockAppSignals():
 
 	def __enter__(self):
 		if BlockAppSignals._state:
-			raise Exception('Already blocked by context')
+			raise RuntimeError('Already blocked by context')
 		if self.qapp.signalsBlocked():
-			raise Exception('Already blocked')
+			raise RuntimeError('Already blocked')
 		self.qapp.blockSignals(True)
 		BlockAppSignals._state = True
 
 	def __exit__(self, *args):
 		if not BlockAppSignals._state:
-			raise Exception('Signals already restored by context')
+			raise RuntimeError('Signals already restored by context')
 		if not self.qapp.signalsBlocked():
-			raise Exception('Signals not blocked')
+			raise RuntimeError('Signals not blocked')
 		self.qapp.blockSignals(False)
 		BlockAppSignals._state = False
-
 
 class PainterSaveRestore():
 	_state = False
@@ -248,9 +208,9 @@ class PainterSaveRestore():
 def sipboken():
 	"""Import sip, shiboken or shiboken2, depending on which Qt binding is being used."""
 	if QT_VERSION.startswith('PySide'):
-		if qshot.QT_VERSION =='PySide':
+		if QT_VERSION =='PySide':
 			import PySide.shiboken as module
-		elif qshot.QT_VERSION=='PySide2':
+		elif QT_VERSION=='PySide2':
 			try:
 				import shiboken2 as module
 			except ImportError:
@@ -260,12 +220,11 @@ def sipboken():
 	return module
 
 def isdeleted(widget):
-	if qshot._PYQT:
+	if _PYQT:
 		return sipboken().isdeleted(widget)
 	else:
 		return sipboken().isValid(widget)
 isValid = isdeleted
-
 
 def loadUi(path, parent):
 	if QT_VERSION.startswith('PySide'):
@@ -301,7 +260,7 @@ def getWindowParent():
 	elif qshot.EXECUTABLE=='maya':
 		import maya.OpenMayaUI as apiUI
 
-		if qshot._PYSIDE:
+		if _PYSIDE:
 			if QT_VERSION=='PySide':
 				import shiboken
 			else:
@@ -314,15 +273,6 @@ def getWindowParent():
 			mainWindow = apiUI.MQtUtil.mainWindow()
 			return sip.wrapinstance(long(mainWindow), QtGui.QObject)
 mayaWindow = getWindowParent
-
-def assertParent(parent):
-	if parent=='noparent':
-		parent = None
-	elif parent is None:
-		raise RuntimeError('parent is None')
-	elif not isinstance(parent, QtGui.QWidget):
-		raise TypeError("parent isn't QWidget instance")
-	return parent
 
 _OBJECTNAMES = []
 def setObjectName2018(widget, name):
@@ -346,8 +296,8 @@ QtGui.setObjectName2018 = setObjectName2018
 # But this requires emitting model.dataChanged(), which will crash
 # PyQt5 5.6/5.6.2 with Python 2.7.13/Anaconda 4.3.0 on Windows, so it is disabled
 PIXMAP_THREAD = QT_VERSION.lower() != 'pyqt5'
-
 MAYA_THREADING = False
+
 class NoCrashThread(QtCore.QThread):
 	progress = QtCore.Signal(int, int, str)
 	done = QtCore.Signal(dict)
@@ -363,139 +313,6 @@ class NoCrashThread(QtCore.QThread):
 		print 'Run NoCrashThread %s' % self.__class__.__name__
 		self.run()
 
-
-class CommandThread(NoCrashThread):
-	report = QtCore.Signal(unicode, unicode, object) # rollbar
-	showMessage = QtCore.Signal(str, str, unicode) # level, title, message
-
-	def __init__(self, parent, func, **kwargs):
-		super(CommandThread, self).__init__(parent)
-		self._func = func
-		self._kwargs = kwargs
-		self._callback = kwargs.pop('callback', self.callback)
-
-	def run(self):
-		result = self._func(callback=self._callback, **self._kwargs)
-		self.done.emit(result)
-
-	def callback(self, num, total, message):
-		self.progress.emit(num, total, message)
-
-##		if checkSqlite and os.getenv('QSHOT_SQLITE'):
-##			self.run()
-##		elif 'maya' in sys.executable:
-##			self.run()
-##		else:
-##			self.start()
-
-class CommandWrapper(qshot.Command):
-	#command_run = QtCore.Signal(str, object)
-	_lazy = True
-	_extra_report_data = []
-	_report = False
-
-	def __init__(self, parent, lazy=None,
-	             function=None, callback=None, **kwargs):
-		assert parent is not None
-		# todo 2015-09-02 - equivalent action in take_menu; merge it
-		self._parent = parent
-		self._args = kwargs
-		self._function = function
-
-
-	def execute(self):
-		self.result = self._function(**self._args)
-		if self._report:
-			self.report()
-		return self
-
-	def execute_in_thread(self):
-		from qshot.qt import CommandThread
-		self.thread = CommandThread(self._parent, self.main, self._args)
-		self.thread.report.connect(lambda *x: self.report(*x))
-		self.thread.showMessage.connect(lambda *x: self.messageBox(*x))
-		self.thread.start()
-		return self
-
-
-	def before(self):
-		pass
-
-	def main(self):
-		raise Exception('The main() method must be implemented on the subclass')
-
-	def after(self):
-		pass
-
-	# def messageBox(self, level, message, title=''):
-
-
-	# def report(self, message='', level='info', **extra_data):
-
-
-	# def raise_exception(self, err):
-		raise type(err), err, _sys.exc_info()[2]
-
-
-	# def show_traceback(self, exception):
-
-
-def _getThreadClass():
-	# Wrapped inside a function so we dont have to import Qt too soon
-	from qshot.qt import QtGui, QtCore, Qt
-
-	class CommandThread(NoCrashThread):
-		report = QtCore.Signal(unicode, unicode, object) # rollbar - level, text, extra_data
-		showMessage = QtCore.Signal(unicode)
-		warn   = QtCore.Signal(unicode)
-		error  = QtCore.Signal(unicode)
-
-		def __init__(self, parent, func, **kwargs):
-			super(CommandThread, self).__init__(parent)
-			self._func = func
-			self._kwargs = kwargs
-			self._callback = kwargs.pop('callback', self.callback)
-
-		def run(self):
-			result = self._func(callback=self._callback, **self._kwargs)
-			self.done.emit(result)
-
-		def callback(self, num, total, message):
-			self.progress.emit(num, total, message)
-	return CommandThread
-
-
-# Work in progress: Generate a file containing QtGui subclasses whose __init__
-# method takes arguments corresponding to all properties normally accessed by
-# setter methods.
-'''
-from qshot.qt import QtGui
-
-for thing in [x for x in sorted(dir(QtGui)) if x.startswith('Q')]:
-    cls = getattr(QtGui, thing)
-    if callable(cls):
-        print """
-
-class %s(QtGui.%s):
-    def __init__(self, parent,""" % (thing, thing)
-        setters = [x for x in sorted(dir(cls)) if x.startswith('set')]
-        for setter in setters:
-            method = getattr(cls, setter)
-            getter = setter[3].lower() + setter[4:]
-            if not hasattr(cls, getter):
-                if not hasattr(cls, 'is'+getter.capitalize()):
-                    #print 'QtGui.%s.is%s' % (thing, getter.capitalize())
-                    #print 'QtGui.%s.%s' % (thing, getter), '-', method
-                    #thing
-                    pass
-            if getter != 'XXXparent':
-                print '	             %s = None,' % getter
-        print """	             ):
-        args = locals(); del(args['self'])
-        super(QtGui.%s, self).__init__(parent)
-        setProperties(self, args)""" % thing
-
-'''
 if __name__=='__main__':
 	from types import ModuleType
 	globs = []

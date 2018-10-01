@@ -24,7 +24,7 @@ class ProcessWidget(QtGui.QWidget):
 
 	def __init__(self, parent,
 	             commands = None,
-	             executable = qshot.PYTHON,
+	             executable = qshot._PYTHON,
 	             startImmediately = False,
 	             showStartButton = None,
 	             showProgressBar = True,

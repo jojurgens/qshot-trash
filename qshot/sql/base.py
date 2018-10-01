@@ -10,7 +10,7 @@ from sqlalchemy.orm.collections import InstrumentedList
 
 import qshot
 from qshot import C
-from qshot import ArgumentError
+from qshot.core.exceptions import ArgumentError
 import qshot.config
 import qshot.lib.helpers as h
 from qshot.lib.error_handling import ERROR
@@ -183,12 +183,12 @@ class Base(object):
 		return self.__tablename__
 
 
-	def extract(self, extract_thumbnails=True, simplified=False):
+	def extract(self, extract_thumbnails=True, simplified=False, custom_columns=False):
 		"""
 		Attempt to extract all data to a dict containg no SqlAlchemy classes.
 		This should be safe for pickling and deepcopy."""
 		# ERROR: Version.render_passes > str
-		qshot.entity_hash(self)
+		qshot._entity_hash(self)
 		data = {'id': self.id, 'entity_type': self.__tablename__.capitalize()}
 
 		keys = sorted(self.__dict__.keys())
@@ -230,6 +230,10 @@ class Base(object):
 					data[k] = data[k]['_HASH']
 				elif isinstance(data[k], list):
 					data[k] = [x['_HASH'] for x in data[k]]
+
+		if custom_columns:
+			import qshot.api.db as db
+			db.inject_custom_columns([self])
 		return data
 
 	def __session(): pass
@@ -391,11 +395,11 @@ class Base(object):
 			if k in kwargs:
 				v = kwargs[k]
 				if v == -1:
-					raise qshot.ArgumentError(k)
+					raise qshot.exc.ArgumentError(k)
 				elif 'InstrumentedAttribute' in str(type(v)):
 					kwargs[k] = [v]
-				elif v == qshot.NO_VALUE:
-					raise Exception('v == qshot.NO_VALUE')
+				elif v == qshot._NO_VALUE:
+					raise Exception('v == qshot._NO_VALUE')
 				elif v is None or v=='':
 					kwargs.pop(k)
 				elif not isinstance(kwargs.get(k), (list,tuple)):
@@ -467,10 +471,10 @@ class Base(object):
 		query = cls._query_default_order_by(query)
 		result = query.all()
 
-		msg = ('Found %i %s%s in %s seconds'
+		msg = ('SQL Query: Found %i %s%s in %s seconds'
 		            % (len(result), cls.__tablename__, ('','s')[len(result)>1],
 		               round(time.time()-tm, 4)))
-		cls._log.info(msg, classname=cls.__name__)
+		cls._log.nag(msg, classname=cls.__name__)
 
 		return result
 

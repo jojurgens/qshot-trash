@@ -73,7 +73,7 @@ class ReaderRowsPreview(object):
 	def __init__(self, data, order_by='date_newest', **filters):
 		self.data = data
 		if order_by not in ('entity','date_newest','date_oldest'):
-			raise qshot.ArgumentError("Unknown 'order_by' value: '%s'" % order_by)
+			raise qshot.exc.ArgumentError("Unknown 'order_by' value: '%s'" % order_by)
 		self.order_by = order_by
 		self.filters = filters
 		for k in ('date','min_date','max_date'):

@@ -1,7 +1,7 @@
 Cookbook
 **************************
 
-Her are a few quick tutorials and exmples showing how to create a Qshot
+Her are a few quick tutorials and examples showing how to create a Qshot
 project, and add assets, sequences, shots etc. You should read the **Database Model**
 tutorial first. Knowing a litttle bit about databases in general and SqlAlchemy in particular helps too.
 
@@ -9,25 +9,27 @@ The following examples *mostly* use Qshot's SqlAlchemy classes.
 The Qshot API - which provides a more high level and user riendly interface to the database, only supports creating some entity types.
 
 
-Using SqlLite for testing
+Testing Setup
 =========================
 
-.. WARNING::
-   If you dont't read the following, you may DESTROY Qshot. Seriously. So please read it:
+.. Warning::
+ Read the following very carefully, or you may **DESTROY** Qshot!
 
-When using the model, by default, you are interacting directly with Qshot's official database. So any mistake you make while learning how to use SqlALchemy and Qshot could potentially lead to a lot of data being overwritten!
+To test the code in this tutorial, you should set up a testing environment
+that uses an Sqlite database, rather than the standard Qshot database. This
+is so we can create database records and do whatever we like without
+messing up the real database Note that this must be done *before* importing
+any qshot scripts.
 
-The simplest way to avoid this is to use SqLite while trying out the examples
-in this tutorial. An SqLite database simply exists in memory while the script
-is running. The next time you run the script, an empty new database will be
-created.::
+::
 
-To switch from MySQL to SqLite, simply include the following at the beginning of your script - before you import any other Qshot modules: ::
+ import _qshot_bootstrap
+ _qshot_bootstrap.setup_test_environment()
 
-  import qshot
-  qshot.database_config.init(sqlite=True)
+ import qshot.api as api
 
-To use a local version of the MySql database, hack the ``_qshot_bootstrap.DatabaseConfig`` class.
+If you do want to write to the real database, just import ``qshot.api``
+and get on with your thing.
 
 
 Creating a new project

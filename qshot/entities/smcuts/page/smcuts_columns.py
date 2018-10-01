@@ -142,10 +142,6 @@ class ColumnConfig(object):
 
 		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
 
-
-	def get_nicename(self, name): # not touched
-		return ' '.join([x.capitalize() for x in name.split('_')])
-
 ##		self.columns = []
 ##		columnconfig = []
 ##		#steps = config_tasks.get_steps('Shot', projectname)

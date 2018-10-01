@@ -8,7 +8,7 @@
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>API Util &mdash; Qshot 3.0-beta31c documentation</title>
+  <title>qshot.api.util &mdash; Qshot 3.0-beta40 documentation</title>
   
 
   
@@ -35,9 +35,9 @@
         <link rel="index" title="Index"
               href="../genindex.html"/>
         <link rel="search" title="Search" href="../search.html"/>
-    <link rel="top" title="Qshot 3.0-beta31c documentation" href="../index.html"/>
+    <link rel="top" title="Qshot 3.0-beta40 documentation" href="../index.html"/>
         <link rel="up" title="Qshot Modules" href="../toc_modules.html"/>
-        <link rel="next" title="qshot.core" href="qshot.core.html"/>
+        <link rel="next" title="Commands" href="_commands.html"/>
         <link rel="prev" title="API Entity Types" href="api-entities.html"/> 
 
   
@@ -67,7 +67,7 @@
             
             
               <div class="version">
-                3.0-beta31c
+                3.0-beta40
               </div>
             
           
@@ -92,26 +92,31 @@
             
             
               <ul>
-<li class="toctree-l1"><a class="reference internal" href="../toc_sql.html">Database &amp; Api</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../toc_sql.html">SQL &amp; Database</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../toc_api.html">Api</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../toc_tutorials.html">Tutorials</a></li>
-</ul>
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="../toc_api.html">Api</a></li>
 </ul>
 <ul class="current">
 <li class="toctree-l1 current"><a class="reference internal" href="../toc_modules.html">Qshot Modules</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="api-main.html">Api Main</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api-entities.html">API Entity Types</a></li>
-<li class="toctree-l2 current"><a class="current reference internal" href="#">API Util</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#module-qshot.api.duplicate">duplicate</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#module-qshot.api.mail">mail</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#module-qshot.api.retire">retire</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">qshot.api.util</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.api.util.bulk_create">bulk_create</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.api.util.copy_move">copy_move</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.api.util.move">move</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.api.util.restore">restore</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.core.html">qshot.core</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.core.html#other-apps">Other Apps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_commands.html">Commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../individual_modules/packages/qshot.core.html">qshot.core</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../individual_modules/packages/qshot.lib.edl.html">qshot.lib.edl</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../individual_modules/packages/qshot.lib.qpath.html">qshot.lib.qpath</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../individual_modules/packages/qshot.lib.html">qshot.lib</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../individual_modules/packages/qshot.projectpaths.html">qshot.projectpaths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../individual_modules/packages/qshot.projectpaths.commands.html">qshot.projectpaths.commands</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../individual_modules/packages/qshot.sql.html">qshot.sql</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../individual_modules/packages/qshot.programs.maya.html">qshot.programs.maya</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../individual_modules/packages/qshot.programs.dragon.html">qshot.programs.dragon</a></li>
 </ul>
 </li>
 </ul>
@@ -160,7 +165,7 @@
         
           <li><a href="../toc_modules.html">Qshot Modules</a> &raquo;</li>
         
-      <li>API Util</li>
+      <li>qshot.api.util</li>
     
     
       <li class="wy-breadcrumbs-aside">
@@ -179,195 +184,57 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
             
-  <div class="section" id="module-qshot.api.__init__">
-<span id="api-util"></span><h1>API Util<a class="headerlink" href="#module-qshot.api.__init__" title="Permalink to this headline">¶</a></h1>
+  <div class="section" id="module-qshot.api.util.__init__">
+<span id="qshot-api-util"></span><h1>qshot.api.util<a class="headerlink" href="#module-qshot.api.util.__init__" title="Permalink to this headline">¶</a></h1>
 <p><strong>Modules:</strong></p>
 <div class="toctree-wrapper compound">
 </div>
-<div class="section" id="module-qshot.api.duplicate">
-<span id="duplicate"></span><h2>duplicate<a class="headerlink" href="#module-qshot.api.duplicate" title="Permalink to this headline">¶</a></h2>
-<dl class="class">
-<dt id="qshot.api.duplicate.DuplicateEntity">
-<em class="property">class </em><code class="descclassname">qshot.api.duplicate.</code><code class="descname">DuplicateEntity</code><span class="sig-paren">(</span><em>entity</em>, <em>project=None</em>, <em>suffix='-duplicate'</em>, <em>columns=None</em>, <em>columns_ignore=None</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.duplicate.DuplicateEntity" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
-<p>Duplicate a shot with all data</p>
-<dl class="method">
-<dt id="qshot.api.duplicate.DuplicateEntity.commit">
-<code class="descname">commit</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.duplicate.DuplicateEntity.commit" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qshot.api.duplicate.DuplicateEntity.create_duplicate">
-<code class="descname">create_duplicate</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.duplicate.DuplicateEntity.create_duplicate" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qshot.api.duplicate.DuplicateEntity.execute">
-<code class="descname">execute</code><span class="sig-paren">(</span><em>add_comment=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.duplicate.DuplicateEntity.execute" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qshot.api.duplicate.DuplicateEntity.get_data">
-<code class="descname">get_data</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.duplicate.DuplicateEntity.get_data" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.api.duplicate.DuplicateEntity.table">
-<code class="descname">table</code><a class="headerlink" href="#qshot.api.duplicate.DuplicateEntity.table" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-</dd></dl>
-
-<dl class="class">
-<dt id="qshot.api.duplicate.DuplicateShot">
-<em class="property">class </em><code class="descclassname">qshot.api.duplicate.</code><code class="descname">DuplicateShot</code><span class="sig-paren">(</span><em>entity</em>, <em>project=None</em>, <em>suffix='-duplicate'</em>, <em>columns=None</em>, <em>columns_ignore=None</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.duplicate.DuplicateShot" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <a class="reference internal" href="#qshot.api.duplicate.DuplicateEntity" title="qshot.api.duplicate.DuplicateEntity"><code class="xref py py-class docutils literal notranslate"><span class="pre">qshot.api.duplicate.DuplicateEntity</span></code></a></p>
-<dl class="method">
-<dt id="qshot.api.duplicate.DuplicateShot.duplicate_versions">
-<code class="descname">duplicate_versions</code><span class="sig-paren">(</span><em>steps=None</em>, <em>master=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.duplicate.DuplicateShot.duplicate_versions" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.api.duplicate.DuplicateShot.entity_type">
-<code class="descname">entity_type</code><em class="property"> = 'Shot'</em><a class="headerlink" href="#qshot.api.duplicate.DuplicateShot.entity_type" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-</dd></dl>
-
-<dl class="class">
-<dt id="qshot.api.duplicate.DuplicateVersion">
-<em class="property">class </em><code class="descclassname">qshot.api.duplicate.</code><code class="descname">DuplicateVersion</code><span class="sig-paren">(</span><em>entity</em>, <em>project=None</em>, <em>suffix='-duplicate'</em>, <em>columns=None</em>, <em>columns_ignore=None</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.duplicate.DuplicateVersion" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <a class="reference internal" href="#qshot.api.duplicate.DuplicateEntity" title="qshot.api.duplicate.DuplicateEntity"><code class="xref py py-class docutils literal notranslate"><span class="pre">qshot.api.duplicate.DuplicateEntity</span></code></a></p>
-<dl class="attribute">
-<dt id="qshot.api.duplicate.DuplicateVersion.entity_type">
-<code class="descname">entity_type</code><em class="property"> = 'Version'</em><a class="headerlink" href="#qshot.api.duplicate.DuplicateVersion.entity_type" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qshot.api.duplicate.DuplicateVersion.execute">
-<code class="descname">execute</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.duplicate.DuplicateVersion.execute" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-</dd></dl>
-
+<div class="section" id="module-qshot.api.util.bulk_create">
+<span id="bulk-create"></span><h2>bulk_create<a class="headerlink" href="#module-qshot.api.util.bulk_create" title="Permalink to this headline">¶</a></h2>
 <dl class="function">
-<dt id="qshot.api.duplicate.duplicate_sequence">
-<code class="descclassname">qshot.api.duplicate.</code><code class="descname">duplicate_sequence</code><span class="sig-paren">(</span><em>entity</em>, <em>project</em>, <em>suffix=''</em>, <em>commit=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.duplicate.duplicate_sequence" title="Permalink to this definition">¶</a></dt>
+<dt id="qshot.api.util.bulk_create.bulk_create_assets">
+<code class="descclassname">qshot.api.util.bulk_create.</code><code class="descname">bulk_create_assets</code><span class="sig-paren">(</span><em>project</em>, <em>xassets</em>, <em>assert_unique=True</em>, <em>add_to_session=None</em>, <em>commit=True</em>, <em>error_callback=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.util.bulk_create.bulk_create_assets" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </div>
-<div class="section" id="module-qshot.api.mail">
-<span id="mail"></span><h2>mail<a class="headerlink" href="#module-qshot.api.mail" title="Permalink to this headline">¶</a></h2>
-<dl class="class">
-<dt id="qshot.api.mail.Email">
-<em class="property">class </em><code class="descclassname">qshot.api.mail.</code><code class="descname">Email</code><span class="sig-paren">(</span><em>qt_widget=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.mail.Email" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
-<dl class="method">
-<dt id="qshot.api.mail.Email.send">
-<code class="descname">send</code><span class="sig-paren">(</span><em>mail_data=None</em>, <em>qthread=False</em>, <em>callback=None</em>, <em>error_callback=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.mail.Email.send" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.api.mail.Email.users">
-<code class="descname">users</code><a class="headerlink" href="#qshot.api.mail.Email.users" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-</dd></dl>
-
-<dl class="class">
-<dt id="qshot.api.mail.NoteMail">
-<em class="property">class </em><code class="descclassname">qshot.api.mail.</code><code class="descname">NoteMail</code><span class="sig-paren">(</span><em>note</em>, <em>recipients=None</em>, <em>qt_widget=None</em>, <em>comment=''</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.mail.NoteMail" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <a class="reference internal" href="#qshot.api.mail.Email" title="qshot.api.mail.Email"><code class="xref py py-class docutils literal notranslate"><span class="pre">qshot.api.mail.Email</span></code></a></p>
-<dl class="method">
-<dt id="qshot.api.mail.NoteMail.body">
-<code class="descname">body</code><span class="sig-paren">(</span><em>data</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.mail.NoteMail.body" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qshot.api.mail.NoteMail.get_recipients">
-<code class="descname">get_recipients</code><span class="sig-paren">(</span><em>recipients</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.mail.NoteMail.get_recipients" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qshot.api.mail.NoteMail.subject">
-<code class="descname">subject</code><span class="sig-paren">(</span><em>data</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.mail.NoteMail.subject" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-</dd></dl>
-
-<dl class="class">
-<dt id="qshot.api.mail.ReplyMail">
-<em class="property">class </em><code class="descclassname">qshot.api.mail.</code><code class="descname">ReplyMail</code><span class="sig-paren">(</span><em>reply</em>, <em>qt_widget</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.mail.ReplyMail" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <a class="reference internal" href="#qshot.api.mail.NoteMail" title="qshot.api.mail.NoteMail"><code class="xref py py-class docutils literal notranslate"><span class="pre">qshot.api.mail.NoteMail</span></code></a></p>
-<p>Send a message to Note author when someone replies to note</p>
-<dl class="method">
-<dt id="qshot.api.mail.ReplyMail.body">
-<code class="descname">body</code><span class="sig-paren">(</span><em>data</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.mail.ReplyMail.body" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qshot.api.mail.ReplyMail.get_recipients">
-<code class="descname">get_recipients</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.mail.ReplyMail.get_recipients" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
+<div class="section" id="module-qshot.api.util.copy_move">
+<span id="copy-move"></span><h2>copy_move<a class="headerlink" href="#module-qshot.api.util.copy_move" title="Permalink to this headline">¶</a></h2>
+<dl class="function">
+<dt id="qshot.api.util.copy_move.copy_data">
+<code class="descclassname">qshot.api.util.copy_move.</code><code class="descname">copy_data</code><span class="sig-paren">(</span><em>source</em>, <em>dest</em>, <em>columns=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.util.copy_move.copy_data" title="Permalink to this definition">¶</a></dt>
+<dd><p>Copies values of given <code class="docutils literal notranslate"><span class="pre">columns</span></code> from <code class="docutils literal notranslate"><span class="pre">source</span></code> to <code class="docutils literal notranslate"><span class="pre">dest</span></code>.</p>
 </dd></dl>
 
 <dl class="function">
-<dt id="qshot.api.mail.send_mail_when_reply_added">
-<code class="descclassname">qshot.api.mail.</code><code class="descname">send_mail_when_reply_added</code><span class="sig-paren">(</span><em>reply_id</em>, <em>qt_widget=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.mail.send_mail_when_reply_added" title="Permalink to this definition">¶</a></dt>
+<dt id="qshot.api.util.copy_move.move_deleted_shots">
+<code class="descclassname">qshot.api.util.copy_move.</code><code class="descname">move_deleted_shots</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.util.copy_move.move_deleted_shots" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
-<dt id="qshot.api.mail.send_note_mail">
-<code class="descclassname">qshot.api.mail.</code><code class="descname">send_note_mail</code><span class="sig-paren">(</span><em>note_id</em>, <em>recipients=None</em>, <em>comment=''</em>, <em>callback=None</em>, <em>error_callback=None</em>, <em>qt_widget=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.mail.send_note_mail" title="Permalink to this definition">¶</a></dt>
+<dt id="qshot.api.util.copy_move.move_sequence">
+<code class="descclassname">qshot.api.util.copy_move.</code><code class="descname">move_sequence</code><span class="sig-paren">(</span><em>sequence_id</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.util.copy_move.move_sequence" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.api.util.copy_move.move_shot">
+<code class="descclassname">qshot.api.util.copy_move.</code><code class="descname">move_shot</code><span class="sig-paren">(</span><em>shot</em>, <em>project</em>, <em>sequence</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.util.copy_move.move_shot" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </div>
-<div class="section" id="module-qshot.api.retire">
-<span id="retire"></span><h2>retire<a class="headerlink" href="#module-qshot.api.retire" title="Permalink to this headline">¶</a></h2>
+<div class="section" id="module-qshot.api.util.move">
+<span id="move"></span><h2>move<a class="headerlink" href="#module-qshot.api.util.move" title="Permalink to this headline">¶</a></h2>
 <dl class="function">
-<dt id="qshot.api.retire.retire">
-<code class="descclassname">qshot.api.retire.</code><code class="descname">retire</code><span class="sig-paren">(</span><em>entity_type</em>, <em>records</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.retire.retire" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
+<dt id="qshot.api.util.move.move_shot_to_sequence">
+<code class="descclassname">qshot.api.util.move.</code><code class="descname">move_shot_to_sequence</code><span class="sig-paren">(</span><em>sequence_id</em>, <em>shot_ids</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.util.move.move_shot_to_sequence" title="Permalink to this definition">¶</a></dt>
+<dd><p>Move shots with ids <code class="docutils literal notranslate"><span class="pre">shot_ids</span></code> to sequence with id <code class="docutils literal notranslate"><span class="pre">sequence_id</span></code></p>
+</dd></dl>
 
+</div>
+<div class="section" id="module-qshot.api.util.restore">
+<span id="restore"></span><h2>restore<a class="headerlink" href="#module-qshot.api.util.restore" title="Permalink to this headline">¶</a></h2>
 <dl class="function">
-<dt id="qshot.api.retire.retire_asset">
-<code class="descclassname">qshot.api.retire.</code><code class="descname">retire_asset</code><span class="sig-paren">(</span><em>rec</em>, <em>commit=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.retire.retire_asset" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
-<dt id="qshot.api.retire.retire_message">
-<code class="descclassname">qshot.api.retire.</code><code class="descname">retire_message</code><span class="sig-paren">(</span><em>entity_type</em>, <em>code</em>, <em>operation='delete'</em>, <em>wrap_length=79</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.retire.retire_message" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
-<dt id="qshot.api.retire.retire_note">
-<code class="descclassname">qshot.api.retire.</code><code class="descname">retire_note</code><span class="sig-paren">(</span><em>rec</em>, <em>commit=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.retire.retire_note" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
-<dt id="qshot.api.retire.retire_sequence">
-<code class="descclassname">qshot.api.retire.</code><code class="descname">retire_sequence</code><span class="sig-paren">(</span><em>rec</em>, <em>commit=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.retire.retire_sequence" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
-<dt id="qshot.api.retire.retire_shot">
-<code class="descclassname">qshot.api.retire.</code><code class="descname">retire_shot</code><span class="sig-paren">(</span><em>rec</em>, <em>commit=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.retire.retire_shot" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
-<dt id="qshot.api.retire.retire_take">
-<code class="descclassname">qshot.api.retire.</code><code class="descname">retire_take</code><span class="sig-paren">(</span><em>rec</em>, <em>commit=True</em>, <em>totally=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.retire.retire_take" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
-<dt id="qshot.api.retire.retire_task">
-<code class="descclassname">qshot.api.retire.</code><code class="descname">retire_task</code><span class="sig-paren">(</span><em>rec</em>, <em>commit=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.retire.retire_task" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
-<dt id="qshot.api.retire.retire_version">
-<code class="descclassname">qshot.api.retire.</code><code class="descname">retire_version</code><span class="sig-paren">(</span><em>rec</em>, <em>commit=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.retire.retire_version" title="Permalink to this definition">¶</a></dt>
+<dt id="qshot.api.util.restore.eventlog_restore">
+<code class="descclassname">qshot.api.util.restore.</code><code class="descname">eventlog_restore</code><span class="sig-paren">(</span><em>event_ids</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.util.restore.eventlog_restore" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </div>
@@ -383,7 +250,7 @@
   
     <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
       
-        <a href="qshot.core.html" class="btn btn-neutral float-right" title="qshot.core" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right"></span></a>
+        <a href="_commands.html" class="btn btn-neutral float-right" title="Commands" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right"></span></a>
       
       
         <a href="api-entities.html" class="btn btn-neutral" title="API Entity Types" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left"></span> Previous</a>
@@ -417,7 +284,7 @@
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../',
-            VERSION:'3.0-beta31c',
+            VERSION:'3.0-beta40',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true,

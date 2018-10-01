@@ -18,11 +18,11 @@ import qshot.loggers2 as loggers
 _log = loggers.getLogger(loggers.getLogName(__file__))
 
 # used by qshot.gui.create_entities.CreateSequence
-def create(project     = '',
-           code        = '',
-           description = '',
-           assert_unique = True,
-           commit = True):
+def create_sequence(code        = '',
+                    project     = '',
+                    description = '',
+                    assert_unique = True,
+                    commit = True):
 	'''Create a Sequence record. The ``project`` and ``code`` arguments are required.
 
 	This only sets the main asset data and links to a project. Thunbnails,
@@ -57,6 +57,10 @@ def create(project     = '',
 
 	return ENTITY
 
+def create(*args, **kwargs):
+	qshot.RAISE_HELL('renamed function create')
+	return create_sequence(*args, **kwargs)
+
 
 
 # ------------------------------------------------------------------------------
@@ -68,11 +72,11 @@ def _mysql_test_assets_w_same_code():
 	prj = m.Project('a')
 	#prj.add_to_session()
 	#prj.add_to_session()
-	ass1 = create('fish', project=prj, commit=False)
-	ass2 = create('fish2', project=prj, commit=False)
+	ass1 = create_sequence('fish', project=prj, commit=False)
+	ass2 = create_sequence('fish2', project=prj, commit=False)
 	prj.commit()
 	try:
-		ass3 = create('fish', project=prj)
+		ass3 = create_sequence('fish', project=prj)
 		raise Exception('Shoulda raised')
 	except  base.UniqueNameError:
 		return

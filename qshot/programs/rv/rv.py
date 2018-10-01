@@ -210,13 +210,13 @@ class PlayList(sdict):
 		self.__dict__[key] = value
 
 
-	def rvio_command(self, output=None, tempname=True, head=0, tail=0,
-	                 max_width=None, max_height=None, **kwargs):
+	def rvio_command(self, output=None, tempname=True, env_vars=False,
+	                 head=0, tail=0, max_width=None, max_height=None, **kwargs):
 		self.__debug('')
 		# BUG 9198: get_input/outout are using self.rv_options, not whatever is passed here
 		for k,v in kwargs.items():
 			if k in self.rv_options and self.rv_options[k] != v:
-				raise qshot.ArgumentError('kwargs/rv_options mismatch: %s' % k)
+				raise qshot.exc.ArgumentError('kwargs/rv_options mismatch: %s' % k)
 
 		# Create the session file, or the footage string - [ source.#exr audio.wav ]
 		source = self.get_input(head=head, tail=tail, unc=output.endswith('.mov'), rvio=True)
@@ -274,17 +274,28 @@ class PlayList(sdict):
 ##			self.add_overlay(shot)
 ##		else:
 ##			args['overlay'] = ''
-		cmd = ('"%(executable)s" %(source)s '
-		       ' -outfps %(outfps)s '
-		       ' -codec "%(codec)s" '
-		       ' -quality %(quality)s'
-		       ' -rthreads %(rthreads)s '
-		       '%(outgamma)s'
-		       '%(cineon_srgb)s'
-		       '%(outres)s'
-		       ' %(overlay)s'
-		       ' -v '
-		       ' -o "%(output)s"') % args
+		if env_vars:
+			cmd = ('"{RVIO}" %(source)s'
+			       ' {CODEC} {OUTPARAMS} {OUTGAMMA} {QUALITY} {OUTFPS}'
+				   ' -rthreads %(rthreads)s '
+				   '%(cineon_srgb)s'
+				   '%(outres)s'
+				   ' %(overlay)s'
+				   ' -v '
+				   ' -o "%(output)s"<<<COMMAND_END>>>') % args
+
+		else:
+			cmd = ('"%(executable)s" %(source)s '
+				   ' -outfps %(outfps)s '
+				   ' -codec "%(codec)s" '
+				   ' -quality %(quality)s'
+				   ' -rthreads %(rthreads)s '
+				   '%(outgamma)s'
+				   '%(cineon_srgb)s'
+				   '%(outres)s'
+				   ' %(overlay)s'
+				   ' -v '
+				   ' -o "%(output)s"') % args
 
 		cmd = _RvioCommand(cmd, args)
 		return cmd
@@ -365,7 +376,7 @@ class PlayList(sdict):
 		for shot in INPUT:
 			# 2015-03-16: Only pass audio as part of input
 			if self.args.get('audio') not in (None,'', False, -666):
-				raise qshot.ArgumentError('audio')
+				raise qshot.exc.ArgumentError('audio')
 
 		if self.use_session():
 			import qshot.programs.rv.session as session
@@ -420,7 +431,7 @@ class PlayList(sdict):
 		self.__debug('')
 		if not isinstance(shot, dict):
 			raise TypeError('Shot definition must be dict')
-		if audio_string not in ('',None,-1,qshot.NO_VALUE):
+		if audio_string not in ('',None,-1,qshot._NO_VALUE):
 			raise DeprecationWarning('audio_string')
 		self.set_shot_audio(shot)
 
@@ -742,7 +753,7 @@ class Rv(object):
 		if input_string ==-1: # no_value break
 			print 'no_value break 989898'
 
-		if input_string in (-1, qshot.NO_VALUE):
+		if input_string in (-1, qshot._NO_VALUE):
 			return
 
 		if 'rv/bin' in sys.executable.replace('\\','/').lower():
@@ -846,7 +857,7 @@ class Rv(object):
 		return self
 
 
-	def get_command(self, output, head=0, tail=0, tempname=False, **kwargs):
+	def get_command(self, output, head=0, tail=0, tempname=False, env_vars=False, **kwargs):
 		"""Build an RVIO command."""
 		# No point updating self.rv_options with kwargs,
 		# playlist.rvio_command does that
@@ -855,7 +866,7 @@ class Rv(object):
 		##	if k not in kwargs:
 		##		kwargs[k] = v
 		##rv_options.update(kwargs)
-		return self.playlist.rvio_command(output, tempname=tempname,
+		return self.playlist.rvio_command(output, tempname=tempname, env_vars=env_vars,
 		                                  head=head, tail=tail, **kwargs)
 
 

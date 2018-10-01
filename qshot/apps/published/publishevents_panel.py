@@ -107,7 +107,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def add_items(self):
 		self.makeAction('Open Snapshot Folder',
 		                self._openDir,
-		                icon = ima.icon('fileopen'))
+		                icon = ima.icon2('folder-open'))
 		self.makeAction('Load Snapshot',
 		                self._loadSnapshot,
 		                icon = qicons.qshot.maya3_open)
@@ -137,12 +137,20 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self._openDir()
 
 	def _assignThumbnail(self):
-		entity = self.selectedEntities()[0]
-		pub_id, prf_id = entity['id'], entity['fuckingHackOhMyGod']
-		if entity['fuckingHackOhMyGod']:
+		publishevent = self.selectedEntities()[0]
+		assert publishevent['entity_type']=='PublishEvent'
+		projectfile = publishevent['PROJECTFILE_WHORE_HACK']
+		assert projectfile['entity_type']=='ProjectFile'
+
+		pub_id, prf_id = publishevent['id'], projectfile['id']
+		if not prf_id:
+			self.APP_HACK.gui.show_warning("Cannot add thumbnail to a file that hasn't"
+			                               " been registered in the database. Please right"
+			                               " click the project file and do that.")
+		else:
 			from qshot.api.db import execute
 			statement = ('UPDATE ProjectFile SET _thumbnail="%s" WHERE id=%i'
-			             % (entity['_thumbnail'], entity['fuckingHackOhMyGod']))
+						 % (publishevent['_thumbnail'],projectfile['id']))
 			execute(statement)
 			self.APP_HACK._something_happened('shithack_copy_thumbnail', {})
 

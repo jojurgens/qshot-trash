@@ -5,6 +5,7 @@ import qshot.sql.model as m
 
 import db
 import _base
+from find import find
 execute = db.execute
 
 from qshot.loggers import register_logger
@@ -13,7 +14,7 @@ __debug = register_logger('requests').debug
 
 def __asset_sidebar(): pass
 
-def _asset_sidebar__get_values_and_count_1(projectname, column, asset_types):
+def __asset_sidebar__get_values_and_count_1(projectname, column, asset_types):
 	if asset_types and len(asset_types)==1:
 		predicate = "AND type='%s'"%asset_types[0]
 	elif asset_types:
@@ -143,3 +144,31 @@ def _sidebar_get_stuff(entity_type, column, projectname): # todo: merge w above
 		values.append({'count': len(ids), 'value': t})
 	return sorted([x['value'] for x in values], key=lambda x: x.lower())
 
+
+def assets_linked_to_seqshots(link_type, link_ids, execute=False):
+	pk = link_type.lower() + '_id'
+	from qshot.sql.model import Asset, Shot, Sequence
+
+	if link_type=='Sequence':
+		"""
+		SELECT `Asset`.id FROM `Asset`
+		WHERE `Asset`.retired = 0
+			AND (EXISTS (SELECT 1
+			FROM `x_Shot_Asset`, `Shot`
+			WHERE `Asset`.id = `x_Shot_Asset`.`Asset_id`
+				AND `Shot`.id = `x_Shot_Asset`.`Shot_id`
+			AND `Shot`.id IN (37595)))
+		"""
+		query = Asset.query(Asset.id)\
+		             .filter(Asset.sequences.any(Sequence.id.in_(link_ids)))
+	else:
+		query = Asset.query(Asset.id)\
+		              .filter(Asset.shots.any(Shot.id.in_(link_ids)))
+
+	asset_ids = [x[0] for x in query.all()]
+	condition = {'conditions': {'conditions': [['id', 'is', asset_ids]],
+	                            'operator': 'and'}}
+	if execute:
+		return find('Asset', condition, map_entity=qshot._QGRID_ENTITY)
+	else:
+		return condition

@@ -2,12 +2,14 @@ __all__ = ['CachedEntity', 'ProjectCache', 'SequenceCache', 'ShotCache',
            'TagCache', 'GigaCache']
 
 import time
+import datetime as dt
 import qshot
 import qshot.config as CONFIG
 from qshot.lib.dicts import BasicDict
 import qshot.sql.helpers as sqh
-from qshot.api import _base
-from qshot.api import db
+from . import _base
+from . import db
+import qshot.sql.model as m
 
 import qshot.loggers as _loggers
 LOG = _loggers.register_logger(_loggers.get_logname(__file__))
@@ -15,7 +17,7 @@ LOG = _loggers.register_logger(_loggers.get_logname(__file__))
 class CachedEntity(BasicDict):
 	def __init__(self, *args, **kwargs):
 		super(CachedEntity, self).__init__(*args, **kwargs)
-		self._HASH = qshot.entity_hash(self)
+		self._HASH = qshot._entity_hash(self)
 
 	def __repr__(self):
 		address = hex(int(id(self)))
@@ -27,55 +29,123 @@ class CachedEntity(BasicDict):
 	def __getitem__(self, key):
 		return self.__dict__[key]
 
-def _execute(entity_type, querystr, query_name = ''):
-	return db.execute(querystr,
-	                  query_name = query_name,
-	                  record_class = CachedEntity,
-	                  inject = {'entity_type': entity_type})
+class CachedProject(CachedEntity):
+	pass
 
-class SequenceCache(object):
-	_projects = {}
-
-	def clear(self):
-		self._projects.clear()
+class EntityCache(object):
+	entity_type = ''
+	columns = ['id', 'code']
+	projects = {}
+	entities = {}
 
 	@classmethod
-	def in_project(class_, project_id=None, scoped_session=True):
-		if project_id not in class_._projects:
-			query_str = ('SELECT id, code, title, _thumbnail, status from Sequence '
-			             'WHERE project_id=%i AND retired=0 ORDER BY code' % project_id)
-			seqs = _execute('Sequence', query_str,
-			                query_name = 'q::SequenceCache.in_project')
+	def execute(cls, columns, code='', ids=None, project_id=None):
+		querystr = 'SELECT %s FROM %s' % (','.join(columns), cls.entity_type)
+		if ids:
+			if isinstance(id, (long,int)):
+				querystr += ' WHERE id=%i' % ids
+			else:
+				querystr += ' WHERE id IN (%s)' % ', '.join(map(str, ids))
+		else:
+			if project_id and code:
+				querystr += " WHERE project_id=%i and code='%s'" % (project_id, code)
+			elif project_id:
+				querystr += " WHERE project_id=%i" % project_id
 
-			for q in seqs:
-				q['entity_type'] = 'Sequence'
-				q['project_id'] = project_id
-			class_._projects[project_id] = seqs
-		return class_._projects[project_id]
+		data = db.execute(querystr)
+		return data
 
+	@classmethod
+	def _make_nice(cls, data, project_id=None):
+		now = dt.datetime.now()
+
+		for x in data:
+			x['entity_type'] = cls.entity_type
+			x['fetched'] = now
+			if '_thumbnail' in x:
+				x['thumbnail'] = qshot.core.support.extract_thumbnail(x, inject=True)
+				x.pop('_thumbnail')
+
+			cls.entities[x['id']] = x
+			pid = project_id if project_id else x.get('project_id')
+			if pid:
+				x['project_id'] = pid
+				x['project'] = ProjectCache.get(pid)
+				x['projectname'] = x['code']
+
+				cls.projects.setdefault(x['project_id'], [])
+				cls.projects[x['project_id']].append(x)
+		return data
+
+	@classmethod
+	def get(cls, arg='', project_id=None, columns=None, refresh=False):
+		if columns:
+			columns = sorted(set(columns + cls.columns))
+		else:
+			columns = cls.columns
+
+		if isinstance(arg, (long, int)):
+			if arg in cls.entities and not refresh:
+				return cls.entities[arg]
+			else:
+				columns.append('project_id')
+				data = cls.execute(columns, id=arg)
+
+		elif arg:
+			if isinstance(arg, (list,set,tuple)):
+				# User just passed list of entities. Simply return matching
+				# results, without adding to project specific list of entities
+				if not all([isinstance(x, (int,long)) for x in arg]):
+					raise TypeError('All members of list must be int')
+				if refresh:
+					found, missing = [], arg
+				else:
+					found = [cls.entities[id] for id in arg if id in cls.entities]
+					missing = [id for id in arg if id not in cls.entities]
+
+				missing = cls.execute(columns, ids=missing)
+				cls._make_nice(missing, None)
+
+				missing_dict = dict((x['id'], x) for x in missing)
+				cls.entities.update(missing_dict)
+				return sorted(found + missing, key=lambda x: x['code'])
+
+			else:
+				if not project_id:
+					raise qshot.exc.ArgumentError('Must specify project when passing code')
+				if not refresh:
+					data = [x for x in cls.projects.get(project_id) if x['code']==arg]
+				if not data:
+					data = cls.execute(columns, code=arg, project_id=project_id)
+
+		elif project_id:
+			if project_id not in cls.projects or refresh:
+				data = cls.execute(columns, project_id=project_id)
+
+		data = cls._make_nice(data, project_id)
+
+		if arg:
+			assert len(data)==1
+			return data[0]
+		else:
+			return data
+
+	@classmethod
+	def clear(cls):
+		cls.projects.clear()
+		cls.entities.clear()
+
+class AssetCache(EntityCache):
+	entity_type = 'Asset'
+	columns = ['id', 'code', 'type', 'subtype']
+
+class SequenceCache(EntityCache):
+	entity_type = 'Sequence'
+	columns = ['id', 'code', 'title', 'status']
 
 class ShotCache(object):
-	_projects = {}
-	_projects_by_sequence = {}
-
-	def clear(self):
-		self._projects.clear()
-
-	@classmethod
-	def in_project(class_, project_id=None, sequence_id=None, scoped_session=True):
-		if project_id not in class_._projects:
-			query_str = ('SELECT id, code, title, seqname, sequence_id, status from Shot '
-			             'WHERE project_id=%i AND retired=0 '
-			             'ORDER BY code') % project_id
-			shots = _execute('Shot', query_str,
-			                 query_name = 'q::ShotCache.in_project')
-			for s in shots:
-				s['entity_type'] = 'Shot'
-				s['project_id'] = project_id
-			class_._projects[project_id] = shots
-
-		return class_._projects[project_id]
-
+	entity_type = 'Sequence'
+	columns = ['id', 'code', 'seqname', 'sequence_id']
 
 def __ApiCacheThread(parent, entity_type, project_id):
 	from qshot.qt import QtCore, NoCrashThread
@@ -96,7 +166,6 @@ def __ApiCacheThread(parent, entity_type, project_id):
 				self.found_entities.emit(entities)
 
 	return ApiCacheThread(parent, entity_type, project_id)
-
 ##if __name__=='__main__':
 ##	tm = time.time()
 ##	def doodah(entities):
@@ -194,7 +263,6 @@ class ProjectCache(object):
 
 		self.get_active_projects()
 		self.project_dict = {}
-		self._add_shit(self.active_projects)
 		self._count_users = None
 ##		self.count('Sequence')
 ##		self.count('Shot')
@@ -217,6 +285,13 @@ class ProjectCache(object):
 
 	def __getitem__(self, key):
 		return self.__dict__[key]
+
+	@classmethod
+	def _execute_query(cls, querystr, query_name = ''):
+		return db.execute(querystr,
+			              query_name = query_name,
+			              record_class = CachedProject,
+			              inject = {'entity_type': 'Project'})
 
 	@classmethod
 	def _add_shit(cls, projects):
@@ -248,9 +323,8 @@ class ProjectCache(object):
 				raise TypeError('code_or_id is Entity, but not Project')
 
 		if not code_or_id:
-			raise qshot.ArgumentError('No project code or id specified')
+			raise qshot.exc.ArgumentError('No project code or id specified')
 
-		import qshot.sql.model as m
 		if isinstance(code_or_id, (dict, m.Project)):
 			code_or_id = code_or_id['id']
 
@@ -263,14 +337,14 @@ class ProjectCache(object):
 
 		if id:
 			if id not in cls.projects_by_id:
-				result = _execute('Project',
+				result = cls._execute_query(
 				                  ('SELECT %s FROM Project WHERE id=%i') \
 				                  % (', '.join(cls._columnsxxxxxxxxx), id),
 				                  query_name = 'q::ProjectCache.get')
 				if result:
 					cls._add_shit(result)
 				else:
-					raise qshot.FindOneError('No project found')
+					raise qshot.exc.FindOneError('No project found')
 
 			return cls.projects_by_id[id]
 
@@ -280,7 +354,7 @@ class ProjectCache(object):
 				return CONFIG.default_projects[code]
 
 			if code not in cls.projects:
-				result = _execute('Project',
+				result = cls._execute_query(
 				                  "SELECT %s FROM Project WHERE code='%s'"\
 				                  % (', '.join(cls._columnsxxxxxxxxx), code),
 				                  query_name = 'q::ProjectCache.get')
@@ -291,20 +365,20 @@ class ProjectCache(object):
 						import project
 						return project.create_default_project()
 					else:
-						raise qshot.FindOneError('No project found')
+						raise qshot.exc.FindOneError('No project found')
 			return cls.projects[code]
 		raise ArithmeticError('Failed to figure out project')
 
 	@classmethod
 	def get_active_projects(cls, refresh=False):
-		assert refresh in (True,False,None)
 		"""Returns main data for projects projects with status *active*"""
+		assert refresh in (True, False, None)
 		if not cls.active_projects or refresh:
 			query = ('SELECT %s FROM Project'
 			         ' WHERE (status="active" AND retired=0) OR id IN (1001, 1000, 1180, 999)'
 			         ' ORDER BY name')% ', '.join(cls._columnsxxxxxxxxx)
-			result = _execute('Project',  query,
-			                  query_name = 'q::ProjectCache.get_active_projects')
+			result = cls._execute_query(query,
+			                            query_name = 'q::ProjectCache.get_active_projects')
 			#cls.projects.update(dict((p['code'],p) for p in result))
 			cls._add_shit(result)
 			cls.active_projects = result
@@ -326,8 +400,8 @@ class ProjectCache(object):
 			       AND (Project.status='active' %s)
 			    GROUP BY Project.id
 			    ORDER BY Project.name"""% (', '.join(cls._columnsxxxxxxxxx), _INCLUDE_BUNNY)
-			cls._active_projects_with_tasks = _execute('Project', query,
-			                                           query_name = 'q::ProjectCache.get_active_projects_with_tasks')
+			cls._active_projects_with_tasks = cls._execute_query(query,
+			                                                     query_name = 'q::ProjectCache.get_active_projects_with_tasks')
 
 		for p in cls._active_projects_with_tasks:
 			if p['id'] not in cls.projects:
@@ -344,8 +418,8 @@ class ProjectCache(object):
 			    OR (year>2017 AND status!='active')
 			ORDER BY name'''% ', '.join(self._columnsxxxxxxxxx)
 			self.__class__._more_projects_hack =\
-			    _execute('Project', query,
-			             query_name = 'q::ProjectCache._get_more_projects_hack')
+			    self._execute_query(query,
+			                       query_name = 'q::ProjectCache._get_more_projects_hack')
 			self.projects.update(dict((p['code'],p) for p in self._more_projects_hack))
 		return self._more_projects_hack
 
@@ -355,8 +429,8 @@ class ProjectCache(object):
 			         "AND retired!=1  ORDER BY name ") \
 			         % ', '.join(self._columnsxxxxxxxxx)
 			self.__class__._testprojects =\
-			    _execute('Project', query,
-			             query_name = 'q::ProjectCache._get_testprojects')
+			    self._execute_query(query,
+			                       query_name = 'q::ProjectCache._get_testprojects')
 			self.projects.update(dict((p['code'],p) for p in self._testprojects))
 		return self._testprojects
 
@@ -377,9 +451,9 @@ class ProjectCache(object):
 
 	def count_users(self, refresh=False):
 		if not self._count_users:
-			result = _execute(('SELECT Project_id AS id, COUNT(User_id) AS entity_count '
-			                   'FROM `x_project_user` GROUP BY Project_id'),
-			                  query_name = 'q::ProjectCache.count_users')
+			result = self._execute_query(('SELECT Project_id AS id, COUNT(User_id) AS entity_count '
+			                             'FROM `x_project_user` GROUP BY Project_id'),
+			                            query_name = 'q::ProjectCache.count_users')
 			self._count_users = dict((e['id'], e['entity_count']) for e in result)
 		return self._count_users
 
@@ -436,7 +510,6 @@ class GigaCache(object):
 			                  'querystr': querystr,
 			                  'time_query': round(time.time()-tm, 3)}
 		return cls._data[key]['data']
-
 
 if __name__=='__main__':
 	#ShotCache.shots(409, scoped_session=True)

@@ -139,6 +139,7 @@ class ExportMovieWindow(MainWindow):
 	)
 
 	def __init__(self, parent = None,
+	             app = None,
 		         projectname = 'PROJECT',
 		         #seqname = 'SEQ',
 		         #step = 'STEP',
@@ -156,6 +157,7 @@ class ExportMovieWindow(MainWindow):
 	             output = '', # default custom same parent common dailies
 		         **kwargs):
 		set_windows_app_id('MovieDrop')
+		self.app = app
 		self.DICT = self.__dict__
 		self.config_global = config_global or {}
 		self.config_global['playback'] = {
@@ -232,9 +234,24 @@ class ExportMovieWindow(MainWindow):
 		#self.view_layout = self.CONTROLLER.views.setupLayout(None)
 		#self.layout_views.addLayout(self.view_layout)
 
+		class FakePageFuck(object):
+			config_page = {
+			    'name': 'MovieDrop',
+			    'page_type': 'MovieDrop',
+			    'objectName2018': 'MovieDrop',
+
+			    # Qshot toolbar assumes these things to exist (should just
+			    # have a toolbar independent of Qshot's):
+			    'has_add_entity': False,
+			    'has_edit_entity': False,
+			    'has_open_dir': False
+			    }
+			GUI = None
+
 		self.toolbar = ToolBar(self.gui.centralwidget,
+		                       self.app, page=FakePageFuck(),
 		                       config_global = self.config_global,
-		                       config_page = {'name': 'MovieDrop'},
+		                       config_page = FakePageFuck.config_page,
 		                       view_controller=self.CONTROLLER)
 
 		layout = self.gui.view_parentFrame.findChildren(QtGui.QVBoxLayout)[0]
@@ -273,7 +290,8 @@ class ExportMovieWindow(MainWindow):
 
 		for butt in [self.toolbar.play_button, self.toolbar.play_selected_button,
 		             self.toolbar.open_sourcedir, self.toolbar.open_outputdir, self.toolbar.open_movie]:
-			butt.setEnabled(len(self.data())>0)
+			data = self.data() or []
+			butt.setEnabled(len(data)>0)
 
 		if self.getValue('single_file'):
 			self.gui.groupBox_sequenceOutput.setEnabled(True)
@@ -392,7 +410,7 @@ class ExportMovieWindow(MainWindow):
 	def __drag_drop():pass
 
 	def onReceivedDrop(self, view, underCursor, files):
-		self.signal_receivedDrop.emit(files)
+		self.signal_receivedDrop.emit(files['droppedFiles'])
 
 	def clear(self, clear_dropped=True):
 		self.CONTROLLER.clear()
@@ -697,8 +715,8 @@ class ExportMovieWindow(MainWindow):
 		self.__debug('')
 		args = dict(
 		    parent = self.gui.centralwidget,
-			app_id = self._app_id,
 			objectName2018 = 'export_gui/grid-0nb',
+		    APPX = self.app,
 			#window = self,
 			#data = [],
 			dark = DARK,

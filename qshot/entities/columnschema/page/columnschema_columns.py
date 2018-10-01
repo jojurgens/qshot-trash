@@ -1,0 +1,39 @@
+import qshot
+import qshot.qgrid2.columns as qgrid_columns
+
+class ColumnConfig(qgrid_columns.ColumnConfig):
+
+	def __init__(self, gridConfig=None, **swallow):
+		self._columns_config = [
+			('hack',           '.',               'str',  False,  {'width':15, 'hidden':True, 'private':True}),
+			('id',             '\nId',            'id',   False,  {}),
+		    ('code',           '\nCode',          'str',  True,   {}),
+		    ('name',           'Gui\nLabel',      'str',  True,   {}),
+		    ('link_type',      'Link\nType',      'str',  True,   {}),
+		    ('datatype',       'Data\nType',      'str',  True,   {}),
+		    ('category',       '\nCategory',      'str',  True,   {}),
+		    ('default_value',  'Default\nValue',  'str',  True,   {}),
+		    ('default_visible','Default\nVisible', 'bool',  True,   {}),
+		    ('description',    '\nDescription',   'str',  True,   {}),
+		    ('projectname',    'Project\nName',   'str',  True,   {}),
+		]
+		#('entity_type',   'Entity\nType',          'str',      False,  {'hidden':True}),
+		self.args = {
+		    'gridConfig': gridConfig or {},
+		    'no_grouping': [],
+		    'defaultColumnWidths': {
+		        'code': 228,
+		        'datatype': 50,
+		        'description': 208,
+		        'link_type': 50,
+		        'name': 132,
+		        'projectname': 352,
+		        'tagstr': 96,
+		        'updated_by_str': 0
+		        },
+		    'columns_hide': {},
+		    'tooltips': {
+		        'priority': 'Change severity:  0=same, 1=dialogue, 2=actions, 3=sets or larger',
+		    }
+		}
+		self.do_that_thing()

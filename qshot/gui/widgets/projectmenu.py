@@ -1,7 +1,7 @@
 # -*- coding: utf-8-*-
 
 import time
-from qshot.qt import QtGui,QtCore,Qt
+from qshot.qt import QtGui, QtCore, Qt
 from qshot.loggers import register_logger, get_logname
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
@@ -22,7 +22,7 @@ class ProjectMenu(QtGui.QMenu):
 	#changed = QtCore.pyqtSignal(object)
 	project_menu_changed = QtCore.pyqtSignal(object)
 
-	def __init__(self, parent, button=None):
+	def __init__(self, parent, button=None, insertFirst=None):
 		LOG.debug('')
 		assert parent is not None
 		super(ProjectMenu, self).__init__(parent)
@@ -40,10 +40,17 @@ class ProjectMenu(QtGui.QMenu):
 
 		#if not QtGui.qt5:
 		self.omnibar = self._build_omnibar()
-		self.omnibar.hide()
 		wac = QtGui.QWidgetAction(self)
 		wac.setDefaultWidget(self.omnibar)
 		self.addAction(wac)
+
+		if insertFirst:
+			for prj in insertFirst:
+				name = prj['name'] or prj['code']
+				icon = self._get_icon(prj)
+				callback = lambda x, p=prj, ic=icon: self._on_project_selected(p, ic)
+				ac = qth.makeAction(self, name, callback, icon)
+				ac._DATA = prj
 
 		project_cache = api_cache.ProjectCache()
 		main_projects = project_cache.active_projects
@@ -162,27 +169,24 @@ class ProjectMenu(QtGui.QMenu):
 		LOG.nag('')
 		import qshot.qt.omnibar.omnibar as omnibar
 		import qshot.qt.omnibar.loader as loader
-		import qshot.qt.omnibar.constants as constants
 
 		self._omniBarLoader = DataLoader()
 		omnibar = omnibar.Omnibar(self, self._omniBarLoader, autoClose=False)
 		omnibar._view.setMinimumWidth(250)
 		omnibar._view.setMaximumHeight(600)
 
-		def shitSelected(slef, project):
+		def somethingSelected(slef, project):
 			icon = slef._get_icon(project)
 			slef._on_project_selected(project, icon)
 			slef.hide()
 
-		omnibar.somethingSelected.connect(lambda x: shitSelected(self, x))
+		omnibar.somethingSelected.connect(lambda x: somethingSelected(self, x))
 		return omnibar
 
 
 
-
-
 class DataLoader(loader.LoaderThread):
-	"""Thread to populate the initial file list"""
+	"""Thread to populate the initial entity list"""
 	def __init__(self, root='', mask=None, func=None, parent=None):
 		super(DataLoader, self).__init__(func, parent)
 		self._root = root
@@ -195,38 +199,38 @@ class DataLoader(loader.LoaderThread):
 	def run(self):
 		tm = time.time()
 		from qshot.api.db import execute
-		assets = execute(("SELECT id, code, name, project_type, agency, client, "
+		entities = execute(("SELECT id, code, name, project_type, agency, client, "
 	                      "year, technique, status FROM Project"),
 	                     query_name = 'q::ProjectMenu DataLoader',
 	                     scoped_session=True)
 
 		# bug 37839 - _completer.activated passes string, not data
-		self._DATA_HACK = assets
+		self._DATA_HACK = entities
 
-		for ass in assets:
-			subject = (ass['name'] or ass['code'])
+		for ent in entities:
+			subject = (ent['name'] or ent['code'])
 			item = QtGui.QStandardItem(subject)
-			content = str(ass['year']) or ''
+			content = str(ent['year']) or ''
 			item.setData(subject.lower(), constants.FILTER_ROLE)
-			item.setData(ass, constants.DATA_ROLE)
-			item.setData('{project_type}/{technique} - {year}'.format(**ass),
+			item.setData(ent, constants.DATA_ROLE)
+			item.setData('{project_type}/{technique} - {year}'.format(**ent),
 		                 constants.LONG_NAME_ROLE)
-			#item.setData('%i <b>%s</b>: %s' % (ass['id'], content, ass['technique']),
+			#item.setData('%i <b>%s</b>: %s' % (ent['id'], content, ent['technique']),
 			#             constants.LONG_NAME_ROLE)
 			#item.setData(self._func, constants.COMMAND_ROLE)
 
 			self._model.appendRow(item)
-		LOG.debug('OmniBar QThread got %i in %s' % (len(assets), time.time()-tm))
+		LOG.debug('OmniBar QThread got %i in %s' % (len(entities), time.time()-tm))
 
 
 class ProjectMenuButton(QtGui.QPushButton):
 	changed = QtCore.pyqtSignal(dict)
 	useGetValue = True
-	def __init__(self, parent):
+	def __init__(self, parent, insertFirst=None):
 		super(ProjectMenuButton, self).__init__(parent)
 		self.setText('Select Project')
 
-		self.menu = ProjectMenu(self, self)
+		self.menu = ProjectMenu(self, self, insertFirst)
 		self.menu.project_menu_changed.connect(self.changed)
 
 	def setProject(self, project):
@@ -247,7 +251,7 @@ class ProjectMenuButton2(QtGui.QPushButton):
 	"""Same as above, but uses signal from ProjectMenu to change button text"""
 	changed = QtCore.pyqtSignal(object)
 
-	def __init__(self, parent, defaultText='Select Project'):
+	def __init__(self, parent, defaultText='Select Project', insertFirst=None):
 		assert parent is not None
 		super(ProjectMenuButton2, self).__init__(parent)
 		LOG.debug('')
@@ -255,7 +259,7 @@ class ProjectMenuButton2(QtGui.QPushButton):
 		self.setText(defaultText)
 		self._defaultText = defaultText
 
-		self.menu = ProjectMenu(self, self)
+		self.menu = ProjectMenu(self, self, insertFirst)
 		self.setMenu(self.menu)
 		self.menu.project_menu_changed.connect(self.setProject)
 

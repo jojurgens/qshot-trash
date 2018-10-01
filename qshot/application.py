@@ -87,10 +87,10 @@ class QshotApp(qshot.core.Application):
 
 	def get_entity_type(self, entities):
 		if not entities:
-			raise qshot.ArgumentError('No entities specified')
+			raise qshot.exc.ArgumentError('No entities specified')
 		typ = [e['entity_type'] for e in entities]
 		if len(set(typ)) > 1:
-			raise qshot.ArgumentError('More than one entity type in list')
+			raise qshot.exc.ArgumentError('More than one entity type in list')
 		return typ[0]
 
 	def set_task_value(self, link_type, link_id, step, callback=None, **kwargs):
@@ -211,7 +211,7 @@ class Gui(qshot.core.Gui):
 		project = project or entities[0]['project']
 
 		cmd = (r'{python} {root}\scripts\maintenance\scan_movies.py {projectname}'
-		       .format(python=qshot.PYTHON, root=qshot.ROOT_PACKAGE, projectname=project['code']))
+		       .format(python=qshot._PYTHON, root=qshot.ROOT_PACKAGE, projectname=project['code']))
 
 		bat = Path().tempfile(suffix='.bat').write(cmd)
 		print(bat)
@@ -316,7 +316,7 @@ class Gui(qshot.core.Gui):
 	def tags_updated(self, colname, rowdata, values):
 		"""Called from TagColumn and TagEditor after saving tags"""
 		import qshot.gui.tagEditor2 as tageditor
-		tageditor.application_refreshTagWidgets(self, colname, rowdata, values)
+		tageditor.application_refreshTagWidgets(self.app, colname, rowdata, values)
 
 	def _shell_globals(self, print_=False):
 		glob = super(Gui, self)._shell_globals(print_=False)
@@ -447,6 +447,8 @@ class DataReader(QtCore.QObject):
 	         limit = None,
 	         caller = '',
 	         query_name = ''):
+		raise DeprecationWarning('App.api')
+		"""
 		caller += 'App.reader.load> '
 
 		if entity_type=='Shot':
@@ -465,7 +467,7 @@ class DataReader(QtCore.QObject):
 		if filters == -1: # no_value break
 			raise Exception('-1')
 			filters = {}
-		elif filters == _qshot.NO_VALUE:
+		elif filters == _qshot._NO_VALUE:
 			warnings.warn('load filters not set')
 			filters = {}
 		filters = filters or {}
@@ -480,7 +482,7 @@ class DataReader(QtCore.QObject):
 
 		# CUT
 		if entity_type == 'Cut':
-			raise qshot.ArgumentError('Cut')
+			raise qshot.exc.ArgumentError('Cut')
 
 		# PLAYLIST
 		if entity_type == 'Playlist':
@@ -529,10 +531,11 @@ class DataReader(QtCore.QObject):
 			for k in ['custom_search_filter', 'with_path', 'with_thumbnail']:
 				filters.pop(k, None)
 			if not filters and not projectname:
-				raise qshot.FilterError('This would have been a biiiiig query. Try some filters!')
+				raise qshot.exc.FilterError('This would have been a biiiiig query. Try some filters!')
 			result = api.find(entity_type, filters, project = projectname, query_name=query_name)
 
 		return result
+		"""
 ##		# OTHERS
 ##		else:
 ##			if isinstance(filters, int):
@@ -560,7 +563,7 @@ import qshot.application
 
 
 class EntityWindowApp(QshotApp):
-	__id__ = ('qScripts','AssetWindow')
+	id_2018 = qshot.__id2__, 'EntityWindowApp'
 	name = 'AssetWindow'
 
 class EntityWindow(QtGui.QMainWindow):
@@ -584,7 +587,7 @@ class EntityWindow(QtGui.QMainWindow):
 			             subTab      = False,
 			             initialView = kwargs.pop('initialView', None),
 			             parentPage  = None,
-			             name2017    =  'standalone/%s' %  pageClass.page_type,
+			             objectName2018 = 'standalone/%s' %  pageClass.page_type,
 			             **kwargs)
 			self.page = pageClass(**args2)
 		else:

@@ -1,30 +1,30 @@
 import os
-import qshot
+import _qshot_bootstrap as qs
 #os.environ.pop('QT_QPA_PLATFORM_PLUGIN_PATH','')
 
-if qshot.QT_VERSION == 'PyQt4':
+if qs.QT_VERSION == 'PyQt4':
 	from PyQt4.QtCore import *
 
-if qshot.QT_VERSION == 'PyQt5':
+if qs.QT_VERSION == 'PyQt5':
 	from PyQt5.QtCore import *
 	# Assuming the PyQt5 build in use is the Anaconda version:
-	os.environ['QT_QPA_PLATFORM_PLUGIN_PATH'] = r'C:\qvisten_pipeline\miniconda_27-64_qt5\Library\plugins\platforms'
-	#os.environ.pop('QT_QPA_PLATFORM_PLUGIN_PATH','')
+	##os.environ['QT_QPA_PLATFORM_PLUGIN_PATH'] = r'C:\qvisten_pipeline\miniconda_27-64_qt5\Library\plugins\platforms'
+	##os.environ.pop('QT_QPA_PLATFORM_PLUGIN_PATH','')
 
-if qshot.QT_VERSION == 'PySide':
+if qs.QT_VERSION == 'PySide':
 	from PySide.QtCore import *
 
-if qshot.QT_VERSION == 'PySide2':
+if qs.QT_VERSION == 'PySide2':
 	from PySide2.QtCore import *
 
-if qshot.QT_VERSION.startswith('PyQt'):
+if qs.QT_VERSION.startswith('PyQt'):
 	Signal = pyqtSignal
 	Slot = pyqtSlot
 	Property = pyqtProperty
 
-if qshot._QT5:
+if qs._QT5:
 	QTAWESOME = [] # temp hack
-	from qshot.qt.tank.debug import monitor_qobject_lifetime
+	from qt.tank.debug import monitor_qobject_lifetime
 	class QObject(QObject):
 		def __init__(self, parent=None):
 			if parent=='orphan qobject':
@@ -37,17 +37,17 @@ if qshot._QT5:
 			super(QObject, self).__init__(parent)
 			monitor_qobject_lifetime(self)
 
-if qshot.QT_VERSION.startswith('PySide'):
+if qs._PYSIDE:
 	pyqtSignal = Signal
 	pyqtSlot = Slot
 	pyqtProperty = Property
-
 	QDate.toPyDate = QDate.toPython
+del qs
 
 #from _QtWrapper.QtCore import *
 
 ##
-#if qshot.QT_VERSION.startswith('PySide'):
+#if qs.QT_VERSION.startswith('PySide'):
 #	#PYSIDE     = True
 #	pyqtSignal = Signal
 #	#pyqtSlQtot   = Slot
@@ -58,7 +58,7 @@ if qshot.QT_VERSION.startswith('PySide'):
 
 ##	import PySide.QtCore as PyQt_or_PySide
 ##else:
-##	if qshot.QT_VERSION=='PyQt5':
+##	if qs.QT_VERSION=='PyQt5':
 ##		from PyQt5.QtCore import *
 ##
 ##		class QObject(QObject):

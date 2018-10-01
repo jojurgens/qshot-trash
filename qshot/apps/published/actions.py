@@ -15,7 +15,6 @@ import lib
 import qshot.loggers as _loggers
 import publish_scratch
 from constants import HOOKS
-## crashprint = qshot.crashprint
 
 ##def refresh():
 ##	reload(integrator)
@@ -26,7 +25,10 @@ from constants import HOOKS
 _LOGNAME = _loggers.get_logname(__file__)
 MAYA = 'maya' in sys.executable
 if MAYA:
+	FAKE_MAYA = False
 	import pymel.all as p
+else:
+	FAKE_MAYA = qshot.DEV
 
 FILE_NOT_REGISTERED = 'FILE_NOT_REGISTERED'
 SNAPSHOT_SAVE_FIRST = True
@@ -36,7 +38,7 @@ if MAYA:
 	import pymel.all as p
 
 def _tooltip(command, text):
-	if qshot.DEV:
+	if qshot.beta.DEV:
 		return '<b>%s</b><br>%s <font color=grey># 83471</font>' % (command, text)
 	return text
 
@@ -203,8 +205,7 @@ class CommandManager(QtCore.QObject):
 			yield row
 
 	def _execute_command(self, operation, filepath, context):
-		import qshot.lib.helpers as h
-		print 'EXECUTE', h.address(self), operation
+		self.__log.debug(operation)
 
 		if operation.startswith('register'):
 			result =  self.register_file(filepath, context, operation)
@@ -254,11 +255,13 @@ class CommandManager(QtCore.QObject):
 
 
 	def integrator_open_file(self, filepath, context):
+		self.__log.nag(filepath)
 		self._execute_command(HOOKS.open_file, filepath, context)
 
 
 	def integrator_launch_file(self, filepath, context=None):
 		# this command has no context, but we allow passing it, to make life easier
+		self.__log.nag(filepath)
 		if context:
 			warnings.warn('The `%s` command has no context' % HOOKS.launch_file)
 		self._execute_command(HOOKS.launch_file, filepath, None)
@@ -267,6 +270,7 @@ class CommandManager(QtCore.QObject):
 	def integrator_create_file(self, filepath, context):
 		# If trying to open a file that does not exist...
 		# OpenCommand.execute() > self._manager.integrator_create_file(path, context)
+		self.__log.nag(filepath)
 		created_scene = self._execute_command(HOOKS.create_file,
 		                                      filepath, context)
 		if created_scene:
@@ -277,6 +281,7 @@ class CommandManager(QtCore.QObject):
 		# Called when CreateCommand.shit_created is emitted, after that class has created a file
 
 		# `something_happened` refreshes the gui
+		self.__log.debug(filepath)
 		self.something_happened.emit('create_default_file',
 		                             {'filepath':filepath,
 		                              'context':context})
@@ -285,6 +290,7 @@ class CommandManager(QtCore.QObject):
 
 	def register_file(self, filepath, context, operation=HOOKS.register_default_file,
 	                  show_thumbnail_dialog=True, message=''):
+		self.__log.nag(filepath)
 		filepath = filepath or context.filepath
 		command = self._commands[operation]
 		return command.execute(filepath, context, operation, show_thumbnail_dialog, message)
@@ -335,15 +341,12 @@ class CommandManager(QtCore.QObject):
 		raise NotImplementedError('publish')
 
 
-
-
 class Command(QtCore.QObject):
 	"""Not actually an action, but uses Qt signals, so it has to be a
 	QObject instance. This gonna be refactored"""
 	__log = _loggers.register_logger(_LOGNAME+'.Command')
 
 	def __init__(self, widget, manager, APPX, integrator, operation='', **kwargs):
-		self.__log.debug('')
 		if not widget:
 			raise Exception('no parent')
 		super(Command, self).__init__(widget)
@@ -358,7 +361,7 @@ class Command(QtCore.QObject):
 		self._name = self.__class__.__name__
 		self.DICT = self.__dict__
 
-		self.__log.debug(self._name)
+		self.__log.nag(self._name)
 
 	def raise_exception(self, err):
 		self.__log.error(repr(err))
@@ -800,7 +803,13 @@ class SaveAsCommand(Command):
 
 	def execute(self, filepath, context):
 		filepath = Path(filepath)
-		message = "Do you want to save the currently open file as '%s'?" % filepath.name
+		try:
+			currentfile = p.sceneName().name
+			message = ("Do you want to save the currently open file (%s) as '%s'?"
+			           % (currentfile, filepath.name))
+		except:
+			message = ("Do you want to save the currently open file as '%s'?" % filepath.name)
+
 		if filepath.exists():
 			message += '\nThe file that currently exists in this location will be overwritten.'
 		else:
@@ -809,7 +818,9 @@ class SaveAsCommand(Command):
 		if self.appx.gui.show_question(message, "Save As"):
 			self._integrator.execute(self._operation, filepath, context)
 			return True
-		return False
+		else:
+			raise qshot.exc.HandledError('User cancelled SaveAsCommand')
+
 
 
 class ImportCommand(Command):
@@ -862,16 +873,14 @@ def enabled_actions(projectfile, context):
 
 	if not projectfile['id'] and projectfile['dev']['exists']:
 		if not MAYA or current_selected:
-			enabled.append('register')
-	else:
-		enabled.append(HOOKS.create_thumbnail)
+			enabled.extend('register')
 
 	if projectfile['dev']['exists']:
-		enabled.append(HOOKS.launch_file)
+		enabled.extend([HOOKS.launch_file,
+		                HOOKS.create_thumbnail])
 		if current_selected:
 			# Current file is loaded
-			enabled.extend([HOOKS.launch_file,
-			                HOOKS.publish,
+			enabled.extend([HOOKS.publish,
 			                HOOKS.open_file,
 			                HOOKS.save_snapshot,])
 		else:
@@ -879,7 +888,7 @@ def enabled_actions(projectfile, context):
 				# Current file is referenced
 				enabled.extend(['integrator_unreference_file',
 						        HOOKS.remove_reference])
-			if MAYA:
+			if MAYA or FAKE_MAYA:
 				if projectfile['dev']['exists']:
 					#HOOKS.reference_file,
 					enabled.extend([HOOKS.reference_workfile,
@@ -890,7 +899,8 @@ def enabled_actions(projectfile, context):
 					                HOOKS.import_file])
 
 	elif projectfile['pub']['exists']:
-		if MAYA:
+		enabled.append(HOOKS.create_thumbnail)
+		if MAYA or FAKE_MAYA:
 			enabled.extend([HOOKS.import_file,
 			                HOOKS.reference_file,
 			                'integrator_reference_default-FUCKNO',

@@ -1,6 +1,6 @@
 
 import time
-import os
+import os, sys
 import qshot.lib.qpath.qpath as qpath
 try:
 	import qshot.lib.qpath.pathstr as _pathstr
@@ -25,7 +25,7 @@ DEFAULT_ENCODING = 'utf-8'
 import qshot
 
 _textmode = 'r'
-if qshot._PY2 and hasattr(file, 'newlines'):
+if sys.version_info[0] == 2 and hasattr(file, 'newlines'):
 	_textmode = 'U'
 
 class PathJunior(_base):

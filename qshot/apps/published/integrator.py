@@ -5,10 +5,11 @@ from qshot import Path
 from constants import HOOKS
 import lib
 
-MAYA, NUKE, RV, PYTHON = False, False, False, False
+MAYA, NUKE, RV, PYTHON, FAKE_MAYA = False, False, False, False, False
 if qshot.EXECUTABLE == 'maya':
 	MAYA = True
 	import pymel.all as p
+	import pymel.core as pc
 	import qshot.programs.maya.scene as scene
 elif qshot.EXECUTABLE == 'nuke':
 	NUKE = True
@@ -17,6 +18,7 @@ elif qshot.EXECUTABLE == 'rv':
 	RV = True
 else:
 	PYTHON = True
+	FAKE_MAYA = qshot.DEV
 
 import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
@@ -228,29 +230,41 @@ class SceneOperation(object):
 		print ("pymel.core.createReference('%s', namespace='%s', ignoreVersion=True)"
 		       % (filepath, namespace))
 
-		if MAYA:
-			import pymel.core as pc
-
+		if MAYA or FAKE_MAYA:
 			pc.createReference(str(filepath),
 			                   ignoreVersion = True,
 			                   namespace=str(namespace))
 
-			try:
+		if MAYA or FAKE_MAYA:
+			if 0:
+				# Not creating Activities yet - need some magic (probably on context)
+				# to figure out the current seq, scene and shot
 				scene = Path(p.sceneName())
+				scene = qshot.api.find('Scene', project_id=context.project.id,
+				                       code=scene.stem.replace('_anim',''))
+				if scene:
+					scene = scene[0]
+				else:
+					return True
+
 				from qshot.sql.model import Activity
-				#from qshot.api import resolve_one
-				data ={'entity':    {'code': context.entity['code'],
-								     'id': context.entity['id'],
-				                     'type': context.entity['entity_type']},
-				       'task':      {'code': context.task['code'],
-				                     'step': context.task['step'],
-				                     'id': context.task['id']},
-				       'reference_file':  str(filepath),
-				       'reference_file_date': filepath.modified().datetime,
-				       'operation': operation,
-				       'scene':     scene,
-				       'scene_date':scene.modified().datetime,
-				       'qshot_version': qshot.__detailed_version__}
+				data = {
+				    'entity':    {'code': context.entity['code'],
+				                  'id': context.entity['id'],
+				                  'type': context.entity['entity_type']},
+				    'task':      None,
+				    'reference_file':  str(filepath),
+				    'reference_file_date': filepath.modified().datetime,
+				    'operation': operation,
+				    'scene':     scene,
+				    'scene_date':scene.modified().datetime,
+				    'qshot_version': qshot.__detailed_version__
+				}
+				if context.task:
+					data['task'] = {'code': context.task['code'],
+					                'step': context.task['step'],
+					                'id': context.task['id']}
+
 				ARGS = dict(code=('Referenced %s into %s'
 				           % (filepath.name,scene.name)),
 				            name  = 'Referenced asset %s' % scene.name,
@@ -259,17 +273,16 @@ class SceneOperation(object):
 				            project_id    = context.project.id,
 				            projectname   = context.project.code,
 				            entity_type   = 'Scene',
-				            entity_code   = scene.stem,
-				            entity_id     = None,
+				            entity_code   = scene['code'],
+				            entity_id     = scene['id'],
 				            sequence_id   = None,
 				            sequence_code = None,
 				            #user_name     = qshot.LoggedInUser.name,
 				            created_by_id  = qshot.LoggedInUser.id, # BUGFIX ALERT!
 				            data = data)
 				ac = Activity(**ARGS)
-				ac.add_to_session(commit=True)
-			except:
-				pass
+				if MAYA:
+					ac.add_to_session(commit=True)
 			return True
 		return False
 

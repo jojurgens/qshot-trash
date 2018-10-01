@@ -34,7 +34,7 @@ class test_Api_Note(unittest.TestCase):
 	def _create_asset_entities(self):
 		project    = m.Project('prj')
 		ass        = m.Asset('ass', project=project)
-		asstask    = api_task.create(ass, 'anim')
+		asstask    = api_task.create_task(ass, 'anim')
 		return project, ass, asstask
 		#m.Task('anim', step='anim', status='ip',
 
@@ -45,7 +45,7 @@ class test_Api_Note(unittest.TestCase):
 		take       = m.Take('take', project=project, shots=[shot])
 		version    = m.Version('version', project=project, sequence=sequence,
 		                       shot=shot, take=take, step='comp')
-		shottask   = api_task.create(shot, step='comp')
+		shottask   = api_task.create_task(shot, step='comp')
 		return project, sequence, shot, take, version, shottask
 
 	def test_create_basic(self):

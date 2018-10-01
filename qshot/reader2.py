@@ -1,3 +1,50 @@
+"""
+
+			sort_column = dconf.playback_by_date__order_by.getconf(entities[0]['projectname'])
+			exclude_steps = dconf.playback_by_date__exclude_steps.getconf(entities[0]['projectname'])
+			shot_versions = sorted(shot_versions, key=lambda v: v['newest'])
+
+			# Exclude a few steps we don't want to show by default when
+			# showing by date (vfx, assetsim, etc)
+			shot_versions = [v for v in shot_versions_all
+		                     if v['step'] not in exclude_steps]
+			if not shot_versions:
+				# Oh darn, we have nothing to show. Very well, show the
+				# ignored suckers after all then
+				shot_versions = shot_versions_all
+
+
+
+			sort_column = dconf.playback_by_date__order_by.getconf(entities[0]['projectname'])
+			exclude_steps = dconf.playback_by_date__exclude_steps.getconf(entities[0]['projectname'])
+				shot_versions = sorted(shot_versions, key=lambda v: v['newest'])
+
+				# Exclude a few steps we don't want to show by default when
+				# showing by date (vfx, assetsim, etc)
+				shot_versions = [v for v in shot_versions_all
+				                 if v['step'] not in exclude_steps]
+				if not shot_versions:
+					# Oh darn, we have nothing to show. Very well, show the
+					# ignored suckers after all then
+					shot_versions = shot_versions_all
+
+
+		if data['projectname'] not in ('kongsberg_uae','elias'):# dbconfig
+			# Show the thumbnails embedded in Shot record, not the thumbnail for
+			# whichever version is loaded subsequently
+			pass
+		else:
+		 .>>
+
+		if dconf.shotlist_load__defer_thumbnails.getbool(data['projectname']):
+			# Show the thumbnails embedded in Shot record, not the thumbnail for
+			# whichever version is loaded subsequently
+			pass
+		else:
+			data['thumbnail'] = 'deferred'
+			try:
+				if sequences:
+"""
 import time
 import datetime as dt
 
@@ -12,7 +59,8 @@ import qshot.reader_new as read3
 import qshot.loggers as loggers
 PRTIME= loggers.print_timing
 
-NO_VALUE = qshot.NO_VALUE
+_NO_VALUE = qshot._NO_VALUE
+import qshot.config.dbconfig as dconf
 if 1:
 	def GET_FUCKSHIT(entity_type, project, filters,
 	                 step = '',
@@ -29,7 +77,7 @@ if 1:
 			print 'Warning: load filters not set'
 			# no_value break
 			filters = {}
-		elif filters == NO_VALUE:
+		elif filters == _NO_VALUE:
 			print 'Warning: load filters not set'
 			filters = {}
 		filters = filters or {}
@@ -50,16 +98,16 @@ if 1:
 			                          **filters)
 		# SEQUENCE
 		elif entity_type=='Sequence':
-			result = api.find('Sequence', filters,
-			                  projectname = projectname,
-			                  query_name=query_name)
+			result = api._gui_find('Sequence', filters,
+			                       projectname = projectname,
+			                       query_name=query_name)
 			result.execute(True, caller)
 
 		# TAKE
 		elif entity_type=='Assetfile':
 			if isinstance(filters, dict):
 				filters.pop('show_latest_version', '') # deprecated Elias hack
-			import qshot.reader4 as read4 # FUCK! Gotta lazy import this cause it sets qshot.QGRID_ENTITY to False
+			import qshot.reader4 as read4 # FUCK! Gotta lazy import this cause it sets qshot._QGRID_ENTITY to False
 			result = read4.find_gallery(project = projectname,
 			                            caller = caller,
 			                            query_name = query_name,
@@ -79,8 +127,8 @@ if 1:
 
 		# PROJECT
 		elif entity_type=='Project':
-			import qshot.entities.project.find as project_find
-			result = project_find.find(filters, query_name=query_name)
+			from qshot.entities.project.find import find_project
+			result = find_project(filters, query_name=query_name, map_entity=True)
 
 		# TASK
 		elif entity_type=='Task':
@@ -88,9 +136,9 @@ if 1:
 
 		# ASSETFILE
 		elif entity_type==qshot.constants.GALLERY:
-			result = api.gallery.find(query_name=query_name,
-			                          resolve_relation_names=True,
-			                          **filters)#query_name = 'GET_FUCKSHIT Gallery',
+			result = api.gallery.find_galleryitems(query_name=query_name,
+			                                       resolve_relation_names=True,
+			                                       **filters)#query_name = 'GET_FUCKSHIT Gallery',
 
 		elif entity_type=='Qube':
 			import qshot.entities.qube.page.qube_load as qube_load
@@ -110,11 +158,15 @@ if 1:
 				qshot.RAISE_HELL('custom_search_filter')
 
 			if not filters and not projectname:
-				raise qshot.FilterError('This would have been a biiiiig query. Try some filters!')
+				raise qshot.exc.FilterError('This would have been a biiiiig query. Try some filters!')
 
-			result = api.find(entity_type, filters,
-			                  project = projectname,
-			                  query_name=query_name)
+			if entity_type=='ColumnSchema' and projectname=='All':
+				# Silly hack to show all schemas
+				projectname = None
+
+			result = api._gui_find(entity_type, filters,
+			                       project = projectname,
+			                       query_name=query_name)
 
 		return result
 
@@ -210,6 +262,7 @@ def _fetch_linked_tasks(link_type,
                         caller = '',
                         prnt = False,
                         _return_locals = False):
+
 	# used by EntityGrid._load_progressively()
 	tm = time.time()
 	if not entity_list:
@@ -397,8 +450,9 @@ def _shot_asset_entry(ass):
 	    'type': ass['Asset.type']}
 
 def shot_fetch_assets(shots, callback):
+	track_by_seq = dconf.track_shot_asset_by_seq.getbool(shots[0]['projectname'])
 	tm = time.time()
-	if shots[0]['projectname'] in ('elias','kutoppen','knutsen'): #dbconfig
+	if track_by_seq:
 		ids = ','.join([str(x['sequence_id']) for x in shots])
 		querystr =  _SEQ_ASSET_QUERY % ids
 	else:
@@ -408,7 +462,7 @@ def shot_fetch_assets(shots, callback):
 	result = db.execute(querystr)#, inject={'entitytype': 'Asset'})
 
 	assets = {}
-	if shots[0]['projectname'] in ('elias','kutoppen','knutsen'): #dbconfig
+	if track_by_seq:
 		assets_by_seq_id = {}
 		for ass in result:
 			assets_by_seq_id.setdefault(ass['Sequence.id'], [])
@@ -436,7 +490,7 @@ def shot_fetch_assets(shots, callback):
 def asset_fetch_shotcount(projectname, assets, callback):
 	ids = ','.join([str(x['id']) for x in assets])
 	tm = time.time()
-	if projectname in ('knutsen','elias'): # dbconfig
+	if dconf.track_shot_asset_by_seq.getbool(projectname):
 		query = """
 		SELECT x_Sequence_Asset.Asset_id, COUNT(Sequence.id) AS shot_count,
 		       Sequence.code AS seqname, Sequence.cut_duration

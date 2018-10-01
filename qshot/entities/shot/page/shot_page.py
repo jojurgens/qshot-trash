@@ -26,8 +26,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	    },
 	    'gridConfig2017': {
 	        'thumbnailRatio': 1.77777777,
-	        'defaultGrouping': 'seqname',
-	        'gridArg': 123
+	        'defaultGrouping': 'seqname'
 	    }
 	}
 	_log = _loggers.register_logger(_LOGNAME+'.ShotPage')
@@ -126,7 +125,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		if self.page_type == 'Shot': # also used by Sequence page etc
 			def after_save(records):
 				ids = [r.id for r in records]
-				self.reloadGridFromPage('cmd_create', filters=qshot.NO_VALUE,
+				self.reloadGridFromPage('cmd_create', filters=qshot._NO_VALUE,
 				                        force_load=ids, select_rows=ids)
 			import qshot.gui.create_entities as cr
 

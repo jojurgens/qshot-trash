@@ -127,7 +127,7 @@ def BuildBoxQuery__FIND(what, taskSidebarGuiValues, logger):
 	# this included exclude_omitted = False -  why would we do that?
 
 	logger.debug("BuildBoxQuery__FIND/%s - call api.find to build query" % what)
-	query = api.find('Task', **args)
+	query = api._gui_find('Task', **args)
 	isinstance(query, api.TaskList) # Wing
 
 ##	if logger.debug_printing:
@@ -171,7 +171,7 @@ def BuildBoxQuery__FIND(what, taskSidebarGuiValues, logger):
 ##	_timing[key][1] += time.time()-tm
 
 def restrict_to_active_projects():
-	return qshot.entity_hash(PROJECTCACHE.get_active_projects_with_tasks(),
+	return qshot._entity_hash(PROJECTCACHE.get_active_projects_with_tasks(),
 	                         update_entity=False)
 
 def getGuiValues(SELF, caller):
@@ -210,7 +210,7 @@ def getGuiValues(SELF, caller):
 		if user_tasks_only:
 			if tsb_debug.BOX_HASHES:
 				visible_projects = gui.boxes[c.t_project].grid.sourceData()
-				projects = qshot.entity_hash(visible_projects, update_entity=False)
+				projects = qshot._entity_hash(visible_projects, update_entity=False)
 			else:
 				projects = [x['id'] for x in gui.boxes[c.t_project].grid.sourceData()]
 		else:
@@ -247,7 +247,7 @@ def getSidebarFilters(taskSidebarGuiValues, caller):
 	_debug2('getSidebarFilters - caller: %s' % caller)
 	assert caller
 	if not taskSidebarGuiValues:
-		raise qshot.ArgumentError('taskSidebarGuiValues')
+		raise qshot.exc.ArgumentError('taskSidebarGuiValues')
 	gui_values = taskSidebarGuiValues
 	f = taskSidebarGuiValues.copy()
 

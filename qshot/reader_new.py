@@ -13,7 +13,7 @@ from qshot.sql.session import SESSION
 import qshot.entities.version.version as version
 import qshot.config as CONFIG
 import qshot.sql.helpers as sqh
-NO_VALUE = qshot.NO_VALUE
+_NO_VALUE = qshot._NO_VALUE
 
 
 LOAD_COLUMNS = {
@@ -53,6 +53,7 @@ def add_master_version_to_shot(entities,
                                columns = None,
                                caller = '',
                                prnt = False,
+                               map_entity = None,
                                **swallow):
 	tm = time.time()
 	if swallow:
@@ -71,6 +72,7 @@ def add_master_version_to_shot(entities,
 	                 columns = columns,
 	                 project = entities[0]['project'],
 	                 query_name = 'q::reader.add_master_version_to_shot',
+	                 map_entity = map_entity,
 	                 **fancyfind_args)
 	versions = elist.execute(expire=True, query_name=caller)
 
@@ -141,18 +143,20 @@ def add_master_version_to_shot(entities,
 				s['version_latest'] = {}
 				##if inject_thumbnail:
 				##	s['thumbnail'] = {}
-
-		projectcache = api.cache.ProjectCache()
-		for v in versions.values():
-			# Add project
-			v['project'] = projectcache.get(s['project'])
-			v['projectname'] = v['project'].code
-
-			# Add paths to the version
-			if 'path_root' in v:
-				v['path_proxy'] = api.version.get_path(v, fullres=False)
-				v['path_fullres'] = api.version.get_path(v, fullres=True)
+		_add_paths_to_versions(s['project'], versions.values())
 	return versions
+
+def _add_paths_to_versions(project, versions):
+	projectcache = api.cache.ProjectCache()
+	for v in versions:
+		# Add project
+		v['project'] = projectcache.get(project)
+		v['projectname'] = v['project'].code
+
+		# Add paths to the version
+		if 'path_root' in v:
+			v['path_proxy'] = api.version.get_path(v, fullres=False)
+			v['path_fullres'] = api.version.get_path(v, fullres=True)
 
 
 def READ_find_versions(filters, query_name='q::READ_find_versions'):
@@ -160,12 +164,12 @@ def READ_find_versions(filters, query_name='q::READ_find_versions'):
 	import qshot.entities.version.summary as summary
 
 	tm = time.time()
-	versions = api.find('Version',
-		                conditions = filters['conditions'],
-		                project = filters['project'],
-		                #linked = linked,
-		                query_name = query_name,
-		                text_search = filters.get('text_search'))
+	versions = api._gui_find('Version',
+	                         conditions = filters['conditions'],
+	                         project = filters['project'],
+	                         #linked = linked,
+	                         query_name = query_name,
+	                         text_search = filters.get('text_search'))
 
 	# add some shot data
 	# if we're filtering by shot related data, this could be optimized even
@@ -180,7 +184,7 @@ def READ_find_versions(filters, query_name='q::READ_find_versions'):
 			##print '    Shots in versions query: %s sec' % round(time.time()-tm, 3)
 			shots_on_versions = dict((sv['id'], sv) for sv in shots_on_versions)
 			for v in versions:
-				if qshot.QGRID_ENTITY: # @ent_or_dict
+				if qshot._QGRID_ENTITY: # @ent_or_dict
 					v.set_relationship_attr('shot',
 										    shots_on_versions.get(v['shot_id']))
 					v.shot['entity_type'] = 'Shot'
@@ -217,23 +221,25 @@ def find_shots(conditions = None,
 		        #sequences = sequences,
 		        qq_linked = qq_linked,
 		        text_search = text_search,
-		        caller = caller,
+	            caller = caller,
 		        query_name = query_name)
 
 	# do query
-	shotlist = api.find('Shot', **args)
-	#import reader4
-	#shotlist = reader4.find_2018_w_properties('Shot', **args)
+	shotlist = api._gui_find('Shot', **args)
+	isinstance(shotlist, api.ShotList)
+
+##	import reader4
+##	shotlist = reader4.find_2018_w_properties('Shot', **args)
 
 	for entity in shotlist:
-		func = entity.update_data if qshot.QGRID_ENTITY else entity.update
-		func({
-			'hello':     'reader_new.find_shots(92921)',
-			'hello-defer':'reader_new.find_shots(98989899)',
-			'tasks':     'deferred_load',
-			'versions':  'deferred_load',
-			'thumbnail': 'deferred',
-			'version_latest': 'deferred_load'
+		#func = entity.update_data if qshot._QGRID_ENTITY else entity.update
+		entity.update({
+		    'hello':     'reader_new.find_shots(92921)',
+		    'hello-defer':'reader_new.find_shots(98989899)',
+		    'tasks':     'deferred_load',
+		    'versions':  'deferred_load',
+		    'thumbnail': 'deferred',
+		    'version_latest': 'deferred_load'
 		})
 
 		try:
@@ -253,6 +259,8 @@ def find_shots(conditions = None,
 		else:
 			entity['seconds'] = h.sec2str(float(entity['cut_duration']) / 24, shortname=True, decimals=1)
 
+	if qshot._CUSTOM_COLUMNS and len(shotlist):
+		shotlist.fetch_custom_columns()
 	return shotlist
 
 
@@ -265,10 +273,10 @@ def find_tasks(filters, limit=None, query_name=''):
 		       'dates':       filters.get('dates'),
 		       'text_search': filters.get('text_search')}
 
-	result = api.find('Task',
-		              caller='Main Grid.load',
-		              query_name=query_name,
-		              **filters)
+	result = api._gui_find('Task',
+	                       caller='Main Grid.load',
+	                       query_name=query_name,
+	                       **filters)
 
 	if CONFIG.TASK_LIMIT_BANG:
 		if limit and result.count > limit: # ugly

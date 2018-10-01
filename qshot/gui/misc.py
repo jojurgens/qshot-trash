@@ -13,7 +13,7 @@ import qshot.gui.actions as actions
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
-_LOG = register_logger(_LOGNAME).debug
+LOG = register_logger(_LOGNAME)
 
 
 def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
@@ -29,27 +29,23 @@ def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
 	        'seqs': None,
 	        'what': 'export_versions_dialog'}
 	pickle = Path().tempfile(suffix='.pcl').write(args, pickle=True)
-##		# c:\qvisten_pipeline\qshot-dev\qshot\apps\footage\scan_footage_window.pyw
-##		commands.append(('{python} {root}/apps/footage/scan_footage_window.pyw '
-##			      ' "{args}"').format(python = qshot.PYTHON,
-##		                              root = qshot.ROOT,
-##		                              args = args)
+
 	command = ('{python} {root}/apps/footage/'
-	           'scan_footage_window.pyw "{pickle}"').format(python = qshot.PYTHON,
+	           'scan_footage_window.pyw "{pickle}"').format(python = qshot._PYTHON,
 	                                                        root = qshot.ROOT,
 	                                                        pickle = pickle)
+	LOG.info(command)
+
+	if os.getenv('USERNAME', os.getenv('USER')) in ('jo','joju'):
+		clipboard = QtGui.QApplication.clipboard()
+		clipboard.setText(command)
+		LOG.debug('Copied command to clipboard')
 	import subprocess
 	process = subprocess.Popen(command,
 	                           stdin=subprocess.PIPE,
 	                           stdout=subprocess.PIPE,
 	                           stderr=subprocess.STDOUT,
 	                           creationflags=0x08000000)
-
-	if qshot.USERNAME in ('jo','joju'):
-		clipboard = QtGui.QApplication.clipboard()
-		clipboard.setText(command)
-
-
 class ConfigMenu(QtGui.QMenu):
 	signal_restore_defaults = QtCore.pyqtSignal()
 	signal_save_settings = QtCore.pyqtSignal()
@@ -88,7 +84,6 @@ class ConfigMenu(QtGui.QMenu):
 
 		self.add_items()
 
-
 	def qsettings(self):
 		self._log.debug('')
 		qshot.RAISE_HELL('qsettings')
@@ -106,7 +101,6 @@ class ConfigMenu(QtGui.QMenu):
 		}
 		return settings
 	settings = get_settings
-
 	def show_logwindow(self, *x):
 		self._log.debug('')
 		os.startfile(qshot.ROOT_EXTERNAL+ '/logview/logview3.pyw')
@@ -114,11 +108,10 @@ class ConfigMenu(QtGui.QMenu):
 	def add_items(self):
 		self._log.debug('')
 		settings = self.get_settings()
-
 		def show_history(what, projectname):
 			pyscript = os.path.normpath(qshot.ROOT + '/apps/history/history.py')
 			import subprocess
-			subprocess.Popen(' '.join([qshot.PYTHONW, pyscript, what, projectname]))
+			subprocess.Popen(' '.join([qshot._PYTHONW, pyscript, what, projectname]))
 
 		def run_script(what):
 			pyfile = qshot.ROOT + what
@@ -148,7 +141,7 @@ class ConfigMenu(QtGui.QMenu):
 			history.addSeparator()
 
 		for prj in ('sabeltann','kardemomme_pitch', 'knutsen2'): # dbconfig
-			if qshot.BETA:
+			if qshot.beta.SHOW_EVENTLOG:
 				qth.makeAction(history, '%s EventLog' % prj.capitalize(),
 					           lambda x, p=prj: show_history('eventlog', p),
 					           icon=qicons.icons.history.QIcon)
@@ -156,7 +149,6 @@ class ConfigMenu(QtGui.QMenu):
 		schedule = QtGui.QMenu(self)
 		schedule.setTitle('Scheduling')
 		schedule.setTearOffEnabled(True)
-
 
 		qth.makeAction(schedule, 'Tripletex Sync',
 		               lambda *x: run_turtlesex(),
@@ -183,21 +175,6 @@ class ConfigMenu(QtGui.QMenu):
 		qth.makeAction(schedule, 'Export Asset Tasks to MsProject Csv (Sabeltann)',
 	                   lambda *x: self.exportData('msproject', 'Asset', projectname),
 	                   icon=qicons.filetypes.csv)
-
-##		qth.makeAction(schedule, 'Export Assets to MsProject Csv',
-##		               lambda *x: run_script('/apps/schedule/export_qshot_asset_csv.py'),
-##		               icon=qicons.filetypes.csv,
-##		               enabled=False)
-##		qth.makeAction(schedule, 'Export Shots to MsProject Csv',
-##		               lambda *x: run_script('/apps/schedule/export_qshot_shot_csv.py'),
-##		               icon=qicons.filetypes.csv,
-##		               enabled=False)
-##		schedule.addSeparator()
-##		qth.makeAction(schedule, 'Set Bid Days',
-##		               lambda *x: run_script('/apps/schedule/set_bid_days.py'),
-##		               icon=qicons.view.calendar,
-##		               enabled=False)
-
 		self.addMenu(schedule)
 		self.addMenu(history)
 		self.add_debug_menu()
@@ -234,7 +211,6 @@ class ConfigMenu(QtGui.QMenu):
 		qth.makeAction(self, 'About QShot',
 	                lambda *x: self.show_about_qshot.emit(),
 	                qicons.film.clapper_blue)
-
 		if CONFIG.debug['show_menu_labels']:
 			qth.makeAction(self, 'm-9731')
 
@@ -289,7 +265,6 @@ class ConfigMenu(QtGui.QMenu):
 		self.setCursor(Qt.ArrowCursor)
 
 
-
 class DebugMenu(QtGui.QMenu):
 	def __init__(self, parent, APPX):
 		super(DebugMenu, self).__init__(parent)
@@ -309,7 +284,6 @@ class _DebugMenuActions(object):
 		self.menu = menu
 		self.parent = parent
 		mainWindow = self.mainWindow()
-
 
 		qth.makeAction(menu, 'Page Test',
 		               lambda: runPageTest(mainWindow))
@@ -358,8 +332,6 @@ class _DebugMenuActions(object):
 ##		qth.makeAction(menu, 'Api Docs...',
 ##	                   lambda *x: os.startfile(r'"C:\qvisten_pipeline\qshot\external\spyderlib-py26\spyderlib\widgets\pydocgui.pyw"'),
 ##	                   qicons.icons.kukmerke)
-
-		menu.addSeparator()
 
 		menu.shitACtion = qth.makeAction(menu, 'Show Timing Info',
 		                            lambda *x: self.showTimingInfo())
@@ -550,8 +522,8 @@ class _DebugMenuActions(object):
 
 
 
-
 def report_bug(self, window):
+	LOG.debug('')
 	import qshot.apps.bug_report.bug_report as bug_report
 	if qshot.database_config.hostname == 'localhost':
 		Path(qshot.apps.bug_report.bug_report.__file__).startfile()
@@ -565,13 +537,14 @@ def report_bug(self, window):
         lambda note_id: on_saved_bug_report(window, note_id))
 
 def export_solan_shotlist():
+	LOG.debug('')
 	import qshot.projects.solan2.export_breakdown_shotlist as ex
 	ex.gui(standalone=False)
 
 def on_saved_bug_report(mainwindow, note_id):
+	LOG.debug('')
 	if mainwindow.pages.pages['Ticket']:
 		mainwindow.pages.pages['Ticket'].load(force=[note_id]) # and highlight row
-
 
 
 
@@ -581,7 +554,7 @@ def show_database_connections(parent):
 	# self.appi.engine.errorlogger.report_rollbar_message('go fuck yourself, mama bear')
 	if qshot.database_config.sqlite:
 		return
-	_LOG('show_database_connections')
+	LOG.debug('show_database_connections')
 	from qshot.sql.helpers import execute
 	processlist = execute('SHOW PROCESSLIST')
 	hosts = {}
@@ -592,11 +565,11 @@ def show_database_connections(parent):
 
 	text = '%i database connections\n' % (len(processlist))
 	text += '\n'.join(['%s: %i'%(k,v) for k,v in hosts.items()])
-
 	parent.show_message('Database Connections', text)
 
 
 def show_database_queries(parent):
+	LOG.debug('')
 	import qshot.sql.session as session
 
 	class DatabaseQueries(QtGui.QWidget):
@@ -636,24 +609,15 @@ def test_database_connection(parent):
 	if qshot.database_config.sqlite:
 		return True
 	try:
-		execute('SHOW PROCESSLIST', scoped_session=True)
+		processes = execute('SHOW PROCESSLIST', scoped_session=True)
+		LOG.debug(str(processes))
 		return True
 	except Exception as err:
 		show_database_error(parent, 'connection', err)
 		return False
-##		import qshot.qt.window as qtwin
-##		win = qtwin.MessageDialog(parent, 'Database Error',
-##	        ('Could not connect to the database. This may be caused by a network error, '
-##	         'or because the database is being restarted. Please wait a little, then try '
-##	         'again. If the problem continues for more than 5 minutes, please alert Jo and Alecxander'),
-##		    message2='',
-##	        showCancel = False)
-##		win.show()
-##		win.buttonClicked.connect(lambda *x: sys.exit(0))
-
 
 def show_database_error(parent, what, err, message='', raise_exception=True):
-	_LOG('show_database_error')
+	LOG.debug('')
 	if isinstance(err, (list, tuple)):
 		err = err[0]
 	try:
@@ -692,6 +656,7 @@ def show_database_error(parent, what, err, message='', raise_exception=True):
 
 
 def showTextDialog(parent, text, width=600, height=300):
+	LOG.debug('')
 	class AboutDialog(QtGui.QDialog):
 		def __init__(self, parent):
 			super(AboutDialog, self).__init__(parent)
@@ -728,6 +693,7 @@ def showTextDialog(parent, text, width=600, height=300):
 	return dialog
 
 def show_about_qshot(parent):
+	LOG.debug('')
 
 	class AboutDialog(QtGui.QDialog):
 		def __init__(self, parent):
@@ -787,7 +753,7 @@ def show_about_qshot(parent):
 
 class Message(QtGui.QDialog):
 	def __init__(self, parent, title='Message', message=""):
-		assert parent is not None
+		#assert parent is not None
 		super(Message, self).__init__(parent)
 		unicorn = qicons.stupid.rails_unicorn
 		from qshot.ui.the_unicorn_says_ui import Ui_Form
@@ -807,13 +773,15 @@ class Message(QtGui.QDialog):
 		print self.width(), self.height()
 
 
-def SHOW_HISTORY_FUCK_YEAH(parent, entity_type, entity_id, standalone=False, column=''):
+def showHistoryWindow(parent, entity, standalone=False, column=''):
+	LOG.debug(entity_type)
 	import qshot.api.db as db # lazy import
 	import qshot.qgrid2.controller as qgrid_controller
 	app = qshot.core.get_app_from_parent(parent)
 	if standalone:
 		qapp = QtGui.QApplication([])
 	from qshot.qgrid2.controller import Controller
+	entity_type, entity_id = entity['entity_type'], entity['id']
 
 	columns = []
 	column_widths = {'attribute_name': 106,
@@ -830,7 +798,7 @@ def SHOW_HISTORY_FUCK_YEAH(parent, entity_type, entity_id, standalone=False, col
 	for code, typ, hid in [
 	    ('id', 'int', True),
 	    ('user', 'str', False),
-	    ('created_at', 'str', False),
+	    ('created_at', 'date', False),
 	    ('event_type', 'str', True),
 	    ('entity_type', 'str', True),
 	    ('entity_name', 'str', True),
@@ -849,8 +817,16 @@ def SHOW_HISTORY_FUCK_YEAH(parent, entity_type, entity_id, standalone=False, col
 		    'width': column_widths.get(code, 50)
 		})
 
-	if column:
-		column = " AND attribute_name='%s' " % column
+	qshot._CUSTOM_COLUMNS
+##	if column and column in entity.get(qshot.C.properties, {}):
+##		from qshot.api import ColumnSchemaCache
+##		custcols = schema_cache = ColumnSchemaCache.get(entity['entity_type'],
+##		                                                entity['project'],
+##		                                                return_dict=True)
+##		custcols = dict((k.split('/')[-1], v) for k,v in custcols.items())
+##	else:
+##		custcols = None
+
 	query = ("SELECT id, user, created_at, event_type, entity_type, entity_name, "
 	         "attribute_name, old_value, new_value, description FROM eventlog "
 	         "WHERE entity_type='%s' AND entity_id=%s %s "
@@ -913,24 +889,21 @@ class HelpPage(QtGui.QWidget):
 	_url = 'file:///'+qshot.ROOT_PACKAGE + '/docs/index.html'
 	def __init__(self, parent):
 		super(HelpPage, self).__init__(parent)
+		LOG.debug(self._url)
 		assert parent is not None
 		self.config_page = {'auto_load': True} # hacky schmacky
 		self.page_type = 'Help'
 		self.setObjectName('HelpPage')
 		if qshot.EXECUTABLE in ('nuke','houdini'):
 			return
-		try:
+		import qshot.qt.QtWebKit as QtWebKit
+		if QtWebKit._ENABLE_QTWEBKIT:
 			from qshot.qt.QtWebKit import QWebView
-		except:
-			return
-
-		layout = QtGui.QVBoxLayout(self)
-		self.webview = QWebView(self)
-		layout.addWidget(self.webview)
-		if qshot._QWEBVIEW:
+			layout = QtGui.QVBoxLayout(self)
+			self.webview = QtWebKit.QWebView(self)
+			layout.addWidget(self.webview)
 			#self.webview.settings().setAttribute(QWebSettings.PluginsEnabled, True);
 			self.webview.setUrl(QtCore.QUrl(self._url))
-
 
 class FontSizeMenu(QtGui.QMenu):
 	signal_setFontSize = QtCore.Signal(str)
@@ -938,21 +911,24 @@ class FontSizeMenu(QtGui.QMenu):
 		super(FontSizeMenu, self).__init__(parent)
 		self.setTearOffEnabled(True)
 		self.setTitle('Font Size')
-		qth.makeAction(self, 'Increase (Control +)', lambda *x: self.signal_setFontSize.emit('+'))
-		qth.makeAction(self, 'Decrease (Control -)', lambda *x: self.signal_setFontSize.emit('-'))
+		qth.makeAction(self, 'Increase (Control +)', lambda *x: self.emitSignal('+'))
+		qth.makeAction(self, 'Decrease (Control -)', lambda *x: self.emitSignal('-'))
 		self.addSeparator()
-		qth.makeAction(self,  '9', lambda *x: self.signal_setFontSize.emit( '9'))
-		qth.makeAction(self, '10', lambda *x: self.signal_setFontSize.emit('10'))
-		qth.makeAction(self, '11', lambda *x: self.signal_setFontSize.emit('11'))
-		qth.makeAction(self, '12', lambda *x: self.signal_setFontSize.emit('12'))
-		qth.makeAction(self, '13', lambda *x: self.signal_setFontSize.emit('12'))
-		qth.makeAction(self, '14', lambda *x: self.signal_setFontSize.emit('14'))
-		qth.makeAction(self, '16', lambda *x: self.signal_setFontSize.emit('16'))
+		qth.makeAction(self,  '9', lambda *x: self.emitSignal( '9'))
+		qth.makeAction(self, '10', lambda *x: self.emitSignal('10'))
+		qth.makeAction(self, '11', lambda *x: self.emitSignal('11'))
+		qth.makeAction(self, '12', lambda *x: self.emitSignal('12'))
+		qth.makeAction(self, '13', lambda *x: self.emitSignal('12'))
+		qth.makeAction(self, '14', lambda *x: self.emitSignal('14'))
+		qth.makeAction(self, '16', lambda *x: self.emitSignal('16'))
 		self.addSeparator()
-		qth.makeAction(self, 'Restore',              lambda *x: self.signal_setFontSize.emit('-1'))
+		qth.makeAction(self, 'Restore', lambda *x: self.emitSignal('-1'))
 
-
+	def emitSignal(self, size):
+		LOG.debug(size)
+		self.signal_setFontSize.emit(size)
 def run_turtlesex():
+	LOG.debug('')
 	root = r'C:\qvisten_pipeline\qshot_testing\qshot-3\qshot\apps\schedule'
 	os.startfile(root+'\\tripletex_import_knutsen2.bat')
 	os.startfile(root+'\\tripletex_import_sabeltann.bat')
@@ -962,6 +938,7 @@ def run_msproject_sync():
 	os.startfile(r'C:\qvisten_pipeline\qshot_testing\qshot-3\qshot\apps\ms_project_sync\MAIN.pyw')
 
 def run_jupyter():
+	LOG.debug('')
 	import os
 	notebook_path = ''
 	notebook_paths = [r"C:\Python27\Scripts\jupyter-notebook.exe",

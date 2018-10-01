@@ -351,7 +351,7 @@ class PushButton(q.QPushButton, _Base):
 
 		if namedStyleSheet:
 			if blue or styleSheet:
-				raise qshot.ArgumentError('blue or styleSheet')
+				raise qshot.exc.ArgumentError('blue or styleSheet')
 			if APPX:
 				APPX.gui.set_widget_stylesheet(namedStyleSheet, self)
 			else:
@@ -443,7 +443,7 @@ class qWidget(_QWidget_QLayout_base, QtGui.QWidget):
 			name = objectName+'_HBoxLayout' if objectName else 	''
 			layout = qHBoxLayout(self, objectName+'/VBoxLayout', parentLayout, margin, spacing)
 		elif direction:
-			raise qshot.ArgumentError("direction")
+			raise qshot.exc.ArgumentError("direction")
 
 		if layout:
 			self.setLayout(layout)
@@ -481,10 +481,10 @@ class Label(_Base, QtGui.QLabel):
 	             debugColor = 'yellow',
 	             **kwargs):
 		if thirdArgCantBeStringHack is not None:
-			raise qshot.ArgumentError('thirdArgCantBeStringHack')
+			raise qshot.exc.ArgumentError('thirdArgCantBeStringHack')
 		QtGui.QLabel.__init__(self, parent)
 		if value and kwargs.get('text'):
-			raise qshot.ArgumentError('Cannot pass both text and value')
+			raise qshot.exc.ArgumentError('Cannot pass both text and value')
 		elif not value:
 			value = kwargs.get('text')
 

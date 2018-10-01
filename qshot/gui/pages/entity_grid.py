@@ -27,13 +27,14 @@ class PageGrid(qgrid_controller.Controller):
 	             subtabNameHack = None,
 	             columnConfig = None,
 	             objectName2018  = None,
+	             addCustomColumns = False,
 	             logName = '',
 	             **swallow):
 		import qshot.api
 		assert isinstance(page_type, basestring)
 		assert isinstance(projectname, basestring)
 		assert isinstance(parent_widget, QtGui.QWidget)
-		assert gridConfig is None or isinstance(gridConfig, dict)
+		#assert gridConfig is None or isinstance(gridConfig, dict)
 		assert modules is None or isinstance(modules, dict)
 
 		import qshot.core.application
@@ -61,7 +62,7 @@ class PageGrid(qgrid_controller.Controller):
 		self.projectname = projectname
 		self._parent_widget = parent_widget
 		self.modules = modules or {}
-		if not qshot.SHARE_DATA:
+		if not qshot.beta.SHARE_DATA:
 			self.ENTITY_LIST2 = []
 ##		self.RECEIVED = []
 		self._selected_rows = []
@@ -79,7 +80,7 @@ class PageGrid(qgrid_controller.Controller):
 					                            'columns', modules=self.modules)
 				columnClass = module.ColumnConfig
 			# this shit, man - classes is passing the module, not the class. Need to refactor
-			columnConfig = columnClass(projectname=self.projectname,
+			columnConfig = columnClass(projectname = project,
 			                           gridConfig = self.gridConfig)
 
 		if 'acceptDrops' not in self.gridConfig:
@@ -96,13 +97,14 @@ class PageGrid(qgrid_controller.Controller):
 		                                     #subtabNameHack = self._subtabNameHack,
 		                                     objectName2018 = objectName2018,
 		                                     logName = logName,
+		                                     addCustomColumns = addCustomColumns,
 		                                     **self.gridConfig)
 		self.signal_modelDataEdited.connect(lambda x: self._onDataChanged(**x))
 		self._views = self.viewManager
 		self.select_rows_by_id = self.viewManager.selectRowsById
 
 
-	if qshot.SHARE_DATA:
+	if qshot.beta.SHARE_DATA:
 		@property
 		def ENTITY_LIST2(self):
 			return self.DATA.gridRows18
@@ -149,7 +151,7 @@ class PageGrid(qgrid_controller.Controller):
 
 		result = self.appx.set_column_value(entity_type = rows[0]['entity_type'],
 		                                    ids = [d['id'] for d in rows],
-		                                    key = column,
+		                                    column = column,
 		                                    value = value,
 		                                    return_type='dict')
 
@@ -216,7 +218,7 @@ class PageGrid(qgrid_controller.Controller):
 
 
 class GridInject(object):
-	_log = loggers.register_logger(_LOGNAME+'.GridInject')
+	_log = loggers.register_logger('qshot.LOADING.GridInject')
 	def __init__(self, grid):
 		self.daddyGrid = grid
 
@@ -232,7 +234,7 @@ class GridInject(object):
 			raise TypeError('Elements of rows have different types')
 
 		if any([isinstance(x, dict) for x in rows]):
-			if qshot.QGRID_ENTITY:
+			if qshot._QGRID_ENTITY:
 				# by default, row data is just list of dicts. But we support
 				# EntityList as well
 				import qshot.api.entitylist as entitylist # lazy import
@@ -270,13 +272,13 @@ class GridInject(object):
 		# Update tasks that already exist on entities
 		for entity_id, newtask in tasks.items():
 			row = self.daddyGrid.DATA.find_one('id', entity_id)
-			tasklist = row[qshot.RELX+'tasks']
+			tasklist = row[qshot._RELX+'tasks']
 			existing_task = [t for t in tasklist if t['id']==newtask['id']]
 			if existing_task:
 				existing_task[0].update(newtask)
 			else:
 				#orphans[entity_id] = newtask
-				row[qshot.RELX+'tasks'].append(newtask)
+				row[qshot._RELX+'tasks'].append(newtask)
 			row._rowCachedAttributes18.clear()
 
 	def updateRows(self, updatedEntities, highlight=False,
@@ -293,15 +295,16 @@ class GridInject(object):
 		# Called by GridLoader.injectAssets_callback
 		#           PageGrid.onDataChanged
 		#           save_refactor.GRID_onDataChanged
-		if caller not in ('GridLoader.injectAssets_callback',
-		                  'PageGrid.onDataChanged',
-		                  'save_refactor.GRID_onDataChanged'):
+		#           save_refactor._disgustingCustomColumnHack
+		if caller not in ('GridLoader.injectAssets_callback', 'PageGrid.onDataChanged',
+		                  'save_refactor.GRID_onDataChanged', 'save_refactor._disgustingCustomColumnHack'):
 			qshot.RAISE_HELL('updateRows')
+
 		for ent in updatedEntities:
 			for k, v in ent.items():
 				if k in ('tasks', 'assets'):
 					# api.EntityList stupidity hack
-					ent[qshot.RELX+k] = ent.pop(k)
+					ent[qshot._RELX+k] = ent.pop(k)
 					qshot.RAISE_HELL('TASKS/ASSETS')
 
 		self._log.debug('updateRows (%i entities), caller: %s' % (len(updatedEntities), caller))
@@ -318,19 +321,19 @@ class GridInject(object):
 				# Handle injecting assets/tasks. Copied from injectColumn2017 - not in use yet
 				if key=='tasks':
 					qshot.RAISE_HELL('Copied this from injectColumn2017 - not in use yet')
-					if qshot.QGRID_ENTITY: # breakpoint 2018-05-14
+					if qshot._QGRID_ENTITY: # breakpoint 2018-05-14
 						rowdata.set_relationship_attr(key, inject_data, use_list=False)
 					else:
-						rowdata[qshot.RELX+key] = inject_data
+						rowdata[qshot._RELX+key] = inject_data
 				elif key=='assets':
 					qshot.RAISE_HELL('Copied this from injectColumn2017 - not in use yet')
 					# Cheap hack. We used to have separate html colors for this
 					# but that has to wait
 					inject_data = '#'.join([x['code'] for x in inject_data])
-					if qshot.QGRID_ENTITY:
+					if qshot._QGRID_ENTITY:
 						rowdata.set_relationship_attr(key, inject_data, use_list=False)
 					else:
-						rowdata[qshot.RELX+key] = inject_data
+						rowdata[qshot._RELX+key] = inject_data
 				elif key not in ('id', 'entity_type'):
 					currentData[key] = value
 
@@ -395,13 +398,13 @@ class GridInject(object):
 		key = 'Lu'
 		data = {28272: False, 28277: False}
 		"""
-		self._log.debug('injectColumn2017 (%s on %i entities) - caller: %s' % (key, len(new_data), caller))
+		self._log.nag('injectColumn2017 (%s on %i entities) - caller: %s' % (key, len(new_data), caller))
 		if not caller.startswith('GridLoader') and caller not in ('reader.load_takes','assetboxes.save'):
 			caller # breakpoint 2018-06-01
 		dataNewStyle = []
 		if key in ('tasks', 'assets'):
 			# api.EntityList stupidity hack
-			key = qshot.RELX+key
+			key = qshot._RELX+key
 		for id, value in new_data.items():
 			dataNewStyle.append({'id': id, key: value})
 		self.daddyGrid.DATA.updateRows(dataNewStyle)
@@ -445,19 +448,19 @@ class GridInject(object):
 				# for name in ['task:'+step, 'task:%s.status_changed'%step,
 				# 'task:%s.status_changed_by'%step]:
 				#for entry in inject_data:
-				if qshot.QGRID_ENTITY:
+				if qshot._QGRID_ENTITY:
 					rowdata.set_relationship_attr(key, inject_data, use_list=False)
 				else:
-					rowdata[qshot.RELX+key] = inject_data
+					rowdata[qshot._RELX+key] = inject_data
 
 			elif key=='assets':
 				# Cheap hack. We used to have separate html colors for this
 				# but that has to wait
 				inject_data = '#'.join([x['code'] for x in inject_data])
-				if qshot.QGRID_ENTITY:
+				if qshot._QGRID_ENTITY:
 					rowdata.set_relationship_attr(key, inject_data, use_list=False)
 				else:
-					rowdata[qshot.RELX+key] = inject_data
+					rowdata[qshot._RELX+key] = inject_data
 				continue
 			else:
 				C.grSave_saveTask # debugging

@@ -116,10 +116,6 @@ class __UIP_PKPOKUHI(qgrid_columns.ColumnConfig):
 		self.do_that_thing()
 		#self.columns_by_name = dict([(c['name'], c) for c in self.columns])
 
-
-	def get_nicename(self, name): # not touched
-		return ' '.join([x.capitalize() for x in name.split('_')])
-
 class ColumnConfig(__UIP_PKPOKUHI):
 
 	def getConfig(self, **x):

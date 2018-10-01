@@ -5,13 +5,13 @@ import qshot.qt.qthelpers as qth
 import qshot.loggers as _loggers
 import qshot.icons2 as qicons
 import qshot.qt.tank.screen_grab as screen_grab
-##__crashprint = qshot.crashprint
+from qshot.apps.snapshot._debug import GlobalTimer
 
 MAYA = 'maya' in sys.executable
 _LOGNAME = _loggers.get_logname(__file__)
 
 
-class ScreenGrabDialog(QtGui.QDialog):
+class ScreenGrabDialog(QtGui.QDialog): # inherited by SaveSnapShotDialog
 	grabbedImages = QtCore.Signal(list)
 	_saveFile = None
 	__log = _loggers.register_logger(_LOGNAME+'.ScreenGrabDialog')
@@ -102,6 +102,7 @@ class ScreenGrabDialog(QtGui.QDialog):
 
 
 class SaveSnapShotDialog(ScreenGrabDialog):
+	# instanced by _SnapShot_Register_base._show_thumbnail_dialog
 	ok = QtCore.Signal(str, str, bool)
 	__log = _loggers.register_logger(_LOGNAME+'.SaveSnapShotDialog')
 
@@ -113,6 +114,8 @@ class SaveSnapShotDialog(ScreenGrabDialog):
 	             windowTitle = 'Save Snapshot',
 	             screenGrab = False):
 		self.__log.debug('')
+		import qshot.apps.published.actions as x; x._SnapShot_Register_base._show_thumbnail_dialog # IDE helper
+		self._timer = GlobalTimer('SaveSnapShotDialog')
 		self._screenGrab = screenGrab
 		self._snapfile = None
 		##__crashprint('qload_thumbnail', 'SaveSnapShotDialog 1')
@@ -123,7 +126,11 @@ class SaveSnapShotDialog(ScreenGrabDialog):
 		# self._gui.screenGrabButton.capture() would have been enough, but I keep
 		# forgetting how the screengrab widget works, so just making it possible
 		# to set a breakpoint here
-		self._gui.screenGrabButton.clicked.disconnect()
+		# 2018-09-14: No idea what this is for, and if it's still needed
+		try:
+			self._gui.screenGrabButton.clicked.disconnect()
+		except RuntimeError as err:
+			self.__log.error(repr(err))
 		self._gui.screenGrabButton.clicked.connect(self.buttonCapture)
 		##self._gui.screenGrabButton.startGrab.connect(self.startButtonCapture)
 		self._gui.screenGrabButton.endGrab.connect(self.endButtonCapture)
@@ -175,7 +182,7 @@ class SaveSnapShotDialog(ScreenGrabDialog):
 				tm = time.time()
 				self._snapfile = screengrab.screengrab(step=step)
 				self.pixmap = QtGui.QPixmap(self._snapfile)
-				self.__log.info('Grabbed image in {:.2f} seconds'.format(time.time()-tm))
+				self.__log.info('Made screengrab in {:.2f} seconds'.format(time.time()-tm))
 		else:
 			##__crashprint('qload_thumbnail', 'SaveSnapShotDialog.grabImage 3')
 			winId = QtGui.QApplication.instance().desktop().winId()
@@ -242,8 +249,7 @@ class QTextEdit_w_KeyEvents(QtGui.QTextEdit):
 		super(QTextEdit_w_KeyEvents, self).keyPressEvent(event)
 
 
-
-class GodamnFuckMonkey(SaveSnapShotDialog):
+class MainDialog(SaveSnapShotDialog): # instanced by SnapShot.show_thumbnail_dialog
 	__log = _loggers.register_logger(_LOGNAME+'.SaveSnapShotDialog2')
 	def __init__(self, parent,
 	             restrict_1_1 = False,
@@ -255,15 +261,19 @@ class GodamnFuckMonkey(SaveSnapShotDialog):
 	             screenGrab = False):
 		self._maya_save_file = maya_save_file
 		kwargs = locals().copy(); del(kwargs['self'], kwargs['maya_save_file'])
-		#super(GodamnFuckMonkey, self).__init__(*args, **kwargs)
+
+		# IDE helper:
+		import qshot.apps.snapshot as x; x.SnapShot.show_thumbnail_dialog
+
+		#super(MainDialog, self).__init__(*args, **kwargs)
 		SaveSnapShotDialog.__init__(self, **kwargs) # super
-		#if MAYA:
-		#	# What up with PySide2?
-		##self._gui.buttonBox.accepted.connect(self.accept)
-		##self._gui.buttonBox.rejected.connect(self.reject)
-		#else:
-		self._gui.okButton.clicked.connect(self.accept)
-		self._gui.cancelButton.clicked.connect(self.reject)
+		##if MAYA:
+		##	# What up with PySide2?
+		##	self._gui.buttonBox.accepted.connect(self.accept)
+		##	self._gui.buttonBox.rejected.connect(self.reject)
+		##else:
+		self._gui.okButton.clicked.connect(lambda: self.accept())
+		self._gui.cancelButton.clicked.connect(lambda: self.reject())
 		self._gui.bottomLabel.hide()
 		self._gui.bottomLabel.hide()
 		self._gui.progressBar.hide()
@@ -272,24 +282,27 @@ class GodamnFuckMonkey(SaveSnapShotDialog):
 
 	def keyPressEvent(self, event): #QKeyEvent
 		if event.key() == Qt.Key_Enter:
-			print_message(3, 'Key_Enter pressed')
+			self.__log.debug('Key_Enter pressed')
 
 		# pass the event up the chain or we will eat the event
-		super(GodamnFuckMonkey, self).keyPressEvent(event)
+		super(MainDialog, self).keyPressEvent(event)
 
 	def accept(self):
+		# FIXME: This is almost EXACTLY the same as parent class' accept method
+		self._timer = GlobalTimer('MainDialog')
 		sourcefile = ''
+		#print 'accept - images: {_images}, snapfile: {_snapfile}, pixmap: {pixmap}'.format(**self.__dict__)
 		if self._images:
 			self.__log.debug('images: %s' % ', '.join(self._images))
 			# Not sure if this is ever called
-			##__crashprint('qload_thumbnail', 'GodamnFuckMonkey.accept 1')
+			##__crashprint('qload_thumbnail', 'MainDialog.accept 1')
 			self.grabbedImages.emit(self._images)
-			##__crashprint('qload_thumbnail', 'GodamnFuckMonkey.accept 2')
+			##__crashprint('qload_thumbnail', 'MainDialog.accept 2')
 			sourcefile = str(self._images[-1])
-			##__crashprint('qload_thumbnail', 'GodamnFuckMonkey.accept 3')
+			##__crashprint('qload_thumbnail', 'MainDialog.accept 3')
 			self.ok.emit(self._gui.commit_message.toPlainText(),
 			             self._images[-1], self._maya_save_file)
-			##__crashprint('qload_thumbnail', 'GodamnFuckMonkey.accept 4')
+			##__crashprint('qload_thumbnail', 'MainDialog.accept 4')
 		elif self._snapfile:
 			# capture.snap() image has already been saved to file
 			# Todo: Maybe just create QPixMap from clipboard
@@ -300,6 +313,7 @@ class GodamnFuckMonkey(SaveSnapShotDialog):
 			# Shotgun screengrab only stores image as pixmap, so it needs to be saved first
 			tempfile = Path().tempfile(suffix='.png')
 			self.pixmap.save(tempfile, 'png')
+			self._timer.log('Saved screengrab to %s' % tempfile)
 			sourcefile = tempfile.str
 			#tempfile.startfile()
 			self.__log.debug('pixmap: %s' % sourcefile)
@@ -307,17 +321,20 @@ class GodamnFuckMonkey(SaveSnapShotDialog):
 		else:
 			self.__log.debug('ok')
 			self.ok.emit(self._gui.commit_message.toPlainText(), '', False)
+		QtGui.QDialog.accept(self)
 
 	def reject(self):
 		if MAYA:
 			# Save no matter what
 			self.hide()
+			self._timer.reset('all')
 			if self._maya_save_file and p.sceneName():
 				self.__log.info('Cancelled snapshot - saving file')
-				print_message(1,'# Cancelled snapshot - saving file')
+				self._timer.log('Cancelled snapshot - saving file')
 				p.saveFile()
-				print_message(1,'# '+p.sceneName())
-		super(GodamnFuckMonkey, self).reject()
+				self._timer.log('Saved '+p.sceneName()); self.__log.debug('Saved '+p.sceneName())
+		#QtGui.QDialog.reject(self)
+		super(MainDialog, self).reject()
 
 
 def showSnapshotDialog(parent, message='', callback=None):

@@ -4,7 +4,9 @@ import sys, os
 
 import qshot
 from qshot import Path
-from qshot.qt import QtGui,QtCore,Qt
+import qshot.api as api
+import qshot.qt
+from qshot.qt import QtGui, QtCore ,Qt
 from qshot.qt.projexui.xwidgets import xtreewidget
 import qshot.config_tasks as config_tasks
 from qshot.config import status as cnf_status
@@ -107,7 +109,7 @@ class EntityListDelegate (QtGui.QItemDelegate):
 			#data = m.data(index, QtCore.Qt.EditRole)
 		elif column == 1:
 			key = index.model().data(index, QtCore.Qt.EditRole)
-			if qshot._PYSIDE:
+			if qshot.qt._PYSIDE:
 				# PySide/PyQt incmpatibility - tuple is cast to list
 				key = tuple(key)
 
@@ -158,24 +160,19 @@ def fetch_assets_tasks(projectname):
 		except:
 			pass
 
-	import qshot.api.find as find
 
 	tm = tm_total = time.time()
-	if BETA_3:
-		assets = find('Asset', project=projectname)
-	else:
-		assets = find.find('Asset', project=projectname, joinedload=['tasks'])
+	assets = api._gui_find('Asset', project=projectname)
 	print 'fetch_assets_tasks: Fetch %i assets: %s sec' % (len(assets), round(time.time()-tm, 3))
 
-	if BETA_3:
-		tm = time.time()
-		tasks = assets.fetch_tasks()
-		##print 'published.sidebar: Fetch %i tasks: %s sec' % (len(tasks), round(time.time()-tm, 3))
-		##print 'published.sidebar: Fetched Assets/Tasks in %s sec' % round(time.time()-tm_total, 3)
+	##tm = time.time()
+	tasks = assets.fetch_tasks()
+	##print 'published.sidebar: Fetch %i tasks: %s sec' % (len(tasks), round(time.time()-tm, 3))
+	##print 'published.sidebar: Fetched Assets/Tasks in %s sec' % round(time.time()-tm_total, 3)
 
-		assets_sorted = dict((x['type'], []) for x in assets)
-		for x in assets:
-			assets_sorted[x['type']].append(x)
+	assets_sorted = dict((x['type'], []) for x in assets)
+	for x in assets:
+		assets_sorted[x['type']].append(x)
 
 	if USE_CACHE is not False:
 		cache.write(assets_sorted, pickle=True)

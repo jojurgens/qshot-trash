@@ -69,7 +69,7 @@ class Menu(object):
 								# todo: This makes qtray exit
 								import subprocess
 								subprocess.Popen('%s "%s" clear_settings'\
-								                 % (qshot.PYTHON,
+								                 % (qshot._PYTHON,
 										    qshot.gui.main.__file__.replace('.pyc','.py')))
 
 						self.menuItem(menu, item['label'],

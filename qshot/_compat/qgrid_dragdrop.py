@@ -1,4 +1,5 @@
 from qshot import Path
+from qshot import api
 from qshot.core import extract_thumbnail
 import qshot.gui.pages.entity_page as pag
 
@@ -114,13 +115,12 @@ if 1:
 
 		import qshot
 		import qshot.config as CONFIG
-		import qshot.api.gallery as api_gallery
 
 		if not dropped:
 			self._log.warn('%sPage received drop, but it was empty' % self.page_type)
 			return
 
-		if not api_gallery.check_unc(dropped[0]):
+		if not api.gallery.check_unc(dropped[0]):
 			self.show_error((r"Can't use UNC paths (\\qfile01, etc). "
 			                 "Only drive letter paths (C:, N:, etc) allowed"), 'Error')
 			return
@@ -151,12 +151,13 @@ if 1:
 			               'projectname': entity['name']})
 		else:
 			entity = self._taskpage_bugfix()[0]
-		self._log.debug('Entity: %s' % qshot.entity_hash(entity))
+		self._log.debug('Entity: %s' % qshot._entity_hash(entity))
 
-		added, exists, message = api_gallery.create(entity, dropped,
-	                                                type=self.step.capitalize(),
-				                                    errors='strict',
-		                                            caller='GalleryPage._on_received_drop > ')
+		added, exists, message = \
+		    api.gallery.create_galleryitem(entity, dropped,
+		                                   type=self.step.capitalize(),
+		                                   errors='strict',
+		                                   caller='GalleryPage._on_received_drop > ')
 		self._deprecated_showPopup([message])
 
 		if self.step:
@@ -174,7 +175,7 @@ if 1:
 			# Inject the new item, using the standard reader methods for the Assetfile
 			# page. We need to fetch a few linked columns as well - as defined by
 			# the grid schema, so it's not sufficient to just inject the data
-			# returned from `api_gallery.create`
+			# returned from `api.gallery.create`
 			ids = [x['id'] for x in added]
 			cond = {
 			    'conditions': {

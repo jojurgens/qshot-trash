@@ -21,7 +21,7 @@ import hashlib
 import warnings
 
 # Third party imports
-from qshot.qt.QtCore import QObject, QPoint, QRect, qRound, Qt
+from qshot.qt.QtCore import QObject, QPoint, QRect, Qt
 from qshot.qt.QtGui import (QColor, QFont, QFontDatabase, QIcon, QIconEngine,
                         QPainter, QPixmap)
 from qshot.qt.QtGui import QApplication
@@ -111,7 +111,7 @@ class CharIconPainter:
         # The reason why the glyph size is smaller than the icon size is to
         # account for font bearing.
 
-        draw_size = 0.875 * qRound(rect.height() * options['scale_factor'])
+        draw_size = 0.875 * round(rect.height() * options['scale_factor'])
         prefix = options['prefix']
 
         # Animation setup hook
@@ -330,6 +330,10 @@ class IconicFont(QObject):
     def _get_prefix_chars(self, names):
         chars = []
         for name in names:
+            if name.startswith('fa-'):
+                name = 'fa.'+name[3:]
+            elif not name.startswith('fa.'):
+                name = 'fa.'+name
             if '.' in name:
                 prefix, n = name.split('.')
                 if prefix in self.charmap:

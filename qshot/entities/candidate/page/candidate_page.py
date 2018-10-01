@@ -63,7 +63,7 @@ class Page(entity_page.EntityPage):
 
 
 	def buildPage(self, subtabNameHack=None):
-		if qshot.DEV:
+		if qshot.beta.DEV:
 			# Skip the password
 			return super(Page, self).buildPage()
 

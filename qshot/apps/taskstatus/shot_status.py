@@ -80,7 +80,7 @@ class ShotStatus(object):
 	             ):
 		self._log.info('')
 		if not summary_statuses:
-			raise qshot.ArgumentError('summary_statuses is None')
+			raise qshot.exc.ArgumentError('summary_statuses is None')
 
 		self.total_frames = 0
 		self.total_bid_days = 0

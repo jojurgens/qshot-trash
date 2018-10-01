@@ -5,6 +5,7 @@ import qshot
 import qshot.qgrid2.columns as qgrid_columns
 from qshot.qt.color import Color2
 import qshot.config as CONFIG
+from qshot.config import dbconfig as dconf
 import qshot.config_tasks as config_tasks
 import qshot.entities.version.page.version_cell as version_columns
 import qshot.entities.task.page.task_summary as task_summary
@@ -16,6 +17,8 @@ import qshot.gui.columns.editorial_columns as editorial_columns
 import qshot.gui.columns.misc_columns as misc_columns
 from qshot.configg.gui import look
 import qshot.gui.columns.entity_columns as entity_columns
+if qshot._CUSTOM_COLUMNS:
+	from qshot.api import ColumnSchemaCache
 
 _EDIT = qshot.USERNAME.lower() in ('carl','arnfinn','jo','joju')
 
@@ -25,16 +28,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 	_insert_tasks_after_column = 'audio_offset'
 
 	def getColumnsData(self):
-		projectname, gridConfig = self.projectname, self.gridConfig
+		projectname, gridConfig = self.PROJECTNAME_SERIOUSLY, self.gridConfig
 		SM = 'solan' in projectname or 'hakkebakke' in projectname
 
-		options = {
-		    'show_title': not SM and projectname not in ('kongsberg_uae','odd',
-		                                                 'dbconfig','knerten4'),
-		    'show_set': not SM and projectname not in ('elias','dbconfig'),
-		    'show_description': projectname not in ('bug_buck_bunny','sintel',
-		                                            'knerten_02','dmt','elias','dbconfig')
-		}
 		_audit_column = {'hidden': True,
 		                 'textColor': Color2('grey'),
 		                 'columnGroup': 'Auditing'}
@@ -57,7 +53,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    ('code',            'Name',     'str',      True,  	{'wordwrap': False,
 		                                                        'cellDelegateClass': entity_columns.ShotNameDelegate,
 		                                                         'multiEdit': False}),
-		    ('title',          '',         'str',      True,    {'hidden': options['show_title'],
+		    ('title',          '',         'str',      True,    {'hidden': dconf.grid_shot__show_title.getbool(projectname),
 		                                                         'wordwrap': WORDWRAP,
 		                                                         'multiEdit': True,
 		                                                         'columnGroup': 'Main'}),
@@ -67,14 +63,14 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    tagEditor.TagColumn('vfx_tags', nicename='Vfx Tags',
 		                        hidden=True, private=not SM,
 		                        editable=False),
-		    tagEditor.AssetColumn(),
+		    tagEditor.AssetColumn(editable=False),
 
-			('set',         'Set',          'str',  False,      {'hidden': not SM  and projectname not in ('elias','dbconfig'),
+			('set',         'Set',          'str',  False,      {'private': not dconf.grid_shot__show_set.getbool(projectname),
 		                                                         'textColor': Color2(look.colors.asset.set2) if SM else None}),
 			('location',    'Location',     'str',  True,       {'hidden': not SM,
 		                                                         'private': SM,
 		                                                         'multiEdit': True}),
-		    ('cut_duration','Frames',       'int',  True,       {'align': 'right',
+		    ('cut_duration',  'Frames',    'int',      True,    {'align': 'right',
 		                                                         'hidden': True,
 		                                                         'columnGroup': 'Editorial'}),
 		    ('seconds',     'Seconds',      'str',  False,      {'hidden': True,
@@ -118,11 +114,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		   ##                                                      'columnGroup': 'Editorial'}),
 		    ('audio_offset',      '',       'int',  True,    {'hidden':True,
 		                                                      'columnGroup': 'Editorial'}),
-		    ('description',     '',          'str', edit,   {'hidden': options['show_description'],
+		    ('description',     '',          'str', edit,   {'hidden': not dconf.grid_shot__show_description.getbool(projectname),
 		                                                     'lineBreaks': True,
 		                                                     'width':50,
 		                                                     'showCellTooltip': True}),
-		    ('time_of_day',      'Time of Day','str',True,  {'hidden': not SM and projectname not in ('elias','dbconfig'),
+		    ('time_of_day',      'Time of Day','str',True,  {'hidden': not dconf.grid_shot__show_time_of_day.getbool(projectname),
 		                                                     'cellDelegateClass': misc_columns.TimeOfDayDelegate,
 		                                                     'wordwrap':  False,
 		                                                     'multiEdit': True}),
@@ -139,6 +135,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    ##                                                        'private': not SM,
 		    ##                                                        'columnGroup': 'Vfx'}),
 			]
+
 		if CONFIG.VERSIONS_IN_SHOTLIST:
 			grey = Color2('#BAA793')
 			xversion_columns = [
@@ -173,8 +170,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			# Add a whole lot of stop motion specific columns
 			from qshot.sm.gui.extend import columns_shot
 			columns_shot.addSmColumns(self)
-
-		if not SM:
+		else:
 			index = [i for i,x in enumerate(self._columns_config)
 				     if isinstance(x, (list, tuple)) and x[0] == 'time_of_day']
 			index = index[0] + 1
@@ -192,23 +188,55 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 	                                               'dataSetter': self.dataSetter_anim_days,
 				                                   'columnGroup': 'Schedule'}))
 
+			# sm_anim is used for Rv comment, which ended up never being used
+			## index = [i for i,x in enumerate(self._columns_config)
+			## 	     if isinstance(x, (list, tuple)) and x[0] == 'description']
+			## index = index[0] + 1
+			## self._columns_config.insert(index, ('sm_anim', 'Rv Comment', 'str', True, {'hidden': True}))
 
-			index = [i for i,x in enumerate(self._columns_config)
-				     if isinstance(x, (list, tuple)) and x[0] == 'description']
-			index = index[0] + 1
-			self._columns_config.insert(index, ('sm_anim', 'Rv Comment', 'str', True, {'hidden': True}))
-
-
+		if qshot._CUSTOM_COLUMNS:
+			self._addCustomColumns()
 		return self._columns_config
+
+	def _addCustomColumns(self):
+		if not qshot._CUSTOM_COLUMNS:
+			return
+
+		from qshot.api import ColumnSchemaCache
+		schema = ColumnSchemaCache.get('Shot', self.PROJECTNAME_SERIOUSLY)
+
+		insertIndex = [i for i,x in enumerate(self._columns_config)
+		               if isinstance(x, version_columns.VersionColumn)][0]
+
+		for prop in schema:
+			code = prop.code.split('/')[-1]
+			##if code not in columnNames:
+			entry = [code, prop.name, prop.datatype, True,
+		             {'hidden': True,# not prop.default_visible,
+			          'private': False, #not prop.gui_visible,
+			          'columnGroup': prop.category or 'Custom Columns'
+			          }]
+			if prop.datatype=='assetlist':
+				qshot.C.CLOTH_PROPT_HACK
+				clothInsertIndex = [i for i, x in enumerate(self._columns_config)
+				                    if isinstance(x, tagEditor.AssetColumn)][0]
+				col = tagEditor.AssetColumn(code=code,
+				                            editable=False,
+				                            nicename=prop.name,
+				                            **entry[-1])
+				self._columns_config.insert(clothInsertIndex, col)
+			else:
+				self._columns_config.insert(insertIndex, entry)
+			insertIndex += 1
 
 
 	def _addStuffLast(self):
-		if self.projectname == 'elias':
+		if self.PROJECTNAME_SERIOUSLY == 'elias':
 			# woohoo, just trying this new way out
 			import qshot.projects.elias.elias_gui_extras as extras
 			extra = extras.ShotColumns().shot(self.columns)
 
-		if 'solan' in self.projectname or 'hakkebakke' in self.projectname:# and 'jj' in __file__:
+		if 'solan' in self.PROJECTNAME_SERIOUSLY or 'hakkebakke' in self.PROJECTNAME_SERIOUSLY:# and 'jj' in __file__:
 			from qshot.sm.gui.extend import columns_shot
 			columns_shot.addSmStuff(self)
 
@@ -239,7 +267,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 
 	def insert_task_columns(self, insert_after): # move to super
-		steps = config_tasks.get_steps('Shot', self.projectname)
+		projectname = self.project['code']
+		steps = config_tasks.get_steps('Shot', projectname)
 		i = [i for i,x in enumerate(self._columns_config) \
 		     if isinstance(x, (list, tuple)) and x[0]==insert_after][0]
 
@@ -248,22 +277,22 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 				continue
 			i += 1
 			width = 66
-			if (self.projectname=='knutsen' and step=='block')\
-			   or (self.projectname=='knerten4' and step in ['animatic', 'editorial', 'shoot',])\
+			if (projectname=='knutsen' and step=='block')\
+			   or (projectname=='knerten4' and step in ['animatic', 'editorial', 'shoot',])\
 			   or step in ('xsheet','convert','editorial'):
 				width = 25
 
 			task_column = task_summary.TaskSummaryColumn(step)
 
-			if self.projectname=='hakkebakke' \
+			if projectname=='hakkebakke' \
 			   and step not in ('shoot','editorial','comp','cleanup'):
 				# todo: dbconfig for which task steps to show/hide by default:
 				task_column.hidden = True
-			if self.projectname=='solan3':
+			if projectname=='solan3':
 				task_column.hidden = True
 			self._columns_config.insert(i, task_column)
 
-			if self.projectname=='elias'\
+			if projectname=='elias'\
 			   and step in ('block','anim','water','cache_anim','light','render','comp'):
 				i += 1
 				self._columns_config.insert(i, ('task:%s.status_changed'%step,
@@ -378,7 +407,7 @@ are used in the Maya Camera Sequencer.'''
 		if 'scenename' in self.columns_by_name:
 			self.columns_by_name['scenename']['headerToolTip'] = 'The Maya scene file that contains this shot'
 
-		if 'solan' in self.projectname or 'hakkebakke' in self.projectname:
+		if 'solan' in self.PROJECTNAME_SERIOUSLY or 'hakkebakke' in self.PROJECTNAME_SERIOUSLY:
 			from qshot.sm.gui.extend import columns_shot
 			columns_shot.setHeaderToolTips(self)
 
