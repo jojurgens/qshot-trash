@@ -1,4 +1,4 @@
-import os
+import os, sys
 import _qshot_bootstrap as qs
 #os.environ.pop('QT_QPA_PLATFORM_PLUGIN_PATH','')
 
@@ -22,20 +22,20 @@ if qs.QT_VERSION.startswith('PyQt'):
 	Slot = pyqtSlot
 	Property = pyqtProperty
 
-if qs._QT5:
+if qs._QT5:## and 'python' in sys.executable.lower():
 	QTAWESOME = [] # temp hack
-	from qt.tank.debug import monitor_qobject_lifetime
-	class QObject(QObject):
-		def __init__(self, parent=None):
-			if parent=='orphan qobject':
-				parent = None
-			elif self.__class__.__name__ == 'IconicFont':
-				QTAWESOME.append(self)
-			elif parent is None:
-				print 'ORPHAN QOBJECT'
-
-			super(QObject, self).__init__(parent)
-			monitor_qobject_lifetime(self)
+	##from tank.debug import monitor_qobject_lifetime
+	##class QObject(QObject):
+	##	def __init__(self, parent=None):
+	##		if parent=='orphan qobject':
+	##			parent = None
+	##		elif self.__class__.__name__ == 'IconicFont':
+	##			QTAWESOME.append(self)
+	##		elif parent is None:
+	##			print 'ORPHAN QOBJECT'
+    ##
+	##		super(QObject, self).__init__(parent)
+	##		monitor_qobject_lifetime(self)
 
 if qs._PYSIDE:
 	pyqtSignal = Signal
