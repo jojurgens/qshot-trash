@@ -1,7 +1,11 @@
 import os, sys, time
-
+from qshot import wing
+wing()
 print 'Load Qshot Python scripts from', __file__
-from qnuke.startup import _debug
+if os.getenv('OLD_NUKE_10_STARTUP'):
+	import _debug
+else:
+	from qnuke.startup import _debug
 
 if 'nuke' in sys.executable.lower():
 	import nuke
