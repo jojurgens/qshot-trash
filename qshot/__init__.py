@@ -242,7 +242,6 @@ def swallow(func):
 
 def RAISE_HELL(message):
 	"""Raise an exception when running in debug mode. Otherwise, just keep on truckin'"""
-	from exceptions import DebugError
 	if _DIE_ON_ALL:
 		raise DebugError(message)
 	else:
@@ -782,6 +781,10 @@ def PRINT(text, error_text='', flush=False):
 # CONSTANTS
 class _Constants:
 	from  qshot.lib.qpath.qpath import FILETYPES_DOCUMENT, FILETYPES_IMAGE, FILETYPES_MOVIE
+
+	VERSION_HACK_this_is_the_step_we_want = 'VERSION_HACK_this_is_the_step_we_want'
+	show_selected_step_only = 'show_selected_step_only'
+
 
 	# The following may seem pointless, but it's to make it easier to search through
 	# 100 000 lines of code to find places where the framerate is set explicitely

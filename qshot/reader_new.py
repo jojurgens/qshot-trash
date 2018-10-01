@@ -81,7 +81,7 @@ def add_master_version_to_shot(shots,
 			elif not show_selected_step_only:
 				newest_version = versions_by_date.get(v['shot_id'])
 				newest_version[qshot.C.VERSION_HACK_this_is_the_step_we_want] = False
-				versions.append(v)
+				versions.append(newest_version)
 
 	del(step, shot_id, shot_versions, v, newest_step_version, step_versions)
 
@@ -142,7 +142,7 @@ def _select_version_by_date(shot_versions):
 			# masters can be found
 			versionstypes['not_master'].append(v)
 
-	for prio in versionstypes:
+	for prio in priority_order:
 		if versionstypes[prio]:
 			return versionstypes[prio][-1]
 

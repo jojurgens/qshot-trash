@@ -58,6 +58,7 @@ SPLASH.showMessage('Loaded main_pages', False)
 import qshot.gui.misc as misc
 SPLASH.showMessage('Loaded misc', False)
 
+import qshot.lib.debug
 from qshot.lib.dicts import DictMixin
 import qshot.gui.scratch as scrath
 import qshot._shameful_hacks as shame
@@ -521,14 +522,16 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('Alt+S',      lambda: self.pages.set_page(self.project, 'Shot'),     'Go to Shot page'),
 		    ('Alt+T',      lambda: self.pages.set_page(self.project, 'Task'),     'Go to Task page'),
 		    ('Alt+N',      lambda: self.pages.set_page(self.project, 'Note'),     'Go to Note page'),
-		    ('Alt+E',      lambda: self.pages.set_page(self.project, 'Version'),  'Go to Version page'),
+		    ('Alt+V',      lambda: self.pages.set_page(self.project, 'Version'),  'Go to Version page'),
 		    ('Alt+K',      lambda: self.pages.set_page(self.project, 'Take'),     'Go to Take page'),
 		    ('Alt+G',      lambda: self.pages.set_page(self.project, 'Assetfile'),'Go to Gallery page'),
 		    ('-','-','-'),
 
-		    #('F1',         self.show_help, 'Show Help'),
-		    ('F5',         self.reload_page, 'Reload'),
-		    ('Ctrl-R',     self.reload_page, 'Reload'),
+		    ('F1',         self.show_help, 'Show Help'),
+		    ('F4',         qshot.lib.debug.reload_scripts, 'Reload'),
+		    ('F5',         self.reloadPage, 'Reload'),
+		    ('Alt+R',      self.reloadPage, 'Reload'),
+		    ('Ctrl+Alt+R', lambda: self.reloadPage(True), 'Refresh Scripts/Reload Page'),
 		    ('-','-','-'),
 
 		    ('Esc', escPressed, 'Hide Qtray, disable custom filter or deselect all rows'),
@@ -672,9 +675,11 @@ class QshotWindow(qtwindow.MainWindow):
 	def page(self):
 		return self.pages.current_page()
 
-	def reload_page(self):
+	def reloadPage(self, reloadScripts=False):
+		if reloadScripts:
+			import qshot.lib.debug
+			qshot.lib.debug.reload_scripts()
 		self.current_page().GRID.reload()
-	reloadPage = reload_page
 
 	def set_dirty(self, args):
 		"""This is only used right now to update the sequence page when the user

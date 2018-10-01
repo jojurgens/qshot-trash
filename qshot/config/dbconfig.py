@@ -61,10 +61,11 @@ class BooleanConfig(object):
 # .............................................................................
 
 playback_by_date__exclude_steps = \
-    ConfigEntry(['basjesteppet'], sabeltann=('vfx', 'assetsim'), elias=['water'])
+    ConfigEntry([], odd=['color2d'], sabeltann=('vfx', 'assetsim'), elias=['water'])
 playback_by_date__exclude_steps.__doc__ = """\
-Exclude a few steps we don't want to show by default when
-displaying versions by date in shotlist"""
+Playable steps that should be ignored (unless nothing else is available) when
+showing versions prioritized by date in shotlist. Usually vfx, cloth sim and
+other renders that only show parts of the image"""
 # .............................................................................
 
 playback_by_date__order_by = \
@@ -89,21 +90,21 @@ Only tracking assets on a sequence basis"""
 grid_shot__show_title = \
     BooleanConfig(False,
                   true_query=("SELECT projectname FROM Shot WHERE retired=0"
-                              " AND title !='' AND title IS NOT NULL"))# GROUP BY project_id"))
+                              " AND title !='' AND title IS NOT NULL"))
 grid_shot__show_title.__doc__ = """Make the title column in ShotList visible by default"""
 # .............................................................................
 grid_shot__show_description = \
     BooleanConfig(False, true_query=(
         "SELECT projectname FROM Shot"
         " WHERE project_id NOT IN (999,1003, 408) AND retired=0"
-        " AND description !='' AND description IS NOT NULL"))# GROUP BY project_id"))
+        " AND description !='' AND description IS NOT NULL"))
 grid_shot__show_description.__doc__ = """Make the title column in ShotList visible by default"""
 # .............................................................................
 
 grid_shot__show_time_of_day = \
     BooleanConfig(False, true_query=(
         "SELECT projectname FROM Shot WHERE project_id NOT IN (1001,324) AND retired=0"
-        " AND time_of_day !='' AND time_of_day IS NOT NULL"))# GROUP BY project_id"))
+        " AND time_of_day !='' AND time_of_day IS NOT NULL"))
 grid_shot__show_description.__doc__ = """Make the time_of_day column in ShotList visible by default"""
 # .............................................................................
 
@@ -112,6 +113,18 @@ grid_shot__show_set = \
 grid_shot__show_set.__doc__ = """\
 Show the Set column in ShotList, or hide it altogheter This is not the same as the Location column (I think)"""
 # .............................................................................
+
+shotlist_tabs__render = \
+    BooleanConfig(False, true_query='SELECT projectname FROM `renderjob`')
+shotlist_tabs__render.__doc__ = """\
+Show the Render tab on Shot page for projects where we have tracked Qube renders"""
+# .............................................................................
+
+version_steps__has_preview_still  = \
+    ConfigEntry(['preview', 'light', 'render'])
+version_steps__has_preview_still.__doc__ = """\
+Version steps that can be single frame previews, in addition to full image
+sequence. This is usually render versions."""
 
 
 if __name__=='__main__':

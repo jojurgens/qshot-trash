@@ -31,6 +31,7 @@ import qshot.loggers as loggers
 from qshot import Path
 from qshot.gui.widgets import FlatHoverButt
 import qshot.config as CONFIG
+import qshot.config.dbconfig as dconf
 import qshot.config.projects as config_projects
 from qshot.configg.gui import scheme
 
@@ -395,12 +396,7 @@ class EntityTabWidget(TearOffableTabWidget):
 		            qicons2.apps.dragon_scenefolder_16.getQIcon(), 'DragonFrame')
 
 
-		# Sequence > SmCuts
-		if page_type == 'Shot' and projectname in \
-		   ('elias','knutsen','olsenbanden_2016', 'odd', 'rulletrappen',
-		    'olsenbanden_2017','kongsberg_protector','kutoppen','solan3','hakkebakke'): # dbconfig
-			## or self.config_page['projectname'] == 'odd': what the...?
-			# todo 2015-03-06 make sure tecchnique is included in project dict
+		if page_type == 'Shot' and dconf.shotlist_tabs__render.getbool(projectname):
 			import qshot.entities.render.page.render_page as page
 			self.tabs['Render'] = page.RenderTab(self, self.config_page)
 			ADD_TAB(self.tabs['Render'],

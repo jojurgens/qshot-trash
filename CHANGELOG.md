@@ -1,7 +1,84 @@
-﻿2.7
+﻿2.7.3
 =============
+ October 2018
 
-**2.7.1** - 2018-06-27
+* PUBLISH 2.7.3-beta2
+
+* Search for versions
+* Added support for AssetSim step
+* Don't not set master on assetsim versions
+* Exclude a few steps we don't want to show by default when showing by date
+  (vfx, assetsim, etc)
+
+* Funky new dbconfig system
+* Removed toggle between imseq and imseq_fast - only use imseq_fast
+* Moved scan_versions_command() from versions/scan_folders_command4.py to apps/footage/scan_footage.py
+
+* Downported RAISE_HELL(), deleted fuckface(), cleanup swallow() and add stacktrace
+
+* ImSeq
+  - MovieDrop cleanup
+  - Deleted qpath/imseq2.py - __init__ takes more arguments, but looks like it
+    is all unfinished, and it's older than the new imseq_fastwalk.py anyway
+
+* Config cleaning
+
+
+
+
+---------------------------------------------------------
+
+
+
+
+**2.7.2**
+========================
+August 28, 2018
+
+**New features**
+  - Right click to copy RvLink
+  - Bugfixed Task History and Editorial History windows
+  - Mega improved eporting Assets/Seq/Shot to Excel and Csv
+  - Show sticky seqnotes on shots
+  - Show task statistics in Activity/Info panel
+  - Only use User.name_os for determining Login user
+
+**Gui**
+  - Qtray Maya/Houdini update
+  - Upgrade QtAwesome
+  - Priority delegate colors
+  - Hacky selectedEntities() method that works with both grid and toolbar buttons
+  - Copy text button in AngryUnicorn error dialog
+  - Fixed setting status on Gallery items from the viewer window
+  - Shot folder menus
+  - Cleanup Animatic menuItems in Editorial Folder menu
+  - Only show notes & activity in Info panel when just ONE entity selected
+
+**ShotForm**
+  - load/save assets works
+  - Show CreateAsset dialog when adding new assets in ShotForm - works relatively  well
+  - AssetBox fixes
+  - Moved titsEdtor.py > shotform_assetboxes.py
+  - Copy/paste buttons on all asset boxes in ShotForm
+
+**Note Attachments**
+  - Show annotated thumbnail in Attachment box
+  - Open GalleryFile/Version in viewer/Rv from Note attachment widget
+  - Cleanup LinkedVersionButton signals - pass scribble/revert/remove
+    attachment to App.attachments
+  - Cleanup painting tool icons
+  - EventLog entries failing when values being changed are >2048 chars (Note.attachments)
+
+**Stuff**
+  - Seq/Shot/Asset priority
+  - Backported normpath(), relative_path(), ap2_default_files2() from 3.0
+  - Disable default Qshot logging - enable in Qtray
+
+--------------------------------------------------------
+
+**2.7.1**
+========================
+2018-06-27
 * Fixed toggling GalleryViewer fullscreen
 * Sylvia's hack
 * Cleanup TaskSummaryDelegate
@@ -12,6 +89,23 @@
 * Fixed bug that would make Qshot load ALL tasks when hitting Reload button
   in a Task tab on Asset and Shot pages
 
+--------------------------------------------------------
+**2.7**
+========================
+
+Qshot 2.7 is a mega major update, with a redesigned Note panel, VLC support, Gallery
+improvements and a lot of stuff all over the place.
+
+* Simplified and improved design of the Note panel
+* Write notes on versions and gallery items
+* Funky VLC playback for each shot
+* Play Quicktime movies in Gallery
+* Open the Gallery Viewer in a separate window
+* BigTime improvements to the screengrab system
+* Paste images to notes, gallery and thumbnails on assets.
+* Show Gallery images as floating panels that can be moved anywhere
+* Added a crop tool for thumbnails
+*
 **2.7g** - 2018-06-05
 * Fixed Refresh Thumbnail command on Gallery files
 * Don't include shots with status Omit when calculating total length and shot count
@@ -34,19 +128,6 @@
 * Fix/cleanup setting task status from Gallery
 
 **2018-05-22** - 2.7 official release
-
-Qshot 2.7 is a mega major update, with a redesigned Note panel, VLC support, Gallery
-improvements and a lot of stuff all over the place. Way too much to list it all here.
-
-* Simplified and improved design of the Note panel
-* Write notes on versions and gallery items
-* Funky VLC playback for each shot
-* Play Quicktime movies in Gallery
-* Open the Gallery Viewer in a separate window
-* BigTime improvements to the screengrab system
-* Paste images to notes, gallery and thumbnails on assets.
-* Show Gallery images as floating panels that can be moved anywhere
-* Added a crop tool for thumbnails
 
 2.6.13
 =============
