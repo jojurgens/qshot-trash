@@ -400,6 +400,9 @@ class _Constants:
 	JOIN_OPERATOR = '>#>'
 	JOIN_PATH = 'join_path'
 
+	VERSION_HACK_this_is_the_step_we_want = 'VERSION_HACK_this_is_the_step_we_want'
+	show_selected_step_only = 'show_selected_step_only'
+
 	# Refactoring Assetfile; Asset.files etc
 	# The table and properties will be renamed eventually
 	GALLERY = 'Assetfile'

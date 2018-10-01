@@ -279,6 +279,11 @@ if 1:
 				do_timing_stuff('tt_setRect', T['rect'])
 				T['_paintFilmStrip-D'] = ttime()
 
+			if (rowDataX.get('version_latest') not in (None, 'deferred_load')
+			    and rowDataX['version_latest'].get(qshot.constants.VERSION_HACK_this_is_the_step_we_want) is False):
+				# Paint transparent thumbnail/text on versions with other steps (HACK!!)
+				painter.setOpacity(0.3)
+
 			if qgridconfig.USE_QIMAGE:
 				painter.drawImage(imageRect, pixmap)
 			else:

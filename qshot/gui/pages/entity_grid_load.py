@@ -347,7 +347,8 @@ class GridLoader(object):
 			           'size', 'length', 'path_root', 'path_base', '_filetypes',
 			           'source_in', 'source_out', 'project_id']
 			from qshot.api import execute
-			loaded_versions = dict((v['id'],v) for v in self.__last_version_fetch.values())
+			loaded_versions = dict((v['id'],v)
+			                       for v in self.__last_version_fetch.values())
 			del(self.__last_version_fetch)
 
 			ids = map(str, loaded_versions.keys())
@@ -379,7 +380,8 @@ class GridLoader(object):
 				tm = time.time()
 				import qshot.sql.model as m
 				V = m.Version
-				columns = [V.id, V.shot_id, V.step, V.newest, V._thumbnail]
+				columns = [V.id, V.shot_id, V.step, V.newest,
+				           V._thumbnail, V.length, V.master]
 			else:
 				self._loadprog.info(logMsg)
 				columns = read3.LOAD_COLUMNS['Version']['main']
@@ -389,6 +391,7 @@ class GridLoader(object):
 			                                            inject = False,
 			                                            columns = columns,
 			                                            map_entity = False,
+			                                            strategy = strategy,
 			                                            caller = '_loadVersions')
 
 			if strategy=='thumbnails' and SEPARATE_THUMBNAIL_DEBUG:

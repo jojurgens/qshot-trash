@@ -96,8 +96,6 @@ def get_path(version, fullres=False,
 	else:
 		return result
 
-
-
 def extract_edit_info(version, separator=''):
 	from qshot.lib.edl import f2t
 	data = dict(
@@ -142,8 +140,6 @@ Version Length: {v_length}""".format(**data)
 		text += '\n'+separator*50
 	return text
 
-
-
 def _add_version_data(v):
 	from qshot.lib.qpath import pathstr
 	import qshot.lib.helpers as h
@@ -179,7 +175,6 @@ def _add_version_data(v):
 	v['summary_dates'] = '<table>%s</table>' % '\n'.join(summary_dates)
 	return v
 
-
 def sort_by_step(versions, master_only=False):
 	"""Sorts ``versions`` by step order (lowest to highest), then by date (oldest to newest).
 	If `master_only`, only returns master versions."""
@@ -191,10 +186,8 @@ def sort_by_step(versions, master_only=False):
 			step = _config_tasks.STEPS3.get('Shot', step=v.step)
 			by_step[(step, v.newest)] = v
 	response = [by_step[x] for x in sorted(by_step.keys())]
+	# return v
 	return response
-
-
-	return v
 
 def duplicate_version(version, shot, commit=True):
 	"""
