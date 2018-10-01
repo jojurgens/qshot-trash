@@ -11,7 +11,7 @@ _now = datetime.datetime.now
 
 from qshot.qt import QtCore, QtGui
 Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
-
+from qshot import constants as c
 from qshot.lib.qpath import Path
 import qshot.qt.qthelpers as hlp
 import qshot.config as CONFIG
@@ -303,6 +303,13 @@ class PlaybackSettingsMenu(SettingsMenu):
 ##				                   lambda x: self.setSettingsValue('quicktime_in_rv', x),
 ##				                   tooltip='Quicktime sucks')
 ##			quicktime.setChecked(PLAYBACK['quicktime_in_rv'])
+		self._actions_handles()
+
+		self.createAction('Only Show Selected Step', 'show_selected_step_only',
+		                  lambda x: self.setSettingsValue('show_selected_step_only', x),
+		                  tooltip = "If no version exists for selected step, show latest version with any other step.",
+		                  checked = self.config_global.playback.get(c.show_selected_step_only, False))
+
 
 		if CONFIG.debug['show_menu_labels']:
 			qth.makeAction(self, 'm-2232')

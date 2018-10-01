@@ -217,7 +217,7 @@ if 1:
 
 			if (rowSourceData
 			    and 'version_latest' in rowSourceData
-			    and rowSourceData['version_latest']
+			    and rowSourceData['version_latest'] not in (None, 'deferred_load')
 			    and rowSourceData['version_latest'].get(qshot.constants.VERSION_HACK_this_is_the_step_we_want) is False):
 				# Paint transparent thumbnail/text on versions with other steps (HACK!!)
 				painter.setOpacity(0.3)

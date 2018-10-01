@@ -1,5 +1,6 @@
 import time, warnings
 import qshot
+from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 from qshot.loggers import get_logname, register_logger
@@ -285,7 +286,7 @@ class GridLoader(object):
 
 		# grouping 2017
 		grouping = self.DADDY.CONTROLLER.savedSettings.grouping()
-		if grouping and any([c['column'].startswith('task') for c in grouping]):
+		if grouping and any([x['column'].startswith('task') for x in grouping]):
 			return True
 		return False
 
@@ -297,16 +298,14 @@ class GridLoader(object):
 		return False
 
 	def _loadProgressively__versions2(self, entity_list, tm, time_load, time_build):
-		versions = read.add_master_version_to_shot(entity_list, self.DADDY.step)
+		selected_step_only = self.APP.global_config.playback.get(c.show_selected_step_only, False)
+		versions = read.add_master_version_to_shot(entity_list, self.DADDY.step,
+		                                           show_selected_step_only=selected_step_only)
 
 		if LOAD_LOGGING:
 			tm, time_load, message = self._print_timing2(
 		        'fetch %i versions'  % len(versions), tm, time_load=time_load)
 			self.__info(message)
-
-		if self.projectname=='knutsen'\
-	      and all([x is None for x in versions.values()]):
-			versions # bug 387
 
 		self.inject_column('version_latest', versions)
 

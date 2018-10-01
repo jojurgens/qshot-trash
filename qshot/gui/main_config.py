@@ -49,8 +49,9 @@ class Config(DictMixin):
             'skip_subshots':   False,
 	        'audio_offset':     0,
 	        'take_version':     '1k',
-	        'matte':            (None,None),
+	        'matte':            (None, None),
 	        'playback_range':   {},
+	        'show_selected_step_only': False,
 	        'handle_length':    {'default': (2,2),
 	                             'solan':   {'default': (6,6)},
 	                             'solan2': {
@@ -111,7 +112,6 @@ class Config(DictMixin):
 			self.get_saved_settings()
 		self.set_defaults()
 
-		self.playback['audio_offset'] = 0
 
 	def get_saved_settings(self):
 		self.__debug('')
@@ -231,6 +231,7 @@ class Config(DictMixin):
 		self.playback.pop('audio', None)
 		self.playback['quicktime'].setdefault('play_audio', True)
 		self.playback['play_with'] = 'rv'
+		self.playback['audio_offset'] = 0
 
 
 

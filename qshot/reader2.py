@@ -479,8 +479,11 @@ def find_shots(conditions = None,
 		entities.append(data)
 
 	if 'versions' in joinedload:
+		# used when playing sequence
 		versions = add_master_version_to_shot(entities,
-		                                       kwargs.get('step', 'date'), inject=True)
+		                                      kwargs.get('step', 'date'),
+		                                      inject = True,
+		                                      show_selected_step_only = True)
 
 	projectname = project
 	if isinstance(project, dict):
