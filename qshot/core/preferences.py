@@ -133,7 +133,6 @@ class Preferences(object):
 		try:
 			_LOG.nag2('get %s: %s' % (key, str(x)[:50]))
 		except UnicodeDecodeError as err:
-			qshot.RAISE_HELL('log UnicodeDecodeError')
 			_LOG.nag2('get %s' % key)
 		return x
 

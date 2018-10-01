@@ -23,7 +23,7 @@ You can change the default, as long as you do it *before* importing any part of 
     >>> import _qshot_bootstrap
     >>> _qshot_bootstrap.QT_VERSION = 'PySide2'
 	>>> # or...
-	>>> os.environ['QSHOT_QT_VERSION'] = 'PySide2'
+	>>> _os.environ['QSHOT_QT_VERSION'] = 'PySide2'
     >>> import qshot.qt
     >>> from qshot.qt import QtGui, QtWidgets, QtCore, Qt
     >>> qshot.qt.__version__
@@ -51,16 +51,14 @@ The same goes for finding the main Maya window: ::
 
 When importing PyQt4, Qshot automatically sets ``sip.api`` to version 2.
 """
-__all__ = ['BlockAppSignals', 'CommandThread', 'CommandWrapper', 'MAYA_THREADING',
-           'NoCrashThread', 'PIXMAP_THREAD', 'PYSIDE_QSETTINGS', 'PainterSaveRestore',
-           'getWindowParent', 'isValid', 'isdeleted', 'loadUi',
-           'mayaWindow', 'setObjectName2018', 'setPasteBuffer', 'set_windows_app_id',
-           'QtGui', 'QtCore', 'Qt', 'QT_VERSION', '_PYQT', '_PYQT4', '_PYQT5', '_PYSIDE1',
-           '_PYSIDE2', '_PYSIDE', '_QT5', '_AVOID_QT5_ERRORS']
+__all__ = ['BlockAppSignals', 'MAYA_THREADING', 'NoCrashThread', 'PIXMAP_THREAD',
+           'PainterSaveRestore', 'QT_VERSION', 'Qt', 'QtCore', 'QtGui', 'QtWidgets',
+           'getWindowParent', 'isValid', 'isdeleted', 'loadUi', 'mayaWindow',
+           'setObjectName2018', 'setPasteBuffer', 'set_windows_app_id', 'sipboken']
 
-import os, sys
+import os as _os, sys as _sys
 from _qshot_bootstrap import QT_VERSION
-import qshot
+import qshot as _qshot
 from _qshot_bootstrap import (QT_VERSION,  _PYQT, _PYQT4, _PYQT5, _PYSIDE1,
                               _PYSIDE2, _PYSIDE, _QT5, _AVOID_QT5_ERRORS)
 
@@ -96,7 +94,7 @@ def __do_some_import_stuff():
 			               'qt_version': QtCore.QT_VERSION_STR}
 
 	__versiondata__.update({'binding': QT_VERSION,
-		                    'binding_path': os.path.dirname(_binding.__file__)})
+		                    'binding_path': _os.path.dirname(_binding.__file__)})
 
 	__version__ = '{binding} {binding_version} (Qt {qt_version})'.format(**__versiondata__)
 	return __versiondata__, __version__
@@ -123,7 +121,7 @@ def _import_qtest():
 # Init Statuses
 # This is only done here, so that we dont waste time (0.2 sec) on it
 # while just importing the API"""
-##import qshot.config_tasks as config_tasks
+##import _qshot.config_tasks as config_tasks
 ##config_tasks.STATUSES._init()
 ##del(config_tasks)
 
@@ -154,7 +152,7 @@ def set_windows_app_id(name):
 		myappid = 'mycompany.myproduct.subproduct.version' # arbitrary string
 		ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(myappid)
 	"""
-	if os.name=='nt':
+	if _os.name=='nt':
 		try:
 			import ctypes
 			ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(name)
@@ -162,7 +160,7 @@ def set_windows_app_id(name):
 			pass
 
 def setPasteBuffer(command, force=False):
-	if force or qshot.USERNAME in ('jo','joju'):
+	if force or _qshot.USERNAME in ('jo','joju'):
 		clipboard = QtGui.QApplication.clipboard()
 		clipboard.setText(command)
 
@@ -243,8 +241,8 @@ def loadUi(path, parent):
 		uic.properties.logger.setLevel(currentLevel)
 		uic.uiparser.logger.setLevel(currentLevel)
 
-		#import qshot.loggers
-		#qshot.loggers.register_logger('BANANA BOOGIE').debug("loadUi('%s'" % path)
+		#import _qshot.loggers
+		#_qshot.loggers.register_logger('BANANA BOOGIE').debug("loadUi('%s'" % path)
 		return widget
 
 def getWindowParent():
@@ -252,12 +250,12 @@ def getWindowParent():
 	Figures out the default parent widget for a widget or window. If gui is
 	running inside Maya, Nuke, Rv etc, the parent will be the main application
 	window. When running standalone, the default parent is ``None``."""
-	if qshot.EXECUTABLE=='nuke':
+	if _qshot.EXECUTABLE=='nuke':
 		return QtGui.QApplication.activeWindow()
-	elif qshot.EXECUTABLE=='houdini':
+	elif _qshot.EXECUTABLE=='houdini':
 		import hou
 		return hou.qt.mainWindow()
-	elif qshot.EXECUTABLE=='maya':
+	elif _qshot.EXECUTABLE=='maya':
 		import maya.OpenMayaUI as apiUI
 
 		if _PYSIDE:
@@ -282,9 +280,9 @@ def setObjectName2018(widget, name):
 	because having to import it everywhere is boring.
 	"""
 	if not name:
-		qshot.RAISE_HELL('objectName2018 missing')
+		_qshot.RAISE_HELL('objectName2018 missing')
 	if name in _OBJECTNAMES:
-		qshot.RAISE_HELL("Duplicate objectName: '%s'" % objectName2018)
+		_qshot.RAISE_HELL("Duplicate objectName: '%s'" % objectName2018)
 
 	widget.objectName2018 = name
 	if hasattr(widget, 'setObjectName'):
@@ -305,7 +303,7 @@ class NoCrashThread(QtCore.QThread):
 	def start(self, secretArgument=None):
 		if secretArgument!=939202:
 			raise Exception('Whats the secret: %s' % self.__class__.__name__)
-		if not MAYA_THREADING and 'maya' in sys.executable:
+		if not MAYA_THREADING and 'maya' in _sys.executable:
 			raise Exception('No threading in Maya: %s' % self.__class__.__name__)
 		super(NoCrashThread, self).start()
 
@@ -314,10 +312,8 @@ class NoCrashThread(QtCore.QThread):
 		self.run()
 
 if __name__=='__main__':
-	from types import ModuleType
-	globs = []
+	_globs = []
 	for k in sorted(globals()):
-		if not isinstance(globals()[k], ModuleType) and not k.startswith('_'):
-			print k
-			globs.append(k)
-	print globs
+		if not k.startswith('_'):
+			_globs.append(k)
+	print _globs

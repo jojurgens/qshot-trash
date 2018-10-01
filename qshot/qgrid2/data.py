@@ -179,7 +179,7 @@ class DisplayData(QtCore.QObject):
 
 	def __init__(self, sourceData, columns, controller, requestRefreshCallback=None,
 		         gridConfig=None, **kwargs):
-		if qshot.qt._QT5:
+		if qshot.qt._PYQT5:
 			super(DisplayData, self).__init__('orphan qobject')
 		else:
 			super(DisplayData, self).__init__()
