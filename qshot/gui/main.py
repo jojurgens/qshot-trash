@@ -450,14 +450,18 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('Control+Alt+S', lambda: self.windowSetPage('Shot'     , self.project), 'Go to Shot page'),
 		    ('Control+Alt+T', lambda: self.windowSetPage('Task'     , self.project), 'Go to Task page'),
 		    ('Control+Alt+N', lambda: self.windowSetPage('Note'     , self.project), 'Go to Note page'),
-		    ('Control+Alt+V', lambda: self.windowSetPage('Version'  , self.project), 'Go to Version page'),
+		    ('Alt+V',         lambda: self.windowSetPage('Version'  , self.project),  'Go to Version page'),
 		    ('Control+Alt+K', lambda: self.windowSetPage('Take'     , self.project), 'Go to Take page'),
 		    ('Control+Alt+G', lambda: self.windowSetPage(qshot.constants.GALLERY, self.project), 'Go to Gallery page'),
 		    ('-','-','-'),
 
-		    #('F1',         self.show_help, 'Show Help'),
+		    ('F1',         self.show_help, 'Show Help'),
+			('F4',         qshot.lib.debug.reload_scripts, 'Reload'),
+			('F4',         qshot.lib.debug.reload_scripts, 'Reload'),
 		    ('F5',         self.reloadPage, 'Reload'),
+			('Alt+R',      self.reloadPage, 'Reload'),
 		    ('Ctrl-R',     self.reloadPage, 'Reload'),
+			('Ctrl+Alt+R', lambda: self.reloadPage(True), 'Refresh Scripts/Reload Page'),
 		    ('-','-','-'),
 
 		    ('Esc', escPressed, 'Hide Qtray, disable custom filter or deselect all rows'),
@@ -523,6 +527,9 @@ class QshotWindow(qtwindow.MainWindow):
 		return self.pageLoader.x_page()
 
 	def reloadPage(self):
+		if reloadScripts:
+			import qshot.lib.debug
+			qshot.lib.debug.reload_scripts()
 		self.pageLoader.x_reloadPage()
 
 	def setDirtyPage(self, page_type, projectname):

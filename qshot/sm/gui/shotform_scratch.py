@@ -152,14 +152,14 @@ def save_assets(self, widget, asset_type, value):
 		                          '-     No shot selected     -',
 		                          QtGui.QMessageBox.Ok)
 		return
-	assets = [tag for widget in self.form.widgets().values()
-	          if isinstance(widget, tagEditor2.Editor2)
-	          for tag in widget.tags()]
+	assets = [tag for wdg in self.form.widgets().values()
+	          if isinstance(wdg, tagEditor2.Editor2)
+	          for tag in wdg.tags()]
 
 	assets2 = []
-	for widget in [w for w in self.form.widgets().values()
-	               if isinstance(w, tagEditor2.Editor2)]:
-		assets2.extend(widget.tags())
+	for wdg in [w for w in self.form.widgets().values()
+	            if isinstance(w, tagEditor2.Editor2)]:
+		assets2.extend(wdg.tags())
 	assert assets == assets2
 	asset_type = asset_type.replace('asset_','').capitalize()
 # Old stop motion movies - fix later
@@ -219,9 +219,6 @@ def _tagEditor_setFocus(widget):
 			widget.setFocus()
 			widget.setCurrentItem(editItem)
 			widget.editItem(editItem)
-			print 'TAGED focus'
-		else:
-			'TAGED wtf focus'
 
 
 

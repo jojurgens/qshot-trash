@@ -3,6 +3,7 @@ import pprint
 import warnings
 
 import qshot
+from qshot import constants as c
 import qshot.application
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
@@ -279,7 +280,7 @@ class GridLoader(object):
 				if isinstance(grouping, basestring):
 					return grouping.startswith('task')
 				else:
-					return any([c['column'].startswith('task') for c in grouping])
+					return any([x['column'].startswith('task') for x in grouping])
 			return False
 		elif what=='Version':
 			if (self.pageType=='Shot' and CONFIG.FANCY_FASTLOAD_VERSIONS \
@@ -334,7 +335,8 @@ class GridLoader(object):
 		# This needs to be cleaned up bigtime of course, but let's leave it as is
 		# for the time being, since it's super stable.
 		import qshot.reader_new as read3
-
+		selected_step_only = self.app18.preferences2018.playPrefs\
+		    .get(c.show_selected_step_only, False)
 		parent = self.daddyGrid
 		_tm1 = time.time()
 ##		logMsg = '_loadVersions, strategy: %s, %i entites' % (strategy, len(entity_list))
@@ -359,6 +361,7 @@ class GridLoader(object):
 			                                               inject = False,
 			                                               columns = None,
 			                                               map_entity = False,
+		                                           		   show_selected_step_only=selected_step_only,
 			                                               caller = '_loadVersions - rest_of_shit')
 
 			loaded_versions = dict((v['id'],v)
@@ -404,6 +407,7 @@ class GridLoader(object):
 			                                            columns = columns,
 			                                            map_entity = False,
 			                                            strategy = strategy,
+		                                                show_selected_step_only=selected_step_only,
 			                                            caller = '_loadVersions')
 
 ##			if strategy=='thumbnails' and SEPARATE_THUMBNAIL_DEBUG:
@@ -438,17 +442,17 @@ class GridLoader(object):
 
 				if v:
 					if CONFIG.VERSIONS_IN_SHOTLIST:
-						for c in v.keys():
-							shot['Version>'+c] = v[c]
+						for col in v.keys():
+							shot['Version>'+col] = v[col]
 					shot['_thumbnail'] = v['_thumbnail']
 				else:
 					shot['_thumbnail'] = ''
 
 		for s in entity_list:
 			if s['version_latest'] == 'deferred_load':
-				for c in self.daddyGrid.COLUMNS:
-					if c.code.startswith('Version>'):
-						s[c.code] = ''
+				for col in self.daddyGrid.COLUMNS:
+					if col.code.startswith('Version>'):
+						s[col.code] = ''
 
 		if _PRINT_TIMING:
 			TITS.prnt("gLoad versions (strategy='%s')" % strategy, self.pageType,

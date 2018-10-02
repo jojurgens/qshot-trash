@@ -34,6 +34,8 @@ def get_version_summary(version, all_versions=None):
 	if code.startswith('-'):
 		code = code[1:]
 	title_color = ('lightBlue','blue')[qshot.configg.gui.SCHEME=='light']
+	if version.get(qshot.C.VERSION_HACK_this_is_the_step_we_want) is False:
+		title_color = 'grey'
 	html = [('<font color={title_color}>{code}</font>{status}').format(**locals())]
 	if errors:
 		html.append(error_text)
@@ -87,8 +89,11 @@ def get_version_summary2(v):
 
 	return v
 
-def table_row(k, v, colors=True):
-	if colors:
+def table_row(k, v, colors=True, grey=False):
+	if grey:
+		return ('<tr><td><font color="grey">%s:</font></td>'
+		        '<td><font color=grey>%s</font></td></tr>') % (k, v)
+	elif colors:
 		return ('<tr><td><b><font color="#808080">%s:</font></b></td>'
 		        '<td><font color=#C0C0C0>%s</font></td></tr>') % (k, v)
 	else:
@@ -115,25 +120,27 @@ def size_pretty(path, size=None, round_kb=0, round_mb=0, round_gb=1):
 def get_summary_frames(v):
 	# used by shotlist Version summmary cell
 	size = size_pretty('', v['size'])
-
+	grey = not v.get(qshot.C.VERSION_HACK_this_is_the_step_we_want)
 	summary_frames = [
-	        table_row('Size',       size),
-	        table_row('Length',     v['length']),
-	        table_row('Missing',    v['missing_frameranges'] or 0)
+	        table_row('Size',       size, grey=grey),
+	        table_row('Length',     v['length'], grey=grey),
+	        table_row('Missing',    v['missing_frameranges'] or 0, grey=grey)
 	]
 	summary_frames = '<table>%s</table>' % '\n'.join(summary_frames)
 	return summary_frames
 
 def get_summary_dates(v):
+	grey = not v.get(qshot.C.VERSION_HACK_this_is_the_step_we_want)
 	summary_dates = [
-	        table_row('Age', h.time_ago(v['newest']).replace(' ago','')),
-	        table_row('Oldest', '%s' % v['oldest'].strftime('%b %d, %y')),
-	        table_row('Newest', '%s' % v['newest'].strftime('%b %d, %y'))
+	        table_row('Age', h.time_ago(v['newest']).replace(' ago',''), grey=grey),
+	        table_row('Oldest', '%s' % v['oldest'].strftime('%b %d, %y'), grey=grey),
+	        table_row('Newest', '%s' % v['newest'].strftime('%b %d, %y'), grey=grey)
 	        ]
 	summary_dates = '<table>%s</table>' % '\n'.join(summary_dates)
 	return summary_dates
 
 def get_summary_dates2(v):
+	qshot.RAISE_HELL('get_summary_dates2')
 	summary_dates = [
 	        table_row('Age', h.time_ago(v['newest']).replace(' ago',''), False),
 	        table_row('Oldest', '%s' % v['oldest'].strftime('%b %d, %y'), False),

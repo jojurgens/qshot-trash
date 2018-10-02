@@ -30,9 +30,9 @@ except:
 	# todo: get rid of silly Qshot dependency
 	sys.path.append(Template.QSHOT)
 
-QBOOT_PATH     = os.path.normpath(STUDIO_SCRIPTDIR + '/qboot.pyw')
-NUKE_BAT       = r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE.bat'
-NUKE_BAT_BETA  = r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE-qnuke_beta.bat'
+QBOOT_PATH   = os.path.normpath(STUDIO_SCRIPTDIR + '/qboot.pyw')
+NUKE_10_BAT  = r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE_10.bat'
+NUKE_BAT     = r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE.bat'
 
 MAYA_LAUNCHSCRIPT_FOLDER    = os.path.normpath(STUDIO_SCRIPTDIR + '/launchers')
 HOUDINI_LAUNCHSCRIPT_FOLDER = os.path.normpath(STUDIO_SCRIPTDIR + '/launchers/houdini')
@@ -57,108 +57,97 @@ PROGRAMS = {
                       '-',
                       'Nuke 10 Studio', 'Nuke 10 HieroPlayer',
                       '-',
-                      'Nuke 11 (Old qscripts)', 'NukeX 11 (Old qscripts)',
-                      '-',
                       'Nuke 11', 'NukeX 11', 'NukeX 11 Assist',
                       'Nuke 11 (no scripts/plugins)',
                       '-',
                       'Nuke Studio',
                       'HieroPlayer'],
-    'nuke_default': 'Nuke 10',
+    'nuke_default': 'Nuke 11',
     'nuke': {
         'Nuke 9':  {
             'icon': qicons.logos.nuke9,
-            'execute': NUKE_BAT + ' nuke9'},
+            'execute': NUKE_10_BAT + ' nuke9'},
 
         'NukeX 9': {
             'icon': qicons.logos.nukeX9,
-            'execute': NUKE_BAT + ' nuke9 --nukex'},
+            'execute': NUKE_10_BAT + ' nuke9 --nukex'},
 
         'NukeX 9 Assist': {
             'buttonLabel': 'Assist 9',
             'icon': qicons.logos.nuke9,
-            'execute': NUKE_BAT + ' nuke9 --nukeassist'},
+            'execute': NUKE_10_BAT + ' nuke9 --nukeassist'},
 
         'Nuke 9 (no scripts/plugins)': {
             'buttonLabel': 'N Default',
             'icon': qicons.logos.nuke9grey,
-            'execute': NUKE_BAT + ' nuke9 --safe -V'},
+            'execute': NUKE_10_BAT + ' nuke9 --safe -V'},
 
         'Nuke 10':  {
             'icon': qicons.logos.nuke9,
-            'execute': NUKE_BAT + ' nuke10'},
+            'execute': NUKE_10_BAT + ' nuke10'},
 
         'NukeX 10': {
             'icon': qicons.logos.nukeX9,
-            'execute': NUKE_BAT + ' nuke10 --nukex'},
+            'execute': NUKE_10_BAT + ' nuke10 --nukex'},
 
         'NukeX 10 Assist': {
             'buttonLabel': 'Assist 10',
             'icon': qicons.logos.nuke9,
-            'execute': NUKE_BAT + ' nuke10 --nukeassist'},
+            'execute': NUKE_10_BAT + ' nuke10 --nukeassist'},
 
         'Nuke 10 (no scripts/plugins)': {
             'buttonLabel': 'N Default',
             'icon': qicons.logos.nuke9grey,
-            'execute': NUKE_BAT + ' nuke10 --safe -V'},
-
-
-        'Nuke 11 (Old qscripts)':  {
-            'icon': qicons.logos.nuke7,
-            'execute': NUKE_BAT + ' nuke11'},
-
-        'NukeX 11 (Old qscripts)': {
-            'icon': qicons.logos.nukeX7,
-            'execute': NUKE_BAT + ' nuke11 --nukex'},
+            'execute': NUKE_10_BAT + ' nuke10 --safe -V'},
 
         'Nuke 11':  {
             'icon': qicons.logos.nuke7,
-            'execute': NUKE_BAT_BETA + ' nuke11'},
+            'execute': NUKE_BAT + ' nuke11'},
 
         'NukeX 11': {
             'icon': qicons.logos.nukeX7,
-            'execute': NUKE_BAT_BETA + ' nuke11 --nukex'},
+            'execute': NUKE_BAT + ' nuke11 --nukex'},
 
         'NukeX 11 Assist': {
             'buttonLabel': 'Assist 11',
             'icon': qicons.logos.nuke7,
-            'execute': NUKE_BAT_BETA + ' nuke11 --nukeassist'},
+            'execute': NUKE_BAT + ' nuke11 --nukeassist'},
 
         'Nuke 11-beta':  {
             'icon': qicons.logos.nuke7,
-            'execute': NUKE_BAT_BETA + ' nuke11'},
+            'execute': NUKE_BAT + ' nuke11'},
 
         'NukeX 11-beta': {
             'icon': qicons.logos.nukeX7,
-            'execute': NUKE_BAT_BETA + ' nuke11 --nukex'},
+            'execute': NUKE_BAT + ' nuke11 --nukex'},
 
         'NukeX 11 Assist-beta': {
             'buttonLabel': 'Assist 11',
             'icon': qicons.logos.nuke7,
-            'execute': NUKE_BAT_BETA + ' nuke11 --nukeassist'},
+            'execute': NUKE_BAT + ' nuke11 --nukeassist'},
 
         'Nuke 11 (no scripts/plugins)': {
             'buttonLabel': 'N Default',
             'icon': qicons.logos.nuke9grey,
-            'execute': NUKE_BAT + ' nuke11 --safe -V'},
+            'execute': NUKE_10_BAT + ' nuke11 --safe -V'},
 
         'Nuke Studio': {
             'buttonLabel': 'N Studio',
             'icon': qicons.logos.nukeStudio,
-            'execute': NUKE_BAT_BETA + ' nuke11 --studio'},
+            'execute': NUKE_BAT + ' nuke11 --studio'},
         'HieroPlayer': {
             'buttonLabel': 'Hiero Pl',
             'icon': qicons.logos.hiero,
-            'execute': NUKE_BAT_BETA + ' nuke11 --player'},
+            'execute': NUKE_BAT + ' nuke11 --player'},
 
         'Nuke 10 Studio': {
             'buttonLabel': 'N Studio',
             'icon': qicons.logos.nukeStudio,
-            'execute': NUKE_BAT_BETA + ' nuke10 --studio'},
+            'execute': NUKE_BAT + ' nuke10 --studio'},
         'Nuke 10 HieroPlayer': {
             'buttonLabel': 'Hiero Pl',
             'icon': qicons.logos.hiero,
-            'execute': NUKE_BAT_BETA + ' nuke10 --player'},
+            'execute': NUKE_BAT + ' nuke10 --player'},
 
       },
 
