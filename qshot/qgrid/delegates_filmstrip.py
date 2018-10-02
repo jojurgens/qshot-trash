@@ -353,6 +353,13 @@ if 1:
 				TIMING['C'] += time.time() - tm_c
 				tm_c = time.time()
 
+			if (rowSourceData
+			    and 'version_latest' in rowSourceData
+			    and rowSourceData['version_latest']
+			    and rowSourceData['version_latest'].get(qshot.constants.VERSION_HACK_this_is_the_step_we_want) is False):
+				# Paint transparent thumbnail/text on versions with other steps (HACK!!)
+				painter.setOpacity(0.3)
+
 			if QIMAGE:
 				if isinstance(pixmap, QtGui.QPixmap):
 					print 'what the fuck man'
