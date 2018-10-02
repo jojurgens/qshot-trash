@@ -19,6 +19,8 @@ PRINT = False
 
 LOAD_COLUMNS = {
     'Version': {
+        'thumbnails_only':  ['id', 'shot_id', 'step', 'newest',
+                             '_thumbnail', 'length', 'master'],
         'main': ['Version.id',
                  'Version.shot_id',
                  'Version.code',
@@ -57,7 +59,11 @@ class ShotVersions(object):
 	             show_selected_step_only=None, **sqwasds):
 		self.shots = shots
 		self.step = step
-		self.columns = columns
+		if columns:
+			self.columns = columns
+		else:
+			self.columns = LOAD_COLUMNS['Version']['main']
+
 		self.options = {
 		    'caller': caller,
 		    'inject': inject,
@@ -101,6 +107,13 @@ class ShotVersions(object):
 		for v in versions_all:
 			versions_all_by_shot.setdefault(v['shot_id'], [])
 			versions_all_by_shot[v['shot_id']].append(v)
+			if self.options['strategy']=='thumbnails':
+				# Only fetching a couple of columns, so need to add project here, as
+				# it is not done by api:
+				v['project'] = shots_by_id[v['shot_id']]['project']
+				v['projectname'] = v['project'].code
+				v['project_id'] = v['project'].id
+
 		del versions_all
 
 		versions_by_date = {}
@@ -150,18 +163,18 @@ class ShotVersions(object):
 				self._add_paths_to_version(v)
 
 		versions_all_by_shot_id = dict((v['shot_id'],v) for v in versions)
-		versions = {}
+		versions = []
 		for shot_id, shot in shots_by_id.items():
 			v = versions_all_by_shot_id.get(shot_id)
 			if v:
-				versions[shot_id] = v
+				versions.append(v)
 				#if not versions[shot_id]:
 				#	versions[shot_id] = 'FUCK YOUR UGLY FACE'
-				if self.options['inject']:
-					shot['version_latest'] = versions[shot_id]
-					#s['_thumbnail'] = versions[s['id']]['_thumbnail']
-					######################if self.options['inject_thumbnail']:
-					######################	_add_thumbnaildata(s, versions)
+			if self.options['inject']:
+				shot['version_latest'] = v #[v for v in versions if v['shot_id'] = shot_id]
+				#s['_thumbnail'] = versions[s['id']]['_thumbnail']
+				######################if self.options['inject_thumbnail']:
+				######################	_add_thumbnaildata(s, versions)
 
 		#_add_paths_to_versions(s['project'], versions.values())
 		return versions
@@ -294,7 +307,7 @@ def add_master_version_to_shot(shots,
 	if 1:
 		args = locals().copy(); del args['swallow']
 		shotversions = ShotVersions(**args)
-		return shotversions.data# dict((v['shot_id'], v) for v in shotversions.data)
+		return dict((v['shot_id'], v) for v in shotversions.data)
 	#except:
 	#	return {}
 
@@ -430,3 +443,36 @@ def find_tasks(filters, limit=None, query_name=''):
 	return result
 
 
+if __name__=='__main__':
+	SHOTS = [{'code': u'q502.0_s001.0', 'id': 35049},
+	         {'code': u'q502.0_s002.0', 'id': 35050},
+	         {'code': u'q502.0_s003.0', 'id': 35051},
+	         {'code': u'q502.0_s004.0', 'id': 35052},
+	         {'code': u'q502.0_s006.0', 'id': 35065},
+	         {'code': u'q502.0_s010.0', 'id': 35069},
+	         {'code': u'q502.0_s011.0', 'id': 35070},
+	         {'code': u'q502.0_s012.0', 'id': 35071},
+	         {'code': u'q502.0_s014.0', 'id': 36646},
+	         {'code': u'q502.0_s014.5', 'id': 37216},
+	         {'code': u'q502.0_s015.0', 'id': 36673},
+	         {'code': u'q502.0_s016.0', 'id': 36729},
+	         {'code': u'q502.0_s017.0', 'id': 36771},
+	         {'code': u'q502.0_s018.0', 'id': 36947},
+	         {'code': u'q502.0_s020.0', 'id': 36953},
+	         {'code': u'q502.0_s022.0', 'id': 36961},
+	         {'code': u'q502.0_s023.0', 'id': 36957},
+	         {'code': u'q502.0_s024.0', 'id': 36956},
+	         {'code': u'q502.0_s025.0', 'id': 36954},
+	         {'code': u'q502.0_s026.0', 'id': 36955},
+	         {'code': u'q502.0_s027.0', 'id': 36958},
+	         {'code': u'q502.0_s028.0', 'id': 36959},
+	         {'code': u'q502.0_s029.0', 'id': 36960},
+	         {'code': u'q502.0_s032.0', 'id': 36962},
+	         {'code': u'q502.0_s034.0', 'id': 37072},
+	         {'code': u'q502.0_s035.0', 'id': 37073},
+	         {'code': u'q502.0_s036.0', 'id': 37074}]
+	prj = api.ProjectCache.get('sabeltann')
+	for s in SHOTS:
+		s.update({'entity_type': 'Shot', 'project': prj})
+	v = add_master_version_to_shot(SHOTS, map_entity=False)
+	v

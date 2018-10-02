@@ -323,7 +323,6 @@ class GridLoader(object):
 
 			_print_timing_1267(self, tasks, TITS)
 
-
 	def _loadVersions(self, strategy, entity_list, TITS):
 		# This ridiculous method contains several different ways of loading versions.
 		# The new way if to load thumbnails first, then the rest of the version data.
@@ -337,56 +336,69 @@ class GridLoader(object):
 		import qshot.reader_new as read3
 
 		parent = self.daddyGrid
-		tm1 = time.time()
-		logMsg = '_loadVersions, strategy: %s, %i entites' % (strategy, len(entity_list))
+		_tm1 = time.time()
+##		logMsg = '_loadVersions, strategy: %s, %i entites' % (strategy, len(entity_list))
+##		_HELLO = 0
 		if strategy=='rest_of_shit':
-			self._loadprog.info(logMsg)
+			self._loadprog.info('_loadVersions, strategy: %s, %i entites' % (strategy, len(entity_list)))
 
-			tm = time.time()
-			columns = ['id',  'code',  'status', 'oldest', 'missing_frameranges',
-			           'size', 'length', 'path_root', 'path_base', '_filetypes',
-			           'source_in', 'source_out', 'project_id']
+			_tm = time.time()
+##			columns = ['id',  'code',  'status', 'oldest', 'missing_frameranges',
+##			           'size', 'length', 'path_root', 'path_base', '_filetypes',
+##			           'source_in', 'source_out', 'project_id', 'shot_id', 'step']
 			from qshot.api import execute
+
+			#ids = map(str, loaded_versions.keys())
+			#query = 'SELECT %s FROM Version WHERE id IN (%s)' % (','.join(columns), ','.join(ids))
+			#versiondata = execute(query)
+			#import qshot.reader_new as rn
+			#rn._add_paths_to_versions(self.project, versiondata)
+
+			versions_all = read3.add_master_version_to_shot(entity_list,
+			                                               self.DADDY.page.step,
+			                                               inject = False,
+			                                               columns = None,
+			                                               map_entity = False,
+			                                               caller = '_loadVersions - rest_of_shit')
+
 			loaded_versions = dict((v['id'],v)
 			                       for v in self.__last_version_fetch.values())
-			del(self.__last_version_fetch)
-
-			ids = map(str, loaded_versions.keys())
-			query = 'SELECT %s FROM Version WHERE id IN (%s)' % (','.join(columns), ','.join(ids))
-			versiondata = execute(query)
-			import qshot.reader_new as rn
-			rn._add_paths_to_versions(self.project, versiondata)
-			for v in versiondata:
+			for shot_id, v in versions_all.items():
 				loaded_versions[v['id']].update(v)
+			del self.__last_version_fetch, loaded_versions, shot_id, v,
 
-			versions = dict((v['shot_id'],v) for v in loaded_versions.values())
+			#versions = dict((v['shot_id'],v) for v in loaded_versions.values())
 
-			if SEPARATE_THUMBNAIL_DEBUG:
-				self._loadtime.notice('SEPARATE_THUMBNAIL_DEBUG - VERSION DATA %s' % round(time.time()-tm, 3))
-				tm = time.time()
-
-				# Load the data again, the old way
-				columns = read3.LOAD_COLUMNS['Version']['main']
-				versions = read3.add_master_version_to_shot(entity_list,
-				                                            self.DADDY.page.step,
-				                                            inject = False,
-				                                            columns = columns,
-				                                            caller = '_loadVersions')
-				self._loadtime.notice('SEPARATE_THUMBNAIL_DEBUG - VERSION OLD STYLE %s'
-				                      % round(time.time()-tm, 3))
+##			if SEPARATE_THUMBNAIL_DEBUG:
+##				self._loadtime.notice('SEPARATE_THUMBNAIL_DEBUG - VERSION DATA %s' % round(time.time()-_tm, 3))
+##				_tm = time.time()
+##
+##				# Load the data again, the old way
+##				columns = read3.LOAD_COLUMNS['Version']['main']
+##				versions = read3.add_master_version_to_shot(entity_list,
+##				                                            self.DADDY.page.step,
+##				                                            inject = False,
+##				                                            columns = columns,
+##				                                            caller = '_loadVersions')
+##				self._loadtime.notice('SEPARATE_THUMBNAIL_DEBUG - VERSION OLD STYLE %s'
+##				                      % round(time.time()-_tm, 3))
 		else:
 			if strategy=='thumbnails':
-				self._loadprog.info(logMsg)
-				tm = time.time()
-				import qshot.sql.model as m
-				V = m.Version
-				columns = [V.id, V.shot_id, V.step, V.newest,
-				           V._thumbnail, V.length, V.master]
+				#self._loadprog.info(logMsg)
+				#_tm = time.time()
+				#import qshot.sql.model as m
+				#V = m.Version
+				columns = read3.LOAD_COLUMNS['Version']['thumbnails_only']
 			else:
-				self._loadprog.info(logMsg)
+				# Loading whole versions at once. Use default columns
 				columns = read3.LOAD_COLUMNS['Version']['main']
 
-			versions = read3.add_master_version_to_shot(entity_list,
+##			else:
+##				columns = None # use default
+##			#	self._loadprog.info(logMsg)
+##			#	columns = read3.LOAD_COLUMNS['Version']['main']
+
+			versions_all = read3.add_master_version_to_shot(entity_list,
 			                                            self.DADDY.page.step,
 			                                            inject = False,
 			                                            columns = columns,
@@ -394,38 +406,41 @@ class GridLoader(object):
 			                                            strategy = strategy,
 			                                            caller = '_loadVersions')
 
-			if strategy=='thumbnails' and SEPARATE_THUMBNAIL_DEBUG:
-				self._loadtime.nag('Loaded Version thumbnails: %i versions, %s sec' % (len(versions), round(time.time()-tm, 3)))
+##			if strategy=='thumbnails' and SEPARATE_THUMBNAIL_DEBUG:
+##				self._loadtime.nag('Loaded Version thumbnails: %i versions, %s sec' % (len(versions_all), round(time.time()-_tm, 3)))
 
-		_print_timing_9312(versions, self, TITS)
+		if _PRINT_TIMING:
+			_print_timing_9312(versions_all, self, TITS)
 
 		if strategy=='thumbnails':
-			self.__last_version_fetch = versions
+			self.__last_version_fetch = versions_all
 			thumbnails = {}
-			for shot_id, v in versions.items():
+			for shot_id, v in versions_all.items():
 				if v and v['_thumbnail']:
 					thumbnails[shot_id] = v['_thumbnail']
-			self._loadprog.info('Inject thumbnails (%i versions)' % len(versions))
-			parent.gridUpdater.injectColumn2017('_thumbnail', thumbnails,
+
+			self._loadprog.info('Inject thumbnails (%i versions)' % len(versions_all))
+			self.daddyGrid.gridUpdater.injectColumn2017('_thumbnail', thumbnails,
 			                                    'GridLoader._loadVersions>thumbnail')
+			del thumbnails
 
 		elif strategy=='rest_of_shit':
-			parent.gridUpdater.injectColumn2017('version_latest', versions,
-			                                    'GridLoader._loadVersions>version')
+			self.daddyGrid.gridUpdater.injectColumn2017('version_latest', versions_all,
+			                                            'GridLoader._loadVersions>version')
 
 		elif strategy=='all':
 			# Merge versions immediately into shots, when not doing delayed,
 			# separate versions loading.
 			shots_by_id = dict((e['id'],e) for e in entity_list)
-			for shot_id, version in versions.items():
+			for shot_id, v in versions_all.items():
 				shot = shots_by_id[shot_id]
-				shot['version_latest'] = version
+				shot['version_latest'] = v
 
-				if version:
+				if v:
 					if CONFIG.VERSIONS_IN_SHOTLIST:
-						for c in version.keys():
-							shot['Version>'+c] = version[c]
-					shot['_thumbnail'] = version['_thumbnail']
+						for c in v.keys():
+							shot['Version>'+c] = v[c]
+					shot['_thumbnail'] = v['_thumbnail']
 				else:
 					shot['_thumbnail'] = ''
 
@@ -437,7 +452,7 @@ class GridLoader(object):
 
 		if _PRINT_TIMING:
 			TITS.prnt("gLoad versions (strategy='%s')" % strategy, self.pageType,
-			          'inject %i versions'  % len(versions), time_build=True)
+			          'inject %i versions'  % len(versions_all), time_build=True)
 			self._loadlog.debug(TITS.message)
 
 	def _loadVersionsOLD(self, instantLoad, entity_list, TITS):
