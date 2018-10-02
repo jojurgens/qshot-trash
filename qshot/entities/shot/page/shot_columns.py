@@ -31,6 +31,7 @@ WORDWRAP = True
 class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 	def __init__(self, projectname='', gridConfig=None, **swallow):
 		self.projectname = projectname
+		self.gridConfig = gridConfig
 		SOLAN2  = projectname == 'solan2'
 		SM = 'solan' in projectname or 'hakkebakke' in projectname
 		K4 = projectname == 'knerten4'
@@ -266,8 +267,11 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			import qshot.projects.elias.elias_gui_extras as extras
 			extra = extras.CustomColumns().shot(self.columns)
 
+		self.addContextMenus()
 
-		if SM:
+	def addContextMenus(self):
+		import qshot.sm.gui.shotform_widgets as det
+		if 'solan' in self.projectname or 'hakkebakke' in self.projectname: # SM
 			import qshot.sm.gui.shotform_widgets as det
 			contextmenus = {
 	            'sm_custom_light': det.AssetContextMenu ,
@@ -279,30 +283,28 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 	            #'sm_prop_anim':    det.AssetContextMenu,
 	            'location':        det.AssetContextMenu ,
 	        }
+			##from qshot.qt.color import Color2
+			##self.columns_by_name['dialogue']['textColor'] = Color2((245,240,197))
+			##self.columns_by_name['dialogue_english']['textColor'] = Color2((245,240,197))
 
-			for code, col in self.columns_by_name.items():
-				if not self.columns_by_name[code].get('cellContextMenu')\
-				   and contextmenus.get(code):
-					self.columns_by_name[code]['cellContextMenu'] = contextmenus[code]
-##			from qshot.qt.color import Color2
-##			self.columns_by_name['dialogue']['textColor'] = Color2((245,240,197))
-##			self.columns_by_name['dialogue_english']['textColor'] = Color2((245,240,197))
-
-			if gridConfig.get('thisIsGoddamnFormGrid'):
+			if self.gridConfig.get('thisIsGoddamnFormGrid'):
 				from qshot.sm.gui.shotform_config import GRID_VISIBLE_COLUMNS
 				for c in self.columns:
 					c['hidden'] = c['code'] not in GRID_VISIBLE_COLUMNS
 
-		elif 'knutsen' in projectname:
-			import qshot.sm.gui.shotform_widgets as det
+		elif 'knutsen' in self.projectname:
 			contextmenus = {
 			    'sm_breakdown_status': det.AssetContextMenu
 	        }
+		else:
+			contextmenus = {
+	            'time_of_day':     det.AssetContextMenu,
+	        }
 
-			for code, col in self.columns_by_name.items():
-				if not self.columns_by_name[code].get('cellContextMenu')\
-				   and contextmenus.get(code):
-					self.columns_by_name[code]['cellContextMenu'] = contextmenus[code]
+		for code, col in self.columns_by_name.items():
+			if not self.columns_by_name[code].get('cellContextMenu')\
+		       and contextmenus.get(code):
+				self.columns_by_name[code]['cellContextMenu'] = contextmenus[code]
 
 	def add_odd_columns(self, SM, SOLAN):
 		for code in (

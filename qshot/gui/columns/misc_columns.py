@@ -15,13 +15,13 @@ class TimeOfDayDelegate(qgrid_delegates.BaseDelegate):
 		fontColor, backgroundColor = super(TimeOfDayDelegate, self).getColors(
 		    painter, option, index, cell, alternatingRowColors, hover)
 		rowdata = cell._rowSourceData
-		if rowdata['projectname']=='solan3':
-			#solan3 time of day color
-			import qshot.sm.gui.shotform_config.shotform_cnf_solan3 as solan3
-			if cell.value and cell.value.lower() in solan3.ANGEL_COLORS:
-				fontColor = QtGui.QColor(solan3.ANGEL_COLORS[cell.value.lower()])
-			else:
-				fontColor = self._CACHED_COLORS['fontColor']
+		#if rowdata['projectname']=='solan3':
+		#solan3 time of day color
+		import qshot.sm.gui.shotform_config.shotform_cnf_solan3 as solan3
+		if cell.value and cell.value.lower() in solan3.ANGEL_COLORS:
+			fontColor = QtGui.QColor(solan3.ANGEL_COLORS[cell.value.lower()])
+		else:
+			fontColor = self._CACHED_COLORS['fontColor']
 
 		return fontColor, backgroundColor
 

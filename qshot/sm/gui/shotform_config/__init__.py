@@ -158,10 +158,20 @@ CONFIG = {
 ##               'Night']
 
 def time_of_day(projectname):
-	_tits_of_day = sqh.execute(("SELECT time_of_day FROM shot "
-	                            "WHERE projectname='%s' "
-	                            "GROUP BY time_of_day") % projectname)
-	return [x['time_of_day'] for x in _tits_of_day if x['time_of_day']]
+	_tits_of_day1 = ['day',
+	                 'sunset',
+	                 'blue dusk',
+	                 'blue dawn',
+	                 'cloudy day',
+	                 'night',
+	                 'space',
+	                 'moon day',
+	                 'sunrise']
+
+	_tits_of_day2 = sqh.execute(("SELECT time_of_day FROM shot "
+	                            "WHERE projectname='%s'") % projectname)
+	_tits_of_day2 = [x['time_of_day'] for x in _tits_of_day2 if x['time_of_day']]
+	return sorted(set(_tits_of_day1 + _tits_of_day2))
 
 
 def custom_light(projectname):

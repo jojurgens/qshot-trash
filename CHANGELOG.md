@@ -2,13 +2,18 @@
 =============
  October 2018
 
-* PUBLISH 2.7.3-beta2
+* ShotList versions
+  - Mega upgrade to `add_master_version_to_shot()`
+  - Select versions more intelligently
+  - Exclude a few steps we don't want to show by default when showing by date
+    (vfx, assetsim, etc)
+  - Massive cleanup & Upgrade
+  - Toggle showing other steps
+  - Paint transparent thumbnail/text on versions with other steps (HACK!!)
+  - Paint gray text on versions with other steps
 
 * Search for versions
-* Added support for AssetSim step
-* Don't not set master on assetsim versions
-* Exclude a few steps we don't want to show by default when showing by date
-  (vfx, assetsim, etc)
+  - Added support for AssetSim step
 
 * Funky new dbconfig system
 * Removed toggle between imseq and imseq_fast - only use imseq_fast
@@ -22,7 +27,8 @@
     is all unfinished, and it's older than the new imseq_fastwalk.py anyway
 
 * Config cleaning
-
+* Fixed Nuke for Solan3/Nuke 10
+* Fixed setting focus on correct AssetBox after saving (Sylvia)
 
 
 
