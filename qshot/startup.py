@@ -17,7 +17,6 @@ __all__ = ['USERNAME',
 
 
 USERNAME = os.getenv('USER', os.getenv('USERNAME')).lower()
-
 DEV   = 'qshot-dev' in __file__   # Just enable various debug functionality, not features
 
 EXECUTABLE = 'python26-32'
@@ -161,7 +160,7 @@ class LoggedInUser(object):
 			cls._USERNAME = 'unittest-user'
 			assert USERNAME == 'unittest-user'
 
-		if USERNAME=='Birtles': # damnit
+		if USERNAME.lower()=='birtles' or cls._USERNAME.lower()=='birtles': # GOD damnit
 			cls._USERNAME = 'Kjetil.Birtles'
 
 		if not cls._USER:# or cls._USER.shortname!=cls._USERNAME:
@@ -211,7 +210,7 @@ class LoggedInUser(object):
 				cls._USERNAME = user.shortname
 				cls._USER = User
 			else:
-				raise TypeError('user must be string, dict or dadatabase record')
+				raise TypeError('user must be string, dict or database record')
 
 	@classmethod
 	def change_user(cls, user):

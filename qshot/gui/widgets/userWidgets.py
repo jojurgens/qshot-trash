@@ -31,7 +31,6 @@ class _Base(object):
 				print {'id': usr['id'], 'shortname': usr['shortname'], 'email': usr['email']}
 			elif '@' in usr:
 				usr = {'email': usr}
-				print 'Unknown user:', usr
 				users.append(usr)
 				self._unknownUsers.append(usr)
 				self
