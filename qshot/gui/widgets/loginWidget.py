@@ -72,18 +72,21 @@ class UserListMenu(QtGui.QMenu):
 
 	def __init__(self, parent, selectUser=None):
 		super(UserListMenu, self).__init__(parent)
+		self.setObjectName('UserListMenu')
 		entries = get_active_users_by_location()
+		self.user = None
 
-		try:
-			top_menu = entries.pop(qshot._LOCATION)
-			self._make_menu(self, top_menu[1], selectUser)
-			self.addSeparator()
-		except Exception as err:
-			print 'UserMenu top items error', repr(err)
+		#try:
+		top_menu = entries.pop(qshot._LOCATION)
+		self._make_menu(self, top_menu[1], selectUser)
+		self.addSeparator()
+		#except Exception as err:
+		#	print 'UserMenu top items error', repr(err)
 
 		for x in ('oslo', 'grini', 'animando', 'external', 'inactive'): # dbconfig
 			if x in entries:
 				submenu = QtGui.QMenu(self)
+				submenu.setObjectName('UserListMenu/%s' % x)
 				submenu.setTitle(entries[x][0])
 				self.addAction(submenu.menuAction())
 				self._make_menu(submenu, entries[x][1], selectUser)
@@ -98,7 +101,7 @@ class UserListMenu(QtGui.QMenu):
 		users2 = [x for x in users if not x['assign_tasks']]
 		users = users1 + [None] + users2
 
-		foundUser = False
+		#foundUser = False
 		for usr in users:
 			if usr is None:
 				menu.addSeparator()
@@ -107,17 +110,27 @@ class UserListMenu(QtGui.QMenu):
 			                    lambda x, u=usr: self.signal_userSelected.emit(u),
 			                    qicons.shotgun.HumanUser,
 			                    checkable=False)
-			if usr['shortname'] and usr['shortname'].lower()==selectUser:
+			if usr['login'] and selectUser and usr['login'].lower()==selectUser.lower():
 				ac.setChecked(True)
 				self.user = usr
 				self.signal_userSelected.emit(usr)
-				foundUser = True
+				#foundUser = True
+			elif usr['shortname'] and usr['shortname'].lower()==selectUser:
+				ac.setChecked(True)
+				self.user = usr
+				self.signal_userSelected.emit(usr)
+				#foundUser = True
 
-		# @340948 cheap for errors with shortname not matching login name
-		if not foundUser:
+		# @340948 cheap hack for errors with shortname not matching login name
+		if selectUser and not self.user:
 			for usr in users:
-				if usr is not None:
-					if usr['login'] and usr['login'].lower()==selectUser:
+				print menu.objectName(), selectUser, usr
+				if usr and usr['login']:
+					if selectUser.lower()=='birtles' and usr['id']==216:
+					    #and usr['login'] and 'birtles' in usr['login'].lower()):
+						# Why so much truble with Birtles?
+						self.user = usr
+					elif usr['login'] and usr['login'].lower()==selectUser:
 						self.user = usr
 
 

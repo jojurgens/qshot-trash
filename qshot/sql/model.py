@@ -220,6 +220,11 @@ class User(_b.EntityBase, DeclarativeBase,
 	long_gone     = sq.Column(sq.Boolean, default=0)
 	_read_notes   = sq.Column(sq.String(6666))
 	settings      = sq.Column(sq.PickleType)
+	
+	def __repr__(self):
+		return u"<%s(login='%s', id=%s) at %s>"\
+		       % (self.__class__.__name__, self.login, self.id,
+		          str(hex(id(self)).upper().replace('X', 'x'))[0:-1])
 
 	@sq.orm.validates('firstname')
 	def _validate_firstname(self, key, value):

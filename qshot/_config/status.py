@@ -222,6 +222,7 @@ class Statuses(sdict):
 	def __init__(self, statuses=None, version=1):
 		self._statuses = statuses or self._default_statuses()
 		self._version = version
+		self._instance_inited = False # strange new bug
 
 	def _default_statuses(self):
 		return STATUS_CODES_NAMES
@@ -247,6 +248,7 @@ class Statuses(sdict):
 		self.__dict__.update(self._status_by_code)
 		self.__dict__.update(self._status_by_name)
 		self.__class__._inited = True
+		self._instance_inited = True
 
 	def get_statuses(self, statuses):
 		if not self._inited:
@@ -264,6 +266,11 @@ class Statuses(sdict):
 		if default is None:
 			default = self._none
 		return self.__dict__.get(key, default)
+
+	def __getattr__(self, key):
+		if not self._instance_inited:
+			self._init()
+		return super(Statuses, self).__getattr__(key)
 
 
 
