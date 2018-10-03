@@ -88,10 +88,10 @@ if 1:
 					else:
 						entries.append([k, entry['operator'], entry['value']])
 				else:
-					if entry['value'] == '- Any':
+					if entry['value'] == c.FILTER_ANY:
 						entries.append([k, 'is_not', '$NULL'])
-					elif entry['value'] == '- None':
-						entries.append([k, 'is', '$NULL'])
+					elif entry['value'] == c.FILTER_ANY:
+						entries.append([k, 'is', c.FILTER_NULL])
 					else:
 						entries.append([k, entry['operator'], entry['value']])
 

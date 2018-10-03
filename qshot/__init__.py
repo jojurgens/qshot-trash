@@ -510,6 +510,9 @@ class _Constants:
 
 	# IDE navigation helpers
 	CLOTH_PROPT_HACK = 'cloth_sim'
+	FILTER_ANY = '*any*' # not in use - broken
+	FILTER_NONE = '*none*' # not in use - broken
+	FILTER_NULL = '$NULL'
 
 C = constants = _Constants()
 

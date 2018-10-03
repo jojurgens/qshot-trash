@@ -60,6 +60,9 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 				{'code': 'sm_puppet',      'label': 'Char',        'operator': ['contains','not_contains'],     'values': self.dconfig.PUPPETS2},
 				{'code': 'sm_prop_anim',   'label': 'Prop',        'operator': ['contains','not_contains'],     'values': self.dconfig.PROPS2},
 				{'code': 'location',       'label': 'Set',         'operator': ['contains','not_contains'],     'values': self.dconfig.SETS2}]
+		for entry in filterRowConfigs:
+			# Searching for records with or without given values is too hard on Asset search
+			entry['anyNoneClauses'] = False
 		self._applyRowDefaults(filterRowConfigs)
 		return filterRowConfigs
 
