@@ -281,12 +281,21 @@ QMenu::indicator {
 				                  'timeout': 6000,
 				                  'closable': True})
 		if user:
-			qshot.LoggedInUser.set_user(user)
-			self.appx.gui.set_widget_stylesheet('loginButton', self.login_button)
-			self.login_button.setText(qshot.LoggedInUser.name.capitalize())
+			user = qshot.LoggedInUser.set_user(user)
+			username = user['shortname'].capitalize()
 
-			username = qshot.LoggedInUser.name.capitalize()
+			self.appx.gui.set_widget_stylesheet('loginButton', self.login_button)
 			self.login_button.setText(username)
+			try:
+				self.login_button.setToolTip(('<table>'
+				                              u'<tr><td><b>Name:</b>         </td><td>{name}</td></tr>'
+					                          u'<tr><td><b>Login:</b>        </td><td>{login}</td></tr>'
+					                          u'<tr><td><b>Mail:</b>         </td><td>{email}</td></tr>'
+					                          u'<tr><td><b>Gui Name:</b> </td><td>{shortname}</td></tr>'
+					                          u'<tr><td><b>Id:</b>           </td><td>{id}</td></tr>'
+				                              '</table>').format(**user.__dict__))
+			except Exception as err:
+				self.login_button.setToolTip(repr(err))
 
 			font = self.login_button.font()
 			fontMetrics = QtGui.QFontMetrics(font)

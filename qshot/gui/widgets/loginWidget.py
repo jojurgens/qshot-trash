@@ -38,6 +38,7 @@ class LoginButton(SelectUserButton):
 			                                  background-color: transparent;}
 			                      QPushButton:hover{color:orange;}''')
 			self.setText(qshot.LoggedInUser.name.capitalize())
+			self
 
 			# Ask daddy to change page that depends on which user is selected
 			# TODO: Use signal
@@ -127,7 +128,6 @@ class UserListMenu(QtGui.QMenu):
 				print menu.objectName(), selectUser, usr
 				if usr and usr['login']:
 					if selectUser.lower()=='birtles' and usr['id']==216:
-					    #and usr['login'] and 'birtles' in usr['login'].lower()):
 						# Why so much truble with Birtles?
 						self.user = usr
 					elif usr['login'] and usr['login'].lower()==selectUser:

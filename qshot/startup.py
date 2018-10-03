@@ -127,6 +127,7 @@ def _maya_startup(maya_mel):
 # ------------------------------------------------------------------------------
 
 class LoggedInUser(object):
+	FAEN_I_HELVETE = True
 	if HOSTNAME=='adnoctum':
 		_USERNAME = 'eva'
 	else:
@@ -156,25 +157,37 @@ class LoggedInUser(object):
 	_get_user_shortname=classmethod(_get_user_shortname)
 
 	def _get_user(cls):
-		if [os.getenv('QSHOT_SQLITE'), os.getenv('RUNNING_UNITTEST')]==['True', 'True']:
-			cls._USERNAME = 'unittest-user'
-			assert USERNAME == 'unittest-user'
+		if cls.FAEN_I_HELVETE:
+			if not cls._USER:
+				from qshot.sql.model import User
+				# Do not precommit this query - User may be fetched by an SqlAlchemy
+				# event in the middle of another commit!
+				users = User.find(User.login==cls._USERNAME, precommit=False)
+				if len(users)==1:
+					cls._USER = users[0]
+				else:
+					cls._USER = User.find_one(User.shortname=='Unknown User',
+						                      precommit=False)
+		else:
+			if [os.getenv('QSHOT_SQLITE'), os.getenv('RUNNING_UNITTEST')]==['True', 'True']:
+				cls._USERNAME = 'unittest-user'
+				assert USERNAME == 'unittest-user'
 
-		if USERNAME.lower()=='birtles' or cls._USERNAME.lower()=='birtles': # GOD damnit
-			cls._USERNAME = 'Kjetil.Birtles'
+			if USERNAME.lower()=='birtles' or cls._USERNAME.lower()=='birtles': # GOD damnit
+				cls._USERNAME = 'Kjetil.Birtles'
 
-		if not cls._USER:# or cls._USER.shortname!=cls._USERNAME:
-			#if [os.getenv('QSHOT_SQLITE'), os.getenv('RUNNING_UNITTEST')==['True', 'True']:
-			#    cls._USER = cls._make_unittest_default_user()
-			from qshot.sql.model import User
-			# Do not precommit this query - User may be fetched by an SqlAlchemy
-			# event in the middle of another commit!
-			users = User.find(User.login==cls._USERNAME, precommit=False)
-			if len(users)==1:
-				cls._USER = users[0]
-			else:
-				cls._USER = User.find_one(User.shortname=='Unknown User',
-			                              precommit=False)
+			if not cls._USER:# or cls._USER.shortname!=cls._USERNAME:
+				#if [os.getenv('QSHOT_SQLITE'), os.getenv('RUNNING_UNITTEST')==['True', 'True']:
+				#    cls._USER = cls._make_unittest_default_user()
+				from qshot.sql.model import User
+				# Do not precommit this query - User may be fetched by an SqlAlchemy
+				# event in the middle of another commit!
+				users = User.find(User.login==cls._USERNAME, precommit=False)
+				if len(users)==1:
+					cls._USER = users[0]
+				else:
+					cls._USER = User.find_one(User.shortname=='Unknown User',
+						                      precommit=False)
 		return cls._USER
 	_get_user=classmethod(_get_user)
 
@@ -195,34 +208,44 @@ class LoggedInUser(object):
 
 	@classmethod
 	def set_user(cls, user):
-		if user is None:
-			cls._USERNAME = None
+		if cls.FAEN_I_HELVETE:
 			cls._USER = None
-		elif isinstance(user, basestring):
-			cls._USERNAME = user
-			cls._USER = None
-		elif isinstance(user, dict) and user.get('shortname'):
-			cls._USERNAME = user['shortname']
-			cls._USER = None
-		else:
-			from qshot.sql.model import User
-			if isinstance(user, User):
-				cls._USERNAME = user.shortname
-				cls._USER = User
+			if isinstance(user, basestring):
+				cls._USERNAME = user
 			else:
-				raise TypeError('user must be string, dict or database record')
+				cls._USERNAME = user['login']
+			return cls._get_user()
+		else:
+			if user is None:
+				cls._USERNAME = None
+				cls._USER = None
+			elif isinstance(user, basestring):
+				cls._USERNAME = user
+				cls._USER = None
+			elif isinstance(user, dict) and user.get('shortname'):
+				cls._USERNAME = user['shortname']
+				cls._USER = None
+			else:
+				from qshot.sql.model import User
+				if isinstance(user, User):
+					cls._USERNAME = user.shortname
+					cls._USER = User
+				else:
+					raise TypeError('user must be string, dict or database record')
 
-	@classmethod
-	def change_user(cls, user):
-		from qshot.api import resolve_one
-		user = resolve_one('User', user, precommit=False)
-		cls.name = user.shortname
-		cls.user = user
-		cls.id = user.id
-		cls.signature =cls._get_signature()
+##	@classmethod
+##	def change_user(cls, user):
+##		from qshot.api import resolve_one
+##		user = resolve_one('User', user, precommit=False)
+##		cls.name = user.shortname
+##		cls.user = user
+##		cls.id = user.id
+##		cls.signature =cls._get_signature()
 
 	@classmethod
 	def clear(cls):
+		# Used by replace_sessions, since user instance on this wil belong to an expired session.
+		# Though seriously, why would we need this to be am SqlAlchemy instance?
 		cls._USER = None
 
 
