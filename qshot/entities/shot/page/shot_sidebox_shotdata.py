@@ -146,15 +146,16 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 		values = super(Box_ShotData, self).getGuiValues()
 
 		# get additional values for textSearch, textSearchColumns, tagstr
-		values['textSearch'] = {
-		    'code': 'textSearch',
-		    'operator': 'contains',
-		    'value': self.textSearch.text()}
+		if hasattr(self, 'textSearch'):
+			values['textSearch'] = {
+				'code': 'textSearch',
+				'operator': 'contains',
+				'value': self.textSearch.text()}
 
-		values['textSearchColumns'] = {
-		    'code': 'textSearchColumns',
-		    'isFilter': False,
-		    'value': qth.getComboValue(self.textSearchColumns)}
+			values['textSearchColumns'] = {
+				'code': 'textSearchColumns',
+				'isFilter': False,
+				'value': qth.getComboValue(self.textSearchColumns)}
 
 		tags = self.f_tagstr.getValue()
 		# Custom hack for Solan3 tags - we have two tag categories there

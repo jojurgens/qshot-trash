@@ -113,11 +113,10 @@ class StatusContextMenu(ViewContextMenu):
 
 	def add_items_last(self):
 		self.addSeparator()
-		self.makeAction('Show History',
-				        self.SHOW_HISTORY_FUCK_YEAH)
+		self.makeAction('Show History', self.showHistoryWindow)
 		columnName = self.first.kolumnConfig.nicename
 		self.makeAction('Show History (%s)' % columnName,
-				        self.SHOW_HISTORY_FUCK_YEAH_column)
+				        self.showColumnHistoryWindow)
 
 	def add_items(self):
 		self._log.debug('')

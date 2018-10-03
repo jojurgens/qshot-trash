@@ -885,6 +885,7 @@ class PageLoader(object):
 		try:
 			page = self.w.config_global.get('initial_page')
 			if page=='Render':
+
 				# Crash on startup, June 1
 				page = 'Help'
 			self._log.debug(page)

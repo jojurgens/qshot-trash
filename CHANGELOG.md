@@ -1,144 +1,180 @@
-﻿Merge branch 'develop' into master_3.0
+﻿Qshot 3.0 beta 40
+==================================================
 
-  RVIO REFACTOR - pass env vars via Qube in order to set conversion flags
+**Custom Columns**
+  * Add custom columns to Shot columnConfig
+  * Added PropertySchemaCache
+  * Inject properties into EntityList
+  * Filter PropertySchema page by text in columns
+  * Filter PropertySchemas by project
+  * Insert extra projects in ProjectMenu (All hack for PropertySchema page)
+  * PropertySchema page
+  * Started api.properties
+  * Create CustomColumn dialog
+  * Shot page Asset properties (cloth_sim)
+  * Add custom columns from QGrid rightclick
 
-  Qgrid
-  instaLoadThumbnails - disable threaded loading in subtabs
-  Restored old slow FilmStrip loading
-  Cleanup gridConfig
+**Qgrid**
+  * Thumbnail fixes
+  	  - instaLoadThumbnails - disable threaded loading in subtabs
+  	  - Restored old slow FilmStrip loading
+  * Cleanup gridConfig
+  * Extracted Qgrid menu's grouping commands to separate function
+  * Passing gridConfig to Columns menu. Throwing signals around all over the place
+  * Merged methods and signals for showing/hiding columns into one
+  * Disable QGrid restoreDefaults
+  * Allow passing data to grid Controller when initing
+  * Bugfix `_selectedOnMousePress` (I hope)
+  * Save to custom columns
+  * QGrid double tall header
+  * injectDataIntoRows - adding extra data (or overrides) to Grid rows
+  * InstaClick checkboxes (tm)
+  * Act immediately when clicking checkboxes, rather than waiting for second click
+  * Removed failed attempt at parenting the editor to the view instead of the editor
+    widget, so that it can be bigger than the cell.
+  * Removed redundant get_nicename() methods
+  * Moved TagDelegate.createEditor() from scratch back to class
+  * Don't show editor on tag column (ShotList.assets) when editable is False
 
-  QLoad
-  Don't select first row when loading fileList - causes lots of crashing
+**QLoad/Maya**
+  * QLOAD CRASHING
+    - Don't select first row when loading fileList - causes lots of crashing
+    - Some crashing ppears to be caused by `projectfile.Page.pageLoadFiles`,
+	  and getting wrong datatype on TreeItems...
+  * Stupid SnapShot dialog Ok button keeps failing.
+    Disabled QtCore.QMetaObject.connectSlotsByName in ui file
+  * Compare to PROJECTNAME env var when resolving Maya path to project
+  * Refactored seq_from_path(); added resolve_projectname() - raises if Maya
+    scene is not in anim/light folder or projectdir does not match env var PROJECTNAME
+  * is_referenced_in_hostapp() accepts a vanilla filepath as argument
+  * Disabled saving Activity entries when referencing
+  * Running outside Maya (for debugging)
+  * Context/filepath passing stupidity
+  * Context.paths2 - using assetpath2
+  * Merge from Pyside/Maya branch - (90c6419d0a1c80c6728901eee24f0c89f4613b47)
+  * Pass sourceData to loadSnapshotList(), not just file path
+  * Always enable Update Thumbnail command - show sensible error when file not
+	registered in db
+  * Running outside Maya (for debugging)
+  * Thumbnail/Snapshot timing
 
-  Api
-  Clean api.create functions
-  api._gui_find()
-  api.find() - map_entity
-  Renamed find functions (shot. gallery, project)
-  New EnityCache class, inherited by AssetCache, SequenceCache, ShotCache
+**Api/Sql**
+  * Clean api.create functions
+  * api.find() - map_entity; api._gui_find()
+  * Renamed find functions (shot. gallery, project)
+  * New EnityCache class, inherited by AssetCache, SequenceCache, ShotCache
+  * Renamed api.create() functions
+  * Checking for NO_EVENTS was added August 2018, and is TOTALLY wrong! Bad Bad Bad!
+  * set_column_value() uses batch_update2()
+  * Deleted api/config2.py
+  * Cleanup return values from `_update_declarative`() + unit test
+  * `_set_record_value`() - function for setting value on SqlAlchemy record
+  * Hackfix validating value when creating event (set listener is called BEFORE validator)
+  * EntityCache - accept only ids as argument; add project even when project_id not passed
+  * Disable Shot.has_dialogue (need this as a custom column on kutoppen)
 
-* develop:
-  Added setup_test_environment()
-  Mega cleanup userlist based on AD data
-  QLoad bugfixing
-  QLOAD CRASHING - maybe projectfile.Page.pageLoadFiles - and getting wrong datatype on TreeItems...
-  Stupid SnapShot dialog Ok button keeps failing. Disabled QtCore.QMetaObject.connectSlotsByName in ui file
-  Compare to PROJECTNAME env var when resolving Maya path to project
-  Refactored seq_from_path(); added resolve_projectname() - raises if Maya scene is not in anim/light folder or projectdir does not match env var PROJECTNAME
-  is_referenced_in_hostapp() accepts a vanilla filepath as argument
-  Disabled saving Activity entries when referencing
-  Running outside Maya (for debugging)
-  Context/filepath passing stupidity
-  Context.paths2 - using assetpath2
-  Merge from Pyside/Maya branch - (PySide2-beta12 - 90c6419d0a1c80c6728901eee24f0c89f4613b47)
-  .
-  Renamed api.create() functions
-  Checking for NO_EVENTS was added August 2018, and is TOTALLY wrong! Bad Bad Bad!
-  .
-  Fixed Shot/Render tab (delegate colors)
-  .
-  Bugfix `_selectedOnMousePress` (I hope)
-  Extracted Qgrid menu's grouping commands to separate function
-  .
-  Passing gridConfig to Columns menu. Throwing signals around all over the place
-  Add custom columns from QGrid rightclick
-  Disable QGrid restoreDefaults
-  Merged methods and signals gor showing/hiding columns into one
-  Create CustomColumn dialog
-  Renamed propertyschema > columnschema
-  Renamed to CustomColumn, ColumnSchema
-  .
-  Constants
-  Allow passing data to grid Controller when initing
-  Save to custom columns
-  .
-  Separate action for creating entities
-  Use getattr for __getitem__
-  Custom columns
-  Inject custom columns (shot only)
-  Works in Maya
-  Switch qshot.CUSTOM_COLUMNS
-  Manual merge from PySide2 branch, beta11
-  Pass sourceData to loadSnapshotList(), not just file path
-  Always enable Update Thumbnail command - show sensible error when file not registered in db
-  Thumbnail/Snapshot timing
-  Disable printing
-  Mega improved custom columns - get_shema(), create()
-  ColumnSchemaCache()
-  .
-  set_column_value() uses batch_update2()
-  `_set_record_value`() - function for setting value on SqlAlchemy record
-  Takin' out the trash
-  Deleted api/config2.py
-  Cleanup return values from `_update_declarative`() + unit test
-  Constants
-  renaming api.db
-  constants
-  rn db
+**Unit Testing/Debug**
+  * Added setup_test_environment()
+  * Fixed setting LoggedInUser while running unittests
+  * RollBar cleanup
+    - Deprecating (?) report_errors decorator
+    - report_exception() and report_message() can use ErrorLogger or rollbar directly
+    - Context swallows exceptions
 
-  RollBar cleanup
-    Deprecating (?) report_errors decorator
-    report_exception() and report_message() can use ErrorLogger or rollbar directly
-    Context swallows exceptions
-  .
-  CUSTOM COLUMNS
-  Mega big and nice new feature
+**Gui**
+  * Fixed Shot/Render tab (delegate colors)
+  * Trying out callbacks and stuff on App when setting column values
+  * Setting App on TagEditor and its completers (ugly)
+  * Save/Restore prefs bugfixes
+  * Separate action for creating entities
 
-  Add custom coluns to Shot columnConfig
-  Added PropertySchemaCache
-  Inject properties into EntityList
-  Filter PropertySchema page by text in columns
-  Filter PropertySchemas by project
-  Insert extra projects in ProjectMenu (All hack for PropertySchema page)
-  PropertySchema page
-  Started api.properties
+**Shit and Shat**
+  * Rvio - pass env vars via Qube in order to set conversion flags
+  * MovieDrop refactor mess
+  * Added export_entities
+  * Renamed apps.print_list > export_data; Renamed qshot_dump.py > export_tasks.py
+  * Restored asset properties panel on Shot page
+  * Create Asset/Task cleaning
+  * Clunky csv importer (Sabel vfx assets)
+  * Shot asset properties panel
+  * Swallow/report pickle errors on activities
+  * When seq tasks have statuses fin apr omt wtg rdy, set seq status to paused
+  * Avoid recursion errors on sdict.__repr__()
+  * RVIO REFACTOR - pass env vars via Qube in order to set conversion flags
 
+2.7.3
+=============
+ October 2018
 
+**ShotList versions**
+  * Mega upgrade to `add_master_version_to_shot()`
+  * Select versions more intelligently
+  * Exclude a few steps we don't want to show by default when showing by date
+  * (vfx, assetsim, etc)
+  * Massive cleanup & Upgrade
+  * Toggle showing other steps
+  * Paint transparent thumbnail/text on versions with other steps (HACK!!)
+  * Paint gray text on versions with other steps
+  * Search for versions - Added support for AssetSim step
 
+**ImSeq**
+  * MovieDrop cleanup
+  * Deleted qpath/imseq2.py - __init__ takes more arguments, but looks like it
+    is all unfinished, and it's older than the new imseq_fastwalk.py anyway
 
+**Stuff**
+  * Funky new dbconfig system
+  * Removed toggle between imseq and imseq_fast - only use imseq_fast
+  * Moved scan_versions_command() from versions/scan_folders_command4.py to apps/footage/scan_footage.py
+  * Downported RAISE_HELL(), deleted fuckface(), cleanup swallow() and add stacktrace
+  * Config cleaning
+  * Fixed Nuke for Solan3/Nuke 10
+  * Fixed setting focus on correct AssetBox after saving (Sylvia)
+  * Added *Time of Day* to Sabeltann
 
-**3.0-beta39**
+3.0-beta39
+==================================================
 
-* ShotForm asset boxes
+* **ShotForm asset boxes**
   - Improved adding assets to shots
   - Drag'n drop
   - Separate boxes for Fx, Vehicles, SetDress
-* Gui
+* **Gui**
   - Bugfix attachment icons
   - Separate action for creating entities - disabled most in gui
   - Simplified Candidate page right tabs config
   - Enable RollBar when launching Qshot pyw
   - Always show wtg icon in Task Summary
   - Start implementing gui callbacks for thumbnail commands
-* Api/database
+* **Api/database**
   - Set Duration/RemainingWork to 0 on tasks with negative remaining values in Qshot
   - Optionally only use entity hashes for extract/serialize
   - Separate script to create db
   - Improve casting fetched relatives to EntityList
   - Maintenance scripts work on Sabeltann
-* Page loading
+* **Page loading**
   - show_all_when_no_filters
   - Do return text search if that is the only filter
   - Hacky getting selected entities
   - Avoid errors on empty conditions - just ignore them (user page query w Long Gone off)
   - Set extra data on versions with reader, not grid loader (project, path_roxy, etc)
   - Better thumbnail getting
-* Scheduling
+* **Scheduling**
   - Syncing MsProject/Qshot kind'a works (Sabeltann)
   - Disabled verifying values after setting them in MsProject. Way too slow
   - Sync Tripletex Sabeltann seqs/shots
   - Task dependencies; set predecessors in MsProject
   - Started implementing App.prefrences for MsSync. Will have to wait
-* LoggedInUser
+* **LoggedInUser**
   - Clear record from LoggedInUser when replacing session
   - Only use User.name_os for determining Login user + Birtles fix
-* AssetPath
+* **AssetPath**
   - Refactoring Asset.path_roor/ref - don't set anything as long as value is default
   - Added assetpath relative_path(), expand()
-* QGrid
+* **QGrid**
   - Fix, cleanup sort groups. Use groupSortValue as set by dataSetter method
   - Re-enabled TreeView._mousePressEvent()
-* QGrid DragDrop mega refactor:
+* **QGrid DragDrop mega refactor:**
   - Clean `_setMimeData()`
   - Stack thumbnails in preview image when dragging multiple rows
   - Removed a lot of filthy hacks to drag'n drop assets into Maya.
@@ -147,34 +183,74 @@
   - `_DragDropMixin` cleanup
   - Removed `_dragEnterEvent`, `_dragMoveEvent` -
     added simpler `_dragEvent` & `_dragAcceptable`
-* Misc:
+* **Misc:**
   - Send error report when using `App.show_error()`, `show_traceback()`
   - Mail bugfix - note data doesnt always contain project, so use projectname
   - Rvio submit bugfixes (goddamn Avid codec)
 
 
+**2.7.2**
+========================
+August 28, 2018
+
+**New features**
+  - Right click to copy RvLink
+  - Bugfixed Task History and Editorial History windows
+  - Mega improved eporting Assets/Seq/Shot to Excel and Csv
+  - Show sticky seqnotes on shots
+  - Show task statistics in Activity/Info panel
+  - Only use User.name_os for determining Login user
+
+**Gui**
+  - Qtray Maya/Houdini update
+  - Upgrade QtAwesome
+  - Priority delegate colors
+  - Hacky selectedEntities() method that works with both grid and toolbar buttons
+  - Copy text button in AngryUnicorn error dialog
+  - Fixed setting status on Gallery items from the viewer window
+  - Shot folder menus
+  - Cleanup Animatic menuItems in Editorial Folder menu
+  - Only show notes & activity in Info panel when just ONE entity selected
+
+**ShotForm**
+  - load/save assets works
+  - Show CreateAsset dialog when adding new assets in ShotForm - works relatively  well
+  - AssetBox fixes
+  - Moved titsEdtor.py > shotform_assetboxes.py
+  - Copy/paste buttons on all asset boxes in ShotForm
+
+**Note Attachments**
+  - Show annotated thumbnail in Attachment box
+  - Open GalleryFile/Version in viewer/Rv from Note attachment widget
+  - Cleanup LinkedVersionButton signals - pass scribble/revert/remove
+    attachment to App.attachments
+  - Cleanup painting tool icons
+  - EventLog entries failing when values being changed are >2048 chars (Note.attachments)
+
+**Stuff**
+  - Seq/Shot/Asset priority
+  - Backported normpath(), relative_path(), ap2_default_files2() from 3.0
+  - Disable default Qshot logging - enable in Qtray
+
 **3.0-beta38**
+==================================================
 
-
-  * MsProjectSync
+  * **MsProjectSync**
     - Updating MsProjectSync for Sabeltann
     - Double rows for column names and values
     - Edit in Photoshop, save back to Qshot.
     - Moved Note widgets code to subpackage
-
-  * Schedule
+  * **Schedule**
     - Sync Tripletex seq/shot data on Sabeltann
     - Added Sabeltann seqs to TaskStatus window
     - Disabled Sylvia's hack
-
-  * Api
+  * **Api**
     - Starting Shot properties/ShotData
     - Started new m2m join query system
     - Separate function for relational conditions
     - Use sqh.setup_one_to_many(), not writing explicit relations
     - Set extra data on versions with reader, not grid loader (project, path_roxy, etc)
-
-  * Misc
+  * **Misc**
     - App save project setting; restore previous project in QLoad
     - Separate execute_raw method with no magic
     - Manual merge from PySide branch
@@ -183,6 +259,9 @@
     - Show commandline preview in batch movie submit gui
     - Cleaning/bugfixing Note page query
     - Fix QtGrid sort groups
+
+**Maya/PySide branch**
+==================================================
 
 **3.0-PySide2-beta12** - 2018-09-12
 
@@ -213,6 +292,9 @@
 * More logging
 * Works with Qscripts 2.2.1
 * Fixed stupid bug that stopped QLoad snapshot list from loading
+
+3.0-beta37
+==================================================
 
 **3.0-beta37b (July 3)**
   * Placeholder Nuke module for standalone debugging
@@ -268,6 +350,21 @@
     - Note summary unicode errors (æøå in author name)
     - PlaybackSettingsMenu was missing setValue() method
 
+**2.7.1**
+========================
+2018-06-27
+* Fixed toggling GalleryViewer fullscreen
+* Sylvia's hack
+* Cleanup TaskSummaryDelegate
+* Make new Maya startup system default in Qlaunch
+* Subfolders in new Maya menu
+* Sync TaskStatus selection with Asset page
+* Assign other asset types on Sabeltann (vehicle, vfx)
+* Fixed bug that would make Qshot load ALL tasks when hitting Reload button
+  in a Task tab on Asset and Shot pages
+
+3.0-beta36
+==================================================
 **3.0-beta36g (June 14)**
 * Tripletex fixes - importing Sabeltann design
 
@@ -315,7 +412,46 @@
 * Added option to export movies at 25 fps (add tag with text fps:25 to shot)
 
 
+**2.7**
+========================
+
+Qshot 2.7 is a mega major update, with a redesigned Note panel, VLC support, Gallery
+improvements and a lot of stuff all over the place.
+
+* Simplified and improved design of the Note panel
+* Write notes on versions and gallery items
+* Funky VLC playback for each shot
+* Play Quicktime movies in Gallery
+* Open the Gallery Viewer in a separate window
+* BigTime improvements to the screengrab system
+* Paste images to notes, gallery and thumbnails on assets.
+* Show Gallery images as floating panels that can be moved anywhere
+* Added a crop tool for thumbnails
+*
+**2.7g** - 2018-06-05
+* Fixed Refresh Thumbnail command on Gallery files
+* Don't include shots with status Omit when calculating total length and shot count
+* Deprecated Page.get_info() - functionality has been moved to info.StatusBarInfo
+* Cleanup project menu
+
+**2.7f** - 2018-06-05
+* Repaired Playback Settings menu
+* Disabled 'Merge with currently playing' in Playback settings menu
+* Removed Qshot 2.7 beta. It's the official version now
+* Hide sizeGrip and scrollbar in QLaunch popup
+
+**2.7d** - 2018-05-29
+* Update Nuke open commands, fix for Solan
+
+**2.7b** - 2018-05-22
+
+* Don't show Notes/Activity on Project page
+* Fixed years in Project page (filterbox & combo)
+* Fix/cleanup setting task status from Gallery
+
+
 **3.0-beta36** (2018-05-25)
+========================
 
 * A lot of bugfixes on adding gallery items
 * BugFix dragdrop to Gallery
@@ -337,6 +473,7 @@
 
 
 3.0-PySide2-beta9
+========================
 
 * Fix playblasting to correct project folder
 * QLoad 2.2.2:
@@ -387,143 +524,7 @@ A lot of cleaning and task sidebar improvements
 3.0-beta26
 * Published to all. Nuke template
 
-2.7
-=============
 
-2.7.3
-=============
- October 2018
-
-* ShotList versions
-  - Mega upgrade to `add_master_version_to_shot()`
-  - Select versions more intelligently
-  - Exclude a few steps we don't want to show by default when showing by date
-    (vfx, assetsim, etc)
-  - Massive cleanup & Upgrade
-  - Toggle showing other steps
-  - Paint transparent thumbnail/text on versions with other steps (HACK!!)
-  - Paint gray text on versions with other steps
-
-* Search for versions
-  - Added support for AssetSim step
-
-* Funky new dbconfig system
-* Removed toggle between imseq and imseq_fast - only use imseq_fast
-* Moved scan_versions_command() from versions/scan_folders_command4.py to apps/footage/scan_footage.py
-
-* Downported RAISE_HELL(), deleted fuckface(), cleanup swallow() and add stacktrace
-
-* ImSeq
-  - MovieDrop cleanup
-  - Deleted qpath/imseq2.py - __init__ takes more arguments, but looks like it
-    is all unfinished, and it's older than the new imseq_fastwalk.py anyway
-
-* Config cleaning
-* Fixed Nuke for Solan3/Nuke 10
-* Fixed setting focus on correct AssetBox after saving (Sylvia)
-
-
-
----------------------------------------------------------
-
-
-
-
-**2.7.2**
-========================
-August 28, 2018
-
-**New features**
-  - Right click to copy RvLink
-  - Bugfixed Task History and Editorial History windows
-  - Mega improved eporting Assets/Seq/Shot to Excel and Csv
-  - Show sticky seqnotes on shots
-  - Show task statistics in Activity/Info panel
-  - Only use User.name_os for determining Login user
-
-**Gui**
-  - Qtray Maya/Houdini update
-  - Upgrade QtAwesome
-  - Priority delegate colors
-  - Hacky selectedEntities() method that works with both grid and toolbar buttons
-  - Copy text button in AngryUnicorn error dialog
-  - Fixed setting status on Gallery items from the viewer window
-  - Shot folder menus
-  - Cleanup Animatic menuItems in Editorial Folder menu
-  - Only show notes & activity in Info panel when just ONE entity selected
-
-**ShotForm**
-  - load/save assets works
-  - Show CreateAsset dialog when adding new assets in ShotForm - works relatively  well
-  - AssetBox fixes
-  - Moved titsEdtor.py > shotform_assetboxes.py
-  - Copy/paste buttons on all asset boxes in ShotForm
-
-**Note Attachments**
-  - Show annotated thumbnail in Attachment box
-  - Open GalleryFile/Version in viewer/Rv from Note attachment widget
-  - Cleanup LinkedVersionButton signals - pass scribble/revert/remove
-    attachment to App.attachments
-  - Cleanup painting tool icons
-  - EventLog entries failing when values being changed are >2048 chars (Note.attachments)
-
-**Stuff**
-  - Seq/Shot/Asset priority
-  - Backported normpath(), relative_path(), ap2_default_files2() from 3.0
-  - Disable default Qshot logging - enable in Qtray
-
---------------------------------------------------------
-
-**2.7.1**
-========================
-2018-06-27
-* Fixed toggling GalleryViewer fullscreen
-* Sylvia's hack
-* Cleanup TaskSummaryDelegate
-* Make new Maya startup system default in Qlaunch
-* Subfolders in new Maya menu
-* Sync TaskStatus selection with Asset page
-* Assign other asset types on Sabeltann (vehicle, vfx)
-* Fixed bug that would make Qshot load ALL tasks when hitting Reload button
-  in a Task tab on Asset and Shot pages
-
---------------------------------------------------------
-**2.7**
-========================
-
-Qshot 2.7 is a mega major update, with a redesigned Note panel, VLC support, Gallery
-improvements and a lot of stuff all over the place.
-
-* Simplified and improved design of the Note panel
-* Write notes on versions and gallery items
-* Funky VLC playback for each shot
-* Play Quicktime movies in Gallery
-* Open the Gallery Viewer in a separate window
-* BigTime improvements to the screengrab system
-* Paste images to notes, gallery and thumbnails on assets.
-* Show Gallery images as floating panels that can be moved anywhere
-* Added a crop tool for thumbnails
-*
-**2.7g** - 2018-06-05
-* Fixed Refresh Thumbnail command on Gallery files
-* Don't include shots with status Omit when calculating total length and shot count
-* Deprecated Page.get_info() - functionality has been moved to info.StatusBarInfo
-* Cleanup project menu
-
-**2.7f** - 2018-06-05
-* Repaired Playback Settings menu
-* Disabled 'Merge with currently playing' in Playback settings menu
-* Removed Qshot 2.7 beta. It's the official version now
-* Hide sizeGrip and scrollbar in QLaunch popup
-
-**2.7d** - 2018-05-29
-* Update Nuke open commands, fix for Solan
-
-**2.7b** - 2018-05-22
-
-* Don't show Notes/Activity on Project page
-* Fixed years in Project page (filterbox & combo)
-* Fix/cleanup setting task status from Gallery
 
 **2018-05-22** - 2.7 official release
 

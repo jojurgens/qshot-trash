@@ -261,7 +261,7 @@ class ViewContextMenu(QtGui.QMenu):
 
 		columnName = self.first.kolumnConfig.nicename
 		self.makeAction('Show History (%s)' % columnName,
-		                self.SHOW_HISTORY_FUCK_YEAH_column,
+		                self.showColumnHistoryWindow,
 		                actionName='show_column_history')
 
 		if CONFIG.debug['show_menu_labels']:
@@ -358,7 +358,7 @@ class ViewContextMenu(QtGui.QMenu):
 		    self.first.sourcedata['entity_type'],
 		    self.first.sourcedata['id'])
 
-	def SHOW_HISTORY_FUCK_YEAH_column(self):
+	def showColumnHistoryWindow(self):
 		self.__debug('')
 		import qshot.gui.misc as misc
 		misc.showHistoryWindow(
