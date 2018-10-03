@@ -237,6 +237,19 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 
 	def completionSelected(self, index):
 		"""Handles executing the proper function based on item selection"""
+		# Omnibar.somethingSelected() is specific to the OmniBar widget and
+		# usually emits the complete data.
+		#
+		# Aditionally, we emit textEditDone, which belongs to ClearableLineEdit.
+		# That is to get the same behavour when OmniBar sets the lineEdit's value
+		# as when the user does so. We should clean this up
+		#
+		# At the point this method is called, the lineEdit has not been updated
+		# yet, so that any classes that grabs the value from the lineEdit will
+		# actually get the *old* none-completed text. So we'll just set the text
+		# on the lineEdit here right away
+
+
 		if isinstance(index, basestring):
 			# bug 37839 - _completer.activated passes string, not data
 			qshot.RAISE_HELL('_DATA_HACK')
@@ -244,9 +257,16 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 			entry = dict((x['name'], x) for x in data).get(index)
 			if not entry:
 				entry = dict((x['code'], x) for x in data).get(index)
+
+				qth.setValue2(self, entry)
+			# Emit text
 			self.somethingSelected.emit(entry)
+			self.textEditDone.emit(entry)
 		else:
-			self.somethingSelected.emit(index.data(constants.DATA_ROLE))
+			entry = index.data(constants.DATA_ROLE)
+			qth.setValue2(self, entry['code']) # Set lineEdit text
+			self.somethingSelected.emit(entry) # Emit data
+			self.textEditDone.emit(entry['code']) # Emit text
 		if self._autoClose:
 			self.close()
 
