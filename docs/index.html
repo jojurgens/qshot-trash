@@ -103,7 +103,7 @@ FISK FJERT KUK
 </div-->
 <br><br>
 
-<strong><font size="+4"><img src="images/logo.png" width="148" height="51"></font><font size="+1"> 2.7.2</font></strong>
+<strong><font size="+4"><img src="images/logo.png" width="148" height="51"></font><font size="+1"> 2.7.3</font></strong>
 <hr style="
     border: 0;
     height: 0;
@@ -122,6 +122,32 @@ FISK FJERT KUK
 <br>
 <br>
 <!-- end top links-->
+
+<h1>Qshot 2.7.3</h1>
+<h3>Playback changes</h3>
+<p>Changed the way Qshot selects version to display in the Shot page - both for thumbnails and Rv playback. </p>
+<p><img src="images/2.7/playback_step.jpg" width="620" height="205" alt=""/></p>
+<p>When you set step to <em>Date</em>, single frame test renders and some pipeline steps (Vfx, AssetSim) are ignored. So when only render test frames exist on a sequence, Qshot chooses to show the previous step instead. To force Qshot to show the test renders, set step to Render</p>
+<p>When setting the Shot page to show a specific step, up until now, Qshot would only show versions/tumbnails on shots where a version with the chosen step existed. This could often result in getting a lot of  shots with no thumbnail and version.</p>
+<p><img src="images/2.7/playback_single_step.jpg" width="620" height="214" alt=""/></p>
+<p>This has been changed so that  Qshot will fall back to showing the latest version by date - regardless what step. In the picture above, the old way of doing things is on the left, the new style is on the right.</p>
+<p>To make Qshot go back to the old way of only showing the selecteded step, turn on <em>Only show selected step</em> in the Playback menu<!--
+
+<table width="680">
+  <tr>
+    <td valign="top"><img src="images/2.6/versions_date.png" alt="" width="256" height="164" style="padding-right:15px;" ><br></td>
+    <td valign="top"><strong>Filter Versions by Date</strong><br>
+    Funky panel in Version page</td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="images/menu_selection.png" width="272" height="171"><br></td>
+    <td valign="top"><strong>Show/hide selected</strong><br>
+    Right click to only show selected rows, or to hide them, This does not work an all pages yet.<br>
+    <br>
+    You can also use hotkeys for these commands: Press <em>Control-Backspace</em> to hide the currently selected rows, and <em>Alt-Backspace</em> to hide any unselected rows. Press <em>Escape</em>, or use the checkbox that shows up in the upper left corner of the Qshot window to remove selection filters. </td>
+  </tr>
+</table>
+--></p>
 <h1>Qshot 2.7.2</h1>
 <table width="680">
   <tr>
