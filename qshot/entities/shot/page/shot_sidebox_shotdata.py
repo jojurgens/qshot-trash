@@ -28,14 +28,17 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 		self._log.nag('')
 		super(Box_ShotData, self).buildBox()
 		# Text search combo
-		self._buildTextSearchWidget()
-		self.mainLayout.addWidget(Separator(self))
+		if self.config_page['project']['code']!='sabeltann':
+			self._buildTextSearchWidget()
+			self.mainLayout.addWidget(Separator(self))
 
 		# Tags
 		import qshot.api.cache as api_cache
 		project_id = self.parent().config_page.project['id']
 		self._buildTagsRow(api_cache, project_id)
-		self.mainLayout.addWidget(Separator(self))
+		if self.config_page['project']['code']=='sabeltann':
+			self.mainLayout.insertWidget(0, self.TAGS_2016)
+			self.mainLayout.insertWidget(1, Separator(self))
 
 	def _getFilterRowConfigs(self):
 		"""Config for what combos to show in box"""
@@ -46,6 +49,14 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 			filterRowConfigs =  [
 				{'code':'sm_puppet', 'label':'Chars', 'operator': ['contains','not_contains'],
 			     'values': self.dconfig.PUPPETS2 }]
+		elif prj['code']=='sabeltann':
+			filterRowConfigs = [
+				{'code': 'sm_puppet',       'label': 'Char',        'operator': ['contains','not_contains'],     'values': self.dconfig.PUPPETS2},
+				{'code': 'sm_prop_anim',    'label': 'Prop',        'operator': ['contains','not_contains'],     'values': self.dconfig.PROPS2},
+				{'code': 'location',        'label': 'Set',         'operator': ['contains','not_contains'],     'values': self.dconfig.SETS2},
+				{'code': 'assets:setdress', 'label': 'SetDress',    'operator': ['contains','not_contains'],     'values': self.dconfig.SETDRESS},
+				{'code': 'assets:vehicles', 'label': 'Vehicles',    'operator': ['contains','not_contains'],     'values': self.dconfig.VEHICLES},
+				{'code': 'assets:vfx',      'label': 'Vfx',         'operator': ['contains','not_contains'],     'values': self.dconfig.VFX}]
 		elif prj['technique'] == 'Stop Motion':
 			filterRowConfigs =  [
 				{'code':'location'       , 'label':'Set'          , 'operator': ['contains','not_contains'],     'values': self.dconfig.SETS2 },
@@ -162,10 +173,12 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 		return Box_SmShotData__getCondition(self, caller)
 
 	def clearSelection(self, blockSignals=False):
-		textSearch = qth.getValue(self.textSearchColumns)
+		if hasattr(self, 'textSearchColumns'):
+			textSearch = qth.getValue(self.textSearchColumns)
 		super(Box_ShotData, self).clearSelection(blockSignals)
-		# Restore value in TextSearch combo
-		qth.setComboValue(self.textSearchColumns, textSearch, True)
+		if hasattr(self, 'textSearchColumns'):
+			# Restore value in TextSearch combo
+			qth.setComboValue(self.textSearchColumns, textSearch, True)
 
 ##	def appPrefs_boxApplyState(self, settings=None, blockSignals=True, caller=''):  # ComboFilterBox
 ##		super(Box_ShotData, self).appPrefs_boxApplyState(settings, blockSignals=True)
@@ -276,7 +289,8 @@ def Box_SmShotData__getClearableComboFilters(self, caller=''):
 				  and isinstance(entry[2][0], checkBoxCombo2015.Bobby)):
 
 				# asset search hack $9383df
-				if entry[0] not in ('sm_prop_anim','sm_puppet','sm_puppet_not','location'):
+				if (entry[0] not in ('sm_prop_anim','sm_puppet','sm_puppet_not','location')
+				    and not entry[0].startswith('assets:')):
 					entry[2] = map(lambda x: x.value, entry[2])
 
 		assets_contains = []
@@ -294,7 +308,7 @@ def Box_SmShotData__getClearableComboFilters(self, caller=''):
 				##		assets_contains.append(entry[2])
 				##	else:
 				##		assets_not_contains.append(entry[2])
-				elif entry[0] in ('sm_puppet', 'sm_prop_anim', 'location'):
+				elif (entry[0] in ('sm_puppet', 'sm_prop_anim', 'location') or entry[0].startswith('assets:')):
 					# Fixed Hugo's request (no idea what it was, 2017-07-11)
 					if entry[1] in ('is', 'contains'):
 						assets_contains.extend(entry[2])

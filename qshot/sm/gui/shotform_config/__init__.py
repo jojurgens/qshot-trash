@@ -225,6 +225,12 @@ def get_sets(projectname, assets=None, newStyle=False):
 	else:
 		return [x['code'] for x in assets if x and x['type'] and x['type'].lower()=='set']
 
+def get_assets_2018(projectname, assettype, assets):
+	if projectname and not assets:
+		assets = get_assets(projectname)
+	return [x for x in assets if x and x['type'] and x['type'].lower()==assettype]
+
+
 def get_other(projectname, assets=None):
 	if projectname and not assets:
 		assets = get_assets(projectname)
