@@ -231,7 +231,7 @@ class TruckerTexas(object):
 		# Go through each line and parse them, unless they should be ignored
 		for i, row in enumerate(self._rows):
 			if i % 100 == 0:
-				print( 'Reading row %i of %i' % ((i+1), len(self._rows)))
+				print('Reading row %i of %i' % ((i+1), len(self._rows)))
 				sys.stdout.flush()
 
 			if self._ignore_row(row):
@@ -1361,8 +1361,8 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 	if not options['preview']:
 		if not BATCH_UPDATES:
 			LOG.notice( 'No changes to save on asset or sequence tasks')
-			print( '\n' + '-'*80)
-			print( 'No changes to save on asset or sequence tasks')
+			print('\n' + '-'*80)
+			print('No changes to save on asset or sequence tasks')
 			if options['raw_input'] and (not options['entity_type']
 				                         or options['entity_type']=='Sequence'):
 

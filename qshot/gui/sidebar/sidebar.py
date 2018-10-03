@@ -406,6 +406,7 @@ class SideBar(stateful.StatefulScrollArea):
 	                            lambda x: self._onSidebarTextSearch())
 
 	def _onSidebarTextSearch(self):
+		self._log.debug('')
 		filters = self.getSidebarFilters('_build_sidebar')
 		filters.pop('uid', None)
 		if filters == {'custom_search_filter': False, c.sidebar_textSearch: u''}:

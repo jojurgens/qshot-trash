@@ -686,11 +686,10 @@ class GridLoader(object):
 		# FixMe: rename `inject` to append_rows or something
 		grid = self.daddyGrid
 
-		from qshot.api import EntityList
-		if not isinstance(entities, (EntityList, list, type(None))):
-			qshot.RAISE_HELL('entities')
-		#       or 'api.note.NoteList' in str(entities.__class__) \
-		#       or 'api.entities' in str(entities.__class__)
+		##from qshot import api
+		##if not isinstance(entities, (api.EntityList, api.NoteList,
+		##                             list, tuple, set, type(None))):
+		##	qshot.RAISE_HELL('entities')
 		assert isinstance(inject, bool)
 		assert LOAD_ID_deprecated is None
 		assert isinstance(emit_selection_changed, bool)
@@ -700,8 +699,7 @@ class GridLoader(object):
 
 		_msg =  ('%s.fillGrid() - %s entities; called from %s' \
 		            % (self.__class__.__name__, len(entities), caller))
-		self._loadlog.debug(_msg)
-		del EntityList, _msg
+		self._loadlog.debug(_msg); del _msg
 
 		if not entities:
 			if inject or injectDataIntoRows:

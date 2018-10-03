@@ -13,8 +13,7 @@ from .. import config as qgridconfig
 from .. config import THUMBNAIL_CONFIG, QT_IMAGE_CLASS
 from delegates_base import BaseDelegate
 
-FAST_AND_BUGGY = False
-if FAST_AND_BUGGY:
+if qgridconfig.FAST_AND_BUGGY:
 	from delegates_filmstrip_load import _getThumbnailPath, ThumbnailBaseClass
 else:
 	from delegates_filmstrip_loadslow import _getThumbnailPath, ThumbnailBaseClass
@@ -84,7 +83,8 @@ if 1:
 			# Ugly none-threaded hacks. Gonna get rid of this. Used this with PyQt5,
 			# When this is called by a delegate, the QPixmap loading *may* be
 			# done in a separate thread
-			if ((FAST_AND_BUGGY and self.delegateConfig['instaLoadThumbnails'])
+			if ((qgridconfig.FAST_AND_BUGGY
+			     and self.delegateConfig['instaLoadThumbnails'])
 			    or not self._globalGridOptions2018['pixmap_thread']):
 				path = _getThumbnailPath(path_template, thumbOrigWidth, self._globalGridOptions2018)
 				img = QT_IMAGE_CLASS(path)
@@ -486,6 +486,8 @@ if 1:
 
 	def _getSizeFromThumbnailEntity(self, RECT, thumbnail):
 		currentWidth = RECT.width() # - offset if thumbbox
+		if thumbnail==self._transparentThumbnail:
+			return RECT.width(), RECT.height()
 		if len(thumbnail['sizes'])==1:
 			# oold style sizes - eg Project: [(320, 180)]
 			#raise DeprecationWarning('sizes')

@@ -553,7 +553,7 @@ def get_users_per_step(entity_type='', project_id='', step='', count=True,
 	if tm > 0.2:
 		LOG.warn('get_users_per_step() took %s seconds' % tm)
 	if tm > 0.4:
-		print( query)
+		print(query)
 		print('get_users_per_step() took %s seconds' % tm)
 
 	return result
