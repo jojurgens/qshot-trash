@@ -22,10 +22,12 @@
 #WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 """Omnibar widget"""
-from qshot.qt import QtGui,QtCore,Qt
 import os
 import sys
 import fnmatch
+from qshot.qt import QtGui, QtCore, Qt
+import qshot.qt.qthelpers as qth
+import qshot.qt.widgets.lineEdit
 import qshot.qt.omnibar.constants as constants
 import qshot.icons2 as qicons2
 from qshot import Path
@@ -87,7 +89,6 @@ class OmnibarDelegate(QtGui.QStyledItemDelegate):
 		painter.translate(option.rect.left(), option.rect.top())
 		clip = QtCore.QRectF(0, 0, option.rect.width(), option.rect.height())
 		doc.drawContents(painter, clip)
-
 		painter.restore()
 
 	def sizeHint(self, option, index):
@@ -140,7 +141,6 @@ class ProxyModel(QtGui.QSortFilterProxyModel):
 		return self._text.lower() in data.lower()
 
 
-import qshot.qt.widgets.lineEdit
 class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 	somethingSelected = QtCore.pyqtSignal(object)
 
@@ -152,12 +152,13 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 	_proxyFilterRole = constants.FILTER_ROLE
 	_completerClass = OmniCompleter
 	_delegateClass = OmnibarDelegate
+	_selectTextOnFocus = False # text gets selected when popup is hidden
 
 	#__debug = register_logger(_LOGNAME+'.EntityBar').debug
 
-	def __init__(self, parent, loader=None,
-	             showSpinner=True, autoClose=False, objectName=''):
-		#assert parent is not None
+	def __init__(self, parent, loader=None, showSpinner=True,
+	             showSearchIcon=True, autoClose=False,
+	             objectName=''):
 		super(Omnibar, self).__init__(parent)
 		self._objectName = objectName or 'OmniBar'
 		self.setObjectName(self._objectName)
@@ -166,6 +167,13 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 
 		if showSpinner:
 			self._buildSpinner()
+		# searchIconButton
+		if showSearchIcon:
+			self.button = QtGui.QToolButton(self)
+			self.button.setObjectName(self._objectName+'/searchButton')
+			self.button.setIcon(qicons2.actions.search.getQIcon())
+			self.button.setStyleSheet('border: 3px; padding: 3px;')
+			self.button.setCursor(QtCore.Qt.ArrowCursor)
 
 		if loader is not None:
 			self.setupCompletion(loader)
@@ -173,7 +181,8 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 
 		self.setPlaceholderText('Search...')
 		self.setWindowFlags(QtCore.Qt.FramelessWindowHint)
-		self.setStyleSheet(constants.MAIN_STYLE)
+		#self.setStyleSheet(constants.MAIN_STYLE)
+		self.setHighlightCss(False)
 		self.setEnabled(False)
 		if self._placeHolderText:
 			self.setPlaceholderText(self._placeHolderText)
@@ -298,12 +307,6 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 		self._movie.setFileName(str(Path(__file__).parent / 'spinner.gif'))
 		self._movie.setObjectName(self._objectName+'/spinner-QMovie')
 
-		self.button = QtGui.QToolButton(self)
-		self.button.setObjectName(self._objectName+'/searchButton')
-		self.button.setIcon(qicons2.actions.search.getQIcon())
-		self.button.setStyleSheet('border: 3px; padding: 3px;')
-		self.button.setCursor(QtCore.Qt.ArrowCursor)
-
 		self._label = QtGui.QLabel(self)
 		self._label.setObjectName(self._objectName+'/spinnerLabel')
 		self._label.setMovie(self._movie)
@@ -311,17 +314,38 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 		self._label_hidden = False
 
 	def onTextChanged(self, text):
-		print 'textChanged', text
+		pass
 
+	def setHighlightCss(self, state):
+		tx, bg, br = '240', '55', '100'
+		if state:
+			self.setStyleSheet((
+				    'QLineEdit{color: rgb(TX,TX,TX); '
+				    'background-color: rgb(BG,BG,BG); '
+				    'border: 1px solid rgb(68, 121, 186); '
+				    'padding-left: 5px; '
+				    'padding-right: 20px; '
+				    'border-radius: 4px;}').replace('TX',tx).replace('BG',bg))
 
-##class OmnibarEventFilter(QtCore.QObject):
-##	"""A Simple event filter to close the window when focus is lost"""
-##	def eventFilter(self, obj, event):
-##		if event.type() == QtCore.QEvent.FocusOut:
-##			obj.close()
-##			return True
-##		else:
-##			return QtCore.QObject.eventFilter(self, obj, event)
+		else:
+			self.setStyleSheet((
+				    'QLineEdit{color: rgb(TX,TX,TX); '
+				    'background-color: rgb(BG,BG,BG); '
+				    'border: 1px solid rgb(BR,BR,BR); '
+				    'padding-left: 5px; '
+				    'padding-right: 20px; '
+				    'border-radius: 4px;}').replace('TX',tx).replace('BG',bg).replace('BR',br))
+
+	def setFocus(self, selectContents=None):
+		QtGui.QLineEdit.setFocus(self)
+		if selectContents:
+			self.selectAll()
+
+	def focusInEvent(self, event):
+		# LineEdit auto selects text on focus, but that interferes with
+		# typing text past  the point where the OmniBar popup is hidden
+		QtGui.QLineEdit.focusInEvent(self, event)
+		##eventFilter - if event.type() == QtCore.QEvent.FocusOut:
 
 
 
@@ -329,7 +353,6 @@ if __name__=='__main__':
 	import qshot.qt.omnibar.loader as loader
 
 	class DemoLoader(loader.LoaderThread):
-
 		def run(self):
 			for i, animal in enumerate(ANIMALS):
 				itemData = {'code': animal,
@@ -344,7 +367,10 @@ if __name__=='__main__':
 	qapp = QtGui.QApplication([])
 
 	loader = DemoLoader(None)
-	omnibar = Omnibar(0, loader)
+	omnibar = Omnibar('noparent', loader)
+	def somethingSelected(x):
+		print('somethingSelected: %s' % x)
+	omnibar.somethingSelected.connect(somethingSelected)
 
 	omnibar.setMaximumSize(QtCore.QSize(200,20))
 	omnibar.setMinimumSize(QtCore.QSize(200,20))

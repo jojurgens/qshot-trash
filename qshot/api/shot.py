@@ -373,7 +373,11 @@ class _ShotNameMatch(object):
 
 	This is a private class that is accessed through ``shot_searchstring()``.
 	We just use a class to keep the code clean and make unit testing easier."""
-	def __init__(self, searchtext):
+	def __init__(self, searchtext=''):
+
+		self.setSearchText(searchtext)
+
+	def setSearchText(self, searchtext):
 		self.searchtext = searchtext
 		self.searchtext_cleaned = self._clean_searchtext(searchtext)
 		try:

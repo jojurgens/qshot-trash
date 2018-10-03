@@ -111,38 +111,8 @@ class EntityDelegate(omnibar.OmnibarDelegate):
 		painter.restore()
 
 
-##class ProxyModel(QtGui.QSortFilterProxyModel):
-##	_searchStrings = {}
-##	def __init__(self, parent):
-##		super(ProxyModel, self).__init__(parent)
-##		self._text = ''
-##		self._matcher = api_shot._ShotNameMatch()
-##		#self.setDynamicSortFilter(True) # force re-evaluate
-##
-##	def filterAcceptsRow(self, sourceRow, sourceParent):
-##		"""
-##		Returns true if the item in the row indicated by the given source_row and
-##		source_parent should be included in the model; otherwise returns false.
-##
-##		The default implementation returns true if the value held by the relevant
-##		item matches the filter string, wildcard string or regular expression.
-##		"""
-##		if not self._text:
-##			return True
-##		if self._text in self._searchStrings:
-##			text = self._searchStrings[self._text]
-##		else:
-##			self._matcher.setSearchText(self._text)
-##			text = self._matcher.wildcard_text
-##			self._searchStrings[self._text] = text
-##
-##		index = self.sourceModel().index(sourceRow, 0, sourceParent)
-##		data = index.data(constants.FILTER_ROLE)
-##		return fnmatch(data, text)
-
-
 class EntityBar(omnibar.Omnibar):
-	somethingSelected = QtCore.pyqtSignal(object)
+	#somethingSelected = QtCore.pyqtSignal(object)
 	_delegateClass = EntityDelegate
 
 ##	def completionSelected(self, index):
@@ -300,30 +270,33 @@ class ShotLoader(EntityLoader):
 		                .format(len(seqs + shots), time.time()-tm))
 		return seqs + shots
 
+
 class ShotBar(EntityBar):
 	_proxyModelClass = ShotProxyModel
 
 # -----------------------------------------------------------------------------
 
-def main(parent, entity_type, project, standalone=False):
+def buildEntityBar(parent, entity_type, project, standalone=False, showSearchIcon=True):
 	if standalone:
 		qapp = QtGui.QApplication(sys.argv)
 	if entity_type=='Shot':
 		loader = ShotLoader(entity_type='Shot',
 		                       project=project,
 		                       columns=['description'])
-		omnibar = ShotBar(parent, loader)
 	else:
 		loader = EntityLoader(entity_type=entity_type, project=project)
-		omnibar = EntityBar(parent, loader)
-		if entity_type=='User':
-			omnibar.MAIN_COLUMN = 'name'
 
-	omnibar.setMaximumSize(QtCore.QSize(200,20))
-	omnibar.setMinimumSize(QtCore.QSize(200,30))
-	omnibar.setMinimumHeight(25)
-	omnibar._view.setMinimumWidth(250)
-	omnibar._view.setMaximumHeight(250)
+	omnibar = EntityBar(parent, loader,
+	                    showSearchIcon=showSearchIcon)
+
+	if entity_type=='User':
+		omnibar.MAIN_COLUMN = 'name'
+
+	#omnibar.setMaximumSize(QtCore.QSize(200,20))
+	#omnibar.setMinimumSize(QtCore.QSize(200,30))
+	#omnibar.setMinimumHeight(25)
+	#omnibar._view.setMinimumWidth(250)
+	#omnibar._view.setMaximumHeight(250)
 
 	omnibar.show()
 
@@ -342,12 +315,12 @@ if __name__=='__main__':
 			for typ in ('Project', 'User'):
 				with qtw.HBoxLayout() as lay:
 					qtw.Label(mainWidget, typ)
-					bar = main(0, typ, '')
+					bar = buildEntityBar('noparent', typ, '', showSearchIcon=False)
 					lay.addWidget(bar)
 			for typ in ('Asset', 'Shot'):
 				with qtw.HBoxLayout() as lay:
 					qtw.Label(mainWidget, typ)
-					bar = main(0, typ, 'sabeltann')
+					bar = buildEntityBar('noparent', typ, 'sabeltann', showSearchIcon=False)
 					lay.addWidget(bar)
 
 	mainWidget.show()

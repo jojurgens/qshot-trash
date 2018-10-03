@@ -74,7 +74,6 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 		# text search ClearableLineEdit
 		self.textSearch = qLineEdit.ClearableLineEdit(self)
 		self.textSearch.setPlaceholderText('Text search')
-		self.textSearch.setDelay(0.3)
 		self.textSearch.textEditDone.connect(lambda *x: self.onChanged())
 		self.mainLayout.addWidget(self.textSearch)
 		self.widgets.append(self.textSearch)
