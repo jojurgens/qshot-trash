@@ -65,12 +65,6 @@ class SearchField(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 				    'padding-right: 20px; '
 				    'border-radius: 4px;}').replace('TX',tx).replace('BG',bg).replace('BR',br))
 
-def omniShotSearch(parent, projectname):
-	import qshot.qt.omnibar.omnibar_shots as omn
-	loader = omn.DataLoader(projectname=projectname)
-	omnibar = omn.ShotOmnibar(parent, loader=loader, autoClose=True)
-	return omnibar
-
 if __name__=='__main__':
 	#from qshot.qt.window2 import launch
 	qapp = QtGui.QApplication([])

@@ -117,10 +117,10 @@ class SideBarUi(sidebar.SideBarGui, ui.Ui_Form):
 		                 self.f_link_code, self.f_step):
 			lineEdit.textEditDone.connect(
 			    lambda x: self.DADDY.sidebar_filters_changed.emit())
-			if CONFIG.debug2.text_search_delay:
-				lineEdit.setDelay(1)
-				lineEdit.textEditedDelayed.connect(
-				    lambda x: self.DADDY.sidebar_filters_changed.emit())
+			##if CONFIG.debug2.text_search_delay:
+			##	lineEdit.setDelay(1)
+			##	lineEdit.textEditedDelayed.connect(
+			##	    lambda x: self.DADDY.sidebar_filters_changed.emit())
 
 	def _addItems2017(self):
 		qshot.RAISE_HELL('bah')

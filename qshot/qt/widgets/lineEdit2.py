@@ -1,5 +1,5 @@
 import os, sys
-from qshot.qt import Qt, QtCore, QtGui
+from qshot.qt import Qt, QtCore, QtGui, QApplicationContext
 import qshot.qt.qthelpers as qth
 from qshot.qt.delayedSignalProxy import SignalProxy
 import qshot.icons2 as qicons
@@ -58,6 +58,9 @@ class FunkyLineEdit(QtGui.QLineEdit):
 	        SignalProxy(self, signal=self.textChanged,
 		                delay=delay, slot=self.onTextEditedDelayed)
 
+	def setDefaultText(self, text):
+		self.defaultText = text
+
 	def setMinimumEmitLength(self, value):
 		self._minimumEmitLength = value
 
@@ -111,15 +114,12 @@ class FunkyLineEdit(QtGui.QLineEdit):
 		# Tab isn't picked up by keyPressEvent - or so it seems, so using event()
 		if event.type() == QtCore.QEvent.KeyPress:
 			key = event.key()
-			if key in (Qt.Key_Enter, Qt.Key_Return, Qt.Key_Tab, Qt.Key_Escape):
-				print
-				print 'event Key_Enter', key == Qt.Key_Enter
-				print 'event Key_Return', key == Qt.Key_Return
-				print 'event Key_Tab', key == Qt.Key_Tab
-				print 'event Key_Escape', key == Qt.Key_Escape
 			if key == Qt.Key_Escape:
 				# I don't think this event is caught
 				self.clear()
+			##if key in (Qt.Key_Enter, Qt.Key_Return, Qt.Key_Tab, Qt.Key_Escape):
+			##	print 'event Key_Enter', key == Qt.Key_Enter; print 'event Key_Return', key == Qt.Key_Return
+			##	print 'event Key_Tab', key == Qt.Key_Tab; print 'event Key_Escape', key == Qt.Key_Escape
 			if key in (Qt.Key_Return, Qt.Key_Enter, Qt.Key_Tab):
 				self._emit_textEditDone()
 				if key == Qt.Key_Tab:
@@ -210,29 +210,32 @@ class ClearButton(QtGui.QToolButton):
 		self.setCursor(Qt.ArrowCursor)
 
 
+
+def _demo(widgetClass=FunkyLineEdit, exit=True):
+	with QApplicationContext(exit):
+		widget = QtGui.QWidget()
+		layout = QtGui.QVBoxLayout(widget)
+		widget.setLayout(layout)
+
+		lineEdit = widgetClass()
+		lineEdit.setDelay(0.2)
+
+		l1 = QtGui.QLabel()
+		l2 = QtGui.QLabel()
+		l3 = QtGui.QLabel()
+
+		lineEdit.funkyTextEdited.connect(lambda t: l1.setText('textEdited: '+t))
+		lineEdit.textEditedDelayed.connect(lambda t: l2.setText('textEditedDelayed: '+t))
+		lineEdit.funkyTextEditDone.connect(lambda t: l3.setText('textEditDone: '+t))
+
+		layout.addWidget(lineEdit)
+		layout.addWidget(l1)
+		layout.addWidget(l2)
+		layout.addWidget(l3)
+
+		#makeDroppable(gui)
+		widget.show()
+		return widget
+
 if __name__=='__main__':
-	#from qshot.qt.window2 import launch
-	app = QtGui.QApplication([])
-	widget = QtGui.QWidget()
-	layout = QtGui.QVBoxLayout(widget)
-	widget.setLayout(layout)
-
-	clearable = FunkyLineEdit()
-	clearable.setDelay(0.2)
-
-	l1 = QtGui.QLabel()
-	l2 = QtGui.QLabel()
-	l3 = QtGui.QLabel()
-
-	clearable.textEdited.connect(lambda t: l1.setText('textEdited: '+t))
-	clearable.textEditedDelayed.connect(lambda t: l2.setText('textEditedDelayed: '+t))
-	clearable.textEditDone.connect(lambda t: l3.setText('textEditDone: '+t))
-
-	layout.addWidget(clearable)
-	layout.addWidget(l1)
-	layout.addWidget(l2)
-	layout.addWidget(l3)
-
-	#makeDroppable(gui)
-	widget.show()
-	app.exec_()
+	_demo()

@@ -25,7 +25,7 @@
 import os
 import sys
 import fnmatch
-from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt import QtGui, QtCore, Qt, QApplicationContext
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.lineEdit
 import qshot.qt.widgets.lineEdit2
@@ -146,8 +146,15 @@ class ProxyModel(QtGui.QSortFilterProxyModel):
 
 
 ##class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
-class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
+class Omnibar(qshot.qt.widgets.lineEdit2.FunkyLineEdit):
 	somethingSelected = QtCore.pyqtSignal(object)
+	"""Emits complete data upon completion, not just text"""
+
+	funkyTextCompleted = QtCore.Signal(unicode)
+	"""Emits text upon completion, not complete data"""
+
+	funkyTextEditDone = QtCore.Signal(unicode)
+	"""Emitted when widget looses focus or user hits Enter. *Not* emitted on text completion**"""
 
 	_placeHolderText = 'Loading...'
 	_viewMaximumWidth = 250
@@ -302,12 +309,12 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 				qth.setValue2(self, entry)
 			# Emit text
 			self.somethingSelected.emit(entry)
-			self.textEditDone.emit(entry)
+			self.funkyTextEditDone.emit(entry)
 		else:
 			entry = index.data(constants.DATA_ROLE)
 			qth.setValue2(self, entry['code']) # Set lineEdit text
 			self.somethingSelected.emit(entry) # Emit data
-			self.textEditDone.emit(entry['code']) # Emit text
+			self.funkyTextEditDone.emit(entry['code']) # Emit text
 		if self._autoClose:
 			self.close()
 
@@ -384,9 +391,9 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 
 
 
-if __name__=='__main__':
+def _demo(exit=True):
+	from functools import partial
 	import qshot.qt.omnibar.loader as loader
-
 	class DemoLoader(loader.LoaderThread):
 		def run(self):
 			for i, animal in enumerate(ANIMALS[:12]):
@@ -399,18 +406,50 @@ if __name__=='__main__':
 				self._model.appendRow(item)
 			self.finished.emit()
 
-	qapp = QtGui.QApplication([])
+	with QApplicationContext(exit):
+		mainWidget = QtGui.QWidget()
+		layout = QtGui.QVBoxLayout(mainWidget)
+		mainWidget.setLayout(layout)
 
-	loader = DemoLoader(None)
-	omnibar = Omnibar('noparent', loader, showSearchIcon=False)
-	def somethingSelected(x):
-		print('somethingSelected: %s' % x)
-	omnibar.somethingSelected.connect(somethingSelected)
+		loader = DemoLoader(None)
+		omnibar = Omnibar('noparent', loader, showSearchIcon=False)
+		#def somethingSelected(x):
+		#	print('somethingSelected: %s' % x)
+		#omnibar.somethingSelected.connect(somethingSelected)
 
-	omnibar.setMaximumSize(QtCore.QSize(200,20))
-	omnibar.setMinimumSize(QtCore.QSize(200,20))
-	omnibar._view.setMinimumWidth(250)
-	omnibar._view.setMaximumHeight(250)
+		omnibar.setMaximumSize(QtCore.QSize(200,20))
+		omnibar.setMinimumSize(QtCore.QSize(200,20))
+		omnibar._view.setMinimumWidth(250)
+		omnibar._view.setMaximumHeight(250)
+		layout.addWidget(omnibar)
 
-	omnibar.show()
-	qapp.exec_()
+		#somethingSelected = QtCore.pyqtSignal(object)
+		#"""Emits complete data upon completion, not just text"""
+		#
+		#funkyTextCompleted = QtCore.Signal(unicode)
+		#"""Emits text upon completion, not complete data"""
+		#
+		#funkyTextEditDone = QtCore.Signal(unicode)
+		#"""Emitted when widget looses focus or user hits Enter. *Not* emitted on text completion**"""
+
+		labels = {}
+		for name, doc in [('somethingSelected',   'Emits complete data upon completion, not just text'),
+		                  ('funkyTextCompleted',  'Emits text upon completion, not complete data'),
+		                  ('funkyTextEditDone',   'Emitted when widget looses focus or user hits Enter. *Not* emitted on text completion'),
+		                  ('funkyTextEdited',     'Bugga burger'),
+		                  ('textEditedDelayed',   'Bugga burger'),
+		                  ('textEditedUndelayed', 'Bugga burger'),
+		                  ('textEditDone',        'Bugga burger')]:
+			label = QtGui.QLabel(name, mainWidget)
+			label.setToolTip(doc)
+
+			labelText = '%s:%s' % (name, '\n' if name=='somethingSelected' else ' ')
+			signal = getattr(omnibar, name)
+			signal.connect(lambda t, l=labelText: label.setText(l + unicode(t)))
+			layout.addWidget(label)
+
+		mainWidget.show()
+		return mainWidget
+
+if __name__=='__main__':
+	_demo()

@@ -22,10 +22,10 @@ class ToolBar(ToolBar):
 		lay.addWidget(QtGui.QLabel('   Search: '))
 
 		self.searchLine = ClearableLineEdit(self)
-		self.searchLine.setDelay(0.1)
+		#self.searchLine.setDelay(0.1)
 		self.searchLine.setPlaceholderText('')
 		self.searchLine.setMaximumWidth(220)
-		self.searchLine.textEditedDelayed.connect(self._emitChanged)
+		self.searchLine.textEditDone.connect(self._emitChanged)
 		lay.addWidget(self.searchLine)
 
 		lay.addWidget(QtGui.QLabel('  '))
