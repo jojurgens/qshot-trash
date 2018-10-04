@@ -26,7 +26,7 @@ HTML_TEMPLATES = {
     'Asset': (
         u'<table><tr>'
         u'<td> <img src="{url}" width=36 height=36>'
-        u'<td><b>{code}</b><br>{type}'
+        u'<td><b>{code}</b><br><font color=grey>{type}</font>'
         u'</td></tr></table>'),
     'User': (
         u'<table><tr>'
@@ -95,6 +95,22 @@ class EntityDelegate(omnibar.OmnibarDelegate):
 				        QtCore.QUrl(url), self.pixmaps[url])
 
 		# ---------------------------------------------------------------------
+		key = 'name' if data['entity_type'] in ('User', 'Project') else 'code'
+		try:
+			if self._TYPED_TEXT in data[key].lower():
+				start = data[key].lower().index(self._TYPED_TEXT)
+				textRange = [start, len(self._TYPED_TEXT)]
+				boogers = {
+					'start': data[key][:start],
+					'match': data[key][start : start+len(self._TYPED_TEXT)],
+					'end':   data[key][start + len(self._TYPED_TEXT):]}
+				#print boogers
+
+				highlighted =  (u'{start}<font color=lightblue>{match}</font>{end}'
+					            .format(**boogers))
+				data[key] = highlighted
+		except:
+			pass
 
 		html = HTML_TEMPLATES[data['entity_type']]
 		# Custom hack

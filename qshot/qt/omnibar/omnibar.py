@@ -140,6 +140,7 @@ class ProxyModel(QtGui.QSortFilterProxyModel):
 		data = index.data(constants.FILTER_ROLE)
 		return self._text.lower() in data.lower()
 
+		self.DELEGATE_HACK._TYPED_TEXT = lineEditText
 
 class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 	somethingSelected = QtCore.pyqtSignal(object)
