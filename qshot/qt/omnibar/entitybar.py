@@ -75,7 +75,7 @@ class EntityDelegate(omnibar.OmnibarDelegate):
 		doc.setDefaultStyleSheet(constants.STYLE)
 
 		srcindex = index.model().mapToSource(index)
-		data = srcindex.data(constants.DATA_ROLE)
+		data = srcindex.data(constants.DATA_ROLE).copy()
 
 		# ---------------------------------------------------------------------
 		if 'thumbnail' not in data:
@@ -281,14 +281,15 @@ class ShotProxyModel(QtGui.QSortFilterProxyModel):
 			text = self._searchStrings[self._text]
 		else:
 			self._matcher.setSearchText(self._text)
-			text = self._matcher.wildcard_text
-			print text
+			text = self._matcher.wildcard_text or ''
 			self._searchStrings[self._text] = text
 
-		index = self.sourceModel().index(sourceRow, 0, sourceParent)
-		data = index.data(constants.FILTER_ROLE)
-		return fnmatch(data, text)
-
+		if text:
+			index = self.sourceModel().index(sourceRow, 0, sourceParent)
+			data = index.data(constants.FILTER_ROLE)
+			return fnmatch(data, text)
+		else:
+			return False
 
 class ShotLoader(EntityLoader):
 	def fetch(self):
@@ -318,8 +319,9 @@ class ShotLoader(EntityLoader):
 		return seqs + shots
 
 
-class ShotBar(EntityBar):
-	_proxyModelClass = ShotProxyModel
+##class ShotBar(EntityBar):
+##	_proxyModelClass = ShotProxyModel
+
 
 # -----------------------------------------------------------------------------
 
@@ -351,12 +353,12 @@ def buildEntityBar(parent, entity_type, project, standalone=False, showSearchIco
 	#omnibar._view.setMinimumWidth(250)
 	#omnibar._view.setMaximumHeight(250)
 
-	omnibar.show()
+	bar.show()
 
 	if standalone:
 		qapp.exec_()
 	else:
-		return omnibar
+		return bar
 
 if __name__=='__main__':
 	import qshot.qt.qtwidgets2 as qtw
@@ -367,15 +369,15 @@ if __name__=='__main__':
 		with qtw.VBoxLayout(mainWidget) as mainLayout:
 			for typ in ('Project', 'User'):
 				with qtw.HBoxLayout() as lay:
-					qtw.Label(mainWidget, typ)
+					qtw.Label(mainWidget, typ, fixedWidth=55)
 					bar = buildEntityBar('noparent', typ, '', showSearchIcon=False)
 					lay.addWidget(bar)
-			for typ in ('Asset', 'Shot'):
+			for typ in ('Shot', 'Asset'):
 				with qtw.HBoxLayout() as lay:
-					qtw.Label(mainWidget, typ)
+					qtw.Label(mainWidget, typ, fixedWidth=55)
 					bar = buildEntityBar('noparent', typ, 'sabeltann', showSearchIcon=False)
 					lay.addWidget(bar)
-
+	applyScheme(mainWidget)
 	mainWidget.show()
 	app.exec_()
 

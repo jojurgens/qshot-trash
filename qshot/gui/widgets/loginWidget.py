@@ -57,13 +57,14 @@ def get_active_users_by_location():
 	external = [usr for usr in users.active if usr['location'] and usr['location'].lower() == 'external']
 	animando = [usr for usr in users.active if usr['location'] and usr['location'].lower() == 'animando']
 
-	return {
+	locations = {
 	    'oslo':     ['Qvisten Oslo', oslo],
 	    'grini':    ['Qvisten Grini', grini],
 	    'animando': ['Animando', animando],
 	    'external': ['External', external],
 	    'inactive': ['Inactive', users.inactive]}
-
+	locations['default'] = locations['oslo']
+	return locations
 
 
 class UserListMenu(QtGui.QMenu):
@@ -77,19 +78,20 @@ class UserListMenu(QtGui.QMenu):
 		self.user = None
 
 		#try:
-		top_menu = entries.pop(qshot._LOCATION)
+		top_menu = entries.pop(qshot._LOCATION, entries.pop('oslo'))
 		self._make_menu(self, top_menu[1], selectUser)
 		self.addSeparator()
 		#except Exception as err:
 		#	print 'UserMenu top items error', repr(err)
 
-		for x in ('oslo', 'grini', 'animando', 'external', 'inactive'): # dbconfig
-			if x in entries:
+		for x in ('grini', 'animando', 'external', 'inactive'): # dbconfig
+			label, users = entries[x]
+			if users:
 				submenu = QtGui.QMenu(self)
 				submenu.setObjectName('UserListMenu/%s' % x)
-				submenu.setTitle(entries[x][0])
+				submenu.setTitle(label)
 				self.addAction(submenu.menuAction())
-				self._make_menu(submenu, entries[x][1], selectUser)
+				self._make_menu(submenu, users, selectUser)
 
 		if CONFIG.debug['show_menu_labels']:
 			qth.makeAction(self, 'm-9725')

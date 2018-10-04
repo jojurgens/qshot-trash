@@ -417,7 +417,7 @@ class SidebarParentWidget(_Widget):
 		# entity_page._build_sidebar()
 		cnf = CONFIG2.default_page_config
 		prj = projectname
-		if page_type in ('Shot', 'Asset'):
+		if page_type in ('Shot', 'Asset') and qshot.beta.omnibar_shotsearch:
 			from qshot.qt.omnibar import entitybar
 			w = entitybar.buildEntityBar(self, page_type, projectname,
 			                             showSearchIcon=False)

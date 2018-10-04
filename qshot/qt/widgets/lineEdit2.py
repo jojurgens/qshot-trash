@@ -61,7 +61,6 @@ class FunkyLineEdit(QtGui.QLineEdit):
 	def setMinimumEmitLength(self, value):
 		self._minimumEmitLength = value
 
-
 	def focusInEvent(self, event):
 		super(FunkyLineEdit, self).focusInEvent(event)
 		#self._textWhenFocused = self.text()
@@ -209,8 +208,6 @@ class ClearButton(QtGui.QToolButton):
 	def leaveEvent(self, event):
 		super(ClearButton, self).enterEvent(event)
 		self.setCursor(Qt.ArrowCursor)
-
-
 
 
 if __name__=='__main__':

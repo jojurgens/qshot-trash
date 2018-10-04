@@ -28,6 +28,7 @@ import fnmatch
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.lineEdit
+import qshot.qt.widgets.lineEdit2
 import qshot.qt.omnibar.constants as constants
 import qshot.icons2 as qicons2
 from qshot import Path
@@ -130,18 +131,21 @@ class ProxyModel(QtGui.QSortFilterProxyModel):
 
 	def filterAcceptsRow(self, sourceRow, sourceParent):
 		"""
-		Returns true if the item in the row indicated by the given source_row and
-		source_parent should be included in the model; otherwise returns false.
+		Returns True if the item in the row indicated by the given source_row and
+		source_parent should be included in the model; otherwise returns False.
 
 		The default implementation returns true if the value held by the relevant
 		item matches the filter string, wildcard string or regular expression.
 		"""
 		index = self.sourceModel().index(sourceRow, 0, sourceParent)
-		data = index.data(constants.FILTER_ROLE)
-		return self._text.lower() in data.lower()
+		itemText = index.data(constants.FILTER_ROLE)
+		lineEditText = self._text.lower()
 
 		self.DELEGATE_HACK._TYPED_TEXT = lineEditText
+		return lineEditText in itemText.lower()
 
+
+##class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 	somethingSelected = QtCore.pyqtSignal(object)
 
@@ -154,14 +158,19 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 	_completerClass = OmniCompleter
 	_viewClass = QtGui.QListView
 	_delegateClass = OmnibarDelegate
-	_selectTextOnFocus = False # text gets selected when popup is hidden
+	_selectTextOnFocus = False # Avoid annoying glitch: text gets selected when popup is hidden
 
 	#__debug = register_logger(_LOGNAME+'.EntityBar').debug
 
 	def __init__(self, parent, loader=None, showSpinner=True,
 	             showSearchIcon=True, autoClose=False,
-	             objectName=''):
+	             objectName='', **classes):
 		super(Omnibar, self).__init__(parent)
+		if classes:
+			for k, v in classes.items():
+				if not k.startswith('_') and v is not None:
+					k = '_' + k
+				setattr(self, k, v)
 		self._objectName = objectName or 'OmniBar'
 		self.setObjectName(self._objectName)
 		self._autoClose = autoClose
@@ -282,8 +291,6 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 		# yet, so that any classes that grabs the value from the lineEdit will
 		# actually get the *old* none-completed text. So we'll just set the text
 		# on the lineEdit here right away
-
-
 		if isinstance(index, basestring):
 			# bug 37839 - _completer.activated passes string, not data
 			qshot.RAISE_HELL('_DATA_HACK')
@@ -382,7 +389,7 @@ if __name__=='__main__':
 
 	class DemoLoader(loader.LoaderThread):
 		def run(self):
-			for i, animal in enumerate(ANIMALS):
+			for i, animal in enumerate(ANIMALS[:12]):
 				itemData = {'code': animal,
 				            'id': i,
 				            'whatever': 'xxx'}
@@ -395,7 +402,7 @@ if __name__=='__main__':
 	qapp = QtGui.QApplication([])
 
 	loader = DemoLoader(None)
-	omnibar = Omnibar('noparent', loader)
+	omnibar = Omnibar('noparent', loader, showSearchIcon=False)
 	def somethingSelected(x):
 		print('somethingSelected: %s' % x)
 	omnibar.somethingSelected.connect(somethingSelected)
