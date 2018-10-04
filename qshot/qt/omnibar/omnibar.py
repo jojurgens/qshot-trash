@@ -151,6 +151,7 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 	_proxyModelClass = ProxyModel
 	_proxyFilterRole = constants.FILTER_ROLE
 	_completerClass = OmniCompleter
+	_viewClass = QtGui.QListView
 	_delegateClass = OmnibarDelegate
 	_selectTextOnFocus = False # text gets selected when popup is hidden
 
@@ -194,40 +195,48 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 
 	def setupCompletion(self, loader):
 		self._loader = loader
+		# fuck
+		##if self._view is not None:
+		##	delegate.deleteLater()
+		##	self._view.deleteLater()
+		##	completer.deleteLater()
+		##	sourceModel.deleteLater()
+		##	proxyModel.deleteLater()
 
-		view = QtGui.QListView(self)
+		view = self._viewClass(self)
+		view.setFocusPolicy(Qt.NoFocus)
 		view.setObjectName(self._objectName+'/view')
-		self._view = view
 
 		if self._viewMaximumWidth:
-			self._view.setMinimumWidth(self._viewMaximumWidth)
+			view.setMinimumWidth(self._viewMaximumWidth)
 		if self._viewMaximumHeight:
-			self._view.setMaximumHeight(self._viewMaximumHeight)
+			view.setMaximumHeight(self._viewMaximumHeight)
 
-		self._sourceModel = self._sourceModelClass(self)
-		self._proxyModel = self._proxyModelClass(self)
-		self._sourceModel.setObjectName(self._objectName+'/sourceModel')
-		self._proxyModel.setObjectName(self._objectName+'/proxyModel')
+		sourceModel = self._sourceModelClass(self)
+		proxyModel = self._proxyModelClass(self)
+		sourceModel.setObjectName(self._objectName+'/sourceModel')
+		proxyModel.setObjectName(self._objectName+'/proxyModel')
 
 		if self._proxyFilterRole:
-			self._proxyModel.setFilterRole(self._proxyFilterRole)
+			proxyModel.setFilterRole(self._proxyFilterRole)
 
-		self._completer = self._completerClass(self._proxyModel, self)
-		self._proxyModel.setObjectName(self._objectName+'/completer')
-		self._loader.setModel(self._sourceModel)
-		self.setCompleter(self._completer)
+		completer = self._completerClass(proxyModel, self)
+		proxyModel.setObjectName(self._objectName+'/completer')
+		self._loader.setModel(sourceModel)
+		self.setCompleter(completer)
 
-		self._completer.setModel(self._proxyModel)
-		self._completer.setPopup(view)
-		self._completer.setCaseSensitivity(QtCore.Qt.CaseInsensitive)
+		completer.setModel(proxyModel)
+		completer.setPopup(view)
+		completer.setCaseSensitivity(QtCore.Qt.CaseInsensitive)
 
-		view.setModel(self._proxyModel)
+		view.setModel(proxyModel)
 		delegate = self._delegateClass(self, self, len(self._loader))
 		delegate.setObjectName(self._objectName+'/delegate')
 		view.setItemDelegate(delegate)
+		proxyModel.DELEGATE_HACK = delegate # lazy bastard
 
 		# -- Events
-		self._completer.activated[QtCore.QModelIndex].connect(
+		completer.activated[QtCore.QModelIndex].connect(
 		    lambda x: self.completionSelected(x))
 		self._loader.finished.connect(lambda: self.endGather())
 
@@ -239,6 +248,21 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 			self._loader.run()
 		else:
 			self._loader.start()
+
+		self._view, self._completer = view, completer
+		self._sourceModel, self._proxyModel = sourceModel, proxyModel
+
+	def _resetSourceModel(self):
+		"""
+		Seems the sourceModel must be cleared and have all items added
+		over again after each completion (or each time splitPath  has been called).
+		Otherwise, the previous view selection will remain active and we get all
+		sorts of annoying behavior.
+
+		https://stackoverflow.com/questions/5129211/qcompleter-custom-completion-rules/28215036
+		"""
+		self._sourceModel.clear()
+		self._loader.run() # Fetches data every time - stupid, don't care
 
 	def showEvent(self, event):
 		self.setText('')
@@ -279,6 +303,8 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 		if self._autoClose:
 			self.close()
 
+		self._resetSourceModel()
+
 	def keyReleaseEvent(self, e):
 		"""Closes if the user hits escape"""
 		if self._autoClose and e.key() == QtCore.Qt.Key_Escape:
@@ -295,12 +321,13 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 	def endGather(self):
 		"""Ends the gathering phase and sets up the UI for the user"""
 		self._proxyModel.setSourceModel(self._sourceModel)
-		self._label.deleteLater()
-		self.setEnabled(True)
-		self.setPlaceholderText('')
-		self.setFocus()
-		self._label.hide()
-		self._label_hidden = True
+		if not self._label_hidden:
+			self._label.deleteLater()
+			self.setEnabled(True)
+			self.setPlaceholderText('')
+			self.setFocus()
+			self._label.hide()
+			self._label_hidden = True
 
 	def _buildSpinner(self):
 		self._movie = QtGui.QMovie(self)
