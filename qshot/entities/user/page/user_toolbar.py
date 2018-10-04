@@ -3,7 +3,7 @@ import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.gui.toolbar3 as tb3
 from qshot.loggers import register_logger, get_logname
-from qshot.gui.widgets.searchField import SearchField
+from qshot.qt.widgets.lineEdit2 import FunkyLineEdit
 _LOGNAME = get_logname(__file__)
 
 class ToolBar(tb3.ToolBar):
@@ -16,8 +16,7 @@ class ToolBar(tb3.ToolBar):
 ##		self.mainLayout.addWidget(self.label)
 		self.mainLayout.addWidget(QtGui.QLabel('  '))
 
-		self.flt_search_text = SearchField(self)
-		self.flt_search_text.setDelay(0.1)
+		self.flt_search_text = FunkyLineEdit(self)
 		self.flt_search_text.setPlaceholderText('Search...')
 		self.flt_search_text.setMaximumSize(QtCore.QSize(150, 16777215))
 		self.mainLayout.addWidget(self.flt_search_text)

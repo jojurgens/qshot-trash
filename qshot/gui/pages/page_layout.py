@@ -397,7 +397,7 @@ class SidebarParentWidget(_Widget):
 		if WITH(self.search_layout):
 			if not _DEBUG_LABEL:
 				self.search_layout.setContentsMargins(
-				    *_GUI_DEFAULTS['searchBoxSpace']) # searchField area
+				    *_GUI_DEFAULTS['searchBoxSpace']) # search lineEdit area
 
 			# HACK $$af212: The search lineEdit and button are built by
 			# page_layout.SidebarParentWidget, but then they're connected to the sidebar by
@@ -423,8 +423,6 @@ class SidebarParentWidget(_Widget):
 			                             showSearchIcon=False)
 			self.search_lineedit_UGLY = w
 		else:
-			#from qshot.gui.widgets.searchField import SearchField
-			#self.search_lineedit_UGLY = SearchField(self)
 			from qshot.qt.widgets.lineEdit2 import FunkyLineEdit
 			self.search_lineedit_UGLY = FunkyLineEdit(self)
 

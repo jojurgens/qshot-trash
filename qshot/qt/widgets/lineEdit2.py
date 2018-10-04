@@ -62,6 +62,7 @@ class FunkyLineEdit(QtGui.QLineEdit):
 
 	def setDefaultText(self, text):
 		self.defaultText = text
+		self.setText(text, blockSignals=True)
 
 	def setMinimumEmitLength(self, value):
 		self._minimumEmitLength = value
@@ -232,6 +233,7 @@ def _demo(widgetClass=FunkyLineEdit, exit=True):
 
 		lineEdit = widgetClass()
 		lineEdit.setDelay(0.2)
+		lineEdit.setDefaultText('Default Text')
 
 		l1 = QtGui.QLabel()
 		l2 = QtGui.QLabel()
