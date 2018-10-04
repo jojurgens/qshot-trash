@@ -502,6 +502,8 @@ def openFile(path):
 	# We should use savePrompt, which won't ask to save if scene is empty,
 	# but we're using default Maya open functionality (performFileAction),
 	# so Maya will ask no matter what
+
+	# FIXME: This isnt used much anymore, and should be replaced by QLoad equivalent command
 	## savePrompt()
 	path = path.replace('\\','/')
 	operationMode = 'Open' # "Import" "Open" Reference

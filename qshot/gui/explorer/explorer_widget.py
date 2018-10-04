@@ -778,34 +778,39 @@ def _override_create_file_manage_actions(self, fnames, actions=None):
 
 	actions = actions or []
 
+	# Load image on poly plane
+	##if path.filetype == 'image':
+	##	import apps.maya.tools.texPlate as texPlate
+	##	texPlate.create(str(path))
+	##	texPlate.TexPlate()
+
 	if 'maya' in sys.executable.lower():
-		fileTypeIcon = [qicons.filetypes.ma,qicons.filetypes.mb][fnames[0].endswith('.mb')].getQIcon()
-		import qshot.programs.maya.scene as mscene
-		#maya_overrides.explorer_contextMenu(self, names)
+		if not hasattr(self, 'app'):
+			self.app = qshot.core.get_app_from_parent(self) # hack ho hey
+
+		import qshot.apps.published.constants as c
+
 		isMayaFile = fnames[0].lower().split('.')[-1] in ('mb','ma')
+		if isMayaFile:
+			icon = (qicons.filetypes.ma if fnames[0].endswith('.mb')
+			        else qicons.filetypes.mb).Qicon
+		else:
+			icon = qicons.filetypes.document.Qicon
 
-		maya_open = ex.create_action(self,'Open',
-				                     enabled = isMayaFile,
-				                     icon = fileTypeIcon,
-				                     triggered = lambda *x: mscene.openFile(fnames[0]))
 
-		maya_reference = ex.create_action(self,'Import',
-				                          enabled = isMayaFile,
-				                          icon = fileTypeIcon,
-				                          ##triggered = lambda *x: asset_actions.explorer_load('reference', fnames))
-				                          triggered = lambda *x: load_in_maya('reference', fnames))
+		callback_args = {'context': None, 'filepath': fnames[0]}
+		action_args = {'parent': self, 'enabled': isMayaFile, 'icon': icon}
 
-		maya_reference = ex.create_action(self,'Create Reference',
-				                          enabled = isMayaFile,
-				                          icon = fileTypeIcon,
-				                          ##triggered = lambda *x: asset_actions.explorer_load('reference', fnames))
-				                          triggered = lambda *x: load_in_maya('reference', fnames))
+		for label, integrator in [(c.HOOKS.open_file, 'Open'),
+		                          (c.HOOKS.import_file, 'Import'),
+		                          (c.HOOKS.reference_file, 'Create Reference'),\
+		                          (c.HOOKS.launch_file, 'Open in New Maya')]:
 
-		maya_launch = ex.create_action(self,'Open in New Maya',
-				                       icon = fileTypeIcon,
-				                       ##triggered = lambda *x: asset_actions.explorer_load('launch', fnames))
-				                       triggered = lambda *x: load_in_maya('launch', fnames))
-		actions.extend([maya_open, maya_reference, maya_launch])
+			callback = lambda *x: self.app.execute_command(integrator, callback_args)
+			action = ex.create_action(text=label, triggered=callback, **action_args)
+			actions.append(action)
+
+
 	actions += [None]
 	actions += [
 		None,
@@ -815,50 +820,6 @@ def _override_create_file_manage_actions(self, fnames, actions=None):
 	                     triggered=lambda x, fn=fnames: copy_path(fn))
 	]
 	return actions
-
-
-def load_in_maya(operation, files):
-	print "load_in_maya('%s', %s)" % (operation, files)
-	for path in [files[0]]: # load image unto poly plane - only when inside Maya
-		path = Path(path)
-
-		if path.filetype == 'image':
-			import apps.maya.tools.texPlate as texPlate
-			reload(texPlate)
-			texPlate.create(str(path))
-			texPlate.TexPlate()
-
-		elif operation=='launch':
-			os.startfile(path)
-
-		elif operation in ('reference','open'):
-			fileType = path.ext.lower()[1:]
-			fileType = ('mayaBinary','mayaAscii')[fileType=='ma']
-			loadReferenceDepth = 'all'
-			mergeNamespacesOnClash = 'false'
-			namespace = path.stem
-			options = "v=0"
-
-			if operation == 'reference':
-				command = ('file -r -type "{fileType}" -gl '
-				           '-loadReferenceDepth "{loadReferenceDepth}" '
-				           '-mergeNamespacesOnClash false '
-				           '-namespace "{namespace}" '
-				           '-options "{options}" '
-				           '"{path}"').format(**locals())
-			else:
-				import qshot.programs.maya.scene as scene
-				save = scene.savePrompt()
-				if save==0:
-					return
-				command = ('file -f -options "{options}" '
-				           '-typ "{fileType}" -o "{path}"').format(**locals())
-			import pymel.all as p
-			p.mel.eval(command)
-			print '-' * 80
-			print 'Qshot referenced %s' % path
-			print command
-			print '-' * 80
 
 def selectfiles(fnames):
 	for f in fnames:
