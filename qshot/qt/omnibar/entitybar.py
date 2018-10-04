@@ -213,6 +213,37 @@ class EntityLoader(loader.LoaderThread):
 
 #------------------------------------------------------------------------------
 
+
+
+class AssetProxyModel(omnibar.ProxyModel):
+	def filterAcceptsRow(self, sourceRow, sourceParent):
+		"""
+		Use 'char', 'prop' etc at start of search text to limit results
+		to given asset type
+		"""
+		index = self.sourceModel().index(sourceRow, 0, sourceParent)
+		itemText = index.data(constants.FILTER_ROLE)
+		itemData = index.data(constants.DATA_ROLE)
+
+		assetTypes = ('prop','char','set','setdress','vehicle')
+		lineEditText = self._text.lower()
+
+		if lineEditText in assetTypes:
+			self.DELEGATE_HACK._TYPED_TEXT = ''
+			return lineEditText==itemData['type'].lower()
+
+		elif any([lineEditText.startswith(x+' ') for x in assetTypes]):
+			tokens = lineEditText.split(' ')
+			assType, code = tokens[0], ' '.join(tokens[1:])
+			self.DELEGATE_HACK._TYPED_TEXT = code
+			return code in itemData['code'] and assType==str(itemData['type']).lower()
+
+		self.DELEGATE_HACK._TYPED_TEXT = lineEditText
+		return lineEditText in itemText.lower()
+
+
+#------------------------------------------------------------------------------
+
 class ShotProxyModel(QtGui.QSortFilterProxyModel):
 	_searchStrings = {}
 	def __init__(self, parent):
@@ -280,17 +311,23 @@ def buildEntityBar(parent, entity_type, project, standalone=False, showSearchIco
 	if standalone:
 		qapp = QtGui.QApplication(sys.argv)
 	if entity_type=='Shot':
-		loader = ShotLoader(entity_type='Shot',
-		                       project=project,
-		                       columns=['description'])
+		loader = ShotLoader(entity_type='Shot', project=project)
+		#omnibar = EntityBar(parent, loader,
+		#                    showSearchIcon = showSearchIcon,
+		#                    proxyModelClass = ShotProxyModel)
+		proxyModelClass = ShotProxyModel
 	else:
 		loader = EntityLoader(entity_type=entity_type, project=project)
+		proxyModelClass = None
+		if entity_type=='Asset':
+			proxyModelClass = AssetProxyModel
 
-	omnibar = EntityBar(parent, loader,
-	                    showSearchIcon=showSearchIcon)
+	bar = EntityBar(parent, loader,
+	                proxyModelClass=proxyModelClass,
+	                showSearchIcon=showSearchIcon)
 
-	if entity_type=='User':
-		omnibar.MAIN_COLUMN = 'name'
+	if entity_type in ('User', 'Project'):
+		bar.MAIN_COLUMN = 'name'
 
 	#omnibar.setMaximumSize(QtCore.QSize(200,20))
 	#omnibar.setMinimumSize(QtCore.QSize(200,30))
