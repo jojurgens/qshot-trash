@@ -3,6 +3,10 @@ Figure out which folder to load, based on grid selection and selected link
 button (if any). This is a horrible, disgusting mess that needs to be
 completely rewritten."""
 
+# BUGS 2018
+# When folder is selected, and NEXT one does not exist, view doens't change
+# Should show the Create Folder popup anbd go to nearest existing parent
+
 import os
 import warnings
 import qshot
@@ -292,15 +296,27 @@ if 1:
 				self.show_message(warning_text, timeout=4000)
 		else:
 			print OSError(self.requested_path)
-			set_dir = self.chdir('N:/elias',
+			set_dir = self.chdir('N:/sabeltann',
 			                    showHideWidgets=False,
 			                    go_up_to_existing_parent=False)
 
 		if self.requested_path_exists and select_file:
 			select_file = Path(select_file)
-			if select_file.exists():
+
+		# The remainder seems to serve no purpose - mnost of it has been commented
+		# out. Let's just leave and hope for the best at this point
+
+		# Getting an error in Pyside2/Maya when selecting something in QLoad and
+		# having Explorer visible:
+		# NotImplementedError: pure virtual method 'QAbstractItemModel.index()' not implemented.
+		# https://bugreports.qt.io/browse/PYSIDE-570
+		"""
+		    if select_file.exists():
 				tree = self.treewidget
 				model = tree.model()
+				# The following failed in Maya (xyz_model.ma):
+				# NotImplementedError: pure virtual method 'QAbstractItemModel.index()' not implemented.
+				# https://bugreports.qt.io/browse/PYSIDE-570
 				for i in range(model.rowCount()):
 					index = model.index(i, 0)
 					print index.data(), '-', select_file
@@ -326,7 +342,7 @@ if 1:
 ##			self.show_message((u'  Missing folder: <b>{0}</b> '
 ##		                       u' (Showing nearest existing parent)'
 ##		                       u' - <a href="{0}">Create Folder</a>').format(getpaths.requested_path), timeout=4000)
-
+		"""
 	def set_shotpath_debugdata(self, getpaths, data, change_shot, caller):
 		# debugga bugga --------------------------------------------------------
 		debugdata = getpaths.__dict__.copy()
