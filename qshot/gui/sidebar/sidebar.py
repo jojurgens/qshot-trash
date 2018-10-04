@@ -402,7 +402,7 @@ class SideBar(stateful.StatefulScrollArea):
 			else:
 				print 'Missing accordion:', code
 
-		self.SEARCH_FIELD_UGLY_HACK.textEditDone.connect(
+		self.SEARCH_FIELD_UGLY_HACK.funkyTextEditDone.connect(
 	                            lambda x: self._onSidebarTextSearch())
 
 	def _onSidebarTextSearch(self):

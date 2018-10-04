@@ -17,8 +17,10 @@ class FunkyLineEdit(QtGui.QLineEdit):
 	Original C++ code Copyright (c) 2007 Trolltech ASA <info@trolltech.com>
 	'''
 	textEditedDelayed = QtCore.Signal(unicode)
-	textEditedUndelayed = QtCore.Signal(unicode)
-	textEditDone = QtCore.Signal(unicode)
+	#textEditDone = QtCore.Signal(unicode)
+	funkyTextEditDone = QtCore.Signal(unicode)
+	funkyTextDone_notTested = QtCore.Signal(unicode)
+	funkyTextEdited = QtCore.Signal(unicode) # same as standard textEdited signal, just different name to make it easier to find usage
 
 	def __init__(self, parent=None, minimumEmitLength=3, delay=None, highlight=True, showClearButton=True):
 		super(FunkyLineEdit, self).__init__(parent)
@@ -79,14 +81,16 @@ class FunkyLineEdit(QtGui.QLineEdit):
 	def onTextEdited(self, text):
 		self.updateClearButton(text)
 		self.highlight()
+		self.funkyTextEdited.emit(text)
 
-	def _emit_textEditDone(self):
+	def _emit_textEditDone(self, force=False):
 		# We may be thrown into a loop here if user hits Enter,
 		# something happens and the widget loses focus
 		text = self.text()
-		if self.validate(text):
-			if self._textWhenFocused != text:
-				self.textEditDone.emit(text)
+		if self.validate(text) or force:
+			if self._textWhenFocused != text or force:
+				self.funkyTextEditDone.emit(text)
+				self.funkyTextDone_notTested.emit(text)
 			self._textWhenFocused = text
 
 	def onTextEditedDelayed(self, text):
@@ -101,12 +105,13 @@ class FunkyLineEdit(QtGui.QLineEdit):
 
 	def clear(self, blockSignals=False):
 		currentText = self.text()
+		emit = currentText != self.defaultText
 		self.setText(self.defaultText)
 		self.clearButton.hide()
 		self.highlight()
 
-		if not blockSignals:
-			self.textEditDone.emit('')
+		if not blockSignals and emit:
+			self._emit_textEditDone(force=True)
 
 	def event(self, event):
 		# The Tab and Shift+Tab keys are only passed to the widget if they are

@@ -423,14 +423,16 @@ class SidebarParentWidget(_Widget):
 			                             showSearchIcon=False)
 			self.search_lineedit_UGLY = w
 		else:
-			from qshot.gui.widgets.searchField import SearchField
-			self.search_lineedit_UGLY = SearchField(self)
+			#from qshot.gui.widgets.searchField import SearchField
+			#self.search_lineedit_UGLY = SearchField(self)
+			from qshot.qt.widgets.lineEdit2 import FunkyLineEdit
+			self.search_lineedit_UGLY = FunkyLineEdit(self)
 
 		self.search_lineedit_UGLY.setPlaceholderText('Search (Control-F)')
 		self.search_lineedit_UGLY.setObjectName(self.objectName()+'/search_lineedit_UGLY')
 
 		if not has_text_search:
-			self.search_lineedit_UGLY.setDisabled(True)
+			self.search_lineedit_UGLY.hide()
 
 
 
@@ -471,7 +473,7 @@ class SearchIconButton(QtGui.QPushButton):
 		super(SearchIconButton, self).__init__(parent)
 		self.setMaximumWidth(16)
 		self.setMaximumHeight(16)
-		self.setFlat(False)
+		self.setFlat(True)
 		self.setIcon(qicons.actions.search.getQIcon())
 		self.menu = self._UrlMenu(self)
 		self.setMenu(self.menu)

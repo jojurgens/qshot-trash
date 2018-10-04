@@ -31,7 +31,7 @@ class DateLineEdit(FunkyLineEdit):
 		self._textWhenFocused = text
 		super(DateLineEdit, self).setText(text)
 		if not blockSignals and self.validate(text):
-			self.textEditDone.emit(text)
+			self.funkyTextDone_notTested.emit(text)
 
 ##	def text(self):
 ##		qshot.RAISE_HELL('Use getValue')

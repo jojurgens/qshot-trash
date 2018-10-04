@@ -60,9 +60,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage): # Refactor Page.__init__ @93
 	def _init_slots_after_build(self):
 		super(Page, self)._init_slots_after_build()
 
-		self.toolBar.flt_search_text.textEditedDelayed.connect(
-		    lambda x: self.loadManager.gigaLoad(caller='toolBar.flt_search_text'))
-		self.toolBar.flt_search_text.textEditedUndelayed.connect(
+		self.toolBar.flt_search_text.funkyTextEditDone.connect(
 		    lambda x: self.loadManager.gigaLoad(caller='toolBar.flt_search_text'))
 
 		self.toolBar.flt_active_only.clicked[bool].connect(

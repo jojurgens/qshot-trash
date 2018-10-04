@@ -31,8 +31,7 @@ class ToolBar(tb3.ToolBar):
 		self.w.textSearch.setPlaceholderText('Search...')
 		self.w.textSearch.setMinimumWidth(120)
 		self.w.textSearch.setMaximumSize(QtCore.QSize(170, 16777215))
-		self.w.textSearch.textEditedUndelayed.connect(lambda *x: self.filtersChanged.emit())
-		self.w.textSearch.textEditDone.connect(lambda *x: self.filtersChanged.emit())
+		self.w.textSearch.funkyTextDone_notTested.connect(lambda *x: self.filtersChanged.emit())
 		self.mainLayout.addWidget(self.w.textSearch)
 
 		self.filterWidgets = {'search': self.w.textSearch}
@@ -96,8 +95,7 @@ class __OldToolBar(ToolBar):
 		self.w.textSearch.setPlaceholderText('Search...')
 		self.w.textSearch.setMinimumWidth(120)
 		self.w.textSearch.setMaximumSize(QtCore.QSize(170, 16777215))
-		self.w.textSearch.textEditedUndelayed.connect(lambda *x: self.filtersChanged.emit())
-		self.w.textSearch.textEditDone.connect(lambda *x: self.filtersChanged.emit())
+		self.w.textSearch.funkyTextDone_notTested.connect(lambda *x: self.filtersChanged.emit())
 
 		if DOUBLE_HEIGHT:
 			wrapWidgetInWidget(self, [self.w.titleLabel, self.w.textSearch], self.mainLayout)

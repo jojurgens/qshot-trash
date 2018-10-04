@@ -1,8 +1,8 @@
 from qshot.qt import QtGui
-import qshot.qt.widgets.lineEdit
+import qshot.qt.widgets.lineEdit2
 
 
-class SearchField(qshot.qt.widgets.lineEdit.ClearableLineEdit):
+class SearchField(qshot.qt.widgets.lineEdit2.FunkyLineEdit):
 	def __init__(self, parent):
 		assert parent is not None
 		super(SearchField, self).__init__(parent)

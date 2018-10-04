@@ -6,7 +6,7 @@ import qshot.lib.debug
 import qshot.api.query_custom as query_custom
 import qshot.qt.widgets.checkBoxCombo2015 as checkBoxCombo2015
 import  qshot.gui.sidebar.sidebar_box2 as sidebar_box2
-from qshot.qt.widgets import lineEdit as qLineEdit
+from qshot.qt.widgets import lineEdit2 as lineEdit
 from qshot.qt.widgets.separator import Separator
 from qshot.sm.gui import shotform_config as dconfig
 
@@ -86,9 +86,9 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 		row = self._add_label_widget_pair('Search Text', self.textSearchColumns)
 
 		# text search ClearableLineEdit
-		self.textSearch = qLineEdit.ClearableLineEdit(self)
+		self.textSearch = lineEdit.FunkyLineEdit(self)
 		self.textSearch.setPlaceholderText('Text search')
-		self.textSearch.textEditDone.connect(lambda *x: self.onChanged())
+		self.textSearch.funkyTextEditDone.connect(lambda *x: self.onChanged())
 		self.mainLayout.addWidget(self.textSearch)
 		self.widgets.append(self.textSearch)
 

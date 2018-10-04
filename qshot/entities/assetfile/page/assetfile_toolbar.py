@@ -186,7 +186,7 @@ class ToolBar(tb3.ToolBar):
 
 	def _add_text_search(self):
 		self.text_search_path = FunkyLineEdit(self)
-		self.text_search_path.textEditDone.connect(self._emit_filters_changed)
+		self.text_search_path.funkyTextEditDone.connect(self._emit_filters_changed)
 		self.text_search_path.setMaximumWidth(150)
 		self.text_search_path.setEnabled(True) # huh?
 		self.text_search_path.setPlaceholderText('File Path')

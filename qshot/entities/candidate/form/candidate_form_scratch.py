@@ -45,7 +45,7 @@ def connectWidgetToSave(self, name, widget):
 
 	elif isinstance(widget, FunkyLineEdit):
 			print 'Connect FunkyLineEdit', widget.objectName()
-			widget.textEditDone.connect(lambda: self.emitChanged())
+			widget.funkyTextDone_notTested.connect(lambda: self.emitChanged())
 
 	elif isinstance(widget, (details_widgets.CompletionTextEdit,
                              details_widgets.LineEdit)):
