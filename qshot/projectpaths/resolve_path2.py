@@ -308,7 +308,7 @@ def split_footage(path):
 	pathx = split_project(path)
 	if not pathx[1].lower().startswith('footage/'):
 		raise ResolveError("Failed to split on footage folder in path '%s'" % path)
-	return [pathx[0] / pathx[1][:7], pathx[1][8:]]
+	return [Path(pathx[0], pathx[1][:7], pathx[1][8:])]
 ##	return '/'.join(pathx.split('/')[1:])
 
 

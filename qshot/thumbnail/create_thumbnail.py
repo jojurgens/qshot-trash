@@ -371,6 +371,7 @@ def convert_image(source, target, fit='16:9',
 			image.convert(source, target, define = 'jpeg:size=720x720',
 			              pil=PIL_HACK, pil_square=PIL_SQUARE,
 			              flagstring = flagstring, overwrite = True, prnt=False)
+			_LOG.debug('Converted thumbnail in {0:.2f} sec'.format(time.time()-tm))
 			return target
 
 		else:
