@@ -37,8 +37,8 @@ class TabConfig(splitTabManager.SplitTabManager):
 				        'Movie', 'Version'):
 			self.addExplorerTab(TABS)
 
-		##if pageType == 'Asset':
-		##	self.addQload()
+		if pageType=='Asset' and qshot.DEV:
+			self._addQload()
 
 		if pageType in ('Asset','Sequence','Shot'):
 			self._addLinkedAssetSeqShot()
@@ -123,11 +123,11 @@ class TabConfig(splitTabManager.SplitTabManager):
 		              'icon': ima.icon2('fa.folder'),
 		              'trf_hello': '322ras'}])
 
-	def __addQload(self):
+	def _addQload(self):
 		self.tabs['bottom'].append(['qload',
 		                            {'class': qshot.gui.pages.tabs.tabpanels.QloadTab,
 		                             'trf_pageType': 'QLoad',
-		                             'code': TABNAMES.explore,
+		                             'code': TABNAMES.qload,
 		                             'title': 'QLoad',
 		                             'icon': qicons.qshot.load4_grey.QIcon,
 		                             'trf_hello': '23e2'}])

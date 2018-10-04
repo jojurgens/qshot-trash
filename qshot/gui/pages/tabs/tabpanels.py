@@ -102,15 +102,21 @@ class QloadTab(PagePanel):
 	def buildPanel(self):
 		#PagePanel.buildPanel(self) # super
 		import qshot.apps.published.manage as qload
+		import qshot.apps.published.published_window as qload_window
+
 		app, window = qload.launch(self, show=False)
+		isinstance(window, qload_window.PublishedWindow)
+
 		self.qloadApp = app
 		self.qloadWindow = window
 		self.content = window.fileList
 		window.sidebar.hide()
+		self.qloadWindow.fileList.gui.page_layout.mainSplitter_contentRight.hide()
 		self.addWidget(window.centralWidget())
 
 	def loadPanel(self, entities):
-		self.qloadWindow.loadFileList([entities[0]])
+		self.qloadWindow.context_change_does_everything('assetListSelectionChanged',
+		                                                entities = [entities[0]])
 
 
 class SeqList_on_AssPage(PagePanel):
