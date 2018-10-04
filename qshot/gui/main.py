@@ -412,6 +412,13 @@ class QshotWindow(qtwindow.MainWindow):
 
 		def escPressed(*x):
 			self._log.debug('')
+			# First see if focused widget has an Escape key handler
+			focused = QtGui.QApplication.focusWidget()
+			if hasattr(focused, 'escapePressed'):
+				handled = focused.escapePressed()
+				if handled:
+					return
+
 			if self.gui.launcher and self.gui.launcher.isVisible():
 				self.gui.launcher.hide()
 			for k in ('gallery','note','explorer'):

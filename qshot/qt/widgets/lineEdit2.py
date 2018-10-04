@@ -115,7 +115,8 @@ class FunkyLineEdit(QtGui.QLineEdit):
 		if event.type() == QtCore.QEvent.KeyPress:
 			key = event.key()
 			if key == Qt.Key_Escape:
-				# I don't think this event is caught
+				# This may not be caught if parent window has an Escape key action.
+				# If so, hook up to ``escapePressed``
 				self.clear()
 			##if key in (Qt.Key_Enter, Qt.Key_Return, Qt.Key_Tab, Qt.Key_Escape):
 			##	print 'event Key_Enter', key == Qt.Key_Enter; print 'event Key_Return', key == Qt.Key_Return
@@ -127,6 +128,13 @@ class FunkyLineEdit(QtGui.QLineEdit):
 				else:
 					event.ignore()
 		return super(FunkyLineEdit, self).event(event)
+
+	def escapePressed(self):
+		"""
+		We may ned the Escape key for other things in the gui, so the parent
+		window/widget should catch Esc presses and call this"""
+		self.clear()
+		return True
 
 	def updateClearButton(self, text):
 		if self.clearButton:
