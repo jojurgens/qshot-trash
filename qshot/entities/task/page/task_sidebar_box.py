@@ -563,11 +563,20 @@ class DateBox2(DateBox):
 		self.signal_box_is_dirty.emit(self.gui.enable_filters.isChecked())
 		self.signal_box_changed_2015.emit()
 
-
 	def get_filters(self, caller='?'):
 		import task_sidebar_scratch
 		reload(task_sidebar_scratch)
 		return task_sidebar_scratch.get_filters(self)
+
+	def saveSettings(self):
+		settings = self.get_filters(newStyleBitch=True)
+		#qsettings = QtCore.QSettings(*qshot.__id__)
+		#qsettings.setValue('widgets///'+self.objectName(), settings['gui'])
+
+	#@qshot.catch_errors
+	def applySettings(self, settings=None):
+		self
+
 ##
 ##
 ##		combo_value = qth.getValue(self.gui.comboBox)
@@ -595,7 +604,6 @@ class DateBox2(DateBox):
 ##				values['custom'] = custom
 ##			else:
 ##				values['date'] = date
-		return values
 
 
 

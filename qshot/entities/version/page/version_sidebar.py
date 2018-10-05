@@ -9,6 +9,7 @@ import qshot.entities.shot.page.shot_sidebar as shot_sidebar
 import qshot.gui.pages.sidebar_seqlist as sidebar_seqlist
 import qshot.entities.project.page.project_sidebar as project_sidebar
 import qshot.entities.task.page.task_sidebar_box as task_sidebar_box
+import qshot.entities.version.page.version_filter_presets as filter_presets
 import qshot.sql.helpers as sqh
 import qshot.config_tasks as config_tasks
 
@@ -155,6 +156,30 @@ class SideBar(shot_sidebar.SideBar):
 		                                       tags,
 		                                       setHeightFromItemCount=True)
 		self.accordions['tags'] = ADD('tags', 'Tags', self.boxes['tags'], False)
+	def addPresetCombo(self):
+		self.bookMarkWidget = QtGui.QWidget(self)
+
+		label = QtGui.QLabel('Filter Presets:')
+		label.setFixedWidth(70)
+		self.presetCombo = QtGui.QComboBox(self)
+		for x in ('None',
+	              'Animation Review',
+	              'Lighting Review',
+	              'Vfx review',
+	              'Render Review',
+	              'Comp Review',
+	              'This Week',
+	              'Today'):
+			self.presetCombo.addItem(x)
+		self.presetCombo.currentIndexChanged.connect(
+		    lambda idx: filter_presets.presetMenuChanged(self))
+
+		lay = QtGui.QHBoxLayout(self.bookMarkWidget)
+		lay.setContentsMargins(5,0,0,5) # ltrb
+		lay.addWidget(label)
+		lay.addWidget(self.presetCombo)
+		self.mainLayout.addLayout(lay)
+		self.mainLayout.insertWidget(0, self.bookMarkWidget)
 
 	def _after_build(self):
 		super(SideBar, self)._after_build()
@@ -168,6 +193,7 @@ class SideBar(shot_sidebar.SideBar):
 		if NEW_BOXES:
 			self.accordions['dates'].setCollapsed(True)
 			self.accordions['filetypes'].setCollapsed(True)
+		self.addPresetCombo()
 
 
 	def get_filters(self, caller='?'):
