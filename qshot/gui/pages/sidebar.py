@@ -508,7 +508,6 @@ class FilterBox(Box):
 			self.save_settings()
 		super(FilterBox, self).hideEvent(event)
 
-
 	def destroy(self):
 		self.__debug('')
 		super(FilterBox, self).destroy()
@@ -530,12 +529,13 @@ class FilterBox(Box):
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		return qsettings.value('widgets///'+self.objectName(), {})
 
-	def apply_settings(self):
+	def apply_settings(self, settings=None): # @presets
 		self.__debug('')
-		qsettings = self.get_saved_settings()
-		slected = qsettings.get('selected')
-		if slected:
-			self.listWidget.selectByValue(0, slected, blockSignals=True)
+		if not settings:
+			qsettings = self.get_saved_settings()
+			settings = qsettings.get('selected')
+		if settings:
+			self.listWidget.selectByValue(0, settings, blockSignals=True)
 			self.set_box_dirty(True)
 
 

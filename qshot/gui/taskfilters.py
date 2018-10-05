@@ -66,7 +66,9 @@ class TaskFilters(QtGui.QWidget):
 ##		self.rows['all'] = row
 
 		for step in self.steps:
-			if 'solan' in self.projectname and step in ('animatic','resize','denoise'):
+			if 'solan' in self.projectname and step in ('animatic', 'resize', 'denoise'):
+				continue # dbconfig
+			if 'sabeltann' in self.projectname and step in ('animatic', 'editorial', 'preview'):
 				continue # dbconfig
 			if self.projectname=='elias' and step == ('animatic'):
 				continue # dbconfig
@@ -229,8 +231,8 @@ class TaskFilters(QtGui.QWidget):
 			for clause in settings['clauses']:
 				widget = self.rows.get(clause['step'])
 				if widget:
-					widget.setValues(status = clause['status'],
-						             artist = clause['user'],
+					widget.setValues(status = clause.get('status'),
+						             artist = clause.get('user'),
 						             operator = clause['operator'])
 
 
