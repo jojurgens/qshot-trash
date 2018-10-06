@@ -9,8 +9,8 @@ import qshot.config
 import qshot.icons2 as qicons
 from qshot.config_tasks import STATUSES
 import qshot._timing
-from .. import config as qgridconfig
-from .. config import THUMBNAIL_CONFIG, QT_IMAGE_CLASS
+from qshot.qgrid2 import config as qgridconfig
+from qshot.qgrid2.config import THUMBNAIL_CONFIG, QT_IMAGE_CLASS
 from delegates_base import BaseDelegate
 
 if qgridconfig.FAST_AND_BUGGY:

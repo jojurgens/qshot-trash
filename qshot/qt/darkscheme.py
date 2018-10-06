@@ -414,9 +414,10 @@ class EditScheme(QtGui.QDialog):
 		                   ('window',     palette.window().color().red()),
 		                   ('text',       palette.text().color().red()),
 		                   ('button',     palette.button().color().red()),
-		                   ('grid lines', look.colors.grid['gridLines'][0]),
-		                   ('row light',  look.colors.grid['rowLight'][0]),
-		                   ('row dark',   look.colors.grid['rowLight'][0]),]:
+		                   #('grid lines', look.colors.grid['gridLines'][0]),
+		                   #('row light',  look.colors.grid['rowLight'][0]),
+		                   #('row dark',   look.colors.grid['rowLight'][0]),
+		                   ]:
 			label = QtGui.QLabel(name.capitalize())
 			slider = QtGui.QSlider()
 			slider.setOrientation(Qt.Horizontal)

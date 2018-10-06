@@ -115,7 +115,7 @@ if 1:
 ##		return widget
 
 
-		import qshot.qt.widgets.completer as cmpl
+		import qshot.qt.widgets.crap.completer as cmpl
 
 		self.model = self.parent().model()
 		self.index = index

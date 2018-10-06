@@ -21,13 +21,13 @@ class TextItem(QGraphicsItem):
         self.font1.setBold(True)
         self.font1.setPixelSize(ITEM_HEIGHT / 2)
         self.font2.setPixelSize(ITEM_HEIGHT / 2)
-        self.offset = QFontMetrics(self.font1).width(self.str1) + 15    
-        
+        self.offset = QFontMetrics(self.font1).width(self.str1) + 15
+
     def boundingRect(self):
         return QRectF(0, 0, ITEM_WIDTH, ITEM_HEIGHT)
-    
+
     def paint(self, painter, option, widget):
-        if option.state & QStyle.State_Selected: 
+        if option.state & QStyle.State_Selected:
             painter.fillRect(self.boundingRect(), QColor(0, 128, 240))
             painter.setPen(Qt.white)
         else:
@@ -35,10 +35,10 @@ class TextItem(QGraphicsItem):
             painter.drawRect(self.boundingRect())
             painter.setPen(Qt.black)
         painter.setFont(self.font1)
-        painter.drawText(QRect(10, 0, self.offset, ITEM_HEIGHT), 
+        painter.drawText(QRect(10, 0, self.offset, ITEM_HEIGHT),
                          Qt.AlignVCenter, self.str1)
         painter.setFont(self.font2)
-        painter.drawText(QRect(self.offset, 0, ITEM_WIDTH, ITEM_HEIGHT), 
+        painter.drawText(QRect(self.offset, 0, ITEM_WIDTH, ITEM_HEIGHT),
                          Qt.AlignVCenter, self.str2)
 
 
@@ -54,7 +54,7 @@ def colorPairs(max):
     for i in range(num):
         for j in range(num):
             combinedColors.append("%s %s" % (colors[i], colors[j]))
-            
+
     # randomize it
     colors = []
     while len(combinedColors):
@@ -65,7 +65,7 @@ def colorPairs(max):
             break
 
     return colors
-  
+
 if __name__=='__main__':
     with open('loremipsum.html','w') as f:
         text = """Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aliquam non vestibulum sem. Pellentesque aliquam, metus ac rutrum sollicitudin, ligula ante faucibus massa, vel venenatis erat erat gravida eros. Donec ac dolor sed tortor vulputate scelerisque facilisis blandit nulla. Curabitur consectetur nisl orci, imperdiet tincidunt lectus vestibulum sed. Cum sociis natoque penatibus et magnis dis parturient montes, nascetur ridiculus mus. Donec quis mattis sapien, eu eleifend eros. Vestibulum pharetra velit ut nulla convallis sollicitudin. Duis vitae odio nunc. Suspendisse luctus semper porttitor. Aenean dolor erat, fermentum id efficitur id, faucibus at nisi. Phasellus gravida sapien libero, in mattis mauris sodales eget. Etiam mattis fermentum nulla id fermentum.
@@ -81,10 +81,10 @@ Nulla condimentum facilisis lectus eu accumsan. In consectetur vulputate ultrice
 """
         text = ''.join(['%i<br>'%i for i in range(1000)])
         f.write(text)
-        
+
 if __name__ == "__main__":
     app = QApplication(sys.argv)
-    
+
     colors = colorPairs(5000)
     scene = QGraphicsScene()
     scene.setItemIndexMethod(QGraphicsScene.NoIndex)
@@ -95,7 +95,7 @@ if __name__ == "__main__":
         item.setPos(0, i * ITEM_HEIGHT)
         item.setFlag(QGraphicsItem.ItemIsSelectable, True)
         i += 1
-        
+
     scene.setItemIndexMethod(QGraphicsScene.BspTreeIndex)
 
     canvas = QGraphicsView()
@@ -105,13 +105,13 @@ if __name__ == "__main__":
     canvas.setWindowTitle("Flickable Canvas")
     canvas.show()
 
-    web = QWebView()
-    web.setUrl(QUrl("loremipsum.html"))
-    web.setWindowTitle("Flickable Web View")
-    web.show()
-    
+    #web = QWebView()
+    #web.setUrl(QUrl("loremipsum.html"))
+    #web.setWindowTitle("Flickable Web View")
+    #web.show()
+
     charm = FlickCharm()
     charm.activateOn(canvas)
-    charm.activateOn(web)
-    
+    #charm.activateOn(web)
+
     sys.exit(app.exec_())

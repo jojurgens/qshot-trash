@@ -14,9 +14,9 @@ __version__ = '0.0.1'
 #*******************************************************************
 #
 #*******************************************************************
-class DragTableMimeData(QtCore.QMimeData):
+class _DragTableMimeData(QtCore.QMimeData):
 
-	#_debug = register_logger(_logname+'.DragTableMimeData').debug
+	#_debug = register_logger(_logname+'._DragTableMimeData').debug
 	MIME_TYPE = '{e336d7ec-309f-11dc-a5f6-d5c266d865d5}'
 
 	def __init__(self, data):
@@ -43,10 +43,10 @@ class DragTableMimeData(QtCore.QMimeData):
 #
 #*******************************************************************
 # TODO: maybe check for object identity instead of mimeDataFormat
-#             to enshure internal drag/dropp.
+#             to ensure internal drag/dropp.
 
-class RowDragTable(QtGui.QTableWidget):
-	"""TableWidget that allows the user to arrange the taable by draging Comut around
+class _RowDragTable(QtGui.QTableWidget):
+	"""TableWidget that allows the user to arrange the table by draging Comut around
 
 
 	The widget supports the following keycuts:
@@ -56,7 +56,7 @@ class RowDragTable(QtGui.QTableWidget):
 	"Del" = deletes the current row
 	"""
 	rowMoved = QtCore.Signal(int, int)
-	_debug = register_logger(_logname+'.RowDragTable').debug
+	_debug = register_logger(_logname+'._RowDragTable').debug
 
 	def __init__(self, parent, canDelete=True):
 		"""
@@ -80,12 +80,12 @@ class RowDragTable(QtGui.QTableWidget):
 	## events
 	###################################################
 	def dragEnterEvent(self, event):
-		if event.mimeData().hasFormat(DragTableMimeData.MIME_TYPE):
+		if event.mimeData().hasFormat(_DragTableMimeData.MIME_TYPE):
 			event.acceptProposedAction()
 
 
 	def dragMoveEvent(self, event):
-		if event.mimeData().hasFormat(DragTableMimeData.MIME_TYPE):
+		if event.mimeData().hasFormat(_DragTableMimeData.MIME_TYPE):
 			event.accept()
 		else:
 			event.ignore()
@@ -93,8 +93,8 @@ class RowDragTable(QtGui.QTableWidget):
 
 	def dropEvent(self, event):
 		self._debug('')
-		if event.mimeData().hasFormat(DragTableMimeData.MIME_TYPE):
-			indexFrom = event.mimeData().data(DragTableMimeData.MIME_TYPE)
+		if event.mimeData().hasFormat(_DragTableMimeData.MIME_TYPE):
+			indexFrom = event.mimeData().data(_DragTableMimeData.MIME_TYPE)
 
 			item = self.itemAt(event.pos() )
 			if item is None:
@@ -161,7 +161,7 @@ class RowDragTable(QtGui.QTableWidget):
 		item = self.itemAt(event.pos() )
 		if item is not None:
 			drag = QtGui.QDrag(self)
-			mimeData = DragTableMimeData(item.row() )
+			mimeData = _DragTableMimeData(item.row() )
 			drag.setMimeData(mimeData)
 			dropAction = drag.start(QtCore.Qt.MoveAction)
 
@@ -261,7 +261,7 @@ class DataTableDialog(QtGui.QWidget):
 
 	def build(self):
 		self._debug('')
-		t = self.table = RowDragTable(self)
+		t = self.table = _RowDragTable(self)
 		t.horizontalHeader().hide()
 		t.setColumnCount(1)
 
@@ -364,10 +364,10 @@ class DataTableDialog(QtGui.QWidget):
 
 
 #****************************************************************************
-def _testDragTable():
+def _demo():
 	import sys
-	words = ('aardvark,alligator,anteater,antelope,ape,armadillo,ass,baboon,badger,bat,bear,bear,beaver,bighorn,bison,boar,buffalo,bull,bunny,burro,camel,canary,cat,chameleon,chamois,cheetah,chimpanzee,chinchilla,chipmunk,cow,coyote,crocodile,crow,deer,dingo,doe,dog,donkey,dromedary,duckbill,elephant,elk,fawn,ferret,finch,fish,fox,frog,gazelle,giraffe,gnu,goat,gopher,gorilla,grizzly_bear,ground_hog,guanaco,guinea_pig,hamster,hare,hedgehog,hippopotamus,hog,horse,hyena,ibex,iguana,impala,jackal,jaguar,jerboa,kangaroo,kid,kitten,koala,koodoo,'
-	         'lamb,lemur,leopard,lion,lizard,llama,lovebird,lynx,mandrill,mare,mink,mole,mongoose,monkey,moose,mountain_goat,mouse,mule,musk_deer,musk_ox,muskrat,mustang,mynah_bird,newt,ocelot,opossum,orangutan,otter,ox,panda,panther,parakeet,parrot,peccary,pig,platypus,polar,pony,porcupine,porpoise,prairie_dog,puma,puppy,rabbit,raccoon,ram,rat,reindeer,reptile,rhinoceros,salamander,seal,sheep,silver_fox,skunk,sloth,snake,springbok,squirrel,stallion,steer,tapir,tiger,toad,turtle,walrus,warthog,waterbuck,weasel,whale,wildcat,wolf,wolverine,wombat,woodchuck')
+	#words = ('aardvark,alligator,anteater,antelope,ape,armadillo,ass,baboon,badger,bat,bear,bear,beaver,bighorn,bison,boar,buffalo,bull,bunny,burro,camel,canary,cat,chameleon,chamois,cheetah,chimpanzee,chinchilla,chipmunk,cow,coyote,crocodile,crow,deer,dingo,doe,dog,donkey,dromedary,duckbill,elephant,elk,fawn,ferret,finch,fish,fox,frog,gazelle,giraffe,gnu,goat,gopher,gorilla,grizzly_bear,ground_hog,guanaco,guinea_pig,hamster,hare,hedgehog,hippopotamus,hog,horse,hyena,ibex,iguana,impala,jackal,jaguar,jerboa,kangaroo,kid,kitten,koala,koodoo,'
+	#         'lamb,lemur,leopard,lion,lizard,llama,lovebird,lynx,mandrill,mare,mink,mole,mongoose,monkey,moose,mountain_goat,mouse,mule,musk_deer,musk_ox,muskrat,mustang,mynah_bird,newt,ocelot,opossum,orangutan,otter,ox,panda,panther,parakeet,parrot,peccary,pig,platypus,polar,pony,porcupine,porpoise,prairie_dog,puma,puppy,rabbit,raccoon,ram,rat,reindeer,reptile,rhinoceros,salamander,seal,sheep,silver_fox,skunk,sloth,snake,springbok,squirrel,stallion,steer,tapir,tiger,toad,turtle,walrus,warthog,waterbuck,weasel,whale,wildcat,wolf,wolverine,wombat,woodchuck')
 	words = (u'Øyvind,Åse,Bæpe,æøå')
 	words = words.split(u',')
 	from qshot.qt.darkscheme import applyScheme
@@ -388,4 +388,4 @@ def _testDragTable():
 #********************************************************************
 if __name__ == '__main__':
 	pass
-	_testDragTable()
+	_demo()

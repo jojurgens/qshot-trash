@@ -1,8 +1,13 @@
-"""LineEdit with pretty completer popup.
+"""
+LineEdit with completer popup.
 Adapted from tabtabtab for Nuke by tvnamer
 
 Original version's homepage: https://github.com/dbr/tabtabtab-nuke
 License: http://unlicense.org/
+
+Disgusting mess code  - this overlaps with a lot of other widgets, but it's
+the only auto completish version. Used by QGrid's CompleterDelegate, which is
+only used by the Asset grid (type, subtype, technique)
 """
 
 __version__ = (1, 5)
@@ -63,24 +68,24 @@ from qshot.qt import QtGui, QtCore, Qt
 ##    return found
 
 
-def nonconsec_find(needle, haystack, anchored = False):
+def _nonconsec_find(needle, haystack, anchored = False):
 	"""checks if each character of "needle" can be found in order (but not
 	necessarily consecutivly) in haystack.
 	For example, "mm" can be found in "matchmove", but not "move2d"
 	"m2" can be found in "move2d", but not "matchmove"
 
-	>>> nonconsec_find("m2", "move2d")
+	>>> _nonconsec_find("m2", "move2d")
 	True
-	>>> nonconsec_find("m2", "matchmove")
+	>>> _nonconsec_find("m2", "matchmove")
 	False
 
 	Anchored ensures the first letter matches
 
-	>>> nonconsec_find("atch", "matchmove", anchored = False)
+	>>> _nonconsec_find("atch", "matchmove", anchored = False)
 	True
-	>>> nonconsec_find("atch", "matchmove", anchored = True)
+	>>> _nonconsec_find("atch", "matchmove", anchored = True)
 	False
-	>>> nonconsec_find("match", "matchmove", anchored = True)
+	>>> _nonconsec_find("match", "matchmove", anchored = True)
 	True
 	"""
 
@@ -186,9 +191,9 @@ class NodeWeights(object):
         self._weights[key] += 1
 """
 
-class NodeModel(QtCore.QAbstractListModel):
+class _NodeModel(QtCore.QAbstractListModel):
 	def __init__(self, mlist, weights, num_items = 15, filtertext = ""):
-		super(NodeModel, self).__init__()
+		super(_NodeModel, self).__init__()
 
 		self.weights = weights or {}
 		self.num_items = num_items
@@ -215,7 +220,7 @@ class NodeModel(QtCore.QAbstractListModel):
 ##			# Turn "3D/Shader/Phong" into "Phong [3D/Shader]"
 ##			uiname = "%s [%s]" % (n.rpartition("/")[2], n.rpartition("/")[0])
 
-			if nonconsec_find(filtertext, n, anchored=True):
+			if _nonconsec_find(filtertext, n, anchored=True):
 				# Matches, get weighting and add to list of stuff
 				score = 0#self.weights.get(n)
 
@@ -296,7 +301,7 @@ class NodeModel(QtCore.QAbstractListModel):
 		return selected_data
 
 
-class TabyLineEdit(QtGui.QLineEdit):
+class _TabyLineEdit(QtGui.QLineEdit):
 	pressed_arrow = QtCore.Signal(str)
 	cancelled = QtCore.Signal()
 
@@ -331,7 +336,7 @@ class TabyLineEdit(QtGui.QLineEdit):
 			return True
 
 		else:
-			return super(TabyLineEdit, self).event(event)
+			return super(_TabyLineEdit, self).event(event)
 
 	def closeEvent(self, event):
 		event.ignore()
@@ -355,7 +360,7 @@ class CompleterWidget(QtGui.QWidget):
 		super(CompleterWidget, self).__init__(parent = parent)
 		self.auto_resize = auto_resize
 		# Input box
-		self.input = TabyLineEdit()
+		self.input = _TabyLineEdit()
 		self.input.setText(default_value)
 
 		"""
@@ -379,7 +384,7 @@ class CompleterWidget(QtGui.QWidget):
 		"""
 
 		# List of stuff, and associated model
-		self.things_model = NodeModel(nodes, weights = {})
+		self.things_model = _NodeModel(nodes, weights = {})
 		self.things = QtGui.QListView(self)
 		self.things.setModel(self.things_model)
 

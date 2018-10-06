@@ -58,7 +58,7 @@ def get_active_users_by_location():
 	animando = [usr for usr in users.active if usr['location'] and usr['location'].lower() == 'animando']
 
 	locations = {
-	    'oslo':     ['Qvisten Oslo', oslo],
+	    'oslo':     ['Qvisten Oslo', oslo[:33]],
 	    'grini':    ['Qvisten Grini', grini],
 	    'animando': ['Animando', animando],
 	    'external': ['External', external],

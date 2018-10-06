@@ -1,7 +1,7 @@
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
-import qshot.gui.widgets.combos as widgets
+import qshot.gui.widgets as widgets
 import qshot.api.db as db
 import qshot.config as CONFIG
 from qshot.loggers import register_logger, get_logname

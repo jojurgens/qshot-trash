@@ -1,21 +1,18 @@
 # -*- coding: utf-8-*-
 
-import sys
-import qshot
-from qshot.qt import QtGui, QtCore, Qt
-import qshot.icons2 as qicons
-import qshot.icons2 as qicons2
-import qshot.qt.qthelpers as qth
-import qshot.loggers as loggers
-import qshot.config as CONFIG
-import qshot.config as qshconfig
-import qshot.config_tasks as config_tasks
-_LOGNAME = loggers.get_logname(__file__)
+import qshot as _qshot
+from qshot.qt import QtGui as _QtGui, QtCore as _QtCore, Qt as _Qt
+import qshot.icons2 as _qicons
+import qshot.qt.qthelpers as _qth
+import qshot.loggers as _loggers
+import qshot.config as _CONFIG
+import qshot.config_tasks as _config_tasks
+_LOGNAME = _loggers.get_logname(__file__)
 
-class EntityMenu(QtGui.QMenu): # used in 2.6
-	signal_entitymenu_changed = QtCore.Signal(object)
-	signal_entitymenu_saved = QtCore.Signal(object)
-	_log = loggers.register_logger(_LOGNAME+'.EntityMenu')
+class EntityMenu(_QtGui.QMenu): # used in 2.6
+	signal_entitymenu_changed = _QtCore.Signal(object)
+	signal_entitymenu_saved = _QtCore.Signal(object)
+	_log = _loggers.register_logger(_LOGNAME+'.EntityMenu')
 
 	def __init__(self, parent):
 		super(EntityMenu, self).__init__(parent)
@@ -37,22 +34,22 @@ class EntityMenu(QtGui.QMenu): # used in 2.6
 
 		self.blockSignals(True)
 		if first_empty:
-			action = qth.makeAction(self, '',
-			                        lambda *x: self._on_changed(None))
+			action = _qth.makeAction(self, '',
+			                         lambda *x: self._on_changed(None))
 			action.ENTITY = None
 
 		for entity in data:
 			icon = (None, qicons.Icon(entity['icon']).getQIcon())['icon' in entity]
-			action = qth.makeAction(self, entity[display_key],
-			                        lambda x, e=entity: self._on_changed(e),
-			                        icon,
-			                        checkable=True)
+			action = _qth.makeAction(self, entity[display_key],
+			                         lambda x, e=entity: self._on_changed(e),
+			                         icon,
+			                         checkable=True)
 			action.ENTITY = entity
 		self.blockSignals(False)
 		self._refresh_check_state(checked)
 
-		if CONFIG.debug['show_menu_labels']:
-			qth.makeAction(self, 'm-2882')
+		if _CONFIG.debug['show_menu_labels']:
+			_qth.makeAction(self, 'm-2882')
 
 	def _refresh_check_state(self, entity):
 		if not entity:
@@ -65,7 +62,7 @@ class EntityMenu(QtGui.QMenu): # used in 2.6
 				print 'EntityMenu error: Action has no entity attribute'
 				return
 			if ac.ENTITY is None:
-				#if qshot.USERNAME in ('jo','joju'):
+				#if _qshot.USERNAME in ('jo','joju'):
 				#	raise Exception('sdkjskdjskjdsj')
 				ac.ENTITY
 			else:
@@ -77,12 +74,12 @@ class EntityMenu(QtGui.QMenu): # used in 2.6
 		self.signal_entitymenu_changed.emit(entity)
 
 
-class EntityCombo(QtGui.QComboBox): # used in 2.6
-	signal_combo_changed = QtCore.pyqtSignal(object)
+class EntityCombo(_QtGui.QComboBox): # used in 2.6
+	signal_combo_changed = _QtCore.pyqtSignal(object)
 
 	def __init__(self, parent):
 		super(EntityCombo, self).__init__(parent)
-		self._log = loggers.register_logger(_LOGNAME+'.'+self.__class__.__name__)
+		self._log = _loggers.register_logger(_LOGNAME+'.'+self.__class__.__name__)
 		self.DICT = self.__dict__
 		self.data = None
 		self.first_empty = None
@@ -122,7 +119,7 @@ class EntityCombo(QtGui.QComboBox): # used in 2.6
 		self.setToolTip(self.data[idx]['name'])
 		self.setStatusTip(self.data[idx]['name'])
 
-	@qshot.catch_errors
+	@_qshot.catch_errors
 	def get_value(self):
 		self._log.nag2('')
 		if not self.data:
@@ -141,17 +138,17 @@ class EntityCombo(QtGui.QComboBox): # used in 2.6
 		if not self.data:
 			return
 		if value in (None,''):
-			qth.setComboValue(self, '', blockSignals)
+			_qth.setComboValue(self, '', blockSignals)
 			return
 
 		data_by_code = dict((d['code'], d) for d in self.data)
 		if value in data_by_code:
-			qth.setComboValue(self, data_by_code[value]['name'], blockSignals)
+			_qth.setComboValue(self, data_by_code[value]['name'], blockSignals)
 			return
 		elif 'name' in self.data[0].keys():
 			data_by_name = dict((d['name'], d) for d in self.data)
 			if value in data_by_name:
-				qth.setComboValue(self, data_by_name[value], blockSignals)
+				_qth.setComboValue(self, data_by_name[value], blockSignals)
 				return
 		raise ValueError(value)
 
@@ -160,9 +157,9 @@ class EntityCombo2(EntityCombo): # used in 2.6
 
 	def __init__(self, parent, data=None, display_key='name', first_empty=True):  # used in 2.6
 		assert parent is not None
-		QtGui.QComboBox.__init__(self, parent)
+		_QtGui.QComboBox.__init__(self, parent)
 		self.DICT = self.__dict__
-		self._log = loggers.register_logger(_LOGNAME+'.'+self.__class__.__name__)
+		self._log = _loggers.register_logger(_LOGNAME+'.'+self.__class__.__name__)
 
 		self.data = data
 		self.first_empty = first_empty
@@ -178,12 +175,12 @@ class ArtistCombo(EntityCombo2): # used in 2.6
 		self._log.nag('')
 
 
-class StepCombo(QtGui.QComboBox): # used in 2.6
-	changed = QtCore.pyqtSignal(unicode)
+class StepCombo(_QtGui.QComboBox): # used in 2.6
+	changed = _QtCore.pyqtSignal(unicode)
 	tip = 'Select pipeline step to use for image sequence paths and Rv playback'
-	__debug = loggers.register_logger(_LOGNAME+'.StepCombo').debug
+	__debug = _loggers.register_logger(_LOGNAME+'.StepCombo').debug
 
-	_steps = config_tasks.Steps3()
+	_steps = _config_tasks.Steps3()
 
 	def __init__(self, owner, layout=None, steps=None, page_type=''):
 		super(StepCombo, self).__init__(owner)
@@ -191,12 +188,12 @@ class StepCombo(QtGui.QComboBox): # used in 2.6
 		self.__debug('')
 		self.page_type = page_type
 
-		self.setStyleSheet(CONFIG.look['stylesheets']['noChromeCombo'])
+		self.setStyleSheet(_CONFIG.look['stylesheets']['noChromeCombo'])
 		self.setToolTip(self.tip)
 		self.setStatusTip(self.tip)
 		self.setMinimumWidth(78)
 		self.setMaximumWidth(78)
-		self.view().setFocusPolicy(QtCore.Qt.NoFocus)
+		self.view().setFocusPolicy(_QtCore._Qt.NoFocus)
 		self.view().setMinimumWidth(84)
 		self.view().setMinimumHeight(45 + len(steps)*15)
 
@@ -209,7 +206,7 @@ class StepCombo(QtGui.QComboBox): # used in 2.6
 		self.steps = steps
 
 		if len(steps)>1:
-			self.addItem(qicons2.qshot.sg_task.getQIcon(), 'Date')
+			self.addItem(qicons2._qshot.sg_task.getQIcon(), 'Date')
 			self.addItem(qicons2.shotgun.Task.getQIcon(), 'Step')
 			self.addItem('')
 
@@ -218,11 +215,11 @@ class StepCombo(QtGui.QComboBox): # used in 2.6
 			if step.code=='date':
 				self.setItemData(i, ("Always play the newest version. If an anim blast "
 				                     "is newer than a render, for example, the anim "
-				                     "blast will be played."), Qt.ToolTipRole)
+				                     "blast will be played."), _Qt.ToolTipRole)
 			if step.code=='step':
 				self.setItemData(i, ("Always play the version that exists for the highest step. "
 				                     "If there's a new, approved Anim blast, and an old, "
-				                     "rejected render, the render will still be played."), Qt.ToolTipRole)
+				                     "rejected render, the render will still be played."), _Qt.ToolTipRole)
 
 
 	tooltips = {
@@ -244,7 +241,7 @@ class StepCombo(QtGui.QComboBox): # used in 2.6
 		self.setStatusTip(tip)
 
 		if step.lower() in ('date','status', 'step'):
-			qth.setComboValue(self, step.capitalize(), True)
+			_qth.setComboValue(self, step.capitalize(), True)
 			return
 
 		if isinstance(step, basestring):
@@ -266,7 +263,7 @@ class StepCombo(QtGui.QComboBox): # used in 2.6
 		return str(self.currentText()).lower()
 
 
-class RotatedLabel(QtGui.QLabel):
+class RotatedLabel(_QtGui.QLabel):
 	def __init__(self, text, direction=-90):
 		super(RotatedLabel, self).__init__(text)
 		self.text = text
@@ -275,9 +272,9 @@ class RotatedLabel(QtGui.QLabel):
 		self.direction = direction
 
 	def paintEvent(self, event):
-		painter = QtGui.QPainter(self)
-		#painter.setPen(QtGui.QColor(111,12,213))
-		painter.setPen(QtGui.QColor(200,200,200))
+		painter = _QtGui.QPainter(self)
+		#painter.setPen(_QtGui.QColor(111,12,213))
+		painter.setPen(_QtGui.QColor(200,200,200))
 		if self.direction==-90:
 			painter.translate(20, self.height())
 		painter.rotate(self.direction)
@@ -285,12 +282,12 @@ class RotatedLabel(QtGui.QLabel):
 		painter.end()
 
 
-class FlatHoverButt(QtGui.QPushButton): # used in 2.6
+class FlatHoverButt(_QtGui.QPushButton): # used in 2.6
 	def __init__(self, parent, text='', tip='', icon=None, width=0):
 		super(FlatHoverButt, self).__init__(parent)
 		self.setFlat(True)
 		self.setMouseTracking(True)
-		self.setFocusPolicy(Qt.NoFocus)
+		self.setFocusPolicy(_Qt.NoFocus)
 		if text:
 			self.setText(text)
 		if tip:
@@ -311,9 +308,9 @@ class FlatHoverButt(QtGui.QPushButton): # used in 2.6
 		self.setFlat(True)
 
 
-class DropThumbnail(QtGui.QPushButton): # used in 2.6
-	signal_receivedDrop = QtCore.pyqtSignal(list)
-	__debug = loggers.register_logger(_LOGNAME+'.DropThumbnail').debug
+class DropThumbnail(_QtGui.QPushButton): # used in 2.6
+	signal_receivedDrop = _QtCore.pyqtSignal(list)
+	__debug = _loggers.register_logger(_LOGNAME+'.DropThumbnail').debug
 
 	def __init__(self, parent, setImageOnDrop=True):
 		assert parent is not None
@@ -328,16 +325,16 @@ class DropThumbnail(QtGui.QPushButton): # used in 2.6
 		self.setMaximumHeight(292)
 		self.setMaximumWidth(165)
 		self.setAcceptDrops(True)
-		self.setIconSize(QtCore.QSize(290, 163))
+		self.setIconSize(_QtCore.QSize(290, 163))
 
 	def setImage(self, path):
 		self.__debug('')
 		self.path = path
-		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(path))
+		icon1 = _QtGui.QIcon()
+		icon1.addPixmap(_QtGui.QPixmap(path))
 		self.setIcon(icon1)
 		print 'processEvents 84878'
-		QtGui.QApplication.processEvents()
+		_QtGui.QApplication.processEvents()
 		print 'processEvents 84878 done'
 
 	def getValue(self):
@@ -366,19 +363,19 @@ class DropThumbnail(QtGui.QPushButton): # used in 2.6
 			self.setImage(l[0])
 
 
-class ProjectMenu_SeqList(QtGui.QWidget):
-	projectSelected = QtCore.Signal(object)
-	sequenceSelected = QtCore.Signal(list)
+class ProjectMenu_SeqList(_QtGui.QWidget):
+	projectSelected = _QtCore.Signal(object)
+	sequenceSelected = _QtCore.Signal(list)
 
 	def __init__(self, parent, project='', sequence='', lazy=False):
-		assert parent is not None
+		#assert parent is not None
 		super(ProjectMenu_SeqList, self).__init__(parent)
 		self.setObjectName('ProjectMenu_SeqList')
 		if not lazy:
 			self.build(project)
 
 	def build(self, project):
-		lay = QtGui.QVBoxLayout(self)
+		lay = _QtGui.QVBoxLayout(self)
 
 		import qshot.gui.widgets.projectmenu as prjmenu
 		import qshot.gui.pages.sidebar_seqlist as seqlist
@@ -409,38 +406,38 @@ class ProjectMenu_SeqList(QtGui.QWidget):
 
 	def loadSequences(self, project):
 		#self.setDisabled(True)
-		self.setCursor(Qt.BusyCursor)
-		QtGui.QApplication.processEvents()
+		self.setCursor(_Qt.BusyCursor)
+		_QtGui.QApplication.processEvents()
 		self.projectButton.setProject(project, blockSignals=True)
 		self.seqlist.config_page = {'page_type': 'Sequence',
 		                            'project': project,
 		                            'projectname': project['code']}
 		self.seqlist.load()
-		self.setCursor(Qt.ArrowCursor)
+		self.setCursor(_Qt.ArrowCursor)
 		self.setEnabled(True)
 
 
-if __name__=='__main__':
-	import qshot.qt.darkscheme as ds
-	app = QtGui.QApplication([])
-	from qshot.config import default_projects as _default_projects
-	widgets = []
-	#for i in range(10):
-	widget = ProjectMenu_SeqList(None)
-	widget.setProject(_default_projects['elias'])
-	ds.applyScheme(widget)
-	widget.show()
-	widgets.append(widget)
-	app.exec_()
+##if __name__=='__main__':
+##	import qshot.qt.darkscheme as ds
+##	app = _QtGui.QApplication([])
+##	from qshot.config import default_projects as _default_projects
+##	widgets = []
+##	#for i in range(10):
+##	widget = ProjectMenu_SeqList(None)
+##	widget.setProject(_default_projects['elias'])
+##	ds.applyScheme(widget)
+##	widget.show()
+##	widgets.append(widget)
+##	app.exec_()
 
 
 ##def _demo():
-##	app = QtGui.QApplication([])
-##	mainWidget = QtGui.QWidget()
-##	layout = QtGui.QVBoxLayout(mainWidget)
+##	app = _QtGui.QApplication([])
+##	mainWidget = _QtGui.QWidget()
+##	layout = _QtGui.QVBoxLayout(mainWidget)
 ##	#button = ProjectMenuButton(mainWidget)
 ##	layout.addWidget(button)
-##	label = QtGui.QLabel('knerten_01 preselected')
+##	label = _QtGui.QLabel('knerten_01 preselected')
 ##	layout.addWidget(label)
 ##
 ##	# To set a project programaically, call `button.setProject()` with the project
@@ -457,7 +454,3 @@ if __name__=='__main__':
 ##
 ##	mainWidget.show()
 ##	app.exec_()
-
-
-if __name__=='__main__':
-	_demo()
