@@ -48,6 +48,10 @@ class TreeItem(object):
 	            caller=''):
 		# FIXME: Perhaps need a better name for this method. But it should be as unique as possible
 		# `index` is required if colConfigX isnt passed;
+
+		# FIXME: This is very similar to getRowData
+		#        getRowData() is in RowData() and also returns item and also returns item
+		#        rowInfo() is on TreeItem, so it just passes the item
 		itemX, colConfigX, rowDataX, cellDataX = \
 		    self.rowObject.getRowData(index2017, self, colConfigX, caller=caller)
 		assert itemX == self

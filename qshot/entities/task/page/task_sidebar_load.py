@@ -113,11 +113,6 @@ def BuildBoxQuery__FIND(what, taskSidebarGuiValues, logger):
 			conditions.append(
 			    ['project_id','is', [x['id'] for x in restrict_to_active_projects()]])
 
-##	if scoped_session:
-##		query_name = ('q::task.sidebar.BuildBoxQuery (%s)' % SELF._what)
-##	else:
-##		query_name = ('q::task.sidebar.BuildBoxQuery (%s)' \
-##		              % SELF.parent_box.__class__.__name__)
 	args = dict(conditions = filters['conditions'],
                 columns = columns,
                 qq_group_by = [qq_group_by],
@@ -130,45 +125,14 @@ def BuildBoxQuery__FIND(what, taskSidebarGuiValues, logger):
 	query = api._gui_find('Task', **args)
 	isinstance(query, api.TaskList) # Wing
 
-##	if logger.debug_printing:
-##		print '-'*100
-##		print '#BuildBoxQuery.find  %s' % what
-##		query.print_query()
-
-##	if scoped_session:
-##		# This is a bit clunky, I know, but we've never bothered with threaded
-##		# calls to api and scoped sessions before
+	##if qshot.DEV:
+	##	import pprint
+	##	tip = ('qshot.entities.task.page.task_sidebar_box.BuildBoxQuery\n<pre>%s\n\n%s</pre>' \
+	##           % (query._queryset.format_query(),
+	##	          pprint.pformat(filters['conditions'])))
+	##	SELF.parent_box.setToolTip(tip)
+	##	SELF.parent_box.grid.VIEW.setToolTip(tip)
 	return query._queryset
-##	else:
-##		logger.RAISE("This aint supposed to happen")
-
-##	entitylist = query.execute(map_to_entity=False)
-##	result = SELF._cleanup_results(entitylist)
-##
-####	if qshot.USERNAME in ('jo','joju'):
-####		import pprint
-####		tip = ('qshot.entities.task.page.task_sidebar_box.BuildBoxQuery\n<pre>%s\n\n%s</pre>' \
-####	           % (query._querystring,
-####	              pprint.pformat(filters['conditions'])))
-####		if not scoped_session:
-####			SELF.parent_box.setToolTip(tip)
-####			SELF.parent_box.grid.VIEW.setToolTip(tip)
-##
-##	_add_timing('query '+what, tm)
-##
-##	logger.info(('BuildBoxQuery__FIND/{what}'
-##	               '- finished query in {time:.2f}/{time_total:.2f} sec')
-##	               .format(what=what, time=time.time()-tm,
-##	                       time_total=_timing['query '+what][1]))
-##
-##	return result
-
-
-##def _add_timing(key, tm):
-##	if key not in _timing:
-##		_timing[key] = [0,0]
-##	_timing[key][0] += 1
-##	_timing[key][1] += time.time()-tm
 
 def restrict_to_active_projects():
 	return qshot._entity_hash(PROJECTCACHE.get_active_projects_with_tasks(),
@@ -298,16 +262,16 @@ def getSidebarFilters(taskSidebarGuiValues, caller):
 	#------------------------------
 	if f[c.t_steps_shot] and not gui_values[c.t_showType_asset]:
 		conditions['conditions'].append({
-		   'conditions': [['step', 'is', f[c.t_steps_shot]],
-		                  ['link_type', 'is', 'Shot']],
-		   'operator': 'and'})
+		    'conditions': [['step', 'is', f[c.t_steps_shot]],
+		                   ['link_type', 'is', 'Shot']],
+		    'operator': 'and'})
 		has_filters = True
 
 	if f[c.t_steps_asset] and not gui_values[c.t_showType_shot]:# and len(f[c.t_steps_asset]) != len(SELF.steps['Asset']):#len(gui.boxes[c.t_steps_shot].listWidget.children()):
 		conditions['conditions'].append({
-		   'conditions': [['step', 'is', f[c.t_steps_asset]],
-		                  ['link_type', 'is', 'Asset']],
-		   'operator': 'and'})
+		    'conditions': [['step', 'is', f[c.t_steps_asset]],
+		                   ['link_type', 'is', 'Asset']],
+		    'operator': 'and'})
 		has_filters = True
 	#------------------------------
 
@@ -345,10 +309,10 @@ def dateBox_get_filters(SELF, caller='?'):
 
 	if not SELF.gui.enable_filters.isChecked():
 		return {}
-	started = SELF.gui.w_started.isChecked()\
-        or SELF.gui.w_started_or_finished.isChecked()
-	finished = SELF.gui.w_finished.isChecked() \
-        or SELF.gui.w_started_or_finished.isChecked()
+	started = (SELF.gui.w_started.isChecked()\
+	           or SELF.gui.w_started_or_finished.isChecked())
+	finished = (SELF.gui.w_finished.isChecked() \
+	            or SELF.gui.w_started_or_finished.isChecked())
 	if not started and not finished:
 		return {}
 
@@ -400,7 +364,7 @@ def dateBox_get_filters(SELF, caller='?'):
 			else:
 ##				field = 'oldest' if started else 'newest'
 				clauses2 = _date_clause('oldest' if started else 'newest',
-			                      'smaller_or_equal', date_until)
+				                        'smaller_or_equal', date_until)
 ##				clauses2 = [['oldest', 'smaller_or_equal', date_until],
 ##					        ['newest',  'smaller_or_equal', date_until]]
 ##			elif started:
@@ -409,9 +373,9 @@ def dateBox_get_filters(SELF, caller='?'):
 ##				clauses2 = [['newest', 'smaller_or_equal', date_until]]
 
 			conditions = {'conditions': [conditions,
-		                                 {'conditions': clauses2,
-		                                  'operator': 'any'}],
-		                   'operator': 'all'}
+			                             {'conditions': clauses2,
+			                              'operator': 'any'}],
+			              'operator': 'all'}
 
 	return conditions
 

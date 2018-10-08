@@ -87,6 +87,8 @@ class MediaViewer(QtGui.QWidget):
 		self.mediaItems = mediaItems
 
 		self._parentWindow = parentWindow
+		import qshot.gui.main as x
+		isinstance(parentWindow, x.QshotWindow)
 		self.currentImage = startAt
 		self._firstShow = False
 		self._attachedToMainWindow = False

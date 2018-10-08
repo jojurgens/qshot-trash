@@ -51,6 +51,9 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		super(Header, self).__init__(parent)
 		LOG.debug('')
 		self._parent = parent
+		import qshot.gui.main as x
+		assert isinstance(parent, x.QshotWindow)
+
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'Header')
 		isinstance(self.appx, qshot.application.QshotApp)
 		self._shown = False
@@ -682,7 +685,7 @@ class NoteCountLabel(qshot.qt.widgets.LabelWithMenu):
 		if self._noteCount != (None, None) \
 		   and count_new > self._noteCount[1]:
 			self.mainWindow.show_info_popup('You have received a new note', 10000)
-			currentPage = self.mainWindow.currentPage
+			currentPage = self.mainWindow.qurrentPage
 			if currentPage.page_type == 'Note':
 				currentPage.load()
 

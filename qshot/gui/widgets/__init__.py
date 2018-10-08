@@ -333,9 +333,6 @@ class DropThumbnail(_QtGui.QPushButton): # used in 2.6
 		icon1 = _QtGui.QIcon()
 		icon1.addPixmap(_QtGui.QPixmap(path))
 		self.setIcon(icon1)
-		print 'processEvents 84878'
-		_QtGui.QApplication.processEvents()
-		print 'processEvents 84878 done'
 
 	def getValue(self):
 		return self.path

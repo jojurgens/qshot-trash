@@ -183,6 +183,9 @@ def extractXsheetDialogue():
 	os.startfile(qshot.ROOT + '/programs/dragon/xsheeet_extract.py')
 
 def createEntity(what, app, parent):
+	import qshot.application
+	assert isinstance(app, qshot.application.QshotApp)
+
 	import create_entities as cr
 	if what=='User':
 		widget = cr.CreateUsers(parent, app)
