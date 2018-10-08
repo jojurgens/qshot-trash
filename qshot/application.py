@@ -109,13 +109,13 @@ class QshotApp(qshot.core.Application):
 	def page(self):
 		if self.window:
 			try:
-				return self.window.page()
+				return self.window.qurrentPage
 			except TypeError:
-				return self.window.page
+				return self.window.qurrentPage
 
 	def selectedEntities(self, page=None):
 		if not page:
-			page = self.window.page()
+			page = self.window.qurrentPage
 		return page.selectedEntities()
 
 	def restart(self, exit=True, pyw=None, caller=''):
@@ -229,7 +229,7 @@ class Gui(qshot.core.Gui):
 
 	def copy_link(self, setClipboard=True, entities=None):
 		tm = time.time()
-		page = self.window.page()
+		page = self.window.qurrentPage
 		if page.pageGrid.view3().isEditing:
 			return
 		if not entities:
@@ -246,7 +246,7 @@ class Gui(qshot.core.Gui):
 ##			' .-.-.-. copyLink start', round(time.time()-kwargs['time_called'])
 ##		tm = time.time()
 ##		if not entities:
-##			entities = widget.currentPage().get_selected_entities()
+##			entities = widget.page().get_selected_entities()
 		if not entities:
 			return ''
 		entity_type = set([x['entity_type'] for x in entities])
@@ -295,8 +295,8 @@ class Gui(qshot.core.Gui):
 
 			projectname, entity_type, values = \
 				text.strip().replace('qshot://','').split('/')
-			self.window.windowSetPage(entity_type, projectname,
-			                          after_switch_args={'setUrl': text.strip()})
+			self.window.setPage(entity_type, projectname,
+			                    after_switch_args={'setUrl': text.strip()})
 		else:
 			self.showPopupThing('No Qshot URL in memory', 2000)
 ##		if secretArgument!=2309309:
@@ -320,12 +320,11 @@ class Gui(qshot.core.Gui):
 
 	def _shell_globals(self, print_=False):
 		glob = super(Gui, self)._shell_globals(print_=False)
-
-		glob['page']       = lambda: self.window.page()
-		glob['grid']       = lambda: self.window.page().pageGrid
-		glob['view']       = lambda: self.window.page().pageGrid.VIEW
-		glob['subtabs']    = lambda: self.window.page().subtabs
-		glob['noteWidget'] = lambda: self.window.page().note_edit
+		glob['page']       = lambda: self.window.qurrentPage
+		glob['grid']       = lambda: self.window.qurrentPage.pageGrid
+		glob['view']       = lambda: self.window.qurrentPage.pageGrid.VIEW
+		glob['subtabs']    = lambda: self.window.qurrentPage.subtabs
+		glob['noteWidget'] = lambda: self.window.qurrentPage.note_edit
 		#glob['refreshGlobals'] = self._shell_globals
 		if print_:
 			print (("""Welcome to the Qshot Shell.
@@ -351,7 +350,7 @@ viewManager() viewManager
 
 	def open_dir(self, entities):
 		#self.__log.debug(u"EntityPage.cmd_open_dir(paths='%s')" % paths)
-		page = self.window.page()
+		page = self.window.qurrentPage
 		entity_type = self.app.get_entity_type(entities)
 
 		if entity_type in ('Shot', 'Version','Cut'):
@@ -684,7 +683,7 @@ class EntityWindow(QtGui.QMainWindow):
 
 	def open_dir(self, entities):
 		#self.__log.debug(u"EntityPage.cmd_open_dir(paths='%s')" % paths)
-		page = self.window.currentPage()
+		page = self.window.qurrentPage
 		entity_type = self.get_entity_type(entities)
 
 		if entity_type in ('Shot', 'Version','Cut'):

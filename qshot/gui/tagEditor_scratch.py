@@ -181,7 +181,7 @@ class AfterSave(object):
 		self.refreshCache()
 
 	def refreshFilterBox(self):
-		boxes = self.view.topLevelWidget().page().sidebar.boxes
+		boxes = self.view.topLevelWidget().qurrentPage.sidebar.boxes
 		if 'tags' not in boxes:
 			return
 		box = boxes['tags']
@@ -193,7 +193,7 @@ class AfterSave(object):
 		currentTags = sorted(set(currentTags))
 		if len(currentTags) != currentTagsLen:
 			# this won't remove tags
-			self.view.topLevelWidget().page().sidebar.boxes['tags'].load(currentTags)
+			self.view.topLevelWidget().qurrentPage.sidebar.boxes['tags'].load(currentTags)
 
 	def refreshCache(self):
 		api_cache.Tags.clear()

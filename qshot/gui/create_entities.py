@@ -448,9 +448,9 @@ class CreateAsset(CreateEntity):
 		if hasattr(self.gui, 'f_project') and self.project:
 			self.gui.f_project.setProject(self.project)
 			self.gui.f_project.setDisabled(True)
-			def setProject(project):
+			def _setProject(project):
 				self.project = project
-			self.gui.f_project.changed.connect(setProject)
+			self.gui.f_project.changed.connect(_setProject)
 		if hasattr(self.gui, 'f_thumbnail'):
 			self.gui.f_thumbnail.setImageOnDrop = False
 			self.gui.f_thumbnail.signal_receivedDrop.connect(self.handleDrop)

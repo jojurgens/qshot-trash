@@ -543,8 +543,8 @@ def export_solan_shotlist():
 
 def on_saved_bug_report(mainwindow, note_id):
 	LOG.debug('')
-	if mainwindow.pages.pages['Ticket']:
-		mainwindow.pages.pages['Ticket'].load(force=[note_id]) # and highlight row
+	if mainwindow.pageManager.pages['Ticket']:
+		mainwindow.pageManager.pages['Ticket'].load(force=[note_id]) # and highlight row
 
 
 

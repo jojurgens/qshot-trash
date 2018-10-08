@@ -14,44 +14,44 @@ class CustomPagesMenu(QtGui.QMenu):
 		self._header = header
 
 		qth.makeAction(self, 'Job Applications',
-	                   lambda: self.setPage('Candidate', None))
+	                   lambda: self._setPageHack('Candidate', None))
 		qth.makeAction(self, 'Custom Columns',
-	                   lambda: self.setPage('ColumnSchema', None))
+	                   lambda: self._setPageHack('ColumnSchema', None))
 		self.addSeparator()
 
 ##		qth.makeAction(self, 'Qvisten Assets',
-##				       lambda: self.setPage('Asset',
+##				       lambda: self._setPageHack('Asset',
 ##				                            CONFIG.default_projects['qvisten_assets']))
 ##		qth.makeAction(self, 'Qvisten Characters',
-##				       lambda: self.setPage('Asset',
+##				       lambda: self._setPageHack('Asset',
 ##				                            CONFIG.default_projects['qvisten_characters']))
 ##		qth.makeAction(self, 'Qvisten Stop Motion',
-##				       lambda: self.setPage('Asset',
+##				       lambda: self._setPageHack('Asset',
 ##				                            CONFIG.default_projects['qvisten_stopmotion']))
 ##		self.addSeparator()
 ##		qth.makeAction(self, 'Maya Rigs',
-##				       lambda: self.setPage('Asset',
+##				       lambda: self._setPageHack('Asset',
 ##				                            CONFIG.default_projects['mayarigs']))
 ##		qth.makeAction(self, 'Blender Assets',
-##				       lambda: self.setPage('Asset',
+##				       lambda: self._setPageHack('Asset',
 ##				                            CONFIG.default_projects['assetlib_demo']))
 ##		self.addSeparator()
 ##
 ##		qth.makeAction(self, 'Bug Reports',
-##				       lambda: self.setPage('Ticket', None))
+##				       lambda: self._setPageHack('Ticket', None))
 
 		qth.makeAction(self, 'Api Documentation',
-				       lambda: self.setPage('api_docs', False, newStyleCustomPage2017=True))
+				       lambda: self._setPageHack('api_docs', False, newStyleCustomPage2017=True))
 
 		qth.makeAction(self, 'Help',
-				       lambda: self.setPage('Help', None))
+				       lambda: self._setPageHack('Help', None))
 
 		self.setStyleSheet(CONFIG.look['stylesheets']['header_menu'])
 
-	def setPage(self, pageType, project, newStyleCustomPage2017=False):
+	def _setPageHack(self, pageType, project, newStyleCustomPage2017=False):
 		# Yeah, I know. Use signals for this
-		self._header._parent.windowSetPage(pageType, project,
-		                                   newStyleCustomPage2017=newStyleCustomPage2017, caller='PagesMenu')
+		self._header._parent.setPage(pageType, project,
+		                             newStyleCustomPage2017=newStyleCustomPage2017, caller='PagesMenu')
 		self._header.pageLink_Pages.setChecked(True)
 
 

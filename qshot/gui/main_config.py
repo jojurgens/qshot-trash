@@ -302,7 +302,7 @@ class GuiConfig(object):
 			page_settings = self.savedQsettings['pages']
 
 		# save default step for each Shot page
-		for projectname, shotpage in self._parent.pages.pages['Shot'].items():
+		for projectname, shotpage in self._parent.pageManager.pages['Shot'].items():
 			page_settings['Shot'].setdefault(projectname, {})
 			page_settings['Shot'][projectname]['step'] = shotpage.step
 
