@@ -285,11 +285,9 @@ class _DebugMenuActions(object):
 		self.parent = parent
 		mainWindow = self.mainWindow()
 
-		qth.makeAction(menu, 'Page Test',
-		               lambda: runPageTest(mainWindow))
-		qth.makeAction(menu, 'Edit Colors...',
-		               lambda *x: self.showColorEditor(),
-		               qicons.icons.colorwheel)
+		qth.makeAction(menu, 'Page Test',  lambda: runTest('main', mainWindow))
+		qth.makeAction(menu, 'Edit Test',  lambda: runTest('edit', mainWindow))
+		qth.makeAction(menu, 'Click Test', lambda: runTest('click', mainWindow))
 		menu.addSeparator()
 
 
@@ -390,6 +388,10 @@ class _DebugMenuActions(object):
 ##		               qicons.icons.info_12)
 		menu.addSeparator()
 		self.windowSizes(menu, parent)
+		menu.addSeparator()
+		qth.makeAction(menu, 'Edit Colors...',
+		               lambda *x: self.showColorEditor(),
+		               qicons.icons.colorwheel)
 		menu.addSeparator()
 
 	def showColorEditor(self):
@@ -953,160 +955,33 @@ def run_jupyter():
 	print "os.startfile(r'%s')" % notebook_path
 	os.startfile(notebook_path)
 
-"""
-https://vicrucann.github.io/tutorials/qttest-signals-qtreewidget/
+def runTest(what, window):
+	import _qt_tests
+	reload(_qt_tests)
+	if what=='main':
+		_qt_tests.cycleAllPages(window)
+	elif what=='edit':
+		_qt_tests.editColumnTest(window)
+	elif what=='click':
+		_qt_tests.clickGridTest(window)
 
-import qshot
-from qshot.qt import QtGui, QtCore, Qt
-QTest = qshot.qt._import_qtest()
+if __name__=='__main__':
+	import qshot.core.application
+	app = qshot.core.application.Application(id_2018=[qshot.__id2__, 'MenuTest'])
 
-page = app.window.windowSetPage('Asset', 'kutoppen')
-view = page.pageGrid.view3()
-view.selectionModel().clearSelection()
-view.selectRows(0)
-view.showColumn('description')
+	qapp = QtGui.QApplication([])
+	mainWidget = QtGui.QWidget()
+	layout = QtGui.QHBoxLayout(mainWidget)
 
+	b1 = QtGui.QPushButton('Debug')
+	menu = DebugMenu(mainWidget, app)
+	b1.setMenu(menu)
+	layout.addWidget(b1)
 
-def columnClick(view, name, rowNum, doubleClick=False):
-    from qshot.qt import QtGui, QtCore, Qt # scope issues with ScriptEditor
-    QTest = qshot.qt._import_qtest()
-    columnOrder = view.getColumnOrder()
-    col = view.columns().get(name) # name='description'
-    index = view.model().index(0, col.num)
-    rect = view.visualRect(index)
-    if doubleClick:
-        QTest.mouseDClick(view.viewport(), Qt.LeftButton, Qt.NoModifier, rect.center())
-        editor = view.delegates[col.code].eeditor
-    else:
-        QTest.mouseClick(view.viewport(), Qt.LeftButton, Qt.NoModifier, rect.center())
-        editor = None
-    return col, index, rect, editor
+	b2 = QtGui.QPushButton('Tools')
+	menu = ConfigMenu(mainWidget, app)
+	b2.setMenu(menu)
+	layout.addWidget(b2)
 
-# Double clikck and write into description cell
-col, index, rect, editor = columnClick(view, 'description', 0, True)
-import datetime as dt
-QTest.keyClicks(editor, str(dt.datetime.now()))
-QTest.keyPress(editor, Qt.Key_Enter)
-QTest.keyRelease(editor, Qt.Key_Enter)
-#QTest.keyClicks(view.focusWidget(), Qt.Key_Enter, Qt.NoModifier, 10)
-rect = view.visualRect(view.model().index(1, col.num))
-QTest.mouseClick (view.viewport(), Qt.LeftButton, Qt.NoModifier, rect.center())
-QtGui.QApplication.processEvents()
-
-"""
-
-def runPageTest(window):
-	import main_config
-	QTest = qshot.qt._import_qtest()
-
-	def setPage(typ):
-		page = window.windowSetPage(typ)
-		view = page.pageGrid.view3()
-		import qshot.qgrid2 as qg
-		isinstance(view, qg.TreeView)
-		view.selectRows(0)
-		QtGui.QApplication.processEvents() # ok
-		QTest.mouseClick(view, Qt.RightButton)
-		#except:
-		#	pass
-		if page.sub_tabs:
-			view = page.pageGrid.view3()
-			#try: # 2.6 new
-			# attempt to make SubTab visible by setting QSplitter sizes
-			splitter = page.GUI.page_layout.centerSplitter
-			hSplitSize = splitter.sizes()
-			if hSplitSize[1] < 40:
-				splitter.setSizes([hSplitSize[0]/2,hSplitSize[0]/2])
-				QtGui.QApplication.processEvents()
-##			except:
-##				pass
-##			try:
-			# attempt to make RightTab visible by setting QSplitter sizes
-			splitter = page.GUI.page_layout.mainSplitter
-			vSplitSize = splitter.sizes()
-			QtGui.QApplication.processEvents()
-			if vSplitSize[1] < 40:
-				splitter.setSizes([vSplitSize[0]/2,vSplitSize[0]/2])
-				QtGui.QApplication.processEvents()
-##			except:
-##				pass
-
-			# todo: Fix load when tab is first shown
-			for i, tab in enumerate(page.sub_tabs.tabs.values()):
-				page.sub_tabs.setCurrentWidget(tab)
-				QtGui.QApplication.processEvents() # ok
-				view.clearSelection()
-				view.selectRows(0)
-
-	def testProject():
-		page = window.windowSetPage('Project')
-		#if hasattr(box, 'sidebar'):
-		box = page.sidebar.boxes['status']
-		box.listWidget.selectByValue(1, 'Active', emitSignals=True)
-		QtGui.QApplication.processEvents() # ok
-		setPage('Project')
-
-	testProject()
-	setPage('User')
-	setPage('Task')
-	try:
-		setPage('Note')
-	except Exception as err:
-		print 'QTEST NOTE PAGE FAIL'
-		print repr(err)
-
-	#page = window.setPage('Asset')
-	def testAsset():
-		QTest.mouseClick(window.gui.pageLink_Asset, Qt.LeftButton)
-		page = window.page()
-		page.sidebar.boxes['assetType2'].listWidget.selectByValue(1, 'Char', emitSignals=True)
-		setPage('Asset')
-		QTest.mouseClick(page.toolBar.createButton, Qt.LeftButton)
-		QtGui.QApplication.processEvents() # ok
-		page._pageWindows['createEntity'][-1].close()
-	#for i, tab in enumerate(page.sub_tabs.tabs):
-	#	page.sub_tabs.setCurrentIndex(i)
-
-	window.windowSetProject(CONFIG.default_projects['big_buck_bunny'])
-	QTest.mouseClick(window.gui.pageLink_Overview, Qt.LeftButton)
-	testAsset()
-	setPage('Sequence')
-	setPage('Shot')
-	#setPage('Take')
-	setPage('Version')
-	setPage(qshot.constants.GALLERY)
-	setPage('Movie')
-
-def runClickTest(window, clicks=100, doubleClick=False):
-	window.page()
-	view = window.page().pageGrid.view3()
-	w = view.width()
-	h = view.height()
-	thumbCol = view.columns().get('thumbnail').num
-	#view.setColumnWidths({'thumbnail': 20})
-	rowHeight = view.gridConfig['delegates']['thumbnailWidth']
-	rowHeight = rowHeight or 35
-	rows_y = [0]
-	for x in range(int(h/rowHeight)):
-		rows_y.append(int(rows_y[-1]+rowHeight-5))
-
-	if qshot.QT_VERSION=='PySide':
-		from PySide.QtTest import QTest
-	else:
-		from PyQt4.QtTest import QTest
-
-	y = 0
-	for i in range(clicks):
-		if doubleClick:
-			QTest.mouseDClick(view.viewport(), Qt.RightButton, Qt.NoModifier, QtCore.QPoint(20, rows_y[y]))
-		else:
-			QTest.mouseClick(view.viewport(), Qt.LeftButton, Qt.NoModifier, QtCore.QPoint(20, rows_y[y]))
-
-		if y==len(rows_y)-1:
-			y = 0
-		else:
-			y += 1
-		QtGui.QApplication.processEvents() # ok
-		print i, view.selectedIndexes()
-
-
+	mainWidget.show()
+	qapp.exec_()
