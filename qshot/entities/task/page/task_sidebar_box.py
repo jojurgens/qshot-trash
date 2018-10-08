@@ -568,14 +568,54 @@ class DateBox2(DateBox):
 		reload(task_sidebar_scratch)
 		return task_sidebar_scratch.get_filters(self)
 
-	def saveSettings(self):
-		settings = self.get_filters(newStyleBitch=True)
-		#qsettings = QtCore.QSettings(*qshot.__id__)
-		#qsettings.setValue('widgets///'+self.objectName(), settings['gui'])
+	def save_settings(self):
+		gui = self.gui
+		data = {
+		    'guiValues': {
+		        'enabled':      qth.getValue(gui.enable_filters),
+		        'from_date':    qth.getValue(gui.w_from_date),
+		        'until_date':   qth.getValue(gui.w_until_date),
+		        'started':      qth.getValue(gui.w_started),
+		        'finished':     qth.getValue(gui.w_finished),
+		        'until':        qth.getValue(gui.w_until),
+		        'before_after': qth.getValue(gui.w_before_after),
+		        'started_or_finished': qth.getValue(gui.w_started_or_finished)},
+		    'conditions': self.get_filters()
+		}
 
-	#@qshot.catch_errors
+		qsettings = QtCore.QSettings(*qshot.__id__)
+		qsettings.setValue('widgets///'+self.objectName(), data)
+		return qsettings, data
+
 	def applySettings(self, settings=None):
-		self
+		if not settings:
+			qsettings = QtCore.QSettings(*qshot.__id__)
+			settings = qsettings.value('widgets///'+self.objectName(), {})
+
+		for k, v in settings.get('guiValues', {}).items():
+			if k == 'enabled':
+				self.gui.enable_filters.setChecked(v)
+				self.setActive(v)
+			else:
+				widget = getattr(self.gui, 'w_'+k)
+				qth.setValue2(widget, v)
+
+
+	def setActive(self, state):
+		self.gui.widget.setEnabled(state)
+		self.gui.w_before_after.setEnabled(state)
+		self.gui.w_until_date.setEnabled(state)
+
+	def setInactive(self, state):
+		self.setActive(not state)
+
+	def clear_selection(self, blockSignals=True):
+		self.blockSignals(blockSignals)
+		self.setInactive(True)
+		if blockSignals:
+			self.blockSignals(False)
+
+
 
 ##
 ##
