@@ -502,12 +502,7 @@ del(gethostname)
 class Editorial(PATH):
 	_cache = {}
 	def __new__(class_, projectname, projectdir, seqname, shotname='', step=''):
-		if HOSTNAME =='joju':
-			return unicode.__new__(class_, u'E:/sync/odd_editorial')
-		elif HOSTNAME == 'virtuell01' and projectname=='odd':
-			return unicode.__new__(class_, u'C:/qvisten_pipeline/sync/odd_editorial')
-		else:
-			return unicode.__new__(class_, unicode(projectdir + '/editorial'))
+		return unicode.__new__(class_, unicode(projectdir + '/editorial'))
 
 	def __init__(self, projectname, projectdir, seqname, shotname='', step=''):
 		self.root = projectdir + '/editorial'
@@ -516,6 +511,7 @@ class Editorial(PATH):
 		self.seqname = seqname
 		self.shotname = shotname
 		self.step = step
+		self.DICT = self.__dict__
 
 	def get_movie_shot(self, seqname='', shotname='', step='', filetype='mov'):
 		tpl = ('sequences/{seqname}/shots/{step}/{shotname}_{step}.{filetype}')
@@ -526,13 +522,15 @@ class Editorial(PATH):
 		                             filetype = filetype))
 		# PROJECT SPECIFIC HACK
 		if self.projectname=='knutsen':
-			# Movies on Knutssen had different naming, so just search on disk for which movie to return
+			# Movies on Knutsen had different naming, so just search on disk for which movie to return
 			seqdir = path.parent
 			if seqdir not in  self._cache:
 				self._cache[seqdir] = path.parent.files('*mov')
 			for mov in self._cache[seqdir]:
 				if (shotname or self.shotname) in mov:
 					return mov
+		else:
+			return path
 
 	@property
 	def seqdir(self):

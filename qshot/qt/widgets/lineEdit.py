@@ -1,6 +1,6 @@
 from lineEdit2 import FunkyLineEdit as ClearableLineEdit
 ##import os, sys
-##from qshot.qt import Qt, QtCore, QtGui
+from qshot.qt import Qt, QtCore, QtGui
 ##import qshot.qt.qthelpers as qth
 ##import qshot.icons2 as qicons
 ##ICONS = qicons.actions.clear_small
@@ -192,20 +192,20 @@ from lineEdit2 import FunkyLineEdit as ClearableLineEdit
 ##		return self.clearButton
 ##
 ##
-##class DragDrop_LineEdit(ClearableLineEdit):
-##	'''QLineEdit with drag and drop (text or file)'''
-##
-##	def __init__(self, parent, clearButton=True, initButtonSlots=True, *args):
-##		super(DragDrop_LineEdit, self).__init__(parent)
-##		makeDroppable(self)
-##		if clearButton:
-##			self._setupClearButton()
-##		else:
-##			self.clearButton = None
-##
-##
+class DragDrop_LineEdit(ClearableLineEdit):
+	'''QLineEdit with drag and drop (text or file)'''
+
+	def __init__(self, parent, clearButton=True, initButtonSlots=True, *args):
+		super(DragDrop_LineEdit, self).__init__(parent)
+		makeDroppable(self)
+		if clearButton:
+			self._setupClearButton()
+		else:
+			self.clearButton = None
+
+
 def makeDroppable(widget):
-	"""Add drag\n drop support to a QLineEdit widget"""
+	"""Add drag'n drop support to a QLineEdit widget"""
 	def event(self, event):
 		if event.type() == QtCore.QEvent.KeyPress:
 			#if (event.key()==Qt.Key_Tab):

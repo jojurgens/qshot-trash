@@ -42,6 +42,8 @@
     - Some crashing ppears to be caused by `projectfile.Page.pageLoadFiles`,
 	  and getting wrong datatype on TreeItems...
   * Stupid SnapShot dialog Ok button keeps failing.
+  * QShot in Maya: Use Qload app for Maya open/ref/import commands when right
+    clicking files in Explorer inside Maya.
     Disabled QtCore.QMetaObject.connectSlotsByName in ui file
   * Compare to PROJECTNAME env var when resolving Maya path to project
   * Refactored seq_from_path(); added resolve_projectname() - raises if Maya
@@ -72,6 +74,8 @@
   * Hackfix validating value when creating event (set listener is called BEFORE validator)
   * EntityCache - accept only ids as argument; add project even when project_id not passed
   * Disable Shot.has_dialogue (need this as a custom column on kutoppen)
+  * Asset text_search: Only search code. No string length limit
+  * Filter by *any* and *none* operators are broken - removing from gui
 
 **Unit Testing/Debug**
   * Added setup_test_environment()
@@ -82,13 +86,31 @@
     - Context swallows exceptions
 
 **Gui**
+  * Create Asset dialog - mega clean & bugfix
+  * Replace ClearableLineEdit with FunkyLineEdit; fix signals
+  * Deleted searchField.py - almost same as FunkyLineEdit
   * Fixed Shot/Render tab (delegate colors)
   * Trying out callbacks and stuff on App when setting column values
   * Setting App on TagEditor and its completers (ugly)
   * Save/Restore prefs bugfixes
   * Separate action for creating entities
+  * Qt widgets cleaning
+  * Show Qload in Qshot's asset page subtabs
+  * OmniBar:
+	- Highlight search text in completer popup
+	- Asset OmniBar - use 'char', 'prop' etc at start of search text to limit
+	  results to given asset type
+	- Fixed VERY annoying problems with resetting completer's QListView selection.
+	- Fixed signals, focus - selecting contents on click. Remove delayedSignal
+	- Solved issue with lineEdit not updating in time after completion
+	- makeDroppable()  - moved dragdrop Qt methods inside function
+  * Login: Use os name ONLY, not shortname or anything stupid like that
+  * Disable tank.debug.monitor_qobject_lifetime (failing in Nuke)
+
 
 **Shit and Shat**
+  * Renamed methods - page, currentPage, setPage, setProject;
+	methods on PageLoader/PageManager
   * Rvio - pass env vars via Qube in order to set conversion flags
   * MovieDrop refactor mess
   * Added export_entities
@@ -102,7 +124,7 @@
   * Avoid recursion errors on sdict.__repr__()
   * RVIO REFACTOR - pass env vars via Qube in order to set conversion flags
 
-2.7.3,  3.0 beta 40/41
+2.7.3/3.0 beta 40
 =============
  October 2018
 
