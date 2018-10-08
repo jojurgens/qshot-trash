@@ -9,6 +9,7 @@ import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 #import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
 import qshot.entities.task.page.task_sidebar_box as task_sidebar_box
+import qshot.entities.version.page.version_filter_presets as filter_presets
 import qshot.config_tasks as config_tasks
 
 
@@ -42,6 +43,24 @@ class SideBarGui(sidebar.SideBarGui):
 		    'boxSuper': 'ListFilterBox'
 		}
 		# ---------------------------------------------------------------------
+		# DATES
+		bx18[c.sb_date2] = {
+		    'boxClass': task_sidebar_box.DateBox2,
+		    'boxTitle': 'Date',
+		    'what': c.sb_date2,
+		    'APPX': self.DADDY.app18
+		}
+		# ---------------------------------------------------------------------
+		# TASKS
+		bx18[c.sb_tasks] = {
+		    'boxClass': sidebar_box2.TaskFilterBox,
+		    'entity_type': DADDY.page_type,
+		    'projectname': DADDY._projectname,
+		    'objectName': DADDY.objectName()+'/box/TaskFilters',
+		    'boxSuper': 'sidebar.Box',
+		    'boxTitle': 'Tasks'
+		}
+		# ---------------------------------------------------------------------
 
 		if any([x[0]=='Render' for x in steps3]): # dbconfig
 			bx18[c.sbv_layer] = self._boxConf2018_layers(steps3)
@@ -57,14 +76,6 @@ class SideBarGui(sidebar.SideBarGui):
 		    'boxSuper': 'ListFilterBox'
 		}
 		# ---------------------------------------------------------------------
-		# DATES
-		bx18[c.sb_date2] = {
-		    'boxClass': task_sidebar_box.DateBox2,
-		    'boxTitle': 'Date',
-		    'what': c.sb_date2,
-		    'APPX': self.DADDY.app18
-		}
-		# ---------------------------------------------------------------------
 		# FILE TYPES
 		filetypes = FileTypeBox.fetchValues(self.config_page['project']['id'])
 		bx18['_filetypes'] = {
@@ -74,16 +85,6 @@ class SideBarGui(sidebar.SideBarGui):
 		    'values': filetypes,
 		    'maximumHeight': 100,
 		    'boxSuper': 'ListFilterBox'
-		}
-		# ---------------------------------------------------------------------
-		# TASKS
-		bx18[c.sb_tasks] = {
-		    'boxClass': sidebar_box2.TaskFilterBox,
-		    'entity_type': DADDY.page_type,
-		    'projectname': DADDY._projectname,
-		    'objectName': DADDY.objectName()+'/box/TaskFilters',
-		    'boxSuper': 'sidebar.Box',
-		    'boxTitle': 'Tasks'
 		}
 		# ---------------------------------------------------------------------
 		# TAGS
@@ -112,7 +113,6 @@ class SideBarGui(sidebar.SideBarGui):
 		return bx18
 
 	def _boxConf2018_layers(self, steps3):
-		# Layers
 		layers = []
 		query = ("SELECT layer FROM Version WHERE project_id='%i' "
 	             "AND layer IS NOT NULL AND layer!='' AND retired=0 "
@@ -155,20 +155,60 @@ class SideBarGui(sidebar.SideBarGui):
 	        'boxSuper': 'ListFilterBox'
 	    }
 
+	def _addPresetCombo(self):
+		self.presetWidget = QtGui.QWidget(self.DADDY)
+
+		label = QtGui.QLabel('Filter Presets:')
+		label.setFixedWidth(70)
+		self.presetCombo = QtGui.QComboBox(self.DADDY)
+		self.presetCombo.addItem('None')
+		for name in filter_presets.PRESET_NAMES:
+			self.presetCombo.addItem(name)
+		self.presetCombo.currentIndexChanged.connect(
+		    lambda idx: filter_presets.presetMenuChanged(self))
+
+		lay = QtGui.QHBoxLayout(self.presetWidget)
+		lay.setContentsMargins(10,0,20,7) # ltrb
+		lay.addWidget(label)
+		lay.addWidget(self.presetCombo)
+		self.mainLayout.addLayout(lay)
+		self.mainLayout.insertWidget(0, self.presetWidget)
+
 
 class SideBar(sidebar.SideBar):
 	page_type = 'Version'
 	_guiClass = SideBarGui
 
+	_defaultCollapseState = {
+	    'seqlist': False,
+	    'step': False,
+	    'dates': False,
+	    'tasks': False,
+	    'layer': True,
+	    'status': True,
+	    'errors': True,
+	    'filetypes': True,
+	    'tags': True
+	}
+
 	def __init__(self, *args, **kwargs):
 		super(SideBar, self).__init__(*args, **kwargs)
 		self.layers = {}
 
-	def _after_build(self):
-		super(SideBar, self)._after_build()
-		for name, box in self.boxes.items():
-			if name != 'seqlist' and not box.has_filters():
-				self.accordions[name].setCollapsed(True)
+	def _afterSideBarBuild(self):
+		sidebar.SideBar._afterSideBarBuild(self) # super
+
+		if self.config_page['project']['status']=='Active':
+			# There's no point showing on finished projects, since task will all be done
+			self.gui._addPresetCombo()
+
+			settings = self.sideBarSavedPrefs
+			if 'preset' in settings and settings['preset'] in filter_presets.PRESET_NAMES:
+				qth.setValue2(self.presetCombo, settings['preset'])
+
+	def applySidebarSettings(self, *args, **kwargs):
+		sidebar.SideBar.applySidebarSettings(self, *args, **kwargs) # super
+		self.gui.setDefaultCollapseState()
 
 
 class StepBox(sidebar_box2.ListFilterBox):

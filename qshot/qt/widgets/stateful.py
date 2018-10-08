@@ -74,7 +74,7 @@ class StatefulWidget(object):
 	def qsettings(self):
 		try:
 			return QtCore.QSettings(*qshot.__id__)\
-			       .value('widgets', {}).get(self._WIDGETNAMEX)
+			       .value('widgets', {}).get(self._WIDGETNAMEX, {})
 		except AttributeError:
 			return QtCore.QSettings(*qshot.__id__)\
 			       .value('widgets', {}).get(self.objectName())

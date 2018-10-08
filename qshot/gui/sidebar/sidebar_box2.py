@@ -529,14 +529,13 @@ class ListFilterBox(Box2):
 		qshot.RAISE_HELL('boxSettings')
 
 	#@qshot.swallow
-	def applyBoxSettings(self): # ListFilterBox
-		self._log.debug('')
+	def applyBoxSettings(self, settings=None): # ListFilterBox
 		qshot.RAISE_HELL('applyBoxSettings')
-		qsettings = self.boxSettings()
-		slected = qsettings.get('selected')
-		if slected:
-			self.listWidget.selectByValue(0, slected, blockSignals=True)
-			self.set_box_dirty(True)
+		##qsettings = self.boxSettings()
+		##slected = qsettings.get('selected')
+		##if slected:
+		##	self.listWidget.selectByValue(0, slected, blockSignals=True)
+		##	self.set_box_dirty(True)
 
 
 class _ListFilterWidget(QtGui.QListWidget):

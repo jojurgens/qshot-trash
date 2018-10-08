@@ -90,6 +90,9 @@ class TaskFilters(QtGui.QWidget):
 			if self.project['code']=='solan2' \
 			   and step in ('animatic','resize','denoise'): # dbconfig
 				continue
+			if (self.project['code']=='sabeltann'
+			    and step in ('animatic', 'editorial', 'preview')):
+				continue # dbconfig
 			if self.project['code']=='elias' and step == ('animatic'):
 				continue # dbconfig
 			if self.project['code']=='knerten4' and step in ('animatic','shoot'):
@@ -235,8 +238,8 @@ class TaskFilters(QtGui.QWidget):
 			for clause in settings['clauses']:
 				widget = self.rows.get(clause['step'])
 				if widget:
-					widget.setValues(status = clause['status'],
-						             artist = clause['user'],
+					widget.setValues(status = clause.get('status'),
+						             artist = clause.get('user'),
 						             operator = clause['operator'])
 	def _hackSaveJustThisBox(self):
 		self._appPrefsPassToBox = self.appPrefs_boxGetState()

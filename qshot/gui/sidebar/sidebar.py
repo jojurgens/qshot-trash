@@ -75,7 +75,7 @@ class SideBarGui(object):
 		elif hasattr(self, '_addItems'):
 			self._addItems() # oh dear
 		else:
-			warn('Call outdated _addItems method on %s' % self.DADDY)
+			self._log.warn('Call outdated _addItems method on %s' % self.DADDY)
 			self.DADDY._addItems() # Project Asset
 
 		self.customSearch = CustomSearchWidget(DADDY)
@@ -203,6 +203,13 @@ class SideBarGui(object):
 			if hasattr(box, '_setHeightFromContent'):
 				box._setHeightFromContent()
 		#self._log.nag2('_setBoxHeightsFromContent end')
+
+	def setDefaultCollapseState(self):
+		# Only supported on Version sidebar - might want it other places as well
+		for code, box in self.boxes.items():
+			accordion = self.accordions[code]
+			if box.hasFilters() and accordion.isCollapsed():
+				accordion.setCollapsed(False)
 
 
 

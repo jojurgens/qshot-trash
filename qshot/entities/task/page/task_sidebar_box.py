@@ -619,36 +619,54 @@ class DateBox2(DateBox):
 	def _emit_signal(self, *x):
 		self.signal_box_is_dirty.emit(self.gui.enable_filters.isChecked())
 		self.signal_box_changed_2015.emit()
-	def get_filters(self, *x):
-		return self.getCondition(*x)
 
 	def getCondition(self, caller='?'):
 		return sb_load.dateBox_get_filters(self)
+	get_filters = getCondition
 
-# May 2016
-##		combo_value = qth.getValue(self.gui.comboBox)
-##		if combo_value=='':
-##			qth.setValue(self.gui.comboBox, 'On Selected Date') # hack
-##			return
-##
-##		on    = combo_value=='On Selected Date'
-##		before= combo_value=='Before Selected Date'
-##		after = combo_value=='After Selected Date'
-##		custom = ''
-##		if combo_value not in ('On Selected Date','Before Selected Date','After Selected Date'):
-##			custom = combo_value
-##
-##		date   = qth.getValue(self.gui.calendarWidget)
-##		self.gui.calendarWidget.selectedDate().toPyDate()
-##
-##		values = {}
-##		if start or end or ip:
-##			values['what'] = 'start' if start else ('end' if end else 'ip')
-##			if on or before or after:
-##				values['when'] = 'on' if on else ('before' if before else 'after')
-##
-##			if custom:
-##				values['custom'] = custom
-##			else:
-##				values['date'] = date
+	def appPrefs_boxGetState(self):
+		gui = self.gui
+		data = {
+		    'enabled':      qth.getValue(gui.enable_filters),
+		    'from_date':    qth.getValue(gui.w_from_date),
+		    'until_date':   qth.getValue(gui.w_until_date),
+		    'started':      qth.getValue(gui.w_started),
+		    'finished':     qth.getValue(gui.w_finished),
+		    'until':        qth.getValue(gui.w_until),
+		    'before_after': qth.getValue(gui.w_before_after),
+		    'started_or_finished': qth.getValue(gui.w_started_or_finished)
+		}
+		qsettings = QtCore.QSettings(*qshot.__id__)
+		qsettings.setValue('widgets///'+self.objectName(), data)
+		return qsettings, data
+
+	def applySettings(self, settings=None):
+		if not settings:
+			qsettings = QtCore.QSettings(*qshot.__id__)
+			settings = qsettings.value('widgets///'+self.objectName(), {})
+
+		for k, v in settings.get('guiValues', {}).items():
+			if k == 'enabled':
+				self.gui.enable_filters.setChecked(v)
+				self.setActive(v)
+			else:
 ##		return values
+				widget = getattr(self.gui, 'w_'+k)
+				qth.setValue2(widget, v)
+
+	def setActive(self, state):
+		self.gui.widget.setEnabled(state)
+		self.gui.w_before_after.setEnabled(state)
+		self.gui.w_until.setEnabled(state)
+		self.gui.w_until_date.setEnabled(state and self.gui.w_until.isChecked())
+		qth.setValue2(self.gui.enable_filters, state)
+##		layout = QtGui.QHBoxLayout(self)
+
+	def setInactive(self, state):
+		self.setActive(not state)
+##
+	def clearSelection(self, blockSignals=True):
+		self.blockSignals(blockSignals)
+		self.setInactive(True)
+		if blockSignals:
+			self.blockSignals(False)

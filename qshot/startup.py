@@ -37,23 +37,7 @@ ROOT_EXTERNAL = ROOT_PACKAGE + os.sep + 'external'
 _QVISTEN_PYTHON = r'C:\qvisten_pipeline\python'
 
 HOSTNAME = _socket.gethostname().lower()
-# Qvisten specific - Oslo, Grini or Animando?
-# wifi:
-# 10.3.1
-# 10.4.1
-if _socket.gethostbyname(HOSTNAME).split('.')[1] == '2':
-	LOCATION = 'grini'
-elif HOSTNAME=='desktop-jbst71s' \
-     or _socket.gethostbyname(HOSTNAME).split('.')[1] == '10':
-	LOCATION = 'animando'
-elif HOSTNAME=='joju':
-	LOCATION = 'home' # jo testing @ home
-else:
-	LOCATION = 'oslo'
-
-##if USERNAME in ('frode',):#'jo','joju'):
-##	# Frode was fired for stealing cookies, and got a new job at animando
-##	LOCATION = 'animando'
+LOCATION = 'home' if HOSTNAME=='joju' else 'oslo'
 
 
 def startup(): # print '\n'.join(sorted(sys.path))
