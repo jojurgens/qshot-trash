@@ -1,6 +1,7 @@
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 QTest = qshot.qt._import_qtest()
+import qshot.config as CONFIG
 import main, main_config
 
 ROWNUMBER = 0

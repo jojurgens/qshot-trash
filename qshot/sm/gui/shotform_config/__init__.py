@@ -164,7 +164,8 @@ def time_of_day(projectname):
 	                 'blue dawn',
 	                 'cloudy day',
 	                 'night',
-	                 'space',
+	                 #'space',
+	                 'storm',
 	                 'moon day',
 	                 'sunrise']
 

@@ -102,7 +102,7 @@
   * Avoid recursion errors on sdict.__repr__()
   * RVIO REFACTOR - pass env vars via Qube in order to set conversion flags
 
-2.7.3
+2.7.3,  3.0 beta 40/41
 =============
  October 2018
 
@@ -187,7 +187,6 @@
   - Send error report when using `App.show_error()`, `show_traceback()`
   - Mail bugfix - note data doesnt always contain project, so use projectname
   - Rvio submit bugfixes (goddamn Avid codec)
-
 
 **2.7.2**
 ========================
