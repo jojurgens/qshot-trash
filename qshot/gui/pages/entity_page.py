@@ -789,7 +789,6 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		bar.accordion_widget.setEnabled(False)
 		bar._emit_filters_changed()
 
-
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
 

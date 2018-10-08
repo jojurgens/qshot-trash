@@ -582,7 +582,6 @@ class DateBox2(DateBox):
 		        'started_or_finished': qth.getValue(gui.w_started_or_finished)},
 		    'conditions': self.get_filters()
 		}
-
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		qsettings.setValue('widgets///'+self.objectName(), data)
 		return qsettings, data
@@ -600,11 +599,12 @@ class DateBox2(DateBox):
 				widget = getattr(self.gui, 'w_'+k)
 				qth.setValue2(widget, v)
 
-
 	def setActive(self, state):
 		self.gui.widget.setEnabled(state)
 		self.gui.w_before_after.setEnabled(state)
-		self.gui.w_until_date.setEnabled(state)
+		self.gui.w_until.setEnabled(state)
+		self.gui.w_until_date.setEnabled(state and self.gui.w_until.isChecked())
+		qth.setValue2(self.gui.enable_filters, state)
 
 	def setInactive(self, state):
 		self.setActive(not state)
@@ -614,53 +614,6 @@ class DateBox2(DateBox):
 		self.setInactive(True)
 		if blockSignals:
 			self.blockSignals(False)
-
-
-
-##
-##
-##		combo_value = qth.getValue(self.gui.comboBox)
-##		if combo_value=='':
-##			qth.setValue(self.gui.comboBox, 'On Selected Date') # hack
-##			return
-##
-##		on    = combo_value=='On Selected Date'
-##		before= combo_value=='Before Selected Date'
-##		after = combo_value=='After Selected Date'
-##		custom = ''
-##		if combo_value not in ('On Selected Date','Before Selected Date','After Selected Date'):
-##			custom = combo_value
-##
-##		date   = qth.getValue(self.gui.calendarWidget)
-##		self.gui.calendarWidget.selectedDate().toPyDate()
-##
-##		values = {}
-##		if start or end or ip:
-##			values['what'] = 'start' if start else ('end' if end else 'ip')
-##			if on or before or after:
-##				values['when'] = 'on' if on else ('before' if before else 'after')
-##
-##			if custom:
-##				values['custom'] = custom
-##			else:
-##				values['date'] = date
-
-
-
-##import qshot.entities.note.ui.filterbox_ui as filterbox_ui
-##class NoteFilters(QtGui.QWidget):
-##	signal_boxfilters_changed = QtCore.pyqtSignal()
-##
-##	def __init__(self, parent):
-##		super(NoteFilters, self).__init__(parent)
-##		self.gui = filterbox_ui.Ui_Form()
-##		self.gui.setupUi(self)
-##
-##		layout = QtGui.QHBoxLayout(self)
-##		self.setLayout(layout)
-##
-##	def clear_selection(self, blockSignals):
-##		pass
 
 
 # ******************************************************************************

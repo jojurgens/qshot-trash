@@ -659,7 +659,6 @@ class ListWidget(QtGui.QListWidget):
 		for rownum in range(model.rowCount()):
 			index = model.index(rownum, 0)
 			if index.data() in values:
-				#prinxt rownum, index, index.data()
 				indexes.append(index)
 
 		qshot.qgrid.methods.selectRows(self, indexes, blockSignals=True)

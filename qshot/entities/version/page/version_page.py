@@ -19,7 +19,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	        'auto_load_if_filters': True,
 	        'has_sidebar': True,
 	        'has_subtabs': True,
-	        'sidebar_width': 280,
+	        'sidebar_width': 300,
 	        'gridConfig': {
 	            'thumbnailRatio': 1.77777777
 	        }

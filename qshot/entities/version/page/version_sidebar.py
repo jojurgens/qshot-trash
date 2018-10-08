@@ -185,7 +185,7 @@ class SideBar(shot_sidebar.SideBar):
 		    lambda idx: filter_presets.presetMenuChanged(self))
 
 		lay = QtGui.QHBoxLayout(self.presetWidget)
-		lay.setContentsMargins(5,0,0,5) # ltrb
+		lay.setContentsMargins(10,0,0,7) # ltrb
 		lay.addWidget(label)
 		lay.addWidget(self.presetCombo)
 		self.mainLayout.addLayout(lay)
@@ -202,7 +202,7 @@ class SideBar(shot_sidebar.SideBar):
 			# There's no point showing on finished projects, since task will all be done
 			self._addPresetCombo()
 
-	def _setDefaultCollapseState(self):
+	def setDefaultCollapseState(self):
 		for code, box in self.boxes.items():
 			accordion = self.accordions[code]
 			if box.has_filters() and accordion.isCollapsed():
@@ -267,7 +267,7 @@ class SideBar(shot_sidebar.SideBar):
 
 	def apply_sidebar_settings(self, *args, **kwargs):
 		shot_sidebar.SideBar.apply_sidebar_settings(self, *args, **kwargs) # super
-		self._setDefaultCollapseState()
+		self.setDefaultCollapseState()
 
 class StatusBox(sidebar.FilterBox):
 	def build(self):

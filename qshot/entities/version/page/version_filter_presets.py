@@ -75,23 +75,28 @@ def presetMenuChanged(self):
 		preset = [x for x in PRESETS if x['name']==presetName][0]['filters']
 		if preset.get('step'):
 			stepBox.apply_settings(preset['step'])
+			stepBox.listWidget.repaint()
 		if preset.get('task'):
 			taskBox.content.applySettings(preset['task'])
 
-		previous_monday = h.days_in_week(offset=0)[0]
-		previous_monday = QtCore.QDate(previous_monday)
-
 		# DATE STUFF - move this to class
-		dateBox.gui.w_from_date.setDate(previous_monday)
-		dateBox.gui.w_until_date.setDate(QtCore.QDate.currentDate())
-		qth.setValue2(dateBox.gui.enable_filters, True)
-		qth.setValue2(dateBox.gui.w_before_after, 2)
-		qth.setValue2(dateBox.gui.w_finished, True)
-		dateBox.setActive(True)
+		if not dateBox.gui.enable_filters.isChecked():
+			#today
+			#monday = h.days_in_week(offset=0)[0]
+			#previous_monday = QtCore.QDate(previous_monday)
+			date = dt.datetime.now().date() - dt.timedelta(days=5)
+
+			dateBox.gui.w_from_date.setDate(date)
+			dateBox.gui.w_until_date.setDate(dt.datetime.now())
+			qth.setValue2(dateBox.gui.enable_filters, True)
+			qth.setValue2(dateBox.gui.w_before_after, 2)
+			qth.setValue2(dateBox.gui.w_finished, True)
+			dateBox.setActive(True)
 		#dateBox.gui.widget.setEnabled(True)
 		#dateBox.gui.w_before_after.setEnabled(True)
 		#dateBox.gui.w_until_date.setEnabled(True)
 
-	self._setDefaultCollapseState()
+	self.setDefaultCollapseState()
+	self.set_accordion_clearButton()
 	QtGui.QApplication.processEvents()
 	self.sidebar_filters_changed.emit()
