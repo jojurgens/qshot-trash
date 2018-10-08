@@ -29,13 +29,9 @@
 * Config cleaning
 * Fixed Nuke for Solan3/Nuke 10
 * Fixed setting focus on correct AssetBox after saving (Sylvia)
-
-
+* Time of Day column w menu
 
 ---------------------------------------------------------
-
-
-
 
 **2.7.2**
 ========================
