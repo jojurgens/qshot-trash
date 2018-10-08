@@ -18,13 +18,24 @@ NEW_BOXES = True
 
 class SideBar(shot_sidebar.SideBar):
 	page_type = 'Version'
+	_defaultCollapseState = {
+	    'seqlist': False,
+	    'step': False,
+	    'dates': False,
+	    'tasks': False,
+	    'layer': True,
+	    'status': True,
+	    'errors': True,
+	    'filetypes': True,
+	    'tags': True
+	}
+
 	def __init__(self, *args, **kwargs):
 		super(SideBar, self).__init__(*args, **kwargs)
 		self.layers = {}
 
 	def add_items(self):
-
-		ADD = self.accordion_widget.addItem
+		ADD = self._addAccordion
 		boxes, accordions = self.boxes, self.accordions
 
 		# Sequences
@@ -32,7 +43,7 @@ class SideBar(shot_sidebar.SideBar):
 		                                               self._projectname, height=250,
 		                                               config_page=self.config_page,
 		                                               objectName = self._WIDGETNAMEX+'/seqlist')
-		accordions['seqlist'] = ADD('seqlist', 'Sequence', boxes['seqlist'], collapsed=False)
+		accordions['seqlist'] = ADD('seqlist', 'Sequence', boxes['seqlist'])
 
 		# ----------------------------------------------------------------------
 		# Step
@@ -52,11 +63,12 @@ class SideBar(shot_sidebar.SideBar):
 		                                       values = steps3,
 		                                       setHeightFromItemCount=True)
 
-		self.accordions['step'] = ADD('step', 'Pipeline Step', self.boxes['step'], False)
+		self.accordions['step'] = ADD('step', 'Pipeline Step', self.boxes['step'])
 
 		# render date
 		self.boxes['dates'] = task_sidebar_box.DateBox2(self)
-		accordions['dates'] = ADD('dates', 'Dates', boxes['dates'], False)
+		accordions['dates'] = ADD('dates', 'Dates', boxes['dates'])
+		self.boxes['dates'].setObjectName(self.objectName()+'/Box_dates')
 
 		# ----------------------------------------------------------------------
 
@@ -66,7 +78,7 @@ class SideBar(shot_sidebar.SideBar):
 		                                         projectname = self._projectname,
 		                                         config_page = self.config_page,
 		                                         objectName = self.objectName()+'/TaskFilters')
-		accordions['tasks'] = ADD('tasks', 'Tasks', boxes['tasks'], False)
+		accordions['tasks'] = ADD('tasks', 'Tasks', boxes['tasks'])
 		accordions['tasks'].setTitle('Shot Tasks')
 
 		# ----------------------------------------------------------------------
@@ -111,7 +123,7 @@ class SideBar(shot_sidebar.SideBar):
 			                                        self._WIDGETNAMEX+'/box/layer',
 			                                        layers,
 			                                        setHeightFromItemCount=True)
-			self.accordions['layer'] = ADD('layer', 'Render Layer', self.boxes['layer'], True)
+			self.accordions['layer'] = ADD('layer', 'Render Layer', self.boxes['layer'])
 
 		# ----------------------------------------------------------------------
 		# status
@@ -123,7 +135,7 @@ class SideBar(shot_sidebar.SideBar):
 		                                 values = statuses,
 		                                 setHeightFromItemCount=True)
 
-		self.accordions['status'] = ADD('status', 'Status', self.boxes['status'], True)
+		self.accordions['status'] = ADD('status', 'Status', self.boxes['status'])
 
 		# ----------------------------------------------------------------------
 
@@ -132,7 +144,7 @@ class SideBar(shot_sidebar.SideBar):
 		box = ErrorBox(self, values=errors,
 		               objectName = self._WIDGETNAMEX+'/box/errors',)
 		box.listWidget.setSelectionMode(QtGui.QAbstractItemView.SingleSelection)
-		accordions['errors'] = ADD('errors', 'Errors', box, True)
+		accordions['errors'] = ADD('errors', 'Errors', box)
 		self.boxes['errors'] = box
 
 		# ----------------------------------------------------------------------
@@ -141,7 +153,7 @@ class SideBar(shot_sidebar.SideBar):
 		filetypes = FileTypeBox.fetchValues(self.config_page['project']['id'])
 		self.boxes['filetypes'] = FileTypeBox(self, values=filetypes,
 	                                          objectName = self._WIDGETNAMEX+'/box/filetypes',)
-		accordions['filetypes'] = ADD('filetypes', 'File Types', boxes['filetypes'], True)
+		accordions['filetypes'] = ADD('filetypes', 'File Types', boxes['filetypes'])
 
 
 		# ----------------------------------------------------------------------
@@ -154,8 +166,11 @@ class SideBar(shot_sidebar.SideBar):
 		                                       self._WIDGETNAMEX+'/box/tags',
 		                                       tags,
 		                                       setHeightFromItemCount=True)
-		self.accordions['tags'] = ADD('tags', 'Tags', self.boxes['tags'], True)
+		self.accordions['tags'] = ADD('tags', 'Tags', self.boxes['tags'])
 
+	def _addAccordion(self, code, title, box):
+		return self.accordion_widget.addItem(code, title, box,
+		                                     self._defaultCollapseState[code])
 
 	def addPresetCombo(self):
 		self.bookMarkWidget = QtGui.QWidget(self)
@@ -183,17 +198,17 @@ class SideBar(shot_sidebar.SideBar):
 		self.mainLayout.insertWidget(0, self.bookMarkWidget)
 
 	def _after_build(self):
-		super(SideBar, self)._after_build()
-		if not self.boxes['tags'].has_filters():
-			self.accordions['tags'].setCollapsed(True)
-		if not self.boxes['status'].has_filters():
-			self.accordions['status'].setCollapsed(True)
-		#if not self.boxes['tasks'].has_filters():
-		#	self.accordions['tasks'].setCollapsed(True)
-		if NEW_BOXES:
-			self.accordions['filetypes'].setCollapsed(True)
-		self.addPresetCombo()
+		shot_sidebar.SideBar._after_build(self) # super
 
+		if self.config_page['project']['status']=='Active':
+			# There's no point showing on finished projects, since task will all be done
+			self._addPresetCombo()
+
+	def _setDefaultCollapseState(self):
+		for code, box in self.boxes.items():
+			accordion = self.accordions[code]
+			if box.has_filters() and accordion.isCollapsed():
+				accordion.setCollapsed(False)
 
 	def get_filters(self, caller='?'):
 		filters = super(SideBar, self).get_filters(caller)
@@ -208,7 +223,7 @@ class SideBar(shot_sidebar.SideBar):
 
 		# todo 3.0: Should get filters automatically when adding new boxes, not have
 		# to add it manually here. At least for standard boxes, or just make sure
-		# that all boxes have the same way of gettting filters
+		# that all boxes have the same way of getting filters
 
 		if 'tags' in self.boxes:
 			tags = self.boxes['tags'].listWidget.selectedItems()
@@ -252,6 +267,9 @@ class SideBar(shot_sidebar.SideBar):
 			filters.pop('conditions')
 		return filters
 
+	def apply_sidebar_settings(self, *args, **kwargs):
+		shot_sidebar.SideBar.apply_sidebar_settings(self, *args, **kwargs) # super
+		self._setDefaultCollapseState()
 
 class StatusBox(sidebar.FilterBox):
 	def build(self):
