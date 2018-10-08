@@ -156,11 +156,11 @@ class SideBar(stateful.StatefulScrollArea):
 		self.__debug2('')
 		self._setup_custom_search_widgets()
 
-		for code, box in self.boxes.items():
-			if hasattr(box, 'apply_settings_on_this'):
-				box.apply_settings_on_this()
-				if box.dirty:
-					self.accordions[code].setShowClearButton(True, repaint=True)
+##		for code, box in self.boxes.items():
+##			if hasattr(box, 'apply_settings_on_this'):
+##				box.apply_settings_on_this()
+##				if box.dirty:
+##					self.accordions[code].setShowClearButton(True, repaint=True)
 
 		for code, box in self.boxes.items():
 			if hasattr(box, 'has_filters'):
@@ -291,6 +291,9 @@ class SideBar(stateful.StatefulScrollArea):
 	             'box_order': box_order}
 		if hasattr(self, 'SEARCH_FIELD_UGLY_HACK'):
 			save['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()
+
+		if hasattr(self, 'presetCombo'):
+			save['preset'] = self.presetCombo.currentText()
 
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		qsettings.setValue('widgets///'+self._WIDGETNAMEX, save)

@@ -172,30 +172,28 @@ class SideBar(shot_sidebar.SideBar):
 		return self.accordion_widget.addItem(code, title, box,
 		                                     self._defaultCollapseState[code])
 
-	def addPresetCombo(self):
-		self.bookMarkWidget = QtGui.QWidget(self)
+	def _addPresetCombo(self):
+		self.presetWidget = QtGui.QWidget(self)
 
 		label = QtGui.QLabel('Filter Presets:')
 		label.setFixedWidth(70)
 		self.presetCombo = QtGui.QComboBox(self)
-		for x in ('None',
-	              'Animation Review',
-	              'Lighting Review',
-	              'Vfx review',
-	              'Render Review',
-	              'Comp Review',
-	              'This Week',
-	              'Today'):
-			self.presetCombo.addItem(x)
+		self.presetCombo.addItem('None')
+		for name in filter_presets.PRESET_NAMES:
+			self.presetCombo.addItem(name)
 		self.presetCombo.currentIndexChanged.connect(
 		    lambda idx: filter_presets.presetMenuChanged(self))
 
-		lay = QtGui.QHBoxLayout(self.bookMarkWidget)
+		lay = QtGui.QHBoxLayout(self.presetWidget)
 		lay.setContentsMargins(5,0,0,5) # ltrb
 		lay.addWidget(label)
 		lay.addWidget(self.presetCombo)
 		self.mainLayout.addLayout(lay)
-		self.mainLayout.insertWidget(0, self.bookMarkWidget)
+		self.mainLayout.insertWidget(0, self.presetWidget)
+
+		settings = self.get_saved_settings()
+		if 'preset' in settings and settings['preset'] in filter_presets.PRESET_NAMES:
+			qth.setValue2(self.presetCombo, settings['preset'])
 
 	def _after_build(self):
 		shot_sidebar.SideBar._after_build(self) # super
