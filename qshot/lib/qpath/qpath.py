@@ -67,8 +67,8 @@ FILETYPES_IMAGE = ['jpg','jpeg','png','psd','gif','tif','tiff','tga',
                    'jp2', 'jpx', 'tx'] # Should only be formats supported by ImageMagick? - tx
 FILETYPES_MOVIE = ['mov','mpg','mpeg','mp4','m4v','avi','mkv','wmv']
 FILETYPES_DOCUMENT = ('calc csv doc odf pdf rtf txt xls').split(' ')
-##FILETYPES_3D = ('mb ma xgen spp sbs sbsar ztl abc vdb osl hip geo bgeo bgeo.sc'
-##                ' blend sim sim.gz sim.sc rat ifd ifd.sc obj dfx fbx').split(' ')
+FILETYPES_3D = ('mb ma xgen spp sbs sbsar ztl abc vdb osl hip geo bgeo bgeo.sc'
+                ' blend sim sim.gz sim.sc rat ifd ifd.sc obj dfx fbx').split(' ')
 
 
 class PathWalkWarning(Warning):
@@ -1930,7 +1930,7 @@ class Stat(object):
 	def append_date(self, now=False, separator='_', format='%Y-%m-%d_%H.%M.%S', date_of='', **kwargs):
 		"""
 		Appends date to file name (current time or modified date).
-	
+
 		:param now: ``bool``
 		   Uses current date/time if True. Use file's modified date if False.
 		   Default is False.
@@ -3204,13 +3204,13 @@ if __name__=='__main__':
 	print(p.contains('C:/PRO'))
 	print(p.contains('C://PRO'))
 	p.contains('C:/PRO')
-	print( 1, Path(__file__).append_date())
-	print( 2, Path('/foo/bar.txt').append_date(date_of=__file__))
+	print(1, Path(__file__).append_date())
+	print(2, Path('/foo/bar.txt').append_date(date_of=__file__))
 	try:
-		print( 3, Path('C:/foo/bar.txt').append_date())
+		print(3, Path('C:/foo/bar.txt').append_date())
 	except WindowsError, OSError:
 		pass
-	print( 4, Path('C:/foo/bar.txt').append_date(date_of=__file__))
+	print(4, Path('C:/foo/bar.txt').append_date(date_of=__file__))
 """
 http://www.python-blog.com/2010/01/02/efficient-reading-a-huge-file-in-python/
 def read_large_file(filename, mode = 'rs', size = '1024'):

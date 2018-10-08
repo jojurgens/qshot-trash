@@ -1,6 +1,6 @@
 import qshot
 from qshot.entities.shot.page.shot_toolbar import *
-from qshot.qt.widgets.lineEdit import ClearableLineEdit
+from qshot.qt.widgets.lineEdit2 import FunkyLineEdit
 import qshot.qgrid2.menus as qgrid_menus
 import qshot.qgrid2.toolbar as qgrid_toolbar
 _LOGNAME = get_logname(__file__)
@@ -21,11 +21,11 @@ class ToolBar(ToolBar):
 
 		lay.addWidget(QtGui.QLabel('   Search: '))
 
-		self.searchLine = ClearableLineEdit(self)
-		self.searchLine.setDelay(0.1)
+		self.searchLine = FunkyLineEdit(self)
+		#self.searchLine.setDelay(0.1)
 		self.searchLine.setPlaceholderText('')
 		self.searchLine.setMaximumWidth(220)
-		self.searchLine.textEditedDelayed.connect(self._emitChanged)
+		self.searchLine.funkyTextEditDone.connect(self._emitChanged)
 		lay.addWidget(self.searchLine)
 
 		lay.addWidget(QtGui.QLabel('  '))

@@ -680,7 +680,7 @@ class ColumnList(DictMixin):
 		#if CRAZY_LOGGING: self._log.nag2(x)
 		if isinstance(x, QtCore.QModelIndex):
 			num = x.column()
-		elif isinstance(x, int):
+		elif isinstance(x, (int, long)):
 			num = x
 		elif isinstance(x, basestring):
 			try:

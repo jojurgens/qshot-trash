@@ -22,10 +22,13 @@
 #WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 """Omnibar widget"""
-from qshot.qt import QtGui,QtCore,Qt
 import os
 import sys
 import fnmatch
+from qshot.qt import QtGui, QtCore, Qt, QApplicationContext
+import qshot.qt.qthelpers as qth
+import qshot.qt.widgets.lineEdit
+import qshot.qt.widgets.lineEdit2
 import qshot.qt.omnibar.constants as constants
 import qshot.icons2 as qicons2
 from qshot import Path
@@ -87,7 +90,6 @@ class OmnibarDelegate(QtGui.QStyledItemDelegate):
 		painter.translate(option.rect.left(), option.rect.top())
 		clip = QtCore.QRectF(0, 0, option.rect.width(), option.rect.height())
 		doc.drawContents(painter, clip)
-
 		painter.restore()
 
 	def sizeHint(self, option, index):
@@ -129,20 +131,30 @@ class ProxyModel(QtGui.QSortFilterProxyModel):
 
 	def filterAcceptsRow(self, sourceRow, sourceParent):
 		"""
-		Returns true if the item in the row indicated by the given source_row and
-		source_parent should be included in the model; otherwise returns false.
+		Returns True if the item in the row indicated by the given source_row and
+		source_parent should be included in the model; otherwise returns False.
 
 		The default implementation returns true if the value held by the relevant
 		item matches the filter string, wildcard string or regular expression.
 		"""
 		index = self.sourceModel().index(sourceRow, 0, sourceParent)
-		data = index.data(constants.FILTER_ROLE)
-		return self._text.lower() in data.lower()
+		itemText = index.data(constants.FILTER_ROLE)
+		lineEditText = self._text.lower()
+
+		self.DELEGATE_HACK._TYPED_TEXT = lineEditText
+		return lineEditText in itemText.lower()
 
 
-import qshot.qt.widgets.lineEdit
-class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
+##class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
+class Omnibar(qshot.qt.widgets.lineEdit2.FunkyLineEdit):
 	somethingSelected = QtCore.pyqtSignal(object)
+	"""Emits complete data upon completion, not just text"""
+
+	funkyTextCompleted = QtCore.Signal(unicode)
+	"""Emits text upon completion, not complete data"""
+
+	funkyTextEditDone = QtCore.Signal(unicode)
+	"""Emitted when widget looses focus or user hits Enter. *Not* emitted on text completion**"""
 
 	_placeHolderText = 'Loading...'
 	_viewMaximumWidth = 250
@@ -151,14 +163,21 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 	_proxyModelClass = ProxyModel
 	_proxyFilterRole = constants.FILTER_ROLE
 	_completerClass = OmniCompleter
+	_viewClass = QtGui.QListView
 	_delegateClass = OmnibarDelegate
+	_selectTextOnFocus = False # Avoid annoying glitch: text gets selected when popup is hidden
 
 	#__debug = register_logger(_LOGNAME+'.EntityBar').debug
 
-	def __init__(self, parent, loader=None,
-	             showSpinner=True, autoClose=False, objectName=''):
-		#assert parent is not None
+	def __init__(self, parent, loader=None, showSpinner=True,
+	             showSearchIcon=True, autoClose=False,
+	             objectName='', **classes):
 		super(Omnibar, self).__init__(parent)
+		if classes:
+			for k, v in classes.items():
+				if not k.startswith('_') and v is not None:
+					k = '_' + k
+				setattr(self, k, v)
 		self._objectName = objectName or 'OmniBar'
 		self.setObjectName(self._objectName)
 		self._autoClose = autoClose
@@ -166,6 +185,13 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 
 		if showSpinner:
 			self._buildSpinner()
+		# searchIconButton
+		if showSearchIcon:
+			self.button = QtGui.QToolButton(self)
+			self.button.setObjectName(self._objectName+'/searchButton')
+			self.button.setIcon(qicons2.actions.search.getQIcon())
+			self.button.setStyleSheet('border: 3px; padding: 3px;')
+			self.button.setCursor(QtCore.Qt.ArrowCursor)
 
 		if loader is not None:
 			self.setupCompletion(loader)
@@ -173,7 +199,8 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 
 		self.setPlaceholderText('Search...')
 		self.setWindowFlags(QtCore.Qt.FramelessWindowHint)
-		self.setStyleSheet(constants.MAIN_STYLE)
+		#self.setStyleSheet(constants.MAIN_STYLE)
+		self.setHighlightCss(False)
 		self.setEnabled(False)
 		if self._placeHolderText:
 			self.setPlaceholderText(self._placeHolderText)
@@ -185,40 +212,48 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 
 	def setupCompletion(self, loader):
 		self._loader = loader
+		# fuck
+		##if self._view is not None:
+		##	delegate.deleteLater()
+		##	self._view.deleteLater()
+		##	completer.deleteLater()
+		##	sourceModel.deleteLater()
+		##	proxyModel.deleteLater()
 
-		view = QtGui.QListView(self)
+		view = self._viewClass(self)
+		view.setFocusPolicy(Qt.NoFocus)
 		view.setObjectName(self._objectName+'/view')
-		self._view = view
 
 		if self._viewMaximumWidth:
-			self._view.setMinimumWidth(self._viewMaximumWidth)
+			view.setMinimumWidth(self._viewMaximumWidth)
 		if self._viewMaximumHeight:
-			self._view.setMaximumHeight(self._viewMaximumHeight)
+			view.setMaximumHeight(self._viewMaximumHeight)
 
-		self._sourceModel = self._sourceModelClass(self)
-		self._proxyModel = self._proxyModelClass(self)
-		self._sourceModel.setObjectName(self._objectName+'/sourceModel')
-		self._proxyModel.setObjectName(self._objectName+'/proxyModel')
+		sourceModel = self._sourceModelClass(self)
+		proxyModel = self._proxyModelClass(self)
+		sourceModel.setObjectName(self._objectName+'/sourceModel')
+		proxyModel.setObjectName(self._objectName+'/proxyModel')
 
 		if self._proxyFilterRole:
-			self._proxyModel.setFilterRole(self._proxyFilterRole)
+			proxyModel.setFilterRole(self._proxyFilterRole)
 
-		self._completer = self._completerClass(self._proxyModel, self)
-		self._proxyModel.setObjectName(self._objectName+'/completer')
-		self._loader.setModel(self._sourceModel)
-		self.setCompleter(self._completer)
+		completer = self._completerClass(proxyModel, self)
+		proxyModel.setObjectName(self._objectName+'/completer')
+		self._loader.setModel(sourceModel)
+		self.setCompleter(completer)
 
-		self._completer.setModel(self._proxyModel)
-		self._completer.setPopup(view)
-		self._completer.setCaseSensitivity(QtCore.Qt.CaseInsensitive)
+		completer.setModel(proxyModel)
+		completer.setPopup(view)
+		completer.setCaseSensitivity(QtCore.Qt.CaseInsensitive)
 
-		view.setModel(self._proxyModel)
+		view.setModel(proxyModel)
 		delegate = self._delegateClass(self, self, len(self._loader))
 		delegate.setObjectName(self._objectName+'/delegate')
 		view.setItemDelegate(delegate)
+		proxyModel.DELEGATE_HACK = delegate # lazy bastard
 
 		# -- Events
-		self._completer.activated[QtCore.QModelIndex].connect(
+		completer.activated[QtCore.QModelIndex].connect(
 		    lambda x: self.completionSelected(x))
 		self._loader.finished.connect(lambda: self.endGather())
 
@@ -231,12 +266,38 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 		else:
 			self._loader.start()
 
+		self._view, self._completer = view, completer
+		self._sourceModel, self._proxyModel = sourceModel, proxyModel
+
+	def _resetSourceModel(self):
+		"""
+		Seems the sourceModel must be cleared and have all items added
+		over again after each completion (or each time splitPath  has been called).
+		Otherwise, the previous view selection will remain active and we get all
+		sorts of annoying behavior.
+
+		https://stackoverflow.com/questions/5129211/qcompleter-custom-completion-rules/28215036
+		"""
+		self._sourceModel.clear()
+		self._loader.run() # Fetches data every time - stupid, don't care
+
 	def showEvent(self, event):
 		self.setText('')
 		return super(Omnibar, self).showEvent(event)
 
 	def completionSelected(self, index):
 		"""Handles executing the proper function based on item selection"""
+		# Omnibar.somethingSelected() is specific to the OmniBar widget and
+		# usually emits the complete data.
+		#
+		# Aditionally, we emit textEditDone, which belongs to ClearableLineEdit.
+		# That is to get the same behavour when OmniBar sets the lineEdit's value
+		# as when the user does so. We should clean this up
+		#
+		# At the point this method is called, the lineEdit has not been updated
+		# yet, so that any classes that grabs the value from the lineEdit will
+		# actually get the *old* none-completed text. So we'll just set the text
+		# on the lineEdit here right away
 		if isinstance(index, basestring):
 			# bug 37839 - _completer.activated passes string, not data
 			qshot.RAISE_HELL('_DATA_HACK')
@@ -244,11 +305,20 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 			entry = dict((x['name'], x) for x in data).get(index)
 			if not entry:
 				entry = dict((x['code'], x) for x in data).get(index)
+
+				qth.setValue2(self, entry)
+			# Emit text
 			self.somethingSelected.emit(entry)
+			self.funkyTextEditDone.emit(entry)
 		else:
-			self.somethingSelected.emit(index.data(constants.DATA_ROLE))
+			entry = index.data(constants.DATA_ROLE)
+			qth.setValue2(self, entry['code']) # Set lineEdit text
+			self.somethingSelected.emit(entry) # Emit data
+			self.funkyTextEditDone.emit(entry['code']) # Emit text
 		if self._autoClose:
 			self.close()
+
+		self._resetSourceModel()
 
 	def keyReleaseEvent(self, e):
 		"""Closes if the user hits escape"""
@@ -266,23 +336,18 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 	def endGather(self):
 		"""Ends the gathering phase and sets up the UI for the user"""
 		self._proxyModel.setSourceModel(self._sourceModel)
-		self._label.deleteLater()
-		self.setEnabled(True)
-		self.setPlaceholderText('')
-		self.setFocus()
-		self._label.hide()
-		self._label_hidden = True
+		if not self._label_hidden:
+			self._label.deleteLater()
+			self.setEnabled(True)
+			self.setPlaceholderText('')
+			self.setFocus()
+			self._label.hide()
+			self._label_hidden = True
 
 	def _buildSpinner(self):
 		self._movie = QtGui.QMovie(self)
 		self._movie.setFileName(str(Path(__file__).parent / 'spinner.gif'))
 		self._movie.setObjectName(self._objectName+'/spinner-QMovie')
-
-		self.button = QtGui.QToolButton(self)
-		self.button.setObjectName(self._objectName+'/searchButton')
-		self.button.setIcon(qicons2.actions.search.getQIcon())
-		self.button.setStyleSheet('border: 3px; padding: 3px;')
-		self.button.setCursor(QtCore.Qt.ArrowCursor)
 
 		self._label = QtGui.QLabel(self)
 		self._label.setObjectName(self._objectName+'/spinnerLabel')
@@ -291,27 +356,47 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 		self._label_hidden = False
 
 	def onTextChanged(self, text):
-		print 'textChanged', text
+		pass
+
+	def setHighlightCss(self, state):
+		tx, bg, br = '240', '55', '100'
+		if state:
+			self.setStyleSheet((
+				    'QLineEdit{color: rgb(TX,TX,TX); '
+				    'background-color: rgb(BG,BG,BG); '
+				    'border: 1px solid rgb(68, 121, 186); '
+				    'padding-left: 5px; '
+				    'padding-right: 20px; '
+				    'border-radius: 4px;}').replace('TX',tx).replace('BG',bg))
+
+		else:
+			self.setStyleSheet((
+				    'QLineEdit{color: rgb(TX,TX,TX); '
+				    'background-color: rgb(BG,BG,BG); '
+				    'border: 1px solid rgb(BR,BR,BR); '
+				    'padding-left: 5px; '
+				    'padding-right: 20px; '
+				    'border-radius: 4px;}').replace('TX',tx).replace('BG',bg).replace('BR',br))
+
+	def setFocus(self, selectContents=None):
+		QtGui.QLineEdit.setFocus(self)
+		if selectContents:
+			self.selectAll()
+
+	def focusInEvent(self, event):
+		# LineEdit auto selects text on focus, but that interferes with
+		# typing text past  the point where the OmniBar popup is hidden
+		QtGui.QLineEdit.focusInEvent(self, event)
+		##eventFilter - if event.type() == QtCore.QEvent.FocusOut:
 
 
-##class OmnibarEventFilter(QtCore.QObject):
-##	"""A Simple event filter to close the window when focus is lost"""
-##	def eventFilter(self, obj, event):
-##		if event.type() == QtCore.QEvent.FocusOut:
-##			obj.close()
-##			return True
-##		else:
-##			return QtCore.QObject.eventFilter(self, obj, event)
 
-
-
-if __name__=='__main__':
+def _demo(exit=True):
+	from functools import partial
 	import qshot.qt.omnibar.loader as loader
-
 	class DemoLoader(loader.LoaderThread):
-
 		def run(self):
-			for i, animal in enumerate(ANIMALS):
+			for i, animal in enumerate(ANIMALS[:12]):
 				itemData = {'code': animal,
 				            'id': i,
 				            'whatever': 'xxx'}
@@ -321,15 +406,50 @@ if __name__=='__main__':
 				self._model.appendRow(item)
 			self.finished.emit()
 
-	qapp = QtGui.QApplication([])
+	with QApplicationContext(exit):
+		mainWidget = QtGui.QWidget()
+		layout = QtGui.QVBoxLayout(mainWidget)
+		mainWidget.setLayout(layout)
 
-	loader = DemoLoader(None)
-	omnibar = Omnibar(0, loader)
+		loader = DemoLoader(None)
+		omnibar = Omnibar('noparent', loader, showSearchIcon=False)
+		#def somethingSelected(x):
+		#	print('somethingSelected: %s' % x)
+		#omnibar.somethingSelected.connect(somethingSelected)
 
-	omnibar.setMaximumSize(QtCore.QSize(200,20))
-	omnibar.setMinimumSize(QtCore.QSize(200,20))
-	omnibar._view.setMinimumWidth(250)
-	omnibar._view.setMaximumHeight(250)
+		omnibar.setMaximumSize(QtCore.QSize(200,20))
+		omnibar.setMinimumSize(QtCore.QSize(200,20))
+		omnibar._view.setMinimumWidth(250)
+		omnibar._view.setMaximumHeight(250)
+		layout.addWidget(omnibar)
 
-	omnibar.show()
-	qapp.exec_()
+		#somethingSelected = QtCore.pyqtSignal(object)
+		#"""Emits complete data upon completion, not just text"""
+		#
+		#funkyTextCompleted = QtCore.Signal(unicode)
+		#"""Emits text upon completion, not complete data"""
+		#
+		#funkyTextEditDone = QtCore.Signal(unicode)
+		#"""Emitted when widget looses focus or user hits Enter. *Not* emitted on text completion**"""
+
+		labels = {}
+		for name, doc in [('somethingSelected',   'Emits complete data upon completion, not just text'),
+		                  ('funkyTextCompleted',  'Emits text upon completion, not complete data'),
+		                  ('funkyTextEditDone',   'Emitted when widget looses focus or user hits Enter. *Not* emitted on text completion'),
+		                  ('funkyTextEdited',     'Bugga burger'),
+		                  ('textEditedDelayed',   'Bugga burger'),
+		                  ('textEditedUndelayed', 'Bugga burger'),
+		                  ('textEditDone',        'Bugga burger')]:
+			label = QtGui.QLabel(name, mainWidget)
+			label.setToolTip(doc)
+
+			labelText = '%s:%s' % (name, '\n' if name=='somethingSelected' else ' ')
+			signal = getattr(omnibar, name)
+			signal.connect(lambda t, l=labelText: label.setText(l + unicode(t)))
+			layout.addWidget(label)
+
+		mainWidget.show()
+		return mainWidget
+
+if __name__=='__main__':
+	_demo()

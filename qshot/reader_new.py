@@ -6,6 +6,7 @@ import time
 import qshot
 import qshot.api as api
 import qshot.api.db as db
+import qshot.config.dbconfig as dconf
 import qshot.lib.helpers as h
 import qshot.lib.qpath.pathstr as pathstr
 import qshot.sql.model as m
@@ -14,10 +15,12 @@ import qshot.entities.version.version as version
 import qshot.config as CONFIG
 import qshot.sql.helpers as sqh
 _NO_VALUE = qshot._NO_VALUE
-
+PRINT = False
 
 LOAD_COLUMNS = {
     'Version': {
+        'thumbnails_only':  ['id', 'shot_id', 'step', 'newest',
+                             '_thumbnail', 'length', 'master'],
         'main': ['Version.id',
                  'Version.shot_id',
                  'Version.code',
@@ -35,6 +38,8 @@ LOAD_COLUMNS = {
                  'Version.path_root',
                  'Version.path_base',
                  'Version._filetypes',
+                 'Version._errors',
+                 'Version.master',
 
                  # The following is needed for Rv playback only. Should inject later
                  'Version.source_in',
@@ -47,117 +52,264 @@ if CONFIG.VERSIONS_IN_SHOTLIST:
 	LOAD_COLUMNS['Version']['main'].append('Version.movie_path')
 
 
-def add_master_version_to_shot(entities,
+class ShotVersions(object):
+	"""Fetch versions on shot"""
+	def __init__(self, shots, step, inject=False, inject_thumbnail=None,
+	             columns=None, map_entity = False, caller='', strategy='',
+	             show_selected_step_only=None, **sqwasds):
+		self.shots = shots
+		self.step = step
+		if columns:
+			self.columns = columns
+		else:
+			self.columns = LOAD_COLUMNS['Version']['main']
+
+		self.options = {
+		    'caller': caller,
+		    'inject': inject,
+		    'strategy': strategy,
+		    'map_entity': map_entity,
+		    'inject_thumbnail': inject_thumbnail,
+		    'show_selected_step_only': show_selected_step_only
+		}
+		#if swallow:
+		#	qshot.RAISE_HELL('unknown args')
+		self.data = self.main()
+
+	def main(self):
+		import qshot.entities.version.model as vmodel
+		import qshot.entities.version.summary as summary
+		tm = time.time()
+
+		filters = {'shot_id': [s['id'] for s in self.shots]} ##'master': True
+		##if self.step not in ('date','status','step'):# huh?
+		##	# When filtering by date, status or self.step, we currently fetch all versions
+		##	# and then figure out which one to use. This is of course very inefficient
+		##	filters['step'] = self.step
+
+		qtm = time.time()
+		elist = api.find('Version',
+			             columns = self.columns,
+			             project = self.shots[0]['project'],
+			             query_name = 'q::reader.add_master_version_to_shot',
+			             map_entity = self.options['map_entity'],
+			             **filters)
+		versions_all = elist.execute(expire=True, query_name=self.options['caller'])
+		shots_by_id = dict((s['id'],s) for s in self.shots)
+
+		# 2.7
+		# */*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*
+		# .-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-# Diff anchor
+
+		# Always figure out what versions to display when prioritizing by date, so
+		# that we can fall back to the latest version if no version exists for selected step
+		versions_all_by_shot = {}
+		for v in versions_all:
+			versions_all_by_shot.setdefault(v['shot_id'], [])
+			versions_all_by_shot[v['shot_id']].append(v)
+			if self.options['strategy']=='thumbnails':
+				# Only fetching a couple of columns, so need to add project here, as
+				# it is not done by api:
+				v['project'] = shots_by_id[v['shot_id']]['project']
+				v['projectname'] = v['project'].code
+				v['project_id'] = v['project'].id
+
+		del versions_all
+
+		versions_by_date = {}
+		for shot_id, shot_versions in versions_all_by_shot.items():
+			v = self._select_version_by_date(shot_versions)
+			if v:
+				versions_by_date[shot_id] = v
+
+		# this is where the pigs get wings Figure out which version to show
+		# if prioritizing by date or self.step
+		shot_id, shot_versions, v, newest_step_version, step_versions \
+		    = [None for i in range(5)]
+
+		if self.step=='date':
+			# Figure out which version to show if prioritizing by date
+			versions = versions_by_date.values()
+		elif self.step == 'step':
+			# Same, if prioritizing by self.step
+			versions = self._select_versions_by_step(versions_all_by_shot)
+		else:
+			# User specified self.step
+			versions = []
+			for shot_id, shot_versions in versions_all_by_shot.items():
+				newest_step_version = None
+				step_versions = [v for v in shot_versions if v['step']==self.step]
+				if step_versions:
+					newest_step_version = \
+						self._select_version_by_date(step_versions)
+				if newest_step_version:
+					versions.append(newest_step_version)
+					newest_step_version[qshot.C.VERSION_HACK_this_is_the_step_we_want] = True
+				elif not self.options['show_selected_step_only']:
+					newest_version = versions_by_date.get(v['shot_id'])
+					newest_version[qshot.C.VERSION_HACK_this_is_the_step_we_want] = False
+					versions.append(newest_version)
+
+		del(self.step, shot_id, shot_versions, v, newest_step_version, step_versions)
+
+		if self.options['strategy']!='thumbnails':
+			for v in versions:
+				v['errors'] = vmodel._extract_error_list(v)
+				summary.get_version_summary2(v)
+				#v['project'] = shots_by_id[v['shot_id']]['project']
+				#v['projectname'] = v['project']['code']
+
+				#project = shots_by_id[v['shot_id']]['project']
+				self._add_paths_to_version(v)
+
+		versions_all_by_shot_id = dict((v['shot_id'],v) for v in versions)
+		versions = []
+		for shot_id, shot in shots_by_id.items():
+			v = versions_all_by_shot_id.get(shot_id)
+			if v:
+				versions.append(v)
+				#if not versions[shot_id]:
+				#	versions[shot_id] = 'FUCK YOUR UGLY FACE'
+			if self.options['inject']:
+				shot['version_latest'] = v #[v for v in versions if v['shot_id'] = shot_id]
+				#s['_thumbnail'] = versions[s['id']]['_thumbnail']
+				######################if self.options['inject_thumbnail']:
+				######################	_add_thumbnaildata(s, versions)
+
+		#_add_paths_to_versions(s['project'], versions.values())
+		return versions
+
+	def _select_version_by_date(self, shot_versions):
+		projectname = shot_versions[0]['projectname']
+		# `sort_column` - Which column to sort versions by. Usually newest
+		#(date of newest frame in image sequence)
+		sort_column = dconf.playback_by_date__order_by.getconf(projectname)
+
+		# Playable steps that should be ignored (unless nothing else is available).
+		# Usually vfx, cloth sim and other renders that only show parts of the image
+		exclude_steps = dconf.playback_by_date__exclude_steps.getconf(projectname)
+
+		max_length = max([v['length'] for v in shot_versions])
+
+		# How to prioritize versionstypes when showing versionstypes by date in shotlist
+		priority_order = ['master', 'not_master', 'test_renders', 'excluded_steps']
+		versionstypes = dict((pr, []) for pr in priority_order)
+
+		for v in sorted(shot_versions, key=lambda v: sort_column):
+			if v['step'] in dconf.playback_by_date__exclude_steps.getconf(projectname):
+				# Versions whose steps are ignored (usually Vfxm Cloth Sim, etc)
+				versionstypes['excluded_steps'].append(v)
+
+			elif (v['step'] in dconf.version_steps__has_preview_still.getconf(projectname)
+				and v['length']==1 and max_length > 1):
+				# looks like this is just as single frame test render.
+				versionstypes['test_renders'].append(v)
+
+			elif v['master']:
+				# This is what we want!
+				versionstypes['master'].append(v)
+
+			else:
+				# Version.master has been set to False. We only show these when no
+				# masters can be found
+				versionstypes['not_master'].append(v)
+
+		for prio in priority_order:
+			if versionstypes[prio]:
+				return versionstypes[prio][-1]
+
+	def _select_versions_by_step(self, versions_all_by_shot):
+		versions = []
+		from qshot.config_tasks import STEPS3
+		for shot_versions in versions_all_by_shot.values():
+			by_step = []
+			# First we sort by self.step, then - usually - by newest frame.
+			# But on Hakkebakke we can't do that, because reasons
+			secondary_sort_key = 'newest'
+			if shot_versions[0]['projectname'] == 'hakkebakke':
+				secondary_sort_key = 'code'
+			for v in shot_versions:
+				# No self.step, or steps we don't really want. Put them at end of
+				# list, so they're only played if nothing else exists
+				if v['step'] in (None,'', 'vfx'): # WHAAAAT, sim or vfx
+					by_step.append((-1, v['step'], v[secondary_sort_key], v))
+				elif self.step in ('step', 'STEP'):
+					# Sometimes versions that are added manually get this.
+					# Add them first so that we can see them in gui and fix it
+					# No idea if this bug still exists, actually...
+					by_step.append((10000, v['step'], v[secondary_sort_key], v))
+				else:
+					if not STEPS3['Shot'].get(v['step']):
+						by_step.append((666, v['step'], v[secondary_sort_key], v))
+					else:
+						self.step = STEPS3['Shot'][v['step']]
+					by_step.append((self.step.weight, v['step'], v[secondary_sort_key], v))
+			versions.append(sorted(by_step)[-1][-1])
+		return versions
+
+	def _add_paths_to_version(self, v):
+		#import qshot.api.project as api_project
+		import qshot.projectpaths.version_path as version_path
+		#project = api_project.ProjectCache().get_project(v['project_id'])
+		#projectcache = api_project.ProjectCache()
+
+		#for v in versions:
+		#	v['project']      = project
+		#	v['path_proxy']   = version_path.get_path(v)
+		#	v['path_fullres'] = version_path.get_path(v, fullres=True)
+
+		#for v in versions:
+		# Add project
+		#v['project'] = project
+		#v['projectname'] = v['project']['code']
+
+		# Add paths to the version
+		if 'path_root' in v:
+			v['path_proxy']   = version_path.get_path(v, fullres=False)
+			v['path_fullres'] = version_path.get_path(v, fullres=True)
+
+	def _add_thumbnaildata(self, s, versions):
+		if s['version_latest'] and 'thumbnail' in versions[s['id']]:
+			s['thumbnail'] = versions[s['id']]['thumbnail']
+		elif s['version_latest'] and versions[s['id']].get('_thumbnail'):
+			from qshot import Path
+			import datetime
+			try:
+				versions[s['id']]['thumbnail'] = qshot._extract_thumbnail(versions[s['id']])
+				s['thumbnail'] = versions[s['id']]['thumbnail']
+			except:
+				s['thumbnail'] = {}
+		else:
+			s['thumbnail'] = {}
+
+	def _add_paths_to_versions(self, project, versions):
+		projectcache = api.cache.ProjectCache()
+		for v in versions:
+			# Add project
+			v['project'] = projectcache.get(project)
+			v['projectname'] = v['project'].code
+
+			# Add paths to the version
+			if 'path_root' in v:
+				v['path_proxy'] = api.version.get_path(v, fullres=False)
+				v['path_fullres'] = api.version.get_path(v, fullres=True)
+
+
+def add_master_version_to_shot(shots,
                                step = 'date',
                                inject = False,
                                columns = None,
                                caller = '',
-                               prnt = False,
                                map_entity = None,
+                               strategy = 'all',
+                               show_selected_step_only = False,
                                **swallow):
-	tm = time.time()
-	if swallow:
-		qshot.RAISE_HELL('unknown args')
-
-	fancyfind_args = {'shot_id': [s['id'] for s in entities],
-	                  'master': True}
-
-	if step not in ('date','status','step'):# huh?
-		# When filtering by date, status or step, we currently fetch all versions
-		# and then figure out which one to use. This is of course very inefficient
-		fancyfind_args['step'] = step
-
-	qtm = time.time()
-	elist = api.find('Version',
-	                 columns = columns,
-	                 project = entities[0]['project'],
-	                 query_name = 'q::reader.add_master_version_to_shot',
-	                 map_entity = map_entity,
-	                 **fancyfind_args)
-	versions = elist.execute(expire=True, query_name=caller)
-
-	# figure out which version is the latest if step==date/step
-	if step in ('date','step'):#'status',
-		versions_by_shot = dict((v['shot_id'], []) for v in versions)
-		for v in versions:
-			versions_by_shot[v['shot_id']].append(v)
-		if step == 'date':
-			versions = []
-
-			for shot_versions in versions_by_shot.values():
-				shot_versions = sorted(shot_versions, key=lambda v: v['newest'])
-				if shot_versions:
-					versions.append(shot_versions[-1])
-
-		elif step == 'step':
-			versions = []
-			from qshot.config_tasks import STEPS3
-			for shot_versions in versions_by_shot.values():
-				by_step = []
-
-				# First we sort by step, then - usually - by newest frame.
-				# Except on Hakkebakke we can't do that, because reasons
-				secondary_sort_key = 'newest'
-				if entities[0]['projectname'] == 'hakkebakke': # qvisten hack
-					secondary_sort_key = 'code'
-
-				for v in shot_versions:
-					# Version has no step, or steps we don't want to use for playback. Put
-					# them at end of list, so they're only played if nothing else exists
-					if v['step'] in (None,'', 'vfx'):
-						by_step.append((-1, v['step'], v[secondary_sort_key], v))
-
-					elif step in ('step', 'STEP'):
-						# Sometimes versions that are added manually get this.
-						# Add them first so that we can see them in gui and fix it
-						by_step.append((10000, v['step'], v[secondary_sort_key], v))
-
-					else:
-						if not STEPS3['Shot'].get(v['step']):
-							by_step.append((666, v['step'], v[secondary_sort_key], v))
-						else:
-							step = STEPS3['Shot'][v['step']]
-						by_step.append((step.weight, v['step'], v[secondary_sort_key], v))
-
-				# this was in 2.3; probably not needed
-				versions.append(sorted(by_step)[-1][-1])
-
-	versions_by_shot_id = dict((v['shot_id'],v) for v in versions)
-	versions = {}
-	for s in entities:
-		latest_version = versions_by_shot_id.get(s['id'])
-
-		if latest_version:
-			versions[s['id']] = latest_version
-			if inject:
-				s['version_latest'] = latest_version
-				##if inject_thumbnail:
-				##	if s['version_latest'] and 'thumbnail' in latest_version:
-				##		s['thumbnail'] = latest_version['thumbnail']
-				##	else:
-				##		s['thumbnail'] = {}
-		else:
-			if inject:
-				# todo: Maybe should have empty version placeholder here
-				# at least dict is better than None, so that shot.version_latest.get('key') wont fail
-				s['version_latest'] = {}
-				##if inject_thumbnail:
-				##	s['thumbnail'] = {}
-		_add_paths_to_versions(s['project'], versions.values())
-	return versions
-
-def _add_paths_to_versions(project, versions):
-	projectcache = api.cache.ProjectCache()
-	for v in versions:
-		# Add project
-		v['project'] = projectcache.get(project)
-		v['projectname'] = v['project'].code
-
-		# Add paths to the version
-		if 'path_root' in v:
-			v['path_proxy'] = api.version.get_path(v, fullres=False)
-			v['path_fullres'] = api.version.get_path(v, fullres=True)
-
+	if 1:
+		args = locals().copy(); del args['swallow']
+		shotversions = ShotVersions(**args)
+		return dict((v['shot_id'], v) for v in shotversions.data)
+	#except:
+	#	return {}
 
 def READ_find_versions(filters, query_name='q::READ_find_versions'):
 	"""Fetchs versions for the Version page. Injects some shot data and adds summary column"""
@@ -291,3 +443,36 @@ def find_tasks(filters, limit=None, query_name=''):
 	return result
 
 
+if __name__=='__main__':
+	SHOTS = [{'code': u'q502.0_s001.0', 'id': 35049},
+	         {'code': u'q502.0_s002.0', 'id': 35050},
+	         {'code': u'q502.0_s003.0', 'id': 35051},
+	         {'code': u'q502.0_s004.0', 'id': 35052},
+	         {'code': u'q502.0_s006.0', 'id': 35065},
+	         {'code': u'q502.0_s010.0', 'id': 35069},
+	         {'code': u'q502.0_s011.0', 'id': 35070},
+	         {'code': u'q502.0_s012.0', 'id': 35071},
+	         {'code': u'q502.0_s014.0', 'id': 36646},
+	         {'code': u'q502.0_s014.5', 'id': 37216},
+	         {'code': u'q502.0_s015.0', 'id': 36673},
+	         {'code': u'q502.0_s016.0', 'id': 36729},
+	         {'code': u'q502.0_s017.0', 'id': 36771},
+	         {'code': u'q502.0_s018.0', 'id': 36947},
+	         {'code': u'q502.0_s020.0', 'id': 36953},
+	         {'code': u'q502.0_s022.0', 'id': 36961},
+	         {'code': u'q502.0_s023.0', 'id': 36957},
+	         {'code': u'q502.0_s024.0', 'id': 36956},
+	         {'code': u'q502.0_s025.0', 'id': 36954},
+	         {'code': u'q502.0_s026.0', 'id': 36955},
+	         {'code': u'q502.0_s027.0', 'id': 36958},
+	         {'code': u'q502.0_s028.0', 'id': 36959},
+	         {'code': u'q502.0_s029.0', 'id': 36960},
+	         {'code': u'q502.0_s032.0', 'id': 36962},
+	         {'code': u'q502.0_s034.0', 'id': 37072},
+	         {'code': u'q502.0_s035.0', 'id': 37073},
+	         {'code': u'q502.0_s036.0', 'id': 37074}]
+	prj = api.ProjectCache.get('sabeltann')
+	for s in SHOTS:
+		s.update({'entity_type': 'Shot', 'project': prj})
+	v = add_master_version_to_shot(SHOTS, map_entity=False)
+	v

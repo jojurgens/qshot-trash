@@ -128,7 +128,7 @@ if 1:
 
 		if not self.config_page['is_subtab']\
 		   and not (link_type == 'Project'\
-		            or self.widget.topLevelWidget().currentPage().page_type == 'Overview'):
+		            or self.widget.topLevelWidget().currentPage.page_type == 'Overview'):
 			things = ['images','movies'][any([x in dropped[0].lower()
 			                                  for x in ('.mov','.mp4','.m4v','.mpg','mpeg','.avi')])]
 			message =  ('Cannot add %s to the main Gallery page, since Qshot needs \n'

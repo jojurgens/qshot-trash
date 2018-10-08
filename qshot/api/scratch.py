@@ -117,13 +117,13 @@ def text_search(self, entity_type, text, hacky_args=None):
 		if all([x.isdigit() for x in text]):
 			q = q.filter(m.or_(m.Asset.id==int(text), m.Asset.sg==int(text)))
 		else:
-			if len(text) < 3:
-				text_wc = text+'%'
-			else:
-				text_wc = '%'+text+'%'
+			#if len(text) < 3:
+			#	text_wc = text+'%'
+			#else:
+			text_wc = '%'+text+'%'
 
-			clauses = [m.Asset.code.like(text_wc),
-			           m.Asset.description.like(text_wc)]
+			clauses = [m.Asset.code.like(text_wc),]
+			#           m.Asset.description.like(text_wc)]
 
 			if ' ' in text:
 				clauses.append(m.Asset.code.in_(text.replace('  ',' ').split(' ')))

@@ -1,5 +1,4 @@
 from qshot.entities.shot.page.shot_toolbar import *
-from qshot.qt.widgets.lineEdit import ClearableLineEdit
 import qshot.qt.qtwidgets as qtw
 import qshot.lib.debug
 import qshot.gui.misc
@@ -18,7 +17,7 @@ class ToolBar(ToolBar):
 		lay = self.mainLayout
 		lay.setContentsMargins(0,0,0,0)
 ##		if 'qshot-dev' in __file__:
-##			self.searchLine = ClearableLineEdit(self)
+##			self.searchLine = FunkyLineEdit(self)
 ##			self.searchLine.setDelay(0.1)
 ##			self.searchLine.setPlaceholderText('')
 ##			self.searchLine.setMaximumWidth(220)

@@ -362,6 +362,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			self._log.info(u"_doLoadForm note: '%i/%s'" % (note['id'], note['code']))
 		else:
 			self._log.info(u"_doLoadForm note: None")
+			self.clearNoteEdit(force_refresh_gui=False, caller='_doLoadForm')
+			return
 
 		# Disable note form if current note belongs to an inactive project,
 		# or of it is closed. Not sure if this works
@@ -743,9 +745,15 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		return self.gui.add_reply_textedit.isVisible()
 
 	def _debug_info(self, detailed=True):
-		errlog = {'ERRLOG:current_note':    self._note_values['ID'],
-				  'ERRLOG:noteBox_subject': self.gui.f_subject.toPlainText(),
-				  'ERRLOG:noteBox_content': self.gui.f_content.toPlainText()}
+		#note = self._note_values.copy()
+		#del(note['project'], note['thumbnail'])
+		errlog = {
+		    'ERRLOG:current_note': self._note_values['ID'] if self._note_values else None,
+		    #'ERRLOG:current_note_id': self._note_values['id'],
+		    'ERRLOG:context': self._CONTEXT._ID,
+		    'ERRLOG:context.entity': self._CONTEXT.entity['ID'],
+		    'ERRLOG:noteBox_subject': self.gui.f_subject_edit.toPlainText(),
+		    'ERRLOG:noteBox_content': self.gui.f_content_edit.toPlainText()}
 		if detailed:
 			errlog.update(self.DADDY._debug_info(detailed=False))
 		return errlog

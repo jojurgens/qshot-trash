@@ -8,8 +8,7 @@ import qshot.config as CONFIG
 import qshot.loggers
 import qshot.config_tasks as config_tasks
 import qshot.qt.qthelpers as qth
-import qshot.gui.widgets as widgets
-import qshot.gui.widgets.combos as combos
+import qshot.gui.widgets as qswidgets
 import qshot.gui.widgets.statusCombo as statusCombo
 import sidebar_box2 as box
 import sidebar_widgets as sbwidgets
@@ -424,7 +423,7 @@ class TaskFilterRow(QtGui.QWidget):
 
 	def _buildArtistCombo(self, step):
 		users = self.users
-		combo = combos.ArtistCombo(self)
+		combo = qswidgets.ArtistCombo(self)
 
 		combo.setDisabled(True)
 		combo.setMinimumWidth(70)

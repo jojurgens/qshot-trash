@@ -52,8 +52,8 @@ class LoadManager(object):
 	             caller='', injectRows2018=False, **swallow):
 		self._loadlog.debug("gigaLoad()")
 		caller += 'gigaLoad > '
-		if swallow:
-			qshot.RAISE_HELL('swallow')
+		##if swallow:
+		##	qshot.RAISE_HELL('swallow')
 		h = self.page.pageGrid.VIEW.header()
 		h.setStyleSheet('color:grey')
 

@@ -1,5 +1,5 @@
 import os, sys
-from qshot.qt import Qt, QtCore, QtGui
+from qshot.qt import Qt, QtCore, QtGui, QApplicationContext
 import qshot.qt.qthelpers as qth
 from qshot.qt.delayedSignalProxy import SignalProxy
 import qshot.icons2 as qicons
@@ -17,8 +17,10 @@ class FunkyLineEdit(QtGui.QLineEdit):
 	Original C++ code Copyright (c) 2007 Trolltech ASA <info@trolltech.com>
 	'''
 	textEditedDelayed = QtCore.Signal(unicode)
-	textEditedUndelayed = QtCore.Signal(unicode)
-	textEditDone = QtCore.Signal(unicode)
+	#textEditDone = QtCore.Signal(unicode)
+	funkyTextEditDone = QtCore.Signal(unicode)
+	funkyTextDone_notTested = QtCore.Signal(unicode)
+	funkyTextEdited = QtCore.Signal(unicode) # same as standard textEdited signal, just different name to make it easier to find usage
 
 	def __init__(self, parent=None, minimumEmitLength=3, delay=None, highlight=True, showClearButton=True):
 		super(FunkyLineEdit, self).__init__(parent)
@@ -58,9 +60,12 @@ class FunkyLineEdit(QtGui.QLineEdit):
 	        SignalProxy(self, signal=self.textChanged,
 		                delay=delay, slot=self.onTextEditedDelayed)
 
+	def setDefaultText(self, text):
+		self.defaultText = text
+		self.setText(text, blockSignals=True)
+
 	def setMinimumEmitLength(self, value):
 		self._minimumEmitLength = value
-
 
 	def focusInEvent(self, event):
 		super(FunkyLineEdit, self).focusInEvent(event)
@@ -77,14 +82,16 @@ class FunkyLineEdit(QtGui.QLineEdit):
 	def onTextEdited(self, text):
 		self.updateClearButton(text)
 		self.highlight()
+		self.funkyTextEdited.emit(text)
 
-	def _emit_textEditDone(self):
+	def _emit_textEditDone(self, force=False):
 		# We may be thrown into a loop here if user hits Enter,
 		# something happens and the widget loses focus
 		text = self.text()
-		if self.validate(text):
-			if self._textWhenFocused != text:
-				self.textEditDone.emit(text)
+		if self.validate(text) or force:
+			if self._textWhenFocused != text or force:
+				self.funkyTextEditDone.emit(text)
+				self.funkyTextDone_notTested.emit(text)
 			self._textWhenFocused = text
 
 	def onTextEditedDelayed(self, text):
@@ -99,12 +106,13 @@ class FunkyLineEdit(QtGui.QLineEdit):
 
 	def clear(self, blockSignals=False):
 		currentText = self.text()
+		emit = currentText != self.defaultText
 		self.setText(self.defaultText)
 		self.clearButton.hide()
 		self.highlight()
 
-		if not blockSignals:
-			self.textEditDone.emit('')
+		if not blockSignals and emit:
+			self._emit_textEditDone(force=True)
 
 	def event(self, event):
 		# The Tab and Shift+Tab keys are only passed to the widget if they are
@@ -112,15 +120,13 @@ class FunkyLineEdit(QtGui.QLineEdit):
 		# Tab isn't picked up by keyPressEvent - or so it seems, so using event()
 		if event.type() == QtCore.QEvent.KeyPress:
 			key = event.key()
-			if key in (Qt.Key_Enter, Qt.Key_Return, Qt.Key_Tab, Qt.Key_Escape):
-				print
-				print 'event Key_Enter', key == Qt.Key_Enter
-				print 'event Key_Return', key == Qt.Key_Return
-				print 'event Key_Tab', key == Qt.Key_Tab
-				print 'event Key_Escape', key == Qt.Key_Escape
 			if key == Qt.Key_Escape:
-				# I don't think this event is caught
+				# This may not be caught if parent window has an Escape key action.
+				# If so, hook up to ``escapePressed``
 				self.clear()
+			##if key in (Qt.Key_Enter, Qt.Key_Return, Qt.Key_Tab, Qt.Key_Escape):
+			##	print 'event Key_Enter', key == Qt.Key_Enter; print 'event Key_Return', key == Qt.Key_Return
+			##	print 'event Key_Tab', key == Qt.Key_Tab; print 'event Key_Escape', key == Qt.Key_Escape
 			if key in (Qt.Key_Return, Qt.Key_Enter, Qt.Key_Tab):
 				self._emit_textEditDone()
 				if key == Qt.Key_Tab:
@@ -128,6 +134,13 @@ class FunkyLineEdit(QtGui.QLineEdit):
 				else:
 					event.ignore()
 		return super(FunkyLineEdit, self).event(event)
+
+	def escapePressed(self):
+		"""
+		We may ned the Escape key for other things in the gui, so the parent
+		window/widget should catch Esc presses and call this"""
+		self.clear()
+		return True
 
 	def updateClearButton(self, text):
 		if self.clearButton:
@@ -212,30 +225,32 @@ class ClearButton(QtGui.QToolButton):
 
 
 
+def _demo(widgetClass=FunkyLineEdit, exit=True):
+	with QApplicationContext(exit):
+		widget = QtGui.QWidget()
+		layout = QtGui.QVBoxLayout(widget)
+		widget.setLayout(layout)
+
+		lineEdit = widgetClass()
+		lineEdit.setDelay(0.2)
+		lineEdit.setDefaultText('Default Text')
+
+		l1 = QtGui.QLabel()
+		l2 = QtGui.QLabel()
+		l3 = QtGui.QLabel()
+
+		lineEdit.funkyTextEdited.connect(lambda t: l1.setText('textEdited: '+t))
+		lineEdit.textEditedDelayed.connect(lambda t: l2.setText('textEditedDelayed: '+t))
+		lineEdit.funkyTextEditDone.connect(lambda t: l3.setText('textEditDone: '+t))
+
+		layout.addWidget(lineEdit)
+		layout.addWidget(l1)
+		layout.addWidget(l2)
+		layout.addWidget(l3)
+
+		#makeDroppable(gui)
+		widget.show()
+		return widget
 
 if __name__=='__main__':
-	#from qshot.qt.window2 import launch
-	app = QtGui.QApplication([])
-	widget = QtGui.QWidget()
-	layout = QtGui.QVBoxLayout(widget)
-	widget.setLayout(layout)
-
-	clearable = FunkyLineEdit()
-	clearable.setDelay(0.2)
-
-	l1 = QtGui.QLabel()
-	l2 = QtGui.QLabel()
-	l3 = QtGui.QLabel()
-
-	clearable.textEdited.connect(lambda t: l1.setText('textEdited: '+t))
-	clearable.textEditedDelayed.connect(lambda t: l2.setText('textEditedDelayed: '+t))
-	clearable.textEditDone.connect(lambda t: l3.setText('textEditDone: '+t))
-
-	layout.addWidget(clearable)
-	layout.addWidget(l1)
-	layout.addWidget(l2)
-	layout.addWidget(l3)
-
-	#makeDroppable(gui)
-	widget.show()
-	app.exec_()
+	_demo()

@@ -87,6 +87,8 @@ class MediaViewer(QtGui.QWidget):
 		self.mediaItems = mediaItems
 
 		self._parentWindow = parentWindow
+		import qshot.gui.main as x
+		isinstance(parentWindow, x.QshotWindow)
 		self.currentImage = startAt
 		self._firstShow = False
 		self._attachedToMainWindow = False
@@ -174,7 +176,7 @@ class MediaViewer(QtGui.QWidget):
 			window.showNormal()
 			window.setUpdatesEnabled(True)
 			return
-		window.pages.widget.show()
+		window.pagemanager.widget.show()
 		window.gui.widget.show()
 		self.hide()
 		window.setUpdatesEnabled(True)
@@ -182,7 +184,7 @@ class MediaViewer(QtGui.QWidget):
 
 	def _showInMainWindow(self):
 		self._log.debug('')
-		self._parentWindow.pages.widget.hide()
+		self._parentWindow.pageManager.widget.hide()
 		self._parentWindow.gui.widget.hide()
 		self.show()
 

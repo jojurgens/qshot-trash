@@ -121,121 +121,54 @@ FISK FJERT KUK
 	<img src="../icons/gui/transparent.png" width="10" height="10"> | <img src="../icons/gui/transparent.png" width="10" height="10">
    <a href="help.html">Tutorial</a>
   	<img src="../icons/gui/transparent.png" width="10" height="10"> | <img src="../icons/gui/transparent.png" width="10" height="10">
-    <a href="hotkeys.html">Hotkeys</a>
+    <a href="changelog.html">Change Log</a>
 <br>
 <br>
 <!-- end top links-->
-<h1>Qshot 3.0 beta 40
-</h1>
-<pre style="background-color:rgb(51,51,51); font-size:11px" >
-  **CUSTOM COLUMNS**
-  Mega big and nice new feature
+<h1>Qshot 3.0 beta 40</h1>
+<h3>Bunch'a fixes</h3>
+<p>Literally hundreds of bugfixes and improvements behind the scenes. Come up to my office, and we can go through them all!</p>
+<ul>
+  <li>Added filter by SetDress, Vfx or Vehicle assets on Shot page.</li>
+  <li>Bugfixes on thumbnail loading. Slower, but at least the thumbnails show up.</li>
+  <li>Checkboxes in grids react immediatey when clicked</li>
+  <li>The render tab should work properly</li>
+  <li>QShot should be a bit smarter about logging in (sorry, Kjetil)</li>
+</ul>
+<h3>Playback changes</h3>
+<p>Changed the way Qshot 2 and 3 selects version to display in the Shot page - both for thumbnails and Rv playback. </p>
+<p><img src="images/2.7/playback_step.jpg" width="620" height="205" alt=""/></p>
+<p>When you set step to <em>Date</em>, single frame test renders and some pipeline steps (Vfx, AssetSim) are ignored. So when only render test frames exist on a sequence, Qshot chooses to show the previous step instead. To force Qshot to show the test renders, set step to Render.</p>
+<p>When setting the Shot page to show a specific step, up until now, Qshot would only show versions/tumbnails on shots where a version with the chosen step existed. This could often result in getting a lot of  shots with no thumbnail and version.</p>
+<p><img src="images/2.7/playback_single_step.jpg" width="620" height="214" alt=""/></p>
+<p>This has been changed so that  Qshot will fall back to showing the latest version by date - regardless what step. In the picture above, the old way of doing things is on the left, the new style is on the right.</p>
+<p>To make Qshot go back to the old way of only showing the selecteded step, turn on <em>Only show selected step</em> in the Playback menu<!--
 
-  * Add custom coluns to Shot columnConfig
-  * Added PropertySchemaCache
-  * Inject properties into EntityList
-  * Filter PropertySchema page by text in columns
-  * Filter PropertySchemas by project
-  * Insert extra projects in ProjectMenu (All hack for PropertySchema page)
-  * PropertySchema page
-  * Started api.properties
-  * Create CustomColumn dialog
-
-  -----------------------------------------------------------------------------
-
-  RVIO REFACTOR - pass env vars via Qube in order to set conversion flags
-
-  **Qgrid**
-  * Thumbnail fixes
-	- instaLoadThumbnails - disable threaded loading in subtabs
-	- Restored old slow FilmStrip loading
-  * Cleanup gridConfig
-  * Extracted Qgrid menu's grouping commands to separate function
-  * Passing gridConfig to Columns menu. Throwing signals around all over the place
-  * Merged methods and signals for showing/hiding columns into one
-  * Disable QGrid restoreDefaults
-  * Allow passing data to grid Controller when initing
-  * Bugfix `_selectedOnMousePress` (I hope)
-  * Save to custom columns
-  * QGrid double tall header
-  * injectDataIntoRows - adding extra data (or overrides) to Grid rows
-  * InstaClick checkboxes (tm)
-  * Act immediately when clicking checkboxes, rather than waiting for second click
-
-  **QLoad/Maya**
-  * QLOAD CRASHING
-    - Don't select first row when loading fileList - causes lots of crashing
-    - Some crashing ppears to be caused by `projectfile.Page.pageLoadFiles`,
-	  and getting wrong datatype on TreeItems...
-  * Stupid SnapShot dialog Ok button keeps failing.
-    Disabled QtCore.QMetaObject.connectSlotsByName in ui file
-  * Compare to PROJECTNAME env var when resolving Maya path to project
-  * Refactored seq_from_path(); added resolve_projectname() - raises if Maya
-    scene is not in anim/light folder or projectdir does not match env var PROJECTNAME
-  * is_referenced_in_hostapp() accepts a vanilla filepath as argument
-  * Disabled saving Activity entries when referencing
-  * Running outside Maya (for debugging)
-  * Context/filepath passing stupidity
-  * Context.paths2 - using assetpath2
-  * Merge from Pyside/Maya branch - (90c6419d0a1c80c6728901eee24f0c89f4613b47)
-  * Pass sourceData to loadSnapshotList(), not just file path
-  * Always enable Update Thumbnail command - show sensible error when file not
-	registered in db
-
-
-  **Api**
-  * Clean api.create functions
-  * api._gui_find()
-  * api.find() - map_entity
-  * Renamed find functions (shot. gallery, project)
-  * New EnityCache class, inherited by AssetCache, SequenceCache, ShotCache
-  Renamed api.create() functions
-  Checking for NO_EVENTS was added August 2018, and is TOTALLY wrong! Bad Bad Bad!
-  set_column_value() uses batch_update2()
-  Deleted api/config2.py
-  Cleanup return values from `_update_declarative`() + unit test
-  `_set_record_value`() - function for setting value on SqlAlchemy record
-
-  **Unit Testing/Debug**
-  Added setup_test_environment()
-  RollBar cleanup
-    Deprecating (?) report_errors decorator
-    report_exception() and report_message() can use ErrorLogger or rollbar directly
-    Context swallows exceptions
-
-  **Gui**
-  Fixed Shot/Render tab (delegate colors)
-* Trying out callbacks and stuff on App when setting column values
-* Setting App on TagEditor and its completers (ugly)
-  -----------------------------------------------------------------------------
-
-* Shit and Shat:
-* Removed failed attempt at parenting the editor to the view instead of the editor widget, so that it can be bigger than the cell.
-* Moved TagDelegate.createEditor() from scratch back to class
-* Don't show editor on tag column (ShotList.assets) when editable is False
-* Custom Column cloth_sim works!
-* MovieDrop refactor mess
-* Added export_entities
-* Renamed apps.print_list > export_data; Renamed qshot_dump.py > export_tasks.py
-* PUBLISH 3.0 beta40 to Carl
-* Shot page Asset properties (cloth_sim)
-* Hackfix validating value when creating event (set listener is called BEFORE validator)
-* EntityCache - accept only ids as argument; add project even when project_id not passed
-* Restored asset properties panel on Shot page
-* Removed redundant get_nicename() methods
-* Create Asset/Task cleaning
-* Clunky csv importer (Sabel vfx assets)
-* Shot asset properties panel
-* Swallow/report pickle errors on activities
-* When seq tasks have statuses fin apr omt wtg rdy, set seq status to paused
-* Doing ShotAssetPropertyPanel (Raymond's custom columns)
-* Save/Restore prefs bugfixes
-* Avoid recursion errors on sdict.__repr__()
-* Disable Shot.has_dialogue (need this as a custom column on kutoppen)
-* PUBLISH 3.0 beta40 to Julija (kutoppen custom columns)
-* Fixed setting LoggedInUser while running unittests
-* QgridØ
-  </pre>
+<table width="680">
+  <tr>
+    <td valign="top"><img src="images/2.6/versions_date.png" alt="" width="256" height="164" style="padding-right:15px;" ><br></td>
+    <td valign="top"><strong>Filter Versions by Date</strong><br>
+    Funky panel in Version page</td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="images/menu_selection.png" width="272" height="171"><br></td>
+    <td valign="top"><strong>Show/hide selected</strong><br>
+    Right click to only show selected rows, or to hide them, This does not work an all pages yet.<br>
+    <br>
+    You can also use hotkeys for these commands: Press <em>Control-Backspace</em> to hide the currently selected rows, and <em>Alt-Backspace</em> to hide any unselected rows. Press <em>Escape</em>, or use the checkbox that shows up in the upper left corner of the Qshot window to remove selection filters. </td>
+  </tr>
+</table>
+--></p>
+<p><strong>Known bugs and limitations</strong>:<br>
+</p>
+<ul>
+  <li>Some page load bugs. Ususally, reloading the page contents solves
+    most of these issues </li>
+  <li>Some pages don't really work (Projects, Takes, Movies).</li>
+  <li>Task Status window is kind'a broken.</li>
+  <li>Not all preferences are saved</li>
+  <li>A lot of stop-motion related functionality does not work. Use Qshot 2.7 for that.</li>
+</ul>
 
 <h1>Qshot 3.0 beta 39
 </h1>
@@ -307,19 +240,7 @@ FISK FJERT KUK
   - Rvio submit bugfixes (goddamn Avid codec)
 </pre></div>
 
-<br><strong>Known bugs and limitations</strong>:<br>
-<ul>
-  <li>Some page load bugs. Ususally, reloading the page contents solves
-    most of these issues </li>
-  <li>Thumbnails don't always show up until you move mouse over them</li>
-  <li>Some pages don't really work (Projects, Takes, Movies).</li>
-  <li>Task Status window is kind'a broken.</li>
-  <li>Not all preferences are saved</li>
-  <li>A lot of stop-motion related functionality does not work. Use Qshot 2.7 for that.</li>
-</ul>
-
-
-
+<br>
 <h1>Qshot 3.0 beta 38
 </h1>
 <ul>

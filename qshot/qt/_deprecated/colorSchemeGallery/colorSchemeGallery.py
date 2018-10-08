@@ -19,7 +19,7 @@ class WidgetGallery( QMainWindow ):
         QMainWindow.__init__( self )
 
         # Load widgetGallery ui file
-        uic.loadUi( os.path.split( __file__ )[0] + "\UI\colorSchemeGallery.ui", self )
+        uic.loadUi( os.path.split( __file__ )[0] + "\colorSchemeGallery.ui", self )
 
         # Connect disable checkbox
         self.disableWidgets.toggled.connect(self.mainWidget.setDisabled)

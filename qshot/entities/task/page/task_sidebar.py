@@ -430,5 +430,5 @@ class SideBar(sidebar.SideBar):
 	def _setupBoxSignals(self):
 		# Overrides the original SideBar method, which normally adds
 		# signal_box_changed_2015, accordion.clear_selection
-		self.SEARCH_FIELD_UGLY_HACK.textEditDone.connect(
+		self.SEARCH_FIELD_UGLY_HACK.funkyTextEditDone.connect(
 	                            lambda x: self._onSidebarTextSearch())

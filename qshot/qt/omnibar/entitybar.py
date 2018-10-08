@@ -26,7 +26,7 @@ HTML_TEMPLATES = {
     'Asset': (
         u'<table><tr>'
         u'<td> <img src="{url}" width=36 height=36>'
-        u'<td><b>{code}</b><br>{type}'
+        u'<td><b>{code}</b><br><font color=grey>{type}</font>'
         u'</td></tr></table>'),
     'User': (
         u'<table><tr>'
@@ -75,7 +75,7 @@ class EntityDelegate(omnibar.OmnibarDelegate):
 		doc.setDefaultStyleSheet(constants.STYLE)
 
 		srcindex = index.model().mapToSource(index)
-		data = srcindex.data(constants.DATA_ROLE)
+		data = srcindex.data(constants.DATA_ROLE).copy()
 
 		# ---------------------------------------------------------------------
 		if 'thumbnail' not in data:
@@ -95,6 +95,22 @@ class EntityDelegate(omnibar.OmnibarDelegate):
 				        QtCore.QUrl(url), self.pixmaps[url])
 
 		# ---------------------------------------------------------------------
+		key = 'name' if data['entity_type'] in ('User', 'Project') else 'code'
+		try:
+			if self._TYPED_TEXT in data[key].lower():
+				start = data[key].lower().index(self._TYPED_TEXT)
+				textRange = [start, len(self._TYPED_TEXT)]
+				boogers = {
+					'start': data[key][:start],
+					'match': data[key][start : start+len(self._TYPED_TEXT)],
+					'end':   data[key][start + len(self._TYPED_TEXT):]}
+				#print boogers
+
+				highlighted =  (u'{start}<font color=lightblue>{match}</font>{end}'
+					            .format(**boogers))
+				data[key] = highlighted
+		except:
+			pass
 
 		html = HTML_TEMPLATES[data['entity_type']]
 		# Custom hack
@@ -111,38 +127,8 @@ class EntityDelegate(omnibar.OmnibarDelegate):
 		painter.restore()
 
 
-##class ProxyModel(QtGui.QSortFilterProxyModel):
-##	_searchStrings = {}
-##	def __init__(self, parent):
-##		super(ProxyModel, self).__init__(parent)
-##		self._text = ''
-##		self._matcher = api_shot._ShotNameMatch()
-##		#self.setDynamicSortFilter(True) # force re-evaluate
-##
-##	def filterAcceptsRow(self, sourceRow, sourceParent):
-##		"""
-##		Returns true if the item in the row indicated by the given source_row and
-##		source_parent should be included in the model; otherwise returns false.
-##
-##		The default implementation returns true if the value held by the relevant
-##		item matches the filter string, wildcard string or regular expression.
-##		"""
-##		if not self._text:
-##			return True
-##		if self._text in self._searchStrings:
-##			text = self._searchStrings[self._text]
-##		else:
-##			self._matcher.setSearchText(self._text)
-##			text = self._matcher.wildcard_text
-##			self._searchStrings[self._text] = text
-##
-##		index = self.sourceModel().index(sourceRow, 0, sourceParent)
-##		data = index.data(constants.FILTER_ROLE)
-##		return fnmatch(data, text)
-
-
 class EntityBar(omnibar.Omnibar):
-	somethingSelected = QtCore.pyqtSignal(object)
+	#somethingSelected = QtCore.pyqtSignal(object)
 	_delegateClass = EntityDelegate
 
 ##	def completionSelected(self, index):
@@ -243,6 +229,37 @@ class EntityLoader(loader.LoaderThread):
 
 #------------------------------------------------------------------------------
 
+
+
+class AssetProxyModel(omnibar.ProxyModel):
+	def filterAcceptsRow(self, sourceRow, sourceParent):
+		"""
+		Use 'char', 'prop' etc at start of search text to limit results
+		to given asset type
+		"""
+		index = self.sourceModel().index(sourceRow, 0, sourceParent)
+		itemText = index.data(constants.FILTER_ROLE)
+		itemData = index.data(constants.DATA_ROLE)
+
+		assetTypes = ('prop','char','set','setdress','vehicle')
+		lineEditText = self._text.lower()
+
+		if lineEditText in assetTypes:
+			self.DELEGATE_HACK._TYPED_TEXT = ''
+			return lineEditText==itemData['type'].lower()
+
+		elif any([lineEditText.startswith(x+' ') for x in assetTypes]):
+			tokens = lineEditText.split(' ')
+			assType, code = tokens[0], ' '.join(tokens[1:])
+			self.DELEGATE_HACK._TYPED_TEXT = code
+			return code in itemData['code'] and assType==str(itemData['type']).lower()
+
+		self.DELEGATE_HACK._TYPED_TEXT = lineEditText
+		return lineEditText in itemText.lower()
+
+
+#------------------------------------------------------------------------------
+
 class ShotProxyModel(QtGui.QSortFilterProxyModel):
 	_searchStrings = {}
 	def __init__(self, parent):
@@ -264,14 +281,15 @@ class ShotProxyModel(QtGui.QSortFilterProxyModel):
 			text = self._searchStrings[self._text]
 		else:
 			self._matcher.setSearchText(self._text)
-			text = self._matcher.wildcard_text
-			print text
+			text = self._matcher.wildcard_text or ''
 			self._searchStrings[self._text] = text
 
-		index = self.sourceModel().index(sourceRow, 0, sourceParent)
-		data = index.data(constants.FILTER_ROLE)
-		return fnmatch(data, text)
-
+		if text:
+			index = self.sourceModel().index(sourceRow, 0, sourceParent)
+			data = index.data(constants.FILTER_ROLE)
+			return fnmatch(data, text)
+		else:
+			return False
 
 class ShotLoader(EntityLoader):
 	def fetch(self):
@@ -300,37 +318,47 @@ class ShotLoader(EntityLoader):
 		                .format(len(seqs + shots), time.time()-tm))
 		return seqs + shots
 
-class ShotBar(EntityBar):
-	_proxyModelClass = ShotProxyModel
+
+##class ShotBar(EntityBar):
+##	_proxyModelClass = ShotProxyModel
+
 
 # -----------------------------------------------------------------------------
 
-def main(parent, entity_type, project, standalone=False):
+def buildEntityBar(parent, entity_type, project, standalone=False, showSearchIcon=True):
 	if standalone:
 		qapp = QtGui.QApplication(sys.argv)
 	if entity_type=='Shot':
-		loader = ShotLoader(entity_type='Shot',
-		                       project=project,
-		                       columns=['description'])
-		omnibar = ShotBar(parent, loader)
+		loader = ShotLoader(entity_type='Shot', project=project)
+		#omnibar = EntityBar(parent, loader,
+		#                    showSearchIcon = showSearchIcon,
+		#                    proxyModelClass = ShotProxyModel)
+		proxyModelClass = ShotProxyModel
 	else:
 		loader = EntityLoader(entity_type=entity_type, project=project)
-		omnibar = EntityBar(parent, loader)
-		if entity_type=='User':
-			omnibar.MAIN_COLUMN = 'name'
+		proxyModelClass = None
+		if entity_type=='Asset':
+			proxyModelClass = AssetProxyModel
 
-	omnibar.setMaximumSize(QtCore.QSize(200,20))
-	omnibar.setMinimumSize(QtCore.QSize(200,30))
-	omnibar.setMinimumHeight(25)
-	omnibar._view.setMinimumWidth(250)
-	omnibar._view.setMaximumHeight(250)
+	bar = EntityBar(parent, loader,
+	                proxyModelClass=proxyModelClass,
+	                showSearchIcon=showSearchIcon)
 
-	omnibar.show()
+	if entity_type in ('User', 'Project'):
+		bar.MAIN_COLUMN = 'name'
+
+	#omnibar.setMaximumSize(QtCore.QSize(200,20))
+	#omnibar.setMinimumSize(QtCore.QSize(200,30))
+	#omnibar.setMinimumHeight(25)
+	#omnibar._view.setMinimumWidth(250)
+	#omnibar._view.setMaximumHeight(250)
+
+	bar.show()
 
 	if standalone:
 		qapp.exec_()
 	else:
-		return omnibar
+		return bar
 
 if __name__=='__main__':
 	import qshot.qt.qtwidgets2 as qtw
@@ -341,15 +369,15 @@ if __name__=='__main__':
 		with qtw.VBoxLayout(mainWidget) as mainLayout:
 			for typ in ('Project', 'User'):
 				with qtw.HBoxLayout() as lay:
-					qtw.Label(mainWidget, typ)
-					bar = main(0, typ, '')
+					qtw.Label(mainWidget, typ, fixedWidth=55)
+					bar = buildEntityBar('noparent', typ, '', showSearchIcon=False)
 					lay.addWidget(bar)
-			for typ in ('Asset', 'Shot'):
+			for typ in ('Shot', 'Asset'):
 				with qtw.HBoxLayout() as lay:
-					qtw.Label(mainWidget, typ)
-					bar = main(0, typ, 'sabeltann')
+					qtw.Label(mainWidget, typ, fixedWidth=55)
+					bar = buildEntityBar('noparent', typ, 'sabeltann', showSearchIcon=False)
 					lay.addWidget(bar)
-
+	applyScheme(mainWidget)
 	mainWidget.show()
 	app.exec_()
 

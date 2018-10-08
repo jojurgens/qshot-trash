@@ -33,6 +33,7 @@ spyder_root = os.path.dirname(os.path.dirname(__file__))
 import qshot.qt.spyder as spyder
 is_pyqt46 = False
 
+import qshot
 from qshot.qt.QtGui import (QVBoxLayout, QLabel, QHBoxLayout, QInputDialog,
                             QFileSystemModel, QMenu, QWidget, QToolButton,
                             QLineEdit, QMessageBox, QToolBar, QTreeView, QDrag)
@@ -729,11 +730,11 @@ class DirView(QTreeView):
 			fnames = self.get_selected_filenames()
 
 		if 'maya' in sys.executable.lower():
-			# asset actions refactor
-			# import qshot.programs.maya.maya_overrides as maya_overrides
-			# maya_overrides.explorer_loadCommand(self, fnames)
-			import qshot.entities.asset.asset_actions as assact
-			assact._explorerInsideMaya_open_Command(self, fnames)
+			# Do this properly with QLoad!
+			import qshot.apps.published.constants as c
+			app = qshot.core.get_app_from_parent(self)
+			app.execute_command(c.HOOKS.open_file,
+			                    {'context': None, 'filepath': fnames[0]})
 			return
 
 		for fname in fnames:

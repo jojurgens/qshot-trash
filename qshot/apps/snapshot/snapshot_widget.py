@@ -164,7 +164,7 @@ class SaveSnapShotDialog(ScreenGrabDialog):
 		self.setWindowOpacity(100)
 		self.show()
 
-	def grabImage(self, step='', mayaScreenGrab=False):
+	def grabImage(self, step='', fancyScreenGrab=False):
 		"""Default capture method: just grab a picture of the desktop or Maya
 		ViewPort. This is not the same as the buttonCapture() method, which will
 		show a semi-transparent widget with cross hairs overlayed over the desktop."""
@@ -172,7 +172,7 @@ class SaveSnapShotDialog(ScreenGrabDialog):
 		self.__log.debug('')
 		##__crashprint('qload_thumbnail', 'SaveSnapShotDialog.grabImage 1')
 		if MAYA: # todo: these different snap shot alternatives should be hooks or whatever
-			if mayaScreenGrab:
+			if not fancyScreenGrab:
 				import qshot.programs.maya.gui as mayagui
 				##__crashprint('qload_thumbnail', 'SaveSnapShotDialog.grabImage 1')
 				self.pixmap = mayagui.grabWindow()

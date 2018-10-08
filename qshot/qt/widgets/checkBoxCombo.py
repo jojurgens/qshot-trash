@@ -1,6 +1,9 @@
-#!/usr/bin/python
-# -*- coding: utf-8-*-
+"""
+Only used by qshot.gui.widgets.statusCombo.IconCheckBoxCombo, but that is used
+by GalleryStatusCombo, taskstatus.ToolBar, sidebar_taskfilters.StatusCombo.
 
+We will merge this, checkBoxCombo2015 and
+"""
 import sys, random
 import qshot.config as CONFIG
 from qshot.qt.QtGui import *
@@ -312,7 +315,8 @@ class CheckBoxCombo(QComboBox):
 
 		for item in self.children:
 			if item.text():
-				if hasattr(item, 'DATA') and item.DATA.code in checkedItems:
+				if (hasattr(item, 'DATA')
+				    and getattr(item.DATA, 'code', None) in checkedItems):
 					item.setData(Qt.Checked, Qt.CheckStateRole)
 				elif item.text():
 					item.setData(Qt.Unchecked, Qt.CheckStateRole) # QVariant(Qt.Unchecked)
@@ -320,7 +324,7 @@ class CheckBoxCombo(QComboBox):
 			self.blockSignals(False)
 
 	def keyPressEvent(self, event): # blahhrgh
-		'''Expands combo when alt is pressed. Extends ``QComboBox.event``.'''
+		'''Expands combo when alt is pressed. Extends QComboBox.event.'''
 		if NAG: self._log.nag2('')
 		#if (event.type()==QEvent.KeyPress) and event.key()==16777237:
 		if (event.modifiers() & Qt.AltModifier):

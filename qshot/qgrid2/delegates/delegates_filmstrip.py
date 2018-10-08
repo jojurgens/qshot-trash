@@ -9,12 +9,11 @@ import qshot.config
 import qshot.icons2 as qicons
 from qshot.config_tasks import STATUSES
 import qshot._timing
-from .. import config as qgridconfig
-from .. config import THUMBNAIL_CONFIG, QT_IMAGE_CLASS
+from qshot.qgrid2 import config as qgridconfig
+from qshot.qgrid2.config import THUMBNAIL_CONFIG, QT_IMAGE_CLASS
 from delegates_base import BaseDelegate
 
-FAST_AND_BUGGY = False
-if FAST_AND_BUGGY:
+if qgridconfig.FAST_AND_BUGGY:
 	from delegates_filmstrip_load import _getThumbnailPath, ThumbnailBaseClass
 else:
 	from delegates_filmstrip_loadslow import _getThumbnailPath, ThumbnailBaseClass
@@ -84,7 +83,8 @@ if 1:
 			# Ugly none-threaded hacks. Gonna get rid of this. Used this with PyQt5,
 			# When this is called by a delegate, the QPixmap loading *may* be
 			# done in a separate thread
-			if ((FAST_AND_BUGGY and self.delegateConfig['instaLoadThumbnails'])
+			if ((qgridconfig.FAST_AND_BUGGY
+			     and self.delegateConfig['instaLoadThumbnails'])
 			    or not self._globalGridOptions2018['pixmap_thread']):
 				path = _getThumbnailPath(path_template, thumbOrigWidth, self._globalGridOptions2018)
 				img = QT_IMAGE_CLASS(path)
@@ -278,6 +278,11 @@ if 1:
 			if TNEW:
 				do_timing_stuff('tt_setRect', T['rect'])
 				T['_paintFilmStrip-D'] = ttime()
+
+			if (rowDataX.get('version_latest') not in (None, 'deferred_load')
+			    and rowDataX['version_latest'].get(qshot.constants.VERSION_HACK_this_is_the_step_we_want) is False):
+				# Paint transparent thumbnail/text on versions with other steps (HACK!!)
+				painter.setOpacity(0.3)
 
 			if qgridconfig.USE_QIMAGE:
 				painter.drawImage(imageRect, pixmap)
@@ -481,6 +486,8 @@ if 1:
 
 	def _getSizeFromThumbnailEntity(self, RECT, thumbnail):
 		currentWidth = RECT.width() # - offset if thumbbox
+		if thumbnail==self._transparentThumbnail:
+			return RECT.width(), RECT.height()
 		if len(thumbnail['sizes'])==1:
 			# oold style sizes - eg Project: [(320, 180)]
 			#raise DeprecationWarning('sizes')

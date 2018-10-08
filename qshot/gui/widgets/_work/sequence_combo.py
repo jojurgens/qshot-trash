@@ -1,11 +1,18 @@
+from qshot.qt import QtGui, QtCore, Qt
+import qshot.icons2 as qicons
+import qshot.qt.qthelpers as qth
+import qshot.loggers
+import qshot.config as CONFIG
 
-class SequenceComboLayout(QtGui.QFrame): # used in 2.6
 
-	__debug = loggers.register_logger(_LOGNAME+'.SequenceComboLayout').debug
+class SequenceComboLayout(QtGui.QFrame):
+	__logname = 'qgui.widgets.SequenceComboLayout'
+	__debug = qshot.loggers.register_logger(__logname).debug
 
 	def __init__(self, parent):
 		super(SequenceComboLayout, self).__init__(parent)
 		self.__debug('')
+		#self._parent = parent
 		self.mainLayout = QtGui.QHBoxLayout(self)
 
 		self.setContentsMargins(0,0,0,0)
@@ -41,6 +48,7 @@ class SequenceComboLayout(QtGui.QFrame): # used in 2.6
 ##			self.initSlots()
 
 	def setDisabled(self, dis):
+		#self.label.setDisabled(dis)
 		self.__debug('')
 		self.combo.setDisabled(dis)
 		self.butt_prev.setDisabled(dis)
@@ -64,8 +72,17 @@ class SequenceComboLayout(QtGui.QFrame): # used in 2.6
 
 	def build(self):
 		self.__debug('')
+		#if 'maya' not in sy
+##		self.label = QtGui.QLabel()
+##		self.label.setText('Sequence: ')
+##		self.layout.addWidget(self.label)
+##		self.seq_butt = QtGui.QPushButton(self.parent())
+##		self.seq_butt.setFlat(True)
+##		self.seq_butt.setIcon(qicons.shotgun.Shot.getQIcon())
+##		self.layout.addWidget(self.seq_butt)
 
 		from qshot.qt.widgets.ugly_old_completerCombo import CompleterCombo
+		#self.combo = QtGui.QComboBox(self.parent())
 		self.combo = CompleterCombo()
 		self.combo.setMinimumContentsLength(8)
 		self.combo.setMaxVisibleItems(50)
@@ -84,6 +101,9 @@ class SequenceComboLayout(QtGui.QFrame): # used in 2.6
 		self.butt_prev.setFlat(True)
 		self.butt_next.setFlat(True)
 
+		#palette.buttonPalette(self.butt_prev)
+		#palette.buttonPalette(self.butt_next)
+
 		self.mainLayout.addWidget(self.combo)
 		self.mainLayout.addWidget(self.butt_prev)
 		self.mainLayout.addWidget(self.butt_next)
@@ -96,18 +116,54 @@ class SequenceComboLayout(QtGui.QFrame): # used in 2.6
 		return self
 
 	def fill_seqcombo(self, sequences):
+		#	self.fill('deprecate_seqname_argument', sequences)
+
+		#def fill(self, seqName, sequences):
+		#self.__debug("seqName: %s; %s sequences" % (seqName, seqName) )
+		# todo: this shouldn't take seqname argument
+		#if isinstance(seqName, list):
+		#	raise TypeError('Expected str, list')
+
+		# first item empty
 		sequences = sequences[:]
 		sequences.insert(0, {'code':''})
+
+		#self.seqName = ['', seqName][seqName!='deprecate_seqname_argument']
 		self.sequences = sequences
+
+		#sequences = sequences or self.sequences
 
 		self.combo.blockSignals(True)
 		self.combo.clear()
 
+		#try:
+		# if completercombo
 		self.combo.addItem('')
 		self.combo.setItems([q['code'] for q in sequences])
+		#except:
+
+##		self.model = QtGui.QStandardItemModel()
+##		for q in sequences:
+##			item = QtGui.QStandardItem(q)
+##			self.model.appendRow([item])#, checked_item])
+
+##		self.view = QtGui.QTreeView()
+##		self.view.setRootIsDecorated(False)
+##		self.view.setHeaderHidden(True)
+##
+##		self.combo.setView(self.view)
+##		self.combo.setModel(self.model)
+
+##		if seqName:
+##			self.combo.setEditText('')
+
 		self.combo.blockSignals(False)
 
 		return self
+
+##	def setCurrentIndex(self, idx): # just for logging
+##		self.log(a=idx)
+##		super(self.__class__, self).setCurrentIndex(idx)
 
 	def selectPrevSeq(self, *x):
 		self.__debug('')
@@ -117,71 +173,40 @@ class SequenceComboLayout(QtGui.QFrame): # used in 2.6
 	def selectNextSeq(self, *x):
 		self.__debug('')
 		currIdx = self.combo.currentIndex()
+		#self.combo.blockSignals(True)
 		self.combo.setCurrentIndex(currIdx+1)
+		#self.combo.blockSignals(False)
 
 	def setValue(self, seqName):
 		self.__debug('')
+
+		# oh dear lord, spaghetti hack code
+		# if for some reason toolbar not loaded yet, gotta do that now
+		#if not self.sequences:
+
 		currentSeqIndex = 0
+		add_one = 1# [0,1][self.sequences[0]==''] # ugly
+		#if self.parent().__class__.__name__ == 'SolanShotToolbar':
+		#	add_one = 0
 		if seqName!='':
 			for i, q in enumerate(self.sequences):
 				if q['code']==seqName:
-					currentSeqIndex = i + 1 # ugly bugly
+					currentSeqIndex = i + add_one # ugly bugly
 					break
 
 		self.combo.blockSignals(True)
+		#self.combo.setCurrentIndex(currentSeqIndex)
 		self.combo.blockSignals(False)
 
 	def getValue(self):
 		self.__debug('')
 		return  qth.getValue(self.combo)
 
-
-class ProjectCombo(QtGui.QComboBox):
-
-	projectChanged = QtCore.pyqtSignal(unicode)
-
-	__logname = 'qgui.widgets.ProjectCombo'
-	__debug = qshot.loggers.register_logger(__logname).debug
-	__signal = qshot.loggers.register_logger(__logname+'.signals').warn
-
-	def __init__(self, parent):
-		super(ProjectCombo, self).__init__(parent)
-		self.__debug('')
-		self.currentIndexChanged.connect(self.onChangeValue)
-
-
-	def set_project_names(self, projectnames, default_project=''):
-		self.projectnames = projectnames[:]
-		if self.projectnames[0]:
-			self.projectnames = [''] + self.projectnames
-
-		self.setToolTip('Select Project')
-		self.setStatusTip('Select Project')
-
-		for prj in [''] + self.projectnames:
-			self.addItem(prj)
-
-		if default_project:
-			self.setValue(default_project, blockSignals=True)
-
-
-	def setValue(self, projectname, blockSignals=False):
-		self.__debug('')
-		self.blockSignals(blockSignals)
-
-		qth.setValue(self, projectname)
-
-##		for i, prj in enumerate(self.projectnames):
-##			if prj == projectname:
-##				self.setCurrentIndex(i)
-##				self.blockSignals(False)
-##				return
-
-		#self.setCurrentIndex(0)
-		self.blockSignals(False)
-
-
-	def onChangeValue(self, x):
-		project = self.currentText()
-		self.__signal('emit projectChanged(%s)' % project)
-		self.projectChanged.emit(project)
+if __name__=='__main__':
+	app = QtGui.QApplication([])
+	seqs = qshot.find('Sequence', projectname='kutoppen').execute()
+	widget = SequenceComboLayout(None)
+	widget.build()
+	widget.fill_seqcombo(seqs._raw)
+	widget.show()
+	app.exec_()

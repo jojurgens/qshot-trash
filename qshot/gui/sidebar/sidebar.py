@@ -402,10 +402,11 @@ class SideBar(stateful.StatefulScrollArea):
 			else:
 				print 'Missing accordion:', code
 
-		self.SEARCH_FIELD_UGLY_HACK.textEditDone.connect(
+		self.SEARCH_FIELD_UGLY_HACK.funkyTextEditDone.connect(
 	                            lambda x: self._onSidebarTextSearch())
 
 	def _onSidebarTextSearch(self):
+		self._log.debug('')
 		filters = self.getSidebarFilters('_build_sidebar')
 		filters.pop('uid', None)
 		if filters == {'custom_search_filter': False, c.sidebar_textSearch: u''}:

@@ -1,6 +1,10 @@
-#!/usr/bin/python
-# -*- coding: utf-8-*-
+"""
+This is used quite a lot. The checkbox functionality overlaps with
+``qshot.gui.widgets.statusCombo.IconCheckBoxCombo (derrived from the original checkBoxCombo.py)
 
+This is all quite a mess with slightly difrent versions of the same widget.
+Will clean it all up in due time - I promise
+"""
 import sys, random, time
 from qshot.qt.QtGui import *
 from qshot.qt.QtCore import *
@@ -10,7 +14,6 @@ from qshot.lib.dicts import odict
 import qshot.loggers
 _logname = qshot.loggers.get_logname(__file__)
 _LOG = qshot.loggers.register_logger(_logname)
-_NAG = qshot.loggers.annoying_logging['qt.widgets.CheckBoxCombo']
 
 class _ComboModel(QStandardItemModel):
 	def __init__(self, *args):
@@ -23,10 +26,10 @@ class _ComboModel(QStandardItemModel):
 	def rowCount(self, parent=QtCore.QModelIndex()):
 		return len(self.childItems)
 
-class fck(QtGui.QStyledItemDelegate):
+class _ComboDelegate(QtGui.QStyledItemDelegate):
 	def paint(self, painter, option, index):
 		option.state &= ~QtGui.QStyle.State_HasFocus # fuck you, qt
-		super(fck, self).paint(painter, option, index)
+		super(_ComboDelegate, self).paint(painter, option, index)
 
 
 class _ComboView(QtGui.QListView):
@@ -41,7 +44,7 @@ class _ComboView(QtGui.QListView):
 		self.setMouseTracking(True)
 		self.setStyleSheet('QListView::item:hover {'
 		                   'background: rgb(57, 102, 157)}')
-		self.setItemDelegate(fck(self))
+		self.setItemDelegate(_ComboDelegate(self))
 
 	def event(self, event):
 		if (event.type()==QEvent.KeyPress) and (event.key()==Qt.Key_Tab):
@@ -80,9 +83,7 @@ class CheckBoxCombo(QComboBox):
 	finishedEditing = QtCore.pyqtSignal(list)
 	"""Emitted when the popup closes"""
 
-	__logger = qshot.loggers.register_logger(_logname+'.CheckBoxCombo')
-	__debug = __logger.debug
-	__debug2 = __logger.nag if _NAG else lambda *x: x
+	_logger = qshot.loggers.register_logger(_logname+'.CheckBoxCombo')
 
 	def __init__(self,  parent=None,
 	             items = None,
@@ -91,9 +92,9 @@ class CheckBoxCombo(QComboBox):
 	             completion = False,
 	             completarooni = False):
 		super(CheckBoxCombo, self).__init__(parent)
-		self.__debug('')
+		_LOG.debug('')
 		self.DICT = self.__dict__
-
+		self.setStyleSheet('background-color:orange')
 		# Don't animate combo dropdown
 		QtGui.QApplication.setEffectEnabled(Qt.UI_AnimateCombo, False)
 
@@ -201,7 +202,7 @@ class CheckBoxCombo(QComboBox):
 		self.children = []
 
 	def addItems(self, data):
-		self.__debug2('')
+		_LOG.nag2('')
 		#self.ModelChildren = self.model().childItems
 		if not self.orig_data:
 			self.orig_data = data
@@ -260,20 +261,20 @@ class CheckBoxCombo(QComboBox):
 		"""
 
 		if rowNum==0:
-			self.__debug2('Selected first item; clear selected clickedCheckBoxes')
+			_LOG.nag2('Selected first item; clear selected clickedCheckBoxes')
 			self.setValues([], True)
 
 		elif not clickedCheckBox:
-			self.__debug2('Selecteded item text, not clickedCheckBox. Unselect others')
+			_LOG.nag2('Selecteded item text, not clickedCheckBox. Unselect others')
 			self.setValues([item], True)
 		else:
 			# FIXME: Fails when first row is empty and we're supposd to select everything (in MsSync for example)
-			self.__debug2('Clicked clickedCheckBox')
+			_LOG.nag2('Clicked clickedCheckBox')
 			checked = self.getCheckedItems()
 			self.setValues(checked, False)
 
 		if not clickedCheckBox:
-			self.__debug2('Call hideCheckBox')
+			_LOG.nag2('Call hideCheckBox')
 			self.hidePopup()
 
 	def setLineEditText(self, checkedItems):
@@ -308,7 +309,7 @@ class CheckBoxCombo(QComboBox):
 		_LOG.nag2('')
 		checked = self.getCheckedData()
 		self._lastEmit = checked
-		self.__debug('emit finishedEditing')
+		_LOG.debug('emit finishedEditing')
 		self.finishedEditing.emit(checked)
 
 	def hidePopup(self):
@@ -356,7 +357,7 @@ class CheckBoxCombo(QComboBox):
 		#self.tabKeyPressed.emit(self.CHECKED)
 
 ##	def focusOutEvent(self,event):
-##		self.__debug('')
+##		_LOG.debug('')
 ##		#self.finishedEditing.emit(self.CHECKED)
 ##		checked = self.getCheckedData()
 ##		#self.finishedEditing.emit(checked)
@@ -631,7 +632,7 @@ def setup(parent, data):
 		combo.addItems(data)
 	return combo
 
-def comboDemo(parent, data):
+def _demo(parent, data):
 	from qshot.lib.debug import ANIMALS
 	import qshot.icons2 as qicons
 	qapp = QtGui.QApplication(sys.argv)
@@ -668,28 +669,10 @@ def comboDemo(parent, data):
 	dialog.show()
 	sys.exit(qapp.exec_())
 
-##ASSETS = """(CROW TREE),/BLACKBERRY CLAUS/,/HAT CLAUS/,/HAT MARVIN/,0,acorn,AnyProp,basket for cookies 2,
-##    Basket Squirrel,birch tree,Blackberry,bone,broom,Cake ,Cake Box Bruised Ripped off,Cake Box C-O,Cake Box Close,
-##    Cake Box Closed Bruised,Cake Box lid ripped off,Cake Box O-C,Cake Box Open,Cake Box Open Bruised,cake eating plates,
-##    Carrot Moose,Carrot Moose Bitten,cash mashine,Chair BearFather,ChickenPaws,Cookies falling,copper pot,courtains,
-##    courtains - translucid,CowTongue,DonkeyPaw,Fly,Hat Marvin,Hat Morten,Hazelnuts x4,kill,Lamp,Law paper,Oaknut Squirrel,
-##    Oaknut Squirrel Bitten,Oaknuts x10,Oaknuts x8,One more prop,paper bag,Paper Squirrel,parachute,Pen Squirrel,Piece of cake,
-##    PigMouth,pine cone,plate for margarin,rock,Shotgun,Tail (Marvin),That,translucid courtains,Tree Crow,ukelele ,Ukelele back,
-##    Ukelele from back to play,Ukelele playing,Umbrella closed,Umbrella open"""
-##ASSETS = ASSETS.replace('\n', '').split(',')
-##ASSETS = sorted([w.strip() for w in ASSETS if w], key=str.lower)
-##
-##PUPPETS = """A,AnyPuppet,BearFather,BearMother,BirdBlue,BirdGreen,BirdRed,Bobo,Bruin,Butterfly,Claus,
-##Crow,FarmAnimals,Farmer,FarmersWife,Grandma,Hannibal,Horace,Marvin,Marvin Tail,Moose,Morten,Mr. Hare,Owl,
-##Squirrel Lise,Squirrel Pa,Squirrel Peter,Squirrel Tom,StoreMouse,Tongue"""
-##PUPPETS = PUPPETS.replace('\n', '').split(',')
-##PUPPETS = sorted([w.strip() for w in PUPPETS if w], key=str.lower)
-##
-
 if __name__ == "__main__":
 	DINGBATS = [{'name': 'Bobby Bang',   'code': 'bobby', 'shortText': 'Bob', 'checked': True},
 		        {'name': 'Benny Bozo',   'code': 'benny', 'shortText': 'Ben', 'checked': True},
 		        {'name': 'Billy Bazooka','code': 'billy', 'shortText': 'Bil', 'checked': True},
 		        {'name': 'Brad Big Boom','code': 'brad',  'shortText':  'Brd'}]
 	qshot.loggers.register_logger('bobby bang boom').debug('CLEAR_LOGVIEW')
-	comboDemo(None, DINGBATS)
+	_demo(None, DINGBATS)

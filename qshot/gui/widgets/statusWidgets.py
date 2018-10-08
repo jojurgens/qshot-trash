@@ -1,4 +1,5 @@
-from qshot.qt import QtCore,Qt,QtGui
+import qshot
+from qshot.qt import QtCore, Qt, QtGui, QApplicationContext
 import qshot.config_tasks as config_tasks
 
 class RadioMenu(QtGui.QMenu):
@@ -91,11 +92,11 @@ class StatusRadioMenu(RadioMenu):
 			if not v:
 				continue
 			if not isinstance(v, config_tasks.Status):
-				values[i] = config_tasks.STATUSES[v]
+				values[i] = config_tasks.STATUSES.get(v)
 		return values
 
 
-class StatusMenuButton(QtGui.QLabel):
+class StatusMenuButton(QtGui.QPushButton):
 	signal_status_changed = QtCore.pyqtSignal(object)
 
 	def __init__(self, parent, statuses=None, currentStatus='', firstEmpty=True):
@@ -139,7 +140,7 @@ class StatusMenuButton(QtGui.QLabel):
 		return self._menu.setChecked(status)
 
 
-class EntityComboNEW(QtGui.QComboBox):
+class DataCombo(QtGui.QComboBox):
 	signal_combo_changed = QtCore.pyqtSignal(object)
 
 	def __init__(self, parent, data=None, display_key='name', first_empty=True):
@@ -165,7 +166,7 @@ class EntityComboNEW(QtGui.QComboBox):
 
 		self.blockSignals(True)
 		if self.first_empty:
-			super(EntityComboNEW, self).addItem('')
+			super(DataCombo, self).addItem('')
 
 		for item in data:
 			self.addItem(item)
@@ -178,9 +179,9 @@ class EntityComboNEW(QtGui.QComboBox):
 				icon = item.icon.getQIcon()
 			except:
 				icon = qicons.Icon(item['icon']).getQIcon()
-			super(EntityComboNEW, self).addItem(icon, item[self.display_key])
+			super(DataCombo, self).addItem(icon, item[self.display_key])
 		else:
-			super(EntityComboNEW, self).addItem(item[self.display_key])
+			super(DataCombo, self).addItem(item[self.display_key])
 
 
 	def onChanged(self, idx):
@@ -234,7 +235,7 @@ class EntityComboNEW(QtGui.QComboBox):
 
 
 
-class StatusCombo(EntityComboNEW):
+class StatusCombo(DataCombo):
 	def __init__(self, parent, data=None, display_key='name',
 	            first_empty=True):
 		assert parent is not None
@@ -249,7 +250,7 @@ class StatusCombo(EntityComboNEW):
 			if not v:
 				continue
 			if not isinstance(v, config_tasks.Status):
-				values[i] = config_tasks.STATUSES[v]
+				values[i] = config_tasks.STATUSES.get(v)
 		return values
 
 	def addItems(self, statuses):
@@ -277,24 +278,39 @@ class StatusCombo(EntityComboNEW):
 ##		super(StatusCombo, self).addItems(statuses)
 
 
-##if __name__=='__main__':
-##	qapp = QtGui.QApplication([])
-##	mainWidget = QtGui.QWidget()
-##	layout = QtGui.QVBoxLayout(mainWidget)
-##	widget = StatusMenuButton(None, ['ip','apr','Final'], 'ip')
-##	label = QtGui.QLabel(str(widget.getValue()).replace(',','\n '))
-##	layout.addWidget(widget)
-##	layout.addWidget(label)
-##	widget.signal_status_changed.connect(lambda x:
-##	                                    label.setText(str(x).replace(',','\n ')))
-##	mainWidget.show()
-##	qapp.exec_()
 
-
-if __name__=='__main__':
-	qapp = QtGui.QApplication([])
+def _demo_RadioCombo():
+	import qshot.icons2 as qicons
 	mainWidget = QtGui.QWidget()
 	layout = QtGui.QVBoxLayout(mainWidget)
+	butt = QtGui.QPushButton('Click Me')
+	layout.addWidget(butt)
+
+	menu = RadioMenu(butt)
+	values = [
+	    qshot.sdict(code='help',  name='Help',  icon=qicons.icons.kukmerke),
+	    qshot.sdict(code='bug',   name='Bug',   icon=qicons.icons.firebug_16),
+	    qshot.sdict(code='angry', name='Angry', icon=qicons.icons.very_happy)]
+	menu.addItems(values)
+
+	butt.setMenu(menu)
+	mainWidget.show()
+	return mainWidget
+
+def _demo_StatusMenuButton():
+	mainWidget = QtGui.QWidget()
+	layout = QtGui.QVBoxLayout(mainWidget)
+	widget = StatusMenuButton(None, ['ip','apr','Final'], 'ip')
+	label = QtGui.QLabel(str(widget.getValue()).replace(',','\n '))
+	layout.addWidget(widget)
+	layout.addWidget(label)
+	widget.signal_status_changed.connect(lambda x:
+                                        label.setText(str(x).replace(',','\n ')))
+	mainWidget.show()
+	return mainWidget
+
+def _demo_StatusCombo():
+	mainWidget = QtGui.QPushButton('Click Me')
 	widget = StatusCombo(mainWidget)
 	widget.addItems(['ip','apr','Final'])
 	label = QtGui.QLabel(str(widget.getValue()).replace(',','\n '))
@@ -305,7 +321,28 @@ if __name__=='__main__':
 		label.setText(str(x).replace(',','\n '))
 	widget.signal_combo_changed.connect(onChanged)
 
-	layout.addWidget(widget)
-	layout.addWidget(label)
 	mainWidget.show()
+	return mainWidget
+
+def _demo_DataCombo():
+	import qshot.icons2 as qicons
+	mainWidget = QtGui.QWidget()
+	layout = QtGui.QVBoxLayout(mainWidget)
+
+	combo = DataCombo(mainWidget)
+	layout.addWidget(combo)
+
+	values = [
+	    qshot.sdict(code='help',  name='Help',  icon=qicons.icons.kukmerke),
+	    qshot.sdict(code='bug',   name='Bug',   icon=qicons.icons.firebug_16),
+	    qshot.sdict(code='angry', name='Angry', icon=qicons.icons.very_happy)]
+	combo.addItems(values)
+	mainWidget.show()
+	return mainWidget
+
+if __name__=='__main__':
+	qapp = QtGui.QApplication([])
+	x = _demo_RadioCombo()
+	y = _demo_DataCombo()
+	z = _demo_StatusMenuButton()
 	qapp.exec_()

@@ -104,6 +104,11 @@ class _PixmapThread(QtCore.QThread):
 
 
 class ThumbnailBaseClass(BaseDelegate):
+	_transparentThumbnail = {
+	    'path': r"C:\qvisten_pipeline\qshot-dev\icons\gui\nothing.png",
+	    #'sizes': [(320, 173)],
+	}
+
 	def __init__(self, parent, *args, **kwargs):
 		super(ThumbnailBaseClass, self).__init__(parent, *args, **kwargs)
 		self._loadedPixmaps2 = {}

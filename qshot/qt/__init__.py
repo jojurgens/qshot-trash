@@ -164,6 +164,37 @@ def setPasteBuffer(command, force=False):
 		clipboard = QtGui.QApplication.clipboard()
 		clipboard.setText(command)
 
+class QApplicationContext():
+	"""
+	If no ``QApplication`` instance exists, constructs a new one and calls ``exec_()``
+	on it. If ``exit`` is True, wraps it in ``sys.exit()``. Does nothing if a
+	``QApplication`` already does exist. ::
+
+        with QApplicationContext():
+            mainWidget = QtGui.QWidget()
+            layout = QtGui.QVBoxLayout(mainWidget)
+            widget = QtGui.QPushButton('hello')
+            layout.addWidget(widget)
+            mainWidget.show()
+	"""
+	def __init__(self, exit=True):
+		self.exit = exit
+
+	def __enter__(self):
+		self.qapp = QtGui.QApplication.instance()
+		if self.qapp is None:
+			self.qapp = QtGui.QApplication(_sys.argv)
+			self.exec_ = True
+		else:
+			self.exec_ = False
+
+	def __exit__(self, *args):
+		if self.exec_:
+			if self.exit:
+				_sys.exit(self.qapp.exec_())
+			else:
+				self.qapp.exec_()
+
 class BlockAppSignals():
 	_state = False
 	def __init__(self, caller=''):

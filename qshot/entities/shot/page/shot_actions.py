@@ -573,7 +573,7 @@ def rename_shots(daddy, daddyWidget=None):
 def copyPasteAssets(widget, controller, what):
 	import qshot.sm.gui.shotform_assetboxes as assetboxes
 	mainWindow = widget.topLevelWidget()
-	page =  mainWindow.page()
+	page =  mainWindow.qurrentPage
 	slected = controller.selectedData()
 	projectname = page.projectname
 	#window = self.parent().topLevelWidget()

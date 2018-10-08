@@ -374,14 +374,15 @@ class ShowWhatBoxes(QtGui.QFrame):
 				                     ('show_shot',  'Shots', 60),
 				                     ('show_other', 'Other', 50)]:
 			rb = QtGui.QRadioButton(label)
+			rb.setObjectName('ShowWhatBoxes/'+code)
 			rb.setMinimumWidth(width)
 			rb.setMaximumWidth(width)
 			setattr(self, code, rb)
 
 			callback = lambda *x: FILTERS_CHANGED(resize_boxes_after_load=True,
 			                                      caller='ShowWhatBoxes')
-			rb.clicked[bool].connect(callback)
-			rb.clicked.connect(lambda x: self.setHighlights())
+			rb.clicked.connect(lambda: callback())
+			rb.clicked.connect(lambda: self.setHighlights())
 
 			self.layout2.addWidget(rb)
 			self.buttonGroup.addButton(rb)
@@ -389,8 +390,8 @@ class ShowWhatBoxes(QtGui.QFrame):
 
 		self.show_my_tasks = QtGui.QCheckBox('Show My Tasks Only')
 		self.setUserTasksOnly(saved_settings)
-		self.show_my_tasks.clicked[bool].connect(self.showMyTasksToggled)
-		self.show_my_tasks.clicked.connect(self.setHighlights)
+		self.show_my_tasks.clicked.connect(lambda state: self.showMyTasksToggled(state))
+		self.show_my_tasks.clicked.connect(lambda: self.setHighlights())
 		self.layout1.addWidget(self.show_my_tasks)
 
 		self.setHighlights()
@@ -435,7 +436,7 @@ class ShowWhatBoxes(QtGui.QFrame):
 			self.FILTERS_CHANGED('show_my_tasks',
 						         resize_boxes_after_load=True)
 
-	def setHighlights(self, *x):
+	def setHighlights(self):
 		self._log.debug('')
 		default_color = QtGui.QColor(200,200,200)
 		highlight_color = QtGui.QColor(103,170,255)

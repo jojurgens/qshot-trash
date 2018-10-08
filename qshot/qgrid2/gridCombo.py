@@ -1,6 +1,7 @@
 __all__ = ['GridSelectCombo', 'connectComboToGrid']
 from qshot.qt import QtGui, QtCore, Qt
-from qshot.qt.widgets.ugly_old_completerCombo import CompleterCombo
+import qshot.qt.qthelpers as qth
+from qshot.qt.widgets.crap.ugly_old_completerCombo import CompleterCombo
 from qshot.loggers import register_logger, get_logname
 import qshot.configg.gui as gui
 import qshot.config2.color as colorconf
@@ -16,7 +17,7 @@ class GridSelectCombo(QtGui.QWidget):
 	signal_changed = QtCore.pyqtSignal(object)
 
 	def __init__(self, parent, lazy=False):
-		assert parent is not None
+		qth.assertParent(parent)
 		self.__debug('')
 		super(GridSelectCombo, self).__init__(parent)
 		#self = parent
@@ -239,11 +240,13 @@ log = register_logger(_LOGNAME+'.connectComboToGrid').debug
 def connectComboToGrid(grid, combo, key='code'):
 	log('connectComboToGrid %s' % key)
 	def onComboSelectionChanged(value):
-		#print 'onComboSelectionChanged', value
 		log('onComboSelectionChanged %s' % value)
 		indexes = grid.VIEW.getIndexes()
 		for index in indexes:
-			if index.internalPointer().itemGetCell(key)['value']==value:
+			itemX = index.internalPointer()
+			itemX, colConfigX, rowDataX, cellDataX \
+			    =  itemX.rowObject.getRowData(index, itemX, None)
+			if rowDataX[key]==value:
 				grid.VIEW.setCurrentIndex(index)
 				grid.VIEW._emitSelectionChange('after', caller='connectComboToGrid')
 				break
@@ -279,12 +282,20 @@ def connectComboToGrid(grid, combo, key='code'):
 
 
 if __name__=='__main__':
+	import qshot
+	from  qshot.qt import QtGui
+	from  qshot.core import Application
+	from qshot.qgrid2.controller import Controller
+	import qshot.qgrid2.gridCombo as gridCombo
+
+	app = Application(id_2018=(qshot.__id2__, 'demo-GridSelectCombo'))
 	qapp = QtGui.QApplication([])
-	from controller import Controller
 	grid = Controller(None,
 		              lazy = False,
+	                  APPX = app,
 		              objectName2018 = 'asdfasf',
-		              columnConfig = [{'code': 'code'}, {'code': 'id'}],
+		              columnConfig = [{'code': 'code'},
+	                                  {'code': 'id', 'datatype': 'int'}],
 		              data = [{'code': 'a1', 'id': 0},
 		                      {'code': 'a2', 'id': 1},
 		                      {'code': 'a3', 'id': 2},
@@ -293,12 +304,13 @@ if __name__=='__main__':
 
 	#widget = QtGui.QWidget(None)
 	#layout = QtGui.QHBoxLayout(widget)
-	combo = GridSelectCombo()
-	combo.build()
-	#combo.fill('2-filla', '0-knutsen 1-ludvigsen 2-filla 3-roret 4-kuken'.split(' '))
-	connectComboToGrid(grid, combo)
 
 	widget = QtGui.QWidget(None)
+
+	combo = gridCombo.GridSelectCombo(widget)
+	combo.build()
+	gridCombo.connectComboToGrid(grid, combo)
+
 	layout = QtGui.QVBoxLayout(widget)
 	layout.addWidget(combo)
 	layout.addWidget(grid.VIEW)

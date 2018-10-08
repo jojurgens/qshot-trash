@@ -270,7 +270,7 @@ def _demo():
 	                                      'SideBarDemo-Task'])
 
 	settings = qshot.gui.main_config.GuiConfig(None, sideBarDemoApp)
-	from qshot.gui.widgets.searchField import SearchField
+	from qshot.qt.widgets.lineEdit2 import FunkyLineEdit
 
 	class Demo(MainWindow):
 		_app_id = ('x', 'y')
@@ -284,7 +284,7 @@ def _demo():
 		def setupUi(self, parent):
 			widget = QtGui.QWidget()
 			self.setCentralWidget(widget)
-			uglySearchWidgetHack = SearchField(self)
+			uglySearchWidgetHack = FunkyLineEdit(self)
 			self.sidebar = SideBar(self,
 			                       APPX = sideBarDemoApp,
 			                       objectName2018 = 'sdsldksjdksjd',
@@ -296,7 +296,7 @@ def _demo():
 			widget.setLayout(self.sidebar.mainLayout)
 			self.sidebar.mainLayout.insertWidget(0, QtGui.QLabel(''))
 
-			self.sidebar.SEARCH_FIELD_UGLY_HACK = SearchField(self.sidebar)
+			self.sidebar.SEARCH_FIELD_UGLY_HACK = FunkyLineEdit(self.sidebar)
 			self.sidebar.mainLayout.insertWidget(1, QtGui.QLabel(''))
 
 		def sequence_selected(self, selected):

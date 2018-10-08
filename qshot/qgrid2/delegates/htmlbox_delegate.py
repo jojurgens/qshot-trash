@@ -26,20 +26,6 @@ class HtmlBoxDelegate(delegates_filmstrip_load.ThumbnailBaseClass):
 	    'bgcolor':'BGCOLOR="#%s"' % cellcolor
 	}
 	boxColors['bgcolor'] = ''
-	_transparentThumbnail = {
-	    #'date': '2017-10-30 10:26:18',
-	    #'fit': 'square',
-	    #'imageHeight': 320,
-	    #'origin': 'c:\\users\\randi\\appdata\\local\\temp\\screengrab_randi_2017-10-30_10.26.11.png',
-	    # 'path': str(qicons.gui.transparent),
-	    'path': r"C:\qvisten_pipeline\qshot-dev\icons\gui\nothing.png",
-	    'sizes': [(320, 320)],
-	    #'source': 'S:/pipeline/qshot_storage2/thumbnail_source/Asset/7494/screengrab_randi_2017-10-30_10.26.11.png',
-	    #'source_date': '2017-10-30 10:26:14',
-	    #'source_dimensions': (540, 555),
-	    #'source_filesize': 359.92
-	}
-
 
 	htmlTemplate = '''
 		<table border="0"><!-- padding=1 cellpadding=1 -->

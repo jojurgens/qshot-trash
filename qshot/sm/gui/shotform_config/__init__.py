@@ -158,11 +158,21 @@ CONFIG = {
 ##               'Night']
 
 def time_of_day(projectname):
-	_tits_of_day = db.execute(("SELECT time_of_day FROM shot "
-	                            "WHERE projectname='%s' "
-	                            "GROUP BY time_of_day") % projectname,
-	                          query_name = 'q::%s details_config.time_of_day #899dw1' % projectname)
-	return [x['time_of_day'] for x in _tits_of_day if x['time_of_day']]
+	_tits_of_day1 = ['day',
+	                 'sunset',
+	                 'blue dusk',
+	                 'blue dawn',
+	                 'cloudy day',
+	                 'night',
+	                 #'space',
+	                 'storm',
+	                 'moon day',
+	                 'sunrise']
+
+	_tits_of_day2 = db.execute(("SELECT time_of_day FROM shot "
+	                            "WHERE projectname='%s'") % projectname)
+	_tits_of_day2 = [x['time_of_day'] for x in _tits_of_day2 if x['time_of_day']]
+	return sorted(set(_tits_of_day1 + _tits_of_day2))
 
 
 def custom_light(projectname):
@@ -215,6 +225,12 @@ def get_sets(projectname, assets=None, newStyle=False):
 		return [x for x in assets if x and x['type'] and x['type'].lower()=='set']
 	else:
 		return [x['code'] for x in assets if x and x['type'] and x['type'].lower()=='set']
+
+def get_assets_2018(projectname, assettype, assets):
+	if projectname and not assets:
+		assets = get_assets(projectname)
+	return [x for x in assets if x and x['type'] and x['type'].lower()==assettype]
+
 
 def get_other(projectname, assets=None):
 	if projectname and not assets:

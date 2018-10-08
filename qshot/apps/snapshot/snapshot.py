@@ -3,6 +3,7 @@ __all__ = ['SnapShot','main']
 
 import os, sys, time
 import datetime as dt
+from fnmatch import fnmatch
 
 MAYA = 'maya' in sys.executable.lower()
 if MAYA:
@@ -136,7 +137,12 @@ class SnapShot(object):
 
 		if MAYA:
 			self._log.debug("Maya: grabImage")
-			dlg.grabImage()#self.context.step)
+			# Stupid hack - whether to just use Qt to grab the main Maya window,
+			# or playblast (we don't use playblast on animation scenes, as that
+			# can easily be very slow, dependig on how heavy the scene is)
+			fancyScreenGrab = not any([fnmatch(self.paths.sourcefile.fslash, '*footage*anim/q*'),
+			                           fnmatch(self.paths.sourcefile.fslash, '*footage*light/q*')])
+			dlg.grabImage(fancyScreenGrab=fancyScreenGrab)# step=self.context.step)
 			dlg.show()
 			dlg._gui.commit_message.setFocus()
 		else:

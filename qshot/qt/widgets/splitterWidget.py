@@ -3,7 +3,7 @@ from qshot.qt import QtGui, QtCore, Qt
 
 class SplitterWidget(QtGui.QPushButton):
 	def __init__(self, parent, objectName='', stateful=True):
-		"""Creates a button that emulates a QSplitter. Moving it wil resize the parent widget"""
+		"""Creates a button that emulates a QSplitter. Moving it will resize the parent widget"""
 		super(SplitterWidget, self).__init__(parent)
 		self.setMouseTracking(True)
 		self._mouseDown = False

@@ -57,7 +57,6 @@ def makeColor(arg):
 def makeBrush(arg):
 	return QtGui.QBrush(makColor(arg))
 
-
 def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,
                checkable=False, checked=False, visible=True, actionGroup=None,
                actionName = None, shortcut = '', shortcut_tooltip = True,
@@ -139,7 +138,6 @@ def setTextColor(widget, color):# helpers
 	pal.setColor(QtGui.QPalette.Text, color) # replace Text w Base to set bg color, for example
 	widget.setPalette(pal)
 
-
 def setWidgetBackground(widget, warn=False, highlight=False, color=''):# helpers
 	'''Set background color on widget. Red for warning; yellow for highlight -
 	or roll your own (html format, eg *#FFFFD7*).
@@ -167,7 +165,6 @@ def setWidgetBackground(widget, warn=False, highlight=False, color=''):# helpers
 def setTip(widget, tip):
 	widget.setToolTip(tip)
 	widget.setStatusTip(tip)
-
 
 def getComboValue(combo):
 	"""Returns the text of the currently selected combo menu item. This does *not*
@@ -220,7 +217,6 @@ def getValue(widget, combo2=False):#, setGetHack=False):
 		#if widget.lineEdit() is None:
 		#	print 'qthelpers.getValue(): combo has no lineEdit; currentText wont work'
 		return widget.currentText()
-
 
 	elif isinstance(widget, (QtGui.QRadioButton,
 	                         QtGui.QCheckBox,
@@ -390,7 +386,6 @@ def showMessageBox(widget, level, title='', message=''):
 		box = QtGui.QMessageBox.information
 	box = box(widget, title, message)
 
-
 def addWidgetToolTips(parentWidget):
 	"""Add a tooltip to all children of ``parentWidget``, showing the objectName and
 	path to widget."""
@@ -430,11 +425,9 @@ def addWidgetToolTips(parentWidget):
 		w.setToolTip(tooltip)
 
 
-
-
 def testGuiMargins(page):
 	"""
-	Build a dialog with spinboxes for chaning the spacing and margins for
+	Build a dialog with spinboxes for changing the spacing and margins for
 	each widget. This is set up to work with Qshot's page layout, but can easily
 	be modified to work with other guis
 	"""
@@ -623,3 +616,17 @@ def findByAddress(parent, address=''):
 		QtGui.QMessageBox.information(parent, 'Meh', 'Nothing found',
 		                              QtGui.QMessageBox.Ok)
 	#0xdfb68f0
+
+def assertParent(parent):
+	if parent=='noparent':
+		parent = None
+	elif parent is None:
+		raise RuntimeError('parent is None')
+	elif not isinstance(parent, QtGui.QWidget):
+		raise qshot.RAISE_HELL("parent isn't QWidget instance")
+	return parent
+
+def setPasteBuffer(command, force=False):
+	if force or qshot.USERNAME in ('jo','joju'):
+		clipboard = QtGui.QApplication.clipboard()
+		clipboard.setText(command)

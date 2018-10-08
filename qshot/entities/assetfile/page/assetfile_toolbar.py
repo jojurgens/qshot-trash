@@ -4,7 +4,6 @@ from qshot import constants as c
 import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
 import qshot.gui.widgets.statusCombo as cbCombo
-import qshot.gui.widgets.combos as combos
 from qshot.qt.widgets.misc import FlatHoverButt
 import qshot.lib.helpers as h
 import qshot.gui.widgets as widgets
@@ -186,7 +185,7 @@ class ToolBar(tb3.ToolBar):
 
 	def _add_text_search(self):
 		self.text_search_path = FunkyLineEdit(self)
-		self.text_search_path.textEditDone.connect(self._emit_filters_changed)
+		self.text_search_path.funkyTextEditDone.connect(self._emit_filters_changed)
 		self.text_search_path.setMaximumWidth(150)
 		self.text_search_path.setEnabled(True) # huh?
 		self.text_search_path.setPlaceholderText('File Path')

@@ -441,9 +441,9 @@ def like(field, operator, value): # contains, startswith, endswith
 def _any_or_none(field, comparison, value):
 	errormessage = ("Invalid operator '%s' for filtering by NULL/empty strings. "
 	                "Only 'is' and 'is_not' are supported.") % comparison
-	if value in (None,'','- None','None','NONE','NULL','- All','- Any'):
+	if value in (None,'','- None', 'None', 'NONE', 'NULL', '- All', '- Any', c.FILTER_ANY, c.FILTER_NONE):
 		#raise qshot.exc.FilterError("Use '$NULL' when filtering by NULL or empty strings")
-		value = '$NULL'
+		value = c.FILTER_NONE
 	if isinstance(value, tuple):
 		raise TypeError('tuple') # why the fuck. We do allow lists
 
@@ -452,7 +452,7 @@ def _any_or_none(field, comparison, value):
 
 	if isinstance(value, list):
 		for i,x in enumerate(value):
-			if x in (None,'','- None','None','NONE','NULL','- All','- Any'):
+			if x in (None, '', '- None', 'None', 'NONE', 'NULL', '- All', '- Any', c.FILTER_ANY, c.FILTER_NONE):
 				value[i] = '$NULL'
 		#if any([x in (None,'','- None','- All') for x in value]):
 		#	raise qshot.exc.FilterError("Use '$NULL' when filtering by NULL or empty strings")
@@ -477,7 +477,7 @@ def _any_or_none(field, comparison, value):
 		else:
 			raise FilterError(errormessage)
 
-##	if value in ('- Any', ['- Any']):
+##	if value in ('- Any', ['- Any']):, c.FILTER_ANY
 ##		if comparison in ('is','contains'):
 ##			return AND(field != '',  field != None) #1
 ##		elif comparison in ('is_not', 'not_contains'):

@@ -295,9 +295,12 @@ class Ui_MainWindow(object):
 		self.label_16.setText(_translate("MainWindow", "Master File", None))
 		self.f_path_ref.setToolTip(_translate("MainWindow", "Qshot will use default path if no root folder or master file is entered", None))
 		self.f_path_ref.setStatusTip(_translate("MainWindow", "Qshot will use default path if no root folder or master file is entered", None))
-		self.label_7.setText(_translate("MainWindow", "Drag and drop the main Maya asset file or the asset\'s\n"
+		self.label_7.setText(_translate("MainWindow",
+"Drag and drop the main Maya asset file or the asset\'s\n"
 "root folder - and/or thumbnail images into this window\n"
-"to autofill most fields\n"
+"to autofill most fields.\n\n"
+"Separate asset names with commas to create multiple\n"
+"assets at the same time."
 "", None))
 		self.testButton.setText(_translate("MainWindow", "Test", None))
 		self.clearButton.setText(_translate("MainWindow", "Clear", None))

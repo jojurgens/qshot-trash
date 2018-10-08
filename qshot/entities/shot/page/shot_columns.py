@@ -264,6 +264,49 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    }
 		}
 		return settings
+	"""
+	
+
+		self.addContextMenus()
+
+	def addContextMenus(self):
+		import qshot.sm.gui.shotform_widgets as det
+		if 'solan' in self.projectname or 'hakkebakke' in self.projectname: # SM
+			import qshot.sm.gui.shotform_widgets as det
+			contextmenus = {
+	            'sm_custom_light': det.AssetContextMenu ,
+	            'sm_mattepaint':   det.AssetContextMenu ,
+	            'sm_passes':       det.AssetContextMenu ,
+	            'time_of_day':     det.AssetContextMenu ,
+			    #'sm_breakdown_status': det.AssetContextMenu,
+			    'lut':             det.AssetContextMenu,
+	            #'sm_prop_anim':    det.AssetContextMenu,
+	            'location':        det.AssetContextMenu ,
+	        }
+			##from qshot.qt.color import Color2
+			##self.columns_by_name['dialogue']['textColor'] = Color2((245,240,197))
+			##self.columns_by_name['dialogue_english']['textColor'] = Color2((245,240,197))
+
+			if self.gridConfig.get('thisIsGoddamnFormGrid'):
+				from qshot.sm.gui.shotform_config import GRID_VISIBLE_COLUMNS
+				for c in self.columns:
+					c['hidden'] = c['code'] not in GRID_VISIBLE_COLUMNS
+
+		elif 'knutsen' in self.projectname:
+			contextmenus = {
+			    'sm_breakdown_status': det.AssetContextMenu
+	        }
+		else:
+			contextmenus = {
+	            'time_of_day':     det.AssetContextMenu,
+	        }
+
+		for code, col in self.columns_by_name.items():
+			if not self.columns_by_name[code].get('cellContextMenu')\
+		       and contextmenus.get(code):
+				self.columns_by_name[code]['cellContextMenu'] = contextmenus[code]
+
+	"""
 
 
 	def insert_task_columns(self, insert_after): # move to super

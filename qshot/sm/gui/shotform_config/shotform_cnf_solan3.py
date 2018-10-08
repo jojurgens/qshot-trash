@@ -58,17 +58,45 @@ Space - Pink #ff00ff
 Moon Day - Green #33cc33
 Sunrise - Red #ff0000
 """
+# Solan 3
+##ANGEL_COLORS = {
+##    'day':            '#ffff00', # yellow
+##    'sunset':         '#ff6600', # orange
+##    'blue dusk':      '#9933ff', # violet
+##    'blue dawn':      '#3366ff', # blue
+##    'cloudy day':     '#669999', # grey
+##    'night':          '#993300', # brown
+##    'space':          '#ff00ff', # pink
+##    'storm':          'darkgrey', # pink
+##    'moon day':       '#33cc33', # green
+##    'sunrise':        '#ff0000', # red
+##
+####    #'Blue Dawn':      '#666633',
+####    'Low Sun':        '#ff0000',
+####    'Morning':        '#ff33cc',
+####    #'Night':          '#0033cc',
+####    'Afternoon':      '#66ff33',
+####    'Before Sunrise': '#006600',
+####    'Soft Sunrise':   '#ff9933',
+####    #'Sunrise':        '#ff6600',
+####    'Soft sunset':    '#cc99ff',
+####    #'Sunset':         '#6600cc',
+####    'After Sunset':   '#00ccff',
+####    #'Space':          '#996633',
+##}
 
 ANGEL_COLORS = {
-    'day':            '#ffff00', # yellow
-    'sunset':         '#ff6600', # orange
-    'blue dusk':      '#9933ff', # violet
-    'blue dawn':      '#3366ff', # blue
-    'cloudy day':     '#669999', # grey
-    'night':          '#993300', # brown
+    #                 # sabel    # solan3
+    'day':            '#adb2cf', #'#ffff00', # yellow
+    'sunset':         '#d78473', #ff6600', # orange
+    'blue dusk':      '#b77cf3', #'#9933ff', # violet
+    'blue dawn':      '#849ed0', #'#3366ff', # blue
+    'cloudy day':     '#7f9494', #'#669999', # cyanish grey
+    'night':          '#8b6857', #'#993300', # brown
     'space':          '#ff00ff', # pink
+    'storm':          '#22629a',
     'moon day':       '#33cc33', # green
-    'sunrise':        '#ff0000', # red
+    'sunrise':        '#fcb178', #'#ff0000', # orange
 
 ##    #'Blue Dawn':      '#666633',
 ##    'Low Sun':        '#ff0000',

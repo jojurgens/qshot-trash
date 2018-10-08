@@ -1,7 +1,8 @@
-from qshot.qt.QtCore import *
-from qshot.qt.QtGui import *
 import fnmatch
 import sys
+from qshot.qt.QtCore import *
+from qshot.qt.QtGui import *
+import qshot.qt.omnibar.entitybar as entitybar
 
 END_OF_WORD = list("~!@#$%^&()_+{}|:\"<>?,/;'[]\\-=") # *.
 class TextEdit(QTextEdit):
@@ -80,13 +81,14 @@ class Completer(QCompleter):
         self.setModel(QStringListModel())
 
     def update(self, text):
-        print 'update', text
+        #print 'update', text
         searchstring = shot_searchstring(text)
-        print text, searchstring
-        filtered= [x for x in self.stringlist
-                   if fnmatch(x, searchstring)]
-        self.model().setStringList(filtered)
-        self.popup().setCurrentIndex(self.model().index(0, 0))
+        if searchstring:
+            #print text, searchstring
+            filtered= [x for x in self.stringlist
+                       if fnmatch(x, searchstring)]
+            self.model().setStringList(filtered)
+            self.popup().setCurrentIndex(self.model().index(0, 0))
 
 
 if __name__=='__main__':

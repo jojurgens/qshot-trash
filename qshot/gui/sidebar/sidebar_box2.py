@@ -4,6 +4,7 @@ from warnings import warn
 from qshot.qt import QtGui, Qt, QtCore
 q = QtGui
 import qshot
+from qshot import constants as c
 import qshot.loggers as loggers
 import qshot.config as CONFIG
 import qshot.icons2 as qicons2
@@ -197,7 +198,7 @@ class ComboFilterBox(Box2):
 			filterRowConfigs = [filterRowConfigs]
 		defaults = {'widgetType': 'combo',
 	                'checkableCombo': True,
-	                'anyNoneClauses': True,
+	                'anyNoneClauses': False,
 	                'showClearButton': True,
 	                'operator': ['is','is_not'],
 	                'showOperatorButton': True}
@@ -209,7 +210,7 @@ class ComboFilterBox(Box2):
 			if entry['widgetType'] == 'combo':
 				entry['width'] = 135
 				if entry['anyNoneClauses']:
-					entry['values'] = ['- None','- Any'] + entry['values']
+					entry['values'] = [c.FILTER_NONE, c.FILTER_ANY] + entry['values']
 
 			elif entry['widgetType'] == 'date':
 				entry['operator'] = ['startswith','not_startswith']

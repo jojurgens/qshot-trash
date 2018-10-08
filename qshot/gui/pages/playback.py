@@ -5,6 +5,7 @@ import time, datetime
 _now = datetime.datetime.now
 
 from qshot.qt import QtCore, QtGui, Qt
+from qshot import constants as c
 from qshot.lib.qpath import Path
 import qshot.qt.qthelpers as qth
 from qshot.gui.main_config import SettingsMenu
@@ -140,7 +141,7 @@ class PlaybackMixin(object):
 
 class PlaybackSettingsMenu(SettingsMenu):
 	def build(self):
-		settings = self.app18.preferences2018.playPrefs
+		settings = self.settings()
 		self._actions_rvpush()
 		self.addSeparator()
 
@@ -191,6 +192,11 @@ class PlaybackSettingsMenu(SettingsMenu):
 ##				                   lambda x: self.setSettingsValue('quicktime_in_rv', x),
 ##				                   tooltip='Quicktime sucks')
 ##			quicktime.setChecked(PLAYBACK['quicktime_in_rv'])
+
+		self.createAction('Only Show Selected Step', 'show_selected_step_only',
+		                  lambda x: self.setSettingsValue('show_selected_step_only', x),
+		                  tooltip = "If no version exists for selected step, show latest version with any other step.",
+		                  checked = settings.get(c.show_selected_step_only, False))
 
 		if CONFIG.debug['show_menu_labels']:
 			qth.makeAction(self, 'm-2232')

@@ -14,7 +14,6 @@ import qshot.qt.qtwidgets as qtw
 import qshot.qt.qtwidgets2 as qtw2
 from qshot.qt.widgets.stateful import StatefulSplitter
 from qshot.qt.widgets.stateful2 import StatefulTabWidget
-from qshot.gui.widgets.searchField import SearchField, omniShotSearch
 
 _LOGNAME = get_logname(__file__)
 DEPRECATE_SUBTAB_METHODS = True
@@ -46,7 +45,7 @@ if _DEBUG_LABEL:
 _GUI_DEFAULTS = {
     'mainSplitter': (None, 300), # grid/notes
     'centerSplitter': (None, None), # grid/subtabs
-    'searchBoxSpace': (10, 0, 5, 0)
+    'searchBoxSpace': (10, 0, 21, 0)
 }
 
 def WITH(x):
@@ -382,38 +381,31 @@ class SidebarParentWidget(_Widget):
 		self.setMaximumWidth(sidebar_width)
 
 		self.sidebarWidgetMainLayout = qtw2.VBoxLayout(self, 'SidebarParentWidget.main_layout')
+		self.setLayout(self.sidebarWidgetMainLayout)
 		_debugColor(self)
-
-		if WITH(self.sidebarWidgetMainLayout):
-			self.setLayout(self.sidebarWidgetMainLayout)
-			# removed a shitbunch from here - tab stuff, i think
 
 		self.sidebar_tab, self._sidebar_layout = \
 		    _box(self, 'sidebar_tab', self.sidebarWidgetMainLayout)
 		if _DEBUG_LABEL:
 			self.sidebar_tab.setMaximumWidth(250)
+		self.sidebar_tab.setContentsMargins(0,0,0,0)
+		self._sidebar_layout.setContentsMargins(0,0,0,0)
 
-		# search lineEdit
 		self.search_frame, self.search_layout = \
             _box(self, 'search_frame', self._sidebar_layout, 'horizontal')
 
-		# add a little space under search line to line up with grid
-		## self.search_layout.setContentsMargins(20, 0, 40, 0) # ltrb
-
-		# _spacer that controls the padding of the search icon button
-		_spacer(self.search_layout, 5, 35)
-
 		if WITH(self.search_layout):
 			if not _DEBUG_LABEL:
-				self.search_layout.setContentsMargins(*_GUI_DEFAULTS['searchBoxSpace']) # searchField area
+				self.search_layout.setContentsMargins(
+				    *_GUI_DEFAULTS['searchBoxSpace']) # search lineEdit area
 
 			# HACK $$af212: The search lineEdit and button are built by
 			# page_layout.SidebarParentWidget, but then they're connected to the sidebar by
 			# entity_page._build_sidebar()
 			self.searchButton_UGLY = SearchIconButton(self)
-
+			self.searchButton_UGLY.setObjectName(self.objectName()+'/SearchButton')
 			self.search_layout.addWidget(self.searchButton_UGLY)
-			_spacer(self.search_layout, 1, 15)
+			_spacer(self.search_layout, 6, 1)
 
 			self._buildSearchField(page_type, projectname, has_text_search)
 			self.search_layout.addWidget(self.search_lineedit_UGLY)
@@ -425,25 +417,20 @@ class SidebarParentWidget(_Widget):
 		# entity_page._build_sidebar()
 		cnf = CONFIG2.default_page_config
 		prj = projectname
-		if page_type == 'Shot'\
-           and CONFIG.debug2.omnibar_shotsearch:
-			self.search_lineedit_UGLY = omniShotSearch(self, projectname)
+		if page_type in ('Shot', 'Asset') and qshot.beta.omnibar_shotsearch:
+			from qshot.qt.omnibar import entitybar
+			w = entitybar.buildEntityBar(self, page_type, projectname,
+			                             showSearchIcon=False)
+			self.search_lineedit_UGLY = w
 		else:
-			self.search_lineedit_UGLY = SearchField(self)
-
-		# deprecating auto search with delay - fow now, anyway
-		##if CONFIG.debug2.text_search_delay is not None:
-		##	delay = cnf['textsearch_delay']
-		##	self.search_lineedit_UGLY.setDelay(
-		##	    delay.get(prj, delay['default']))
-		##	minLength = cnf['textsearch_minimumLength']
-		##	self.search_lineedit_UGLY.setMinimumLength(
-		##	    minLength.get(prj, minLength['default']))
+			from qshot.qt.widgets.lineEdit2 import FunkyLineEdit
+			self.search_lineedit_UGLY = FunkyLineEdit(self)
 
 		self.search_lineedit_UGLY.setPlaceholderText('Search (Control-F)')
+		self.search_lineedit_UGLY.setObjectName(self.objectName()+'/search_lineedit_UGLY')
 
 		if not has_text_search:
-			self.search_lineedit_UGLY.setDisabled(True)
+			self.search_lineedit_UGLY.hide()
 
 
 
@@ -474,7 +461,7 @@ class SearchIconButton(QtGui.QPushButton):
 		copyLink_all = QtCore.Signal()
 		copyLink_selected = QtCore.Signal()
 		pasteLink = QtCore.Signal()
-		def __init__(self, parent):
+		def __init__(self, parent, ):
 			super(SearchIconButton._UrlMenu, self).__init__(parent)
 			qth.makeAction(self, 'Copy Link (all)',  lambda: self.copyLink_all.emit())
 			qth.makeAction(self, 'Copy Link (selected)',  lambda: self.copyLink_selected.emit())

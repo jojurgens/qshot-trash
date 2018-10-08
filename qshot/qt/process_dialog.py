@@ -212,56 +212,59 @@ class ProcessWidget(QtGui.QWidget):
 			self._running = False
 
 
-##if __name__ == '__main__':
-##
-##	if len(sys.argv)>1:
-##		print '"' + '" "'.join(sys.argv)+'"'
-##		from sys import stderr, stdout
-##		for i in range(5):
-##			#print sys.argv[1:], i
-##			for y in range(5):
-##				print '   processing',y
-##				stdout.flush()
-##				time.sleep(0.1)
-##		print '-'*80
-##		#stdout.flush()
-##		sys.exit(0)
-##	else:
-##		from qshot.qt.darkscheme import applyScheme
-##		commands = []# [[__file__, x] for x in list('abcdefg')]
-##		ffmpegdir = r"C:\qvisten_pipeline\programfiles\video\ffmpeg\ffmpeg\bin"
-##		#ffmpeg = unicode(r"C:\qvisten_pipeline\programfiles\video\ffmpeg\ffmpeg\bin")
-##		#	             r"\ffmpeg.exe")
-##		source = ffmpegdir + '\\faen.mp3'
-##		dest   = ffmpegdir + '\\faen_%04d.wav'
-##		command = (u' -ss %i -t %i -i "%s" "%s"')
-##		offset = 0
-##		for i in range(10):
-##			commands.append(['-y',                     # overwrite
-##			                 '-ss', '%i'%i,            # start
-##			                 '-t', '%i' % (offset+10), # end
-##			                 '-i', source,             # source file
-##			                 dest%offset])             # output file
-##			offset += 10
-##			print ffmpegdir+'\\ffmpeg.exe', ' '.join(commands[-1])
-##
-##		#commands = [[__file__, '-arg1', x, '-arg2', x+x] for x in list('ABCDEFG')]
-##		qapp = QtGui.QApplication([])
-##		ui = ProcessWidget(None, commands, ffmpegdir+'\\ffmpeg.exe')
-##		applyScheme(ui)
-##		ui.resize(700,600)
-##		ui.show()
-##		sys.exit(qapp.exec_())
+if __name__ == '__main__':
+
+	if len(sys.argv) > 1:
+		print '"' + '" "'.join(sys.argv)+'"'
+		from sys import stderr, stdout
+		for i in range(5):
+			#print sys.argv[1:], i
+			for y in range(5):
+				print '   processing',y
+				stdout.flush()
+				time.sleep(0.1)
+		print '-'*80
+		#stdout.flush()
+		sys.exit(0)
+	else:
+		from qshot.qt.darkscheme import applyScheme
+		commands = []# [[__file__, x] for x in list('abcdefg')]
+		ffmpegdir = r"C:\qvisten_pipeline\programfiles\video\ffmpeg\ffmpeg\bin"
+		##ffmpeg = unicode(r"C:\qvisten_pipeline\programfiles\video\ffmpeg\ffmpeg\bin")
+		##	             r"\ffmpeg.exe")
+		#source = ffmpegdir + '\\faen.mp3'
+		#dest   = ffmpegdir + '\\faen_%04d.wav'
+		#command = (u' -ss %i -t %i -i "%s" "%s"')
+		ffmpegdir + "ffmpeg.exe -f lavfi -i color=color=red -t 30 test_%i.mp4"
+		offset = 0
+		for i in range(10):
+			commands.append("-f lavfi -i color=color=red -t 30 test_%i.mp4" % i)
+			#commands.append(['-y',                     # overwrite
+			#                 '-ss', '%i'%i,            # start
+			#                 '-t', '%i' % (offset+10), # end
+			#                 '-i', source,             # source file
+			#                 dest%offset])             # output file
+			#offset += 10
+			#print ffmpegdir+'\\ffmpeg.exe', ' '.join(commands[-1])
+
+		#commands = [[__file__, '-arg1', x, '-arg2', x+x] for x in list('ABCDEFG')]
+		qapp = QtGui.QApplication([])
+		ui = ProcessWidget(None, commands, ffmpegdir+'\\ffmpeg.exe')
+		applyScheme(ui)
+		ui.resize(700,600)
+		ui.show()
+		sys.exit(qapp.exec_())
 
 # "C:\Program Files\7-Zip\7z.exe" a -t7z "N:\kutoppen\asset\char\klara\model\dev\_snapshots\klara_model JOTEST.ma\2017-11-08_16.08.20\klara_model JOTEST.ma.7z" "N:\kutoppen\asset\char\klara\model\dev\_snapshots\klara_model JOTEST.ma\2017-11-08_16.08.20\klara_model JOTEST.ma"
 
-if __name__ == '__main__':
-	from qshot.qt.darkscheme import applyScheme
-	executable = sys.argv[1]
-	flags = sys.argv[2:]
-	qapp = QtGui.QApplication([])
-	ui = ProcessWidget(None, [flags], executable)
-	applyScheme(ui)
-	ui.resize(700,600)
-	ui.show()
-	sys.exit(qapp.exec_())
+##if __name__ == '__main__':
+##	if sys.argv[1]==
+##	from qshot.qt.darkscheme import applyScheme
+##	executable = sys.argv[1]
+##	flags = sys.argv[2:]
+##	qapp = QtGui.QApplication([])
+##	ui = ProcessWidget(None, [flags], executable)
+##	applyScheme(ui)
+##	ui.resize(700,600)
+##	ui.show()
+##	sys.exit(qapp.exec_())

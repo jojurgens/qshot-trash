@@ -80,7 +80,7 @@ class PageManager(QtGui.QWidget):
 		self.widget = self
 
 
-	def add_page(self, project, etype, select_initial_entity=True):
+	def _addPage(self, project, etype, select_initial_entity=True):
 		self._log.debug('Start creating page %s/%s' % (project['code'], etype))
 		if isinstance(project, basestring):
 			raise TypeError('project')
@@ -229,13 +229,13 @@ class PageManager(QtGui.QWidget):
 		assert isinstance(page, entity_page.EntityPage)
 		return page
 
-	def setPageXXX(self, project, page_type, after_switch_args=None,
-	             add_to_history=True, clear=False, select_initial_entity=None,
-	             caller='', newStyleCustomPage2017=False):
+	def setPage(self, project, page_type, after_switch_args=None,
+	            add_to_history=True, clear=False, select_initial_entity=None,
+	            caller='', newStyleCustomPage2017=False):
 		self._log.info('Set page %s/%s - caller: %s' % (project['code'] if project else None, page_type, caller))
 		if newStyleCustomPage2017:
 			# This method is an ugly mess, so as a start, we will try to implement a
-			# better way of doing standalone one-off pages that are showsn in the
+			# better way of doing standalone one-off pages that are shown in the
 			# Pages menu
 			args = locals().copy();del args['self']
 			return self.setPage_newStyleCustomPage2017(**args)
@@ -312,12 +312,12 @@ class PageManager(QtGui.QWidget):
 
 		if page_type in standalone_pages:
 			if not self.pages[page_type]:
-				page = self.add_page({'code': 'NO_PROJECT'}, page_type)
+				page = self._addPage({'code': 'NO_PROJECT'}, page_type)
 			else:
 				page = self.pages[page_type]
 		else:
 			if not self.pages.get(page_type, {}).get(project['code']):
-				page = self.add_page(project, page_type,
+				page = self._addPage(project, page_type,
 				                     select_initial_entity=select_initial_entity)
 				if not page:
 					return
@@ -412,12 +412,15 @@ class PageManager(QtGui.QWidget):
 		widget = self.stackedLayout.currentWidget()
 		if isinstance(widget, PageSet):
 			currentTab = widget.currentWidget() # EntityPage_mainWidget
-			return currentTab.page
+			page = currentTab.page
 		else:
 			try:
-				return self.stackedLayout.currentWidget().daddy
+				page = self.stackedLayout.currentWidget().daddy
 			except Exception as err:
-				return self.stackedLayout.currentWidget()
+				page = self.stackedLayout.currentWidget()
+		import qshot.gui.pages.entity_page as x
+		isinstance(page, x.EntityPage)
+		return page
 
 	# ugly hack party
 	def _on_page_selected(self, name):

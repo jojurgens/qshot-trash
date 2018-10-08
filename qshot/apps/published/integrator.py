@@ -88,7 +88,7 @@ class SceneOperation(object):
 		                                         state, otherwise False
 		                        all others     - None
 		"""
-		self._log.debug("execute('{operation}', '{filepath}', {context})".format(**locals()))
+		self._log.info("execute('{operation}', '{filepath}', {context})".format(**locals()))
 		# /tank
 		filepath = Path(filepath).fslash
 		if operation in (HOOKS.reference_file,

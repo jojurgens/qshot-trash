@@ -51,6 +51,9 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		super(Header, self).__init__(parent)
 		LOG.debug('')
 		self._parent = parent
+		import qshot.gui.main as x
+		assert isinstance(parent, x.QshotWindow)
+
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'Header')
 		isinstance(self.appx, qshot.application.QshotApp)
 		self._shown = False
@@ -246,8 +249,8 @@ QMenu::indicator {
 			self.signal_command('showPopupThing', {'message': 'You have received a new note',
 						                           'timeout': 6000,
 						                           'closable': True})
-			if self._parent.page().page_type == 'Note':
-				self._parent.page().load()
+			if self._parent.qurrentPage.page_type == 'Note':
+				self._parent.qurrentPage.load()
 
 		self._note_count = count_all, count_new
 
@@ -305,8 +308,8 @@ QMenu::indicator {
 			# ask daddy to change page that depends on which user is selected
 			# TODO: Use signal
 			if not blockSignals:
-				if self._parent.page().page_type in ('Note', 'Task'):
-					self._parent.page().reloadGridFromPage()
+				if self._parent.qurrentPage.page_type in ('Note', 'Task'):
+					self._parent.qurrentPage.reloadGridFromPage()
 
 	def _setup_chrome(self):
 		LOG.nag('')
@@ -326,7 +329,7 @@ QMenu::indicator {
 		Button = qtw.PushButton
 
 		helpButton = button(qicons.icons.kukmerke.QIcon, 'Show Help',
-				            lambda x: self._parent.pages.setPageXXX(None, 'Help'))
+				            lambda x: self._parent.setPage(None, 'Help'))
 
 		if _OPTIONS['button_save']:
 			saveButton = button(qicons.actions.save_grey.QIcon, 'Save Preferences',
@@ -630,7 +633,7 @@ class _HeaderButtons(object):
 			if button:
 				self._buttons[pageType] = button
 				button.clicked[bool].connect(lambda x, t=pageType: \
-					                         self._mainWindow.windowSetPage(t))
+					                         self._mainWindow.setPage(t))
 				button.contextMenuEvent = lambda event, et=pageType,  b=button: \
 					self.contextMenuEvent(et, event, button)
 		self.__dict__.update(self._buttons)
@@ -654,7 +657,7 @@ class _HeaderButtons(object):
 		self._header.pageButtonMenu = menu
 
 	def switchSHIT(self, project, page_type):
-		self._mainWindow.windowSetPage(page_type, project)
+		self._mainWindow.setPage(page_type, project)
 
 	def contextMenuEvent(self, entity_type, event, button):
 		self._projectMenu.ENTITY_TYPE = entity_type
@@ -691,7 +694,7 @@ class NoteCountLabel(qshot.qt.widgets.LabelWithMenu):
 		if self._noteCount != (None, None) \
 		   and count_new > self._noteCount[1]:
 			self.mainWindow.show_info_popup('You have received a new note', 10000)
-			currentPage = self.mainWindow.currentPage()
+			currentPage = self.mainWindow.qurrentPage
 			if currentPage.page_type == 'Note':
 				currentPage.load()
 

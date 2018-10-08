@@ -31,7 +31,7 @@ from qshot.lib.qpath import Path
 import qshot.apps.moviedrop.ui.export_movie_ui as ui
 import qshot.apps.moviedrop.export as export
 import qshot.apps.moviedrop.output_paths as output_paths
-import qshot.qt.widgets.progressbar as progressbar
+import qshot.qt.widgets.crap.progressbar as progressbar
 
 RELOAD = False
 
