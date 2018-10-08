@@ -575,7 +575,10 @@
          <property name="text">
           <string>Drag and drop the main Maya asset file or the asset's
 root folder - and/or thumbnail images into this window
-to autofill most fields
+to autofill most fields.
+
+Separate asset names with commas to create multiple
+assets at the same time.
 </string>
          </property>
         </widget>

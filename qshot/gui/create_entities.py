@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-import os,sys,time
+import os, sys, time
 import datetime as dt
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
@@ -17,9 +17,9 @@ from qshot import api
 from qshot.qt import QtCore, QtGui
 from qshot.qt.QtCore import Qt
 import qshot.qt.qthelpers as qth
-import qshot.qt.window as qtwindow
 import qshot.gui.widgets.projectmenu as projectmenu
 import qshot.icons2 as qicons
+import qshot.sql.model as m
 
 import qshot.lib.helpers as h
 import qshot.loggers as logger
@@ -29,31 +29,44 @@ import qshot.ui.create.create_asset_ui as create_asset_ui
 import qshot.ui.create.create_thing_ui as create_thing_ui
 import qshot.ui.create.create_shots_ui as create_shots_ui
 import qshot.ui.create.create_columnschema_ui as create_columnschema_ui
-
+#import qshot.gui.pages._stuff as stuff
+import qshot.qt.window as qtwindow
 import qshot.config as CONFIG
 from qshot.config import drives
-from qshot.lib.qpath import FILETYPES_IMAGE
+from qshot.lib.qpath import FILETYPES_IMAGE, FILETYPES_3D
 
 
+##class CreateEntity(stuff.CreateEntity):
+##	entity_type = None
+##
+##	# The Qt Designer file to use
+##	ui_file = None
+##
+##	# The following has been moved to qshot.gui.pages._stuff, to avoid errors
+##	# with qshot.lib.refresh:
+##	"""
+##	before_save = QtCore.pyqtSignal()
+##	after_save = QtCore.pyqtSignal(list)
+##	shotgun_submit_done = QtCore.pyqtSignal()
+##
+##	def __new__(cls, parent, project=None, sequence=None, standalone=False, **whatever):
+##		# dont remember why we're using __new__
+##
+##		windowIcon = [qicons.qshot, qicons.maya_logo]['maya' in sys.executable]
+##
+##		logname = 'qgui.create_entities.Create' + cls.entity_type
+##		cls.__debug = qshot.loggers.register_logger(logname).debug
+##
+##		return qtwindow.MainWindow.__new__(cls)
+##	"""
+
+_LOGNAME = qshot.loggers.get_logname(__file__)
 class CreateEntity(qtwindow.MainWindow):
-	entity_type = None
-
-	# The Qt Designer file to use
-	ui_file = None
-
+	# Avoid qshot.lib.refresh errors
 	before_save = QtCore.pyqtSignal()
 	after_save = QtCore.pyqtSignal(list)
 	shotgun_submit_done = QtCore.pyqtSignal()
-
-	def __new__(cls, parent, project=None, sequence=None, standalone=False, **whatever):
-		# dont remeber why we're using __new__
-
-		windowIcon = [qicons.qshot, qicons.maya_logo]['maya' in sys.executable]
-
-		logname = 'qgui.create_entities.Create' + cls.entity_type
-		cls.__debug = qshot.loggers.register_logger(logname).debug
-
-		return qtwindow.MainWindow.__new__(cls)
+	__debug = qshot.loggers.register_logger(_LOGNAME+'.CreateEntity').debug
 
 	def __init__(self, parent, APPX, project=None, standalone=False,
 	             entityData=None, closeWhenDone=False):
@@ -75,12 +88,6 @@ class CreateEntity(qtwindow.MainWindow):
 		import qshot.api.config as config
 		self._dbconfig = config.Config2()
 		return self._dbconfig.get(code)
-##		if not self.appx:
-##			import qshot.api.config as api_config
-##			self._dbconfig = api_config.Config2()
-##			return self._dbconfig.get(code)
-##		else:
-##			return self.appx.dbconfig.get(code)
 
 	def setupUi(self, parent=None):
 		self.__debug('execute ui file')
@@ -96,7 +103,6 @@ class CreateEntity(qtwindow.MainWindow):
 		if project:
 			w.setProject(project['code'])
 			w.setText(project.get('name', project['code']))
-
 
 	def initSlots(self):
 		if hasattr(self.gui, 'saveButton'):
@@ -121,13 +127,6 @@ class CreateEntity(qtwindow.MainWindow):
 			action.setShortcut(hotkey)
 			action.triggered.connect(callback)
 			self.addAction(action)
-
-
-	@property
-	def model(self):
-		import qshot.sql.model
-		return qshot.sql.model
-
 
 	def get_fields(self):
 		fields = {}
@@ -220,7 +219,7 @@ class CreateEntity(qtwindow.MainWindow):
 		self.before_save.emit()
 
 		values = self.get_values()
-		entities = self._create_entities(**values)
+		entities = self.save(**values)
 
 		if entities:
 			if hasattr(self.gui, 'db_id'):
@@ -234,8 +233,8 @@ class CreateEntity(qtwindow.MainWindow):
 		if self._closeWhenDone:
 			self.close()
 
-	def _create_entities(self, **kwargs):
-		raise Exception("The '_create_entities' method must be implemented in the entity subclass")
+	def save(self, **kwargs):
+		raise Exception("The 'save' method must be implemented in the entity subclass")
 
 	def show_info_popup(self, message, timeout=1000):
 		if timeout<100:
@@ -322,7 +321,7 @@ class CreateConfig(CreateEntity):
 	entity_type = 'Config'
 	import qshot.ui.create.create_config_ui as ui_file
 
-	def _create_entities(self, **kwargs):
+	def save(self, **kwargs):
 		import qshot.api.config as api_config
 		conf = api_config.Config2().add(**kwargs)
 		return [conf]
@@ -356,7 +355,7 @@ class CreateColumnSchema(CreateEntity):
 		if not self.gui.f_code.EDITED:
 			self.gui.f_code.setText(code)
 
-	def _create_entities(self, project, code, name, datatype, link_type, **kwargs):
+	def save(self, project, code, name, datatype, link_type, **kwargs):
 		import qshot.api.properties as custcol
 		project = api.resolve_one('Project', project)
 		code = custcol.get_column_name(link_type, project, code)
@@ -387,7 +386,7 @@ class CreateUsers(CreateEntity):
 	entity_type = 'User'
 	ui_file = create_user_ui
 
-	def _create_entities(self, firstname, lastname, **kwargs):
+	def save(self, firstname, lastname, **kwargs):
 		try:
 			create = api.user.create_user(firstname, lastname, **kwargs)
 		except api.user.UniqueNameError as err:
@@ -433,6 +432,7 @@ class CreateAsset(CreateEntity):
 		super(CreateAsset, self).__init__(parent, APPX, project,
 		                                  entityData=entityData,
 		                                  closeWhenDone=closeWhenDone)
+		self.setAcceptDrops(True)
 
 		# dont try to do anything smart if user has dropped a folder or file;
 		# it may be none-default
@@ -441,7 +441,6 @@ class CreateAsset(CreateEntity):
 		# dont try to do anything smart if user has dropped a folder or file;
 		# it may be none-default
 		self.something_dropped = False
-
 
 	def setupUi(self, parent=None):
 		super(CreateAsset, self).setupUi(parent)
@@ -461,8 +460,6 @@ class CreateAsset(CreateEntity):
 				widget = getattr(self.gui, 'f_'+k)
 				qth.setValue2(widget, v)
 
-
-
 	def _fillTypeMenu(self):
 		getdata = api.requests._asset_sidebar__get_stuff
 		types = api.requests._asset_sidebar__get_stuff('type', self.project['code'])
@@ -479,11 +476,10 @@ class CreateAsset(CreateEntity):
 
 	def initSlots(self):
 		super(CreateAsset, self).initSlots()
-		self.gui.f_code.textChanged.connect(self.update_paths)
-		self.gui.f_type.lineEdit().textChanged.connect(self.update_paths)
+		self.gui.f_code.textChanged.connect(self.updatePaths)
+		self.gui.f_type.lineEdit().textChanged.connect(self.updatePaths)
 
-
-	def update_paths(self, *x):
+	def updatePaths(self, *x):
 		if self.project.code == 'hakkebakke':
 			return
 		import qshot.projectpaths.assetpath as asspath
@@ -496,6 +492,7 @@ class CreateAsset(CreateEntity):
 			self.show_error('Error', 'Asset names cannot start with numbers')
 			return
 		code = values['code']
+		"""
 		if self.project['technique'] != 'Stop Motion':
 			for k, v in (values.items()):
 				try:
@@ -516,41 +513,34 @@ class CreateAsset(CreateEntity):
 					if reply==QtGui.QMessageBox.No:
 						return
 					code = h.str_safe(code, scandinavian=True)
+		"""
 
-		try:
-			path_root = asspath.AssetPath(projectdir = self.project.path_root,
-			                              code = code,
-			                              projectname = self.project['code'],
-			                              project_type = self.project['project_type'],
-			                              asset_type = values['type'] or '[ASSET_TYPE]')
+		if 1:
+			resolved_path = asspath.AssetPath(projectdir = self.project.path_root,
+			                                  code = code,
+			                                  projectname = self.project['code'],
+			                                  project_type = self.project['project_type'],
+			                                  asset_type = values['type'] or '[ASSET_TYPE]')
+			root, name = resolved_path.parent, resolved_path.name
+			path_root = root / h.str_safe(name)
+
 			if self.something_dropped not in ('dir','file'):
 				self.gui.f_path_root.setText(path_root)
 
 			if self.something_dropped != 'file':
-				self.gui.f_path_ref.setText(path_root.published.name)
+				self.gui.f_path_ref.setText('rig/%s_rig.mb' % name)
 
-		except Exception as err:
-			if not self.something_dropped:
-				if qshot.USERNAME in ('jo','joju'):
-					self.gui.f_path_root.setText(repr(err))
-					self.gui.f_path_ref.setText(repr(err))
-				else:
-					self.gui.f_path_root.setText('ERROR')
-					self.gui.f_path_ref.setText('ERROR')
-
-
-	def _create_entities(self, **kwargs):
+	def save(self, **kwargs):
+		if not kwargs:
+			kwargs = self.get_values()
 		if not kwargs['type']:
 			self.show_error('Error', 'Type not set')
 			return
 
-		#self.project = api.resolve_entity('Project', self.project)
-
-		subassets = kwargs.pop('subassets', None)
+		thumbnail = kwargs.pop('thumbnail')
 		code = kwargs.pop('code')
 		codes = [x.strip() for x in code.split(',')]
 
-		import qshot.sql.model as m
 		existing = m.Asset.find(m.Asset.code.in_(codes), m.Asset.project==self.project)
 		if len(existing)==1: # [x['code'] for x in existing]
 			self.show_error('Duplicate name error', "An asset named '%s' already exists"\
@@ -567,13 +557,8 @@ class CreateAsset(CreateEntity):
 		for c in codes:
 			entities.append(
 			    api.asset.create_asset(code=c, **kwargs))
-##			                     #project=self.project,
-##			                     #thumbnail_path = kwargs.pop('thumbnail'),
-##			                     **kwargs))
 
-		self.something_dropped = False
-
-		if kwargs.get('thumbnail') and len(entities)==1:
+		if thumbnail and len(entities)==1:
 			thumbArgs = {'callback': None,
 			             'entity': entities[0],
 			             'entity_id': entities[0].id,
@@ -583,7 +568,7 @@ class CreateAsset(CreateEntity):
 			             'format': '',
 			             'rotate': 0,
 			             'save_to_database': True,
-			             'source': kwargs['thumbnail'],
+			             'source': thumbnail,
 			             'source_height': None,
 			             'source_width': None,
 			             'target': '',
@@ -592,8 +577,23 @@ class CreateAsset(CreateEntity):
 			             'thumbnail_data': None}
 			import qshot.thumbnail_party as thumbnail_party
 			thumbnail_party.create_asset_thumbnail(**thumbArgs)
+
+		self.clear()
+		if len(entities) > 1:
+			text = 'Created assets:\n %s' % ('\n'.join([x.code for x in entities]))
+		else:
+			text = 'Created asset %s' % entities[0].code
+		self.appx.gui.show_info(text, 'Done')
 		return entities
 
+	def clear(self):
+		self.gui.f_code.setText('')
+		self.gui.f_path_root.setText('')
+		self.gui.f_path_ref.setText('')
+		icon = QtGui.QIcon()
+		icon.addPixmap(QtGui.QPixmap("S:/pipeline/qshot_storage/placeholders/square_163.png"))
+		self.gui.f_thumbnail.setIcon(icon)
+		self.something_dropped = False
 
 	def test(self):
 		from random import randint
@@ -636,7 +636,6 @@ class CreateAsset(CreateEntity):
 		else:
 			event.ignore()
 
-
 	def handleDrop(self, urls):
 		urls = map(Path, urls)
 		if len(urls) > 1:
@@ -658,16 +657,16 @@ class CreateAsset(CreateEntity):
 			self._onDroppedSomething(urls[0])
 
 	def _onDroppedSomething(self, path):
-		if Path(path).ext.lower()[1:] in FILETYPES_IMAGE:
+		path = Path(path)
+		if path.ext.lower()[1:] in FILETYPES_IMAGE:
 			self.gui.f_thumbnail.setImage(path)
 			return
-		print path
-		assetname, category, path, filename = resolve_asset_from_path(path)
-		print assetname, category, path, filename
+		assetname, category, assetdir_path, filename = resolve_asset_from_path(path)
+
 		self.gui.f_code.setText(assetname)
 		import qshot.qt.qthelpers as qth
 		qth.setValue(self.gui.f_type, category)
-		self.gui.f_path_root.setText(path)
+		self.gui.f_path_root.setText(assetdir_path)
 		self.gui.f_path_ref.setText(filename)
 		self.something_dropped = ['dir', 'file'][filename!='']
 
@@ -675,27 +674,44 @@ class CreateAsset(CreateEntity):
 from qshot import Path
 def resolve_asset_from_path(path):
 	path = Path(path)
-	if path.isfile():
-		dirpath, filename = path.splitpath()
+	import qshot.projectpaths.assetpath as asspath
+	import qshot.projectpaths.resolve_path2 as res
+	asstype = res.asset_type(path)
+	step = res.asset_step(path)
+	assetname = res.asset(path)
+
+	if asstype and step and assetname:
+		dirpath = path.split(step)[0]
+		return assetname, asstype, dirpath, path.name
 	else:
-		dirpath, filename = path, ''
-	dirpath = str(dirpath).replace('\\','/')
-	if 'asset' not in path.lower():
-		if 'MayaRigs' in dirpath:
-			category = 'Char'
+		# brute force - result will probably be wrong
+		if path.isfile():
+			dirpath, filename = path.splitpath()
 		else:
-			category = ''
-		return path.stem, category, dirpath, path.name
-	base = dirpath.split('/asset/')[1]
-	category = base.split('/')[0]
-	assetname = path.split('/')[-1]
+			dirpath, filename = path, ''
+		dirpath = str(dirpath).replace('\\','/')
 
-	if category == 'setdress':
-		category = 'SetDress'
-	else:
-		category = category.capitalize()
+		if 'asset' not in path.lower():
+			if 'MayaRigs' in dirpath:
+				category = 'Char'
+			else:
+				category = ''
+			return path.stem, category, dirpath, path.name
+		base = dirpath.split('/asset/')[1]
+		category = base.split('/')[0]
+		assetname = path.split('/')[-1]
 
-	return assetname, category, path, filename
+		if category == 'setdress':
+			category = 'SetDress'
+		else:
+			category = category.capitalize()
+
+		if path.ext.lower()[1:] in FILETYPES_3D:
+			for x in ('_model', '_rig'):
+				if path.stem.endswith(x):
+					assetname = path.stem[:-len(x)]
+
+		return assetname, category, Path(path), filename
 
 
 
@@ -707,7 +723,7 @@ class CreateSequence(CreateEntity):
 		super(CreateSequence, self).setupUi(parent)
 		self.gui.label_title.setText('Sequence')
 
-	def _create_entities(self, **kwargs):
+	def save(self, **kwargs):
 		code = kwargs.pop('code')
 		codes = [x.strip() for x in code.split(',')]
 
@@ -724,7 +740,6 @@ class CreateSequence(CreateEntity):
 				if reply==QtGui.QMessageBox.No:
 					return
 
-		import qshot.sql.model as m
 		existing = m.Sequence.find(m.Sequence.code.in_(codes),
 		                           m.Sequence.project==self.project)
 		if len(existing)==1:
@@ -841,13 +856,12 @@ class CreateShots(CreateEntity):
 		self.gui.saveButton.setDisabled(True)
 		self.before_save.emit()
 
-		from qshot.sql.model import Shot
 		new_shots = []
 		for s in shotnames:
-			s = Shot(s, project=self.project, sequence=self.sequence)
+			s = m.Shot(s, project=self.project, sequence=self.sequence)
 			s.add_to_session()
 			new_shots.append(s)
-		Shot.commit()
+		m.Shot.commit()
 
 		if new_shots:
 			self.after_save.emit(new_shots)
