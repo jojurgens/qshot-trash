@@ -13,8 +13,6 @@ import qshot.config_tasks as config_tasks
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw
 import qshot.sql.model as m
-import qshot.ui.sidebar_task_date_ui as sidebar_task_date_ui
-import qshot.ui.sidebar_version_date_ui as sidebar_version_date_ui
 from qshot.qt.widgets.separator import Separator
 from qshot.qgrid2.delegates import delegates_base
 from qshot.entities.task.page import HIDE_STEPS, NOT_WORK_STATUSES
@@ -497,6 +495,7 @@ class DateBox(QtGui.QWidget):
 	signal_box_is_dirty = QtCore.pyqtSignal(bool)
 	signal_boxfilters2_changed = QtCore.pyqtSignal()
 	signal_reloadBox = QtCore.Signal(str) # not in use
+	import qshot.ui.sidebar_task_date_ui as _ui_file
 
 	_log = _loggers.register_logger('qshot.SIDEBAR.taskbox.DateBox')
 
@@ -508,7 +507,7 @@ class DateBox(QtGui.QWidget):
 
 	def build(self):
 		self._log.debug('')
-		self.gui = sidebar_task_date_ui.Ui_Form()
+		self.gui = self._ui_file.Ui_Form()
 		self.gui.setupUi(self)
 
 		layout = QtGui.QHBoxLayout(self)
@@ -594,12 +593,13 @@ class DateBox(QtGui.QWidget):
 
 
 
-class DateBox2(DateBox):
+class VersionDateBox(DateBox):
 	signal_box_changed_2015 = QtCore.pyqtSignal()
+	import qshot.ui.sidebar_version_date_ui as _ui_file
 
 	def build(self):
 		self._log.debug('')
-		self.gui = sidebar_version_date_ui.Ui_Form()
+		self.gui = self._ui_file.Ui_Form()
 		self.gui.setupUi(self)
 
 		self.gui.w_from_date.setDate(QtCore.QDate.currentDate())
@@ -633,9 +633,7 @@ class DateBox2(DateBox):
 		    'before_after': qth.getValue(gui.w_before_after),
 		    'started_or_finished': qth.getValue(gui.w_started_or_finished)
 		}
-		qsettings = QtCore.QSettings(*qshot.__id__)
-		qsettings.setValue('widgets///'+self.objectName(), data)
-		return qsettings, data
+		return data
 
 	def applySettings(self, settings=None):
 		if not settings:

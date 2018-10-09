@@ -90,7 +90,8 @@ class ToolBar(tb3.ToolBar):
 			self.mainLayout.addWidget(QtGui.QLabel('   '))
 
 	def _add_type_combo(self):
-		self.mainLayout.addWidget(QtGui.QLabel('  Type:  '))
+		self._l_type = QtGui.QLabel('  Type:  ')
+		self.mainLayout.addWidget(self._l_type)
 		self.filter_type = assetfile_types.TypeCombo(self,
 		                                select_items=self.saved_settings.get('type'))
 		self.filter_type.setMinimumWidth(100)
@@ -100,7 +101,8 @@ class ToolBar(tb3.ToolBar):
 		self.mainLayout.addWidget(self.filter_type)
 
 	def _add_status_combo(self):
-		self.mainLayout.addWidget(QtGui.QLabel('  Status:  '))
+		self._l_status = QtGui.QLabel('  Status:  ')
+		self.mainLayout.addWidget(self._l_status)
 		statuses = config_tasks.GALLERY_STATUSES.statuses()
 		objName = self.objectName()+'/GalleryStatusCombo'
 		self.status_combo = GalleryStatusCombo(self, statuses, objectName2018=objName)
@@ -123,7 +125,8 @@ class ToolBar(tb3.ToolBar):
 		#self.status_combo2.finishedEditing.connect(self._emit_filters_changed)
 
 	def _add_step_combo(self):
-		self.mainLayout.addWidget(QtGui.QLabel('  Step:  '))
+		self._l_step = QtGui.QLabel('  Step:  ')
+		self.mainLayout.addWidget(self._l_step)
 
 		statuses = config_tasks.GALLERY_STATUSES.statuses()
 		self.step_combo = GalleryStepCombo(self, statuses)

@@ -69,7 +69,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('frame',          '',          'str',      False, _audit_column),
 			('link_code',      '',          'str',      False, _audit_column),
 			('link_type',      '',          'str',      False, _audit_column),
-			('file_size',      '',          'str',      False, _audit_column),
+			('file_size',      '',          'int',      False, _audit_column),
 			('show_in_project_gallery','',  'bool',     True , _audit_column),
 		    ('_thumbnail',     'Thumbnail Text','str',  True , _audit_column_wordwrap),
 		]

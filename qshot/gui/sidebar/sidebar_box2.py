@@ -660,6 +660,7 @@ class TaskFilterBox(Box2):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.TaskFilterBox')
 
 	def __init__(self, *args, **kwargs):
+		self.entity_type = kwargs.get('entity_type') or kwargs['config_page']['page_type']
 		super(TaskFilterBox, self).__init__(*args, **kwargs)
 		self.setToolTip('%s (Box2) - %s' % (self, __file__))
 
@@ -669,7 +670,7 @@ class TaskFilterBox(Box2):
 		self._log.debug('')
 		self.content = \
 		    taskfilters.TaskFilters(self,
-		                            entity_type = self.config_page['page_type'],
+		                            entity_type = self.entity_type,
 		                            steps = None,
 		                            project = self.config_page['project'],
 		                            objectName = self.objectName()+'/taskfilters',

@@ -320,7 +320,7 @@ QMenu::indicator {
 		Button = qtw.PushButton
 
 		helpButton = button(qicons.icons.kukmerke.QIcon, 'Show Help',
-				            lambda x: self._parent.setPage(None, 'Help'))
+				            lambda x: self._parent.setPage('Help', None))
 
 		if _OPTIONS['button_save']:
 			saveButton = button(qicons.actions.save_grey.QIcon, 'Save Preferences',

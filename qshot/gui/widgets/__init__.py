@@ -39,7 +39,7 @@ class EntityMenu(_QtGui.QMenu): # used in 2.6
 			action.ENTITY = None
 
 		for entity in data:
-			icon = (None, qicons.Icon(entity['icon']).getQIcon())['icon' in entity]
+			icon = (None, _qicons.Icon(entity['icon']).getQIcon())['icon' in entity]
 			action = _qth.makeAction(self, entity[display_key],
 			                         lambda x, e=entity: self._on_changed(e),
 			                         icon,
@@ -96,7 +96,7 @@ class EntityCombo(_QtGui.QComboBox): # used in 2.6
 
 		for entry in data:
 			if 'icon' in entry:
-				icon = qicons.Icon(entry['icon']).getQIcon()
+				icon = _qicons.Icon(entry['icon']).getQIcon()
 				self.addItem(icon, entry[display_key])
 			else:
 				self.addItem(entry[display_key])
@@ -206,8 +206,8 @@ class StepCombo(_QtGui.QComboBox): # used in 2.6
 		self.steps = steps
 
 		if len(steps)>1:
-			self.addItem(qicons2._qshot.sg_task.getQIcon(), 'Date')
-			self.addItem(qicons2.shotgun.Task.getQIcon(), 'Step')
+			self.addItem(_qicons2._qshot.sg_task.getQIcon(), 'Date')
+			self.addItem(_qicons2.shotgun.Task.getQIcon(), 'Step')
 			self.addItem('')
 
 		for i, step in enumerate(steps):

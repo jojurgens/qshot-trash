@@ -45,7 +45,7 @@ class SideBarGui(sidebar.SideBarGui):
 		# ---------------------------------------------------------------------
 		# DATES
 		bx18[c.sb_date2] = {
-		    'boxClass': task_sidebar_box.DateBox2,
+		    'boxClass': task_sidebar_box.VersionDateBox,
 		    'boxTitle': 'Date',
 		    'what': c.sb_date2,
 		    'APPX': self.DADDY.app18

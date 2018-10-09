@@ -853,8 +853,8 @@ class PageLoader(object):
 			# TODO: When adding standalone pages, project should be set to False
 			project = self.w.project
 
-		if isinstance(project, basestring):
-			project = CONFIG.default_projects[project]
+		if isinstance(project, basestring) and project!='Help':
+			project = CONFIG.default_projects['NO_PROJECT']
 		if setProject:
 			self._setProject(project, setPage=False)
 
