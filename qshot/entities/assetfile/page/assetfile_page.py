@@ -18,6 +18,7 @@ _LOGNAME = get_logname(__file__)
 
 class GalleryLoadManager(qshot.gui.pages.entity_page.LoadManager):
 	def gigaLoad(self,
+	             filters = None,
 	             parentEntities=None,
 	             clear=True,
 	             force=False,
@@ -25,10 +26,12 @@ class GalleryLoadManager(qshot.gui.pages.entity_page.LoadManager):
 	             maintain_selection=True,
 	             caller='Assetfile-page',
 	             injectRows2018 = False,
-	             step=''):
+	             step='',
+	             ugly_old_toolbar=True):
 		if injectRows2018:
 			raise qshot.exc.ArgumentError('injectRows2018 not supported by this method. Call grid loader method directly')
 
+		# Shit-ugly hacking:
 		# Current parentEntities are whichever parentEntities were selected in the parent grid.
 		# If this is on the task page, it'll be the linked entity; not the task itself.
 		if parentEntities:
@@ -51,12 +54,20 @@ class GalleryLoadManager(qshot.gui.pages.entity_page.LoadManager):
 				self.currentEntities = parentEntities
 
 		thisIsStupidShit = self.PAGEDADDY.current_entities
+
 		# pass step, parentEntities, etc to query builder. This is just absolute grotesque incompetence
-		conditions = get_gallery_conditions(step = self.PAGEDADDY.step,
-		                                    currentEntities = thisIsStupidShit,
-		                                    filters = self.PAGEDADDY.get_filters('Assetfile_build_query'),
-		                                    project_id = self.pageConfig.project['id'],
-		                                    show_latest_version = self.PAGEDADDY.toolBar.show_latest_version.isChecked())
+		if ugly_old_toolbar:
+			filters = self.PAGEDADDY.get_filters('Assetfile_build_query')
+			conditions = get_gallery_conditions(step = self.PAGEDADDY.step,
+				                                currentEntities = thisIsStupidShit,
+				                                filters = filters,
+				                                project_id = self.pageConfig.project['id'],
+				                                show_latest_version = self.PAGEDADDY.toolBar.show_latest_version.isChecked(),
+				                                ugly_old_toolbar = ugly_old_toolbar)
+		else:
+			conditions = filters
+			conditions['conditions']['conditions'].append(
+			    ['project_id', 'is', self.pageConfig.project['id']])
 
 		self.page.pageGrid.LOADER.load17(conditions,
 		                                 clear = clear,
@@ -66,7 +77,7 @@ class GalleryLoadManager(qshot.gui.pages.entity_page.LoadManager):
 		self.page.widget.setCursor(Qt.ArrowCursor)
 		return parentEntities # emit on loaded
 
-def get_gallery_conditions(step, currentEntities, filters, project_id, show_latest_version):
+def get_gallery_conditions(step, currentEntities, filters, project_id, show_latest_version, ugly_old_toolbar):
 	if currentEntities: # self.config_page['is_subtab']
 		entity = currentEntities[0]
 		entity_type = entity['entity_type']
@@ -97,7 +108,7 @@ def get_gallery_conditions(step, currentEntities, filters, project_id, show_late
 				conditions.append(['show_in_project_gallery', 'is', [True]])
 			else:
 				conditions.append(['link_type', 'is', [entity_type]])
-	else:
+	elif ugly_old_toolbar:
 		conditions =  [# projectname
 		    ['project_id', 'is', project_id]]
 		# This is *probably* the project wide Gallery page
@@ -106,26 +117,26 @@ def get_gallery_conditions(step, currentEntities, filters, project_id, show_late
 		elif 'link_type' in filters and filters['link_type']!='All':
 			conditions.append(['link_type', 'is', filters['link_type']])
 
-	if filters.get('type'):
-		if filters['type']==[u'(none)']:
-			conditions.append(['type', 'is', None])
-		else:
-			conditions.append(['type', 'is', filters['type']])
+		if filters.get('type'):
+			if filters['type']==[u'(none)']:
+				conditions.append(['type', 'is', None])
+			else:
+				conditions.append(['type', 'is', filters['type']])
 
-	if filters.get('date_added'):
-		conditions.append(['created_at', '>=', filters['date_added']])
+		if filters.get('date_added'):
+			conditions.append(['created_at', '>=', filters['date_added']])
 
-	if filters.get('shot_id') and filters['link_type']=='Shot':
-		conditions.append(['shot_id', 'is', filters['shot_id']])
+		if filters.get('shot_id') and filters['link_type']=='Shot':
+			conditions.append(['shot_id', 'is', filters['shot_id']])
 
-	if filters.get('status'):
-		conditions.append(['status', 'is', filters['status']]) # todo (none)
+		if filters.get('status'):
+			conditions.append(['status', 'is', filters['status']]) # todo (none)
 
-	if filters.get('path'):
-		conditions.append(['path_origin', 'contains', filters['path']])
+		if filters.get('path'):
+			conditions.append(['path_origin', 'contains', filters['path']])
 
-	if filters.get('comment'):
-		conditions.append(['comment', 'contains', filters['comment']])
+		if filters.get('comment'):
+			conditions.append(['comment', 'contains', filters['comment']])
 
 	conditions = {
 		'conditions': {
@@ -146,6 +157,10 @@ class Page(entity_page.EntityPage):
 	        'GridContextMenuX': assetfile_menu.ViewContextMenu,
 	        'GridContextMenuX_module': assetfile_menu
 	    },
+	    'pageConfig2017': {
+	        'has_right_sidebar': True,
+	        'has_sidebar': True,
+	    },
 	    'gridConfig2017': {
 	        'initialView': 'boxView',
 	        'acceptDropXXX': True,
@@ -162,6 +177,7 @@ class Page(entity_page.EntityPage):
 		self.current_entities = []
 		super(Page, self).__init__(*args, **kwargs)
 		self.step = ''
+		isinstance(self.loadManager, GalleryLoadManager)
 
 	def buildPage(self, subtabNameHack=False):
 		super(Page, self).buildPage(subtabNameHack=subtabNameHack)
@@ -174,6 +190,15 @@ class Page(entity_page.EntityPage):
 		self._loadlog.debug('EntityPage._initialLoad')
 		self.load2(caller='initialLoad >')
 
+	def _on_sidebar_filters_changed(self, caller=''):
+		if not self.sidebar.isEnabled():
+			return
+		conditions = self.getPageFilters()
+		entities = self.loadManager.gigaLoad(filters=conditions,
+		                                     clear=True, caller=caller,
+		                                     parentEntities=self.current_entities,
+		                                     ugly_old_toolbar=False)
+
 	@qshot.catch_errors
 	def load2(self,
 	         entities=None,
@@ -184,6 +209,11 @@ class Page(entity_page.EntityPage):
 	         caller='Assetfile-page',
 	         step=''):
 		self._log.info("%s.load() - caller: %s" % (self.__class__.__name__, caller))
+		linkType = self._toggleLinkTypeHack()
+
+		if linkType=='Asset':
+			self.sidebar.setEnabled(True)
+			self._on_sidebar_filters_changed('load2')
 
 		entities = self.loadManager.gigaLoad(clear=True, force=force,
 		                                     inject=inject, caller=caller,
@@ -353,6 +383,19 @@ class Page(entity_page.EntityPage):
 			# guess this is the main Gallery page, so attempt to reload contents
 			# of 'Related Tasks' tab
 			self.sub_tabs.tabs['Task'].reloadShitHack()
+
+	def _toggleLinkTypeHack(self):
+		"""We still use ugly old toolbar for shots etc, so enable widgets
+		depending on what type is selected"""
+		linkType = self.toolBar.link_type.currentText()
+		self.sidebar.setEnabled(linkType=='Asset')
+
+		for name, widget in self.toolBar.__dict__.items():
+			if name != 'link_type' and isinstance(widget, (QtGui.QComboBox,
+			                                               QtGui.QCheckBox,
+			                                               QtGui.QLabel,
+			                                               QtGui.QLineEdit)):
+				widget.setDisabled(linkType=='Asset')
 
 
 if __name__=='__main__':

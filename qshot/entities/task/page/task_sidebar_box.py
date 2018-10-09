@@ -665,3 +665,23 @@ class VersionDateBox(DateBox):
 		self.setInactive(True)
 		if blockSignals:
 			self.blockSignals(False)
+
+
+class GalleryDateBox(VersionDateBox):
+	import qshot.ui.sidebar_assetfile_date_ui as _ui_file
+
+	def appPrefs_boxGetState(self):
+		gui = self.gui
+		data = {
+		    'enabled':      not qth.getValue(gui.enable_filters),
+		    'what':         ('file_date' if qth.getValue(gui.w_file_date)
+		                     else ('date_added' if qth.getValue(gui.w_date_added) else '')),
+		    'from_date':    qth.getValue(gui.w_from_date),
+		    'until_date':   qth.getValue(gui.w_until_date),
+		    'started':      qth.getValue(gui.w_started),
+		    'finished':     qth.getValue(gui.w_finished),
+		    'until':        qth.getValue(gui.w_until),
+		    'before_after': qth.getValue(gui.w_before_after),
+		    'started_or_finished': qth.getValue(gui.w_started_or_finished)
+		}
+		return data
