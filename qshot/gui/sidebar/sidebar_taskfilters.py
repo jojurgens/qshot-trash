@@ -20,17 +20,17 @@ SHOW_COMBO_COMPARISION = False # deprectaed is/is_not combo
 class UsersPerStepThread(NoCrashThread):
 	gotit = QtCore.pyqtSignal(dict)
 
-	def __init__(self, parent, entity_type, projectname):
+	def __init__(self, parent, entity_type, project_id):
 		super(UsersPerStepThread, self).__init__(parent)
 		self.entity_type = entity_type
-		self.projectname = projectname
+		self.project_id = project_id
 
 	def run(self):
 		import qshot.api as api
-		shit = api.task.get_user_task_count_by_step(self.entity_type,
-		                                            self.projectname,
-		                                            scoped_session=True)
-		self.gotit.emit(shit)
+		users = api.task.get_user_task_count_by_step(self.entity_type,
+		                                             self.project_id,
+		                                             scoped_session=True)
+		self.gotit.emit(users)
 
 class TaskFilters(QtGui.QWidget):
 	taskfilters_changed = QtCore.pyqtSignal()
@@ -68,11 +68,10 @@ class TaskFilters(QtGui.QWidget):
 		if not lazy:
 			self.buildBox()
 
-	def _get_things_from_db(self):
-		self._userQueryThread = UsersPerStepThread(self, self.entity_type, self.project['code'])
-		self._userQueryThread.startOrRun(checkSqlite=True)
+		self._userQueryThread = UsersPerStepThread(self, self.entity_type,
+		                                           self.project['id'])
 		self._userQueryThread.gotit.connect(self._lazyLoad_userCombos)
-		return []
+		self._userQueryThread.startOrRun(checkSqlite=True)
 
 	def _lazyLoad_userCombos(self, data):
 		for step, users in data.items():
