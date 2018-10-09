@@ -84,6 +84,9 @@ $(document).ready(function() {
     $('#showmenu6').click(function() {
             $('.menu6').slideToggle("fast");
     });
+    $('#showmenu7').click(function() {
+            $('.menu7').slideToggle("fast");
+    });
 });
 </script>
 </head>
@@ -123,25 +126,195 @@ FISK FJERT KUK
   	<img src="../icons/gui/transparent.png" width="10" height="10"> | <img src="../icons/gui/transparent.png" width="10" height="10">
     <a href="changelog.html">Change Log</a>
 <br>
+  
 <br>
 <!-- end top links-->
 <h1>Qshot 3.0 beta 40</h1>
+<h3>Custom Columns</h3>
+<p><img src="images/3.0/custom_columns.png" width="614" height="427" alt=""/></p>
+<p>Create any number of project-specific columns that can hold whichever data you want. This is still in beta, so please talk to Jo before adding any.</p>
 <h3>Bunch'a fixes</h3>
-<p>Literally hundreds of bugfixes and improvements behind the scenes. Come up to my office, and we can go through them all!</p>
 <ul>
-  <li>Added filter by SetDress, Vfx or Vehicle assets on Shot page.</li>
-  <li>Bugfixes on thumbnail loading. Slower, but at least the thumbnails show up.</li>
-  <li>Checkboxes in grids react immediatey when clicked</li>
-  <li>The render tab should work properly</li>
-  <li>QShot should be a bit smarter about logging in (sorry, Kjetil)</li>
+  <li>Repaired and improved the Create Asset dialog</li>
+  <li>Trying to fix login issues</li>
+  <li>Fixed Render tab in Shot page</li>
+  <li>Literally hundreds of bugfixes and improvements behind the scenes. Come up to my office, and we can go through them</li>
 </ul>
+
+
+<div id="showmenu7" width=999>
+  <i><img src="../icons/shotgun/status/icon_dlvr.png" width="14" height="14">
+  Show complete list of changes</i></div>
+<div class="menu7" style="display: none;">
+  <pre style="background-color:rgb(51,51,51); font-size:11px" >
+
+Qshot 3.0 beta 40
+==================================================
+
+**Custom Columns**
+  * Add custom columns to Shot columnConfig
+  * Added PropertySchemaCache
+  * Inject properties into EntityList
+  * Filter PropertySchema page by text in columns
+  * Filter PropertySchemas by project
+  * Insert extra projects in ProjectMenu (All hack for PropertySchema page)
+  * PropertySchema page
+  * Started api.properties
+  * Create CustomColumn dialog
+  * Shot page Asset properties (cloth_sim)
+  * Add custom columns from QGrid rightclick
+
+**Gui**
+  * Create Asset dialog - mega clean & bugfix
+  * Replace ClearableLineEdit with FunkyLineEdit; fix signals
+  * Deleted searchField.py - almost same as FunkyLineEdit
+  * Fixed Shot/Render tab (delegate colors)
+  * Trying out callbacks and stuff on App when setting column values
+  * Setting App on TagEditor and its completers (ugly)
+  * Save/Restore prefs bugfixes
+  * Separate action for creating entities
+  * Qt widgets cleaning
+  * Show Qload in Qshot's asset page subtabs
+  * OmniBar:
+	- Highlight search text in completer popup
+	- Asset OmniBar - use 'char', 'prop' etc at start of search text to limit
+	  results to given asset type
+	- Fixed VERY annoying problems with resetting completer's QListView selection.
+	- Fixed signals, focus - selecting contents on click. Remove delayedSignal
+	- Solved issue with lineEdit not updating in time after completion
+	- makeDroppable()  - moved dragdrop Qt methods inside function
+  * Login: Use os name ONLY, not shortname or anything stupid like that
+  * Disable tank.debug.monitor_qobject_lifetime (failing in Nuke)
+
+
+**QLoad/Maya**
+  * QLOAD CRASHING
+    - Don't select first row when loading fileList - causes lots of crashing
+    - Some crashing ppears to be caused by `projectfile.Page.pageLoadFiles`,
+	  and getting wrong datatype on TreeItems...
+  * Stupid SnapShot dialog Ok button keeps failing.
+  * QShot in Maya: Use Qload app for Maya open/ref/import commands when right
+    clicking files in Explorer inside Maya.
+    Disabled QtCore.QMetaObject.connectSlotsByName in ui file
+  * Compare to PROJECTNAME env var when resolving Maya path to project
+  * Refactored seq_from_path(); added resolve_projectname() - raises if Maya
+    scene is not in anim/light folder or projectdir does not match env var PROJECTNAME
+  * is_referenced_in_hostapp() accepts a vanilla filepath as argument
+  * Disabled saving Activity entries when referencing
+  * Running outside Maya (for debugging)
+  * Context/filepath passing stupidity
+  * Context.paths2 - using assetpath2
+  * Merge from Pyside/Maya branch - (90c6419d0a1c80c6728901eee24f0c89f4613b47)
+  * Pass sourceData to loadSnapshotList(), not just file path
+  * Always enable Update Thumbnail command - show sensible error when file not
+	registered in db
+  * Running outside Maya (for debugging)
+  * Thumbnail/Snapshot timing
+
+**Api/Sql**
+  * Clean api.create functions
+  * api.find() - map_entity; api._gui_find()
+  * Renamed find functions (shot. gallery, project)
+  * New EnityCache class, inherited by AssetCache, SequenceCache, ShotCache
+  * Renamed api.create() functions
+  * Checking for NO_EVENTS was added August 2018, and is TOTALLY wrong! Bad Bad Bad!
+  * set_column_value() uses batch_update2()
+  * Deleted api/config2.py
+  * Cleanup return values from `_update_declarative`() + unit test
+  * `_set_record_value`() - function for setting value on SqlAlchemy record
+  * Hackfix validating value when creating event (set listener is called BEFORE validator)
+  * EntityCache - accept only ids as argument; add project even when project_id not passed
+  * Disable Shot.has_dialogue (need this as a custom column on kutoppen)
+  * Asset text_search: Only search code. No string length limit
+  * Filter by *any* and *none* operators are broken - removing from gui
+
+**Qgrid**
+  * Thumbnail fixes
+  	  - instaLoadThumbnails - disable threaded loading in subtabs
+  	  - Restored old slow FilmStrip loading
+  * Cleanup gridConfig
+  * Extracted Qgrid menu's grouping commands to separate function
+  * Passing gridConfig to Columns menu. Throwing signals around all over the place
+  * Merged methods and signals for showing/hiding columns into one
+  * Disable QGrid restoreDefaults
+  * Allow passing data to grid Controller when initing
+  * Bugfix `_selectedOnMousePress` (I hope)
+  * Save to custom columns
+  * QGrid double tall header
+  * injectDataIntoRows - adding extra data (or overrides) to Grid rows
+  * InstaClick checkboxes (tm)
+  * Act immediately when clicking checkboxes, rather than waiting for second click
+  * Removed failed attempt at parenting the editor to the view instead of the editor
+    widget, so that it can be bigger than the cell.
+  * Removed redundant get_nicename() methods
+  * Moved TagDelegate.createEditor() from scratch back to class
+  * Don't show editor on tag column (ShotList.assets) when editable is False
+
+**Unit Testing/Debug**
+  * Added setup_test_environment()
+  * Fixed setting LoggedInUser while running unittests
+  * RollBar cleanup
+    - Deprecating (?) report_errors decorator
+    - report_exception() and report_message() can use ErrorLogger or rollbar directly
+    - Context swallows exceptions
+
+**Shit and Shat**
+  * Renamed methods - page, currentPage, setPage, setProject;
+	methods on PageLoader/PageManager
+  * Rvio - pass env vars via Qube in order to set conversion flags
+  * MovieDrop refactor mess
+  * Added export_entities
+  * Renamed apps.print_list > export_data; Renamed qshot_dump.py > export_tasks.py
+  * Restored asset properties panel on Shot page
+  * Create Asset/Task cleaning
+  * Clunky csv importer (Sabel vfx assets)
+  * Shot asset properties panel
+  * Swallow/report pickle errors on activities
+  * When seq tasks have statuses fin apr omt wtg rdy, set seq status to paused
+  * Avoid recursion errors on sdict.__repr__()
+  * RVIO REFACTOR - pass env vars via Qube in order to set conversion flags
+
+2.7.3/3.0 beta 40
+=============
+ October 2018
+
+**ShotList versions**
+  * Mega upgrade to `add_master_version_to_shot()`
+  * Select versions more intelligently
+  * Exclude a few steps we don't want to show by default when showing by date
+  * (vfx, assetsim, etc)
+  * Massive cleanup & Upgrade
+  * Toggle showing other steps
+  * Paint transparent thumbnail/text on versions with other steps (HACK!!)
+  * Paint gray text on versions with other steps
+  * Search for versions - Added support for AssetSim step
+
+**ImSeq**
+  * MovieDrop cleanup
+  * Deleted qpath/imseq2.py - __init__ takes more arguments, but looks like it
+    is all unfinished, and it's older than the new imseq_fastwalk.py anyway
+
+**Stuff**
+  * Funky new dbconfig system
+  * Removed toggle between imseq and imseq_fast - only use imseq_fast
+  * Moved scan_versions_command() from versions/scan_folders_command4.py to apps/footage/scan_footage.py
+  * Downported RAISE_HELL(), deleted fuckface(), cleanup swallow() and add stacktrace
+  * Config cleaning
+  * Fixed Nuke for Solan3/Nuke 10
+  * Fixed setting focus on correct AssetBox after saving (Sylvia)
+  * Added *Time of Day* to Sabeltann
+  
+</pre></div>
+
+
+<p></p>
+<h1>Qshot 2.7.3</h1>
+
 <h3>Rv Links</h3>
 <p><img src="images/2.7/rvlink.png" width="612" height="137" alt=""/></p>
-<p>Changed the way Qshot selects version to display in the Shot page - both for thumbnails and Rv playback. </p>
+<p>Copy a url in Qshot that can be pasted in mails and chats. When clicked, the shot will open in Rv. </p>
 <p>Special thanks to Alexander for help with this!</p>
 <h3>Rv playback changes</h3>
-
-<h3>Playback changes</h3>
 <p>Changed the way Qshot 2 and 3 selects version to display in the Shot page - both for thumbnails and Rv playback. </p>
 <p><img src="images/2.7/playback_step.jpg" width="620" height="205" alt=""/></p>
 <p>When you set step to <em>Date</em>, single frame test renders and some pipeline steps (Vfx, AssetSim) are ignored. So when only render test frames exist on a sequence, Qshot chooses to show the previous step instead. To force Qshot to show the test renders, set step to Render.</p>

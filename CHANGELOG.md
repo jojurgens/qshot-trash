@@ -14,27 +14,28 @@
   * Shot page Asset properties (cloth_sim)
   * Add custom columns from QGrid rightclick
 
-**Qgrid**
-  * Thumbnail fixes
-  	  - instaLoadThumbnails - disable threaded loading in subtabs
-  	  - Restored old slow FilmStrip loading
-  * Cleanup gridConfig
-  * Extracted Qgrid menu's grouping commands to separate function
-  * Passing gridConfig to Columns menu. Throwing signals around all over the place
-  * Merged methods and signals for showing/hiding columns into one
-  * Disable QGrid restoreDefaults
-  * Allow passing data to grid Controller when initing
-  * Bugfix `_selectedOnMousePress` (I hope)
-  * Save to custom columns
-  * QGrid double tall header
-  * injectDataIntoRows - adding extra data (or overrides) to Grid rows
-  * InstaClick checkboxes (tm)
-  * Act immediately when clicking checkboxes, rather than waiting for second click
-  * Removed failed attempt at parenting the editor to the view instead of the editor
-    widget, so that it can be bigger than the cell.
-  * Removed redundant get_nicename() methods
-  * Moved TagDelegate.createEditor() from scratch back to class
-  * Don't show editor on tag column (ShotList.assets) when editable is False
+**Gui**
+  * Create Asset dialog - mega clean & bugfix
+  * Replace ClearableLineEdit with FunkyLineEdit; fix signals
+  * Deleted searchField.py - almost same as FunkyLineEdit
+  * Fixed Shot/Render tab (delegate colors)
+  * Trying out callbacks and stuff on App when setting column values
+  * Setting App on TagEditor and its completers (ugly)
+  * Save/Restore prefs bugfixes
+  * Separate action for creating entities
+  * Qt widgets cleaning
+  * Show Qload in Qshot's asset page subtabs
+  * OmniBar:
+	- Highlight search text in completer popup
+	- Asset OmniBar - use 'char', 'prop' etc at start of search text to limit
+	  results to given asset type
+	- Fixed VERY annoying problems with resetting completer's QListView selection.
+	- Fixed signals, focus - selecting contents on click. Remove delayedSignal
+	- Solved issue with lineEdit not updating in time after completion
+	- makeDroppable()  - moved dragdrop Qt methods inside function
+  * Login: Use os name ONLY, not shortname or anything stupid like that
+  * Disable tank.debug.monitor_qobject_lifetime (failing in Nuke)
+
 
 **QLoad/Maya**
   * QLOAD CRASHING
@@ -77,6 +78,28 @@
   * Asset text_search: Only search code. No string length limit
   * Filter by *any* and *none* operators are broken - removing from gui
 
+**Qgrid**
+  * Thumbnail fixes
+  	  - instaLoadThumbnails - disable threaded loading in subtabs
+  	  - Restored old slow FilmStrip loading
+  * Cleanup gridConfig
+  * Extracted Qgrid menu's grouping commands to separate function
+  * Passing gridConfig to Columns menu. Throwing signals around all over the place
+  * Merged methods and signals for showing/hiding columns into one
+  * Disable QGrid restoreDefaults
+  * Allow passing data to grid Controller when initing
+  * Bugfix `_selectedOnMousePress` (I hope)
+  * Save to custom columns
+  * QGrid double tall header
+  * injectDataIntoRows - adding extra data (or overrides) to Grid rows
+  * InstaClick checkboxes (tm)
+  * Act immediately when clicking checkboxes, rather than waiting for second click
+  * Removed failed attempt at parenting the editor to the view instead of the editor
+    widget, so that it can be bigger than the cell.
+  * Removed redundant get_nicename() methods
+  * Moved TagDelegate.createEditor() from scratch back to class
+  * Don't show editor on tag column (ShotList.assets) when editable is False
+
 **Unit Testing/Debug**
   * Added setup_test_environment()
   * Fixed setting LoggedInUser while running unittests
@@ -84,29 +107,6 @@
     - Deprecating (?) report_errors decorator
     - report_exception() and report_message() can use ErrorLogger or rollbar directly
     - Context swallows exceptions
-
-**Gui**
-  * Create Asset dialog - mega clean & bugfix
-  * Replace ClearableLineEdit with FunkyLineEdit; fix signals
-  * Deleted searchField.py - almost same as FunkyLineEdit
-  * Fixed Shot/Render tab (delegate colors)
-  * Trying out callbacks and stuff on App when setting column values
-  * Setting App on TagEditor and its completers (ugly)
-  * Save/Restore prefs bugfixes
-  * Separate action for creating entities
-  * Qt widgets cleaning
-  * Show Qload in Qshot's asset page subtabs
-  * OmniBar:
-	- Highlight search text in completer popup
-	- Asset OmniBar - use 'char', 'prop' etc at start of search text to limit
-	  results to given asset type
-	- Fixed VERY annoying problems with resetting completer's QListView selection.
-	- Fixed signals, focus - selecting contents on click. Remove delayedSignal
-	- Solved issue with lineEdit not updating in time after completion
-	- makeDroppable()  - moved dragdrop Qt methods inside function
-  * Login: Use os name ONLY, not shortname or anything stupid like that
-  * Disable tank.debug.monitor_qobject_lifetime (failing in Nuke)
-
 
 **Shit and Shat**
   * Renamed methods - page, currentPage, setPage, setProject;
