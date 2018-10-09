@@ -5,7 +5,8 @@ has a subscription to. We can use this to log errors and messages from any progr
 Support for other loggers may be added in the future
 """
 import sys
-from qshot.lib.debug import ErrorLogger
+import qshot.core
+from qshot.lib.error_reporting import ErrorLogger
 
 
 
@@ -14,16 +15,13 @@ from qshot.lib.debug import ErrorLogger
 ##	logger.report_message('Hey there, Boogie Bear', level='info')
 
 class QshotAppExample(qshot.core.Application):
-	__id__  = ['qshot','QshotAppExample']
-	__name__ = 'QshotAppExample'
+	id_2018  = ['qshot','QshotAppExample']
 
 	def do_things(self):
 		try:
 			this_function_doesnt_exist_so_it_will_raise_an_exception()
 		except Exception as err:
 			data = self.report_exception()
-		#import pprint
-		#pprint.pprint(booger)
 
 if __name__=='__main__':
 	app = QshotAppExample()
@@ -31,5 +29,5 @@ if __name__=='__main__':
 	msg = app.report_message('Hello, how are you',
 	                         extra_data = {'extra_data':123},
 	                         payload_data = {'payload_data':123})
-	print msg['uuid']
+	print msg
 

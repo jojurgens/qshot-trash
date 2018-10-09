@@ -1,0 +1,1 @@
+C:\Python27\envs\qshot_rest\python.exe app.py
