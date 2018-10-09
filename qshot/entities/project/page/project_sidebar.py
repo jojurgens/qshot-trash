@@ -114,17 +114,11 @@ del(ICONS, FOLDER)
 class ProjectFilterBox(sidebar_box2.ListFilterBox):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('ProjectFilterBox')
 
-
-class SideBar(sidebar.SideBar):
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Project)')
-	_log = loggers2.getLogger('SIDEBAR.SideBar')
-	def __init__(self, *args , **kwargs):
-		super(SideBar, self).__init__(*args , **kwargs)
-
-	def _addItems(self):
-		self._log.debug('')
-		ADD = self.gui.accordion_widget.addItem
-		PREFS = self.sideBarSavedPrefs
+class _SideBarGui_hack(sidebar.SideBarGui):
+	def _addItems2018(self):
+		DADDY = self.DADDY
+		ADD = self.accordion_widget.addItem
+		PREFS = DADDY.sideBarSavedPrefs
 		boxes = [('status',       'Status',    130, 200, STATUS),
 		         ('project_type', 'Type',      210, 120, TYPE),
 		         ('technique',    'Technique', 120, 150, TECHNIQUE),
@@ -132,19 +126,27 @@ class SideBar(sidebar.SideBar):
 		         ('location',     'Location',  140, 150, LOCATION)]
 
 		for code, label, height, maxHeight, values, in boxes:
-			box = ProjectFilterBox(self, what=code,
-			                       objectName=self._WIDGETNAMEX+'/box/'+code,
+			box = ProjectFilterBox(DADDY, what=code,
+			                       objectName=DADDY._WIDGETNAMEX+'/box/'+code,
 			                       values=values, height=height,
 			                       setHeightFromItemCount = True,
 			                       maximumHeight = maxHeight,
 			                       appPrefsPassToBox=PREFS.get('boxes', {}).get(code, {}))
 			accordion = ADD(code, label, box,
 			                collapsed=code in PREFS.get('box_collapsed', []))
-			self.boxes[code] = box
-			self.accordions[code] = accordion
+			DADDY.boxes[code] = box
+			DADDY.accordions[code] = accordion
 
 			accordion.clear_selection.connect(box.listWidget.clearSelection)
-			box.signal_box_changed_2015.connect(self._emit_filters_changed)
+			box.signal_box_changed_2015.connect(DADDY._emit_filters_changed)
+
+class SideBar(sidebar.SideBar):
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Project)')
+	_log = loggers2.getLogger('SIDEBAR.SideBar')
+	_guiClass = _SideBarGui_hack
+
+	def __init__(self, *args , **kwargs):
+		super(SideBar, self).__init__(*args , **kwargs)
 
 	def getSidebarFilters(self, caller='?'):
 		self._log.nag('')
@@ -157,6 +159,7 @@ class SideBar(sidebar.SideBar):
 			if selected:
 				filters[name] = selected
 		return filters
+
 
 statuses = ('Pitch', 'Active', 'On Hold', 'Done', 'Cleanup',
             'Ready to Archive', 'Archive', 'Test')

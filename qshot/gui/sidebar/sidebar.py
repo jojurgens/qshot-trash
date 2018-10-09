@@ -64,19 +64,21 @@ class SideBarGui(object):
 		acc.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
 		self.mainLayout.insertWidget(0, acc)
 
-		if self.config_page['page_type'] in ('Task','TaskSidebarDemo', 'Shot', 'Asset',
-		                                     'Movie', 'Version', 'Render', 'Candidate'):
-			self._addItems2018()
-		elif hasattr(self, '_addItems2017'):
-			# Eh... So Note Sidebar has this, and all others have _addItems, but
-			# maybe SOME have it on SideBar class. This is some refactor that
-			# was never finished, I guess
-			self._addItems2017()
-		elif hasattr(self, '_addItems'):
-			self._addItems() # oh dear
-		else:
-			self._log.warn('Call outdated _addItems method on %s' % self.DADDY)
-			self.DADDY._addItems() # Project Asset
+		self._addItems2018()
+##		if self.config_page['page_type'] in ('Task','TaskSidebarDemo', 'Shot', 'Asset',
+##		                                     'Movie', 'Version', 'Render', 'Candidate',
+##		                                     'Assetfile'):
+##			self._addItems2018()
+##		elif hasattr(self, '_addItems2017'):
+##			# Eh... So Note and Take Sidebar has this, and all others have _addItems, but
+##			# maybe SOME have it on SideBar class. This is some refactor that
+##			# was never finished, I guess
+##			self._addItems2017()
+##		elif hasattr(self, '_addItems'):
+##			self._addItems() # oh dear
+##		else:
+##			self._log.warn('Call outdated _addItems method on %s' % self.DADDY)
+##			self.DADDY._addItems() # Project Asset
 
 		self.customSearch = CustomSearchWidget(DADDY)
 		self.mainLayout.insertWidget(0, self.customSearch)

@@ -122,9 +122,6 @@ class SideBarUi(sidebar.SideBarGui, ui.Ui_Form):
 			##	lineEdit.textEditedDelayed.connect(
 			##	    lambda x: self.DADDY.sidebar_filters_changed.emit())
 
-	def _addItems2017(self):
-		qshot.RAISE_HELL('bah')
-
 
 class SideBar(sidebar.SideBar):
 	_guiClass = SideBarUi
