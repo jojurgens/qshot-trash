@@ -311,22 +311,12 @@ class Preferences(object):
 		self.playPrefs['play_with'] = 'rv'
 		self.playPrefs['audio_offset'] = 0
 
-##def __App_save_preferences(self):
-##	tm = time.time()
-##	self.preferences2018.save()
-##	if hasattr(self, '_child_apps'):
-##		for app in self._child_apps:
-##			if app.preferences2018:
-##				app.preferences2018.save()
-####	print 'SAVED USER PREFS {0:.2f}'.format(time.time()-tm)
-
 class QtSettings(object):
 	def __init__(self, id_2018):
 		_LOG.debug('')
 		from qshot.qt.QtCore import QSettings
 		self._id_2018 = id_2018
 		self._qsettings = QSettings(*id_2018)
-		#self._qsettings.clear()
 		self._saved_settings = None
 
 	def settings(self, refresh=False, echo=False):
@@ -354,22 +344,16 @@ class QtSettings(object):
 		_LOG.debug('')
 		self._qsettings.setValue(key, value)
 
-	def save(self, data, echo=False):
+	def save(self, data):
 		_LOG.nag('Saving settings')
 		tm = time.time()
 		self._saved_settings.setdefault('children', {})
 		for k, v in data.items():
-			if echo:
-				qshot.RAISE_HELL('too much information')
-				print '   save pref-  %s: ' % k,
-				print v
+			self._is_pickleable(v, k)
 			self._qsettings.setValue(k, v)
 			self._saved_settings[k] = v
-			##if k=='children':
-			##	continue
 ##		self._qsettings.beginGroup('children')
 ##		for k, v in data['children'].items():
-##			try:
 ##				print type(v), v
 ##				self._qsettings.setValue(k, v)
 ##				self._saved_settings['children'][k] = v
@@ -381,7 +365,20 @@ class QtSettings(object):
 	def clear_preferences(self):
 		_LOG.debug('')
 		self._qsettings.clear()
-		#self._saved_settings.clear()
+
+	def _is_pickleable(self, key, data):
+		"""Make sure pickling everything will work"""
+		if isinstance(v, dict):
+			#
+			import cPickle
+			for k, v in data.items():
+				try:
+					cPickle.dumps(v)
+				except Exception as err:
+					print('Pickling preferences failed on %s/%s - %s'
+					      % (key, k, repr(err)))
+					print(v)
+					data.pop(k)
 
 
 class DbSettings(object):
