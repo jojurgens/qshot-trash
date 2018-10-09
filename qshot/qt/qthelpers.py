@@ -181,7 +181,8 @@ def getValue(widget, combo2=False):#, setGetHack=False):
 	elif isinstance(widget, QtGui.QDateTimeEdit):
 		return widget.date()
 
-	elif isinstance(widget, QtGui.QCalendarWidget):
+	elif isinstance(widget, (QtGui.QCalendarWidget,
+	                         QtGui.QDateEdit)):
 		return widget.selectedDate().toPyDate()
 
 	elif isinstance(widget, QtGui.QComboBox):
