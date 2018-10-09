@@ -204,7 +204,7 @@ def getValue(widget, combo2=False):#, setGetHack=False):
 		return unicode(widget.text())
 
 	elif isinstance(widget, (QtGui.QDateEdit, QtGui.QDateTimeEdit)):
-		return widget.date() # datetime
+		return widget.date().toPyDate()
 
 	elif isinstance(widget, QtGui.QCalendarWidget):
 		return widget.selectedDate().toPyDate()

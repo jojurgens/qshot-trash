@@ -42,8 +42,6 @@ class TaskSidebarDelegate(delegates_base.BaseDelegate):
 
 
 class TaskFilterBox(QtGui.QFrame):
-	#signal_filterBoxNEW_changed = QtCore.pyqtSignal(str)
-	#signal_filterBoxNEW__isDirty = QtCore.pyqtSignal(bool)
 	signal_boxfilters2_changed = QtCore.Signal(str)
 	signal_box_is_dirty = QtCore.Signal(bool)
 	signal_reloadBox = QtCore.Signal(str)
@@ -71,7 +69,6 @@ class TaskFilterBox(QtGui.QFrame):
 	               'datatype': 'int',
 	               'hidden': True
 	            }]
-
 
 	def __init__(self, parent, what, lazy=False, height=None,
 		         values=None, show_count=False, APPX=None,

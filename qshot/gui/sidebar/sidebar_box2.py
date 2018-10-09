@@ -7,7 +7,6 @@ import qshot
 from qshot import constants as c
 import qshot.loggers as loggers
 import qshot.config as CONFIG
-import qshot.icons2 as qicons2
 import qshot.qgrid2.methods as qgrid_methods
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.lineEdit as qtline
@@ -26,9 +25,9 @@ class Box2(q.QFrame):
 
 	def __init__(self, parent, name, config_page, objectName2018='',
 	             appPrefsPassToBox=None, height=None, **swallow):
+		parent = qth.assertParent(parent)
 		super(Box2, self).__init__(parent)
 		self._log = loggers.register_logger('qshot.SIDEBAR.Box2.%s' % self.__class__.__name__)
-		assert isinstance(name, basestring)
 		if config_page:
 			assert ('PageConfig' in str(type(config_page))
 			        or 'sdict' in str(type(config_page)))
@@ -177,7 +176,7 @@ class _WidgetRow(q.QFrame):
 
 
 class ComboFilterBox(Box2):
-	"""box with riows of label, combo and clear/negate buttons"""
+	"""Box with rows of label, combo and clear/negate buttons"""
 	_boxType = 'ComboRows'
 	# usage:
 	# shot._Box_SmShoot, shot.Box_ShotData, take.Box_Shoot, take.Box_Camera
@@ -373,7 +372,9 @@ class ComboFilterBox(Box2):
 
 
 class ListFilterBox(Box2):
-	"""A QFrame with custom content. The box class itself has only a few some standard methods for """
+	"""
+	A QFrame with a listwidget. The box class itself has only a few some
+	standard methods. Subclasof Box2"""
 	# used by Version step, Project page boxes
 	#sig_filterbox_clear_selection = QtCore.pyqtSignal()
 	signal_boxfilters_changed = QtCore.pyqtSignal()
@@ -409,9 +410,9 @@ class ListFilterBox(Box2):
 		self.show_count = show_count
 
 		super(ListFilterBox, self).__init__(parent=parent, name='',
-		                                config_page=None,
-		                                objectName2018=objectName,
-		                                appPrefsPassToBox=appPrefsPassToBox)
+		                                    config_page=None,
+		                                    objectName2018=objectName,
+		                                    appPrefsPassToBox=appPrefsPassToBox)
 		self._log = loggers.register_logger('qshot.SIDEBAR.ListFilterBox.%s' % self.__class__.__name__)
 		self._log.debug('ListFilterBox/%s.__init__' % self.__class__.__name__)
 
@@ -707,6 +708,9 @@ class TaskFilterBox(Box2):
 
 class TagFilterBox(ListFilterBox):
 	# Deleted failed attempt at using XMultiTagDelegate in TagFilterBox, 2018-04-05
+	def __init__(self, *args, **kwargs):
+		super(TagFilterBox, self).__init__(*args, **kwargs)
+
 	def buildBox(self):
 		self._log.debug('')
 		super(TagFilterBox, self).buildBox()
@@ -720,7 +724,6 @@ class TagFilterBox(ListFilterBox):
 		self.listWidget.setSpacing(4)
 
 		from qshot.qt.qtwidgets import FlatHoverButt2
-		import qshot.icons2 as qicons
 		iconLay = QtGui.QHBoxLayout()
 		iconLay.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))
 ##		b1 = FlatHoverButt2(self, maximumWidth=16, maximumHeight=16,
@@ -753,3 +756,55 @@ class TagFilterBox(ListFilterBox):
 	            'conditions': ['tagstr','is',tags]
 	        }
 		return {}
+
+
+def _demos(what):
+	pass
+
+if __name__=='__main__':
+	qapp = QtGui.QApplication([])
+
+	import qshot.icons2 as qicons
+	import qshot.core
+	from qshot.lib.debug import ANIMALS
+	import qshot.qt.qtwidgets2 as qtw
+	app = qshot.core.Application(id_2018=[qshot.__id2__, 'demo'])
+	mainWidget = QtGui.QWidget()
+	mainWidget.app = app
+
+	with qtw.VBoxLayout(mainWidget) as mainLayout:
+		stepArgs = {
+			'appPrefsPassToBox': {},
+			'height': None,
+			'maximumHeight': None,
+			'objectName': u'asd5as4d8a78d748q7d',
+			'setHeightFromItemCount': True,
+			'show_count': None,
+			'values': [('Animatic', qicons.Icon(qshot.ROOT_PACKAGE+'/icons/qshot/step/cut.png')),
+			           ('Layout', qicons.Icon(qshot.ROOT_PACKAGE+'/icons/icons/tasks/layout_12.png')),
+			           ('Block', qicons.Icon(qshot.ROOT_PACKAGE+'/icons/icons/tasks/block_12.png')),
+			           ('Anim', qicons.Icon(qshot.ROOT_PACKAGE+'/icons/icons/tasks/anim_12.png')),
+			           ('Water', qicons.Icon(qshot.ROOT_PACKAGE+'/icons/qshot/step/water.png')),
+			           ('Cache_anim', qicons.Icon(qshot.ROOT_PACKAGE+'/icons/fileicons/ext/document_12.png')),
+			           ('Vfx', qicons.Icon(qshot.ROOT_PACKAGE+'/icons/icons/tasks/fx_12.png')),
+			           ('Light', qicons.Icon(qshot.ROOT_PACKAGE+'/icons/icons/tasks/light_12.png')),
+			           ('Render', qicons.Icon(qshot.ROOT_PACKAGE+'/icons/icons/tasks/render_12.png')),
+			           ('Comp', qicons.Icon(qshot.ROOT_PACKAGE+'/icons/icons/tasks/comp_12.png'))],
+			'what': 'step'}
+
+
+		widget = TagFilterBox(mainWidget, objectName='skdoi0id',
+			                  values = [(x, None) for x in ANIMALS[:10]],
+			                  what = 'fuck',
+			                  setHeightFromItemCount= True)
+		mainLayout.addWidget(QtGui.QLabel('TagFilterBox'))
+		mainLayout.addWidget(widget)
+
+		widget = ListFilterBox(mainWidget, **stepArgs)
+		mainLayout.addWidget(QtGui.QLabel('ListFilterBox'))
+		mainLayout.addWidget(widget)
+
+	from qshot.qt.darkscheme import applyScheme
+	applyScheme(mainWidget)
+	mainWidget.show()
+	qapp.exec_()

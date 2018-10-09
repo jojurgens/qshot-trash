@@ -148,7 +148,7 @@ class Preferences(object):
 	def set_preference_value(self, key, value):
 		self._settings.set_preference_value(key, value)
 
-	def save_preferences(self, echo=False):
+	def save_preferences(self):
 		if self._cleared_settings:
 			return
 		current_settings = self._settings.settings()
@@ -207,7 +207,7 @@ class Preferences(object):
 		if hasattr(self._app, 'global_config'):
 			self._app.global_config.save()
 
-		self._settings.save(data, echo=echo)
+		self._settings.save(data)
 
 	def clear_preferences(self):
 		_LOG.debug('Restore defaults')
@@ -350,8 +350,12 @@ class QtSettings(object):
 		self._saved_settings.setdefault('children', {})
 		for k, v in data.items():
 			self._is_pickleable(v, k)
-			self._qsettings.setValue(k, v)
-			self._saved_settings[k] = v
+			try:
+				self._qsettings.setValue(k, v)
+				self._saved_settings[k] = v
+			except Exception as err:
+				print 'Bloody prefs pickle error'
+
 ##		self._qsettings.beginGroup('children')
 ##		for k, v in data['children'].items():
 ##				print type(v), v
@@ -368,8 +372,7 @@ class QtSettings(object):
 
 	def _is_pickleable(self, key, data):
 		"""Make sure pickling everything will work"""
-		if isinstance(v, dict):
-			#
+		if isinstance(data, dict):
 			import cPickle
 			for k, v in data.items():
 				try:

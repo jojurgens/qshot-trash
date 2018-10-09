@@ -594,7 +594,7 @@ class QshotWindow(qtwindow.MainWindow):
 		'''Overrides ``qshot.qt.window.MainWindow.settingsWrite()``.
 		QSettings are handled by ``GuiConfig``'''
 		self._log.debug('')
-		self.appx.preferences2018.save_preferences(echo=echo)
+		self.appx.preferences2018.save_preferences()
 		self.config_global.save()
 
 	@qshot.catch_errors

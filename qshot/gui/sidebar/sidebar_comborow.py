@@ -117,7 +117,7 @@ class ClearableComboWidget(QtGui.QWidget):
 		self.label.setAlignment(Qt.AlignRight|Qt.AlignBottom)
 		layout.addWidget(self.label)
 
-		# task assignee combo
+		# Build the combo
 		self.combo = self._buildComboBox(comboValues, comboWidth, firstEmpty)
 		self.combo.setObjectName('%s-QCombo' % objectName)
 		self.combo.WIDTH = comboWidth + 15
@@ -126,10 +126,8 @@ class ClearableComboWidget(QtGui.QWidget):
 			self.combo.view().setMinimumWidth(200)
 		layout.addWidget(self.combo)
 
-
 		# BUG @934820: Several args implemented but dont work properly yet
 		# (checkableCombo, negate/showOperatorButton) - gui elelemnts should be hidden
-
 		self.clearButton = \
 		    qtw.PushButton(self,
 		                   text = 'x' if showClearButton else '',
@@ -141,7 +139,7 @@ class ClearableComboWidget(QtGui.QWidget):
 		                   fixedSize = (15, 20),
 		                   noFocus=True,)
 
-		# operator button ( is / is_not )
+		# operator button (is / is_not)
 		self.operatorButton = OperatorButton(self,
 		                                     clicked = lambda x: self.setOperator(x) if showOperatorButton else None,
 		                                     flat = True,
@@ -221,7 +219,7 @@ class ClearableComboWidget(QtGui.QWidget):
 		else:
 			if value:
 				if isinstance(value, basestring):
-					warnings.warn('ClearableCOmboWidget value given as string')
+					warnings.warn('ClearableComboWidget value given as string')
 				elif isinstance(value, bool):
 					warnings.warn('ClearableCOmboWidget value given as True/False')
 				else:

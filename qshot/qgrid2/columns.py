@@ -64,7 +64,7 @@ class ColumnConfig(object):
 			if isinstance(entry, (list,tuple)):
 				code, name, datatype, editable, config = entry
 				if code in check_dupes:
-					qshot.RAISE_HELL('Duplicate entries for column %s' % code)
+					print('Duplicate entries for column %s' % code)
 					continue
 				check_dupes.append(code)
 

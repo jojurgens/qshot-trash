@@ -53,7 +53,7 @@ QComboBox:editable{
 }
 
 QComboBox:disabled{
-    background-color: rgb(55,55,55);
+    background-color: rgb(65,65,65);
 }
 
 QComboBox::drop-down:editable
