@@ -10,7 +10,8 @@ QTabWidget::pane {
 }
 
 QTabBar{
-    /*xxx*/ border-bottom: 1px solid rgb(75,75,75); /*yyy*/
+    /*xxx*/ border-bottom: 1px solid transparent; /*yyy*/
+    color: red; /*55*/
     background-color: [BASE]; /*55*/
     qproperty-drawBase: 0;
     left: 5px; /* move to the right by 5px */
@@ -47,17 +48,48 @@ QTabBar::tab:top:!selected{
     border-top-right-radius: 0px;
 }
 
-/* RIGHT TABS */
-QTabBar::tab:right {
-    border-right: 1px transparent yellow;
+/*
+LEFT/RIGHT TABS
+
+QTabBar::tab:right is the WEST tab!
+QTabBar::tab:left is the EAST tab!
+Makes no sense, but there you have it
+*/
+QTabBar::tab:right { /* EAST*/
+    margin-left: 10px;
     border-top-left-radius: 2px;
     border-bottom-left-radius: 2px;
 }
+QTabBar::tab:right:selected{
+    background-color: rgb(53,53,53);
+    border: 1px solid rgb(83,83,83);
+    border-right: 1px solid transparent;
+    border-radius: 2px;
+}
 
 QTabBar::tab:right:!selected{
-    border-right: 1px solid rgb(75,75,75);
-    border-top-left-radius: 0px;
-    border-bottom-left-radius: 0px;
+    border-right: 1px solid transparent;
+    border: 1px solid rgb(33,33,33);
+    border-left: 1px transparent punk;
+    border-right: 1px solid rgb(83,83,83);
+    background-color: rgb(43,43,43);
+}
+
+/* only-one */
+QTabBar::tab:right:last {
+    background-color: rgb(36,33,33);
+}
+
+QTabBar::tab:left {/* WEST */
+    margin-left: 0px;
+    border-right: 1px transparent nada;
+    border-top-left-radius: 2px;
+    border-bottom-left-radius: 2px;
+}
+QTabBar::tab:left:selected {
+    background-color: rgb(53,53,53);
+    border: 1px solid rgb(83,83,83);
+    border-left: 1px transparent nada;
 }
 
 QTabBar QToolButton::right-arrow:enabled {
@@ -112,15 +144,52 @@ QTabBar::tab:bottom:!selected{
     border-bottom-right-radius: 0px;
 }
 
-/* LEFT TABS - not fully implemented */
-QTabBar::tab:left {
-    border-left: 1px transparent yellow;
-    border-top-right-radius: 2px;
-    border-bottom-right-radius: 2px;
+
+
+
+
+/*
+//QTabWidget{}
+//QTabWidget::pane {}
+
+QTabWidget::tab-bar {
+    alignment: center;
 }
 
-QTabBar::tab:left:!selected{
-    border-left: 1px solid rgb(75,75,75);
-    border-top-right-radius: 0px;
-    border-bottom-right-radius: 0px;
+QTabBar::tab {
+    min-width: 30px;
+    height: 20px;
 }
+
+QTabBar::tab:bottom:selected {
+    background: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1, stop: 0 palette(highlight), stop: 0.2 palette(highlight), stop: 0.2 transparent);
+}
+
+QTabBar::tab:top:selected {
+    background: qlineargradient(x1: 0, y1: 1, x2: 0, y2: 0, stop: 0 palette(highlight), stop: 0.2 palette(highlight), stop: 0.2 transparent);
+}
+
+QTabBar::tab:!selected {
+    color: #888;
+}
+QTabBar::tab:bottom:!selected {
+    background: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1, stop: 0 palette(light), stop: 0.2 palette(light), stop: 0.2 transparent);
+}
+
+QTabBar::tab:top:!selected {
+    background: qlineargradient(x1: 0, y1: 1, x2: 0, y2: 0, stop: 0 palette(light), stop: 0.2 palette(light), stop: 0.2 transparent);
+}
+
+QTabBar::tab:!selected:hover {
+    color: #aaa;
+}
+
+QTabBar::tab:bottom:!selected:hover {
+    background: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1, stop: 0 #666, stop: 0.2 #666, stop: 0.2 transparent);
+}
+
+QTabBar::tab:top:!selected:hover {
+    background: qlineargradient(x1: 0, y1: 1, x2: 0, y2: 0, stop: 0 #666, stop: 0.2 #666, stop: 0.2 transparent);
+}
+
+*/

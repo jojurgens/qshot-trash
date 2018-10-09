@@ -465,9 +465,11 @@ class SecondaryTab(QtGui.QWidget):
 			self._built = True
 
 
+import qshot.qt.spyder.icon_manager as ima
 class PageSet(QtGui.QTabWidget):
 	_log = loggers.getLogger('qshot.BUILD.PageSet')
 	secondaryTabAdded = QtCore.Signal(object, str, object, int, object)
+	_addTabText = '  +  '
 
 	def __init__(self, FUCK, page, pageType, project):
 		super(PageSet, self).__init__()
@@ -478,8 +480,19 @@ class PageSet(QtGui.QTabWidget):
 		self.project = project
 		self.projectname = project['code']
 		self.setTabPosition(QtGui.QTabWidget.West)
-		self.setDocumentMode(False)
+		#self.setDocumentMode(False)
 		self._tabCount = 0
+		self._setStyleSheet()
+
+	def _setStyleSheet(self):
+		import qshot.configg.gui
+		if qshot.configg.gui.SCHEME != 'light':
+			import qshot.configg.colors.dark_stylesheet as style
+			reload(style)
+			qss = style.DARK_TABS.replace('/*xxx*/ border-bottom:',
+			                              '/*xxx*/ border-right:')
+			self.setStyleSheet(qss)
+
 
 	def addFirstTab(self, widget, title):
 		self._log.debug("Add first '%s' tab (%s/%s) - "
@@ -488,18 +501,23 @@ class PageSet(QtGui.QTabWidget):
 		self._tabCount += 1
 		nextTab = SecondaryTab(self, self.pageType, self.project)
 		nextTab.secondaryTabAdded.connect(self.addPage)
-		super(PageSet, self).addTab(nextTab, '+')
+		#super(PageSet, self).addTab(nextTab, ima.icon2('plus'), self._addTabText)
+		super(PageSet, self).addTab(nextTab, self._addTabText)
 
 	def addPage(self, layout):
 		title = ' %ss %i ' % (self.pageType.capitalize(), self._tabCount)
 		self._log.debug("Add secondary '%s' page (%s/%s) - "
 		                % (title, self.pageType, self.project['code']))
 		self.setTabText(self._tabCount, title)
+		for i in range(self.count()):
+			self.setTabIcon(i, QtGui.QIcon())
 
 		nextTab = SecondaryTab(self, self.pageType, self.project)
 		nextTab.secondaryTabAdded.connect(self.addPage)
-		super(PageSet, self).addTab(nextTab, '+')
+		#super(PageSet, self).addTab(nextTab, ima.icon2('plus'), self._addTabText)
+		super(PageSet, self).addTab(nextTab, self._addTabText)
 
 		self.secondaryTabAdded.emit(self, self.pageType, self.project,
 		                            self._tabCount, layout)
 		self._tabCount += 1
+		self._setStyleSheet()

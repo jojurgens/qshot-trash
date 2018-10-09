@@ -1,8 +1,8 @@
 from __future__ import print_function
 import os, sys, socket, time
 
-__version__ = '3.0-beta40h'
-__detailed_version__ = '3.0-beta40h'
+__version__ = '3.0-beta41a'
+__detailed_version__ = '3.0-beta41'
 __doc_version__ = '3.0-beta40h'
 __previous_version__ = '3.0-beta37'
 __release_date__ = '2063-04-05'
