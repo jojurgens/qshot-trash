@@ -293,6 +293,13 @@ def create_note( subject        = '',
 	return real_note
 create = create_note
 
+def _get_linked_task_entity(task, resolve=False):
+	"""Returns the link type and id of the entity that passed task is linked to"""
+	link_type = task['link_type']
+	link_id = task[link_type.lower()+'_id']
+	if resolve:
+		return _base.resolve(link_type, link_id)
+	return link_type, link_id
 
 def _get_linked_entity_from_tasks(tasks, linked):
 	_log.debug('')

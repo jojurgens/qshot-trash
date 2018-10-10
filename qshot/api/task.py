@@ -461,13 +461,6 @@ def push_priority_to_tasks(entities):
 			t.priority = e.priority
 	##qshot.sql.events.NO_EVENTS2 = False
 
-def get_linked_entity(task, resolve=False):
-	"""Returns the link type and id of the entity that passed task is linked to"""
-	link_type = task['link_type']
-	link_id = task[link_type.lower()+'_id']
-	if resolve:
-		return _base.resolve(link_type, link_id)
-	return link_type, link_id
 
 ##def _check_records(records):
 ##	if not records:
