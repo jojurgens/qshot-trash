@@ -6,6 +6,7 @@ import qshot._timing
 import qshot.icons2 as qicons2
 import qshot.config as CONFIG
 import qshot.loggers
+import qshot.api as api
 import qshot.config_tasks as config_tasks
 import qshot.qt.qthelpers as qth
 import qshot.gui.widgets as qswidgets
@@ -26,10 +27,9 @@ class UsersPerStepThread(NoCrashThread):
 		self.project_id = project_id
 
 	def run(self):
-		import qshot.api as api
-		users = api.task.get_user_task_count_by_step(self.entity_type,
-		                                             self.project_id,
-		                                             scoped_session=True)
+		users = api.requests.get_user_task_count_by_step(self.entity_type,
+		                                                 self.project_id,
+		                                                 scoped_session=True)
 		self.gotit.emit(users)
 
 class TaskFilters(QtGui.QWidget):

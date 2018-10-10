@@ -172,3 +172,111 @@ def assets_linked_to_seqshots(link_type, link_ids, execute=False):
 		return find('Asset', condition, map_entity=qshot._QGRID_ENTITY)
 	else:
 		return condition
+
+
+def get_users_per_step(entity_type='', project_id='', step='', count=True,
+                       thumbnail=False, scoped_session=False):
+	"""
+    Helper function to get all users with tasks on given step on given project.
+
+    For example, ``get_users_per_step('Asset', 'knutsen', 'model')`` will produce the
+    following query ::
+
+      SELECT User.id AS "id", User.name AS "name", User.shortname AS "shortname",
+              User.active AS "active", COUNT(User.id) AS "task_count"
+        FROM (SELECT Task.id AS `Task_id`  FROM Task
+            WHERE Task.retired = 0
+                AND Task.link_type='Asset'
+                AND Task.project_id=123
+                AND Task.step='model'
+        ) AS anon_1
+        INNER JOIN `x_Task_User` AS `x_Task_User_1` ON anon_1.`Task_id` = `x_Task_User_1`.`Task_id`
+        INNER JOIN USER ON User.id = `x_Task_User_1`.`User_id`
+        GROUP BY User.id
+        ORDER BY User.name
+
+    ...and return a dict looking something like this: ::
+
+      ['active': 1,
+       'entity_type': 'Asset',
+       'id': 826,
+       'name': u'Chuckie Banana',
+       'shortname': u'Chuckie',
+       'task_count': 10}]
+
+    Another way of doing the same, but doesn;t make much diference speed wise: ::
+
+    q = Task.query(User.id)\
+            .join(Task.users)\
+            .filter(Task.projectname=='sabeltann',
+                    Task.link_type=='Asset')\
+            .group_by(Shot.id)
+
+    SELECT `User`.id, User.code
+    FROM `Task`
+        INNER JOIN `x_Task_User` AS `x_Task_User_1` ON `Task`.id = `x_Task_User_1`.`Task_id`
+        INNER JOIN `User` ON `User`.id = `x_Task_User_1`.`User_id`
+    WHERE `Task`.retired = 0
+        AND `Task`.project_id = 1003
+        AND `Task`.asset_id IS NOT NULL
+
+	"""
+	if not isinstance(project_id, (int,long)):
+		raise TypeError('project_id')
+	# FIXME: This is just taking too bloody long
+	LOG.debug("get_users_per_step('%s', '%i', '%s', %s, %s)"
+	          % (entity_type,project_id,step,count,thumbnail))
+
+	tm = time.time()
+
+	tt = '\t\t'
+	count = ('', 'COUNT(User.id) AS "task_count", ')[count]
+	thumbnail = ('', 'User.path_thumbnail AS "path_thumbnail", ')[thumbnail]
+
+	format_strings = {'count': ('COUNT(User.id) AS "task_count", '
+	                            if count else ''),
+	                  'thumbnail': ('User.path_thumbnail AS "path_thumbnail", '
+	                                if thumbnail else '')}
+	query = ["""
+		SELECT	User.id AS "id", User.name AS "name", User.shortname AS "shortname",
+		{count}{thumbnail} User.active AS "active"
+		FROM (SELECT Task.id AS `Task_id`  FROM Task
+	    	WHERE Task.retired = 0""".format(**format_strings)]
+
+	if entity_type:
+		query.append("\t\tAND Task.link_type='%s'" % entity_type)
+	if project_id:
+		query.append("\t\tAND Task.project_id='%s'" % project_id)
+	if step:
+		query.append("\t\tAND Task.step='%s'" % step)
+
+	query.append(""") AS anon_1
+		INNER JOIN `x_Task_User` AS `x_Task_User_1` ON anon_1.`Task_id` = `x_Task_User_1`.`Task_id`
+		INNER JOIN USER ON User.id = `x_Task_User_1`.`User_id`
+		GROUP BY User.id
+		ORDER BY User.name /* 8798 */""")
+
+	query = '\n'.join(query)
+
+	result = db.execute(query,
+	                    query_name = 'q::get_users_per_step #2342',
+	                    inject = {'entity_type': entity_type,
+	                              'step': step,
+	                              'hellooo': '230292',
+	                              'project_id': project_id})
+	tm = time.time()
+	logfunc = qshot.loggers2.chooseLevel(LOG, tm, 0.1)
+	logfunc('get_users_per_step() took %s seconds' % tm)
+	return result
+
+def get_user_task_count_by_step(entity_type, project_id,
+                                print_timing=False, scoped_session=False):
+	"""Calls ``get_users_per_step`` for each task step on given ``entity_type``
+	in given ``project``."""
+	LOG.debug('%s, %s' % (entity_type, project_id))
+	import qshot.config_tasks as config_tasks
+	users = {}
+	for step in config_tasks.get_steps(entity_type, project_id):
+		users[step] = get_users_per_step(entity_type, project_id, step,
+		                                 scoped_session=scoped_session)
+	return users
