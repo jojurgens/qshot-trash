@@ -20,3 +20,4 @@ grid_save_refactor = True
 one script, to try to make sense of them and reduce everything down to  ONE method."""
 
 SHOW_EVENTLOG = DEV
+task_datefilters = False

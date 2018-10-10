@@ -31,7 +31,7 @@ import qshot.loggers as _loggers
 import qshot._timing
 _timing = qshot._timing.MAIN_TIMING['taskSideBar']
 
-
+# self.accordions[c.t_dates].hide()
 class SideBarGui(sidebar.SideBarGui):
 	_log = _loggers.register_logger('qshot.SIDEBAR.SideBarGui(Task)')
 
@@ -50,7 +50,8 @@ class SideBarGui(sidebar.SideBarGui):
 		boxes[c.t_project]     = {'boxClass': taskbox.ProjectBox, 'boxTitle': 'Projects'}
 		boxes[c.t_users]       = {'boxClass': taskbox.UserBox,    'boxTitle': 'Assignees',    'boxHeight': 200}
 		boxes[c.t_status]      = {'boxClass': taskbox.StatusBox,  'boxTitle': 'Status'}
-		boxes[c.t_dates]       = {'boxClass': sidebar_datebox.DateBox, 'boxTitle': 'Date'}
+		if qshot.beta.task_datefilters:
+			boxes[c.t_dates]       = {'boxClass': sidebar_datebox.DateBox, 'boxTitle': 'Date'}
 		boxes[c.t_steps_asset] = {'boxClass': taskbox.StepBox,    'boxTitle': 'Asset Steps'}
 		boxes[c.t_steps_shot]  = {'boxClass': taskbox.StepBox,    'boxTitle': 'Shot Steps'}
 
@@ -96,7 +97,6 @@ class SideBarGui(sidebar.SideBarGui):
 				##acc.clear_selection.connect(self._setBoxHeightsFromContent)
 				box.signal_show_work_steps.connect(DADDY.FILTERS_CHANGED)
 
-
 		elif boxCode != 'notes':
 			acc.clear_selection.connect(box.listWidget.clearSelection)
 			box.listWidget.signal_selection_changed.connect(DADDY.FILTERS_CHANGED)
@@ -106,7 +106,8 @@ class SideBarGui(sidebar.SideBarGui):
 		self.boxes
 		self._addShowWhatCheckBoxes()
 		self._addClearFilterButton()
-		self.accordions[c.t_dates].setCollapsed(True)
+		if qshot.beta.task_datefilters:
+			self.accordions[c.t_dates].setCollapsed(True)
 
 		for acc in self.accordions.values():
 			acc.setMinimumWidth(210)
@@ -287,7 +288,7 @@ class SideBar(sidebar.SideBar):
 		   and not user_limit\
 		   and not filters[c.t_steps_asset]\
 		   and not filters[c.t_steps_shot]\
-		   and not filters[c.t_dates]\
+		   and not (qshot.beta.task_datefilters and filters[c.t_dates])\
 		   and not filters[c.t_status]\
 		   and not filters[c.sidebar_textSearch]:
 			return True
