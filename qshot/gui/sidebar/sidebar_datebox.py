@@ -202,19 +202,24 @@ class VersionDateBox(DateBox):
 					          'operator': 'all'}
 		return conditions
 
-	def appPrefs_boxGetState(self):
-		gui = self.gui
-		data = {
-		    'enabled':      qth.getValue(gui.enable_filters),
-		    'from_date':    qth.getValue(gui.w_from_date),
-		    'until_date':   qth.getValue(gui.w_until_date),
-		    'started':      qth.getValue(gui.w_started),
-		    'finished':     qth.getValue(gui.w_finished),
-		    'until':        qth.getValue(gui.w_until),
-		    'before_after': qth.getValue(gui.w_before_after),
-		    'started_or_finished': qth.getValue(gui.w_started_or_finished)
-		}
+	def getGuiValues(self):
+		data = {}
+		for k in ('start_date',
+		          'end_date',
+		          'oldest',
+		          'newest',
+		          'end_date_enable',
+		          'before_after',
+		          'column',
+		          'oldest_or_newest'):
+			widget = getattr(self.gui, 'w_'+k, None)
+			if widget:
+				data[k] = qth.getValue(widget)
+		data['enabled'] = self.isActive()
 		return data
+
+	def appPrefs_boxGetState(self):
+		return self.getGuiValues()
 
 	def applySettings(self, settings=None):
 		if not settings:
