@@ -130,77 +130,147 @@ class VersionDateBox(DateBox):
 
 	def getCondition(self, caller='?'):
 		self._log.nag('dateBox_get_filters - %s, caller:%s' % (self.what, caller))
-
-		if not self.gui.enable_filters.isChecked():
-			return {}
-		started = (self.gui.w_started.isChecked()\
-			       or self.gui.w_started_or_finished.isChecked())
-		finished = (self.gui.w_finished.isChecked() \
-			        or self.gui.w_started_or_finished.isChecked())
-		if not started and not finished:
+		if not self.isActive():
 			return {}
 
-		date_from = self.gui.w_from_date.date().toPyDate()
-		if self.gui.w_until.isChecked():
-			date_until = self.gui.w_until_date.date().toPyDate()
+		args = self.getGuiValues()
+		##oldest = (self.gui.w_oldest.isChecked()\
+		##	       or self.gui.w_oldest_or_newest.isChecked())
+		##newest = (self.gui.w_newest.isChecked() \
+		##	        or self.gui.w_oldest_or_newest.isChecked())
+		##if not oldest and not newest:
+		##	return {}
+		##if not args['oldest'] and not args['newest']:
+		##	return {}
+
+		##start_date = self.gui.w_start_date.date().toPyDate()
+		##if self.gui.w_until.isChecked():
+		##	end_date = self.gui.w_end_date.date().toPyDate()
+		##else:
+		##	end_date = None
+		if not args['end_date_enable']: # Do not filter by end date if 'Until' checkbox is off
+			args['end_date'] = None
+
+		##before_after = self.gui.w_before_after.currentText()
+
+		##conditions = []
+#		conditions_enddate = []
+		##clause_operators = {'On/Before': 'smaller_or_equal',
+		##	                'On': 'is',
+		##	                'On/After': 'larger_or_equal'}
+
+		# only use is (=) operator when start_date and end_date have same value
+		##if start_date==end_date:
+		##	before_after = 'On'
+		# If start and end have same values, we'll just do a basic `equals` query
+		args['before_after'] = ('On' if args['start_date']==args['end_date']
+		                        else args['before_after'])
+
+		clauses = self._fromDateClause(**args)
+#		#else:
+#		#	clauses = _date_clause('oldest', clause_operators[before_after], start_date)
+#		elif newest:
+#			if before_after=='On':
+#				clauses = _date_clause('newest', 'larger_or_equal', start_date)
+#			else:
+#				clauses = _date_clause('newest', clause_operators[before_after], start_date)
+
+		# gotta fix condition nesting in api
+		if isinstance(clauses, dict):
+			conditions = clauses
 		else:
-			date_until = None
-		before_after = self.gui.w_before_after.currentText()
+			conditions = {
+			    'conditions': clauses,
+			    'operator': 'all'
+			}
 
-		conditions = []
-		##conditions_enddate = []
+##		if args['end_date']:
+##			if args['end_date'] == args['start_date']:
+##				# If from and until dates are the same, shouldnt we just be getting
+##				# jobs from that day? Not sure, so just ignore it
+##				pass
+##			else:
+####				if args['oldest'] and args['newest']:
+####					clauses2 = _date_clause('oldest', 'smaller_or_equal',
+####					                       args['end_date'])
+####					clauses2.extend(_date_clause('newest', 'smaller_or_equal',
+####					                             args['end_date']))
+####				else:
+####					##field = 'oldest' if oldest else 'newest'
+####					clauses2 = _date_clause('oldest' if args['oldest'] else 'newest',
+####						                    'smaller_or_equal', args['end_date'])
+####					##clauses2 = [['oldest', 'smaller_or_equal', end_date],
+####					##	        ['newest',  'smaller_or_equal', end_date]]
+####				##elif oldest:
+####				##	clauses2 = [['oldest', 'smaller_or_equal', end_date]]
+####				##elif newest:
+####				##	clauses2 = [['newest', 'smaller_or_equal', end_date]]
+##				clauses = self._fromDateClause(
+##				                     oldest = args['oldest'],
+##				                     newest = args['newest'],
+##				                     start_date = None,
+##				                     end_date = args['end_date'],
+##				                     oldest_or_newest = args['oldest_or_newest'],
+##				                     before_after = 'On/Before')
+##				print 'anus'
+##				print clauses
+##				conditions['conditions'].extend(clauses)
+##				#conditions = {
+##				#    'conditions': [
+##				#        conditions,
+##				#        {
+##				#            'conditions': clauses2,
+##				#            'operator': 'any'
+##				#        }
+##				#    ],
+##				#    'operator': 'all'
+##				#}
+		#if caller=='SideBar.getSidebarFilters':
+		#	import pprint
+		#	pprint.pprint(conditions)
+		return conditions
+
+
+	def _fromDateClause(self, oldest, newest, oldest_or_newest,
+	                    start_date, end_date, before_after, **swallow):
 		clause_operators = {'On/Before': 'smaller_or_equal',
 			                'On': 'is',
 			                'On/After': 'larger_or_equal'}
 
-		# only use is (=) operator when date_from and date_until have same value
-		if date_from==date_until:
-			before_after = 'On'
-
-		if started and finished:
-			clauses = _date_clause('oldest', clause_operators[before_after], date_from, date_until)
-			clauses.extend(_date_clause('newest', clause_operators[before_after], date_from, date_until))
+		if oldest_or_newest:
+			## Searching by BOTH oldest and newest is kind'a hard, and the results
+			## may seem a bit unclear, so we'll try to use only Newest and see how it goes
+			# nah, it MIGHT be okay
+			#clauses = []
+			#clauses = _date_clause('oldest', clause_operators[before_after],
+			#                       start_date, end_date)
+			#clauses.extend(
+			#    _date_clause('newest', clause_operators[before_after],
+			#                 start_date, end_date))
+			oldest = _date_clause('oldest', clause_operators[before_after],
+			                      start_date, end_date)
+			newest = _date_clause('newest', clause_operators[before_after],
+			                      start_date, end_date)
+			cond = {
+			    '_whatsthis': 'VersionDateBox._fromDateClause - oldest_or_newest',
+			    'conditions': [
+			        {
+			            'conditions': oldest,
+			            'operator': 'all'
+			        },
+			        {
+			            'conditions': newest,
+			            'operator': 'all'
+			        }
+			    ],
+			    'operator': 'any'
+			}
+			return cond
 		else:
-			##field = 'oldest' if started else 'newest'
-			#if before_after=='On':
-			clauses = _date_clause('oldest' if started else 'newest',
-				                  clause_operators[before_after], date_from, date_until)
-			###else:
-			###	clauses = _date_clause('oldest', clause_operators[before_after], date_from)
-		##elif finished:
-		##	if before_after=='On':
-		##		clauses = _date_clause('newest', 'larger_or_equal', date_from)
-		##	else:
-		##		clauses = _date_clause('newest', clause_operators[before_after], date_from)
-
-		conditions = {'conditions': clauses,
-			          'operator': 'any'}
-
-		if date_until:
-			if date_until == date_from:
-				# If from and until dates are the same, shouldnt we just be getting
-				# jobs from that day? Not sure, so just ignore it
-				pass
-			else:
-				if started and finished:
-					clauses2= _date_clause('oldest', 'smaller_or_equal', date_until)
-					clauses2.extend(_date_clause('newest', 'smaller_or_equal', date_until))
-				else:
-					##field = 'oldest' if started else 'newest'
-					clauses2 = _date_clause('oldest' if started else 'newest',
-						                    'smaller_or_equal', date_until)
-					##clauses2 = [['oldest', 'smaller_or_equal', date_until],
-					##	        ['newest',  'smaller_or_equal', date_until]]
-				##elif started:
-				##	clauses2 = [['oldest', 'smaller_or_equal', date_until]]
-				##elif finished:
-				##	clauses2 = [['newest', 'smaller_or_equal', date_until]]
-
-				conditions = {'conditions': [conditions,
-					                         {'conditions': clauses2,
-					                          'operator': 'any'}],
-					          'operator': 'all'}
-		return conditions
+			column = 'oldest' if oldest else 'newest'
+			clauses = _date_clause(column, clause_operators[before_after],
+			                       start_date, end_date)
+			return clauses
 
 	def getGuiValues(self):
 		data = {}
