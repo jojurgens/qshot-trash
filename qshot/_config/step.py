@@ -190,6 +190,9 @@ class Steps3(_Steps):
 		return steps_cleaned
 
 	def get(self, entity_type, projectcode=None, playable=False, step=''):
+		if isinstance(projectcode, int):
+			import qshot.api.cache as cache
+			projectcode = cache.ProjectCache.get(projectcode).code
 
 		if isinstance(entity_type, bool):
 			raise TypeError('entity_type')
