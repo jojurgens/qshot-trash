@@ -20,6 +20,7 @@ import qshot.icons2 as qicons
 import qshot.config2.color as colorconf
 from qshot import odict
 import qshot.gui.sidebar.sidebar as sidebar
+import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox
 
 from qshot.entities.task.page import BOXNAMES
 import qshot.entities.task.page.task_sidebar_box as taskbox
@@ -49,7 +50,7 @@ class SideBarGui(sidebar.SideBarGui):
 		boxes[c.t_project]     = {'boxClass': taskbox.ProjectBox, 'boxTitle': 'Projects'}
 		boxes[c.t_users]       = {'boxClass': taskbox.UserBox,    'boxTitle': 'Assignees',    'boxHeight': 200}
 		boxes[c.t_status]      = {'boxClass': taskbox.StatusBox,  'boxTitle': 'Status'}
-		boxes[c.t_dates]       = {'boxClass': taskbox.DateBox,    'boxTitle': 'Date'}
+		boxes[c.t_dates]       = {'boxClass': sidebar_datebox.DateBox, 'boxTitle': 'Date'}
 		boxes[c.t_steps_asset] = {'boxClass': taskbox.StepBox,    'boxTitle': 'Asset Steps'}
 		boxes[c.t_steps_shot]  = {'boxClass': taskbox.StepBox,    'boxTitle': 'Shot Steps'}
 

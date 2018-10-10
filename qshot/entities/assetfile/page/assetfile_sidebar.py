@@ -8,7 +8,7 @@ import qshot.api.db as db
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 #import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
-import qshot.entities.task.page.task_sidebar_box as task_sidebar_box
+import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox
 import qshot.entities.assetfile.page.assetfile_sidebar_presets as filter_presets
 import qshot.config_tasks as config_tasks
 
@@ -45,7 +45,7 @@ class SideBarGui(sidebar.SideBarGui):
 		# ---------------------------------------------------------------------
 		# DATES
 		bx18[c.sb_date2] = {
-		    'boxClass': task_sidebar_box.GalleryDateBox,
+		    'boxClass': sidebar_datebox.GalleryDateBox,
 		    'boxTitle': 'Date',
 		    'what': c.sb_date2,
 		    'APPX': self.DADDY.app18
