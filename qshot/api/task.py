@@ -201,20 +201,11 @@ def update(tasks,
 
 	_check_input_arguments(kw)
 
-	# resolve task entity
+	# Resolve task entity
 	tm = time.time()
 	if not isinstance(tasks, (list, tuple)):
 		tasks = [tasks]
 	tasks = base.resolve_entities('Task', tasks)
-
-	# 2.7
-	##if not allow_no_artist and artist in (-1,'',None) and 'qshot-dev' in __file__:
-	##	raise qshot.exc.ArgumentError('NULL')
-    ##
-	##if artist not in ('', -1, None, [], NULL):
-	##	artist_record = base.resolve_user(artist, records=user_records)
-	##else:
-	##	artist_record = None
 
 	updated = []
 	for task in tasks:
@@ -309,35 +300,6 @@ def _check_input_arguments(args):
 			except:
 				raise TypeError(k)
 
-# Deprecated: duration_str/duration
-##	for k in ('duration_str','duration'):
-##		if k in args:
-##			raise qshot.exc.ArgumentError("'Deprecated argument: '%s'" % k)
-
-
-##if SET_TASK_DURATION:
-##	def __set_task_duration(task, commit=True):
-##		import qshot.lib.helpers as h
-##		import datetime as dt
-##
-##		# probably redundant; model already asserts that all dates are datetime, not date
-##		if isinstance(task.start_date, dt.date):
-##			task.start_date = dt.datetime.combine(task.start_date, dt.datetime.min.time())
-##		if isinstance(task.due_date, dt.date):
-##			task.due_date = dt.datetime.combine(task.start_date, dt.datetime.min.time())
-##
-##		if task.start_date > task.due_date:
-##			return
-##		if task.start_date == task.due_date:
-##			duration = '1d'
-##		else:
-##			duration = h.time_pretty(task.due_date-task.start_date,
-##			                         shortnames=True, h=False, m=False, s=False)
-##		task.duration_str = duration
-##
-##		if commit:
-##			task.commit()
-
 
 def create_or_update(step, entities, return_entities=False, **kwargs):
 	"""
@@ -418,7 +380,6 @@ def create_or_update(step, entities, return_entities=False, **kwargs):
 		new_task = Task(code = e.code+'_'+step.lower(),
 		                project = e.project,
 		                step = step)
-		#link_type = entity_type
 		setattr(new_task, e.__tablename__.lower(), e)
 		TASKS.append(new_task)
 		new_tasks.append(new_task)
@@ -452,134 +413,20 @@ def create_if(entity, step, **kwargs):
 	return update(task, **kwargs)[0]
 
 def push_priority_to_tasks(entities):
-	##qshot.sql.events.NO_EVENTS2 = True
 	assert all([x['entity_type']==entities[0]['entity_type'] for x in entities])
 	base.resolve_entities2
 	entities = base.resolve_entities2(entities[0]['entity_type'], entities, joinedload=['tasks'])
 	for e in entities:
 		for t in e.tasks:
 			t.priority = e.priority
-	##qshot.sql.events.NO_EVENTS2 = False
 
 
-##def _check_records(records):
-##	if not records:
-##		return {}
-##	elif isinstance(user_records, (list, tuple)):
-##		return dict((x.id, x) for x in records)
-##	elif isinstance(records, dict):
-##		return records
-##	else:
-##		raise TypeError("'records' must be dict or list")
-"""
-def find_shots_by_task(entity_type, shot_query, task_filters):
-	#_LOG.debug(h.unicode_hack(task_filters))
+# Removed a lot of deprecated old functions:
+#  _check_records(records) - deprecated 2015
+#  find_shots_by_task(entity_type, shot_query, task_filters) - deprecated 2015
+#  create_tasks(...) - 2015
+#  save_task(...) - 2015
 
-	# if just one comdition, shouldnt need to do this as loop,
-	# but hafta deal w user conditions. handle later
-	# if len(task_filters['conditions'])==1:
-	#ffilters = ff.do_condition(m.Task, task_filters)
-	#task_query = m.Task.query().filter(ffilters)
-	#shot_query = shot_query.join(task_query.subquery())
-	#else:
-	table = m.TABLES[entity_type]
-
-	from sqlalchemy.orm import aliased
-	for group_of_clauses in task_filters['conditions']:
-		user_clause = None
-		group_of_clauses_except_user = {'operator': group_of_clauses['operator'],
-	                                    'conditions': []}
-		for clause in group_of_clauses['conditions']:
-			if clause[0] == 'task_assignees':
-				user_clause = clause
-			else:
-				group_of_clauses_except_user['conditions'].append(clause)
-		alias = aliased(m.Task)
-		ffilters = ff.do_condition(alias, group_of_clauses_except_user)
-		shot_query = shot_query.join(alias, table.tasks).filter(ffilters) # what if we want left outer and stuff like that
-
-		if user_clause:
-			if isinstance(user_clause[2][0]['id'], str):
-				# solan breakdown hack 986598
-				shot_query = shot_query.filter(alias.usernames==user_clause[2][0]['id'])
-			else:
-				user_alias = aliased(m.User)
-				user_id = user_clause[2][0]['id']
-				shot_query = shot_query.join(user_alias, alias.users)\
-				                                 .filter(user_alias.id==user_id)
-	return shot_query
-"""
-
-
-
-##def create_tasks(link_type, step, entities, commit = True,
-##                 artist=-1, status='wtg',
-##                 duration=-1, start_date=-1, due_date=-1,
-##                 user_records = None):
-##	"""Helper function for creating multiple task with specified ``step``
-##	- one for each entity listed in ``entities``. Sets assignees, status etc
-##	if specified"""
-##	entities = _create_tasks_check_entities(entities)
-##	# todo: check if tasks esxist for given step before creating new ones
-##	tasks = []
-##	for entity in entities:
-##		new_task = Task(code = entity.code+'_'+step.lower(),
-##		                project = entity.project,
-##		                step = step,
-##		                status = status,
-##		                link_type = link_type)
-##		if link_type=='Asset':
-##			new_task.asset = entity
-##		elif link_type=='Asset':
-##			new_task.shot = entity
-##		else:
-##			raise TypeError('tasks on %ss is not implemented yet'%link_type)
-##		tasks.append(new_task)
-##		Task.session.add(new_task)
-##
-##	if any([x!=-1 for x in (artist, duration, start_date, due_date)]):
-##		update_tasks(tasks, artist=artist, duration=duration,
-##		             start_date=start_date, due_date=due_date,
-##		             user_records=user_records,
-##		             commit = False)
-##
-##	if commit:
-##		Task.commit()
-##
-##	return tasks
-
-#Creates one task for each ``
-##	task_ids = [e['id'] for e in tasks]
-##	linked_ids = [e['id'] for e in linked_entities]
-
-##	entities = []
-##	if linked_entity_ids:
-##		if entity_type=='Shot':
-##			entities.extend(Shot.find(Shot.id.in_(linked_entity_ids)))
-##		elif entity_type=='Asset':
-##			entities.extend(Asset.find(Asset.id.in_(linked_entity_ids)))
-##		else:
-##			raise NotImplementedError(entity_type)
-##
-##	TASKS = Task.find(Task.id.in_(task_ids))
-##
-##	e, new_task, new_tasks = None,None,[]
-##	for e in entities:
-##		LOG.info(u'Create Task %s' % e.code+'_'+step.lower())
-##		new_task = Task(code = e.code+'_'+step.lower(),
-##		                project = e.project,
-##		                step = step,
-##		                link_type = entity_type)
-##		setattr(new_task, e.__tablename__.lower(), e)
-##		TASKS.append(new_task)
-##		new_tasks.append(new_task)
-##
-##		Task.session.add(new_task)
-##		Task.session.commit()
-##
-##	del(e, new_task, task_ids, linked_entity_ids)
-##
-##	updated = []
 
 
 
@@ -657,61 +504,3 @@ def find_shots_by_task(entity_type, shot_query, task_filters):
 ##	print message
 ##
 ##	return list(set(updated))
-
-
-if __name__=='__main__':
-	q1 = find(project='knutsen', asset='ludvigsen').all()
-	q2 = find(project='knutsen', asset='ludvigsen', step='model')
-	q2.print_()
-	print q1
-	print q2.all()
-	t1 = find({'conditions': [['projectname', 'is', [u'idun_mindre_sukker']],
-	                          ['status', 'is', ['rev']],
-	                          ['usernames', 'is', [u'Jo']]],
-	           'operator': 'and'})
-
-	t2 = {'conditions': [['projectname', 'is', [u'knutsen']],
-	                     ['status', 'is', ['ip']],
-	                     {'conditions': [['step', 'is', ['shading']],
-	                                     ['link_type', 'is', 'Asset']],
-	                      'operator': 'and'},
-	                     ['link_type', 'is', 'Asset'],
-	                     ['usernames', 'is', [u'Heidi']]],
-	      'operator': 'and'}
-	print 'SHOW PROCESSLIST:',
-	db.execute('SHOW PROCESSLIST', print_query=True, print_timing=True)
-
-
-	prj = m.Project.find_one(m.Project.id==98)
-	shots = prj.shots
-	assets = prj.shots
-	tasks_p = find(project='big_buck_bunny', link_type='Shot', status='ip', execute=True)
-
-	tasks_s = find(shot=shots[0], status='ip', execute=True)
-
-	tasks_a = find(Task.status=='ip', project='big_buck_bunny', asset='rabbit',
-	               execute=True)
-	tats = 1
-
-
-	# ------------------------------
-
-	users = [
-	    get_users_per_step('Asset', 'knutsen', 'model', print_timing=True),
-	    get_users_per_step('Asset', 'knutsen', 'rig', print_timing=True),
-	    get_users_per_step('Asset', 'pelle2', print_timing=True),
-	    get_users_per_step('Shot', 'pelle2', print_timing=True),
-	    get_user_task_count_by_step('Shot', 'big_buck_bunny', print_timing=True)]
-	users
-
-
-	conditions = {'conditions': [['projectname', 'is', [u'solan2']],
-	                             ['status', 'is', ['ip']],
-	                             {'conditions': [['step', 'is', ['design']],
-	                                             ['link_type', 'is', 'Asset']],
-	                              'operator': 'and'},
-	                             ['link_type', 'is', 'Asset'],
-	                             ['usernames', 'is', [u'Are']]],
-	              'operator': 'and'}
-	tits = find(conditions)
-	tits
