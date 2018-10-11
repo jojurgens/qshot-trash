@@ -572,6 +572,9 @@ class ListWidget(QtGui.QListWidget):
 		self.load(values)
 
 	def load(self, values):
+		self.blockSignals(True)
+		# trying to avoid deselectin list, but something not working
+		currentSelection = [x.text() for x in self.selectedItems()]
 		self.clear()
 		self.values = values
 		if not values:
@@ -595,6 +598,9 @@ class ListWidget(QtGui.QListWidget):
 				icon.addPixmap(QtGui.QPixmap(iconpath))
 				item.setIcon(icon)
 			#self.list
+		if currentSelection:
+			self.selectByValue('', currentSelection, blockSignals=True, emitSignals=False)
+		self.blockSignals(False)
 
 	def selectedShitBang(self):
 		return [x.DADADATA for x in self.selectedItems()]

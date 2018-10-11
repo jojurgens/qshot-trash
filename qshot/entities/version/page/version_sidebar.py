@@ -81,6 +81,12 @@ class SideBar(shot_sidebar.SideBar):
 		accordions['tasks'] = ADD('tasks', 'Tasks', boxes['tasks'])
 		accordions['tasks'].setTitle('Shot Tasks')
 
+		# @dkdl391 - Refresh Version tag box after edit - too broken at the moment
+		##APP = qshot._get_app_from_parent(self.parent())
+		##APP.register_widget('Version', self.config_page['project']['id'],
+		##		            'tagListWidget', self.boxes['tags'].listWidget)
+        ##
+        ##
 		# ----------------------------------------------------------------------
 		# Layers
 		if any([x[0]=='Render' for x in steps3]):

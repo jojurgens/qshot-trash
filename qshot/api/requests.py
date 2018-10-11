@@ -127,19 +127,7 @@ def _asset_sidebar__get_stuff(column, projectname, asset_types=None):
 			query = ('SELECT tagstr, id FROM Asset '
 					 'WHERE projectname="%s" AND retired = 0 '
 					 'GROUP BY `tagstr`') % projectname
-		tagstrs = sqh.execute(query)
-		tags = {}
-		for entry in tagstrs:
-			if entry['tagstr']:
-				tgs = entry['tagstr'].split('#')
-				#if tgs:
-				for t in [x.strip() for x in entry['tagstr'].split('#') if x]:
-					tags.setdefault(t, [])
-					tags[t].append(entry['id'])
-		values = []
-		for t, ids in tags.items():
-			values.append({'count': len(ids), 'value': t})
-		return sorted([x['value'] for x in values], key=lambda x: x.lower())
+		return getTags(querystr)
 
 	if asset_types and len(asset_types)==1:
 		predicate = "AND type='%s'"%asset_types[0]
@@ -162,6 +150,24 @@ def _asset_sidebar__get_stuff(column, projectname, asset_types=None):
 	shit = sqh.execute(query)
 	return shit
 
+def getTags(entity_type, project_id, querystr=''):
+	if not querystr:
+		querystr = ('SELECT tagstr, id FROM %s '
+		            'WHERE project_id=%s AND retired = 0 '
+		            'GROUP BY `tagstr`') % (entity_type, project_id)
+	tagstrs = sqh.execute(querystr)
+	tags = {}
+	for entry in tagstrs:
+		if entry['tagstr']:
+			tgs = entry['tagstr'].split('#')
+			#if tgs:
+			for t in [x.strip() for x in entry['tagstr'].split('#') if x]:
+				tags.setdefault(t, [])
+				tags[t].append(entry['id'])
+	values = []
+	for t, ids in tags.items():
+		values.append({'count': len(ids), 'value': t})
+	return sorted([x['value'] for x in values], key=lambda x: x.lower())
 
 
 
