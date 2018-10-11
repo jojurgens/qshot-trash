@@ -19,7 +19,7 @@ def dataSetter(itemX, rowObjectX, colConfigX, rowDataX):
 
 	cellData = {
 	    'value': date,
-	    'display': THE_FINAL_DATEFORMATTER_EVER_2017(colConfigX.code, date),
+	    'display': prettyDate(colConfigX.code, date),
 	    'cellData-hello':   'weo3e1',
 	    'sort': date.strftime('%Y-%m-%d %H.%M.%S')
 	    }
@@ -38,110 +38,7 @@ def dataSetter(itemX, rowObjectX, colConfigX, rowDataX):
 	return cellData
 
 
-
-def task_summary_pretty_date(date, date_format='%B %d'):
-	if not date:
-		return '', None
-	# TASK DATETIME SCHEMA
-	try:
-		date_display = '%s\n%s' %\
-			(date.strftime(date_format), timedate.pretty_day(date))
-		if date == dt.date.today():
-			icon = qicons.icons.calendar12
-		elif date < dt.date.today():
-			icon = qicons.arrow.thin_left_8
-		elif date:
-			icon = qicons.arrow.thin_right_8
-	except:
-		date_display = '%s\n%s' %\
-			(date.strftime(date_format), timedate.pretty_day(date))
-		if date == dt.datetime.today():
-			icon = qicons.icons.calendar12
-		elif date < dt.datetime.today():
-			icon = qicons.arrow.thin_left_8
-		elif date:
-			icon = qicons.arrow.thin_right_8
-
-	return date_display, icon
-"""
-def task_cell_pretty_date2(date, date_format='%b %d'):
-	if not date:
-		return ''
-	pretty = ''
-	datestr = date.strftime('%b %d')
-	if date.date() == dt.datetime.now().date(): # ha ha cheap
-		return 'Today'
-	elif date.date() == date.today() - dt.timedelta(1):
-		return 'Yesterday'
-	elif date.date() == date.today() + dt.timedelta(1):
-		return 'Tomorrow'
-	if timedate.is_this_week(date):
-		return date.strftime('%A')
-	elif timedate.is_last_week(date):
-		return date.strftime('%A') + ' previous week'
-	elif timedate.is_next_week(date):
-		return date.strftime('%A') + ' next week'
-	else:
-		return timedate.time_ago(date, h=False)
-
-	# TASK DATETIME SCHEMA
-##	try:
-	pretty = timedate.pretty_day(date)
-	date_display = '%s\n%s' %\
-            (date.strftime('%a, %b %d'), timedate.pretty_day(date))
-"""
-##		if date == dt.date.today():
-##			icon = qicons.icons.calendar12
-##		elif date < dt.date.today():
-##			icon = qicons.arrow.thin_left_8
-##		elif date:
-##			icon = qicons.arrow.thin_right_8
-##	except:
-##		date_display = '%s\n%s' %\
-##			    (date.strftime(date_format), timedate.pretty_day(date))
-##		if date == dt.datetime.today():
-##			icon = qicons.icons.calendar12
-##		elif date < dt.datetime.today():
-##			icon = qicons.arrow.thin_left_8
-##		elif date:
-##			icon = qicons.arrow.thin_right_8
-
-##	return date_display
-
-
-def nicestDateSetterEver(cell):
-	tm = time.time()
-	# 2.6.6
-	##colNameStupidHack = cell._columnConfig.code
-	##if 'Version>' not in cell._columnConfig.code:
-	##	cell.value = cell._rowSourceData.get(colNameStupidHack)
-	cell.value = cell._rowSourceData.get(cell._columnConfig.code)
-	cell.value_sort = str(cell.value)
-	if cell.value:
-		cell.value_display  = THE_FINAL_DATEFORMATTER_EVER_2017(cell._columnConfig.code, cell.value)
-		cell.value_sort = cell.value.strftime('%Y-%m-%d %H.%M.%S')
-
-		# Hack: We want to sort date groups so newest goes first
-		timestamp = calendar.timegm(cell.value.timetuple())
-		cell.value_group_sort = timestamp * -1
-		#if (dt.datetime.now() -  cell.value).days < 14:
-		tokens = cell.value_display.split('\n')
-		tokens[0] = tokens[0].split(',')[0]
-		if 'days' in tokens[1]:
-			cell.value_grouping = '{0} ({1})'.format(*tokens)
-		else:
-			cell.value_grouping = tokens[1]
-	else:
-		cell.value_display = ''
-		cell.value_grouping = 'No date'
-		cell.value_sort = 'zzzzzz'
-		cell.value_group_sort = 'zzzzzz'
-
-	cell._time = time.time()-tm
-	return cell.value_display
-
-
-def THE_FINAL_DATEFORMATTER_EVER_2017(colname, date, today=None, RENDERPAGE_REFACTOR=True):
+def prettyDate(colname, date, today=None, RENDERPAGE_REFACTOR=True):
 	"""This is gonna be the one and only, man!"""
 	if not date:
 		return ''
@@ -230,51 +127,23 @@ def THE_FINAL_DATEFORMATTER_EVER_2017(colname, date, today=None, RENDERPAGE_REFA
 
 if __name__=='__main__':
 	today = dt.datetime.now()
-	for goodtime in (
-	    today,
-	    today + dt.timedelta(days=-2000),
-	    today + dt.timedelta(days=-450),
-	    today + dt.timedelta(days=-365),
-	    today + dt.timedelta(days=-60),
-	    today + dt.timedelta(days=-27),
-	    today + dt.timedelta(days=-14),
-	    today + dt.timedelta(days=-7),
-	    today + dt.timedelta(days=-3),
-	    today + dt.timedelta(days=-1),
-	    today + dt.timedelta(days=1),
-	    today + dt.timedelta(days=7),
-	    today + dt.timedelta(days=32)
-	    ):
-		print THE_FINAL_DATEFORMATTER_EVER_2017('', goodtime, today=today).replace('\n', ' - ')
+	for delta in (-2000,
+	               -450,
+	               -365,
+	                -60,
+	                -21,
+	                -20,
+	                -14,
+	                -10,
+	                 -7,
+	                 -3,
+	                 -1,
+	                  0,
+	                  1,
+	                  7,
+	                 32):
+		goodtime = today + dt.timedelta(delta)
+		print '{0:>5} days diff:'.format(delta), prettyDate('', goodtime, today=today).replace('\n', ' - ')
 
-##count_weeks = {}
-##for i in range(10):
-##	for d in range(i*7, (i+1)*7):
-##		count_weeks[d] = i
-##print count_weeks
-##	pretty = timedate.pretty_day(date)
-####	date_display = '%s\n%s' %\
-####            (date.strftime('%a, %b %d'), timedate.pretty_day(date))
-##
-##	ymd = '%Y-%m-%d'
-##	datestring = '%s\n%s\n%s'
-##	date_display = date.strftime('%b %d, %Y')
 
-#         (date.strftime('%b %d, %Y'), timedate.pretty_day(date), time_ago)
-##		if date == dt.date.today():
-##			icon = qicons.icons.calendar12
-##		elif date < dt.date.today():
-##			icon = qicons.arrow.thin_left_8
-##		elif date:
-##			icon = qicons.arrow.thin_right_8
-##	except:
-##		date_display = '%s\n%s' %\
-##			    (date.strftime(date_format), timedate.pretty_day(date))
-##		if date == dt.datetime.today():
-##			icon = qicons.icons.calendar12
-##		elif date < dt.datetime.today():
-##			icon = qicons.arrow.thin_left_8
-##		elif date:
-##			icon = qicons.arrow.thin_right_8
-
-##	return date_display
+# Deleted task_summary_pretty_date, task_cell_pretty_date2, nicestDateSetterEverfrom 2016
