@@ -44,13 +44,13 @@ import qshot.config2.color as colorconf
 
 import qshot.config_tasks as config_tasks
 import qshot.lib.timedate as timedate
+import qshot.qgrid2 as qgrid
 import qshot.qgrid2.config as QGRID_CONFIG2
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.qgrid2.delegates as qgrid_delegates
 import qshot.qgrid2.data as qgrid_data
 from qshot.qgrid2.delegates.delegates_base import TIMING
 
-import qshot.entities.prettydate as prdate
 from qshot.entities.task.page.task_summary_delegate import TaskSummaryDelegate
 
 import qshot.loggers
@@ -633,7 +633,7 @@ class TaskSummaryDelegateOLD(qgrid_delegates.BaseDelegate):
 			tm = time.time()
 
 		if due:
-			datestr = prdate.dataSetter(due)
+			datestr = qgrid.formatters.date_dataSetter(due)
 		else:
 			datestr = ''
 
@@ -973,19 +973,20 @@ class TaskHtmlTooltip(object):
 
 		data = task.copy()
 
-		if data['start_date']:
-			datestr, icon = prdate.task_summary_pretty_date(data['start_date'], '%b %d')
-			datestr = datestr.replace('\n', '`br^')
-			data['start_date_pretty'] = datestr
-		else:
-			data['start_date_pretty'] = ''
-
-		if data['due_date']:
-			datestr, icon = prdate.task_summary_pretty_date(data['due_date'], '%b %d')
-			datestr = datestr.replace('\n', '`br^')
-			data['due_date_pretty'] = datestr
-		else:
-			data['due_date_pretty'] = ''
+# task_summary_pretty_date is deprecated, but we don't use dates on tasks anyway
+##		if data['start_date']:
+##			datestr, icon = prdate.task_summary_pretty_date(data['start_date'], '%b %d')
+##			datestr = datestr.replace('\n', '`br^')
+##			data['start_date_pretty'] = datestr
+##		else:
+##			data['start_date_pretty'] = ''
+##
+##		if data['due_date']:
+##			datestr, icon = prdate.task_summary_pretty_date(data['due_date'], '%b %d')
+##			datestr = datestr.replace('\n', '`br^')
+##			data['due_date_pretty'] = datestr
+##		else:
+##			data['due_date_pretty'] = ''
 
 		if data['status_changed']:
 			#statchanged = prdate.task_summary_pretty_date(data['status_changed'], '%b %d')[0].replace('\n','<br>')

@@ -5,7 +5,6 @@ import qshot.icons2 as qicons
 import qshot.qgrid2.columns as qgrid_columns
 from qshot.loggers import register_logger
 import qshot.programs.dragon.cuts as cuts
-import qshot.entities.prettydate as prdate
 import qshot.entities.render.page.scratch as scratch
 
 _LOGNAME = 'qshot.entities.user.page.user_columns'
@@ -114,68 +113,6 @@ class QubeTextDelegate(qgrid.BaseDelegate):
 		return scratch.QubeTextDelegate_getColors(self, painter, option, index,
 		                                          columnConfig, fontColor,
 		                                          backgroundColor)
-
-"""
-import qshot.entities.prettydate as prdate
-class DateCell(qgrid.Cell):
-	_lazy = True
-
-	def set_data(self):
-		tm = time.time()
-
-		self.value = self._rowSourceData.get(self._columnConfig.code)
-		self.value_sort = str(self.value)
-		datestr = prdate.THE_FINAL_DATEFORMATTER_EVER_2017(
-		    self._columnConfig.code, self.value, RENDERPAGE_REFACTOR=True)
-		self.value_display = datestr
-
-		# Task cells should have arrow or calendar icon.
-		# Deprecated for now since we use nicestDateSetterEver, not task_summary_pretty_date
-		icon = None
-
-		self.value_grouping = self.value_display.split('\n')[0]
-		if icon:
-			self.pixmap = icon.getQPixmap()
-
-		self._time = time.time()-tm
-		return self.value_display
-	setGridDatax = set_data
-
-
-class HideZeroCell(qgrid.Cell):
-	""Dont't display anything if value is zero or less""
-	_lazy = True
-	def set_data(self):
-		tm = time.time()
-		self.value = self._rowSourceData.get(self._columnConfig.code)
-		self.value_sort = str(self.value)
-		if self.value in (666, -1, -1, -3, 0, '', None):
-			self.value_display = ''
-			self.value_grouping = 'None'
-		else:
-			self.value_display = self.value_grouping = str(self.value)
-		self._time = time.time()-tm
-		return self.value_display
-	setGridDatax = set_data
-
-
-class WeekCell(qgrid.Cell):
-	""Dont't display anything if value is zero or less""
-	_lazy = True
-	def set_data(self):
-		tm = time.time()
-		v = self.value = self._rowSourceData.get(self._columnConfig.code)
-		if v[0] and v[1]:
-			self.value_display = '%02d' % v[1]
-			self.value_sort = self.value_grouping = '%s / %02d' % (v[0], v[1])
-		else:
-			self.value_display = ''
-			self.value_sort = self.value_grouping = '? / ?'
-
-		self._time = time.time()-tm
-		return self.value_display
-	setGridDatax = set_data
-"""
 
 IS_DEV = False
 class ColumnConfig(qgrid_columns.ColumnConfig2):

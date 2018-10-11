@@ -13,7 +13,6 @@ import qshot.config_tasks as config_tasks
 import qshot.gui.tagEditor2 as tagEditor
 import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.gui.columns.icon_columns as icon_columns
-import qshot.entities.prettydate as prdate
 from qshot.entities.version.page.version_cell import VersionErrorsColumn, EntityCell, VersionMasterDelegate
 import qshot.entities.version.page.version_cell as version_cell
 import qshot.qgrid2.delegates as qgrid_delegates
@@ -176,11 +175,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ('machine',                 '',                 'str',      True,   {'hidden':False, 'private': K4, 'columnGroup': 'Files'}),
 		    ('local_purged',            '',                 'bool',     True,   {'hidden':True,  'private': K4, 'columnGroup': 'Files'}),
 
-		    ('started',                 '',                 'datetime', DEV,    {'private': K4}), #'cellClass': prdate.TaskDateCell2,
-		    ('oldest_frame',            'Oldest Frame',     'datetime', DEV,    {'private': K4, 'hidden': True}), #'cellClass': prdate.TaskDateCell2,
+		    ('started',                 '',                 'datetime', DEV,    {'private': K4}),
+		    ('oldest_frame',            'Oldest Frame',     'datetime', DEV,    {'private': K4, 'hidden': True}),
 		    ('description',             colnames['descr'],  'str',      True,   {'hidden': not K4,
 		                                                                         'columnGroup': ('' if K4 else 'Files')}),
-		    ('finished',                '',                 'datetime', DEV,    {'private': K4}), #'cellClass': prdate.TaskDateCell2,
+		    ('finished',                '',                 'datetime', DEV,    {'private': K4}),
 
 		    version_cell.VersionColumn('version_latest',  'Latest Version', gridConfig=gridConfig, hidden=True),
 ##		    ('comment_shot',            'Shot Comments',     'str',      True,  {'wordwrap': True, 'lineBreaks': True, 'private': not K4}),

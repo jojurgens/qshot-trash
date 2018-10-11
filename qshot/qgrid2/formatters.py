@@ -4,12 +4,13 @@ import calendar
 import warnings
 import qshot
 import qshot.icons2 as qicons
-import qshot.qgrid2.data as qgrid_data
-import qshot.qgrid2.columns as qgrid_columns
+import data as qgrid_data
+import columns as qgrid_columns
 import qshot.lib.timedate as timedate
 
 
-def dataSetter(itemX, rowObjectX, colConfigX, rowDataX):
+def date_dataSetter(itemX, rowObjectX, colConfigX, rowDataX):
+	# qgrid.formatters.date_dataSetter
 	if colConfigX.code not in rowDataX:
 		warnings.warn('rowdata missing key %s' % colConfigX.code)
 		return ''
@@ -124,6 +125,43 @@ def prettyDate(colname, date, today=None, RENDERPAGE_REFACTOR=True):
 	else:
 		return datestring
 
+"""
+
+
+class HideZeroCell(qgrid.Cell):
+	""Dont't display anything if value is zero or less""
+	_lazy = True
+	def set_data(self):
+		tm = time.time()
+		self.value = self._rowSourceData.get(self._columnConfig.code)
+		self.value_sort = str(self.value)
+		if self.value in (666, -1, -1, -3, 0, '', None):
+			self.value_display = ''
+			self.value_grouping = 'None'
+		else:
+			self.value_display = self.value_grouping = str(self.value)
+		self._time = time.time()-tm
+		return self.value_display
+	setGridDatax = set_data
+
+
+class WeekCell(qgrid.Cell):
+	""Dont't display anything if value is zero or less""
+	_lazy = True
+	def set_data(self):
+		tm = time.time()
+		v = self.value = self._rowSourceData.get(self._columnConfig.code)
+		if v[0] and v[1]:
+			self.value_display = '%02d' % v[1]
+			self.value_sort = self.value_grouping = '%s / %02d' % (v[0], v[1])
+		else:
+			self.value_display = ''
+			self.value_sort = self.value_grouping = '? / ?'
+
+		self._time = time.time()-tm
+		return self.value_display
+	setGridDatax = set_data
+"""
 
 if __name__=='__main__':
 	today = dt.datetime.now()

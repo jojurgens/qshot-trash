@@ -18,6 +18,7 @@ import store2 as store
 import toolbar
 import view
 import view_manager
+import formatters
 
 ##def _assert_no_dupe_names():
 ##	all_items = []

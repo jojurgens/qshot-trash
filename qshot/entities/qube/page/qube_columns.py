@@ -6,7 +6,6 @@ from qshot.loggers import register_logger
 import qshot.qgrid2.data
 import qshot.qgrid2.delegates
 import qshot.programs.dragon.cuts as cuts
-import qshot.entities.prettydate as prdate
 import qshot.qgrid2.delegates as qgrid_delegates
 import qshot.config2.color as colorconf
 from qshot.qt.color import Color2

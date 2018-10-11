@@ -44,13 +44,13 @@ import qshot.config2.color as colorconf
 
 import qshot.config_tasks as config_tasks
 import qshot.lib.timedate as timedate
+import qshot.qgrid2 as qgrid
 import qshot.qgrid2.config as QGRID_CONFIG2
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.qgrid2.delegates as qgrid_delegates
 import qshot.qgrid2.data as qgrid_data
 from qshot.qgrid2.delegates.delegates_base import TIMING
 
-import qshot.entities.prettydate as prdate
 
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
@@ -488,7 +488,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			tm = time.time()
 
 		if due:
-			datestr = prdate.dataSetter(due)
+			datestr = qgrid.formatters.date_dataSetter(due)
 		else:
 			datestr = ''
 
