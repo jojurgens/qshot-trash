@@ -50,9 +50,11 @@ class ViewButtonsController(QtCore.QObject):
 			# column vis menu
 			menu = menus.SortingMenu(self.buttonWidget,
 			                         self.APP_HACK,
-			                         viewController.COLUMNS)
+			                         viewController.COLUMNS,
+			                         bloodyButtonhack = butts['setSorting'])
 			menu.sig_setSorting.connect(
 			    lambda *x: viewController.gridView.sort(*x))
+			menu.sig_setSortOrder.connect(viewController.gridView.setSortOrder)
 			butts['setSorting'].setMenu(menu)
 
 			# -----------------------------------------------------------------

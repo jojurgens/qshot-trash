@@ -420,11 +420,42 @@ class ColumnsMenu(BaseMenu):
 
 
 class SortingMenu(ColumnsMenu):
-	sig_setSorting = QtCore.Signal(str)
+	sig_setSorting = QtCore.Signal(str, int)
+	sig_setSortOrder = QtCore.Signal(int)
+
 	__logname = 'qgrid.menus.SortingMenu'
 	_debug = qshot.loggers.register_logger(__logname).debug
+	icons = [qicons.actions.sort_az,
+	         qicons.actions.sort_za]
+
+	def __init__(self, *args, **kwargs):
+		self.bloodyButtonhack = kwargs.pop('bloodyButtonhack')
+		super(SortingMenu, self).__init__(*args, **kwargs)
+		self._direction = 0
+		self.bloodyButtonhack.setIcon(self.icons[0].QIcon)
+
+	def setDirection(self, direction):
+		self.bloodyButtonhack.setIcon(self.icons[direction].QIcon)
+		if direction != self._direction:
+			self.sig_setSortOrder.emit(direction)
+		self._direction = direction
 
 	def addItems(self):
+		# direction 0/asc: A-Z, 1/desc: Z-A
+		sortAscAction = QtGui.QAction(self)
+		sortAscAction.setText('Sort Forwards')#A to Z, 1 to 100, Old to New')
+		sortAscAction.triggered[bool].connect(lambda *x: self.setDirection(0))
+		sortAscAction.setIcon(qicons.actions.sort_az.QIcon)
+		self.addAction(sortAscAction)
+
+		sortDescAction = QtGui.QAction(self)
+		sortDescAction.setText('Sort Backwards')#Z to A, 100 to 1, New to Old')
+		sortDescAction.triggered[bool].connect(lambda *x: self.setDirection(1))
+		sortDescAction.setIcon(qicons.actions.sort_za.QIcon)
+		self.addAction(sortDescAction)
+
+		self.addSeparator()
+
 		#self.aboutToShow.connect(self.onShow)
 		columns = self.columns.getColumns(hidden=True)
 		members = []
@@ -456,7 +487,7 @@ class SortingMenu(ColumnsMenu):
 
 			action = QtGui.QAction(menu)
 			action.triggered[bool].connect(
-		        lambda x, n=col['code']: self.sig_setSorting.emit(n))
+		        lambda x, n=col['code']: self.sig_setSorting.emit(n, self._direction))
 
 			action.setText(col['nicename'])
 			#action.setCheckable(True)
