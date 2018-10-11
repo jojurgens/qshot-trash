@@ -53,13 +53,14 @@ class LoginButton(SelectUserButton):
 def get_active_users_by_location():
 	import qshot.entities.user.find as user_find # lazy import
 	users = user_find.CachedQueries()
+		
 	oslo     = [usr for usr in users.active if usr['location'] and usr['location'].lower() not in ('grini','external','animando')]
 	grini    = [usr for usr in users.active if usr['location'] and usr['location'].lower() == 'grini']
-	external = [usr for usr in users.active if usr['location'] and usr['location'].lower() == 'external']
+	external = [usr for usr in users.active if usr['location'] and usr['location'].lower() in ('external','',None)]
 	animando = [usr for usr in users.active if usr['location'] and usr['location'].lower() == 'animando']
-
+		
 	locations = {
-	    'oslo':     ['Qvisten Oslo', oslo[:33]],
+	    'oslo':     ['Qvisten Oslo', oslo], 
 	    'grini':    ['Qvisten Grini', grini],
 	    'animando': ['Animando', animando],
 	    'external': ['External', external],
@@ -100,9 +101,9 @@ class UserListMenu(QtGui.QMenu):
 
 	def _make_menu(self, menu, users, selectUser):
 		# separate users so those that have `assign_tasks` come first
+		print '\n', menu.objectName()
 		users1 = [x for x in users if x['assign_tasks']]
 		users2 = [x for x in users if not x['assign_tasks']]
-		users = users1 + [None] + users2
 
 		#foundUser = False
 		for usr in users:
@@ -127,7 +128,8 @@ class UserListMenu(QtGui.QMenu):
 		# @340948 cheap hack for errors with shortname not matching login name
 		if selectUser and not self.user:
 			for usr in users:
-				print menu.objectName(), selectUser, usr
+				#print menu.objectName(), usr['login'] and usr['login'].lower()==selectUser, '   ',selectUser, usr
+				
 				if usr and usr['login']:
 					if selectUser.lower()=='birtles' and usr['id']==216:
 						# Why so much truble with Birtles?
