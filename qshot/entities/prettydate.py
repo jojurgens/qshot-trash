@@ -178,12 +178,15 @@ def nicestDateSetterEver(cell):
 		timestamp = calendar.timegm(cell.value.timetuple())
 		cell.value_group_sort = timestamp * -1
 		#if (dt.datetime.now() -  cell.value).days < 14:
-		tokens = cell.value_display.split('\n')
-		tokens[0] = tokens[0].split(',')[0]
-		if 'days' in tokens[1]:
-			cell.value_grouping = '{0} ({1})'.format(*tokens)
+		if '\n' in cell.value_display:
+			tokens = cell.value_display.split('\n')
+			tokens[0] = tokens[0].split(',')[0]
+			if 'days' in tokens[1]:
+				cell.value_grouping = '{0} ({1})'.format(*tokens)
+			else:
+				cell.value_grouping = tokens[1]
 		else:
-			cell.value_grouping = tokens[1]
+			cell.value_grouping = cell.value_display.split(',')[0]
 	else:
 		cell.value_display = ''
 		cell.value_grouping = 'No date'

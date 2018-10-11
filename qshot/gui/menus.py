@@ -111,7 +111,8 @@ class ViewContextMenu(QtGui.QMenu):
 			return
 		conf = self.first.columnConfig
 		if 'ListView' in str(self.parent()):
-			if self.first.sourcedata['entity_type'] in ('Asset', 'User', 'Shot', 'Take'):
+			if self.first.sourcedata['entity_type'] in ('Asset', 'User', 'Shot',
+			                                            'Take', 'Version', 'Assetfile'):
 				self.makeAction('Edit Tags...', # show tag edit gui
 				                lambda *x: self.show_multi_edit_gui('tags', 'tagstr'),
 				                icon=qicons.qshot.Tag)

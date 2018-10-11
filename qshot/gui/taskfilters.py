@@ -90,14 +90,14 @@ class TaskFilters(QtGui.QWidget):
 
 		self.applySettings()
 
-		if 'qshot-dev' in __file__:
-			butt1 = QtGui.QPushButton('Save Settings')
-			butt1.clicked.connect(lambda *x: self.saveSettings())
-			self.layout().addWidget(butt1)
-
-			butt2 = QtGui.QPushButton('Apply Settings')
-			butt2.clicked.connect(lambda *x: self.applySettings())
-			self.layout().addWidget(butt2)
+##		if 'qshot-dev' in __file__:
+##			butt1 = QtGui.QPushButton('Save Settings')
+##			butt1.clicked.connect(lambda *x: self.saveSettings())
+##			self.layout().addWidget(butt1)
+##
+##			butt2 = QtGui.QPushButton('Apply Settings')
+##			butt2.clicked.connect(lambda *x: self.applySettings())
+##			self.layout().addWidget(butt2)
 
 
 	def set_values(self, step, user, status):
