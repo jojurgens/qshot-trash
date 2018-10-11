@@ -719,7 +719,8 @@ class _List_BaseClass(object):
 		self._type_check(item)
 		self.data.insert(i, item)
 
-	def sort(self, *args, **kwds): self.data.sort(*args, **kwds)
+	def sort(self, *args, **kwds): 
+		self.data.sort(*args, **kwds)
 
 	def extend(self, other):
 		# todo: use self._type_check; match with append

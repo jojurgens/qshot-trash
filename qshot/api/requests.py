@@ -1,5 +1,4 @@
-# -*- coding: utf-8-*-
-
+import time
 import qshot
 import qshot.sql.model as m
 
@@ -8,8 +7,8 @@ import _base
 from find import find
 execute = db.execute
 
-from qshot.loggers import register_logger
-__debug = register_logger('requests').debug
+import qshot.loggers2
+LOG = qshot.loggers2.getLogger('qshot.api.requests')
 
 
 def __asset_sidebar(): pass
@@ -35,10 +34,12 @@ def __asset_sidebar__get_values_and_count_1(projectname, column, asset_types):
 
 
 def _asset_sidebar__get_stuff(column, projectname, asset_types=None):
+	LOG.debug(column)
 	ignore_projects = ''
 	if projectname.lower() in ('qvisten','qvisten characters'):
 		# Show assets from multiple projects. Broken. Should be made into its own custom page
 		# dbconf
+		qshot.RAISE_HELL('qvisten project')
 		_ASSETLIB_IGNORE = ('assetlib_demo', 'kutoppen_tv', 'pelle2_animatic1', 'solan',
 	                        'big_buck_bunny', 'pelle1_KILL', 'sintel', 'test_project',
 	                        'solan2', 'solan', 'hakkebakke', 'dmt', 'DELETE',
@@ -82,6 +83,7 @@ def _asset_sidebar__get_stuff(column, projectname, asset_types=None):
 		values = []
 		for t, ids in tags.items():
 			values.append({'count': len(ids), 'value': t})
+
 		return sorted([x['value'] for x in values], key=lambda x: x.lower())
 
 	if asset_types and len(asset_types)==1:
@@ -107,6 +109,7 @@ def _asset_sidebar__get_stuff(column, projectname, asset_types=None):
 
 
 def _take_sidebar__get_stuff(column, projectname):
+	LOG.debug(column)
 	if column == 'tags':
 		query = ('SELECT tagstr, id FROM Take '
 		         'WHERE projectname="%s" AND retired = 0 '
@@ -127,6 +130,7 @@ def _take_sidebar__get_stuff(column, projectname):
 
 
 def _sidebar_get_stuff(entity_type, column, projectname): # todo: merge w above
+	LOG.debug(column)
 	query = ('SELECT tagstr, id FROM %s '
              'WHERE projectname="%s" AND retired = 0 '
              'GROUP BY `tagstr`') % (entity_type, projectname)
@@ -146,6 +150,7 @@ def _sidebar_get_stuff(entity_type, column, projectname): # todo: merge w above
 
 
 def assets_linked_to_seqshots(link_type, link_ids, execute=False):
+	LOG.debug(link_type)
 	pk = link_type.lower() + '_id'
 	from qshot.sql.model import Asset, Shot, Sequence
 

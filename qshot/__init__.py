@@ -104,7 +104,7 @@ import qshot.core as core
 import qshot.config.debug2 as debug
 import qshot.config.beta as beta
 import qshot.core.exceptions as exc
-#from  qshot.core.exceptions import ArgumentError
+from  qshot.core.exceptions import ArgumentError
 from qshot.core import (connect_to_app2, connect_app2018, RAISE_HELL, catch_errors,
                         swallow)
 

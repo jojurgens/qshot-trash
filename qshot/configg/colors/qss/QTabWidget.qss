@@ -56,9 +56,10 @@ QTabBar::tab:left is the EAST tab!
 Makes no sense, but there you have it
 */
 QTabBar::tab:right { /* EAST*/
-    margin-left: 10px;
+    background-color: transparent;
+    padding-left: 10px;
     border-top-left-radius: 2px;
-    border-bottom-left-radius: 2px;
+    border-bottom: 1px transparent transparent;
 }
 QTabBar::tab:right:selected{
     background-color: rgb(53,53,53);
@@ -77,7 +78,7 @@ QTabBar::tab:right:!selected{
 
 /* only-one */
 QTabBar::tab:right:last {
-    background-color: rgb(36,33,33);
+    background-color: transparent; /*rgb(36,33,33);*/
 }
 
 QTabBar::tab:left {/* WEST */

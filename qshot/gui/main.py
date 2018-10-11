@@ -58,6 +58,7 @@ import qshot.gui.header as header
 import qshot.ui.icons.qrc
 from qshot.lib.dicts import DictMixin
 import _gui_deprecated
+
 qshot.loggers2.QSHOT_LOGGER.info('Initial imports in {0:.2f} sec'.format(time.time()-tm))
 _LOGNAME = loggers2.getLogName(__file__)
 
@@ -159,7 +160,10 @@ class QshotWindow(qtwindow.MainWindow):
 		self.statusbar_contents = header.StatusBarContents(self, self.statusBar())
 
 		self.pageManager = qshot.gui.main_pages.PageManager(self.gui.centralwidget, self.appx)
-		self.gui.verticalLayout.addWidget(self.pageManager)
+		extraSpacerLayout = QtGui.QVBoxLayout()
+		extraSpacerLayout.setContentsMargins(10,0,0,0)
+		extraSpacerLayout.addWidget(self.pageManager)
+		self.gui.verticalLayout.addLayout(extraSpacerLayout)
 		self.gui.restartWarningWidget.hide()
 
 

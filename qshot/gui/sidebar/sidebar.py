@@ -310,7 +310,7 @@ class SideBar(stateful.StatefulScrollArea):
 		return filters
 
 
-	def getSidebarFilters(self, caller): # overridden by task_sidebar
+	def getSidebarFilters(self, caller=''): # overridden by task_sidebar
 		self._log.debug('%s-SideBar.get_filters() - called from %s' \
 		           % (self.config_page['page_type'], caller))
 		return sbf.getSidebarFilters(self, caller)

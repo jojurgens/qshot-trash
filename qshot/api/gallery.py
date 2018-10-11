@@ -209,7 +209,8 @@ def create_galleryitem(
 
 		user = None
 		if qube_label:
-			args['data'] = _extract_qube_data(qube_label, start_time, verbosity)
+			qshot.RAISE_HELL('_extract_qube_data')
+			##args['data'] = _extract_qube_data(qube_label, start_time, verbosity)
 
 		if entity['entity_type']=='Task':
 			link_type = entity['link_type'].lower()
@@ -241,13 +242,9 @@ def create_galleryitem(
 		AF.session.add(record)
 		records.append(record)
 
-
-
-
 	if qube_label:
-		# re-add Qube info to existing records;. Temp hack
-		#for f in existing_files:
-		data = _extract_qube_data(qube_label, start_time, verbosity)
+		qshot.RAISE_HELL('_extract_qube_data')
+		##data = _extract_qube_data(qube_label, start_time, verbosity)
 
 		for f, record in existing_files:
 			record.data = data
@@ -463,9 +460,11 @@ def _get_thumbnail_source(f, record, filetype, start_time, verbosity):
 	_log(1, 'thumbnail_source = '+thumbnail_source, verbosity, start_time)
 	return thumbnail_source
 
+# Removed old _extract_qube_data(), _add_qubeinfo_to_entity() from here
+# Last version in
 
-def _extract_qube_data(qube_label, start_time, verbosity):
-	warn('Unsupported: gallery._extract_qube_data')
+##def _extract_qube_data(qube_label, start_time, verbosity):
+##	warn('Unsupported: gallery._extract_qube_data')
 ##	def DO_EXTRACT(qube_label, start_time, verbosity):
 ##		#sys.path.insert(0, r'S:\pipeline\qscripts\qscripts_current\qscripts')
 ##		import qshot.programs.qube._qb as qb

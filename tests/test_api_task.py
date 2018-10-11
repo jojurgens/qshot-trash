@@ -38,7 +38,7 @@ class TestApi_CreateTask(unittest.TestCase):
 
 		# entity must be shot or asset
 		user = m.User('bobby')
-		assert_raises(qshot.SchemaError, self.create, entity=user)
+		assert_raises(qshot.exc.SchemaError, self.create, entity=user)
 
 		# no step
 		ass = m.Asset('billy')
@@ -47,7 +47,7 @@ class TestApi_CreateTask(unittest.TestCase):
 		assert_raises(qshot.ArgumentError, self.create, ass, step=None,
 		              error_message='step is empty')
 
-		assert_raises(qshot.SchemaError, self.create, ass, step='x',
+		assert_raises(qshot.exc.SchemaError, self.create, ass, step='x',
 		              none_existing_column=123,
 		              error_message = "Task has no column named 'none_existing_column'")
 

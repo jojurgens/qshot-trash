@@ -6,13 +6,13 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>220</width>
-    <height>182</height>
+    <width>234</width>
+    <height>130</height>
    </rect>
   </property>
   <property name="maximumSize">
    <size>
-    <width>220</width>
+    <width>234</width>
     <height>16777215</height>
    </size>
   </property>
@@ -29,86 +29,6 @@
       <bool>false</bool>
      </property>
     </widget>
-   </item>
-   <item>
-    <layout class="QHBoxLayout" name="horizontalLayout_3">
-     <item>
-      <widget class="QLabel" name="label">
-       <property name="text">
-        <string>Changed On/After</string>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QComboBox" name="comboBox">
-       <item>
-        <property name="text">
-         <string>Today</string>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>Yesterday</string>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string/>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>Thursday Last Week</string>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>Friday Last Week</string>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>Last Week</string>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string/>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>Monday</string>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>Tuesday</string>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>Wednesday</string>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>Thursday</string>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>Friday</string>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>Saturday</string>
-        </property>
-       </item>
-      </widget>
-     </item>
-    </layout>
    </item>
    <item>
     <widget class="Line" name="line">
@@ -129,14 +49,17 @@
       <item>
        <layout class="QHBoxLayout" name="horizontalLayout">
         <item>
-         <widget class="QRadioButton" name="w_started">
+         <widget class="QRadioButton" name="w_oldest">
+          <property name="toolTip">
+           <string>Filter by oldest frame in Version</string>
+          </property>
           <property name="text">
            <string>Oldest</string>
           </property>
          </widget>
         </item>
         <item>
-         <widget class="QRadioButton" name="w_finished">
+         <widget class="QRadioButton" name="w_newest">
           <property name="text">
            <string>Newest</string>
           </property>
@@ -146,7 +69,7 @@
          </widget>
         </item>
         <item>
-         <widget class="QRadioButton" name="w_started_or_finished">
+         <widget class="QRadioButton" name="w_oldest_or_newest">
           <property name="text">
            <string>Either</string>
           </property>
@@ -194,19 +117,6 @@
            </widget>
           </item>
           <item>
-           <spacer name="verticalSpacer">
-            <property name="orientation">
-             <enum>Qt::Vertical</enum>
-            </property>
-            <property name="sizeHint" stdset="0">
-             <size>
-              <width>20</width>
-              <height>40</height>
-             </size>
-            </property>
-           </spacer>
-          </item>
-          <item>
            <layout class="QHBoxLayout" name="horizontalLayout_2">
             <item>
              <spacer name="horizontalSpacer_2">
@@ -225,7 +135,7 @@
              </spacer>
             </item>
             <item>
-             <widget class="QCheckBox" name="w_until">
+             <widget class="QCheckBox" name="w_end_date_enable">
               <property name="maximumSize">
                <size>
                 <width>45</width>
@@ -244,7 +154,7 @@
         <item>
          <layout class="QVBoxLayout" name="verticalLayout_3">
           <item>
-           <widget class="QDateEdit" name="w_from_date">
+           <widget class="QDateEdit" name="w_start_date">
             <property name="minimumSize">
              <size>
               <width>101</width>
@@ -264,14 +174,7 @@
            </widget>
           </item>
           <item>
-           <widget class="QTimeEdit" name="w_from_time">
-            <property name="displayFormat">
-             <string>HH:mm</string>
-            </property>
-           </widget>
-          </item>
-          <item>
-           <widget class="QDateEdit" name="w_until_date">
+           <widget class="QDateEdit" name="w_end_date">
             <property name="enabled">
              <bool>false</bool>
             </property>
@@ -305,6 +208,38 @@
  <resources/>
  <connections>
   <connection>
+   <sender>w_end_date_enable</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>w_end_date</receiver>
+   <slot>setEnabled(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>104</x>
+     <y>80</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>222</x>
+     <y>81</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>w_end_date_enable</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>w_before_after</receiver>
+   <slot>setDisabled(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>104</x>
+     <y>80</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>62</x>
+     <y>55</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
    <sender>enable_filters</sender>
    <signal>clicked(bool)</signal>
    <receiver>widget</receiver>
@@ -317,38 +252,6 @@
     <hint type="destinationlabel">
      <x>71</x>
      <y>46</y>
-    </hint>
-   </hints>
-  </connection>
-  <connection>
-   <sender>w_until</sender>
-   <signal>clicked(bool)</signal>
-   <receiver>w_until_date</receiver>
-   <slot>setEnabled(bool)</slot>
-   <hints>
-    <hint type="sourcelabel">
-     <x>64</x>
-     <y>200</y>
-    </hint>
-    <hint type="destinationlabel">
-     <x>139</x>
-     <y>206</y>
-    </hint>
-   </hints>
-  </connection>
-  <connection>
-   <sender>w_until</sender>
-   <signal>clicked(bool)</signal>
-   <receiver>w_before_after</receiver>
-   <slot>setDisabled(bool)</slot>
-   <hints>
-    <hint type="sourcelabel">
-     <x>77</x>
-     <y>212</y>
-    </hint>
-    <hint type="destinationlabel">
-     <x>51</x>
-     <y>161</y>
     </hint>
    </hints>
   </connection>

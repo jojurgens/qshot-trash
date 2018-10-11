@@ -1,6 +1,7 @@
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
+from qshot.qt.widgets.separator import Separator
 import qshot.loggers2 as _loggers
 
 class DateBox(QtGui.QWidget):
@@ -106,15 +107,19 @@ class DateBox(QtGui.QWidget):
 
 class VersionDateBox(DateBox):
 	signal_box_changed_2015 = QtCore.pyqtSignal()
-	import qshot.ui.sidebar_version_date_ui as _ui_file
+	SIMPLIFIED = False
+	if SIMPLIFIED:
+		import qshot.ui.sidebar_version_date_simplified_ui as _ui_file
+	else:
+		import qshot.ui.sidebar_version_date_ui as _ui_file
 
 	def build(self):
 		self._log.debug('')
 		self.gui = self._ui_file.Ui_Form()
 		self.gui.setupUi(self)
 
-		self.gui.w_from_date.setDate(QtCore.QDate.currentDate())
-		self.gui.w_until_date.setDate(QtCore.QDate.currentDate())
+		self.gui.w_start_date.setDate(QtCore.QDate.currentDate())
+		self.gui.w_end_date.setDate(QtCore.QDate.currentDate())
 
 		#SIGNAL = self.signal_boxfilters2_changed
 		for k, v in self.gui.__dict__.items():
@@ -155,17 +160,17 @@ class VersionDateBox(DateBox):
 		#	pprint.pprint(conditions)
 		return conditions
 
-
 	def _fromDateClause(self, oldest, newest, oldest_or_newest,
 	                    start_date, end_date, before_after, **swallow):
+
 		clause_operators = {'On/Before': 'smaller_or_equal',
 			                'On': 'is',
 			                'On/After': 'larger_or_equal'}
 
 		if oldest_or_newest:
-			oldest = _date_clause('oldest', clause_operators[before_after],
+			oldest = date_clause('oldest', clause_operators[before_after],
 			                      start_date, end_date)
-			newest = _date_clause('newest', clause_operators[before_after],
+			newest = date_clause('newest', clause_operators[before_after],
 			                      start_date, end_date)
 			cond = {
 			    '_whatsthis': 'VersionDateBox._fromDateClause - oldest_or_newest',
@@ -184,7 +189,7 @@ class VersionDateBox(DateBox):
 			return cond
 		else:
 			column = 'oldest' if oldest else 'newest'
-			clauses = _date_clause(column, clause_operators[before_after],
+			clauses = date_clause(column, clause_operators[before_after],
 			                       start_date, end_date)
 			return clauses
 
@@ -225,12 +230,15 @@ class VersionDateBox(DateBox):
 		self.gui.widget.setEnabled(state)
 		self.gui.w_before_after.setEnabled(state)
 		self.gui.w_until.setEnabled(state)
-		self.gui.w_until_date.setEnabled(state and self.gui.w_until.isChecked())
+		self.gui.w_end_date.setEnabled(state and self.gui.w_until.isChecked())
 		qth.setValue2(self.gui.enable_filters, state)
 		##layout = QtGui.QHBoxLayout(self)
 
 	def setInactive(self, state):
 		self.setActive(not state)
+
+	def isActive(self):
+		return self.gui.enable_filters.isChecked()
 
 	def clearSelection(self, blockSignals=True):
 		self.blockSignals(blockSignals)
@@ -244,13 +252,16 @@ class GalleryDateBox(VersionDateBox):
 
 
 
-def _date_clause(field, operator, date, date_until=None):
+def date_clause(field, operator, date, end_date=None):
 	if operator=='is':
 		clauses = [[field, 'larger_or_equal',  str(date)+' 00:00:00']]
-		if not date_until:
-			clauses.append([field, 'smaller_or_equal', str(date)+' 23:59:59'])
+		#if not end_date:
+		clauses.append([field, 'smaller_or_equal', str(date)+' 23:59:59'])
 	elif operator=='larger_or_equal':
 		clauses = [[field, 'larger_or_equal',  str(date)+' 00:00:00']]
+		if end_date:
+			clauses.append([field, 'smaller_or_equal',  str(end_date)+' 23:59:59'])
+
 	else:
 		clauses = [[field, 'smaller_or_equal', str(date)+' 23:59:59']]
-	return [{'conditions': clauses, 'operator': 'all'}]
+	return clauses#[{'conditions': clauses, 'operator': 'all'}]

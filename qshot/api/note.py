@@ -683,6 +683,7 @@ def find_notes_by_linked_entity(link_type,
 	"""
 	if link_type == 'Task':
 		# fottland request 2014-09-18
+		link_type, linked_id = _get_linked_task_entity(parent_entity)
 	else:
 		if parent_entity['entity_type'] == 'Cut':
 			# Cut page displays Shot notes

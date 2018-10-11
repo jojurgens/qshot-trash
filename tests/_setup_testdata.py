@@ -13,18 +13,20 @@ def create_current_user():
 		os.environ['USER'] = 'unittest-user'
 	else:
 		os.environ['USERNAME'] = 'unittest-user'
+
 	import qshot
 	import qshot.startup as startup
-	#if not startup.LoggedInUser._USER:
 	qshot.USERNAME = 'unittest-user'
 	startup.USERNAME = 'unittest-user'
-	#USERNAME = os.getenv('USER', os.getenv('USERNAME'))
+	startup.LoggedInUser._USERNAME = 'unittest-user'
+
 	if not m.User.find(m.User.login=='unittest-user', precommit=False):
 		user = m.User(code='unittest-user',
 			          shortname='unittest-user',
 			          email='unittest-user@qvisten.no',
 			          login='unittest-user')
 		user.add_to_session()
+		startup.LoggedInUser._USER = user
 	del os.environ['DONT_SET_USER']
 
 
