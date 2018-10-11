@@ -419,6 +419,58 @@ class ColumnsMenu(BaseMenu):
 		#	pass
 
 
+class SortingMenu(ColumnsMenu):
+	sig_setSorting = QtCore.Signal(str)
+	__logname = 'qgrid.menus.SortingMenu'
+	_debug = qshot.loggers.register_logger(__logname).debug
+
+	def addItems(self):
+		#self.aboutToShow.connect(self.onShow)
+		columns = self.columns.getColumns(hidden=True)
+		members = []
+		self._MEMBERS = []
+		#self.showHideAllMenu(self)
+
+		for col in columns:
+			if col.get('private') or col['code']==' ':
+				continue
+
+			columnGroups = {'main': []}
+			if col.get('columnGroup') not in (None, 'Main', 'Tasks'):
+				colgroup = col.columnGroup
+				columnGroups.setdefault(colgroup, {})
+				columnGroups[colgroup][col.code] = col
+				if colgroup not in self.columnGroupMenus:
+					menu = QtGui.QMenu(colgroup)
+					menu._MEMBERS = []
+					menu.setIcon(qicons.arrow.thin_right_8.getQIcon())
+					menu.setTearOffEnabled(True)
+					self.addAction(menu.menuAction())
+					self.columnGroupMenus[colgroup] = menu
+					#self.showHideAllMenu(menu, colgroup)
+
+				menu = self.columnGroupMenus[colgroup]
+			elif col.get('columnGroup') != 'Tasks':
+				menu = self
+				columnGroups['main'].append(col)
+
+			action = QtGui.QAction(menu)
+			action.triggered[bool].connect(
+		        lambda x, n=col['code']: self.sig_setSorting.emit(n))
+
+			action.setText(col['nicename'])
+			#action.setCheckable(True)
+			if col.get('headerIcon') is not None:
+				action.setIcon(QtGui.QIcon(col['headerIcon']))
+			members.append((menu, action))
+			if menu is not self:
+				self._MEMBERS.append(col.code)
+			menu._MEMBERS.append(col.code)
+			self.actions[col['code']] = action
+
+		for menu,action in members:
+			menu.addAction(action)
+
 class GroupingMenu(BaseMenu):
 	sig_setGrouping     = QtCore.pyqtSignal(str)
 	sig_setGroupingOff  = QtCore.pyqtSignal()
