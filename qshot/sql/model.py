@@ -486,6 +486,7 @@ class Assetfile(_b.EntityBase, DeclarativeBase,
 	version        = sq.Column(sq.Unicode(256), nullable=True)
 	data           = sq.Column(sq.PickleType)
 	show_in_project_gallery = sq.Column(sq.Boolean, default=0)
+	tagstr         = sq.Column(sq.Unicode(512), default=u'')
 	#_thumbnail     = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 	#_thumbnail2    = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 

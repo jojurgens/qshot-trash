@@ -81,6 +81,18 @@ class SideBar(shot_sidebar.SideBar):
 		accordions['tasks'] = ADD('tasks', 'Tasks', boxes['tasks'])
 		accordions['tasks'].setTitle('Shot Tasks')
 
+		# ----------------------------------------------------------------------
+
+		# TAGS
+		import qshot.api.requests as requests
+		tags = requests._sidebar_get_stuff('Version', 'tagstr',
+		                                   self.config_page['project']['code'])
+		self.boxes['tags'] = sidebar.FilterBox(self, 'tagstr',
+		                                       self._WIDGETNAMEX+'/box/tags',
+		                                       tags,
+		                                       setHeightFromItemCount=True)
+		self.accordions['tags'] = ADD('tags', 'Tags', self.boxes['tags'])
+
 		# @dkdl391 - Refresh Version tag box after edit - too broken at the moment
 		##APP = qshot._get_app_from_parent(self.parent())
 		##APP.register_widget('Version', self.config_page['project']['id'],
@@ -161,18 +173,6 @@ class SideBar(shot_sidebar.SideBar):
 	                                          objectName = self._WIDGETNAMEX+'/box/filetypes',)
 		accordions['filetypes'] = ADD('filetypes', 'File Types', boxes['filetypes'])
 
-
-		# ----------------------------------------------------------------------
-
-		# TAGS
-		import qshot.api.requests as requests
-		tags = requests._sidebar_get_stuff('Version', 'tagstr',
-		                                   self.config_page['project']['code'])
-		self.boxes['tags'] = sidebar.FilterBox(self, 'tagstr',
-		                                       self._WIDGETNAMEX+'/box/tags',
-		                                       tags,
-		                                       setHeightFromItemCount=True)
-		self.accordions['tags'] = ADD('tags', 'Tags', self.boxes['tags'])
 
 	def _addAccordion(self, code, title, box):
 		return self.accordion_widget.addItem(code, title, box,

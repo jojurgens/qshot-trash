@@ -60,6 +60,7 @@ class ToolBar(tb3.ToolBar):
 		self._add_type_combo()
 		self._add_step_combo()
 		self._add_status_combo()
+		self._add_tags_combo()
 		self._add_seq_shot_combos()
 		self._add_date_search()
 		self._add_text_search()
@@ -145,6 +146,23 @@ class ToolBar(tb3.ToolBar):
 		self.step_combo.view().setMinimumHeight(150)
 
 		#self.status_combo2.finishedEditing.connect(self._emit_filters_changed)
+
+	def _add_tags_combo(self):
+		self.mainLayout.addWidget(QtGui.QLabel('  Tags:  '))
+		self.tagCombo = HackyPlayListCombo(self, self.config_page['project'])
+		self.tagCombo.currentIndexChanged.connect(self._emit_filters_changed)
+		self.mainLayout.addWidget(self.tagCombo)
+
+		# @dkdl392 - Refresh combo after edit
+		self.APP.register_widget('Assetfile', self.config_page['project']['id'],
+		                         'tagListWidget', self.tagCombo)
+		#def setComboWidth():
+		#	c = self.tagCombo
+		#	values = c.getCheckedData()
+		#	width = len(values) * 20
+		#	if width < 50:
+		#		width = 50
+		#	c.setFixedWidth(width)
 
 	def _add_seq_shot_combos(self):
 		# SEQ/SHOT
@@ -251,6 +269,7 @@ class ToolBar(tb3.ToolBar):
 			'path':       self.text_search_path.text(),
 		    'date_added': date_added,
 		    'step': steps,
+		    'tagstr': self.tagCombo.currentText(),
 		    #'hot_id': date_added,
 			#'version':    '',
 		    'status':    status
@@ -438,6 +457,30 @@ class GalleryStepCombo(GalleryStatusCombo):
 		self.clear()
 		self.DATA = steps
 		self.addItems()
+
+
+class HackyPlayListCombo(QtGui.QComboBox):
+	def __init__(self, parent, project):
+		super(HackyPlayListCombo, self).__init__(parent)
+		self.project = project
+		self.setFixedWidth(100)
+		self.view().setMinimumWidth(130)
+		self.view().setMinimumHeight(150)
+		self.loadTags()
+
+	def loadTags(self, tags=None):
+		if not tags:
+			import qshot.api.requests as requests
+			tags = requests._sidebar_get_stuff('Assetfile', 'tagstr',
+			                                   self.project['code'])
+		self.values = tags
+
+		self.blockSignals(True)
+		self.clear()
+		self.addItem('')
+		for tag in tags:
+			self.addItem(tag)
+		return tags
 
 
 if __name__=='__main__':

@@ -551,6 +551,8 @@ def Assetfile_build_query(self):
 		elif 'link_type' in filters and filters['link_type']!='All':
 			conditions.append(['link_type', 'is', [filters['link_type']]])
 
+	if filters.get('tagstr'):
+		conditions.append(['tagstr', 'is', filters['tagstr']])
 
 	if filters.get('type'):
 		if filters['type']==[u'(none)']:

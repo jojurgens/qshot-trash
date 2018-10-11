@@ -7,6 +7,7 @@ import qshot.qgrid.data
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 import qshot.entities.task.page.task_menu as task_menu
 import qshot.entities.task.page.task_cell as task_cell
+import qshot.gui.tagEditor2 as tagEditor
 import qshot.entities.qgrid
 from qshot.qt.color import Color2
 
@@ -76,6 +77,7 @@ class ColumnConfig(object):
 		    ('version',       '',          'str',      True   , {'hidden':projectname!='knutsen'}),
 		    ('status',        '',          'str',      False  , {'hidden':True}),
 		    ('status_changed','',          'datetime', False  , {'hidden':True}),
+		    tagEditor.Column(),
 		    ('format',        '',          'str',      True   , {'hidden':True}),
 		    ('file_modified', 'Modified',  'datetime', False  , {'hidden':True}),
 		    ('file_size_pretty', 'Size',   'datetime', False  , {'hidden':True}),

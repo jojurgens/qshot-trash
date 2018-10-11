@@ -67,7 +67,7 @@ class Editor2(xmultitagedit.XMultiTagEdit):
 		palette.setBrush(QPalette.Highlight, QBrush(QColor(60, 60, 60)))
 		self.setPalette(palette)
 
-	def setCompleterClass(self, completerClass=None,
+	def setCompleterClass(self, completerClass=None, column=None,
 	                      instaLoad=False, **completerArguments):
 		##self._completerArguments = {'column': column,
 		##                             'pconfig': pconfig})
@@ -75,10 +75,11 @@ class Editor2(xmultitagedit.XMultiTagEdit):
 		#self._pconfig = pconfig
 		#kwargs['column'] = column
 		self._completerArguments = completerArguments
-		#if completerClass:
-		self._completerClass = completerClass
-		#elif completerArguments.get('column') == 'tagstr':
-		#	self._completerClass = TagCompleter
+		if completerClass:
+			self._completerClass = completerClass
+		elif column == 'tagstr':
+			# THIS SUUUUUUUUCKS
+			self._completerClass = TagCompleter
 		#elif column == 'assets':
 		#	self._completerClass = AssetCompleter
 		#else:
@@ -169,7 +170,7 @@ class Dialog(qg.QDialog):
 		self.horizontalLayout.addWidget(self.f_remove)
 		self.verticalLayout.addLayout(self.horizontalLayout)
 		self.tagEdit = Editor2(self, self.APP)
-		self.tagEdit.setCompleterClass(None, column,
+		self.tagEdit.setCompleterClass(None, column=column,
 		                               instaLoad=True,
 		                               entity_type=entity_type,
 		                               project_id=project_id)
