@@ -84,9 +84,10 @@ class ViewButtonsController(QtCore.QObject):
 			menu = qgrid_menus.SortingMenu(self.buttonWidget,
 			                               viewController.appGrid,
 			                               viewController.COLUMNS,
+			                               bloodyButtonhack = butts['setSorting'],
 			                               gridConfig2019 = viewController.gridConfig)
-			menu.sig_setSorting.connect(
-			    lambda *x: viewController.gridView.sort(*x))
+			menu.sig_setSorting.connect(viewController.gridView.sort)
+			menu.sig_setSortOrder.connect(viewController.gridView.setSortOrder)
 
 			butts['setSorting'].setMenu(menu)
 
@@ -281,22 +282,6 @@ class ViewButton(QtGui.QPushButton):
 		set_view_icon(self, icon)
 
 
-##	def enterEvent(self, e):
-##		super(ViewButton, self).enterEvent(e)
-##		if self._flat:
-##			self.setFlat(False)
-##
-##	def leaveEvent(self, e):
-##		super(ViewButton, self).leaveEvent(e)
-##		if self._flat:
-##			self.setFlat(True)
-##
-##	def setChecked(self, state):
-##		super(ViewButton, self).setChecked(state)
-
-
-
-
 class ViewMenuButton(QtGui.QPushButton):
 	def __init__(self, parent):#, viewButtonRow):
 		super(ViewMenuButton, self).__init__(parent)
@@ -308,7 +293,6 @@ class ViewMenuButton(QtGui.QPushButton):
 		self.setMaximumHeight(25)
 		self.setFlat(True)
 		self.setActive(True)
-
 
 	def setActive(self, state):
 		if state is False:
@@ -327,8 +311,8 @@ class ViewMenuButton(QtGui.QPushButton):
 			self.setMaximumWidth(45)
 			self._hasButtonRow = True
 
-
 	def onRowHide(self):
+		print 'onRowHide'
 		if not self._hasButtonRow:
 			self._menu._widget.setMinimumWidth(180)
 			v = self._viewButtonRow
@@ -349,8 +333,8 @@ class ViewMenuButton(QtGui.QPushButton):
 			self._hasButtonRow = True
 			self.show()
 
-
 	def onRowShow(self):
+		print 'onRowShow'
 		if self._hasButtonRow:
 			self._hasButtonRow = False
 			self._viewButtonRow.firstLayout.addLayout(
@@ -414,8 +398,8 @@ def add_view_buttons(slef, layout,config_page, direction=''):
 		('setviewLayout_box',  'thumbnails-darkbg.png',      'Show thumbnails view',               False, buttonLayout, True),
 		('setView_cards',      'cards_darkbg.png',           'Show card view (Thumbnail/Info boxes))', False, buttonLayout, True),
 		('setColumnVisibility','columnVisibility-darkbg-arrow.png','Set columns visibility',       True, layout, False),
-		('setGrouping',        'grouping-darkbg-arrow.png',  'Set grouping',                       True, layout, False),
 		('setSorting',         'sort_az',                    'Set sorting',                        True, layout, False),
+		('setGrouping',        'grouping-darkbg-arrow.png',  'Set grouping',                       True, layout, False),
 ##		('link',               'link-darkbg-arrow.png',                 'link@#32334',                             True, layout, False),
 		('reload',             'reload.png',                 'Reload',                             True, layout, False)]
 	#if direction=='rightToLeft':

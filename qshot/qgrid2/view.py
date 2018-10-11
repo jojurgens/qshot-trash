@@ -1669,15 +1669,20 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		for col in hidden:
 			super(TreeView, self).hideColumn(col['num'])
 
-	def sort(self, key):
+	def sort(self, key, direction=0):
+		# direction 0: A-Z, 1: Z-A
 		self._log.debug('')
 
 		if not isinstance(key, int):
 			cols = self.columns().getColumnNames()
 			if key in cols:
 				key = cols.index(key)
-		self.model()._modelSort(key, 0)
+		self.model()._modelSort(key, direction)
 		self.sortBy = key
+
+	def setSortOrder(self, direction):
+		colname = self.model().modelSortConfig['name']
+		self.sort(colname, direction)
 
 	def sortTaskColumn(self, step, what): # hack - obviously this belongs to controller
 		col = self.columns().findOne('step', step)

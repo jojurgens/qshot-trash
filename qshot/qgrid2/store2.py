@@ -746,6 +746,8 @@ class _FlatGroupList(object):
 if 1:
 	def sort(self, parent, numcol, direction, is_summary_column=False,
 		     sortConfigRefactoring=None):
+		# direction 0/asc: A-Z, 1/desc: Z-A
+
 		if len(self.items)==1:
 			return
 		if LOGLEVELS['store.sort']:
