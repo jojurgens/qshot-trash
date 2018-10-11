@@ -144,23 +144,5 @@ def update(take,
 
 
 def get_master_version(take):
-
 	master_versions = [x for x in take.versions  if x.master]
 	return api.version.sort_by_step(master_versions)[-1]
-
-
-if __name__=='__main__':
-	versions = find('Version', projectname='hakkebakke', shotname='q008.7_s062.0')
-	takes = find('Take', projectname='hakkebakke', shotname='q008.7_s062.0')
-	takes[0].master_version()
-	takes
-##if __name__=='__main__':
-##	from qshot.sql.model import set_sqlite_session
-##	set_sqlite_session()
-##	project = Project('test')
-##	shot = Shot('shot1', project=project)
-##	project.add_to_session()
-##	take = create_if(project='test', shot='shot1', layer='anim')
-##	take2 = create_if(project='test', shot='shot1', layer='anim')
-##	assert take is take2
-##	assert take.code == 'shot1_anim_t1_x1'

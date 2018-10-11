@@ -254,10 +254,8 @@ class ReplyMail(NoteMail):
 		#return cleaned_recipients
 		return [{'email':'jo@qvisten.no'}]
 
-
 	def _collect_data(self, reply_id):
 		return super(ReplyMail, self)._collect_data(reply_id, reply=True)
-
 
 
 def send_mail_when_reply_added(reply_id, qt_widget=None):
@@ -265,7 +263,6 @@ def send_mail_when_reply_added(reply_id, qt_widget=None):
 	mail = ReplyMail(reply_id, qt_widget)
 	mail.send()
 	return mail
-
 
 def send_note_mail(note_id, recipients=None,  comment='',
                    callback=None, error_callback=None, qt_widget=None):
@@ -341,81 +338,3 @@ class _QtMailThread(object):
 
 			self.__class__._qthread = SendMailThread
 		return self.__class__._qthread
-
-
-if __name__=='__main__':
-	NOTE = {'attachment': None,
-		    'author': 'Yaprak',
-		    'code': 'both_sides',
-		    'content': '- this door will be used both ways, can you be sure that the back side is nicely modelled too?',
-		    'created_at': datetime.datetime(2015, 10, 21, 9, 30, 42),
-		    'created_by_str': 'Yaprak',
-		    'id': 14785,
-		    'link_code': 'door_school',
-		    'linked_entity_type': 'Asset',
-		    'project_id': 977L,
-		    'projectname': 'odd',
-		    'retired': False,
-		    'status': None,
-		    'step': 'model',
-		    'subject': 'both sides',
-		    'type': 'todo',
-		    'updated_at': datetime.datetime(2016, 1, 14, 21, 55, 35),
-		    'updated_by_id': None,
-		    'updated_by_str': 'Jo'}
-
-	REPLIES = [{'author': 'Jo',
-	                     'code': '2016-01-14 21:51:02.753000',
-	                     'content': 'fuck yo',
-	                     'created_at': datetime.datetime(2016, 1, 14, 21, 51, 2),
-	                     'entity_type': 'Reply',
-	                     'id': 747,
-	                     'note_id': 14785},
-		               {'author': 'Jo',
-		                'code': '2016-01-14 21:53:35.113000',
-		                'content': 'asdasd',
-		                'created_at': datetime.datetime(2016, 1, 14, 21, 53, 35),
-		                'entity_type': 'Reply',
-		                'id': 748,
-		                'note_id': 14785},
-		               {'author': 'Jo',
-		                'code': '2016-01-14 21:55:35.180000',
-		                'content': 'asdasdasd',
-		                'created_at': datetime.datetime(2016, 1, 14, 21, 55, 35),
-		                'entity_type': 'Reply',
-		                'id': 749,
-		                'note_id': 14785}]
-
-
-	data = {'author': 'Yaprak',
-		    'code': 'both_sides',
-	        'recipient': 'Your Grandomother',
-		    'content': '- this door will be used both ways, can you be sure that the back side is nicely modelled too?',
-		    'created_at': datetime.datetime(2015, 10, 21, 9, 30, 42),
-		    'id': 14785,
-		    'link_code': 'door_school',
-		    'linked_entity_type': 'Asset',
-		    'project_id': 977L,
-		    'projectname': 'odd',
-		    'status': None,
-		    'step': 'model',
-		    'subject': 'both sides',
-		    'type': 'todo',
-
-	        'reply_author': 'Jo',
-	        'reply_code': '2016-01-14 21:55:35.180000',
-	        'reply_content': 'asdasdasd',
-	        'reply_created_at': datetime.datetime(2016, 1, 14, 21, 55, 35),
-	        'reply_id': 749}
-
-####	from qshot.qt import QtGui
-####	qapp = QtGui.QApplication([])
-####	widget = QtGui.QWidget()
-##	try:
-##		send_mail_when_reply_added(sys.argv[1])
-##	except:
-##		send_mail_when_reply_added(421)
-##	print 'Did dingdang'
-
-if __name__=='__main__':
-	send_note_mail(13685)

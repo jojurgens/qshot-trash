@@ -453,37 +453,3 @@ def repr_(entity):
 	text = u"%s(code='%s', id=%s)" \
 			  % (entity['entity_type'], entity['code'][:20], entity['id'])
 	return text
-##	try:
-##		print text
-##	except:
-##		unicode_hell = []
-##		for x in text:
-##			try:
-##				unicode_hell.append(unicode(x))
-##			except:
-##				unicode_hell.append('#')
-##	return ''.join(unicode_hell)
-
-
-
-##	def to_dict(self, key):
-##		"""Returns an ordered dict of records by key"""
-##		from qshot.lib.dicts import odict
-##		records = odict()
-##		for rec in self.records:
-##			value = getattr(rec, key)
-##			if value in records:
-##				raise KeyError('Multiple ocurrennenenen')
-##			records[key] = value
-##		return records
-##
-##	def to_dictlist(self, key):
-##		"""Returns an ordered dict with lists of records by key"""
-##		from qshot.lib.dicts import odict
-##		records = odict()
-##		for rec in self.records:
-##			value = getattr(rec, key)
-##			if value in records:
-##				raise KeyError('Multiple ocurrennenenen')
-##			records[key] = value
-##		return records

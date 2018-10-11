@@ -201,31 +201,6 @@ def batch_update2(changes,
 		result[c.UNCHANGED2].extend(enttype_result[c.UNCHANGED])
 	return result
 
-# This hasnt been used in a very long while, so disabld until we can see if we want to keep it
-##def __update_raw(entity_type, changes):
-##	"""
-##	Execute an update SQL statement, using MySQLdb directly; not
-##	SqlAlchemy. This is a lot faster than ``_update_declarative``, which does
-##	use SqlAlchemy. However, changes will not be saved in the EventLog and you
-##	may get unexpected results, since no model validators are executed. will
-##	not be saved in the EventLog.
-##	"""
-##	# TODO: Raise if not all entities matched when doing batch_update
-##	statements = []
-##	for change in changes:
-##		for k, value in change.items():
-##			if k ('id','entity_type') or k.startswith('__'):# not in columns:
-##				continue
-##			statement = ('UPDATE {tablename} SET '
-##			             '{column}="{value}" '
-##			             'WHERE id={id}').format(tablename = entity_type,
-##			                                     column = k,
-##			                                     value = value,
-##			                                     id = change['id'])
-##			statements.append(statement)
-##	_execute_update(statements)
-##	return statement
-
 
 def _update_declarative(entity_type, changes, events, commit, precommit):
 	"""Perform given changes, using qshot.sql.model."""

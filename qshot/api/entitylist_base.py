@@ -346,15 +346,6 @@ class Entity(_basebase):
 			        '_html_summary_data',
 			        '_html_summary_frames',
 			    ]})
-##		if self._meta['virtual_columns']:
-##			self.__dict__.update(dict((_RELX+x,None) for x in self._meta['virtual_columns']))
-
-##			self.__class__._meta = {
-##			    'class': self.__class__,
-##			    'virtual_columns': getattr(self, '_virtual_columns', []),
-##			    'custom_columns': getattr(self, '_custom_columns', [])}
-
-
 
 	def __setattr__(self, key, value):
 		"""Monitor what attrs are set on object very strictly. This has no real
@@ -404,10 +395,6 @@ class Entity(_basebase):
 
 	__setitem__ = __setattr__
 
-##	def inject_buggers(self, data):
-##		for k,v in data.items():
-##			self.__setattr__(k, v)
-
 	def __getitem__(self, key):
 		if key in self.__dict__:
 			return self.__dict__[key]
@@ -429,8 +416,6 @@ class Entity(_basebase):
 
 	def __iter__(self):
 		columns = self._KoLuMnS
-		#schema = self._schema
-		#keys = sorted(self.__dict__.keys())
 		for k in self._KoLuMnS:
 			if k not in self.__dict__:
 				warnings.warn('key in _KoLuMnS but not in dict: %s' % k)
@@ -641,12 +626,6 @@ class Entity(_basebase):
 			self._KoLuMnS[key] = 'set_relationship_attr'
 			return elist
 		else:
-##			# fastgrid
-##			if inject_hack_shit:# @ent_or_dict
-##				self.__dict__[_RELX+key] = value
-##				# /fastgrid
-##			else:
-##				self.__dict__[_RELX+key] = value
 			self.__dict__[_RELX+key] = value
 			self._KoLuMnS[key] = 'set_relationship_attr'
 			return value
@@ -694,9 +673,6 @@ class _List_BaseClass(object):
 				txt.append(str(type(x)) + ' unicode error')
 		if len(self.data)>max_length:
 			txt.append('... (trunctated)')
-
-##		if len(self.data) > 100:
-##			return '
 		return repr(txt)
 
 	def repr_object(self, html=False):
@@ -743,11 +719,6 @@ class _List_BaseClass(object):
 		self._type_check(item)
 		self.data.insert(i, item)
 
-##	def pop(self, i=-1): return self.data.pop(i)
-##	def remove(self, item): self.data.remove(item)
-##	def count(self, item): return self.data.count(item)
-##	def index(self, item, *args): return self.data.index(item, *args)
-##	def reverse(self): self.data.reverse()
 	def sort(self, *args, **kwds): self.data.sort(*args, **kwds)
 
 	def extend(self, other):
@@ -781,14 +752,6 @@ class EntityList(_List_BaseClass, _basebase):
 			self._records, self._raw = [], []
 			return
 		self.__class__._call_counter +=1
-		#if not queryset:
-##		if isinstance(queryset, list):
-##			self._raw = queryset[:]
-##			self.entity_type = queryset[0]['entity_type']
-##			for k in ('_queryset','_config','_records','_connection'):
-##				self.__dict__[k] = None
-##				self.DICT = self.__dict__
-##				return
 
 		self._queryset = queryset
 		if queryset is not None: # bug: using 'if queryset' calls __len__
@@ -799,7 +762,6 @@ class EntityList(_List_BaseClass, _basebase):
 			if self.entity_type == 'Entity':
 				self.entity_type = None
 
-		#self._columns = columns
 		if map_entity is None:
 			map_entity = _qshot._QGRID_ENTITY
 		self._config = {
@@ -882,7 +844,6 @@ class EntityList(_List_BaseClass, _basebase):
 				raise QueryError('Query has not been executed (api.LAZY_EXECUTE)')
 			if getattr(self, '_expired', None):
 				raise QueryError('Query has expired')
-			#if self._config['auto_execute']:
 			self.execute()
 		return self._raw
 
@@ -946,19 +907,8 @@ class EntityList(_List_BaseClass, _basebase):
 		if return_result_only:
 			return result
 		return querystring, connection, result
-##	def execute2(self, connection_or_expire=True):
-##		"""Same as ``execute()`` but auto expires queries"""
-##		if connection_or_expire not in (None,True,False):
-##			self.execute(connection=connection_or_expire)
-##		else:
-##			self.execute(expire=connection_or_expire)
-##		return self
-
 
 	def _cast_to_entity(self, map_entity=None):
-		#len(self)
-##		self._timing['add projectcache/init entities'] = time.time()
-##		for row in self._raw:
 		if map_entity is None:
 			map_entity = self._config['map_entity']
 
@@ -978,13 +928,6 @@ class EntityList(_List_BaseClass, _basebase):
 					if 'projectname' not in row and row['project']:
 						row['projectname'] = row['project']['code']
 			self._timing['projectcache'] = time.time()-tm
-
-##		if self.entity_type in ['V NO FUCK YOU ersion', 'Task']:
-##			# this may fail if we're only fetching subset of columns
-##			try:
-##				self.sort_by(['link', 'step'], in_place=False)
-##			except:# _qshot.FilterError:
-##				pass
 
 		tm = time.time()
 		ENTITIES = False
@@ -1015,18 +958,8 @@ class EntityList(_List_BaseClass, _basebase):
 				# no worries; it's only used for debug (haha)
 				self._by_code_[x['code']] = x
 
-##		self._timing['add projectcache/init entities'] = \
-##		    round(time.time()-self._timing['add projectcache/init entities'], 3)
-
 
 	def _inject_data(self, data, raw=True, make_nice=True):
-		"""
-		assets = [a.extract() for a in assets]
-		import api.entitylist
-		asset_entities = map(api.entitylist.AssetEntity, assets)
-		assetlist = api.entitylist.AssetList()
-		assetlist._inject_data(asset_entities)
-		"""
 		self._raw = data
 		self._expired = True
 		self._count = len(data)
@@ -1058,45 +991,12 @@ class EntityList(_List_BaseClass, _basebase):
 
 	def __queryset_methods(): pass
 
-##	@_cleanup_
-##	def gr oup_by(self, *columns):
-##		se lf._queryset.group_by(*columns)
-##	@_clea nup_
-##	def or der_by(self, *columns):
-##		se lf._queryset.order_by(*columns)
-##	@_clea nup_
-##	def	ad d_expressions(self, *expressions):
-##		se lf._queryset.add_expressions(*expressions)
-##	@_clea nup_
-##	def ad d_text_search(self, entity_type, text):
-##		se lf._queryset.add_expressions(entity_type, text)
-##	@_clea nup_
-##	def ad d_project(self, project):
-##		se lf._queryset.add_project(project)
-##	@_clea nup_
-##	def in clude_ids(self, ids):
-##		se lf._queryset.include_ids(ids)
-##	@_clea nup_
-##	def ad d_linked(self, linked, goddamn_linked_task_hack):
-##		se lf._queryset.add_linked(linked, goddamn_linked_task_hack)
-##	@_clea nup_
-##	def ad d_joins(self, joins):
-##		se lf._queryset.add_joins(add_joins)
-##	@_clea nup_
-##	def ad d_filter(self, *args):
-##		se lf._queryset.filter(*args)
-##	@_clea nup_
-##	def jo in(self, attrs, filters=None):
-##		se lf._queryset.join(*args)
-
 	def sort_by(self, keys=None, data=None, in_place=True): # raw only
 		data = data or self._raw
 		if not data:
 			return
 		if isinstance(keys, basestring):
 			what = [keys]
-		#if what != ['step']:
-		#	raise ArgumentError('Only step supported')
 		entity_type = [e['entity_type'] for e in data][0]
 
 		data_sorted = []
@@ -1104,13 +1004,10 @@ class EntityList(_List_BaseClass, _basebase):
 			entry_sortkey = []
 			for key in keys:
 				if entity_type=='Version' and key=='link':
-					#if self._get_version_linktype(x) ==
-					#link_name_hack = '_'.join(x['code'].split('_')[:-1])
 					link_name_hack = x['code'][:13]
 					entry_sortkey.append(link_name_hack)
 				elif entity_type=='Task' and key=='link':
 					if x['link_type'] == 'Shot':
-						# TASK LINKED ENTITY_ NAME!!!
 						entry_sortkey.append(x['code'][:13])
 					elif x['link_type'] == 'Sequence':
 						entry_sortkey.append(x['code'][:6])
@@ -1154,7 +1051,6 @@ class EntityList(_List_BaseClass, _basebase):
 
 			data_sorted.append([unicode(entry_sortkey), x])
 
-		#data_sorted = [('-'.join(x[0], x[1] for x in data_sorted]
 		data_sorted = sorted(data_sorted, key=lambda x: x[0])
 
 		result = []
@@ -1191,12 +1087,10 @@ class EntityList(_List_BaseClass, _basebase):
 	@property
 	def codes(self):
 		return [x.code for x in self]
+
 	@property
 	def ids(self):
 		return [int(x.id) for x in self]
-##	@property
-##	def by_project(self):
-##		return [x.code for x in self]
 
 	def collate(self, key):
 		values = []
@@ -1311,43 +1205,3 @@ class EntityList(_List_BaseClass, _basebase):
 				raise qshot.exc.QueryRefactorError(_RELX+key)
 			setattr(self, _RELX+key, func())
 		return getattr(self, _RELX+key)
-
-
-##if __name__=='__main__':
-##	import qshot.api as api
-##	#asses = find('Asset', projectname='odd')
-##	#print asses._repr_html_()
-##	assets = api.find('Asset', projectname='olsenbanden_2016')
-##	print ', '.join([ass.code for ass in assets])
-##	tasks = assets.fetch_tasks(status='fin', step='model')
-##	print tasks
-
-if __name__=='__main__':
-	# TEST m2m REFACTOR
-	import qshot.api as api
-	projectname = 'elias'
-##	db_tasks = m.Task.find(m.Task.projectname==projectname,
-##	                       #m.Task.usernames != None,
-##	                       #m.Task.usernames != '',
-##	                       joinedload=['users'])
-	api_1_tasks = api.find('Task', [['projectname','is',projectname]])
-##	api_1_users = api_1_tasks._fetch_many_to_many('User', JUST_REDO_THIS_FUCKING_HACK=False)
-	print
-	api_2_tasks = api.find('Task', [['projectname','is',projectname]])
-	api_2_users = api_2_tasks._fetch_many_to_many('User', JUST_REDO_THIS_FUCKING_HACK=True)
-
-
-##	users = m.User.find()
-##	users = dict((usr.shortname.lower(), usr) for usr in users)
-##
-##	users2 = api.find('User')
-##
-##	assert len(task2) == len(tasks)
-##	assert len(users2) == len(users)
-##	usrs = task2.users
-##	def prent(x):
-##		if print_:
-##			print x
-##
-##	changed = []
-##	errors = []

@@ -225,8 +225,6 @@ def create_galleryitem(
 			# this way, but it's faster.
 			# todo: generate events properly when just setting project_id, asset_id
 			args['%s_id' % entity['entity_type'].lower()] = entity['id']
-##		#elif entity['entity_type']=='Project':
-##		#	args['project_id'] = entity['id']
 
 		check_unicode_keywords = {} # raymond bug fix
 		for k,v in args.items():
@@ -259,7 +257,6 @@ def create_galleryitem(
 	if records: # todo: extract thumbnail shit to separate function
 		AF.commit()
 		_log(2, 'Comitted database record %s'%record, verbosity, start_time)
-##		#self.load([entity], force=True, clear=False)
 
 		# create thumbnails and add to database records
 		ERRORS = []
@@ -408,14 +405,8 @@ def _exclude_existing(entity, files):
 	                     AF.link_type==entity['entity_type'],
 	                     retired = False)
 
-# needs improvements: unretire if retired entity already exists
-# comparing by size/date may not work; only compare path - OR only date/hour
-##	assetfiles_retired = dict((af.path, af) for af in assetfiles if af.retired)
-##	if BETTER_CHECK:
 	assetfiles = dict(((af.code.lower(), str(af.file_modified)), af)\
 	                  for af in assetfiles)
-##	else:
-##		assetfiles         = [af.path for af in assetfiles if not af.retired]
 
 	existing = []
 	new = []
@@ -433,13 +424,9 @@ def _exclude_existing(entity, files):
 		file_modified = f.created().datetime
 		file_size     = int(ceil(f.size_kb()))
 
-# needs improvements: unretire if retired entity already exists
-##		if f in assetfiles_retired:
-##			assetfiles_retired[f].retired = False
-##			records.append(assetfiles_retired[f])
-##			continue
+		# needs improvements: unretire if retired entity already exists
+		# comparing by size/date may not work; only compare path - OR only date/hour
 
-##		if BETTER_CHECK:
 		key = (f.stem.lower(), str(file_modified).split('.')[0])
 		if key in assetfiles:
 			existing.append([f, assetfiles[key]])
@@ -615,19 +602,6 @@ def __stoopid_path_hackshit(Path, path, start_time, _log):
 	else:
 		path = Path(path)
 
-##	if not path.exists():# and 'beauty' not in path:
-##		# temp beauty hack
-##		parent, num, ext = path.splitnum()
-##		if parent[-1] == '.':
-##			parent = parent[:-1]
-##		path = Path('{parent}-beauty.{num}{ext}'.format(**locals()))
-##		if not path.exists():
-##			filler = path.parent.files('*.exr')
-##			if filler and '_beauty' in filler[0]:
-##			# even more temp hack until changing path template in submitter
-##				path = Path('{parent}.{num}_beauty{ext}'.format(**locals()))
-##		_log(1, "Add 'beauty' to filename", 1, start_time)
-
 	if path.exists():
 		return path
 	else:
@@ -642,99 +616,4 @@ def __stoopid_path_hackshit(Path, path, start_time, _log):
 			path = Path(goddamn.format(**locals()))
 			if path.exists():
 				return path
-
-##		if len(num)==4:
-##			num = int(num)
-##			path = Path('{parent}-beauty.{num:05d}.png'.format(**locals()))
-##			if path.exists():
-##				_log(1, "Use 4 digit padding", 1, start_time)
-##				return path
-##
-##			path = Path('{parent}.{num:05d}_beauty.png'.format(**locals()))
-##		else:
-##			num = int(num)
-##			path = Path('{parent}-beauty.{num}.png'.format(**locals()))
-##			_log(1, "Use 5 digit padding", 1, start_time)
-##	if not path.exists():
-##		_log(1, 'Failed to replace path "%s" with "%s"' % (orig_path, path), 1, start_time)
 	raise OSError('File not found '+orig_path)
-	#return path
-
-# stupid man:
-##	try:
-##		(entity_type, projectname, code, imagetype, version,
-##		 framenumber, single_frame, qube_label, path) = sys.argv[1:]
-##	except ValueError:
-##		#elias render q014.2_s017.0 "{'single_frame': '', 'ass_id': 160691, 'projectname': u'elias', 'single_frame_layer': True, 'render_id': 160691, 'version': 'v001', 'shotname': u'q014.2_s017.0', 'gallery': False}"
-##		projectname, step, code, data = sys.argv[1:]
-##		data = eval(data)
-##		entity_type = 'Shot'
-##		imagetype = 'RenderTest'
-##		version = data['version']
-##	_log(1, 'Import database model', 1, start_time)
-
-if __name__=='__main__':
-	# works on rws02,sm06,stasjon54,rws04,stasjon52,smunit04,sm02,rws04
-	start_time = time.time()
-	_log(1, str(sys.argv), 1, start_time)
-
-	from qshot.sql.model import TABLES
-	_log(1, 'Import database model', 1, start_time)
-
-	"""
-	('{python} {pyfile} Shot '
-	               '{projectname} {shotname} RenderTest {version} {framenumber} {single_frame} '
-		          ' {label} {path}"').format(**locals())
-	Shot knutsen q016.0_s015.0 RenderTest SviskeBalle 6666 middle
-	N:/knutsen/footage/q016.0/testrenders/qshot_test_v001/q016.0_s015.0_qshot_test_v001.5328.exr"
-	"""
-	['Shot',
-	 'elias',
-	 'q077.0_s003.0',
-	 'RenderTest',
-	 'v009',
-	 '1601',
-	 '8a964230-1eb0-11e7-a1ae-180373326c4f',
-	 'N:/elias/footage/q077.0/shots/q077.0_s003.0/output_render/main-v009/q077.0_s003.0-main-v009-%s.1601.exr']
-	if len(sys.argv)==10:
-		(entity_type, projectname, code, imagetype, version,
-		 framenumber, single_frame, qube_label, path) = sys.argv[1:]
-	else:
-		(entity_type, projectname, code, imagetype, version,
-		 framenumber, qube_label, path) = sys.argv[1:]
-		single_frame = str(framenumber)
-	print """
-	entity_type:  {entity_type}
-	projectname:  {projectname}
-	code:   {code}
-	imagetype:  {imagetype}
-	version:  {version}
-	single_frame:  {single_frame}
-	framenumber:  {framenumber}
-	qube_label:  {qube_label}
-	path:  {path}""".format(**locals())
-
-	_log(1, 'Import database model', 1, start_time)
-
-	table = TABLES[entity_type]
-	entity = table.find_one(table.projectname==projectname,
-	                        table.code==code)
-	_log(1, 'Found database entity: %s' % entity, 1, start_time)
-
-	path = __stoopid_path_hackshit(Path, path, start_time, _log)
-	_log(1, 'Qshot party: %s' % path, 1, start_time)
-
-
-	x = create(entity = entity,
-		       dropped = path,
-		       type = imagetype,
-		       version = version,
-	           framenumber = framenumber,
-	           single_frame = '',
-	           qube_label = qube_label,
-	           #type = 'RenderTest',
-	           errors = 'strict',
-	           verbosity = 3,
-	           start_time = start_time,
-	           refresh = True)
-	_log(1, 'Done', 1, start_time)

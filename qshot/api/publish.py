@@ -20,7 +20,6 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 	Get ProjectFile record for workfile (matches on project-relative path), or
 	create new one. Normally, the workfile argument is just the path to file,
 	but it can also be an actual WorkFile database record."""
-##	kwargs['force_create_new_record'] = True  # debug danger!
 
 	# Check arguments
 	# Stupid Python doesn't understand positional args when they're passed through **kwargs
@@ -35,8 +34,6 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 		entity = [entity]
 	assert isinstance(entity_type, (type(None), basestring)), TypeError('entity_type')
 	assert isinstance(workfile, (basestring, m.ProjectFile)), TypeError('workfile')
-##	assert api.is_resolveable(project), TypeError('project')
-##	assert isinstance(entity[0], m.Asset), TypeError('entity')
 
 	if isinstance(thumbnail, dict):
 		thumbnail = str(thumbnail)
@@ -235,8 +232,6 @@ def register_publish(workfile, release_files, public_files, snapshot_file='',
 		pub.commit()
 		print 'COMMIT PUBLISH'
 	return pub
-
-
 
 
 def update_filedata(filedata, path, prefix='file'):

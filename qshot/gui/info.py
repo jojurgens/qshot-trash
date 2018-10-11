@@ -1,5 +1,3 @@
-import qshot.ui.icons.qrc
-
 TAGS = {
     'title_width': 100,
     'td': '<td>',

@@ -224,12 +224,6 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 		thumbnail_data['thumbnail_source'] = str(source_copy).replace('//','/')
 		_LOG.debug('Copied source to cache folder (%s > %s)' % (source, source_copy))
 
-
-		# NO THIS IS ALREADY DONE, DAMNIT
-##		# Save the thumbnail data to encoded dict on entity record
-##		# Remove 'filmstrip' and 'thumbnail' from dict, if they should be present
-##		svae_thumbnail_data = thumbnail_data.copy();
-##		svae_thumbnail_data.pop('thumbnail', None); svae_thumbnail_data.pop('filmstrip', None);
 		entity._thumbnail = str(thumbnail_data)
 
 		TIMER.log('Start save to db')
@@ -309,8 +303,6 @@ def convert_image(source, target, fit='16:9',
 
 	if 1:
 		flagstring = ''
-		#fit = fit or 'width'
-##		crop = ''
 		if fit=='match_source':
 			if source_width==source_height:
 				_LOG.debug('Fit=match_source, square')
@@ -470,9 +462,6 @@ def copy_source_image(projectname, entity_type, entity_id, source,
 		else:
 			source_backup = Path(storage+'/thumbnail_source',
 				                 entity_type, entity_id, source.name)
-
-	# Some kind'a strange hang here, so some extra logging for a while...
-
 
 	# Some kind'a strange hang here, so some extra logging for a while...
 	tm = time.time()

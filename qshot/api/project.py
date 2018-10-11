@@ -136,13 +136,3 @@ def create_default_project():
 	project.add_to_session()
 	project.commit()
 	return project
-
-if __name__=='__main__':
-	pcache = ProjectCache
-	get_active_projects            = pcache.get_active_projects()
-	get_active_projects2           = pcache.get_active_projects2()
-	get_active_projects_with_tasks = pcache.get_active_projects_with_tasks()
-	solan2a = pcache.get_project('solan2')
-	solan2b  = pcache.get_project(879)
-	solan2c  = pcache.get_project('big_buck_bunny')
-	solan2a

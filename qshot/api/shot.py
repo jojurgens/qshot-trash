@@ -200,8 +200,6 @@ def copy_shotdata(source_shot, target_shot,
                   copy_asset_assignments = True,
                   copy_versions=True,
                   columns=None):
-##	from qshot.sql.schema import SCHEMA
-##	import itertools
 	source_shot = base.resolve('Shot', source_shot)
 	target_shot = base.resolve('Shot', target_shot)
 
@@ -230,8 +228,6 @@ def copy_shotdata(source_shot, target_shot,
 	                'sched_anim',
 	                'sched_date',
 	                'sched_dop',
-	                #'sched_light_time',
-	                #'sched_setup_time',
 	                'sched_unit',
 	                'screenplay',
 	                'sec_per_day',
@@ -535,9 +531,6 @@ def get_neighbours(shot, versions=False):
 		return shots[-2], None
 	else:
 		return shots[idx-1], shots[idx+1]
-
-
-
 
 
 def link_shots(parent, children, commit=True):

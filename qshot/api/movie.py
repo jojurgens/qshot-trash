@@ -288,17 +288,14 @@ def set_movie_info(movies, clear=False, commit=100):
 		movies = [movies]
 	import qshot.lib.video as video
 	for i, movie in enumerate(movies):
-##		if i<646:
-##			continue
 		if clear:
 			movie.status = ''
 			movie._info = ''
 			movie.info_date = None
-		#try:
+			
 		info = video.MediaInfo(movie['path_base'])
 		print 'MediaInfo %i of %i: %s' % (i+1, len(movies), movie.path_base)
-		#except:
-		#	continue
+		
 		if (info['duration'],info['width']) == ('?','?'):
 			errors.append(movie)
 			movie.status = 'rej'
@@ -358,27 +355,6 @@ def _sync_movies_versions(projectname, step=qshot._NO_VALUE):
 	# version as source for the comp movie. So do not set the version on
 	# movies to either denoise or cleanup, since we dont know if it's based
 	# on the denoise, cleanup or comp version
-	"""
-	_DECLARATIVE = True
-	def sync_movies_versions(projectname, step=qshot._NO_VALUE):
-	    tm = time.time()
-	    versions = find('Version', shotname='q001.0_s001.0',
-	                        projectname=projectname, step='comp').execute()
-	    print 'Found %i versions in %i sec' % (len(versions), round(time.time()-tm, 3))
-	    tm = time.time()
-	    movies   = find('Movie', shotname='q001.0_s001.0',
-	                        projectname=projectname, step='comp')
-	    print 'Found %i movies in %i sec' % (len(versions), round(time.time()-tm, 3))
-
-	    #movies_by_code = dict((x['code'], x) for x in movies)
-	    versions_by_shot = dict((v['shotname'], []) for v in versions)
-	    for v in versions:
-	        if v.step in ('cleanup','denoise','comp'):
-	            versions_by_shot[v.shotname].append(v)
-
-	    for mov in movies:
-	        mov.shotname, versions_by_shot[mov.shotname]
-	"""
 	tm = time.time()
 	versions = find('Version', projectname=projectname, step=step).execute()
 	print 'Found %i versions in %i sec' % (len(versions), round(time.time()-tm, 3))
@@ -452,64 +428,8 @@ def _copy_info_lalala():
 
 	def activity(changes=None, result=None, **kwargs):
 		return
-##		for res in result['changed'].values():
-##			print res['record']
-##			for c in res['changes']:
-##				try:
-##					if isinstance(c['old_value'], basestring):
-##						c['old_value'] = u"'%s'" % c['old_value']
-##					if isinstance(c['new_value'], basestring):
-##						c['new_value'] = u"'%s'" % c['new_value']
-##					print "    {column}: {old_value} > {new_value}".format(**c)
-##				except:
-##					print 'PRINT ERROR'
-
 
 	db.batch_update('Movie', updates,
 	                    declarative=False,
 	                    callback=activity,
 	                    events=False)
-
-
-##if __name__=='__main__':
-##	_copy_info_lalala()
-
-
-if __name__=='__main__':
-	#if 'qshot-dev' in __file__:
-	#	find_outdated_movies('solan2', 'comp')
-	#if 'qshot-dev' not in __file__:
-
-	# huh, movie.py broke on Carl's machine if Rollbar enabled
-	## qshot.attach_rollbar()
-
-	if len(sys.argv)>1:
-		projectname = sys.argv[1]
-##		if 'solan' in projectname or 'solan' in projectname:
-##			_batch_update_solan()
-##			movs = Movie.find(Movie._info==None,
-##			                  or_(Movie.info_date==None,
-##			                      Movie.info_date < Movie.file_date),
-##			                  Movie.projectname=='solan2')
-##		else:
-		scan_movies(projectname)
-		movs = Movie.query().filter(or_(Movie._info==None,
-	                                    Movie.info_date==None,
-	                                    Movie.info_date < Movie.file_date),
-	                                Movie.projectname==projectname).all()
-##			movs2 = find('Movie', [['info', 'is', None],
-##			                           ['info_date', 'smaller', Movie.file_date],
-##			                           )
-##	else:
-##		#_batch_update_solan()
-##		scan_movies()
-##		#print 'Set info on %i movies' % len(movs)
-##		movs = Movie.find(Movie.projectname==projectname,
-##		                  or_(Movie.info_date==None,
-##			                  Movie.info_date < Movie.file_date))
-
-	set_movie_info(movs)
-	print 'Done'
-
-	import time
-	time.sleep(1)

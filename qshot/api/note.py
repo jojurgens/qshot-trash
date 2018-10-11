@@ -672,8 +672,6 @@ def find_notes_by_linked_entity(link_type,
 	if link_type == 'Task':
 		# fottland request 2014-09-18
 		# Here we're assuming that `linked_entity` has been set on the task.
-		# This is usually done by `reader2.find_tasks_new()`, but of course
-		# there's no guarantee that that's the case, so...
 		try:
 			link_type = parent_entity['linked_entity']['entity_type']
 			linked_id = parent_entity['linked_entity']['id']
@@ -685,11 +683,6 @@ def find_notes_by_linked_entity(link_type,
 	"""
 	if link_type == 'Task':
 		# fottland request 2014-09-18
-		link_type, linked_id = api_task.get_linked_entity(parent_entity)
-		# notebranch
-		##link_type2 = parent_entity['linked_entity']['entity_type']
-		##linked_id2 = parent_entity['linked_entity']['id']
-		##assert (link_type, linked_id) == (link_type2, linked_id2)
 	else:
 		if parent_entity['entity_type'] == 'Cut':
 			# Cut page displays Shot notes
@@ -699,11 +692,6 @@ def find_notes_by_linked_entity(link_type,
 
 	table = m.TABLES[link_type]
 
-##	if CONFIG.debug['joinload_entities_with_notes']:
-##		query = Note.query(joinedload=('assets','shots','tasks'))\
-##		                .join(table.notes)\
-##		                .filter(table.id==linked_id)
-	# note merge: 3.0 - query = Note.query().join(table.notes)
 	if link_type=='Shot':
 		# xeftt1
 		query = Note.query(joinedload=['versions','tasks','assetfiles'])
@@ -909,14 +897,3 @@ def remove_annotated_image(note, attachment, delete=False, revert_annotations=Fa
 	if commit:
 		note.commit()
 	return note
-
-
-##	import imp, sys
-##	import qshot
-##	test = imp.load_module('test', *imp.find_module('api_note', [qshot.testdir]))
-##	test._run()
-
-##if __name__=='__main__':
-##	create_note('foo', 'bar',
-##		   project = 'big_buck_bunny',
-##		   assets = ['rabbit'])

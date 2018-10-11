@@ -2,7 +2,6 @@ import sys
 import qshot
 from qshot.sql.model import Asset, ProjectFile
 import qshot.icons2 as qicons
-import qshot.ui.icons.qrc
 import qshot.ui.icons_gui.gui_qrc
 from qshot._config.step import STEPS3
 import qshot.apps.published.lib as lib

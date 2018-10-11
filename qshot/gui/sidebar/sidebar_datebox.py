@@ -134,48 +134,15 @@ class VersionDateBox(DateBox):
 			return {}
 
 		args = self.getGuiValues()
-		##oldest = (self.gui.w_oldest.isChecked()\
-		##	       or self.gui.w_oldest_or_newest.isChecked())
-		##newest = (self.gui.w_newest.isChecked() \
-		##	        or self.gui.w_oldest_or_newest.isChecked())
-		##if not oldest and not newest:
-		##	return {}
-		##if not args['oldest'] and not args['newest']:
-		##	return {}
-
-		##start_date = self.gui.w_start_date.date().toPyDate()
-		##if self.gui.w_until.isChecked():
-		##	end_date = self.gui.w_end_date.date().toPyDate()
-		##else:
-		##	end_date = None
 		if not args['end_date_enable']: # Do not filter by end date if 'Until' checkbox is off
 			args['end_date'] = None
 
-		##before_after = self.gui.w_before_after.currentText()
-
-		##conditions = []
-#		conditions_enddate = []
-		##clause_operators = {'On/Before': 'smaller_or_equal',
-		##	                'On': 'is',
-		##	                'On/After': 'larger_or_equal'}
-
-		# only use is (=) operator when start_date and end_date have same value
-		##if start_date==end_date:
-		##	before_after = 'On'
 		# If start and end have same values, we'll just do a basic `equals` query
 		args['before_after'] = ('On' if args['start_date']==args['end_date']
 		                        else args['before_after'])
 
 		clauses = self._fromDateClause(**args)
-#		#else:
-#		#	clauses = _date_clause('oldest', clause_operators[before_after], start_date)
-#		elif newest:
-#			if before_after=='On':
-#				clauses = _date_clause('newest', 'larger_or_equal', start_date)
-#			else:
-#				clauses = _date_clause('newest', clause_operators[before_after], start_date)
 
-		# gotta fix condition nesting in api
 		if isinstance(clauses, dict):
 			conditions = clauses
 		else:
@@ -183,48 +150,6 @@ class VersionDateBox(DateBox):
 			    'conditions': clauses,
 			    'operator': 'all'
 			}
-
-##		if args['end_date']:
-##			if args['end_date'] == args['start_date']:
-##				# If from and until dates are the same, shouldnt we just be getting
-##				# jobs from that day? Not sure, so just ignore it
-##				pass
-##			else:
-####				if args['oldest'] and args['newest']:
-####					clauses2 = _date_clause('oldest', 'smaller_or_equal',
-####					                       args['end_date'])
-####					clauses2.extend(_date_clause('newest', 'smaller_or_equal',
-####					                             args['end_date']))
-####				else:
-####					##field = 'oldest' if oldest else 'newest'
-####					clauses2 = _date_clause('oldest' if args['oldest'] else 'newest',
-####						                    'smaller_or_equal', args['end_date'])
-####					##clauses2 = [['oldest', 'smaller_or_equal', end_date],
-####					##	        ['newest',  'smaller_or_equal', end_date]]
-####				##elif oldest:
-####				##	clauses2 = [['oldest', 'smaller_or_equal', end_date]]
-####				##elif newest:
-####				##	clauses2 = [['newest', 'smaller_or_equal', end_date]]
-##				clauses = self._fromDateClause(
-##				                     oldest = args['oldest'],
-##				                     newest = args['newest'],
-##				                     start_date = None,
-##				                     end_date = args['end_date'],
-##				                     oldest_or_newest = args['oldest_or_newest'],
-##				                     before_after = 'On/Before')
-##				print 'anus'
-##				print clauses
-##				conditions['conditions'].extend(clauses)
-##				#conditions = {
-##				#    'conditions': [
-##				#        conditions,
-##				#        {
-##				#            'conditions': clauses2,
-##				#            'operator': 'any'
-##				#        }
-##				#    ],
-##				#    'operator': 'all'
-##				#}
 		#if caller=='SideBar.getSidebarFilters':
 		#	import pprint
 		#	pprint.pprint(conditions)
@@ -238,15 +163,6 @@ class VersionDateBox(DateBox):
 			                'On/After': 'larger_or_equal'}
 
 		if oldest_or_newest:
-			## Searching by BOTH oldest and newest is kind'a hard, and the results
-			## may seem a bit unclear, so we'll try to use only Newest and see how it goes
-			# nah, it MIGHT be okay
-			#clauses = []
-			#clauses = _date_clause('oldest', clause_operators[before_after],
-			#                       start_date, end_date)
-			#clauses.extend(
-			#    _date_clause('newest', clause_operators[before_after],
-			#                 start_date, end_date))
 			oldest = _date_clause('oldest', clause_operators[before_after],
 			                      start_date, end_date)
 			newest = _date_clause('newest', clause_operators[before_after],
@@ -326,21 +242,6 @@ class VersionDateBox(DateBox):
 class GalleryDateBox(VersionDateBox):
 	import qshot.ui.sidebar_assetfile_date_ui as _ui_file
 
-	def appPrefs_boxGetState(self):
-		gui = self.gui
-		data = {
-		    'enabled':      not qth.getValue(gui.enable_filters),
-		    'what':         ('file_date' if qth.getValue(gui.w_file_date)
-		                     else ('date_added' if qth.getValue(gui.w_date_added) else '')),
-		    'from_date':    qth.getValue(gui.w_from_date),
-		    'until_date':   qth.getValue(gui.w_until_date),
-		    'started':      qth.getValue(gui.w_started),
-		    'finished':     qth.getValue(gui.w_finished),
-		    'until':        qth.getValue(gui.w_until),
-		    'before_after': qth.getValue(gui.w_before_after),
-		    'started_or_finished': qth.getValue(gui.w_started_or_finished)
-		}
-		return data
 
 
 def _date_clause(field, operator, date, date_until=None):

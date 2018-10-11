@@ -149,9 +149,7 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 				fit = ('','square')[entity_type in ('Asset','User')]# move to config
 				if entity_type=='Project':
 					fit = '16:9'
-
-
-		# 2.6.6 gfs
+					
 		if ent['entity_type'] == 'Assetfile' and ent.format=='movie':
 			# Hack: Preserve existing thumhnail
 			thumbnail_data = ent.thumbnail

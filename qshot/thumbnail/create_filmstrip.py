@@ -77,7 +77,6 @@ class CreateThumbnailFilmstrip(object):
 					self.length = length
 				else:
 					return
-
 			# if self.rotate is None, use same value as has previosly been set on the Version (if any)
 			self.rotate = ent.rotate if self.rotate is None else self.rotate
 		elif self.is_movie:
@@ -132,8 +131,6 @@ class CreateThumbnailFilmstrip(object):
 			qshot.PRINT('FAIL: %s' % self.entity)
 		else:
 			self.gapsize, self.frames, self.framenums = x
-
-			#prinxt ent, self.length, len(self.frames)#, '-', self.length / 15, self.length / 15
 			self.entry = ent.thumbnail.copy()
 			self.entry.update({'source': self.path,
 				               'ext': self.ext})
@@ -149,8 +146,6 @@ class CreateThumbnailFilmstrip(object):
 					'thumbnail_sizes':   ','.join(map(str, [64, 128, 240, 320, 512, 720])),
 					'thumbnail_created_at': datetime.datetime.now(),
 					't-rev': qshot.__detailed_version__})
-				#'thumbnail_source_date':
-				#'thumbnail_source_modified': None,
 
 			if self.create_filmstrip:
 				self.entry.update({
@@ -229,7 +224,6 @@ class CreateThumbnailFilmstrip(object):
 			if hq_path.parent.exists():
 				self.path = hq_path
 
-
 	def _get_frames_framenums(self, create_filmstrip, length, v, ext, path):
 		ent = self.entity
 		gapsize = None
@@ -272,7 +266,6 @@ class CreateThumbnailFilmstrip(object):
 						gapsize = 2
 
 		if self.create_filmstrip and gapsize:
-			# oh lord, that old bug
 			# Extract this to function
 			if self.is_movie:
 				if self.entity_type=='Assetfile' and self.entity.format=='movie':# 2.6.6 gfs
@@ -304,8 +297,6 @@ class CreateThumbnailFilmstrip(object):
 
 
 	def _do_create_thumbnail(self, frames, path, rotate, path_thumbnail, entry):
-##		self.targetdir.mkdir()
-
 		if self.is_movie:
 			source = self.frames[int(len(self.frames)/2)]
 			num = int(Path(source).splitnum()[1])
@@ -382,8 +373,6 @@ class CreateThumbnailFilmstrip(object):
 		for k,x in self.entry.items():
 			data['-ENTRY: %s'%k] = x
 		return data
-
-
 
 	def _do_create_filmstrip(self, frames, path, rotate, entry, path_filmstrip, fps):
 		self.targetdir.mkdir()
@@ -540,15 +529,10 @@ def _is_up_to_date(what, v, print_=False):
 	if not entry:
 		return False
 	if what == 'thumbnail':
-		# 2.6.6 gfs
-		#if '%s' in entry['thumbnail_path']: # not needed on version
 		thumbnails = [Path(entry['thumbnail_path'] % s)
 	                  for s in entry['thumbnail_sizes']]
-		#else:
-		#	thumbnails = [Path(entry['thumbnail_path'])]
 		if any([not x.exists() for x in thumbnails]):
 			return False
-		#created = sorted([x.modified().datetime for x in thumbnails])
 		return all([x.modified().datetime > v.newest for x in thumbnails])
 	else:
 		filmstrip = Path(entry['filmstrip_path'] % 320)
@@ -568,13 +552,12 @@ def create_version_thumbnails(versions,
                               entity_type='Version',
                               fit = ''):
 	if not isinstance(versions, list):
-		#raise TypeError('versions must be list')
 		versions = [versions]
 
 	# make sure this function takes same arguments as CreateThumbnailFilmstrip()
 	args = locals().copy()
 	args.pop('versions')
-	# goddamn resolve is totally incompetent
+	# api.resolve is totally incompetent
 	try:
 		ids = [x['id'] for x in versions]
 		versions = m.Version.find(m.Version.id.in_(ids))

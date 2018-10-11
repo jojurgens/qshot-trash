@@ -56,6 +56,7 @@ class DuplicateEntity(object):
 
 	def __init__(self, entity, project=None, suffix='-duplicate',
 	             columns=None, columns_ignore=None, **kwargs):
+		# TODO: We really need to deal with relations, particularly on shots
 
 		# Get columns whose data will be copied (in addition to any column values
 		# passed through kwargs)
@@ -84,28 +85,6 @@ class DuplicateEntity(object):
 		             'sequence': ('Sequence', kwargs.pop('sequence', None))}
 
 
-		# TODO: We really need to deal with relations, particularly on shots
-		# 'assets',
-		# 'tasks',
-		# 'versions'
-		# #'audio_file',
-		# #'children',
-		# ##'created_by',
-		# #'files',
-		# #'media',
-		# #'movies',
-		# #'notes',
-		# #'parent',
-		# #'playlistentries',
-		# #'playlists',
-		# ##'project',
-		# #'project_files',
-		# #'publish_events',
-		# #'scene',
-		# ##'sequence',
-		# #'shotgroup',
-		# #'takes',
-		# ##'updated_by',
 
 		if entity.entity_type=='Shot' \
 		   and 'assets' not in self.columns_ignore and 'assets' not in kwargs:
