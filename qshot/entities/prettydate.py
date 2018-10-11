@@ -1,5 +1,6 @@
 import time
 import datetime as dt
+import calendar
 import qshot.icons2 as qicons
 import qshot.qgrid.data
 import qshot.lib.timedate as timedate
@@ -171,11 +172,22 @@ def nicestDateSetterEver(cell):
 	cell.value_sort = str(cell.value)
 	if cell.value:
 		cell.value_display  = THE_FINAL_DATEFORMATTER_EVER_2017(cell._columnConfig.code, cell.value)
-		cell.value_group_sort = cell.value_display.split('\n')[0]
-		cell.value_grouping   = cell.value_display.split('\n')[0]
+		cell.value_sort = cell.value.strftime('%Y-%m-%d %H.%M.%S')
+
+		# Hack: We want to sort date groups so newest goes first
+		timestamp = calendar.timegm(cell.value.timetuple())
+		cell.value_group_sort = timestamp * -1
+		#if (dt.datetime.now() -  cell.value).days < 14:
+		tokens = cell.value_display.split('\n')
+		tokens[0] = tokens[0].split(',')[0]
+		if 'days' in tokens[1]:
+			cell.value_grouping = '{0} ({1})'.format(*tokens)
+		else:
+			cell.value_grouping = tokens[1]
 	else:
 		cell.value_display = ''
 		cell.value_grouping = 'No date'
+		cell.value_sort = 'zzzzzz'
 		cell.value_group_sort = 'zzzzzz'
 
 	cell._time = time.time()-tm

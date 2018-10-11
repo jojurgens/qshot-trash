@@ -76,6 +76,7 @@ class ColumnConfig(object):
 					                              False, widthOverrides,
 					                              hidden=True,
 					                              auditing=True,
+				                                  grouping = True,
 					                              columnGroup='Auditing')
 				self.columns.append(entry)
 
