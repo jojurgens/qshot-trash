@@ -170,6 +170,7 @@ class Dialog(qg.QDialog):
 		self.horizontalLayout.addWidget(self.f_remove)
 		self.verticalLayout.addLayout(self.horizontalLayout)
 		self.tagEdit = Editor2(self, self.APP)
+		self.tagEdit.setObjectName('drittfaen')
 		self.tagEdit.setCompleterClass(None, column=column,
 		                               instaLoad=True,
 		                               entity_type=entity_type,
@@ -195,12 +196,14 @@ class Dialog(qg.QDialog):
 ##		self.tagEdit.setCompleter(completer)
 ##		#self.tagEdit.minimumCompletionLength = 1
 
-
 	def accept(self, *x):
 		for k in ('f_add', 'f_replace', 'f_remove'):
 			if getattr(self, k).isChecked():
 				operation = k[2:]
-
+		# bug: If user clicks ok but the editor is active, we may not get hold of that tag
+		tg = self.tagEdit
+		#QtGui.QApplication.processEvents()
+		self.f_remove.setFocus()
 		self.valueChanged.emit(operation, self.tagEdit.tags())
 		super(Dialog, self).accept(*x)
 
