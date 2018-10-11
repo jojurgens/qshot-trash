@@ -370,23 +370,96 @@ class ColumnsMenu(_BaseMenu):
 		menu.addAction(action1)
 		menu.addAction(action2)
 		menu.addSeparator()
-		#try:
+
 		if colgroup=='Editorial' and 'cut_in' in self.columns:
-			fnumbers = ['cut_in','cut_out','edit_in','edit_out']
-			tcodes = [x+'_tc' for x in fnumbers]
-			ac = qth.makeAction(menu, 'Show Frame Numbers',
-			                    lambda x: emit('show', fnumbers))
-			ac = qth.makeAction(menu, 'Hide Frame Numbers',
-			                    lambda x: emit('hide', fnumbers))
-			if not self.columns.get('cut_in_tc', {}).get('private'):
-				menu.addSeparator()
-				ac = qth.makeAction(menu, 'Show TimeCodes',
-				                    lambda x: emit('show', tcodes))
-				ac = qth.makeAction(menu, 'Hide TimeCodes',
-				                    lambda x: emit('hide', tcodes))
+			self._editorialCommands(menu, emit)
+
+	def _editorialCommands(self, menu, emit):
+		def showOnlySummary(*x):
+			emit('hide', [x for x in menu._MEMBERS if x!='edit_summary'])
+			emit('show', ['edit_summary'])
+
+		ac = qth.makeAction(menu, 'Show Summary Only', showOnlySummary)
+		menu.addSeparator()
+
+		fnumbers = ['cut_in','cut_out','edit_in','edit_out']
+		tcodes = [x+'_tc' for x in fnumbers]
+		ac = qth.makeAction(menu, 'Show Frame Numbers',
+	                        lambda x: emit('show', fnumbers))
+		ac = qth.makeAction(menu, 'Hide Frame Numbers',
+	                        lambda x: emit('hide', fnumbers))
+		if not self.columns.get('cut_in_tc', {}).get('private'):
 			menu.addSeparator()
-		#except:
-		#	pass
+			ac = qth.makeAction(menu, 'Show TimeCodes',
+		                        lambda x: emit('show', tcodes))
+			ac = qth.makeAction(menu, 'Hide TimeCodes',
+		                        lambda x: emit('hide', tcodes))
+		menu.addSeparator()
+
+class SortingMenu(ColumnsMenu):
+	sig_setSorting = QtCore.Signal(str)
+
+	def addItems(self):
+		#self.aboutToShow.connect(self.onShow)
+		columns = self.columns.getColumns(hidden=True)
+		members = []
+		self._MEMBERS = []
+		#self.showHideAllMenu(self)
+
+		for col in columns:
+			if col.get('private') or col['code']==' ':
+				continue
+
+			columnGroups = {'main': []}
+			if col.get('columnGroup') not in (None, 'Main', 'Tasks'):
+				colgroup = col.columnGroup
+				columnGroups.setdefault(colgroup, {})
+				columnGroups[colgroup][col.code] = col
+				if colgroup not in self.columnGroupMenus:
+					menu = QtGui.QMenu(colgroup)
+					menu._MEMBERS = []
+					menu.setIcon(qicons.arrow.thin_right_8.getQIcon())
+					menu.setTearOffEnabled(True)
+					self.addAction(menu.menuAction())
+					self.columnGroupMenus[colgroup] = menu
+					#self.showHideAllMenu(menu, colgroup)
+
+				menu = self.columnGroupMenus[colgroup]
+			else:
+				menu = self
+				columnGroups['main'].append(col)
+
+			action = QtGui.QAction(menu)
+			action.triggered[bool].connect(
+		        lambda x, n=col['code']: self.sig_setSorting.emit(n))
+
+			action.setText(col['nicename'])
+			#action.setCheckable(True)
+			if col.get('headerIcon') is not None:
+				action.setIcon(QtGui.QIcon(col['headerIcon']))
+			members.append((menu, action))
+			if menu is not self:
+				self._MEMBERS.append(col.code)
+			menu._MEMBERS.append(col.code)
+			self.actions[col['code']] = action
+
+		for menu,action in members:
+			menu.addAction(action)
+
+##		#cnt = self.parent().CONTROLLER
+##		if self.gridConfig2019['addCustomColumns']:
+##			self.addSeparator()
+##			qth.makeAction(self, 'Add Custom Column...',
+##				           lambda: self.sig_addCustomColumn.emit())
+##
+##		if QCONFIG.debug['show_menu_labels']:
+##			self.addAction('m-7133')
+
+
+	def _editorialCommands(self, menu, emit):
+		pass
+
+
 
 
 class GroupingMenu(_BaseMenu):

@@ -79,6 +79,19 @@ class ViewButtonsController(QtCore.QObject):
 
 			butts['setColumnVisibility'].setMenu(menu)
 
+			# -----------------------------------------------------------------
+			# column vis menu
+			menu = qgrid_menus.SortingMenu(self.buttonWidget,
+			                               viewController.appGrid,
+			                               viewController.COLUMNS,
+			                               gridConfig2019 = viewController.gridConfig)
+			menu.sig_setSorting.connect(
+			    lambda *x: viewController.gridView.sort(*x))
+
+			butts['setSorting'].setMenu(menu)
+
+			# -----------------------------------------------------------------
+
 			# groupingMenu
 			menu = qgrid_menus.GroupingMenu(self.buttonWidget,
 			                                viewController.appGrid,
@@ -247,7 +260,10 @@ class ViewButton(QtGui.QPushButton):
 				self.setMaximumSize(QtCore.QSize(25, 25))
 			self.setIconSize(QtCore.QSize(16, 16))
 		else:
-			if 'grouping' in icon or 'columnVisibility' in icon:
+			if icon=='sort_az':
+				self.setMaximumSize(QtCore.QSize(20, 25))
+				self.setIconSize(QtCore.QSize(16, 16))
+			elif 'grouping' in icon or 'columnVisibility' in icon:
 				self.setMaximumSize(QtCore.QSize(20, 25))
 				self.setIconSize(QtCore.QSize(18, 10))
 			elif flat:
@@ -320,6 +336,7 @@ class ViewMenuButton(QtGui.QPushButton):
 			if _INDIVIDUAL_BUTTONS:
 				lay.addWidget(v.buttons['reload'])
 				lay.addWidget(v.buttons['setGrouping'])
+				lay.addWidget(v.buttons['setSorting'])
 				lay.addWidget(v.buttons['setColumnVisibility'])
 				lay.addWidget(v.buttons['setView_cards'])
 				lay.addWidget(v.buttons['setviewLayout_box'])
@@ -398,6 +415,7 @@ def add_view_buttons(slef, layout,config_page, direction=''):
 		('setView_cards',      'cards_darkbg.png',           'Show card view (Thumbnail/Info boxes))', False, buttonLayout, True),
 		('setColumnVisibility','columnVisibility-darkbg-arrow.png','Set columns visibility',       True, layout, False),
 		('setGrouping',        'grouping-darkbg-arrow.png',  'Set grouping',                       True, layout, False),
+		('setSorting',         'sort_az',                    'Set sorting',                        True, layout, False),
 ##		('link',               'link-darkbg-arrow.png',                 'link@#32334',                             True, layout, False),
 		('reload',             'reload.png',                 'Reload',                             True, layout, False)]
 	#if direction=='rightToLeft':
