@@ -2,6 +2,7 @@
 __all__ = ['DisplayData', 'GroupingRow'] # not Row
 
 import time
+import datetime as dt
 import qshot
 from qshot import sdict
 import qshot.qt
@@ -126,15 +127,10 @@ class RowDataX(sdict):
 			value_sort = 'zzzZZZzzz'
 
 		elif colConfigX.datatype in ('date','datetime'):
+			if value is None:
+				value = dt.datetime(1900, 1, 1, 0, 0, 0)
 			import qshot.entities.prettydate as prettydate
-			datestr = prettydate.dataSetter(item, rowDataX, colConfigX, rowDataX)
-			cellDataX = {'value':   value,
-				         'edit':    value,
-				         'display': datestr,
-			             'cellData-hello':   'adf4231f',
-				         'group':   value,
-				         'sort':    datestr,
-				         'pixmap':  None}
+			cellDataX = prettydate.dataSetter(item, rowDataX, colConfigX, rowDataX)
 			if _TIMING: tt[0] += 1;  tt[1] += time.time()-tm
 			return item, colConfigX, rowDataX, cellDataX
 
