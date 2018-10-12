@@ -224,60 +224,86 @@ class StatusBox(sidebar_box2.ListFilterBox):
 			qth.setValue(self.hidePurgedCheckbox, settings['hide_purged'], True)
 
 
-class FileTypeBox(sidebar_box2.ListFilterBox):
-	def get_filters(self):
-		values = [x.text() for x in self.listWidget.selectedItems()]
-		if values:
-			return {'conditions': [['_filetypes', 'is', values]],
-			        'operator': 'any'}
-		else:
-			return {}
+import qshot.entities.shot.page.shot_sidebox_shotdata as shotdatabox
+class MiscDataBox(shotdatabox.Box_ShotData):
 
-	@classmethod
-	def fetchValues(self, project_id):
-		filetypes_query = (('SELECT _filetypes FROM Version WHERE project_id=%s'
-	                      ' AND retired = 0 GROUP BY _filetypes')\
-	                       % project_id)
-		filetypes = db.execute(filetypes_query)
-		filetypes = sorted([x['_filetypes'] for x in filetypes])
-		return filetypes
+	def __init__(self, *args, **kwargs):
+		super(MiscDataBox, self).__init__(*args, **kwargs)
+		self._textSearchColumnNames = [['Path', 'path_origin']]
 
+	def _getFilterRowConfigs(self): #
+		weeks = [str(i) for i in range(1, 15)]
+		weeks.append('666')
+		import qshot.entities.shot.shot_help as hlp
+		def tip(key):
+			return hlp.COLUMNS.get(key, '')
 
-class ErrorBox(sidebar_box2.ListFilterBox):
-	_filter_operator = 'contains'
+		# BUG @934820: Several args implemented but dont work properly yet
+		# (checkableCombo, negate/showOperatorButton) - gui elelemnts should be hidden
 
-	def selectedText(self):
-		text = super(ErrorBox, self).selectedText()
-		for i, tx in enumerate(text):
-			if tx == 'Missing Frames':
-				text[i] = 'Missing%Frames'
-		return text
+		config = [
+		    {'code':'format', 'label':'File Type',   'values': getFormats(1003)},
+		    ##{'code':'sched_dop',  'label':'DOP',        'values': ['Morten.s','Janne','Morten.S/Janne','Alvaro']},
+		    ##{'code':'shoot_week', 'label':'Shoot Week', 'values': [str(i) for i in range(1, 52)]},
+            ##
+		    ##{'code':'rotate',     'label':'Rotate',     'values':  ['0','180'],
+		    ## 'checkableCombo': False, 'anyNoneClauses': False, 'negate': False},
+            ##
+		    ##{'code':'subshots',     'label':'SubShots',
+		    ## 'values':  ['Not Parent/SubShot',
+		    ##             'Parent',
+		    ##             'SubShots',
+		    ##             'Not SubShot',
+		    ##             'Parent+SubShots'],
+		    ## 'checkableCombo': False, 'anyNoneClauses': False, 'negate': False},
+            ##
+		    ##{'code': 'shoot_started', 'label': 'Shoot Start',
+		    ## 'widgetType': 'date', 'tip': tip('shoot_started'),
+		    ## 'start': dt.date(2014,8,1),  'end': dt.date(2018,2,1)},
+            ##
+		    ##{'code': 'shoot_finished', 'label': 'Shoot Finish',
+		    ## 'widgetType': 'date', 'tip': tip('shoot_finished'),
+		    ## 'start': dt.date(2014,8,1),  'end': dt.date(2018,2,1)}
+		    ]
+		self._applyRowDefaults(config)
+		return config
 
-	@classmethod
-	def fetchValues(self, project_id):
-		filetypes_query = (('SELECT _errors FROM Version WHERE project_id=%s'
-	                      ' AND _errors IS NOT NULL AND _errors!=""'
-		                  ' GROUP BY _errors')\
-	                       % project_id)
-		result = db.execute(filetypes_query)
+	def _buildTextSearchWidget(self):
+		# build the combo, the hide it. Easier compatibility with shot box
+		self.textSearchColumns = QtGui.QComboBox()
+		self.textSearchColumns.setObjectName(self.objectName()+'/textSearchColumns-82382')
+		self.textSearchColumns.setFocusPolicy(Qt.NoFocus)
+		#for name, code in self._textSearchColumnNames:
+		self.textSearchColumns.addItem('Path')
+		row = self._add_label_widget_pair('File Path', self.textSearchColumns)
+		row.hide()
+		# text search ClearableLineEdit
+		import qshot.qt.widgets.lineEdit2 as lineEdit
+		self.textSearch = lineEdit.FunkyLineEdit(self)
+		self.textSearch.setPlaceholderText('File Path')
+		self.textSearch.funkyTextEditDone.connect(lambda *x: self.onChanged())
+		self.mainLayout.addWidget(self.textSearch)
+		self.widgets.append(self.textSearch)
 
-		errors = []
-		for err in result:
-			errors.extend([x for x in err['_errors'].split(';;') if x])
-		errors = sorted([x[3:] for x in errors])
-		errors_clean = []
-		for err in errors:
-			if 'Fullres/proxy different lengths' in err:
-				err = 'Fullres/proxy different lengths'
-			if err.startswith('Missing ') and (err.endswith(' frames') or err.endswith(' frame')):
-				errors_clean.append('Missing Frames')
-			else:
-				errors_clean.append(err)
+		def onChangeSearchColumn(*x):
+			self._log.debug('')
+			if self.textSearch.text():
+				self.onChanged()
+		self.textSearchColumns.currentIndexChanged.connect(onChangeSearchColumn)
 
-		filtervalue = h.list_unique(errors_clean, preserve_order=True)
-		if len(filtervalue)==1:
-			return filtervalue[0]
-		return filtervalue
+##		for widget in (row, row.label, self.textSearch, self.textSearchColumns):
+##			tip = qshot.help.shot_sidebar_shotdata_textsearch
+##			widget.setToolTip(tip)
+##			widget.setStatusTip(qshot.help.strip_html(tip))
+
+def getFormats(project_id):
+	filetypes_query = (('SELECT `format` FROM Assetfile WHERE project_id=%s'
+                      ' AND retired = 0 GROUP BY `format`')\
+                       % project_id)
+	filetypes = db.execute(filetypes_query)
+	filetypes = sorted([x['format'] for x in filetypes])
+	return filetypes
+
 
 if __name__ == '__main__':
 	sidebar._demo(SideBar, {'projectname': 'solan2',
