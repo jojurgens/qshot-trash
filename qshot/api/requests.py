@@ -127,7 +127,7 @@ def _asset_sidebar__get_stuff(column, projectname, asset_types=None):
 			querystr = ('SELECT tagstr, id FROM Asset '
 			            'WHERE projectname="%s" AND retired = 0 '
 			            'GROUP BY `tagstr`') % projectname
-		return getTags(querystr)
+		return getTags("", None, querystr)
 
 	if asset_types and len(asset_types)==1:
 		predicate = "AND type='%s'"%asset_types[0]
