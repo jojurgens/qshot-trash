@@ -57,7 +57,20 @@ class ToolBar(tb3.ToolBar):
 			self.mainLayout.addWidget(QtGui.QLabel('  '))
 
 		self._add_entity_type_combo()
-		self._add_type_combo()
+
+		self.filterWidget = QtGui.QWidget(self)
+		self.filterLayout = QtGui.QHBoxLayout(self.filterWidget)
+		self.filterWidget.setContentsMargins(0,0,0,0)
+
+		# SubTab toolbar seems to be broken
+		if self.config_page['is_subtab']:
+			self.filterWidget.setDisabled(True)
+		self.mainLayout.addWidget(self.filterWidget)
+
+		self._add_type_combo() # no longer in use, but just hide it for now
+		self._l_type.hide()
+		self.filter_type.hide()
+
 		self._add_step_combo()
 		self._add_status_combo()
 		self._add_tags_combo()
@@ -65,14 +78,14 @@ class ToolBar(tb3.ToolBar):
 		self._add_date_search()
 		self._add_text_search()
 
-		self.mainLayout.addWidget(self.seqShotFrame)
+		self.filterLayout.addWidget(self.seqShotFrame)
 
-		self.mainLayout.addWidget(QtGui.QLabel('   '))
-		self.mainLayout.addWidget(self.date_added_checkbox)
-		self.mainLayout.addWidget(self.date_added_edit)
+		self.filterLayout.addWidget(QtGui.QLabel('   '))
+		self.filterLayout.addWidget(self.date_added_checkbox)
+		self.filterLayout.addWidget(self.date_added_edit)
 
-		self.mainLayout.addWidget(QtGui.QLabel('   '))
-		self.mainLayout.addWidget(self.text_search_path)
+		self.filterLayout.addWidget(QtGui.QLabel('   '))
+		self.filterLayout.addWidget(self.text_search_path)
 
 		self._on_link_type_changed('')
 
@@ -92,18 +105,18 @@ class ToolBar(tb3.ToolBar):
 
 	def _add_type_combo(self):
 		self._l_type = QtGui.QLabel('  Type:  ')
-		self.mainLayout.addWidget(self._l_type)
+		self.filterLayout.addWidget(self._l_type)
 		self.filter_type = assetfile_types.TypeCombo(self,
 		                                select_items=self.saved_settings.get('type'))
 		self.filter_type.setMinimumWidth(100)
 		self.filter_type.view().setMinimumWidth(100)
 		self.filter_type.view().setMinimumHeight(100)
 		self.filter_type.signal_combo_changed.connect(self._emit_filters_changed)
-		self.mainLayout.addWidget(self.filter_type)
+		self.filterLayout.addWidget(self.filter_type)
 
 	def _add_status_combo(self):
 		self._l_status = QtGui.QLabel('  Status:  ')
-		self.mainLayout.addWidget(self._l_status)
+		self.filterLayout.addWidget(self._l_status)
 		statuses = config_tasks.GALLERY_STATUSES.statuses()
 		objName = self.objectName()+'/GalleryStatusCombo'
 		self.status_combo = GalleryStatusCombo(self, statuses, objectName2018=objName)
@@ -121,17 +134,17 @@ class ToolBar(tb3.ToolBar):
 		self.status_combo.setFixedWidth(50)
 		self.status_combo.view().setMinimumWidth(100)
 		self.status_combo.view().setMinimumHeight(100)
-		self.mainLayout.addWidget(self.status_combo)
+		self.filterLayout.addWidget(self.status_combo)
 
 		#self.status_combo2.finishedEditing.connect(self._emit_filters_changed)
 
 	def _add_step_combo(self):
 		self._l_step = QtGui.QLabel('  Step:  ')
-		self.mainLayout.addWidget(self._l_step)
+		self.filterLayout.addWidget(self._l_step)
 
 		statuses = config_tasks.GALLERY_STATUSES.statuses()
 		self.step_combo = GalleryStepCombo(self, statuses)
-		self.mainLayout.addWidget(self.step_combo)
+		self.filterLayout.addWidget(self.step_combo)
 		def setComboWidth():
 			c = self.status_combo
 			values = c.getCheckedData()
@@ -149,10 +162,10 @@ class ToolBar(tb3.ToolBar):
 		#self.status_combo2.finishedEditing.connect(self._emit_filters_changed)
 
 	def _add_tags_combo(self):
-		self.mainLayout.addWidget(QtGui.QLabel('  Tags:  '))
+		self.filterLayout.addWidget(QtGui.QLabel('  Tags:  '))
 		self.tagCombo = HackyPlayListCombo(self, self.config_page['project'])
 		self.tagCombo.currentIndexChanged.connect(self._emit_filters_changed)
-		self.mainLayout.addWidget(self.tagCombo)
+		self.filterLayout.addWidget(self.tagCombo)
 
 		# @dkdl392 - Refresh combo after edit
 		self.app18.register_widget('tagListWidget', self.tagCombo)
@@ -292,7 +305,12 @@ class ToolBar(tb3.ToolBar):
 
 
 	def _on_link_type_changed(self, entity_type):
+		# Silly: Page._toggleLinkTypeHack and Toolbar._on_link_type_changed does similar things
 		if not self.config_page['is_subtab']:
+			for c in self.filterWidget.children():
+				if hasattr(c, 'setVisible'):
+					c.setVisible(entity_type!='Asset')
+
 			self.sequence_label.setVisible(entity_type=='Shot')
 			self.sequence_combo.setVisible(entity_type=='Shot')
 			self.show_latest_version.setVisible(entity_type=='Shot')

@@ -387,15 +387,10 @@ class Page(entity_page.EntityPage):
 	def _toggleLinkTypeHack(self):
 		"""We still use ugly old toolbar for shots etc, so enable widgets
 		depending on what type is selected"""
-		linkType = self.toolBar.link_type.currentText()
-		self.sidebar.setEnabled(linkType=='Asset')
-
-		for name, widget in self.toolBar.__dict__.items():
-			if name != 'link_type' and isinstance(widget, (QtGui.QComboBox,
-			                                               QtGui.QCheckBox,
-			                                               QtGui.QLabel,
-			                                               QtGui.QLineEdit)):
-				widget.setDisabled(linkType=='Asset')
+		# Silly: Page._toggleLinkTypeHack and Toolbar._on_link_type_changed does similar things
+		if hasattr(self.toolBar, 'link_type'):
+			linkType = self.toolBar.link_type.currentText()
+			self.sidebar.setEnabled(linkType=='Asset')
 
 
 if __name__=='__main__':
