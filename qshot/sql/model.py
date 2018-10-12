@@ -433,6 +433,7 @@ class Assetfile(_b.EntityBase, DeclarativeBase,
 	version        = sq.Column(sq.Unicode(256))
 	data           = sq.Column(sq.PickleType)
 	show_in_project_gallery = sq.Column(sq.Boolean, default=0)
+	tagstr         = sq.Column(sq.Unicode(512), default=u'')
 
 	def extract(self, extract_thumbnails=True):
 		data = super(Assetfile, self).extract(extract_thumbnails)

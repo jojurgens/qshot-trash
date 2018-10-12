@@ -375,11 +375,11 @@ if 1:
 				warnings.warn('model sort: key is None')
 				# This bug SUCKS!
 				# ADD ROLLBAR WARNING
-				#k = ('sort bug',k[1])				
+				#k = ('sort bug',k[1])
 			if isinstance(k[0],(int,long)):
 				warnings.warn('sort value is int')
 				sortedList.append(sortedItems[k])
-			elif (column.datatype not in ('int','id','float') 
+			elif (column.datatype not in ('int','id','float')
 			      and k[0] and k[0].startswith('zzzzzz')):
 				# push rows with no value to bottom
 				sortedList_None.append((k, sortedItems[k]))
@@ -402,6 +402,7 @@ if 1:
 
 		Called when user clicks header
 		'''
+		# direction 0/asc: A-Z, 1/desc: Z-A
 
 		items = parent.childItems # recurse here
 		sortedItems = {}

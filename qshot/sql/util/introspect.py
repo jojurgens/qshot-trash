@@ -1,5 +1,5 @@
 import time
-from qshot import SchemaError
+from qshot.core.exceptions import SchemaError
 import qshot.sql.model as m
 from sqlalchemy import inspect
 import sqlalchemy.sql.schema

@@ -74,10 +74,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid_entities.grid
 
 		    ('name',           'Name',            'str',    True,     {'hidden': True,'wordwrap': True}),
 		    ('code',           'Code',            'str',    True,     {'html': True, 'dataSetter': dataSetter_code}),
+		    tagEditor.TagColumn(),
 		    ('comment',        '',                'str',    True,     {'wordwrap': True,
-					                                                   'hidden': False,
+					                                                   'hidden': True,
 					                                                   'lineBreaks': True}),
-		    version_cell.VersionErrorsColumn('errors', 'Errors', columnGroup='Files'),
+		    version_cell.VersionErrorsColumn('errors', 'Errors', columnGroup='Files', hidden=True),
 
 		    ('_html_summary_dates', 'Dates',      'str',    False,    {'html': True}),
 		    ('_html_summary_frames','Frames',     'str',    False,    {'html': True}),
@@ -106,7 +107,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid_entities.grid
 		    #('overshoot',     'Overshoot',       'str',    False,    {'hidden': True}),
 		    ('audio_offset',   '',                'int',    True,     {'wordwrap': True, 'hidden': True}),
 		    ('audio',          '',                'str',    True,     {'wordwrap': True, 'hidden': True}),
-		    tagEditor.TagColumn(),
 		    ('path_root',      '',                'str',    True,     {'wordwrap': False, 'hidden': True,  'columnGroup': 'Paths', 'showCellTooltip': True}),
 		    ('path_base',      '',                'str',    True,     {'wordwrap': True,  'hidden': False, 'columnGroup': 'Paths', 'showCellTooltip': True}),
 		    #('path_fullres',   '',                'str',    True,     {'wordwrap': True,  'hidden': False, 'columnGroup': 'Paths', 'showCellTooltip': True}),

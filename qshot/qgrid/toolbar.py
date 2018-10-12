@@ -66,6 +66,19 @@ class ViewButtonsController(QtCore.QObject):
 			menu.sig_showHideColumn.connect(gagag)
 			butts['setColumnVisibility'].setMenu(menu)
 
+			# -----------------------------------------------------------------
+			# column vis menu
+			menu = menus.SortingMenu(self.buttonWidget,
+			                         self.APP_HACK,
+			                         viewController.COLUMNS,
+			                         bloodyButtonhack = butts['setSorting'])
+			menu.sig_setSorting.connect(
+			    lambda *x: viewController.gridView.sort(*x))
+			menu.sig_setSortOrder.connect(viewController.gridView.setSortOrder)
+			butts['setSorting'].setMenu(menu)
+
+			# -----------------------------------------------------------------
+
 			# groupingMenu
 			menu = menus.GroupingMenu(self.buttonWidget, self.APP_HACK,
 			                          viewController.COLUMNS, '',
@@ -236,7 +249,10 @@ class ViewButton(QtGui.QPushButton):
 				self.setMaximumSize(QtCore.QSize(25, 25))
 			self.setIconSize(QtCore.QSize(16, 16))
 		else:
-			if 'grouping' in icon or 'columnVisibility' in icon:
+			if icon=='sort_az':
+				self.setMaximumSize(QtCore.QSize(20, 25))
+				self.setIconSize(QtCore.QSize(16, 16))
+			elif 'grouping' in icon or 'columnVisibility' in icon:
 				self.setMaximumSize(QtCore.QSize(20, 25))
 				self.setIconSize(QtCore.QSize(18, 10))
 			elif flat:
@@ -308,6 +324,7 @@ class ViewMenuButton(QtGui.QPushButton):
 			if INDIVIDUAL_BUTTONS:
 				lay.addWidget(v.buttons['reload'])
 				lay.addWidget(v.buttons['setGrouping'])
+				lay.addWidget(v.buttons['setSorting'])
 				lay.addWidget(v.buttons['setColumnVisibility'])
 				lay.addWidget(v.buttons['setView_cards'])
 				lay.addWidget(v.buttons['setviewLayout_box'])
@@ -385,6 +402,7 @@ def add_view_buttons(slef, layout,config_page, direction=''):
 		('setviewLayout_box',  'thumbnails-darkbg.png',      'Show thumbnails view',               False, buttonLayout, True),
 		('setView_cards',      'cards_darkbg.png',           'Show card view (Thumbnail/Info boxes))', False, buttonLayout, True),
 		('setColumnVisibility','columnVisibility-darkbg-arrow.png','Set columns visibility',       True, layout, False),
+		('setSorting',         'sort_az',                    'Set sorting',                        True, layout, False),
 		('setGrouping',        'grouping-darkbg-arrow.png',  'Set grouping',                       True, layout, False),
 ##		('link',               'link-darkbg-arrow.png',                 'link@#32334',                             True, layout, False),
 		('reload',             'reload.png',                 'Reload',                             True, layout, False)]

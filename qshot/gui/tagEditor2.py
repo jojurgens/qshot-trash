@@ -65,6 +65,7 @@ class Editor2(xmultitagedit.XMultiTagEdit):
 		if completerClass:
 			self._completerClass = completerClass
 		elif completerArguments['column']=='tagstr':
+			# THIS SUUUUUUUUCKS
 			self._completerClass = TagCompleter
 		else:
 			raise qshot.exc.ArgumentError('completerClass')
@@ -156,7 +157,8 @@ class Dialog(qg.QDialog):
 		self.horizontalLayout.addWidget(self.f_remove)
 		self.verticalLayout.addLayout(self.horizontalLayout)
 		self.tagEdit = Editor2(self, self.appx)
-		self.tagEdit.setCompleterClass(None, column,
+		self.tagEdit.setObjectName('TagDialog/TagEditor')
+		self.tagEdit.setCompleterClass(None, column=column,
 		                               instaLoad=True,
 		                               entity_type=entity_type,
 		                               project_id=project_id)
@@ -181,12 +183,14 @@ class Dialog(qg.QDialog):
 ##		self.tagEdit.setCompleter(completer)
 ##		#self.tagEdit.minimumCompletionLength = 1
 
-
 	def accept(self, *x):
 		for k in ('f_add', 'f_replace', 'f_remove'):
 			if getattr(self, k).isChecked():
 				operation = k[2:]
-
+		# bug: If user clicks Ok, but the editor is active, we may not get hold of that tag
+		tg = self.tagEdit
+		#QtGui.QApplication.processEvents()
+		self.f_remove.setFocus()
 		self.valueChanged.emit(operation, self.tagEdit.tags())
 		super(Dialog, self).accept(*x)
 
@@ -464,6 +468,22 @@ def application_refreshTagWidgets(APP, colname, rowdata, values): # 2.6.5 tags
 		import qshot.api.requests as api_requests
 		tags = api_requests._asset_sidebar__get_stuff('tags', rowdata['projectname'])
 		listWidgets[0].load(tags)
+	elif etype=='Version':
+		# @dkdl391 - Refresh Version tag box after edit - too broken at the moment
+		pass
+		##listWidgets = APP.THINGS['tagListWidget'][(etype, pid)]
+		##import qshot.api.requests as requests
+		##tags = requests.getTags('Version', rowdata['project_id'])
+		##if len(tags) != len(listWidgets[0].values):
+		##	listWidgets[0].load(tags)
+
+	elif etype=='Assetfile':
+		# @dkdl392 - Refresh combo after edit
+		listWidgets = APP.THINGS['tagListWidget'][(etype, pid)]
+		tags = listWidgets[0].loadTags()
+		if len(listWidgets) > 1:
+			for w in listWidgets[1:]:
+				w.loadTags(tags)
 
 
 if __name__=='__main__':

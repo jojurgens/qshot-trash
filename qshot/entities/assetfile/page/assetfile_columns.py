@@ -9,6 +9,7 @@ import qshot.gui.columns.status as stepstatus_columns
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.qgrid2.data as qgrid_data
 import qshot.entities.task.page.task_menu as task_menu
+import qshot.gui.tagEditor2 as tagEditor
 from qshot.gui.columns.status import StatusColumn
 import qshot.gui.columns.icon_columns as icon_columns
 import qshot.gui.columns.entity_columns as entity_columns
@@ -43,6 +44,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    LinkColumn('task'),
 		    ('status',        '',          'str',       False,  {}),
 		    ('status_changed','',          'datetime',  False,  {}),
+		    tagEditor.TagColumn(),
 		    ('format',        '',          'str',       True ,  {}),
 		    ('file_modified', 'Modified',  'datetime',  False,  {}),
 		    ('file_size_pretty', 'Size',   'str',       False,  {}),
