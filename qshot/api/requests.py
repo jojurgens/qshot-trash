@@ -116,17 +116,17 @@ def _asset_sidebar__get_stuff(column, projectname, asset_types=None):
 
 	if column == 'tags':
 		if projectname.lower() == 'qvisten':
-			query = ('SELECT tagstr, id FROM Asset '
-					 'WHERE retired = 0 %s'
-					 'GROUP BY `tagstr`') % ignore_projects
+			querystr = ('SELECT tagstr, id FROM Asset '
+			            'WHERE retired = 0 %s'
+			            'GROUP BY `tagstr`') % ignore_projects
 		elif projectname.lower() == 'qvisten characters':
-			query = ('SELECT tagstr, id FROM Asset '
-					 'WHERE retired = 0 %s AND type = "char"'
-					 'GROUP BY `tagstr`') % ignore_projects
+			querystr = ('SELECT tagstr, id FROM Asset '
+			            'WHERE retired = 0 %s AND type = "char"'
+			            'GROUP BY `tagstr`') % ignore_projects
 		else:
-			query = ('SELECT tagstr, id FROM Asset '
-					 'WHERE projectname="%s" AND retired = 0 '
-					 'GROUP BY `tagstr`') % projectname
+			querystr = ('SELECT tagstr, id FROM Asset '
+			            'WHERE projectname="%s" AND retired = 0 '
+			            'GROUP BY `tagstr`') % projectname
 		return getTags(querystr)
 
 	if asset_types and len(asset_types)==1:
