@@ -23,22 +23,24 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 		self._project = parent.config_page['project']
 		self._project_id = parent.config_page['project']['id']
 		self.setToolTip('%s (ComboRows) - %s' % (self, __file__))
+		self._textSearchColumnNames = dconfig.TEXTSEARCH_COLUMNS
 
 	def buildBox(self):
 		self._log.nag('')
 		super(Box_ShotData, self).buildBox()
 		# Text search combo
-		if self.config_page['project']['code']!='sabeltann':
+		if not (self.config_page['project']['code'] == 'sabeltann'
+		        and self.config_page['page_type']=='Shot'):
 			self._buildTextSearchWidget()
-			self.mainLayout.addWidget(Separator(self))
+			#self.mainLayout.addWidget(Separator(self))
 
 		# Tags
-		import qshot.api.cache as api_cache
 		project_id = self.parent().config_page.project['id']
-		self._buildTagsRow(api_cache, project_id)
-		if self.config_page['project']['code']=='sabeltann':
-			self.mainLayout.insertWidget(0, self.TAGS_2016)
-			self.mainLayout.insertWidget(1, Separator(self))
+		self._buildTagsRow()
+		#if (self.config_page['project']['code']=='sabeltann'
+		#    and :
+		self.mainLayout.insertWidget(0, self.TAGS_2016)
+		#self.mainLayout.insertWidget(1, Separator(self))
 
 	def _getFilterRowConfigs(self):
 		"""Config for what combos to show in box"""
@@ -81,7 +83,7 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 		self.textSearchColumns = q.QComboBox()
 		self.textSearchColumns.setObjectName(self.objectName()+'/textSearchColumns-82382')
 		self.textSearchColumns.setFocusPolicy(Qt.NoFocus)
-		for name, code in self.dconfig.TEXTSEARCH_COLUMNS:
+		for name, code in self._textSearchColumnNames:
 			self.textSearchColumns.addItem(name)
 		row = self._add_label_widget_pair('Search Text', self.textSearchColumns)
 
@@ -103,11 +105,13 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 			widget.setToolTip(tip)
 			widget.setStatusTip(qshot.help.strip_html(tip))
 
-	def _buildTagsRow(self, api_cache, project_id):
+	def _buildTagsRow(self):
 		import qshot.api.cache as api_cache
-		tags = api_cache.Tags.get('Shot', self.config_page.project['id'])
+		tags = api_cache.Tags.get(self.config_page['page_type'],
+		                          self.config_page.project['id'])
 
 		if self.config_page.projectname=='solan3':
+			# Alvaro's Vfx tags hack
 			tagstrings = [{'code': t, 'id': t}
 				          for t in tags if not t.lower().startswith('vfx')]
 		else:
@@ -212,7 +216,7 @@ def Box_SmShotData__getCondition(self, caller):
 		searchText = self.textSearch.text()
 		if searchText:
 			name = qth.getValue(self.textSearchColumns)
-			code = [c for n,c in self.dconfig.TEXTSEARCH_COLUMNS if n==name][0]
+			code = [c for n,c in self._textSearchColumnNames if n==name][0]
 
 			if searchText=='/':
 				entries.append([code, 'is_null', None])
