@@ -116,6 +116,7 @@ def build_wing_button(parent, parentLayout=None):
 def build_debugbar(parent, app):
 	from qshot.qt import QtGui, QtCore, Qt
 	import qshot.qt.qtwidgets2 as qtw2
+	import qshot.qt.qthelpers as qth
 	import qshot.icons2 as qicons
 	from qshot.lib.debug import build_reload_button, build_wing_button
 
@@ -142,7 +143,7 @@ def build_debugbar(parent, app):
 
 				qtw2.PushButton(self, fixedSize=(20,29), flat = True,
 					                icon = qicons.actions.save_grey,
-					                clicked = self.app18.preferences2018.save)
+					                clicked = self.app18.preferences2018.save_preferences)
 				build_reload_button(self, self.buttonLayout)
 				build_wing_button(self, self.buttonLayout)
 	return DebugBar(parent, app)

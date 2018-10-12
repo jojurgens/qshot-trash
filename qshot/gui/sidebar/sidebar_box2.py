@@ -28,9 +28,9 @@ class Box2(q.QFrame):
 		parent = qth.assertParent(parent)
 		super(Box2, self).__init__(parent)
 		self._log = loggers.register_logger('qshot.SIDEBAR.Box2.%s' % self.__class__.__name__)
-		if config_page:
-			assert ('PageConfig' in str(type(config_page))
-			        or 'sdict' in str(type(config_page)))
+		##if config_page:
+		##	assert ('PageConfig' in str(type(config_page))
+		##	        or 'sdict' in str(type(config_page)))
 		assert isinstance(objectName2018, basestring)
 
 		if objectName2018:

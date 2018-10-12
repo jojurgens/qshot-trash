@@ -127,7 +127,9 @@ class VersionDateBox(DateBox):
 				v.toggled.connect(self._emit_signal)
 			if isinstance(v, (QtGui.QDateEdit)):
 				v.dateChanged.connect(self._emit_signal)
-		self.gui.w_before_after.currentIndexChanged.connect(self._emit_signal)
+			if isinstance(v, (QtGui.QComboBox)):
+				v.currentIndexChanged.connect(self._emit_signal)
+		#self.gui.w_before_after.currentIndexChanged.connect(self._emit_signal)
 
 	def _emit_signal(self, *x):
 		self.signal_box_is_dirty.emit(self.gui.enable_filters.isChecked())
@@ -160,38 +162,42 @@ class VersionDateBox(DateBox):
 		#	pprint.pprint(conditions)
 		return conditions
 
-	def _fromDateClause(self, oldest, newest, oldest_or_newest,
-	                    start_date, end_date, before_after, **swallow):
+	def _fromDateClause(self, column, start_date, end_date, before_after, **swallow):
+		column = {
+		    'Date Added': 'created_at',
+		    'File Saved': 'file_modified',
+		    'Status Changed': 'status_changed'
+		    }[column]
 
 		clause_operators = {'On/Before': 'smaller_or_equal',
 			                'On': 'is',
 			                'On/After': 'larger_or_equal'}
 
-		if oldest_or_newest:
-			oldest = date_clause('oldest', clause_operators[before_after],
-			                      start_date, end_date)
-			newest = date_clause('newest', clause_operators[before_after],
-			                      start_date, end_date)
-			cond = {
-			    '_whatsthis': 'VersionDateBox._fromDateClause - oldest_or_newest',
-			    'conditions': [
-			        {
-			            'conditions': oldest,
-			            'operator': 'all'
-			        },
-			        {
-			            'conditions': newest,
-			            'operator': 'all'
-			        }
-			    ],
-			    'operator': 'any'
-			}
-			return cond
-		else:
-			column = 'oldest' if oldest else 'newest'
-			clauses = date_clause(column, clause_operators[before_after],
-			                       start_date, end_date)
-			return clauses
+##		#if oldest_or_newest:
+##		clause = date_clause(column, clause_operators[before_after],
+##		                     start_date, end_date)
+##			newest = date_clause('newest', clause_operators[before_after],
+##			                      start_date, end_date)
+##			cond = {
+##			    '_whatsthis': 'VersionDateBox._fromDateClause - oldest_or_newest',
+##			    'conditions': [
+##			        {
+##			            'conditions': oldest,
+##			            'operator': 'all'
+##			        },
+##			        {
+##			            'conditions': newest,
+##			            'operator': 'all'
+##			        }
+##			    ],
+##			    'operator': 'any'
+##			}
+##			return cond
+##		else:
+##			column = 'oldest' if oldest else 'newest'
+		clauses = date_clause(column, clause_operators[before_after],
+		                      start_date, end_date)
+		return clauses
 
 	def getGuiValues(self):
 		data = {}

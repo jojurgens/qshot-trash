@@ -160,6 +160,7 @@ class Page(entity_page.EntityPage):
 	    'pageConfig2017': {
 	        'has_right_sidebar': True,
 	        'has_sidebar': True,
+	        'sidebar_width': 300
 	    },
 	    'gridConfig2017': {
 	        'initialView': 'boxView',

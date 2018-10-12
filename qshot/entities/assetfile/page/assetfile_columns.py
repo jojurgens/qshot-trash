@@ -31,8 +31,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 		    ('code',          '',          'str',       True ,  {}),
 		    ('summary',       '',          'str',       False,  {'html': True, 'dataSetter': dataSetter_summary}),
-		    ('render',        '',          'str',       False,  {'html': True, 'dataSetter': dataSetter_render}),
-		    ('comment',       '',          'str',       True ,  {'wordwrap': True, 'lineBreaks': True}),
+		    #('render',        '',          'str',       False,  {'html': True, 'dataSetter': dataSetter_render}),
+		    #('comment',       '',          'str',       True ,  {'wordwrap': True, 'lineBreaks': True}),
 		    ('name',          '',          'str',       True ,  {}),
 		    ('type',          '',          'str',       True ,  {}),
 		    stepstatus_columns.StepColumn(),

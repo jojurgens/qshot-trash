@@ -90,7 +90,7 @@ class FolderBrowseWidget(QtGui.QWidget):
 ##				mainLayout.addWidget(self._contextComboWidget)
 
 		self.setContentsMargins(10,5,5,0)
-		self.setFixedWidth(250)
+		self.setFixedWidth(270)
 
 
 class SearchListWidget(QtGui.QWidget):
@@ -356,7 +356,7 @@ def fetch_the_shit_this_should_be_merged(projectname):
 			pass
 
 	from qshot.api.gallery import folder_hierarchy
-	hierch = folder_hierarchy([['projectname','is','elias']], False)
+	hierch = folder_hierarchy([['projectname','is',projectname]], False)
 
 	if USE_CACHE is not False:
 		if not isinstance(projectname, basestring):
@@ -410,7 +410,7 @@ def fetch_the_shit_this_should_be_merged(projectname):
 ##	return assets_sorted
 
 if __name__=='__main__':
-	PROJECT = {'code': 'elias', 'name':'elias', 'id':1001}
+	PROJECT = {'code': 'sabeltann', 'name':'sabeltann', 'id':1003}
 	import qshot.core
 ##	class App(qshot.core.application.Application):
 ##		__id__ = ('qshot','sldklkdlsk')

@@ -113,7 +113,7 @@ class TaskFilters(QtGui.QWidget):
 		self.mainLayout.addWidget(self._MatchOptions)
 		self._MatchOptions.signal_matchOptionsChanged.connect(lambda *x: self._emit_changed())
 
-		if qshot.DEV:
+		if qshot.DEV and qshot.debug.sidebarBoxes_saveRestoreButtons:
 			self.debugWidget = sbwidgets.DebugWidget(self)
 			self.mainLayout.addWidget(self.debugWidget)
 

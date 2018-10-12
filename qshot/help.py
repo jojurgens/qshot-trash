@@ -218,7 +218,7 @@ Set job state to pending."""[1:]
 shot_sidebar_shotdata_textsearch = """
 Search for text in given field.
 <br>
-<br> - Use * for wildcards - for example <i>L*dvig<i>.
+<br> - Use * for wildcards - for example <i>N:/*asset<i>.
 <br> - Enter * to search for all shots with any text in selected field.
 <br> - Enter / to search for all shots with no text in selected field.
 """[1:]

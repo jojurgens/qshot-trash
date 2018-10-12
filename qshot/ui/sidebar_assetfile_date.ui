@@ -483,17 +483,17 @@
           </property>
           <item>
            <property name="text">
+            <string>Status Changed</string>
+           </property>
+          </item>
+          <item>
+           <property name="text">
+            <string>File Saved</string>
+           </property>
+          </item>
+          <item>
+           <property name="text">
             <string>Date Added</string>
-           </property>
-          </item>
-          <item>
-           <property name="text">
-            <string>File Date</string>
-           </property>
-          </item>
-          <item>
-           <property name="text">
-            <string>Statu Changed Date</string>
            </property>
           </item>
          </widget>

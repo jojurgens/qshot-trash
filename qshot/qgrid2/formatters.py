@@ -30,12 +30,15 @@ def date_dataSetter(itemX, rowObjectX, colConfigX, rowDataX):
 	cellData['groupSort'] = timestamp * -1
 	#if (dt.datetime.now() -  date).days < 14:
 
-	tokens = cellData['display'].split('\n')
-	tokens[0] = tokens[0].split(',')[0]
-	if 'days' in tokens[1]:
-		cellData['group'] = '{0} ({1})'.format(*tokens)
+	if '\n' in cellData['display']:
+		tokens = cellData['display'].split('\n')
+		tokens[0] = tokens[0].split(',')[0]
+		if 'days' in tokens[1]:
+			cellData['group'] = '{0} ({1})'.format(*tokens)
+		else:
+			cellData['group'] = tokens[1]
 	else:
-		cellData['group'] = tokens[1]
+		cellData['group'] = cellData['display'].split(',')[0]
 	return cellData
 
 

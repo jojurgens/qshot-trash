@@ -9,6 +9,7 @@ import qshot.qt
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.lib.dicts import DictMixin
 from columns import _EmptyCellValues
+import formatters
 
 import qshot._timing as qtm
 import qshot.loggers2 as loggers
@@ -129,8 +130,7 @@ class RowDataX(sdict):
 		elif colConfigX.datatype in ('date','datetime'):
 			if value is None:
 				value = dt.datetime(1900, 1, 1, 0, 0, 0)
-			import qshot.entities.prettydate as prettydate
-			cellDataX = prettydate.dataSetter(item, rowDataX, colConfigX, rowDataX)
+			cellDataX = formatters.date_dataSetter(item, rowDataX, colConfigX, rowDataX)
 			if _TIMING: tt[0] += 1;  tt[1] += time.time()-tm
 			return item, colConfigX, rowDataX, cellDataX
 

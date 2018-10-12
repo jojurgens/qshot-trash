@@ -44,5 +44,5 @@ api_db_print_timing = False
 
 show_big_buck_bunny = True
 
-sidebarBoxes_saveRestoreButtons = True
-""" ListFilterBox used on the stop motion movies in Qshot 2.x"""
+sidebarBoxes_saveRestoreButtons = False
+""" Save/restore prefs buttons in each Sidebar box"""
