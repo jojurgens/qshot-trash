@@ -68,8 +68,11 @@ class SideBar(sidebar.SideBar):
 			boxes.knutsen_box = ('knutsen_box', 'Knutsen')
 		elif self.config_page['projectname']=='knerten4':
 			scratch.knerten_boxes(self, boxes) # easier merge to 3.0
+		#elif self.config_page['projectname']=='sabeltann':
+		#	boxes.version_date = ('version_date', 'Version Date')
 		elif config_projects.link_asset_seq or config_projects.link_asset_shot:
 			boxes.sm_misc = ('sm_misc', 'Shot Data')
+		boxes.version_date = ('version_date', 'Version Date')
 
 		if self.config_page['projectname'] in ('elias','kutoppen','solan3','pode'):
 			boxes.qube = ('qube', 'Qube')
@@ -111,6 +114,9 @@ class SideBar(sidebar.SideBar):
 						         objectName = self._WIDGETNAMEX+'/seqlist')
 		elif code == 'knutsen_box':
 			box = Box_Knutsen(self, self.page_type, self._projectname)
+		elif code == 'version_date':
+			import qshot.entities.task.page.task_sidebar_box as taskbox
+			box = taskbox.DateBox2(self)
 		elif code == 'sm_misc':
 			box = Box_SmShotData(self, self.page_type, self._projectname)
 		elif code == 'sm_offline':

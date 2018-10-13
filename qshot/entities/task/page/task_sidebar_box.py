@@ -563,10 +563,10 @@ class DateBox2(DateBox):
 		self.signal_box_is_dirty.emit(self.gui.enable_filters.isChecked())
 		self.signal_box_changed_2015.emit()
 
-	def get_filters(self, caller='?'):
+	def get_filters(self, extra_filters=None, caller='?'):
 		import task_sidebar_scratch
 		reload(task_sidebar_scratch)
-		return task_sidebar_scratch.get_filters(self)
+		return task_sidebar_scratch.get_filters(self, extra_filters)
 
 	def save_settings(self):
 		gui = self.gui

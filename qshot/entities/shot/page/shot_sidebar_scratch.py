@@ -103,6 +103,12 @@ def ShotSidebar_getFilters(self, caller):
 			if quickfilters[1]:
 				filters['linked'] = {'Task': quickfilters[1]}
 
+	if 'version_date' in self.boxes:
+		version_hack = version_date_filters(self.boxes['version_date'],
+		                                    self.config_page['project']['id'])
+		if version_hack:
+			filters['conditions']['conditions'].append(version_hack)
+
 	if not filters['conditions']['conditions']:
 		del(filters['conditions'])
 
@@ -394,3 +400,17 @@ def elias_boxes(self, boxes):
 
 def knerten_boxes(self, boxes):
 	boxes.sm_misc = ('sm_misc', 'Shot Data')
+
+
+
+def version_date_filters(box, project_id=None):
+	filters = box.get_filters(extra_filters=[['project_id', 'is', project_id],
+	                                         ['master', 'is', True],
+	                                         ['step', 'is_not', ['assetsim','vfx']]])
+	if filters:
+		from qshot.api.find import find
+		versions = find('Version', conditions=filters,
+			            columns=['code','id','shotname','shot_id','newest','oldest'])
+		for v in versions['data']:
+			print '{code} {newest}'.format(**v)
+		return ['id', 'is', [v['shot_id'] for v in versions['data']]]
