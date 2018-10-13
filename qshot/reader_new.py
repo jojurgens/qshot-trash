@@ -41,9 +41,11 @@ class ShotVersions(object):
 		##	filters.append(m.Version.self.step.notin_(['water','cache_anim']))
 
 		# Execute db query
-		query = m.Version.query(precommit=False).filter(*filters)
+		query = m.Version.query(precommit=False).filter(*filters).order_by(m.Version.newest)
+
 		query_str = sqh.format_query(query)
 		versions_all = sqh.execute(query_str)
+		#print '\n'.join(['{code} ({newest})'.format(**v) for v in versions_all])
 		del filters, query_str, query
 
 		# 2.7
@@ -149,6 +151,8 @@ class ShotVersions(object):
 
 		for prio in priority_order:
 			if versionstypes[prio]:
+				##versions = sorted(versionstypes[prio], key=lambda x: x['newest'])
+				##return versions
 				return versionstypes[prio][-1]
 
 	def _select_versions_by_step(self, versions_all_by_shot, v):
