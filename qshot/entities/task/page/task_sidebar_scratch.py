@@ -84,9 +84,9 @@ def _date_clause(field, operator, date, date_until=None):
 	if operator=='is':
 		clauses = [[field, 'larger_or_equal',  str(date)+' 00:00:00']]
 		if not date_until:
-			clauses.append([field, 'smaller_or_equal', str(date)+' 23:59:99'])
+			clauses.append([field, 'smaller_or_equal', str(date)+' 23:59:59'])
 	elif operator=='larger_or_equal':
 		clauses = [[field, 'larger_or_equal',  str(date)+' 00:00:00']]
 	else:
-		clauses = [[field, 'smaller_or_equal', str(date)+' 23:59:99']]
+		clauses = [[field, 'smaller_or_equal', str(date)+' 23:59:59']]
 	return [{'conditions': clauses, 'operator': 'all'}]
