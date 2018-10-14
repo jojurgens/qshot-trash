@@ -46,7 +46,7 @@ DEFAULT_COLUMNS = [
     logview.Column('name', 'Logger name'),
     logview.Column('lineno', 'Line no.', True),
     logview.Column('funcName', 'Function', True),
-    logview.Column('time_passed', 'Time Passed', False),
+    logview.Column('time_passed', 'Time Passed', True),
     logview.Column('message', 'Message'),
     logview.Column('LOCALS', 'Locals', False), # jj column
     logview.Column('module', 'Module', False),

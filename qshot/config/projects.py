@@ -44,6 +44,7 @@ def show_activity_panel(pagetype, project_id):
 default_projects = {
     'NO_PROJECT': {
         'code': 'NO_PROJECT',
+        'name': 'NO_PROJECT',
         'id': -1,
         'technique': 'NO_PROJECT',
         'config': {},

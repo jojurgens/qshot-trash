@@ -567,7 +567,7 @@ def show_database_connections(parent):
 
 	text = '%i database connections\n' % (len(processlist))
 	text += '\n'.join(['%s: %i'%(k,v) for k,v in hosts.items()])
-	parent.show_message('Database Connections', text)
+	parent.appx.gui.show_info(text, 'Database Connections')
 
 
 def show_database_queries(parent):

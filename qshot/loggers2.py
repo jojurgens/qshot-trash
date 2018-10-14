@@ -19,7 +19,6 @@ _NULLHANDLER = logging.NullHandler
 _FORMATTING_TEMPLATE = '%(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s'# (%(levelname)s)
 DISABLED_LEVELS = []
 
-
 class QshotLogger(logging.getLoggerClass()):
 	def __repr__(self):
 		return "<%s (%s) at %s>" % (str(self.__class__).split("'")[1],

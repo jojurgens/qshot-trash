@@ -114,7 +114,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		APPX.window = self
 		isinstance(self.appx, qshot.core.Application)
 
-	# some silly debug, to ensure no other calsses try to set context here:
+	# some silly debug, to ensure no other classes try to set context here:
 	@property
 	def context(self):
 		return self.appx.context
@@ -195,7 +195,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			self.fileList.bottomPane.hide()
 		self._log.debug('build done')
 
-
 	def _buildToolBar(self):
 		def toolbarCommand(what):
 			self.appx.execute_command(what, {'entities': self.fileList.selectedEntities(),
@@ -223,7 +222,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 				lambda *x: self.appx.execute_command(*x))
 			self.fileList.toolBar.debugButton.setMenu(self._debugMenu)
 
-
 	def _buildSidebar(self):
 		self._log.debug('_buildSidebar start')
 		bar = sidebar.SideBar(self, self.appx)
@@ -248,7 +246,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			self.fileList.sub_tabs.expandPanel(200)
 		qth.makeAction(self, 'Show Explorer', showExplorer, shortcut='Alt+E')
 
-
 	def __data_loading(self):pass
 
 	def windowLoadFiles(self, entities):
@@ -261,10 +258,8 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self._log.debug('')
 		self.projectFilesTab.reloadShit()
 
-
 	def selectedEntities(self):
 		return self.projectFilesTab.content
-
 
 	def __slots(self): pass
 
@@ -278,7 +273,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.currentEntity = None
 		self.appx.clear_context()
 		self.fileList.clear()
-
 
 	def context_change_does_everything(self, what, **kwargs):
 		"""Refactoring so that all context changing and filelist loading happens from one place"""
@@ -307,7 +301,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		elif what=='assetListClicked-clear':
 			self.clear_context()
 
-
 	def _onAssetListSelectionChanged(self, entities):
 		"""
 		Called when selection is changed in the sidebar's Asset list. Clears or
@@ -321,7 +314,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		else:
 			self.context_change_does_everything('assetListSelectionChanged',
 			                                    entities=entities)
-
 
 
 	def _onAssetListClicked(self, widget, item, column):
@@ -347,14 +339,12 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		else:
 			self.context_change_does_everything('assetListClicked-clear')
 
-
 	def _onFileListFiltersChanged(self):
 		self._log.debug('')
 		# filter hack @9e4901
 		# todo: Maybe just filter displayed stuff, not do full reload,
 		# but this is less work at this point
 		self.windowLoadFiles(self._multiLoad_entitities_refactor)
-
 
 	def _onFileListDoubleClick(self, view, index):
 		"""Run the OpenFile command"""
@@ -368,7 +358,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		#self.fileList.reloadGridFromPage()
 		self._log.debug('_onFileListDoubleClick done')
 
-
 	def _onFileListClicked(self, gridSelectionData):
 		load._onFileListClicked(self, gridSelectionData['view'],
 		                        gridSelectionData['selectedRowsData'])
@@ -378,7 +367,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 	def _onPublishEventSelected(self, view, rowdata):
 		self._log.debug('')
-
 
 	def _onContextChanged(self):
 		#self.logEntry('set_context', {'filepath': self.ctx.filepath,
@@ -397,8 +385,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			else:
 				self.contextLabel.setText('None')
 				self.contextLabel.setToolTip('')
-
-
 
 	def __settings(self): pass
 
@@ -430,7 +416,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 ##		self._RESTORED_DEFAULTS = True
 ##		self.appx.gui.show_info('Restored defaults. Restart for changes to take effect')
 
-
 	def __misc_gui(self): pass
 
 	def closeEvent(self, event):
@@ -446,7 +431,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		else:
 			self.appx.shutdown()
 			super(PublishedWindow, self).closeEvent(event)
-
 
 	def getTab(self, name):
 		"""Returns the tab widget for given panel.
@@ -465,7 +449,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		else:
 			raise NotImplementedError(name)
 
-
 	def getPanel(self, name):
 		"""Returns the pane widget for given name.
 		Use ``getTab()`` to get the parent tab widget."""
@@ -482,14 +465,12 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		else:
 			raise NotImplementedError(name)
 
-
 	def panelVisible(self, name):
 		panel = self.getTab(name)
 		if name in ('publishEvents','notes'):
 			return panel.isVisible() and panel.width() > 20 and panel.width() > 20
 		if name in ('explorer','childFiles','log'):
 			return panel.isVisible() and panel.height() > 20 and panel.height() > 20
-
 
 	def _addWidgetToolTips(self):
 		qth._addWidgetToolTips(self)

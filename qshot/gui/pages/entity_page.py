@@ -983,7 +983,7 @@ class EntityPage(object):
 
 		window = self.widget.parent().parent().parent()
 		if hasattr(window, 'BUILDING_WINDOW'):
-			initial_load_ok = False
+			initial_load_ok = False # breakpoint 2018-10-15
 
 		if initial_load_ok:
 			self._loadlog.debug('Do initial load')

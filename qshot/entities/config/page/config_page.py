@@ -108,8 +108,6 @@ class ConfigWindow(QtGui.QMainWindow):
 		self.setWindowTitle('QConfig')
 		#self.setWindowIcon(qicons.launcher.tools.QIcon)
 		self.setWindowIcon(qicons.actions.config_dark.QIcon)
-		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT = {'task_history':[],
-		                                                      'sm_schedule_board':[]}
 
 	def buildWindow(self):
 		ARGS = {

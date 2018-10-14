@@ -361,20 +361,6 @@ def StatusDelegate__paint(self, painter, option, index):
 		                 cell.value_display)
 
 
-def setHalfBitch(window, corner):
-	#x,y = QtGui.QCursor().x()
-	desktop = QtGui.QApplication.desktop()
-	geometry = desktop.screenGeometry(window.gui.widget)
-	availableGeometry = desktop.availableGeometry(window.gui.widget)
-	window._unMaximisedSize = window.width(), window.height(), window.x(), window.y()
-
-	window.resize(availableGeometry.width()/2, availableGeometry.height())
-	if corner=='left':
-		window.move(0, 0)
-	else:
-		window.move(availableGeometry.width()/2, 0)
-
-
 def removeMargins(page):
 	pg = page.gui.page_layout
 	widgets = {}

@@ -144,10 +144,10 @@ def do_condition(E, condition, cond_joins):
 						# got passed just a single condition entry (like from sidebar
 						# Tags ListFilterBox), just deal with it here
 						if (isinstance(cond['conditions'], (list, tuple))
-						              and len(cond['conditions'])==3
-						              and isinstance(cond['conditions'][0], basestring)
-						              and isinstance(cond['conditions'][1], basestring)
-						              and cond['conditions'][1] in kw._operators):
+						    and len(cond['conditions'])==3
+						    and isinstance(cond['conditions'][0], basestring)
+						    and isinstance(cond['conditions'][1], basestring)
+						    and cond['conditions'][1] in kw._operators):
 							cond['conditions'] = [cond['conditions']]
 						expression = do_condition(E, cond, cond_joins=None)
 
@@ -445,7 +445,8 @@ def _any_or_none(field, comparison, value):
 		#raise qshot.exc.FilterError("Use '$NULL' when filtering by NULL or empty strings")
 		value = c.FILTER_NONE
 	if isinstance(value, tuple):
-		raise TypeError('tuple') # why the fuck. We do allow lists
+		#raise TypeError('tuple') # why the fuck. We do allow lists
+		value = list(value)
 
 	if isinstance(value, list) and len(value)==1:
 		value = value[0]

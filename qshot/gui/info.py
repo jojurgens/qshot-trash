@@ -390,8 +390,6 @@ class StatusBarInfo(object):
 				       ' frames ({total[seconds]} seconds) ').format(**shots_by_type)
 				return text
 
-
-
 		if slected and count_all!=count_selected:
 			text = '%i/%s %s' % (count_selected, count_all, what)
 			frames = 0

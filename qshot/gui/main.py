@@ -92,7 +92,6 @@ class QshotWindow(qtwindow.MainWindow):
 
 		self.project = None
 		self.projectname = ''
-		self._junior = junior
 
 		# Used by self._hideThings(); keeps track of whether gui elements
 		# have been temporarily hidden
@@ -102,7 +101,6 @@ class QshotWindow(qtwindow.MainWindow):
 		# Stores child windows that have been opened.
 		# Todo 2015-05-13: How to store page and project specific things
 		# Todo 2016-06-01: Yeah I'm gonna deprecate this
-		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH = []
 		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT = {'task_history':[],
 		                                                      'TaskStatus': [],
 		                                                      'QTake': [],

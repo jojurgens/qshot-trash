@@ -75,9 +75,6 @@ class Window(QtGui.QMainWindow):
 		tm = time.time()
 		self.DICT = self.__dict__
 
-		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT = {'task_history':[],
-				                                              'sm_schedule_board':[]}
-
 	def bootstrap(self, APPX):
 		self.app18 = qshot.connect_app2018(self, APPX, 'Window')
 		self.config_global = main_config.GuiConfig(self, app=self.app18,

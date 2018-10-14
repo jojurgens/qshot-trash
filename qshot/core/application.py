@@ -899,10 +899,12 @@ class Gui(object):
 		from qshot.qt import Qt
 		self.window.setCursor(Qt.ArrowCursor)
 
-	def reload_stylesheet(self):
-		import qshot.configg.colors.dark as darkcss
-		css = darkcss.default_stylesheet(reload_css=True)
-		self.window.setStyleSheet(css)
+	def apply_dark_scheme(self, scheme=SCHEME, plastique=True, applyPalette=True, refresh=False):
+		if refresh:
+			import qshot.configg.colors.dark as darkcss
+			css = darkcss.default_stylesheet(reload_css=True)
+			self.window.setStyleSheet(css)
+			return
 
 	def apply_dark_scheme(self, scheme=SCHEME, plastique=True, applyPalette=True):
 		if _IS_MAYA or 'houdini' in sys.executable:
@@ -921,7 +923,6 @@ class Gui(object):
 			import qshot.configg.colors.light_stylesheet as stylesheet
 		else:
 			import qshot.configg.colors.dark_stylesheet as stylesheet
-
 
 		# This is too much: Register the widget so that we can dynamically change the stylesheet.
 		# Im sure we should use a global stylesheet for this and just reapply it

@@ -70,7 +70,8 @@ def startup(): # print '\n'.join(sorted(sys.path))
 	sys.path.insert(1, ROOT_PACKAGE)
 	sys.path.insert(2, ROOT_EXTERNAL)
 	sys.path.insert(3, _QVISTEN_PYTHON)
-	sys.path.insert(4, os.path.join(ROOT_EXTERNAL, 'sqlalchemy'))
+	if not DEV:
+		sys.path.insert(4, os.path.join(ROOT_EXTERNAL, 'sqlalchemy'))
 
 	# We MUST import _qshot_bootstrap here, or PySide2 won't work
 	import _qshot_bootstrap

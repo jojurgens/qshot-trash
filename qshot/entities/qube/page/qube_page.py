@@ -94,8 +94,6 @@ class Window(QtGui.QMainWindow):
 		self.setWindowTitle('Kuk')
 		#self.setWindowIcon(qicons.launcher.tools.QIcon)
 		self.setWindowIcon(ima.icon2('desktop', color=QtGui.QColor(66, 66, 66)))
-		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT = {'task_history':[],
-				                                              'sm_schedule_board':[]}
 
 	def buildWindow(self):
 		tm = TM = time.time()
