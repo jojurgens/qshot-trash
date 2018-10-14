@@ -2,6 +2,18 @@ import os, sys, socket
 _hostname = socket.gethostname().lower()
 _username = os.getenv('USER', os.getenv('USERNAME')).lower()
 
+# Database details are in one central file, so that all version of Qshot
+# can switch db simultaneously
+try:
+	configpath = os.getenv('QSHOT_GLOBAL_CONFIG',
+                           __file__.split('qvisten_pipeline')[0]+'/qvisten_pipeline')
+	sys.path.insert(0, configpath)
+	from _qshot_global_config import DATABASE as DATABASE_SETTINGS
+	sys.path.pop(0)
+except Exception as err:
+	print(repr(err))
+	DATABASE_SETTINGS = {}
+
 if os.getenv('QSHOT_SQLITE', False):
 	# Use SqLite instead of MySql. This is only used by unit tests
 	DATABASE = 'sqlite'
@@ -13,14 +25,21 @@ else:
 	SQLITE_PATH = ''
 	IN_MEMORY = False
 
-	qube_hostname = 'qb.qvisten.no'
-	qube_user = 'qube_readonly'
-	qube_password = ''
-	qube_port = 3306
+	if DATABASE_SETTINGS:
+		qube_hostname = DATABASE_SETTINGS['qube_hostname']
+		qube_user     = DATABASE_SETTINGS['qube_user']
+		qube_password = DATABASE_SETTINGS['qube_password']
+		qube_port     = DATABASE_SETTINGS['qube_port']
+		db_name       = DATABASE_SETTINGS['db_name']
+	else:
+		qube_hostname = 'qb.qvisten.no'
+		qube_user = 'qube_readonly'
+		qube_password = ''
+		qube_port = 3306
+		db_name = 'qshot4'
+
 	qube_test_database = False
 
-	# Select MySQL server
-	db_name = 'qshot4'
 
 	# ==========================================================================
 	# DAAAANGEEEEROUS OH MY GOD WE ALL GONNA DIIIIIEEEEE
@@ -69,10 +88,16 @@ else:
 
 	else:
 		# DEFAULT (qman on network)
-		mysql_hostname = 'qman.qvisten.no'
-		mysql_user = 'Qshot_root'
-		mysql_password = ''
-		mysql_port = 3306
+		if DATABASE_SETTINGS:
+			mysql_hostname = DATABASE_SETTINGS['mysql_hostname']
+			mysql_user     = DATABASE_SETTINGS['mysql_user']
+			mysql_password = DATABASE_SETTINGS['mysql_password']
+			mysql_port     = DATABASE_SETTINGS['mysql_port']
+		else:
+			mysql_hostname = 'qman.qvisten.no'
+			mysql_user = 'Qshot_root'
+			mysql_password = ''
+			mysql_port = 3306
 		mysql_test_database = False
 
 ##	mysql_hostname = 'localhost'
@@ -115,30 +140,6 @@ else:
 	##print 'mysql_port:',mysql_port
 
 
-def force_qvisten():
-	global mysql_hostname, mysql_user, mysql_password, mysql_port, mysql_test_database, mysql_url
-	mysql_hostname = '80.241.87.189'
-	mysql_user = 'Qvisten'
-	mysql_password = 'Dnab3XwygY0OlIkc6oKNcof56cRnmY'
-	mysql_port = 3307
-	mysql_test_database = False
-
-	mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'
-                 '@%(mysql_hostname)s:%(mysql_port)s/%(db_name)s') % globals()
-
-def force_debug_db():
-	global mysql_hostname, mysql_user, mysql_password, mysql_port, mysql_test_database, mysql_url
-	mysql_hostname = 'stasjon70'
-	mysql_user = 'root'
-	mysql_password = 'a'
-	mysql_port = 3307
-	mysql_test_database = True
-
-	mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'
-                 '@%(mysql_hostname)s:%(mysql_port)s/%(db_name)s') % globals()
-	print 'USING TEST DATABASE', mysql_url
-
-
 def get_config():
 	return {
 	    'DATABASE':      DATABASE,
@@ -154,7 +155,7 @@ def get_config():
 	    'mysql_test_database':mysql_test_database}
 
 # avoid annoying deprecation warning from MySqlDb in Python 2.6
-import warnings as _war
-_war.filterwarnings('ignore', '.*the sets module is deprecated.*',
-                        DeprecationWarning, 'MySQLdb')
+##import warnings as _war
+##_war.filterwarnings('ignore', '.*the sets module is deprecated.*',
+##                        DeprecationWarning, 'MySQLdb')
 

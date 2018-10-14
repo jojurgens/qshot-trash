@@ -16,6 +16,8 @@ import qshot.config.projects as config_projects
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
+import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox
+from qshot.entities.shot.page.shot_sidebar_qube import Box_Qube
 from qshot.entities.shot.page.shot_sidebar_qube import Box_Qube
 
 class SideBarGui(sidebar.SideBarGui):
@@ -34,13 +36,19 @@ class SideBarGui(sidebar.SideBarGui):
 
 		if pageConf['stopMotion'] \
 		   or pageConf['projectname'] in ('kutoppen','elias','odd','sabeltann'):
-			bx18['sm_misc']  = {'boxClass': Box_ShotData, 'boxTitle': 'Shot Data'}
+			bx18['sm_misc']  = {'boxClass': Box_ShotData,
+			                    'boxTitle': 'Shot Data'}
 
 		elif config_projects.link_asset_seq or config_projects.link_asset_shot:
-			bx18['sm_misc'] = {'boxClass': Box_ShotData, 'boxTitle': 'Shot Data'}
+			bx18['sm_misc'] = {'boxClass': Box_ShotData,
+			                   'boxTitle': 'Shot Data'}
 
-		##if pageConf['projectname'] in ('elias','kutoppen', 'solan3'):
-		##	bx18['qube']= ('qube', 'Qube (beta)')
+		if pageConf['projectname'] in ('elias', 'kutoppen', 'solan3', 'sabeltann'):
+			bx18['qube']= {'boxClass': Box_Qube,
+			               'boxTitle': 'fuckedUP!'}
+
+		bx18['version_date']= {'boxClass': sidebar_datebox.ShotVersionDateBox,
+	                           'boxTitle': 'Version Date'}
 
 		bx18[c.sb_tasks] = {'boxClass': sidebar_box2.TaskFilterBox,
 		                    'entity_type': DADDY.page_type,

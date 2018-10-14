@@ -1,10 +1,27 @@
 import qshot
+import qshot.api as api
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 from qshot.qt.widgets.separator import Separator
 import qshot.loggers2 as _loggers
 
 class DateBox(QtGui.QWidget):
+	signal_box_is_dirty = QtCore.pyqtSignal(bool)
+	signal_box_changed_2015 = QtCore.pyqtSignal()
+	import qshot.ui.sidebar_task_date_ui as _ui_file
+
+	_log = _loggers.getLogger('qshot.SIDEBAR.taskbox.DateBox')
+
+	def __init__(self, parent, config_page, **swallow):
+		super(DateBox, self).__init__(parent)
+		#self.appx = qshot.core.connect_to_app2(self, APPX, 'DateBox')
+		self.DICT = self.__dict__
+		self.config_page = config_page
+		self.build()
+
+	# Old style, in case we need it when restoring this box
+	"""
+	class DateBox(QtGui.QWidget):
 	signal_box_is_dirty = QtCore.pyqtSignal(bool)
 	signal_boxfilters2_changed = QtCore.pyqtSignal()
 	signal_reloadBox = QtCore.Signal(str) # not in use
@@ -17,6 +34,7 @@ class DateBox(QtGui.QWidget):
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'DateBox')
 		self.what = what
 		self.build()
+	"""
 
 	def build(self):
 		self._log.debug('')
@@ -82,8 +100,8 @@ class DateBox(QtGui.QWidget):
 		return {}
 
 	def hasFilters(self):
-		# return self.gui.enable_filters.isChecked()
-		return len(self.getCondition()) > 0
+		cond = self.getCondition()
+		return cond is not None and len(self.getCondition()) > 0
 
 	def select_today(self):
 		today = dt.date.today()
@@ -136,7 +154,7 @@ class VersionDateBox(DateBox):
 		self.signal_box_changed_2015.emit()
 
 	def getCondition(self, caller='?'):
-		self._log.nag('dateBox_get_filters - %s, caller:%s' % (self.what, caller))
+		self._log.nag('dateBox_get_filters - caller:%s' % caller)
 		if not self.isActive():
 			return {}
 
@@ -162,42 +180,37 @@ class VersionDateBox(DateBox):
 		#	pprint.pprint(conditions)
 		return conditions
 
-	def _fromDateClause(self, column, start_date, end_date, before_after, **swallow):
-		column = {
-		    'Date Added': 'created_at',
-		    'File Saved': 'file_modified',
-		    'Status Changed': 'status_changed'
-		    }[column]
-
+	def _fromDateClause(self, oldest, newest, oldest_or_newest,
+	                    start_date, end_date, before_after, **swallow):
 		clause_operators = {'On/Before': 'smaller_or_equal',
 			                'On': 'is',
 			                'On/After': 'larger_or_equal'}
 
-##		#if oldest_or_newest:
-##		clause = date_clause(column, clause_operators[before_after],
-##		                     start_date, end_date)
-##			newest = date_clause('newest', clause_operators[before_after],
-##			                      start_date, end_date)
-##			cond = {
-##			    '_whatsthis': 'VersionDateBox._fromDateClause - oldest_or_newest',
-##			    'conditions': [
-##			        {
-##			            'conditions': oldest,
-##			            'operator': 'all'
-##			        },
-##			        {
-##			            'conditions': newest,
-##			            'operator': 'all'
-##			        }
-##			    ],
-##			    'operator': 'any'
-##			}
-##			return cond
-##		else:
-##			column = 'oldest' if oldest else 'newest'
-		clauses = date_clause(column, clause_operators[before_after],
-		                      start_date, end_date)
-		return clauses
+		if oldest_or_newest:
+			oldest = date_clause('oldest', clause_operators[before_after],
+			                      start_date, end_date)
+			newest = date_clause('newest', clause_operators[before_after],
+			                      start_date, end_date)
+			cond = {
+			    '_whatsthis': 'VersionDateBox._fromDateClause - oldest_or_newest',
+			    'conditions': [
+			        {
+			            'conditions': oldest,
+			            'operator': 'all'
+			        },
+			        {
+			            'conditions': newest,
+			            'operator': 'all'
+			        }
+			    ],
+			    'operator': 'any'
+			}
+			return cond
+		else:
+			column = 'oldest' if oldest else 'newest'
+			clauses = date_clause(column, clause_operators[before_after],
+			                       start_date, end_date)
+			return clauses
 
 	def getGuiValues(self):
 		data = {}
@@ -235,7 +248,7 @@ class VersionDateBox(DateBox):
 	def setActive(self, state):
 		self.gui.widget.setEnabled(state)
 		self.gui.w_before_after.setEnabled(state)
-		self.gui.w_until.setEnabled(state)
+		self.gui.w_end_date_enable.setEnabled(state)
 		self.gui.w_end_date.setEnabled(state and self.gui.w_until.isChecked())
 		qth.setValue2(self.gui.enable_filters, state)
 		##layout = QtGui.QHBoxLayout(self)
@@ -253,21 +266,74 @@ class VersionDateBox(DateBox):
 			self.blockSignals(False)
 
 
+class ShotVersionDateBox(VersionDateBox):
+	def getCondition(self, caller='?'):
+		conditions = VersionDateBox.getCondition(self)
+		if not conditions:
+			return
+
+		extra_filters=[['project_id', 'is', self.config_page.project.id],
+			           ['master', 'is', True]]
+		step = ''
+		import qshot.gui.pages._stuff as stuff
+		parent = self.parent()
+		for i in range(20):
+			if isinstance(parent, stuff.EntityPage_mainWidget):
+				step = parent.daddy.step
+				break
+			parent = parent.parent()
+
+		if step in ('date','step','', None):
+			extra_filters.append(['step', 'is_not', ['assetsim','vfx']])
+		elif step:
+			extra_filters.append(['step', 'is', step])
+
+		if conditions:
+			conditions['conditions'].extend(extra_filters)
+
+		#if filters:
+		from qshot.api.find import find
+		versions = find('Version', conditions=conditions, map_entity=False,
+		                columns=['code','id','shotname','shot_id','newest','oldest'],
+		                query_name='q::ShotVersionDateBox')
+		#for v in versions['data']:
+		#	print '{code} {newest}'.format(**v)
+		if versions:
+			return ['id', 'is', [v['shot_id'] for v in versions['data']]]
+		else:
+			# hack, ensure query will return nothing
+			return ['id', 'is', -1]
+
+
+
 class GalleryDateBox(VersionDateBox):
 	import qshot.ui.sidebar_assetfile_date_ui as _ui_file
 
+	def _fromDateClause(self, column, start_date, end_date, before_after, **swallow):
+		column = {
+		    'Date Added': 'created_at',
+		    'File Saved': 'file_modified',
+		    'Status Changed': 'status_changed'
+		    }[column]
+
+		clause_operators = {'On/Before': 'smaller_or_equal',
+			                'On': 'is',
+			                'On/After': 'larger_or_equal'}
+		clauses = date_clause(column, clause_operators[before_after],
+		                      start_date, end_date)
+		return clauses
 
 
-def date_clause(field, operator, date, end_date=None):
+def date_clause(column, operator, date, end_date=None):
 	if operator=='is':
-		clauses = [[field, 'larger_or_equal',  str(date)+' 00:00:00']]
+		clauses = [[column, 'larger_or_equal',  str(date)+' 00:00:00']]
 		#if not end_date:
-		clauses.append([field, 'smaller_or_equal', str(date)+' 23:59:59'])
+		clauses.append([column, 'smaller_or_equal', str(date)+' 23:59:59'])
 	elif operator=='larger_or_equal':
-		clauses = [[field, 'larger_or_equal',  str(date)+' 00:00:00']]
+		clauses = [[column, 'larger_or_equal',  str(date)+' 00:00:00']]
 		if end_date:
-			clauses.append([field, 'smaller_or_equal',  str(end_date)+' 23:59:59'])
+			clauses.append([column, 'smaller_or_equal',  str(end_date)+' 23:59:59'])
 
 	else:
-		clauses = [[field, 'smaller_or_equal', str(date)+' 23:59:59']]
+		clauses = [[column, 'smaller_or_equal', str(date)+' 23:59:59']]
 	return clauses#[{'conditions': clauses, 'operator': 'all'}]

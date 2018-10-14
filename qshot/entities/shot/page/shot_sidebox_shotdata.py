@@ -29,9 +29,9 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 		self._log.nag('')
 		super(Box_ShotData, self).buildBox()
 		# Text search combo
-		if not (self.config_page['project']['code'] == 'sabeltann'
-		        and self.config_page['page_type']=='Shot'):
-			self._buildTextSearchWidget()
+##		if not (self.config_page['project']['code'] == 'sabeltann'
+##		        and self.config_page['page_type']=='Shot'):
+##			self._buildTextSearchWidget()
 			#self.mainLayout.addWidget(Separator(self))
 
 		# Tags

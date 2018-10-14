@@ -692,7 +692,6 @@ def find_notes_by_linked_entity(link_type,
 			linked_id = parent_entity['id']
 
 	table = m.TABLES[link_type]
-
 	if link_type=='Shot':
 		# xeftt1
 		query = Note.query(joinedload=['versions','tasks','assetfiles'])

@@ -121,7 +121,7 @@ def check_initial_args_OLD(entity_type = '',
 
 
 def debug_query_arguments_stupidity(kwargs, secret_argument, query_name,
-                                     entity_type, conditions, fancyfilters, columns):
+                                    entity_type, conditions, fancyfilters, columns):
 	for x in ('linked', 'column_names', 'group_by'):
 			if x in kwargs:
 				raise QueryRefactorError(x)
@@ -155,7 +155,7 @@ def debug_query_arguments_stupidity(kwargs, secret_argument, query_name,
 		                       'q::tripletex',
 		                       'q::reader.add_master_version_to_shot',
 		                       'q::reader2.load_takes>versions',
-		                       'q::shitboingbangBOOM'):
+		                       'q::ShotVersionDateBox'):
 			# BuildBoxQuery example: [m.func.count(m.Task.status), m.Task.status]
 			# add_master_version_to_shot - the main version columns
 			qshot.RAISE_HELL('columns')

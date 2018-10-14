@@ -81,13 +81,8 @@ class ShotVersions(object):
 		import qshot.entities.version.summary as summary
 		tm = time.time()
 
-		filters = {'shot_id': [s['id'] for s in self.shots]} ##'master': True
-		##if self.step not in ('date','status','step'):# huh?
-		##	# When filtering by date, status or self.step, we currently fetch all versions
-		##	# and then figure out which one to use. This is of course very inefficient
-		##	filters['step'] = self.step
-
 		qtm = time.time()
+		filters = {'shot_id': [s['id'] for s in self.shots]}
 		elist = api.find('Version',
 			             columns = self.columns,
 			             project = self.shots[0]['project'],
@@ -122,8 +117,8 @@ class ShotVersions(object):
 			if v:
 				versions_by_date[shot_id] = v
 
-		# this is where the pigs get wings Figure out which version to show
-		# if prioritizing by date or self.step
+		# This is where the pigs get their wings:
+		# Figure out which version to show if prioritizing by date or step
 		shot_id, shot_versions, v, newest_step_version, step_versions \
 		    = [None for i in range(5)]
 
@@ -131,10 +126,10 @@ class ShotVersions(object):
 			# Figure out which version to show if prioritizing by date
 			versions = versions_by_date.values()
 		elif self.step == 'step':
-			# Same, if prioritizing by self.step
+			# Same, if prioritizing by step
 			versions = self._select_versions_by_step(versions_all_by_shot)
 		else:
-			# User specified self.step
+			# User specified step
 			versions = []
 			for shot_id, shot_versions in versions_all_by_shot.items():
 				newest_step_version = None
@@ -195,7 +190,8 @@ class ShotVersions(object):
 		priority_order = ['master', 'not_master', 'test_renders', 'excluded_steps']
 		versionstypes = dict((pr, []) for pr in priority_order)
 
-		for v in sorted(shot_versions, key=lambda v: sort_column):
+		shot_versions = sorted(shot_versions, key=lambda v: v[sort_column])
+		for v in shot_versions:
 			if v['step'] in dconf.playback_by_date__exclude_steps.getconf(projectname):
 				# Versions whose steps are ignored (usually Vfxm Cloth Sim, etc)
 				versionstypes['excluded_steps'].append(v)
@@ -223,15 +219,16 @@ class ShotVersions(object):
 		from qshot.config_tasks import STEPS3
 		for shot_versions in versions_all_by_shot.values():
 			by_step = []
-			# First we sort by self.step, then - usually - by newest frame.
-			# But on Hakkebakke we can't do that, because reasons
+			# First we sort by step, then by newest frame.
 			secondary_sort_key = 'newest'
 			if shot_versions[0]['projectname'] == 'hakkebakke':
+				# But on Hakkebakke we can't do that, because reasons
 				secondary_sort_key = 'code'
+
 			for v in shot_versions:
-				# No self.step, or steps we don't really want. Put them at end of
+				# No step, or steps we don't really want. Put them at end of
 				# list, so they're only played if nothing else exists
-				if v['step'] in (None,'', 'vfx'): # WHAAAAT, sim or vfx
+				if v['step'] in (None,'', 'assetsim', 'vfx'): # WHAAAAT, sim or vfx
 					by_step.append((-1, v['step'], v[secondary_sort_key], v))
 				elif self.step in ('step', 'STEP'):
 					# Sometimes versions that are added manually get this.

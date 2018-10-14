@@ -255,6 +255,3 @@ def qubeSetToday(self):
 
 	self.gui.w_enable_date_search.setChecked(True)
 	self.gui.w_enable_date_search.clicked.emit(True)
-
-
-

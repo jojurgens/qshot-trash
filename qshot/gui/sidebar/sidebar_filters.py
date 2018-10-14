@@ -9,7 +9,7 @@ import qshot.api.query_condition as query_condition
 import qshot.lib.debug
 
 if 1:
-	def getSidebarFilters(self, caller):
+	def getSidebarFilters(self, caller): # Main filter method!
 		m = ('%s-SideBar.getSidebarFilters() - called from %s' \
 		     % (self.config_page['page_type'], caller))
 		self._log.info(m)
