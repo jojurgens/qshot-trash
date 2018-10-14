@@ -44,10 +44,10 @@ class VersionColumn(qshot.qgrid.columns.Column):
 	    #` 'cellDelegateClass': qshot.qgrid.delegates.HtmlDelegate
 	}
 	__debug = qshot.loggers.register_logger('qshot.entities.version.column.VersionColumn').debug
-	def __init__(self, *args, **kwargs):
-		if NAG:
-			self.__debug('')
-		super(VersionColumn, self).__init__(*args, **kwargs)
+##	def __init__(self, *args, **kwargs):
+##		if NAG:
+##			self.__debug('')
+##		super(VersionColumn, self).__init__(*args, **kwargs)
 
 class VersionCountColumn(qshot.qgrid.columns.Column):
 	_defaults = {
@@ -58,10 +58,10 @@ class VersionCountColumn(qshot.qgrid.columns.Column):
 	    'width': 30
 	}
 	__debug = qshot.loggers.register_logger('qshot.entities.version.column.VersionCountColumn').debug
-	def __init__(self, *args, **kwargs):
-		if NAG:
-			self.__debug('')
-		super(VersionCountColumn, self).__init__(*args, **kwargs)
+##	def __init__(self, *args, **kwargs):
+##		if NAG:
+##			self.__debug('')
+##		super(VersionCountColumn, self).__init__(*args, **kwargs)
 
 class VersionCodeCell(qshot.qgrid.data.Cell):
 	def set_data(self):
@@ -256,7 +256,7 @@ class VersionErrorsCell(qshot.qgrid.data.Cell):
 		return self.value_display
 	setGridDatax = set_data
 
-# todo: VersionCountCell shows TOTAL cvount.
+# todo: VersionCountCell shows TOTAL count.
 # todo: move version count to reader
 class VersionCountCell(qshot.qgrid.data.Cell):
 	_required_keys = ('backgroundColor',)

@@ -502,11 +502,6 @@ def find_notes_by_linked_entity(link_type,
 
 	table = m.TABLES[link_type]
 
-##	if CONFIG.debug['joinload_entities_with_notes']:
-##		query = Note.query(joinedload=('assets','shots','tasks'))\
-##		                .join(table.notes)\
-##		                .filter(table.id==linked_id)
-
 	if link_type=='Shot':
 		# xeftt1
 		query = Note.query(joinedload=['versions','tasks','assetfiles'])
@@ -520,7 +515,6 @@ def find_notes_by_linked_entity(link_type,
 	else:
 		query = query.join(table.notes).filter(table.id==linked_id)
 
-	m.sqh.print_query(query)
 	result = query.all()
 
 	if return_query:
