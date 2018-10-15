@@ -323,6 +323,9 @@ class ShotLoader(EntityLoader):
 ##	_proxyModelClass = ShotProxyModel
 
 
+class ShotBar(EntityBar):
+	"""buildEntityBar is preferred, but ui files and so on"""
+
 # -----------------------------------------------------------------------------
 
 def buildEntityBar(parent, entity_type, project, standalone=False, showSearchIcon=True):

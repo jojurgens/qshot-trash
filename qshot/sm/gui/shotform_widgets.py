@@ -521,7 +521,7 @@ class ShotGroupHackParty(object): # ShotGroupController
 
 		import qshot.qt.omnibar.shot_widget as shotcol
 		self.dialog = shotcol.main(form.gui.widget,
-		                           projectname = self.form.DADDY.projectname,
+		                           projectname = self.form.daddy.projectname,
 		                           detailsFormCheapHack = form)
 	##	if form.DADDY.current_entity['shotgroup_id']:
 	##		self.dialog.controller.

@@ -65,7 +65,7 @@ class Ui_Dialog(object):
 		self.label_3.setObjectName(_fromUtf8("label_3"))
 
 		self.horizontalLayout_5.addWidget(self.label_3)
-		self.f_search_placeholder = ShotOmnibar(Dialog)
+		self.f_search_placeholder = ShotBar(Dialog)
 		self.f_search_placeholder.setPlaceholderText(_fromUtf8(""))
 		self.f_search_placeholder.setObjectName(_fromUtf8("f_search_placeholder"))
 
@@ -118,7 +118,7 @@ class Ui_Dialog(object):
 		self.label.setText(_translate("Dialog", "Group Id:", None))
 		self.button_remove_shot.setText(_translate("Dialog", " Remove Selected ", None))
 
-from qshot.qt.omnibar.omnibar_shots import ShotOmnibar
+from qshot.qt.omnibar.entitybar import ShotBar
 
 if __name__ == "__main__":
 	import sys

@@ -4,7 +4,7 @@ if __name__=='__main__':
 	# Must construct a QApplication before a QPaintDevice
 	qapp = QtGui.QApplication([])
 import qshot.ui.shotcollection_ui as ui
-import qshot.qt.omnibar.omnibar_shots as omshots
+import qshot.qt.omnibar.entitybar as entity_bar
 import qshot.api.shotgroup as api_sgroup
 from qshot.sql.helpers import execute
 from qshot.loggers import register_logger, get_logname
@@ -33,6 +33,7 @@ class ShotGroupDialogController(object):
 		self.__debug('')
 		self.currentGroup = None
 		self.widget = widget
+		self.projectname = projectname
 		self.detailsFormCheapHack = detailsFormCheapHack
 
 		# signal_createCollection - Emitted by ShotGroupDialog.button_create; calls self.createCollection()
@@ -63,7 +64,7 @@ class ShotGroupDialogController(object):
 		``ShotGroupDialog.button_create.clicked``"""
 		self.__debug('')
 		from qshot.api._base import resolve
-		shot = self.detailsFormCheapHack.DADDY.current_entity
+		shot = self.detailsFormCheapHack.daddy.current_entity
 
 		from qshot.sql.model import Shotgroup
 		coll = Shotgroup(code='[Empty Group]',# % (shot.projectname, shot.code),
@@ -81,7 +82,7 @@ class ShotGroupDialogController(object):
 		"""Fills the combo - called by createCollection(), _removeEntity(), addEntity()
 		findGroupWithEntity() - maybe use """
 		self.__debug('')
-		project_id = self.detailsFormCheapHack.DADDY.config_page['project']['id']
+		project_id = self.detailsFormCheapHack.daddy.config_page['project']['id']
 
 		self.collections = _find_entitygroup('Shot', project_id)
 		combo = self.widget.combo_group
@@ -142,12 +143,12 @@ class ShotGroupDialogController(object):
 
 ##	def _addCurrentEntity(self, *x):
 ##		self.__debug('')
-##		shot = self.detailsFormCheapHack.DADDY.current_entity
+##		shot = self.detailsFormCheapHack.daddy.current_entity
 ##		self.addEntity(shot)
 
 	def _addCurrentEntity(self, *x):
 		self.__debug('')
-		v = self.detailsFormCheapHack.DADDY.GRID.view()
+		v = self.detailsFormCheapHack.daddy.GRID.view()
 		selected = v.getSelectedItems()
 		for sel in selected:
 			self.addEntity(sel.itemRowSourceData)
@@ -168,7 +169,7 @@ class ShotGroupDialogController(object):
 		self.__debug(str(shot))
 		if not shot:
 			# qhsot hack
-			shot = self.detailsFormCheapHack.DADDY.current_entity
+			shot = self.detailsFormCheapHack.daddy.current_entity
 		try:
 			collection = api_sgroup.find_one(shot)
 		except:
@@ -194,7 +195,7 @@ def _find_entitygroup(entity_type, project_id):
 	return execute(("SELECT id,code,name FROM %sgroup "
 	                "WHERE project_id='%i' AND retired = 0 "
 	                "ORDER BY name") % (entity_type, project_id),
-	               scoped_session=True,
+	               scoped_session=True, precommit = False,
 	               inject = [['entity_type', entity_type+'group']])
 
 
@@ -226,6 +227,7 @@ class ShotGroupDialog(QtGui.QDialog, ui.Ui_Dialog):
 		self.__debug('init')
 
 		self.controller = ShotGroupDialogController(self, projectname, detailsFormCheapHack)
+		self.app18 = qshot.connect_app2018(self)
 		#self.preSelectCollection = preSelectCollection
 		#self.preSelectShot = preSelectShot
 		self.closeOnEscape = closeOnEscape
@@ -242,8 +244,8 @@ class ShotGroupDialog(QtGui.QDialog, ui.Ui_Dialog):
 		#self.f_search.autoClose = False
 		#self.f_select_shot.autoClose = False
 
-##		self.loader1 = omshots.DataLoader()
-##		self.f_search = omshots.ShotOmnibar(self, self.loader1,
+##		self.loader1 = entity_bar.DataLoader()
+##		self.f_search = entity_bar.ShotOmnibar(self, self.loader1,
 ##		                                    autoClose=False, showSearchButton=True)
 ##		self.horizontalLayout_3.addWidget(self.f_search)
 
@@ -251,8 +253,8 @@ class ShotGroupDialog(QtGui.QDialog, ui.Ui_Dialog):
 		self.f_search_placeholder.hide()
 ##		self.f_select_shot_placeholder.hide()
 
-		self.loader2 = omshots.DataLoader(projectname=projectname)
-		self.f_select_shot = omshots.ShotOmnibar(self, self.loader2, autoClose=False)
+		self.loader2 = entity_bar.ShotLoader(project=projectname)
+		self.f_select_shot = entity_bar.ShotBar(self, self.loader2, autoClose=False)
 		#, showSearchButton=True)
 		self.horizontalLayout_5.addWidget(self.f_select_shot)
 
@@ -322,9 +324,9 @@ class ShotGroupDialog(QtGui.QDialog, ui.Ui_Dialog):
 		    }]
 
 		self.grid = qgrid_controller.Controller(self,
+		                                        APPX = self.app18,
 		                                        lazy = False,
-		                                        name = 'ShotGroupDialog',
-		                                        app_id = self._app_id,
+		                                        objectName2018 = self.controller.projectname+'/ShotGroupDialog/grid',
 		                                        thumbnailRatio = 1.77777,
 		                                        columnConfig = columns)
 
