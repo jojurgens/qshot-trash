@@ -154,7 +154,7 @@ def do_condition(E, condition):
 ##			# temp Assetfile: only search by full date
 ##			date = str(value) # for printing
 ##			a = ' 00:00:00'
-##			b = ' 23:59:99'
+##			b = ' 23:59:59'
 ##			if comparison in ('>=', 'larger_or_equal'):
 ##				clause =  field >= (date+a)
 ##				return clause
@@ -299,7 +299,7 @@ def date(field, comparison, value):
 	# temp Assetfile: only search by full date
 	date = str(value) # for printing
 	a = ' 00:00:00'
-	b = ' 23:59:99'
+	b = ' 23:59:59'
 	if comparison in ('<=', 'smaller_or_equal'):
 		return field <= date ##(date+a)
 	if comparison in ('>=', 'larger_or_equal'):

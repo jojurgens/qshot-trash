@@ -93,7 +93,8 @@ if 1:
 		import qshot.api.gallery as api_gallery
 
 		if not dropped:
-			raise qshot.ArgumentError('dropped is %s' % dropped)
+			print('Page received drop, but it was empty')
+			return
 
 		if not api_gallery.check_unc(dropped[0]):
 			self.show_error((r"Can't use UNC paths (\\qfile01, etc). "

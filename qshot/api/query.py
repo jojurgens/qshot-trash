@@ -598,7 +598,7 @@ class DateQuery(QuerySet):
 		elif date:
 			date = str(date) # for printing
 			a = ' 00:00:00'
-			b = ' 23:59:99'
+			b = ' 23:59:59'
 			#a,b = '',''
 
 			if what == 'ip':

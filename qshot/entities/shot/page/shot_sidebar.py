@@ -67,11 +67,13 @@ class SideBar(sidebar.SideBar):
 		elif self.config_page['projectname']=='knutsen':
 			boxes.knutsen_box = ('knutsen_box', 'Knutsen')
 		elif self.config_page['projectname']=='knerten4':
-			scratch.knerten_boxes(self, boxes) # easier merge to 3.0
+			scratch.knerten_boxes(self, boxes)
 		elif config_projects.link_asset_seq or config_projects.link_asset_shot:
 			boxes.sm_misc = ('sm_misc', 'Shot Data')
+		boxes.version_date = ('version_date', 'Version Date')
 
-		if self.config_page['projectname'] in ('elias','kutoppen','solan3','pode'):
+		if self.config_page['projectname'] in ('elias','kutoppen','solan3',
+		                                       'pode','sabeltann'):
 			boxes.qube = ('qube', 'Qube')
 
 		boxes.tasks = ('tasks', 'Tasks')
@@ -111,6 +113,9 @@ class SideBar(sidebar.SideBar):
 						         objectName = self._WIDGETNAMEX+'/seqlist')
 		elif code == 'knutsen_box':
 			box = Box_Knutsen(self, self.page_type, self._projectname)
+		elif code == 'version_date':
+			import qshot.entities.task.page.task_sidebar_box as taskbox
+			box = taskbox.DateBox2(self)
 		elif code == 'sm_misc':
 			box = Box_SmShotData(self, self.page_type, self._projectname)
 		elif code == 'sm_offline':
@@ -1064,6 +1069,8 @@ class __Box_Qube(sidebar_box2.Box):
 		self.gui.w_filter_by_date_what.setEnabled(enableDateWidgets)
 		self.gui.label.setEnabled(enableDateWidgets)
 		self.gui.w_from_date.setEnabled(enableDateWidgets)
+
+
 class DateEdit(QtGui.QDateEdit):
 	clicked = QtCore.pyqtSignal()
 	def __init__(self, parent):
@@ -1089,7 +1096,6 @@ class DateEdit(QtGui.QDateEdit):
 	def mousePressEvent(self, event):
 		super(DateEdit, self).mousePressEvent(event)
 		self.setEnabled(True)
-
 
 	def setEnabled(self, state):
 		if label.today:

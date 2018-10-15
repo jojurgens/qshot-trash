@@ -73,7 +73,7 @@ class ShotVersions(object):
 			versions = versions_by_date.values()
 		elif self.step == 'step':
 			# Same, if prioritizing by self.step
-			versions = _select_versio2ns_by_step(versions_all_by_shot, self.step)
+			versions = self._select_versions_by_step(versions_all_by_shot, self.step)
 		else:
 			# User specified self.step
 			versions = []
@@ -160,17 +160,18 @@ class ShotVersions(object):
 		from qshot.config_tasks import STEPS3
 		for shot_versions in versions_all_by_shot.values():
 			by_step = []
-			# First we sort by self.step, then - usually - by newest frame.
-			# But on Hakkebakke we can't do that, because reasons
+			# First we sort by self.step, then by newest frame.
 			secondary_sort_key = 'newest'
-			if v['projectname'] == 'hakkebakke':
+			if shot_versions[0]['projectname'] == 'hakkebakke':
+				# But on Hakkebakke we can't do that, because reasons
 				secondary_sort_key = 'code'
+
 			for v in shot_versions:
-				# No self.step, or steps we don't really want. Put them at end of
+				# No step, or steps we don't really want. Put them at end of
 				# list, so they're only played if nothing else exists
-				if v['step'] in (None,'', 'vfx'): # WHAAAAT, sim or vfx
+				if v['step'] in (None,'', 'assetsim', 'vfx'): # WHAAAAT, sim or vfx
 					by_step.append((-1, v['step'], v[secondary_sort_key], v))
-				elif self.step in ('step', 'step'):
+				elif v['step'] == 'step':
 					# Sometimes versions that are added manually get this.
 					# Add them first so that we can see them in gui and fix it
 					# No idea if this bug still exists, actually...

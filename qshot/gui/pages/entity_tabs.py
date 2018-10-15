@@ -1075,13 +1075,18 @@ class LinkedTasksTab(EntityTab):
 	def load(self, data):
 		self.__debug(self._WIDGETNAMEX)
 		self._last_loaded_data = data
+		if not data:
+			self.content.clear()
+			return
+
 		from qshot.sql.model import Task, or_
 		ids = [e['id'] for e in data]
-		page_type = self.parent_page_config['page_type']
+
 		if not ids:
 			self.content.clear()
 			return
 		records = None
+		page_type = self.parent_page_config['page_type']
 
 		if page_type=='Assetfile':
 			data = data[0]

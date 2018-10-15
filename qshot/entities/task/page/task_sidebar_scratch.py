@@ -1,6 +1,6 @@
 from task_sidebar_box import *
 if 1:
-	def get_filters(self, caller='?'):
+	def get_filters(self, extra_filters=None, caller='?'):
 		if not self.gui.enable_filters.isChecked():
 			return {}
 		started = self.gui.w_started.isChecked()\
@@ -70,16 +70,23 @@ if 1:
 					                         {'conditions': clauses2,
 					                          'operator': 'any'}],
 					           'operator': 'all'}
-
+		if extra_filters:
+			if conditions['operator'] == 'any':
+				conditions2 = extra_filters[:]
+				conditions2.append(conditions)
+				conditions = {'conditions': conditions2,
+				              'operator': 'all'}
+			else:
+				conditions['conditions'].extend(extra_filters)
 		return conditions
 
 def _date_clause(field, operator, date, date_until=None):
 	if operator=='is':
 		clauses = [[field, 'larger_or_equal',  str(date)+' 00:00:00']]
 		if not date_until:
-			clauses.append([field, 'smaller_or_equal', str(date)+' 23:59:99'])
+			clauses.append([field, 'smaller_or_equal', str(date)+' 23:59:59'])
 	elif operator=='larger_or_equal':
 		clauses = [[field, 'larger_or_equal',  str(date)+' 00:00:00']]
 	else:
-		clauses = [[field, 'smaller_or_equal', str(date)+' 23:59:99']]
+		clauses = [[field, 'smaller_or_equal', str(date)+' 23:59:59']]
 	return [{'conditions': clauses, 'operator': 'all'}]

@@ -126,7 +126,7 @@ class MovieView(QtWebKit.QWebView):
 
 	def loadInfoPanel(self, page, notes=None):
 		entities = page.selectedEntities()
-		if not entities[0]:
+		if not entities or not entities[0]:
 			self.webView.setHtml('')
 			return
 
