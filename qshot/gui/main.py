@@ -156,7 +156,6 @@ class QshotWindow(_base):
 				self.DATABASE_ERROR = True
 				return
 
-		# BUILD GUI
 		_SPLASHSCREEN.showMessage('Building GUI', True)
 		self._log.debug('Execute ui file')
 
@@ -174,13 +173,11 @@ class QshotWindow(_base):
 		self.gui.verticalLayout.addLayout(extraSpacerLayout)
 		self.gui.restartWarningWidget.hide()
 
-
 		self.pageLoader = PageLoader(self)
 		self.restoreWindowSettings()
 
 		# Set up signals and hotkeys
 		self._setupSignals()
-		self._setup_page_signals()
 		self._setupHotkeys()
 
 		# select what to show initially
@@ -194,22 +191,26 @@ class QshotWindow(_base):
 
 		# Don't animate combo dropdown - actually this isn't on, because it made
 		# some custom combo widgets fail. Can't remember which ones...
-		#QtGui.QApplication.setEffectEnabled(Qt.UI_AnimateCombo, True)
+		## QtGui.QApplication.setEffectEnabled(Qt.UI_AnimateCombo, True)
 
 		self.setWindowTitle(self._windowTitle)
 		self.setWindowIcon(qicons.film.clapper_red.QIcon)
 		_SPLASHSCREEN.showMessage('QshotWindow: %s seconds' % round(time.time()-tm, 4))
 
-	def pages(self):
-		qshot.RAISE_HELL('self.pageManager')
-		return self.pageManager
-
-	def _setup_page_signals(self):
+	def _setupSignals(self):
 		self._log.debug('')
-		#self.pageManager.signal_data_loaded.connect(lambda *x:self.signal_data_loaded.emit(*x))
+		if not hasattr(self, 'gui'):
+			# If no gui yet, _setupSignals has been called by outdated
+			# qtwindow.MainWindow, which is being deprecated
+			return
+
+		self.gui.projectMenu.project_menu_changed.connect(self.setProject)
+
+		self.gui.logoButton.clicked[bool].connect(self.pageLoader.toggleProject)
+		self.gui.logoButton.setStyleSheet('background-color: transparent')
+
 		pm = self.pageManager
 		pm.signal_gridSelectionChanged.connect(self.gridSelectionChangedSlot)
-		pm.signal_afterGridSelectionChanged.connect(self.afterGridSelectionChangedSlot)
 
 		pm.signal_data_loaded.connect(
 		    lambda *x: self._afterLoad)
@@ -224,10 +225,6 @@ class QshotWindow(_base):
 		    lambda *x: self.setProject(*x))
 		pm.signal_command.connect(
 		    lambda *x: self._command_delegator(*x))
-
-##		# todo: get rid of signal_set_window_title
-##		pm.signal_set_window_title.connect(
-##		    lambda *x: self.statusbar_contents.set_info)
 
 		self.gui.previousButton.clicked.connect(lambda *x: self.pageLoader.history.go(-1))
 		self.gui.nextButton.clicked.connect(lambda *x: self.pageLoader.history.go(1))
@@ -310,20 +307,7 @@ class QshotWindow(_base):
 
 	# ==========================================================================
 
-	def __signals(self): pass
-
-	def _setupSignals(self):
-		if not hasattr(self, 'gui'):
-			# If no gui yet, _setupSignals has been called by outdated
-			# qtwindow.MainWindow, which is being deprecated
-			return
-		super(QshotWindow, self).initSlots()
-		self._log.debug('super > QshotWindow')
-
-		self.gui.projectMenu.project_menu_changed.connect(self.setProject)
-
-		self.gui.logoButton.clicked[bool].connect(self.pageLoader.toggleProject)
-		self.gui.logoButton.setStyleSheet('background-color: transparent')
+	def __misc(self): pass
 
 	def _hideThings(self):
 		# Bug: self.parts_of_gui_hidden is an app wide setting; should be page specific
@@ -481,8 +465,7 @@ class QshotWindow(_base):
 		    ('Control+Alt+G', lambda: self.setPage(qshot.constants.GALLERY, self.project), 'Go to Gallery page'),
 		    ('-','-','-'),
 
-		    ('F1',         self.show_help, 'Show Help'),
-			('F4',         qshot.lib.debug.reload_scripts, 'Reload'),
+		    ('F1',         lambda: self.setPage('Help'), 'Show Help'),
 			('F4',         qshot.lib.debug.reload_scripts, 'Reload'),
 		    ('F5',         self.reloadPage, 'Reload'),
 			('Alt+R',      self.reloadPage, 'Reload'),
@@ -623,61 +606,10 @@ class QshotWindow(_base):
 			self.resize(1300, 1000)
 		self.setFontSize(processEvents=False)
 
-	# ==========================================================================
-
-	def __show_messages_popups(self): pass
-
-	def show_message2(self, what, title, message):
-		self._log.debug(message)
-		messageBox = QtGui.QMessageBox.information
-		if what=='warning':
-			messageBox = QtGui.QMessageBox.warning
-		if what in ('error', 'critical'):
-			messageBox = QtGui.QMessageBox.critical
-
-		messageBox(self.gui.centralwidget, title,  message,
-		           QtGui.QMessageBox.Ok)
-
-	def show_message(self, title, message):
-		self._log.debug(message)
-		QtGui.QMessageBox.information(self.gui.centralwidget, title,  message,
-		                              QtGui.QMessageBox.Ok)
-
-	def show_error(self, title, message):
-		self._log.debug(message)
-		warnings.warn('deprecated QshotWindow.show_error')
-		QtGui.QMessageBox.critical(self.gui.centralwidget, title,  message,
-		                           QtGui.QMessageBox.Ok)
-
-	def show_question(self, title, message):
-		self._log.debug(message)
-		reply = QtGui.QMessageBox.question(self.gui.centralwidget,
-		                        title, message,
-		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-		                        QtGui.QMessageBox.No)
-		return reply==QtGui.QMessageBox.Yes
-
-	def show_help(self, *x):
-		self._log.debug('')
-		html = '<b>HotKeys:</b><br><table>'
-		for hotkey, x, text in self._hotkeyActions:
-			if hotkey=='-':
-				html += '</table><hr color=grey><table>'
-			else:
-				html += '<tr><td width=100>%s</td><td>%s</td></tr>' % (hotkey, text)
-		html += '</table>'
-		self.textWindow('Help', html, font='')
-
-	# ==========================================================================
-
-	def __grid_signals(self, data): pass
 
 	def gridSelectionChangedSlot(self, gridSelectionData):
 		self.statusbar_contents.setStatusbarInfo(gridSelectionData[qgconst.SL_PAGE],
 		                                         gridSelectionData[qgconst.SL_ROWDATA])
-
-	def afterGridSelectionChangedSlot(self, gridSelectionData):
-		self
 
 	# ==========================================================================
 	def __commands(self): pass
@@ -757,7 +689,7 @@ class QshotWindow(_base):
 		elif what=='page_selected':
 			if self.__dict__.get('BUILDING_WINDOW'):
 				# Don't run this when gui is still being built
-				return
+				return # breakpoint 2018-10-15
 			# todo: How does this work w page being built
 			page = self.pageManager.currentPage()
 			projectname = ''

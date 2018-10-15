@@ -565,12 +565,7 @@ class Gui(object):
 		import qshot.sql
 		qshot.sql.EXCEPTION_CALLBACK = exception_callback_hack
 
-	if _qshot_bootstrap.WINDOW_APP_GUI_REFACTOR:
-		@property
-		def window(self):
-			return self
-	else:
-		@property
+	if not _qshot_bootstrap.WINDOW_APP_GUI_REFACTOR:
 		def window(self):
 			return self.app.window
 
