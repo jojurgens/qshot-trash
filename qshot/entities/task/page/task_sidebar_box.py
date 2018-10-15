@@ -558,6 +558,7 @@ class DateBox2(DateBox):
 			if isinstance(v, (QtGui.QDateEdit)):
 				v.dateChanged.connect(self._emit_signal)
 		self.gui.w_before_after.currentIndexChanged.connect(self._emit_signal)
+		self.gui.enable_filters.clicked.connect(self.setActive)
 
 	def _emit_signal(self, *x):
 		self.signal_box_is_dirty.emit(self.gui.enable_filters.isChecked())
@@ -601,7 +602,7 @@ class DateBox2(DateBox):
 
 	def setActive(self, state):
 		self.gui.widget.setEnabled(state)
-		self.gui.w_before_after.setEnabled(state)
+		self.gui.w_before_after.setEnabled(state and not self.gui.w_until.isChecked())
 		self.gui.w_until.setEnabled(state)
 		self.gui.w_until_date.setEnabled(state and self.gui.w_until.isChecked())
 		qth.setValue2(self.gui.enable_filters, state)
