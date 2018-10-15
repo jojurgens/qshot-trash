@@ -230,7 +230,7 @@ class ShotVersions(object):
 				# list, so they're only played if nothing else exists
 				if v['step'] in (None,'', 'assetsim', 'vfx'): # WHAAAAT, sim or vfx
 					by_step.append((-1, v['step'], v[secondary_sort_key], v))
-				elif self.step in ('step', 'STEP'):
+				elif v['step'] in ('step', 'STEP'):
 					# Sometimes versions that are added manually get this.
 					# Add them first so that we can see them in gui and fix it
 					# No idea if this bug still exists, actually...

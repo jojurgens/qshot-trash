@@ -1476,7 +1476,8 @@ class Form(_FormBase):
 			self.gui.f_asset_char.addTag(name)
 
 
-	def clearForm(self, *x): # carl only
+	def clearForm(self, *x):
+		commit = False
 		for ent in self.daddyGrid.views().getSelected():
 			ent = ent.sourcedata
 			id   = ent['id']
@@ -1497,8 +1498,10 @@ class Form(_FormBase):
 			this.time_of_day = ''
 			this.location = ''
 			this.has_dialogue = None
+			commit = True
 
-		Shot.commit()
+		if commit:
+			Shot.commit()
 
 		self.clear()
 		self.daddy.current_entity = None

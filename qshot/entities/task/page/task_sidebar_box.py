@@ -489,4 +489,5 @@ class ProjectBox(TaskFilterBox):
 		super(ProjectBox, self).loadBox(taskSidebarGuiValues, blockSignals)
 
 class StepBox(TaskFilterBox):
+		self.gui.enable_filters.clicked.connect(self.setActive)
 	_log = _loggers.register_logger('qshot.SIDEBAR.taskbox.StepBox')

@@ -192,7 +192,7 @@ class MovieView(webview):
 		app = qshot.core.get_app_from_parent(self)
 		page = app.page() # fuckit 2.7.2
 		entities = page.selectedEntities()
-		if not entities[0]:
+		if not entities or not entities[0]:
 			self.webView.setHtml('')
 			return
 

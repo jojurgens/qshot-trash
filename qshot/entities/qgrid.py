@@ -94,10 +94,10 @@ class __StatusContextMenu(qshot.gui.menus.ViewContextMenu):
 	def add_items_last(self):
 		self.addSeparator()
 		self.makeAction('Show History',
-				        self.SHOW_HISTORY_FUCK_YEAH)
+				        self.showHistoryWindow)
 		columnName = self.first.kolumnConfig.nicename
 		self.makeAction('Show History (%s)' % columnName,
-				        self.SHOW_HISTORY_FUCK_YEAH_column)
+				        self.showHistoryWindow_column)
 
 	def add_items(self):
 		self.__debug('')

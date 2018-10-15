@@ -525,6 +525,11 @@ class ToolsMenu(QtGui.QMenu):
 		               lambda *x: subprocess.Popen(r'C:\python27\pythonw.exe C:\qvisten_pipeline\qshot_testing\qshot-3\external\logview\MAIN.pyw'),
 		               icon = qicons.Icon(r"C:\qvisten_pipeline\qshot_testing\qshot-3\external\logview\ui\atagar.com__section_devLog.png").QIcon)
 
+		qth.makeAction(self, 'Asset Data',
+		               lambda *x: subprocess.Popen(r'C:\python27\pythonw.exe S:\pipeline\qscripts\qscripts\qscripts_2.2.2\qscripts\packages\asset_tools\gui.pyw'),
+		               icon = qicons.shotgun.Asset.QIcon)
+
+		self.addSeparator()
 		self.addMenu(self._qtrayMenu.menus['Rv'])
 		self.addMenu(self._qtrayMenu.menus['Programs'])
 		self.addMenu(self._qtrayMenu.menus['Python'])
