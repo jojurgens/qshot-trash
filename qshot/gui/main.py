@@ -83,21 +83,38 @@ class QshotWindow(_base):
 	state has changed - when Qshot is launched inside Maya, Nuke, Rv etc.
 	Not really in use at this point.)"""
 
-	def __init__(self, parent=None, junior=False):
+	def __init__(self, parent=None, app=None):
 		self.DICT = self.__dict__
-		super(QshotWindow, self).__init__(parent)
+		import qshot.application
+		isinstance(app, qshot.application.QshotApp)
+
+		if _qshot_bootstrap.WINDOW_APP_GUI_REFACTOR:
+			QtGui.QMainWindow.__init__(self, parent)
+			qshot.application.Gui.__init__(self, app)
+		else:
+			super(QshotWindow, self).__init__(parent)
+		self.appx = app
 
 		# Group windows separately in Windows Taskbar, instead of under one Python icon
 		qshot.qt.set_windows_app_id('Qshot3')
 
 		self._hotkeyActions = None
-		self._unMaximisedSize = None
-		self.BUILDING_WINDOW = True
+
+		self.config_global = main_config.GuiConfig(self, app=app,
+		                                           clear_settings=False)
+
+		self.config_global.mainwindow_instance = self
+		self.config_global.junior = False
+
+		self._deprecatedButStillNeeded()
+
+	def _deprecatedButStillNeeded(self):
 		self._imageViewers = {'gallery':None,
 		                      'gallery_windows': None,
 		                      'note': None,
 		                      'explorer': None}
 		self.pasteBuffer = {}
+		self._unMaximisedSize = None
 
 		self.project = None
 		self.projectname = ''
@@ -119,23 +136,7 @@ class QshotWindow(_base):
 		# Popup info-widget. This is stored all over the place app wide -
 		# should just be in App
 		self.popup = None
-
-	def bootstrap(self, APPX, clear_settings=False):
-		#self._app_id_refactor = APPX.__id__ # damnit
-		import qshot.gui.main_config as main_config
-		self.config_global = main_config.GuiConfig(self, app=APPX,
-		                                           clear_settings=clear_settings)
-		APPX.global_config = self.config_global
-
-		self.config_global.mainwindow_instance = self
-		self.config_global.junior = self._junior
-		del(self._junior)
-
-		self.appx = APPX
-		APPX.window = self
-		APPX.register_widget('PublishedWindow', self)
-		import qshot.application
-		isinstance(self.appx, qshot.application.QshotApp)
+		self.BUILDING_WINDOW = True
 
 	def _build(self):
 		if qshot.LoggedInUser.name == 'Unknown User':

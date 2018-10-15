@@ -19,6 +19,7 @@ if __name__=='__main__':
 else:
 	_splashscreen = None
 
+import _qshot_bootstrap
 import qshot
 import qshot.application
 import qshot.qt
@@ -40,11 +41,9 @@ def launch(parent=None, splashscreen=None, show=True, project='', errorlogger=''
 
 	# Initialize the gui
 	gui = main.QshotWindow(parent=parent, app=appi)
+	appi.global_config = gui.config_global
 
-	# Connect appi and gui
-	gui.bootstrap(appi)
-
-	# Build the gui
+	appi.window = gui
 	if _qshot_bootstrap.WINDOW_APP_GUI_REFACTOR:
 		appi.gui = gui
 	gui._build()
@@ -64,7 +63,7 @@ if __name__=='__main__':
 	launch(None, _splashscreen)
 	sys.exit(_qapp.exec_())
 
-# https://stackoverflow.com/questions/33563031/dockable-window-in-maya-with-pyside-clean-up
+# https://stackoverflow.com/questions/33563031/dockable-gui-in-maya-with-pyside-clean-up
 
 # Houdini
 """
@@ -151,7 +150,7 @@ class Window(MayaQWidgetDockableMixin, QtGui.QWidget):
         self.mayaMainWindow = wrapInstance(long(mayaMainWindowPtr), QtGui.QWidget)
         self.setWindowFlags(QtCore.Qt.Window)
 
-        #if m.window('myTool', q = True, ex = True):
+        #if m.gui('myTool', q = True, ex = True):
         #    m.deleteUI('myTool')
 
         #self.setObjectName('myTool2')
