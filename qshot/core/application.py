@@ -565,9 +565,14 @@ class Gui(object):
 		import qshot.sql
 		qshot.sql.EXCEPTION_CALLBACK = exception_callback_hack
 
-	@property
-	def window(self):
-		return self.app.window
+	if _qshot_bootstrap.WINDOW_APP_GUI_REFACTOR:
+		@property
+		def window(self):
+			return self
+	else:
+		@property
+		def window(self):
+			return self.app.window
 
 	def save_on_close(self, enable):
 		# consider using QApplication.aboutToQuit
@@ -906,12 +911,15 @@ class Gui(object):
 			self.window.setStyleSheet(css)
 			return
 
-	def apply_dark_scheme(self, scheme=SCHEME, plastique=True, applyPalette=True):
+		import qshot
+		import qshot.qt.style
 		if _IS_MAYA or 'houdini' in sys.executable:
 			return
-		widget = (self.window.centralWidget() \
-		          if hasattr(self.window, 'centralWidget') else self.window) or self.window
-		import qshot.qt.style
+		if _qshot_bootstrap.WINDOW_APP_GUI_REFACTOR:
+			widget = self
+		else:
+			widget = (self.window.centralWidget() \
+				      if hasattr(self.window, 'centralWidget') else self.window)
 		timing = qshot.qt.style.applyStyle(widget, scheme, applyPalette)
 		self._timing['scheme'] = timing
 

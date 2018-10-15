@@ -33,6 +33,7 @@ else:
 # ------------------------------------------------------------------------------
 
 import qshot
+import _qshot_bootstrap
 qshot._QGRID_ENTITY = False
 
 _tm = time.time()
@@ -63,8 +64,16 @@ qshot.loggers2.QSHOT_LOGGER.info('Initial imports in {0:.2f} sec'.format(time.ti
 _LOGNAME = loggers2.getLogName(__file__)
 
 # ==============================================================================
+import qshot.application
+if _qshot_bootstrap.WINDOW_APP_GUI_REFACTOR:
+	#_baseclasses = (qtwindow.MainWindow, qshot.application.Gui)
+	class _base(QtGui.QMainWindow, qshot.application.Gui):
+		pass
+else:
+	class _base(qtwindow.MainWindow):
+		pass
 
-class QshotWindow(qtwindow.MainWindow):
+class QshotWindow(_base):
 	_windowTitle = 'Qshot %s' % qshot.__detailed_version__.replace('_', ' ')
 	_log = loggers2.getLogger(_LOGNAME+'.QshotWindow')
 

@@ -39,12 +39,14 @@ def launch(parent=None, splashscreen=None, show=True, project='', errorlogger=''
 	                                  errorlogger=errorlogger)
 
 	# Initialize the gui
-	gui = main.QshotWindow(parent=parent)
+	gui = main.QshotWindow(parent=parent, app=appi)
 
 	# Connect appi and gui
 	gui.bootstrap(appi)
 
 	# Build the gui
+	if _qshot_bootstrap.WINDOW_APP_GUI_REFACTOR:
+		appi.gui = gui
 	gui._build()
 	appi.gui.apply_dark_scheme()
 
