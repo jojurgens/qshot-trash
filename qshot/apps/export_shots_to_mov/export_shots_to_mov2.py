@@ -199,7 +199,6 @@ def export_quicktime(entity_type,
 	# export_quicktime > do_submit  > submit_batch_command
 	##print """import qshot.apps.export_shots_to_mov
 	kwargs = locals().copy()
-	kwargs['batch'] = False # deprecated argument
 	kwargs.pop('entities')
 	LOG.info('export_quicktime')
 	PRINT(u"""
@@ -210,9 +209,6 @@ ex.export_quicktime('{etyp}', {ent_ids},
                  overwrite_unchanged = {overwrite_unchanged},
                  qube = {qube}"""
 	       .format(etyp=entity_type, ent_ids=map(int, [x['id'] for x in entities]), **locals()))
-	# playback_settings = {playback_settings})
-	if batch is None:
-		batch = len(entities)>1
 
 	if not entities:
 		if overwrite_unchanged:
@@ -274,33 +270,31 @@ ex.export_quicktime('{etyp}', {ent_ids},
 			return
 		else:
 			PRINT('Execute on local machine')
-			do_submit('execute_local', projectname, project_id, movs,
-				      False, False, execute_local=True, renderargs=renderargs)
-
-	elif not kwargs['qube']:
-		qshot.RAISE_HELL('not local or qube')
-		# SUBMIT BATCH
-		##do_submit('batch', projectname, project_id, movs)
+			do_submit('execute_local', projectname, project_id,
+			          entries=movs, qube=False, execute_local=True)
 	else:
+		# FixMe: Is there any reason why we're submitting update, new and
+		# overwrite as separate jobs - other than showing what it is in the Job Name?
 		LOG.info('Submit to Qube')
-		if NEW and kwargs['create_new']:
-			# QUBE SUBMIT NEW
-			do_submit('create', projectname, project_id, NEW,
-				      kwargs['batch'], kwargs['qube'], renderargs)
+
+		args = {
+		    'projectname': projectname,
+		    'project_id': project_id,
+		    'qube': QUBE,
+		    'renderargs': renderargs
+		}
+		if NEW and kwargs['create_new']: # QUBE SUBMIT NEW
+			do_submit('create', entries=NEW, **args)
 			for x in NEW:
 				did_what.append('NEW '+x['movie'])
 
-		if UPDATE and kwargs['update_changed']:
-			# QUBE SUBMIT UPDATE
-			do_submit('update', projectname, project_id, UPDATE,
-				      kwargs['batch'], kwargs['qube'])
+		if UPDATE and kwargs['update_changed']: # QUBE SUBMIT UPDATE
+			do_submit('update', entries=UPDATE, **args)
 			for x in UPDATE:
 				did_what.append('UPDATE '+x['movie'])
 
-		if SAME and kwargs['overwrite_unchanged']:
-			# QUBE SUBMIT OVERWRITE
-			do_submit('overwrite', projectname, project_id, SAME,
-				      kwargs['batch'], kwargs['qube'], renderargs)
+		if SAME and kwargs['overwrite_unchanged']: # QUBE SUBMIT OVERWRITE
+			do_submit('overwrite', entries=SAME, **args)
 			for x in SAME:
 				did_what.append('OVERWRITE '+x['movie'])
 
@@ -417,34 +411,20 @@ def _get_movie_path(version, entity, prpaths):
 	return outpath
 
 
-def do_submit(what, projectname, project_id, entries, batch=BATCH, qube=QUBE, renderargs=None):
+def do_submit(what, projectname, project_id, entries, qube=QUBE,
+              execute_local=False, renderargs=None):
 	TEXT = []
 	PATHS = []
 	now = dt.datetime.now().strftime('%Y-%m-%d_%H.%M.%S')
 
-	if batch or not qube:
-		BATCH_COMMANDS = []
-
-	if not entries:
-		print 'Nothing to do here'
-		return
-
 	for entry in entries:
 		Path(entry['movie']).parent.mkdir()
-		if not batch and qube:
-			# SUBMIT NONE-BATCH JOB --------------------------------------------
-			job = submit.submit_rvio_to_qube(projectname, entry['command'])
-
-			entry.update({
-		        'qube_id': job['id'],
-		        'qube_submit_date': now})
-		else:
-			batch_entry = entry.copy()
-			for k in ('command','movie'):#,'movie_date'):
-				batch_entry[k] = str(batch_entry[k])
-			del(batch_entry['edit_info'])
-			BATCH_COMMANDS.append(batch_entry)
-			entry.update({'qube_id': '?', 'qube_submit_date': '?'})
+		batch_entry = entry.copy()
+		for k in ('command','movie'):#,'movie_date'):
+			batch_entry[k] = str(batch_entry[k])
+		del(batch_entry['edit_info'])
+		BATCH_COMMANDS.append(batch_entry)
+		entry.update({'qube_id': '?', 'qube_submit_date': '?'})
 
 		text = ('{edit_info}'
 	            '\n\tversion/shot id:    {version_id}/{shot_id}'
@@ -481,12 +461,12 @@ def do_submit(what, projectname, project_id, entries, batch=BATCH, qube=QUBE, re
 	                          projectname = projectname)
 
 	# SUBMIT BATCH JOB ---------------------------------------------------------
-	if batch or not qube:
-		LOG.debug('Call submit_batch_command')
-		batchfile, job = submit.submit_batch_command(what, projectname, qube,
-		                                             BATCH_COMMANDS,
-		                                             execute_local=execute_local,
-		                                             renderargs=renderargs)
+	LOG.debug('Call submit_batch_command')
+	batchfile, job = submit.submit_batch_command(what, projectname,
+                                                 entries = BATCH_COMMANDS,
+	                                             qube = qube,
+                                                 execute_local = execute_local,
+                                                 renderargs = renderargs)
 	if SAVE_ACTIVITY:
 		activity.description += ' (Qube id: %i)' % job['id']
 		activity.add_to_session()

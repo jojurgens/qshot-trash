@@ -65,11 +65,6 @@ def submit_batch_command(what='create', projectname='', qube=True, entries=None,
 	command_string = pprint.pformat(entries)
 	command_string = command_string.replace("<<<COMMAND_END>>>\'", "'.format(**FLAGS)")
 
-	if qube:
-		batchfile.write(template)
-	else:
-		raise NotImplemented('Local Rvio submit is currently disabled')
-		batchfile.write(template)
 
 	if len(entries)==1:
 		range_str = '0'
