@@ -31,7 +31,8 @@ def add_timeout(args):
 		'agendatimeout': 1
 	})
 
-def submit_batch_command(what='create', projectname='', qube=True, entries=None, renderargs=None):
+def submit_batch_command(what='create', projectname='', qube=True, entries=None,
+                         execute_local=False, renderargs=None):
 	"""
 	Write a batch file for rendering multiple movies with just one Qube job.
 
@@ -75,6 +76,12 @@ def submit_batch_command(what='create', projectname='', qube=True, entries=None,
 	else:
 		range_str = '%i-%i' % (0, len(entries)-1)
 	##instances = [len(entries), 5][len(entries)>5]
+	if execute_local:
+		bat = Path(batchfile.replace('.py', '.bat'))
+		bat.write(r'C:\python27\python.exe %s' % batchfile)
+		PRINT('\nExecute bat file: %s' % bat)
+		#bat.startfile()
+		return batchfile, bat
 
 	if projectname:
 		projectname += ': '

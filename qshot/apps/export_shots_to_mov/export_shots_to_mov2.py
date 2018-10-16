@@ -190,8 +190,8 @@ def export_quicktime(entity_type,
                      create_new = True,
                      update_changed = True,
                      overwrite_unchanged = False,
-                     batch = BATCH,
                      qube = QUBE,
+                     execute_local = False,
                      error_callback = None,
                      playback_settings = _OPTIONS,
                      renderargs=None):
@@ -199,6 +199,7 @@ def export_quicktime(entity_type,
 	# export_quicktime > do_submit  > submit_batch_command
 	##print """import qshot.apps.export_shots_to_mov
 	kwargs = locals().copy()
+	kwargs['batch'] = False # deprecated argument
 	kwargs.pop('entities')
 	LOG.info('export_quicktime')
 	PRINT(u"""
@@ -221,7 +222,7 @@ ex.export_quicktime('{etyp}', {ent_ids},
 			PRINT('Everything up to date')
 		return {'new': [], 'update': [], 'same': []}
 
-	del(entity_type, create_new, update_changed, overwrite_unchanged, batch, qube,
+	del(entity_type, create_new, update_changed, overwrite_unchanged, qube,
 	    error_callback, playback_settings)
 	NEW, SAME, UPDATE, ACTIVITY = [],[],[],[]
 
@@ -259,6 +260,7 @@ ex.export_quicktime('{etyp}', {ent_ids},
 
 	print '-' * 100
 
+	if kwargs.get('execute_local'):
 		movs = []
 		if NEW and kwargs['create_new']:
 			movs.extend(NEW)
@@ -270,8 +272,15 @@ ex.export_quicktime('{etyp}', {ent_ids},
 		if not movs:
 			PRINT('Nothing to do here')
 			return
+		else:
+			PRINT('Execute on local machine')
+			do_submit('execute_local', projectname, project_id, movs,
+				      False, False, execute_local=True, renderargs=renderargs)
+
+	elif not kwargs['qube']:
+		qshot.RAISE_HELL('not local or qube')
 		# SUBMIT BATCH
-		do_submit('batch', projectname, project_id, movs)
+		##do_submit('batch', projectname, project_id, movs)
 	else:
 		LOG.info('Submit to Qube')
 		if NEW and kwargs['create_new']:
@@ -475,7 +484,9 @@ def do_submit(what, projectname, project_id, entries, batch=BATCH, qube=QUBE, re
 	if batch or not qube:
 		LOG.debug('Call submit_batch_command')
 		batchfile, job = submit.submit_batch_command(what, projectname, qube,
-		                                             BATCH_COMMANDS, renderargs)
+		                                             BATCH_COMMANDS,
+		                                             execute_local=execute_local,
+		                                             renderargs=renderargs)
 	if SAVE_ACTIVITY:
 		activity.description += ' (Qube id: %i)' % job['id']
 		activity.add_to_session()
