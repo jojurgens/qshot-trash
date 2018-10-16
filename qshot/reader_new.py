@@ -406,7 +406,12 @@ def find_shots(conditions = None,
 		if entity['cut_duration'] in (None, ''):
 			entity['seconds'] = ''
 		else:
-			entity['seconds'] = h.sec2str(float(entity['cut_duration']) / 24, shortname=True, decimals=1)
+			try:
+				entity['seconds'] = h.sec2str(float(entity['cut_duration']) / 24,
+				                              shortname=True, decimals=1)
+			except:
+				h.sec2str(float(entity['cut_duration']) / 24,
+				          shortname=True, decimals=1)
 
 	if qshot._CUSTOM_COLUMNS and len(shotlist):
 		shotlist.fetch_custom_columns()

@@ -47,7 +47,10 @@ class Base(object):
 
 		if parentLayout is not None:
 			if isinstance(self, (QtGui.QHBoxLayout, QtGui.QVBoxLayout)):
-				parentLayout.addLayout(self)
+				if isinstance(parentLayout, QtGui.QWidget):
+					parentLayout.setLayout(self)
+				else:
+					parentLayout.addLayout(self)
 			else:
 				parentLayout.addWidget(self)
 		elif _FUNKY_PARENTING and self.LAYOUTS:

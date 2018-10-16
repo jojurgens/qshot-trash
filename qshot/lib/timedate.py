@@ -450,7 +450,7 @@ def sec2str(t, pretty=True, shortname=False, microseconds=None, decimals=None, s
 	if isinstance(t, (int, long)):
 		t = float(t)
 
-	if t<10 and microseconds is None:
+	if t < 10 and microseconds is None:
 		microseconds = True
 
 	if not shortname:
@@ -458,9 +458,9 @@ def sec2str(t, pretty=True, shortname=False, microseconds=None, decimals=None, s
 	else:
 		names = ['hr', 'min', 'sec', 'ms']
 
-	if t<0.001 and t>0.0001:
+	if t < 0.001 and t > 0.0001:
 		return pretty and '%s %s a' % (round(t, 4), names[2]) or '00:00:00'
-	if t<0.0001:
+	if t < 0.0001:
 		return pretty and '0.0 %s b' % names[2] or '00:00:00'
 	#prinxt t
 	rediv = lambda ll,b : list(divmod(ll[0],b)) + ll[1:]
@@ -490,6 +490,9 @@ def sec2str(t, pretty=True, shortname=False, microseconds=None, decimals=None, s
 					text += '%s.%02d %s' % (s, ms, plural(s, names[2]))
 				elif s:
 					text += '%s %s' % (s, plural(s, names[2]))
+		# screw this
+		if not text and ms:
+			text += '%s.%02d %s' % (s, ms, plural(s, names[2]))
 
 		if decimals:
 			if ',' in text:

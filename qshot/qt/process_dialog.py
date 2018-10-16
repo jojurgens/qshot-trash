@@ -52,7 +52,8 @@ class ProcessWidget(QtGui.QWidget):
 				self.setCommands(commands)
 			if commands and startImmediately:
 				self.run(self.commands.pop(0))
-
+		##if qshot.DEV:
+		##	self.setStyleSheet('border:1px solid pink')
 
 	def setCommands(self, commands):
 		# bug: Setting text when adding the commands isnt working
@@ -66,11 +67,8 @@ class ProcessWidget(QtGui.QWidget):
 		self.count = len(self.commands)
 		self.progressBar.setMaximum(self.count)
 
-
 	def buildWidget(self, showStartButton=True):
-		centralWidget = self#QtGui.QWidget(self)
-		#centralWidget.setLayout(self.verticalLayout)
-		#self.setCentralWidget(centralWidget)
+		centralWidget = self
 
 		self.horizontalLayout = QtGui.QHBoxLayout(centralWidget)
 		self.setLayout(self.horizontalLayout)
@@ -122,7 +120,7 @@ class ProcessWidget(QtGui.QWidget):
 		self.process = QtCore.QProcess(self)
 
 		# QProcess emits `readyRead` when there is data to be read
-		#self.process.readyRead.connect(self.handleOutput)
+		##self.process.readyRead.connect(self.handleOutput)
 		self.process.readyRead.connect(self.handleOutput)
 		self.process.readyReadStandardError.connect(self.handleOutput)
 		self.process.setReadChannelMode(QtCore.QProcess.MergedChannels)
@@ -169,7 +167,6 @@ class ProcessWidget(QtGui.QWidget):
 		# DID IT
 # ------------------------------------------------------------------------------
 
-
 	def handleOutput(self):
 		text = self.process.readAll()
 		if not text:
@@ -211,20 +208,19 @@ class ProcessWidget(QtGui.QWidget):
 			self.finished.emit()
 			self._running = False
 
-
 if __name__ == '__main__':
 
 	if len(sys.argv) > 1:
 		print '"' + '" "'.join(sys.argv)+'"'
 		from sys import stderr, stdout
 		for i in range(5):
-			#print sys.argv[1:], i
+			##print sys.argv[1:], i
 			for y in range(5):
 				print '   processing',y
 				stdout.flush()
 				time.sleep(0.1)
 		print '-'*80
-		#stdout.flush()
+		##stdout.flush()
 		sys.exit(0)
 	else:
 		from qshot.qt.darkscheme import applyScheme
@@ -232,22 +228,22 @@ if __name__ == '__main__':
 		ffmpegdir = r"C:\qvisten_pipeline\programfiles\video\ffmpeg\ffmpeg\bin"
 		##ffmpeg = unicode(r"C:\qvisten_pipeline\programfiles\video\ffmpeg\ffmpeg\bin")
 		##	             r"\ffmpeg.exe")
-		#source = ffmpegdir + '\\faen.mp3'
-		#dest   = ffmpegdir + '\\faen_%04d.wav'
-		#command = (u' -ss %i -t %i -i "%s" "%s"')
+		##source = ffmpegdir + '\\faen.mp3'
+		##dest   = ffmpegdir + '\\faen_%04d.wav'
+		##command = (u' -ss %i -t %i -i "%s" "%s"')
 		ffmpegdir + "ffmpeg.exe -f lavfi -i color=color=red -t 30 test_%i.mp4"
 		offset = 0
 		for i in range(10):
 			commands.append("-f lavfi -i color=color=red -t 30 test_%i.mp4" % i)
-			#commands.append(['-y',                     # overwrite
-			#                 '-ss', '%i'%i,            # start
-			#                 '-t', '%i' % (offset+10), # end
-			#                 '-i', source,             # source file
-			#                 dest%offset])             # output file
-			#offset += 10
-			#print ffmpegdir+'\\ffmpeg.exe', ' '.join(commands[-1])
+			##commands.append(['-y',                     # overwrite
+			##                 '-ss', '%i'%i,            # start
+			##                 '-t', '%i' % (offset+10), # end
+			##                 '-i', source,             # source file
+			##                 dest%offset])             # output file
+			##offset += 10
+			##print ffmpegdir+'\\ffmpeg.exe', ' '.join(commands[-1])
 
-		#commands = [[__file__, '-arg1', x, '-arg2', x+x] for x in list('ABCDEFG')]
+		##commands = [[__file__, '-arg1', x, '-arg2', x+x] for x in list('ABCDEFG')]
 		qapp = QtGui.QApplication([])
 		ui = ProcessWidget(None, commands, ffmpegdir+'\\ffmpeg.exe')
 		applyScheme(ui)

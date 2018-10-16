@@ -1,4 +1,46 @@
-﻿Qshot 3.0 beta 40
+﻿Qshot 3.0 beta 41
+==================================================
+
+2018-10-16
+
+* Pass better extra_data to RollBar; pretty uptime in minutes/seconds
+* Moved sec2str(),  seconds_to_string() from helpers.py to timedate.py
+* Chop off seconds from string when more than a minute or whatev
+* Database details are in one central file, so that all version of Qshot can switch db simultaneously
+* Dirty hackfix SM ShotGroup dialog
+* Clean gui/main.py
+* Remove `QshotWindow.bootstrap()` - all is done by `__init__` or `manage.py`
+* Combine QshotWindow and app.gui into one
+* Gallery SideBar WORKS
+* Ensure compatibility with Gallery box
+* Gallery sidebar ComboRowBox (Misc Data), derrived from shot_sidebox_shotdata.Box_ShotData
+* Moved prettydate.py > qgrid2/formatters.py
+* QGrid date columns - fixed sorting, better groping
+* Grid SortButton hack
+* Grid sort button/menu
+* Removed a lot of deprecated old functions:
+   `_check_records(records)` - deprecated 2015
+   `find_shots_by_task(entity_type, shot_query, task_filters)` - deprecated 2015
+   `create_tasks(...)` - 2015
+   `save_task(...)` - 2015
+* Moved `api.task.get_linked_entity` > `api.note._get_linked_task_entity`
+* Allow passing project id to Steps3
+* Moved `get_user_task_count_by_step`, `get_users_per_step` from `api.task` to `api.request`
+* DateBox mega refactor Version condtion
+* DateBox getGuiValues
+* Hide Task sidebar date filterbox
+* Moved SideBar date boxes
+* Swagger REST api demo
+* Left/East tabs stylesheet
+* Started Gallery SideBar!
+* Stupid SideBar addItems methods
+* Fixed populating user combos in TaskFilters box
+* Avoid pickling errors when saving prefs
+* Version filter presets
+* PUBLISH 3.0-beta40f
+
+
+Qshot 3.0 beta 40
 ==================================================
 
 **Custom Columns**

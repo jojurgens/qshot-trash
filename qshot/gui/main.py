@@ -578,11 +578,11 @@ class QshotWindow(_base):
 			event.accept()
 			qshot.startup._update_session_info('result', 'closed')
 			# SYS_EXIT 3.0
-			if not self.appx\
-			   and 'profile' not in sys.argv \
-			   and 'coverage' not in sys.argv\
-			   and 'python' in qshot.EXECUTABLE:
-				sys.exit(0)
+			####if not self.appx\
+			##   and 'profile' not in sys.argv \
+			##   and 'coverage' not in sys.argv\
+			##   and 'python' in qshot.EXECUTABLE:
+			##	sys.exit(0)
 
 	@qshot.catch_errors
 	def settingsWrite(self, echo=False):
