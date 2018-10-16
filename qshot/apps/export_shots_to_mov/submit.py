@@ -6,9 +6,9 @@ sys.path.append(r'S:\pipeline\qscripts\qrender\qrender_2.7')
 sys.path.append(r'S:\pipeline\qscripts\studio\studio-master')
 
 import qshot
+from qshot import Path
 import qshot.programs.qube._qb as qb
 from studio.render_settings import RvioBatch as RVBATCH
-from qshot import Path
 import templates as tpl
 
 import qshot.loggers2 as lg
@@ -64,28 +64,32 @@ def submit_batch_command(what='create', projectname='', qube=True, entries=None,
 
 	command_string = pprint.pformat(entries)
 	command_string = command_string.replace("<<<COMMAND_END>>>\'", "'.format(**FLAGS)")
+	text = (tpl.BATCH_TEMPLATE_QUBE.replace('<<<BATCH_COMMANDS>>>', command_string)
+	                               .replace('<<<QSHOT_VERSION>>>', qshot.__version__)
+                                   .replace('THIS_FILE', __file__))
 
+	batchfile.write(text)
 
-	if len(entries)==1:
-		range_str = '0'
-	else:
-		range_str = '%i-%i' % (0, len(entries)-1)
-	##instances = [len(entries), 5][len(entries)>5]
 	if execute_local:
 		bat = Path(batchfile.replace('.py', '.bat'))
 		bat.write(r'C:\python27\python.exe %s' % batchfile)
 		PRINT('\nExecute bat file: %s' % bat)
-		#bat.startfile()
+		bat.startfile()
 		return batchfile, bat
 
-	if projectname:
-		projectname += ': '
+	elif qube:
+		LOG.debug('Submit job to Qube')
+		if len(entries)==1:
+			range_str = '0'
+		else:
+			range_str = '%i-%i' % (0, len(entries)-1)
 
-	if qube:
-		_LOG.debug('Submit job to Qube')
-	text = (tpl.BATCH_TEMPLATE_QUBE.replace('<<<BATCH_COMMANDS>>>', command_string)
-	                               .replace('<<<QSHOT_VERSION>>>', qshot.__version__)
-                                   .replace('THIS_FILE', __file__))
+		if projectname:
+			projectname += ': '
+
+		jobname = ('%sqshot_batch_rvio (%s - %s %i versions)'\
+	                 % (projectname, qshot.LoggedInUser.name, what, len(entries)))
+		LOG.debug('Job name: %s' % jobname)
 		ARGS = {
 	        'name': ('%sqshot_batch_rvio (%s - %s %i versions)'\
 	                 % (projectname, qshot.LoggedInUser.name, what, len(entries))),
@@ -102,13 +106,13 @@ def submit_batch_command(what='create', projectname='', qube=True, entries=None,
 		    #'prod_show':     projectname,
 	        'notes':         '\n'.join([x['output'] for x in entries]),
 	        'package' : {
-	            'cmdline':          str(('%s %s QB_FRAME_NUMBER extra_argument_test'
-	                                     % (qshot._PYTHON,batchfile))),
+	            'cmdline':          str('%s %s QB_FRAME_NUMBER'
+		                                 % (qshot._PYTHON, batchfile)),
 	            'priority':         30,
 	            'padding':          0,
 	            'range':            range_str,
 	            '# SUBMITTED_FROM': str(__file__),
-	            '# QSHOT_VERSION': str(qshot.__detailed_version__)
+	            '# QSHOT_VERSION':  str(qshot.__detailed_version__)
 	        }
 	    }
 		if renderargs:
@@ -118,18 +122,27 @@ def submit_batch_command(what='create', projectname='', qube=True, entries=None,
 		RVBATCH.add_defaults(ARGS)
 
 		job = qb.submit(ARGS)[0]
-		PRINT("Submitted batch file to Qube: '%s'" % batchfile, lg.INFO)
+		PRINT("Submitted batch file to Qube: '%s'" % batchfile)
 		PRINT('Qube job: %i' % job['id'])
 		return batchfile, job
 	else:
 		return batchfile, None
 
 if __name__=='__main__':
-	entries = [{'command': '"S:/pipeline/programfiles/rv/rv-win32-x86-3.12.20/bin/rvio.exe" S:\\pipeline\\qube\\temp\\rv_jo\\2015-09-07\\13\\a58041f0-5557-11e5-b998-d4bed993c8ff.rv  -outfps 24  -codec "avc1"  -quality 0.9  -outgamma 0.8  -rthreads 6   -v  -o "\\\\qfiLe01\\feature\\hakkebakke\\editorial\\sequences\\q022.0\\shots\\animatic\\q022.0_s007.0_animatic.mov"',
-		        'output': 'N:/hakkebakke/editorial/sequences/q022.0/shots/animatic/q022.0_s007.0_animatic.mov',
-		        'movie_date': None,
-		        'shot_code': u'q022.0_s007.0',
-		        'shot_id': 25643L,
-		        'version_code': u'q022.0_animatic1_v001',
-		        'version_id': 38640L},]
-	submit_batch_command('create', 'hakkebakke', True, entries)
+	entries = [{'command': '"{RVIO}" S:\\pipeline\\qshot_storage2\\animando\\rv\\rv_jo\\2018-10-17\\00\\e07e0b1e-d191-11e8-991d-1860247dfd52.rv {CODEC} {OUTPARAMS} {OUTGAMMA} {QUALITY} {OUTFPS} -rthreads 6   -v  -o "\\\\qfile01\\pipeline\\pipeline\\test_projects\\qshot_test_project\\dailies\\2018-10-16\\q046.0_s001.0_render.mov"<<<COMMAND_END>>>',
+	            'delete_existing': False,
+	            'movie': 'S:/pipeline/test_projects/qshot_test_project/dailies/2018-10-16/q046.0_s001.0_render.mov',
+	            'movie_date': None,
+	            'shot_code': u'q046.0_s001.0',
+	            'shot_id': 35663L,
+	            'version_code': u'q046.0_s001.0_render_main-v009',
+	            'version_id': 92467L},
+	           {'command': '"{RVIO}" S:\\pipeline\\qshot_storage2\\animando\\rv\\rv_jo\\2018-10-17\\00\\e07fdfe1-d191-11e8-84c0-1860247dfd52.rv {CODEC} {OUTPARAMS} {OUTGAMMA} {QUALITY} {OUTFPS} -rthreads 6   -v  -o "\\\\qfile01\\pipeline\\pipeline\\test_projects\\qshot_test_project\\dailies\\2018-10-16\\q046.0_s002.0_render.mov"<<<COMMAND_END>>>',
+	            'delete_existing': False,
+	            'movie': 'S:/pipeline/test_projects/qshot_test_project/dailies/2018-10-16/q046.0_s002.0_render.mov',
+	            'movie_date': None,
+	            'shot_code': u'q046.0_s002.0',
+	            'shot_id': 35664L,
+	            'version_code': u'q046.0_s002.0_render_main-v006',
+	            'version_id': 92470L},]
+	submit_batch_command('create', 'hakkebakke', qube=False, entries=entries)

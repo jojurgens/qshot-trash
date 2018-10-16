@@ -86,7 +86,7 @@ _OPTIONS = {'audio_offset': 0,
 
 
 # generate one movie per version, with version number
-##def get_shots(projectname, step, seqnames=None, shotnames=None):
+##def get_versions(projectname, step, seqnames=None, shotnames=None):
 ##	"""Returns list of shots for given project, with 'latest_version' on each
 ##	shot set to the newest version or the given step. If requesting multiple
 ##	steps, returns multiple entries for the same shot - one for each step"""
@@ -175,9 +175,6 @@ def get_shots(projectname, steps, seqnames=None, shotnames=None):
 			if s['version_latest']:
 				shots_w_versions.append(s)
 				_found += 1
-			else:
-				s # breakpoint
-
 
 		PRINT('Found %i %s versions on %i shots in %s sec' % (_found, step, len(shots),
 		                                                      round(time.time()-tm, 3)))
@@ -233,7 +230,7 @@ ex.export_quicktime('{etyp}', {ent_ids},
 		newest version of given step (or any step, if step is set to Date). This
 		uses the same code as what is used to decide which version is displayed in
 		QshotGui's shotlist"""
-		_get_rvio_command_AND_check_date(entity, output_dir,
+		_get_rv_session(entity, output_dir,
 		                                 NEW, SAME, UPDATE, ACTIVITY,
 		                                 kwargs['playback_settings'],
 		                                 prpaths)
@@ -242,7 +239,6 @@ ex.export_quicktime('{etyp}', {ent_ids},
 	did_what = []
 	projectname = entities[0].projectname
 	project_id = entities[0].project_id
-
 
 	if NEW:
 		print('\nCREATE NEW MOVIES:\n  ' +
@@ -298,7 +294,9 @@ ex.export_quicktime('{etyp}', {ent_ids},
 			for x in SAME:
 				did_what.append('OVERWRITE '+x['movie'])
 
-	m.Activity.commit()
+	if SAVE_ACTIVITY:
+		m.Activity.commit()
+
 	result = {'new': NEW, 'update': UPDATE, 'same': SAME}
 
 	if kwargs.get('execute_local'):
@@ -320,11 +318,12 @@ ex.export_quicktime('{etyp}', {ent_ids},
 		if kwargs['overwrite_unchanged']:
 			print('Resubmitted %i identical movies' % len(result['same']))
 		FLUSH()
+
 	return result
 
-def _get_rvio_command_AND_check_date(entity, output_dir,
-                                     NEW, SAME, UPDATE, ACTIVITY,
-                                     playback_settings, prpaths):
+def _get_rv_session(entity, output_dir,
+                    NEW, SAME, UPDATE, ACTIVITY,
+                    playback_settings, prpaths):
 	# Todo: separate Rvio and date check functionality
 	version = entity['version_latest']
 
@@ -408,13 +407,15 @@ def _get_movie_path(version, entity, prpaths):
 	                      seqname=entity['seqname'],
 		                  shotname=entity['code'],
 	                      step=step)
+	LOG.nag2('    Output path: %s' % outpath)
 	return outpath
-
 
 def do_submit(what, projectname, project_id, entries, qube=QUBE,
               execute_local=False, renderargs=None):
+	# export_quicktime > do_submit  > submit_batch_command
 	TEXT = []
 	PATHS = []
+	BATCH_COMMANDS = []
 	now = dt.datetime.now().strftime('%Y-%m-%d_%H.%M.%S')
 
 	for entry in entries:
@@ -474,19 +475,11 @@ def do_submit(what, projectname, project_id, entries, qube=QUBE,
 
 def main(project, steps, seqs=None, shots=None,
          create_new=True, update_changed=True, overwrite_unchanged=False,
-         output_dir = '',
-         batch=BATCH, qube=QUBE):
-	if isinstance(shots, basestring):
-		shots = shots.split(',')
-	if isinstance(steps, basestring):
-		steps = steps.split(',')
-	if seqs=='x':
-		seqs = None
-	if project=='odd':
-		for i,step in enumerate(steps):
-			if step=='light':
-				steps[i] = 'render'
-
+         output_dir = '', qube=QUBE, execute_local=False):
+	"""
+	The qube and execute_local arguments are a bit of a mess.
+	When running local job, we'll still use qube=True, as the code for
+	none-qube jobs is outdated"""
 	if isinstance(shots, basestring):
 		shots = [shots]
 
@@ -526,11 +519,17 @@ ex.main(project = '{project}',
 		    'omitgroups': '',
 		    'package': {'#boing': 'custom args hey bollalooba'}
 		}
+	else:
+		renderargs = {}
 
+	# test arg order:
+	##export_quicktime('Shot', 'shotrecords', 'output_dir',
+    ##                      'create_new', 'update_changed', 'overwrite_unchanged',
+    ##                      'qube', 'execute_local',  renderargs = 'renderargs')
 
 	result = export_quicktime('Shot', shotrecords, output_dir,
 	                          create_new, update_changed, overwrite_unchanged,
-	                          batch, qube,
+	                          qube, execute_local,
 	                          renderargs = renderargs)
 	return result
 
@@ -588,6 +587,10 @@ if __name__=='__main__':
 		#if len(sys.argv)==2:
 		print '\n"%s"' % sys.argv[1]
 		args = eval(sys.argv[1]) # oh no, you didn't do THAT!
+
+		if isinstance(args.get('shots'), basestring):
+			args['shots'] = args['shots'].split(',')
+		if isinstance(args.get('steps'), basestring):
+			args['steps'] = args['steps'].split(',')
+
 		result = main(**args)
-
-
