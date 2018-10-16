@@ -653,7 +653,11 @@ if 1:
 			# file probably missing
 			return None, None, None
 
-		unitsPerFrame = frameWidth / filmstrip['frames']##12#config['unitsPerFrame'].value()# / scaleFactor
+		frameCount = filmstrip['frames']
+		if frameCount == 0:
+			# Only seen this on kutoppen/Sequence/3112/q044.0_filmstrip_%i.jpg
+			frameCount = len(filmstrip['framenums'])
+		unitsPerFrame = frameWidth / frameCount ## config['unitsPerFrame'].value()# / scaleFactor
 		scaleFactor = float(filmstrip['imageHeight']) / float(rect.height())
 
 		mouseLocalX_scaled = mouseLocalX * scaleFactor

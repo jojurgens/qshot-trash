@@ -238,9 +238,9 @@ def loadSubTab(self, entities, arnold_only=True, last_7_days=False, limit_shots=
 	if last_7_days:
 		date = (dt.datetime.now() - dt.timedelta(days=7)).date()
 		filters.append({'operator': 'any',
-		                'conditions':[['timesubmit',   '>=', date],
-		                              ['timestart',    '>=', date],
-		                              ['timecomplete', '>=', date]]})
+		                'conditions':[['timesubmit',   'larger_or_equal', date],
+		                              ['timestart',    'larger_or_equal', date],
+		                              ['timecomplete', 'larger_or_equal', date]]})
 
 	conditions = {'operator':'all', 'conditions': filters}
 	jobfind = api._gui_find('Renderjob', conditions=conditions)

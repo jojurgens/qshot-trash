@@ -483,7 +483,6 @@ ex.main(project = '{project}',
 		          'stasjon75', 'stasjon76', 'stasjon77', 'stasjon79', 'stasjon80', 'stasjon82', 'stasjon83', 'stasjon85',
 		          'stasjon88', 'stasjon89', 'stasjon91', 'stasjon92', 'stasjon94', 'stasjon96', 'stasjon97', 'stasjon98']
 
-		# I HATE YOU: 'rws07',
 		import qb
 		available = sorted([x['name'].lower() for x in qb.hostinfo()])
 		puters = [x for x in puters if x in available]
@@ -494,7 +493,8 @@ ex.main(project = '{project}',
 		    'omitgroups': '',
 		    'package': {'#boing': 'custom args hey bollalooba'}
 		}
-
+	else:
+		renderargs = {}
 
 	result = export_quicktime('Shot', shotrecords, output_dir,
 	                          create_new, update_changed, overwrite_unchanged,
