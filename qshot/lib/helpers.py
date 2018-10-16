@@ -4,6 +4,7 @@
 
 import os, sys, time
 from fnmatch import fnmatch
+from timedate import sec2str, seconds_to_string
 
 def __lists():pass
 
@@ -535,140 +536,6 @@ print 'MONDAY', monday.strftime('%a, %B %d, %Y')
 print 'SUNDAY', sunday.strftime('%a, %B %d, %Y')
 print 'MONDAY+', next_monday.strftime('%a, %B %d, %Y')
 '''
-
-def sec2str(t, pretty=True, shortname=False, microseconds=None, decimals=None):
-	"""
-	This function is **deprecated** - use `seconds_to_string`. It has a filthy bug
-	whereby microseconds with leading zeroes come out wrong. For example,
-	6.041 seconds is returned as 6.41.
-    Convert a float representing seconds to string. ::
-
-      >>> sec2str(5000)
-      '1 hours, 23 minutes, 20 seconds'
-      >>> sec2str(5000, shortname=True)
-      '1 hr, 23 min, 20 sec'
-      >>> sec2str(5000, pretty=False)
-      '01:23:20'
-
-    This is the same as: ::
-
-      >>> t1, t2 = time.time(), time.time() + 1
-      >>> time.strftime("%H:%M:%S", time.gmtime(t2-t1))+(".%03d" % (((t2-t1)-int(t2-t1))*1000))
-      '00:00:05.653'
-
-      http://code.activestate.com/recipes/511486-sec2str-hmmsssss-formatting-of-floating-point/
-    """
-	if isinstance(t, (int, long)):
-		t = float(t)
-
-	if t < 10 and microseconds is None:
-		microseconds = True
-
-	if not shortname:
-		names = ['hours', 'minutes', 'seconds', 'micro seconds']
-	else:
-		names = ['hr', 'min', 'sec', 'ms']
-
-	if t < 0.001 and t > 0.0001:
-		return pretty and '%s %s a' % (round(t, 4), names[2]) or '00:00:00'
-	if t < 0.0001:
-		return pretty and '0.0 %s b' % names[2] or '00:00:00'
-	#prinxt t
-	rediv = lambda ll,b : list(divmod(ll[0],b)) + ll[1:]
-	vals = tuple(reduce(rediv,[[t*1000,],1000,60,60]))
-	h,m,s,ms = [int(v) for v in vals]
-	ms=round(ms,1)
-
-	if decimals and not pretty:
-		raise ValueError('decimals must be pretty')
-
-	text = ''
-	if pretty:
-		if h:
-			text = '%s %s, ' % (h, names[0])
-		if text or m:
-			text += '%s %s, ' % (m, names[1])
-		if text or s or ms :
-			if microseconds and ms or ms and s=='0':
-				text += '%s.%02d %s' % (s, ms, names[2])
-			else:
-				text += '%s %s' % (s, names[2])
-
-		if decimals:
-			if ',' in text:
-				# screw this - ie '7 min, 51 sec'
-				pass
-			else:
-				duration, suffix = text.split(' ')
-				if '.' in duration:
-					splat = duration.split('.')
-					text = '%s.%s %s' % (splat[0], splat[1][0:decimals], suffix)
-				else:
-					text = '%s.0 %s' % (duration, suffix)
-
-	elif microseconds:
-		text = "%02d:%02d:%02d.%02d" % (h,m,s,ms)
-	else:
-		text = "%02d:%02d:%02d" % (h,m,s)
-
-	return text
-
-def seconds_to_string(seconds):
-	if not seconds:
-		return ' sec'
-	elif seconds < 0:
-		return 'Below zero error'
-	def mss(ms):
-		digits = range(len(ms))
-		digits.reverse()
-		for i in digits:
-			if ms[:i]=='0'*i:
-				return ms[:i+1]
-	import datetime as dt
-	delta = dt.timedelta(seconds=seconds)
-	h, m, s = str(delta).split(':')
-	if '.' in s:
-		s, ms = s.split('.')
-	else:
-		ms = 0
-	h,m,s = map(int, (h,m,s))
-
-	if not h and not m and int(s) < 60 and ms:
-		if not s:
-			return '0.%s sec' % mss(ms)
-		elif ms[0] != '0': # ignore less that :01 microseconds
-			return '%i.%s sec' % (s, mss(ms))
-		else:
-			return '%i sec' % s
-	if not h:
-		if m and s:
-			return '%i min, %i sec' % (m,s)
-		elif m:
-			return '%i min' % m
-		elif s:
-			return '%i sec' % s
-		else:
-			return 'error #934849'
-	if h:
-		hr_text = 'hours' if h>1 else 'hour'
-		if m:
-			return '%i %s, %i min' % (h, hr_text, m)
-		else:
-			return '%i %s' % (h, hr_text)
-	return '0 sec'
-
-
-if __name__=='__main__':
-	for frames in (1, 12, 23, 24, 25, 26, 27, 47, 48, 49, 143, 144, 145, 146,
-	               1439, 1440, 1443, 1465, 1500, 3000,
-	               80000, 86399, 86400, 87900):
-		seconds = float(frames) / 24
-		result1 = sec2str(seconds)
-		result2 = seconds_to_string(seconds)
-##		print '{frames:>5} fr - {sec:>5} sec - old:{result1:>25} - new:{result2:>15} ({frames})'\
-##		      .format(sec=round(seconds, 2), **locals())
-		print '{result2:>15}  {frames:>5} fr, {sec:>5} sec'\
-		      .format(sec=round(seconds, 2), **locals())
 
 
 def days_in_month(year=None, month=None, offset=0):
