@@ -414,8 +414,12 @@ print 'SUNDAY', sunday.strftime('%a, %B %d, %Y')
 print 'MONDAY+', next_monday.strftime('%a, %B %d, %Y')
 '''
 
-def sec2str(t, pretty=True, shortname=False, microseconds=None, decimals=None):
+def sec2str(t, pretty=True, shortname=False, microseconds=None, decimals=None, strip_seconds=0):
 	"""
+	**This function is  deprecated - use `seconds_to_string`. It has a filthy bug
+	whereby microseconds with leading zeroes come out wrong. For example,
+	6.041 seconds is returned as 6.41.**
+
     Convert a float representing seconds to string.
     For example ``'1 hr, 2 min, 3 sec'`` or ``'01:02:03'``. ::
 
@@ -433,7 +437,16 @@ def sec2str(t, pretty=True, shortname=False, microseconds=None, decimals=None):
       '00:00:05.653'
 
       http://code.activestate.com/recipes/511486-sec2str-hmmsssss-formatting-of-floating-point/
+
+	If ``strip_seconds`` is 1 or larger, strip seconds if minutes has same or larger value. ::
+
+	  >>> sec2str(61)
+	  '1 minute, 1 second'
+	  >>> sec2str(61, strip_seconds=1)
+	  '1 minute'
     """
+	if t==0:
+		return '0 seconds'
 	if isinstance(t, (int, long)):
 		t = float(t)
 
@@ -441,7 +454,7 @@ def sec2str(t, pretty=True, shortname=False, microseconds=None, decimals=None):
 		microseconds = True
 
 	if not shortname:
-		names = ['hours', 'minutes', 'seconds', 'micro seconds']
+		names = ['hour', 'minute', 'second', 'micro second']
 	else:
 		names = ['hr', 'min', 'sec', 'ms']
 
@@ -458,17 +471,25 @@ def sec2str(t, pretty=True, shortname=False, microseconds=None, decimals=None):
 	if decimals and not pretty:
 		raise ValueError('decimals must be pretty')
 
+	def plural(number, word):
+		if not shortname:
+			return word if number==1 else word+'s'
+		return word
+
 	text = ''
 	if pretty:
 		if h:
-			text = '%s %s, ' % (h, names[0])
+			text = '%s %s, ' % (h, plural(h, names[0]))
 		if text or m:
-			text += '%s %s, ' % (m, names[1])
-		if text or s or ms :
-			if microseconds and ms or ms and s=='0':
-				text += '%s.%02d %s' % (s, ms, names[2])
-			else:
-				text += '%s %s' % (s, names[2])
+			text += '%s %s, ' % (m, plural(m, names[1]))
+
+		# seconds
+		if s and not (strip_seconds and (m >= strip_seconds)):
+			if text or s or ms :
+				if microseconds and ms or ms and s=='0':
+					text += '%s.%02d %s' % (s, ms, plural(s, names[2]))
+				elif s:
+					text += '%s %s' % (s, plural(s, names[2]))
 
 		if decimals:
 			if ',' in text:
@@ -483,12 +504,33 @@ def sec2str(t, pretty=True, shortname=False, microseconds=None, decimals=None):
 					text = '%s.0 %s' % (duration, suffix)
 
 	elif microseconds:
-			text = "%02d:%02d:%02d.%02d" % (h,m,s,ms)
+		text = "%02d:%02d:%02d.%02d" % (h,m,s,ms)
 	else:
 		text = "%02d:%02d:%02d" % (h,m,s)
+	text = text.strip()
 
+	for basj in (', 0 minutes, ',', 0 minutes,', ', 0 seconds, ',', 0 seconds,',
+	             ', 0 min, ',', 0 min,', ', 0 sec, ',', 0 sec,'):
+		text = text.replace(basj, '')
+	if text.endswith(','):
+		text = text[:-1]
 	return text
 
+if __name__=='__main__':
+	print '     0 -', sec2str(0)
+	print '     1 -', sec2str(1)
+	print '     2 -', sec2str(2)
+	print '    59 -', sec2str(59)
+	print '    60 -', sec2str(60)
+	print '    61 -', sec2str(61)
+	print '    61 -', sec2str(61, strip_seconds=1)
+	print '    61 -', sec2str(61, strip_seconds=2)
+	print '   120 -', sec2str(120)
+	print '   121 -', sec2str(121)
+	print '  3599 -', sec2str(3599)
+	print '  3600 -', sec2str(3600)
+	print ' 23600 -', sec2str(23600)
+	print '999999 -', sec2str(999999)
 
 #_TODAY = dt.date.today()
 def nice_day_lalala2(day):
