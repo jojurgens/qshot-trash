@@ -286,13 +286,20 @@ def get_environment(sys_path=True):
 
 	#started = _SESSION['started']
 	#tdelta = dt.datetime.now() - _SESSION['started']
-	from qshot.lib.helpers import time_ago
+	import qshot.lib.timedate as td
+	#import qshot.lib.helpers as h
+
+	uptime = (dt.datetime.now() - _SESSION['started']).seconds
+	#uptime_time_ago_1 = h.time_ago(uptime) # 48 years ago
+	#uptime_time_ago_2 = td.time_ago(uptime) # 47.8 years ago
+	#uptime_time_sec2str_1 = td.sec2str(uptime, shortname=True, strip_seconds=1) # 3 min
+	#uptime_time_sec2str_2 = td.seconds_to_string(uptime) # 3 min, 4 sec
 
 	data = dict(#qshot_version_string = version1,
 	            qshot_version         = qshot.__detailed_version__,
 	            started               = _SESSION['started'],
-	            uptime                = (dt.datetime.now() - _SESSION['started']).seconds,
-	            uptime_pretty         = time_ago(_SESSION['started'], suffix=''),
+	            uptime                = uptime,
+	            uptime_pretty         = td.sec2str(uptime, shortname=True, strip_seconds=1),
 	            sqlalchemy_version    = sqlalchemy.__version__,
 
 	            python_version        = sys.version,
@@ -408,6 +415,7 @@ def check_drive_mapping(mainWindow): # qvisten specific
 
 
 if __name__=='__main__':
+	get_environment()
 	#startup()
 	usr = LoggedInUser
 	usr.id

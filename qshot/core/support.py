@@ -97,17 +97,10 @@ class ErrorLogger(object):
 		if print_:
 			print('{0}\nROLLBAR EXCEPTION\n{1}\n{0}'.format('-'*100, exc_info))
 
-		if not extra_data:
-			import qshot
-			extra_data = qshot.get_environment()
-			for k in ('mysqldb_path','pyqt_path','pysideqt_version', 'syspath',
-			          'qshot_version_string','qt_version','uptime', 'rollbar',
-			          'sqlalchemy_path', 'sqlalchemy_version'):
-				extra_data.pop(k,'')
-			#extra_data['qshot_version'] = extra_data.pop('qshot_version')
-			extra_data['started'] = extra_data['started'].strftime('%Y-%m-%d %H.%M.%S')
-			instance = self.rollbar
-			result = instance.report_exc_info(exc_info, extra_data=extra_data)
+		extra_data = self._get_extra_data(extra_data)
+
+		instance = self.rollbar
+		result = instance.report_exc_info(exc_info, extra_data=extra_data)
 		return result
 
 
@@ -122,9 +115,24 @@ class ErrorLogger(object):
 		extra_data: dictionary of params to include with the message. 'body' is reserved.
 		payload_data: param names to pass in the 'data' level of the payload; overrides defaults.
 		"""
+		extra_data = self._get_extra_data(extra_data)
+		if not payload_data:
+			payload_data = {'vaginabavian': 123}
 		instance = self.rollbar
 		result = instance.report_message(message, 'error', request, extra_data, payload_data)
 		return result
+
+	def _get_extra_data(self, extra_data):
+		if not extra_data:
+			extra_data = {}
+		import qshot
+		env = qshot.get_environment()
+		extra_data = dict((k,env[k]) for k in ('qshot_version', 'username',
+	                                           'python_version'))
+		extra_data['uptime'] = env['uptime_pretty']
+		##extra_data['qshot_version'] = extra_data.pop('qshot_version')
+		extra_data['started'] = env['started'].strftime('%Y-%m-%d %H.%M.%S')
+		return extra_data
 
 
 class Debug(object):
