@@ -63,6 +63,18 @@ _SQLITE = os.getenv('QSHOT_SQLITE') in ('True','1')
 _SQLITE_IN_MEMORY = os.getenv('QSHOT_SQLITE_IN_MEMORY') not in ('False','0')
 _SQLITE_FILE = os.getenv('QSHOT_SQLITE_FILE', '')
 
+# Database details are in one central file, so that all version of Qshot
+# can switch db simultaneously
+try:
+	configpath = os.getenv('QSHOT_GLOBAL_CONFIG',
+                           __file__.split('qvisten_pipeline')[0]+'/qvisten_pipeline')
+	sys.path.insert(0, configpath)
+	from _qshot_global_config import DATABASE as DATABASE_SETTINGS
+	sys.path.pop(0)
+except Exception as err:
+	print(repr(err))
+	DATABASE_SETTINGS = {}
+
 class DatabaseConfig:
 	__borg = {}
 	_hostname = socket.gethostname().lower()
@@ -76,8 +88,7 @@ class DatabaseConfig:
 	         sqlite = _SQLITE,
 	         sqlite_events = None,
 	         sqlite_in_memory = _SQLITE_IN_MEMORY,
-	         sqlite_file = _SQLITE_FILE,
-	         db_name = 'qshot4'
+	         sqlite_file = _SQLITE_FILE
 	         ):
 		if DatabaseConfig.__borg and not refresh:
 			if sqlite and not self._DATABASE=='sqlite':
@@ -87,10 +98,17 @@ class DatabaseConfig:
 		# DAAAANGEEEEROUS OH MY GOD WE ALL GONNA DIIIIIEEEEE
 		self._TEST_DB = self._use_test_db()
 
-		self.qube_hostname = 'qb.qvisten.no'
-		self.qube_user = 'qube_readonly'
-		self.qube_password = ''
-		self.qube_port = 3306
+		if DATABASE_SETTINGS:
+			self.qube_hostname = DATABASE_SETTINGS['qube_hostname']
+			self.qube_user     = DATABASE_SETTINGS['qube_user']
+			self.qube_password = DATABASE_SETTINGS['qube_password']
+			self.qube_port     = DATABASE_SETTINGS['qube_port']
+		else:
+			self.qube_hostname = 'qb.qvisten.no'
+			self.qube_user = 'qube_readonly'
+			self.qube_password = ''
+			self.qube_port = 3306
+
 		self.qube_test_database = False
 
 		if sqlite:
@@ -123,7 +141,7 @@ class DatabaseConfig:
 			self._sqlite_events = None
 
 			# Select MySQL server
-			self._db_name = 'qshot4'
+			self._db_name = DATABASE_SETTINGS.get('db_name', 'qshot4')
 
 			mysql_test_database = False
 			# Jo's home machine
@@ -148,10 +166,16 @@ class DatabaseConfig:
 
 			else:
 				# DEFAULT (qman on network)
-				self._mysql_hostname = 'qman.qvisten.no'
-				self._mysql_user = 'Qshot_root'
-				self._mysql_password = ''
-				self._mysql_port = 3306
+				if DATABASE_SETTINGS:
+					self._mysql_hostname = DATABASE_SETTINGS['mysql_hostname']
+					self._mysql_user     = DATABASE_SETTINGS['mysql_user']
+					self._mysql_password = DATABASE_SETTINGS['mysql_password']
+					self._mysql_port     = DATABASE_SETTINGS['mysql_port']
+				else:
+					self._mysql_hostname = 'qman.qvisten.no'
+					self._mysql_user = 'Qshot_root'
+					self._mysql_password = ''
+					self._mysql_port = 3306
 
 			self._mysql_url = ('mysql://{_mysql_user}:{_mysql_password}'
 			                  '@{_mysql_hostname}:{_mysql_port}/{_db_name}'
@@ -211,17 +235,17 @@ class DatabaseConfig:
 	@classmethod
 	def get_config(cls):
 		return {
-	        'DATABASE':      cls.DATABASE,
-	        'IN_MEMORY':     cls.IN_MEMORY,
+	        'DATABASE':            cls.DATABASE,
+	        'IN_MEMORY':           cls.IN_MEMORY,
 	        'self._sqlite_path':   cls.self._sqlite_path,
-	        'self._TEST_DB':      cls.self._TEST_DB,
-	        'db_name':       cls.db_name,
-	        'self.mysql_hostname':cls.self.mysql_hostname,
-	        'mysql_password':cls.mysql_password,
-	        'mysql_port':    cls.mysql_port,
+	        'self._TEST_DB':       cls.self._TEST_DB,
+	        'db_name':             cls.db_name,
+	        'self.mysql_hostname': cls.self.mysql_hostname,
+	        'mysql_password':      cls.mysql_password,
+	        'mysql_port':          cls.mysql_port,
 	        'self._mysql_url':     cls.self._mysql_url,
-	        'mysql_user':    cls.mysql_user,
-	        'mysql_test_database':cls.mysql_test_database}
+	        'mysql_user':          cls.mysql_user,
+	        'mysql_test_database': cls.mysql_test_database}
 
 # =============================================================================
 # Various vars
