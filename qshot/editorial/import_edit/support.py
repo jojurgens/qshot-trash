@@ -10,21 +10,21 @@ LOG = loggers.getLogger(loggers.getLogName(__file__))
 PRINT_LOG = True
 LOG_TEXT = []
 
-def timing(func):
-	def wrapper(*args, **kwargs):
-		name = str(func).split(' ')[1]
-		tm = time.time()
-		result = func(*args, **kwargs)
-		print '%s: %s seconds' % (name, round(time.time()-tm, 3))
-		return result
-	return wrapper
+##def timing(func):
+##	def wrapper(*args, **kwargs):
+##		name = str(func).split(' ')[1]
+##		tm = time.time()
+##		result = func(*args, **kwargs)
+##		print '%s: %s seconds' % (name, round(time.time()-tm, 3))
+##		return result
+##	return wrapper
 
-def check_cut_duration():
-	shots = m.Shot.find(m.Shot.projectname=='hakkebakke')
-	for s in shots:
-		if s.cut_duration != s.cut_out - s.cut_in + 1\
-		   and (s.cut_out, s.cut_in) != (0,0):
-			raise Exception('cut_duration')
+##def check_cut_duration():
+##	shots = m.Shot.find(m.Shot.projectname=='hakkebakke')
+##	for s in shots:
+##		if s.cut_duration != s.cut_out - s.cut_in + 1\
+##		   and (s.cut_out, s.cut_in) != (0,0):
+##			raise Exception('cut_duration')
 
 def _update_attr(entity, key, value, dry_run=False, changes=None):
 	# Esto es tán rematadamente erroneo. Alguien ha debido estar borracho
@@ -51,6 +51,10 @@ def _extract_shotdata(shots, strip_thumbnails=False):
 	if isinstance(shots, dict):
 		shots = shots.values()
 	for s in shots:
+		if 'project' not in s.DATA:
+			s.project
+		if 'sequence' not in s.DATA:
+			s.project
 		s = s.extract()
 		#s['CUT'] = s['CUT'].__dict__
 		s.pop('CUT', None)
@@ -62,23 +66,23 @@ def _extract_shotdata(shots, strip_thumbnails=False):
 	return pickleshots
 
 
-def apply_audio_damnit():
-	# Audio was created but Qshot not updated w audio info. Investigate later
-	shots = Shot.find(Shot.projectname=='nsb_app_2017')
-	for s in shots:
-		s.audio = r"P:\nsb_app_2017\footage\%s\audio\%s_v001.wav" % (s.seqname, s.code)
-		s.audio_offset = s.cut_in
-	Shot.commit()
-
-class Stdout(object):
-	def __init__(self, logpath):
-		self.terminal = sys.stdout
-		self.log = open(logpath, "a")
-
-	def write(self, message):
-		self.terminal.write(message)
-		self.log.write(message)
-
-	def flush(self):
-		# Needed for python 3 compatibility.
-		pass
+##def apply_audio_damnit():
+##	# Audio was created but Qshot not updated w audio info. Investigate later
+##	shots = Shot.find(Shot.projectname=='nsb_app_2017')
+##	for s in shots:
+##		s.audio = r"P:\nsb_app_2017\footage\%s\audio\%s_v001.wav" % (s.seqname, s.code)
+##		s.audio_offset = s.cut_in
+##	Shot.commit()
+##
+##class Stdout(object):
+##	def __init__(self, logpath):
+##		self.terminal = sys.stdout
+##		self.log = open(logpath, "a")
+##
+##	def write(self, message):
+##		self.terminal.write(message)
+##		self.log.write(message)
+##
+##	def flush(self):
+##		# Needed for python 3 compatibility.
+##		pass

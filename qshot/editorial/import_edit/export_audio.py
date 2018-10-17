@@ -95,7 +95,6 @@ class ExportAudio(object):
 			LOG.warn('`dry_run` is True. Nothing has been changed')
 		return self._AudioExportResult(self.result)
 
-
 	def export_shot(self, audio_seq='', audio_shot='',
 		            shot_start=None, shot_end=None, audio_offset=None, fps=None,
 		            skip_existing=True, overwrite=False,

@@ -101,11 +101,12 @@ class EditPaths(sdict):
 			paths.update(path_overrides)
 
 ##		paths['audio'] = paths['wav']
-		for k in ('movie','audio','edl','xml'):
-			if paths[k]:
-				paths[k+'_date'] = Path(paths[k]).modified().datetime
-			else:
-				paths[k+'_date'] = ''
+		for k in ('movie', 'audio', 'edl', 'xml'):
+			if k in paths:
+				if paths[k]:
+					paths[k+'_date'] = Path(paths[k]).modified().datetime
+				else:
+					paths[k+'_date'] = ''
 
 		# try to figure out version number from path. Deprecated - too much magic
 		##self._set_edit_version(paths, edit_name, version, import_dir)

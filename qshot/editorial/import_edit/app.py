@@ -44,16 +44,7 @@ MAIN_LOGGER = loggers.getLogger(loggers.getLogName(Path(__file__).parent))
 LOG = loggers.getLogger(_LOGNAME)
 if not MAIN_LOGGER.handlers:
 	loggers.addSocketHandler(MAIN_LOGGER)
-	#loggers.addStdoutHandler(MAIN_LOGGER)
-
-##USE_MOVIE = True
-##OVERWRITE_MOV = True
-###DRY_RUN = True
-##PRINT_CREATE_VERSION = False
-##PRINT_CREATE_SHOT = False
-##PRINT_CHANGE_SHOT_VALUES = False
-##PRINT_PATHS = False
-##PATH_VERSION = 2
+	##loggers.addStdoutHandler(MAIN_LOGGER)
 
 
 class Importer(object):
@@ -106,7 +97,9 @@ class Importer(object):
 		##for k in ('self', 'project', 'sequence', 'app'):
 		##	del(self.__dict__[k])
 		self.app = app
+		self.visitors = visitors
 		isinstance(app, ImportEdlApp)
+		isinstance(visitors, Visitors)
 
 		self._projectname = project
 		self._seqname = sequence
@@ -140,48 +133,66 @@ class Importer(object):
 		       ' auto_name_shots={auto_name_shots}, dry_run={dry_run},'
 		       ' create_thumbnails={create_thumbnails})'.format(**locals()))
 		self._log.notice(msg); print(msg)
+
 		self.dry_run = dry_run
 		if self.dry_run:
-			# make absolutely sure nothing is saved to db
+			# Make absolutely sure nothing is saved to db
 			Project.session.DONT_EVEN_THINK_ABOUT_IT = True
 			warnings.warn('`dry_run` is True, so no changes will be applied')
 			self._log.warn('`dry_run` is True, so no changes will be applied')
 
-		self.project, self.sequence, self.shots = self._get_database_records(auto_create=True)
-		if not self.dry_run: # ehhh?
-			self._log.nag("Set Sequence.audio='%s'" % self._paths.audio)
-			self.sequence.audio = self._paths.audio
+		# Fetch entities from db. The sequence will be created automatically if it doesn't exist
+		self.project, self.sequence, self.shots = self._get_database_records(auto_create_sequence=True)
+		##if not self.dry_run: # ehhh?
+
+		# Set the audio path on sequence. This will be the source file when
+		# generating the shot audio later
+		if self.sequence.audio == self._paths.audio:
+			self._log.nag("Sequence.audio is already correct (%s)" % self._paths.audio)
+
+		self._log.nag("Set Sequence.audio='%s'" % self._paths.audio)
+		self.sequence.audio = self._paths.audio
 
 		if self.shots:
-			self._shots_before_changes_applied = support._extract_shotdata(self.shots)
+			self._shots_before_changes_applied = \
+			    support._extract_shotdata(self.shots)
 		else:
 			self._shots_before_changes_applied = None
 
 		if auto_name_shots:
 			# Auto rename shots in cutlist according to Qvisten standard -
-			#{seqname}_s001.0 etc
+			# {seqname}_s001.0 etc
 			# This should never be used when updating an existing edit
 			# FixMe: How this works could be a lot clearer.
 			# FixMe: Have some `update_only` argument or whatev
 			if (len(self.cuts) == len(self.shots)
 			    and all([s.id for s in self.shots.values()])):
 				raise Exception("Can't set name automatically on shots that already exist")
+			LOG.nag2('Call _set_shotnames')
 			self._set_shotnames(self.cuts) # todo: set cut.ORPHAN
-			if any(['{}' in x.CODE for x in self.cuts]):
 
+			if any(['{}' in x.CODE for x in self.cuts]):
 				raise Exception('skdjskdksjd')
 		else:
 			# Attempt to figure out which shot corresponds with which cut.
 			# This assumes that the footage in the edl contains the shot names
 			# - eg q000.0_s000.0_anim.mov
-			self._match_cuts_to_shots()
+			self.matches = self._match_cuts_to_shots()
+
 		# ---------------------------------------------------------------------
 		for i, cut in enumerate(self.cuts):
 			# TODO: MOVE THIS TO APP OR NEW CLASS!
+			self._log.debug('Handle cut %i of %i' % (i+1, len(self.cuts)))
+
 			# Create shots in db if they don't exist; or update existing ones
 			# with data from edl
-			self._log.debug('Handle cut %i of %i' % (i+1, len(self.cuts)))
 			shot = self._create_or_update_shot(cut, create_new_shots, overwrite_data)
+			##if shot is None:
+			##	if create_new_shots:
+			##		raise RuntimeError("We're supposed to create new shots, arent't we?") # NO! silly man
+			##	continue
+
+			# And create the corresponding version
 			version = create_version(self.app,
 						             self.project, self.sequence, shot,
 						             cut, self._paths, self.dry_run,
@@ -200,7 +211,7 @@ class Importer(object):
 		for c in self.changes.values():
 			c['version']['id'] = c['version'].pop('record').id
 
-	def _get_database_records(self, auto_create=False, print_=True):
+	def _get_database_records(self, auto_create_sequence=False, print_=True):
 		# FixMe: Importer shouldn't really do this. Perhaps create placeholder shot entries
 		if not self.sequence: #self.app.api.find_one('Project', code=self._projectname)
 			self.project = Project.find_one(Project.code==self._projectname,
@@ -214,7 +225,7 @@ class Importer(object):
 				self._log.debug('Use existing sequence %s' % sequences[0])
 				self.sequence = sequences[0]
 			else:
-				if auto_create:
+				if auto_create_sequence:
 					self.sequence = Sequence(code=self._seqname,
 										     project=self.project, precommit=qshot._NOCOMMIT)
 					if not self.dry_run:
@@ -226,13 +237,14 @@ class Importer(object):
 
 		if self.sequence.id:
 			if self.shots:
-				qshot.RAISE_HELL('shots have been passed ors omething, whaaat?')
+				qshot.RAISE_HELL('shots have been passed or something, whaaat?')
 			else:
 				# If sequence did exist, fetch shots on it. If sequence had to be created, that means we will have to create shots as well
 				self.shots = Shot.find(Shot.sequence_id==self.sequence.id,
-					                   joinedload=['versions'], precommit=qshot._NOCOMMIT)
+				                       joinedload=['versions','project','sequence'],
+				                       precommit=qshot._NOCOMMIT)
 				self.shots = dict((s.code,s) for s in self.shots)
-				self._log.debug('Found %i shots in db')
+				self._log.debug('Found %i shots in db' % len(self.shots))
 		else:
 			self._log.debug('No existing shots')
 
@@ -296,12 +308,17 @@ class Importer(object):
 
 	def _create_or_update_shot(self, cut, create_new_shots, overwrite_data):
 		"""Create shots in db if they dont exist; update existing ones with data from edl"""
-		code = cut.CODE # The shotname
+		# `cut.CODE` is the shotname as decided by `self._set_shotnames` or `self._match_cuts_to_shots`
+		code = cut.CODE
+
+		# Look up shot in list of existing db shots
 		shot = self.shots.get(code)
+
 		self.changes.setdefault(code, {'edl': self.paths['edl'],
 				                       'edl_text': '\n'.join(cut.lines),
 		                               'data': {}})
 		if shot:
+			# Use existing shot
 			self._log.nag(code + ' - updating existing shot')
 			self.changes[code]['create_shot'] = False
 			changes = self.visitors.set_shotdata(self.app, cut, shot)
@@ -314,6 +331,8 @@ class Importer(object):
 			self.changes[code]['create_shot'] = True
 			shot = Shot()
 			self._log.info('CREATE SHOT %s' % code)
+
+			# Let visitor set code, project and sequence on shot
 			changes = self.visitors.set_shotdata(self.app, cut, shot)
 			self.changes[code]['data'].update(changes)
 
@@ -321,10 +340,15 @@ class Importer(object):
 				LOG.nag2('Add shot to session: %s' % shot)
 				_add_to_session(shot)
 			self.shots_new.append(shot)
-##			#msg = ('<font color=blue>  Create <b>%s</b> (%s frames)</font><br>' % (shot.code, shot.cut_duration))
+			##msg = ('<font color=blue>  Create <b>%s</b> (%s frames)</font><br>' % (shot.code, shot.cut_duration))
 			self._log.nag('Created shot %s' % shot)
 
+		else:
+			return
+
 		if not shot.id or overwrite_data:
+			# Always update shotdata if it's new - otherwise only if
+			# `overwrite_data` (default True)
 			changes = self._apply_cutdata_to_shot(shot, cut)
 			self.changes[code]['data'].update(changes)
 
@@ -343,24 +367,24 @@ class Importer(object):
 	def _apply_cutdata_to_shot(self, shot, cut):
 		# not sure if cut_in/out should be same
 		# todo: Move to visitor method
-		if self._projectname=='knerten4': # move to override class
-			change_values = {
-				'cut_in':   cut.source_in.frame,
-				'cut_out':  cut.source_out.frame-1,
-				'edit_in':  cut.edit_in.frame,
-				'edit_out': cut.edit_out.frame-1}
-		else:
-			change_values = {
-				'cut_in':   cut.edit_in.frame,
-				'cut_out':  cut.edit_out.frame-1,
-				'edit_in':  cut.edit_in.frame,
-				'edit_out': cut.edit_out.frame-1}
+		##if self._projectname=='knerten4': # move to override class
+		##	change_values = {
+		##		'cut_in':   cut.source_in.frame,
+		##		'cut_out':  cut.source_out.frame-1,
+		##		'edit_in':  cut.edit_in.frame,
+		##		'edit_out': cut.edit_out.frame-1}
+		change_values = {
+	        'cut_in':   cut.edit_in.frame,
+	        'cut_out':  cut.edit_out.frame-1,
+	        'edit_in':  cut.edit_in.frame,
+	        'edit_out': cut.edit_out.frame-1}
 
 		changes = {}
 		length = shot.cut_duration # store length BEFORE any cut changes are applied
 		#changed['length'] =  [shot.cut_duration]
 		self._log.debug('Apply cut data: %s' % ', '.join(
 		    ['%s=%s' % (k,change_values[k]) for k in sorted(change_values.keys())]))
+
 		for key, new_value in change_values.items():
 			self.visitors.set_attr(self.app, shot, key, new_value,
 			                       self.dry_run, changes)
@@ -376,6 +400,9 @@ class Importer(object):
 				length = int(length)
 			changes['length'] = (length, shot.cut_duration)
 ##		print shot['code'], changed
+
+		# This is run *after* applying default cut data to shot (cut_in/out, edit_in/out), in case user wants to make further changes
+		self.visitors.after_update_shotdata(self.app, shot, cut)
 		return changes
 
 
@@ -460,8 +487,6 @@ def create_version(app, project, sequence, shot, cut, paths, dry_run, changes,
 
 
 def create_thumbnails(shots, overwrite=False, dry_run=False):
-	#if USE_MOVIE:
-	#	raise Exception('using movie, bitch')
 	tm_total = time.time()
 	import qshot.thumbnail_party as filmstrip
 	for i, s in enumerate(shots): # new shots, changed shots?
@@ -483,7 +508,7 @@ class ImportEdlApp(object):
 	_EditPaths = EditPaths
 
 	def __init__(self, project='', sequence='', import_dir = '',
-		         edit_name = False,
+		         edit_name = '',
 		         version_number = 1,
 		         cut_range = None,
 		         fps = 24,
@@ -494,23 +519,27 @@ class ImportEdlApp(object):
 	             visitors = None,
 	             dry_run = False):
 		#super(ImportEdlApp, self).__init__(project=project)
+		"""__init__ sets a whole bunch of values on self () and instances visitors, Importer and reads edl."""
 		LOG.notice('ImportEdlApp')
 
 		self.args = locals().copy()
 		del(self.args['self'], self.args['path_movie'], self.args['path_edl'])
 		self.project = {'code': project}
 		self.sequence = sequence
+
 		if visitors is None:
+			# https://en.wikipedia.org/wiki/Visitor_pattern
 			self.visitors = Visitors()
 		else:
 			self.visitors = visitors
 		isinstance(self.visitors, Visitors)
+
 		self.dry_run = dry_run
 		self.args['path_overrides'] = {'movie': path_movie,
 				                       'edl': path_edl,
 				                       'audio': path_audio}
-
 		self.paths = self._get_editpaths()
+
 		dry_run_folder = 'dry_run/' if dry_run else ''
 		self._logfile = Path(Path(self.paths.edl).parent, 'logs/'+dry_run_folder,
 		                     self.paths.edl.stem+'.log').append_date(now=True)
@@ -552,10 +581,10 @@ class ImportEdlApp(object):
 		return importer
 
 	def import_sequence(self,
-		                overwrite_data=True,
-		                auto_name_shots=True,
-		                create_thumbnails=True,
-	                    export_audio=True):
+		                overwrite_data = True,
+		                auto_name_shots = True,
+		                create_thumbnails = True,
+	                    export_audio = True):
 		LOG.debug('import_sequence with %s' % self.importer)
 		self.importer.execute(overwrite_data=overwrite_data,
 				              auto_name_shots=auto_name_shots,
@@ -635,15 +664,6 @@ class ImportEdlApp(object):
 		self._changelist = preview.ChangeList(self, self.importer)
 		return self._changelist
 
-##	def create_thumbnails(self, overwrite=False):
-##		if not self.importer:
-##			self.importer = self._get_importer()
-##		if not self.importer.shots_all:
-##			if not self.importer.shots:
-##				self.importer._get_database_records()
-##			self.importer.shots_all = sorted(self.importer.shots.values(), key=lambda s: s.code) # hack
-##		self.importer.create_thumbnails(overwrite=overwrite)
-
 	def export_audio(self, execute=True, overwrite=False, skip_existing=True, **kwargs):
 		# (self, app, project, sequence, shots, import_dir, edit_name=False,
 		#        path_movie='', path_audio='', path_edl='', version = None):
@@ -680,6 +700,15 @@ class ImportEdlApp(object):
 	def create_version(self, *args, **kwargs):
 		return create_version(self, *args, **kwargs)
 
+##	def create_thumbnails(self, overwrite=False):
+##		if not self.importer:
+##			self.importer = self._get_importer()
+##		if not self.importer.shots_all:
+##			if not self.importer.shots:
+##				self.importer._get_database_records()
+##			self.importer.shots_all = sorted(self.importer.shots.values(), key=lambda s: s.code) # hack
+##		self.importer.create_thumbnails(overwrite=overwrite)
+
 	def create_thumbnails(self, overwrite=False):
 		if not self.importer.shots_all:
 			# Let's assume user wants to create thumbnails on already existing shots
@@ -706,7 +735,7 @@ class ImportEdlApp(object):
 	def preview(self):
 		from preview import _ChangePreview # avoid circular import
 		imp = self.importer or self._get_importer()
-		project, sequence, shots = imp._get_database_records(auto_create=False, print_=False)
+		project, sequence, shots = imp._get_database_records(auto_create_sequence=False, print_=False)
 		self._changepreview = _ChangePreview(self, imp, project, sequence, shots)
 		return self._changepreview
 
@@ -727,6 +756,7 @@ class Visitors(object):
 		"""
 		Apply custom cut (edl list) overrides here if you don't want to override
 		actual ``CutList`` class."""
+		LOG.debug('process_cutlist visitor (modify edl)')
 		return cuts
 
 	def version_name(self, app, seq, shot, movie):
@@ -743,13 +773,16 @@ class Visitors(object):
 		return support._update_attr(entity, key, value, dry_run, changes)
 
 	def set_shotdata(self, app, cut, shot, dry_run=False):
+		"""Set code, project and sequence on shot"""
 		changes = {}
 		importer = app.importer
-		support._update_attr(shot, 'code', cut.CODE, dry_run, changes)
-		support._update_attr(shot, 'project', importer.project, dry_run, changes)
+		support._update_attr(shot, 'code',     cut.CODE, dry_run, changes)
+		support._update_attr(shot, 'project',  importer.project, dry_run, changes)
 		support._update_attr(shot, 'sequence', importer.sequence, dry_run, changes)
-		#_update_attr(shot, 'status', 'rdy', changes)
 		return changes
+
+	def after_update_shotdata(self, app, cut, shot):
+		self
 
 
 def _add_to_session(record):
