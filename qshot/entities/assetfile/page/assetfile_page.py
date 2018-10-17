@@ -19,6 +19,7 @@ _LOGNAME = get_logname(__file__)
 class GalleryLoadManager(qshot.gui.pages.entity_page.LoadManager):
 	def gigaLoad(self,
 	             filters = None,
+	             FILTER_GETTER_HACK = None,
 	             parentEntities=None,
 	             clear=True,
 	             force=False,
@@ -65,9 +66,11 @@ class GalleryLoadManager(qshot.gui.pages.entity_page.LoadManager):
 				                                show_latest_version = self.PAGEDADDY.toolBar.show_latest_version.isChecked(),
 				                                ugly_old_toolbar = ugly_old_toolbar)
 		else:
-			conditions = filters
-			conditions['conditions']['conditions'].append(
-			    ['project_id', 'is', self.pageConfig.project['id']])
+			assert filters is None
+			# Ugly hack - call SideBar's getFilters method here, rather than
+			# having caller do it. This makes it easier to set a breakpoint and
+			# debug this mess
+			conditions = FILTER_GETTER_HACK()
 
 		self.page.pageGrid.LOADER.load17(conditions,
 		                                 clear = clear,
@@ -197,11 +200,11 @@ class Page(entity_page.EntityPage):
 	def _on_sidebar_filters_changed(self, caller=''):
 		if not self.sidebar.isEnabled():
 			return
-		conditions = self.getPageFilters()
-		entities = self.loadManager.gigaLoad(filters=conditions,
-		                                     clear=True, caller=caller,
-		                                     parentEntities=self.current_entities,
-		                                     ugly_old_toolbar=False)
+		entities = self.loadManager.gigaLoad(clear = True,
+		                                     caller = caller,
+		                                     parentEntities = self.current_entities,
+		                                     FILTER_GETTER_HACK = self.getPageFilters,
+		                                     ugly_old_toolbar = False)
 
 	def getPageFilters(self, caller='?'):
 		self._log.debug('')
