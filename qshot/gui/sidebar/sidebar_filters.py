@@ -9,10 +9,11 @@ import qshot.api.query_condition as query_condition
 import qshot.lib.debug
 
 if 1:
-	def getSidebarFilters(self, caller): # Main filter method!
-		m = ('%s-SideBar.getSidebarFilters() - called from %s' \
-		     % (self.config_page['page_type'], caller))
+	def getSidebarFilters(self, caller, extraFilters=None): # Main filter method!
+		msg = ('%s-SideBar.getSidebarFilters() - called from %s' \
+		       % (self.config_page['page_type'], caller))
 		self._log.info(m)
+		extraFilters = extraFilters or []
 
 		if self.gui.customSearch.checkBox.isChecked():
 			self._log.debug('custom_search_filter')
@@ -22,9 +23,11 @@ if 1:
 			    'conditions': {'operator': 'all',
 			                   'conditions': [[key, 'is', value.split(',')]]}
 			}
+			if extraFilters:
+				filters['conditions']['conditions'].extend(extraFilters)
 			return filters
 
-		filters = {'conditions': {'conditions': []}}
+		filters = {'conditions': {'conditions': extraFilters}}
 
 		if hasattr(self, 'SEARCH_FIELD_UGLY_HACK')\
 		   and self.SEARCH_FIELD_UGLY_HACK.text():

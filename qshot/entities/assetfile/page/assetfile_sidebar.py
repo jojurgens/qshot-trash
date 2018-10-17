@@ -7,6 +7,7 @@ import qshot.lib.helpers as h
 import qshot.qt.qthelpers as qth
 import qshot.api.db as db
 import qshot.gui.sidebar.sidebar as sidebar
+import qshot.gui.sidebar.sidebar_filters as sbf
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 #import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
 import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox
@@ -136,6 +137,11 @@ class SideBar(sidebar.SideBar):
 	def applySidebarSettings(self, *args, **kwargs):
 		sidebar.SideBar.applySidebarSettings(self, *args, **kwargs) # super
 		self.gui.setDefaultCollapseState()
+
+	def getSidebarFilters(self, caller='', extraFilters=None): # overridden by task_sidebar
+		self._log.debug('%s-SideBar.get_filters() - called from %s' \
+		           % (self.config_page['page_type'], caller))
+		return sbf.getSidebarFilters(self, caller, extraFilters)
 
 
 class StepBox(sidebar_box2.ListFilterBox):

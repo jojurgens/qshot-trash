@@ -203,6 +203,17 @@ class Page(entity_page.EntityPage):
 		                                     parentEntities=self.current_entities,
 		                                     ugly_old_toolbar=False)
 
+	def getPageFilters(self, caller='?'):
+		self._log.debug('')
+		self._loadlog.debug('AssetFilePage.getPageFilters')
+		caller += '/AssetFilePage.getPageFilters'
+		toolbarFilters = self.toolBar.get_filters(caller)
+		assert toolbarFilters['link_type'] == 'Asset'
+		extraFilters = [
+		    ['link_type', 'is', 'Asset'],
+		    ['project_id', 'is', self.project['id']]]
+		return self.sidebar.getSidebarFilters(caller, extraFilters=extraFilters)
+
 	@qshot.catch_errors
 	def load2(self,
 	         entities=None,
