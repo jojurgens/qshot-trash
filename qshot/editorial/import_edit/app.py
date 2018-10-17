@@ -126,6 +126,7 @@ class Importer(object):
 		self.result = None
 		self.shots = {}
 		self.fps = fps
+		self.version_number = version_number # VERSION!
 		#self.args = {'enforce_start_on_zero': enforce_start_on_zero, 'fps': fps}
 
 	def execute(self,
@@ -162,6 +163,9 @@ class Importer(object):
 			# This should never be used when updating an existing edit
 			# FixMe: How this works could be a lot clearer.
 			# FixMe: Have some `update_only` argument or whatev
+			if (len(self.cuts) == len(self.shots)
+			    and all([s.id for s in self.shots.values()])):
+				raise Exception("Can't set name automatically on shots that already exist")
 			self._set_shotnames(self.cuts) # todo: set cut.ORPHAN
 			if any(['{}' in x.CODE for x in self.cuts]):
 
@@ -381,7 +385,8 @@ class Importer(object):
 ##MOVIE_START = 899874
 ##VERSION_OFFSET = (EDL_START - MOVIE_START) + 2
 
-def create_version(app, project, sequence, shot, cut, paths, dry_run, changes, edit_name, version_number, visitors):
+def create_version(app, project, sequence, shot, cut, paths, dry_run, changes,
+                   edit_name, version_number, visitors):
 	# todo: Check if version exists
 	import qshot.sql.model as m
 	assert isinstance(app, ImportEdlApp)
