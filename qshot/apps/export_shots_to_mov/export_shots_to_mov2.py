@@ -1,8 +1,6 @@
 import time
 import datetime as dt
 import sys
-
-print '  '.join(sys.argv)
 sys.stdout.flush()
 
 # ------------------------------------------------------------------------------
@@ -45,13 +43,22 @@ import qshot.programs.rv.session as rvsession
 import qshot.programs.rv.rv as rv
 import submit
 
-import qshot.loggers2 as lg
-_LOG = lg.getLogger(lg.getLogName(__file__))
-lg.setLevel(1)
-lg.addSocketHandler()
+import qshot.loggers2 as loggers
+LOG = loggers.getLogger('qshot.apps.export_movie')
+loggers.setLevel(1)
+loggers.addSocketHandler()
+#loggers.addStdoutHandler(LOG, '%(levelname)s: %(funcName)s/%(lineno)d: %(message)s')
+
+##import logging
+##ch = logging.StreamHandler(sys.stdout)
+##ch.setLevel(logging.INFO)
+###formatter = logging.Formatter('%(levelname)s %(funcName)s/%(lineno)d - %(message)s')
+##formatter = logging.Formatter('%(funcName)s/%(lineno)d: %(message)s')
+##ch.setFormatter(formatter)
+##logging.getLogger().addHandler(ch)
 
 if qshot.USERNAME=='jo':
-	_LOG.debug('Connect to Wing')
+	LOG.debug('Connect to Wing')
 	qshot.wing()
 
 def FLUSH():
@@ -59,9 +66,8 @@ def FLUSH():
 
 def PRINT(x):
 	print(x)
-	_LOG._log(lg.DEBUG, x, ())
+	LOG._log(loggers.INFO, x, ())
 	sys.stdout.flush()
-FLUSH()
 
 FORMAT = 'proxy'
 QUBE = True
@@ -80,7 +86,7 @@ _OPTIONS = {'audio_offset': 0,
 
 
 # generate one movie per version, with version number
-##def get_shots(projectname, step, seqnames=None, shotnames=None):
+##def get_versions(projectname, step, seqnames=None, shotnames=None):
 ##	"""Returns list of shots for given project, with 'latest_version' on each
 ##	shot set to the newest version or the given step. If requesting multiple
 ##	steps, returns multiple entries for the same shot - one for each step"""
@@ -154,8 +160,8 @@ def get_shots(projectname, steps, seqnames=None, shotnames=None):
 
 	tm = time.time()
 	shots = api.find('Shot', filters)
-	PRINT('Fetched %i shot%s: %s sec' % (len(shots), ['','s'][len(shots)>1],
-	                                     round(time.time()-tm, 3)))
+	LOG.debug('Fetched %i shot%s: %s sec' % (len(shots), ['','s'][len(shots)>1],
+	                                         round(time.time()-tm, 3)))
 
 	tm = time.time()
 	shots_w_versions = []
@@ -169,9 +175,6 @@ def get_shots(projectname, steps, seqnames=None, shotnames=None):
 			if s['version_latest']:
 				shots_w_versions.append(s)
 				_found += 1
-			else:
-				s # breakpoint
-
 
 		PRINT('Found %i %s versions on %i shots in %s sec' % (_found, step, len(shots),
 		                                                      round(time.time()-tm, 3)))
@@ -184,16 +187,18 @@ def export_quicktime(entity_type,
                      create_new = True,
                      update_changed = True,
                      overwrite_unchanged = False,
-                     batch = BATCH,
                      qube = QUBE,
+                     execute_local = False,
                      error_callback = None,
                      playback_settings = _OPTIONS,
                      renderargs=None):
-	#print """import qshot.apps.export_shots_to_mov
+
+	# export_quicktime > do_submit  > submit_batch_command
+	##print """import qshot.apps.export_shots_to_mov
 	kwargs = locals().copy()
 	kwargs.pop('entities')
-
-	print(u"""
+	LOG.info('export_quicktime')
+	PRINT(u"""
 ex.export_quicktime('{etyp}', {ent_ids},
                  output_dir = '{output_dir}',
                  create_new = {create_new},
@@ -201,19 +206,16 @@ ex.export_quicktime('{etyp}', {ent_ids},
                  overwrite_unchanged = {overwrite_unchanged},
                  qube = {qube}"""
 	       .format(etyp=entity_type, ent_ids=map(int, [x['id'] for x in entities]), **locals()))
-	# playback_settings = {playback_settings})
-	if batch is None:
-		batch = len(entities)>1
 
 	if not entities:
 		if overwrite_unchanged:
-			print ('ERROR: No shots specified. This may be because there are no '
-			       'versions with given step on any of the shots')
+			PRINT('ERROR: No shots specified. This may be because there are no '
+			      'versions with given step on any of the shots')
 		else:
-			print 'Everything up to date'
+			PRINT('Everything up to date')
 		return {'new': [], 'update': [], 'same': []}
 
-	del(entity_type, create_new, update_changed, overwrite_unchanged, batch, qube,
+	del(entity_type, create_new, update_changed, overwrite_unchanged, qube,
 	    error_callback, playback_settings)
 	NEW, SAME, UPDATE, ACTIVITY = [],[],[],[]
 
@@ -228,7 +230,7 @@ ex.export_quicktime('{etyp}', {ent_ids},
 		newest version of given step (or any step, if step is set to Date). This
 		uses the same code as what is used to decide which version is displayed in
 		QshotGui's shotlist"""
-		_get_rvio_command_AND_check_date(entity, output_dir,
+		_get_rv_session(entity, output_dir,
 		                                 NEW, SAME, UPDATE, ACTIVITY,
 		                                 kwargs['playback_settings'],
 		                                 prpaths)
@@ -239,14 +241,18 @@ ex.export_quicktime('{etyp}', {ent_ids},
 	project_id = entities[0].project_id
 
 	if NEW:
-		PRINT('\n# NEW\n#  ' +
-		      '\n#  '.join(['%s > %s' % (x['version_code'],x['movie']) for x in NEW]))
+		print('\nCREATE NEW MOVIES:\n  ' +
+	          '\n  '.join(['%s > %s' % (x['version_code'],x['movie']) for x in NEW]))
 	if UPDATE:
-		PRINT('\n# UPDATE\n#  ' +
-		      '\n#  '.join(['%s > %s' % (x['version_code'],x['movie']) for x in UPDATE]))
+		print('\UPDATE MOVIES\n  ' +
+	          '\n  '.join(['%s > %s' % (x['version_code'],x['movie']) for x in UPDATE]))
+	if SAME:
+		print('\nOVERWRITE MOVIES\n  ' +
+	          '\n  '.join(['%s > %s' % (x['version_code'],x['movie']) for x in UPDATE]))
 
 	print '-' * 100
-	if not kwargs['qube']:
+
+	if kwargs.get('execute_local'):
 		movs = []
 		if NEW and kwargs['create_new']:
 			movs.extend(NEW)
@@ -254,48 +260,70 @@ ex.export_quicktime('{etyp}', {ent_ids},
 			movs.extend(UPDATE)
 		if SAME and kwargs['overwrite_unchanged']:
 			movs.extend(SAME)
-		# SUBMIT BATCH
-		do_submit('batch', projectname, project_id, movs)
+
+		if not movs:
+			PRINT('Nothing to do here')
+			return
+		else:
+			PRINT('Execute on local machine')
+			do_submit('execute_local', projectname, project_id,
+			          entries=movs, qube=False, execute_local=True)
 	else:
-		if NEW and kwargs['create_new']:
-			# QUBE SUBMIT NEW
-			do_submit('create', projectname, project_id, NEW,
-				      kwargs['batch'], kwargs['qube'], renderargs)
+		# FixMe: Is there any reason why we're submitting update, new and
+		# overwrite as separate jobs - other than showing what it is in the Job Name?
+		LOG.info('Submit to Qube')
+
+		args = {
+		    'projectname': projectname,
+		    'project_id': project_id,
+		    'qube': QUBE,
+		    'renderargs': renderargs
+		}
+		if NEW and kwargs['create_new']: # QUBE SUBMIT NEW
+			do_submit('create', entries=NEW, **args)
 			for x in NEW:
 				did_what.append('NEW '+x['movie'])
 
-		if UPDATE and kwargs['update_changed']:
-			# QUBE SUBMIT UPDATE
-			do_submit('update', projectname, project_id, UPDATE,
-				      kwargs['batch'], kwargs['qube'])
+		if UPDATE and kwargs['update_changed']: # QUBE SUBMIT UPDATE
+			do_submit('update', entries=UPDATE, **args)
 			for x in UPDATE:
 				did_what.append('UPDATE '+x['movie'])
 
-		if SAME and kwargs['overwrite_unchanged']:
-			# QUBE SUBMIT OVERWRITE
-			do_submit('overwrite', projectname, project_id, SAME,
-				      kwargs['batch'], kwargs['qube'], renderargs)
+		if SAME and kwargs['overwrite_unchanged']: # QUBE SUBMIT OVERWRITE
+			do_submit('overwrite', entries=SAME, **args)
 			for x in SAME:
 				did_what.append('OVERWRITE '+x['movie'])
 
-	m.Activity.commit()
+	if SAVE_ACTIVITY:
+		m.Activity.commit()
+
 	result = {'new': NEW, 'update': UPDATE, 'same': SAME}
 
-	print('\n'.join(did_what))
-	print('-'*80)
-	if kwargs['create_new']:
-		print('Created %i new movies' % len(result['new']))
-	if kwargs['update_changed']:
-		print('Updated %i outdated movies' % len(result['update']))
-	if kwargs['overwrite_unchanged']:
-		print('Resubmitted %i identical movies' % len(result['same']))
-	FLUSH()
+	if kwargs.get('execute_local'):
+		if kwargs['create_new']:
+			print('Creating %i new movies' % len(result['new']))
+		if kwargs['update_changed']:
+			print('Updating %i outdated movies' % len(result['update']))
+		if kwargs['overwrite_unchanged']:
+			print('Re-rendering %i identical movies' % len(result['same']))
+
+		print 'Running local jobs in separate process. You can close this window now'
+	else:
+		print('\n'.join(did_what))
+		print('-'*80)
+		if kwargs['create_new']:
+			print('Created %i new movies' % len(result['new']))
+		if kwargs['update_changed']:
+			print('Updated %i outdated movies' % len(result['update']))
+		if kwargs['overwrite_unchanged']:
+			print('Resubmitted %i identical movies' % len(result['same']))
+		FLUSH()
+
 	return result
 
-
-def _get_rvio_command_AND_check_date(entity, output_dir,
-                                     NEW, SAME, UPDATE, ACTIVITY,
-                                     playback_settings, prpaths):
+def _get_rv_session(entity, output_dir,
+                    NEW, SAME, UPDATE, ACTIVITY,
+                    playback_settings, prpaths):
 	# Todo: separate Rvio and date check functionality
 	version = entity['version_latest']
 
@@ -314,10 +342,14 @@ def _get_rvio_command_AND_check_date(entity, output_dir,
 				         or 'kongsberg' in entity['projectname']
 				         or 'knerten4'  in entity['projectname']) \
 				else qshot.constants.FPS_DEFAULT
+	if fps != qshot.constants.FPS_DEFAULT:
+		LOG.debug('Set fps to %s' % fps)
 
 	options, playlist = rv.get_playlist_from_shotlist(None, [entity],
 	                                                  PAGE_TYPE='Shot',
 	                                                  OPTIONS=playback_settings)
+
+	LOG.nag2('    Get Rv session for %s' % entity['code'])
 	session = rv.Rv(playlist,
 	                rvpush_operation = 'set',
 	                rvpush_tag = str(int(time.time())),
@@ -330,15 +362,17 @@ def _get_rvio_command_AND_check_date(entity, output_dir,
 	if output_dir:
 		outpath = Path(output_dir, outpath.name)
 
-	MAX_SIZES = { # this belongs somewhere elsem of course
+	MAX_SIZES = { # this belongs somewhere else of course
 	    'solan3': {
 	        'comp': (1998, 1080),
 	        'denoise': (2103, 1401),
 	        'cleanup':  (2103, 1401),}}
+
 	max_width, max_height = None, None
 	if version.projectname in MAX_SIZES and version.step in MAX_SIZES[version.projectname]:
 		max_width = MAX_SIZES[version.projectname][version.step][0]
 		max_height = MAX_SIZES[version.projectname][version.step][1]
+
 	cmd = session.get_command(outpath, max_width=max_width, max_height=max_height,
 	                          outfps=fps, env_vars=True)
 
@@ -354,12 +388,15 @@ def _get_rvio_command_AND_check_date(entity, output_dir,
 
 	# add to NEW, UPDATE or SAME, depending on whether file exists etc
 	if not outpath.exists():
+		LOG.nag('    Add NEW entry: %s' % outpath)
 		NEW.append(entry)
 	else:
 		entry['movie_date'] = outpath.modified().datetime
 		if outpath.modified().datetime < version['newest']:
+			LOG.nag('    Add UPDATE entry: %s' % outpath)
 			UPDATE.append(entry)
 		else:
+			LOG.nag('    Add OVERWRITE entry: %s' % outpath)
 			SAME.append(entry)
 
 def _get_movie_path(version, entity, prpaths):
@@ -370,32 +407,25 @@ def _get_movie_path(version, entity, prpaths):
 	                      seqname=entity['seqname'],
 		                  shotname=entity['code'],
 	                      step=step)
+	LOG.nag2('    Output path: %s' % outpath)
 	return outpath
 
-
-def do_submit(what, projectname, project_id, entries, batch=BATCH, qube=QUBE, renderargs=None):
+def do_submit(what, projectname, project_id, entries, qube=QUBE,
+              execute_local=False, renderargs=None):
+	# export_quicktime > do_submit  > submit_batch_command
 	TEXT = []
 	PATHS = []
+	BATCH_COMMANDS = []
 	now = dt.datetime.now().strftime('%Y-%m-%d_%H.%M.%S')
 
-	if batch or not qube:
-		BATCH_COMMANDS = []
 	for entry in entries:
 		Path(entry['movie']).parent.mkdir()
-		if not batch and qube:
-			# SUBMIT NONE-BATCH JOB --------------------------------------------
-			job = submit.submit_rvio_to_qube(projectname, entry['command'])
-
-			entry.update({
-		        'qube_id': job['id'],
-		        'qube_submit_date': now})
-		else:
-			batch_entry = entry.copy()
-			for k in ('command','movie'):#,'movie_date'):
-				batch_entry[k] = str(batch_entry[k])
-			del(batch_entry['edit_info'])
-			BATCH_COMMANDS.append(batch_entry)
-			entry.update({'qube_id': '?', 'qube_submit_date': '?'})
+		batch_entry = entry.copy()
+		for k in ('command','movie'):#,'movie_date'):
+			batch_entry[k] = str(batch_entry[k])
+		del(batch_entry['edit_info'])
+		BATCH_COMMANDS.append(batch_entry)
+		entry.update({'qube_id': '?', 'qube_submit_date': '?'})
 
 		text = ('{edit_info}'
 	            '\n\tversion/shot id:    {version_id}/{shot_id}'
@@ -432,9 +462,12 @@ def do_submit(what, projectname, project_id, entries, batch=BATCH, qube=QUBE, re
 	                          projectname = projectname)
 
 	# SUBMIT BATCH JOB ---------------------------------------------------------
-	if batch or not qube:
-		batchfile, job = submit.submit_batch_command(what, projectname, qube,
-		                                             BATCH_COMMANDS, renderargs)
+	LOG.debug('Call submit_batch_command')
+	batchfile, job = submit.submit_batch_command(what, projectname,
+                                                 entries = BATCH_COMMANDS,
+	                                             qube = qube,
+                                                 execute_local = execute_local,
+                                                 renderargs = renderargs)
 	if SAVE_ACTIVITY:
 		activity.description += ' (Qube id: %i)' % job['id']
 		activity.add_to_session()
@@ -442,19 +475,11 @@ def do_submit(what, projectname, project_id, entries, batch=BATCH, qube=QUBE, re
 
 def main(project, steps, seqs=None, shots=None,
          create_new=True, update_changed=True, overwrite_unchanged=False,
-         output_dir = '',
-         batch=BATCH, qube=QUBE):
-	if isinstance(shots, basestring):
-		shots = shots.split(',')
-	if isinstance(steps, basestring):
-		steps = steps.split(',')
-	if seqs=='x':
-		seqs = None
-	if project=='odd':
-		for i,step in enumerate(steps):
-			if step=='light':
-				steps[i] = 'render'
-
+         output_dir = '', qube=QUBE, execute_local=False):
+	"""
+	The qube and execute_local arguments are a bit of a mess.
+	When running local job, we'll still use qube=True, as the code for
+	none-qube jobs is outdated"""
 	if isinstance(shots, basestring):
 		shots = [shots]
 
@@ -471,11 +496,11 @@ ex.main(project = '{project}',
         qube = {qube})\n""".format(**locals()))
 	print(message)
 	##for line in message.split('\n'):
-	##	_LOG.nag(line)
+	##	LOG.nag(line)
 
 	shotrecords = get_shots(project, steps, seqs, shots)
 	if 'animatic' in steps and project=='sabeltann':
-		# Avid dnhxhr (or something like that) hack
+		LOG.debug('Cheap hack for submitting Avid codec animatic')
 		puters = ['hallofframe', 'justinbieber01', 'rb11', 'rb13', 'rb14', 'rb16', 'rb17', 'rb19', 'rb20', 'rb22', 'rb23',
 		          'rb25', 'rb26', 'rb28', 'rws02', 'rws04', 'sm01', 'stasjon100', 'stasjon102', 'stasjon103',
 		          'stasjon104', 'stasjon106', 'stasjon109', 'stasjon110', 'stasjon112', 'stasjon113', 'stasjon49',
@@ -483,6 +508,7 @@ ex.main(project = '{project}',
 		          'stasjon75', 'stasjon76', 'stasjon77', 'stasjon79', 'stasjon80', 'stasjon82', 'stasjon83', 'stasjon85',
 		          'stasjon88', 'stasjon89', 'stasjon91', 'stasjon92', 'stasjon94', 'stasjon96', 'stasjon97', 'stasjon98']
 
+		# I HATE YOU: 'rws07',
 		import qb
 		available = sorted([x['name'].lower() for x in qb.hostinfo()])
 		puters = [x for x in puters if x in available]
@@ -496,9 +522,14 @@ ex.main(project = '{project}',
 	else:
 		renderargs = {}
 
+	# test arg order:
+	##export_quicktime('Shot', 'shotrecords', 'output_dir',
+    ##                      'create_new', 'update_changed', 'overwrite_unchanged',
+    ##                      'qube', 'execute_local',  renderargs = 'renderargs')
+
 	result = export_quicktime('Shot', shotrecords, output_dir,
 	                          create_new, update_changed, overwrite_unchanged,
-	                          batch, qube,
+	                          qube, execute_local,
 	                          renderargs = renderargs)
 	return result
 
@@ -532,6 +563,7 @@ if __name__=='__main__':
 		qshot.wing()
 	print '-'*80
 	print sys.argv[0]
+	LOG.info(' '.join(sys.argv))
 	print '-'*80
 	FLUSH()
 	if len(sys.argv)==1:
@@ -551,11 +583,14 @@ if __name__=='__main__':
 		fire.Fire(main)
 
 	else:
-		print '\n"%s"' % sys.argv[1]
 		# when am i going to learn argparse?
 		#if len(sys.argv)==2:
 		print '\n"%s"' % sys.argv[1]
 		args = eval(sys.argv[1]) # oh no, you didn't do THAT!
+
+		if isinstance(args.get('shots'), basestring):
+			args['shots'] = args['shots'].split(',')
+		if isinstance(args.get('steps'), basestring):
+			args['steps'] = args['steps'].split(',')
+
 		result = main(**args)
-
-
