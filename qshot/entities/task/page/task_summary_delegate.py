@@ -117,7 +117,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			return
 
 		if _TIMING:
-			_TIMING['paint-1a getCellData'] += time.time()-tm1
+			_TIMING['paint-1a getCellData'] += (time.time()-tm1)
 			tm1 = time.time()
 
 		if not task:
@@ -259,6 +259,8 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 				                     str(task['id']))
 
 	def _paintUserName(self, status, TEXTCOLORS, painter, due, task, r, name_offset, notes_new_line):
+		if _TIMING:
+			_tm = time.time()
 		bold = False
 		if status in ('fin','omt'):
 			painter.setPen(TEXTCOLORS['grey'])
@@ -281,8 +283,8 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 				painter.setPen(TEXTCOLORS['text'])
 
 		if _TIMING:
-			_TIMING['paint-5'] += time.time()-tm1
-			tm1 = time.time()
+			_TIMING['paint-5'] += time.time()-_tm
+			_tm = time.time()
 
 		has_notes = True if task['note_count'] else False
 		h = r.height()
@@ -315,8 +317,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		                     Qt.AlignLeft | Qt.AlignTop, task['usernames'])
 
 		if _TIMING:
-			_TIMING['paint-6 username'] += time.time()-tm1
-			tm1 = time.time()
+			_TIMING['paint-6 username'] += time.time()-_tm
 		return bold
 
 	def _paintDays(self, painter, option, task, r, TEXTCOLORS):

@@ -16,7 +16,7 @@ OPTIONS = {
     'tx_qgrid.data-print_every':  10000,
 
     # Renamed timing options. The following haven't been implemented yet
-    'time_entity_grid_load':      True,
+    'time_entity_grid_load':      False,
     'print_entity_grid_load':     False,
     'time_task_sidebar':          False,
     'FilmStripDelegate-newTiming': False,
@@ -193,6 +193,7 @@ def timing(what, text, tm): # 2.4 only
 
 def print_timing(what, page_type, text, tm, bugfix='',
                  time_build=None, time_load=None, print_=True):
+	"""Used only by entity_grid_load"""
 	if bugfix:
 		raise Exception('no idea what this is')
 
@@ -222,9 +223,8 @@ def print_timing(what, page_type, text, tm, bugfix='',
 		return time.time(), 0, message
 
 
-
 def _timing_message(category, subcategory, text, tm, print_=False):
-	# Only used by shot_sidebar, sidebar_taskfilters
+	"""Only used by shot_sidebar, sidebar_taskfilters"""
 	time_passed = time.time()-tm
 	MAIN_TIMING[category].setdefault(subcategory, {'total': 0.0, 'steps': []})
 	timing_data = MAIN_TIMING[category][subcategory]
@@ -243,6 +243,7 @@ def _timing_message(category, subcategory, text, tm, print_=False):
 
 
 class _EntityPage_load_TM(object):
+	"""Used only by entity_grid_load"""
 	def __init__(self):
 		self.tm = self.total = time.time()
 		self.load = self.build = 0
@@ -282,10 +283,14 @@ def printTiming2016(do_print=True, clear=False):
 			##	print 'Cant find timing data for', name
 			##else:
 			if name in MAIN_TIMING:
-				_print_table(name, MAIN_TIMING[name], do_print=do_print)
+				_print_table(name, MAIN_TIMING[name],
+				             do_print=do_print)
 				if clear:
 					for k in MAIN_TIMING[name].keys():
-						MAIN_TIMING[name][k] = [0, 0]
+						if isinstance(MAIN_TIMING[name][k], (int,long,float)):
+							MAIN_TIMING[name][k] = 0
+						else:
+							MAIN_TIMING[name][k] = [0, 0]
 
 """
 ####	print 'LONGEST QUERIES:'
@@ -399,48 +404,12 @@ def _print_table(label, data, show_calls=True, minimum=0.049, do_print=True):
 		print table
 		#if  skip:
 		#	print 'Skipped %i entries with value below %s' % (skip, minimum)
-	return table
+		return table
+	elif table_has_rows:
+		return table
+	else:
+		return ''
 	#---------------------------------------------------------------------------
-
-
-def __prettyprint_formattted(data):
-	data = pprint.pformat(data).split('\n')
-	data = ' >   ' + '\n >   '.join(data)
-	print data
-
-def __delegate_timing(data):
-	import pprint
-	data  = data.copy()
-	del(data['filmstrip2'])
-	lines = []
-	for category, entries in data.items():
-		if isinstance(entries, dict):
-			for k,v in entries.items():
-				if isinstance(v, float):
-					entries[k] = round(v, 3)
-		elif isinstance(entries, list):
-			for i, entry in enumerate(entries):
-				if isinstance(entry, tuple):
-					entry = entries[i] = list(entry)
-				if isinstance(entry, list) and isinstance(entry[1], float):
-					entry[1] = round(entry[1], 3)
-
-	fuckyou = pprint.pformat(data)
-	fuckyou = fuckyou.replace("',", ":")\
-		.replace("['", "")\
-		.replace("['", "")\
-		.replace("[u'", '')\
-		.replace("['", ' ')\
-		.replace("[':", ':')\
-		.replace("[", ' ')\
-		.replace("{", " ")\
-		.replace("'", " ")\
-		.replace(" :", ": ")\
-		.replace("],", "")\
-		.replace("]", "")\
-		.replace("[", "")\
-		.replace("}", "")
-	return fuckyou
 
 MODEL_TIMING = {
     'count': 0,
@@ -464,6 +433,7 @@ MODEL_TIMING = {
 }
 
 def model_timing(func):
+	"""Decorartor used by qgrid.model (may be disabled)"""
 	def print_line(timing, count, what):
 		print what.ljust(23, '.') + str(count).rjust(8),'/', round(timing, 4)
 	def do_print():

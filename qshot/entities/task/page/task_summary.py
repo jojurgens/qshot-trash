@@ -38,16 +38,6 @@ if qshot._timing.OPTIONS['tx-task_summary']:
 else:
 	_TIMING = False
 
-if qshot._timing.OPTIONS['tx_delegates-getColor']:
-	TIMING_COLOR = qshot._timing.MAIN_TIMING['tx-tasksummary-getColor']
-else:
-	TIMING_COLOR = False
-
-##if qshot._timing.OPTIONS['tx_delegates']:
-##	TIMING_DELEGATES = qshot._timing.MAIN_TIMING['tx_delegates']
-##else:
-##	TIMING_DELEGATES = False
-
 THIS_WEEK = timedate.get_days_in_week()
 NEXT_WEEK = timedate.get_days_in_week(offset=1)
 DONT_CREATE_IF_NO_TASK = False
@@ -138,8 +128,13 @@ class TaskSummaryColumn(qgrid_columns.Column):
 
 	def toolTipSetter2019(self, item, colConfigX, rowDataX, cellDataX):
 		tip = self._html.task_summary(cellDataX['value'])
-		if _TIMING:
-			tip += '<pre>%s</pre>' % pprint.pformat(_TIMING)
+
+		# Add delegate timing info to tooltip when debugging
+		tm = qshot._timing
+		if qshot.DEV and tm.OPTIONS['tx-task_summary']:
+			table = tm._print_table('Timing:', tm.MAIN_TIMING['tx-task_summary'],
+			                        do_print=False)
+			tip += '<pre>%s</pre>' % table
 		return tip
 
 	def dataSetter(self, item, rowObjectX, colConfigX, rowDataX): # compat  - 3.0 only
