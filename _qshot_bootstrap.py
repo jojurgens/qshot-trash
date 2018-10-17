@@ -1,8 +1,8 @@
 from __future__ import print_function
 import os, sys, socket, time
 
-__version__ = '3.0-beta40j'
-__detailed_version__ = '3.0-beta40j'
+__version__ = '3.0-beta40k'
+__detailed_version__ = '3.0-beta40k'
 __doc_version__ = '3.0-beta40h'
 __previous_version__ = '3.0-beta37'
 __release_date__ = '2063-04-05'
@@ -383,7 +383,7 @@ class _SplashScreenDummy:
 	def hide(self, *x, **xx): pass
 
 SPLASHSCREEN = _SplashScreenDummy()
-_SPLASHSCREEN_PATH = 'qshot_3.0_beta40.jpg'
+_SPLASHSCREEN_PATH = 'qshot_3.0_beta41.jpg'
 
 def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH):
 	VERSION_COLOR = (44,44,44)
@@ -485,13 +485,8 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH):
 
 	# Resize the image if needed
 	screen = QtGui.QDesktopWidget().screenGeometry()
-	if filename=='qshot_2.6.6.jpg' \
-	   and QtGui.QDesktopWidget().screenGeometry().width() < 2000:
-		splash_pix = splash_pix.scaled(600, 700,
-		                               Qt.KeepAspectRatio, Qt.SmoothTransformation)
-	if filename=='qshot_2.6.8.jpg' \
-	   and QtGui.QDesktopWidget().screenGeometry().width() < 2000:
-		splash_pix = splash_pix.scaled(550, 668,
+	if QtGui.QDesktopWidget().screenGeometry().width() < 2000:
+		splash_pix = splash_pix.scaled(700, 600,
 		                               Qt.KeepAspectRatio, Qt.SmoothTransformation)
 	SPLASH = Splash(splash_pix)
 	SPLASH.show()
