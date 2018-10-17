@@ -130,13 +130,15 @@ class Importer(object):
 
 	def execute(self,
 		        overwrite_data = True,
+		        create_new_shots = True,
 		        auto_name_shots = True,
 		        dry_run = None,
 		        create_thumbnails = True):
 		# Todo: What args to pass to execute() and what to constructor
-		self._log.notice('Importer.execute(overwrite_data={overwrite_data},'
-		                 ' auto_name_shots={auto_name_shots}, dry_run={dry_run},'
-		                 ' create_thumbnails={create_thumbnails})'.format(**locals()))
+		msg = ('Importer.execute(overwrite_data={overwrite_data},'
+		       ' auto_name_shots={auto_name_shots}, dry_run={dry_run},'
+		       ' create_thumbnails={create_thumbnails})'.format(**locals()))
+		self._log.notice(msg); print(msg)
 		self.dry_run = dry_run
 		if self.dry_run:
 			# make absolutely sure nothing is saved to db
@@ -175,7 +177,7 @@ class Importer(object):
 			# Create shots in db if they don't exist; or update existing ones
 			# with data from edl
 			self._log.debug('Handle cut %i of %i' % (i+1, len(self.cuts)))
-			shot = self._create_or_update_shot(cut, overwrite_data)
+			shot = self._create_or_update_shot(cut, create_new_shots, overwrite_data)
 			version = create_version(self.app,
 						             self.project, self.sequence, shot,
 						             cut, self._paths, self.dry_run,
@@ -288,7 +290,7 @@ class Importer(object):
 		return x
 
 
-	def _create_or_update_shot(self, cut, overwrite_data):
+	def _create_or_update_shot(self, cut, create_new_shots, overwrite_data):
 		"""Create shots in db if they dont exist; update existing ones with data from edl"""
 		code = cut.CODE # The shotname
 		shot = self.shots.get(code)
@@ -302,7 +304,9 @@ class Importer(object):
 			if not changes:
 				self._log.nag(code + ' - no changes')
 			self.changes[code]['data'].update(changes)
-		else:
+
+		elif create_new_shots:
+			# Create a new shot
 			self.changes[code]['create_shot'] = True
 			shot = Shot()
 			self._log.info('CREATE SHOT %s' % code)
