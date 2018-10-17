@@ -268,9 +268,11 @@ class ToolBar(tb3.ToolBar):
 		if status:
 			status = [x['code'] for x in status]
 
-		steps = self.step_combo.getCheckedData()
+		##steps = self.step_combo.getCheckedData()
+		steps = self.step_combo.currentText()
 		if steps:
-			steps = [x['code'] for x in steps]
+			#steps = [x['code'] for x in steps]
+			steps = [steps]
 
 		date_added = None
 		if self.date_added_checkbox.isChecked():
