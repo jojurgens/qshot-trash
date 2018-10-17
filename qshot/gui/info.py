@@ -1,3 +1,8 @@
+import qshot
+import qshot.icons2 as qicons
+import qshot.config_tasks as config_tasks
+from qshot.qt import QtGui
+
 TAGS = {
     'title_width': 100,
     'td': '<td>',
@@ -10,7 +15,7 @@ TAGS = {
     'icon_url_status': '',
 }
 
-HTML = {
+CARD_HTML = {
     'Shot':  u'''
 <table border="0">
   <tr>
@@ -117,8 +122,6 @@ HTML = {
 	              <strong>{c}Project:{/c}</strong> {projectname}<br />
 	              <strong>{c}Status:{/c}</strong> {status}<br />
 	              <strong>{c}Assigned to:{/c}</strong> {usernames}<br />
-	              <strong>{c}Start Date:{/c}</strong> {start_date}<br />
-	              <strong>{c}Due Date:{/c}</strong> {due_date}<br />
 	              </table>
 	          </p></td>
 	        </tr>
@@ -127,6 +130,8 @@ HTML = {
 </table>
 ''',
 
+## <strong>{c}Start Date:{/c}</strong> {start_date}<br />
+## <strong>{c}Due Date:{/c}</strong> {due_date}<br />
 
     'User':  u'''
 <table border="0">
@@ -244,10 +249,6 @@ HTML = {
 </table>
 ''',
 }
-
-import qshot.icons2 as qicons
-import qshot.config_tasks as config_tasks
-from qshot.qt import QtGui
 
 
 """
@@ -558,16 +559,23 @@ class StatusBarInfo(object):
 			return '%i sec' % seconds
 
 	def selectedTaskInfo(self):
+		if self.selected:
+			# Only show info for selected entities
+			entities = self.selected
+		else:
+			# Nothing selected - show in for all that are loaded in grid
+			entities = self.entities
+
+		steps = config_tasks.get_steps3(entities[0]['entity_type'],
+		                                entities[0]['projectname'])
 		tasks = {}
-		e = self.entities[0]
-		steps = config_tasks.get_steps3(e['entity_type'], e['projectname'])
 		for step in steps:
 			tasks[step.code] = {'bid_days': 0, 'worked': 0, 'remaining': 0}
 
-		for s in self.selected:
-			if s.get('tasks') in (None, 'deferred_load'):
+		for e in entities:
+			if e.get(qshot._RELX+'tasks') in (None, 'deferred_load'):
 				continue
-			for t in s['tasks']:
+			for t in e[qshot._RELX+'tasks']:
 				step = t['step']
 				if step in tasks:
 					tasks[step]['bid_days']  += t['bid_days'] or 0

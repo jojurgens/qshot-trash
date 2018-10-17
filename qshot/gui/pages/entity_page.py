@@ -119,6 +119,9 @@ class LoadManager(object):
 		if not rows:
 			self._loadlog.debug('call clear on subtabs')
 			self.page.sub_tabs.clearTabs()
+
+			if self.page.rightPane:
+				self.page.rightPane.clearTabs()
 			return
 
 ##		if 'sourcedata' in rows[0]:

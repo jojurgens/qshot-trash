@@ -96,7 +96,9 @@ class MoviePanel(QtGui.QWidget):
 	def clear(self):
 		if self.vlcWidget:
 			self.vlcWidget.openFile('')
-		self.noteApp18.clear_context(refresh_gui=False)
+		if hasattr(self, 'noteApp18'):
+			self.noteApp18.clear_context(refresh_gui=False)
+		self.webView.webView.loadInfoPanel(None)
 
 	def getMovie(self, entity):
 		if entity['entity_type']=='Movie':
@@ -193,7 +195,12 @@ class MovieView(webview):
 		page = app.page() # fuckit 2.7.2
 		entities = page.selectedEntities()
 		if not entities or not entities[0]:
-			self.webView.setHtml('')
+			#self._setSelectionSummary(page)
+			html = [('<body style="color:rgb(230,230,230);'
+			         'font-family:arial; font-size:12px">')]
+			html.extend(
+				self.getSelectionSummary(page))
+			self.webView.setHtml('\n'.join(html))
 			return
 
 		entity = entities[0]
@@ -242,16 +249,8 @@ class MovieView(webview):
 				activity_html = ''
 
 			html = ['<body style="color:rgb(230,230,230); font-family:arial; font-size:12px">']
-			import qshot.gui.info as info
-			hack = info.StatusBarInfo(page.page_type, page.ENTITY_LIST2,
-			                          page.selectedEntities())
-			text = hack.selectionInfoText(detailed=True)
-			html.append('<b>' + text[0] + '</font></b>')
-
-			if len(text)==2:
-				html.append('<br>%s<br><br>' % text[1])
-
-			html.extend(hack.selectedTaskInfo())
+			html.extend(
+			    self.getSelectionSummary(page))
 
 			html.append(('<hr style="border-color: rgb(55,55,55);'
 			             'border-top: 1px dashed #8c8b8b; margin-top:5px; margin-bottom:15px">'))
@@ -270,6 +269,26 @@ class MovieView(webview):
 
 			self.webView.setHtml('\n'.join(html))
 
+	def getSelectionSummary(self, page):
+		import qshot.gui.info as info
+		html = []
+		hack = info.StatusBarInfo(page.page_type, page.ENTITY_LIST2,
+	                              page.selectedEntities())
+		text = hack.selectionInfoText(detailed=True)
+		html.append('<b>' + text[0] + '</font></b>')
+
+		if len(text)==2:
+			html.append('<br>%s<br><br>' % text[1])
+
+		html.extend(hack.selectedTaskInfo())
+		return html
+
+##	def _setSelectionSummary(self, page):
+##		"""Show *only* selection/tasks summary, not Activity"""
+##		html = ['<body style="color:rgb(230,230,230); font-family:arial; font-size:12px">']
+##		html.extend(
+##		    self.getSelectionSummary(page))
+##		self.webView.setHtml('\n'.join(html))
 
 	def loadMovieInfo(self):
 		if not entity \
