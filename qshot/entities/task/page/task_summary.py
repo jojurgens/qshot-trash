@@ -349,6 +349,47 @@ import qshot.reader2 as read
 import qshot.entities.task.page.ui.task_summary_html as crap
 
 class TaskHtmlTooltip(object):
+	#SUMMARY_HTML = {
+	_htmlBasic = u'''
+	    `table border="0"^
+	    `tr^{tdr}{f}Artist: {/f}`/td^`td^ {usernames}`/td^`/tr^
+	    `tr^{tdr}{f}Status: {/f}`/td^`td^ {status_icon} {status_name} `/td^`/tr^
+	    `tr^{tdr}{f}Status Changed: {/f}`/td^`td^{status_changed_str} `/td^`/tr^
+	    `/table^'''
+
+	_htmlSummary = u'''
+	    `table border="0"^
+	    `tr^{tdr}{f}Artist: {/f}`/td^`td^ {usernames}`/td^`/tr^
+	    `tr^{tdr}{f}Status: {/f}`/td^`td^ {status_icon} {status_name} `/td^`/tr^
+	    `tr^{tdr}{f}Status Changed: {/f}`/td^`td^{status_changed_str} `/td^`/tr^
+	    `!-- xxx --^
+
+	    `tr^{tdr}{f}Bid: {/f}`/td^`td^ {bid_days} days`/td^`/tr^
+	    `tr^{tdr}{f}Adjust: {/f}`/td^`td^ {days_adjust} days`/td^`/tr^
+	    `tr^{tdr}{f}Worked: {/f}`/td^`td^ {worked} days`/td^`/tr^
+	    `tr^{tdr}{f}Remaining: {/f}`/td^`td^ {remaining} days`/td^`/tr^
+	    `/table^'''
+	## `tr^{tdr}{f}Start Date: {/f}`/td^`td^ {start_date_pretty}`/td^`/tr^
+	## `tr^{tdr}{f}Due Date: {/f}`/td^`td^ {due_date_pretty}`/td^`/tr^
+
+	_htmlStatusRow = """
+	    `tr^ `!-- 939fje --^
+	        `td align=right^
+	            `b^{status_name}`/b^ {status_icon}
+	        `/td^
+	        `td^
+	            - {percent}% ({shot_count} {shotsss})
+	        `/td^
+	    `/tr^"""
+
+	_htmlSomething = """
+	    `tr^{tdr}{f}Status Changed: {/f}`/td^`td^{status_changed_str} `/td^`/tr^
+	    `tr^{tdr}{f}Days:        {/f}`/td^`td^ {worked}      `/td^`/tr^
+	    `tr^{tdr}{f}Actual Days: {/f}`/td^`td^ {actual_days} {/td}`/tr^
+	    `tr^{tdr}{f}From:        {/f}`/td^`td^ {start}       `/td^`/tr^
+	    `tr^{tdr}{f}To:          {/f}`/td^`td^ {end}         `/td^`/tr^
+	    """
+
 	def task_summary(self, task, webpage=False):
 		if not task:
 			return ''
@@ -407,13 +448,13 @@ class TaskHtmlTooltip(object):
 		else:
 			# standard tooltip
 			# 48471 deprecate Task.duration/duration_str
-			if not any([data[x] for x in ('_metadata', 'bid_days', 'start_date', 'due_date')]):
-				html = crap.TASK_SUMMARY_BASIC
-				if 'qshot-dev' in __file__:
+			if not any([data[x] for x in ('_metadata', 'bid_days')]): # , 'start_date', 'due_date'
+				html = self._htmlBasic
+				if qshot.DEV:
 					html += '`font color=grey^#agg66`/font^'
 			else:
-				html = crap.TASK_SUMMARY
-				if 'qshot-dev' in __file__:
+				html = self._htmlSummary
+				if qshot.DEV:
 					html += '`font color=grey^#agg41`/font^'
 
 	##	<tr>{tdr}{f}Last Update: {/f}</td><td> {updated_by_str} / {updated_at}</td></tr>
@@ -497,7 +538,7 @@ class TaskHtmlTooltip(object):
 					entry['actual_days'] = entry['start'] = entry['end'] = ''
 				entry.update(qshot.gui.info.TAGS)
 
-				html += crap.TASK_OINKA_BOINKA.format(**entry)
+				html += self._htmlSomething.format(**entry)
 
 				if len(entry['summary'])>1:
 					html += '`tr^{tdr}{f}All Artists:{/f}`/td^`td^'
