@@ -313,6 +313,13 @@ class TaskHtmlTooltip(object):
 		# I *think* this gives us rows per status of finished shots and percentage - believe this is only for sequence page
 		if isinstance(data['_metadata'], list):
 			0
+	def _create_entry(self, task, data, webpage=False):
+		if 'days' in entry: # maybe not on assets?
+			entry['actual_days'] = len(entry['days'])
+			entry['start']       = self.prettydate(entry['days'][0]['date'])
+			entry['end']         = self.prettydate(entry['days'][-1]['date'])
+		else:
+			entry['actual_days'] = entry['start'] = entry['end'] = ''
 
 
 class TaskHtmlTooltip_to_webpage(TaskHtmlTooltip):

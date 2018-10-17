@@ -169,19 +169,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			if _TIMING:
 				_TIMING['paint-7'] += time.time()-tm1
 
-		# draw the date
-		##if (PAINT_DATES or entity_type=='Asset')\
-		##   and task.get('step') == 'block' \
-		##   and task['projectname']=='knutsen'\
-		##   and status not in ('wtg','omt','fin',''):
-		##	if r.width() > 30 and show_time_range or not TASK_DISPLAY['show_time_range']:
-		##		self._paintDates(painter, option, index, r,
-		##						  task.get('step'), status, due, cell)
-		##elif PAINT_DAYS_REMAINING\
-		if (status not in ('wtg','omt','',None) \
-		    or task['projectname']=='olsenbanden_2016'):
-			# DRAW DAYS REMAINING
-		# Pain bud, adjust etc
+		# PAINT DAYS (bid, adjust, etc)
 		if (TASK_DISPLAY['always_show_days']
 		    or status not in ('wtg', 'omt', '', None)):
 			self._paintDays(painter, option, task, r, TEXTCOLORS)
@@ -518,32 +506,4 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			STEPCOLOR = scheme[colConfigX.step]
 		else:
 			STEPCOLOR = scheme['default']
-"""
-Always show task dates (hege request)
-def _showDates(status, start_date, due_date):
-	'''Returns True task is in progress OR given start and/or due dates are
-	no later than the week after the current one.'''
-	if status in ('ip','rev','apr'):
-		return True
-	elif status=='fin':
-		return False
-	else:
-		if (start_date, due_date) == (None, None):
-			return False
-		elif start_date is None:
-			return due_date <= NEXT_WEEK[1]
-		elif due_date is None:
-			start_date <= NEXT_WEEK[1]
-		else:
-			return start_date <= NEXT_WEEK[1] or due_date <= NEXT_WEEK[1]
-"""
-# hege says ALWAYS SHOW
-def _showDates(status, start_date, due_date):
-	if status in (None, '', 'ip','rev','apr'):
-		return 1
-	elif status in 'fin':
-		return 0
-	else:
-		if (start_date, due_date) == (None, None):
-			return 0
-		return 1		return STEPCOLOR
+		return STEPCOLOR

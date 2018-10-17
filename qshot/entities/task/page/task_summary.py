@@ -66,25 +66,6 @@ TASK_DISPLAY = {
 
 import qshot.configg.gui
 colorConfig = qshot.configg.gui.look['colors']['taskSummary']['gridBackground']
-##def set_date(self):
-##	reloax(timedate)
-##	data = self._rowSourceData.get(self._columnConfig.code)
-##	self.cockValue = data and data or ''
-##	self.value_sort = self.cockValue
-##	if self.cockValue:
-##		self.cockValue_display = '%s\n%s' %\
-##		    (self.cockValue.strftime('%B %d'), timedate.pretty_day(self.cockValue))
-##		if self.cockValue == dt.date.today():
-##			self.pixmap = qicons.icons.calendar12.getQPixmap()
-##		elif self.cockValue < dt.date.today():
-##			self.pixmap = qicons.arrow.thin_left_8.getQPixmap()
-##		else:
-##			self.pixmap = qicons.arrow.thin_right_8.getQPixmap()
-##
-##	else:
-##		self.cockValue_display = ''
-
-
 
 def is_this_week(date):
 	if not date:
@@ -95,35 +76,6 @@ def is_this_week(date):
 		# TASK DATETIME SCHEMA
 		return (date >= dt.datetime.combine(THIS_WEEK[0], dt.datetime.min.time())\
 				and date <= dt.datetime.combine(THIS_WEEK[1], dt.datetime.min.time()))
-"""
-Always show task dates (hege request)
-def show_dates(status, start_date, due_date):
-	'''Returns True task is in progress OR given start and/or due dates are
-	no later than the week after the current one.'''
-	if status in ('ip','rev','apr'):
-		return True
-	elif status=='fin':
-		return False
-	else:
-		if (start_date, due_date) == (None, None):
-			return False
-		elif start_date is None:
-			return due_date <= NEXT_WEEK[1]
-		elif due_date is None:
-			start_date <= NEXT_WEEK[1]
-		else:
-			return start_date <= NEXT_WEEK[1] or due_date <= NEXT_WEEK[1]
-"""
-# hege says ALWAYS SHOW
-def show_dates(status, start_date, due_date):
-	if status in (None, '', 'ip','rev','apr'):
-		return 1
-	elif status in 'fin':
-		return 0
-	else:
-		if (start_date, due_date) == (None, None):
-			return 0
-		return 1
 
 if 1:
 
@@ -297,21 +249,6 @@ class TaskHtmlTooltip(object):
 				task['metadata'] = None
 
 		data = task.copy()
-
-# task_summary_pretty_date is deprecated, but we don't use dates on tasks anyway
-##		if data['start_date']:
-##			datestr, icon = prdate.task_summary_pretty_date(data['start_date'], '%b %d')
-##			datestr = datestr.replace('\n', '`br^')
-##			data['start_date_pretty'] = datestr
-##		else:
-##			data['start_date_pretty'] = ''
-##
-##		if data['due_date']:
-##			datestr, icon = prdate.task_summary_pretty_date(data['due_date'], '%b %d')
-##			datestr = datestr.replace('\n', '`br^')
-##			data['due_date_pretty'] = datestr
-##		else:
-##			data['due_date_pretty'] = ''
 		data.update(qshot.gui.info.TAGS)
 
 		if data['status_changed']:
@@ -398,16 +335,9 @@ class TaskHtmlTooltip(object):
 				entry = entry.copy()
 
 				entry['worked']         = task['worked']
-				entry['status_changed_str'] = self.prettydate(task['status_changed'])
+				entry['status_changed_str'] = self._prettydate(task['status_changed'])
 				if task['status_changed_by']:
 					entry['status_changed_str'] += '<br>by %s' % task['status_changed_by']
-
-				if 'days' in entry: # maybe not on assets?
-					entry['actual_days'] = len(entry['days'])
-					entry['start']       = self.prettydate(entry['days'][0]['date'])
-					entry['end']         = self.prettydate(entry['days'][-1]['date'])
-				else:
-					entry['actual_days'] = entry['start'] = entry['end'] = ''
 				entry.update(qshot.gui.info.TAGS)
 
 				html += self._htmlSomething.format(**entry)
@@ -421,7 +351,7 @@ class TaskHtmlTooltip(object):
 		html += '`/table^'
 		return html
 
-	def prettydate(self, text):
+	def _prettydate(self, text):
 		if isinstance(text, dt.date):
 			# Python is stupid: date has no `to datetime` method
 			text = dt.datetime.combine(text, dt.datetime.min.time())
