@@ -1,32 +1,15 @@
-import datetime
 import datetime as dt
-import os, time
-from random import randint
+import time
 import qshot
 import pprint
-from qshot.qt import QtGui, Qt, QtCore
 import qshot.icons2 as qicons
-import qshot.config as CONFIG
-import qshot.configg.gui as CONFIG2
-from qshot.qt.color import Color2
-import qshot.config2.color as colorconf
-
-import qshot.ui.icons.qrc
 import qshot.gui.info
 import qshot.configg.step_status_config as stepstatconf
 import qshot.reader2 as read
-import qshot.entities.task.page.ui.task_summary_html as summary_html
-
 import qshot.config_tasks as config_tasks
 import qshot.lib.timedate as timedate
-import qshot.qgrid2 as qgrid
-import qshot.qgrid2.config as QGRID_CONFIG2
 import qshot.qgrid2.columns as qgrid_columns
-import qshot.qgrid2.delegates as qgrid_delegates
-import qshot.qgrid2.data as qgrid_data
-from qshot.qgrid2.delegates.delegates_base import TIMING
-
-from qshot.entities.task.page.task_summary_delegate import TaskSummaryDelegate
+from task_summary_delegate import TaskSummaryDelegate
 
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
@@ -38,9 +21,8 @@ if qshot._timing.OPTIONS['tx-task_summary']:
 else:
 	_TIMING = False
 
-THIS_WEEK = timedate.get_days_in_week()
-NEXT_WEEK = timedate.get_days_in_week(offset=1)
-DONT_CREATE_IF_NO_TASK = False
+_THIS_WEEK = timedate.get_days_in_week()
+_NEXT_WEEK = timedate.get_days_in_week(offset=1)
 
 TASK_DISPLAY = {
     'show_all_tasks': False,
@@ -54,18 +36,15 @@ TASK_DISPLAY = {
     'ALWAYS_SHOW_WTG': True
 }
 
-import qshot.configg.gui
-colorConfig = qshot.configg.gui.look['colors']['taskSummary']['gridBackground']
-
 def is_this_week(date):
 	if not date:
 		return False
 	try:
-		return date >= THIS_WEEK[0] and date <= THIS_WEEK[1]
+		return date >= _THIS_WEEK[0] and date <= _THIS_WEEK[1]
 	except:
 		# TASK DATETIME SCHEMA
-		return (date >= dt.datetime.combine(THIS_WEEK[0], dt.datetime.min.time())\
-				and date <= dt.datetime.combine(THIS_WEEK[1], dt.datetime.min.time()))
+		return (date >= dt.datetime.combine(_THIS_WEEK[0], dt.datetime.min.time())\
+				and date <= dt.datetime.combine(_THIS_WEEK[1], dt.datetime.min.time()))
 
 if 1:
 

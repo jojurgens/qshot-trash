@@ -385,7 +385,7 @@ def set_column_value(entity_type, ids, column, value, return_type='dict'):
 ##				fetch_custom_columns(entitylist)
 		result = [r['record'].extract() for r in result[c.CHANGED2]]
 
-		if entity_type in m._HAS_CUSTOM_COLUMNS:
+		if result and entity_type in m._HAS_CUSTOM_COLUMNS:
 			# Lots of opportunities for optimization here, like only fetching
 			# custcols for entities that have actually changed, and reusing
 			# previously fetched cols for the remaining

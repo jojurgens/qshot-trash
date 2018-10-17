@@ -362,7 +362,7 @@ def is_next_week(day, today=None):
 
 
 if __name__=='__main__':
-	# BAH! This shit doesnt work in January!
+##	# BAH! This shit doesnt work in January!
 	if dt.date.today().month==1:
 		print 'BAH! This shit doesnt work in January!'
 	else:
@@ -370,10 +370,10 @@ if __name__=='__main__':
 	print ' 0', get_days_in_month()
 	print ' 1', get_days_in_month(offset=1)
 	print ' 1', get_days_in_month(offset=2)
-	#prinxt ' 1', get_days_in_month(offset=3)
-	#prinxt ' 1', get_days_in_month(offset=4)
-
-
+##	#prinxt ' 1', get_days_in_month(offset=3)
+##	#prinxt ' 1', get_days_in_month(offset=4)
+##
+##
 	day = dt.date(2013, 10, 7)
 
 def pretty_day(day, h=False, **kwargs):

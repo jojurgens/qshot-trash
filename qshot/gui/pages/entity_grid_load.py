@@ -318,7 +318,7 @@ class GridLoader(object):
 
 			# inject tasks
 			self.daddyGrid.gridUpdater.injectColumn2017('tasks', tasks['tasks_by_entity'],
-			                                         caller = 'GridLoader._loadTasks')
+			                                            caller = 'GridLoader._loadTasks')
 			self.DADDY.guiGrid.refreshGrouping()
 			self.repaint()
 

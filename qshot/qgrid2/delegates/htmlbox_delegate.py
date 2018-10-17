@@ -68,7 +68,6 @@ class HtmlBoxDelegate(delegates_filmstrip_load.ThumbnailBaseClass):
 					return self.thumbnailSizes[i][0]
 		return self.thumbnailSizes[-1][0]
 
-
 	_TIMING = {
 	    'calls': 0,
 	    'total': 0,
@@ -90,7 +89,7 @@ class HtmlBoxDelegate(delegates_filmstrip_load.ThumbnailBaseClass):
 		self._TIMING['total'] += ttime()-tm_total
 		tm_paint = ttime()
 
-		# do paint
+		# Do paint
 		if not thumbnail:
 			thumbnail = self._transparentThumbnail
 		delegates_filmstrip._paintFilmStrip(self, painter, option, index,
@@ -105,7 +104,6 @@ class HtmlBoxDelegate(delegates_filmstrip_load.ThumbnailBaseClass):
 			print '        total', round(self._TIMING['total'], 3)
 			print '        paint', round(self._TIMING['paint'], 3)
 			print '  total+paint', round(self._TIMING['total+paint'], 3)
-
 
 	def cachedHtmlColors(self, color=''):
 		QColor, QBrush = QtGui.QColor, QtGui.QBrush
@@ -124,7 +122,6 @@ class HtmlBoxDelegate(delegates_filmstrip_load.ThumbnailBaseClass):
 		          }
 		self._cachedColorsHtmlBox = colors
 		return colors
-
 
 	def paintBackground(self, painter, option, index, colConfig,
 	                    drawTopGridLine=False, drawBottomLine=False,
@@ -169,7 +166,6 @@ class HtmlBoxDelegate(delegates_filmstrip_load.ThumbnailBaseClass):
 		doc.setTextWidth(textWidth)
 		return doc, html
 
-
 	def _get_html__thumbBox_empty(self, item, doc):
 		img = r"S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/gui/transparent.png"
 		if img not in self.pixmaps:
@@ -190,7 +186,6 @@ class HtmlBoxDelegate(delegates_filmstrip_load.ThumbnailBaseClass):
 	        </table>''' % {'url': url,
 		                   'text': self.getText(item, doc)}
 		return html
-
 
 	def getText(self, item, doc):
 		rowdata = item.sourceData()
@@ -227,13 +222,11 @@ class HtmlBoxDelegate(delegates_filmstrip_load.ThumbnailBaseClass):
 			        or item.getDisplayValue('code', '83ji2'))
 		return text
 
-
 	def _get_html__infoBox(self, img, item, doc):
 		import delegates_scratch as scratch
 		if QCONFIG.debug['reload_paint_thumbnail']:
 			reload(scratch) # ok
 		return scratch.paint_info_fucker(self, img, item, doc)
-
 
 	def _paintGroupRow(self, option, painter):
 		doc = QtGui.QTextDocument(self)
@@ -248,8 +241,7 @@ class HtmlBoxDelegate(delegates_filmstrip_load.ThumbnailBaseClass):
 		dl.draw(painter, ctx)
 		painter.restore()
 
-
-	ADD_WIDTH_FUCKER = 0
+	_addWidth = 0
 	def sizeHint(self, option, index):
 		if not index.isValid():
 			# New bug - seen this happening with the hacky first column while grouping
@@ -272,10 +264,10 @@ class HtmlBoxDelegate(delegates_filmstrip_load.ThumbnailBaseClass):
 
 		elif (entity_type==qshot.constants.GALLERY \
 		      and self.parent().CONTROLLER.viewManager.currentViewType=='cardView'):
-			addWidth = self.ADD_WIDTH_FUCKER
+			addWidth = self._addWidth
 
 		if self.FISKEFEST:
-			width = self.totalWidth + self.delegateConfig['cardWidth'] + self.ADD_WIDTH_FUCKER
+			width = self.totalWidth + self.delegateConfig['cardWidth'] + self._addWidth
 			height = self.totalHeight + addHeight
 			return QtCore.QSize(width, height)
 

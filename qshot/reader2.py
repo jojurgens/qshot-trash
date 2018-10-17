@@ -105,8 +105,7 @@ if 1:
 
 		# TAKE
 		elif entity_type=='Assetfile':
-			if isinstance(filters, dict):
-				filters.pop('show_latest_version', '') # deprecated Elias hack
+			filters.pop('show_latest_version', '') # deprecated Elias hack
 			import qshot.reader4 as read4 # FUCK! Gotta lazy import this cause it sets qshot._QGRID_ENTITY to False
 			result = read4.find_gallery(project = projectname,
 			                            caller = caller,

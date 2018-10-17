@@ -58,7 +58,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                                                         'multiEdit': True,
 		                                                         'columnGroup': 'Main'}),
 
-		    #qshot.gui.columns.status.StatusColumn(gridConfig = gridConfig, hidden=True),
+		    qshot.gui.columns.status.StatusColumn(gridConfig=gridConfig, hidden=True),
 		    tagEditor.TagColumn(),
 		    tagEditor.TagColumn('vfx_tags', nicename='Vfx Tags',
 		                        hidden=True, private=not SM,
@@ -265,7 +265,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		}
 		return settings
 	"""
-	
+
 
 		self.addContextMenus()
 

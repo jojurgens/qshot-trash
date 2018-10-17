@@ -19,7 +19,7 @@ THUMBNAIL_CONFIG = {
 
 USE_QIMAGE = True
 QT_IMAGE_CLASS = QtGui.QImage if USE_QIMAGE else QtGui.QPixmap
-FAST_AND_BUGGY = False
+FAST_AND_BUGGY = True
 
 delegate_defaults = {'alternatingRowColors': True,
                      'highlightSelectedRow': True,

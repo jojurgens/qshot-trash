@@ -1063,11 +1063,9 @@ class Gui(object):
 		return self._vlc_widget
 
 	def data_changed(self, **args):
-		# Some Qshot specific hacking here. We gonna fix this soonishly
 		# Do stuff after Api.set_column_value etc has been called.
-		#Not sure how to implement this yet.
-		if hasattr(self.window, 'data_changed'):
-			self.window.data_changed(args)
+		# Not sure what to do with this yet.
+		pass
 
 Application._gui_class = Gui
 

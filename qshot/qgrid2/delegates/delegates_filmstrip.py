@@ -70,6 +70,8 @@ class FilmStripDelegate(ThumbnailBaseClass):
 		pass
 
 if 1:
+	# The remaining are NOT methods on the class yet. Long Story!
+
 	def _getPixmap(self, index, path_template, thumbOrigWidth):
 		if _SHOW_TESTIMAGE:
 			return  QtGui.QImage(THUMBNAIL_CONFIG['testImagePath']) # haaa haaa haaa - see above
@@ -105,16 +107,18 @@ if 1:
 						##TNEW['] = time.time()
 						img = QtGui.QPixmap(self._loadedPixmaps[key])
 				else:
-					self._pixmapThread.PENDING.insert(0, [path_template, thumbOrigWidth,
-					                                      index.row(), index.column()])
+					# Insert the thumbnail path into load queue
+					entry = [path_template, thumbOrigWidth, index.row(), index.column()]
+					##if entry in self._pixmapThread.PENDING:
+					##else:
+					self._pixmapThread.PENDING.insert(0, entry)
 					# Show a 64 pixel proxy while loading the one we actually want.
 					# Doubtful that this helps much, since filesystem
 					# access is the bottleneck
 					##if path_template and QCONFIG.THUMBNAIL_PROXY:
 					##	if '%' in path_template:
 					##		img = QT_IMAGE_CLASS(path_template % 64)
-					##	else:
-					##		img = QT_IMAGE_CLASS(path_template)
+					##	else:img = QT_IMAGE_CLASS(path_template)
 					##else:
 					# Show a transparent image until the real one is ready
 					img = self._placeholderImage
@@ -139,7 +143,6 @@ if 1:
 
 	def __PAINT(): pass
 
-if 1:
 	def _paintFilmStrip(self, painter, option, index,
 	                    itemX, colConfigX, rowDataX, cellDataX, filmstrip, thumbnail,
 	                    parentIsWidget=False,
@@ -161,8 +164,11 @@ if 1:
 
 		RECT = option.rect
 		if is_filmstrip:
+			"""
+			Figure out scale and offset amount of filmstrip in order to show the
+			correct frame, then return that frame as a QImage/QPixMap."""
 			pixmap, scaleFactor, thumbOrigHeight, thumbOrigWidth, filmstripDebug = \
-			    _get_filmstrip_ShizeSHIT(self, RECT, filmstrip)
+			    _getFilmStripFrame(self, RECT, filmstrip)
 
 			if (pixmap, scaleFactor, thumbOrigHeight, thumbOrigWidth) == (None,None,None,None):
 				is_filmstrip = False
@@ -423,16 +429,20 @@ if 1:
 		return pixmap
 
 
-	def _get_filmstrip_ShizeSHIT(self, RECT, filmstrip):
+	def _getFilmStripFrame(self, RECT, filmstrip):
+		"""
+		Figure out scale and offset amount of filmstrip (using _getFilmstripCropScale),
+		in order to show the correct frame, then return that frame as a QImage/QPixMap.
+		Note that we *first* crop the image, *then* scale it.
+		"""
 		frameWidth = 320
 		filmstrip_path = filmstrip['path']
 		filmstrip_path = (filmstrip_path % frameWidth).replace('//','/')
 		pixmap = QtGui.QImage(filmstrip_path)
 
-		'''Figure out scale and offset amount in order to show the correct
-		filmstrip frame. Note that we *first* crop the image, *then* scale it'''
+
 		# TODO 2014-10-20: HANDLE MISSING IMGS HERE - SCALEFACTOR IS NONE
-		# fixme 2018-01-07: Combine _get_filmstrip_ShizeSHIT/_getFilmstripCropScale?
+		# fixme 2018-01-07: Combine _getFilmStripFrame/_getFilmstripCropScale?
 		crop, scaleFactor, filmstripDebug =\
 		    _getFilmstripCropScale(self, RECT, filmstrip, pixmap)
 

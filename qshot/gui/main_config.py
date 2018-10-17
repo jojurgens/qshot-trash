@@ -186,8 +186,8 @@ class GuiConfig(object):
 		if not DRAGDROP_HACK_USJA_BUSJA:
 			DRAGDROP_HACK_USJA_BUSJA.update(settings['dragDrop'])
 
-		prj  = settings.get('initial_project', 'hakkebakke') # stupid backwards compatibility fix
-		prj = prj or 'hakkebakke'
+		prj  = settings.get('initial_project',
+		                    qshot.config.default_projects['default']['code'])
 
 		if isinstance(prj, dict):
 			prj = prj['code']

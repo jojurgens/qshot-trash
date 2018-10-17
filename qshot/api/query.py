@@ -32,6 +32,15 @@ log = loggers.getLogger(loggers.getLogName(__file__))
 # putting a simple filter before the condition.
 # See render page getFilters()
 
+# TODO: Stupid conditions dict formatting
+##	conditions = {
+##        'conditions': {
+##            'conditions': {
+##                'conditions': [['project_id', 'is', self.pageConfig.project['id']]],
+##                'operator': 'all'},
+##            'operator': 'all'},
+##        'operator': 'all'}
+
 class QuerySet(object):
 	def __init__(self,
 	             entity_type = '',

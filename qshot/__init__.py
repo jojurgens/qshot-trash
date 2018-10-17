@@ -537,12 +537,16 @@ def _entity_hash(entities, update_entity=True):
 			else:
 				etype = entity[C.ENTITY_TYPE]
 				#name = entity.get('name')
+
+			ent_id = entity['id']
 			hush = {
 			    C.HASH_TYPE: etype,
 			    'code': entity['code'],
-			    'id': int(entity['id'])}
+			    'id': None if ent_id is None else int(ent_id)
+			}
 			if 'name' in data:
 				hush['name'] = data['name']
+
 			if update_entity and '_HASH' not in data:
 				entity['_HASH'] = hush
 			hashes.append(hush)

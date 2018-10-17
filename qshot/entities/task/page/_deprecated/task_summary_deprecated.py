@@ -55,6 +55,12 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		##		             Qt.AlignLeft | Qt.AlignTop, data.cockValue['_metadata'])
 
 
+
+	if qshot._timing.OPTIONS['tx_delegates-getColor']:
+		TIMING_COLOR = qshot._timing.MAIN_TIMING['tx-tasksummary-getColor']
+	else:
+		TIMING_COLOR = False
+
 	def getColors2019_FUCK_NO(self, painter, option, index, columnConfig,
 	                          itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
 		if TIMING_COLOR:
