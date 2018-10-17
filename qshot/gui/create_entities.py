@@ -355,15 +355,18 @@ class CreateColumnSchema(CreateEntity):
 		if not self.gui.f_code.EDITED:
 			self.gui.f_code.setText(code)
 
-	def save(self, project, code, name, datatype, link_type, **kwargs):
+	def save(self):#, project, code, name, datatype, link_type, **kwargs):
 		import qshot.api.properties as custcol
-		project = api.resolve_one('Project', project)
-		code = custcol.get_column_name(link_type, project, code)
 
-		kwargs.update(locals().copy())
-		del kwargs['self'], kwargs['custcol'], kwargs['kwargs']
+		values = self.get_values()
+		project = api.resolve_one('Project', values['project'])
+		code = custcol.get_column_name(values['link_type'], project, values['code'])
+		datatype = ('assetlist' if values['datatype']=='Asset List'
+		            else values['datatype'].split('(')[-1].split(')')[0])
+		#kwargs.update(locals().copy())
+		#del kwargs['self'], kwargs['custcol'], kwargs['kwargs']
 
-		column = custcol.ColumnSchemaCache.get(link_type, project,
+		column = custcol.ColumnSchemaCache.get(values['link_type'], project,
 		                                       column_name=code,
 		                                       refresh=True)
 		if column:
@@ -372,8 +375,19 @@ class CreateColumnSchema(CreateEntity):
 			                          QtGui.QMessageBox.Ok)
 			return
 
+		args = {
+		    'code': code,
+		    'project': project,
+		    'name': values['name'],
+		    'category': values['category'],
+		    'datatype': datatype,
+		    'default_visible': values['default_visible'] and not values['gui_hidden'],
+		    'description': values['description'],
+		    'gui_visible': not values.pop('gui_hidden'),
+		    'link_type': values['link_type']
+		}
 		column = custcol.get_custom_column_schema(create_missing=True,
-		                                          commit=True, **kwargs)
+		                                          commit=True, **args)
 		if self._showRestartMessage:
 			QtGui.QMessageBox.information(self, 'Created Column',
 		                              ("Created %s\n\nPlease restart Qshot, then go to the\n"

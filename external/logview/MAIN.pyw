@@ -58,10 +58,10 @@ if __name__=='__main__':
 	window = MainWindow()
 	window.resize(900, 600)
 	if QtGui.DARKSCHEME:
-		if 1:#SHOTGUN_STYLE:
-			from qshot import Path
-			toolkit_std_dark = Path(r'C:\Games\core\avalon\style\style.qss').read()
-			qapp.setStyleSheet(toolkit_std_dark)
+		##if SHOTGUN_STYLE:
+		##	from qshot import Path
+		##	toolkit_std_dark = Path(qshot.ROOT+r"\qt\tank\toolkit_std_dark.css").read()
+		##	qapp.setStyleSheet(toolkit_std_dark)
 		import qshot.qt.style as style
 		extraStyle = """
 	        QWidget{

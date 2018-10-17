@@ -124,7 +124,9 @@ def getQubeFilters(project_id, values):
 
 	if statuses and values['enable_date_search']:
 		date = values['date']
-		operator = {'Before': '<', 'On': 'is', 'Since':'>='}[values['date_when']]
+		operator = {'Before': 'smaller',
+		            'On': 'is',
+		            'Since':'larger_or_equal'}[values['date_when']]
 		if values['date_action']=='All':
 			filters.append({OP: 'any',
 			                COND:[['timesubmit',   operator, date],

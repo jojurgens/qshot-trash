@@ -206,7 +206,7 @@ class StepCombo(_QtGui.QComboBox): # used in 2.6
 		self.steps = steps
 
 		if len(steps)>1:
-			self.addItem(_qicons2._qshot.sg_task.getQIcon(), 'Date')
+			self.addItem(_qicons2.qshot.sg_task.getQIcon(), 'Date')
 			self.addItem(_qicons2.shotgun.Task.getQIcon(), 'Step')
 			self.addItem('')
 

@@ -109,59 +109,6 @@ class Ui_MainWindow(object):
 		self.formLayout.setWidget(0, QtGui.QFormLayout.FieldRole, self.f_project)
 		self.verticalLayout_2.addLayout(self.formLayout)
 
-		self.horizontalLayout_2 = QtGui.QHBoxLayout()
-		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
-
-		self.verticalLayout_4 = QtGui.QVBoxLayout()
-		self.verticalLayout_4.setObjectName(_fromUtf8("verticalLayout_4"))
-
-		self.l_description_2 = QtGui.QLabel(self.widget)
-		self.l_description_2.setEnabled(False)
-		self.l_description_2.setObjectName(_fromUtf8("l_description_2"))
-		self.verticalLayout_4.addWidget(self.l_description_2)
-
-		spacerItem = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout_4.addItem(spacerItem)
-		self.horizontalLayout_2.addLayout(self.verticalLayout_4)
-
-		self.verticalLayout_5 = QtGui.QVBoxLayout()
-		self.verticalLayout_5.setObjectName(_fromUtf8("verticalLayout_5"))
-
-		self.default_str = QtGui.QLineEdit(self.widget)
-		self.default_str.setEnabled(False)
-		self.default_str.setObjectName(_fromUtf8("default_str"))
-		self.verticalLayout_5.addWidget(self.default_str)
-
-		self.default_int = QtGui.QSpinBox(self.widget)
-		self.default_int.setEnabled(False)
-		self.default_int.setObjectName(_fromUtf8("default_int"))
-		self.verticalLayout_5.addWidget(self.default_int)
-
-		self.default_float = QtGui.QDoubleSpinBox(self.widget)
-		self.default_float.setEnabled(False)
-		self.default_float.setObjectName(_fromUtf8("default_float"))
-		self.verticalLayout_5.addWidget(self.default_float)
-
-		self.horizontalLayout_3 = QtGui.QHBoxLayout()
-		self.horizontalLayout_3.setObjectName(_fromUtf8("horizontalLayout_3"))
-
-		self.default_bool_true = QtGui.QRadioButton(self.widget)
-		self.default_bool_true.setEnabled(False)
-		self.default_bool_true.setObjectName(_fromUtf8("default_bool_true"))
-		self.horizontalLayout_3.addWidget(self.default_bool_true)
-
-		self.default_bool_false = QtGui.QRadioButton(self.widget)
-		self.default_bool_false.setEnabled(False)
-		self.default_bool_false.setChecked(True)
-		self.default_bool_false.setObjectName(_fromUtf8("default_bool_false"))
-		self.horizontalLayout_3.addWidget(self.default_bool_false)
-
-		spacerItem1 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_3.addItem(spacerItem1)
-		self.verticalLayout_5.addLayout(self.horizontalLayout_3)
-		self.horizontalLayout_2.addLayout(self.verticalLayout_5)
-		self.verticalLayout_2.addLayout(self.horizontalLayout_2)
-
 		self.horizontalLayout = QtGui.QHBoxLayout()
 		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
 
@@ -172,8 +119,8 @@ class Ui_MainWindow(object):
 		self.l_description.setObjectName(_fromUtf8("l_description"))
 		self.verticalLayout_3.addWidget(self.l_description)
 
-		spacerItem2 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout_3.addItem(spacerItem2)
+		spacerItem = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_3.addItem(spacerItem)
 		self.horizontalLayout.addLayout(self.verticalLayout_3)
 
 		self.f_description = AutoSizeTextEdit(self.widget)
@@ -205,10 +152,10 @@ class Ui_MainWindow(object):
 		self.f_default_visible.setObjectName(_fromUtf8("f_default_visible"))
 		self.verticalLayout_2.addWidget(self.f_default_visible)
 
-		self.f_gui_visible = QtGui.QCheckBox(self.widget)
-		self.f_gui_visible.setEnabled(True)
-		self.f_gui_visible.setObjectName(_fromUtf8("f_gui_visible"))
-		self.verticalLayout_2.addWidget(self.f_gui_visible)
+		self.f_gui_hidden = QtGui.QCheckBox(self.widget)
+		self.f_gui_hidden.setEnabled(True)
+		self.f_gui_hidden.setObjectName(_fromUtf8("f_gui_hidden"))
+		self.verticalLayout_2.addWidget(self.f_gui_hidden)
 
 		self.line = QtGui.QFrame(self.widget)
 		self.line.setFrameShape(QtGui.QFrame.HLine)
@@ -216,8 +163,8 @@ class Ui_MainWindow(object):
 		self.line.setObjectName(_fromUtf8("line"))
 		self.verticalLayout_2.addWidget(self.line)
 
-		spacerItem3 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout_2.addItem(spacerItem3)
+		spacerItem1 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_2.addItem(spacerItem1)
 
 		self.horizontalLayout_5 = QtGui.QHBoxLayout()
 		self.horizontalLayout_5.setObjectName(_fromUtf8("horizontalLayout_5"))
@@ -272,6 +219,7 @@ class Ui_MainWindow(object):
 		MainWindow.setCentralWidget(self.centralwidget)
 
 		self.retranslateUi(MainWindow)
+		QtCore.QObject.connect(self.f_gui_hidden, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.f_default_visible.setDisabled)
 		QtCore.QMetaObject.connectSlotsByName(MainWindow)
 		MainWindow.setTabOrder(self.f_name, self.f_code)
 		MainWindow.setTabOrder(self.f_code, self.f_link_type)
@@ -287,20 +235,17 @@ class Ui_MainWindow(object):
 		self.l_link_type.setText(_translate("MainWindow", "Link Type", None))
 		self.f_link_type.setItemText(0, _translate("MainWindow", "Shot", None))
 		self.typeLabel.setText(_translate("MainWindow", "Data Type", None))
-		self.f_datatype.setItemText(0, _translate("MainWindow", "str", None))
-		self.f_datatype.setItemText(1, _translate("MainWindow", "bool", None))
-		self.f_datatype.setItemText(2, _translate("MainWindow", "int", None))
-		self.f_datatype.setItemText(3, _translate("MainWindow", "float", None))
-		self.f_datatype.setItemText(4, _translate("MainWindow", "assetlist", None))
+		self.f_datatype.setItemText(0, _translate("MainWindow", "Text (str)", None))
+		self.f_datatype.setItemText(1, _translate("MainWindow", "Checkbox (bool)", None))
+		self.f_datatype.setItemText(2, _translate("MainWindow", "Number (int)", None))
+		self.f_datatype.setItemText(3, _translate("MainWindow", "Decimal Number (float)", None))
+		self.f_datatype.setItemText(4, _translate("MainWindow", "Asset List", None))
 		self.categoryLabel.setText(_translate("MainWindow", "Category", None))
 		self.l_project.setText(_translate("MainWindow", "Project", None))
 		self.f_project.setText(_translate("MainWindow", "PushButton", None))
-		self.l_description_2.setText(_translate("MainWindow", "Default Value", None))
-		self.default_bool_true.setText(_translate("MainWindow", "True", None))
-		self.default_bool_false.setText(_translate("MainWindow", "False", None))
 		self.l_description.setText(_translate("MainWindow", "Description", None))
 		self.f_default_visible.setText(_translate("MainWindow", "Make column visible by default", None))
-		self.f_gui_visible.setText(_translate("MainWindow", "Hide column in gui", None))
+		self.f_gui_hidden.setText(_translate("MainWindow", "Hide column in gui", None))
 		self.clearButton.setText(_translate("MainWindow", "Clear", None))
 		self.saveButton.setText(_translate("MainWindow", "Save", None))
 

@@ -11,6 +11,7 @@ del(imp, startup)
 import qshot
 from qshot.qt import QtCore, Qt, QtGui
 import qshot.qt.qthelpers as qth
+import qshot.qt.qtwidgets2 as qtw
 import qshot.icons2 as qicons
 import qshot.config_tasks as config_tasks
 import qshot.qt.process_dialog as process_dialog
@@ -47,6 +48,8 @@ class Window(QtGui.QDialog):
 		else:
 			self._windowTitle = 'VersionScanner'
 			self._label = 'Search for Versions in %i Shots'
+		if qshot.DEV:
+			self._windowTitle = __file__
 
 		self.seqs = seqs
 		self.shots = shots
@@ -127,44 +130,42 @@ class Window(QtGui.QDialog):
 		qth.addObjectNames(self)
 
 	def _buildControlPanel(self):
-		self.controlPanel = QtGui.QWidget()
-		if self.controlPanel:
-			self.controlPanel.setFixedWidth(145)
-			self.horLayout.addWidget(self.controlPanel)
-			lay2 = QtGui.QVBoxLayout()
-			self.controlPanel.setLayout(lay2)
+		with qtw.Widget(parent=self,
+		                fixedWidth = 145,
+		                parentLayout = self.horLayout,
+		                objectName='controlPanelWidget') as self.controlPanel:
 
-			x = QtGui.QLabel('')
-			if x:
-				x.setStyleSheet('font-size:12px;font-weight:bold')
-				lay2.addWidget(x)
+			with qtw.VBoxLayout(parentLayout=self.controlPanel) as lay2:
+				qtw.Label(self.controlPanel, 'Export Options:',
+				          styleSheet = 'font-size:12px;font-weight:bold')
 
-				if lay2:
-					self._addControlPanelBoxes(lay2)
+				self._addControlPanelBoxes(lay2)
 
-					lay2.addItem(QtGui.QSpacerItem(1, 20, QtGui.QSizePolicy.Fixed,
-				                                   QtGui.QSizePolicy.Fixed))
-					lay2.addWidget(self.buttonBox)
-					lay2.addItem(QtGui.QSpacerItem(1, 1,
-				                                QtGui.QSizePolicy.Fixed,
-				                                QtGui.QSizePolicy.Expanding))
+				lay2.addItem(QtGui.QSpacerItem(1, 20, QtGui.QSizePolicy.Fixed,
+			                                   QtGui.QSizePolicy.Fixed))
+				lay2.addWidget(self.buttonBox)
+				lay2.addItem(QtGui.QSpacerItem(1, 1,
+			                                QtGui.QSizePolicy.Fixed,
+			                                QtGui.QSizePolicy.Expanding))
 
 	def _addControlPanelBoxes(self, lay2):
 		self._addStepCheckBoxes(lay2)
 		lay2.addWidget(Separator(self))
 		if self.WHAT=='export_movie_dialog':
 			self._addExportWhatCheckBoxes(lay2)
+			lay2.addWidget(Separator(self))
+			self.w_submitQube = QtGui.QRadioButton('Export to Qube')
+			self.w_submitQube.setChecked(True)
+			self.w_runLocal = QtGui.QRadioButton('Run Locally')
+			lay2.addWidget(self.w_submitQube)
+			lay2.addWidget(self.w_runLocal)
 
 	def _addExportWhatCheckBoxes(self, layout):
 		for code, label, default in [('create', 'Create missing', True),
 	                                 ('update', 'Update outdated', True),
 	                                 ('overwrite', 'Overwrite unchanged', False)]:
-##			                             ('latest', 'Latest Version Only', True)]:
 			cb = QtGui.QCheckBox(label)
 			cb.setChecked(default)
-##				if code=='latest': # bah
-##					cb.setDisabled(True)
-##					lay2.addWidget(Separator(self))
 			layout.addWidget(cb)
 			self.checkBoxes[code] = cb
 			cb.clicked.connect(self.valueChanged)
@@ -173,7 +174,7 @@ class Window(QtGui.QDialog):
 		for step in self.steps:
 			step = step['code']
 			cb = QtGui.QCheckBox(step.capitalize())
-			if self.project['code'] in ('solan2','hakkebakke')\
+			if self.project['code'] in ('solan2', 'hakkebakke')\
 			   and step in ('animatic','shoot','vfx'):
 				cb.setDisabled(True)
 			elif self.project['code'] == 'solan3'\
@@ -194,8 +195,6 @@ class Window(QtGui.QDialog):
 					steps.append(step)
 
 		if self.WHAT=='export_movie_dialog':
-			pyscript = r'C:\qvisten_pipeline\qshot_beta\qshot\apps\export_shots_to_mov\export_shots_to_mov2.py'
-
 			seqs  = map(str, [x['code'] for x in self.seqs] )  if self.seqs  else None
 			shots = map(str, [x['code'] for x in self.shots])  if self.shots else None
 
@@ -207,7 +206,9 @@ class Window(QtGui.QDialog):
 				'output_dir':  self.outputSettings.path(),
 				'create_new':  self.checkBoxes['create'].isChecked(),
 				'update_changed': self.checkBoxes['update'].isChecked(),
-				'overwrite_unchanged': self.checkBoxes['overwrite'].isChecked()}
+				'overwrite_unchanged': self.checkBoxes['overwrite'].isChecked(),
+			    'execute_local': self.w_runLocal.isChecked()
+			}
 			result = args
 		else:
 			result = {'steps':steps}
@@ -269,6 +270,9 @@ class _OutputSettingsWidget(QtGui.QGroupBox):
 		LOG.debug('')
 		super(_OutputSettingsWidget, self).__init__(parent)
 		LOG.debug('')
+
+		if qshot.DEV:
+			self.setStyleSheet('border:1px solid brown')
 		self.project = project
 		vbox = QtGui.QVBoxLayout()
 		self.setLayout(vbox)
@@ -377,7 +381,7 @@ def scan_versions_command(entities, steps=None, projectname=''):
             'shotnames': ','.join([e['code'] for e in entities])}
 
 	commands = []
-	if projectname  in ('solan2','solan3','hakkebakke'):
+	if projectname  in ('solan2', 'solan3', 'hakkebakke'):
 		# Use different scripts when scanning stop motion footage
 		if 'denoise' in steps:
 			commands.append([qshot.ROOT+'/sm/footage/scan_plate_footage.py',
@@ -471,5 +475,3 @@ if __name__ == "__main__":
 	applyStyle(appx.window)
 	appx.window.show()
 	qapp.exec_()
-# C:\qvisten_pipeline\qshot_beta\qshot\apps\export_shots_to_mov\export_shots_to_mov2.py
-#  {'project': u'solan3', 'overwrite_unchanged': False, 'steps': ['animatic'], 'output_dir': '', 'shots': [u'q001.0_s006.0'], 'seqs': None, 'update_changed': True, 'create_new': True}

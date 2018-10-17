@@ -124,7 +124,7 @@ def get_gallery_conditions(step, currentEntities, filters, project_id, show_late
 				conditions.append(['type', 'is', filters['type']])
 
 		if filters.get('date_added'):
-			conditions.append(['created_at', '>=', filters['date_added']])
+			conditions.append(['created_at', 'larger_or_equal', filters['date_added']])
 
 		if filters.get('shot_id') and filters['link_type']=='Shot':
 			conditions.append(['shot_id', 'is', filters['shot_id']])
