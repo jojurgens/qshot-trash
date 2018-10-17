@@ -1538,13 +1538,6 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 
 	def __select(): pass
 
-	def clearSelection(self, blockSignals=False):
-		"""http://doc.qt.io/qt-4.8/qabstractitemview.html#clearSelection"""
-		# this must be set on both classes. Putting it on _ViewBase didnt work. Investigate.
-		super(TreeView, self).clearSelection()
-		if not blockSignals:
-			self._emitSelectionChange('afterSelectionChanged', caller='View.clearSelection')
-
 	def setDelegateHover(self, onOff):
 		if not DELEGATES:
 			return
@@ -1977,11 +1970,6 @@ class ListView(QtGui.QListView, _ViewBase):
 	def columns(self):
 		return self.CONTROLLER.COLUMNS
 
-	def clearSelection(self, blockSignals=False):
-		super(ListView, self).clearSelection()
-		if not blockSignals:
-			self._emitSelectionChange('afterSelectionChanged', caller='ListView.clearSelection')
-
 	# --------------------------------------------------------------------------
 	def __super(): pass
 	# Various slots that exist on both views. Most of these are implemented on
@@ -2014,3 +2002,21 @@ ListView.dragMoveEvent = TreeView._dragAcceptable
 ListView.dropEvent = TreeView._dropEvent
 ListView.focusInEvent = TreeView._focusInEvent
 ListView.focusOutEvent = TreeView._focusOutEvent
+
+
+
+# Same as above, but better way of doing it
+def _selectAll(self, class_):
+	super(class_, self).selectAll()
+	self._emitSelectionChange('emitSelectionChanged', 'selectAll')
+	self._emitSelectionChange('afterSelectionChanged', 'selectAll')
+TreeView.selectAll = lambda slf: _selectAll(slf, TreeView)
+ListView.selectAll = lambda slf: _selectAll(slf, ListView)
+
+def _clearSelection(self, class_): #, blockSignals=False
+	"""http://doc.qt.io/qt-4.8/qabstractitemview.html#clearSelection"""
+	super(class_, self).clearSelection()
+	self._emitSelectionChange('emitSelectionChanged', caller='View.clearSelection')
+	self._emitSelectionChange('afterSelectionChanged', 'selectAll')
+TreeView.clearSelection = lambda slf: _clearSelection(slf, TreeView)
+ListView.clearSelection = lambda slf: _clearSelection(slf, ListView)
