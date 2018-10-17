@@ -1,34 +1,3 @@
-# Pretty decent refactor:
-
-"""
-+-------------------------+--------+-------+-----+
-|                     col |   time | calls | avg |
-+-------------------------+--------+-------+-----+
-|             paint_total | 12.515 |       |     |
-|                 paint-5 |  5.061 |       |     |
-|                 paint-4 |  3.802 |       |     |
-|    paint_days_remaining |  1.772 |       |     |
-|                 paint-7 |  0.925 |       |     |
-|                paint-1a |    0.5 |       |     |
-|                 paint-6 |  0.181 |       |     |
-| paint-2 paintBackground |  0.115 |       |     |
-+-------------------------+--------+-------+-----+
-
-+-------------------------+-------+-------+-----+
-|                     col |  time | calls | avg |
-+-------------------------+-------+-------+-----+
-|             paint_total | 1.516 |       |     |
-|                paint-1a | 0.525 |       |     |
-|                 paint-6 | 0.294 |       |     |
-|    paint_days_remaining | 0.215 |       |     |
-| paint-2 paintBackground | 0.192 |       |     |
-|                 paint-5 | 0.033 |       |     |
-|                 paint-7 | 0.018 |       |     |
-|                 paint-4 | 0.017 |       |     |
-+-------------------------+-------+-------+-----+
-"""
-
-
 import datetime
 import datetime as dt
 import os, time
@@ -67,11 +36,6 @@ if qshot._timing.OPTIONS['tx_delegates-getColor']:
 else:
 	TIMING_COLOR = False
 
-##if qshot._timing.OPTIONS['tx_delegates']:
-##	TIMING_DELEGATES = qshot._timing.MAIN_TIMING['tx_delegates']
-##else:
-##	TIMING_DELEGATES = False
-
 THIS_WEEK = timedate.get_days_in_week()
 NEXT_WEEK = timedate.get_days_in_week(offset=1)
 DONT_CREATE_IF_NO_TASK = False
@@ -84,12 +48,13 @@ TASK_DISPLAY = {
     'show_assigned_omit': False,
     'show_unassigned_omit': False,
     'show_all_on_final': False, # not used
-    'show_time_range': True}
-
+    'show_time_range': True,
+    'always_show_days': True
+}
 
 import qshot.configg.gui
 colorConfig = qshot.configg.gui.look['colors']['taskSummary']['gridBackground']
-PAINT_DATES = True
+PAINT_DATES = False
 PAINT_DAYS_REMAINING = True
 PAINT_EMPTY = False
 
@@ -176,19 +141,6 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		if self._paint_id_on_empty_tasks(task, painter, r, TEXTCOLORS):
 			return
 
-		due = task.get('due_date')
-		status = task.get('status')
-
-		if PAINT_DATES or entity_type=='Asset':
-			if not TASK_DISPLAY['show_time_range']:
-				show_time_range = True
-			else:
-				show_time_range = _showDates(status, task.get('start_date'), due)
-
-		if _TIMING:
-			_TIMING['paint-3 dates'] += time.time()-tm1
-			tm1 = time.time()
-
 		self._paintStatusIcon(cellDataX['pixmap'], r, option, painter)
 
 		if _TIMING:
@@ -209,7 +161,8 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		# PAINT USERNAME
 		if r.width() > 30:
 			# Only paint icon - not name - in very narrow columns (less than 30 pixels)
-			bold = self._paintUserName(status, TEXTCOLORS, painter, due, task, r, name_offset, notes_new_line)
+			bold = self._paintUserName(task.get('status'), TEXTCOLORS, painter,
+			                           None, task, r, name_offset, notes_new_line)
 			if bold: # restore none-bold font
 				font = QtGui.QFont()
 				painter.setFont(font)
@@ -228,6 +181,9 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		if (status not in ('wtg','omt','',None) \
 		    or task['projectname']=='olsenbanden_2016'):
 			# DRAW DAYS REMAINING
+		# Pain bud, adjust etc
+		if (TASK_DISPLAY['always_show_days']
+		    or status not in ('wtg', 'omt', '', None)):
 			self._paintDays(painter, option, task, r, TEXTCOLORS)
 
 		if _TIMING:
@@ -238,7 +194,6 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		if _TIMING:
 			_TIMING['paint-8 grid'] += time.time()-tm1
 			tm1 = time.time()
-		#return True
 
 		if task['note_count']:
 			self._paint_notes_icon(task, r, notes_new_line, option, painter)
@@ -276,9 +231,6 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 								   option.rect.y()+2, pixmap)
 
 	def _paint_notes_icon(self, task, r, notes_new_line, option, painter):
-		#count = randint(1,10)
-		#fontColor = QtGui.QColor('grey')
-		#painter.setPen(fontColor.toRgb())
 		if task['note_count']['open']:
 			if task['note_count']['open_todo']:
 				note_icon = qicons.qshot.note_yellow_10.getQPixmap()
@@ -410,8 +362,6 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		#if BID + ADJUST != REMAIN:
 		#	print task['code'], 'remain', REMAIN, BID + ADJUST
 
-		#NEW_TASK_STYLE = qshot.USERNAME in ('arnfinn','jonas.ny','jo','joju')\
-		#    or qshot.HOSTNAME in ('stasjon68','qbrick')
 		NEW_TASK_STYLE = True
 		more_text = ''
 		text2 = ''
@@ -533,12 +483,6 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			else:
 				fontColor = self._grey160
 
-
-		##if due < dt.date.today()\
-		##   and data.cockValue['status'] not in ('',None,'omt','fin','cmpt','wtg'):
-		##	fontColor = QtGui.QColor(255,76,76)
-		##	painter.setPen(fontColor.toRgb())
-		##else:
 		fontColor = QtGui.QColor(*date_color)
 		painter.setPen(fontColor.toRgb())
 
@@ -550,10 +494,6 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 
 		if _TIMING:
 			_TIMING['paint_dates'] += time.time()-tm
-
-		##if data.cockValue['link_type'] == 'Sequence':
-		##	painter.drawText(r.x()+40, r.y() + line_height, r.width() - 1, r.height() - 2,
-		##		             Qt.AlignLeft | Qt.AlignTop, data.cockValue['_metadata'])
 
 
 
@@ -578,89 +518,6 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			STEPCOLOR = scheme[colConfigX.step]
 		else:
 			STEPCOLOR = scheme['default']
-		return STEPCOLOR
-##		except Exception as err:
-##			self._log.exception(err)
-
-	def getColors2019_FUCK_NO(self, painter, option, index, columnConfig,
-	                          itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
-		if TIMING_COLOR:
-			tm_total = time.time()
-
-##		#if self.gridColors2016['colors_updated_by_gui']:
-##		#	self.cachedColors()
-##		if not self._cachedColors:
-##			# the contents of this is lost when running qshot.lib.refresh
-##			self.cachedColors()
-
-
-		HOVER = self.delegateConfig['hoverRows']\
-	        and (option.state & QtGui.QStyle.State_MouseOver)
-		SELECTED = option.state & QtGui.QStyle.State_Selected
-		if TIMING_COLOR:
-			TIMING_COLOR['option.state'][1] += time.time()-tm_total
-			TIMING_COLOR['option.state'][0] += 1
-			tm1 = time.time()
-
-		STEPCOLOR = self.colorConfig(columnConfig)
-
-		if SELECTED:
-			if index.row() % 2==0:
-				backgroundColor = STEPCOLOR['qbrushSelectedDark']
-				if HOVER:
-					backgroundColor = STEPCOLOR['qbrushSelectedHoverDark']
-			else:
-				backgroundColor = STEPCOLOR['qbrushSelected']
-				if HOVER:
-					backgroundColor = STEPCOLOR['qbrushSelectedHover']
-
-			self.__colorWhere = 2
-			if TIMING_COLOR:
-				TIMING_COLOR['highlightSelectedRow'][0] += 1
-				TIMING_COLOR['highlightSelectedRow'][1] += time.time()-tm1
-
-		elif HOVER:
-			#if index.row() % 2==0:
-			backgroundColor = STEPCOLOR['qbrushHover']
-			#else:
-			#	backgroundColor = STEPCOLOR['qbrushHoverDark']
-			self.__colorWhere = 8
-			if TIMING_COLOR:
-				TIMING_COLOR['hover'][1] += time.time()-tm1
-				TIMING_COLOR['hover'][0] += 1
-		else:
-			# default colors
-			if self.delegateConfig['alternatingRowColors']\
-		       and self.__class__.__name__ != 'HtmlBoxDelegate':
-				# alternating light/self.dark rows
-				if index.row()%2==0:
-					# dark/light are wrong!
-					backgroundColor = STEPCOLOR['qbrushDarker']
-					self.__colorWhere = 9
-				else:
-					# no alternating colors in boxView
-					backgroundColor = STEPCOLOR['qbrush']
-					self.__colorWhere = 10
-				if TIMING_COLOR:
-					TIMING_COLOR['default backgroundColor'][1] += time.time()-tm1
-					TIMING_COLOR['default backgroundColor'][0] += 1
-			else:
-				backgroundColor = STEPCOLOR['qbrush']
-				self.__colorWhere = 11
-
-# Do all TaskSummary timing separate from the rest of delegate timing,
-# since Im not certain all values are tracked the same way as in BaseDelegate.getColors2019()
-##		if TIMING_DELEGATES:
-##			TIMING_DELEGATES['BaseDelegate.getColors'][0] += 1
-##			TIMING_DELEGATES['BaseDelegate.getColors'][1] += time.time()-tm1
-##			TIMING_DELEGATES['BaseDelegate.getColors-total'][1] += time.time()-tm_total
-##			TIMING_DELEGATES['BaseDelegate.getColors-total'][0] += 1
-
-		return STEPCOLOR['textColor'], backgroundColor
-
-
-
-
 """
 Always show task dates (hege request)
 def _showDates(status, start_date, due_date):
@@ -689,4 +546,4 @@ def _showDates(status, start_date, due_date):
 	else:
 		if (start_date, due_date) == (None, None):
 			return 0
-		return 1
+		return 1		return STEPCOLOR
