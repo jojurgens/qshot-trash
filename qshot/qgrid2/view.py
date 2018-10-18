@@ -10,7 +10,6 @@ import cPickle
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.QtGui import QTreeView
-import qshot.qt.delayedSignalProxy
 from qshot import Path
 
 import qshot.config as qshotConfig
@@ -841,12 +840,6 @@ class _ViewBase(_DragDropMixin):
 			    'indexAt': None,
 			    'isDragging': False
 			}
-		if _EMIT_DELAYED_SIGNAL:
-			from qshot.qt.delayedSignalProxy import SignalProxy
-			callback = lambda: self._emitSelectionChange('delayedSignal', 'SignalProxy')
-			self._delayedSignalProxy = SignalProxy(self, self._delayedSignalReceiver,
-			                                       0.2, callback)
-
 		self.setContextMenuPolicy(Qt.CustomContextMenu)
 		self.customContextMenuRequested.connect(self.contextMenu)
 
@@ -1033,11 +1026,6 @@ class _ViewBase(_DragDropMixin):
 		This can also be called manually in order to force updating guis that
 		rely on the grid selection.
 		"""
-		#Disabled:
-		## Additionally, a ``signal_afterSelectionChanged_delayed`` signal is emitted.
-		## This collects rapid-fire signals and condenses them into a single signal
-		## that is emitted after after input signals have stopped for a certain period of time.
-
 		# Todo: I don't think signal_afterGridSelectionChanged is emitted after CLEARING
 		# selection, whereas signal_gridSelectionChanged is
 		selected = self.getSelected()
@@ -1056,7 +1044,7 @@ class _ViewBase(_DragDropMixin):
 			# selection, but not with afterSelectionChanged. So just call that from here.
 			if not len(rowdata):
 				self._emitSelectionChange('afterSelectionChanged', '_emitSelectionChange')
-		elif what in ('afterSelectionChanged', 'delayedSignal'):
+		elif what=='afterSelectionChanged':
 			self._log.info('emit After selectionChange (%i rows selected - %s)' % (len(rowdata), self.objectName()))
 			self.signal_afterGridSelectionChanged.emit(args)
 
@@ -1369,8 +1357,6 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 	signal_gridSelectionChanged = QtCore.Signal(dict)
 	signal_afterGridSelectionChanged = QtCore.Signal(dict)
 	signal_mouseReleased = QtCore.Signal(object, list)
-	if _EMIT_DELAYED_SIGNAL:
-		_delayedSignalReceiver = QtCore.pyqtSignal(str)
 
 	signal_command_view = QtCore.pyqtSignal(str, dict)
 	signal_setGrouping = QtCore.pyqtSignal(str)
@@ -1689,9 +1675,6 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 				self.selectAll()
 			elif event.key() == Qt.Key_Escape and self.hasFocus():
 				self.clearSelection()
-			elif _EMIT_DELAYED_SIGNAL and event.key() in (Qt.Key_Up, Qt.Key_Down, Qt.Key_PageUp,
-			                                  Qt.Key_PageDown, Qt.Key_Home, Qt.Key_End):
-				self._delayedSignalReceiver.emit('keyPress')
 			elif event.key() in (Qt.Key_F2, Qt.Key_Enter):
 				pos = self.mapFromGlobal(self.cursor().pos())
 				indexAt = self.indexAt(QtCore.QPoint(pos.x(),pos.y()-self.header().height()))
@@ -1935,8 +1918,6 @@ class ListView(QtGui.QListView, _ViewBase):
 	signal_gridSelectionChanged = QtCore.Signal(dict)
 	signal_afterGridSelectionChanged = QtCore.Signal(dict)
 	signal_mouseReleased = QtCore.Signal(object, list)
-	signal_afterSelectionChanged_delayed = QtCore.pyqtSignal(object, list)
-	_delayedSignalReceiver = QtCore.pyqtSignal(object)
 	signal_command_view = QtCore.pyqtSignal(str, dict)
 	showingContextMenu = QtCore.pyqtSignal(object)
 	receivedDropShit = QtCore.pyqtSignal(object, object, dict)
