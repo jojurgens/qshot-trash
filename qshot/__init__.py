@@ -336,13 +336,15 @@ STORAGE = 'S:/pipeline/qshot_storage2'
 
 def storage(what=''):
 	what = what or ''
-	if 'elias' in what or _LOCATION == 'animando':
+	if DEV and database_config.test_db:
+		storage = 'c:/qvisten_pipeline/qshot_storage'
+	elif 'elias' in what or _LOCATION == 'animando':
 		storage = STORAGE+'/animando'
 	else:
 		storage = STORAGE
 
 	if what in ('placeholders', 'project_banners', 'filetypes'):
-		return Path(storage + '/misc/' + what)
+		return Path(STORAGE + '/misc/' + what)
 	return Path(storage)
 
 
