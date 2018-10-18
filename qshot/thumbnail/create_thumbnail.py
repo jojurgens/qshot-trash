@@ -365,8 +365,9 @@ def convert_image(source, target, fit='16:9',
 			              flagstring = flagstring, overwrite = True, prnt=False)
 			return target
 
-		else: # NEVER CALLED? ************************************************#
-			qshot.RAISE_HELL('oh, so it IS getting called')                   #
+		else:
+			# NEVER CALLED?  OH YES IT IS! Create thumbnail on asset, at least
+			##qshot.RAISE_HELL('oh, so it IS getting called')
 			args = {}                                                         #
 			target = target.replace('.jpg','.png')                            #
                                                                               #
