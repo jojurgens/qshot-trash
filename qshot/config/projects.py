@@ -48,6 +48,7 @@ default_projects = {
         'id': -1,
         'technique': 'NO_PROJECT',
         'config': {},
+        'project_type': '3d',
         'hello238': 'qshot.config.default_projects'},
 
     'qshot_test_project': {

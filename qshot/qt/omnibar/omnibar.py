@@ -120,6 +120,14 @@ class OmniCompleter(QtGui.QCompleter):
 		self._proxyModel.setFilterFixedString(path)
 		return []
 
+##class CompleterView(QtGui.QListView):
+##	def showEvent(self, event):
+##		print 'Showing completer view'
+##		self.clearFocus()
+##		self.clearSelection()
+##		self.scrollToTop()
+##		super(CompleterView, self).showEvent(event)
+
 
 class ProxyModel(QtGui.QSortFilterProxyModel):
 	"""http://doc.qt.io/archives/qt-4.8/QSortFilterProxyModel.html"""

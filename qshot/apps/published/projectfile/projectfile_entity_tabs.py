@@ -123,5 +123,4 @@ class LogTab(tabs.PagePanel):
 
 
 	def load(self, data):
-		import qshot.qgrid2.scratch as scratch
-		scratch.injectRow(self.content.grid, data)
+		raise DeprecationWarning('injectRow')

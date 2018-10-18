@@ -10,7 +10,7 @@ DEV = 'qshot-dev' in __file__
 # Qshole bunch of gui beta functionality
 copy_paste = False
 copy_paste_hotkeys = False
-omnibar_shotsearch = False
+omnibar_shotsearch = DEV
 text_search_delay = None
 
 

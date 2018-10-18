@@ -388,13 +388,9 @@ def showMessageBox(widget, level, title='', message=''):
 	box = box(widget, title, message)
 
 def addWidgetToolTips(parentWidget):
-	"""Add a tooltip to all children of ``parentWidget``, showing the objectName and
+	"""
+	Add a tooltip to all children of ``parentWidget``, showing the objectName and
 	path to widget."""
-	try:
-		# one fo those silly hacks, you know
-		parentWidget.appx.gui.reload_stylesheet()
-	except:
-		pass
 	def widgetShortName(w):
 		return str(w)[1:].split(' ')[0]\
 	           .replace('PyQt4.QtGui.','')\

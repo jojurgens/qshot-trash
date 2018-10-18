@@ -22,7 +22,12 @@ def _getThumbnailPath(pathTemplate, thumbSize, globalGridOptions):
 		path = pathTemplate % thumbSize
 	else:
 		path = pathTemplate
+
+	#if 'sabeltann' in path:
+	#	path = path.replace('S:/pipeline/qshot_storage2',
+	#	                    'C:/qvisten_pipeline/qshot_storage')
 	return path
+
 ##	if (globalGridOptions['local_cache']
 ##	    and '/kutoppen/' in path
 ##	    and thumbSize!=720

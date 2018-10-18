@@ -31,14 +31,6 @@ _LOGNAME = loggers2.getLogName(__file__)
 from config import LOGLEVELS
 _LOGLEVEL = _qgrid_config.LOGLEVELS['view']
 
-_CRAZYPRINT = False
-_CHECKBOX_BETA = False
-_EMIT_DELAYED_SIGNAL = False
-
-def _DEBUG(text):
-	if _CRAZYPRINT:
-		tits(text)
-
 # ==============================================================================
 
 class _GroupingMixin(object):
@@ -1049,7 +1041,7 @@ class _ViewBase(_DragDropMixin):
 			self.signal_afterGridSelectionChanged.emit(args)
 
 	def __getRows(): pass
-	# Note: The getXXX method naming does not follow the Qt naming convetions.
+	# Note: The getXXX method naming does not follow the Qt naming conventions.
 	# We will be renaming these, so that methods will be named `indexes()`,
 	# not `getIndexes()`, etc
 
@@ -1064,7 +1056,6 @@ class _ViewBase(_DragDropMixin):
 		return _qgrid_methods.getViewIndexes(self)
 
 	def getItems(self):
-		#_DEBUG('getItems() > [r.internalPointer() for r in self.getIndexes()]')
 		return [r.internalPointer() for r in self.getIndexes()]
 
 	TIMER_GET_SELECTED_count = 0

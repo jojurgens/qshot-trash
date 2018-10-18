@@ -284,18 +284,29 @@ def plural(value, word, plural=None):
 #re.findall('[A-Z][^A-Z]*', typ)
 
 def str_plural(word):
+	"""
+	Very basic pluralization of words. Don't expect too much
+
+	  >>> str_plural('monkey')
+	  'monkeys'
+	  >>> str_plural('entity')
+	  'entities'
+	  >>> str_plural('launch')
+	  'launches'
+	  >>> str_plural('knife')
+	  'knifes' # told you not to expect too much!
+	"""
+	# https://web2.uvcs.uvic.ca/elc/studyzone/330/grammar/irrplu.htm
+	# https://www.clips.uantwerpen.be/pages/pattern-en#pluralization
 	_word = word.lower()
-	if _word.endswith('y') and word[-2].lower() in ('a','e','i','o','u','y'):
-		return '%ss' % word # days monkeys
+	if _word.endswith('y'):
+		if word[-2].lower() in ('a','e','i','o','u','y'):
+			return '%ss' % word
+		else:
+			return '%sies' % word[:-1]
 
-	#if _word.endswith('y'):
-	#	return '%ses' % word
-
-	if any([_word.endswith(x) for x in 'sxz']) or _word.endswith('ch'):
+	if any([_word.endswith(x) for x in ('s','x','z')]) or _word.endswith('ch'):
 		return '%ses' % word
-
-	if any([_word.endswith(x) for x in 'y']):
-		return '%sies' % word[:-1]
 
 	return '%ss' % word
 
