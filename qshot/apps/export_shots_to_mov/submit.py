@@ -129,7 +129,7 @@ def submit_batch_command(what='create', projectname='', qube=True, entries=None,
 		return batchfile, None
 
 if __name__=='__main__':
-	entries = [{'command': '"{RVIO}" S:\\pipeline\\qshot_storage2\\animando\\rv\\rv_jo\\2018-10-17\\00\\e07e0b1e-d191-11e8-991d-1860247dfd52.rv {CODEC} {OUTPARAMS} {OUTGAMMA} {QUALITY} {OUTFPS} -rthreads 6   -v  -o "\\\\qfile01\\pipeline\\pipeline\\test_projects\\qshot_test_project\\dailies\\2018-10-16\\q046.0_s001.0_render.mov"<<<COMMAND_END>>>',
+	entries = [{'command': '"{RVIO}" '+ qshot.STORAGE+'\\animando\\rv\\rv_jo\\2018-10-17\\00\\e07e0b1e-d191-11e8-991d-1860247dfd52.rv {CODEC} {OUTPARAMS} {OUTGAMMA} {QUALITY} {OUTFPS} -rthreads 6   -v  -o "\\\\qfile01\\pipeline\\pipeline\\test_projects\\qshot_test_project\\dailies\\2018-10-16\\q046.0_s001.0_render.mov"<<<COMMAND_END>>>',
 	            'delete_existing': False,
 	            'movie': 'S:/pipeline/test_projects/qshot_test_project/dailies/2018-10-16/q046.0_s001.0_render.mov',
 	            'movie_date': None,
@@ -137,7 +137,7 @@ if __name__=='__main__':
 	            'shot_id': 35663L,
 	            'version_code': u'q046.0_s001.0_render_main-v009',
 	            'version_id': 92467L},
-	           {'command': '"{RVIO}" S:\\pipeline\\qshot_storage2\\animando\\rv\\rv_jo\\2018-10-17\\00\\e07fdfe1-d191-11e8-84c0-1860247dfd52.rv {CODEC} {OUTPARAMS} {OUTGAMMA} {QUALITY} {OUTFPS} -rthreads 6   -v  -o "\\\\qfile01\\pipeline\\pipeline\\test_projects\\qshot_test_project\\dailies\\2018-10-16\\q046.0_s002.0_render.mov"<<<COMMAND_END>>>',
+	           {'command': '"{RVIO}" '+ qshot.STORAGE+'\\animando\\rv\\rv_jo\\2018-10-17\\00\\e07fdfe1-d191-11e8-84c0-1860247dfd52.rv {CODEC} {OUTPARAMS} {OUTGAMMA} {QUALITY} {OUTFPS} -rthreads 6   -v  -o "\\\\qfile01\\pipeline\\pipeline\\test_projects\\qshot_test_project\\dailies\\2018-10-16\\q046.0_s002.0_render.mov"<<<COMMAND_END>>>',
 	            'delete_existing': False,
 	            'movie': 'S:/pipeline/test_projects/qshot_test_project/dailies/2018-10-16/q046.0_s002.0_render.mov',
 	            'movie_date': None,

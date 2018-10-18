@@ -2,16 +2,16 @@
 import sys, os
 import _bootstrap
 #from qscripts_config import icondir
+
+import qshot
 from qshot.qt import QtCore, QtGui
 import qshot.icons2 as qicons
 from qshot.lib.qpath import Path
 from qshot.lib.dicts import sdict
 from qshot.qt.color import Color2
-
 from qshot.qgrid2.controller import Controller
 
 
-import qshot.core
 class QgridDemoApp(qshot.core.Application):
 	pass
 
@@ -178,7 +178,7 @@ for i,d in enumerate(DATA):
 	                       #'ext': u'png',
 	                       'filmstrip_frames': 16,
 	                       #'filmstrip_gapsize': 11L,
-	                       'filmstrip_path': u'S:/pipeline/qshot_storage2/thumbnails/big_buck_bunny/Version/67/08_a-team_001_filmstrip_%i.jpg',
+	                       'filmstrip_path': qshot.STORAGE + '/thumbnails/big_buck_bunny/Version/67/08_a-team_001_filmstrip_%i.jpg',
 	                       'filmstrip_sizes': '320',
 	                       #'moved': True,
 	                       #'shot_id': 1757L,
@@ -186,7 +186,7 @@ for i,d in enumerate(DATA):
 	                       #'source_in': 1L,
 	                       #'source_out': 175L,
 	                       #'step': 'comp',
-	                       'thumbnail_path': 'S:/pipeline/qshot_storage2/thumbnails/big_buck_bunny/Version/67/08_a-team_001_thumbnail_%i.jpg',
+	                       'thumbnail_path': qshot.STORAGE + '/thumbnails/big_buck_bunny/Version/67/08_a-team_001_thumbnail_%i.jpg',
 	                       'thumbnail_sizes': [64, 128, 240, 320, 512, 720],
 	                       #'thumbnail_sourceframe': 89,
 	                       #'time_convert': 7.335,

@@ -502,7 +502,7 @@ class _SnapShot_Register_base(Command):
 ##		if not MAYA:
 ##			self._do_it('', '')
 ##			# dev branch:
-##			#self._do_it('', 'S:/pipeline/qshot_storage2/animando/placeholders/maya_default_thumbnail_16.9')
+##			#self._do_it('', 'S:/pipeline/' + qshot.STORAGE + '/animando/placeholders/maya_default_thumbnail_16.9')
 
 		if 1:
 			REUSE_SCREENGRAB_DLG = False
@@ -550,7 +550,7 @@ class _SnapShot_Register_base(Command):
 					dlg._gui.commit_message.setFocus()
 
 			else:
-				pixmap = QtGui.QPixmap('S:/pipeline/qshot_storage2/animando/placeholders/maya_default_thumbnail_16.9')
+				pixmap = QtGui.QPixmap(qshot.STORAGE + '/animando/placeholders/maya_default_thumbnail_16.9')
 				dlg._gui.screenGrabButton.setImage(pixmap)
 				dlg.pixmap = ''
 				dlg.show()

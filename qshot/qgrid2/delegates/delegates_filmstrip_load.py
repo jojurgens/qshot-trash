@@ -1,6 +1,6 @@
 import time
 
-from qshot import loggers2 as loggers2, Path
+from qshot import loggers2 as loggers2, Path, STORAGE
 from qshot.qt import QtCore, QtGui, Qt
 from .. import config as qgridconfig
 from delegates_base import BaseDelegate
@@ -27,12 +27,12 @@ def _getThumbnailPath(pathTemplate, thumbSize, globalGridOptions):
 ##	    and '/kutoppen/' in path
 ##	    and thumbSize!=720
 ##	    and 'filmstrip' not in path):
-##		path = path.replace('S:/pipeline/qshot_storage2',
+##		path = path.replace(qshot.STORAGE,
 ##		                    'C:/qvisten_pipeline/qshot_storage')
 ####	print ('{thumbSize}; local_cache:{local_cache}, pixmap_thread:{pixmap_thread} - {path}'
 ####	       .format(thumbSize=thumbSize, path=path, **globalGridOptions))
 # total failure
-##	local = path.replace('S:/pipeline/qshot_storage2',
+##	local = path.replace(STORAGE,
 ##	                     'C:/qvisten_pipeline/qshot_storageFITTA')
 ##	if not Path(local).exists():
 ##		print 'copy', local

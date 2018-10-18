@@ -16,7 +16,7 @@ import imageviewer
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 ICONDIR = os.path.dirname(__file__) + '/icons/imageviewer/'
-PLACEHOLDER = "S:\pipeline\qshot_storage2\misc\placeholders\gallery_fileformat.jpg"
+PLACEHOLDER = qshot.STORAGE + '/misc/placeholders/gallery_fileformat.jpg'
 DESTROY_VLC_ON_HIDE = True
 
 _STACKLAYOUT = True

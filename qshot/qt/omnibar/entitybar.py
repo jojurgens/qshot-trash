@@ -1,5 +1,6 @@
 import os, sys, datetime, time
 from fnmatch import fnmatch
+import qshot
 from qshot import Path
 from qshot.core import extract_thumbnail
 from qshot.qt import QtGui, QtCore, Qt
@@ -86,7 +87,7 @@ class EntityDelegate(omnibar.OmnibarDelegate):
 			except:
 				data['thumbnail'] = ''
 		if not data['thumbnail']:
-			data['thumbnail'] = "S:/pipeline/qshot_storage2/misc/placeholders/square_163.png"
+			data['thumbnail'] = qshot.STORAGE + '/misc/placeholders/square_163.png'
 
 		url = data['url'] = 'file:///' + data['thumbnail']
 		if url not in self.pixmaps:
