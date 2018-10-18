@@ -21,7 +21,7 @@ from qshot.lib.error_reporting import catch_errors, ErrorLogger
 from qshot.apps.snapshot._debug import GlobalTimer
 #REPORTER = ErrorLogger(environment='qshot', suppress_reinit_warning=False)
 
-PLACEHOLDER_SCREENGRAB_IMAGE=r"S:\pipeline\qshot_storage2\placeholders\IndianHeadTestPattern16x9.png"
+PLACEHOLDER_SCREENGRAB_IMAGE = qshot.STORAGE + "/placeholders/IndianHeadTestPattern16x9.png"
 MAYA_SAVE_FILE = False
 SHOW_PROGRESS = not MAYA
 

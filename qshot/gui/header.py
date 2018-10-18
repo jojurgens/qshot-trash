@@ -537,7 +537,7 @@ QMenu::indicator {
 		LOG.nag(project['code'])
 		if project['code']=='qshot_test_project':
 			if not hasattr(self, 'movieLabel'):
-				self.movieLabel = QTextMovieLabel('', r'S:\pipeline\qshot_storage2\placeholders\jelly-cow.gif', 64, 64)
+				self.movieLabel = QTextMovieLabel('', qshot.STORAGE + '/placeholders/jelly-cow.gif', 64, 64)
 				self.verticalLayout_4.insertWidget(0, self.movieLabel)
 			self.movieLabel.show()
 			self.logoButton.hide()

@@ -1,4 +1,5 @@
 import os
+import qshot
 import qconfig.environment as _env
 
 PILLOW = False #os.getenv('USERNAME', 'jo')
@@ -10,20 +11,20 @@ IMAGEMAGICK_FILETYPES = ['dng','exr']
 PRINT = False
 
 FILEICONS_HACK = {'edl': {'thumbnail_sizes': [(256, 256)],
-                              'thumbnail_origin': "S:/pipeline/qshot_storage2/misc/filetypes/edl.png",
+                              'thumbnail_origin': qshot.STORAGE + "/misc/filetypes/edl.png",
                               'thumbnail_source_date': '2017-01-06 18:02:52',
-                              'thumbnail_source': "S:/pipeline/qshot_storage2/misc/filetypes/edl.png",
+                              'thumbnail_source': qshot.STORAGE + "/misc/filetypes/edl.png",
                               'thumbnail_source_filesize': 12.76,
                               'thumbnail_fit': None,
-                              'thumbnail_path': "S:/pipeline/qshot_storage2/misc/filetypes/edl.png",
+                              'thumbnail_path': qshot.STORAGE + "/misc/filetypes/edl.png",
                               'thumbnail_date': '2017-01-06 21:45:36',
                               'thumbnail_source_dimensions': (256, 256)},
                   'movie': {'thumbnail_date': '2017-01-06 18:05:16',
                             'thumbnail_fit': 'square',
-                            'thumbnail_origin': 'S:/pipeline/qshot_storage2/attachments/solan3/Assetfile/14148/movie.png',
-                            'thumbnail_path': 'S:/pipeline/qshot_storage2/attachments/solan3/Assetfile/14148/movie.png',
+                            'thumbnail_origin': qshot.STORAGE + '/attachments/solan3/Assetfile/14148/movie.png',
+                            'thumbnail_path': qshot.STORAGE + '/attachments/solan3/Assetfile/14148/movie.png',
                             'thumbnail_sizes': [(256, 256)],
-                            'thumbnail_source': 'S:/pipeline/qshot_storage2/attachments/solan3/Assetfile/14148/movie.png',
+                            'thumbnail_source': qshot.STORAGE + '/attachments/solan3/Assetfile/14148/movie.png',
                             'thumbnail_source_date': '2014-05-20 12:00:27',
                             'thumbnail_source_dimensions': (256, 256),
                             'thumbnail_source_filesize': 39.84}}
@@ -49,8 +50,8 @@ DEFAULT_THUMBNAILS = {
     'maya_file': {'filmstrip': {},
                   'thumbnail_date': '2016-04-26 17:12:24',
                   'thumbnail_fit': '16:9',
-                  'thumbnail_origin': 'S:/pipeline/qshot_storage2/animando/misc/placeholders/maya_default_thumbnail_16.9.jpg',
-                  'thumbnail_path': 'S:/pipeline/qshot_storage2/animando/misc/placeholders/maya_default_thumbnail_16.9.jpg',
+                  'thumbnail_origin': qshot.STORAGE + '/animando/misc/placeholders/maya_default_thumbnail_16.9.jpg',
+                  'thumbnail_path': qshot.STORAGE + '/animando/misc/placeholders/maya_default_thumbnail_16.9.jpg',
                   'thumbnail_sizes': [(320, 180)],
                   'thumbnail_source_date': '2016-04-26 17:12:19',
                   'thumbnail_source_dimensions': (1679, 944),
@@ -65,7 +66,7 @@ DEFAULT_THUMBNAIL_FILES = dict((os.path.basename(x['thumbnail_path']), x) for x 
 ##DEFAULT_THUMBNAIL_STRINGS = {
 ##    'maya': ("{'thumbnail_sizes': [(320, 180)], 'thumbnail_origin': 'bofaa_boffa.png',"
 ##             " 'thumbnail_source_date': '2016-04-26 17:12:19', 'default_thumbnail': True,"
-##             " 'thumbnail_source': 'S:/pipeline/qshot_storage2/animando/misc/placeholders/maya_default_thumbnail_1680.png',"
+##             " 'thumbnail_source': qshot.STORAGE + '/animando/misc/placeholders/maya_default_thumbnail_1680.png',"
 ##             " 'thumbnail_source_filesize': 126.8, 'thumbnail_fit': '16:9',"
-##             " 'thumbnail_path': 'S:/pipeline/qshot_storage2/animando/misc/placeholders/maya_default_thumbnail_16.9.jpg',"
+##             " 'thumbnail_path': qshot.STORAGE + '/animando/misc/placeholders/maya_default_thumbnail_16.9.jpg',"
 ##             " 'thumbnail_source_dimensions': (1679, 944), 'filmstrip': {}, 'thumbnail_date': '2016-04-26 17:12:24'}")

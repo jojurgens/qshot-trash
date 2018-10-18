@@ -1,5 +1,5 @@
 import qshot.sql.model as m
-from qshot import Path
+from qshot import Path, STORAGE
 import datetime
 import move_thumbnails as movthumb
 import qshot._shameful_hacks as shame
@@ -23,8 +23,8 @@ def move_assetfile_attachments(projectname=''):
 	count = 0
 	for i, rec in enumerate(records):
 		# look for old cache
-		old_dir = Path('S:/pipeline/qshot_storage/attachments/%s/%i' % ('Assetfile',rec.id))
-		new_dir = Path('S:/pipeline/qshot_storage2/attachments/%s/%s/%i' % (rec.projectname, 'Assetfile',rec.id))
+		old_dir = Path(STORAGE  + '/attachments/%s/%i' % ('Assetfile',rec.id))
+		new_dir = Path(STORAGE + '/attachments/%s/%s/%i' % (rec.projectname, 'Assetfile',rec.id))
 		if old_dir.exists():# and not new_dir.exists():
 			files = [x for x in old_dir.files() if 'Thumbs.db' not in x]
 ##            if len(files)>1:

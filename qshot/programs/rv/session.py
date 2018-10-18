@@ -194,9 +194,9 @@ def session(cutlist, write=True, path='', options=None, matte=None, rvio=False):
 def _session_path():
 	import os, uuid, datetime
 	now = datetime.datetime.now()
-	tempdirpath = r'S:\pipeline\qshot_storage2\animando\rv\rv_%s\%s\%s' \
-	    % (os.getenv('USER', os.getenv('USERNAME')),
-	       now.strftime('%Y-%m-%d'), now.strftime('%H'))
+	tempdirpath = (qshot.STORAGE + '/rv/rv_%s/%s/%s' \
+	               % (os.getenv('USER', os.getenv('USERNAME')),
+	                  now.strftime('%Y-%m-%d'), now.strftime('%H')))
 
 	filename = str(uuid.uuid1()) + '.rv'
 	path = '%s/%s' % (tempdirpath, filename)

@@ -7,10 +7,11 @@ __all__ = ['TreeView','ListView']
 
 import os, time
 import cPickle
+
 import qshot
+from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.QtGui import QTreeView
-from qshot import Path
 
 import qshot.config as qshotConfig
 from qshot.lib.dicts import sdict
@@ -381,7 +382,7 @@ class _DragDropMixin(QtCore.QObject):
 				thumbnails.append(x['thumbnail']['thumbnail_path'])
 
 		if not thumbnails:
-			thumbnails = [r"S:\pipeline\qshot_storage2\misc\placeholders\square_163.png"]
+			thumbnails = [qshot.STORAGE + '/misc/placeholders/square_163.png']
 		elif '%' in thumbnails[0]:
 			thumbnails = [t % 128 for t in thumbnails if t]
 

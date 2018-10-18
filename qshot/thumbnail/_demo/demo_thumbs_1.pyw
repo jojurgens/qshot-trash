@@ -180,11 +180,11 @@ for i in range(10):
 	                                 'gapsize': 25L,
 	                                 'imageHeight': 180,
 	                                 'imageWidth': 5120,
-	                                 'path': Path(u'S:/pipeline/qshot_storage2/thumbnails/kutoppen/Version/80573/q001.0_s001.0_filmstrip_%i.jpg'),
+	                                 'path': Path(qshot.STORAGE + '/thumbnails/kutoppen/Version/80573/q001.0_s001.0_filmstrip_%i.jpg'),
 	                                 'sizes': '320'},
 	                   'thumbnail': {'created_at': datetime.datetime(2018, 1, 30, 14, 37, 0, 847000),
 	                                 'imageHeight': 72,
-	                                 'path': Path(u'S:/pipeline/qshot_storage2/thumbnails/kutoppen/Version/80573/q001.0_s001.0_thumbnail_%i.jpg'),
+	                                 'path': Path(qshot.STORAGE + '/thumbnails/kutoppen/Version/80573/q001.0_s001.0_thumbnail_%i.jpg'),
 	                                 'sizes': [64, 128, 240, 320, 512, 720],
 	                                 'sourceframe': 1199},
 	                   })

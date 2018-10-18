@@ -331,16 +331,15 @@ class Command(object):
 		windowList[what].append(gui)
 
 
+STORAGE_OLD = 'S:/pipeline/qshot_storage'
+STORAGE = 'S:/pipeline/qshot_storage2'
+
 def storage(what=''):
 	what = what or ''
 	if 'elias' in what or _LOCATION == 'animando':
-		storage = 'S:/pipeline/qshot_storage2/animando'
-	elif 'kongsberg_protector' in what:
-		storage = 'P:/kongsberg_protector/.config'
-	elif 'kongsberg' in what:
-		storage = 'R:/kongsberg/qshot_storage'
+		storage = STORAGE+'/animando'
 	else:
-		storage = 'S:/pipeline/qshot_storage2'
+		storage = STORAGE
 
 	if what in ('placeholders', 'project_banners', 'filetypes'):
 		return Path(storage + '/misc/' + what)

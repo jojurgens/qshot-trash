@@ -13,9 +13,9 @@ from qshot import Path
 from qshot.lib.helpers import str_safe
 import qshot.sql.model as m
 
-OLD_DIR = 'S:/pipeline/qshot_storage'
-NEW_THUMBNAILS = 'S:/pipeline/qshot_storage2/thumbnails/%s/%s'
-NEW_THUMBNAIL_SOURCE = 'S:/pipeline/qshot_storage2/thumbnail_source/%s/%s'
+OLD_DIR = qshot.STORAGE_OLD
+NEW_THUMBNAILS = qshot.STORAGE + '/thumbnails/%s/%s'
+NEW_THUMBNAIL_SOURCE = qshot.STORAGE + '/thumbnail_source/%s/%s'
 MOVE = False
 ERRORS = []
 
@@ -26,7 +26,7 @@ ERRORS = []
            'width': 1040},
  'thumbnail_date': '2014-01-21 15:17:45',
  'thumbnail_fit': u'height',
- 'thumbnail_path': 'S:/pipeline/qshot_storage2/thumbnails/knutsen/Asset/4267/thumbnail_320.png',
+ 'thumbnail_path': qshot.STORAGE + '/thumbnails/knutsen/Asset/4267/thumbnail_320.png',
  'thumbnail_sizes': [(320, 320)],
  'thumbnail_source_date': '2013-12-03 14:51:54',
  'thumbnail_source_dimensions': (4000, 2548),
@@ -65,7 +65,7 @@ def move_thumbnail(entity, commit=False):
 		entity._thumbnail = None
 		return
 
-	##target_dir_thumbnails = NEW_THUMBNAILS % (entity.projectname, entity.entity_type) # eg 'S:/pipeline/qshot_storage2/thumbnails/solan2/Version'
+	##target_dir_thumbnails = NEW_THUMBNAILS % (entity.projectname, entity.entity_type) # eg qshot.STORAGE + '/thumbnails/solan2/Version'
 	##target_dir_sourcefiles = NEW_THUMBNAIL_SOURCE % (entity.projectname, entity.entity_type)
 
 	thumbpaths = shame.thumbnail_path_2015(entity.entity_type, entity.projectname,
