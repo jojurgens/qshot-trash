@@ -149,11 +149,12 @@ class Importer(object):
 
 		# Set the audio path on sequence. This will be the source file when
 		# generating the shot audio later
-		if self.sequence.audio == self._paths.audio:
-			self._log.nag("Sequence.audio is already correct (%s)" % self._paths.audio)
-
-		self._log.nag("Set Sequence.audio='%s'" % self._paths.audio)
-		self.sequence.audio = self._paths.audio
+		if not self.dry_run:
+			if self.sequence.audio == self._paths.audio:
+				self._log.nag("Sequence.audio is already correct (%s)" % self._paths.audio)
+			else:
+				self._log.nag("Set Sequence.audio='%s'" % self._paths.audio)
+				self.sequence.audio = self._paths.audio
 
 		if self.shots:
 			self._shots_before_changes_applied = \
@@ -213,9 +214,9 @@ class Importer(object):
 ##		for c in self.changes.values():
 ##			c['version']['id'] = c['version'].pop('record').id
 
-	def _get_database_records(self, auto_create_sequence=False, print_=True):
+	def _get_database_records(self, auto_create_sequence=False, print_=True, preview=False):
 		# FixMe: Importer shouldn't really do this. Perhaps create placeholder shot entries
-		if not self.sequence: #self.app.api.find_one('Project', code=self._projectname)
+		if not self.project: #self.app.api.find_one('Project', code=self._projectname)
 			self.project = Project.find_one(Project.code==self._projectname,
 						                    precommit=qshot._NOCOMMIT)
 			self._log.debug('Found project %s' % self.project)
@@ -227,28 +228,45 @@ class Importer(object):
 				self._log.debug('Use existing sequence %s' % sequences[0])
 				self.sequence = sequences[0]
 			else:
-				if auto_create_sequence:
-					self.sequence = Sequence(code=self._seqname,
-										     project=self.project, precommit=qshot._NOCOMMIT)
-					if not self.dry_run:
-						LOG.nag2('Add sequence to session: %s' % self.sequence)
-						_add_to_session(self.sequence)
-					self._log.info('Create new sequence: %s' % self.sequence)
+				if not any([auto_create_sequence, self.dry_run, preview]):
+					raise qshot.exc.NothingFoundError('Sequence')
 				else:
-					self.sequence = None
+					LOG.debug('Create new sequence')
+					self.sequence = Sequence(code=self._seqname)
+					##					     project=self.project, precommit=qshot._NOCOMMIT)
+					if not (self.dry_run or preview):
+						LOG.nag2('Add sequence to session: %s' % self.sequence)
+						self.sequence.project = self.project
+						_add_to_session(self.sequence)
 
-		if self.sequence.id:
-			if self.shots:
-				qshot.RAISE_HELL('shots have been passed or something, whaaat?')
-			else:
-				# If sequence did exist, fetch shots on it. If sequence had to be created, that means we will have to create shots as well
-				self.shots = Shot.find(Shot.sequence_id==self.sequence.id,
-				                       joinedload=['versions','project','sequence'],
-				                       precommit=qshot._NOCOMMIT)
-				self.shots = dict((s.code,s) for s in self.shots)
-				self._log.debug('Found %i shots in db' % len(self.shots))
-		else:
+						##self.sequence = _PlaceHolderSequence(code = self._seqname,
+					##                                     id = 666666,
+					##                                     project = self.project)
+					## Create a sql.model.Sequence instance, but DO NOT add it to session
+					##
+					##self._log.info('Create placeholder sequence: %s' % self.sequence)
+
+		if not self.sequence.id:
+			if auto_create_sequence and not (self.dry_run or preview):
+				# The sequence has already been created while running app.preview.
+				# Since we're running for real this time, we need to add project
+				# and add it to session, or it will just keep floating around in
+				# space without ever getting into the movie
+				self.sequence.project = self.project
+				self.sequence.add_to_session()
+				self.sequence.NEW = True
+			self.shots = {}
 			self._log.debug('No existing shots')
+		elif not self.shots:
+			##if self.shots:
+			##	qshot.RAISE_HELL('shots have been passed or something, whaaat?')
+			##else:
+			# If sequence did exist, fetch shots on it. If sequence had to
+			# be created, that means we will have to create shots as well
+			self.shots = Shot.find(Shot.sequence_id==self.sequence.id,
+		                           joinedload=['versions','project','sequence'],
+		                           precommit=qshot._NOCOMMIT)
+			self.shots = dict((s.code,s) for s in self.shots)
 			self._log.debug('Found %i shots in db' % len(self.shots))
 
 		return self.project, self.sequence, self.shots
