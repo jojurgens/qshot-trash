@@ -34,7 +34,8 @@ def _update_attr(entity, key, value, dry_run=False, changes=None):
 	dry_run = False
 	old_value = getattr(entity, key)
 	if old_value != value:
-		#LOG.nag2('%s.%s = %s' % (entity, key, value))
+		LOG.nag2('<%s %s> %s = %s' % (entity.__tablename__,
+		                            entity.code, key, value))
 		if not dry_run:
 			setattr(entity, key, value)
 		if changes is not None:

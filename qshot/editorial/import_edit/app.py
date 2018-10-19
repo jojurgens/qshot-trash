@@ -132,7 +132,9 @@ class Importer(object):
 		msg = ('Importer.execute(overwrite_data={overwrite_data},'
 		       ' auto_name_shots={auto_name_shots}, dry_run={dry_run},'
 		       ' create_thumbnails={create_thumbnails})'.format(**locals()))
-		self._log.notice(msg); print(msg)
+		self._log.notice(msg);
+		print(msg)
+		sys.stdout.flush()
 
 		self.dry_run = dry_run
 		if self.dry_run:
@@ -208,8 +210,8 @@ class Importer(object):
 		else:
 			self._log.warn('dry_run is True. Nothing changed')
 
-		for c in self.changes.values():
-			c['version']['id'] = c['version'].pop('record').id
+##		for c in self.changes.values():
+##			c['version']['id'] = c['version'].pop('record').id
 
 	def _get_database_records(self, auto_create_sequence=False, print_=True):
 		# FixMe: Importer shouldn't really do this. Perhaps create placeholder shot entries
@@ -247,6 +249,7 @@ class Importer(object):
 				self._log.debug('Found %i shots in db' % len(self.shots))
 		else:
 			self._log.debug('No existing shots')
+			self._log.debug('Found %i shots in db' % len(self.shots))
 
 		return self.project, self.sequence, self.shots
 
@@ -331,6 +334,8 @@ class Importer(object):
 			self.changes[code]['create_shot'] = True
 			shot = Shot()
 			self._log.info('CREATE SHOT %s' % code)
+			print('CREATE SHOT %s' % code)
+			sys.stdout.flush()
 
 			# Let visitor set code, project and sequence on shot
 			changes = self.visitors.set_shotdata(self.app, cut, shot)
@@ -345,6 +350,7 @@ class Importer(object):
 
 		else:
 			return
+		self.changes[code]['shot'] = shot
 
 		if not shot.id or overwrite_data:
 			# Always update shotdata if it's new - otherwise only if
@@ -445,6 +451,8 @@ def create_version(app, project, sequence, shot, cut, paths, dry_run, changes,
 		                  )
 		changes['create_version'] = True
 		LOG.info('Create version ' + version_code)
+		print('Create version %s' % version_code)
+		sys.stdout.flush()
 	else:
 		changes['create_version'] = False
 		LOG.debug('Update version %s' % version)
@@ -472,13 +480,17 @@ def create_version(app, project, sequence, shot, cut, paths, dry_run, changes,
 		                                 'qshot_version':       qshot.__detailed_version__})
 		                )
 
-	changes['version'] = {'record': version, 'data': {}}
+	changes['version_data'] = {}
+	changes['version'] = version
 	for k, v in version_args.items():
-		app.visitors.set_attr(app, version, k, v, dry_run, changes['version']['data'])
+		app.visitors.set_attr(app, version, k, v, dry_run, changes['version_data'])
 
-	chng, log_keys = sorted(changes['version']['data'].items()), ('_metadata','project','oldest','size','path_base','shot')
-	LOG.debug('Set version data 1: %s' % ', '.join([('%s=%s' % (k, v[1])) for k,v in chng if k not in log_keys]))
-	LOG.debug('Set version data 2: %s' % ', '.join([('%s=%s' % (k, v[1])) for k,v in chng if k in log_keys]))
+	version_data = sorted(changes['version_data'].items())
+	log_keys = ('_metadata','project','oldest','size','path_base','shot')
+	LOG.debug('Set version data 1: %s' % ', '.join([('%s=%s' % (k, v[1]))
+	                                for k,v in version_data if k not in log_keys]))
+	LOG.debug('Set version data 2: %s' % ', '.join([('%s=%s' % (k, v[1]))
+	                                for k,v in version_data if k in log_keys]))
 
 	if not dry_run and not version.id:
 		LOG.nag2('Add version to session: %s' % version)
@@ -526,6 +538,7 @@ class ImportEdlApp(object):
 		del(self.args['self'], self.args['path_movie'], self.args['path_edl'])
 		self.project = {'code': project}
 		self.sequence = sequence
+		self._html = None
 
 		if visitors is None:
 			# https://en.wikipedia.org/wiki/Visitor_pattern
@@ -540,23 +553,22 @@ class ImportEdlApp(object):
 				                       'audio': path_audio}
 		self.paths = self._get_editpaths()
 
-		dry_run_folder = 'dry_run/' if dry_run else ''
-		self._logfile = Path(Path(self.paths.edl).parent, 'logs/'+dry_run_folder,
-		                     self.paths.edl.stem+'.log').append_date(now=True)
-		self._logfile.parent.mkdir()
+		#for k in sorted([k for k in self.paths.keys() if not k.startswith('_')]):
+		#	print(('{}: {}').format(k, self.paths[k]))
+		#	LOG.nag(('{}: {}').format(k, self.paths[k]))
 
-		LOG.nag('Writing log to %s' % self._logfile)
-		loggers.addFileHandler(MAIN_LOGGER, self._logfile)
 
-		for k in sorted([k for k in self.paths.keys() if not k.startswith('_')]):
-			print(('{}: {}').format(k, self.paths[k]))
-			LOG.nag(('{}: {}').format(k, self.paths[k]))
 
 		self.cuts = self.read_edl(fps, enforce_start_on_zero)
 		self.importer = self._get_importer()
+		##from preview import Html # avoid circular import
+		##self._html = Html(self)
 
-		from preview import Html # avoid circular import
-		self.html = Html(self)
+	@property
+	def html(self):
+		if not self._html:
+			self.init()
+		return self._html
 
 	def _get_importer(self, **kwargs):
 		"""Init the ``Importer``. Override this method to use a custom version."""
@@ -732,17 +744,44 @@ class ImportEdlApp(object):
 		support._update_attr(shot, 'sequence', imp.sequence, dry_run, changes)
 		return changes
 
-	def preview(self):
+	def preview(self, show_properties=False, show_shots=True):
+		"""For use in Jupyter. To get hold of the html output, call ``self.preview()._repr_html_()``"""
+		self.init()
 		from preview import _ChangePreview # avoid circular import
 		imp = self.importer or self._get_importer()
-		project, sequence, shots = imp._get_database_records(auto_create_sequence=False, print_=False)
-		self._changepreview = _ChangePreview(self, imp, project, sequence, shots)
+		project, sequence, shots = imp._get_database_records(auto_create_sequence=False,
+		                                                     preview=True, print_=False)
+		self._changepreview = _ChangePreview(self, imp, project, sequence, shots,
+		                                     show_properties, show_shots)
 		return self._changepreview
+
+	def changes(self):
+		"""Pretty print a html list of changes that have been made"""
+		text = []
+		for code, ch in self._app.importer.changes.items():
+			entry = [code]
+			entry.append(('  CREATED shot %s' if ch['create_shot']
+			              else 'Updated shot %s') % ch['shot_id'])
+
+			entry.append(('  CREATED version %s' if ch['create_version']
+			              else 'Updated version %s') % ch['version_id'])
+			text.append('\n'.join(entry))
+			text.append('-' * 60)
+		print '\n'.join(text)
 
 	def pickle(self):
 		pickl = Path(self._logfile.replace('.log', '.pickle'))
 		pickl.write(self, pickle=True)
 		pickl2 = pickl.read(pickle=True)
+
+	def _setup_logfile(self):
+		dry_run_folder = 'dry_run/' if self.dry_run else ''
+		self._logfile = Path(Path(self.paths.edl).parent, 'logs/'+dry_run_folder,
+	                         self.paths.edl.stem+'.log').append_date(now=True)
+		self._logfile.parent.mkdir()
+
+		LOG.nag('Writing log to %s' % self._logfile)
+		loggers.addFileHandler(MAIN_LOGGER, self._logfile)
 
 class Visitors(object):
 	"""https://en.wikipedia.org/wiki/Visitor_pattern"""

@@ -56,6 +56,7 @@ class ExportAudio(object):
 		return result
 
 	def execute(self, skip_existing=True, overwrite=False, dry_run=False, verbosity=1, save_db=True):
+		print('Exporting audio from %s' % self.paths.audio)
 		self.result = []
 		fps = self.project.fps or qshot.constants.FPS_DEFAULT
 		for s in self.shots: # s= se
@@ -73,6 +74,7 @@ class ExportAudio(object):
 			}
 
 			##if verbosity==1:
+			print("Export audio for %s to '%s'" % (s.code, args['audio_shot']))
 			LOG.info("Export audio for %s to '%s'" % (s.code, args['audio_shot']))
 			LOG.debug('    Source: %s' % args['audio_seq'])
 			LOG.debug('    Dest: "{audio_shot}", {shot_start}-{shot_end}'.format(**args))
@@ -108,8 +110,9 @@ class ExportAudio(object):
 
 		def _repr_html_(self):
 			import jinja2
-			headers = ['id','shotname','start','end','fps','audio_offset',
-					   'result','result_message','audio_shot']
+			#headers = ['id','shotname','start','end','fps','audio_offset',
+			#		   'result','result_message','audio_shot']
+			headers = ['id','shot_id','length','offset_microseconds', 'path_base']
 
 			#data = data or self.result
 			data = [[row[k] for k in headers] for row in self.data]
@@ -117,3 +120,15 @@ class ExportAudio(object):
 			html = jinja2.Environment().from_string(qshot._ipython.LIST_TABLE_TEMPLATE)
 			html = html.render(headers=headers, rows=data)
 			return html
+
+"""
+**`projectname, seqname, shots`**: The stuff.
+
+**`sequence_audio`**: Path to the wav file. If not specified, uses whatever has been set on the shot records - either by `ImportSequence`, or manually in Qshot.
+
+**`overwrite`**: Overwrite existing wav files. If both `skip_existing` and ``overwrite`` are `False`, an Exception will be raised.
+
+**`callback`**: A callable that will be executed for each wav that is created.
+
+**`opendir`**: Open the folder that we're exporting to.
+"""

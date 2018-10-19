@@ -43,6 +43,11 @@ import events as _events
 import helpers as sqh
 from qshot.entities.version.model import Version
 
+import warnings as _warnings
+_warnings.filterwarnings('ignore',
+                         '^Unicode type received non-unicode bind param value',
+                         sqlalchemy.exc.SAWarning)
+
 # -----------------------------------------------------------------------------
 
 def commit(events=None):
@@ -220,7 +225,7 @@ class User(_b.EntityBase, DeclarativeBase,
 	long_gone     = sq.Column(sq.Boolean, default=0)
 	_read_notes   = sq.Column(sq.String(6666))
 	settings      = sq.Column(sq.PickleType)
-	
+
 	def __repr__(self):
 		return u"<%s(login='%s', id=%s) at %s>"\
 		       % (self.__class__.__name__, self.login, self.id,
