@@ -1,8 +1,9 @@
 # -*- coding: utf-8-*-
 __all__ = ['Activity', 'Asset', 'Assetfile', 'Audiofile', 'Candidate', 'Computer',
-           'Config', 'Media', 'Movie', 'Note', 'Project', 'ProjectFile', 'PublishEvent',
-           'Reply', 'Retired', 'Scene', 'Sequence', 'Shot', 'Shotgroup', 'Take', 'Task',
-           'Thumbnail', 'User', 'Version', 'TABLES', 'TASKABLE_ENTITIES']
+           'Config', 'Media', 'Movie', 'Note', 'PlayList', 'PlayItem', 'Project',
+           'ProjectFile', 'PublishEvent', 'Reply', 'Retired', 'Scene', 'Sequence',
+           'Shot', 'Shotgroup', 'Take', 'Task', 'Thumbnail', 'User', 'Version',
+           'TABLES', 'TASKABLE_ENTITIES']
 
 # -----------------------------------------------------------------------------
 import os, time, sys
@@ -220,7 +221,7 @@ class User(_b.EntityBase, DeclarativeBase,
 	long_gone     = sq.Column(sq.Boolean, default=0)
 	_read_notes   = sq.Column(sq.String(6666))
 	settings      = sq.Column(sq.PickleType)
-	
+
 	def __repr__(self):
 		return u"<%s(login='%s', id=%s) at %s>"\
 		       % (self.__class__.__name__, self.login, self.id,
@@ -1437,6 +1438,32 @@ class Movie(_b.EntityBase, DeclarativeBase,
 		data['size_pretty'] = self.size
 		return data
 
+class PlayList(_b.EntityBase, DeclarativeBase,
+               _b.ProjectLink_mixin,
+               _b.Thumbnail_mixin):
+	__tablename__ =  cap('PlayList')
+	name = sq.Column(sq.Unicode(256))
+
+class PlayItem(_b.EntityBase, DeclarativeBase,
+             _b.ProjectLink_mixin,
+             _b.SequenceLink_mixin,
+             _b.ShotLink_mixin,
+             _b.Thumbnail_mixin):
+	__tablename__ =  cap('PlayItem')
+
+	cut_duration = sq.Column(sq.Integer, default=0)
+	cut_order    = sq.Column(sq.Integer, default=0)
+	cut_in       = sq.Column(sq.Integer, default=0)
+	cut_out      = sq.Column(sq.Integer, default=0)
+	source_in    = sq.Column(sq.Integer, default=0) # hmmmm
+	source_out   = sq.Column(sq.Integer, default=0) # hmmmm
+
+	edit_in      = sq.Column(sq.Integer, default=0)
+	edit_out     = sq.Column(sq.Integer, default=0)
+	audio        = sq.Column(sq.String(256))
+	audio_offset = sq.Column(sq.Integer, default=0)
+
+
 # =============================================================================
 
 class PublishEvent(_b.EntityBase, DeclarativeBase,
@@ -1895,6 +1922,12 @@ Version.take_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Take.id')))
 sqh.setup_one_to_many(Sequence, Shot)
 sqh.setup_one_to_many(Scene,    Shot)
 
+# PlayItem
+sqh.setup_one_to_many(PlayList, PlayItem)
+##sqh.setup_one_to_many(Sequence, PlayItem)
+##sqh.setup_one_to_many(Shot,     PlayItem)
+sqh.setup_one_to_many(Version,  PlayItem)
+
 x_Shot_Asset      = sqh.setup_many_to_many(Shot,      Asset,     lazy='select')
 x_Sequence_Asset  = sqh.setup_many_to_many(Sequence,  Asset,     lazy='select')
 x_Scene_Asset     = sqh.setup_many_to_many(Scene,     Asset,     lazy='select')
@@ -1917,6 +1950,12 @@ x_Note_Movie      = sqh.setup_many_to_many(Note,      Movie,     lazy='select')
 x_Note_Version    = sqh.setup_many_to_many(Note,      Version,   lazy='select')
 x_Note_Assetfile  = sqh.setup_many_to_many(Note,      Assetfile, lazy='select')
 x_Note_Task       = sqh.setup_many_to_many(Note,      Task,      lazy='select')
+
+# Playist/PlayItem
+x_Sequence_PlayList  = sqh.setup_many_to_many(Sequence,  PlayList,     lazy='select')
+x_Shot_PlayList      = sqh.setup_many_to_many(Shot,      PlayList,     lazy='select')
+x_Version_PlayList   = sqh.setup_many_to_many(Version,   PlayList,     lazy='select')
+
 # ..............................................................................
 
 # Gallery > Asset
@@ -2007,7 +2046,7 @@ for table in TASKABLE_ENTITIES:
 del(Name, name, table)
 
 # -----------------------------------------------------------------------------
-
+# Appearently this
 TABLE_IDS = {
     'Project':        1,
     'User':           2,
