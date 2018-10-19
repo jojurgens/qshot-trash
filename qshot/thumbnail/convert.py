@@ -54,8 +54,13 @@ def convert_thumbnail(source, target,
 					flagstring = (' -thumbnail 320x -gravity center '
 					              '-crop 320x320+0+0 {rotate} ').format(**locals())
 
-					imagemagick_convert(source, target, define = 'jpeg:size=720x720', prnt=True,
-					              flagstring = flagstring, overwrite = True, errors=errors)
+					LOG.debug('Call imagemagick_convert (1)')
+					imagemagick_convert(source, target,
+					                    define = 'jpeg:size=720x720',
+					                    print_ = print_,
+					                    flagstring = flagstring,
+					                    overwrite = True,
+					                    errors = errors)
 					return target
 				else:
 					w, h = target_width, target_height
@@ -74,9 +79,13 @@ def convert_thumbnail(source, target,
 
 			#if rotate:
 			#	flagstring += ' -rotate %i' % rotate
-			imagemagick_convert(source, target, define = 'jpeg:size=720x720',
-			                    flagstring = flagstring, overwrite = True, prnt=False)
+
 			LOG.debug('Call imagemagick_convert (2)')
+			imagemagick_convert(source, target,
+			                    define = 'jpeg:size=720x720',
+			                    flagstring = flagstring,
+			                    overwrite = True,
+			                    print_=False)
 			return target
 
 		else:

@@ -34,7 +34,9 @@ class CreateThumbnailFilmstrip(object):
 	             lazy = False,
 	             error_handling = qshot.thumbnail.ERROR_HANDLING
 	             ):
-		# make sure this class has same arguments as create_version_thumbnails()
+		# FIXME: Make sure this class has same arguments as create_version_thumbnails()
+		# This class has a lot of empty lines, so that we can add more comments
+		# more easily while stepping through this
 		self.__dict__ = locals().copy()
 		del(self.__dict__['self'])
 
@@ -50,23 +52,24 @@ class CreateThumbnailFilmstrip(object):
 		del(entity_type)
 
 		if ext:
-			# why would we pass this? Dont think its done
-			raise Exception('ext')
+			# why would we pass this? Dont think it's done
+			qshot.RAISE_HELL('ext')
 
 		# Get path to source footage and file extension
 		self.path, self.ext = \
 		    self._get_path_ext(self.entity_type, self.ext,  self.length, self.path)
 		del(path, ext)
 
+
 		self.is_movie = self.ext in ('mov','avi','mpg','mpeg','mv4','mp4')
+
 
 		if self.entity_type == qshot.constants.GALLERY and not self.is_movie:
 			self.create_filmstrip = False
 
+
 		if self.entity_type=='Version':
-			# Dirty DragonFrame take hack - use hq self.frames
-			# (usually smaller, so quicker conversion)
-			self._dragonframe_hq_hack(ent, self.path)
+			self._dragonframe_hq_hack(ent, self.path) # hack
 
 			self.length = self.length or ent.length
 			if not self.length:
@@ -81,7 +84,9 @@ class CreateThumbnailFilmstrip(object):
 					msg = ('Could not decide length on %s - skipping' % ent)
 					LOG.warn(msg); print(msg)
 					return
-			# if self.rotate is None, use same value as has previosly been set on the Version (if any)
+
+
+			# If self.rotate is None, use same value as has previosly been set on the Version (if any)
 			self.rotate = ent.rotate if self.rotate is None else self.rotate
 		elif self.is_movie:
 			self.length = 400 # huh?
@@ -89,22 +94,18 @@ class CreateThumbnailFilmstrip(object):
 			self.length = None
 		# removed if ent.thumbnail
 
+
 		if self.entity_type=='Assetfile':# 2.6.6 gfs
 			self.create_thumbnail = False
 			self.create_filmstrip = True
 		else:
-			thumbnail_uptodate = not refresh and _is_up_to_date('thumbnail', ent, print_)
-			filmstrip_uptodate = not refresh and _is_up_to_date('filmstrip', ent, print_)
-			if not thumbnail_uptodate:
-				self.create_thumbnail = True
-			if not filmstrip_uptodate:
-				self.create_filmstrip = True
+			self.create_thumbnail = refresh or not _is_up_to_date('thumbnail', ent, print_)
+			self.create_filmstrip = refresh or not _is_up_to_date('filmstrip', ent, print_)
+
 			if not self.create_thumbnail and not self.create_filmstrip:
 				LOG.debug('Thumbnail is up to date; skipping')
 				return
 
-
-			del(thumbnail_uptodate, filmstrip_uptodate)
 
 		# removed ugly fix for inconsistent saving of thumbnail dates
 		# removed how the hell to do proper math
@@ -114,9 +115,9 @@ class CreateThumbnailFilmstrip(object):
 		# todooodelidoo: Reuse whatever self.path is set on thumbnail
 		# TODO 2015-04-21: Extract frame functionality and checking and gaps etc to amother function
 
-		# hacketyboing: use shotname or takename as filename for thumb
-		if self.entity_type=='Assetfile':# 2.6.6 gfs
-			#code = Path(ent.path).stem
+		# Hack: use shotname or takename as filename for thumb
+		if self.entity_type=='Assetfile':
+			##code = Path(ent.path).stem
 			thumbpaths = thumbnail_path_2015(self.entity_type, ent.projectname,
 				                             ent.id, ent.path)
 		else:
@@ -124,25 +125,31 @@ class CreateThumbnailFilmstrip(object):
 			thumbpaths = thumbnail_path_2015(self.entity_type, ent.projectname,
 				                             ent.id, '', code)
 
+
 		self.targetdir = thumbpaths['path'].parent
 		self.path_thumbnail = thumbpaths['path'].replace('_%i.{0}', '_thumbnail_%i.jpg')
 		self.path_filmstrip = thumbpaths['path'].replace('_%i.{0}', '_filmstrip_%i.jpg')
 
+
 		x = self._get_frames_framenums(self.create_filmstrip, self.length,
 		                               ent, self.ext, self.path)
+
 
 		if x == (0,0,0):
 			# todo: Some kind of error reporting here
 			qshot.PRINT('FAIL: %s' % self.entity)
+
 		else:
 			self.gapsize, self.frames, self.framenums = x
 			self.entry = ent.thumbnail.copy()
 			self.entry.update({'source': self.path,
 				               'ext': self.ext})
 
+
 			if self.entity_type=='Version':# 2.6.6 gfs
 				self.entry.update({'source_in': ent.source_in,
 					               'source_out': ent.source_out})
+
 
 			if self.create_thumbnail:
 				self.entry.update({
@@ -151,6 +158,7 @@ class CreateThumbnailFilmstrip(object):
 					'thumbnail_sizes':   ','.join(map(str, [64, 128, 240, 320, 512, 720])),
 					'thumbnail_created_at': datetime.datetime.now(),
 					't-rev': qshot.__detailed_version__})
+
 
 			if self.create_filmstrip:
 				self.entry.update({
@@ -164,6 +172,7 @@ class CreateThumbnailFilmstrip(object):
 
 			if not lazy:
 				self.main()
+
 
 	def main(self):
 		if self.create_filmstrip and len(self.frames) > 1:
@@ -181,7 +190,9 @@ class CreateThumbnailFilmstrip(object):
 			# TODO 2015-04-21: We have another thumbnail functions as well that
 			# isn't baked into the filmstrip command. Dear lord what a mess
 			# ------------------------------------------------------------------
-			self._do_create_thumbnail(self.frames, self.path, self.rotate, self.path_thumbnail, self.entry)
+			self._do_create_thumbnail(self.frames, self.path, self.rotate,
+			                          self.path_thumbnail, self.entry)
+
 
 		if not self.entry['thumbnail_path'] and not self.entry['filmstrip_path']:
 			self.entry = ''
@@ -221,6 +232,8 @@ class CreateThumbnailFilmstrip(object):
 		return path, ext.lower()
 
 	def _dragonframe_hq_hack(self, v, path):
+		"""
+		DragonFrame take hack - hq frames are a lot smaller, so quicker conversion"""
 		ent = self.entity
 		assert isinstance(self.path, Path)
 		if any([x in ent.path_base for x in '_X1','_X2','_X3','_X4','_X5','_X6','_X7','_X8']):
@@ -244,8 +257,9 @@ class CreateThumbnailFilmstrip(object):
 			#gaps = -1 # EXTRACT THIS
 			filetype = getattr(self.entity, 'format',
 			                   getattr(self.entity, 'filetypes'))
+
 			if filetype in ('movie', [u'mov']):
-				# todo: Figure out a standard for this. Here we're just creating
+				# TODO: Figure out a standard for this. Here we're just creating
 				# longer strips for longer movies
 				if self.length > (20*10):
 					gapsize = 20
@@ -271,7 +285,7 @@ class CreateThumbnailFilmstrip(object):
 						gapsize = 2
 
 		if self.create_filmstrip and gapsize:
-			# Extract this to function
+			# FIXME: Extract this to function
 			if self.is_movie:
 				if self.entity_type=='Assetfile' and self.entity.format=='movie':# 2.6.6 gfs
 					frames  = range(0, self.length)[0::gapsize]
@@ -306,7 +320,12 @@ class CreateThumbnailFilmstrip(object):
 			source = self.frames[int(len(self.frames)/2)]
 			num = int(Path(source).splitnum()[1])
 			path = self.path % mov if '%' in self.path else self.path
-			extract = extract_movie_frames(path, [num], '720:-1', self.entity.project.fps)
+
+			extract = extract_movie_frames(movie = path,
+			                               frames = [num],
+			                               scale = '720:-1',
+			                               fps = self.entity.project.fps,
+			                               print_ = self.print_)
 			source = extract[0][0]
 		else:
 			source = self.get_thumbnail_sourceframe(self.frames)
@@ -321,7 +340,8 @@ class CreateThumbnailFilmstrip(object):
 			        'source_height': 720,
 			        'target_width': w,
 			        'target_height': h,
-			        'rotate': self.rotate}
+			        'rotate': self.rotate,
+			        'print_': self.print_}
 			func(**args)
 			self.entry['thumbnail_sourceframe'] = int(Path(source).splitnum()[1])
 
@@ -381,15 +401,24 @@ class CreateThumbnailFilmstrip(object):
 
 	def _do_create_filmstrip(self, frames, path, rotate, entry, path_filmstrip, fps):
 		self.targetdir.mkdir()
+
 		if self.is_movie:
 			path = self.path % mov if '%' in self.path else self.path
-			self.frames = extract_movie_frames(path, self.frames, '320:-1', fps)
+
+			self.frames = extract_movie_frames(movie = path,
+			                                   frames = self.frames,
+			                                   scale = '320:-1',
+			                                   fps = self.entity.project.fps,
+			                                   print_ = self.print_)
+
 			self.frames = [f[0] for f in self.frames]
+
 		for w, h in ((320,180),):#(512,288),):#, (720,480)):
 			self.montage_result = filmstrip_montage(self.entry, w, h,
 			                                        self.frames,
 			                                        self.path_filmstrip,
 			                                        rotate=self.rotate)
+
 			if not Path(self.montage_result).exists():
 				time.sleep(1)
 				LOG.debug('filmstrip - try again') # what the hell is this good for?
@@ -402,7 +431,7 @@ class CreateThumbnailFilmstrip(object):
 		return self.frames
 
 
-def filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
+def filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0, print_=False):
 	"""
 	filmstrip_montage('' 320, 180 ['img1.jpeg', 'img.jpeg'] 'outout_filmstrip_%i.jpg')
 
@@ -474,13 +503,14 @@ def filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 	LOG.nag(result)
 	msg = ('Created filmstrip in %s sec: Exists: %s, Path: %s'
 			 % (round(time.time()-tm, 3), Path(path_filmstrip).exists(), path_filmstrip))
-	PRINT(msg)
-	LOG.debug(msg)
+	if print_:
+		PRINT(msg)
+	LOG.info(msg)
 	LOG.nag('.'*100)
 	return path_filmstrip
 
 
-def extract_movie_frames(movie, frames, scale='', fps=24, whole_shitbang=False):
+def extract_movie_frames(movie, frames, scale='', fps=24, whole_shitbang=False, print_=True):
 	FFMPEG = r"C:\qvisten_pipeline\programfiles\video\ffmpeg\ffmpeg-2015-08-13-win64-static\bin\ffmpeg.exe"
 	# ffmpeg -i file.mp4 -r 1/5 filename%03d.jpg
 	fps = fps or 24

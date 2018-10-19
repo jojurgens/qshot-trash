@@ -29,7 +29,7 @@ def clear_filmstrips(*args, **kwargs):
 	return _modify_thumbnail.clear_filmstrips(*args, **kwargs)
 
 def create_filmstrip(*args, **kwargs):
-	_create_filmstrip.create(*args, **kwargs)
+	return _create_filmstrip.create(*args, **kwargs)
 
 def create_gallery_thumbnail(**kwargs):
 	import time
