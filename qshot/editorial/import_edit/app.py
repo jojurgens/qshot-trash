@@ -40,6 +40,7 @@ import support
 import qshot.loggers2 as loggers
 loggers.QSHOT_LOGGER.setLevel(loggers.NAG2)
 _LOGNAME = loggers.getLogName(__file__)
+
 MAIN_LOGGER = loggers.getLogger(loggers.getLogName(Path(__file__).parent))
 LOG = loggers.getLogger(_LOGNAME)
 if not MAIN_LOGGER.handlers:
@@ -569,16 +570,19 @@ class ImportEdlApp(object):
 		self.args['path_overrides'] = {'movie': path_movie,
 				                       'edl': path_edl,
 				                       'audio': path_audio}
-		self.paths = self._get_editpaths()
 
 		#for k in sorted([k for k in self.paths.keys() if not k.startswith('_')]):
 		#	print(('{}: {}').format(k, self.paths[k]))
 		#	LOG.nag(('{}: {}').format(k, self.paths[k]))
 
+	def init(self):
+		if 'cuts' in self.__dict__:
+			return
 
+		self.paths = self._get_editpaths() # Init ``EditPaths``
+		self.cuts = self.read_edl(self.args['fps'], self.args['enforce_start_on_zero']) # # Extract cut info from edl file using ``edl.EditList``
+ 		self.importer = self._get_importer() # Init `Importer`, but don't do anything yet
 
-		self.cuts = self.read_edl(fps, enforce_start_on_zero)
-		self.importer = self._get_importer()
 		##from preview import Html # avoid circular import
 		##self._html = Html(self)
 
@@ -592,19 +596,19 @@ class ImportEdlApp(object):
 		"""Init the ``Importer``. Override this method to use a custom version."""
 		LOG.debug('')
 		args = dict(app=self,
-				    paths = self.paths,
-				    project = self.project['code'],
-				    sequence = self.sequence,
-				    cuts = self.cuts,
-				    edit_name = self.args['edit_name'],
+				    paths          = self.paths,
+				    project        = self.project['code'],
+				    sequence       = self.sequence,
+				    cuts           = self.cuts,
+				    edit_name      = self.args['edit_name'],
 				    version_number = self.args['version_number'],
-				    cut_range = self.args['cut_range'],
-				    enforce_start_on_zero = self.args['enforce_start_on_zero'],
-				    fps = self.args['fps'],
-				    import_dir = self.args['import_dir'],
-				    path_audio = self.args['path_audio'],
+				    cut_range      = self.args['cut_range'],
+				    fps            = self.args['fps'],
+				    import_dir     = self.args['import_dir'],
+				    path_audio     = self.args['path_audio'],
 				    path_overrides = self.args['path_overrides'],
-		            visitors = self.visitors)
+		            visitors       = self.visitors,
+				    enforce_start_on_zero = self.args['enforce_start_on_zero'],)
 		args.update(kwargs)
 		importer = Importer(**args)
 		isinstance(importer, Importer)
@@ -613,8 +617,24 @@ class ImportEdlApp(object):
 	def import_sequence(self,
 		                overwrite_data = True,
 		                auto_name_shots = True,
-		                create_thumbnails = True,
-	                    export_audio = True):
+		                create_thumbnails = False,
+	                    export_audio = False):
+
+		##--**`overwrite_data`**: If `True` (default), changes will be applied to
+		## shots that already exist in the database. If `False`, only new shots
+		## will be created, while existing ones remain untouched.
+
+		##**`dry_run`**: Test creating the database records, but do not actually
+		## add them to the database.
+
+		##**`create_thumbnails`**: By default, thumbnails are created immediately,
+		## but here it is done in the next cell. This can take quite a while,
+		##so you can also call ``execute(create_thumbnails=False)``, then simply
+		## run the importer again later to update the thumbnails.
+
+		self.init()
+		self._setup_logfile()
+
 		LOG.debug('import_sequence with %s' % self.importer)
 		self.importer.execute(overwrite_data=overwrite_data,
 				              auto_name_shots=auto_name_shots,
@@ -625,11 +645,7 @@ class ImportEdlApp(object):
 
 		if export_audio:
 			self.export_audio()
-			##import export_audio
-			##aud = export_audio.ExportAudio(self, self.importer.project,
-			##			                   self.importer.sequence,
-			##                               self.importer.shots_all)
-			##aud.execute(dry_run=self.dry_run)
+
 		if create_thumbnails:
 			self.create_thumbnails()
 
@@ -674,7 +690,7 @@ class ImportEdlApp(object):
 		paths2 = self.visitors.process_paths(self, paths)
 		return paths2
 
-	def read_edl(self, fps, enforce_start_on_zero, cut_range=None):
+	def read_edl(self, fps, enforce_start_on_zero, cut_range=None): # Extract cut info from edl file using ``edl.EditList``
 		LOG.debug('read_edl with %s' % edl.EditList)
 		self.cuts = cuts = edl.EditList(self.paths['edl'], fps=fps)
 		if cut_range:
@@ -690,6 +706,7 @@ class ImportEdlApp(object):
 		return cuts2
 
 	def changelist(self):
+		self.init()
 		import preview
 		self._changelist = preview.ChangeList(self, self.importer)
 		return self._changelist
@@ -697,20 +714,27 @@ class ImportEdlApp(object):
 	def export_audio(self, execute=True, overwrite=False, skip_existing=True, **kwargs):
 		# (self, app, project, sequence, shots, import_dir, edit_name=False,
 		#        path_movie='', path_audio='', path_edl='', version = None):
+		self.init()
+
 		from export_audio import ExportAudio
 		##if not self.importer:
 		##	self.importer = self._get_importer()
 		##if not self.importer.shots:
 		##	self.importer._get_database_records()
-		shots = sorted(self.importer.shots.values(), key=lambda s: s['code'])
-		#if not shots:
-		#	warnings.warn('No shots found. Cannot create audio')
-		#	self._log.warn('No shots found. Cannot create audio')
-		#	return
+		#shots = sorted(self.importer.shots.values(), key=lambda s: s['code'])
+		##if not shots:
+		##	warnings.warn('No shots found. Cannot create audio')
+		##	self._log.warn('No shots found. Cannot create audio')
+		##	return
+		shots = self.importer.shots_all
+		if not shots:
+			# Let's assume we've already created all the shots
+			shots = self.importer.shots.values()
+
 		args = dict(project = self.importer.project,
 				    sequence = self.importer.sequence,
 		            #shots = sorted(self.importer.shots.values(), key=lambda s: s['code']),
-		            shots = sorted(self.importer.shots_all, key=lambda s: s['code']),
+		            shots = sorted(shots, key=lambda s: s['code']),
 				    paths = self.paths,
 				    ##import_dir = self.args['import_dir'],
 				    ##custom_edit_name = self.args['edit_name'],
@@ -740,10 +764,11 @@ class ImportEdlApp(object):
 ##		self.importer.create_thumbnails(overwrite=overwrite)
 
 	def create_thumbnails(self, overwrite=False):
-		if not self.importer.shots_all:
-			# Let's assume user wants to create thumbnails on already existing shots
-			self.importer._get_database_records()
+		self.init()
 		shots = self.importer.shots_all
+		if not shots:
+			# Let's assume we've already created all the shots
+			shots = self.importer.shots.values()
 		create_thumbnails(shots, dry_run=self.dry_run, overwrite=overwrite)
 
 	def _set_shotdata(self, cut, shot, dry_run=None): # plugin/hook
@@ -845,6 +870,17 @@ class Visitors(object):
 def _add_to_session(record):
 	# Make this easier to locate/set breakpoint
 	record.add_to_session()
+
+class _PlaceHolderProject(qshot.sdict):
+	def __repr__(self):
+		return "<%s '%s' at %s>" % (self.__class__.__name__, self.code,
+		                            str(hex(id(self)).upper().replace('X', 'x'))[0:-1])
+
+class _PlaceHolderSequence(_PlaceHolderProject):
+	pass
+
+class _PlaceHolderShot(_PlaceHolderProject):
+	pass
 
 def _commit():
 	# Make this easier to locate/set breakpoint

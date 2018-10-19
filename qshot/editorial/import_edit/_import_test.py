@@ -3,8 +3,8 @@ SEQNAME = 'q030.0'
 EDITNAME = 'animatic3.5'
 DRY_RUN = False
 
-VERSION = 3 # REALLY FUCKING IMPORTANT!
-CREATE_NEW_SEQUENCE = VERSION == 1
+VERSION = 2 # REALLY FUCKING IMPORTANT!
+CREATE_NEW_SEQUENCE = False# VERSION == 1
 
 # -----------------------------------------------------------------------------
 
@@ -36,6 +36,11 @@ ARGS = {
 
 if __name__=='__main__':
 	cutapp = app.ImportEdlApp(**ARGS)
+	preview = cutapp.preview()
+	preview._repr_html_()
+	#resuilt = cutapp.export_audio(overwrite=True, skip_existing=False)
+	#resuilt._repr_html_()
 	result = cutapp.import_sequence(auto_name_shots=CREATE_NEW_SEQUENCE,
 	                                create_thumbnails=True,
 	                                export_audio=True)
+	result
