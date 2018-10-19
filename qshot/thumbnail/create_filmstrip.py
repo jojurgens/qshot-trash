@@ -70,12 +70,16 @@ class CreateThumbnailFilmstrip(object):
 
 			self.length = self.length or ent.length
 			if not self.length:
-				PRINT('Version %s has no length' % ent)
+				LOG.warn('Version %s has no length' % ent)
 				if ent.source_in is not None and ent.source_out is not None:
 					length = ent.source_out - ent.source_in + 1
-					print 'Warning: Version %i has no length - setting it to %s' % (ent.id, length)
+					LOG.debug('Version %i has no length - setting it to %s' % (ent.id, length))
+					if print_:
+						print('Version %i has no length - setting it to %s' % (ent.id, length))
 					self.length = length
 				else:
+					msg = ('Could not decide length on %s - skipping' % ent)
+					LOG.warn(msg); print(msg)
 					return
 			# if self.rotate is None, use same value as has previosly been set on the Version (if any)
 			self.rotate = ent.rotate if self.rotate is None else self.rotate
@@ -96,6 +100,7 @@ class CreateThumbnailFilmstrip(object):
 			if not filmstrip_uptodate:
 				self.create_filmstrip = True
 			if not self.create_thumbnail and not self.create_filmstrip:
+				LOG.debug('Thumbnail is up to date; skipping')
 				return
 
 
@@ -433,7 +438,7 @@ def filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 		if Path(f.split('[')[0]).exists():
 			existing_frames.append(f)
 	if len(existing_frames) < 2:
-		PRINT("NO FRAMES FOR FILMSTRIP: %s" % Path(frames[0]))
+		LOG.warn("Not enough frames for filmstrip: %s" % Path(frames[0]))
 		return
 
 	montage_cmd = ('{imagemagick}/montage -geometry {w}x{h}>+4+300 '
@@ -513,13 +518,15 @@ def extract_movie_frames(movie, frames, scale='', fps=24, whole_shitbang=False):
 		communicate = process.communicate()
 		result.append([outfile, command, round(time.time()-tm, 3)])
 		if not whole_shitbang:
-			PRINT(('    Frame %i (%i/%i) - %s sec (%s)'
-			       % (num, i+1, len(frames), round(time.time()-tm, 3), Path(outfile).stem)),
-	              what = 'create_thumbnails_detailed')
+			msg = ('    Frame %i (%i/%i) - %s sec (%s)'
+			       % (num, i+1, len(frames), round(time.time()-tm, 3), Path(outfile).stem))
+			LOG.nag(msg)
+			if print_: PRINT(msg)
 
-	PRINT(('    Exctracted %i movie frames in %s sec'
-	       % (len(frames), round(time.time()-TM, 3))),
-	       what = 'create_thumbnails_detailed')
+	msg = ('    Exctracted %i movie frames in %s sec'
+	       % (len(frames), round(time.time()-TM, 3)))
+	LOG.debug(msg)
+	if print_: PRINT(msg)
 	return result
 
 

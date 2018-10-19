@@ -20,12 +20,15 @@ def convert_thumbnail(source, target,
                       fill=None,
                       crop=False,
                       rotate=0,
+                      print_=True,
                       error_handling=qshot.thumbnail.ERROR_HANDLING):
 	LOG.debug('convert_thumbnail: %s, %s, %s' % (source, target, fit))
-	qshot.PRINT(("convert_image_25('{source}', '{target}', '{fit}', {source_width}, "
-	             "{source_height}, {target_width}, {target_height}, fill={fill}, "
-	             "crop={crop}, rotate={rotate}) # 3ui3j3").format(**locals()),
-	            what = 'create_thumbnails_detailed')
+	msg = ("convert_image_25('{source}', '{target}', '{fit}', {source_width}, "
+	       "{source_height}, {target_width}, {target_height}, fill={fill}, "
+	       "crop={crop}, rotate={rotate}) # 3ui3j3").format(**locals())
+	LOG.debug(msg)
+	if print_:
+		qshot.PRINT(msg, what='create_thumbnails_detailed')
 
 	if Path(target).exists():
 		Path(target).remove()
@@ -73,6 +76,7 @@ def convert_thumbnail(source, target,
 			#	flagstring += ' -rotate %i' % rotate
 			imagemagick_convert(source, target, define = 'jpeg:size=720x720',
 			                    flagstring = flagstring, overwrite = True, prnt=False)
+			LOG.debug('Call imagemagick_convert (2)')
 			return target
 
 		else:
@@ -109,6 +113,7 @@ def convert_thumbnail(source, target,
 			              '-extent {extent}')\
 			    .format(size=size, extent=extent)
 
+			LOG.debug('Call imagemagick_convert (3)')
 			imagemagick_convert(source, target,
 			                    #define = 'jpeg:size=640x480',
 			                    flagstring = FLAGSTRING,
@@ -122,7 +127,7 @@ def convert_thumbnail(source, target,
 
 
 def imagemagick_convert(source, dest, define='', resize=None, flagstring='',
-                        prnt=True, overwrite=False, overwrite_older=True,
+                        print_=True, overwrite=False, overwrite_older=True,
                         error_handling=qshot.thumbnail.ERROR_HANDLING, mogrify=False,
                         all_layers=False, **flags):
 	'''
@@ -185,8 +190,11 @@ def imagemagick_convert(source, dest, define='', resize=None, flagstring='',
 		exe = 'mogrify'
 	imagemagick = '%s/%s' % (IMAGEMAGICK, exe)
 	cmd = imagemagick + u' {define} "{source}"{psd_layer} {flagString} "{dest}"'.format(**locals())
-	if prnt:
-		print ('convert %s > %s\n    %s' % (source, dest, cmd))
+
+	msg = ('convert %s > %s\n    %s' % (source, dest, cmd))
+	LOG.debug(msg)
+	if print_:
+		print('convert %s > %s\n    %s' % (source, dest, cmd))
 
 	import subprocess
 	process = subprocess.Popen(cmd.strip(), shell=True,
@@ -212,6 +220,7 @@ def imagemagick_convert(source, dest, define='', resize=None, flagstring='',
 		elif error_handling=='strict':
 			raise ImageMagickError(stderr)
 		else:
+			LOG.error(stderr)
 			print stderr
 
 	return dest
