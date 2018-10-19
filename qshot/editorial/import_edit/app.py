@@ -128,11 +128,11 @@ class Importer(object):
 		        create_new_shots = True,
 		        auto_name_shots = True,
 		        dry_run = None,
-		        create_thumbnails = True):
+		        export_thumbnails = True):
 		# Todo: What args to pass to execute() and what to constructor
 		msg = ('Importer.execute(overwrite_data={overwrite_data},'
 		       ' auto_name_shots={auto_name_shots}, dry_run={dry_run},'
-		       ' create_thumbnails={create_thumbnails})'.format(**locals()))
+		       ' export_thumbnails={export_thumbnails})'.format(**locals()))
 		self._log.notice(msg);
 		print(msg)
 		sys.stdout.flush()
@@ -516,21 +516,6 @@ def create_version(app, project, sequence, shot, cut, paths, dry_run, changes,
 		_add_to_session(version)
 	return version
 
-
-def create_thumbnails(shots, overwrite=False, dry_run=False):
-	tm_total = time.time()
-	import qshot.thumbnail_party as filmstrip
-	for i, s in enumerate(shots): # new shots, changed shots?
-		for v in s.versions:
-			if not v._thumbnail or overwrite:
-				tm = time.time()
-				if not dry_run:
-					qshot.thumbnail_party.create_filmstrip(v)
-				LOG.debug('Created %s thumbnails in %s sec (%i of %i)'
-			         % (s.code, round(time.time()-tm, 1),
-			            i+1, len(shots)))
-	LOG.info('Created all thumbnails in %s sec' % round(time.time() - tm_total, 1))
-
 # ------------------------------------------------------------------------------
 
 
@@ -617,7 +602,7 @@ class ImportEdlApp(object):
 	def import_sequence(self,
 		                overwrite_data = True,
 		                auto_name_shots = True,
-		                create_thumbnails = False,
+		                export_thumbnails = False,
 	                    export_audio = False):
 
 		##--**`overwrite_data`**: If `True` (default), changes will be applied to
@@ -627,9 +612,9 @@ class ImportEdlApp(object):
 		##**`dry_run`**: Test creating the database records, but do not actually
 		## add them to the database.
 
-		##**`create_thumbnails`**: By default, thumbnails are created immediately,
+		##**`export_thumbnails`**: By default, thumbnails are created immediately,
 		## but here it is done in the next cell. This can take quite a while,
-		##so you can also call ``execute(create_thumbnails=False)``, then simply
+		##so you can also call ``execute(export_thumbnails=False)``, then simply
 		## run the importer again later to update the thumbnails.
 
 		self.init()
@@ -646,8 +631,8 @@ class ImportEdlApp(object):
 		if export_audio:
 			self.export_audio()
 
-		if create_thumbnails:
-			self.create_thumbnails()
+		if export_thumbnails:
+			self.export_thumbnails()
 
 		return self.importer
 
@@ -754,22 +739,30 @@ class ImportEdlApp(object):
 	def create_version(self, *args, **kwargs):
 		return create_version(self, *args, **kwargs)
 
-##	def create_thumbnails(self, overwrite=False):
-##		if not self.importer:
-##			self.importer = self._get_importer()
-##		if not self.importer.shots_all:
-##			if not self.importer.shots:
-##				self.importer._get_database_records()
-##			self.importer.shots_all = sorted(self.importer.shots.values(), key=lambda s: s.code) # hack
-##		self.importer.create_thumbnails(overwrite=overwrite)
-
-	def create_thumbnails(self, overwrite=False):
+	def export_thumbnails(self, overwrite=False):
+		LOG.info('Export thumbnails')
 		self.init()
 		shots = self.importer.shots_all
 		if not shots:
 			# Let's assume we've already created all the shots
 			shots = self.importer.shots.values()
-		create_thumbnails(shots, dry_run=self.dry_run, overwrite=overwrite)
+
+		tm_total = time.time()
+		from qshot.thumbnail_party import create_filmstrip
+		for i, s in enumerate(shots): # new shots, changed shots?
+			for v in s.versions:
+				if not v._thumbnail or overwrite:
+					tm = time.time()
+					if not self.dry_run:
+						# DO IT!
+						result = create_filmstrip(v, refresh=overwrite, print_=False)
+
+					msg = ('Created %s thumbnails in %s sec (%i of %i)'
+						      % (s.code, round(time.time()-tm, 1), i+1, len(shots)))
+					LOG.debug(msg); print(msg)
+
+		LOG.info('Created all thumbnails in %s sec' % round(time.time() - tm_total, 1))
+		print('Created all thumbnails in %s sec' % round(time.time() - tm_total, 1))
 
 	def _set_shotdata(self, cut, shot, dry_run=None): # plugin/hook
 		# _set_shotdata() is located on App, not Importer. Kind'a stupid, but it
