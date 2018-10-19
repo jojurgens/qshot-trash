@@ -1,10 +1,10 @@
 PROJECTNAME = 'qshot_test_project'
 SEQNAME = 'q030.0'
 EDITNAME = 'animatic3.5'
-DRY_RUN = False
+DRY_RUN = True
 
-VERSION = 2 # REALLY FUCKING IMPORTANT!
-CREATE_NEW_SEQUENCE = False# VERSION == 1
+VERSION = 3 # REALLY FUCKING IMPORTANT!
+CREATE_NEW_SEQUENCE = VERSION == 1
 
 # -----------------------------------------------------------------------------
 

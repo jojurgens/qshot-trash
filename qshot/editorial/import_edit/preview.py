@@ -106,6 +106,7 @@ class _ChangePreview(sdict):
 				create_shots.append(c)
 		self.create_shots = edl.EditList(create_shots)#._repr_html_()
 
+
 		self.get_edit_changes(shots, cuts)
 
 	def _repr_html_(self):
@@ -129,7 +130,11 @@ class _ChangePreview(sdict):
 
 		if self._options['show_shots']:
 			#html += '<br><h3>Create Shots</h3>'
+			html += '<b>New Shots</b>'
 			html += self.create_shots._repr_html_()
+			if self.edit_changes:
+				html += '<b>Changed Shots</b>'
+				html += self.edit_changes._repr_html_()
 
 		return html
 
@@ -138,7 +143,7 @@ class _ChangePreview(sdict):
 		for c in cuts:
 			if c.CODE in shots:
 				s = sdict(shots[c.CODE].extract())
-				x =  self._importer._apply_cutdata_to_shot(s, c)
+				x =  self._importer._apply_cutdata_to_shot(s, c, preview=True)
 				if x:
 					changes[c.CODE] = x
 		if changes:

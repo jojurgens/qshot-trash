@@ -389,7 +389,7 @@ class Importer(object):
 		self.shots_all.append(shot)
 		return shot
 
-	def _apply_cutdata_to_shot(self, shot, cut):
+	def _apply_cutdata_to_shot(self, shot, cut, preview=False):
 		# not sure if cut_in/out should be same
 		# todo: Move to visitor method
 		##if self._projectname=='knerten4': # move to override class
@@ -412,7 +412,8 @@ class Importer(object):
 
 		for key, new_value in change_values.items():
 			self.visitors.set_attr(self.app, shot, key, new_value,
-			                       self.dry_run, changes)
+			                       self.dry_run, changes,
+			                       this_is_a_preview_for_fucks_sake=preview)
 ##			old_value = getattr(shot, k)
 ##			if old_value != new_value:
 ##				changed[k] = [old_value, new_value]
@@ -699,18 +700,9 @@ class ImportEdlApp(object):
 	def export_audio(self, execute=True, overwrite=False, skip_existing=True, **kwargs):
 		# (self, app, project, sequence, shots, import_dir, edit_name=False,
 		#        path_movie='', path_audio='', path_edl='', version = None):
+		LOG.info('Export audio')
 		self.init()
-
 		from export_audio import ExportAudio
-		##if not self.importer:
-		##	self.importer = self._get_importer()
-		##if not self.importer.shots:
-		##	self.importer._get_database_records()
-		#shots = sorted(self.importer.shots.values(), key=lambda s: s['code'])
-		##if not shots:
-		##	warnings.warn('No shots found. Cannot create audio')
-		##	self._log.warn('No shots found. Cannot create audio')
-		##	return
 		shots = self.importer.shots_all
 		if not shots:
 			# Let's assume we've already created all the shots
@@ -718,17 +710,10 @@ class ImportEdlApp(object):
 
 		args = dict(project = self.importer.project,
 				    sequence = self.importer.sequence,
-		            #shots = sorted(self.importer.shots.values(), key=lambda s: s['code']),
 		            shots = sorted(shots, key=lambda s: s['code']),
-				    paths = self.paths,
-				    ##import_dir = self.args['import_dir'],
-				    ##custom_edit_name = self.args['edit_name'],
-		            ##path_movie = self.paths.movie,
-		            ##path_audio = self.paths.audio,
-		            ##path_edl = self.paths.edl,
-		            ##version = None)
-		            )
+				    paths = self.paths)
 		args.update(kwargs)
+
 		self.audio_exporter = ExportAudio(self, **args)
 		if execute:
 			self.audio_exporter.execute(overwrite = overwrite,
@@ -844,8 +829,10 @@ class Visitors(object):
 		LOG.nag2('Shot name: '+name)
 		return name
 
-	def set_attr(self, app, entity, key, value, dry_run=False, changes=None):
-		return support._update_attr(entity, key, value, dry_run, changes)
+	def set_attr(self, app, entity, key, value, dry_run=False, changes=None,
+	             this_is_a_preview_for_fucks_sake=False):
+		return support._update_attr(entity, key, value, dry_run, changes,
+		                            this_is_a_preview_for_fucks_sake=this_is_a_preview_for_fucks_sake)
 
 	def set_shotdata(self, app, cut, shot, dry_run=False):
 		"""Set code, project and sequence on shot"""

@@ -48,7 +48,7 @@ def import_animatic__ImportSequence(self):
 	return html
 
 LIST_TABLE_TEMPLATE = u"""
-<tt>qshot._ipython.LIST_TABLE_TEMPLATE</tt>
+<!-- qshot._ipython.LIST_TABLE_TEMPLATE -->
 <table
  class="table table-bordered table-striped table-hover table-condensed"
  style="font-size:12px; width={{width}}">

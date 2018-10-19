@@ -26,7 +26,7 @@ LOG_TEXT = []
 ##		   and (s.cut_out, s.cut_in) != (0,0):
 ##			raise Exception('cut_duration')
 
-def _update_attr(entity, key, value, dry_run=False, changes=None):
+def _update_attr(entity, key, value, dry_run=False, changes=None, this_is_a_preview_for_fucks_sake=False):
 	# Esto es tán rematadamente erroneo. Alguien ha debido estar borracho
 	# mientras editaba la animática
 	assert dry_run in (None, True, False, 0, 1), TypeError('dry_run')
@@ -34,10 +34,13 @@ def _update_attr(entity, key, value, dry_run=False, changes=None):
 	dry_run = False
 	old_value = getattr(entity, key)
 	if old_value != value:
-		LOG.nag2('<%s %s> %s = %s' % (entity.__tablename__,
-		                            entity.code, key, value))
-		if not dry_run:
+		if not any([dry_run, this_is_a_preview_for_fucks_sake]):
+			if not (this_is_a_preview_for_fucks_sake
+			        or (old_value in ('',None) and value in (None,''))):
+				LOG.nag2('<%s %s> %s = %s' % (entity.entity_type,
+					                          entity.code, key, value))
 			setattr(entity, key, value)
+
 		if changes is not None:
 			assert isinstance(changes, dict)
 			if isinstance(old_value, long):
@@ -87,3 +90,16 @@ def _extract_shotdata(shots, strip_thumbnails=False):
 ##	def flush(self):
 ##		# Needed for python 3 compatibility.
 ##		pass
+
+
+##from ipywidgets import interact, interactive, fixed, interact_manual
+##import ipywidgets as widgets
+##
+##OPTIONS = {}
+##def set_bool(key, **kwargs):
+##    OPTIONS.update(kwargs)
+##    print kwargs
+##
+##interact(lambda x: set_bool(x, 'DO_IT'), VAGINA_SALAT=False)
+##interact(lambda x: set_bool(x, 'DRY_RUN'), x=False)
+
