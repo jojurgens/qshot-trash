@@ -20,6 +20,15 @@ _FORMATTING_TEMPLATE = '%(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(m
 DISABLED_LEVELS = []
 
 class QshotLogger(logging.getLoggerClass()):
+	def __init__(self, name, level=logging.NOTSET):
+		super(QshotLogger, self).__init__(name, level)
+
+		# Hack: Set this emittedNoHandlerWarning to 1, to avoid that annyoing
+		# 'No handlers could be found for logger...' message until
+		# I can fix it for real
+		self.manager.emittedNoHandlerWarning = 1
+
+
 	def __repr__(self):
 		return "<%s (%s) at %s>" % (str(self.__class__).split("'")[1],
 		                            self.name,
@@ -30,6 +39,12 @@ class QshotLogger(logging.getLoggerClass()):
 		Low-level logging routine which creates a LogRecord and then calls
 		all the handlers of this logger to handle the record.
 		"""
+
+		# Hack: Set this emittedNoHandlerWarning to 1, to avoid that annyoing
+		# 'No handlers could be found for logger...' message until
+		# I can fix it for real
+		self.manager.emittedNoHandlerWarning
+
 		logging.Logger._log
 		# If `frame`, use tracback instead of original method, so that we can walk
 		# further up the stack. This is useful when the main function calls another
