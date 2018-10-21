@@ -42,6 +42,8 @@ class LoadManager(object):
 
 	def __init__(self, page):
 		self.page = page
+		assert isinstance(self.page, EntityPage)
+
 		self.PAGEDADDY = page
 		self.pageConfig = self.page.config_page
 		self.globalConfig = self.page.config_global

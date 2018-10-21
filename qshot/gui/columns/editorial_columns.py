@@ -189,8 +189,12 @@ class EditSummaryColumn(qgrid_columns.Column):
 		    'edit_out':    d['edit_out'],
 		    'edit_in_tc':  f2t(d['edit_in'], fps),
 		    'edit_out_tc': f2t(d['edit_out'], fps),
-		    'cut_duration': d['cut_duration'],
-		    'seconds': d['seconds']}
+		    'cut_duration': d['cut_duration']
+		}
+		if 'seconds' in d:
+			values['seconds'] = d['seconds']
+		else:
+			values['seconds'] = d['cut_duration'] / d['project']['fps']
 
 		cellDataX = {
 		    'value': values,

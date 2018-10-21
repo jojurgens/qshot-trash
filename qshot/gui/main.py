@@ -34,12 +34,12 @@ else:
 
 import qshot
 import _qshot_bootstrap
+import qshot._timing as _timing
 qshot._QGRID_ENTITY = False
 
 _tm = time.time()
 _SPLASHSCREEN.showMessage('Loading Scripts', True)
 
-tm = time.time()
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt, __version__
 
@@ -49,27 +49,28 @@ import qshot.application
 import qshot.config as CONFIG
 import qshot.commands
 import qshot.configg.gui as config_gui
-import qshot.gui.header as header
-import qshot.qt.window as qtwindow
 import qshot.icons2 as qicons
+import qshot.ui.icons.qrc
+from qshot.lib.dicts import DictMixin
+_timing._time_load('main packages', _tm)
+
+import qshot.application
+import qshot.gui.header as header
 import qshot.gui.main_pages
 import qshot.gui.misc as misc
 import qshot.gui.main_config as main_config
-import qshot.gui.header as header
-import qshot.ui.icons.qrc
-from qshot.lib.dicts import DictMixin
 import _gui_deprecated
 
-qshot.loggers2.QSHOT_LOGGER.info('Initial imports in {0:.2f} sec'.format(time.time()-tm))
+qshot.loggers2.QSHOT_LOGGER.info('Initial imports in {0:.2f} sec'.format(time.time()-_tm))
+_timing._time_load('main packages - all', _tm)
 _LOGNAME = loggers2.getLogName(__file__)
 
 # ==============================================================================
-import qshot.application
 if _qshot_bootstrap.WINDOW_APP_GUI_REFACTOR:
-	#_baseclasses = (qtwindow.MainWindow, qshot.application.Gui)
 	class _base(QtGui.QMainWindow, qshot.application.Gui):
 		pass
 else:
+	import qshot.qt.window as qtwindow
 	class _base(qtwindow.MainWindow):
 		pass
 
@@ -259,22 +260,24 @@ class QshotWindow(_base):
 	def _afterShow(self):
 		# Log startup timing
 		self.appx.gui._timing['startup'] = time.time()-TOTAL_TIME
-		#self.appx.gui._timing['startup_text'] = \
-		#    'Started Qshot in %s seconds' % round(self.appx.gui._timing['startup'],1)
-		#self._log.info(self.appx.gui._timing['startup_text'])
-		#print self.appx.gui._timing['startup_text'],'\n', ('-'*80)
-
-		# Set as window title as well, to easily see if we're doing our job
-		try:
-			windowTitle = ('Qshot {version} (startup: {startup:.1f} - scheme: {scheme:.2f}'
-				           .format(version = qshot.__version_string__,
-				                   startup = self.appx.gui._timing['startup'],
-				                   scheme = self.appx.gui._timing['scheme']['total_nostyle']))
-			if self.appx.gui._timing['scheme']['apply_style']:
-				windowTitle += '/style: {0:.2f})'.format(self.appx.gui._timing['scheme']['apply_style'])
-			else:
-				windowTitle += ')'
-		except KeyError:
+		##self.appx.gui._timing['startup_text'] = \
+		##    'Started Qshot in %s seconds' % round(self.appx.gui._timing['startup'],1)
+		##self._log.info(self.appx.gui._timing['startup_text'])
+		##print self.appx.gui._timing['startup_text'],'\n', ('-'*80)
+		if qshot.DEV:
+			# Set as window title as well, to easily see if we're doing our job
+			try:
+				windowTitle = ('Qshot {version} (startup: {startup:.1f} - scheme: {scheme:.2f}'
+					           .format(version = qshot.__version_string__,
+					                   startup = self.appx.gui._timing['startup'],
+					                   scheme = self.appx.gui._timing['scheme']['total_nostyle']))
+				if self.appx.gui._timing['scheme']['apply_style']:
+					windowTitle += '/style: {0:.2f})'.format(self.appx.gui._timing['scheme']['apply_style'])
+				else:
+					windowTitle += ')'
+			except KeyError:
+				windowTitle = 'Qshot %s' % qshot.__version_string__
+		else:
 			windowTitle = 'Qshot %s' % qshot.__version_string__
 
 		print('STARTED QSHOT: ' + windowTitle)
@@ -460,7 +463,7 @@ class QshotWindow(_base):
 		    ('Control+Alt+S', lambda: self.setPage('Shot'     , self.project), 'Go to Shot page'),
 		    ('Control+Alt+T', lambda: self.setPage('Task'     , self.project), 'Go to Task page'),
 		    ('Control+Alt+N', lambda: self.setPage('Note'     , self.project), 'Go to Note page'),
-		    ('Alt+V',         lambda: self.setPage('Version'  , self.project),  'Go to Version page'),
+		    ('Control+Alt+V', lambda: self.setPage('Version'  , self.project),  'Go to Version page'),
 		    ('Control+Alt+K', lambda: self.setPage('Take'     , self.project), 'Go to Take page'),
 		    ('Control+Alt+G', lambda: self.setPage(qshot.constants.GALLERY, self.project), 'Go to Gallery page'),
 		    ('-','-','-'),
@@ -819,8 +822,8 @@ class PageLoader(object):
 	def _reloadPage(self, reloadScripts=False):
 		self._log.debug('')
 		if reloadScripts:
-			import qshot.lib.debug
-			qshot.lib.debug.reload_scripts()
+			import qshot.core.support
+			qshot.core.support.reload_scripts()
 		self.w.qurrentPage.reloadGridFromPage()
 
 	def setDirtyPage(self, page_type, projectname):
@@ -841,11 +844,13 @@ class PageLoader(object):
 				# Crash on startup, June 1
 				page = 'Help'
 			self._log.debug(page)
-# go straight to note page if any new ones
-##			if w.gui._note_count[1]:
-##				if page!='Help':
-##					page = 'Note'
-##				#self.w.show_infXXo_popup('You have %i unread notes'%w.gui._note_count[1], 10)
+
+			# go straight to note page if any new ones
+			##if w.gui._note_count[1]:
+			##	if page!='Help':
+			##		page = 'Note'
+			##	#self.w.show_infXXo_popup('You have %i unread notes'%w.gui._note_count[1], 10)
+
 			if 'rv' in sys.executable:
 				page = 'Shot'
 			else:# or  # default initial page> move
@@ -855,7 +860,7 @@ class PageLoader(object):
 				if page=='Task':
 					page = 'MyTasks' # hahaha
 
-			if page in ('emptyWidget', None, ''):
+			if page in ('emptyWidget', 'PlayItem', None, ''):
 				page = 'Help'
 			self._log.debug('set initial page: %s' % page)
 			self._setPage(page)

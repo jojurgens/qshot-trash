@@ -43,23 +43,3 @@ class EntityPage_mainWidget(QtGui.QWidget):
 		self.config_page = page.config_page# or self.__class__.__name__
 		self.page = page
 		self.objectName2018 = QtGui.setObjectName2018(self, objectName2018)
-
-
-##import qshot.qt.window as qtwindow
-##import qshot.icons2 as qicons
-##
-##class CreateEntity(qtwindow.MainWindow):
-##	# Avoid qshot.lib.refresh errors
-##	before_save = QtCore.pyqtSignal()
-##	after_save = QtCore.pyqtSignal(list)
-##	shotgun_submit_done = QtCore.pyqtSignal()
-
-##	def __new__(cls, parent, project=None, sequence=None, standalone=False, **whatever):
-##		# dont remeber why we're using __new__
-##
-##		windowIcon = [qicons.qshot, qicons.maya_logo]['maya' in sys.executable]
-##
-##		logname = 'qgui.create_entities.Create' + cls.entity_type
-##		cls.__debug = qshot.loggers.register_logger(logname).debug
-##
-##		return qtwindow.MainWindow.__new__(cls)

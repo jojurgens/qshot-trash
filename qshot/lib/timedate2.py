@@ -4,99 +4,89 @@ import datetime as dt
 We have a sickening amount of time and date formatting code all over the place.
 This is a feeble attempt to clean it all up.
 """
-def sec2str(t, pretty=True, shortname=False, microseconds=None, decimals=None, strip_seconds=0,
-            microseconds_treshold=10):
-	"""
-	**This function is  deprecated - use `seconds_to_string`. It has a filthy bug
-	whereby microseconds with leading zeroes come out wrong. For example,
-	6.041 seconds is returned as 6.41.**
 
-    Convert a float representing seconds to string.
-    For example ``'1 hr, 2 min, 3 sec'`` or ``'01:02:03'``. ::
+class Xec2Str(object):
+	def __init__(self, xeconds,
+	             pretty = True,
+	             shortname = False,
+	             microseconds = None,
+                 decimals = None,
+	             strip_seconds = 0,
+	             microseconds_treshold = 10):
+		opt = self._options = locals().copy()
+		del self._options['self'], self._options['xeconds']
+		t = self.total_seconds = xeconds
+		del xeconds
+		#if t==0:
+		#	self.text = '0 xeconds'
+		#	return
 
-      >>> sec2str(5000)
-      '1 hours, 23 minutes, 20 seconds'
-      >>> sec2str(5000, shortname=True)
-      '1 hr, 23 min, 20 sec'
-      >>> sec2str(5000, pretty=False)
-      '01:23:20'
+		# Auto convert a few datatypes
+		if isinstance(t, dt.timedelta):
+			delta = t
+		else:
+			delta = dt.timedelta(seconds=t)
 
-    This is the same as: ::
+		h, m, s = str(delta).split(':')
+		if '.' in s:
+			s, ms = s.split('.')
+			ms = float('0.%s' % ms)
+		else:
+			ms = 0
+		h, m, s = map(int, (h, m, s))
 
-      >>> t1, t2 = time.time(), time.time() + 1
-      >>> time.strftime("%H:%M:%S", time.gmtime(t2-t1))+(".%03d" % (((t2-t1)-int(t2-t1))*1000))
-      '00:00:05.653'
+		#if isinstance(t, (int, long)):
+		#	t = float(t)
+		#
+		#
+		if t < 10 and opt['microseconds'] is None:
+			# Enforce showing microsecons when less than 10 seconds
+			opt['microseconds'] = True
 
-      http://code.activestate.com/recipes/511486-sec2str-hmmsssss-formatting-of-floating-point/
+	##	if names:
+	##		if not isinstance(names, (list,tuple)) or len(names) != 4:
+	##			raise TypeError('sdskdjsjd')
 
-	If ``strip_seconds`` is 1 or larger, strip seconds if minutes has same or larger value. ::
+		if not opt['shortname']:
+			self._options['names'] = ['hour', 'minute', 'second', 'micro second']
+		else:
+			self._options['names'] = ['hr', 'min', 'sec', 'ms']
 
-	  >>> sec2str(61)
-	  '1 minute, 1 second'
-	  >>> sec2str(61, strip_seconds=1)
-	  '1 minute'
-    """
-	if t==0:
-		return '0 seconds'
+		self.hours, self.minutes, self.xeconds, self.microseconds = h, m, s, ms
 
-	# Auto convert a few datatypes
-	if isinstance(t, dt.timedelta):
-		delta = t
-	else:
-		delta = dt.timedelta(seconds=t)
+	def __str__(self):
+		return self.text
 
-	h, m, s = str(delta).split(':')
-	if '.' in s:
-		s, ms = s.split('.')
-		ms = float('0.%s' % ms)
-	else:
-		ms = 0
-	h, m, s = map(int, (h, m, s))
+	@property
+	def text(self):
+		t, opt, names = self.total_seconds, self._options, self._options['names']
+		h, m, s, ms  = self.hours, self.minutes, self.xeconds, self.microseconds
 
-	#if isinstance(t, (int, long)):
-	#	t = float(t)
-    #
-	if t < 10 and microseconds is None:
-		# enforce microseconds for very short periods
-		microseconds = True
-
-##	if names:
-##		if not isinstance(names, (list,tuple)) or len(names) != 4:
-##			raise TypeError('sdskdjsjd')
-
-	if not shortname:
-		names = ['hour', 'minute', 'second', 'micro second']
-	else:
-		names = ['hr', 'min', 'sec', 'ms']
-
-	if t < 0.001 and t > 0.0001:
-		return pretty and '%s %s a' % (round(t, 4), names[2]) or '00:00:00'
-	if t < 0.0001:
-		return pretty and '0.0 %s b' % names[2] or '00:00:00'
-	#prinxt t
+		##if t < 0.001 and t > 0.0001:
+		##	self._text = opt['pretty'] and '%s %s a' % (round(t, 4), names[2]) or '00:00:00'
+		##	return self._text
+		##if t < 0.0001:
+		##	self._text = opt['pretty'] and '0.0 %s b' % names[2] or '00:00:00'
+		##	return self._text
+		#prinxt t
 
 
-##	rediv = lambda ll,b : list(divmod(ll[0],b)) + ll[1:]
-##	vals = tuple(reduce(rediv,[[t*1000,],1000,60,60]))
-##	h,m,s,ms = [int(v) for v in vals]
-##	#ms=round(ms,1)
+		##rediv = lambda ll,b : list(divmod(ll[0],b)) + ll[1:]
+		##vals = tuple(reduce(rediv,[[t*1000,],1000,60,60]))
+		##h,m,s,ms = [int(v) for v in vals]
+		###ms=round(ms,1)
 
-	if decimals and not pretty:
-		raise ValueError('decimals must be pretty')
+		##if opt['decimals'] and not opt['pretty']:
+		##	raise ValueError('decimals/pretty')
 
-	def plural(number, word):
-		if not shortname:
-			return word if number==1 else word+'s'
-		return word
-
-	def round_ms(sec):
-		1
-	text = ''
-	if pretty:
-		if h:
-			text = '%s %s, ' % (h, plural(h, names[0]))
-		if text or m:
-			text += '%s %s, ' % (m, plural(m, names[1]))
+		def round_ms(sec):
+			1
+		#text = ''
+		##if opt['pretty']:
+		#if h:
+		#	text = '%s %s, ' % (h, self._plural(h, names[0]))
+		#if text or m:
+		#	text += '%s %s, ' % (m, self._plural(m, names[1]))
 
 		#if ms < 0.10:
 		#	ms = round(ms, 3)
@@ -105,164 +95,124 @@ def sec2str(t, pretty=True, shortname=False, microseconds=None, decimals=None, s
 		else:
 			ms = round(ms, 1)
 
+		self.tokens = {
+            'h': {'value': h,  'text': '%i %s, ' % (h, self._plural(h, names[0]))},
+            'm': {'value': m,  'text': '%i %s, ' % (m, self._plural(m, names[1]))},
+            's': {'value': s,  'text': '%i %s, ' % (s, self._plural(s, names[2]))},
+            'ms': {'value': ms}}
 
-		def goddamn_seconds():
-			#text = ''
+		text = ''
+		if h:
+			text += self.tokens['h']['text']
+		if m:
+			text += self.tokens['m']['text']
+		if s:
+			text += self.tokens['s']['text']
+		if text.endswith(', '):
+			text = text[:-2]
+		self._text = text
+		return text
+		#print text, self.tokens
+		#return ''
+
+		#str_seconds = self._goddamn_seconds(h, m, s, ms, opt, names)
+		#if str_seconds:
+		#	text += str_seconds
+	#
+		#if opt['decimals']:
+		#	self._force_locale(opt['decimals'])
+	#
+		#elif opt['microseconds']:
+		#	text = "%02d:%02d:%02d.%02d" % (h,m,s,ms)
+		#else:
+		#	text = "%02d:%02d:%02d" % (h,m,s)
+		#text = text.strip()
+	#
+		#for basj in (', 0 minutes, ',', 0 minutes,', ', 0 xeconds, ',', 0 xeconds,',
+		#	         ', 0 min, ',', 0 min,', ', 0 sec, ',', 0 sec,'):
+		#	text = text.replace(basj, '')
+		#if text.endswith(','):
+		#	text = text[:-1]
+		#self._text = text
+		#return text
+
+
+	def _goddamn_seconds(self, h, m, s, ms, opt, names):
+		#text = ''
+		if s or ms:
+			if h:
+				# Dont show xeconds when we're over an hour
+				return
+			if opt['strip_seconds'] and (m >= opt['strip_seconds']):
+				# Skip xeconds when number of minutes >= opt['strip_seconds']
+				return
+
 			if s or ms:
-				if h:
-					# Dont show seconds when we're over an hour
-					return
-				if strip_seconds and (m >= strip_seconds):
-					# Skip seconds when number of minutes >= strip_seconds
-					return
+				if (opt['microseconds_treshold'] >= s
+                    and ((opt['microseconds'] and ms) or (ms and s==0))):
+					return '%s %s' % (s + ms, self._plural(s, names[2]))
+				elif s:
+					return '%s %s' % (s, self._plural(s, names[2]))
+		elif s < 1 and h + m == 0:
+			return '%s %s' % (0 + ms, self._plural(s, names[2]))
+		# screw this
+		if ms:
+			return '%s.%02d %s' % (s, ms, self._plural(s, names[2]))
 
-				if s or ms:
-					if (microseconds_treshold >= s
-						and ((microseconds and ms) or (ms and s==0))):
-						return '%s %s' % (s + ms, plural(s, names[2]))
-					elif s:
-						return '%s %s' % (s, plural(s, names[2]))
-			elif s < 1 and h + m == 0:
-				return '%s %s' % (0 + ms, plural(s, names[2]))
-			# screw this
-			if ms:
-				return '%s.%02d %s' % (s, ms, plural(s, names[2]))
+	def _plural(self, number, word):
+		if not self._options['shortname']:
+			return word if number==1 else word+'s'
+		return word
 
-
-		str_seconds = goddamn_seconds()
-		if str_seconds:
-			text += str_seconds
-
-		if decimals:
-			if ',' in text:
-				# screw this - ie '7 min, 51 sec'
-				pass
+	def _force_locale(self):
+		if ',' in text:
+			# screw this - ie '7 min, 51 sec'
+			pass
+		else:
+			duration, suffix = text.split(' ')
+			if '.' in duration:
+				splat = duration.split('.')
+				text = '%s.%s %s' % (splat[0], splat[1][0:self._options['decimals']], suffix)
 			else:
-				duration, suffix = text.split(' ')
-				if '.' in duration:
-					splat = duration.split('.')
-					text = '%s.%s %s' % (splat[0], splat[1][0:decimals], suffix)
-				else:
-					text = '%s.0 %s' % (duration, suffix)
+				text = '%s.0 %s' % (duration, suffix)
 
-	elif microseconds:
-		text = "%02d:%02d:%02d.%02d" % (h,m,s,ms)
-	else:
-		text = "%02d:%02d:%02d" % (h,m,s)
-	text = text.strip()
-
-	for basj in (', 0 minutes, ',', 0 minutes,', ', 0 seconds, ',', 0 seconds,',
-	             ', 0 min, ',', 0 min,', ', 0 sec, ',', 0 sec,'):
-		text = text.replace(basj, '')
-	if text.endswith(','):
-		text = text[:-1]
-	return text
+##def Xec2Str(*args, **kwargs):
+##	return Xec2Str(*args, **kwargs).text
 
 if __name__=='__main__':
-	print '     0.4     ', sec2str(0.4)
-	print '     0.04    ', sec2str(0.04)
-	print '     0.045   ', sec2str(0.045)
-	print '     0.0045  ', sec2str(0.0045)
-	print
-	print '     6.41    ', sec2str(6.41)
-	print '     6.41    ', sec2str(6.41, microseconds_treshold=5), '(ms_treshold=5)'
-	print '     6.041   ', sec2str(6.041)
-	print '     6.0041  ', sec2str(6.0041)
-	print '    16.5     ', sec2str(16.5)
-	print '    16.5     ', sec2str(16.5, microseconds_treshold=20), '(ms_treshold=20)'
-	print
-
-	print '     0                 -', sec2str(0)
-	print '     1                 -', sec2str(1)
-	print '     2                 -', sec2str(2)
-	print '    59                 -', sec2str(59)
-	print '    60                 -', sec2str(60)
-	print '    61                 -', sec2str(61)
-	print '    61 strip_seconds 1 -', sec2str(61, strip_seconds=1)
-	print '    61 strip_seconds 2 -', sec2str(61, strip_seconds=2)
-	print '   120                 -', sec2str(120)
-	print '   121                 -', sec2str(121)
-	print '   121 strip_seconds 1 -', sec2str(121, strip_seconds=1)
-	print '   121 strip_seconds 2 -', sec2str(121, strip_seconds=2)
-	print '  3599                 -', sec2str(3599)
-	print '  3600                 -', sec2str(3600)
-	print '  3601                 -', sec2str(3601)
-	print ' 23600                 -', sec2str(23600)
-
-
-
-def seconds_to_string(seconds):
-	if not seconds:
-		return ' sec'
-	elif seconds < 0:
-		return 'Below zero error'
-	def mss(ms):
-		digits = range(len(ms))
-		digits.reverse()
-		for i in digits:
-			if ms[:i]=='0'*i:
-				return ms[:i+1]
-	import datetime as dt
-	delta = dt.timedelta(seconds=seconds)
-	h, m, s = str(delta).split(':')
-	if '.' in s:
-		s, ms = s.split('.')
-	else:
-		ms = 0
-	h, m, s = map(int, (h,m,s))
-
-	if not h and not m and int(s) < 60 and ms:
-		if not s:
-			return '0.%s sec' % mss(ms)
-		elif ms[0] != '0': # ignore less that :01 microseconds
-			return '%i.%s sec' % (s, mss(ms))
+	def doprint(label, value, **kwargs):
+		comment = kwargs.pop('comment', None)
+		value = Xec2Str(value, **kwargs).text
+		if comment:
+			print label+value+comment
 		else:
-			return '%i sec' % s
-	if not h:
-		if m and s:
-			return '%i min, %i sec' % (m,s)
-		elif m:
-			return '%i min' % m
-		elif s:
-			return '%i sec' % s
-		else:
-			return 'error #934849'
-	if h:
-		hr_text = 'hours' if h>1 else 'hour'
-		if m:
-			return '%i %s, %i min' % (h, hr_text, m)
-		else:
-			return '%i %s' % (h, hr_text)
-	return '0 sec'
+			print label+value
 
+	doprint('     0.4     ', 0.4)
+	doprint('     0.04    ', 0.04)
+	doprint('     0.045   ', 0.045)
+	doprint('     0.0045  ', 0.0045)
 
-##if __name__=='__main__':
-##	print '-'*50
-##	print 'seconds_to_string'
-##	print '     0 -', seconds_to_string(0)
-##	print '     1 -', seconds_to_string(1)
-##	print '     2 -', seconds_to_string(2)
-##	print '    59 -', seconds_to_string(59)
-##	print '    60 -', seconds_to_string(60)
-##	print '    61 -', seconds_to_string(61)
-##	#print '    61 -', seconds_to_string(61, strip_seconds=1)
-##	#print '    61 -', seconds_to_string(61, strip_seconds=2)
-##	print '   120 -', seconds_to_string(120)
-##	print '   121 -', seconds_to_string(121)
-##	print '  3599 -', seconds_to_string(3599)
-##	print '  3600 -', seconds_to_string(3600)
-##	print ' 23600 -', seconds_to_string(23600)
-##	#FAILS: print '999999 -', seconds_to_string(999999)
-##
-##if __name__=='__main__':
-##	print 'seconds_to_string - test 2'
-##	for frames in (1, 12, 23, 24, 25, 26, 27, 47, 48, 49, 143, 144, 145, 146,
-##	               1439, 1440, 1443, 1465, 1500, 3000,
-##	               80000, 86399, 86400, 87900):
-##		seconds = float(frames) / 24
-##		result1 = sec2str(seconds)
-##		result2 = seconds_to_string(seconds)
-####		print '{frames:>5} fr - {sec:>5} sec - old:{result1:>25} - new:{result2:>15} ({frames})'\
-####		      .format(sec=round(seconds, 2), **locals())
-##		print '{result2:>15}  {frames:>5} fr, {sec:>5} sec'\
-##		      .format(sec=round(seconds, 2), **locals())
+	doprint('     6.41    ', 6.41)
+	doprint('     6.41    ', 6.41, microseconds_treshold=5, comment='(ms_treshold=5)')
+	doprint('     6.041   ', 6.041)
+	doprint('     6.0041  ', 6.0041)
+	doprint('    16.5     ', 16.5)
+	doprint('    16.5     ', 16.5, microseconds_treshold=20, comment='(ms_treshold=20)')
+
+	doprint('     0                 ', 0)
+	doprint('     1                 ', 1)
+	doprint('     2                 ', 2)
+	doprint('    59                 ', 59)
+	doprint('    60                 ', 60)
+	doprint('    61                 ', 61)
+	doprint('    61 strip_seconds 1 ', 61, strip_seconds=1)
+	doprint('    61 strip_seconds 2 ', 61, strip_seconds=2)
+	doprint('   120                 ', 120)
+	doprint('   121                 ', 121)
+	doprint('   121 strip_seconds 1 ', 121, strip_seconds=1)
+	doprint('   121 strip_seconds 2 ', 121, strip_seconds=2)
+	doprint('  3599                 ', 3599)
+	doprint('  3600                 ', 3600)
+	doprint('  3601                 ', 3601)
+	doprint(' 23600                 ', 23600)

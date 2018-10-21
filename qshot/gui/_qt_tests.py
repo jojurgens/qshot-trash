@@ -34,7 +34,7 @@ class EditColumnTest(object):
 		return page, view
 
 	def editAssetDescription(self):
-		page, view = self.setPage('Asset', 'big_buck_bunny')
+		page, view = self.setPage('Asset', qshot.config.default_projects['big_buck_bunny'])
 		view.showColumn('description')
 
 		# Double click and write into description cell
