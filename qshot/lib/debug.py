@@ -59,6 +59,11 @@ def reload_scripts():
 	print '\nqshot.lib.refresh.refresh()'
 	import qshot.lib.refresh
 	qshot.lib.refresh.refresh(None)
+
+	# Some Qshot modules are imported by magic and then cached, so need
+	# to clear the cache as well
+	import qshot.core.support
+	qshot.core.support._MODULES.clear()
 	print '-'*100
 
 def swallow_stdout():

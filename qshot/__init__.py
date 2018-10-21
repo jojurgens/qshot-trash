@@ -197,8 +197,8 @@ def wing():
 	qshot.lib.debug.wing()
 
 def refresh():
-	from qshot.lib.refresh import refresh
-	refresh()
+	import qshot.lib.debug
+	qshot.lib.debug.reload_scripts()
 
 def moviedrop(startfile=True):
 	import os
@@ -215,7 +215,6 @@ def find(*args, **kwargs):
 def find_one(*args, **kwargs):
 	import qshot.api
 	return qshot.api.find_one(*args, **kwargs)
-
 
 import qshot.loggers as _loggers
 class Command(object):
