@@ -1,7 +1,6 @@
 __all__ = ['GridSelectCombo', 'connectComboToGrid']
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
-from qshot.qt.widgets.crap.ugly_old_completerCombo import CompleterCombo
 from qshot.loggers import register_logger, get_logname
 import qshot.configg.gui as gui
 import qshot.config2.color as colorconf
@@ -69,7 +68,7 @@ class GridSelectCombo(QtGui.QWidget):
 
 	def build(self):
 		self.__debug('')
-		self.combo = CompleterCombo()
+		self.combo = QtGui.QComboBox()
 		if HAKKE_REFACTOR==1:
 			lineEdit = _comboLineEdit(self)
 			self.combo.setLineEdit(lineEdit)
@@ -117,7 +116,8 @@ class GridSelectCombo(QtGui.QWidget):
 
 		self.combo.blockSignals(True)
 		self.combo.clear()
-		self.combo.setItems(items)
+		for item in items:
+			self.combo.addItem(item)
 
 		if preSelect:
 			self.setValue(preSelect)
