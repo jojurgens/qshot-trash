@@ -899,7 +899,8 @@ class Gui(object):
 		from qshot.qt import Qt
 		self.window.setCursor(Qt.ArrowCursor)
 
-	def apply_dark_scheme(self, scheme=SCHEME, plastique=True, applyPalette=True, refresh=False):
+	def apply_dark_scheme(self, scheme=SCHEME, plastique=True, applyPalette=True,
+	                      refresh=False, widget=None):
 		if refresh:
 			import qshot.configg.colors.dark as darkcss
 			css = darkcss.default_stylesheet(reload_css=True)
@@ -910,11 +911,12 @@ class Gui(object):
 		import qshot.qt.style
 		if _IS_MAYA or 'houdini' in sys.executable:
 			return
-		if _qshot_bootstrap.WINDOW_APP_GUI_REFACTOR:
-			widget = self
-		else:
-			widget = (self.window.centralWidget() \
-				      if hasattr(self.window, 'centralWidget') else self.window)
+		if widget is None:
+			if _qshot_bootstrap.WINDOW_APP_GUI_REFACTOR:
+				widget = self
+			else:
+				widget = (self.window.centralWidget() \
+					      if hasattr(self.window, 'centralWidget') else self.window)
 		timing = qshot.qt.style.applyStyle(widget, scheme, applyPalette)
 		self._timing['scheme'] = timing
 

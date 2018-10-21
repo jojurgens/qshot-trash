@@ -5,8 +5,6 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
 from _qshot_bootstrap import SPLASHSCREEN
 
-
-SPLASHSCREEN.showMessage('Loading qshot.qgrid')
 import qshot._timing as _timing
 import qshot.loggers2 as loggers
 _LOGNAME = loggers.get_logname(__file__)

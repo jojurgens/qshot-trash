@@ -3,7 +3,8 @@
 from random import randint
 import datetime
 import qshot
-from  qshot import Path
+import qshot.core
+from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 
@@ -151,11 +152,10 @@ class FilmStripColumn(qgrid_columns.Column):
 
 COLUMNS = [
     {'code': 'thumbnail',
-     'nicename': 'drit',
+     'nicename': 'Thumb',
      'datatype': 'filmstrip'},
     {
         'code': 'image',
-        'nicename': 'kuk',
         'datatype': 'image',
         'editable': False,
         'width': IMAGEWIDTH,
@@ -172,6 +172,7 @@ DATA = []
 for i in range(10):
 	d = {}
 	d['code']  = 'demo-%i' % i
+	d['id']  = i
 	d['image']  = qicons.ICONS + 'BigBuckBunny_640.png'
 	d['icon'] = qicons.balls.green
 	d['_thumbnail'] = str({'filmstrip': {'created_at': datetime.datetime(2018, 1, 30, 14, 37, 0, 847000),
@@ -180,11 +181,11 @@ for i in range(10):
 	                                 'gapsize': 25L,
 	                                 'imageHeight': 180,
 	                                 'imageWidth': 5120,
-	                                 'path': Path(qshot.STORAGE + '/thumbnails/kutoppen/Version/80573/q001.0_s001.0_filmstrip_%i.jpg'),
+	                                 'path': Path(qshot.STORAGE + '/thumbnails/big_buck_bunny/Version/67/q001.0_s001.0_filmstrip_%i.jpg'),
 	                                 'sizes': '320'},
 	                   'thumbnail': {'created_at': datetime.datetime(2018, 1, 30, 14, 37, 0, 847000),
 	                                 'imageHeight': 72,
-	                                 'path': Path(qshot.STORAGE + '/thumbnails/kutoppen/Version/80573/q001.0_s001.0_thumbnail_%i.jpg'),
+	                                 'path': Path(qshot.STORAGE + '/thumbnails/big_buck_bunny/Version/67/q001.0_s001.0_thumbnail_%i.jpg'),
 	                                 'sizes': [64, 128, 240, 320, 512, 720],
 	                                 'sourceframe': 1199},
 	                   })
@@ -293,10 +294,12 @@ class DemoWindow(QtGui.QMainWindow):
 		self.verticalLayout = QtGui.QHBoxLayout(self.centralwidget)
 		self.setCentralWidget(self.centralwidget)
 
+		app = qshot.core.Application(
+		    id_2018=[qshot.__id2__,'Demo/Thumbnails'])
 		self.grid = Controller(
-		    name = 'qGrid Demo',
-			app_id = ['demo', '1'],
+		    objectName2018 = 'qGrid Demo',
 		    # initialView = 'boxView',
+		    APPX = app,
 			data = DATA,
 			columnConfig = COLUMNS
 		)
