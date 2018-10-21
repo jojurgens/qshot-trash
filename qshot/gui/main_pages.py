@@ -341,12 +341,6 @@ class PageManager(QtGui.QWidget):
 		else:
 			self.stackedLayout.setCurrentWidget(page.widget)
 
-##		# darn ugly hack to fix problem with disappearing sideBar layouts
-##		# no idea if we still need this
-##		window = self.parent().parent()
-##		window.resize(window.width()+1, window.height()+1)
-##		window.resize(window.width()-1, window.height()-1)
-
 		if clear:
 			page.clear()
 		self.stackedLayout.currentWidget().show()
@@ -360,8 +354,6 @@ class PageManager(QtGui.QWidget):
 			page.pageGrid.view3().setFocus()
 		except:
 			pass
-
-
 		return page
 
 	_pages2017 = {}
@@ -499,7 +491,6 @@ class PageSet(QtGui.QTabWidget):
 		self._tabCount += 1
 		nextTab = SecondaryTab(self, self.pageType, self.project)
 		nextTab.secondaryTabAdded.connect(self.addPage)
-		#super(PageSet, self).addTab(nextTab, ima.icon2('plus'), self._addTabText)
 		super(PageSet, self).addTab(nextTab, self._addTabText)
 
 	def addPage(self, layout):
@@ -512,7 +503,6 @@ class PageSet(QtGui.QTabWidget):
 
 		nextTab = SecondaryTab(self, self.pageType, self.project)
 		nextTab.secondaryTabAdded.connect(self.addPage)
-		#super(PageSet, self).addTab(nextTab, ima.icon2('plus'), self._addTabText)
 		super(PageSet, self).addTab(nextTab, self._addTabText)
 
 		self.secondaryTabAdded.emit(self, self.pageType, self.project,

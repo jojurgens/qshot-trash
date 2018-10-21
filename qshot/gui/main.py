@@ -260,22 +260,24 @@ class QshotWindow(_base):
 	def _afterShow(self):
 		# Log startup timing
 		self.appx.gui._timing['startup'] = time.time()-TOTAL_TIME
-		#self.appx.gui._timing['startup_text'] = \
-		#    'Started Qshot in %s seconds' % round(self.appx.gui._timing['startup'],1)
-		#self._log.info(self.appx.gui._timing['startup_text'])
-		#print self.appx.gui._timing['startup_text'],'\n', ('-'*80)
-
-		# Set as window title as well, to easily see if we're doing our job
-		try:
-			windowTitle = ('Qshot {version} (startup: {startup:.1f} - scheme: {scheme:.2f}'
-				           .format(version = qshot.__version_string__,
-				                   startup = self.appx.gui._timing['startup'],
-				                   scheme = self.appx.gui._timing['scheme']['total_nostyle']))
-			if self.appx.gui._timing['scheme']['apply_style']:
-				windowTitle += '/style: {0:.2f})'.format(self.appx.gui._timing['scheme']['apply_style'])
-			else:
-				windowTitle += ')'
-		except KeyError:
+		##self.appx.gui._timing['startup_text'] = \
+		##    'Started Qshot in %s seconds' % round(self.appx.gui._timing['startup'],1)
+		##self._log.info(self.appx.gui._timing['startup_text'])
+		##print self.appx.gui._timing['startup_text'],'\n', ('-'*80)
+		if qshot.DEV:
+			# Set as window title as well, to easily see if we're doing our job
+			try:
+				windowTitle = ('Qshot {version} (startup: {startup:.1f} - scheme: {scheme:.2f}'
+					           .format(version = qshot.__version_string__,
+					                   startup = self.appx.gui._timing['startup'],
+					                   scheme = self.appx.gui._timing['scheme']['total_nostyle']))
+				if self.appx.gui._timing['scheme']['apply_style']:
+					windowTitle += '/style: {0:.2f})'.format(self.appx.gui._timing['scheme']['apply_style'])
+				else:
+					windowTitle += ')'
+			except KeyError:
+				windowTitle = 'Qshot %s' % qshot.__version_string__
+		else:
 			windowTitle = 'Qshot %s' % qshot.__version_string__
 
 		print('STARTED QSHOT: ' + windowTitle)
@@ -858,7 +860,7 @@ class PageLoader(object):
 				if page=='Task':
 					page = 'MyTasks' # hahaha
 
-			if page in ('emptyWidget', None, ''):
+			if page in ('emptyWidget', 'PlayItem', None, ''):
 				page = 'Help'
 			self._log.debug('set initial page: %s' % page)
 			self._setPage(page)
