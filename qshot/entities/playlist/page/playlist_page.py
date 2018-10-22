@@ -35,33 +35,33 @@ class CustomTabTest(QtGui.QWidget):
 		super(CustomTabTest, self).showEvent(event)
 
 
-class LoadManager(entity_page.LoadManager):
-	#def __init__(self, *args, **kwargs):
-	#	super(LoadManager, self).__init__(*args, **kwargs)
-    #
-	#	# Help the IDE navigation:
-	#	assert isinstance(self.page, Page)
-
-	def gigaLoad(self,
-             filters = None,
-             FILTER_GETTER_HACK = None,
-             parentEntities=None,
-             clear=True,
-             force=False,
-             inject=None,
-             maintain_selection=True,
-             caller='Assetfile-page',
-             injectRows2018 = False,
-             step=''):
-		# Help the IDE navigation:
-		from qshot.gui.pages.entity_grid_load import GridLoader
-		from qshot.qgrid2.controller import Controller
-		assert isinstance(self.page.pageGrid, Controller)
-		assert isinstance(self.page.pageGrid.LOADER, GridLoader)
-
-		conditionHack = {'conditions': [['id', 'is_not', 0]],
-		                 'operator': 'all'}
-		self.page.pageGrid.LOADER.load17(conditionHack)
+##class LoadManager(entity_page.LoadManager):
+##	#def __init__(self, *args, **kwargs):
+##	#	super(LoadManager, self).__init__(*args, **kwargs)
+##    #
+##	#	# Help the IDE navigation:
+##	#	assert isinstance(self.page, Page)
+##
+##	def gigaLoad(self,
+##             filters = None,
+##             FILTER_GETTER_HACK = None,
+##             parentEntities=None,
+##             clear=True,
+##             force=False,
+##             inject=None,
+##             maintain_selection=True,
+##             caller='Assetfile-page',
+##             injectRows2018 = False,
+##             step=''):
+##		# Help the IDE navigation:
+##		from qshot.gui.pages.entity_grid_load import GridLoader
+##		from qshot.qgrid2.controller import Controller
+##		assert isinstance(self.page.pageGrid, Controller)
+##		assert isinstance(self.page.pageGrid.LOADER, GridLoader)
+##
+##		conditionHack = {'conditions': [['id', 'is_not', 0]],
+##		                 'operator': 'all'}
+##		self.page.pageGrid.LOADER.load17(conditionHack)
 
 
 class Page(entity_page.EntityPage, playback.PlaybackMixin):

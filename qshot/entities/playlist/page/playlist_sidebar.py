@@ -28,7 +28,7 @@ class SideBarGui(sidebar.SideBarGui):
 
 
 class SideBar(sidebar.SideBar):
-	page_type = 'Playlist'
+	page_type = 'VaginaMonokkel' # do we need this?
 	_guiClass = SideBarGui
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(PlayItem)')
 
@@ -37,25 +37,24 @@ class SideBar(sidebar.SideBar):
 		if filters.get('custom_search_filter', None):
 			return filters
 
-		def make_condition(clauses):
-			if clauses:
-				return {
-				    'operator': 'all',
-				    'hello': '2fo22-'+str(self),
-				    'conditions':  clauses}
-			return {}
+		listWidget = self.boxes[c.sbrev_playlists].content
+		isinstance(listWidget, PlayListWidget)
+		playlist_ids = [x['id'] for x in listWidget.selectedEntities()]
 
-		playlist_ids = [x['id'] for x in
-		                self.boxes['playlist'].listWidget.selectedShitBang()]
-		_project_id = self.config_page['project']['id']
 		if playlist_ids:
-			filters['conditions'] = make_condition([
-			    ['project_id','is',[_project_id]],
-			    ['playlist_id', 'is', playlist_ids]])
-			filters['HACK-playlist_id'] = playlist_ids[0]
+			filters['conditions'] = self.makeCondition([['playlist_id', 'is', playlist_ids]])
 		else:
 			return []
 		return filters
+
+	def makeCondition(self, clauses):
+		if clauses:
+			return {
+		        'operator': 'all',
+		        'hello': '2fo22-'+str(self),
+		        'conditions':  clauses}
+		return {}
+
 
 class StatusBox(sidebar_box2.ListFilterBox):
 

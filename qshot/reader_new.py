@@ -417,6 +417,23 @@ def find_shots(conditions = None,
 		shotlist.fetch_custom_columns()
 	return shotlist
 
+def find_playlist(conditions = None,
+                  project = None,
+                  caller = '',
+                  query_name = ''):
+	items = api._gui_find('PlayItem', conditions=conditions)
+	version_ids = [x['version_id'] for x in items]
+
+	versions = api._gui_find('Version', [['id', 'is', version_ids]])
+	_add_paths_to_versions(project, versions)
+	versions = dict((v['id'], v) for v in versions)
+
+	for item in items:
+		### Use same silly column as on shotlist, for easy compatiobility, me hopes
+		##item['version_latest'] = versions.get(item['version_id'])
+		item['version'] = versions.get(item['version_id'])
+
+	return items
 
 def find_tasks(filters, limit=None, query_name=''):
 	"""Used by task page"""
