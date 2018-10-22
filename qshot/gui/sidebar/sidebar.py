@@ -198,6 +198,23 @@ class SideBarGui(object):
 				state = box.hasFilters()
 				self.accordions[code].setShowClearButton(state, repaint=True)
 
+	def setBoxDefaults(self, bx18):
+		boxCollapse = self.appPrefs_sidebarSavedSettings.get(c.sidebar_boxCollapsed, [])
+		if self.config_page['page_type']=='Shot':
+			# Shot sidebar had less defaults, so keep it as is for  a while
+			for code, conf in bx18.items():
+				conf['boxCode'] = code
+				conf['boxCollapse'] = code in boxCollapse
+		else:
+			for code, conf in bx18.items():
+				conf['boxCode'] = code
+				conf['boxCollapse'] = code in boxCollapse
+				if conf.get('boxSuper') == 'ListFilterBox':
+					conf.setdefault('boxTitle', code.capitalize())
+					conf.setdefault('objectName', self.DADDY.objectName()+'/box/'+code)
+					conf.setdefault('setHeightFromItemCount', True)
+					conf.setdefault('setHeightFromItemCount', True)
+
 	def _setBoxHeightsFromContent(self, caller=None): # used by task_sidebar
 		"""Auto-set height of boxes based on content. Task SideBar only"""
 		#self._log.nag2('_setBoxHeightsFromContent start - called from %s'%caller)

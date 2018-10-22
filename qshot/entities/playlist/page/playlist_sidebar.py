@@ -20,6 +20,8 @@ class SideBarGui(sidebar.SideBarGui):
 		    'values': statuses,
 		    'boxSuper': 'ListFilterBox'
 		}
+		self.setBoxDefaults(bx18)
+		return bx18
 
 
 class SideBar(sidebar.SideBar):

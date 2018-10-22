@@ -57,10 +57,7 @@ class SideBarGui(sidebar.SideBarGui):
 		                    'boxSuper': 'sidebar.Box',
 		                    'boxTitle': 'Tasks'}
 
-		boxCollapse = self.appPrefs_sidebarSavedSettings.get(c.sidebar_boxCollapsed, [])
-		for code, conf in bx18.items():
-			conf['boxCode'] = code
-			conf['boxCollapse'] = code in boxCollapse
+		self.setBoxDefaults(bx18)
 		return bx18
 
 

@@ -101,7 +101,7 @@ class SideBarGui(sidebar.SideBarGui):
 		    'boxSuper': 'ListFilterBox'
 		}
 		# 2.7.4
-		"""		
+		"""
 		import qshot.api.requests as requests
 		tags = requests._sidebar_get_stuff('Version', 'tagstr',
 		                                   self.config_page['project']['code'])
@@ -121,15 +121,7 @@ class SideBarGui(sidebar.SideBarGui):
 		"""
 		# ---------------------------------------------------------------------
 
-		boxCollapse = self.appPrefs_sidebarSavedSettings.get(c.sidebar_boxCollapsed, [])
-		for code, conf in bx18.items():
-			conf['boxCode'] = code
-			conf['boxCollapse'] = code in boxCollapse
-			if conf.get('boxSuper') == 'ListFilterBox':
-				conf.setdefault('boxTitle', code.capitalize())
-				conf.setdefault('objectName', self.DADDY.objectName()+'/box/'+code)
-				conf.setdefault('setHeightFromItemCount', True)
-				conf.setdefault('setHeightFromItemCount', True)
+		self.setBoxDefaults(bx18)
 		return bx18
 
 	def _boxConf2018_layers(self, steps3):
