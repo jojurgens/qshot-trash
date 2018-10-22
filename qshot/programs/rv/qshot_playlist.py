@@ -276,18 +276,18 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 			    'audio_offset_frames': 0,#e['audio_offset'],
 			    'hello-2sd2': '7879872'
 			})
-		elif PAGE_TYPE == 'Playlist':
+		elif PAGE_TYPE == constants.REVIEW_PAGETYPE:
 			playback_shots.append({
-			    '_entity': e['shot'],
+			    '_entity': e,
 			    '_version':e['version'],
-			    'entity_type': 'Playlistentry',
-			    'code':    e['shot']['code'],
-			    'cut_in':  e['shot']['cut_in'],
-			    'cut_out': e['shot']['cut_out'],
+			    'entity_type': 'PlayItem',
+			    'code':    e['code'],
+			    'cut_in':  e['cut_in'],
+			    'cut_out': e['cut_out'],
 			    'source':  e['version']['path_proxy'],
-			    'audio':   e['version']['audio'] or e['shot']['audio'],
-			    'audio_offset_frames': e['version']['audio_offset'] or e['shot']['audio_offset'],
-			    'hello-2sd2': '898989'
+			    'audio':   e['audio'] or e['audio'],
+			    'audio_offset_frames': e['audio_offset'],
+			    'hello-2sd2': '98292e8'
 			})
 
 		else:
