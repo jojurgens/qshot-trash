@@ -5,7 +5,7 @@ import datetime as dt
 ##
 ##import unittest
 
-SQLITE = True
+SQLITE = False
 if SQLITE:
 	SESSION = {} # why SESSION?
 	os.environ['QSHOT_SQLITE'] = 'True'
@@ -57,7 +57,10 @@ class _Test_base(object):
 		##_setup_testdata.assets_with_tasks(SESSION['data'], commit=False)
 		##_setup_testdata.takes_with_versions(SESSION['data'], commit=True)
 		#qshot.sql.session.init(create=True)
-		self.project = m.Project('basjebanan-'+dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S'))
+		if SQLITE:
+			self.project = m.Project('basjebanan-'+dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S'))
+		else:
+			self.project = m.Project.find_one(m.Project.code=='sabeltann')
 		self.sequence = m.Sequence('q001.0', self.project)
 		self.shots, self.versions = {}, {}
 
@@ -82,12 +85,12 @@ class _Test_base(object):
 		for i, shotname in enumerate(sorted(self.shots.keys())):
 			shot = self.shots[shotname]
 			version = self.versions[shot.code+'_animatic']
-			version = self.versions['q046.0_s001.0_animatic']
 			item = m.PlayItem(code       = version.code,
 				              project    = self.project,
 				              shot       = shot,
 				              sequence   = shot.sequence,
 				              version    = version,
+				              link_type  = 'Version',
 				              _thumbnail = version._thumbnail,
 				              cut_order  = (i+1)*100,
 				              cut_in     = shot.cut_in,
@@ -97,19 +100,22 @@ class _Test_base(object):
 				              source_in  = version.source_in,
 				              source_out = version.source_out,
 				              audio      = shot.audio,
-				              audio_offset = shot.audio_offset
+				              audio_offset = shot.audio_offset,
+				              cut_duration = shot.cut_duration,
 				              )
 			items[item.code] = item
+			print item, item.shot.code, '/', item.version.code
 
-		playlist = m.PlayList(code='dobbel_vagina',
+		items2 = sorted(set(items.values()), key=lambda x: x.code.lower())
+		Playlist = m.Playlist(code='dobbel_vagina',
 		                      name = 'Dobbel vagina, hoho!',
 		                      project = self.project,
-		                      shots = [x.shot for x in items],
-		                      sequences = [x.sequence for x in items],
-		                      playitems = items,
-		                      thumbnail = items[0]._thumbnail)
-		playlist.commit()
-		playlist
+		                      shots = sorted(set([x.shot for x in items2])),
+		                      sequences = sorted(set([x.sequence for x in items2])),
+		                      playitems = items2,
+		                      _thumbnail = items2[0]._thumbnail)
+		Playlist.add_to_session(True)
+		Playlist
 
 def run():
 	_Test_base()

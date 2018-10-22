@@ -1,6 +1,6 @@
 # -*- coding: utf-8-*-
 __all__ = ['Activity', 'Asset', 'Assetfile', 'Audiofile', 'Candidate', 'Computer',
-           'Config', 'Media', 'Movie', 'Note', 'PlayList', 'PlayItem', 'Project',
+           'Config', 'Media', 'Movie', 'Note', 'Playlist', 'PlayItem', 'Project',
            'ProjectFile', 'PublishEvent', 'Reply', 'Retired', 'Scene', 'Sequence',
            'Shot', 'Shotgroup', 'Take', 'Task', 'Thumbnail', 'User', 'Version',
            'TABLES', 'TASKABLE_ENTITIES']
@@ -1438,18 +1438,36 @@ class Movie(_b.EntityBase, DeclarativeBase,
 		data['size_pretty'] = self.size
 		return data
 
-class PlayList(_b.EntityBase, DeclarativeBase,
+
+# DROP TABLE `qshot4`.`x_sequence_playlist`;
+# DROP TABLE `qshot4`.`x_shot_playlist`;
+# DROP TABLE `qshot4`.`x_version_playlist`;
+# DROP TABLE `qshot4`.`x_note_playlist`;
+# DROP TABLE `qshot4`.`playitem`;
+# DROP TABLE `qshot4`.`playlist`;
+
+class Playlist(_b.EntityBase, DeclarativeBase,
                _b.ProjectLink_mixin,
                _b.Thumbnail_mixin):
-	__tablename__ =  cap('PlayList')
-	name = sq.Column(sq.Unicode(256))
+	__tablename__ =  cap('Playlist')
+	__table_args__ = {'mysql_engine':'InnoDB'}
+
+	name          = sq.Column(sq.Unicode(256))
+	edl           = sq.Column(sq.String(256)) # editorial only
+	xml           = sq.Column(sq.String(256)) # editorial only
+	source_movie  = sq.Column(sq.String(256)) # editorial only
+	source_audio  = sq.Column(sq.String(256)) # editorial only
+	playlist_type = sq.Column(sq.String(32))
+
 
 class PlayItem(_b.EntityBase, DeclarativeBase,
-             _b.ProjectLink_mixin,
-             _b.SequenceLink_mixin,
-             _b.ShotLink_mixin,
-             _b.Thumbnail_mixin):
+               _b.ProjectLink_mixin,
+               _b.SequenceLink_mixin,
+               _b.ShotLink_mixin,
+               _b.Thumbnail_mixin):
 	__tablename__ =  cap('PlayItem')
+
+	link_type    = sq.Column(sq.String(32))
 
 	cut_duration = sq.Column(sq.Integer, default=0)
 	cut_order    = sq.Column(sq.Integer, default=0)
@@ -1462,6 +1480,9 @@ class PlayItem(_b.EntityBase, DeclarativeBase,
 	edit_out     = sq.Column(sq.Integer, default=0)
 	audio        = sq.Column(sq.String(256))
 	audio_offset = sq.Column(sq.Integer, default=0)
+## DROP TABLE `qshot4`.`x_sequence_Playlist`;
+## DROP `qshot4`.`PlaylistENtry`;
+## DROP `qshot4`.`Playlist`;
 
 
 # =============================================================================
@@ -1730,7 +1751,7 @@ class Activity(_b.EntityBase, DeclarativeBase,
 	data         = sq.Column(sq.PickleType,               info={'no_events': True})
 	date1        = sq.Column(sq.DateTime,                 info={'no_events': True})
 
-	# delete db columns: sg, description, gallery_code, gallery_id, note_id, playlist_id, task_id
+	# delete db columns: sg, description, gallery_code, gallery_id, note_id, Playlist_id, task_id
 	#                    user_id, user_name, version_code
 	@sq.orm.validates('data')
 	def _validate_data(self, key, value):
@@ -1923,9 +1944,7 @@ sqh.setup_one_to_many(Sequence, Shot)
 sqh.setup_one_to_many(Scene,    Shot)
 
 # PlayItem
-sqh.setup_one_to_many(PlayList, PlayItem)
-##sqh.setup_one_to_many(Sequence, PlayItem)
-##sqh.setup_one_to_many(Shot,     PlayItem)
+sqh.setup_one_to_many(Playlist, PlayItem)
 sqh.setup_one_to_many(Version,  PlayItem)
 
 x_Shot_Asset      = sqh.setup_many_to_many(Shot,      Asset,     lazy='select')
@@ -1952,9 +1971,9 @@ x_Note_Assetfile  = sqh.setup_many_to_many(Note,      Assetfile, lazy='select')
 x_Note_Task       = sqh.setup_many_to_many(Note,      Task,      lazy='select')
 
 # Playist/PlayItem
-x_Sequence_PlayList  = sqh.setup_many_to_many(Sequence,  PlayList,     lazy='select')
-x_Shot_PlayList      = sqh.setup_many_to_many(Shot,      PlayList,     lazy='select')
-x_Version_PlayList   = sqh.setup_many_to_many(Version,   PlayList,     lazy='select')
+x_Sequence_Playlist  = sqh.setup_many_to_many(Sequence,  Playlist,     lazy='select')
+x_Shot_Playlist      = sqh.setup_many_to_many(Shot,      Playlist,     lazy='select')
+x_Version_Playlist   = sqh.setup_many_to_many(Version,   Playlist,     lazy='select')
 
 # ..............................................................................
 
