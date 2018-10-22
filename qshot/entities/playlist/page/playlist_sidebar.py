@@ -12,6 +12,9 @@ class SideBarGui(sidebar.SideBarGui):
 	def _boxConfig2018(self):
 
 		# STATUS
+		bx18[c.sbrev_playlists] = {'boxClass': Box_PlayLists,
+		                           'boxTitle': 'PlayLists'}
+
 		statuses = config_tasks.get_statuses('Version', self.config_page['projectname'])
 		statuses = [(st.name, st.icon) for st in statuses]
 
@@ -25,7 +28,8 @@ class SideBarGui(sidebar.SideBarGui):
 
 
 class SideBar(sidebar.SideBar):
-	page_type = 'PlayItem'
+	page_type = 'Playlist'
+	_guiClass = SideBarGui
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(PlayItem)')
 
 	def getSidebarFilters(self, caller='?'):
@@ -98,3 +102,38 @@ class StatusBox(sidebar_box2.ListFilterBox):
 		settings = self.boxSettings()
 		if 'hide_purged' in settings:
 			qth.setValue(self.hidePurgedCheckbox, settings['hide_purged'], True)
+
+
+class PlayListWidget(sidebar_seqlist.SeqListWidget):
+	sidebar_seqlist.SeqListWidget.fetchEntities # ide shortcut
+	def fetchEntities(self, *swallow, **discard):# entListStep='', entListOrderBy='', show_omit=False):
+		#self._log.debug('call reader.get_seqnames()')
+		#if not self.config_page.get('projectname')\
+		#   and not self.config_page.get('project'):
+		#	self.data = []
+		#	return []
+		#entListStep = entListStep.lower() or self.entListStep
+		#entListOrderBy = entListOrderBy.lower() or self.entListOrderBy
+		import qshot.api as api
+		self.data = api.find('Playlist',
+		                     project_id = self.config_page['project']['id'],
+		                     order_by = 'created_at',
+		                     map_entity = False)
+		#self.data = qr.get_seqnames(self.config_page['project'],
+		#                                 task_status = entListStep,
+		#                                 order_by = entListOrderBy,
+		#                                 show_omit = show_omit,
+		#                                 caller='SeqListWidget.fetch')
+        #
+		#if entListOrderBy in ('code','','name'):
+		#	nicesort = h.natural_sort([x['code'] for x in self.data])
+		#	seqs = dict((q['code'], q) for q in self.data)
+		#	self.data = [seqs[q] for q in nicesort]
+		return self.data
+
+	def displayText(self, ent):
+		return ent['name'] or ent['code']
+
+
+class Box_PlayLists(sidebar_seqlist.Box_SeqList):
+	listWidgetClass = PlayListWidget
