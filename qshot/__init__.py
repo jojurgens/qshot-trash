@@ -485,6 +485,10 @@ class _Constants:
 	sbv_status = 'status'
 	sbv_tasks  = 'tasks'
 
+	# playlist/review boxes
+	sbrev_playlists = 'sbrev_playlists'
+	sbrev_status    = 'sbrev_status'
+
 	# asset sidebar boxes
 	sb_asset_type = 'assetType2'
 
@@ -513,6 +517,8 @@ class _Constants:
 	FILTER_ANY = '*any*' # not in use - broken
 	FILTER_NONE = '*none*' # not in use - broken
 	FILTER_NULL = '$NULL'
+
+	REVIEW_PAGETYPE = 'PlayItem'
 
 C = constants = _Constants()
 

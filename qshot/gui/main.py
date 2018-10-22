@@ -651,7 +651,7 @@ class QshotWindow(_base):
 				page.sidebar.gui.clearGuiFilters()
 				page.sidebar.accordions['seqlist'].setShowClearButton(True, repaint=True)
 
-				page.sidebar.boxes['seqlist'].content.selectEntListShit(seqs)
+				page.sidebar.boxes['seqlist'].content.selectEntities(seqs)
 				filters = page.getPageFilters('load')
 				page.loadManager.gigaLoad(caller='jump_to')
 				if args.get('shot_ids'):
@@ -799,6 +799,7 @@ class PageLoader(object):
 			self.w.gui.setCheckedLink('Pages', True)
 		else:
 			self.w.gui.setCheckedLink(pageType, True)
+
 		if project is None:
 			# TODO: When adding standalone pages, project should be set to False
 			project = self.w.project
@@ -863,7 +864,7 @@ class PageLoader(object):
 				if page=='Task':
 					page = 'MyTasks' # hahaha
 
-			if page in ('emptyWidget', 'PlayItem', None, ''):
+			if page in ('emptyWidget', None, ''):
 				page = 'Help'
 			self._log.debug('set initial page: %s' % page)
 			self._setPage(page)

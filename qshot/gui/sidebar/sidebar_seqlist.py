@@ -383,7 +383,7 @@ class SeqListWidget(QtGui.QListWidget):
 
 	def clearSelection(self, blockSignals=False):
 		self._log.debug('')
-		self.blockSignals(True) # emit afterwards, if blockSIgnals is False
+		self.blockSignals(True) # emit afterwards, if blockSignals is False
 		self.setCurrentIndex(self.rootIndex())
 		self.blockSignals(False)
 		if not blockSignals:

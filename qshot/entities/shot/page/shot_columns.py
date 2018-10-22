@@ -192,8 +192,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			insertIndex += 1
 
 	def _addEditorialColumns(self, insertAfter='', insertBefore='',
-	                         cut=True, edit=True, play=False, source=False, audio=True):
+	                         cut=True, edit=True, play=False, source=False, audio=True,
+	                         visible=None):
 		SM = 'solan' in self.PROJECTNAME_SERIOUSLY or 'hakkebakke' in self.PROJECTNAME_SERIOUSLY
+		visible = visible or []
 		columns = [
 		    ('cut_duration',  'Frames',    'int',      True,    {'align': 'right',
 		                                                         'hidden': True,
@@ -213,8 +215,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			    ('cut_out',     '',             'int',  True,   {'hidden': not _MAYA,
 			                                                     'cellClass': qgrid_entities.IntCell,
 			                                                     'columnGroup': 'Editorial'}),
-			    editorial_columns.TimeCodeColumn('cut_in_tc',   editable=False, columnGroup='Editorial', hidden=not _MAYA),
-			    editorial_columns.TimeCodeColumn('cut_out_tc',  editable=False, columnGroup='Editorial', hidden=not _MAYA),
+			    editorial_columns.TimeCodeColumn('cut_in_tc',   editable=False, columnGroup='Editorial', hidden='cut_in_tc'  not in visible),
+			    editorial_columns.TimeCodeColumn('cut_out_tc',  editable=False, columnGroup='Editorial', hidden='cut_out_tc' not in visible),
 			    ])
 
 		if edit:
@@ -225,8 +227,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			    ('edit_out',    '',             'int',  True,   {'hidden': not _MAYA,
 			                                                     'cellClass': qgrid_entities.IntCell,
 			                                                     'columnGroup': 'Editorial'}),
-			    editorial_columns.TimeCodeColumn('edit_in_tc',  editable=False, columnGroup='Editorial', hidden=not _MAYA),
-			    editorial_columns.TimeCodeColumn('edit_out_tc', editable=False, columnGroup='Editorial', hidden=not _MAYA),
+			    editorial_columns.TimeCodeColumn('edit_in_tc',  editable=False, columnGroup='Editorial', hidden='edit_in_tc'  not in visible),
+			    editorial_columns.TimeCodeColumn('edit_out_tc', editable=False, columnGroup='Editorial', hidden='edit_out_tc' not in visible),
 			])
 
 		if play:
@@ -242,10 +244,15 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			    ])
 		if audio:
 			columns.extend([
-			    path_columns.PathColumn('audio', columnGroup='Editorial', hidden=True),
-			    ('audio_offset',      '',       'int',  True,    {'hidden':True,
+			    path_columns.PathColumn('audio', columnGroup='Editorial', hidden='audio' not in visible),
+			    ('audio_offset',      '',       'int',  True,    {'hidden': True,
 			                                                      'columnGroup': 'Editorial'})
 			])
+
+		if visible:
+			for c in columns:
+				if isinstance(c, (list, tuple)) and c[0] in visible:
+					c[-1]['hidden'] = False
 
 		if insertBefore or insertAfter:
 			self.insertColumns(columns, insertBefore, insertAfter)

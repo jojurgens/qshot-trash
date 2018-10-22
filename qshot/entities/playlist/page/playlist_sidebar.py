@@ -3,23 +3,28 @@ import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 
 import qshot
+from qshot import constants as c
+from qshot.qt import QtGui, QtCore, Qt
 import qshot.config_tasks as config_tasks
 import qshot.gui.sidebar.sidebar as sidebar
+import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 
 
 class SideBarGui(sidebar.SideBarGui):
 	def _boxConfig2018(self):
+		bx18 = qshot.odict()
 
-		# STATUS
 		bx18[c.sbrev_playlists] = {'boxClass': Box_PlayLists,
 		                           'boxTitle': 'PlayLists'}
 
 		statuses = config_tasks.get_statuses('Version', self.config_page['projectname'])
 		statuses = [(st.name, st.icon) for st in statuses]
-
-		bx18[c.sbv_status] = {
+		self._boxConfig2018
+		bx18[c.sbrev_status] = {
 		    'boxClass': StatusBox,
+		    'boxCode': c.sbrev_status,
+		    'boxTitle': 'Status',
 		    'values': statuses,
 		    'boxSuper': 'ListFilterBox'
 		}

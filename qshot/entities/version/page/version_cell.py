@@ -54,7 +54,7 @@ class VersionErrorsColumn(qgrid_columns.Column):
 
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
 		if rowDataX['entity_type'] != 'Version':
-			version = rowDataX['version_latest']
+			version = rowDataX[colConfigX.code]
 		else:
 			version = rowDataX # Version
 
@@ -115,11 +115,11 @@ class VersionColumn(qgrid_columns.Column):
 		data = rowDataX.copy()
 
 		tm = time.time()
-		key = colConfigX.code
-		if key not in rowDataX:
+
+		if colConfigX.code not in rowDataX:
 			return self._empty
 
-		VERSION = rowDataX[key]
+		VERSION = rowDataX[colConfigX.code]
 
 		if VERSION in (None, [], {}):
 			return self._empty
@@ -138,19 +138,20 @@ class VersionColumn(qgrid_columns.Column):
 
 		# todo: Default version sorting is by date - add more sort options, like Tasks used to have
 		self.value_sort = str(VERSION['newest'])
-		#summary_html, summary_data = self.get_version_summary(rowDataX)
 
-		if 'versions' in rowDataX:
+		if 'versions' in rowDataX and rowDataX['entity_type'] != 'PlayItem':
+			if rowDataX['versions']=='deferred_load' and rowDataX['entity_type']=='Shot':
+				# `versions` is not supposed to be set on shots - just ignore for now
+				all_versions =  rowDataX[colConfigX.code]
+			else:
+				# What's this good for?
+				qshot.RAISE_HELL('asdfcasdfsdf')
 			all_versions = rowDataX['versions']
 		else:
 			all_versions = rowDataX[colConfigX.code]
 
 		summary_html, summary_data = \
 		    summary.get_version_summary(rowDataX[colConfigX.code], all_versions)
-
-
-		#self.value_display = str(round(time.time()-tm, 4)) + ' !@! ' + summary_html
-		#self.value_display = summary_html
 
 		self.set_color()
 		self._cellTime = time.time()-tm
@@ -161,7 +162,7 @@ class VersionColumn(qgrid_columns.Column):
 			    'display': summary_html,
 		        'edit':    None,
 		        'group':   data['code'],
-		        'sort':    str(data['version_latest']['newest']),
+		        'sort':    str(data[colConfigX.code]['newest']),
 		        'hello':   'qewr2r2'
 			}
 		return entry

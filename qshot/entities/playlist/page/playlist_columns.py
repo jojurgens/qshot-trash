@@ -8,6 +8,7 @@ import qshot.entities.version.page.version_cell as version_cell
 import qshot.qgrid2.columns as qgrid_columns
 
 class ColumnConfig(shot_columns.ColumnConfig):
+	_insert_tasks_after_column = None
 
 	def getColumnsData(self):
 		projectname, gridConfig = self.PROJECTNAME_SERIOUSLY, self.gridConfig
@@ -16,7 +17,7 @@ class ColumnConfig(shot_columns.ColumnConfig):
 		self._columns_config = [
 		    ('thumbnail',      '',          'filmstrip',False,    {}),
 		    ('id',            'id',         'id',          False, {'hidden': True}),
-		    ('code',          '',           'str',         True, {'hidden':True, 'wordwrap': True}),
+		    ('code',          '',           'str',         True, {'hidden':False, 'wordwrap': True}),
 		    ('seqname',        'Sequence',  'str',         True, {'hidden':True}),
 		    ('shotname',       'Shot',      'str',         True, {'hidden':True}),
 		    ('link_type',     '',           'str',         True, {}),
@@ -25,5 +26,6 @@ class ColumnConfig(shot_columns.ColumnConfig):
 		                               gridConfig=gridConfig, hidden=False)
 		    ]
 		self._addEditorialColumns(insertAfter='link_type',
-		                          cut=True, edit=True, source=True, audio=True)
+		                          cut=True, edit=True, source=True, audio=True,
+		                          visible=['audio', 'audio_offset'])
 		return self._columns_config

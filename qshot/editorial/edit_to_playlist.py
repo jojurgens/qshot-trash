@@ -1,24 +1,24 @@
 import os, time
 import datetime as dt
-from qshot.sql.model import Shot, Playlist, PlayItem
+from qshot.sql.model import Shot, Playlist, PlayItem, Version
 
 import qshot
 from qshot.sql.helpers import print_query
 from qshot.lib.helpers import run_test
 
-shots = Shot.find(Shot.projectname=='sabeltann',
-                  Shot.seqname=='q030.0',
-                  joinedload=['versions'],
-                  order_by=Shot.cut_in)
+SEQ = 'q001.0'
+shotlist = Shot.find(Shot.projectname=='sabeltann',
+                     Shot.seqname==SEQ,
+                     order_by=Shot.cut_in)
 
+import qshot.reader_new as read4
+versions = read4.add_master_version_to_shot(shotlist)
+versions = Version.find(Version.id.in_([v['id'] for v in versions.values()]))
+versions = dict((v.shot_id, v) for v in versions)
 
 items = []
-for i, shot in enumerate(shots):
-	version = [v for v in shot.versions if v.step=='animatic']
-	if version:
-		version = version[0]
-	else:
-		continue
+for i, shot in enumerate(shotlist):
+	version = versions.get(shot.id)
 
 	item = PlayItem(code       = version.code,
 	                project    = shot.project,
@@ -41,11 +41,12 @@ for i, shot in enumerate(shots):
 	items.append(item)
 	print item, item.shot.code, '/', item.version.code
 
-Playlist = Playlist(code='q030.0_animatic_v000',
-                    name = 'q030.0_animatic_v000',
-                    project = shots[0].project,
-                    shots = shots,
-                    sequences = [shots[0].sequence],
+Playlist = Playlist(code = SEQ+'_edit_v001',
+                    name = SEQ+'_edit_v001',
+                    project = shotlist[0].project,
+                    shotlist = shotlist,
+                    sequences = [shotlist[0].sequence],
+                    versions = versions.values(),
                     playitems = items,
                     _thumbnail = items[0]._thumbnail)
 Playlist.add_to_session(True)
