@@ -77,8 +77,6 @@ class ShotVersions(object):
 		self.data = self.main()
 
 	def main(self):
-		import qshot.entities.version.model as vmodel
-		import qshot.entities.version.summary as summary
 		tm = time.time()
 
 		qtm = time.time()
@@ -148,14 +146,9 @@ class ShotVersions(object):
 		del(self.step, shot_id, shot_versions, v, newest_step_version, step_versions)
 
 		if self.options['strategy']!='thumbnails':
-			for v in versions:
-				v['errors'] = vmodel._extract_error_list(v)
-				summary.get_version_summary2(v)
-				#v['project'] = shots_by_id[v['shot_id']]['project']
-				#v['projectname'] = v['project']['code']
-
-				#project = shots_by_id[v['shot_id']]['project']
-				self._add_paths_to_version(v)
+			#for v in versions:
+			add_stuff_to_versions(versions, get_summary=True,
+			                       set_project=False, extract_errors=True)
 
 		versions_all_by_shot_id = dict((v['shot_id'],v) for v in versions)
 		versions = []
@@ -171,7 +164,7 @@ class ShotVersions(object):
 				######################if self.options['inject_thumbnail']:
 				######################	_add_thumbnaildata(s, versions)
 
-		#_add_paths_to_versions(s['project'], versions.values())
+		#add_stuff_to_versions(s['project'], versions.values())
 		return versions
 
 	def _select_version_by_date(self, shot_versions):
@@ -244,27 +237,6 @@ class ShotVersions(object):
 			versions.append(sorted(by_step)[-1][-1])
 		return versions
 
-	def _add_paths_to_version(self, v):
-		#import qshot.api.project as api_project
-		import qshot.projectpaths.version_path as version_path
-		#project = api_project.ProjectCache().get_project(v['project_id'])
-		#projectcache = api_project.ProjectCache()
-
-		#for v in versions:
-		#	v['project']      = project
-		#	v['path_proxy']   = version_path.get_path(v)
-		#	v['path_fullres'] = version_path.get_path(v, fullres=True)
-
-		#for v in versions:
-		# Add project
-		#v['project'] = project
-		#v['projectname'] = v['project']['code']
-
-		# Add paths to the version
-		if 'path_root' in v:
-			v['path_proxy']   = version_path.get_path(v, fullres=False)
-			v['path_fullres'] = version_path.get_path(v, fullres=True)
-
 	def _add_thumbnaildata(self, s, versions):
 		if s['version_latest'] and 'thumbnail' in versions[s['id']]:
 			s['thumbnail'] = versions[s['id']]['thumbnail']
@@ -279,17 +251,37 @@ class ShotVersions(object):
 		else:
 			s['thumbnail'] = {}
 
-	def _add_paths_to_versions(self, project, versions):
-		projectcache = api.cache.ProjectCache()
-		for v in versions:
-			# Add project
-			v['project'] = projectcache.get(project)
-			v['projectname'] = v['project'].code
 
-			# Add paths to the version
-			if 'path_root' in v:
-				v['path_proxy'] = api.version.get_path(v, fullres=False)
-				v['path_fullres'] = api.version.get_path(v, fullres=True)
+def add_stuff_to_versions(versions, set_project=False, get_summary=False, extract_errors=False):
+	"""
+	Gather various behind-the-scenes setting of data on version in one place.
+	Used by ``ShotVersions``, ``READ_find_versions`` and ``find_playlist``."""
+	if get_summary:
+		import qshot.entities.version.summary as vsummary
+	if extract_errors:
+		import qshot.entities.version.model as vmodel
+	if set_project:
+		projectcache = api.cache.ProjectCache()
+
+	for v in versions:
+		## Add project
+		if set_project:
+			assert 'projectname' not in v
+			v['project'] = projectcache.get(v['project']['id'])
+			v['projectname'] = v['project'].code
+		else:
+			assert all([x in v for x in ('project', 'project_id', 'projectname')])
+
+		if get_summary:
+			vsummary.get_version_summary2(v)
+
+		if extract_errors:
+			v['errors'] = vmodel._extract_error_list(v)
+
+		# Add paths to the version
+		if 'path_root' in v:
+			v['path_proxy'] = api.version.get_path(v, fullres=False)
+			v['path_fullres'] = api.version.get_path(v, fullres=True)
 
 
 def add_master_version_to_shot(shots,
@@ -347,8 +339,7 @@ def READ_find_versions(filters, query_name='q::READ_find_versions'):
 
 	for v in versions:
 		summary.get_version_summary2(v)
-		v['path_proxy'] = api.version.get_path(v, fullres=False)
-		v['path_fullres'] = api.version.get_path(v, fullres=True)
+	add_stuff_to_versions(versions)
 	return versions
 
 
@@ -425,7 +416,7 @@ def find_playlist(conditions = None,
 	version_ids = [x['version_id'] for x in items]
 
 	versions = api._gui_find('Version', [['id', 'is', version_ids]])
-	_add_paths_to_versions(project, versions)
+	add_stuff_to_versions(versions)
 	versions = dict((v['id'], v) for v in versions)
 
 	for item in items:
