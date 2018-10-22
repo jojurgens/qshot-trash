@@ -2,26 +2,29 @@
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 
+import qshot
+import qshot.config_tasks as config_tasks
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 
+
+class SideBarGui(sidebar.SideBarGui):
+	def _boxConfig2018(self):
+
+		# STATUS
+		statuses = config_tasks.get_statuses('Version', self.config_page['projectname'])
+		statuses = [(st.name, st.icon) for st in statuses]
+
+		bx18[c.sbv_status] = {
+		    'boxClass': StatusBox,
+		    'values': statuses,
+		    'boxSuper': 'ListFilterBox'
+		}
+
+
 class SideBar(sidebar.SideBar):
-	page_type = 'Playlist'
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(PlayList)')
-
-	def _addItems(self):
-		self.boxes['playlist'] = PlayListBox(self, 'playlist',
-		                                 objectName = self._WIDGETNAMEX+'/box/playlist',
-		                                 values = ['a','b','c'],
-		                                 height = 130)
-		self.accordions['playlist'] = self.gui.accordion_widget.addItem(
-		    'playlist', 'PlayLists', self.boxes['playlist'], False)
-
-		self.boxes['playlist'].load([{'code': 'a', 'name': 'A', 'id': 1},
-		                             {'code': 'b', 'name': 'B', 'id': 2},
-		                             {'code': 'c', 'name': 'C', 'id': 3},
-		                             {'code': 'e', 'name': 'E', 'id': 3}])
-
+	page_type = 'PlayItem'
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(PlayItem)')
 
 	def getSidebarFilters(self, caller='?'):
 		filters = self.get_standard_filters(caller)
@@ -48,13 +51,48 @@ class SideBar(sidebar.SideBar):
 			return []
 		return filters
 
+class StatusBox(sidebar_box2.ListFilterBox):
 
-class PlayListBox(sidebar_box2.ListFilterBox):
-	pass
+	def buildBox(self):
+		super(StatusBox, self).buildBox()
+		self.hidePurgedCheckbox = QtGui.QCheckBox('Hide purge/omit')
+		self.mainLayout.addWidget(self.hidePurgedCheckbox)
+		self.hidePurgedCheckbox.clicked.connect(
+		    lambda *x: self.signal_box_changed_2015.emit())
 
-if __name__ == '__main__':
-	sidebar._demo(SideBar, {'projectname': 'knutsen',
-	                        'project': {'code':'knutsen','id':409},
-	                        'name':'knutsen',
-	                        'page_type':'Playlist'},
-	              )
+	def getCondition(self, caller='?', ignore=None, returnEmpty=False):
+		statuses = [config_tasks.STATUSES.get(x.text()).code \
+			        for x in self.listWidget.selectedItems()]
+		if statuses:
+			#23796 OMT OMIT
+			for i, st in enumerate(statuses):
+				if st == 'Omit':
+					statuses[i] = 'omt'
+			if statuses:
+				return ['status','is', statuses]
+			elif not statuses and hasattr(self, 'hidePurgedCheckbox')\
+			   and self.hidePurgedCheckbox.isChecked():
+				return ['status','is_not', ['purge','purged']]
+
+##		tags = self.listWidget.selectedItems()
+##		tags = [x.text() for x in tags]
+##		if tags:
+##			return {
+##	            'operator': 'all',
+##	            '_hello': '302ui202',
+##	            'conditions': ['tagstr','is',tags]
+##	        }
+##		return {}
+
+	def saveBoxSettings(self, caller=''): # version.Status
+		settings = {'hide_purged': self.hidePurgedCheckbox.isChecked()}
+		super(StatusBox, self).saveBoxSettings(caller='StatusBox.saveBoxSettings',
+		                                       settings=settings)
+
+	@qshot.swallow
+	def applyBoxSettings(self): # version.Status
+		super(StatusBox, self).applyBoxSettings()
+		qshot.RAISE_HELL('applyBoxSettings')
+		settings = self.boxSettings()
+		if 'hide_purged' in settings:
+			qth.setValue(self.hidePurgedCheckbox, settings['hide_purged'], True)

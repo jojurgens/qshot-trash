@@ -792,6 +792,9 @@ class PageLoader(object):
 	             newStyleCustomPage2017=False, **kwargs):
 		self._log.info('%s, %s' % (pageType, unicode(project)))
 
+		if pageType=='PlayItem':
+			pageType = 'Playlist' # PlayList/PlayItem hack #93810
+
 		if caller=='PagesMenu':
 			self.w.gui.setCheckedLink('Pages', True)
 		else:

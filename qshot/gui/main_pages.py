@@ -42,6 +42,7 @@ class PageManager(QtGui.QWidget):
 	         'Version': {},
 	         'Movie': {},
 	         'Render': {},
+	         'Playlist': {},
 	         qshot.constants.GALLERY:{}}
 	pageSets = dict((x, []) for x in pages.keys())
 

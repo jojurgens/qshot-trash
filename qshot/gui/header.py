@@ -471,20 +471,25 @@ QMenu::indicator {
 	def projectChanged(self, projectname):
 		LOG.debug(projectname)
 		hideTabs = ['Home', 'Task', 'Scene', 'Playlist', 'Cut', 'Take']
-		showTabs = []
+		showPages = []
 		if 1:#projectname and 1:#projectname in qsconfig.projects.show_movie(self.pagety):
 			LOG.debug('Show Movie tab')
-			showTabs.append('Movie')
+			showPages.append('Movie')
 		if projectname in qsconfig.projects.has_takes:
 			LOG.debug('Show Take tab')
-			showTabs.append('Take')
+			showPages.append('Take')
 		if projectname in qsconfig.projects.has_render:
-			showTabs.append('Render')
+			showPages.append('Render')
 
-		for x in hideTabs + showTabs:
+		if qshot.DEV:
+			showPages.append('Playlist')
+		elif projectname in qsconfig.projects.has_review:
+			showPages.append('Playlist')
+
+		for x in hideTabs + showPages:
 			for y in ('pageLink_'+x,'pageLinkSep_'+x):
 				if y in self.__dict__:
-					self.__dict__[y].setVisible(x in showTabs)
+					self.__dict__[y].setVisible(x in showPages)
 
 		# Just hide back/forwards buttons by removing the icon. We'll still
 		# have them in the gui to maintain the spacing
