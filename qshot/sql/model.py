@@ -44,6 +44,11 @@ import events as _events
 import helpers as sqh
 from qshot.entities.version.model import Version
 
+import warnings as _warnings
+_warnings.filterwarnings('ignore',
+                         '^Unicode type received non-unicode bind param value',
+                         sqlalchemy.exc.SAWarning)
+
 # -----------------------------------------------------------------------------
 
 def commit(events=None):

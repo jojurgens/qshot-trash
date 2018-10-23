@@ -72,9 +72,13 @@ class _ChangePreview(sdict):
 	"""Preview changes that will be made in Jupyter (I think)"""
 	_repr_html_ = qshot._ipython.import_animatic__ImportSequence
 
-	def __init__(self, app, importer, project, sequence, shots):
+	def __init__(self, app, importer, project, sequence, shots,
+	             show_properties=False, show_shots=True):
 		self.app = app
 		self._importer = importer
+		self._options = {
+		    'show_properties': show_properties,
+		    'show_shots': show_shots}
 		isinstance(app, ImportEdlApp)
 		isinstance(importer, Importer)
 		imp = importer
@@ -94,7 +98,7 @@ class _ChangePreview(sdict):
 		self.existing_sequence = sequence
 		self.create_sequence = imp._seqname if sequence is None else False
 
-		imp._set_shotnames(cuts, imp._seqname)
+		imp._set_shotnames(cuts)
 		create_shots = []
 		for c in cuts:
 			if c.CODE not in shots:
@@ -102,28 +106,35 @@ class _ChangePreview(sdict):
 				create_shots.append(c)
 		self.create_shots = edl.EditList(create_shots)#._repr_html_()
 
-		self.get_edit_changes(shots, cuts)
 
+		self.get_edit_changes(shots, cuts)
 
 	def _repr_html_(self):
 		import jinja2
-		rows = []
-		for k,v in self.__dict__.items():
-			if k.startswith('_'):
-				continue
-			elif k=='create_shots':
-				if len(self.create_shots) == 0:
-					rows.append((k,'[]'))
-			elif hasattr(v, '_repr_object'):
-				rows.append((k, v._repr_object(True)))
-			else:
-				rows.append((k,v))
+		html = ''
+		if self._options['show_properties']:
+			rows = []
+			for k,v in self.__dict__.items():
+				if k.startswith('_'):
+					continue
+				elif k=='create_shots':
+					if len(self.create_shots) == 0:
+						rows.append((k,'[]'))
+				elif hasattr(v, '_repr_object'):
+					rows.append((k, v._repr_object(True)))
+				else:
+					rows.append((k,v))
 
-		html = jinja2.Environment().from_string(qshot._ipython.LIST_TABLE_TEMPLATE)
-		html = html.render(rows=rows)
+			env = jinja2.Environment().from_string(qshot._ipython.LIST_TABLE_TEMPLATE)
+			html += env.render(rows=rows)
 
-		html += '<br><h3>Create Shots</h3>'
-		html += self.create_shots._repr_html_()
+		if self._options['show_shots']:
+			#html += '<br><h3>Create Shots</h3>'
+			html += '<b>New Shots</b>'
+			html += self.create_shots._repr_html_()
+			if self.edit_changes:
+				html += '<b>Changed Shots</b>'
+				html += self.edit_changes._repr_html_()
 
 		return html
 
@@ -132,7 +143,7 @@ class _ChangePreview(sdict):
 		for c in cuts:
 			if c.CODE in shots:
 				s = sdict(shots[c.CODE].extract())
-				x =  self._importer._apply_cutdata_to_shot(s, c)
+				x =  self._importer._apply_cutdata_to_shot(s, c, preview=True)
 				if x:
 					changes[c.CODE] = x
 		if changes:
@@ -177,14 +188,19 @@ class Html(object):
 
 	@property
 	def changes(self):
-		"""Pretty print a html list of changes that will be made"""
-		##project, sequence, shots = \
-		##    self.importer._get_database_records(auto_create=False, print_=False)
-		changes = self._app.preview()
-		if changes.edit_changes:
-			return changes.edit_changes._repr_html_()
-		else:
-			return 'No changes. This may be because no shots exist yet'
+		"""Pretty print a html list of changes that have been made"""
+		text = []
+		for code, ch in self._app.importer.changes.items():
+			entry = [code]
+			entry.append(('  CREATED shot %s' if ch['create_shot']
+			              else 'Updated shot %s') % ch['shot_id'])
+
+			entry.append(('  CREATED version %s' if ch['create_version']
+			              else 'Updated version %s') % ch['version_id'])
+			text.append('\n'.join(entry))
+			text.append('-' * 60)
+		print '\n'.join(text)
+
 
 	@property
 	def cuts(self):
