@@ -22,7 +22,7 @@ class ChangeList(object):
 			'shots_after':   _extract_shotdata(importer.shots),
 			'shots_new':     [{'code':x.code,
 				               'id': x.id} for x in importer.shots_new],
-			'changes':       importer.changes,
+			'changes':       importer.changes.values(),
 			'messages':      importer.messages,
 			'paths':         importer.paths.serialize(),
 			'cutlist':       importer.cuts.serialize()
@@ -156,7 +156,9 @@ class _ChangePreview(sdict):
 			def _repr_html_(self):
 				change_table = []
 				columns = ['shot','edit_in','edit_out','cut_in','cut_out','length']
-				for shotname, change in changes.items():
+
+				for shotname in sorted(changes.keys()):
+					change = changes[shotname]
 					entry = [shotname]
 					for key in columns[1:]:
 						if key not in change:

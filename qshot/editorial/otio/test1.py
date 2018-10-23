@@ -2,7 +2,7 @@ try:
 	import opentimelineio as otio
 except ImportError:
 	import sys
-	sys.path.append(r'C:\qvisten_pipeline\OpenTimelineIO')
+	sys.path.append(r'C:\qvisten_pipeline\python\OpenTimelineIO')
 	import opentimelineio as otio
 
 from  opentimelineio import adapters, schema, opentime
@@ -33,27 +33,37 @@ def make_clips(track, cuts):
 
 timeline = schema.Timeline(name='My "/movie/animatic1.mov"')
 
-track1 = schema.Track(name='Track1')
-timeline.tracks.append(track1)
+##track1 = schema.Track(name='Track1')
+##timeline.tracks.append(track1)
+##
+##track2 = schema.Track(name='Track2')
+##timeline.tracks.append(track2)
 
-track2 = schema.Track(name='Track2')
-timeline.tracks.append(track2)
 
+from qshot.sql.model import Playlist, PlayItem
+playlists = Playlist.find(Playlist.projectname=='qshot_test_project',
+                          joinedload=['playitems'])
+PlayItem.find(PlayItem.projectname=='qshot_test_project',
+              joinedload=['version'])
 
-shotlist1 = (
-    ('s1', 1, 100,   "/movie/animatic1.mov"),
-    ('s2', 101, 200, "/movie/animatic1.mov"),
-    ('s3', 201, 300, "/movie/animatic1.mov"))
-make_clips(track1, shotlist1)
+for playlist in playlists:
+	track = schema.Track(name=playlist.code)
+	timeline.tracks.append(track)
 
-shotlist2 = (
-    ('s1', 1, 95,    "/movie/animatic2.mov"),
-    ('s2', 96, 205,  "/movie/animatic2.mov"),
-    ('s3', 206, 300, "/movie/animatic2.mov"))
-make_clips(track2, shotlist2)
+	shotlist = []
+	for it in playlist.playitems:
+		isinstance(it, PlayItem)
+		shotlist.append((it.shotname, it.source_in, it.source_out, it.version.pathXX()))
+	make_clips(track, shotlist)
 
-for clip in timeline.each_clip():
-	print clip
+##shotlist2 = (
+##    ('s1', 1, 95,    "/movie/animatic2.mov"),
+##    ('s2', 96, 205,  "/movie/animatic2.mov"),
+##    ('s3', 206, 300, "/movie/animatic2.mov"))
+##make_clips(track2, shotlist2)
+##
+##for clip in timeline.each_clip():
+##	print clip
 
-import test_console_joju
-test_console_joju.main(timeline)
+import gui
+gui.main(timeline)

@@ -59,3 +59,6 @@ def create_playlist(projectname, seqname, version_number, paths=None):
 	                    )
 	playlist.add_to_session(True)
 	return playlist
+
+if __name__=='__main__':
+	create_playlist('sabeltann', 'q014.0', 1)

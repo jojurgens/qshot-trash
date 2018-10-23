@@ -264,8 +264,10 @@ class Importer(object):
 			##else:
 			# If sequence did exist, fetch shots on it. If sequence had to
 			# be created, that means we will have to create shots as well
+
 			self.shots = Shot.find(Shot.sequence_id==self.sequence.id,
-		                           joinedload=['versions','project','sequence'],
+			                       Shot.project_id==self.project.id, # sabeltann q502 error! local db fuckup?
+		                           joinedload=['versions', 'project', 'sequence'],
 		                           precommit=qshot._NOCOMMIT)
 			self.shots = dict((s.code,s) for s in self.shots)
 			self._log.debug('Found %i shots in db' % len(self.shots))
@@ -649,19 +651,29 @@ class ImportEdlApp(object):
 		#changelist.save_pickle()
 
 		imp = self.importer
+
+		# need to reduce data ain changes - it's too big for the db!
+		changes2 = {}
+		for shotname, change in imp.changes.items():
+			entry = dict((k, change[k])
+			             for k in ('create_shot','create_version','data'))
+			entry['shotname'] = shotname
+			entry['shot_id'] = change['shot'].id
+			entry['version_id'] = change['version'].id
+			changes2[shotname] = entry
+
 		from activity import SaveActivities
 		LOG.debug('Save Activity with %s' % SaveActivities)
 		self.activities = SaveActivities(
-		    shots       = dict((s.code,s) for s in imp.shots_all),
-		    sequence    = imp.sequence,
-		    paths_edl   = self.paths.edl,
-		    paths_movie = self.paths.movie,
-		    changes     = imp.changes,
-		    shots_new   = imp.shots_new,
-		    shots_deleted=imp.shots_deleted,
-		    versions_new= imp.versions_new,
-		    dry_run     = imp.dry_run
-		)
+		                        shots       = dict((s.code, s) for s in imp.shots_all),
+		                        sequence    = imp.sequence,
+		                        paths_edl   = self.paths.edl,
+		                        paths_movie = self.paths.movie,
+		                        changes     = changes2,
+		                        shots_new   = imp.shots_new,
+		                        shots_deleted=imp.shots_deleted,
+		                        versions_new= imp.versions_new,
+		                        dry_run     = imp.dry_run)
 
 	def _get_editpaths(self):
 		"""Init ``EditPaths``. Override ``self._EditPaths`` to use a custom  ``EditPaths`` class."""
@@ -726,6 +738,8 @@ class ImportEdlApp(object):
 
 	def export_thumbnails(self, overwrite=False):
 		LOG.info('Export thumbnails')
+		# FIXME: `overwrite` is lame when importing new edit versions,
+		# as we end up regenerating ALL thumnbnails
 		self.init()
 		shots = self.importer.shots_all
 		if not shots:
@@ -736,7 +750,7 @@ class ImportEdlApp(object):
 		from qshot.thumbnail_party import create_filmstrip
 		for i, s in enumerate(shots): # new shots, changed shots?
 			for v in s.versions:
-				if not v._thumbnail or overwrite:
+				if not v._thumbnail:# or overwrite:
 					tm = time.time()
 					if not self.dry_run:
 						# DO IT!
