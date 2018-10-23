@@ -198,61 +198,72 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		visible = visible or []
 		columns = [
 		    ('cut_duration',  'Frames',    'int',      True,    {'align': 'right',
-		                                                         'hidden': True,
-		                                                         'columnGroup': 'Editorial'}),
+		                                                         'hidden': True}),
 		    ('seconds',     'Seconds',      'str',  False,      {'hidden': True,
 		                                                         'align': 'right',
-		                                                         'dataSetter': editorial_columns.dataSetter_seconds,
-		                                                         'columnGroup': 'Editorial'}),
+		                                                         'dataSetter': editorial_columns.dataSetter_seconds}),
 
-		    editorial_columns.EditSummaryColumn(columnGroup='Editorial')]
+		    editorial_columns.EditSummaryColumn()
+		]
 
 		if cut:
 			columns.extend([
 			    ('cut_in',      '',             'int',  True,   {'hidden': not _MAYA,
-			                                                     'cellClass': qgrid_entities.IntCell,
-			                                                     'columnGroup': 'Editorial'}),
+			                                                     'cellClass': qgrid_entities.IntCell}),
 			    ('cut_out',     '',             'int',  True,   {'hidden': not _MAYA,
-			                                                     'cellClass': qgrid_entities.IntCell,
-			                                                     'columnGroup': 'Editorial'}),
-			    editorial_columns.TimeCodeColumn('cut_in_tc',   editable=False, columnGroup='Editorial', hidden='cut_in_tc'  not in visible),
-			    editorial_columns.TimeCodeColumn('cut_out_tc',  editable=False, columnGroup='Editorial', hidden='cut_out_tc' not in visible),
-			    ])
+			                                                     'cellClass': qgrid_entities.IntCell}),
+			    editorial_columns.TimeCodeColumn('cut_in_tc',   editable=False,
+			                                     hidden='cut_in_tc' not in visible),
+			    editorial_columns.TimeCodeColumn('cut_out_tc',  editable=False,
+			                                     hidden='cut_out_tc' not in visible),
+			])
 
 		if edit:
 			columns.extend([
 			    ('edit_in',     '',             'int',  True,   {'hidden': not _MAYA,
-			                                                     'cellClass': qgrid_entities.IntCell,
-			                                                     'columnGroup': 'Editorial'}),
+			                                                     'cellClass': qgrid_entities.IntCell}),
 			    ('edit_out',    '',             'int',  True,   {'hidden': not _MAYA,
-			                                                     'cellClass': qgrid_entities.IntCell,
-			                                                     'columnGroup': 'Editorial'}),
-			    editorial_columns.TimeCodeColumn('edit_in_tc',  editable=False, columnGroup='Editorial', hidden='edit_in_tc'  not in visible),
-			    editorial_columns.TimeCodeColumn('edit_out_tc', editable=False, columnGroup='Editorial', hidden='edit_out_tc' not in visible),
+			                                                     'cellClass': qgrid_entities.IntCell}),
+			    editorial_columns.TimeCodeColumn('edit_in_tc',  editable=False,
+			                                     hidden='edit_in_tc'  not in visible),
+			    editorial_columns.TimeCodeColumn('edit_out_tc', editable=False,
+			                                     hidden='edit_out_tc' not in visible),
+			])
+
+		if source:
+			columns.extend([
+			    ('source_in',     '',             'int',  True,   {'hidden': True,
+			                                                       'cellClass': qgrid_entities.IntCell}),
+			    ('source_out',    '',             'int',  True,   {'hidden': True,
+			                                                       'cellClass': qgrid_entities.IntCell}),
+			    editorial_columns.TimeCodeColumn(code='source_in_tc',
+			                                     hidden='source_in_tc'  not in visible),
+			    editorial_columns.TimeCodeColumn('source_out_tc',
+			                                     hidden='source_out_tc' not in visible),
 			])
 
 		if play:
 			columns.extend([
 			    ('play_in',     'Play In',      'int',   True,  {'align': 'right',
 			                                                     'hideZero': True,
-			                                                     'columnGroup': 'Editorial',
 			                                                     'private': not SM}),
 			    ('play_out',      'Play Out',   'int',  True,   {'align': 'right',
 			                                                     'hideZero': True,
-			                                                     'columnGroup': 'Editorial',
 			                                                     'private': not SM})
 			    ])
 		if audio:
 			columns.extend([
-			    path_columns.PathColumn('audio', columnGroup='Editorial', hidden='audio' not in visible),
-			    ('audio_offset',      '',       'int',  True,    {'hidden': True,
-			                                                      'columnGroup': 'Editorial'})
+			    path_columns.PathColumn('audio',  hidden='audio' not in visible),
+			    ('audio_offset',      '',       'int',  True,    {'hidden': True})
 			])
 
-		if visible:
-			for c in columns:
-				if isinstance(c, (list, tuple)) and c[0] in visible:
+		for c in columns:
+			if isinstance(c, (list, tuple)):
+				if c[0] in visible:
 					c[-1]['hidden'] = False
+				c[-1]['columnGroup'] = 'Editorial'
+			else:
+				c.columnGroup = 'Editorial'
 
 		if insertBefore or insertAfter:
 			self.insertColumns(columns, insertBefore, insertAfter)

@@ -46,6 +46,7 @@ def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
 	                           stdout=subprocess.PIPE,
 	                           stderr=subprocess.STDOUT,
 	                           creationflags=0x08000000)
+
 class ConfigMenu(QtGui.QMenu):
 	signal_restore_defaults = QtCore.pyqtSignal()
 	signal_save_settings = QtCore.pyqtSignal()
