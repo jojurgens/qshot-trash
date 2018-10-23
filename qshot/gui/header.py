@@ -23,6 +23,8 @@ import qshot.gui.custom_pages as custom_pages
 import qshot.core
 import qshot.ui.qshot_header2_ui as qshot_ui # use qshot_header_ui for no menuBar
 import _gui_deprecated
+import 	menus
+
 from qshot.loggers2 import getLogger, getLogName
 LOG = getLogger(getLogName(__file__))
 SHOW_MENUBAR = False
@@ -108,87 +110,8 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		# Hide bunch'a buttons
 		self.projectChanged('')
 
-		if 1:#SHOW_MENUBAR:
-			self.menuWidget.layout().addWidget(self.menuBar)
-			# Very hacky: Add various stuff to the menu - whether we will have a menuBar
-			# is still being tested, so won't spend too much time on it at this point
-			self._menuBar_toolmenu = self.toolMenu#self._addToolMenu()
-			self._menuBar_toolmenu.setTitle('Tools')
-			#self._menuBar_toolmenu.setStyleSheet('background-color:rgb(245,245,245);color:rgb(40,40,40)')
-			self.menuBar.addMenu(self._menuBar_toolmenu)
-			#self.menuBar.addMenu(self._menuBar_toolmenu.debugMenu)
+		self._mainMenuBarHack = menus.MainMenuBar(self)
 
-			kw = {'app': self.appx, 'parent': self.centralwidget}
-			self.actionCreateProject.triggered.connect(lambda: actions.createEntity('Project', **kw))
-			self.actionCreateUser.triggered.connect(lambda: actions.createEntity('User', **kw))
-			self.actionCreateAsset.triggered.connect(lambda: actions.createEntity('Asset', **kw))
-			self.actionCreateSequence.triggered.connect(lambda: actions.createEntity('Sequence', **kw))
-			self.actionCreateShot.triggered.connect(lambda: actions.createEntity('Shot', **kw))
-			self.actionCreateTask.triggered.connect(lambda: actions.createEntity('Task', **kw))
-
-			m = QtGui.QMenu(self.menuBar);
-			m.setTitle('Help');
-			self.menuBar.addMenu(m)
-
-			#self._menuBar_toolmenu.debugMenu.setStyleSheet('background-color:rgb(245,245,245);color:rgb(40,40,40)')
-			if not qshot.core.SCHEME=='light':
-				self.menuBar.setStyleSheet("""
-QMenuBar {
-    background-color: rgb(245,245,245);
-	color: rgb(60,60,60);
-}
-
-QMenuBar::item {
-    spacing: 3px; /* spacing between menu bar items */
-    padding: 1px 4px;
-    background: transparent;
-    /*border-radius: 4px;*/
-}
-
-QMenuBar::item:selected { /* when selected using mouse or keyboard */
-    background: rgb(215,215,215);
-}
-QMenuBar::item:pressed {
-    background: rgb(215,215,215);
-}
-QMenu {
-	color: rgb(60,60,60);
-    background-color: white;
-    margin: 2px; /* some spacing around the menu */
-}
-
-QMenu::item {
-    padding: 2px 25px 2px 20px;
-    border: 1px solid transparent; /* reserve space for selection border */
-}
-
-QMenu::item:selected {
-    border-color: darkblue;
-    background: rgba(100, 100, 100, 150);
-}
-
-QMenu::icon:checked { /* appearance of a 'checked' icon */
-    background: gray;
-    border: 1px inset gray;
-    position: absolute;
-    top: 1px;
-    right: 1px;
-    bottom: 1px;
-    left: 1px;
-}
-
-QMenu::separator {
-    height: 2px;
-    background: lightblue;
-    margin-left: 10px;
-    margin-right: 5px;
-}
-
-QMenu::indicator {
-    width: 13px;
-    height: 13px;
-}
-""")
 		if _OPTIONS['show_db_warning']:
 			self._add_test_db_warning()
 
