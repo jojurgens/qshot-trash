@@ -3,7 +3,7 @@ __all__ = ['Activity', 'Asset', 'Assetfile', 'Audiofile', 'Candidate', 'Computer
            'Config', 'Media', 'Movie', 'Note', 'Playlist', 'PlayItem', 'Project',
            'ProjectFile', 'PublishEvent', 'Reply', 'Retired', 'Scene', 'Sequence',
            'Shot', 'Shotgroup', 'Take', 'Task', 'Thumbnail', 'User', 'Version',
-           'EditVersion',
+           'Cutlist',
            'TABLES', 'TASKABLE_ENTITIES']
 
 # -----------------------------------------------------------------------------
@@ -1444,13 +1444,27 @@ class Movie(_b.EntityBase, DeclarativeBase,
 		data['size_pretty'] = self.size
 		return data
 
+"""
+DROP TABLE `qshot4`.`x_sequence_playlist`;
+DROP TABLE `qshot4`.`x_shot_playlist`;
+DROP TABLE `qshot4`.`x_version_playlist`;
+DROP TABLE `qshot4`.`x_note_playlist`;
+DROP TABLE `qshot4`.`x_version_cutlist`;
+DROP TABLE `qshot4`.`x_sequence_cutlist`;
+DROP TABLE `qshot4`.`x_shot_cutlist`;
+DROP TABLE `qshot4`.`cutitem`;
+DROP TABLE `qshot4`.`playitem`;
+DROP TABLE `qshot4`.`cutlist`;
+DROP TABLE `qshot4`.`playlist`;
 
-# DROP TABLE `qshot4`.`x_sequence_playlist`;
-# DROP TABLE `qshot4`.`x_shot_playlist`;
-# DROP TABLE `qshot4`.`x_version_playlist`;
-# DROP TABLE `qshot4`.`x_note_playlist`;
-# DROP TABLE `qshot4`.`playitem`;
-# DROP TABLE `qshot4`.`playlist`;
+DROP TABLE `qshot4`.`scrotum`;
+
+"""
+
+# Doing PlayList/PlayItem and Cutlist/CutItem in parallell, so hacking
+# things a bit. We're probably including way too data and relations - does
+# CutItem really need a link to Playlist for example - but better safe
+# than sorry. We'll remove stuff later if we decide we don't need it.
 
 class Playlist(_b.EntityBase, DeclarativeBase,
                _b.ProjectLink_mixin,
@@ -1458,27 +1472,32 @@ class Playlist(_b.EntityBase, DeclarativeBase,
 	__tablename__  =  cap('Playlist')
 	__table_args__ = {'mysql_engine': 'InnoDB'}
 
+	name          = sq.Column(sq.Unicode(512))
 	playlist_type = sq.Column(sq.String(32))
+	description   = sq.Column(sq.Unicode(2048))
 
-class EditVersion(_b.EntityBase, DeclarativeBase,
-                  _b.ProjectLink_mixin,
-                  _b.SequenceLink_mixin,
-                  _b.Thumbnail_mixin):
-	__tablename__  =  cap('EditVersion')
+
+class Cutlist(_b.EntityBase, DeclarativeBase,
+              _b.ProjectLink_mixin,
+              _b.Thumbnail_mixin):
+	__tablename__  =  cap('Cutlist')
 	__table_args__ = {'mysql_engine': 'InnoDB'}
 
-	number        = sq.Column(sq.Integer)
-	edl           = sq.Column(sq.String(256))
-	edl_date      = sq.Column(sq.DateTime)
-	xml           = sq.Column(sq.String(256))
-	xml_date      = sq.Column(sq.DateTime)
-	movie         = sq.Column(sq.String(256))
-	movie_date    = sq.Column(sq.DateTime)
-	audio         = sq.Column(sq.String(256))
-	audio_date    = sq.Column(sq.DateTime)
-	qshot_version = sq.Column(sq.String(16), default=qshot.__version__)
-	playlist_id   = sq.Column(sq.Integer, sq.ForeignKey('Playlist.id'))
-	playlist      = sq.relationship('Playlist', backref=sq.backref('edit_version', uselist=False))
+	name          = sq.Column(sq.Unicode(512))
+	revision_number = sq.Column(sq.Integer)
+	edl             = sq.Column(sq.String(256))
+	edl_date        = sq.Column(sq.DateTime)
+	xml             = sq.Column(sq.String(256))
+	xml_date        = sq.Column(sq.DateTime)
+	movie           = sq.Column(sq.String(256))
+	movie_date      = sq.Column(sq.DateTime)
+	audio           = sq.Column(sq.String(256))
+	audio_date      = sq.Column(sq.DateTime)
+	qshot_version   = sq.Column(sq.String(16), default=qshot.__version__)
+
+	playlist_id     = sq.Column(sq.Integer, sq.ForeignKey('Playlist.id'))
+	playlist        = sq.relationship('Playlist', backref=sq.backref('edit_version', uselist=False))
+
 
 class PlayItem(_b.EntityBase, DeclarativeBase,
                _b.ProjectLink_mixin,
@@ -1500,6 +1519,29 @@ class PlayItem(_b.EntityBase, DeclarativeBase,
 	edit_out     = sq.Column(sq.Integer, default=0)
 	audio        = sq.Column(sq.String(256))
 	audio_offset = sq.Column(sq.Integer, default=0)
+
+
+class CutItem(_b.EntityBase, DeclarativeBase,
+               _b.ProjectLink_mixin,
+               _b.SequenceLink_mixin,
+               _b.ShotLink_mixin,
+               _b.Thumbnail_mixin):
+	__tablename__ =  cap('CutItem')
+
+	cut_duration = sq.Column(sq.Integer, default=0)
+	cut_order    = sq.Column(sq.Integer, default=0)
+	cut_in       = sq.Column(sq.Integer, default=0)
+	cut_out      = sq.Column(sq.Integer, default=0)
+	source_in    = sq.Column(sq.Integer, default=0) # hmmmm
+	source_out   = sq.Column(sq.Integer, default=0) # hmmmm
+
+	edit_in      = sq.Column(sq.Integer, default=0)
+	edit_out     = sq.Column(sq.Integer, default=0)
+	audio        = sq.Column(sq.String(256))
+	audio_offset = sq.Column(sq.Integer, default=0)
+
+	playitem_id  = sq.Column(sq.Integer, sq.ForeignKey('PlayItem.id'))
+	playitem     = sq.relationship('PlayItem', backref=sq.backref('cut', uselist=False))
 
 
 # =============================================================================
@@ -1962,7 +2004,12 @@ sqh.setup_one_to_many(Scene,    Shot)
 
 # PlayItem
 sqh.setup_one_to_many(Playlist, PlayItem)
+sqh.setup_one_to_many(Playlist, CutItem)
 sqh.setup_one_to_many(Version,  PlayItem)
+
+sqh.setup_one_to_many(Cutlist, PlayItem)
+sqh.setup_one_to_many(Cutlist, CutItem)
+sqh.setup_one_to_many(Version, CutItem)
 
 x_Shot_Asset      = sqh.setup_many_to_many(Shot,      Asset,     lazy='select')
 x_Sequence_Asset  = sqh.setup_many_to_many(Sequence,  Asset,     lazy='select')
@@ -1987,10 +2034,13 @@ x_Note_Version    = sqh.setup_many_to_many(Note,      Version,   lazy='select')
 x_Note_Assetfile  = sqh.setup_many_to_many(Note,      Assetfile, lazy='select')
 x_Note_Task       = sqh.setup_many_to_many(Note,      Task,      lazy='select')
 
-# Playist/PlayItem
-x_Sequence_Playlist  = sqh.setup_many_to_many(Sequence,  Playlist,     lazy='select')
-x_Shot_Playlist      = sqh.setup_many_to_many(Shot,      Playlist,     lazy='select')
-x_Version_Playlist   = sqh.setup_many_to_many(Version,   Playlist,     lazy='select')
+# Playlist/PlayItem, Playlist/CutItem
+x_Sequence_Playlist  = sqh.setup_many_to_many(Sequence, Playlist, lazy='select')
+x_Shot_Playlist      = sqh.setup_many_to_many(Shot,     Playlist, lazy='select')
+x_Version_Playlist   = sqh.setup_many_to_many(Version,  Playlist, lazy='select')
+x_Sequence_Cutlist   = sqh.setup_many_to_many(Sequence, Cutlist,  lazy='select')
+x_Shot_Playlist      = sqh.setup_many_to_many(Shot,     Cutlist,  lazy='select')
+x_Version_Playlist   = sqh.setup_many_to_many(Version,  Cutlist,  lazy='select')
 
 # ..............................................................................
 
