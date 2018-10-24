@@ -3,6 +3,7 @@ __all__ = ['Activity', 'Asset', 'Assetfile', 'Audiofile', 'Candidate', 'Computer
            'Config', 'Media', 'Movie', 'Note', 'Playlist', 'PlayItem', 'Project',
            'ProjectFile', 'PublishEvent', 'Reply', 'Retired', 'Scene', 'Sequence',
            'Shot', 'Shotgroup', 'Take', 'Task', 'Thumbnail', 'User', 'Version',
+           'EditVersion',
            'TABLES', 'TASKABLE_ENTITIES']
 
 # -----------------------------------------------------------------------------
@@ -1454,16 +1455,30 @@ class Movie(_b.EntityBase, DeclarativeBase,
 class Playlist(_b.EntityBase, DeclarativeBase,
                _b.ProjectLink_mixin,
                _b.Thumbnail_mixin):
-	__tablename__ =  cap('Playlist')
-	__table_args__ = {'mysql_engine':'InnoDB'}
+	__tablename__  =  cap('Playlist')
+	__table_args__ = {'mysql_engine': 'InnoDB'}
 
-	name          = sq.Column(sq.Unicode(256))
-	edl           = sq.Column(sq.String(256)) # editorial only
-	xml           = sq.Column(sq.String(256)) # editorial only
-	source_movie  = sq.Column(sq.String(256)) # editorial only
-	source_audio  = sq.Column(sq.String(256)) # editorial only
 	playlist_type = sq.Column(sq.String(32))
 
+class EditVersion(_b.EntityBase, DeclarativeBase,
+                  _b.ProjectLink_mixin,
+                  _b.SequenceLink_mixin,
+                  _b.Thumbnail_mixin):
+	__tablename__  =  cap('EditVersion')
+	__table_args__ = {'mysql_engine': 'InnoDB'}
+
+	number        = sq.Column(sq.Integer)
+	edl           = sq.Column(sq.String(256))
+	edl_date      = sq.Column(sq.DateTime)
+	xml           = sq.Column(sq.String(256))
+	xml_date      = sq.Column(sq.DateTime)
+	movie         = sq.Column(sq.String(256))
+	movie_date    = sq.Column(sq.DateTime)
+	audio         = sq.Column(sq.String(256))
+	audio_date    = sq.Column(sq.DateTime)
+	qshot_version = sq.Column(sq.String(16), default=qshot.__version__)
+	playlist_id   = sq.Column(sq.Integer, sq.ForeignKey('Playlist.id'))
+	playlist      = sq.relationship('Playlist', backref=sq.backref('edit_version', uselist=False))
 
 class PlayItem(_b.EntityBase, DeclarativeBase,
                _b.ProjectLink_mixin,
@@ -1485,9 +1500,6 @@ class PlayItem(_b.EntityBase, DeclarativeBase,
 	edit_out     = sq.Column(sq.Integer, default=0)
 	audio        = sq.Column(sq.String(256))
 	audio_offset = sq.Column(sq.Integer, default=0)
-## DROP TABLE `qshot4`.`x_sequence_Playlist`;
-## DROP `qshot4`.`PlaylistENtry`;
-## DROP `qshot4`.`Playlist`;
 
 
 # =============================================================================
