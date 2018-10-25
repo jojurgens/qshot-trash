@@ -419,10 +419,35 @@ def find_playlist(conditions = None,
 	add_stuff_to_versions(versions)
 	versions = dict((v['id'], v) for v in versions)
 
+	cutlist = api._gui_find('Cutlist', conditions=conditions)
+	if cutlist and len(cutlist)==1:
+		cl = cutlist[0]
+		for item in items:
+			for k in ['audio', 'audio_date', 'edl', 'edl_date', 'movie',
+			          'movie_date', 'revision_number', 'xml', 'xml_date']:
+				if k in ('audio', 'edl', 'movie', 'xml'):
+					item['Cutlist.'+k] = cl[k].replace('\\', '/').replace('N:/sabeltann/','')
+				else:
+					item['Cutlist.'+k] = cl[k]
+	else:
+		for item in items:
+			for k in ['audio', 'audio_date', 'edl', 'edl_date', 'movie',
+				      'movie_date', 'revision_number', 'xml', 'xml_date']:
+				item['Cutlist.'+k] = None
+
 	for item in items:
-		### Use same silly column as on shotlist, for easy compatiobility, me hopes
-		##item['version_latest'] = versions.get(item['version_id'])
+		item['seconds'] = '{0:.1f}'.format(item['duration'] / 24.0) if item['duration'] else ''
+		item['cut_duration'] = item['duration']
 		item['version'] = versions.get(item['version_id'])
+		if item['version']:
+			for k in  ['code', 'layer', 'length', 'master', 'movie_path', 'name', 'newest', 'oldest',
+			           'path_base', 'path_fullres', 'path_proxy', 'path_root',
+			           'rotate', 'size', 'source_in', 'source_out', 'status', 'step', 'tagstr']:
+				if item['version'][k] and k in ('audio', 'path_base', 'path_root',
+				                                'path_proxy', 'path_fullres'):
+					item['Version.'+k] = item['version'][k].replace('\\', '/').replace('N:/sabeltann/','')
+				else:
+					item['Version.'+k] = item['version'][k]
 
 	return items
 
