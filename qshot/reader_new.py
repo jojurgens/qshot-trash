@@ -449,6 +449,16 @@ def find_playlist(conditions = None,
 				else:
 					item['Version.'+k] = item['version'][k]
 
+	import reader2
+	shotlist = [{'id': x['shot_id'], 'projectname': x['projectname'],
+	             'project': x['project'], 'code': x['shotname']}
+	            for x in items if x['shot_id']]
+	tasks = reader2._fetch_linked_tasks('Shot', shotlist)
+
+	for item in items:
+		item['_tasks'] = tasks['tasks_by_entity'].get(item['shot_id'], [])
+		for t in item['_tasks']:
+			item['task:%s'%t['step']] = t
 	return items
 
 def find_tasks(filters, limit=None, query_name=''):

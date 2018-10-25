@@ -11,7 +11,7 @@ import qshot.qgrid2.columns as qgrid_columns
 import qshot.entities.version.page.version_cell as version_cell
 
 class ColumnConfig(shot_columns.ColumnConfig):
-	_insert_tasks_after_column = None
+	_insert_tasks_after_column = 'version'
 
 	def getColumnsData(self):
 		projectname, gridConfig = self.PROJECTNAME_SERIOUSLY, self.gridConfig
