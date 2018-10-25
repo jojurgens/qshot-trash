@@ -24,7 +24,6 @@ from config import (SIGNALS, CLICK, DOUBLECLICK, DELEGATES,
 import config as _qgrid_config
 import columns as _qgrid_columns
 import methods as _qgrid_methods
-import scratch as _qgrid_scratch
 import constants as qgconst
 
 import qshot.loggers2 as loggers2

@@ -1474,17 +1474,62 @@ class Playlist(_b.EntityBase, DeclarativeBase,
 
 	name          = sq.Column(sq.Unicode(512))
 	playlist_type = sq.Column(sq.String(32))
+	status        = sq.Column(sq.String(16))
 	description   = sq.Column(sq.Unicode(2048))
+	duration      = sq.Column(sq.Integer)
 
 
 class Cutlist(_b.EntityBase, DeclarativeBase,
               _b.ProjectLink_mixin,
               _b.Thumbnail_mixin):
+	"""Shitgun Cut:
+	['attachments',
+	 'cached_display_name',
+	 'code',
+	 'cut_items',
+	 'description',
+	 'duration',
+	 'element_sg_cuts_elements',
+	 'entity',
+	 'filmstrip_image',
+	 'fps',
+	 'id',
+	 'image',
+	 'image_source_entity',
+	 'notes',
+	 'open_notes',
+	 'open_notes_count',
+	 'project',
+	 'revision_number',
+	 'sg_cut_in_fr',
+	 'sg_cut_in_tc',
+	 'sg_cut_out_fr',
+	 'sg_cut_out_tc',
+	 'sg_cut_type',
+	 'sg_edl_text',
+	 'sg_qvisten_comments',
+	 'sg_reel',
+	 'sg_scene',
+	 'sg_sequence',
+	 'sg_shortcut_comments',
+	 'sg_shot',
+	 'sg_status',
+	 'sg_status_list',
+	 'sg_track',
+	 'tags',
+	 'timecode_end_text',
+	 'timecode_start_text',
+	 'updated_at',
+	 'updated_by',
+	 'version']
+	"""
 	__tablename__  =  cap('Cutlist')
 	__table_args__ = {'mysql_engine': 'InnoDB'}
 
-	name          = sq.Column(sq.Unicode(512))
+	name            = sq.Column(sq.Unicode(512))
 	revision_number = sq.Column(sq.Integer)
+	duration        = sq.Column(sq.Integer)
+	description     = sq.Column(sq.Unicode(2048))
 	edl             = sq.Column(sq.String(256))
 	edl_date        = sq.Column(sq.DateTime)
 	xml             = sq.Column(sq.String(256))
@@ -1494,9 +1539,8 @@ class Cutlist(_b.EntityBase, DeclarativeBase,
 	audio           = sq.Column(sq.String(256))
 	audio_date      = sq.Column(sq.DateTime)
 	qshot_version   = sq.Column(sq.String(16), default=qshot.__version__)
-
 	playlist_id     = sq.Column(sq.Integer, sq.ForeignKey('Playlist.id'))
-	playlist        = sq.relationship('Playlist', backref=sq.backref('edit_version', uselist=False))
+	playlist        = sq.relationship('Playlist', backref=sq.backref('cutlist', uselist=False))
 
 
 class PlayItem(_b.EntityBase, DeclarativeBase,
@@ -1508,15 +1552,14 @@ class PlayItem(_b.EntityBase, DeclarativeBase,
 
 	link_type    = sq.Column(sq.String(32))
 
-	cut_duration = sq.Column(sq.Integer, default=0)
-	cut_order    = sq.Column(sq.Integer, default=0)
+	duration     = sq.Column(sq.Integer, default=0)
+	order        = sq.Column(sq.Integer, default=0)
 	cut_in       = sq.Column(sq.Integer, default=0)
 	cut_out      = sq.Column(sq.Integer, default=0)
-	source_in    = sq.Column(sq.Integer, default=0) # hmmmm
-	source_out   = sq.Column(sq.Integer, default=0) # hmmmm
-
 	edit_in      = sq.Column(sq.Integer, default=0)
 	edit_out     = sq.Column(sq.Integer, default=0)
+	source_in    = sq.Column(sq.Integer, default=0) # hmmmm
+	source_out   = sq.Column(sq.Integer, default=0) # hmmmm
 	audio        = sq.Column(sq.String(256))
 	audio_offset = sq.Column(sq.Integer, default=0)
 
@@ -1526,22 +1569,45 @@ class CutItem(_b.EntityBase, DeclarativeBase,
                _b.SequenceLink_mixin,
                _b.ShotLink_mixin,
                _b.Thumbnail_mixin):
+	"""
+	Shotgun CutItem:
+	    ['cached_display_name',
+	    'code',
+	    'cut',
+	    'cut_item_duration',
+	    'cut_item_in',
+	    'cut_item_out',
+	    'cut_order',
+	    'description',
+	    'edit_in',
+	    'edit_out',
+	    'filmstrip_image',
+	    'image',
+	    'image_source_entity',
+	    'sg_cut',
+	    'sg_cutitem_type',
+	    'shot',
+	    'tags',
+	    'timecode_cut_item_in_text',
+	    'timecode_cut_item_out_text',
+	    'timecode_edit_in_text',
+	    'timecode_edit_out_text',
+	    'version']
+	"""
 	__tablename__ =  cap('CutItem')
 
-	cut_duration = sq.Column(sq.Integer, default=0)
-	cut_order    = sq.Column(sq.Integer, default=0)
+	duration     = sq.Column(sq.Integer, default=0)
+	order        = sq.Column(sq.Integer, default=0)
 	cut_in       = sq.Column(sq.Integer, default=0)
 	cut_out      = sq.Column(sq.Integer, default=0)
-	source_in    = sq.Column(sq.Integer, default=0) # hmmmm
-	source_out   = sq.Column(sq.Integer, default=0) # hmmmm
-
 	edit_in      = sq.Column(sq.Integer, default=0)
 	edit_out     = sq.Column(sq.Integer, default=0)
+	source_in    = sq.Column(sq.Integer, default=0) # hmmmm
+	source_out   = sq.Column(sq.Integer, default=0) # hmmmm
 	audio        = sq.Column(sq.String(256))
 	audio_offset = sq.Column(sq.Integer, default=0)
-
 	playitem_id  = sq.Column(sq.Integer, sq.ForeignKey('PlayItem.id'))
-	playitem     = sq.relationship('PlayItem', backref=sq.backref('cut', uselist=False))
+	play_item    = sq.relationship('PlayItem', backref=sq.backref('cut', uselist=False))
 
 
 # =============================================================================
@@ -2003,13 +2069,14 @@ sqh.setup_one_to_many(Sequence, Shot)
 sqh.setup_one_to_many(Scene,    Shot)
 
 # PlayItem
-sqh.setup_one_to_many(Playlist, PlayItem)
-sqh.setup_one_to_many(Playlist, CutItem)
-sqh.setup_one_to_many(Version,  PlayItem)
+sqh.setup_one_to_many(Playlist, PlayItem, backref='play_items')
+sqh.setup_one_to_many(Playlist, CutItem,  backref='cut_items')
 
-sqh.setup_one_to_many(Cutlist, PlayItem)
-sqh.setup_one_to_many(Cutlist, CutItem)
-sqh.setup_one_to_many(Version, CutItem)
+sqh.setup_one_to_many(Cutlist, PlayItem, backref='play_items')
+sqh.setup_one_to_many(Cutlist, CutItem,  backref='cut_items')
+
+sqh.setup_one_to_many(Version, PlayItem, backref='play_items')
+sqh.setup_one_to_many(Version, CutItem,  backref='cut_items')
 
 x_Shot_Asset      = sqh.setup_many_to_many(Shot,      Asset,     lazy='select')
 x_Sequence_Asset  = sqh.setup_many_to_many(Sequence,  Asset,     lazy='select')

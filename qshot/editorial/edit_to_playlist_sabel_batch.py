@@ -20,26 +20,23 @@ def create_sabel_playlist(project, sequence, version_number):
 	                     precommit=c.precommit_false)
 	if not shotlist:
 		return None, None
-	versions = read4.add_master_version_to_shot(shotlist)
-	versions = Version.find(Version.id.in_([v['id'] for v in versions.values()]),
+
+	versionlist = read4.add_master_version_to_shot(shotlist)
+	versionlist = Version.find(Version.id.in_([v['id'] for v in versionlist.values()]),
 	                        precommit=c.precommit_false)
-	versions = dict((v.shot_id, v) for v in versions)
+	versionlist = dict((v.shot_id, v) for v in versionlist)
 
 	playitems = []
 	cutitems = []
 	for i, shot in enumerate(shotlist):
-		version = versions.get(shot.id)
+		version = versionlist.get(shot.id)
 		if version:
 			versiondata = version.__dict__
 		else:
-			#versiondata = {
-			#    'code': shot.code+' (no version)',
-			#
-			#}
 			versiondata = {}
 		if not versiondata.get('code'):
-			PISSEKUKEN = i
-			print 'pissekuken', i
+			versiondata
+
 		PLAYITEM_ARGS = dict(
 		    code       = versiondata.get('code', shot.code+' (no version)'),
 		    project    = project,
@@ -48,7 +45,7 @@ def create_sabel_playlist(project, sequence, version_number):
 		    version    = version,
 		    link_type  = 'Version',
 		    _thumbnail = versiondata.get('_thumbnail', ''),
-		    cut_order  = (i+1)*100,
+		    order      = (i+1)*100,
 		    cut_in     = shot.cut_in,
 		    cut_out    = shot.cut_out,
 		    edit_in    = shot.edit_in,
@@ -57,7 +54,7 @@ def create_sabel_playlist(project, sequence, version_number):
 		    source_out = versiondata.get('source_out'),
 		    audio      = shot.audio,
 		    audio_offset = shot.audio_offset,
-		    cut_duration = shot.cut_duration
+		    duration   = shot.cut_duration
 		)
 		_cheCkColuNmS(PlayItem, PLAYITEM_ARGS)
 		playitem = PlayItem(**PLAYITEM_ARGS)
@@ -67,7 +64,7 @@ def create_sabel_playlist(project, sequence, version_number):
 
 		CUTITEM_ARGS = PLAYITEM_ARGS.copy()
 		CUTITEM_ARGS.pop('link_type')
-		CUTITEM_ARGS['playitem'] = playitem
+		CUTITEM_ARGS['play_item'] = playitem
 		_cheCkColuNmS(CutItem, CUTITEM_ARGS)
 		cutitem = CutItem(**CUTITEM_ARGS)
 		if COMMIT_EACH:
@@ -81,10 +78,12 @@ def create_sabel_playlist(project, sequence, version_number):
 	    name = '%s_edit_v%03d' % (seq.code, version_number),
 	    project = shotlist[0].project,
 	    shots = shotlist,
-
+	    playlist_type = 'Editorial',
+	    description = 'Auto imported - based on current state of Qshot shotlist before switching to new editorial versioning system',
+	    status = 'fin',
 	    sequences = [shotlist[0].sequence],
-	    versions = versions.values(),
-	    playitems = playitems,
+	    versions = versionlist.values(),
+	    play_items = playitems,
 	    _thumbnail = playitems[0]._thumbnail)
 
 	_cheCkColuNmS(Playlist, PLAYLIST_ARGS)
@@ -93,6 +92,7 @@ def create_sabel_playlist(project, sequence, version_number):
 		playlist.add_to_session(True)
 
 	CUTLIST_ARGS = PLAYLIST_ARGS.copy()
+	[CUTLIST_ARGS.pop(k) for k in ('status', 'playlist_type', 'description')]
 	paths = {
 	    'audio': import_dir + r"\%s_animatic3.5_v001.wav" % sequence.code,
 	    'movie': import_dir + r"\%s_animatic3.5_v001_stb.mov" % sequence.code,
@@ -106,25 +106,14 @@ def create_sabel_playlist(project, sequence, version_number):
 			CUTLIST_ARGS[k+'_date'] = path.modified().datetime
 
 	CUTLIST_ARGS['playlist'] = playlist
-	CUTLIST_ARGS['cutitems'] = cutitems
+	CUTLIST_ARGS['cut_items'] = cutitems
 	CUTLIST_ARGS['revision_number'] = version_number
 	CUTLIST_ARGS.update(paths)
 
 	_cheCkColuNmS(Cutlist, CUTLIST_ARGS)
 	cutlist = Cutlist(**CUTLIST_ARGS)
-##	if COMMIT_EACH:
+
 	cutlist.add_to_session(True)
-
-
-	##code = '%s_edit_v%03d' % (seq.code, version_number),
-	##              revision_number = version_number,
-	##              project = project,
-	##              sequence = sequence,
-	##              playlist = playlist,
-	##              playitems = playitems,
-	##              _thumbnail = playlist._thumbnail,
-	##              **paths)
-	#Cutlist.add_to_session(commit=True)
 	return playlist, cutlist
 
 def _cheCkColuNmS(table, args):

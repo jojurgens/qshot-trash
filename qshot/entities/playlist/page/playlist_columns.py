@@ -11,7 +11,7 @@ import qshot.qgrid2.columns as qgrid_columns
 import qshot.entities.version.page.version_cell as version_cell
 
 class ColumnConfig(shot_columns.ColumnConfig):
-	_insert_tasks_after_column = 'version'
+	_insert_tasks_after_column = 'order'
 
 	def getColumnsData(self):
 		projectname, gridConfig = self.PROJECTNAME_SERIOUSLY, self.gridConfig
@@ -20,12 +20,12 @@ class ColumnConfig(shot_columns.ColumnConfig):
 		self._columns_config = [
 		    ('thumbnail',      '',          'filmstrip',False,    {}),
 		    ('id',            'id',         'id',          False, {'hidden': True}),
-		    ('code',          '',           'str',         True, {'hidden':False, 'pathColumn': True}),
-		    ('seqname',        'Sequence',  'str',         True, {'hidden':True}),
-		    ('shotname',       'Shot',      'str',         True, {'hidden':True}),
-		    ('link_type',     '',           'str',         True, {}),
-		    version_cell.VersionColumn('version',  'Version',
-		                               gridConfig=gridConfig, hidden=False),
+		    ('code',          '',           'str',         True,  {'hidden': False, 'pathColumn': True}),
+		    ('seqname',        'Sequence',  'str',         True,  {'hidden': True}),
+		    ('shotname',       'Shot',      'str',         True,  {'hidden': True}),
+		    ('link_type',      '',          'str',         True,  {}),
+		    version_cell.VersionColumn('version',  'Version', gridConfig=gridConfig, hidden=False),
+		    ('order',          '',          'int',         True,  {}),
 
 		    ('Cutlist.audio',          'Cutlist\naudio',            'str',       False, {'hidden': True, 'columnGroup': 'CutList',
 		                                                                                 'pathColumn': True}),
@@ -71,14 +71,28 @@ class ColumnConfig(shot_columns.ColumnConfig):
 		    ('Version.step',           'Version\nstep',             'str'      , False, {'hidden': True, 'columnGroup': 'Version'}),
 		    ('Version.tagstr',         'Version\ntagstr',           'str'      , False, {'hidden': True, 'columnGroup': 'Version'}),
 		    #qgrid.StatusColumn(gridConfig=gridConfig),             'str'      , False, {'hidden': True, 'columnGroup': 'Version'}),
+
+		    ('project_id',     '',          'int',         True,  {'hidden': True, 'columnGroup': 'Auditing'}),
+		    ('playlist_id',    '',          'int',         True,  {'hidden': True, 'columnGroup': 'Auditing'}),
+		    ('sequence_id',    '',          'int',         True,  {'hidden': True, 'columnGroup': 'Auditing'}),
+		    ('version_id',     '',          'int',         True,  {'hidden': True, 'columnGroup': 'Auditing'}),
+		    ('shot_id',        '',          'int',         True,  {'hidden': True, 'columnGroup': 'Auditing'}),
+		    ('shotname',       '',          'str',         True,  {'hidden': True, 'columnGroup': 'Auditing'}),
+
 		    ]
+		#self.insert_task_columns(insert_after='version')
 		self._addEditorialColumns(insertAfter='link_type',
 		                          cut=True, edit=True, source=True, audio=True,
-		                          visible=['audio', 'audio_offset'])
+		                          visible=[])
+
 		for i, col in enumerate(self._columns_config):
 			if isinstance(col, tuple) and col[-1].get('pathColumn'):
 				self._columns_config[i] = \
-				    path_columns.PathColumn(code=col[0], nicename=col[1], editable=False)
+				    path_columns.PathColumn(code = col[0],
+				                            nicename = col[1],
+				                            editable = False,
+				                            hidden = True,
+				                            columnGroup = col[-1].get('columnGroup'))
 		return self._columns_config
 
 	def getSettingsData(self):
@@ -88,7 +102,7 @@ class ColumnConfig(shot_columns.ColumnConfig):
 		        'updated_by_str': 66, 'Version.size': 66, 'Version.movie_path': 72, 'Version.length': 46, 'cut_in_tc': 71, 'cut_out_tc': 73, 'edit_in_tc': 72, 'cut_in': 41, 'source_in_tc': 100,
 		        'Version.status': 50, 'Version.path_base': 164, 'Cutlist.movie_date': 77, 'created_by_str': 45, 'edit_out': 50, 'Version.oldest': 77, 'Cutlist.xml': 184, 'thumbnail': 77,
 		        'Version.source_in': 66, 'Cutlist.audio_date': 86, 'Version.rotate': 50, 'cut_out': 50, 'Version.step': 50, 'updated_at': 10, 'Version.source_out': 71, 'Version.path_proxy': 195,
-		        'Cutlist.edl_date': 86, 'source_out': 50, 'id': 0, 'audio_offset': 27, 'edit_out_tc': 70, 'Version.master': 50, 'Version.name': 68, 'source_in': 50, 'version': 304,
+		        'Cutlist.edl_date': 86, 'source_out': 50, 'id': 0, 'audio_offset': 27, 'edit_out_tc': 70, 'Version.master': 50, 'Version.name': 68, 'source_in': 50, 'version': 200,
 		        'Version.path_root': 84, 'edit_summary': 84, 'Cutlist.xml_date': 83, 'Version.audio': 50, 'link_type': 51, 'seconds': 51, 'shotname': 0, 'seqname': 0, 'Cutlist.edl': 177,
 		        'Version.code': 114, 'audio': 125, 'Cutlist.revision_number': 50, 'created_at': 93, 'Version.audio_offset': 50, 'cut_duration': 46, 'Version.newest': 74
 		    }

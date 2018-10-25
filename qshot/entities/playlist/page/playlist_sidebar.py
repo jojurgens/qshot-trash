@@ -18,16 +18,16 @@ class SideBarGui(sidebar.SideBarGui):
 		bx18[c.sbrev_playlists] = {'boxClass': Box_PlayLists,
 		                           'boxTitle': 'PlayLists'}
 
-		statuses = config_tasks.get_statuses('Version', self.config_page['projectname'])
-		statuses = [(st.name, st.icon) for st in statuses]
-		self._boxConfig2018
-		bx18[c.sbrev_status] = {
-		    'boxClass': StatusBox,
-		    'boxCode': c.sbrev_status,
-		    'boxTitle': 'Status',
-		    'values': statuses,
-		    'boxSuper': 'ListFilterBox'
-		}
+		#statuses = config_tasks.get_statuses('Version', self.config_page['projectname'])
+		#statuses = [(st.name, st.icon) for st in statuses]
+		#self._boxConfig2018
+		#bx18[c.sbrev_status] = {
+		#    'boxClass': StatusBox,
+		#    'boxCode': c.sbrev_status,
+		#    'boxTitle': 'Status',
+		#    'values': statuses,
+		#    'boxSuper': 'ListFilterBox'
+		#}
 		self.setBoxDefaults(bx18)
 		return bx18
 
@@ -136,8 +136,11 @@ class PlayListWidget(sidebar_seqlist.SeqListWidget):
 		return self.data
 
 	def displayText(self, ent):
-		return ent['name'] or ent['code']
-
+		try:
+			return ent['name'] or ent['code']
+		except:
+			print('Fuckmonkey')
+			return ent['code']
 
 class Box_PlayLists(sidebar_seqlist.Box_SeqList):
 	listWidgetClass = PlayListWidget

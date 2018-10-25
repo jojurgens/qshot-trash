@@ -318,7 +318,7 @@ def setup_one_to_many(One, Many, print_=False, backref='', one_attr='', many_att
 	x = {}
 	x['one_name']   = One.__tablename__
 	x['many_name']  = Many.__tablename__
-	x['one_lower']  = one_attr  or x['one_name'].lower()
+	x['one_lower']  = one_attr or x['one_name'].lower()
 	x['many_lower'] =  x['many_name'].lower()
 
 	if x['one_lower'].endswith('y'):
@@ -397,7 +397,8 @@ def setup_one_to_many(One, Many, print_=False, backref='', one_attr='', many_att
 		          "\n{space}backref = '{many_plural}'))").format(**x)
 		print prent
 	# --------------------------------------------------------------------------
-	# TODO: Should we infact use post_update here? The default is False. Will it affect events?
+	# TODO: Should we in fact use post_update here? The default is False.
+	# Will it affect events?
 	# TODO: What's the deal with ChildrenAttributeExtension?
 	setattr(Many, x['one_lower'],
 	        relationship(x['one_name'],
