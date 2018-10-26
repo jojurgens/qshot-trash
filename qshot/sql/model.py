@@ -220,7 +220,7 @@ class User(_b.EntityBase, DeclarativeBase,
 	long_gone     = sq.Column(sq.Boolean, default=0)
 	_read_notes   = sq.Column(sq.String(6666))
 	settings      = sq.Column(sq.PickleType)
-	
+
 	def __repr__(self):
 		return u"<%s(login='%s', id=%s) at %s>"\
 		       % (self.__class__.__name__, self.login, self.id,
@@ -425,6 +425,7 @@ class Assetfile(_b.EntityBase, DeclarativeBase,
 	file_created   = sq.Column(sq.DateTime, nullable=True)
 	file_modified  = sq.Column(sq.DateTime, nullable=True)
 	status_changed = sq.Column(sq.DateTime, nullable=True)
+	status_changed_by = sq.Column(sq.Unicode(128), default='')
 	file_size      = sq.Column(sq.Integer, nullable=True)
 	file_size_pretty = sq.Column(sq.Unicode(256))
 	comment        = sq.Column(sq.VARCHAR(6666))
