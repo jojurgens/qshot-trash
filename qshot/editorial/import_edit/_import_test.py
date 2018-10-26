@@ -35,12 +35,17 @@ ARGS = {
 }
 
 if __name__=='__main__':
-	cutapp = app.ImportEdlApp(**ARGS)
+	cutapp = app.ImportEdl(**ARGS)
 	preview = cutapp.preview()
 	preview._repr_html_()
 	#resuilt = cutapp.export_audio(overwrite=True, skip_existing=False)
 	#resuilt._repr_html_()
 	result = cutapp.import_sequence(auto_name_shots=CREATE_NEW_SEQUENCE,
-	                                create_thumbnails=True,
-	                                export_audio=True)
+	                                export_thumbnails=False,
+	                                export_audio=False,
+	                                create_cutlist=False)
+	cutapp.export_audio(execute=True, overwrite=True, skip_existing=False)
+	cutapp.export_thumbnails(overwrite=True)
+	cutapp.create_cutlist()
+
 	result

@@ -40,7 +40,7 @@ class EditPaths(sdict):
 	"""
 	_repr_html_ = qshot._ipython.import_animatic__ImportSequence
 
-	def __init__(self, project, seqname, import_dir,
+	def __init__(self, projectname, seqname, import_dir,
 		         edit_name = '',
 		         path_overrides = None,
 		         version_number = None,
@@ -66,8 +66,8 @@ class EditPaths(sdict):
 		LOG.debug('import_dir=%s' % import_dir)
 
 		paths = {
-		    'root':        PROJECT_ROOT_HACKBANG.get(self._args['project']['code'],
-		                                             'N:/%s' % self._args['project']['code']),\
+		    'root':        PROJECT_ROOT_HACKBANG.get(self._args['projectname'],
+		                                             'N:/%s' % self._args['projectname']),\
 		    #'projectname': project['code'],
 		    #'seqname':     seqname,
 		    #'vers'
@@ -111,8 +111,8 @@ class EditPaths(sdict):
 		# try to figure out version number from path. Deprecated - too much magic
 		##self._set_edit_version(paths, edit_name, version, import_dir)
 		args = paths.copy()
-		args.update(dict((k,self._args[k]) for k in ('project','seqname',
-		                                        'version_number','edit_name')))
+		args.update(dict((k,self._args[k]) for k in ('projectname','seqname',
+		                                             'version_number','edit_name')))
 
 		paths['seq_dir']    = '{root}/editorial/sequences/{seqname}'.format(**args)
 

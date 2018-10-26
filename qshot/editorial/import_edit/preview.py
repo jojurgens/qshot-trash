@@ -2,7 +2,7 @@ import pprint
 
 import qshot
 from qshot import Path, sdict
-from app import ImportEdlApp, Importer
+from app import ImportEdl, Importer
 from qshot.editorial.import_edit.support import _extract_shotdata
 from qshot.lib.edl import EDL as edl
 from qshot.sql.model import Activity
@@ -14,7 +14,7 @@ class ChangeList(object):
 		self.dry_run = dry_run
 		self.data = data
 		self.app = app
-		isinstance(app, ImportEdlApp)
+		isinstance(app, ImportEdl)
 
 		self.data.update({
 			'qshot_version': qshot.__detailed_version__,
@@ -79,7 +79,7 @@ class _ChangePreview(sdict):
 		self._options = {
 		    'show_properties': show_properties,
 		    'show_shots': show_shots}
-		isinstance(app, ImportEdlApp)
+		isinstance(app, ImportEdl)
 		isinstance(importer, Importer)
 		imp = importer
 		cuts = imp.cuts#edl.EditList(imp.paths['edl'])
