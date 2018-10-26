@@ -65,7 +65,7 @@ class Box2(q.QFrame):
 
 	def buildBox(self):
 		self.mainLayout = q.QVBoxLayout(self)
-		self.mainLayout.setContentsMargins(5,10,5,10) # l t r b
+		self.mainLayout.setContentsMargins(5, 10, 5, 10) # l t r b
 		self.setLayout(self.mainLayout)
 
 	def build(self):

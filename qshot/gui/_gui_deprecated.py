@@ -92,7 +92,7 @@ class History(object):
 
 		page, project = self.history[self.history_current + where]
 		print '%s/%s -- %s/%s' % (self.history_current + where, len(self.history), project, page)
-		self.loader.x_setPage(page, project, addToHistory=False)
+		self.loader._setPage(page, project, addToHistory=False)
 		self.history_current = self.history_current + where
 
 def __historyMenu__showMenu(self, pos):

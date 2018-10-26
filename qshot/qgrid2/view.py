@@ -24,7 +24,6 @@ from config import (SIGNALS, CLICK, DOUBLECLICK, DELEGATES,
 import config as _qgrid_config
 import columns as _qgrid_columns
 import methods as _qgrid_methods
-import scratch as _qgrid_scratch
 import constants as qgconst
 
 import qshot.loggers2 as loggers2
@@ -287,7 +286,7 @@ class _DragDropMixin(QtCore.QObject):
 				self.stopDrag()
 				return
 			indexes = [indexAt]
-			slected = [itemAt.sourceData()]
+			slected = [itemAt.sourceData]
 		else:
 			indexes = self.getSelected()
 			slected = [x.sourcedata for x in indexes]

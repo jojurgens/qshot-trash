@@ -27,12 +27,14 @@ class GalleryLoadManager(qshot.gui.pages.entity_page.LoadManager):
 	             maintain_selection=True,
 	             caller='Assetfile-page',
 	             injectRows2018 = False,
-	             step='',
-	             ugly_old_toolbar=True):
+	             step=''):
 		if injectRows2018:
 			raise qshot.exc.ArgumentError('injectRows2018 not supported by this method. Call grid loader method directly')
 
-		# Shit-ugly hacking:
+		toolbarFilters = self.PAGEDADDY.get_filters('Assetfile_build_query')
+		ugly_old_toolbar = toolbarFilters['link_type']!='Asset' or parentEntities
+
+		# Ugly hacking:
 		# Current parentEntities are whichever parentEntities were selected in the parent grid.
 		# If this is on the task page, it'll be the linked entity; not the task itself.
 		if parentEntities:
@@ -56,9 +58,8 @@ class GalleryLoadManager(qshot.gui.pages.entity_page.LoadManager):
 
 		thisIsStupidShit = self.PAGEDADDY.current_entities
 
-		# pass step, parentEntities, etc to query builder. This is just absolute grotesque incompetence
+		# pass step, parentEntities, etc to query builder. This is just grotesque incompetence
 		if ugly_old_toolbar:
-			filters = self.PAGEDADDY.get_filters('Assetfile_build_query')
 			conditions = get_gallery_conditions(step = self.PAGEDADDY.step,
 				                                currentEntities = thisIsStupidShit,
 				                                filters = filters,
@@ -70,7 +71,11 @@ class GalleryLoadManager(qshot.gui.pages.entity_page.LoadManager):
 			# Ugly hack - call SideBar's getFilters method here, rather than
 			# having caller do it. This makes it easier to set a breakpoint and
 			# debug this mess
-			conditions = FILTER_GETTER_HACK()
+			try:
+				conditions = FILTER_GETTER_HACK()
+			except:
+				conditions = {'conditions':{'conditions': [['link_type', 'is', 'Asset']]}} # idiot
+				self._loadlog.error('FILTER_GETTER_HACK')
 
 		self.page.pageGrid.LOADER.load17(conditions,
 		                                 clear = clear,
@@ -203,8 +208,7 @@ class Page(entity_page.EntityPage):
 		entities = self.loadManager.gigaLoad(clear = True,
 		                                     caller = caller,
 		                                     parentEntities = self.current_entities,
-		                                     FILTER_GETTER_HACK = self.getPageFilters,
-		                                     ugly_old_toolbar = False)
+		                                     FILTER_GETTER_HACK = self.getPageFilters)
 
 	def getPageFilters(self, caller='?'):
 		self._log.debug('')

@@ -275,6 +275,7 @@ class PageManager(QtGui.QWidget):
 			return previous_page
 
 		if previous_page:
+			previous_page_project = getattr(previous_page, 'projectname', None)
 			if previous_pagetype=='Help':
 				self.window().gui._update_projectbutton(project)
 			# dont try to load page if it is already selected
@@ -286,7 +287,7 @@ class PageManager(QtGui.QWidget):
 					self._log.debug('same page 1')
 					return previous_page
 			elif page_type not in standalone_pages\
-		         and (previous_pagetype, previous_page.projectname) == (page_type, project['code']):
+		         and (previous_pagetype, previous_page_project) == (page_type, project['code']):
 				self._log.debug('same page 2')
 				return previous_page
 			else:
