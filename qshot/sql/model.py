@@ -1528,6 +1528,7 @@ class Cutlist(_b.EntityBase, DeclarativeBase,
 
 	name            = sq.Column(sq.Unicode(512))
 	revision_number = sq.Column(sq.Integer)
+	status          = sq.Column(sq.String(16))
 	duration        = sq.Column(sq.Integer)
 	description     = sq.Column(sq.Unicode(2048))
 	edl             = sq.Column(sq.String(256))

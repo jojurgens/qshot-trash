@@ -102,12 +102,14 @@ def create_cutlist(project, sequence, shotlist=None,
 	    project = shotlist[0].project,
 	    shots = shotlist,
 	    playlist_type = 'Editorial',
-	    description = 'Auto imported - based on current state of Qshot shotlist before switching to new editorial versioning system',
-	    status = 'fin',
+	    #description = 'Auto imported - based on current state of Qshot shotlist before switching to new editorial versioning system',
+	    status = 'rdy',
 	    sequences = [shotlist[0].sequence],
 	    versions = versionlist.values(),
 	    play_items = playitems,
-	    _thumbnail = playitems[0]._thumbnail)
+	    _thumbnail = playitems[0]._thumbnail,
+	    duration = sum([x.duration for x in playitems])
+	)
 	____check_column_names(Playlist, playlist_args)
 
 	LOG.info('Create playlist {0} ({1} items)'.format(playlist_args['code'], len(playitems)))
@@ -117,7 +119,7 @@ def create_cutlist(project, sequence, shotlist=None,
 		playlist.add_to_session(True)
 
 	cutlist_args = playlist_args.copy()
-	[cutlist_args.pop(k) for k in ('status', 'playlist_type', 'description')]
+	[cutlist_args.pop(k) for k in ('playlist_type',)]
 	for k in ('audio', 'edl', 'xml', 'movie'):
 		if paths.get(k):
 			cutlist_args[k] = paths[k]

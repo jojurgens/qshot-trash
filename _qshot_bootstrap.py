@@ -227,7 +227,7 @@ class DatabaseConfig:
 				# Make absolutely sure that we're actually supposed to run with test db,
 				# in case we deployed this while drunk
 				if not ((self._username in ('jo', 'carl')
-				         and self._hostname in ['stasjon70','stasjon85','stasjon109'])\
+				         and self._hostname in ['stasjon70', 'stasjon85', 'stasjon109'])\
 				    or '/qshot/' in __file__.replace('\\','/')):
 					TESTDB = False
 		return TESTDB

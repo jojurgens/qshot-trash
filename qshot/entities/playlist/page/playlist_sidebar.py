@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -
+import datetime as dt
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 
@@ -84,21 +85,10 @@ class StatusBox(sidebar_box2.ListFilterBox):
 			   and self.hidePurgedCheckbox.isChecked():
 				return ['status','is_not', ['purge','purged']]
 
-##		tags = self.listWidget.selectedItems()
-##		tags = [x.text() for x in tags]
-##		if tags:
-##			return {
-##	            'operator': 'all',
-##	            '_hello': '302ui202',
-##	            'conditions': ['tagstr','is',tags]
-##	        }
-##		return {}
-
 	def saveBoxSettings(self, caller=''): # version.Status
 		settings = {'hide_purged': self.hidePurgedCheckbox.isChecked()}
 		super(StatusBox, self).saveBoxSettings(caller='StatusBox.saveBoxSettings',
 		                                       settings=settings)
-
 	@qshot.swallow
 	def applyBoxSettings(self): # version.Status
 		super(StatusBox, self).applyBoxSettings()
@@ -110,37 +100,24 @@ class StatusBox(sidebar_box2.ListFilterBox):
 
 class PlayListWidget(sidebar_seqlist.SeqListWidget):
 	sidebar_seqlist.SeqListWidget.fetchEntities # ide shortcut
-	def fetchEntities(self, *swallow, **discard):# entListStep='', entListOrderBy='', show_omit=False):
-		#self._log.debug('call reader.get_seqnames()')
-		#if not self.config_page.get('projectname')\
-		#   and not self.config_page.get('project'):
-		#	self.data = []
-		#	return []
-		#entListStep = entListStep.lower() or self.entListStep
-		#entListOrderBy = entListOrderBy.lower() or self.entListOrderBy
+
+	def fetchEntities(self, *swallow, **discard):
 		import qshot.api as api
-		self.data = api.find('Playlist',
+		self.data = api.find('Cutlist',
 		                     project_id = self.config_page['project']['id'],
-		                     order_by = 'created_at',
+		                     order_by = 'edl_date',
 		                     map_entity = False)
-		#self.data = qr.get_seqnames(self.config_page['project'],
-		#                                 task_status = entListStep,
-		#                                 order_by = entListOrderBy,
-		#                                 show_omit = show_omit,
-		#                                 caller='SeqListWidget.fetch')
-        #
-		#if entListOrderBy in ('code','','name'):
-		#	nicesort = h.natural_sort([x['code'] for x in self.data])
-		#	seqs = dict((q['code'], q) for q in self.data)
-		#	self.data = [seqs[q] for q in nicesort]
+		self.data.execute()
+		self.data._raw.reverse()
 		return self.data
 
 	def displayText(self, ent):
 		try:
-			return ent['name'] or ent['code']
+			return '{0} ({1})'.format(ent.get('name', ent['code']),
+				                      ent['edl_date'].strftime('%b %d'))
 		except:
-			print('Fuckmonkey')
-			return ent['code']
+			return ent.get('name', ent['code'])
+
 
 class Box_PlayLists(sidebar_seqlist.Box_SeqList):
 	listWidgetClass = PlayListWidget
