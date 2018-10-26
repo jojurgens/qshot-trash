@@ -5,6 +5,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.loggers as loggers
 import qshot.lib.helpers as h
 import qshot.qt.qthelpers as qth
+import qshot.qt.widgets.lineEdit2 as lineEdit
 import qshot.api.db as db
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_filters as sbf
@@ -18,6 +19,15 @@ import qshot.config_tasks as config_tasks
 class SideBarGui(sidebar.SideBarGui):
 	def _boxConfig2018(self):
 		bx18 = qshot.odict()
+
+		bx18['textSearch'] = {
+		    'boxClass': TextSearchBox,
+		    'boxTitle': 'Text Search',
+		    'objectName': self.DADDY.objectName()+'/box/textSearch',
+		    'maximumHeight': 100,
+		    'boxSuper': 'ComboRows',
+		    'boxCollapse': True,
+		}
 
 		# Step
 		steps3 = config_tasks.get_steps3('Asset', self.config_page['projectname'])
@@ -197,70 +207,45 @@ class MiscDataBox(shotdatabox.Box_ShotData):
 		super(MiscDataBox, self).__init__(*args, **kwargs)
 		self._textSearchColumnNames = [['Path', 'path_origin']]
 
-	def _getFilterRowConfigs(self): #
-		weeks = [str(i) for i in range(1, 15)]
-		weeks.append('666')
-		import qshot.entities.shot.shot_help as hlp
-		def tip(key):
-			return hlp.COLUMNS.get(key, '')
-
-		# BUG @934820: Several args implemented but dont work properly yet
-		# (checkableCombo, negate/showOperatorButton) - gui elelemnts should be hidden
-
+	def _getFilterRowConfigs(self):
 		config = [
 		    {'code':'format', 'label':'File Type',   'values': getFormats(1003)},
-		    ##{'code':'sched_dop',  'label':'DOP',        'values': ['Morten.s','Janne','Morten.S/Janne','Alvaro']},
-		    ##{'code':'shoot_week', 'label':'Shoot Week', 'values': [str(i) for i in range(1, 52)]},
-            ##
-		    ##{'code':'rotate',     'label':'Rotate',     'values':  ['0','180'],
-		    ## 'checkableCombo': False, 'anyNoneClauses': False, 'negate': False},
-            ##
-		    ##{'code':'subshots',     'label':'SubShots',
-		    ## 'values':  ['Not Parent/SubShot',
-		    ##             'Parent',
-		    ##             'SubShots',
-		    ##             'Not SubShot',
-		    ##             'Parent+SubShots'],
-		    ## 'checkableCombo': False, 'anyNoneClauses': False, 'negate': False},
-            ##
-		    ##{'code': 'shoot_started', 'label': 'Shoot Start',
-		    ## 'widgetType': 'date', 'tip': tip('shoot_started'),
-		    ## 'start': dt.date(2014,8,1),  'end': dt.date(2018,2,1)},
-            ##
-		    ##{'code': 'shoot_finished', 'label': 'Shoot Finish',
-		    ## 'widgetType': 'date', 'tip': tip('shoot_finished'),
-		    ## 'start': dt.date(2014,8,1),  'end': dt.date(2018,2,1)}
 		    ]
 		self._applyRowDefaults(config)
 		return config
 
-	def _buildTextSearchWidget(self):
-		# build the combo, the hide it. Easier compatibility with shot box
-		self.textSearchColumns = QtGui.QComboBox()
-		self.textSearchColumns.setObjectName(self.objectName()+'/textSearchColumns-82382')
-		self.textSearchColumns.setFocusPolicy(Qt.NoFocus)
-		#for name, code in self._textSearchColumnNames:
-		self.textSearchColumns.addItem('Path')
-		row = self._add_label_widget_pair('File Path', self.textSearchColumns)
-		row.hide()
-		# text search ClearableLineEdit
-		import qshot.qt.widgets.lineEdit2 as lineEdit
-		self.textSearch = lineEdit.FunkyLineEdit(self)
-		self.textSearch.setPlaceholderText('File Path')
-		self.textSearch.funkyTextEditDone.connect(lambda *x: self.onChanged())
-		self.mainLayout.addWidget(self.textSearch)
-		self.widgets.append(self.textSearch)
 
-		def onChangeSearchColumn(*x):
-			self._log.debug('')
-			if self.textSearch.text():
-				self.onChanged()
-		self.textSearchColumns.currentIndexChanged.connect(onChangeSearchColumn)
+class TextSearchBox(shotdatabox.Box_ShotData):
 
-##		for widget in (row, row.label, self.textSearch, self.textSearchColumns):
-##			tip = qshot.help.shot_sidebar_shotdata_textsearch
-##			widget.setToolTip(tip)
-##			widget.setStatusTip(qshot.help.strip_html(tip))
+	def buildBox(self):
+		self.widgets = {}
+		self.mainLayout = QtGui.QVBoxLayout(self)
+		self.mainLayout.setContentsMargins(5, 10, 5, 10) # l t r b
+		self.setLayout(self.mainLayout)
+
+		for label, key in [('File Path', 'path'), ('File Name', 'code'),
+		                   ('Asset Name', 'assetname')]:
+			widget = lineEdit.FunkyLineEdit(self)
+			widget.setPlaceholderText(label)
+			widget.funkyTextEditDone.connect(lambda *x: self.onChanged())
+			self.mainLayout.addWidget(widget)
+			self.widgets[key] = widget
+
+	def getCondition(self, caller='?'):
+		filters = []
+		for key in ['path', 'code', 'assetname']:
+			text = self.widgets[key].text()
+			if text:
+				filters.append([key, 'is', text])
+
+		if filters:
+			return {
+				'operator': 'all',
+				'hello': 'TextSearchBox.getCondition',
+				'conditions': filters
+			}
+		else:
+			return {}
 
 def getFormats(project_id):
 	filetypes_query = (('SELECT `format` FROM Assetfile WHERE project_id=%s'
