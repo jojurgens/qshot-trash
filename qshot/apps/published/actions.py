@@ -300,7 +300,7 @@ class CommandManager(QtCore.QObject):
 	# Same code exists on App, AppCommands, CommandManager
 
 	def _execute_integrator_command(self, operation, filepath=''):
-		args =  {'filepath': filepath or self.app.context.filepath,
+		args =  {'filepath': filepath or self.app.context.filepath, # APP OK 2018-10-27
 		         'context': self.app.context}
 		return #self._commands._execute_command(operation, filepath, self.context)
 

@@ -157,11 +157,11 @@ class Gui(qshot.core.Gui):
 		entities = [{'id':x['id'],
 		             'code':x['code']} for x in entities]
 
-		appx = scan_footage.BatchGuiApp(self.app, self.window, project, # app ok
+		app = scan_footage.BatchGuiApp(self.app, self.window, project, # APP OK 2018-10-27
 		                                what = operation, shots = entities)
-		appx.build_gui()
-		self.register_thing('BatchGuiApp', appx)
-		appx.window.show()
+		app.build_gui()
+		self.register_thing('BatchGuiApp', app)
+		app.window.show()
 
 	def scan_versions(self, args):
 		return self._show_shabang_kaboohm('export_versions_dialog', args)
@@ -192,7 +192,7 @@ class Gui(qshot.core.Gui):
 			self.setBusyCursor(2000)
 
 		import qshot.apps.published.application as pub_app
-		self.pubAPP = pub_app.PublishApp(self.app, self.window) # app ok
+		self.pubAPP = pub_app.PublishApp(self.app, self.window)
 		self.pubAPP.show()
 
 		if self.window:

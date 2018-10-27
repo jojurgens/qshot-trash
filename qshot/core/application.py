@@ -553,7 +553,7 @@ class Application(object):
 
 class Gui(object):
 	def __init__(self, app):
-		self.app = app # app ok
+		self.app = app
 		self.registry = app.registry
 		self._timing = {}
 		isinstance(app, Application)

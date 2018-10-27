@@ -229,7 +229,7 @@ class PublishApp(qshot.core.application.Application):
 		message = ("Are you sure you want to register the file%s."
 		           "\n\nThe pipeline step will be set to '%s' (select a"
 		           " different step in the main file list first to change this)"
-		           ) % (filestr.replace('\\','/'), self.app.context.step)
+		           ) % (filestr.replace('\\','/'), self.app.context.step) # APP OK 2018-10-27
 		reply = self.app.gui.show_question(message, 'Register Custom File')
 		result = []
 		if reply:

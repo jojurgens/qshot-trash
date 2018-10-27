@@ -800,8 +800,8 @@ def attach_image(note, filepath, error_callback=None, photoshop_annotated=False,
 	return note, entry
 
 	##self._form.signal_request_reload.emit(note_id)
-	#self.app.force_reload_damnit()
-	#self.app.setArrowCursor()
+	#self app.force_reload_damnit()
+	#self app.setArrowCursor()
 
 def save_annotated_image(note, attachment, imagefile,
                          photoshop_annotated=False,
@@ -811,9 +811,9 @@ def save_annotated_image(note, attachment, imagefile,
 	# filename. Each attachment is a list, starting with the original, followed
 	# by each annotated version. When we find the matching attachment, we
 	# append it to the end of the list
-	##self.app.setBusyCursor()
-	##note_id = self.app.context.current_note['id']
-	##note = self.app.find_one(note_id)
+	##self app.setBusyCursor()
+	##note_id = self app.context.current_note['id']
+	##note = self app.find_one(note_id)
 
 	note = base.resolve('Note', note)
 	all_attachments = eval(note.attachment)
@@ -827,7 +827,7 @@ def save_annotated_image(note, attachment, imagefile,
             == specific_attachment_to_update[0]['thumbnail_source']):
 			attachment = attached
 ##	if not attachment:
-##		self.app.setArrowCursor()
+##		self app.setArrowCursor()
 ##		raise Exception('dkslkdlsdlk')
 
 	# save the attachment, oh but only if scribbling
@@ -858,10 +858,10 @@ def save_annotated_image(note, attachment, imagefile,
 	note.commit()
 
 	### stupid hack
-	##self.app.force_reload_damnit()
-	###self.app.context._notes = None
+	##self app.force_reload_damnit()
+	###self app.context._notes = None
 	###self.signal_request_reload.emit(note_id)
-	##self.app.setArrowCursor()
+	##self app.setArrowCursor()
 
 
 def remove_annotated_image(note, attachment, delete=False, revert_annotations=False, commit=True):

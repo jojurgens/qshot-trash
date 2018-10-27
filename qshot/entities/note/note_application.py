@@ -711,8 +711,7 @@ class Attachments(object):
 	_log = register_logger(_LOGNAME+'.Attachments')
 
 	def __init__(self, app):
-		self.appx = app
-		self.app = app
+		self.app = app # APP OK 2018-10-27
 		isinstance(app, NoteApplication)
 
 	def attach_image(self, filepath):
@@ -732,15 +731,15 @@ class Attachments(object):
 		import qshot.qt.widgets.dialogs as qt_dialogs
 		if not qt_dialogs.filepath_unicode_check(gui, filepath):
 			return
-		self.appx.gui.setBusyCursor()
+		self.app.gui.setBusyCursor()
 
 		api_note.attach_image(note = self.app.context.current_note,
 		                      filepath = filepath,
-		                      error_callback = self.app.show_error,
+		                      error_callback = self.app.gui.show_error,
 		                      photoshop_annotated = False,
 		                      metadata = None)
 		self.app.force_reload_damnit()
-		self.app.setArrowCursor()
+		self.app.gui.setArrowCursor()
 
 	def show_scribble(self, attachment):
 		import qshot.qt.scribble as scribble
@@ -757,7 +756,7 @@ class Attachments(object):
 		# by filename. Each attachment is a list, starting with the original,
 		# followed by each annotated version. When we find the matching attachment,
 		# we append it to the end of the list
-		self.appx.gui.setBusyCursor()
+		self.app.gui.setBusyCursor()
 		filepath = api_note.save_annotated_image(self.app.context.current_note,
 	                                             attachment, '',
 	                                             get_path_only = True)
@@ -770,8 +769,8 @@ class Attachments(object):
 		##		self.app.setArrowCursor()
 		##		                               self.app.context.current_note['projectname'],
 		##		                               self.app.context.current_note['id'],
-		self.appx.force_reload_damnit()
-		self.appx.gui.setArrowCursor()
+		self.app.force_reload_damnit()
+		self.app.gui.setArrowCursor()
 
 	def revert_annotations(self, attachment):
 		self._log.info('')
@@ -783,12 +782,12 @@ class Attachments(object):
 			if reply == QtGui.QMessageBox.No:
 				return
 
-		self.appx.gui.setBusyCursor()
+		self.app.gui.setBusyCursor()
 		note_id = self.app.context.current_note['id'] # rollbar
 		api_note.remove_annotated_image(self.app.context.current_note,
 		                                attachment, revert_annotations=True)
-		self.appx.refresh_context()
-		self.appx.gui.setArrowCursor()
+		self.app.refresh_context()
+		self.app.gui.setArrowCursor()
 
 	def remove(self, attachment):
 		self._log.info('')
@@ -798,12 +797,12 @@ class Attachments(object):
 			                                move_to_cursor=True)
 			if reply == QtGui.QMessageBox.No:
 				return
-		self.appx.gui.setBusyCursor()
+		self.app.gui.setBusyCursor()
 
 		note_id = self.app.context.current_note['id']
 		api_note.remove_annotated_image(note_id, attachment, delete=True)
-		self.appx.refresh_context()
-		self.appx.gui.setArrowCursor()
+		self.app.refresh_context()
+		self.app.gui.setArrowCursor()
 
 	def paste_image(self, silent=True):
 		mimedata = QtGui.QApplication.clipboard().mimeData()
@@ -819,10 +818,10 @@ class Attachments(object):
 				self.app.show_warning('No image found in memory')
 			return
 
-		self.appx.gui.setBusyCursor(10000)
+		self.app.gui.setBusyCursor(10000)
 		for path in imagepaths:
 			self.attach_image(path)
-		self.appx.gui.setArrowCursor()
+		self.app.gui.setArrowCursor()
 
 	def screengrab(self, *x):
 		self._log.debug('')
@@ -831,7 +830,7 @@ class Attachments(object):
 			for image in map(Path, images):
 				image.remove()
 		import qshot.qt.tank.screen_grab as tankthumb
-		dlg = tankthumb.ScreenGrabDialog(self.appx.window, restrict_16_9=False)
+		dlg = tankthumb.ScreenGrabDialog(self.app.window, restrict_16_9=False)
 		dlg.grabbedImages.connect(lambda images: callback(self, images))
 		dlg.capture()
 		dlg.exec_()

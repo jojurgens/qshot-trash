@@ -94,7 +94,7 @@ class QshotWindow(_base):
 			qshot.application.Gui.__init__(self, app)
 		else:
 			super(QshotWindow, self).__init__(parent)
-		self.appx = app
+		self.app = app
 
 		# Group windows separately in Windows Taskbar, instead of under one Python icon
 		qshot.qt.set_windows_app_id('Qshot3')
@@ -161,13 +161,13 @@ class QshotWindow(_base):
 		self._log.debug('Execute ui file')
 
 		# execute the Qt Designer UI file
-		self.gui = header.Header(self, self.appx)
+		self.gui = header.Header(self, self.app)
 		self.gui.signal_command.connect(self._command_delegator)
-		self.gui.appCommand.connect(lambda *x: self.appx.app_command(*x))
+		self.gui.appCommand.connect(lambda *x: self.app.app_command(*x))
 
 		self.statusbar_contents = header.StatusBarContents(self, self.statusBar())
 
-		self.pageManager = qshot.gui.main_pages.PageManager(self.gui.centralwidget, self.appx)
+		self.pageManager = qshot.gui.main_pages.PageManager(self.gui.centralwidget, self.app)
 		extraSpacerLayout = QtGui.QVBoxLayout()
 		extraSpacerLayout.setContentsMargins(10,0,0,0)
 		extraSpacerLayout.addWidget(self.pageManager)
@@ -259,20 +259,20 @@ class QshotWindow(_base):
 
 	def _afterShow(self):
 		# Log startup timing
-		self.appx.gui._timing['startup'] = time.time()-TOTAL_TIME
-		##self.appx.gui._timing['startup_text'] = \
-		##    'Started Qshot in %s seconds' % round(self.appx.gui._timing['startup'],1)
-		##self._log.info(self.appx.gui._timing['startup_text'])
-		##print self.appx.gui._timing['startup_text'],'\n', ('-'*80)
+		self.app.gui._timing['startup'] = time.time()-TOTAL_TIME
+		##self.app.gui._timing['startup_text'] = \
+		##    'Started Qshot in %s seconds' % round(self.app.gui._timing['startup'],1)
+		##self._log.info(self.app.gui._timing['startup_text'])
+		##print self.app.gui._timing['startup_text'],'\n', ('-'*80)
 		if qshot.DEV:
 			# Set as window title as well, to easily see if we're doing our job
 			try:
 				windowTitle = ('Qshot {version} (startup: {startup:.1f} - scheme: {scheme:.2f}'
 					           .format(version = qshot.__version_string__,
-					                   startup = self.appx.gui._timing['startup'],
-					                   scheme = self.appx.gui._timing['scheme']['total_nostyle']))
-				if self.appx.gui._timing['scheme']['apply_style']:
-					windowTitle += '/style: {0:.2f})'.format(self.appx.gui._timing['scheme']['apply_style'])
+					                   startup = self.app.gui._timing['startup'],
+					                   scheme = self.app.gui._timing['scheme']['total_nostyle']))
+				if self.app.gui._timing['scheme']['apply_style']:
+					windowTitle += '/style: {0:.2f})'.format(self.app.gui._timing['scheme']['apply_style'])
 				else:
 					windowTitle += ')'
 			except KeyError:
@@ -306,7 +306,7 @@ class QshotWindow(_base):
 
 	def restart(self):
 		self._log.debug('')
-		self.appx.restart(self)
+		self.app.restart(self)
 
 	# ==========================================================================
 
@@ -456,8 +456,8 @@ class QshotWindow(_base):
 		    ('Ctrl+F',     focusFind, 'Set focus to Search Field. (Type Q, then a sequence number and hit tab or enter)'),
 		    ('Ctrl+O',     open_dir, 'Open folder'),
 		    ('-','-','-'),
-		    ('Alt+C',         lambda: self.appx.copy_link(),   'Copy Link'),
-		    ('Alt+V',         lambda: self.appx.paste_link(),  'Paste Link'),
+		    ('Alt+C',         lambda: self.app.copy_link(),   'Copy Link'),
+		    ('Alt+V',         lambda: self.app.paste_link(),  'Paste Link'),
 		    ('Control+Alt+A', lambda: self.setPage('Asset'    , self.project), 'Go to Asset page'),
 		    ('Control+Alt+Q', lambda: self.setPage('Sequence' , self.project), 'Go to Sequence page'),
 		    ('Control+Alt+S', lambda: self.setPage('Shot'     , self.project), 'Go to Shot page'),
@@ -496,8 +496,8 @@ class QshotWindow(_base):
 		    ('Ctrl++',     lambda: self.setFontSize('+'), 'Increase Font Size'),
 		    ('Ctrl+-',     lambda: self.setFontSize('-'), 'Decrease Font Size'),
 
-##		    ('Ctrl+C', lambda: self.appx.execute_command('copy_link'), 'Copy Link'),
-##		    ('Ctrl+V', lambda: self.appx.execute_command('paste_link'), 'Paste Link')
+##		    ('Ctrl+C', lambda: self.app.execute_command('copy_link'), 'Copy Link'),
+##		    ('Ctrl+V', lambda: self.app.execute_command('paste_link'), 'Paste Link')
 		]
 		if CONFIG.debug2.copy_paste_hotkeys:
 			self._hotkeyActions.extend([
@@ -577,11 +577,11 @@ class QshotWindow(_base):
 			event.ignore()
 			self.hide()
 		else:
-			self.appx.shutdown()
+			self.app.shutdown()
 			event.accept()
 			qshot.startup._update_session_info('result', 'closed')
 			# SYS_EXIT 3.0
-			####if not self.appx\
+			####if not self.app\
 			##   and 'profile' not in sys.argv \
 			##   and 'coverage' not in sys.argv\
 			##   and 'python' in qshot.EXECUTABLE:
@@ -592,7 +592,7 @@ class QshotWindow(_base):
 		'''Overrides ``qshot.qt.window.MainWindow.settingsWrite()``.
 		QSettings are handled by ``GuiConfig``'''
 		self._log.debug('')
-		self.appx.preferences2018.save_preferences()
+		self.app.preferences2018.save_preferences()
 		self.config_global.save()
 
 	@qshot.catch_errors
@@ -736,7 +736,7 @@ class QshotWindow(_base):
 			qshot.commands.export_excel(what, headers, data, callback)
 
 		else:
-			self.appx.execute_command(what, args)
+			self.app.execute_command(what, args)
 
 	def _debug_info(self):
 		return self.pageManager.currentPage()._debug_info()
@@ -871,7 +871,7 @@ class PageLoader(object):
 			self._setPage('Help')
 
 			if qshot.DEV:
-				self.w.appx.raise_exception(err)
+				self.w.app.raise_exception(err)
 
 	def toggleProject(self, *x):
 		self._log.debug('')
