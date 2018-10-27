@@ -153,15 +153,12 @@ class Page(entity_page.EntityPage):
 		self.gui.verticalLayout_2.addWidget(self.content.widget)
 		self.gui.verticalLayout_2.setMargin(0)
 
-		self.content.loadManager.gigaLoad([{'entity_type': 'Project',
-		                                    'code': self.project['code'],
-		                                    'projectname': self.project['code'], # hacky; dont rememember why exactly
-		                                    'id': self.project['id']}])
-
-
-		#self.content.build()
-		#self.setContentsMargins(0,0,0,0)
-		#self.content.widget.setContentsMargins(0,0,0,0)
+		self.content.loadManager.gigaLoad(step=None,
+		                                  parentEntities = [
+		                                      {'entity_type': 'Project',
+		                                       'code': self.project['code'],
+		                                       'projectname': self.project['code'], # hacky; dont rememember why exactly
+		                                       'id': self.project['id']}])
 
 	def reloadGrid(self, *args, **kwargs):
 		self.content.reloadGrid(*args, **kwargs)

@@ -85,7 +85,8 @@ class GalleryLoadManager(qshot.gui.pages.entity_page.LoadManager):
 		self.page.widget.setCursor(Qt.ArrowCursor)
 		return parentEntities # emit on loaded
 
-def get_gallery_conditions(step, currentEntities, filters, project_id, show_latest_version, ugly_old_toolbar):
+def get_gallery_conditions(step, currentEntities, filters, project_id,
+                           show_latest_version, ugly_old_toolbar):
 	if currentEntities: # self.config_page['is_subtab']
 		entity = currentEntities[0]
 		entity_type = entity['entity_type']
@@ -268,9 +269,6 @@ class Page(entity_page.EntityPage):
 		return toolbar
 
 	def get_filters(self, caller='?'):
-		#x = self.get_standard_filters(caller)
-		#if x['custom_search_filter']:
-		#	return x
 		return self.toolBar.get_filters()
 
 	def _taskpage_bugfix(self):

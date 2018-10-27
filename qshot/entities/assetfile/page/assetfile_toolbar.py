@@ -293,7 +293,9 @@ class ToolBar(tb3.ToolBar):
 			if seq:
 				filters['shot_id'] = self.sequence_combo._shot_ids[seq]
 
-		if not self.config_page['is_subtab']:
+		if self.config_page['is_subtab']:
+			filters['link_type'] = self.config_page['page_type']
+		else:
 			filters['link_type'] = self.link_type.currentText()
 
 ##		if hasattr(self, 'filter_version'):
