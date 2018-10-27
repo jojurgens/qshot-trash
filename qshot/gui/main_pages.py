@@ -3,7 +3,7 @@ import os, sys, time
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
-from _qshot_bootstrap import SPLASHSCREEN
+from _init_qt import SPLASHSCREEN
 
 import qshot._timing as _timing
 import qshot.loggers2 as loggers

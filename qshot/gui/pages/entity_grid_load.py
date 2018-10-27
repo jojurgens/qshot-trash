@@ -10,7 +10,7 @@ import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.lib.helpers as h
 import qshot.reader2 as read
-from _qshot_bootstrap import SPLASHSCREEN
+from _init_qt import SPLASHSCREEN
 
 import qshot.loggers2 as loggers
 import qshot._timing as _timing

@@ -19,8 +19,8 @@ if __name__=='__main__':
 		x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
-	import _qshot_bootstrap
-	_qapp, _SPLASHSCREEN = _qshot_bootstrap.show_qshot_splashscreen()
+	import _qshot_bootstrap, _init_qt
+	_qapp, _SPLASHSCREEN = _init_qt.show_qshot_splashscreen()
 
 	# Start logging as early as possible
 	_LOGLEVEL = _qshot_bootstrap.setup_logging()
@@ -28,7 +28,7 @@ if __name__=='__main__':
 	loggers2.QSHOT_LOGGER.critical('CLEAR_LOG')
 else:
 	import qshot.loggers2 as loggers2
-	from _qshot_bootstrap import SPLASHSCREEN as _SPLASHSCREEN
+	from _init_qt import SPLASHSCREEN as _SPLASHSCREEN
 
 # ------------------------------------------------------------------------------
 
