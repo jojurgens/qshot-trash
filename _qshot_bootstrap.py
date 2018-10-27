@@ -27,7 +27,7 @@ __qscripts_version__ = 'release'
 if 'qshot-dev' in __file__.lower():
 	__qscripts_version__ = 'dev'
 
-WINDOW_APP_GUI_REFACTOR = True
+WINDOW_APP_GUI_REFACTOR = False
 # =============================================================================
 
 STDOUT_TO_LOGGING = False
