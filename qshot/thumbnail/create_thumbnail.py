@@ -317,7 +317,8 @@ def convert_image(source, target, fit='16:9',
 				flagstring = ' -thumbnail x320'
 
 			_LOG.debug("Call: image.convert('{source}', '{target}', define='jpeg:size=720x720',"
-			           " flagstring='{flagstring}', overwrite={overwrite}".format(**locals()))
+			           " pil={PIL_HACK}, pil_square={PIL_SQUARE}, overwrite=True,"
+			           " flagstring='{flagstring}'".format(**locals()))
 			image.convert(source, target, define='jpeg:size=720x720',
 			              pil=PIL_HACK, pil_square=PIL_SQUARE,
 			              flagstring=flagstring, overwrite=True, prnt=False)

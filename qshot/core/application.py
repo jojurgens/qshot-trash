@@ -8,22 +8,17 @@ import os, sys, time
 import inspect
 import warnings
 import imp
-from _qshot_bootstrap import QT_VERSION, _IS_MAYA, _IS_NUKE, _IS_RV, __detailed_version__
+from _qshot_bootstrap import (QT_VERSION, _IS_MAYA, _IS_NUKE, _IS_RV,
+                              SCHEME, _PLASTIQUE)
 import _qshot_bootstrap
 from support import ErrorLogger, Debug
 import exceptions as exc
 import preferences as prefs
 from preferences import CONSTANTS as prefconst
 
-# ------------------------------------------------------------------------------
-# Core gui configs
-SCHEME = 'dark'
-_PLASTIQUE = True
-# ------------------------------------------------------------------------------
-
 class AppRegistry(object):
 	def __init__(self, app):
-		self.app = app # app ok
+		self.app = app  # APP OK 2018-10-27
 
 		# FixMe: We've been using both dict and list for keepig track of widgets
 		# Not sure which us better - though list is newer. Need to figure this
@@ -60,8 +55,6 @@ class AppRegistry(object):
 
 
 class Application(object):
-	#__version__ = __detailed_version__
-	#__id__ = None
 	_log = lambda x: x
 	_classes = {
 	    'api': 'Api',
@@ -203,12 +196,10 @@ class Application(object):
 
 	@property
 	def dbconfig(self):
+		import qshot
+		qshot.RAISE_HELL('dbconfig')
 		import qshot.api.config as config
 		return api_config.Config2()
-##		if not self._dbconfig:
-##			import qshot.api.config as api_config
-##			self._dbconfig = api_config.Config2()
-##		return self._dbconfig
 
 	def set_context(self, entity, project=None, task=None, version=None,
 	                step='', path='', **swallow):

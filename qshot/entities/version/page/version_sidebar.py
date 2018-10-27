@@ -101,7 +101,7 @@ class SideBarGui(sidebar.SideBarGui):
 		    'boxSuper': 'ListFilterBox'
 		}
 		# 2.7.4
-		"""		
+		"""
 		import qshot.api.requests as requests
 		tags = requests._sidebar_get_stuff('Version', 'tagstr',
 		                                   self.config_page['project']['code'])
@@ -298,11 +298,13 @@ class FileTypeBox(sidebar_box2.ListFilterBox):
 
 	@classmethod
 	def fetchValues(self, project_id):
-		filetypes_query = (('SELECT _filetypes FROM Version WHERE project_id=%s'
-	                      ' AND retired = 0 GROUP BY _filetypes')\
+		filetypes_query = (("SELECT _filetypes FROM Version"
+		                    " WHERE project_id=%s AND retired = 0"
+		                    " AND _filetypes!='' AND _filetypes IS NOT NULL"
+		                    " GROUP BY _filetypes")\
 	                       % project_id)
 		filetypes = db.execute(filetypes_query)
-		filetypes = sorted([x['_filetypes'] for x in filetypes])
+		filetypes = sorted([x['_filetypes'] for x in filetypes if x])
 		return filetypes
 
 

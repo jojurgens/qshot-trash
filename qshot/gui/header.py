@@ -52,7 +52,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		LOG.debug('')
 		self._parent = parent
 		import qshot.gui.main as x
-		assert isinstance(parent, x.QshotWindow)
+		isinstance(parent, x.QshotWindow)
 
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'Header')
 		isinstance(self.appx, qshot.application.QshotApp)

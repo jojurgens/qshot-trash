@@ -3,7 +3,6 @@ import pandas as pd
 import numpy as np
 #, matplotlib.pyplot as plt, numpy as np
 CSV_FILE = r"n:\elias\.config\qube_facts.csv"
-from  qshot import database_config
 
 def __get_jobs():
     QUERY = """
@@ -20,7 +19,7 @@ def __get_jobs():
     ORDER BY job_timecomplete""".replace('%','%%')
 
     from sqlalchemy import create_engine
-    url = database_config._get('_mysql_url').split('/qshot')[0]+'/pfx_dw'
+    url = database_config._get('_mysql_url').split('/qshot')[0]+'/pfx_dw' # outdated 2018-10-27!
     engine = create_engine(url)
     df = pd.read_sql_query('SELECT * FROM job_fact LIMIT 100', engine)
     df = pd.read_sql_query(QUERY, engine)

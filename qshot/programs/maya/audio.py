@@ -2,7 +2,6 @@ import pymel.all as p
 import qshot.programs.maya.commands as qmc
 import qshot.programs.maya.sequencer_setup as sequencer_setup
 from qshot import Path
-import database_config
 from qshot.api import find
 
 def importAudio(projectname, seqname):
@@ -58,8 +57,6 @@ def importAudio(projectname, seqname):
 ##import qshot.programs.maya.sequencer_setup as sequencer_setup
 ##from qshot import Path
 ##SEQUENCE = 'q001.0'
-##import database_config
-###assert 'qman' in database_config.mysql_hostname
 ##
 ##
 ##from qshot.api import find

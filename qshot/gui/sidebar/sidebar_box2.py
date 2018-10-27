@@ -567,7 +567,7 @@ class _ListFilterWidget(QtGui.QListWidget):
 		if not values:
 			return
 		for entry in values:
-			if isinstance(entry,basestring):
+			if isinstance(entry, basestring):
 				name = entry
 				iconpath = None
 			elif isinstance(entry,dict):

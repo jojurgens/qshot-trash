@@ -464,6 +464,7 @@ class NoteGuiApp(NoteApplication):
 		self.window.box.note_signal.connect(lambda *x: self.execute_command(*x))
 		self.form = self.window.box
 		self._log.info('Built Notepanel in %s' % round(time.time()-tm, 3))
+
 		return self.window
 
 	def set_context(self, entity,
@@ -847,7 +848,6 @@ class Attachments(object):
 		                    self.app.gui.show_error)
 		if rv:
 			rv.play()
-
 
 
 def _camel_to_snake(name):

@@ -63,6 +63,8 @@ _executable = sys.executable.lower()
 _IS_MAYA = 'maya' in _executable
 _IS_NUKE = 'nuke' in _executable
 _IS_RV = 'rv' in _executable
+SCHEME = 'dark'
+_PLASTIQUE = True
 del(_executable)
 # =============================================================================
 

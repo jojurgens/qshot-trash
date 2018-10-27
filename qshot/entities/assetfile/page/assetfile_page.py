@@ -410,7 +410,8 @@ class Page(entity_page.EntityPage):
 		# Silly: Page._toggleLinkTypeHack and Toolbar._on_link_type_changed does similar things
 		if hasattr(self.toolBar, 'link_type'):
 			linkType = self.toolBar.link_type.currentText()
-			self.sidebar.setEnabled(linkType=='Asset')
+			if self.sidebar:
+				self.sidebar.setEnabled(linkType=='Asset')
 
 
 if __name__=='__main__':

@@ -9,7 +9,7 @@ ROWNUMBER = 0
 class EditColumnTest(object):
 	def __init__(self, window):
 		self.window = window
-		self.app = window.appx
+		self.app = window.app
 
 	def columnClick(self, view, name, rowNum, doubleClick=False):
 		columnOrder = view.getColumnOrder()

@@ -10,19 +10,6 @@ import qshot.qgrid2.data as qgrid_data
 import qshot.qgrid2.columns as qgrid_columns
 import qube_columns
 
-##
-##class QubeFramePage(QtGui.QWidget):
-##	def __init__(self, parent, MEGA, config_page, **swallow):
-##		self.page_type = 'QubeFrames'
-##		self.APP = MEGA
-##		self.parentPageConfig = config_page
-##		#super(QubeFramePage, self).__init__(parent=parent, MEGA=MEGA, config_page=config_page,
-##		#                                    pageObjectName='QubeFrames', is_subtab=False,
-##		#                                    page_type='QubeFrames')
-##
-##	def build(self):
-##		self
-
 class ColumnConfig(qgrid_columns.ColumnConfig2):#import qshot.qgrid2.grid_delegate as delegate
 
 	def __init__(self, projectname=None, **swallow):
