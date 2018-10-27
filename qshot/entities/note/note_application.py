@@ -777,8 +777,8 @@ class Attachments(object):
 		if self.app.window:
 			msg = ('Are you sure you want to restore the original version'
 			       ' of this image without annotations?')
-			reply = self.app.show_question2(msg, 'Restore original',
-			                                move_to_cursor=True)
+			reply = self.app.gui.show_question2(msg, 'Restore original',
+			                                    move_to_cursor=True)
 			if reply == QtGui.QMessageBox.No:
 				return
 
@@ -793,8 +793,8 @@ class Attachments(object):
 		self._log.info('')
 		if self.app.window:
 			msg = 'Are you sure you want to remove this attachment?'
-			reply = self.app.show_question2(msg, 'Delete attachment',
-			                                move_to_cursor=True)
+			reply = self.app.gui.show_question2(msg, 'Delete attachment',
+			                                    move_to_cursor=True)
 			if reply == QtGui.QMessageBox.No:
 				return
 		self.app.gui.setBusyCursor()
@@ -815,7 +815,7 @@ class Attachments(object):
 			imagepaths = [url.toLocalFile() for url in mimedata.urls()]
 		else:
 			if not silent:
-				self.app.show_warning('No image found in memory')
+				self.app.gui.show_warning('No image found in memory')
 			return
 
 		self.app.gui.setBusyCursor(10000)
@@ -844,7 +844,7 @@ class Attachments(object):
 		import qshot.gui.pages.playback as playback
 		rv = playback.do_rv('Version', [version],
 		                    self.app._parent_app.global_config['playback'],
-		                    self.app.show_error)
+		                    self.app.gui.show_error)
 		if rv:
 			rv.play()
 
