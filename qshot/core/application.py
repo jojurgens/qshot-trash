@@ -904,11 +904,8 @@ class Gui(object):
 		if _IS_MAYA or 'houdini' in sys.executable:
 			return
 		if widget is None:
-			if _qshot_bootstrap.WINDOW_APP_GUI_REFACTOR:
-				widget = self
-			else:
-				widget = (self.window.centralWidget() \
-					      if hasattr(self.window, 'centralWidget') else self.window)
+			widget = (self.window.centralWidget() \
+			          if hasattr(self.window, 'centralWidget') else self.window)
 		timing = qshot.qt.style.applyStyle(widget, scheme, applyPalette)
 		self._timing['scheme'] = timing
 

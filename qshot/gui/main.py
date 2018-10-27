@@ -66,15 +66,8 @@ _timing._time_load('main packages - all', _tm)
 _LOGNAME = loggers2.getLogName(__file__)
 
 # ==============================================================================
-if _qshot_bootstrap.WINDOW_APP_GUI_REFACTOR:
-	class _base(QtGui.QMainWindow, qshot.application.Gui):
-		pass
-else:
-	import qshot.qt.window as qtwindow
-	class _base(qtwindow.MainWindow):
-		pass
 
-class QshotWindow(_base):
+class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 	_windowTitle = 'Qshot %s' % qshot.__detailed_version__.replace('_', ' ')
 	_log = loggers2.getLogger(_LOGNAME+'.QshotWindow')
 
@@ -88,12 +81,7 @@ class QshotWindow(_base):
 		self.DICT = self.__dict__
 		import qshot.application
 		isinstance(app, qshot.application.QshotApp)
-
-		if _qshot_bootstrap.WINDOW_APP_GUI_REFACTOR:
-			QtGui.QMainWindow.__init__(self, parent)
-			qshot.application.Gui.__init__(self, app)
-		else:
-			super(QshotWindow, self).__init__(parent)
+		super(QshotWindow, self).__init__(parent)
 		self.app = app
 
 		# Group windows separately in Windows Taskbar, instead of under one Python icon
