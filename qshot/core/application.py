@@ -565,9 +565,10 @@ class Gui(object):
 		import qshot.sql
 		qshot.sql.EXCEPTION_CALLBACK = exception_callback_hack
 
-	if not _qshot_bootstrap.WINDOW_APP_GUI_REFACTOR:
-		def window(self):
-			return self.app.window
+	#if not _qshot_bootstrap.WINDOW_APP_GUI_REFACTOR:
+	@property
+	def window(self):
+		return self.app.window
 
 	def save_on_close(self, enable):
 		# consider using QApplication.aboutToQuit
@@ -830,7 +831,7 @@ class Gui(object):
 		##self._log.debug('')
 		from qshot.qt import QtCore
 		import qshot.qt.gpl.message as pop
-		window = self.window
+		window = self.app.window
 		self.hidePopupThing()
 
 		if not message:
