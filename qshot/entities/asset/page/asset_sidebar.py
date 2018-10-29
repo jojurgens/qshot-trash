@@ -26,7 +26,6 @@ class SideBar(sidebar.SideBar):
 		    'what': 'type',
 		    'entity_type': self.page_type,
 		    'projectname': self._projectname,
-		    'objectName': self._WIDGETNAMEX+'/box/assetType2',
 		    'boxSuper': 'sidebar.Box',
 		    'boxTitle': 'Asset Type',
 		    'values': assetTypes
@@ -35,12 +34,11 @@ class SideBar(sidebar.SideBar):
 		# ASSET SUBTYPE
 		subtypes = getdata('subtype', self._projectname)
 		subtypes = [a['value'] for a in subtypes if a['value']]
-		bx18['asset_subtype'] = {
+		bx18[c.sb_asset_subtype] = {
 		    'boxClass': sidebar_box2.ListFilterBox,
 		    'what': 'subtype',
 		    'entity_type': self.page_type,
 		    'projectname': self._projectname,
-		    'objectName': self._WIDGETNAMEX+'/box/assetType2',
 		    'maximumHeight': 150,
 		    'boxSuper': 'sidebar.Box',
 		    'boxTitle': 'Asset Type',
@@ -53,22 +51,21 @@ class SideBar(sidebar.SideBar):
 		# ---------------------------------------------------------------------
 		# TAGS
 		tags = getdata('tags', self._projectname)
-		bx18[c.sb_tags] = {
+		bx18[c.sb_tags2] = {
 		    'boxClass': sidebar_box2.TagFilterBox,
-		    'objectName': self.objectName()+'/box/tags',
 		    'values': tags,
 		    'maximumHeight': 150,
 		    'boxTitle': 'Tits',
-		    'boxSuper': 'ListFilterBox'
+		    'boxSuper': 'ListFilterBox',
+		    'vaginaBavian': True
 		}
 		##self.app18.registry.pagewidgets['tagListWidget'][key] = bx18[c.sb_tags]
 		# ---------------------------------------------------------------------
 		# TASKS
-		bx18[c.sb_tasks] = {
+		bx18[c.sb_tasks2] = {
 		    'boxClass': sidebar_box2.TaskFilterBox,
 		    'entity_type': self.page_type,
 		    'projectname': self._projectname,
-		    'objectName': self._WIDGETNAMEX+'/box/assetType2',
 		    'boxSuper': 'sidebar.Box',
 		    'boxTitle': 'Asset Type'
 		}

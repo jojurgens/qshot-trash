@@ -17,11 +17,11 @@ LOG = _loggers.register_logger(_loggers.get_logname(__file__))
 class Box_ShotData(sidebar_box2.ComboFilterBox):
 	_info, _debug, _debug2, _debug3 = _loggers._make_sidebar_loggers('sidebar.Box_ShotData')
 
-	def __init__(self, parent, name, config_page, **kwargs):
-		self.dconfig = dconfig.getPageConfig(config_page['projectname'])
-		super(Box_ShotData, self).__init__(parent, name, config_page, **kwargs)
-		self._project = parent.config_page['project']
-		self._project_id = parent.config_page['project']['id']
+	def __init__(self, *args, **kwargs):
+		self.dconfig = dconfig.getPageConfig(kwargs['config_page']['projectname'])
+		super(Box_ShotData, self).__init__(*args, **kwargs)
+		self._project = self.config_page['project']
+		self._project_id = self.config_page['project']['id']
 		self.setToolTip('%s (ComboRows) - %s' % (self, __file__))
 		self._textSearchColumnNames = dconfig.TEXTSEARCH_COLUMNS
 

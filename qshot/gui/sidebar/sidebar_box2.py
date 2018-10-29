@@ -23,8 +23,9 @@ class Box2(q.QFrame):
 	signal_boxChanged_2018 = QtCore.Signal()
 	_boxType = None
 
-	def __init__(self, parent, name, config_page, objectName2018='',
-	             appPrefsPassToBox=None, height=None, sb_secretArgument=None, **swallow):
+	def __init__(self, parent, boxObjectName, config_page,
+	             appPrefsPassToBox=None, height=None,
+	             sb_secretArgument=None, **swallow):
 		if sb_secretArgument != 129129:
 			qshot.RAISE_HELL('sb_secretArgument 129129')
 		parent = qth.assertParent(parent)
@@ -33,21 +34,26 @@ class Box2(q.QFrame):
 		##if config_page:
 		##	assert ('PageConfig' in str(type(config_page))
 		##	        or 'sdict' in str(type(config_page)))
-		assert isinstance(objectName2018, basestring)
+		assert isinstance(boxObjectName, basestring)
+		if 'bx/' not in boxObjectName:
+			qshot.RAISE_HELL('box objectName').s
 
-		if objectName2018:
-			QtGui.setObjectName2018(self, objectName2018)
+##		self.setStyleSheet('background-color: rgb(88,88,88)')
+
+		if boxObjectName:
+			QtGui.setObjectName2018(self, boxObjectName)
 		else:
-			objectName2018 = '%s/%s/%s' % (config_page['page_type'],
-			                           config_page['projectname'], name)
-			QtGui.setObjectName2018(self, objectName2018)
+			qshot.RAISE_HELL('box objectName')
+			# breakpoint 2018-10-29
+			boxObjectName = '%s/%s/%s' % (config_page['page_type'],
+			                               config_page['projectname'], name)
+			QtGui.setObjectName2018(self, boxObjectName)
 		self.app18 = qshot.connect_app2018(self) # not needed
 
-		self._log.debug("INIT Box2 <%s> '%s'" % (self.__class__.__name__, objectName2018))
+		self._log.debug("INIT Box2 <%s> '%s'" % (self.__class__.__name__, boxObjectName))
 		self.DICT = self.__dict__
 		self.widgets = []
-		self.dwidgets = {}
-		##self._boxInited = False
+
 		if appPrefsPassToBox is None:
 			if 'project/page' not in str(self):
 				print "qshot.RAISE_HELL('appPrefsPassToBox')"
@@ -65,7 +71,7 @@ class Box2(q.QFrame):
 			self.appPrefs_boxApplyState()
 		else:
 			self._log.warn('%s has no method named appPrefs_boxApplyState' % self)
-		self._log.nag("Box2.__init__ DONE (%s)" % objectName2018)
+		self._log.nag("Box2.__init__ DONE (%s)" % boxObjectName)
 
 	def buildBox(self):
 		self.mainLayout = q.QVBoxLayout(self)
@@ -314,7 +320,7 @@ class ComboFilterBox(Box2):
 		                                            showClearButton = entry['showClearButton'],
 		                                            showOperatorButton = entry['showOperatorButton'],
 		                                            operator = entry['operator'],
-		                                            parentName = self.objectName2018,
+		                                            parentName = self.objectName(),
 		                                            checkableCombo = entry['checkableCombo'])
 		comboWidget.currentIndexChanged.connect(
 		    lambda *x: self.onChanged())
@@ -388,17 +394,18 @@ class ListFilterBox(Box2):
 	             values = None,
 	             height = None,
 	             show_count = False,
-	             objectName = '',
+	             boxObjectName = '',
 	             setHeightFromItemCount = True,
 	             setHeightFromItemCount_heightFactorDamnit = 16,
 	             maximumHeight = None,
 	             appPrefsPassToBox = None,
 	             sb_secretArgument = None,
+	             config_page = None,
 	             **swallow):
 		self.DICT = self.__dict__
 		#TODO: The `what` argument decides which db column to populate list with
 		assert parent is not None
-		for k in ('what','objectName'):
+		for k in ('what','boxObjectName'):
 			assert isinstance(locals()[k], basestring), TypeError(k)
 		if swallow:
 			warn('Unknown arguments to ListFilterBox: %s' % swallow.keys())
@@ -414,11 +421,13 @@ class ListFilterBox(Box2):
 		self.what = what
 		self.show_count = show_count
 
-		super(ListFilterBox, self).__init__(parent=parent, name='',
-		                                    config_page = None,
-		                                    sb_secretArgument = sb_secretArgument,
-		                                    objectName2018 = objectName,
-		                                    appPrefsPassToBox = appPrefsPassToBox)
+		Box2.__init__(self,
+		              parent = parent, # super
+		              config_page = config_page,
+		              sb_secretArgument = sb_secretArgument,
+		              boxObjectName = boxObjectName,
+		              appPrefsPassToBox = appPrefsPassToBox)
+
 		self._log = loggers.register_logger('qshot.SIDEBAR.ListFilterBox.%s' % self.__class__.__name__)
 		self._log.debug('ListFilterBox/%s.__init__' % self.__class__.__name__)
 

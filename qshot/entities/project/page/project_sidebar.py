@@ -127,8 +127,9 @@ class _SideBarGui_hack(sidebar.SideBarGui):
 
 		for code, label, height, maxHeight, values, in boxes:
 			box = ProjectFilterBox(self, what=code,
-			                       objectName=DADDY._WIDGETNAMEX+'/box/'+code,
-			                       values=values, height=height,
+			                       boxObjectName = DADDY._WIDGETNAMEX+'/bx/'+code,
+			                       values = values,
+			                       height = height,
 			                       setHeightFromItemCount = True,
 			                       maximumHeight = maxHeight,
 			                       sb_secretArgument = 129129,

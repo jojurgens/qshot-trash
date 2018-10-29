@@ -162,8 +162,9 @@ class SideBarGui(stateful.StatefulScrollArea):
 		##		                    .replace('qshot.entities.','')
 		if kwargs.get('boxSuper')=='ListFilterBox':
 			self._log.info("Build '%s' box (ListFilterBox - %s)" % (boxCode, boxClass))
-			box = boxClass(self, what=boxCode,
-			               objectName = kwargs['objectName'],
+			box = boxClass(self,
+			               what = boxCode,
+			               boxObjectName = self.objectName()+'/bx/'+boxCode,
 			               values = kwargs.get('values'),
 			               height = boxHeight,
 			               show_count = kwargs.get('show_count'),
@@ -174,9 +175,8 @@ class SideBarGui(stateful.StatefulScrollArea):
 
 		else:
 			self._log.info("Build '%s' box (Box2 - %s)" % (boxCode, boxClass))
-			box = boxClass(self,
-			               name = self.DADDY.objectName()+'/'+boxCode,
-			               objectName2018 = self.DADDY.objectName()+'/'+boxCode,
+			box = boxClass(parent = self,
+			               boxObjectName = self.objectName()+'/bx/'+boxCode,
 			               config_page = self.config_page,
 			               height = boxHeight,
 			               appPrefsPassToBox = boxPrefs,
