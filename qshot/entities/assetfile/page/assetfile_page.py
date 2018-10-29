@@ -117,7 +117,9 @@ def get_gallery_conditions(step, currentEntities, filters, project_id,
 				conditions.append(['show_in_project_gallery', 'is', [True]])
 			else:
 				conditions.append(['link_type', 'is', [entity_type]])
+
 	elif ugly_old_toolbar:
+
 		conditions =  [# projectname
 		    ['project_id', 'is', project_id]]
 		# This is *probably* the project wide Gallery page
@@ -201,7 +203,8 @@ class Page(entity_page.EntityPage):
 	def _initialLoad(self, **swallow):
 		"""Called by _after_page_selected() and by MainWindow._afterShow()"""
 		self._loadlog.debug('EntityPage._initialLoad')
-		self.load2(caller='initialLoad >')
+		self._on_sidebar_filters_changed('_initialLoad')
+		self._internal['initialLoadDone'] = True
 
 	def _on_sidebar_filters_changed(self, caller=''):
 		if not self.sidebar.isEnabled():

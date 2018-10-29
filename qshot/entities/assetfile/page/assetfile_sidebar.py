@@ -232,17 +232,28 @@ class TextSearchBox(shotdatabox.Box_ShotData):
 			self.widgets[key] = widget
 
 	def getCondition(self, caller='?'):
-		filters = []
+		filters = {}
 		for key in ['path', 'code', 'assetname']:
 			text = self.widgets[key].text()
 			if text:
-				filters.append([key, 'is', text])
+				filters[key] = text
+
+		if filters.get('assetname'):
+			#from qshot import api
+			#asset_ids = api.find('Asset', [['code', 'contains', 'lange']],
+			#                     columns=['id','code'],
+			#                     map_entity=False)
+			from qshot.api import execute
+			ids = execute(("SELECT id FROM Asset WHERE project_id={0} "
+			               " AND code LIKE '%{1}%' AND retired=0")
+			              .format(self.config_page.project.id, filters.pop('assetname')))
+			filters['asset_id'] = [x['id'] for x in ids]
 
 		if filters:
 			return {
 				'operator': 'all',
 				'hello': 'TextSearchBox.getCondition',
-				'conditions': filters
+				'conditions': [ [k, 'is', v] for k,v in filters.items()]
 			}
 		else:
 			return {}
