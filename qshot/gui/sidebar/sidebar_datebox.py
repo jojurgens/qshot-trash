@@ -1,5 +1,6 @@
 import qshot
 import qshot.api as api
+import qshot.config as CONFIG
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 from qshot.qt.widgets.separator import Separator
@@ -41,13 +42,12 @@ class DateBox(QtGui.QWidget):
 		self.gui = self._ui_file.Ui_Form()
 		self.gui.setupUi(self)
 
-		layout = QtGui.QHBoxLayout(self)
-		self.setLayout(layout)
+		self.mainLayout = QtGui.QHBoxLayout(self)
+		self.setLayout(self.mainLayout)
 
 		self.gui.verticalLayout_2.insertWidget(1, Separator(self))
 		self.gui.verticalLayout_2.insertWidget(3, Separator(self))
 
-		##SIGNAL = self.signal_boxfilters2_changed
 		for k, v in self.gui.__dict__.items():
 			if isinstance(v, QtGui.QRadioButton):
 				v.toggled.connect(self._emit_signal)
@@ -55,6 +55,7 @@ class DateBox(QtGui.QWidget):
 		self.gui.calendarWidget.selectionChanged.connect(self._emit_signal)
 		self.gui.enable_filters.clicked[bool].connect(self._emit_signal)
 		self.gui.selectToday.clicked[bool].connect(self.select_today)
+		self._buildDebugBar()
 
 	def _emit_signal(self, *x):
 		self.signal_box_is_dirty.emit(self.gui.enable_filters.isChecked())
@@ -122,6 +123,14 @@ class DateBox(QtGui.QWidget):
 		here - we just have this method to avoid errors."""
 		pass
 
+	def _buildDebugBar(self):
+		if not CONFIG.debug2.sidebarBoxes_saveRestoreButtons:
+			return
+		if qshot.DEV:
+			import sidebar_widgets as sbwidgets
+			self.debugWidget = sbwidgets.DebugWidget(self)
+			self.mainLayout.addWidget(self.debugWidget)
+
 
 class VersionDateBox(DateBox):
 	signal_box_changed_2015 = QtCore.pyqtSignal()
@@ -131,10 +140,12 @@ class VersionDateBox(DateBox):
 	else:
 		import qshot.ui.sidebar_version_date_ui as _ui_file
 
+
 	def build(self):
 		self._log.debug('')
 		self.gui = self._ui_file.Ui_Form()
 		self.gui.setupUi(self)
+		self.mainLayout = self.gui.verticalLayout_2
 
 		self.gui.w_start_date.setDate(QtCore.QDate.currentDate())
 		self.gui.w_end_date.setDate(QtCore.QDate.currentDate())
@@ -148,6 +159,7 @@ class VersionDateBox(DateBox):
 			if isinstance(v, (QtGui.QComboBox)):
 				v.currentIndexChanged.connect(self._emit_signal)
 		#self.gui.w_before_after.currentIndexChanged.connect(self._emit_signal)
+		self._buildDebugBar()
 
 	def _emit_signal(self, *x):
 		self.signal_box_is_dirty.emit(self.gui.enable_filters.isChecked())
@@ -267,6 +279,7 @@ class VersionDateBox(DateBox):
 
 
 class ShotVersionDateBox(VersionDateBox):
+
 	def getCondition(self, caller='?'):
 		conditions = VersionDateBox.getCondition(self)
 		if not conditions:
@@ -295,11 +308,14 @@ class ShotVersionDateBox(VersionDateBox):
 		versions = find('Version', conditions=conditions, map_entity=False,
 		                columns=['code','id','shotname','shot_id','newest','oldest'],
 		                query_name='q::ShotVersionDateBox')
+
 		if versions:
 			return ['id', 'is', [v['shot_id'] for v in versions['data']]]
 		else:
 			# Hack, ensure query will return nothing
 			return ['id', 'is', -1]
+
+
 
 
 
@@ -319,6 +335,8 @@ class GalleryDateBox(VersionDateBox):
 		clauses = date_clause(column, clause_operators[before_after],
 		                      start_date, end_date)
 		return clauses
+
+
 
 
 def date_clause(column, operator, date, end_date=None):

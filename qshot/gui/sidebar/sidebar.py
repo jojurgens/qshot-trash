@@ -155,7 +155,8 @@ class SideBarGui(object):
 			               show_count = kwargs.get('show_count'),
 			               setHeightFromItemCount = kwargs.get('setHeightFromItemCount'),
 			               maximumHeight = kwargs.get('maximumHeight'),
-			               appPrefsPassToBox = boxPrefs)
+			               appPrefsPassToBox = boxPrefs,
+			               sb_secretArgument = 129129)
 
 		else:
 			self._log.info("Build '%s' box (Box2 - %s)" % (boxCode, boxClass))
@@ -165,7 +166,10 @@ class SideBarGui(object):
 			               config_page = self.config_page,
 			               height = boxHeight,
 			               appPrefsPassToBox = boxPrefs,
+			               sb_secretArgument = 129129,
 			               **kwargs)
+		if boxCode=='taskfilters':
+			self._log.critical('made box: %s' % box)
 		acc = self.accordion_widget.addItem(boxCode, boxTitle, box,
 		                                    boxCollapse, **kwargs)
 		self.boxes[boxCode] = box
@@ -333,7 +337,7 @@ class SideBar(stateful.StatefulScrollArea):
 		self._log.debug('')
 		for box in self.boxes.values():
 			if hasattr(box, 'appPrefs_boxApplyState'):# and box._boxInited:
-				box.appPrefs_boxApplyState
+				box.appPrefs_boxApplyState()
 				if hasattr(box, '_HACKFUCK_appPrefs_boxApplyState_called'):
 					self._log.warn('_HACKFUCK_appPrefs_boxApplyState_called')
 				elif( not hasattr(box, '_HACKFUCK_appPrefs_boxApplyState_dontCallThisFuckYou')
@@ -341,8 +345,10 @@ class SideBar(stateful.StatefulScrollArea):
 					self._log.warn("appPrefs_boxApplyState called? (%s)" % box)
 			elif hasattr(box, 'applyBoxSettings'):
 				box.applyBoxSettings()
-		self.gui.refreshClearButtons()
 
+		self.gui.refreshClearButtons()
+		if hasattr(self.gui, 'setDefaultCollapseState'):
+			self.gui.setDefaultCollapseState()
 
 	def appPrefs_sidebarGetState(self, saveBoxes=True, caller=''): # SideBar
 		"""Save filterBox order and collapse state"""

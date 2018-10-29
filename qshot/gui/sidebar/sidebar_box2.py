@@ -24,7 +24,9 @@ class Box2(q.QFrame):
 	_boxType = None
 
 	def __init__(self, parent, name, config_page, objectName2018='',
-	             appPrefsPassToBox=None, height=None, **swallow):
+	             appPrefsPassToBox=None, height=None, sb_secretArgument=None, **swallow):
+		if sb_secretArgument != 129129:
+			qshot.RAISE_HELL('sb_secretArgument 129129')
 		parent = qth.assertParent(parent)
 		super(Box2, self).__init__(parent)
 		self._log = loggers.register_logger('qshot.SIDEBAR.Box2.%s' % self.__class__.__name__)
@@ -49,6 +51,8 @@ class Box2(q.QFrame):
 		if appPrefsPassToBox is None:
 			if 'project/page' not in str(self):
 				print "qshot.RAISE_HELL('appPrefsPassToBox')"
+		else:
+			appPrefsPassToBox
 		self._appPrefsPassToBox = appPrefsPassToBox or {}
 		self.config_page = config_page
 
@@ -389,6 +393,7 @@ class ListFilterBox(Box2):
 	             setHeightFromItemCount_heightFactorDamnit = 16,
 	             maximumHeight = None,
 	             appPrefsPassToBox = None,
+	             sb_secretArgument = None,
 	             **swallow):
 		self.DICT = self.__dict__
 		#TODO: The `what` argument decides which db column to populate list with
@@ -410,9 +415,10 @@ class ListFilterBox(Box2):
 		self.show_count = show_count
 
 		super(ListFilterBox, self).__init__(parent=parent, name='',
-		                                    config_page=None,
-		                                    objectName2018=objectName,
-		                                    appPrefsPassToBox=appPrefsPassToBox)
+		                                    config_page = None,
+		                                    sb_secretArgument = sb_secretArgument,
+		                                    objectName2018 = objectName,
+		                                    appPrefsPassToBox = appPrefsPassToBox)
 		self._log = loggers.register_logger('qshot.SIDEBAR.ListFilterBox.%s' % self.__class__.__name__)
 		self._log.debug('ListFilterBox/%s.__init__' % self.__class__.__name__)
 

@@ -25,10 +25,12 @@ class Gui(object):
 class Box_SeqList(sidebar_box2.Box2):
 	_boxType = 'entityList'
 
-	def __init__(self, parent, name, config_page, appPrefsPassToBox=None, **swallow):
+	def __init__(self, parent, name, config_page, appPrefsPassToBox=None,
+	             sb_secretArgument=None, **swallow):
 		self.gui = Gui()
 		super(Box_SeqList, self).__init__(parent, name, config_page,
-		                                  appPrefsPassToBox=appPrefsPassToBox)
+		                                  appPrefsPassToBox=appPrefsPassToBox,
+		                                  sb_secretArgument=sb_secretArgument)
 		self.setToolTip('%s (Box2) - %s' % (self, __file__))
 
 		if self._appPrefsPassToBox and self._appPrefsPassToBox.get('selected'):
