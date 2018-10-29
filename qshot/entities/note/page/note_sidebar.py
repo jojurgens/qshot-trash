@@ -91,7 +91,7 @@ class SideBarUi(sidebar.SideBarGui, ui.Ui_Form):
 		return self.DADDY
 
 	def buildSidebar(self):
-		self.setupUi(self.DADDY)
+		self.setupUi(self)
 		self.DADDY.setObjectName(self.DADDY._WIDGETNAMEX) # hack
 
 		from qshot.qt.widgets.separator import Separator

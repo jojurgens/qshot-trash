@@ -17,11 +17,11 @@ import qshot.config_tasks as config_tasks
 class SideBarGui(sidebar.SideBarGui):
 
 	def _addPresetCombo(self):
-		self.presetWidget = QtGui.QWidget(self.DADDY)
+		self.presetWidget = QtGui.QWidget(self)
 
 		label = QtGui.QLabel('Filter Presets:')
 		label.setFixedWidth(70)
-		self.presetCombo = QtGui.QComboBox(self.DADDY)
+		self.presetCombo = QtGui.QComboBox(self)
 		self.presetCombo.addItem('None')
 		for name in filter_presets.PRESET_NAMES:
 			self.presetCombo.addItem(name)

@@ -157,7 +157,7 @@ class EntityPage_Gui(object):
 			if pageConfig['has_sidebar']:
 				self.sidebar = self._build_sidebar()
 				if self.sidebar:
-					pg.sidebarParent._sidebar_layout.addWidget(self.sidebar)
+					pg.sidebarParent._sidebar_layout.addWidget(self.sidebar.sideBarWidget)
 
 			if pageConfig['has_subtabs']:# and pageConfig.debug['build_subtabs']:
 				self.sub_tabs = self._buildSubTabs()

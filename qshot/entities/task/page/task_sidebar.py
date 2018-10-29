@@ -45,7 +45,7 @@ class SideBarGui(sidebar.SideBarGui):
 		self._log.nag('')
 		DADDY = self.DADDY
 
-		box = boxClass(DADDY, what=boxCode, height=boxHeight, APPX=self.app18)
+		box = boxClass(self, what=boxCode, height=boxHeight, APPX=self.app18)
 		acc = self.accordion_widget.addItem(boxCode, boxTitle, box, boxCollapse)
 
 		self.boxes[boxCode] = box
@@ -105,8 +105,8 @@ class SideBarGui(sidebar.SideBarGui):
 		self._log.nag('')
 		DADDY = self.DADDY
 		self.clearFiltersButton = \
-		    qtw.PushButton(DADDY, 'Clear Filters',
-		                   objectName = self.DADDY.objectName()+'/clearFiltersButton',
+		    qtw.PushButton(self, 'Clear Filters',
+		                   objectName = self.objectName()+'/clearFiltersButton',
 		                   namedStyleSheet = 'blueButton',
 		                   APPX = self.app18,
 		                   clicked = lambda *x: self.clearGuiFilters(),
@@ -121,7 +121,7 @@ class SideBarGui(sidebar.SideBarGui):
 		self._log.nag('')
 		DADDY = self.DADDY
 		# All, Assets, Shot, Other checkboxes
-		self.show_what = taskbox.ShowWhatBoxes(DADDY, self.accordions,
+		self.show_what = taskbox.ShowWhatBoxes(self, self.accordions,
 				                               self.boxes, DADDY.FILTERS_CHANGED,
 				                               self._setBoxHeightsFromContent,
 				                               self.sideBarGuiSavedPrefs)

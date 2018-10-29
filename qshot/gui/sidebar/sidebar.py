@@ -15,7 +15,8 @@ import sidebar_filters as sbf
 
 accordion.AccordionWidget.NoDragDrop = True
 
-class SideBarGui(object):
+class SideBarGui(stateful.StatefulScrollArea):
+
 	"""
 	Gui building related methods - failed attempt to make the main SideBar class
 	cleaner. This kind'a makes everything even more convoluted, so we should
@@ -29,13 +30,21 @@ class SideBarGui(object):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.SideBarGui(default)')
 	_log = loggers2.getLogger('SIDEBAR.SideBarGui')
 
-	def __init__(self, daddy, settings=qshot.NULL, boxConfig=None):
+	sidebar_filters_changed = QtCore.pyqtSignal()
+
+	def __init__(self, parent, daddy=None, settings=qshot.NULL,
+	             boxConfig=None, objectName2018='', config_page=None, app=None):
+		#assert isinstance(daddy, QtGui.QWidget)
+		assert isinstance(boxConfig, (qshot.odict, dict))
+		assert isinstance(objectName2018, basestring)
+		super(SideBarGui, self).__init__(parent, objectName2018, config_page)
+
 		self.DADDY = daddy
 		if settings is qshot.NULL:
 			qshot.RAISE_HELL('app prefs not passed to sidebar gui')
 		self.sideBarGuiSavedPrefs = settings
-		assert isinstance(daddy, SideBar)
-		self.config_page = daddy.config_page
+
+		self.config_page = config_page
 		self._boxConfig = boxConfig
 		self.boxes = {}
 		self.accordions = daddy.accordions
@@ -47,19 +56,22 @@ class SideBarGui(object):
 		return self.DADDY.app18
 
 	def buildSidebar(self): # SideBarGui
-		DADDY = self.DADDY
-		self.mainLayout = QtGui.QVBoxLayout(DADDY)
+		self.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
+		self.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
+		self.setFrameShape(QtGui.QFrame.NoFrame)
+
+		self.mainLayout = QtGui.QVBoxLayout(self)
 
 		if CONFIG.debug['show_layout_labels']:
 			self.mainLayout.insertWidget(0, QtGui.QLabel('SideBar.mainLayout'))
 
 		self.mainLayout.setSpacing(0)
 		self.mainLayout.setContentsMargins(5,5,0,5) # l t r b
-		DADDY.setContentsMargins(0,0,0,0)
+		self.setContentsMargins(0,0,0,0)
 
-		acc = self.accordion_widget = accordion.AccordionWidget(DADDY)
+		acc = self.accordion_widget = accordion.AccordionWidget(self)
 		acc.WIDGETNAME = \
-		    '{projectname}_{page_type}/AccordionWidget'.format(**DADDY.config_page)
+		    '{projectname}_{page_type}/AccordionWidget'.format(**self.config_page)
 		acc.setObjectName(acc.WIDGETNAME)
 
 		acc.setFrameShape(QtGui.QFrame.NoFrame)
@@ -83,7 +95,7 @@ class SideBarGui(object):
 ##			self._log.warn('Call outdated _addItems method on %s' % self.DADDY)
 ##			self.DADDY._addItems() # Project Asset
 
-		self.customSearch = CustomSearchWidget(DADDY)
+		self.customSearch = CustomSearchWidget(self)
 		self.mainLayout.insertWidget(0, self.customSearch)
 
 		self.refreshClearButtons()
@@ -141,7 +153,6 @@ class SideBarGui(object):
 	                  boxCollapse=False, **kwargs):
 		# Prefrences for each box are grabbed from saved sidebar settings and passed to box.
 		# This is so that we can - hopefully - apply bookmarks to individual boxes
-		DADDY, pageConfig = self.DADDY, self.config_page
 		boxPrefs = self.sideBarGuiSavedPrefs.get('boxes',{}).get(boxCode)
 		if not boxPrefs:
 			boxPrefs = {}
@@ -151,7 +162,7 @@ class SideBarGui(object):
 		##		                    .replace('qshot.entities.','')
 		if kwargs.get('boxSuper')=='ListFilterBox':
 			self._log.info("Build '%s' box (ListFilterBox - %s)" % (boxCode, boxClass))
-			box = boxClass(self.DADDY, what=boxCode,
+			box = boxClass(self, what=boxCode,
 			               objectName = kwargs['objectName'],
 			               values = kwargs.get('values'),
 			               height = boxHeight,
@@ -163,7 +174,7 @@ class SideBarGui(object):
 
 		else:
 			self._log.info("Build '%s' box (Box2 - %s)" % (boxCode, boxClass))
-			box = boxClass(self.DADDY,
+			box = boxClass(self,
 			               name = self.DADDY.objectName()+'/'+boxCode,
 			               objectName2018 = self.DADDY.objectName()+'/'+boxCode,
 			               config_page = self.config_page,
@@ -215,11 +226,9 @@ class SideBarGui(object):
 
 
 
-class SideBar(stateful.StatefulScrollArea):
+class SideBar(object):
 	_guiClass = SideBarGui
 	page_type = None
-	sidebar_filters_changed = QtCore.pyqtSignal()
-
 	_log = loggers2.getLogger('SIDEBAR.SideBar')
 
 	def __init__(self, parent, objectName2018='', config_page=None,
@@ -227,6 +236,7 @@ class SideBar(stateful.StatefulScrollArea):
 		self.DICT = self.__dict__
 		if secretArgument!=92232372309:
 			qshot.RAISE_HELL('secretArgument')
+
 
 		# HACK $$af213: The search lineEdit and button are built by
 		# page_layout.SideBarWidget, but then they're connected to the sidebar by
@@ -237,35 +247,52 @@ class SideBar(stateful.StatefulScrollArea):
 
 		if not objectName2018:
 			objectName2018 = parent.page.objectName() + '/SideBar'
+		self.setObjectName(objectName2018)
+		self._WIDGETNAMEX = objectName2018
+
 		self.app18 = qshot.core.connect_to_app2(self, APPX, 'SideBar')
 		self._log.debug("SideBar <%s> name='%s'" % (self.__class__.__name__, objectName2018))
-
-		super(SideBar, self).__init__(parent, objectName2018, config_page)
+		#super(SideBar, self).__init__(parent, objectName2018, config_page)
 
 		self._projectname = config_page['projectname']
 		self.config_page = config_page
+		self.parentWidget = parent
 		self.accordions = {}
 
 		self.sideBarPrefs \
-		    = self.app18.preferences2018.get(self.objectName(), {})
+		    = self.app18.preferences2018.get(objectName2018, {})
 		self._REFACTOR_MOVED_BOXCONFIG = self._boxConfig2018()
 
 		self._BUILDING = True
-		self.buildSidebar()
+		self.buildSidebar(parent, objectName2018)
 		self._BUILDING = False
+
+	def __getattr__(self, key): # moving stuff around, so keep this for a while
+		return getattr(self.sideBarWidget, key)
 
 	@property
 	def boxes(self): # method rename hack
 		return self.gui.boxes
 
-	def buildSidebar(self): # SideBar
-		self._log.debug('')
-		self.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
-		self.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
-		self.setFrameShape(QtGui.QFrame.NoFrame)
+	def setObjectName(self, name): # method rename hack
+		self._objectName = name
 
-		self.gui = self._guiClass(self, self.sideBarPrefs, self._REFACTOR_MOVED_BOXCONFIG)
+	def objectName(self): # method rename hack
+		return self._objectName
+
+	def buildSidebar(self, parent, objectName2018): # SideBar
+		self._log.debug('')
+
+		#(self, parent, daddy=None, settings=qshot.NULL, boxConfig=None, objectName2018='', config_page=None):
+		self.gui = self._guiClass(parent = parent,
+		                          daddy = self,
+		                          settings = self.sideBarPrefs,
+		                          boxConfig = self._REFACTOR_MOVED_BOXCONFIG,
+		                          objectName2018 = objectName2018,
+		                          config_page = self.config_page)
 		self.gui.buildSidebar()
+		self.sideBarWidget = self.gui
+		self.sidebar_filters_changed = self.gui.sidebar_filters_changed
 
 		self.applySidebarSettings()
 		self._setupBoxSignals()
@@ -522,7 +549,7 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 			gui = self.sidebar.gui
 			self.sidebar.sidebar_filters_changed.connect(
 			    lambda *x: self.onChanged_filters())
-			self.mainLayout.addWidget(self.sidebar)
+			self.mainLayout.addWidget(self.sidebar.gui)
 			self.mainLayout.insertWidget(0, self.sidebar.SEARCH_FIELD_UGLY_HACK)
 
 			lay = QtGui.QHBoxLayout()
