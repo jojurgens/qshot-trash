@@ -1,4 +1,6 @@
 import os, sys
+import _qshot_bootstrap
+_qshot_bootstrap._import_sqlalchemy()
 
 TABLES_JOIN = {}
 """Filled by qshot.sql.helpers.setup_many_to_many()"""

@@ -182,6 +182,15 @@ def create_unittest_user():
 	del os.environ['DONT_SET_USER']
 	return user
 
+def _import_sqlalchemy():
+	try:
+		import sqlalchemy
+	except ImportError:
+		importdir = os.path.normpath(ROOTDIR+'/external/sqlalchemy')
+		sys.path.append(importdir)
+		import sqlalchemy
+	return sqlalchemy
+
 if __name__=='__main__':
 	from qshot.qt import QtGui,Qt,QtCore
 	qapp = QtGui.QApplication([])
