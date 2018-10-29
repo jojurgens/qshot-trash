@@ -44,7 +44,7 @@ class SideBar(shot_sidebar.SideBar):
 		    'boxSuper': 'ListFilterBox'
 		}
 		#----------------------------------------------------------------------
-		boxCollapse = self.appPrefs_sidebarSavedSettings.get(c.sidebar_boxCollapsed, [])
+		boxCollapse = self.sideBarPrefs.get(c.sidebar_boxCollapsed, [])
 		for code, conf in bx18.items():
 			conf['boxCode'] = code
 			conf['boxCollapse'] = code in boxCollapse

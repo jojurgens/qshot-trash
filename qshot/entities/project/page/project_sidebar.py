@@ -118,7 +118,7 @@ class _SideBarGui_hack(sidebar.SideBarGui):
 	def _addItems2018(self):
 		DADDY = self.DADDY
 		ADD = self.accordion_widget.addItem
-		PREFS = DADDY.sideBarSavedPrefs
+		PREFS = DADDY.sideBarPrefs
 		boxes = [('status',       'Status',    130, 200, STATUS),
 		         ('project_type', 'Type',      210, 120, TYPE),
 		         ('technique',    'Technique', 120, 150, TECHNIQUE),

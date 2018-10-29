@@ -29,11 +29,14 @@ class SideBarGui(object):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.SideBarGui(default)')
 	_log = loggers2.getLogger('SIDEBAR.SideBarGui')
 
-	def __init__(self, daddy, settings=None):
+	def __init__(self, daddy, settings=qshot.NULL, boxConfig=None):
 		self.DADDY = daddy
-		self.appPrefs_sidebarSavedSettings = settings
+		if settings is qshot.NULL:
+			qshot.RAISE_HELL('app prefs not passed to sidebar gui')
+		self.sideBarGuiSavedPrefs = settings
 		assert isinstance(daddy, SideBar)
 		self.config_page = daddy.config_page
+		self._boxConfig = boxConfig
 		self.boxes = {}
 		self.accordions = daddy.accordions
 		self.SEARCH_FIELD_UGLY_HACK = daddy.SEARCH_FIELD_UGLY_HACK
@@ -98,7 +101,7 @@ class SideBarGui(object):
 		# on all pages. Or is it already?
 		# Or, wait - _boxConfig2018 is already doing this. We don't really
 		# need this method at all
-		boxOrder = self.appPrefs_sidebarSavedSettings.get(c.sidebar_boxOrder, [])
+		boxOrder = self.sideBarGuiSavedPrefs.get(c.sidebar_boxOrder, [])
 		if any([x not in boxOrder for x in boxes]):
 			# New box has been added since last time prefs were saved.
 			# Just restore defaults - anything else is too much hassle
@@ -139,7 +142,7 @@ class SideBarGui(object):
 		# Prefrences for each box are grabbed from saved sidebar settings and passed to box.
 		# This is so that we can - hopefully - apply bookmarks to individual boxes
 		DADDY, pageConfig = self.DADDY, self.config_page
-		boxPrefs = self.appPrefs_sidebarSavedSettings.get('boxes',{}).get(boxCode)
+		boxPrefs = self.sideBarGuiSavedPrefs.get('boxes',{}).get(boxCode)
 		if not boxPrefs:
 			boxPrefs = {}
 		##if qshot.DEV:
@@ -242,7 +245,9 @@ class SideBar(stateful.StatefulScrollArea):
 		self._projectname = config_page['projectname']
 		self.config_page = config_page
 		self.accordions = {}
-		self.sideBarSavedPrefs = self.app18.preferences2018.get(self.objectName(), {})
+
+		self.sideBarPrefs \
+		    = self.app18.preferences2018.get(self.objectName(), {})
 		self._REFACTOR_MOVED_BOXCONFIG = self._boxConfig2018()
 
 		self._BUILDING = True
@@ -383,7 +388,11 @@ class SideBar(stateful.StatefulScrollArea):
 				warn('Not all boxes saved')
 
 		save['prefs_saved'] = dt.datetime.now()
-		self.sideBarSavedPrefs = save
+
+		# Probably insert updated dict into existing saved prefs dict,
+		# since that's also set on a lot of child boxes and other widget
+		self.sideBarPrefs.clear()
+		self.sideBarPrefs.update(save)
 		return save
 
 	def __signals(self): pass

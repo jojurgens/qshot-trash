@@ -100,7 +100,7 @@ class SideBar(sidebar.SideBar):
 ##		}
 ##		# ---------------------------------------------------------------------
 
-		boxCollapse = self.appPrefs_sidebarSavedSettings.get(c.sidebar_boxCollapsed, [])
+		boxCollapse = self.sideBarPrefs.get(c.sidebar_boxCollapsed, [])
 		for code, conf in bx18.items():
 			conf['boxCode'] = code
 			conf['boxCollapse'] = code in boxCollapse
@@ -137,7 +137,7 @@ class SideBar(sidebar.SideBar):
 ##			# There's no point showing preset combo on finished projects, since task will all be done
 ##			self.gui._addPresetCombo()
 ##
-##			settings = self.sideBarSavedPrefs
+##			settings = self.side BarSavedPrefs
 ##			if 'preset' in settings and settings['preset'] in filter_presets.PRESET_NAMES:
 ##				qth.setValue2(self.presetCombo, settings['preset'])
 

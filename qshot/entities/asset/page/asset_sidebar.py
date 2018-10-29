@@ -79,7 +79,7 @@ class SideBar(sidebar.SideBar):
 		##	layout.insertWidget(i+3, cb)
 		##	cb.clicked[bool].connect(lambda: self.sidebar_filters_changed.emit())
 
-		boxCollapse = self.appPrefs_sidebarSavedSettings.get(c.sidebar_boxCollapsed, [])
+		boxCollapse = self.sideBarPrefs.get(c.sidebar_boxCollapsed, [])
 		for code, conf in bx18.items():
 			conf['boxCode'] = code
 			conf['boxCollapse'] = code in boxCollapse

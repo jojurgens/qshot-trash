@@ -124,7 +124,7 @@ class SideBarGui(sidebar.SideBarGui):
 		self.show_what = taskbox.ShowWhatBoxes(DADDY, self.accordions,
 				                               self.boxes, DADDY.FILTERS_CHANGED,
 				                               self._setBoxHeightsFromContent,
-				                               self.appPrefs_sidebarSavedSettings)
+				                               self.sideBarGuiSavedPrefs)
 		self.mainLayout.insertWidget(0, self.show_what)
 
 	# gui
@@ -198,8 +198,8 @@ class SideBar(sidebar.SideBar):
 	def _afterSideBarBuild(self):
 		#with BlockAppSignals('TaskSideBar._afterBuild'):
 		#self._fillBoxesAfterBuild()
-		if self.sideBarSavedPrefs.get('guiFilters'):
-			self.loadBookmark(self.sideBarSavedPrefs['guiFilters'])
+		if self.sideBarPrefs.get('guiFilters'):
+			self.loadBookmark(self.sideBarGuiSavedPrefs['guiFilters'])
 		else:
 			self.loadDefaults()
 			#qth.addWidgetToolTips(self)
@@ -386,8 +386,8 @@ class SideBar(sidebar.SideBar):
 	# ==========================================================================
 	def __settings(self): pass
 	# ==========================================================================
-	def sidebarSettings(self):
-		settings = super(SideBar, self).sidebarSettings()
+	def __sidebarSettings(self):
+		settings = super(SideBar, self).sidebar_WHATTHEFUCK_Settings()
 		if not sorted(settings.keys()) == ['conditions', 'gui', 'guiFilters']:
 			warnings.warn('Task Sidebar settings wrong format') # some error 2017-11-12
 			settings = {}

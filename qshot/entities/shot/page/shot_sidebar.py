@@ -67,7 +67,7 @@ class SideBar(sidebar.SideBar):
 		                    'boxSuper': 'sidebar.Box',
 		                    'boxTitle': 'Tasks'}
 
-		boxCollapse = self.appPrefs_sidebarSavedSettings.get(c.sidebar_boxCollapsed, [])
+		boxCollapse = self.sideBarPrefs.get(c.sidebar_boxCollapsed, [])
 		for code, conf in bx18.items():
 			conf['boxCode'] = code
 			conf['boxCollapse'] = code in boxCollapse
