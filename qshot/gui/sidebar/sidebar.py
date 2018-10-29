@@ -507,6 +507,7 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 			                             objectName2018 = 'SideBarDemo',
 			                             SEARCH_FIELD_UGLY_HACK = ClearableLineEdit(self),
 			                             config_page=config_page,
+			                             secretArgument=92232372309,
 			                             APPX=self.app18)
 			gui = self.sidebar.gui
 			self.sidebar.sidebar_filters_changed.connect(

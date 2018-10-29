@@ -166,4 +166,8 @@ class SideBar(sidebar.SideBar):
 
 if __name__ == '__main__':
 	PEKKA = True
-	sidebar._demo(SideBar)
+	sidebar._demo(SideBar, qshot.sdict(**{'projectname': 'kutoppen',
+	                                      'project': {'code':'kutoppen','id':999,
+	                                                  'technique':'3d'},
+	                                      'name':'kutoppen',
+	                                      'page_type':'Note'}))
