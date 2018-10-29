@@ -258,6 +258,10 @@ class TextSearchBox(shotdatabox.Box_ShotData):
 		else:
 			return {}
 
+	def filterRowConfigs(self):
+		return {}
+
+
 def getFormats(project_id):
 	filetypes_query = (('SELECT `format` FROM Assetfile WHERE project_id=%s'
                       ' AND retired = 0 GROUP BY `format`')\

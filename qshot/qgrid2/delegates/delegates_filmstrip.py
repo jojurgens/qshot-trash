@@ -109,17 +109,8 @@ if 1:
 				else:
 					# Insert the thumbnail path into load queue
 					entry = [path_template, thumbOrigWidth, index.row(), index.column()]
-					##if entry in self._pixmapThread.PENDING:
-					##else:
+					##if entry in self._pixmapThread.PENDING: pass; else:
 					self._pixmapThread.PENDING.insert(0, entry)
-					# Show a 64 pixel proxy while loading the one we actually want.
-					# Doubtful that this helps much, since filesystem
-					# access is the bottleneck
-					##if path_template and QCONFIG.THUMBNAIL_PROXY:
-					##	if '%' in path_template:
-					##		img = QT_IMAGE_CLASS(path_template % 64)
-					##	else:img = QT_IMAGE_CLASS(path_template)
-					##else:
 					# Show a transparent image until the real one is ready
 					img = self._placeholderImage
 		else:
@@ -177,8 +168,6 @@ if 1:
 		elif is_thumbnail:
 			pixmap, scaleFactor, thumbOrigWidth, thumbOrigHeight =\
 			    _get_thumbnail_ShizeSHIT(self, index, RECT, thumbnail)
-			##if not qgridconfig.USE_QIMAGE and isinstance(pixmap, QtGui.QImage):
-			##	raise TypeError('QtGui.QImage')
 		else:
 			pixmap = None
 			return
@@ -223,8 +212,6 @@ if 1:
 		if TNEW:
 			do_timing_stuff('_paintFilmStrip-B', T['tm_b'])
 
-##		if qgridconfig.USE_QIMAGE and isinstance(pixmap, QtGui.QPixmap):
-##			raise Exception(pixmap = QT_IMAGE_CLASS(THUMBNAIL_CONFIG['testImagePath']) # deprecate
 		if not pixmap:
 			pixmap = self._placeholderImage
 
@@ -238,9 +225,6 @@ if 1:
 			pixmap = _scalePixmap(pixmap, thumbnail, is_thumbnail, origFactor, finalFactor,
 			                      scaleFactor, thumbOrigWidth, rectWidth, imageHeight,
 			                      thumbOrigHeight)
-			##if not qgridconfig.USE_QIMAGE and isinstance(pixmap, QtGui.QImage):
-			##	print TypeError('QtGui.QImage')
-			##	pixmap = QtGui.QPixmap(pixmap)
 
 		painter.save()
 
@@ -319,7 +303,6 @@ if 1:
 			doc.setHtml(HTML)
 
 			if clipRect:
-				#cardRect = QtCore.QRect
 				clipRect.setHeight(clipRect.height()-10)
 				painter.setClipRect(clipRect)
 
@@ -380,8 +363,6 @@ if 1:
 
 	def _scalePixmap(pixmap, thumbnail, is_thumbnail, origFactor, finalFactor, scaleFactor,
 		             thumbOrigWidth, rectWidth, imageHeight, thumbOrigHeight):
-		#return _scaleThumbnail(pixmap, rectWidth, imageHeight,
-		#	                         thumbOrigWidth, thumbOrigHeight)
 		if TNEW:
 			tm = ttime()
 		# I honestly dont remember what this is supposed to do. But there are
@@ -472,10 +453,6 @@ if 1:
 
 		# end of thumbnail size getting
 		thumbnail_path = thumbnail['path']
-##		#if (self._globalGridOptions2018['local_cache'] \
-##		#   and '/kutoppen/' in thumbnail_path):
-##		#	thumbnail_path = thumbnail_path.replace('S:/pipeline/qshot_storage2',
-##		#	                                        'C:/qvisten_pipeline/qshot_storage')
 
 		if thumbnail_path:
 			pixmap = _getPixmap(self, index, thumbnail_path, thumbOrigWidth)
@@ -498,10 +475,9 @@ if 1:
 		currentWidth = RECT.width() # - offset if thumbbox
 		if thumbnail==self._transparentThumbnail:
 			return RECT.width(), RECT.height()
+
 		if len(thumbnail['sizes'])==1:
-			# oold style sizes - eg Project: [(320, 180)]
-			#raise DeprecationWarning('sizes')
-			# OLD STYLE (EVER REACHED?)
+			# Old style sizes - eg Project: [(320, 180)] - also AssetFile, User pages
 			if thumbnail['sizes'] and isinstance(thumbnail['sizes'][0], int):
 				thumbOrigWidth = thumbnail['sizes'][0]
 				thumbOrigHeight = {64:36, 128:72, 128:72, 240:135,
@@ -724,9 +700,6 @@ if 1:
 
 		self.drawGrid(painter, option, index, cell._columnConfig)
 
-##		QPaintDevice: Cannot destroy paint device that is being painted
-##		Process terminated with an exit code of -1073741819
-
 
 	def _drawFilmstripDebugOverlay(self, painter, x, y, kw):
 		font = QtGui.QFont('courier')
@@ -750,9 +723,6 @@ if 1:
 				#line('origFactor/finalFactor', '%s/%s'%(kw['origFactor'],kw['finalFactor'])),
 				''
 			]
-##			for k in 'rowDataX self VIEW_TYPE is_filmstrip T filmstrip'.split(' '):
-##				kw.pop(k)
-##			print pprint.pformat(kw)
 
 			debug_text = '\n'.join(debug_text)
 			painter.drawText(QtCore.QRect(x + 3, y + 3, 666, 666),

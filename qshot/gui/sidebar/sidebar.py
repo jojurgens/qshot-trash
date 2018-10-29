@@ -171,13 +171,6 @@ class SideBarGui(object):
 		self.boxes[boxCode] = box
 		self.accordions[boxCode] = acc
 
-##		if code=='tasks':
-##			acc.setContentsMargins(0,0,0,0)
-##			acc.layout().setContentsMargins(5,0,0,0)
-##		else:
-##			acc.setContentsMargins(0,0,0,0)
-##			acc.layout().setContentsMargins(0,0,0,0)
-
 
 	def clearGuiFilters(self): # overridden by task_sidebar - only used by jump_to
 		self._log.debug('')
@@ -223,8 +216,10 @@ class SideBar(stateful.StatefulScrollArea):
 	_log = loggers2.getLogger('SIDEBAR.SideBar')
 
 	def __init__(self, parent, objectName2018='', config_page=None,
-	             SEARCH_FIELD_UGLY_HACK = None, APPX=None):
+	             SEARCH_FIELD_UGLY_HACK = None, APPX=None, secretArgument=None):
 		self.DICT = self.__dict__
+		if secretArgument!=92232372309:
+			qshot.RAISE_HELL('secretArgument')
 
 		# HACK $$af213: The search lineEdit and button are built by
 		# page_layout.SideBarWidget, but then they're connected to the sidebar by

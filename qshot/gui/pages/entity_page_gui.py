@@ -333,6 +333,7 @@ class EntityPage_Gui(object):
 		                         config_page = self.config_page,
 		                         objectName2018 = self.page.objectName()+'/SideBar',
 		                         SEARCH_FIELD_UGLY_HACK = self.page_layout.sidebarParent.search_lineedit_UGLY,
+		                         secretArgument = 92232372309,
 		                         APPX=self.app2018)
 
 		# HACK $$af213: The search lineEdit and button are built by

@@ -291,17 +291,14 @@ class ShotVersionDateBox(VersionDateBox):
 		if conditions:
 			conditions['conditions'].extend(extra_filters)
 
-		#if filters:
 		from qshot.api.find import find
 		versions = find('Version', conditions=conditions, map_entity=False,
 		                columns=['code','id','shotname','shot_id','newest','oldest'],
 		                query_name='q::ShotVersionDateBox')
-		#for v in versions['data']:
-		#	print '{code} {newest}'.format(**v)
 		if versions:
 			return ['id', 'is', [v['shot_id'] for v in versions['data']]]
 		else:
-			# hack, ensure query will return nothing
+			# Hack, ensure query will return nothing
 			return ['id', 'is', -1]
 
 

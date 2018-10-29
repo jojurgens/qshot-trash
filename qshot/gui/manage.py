@@ -44,9 +44,9 @@ def launch(parent=None, splashscreen=None, show=True, project='', errorlogger=''
 	appi.global_config = gui.config_global
 
 	appi.window = gui
-	if _qshot_bootstrap.WINDOW_APP_GUI_REFACTOR:
-		gui.window = gui
-		appi.gui = gui
+	#if _qshot_bootstrap.WINDOW_APP_GUI_REFACTOR:
+	#	gui.window = gui
+	#	appi.gui = gui
 	gui._build()
 	appi.gui.apply_dark_scheme()
 

@@ -1577,10 +1577,15 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		for dlg in self.delegates.values():
 			dlg.hoverCell = onOff
 
-	if qshot.qt.PIXMAP_THREAD and qshot.QT_VERSION=='PyQt5':
-		def qt5crash(self, index):
-			print '   qt5crash'
-			self.model().dataChanged.emit(index, index, [Qt.DisplayRole])
+	# Have seen a lot of crashes with threaded thumbnail load in PyQt5 5.6/5.6.2
+	# when using Python 2.7.13/Anaconda 4.3.0 on Windows. This happens emitting
+	# model.dataChanged(). We're not supporting PyQt5 at the moment, so will
+	# deal with this later
+	##if qshot.qt.PIXMAP_THREAD and qshot.QT_VERSION=='PyQt5':
+	##	def qt5crash(self, index):
+	##		print '   qt5crash'
+	##		self.model().dataChanged.emit(index, index, [Qt.DisplayRole])
+	## delegate.qt5_emit.connect(self.qt5crash)
 
 	def _setDelegates(self, wordwrap_list=True):
 		self._log.debug('')
@@ -1599,7 +1604,6 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		for col in self.columns():
 			delegate = None
 			delegate_unique = None
-			#args = col.copy()
 			args = {
 			    'parent': self,
 				'delegateConfig': self.gridConfig['delegates'],
@@ -1611,15 +1615,13 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 			if col.cellDelegateArgs:
 				args.update(col.cellDelegateArgs)
 
-			# fixme: using both datatype and delegate is messy
+			# Fixme: using both datatype and delegate is messy
 			# eg {datatype':'entity',html:True}
 			if col.get('cellDelegateClass') is not None:
 				delegate = col['cellDelegateClass'](**args)
 			elif col['datatype'] in ('filmstrip', 'thumbnail'):
 				delegate = delegates.FilmStripDelegate(**args)
 				self.delegates_image = delegate
-				#if qshot.qt.PIXMAP_THREAD and qshot.QT_VERSION=='PyQt5':
-				#	delegate.qt5_emit.connect(self.qt5crash)
 
 			elif col['datatype']=='icon':
 				delegate = delegates.ImageDelegate(**args)
@@ -1634,8 +1636,8 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 				 or col['html']\
 				 or (col.get('delegate')=='html' or col.get('wordwrap'))\
 				 and (col['datatype'] not in ('entity', 'entitylist')):
-				# fixme: clean up html delegate mess
-				# silly: neeed to assert that this ain't another delegate class (Entity)
+				# Fixme: clean up html delegate mess
+				# Silly: neeed to assert that this ain't another delegate class (Entity)
 				delegate = delegates.HtmlDelegate(**args)
 
 			elif col.get('delegate')=='ProgressBar':

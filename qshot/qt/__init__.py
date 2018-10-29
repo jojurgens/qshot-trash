@@ -51,7 +51,7 @@ The same goes for finding the main Maya window: ::
 
 When importing PyQt4, Qshot automatically sets ``sip.api`` to version 2.
 """
-__all__ = ['BlockAppSignals', 'MAYA_THREADING', 'NoCrashThread', 'PIXMAP_THREAD',
+__all__ = ['BlockAppSignals', 'NoCrashThread',
            'PainterSaveRestore', 'QT_VERSION', 'Qt', 'QtCore', 'QtGui', 'QtWidgets',
            'getWindowParent', 'isValid', 'isdeleted', 'loadUi', 'mayaWindow',
            'setObjectName2018', 'setPasteBuffer', 'set_windows_app_id', 'sipboken']
@@ -327,16 +327,15 @@ QtGui.setObjectName2018 = setObjectName2018
 # We load thumbnails in a separate thread, which speeds up grid scrolling a lot.
 # But this requires emitting model.dataChanged(), which will crash
 # PyQt5 5.6/5.6.2 with Python 2.7.13/Anaconda 4.3.0 on Windows, so it is disabled
-PIXMAP_THREAD = QT_VERSION.lower() != 'pyqt5'
-MAYA_THREADING = False
+## PIXMAP_THREAD = QT_VERSION.lower() != 'pyqt5'
 
 class NoCrashThread(QtCore.QThread):
 	progress = QtCore.Signal(int, int, str)
 	done = QtCore.Signal(dict)
 
 	def start(self, secretArgument=None):
-		if not MAYA_THREADING and 'maya' in _sys.executable:
-			raise Exception('No threading in Maya: %s' % self.__class__.__name__)
+		##if 'maya' in _sys.executable:
+		##	raise Exception('No threading in Maya: %s' % self.__class__.__name__)
 		super(NoCrashThread, self).start()
 
 	def startOrRun(self, checkSqlite=False):

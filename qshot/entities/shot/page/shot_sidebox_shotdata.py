@@ -160,18 +160,18 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 				'code': 'textSearchColumns',
 				'isFilter': False,
 				'value': qth.getComboValue(self.textSearchColumns)}
+		if hasattr(self, 'f_tagstr'):
+			tags = self.f_tagstr.getValue()
+			# Custom hack for Solan3 tags - we have two tag categories there
+			if self.config_page.projectname=='solan3': # dbconfig
+				tags = self.TAGS_2016.getValue() + self.TAGS_2016_vfx.getValue()
 
-		tags = self.f_tagstr.getValue()
-		# Custom hack for Solan3 tags - we have two tag categories there
-		if self.config_page.projectname=='solan3': # dbconfig
-			tags = self.TAGS_2016.getValue() + self.TAGS_2016_vfx.getValue()
-
-		values['tagstr'] = {
-		    'code': 'tagstr',
-		    'enabled': True,
-		    'negate': False,
-		    'operator': 'contains',
-		    'value': tags}
+			values['tagstr'] = {
+		        'code': 'tagstr',
+		        'enabled': True,
+		        'negate': False,
+		        'operator': 'contains',
+		        'value': tags}
 		return values
 
 	def getCondition(self, caller='?'):

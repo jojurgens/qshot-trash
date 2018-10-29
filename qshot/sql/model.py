@@ -425,7 +425,7 @@ class Assetfile(_b.EntityBase, DeclarativeBase,
 	file_created   = sq.Column(sq.DateTime, nullable=True)
 	file_modified  = sq.Column(sq.DateTime, nullable=True)
 	status_changed = sq.Column(sq.DateTime, nullable=True)
-	status_changed_by = sq.Column(sq.Unicode(128), default='')
+	status_changed_by = sq.Column(sq.Unicode(128), default=u'')
 	file_size      = sq.Column(sq.Integer, nullable=True)
 	file_size_pretty = sq.Column(sq.Unicode(256))
 	comment        = sq.Column(sq.VARCHAR(6666))

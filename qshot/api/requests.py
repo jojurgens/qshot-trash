@@ -276,7 +276,7 @@ def get_users_per_step(entity_type='', project_id='', step='', count=True,
 	                              'project_id': project_id})
 	tm = time.time()
 	logfunc = qshot.loggers2.chooseLevel(LOG, tm, 0.1)
-	logfunc('get_users_per_step() took %s seconds' % tm)
+	logfunc('get_users_per_step() took %s seconds' % (time.time()-tm))
 	return result
 
 def get_user_task_count_by_step(entity_type, project_id,

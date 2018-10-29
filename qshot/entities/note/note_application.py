@@ -872,7 +872,11 @@ class _NoteDemoWindow(QtGui.QWidget):
 		self.appOld = NoteGuiApp(parent_widget=self, config_page=config_page,
 		                         projectname='kutoppen',
 		                         id_2018=[qshot.__id2__, 'NoteDemo'])
-		self.appOld.gui.window = self
+		try:
+			self.appOld.gui.window = self
+		except AttributeError:
+			self.appOld.window = self
+
 		self.config_page = config_page
 
 		self.noteWidget = self.appOld.build(self)
