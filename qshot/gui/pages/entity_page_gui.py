@@ -339,8 +339,8 @@ class EntityPage_Gui(object):
 		# page_layout.SideBarWidget, but then they're connected to the sidebar by
 		# entity_page._build_sidebar()
 		#sidebar.SEARCH_FIELD_UGLY_HACK = self.page_layout.sidebarParent.search_lineedit_UGLY
-		if qshot.EXECUTABLE == 'rv': # possible conflict w 2.3.8
-			sidebar.mainLayout.insertWidget(0, self.page_layout.sidebarParent.search_frame)
+		##if qshot.EXECUTABLE == 'rv': # possible conflict w 2.3.8
+		##	sidebar.mainLayout.insertWidget(0, self.page_layout.sidebarParent.search_frame)
 		b = sidebar.SEARCH_BUTTON_UGLY_HACK = self.page_layout.sidebarParent.searchButton_UGLY
 
 		b.menu.copyLink_all.connect(

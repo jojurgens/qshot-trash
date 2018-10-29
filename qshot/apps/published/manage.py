@@ -7,8 +7,8 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
 
-	import _qshot_bootstrap
-	_qapp, _splashscreen = _qshot_bootstrap._show_splashscreen('qshot_loader.jpg')
+	import _init_qt
+	_qapp, _splashscreen = _init_qt._show_splashscreen('qshot_loader.jpg')
 
 	import qshot.loggers2 as loggers
 	loggers.setLevel(loggers.INFO)

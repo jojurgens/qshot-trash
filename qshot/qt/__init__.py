@@ -238,7 +238,10 @@ def sipboken():
 	"""Import sip, shiboken or shiboken2, depending on which Qt binding is being used."""
 	if QT_VERSION.startswith('PySide'):
 		if QT_VERSION =='PySide':
-			import PySide.shiboken as module
+			try:
+				import PySide.shiboken as module
+			except ImportError:
+				import shiboken as module
 		elif QT_VERSION=='PySide2':
 			try:
 				import shiboken2 as module
