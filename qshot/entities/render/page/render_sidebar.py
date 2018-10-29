@@ -12,12 +12,14 @@ import qshot.config as CONFIG
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 
-class SideBarGui(shot_sidebar.SideBarGui):
+
+class SideBar(shot_sidebar.SideBar):
+	page_type = 'Render'
 	_log = loggers.register_logger(_LOGNAME+'SideBar')
 
 	def _boxConfig2018(self):
 		pageConf = self.config_page
-		daddyName = self.DADDY.objectName()
+
 		bx18 = odict()
 		bx18['seqlist'] = {'boxClass': sidebar_seqlist.Box_SeqList,
 		                   'boxTitle': 'Sequence'}
@@ -25,7 +27,7 @@ class SideBarGui(shot_sidebar.SideBarGui):
 		bx18['qube'] = {'boxClass': qubebox.Box_Qube,
 		                'entity_type': 'Render',
 		                'projectname': pageConf['projectname'],
-		                'objectName': self.DADDY.objectName()+'/qube',
+		                'objectName': self.objectName()+'/qube',
 		                'boxTitle': 'Qube'}
 		#----------------------------------------------------------------------
 		rendertypes = sqh.execute(('SELECT rendertype FROM Renderjob'
@@ -38,7 +40,7 @@ class SideBarGui(shot_sidebar.SideBarGui):
 		    'boxClass': Box_RenderType,
 		    'boxTitle': 'Render Type',
 		    'values': rendertypes,
-		    'objectName': self.DADDY.objectName()+'/rendertype',
+		    'objectName': self.objectName()+'/rendertype',
 		    'boxSuper': 'ListFilterBox'
 		}
 		#----------------------------------------------------------------------
@@ -56,10 +58,6 @@ class SideBarGui(shot_sidebar.SideBarGui):
 		                         blockSignals=True, emitSignals=False)
 		with qshot.qt.BlockAppSignals():
 			self.boxes['qube'].gui.w_status_running.setChecked(True)
-
-class SideBar(shot_sidebar.SideBar):
-	page_type = 'Render'
-	_guiClass = SideBarGui
 
 	def getSidebarFilters(self, caller='?', resolveShots=False):
 		return render_scratch.get_filters(self, resolveShots=resolveShots)

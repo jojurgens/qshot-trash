@@ -13,7 +13,8 @@ import qshot.entities.task.page.task_sidebar_box as task_sidebar_box
 import qshot.config_tasks as config_tasks
 
 
-class SideBarGui(sidebar.SideBarGui):
+class SideBar(sidebar.SideBar):
+	page_type = 'Version'
 
 	def _boxConfig2018(self):
 		THIS = self
@@ -47,11 +48,6 @@ class SideBarGui(sidebar.SideBarGui):
 			    'objectName': 'candidate/%s' % colname
 			}
 		return bx18
-
-
-class SideBar(sidebar.SideBar):
-	page_type = 'Version'
-	_guiClass = SideBarGui
 
 if __name__ == '__main__':
 	sidebar._demo(SideBar, {'projectname': 'solan2',

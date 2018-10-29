@@ -149,6 +149,9 @@ class SideBar(sidebar.SideBar):
 	def __init__(self, *args , **kwargs):
 		super(SideBar, self).__init__(*args , **kwargs)
 
+	def _boxConfig2018(self):
+		return {}
+
 	def getSidebarFilters(self, caller='?'):
 		self._log.nag('')
 		filters = self.get_standard_filters(caller)

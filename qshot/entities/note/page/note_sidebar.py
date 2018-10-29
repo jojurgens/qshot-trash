@@ -128,7 +128,8 @@ class SideBar(sidebar.SideBar):
 	page_type = 'Task'
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Shot)')
 
-
+	def _boxConfig2018(self):
+		return {}
 
 	def getSidebarFilters(self, caller='?'):
 		filters = self.get_standard_filters(caller)

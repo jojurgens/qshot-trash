@@ -16,14 +16,32 @@ import qshot.entities.assetfile.page.assetfile_sidebar_presets as filter_presets
 import qshot.config_tasks as config_tasks
 
 
-class SideBarGui(sidebar.SideBarGui):
+class SideBar(sidebar.SideBar):
+	page_type = 'Version'
+
+	_defaultCollapseState = {
+	    'seqlist': False,
+	    'step': False,
+	    'dates': False,
+	    'tasks': False,
+	    'layer': True,
+	    'status': True,
+	    'errors': True,
+	    'filetypes': True,
+	    'tags': True
+	}
+
+	def __init__(self, *args, **kwargs):
+		super(SideBar, self).__init__(*args, **kwargs)
+		self.layers = {}
+
 	def _boxConfig2018(self):
 		bx18 = qshot.odict()
 
 		bx18['textSearch'] = {
 		    'boxClass': TextSearchBox,
 		    'boxTitle': 'Text Search',
-		    'objectName': self.DADDY.objectName()+'/box/textSearch',
+		    'objectName': self.objectName()+'/box/textSearch',
 		    'maximumHeight': 100,
 		    'boxSuper': 'ComboRows',
 		    'boxCollapse': True,
@@ -45,7 +63,7 @@ class SideBarGui(sidebar.SideBarGui):
 		    'boxClass': sidebar_datebox.GalleryDateBox,
 		    'boxTitle': 'Date',
 		    'what': c.sb_date2,
-		    'APPX': self.DADDY.app18
+		    'APPX': self.app18
 		}
 		# STATUS
 		statuses = config_tasks.GALLERY_STATUSES.statuses()
@@ -61,7 +79,7 @@ class SideBarGui(sidebar.SideBarGui):
 		bx18['_filetypes'] = {
 		    'boxClass': MiscDataBox,
 		    'boxTitle': 'Misc',
-		    'objectName': self.DADDY.objectName()+'/box/miscData',
+		    'objectName': self.objectName()+'/box/miscData',
 		    'maximumHeight': 100,
 		    'boxSuper': 'ComboRows',
 		    'boxCollapse': True,
@@ -73,7 +91,7 @@ class SideBarGui(sidebar.SideBarGui):
 ##		                                   self.config_page['project']['code'])
 ##		bx18[c.sb_tags] = {
 ##		    'boxClass': sidebar_box2.TagFilterBox,
-##		    'objectName': self.DADDY.objectName()+'/box/tags',
+##		    'objectName': self.objectName()+'/box/tags',
 ##		    'values': tags,
 ##		    'maximumHeight': 150,
 ##		    'boxTitle': 'Tits',
@@ -88,7 +106,7 @@ class SideBarGui(sidebar.SideBarGui):
 			conf['boxCollapse'] = code in boxCollapse
 			if conf.get('boxSuper') == 'ListFilterBox':
 				conf.setdefault('boxTitle', code.capitalize())
-				conf.setdefault('objectName', self.DADDY.objectName()+'/box/'+code)
+				conf.setdefault('objectName', self.objectName()+'/box/'+code)
 				conf.setdefault('setHeightFromItemCount', True)
 				conf.setdefault('setHeightFromItemCount', True)
 		return bx18
@@ -111,27 +129,6 @@ class SideBarGui(sidebar.SideBarGui):
 ##		lay.addWidget(self.presetCombo)
 ##		self.mainLayout.addLayout(lay)
 ##		self.mainLayout.insertWidget(0, self.presetWidget)
-
-
-class SideBar(sidebar.SideBar):
-	page_type = 'Version'
-	_guiClass = SideBarGui
-
-	_defaultCollapseState = {
-	    'seqlist': False,
-	    'step': False,
-	    'dates': False,
-	    'tasks': False,
-	    'layer': True,
-	    'status': True,
-	    'errors': True,
-	    'filetypes': True,
-	    'tags': True
-	}
-
-	def __init__(self, *args, **kwargs):
-		super(SideBar, self).__init__(*args, **kwargs)
-		self.layers = {}
 
 	def _afterSideBarBuild(self):
 		sidebar.SideBar._afterSideBarBuild(self) # super

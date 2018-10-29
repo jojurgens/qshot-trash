@@ -7,11 +7,13 @@ import qshot.config_tasks as config_tasks
 import qshot.loggers as loggers
 
 
-class SideBarGui(shot_sidebar.SideBarGui):
+
+class SideBar(shot_sidebar.SideBar):
+	page_type = 'Movie'
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Movie)')
 
 	def _boxConfig2018(self):
 		self._debug2('')
-		DADDY = self.DADDY
 		pageConf = self.config_page
 
 		bx18 = odict()
@@ -30,7 +32,7 @@ class SideBarGui(shot_sidebar.SideBarGui):
 		    'boxClass': Box_Step,
 		    'boxTitle': 'Steps',
 		    #'what': 'step',
-		    'objectName': self.DADDY.objectName()+'/box/step',
+		    'objectName': self.objectName()+'/box/step',
 		    'values': steps3,
 		    'boxSuper': 'ListFilterBox'
 		}
@@ -40,7 +42,7 @@ class SideBarGui(shot_sidebar.SideBarGui):
 		bx18['status'] = {
 		    'boxClass': Box_Status,
 		    'boxTitle': 'Status',
-		    'objectName': self.DADDY.objectName()+'/box/status',
+		    'objectName': self.objectName()+'/box/status',
 		    'values': statuses,
 		    'boxSuper': 'ListFilterBox'
 		}
@@ -49,11 +51,6 @@ class SideBarGui(shot_sidebar.SideBarGui):
 			conf['boxCode'] = code
 			conf['boxCollapse'] = code in boxCollapse
 		return bx18
-
-class SideBar(shot_sidebar.SideBar):
-	page_type = 'Movie'
-	_guiClass = SideBarGui
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Movie)')
 
 	def getSidebarFilters(self, caller='?'):
 		filters = self.get_standard_filters(caller)

@@ -10,37 +10,37 @@ import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 getdata = api.requests._asset_sidebar__get_stuff
 
 
-
-class SideBarGui(sidebar.SideBarGui):
-	#_log = loggers.register_logger(_LOGNAME+'SideBar')
+class SideBar(sidebar.SideBar):
+	page_type = 'Asset'
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Asset)')
 
 	def _boxConfig2018(self):
-		DADDY = self.DADDY
+		self = self
 		bx18 = qshot.odict()
 
 		# ASSET TYPE
-		assetTypes = getdata('type', DADDY._projectname)
+		assetTypes = getdata('type', self._projectname)
 		assetTypes = [a['value'] for a in assetTypes if a['value']]
 		bx18[c.sb_asset_type] = {
 		    'boxClass': sidebar_box2.ListFilterBox,
 		    'what': 'type',
-		    'entity_type': DADDY.page_type,
-		    'projectname': DADDY._projectname,
-		    'objectName': DADDY._WIDGETNAMEX+'/box/assetType2',
+		    'entity_type': self.page_type,
+		    'projectname': self._projectname,
+		    'objectName': self._WIDGETNAMEX+'/box/assetType2',
 		    'boxSuper': 'sidebar.Box',
 		    'boxTitle': 'Asset Type',
 		    'values': assetTypes
 		}
 		# ---------------------------------------------------------------------
 		# ASSET SUBTYPE
-		subtypes = getdata('subtype', DADDY._projectname)
+		subtypes = getdata('subtype', self._projectname)
 		subtypes = [a['value'] for a in subtypes if a['value']]
 		bx18['asset_subtype'] = {
 		    'boxClass': sidebar_box2.ListFilterBox,
 		    'what': 'subtype',
-		    'entity_type': DADDY.page_type,
-		    'projectname': DADDY._projectname,
-		    'objectName': DADDY._WIDGETNAMEX+'/box/assetType2',
+		    'entity_type': self.page_type,
+		    'projectname': self._projectname,
+		    'objectName': self._WIDGETNAMEX+'/box/assetType2',
 		    'maximumHeight': 150,
 		    'boxSuper': 'sidebar.Box',
 		    'boxTitle': 'Asset Type',
@@ -52,10 +52,10 @@ class SideBarGui(sidebar.SideBarGui):
 		##acc['asset_subtype'].setCollapsed(True)
 		# ---------------------------------------------------------------------
 		# TAGS
-		tags = getdata('tags', DADDY._projectname)
+		tags = getdata('tags', self._projectname)
 		bx18[c.sb_tags] = {
 		    'boxClass': sidebar_box2.TagFilterBox,
-		    'objectName': self.DADDY.objectName()+'/box/tags',
+		    'objectName': self.objectName()+'/box/tags',
 		    'values': tags,
 		    'maximumHeight': 150,
 		    'boxTitle': 'Tits',
@@ -66,9 +66,9 @@ class SideBarGui(sidebar.SideBarGui):
 		# TASKS
 		bx18[c.sb_tasks] = {
 		    'boxClass': sidebar_box2.TaskFilterBox,
-		    'entity_type': DADDY.page_type,
-		    'projectname': DADDY._projectname,
-		    'objectName': DADDY._WIDGETNAMEX+'/box/assetType2',
+		    'entity_type': self.page_type,
+		    'projectname': self._projectname,
+		    'objectName': self._WIDGETNAMEX+'/box/assetType2',
 		    'boxSuper': 'sidebar.Box',
 		    'boxTitle': 'Asset Type'
 		}
@@ -84,12 +84,6 @@ class SideBarGui(sidebar.SideBarGui):
 			conf['boxCode'] = code
 			conf['boxCollapse'] = code in boxCollapse
 		return bx18
-
-
-class SideBar(sidebar.SideBar):
-	page_type = 'Asset'
-	_guiClass = SideBarGui
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Asset)')
 
 	def _setupBoxSignals(self):
 		super(SideBar, self)._setupBoxSignals()

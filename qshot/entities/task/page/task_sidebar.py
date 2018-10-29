@@ -35,31 +35,11 @@ _timing = qshot._timing.MAIN_TIMING['taskSideBar']
 class SideBarGui(sidebar.SideBarGui):
 	_log = _loggers.register_logger('qshot.SIDEBAR.SideBarGui(Task)')
 
-	def __init__(self, *args, **kwargs):
-		super(SideBarGui, self).__init__(*args, **kwargs)
-		isinstance(self.DADDY, SideBar)
-
 	def buildSidebar(self):
 		with BlockAppSignals('SideBarGui.buildSidebar'):
 			super(SideBarGui, self).buildSidebar()
 			self.SEARCH_FIELD_UGLY_HACK.textChanged.connect(
 				lambda text: self._searchTextChanged(text))
-
-	def _boxConfig2018(self):
-		boxes = odict()
-		boxes[c.t_project]     = {'boxClass': taskbox.ProjectBox, 'boxTitle': 'Projects'}
-		boxes[c.t_users]       = {'boxClass': taskbox.UserBox,    'boxTitle': 'Assignees',    'boxHeight': 200}
-		boxes[c.t_status]      = {'boxClass': taskbox.StatusBox,  'boxTitle': 'Status'}
-		if qshot.beta.task_datefilters:
-			boxes[c.t_dates]       = {'boxClass': sidebar_datebox.DateBox, 'boxTitle': 'Date'}
-		boxes[c.t_steps_asset] = {'boxClass': taskbox.StepBox,    'boxTitle': 'Asset Steps'}
-		boxes[c.t_steps_shot]  = {'boxClass': taskbox.StepBox,    'boxTitle': 'Shot Steps'}
-
-		boxCollapse = self.appPrefs_sidebarSavedSettings.get(c.sidebar_boxCollapsed, [])
-		for code, conf in boxes.items():
-			conf['boxCode'] = code
-			conf['boxCollapse'] = code in boxCollapse
-		return boxes
 
 	def _buildBox2018(self, boxCode, boxClass, boxTitle, boxHeight=None, boxCollapse=False):
 		self._log.nag('')
@@ -197,6 +177,23 @@ class SideBar(sidebar.SideBar):
 	def __init__(self, *args, **kwargs):
 		self.loading = False
 		super(SideBar, self).__init__(*args, **kwargs)
+
+	def _boxConfig2018(self):
+		boxes = odict()
+		boxes[c.t_project]     = {'boxClass': taskbox.ProjectBox, 'boxTitle': 'Projects'}
+		boxes[c.t_users]       = {'boxClass': taskbox.UserBox,    'boxTitle': 'Assignees',    'boxHeight': 200}
+		boxes[c.t_status]      = {'boxClass': taskbox.StatusBox,  'boxTitle': 'Status'}
+		if qshot.beta.task_datefilters:
+			boxes[c.t_dates]       = {'boxClass': sidebar_datebox.DateBox, 'boxTitle': 'Date'}
+		boxes[c.t_steps_asset] = {'boxClass': taskbox.StepBox,    'boxTitle': 'Asset Steps'}
+		boxes[c.t_steps_shot]  = {'boxClass': taskbox.StepBox,    'boxTitle': 'Shot Steps'}
+
+		boxCollapse = self.sideBarPrefs.get(c.sidebar_boxCollapsed, [])
+		for code, conf in boxes.items():
+			conf['boxCode'] = code
+			conf['boxCollapse'] = code in boxCollapse
+		return boxes
+
 
 	def _afterSideBarBuild(self):
 		#with BlockAppSignals('TaskSideBar._afterBuild'):

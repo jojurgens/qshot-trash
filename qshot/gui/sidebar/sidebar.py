@@ -43,7 +43,7 @@ class SideBarGui(object):
 		# task sidebar (and a few others maybe) need this. Deprecate
 		return self.DADDY.app18
 
-	def buildSidebar(self):
+	def buildSidebar(self): # SideBarGui
 		DADDY = self.DADDY
 		self.mainLayout = QtGui.QVBoxLayout(DADDY)
 
@@ -88,7 +88,7 @@ class SideBarGui(object):
 	def _addItems2018(self):
 		#self._log.nag('')
 		self.loading = False
-		boxes = self._boxConfig2018()
+		boxes = self._boxConfig
 
 		# ---------------------------------------------------------------------
 		# same code:
@@ -243,6 +243,7 @@ class SideBar(stateful.StatefulScrollArea):
 		self.config_page = config_page
 		self.accordions = {}
 		self.sideBarSavedPrefs = self.app18.preferences2018.get(self.objectName(), {})
+		self._REFACTOR_MOVED_BOXCONFIG = self._boxConfig2018()
 
 		self._BUILDING = True
 		self.buildSidebar()
@@ -252,13 +253,13 @@ class SideBar(stateful.StatefulScrollArea):
 	def boxes(self): # method rename hack
 		return self.gui.boxes
 
-	def buildSidebar(self):
+	def buildSidebar(self): # SideBar
 		self._log.debug('')
 		self.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
 		self.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
 		self.setFrameShape(QtGui.QFrame.NoFrame)
 
-		self.gui = self._guiClass(self, self.sideBarSavedPrefs)
+		self.gui = self._guiClass(self, self.sideBarPrefs, self._REFACTOR_MOVED_BOXCONFIG)
 		self.gui.buildSidebar()
 
 		self.applySidebarSettings()

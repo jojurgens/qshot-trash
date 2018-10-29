@@ -20,13 +20,23 @@ import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox
 from qshot.entities.shot.page.shot_sidebar_qube import Box_Qube
 from qshot.entities.shot.page.shot_sidebar_qube import Box_Qube
 
-class SideBarGui(sidebar.SideBarGui):
-	_log = loggers.register_logger('qshot.SIDEBAR.SideBarGui')
+
+
+class SideBar(sidebar.SideBar):
+	page_type = 'Shot'
+	_log = loggers.register_logger('qshot.SIDEBAR.SideBar')
+
+	def __init__(self, *args, **kwargs):
+		tm = time.time()
+		self._log.nag('shot_sidebar.SideBar.__init__')
+		super(SideBar, self).__init__(*args, **kwargs)
+		tm, msg = qshot._timing._timing_message('build_sidebar', self.objectName(),
+		                                        'Sidebar DONE', tm)
+		self._log.info(msg)
 
 	def _boxConfig2018(self):
 		self._log.nag('')
 		from qshot.entities.shot.page.shot_sidebox_shotdata import Box_ShotData # avoid circular
-		DADDY = self.DADDY
 		pageConf = self.config_page
 		pageConf['stopMotion'] = pageConf['project']['technique'] == 'Stop Motion'
 
@@ -51,9 +61,9 @@ class SideBarGui(sidebar.SideBarGui):
 	                           'boxTitle': 'Version Date'}
 
 		bx18[c.sb_tasks] = {'boxClass': sidebar_box2.TaskFilterBox,
-		                    'entity_type': DADDY.page_type,
-		                    'projectname': DADDY._projectname,
-		                    'objectName': DADDY._WIDGETNAMEX+'/TaskBox',
+		                    'entity_type': self.page_type,
+		                    'projectname': self._projectname,
+		                    'objectName': self._WIDGETNAMEX+'/TaskBox',
 		                    'boxSuper': 'sidebar.Box',
 		                    'boxTitle': 'Tasks'}
 
@@ -62,20 +72,6 @@ class SideBarGui(sidebar.SideBarGui):
 			conf['boxCode'] = code
 			conf['boxCollapse'] = code in boxCollapse
 		return bx18
-
-
-class SideBar(sidebar.SideBar):
-	page_type = 'Shot'
-	_guiClass = SideBarGui
-	_log = loggers.register_logger('qshot.SIDEBAR.SideBar')
-
-	def __init__(self, *args, **kwargs):
-		tm = time.time()
-		self._log.nag('shot_sidebar.SideBar.__init__')
-		super(SideBar, self).__init__(*args, **kwargs)
-		tm, msg = qshot._timing._timing_message('build_sidebar', self.objectName(),
-		                                        'Sidebar DONE', tm)
-		self._log.info(msg)
 
 	def _change_task_status2(self, steps_statuses,
 	                         blockSignals=False): # @2qr21
