@@ -335,15 +335,12 @@ class NoCrashThread(QtCore.QThread):
 	done = QtCore.Signal(dict)
 
 	def start(self, secretArgument=None):
-		if secretArgument!=939202:
-			raise Exception('Whats the secret: %s' % self.__class__.__name__)
 		if not MAYA_THREADING and 'maya' in _sys.executable:
 			raise Exception('No threading in Maya: %s' % self.__class__.__name__)
 		super(NoCrashThread, self).start()
 
 	def startOrRun(self, checkSqlite=False):
-		print 'Run NoCrashThread %s' % self.__class__.__name__
-		self.run()
+		self.start()
 
 if __name__=='__main__':
 	_globs = []
