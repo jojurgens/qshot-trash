@@ -691,7 +691,7 @@ def resolve_asset_from_path(path):
 	import qshot.projectpaths.assetpath as asspath
 	import qshot.projectpaths.resolve_path2 as res
 	asstype = res.asset_type(path)
-	step = res.asset_step(path)
+	step = res.asset_step(path, errors='warn')
 	assetname = res.asset(path)
 
 	if asstype and step and assetname:
