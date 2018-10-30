@@ -140,12 +140,13 @@ class Box_SeqList(sidebar_box2.Box2):
 	def appPrefs_boxGetState(self):
 		"""Saves the selected step (in the bottom combo) and sorting.
 		Saving/restoring selected list items is handled by SeqListWidget."""
-		values = {
+		settings = {
 		    'selected': [x['id'] for x in self.content.selectedEntities()],
 		    'step': self.content.seqlistStep,
 		    'order_by': self.content.seqlistOrderBy
 		}
-		return values
+		self._log.debug(unicode(settings))
+		return settings
 
 	def appPrefs_boxApplyState(self, settings=None, blockSignals=True, caller=''): # Box_SeqList
 		settings = settings or self._appPrefsPassToBox
@@ -156,6 +157,7 @@ class Box_SeqList(sidebar_box2.Box2):
 		if not settings:
 			settings['step'] = 'all'
 			settings['order_by'] = 'name'
+		self._log.debug(unicode(settings))
 
 		self.gui.bottomButtons.setSortButton(settings['order_by'])
 		self.gui.bottomButtons.button_step.setText(settings['step'].capitalize())

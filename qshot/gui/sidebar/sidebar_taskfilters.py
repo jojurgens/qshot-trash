@@ -221,6 +221,7 @@ class TaskFilters(QtGui.QWidget):
 
 	def appPrefs_boxGetState(self): # TaskFilters
 		settings = self.getCondition(newStyleBitch=True)
+		self._log.debug(unicode(settings['gui']))
 		return settings['gui']
 
 	def appPrefs_boxApplyState(self, settings=None, blockSignals=True): # TaskFilters

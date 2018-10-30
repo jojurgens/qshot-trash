@@ -20,6 +20,7 @@ def selectRows(self, indexes, blockSignals=True):#, qgrid=False):
 		# must set selectionMode to MultiSelection, or only one row is selected
 		self.setSelectionMode(QtGui.QAbstractItemView.MultiSelection)
 
+	selectionModel.clear()
 	for i, index in enumerate(indexes):
 		selectionModel.setCurrentIndex(index,
 	                                   QtGui.QItemSelectionModel.Current)

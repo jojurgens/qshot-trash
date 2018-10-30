@@ -35,6 +35,8 @@ class Box2(q.QFrame):
 		assert isinstance(boxObjectName, basestring)
 		if 'bx/' not in boxObjectName:
 			qshot.RAISE_HELL('box objectName')
+		if appPrefsPassToBox in (None, qshot.NULL):
+			qshot.RAISE_HELL('appPrefsPassToBox')
 
 		super(Box2, self).__init__(parent)
 		self.DICT = self.__dict__
@@ -49,8 +51,9 @@ class Box2(q.QFrame):
 			self.setMinimumHeight(height)
 			self.setMaximumHeight(height)
 
+		self.buildBox()
 		if not hasattr(self, 'debugWidget'):
-			self.buildBox()
+			self._buildDebugBar()
 
 		if hasattr(self, 'appPrefs_boxApplyState'):
 			self.appPrefs_boxApplyState()
@@ -70,6 +73,7 @@ class Box2(q.QFrame):
 			return
 		if qshot.DEV:
 			self.debugWidget = sbwidgets.DebugWidget(self)
+			self.debugWidget.setObjectName(self.objectName()+'/DebugWidget-@e9213')
 			self.mainLayout.addWidget(self.debugWidget)
 
 	def __filters(self): pass
@@ -138,7 +142,9 @@ class Box2(q.QFrame):
 		self._appPrefsPassToBox = self.appPrefs_boxGetState()
 
 	def appPrefs_boxGetState(self, caller=''): # Box2
-		return self.getGuiValues()
+		settings = self.getGuiValues()
+		self._log.debug(unicode(settings))
+		return settings
 
 	def qsettings(self, values=False):
 		qshot.RAISE_HELL('qsettings')
@@ -495,11 +501,10 @@ class ListFilterBox(Box2):
 		self.set_box_dirty(False)
 
 	def appPrefs_boxGetState(self, caller=''): # Box2
-		self._log.nag('')
 		selected = [x.data(0) for x in self.listWidget.selectedItems()]
-		return {
-		    'listWidgetSelection': selected
-		}
+		settings = {'listWidgetSelection': selected}
+		self._log.debug(unicode(settings))
+		return settings
 
 	def appPrefs_boxApplyState(self, settings=None, blockSignals=True, caller=''): # Box_SeqList
 		self._log.debug('')
@@ -508,8 +513,10 @@ class ListFilterBox(Box2):
 		assert isinstance(blockSignals, bool)
 		assert isinstance(caller, basestring)
 		if not settings:
+			self._log.debug('No settings saved')
 			return
 		try:
+			self._log.debug(unicode(settings))
 			if settings['listWidgetSelection']:
 				self.listWidget.selectByValue(0, settings['listWidgetSelection'],
 					                          blockSignals=True)
@@ -680,7 +687,9 @@ class TaskFilterBox(Box2):
 		self.content.clear_selection(blockSignals)
 
 	def appPrefs_boxGetState(self, caller=''):  # TaskFilters
-		return self.content.appPrefs_boxGetState()
+		settings = self.content.appPrefs_boxGetState()
+		self._log.debug(unicode(settings))
+		return settings
 
 	def appPrefs_boxApplyState(self): # TaskFilterBox
 		self._HACKFUCK_appPrefs_boxApplyState_getsCalledByShowEvent = True

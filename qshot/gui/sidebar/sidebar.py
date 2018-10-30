@@ -288,6 +288,7 @@ class SideBar(object):
 		self.sideBarWidget = self.gui
 		self.sidebar_filters_changed = self.gui.sidebar_filters_changed
 
+		# Eh... so should prefs be applied by each individual box when built, or by SideBar?
 		self.applySidebarSettings()
 		self._setupBoxSignals()
 		self._afterSideBarBuild()
@@ -373,9 +374,9 @@ class SideBar(object):
 		if hasattr(self.gui, 'setDefaultCollapseState'):
 			self.gui.setDefaultCollapseState()
 
-	def appPrefs_sidebarGetState(self, saveBoxes=True, caller=''): # SideBar
+	def appPrefs_sidebarGetState(self, saveBoxes=None, caller=''): # SideBar
 		"""Save filterBox order and collapse state"""
-		self._log.debug('')
+		self._log.info('')
 
 		box_order = []
 		for i in range(self.gui.accordion_widget.widget().layout().count()-1):
@@ -390,19 +391,29 @@ class SideBar(object):
 		    c.sidebar_textSearch: self.SEARCH_FIELD_UGLY_HACK.text(),
 		}
 
-		if saveBoxes:
-			save[c.sidebar_boxes] = {}
-			for name, box in self.boxes.items():
-				objectName = box.objectName()
-				if hasattr(box, 'appPrefs_boxGetState'):
-					state = box.appPrefs_boxGetState()
-				elif hasattr(box, 'saveBoxSettings'):
-					state = box.saveBoxSettings(caller='appPrefs_sidebarGetState')
-				else:
-					state = None
-				save[c.sidebar_boxes][name] = state
-			if len(self.boxes) != len(save[c.sidebar_boxes]):
-				warn('Not all boxes saved')
+		if saveBoxes is False:
+			# Only getting box order and collapse state when this is called from Task SideBar
+			self.sideBarPrefs.update(save)
+			return save
+
+		save[c.sidebar_boxes] = {}
+		for name, box in self.gui.boxes.items():
+			objectName = box.objectName()
+			if hasattr(box, 'appPrefs_boxGetState'):
+				state = box.appPrefs_boxGetState() # print(name, box.appPrefs_boxGetState())
+				if not state:
+					# Call again for debug purposes
+					box.appPrefs_boxGetState()
+			elif hasattr(box, 'saveBoxSettings'):
+				state = box.saveBoxSettings(caller='appPrefs_sidebarGetState')
+				# Call again for debug purposes
+				if not state:
+					box.saveBoxSettings(caller='appPrefs_sidebarGetState')
+			else:
+				state = None
+			save[c.sidebar_boxes][name] = state
+		if len(self.gui.boxes) != len(save[c.sidebar_boxes]):
+			self._log.warning('Not all boxes saved')
 
 		save['prefs_saved'] = dt.datetime.now()
 
@@ -410,6 +421,10 @@ class SideBar(object):
 		# since that's also set on a lot of child boxes and other widget
 		self.sideBarPrefs.clear()
 		self.sideBarPrefs.update(save)
+		import pprint
+		print('%s #934uydd' % '#'*100)
+		pprint.pprint(save)
+		print
 		return save
 
 	def __signals(self): pass

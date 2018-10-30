@@ -3,7 +3,7 @@ import time
 import warnings
 import qshot
 import qshot.loggers2 as lg
-_LOG = lg.register_logger('qshot.PREFS.main')
+_LOG = lg.getLogger(lg.getLogName(__file__))
 
 DEFAULTS = {
     'playback': {
@@ -102,8 +102,7 @@ class Preferences(object):
 ##				self._user_settings = {}
 ##			self._user_settings.setdefault(name, {})
 ##			self._user_settings[name].setdefault(version, {})
-##		else:
-##
+##		else:##
 ##		# The following are changed once we replace `self.__dict__` with
 ##		# `self._user_settings` - we just have it here to get syntax completion
 ##		self.widgets = {}
@@ -149,6 +148,7 @@ class Preferences(object):
 		self._settings.set_preference_value(key, value)
 
 	def save_preferences(self):
+		_LOG.info("")
 		if self._cleared_settings:
 			return
 		current_settings = self._settings.settings()
@@ -210,7 +210,7 @@ class Preferences(object):
 		self._settings.save(data)
 
 	def clear_preferences(self):
-		_LOG.debug('Restore defaults')
+		_LOG.info('Restore defaults')
 		self._settings.clear_preferences()
 		self._cleared_settings = True
 
@@ -234,6 +234,7 @@ class Preferences(object):
 		return name
 
 	def save_sidebars(self, echo=False):
+		_LOG.info('save_sidebars')
 		import qshot.gui.sidebar.sidebar as sidebar
 		sidebars = {}
 

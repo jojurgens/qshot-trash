@@ -241,7 +241,9 @@ class VersionDateBox(DateBox):
 		return data
 
 	def appPrefs_boxGetState(self):
-		return self.getGuiValues()
+		settings = self.getGuiValues()
+		self._log.debug(unicode(settings))
+		return settings
 
 	def applySettings(self, settings=None):
 		if not settings:
