@@ -56,7 +56,7 @@ class Box_SeqList(sidebar_box2.Box2):
 
 	def buildBox(self):
 		self._log.nag('')
-		super(Box_SeqList, self).buildBox()
+		sidebar_box2.Box2.buildBox(self) # super
 
 		settings = self._appPrefsPassToBox
 		step = settings.get('step', 'all') or 'all'

@@ -111,9 +111,6 @@ LOCATION = [
 
 del(ICONS, FOLDER)
 
-class ProjectFilterBox(sidebar_box2.ListFilterBox):
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('ProjectFilterBox')
-
 class _SideBarGui_hack(sidebar.SideBarGui):
 	def _addItems2018(self):
 		DADDY = self.DADDY
@@ -125,15 +122,16 @@ class _SideBarGui_hack(sidebar.SideBarGui):
 		         ('year',         'Year',      100, 120, YEAR),
 		         ('location',     'Location',  140, 150, LOCATION)]
 
+		cls = sidebar_box2.ListFilterBox
 		for code, label, height, maxHeight, values, in boxes:
-			box = ProjectFilterBox(self, what=code,
-			                       boxObjectName = DADDY._WIDGETNAMEX+'/bx/'+code,
-			                       values = values,
-			                       height = height,
-			                       setHeightFromItemCount = True,
-			                       maximumHeight = maxHeight,
-			                       sb_secretArgument = 129129,
-			                       appPrefsPassToBox=PREFS.get('boxes', {}).get(code, {}))
+			box = cls(self, what=code,
+			          boxObjectName = DADDY._WIDGETNAMEX+'/bx/'+code,
+			          values = values,
+			          height = height,
+			          setHeightFromItemCount = True,
+			          maximumHeight = maxHeight,
+			          sb_secretArgument = 129129,
+			          appPrefsPassToBox=PREFS.get('boxes', {}).get(code, {}))
 			accordion = ADD(code, label, box,
 			                collapsed=code in PREFS.get('box_collapsed', []))
 			DADDY.boxes[code] = box
@@ -141,6 +139,7 @@ class _SideBarGui_hack(sidebar.SideBarGui):
 
 			accordion.clear_selection.connect(box.listWidget.clearSelection)
 			box.signal_box_changed_2015.connect(DADDY._emit_filters_changed)
+
 
 class SideBar(sidebar.SideBar):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Project)')

@@ -16,17 +16,6 @@ import sidebar_filters as sbf
 accordion.AccordionWidget.NoDragDrop = True
 
 class SideBarGui(stateful.StatefulScrollArea):
-
-	"""
-	Gui building related methods - failed attempt to make the main SideBar class
-	cleaner. This kind'a makes everything even more convoluted, so we should
-	either merge the SideBar and SideBarGui classes back together - or we should
-	make this a full blown widget, while the SideBar class is just the manager.
-	It's pretty confusing as it is now - typical half finished refactor mess.
-
-	See Note sidebar for example of building none-standard sidebar using a Qt
-	Designer ui file
-	 """
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.SideBarGui(default)')
 	_log = loggers2.getLogger('SIDEBAR.SideBarGui')
 
@@ -34,21 +23,24 @@ class SideBarGui(stateful.StatefulScrollArea):
 
 	def __init__(self, parent, daddy=None, settings=qshot.NULL,
 	             boxConfig=None, objectName2018='', config_page=None, app=None):
-		#assert isinstance(daddy, QtGui.QWidget)
+		assert isinstance(daddy, SideBar)
 		assert isinstance(boxConfig, (qshot.odict, dict))
 		assert isinstance(objectName2018, basestring)
 		super(SideBarGui, self).__init__(parent, objectName2018, config_page)
 
-		self.DADDY = daddy
 		if settings is qshot.NULL:
 			qshot.RAISE_HELL('app prefs not passed to sidebar gui')
+
+		# Dirty hack: We're accessing some methods on the parent SideBar class.
+		# Should of course use signals, but that's boring
+		self.DADDY = daddy
 		self.sideBarGuiSavedPrefs = settings
 
 		self.config_page = config_page
 		self._boxConfig = boxConfig
 		self.boxes = {}
-		self.accordions = daddy.accordions
-		self.SEARCH_FIELD_UGLY_HACK = daddy.SEARCH_FIELD_UGLY_HACK
+		self.accordions = daddy.accordions #  oh dear lord
+		self.SEARCH_FIELD_UGLY_HACK = daddy.SEARCH_FIELD_UGLY_HACK # ibid
 
 	@property
 	def app18(self):
@@ -263,11 +255,15 @@ class SideBar(object):
 		    = self.app18.preferences2018.get(objectName2018, {})
 		self._REFACTOR_MOVED_BOXCONFIG = self._boxConfig2018()
 
-		self._BUILDING = True
 		self.buildSidebar(parent, objectName2018)
-		self._BUILDING = False
 
 	def __getattr__(self, key): # moving stuff around, so keep this for a while
+		if key not in ('getPreferences',
+		               'getPreferences_grid',
+		               'appPrefs_sidebarGetState',
+		               'currentState', 'fill_seqlist',
+		               'thisFuckingPrefsSavingRefactor'):
+			key # breakpoint 2018-10-30
 		return getattr(self.sideBarWidget, key)
 
 	@property
@@ -282,8 +278,6 @@ class SideBar(object):
 
 	def buildSidebar(self, parent, objectName2018): # SideBar
 		self._log.debug('')
-
-		#(self, parent, daddy=None, settings=qshot.NULL, boxConfig=None, objectName2018='', config_page=None):
 		self.gui = self._guiClass(parent = parent,
 		                          daddy = self,
 		                          settings = self.sideBarPrefs,
@@ -300,10 +294,6 @@ class SideBar(object):
 
 	def _afterSideBarBuild(self):
 		self
-
-	@property
-	def _addItems(self):
-		raise DeprecationWarning('SideBar._addItems')
 
 	def __load_and_filters(self): pass
 
@@ -368,7 +358,7 @@ class SideBar(object):
 	@qshot.catch_errors
 	def applySidebarSettings(self): # not used by task_sidebar
 		self._log.debug('')
-		for box in self.boxes.values():
+		for box in self.gui.boxes.values():
 			if hasattr(box, 'appPrefs_boxApplyState'):# and box._boxInited:
 				box.appPrefs_boxApplyState()
 				if hasattr(box, '_HACKFUCK_appPrefs_boxApplyState_called'):
@@ -435,7 +425,7 @@ class SideBar(object):
 
 	def _setupBoxSignals(self):
 		self._log.debug('')
-		for code, box in self.boxes.items():
+		for code, box in self.gui.boxes.items():
 			box.signal_box_changed_2015.connect(
 			    lambda *x: self._emit_filters_changed(*x))
 

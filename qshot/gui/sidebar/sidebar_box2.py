@@ -26,47 +26,32 @@ class Box2(q.QFrame):
 	def __init__(self, parent, boxObjectName, config_page,
 	             appPrefsPassToBox=None, height=None,
 	             sb_secretArgument=None, **swallow):
+		self._log = loggers.register_logger('qshot.SIDEBAR.Box2.%s' % self.__class__.__name__)
+
+		# various debug
 		if sb_secretArgument != 129129:
 			qshot.RAISE_HELL('sb_secretArgument 129129')
 		parent = qth.assertParent(parent)
-		super(Box2, self).__init__(parent)
-		self._log = loggers.register_logger('qshot.SIDEBAR.Box2.%s' % self.__class__.__name__)
-		##if config_page:
-		##	assert ('PageConfig' in str(type(config_page))
-		##	        or 'sdict' in str(type(config_page)))
 		assert isinstance(boxObjectName, basestring)
 		if 'bx/' not in boxObjectName:
-			qshot.RAISE_HELL('box objectName').s
-
-##		self.setStyleSheet('background-color: rgb(88,88,88)')
-
-		if boxObjectName:
-			QtGui.setObjectName2018(self, boxObjectName)
-		else:
 			qshot.RAISE_HELL('box objectName')
-			# breakpoint 2018-10-29
-			boxObjectName = '%s/%s/%s' % (config_page['page_type'],
-			                               config_page['projectname'], name)
-			QtGui.setObjectName2018(self, boxObjectName)
-		self.app18 = qshot.connect_app2018(self) # not needed
 
-		self._log.debug("INIT Box2 <%s> '%s'" % (self.__class__.__name__, boxObjectName))
+		super(Box2, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.widgets = []
 
-		if appPrefsPassToBox is None:
-			if 'project/page' not in str(self):
-				print "qshot.RAISE_HELL('appPrefsPassToBox')"
-		else:
-			appPrefsPassToBox
-		self._appPrefsPassToBox = appPrefsPassToBox or {}
+		QtGui.setObjectName2018(self, boxObjectName)
+		self.app18 = qshot.connect_app2018(self) # not needed
+		self._appPrefsPassToBox = appPrefsPassToBox
 		self.config_page = config_page
 
 		if height:
 			self.setMinimumHeight(height)
 			self.setMaximumHeight(height)
 
-		self.buildBox()
+		if not hasattr(self, 'debugWidget'):
+			self.buildBox()
+
 		if hasattr(self, 'appPrefs_boxApplyState'):
 			self.appPrefs_boxApplyState()
 		else:
@@ -74,12 +59,11 @@ class Box2(q.QFrame):
 		self._log.nag("Box2.__init__ DONE (%s)" % boxObjectName)
 
 	def buildBox(self):
+		if hasattr(self, 'build'):
+			qshot.RAISE_HELL('buildBox')
 		self.mainLayout = q.QVBoxLayout(self)
 		self.mainLayout.setContentsMargins(5, 10, 5, 10) # l t r b
 		self.setLayout(self.mainLayout)
-
-	def build(self):
-		return self.buildBox()
 
 	def _buildDebugBar(self):
 		if not CONFIG.debug2.sidebarBoxes_saveRestoreButtons:
@@ -441,9 +425,6 @@ class ListFilterBox(Box2):
 			self.listWidget.setMinimumHeight(height)
 			self.listWidget.setMaximumHeight(height)
 
-		# Sheeet - is signal_selectionChanged connected twice?
-		## self.listWidget.signal_selectionChanged.connect(self.set_box_dirty)
-
 	# same as Box2
 	def getCondition(self, caller='?', ignore=None, returnEmpty=False):
 		#self._log.nag2('')
@@ -626,10 +607,7 @@ class _ListFilterWidget(QtGui.QListWidget):
 		self._log.nag('')
 		modifiers = QtGui.QApplication.keyboardModifiers()
 		if modifiers == QtCore.Qt.ShiftModifier:
-			# qt4/5
-			#if QtCore.PYSIDE:
-			#	print 'PYSIDE WARNING: Shift selection disabled' # may cause crash
-			#else:
+			# qt4/5 - Shift selection caused crashing in PySide at some point.
 			self.model().layoutChanged.emit()
 			self.signal_selectionChanged.emit(self.what)
 			return
@@ -645,11 +623,7 @@ class _ListFilterWidget(QtGui.QListWidget):
 				self.clearSelection()
 				self.selectionModel().select(shitBang[0], QtGui.QItemSelectionModel.Select)
 
-		# qt4/5
-		#if QtCore.PYSIDE:
-		#	print 'PySide - Skip self.model().layoutChanged.emit()'
-		#	self.model()
-		#else:
+		# qt4/5 - Emitting layoutChanged caused crashing in PySide at some point.
 		self.model().layoutChanged.emit()
 
 		self.blockSignals(False)
@@ -664,12 +638,12 @@ class _ListFilterWidget(QtGui.QListWidget):
 		for rownum in range(model.rowCount()):
 			index = model.index(rownum, 0)
 			if index.data() in values:
-				#prinxt rownum, index, index.data()
 				indexes.append(index)
 
 		qgrid_methods.selectRows(self, indexes, blockSignals=True)
 		if emitSignals:
 			self.signal_selectionChanged.emit(self.what)
+
 
 class TaskFilterBox(Box2):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.TaskFilterBox')

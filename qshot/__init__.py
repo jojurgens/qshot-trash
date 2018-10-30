@@ -478,8 +478,10 @@ class _Constants:
 
 	# general sidebar boxes
 	sb_tasks = 'taskfilters'
+	sb_tasks2 = 'tasks'
 	sb_date2 = 'dates'
 	sb_tags  = 'tagstr'
+	sb_tags2  = 'tags'
 
 	# version sidebar boxes
 	sbv_layer  = 'layer'
@@ -488,6 +490,7 @@ class _Constants:
 
 	# asset sidebar boxes
 	sb_asset_type = 'assetType2'
+	sb_asset_subtype = 'assetSubType'
 
 	# bunch of different actions and commands
 	GALLERY_SCREENGRAB = 'gallery_screengrab'

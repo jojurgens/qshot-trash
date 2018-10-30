@@ -45,7 +45,7 @@ if 1:
 		if filters == {'conditions': {'conditions': []}}:
 			return {}
 		#query_condition.clean_condition(filters['conditions'])
-		qshot.lib.debug.pprintTooltip(self, filters, 'k920')
+		qshot.lib.debug.pprintTooltip(self.sideBarWidget, filters, 'k920')
 
 		if (filters['conditions']['conditions']
 		    or any([x in filters for x in ('qq_linked','text_search')])):
