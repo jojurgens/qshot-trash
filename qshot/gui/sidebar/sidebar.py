@@ -257,7 +257,7 @@ class SideBar(stateful.StatefulScrollArea):
 		self.gui = self._guiClass(self, self.sideBarSavedPrefs)
 		self.gui.buildSidebar()
 
-		self.applySidebarSettings()
+		#self.applySidebarSettings()
 		self._setupBoxSignals()
 		self._afterSideBarBuild()
 
@@ -333,7 +333,7 @@ class SideBar(stateful.StatefulScrollArea):
 		self._log.debug('')
 		for box in self.boxes.values():
 			if hasattr(box, 'appPrefs_boxApplyState'):# and box._boxInited:
-				box.appPrefs_boxApplyState
+				box.appPrefs_boxApplyState()
 				if hasattr(box, '_HACKFUCK_appPrefs_boxApplyState_called'):
 					self._log.warn('_HACKFUCK_appPrefs_boxApplyState_called')
 				elif( not hasattr(box, '_HACKFUCK_appPrefs_boxApplyState_dontCallThisFuckYou')
