@@ -146,12 +146,7 @@ class Box2(q.QFrame):
 		self._log.debug(unicode(settings))
 		return settings
 
-	def qsettings(self, values=False):
-		qshot.RAISE_HELL('qsettings')
-		return QtCore.QSettings(*qshot.__id__)
 
-	def boxSettings(self): # rename
-		return {}
 
 
 class _WidgetRow(q.QFrame):
@@ -528,18 +523,6 @@ class ListFilterBox(Box2):
 
 		if not blockSignals:
 			self.signal_boxfilters_changed.emit()
-
-	def boxSettings(self):
-		qshot.RAISE_HELL('boxSettings')
-
-	#@qshot.swallow
-	def applyBoxSettings(self, settings=None): # ListFilterBox
-		qshot.RAISE_HELL('applyBoxSettings')
-		##qsettings = self.boxSettings()
-		##slected = qsettings.get('selected')
-		##if slected:
-		##	self.listWidget.selectByValue(0, slected, blockSignals=True)
-		##	self.set_box_dirty(True)
 
 
 class _ListFilterWidget(QtGui.QListWidget):

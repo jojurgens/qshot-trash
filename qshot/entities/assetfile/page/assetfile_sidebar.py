@@ -188,14 +188,6 @@ class StatusBox(sidebar_box2.ListFilterBox):
 		super(StatusBox, self).saveBoxSettings(caller='StatusBox.saveBoxSettings',
 		                                       settings=settings)
 
-	@qshot.swallow
-	def applyBoxSettings(self): # version.Status
-		super(StatusBox, self).applyBoxSettings()
-		qshot.RAISE_HELL('applyBoxSettings')
-		settings = self.boxSettings()
-		if 'hide_purged' in settings:
-			qth.setValue(self.hidePurgedCheckbox, settings['hide_purged'], True)
-
 
 import qshot.entities.shot.page.shot_sidebox_shotdata as shotdatabox
 class MiscDataBox(shotdatabox.Box_ShotData):

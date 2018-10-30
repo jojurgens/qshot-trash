@@ -181,12 +181,6 @@ class Box_SeqList(sidebar_box2.Box2):
 		self._appPrefsPassToBox[key] = value
 		self.appPrefs_boxApplyState()
 
-	def qsettings(self, values=False):
-		raise qshot.RAISE_HELL('qsettings')
-
-	def boxSettings(self): # rename
-		raise qshot.RAISE_HELL('boxSettings')
-
 	def saveBoxSettings(self, caller=''): # Box2
 		raise qshot.RAISE_HELL('saveBoxSettings')
 

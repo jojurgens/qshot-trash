@@ -58,13 +58,6 @@ class GridPreferences(object):
 		            if not k.startswith('_') and k not in ('objectName','app18','DADDY'))
 		return data
 
-	def qsettings(self):
-		qshot.RAISE_HELL('qsettings')
-		_LOG.debug('')
-		qsettings = QtCore.QSettings(*qshot.__id__)
-		qsettings.beginGroup('views:'+self._grid.objectName2018)
-		return qsettings
-
 	def savedSettings(self, qsettings=None):
 		tm = time.time()
 		if not self.app18:

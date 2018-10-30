@@ -318,19 +318,6 @@ class TaskFilterBox(QtGui.QFrame):
 				        % (row_height, len(self.records), box_chrome,
 				           grid_height+box_chrome, grid_height ))
 
-	def __settings(self): pass
-
-	def qsettings(self, values=False):
-		qshot.RAISE_HELL('qsettings')
-		return QtCore.QSettings(*qshot.__id__)
-
-	def boxSettings(self): # rename
-		try:
-			return self.qsettings().value('filterBox:'+self.objectName(), {})
-		except TypeError:
-			# Probably QVariant or PyQt/PySide error
-			return {}
-
 	def getGuiValues2019(self):
 		selected = [x.sourcedata for x in self.grid.VIEW.getSelected()]
 		guiValues = {'selected': self.getBoxSelected_text(),
