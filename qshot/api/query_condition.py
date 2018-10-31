@@ -41,7 +41,23 @@ def do_custom_search(E, condition):
 		else:
 			raise Exception('ssdkjdkjfkdjf')
 	else:
-		raise DeprecationWarning('Old Qube resolve')
+		#raise DeprecationWarning('Old Qube resolve')
+		#return do_condition(m.Renderjob, condition, None)
+
+		from qshot.api.find import find
+		from qshot.api.db import execute
+		renderquery = find('Renderjob', condition, map_entity=True)
+		querystr = renderquery._queryset.format_query()
+		querystr = 'SELECT shot_id FROM '+querystr.split('FROM')[1]
+		shot_ids = execute(querystr)
+		shot_ids = set([x['shot_id'] for x in shot_ids if x['shot_id']])
+		print '393h3', '/.'*30, 'query_condition.do_custom_search()'
+		print '%i fuckers:' % len(shot_ids)
+		print querystr
+		if not shot_ids:
+			return E.code == 'DONT RETURN SHIT'
+		return E.id.in_(shot_ids)
+
 
 
 def _get_and_or(condition):
@@ -109,7 +125,20 @@ def do_condition(E, condition, cond_joins):
 			return None
 
 		expr_list = []
-		for cond in condition['conditions']:
+
+		# Condition dict formatting really sucks bad
+		# Try to avoid some common problems, and create completely new ones
+		# at the same time.
+		# This here is some damn ugly hacking to get Qube filter box to work
+		clauses =  condition['conditions']
+		if isinstance(clauses, dict):
+			if clauses.get('custom_search'): # I hate myself
+				clauses = [clauses]
+			else:
+				while isinstance(clauses, dict):
+					clauses = clauses['conditions']
+
+		for cond in clauses:
 			if c.JOIN_PATH in cond:
 				expression, join = _do_relational(E, cond)
 				if expression is not None:

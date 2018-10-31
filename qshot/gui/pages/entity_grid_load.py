@@ -624,7 +624,7 @@ class GridLoader(object):
 			filters
 		# _current_filters isnt set on Note page
 
-		if not filters or filters==qshot._NO_VALUE and self.entityList:
+		if not filters or filters==qshot._NO_VALUE and getattr(self, 'entityList', None):
 			# just reload ids. Maybe this should be a specific argument and raise hell if filters is none
 			ids = [e['id'] for e in self.entityList]
 			if force_load:

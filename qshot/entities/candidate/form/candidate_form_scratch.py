@@ -88,7 +88,7 @@ def emitBadaBing(self, saved_changes):
 
 
 
-
+import qshot
 _THUMBNAILS = {
     'Professional': {'thumbnail_source_filesize': 134, 'thumbnail_sizes': [(300, 300)], 'thumbnail_origin': qshot.STORAGE_OLD+'/misc/people/armando.jpg', 'thumbnail_path': qshot.STORAGE_OLD+'/thumbnails/User/826/thumbnail_%i.jpg', 'thumbnail_date': '2013-10-03 15:59:01', 'thumbnail_source_date': '2013-10-03 15:58:57', 'thumbnail_source': qshot.STORAGE_OLD+'/thumbnail_source/User/826/armando.jpg', 'thumbnail_source_dimensions': (720, 720)},
     'anonymous2':  {'thumbnail_sizes': [(320, 320)], 'thumbnail_origin': 'C:/Users/jo/Downloads/585e4bcdcb11b227491c3396.png', 'thumbnail_source_date': '2018-02-13 23:26:12', 'thumbnail_source': Path(qshot.STORAGE+'/attachments/qshot_test_project/Assetfile/18675/585e4bcdcb11b227491c3396.png'), 'filmstrip': {}, 'thumbnail_source_filesize': 656.42, 'thumbnail_fit': 'square', 'thumbnail_path': qshot.STORAGE+'/thumbnails/qshot_test_project/Assetfile/18675/585e4bcdcb11b227491c3396_320.png', 'thumbnail_date': '2018-02-13 23:42:40', 'thumbnail': {'origin': 'C:/Users/jo/Downloads/585e4bcdcb11b227491c3396.png', 'fit': 'square', 'sizes': [(320, 320)], 'source_dimensions': (2305, 2174), 'source': 'C:/Users/jo/Downloads/585e4bcdcb11b227491c3396.png', 'source_date': '2018-02-13 23:26:12', 'date': '2018-02-13 23:42:40', 'path': qshot.STORAGE+'/thumbnails/qshot_test_project/Assetfile/18675/585e4bcdcb11b227491c3396_320.png', 'source_filesize': 656.42}, 'thumbnail_source_dimensions': (2305, 2174)},

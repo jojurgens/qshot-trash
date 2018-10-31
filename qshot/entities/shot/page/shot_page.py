@@ -125,13 +125,24 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		if self.page_type == 'Shot': # also used by Sequence page etc
 			def after_save(records):
 				ids = [r.id for r in records]
-				self.reloadGridFromPage('cmd_create', filters=qshot._NO_VALUE,
-				                        force_load=ids, select_rows=ids)
+				try:
+					self.reloadGridFromPage('cmd_create', filters=qshot._NO_VALUE,
+					                        force_load=ids, select_rows=ids)
+				except:
+					# seems this fails if sequence has no shots already
+					cond = { # Idiotic condition formattting
+						'conditions': {
+					        'conditions': {
+					            'conditions': [['id', 'is', ids]],
+					            'operator': 'and'},
+					        'operator': 'and'}}
+
+					self.loadManager.gigaLoad(cond)
 			import qshot.gui.create_entities as cr
 
 			slected_seq = self.sidebar.boxes['seqlist'].content.selectedEntities()
 			if len(slected_seq) == 0:
-				self.show_error('No sequence selected')
+				self.app18.gui.show_error('No sequence selected')
 				return
 			if len(slected_seq) > 1:
 				self.showAppMessage('error','','More than one sequence loaded')

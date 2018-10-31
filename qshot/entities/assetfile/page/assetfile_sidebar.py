@@ -235,7 +235,7 @@ class TextSearchBox(shotdatabox.Box_ShotData):
 			from qshot.api import execute
 			ids = execute(("SELECT id FROM Asset WHERE project_id={0} "
 			               " AND code LIKE '%{1}%' AND retired=0")
-			              .format(self.config_page.project.id, filters.pop('assetname')))
+			              .format(self.config_page.project['id'], filters.pop('assetname')))
 			filters['asset_id'] = [x['id'] for x in ids]
 
 		if filters:
