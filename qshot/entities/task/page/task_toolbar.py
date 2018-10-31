@@ -18,6 +18,7 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 
 		if hasattr(self, 'createButton'):
 			self.createButton.setToolTip(qshot.help.create_custom_task)
+			self.createButton.setDisabled(True)
 			self.createButton.setStatusTip(('Create custom tasks that are NOT linked '
 			                                'to a specific shot or asset'))
 

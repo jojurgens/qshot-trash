@@ -292,24 +292,32 @@ class CreateTask(CreateEntity):
 			QtGui.QMessageBox.warning(self, 'Error',
 			                          'Task Name is empty',
 			                          QtGui.QMessageBox.Ok)
+			self._restoreAfterSave()
 			return
-		new_task = api.task.create_task(entity          = None,
-		                           #step            = '',
-		                           status          = 'rdy',
-		                           pipeline_task   = False,
-		                           custom_task     = True,
-		                           allow_no_artist = True,
-		                           link_type       = 'stupid_tasknote_hack',
-		                           **values)
-		if note:
-			note = api.note.create(subject = new_task.code,
-			                       content = note,
-			                       tasks   = [new_task],
-			                       author  = qshot.LoggedInUser.user['shortname'],
-			                       type    = 'sticky',
-			                       step    = values['step'])
-			self.show_info_popup('Task and Note saved')
-		self.show_info_popup('Task saved')
+		try:
+			entity = api.task.create_task(entity          = None,
+			                              #step            = '',
+			                              status          = 'wtg',
+			                              pipeline_task   = False,
+			                              custom_task     = True,
+			                              allow_no_artist = True,
+			                              link_type       = 'stupid_tasknote_hack',
+			                              **values)
+			if note:
+				note = api.note.create(subject = entity.code,
+					                   content = note,
+					                   tasks   = [entity],
+					                   author  = qshot.LoggedInUser.user['shortname'],
+					                   type    = 'sticky',
+					                   step    = values['step'])
+				self.showInfoPopup('Task and Note saved')
+			else:
+				self.showInfoPopup('Task saved')
+		except Exception as err:
+			self.showError(err.__class__.__name__, err.message)
+			self._restoreAfterSave()
+			raise type(err), err, sys.exc_info()[2]
+
 		self.gui.f_code.setPlainText('')
 		self.gui.f_note.setPlainText('')
 		self.gui.f_code.setFocus()
