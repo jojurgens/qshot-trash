@@ -139,7 +139,22 @@ class Box2(q.QFrame):
 	##	super(Box2, self).showEvent(event)
 
 	def _hackSaveJustThisBox(self):
-		self._appPrefsPassToBox = self.appPrefs_boxGetState()
+		self._appPrefsPassToBox = self.getBoxSettings()
+
+	def getBoxSettings(self, updateBoxPrefs=None):
+		self._log.debug('Save prefs on %s' % self)
+		settings = self._getSettingsData()
+		"""
+		The box settings are passed from sidebar to each box when it is built.
+		When settings are saved on the sidebar - or when only the settings for
+		the current box is saved -, we need to update this local dict as well.
+		Bad design maybe.
+		"""
+		assert updateBoxPrefs in (None, False, True)
+		if self._appPrefsPassToBox != settings:
+			self._log.notice('BOX HAS CHANGED, MAN!')
+			self._appPrefsPassToBox.clear()
+			self._appPrefsPassToBox.update(settings)
 
 		self._log.debug(unicode(settings))
 		return settings

@@ -399,11 +399,11 @@ class SideBar(object):
 		save[c.sidebar_boxes] = {}
 		for name, box in self.gui.boxes.items():
 			objectName = box.objectName()
-			if hasattr(box, 'appPrefs_boxGetState'):
-				state = box.appPrefs_boxGetState() # print(name, box.appPrefs_boxGetState())
-				if not state:
-					# Call again for debug purposes
-					box.appPrefs_boxGetState()
+			if hasattr(box, 'getBoxSettings'):
+				state = box.getBoxSettings(updateBoxPrefs=True) # print(name, box.getBoxSettings())
+				##if not state:
+				##	# Call again for debug purposes
+				##	box.getBoxSettings()
 			elif hasattr(box, 'saveBoxSettings'):
 				state = box.saveBoxSettings(caller='appPrefs_sidebarGetState')
 				# Call again for debug purposes
