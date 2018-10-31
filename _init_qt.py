@@ -307,6 +307,15 @@ def _show_splashscreen(filename=_SPLASHSCREEN_PATH):
 		QtGui.QApplication.processEvents()
 		return qapp, SPLASH
 
+def splashScreenPixmap():
+	from  qshot.qt import QtGui
+	splashdir = ROOTDIR + '/splashscreens/'
+	if os.path.exists(splashdir+_SPLASHSCREEN_PATH):
+		pix = QtGui.QPixmap(splashdir+_SPLASHSCREEN_PATH)
+	else:
+		pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\icons\icons\qvisten\rails_unicorn.png")
+	return pix
+
 def _showSplashScreenMessage(msg, really_show=False):
 	if SPLASHSCREEN:
 		SPLASHSCREEN.showMessage(msg, really_show)
