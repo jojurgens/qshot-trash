@@ -11,51 +11,32 @@
   - Bugfixing create custom tasks. Still brokem, so disabled
   - Fixed drag drop folder to create assets
 
-**API/DB**
-* Added status_changed_by to Assetfile
-* Moved DatabaseConfig from _qshot_bootstrap.py to qshot/sql/database.py
-* Database details are in one central file, so that all version of Qshot can switch db simultaneously
-* Set `sys.path` for SqlAlchemy if not found (Rv)
-* Allow passing project id to Steps3
-* Removed a lot of deprecated old functions:
-   `_check_records(records)` - deprecated 2015
-   `find_shots_by_task(entity_type, shot_query, task_filters)` - deprecated 2015
-   `create_tasks(...)` - 2015
-   `save_task(...)` - 2015
-* Moved `api.task.get_linked_entity` > `api.note._get_linked_task_entity`
-* Moved `get_user_task_count_by_step`, `get_users_per_step` from `api.task` to `api.request`
-* Swagger REST api demo
-
 **GUI**
 * Probably fixed SideBar prefs save/restore - much more happening in sidebar branch
-* Hide sm_puppet_count, sm_passes combos
-* Fixed idiot QThread mistake
-* Gallery loading
-* Copied `core.application.Gui dialogs` to qt/widgets/dialogs.py
-* Access gui methods on `self.app.gui` - not `self.app` directly
 * Fixed gallery loading on Overview page
-* Moved Qt/splashscreen stuff from `_qshot_bootstrap` to `_init_qt`
+* Hide Task sidebar date filterbox
+* Fixed idiot QThread mistake
+* Fixed populating user combos in TaskFilters box
+* Access gui methods on `self.app.gui` - not `self.app` directly
 * Show task summary for *all* loaded entities when none selected; clear rest of info panel
 * Task Summary
   - Deprecate TaskSummary/Delegate start/end date display
   - Clean/deprecate a lot of TaskSummary/Delegate trash
   - Moved Task tooltip html; deleted silly tesfile in task/page/ui
-* Fixed Gallery sidebar filters - load all when no filters selected;
-  auto-add project_id and link_type to filters. Pass Page.getPageFilters() to
-  loader for easier debug
+* Fixed Gallery sidebar filters
+  - load all when no filters selected;
+  - auto-add project_id and link_type to filters.
+  - Pass Page.getPageFilters() to loader for easier debug
 * Pass `extraFilters` to `getSidebarFilters()` in order to inject more stuff
   that only page knows about, like step, project
-* Clean gui/main.py
 * Dirty hackfix SM ShotGroup dialog
-* Combine QshotWindow and app.gui into one
-* DateBox mega refactor Version condtion
+* DateBox mega refactor Version condition
 * DateBox getGuiValues
-* Hide Task sidebar date filterbox
 * Remove `QshotWindow.bootstrap()` - all is done by `__init__` or `manage.py`
 * Left/East tabs stylesheet
-* Fixed populating user combos in TaskFilters box
 * Avoid pickling errors when saving prefs
 * Version filter presets
+* Hide sm_puppet_count, sm_passes combos
 
 QGRID
 * Disgusting condition hacking to get Renderjob query to work
@@ -71,6 +52,14 @@ QGRID
 * Grid sort button/menu
 * QGrid date columns - fixed sorting, better groping
 
+**API/DB**
+* Added status_changed_by to Assetfile
+* Moved DatabaseConfig from _qshot_bootstrap.py to qshot/sql/database.py
+* Database details are in one central file, so that all version of Qshot can switch db simultaneously
+* Set `sys.path` for SqlAlchemy if not found (Rv)
+* Allow passing project id to Steps3
+* Swagger REST api demo
+
 ** Lotsa stuff**
 
 * Refresh/reload_scripts command - also empty cached page modules
@@ -78,6 +67,12 @@ QGRID
 * Avoid annoying 'No handlers could be found for logger' warnings
 * Log/print - optionally disable all printing when creating thumbnails
 * Use local folder for thumbnails when on test db
+* TimeDate
+  - Started funky new timedate module
+  - Pass better extra_data to RollBar; pretty uptime in minutes/seconds
+  - Moved sec2str(),  seconds_to_string() from helpers.py to timedate.py
+* Chop off seconds from string when more than a minute or whatev
+
 * Deleted/deprecated a lot of old horror:
   - Deleted Dragon stuff from (2015.07), reader_deprecated.py from Dec 2016
   - Old Qt crap
@@ -89,16 +84,16 @@ QGRID
   - A lot of Qgrid trash - was deprecated in May 2016
   - Moved prettydate.py > qgrid2/formatters.py
   - thumbnail maintenance trash, etc
-* TimeDate
-* Started funky new timedate module - trying to merge all bloody functions that exist everywhere
-* Pass better extra_data to RollBar; pretty uptime in minutes/seconds
-* Moved sec2str(),  seconds_to_string() from helpers.py to timedate.py
-* Chop off seconds from string when more than a minute or whatev
-
-* Started Gallery SideBar!
-* Stupid SideBar addItems methods
-* PUBLISH 3.0-beta40f
-
+   `api._check_records(records)` - deprecated 2015
+   `api.find_shots_by_task(entity_type, shot_query, task_filters)` - deprecated 2015
+   `api.create_tasks(...)` - 2015
+   `api.save_task(...)` - 2015
+* Moved stuff
+  - Clean gui/main.py
+  - Copied `core.application.Gui dialogs` to qt/widgets/dialogs.py
+  - Moved Qt/splashscreen stuff from `_qshot_bootstrap` to `_init_qt`
+  - Moved `api.task.get_linked_entity` > `api.note._get_linked_task_entity`
+  - Moved `get_user_task_count_by_step`, `get_users_per_step` from `api.task` to `api.request`
 
 Qshot 3.0 beta 40
 ==================================================
