@@ -166,6 +166,13 @@ class GuiConfig(object):
 		if settings.get('doc_version') != qshot.__doc_version__:
 			# Show docs on startup if they have been updated since last session
 			settings.pop('initial_page', None)
+			time.sleep(5)
+		else:
+			time.sleep(3)
+
+
+
+		settings.pop('initial_page', None)
 
 		if os.getenv('QSHOT_SQLITE'):
 			settings.pop('initial_page', None)

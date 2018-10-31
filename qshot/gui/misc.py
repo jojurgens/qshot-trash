@@ -705,6 +705,11 @@ def show_about_qshot(parent):
 			self.verticalLayout_2 = QtGui.QVBoxLayout(self)
 			self.horizontalLayout_2 = QtGui.QHBoxLayout()
 
+			self.spalshLabel = QtGui.QLabel(self)
+			import _init_qt
+			self.spalshLabel.setPixmap(_init_qt.splashScreenPixmap())
+			self.verticalLayout_2.addWidget(self.spalshLabel)
+
 			self.tabWidget = QtGui.QTabWidget(self)
 			self.tab1 = QtGui.QWidget()
 			self.horizontalLayout_3 = QtGui.QHBoxLayout(self.tab1)
@@ -748,7 +753,7 @@ def show_about_qshot(parent):
 	dialog.plainTextEdit1.setStyleSheet('font: 10pt')
 	dialog.plainTextEdit2.setPlainText(release_log)
 	dialog.plainTextEdit2.setStyleSheet('font: 10pt')
-	dialog.resize(1000, 646)
+	dialog.resize(800, 1000)
 	dialog.plainTextEdit1.setStyleSheet('font: 10pt')
 	dialog.show()
 
