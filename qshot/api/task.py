@@ -281,7 +281,7 @@ def _set_task_user(artist, task):
 
 
 def _check_input_arguments(args):
-	for k in ['code','artist','step'] and :
+	for k in ['code','artist','step']:
 		if k=='artist' and args.get('allow_no_artist'):
 			continue
 		elif k in args and args[k] in (-1, '', None, qshot._NO_VALUE):

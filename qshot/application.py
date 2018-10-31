@@ -127,9 +127,8 @@ class QshotApp(qshot.core.Application):
 
 		qsettings = self.window.config_global.save()
 		self.preferences2018.save_preferences()
-		if not exit:
+		if not exit and qsettings:
 			qsettings.setValue('OVERRIDE_offset_window', True)
-
 
 		pyfile = (_qshot.ROOT_PACKAGE + "/qshot_main.pyw" if pyw
 		          else _qshot.ROOT + "/gui/main.py")
