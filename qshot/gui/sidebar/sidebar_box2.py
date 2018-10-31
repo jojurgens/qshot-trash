@@ -141,11 +141,11 @@ class Box2(q.QFrame):
 	def _hackSaveJustThisBox(self):
 		self._appPrefsPassToBox = self.appPrefs_boxGetState()
 
-	def appPrefs_boxGetState(self, caller=''): # Box2
-		settings = self.getGuiValues()
 		self._log.debug(unicode(settings))
 		return settings
 
+	def _getSettingsData(self):
+		return self.getGuiValues()
 
 
 
@@ -495,10 +495,10 @@ class ListFilterBox(Box2):
 		self.listWidget.blockSignals(False)
 		self.set_box_dirty(False)
 
-	def appPrefs_boxGetState(self, caller=''): # Box2
+	def _getSettingsData(self):
+		self._log.debug('Get prefs on %s' % self)
 		selected = [x.data(0) for x in self.listWidget.selectedItems()]
 		settings = {'listWidgetSelection': selected}
-		self._log.debug(unicode(settings))
 		return settings
 
 	def appPrefs_boxApplyState(self, settings=None, blockSignals=True, caller=''): # Box_SeqList
@@ -669,9 +669,9 @@ class TaskFilterBox(Box2):
 		self._log.nag('')
 		self.content.clear_selection(blockSignals)
 
-	def appPrefs_boxGetState(self, caller=''):  # TaskFilters
-		settings = self.content.appPrefs_boxGetState()
-		self._log.debug(unicode(settings))
+	def _getSettingsData(self):
+		self._log.debug('Get prefs on %s' % self)
+		settings = self.content._getSettingsData()
 		return settings
 
 	def appPrefs_boxApplyState(self): # TaskFilterBox

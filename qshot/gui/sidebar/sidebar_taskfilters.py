@@ -219,9 +219,9 @@ class TaskFilters(QtGui.QWidget):
 	def getSteps(self):
 		return config_tasks.get_steps3(self.entity_type, self.project['code'])
 
-	def appPrefs_boxGetState(self): # TaskFilters
+	def _getSettingsData(self):
+		self._log.debug('Get prefs on %s' % self)
 		settings = self.getCondition(newStyleBitch=True)
-		self._log.debug(unicode(settings['gui']))
 		return settings['gui']
 
 	def appPrefs_boxApplyState(self, settings=None, blockSignals=True): # TaskFilters
@@ -242,7 +242,7 @@ class TaskFilters(QtGui.QWidget):
 						             artist = clause.get('user'),
 						             operator = clause['operator'])
 	def _hackSaveJustThisBox(self):
-		self._appPrefsPassToBox = self.appPrefs_boxGetState()
+		self._appPrefsPassToBox = self.getBoxSettings()
 
 
 class _ClearButton(QtGui.QPushButton):

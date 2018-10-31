@@ -137,15 +137,16 @@ class Box_SeqList(sidebar_box2.Box2):
 ##		elif self.content.selectedEntities():
 ##			self.content.clearSelection()
 
-	def appPrefs_boxGetState(self):
-		"""Saves the selected step (in the bottom combo) and sorting.
+	def _getSettingsData(self):
+		"""
+		Gets the selected step (in the bottom combo) and sorting.
 		Saving/restoring selected list items is handled by SeqListWidget."""
+		self._log.debug('Get prefs on %s' % self)
 		settings = {
 		    'selected': [x['id'] for x in self.content.selectedEntities()],
 		    'step': self.content.seqlistStep,
 		    'order_by': self.content.seqlistOrderBy
 		}
-		self._log.debug(unicode(settings))
 		return settings
 
 	def appPrefs_boxApplyState(self, settings=None, blockSignals=True, caller=''): # Box_SeqList

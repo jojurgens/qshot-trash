@@ -240,9 +240,9 @@ class VersionDateBox(DateBox):
 		data['enabled'] = self.isActive()
 		return data
 
-	def appPrefs_boxGetState(self):
+	def getBoxSettings(self, updateBoxPrefs=None):
+		self._log.warn('Save prefs on %s' % self)
 		settings = self.getGuiValues()
-		self._log.debug(unicode(settings))
 		return settings
 
 	def applySettings(self, settings=None):
