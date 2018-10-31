@@ -150,8 +150,11 @@ class ConfigMenu(QtGui.QMenu):
 		schedule.setTitle('Scheduling')
 		schedule.setTearOffEnabled(True)
 
-		qth.makeAction(schedule, 'Tripletex Sync',
-		               lambda *x: run_turtlesex(),
+		qth.makeAction(schedule, 'Tripletex Sync (Knutsen)',
+		               lambda *x: run_turtlesex('knutsen2'),
+		               icon=qicons.logos.tripletex_16)
+		qth.makeAction(schedule, 'Tripletex Sync (Sabeltann)',
+		               lambda *x: run_turtlesex('sabeltann'),
 		               icon=qicons.logos.tripletex_16)
 		qth.makeAction(schedule, 'Tripletex Jupyter',
 		               lambda *x: run_jupyter(),
@@ -934,11 +937,12 @@ class FontSizeMenu(QtGui.QMenu):
 	def emitSignal(self, size):
 		LOG.debug(size)
 		self.signal_setFontSize.emit(size)
-def run_turtlesex():
+
+
+def run_turtlesex(projectname):
 	LOG.debug('')
 	root = r'C:\qvisten_pipeline\qshot_testing\qshot-3\qshot\apps\schedule'
-	os.startfile(root+'\\tripletex_import_knutsen2.bat')
-	os.startfile(root+'\\tripletex_import_sabeltann.bat')
+	os.startfile(root+'\\tripletex_import_%s.bat' % projectname)
 
 def run_msproject_sync():
 	root = r'C:\qvisten_pipeline\qshot_testing\qshot-3\qshot\apps\ms_project_sync'
