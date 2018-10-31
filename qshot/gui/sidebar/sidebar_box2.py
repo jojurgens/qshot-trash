@@ -535,6 +535,8 @@ class ListFilterBox(Box2):
 				self.listWidget.clearSelection(blockSignals=True)
 		except Exception as err:
 			self._log.exception(err)
+			if qshot.DEV:
+				self.app18.raise_exception(err)
 
 		if not blockSignals:
 			self.signal_boxfilters_changed.emit()
@@ -637,13 +639,13 @@ class _ListFilterWidget(QtGui.QListWidget):
 		self.signal_selectionChanged.emit(self.what)
 
 	def selectByValue(self, column, values, blockSignals=True, emitSignals=False):
-		self._log.debug('')
 		indexes = []
 		model = self.model()
 		for rownum in range(model.rowCount()):
 			index = model.index(rownum, 0)
 			if index.data() in values:
 				indexes.append(index)
+		self._log.debug(u'%i indexes - values=%s' % (len(indexes), unicode(values)))
 
 		qgrid_methods.selectRows(self, indexes, blockSignals=True)
 		if emitSignals:

@@ -287,7 +287,7 @@ class ShotVersionDateBox(VersionDateBox):
 		if not conditions:
 			return
 
-		extra_filters=[['project_id', 'is', self.config_page.project.id],
+		extra_filters=[['project_id', 'is', self.config_page.project['id']],
 			           ['master', 'is', True]]
 		step = ''
 		import qshot.gui.pages._stuff as stuff

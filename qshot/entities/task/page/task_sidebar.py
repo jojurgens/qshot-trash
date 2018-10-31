@@ -398,7 +398,7 @@ class SideBar(sidebar.SideBar):
 		sidebar.SideBar.appPrefs_sidebarGetState # super
 		save = super(SideBar, self).appPrefs_sidebarGetState(saveBoxes=False)
 
-		# appPrefs_sidebarGetState normally calls appPrefs_boxGetState on each box.
+		# appPrefs_sidebarGetState normally calls getBoxSettings on each box.
 		# This isn't implemented on Task boxes - we just get the gui values/conditions
 		# and use that. Not sure which way is better...
 		guiFilters = self.getSidebarFilters('appPrefs_sidebarGetState')

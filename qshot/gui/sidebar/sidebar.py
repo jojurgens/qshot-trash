@@ -324,8 +324,8 @@ class SideBar(object):
 		if self.SEARCH_FIELD_UGLY_HACK.text():
 			filters[c.sidebar_textSearch] = self.SEARCH_FIELD_UGLY_HACK.text()
 
-		if 'seqlist' in self.boxes:
-			sequences = self.boxes['seqlist'].content.selectedEntities()
+		if 'seqlist' in self.gui.boxes:
+			sequences = self.gui.boxes['seqlist'].content.selectedEntities()
 			if sequences:
 				filters['seqlist-hack-2018'] = True
 				filters['sequences'] = sequences

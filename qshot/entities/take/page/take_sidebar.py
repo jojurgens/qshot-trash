@@ -60,13 +60,9 @@ class SideBarGui(sidebar.SideBarGui):
 
 		# ----------------------------------------------------------------------
 
-		try:
-			box_order = self.DADDY.sidebarSettings().get(c.sidebar_boxOrder, [])# or boxes.keys()
-			if len(box_order) != len(boxes) or any([x not in box_order for x in boxes]):
-				box_order = boxes.keys()
-		except Exception as err:
-			self._log.error(repr(err))
-			box_order = ['seqlist', 'layer', 'status', 'shoot', 'camera', 'tagstr']
+		# FixMe: Reimplement getting box order/collapse prefs. SideBar prefs system has been redesigned
+		box_order = ['seqlist', 'layer', 'status', 'shoot', 'camera', 'tagstr']
+
 		for code in box_order:
 			if code in boxes:
 				config = boxes[code].copy()
@@ -93,21 +89,12 @@ class SideBarGui(sidebar.SideBarGui):
 		kwargs['label'] = label
 		kwargs['height'] = height
 		kwargs['class_'] = class_
-##		kwargs['name'] = self._WIDGETNAMEX+'/box/'+code
-##		if kwargs['name'] != kwargs['objectName']:
-##			kwargs
 		return kwargs
 
-
 	def _addBoxWidget(self, code, label, box):
-		try:
-			collapsed = self.DADDY.sidebarSettings().get(c.sidebar_boxCollapsed,{}).get(code)
-		except Exception as err:
-			self._log.error(repr(err))
-			collapsed = False
-		if collapsed is None:
-			# default collapse some boxes
-			collapsed = code in ('shoot','camera','tagstr')
+		# FixMe: Reimplement getting box order/collapse prefs. SideBar prefs system has been redesigned
+		# default collapse some boxes
+		collapsed = code in ('shoot','camera','tagstr')
 
 		self.boxes[code] = box
 		self.accordions[code] = \

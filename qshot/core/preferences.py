@@ -119,6 +119,12 @@ class Preferences(object):
 
 	_marker = object()
 	def get(self, key, default=_marker):
+		_LOG.debug("Get preferences for '%s'" % key)
+		# Hack - when creating a duplicate page, reuse prefs from first one
+		for x in '[1] [2] [3] [4] [5] [6] [7] [8] [9]'.split(' '):
+			if x in key:
+				key = key.replace(x, '[0]')
+				break
 		if key in self.__dict__:
 			x = self.__dict__[key]
 		elif key in self.children.keys():
@@ -249,7 +255,7 @@ class Preferences(object):
 					raise RuntimeError('Duplicate objectName: %s' % name)
 
 				if hasattr(item, 'appPrefs_sidebarGetState'):
-					prefs = item.appPrefs_sidebarGetState()
+					prefs = item.appPrefs_sidebarGetState(updateBoxPrefs=True)
 					prefs # breakpoint 2018-04-03
 ##				elif hasattr(item, 'saveBoxSettings'):
 ##					prefs = item.saveBoxSettings()

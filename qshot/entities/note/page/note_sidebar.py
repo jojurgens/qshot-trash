@@ -161,7 +161,7 @@ class SideBar(sidebar.SideBar):
 		}
 		return filters
 
-	def appPrefs_sidebarGetState(self): # SideBar
+	def appPrefs_sidebarGetState(self, updateBoxPrefs): # SideBar
 		return
 
 
