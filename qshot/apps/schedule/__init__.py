@@ -1,8 +1,11 @@
+#!/usr/bin/python
+# -*- coding: utf-8-*-
+
 ##
 ##"""
-##ANIM bid days genereres fra sekvensens lengde og en output på 4 sekunder pr. dag. Oppgi verdien i dager. (Siden vi ikke tracker BLOCK som et eget steg i Tripletex, hopper vi over den i første omgang her.) All tiden legges inn i ANIM, og det er ANIM som definerer sluttdato.
+##ANIM bid days genereres fra sekvensens lengde og en output pÃ¥ 4 sekunder pr. dag. Oppgi verdien i dager. (Siden vi ikke tracker BLOCK som et eget steg i Tripletex, hopper vi over den i fÃ¸rste omgang her.) All tiden legges inn i ANIM, og det er ANIM som definerer sluttdato.
 ##
-##LIGHT genereres fra (antall shots i sekvensen * 1,6)/ 7,5 for å få tallet i dager
+##LIGHT genereres fra (antall shots i sekvensen * 1,6)/ 7,5 for Ã¥ fÃ¥ tallet i dager
 ## eks: 10 shots * 1,6 gir 16 timer / 7,5 gir BID DAYS: 2,13
 ##
 ##COMP genereres fra (antall shots i sekvensen * 1,2)/ 7,5
