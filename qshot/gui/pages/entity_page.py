@@ -1329,30 +1329,28 @@ class EntityPage(object):
 		self._log.debug('')
 		def callback(records):
 			self._log.debug('After save callback')
-			if self.page_type in ('Asset', 'Shot', 'Sequence'):
-				# Updating grid not supported on progressively loaded pages yet
-				new_ids = [r['id'] for r in records]
-				# Just reloading won't work in some cases, so make a new filter whereby we
-				# load all currently loaded rows, plus the entity that was just created
-				load_ids = [x['id'] for x in self.ENTITY_LIST2]
-				load_ids.extend(new_ids)
-				self.loadManager.gigaLoad(filters = {'conditions': {'conditions': [['id', 'is', load_ids]],
-					                                    'operator': 'and'},
-					                     'operator': 'and'},
-					                  caller = 'cmd_create',
-					                  select_rows = new_ids,
-					                  emit_selection_changed = True)
-			else:
-				cond = {
-					'conditions': {
-					    'conditions': [['id', 'is', [x['id'] for x in records]]],
-					    'operator': 'and'}}
-				self.loadManager.gigaLoad(cond, injectRows2018=True)
 
-				if self.page_type == 'Asset':
-					# stupid hack
-					import qshot.entities.asset.page.asset_columns as asscol
-					asscol.refresh_sidebar_after_adding_new_asset_type(self)
+			# Updating grid not supported on progressively loaded pages yet
+			new_ids = [r['id'] for r in records]
+
+			# Just reloading won't work in some cases, so make a new filter whereby we
+			# load all currently loaded rows, plus the entity that was just created
+			load_ids = [x['id'] for x in self.ENTITY_LIST2]
+			load_ids.extend(new_ids)
+			cond = {
+		        'conditions': {
+		            'conditions': [['id', 'is', load_ids]],
+		            'operator': 'and'},
+		        'operator': 'and'}
+			self.loadManager.gigaLoad(filters = cond,
+		                              caller = 'cmd_create',
+		                              select_rows = new_ids,
+		                              emit_selection_changed = True)
+
+			#if self.page_type == 'Asset':
+			#	# stupid hack - but that function is gone
+			#	import qshot.entities.asset.page.asset_columns as asscol
+			#	asscol.refresh_sidebar_after_adding_new_asset_type(self)
 
 		import qshot.gui.create_entities as cr
 		gui = cr.show_dialog(self.widget, self.app18, self.page_type,
