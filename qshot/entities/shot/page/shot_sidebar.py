@@ -55,7 +55,7 @@ class SideBar(sidebar.SideBar):
 
 		if pageConf['projectname'] in ('elias', 'kutoppen', 'solan3', 'sabeltann'):
 			bx18['qube']= {'boxClass': Box_Qube,
-			               'boxTitle': 'fuckedUP!'}
+			               'boxTitle': 'Qube'}
 
 		bx18['version_date']= {'boxClass': sidebar_datebox.ShotVersionDateBox,
 	                           'boxTitle': 'Version Date'}
@@ -233,7 +233,7 @@ class _Box_SmVfx(sidebar_box2.Box2):
 		import qshot.gui.sidebar.sidebar_filters as sbf
 		return sbf.Box_SmVfx__getGuiValues(self)
 
-	def applyBoxSettings(self, blockSignals=True): # _Box_SmVfx
+	def __applyBoxSettings(self, blockSignals=True): # _Box_SmVfx
 		statefulWidgets = self.statefulWidgets
 		settings = QtCore.QSettings(*qshot.__id__)\
 		    .value('widgets///'+self.objectName(), {})
