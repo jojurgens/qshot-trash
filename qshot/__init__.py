@@ -386,7 +386,7 @@ def PRINT(text, error_text='', flush=False, what='', dev=False):
 		try:
 			_sys.stdout.flush()
 		except Exception as err:
-			print('Print error: ' + repr(err))
+			print('Print error: ' + err.message)
 
 
 class _Constants:

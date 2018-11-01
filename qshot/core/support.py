@@ -205,7 +205,7 @@ def RAISE_HELL(message):
 		raise DebugError(message)
 	else:
 		import warnings
-		warnings.warn(message)
+		warnings.warn('Debug error: '+message)
 
 def get_rollbar():
 	from support import ErrorLogger

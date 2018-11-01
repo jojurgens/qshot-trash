@@ -63,7 +63,7 @@ def execute(query_str,
 			try:
 				session.commit()
 			except Exception as err:
-				print repr(err)
+				log.warn(err.message)
 				if scoped_session:
 					raise type(err), err, sys.exc_info()[2]
 				else:
