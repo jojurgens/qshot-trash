@@ -185,16 +185,6 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 			# Restore value in TextSearch combo
 			qth.setComboValue(self.textSearchColumns, textSearch, True)
 
-##	def appPrefs_boxApplyState(self, settings=None, blockSignals=True, caller=''):  # ComboFilterBox
-##		super(Box_ShotData, self).appPrefs_boxApplyState(settings, blockSignals=True)
-##		if settings['']:
-##			qth.setValue2(self.textSearchColumns,
-
-	_HACKFUCK_appPrefs_boxApplyState_dontCallThisFuckYou = True
-	def applyBoxSettings(self, blockSignals=True):
-		qshot.RAISE_HELL("super(Box_ShotData, self).applyBoxSettings(blockSignals)")
-
-
 
 def Box_SmShotData__getCondition(self, caller):
 	LOG.nag('')

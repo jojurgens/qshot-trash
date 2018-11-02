@@ -127,29 +127,18 @@ class Box2(q.QFrame):
 		self.widgets.append(widget)
 		return row
 
-	# Applying box settings only when it is shown doesn't really work as long
-	# as initialLoad needs to get sidebar filters
-	##def showEvent(self, event):
-	##	if not self._boxInited:
-	##		try:
-	##			self.appPrefs_boxApplyState()
-	##		except Exception as err:
-	##			self._log.exception(err)
-	##	self._boxInited = True
-	##	super(Box2, self).showEvent(event)
-
 	def _hackSaveJustThisBox(self):
 		self._appPrefsPassToBox = self.getBoxSettings()
 
 	def getBoxSettings(self, updateBoxPrefs=None):
+		# The box settings are passed from sidebar to each box when it is built.
+		# When settings are saved on the sidebar - or when only the settings for
+		# the current box is saved - we need to update this local dict as well.
+		#
+		# Be careful not to forget updating _appPrefsPassToBox like this when
+		# overiding this method!
 		self._log.debug('Save prefs on %s' % self)
 		settings = self._getSettingsData()
-		"""
-		The box settings are passed from sidebar to each box when it is built.
-		When settings are saved on the sidebar - or when only the settings for
-		the current box is saved -, we need to update this local dict as well.
-		Bad design maybe.
-		"""
 		assert updateBoxPrefs in (None, False, True)
 		if self._appPrefsPassToBox != settings:
 			self._log.notice('BOX HAS CHANGED, MAN!')

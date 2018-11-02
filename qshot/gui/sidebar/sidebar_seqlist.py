@@ -129,14 +129,6 @@ class Box_SeqList(sidebar_box2.Box2):
 		if not blockSignals:
 			self.onChanged()
 
-	def applyBoxSettings(self, setGuiOptions=False): # Box_SeqList
-		qshot.RAISE_HELL('applyBoxSettings')
-##		settings = self._appPrefsPassToBox
-##		if settings.get('selected'):
-##			self.content.selectEntListShit(settings['selected'])
-##		elif self.content.selectedEntities():
-##			self.content.clearSelection()
-
 	def _getSettingsData(self):
 		"""
 		Gets the selected step (in the bottom combo) and sorting.
