@@ -167,12 +167,6 @@ class GuiConfig(object):
 			# Show docs on startup if they have been updated since last session
 			settings.pop('initial_page', None)
 			time.sleep(5)
-		else:
-			time.sleep(3)
-
-
-
-		settings.pop('initial_page', None)
 
 		if os.getenv('QSHOT_SQLITE'):
 			settings.pop('initial_page', None)
