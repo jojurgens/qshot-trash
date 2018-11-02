@@ -9,6 +9,20 @@ import qshot.loggers2 as _loggers
 LOG = _loggers.getLogger(_loggers.getLogName(__file__))
 
 
+class SetSails(QtGui.QDialog):
+	def __init__(self, parent):
+		super(SetSails, self).__init__(parent)
+		from qshot.ui.sabeltann_sails_ui import Ui_Dialog
+		self.ui = Ui_Dialog()
+		self.ui.setupUi(self)
+		self.show()
+
+def showSetSailsWindow(mainWindow):
+	dlg = SetSails(mainWindow)
+	mainWindow.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT['setSails'] = dlg
+	dlg.show()
+
+
 class showScheduleWindow(qshot.Command):
 	"""
 	Combines shot_actions.showScheduleBoard() and actions.show_task_status_window()

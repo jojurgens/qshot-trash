@@ -122,6 +122,10 @@ class ToolBar(tb3.ToolBar,
 		if (projectname in ('elias', 'kutoppen')
 		   and not self.config_page['is_subtab']): # dbconfig
 			self._addTaskStatusButton()
+
+		if (projectname == 'sabeltann'
+		    and not self.config_page['is_subtab']): # dbconfig
+			self._addSetSailsButton()
 		super(ToolBar, self).add_items()
 
 
@@ -159,6 +163,14 @@ class ToolBar(tb3.ToolBar,
 				self.stepCombo.setValue(step, blockSignals)
 			except:
 				self.__debug('stepCombo error')
+
+	def _addSetSailsButton(self): # sabeltann specific
+		import qshot.gui.actions as gui_actions
+		b = gui_actions.makeCommandButton(self.mainLayout, 'Set Sails',
+		                                  lambda x: gui_actions.showSetSailsWindow(self.mainWindow()),
+			                              qicons.icons.sailboat.QIcon, flat=False,
+			                              objectName=self.objectName()+'/TaskStatusButton')
+		self.setSailsButton = b
 
 
 class EntityCommandsMenu(QtGui.QMenu):
