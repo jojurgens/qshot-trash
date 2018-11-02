@@ -142,7 +142,7 @@ class VersionDateBox(DateBox):
 		#SIGNAL = self.signal_boxfilters2_changed
 		for k, v in self.gui.__dict__.items():
 			if isinstance(v, (QtGui.QCheckBox, QtGui.QRadioButton)):
-				v.toggled.connect(self._emit_signal)
+				v.clicked.connect(self._emit_signal)
 			if isinstance(v, (QtGui.QDateEdit)):
 				v.dateChanged.connect(self._emit_signal)
 			if isinstance(v, (QtGui.QComboBox)):
