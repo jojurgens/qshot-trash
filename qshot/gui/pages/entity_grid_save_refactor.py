@@ -78,7 +78,7 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 	"""
 	if caller not in ('Model.setData', 'save'+'_multiple_jan2017',
                       '_command_delegator>save'+'_multiple_sep2014',
-	                  'details_scratch.save'):
+	                  'details_scratch.save', 'setSails-buttonCallback'):
 		qshot.RAISE_HELL("_onDataChanged caller='%s'" % caller)
 ##	if hello not in (:
 ##		qshot.RAISE_HELL('GRID_onDataChanged hello')

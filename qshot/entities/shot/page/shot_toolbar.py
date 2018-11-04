@@ -165,9 +165,9 @@ class ToolBar(tb3.ToolBar,
 				self.__debug('stepCombo error')
 
 	def _addSetSailsButton(self): # sabeltann specific
-		import qshot.gui.actions as gui_actions
+		import qshot.projects.sabeltann as sabeltann
 		b = gui_actions.makeCommandButton(self.mainLayout, 'Set Sails',
-		                                  lambda x: gui_actions.showSetSailsWindow(self.mainWindow()),
+		                                  lambda x: sabeltann.showSetSailsWindow(self.page),
 			                              qicons.icons.sailboat.QIcon, flat=False,
 			                              objectName=self.objectName()+'/TaskStatusButton')
 		self.setSailsButton = b
