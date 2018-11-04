@@ -70,7 +70,7 @@ class SideBarGui(sidebar.SideBarGui):
 		    'projectname': DADDY._projectname,
 		    'objectName': DADDY._WIDGETNAMEX+'/box/assetType2',
 		    'boxSuper': 'sidebar.Box',
-		    'boxTitle': 'Asset Type'
+		    'boxTitle': 'Tasks'
 		}
 		##self.f_with_thumbnails = QtGui.QCheckBox('With Thumbnails')
 		##self.f_with_paths = QtGui.QCheckBox('With Path')

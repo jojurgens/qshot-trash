@@ -67,8 +67,6 @@ class Box_Qube(sidebar_box2.Box2):
 			gui.line.hide()
 
 	def getGuiValues(self):
-		##if 'qshot-dev' in __file__:
-		##	reload(scratch)
 		return scratch.getQubeGuiValues(self)
 
 	def onChanged(self, *x):

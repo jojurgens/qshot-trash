@@ -270,7 +270,7 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 				entry = result[c.UNCHANGED].setdefault(record.id, entry)
 				entry['columns'][colname] = value
 			else:
-# DO IT!!!
+# ------------- Call _set_record_value
 				setvalue_result = _set_record_value(record, colname, value)
 				entry = result[qc.api_changedvalue].setdefault(record.id, entry)
 
@@ -406,14 +406,13 @@ def _set_record_value(record, column, value, validate=True, placeholder_hack=Fal
 	Set value on an SqlAlchemy record. This is exactly the same as setting
 	the value directly on the record, but we route as many record updates as
 	possible through this, in order to keep track of what changes are made by
-	all parts of Qshot.
-	"""
+	all parts of Qshot."""
 	LOG.warn(u"  _set_record_value(%s, %s, %s')" % (record, column, value))
-	#assert isinstance(record, m.)
 	if value == qshot.NULL:
 		return qshot.NULL, None
 
 	if placeholder_hack:
+# ----- Set value on SqlAlchemy record
 		setattr(record, column, value)
 		current_value = qshot.NULL
 
@@ -423,11 +422,14 @@ def _set_record_value(record, column, value, validate=True, placeholder_hack=Fal
 				                    (column, record.__tablename__))
 		else:
 			# See if this is a custom colum
+			# ToDo: Optionally pass CustomColumn info rather than always having to get it here
 			from qshot.api import ColumnSchemaCache
+			import properties as api_custcol
 			schema = ColumnSchemaCache.get(record.entity_type, record.project, column)
 			if schema:
-				import properties as api_custcol
-				custcol = api_custcol.set_data(record, schema, value)
+# ------------- Set CustomColumn value
+				# This will either create a new CustomColumn record, or update the existing one
+				custcol = api_custcol.set_data(record, schema, value, commit=False)
 				return {
 				    'current_value': qshot.NULL,
 				    qshot.C.api_customcolumn: custcol

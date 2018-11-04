@@ -328,7 +328,7 @@ class EntityPage(object):
 					qshot.RAISE_HELL('class has deprecated method: %s' % x)
 
 		# We register each page as widgets in the app, even though they're not
-		# actually QWidgets. Doesnt matter (for now)
+		# actually QWidgets. Doesn't matter (for now)
 		self.app18 = qshot.core.connect_app2018(self, APPX, 'Page')
 		isinstance(APPX, qshot.application.QshotApp)
 
@@ -346,6 +346,7 @@ class EntityPage(object):
 
 		# Store references to windows that are children of this page
 		self._pageWindows = {}
+
 
 		self.project = project
 		self.projectname = project['code'] if project else ''

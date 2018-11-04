@@ -3,7 +3,7 @@ Various methods that are being actively developed, where we want to
 reload the code each time the method is called.
 
 Some of these should have been moved back into the maijn code long time ago,
-but we're keeping them here to preserver compatibility with QShot 3 for the
+but we're keeping them here to preserver compatibility with QShot 2 for the
 time being.
 """
 import datetime as dt
