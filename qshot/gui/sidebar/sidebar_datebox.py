@@ -142,7 +142,7 @@ class VersionDateBox(DateBox):
 		#SIGNAL = self.signal_boxfilters2_changed
 		for k, v in self.gui.__dict__.items():
 			if isinstance(v, (QtGui.QCheckBox, QtGui.QRadioButton)):
-				v.toggled.connect(self._emit_signal)
+				v.clicked.connect(self._emit_signal)
 			if isinstance(v, (QtGui.QDateEdit)):
 				v.dateChanged.connect(self._emit_signal)
 			if isinstance(v, (QtGui.QComboBox)):
@@ -284,12 +284,25 @@ class ShotVersionDateBox(VersionDateBox):
 			parent = parent.parent()
 
 		if step in ('date','step','', None):
-			extra_filters.append(['step', 'is_not', ['assetsim','vfx']])
+			extra_filters.append(['step', 'is_not', ['assetsim',
+			                                         'vfx',
+			                                         'cache_anim']]) # dbconfig
 		elif step:
 			extra_filters.append(['step', 'is', step])
 
-		if conditions:
+		if conditions['operator']=='all':
 			conditions['conditions'].extend(extra_filters)
+		else:
+			conditions = {
+			    '_whatsthis': 'ShotVersionDateBox.getCondition',
+			    'conditions': [
+			        conditions,
+			        {
+			            'conditions': extra_filters,
+			            'operator': 'all'
+			        }],
+			    'operator': 'all'
+			}
 
 		from qshot.api.find import find
 		versions = find('Version', conditions=conditions, map_entity=False,
