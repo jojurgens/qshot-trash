@@ -438,7 +438,7 @@ class PageManager(QtGui.QWidget):
 
 class SecondaryTab(QtGui.QWidget):
 	_log = loggers.getLogger('qshot.BUILD.SecondaryTab')
-	secondaryTabShown = QtCore.Signal(object)
+	secondaryTabShown = QtCore.Signal(object, object)
 
 	def __init__(self, parent, pageType, project):
 		self._log.debug('Init SecondaryTab %s/%s' % (pageType, project['code']))
@@ -453,7 +453,7 @@ class SecondaryTab(QtGui.QWidget):
 			lay = QtGui.QVBoxLayout(self)
 			lay.setContentsMargins(0,0,0,0)
 			self.setLayout(lay)
-			self.secondaryTabShown.emit(lay)
+			self.secondaryTabShown.emit(self, lay)
 			self._built = True
 
 
@@ -472,46 +472,81 @@ class PageSet(QtGui.QTabWidget):
 		self.project = project
 		self.setTabPosition(QtGui.QTabWidget.West)
 		self._tabCount = 0
-		self._tabsWidgets = []
+		self._tabs = []
+
+		self._prefs = self.savedPreferences()
+
+		# nextTabIndex/_nextTabIndex tells us at what number to continue the
+		# count when adding new tabs. By default it is 1; once we add the first
+		# extra tab, it increases to 2 and so on. The page belonging to the
+		# extra tab and all its children will all include this number in their
+		# objectNames, so that we can save page preferences for each extra tab
+		# separately. Once we start deleting pages, and then adding new ones,
+		# we'll just keep increasing the count - to avoid a lot of hassle with
+		# how to apply the correct page preferences, which would be the case if
+		# we renumbered the remaining tabs once some of them are deleted
+		self._nextTabIndex = self._prefs['nextTabIndex']
+
 		self._setStyleSheet()
 
 	def addFirstTab(self, widget, title):
 		self._log.debug("Add first '%s' tab (%s/%s) - "
 		                % (title, self.pageType, self.project['code']))
 		super(PageSet, self).addTab(widget, title)
-		self._tabsWidgets.append(widget)
+		self._tabs.append({
+		    'persistentIndex': 0,
+		    'objectName': self.tabObjectName(0),  # not need this, but debug
+		    'title': title,
+		    #'widget': widget
+		})
+		widget.setObjectName(self.tabObjectName(0))
 
 		# This is a bit clunky and roundabout, as this multi-tab functionality
-		# has just been quickly glued on top of the existing system: PageManager
-		# passes the *first* page, so we need to actually add that tab before
-		# we can add the extra tabs specified in prefs.
+		# has just been quickly glued on top of the existing system:
+		# PageManager passes the *first* page, so we need to actually add that
+		# tab before we can add the extra tabs specified in prefs.
 		self.applyPreferences()
 
-		self._tabCount += 1
+		#self._tabCount += 1
 		nextTab = SecondaryTab(self, self.pageType, self.project)
-		nextTab.secondaryTabShown.connect(self.addPage)
+		nextTab.secondaryTabShown.connect(self.addNewTab)
 
 		super(PageSet, self).addTab(nextTab, self._addTabText)
-		self._tabsWidgets.append(nextTab)
 
-	def addPage(self, layout):
+	def addNewTab(self, tabWidget, layout):
 		self._log.debug("Add secondary page (%s/%s) - no. %i"
-		                % (self.pageType, self.project['code'], self._tabCount))
+		                % (self.pageType, self.project['code'], 666))
 
-		self.setTabText(self._tabCount, self.tabTitle(self._tabCount))
+		self._nextTabIndex += 1
+		self._tabs.append({
+		    'persistentIndex': self._nextTabIndex,
+		    'title': self.tabTitle(self._nextTabIndex+1),
+		    'objectName': self.tabObjectName(self._nextTabIndex), # not need this, but debug
+		    #'widget': tabWidget
+		})
+		self.setTabText(self.count()-1, self._tabs[-1]['title'])
+		tabWidget.setObjectName(self._tabs[-1]['objectName'])
+
 		for i in range(self.count()):
 			self.setTabIcon(i, QtGui.QIcon())
 
 		nextTab = SecondaryTab(self, self.pageType, self.project)
-		nextTab.secondaryTabShown.connect(self.addPage)
+		nextTab.secondaryTabShown.connect(self.addNewTab)
 		super(PageSet, self).addTab(nextTab, self._addTabText)
-		self._tabsWidgets.append(nextTab)
 
 		QtGui.QApplication.processEvents()
 
 		self.secondaryTabAdded.emit(self, self.pageType, self.project,
-		                            self._tabCount, layout)
-		self._tabCount += 1
+		                            self._nextTabIndex, layout)
+		#self._tabCount += 1
+		self._setStyleSheet()
+
+	def buildSavedTab(self, tabWidget, layout):
+		#QtGui.QApplication.processEvents() - causes crash during startup
+		self.repaint()
+		self._nextTabIndex += 1
+		self.secondaryTabAdded.emit(self, self.pageType, self.project,
+		                            self._nextTabIndex, layout)
 		self._setStyleSheet()
 
 	def _setStyleSheet(self):
@@ -524,42 +559,48 @@ class PageSet(QtGui.QTabWidget):
 			self.setStyleSheet(qss)
 
 	def savedPreferences(self):
-		prefs = self.app18.preferences2018.get(self.objectName())
+		prefs = self.app18.preferences2018.get(self.objectName(), None)
+		#return {'nextTabIndex': 0, 'tabs': []}
 		if not prefs:
-			prefs = {'currentStartIndex': 0}
+			prefs = {'nextTabIndex': 0, 'tabs': []}
+		return prefs
 
 	def getPreferences(self):
 		return {
-		    'tabs': [{'index': 0}, {'index': 1}, {'index': 2}, {'index': 3}]
+		    'tabs': [{
+		        'persistentIndex': t['persistentIndex'],
+		        'objectName': t['objectName'],
+		        'title': t['title']
+		        } for t in self._tabs],
+		    'nextTabIndex': self._nextTabIndex
 		}
 
 	def applyPreferences(self):
-		prefs = self.app18.preferences2018.get(self.objectName())
+		prefs = self._prefs
 		if prefs and len(prefs['tabs']) > 1:
 			for tabEntry in prefs['tabs'][1:]:
-				self._tabCount += 1
 
 				tab = SecondaryTab(self, self.pageType, self.project)
-				tab.secondaryTabShown.connect(self.addPageShitaBooger)
+				tab.secondaryTabShown.connect(self.buildSavedTab)
 
-				title = ' %ss %i ' % (self.pageType.capitalize(), self._tabCount)
-				tab.setObjectName(self.tabObjectName(self._tabCount))
-				self.setTabText(self._tabCount, self.tabTitle(self._tabCount))
-				self.setTabIcon(self._tabCount, QtGui.QIcon())
+				objectName = self.tabObjectName(tabEntry['persistentIndex'])
+				if objectName != tabEntry['objectName']:
+					qshot.RAISE_HELL('persistent objectName')
 
-				super(PageSet, self).addTab(tab, title)
+				self._tabs.append({
+					'persistentIndex': tabEntry['persistentIndex'],
+					'title': tabEntry['title'],
+					'objectName': tabEntry['objectName'], # not need this, but debug
+				})
 
-		self._setStyleSheet()
+				super(PageSet, self).addTab(tab, tabEntry['title'])
+				tab.setObjectName(objectName)
+				self.setTabText(self.count()-1, tabEntry['title'])
+				self.setTabIcon(self.count()-1, QtGui.QIcon())
 
-	def addPageShitaBooger(self, layout):
-		#QtGui.QApplication.processEvents() - causes crash during startup
-		self.repaint()
-		self.secondaryTabAdded.emit(self, self.pageType, self.project,
-		                            self._tabCount, layout)
-		self._tabCount += 1
-		self._setStyleSheet()
+			self._setStyleSheet()
 
-	def tabTitle(self, index):
+	def tabTitle(self, index=None):
 		return ' %ss %i ' % (self.pageType.capitalize(), index)
 
 	def tabObjectName(self, index):
