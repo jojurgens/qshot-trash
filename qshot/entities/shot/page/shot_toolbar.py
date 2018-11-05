@@ -123,8 +123,7 @@ class ToolBar(tb3.ToolBar,
 		   and not self.config_page['is_subtab']): # dbconfig
 			self._addTaskStatusButton()
 
-		if (projectname == 'sabeltann'
-		    and not self.config_page['is_subtab']): # dbconfig
+		if projectname == 'sabeltann': # dbconfig
 			self._addSetSailsButton()
 		super(ToolBar, self).add_items()
 
