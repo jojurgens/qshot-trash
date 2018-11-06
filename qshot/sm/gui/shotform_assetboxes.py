@@ -13,8 +13,11 @@ from qshot.configg.gui import COLORS
 import qshot.qt.qthelpers as qth
 import qshot.gui.pages.entity_page
 
+import qshot.loggers2 as loggers
+LOG = loggers.getLogger(loggers.getLogName(__file__))
+
 def loadAssetBoxes(self, assets):
-	#LOG(','.join([x['code'] for x in assets]))
+	LOG.debug(','.join([x['code'] for x in assets]))
 
 	if self.app18.page().project['code']=='sabeltann':
 		assets_by_type = dict((x,[]) for x in ('char','prop','set',
@@ -102,6 +105,7 @@ def setValue_assetBoxes_ODD(self, assets):
 
 
 def clear(parent, shot_ids, commit=True, refreshGui=True):
+	LOG.info('')
 	reply = qg.QMessageBox.question(parent,
 	                                "Remove assets from shot",
 	                                'Do you want to remove the puppets, set and props from the selected shots?',
@@ -127,6 +131,7 @@ def clear(parent, shot_ids, commit=True, refreshGui=True):
 
 def save(parent, project_id, shot_id, assets, asset_type='', auto_create=True,
          refreshGui=True, **swallow):
+	LOG.info('')
 	tm = time.time()
 	from qshot.sql.helpers import execute
 	#assets = value.split('#')
@@ -145,18 +150,14 @@ def save(parent, project_id, shot_id, assets, asset_type='', auto_create=True,
 	         % (project_id, asset_str))
 	db_assets = [x['code'].lower() for x in execute(query)]
 	missing = [x for x in assets if x.lower() not in db_assets]
-	exists = [x for x in assets if x.lower() in db_assets]
+	exists  = [x for x in assets if x.lower() in db_assets]
 
 	created_assets = False
 	if missing:
 		misssing_strs = ["'%s'" % x for x in missing]
 		if not auto_create:
 			if parent:
-				try:
-					widget = parent.widget  # hack
-				except:
-					widget = parent
-				qg.QMessageBox.critical(widget, 'Error',
+				qg.QMessageBox.critical(getattr(parent, 'widget', parent), 'Error',
 				                        "No asset named %s exists." % " or ".join(misssing_strs),
 				                        qg.QMessageBox.Ok)
 				return
@@ -201,13 +202,18 @@ def save(parent, project_id, shot_id, assets, asset_type='', auto_create=True,
 	return True, created_assets
 
 def _refrshGuiAfterSave(SHOT, shot_id, parent, refreshGui):
+	LOG.debug('')
 	updateArgs = dict(key = 'assets',
 	                  new_data = {shot_id: [x.extract() for x in SHOT.assets]},
 	                  caller = 'shotform_assetboxes.save',
 	                  highlight = True)
 	isinstance(parent, qshot.gui.pages.entity_page.EntityPage) # ide helper
 
-	grid = parent.PANELS.detailsGrid()
+	try:
+		grid = parent.PANELS.detailsGrid()
+	except AttributeError:
+		grid = parent.mainPage.PANELS.detailsGrid()
+
 	grid.gridUpdater.injectColumn2017(**updateArgs)
 	if refreshGui:
 		parent.reloadPanels()
@@ -264,11 +270,13 @@ def _refrshGuiAfterSave(SHOT, shot_id, parent, refreshGui):
 ##
 ##
 def shotPanel_copy_assets(shotPanel):
+	qshot.RAISE_HELL('This IS used')
 	assetcodes = [x['code'] for x in menu.first.sourcedata['assets']]
 	qg.QApplication.clipboard().setText(','.join(assetcodes))
 
 
 def __shotPanel_paste_assets(shotPanel):
+	qshot.RAISE_HELL('This IS used')
 	assets = qg.QApplication.clipboard().text().split(',')
 	for shot in menu.selectedEntities():
 		assets_on_shot = [x['code'] for x in shot.get('assets', [])]
@@ -284,6 +292,7 @@ def __shotPanel_paste_assets(shotPanel):
 	Asset.commit()
 
 def shotPanel_clear_assets(shotPanel):
+	qshot.RAISE_HELL('This IS used')
 	reply = qg.QMessageBox.question(menu, "Remove assets from shot",
 	                                'Do you want to remove puppets, set and prop from the selected shots?',
 	                                qg.QMessageBox.Ok | qg.QMessageBox.Cancel,
@@ -299,6 +308,7 @@ def shotPanel_clear_assets(shotPanel):
 
 
 def afterDelegateSetValue(view, tags):
+	qshot.RAISE_HELL('This IS used')
 	return
 	boxes = view.topLevelWidget().qurrentPage.sidebar.boxes
 	if 'tags' not in boxes:

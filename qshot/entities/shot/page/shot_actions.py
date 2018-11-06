@@ -9,8 +9,12 @@ import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 
+import qshot.loggers2 as loggers
+LOG = loggers.getLogger(loggers.getLogName(__file__))
+
 
 class open_takefolder(qshot.Command):
+	LOG.info('')
 	_extra_report_data = ['entity_info', 'takefolder']
 
 	def main(self):
@@ -60,6 +64,7 @@ class open_takefolder(qshot.Command):
 
 
 class export_html_shotlist(qshot.Command):
+	LOG.info('')
 	def main(self):
 		pth = qshot.ROOT+ "/projects/hakkebakke/scripts/export_breakdown_shotlist.pyw"
 		os.startfile(pth)
@@ -68,6 +73,7 @@ class export_html_shotlist(qshot.Command):
 #def launch_dragonframe(menu):
 
 class launch_dragonframe(open_takefolder):
+	LOG.info('')
 ##	# equivalent action in take_menu
 ##	def get_paths():
 ##		take = menu.first.sourcedata
@@ -86,6 +92,7 @@ class launch_dragonframe(open_takefolder):
 
 
 def launch_xsheet(menu, kill=False, texteditor=False):
+	LOG.info('')
 	if kill:
 		kill_dragonframe(None)
 	def get_paths():
@@ -108,6 +115,7 @@ def launch_xsheet(menu, kill=False, texteditor=False):
 			                 % paths['xsheet_dir'].replace('//','/'))
 
 def kill_dragonframe(widget):
+	LOG.info('')
 	import os
 	reply = QtGui.QMessageBox.question(widget,
 	                            'DragonSlayer', u'Are you sure you want to kill DragonFrame?',
@@ -120,6 +128,7 @@ def kill_dragonframe(widget):
 
 
 def split_shot(parent, shot):
+	LOG.info('')
 	import qshot.editorial.modify_shots as modify_shots
 	from qshot.qt import QtGui, QtCore, Qt
 	import qshot.qt.qthelpers as qth
@@ -136,6 +145,7 @@ def split_shot(parent, shot):
 		shotCreated = QtCore.Signal(object)
 		def __init__(self, parent, shot, new_name=''):
 			super(SplitShotDialog, self).__init__(parent)
+			LOG.info('')
 			self.shot = shot
 			self.gui = qshot.ui.shot_split_ui.Ui_Dialog()
 			self.gui.setupUi(self)
@@ -147,6 +157,7 @@ def split_shot(parent, shot):
 				self.gui.w_version_id.setValue(shot['version_latest']['id'])
 
 		def accept(self):
+			LOG.info('')
 			code = qth.getValue(self.gui.w_shotname)
 			startframe = qth.getValue(self.gui.w_startframe)
 			versions = qth.getValue(self.gui.w_version_id)
@@ -179,6 +190,7 @@ def create_subshots(parent, shot):
 
 		def __init__(self, parent):
 			super(CreateSubshotDialog, self).__init__(parent)
+			LOG.info('')
 			lay = QtGui.QVBoxLayout(self)
 			self.setLayout(lay)
 
@@ -199,6 +211,7 @@ def create_subshots(parent, shot):
 			lay.addWidget(self.buttonBox)
 
 		def accept(self):
+			LOG.info('')
 			childnames = [w.text() for w in self.shotLineEdits if w.text()]
 			if not childnames:
 				QtGui.QMessageBox.critical(self, 'Buuuaaargggh',
@@ -209,6 +222,7 @@ def create_subshots(parent, shot):
 				#super(CreateSubshotDialog, self).accept()
 
 	def do_it(parent, shot, childnames):
+		LOG.info('')
 		import qshot.api.shot
 		try:
 			qshot.api.shot.create_subshots(shot, childnames)
@@ -243,6 +257,7 @@ def create_subshots(parent, shot):
 
 
 def apply_audio(menu):
+	LOG.info('')
 
 	class Dialog(QtGui.QDialog):
 		goBaby = QtCore.Signal(dict)
@@ -365,6 +380,7 @@ def _create_take_action(menu):
 
 
 def copy_shit(menu):
+	LOG.info('')
 	import qshot.scratch
 	qshot.scratch.copy_shit(menu)
 
@@ -416,6 +432,7 @@ def copy_shit(menu):
 
 def open_version_folders(parent, versions):
 	# 33893s - merge with C:\qvisten_pipeline\qshot-dev\qshot\commands.py
+	LOG.info('')
 	if len(versions)>10 and parent:
 		parent.appCommand.emit(C.signal_showAppMessage,
 		                       {'level': 'warn',
@@ -458,6 +475,7 @@ def _action_open_version_folders(parent, versions,
 	               enabled=enabled)
 
 def scan_versions(parent):
+	LOG.info('')
 	import qshot.gui.misc
 	qshot.gui.misc.scan_versions(parent.selected)
 	parent.appCommand.emit('info', 'Searching',
@@ -466,6 +484,7 @@ def scan_versions(parent):
 
 
 def errorMessage(parent, error):
+	LOG.debug(error)
 	if isinstance(error, Exception):
 		error = repr(error)
 	if isinstance(error, (list,tuple)):
@@ -473,6 +492,7 @@ def errorMessage(parent, error):
 	QtGui.QMessageBox.critical(parent, 'Error', error)
 
 def validateSelection(daddy, daddyWidget=None):
+	LOG.debug('')
 	daddyWidget = daddyWidget or daddy
 	slected = daddy.selectedEntities()
 	if not slected:
@@ -482,6 +502,7 @@ def validateSelection(daddy, daddyWidget=None):
 
 
 def move_to_sequence(daddy, daddyWidget=None):
+	LOG.info('')
 	import qshot.entities.shot.shot_commands as shot_commands
 
 	daddyWidget = daddyWidget or daddy
@@ -507,6 +528,7 @@ def move_to_sequence(daddy, daddyWidget=None):
 
 
 def set_sequence_prefix(daddy, daddyWidget=None, showWarning=True):
+	LOG.info('')
 	import qshot.entities.shot.shot_commands as shot_commands
 
 	daddyWidget = daddyWidget or daddy
@@ -534,6 +556,7 @@ def set_sequence_prefix(daddy, daddyWidget=None, showWarning=True):
 
 
 def rename_shots(daddy, daddyWidget=None):
+	LOG.info('')
 	import qshot.entities.shot.shot_commands as shot_commands
 
 	daddyWidget = daddyWidget or daddy
@@ -703,6 +726,7 @@ def clearShotData(widget, controller, what):
 	shot.commit()
 
 def pasteShotData(widget, source_shot, target_shot, vfx=False, tags_only=False):
+	LOG.info('')
 	import qshot.api.shot as api_shot
 	api_shot.copy_shotdata(source_shot, target_shot, vfx, tags_only,
 	                       copy_tasks=None,
@@ -714,6 +738,7 @@ def pasteShotData(widget, source_shot, target_shot, vfx=False, tags_only=False):
 def addAssets(page, shot, assets):
 	# A bit similar to shotform_assetboxes.save(),
 	# but that is being phased out, so we have another version here
+	LOG.info('')
 	import qshot.api as api
 
 	shot = api.resolve_one('Shot', shot, project=page.project)

@@ -30,6 +30,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 	def getColumnsData(self):
 		projectname, gridConfig = self.PROJECTNAME_SERIOUSLY, self.gridConfig
 		SM = 'solan' in projectname or 'hakkebakke' in projectname
+		showComments = dconf.grid_shot__show_sm_notes.getbool(projectname)
 
 		_audit_column = {'hidden': True,
 		                 'textColor': Color2('grey'),
@@ -114,9 +115,17 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		   ##                                                      'columnGroup': 'Editorial'}),
 		    ('audio_offset',      '',       'int',  True,    {'hidden':True,
 		                                                      'columnGroup': 'Editorial'}),
-		    ('description',     '',          'str', edit,   {'hidden': not dconf.grid_shot__show_description.getbool(projectname),
-		                                                     'lineBreaks': True,
-		                                                     'width':50,
+		    ('description',     '',         'str',  edit,   {'hidden': not dconf.grid_shot__show_description.getbool(projectname),
+		                                                     'wordwrap': True,
+		                                                     'showCellTooltip': True}),
+		    ('sm_notes',     'Comments',    'str',  edit,   {'hidden': not showComments,
+		                                                     'private': not showComments,
+		                                                     'wordwrap': True,
+		                                                     'showCellTooltip': True}),
+		    ('sm_anim',     'Anim Comments','str',  edit,   {'hidden': not showComments,
+		                                                     'private': not showComments,
+		                                                     'wordwrap':  False,
+		                                                     'wordwrap': True,
 		                                                     'showCellTooltip': True}),
 		    ('time_of_day',      'Time of Day','str',True,  {'hidden': not dconf.grid_shot__show_time_of_day.getbool(projectname),
 		                                                     'cellDelegateClass': misc_columns.TimeOfDayDelegate,
@@ -252,7 +261,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                    ],
 
 		    'defaultColumnWidths':  {'edit_in': 42, 'code': 88, 'task:cleanup': 27, 'cut_duration': 47, 'sm_prop_anim': 50, 'sched_anim': 50, 'task:convert': 25, 'updated_at': 10, 'version_latest': 206, 'edit_out': 50, 'shoot_started': 80,
-		                             'task:vfx': 27, 'sm_moco': 50, 'sm_notes': 190, 'id': 51, 'task:comp': 27, 'audio_offset': 27, 'vfx_comp': 50, 'seqname': 50, 'sm_anm_source': 27, 'title': 87, 'projectname': 50, 'sm_anim': 50, 'updated_by_str': 66, 'sm_puppet_count': 27,
+		                             'task:vfx': 27, 'sm_moco': 50, 'sm_notes': 80, 'sm_anim': 80, 'comments': 80, 'id': 51, 'task:comp': 27, 'audio_offset': 27, 'vfx_comp': 50, 'seqname': 50, 'sm_anm_source': 27, 'title': 87, 'projectname': 50, 'sm_anim': 50, 'updated_by_str': 66, 'sm_puppet_count': 27,
 		                             'sm_camera': 50, 'vfx_prep': 50, 'vfx_chromakey': 50, 'location': 60, 'shortname': 49, 'vfx_cg': 50, 'thumbnail': 105, 'dialogue': 105, 'tagstr': 100, 'vfx_tracking': 50, 'description': 50, 'task:animatic': 27, 'seconds': 51, 'dialogue_english': 76,
 		                             'task:editorial': 25, 'task:xsheet': 24, 'sm_mattepaint': 50, 'sm_puppet': 95, 'comp_week': 49, 'sequence_id': 50, 'sm_set': 104, 'cut_in': 41, 'sm_breakdown_status': 37, 'sched_date': 80, 'shoot_week': 47, 'created_by_str': 45,
 		                             'project_id': 50, 'shoot_finished': 80, 'sm_passes': 50, 'created_at': 93, 'vfx_rigremoval': 50, 'vfx_roto': 50, 'sm_vfx': 86, 'time_of_day': 40, 'task:shoot': 75, 'vfx_mattepainting': 50, 'sm_rig': 50, 'vfx_setextension': 50, 'sched_unit': 27,

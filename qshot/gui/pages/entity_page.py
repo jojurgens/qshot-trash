@@ -414,7 +414,7 @@ class EntityPage(object):
 		self.bottomPane = self.GUI.sub_tabs # oh, what a mess
 		self.detailsTab = self.GUI.details
 
-		self.PANELS = entity_page_gui.Panels(self)
+		self.PANELS = entity_page_gui.PanelManager(self)
 
 		self._init_slots_after_build()
 		self._afterBuild()

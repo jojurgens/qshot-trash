@@ -21,11 +21,12 @@ import qshot.qt.widgets.stateful
 import qshot.qt.qtwidgets2 as qtw2
 import qshot.icons2 as qicons
 import qshot.gui.menus
+import entity_page
 import entity_grid
 import page_layout
 
 
-class Panels(object):
+class PanelManager(object):
 	"""
 	All the various tabs and panels in Qshot's gui have just been piled on top
 	of each other over 5 or 6 years. Most of it works, but navigating the gui
@@ -119,6 +120,16 @@ class Panels(object):
 		tabw = self.centerTabWidget()
 		if tabw:
 			tabw.setCurrentIndex(1)
+
+	def currentPage(self):
+		tabw = self.centerTabWidget()
+		widget = None
+		if tabw is None or tabw.currentIndex()==0:
+			widget = self.topPage()
+		else:
+			widget = self.detailsPage()
+		isinstance(widget, entity_page.EntityPage)
+		return widget
 
 	def highlight(self, what, color):
 		if what=='mainGrid':
