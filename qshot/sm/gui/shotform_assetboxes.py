@@ -210,9 +210,9 @@ def _refrshGuiAfterSave(SHOT, shot_id, parent, refreshGui):
 	isinstance(parent, qshot.gui.pages.entity_page.EntityPage) # ide helper
 
 	try:
-		grid = parent.PANELS.detailsGrid()
+		grid = parent.PANELS._detailsGrid()
 	except AttributeError:
-		grid = parent.mainPage.PANELS.detailsGrid()
+		grid = parent.mainPage.PANELS._detailsGrid()
 
 	grid.gridUpdater.injectColumn2017(**updateArgs)
 	if refreshGui:

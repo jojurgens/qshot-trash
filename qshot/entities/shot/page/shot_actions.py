@@ -599,11 +599,11 @@ def copyPasteAssets(panelManager, controller, what):
 	import qshot.gui.pages.entity_page_gui as entity_page_gui
 	isinstance(panelManager, entity_page_gui.PanelManager)
 
-	page = panelManager.currentPage()
+	page = panelManager._currentPage()
+	mainWindow = panelManager._mainWindow()
+	detailsTab = panelManager._detailsTab()
 
 	projectname = page.projectname
-	mainWindow = page.app18.window
-	detailsTab = panelManager.detailsTab()
 	pasteBuffer = mainWindow.pasteBuffer
 	if pasteBuffer is None:
 		LOG.warn('MainWindow.pasteBuffer is None')
@@ -626,7 +626,7 @@ def copyPasteAssets(panelManager, controller, what):
 	if what=='copy_assets':
 		assets = []
 		if qshot._RELX+'assets' not in slected[0]:
-			QtGui.QMessageBox.information(widget, 'Error',
+			QtGui.QMessageBox.information(mainWindow, 'Error',
 		                                  'No assets have been assigned to selected shot',
 		                                  QtGui.QMessageBox.Ok)
 			return
@@ -649,7 +649,7 @@ def copyPasteAssets(panelManager, controller, what):
 		                        if x['type'].lower()==typ)
 
 		if not paste_assets:
-			QtGui.QMessageBox.warning(widget, 'Error', 'Nothing to paste',
+			QtGui.QMessageBox.warning(mainWindow, 'Error', 'Nothing to paste',
 		                              QtGui.QMessageBox.Ok)
 			return
 
@@ -751,7 +751,7 @@ def addAssets(page, shot, assets):
 	                  caller = 'shot_actions.dropAssets',
 	                  highlight = True)
 
-	page.PANELS.mainGrid().gridUpdater.injectColumn2017(**updateArgs)
+	page.PANELS._mainGrid().gridUpdater.injectColumn2017(**updateArgs)
 	if page.PANELS.detailsGrid():
 		page.PANELS.detailsGrid().gridUpdater.injectColumn2017(**updateArgs)
 

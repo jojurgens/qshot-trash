@@ -38,109 +38,143 @@ class PanelManager(object):
 	whether it's called from subtabs, the main page tab or details tab (where
 	applicable) and so on.
 
-	Several methods veru similar to these exist on EntityPage_Gui. Not all of
+	Several methods very similar to these exist on EntityPage_Gui. Not all of
 	them work, and they will all be deprecated
 	"""
+	# This class has private methods *and* public property methods. The
+	# private methods have (mostly) unique names, which makes it easier to
+	# locate usages of them throughout the Qshot code. Additionally, they have
+	# `isinstance` statements that serve to help WingIDE's syntax completion
+	# and 'Go to definition' work correctly. Finally, each private method has
+	# a public property method with a friendly official name. These should
+	# never be used internally in the Qshot code.
+
 	def __init__(self, page):
 		self.page = page
 		self.gui = page.GUI
 
-	def topPage(self): # oh what the hell to call all this
+	def _mainWindow(self):
+		widget = self._mainPage().app18.window
+
+		import qshot.gui.main
+		isinstance(widget, qshot.gui.main.QshotWindow)
+		return widget
+	mainWindow = property(_mainWindow)
+
+	def _mainPage(self): # oh what the hell to call this - mainPage?
 		if hasattr(self.page, 'PARENT_DETAILS_PAGE'):
 			assert self.page.PARENT_DETAILS_PAGE.mainPage == self.gui._parentPage
-			return self.gui._parentPage
+			widget = self.gui._parentPage
 		else:
-			return self.page
+			widget = self.page
+		isinstance(widget, entity_page.EntityPage)
+		return widget
+	mainPage = property(_mainPage)
 
-	def centerTabWidget(self):
+	def _centerTabWidget(self):
 		"""
 		Returns the center tabWidget (where applicable) that holds the
 		ShotList and ShotDetails tabs. This will return the same widget whether
 		called from the ``EntityPage_Gui`` for the main panel or from the page
 		embedded in the DetailsPanel
 		"""
-		# WHAT TO CALL THESE FUCKERS
-		# centralTabWidget
-		# mainTab
-		# detailsTab
-		if hasattr(self.page, 'PARENT_DETAILS_PAGE'):
-			return self.topPage().PANELS.centerTabWidget()
-		else:
-			try:
-				return self.gui.panels['main'].page_layout.centerTabWidget
-			except:
-				return None
+		widget = self._mainPage().GUI.panels['main'].page_layout.centerTabWidget
 
-	def mainGrid(self): # oh what the hell to call all this
-		page = self.topPage()
-		return self.topPage().pageGrid
+		from qshot.qt.widgets.stateful2 import StatefulTabWidget
+		isinstance(widget, StatefulTabWidget)
+		return widget
+	centerTabWidget = property(_centerTabWidget)
 
-	def detailsTab(self):
-		topPage = self.topPage()
-		widget = topPage.GUI.panels.get('entityMainForm')
+	def _mainGrid(self): # oh what the hell to call all this
+		widget = self._mainPage().pageGrid
+
+		#isinstance(widget, entity_grid.PageGrid)
+		return widget
+	mainGrid = property(_mainGrid)
+
+	def _detailsTab(self):
+		page = self._mainPage()
+		widget = page.GUI.panels.get('entityMainForm')
 		import qshot.sm.gui.shotform as mod
 		isinstance(widget, mod.Details)
 		return widget
+	detailsTab = property(_detailsTab)
 
-	def detailsPage(self):
-		detailsTab = self.detailsTab()
-		if detailsTab:
-			return detailsTab.entity_page
+	def _detailsPage(self):
+		tab = self._detailsTab()
+		if tab:
+			return tab.entity_page
+	detailsPage = property(_detailsPage)
 
-	def detailsGrid(self):
-		detailsPage = self.detailsPage()
-		widget = None
+	def _detailsGrid(self):
+		detailsPage = self._detailsPage()
+		#widget = None
 		if detailsPage:
 			widget = detailsPage.pageGrid
-			assert widget == self.detailsTab().formGrid
-		import qshot.gui.pages.entity_grid as mod
-		isinstance(widget, mod.PageGrid) # trying to gett this to work w Wing
+			assert widget == self._detailsTab().formGrid
+			#isinstance(widget, entity_grid.PageGrid)
+			return widget
+	detailsGrid = property(_detailsGrid)
+
+	def _detailsForm(self):
+		tab = self._detailsTab()
+		if tab:
+			return tab.form
+	detailsForm = property(_detailsForm)
+
+	def _sideBar(self):
+		widget = self._mainPage().sidebar
+		import qshot.gui.sidebar.sidebar as mod
+		isinstance(widget, mod.SideBar)
 		return widget
+	sideBar = property(_sideBar)
 
-	def detailsForm(self):
-		detailsTab = self.detailsTab()
-		if detailsTab:
-			return detailsTab.form
+	def _bottomPane(self):
+		widget = self._mainPage().GUI.sub_tabs
+		import qshot.gui.pages.tabs.tabwidget as mod
+		isinstance(widget, mod.EntityTabWidget)
+		return widget
+	bottomPane = property(_bottomPane)
 
-	def sidebar(self):
-		return self.topPage().sidebar
+	def _rightPane(self):
+		widget = self._mainPage().GUI.rightPane
+		import qshot.gui.pages.tabs.tabwidget as mod
+		isinstance(widget, mod.EntityTabWidget)
+		return widget
+	rightPane = property(_rightPane)
 
-	def bottomPane(self):
-		return self.topPage().GUI.sub_tabs
+	def _currentPage(self):
+		tabw = self._centerTabWidget()
+		widget = None
+		if tabw is None or tabw.currentIndex()==0:
+			widget = self._mainPage()
+		else:
+			widget = self._detailsPage()
 
-	def rightPane(self):
-		return self.topPage().GUI.rightPane
+		isinstance(widget, entity_page.EntityPage)
+		return widget
+	currentPage = property(_currentPage)
 
 	def goToMainTab(self):
-		tabw = self.centerTabWidget()
+		tabw = self._centerTabWidget()
 		if tabw:
 			tabw.setCurrentIndex(0)
 
 	def goToDetailsTab(self):
-		tabw = self.centerTabWidget()
+		tabw = self._centerTabWidget()
 		if tabw:
 			tabw.setCurrentIndex(1)
 
-	def currentPage(self):
-		tabw = self.centerTabWidget()
-		widget = None
-		if tabw is None or tabw.currentIndex()==0:
-			widget = self.topPage()
-		else:
-			widget = self.detailsPage()
-		isinstance(widget, entity_page.EntityPage)
-		return widget
-
 	def highlight(self, what, color):
-		if what=='mainGrid':
+		if what == 'mainGrid':
 			self.goToMainTab()
 		elif what.startswith('details'):
 			self.goToDetailsTab()
 
-		widget = getattr(self, what)()
+		widget = getattr(self, what)
 		if 'PageGrid' in str(widget):
 			widget = widget.view3()
-		elif what=='detailsForm':
+		elif what=='_detailsForm':
 			widget = getattr(widget.gui, 'mainFrame_left', None)
 		elif not isinstance(widget, QtGui.QWidget):
 			widget = widget.widget
@@ -204,7 +238,6 @@ class EntityPage_Gui(object):
 		               'noteWidget': None}
 		self.lazyWidgets = {}
 
-		import entity_page
 		isinstance(page, entity_page.EntityPage) # WingIDE
 		self.page = page
 
@@ -770,7 +803,7 @@ class EntityPage_Gui(object):
 			if curr==0:
 				return self
 			else:
-				return self.detailsTab()
+				return self._detailsTab()
 
 	def detailsTabActive(self):
 		if hasattr(self, 'PARENT_DETAILS_PAGE'):
@@ -781,7 +814,7 @@ class EntityPage_Gui(object):
 			return 'Details' in currentTab.__class__.__name__ # cheap
 		return False
 
-	def detailsTab(self):
+	def _detailsTab(self):
 		if getattr(self, '_parentPage', None) is not None:
 			return self
 		if self.hasMainTabs():
@@ -881,8 +914,8 @@ class PageDebugMenu(QtGui.QMenu):
                        lambda: self.highlightWidget('centerTabWidget', 'yellow'),
                        ic('if_073-nauseated-face-1_3099479'))
 
-		qth.makeAction(self, 'topPage',
-                       lambda: self.highlightWidget('topPage', 'brown'),
+		qth.makeAction(self, 'mainPage',
+                       lambda: self.highlightWidget('mainPage', 'brown'),
                        ic('if_Smile_SH_131553'))
 
 		qth.makeAction(self, 'mainGrid',
@@ -891,7 +924,7 @@ class PageDebugMenu(QtGui.QMenu):
 		self.addSeparator()
 
 		qth.makeAction(self, 'sidebar',
-                       lambda: self.highlightWidget('sidebar', 'maroon'),
+                       lambda: self.highlightWidget('sideBar', 'maroon'),
                        ic('if_090-ghost_3099462'))
 
 		qth.makeAction(self, 'bottomPane',
@@ -924,7 +957,7 @@ class PageDebugMenu(QtGui.QMenu):
 		self.addSeparator()
 
 		qth.makeAction(self, 'Adjust Gui',
-	                   lambda *x: adjustGui(page),
+	                   lambda *x: self.adjustGui(page),
 		               ic('animal ape apes icon macaco monkey monkeys'))
 
 		qth.makeAction(self, 'Show Log Window',
