@@ -295,6 +295,9 @@ def _resolve_entities(asset_ids, entitylist, schemas):
 				ent[colname] = hackadoodle
 
 def _convert_datatype(datatype, data, key='value', in_place=True):
+	if data[key]=='' and datatype in ('int', 'float', 'bool'):
+		qshot.RAISE_HELL('CustomColumn value doesnt match schema datatype')
+		return None
 	if datatype=='str':
 		value = data[key]
 	elif datatype=='int':
