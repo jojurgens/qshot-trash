@@ -199,7 +199,7 @@ def update(tasks,
 		if k in kw:
 			raise qshot.exc.ArgumentError('%s can only be set when creating a new task' % k)
 
-	_check_input_arguments(kw)
+	_check_input_arguments(kw, check_required=False)
 
 	# Resolve task entity
 	tm = time.time()
@@ -280,14 +280,15 @@ def _set_task_user(artist, task):
 	return None
 
 
-def _check_input_arguments(args):
-	for k in ['code','artist','step']:
-		if k=='artist' and args.get('allow_no_artist'):
-			continue
-		elif k in args and args[k] in (-1, '', None, qshot._NO_VALUE):
-			raise qshot.ArgumentError('Missing value for %s' % k)
-	if args.get('status') in (-1, None, qshot._NO_VALUE):
-		raise qshot.ArgumentError('Missing value for status' % k)
+def _check_input_arguments(args, check_required=True):
+	if check_required:
+		for k in ['code','artist','step']:
+			if k=='artist' and args.get('allow_no_artist'):
+				continue
+			elif k in args and args[k] in (-1, '', None, qshot._NO_VALUE):
+				raise qshot.ArgumentError('Missing value for %s' % k)
+		if args.get('status') in (-1, None, qshot._NO_VALUE):
+			raise qshot.ArgumentError('Missing value for status' % k)
 
 	columns = m.Task.columns()
 	errors = [x for x in args.keys()
