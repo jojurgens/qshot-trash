@@ -11,6 +11,7 @@ import qshot.qt.projexui.xmultitagedit as xmultitagedit
 import qshot.qt.projexui.xmultitagedit as xmultitagedit
 from qshot.configg.gui import COLORS
 import qshot.qt.qthelpers as qth
+import qshot.gui.pages.entity_page
 
 def loadAssetBoxes(self, assets):
 	#LOG(','.join([x['code'] for x in assets]))
@@ -204,8 +205,10 @@ def _refrshGuiAfterSave(SHOT, shot_id, parent, refreshGui):
 	                  new_data = {shot_id: [x.extract() for x in SHOT.assets]},
 	                  caller = 'shotform_assetboxes.save',
 	                  highlight = True)
-	parent.formGrid.gridUpdater.injectColumn2017(**updateArgs)
-	parent.mainPageGrid.gridUpdater.injectColumn2017(**updateArgs)
+	isinstance(parent, qshot.gui.pages.entity_page.EntityPage) # ide helper
+
+	grid = parent.PANELS.detailsGrid()
+	grid.gridUpdater.injectColumn2017(**updateArgs)
 	if refreshGui:
 		parent.reloadPanels()
 
