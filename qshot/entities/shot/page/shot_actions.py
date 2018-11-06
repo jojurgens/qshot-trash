@@ -697,12 +697,7 @@ def pasteShotData(widget, source_shot, target_shot, vfx=False, tags_only=False):
 	                       columns=None)
 
 def addAssets(page, shot, assets):
-	if page.config_page['is_subtab']:
-		QtGui.QMessageBox.warning(page.widget, 'Sorry, but...',
-		                          'Cannot drag drop assets to the Shot Detaikls tab. Please use the main ShotList tab',
-		                          QtGui.QMessageBox.Ok)
-		return
-		# A bit similar to shotform_assetboxes.save(),
+	# A bit similar to shotform_assetboxes.save(),
 	# but that is being phased out, so we have another version here
 	import qshot.api as api
 
@@ -711,19 +706,19 @@ def addAssets(page, shot, assets):
 	shot.assets.extend(assets)
 	shot.commit()
 
-	##if page.isDetailtab:
-	##	page.formGrid.gridUpdater.injectColumn2017(**updateArgs)
-	##	page.mainPageGrid.gridUpdater.injectColumn2017(**updateArgs)
-	##	page.reloadPanels()
-
 	updateArgs = dict(key = 'assets',
 	                  new_data = {shot.id: [x.extract() for x in shot.assets]},
 	                  caller = 'shot_actions.dropAssets',
 	                  highlight = True)
-	page.pageGrid.gridUpdater.injectColumn2017(**updateArgs)
 
+	page.PANELS.mainGrid().gridUpdater.injectColumn2017(**updateArgs)
+	if page.PANELS.detailsGrid():
+		page.PANELS.detailsGrid().gridUpdater.injectColumn2017(**updateArgs)
+
+	# Reload LinkedAssetsTab subtab
 	from qshot.gui.pages.tabs import TABNAMES, LazyWidget
-	tab = page.sub_tabs.tabs[TABNAMES.shotPage_linkedAssets]
+	tab = page.PANELS.bottomPane().tabs[TABNAMES.shotPage_linkedAssets]
+	# No point reloading unless the shot we added assets to is actually selected
 	if not isinstance(tab, LazyWidget):
-		if any([x['id']==shot.id for x in tab._parentSourceData]):
-			tab.loadPanel([shot.extract()])
+		if any([s['id']==shot.id for s in page.selectedEntities()]):
+			tab.loadPanel(page.selectedEntities())
