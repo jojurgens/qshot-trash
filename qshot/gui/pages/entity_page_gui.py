@@ -27,31 +27,105 @@ import page_layout
 
 class Panels(object):
 	"""
-	Temporary solution for handling right side tabs.
-	This system is completely different in Qshot 3."""
+	All the various tabs and panels in Qshot's gui have just been piled on top
+	of each other over 5 or 6 years. Most of it works, but navigating the gui
+	programmatically is a nightmare. Refactoring this pile of spaghetti will
+	take forever, so for now, we'll just provide this silly class that
+	hopefullly makes locating everything easier.
+
+	This class will return the same widgets all the time - regardless of
+	whether it's called from subtabs, the main page tab or details tab (where
+	applicable) and so on.
+
+	Several methods veru similar to these exist on EntityPage_Gui. Not all of
+	them work, and they will all be deprecated
+	"""
 	def __init__(self, page):
 		self.page = page
-		self.config_page = page.config_page
-		self.notes = None
-		self.media = None
-		self.activity = None
-		self.rightPane = None
+		self.gui = page.GUI
 
-		config = page.config_page
-		self.hasActivity = config_projects.show_activity_panel(page.page_type, config['project']['id'])
-		self.hasNotes = config.get(C.HAS_NOTES)
-		###self.hasDetails = config['has_details']
+	def topPage(self): # oh what the hell to call all this
+		if hasattr(self.page, 'PARENT_DETAILS_PAGE'):
+			assert self.page.PARENT_DETAILS_PAGE.mainPage == self.gui._parentPage
+			return self.gui._parentPage
+		else:
+			return self.page
 
-		self.hasMedia = (page.page_type=='Shot'
-		                 and page.projectname in ("elias","hakkebakke","knerten4","sabeltann",
-		                                          "knutsen","kutoppen","odd","solan3",
-		                                          "olsenbanden_2016","pode","solan2")) # dbconfig
+	def centerTabWidget(self):
+		"""
+		Returns the center tabWidget (where applicable) that holds the
+		ShotList and ShotDetails tabs. This will return the same widget whether
+		called from the ``EntityPage_Gui`` for the main panel or from the page
+		embedded in the DetailsPanel
+		"""
+		# WHAT TO CALL THESE FUCKERS
+		# centralTabWidget
+		# mainTab
+		# detailsTab
+		if hasattr(self.page, 'PARENT_DETAILS_PAGE'):
+			return self.topPage().PANELS.centerTabWidget()
+		else:
+			try:
+				return self.gui.panels['main'].page_layout.centerTabWidget
+			except:
+				return None
 
-		self.hasRightPane = (not config['is_subtab']
-		                     and not config['page_type'] in ('Project',)\
-		                     and any([self.hasDetails, self.hasNotes, self.hasMedia,
-		                              config.get('page_type')=='Candidate', config.get('page_type')=='Render',
-		                              self.hasActivity]))
+	def mainGrid(self): # oh what the hell to call all this
+		page = self.topPage()
+		return self.topPage().pageGrid
+
+	def detailsTab(self):
+		topPage = self.topPage()
+		return topPage.GUI.panels['entityMainForm']
+
+	def detailsPage(self):
+		detailsTab = self.detailsTab()
+		return detailsTab.entity_page
+
+	def detailsGrid(self):
+		detailsPage = self.detailsPage()
+		assert detailsPage.pageGrid == self.detailsTab().formGrid
+		return detailsPage.pageGrid
+
+	def detailsForm(self):
+		detailsTab = self.detailsTab()
+		return detailsTab.form
+
+	def sidebar(self):
+		return self.topPage().sidebar
+
+	def bottomPane(self):
+		return self.topPage().GUI.sub_tabs
+
+	def rightPane(self):
+		return self.topPage().GUI.rightPane
+
+	def goToMainTab(self):
+		tabw = self.centerTabWidget()
+		if tabw:
+			tabw.setCurrentIndex(0)
+
+	def goToDetailsTab(self):
+		tabw = self.centerTabWidget()
+		if tabw:
+			tabw.setCurrentIndex(1)
+
+	def highlight(self, what, color):
+		if what=='mainGrid':
+			self.goToMainTab()
+		elif what.startswith('details'):
+			self.goToDetailsTab()
+
+		widget = getattr(self, what)()
+		if 'PageGrid' in str(widget):
+			widget = widget.view3()
+		elif what=='detailsForm':
+			widget = getattr(widget.gui, 'mainFrame_left', None)
+		elif not isinstance(widget, QtGui.QWidget):
+			widget = widget.widget
+		widget.setStyleSheet("background-color: %s" % color)
+		widget.repaint()
+		QtCore.QTimer.singleShot(1000, lambda: widget.setStyleSheet(''))
 
 
 class LazyWidget(QtGui.QWidget):
@@ -659,6 +733,8 @@ class EntityPage_Gui(object):
 		return GUI_CONFIG.hasMainTabs(self.config_page)
 
 	def currentMainTab(self, errors='ignore'):
+		# This is so ugly it gives me nose bleeds. But everything having
+		# to do with the ShotDetails panel is butt ugly.
 		if hasattr(self, 'PARENT_DETAILS_PAGE'):
 			return self.PARENT_DETAILS_PAGE.DADDY.currentMainTab()
 		if not self.hasMainTabs():
