@@ -630,7 +630,7 @@ def copyPasteAssets(widget, controller, what):
 		                      if x['id'] not in paste_assets]
 			shot_assets.extend(paste_assets.values())
 
-			assetboxes.save(mainWindow.page(),
+			assetboxes.save(mainWindow.qurrentPage,
 		              project_id = slectedShot['project_id'],
 		              shot_id = slectedShot['id'],
 		              assets = shot_assets,

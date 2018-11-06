@@ -76,20 +76,30 @@ class Panels(object):
 
 	def detailsTab(self):
 		topPage = self.topPage()
-		return topPage.GUI.panels['entityMainForm']
+		widget = topPage.GUI.panels.get('entityMainForm')
+		import qshot.sm.gui.shotform as mod
+		isinstance(widget, mod.Details)
+		return widget
 
 	def detailsPage(self):
 		detailsTab = self.detailsTab()
-		return detailsTab.entity_page
+		if detailsTab:
+			return detailsTab.entity_page
 
 	def detailsGrid(self):
 		detailsPage = self.detailsPage()
-		assert detailsPage.pageGrid == self.detailsTab().formGrid
-		return detailsPage.pageGrid
+		widget = None
+		if detailsPage:
+			widget = detailsPage.pageGrid
+			assert widget == self.detailsTab().formGrid
+		import qshot.gui.pages.entity_grid as mod
+		isinstance(widget, mod.PageGrid) # trying to gett this to work w Wing
+		return widget
 
 	def detailsForm(self):
 		detailsTab = self.detailsTab()
-		return detailsTab.form
+		if detailsTab:
+			return detailsTab.form
 
 	def sidebar(self):
 		return self.topPage().sidebar

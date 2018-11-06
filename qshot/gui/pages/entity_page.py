@@ -407,8 +407,7 @@ class EntityPage(object):
 		self.toolBar = self.GUI.toolBar
 		self.sub_tabs = self.GUI.sub_tabs
 		self.sidebar = self.GUI.sidebar
-		self.details = self.GUI.details
-		self.panels = self.GUI.panels
+		#self.details = self.GUI.details # BROKEN!
 
 		# rename stuff to this
 		self.rightPane = self.GUI.rightPane
@@ -420,6 +419,16 @@ class EntityPage(object):
 		self._init_slots_after_build()
 		self._afterBuild()
 		self._internal['built'] = True
+
+	@property
+	def panels(self):
+		qshot.RAISE_HELL('Page.panels')
+		return self.GUI.panels
+
+	@property
+	def details(self):
+		qshot.RAISE_HELL('Page.details')
+		return self.GUI.details
 
 	def build(self, *args, **kwargs):
 		qshot.RAISE_HELL('buildPage')
@@ -1570,6 +1579,7 @@ class PageGridConfig(sdict):
 	pass
 
 
+
 # From 2.7- right pane is kind'a broken in 3.0 at the moment, so leave this
 # here and see if we'll need it
 def __onSwitchTabsRight(self, tabnum):
@@ -1600,21 +1610,3 @@ def __onSwitchTabsRight(self, tabnum):
 			self.note_widget.headerWidget.titleLabel.setText('\n'+selected[0]['code'])
 		except:
 			pass
-
-
-def __currentMainTab(self, errors='ignore'):
-	if hasattr(self, 'PARENT_DETAILS_PAGE'):
-		return self.PARENT_DETAILS_PAGE.DADDY.currentMainTab()
-	if not self.GUI.hasMainTabs():
-		if errors=='ignore':
-			return self
-		else:
-			print('This page has no mainTabs')
-		if errors=='strict':
-			raise qshot.exc.UserError('This page has no mainTabs')
-	else:
-		curr = self.page_layout.shitTab.currentIndex()
-		if curr==0:
-			return self
-		else:
-			return self.tab_details

@@ -299,7 +299,7 @@ def _check_input_arguments(args, check_required=True):
 		                        % (['','s'][len(errors)>1], ', '.join(errors)))
 
 	for k in ('step','status'):
-		if k in args and args[k] not in (NULL,'',None)\
+		if k in args and args[k] not in (NULL, '', None)\
 		   and not isinstance(args[k], basestring):
 			try:
 				args[k] = args[k]['code']
