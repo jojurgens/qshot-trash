@@ -570,16 +570,20 @@ def rename_shots(daddy, daddyWidget=None):
 
 
 
-def copyPasteAssets(widget, controller, what):
+def copyPasteAssets(panelManager, controller, what):
+	LOG.info('')
 	import qshot.sm.gui.shotform_assetboxes as assetboxes
-	mainWindow = widget.topLevelWidget()
-	page =  mainWindow.qurrentPage
-	slected = controller.selectedData()
+	import qshot.gui.pages.entity_page_gui as entity_page_gui
+	isinstance(panelManager, entity_page_gui.PanelManager)
+
+	page = panelManager.currentPage()
+
 	projectname = page.projectname
-	#window = self.parent().topLevelWidget()
+	mainWindow = page.app18.window
+	detailsTab = panelManager.detailsTab()
 	pasteBuffer = mainWindow.pasteBuffer
 	if pasteBuffer is None:
-		print 'ERROR: MainWindow.pasteBuffer is None'
+		LOG.warn('MainWindow.pasteBuffer is None')
 		pasteBuffer = mainWindow.pasteBuffer = {}
 
 	pasteBuffer.setdefault(projectname, {})
@@ -595,7 +599,8 @@ def copyPasteAssets(widget, controller, what):
 			shot = api.resolve('Shot', source_shot_id, joinedload=['assets'])
 			pasteBuffer = {'assets': shot.assets}
 
-	if what == 'copy_assets':
+	slected = page.pageGrid.selectedData()
+	if what=='copy_assets':
 		assets = []
 		if qshot._RELX+'assets' not in slected[0]:
 			QtGui.QMessageBox.information(widget, 'Error',
@@ -626,28 +631,38 @@ def copyPasteAssets(widget, controller, what):
 			return
 
 		for slectedShot in slected:
-			shot_assets = [x for x in slectedShot.get('assets', [])
-		                      if x['id'] not in paste_assets]
-			shot_assets.extend(paste_assets.values())
+			# Get assets that are already assigned to shot
+			shot_assets = [x for x in slectedShot.get(qshot._RELX+'assets', [])
+			               if x['id'] not in paste_assets]
 
-			assetboxes.save(mainWindow.qurrentPage,
-		              project_id = slectedShot['project_id'],
-		              shot_id = slectedShot['id'],
-		              assets = shot_assets,
-		              auto_create = False,
-		              commit = False,
-		              refreshGui = False)
+			# Add paste assets to existing assets
+			assign_assets = shot_assets + paste_assets.values()
+
+			assetboxes.save(page,
+			                project_id = slectedShot['project_id'],
+			                shot_id = slectedShot['id'],
+			                assets = assign_assets,
+			                auto_create = False,
+			                commit = False,
+			                refreshGui = False)
 
 		from qshot.sql.model import Asset
 		Asset.commit()
-		widget.reloadPanels()
+
+		if detailsTab:
+			detailsTab.reloadPanels()
+			detailsTab.repaint()
 
 	elif what=='clear_assets':
 		assetboxes.clear(widget, [x['id'] for x in slected], refreshGui=True)
-		widget.reloadPanels()
+		if detailsTab:
+			detailsTab.reloadPanels()
+			detailsTab.repaint()
+
 
 
 def clearShotData(widget, controller, what):
+	LOG.info('')
 	import qshot.api._base as api
 	shot = api.resolve('Shot', widget.current_entity)
 
