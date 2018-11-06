@@ -704,7 +704,7 @@ class EditMenu(QtGui.QMenu):
 		elif what in ('clear_all_shotdata', 'clear_shotdata', 'clear_vfxdata','clear_assets'):
 			shot_actions.clearShotData(daddy, daddy.formGrid, what)
 		else:
-			shot_actions.copyPasteAssets(daddy.PANELS, daddy.formGrid, what, refreshGui=False)
+			shot_actions.copyPasteAssets(daddy.PANELS, daddy.formGrid, what)
 
 		daddy.reloadPanels(reloadGrid=True)
 

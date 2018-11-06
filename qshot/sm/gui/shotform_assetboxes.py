@@ -215,6 +215,7 @@ def _refrshGuiAfterSave(SHOT, shot_id, parent, refreshGui):
 		grid = parent.mainPage.PANELS._detailsGrid()
 
 	grid.gridUpdater.injectColumn2017(**updateArgs)
+	grid.VIEW.repaint()
 	if refreshGui:
 		parent.reloadPanels()
 

@@ -751,13 +751,18 @@ def addAssets(page, shot, assets):
 	                  caller = 'shot_actions.dropAssets',
 	                  highlight = True)
 
+	# All this refresh gui code all over the place...
 	page.PANELS._mainGrid().gridUpdater.injectColumn2017(**updateArgs)
-	if page.PANELS.detailsGrid():
-		page.PANELS.detailsGrid().gridUpdater.injectColumn2017(**updateArgs)
+
+	detailsGrid = page.PANELS._detailsGrid()
+	if detailsGrid:
+		detailsGrid.gridUpdater.injectColumn2017(**updateArgs)
+		details = page.PANELS._detailsTab()
+		details.set_entity(details.current_entity, force=True)
 
 	# Reload LinkedAssetsTab subtab
 	from qshot.gui.pages.tabs import TABNAMES, LazyWidget
-	tab = page.PANELS.bottomPane().tabs[TABNAMES.shotPage_linkedAssets]
+	tab = page.PANELS._bottomPane().tabs[TABNAMES.shotPage_linkedAssets]
 	# No point reloading unless the shot we added assets to is actually selected
 	if not isinstance(tab, LazyWidget):
 		if any([s['id']==shot.id for s in page.selectedEntities()]):

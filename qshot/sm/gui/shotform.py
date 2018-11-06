@@ -489,7 +489,7 @@ class Details(QtGui.QWidget):
 		self.current_entity = None
 
 		if reloadGrid and currentEntity:
-			self.formGrid.load(selectRows=[currentEntity['id']])#, caller=caller)
+			self.grid.LOADER.reload17(select_rows=[currentEntity['id']])
 		elif reloadGrid:
 			self.formGrid.reload(caller=caller)
 
