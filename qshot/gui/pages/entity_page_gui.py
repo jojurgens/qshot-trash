@@ -815,3 +815,115 @@ class EntityPage_Gui(object):
 			return self.config_page.classes[what.capitalize()]
 
 		return qshot.core.get_page_module(self.page_type, self.projectname, what, default)
+
+
+class PageDebugMenu(QtGui.QMenu):
+	"""Bunch of commands for testing all the functionality on ``EntityPage_Gui``"""
+	def __init__(self, parent, page):
+		super(PageDebugMenu, self).__init__(parent)
+		self.setTearOffEnabled(True)
+		self.page = page
+		isinstance(page.GUI, EntityPage_Gui)
+
+	def _icon(self, name):
+		return qicons.Icon(qicons.ICONS, 'silly/%s.png' % name)
+
+	def showEvent(self, event):
+		page, ic = self.page, self._icon
+
+		self.clear()
+		if hasattr(self.page, '_NAME'):
+			qth.makeAction(self, self.page._NAME)
+		else:
+			qth.makeAction(self, str(self.page.__class__))
+		self.addSeparator()
+		if hasattr(page.GUI, 'hasPane'):
+			if page.GUI.hasPane(sideBarX=True):
+				qth.makeAction(self, 'Toggle SideBar',
+					           lambda: page.GUI.togglePane(sideBarX=True),
+				               ic('animal cachorro dog dogs icon'))
+
+				qth.makeAction(self, 'Toggle Right Pane',
+					           lambda: page.GUI.togglePane(editPaneX=True),
+				               ic('animal coelho icon rabbit rabbits'))
+
+				qth.makeAction(self, 'Toggle Bottom Pane',
+					           lambda: page.GUI.togglePane(subTabsX=True),
+				               ic('animal cow cows icon milk vaca'))
+
+				qth.makeAction(self, 'Toggle All Panes',
+					           lambda: page.GUI.toggleAllPanes(),
+				               ic('animal duck ducks icon pato'))
+		self.addSeparator()
+
+		qth.makeAction(self, 'centerTabWidget',
+                       lambda: self.highlightWidget('centerTabWidget', 'yellow'),
+                       ic('if_073-nauseated-face-1_3099479'))
+
+		qth.makeAction(self, 'topPage',
+                       lambda: self.highlightWidget('topPage', 'brown'),
+                       ic('if_Smile_SH_131553'))
+
+		qth.makeAction(self, 'mainGrid',
+                       lambda: self.highlightWidget('mainGrid', 'blue'),
+                       ic('christmas deco'))
+		self.addSeparator()
+
+		qth.makeAction(self, 'sidebar',
+                       lambda: self.highlightWidget('sidebar', 'maroon'),
+                       ic('if_090-ghost_3099462'))
+
+		qth.makeAction(self, 'bottomPane',
+                       lambda: self.highlightWidget('bottomPane', 'pink'),
+                       ic('if_Pumpkin_205622'))
+
+		qth.makeAction(self, 'rightPane',
+                       lambda: self.highlightWidget('rightPane', 'orange'),
+                       ic('if_212-Santa-Claus-1_3099535'))
+		self.addSeparator()
+
+
+		qth.makeAction(self, 'detailsTab',
+                       lambda: self.highlightWidget('detailsTab', 'green'),
+                       ic('christmas clot'))
+
+		qth.makeAction(self, 'detailsPage',
+                       lambda: self.highlightWidget('detailsPage', 'red'),
+                       ic('christmas deco'))
+
+		qth.makeAction(self, 'detailsGrid',
+                       lambda: self.highlightWidget('detailsGrid', 'orange'),
+                       ic('if_079-clown-face_3099473'))
+
+		qth.makeAction(self, 'detailsForm',
+                       lambda: self.highlightWidget('detailsForm', 'fuchsia'),
+                       ic('if_090-ghost_3099462'))
+
+
+		self.addSeparator()
+
+		qth.makeAction(self, 'Adjust Gui',
+	                   lambda *x: adjustGui(page),
+		               ic('animal ape apes icon macaco monkey monkeys'))
+
+		qth.makeAction(self, 'Show Log Window',
+	                lambda: self.page.app18.execute_command(c.CMD_SHOW_LOGWINDOW),
+	                qshot.ROOT_EXTERNAL+ '/logview/ui/atagar.com__section_devLog.png')
+
+		qth.makeAction(self, 'Wing Debug',
+		               lambda: self.page.app18.debug.wing_debug(),
+		               r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png")
+
+		qth.makeAction(self, 'Reload Code',
+		               lambda: self.page.app18.debug.reload_scripts(),
+		               qicons.actions.refresh)
+
+		super(PageDebugMenu, self).showEvent(event)
+
+	def adjustGui(self, page):
+		import qshot.scratch
+		reload(qshot.scratch)
+		qshot.scratch.removeMargins(page)
+
+	def highlightWidget(self, what, color):
+		self.page.PANELS.highlight(what, color)

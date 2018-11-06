@@ -99,27 +99,13 @@ class ToolBar(QtGui.QToolBar):
 		pass
 
 	def add_last(self):
-		self._debugButton = qtw.FlatHoverButt2(self, icon=qicons.icons.firebug_16.QIcon,
-		                                       fixedSize=(20,20))
-		self._debugButton._PageDebugMenu = PageDebugMenu(self._debugButton, self.page)
-		self._debugButton.setMenu(self._debugButton._PageDebugMenu)
-		self.addWidget(self._debugButton)
-
-		project = self.config_page.get('project', {})
-		# MovieDrop has no project
-		if 'config' not in project:
-			print "BUG 2015-04-12 - project['config'] MISSING!!\n"
-			project['config'] = {}
-
-##		# show button for opening TaskStatus window (deprecating)
-##		show_taskstatus_button = project['config'].get('toolbar_task_status_button', [])
-##		if self.page_type in show_taskstatus_button\
-##		   and not self.config_page['is_subtab']:
-##			import qshot.gui.actions as actions
-##			self.status_gui_button = actions._show_task_status_action(
-##			    self.topLevelWidget(), 'button', 'Asset', project['code'])
-##			self.addWidget(self.status_gui_button)
-
+		if qshot.DEV:
+			from pages.entity_page_gui import PageDebugMenu
+			self._debugButton = qtw.FlatHoverButt2(self, icon=qicons.icons.firebug_16.QIcon,
+				                                   fixedSize=(20,20))
+			self._debugButton._PageDebugMenu = PageDebugMenu(self._debugButton, self.page)
+			self._debugButton.setMenu(self._debugButton._PageDebugMenu)
+			self.addWidget(self._debugButton)
 
 	def topLevelWidget(self):
 		widget = self
@@ -127,7 +113,6 @@ class ToolBar(QtGui.QToolBar):
 			widget = self.parent()
 			if isinstance(widget, QtGui.QMainWindow):
 				return widget
-
 
 	def _add_create_button(self, force=False, label=''):
 		if not self.pageIsSubtab():
@@ -347,55 +332,3 @@ def make_iconbutton(owner, layout, text, iconPath, signal=None,
 		button.setStatusTip(tooltip)
 
 	return button
-
-
-class PageDebugMenu(QtGui.QMenu):
-	#----------------------------------------------------------------------
-	def __init__(self, parent, page):
-		super(PageDebugMenu, self).__init__(parent)
-		self.setTearOffEnabled(True)
-		self.page = page
-		from pages.entity_page_gui import EntityPage_Gui
-		isinstance(page.GUI, EntityPage_Gui)
-		if hasattr(self.page, '_NAME'):
-			qth.makeAction(self, self.page._NAME)
-		else:
-			qth.makeAction(self, str(self.page.__class__))
-		self.addSeparator()
-		if hasattr(page.GUI, 'hasPane'):
-			if page.GUI.hasPane(sideBarX=True):
-				qth.makeAction(self, 'Toggle SideBar',
-					           lambda: page.GUI.togglePane(sideBarX=True))
-
-				qth.makeAction(self, 'Toggle Right Pane',
-					           lambda: page.GUI.togglePane(editPaneX=True))
-
-				qth.makeAction(self, 'Toggle Bottom Pane',
-					           lambda: page.GUI.togglePane(subTabsX=True))
-
-				qth.makeAction(self, 'Toggle All Panes',
-					           lambda: page.GUI.toggleAllPanes())
-		self.addSeparator()
-
-
-		def adjustGui(page):
-			import qshot.scratch
-			reload(qshot.scratch)
-			qshot.scratch.removeMargins(page)
-
-		qth.makeAction(self, 'Adjust Gui',
-	                   lambda *x: adjustGui(page),
-	                   qicons.stupid.trollface,)
-
-
-		qth.makeAction(self, 'Show Log Window',
-	                lambda: self.page.app18.execute_command(c.CMD_SHOW_LOGWINDOW),
-	                qshot.ROOT_EXTERNAL+ '/logview/ui/atagar.com__section_devLog.png')
-
-		qth.makeAction(self, 'Wing Debug',
-		               lambda: self.page.app18.debug.wing_debug(),
-		               r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png")
-
-		qth.makeAction(self, 'Reload Code',
-		               lambda: self.page.app18.debug.reload_scripts(),
-		               qicons.actions.refresh)
