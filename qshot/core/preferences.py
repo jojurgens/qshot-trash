@@ -168,7 +168,8 @@ class Preferences(object):
 					# stuff we dont care about
 					#if name in ('qshot_eventlog3',):
 					#	continue
-					self._log.RAISE('Duplicate objectName: %s' % name)
+					_LOG.warn('Duplicate objectName: %s' % name)
+					continue
 				# The save preference methods are named differently, to make
 				# them easier to locate when searching for usages.
 				if hasattr(item, 'appPrefs_sidebarGetState'):
