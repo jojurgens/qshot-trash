@@ -550,6 +550,19 @@ class EntityPage_Gui(object):
 		else:
 			lazyWidget = self.page_layout.centerTabWidget.currentWidget()
 			lazyWidget.buildLazyWidget()
+			try:
+				# Attempt to set same selection on ShotForms' grid/form as main
+				# grid. This is kind'a buggy, as setting selection doesn't work
+				# when the ShotForm grid is grouped. Also ran into a bunch of
+				# problems with inifite recursion on selection signals, so be
+				# careful with this!
+				detailsTab = self.page.PANELS._detailsTab()
+				detailsTab.entity_page.pageGrid.clearSelection()
+				detailsTab.select_rows_like_daddy() # infinite selection signal loop, damnit
+			except:
+				pass
+
+		# Selection may be out of sync, so clear subtabs to be on the safe side
 		if self.sub_tabs:
 			self.sub_tabs.clearTabs()
 
