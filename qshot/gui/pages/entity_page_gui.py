@@ -78,8 +78,11 @@ class PanelManager(object):
 		called from the ``EntityPage_Gui`` for the main panel or from the page
 		embedded in the DetailsPanel
 		"""
-		widget = self._mainPage().GUI.panels['main'].page_layout.centerTabWidget
-
+		try:
+			pageLayout  = self._mainPage().GUI.panels['main'].page_layout
+			widget = getattr(pageLayout, 'centerTabWidget')
+		except:
+			widget = None
 		from qshot.qt.widgets.stateful2 import StatefulTabWidget
 		isinstance(widget, StatefulTabWidget)
 		return widget
@@ -165,6 +168,9 @@ class PanelManager(object):
 		if tabw:
 			tabw.setCurrentIndex(1)
 
+	def hasDetails(self):
+		return self._centerTabWidget() is not None
+
 	def highlight(self, what, color):
 		if what == 'mainGrid':
 			self.goToMainTab()
@@ -174,7 +180,7 @@ class PanelManager(object):
 		widget = getattr(self, what)
 		if 'PageGrid' in str(widget):
 			widget = widget.view3()
-		elif what=='_detailsForm':
+		elif what=='detailsForm':
 			widget = getattr(widget.gui, 'mainFrame_left', None)
 		elif not isinstance(widget, QtGui.QWidget):
 			widget = widget.widget
@@ -897,6 +903,7 @@ class PageDebugMenu(QtGui.QMenu):
 
 	def showEvent(self, event):
 		page, ic = self.page, self._icon
+		hasDetails = self.page.PANELS.hasDetails()
 
 		self.clear()
 		if hasattr(self.page, '_NAME'):
@@ -925,7 +932,8 @@ class PageDebugMenu(QtGui.QMenu):
 
 		qth.makeAction(self, 'centerTabWidget',
                        lambda: self.highlightWidget('centerTabWidget', 'yellow'),
-                       ic('if_073-nauseated-face-1_3099479'))
+                       ic('if_073-nauseated-face-1_3099479'),
+		               enabled = hasDetails)
 
 		qth.makeAction(self, 'mainPage',
                        lambda: self.highlightWidget('mainPage', 'brown'),
@@ -952,20 +960,23 @@ class PageDebugMenu(QtGui.QMenu):
 
 		qth.makeAction(self, 'detailsTab',
                        lambda: self.highlightWidget('detailsTab', 'green'),
-                       ic('christmas clot'))
+                       ic('christmas clot'),
+		               enabled = hasDetails)
 
 		qth.makeAction(self, 'detailsPage',
                        lambda: self.highlightWidget('detailsPage', 'red'),
-                       ic('christmas deco'))
+                       ic('christmas deco'),
+		               enabled = hasDetails)
 
 		qth.makeAction(self, 'detailsGrid',
                        lambda: self.highlightWidget('detailsGrid', 'orange'),
-                       ic('if_079-clown-face_3099473'))
+                       ic('if_079-clown-face_3099473'),
+		               enabled = hasDetails)
 
 		qth.makeAction(self, 'detailsForm',
                        lambda: self.highlightWidget('detailsForm', 'fuchsia'),
-                       ic('if_090-ghost_3099462'))
-
+                       ic('if_090-ghost_3099462'),
+		               enabled = hasDetails)
 
 		self.addSeparator()
 

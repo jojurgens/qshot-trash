@@ -761,6 +761,7 @@ class EntityPage(object):
 		self._loadlog.debug("%s page _on_sidebar_filters_changed() - caller: %s" \
 				      % (self.page_type, caller))
 		caller += '/_on_sidebar_filters_changed'
+
 		if self.config_page.is_subtab:
 			qshot.RAISE_HELL("_on_sidebar_filters_changed isn't supposed to be called on subtabs, I think...")
 

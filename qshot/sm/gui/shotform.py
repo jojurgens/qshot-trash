@@ -65,8 +65,8 @@ class Details(QtGui.QWidget):
 
 		# Resuse same object as on main page, for getting to all the different
 		# panels and grid on both mainpage and this page, and so on. There's a
-		# lot of trash code all over the place that attempths to get hold of
-		# various panels, grids and widgetsm, that can all be accessed much more
+		# lot of trash code all over the place that attempts to get hold of
+		# various panels, grids and widgets, that can all be accessed much more
 		# easily by using this class instead
 		self.PANELS = mainPage.PANELS
 
