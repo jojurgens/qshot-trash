@@ -184,6 +184,8 @@ def assets_linked_to_seqshots(link_type, link_ids, execute=False):
 		return condition
 
 
+
+@loggers.calltime(0.15, LOG)
 def get_users_per_step(entity_type='', project_id='', step='', count=True,
                        thumbnail=False, scoped_session=False):
 	"""
@@ -265,7 +267,6 @@ def get_users_per_step(entity_type='', project_id='', step='', count=True,
 		INNER JOIN USER ON User.id = `x_Task_User_1`.`User_id`
 		GROUP BY User.id
 		ORDER BY User.name /* 8798 */""")
-
 	query = '\n'.join(query)
 
 	result = db.execute(query,
@@ -274,19 +275,30 @@ def get_users_per_step(entity_type='', project_id='', step='', count=True,
 	                              'step': step,
 	                              'hellooo': '230292',
 	                              'project_id': project_id})
-	tm = time.time()
-	logfunc = qshot.loggers2.chooseLevel(LOG, tm, 0.1)
-	logfunc('get_users_per_step() took %s seconds' % (time.time()-tm))
+
+	tm = time.time()-tm
+	logfunc = loggers.chooseLevel(LOG, tm, 0.1)
+	logfunc('get_users_per_step() took {:.2f} seconds'.format(tm))
+
 	return result
 
+#@loggers.calltime(0.5, LOG)
 def get_user_task_count_by_step(entity_type, project_id,
                                 print_timing=False, scoped_session=False):
 	"""Calls ``get_users_per_step`` for each task step on given ``entity_type``
 	in given ``project``."""
+	tm = time.time()
 	LOG.debug('%s, %s' % (entity_type, project_id))
 	import qshot.config_tasks as config_tasks
 	users = {}
 	for step in config_tasks.get_steps(entity_type, project_id):
 		users[step] = get_users_per_step(entity_type, project_id, step,
 		                                 scoped_session=scoped_session)
+
+	tm = time.time()-tm
+	logfunc = loggers.chooseLevel(LOG, tm, 0.6)
+	logfunc('get_user_task_count_by_step() took {:.2f} seconds for {} steps'
+	        .format(tm, len(users)))
+	print(('get_user_task_count_by_step() took {:.2f} seconds for {} steps'
+	        .format(tm, len(users))))
 	return users

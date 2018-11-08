@@ -1587,6 +1587,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 	##		self.model().dataChanged.emit(index, index, [Qt.DisplayRole])
 	## delegate.qt5_emit.connect(self.qt5crash)
 
+	#@loggers2.calltime(0.1)
 	def _setDelegates(self, wordwrap_list=True):
 		self._log.debug('')
 		self.delegates = {}
