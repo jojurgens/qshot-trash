@@ -80,7 +80,7 @@ def startup(applyStyle='', getQtModules=False):
 	quickly as possible after startup, without having to load all of qshot.qt.
 	Probably redundant
 	"""
-	if not applyStyle:
+	if applyStyle=='':
 		import _qshot_bootstrap
 		applyStyle = _qshot_bootstrap.parse_args()['style']
 
@@ -153,9 +153,13 @@ class _SplashScreenDummy:
 SPLASHSCREEN = _SplashScreenDummy()
 _SPLASHSCREEN_PATH = 'qshot_3.0_beta41.jpg'
 
-def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version=''):
+def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='', applyStyle='qshot'):
+	tm = time.time()
 	VERSION_COLOR = (44,44,44)
-	QtCore, QtGui, Qt, qapp = startup(getQtModules=True)
+	# Do the very first initial import of Qt modules.
+	# We DO NOT use qshot.qt, in order to reduce the time spent before the
+	# splashscreen shows (premature optimization is our specialty!)
+	QtCore, QtGui, Qt, qapp = startup(applyStyle=False, getQtModules=True)
 
 	X = {'versionColor': (66,66,66),
          'drawLogo': False,
@@ -258,6 +262,13 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version=''):
                                        Qt.KeepAspectRatio, Qt.SmoothTransformation)
 	SPLASH = Splash(splash_pix)
 	SPLASH.show()
+
+	if applyStyle:
+		tm = time.time()
+		import qshot.qt.style
+		qshot.qt.style.applyStyle(applyStyle, QT_VERSION)
+		if _PRINT_TIMING:
+			print('IMPORT QSHOT.QT {0:.2f}'.format(time.time()-tm))
 
 	if 'python' in sys.executable:
 		qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
