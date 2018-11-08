@@ -416,15 +416,16 @@ class SideBar(object):
 			self._log.warning('Not all boxes saved')
 
 		save['prefs_saved'] = dt.datetime.now()
+		save['-hello/SideBar.appPrefs_sidebarGetState'] = self.objectName()
 
 		# Probably insert updated dict into existing saved prefs dict,
 		# since that's also set on a lot of child boxes and other widget
 		self.sideBarPrefs.clear()
 		self.sideBarPrefs.update(save)
-		import pprint
-		print('%s #934uydd' % '#'*100)
-		pprint.pprint(save)
-		print
+		#import pprint
+		#print('%s #934uydd' % '#'*100)
+		#pprint.pprint(save)
+		#print
 		return save
 
 	def __signals(self): pass

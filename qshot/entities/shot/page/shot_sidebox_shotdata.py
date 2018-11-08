@@ -1,3 +1,5 @@
+from __future__ import print_function
+
 import qshot
 import qshot.qt.qthelpers as qth
 from  qshot.qt import QtGui, QtCore, Qt
@@ -185,6 +187,15 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 			# Restore value in TextSearch combo
 			qth.setComboValue(self.textSearchColumns, textSearch, True)
 
+	def appPrefs_boxApplyState(self, *args, **kwargs): # self._appPrefsPassToBox, self.objectName()
+		if qshot.DEV and self._appPrefsPassToBox:
+			print('\nBox_shotData: <%s> #9389202823' % self.objectName())
+			print('-hello/Box2._getSettingsData: %s' % self._appPrefsPassToBox['-hello/Box2._getSettingsData'])
+			for k, v in self._appPrefsPassToBox.items():
+				if isinstance(v, dict):
+					print('   {:.<15}{}'.format(k, v['value']))
+		super(Box_ShotData, self).appPrefs_boxApplyState(*args, **kwargs)
+
 
 def Box_SmShotData__getCondition(self, caller):
 	LOG.nag('')
@@ -228,7 +239,7 @@ def Box_SmShotData__getCondition(self, caller):
 	if entries:
 		filters = {
 			'operator': 'all',
-			'hello': 'Box_SmShotData.filters',
+			'-hello/Box_SmShotData.getCondition': ('3iu393wuh9', self.objectName()),
 			'conditions': entries
 		}
 	else:

@@ -121,10 +121,12 @@ class Preferences(object):
 	def get(self, key, default=_marker):
 		_LOG.debug("Get preferences for '%s'" % key)
 		# Hack - when creating a duplicate page, reuse prefs from first one
-		for x in '[1] [2] [3] [4] [5] [6] [7] [8] [9]'.split(' '):
-			if x in key:
-				key = key.replace(x, '[0]')
-				break
+		# YOU FUCKING BALL OF WOOL
+		##for x in '[1] [2] [3] [4] [5] [6] [7] [8] [9]'.split(' '):
+		##	if x in key:
+		##		key = key.replace(x, '[0]')
+		##		break
+		# Todo: When creating a NEW MultiPage, reuse the prefs for the CURRENTLY visible page
 		if key in self.__dict__:
 			x = self.__dict__[key]
 		elif key in self.children.keys():

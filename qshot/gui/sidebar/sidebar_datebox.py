@@ -230,7 +230,9 @@ class VersionDateBox(DateBox):
 
 	def appPrefs_boxApplyState(self, blockSignals=True):
 		for k, v in self._appPrefsPassToBox.items():
-			if k == 'enabled':
+			if k.startswith('-hello'):
+				pass # debug data
+			elif k == 'enabled':
 				self.setActive(v)
 			else:
 				widget = getattr(self.gui, 'w_'+k)

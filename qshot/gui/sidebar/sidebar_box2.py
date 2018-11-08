@@ -149,7 +149,9 @@ class Box2(q.QFrame):
 		return settings
 
 	def _getSettingsData(self):
-		return self.getGuiValues()
+		values = self.getGuiValues()
+		values['-hello/Box2._getSettingsData'] = self.objectName()
+		return values
 
 
 
