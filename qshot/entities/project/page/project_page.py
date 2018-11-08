@@ -61,7 +61,7 @@ class Page(entity_page.EntityPage):
 			self.GUI.page_layout.pagelayout_filters_changed.connect(
 			    lambda flt: self.load(filters=flt, caller='build>pagelayout_filters_changed'))
 		except Exception as err:
-			print 'ERROR', err
+			self._log.error(repr(err))
 
 ##		doc = '''Searches for given text in Name, Product/Client, Agency,
 ##Description, Tags, Director, Art Director - and path to Root, Online, and Movie.

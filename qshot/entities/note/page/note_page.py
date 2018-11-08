@@ -26,8 +26,12 @@ _LOGNAME = get_logname(__file__)
 """
 # 3.0
 
+import qshot.loggers2 as loggers
+_LOGNAME = loggers.getLogName(__file__)
 
 class NoteLoadManager(entity_page.LoadManager):
+	_log = loggers.getLogger(_LOGNAME+'.NoteLoadManager')
+
 	def gigaLoad(self, filters=None, clear=True, force=False, inject=None,
 	             caller='', injectRows2018=False, **swallow):
 		#self._log.info(str(len(rows))+' rows')
@@ -48,10 +52,11 @@ class NoteLoadManager(entity_page.LoadManager):
 				filters = scratch.DEFAULT_FILTERS
 			result_old = scratch_old.find_notes_old(None, filters, add_project=True)
 			if len(result) == len(result_old):
-				assert sorted([x['id'] for x in result]) == sorted([x['id'] for x in result_old])
-				print('Old new note match: %i/%i' % (len(result), len(result_old)))
+				if not sorted([x['id'] for x in result]) == sorted([x['id'] for x in result_old]):
+					qshot.RAISE_HELL('Old new note match: %i/%i' % (len(result), len(result_old)))
+				#self._log.debug('Old new note match: %i/%i' % (len(result), len(result_old)))
 			else:
-				print('Old new note query mismatch: %i/%i' % (len(result), len(result_old)))
+				qshot.RAISE_HELL('Old new note query mismatch: %i/%i' % (len(result), len(result_old)))
 				result_old = scratch_old.find_notes_old(None, filters, add_project=True)
 
 
@@ -178,7 +183,7 @@ class Page(entity_page.EntityPage, playback.PlaybackMixin):
 	        'thumbnailRatio': 1.77777777
 	    }
 	}
-	__debug = register_logger(_LOGNAME+'.Page').debug
+	_log = loggers.getLogger(_LOGNAME+'.Page')
 
 	def __init__(self, *args, **kwargs):
 		super(Page, self).__init__(*args, **kwargs)

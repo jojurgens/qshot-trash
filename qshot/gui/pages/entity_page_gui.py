@@ -491,7 +491,7 @@ class EntityPage_Gui(object):
 			qth.setValue(sidebar.SEARCH_FIELD_UGLY_HACK, saved_text, True)
 			sidebar.SEARCH_FIELD_UGLY_HACK.updateClearButton(saved_text)
 
-		if qshot.debug.PRINTING['build_main_gui']:
+		if qshot.debug.PRINTING.build_main_gui:
 			print('BUILD SIDEBAR: %s sec # 83jhd' % round(ttm()-tm, 3))
 		return sidebar
 

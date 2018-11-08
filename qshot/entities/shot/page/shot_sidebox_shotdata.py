@@ -188,9 +188,10 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 			qth.setComboValue(self.textSearchColumns, textSearch, True)
 
 	def appPrefs_boxApplyState(self, *args, **kwargs): # self._appPrefsPassToBox, self.objectName()
-		if qshot.DEV and self._appPrefsPassToBox:
+		if qshot.debug.PRINTING.Box_ShotData_applyPrefs and self._appPrefsPassToBox:
 			print('\nBox_shotData: <%s> #9389202823' % self.objectName())
-			print('-hello/Box2._getSettingsData: %s' % self._appPrefsPassToBox['-hello/Box2._getSettingsData'])
+			print('-hello/Box2._getSettingsData: %s'
+			      % self._appPrefsPassToBox.get('-hello/Box2._getSettingsData'))
 			for k, v in self._appPrefsPassToBox.items():
 				if isinstance(v, dict):
 					print('   {:.<15}{}'.format(k, v['value']))

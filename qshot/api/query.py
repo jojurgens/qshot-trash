@@ -625,7 +625,7 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 			but the test below doesnt seem to mgive any different results
 			"""
 			shot_query = shot_query.group_by(table.id)
-			print "Group task query by parent.id"
+			##print "Group task query by parent.id"
 ##		for alias in aliases[:-1]:
 ##			shot_query = shot_query.group_by(alias.id)
 	return shot_query

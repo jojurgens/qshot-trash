@@ -29,9 +29,7 @@ else:
 
 
 if __name__=='__main__':
-	tm = time.time()
 	qapp, splashscreen = _init_qt.show_qshot_splashscreen(qshot_version=bootstrap.__version__)
-	print 'init qt', round(time.time()-tm, 3)
 
 	import qshot.gui.manage
 	app, gui = qshot.gui.manage.launch(parent=None,

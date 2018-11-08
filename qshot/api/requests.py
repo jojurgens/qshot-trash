@@ -299,6 +299,6 @@ def get_user_task_count_by_step(entity_type, project_id,
 	logfunc = loggers.chooseLevel(LOG, tm, 0.6)
 	logfunc('get_user_task_count_by_step() took {:.2f} seconds for {} steps'
 	        .format(tm, len(users)))
-	print(('get_user_task_count_by_step() took {:.2f} seconds for {} steps'
-	        .format(tm, len(users))))
+	##print(('get_user_task_count_by_step() took {:.2f} seconds for {} steps'
+	##        .format(tm, len(users))))
 	return users

@@ -94,8 +94,7 @@ def applyQshotStyle(widget = None,
 	elif time.time()-TM >   1:
 		LOG.warn(', '.join(timing))
 
-	#return timing
-	print( '\n'.join(timing['text']))
+	#print( '\n'.join(timing['text']))
 
 def applyQDarkStyleSheet(qt_version):
 	"""

@@ -56,7 +56,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			for k in ('id','code','type','type','entity_type',
 			          'project', 'path_root', 'path_ref'):
 				entry[k] = ent.get(k)
-			print entry
 
 		files = load.load_filelist(self, data, context,
 		                           filters=filters)

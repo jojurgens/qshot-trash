@@ -107,9 +107,9 @@ class SideBarGui(stateful.StatefulScrollArea):
 		if any([x not in boxOrder for x in boxes]):
 			# New box has been added since last time prefs were saved.
 			# Just restore defaults - anything else is too much hassle
-			print('Restore box order old/new: %i/%i items - old: %s - new: %s'
-			      % (len(boxOrder), len(boxes.keys()),
-			         sorted(map(str, boxOrder)), sorted(boxes.keys())))
+			self._log.info('Restore box order old/new: %i/%i items - old: %s - new: %s'
+			               % (len(boxOrder), len(boxes.keys()),
+			                  sorted(map(str, boxOrder)), sorted(boxes.keys())))
 			boxOrder = boxes.keys()
 
 		self.boxes = qshot.odict()

@@ -13,6 +13,7 @@ This script chooses which version of Qt to use. The default is PyQt4, but this i
 
 import os, sys, time
 OVERRIDE_QT_VERSION = ''
+_PRINT_TIMING = True
 
 def set_qt_globals():
 	"""
@@ -136,6 +137,8 @@ def startup(applyStyle='', getQtModules=False):
 	if applyStyle:
 		import qshot.qt.style
 		qshot.qt.style.applyStyle(applyStyle, QT_VERSION)
+		if _PRINT_TIMING:
+			print('IMPORT QSHOT.QT {0:.2f}'.format(time.time()-tm))
 
 	if getQtModules:
 		return QtCore, QtGui, Qt, qapp
@@ -262,6 +265,9 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='', apply
                                        Qt.KeepAspectRatio, Qt.SmoothTransformation)
 	SPLASH = Splash(splash_pix)
 	SPLASH.show()
+
+	if _PRINT_TIMING:
+		print('Showed splashscreen in {0:.2f}'.format(time.time()-tm))
 
 	if applyStyle:
 		tm = time.time()

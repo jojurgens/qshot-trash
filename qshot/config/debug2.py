@@ -1,21 +1,23 @@
 import os as _os
 from beta import *
-USERNAME = _os.getenv('USER', _os.getenv('USERNAME')).lower()
-
-
-## Try to load api and stuff without having to import gui config. Causing pain in Py3
-#_IMPORT_GUICONFIG = True
+from qshot.startup import DEV as _DEV
 
 
 WARNINGS   = {'api': False}
 EXCEPTIONS = {'api': False}
-PRINTING   = {'disabled': True,
-              'build_main_gui': False,
-              'create_filmstrip': False,
-              'create_thumbnails': False,
-              'create_thumbnails_detailed': False}
 
-#_NO_VALUE = -666.12345 # sometimes we want to use None, '' or 0; so test against this
+class PRINTING:
+	enabled = False
+	build_main_gui = enabled
+	Box_ShotData_applyPrefs = _DEV
+	truthy_query = enabled
+	do_custom_search = enabled
+	qgrid_data_inited_rows = _DEV
+	settings_save = _DEV
+	sb_getQubeFilters = False
+	sb_tasks_getPrefs = enabled
+	filmstrip_refreshThread = enabled
+	filmstrip_layoutChanged = enabled
 
 
 # -----------------------------------------------------------------------------

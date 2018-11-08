@@ -347,7 +347,7 @@ class SideBar(sidebar.SideBar):
 		changed, so that the content of that one remains the same.
 
 		When restoring saved settings, forcedValues is passed. Should explain that"""
-		print ' ** SideBar.loadFilterBoxes() start'
+		self._log.info(' ** SideBar.loadFilterBoxes() start')
 		#print '     # ' + '\n     # '.join(qshot.lib.debug.simple_traceback()[-8:-1])
 
 		assert forceSavedValues is None
@@ -373,8 +373,8 @@ class SideBar(sidebar.SideBar):
 					box.loadTaskBox(guiValues, restoringSettings=restoringSettings)
 		if not tsb_debug.THREADED_LOAD:
 			self._log.notice('Finished TaskFilterBox load in {0:.2f} sec'.format(time.time()-tm))
-			print('Finished TaskFilterBox load in {0:.2f} sec # 9981'.format(time.time()-tm))
-			print '-'*100
+			##print('Finished TaskFilterBox load in {0:.2f} sec # 9981'.format(time.time()-tm))
+			##print '-'*100
 
 
 	def reloadBox(self, code):
@@ -405,16 +405,17 @@ class SideBar(sidebar.SideBar):
 		del guiFilters['conditions']
 		save['guiFilters'] = guiFilters
 
-		print '+=+=+=task.SideBar PREFS+=+=+=+=+=+=+=+=+=+=+=+=+=+==+=+=+=+=+=+ #039309348'
-		for k,v in save.items():
-			if k!='guiFilters' and v:
+		if qshot.debug.PRINTING.sb_tasks_getPrefs:
+			print '+=+=+=task.SideBar PREFS+=+=+=+=+=+=+=+=+=+=+=+=+=+==+=+=+=+=+=+ #039309348'
+			for k,v in save.items():
+				if k!='guiFilters' and v:
+					if v:
+						print k.ljust(18,'.')+str(v)
+			print 'guiFilters:'
+			for k,v in save['guiFilters'].items():
 				if v:
-					print k.ljust(18,'.')+str(v)
-		print 'guiFilters:'
-		for k,v in save['guiFilters'].items():
-			if v:
-				print '  ',k.ljust(18,'.')+str(v)
-		print '+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+==+=+=+=+=+==+'
+					print '  ',k.ljust(18,'.')+str(v)
+			print '+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+==+=+=+=+=+==+'
 		return save
 
 	def restoreSidebarSettings_2019(self, caller=''):

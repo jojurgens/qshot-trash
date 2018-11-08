@@ -19,6 +19,7 @@ if __name__=='__main__':
 		x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
+
 	import _qshot_bootstrap, _init_qt
 	_qapp, _SPLASHSCREEN = _init_qt.show_qshot_splashscreen()
 
@@ -254,7 +255,9 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		else:
 			windowTitle = 'Qshot %s' % qshot.__version__
 
-		print('STARTED QSHOT in {0:.2f} sec'.format(self.app.gui._timing['startup']))
+		msg = ('STARTED QSHOT in {0:.2f} sec'.format(self.app.gui._timing['startup']))
+		self._log.notice(msg); print(msg)
+
 		self.setWindowTitle(windowTitle)
 
 		if hasattr(self, 'BUILDING_WINDOW'):

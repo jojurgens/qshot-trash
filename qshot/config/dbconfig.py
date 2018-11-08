@@ -1,6 +1,7 @@
 # A lot of different config that we will eventually movie into the database
 # Just putting them here, so we can refactor it later
 import time
+import qshot
 import qshot.sql.model as m
 TRUTHY_QUERIES = 0
 
@@ -58,7 +59,8 @@ class BooleanConfig(object):
 		column = result[0].keys()[0]
 		result = sorted(set([x[column] for x in result
 		                     if x[column] not in ('',None)]))
-		print('Truthy query: {0:.2f} sec - {1}'.format(time.time()-tm, querystr))
+		if qshot.debug.PRINTING.truthy_query:
+			print('Truthy query: {0:.2f} sec - {1}'.format(time.time()-tm, querystr))
 		return result
 
 

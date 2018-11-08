@@ -102,7 +102,7 @@ class UserListMenu(QtGui.QMenu):
 
 	def _make_menu(self, menu, users, selectUser):
 		# separate users so those that have `assign_tasks` come first
-		print '\n', menu.objectName()
+		##print '\n', menu.objectName()
 		users1 = [x for x in users if x['assign_tasks']]
 		users2 = [x for x in users if not x['assign_tasks']]
 

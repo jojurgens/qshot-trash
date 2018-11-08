@@ -9,6 +9,7 @@ time being.
 import datetime as dt
 import time
 import pprint
+import qshot
 import qshot.qt.qthelpers as qth
 
 
@@ -117,10 +118,10 @@ def getQubeFilters(project_id, values):
 		        'operator': 'all'}],
 		    'operator': 'any'
 		})
-
-		print '='*100
-		pprint.pprint(filters)
-		print '.'*100
+		if qshot.debug.PRINTING.sb_getQubeFilters:
+			print '='*100
+			pprint.pprint(filters)
+			print '.'*100
 
 	if statuses and values['enable_date_search']:
 		date = values['date']

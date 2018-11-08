@@ -8,8 +8,8 @@ import qshot.icons2 as qicons
 import qshot.config as CONFIG
 from qshot.qt import QtCore
 from qshot.lib.dicts import DictMixin
-from qshot.loggers import register_logger
-_LOG = register_logger('qshot.PREFS.old')
+import qshot.loggers2 as loggers
+_LOG = loggers.getLogger(loggers.getLogName(__file__))
 
 DRAGDROP_HACK_USJA_BUSJA = {}
 _marker = object
@@ -237,6 +237,7 @@ class GuiConfig(object):
 		# Stuff that we've moved to app.preferences:
 		self.savedQsettings.pop('playback', None)
 
+	@loggers.calltime(0.1, _LOG)
 	def save(self):
 		_LOG.debug('')
 		tm = time.time()
@@ -291,7 +292,7 @@ class GuiConfig(object):
 		qsettings.setValue('solan_seqCol_hack', True)
 		qsettings.setValue('dragDrop', self.savedQsettings['dragDrop'])
 		qsettings.setValue('fontSize', getattr(self,'fontSize', None))
-		print('Saved settings in %s seconds'%round(time.time()-tm, 4))
+		##print('Saved settings in %s seconds'%round(time.time()-tm, 4))
 		return qsettings
 
 	def save_pages(self, qsettings):
@@ -416,10 +417,10 @@ def _fix_string_bools(x):
 	if isinstance(x, dict):
 		for k,v in x.items():
 			if v in ('true','True'):
-				print 'SETTING',k,v, '>', True
+				##print 'SETTING',k,v, '>', True
 				x[k] = True
 			elif v in ('false','False'):
-				print 'SETTING',k,v, '>', False
+				##print 'SETTING',k,v, '>', False
 				x[k] = False
 			elif isinstance(v, dict):
 				_fix_string_bools(v)

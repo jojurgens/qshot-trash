@@ -236,7 +236,6 @@ if __name__=='__main__':
 	from IPython.core.display import display, HTML
 	import qshot
 	qshot.debug.WARNINGS['api'] = False
-	qshot.debug.PRINTING['disabled'] = True
 	import qshot.api as api
 	from qshot.lib.debug import wing
 

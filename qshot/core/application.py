@@ -173,7 +173,6 @@ class Application(object):
 			self.set_project(project)
 		else:
 			self.project = None
-		print( self)
 
 	def __repr__(self):
 		return "<%s (%s/%s) at %s>" \

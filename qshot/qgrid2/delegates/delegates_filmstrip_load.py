@@ -142,7 +142,8 @@ class PixmapRefreshThread(QtCore.QThread):
 			timePassed = time.time() - self.timePassed
 			if self.parent().isVisible():
 				if timePassed < 4:
-					print('RefreshThread - Emit refresh (%s)' % timePassed)
+					if qshot.debug.PRINTING.filmstrip_refreshThread:
+						print('RefreshThread %i - Emit refresh (%s)' % (i+1, timePassed))
 					self.goBaby.emit(timePassed)
 				#	continue
 				#elif timePassed < 5:
@@ -261,8 +262,9 @@ class ThumbnailBaseClass(BaseDelegate):
 			if indexes:
 				view.model().dataChanged.emit(indexes[0], indexes[-1])
 
-			print('Emit layoutChanged: {0:.2f} - ({1})'
-			      .format(timePassed, view.CONTROLLER.objectName()))
+			if qshot.debug.PRINTING.filmstrip_layoutChanged:
+				print('Emit layoutChanged: {0:.2f} - ({1})'
+					  .format(timePassed, view.CONTROLLER.objectName()))
 			#LOADLOG.info('Emit layoutChanged ({:2f}) {} - {} indexes'
 			#             .format(timePassed, view.objectName(), len(view.visibleIndexes())))
 			#view.model().layoutChanged.emit()
