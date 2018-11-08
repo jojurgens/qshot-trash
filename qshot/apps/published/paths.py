@@ -15,10 +15,8 @@ class DefaultFile(qshot.sdict):
 		self.is_file = True
 		self.is_dir = False
 
-class CockSucker(qshot.sdict):
+class CockSucker(qshot.sdict): # so rude
 	pass
-
-
 
 def get_projectfiles2(entities, loadWhat, filters, multi_select):
 	""" Get all database records for projectfiles linked to given assets"""
@@ -38,7 +36,6 @@ def get_projectfiles2(entities, loadWhat, filters, multi_select):
 	querystr = api.format_query(query)
 	querystr = querystr.replace('`Asset`.id = [','`Asset`.id IN (')\
 	    .replace(']))',')))')
-	#.join((Department, Group.departments)).filter(Department.name == 'R&D')
 
 	# execute the query
 	all_files = api.db.execute(querystr)
@@ -49,11 +46,11 @@ def get_projectfiles2(entities, loadWhat, filters, multi_select):
 		f['entity'] = entities[f['asset_id']]
 		f['entity_type'] = 'ProjectFile'
 
-		# fuck me, what a hack - faen3812
+		# Oh look, a hack - faen3812
 		# set file_exists, file_created, etc for dev file
 		f['dev'] = api.publish.get_fucking_filedata(f['code'])
 
-		# same for published file
+		# Same for published file
 		mb = f['code'].replace('/dev/','/').replace('.ma','.mb')
 		f['pub'] = api.publish.get_fucking_filedata(mb)
 

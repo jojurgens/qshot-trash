@@ -28,7 +28,7 @@ class Box2(q.QFrame):
 	             sb_secretArgument=None, **swallow):
 		self._log = loggers.register_logger('qshot.SIDEBAR.Box2.%s' % self.__class__.__name__)
 
-		# various debug
+		# various debug..................................
 		if sb_secretArgument != 129129:
 			qshot.RAISE_HELL('sb_secretArgument 129129')
 		parent = qth.assertParent(parent)
@@ -37,13 +37,14 @@ class Box2(q.QFrame):
 			qshot.RAISE_HELL('box objectName')
 		if appPrefsPassToBox in (None, qshot.NULL):
 			qshot.RAISE_HELL('appPrefsPassToBox')
+		# ...............................................
 
 		super(Box2, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.widgets = []
 
 		QtGui.setObjectName2018(self, boxObjectName)
-		self.app18 = qshot.connect_app2018(self) # not needed
+		#self.app18 = qshot.connect_app2018(self) # not needed
 		self._appPrefsPassToBox = appPrefsPassToBox
 		self.config_page = config_page
 

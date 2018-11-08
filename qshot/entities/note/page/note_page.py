@@ -2,29 +2,14 @@ from __future__ import print_function
 import time
 import pprint
 import warnings
+
+import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.gui.pages.entity_page as entity_page
 import qshot.gui.pages.entity_page_gui as entity_page_gui
 import qshot.gui.pages.playback as playback
-from qshot.loggers import get_logname, register_logger
 import qshot.entities.note.page.note_menu as note_menu
 import qshot.entities.note.page.note_toolbar as note_toolbar
-_LOGNAME = get_logname(__file__)
-"""
-2.6.3 rollbar reporting
-
-		try:
-			self.toolBar.sig_note_filters_changed.connect(self.load)
-		except Exception as err:
-			warnings.warn(repr(err))
-			tm = time.time()
-			rollbar = qshot.get_rollbar()
-			rollbar.report_message('NotePage sig_note_filters_changed2', 'warning',
-				                   payload_data = {'PAYLOAD': 123,'PAYLOAD2':3939},
-				                   extra_data = self._debug_info(detailed=True))
-			print 'RULLEBAR', round(time.time()-tm, 3)
-"""
-# 3.0
 
 import qshot.loggers2 as loggers
 _LOGNAME = loggers.getLogName(__file__)
@@ -43,7 +28,7 @@ class NoteLoadManager(entity_page.LoadManager):
 		else:
 			self.PAGEDADDY.pageGrid.clear()
 
-		if 'qshot-dev' in __file__\
+		if qshot.debug.test_new_note_queries\
 		   and (not filters
 		        or (not filters['text_search'] and not filters['link_code'])):
 			# Do extra query using old find notes function, to assert that results are the same

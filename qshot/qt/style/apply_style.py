@@ -125,11 +125,11 @@ def applyQDarkStyleSheet(qt_version):
 	print('FUUUUUUUUCK YOU {0:.2f}'.format(time.time()-tm))
 
 
-def applyStyle(name, qt_version=''):
-	name = name.lower()
+def applyStyle(name, qt_version='', **kwargs):
+	name = (name or '').lower()
 	if name=='none':
 		return
 	elif name.startswith('qdark'):
 		applyQDarkStyleSheet(qt_version)
 	else:
-		applyQshotStyle(widget=None)
+		applyQshotStyle(widget=None, **kwargs)

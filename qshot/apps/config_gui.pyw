@@ -7,7 +7,7 @@ if __name__=='__main__':
 	del(x,imp)
 
 	# Show the splashscreen as early as possible, before importing all of Qshot
-	from _qshot_bootstrap import _show_splashscreen
+	from _init_qt import _show_splashscreen
 	qapp, _splashscreen = _show_splashscreen('qconfig.jpg')
 # ------------------------------------------------------------------------------
 import qshot.core as core

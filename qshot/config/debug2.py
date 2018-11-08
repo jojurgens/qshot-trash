@@ -8,13 +8,14 @@ EXCEPTIONS = {'api': False}
 
 class PRINTING:
 	enabled = False
+	Box_ShotData_applyPrefs = enabled
+	qgrid_data_inited_rows = enabled
+	settings_save = enabled
+
 	build_main_gui = enabled
-	Box_ShotData_applyPrefs = _DEV
 	truthy_query = enabled
 	do_custom_search = enabled
-	qgrid_data_inited_rows = _DEV
-	settings_save = _DEV
-	sb_getQubeFilters = False
+	sb_getQubeFilters = enabled
 	sb_tasks_getPrefs = enabled
 	filmstrip_refreshThread = enabled
 	filmstrip_layoutChanged = enabled
@@ -48,3 +49,6 @@ show_big_buck_bunny = True
 
 sidebarBoxes_saveRestoreButtons = True
 """ Save/restore prefs buttons in each Sidebar box"""
+
+# Do extra query using old find notes function, to assert that results are the same
+test_new_note_queries = DEV

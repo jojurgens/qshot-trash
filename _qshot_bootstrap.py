@@ -34,7 +34,7 @@ STDOUT_TO_LOGGING = True
 
 # If running from a pyw file, disable stdout, as this can sometimes cause
 # 'Bad File Descriptor' errors.
-# June 2018 - suddenly started getting crashes with this. Turned it off
+# June 2018 - suddenly started getting crashes with this. Turned it off for a while
 STDUT_TO_NULLHANDLER = 'pythonw' in sys.executable.lower()
 
 if STDUT_TO_NULLHANDLER:
@@ -117,18 +117,6 @@ def background_import():
 		_BACKGROUND_IMPORTS = True
 		return thread
 
-def parse_args():
-	import argparse
-	parser = argparse.ArgumentParser()
-	parser.add_argument("-logging", nargs='?', default='0')
-	parser.add_argument("-style", nargs='?', default='qshot')
-
-	return {
-	    'logging': parser.parse_args().logging != '0',
-	    'loglevel': int(parser.parse_args().logging) or 20,
-	    'style': parser.parse_args().style
-	}
-
 def setup_logging(level=0):
 	# Start logging as early as possible
 	if not level:
@@ -146,7 +134,6 @@ def setup_logging(level=0):
 			sys.stdout = PRINTLOGGER
 	loggers2.QSHOT_LOGGER.critical('CLEAR_LOG')
 	return level
-
 
 def setup_test_environment():
 	from qshot.sql.database import DatabaseConfig
@@ -194,6 +181,19 @@ def _import_sqlalchemy():
 		sys.path.append(importdir)
 		import sqlalchemy
 	return sqlalchemy
+
+def parse_args():
+	import argparse
+	parser = argparse.ArgumentParser()
+	parser.add_argument("-logging", nargs='?', default='0')
+	parser.add_argument("-style", nargs='?', default='qshot')
+
+	return {
+	    'logging': parser.parse_args().logging != '0',
+	    'loglevel': int(parser.parse_args().logging) or 20,
+	    'style': parser.parse_args().style
+	}
+
 
 if __name__=='__main__':
 	from qshot.qt import QtGui,Qt,QtCore

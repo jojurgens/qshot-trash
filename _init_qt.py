@@ -9,6 +9,7 @@ This script chooses which version of Qt to use. The default is PyQt4, but this i
 	PySide in Rv, and PySide2 inside Maya, Nuke, Houdini etc. To force a different Qt version with
 	 standalone Python, set ``OVERRIDE_QT_VERSION`` to 'PySo
 """
+from __future__ import print_function
 # QT_QPA_PLATFORM_PLUGIN_PATH = C:\Python27\Lib\site-packages\PySide2\plugins\platforms
 
 import os, sys, time
@@ -135,6 +136,7 @@ def startup(applyStyle='', getQtModules=False):
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 
 	if applyStyle:
+		tm = time.time()
 		import qshot.qt.style
 		qshot.qt.style.applyStyle(applyStyle, QT_VERSION)
 		if _PRINT_TIMING:
@@ -231,7 +233,6 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='', apply
 			if 'qshot/qshot/' in path:
 				pass
 			else:
-				from qshot import Path
 				if not os.path.dirname(__file__).endswith('qshot'):
 					dev = os.path.dirname(__file__).split('-')[-1].split('_')[-1]
 				if TEXT_TOP:

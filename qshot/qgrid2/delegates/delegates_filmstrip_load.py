@@ -1,5 +1,5 @@
 import time
-
+import qshot
 from qshot import loggers2 as loggers2, Path, STORAGE
 from qshot.qt import QtCore, QtGui, Qt
 from .. import config as qgridconfig
@@ -132,7 +132,8 @@ class PixmapRefreshThread(QtCore.QThread):
 
 	def run(self):
 		timePassed = 0
-		while 1:
+		i = 1
+		while i:
 			if self.timePassed==0:
 				# ThumbnailBaseClass._onPixmapLoaded hasnt updated
 				# self.timePassed yet, so nothing to do
@@ -164,7 +165,8 @@ class PixmapRefreshThread(QtCore.QThread):
 				elif timePassed < 5:
 					time.sleep(2)
 			else:
-				time.sleep(2)
+				time.sleep(1)
+			i += 1
 
 
 class ThumbnailBaseClass(BaseDelegate):
