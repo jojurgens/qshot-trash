@@ -747,6 +747,8 @@ class TagFilterBox(ListFilterBox):
 	        }
 		return {}
 
+	def appPrefs_boxApplyState(self, *args, **kwargs):  # breakpoint
+		ListFilterBox.appPrefs_boxApplyState(self, *args, **kwargs)
 
 def _demos(what):
 	pass

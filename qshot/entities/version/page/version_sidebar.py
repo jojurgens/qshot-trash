@@ -224,9 +224,8 @@ class SideBar(sidebar.SideBar):
 			if 'preset' in settings and settings['preset'] in filter_presets.PRESET_NAMES:
 				qth.setValue2(self.presetCombo, settings['preset'])
 
-	def applySidebarSettings(self, *args, **kwargs):
-		sidebar.SideBar.applySidebarSettings(self, *args, **kwargs) # super
-		self.gui.setDefaultCollapseState()
+##	def applySidebarSettings(self, *args, **kwargs): # breakpoint
+##		sidebar.SideBar.applySidebarSettings(self, *args, **kwargs)
 
 
 class StepBox(sidebar_box2.ListFilterBox):

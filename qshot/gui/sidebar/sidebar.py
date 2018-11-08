@@ -90,8 +90,6 @@ class SideBarGui(stateful.StatefulScrollArea):
 		self.customSearch = CustomSearchWidget(self)
 		self.mainLayout.insertWidget(0, self.customSearch)
 
-		self.refreshClearButtons()
-
 	def _addItems2018(self):
 		#self._log.nag('')
 		self.loading = False
@@ -176,6 +174,10 @@ class SideBarGui(stateful.StatefulScrollArea):
 			               **kwargs)
 		if boxCode=='taskfilters':
 			self._log.critical('made box: %s' % box)
+
+		# Build accordion - with default or saved collapse state. Note that
+		# collapse state is overridden by setDefaultCollapseState(), which will
+		# auto-expand any boxes that have active filters
 		acc = self.accordion_widget.addItem(boxCode, boxTitle, box,
 		                                    boxCollapse, **kwargs)
 		self.boxes[boxCode] = box
@@ -210,7 +212,8 @@ class SideBarGui(stateful.StatefulScrollArea):
 		#self._log.nag2('_setBoxHeightsFromContent end')
 
 	def setDefaultCollapseState(self):
-		# Only supported on Version sidebar - might want it other places as well
+		# Override any saved prefs or defaults, so that boxes that have active
+		# filters are expanded
 		for code, box in self.boxes.items():
 			accordion = self.accordions[code]
 			if box.hasFilters() and accordion.isCollapsed():
@@ -234,8 +237,8 @@ class SideBar(object):
 		# page_layout.SideBarWidget, but then they're connected to the sidebar by
 		# entity_page._build_sidebar()
 		self.SEARCH_FIELD_UGLY_HACK = SEARCH_FIELD_UGLY_HACK
-		assert SEARCH_FIELD_UGLY_HACK is not None
-		assert objectName2018
+		import qshot.qt.widgets.lineEdit2 as mod
+		isinstance(SEARCH_FIELD_UGLY_HACK, mod.FunkyLineEdit)
 
 		if not objectName2018:
 			objectName2018 = parent.page.objectName() + '/SideBar'
@@ -343,7 +346,6 @@ class SideBar(object):
 		#self._log.nag2('')
 		return self.getSidebarFilters('hasFilters') != {}
 
-
 	def hasDefaultFilters(self): # overridden by task_sidebar
 		"""
 		Usually equivalent to ``hasFilters()``, but in cases where a sidebar has
@@ -358,18 +360,29 @@ class SideBar(object):
 
 	@qshot.catch_errors
 	def applySidebarSettings(self): # not used by task_sidebar
+		# This method has very little to do usually. Box order and collapse state
+		# are applioed by the sidebar's build method, and the settings for
+		# individual boxs is applied by the box class. Eventually we'll probably
+		# use something similar to this to apply different saved
+		# config/bookmarks, so keep it for now
 		self._log.debug('')
-		for box in self.gui.boxes.values():
-			if hasattr(box, 'appPrefs_boxApplyState'):# and box._boxInited:
-				box.appPrefs_boxApplyState()
-				if hasattr(box, '_HACKFUCK_appPrefs_boxApplyState_called'):
-					self._log.warn('_HACKFUCK_appPrefs_boxApplyState_called')
-				elif( not hasattr(box, '_HACKFUCK_appPrefs_boxApplyState_dontCallThisFuckYou')
-				      and not hasattr(box, '_HACKFUCK_appPrefs_boxApplyState_getsCalledByShowEvent')):
-					self._log.warn("appPrefs_boxApplyState called? (%s)" % box)
-			elif hasattr(box, 'applyBoxSettings'):
-				box.applyBoxSettings()
+		# Apply prefs to boxes - but aren't boxes already doing that.
+		# Oh man. Let's try to STOP THIS MADNESS
+		##for box in self.gui.boxes.values():
+		##	if hasattr(box, 'appPrefs_boxApplyState'):# and box._boxInited:
+		##		box.appPrefs_boxApplyState()
+		##		if hasattr(box, '_HACKFUCK_appPrefs_boxApplyState_called'):
+		##			self._log.warn('_HACKFUCK_appPrefs_boxApplyState_called')
+		##		elif( not hasattr(box, '_HACKFUCK_appPrefs_boxApplyState_dontCallThisFuckYou')
+		##		      and not hasattr(box, '_HACKFUCK_appPrefs_boxApplyState_getsCalledByShowEvent')):
+		##			self._log.warn("appPrefs_boxApplyState called? (%s)" % box)
+		##	elif hasattr(box, 'applyBoxSettings'):
+		##		box.applyBoxSettings()
 
+		if self.sideBarPrefs.get('text_search'):
+			# Set the text in the search lineEdit
+			self.SEARCH_FIELD_UGLY_HACK.setText(self.sideBarPrefs['text_search'],
+			                                    blockSignals = True)
 		self.gui.refreshClearButtons()
 		if hasattr(self.gui, 'setDefaultCollapseState'):
 			self.gui.setDefaultCollapseState()

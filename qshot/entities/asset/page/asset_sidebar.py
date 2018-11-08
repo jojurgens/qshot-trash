@@ -56,8 +56,7 @@ class SideBar(sidebar.SideBar):
 		    'values': tags,
 		    'maximumHeight': 150,
 		    'boxTitle': 'Tits',
-		    'boxSuper': 'ListFilterBox',
-		    'vaginaBavian': True
+		    'boxSuper': 'ListFilterBox'
 		}
 		##self.app18.registry.pagewidgets['tagListWidget'][key] = bx18[c.sb_tags]
 		# ---------------------------------------------------------------------
@@ -117,6 +116,14 @@ class SideBar(sidebar.SideBar):
 		if not blockSignals:
 			self._emit_filters_changed('_change_task_status2')
 
+	def _getSettingsData(self): # breakpoint
+		sidebar.SideBar._getSettingsData(self)
+
+	def applySidebarSettings(self): # breakpoint
+		sidebar.SideBar.applySidebarSettings(self)
+
+	def appPrefs_boxApplyState(self): # breakpoint
+		sidebar.SideBar.appPrefs_boxApplyState(self)
 
 if __name__ == '__main__':
 	import qshot

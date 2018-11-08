@@ -141,9 +141,8 @@ class SideBar(sidebar.SideBar):
 ##			if 'preset' in settings and settings['preset'] in filter_presets.PRESET_NAMES:
 ##				qth.setValue2(self.presetCombo, settings['preset'])
 
-	def applySidebarSettings(self, *args, **kwargs):
-		sidebar.SideBar.applySidebarSettings(self, *args, **kwargs) # super
-		self.gui.setDefaultCollapseState()
+##	def applySidebarSettings(self, *args, **kwargs): # breakpoint
+##		sidebar.SideBar.applySidebarSettings(self, *args, **kwargs) # breakpoint
 
 	def getSidebarFilters(self, caller='', extraFilters=None): # overridden by task_sidebar
 		self._log.debug('%s-SideBar.get_filters() - called from %s' \
@@ -220,12 +219,17 @@ class TextSearchBox(shotdatabox.Box_ShotData):
 			self.mainLayout.addWidget(widget)
 			self.widgets[key] = widget
 
+	def getGuiValues(self):
+		return dict((k, widget.text()) for k, widget in self.widgets.items())
+
 	def getCondition(self, caller='?'):
-		filters = {}
-		for key in ['path', 'code', 'assetname']:
-			text = self.widgets[key].text()
-			if text:
-				filters[key] = text
+		filters = dict((k,v) for k, v in self.getGuiValues().items() if v)
+		if not filters:
+			return {}
+		#for key in ['path', 'code', 'assetname']:
+		#	text = self.widgets[key].text()
+		#	if text:
+		#		filters[key] = text
 
 		if filters.get('assetname'):
 			#from qshot import api
@@ -238,17 +242,28 @@ class TextSearchBox(shotdatabox.Box_ShotData):
 			              .format(self.config_page.project['id'], filters.pop('assetname')))
 			filters['asset_id'] = [x['id'] for x in ids]
 
-		if filters:
-			return {
-				'operator': 'all',
-				'hello': 'TextSearchBox.getCondition',
-				'conditions': [ [k, 'is', v] for k,v in filters.items()]
-			}
-		else:
-			return {}
+		return {
+	        'operator': 'all',
+	        'hello': 'TextSearchBox.getCondition',
+	        'conditions': [ [k, 'is', v] for k,v in filters.items()]
+	    }
 
 	def filterRowConfigs(self):
 		return {}
+
+	@qshot.catch_errors
+	def appPrefs_boxApplyState(self, settings=None, blockSignals=True, caller=''):  # ComboFilterBox
+		assert isinstance(settings, (type(None), dict))
+		assert isinstance(blockSignals, bool)
+		assert isinstance(caller, basestring)
+		self._log.nag('')
+		settings = settings or self._appPrefsPassToBox
+		for key, text in settings.items():
+			widget = self.widgets.get(key) #self.getWidget(key)
+			if widget:
+				qth.setValue2(widget, text)
+		if not blockSignals:
+			self.onChanged()
 
 
 def getFormats(project_id):
