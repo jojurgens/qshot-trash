@@ -1570,12 +1570,12 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 
 	def __select(): pass
 
-	def setDelegateHover(self, onOff):
-		if not DELEGATES:
-			return
-		self._log.debug('')
-		for dlg in self.delegates.values():
-			dlg.hoverCell = onOff
+##	def setDelegateHover(self, onOff):
+##		if not DELEGATES:
+##			return
+##		self._log.debug('')
+##		for dlg in self.delegates.values():
+##			dlg.hoverCell = onOff
 
 	# Have seen a lot of crashes with threaded thumbnail load in PyQt5 5.6/5.6.2
 	# when using Python 2.7.13/Anaconda 4.3.0 on Windows. This happens emitting
@@ -1657,7 +1657,6 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 			col['delegate'] = delegate
 			if delegate:
 				self.setItemDelegateForColumn(col['num'], delegate)
-		self.setDelegateHover(False) # not in use
 
 	def keyPressEvent(self, event):
 		"""http://doc.qt.io/qt-4.8/qwidget.html#keyPressEvent"""
