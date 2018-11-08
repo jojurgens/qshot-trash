@@ -77,7 +77,8 @@ class HtmlBoxDelegate(delegates_filmstrip_load.ThumbnailBaseClass):
 	}
 	def paint(self, painter, option, index):
 		#item, colConfig, rowSourceData, filmstrip, thumbnail = _getData(self, index)
-		itemX, colConfigX, rowDataX, cellDataX, filmstrip, thumbnail = delegates_filmstrip._getData(self, index)
+		itemX, colConfigX, rowDataX, cellDataX, filmstrip, thumbnail \
+		    = delegates_filmstrip._getData(self, index)
 
 		if itemX.isGroupingRow:
 			return self.paintGroupRow(painter, option, index)

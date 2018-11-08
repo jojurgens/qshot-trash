@@ -647,19 +647,20 @@ class Shot(_b.EntityBase, DeclarativeBase,
 	# path_root = _DEFERRED(sq.Unicode(256)) # Only knerten_02 knerten_03 big_buck_bunny
 	sec_per_day        = sq.Column(sq.Float,  default=0.0, info={'name': 'Scheduled seconds per day'})
 
-	if not qshot._CUSTOM_COLUMNS:
-		# The remaining are stop motion columns. We'll just hide most of them in Qshot 3
-		sm_passes          = sq.Column(sq.Unicode(400),  default=u'', info={'name': 'Layers to shoot'})
-		sm_notes           = sq.Column(sq.Unicode(800),  default=u'')
-		sm_anim            = sq.Column(sq.Unicode(1000), default=u'', info={'name': 'Animation notes'})
-		sm_set             = sq.Column(sq.Unicode(512),  default=u'', info={'name': 'Set notes'})
-		sm_prop_anim       = sq.Column(sq.Unicode(256),  default=u'')
-		##sm_puppet_count    = sq.Column(sq.Integer,       default=0)
-		sm_rig             = sq.Column(sq.Unicode(1111), default=u'', info={'name': 'Rig notes'})
-		sm_camera          = sq.Column(sq.Unicode(260),  default=u'', info={'name': 'Camera notes'})
-		sm_moco            = sq.Column(sq.Unicode(200), default=u'', info={'name': 'Moco'})
-		sm_vfx             = sq.Column(sq.Unicode(1000), default=u'', info={'name': 'Vfx notes'})
-		sm_mattepaint      = sq.Column(sq.Unicode(256),  default=u'')
+	# GODDAMN IDIOT! 2018-11-02
+	##if not qshot._CUSTOM_COLUMNS:
+	## The remaining are stop motion columns. We'll just hide most of them in Qshot 3
+	sm_passes          = sq.Column(sq.Unicode(400),  default=u'', info={'name': 'Layers to shoot'})
+	sm_notes           = sq.Column(sq.Unicode(800),  default=u'')
+	sm_anim            = sq.Column(sq.Unicode(1000), default=u'', info={'name': 'Animation notes'})
+	sm_set             = sq.Column(sq.Unicode(512),  default=u'', info={'name': 'Set notes'})
+	sm_prop_anim       = sq.Column(sq.Unicode(256),  default=u'')
+	##sm_puppet_count    = sq.Column(sq.Integer,       default=0)
+	sm_rig             = sq.Column(sq.Unicode(1111), default=u'', info={'name': 'Rig notes'})
+	sm_camera          = sq.Column(sq.Unicode(260),  default=u'', info={'name': 'Camera notes'})
+	sm_moco            = sq.Column(sq.Unicode(200), default=u'', info={'name': 'Moco'})
+	sm_vfx             = sq.Column(sq.Unicode(1000), default=u'', info={'name': 'Vfx notes'})
+	sm_mattepaint      = sq.Column(sq.Unicode(256),  default=u'')
 
 ##		sm_custom_light    = sq.Column(sq.Unicode(128),  default=u'')
 ##		sm_shoot_comment   = _DEFERRED(sq.Column(sq.Unicode(32), default=u''))

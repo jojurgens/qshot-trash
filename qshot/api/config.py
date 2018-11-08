@@ -142,9 +142,6 @@ class Config(object):
 						res['value'][i] = False
 					elif v=='None':
 						res['value'][i] = None
-##		except Exception as err:
-##			print 'ERROR', res, repr(err)
-##			res['description'] = 'GODAMN FUCKERROR'
 
 		pname = res['projectname']# or 'no_project'
 		if pname:

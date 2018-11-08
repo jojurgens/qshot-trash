@@ -1679,7 +1679,6 @@ class FileOperations(object):
 				delete_old_result = True
 			except Exception as err:
 				# Deleting the original file. This is annoying but not critical
-				print(err.__class__.__name__, err)
 				print('\n'.join(('Copy succeeded. A file already existed in the target location. '
 			           "This was renamed to '%s', but " % dest_renamed.name,
 			           "deleting it after the copy operation failed."
@@ -2679,8 +2678,8 @@ class WalkList(object):
 							# FIRE CALLBACK here, then yield
 							yield item
 					except Exception as err:
-						if 'Access is denied' in unicode(err):
-							print(err)
+						if 'Access is denied' in err.message:
+							print('Access is denied')
 							continue
 
 			elif args['files']:# and not args['FILES_RIGHT_AWAY']: # item is file

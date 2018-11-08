@@ -35,6 +35,10 @@ class Page(entity_page.EntityPage):
 		self.___BUILT = False
 		super(Page, self).__init__(*args, **kwargs)
 
+	@property
+	def details(self):
+		return self.GUI.details
+
 	def _afterBuild(self): # signal?
 		#super(Page, self).buildPage()
 		self._log.debug('')

@@ -52,7 +52,6 @@ def launch(parent=None, show=True, project=_PROJECTNAME):
 
 	# Build the gui
 	gui._build()
-	appi.gui.apply_dark_scheme()
 
 	# Show it
 	if show:

@@ -17,7 +17,6 @@ if 1:
 			                              'cellDelegateClass': misc_columns.AssetCheckBoxDelegate,
 			                              'width': 30}])
 		for code in ('sm_puppet_count',
-		             'sm_anim',
 		             'sm_set',
 		             'sm_rig',
 		             'sm_camera',
@@ -145,12 +144,7 @@ if 1:
 
 ##			('sched_animator',  'Animator',  'str',    True,    {'hidden': not SM, 'private': not SM,
 ##		                                                         'columnGroup': 'Schedule'}),
-
-		    ('sm_notes',    'Breakdown Notes',          'str',      True,    {'private': not S12H,
-		                                                                      'hidden': not SM,
-		                                                                      'showCellTooltip': True,
-		                                                                      'wordwrap': True,
-		                                                                      'lineBreaks': True})]
+		]
 		start_at = 0
 		for i, col in enumerate(self._columns_config):
 			if isinstance(col, (list,tuple)) and col[0]=='audio_offset':

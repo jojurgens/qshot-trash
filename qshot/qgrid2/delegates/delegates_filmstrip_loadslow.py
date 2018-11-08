@@ -190,8 +190,6 @@ class __FilmStripDelegate(ThumbnailBaseClass):
 		# BaseDelegate's createEditor isn't called by PySide for some reason
 		pass
 
-
-if 1:
 	def _getPixmap(self, index, path_template, thumbOrigWidth):
 		if _SHOW_TESTIMAGE:
 			return  QtGui.QImage(THUMBCONF['testImagePath']) # haaa haaa haaa - see above
@@ -270,6 +268,9 @@ if 1:
 		if TNEW:
 			do_timing_stuff('tt_getPixmap', tm)
 		return img
+
+
+if 1:
 
 	def do_timing_stuff(key, tm):
 		if TNEW:
@@ -613,7 +614,7 @@ if 1:
 ##		#	                                        'C:/qvisten_pipeline/qshot_storage')
 
 		if thumbnail_path:
-			pixmap = _getPixmap(self, index, thumbnail_path, thumbOrigWidth)
+			pixmap = self._getPixmap(index, thumbnail_path, thumbOrigWidth)
 
 			thumbnail['imageHeight'] = thumbOrigHeight## pixmap.height()
 			if thumbnail['imageHeight']==0:

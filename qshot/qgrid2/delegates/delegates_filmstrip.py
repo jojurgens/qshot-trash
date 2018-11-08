@@ -72,7 +72,7 @@ class FilmStripDelegate(ThumbnailBaseClass):
 if 1:
 	# The remaining are NOT methods on the class yet. Long Story!
 
-	def _getPixmap(self, index, path_template, thumbOrigWidth):
+	def _getPixmap(self, index, path_template, thumbOrigWidth): # HtmlBox
 		if _SHOW_TESTIMAGE:
 			return  QtGui.QImage(THUMBNAIL_CONFIG['testImagePath']) # haaa haaa haaa - see above
 		if TNEW:
@@ -137,7 +137,7 @@ if 1:
 	def _paintFilmStrip(self, painter, option, index,
 	                    itemX, colConfigX, rowDataX, cellDataX, filmstrip, thumbnail,
 	                    parentIsWidget=False,
-	                    showQuicktimeIcon=False):
+	                    showQuicktimeIcon=False): # HtmlBox
 		if TNEW:
 			T = TNEW['_timing']
 			T['t_PAINT_FILMSTRIP'] = ttime()
@@ -325,7 +325,7 @@ if 1:
 			do_timing_stuff('_paintFilmStrip-F', T['_paintFilmStrip-F'])
 			do_timing_stuff('t_PAINT_FILMSTRIP', T['t_PAINT_FILMSTRIP'])
 
-	def _getData(self, index):
+	def _getData(self, index): # HtmlBox
 		"""
 		Get itemX, colConfigX, rowDataX, cellDataX from index, and the
 		thumbnail/filmstrip entry from the original sourcedata.
@@ -362,7 +362,7 @@ if 1:
 
 
 	def _scalePixmap(pixmap, thumbnail, is_thumbnail, origFactor, finalFactor, scaleFactor,
-		             thumbOrigWidth, rectWidth, imageHeight, thumbOrigHeight):
+		             thumbOrigWidth, rectWidth, imageHeight, thumbOrigHeight): # HtmlBox
 		if TNEW:
 			tm = ttime()
 		# I honestly dont remember what this is supposed to do. But there are
@@ -387,7 +387,7 @@ if 1:
 		return pixmap
 
 
-	def _scaleThumbnail(pixmap, rectWidth, imageHeight, thumbOrigWidth, thumbOrigHeight):
+	def _scaleThumbnail(pixmap, rectWidth, imageHeight, thumbOrigWidth, thumbOrigHeight): # HtmlBox
 		# This will print 'QPixmap::scaled: Pixmap is a null pixmap' if file missing
 		if TNEW:
 			tm = ttime()
@@ -410,7 +410,7 @@ if 1:
 		return pixmap
 
 
-	def _getFilmStripFrame(self, RECT, filmstrip):
+	def _getFilmStripFrame(self, RECT, filmstrip): # HtmlBox
 		"""
 		Figure out scale and offset amount of filmstrip (using _getFilmstripCropScale),
 		in order to show the correct frame, then return that frame as a QImage/QPixMap.
@@ -443,7 +443,7 @@ if 1:
 		return (pixmap, scaleFactor, thumbOrigHeight, thumbOrigWidth, filmstripDebug)
 
 
-	def _get_thumbnail_ShizeSHIT(self, index, RECT, thumbnail):
+	def _get_thumbnail_ShizeSHIT(self, index, RECT, thumbnail): # HtmlBox
 		if TNEW:
 			tm = ttime()
 		try:
@@ -471,7 +471,7 @@ if 1:
 		return pixmap, scaleFactor, thumbOrigWidth, thumbOrigHeight
 
 
-	def _getSizeFromThumbnailEntity(self, RECT, thumbnail):
+	def _getSizeFromThumbnailEntity(self, RECT, thumbnail): # HtmlBox
 		currentWidth = RECT.width() # - offset if thumbbox
 		if thumbnail==self._transparentThumbnail:
 			return RECT.width(), RECT.height()
@@ -527,7 +527,7 @@ if 1:
 
 		return thumbOrigWidth, thumbOrigHeight
 
-	def _getBorders(self, VIEW_TYPE, rectWidth):
+	def _getBorders(self, VIEW_TYPE, rectWidth): # HtmlBox
 		""" Decide border (how much space around thumbnail in cell). This varies
 		depending on whether this is grid, box or card view"""
 		if VIEW_TYPE=='boxView':
@@ -541,7 +541,7 @@ if 1:
 			borderX1,borderX2,borderY  = 0,0,0
 		return borderX2, borderY, borderX1
 
-	def _paintGalleryIcons(self, index, data, painter, w, x, y, borderX1, borderY):
+	def _paintGalleryIcons(self, index, data, painter, w, x, y, borderX1, borderY): # HtmlBox ONLY
 		if not _paintWhat(self, 'galleryIcon', w):
 			return
 		cardView = self.parent().CONTROLLER.viewManager.currentViewType=='cardView'
@@ -624,7 +624,7 @@ if 1:
 		painter.drawPixmap(iconRect, pixmap)
 
 	def _getFilmstripCropScale(self, rect, filmstrip, deprecated_pixmap_arg, stupidArgumentWeDontNeed=True):
-
+		# HtmlBox
 		# Get mouse position. This is relative to the QTreeView, NOT the hovered
 		# cell so if the filmstrip cell isn't in the FIRST column, this won't work
 		mouseLocalX = self.parent().mapFromGlobal(QtGui.QCursor.pos()).x()
@@ -730,7 +730,7 @@ if 1:
 
 
 	def _thumbBox_paintText(self, painter, option, index, imageHeight,
-	                        borderX1, borderX2, rowDataX):
+	                        borderX1, borderX2, rowDataX): # HtmlBox
 		rect = option.rect
 		painter.setPen(self._cachedColors['fontColor'])
 

@@ -156,7 +156,7 @@ class TaskFilters(QtGui.QWidget):
 		self.signal_something_changed2.emit(what, step, data)
 
 	def getCondition(self, caller='?', newStyleBitch=False):
-		self._log.nag('Get task condition')
+		self._log.nag('Get task condition - called from %s' % caller)
 		values = []
 		operator = ['any','all'][self._MatchOptions.rb_groupOperator_all.isChecked()]
 		if SHOW_COMBO_COMPARISION:

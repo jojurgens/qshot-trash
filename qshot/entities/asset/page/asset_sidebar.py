@@ -67,7 +67,7 @@ class SideBar(sidebar.SideBar):
 		    'entity_type': self.page_type,
 		    'projectname': self._projectname,
 		    'boxSuper': 'sidebar.Box',
-		    'boxTitle': 'Asset Type'
+		    'boxTitle': 'Tasks'
 		}
 		##self.f_with_thumbnails = QtGui.QCheckBox('With Thumbnails')
 		##self.f_with_paths = QtGui.QCheckBox('With Path')

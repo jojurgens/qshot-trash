@@ -145,8 +145,11 @@ class ConfigMenu(QtGui.QMenu):
 		schedule.setTitle('Scheduling')
 		schedule.setTearOffEnabled(True)
 
-		qth.makeAction(schedule, 'Tripletex Sync',
-		               lambda *x: run_turtlesex(),
+		qth.makeAction(schedule, 'Tripletex Sync (Knutsen)',
+		               lambda *x: run_turtlesex('knutsen2'),
+		               icon=qicons.logos.tripletex_16)
+		qth.makeAction(schedule, 'Tripletex Sync (Sabeltann)',
+		               lambda *x: run_turtlesex('sabeltann'),
 		               icon=qicons.logos.tripletex_16)
 		qth.makeAction(schedule, 'Tripletex Jupyter',
 		               lambda *x: run_jupyter(),
@@ -700,6 +703,11 @@ def show_about_qshot(parent):
 			self.verticalLayout_2 = QtGui.QVBoxLayout(self)
 			self.horizontalLayout_2 = QtGui.QHBoxLayout()
 
+			self.spalshLabel = QtGui.QLabel(self)
+			import _init_qt
+			self.spalshLabel.setPixmap(_init_qt.splashScreenPixmap())
+			self.verticalLayout_2.addWidget(self.spalshLabel)
+
 			self.tabWidget = QtGui.QTabWidget(self)
 			self.tab1 = QtGui.QWidget()
 			self.horizontalLayout_3 = QtGui.QHBoxLayout(self.tab1)
@@ -743,7 +751,7 @@ def show_about_qshot(parent):
 	dialog.plainTextEdit1.setStyleSheet('font: 10pt')
 	dialog.plainTextEdit2.setPlainText(release_log)
 	dialog.plainTextEdit2.setStyleSheet('font: 10pt')
-	dialog.resize(1000, 646)
+	dialog.resize(800, 1000)
 	dialog.plainTextEdit1.setStyleSheet('font: 10pt')
 	dialog.show()
 
@@ -924,11 +932,12 @@ class FontSizeMenu(QtGui.QMenu):
 	def emitSignal(self, size):
 		LOG.debug(size)
 		self.signal_setFontSize.emit(size)
-def run_turtlesex():
+
+
+def run_turtlesex(projectname):
 	LOG.debug('')
 	root = r'C:\qvisten_pipeline\qshot_testing\qshot-3\qshot\apps\schedule'
-	os.startfile(root+'\\tripletex_import_knutsen2.bat')
-	os.startfile(root+'\\tripletex_import_sabeltann.bat')
+	os.startfile(root+'\\tripletex_import_%s.bat' % projectname)
 
 def run_msproject_sync():
 	root = r'C:\qvisten_pipeline\qshot_testing\qshot-3\qshot\apps\ms_project_sync'

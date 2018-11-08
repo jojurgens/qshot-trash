@@ -1,6 +1,7 @@
 # https://stackoverflow.com/questions/39492471/how-to-extend-the-logger-logging-class
 # https://github.com/symbolix/xlog_example
 import sys
+import time
 import traceback
 import logging
 import logging.handlers
@@ -285,12 +286,36 @@ def showWindow(level=NAG):
 def chooseLevel(logger, tm, treshold=0.5):
 	if tm < treshold:
 		return logger.nag
-	elif tm < treshold * 2:
+	elif tm < treshold * 1.01:
 		return logger.debug
 	elif tm < treshold * 3:
 		return logger.info
 	#elif tm < treshold * 4:
 	return logger.warn
+
+def calltime(treshold, log=None):
+	"""
+	Decorator to time a function and log the time it took. The log level is
+	selected based on how much time the call took."""
+	def decorator(func):
+		def wrapper(*args, **kwargs):
+			if log is None:
+				class_ = args[0]
+				logg = getattr(class_, '_log',  getattr(class_, 'log', None))
+			else:
+				logg = log
+
+			tm = time.time()
+			result = func(*args, **kwargs)
+			tm = time.time()-tm
+
+			logfunc = chooseLevel(logg, tm, treshold)
+			logfunc('{}() took {:.2f} seconds'.format(func.func_name, tm))
+			#print('{}() took {:.2f} seconds'.format(func.func_name, tm))
+
+			return result
+		return wrapper
+	return decorator
 
 # -----------------------------------------------------------------------------
 

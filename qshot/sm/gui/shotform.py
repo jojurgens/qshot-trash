@@ -24,7 +24,7 @@ import qshot._shameful_hacks as shame
 import qshot.entities.shot.page.shot_actions as shat
 
 import qshot.loggers2 as loggers
-_LOGNAME = loggers.get_logname(__file__)
+_LOGNAME = loggers.getLogName(__file__)
 
 RELOAD = CONFIG.debug['reload_details_scratch']
 AUTO_SAVE = True
@@ -62,6 +62,14 @@ class Details(QtGui.QWidget):
 		assert isinstance(mainPage, entity_page.EntityPage)
 
 		self.mainPage = mainPage
+
+		# Resuse same object as on main page, for getting to all the different
+		# panels and grid on both mainpage and this page, and so on. There's a
+		# lot of trash code all over the place that attempts to get hold of
+		# various panels, grids and widgets, that can all be accessed much more
+		# easily by using this class instead
+		self.PANELS = mainPage.PANELS
+
 		self.app18 = qshot.core.connect_to_app2(self, APPX, 'Details')
 		isinstance(self.app18, qshot.application.QshotApp)
 
@@ -183,7 +191,7 @@ class Details(QtGui.QWidget):
 
 		self._build_entity_subpage()
 
-		self.gui.f_id.setVisible(CONFIG.IS_DEV)
+		self.gui.f_id.setVisible(False)# qshot.DEV)
 		if hasattr(self.gui, 'f_sm_breakdown_status'):
 			self.gui.f_sm_breakdown_status.setVisible(CONFIG.IS_DEV)
 		self.gui.f_id.setMinimumWidth(80)
@@ -481,7 +489,7 @@ class Details(QtGui.QWidget):
 		self.current_entity = None
 
 		if reloadGrid and currentEntity:
-			self.formGrid.load(selectRows=[currentEntity['id']], caller=caller)
+			self.grid.LOADER.reload17(select_rows=[currentEntity['id']])
 		elif reloadGrid:
 			self.formGrid.reload(caller=caller)
 
@@ -1167,17 +1175,17 @@ class Form(_FormBase):
 		contr = self.daddy.controller()
 		if hasattr(self.gui, 'puppet_copy'):
 			self.gui.puppet_copy.clicked.connect(
-				lambda *x: shat.copyPasteAssets(self.daddy, contr, 'copy_assets'))
+				lambda *x: shat.copyPasteAssets(self.daddy.PANELS, contr, 'copy_assets'))
 			self.gui.puppet_paste.clicked.connect(
-				lambda *x: shat.copyPasteAssets(self.daddy, contr, 'paste_char'))
+				lambda *x: shat.copyPasteAssets(self.daddy.PANELS, contr, 'paste_char'))
 
 		for typ in ('char','prop','set','other','vfx','vehicle','setdress'):
 			if hasattr(self.gui, typ+'_copy'):
 				copy, paste = getattr(self.gui, typ+'_copy'), getattr(self.gui, typ+'_paste')
 				copy.clicked.connect(
-				    lambda *x: shat.copyPasteAssets(self.daddy, contr, 'copy_assets'))
+				    lambda *x: shat.copyPasteAssets(self.daddy.PANELS, contr, 'copy_assets'))
 				paste.clicked.connect(
-				    partial(shat.copyPasteAssets, self.daddy, contr, 'paste_'+typ))
+				    partial(shat.copyPasteAssets, self.daddy.PANELS, contr, 'paste_'+typ))
 				if 'qshot-dev' in __file__:
 					copy.setToolTip(copy.toolTip()+'\ncopy_assets/paste_'+typ)
 

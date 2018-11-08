@@ -1069,6 +1069,7 @@ class _ViewBase(_DragDropMixin):
 	def visibleIndexes(self):
 		'''Returns QModelIndexes for currenty visible rows'''
 		# use first visible column, or we won't be able to get the visualRect
+		# this is not enough? (v.indexAt(v.rect().topLeft()), v.indexAt(v.rect().bottomRight()))
 		if isinstance(self, ListView):
 			colNum = 0
 		else:
@@ -1090,6 +1091,7 @@ class _ViewBase(_DragDropMixin):
 				if visualRect.y() > self.viewport().height():
 					break
 				visibleRows.append(index)
+
 		return visibleRows
 
 	TIMER_GET_SELECTED = 0
@@ -1570,12 +1572,12 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 
 	def __select(): pass
 
-	def setDelegateHover(self, onOff):
-		if not DELEGATES:
-			return
-		self._log.debug('')
-		for dlg in self.delegates.values():
-			dlg.hoverCell = onOff
+##	def setDelegateHover(self, onOff):
+##		if not DELEGATES:
+##			return
+##		self._log.debug('')
+##		for dlg in self.delegates.values():
+##			dlg.hoverCell = onOff
 
 	# Have seen a lot of crashes with threaded thumbnail load in PyQt5 5.6/5.6.2
 	# when using Python 2.7.13/Anaconda 4.3.0 on Windows. This happens emitting
@@ -1587,9 +1589,11 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 	##		self.model().dataChanged.emit(index, index, [Qt.DisplayRole])
 	## delegate.qt5_emit.connect(self.qt5crash)
 
+	#@loggers2.calltime(0.1)
 	def _setDelegates(self, wordwrap_list=True):
 		self._log.debug('')
 		self.delegates = {}
+		tm = TIME_TOTAL = time.time()
 
 		if self.resizableImage():
 			thumbnailWidth, rowHeight, thumbSize = self.getInitialThumbnailSize()
@@ -1600,8 +1604,10 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 				'thumbSize': thumbSize,
 			    'verticalHighlight': None
 			})
+		self._log.warn('_setDelegates {0:.2f} - {1}'.format(time.time()-tm, self.objectName()))
 
 		for col in self.columns():
+			tm = time.time()
 			delegate = None
 			delegate_unique = None
 			args = {
@@ -1619,6 +1625,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 			# eg {datatype':'entity',html:True}
 			if col.get('cellDelegateClass') is not None:
 				delegate = col['cellDelegateClass'](**args)
+
 			elif col['datatype'] in ('filmstrip', 'thumbnail'):
 				delegate = delegates.FilmStripDelegate(**args)
 				self.delegates_image = delegate
@@ -1654,9 +1661,18 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 
 			self.delegates[col['name']] = delegate
 			col['delegate'] = delegate
+			#self._log.info('{} - {:.2f}'.format(delegate.__class__.__name__, time.time()-tm))
+			tm = time.time()-tm
+
+			self._log.debug('{:.2f} sec ({})'.format(tm, delegate.__class__.__name__))
 			if delegate:
 				self.setItemDelegateForColumn(col['num'], delegate)
-		self.setDelegateHover(False) # not in use
+				#self._log.info('set {} - {:.2f}'.format(delegate.__class__.__name__, time.time()-tm))
+
+		tm = time.time()-TIME_TOTAL
+		logfunc = loggers2.chooseLevel(self._log, tm, 0.3)
+		logfunc('_setDelegates took {0:.2f} total for {1} columns ({2})'
+		        .format(time.time()-TIME_TOTAL, len(self.columns()), self.objectName()))
 
 	def keyPressEvent(self, event):
 		"""http://doc.qt.io/qt-4.8/qwidget.html#keyPressEvent"""
@@ -1936,6 +1952,7 @@ class ListView(QtGui.QListView, _ViewBase):
 		assert 'model' in str(model).lower()
 		assert isinstance(gridConfig, dict)
 		assert isinstance(objectName2018, basestring)
+		self.REFRESH_THREAD_TIMING = 0
 
 		QtGui.QListView.__init__(self, parent)
 		loc = locals().copy(); del(loc['self'])
@@ -2049,3 +2066,33 @@ def _clearSelection(self, class_): #, blockSignals=False
 	self._emitSelectionChange('afterSelectionChanged', 'selectAll')
 TreeView.clearSelection = lambda slf: _clearSelection(slf, TreeView)
 ListView.clearSelection = lambda slf: _clearSelection(slf, ListView)
+
+
+def _paintEvent(self, class_, event):
+	super(class_, self).paintEvent(event)
+	if not hasattr(self, 'REFRESH_THREAD_TIMING') or not qshot.DEV:
+		return
+
+	tm = time.time()
+	painter = QtGui.QPainter()
+	painter.begin(self.viewport())
+
+	scrollOffset = self.horizontalScrollBar().value()
+	vprect = self.viewport().rect()
+	x,y,width,height = vprect.x(), vprect.y(), vprect.width(), vprect.height()
+
+	painter.setPen(QtGui.QPen(QtGui.QColor('yellow')))
+
+	boxWidth = 25
+	boxHeight = 18
+	debugBoxRect = QtCore.QRectF(vprect.x() + (width-boxWidth) - scrollOffset - 3,
+                                vprect.y() + (height-boxHeight) + 3,
+                                boxWidth, boxHeight)
+	painter.fillRect(debugBoxRect, QtGui.QColor('brown'))
+
+
+	painter.drawText(debugBoxRect,
+                     Qt.AlignRight | Qt.AlignTop,
+                     '{0:.2f}'.format(self.REFRESH_THREAD_TIMING))
+TreeView.paintEvent = lambda slf, ev: _paintEvent(slf, TreeView, ev)
+ListView.paintEvent = lambda slf, ev: _paintEvent(slf, ListView, ev)

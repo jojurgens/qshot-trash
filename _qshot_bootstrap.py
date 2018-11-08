@@ -1,9 +1,9 @@
 from __future__ import print_function
 import os, sys, socket, time
 
-__version__ = '3.0-beta41a'
-__detailed_version__ = '3.0-beta41'
-__doc_version__ = '3.0-beta40h'
+__version__ = '3.0-beta42'
+__detailed_version__ = __version__
+__doc_version__ = '3.0-beta42'
 __previous_version__ = '3.0-beta37'
 __release_date__ = '2063-04-05'
 
@@ -120,9 +120,12 @@ def parse_args():
 	import argparse
 	parser = argparse.ArgumentParser()
 	parser.add_argument("-logging", nargs='?', default='0')
+	parser.add_argument("-style", nargs='?', default='qshot')
+
 	return {
 	    'logging': parser.parse_args().logging != '0',
-	    'loglevel': int(parser.parse_args().logging) or 20
+	    'loglevel': int(parser.parse_args().logging) or 20,
+	    'style': parser.parse_args().style
 	}
 
 def setup_logging(level=0):

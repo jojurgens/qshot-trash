@@ -131,17 +131,33 @@ class PixmapRefreshThread(QtCore.QThread):
 		self.setObjectName(v.objectName()+'/PixmapRefreshThread')
 
 	def run(self):
+		timePassed = 0
 		while 1:
+			timePassed = time.time() - self.timePassed
 			if self.parent().isVisible():
-				timePassed = time.time()-self.timePassed
-				if timePassed < 2:
-					print('RefreshThread - Emit refresh (%s)' % timePassed)
+				if timePassed < 4:
+					#print('RefreshThread - Emit refresh (%s)' % timePassed)
 					self.goBaby.emit(timePassed)
 				#	continue
 				#elif timePassed < 5:
 				#	LOADLOG.warn('FITTE - Emit refresh (%s)' % timePassed)
 				#	self.goBaby.emit(timePassed)
-			time.sleep(0.25)
+				if timePassed < 0.1:
+					time.sleep(0.02)
+				if timePassed < 0.2:
+					time.sleep(0.05)
+				elif timePassed < 0.4:
+					time.sleep(0.1)
+				elif timePassed < 1:
+					time.sleep(0.25)
+				elif timePassed < 2:
+					time.sleep(0.45)
+				elif timePassed < 3:
+					time.sleep(0.9)
+				elif timePassed < 5:
+					time.sleep(2)
+			else:
+				time.sleep(0.25)
 
 
 class ThumbnailBaseClass(BaseDelegate):
@@ -177,31 +193,70 @@ class ThumbnailBaseClass(BaseDelegate):
 			self._pixmapRefreshThread.goBaby.connect(self.refresh)
 			self._pixmapRefreshThread.start()
 
+	fuckYou = []
 	def _onPixmapLoaded(self, pathTemplate, thumbOrigWidth, row, column):
 		view = self.parent()
-		print('Delegate - loaded %s  (<%s>, %i/%i)'
-              % (Path(pathTemplate).name, view.objectName(), row, column))
-		LOADLOG.nag('Delegate - loaded %s  (<%s>, %i/%i)'
-                    % (Path(pathTemplate).name, view.objectName(), row, column))
+		##print('Delegate - loaded %s  (<%s>, %i/%i)'
+        ##      % (Path(pathTemplate).name, view.objectName(), row, column))
+		#LOADLOG.nag('Delegate - loaded %s  (<%s>, %i/%i)'
+        #            % (Path(pathTemplate).name, view.objectName(), row, column))
 		if '%' in pathTemplate:
 			self._loadedPixmaps2[(pathTemplate, thumbOrigWidth)] = (pathTemplate % thumbOrigWidth)
 		else:
 			self._loadedPixmaps2[(pathTemplate, thumbOrigWidth)] = pathTemplate
 
+##		v = self.parent()
+##		visibleIndexes = []
+##		visibleIndex = v.indexAt(v.rect().topLeft())
+##		visibleIndexes.append(visibleIndex.row())
+##		while visibleIndex.isValid():
+##			visibleIndex = v.indexBelow(visibleIndex)
+##			visibleIndexes.append(visibleIndex.row())
+##			print visibleIndex.row()
+####			if visibleIndex not in self.fuckYou:
+####				visibleIndexes.append(visibleIndex)
+####				self.fuckYou.append(visibleIndex)
+####		for index in visibleIndexes:
+####			v.model().dataChanged.emit(index, index)
+####		#for index in visibleIndexes:
+####		#	self.parent().model().dataChanged.emit(v.indexAt(v.rect().topLeft()),
+####		#	                                       v.indexAt(v.rect().bottomRight()))
+####
+######			tableview->indexAt(tableview->rect().bottomRight())
+##
+##		index = self.parent().model().index(row, column)
+##		if index.row() in visibleIndexes:
+##			self.parent().model().dataChanged.emit(index, index)
+##		else:
+##			print('Not visible: %i' % row)
+##		#v = self.parent()
+##		#v.CONTROLLER.parent().setFocus()
+##		#v.setFocus()
 		index = self.parent().model().index(row, column)
 		self.parent().model().dataChanged.emit(index, index)
+
 		LOADLOG.nag('Reset RefreshThread timer')
 		self._pixmapRefreshThread.timePassed = time.time()
 
 	def refresh(self, timePassed):
 		# Force a refresh when thumbnails are ready
 		view = self.parent()
+		view.REFRESH_THREAD_TIMING = timePassed
 		if view.isVisible():
 			indexes = view.visibleIndexes()
+
+			all_indexes = []
+##			visibleIndex = view.indexAt(view.rect().topLeft())
+##			all_indexes.append(visibleIndex.row())
+##			while visibleIndex.isValid():
+##				visibleIndex = view.indexBelow(visibleIndex)
+##				all_indexes.append(visibleIndex.row())
+
 			if indexes:
 				view.model().dataChanged.emit(indexes[0], indexes[-1])
 
-			##print('Emit layoutChanged ({:2f}) {}'.format(timePassed, viewName))
+			print('Emit layoutChanged: {0:.2f} - ({1})'
+			      .format(timePassed, view.CONTROLLER.objectName()))
 			#LOADLOG.info('Emit layoutChanged ({:2f}) {} - {} indexes'
 			#             .format(timePassed, view.objectName(), len(view.visibleIndexes())))
 			#view.model().layoutChanged.emit()

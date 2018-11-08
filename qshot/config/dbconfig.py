@@ -97,12 +97,21 @@ grid_shot__show_title = \
                               " AND title !='' AND title IS NOT NULL"))
 grid_shot__show_title.__doc__ = """Make the title column in ShotList visible by default"""
 # .............................................................................
+
 grid_shot__show_description = \
     BooleanConfig(False, true_query=(
         "SELECT projectname FROM Shot"
         " WHERE project_id NOT IN (999,1003, 408) AND retired=0"
         " AND description !='' AND description IS NOT NULL"))
 grid_shot__show_description.__doc__ = """Make the title column in ShotList visible by default"""
+
+grid_shot__show_sm_notes = \
+    BooleanConfig(False, true_query=(
+        "SELECT projectname FROM Shot WHERE retired=0"
+        " AND (   (sm_notes !='' AND sm_notes IS NOT NULL)"
+        "      OR (sm_anim !='' AND sm_anim IS NOT NULL))"))
+grid_shot__show_sm_notes.__doc__ = """Make the Shot Details comment columns visible"""
+
 # .............................................................................
 
 grid_shot__show_time_of_day = \

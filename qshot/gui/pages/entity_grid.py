@@ -118,6 +118,9 @@ class PageGrid(qgrid_controller.Controller):
 		'save _multiple`', 'save _multiple_sep2014', 'save _multiple_jan2017'.
 		This calls APP.set_column_value(), then passes the result on to updateRows().
 		"""
+		# We really need a mthod like this on Page itself, to make it easy to
+		# to set values without having to dig throigh obscure private methods.
+		# Like when we want a custom gui to set values and have the grid update immediately.
 		self._log.debug('%s - Data changed (%s)' % (self._logName, column))
 		if CONFIG.debugging.grid_save_refactor:
 			import entity_grid_save_refactor as save
