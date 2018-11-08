@@ -893,6 +893,8 @@ class Gui(object):
 
 	def apply_dark_scheme(self, scheme=SCHEME, plastique=True, applyPalette=True,
 	                      refresh=False, widget=None):
+		warnings.warn('apply_dark_scheme is deprecated')
+		return
 		if refresh:
 			import qshot.configg.colors.dark as darkcss
 			css = darkcss.default_stylesheet(reload_css=True)
@@ -908,6 +910,7 @@ class Gui(object):
 			          if hasattr(self.window, 'centralWidget') else self.window)
 		timing = qshot.qt.style.applyStyle(widget, scheme, applyPalette)
 		self._timing['scheme'] = timing
+		print( '\n'.join(timing['text']))
 
 	def set_widget_stylesheet(self, name, widget, *args, **kwargs):
 		import weakref

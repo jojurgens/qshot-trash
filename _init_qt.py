@@ -76,6 +76,10 @@ def _init_qt(get_qt_modules=False):
 	quickly as possible after startup, without having to load all of qshot.qt.
 	Probably redundant
 	"""
+	if not applyStyle:
+		import _qshot_bootstrap
+		applyStyle = _qshot_bootstrap.parse_args()['style']
+
 	global QT_VERSION
 	tm = time.time()
 	global QT_VERSION
