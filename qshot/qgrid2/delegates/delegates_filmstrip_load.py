@@ -133,10 +133,16 @@ class PixmapRefreshThread(QtCore.QThread):
 	def run(self):
 		timePassed = 0
 		while 1:
+			if self.timePassed==0:
+				# ThumbnailBaseClass._onPixmapLoaded hasnt updated
+				# self.timePassed yet, so nothing to do
+				time.sleep(1)
+				continue
+
 			timePassed = time.time() - self.timePassed
 			if self.parent().isVisible():
 				if timePassed < 4:
-					#print('RefreshThread - Emit refresh (%s)' % timePassed)
+					print('RefreshThread - Emit refresh (%s)' % timePassed)
 					self.goBaby.emit(timePassed)
 				#	continue
 				#elif timePassed < 5:
@@ -157,7 +163,7 @@ class PixmapRefreshThread(QtCore.QThread):
 				elif timePassed < 5:
 					time.sleep(2)
 			else:
-				time.sleep(0.25)
+				time.sleep(2)
 
 
 class ThumbnailBaseClass(BaseDelegate):
