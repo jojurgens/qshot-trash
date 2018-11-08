@@ -1936,6 +1936,7 @@ class ListView(QtGui.QListView, _ViewBase):
 		assert 'model' in str(model).lower()
 		assert isinstance(gridConfig, dict)
 		assert isinstance(objectName2018, basestring)
+		self.REFRESH_THREAD_TIMING = 0
 
 		QtGui.QListView.__init__(self, parent)
 		loc = locals().copy(); del(loc['self'])
@@ -2049,3 +2050,35 @@ def _clearSelection(self, class_): #, blockSignals=False
 	self._emitSelectionChange('afterSelectionChanged', 'selectAll')
 TreeView.clearSelection = lambda slf: _clearSelection(slf, TreeView)
 ListView.clearSelection = lambda slf: _clearSelection(slf, ListView)
+
+
+def _paintEvent(self, class_, event):
+	super(class_, self).paintEvent(event)
+	if not hasattr(self, 'REFRESH_THREAD_TIMING'):
+		return
+
+
+
+	tm = time.time()
+	painter = QtGui.QPainter()
+	painter.begin(self.viewport())
+
+	scrollOffset = self.horizontalScrollBar().value()
+	vprect = self.viewport().rect()
+	x,y,width,height = vprect.x(), vprect.y(), vprect.width(), vprect.height()
+
+	painter.setPen(QtGui.QPen(QtGui.QColor('yellow')))
+
+	boxWidth = 25
+	boxHeight = 18
+	debugBoxRect = QtCore.QRectF(vprect.x() + (width-boxWidth) - scrollOffset - 3,
+                                vprect.y() + (height-boxHeight) + 3,
+                                boxWidth, boxHeight)
+	painter.fillRect(debugBoxRect, QtGui.QColor('brown'))
+
+
+	painter.drawText(debugBoxRect,
+                     Qt.AlignRight | Qt.AlignTop,
+                     '{0:.2f}'.format(self.REFRESH_THREAD_TIMING))
+TreeView.paintEvent = lambda slf, ev: _paintEvent(slf, TreeView, ev)
+ListView.paintEvent = lambda slf, ev: _paintEvent(slf, ListView, ev)
