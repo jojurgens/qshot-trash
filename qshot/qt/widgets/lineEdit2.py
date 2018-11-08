@@ -175,7 +175,6 @@ class FunkyLineEdit(QtGui.QLineEdit):
 			frameWidth = self.style().pixelMetric(QtGui.QStyle.PM_DefaultFrameWidth)
 			self.clearButton.move(self.rect().right() - frameWidth - sz.width(), (self.rect().bottom() + 1 - sz.height())/2)
 
-
 	def setHighlightingEnabled(self, state):
 		if state:
 			self.highlight(False)

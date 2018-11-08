@@ -375,7 +375,7 @@ class SidebarParentWidget(_Widget):
 	def __init__(self, parent, page_type, projectname, has_text_search, sidebar_width, objectName):
 		self.__debug('')
 		super(SidebarParentWidget, self).__init__(parent, objectName=objectName)
-		self.setObjectName('SidebarParentWidget')
+		QtGui.setObjectName2018(self, objectName)
 
 		self.setMinimumWidth(sidebar_width)
 		self.setMaximumWidth(sidebar_width)
