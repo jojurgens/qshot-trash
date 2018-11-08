@@ -224,6 +224,17 @@ class Statuses(sdict):
 		self._version = version
 		self._instance_inited = False # strange new bug
 
+	def __getattr__(self, keys):
+		if not self._inited:
+			# Why are we delaying setting the statuses on this class?
+			self._init()
+		return self.__dict__[key]
+
+	def __contains__(self, key):
+		if not self._inited:
+			self._init()
+		return key in self.__dict__
+
 	def _default_statuses(self):
 		return STATUS_CODES_NAMES
 
