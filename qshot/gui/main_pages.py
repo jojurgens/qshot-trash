@@ -225,7 +225,7 @@ class PageManager(QtGui.QWidget):
 ##			}
 			args.update(kwargs)
 			page = page_module.Page(self.gui.centralwidget, self.app18, **args)
-		self._log.debug('Built {0} page in {1:.2f}'.format(entity_type, time.time()-tm))
+		self._log.debug('Added {0} page in {1:.2f}'.format(entity_type, time.time()-tm))
 		assert isinstance(page, entity_page.EntityPage)
 		return page
 
@@ -573,7 +573,7 @@ class PageSet(QtGui.QTabWidget):
 		#return {'nextTabIndex': 0, 'tabs': []}
 		if not prefs:
 			prefs = {'nextTabIndex': 0, 'tabs': []}
-		self._log.notice('SAVED PREFS: %i/%s'
+		self._log.debug('SAVED PREFS: %i/%s'
 		                 % (prefs['nextTabIndex'],
 		                    ','.join([t['title'] for t in prefs['tabs']])))
 		return prefs
@@ -597,7 +597,7 @@ class PageSet(QtGui.QTabWidget):
 		if prefs and len(prefs['tabs']) > 1:
 			for tabEntry in prefs['tabs'][1:]:
 				index = tabEntry['persistentIndex']
-				self._log.warn('ADD TAB FUCKER')
+				self._log.debug('Add tab %i' % index)
 
 				tab = SecondaryTab(self, self.pageType, self.project)
 

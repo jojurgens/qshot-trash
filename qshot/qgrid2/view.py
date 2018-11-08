@@ -1069,6 +1069,7 @@ class _ViewBase(_DragDropMixin):
 	def visibleIndexes(self):
 		'''Returns QModelIndexes for currenty visible rows'''
 		# use first visible column, or we won't be able to get the visualRect
+		# this is not enough? (v.indexAt(v.rect().topLeft()), v.indexAt(v.rect().bottomRight()))
 		if isinstance(self, ListView):
 			colNum = 0
 		else:
@@ -1090,6 +1091,7 @@ class _ViewBase(_DragDropMixin):
 				if visualRect.y() > self.viewport().height():
 					break
 				visibleRows.append(index)
+
 		return visibleRows
 
 	TIMER_GET_SELECTED = 0
@@ -1623,6 +1625,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 			# eg {datatype':'entity',html:True}
 			if col.get('cellDelegateClass') is not None:
 				delegate = col['cellDelegateClass'](**args)
+
 			elif col['datatype'] in ('filmstrip', 'thumbnail'):
 				delegate = delegates.FilmStripDelegate(**args)
 				self.delegates_image = delegate
@@ -2067,10 +2070,8 @@ ListView.clearSelection = lambda slf: _clearSelection(slf, ListView)
 
 def _paintEvent(self, class_, event):
 	super(class_, self).paintEvent(event)
-	if not hasattr(self, 'REFRESH_THREAD_TIMING'):
+	if not hasattr(self, 'REFRESH_THREAD_TIMING') or not qshot.DEV:
 		return
-
-
 
 	tm = time.time()
 	painter = QtGui.QPainter()

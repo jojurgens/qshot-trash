@@ -133,7 +133,7 @@ class PixmapRefreshThread(QtCore.QThread):
 	def run(self):
 		timePassed = 0
 		while 1:
-			timePassed = time.time()-self.timePassed
+			timePassed = time.time() - self.timePassed
 			if self.parent().isVisible():
 				if timePassed < 3:
 					#print('RefreshThread - Emit refresh (%s)' % timePassed)

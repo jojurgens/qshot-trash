@@ -7,8 +7,8 @@ import _base
 from find import find
 execute = db.execute
 
-import qshot.loggers2
-LOG = qshot.loggers2.getLogger('qshot.api.requests')
+import qshot.loggers2 as loggers
+LOG = loggers.getLogger('qshot.api.requests')
 
 
 def __asset_sidebar(): pass

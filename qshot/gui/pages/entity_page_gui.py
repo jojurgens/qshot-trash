@@ -380,7 +380,7 @@ class EntityPage_Gui(object):
 
 		self._afterBuild() # this must be last
 
-		self.__log.debug('Build %sPage done - %s sec' % (self.page_type, ttm()-tm))
+		self.__log.notice('Build %sPage done - %s sec' % (self.page_type, ttm()-tm))
 		_loggers.timing('Build', 'Built page %s' % self.page_type, tm)
 
 

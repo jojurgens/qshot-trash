@@ -273,7 +273,7 @@ def _show_splashscreen(filename=_SPLASHSCREEN_PATH):
 		splash_pix_path = filename
 	else:
 		splash_pix_path = r'%s\splashscreens\%s' % (ROOTDIR, filename)
-	#print os.path.exists(splash_pix_path), splash_pix_path
+
 	if _PYSIDE2:
 		from PySide2 import QtGui, QtWidgets
 		QtCore, QtGui, Qt, qapp = startup(getQtModules=True)
@@ -285,16 +285,12 @@ def _show_splashscreen(filename=_SPLASHSCREEN_PATH):
 		QtGui.QApplication.processEvents()
 		return qapp, SPLASH
 	else:
-		QtCore, QtGui, Qt, qapp = startup(True)
+		QtCore, QtGui, Qt, qapp = startup(getQtModules=True)
 		splash_pix = QtGui.QPixmap(splash_pix_path)
 		SPLASH = QtGui.QSplashScreen(splash_pix)
 		SPLASH.show()
 
 		QtGui.QApplication.processEvents()
-
-		import qshot.qt.style.apply_duskeney as fuck
-		fuck.main('PySide2')
-
 		return qapp, SPLASH
 
 def splashScreenPixmap():

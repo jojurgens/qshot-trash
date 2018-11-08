@@ -191,7 +191,7 @@ class Details(QtGui.QWidget):
 
 		self._build_entity_subpage()
 
-		self.gui.f_id.setVisible(CONFIG.IS_DEV)
+		self.gui.f_id.setVisible(False)# qshot.DEV)
 		if hasattr(self.gui, 'f_sm_breakdown_status'):
 			self.gui.f_sm_breakdown_status.setVisible(CONFIG.IS_DEV)
 		self.gui.f_id.setMinimumWidth(80)

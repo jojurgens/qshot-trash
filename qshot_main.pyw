@@ -38,5 +38,5 @@ if __name__=='__main__':
 	                                   splashscreen=splashscreen,
 	                                   errorlogger='')
 
-	# Wing was failing on sys.exit(qapp.exec_()), so only using qapp.exec_()
+	# Wing tends to fail on sys.exit(qapp.exec_()), so only using qapp.exec_()
 	qapp.exec_()

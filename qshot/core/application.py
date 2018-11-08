@@ -891,26 +891,11 @@ class Gui(object):
 		from qshot.qt import Qt
 		self.window.setCursor(Qt.ArrowCursor)
 
-	def apply_dark_scheme(self, scheme=SCHEME, plastique=True, applyPalette=True,
-	                      refresh=False, widget=None):
-		warnings.warn('apply_dark_scheme is deprecated')
-		return
-		if refresh:
-			import qshot.configg.colors.dark as darkcss
-			css = darkcss.default_stylesheet(reload_css=True)
-			self.window.setStyleSheet(css)
-			return
-
+	def apply_dark_scheme(self, *args, **kwargs):
+		warnings.warn('apply_dark_scheme will be deprecated')
 		import qshot
 		import qshot.qt.style
-		if _IS_MAYA or 'houdini' in sys.executable:
-			return
-		if widget is None:
-			widget = (self.window.centralWidget() \
-			          if hasattr(self.window, 'centralWidget') else self.window)
-		timing = qshot.qt.style.applyStyle(widget, scheme, applyPalette)
-		self._timing['scheme'] = timing
-		print( '\n'.join(timing['text']))
+		qshot.qt.style.applyQshotStyle()
 
 	def set_widget_stylesheet(self, name, widget, *args, **kwargs):
 		import weakref

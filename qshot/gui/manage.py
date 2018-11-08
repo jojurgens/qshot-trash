@@ -48,7 +48,6 @@ def launch(parent=None, splashscreen=None, show=True, project='', errorlogger=''
 	#	gui.window = gui
 	#	appi.gui = gui
 	gui._build()
-	appi.gui.apply_dark_scheme()
 
 	# Show it
 	if splashscreen is not None:

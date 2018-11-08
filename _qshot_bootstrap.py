@@ -120,9 +120,12 @@ def parse_args():
 	import argparse
 	parser = argparse.ArgumentParser()
 	parser.add_argument("-logging", nargs='?', default='0')
+	parser.add_argument("-style", nargs='?', default='qshot')
+
 	return {
 	    'logging': parser.parse_args().logging != '0',
-	    'loglevel': int(parser.parse_args().logging) or 20
+	    'loglevel': int(parser.parse_args().logging) or 20,
+	    'style': parser.parse_args().style
 	}
 
 def setup_logging(level=0):

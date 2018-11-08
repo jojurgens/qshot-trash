@@ -246,37 +246,23 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 			self._log.debug('OVERRIDE_offset_window hack')
 
 	def _afterShow(self):
-		# Log startup timing
 		self.app.gui._timing['startup'] = time.time()-TOTAL_TIME
-		##self.app.gui._timing['startup_text'] = \
-		##    'Started Qshot in %s seconds' % round(self.app.gui._timing['startup'],1)
-		##self._log.info(self.app.gui._timing['startup_text'])
-		##print self.app.gui._timing['startup_text'],'\n', ('-'*80)
 		if qshot.DEV:
-			# Set as window title as well, to easily see if we're doing our job
-			try:
-				windowTitle = ('Qshot {version} (startup: {startup:.1f} - scheme: {scheme:.2f}'
-					           .format(version = qshot.__version_string__,
-					                   startup = self.app.gui._timing['startup'],
-					                   scheme = self.app.gui._timing['scheme']['total_nostyle']))
-				if self.app.gui._timing['scheme']['apply_style']:
-					windowTitle += '/style: {0:.2f})'.format(self.app.gui._timing['scheme']['apply_style'])
-				else:
-					windowTitle += ')'
-			except KeyError:
-				windowTitle = 'Qshot %s' % qshot.__version_string__
+			windowTitle = ('Qshot {version} (startup: {startup:.1f})'
+		                   .format(version = qshot.__version__,
+		                           startup = self.app.gui._timing['startup']))
 		else:
-			windowTitle = 'Qshot %s' % qshot.__version_string__
+			windowTitle = 'Qshot %s' % qshot.__version__
 
-		print('STARTED QSHOT: ' + windowTitle)
+		print('STARTED QSHOT in {0:.2f} sec'.format(self.app.gui._timing['startup']))
 		self.setWindowTitle(windowTitle)
 
 		if hasattr(self, 'BUILDING_WINDOW'):
 			del(self.BUILDING_WINDOW)
 		_SPLASHSCREEN.hide()
 
-		## Repaint the window in order to show it before load starts -
-		## using QtGui.QApplication may cause crashing
+		# Repaint the window in order to show it before load starts -
+		# using QtGui.QApplication may cause crashes
 		self.repaint()
 		self.gui._afterShow()
 
@@ -877,7 +863,8 @@ ROLLBAR = False
 def main(splashscreen=_SPLASHSCREEN):
 	if splashscreen and not isinstance(splashscreen, QtGui.QSplashScreen):
 		raise TypeError('splashscreen')
-
+	import _init_qt
+	_init_qt.startup()
 	import qshot.gui.manage as manage
 	app, gui = manage.launch(None, splashscreen)
 	_qapp.exec_()

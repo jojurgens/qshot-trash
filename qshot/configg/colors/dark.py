@@ -370,10 +370,11 @@ def default_stylesheet(darkstyle=DARKSTYLE, reload_css=False, plastique=True):
 		                                           css.DARK_SCROLLBAR)
 
 		if not plastique:
-			# Temp fix, to be moved elsewhere. When using the dark scheme and *not*
-			# applying the Plastique or Fusion styles, a lot of stuff looks amazingly ugly on Windows.
+			# Temp fix, to be moved elsewhere. When using the dark scheme and
+			# *not* applying the Plastique or Fusion styles, a lot of stuff looks
+			# amazingly ugly on Windows.
 			stylesheet += QGROUPBOX
-			stylesheet += RADIOBUTTON
+			#stylesheet += RADIOBUTTON
 			stylesheet += """
 QLineEdit QSpinBox{
     background-color: #232629;
@@ -407,6 +408,7 @@ QTextEdit:hover,QPlainTextEdit:hover,QAbstractView:hover,QTreeView:hover
 /*
 QPushButton{
     border: 1px solid red;
+    background-color: #232629;
 }
 QPushButton:flat{
     border: 1px solid transparent;
