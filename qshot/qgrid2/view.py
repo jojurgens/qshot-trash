@@ -1591,6 +1591,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 	def _setDelegates(self, wordwrap_list=True):
 		self._log.debug('')
 		self.delegates = {}
+		tm = TIME_TOTAL = time.time()
 
 		if self.resizableImage():
 			thumbnailWidth, rowHeight, thumbSize = self.getInitialThumbnailSize()
@@ -1601,8 +1602,10 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 				'thumbSize': thumbSize,
 			    'verticalHighlight': None
 			})
+		self._log.warn('_setDelegates {0:.2f} - {1}'.format(time.time()-tm, self.objectName()))
 
 		for col in self.columns():
+			tm = time.time()
 			delegate = None
 			delegate_unique = None
 			args = {
@@ -1655,8 +1658,18 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 
 			self.delegates[col['name']] = delegate
 			col['delegate'] = delegate
+			#self._log.info('{} - {:.2f}'.format(delegate.__class__.__name__, time.time()-tm))
+			tm = time.time()-tm
+
+			self._log.debug('{:.2f} sec ({})'.format(tm, delegate.__class__.__name__))
 			if delegate:
 				self.setItemDelegateForColumn(col['num'], delegate)
+				#self._log.info('set {} - {:.2f}'.format(delegate.__class__.__name__, time.time()-tm))
+
+		tm = time.time()-TIME_TOTAL
+		logfunc = loggers2.chooseLevel(self._log, tm, 0.3)
+		logfunc('_setDelegates took {0:.2f} total for {1} columns ({2})'
+		        .format(time.time()-TIME_TOTAL, len(self.columns()), self.objectName()))
 
 	def keyPressEvent(self, event):
 		"""http://doc.qt.io/qt-4.8/qwidget.html#keyPressEvent"""
