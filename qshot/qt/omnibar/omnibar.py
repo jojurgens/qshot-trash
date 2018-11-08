@@ -289,9 +289,10 @@ class Omnibar(qshot.qt.widgets.lineEdit2.FunkyLineEdit):
 		self._sourceModel.clear()
 		self._loader.run() # Fetches data every time - stupid, don't care
 
-	def showEvent(self, event):
-		self.setText('')
-		return super(Omnibar, self).showEvent(event)
+	# Eh... why are we supposed to clear the lineEdit? That's kinda annoying, no?
+	##def showEvent(self, event):
+	##	self.setText('')
+	##	return super(Omnibar, self).showEvent(event)
 
 	def completionSelected(self, index):
 		"""Handles executing the proper function based on item selection"""
