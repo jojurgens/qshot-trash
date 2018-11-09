@@ -33,6 +33,7 @@ else:
 # ------------------------------------------------------------------------------
 
 import qshot
+from qshot import constants as c
 import _qshot_bootstrap
 import qshot._timing as _timing
 qshot._QGRID_ENTITY = False
@@ -703,10 +704,11 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		elif what == 'setFontSize':
 			self.setFontSize(args)
 
-		elif what in ('export_entity_gallery_webpage', 'export_entitylist_webpage'):
+		elif what in (c.EXPORT_GALLERY_HTML, c.EXPORT_ENTITYLIST_HTML,
+		              c.EXPORT_FREDSFUNKYFLYER):
 			page = self.pageManager.currentPage()
 			entities = page.ENTITY_LIST2
-			qshot.commands.export_webpage(what, entities)
+			qshot.commands.export_webpage(what, entities, **args)
 
 		elif what=='set_dirty':
 			page = self.pageManager.currentPage()

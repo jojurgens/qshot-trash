@@ -1,5 +1,6 @@
 """Misc commands called from gui. Unlike actions; these are not dependent on the gui"""
 import qshot
+from qshot import constants as c
 from qshot import Path
 import qshot.projectpaths.projectpaths as prp
 
@@ -173,25 +174,29 @@ def get_asset_tasks(projectname, assetname, data_only=True):
 # ------------------------------------------------------------------------------
 
 
-def export_webpage(what, entities):
+def export_webpage(what, entities, **kwargs):
 	entity_type = entities[0]['entity_type']
-	import qshot.apps.print_list as print_list
+	import qshot.apps.export_data as export_data
 
-	if what == 'export_entity_gallery_webpage':
-		print_list.print_shot_gallery(entities)
+	if what == c.EXPORT_GALLERY_HTML:
+		export_data.print_shot_gallery(entities)
 
-	elif entity_type in ('Shot','Sequence') and what == 'export_entitylist_webpage':
-		print_list.print_shotlist(entities)
+	elif entity_type in ('Shot','Sequence') and what == c.EXPORT_ENTITYLIST_HTML:
+		export_data.print_shotlist(entities)
 
-	elif entity_type == 'Asset' and what == 'export_entitylist_webpage':
-		print_list.print_assetlist(entities)
+	elif entity_type == 'Asset' and what == c.EXPORT_ENTITYLIST_HTML:
+		export_data.print_assetlist(entities)
+
+	elif what.startswith(c.EXPORT_FREDSFUNKYFLYER):
+		export_data.funky_fred(kwargs['operation'], kwargs['step'],
+		                       [x['code'] for x in entities])
 
 	else:
 		raise Exception('Unsupported entity type')
 
 
 def export_excel(what, headers, data, callback=None):
-	import qshot.apps.print_list.export_excel as export_excel
+	import qshot.apps.export_data.export_excel as export_excel
 	rowdata_new = []
 	for row in data:
 		for i, col in enumerate(row):

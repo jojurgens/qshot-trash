@@ -52,7 +52,7 @@ def get_assets(shot_step, shots):
 	return assetlist
 
 
-def main(operation, shot_step, seqnames):
+def funky_fred(operation, shot_step, seqnames):
 	HTML = [tpl.HEAD]
 
 	seqs = api.find('Sequence', projectname='sabeltann', code=SEQNAMES)
@@ -84,21 +84,22 @@ def main(operation, shot_step, seqnames):
 			HTML.append('<hr style="page-break-after:always; visibility: hidden;">')
 			num = 0
 
-	outdir = OUTPUT_DIR + '\\freds_funky_flyer_%s' % dt.datetime.now().strftime('%Y-%m-%d_%H.%M')
-	filename = '%s_%s.html' % (shot_step, operation)
+	outdir = OUTPUT_DIR + '/freds_funky_flyer_%s' % dt.datetime.now().strftime('%Y-%m-%d_%H.%M')
+	filepath = '%s/%s_%s.html' % (outdir, shot_step, operation)
 	if not os.path.exists(outdir):
 		os.mkdir(outdir)
 
-	with open(outdir + r'\%s' % filename, 'w') as f:
+	with open(filepath, 'w') as f:
 		f.write('\n'.join(HTML))
-		print('Saved %s' % (outdir + r'\%s' % filename))
+		print('Saved %s' % filepath)
+	os.startfile(filepath)
 
 if __name__=='__main__':
 	SEQNAMES = ['q064.0', 'q065.0', 'q071.0', 'q075.0', 'q076.0', 'q078.0', 'q079.0']
-	main('start', 'anim', SEQNAMES)
-	main('end', 'anim', SEQNAMES)
-	main('start', 'light', SEQNAMES)
-	main('end', 'light', SEQNAMES)
+	funky_fred('start', 'anim', SEQNAMES)
+	funky_fred('end', 'anim', SEQNAMES)
+	funky_fred('start', 'light', SEQNAMES)
+	funky_fred('end', 'light', SEQNAMES)
 
 
 

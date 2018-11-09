@@ -115,7 +115,7 @@ def text_search(self, entity_type, text, hacky_args=None):
 
 	if entity_type=='Asset':
 		if all([x.isdigit() for x in text]):
-			q = q.filter(m.or_(m.Asset.id==int(text), m.Asset.sg==int(text)))
+			q = q.filter(m.Asset.id==int(text))
 		else:
 			#if len(text) < 3:
 			#	text_wc = text+'%'
