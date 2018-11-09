@@ -1200,7 +1200,7 @@ class ExportMenuController(QtCore.QObject):
 			    'tooltip':  ('Export visible data to an Excel spreadsheet')},
 			}
 
-		if self.entity_type=='Sequence':
+		if self.entity_type in ('Sequence', 'Shot'):
 			for operation, step in [('start','anim'),('end','anim'),
 				                    ('start','light'),('end','light')]:
 				label = ('{} {}'.format('Starting' if operation=='start' else 'Ending',

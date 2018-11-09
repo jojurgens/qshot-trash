@@ -530,8 +530,8 @@ class Entity(_basebase):
 
 		other_side = _find(child_type,
 		                   [[relation_column, 'is', self.id]],
-		                   #project = self._get_project(),
-		                   query_name = 'q::fetch_children')
+		                   query_name = 'q::fetch_children',
+		                   map_entity = True)
 
 		if set_attribute:
 			self.set_relationship_attr(link_column, other_side)                 # Take.versions
@@ -719,7 +719,7 @@ class _List_BaseClass(object):
 		self._type_check(item)
 		self.data.insert(i, item)
 
-	def sort(self, *args, **kwds): 
+	def sort(self, *args, **kwds):
 		self.data.sort(*args, **kwds)
 
 	def extend(self, other):

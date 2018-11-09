@@ -1,5 +1,13 @@
-import os
+import os, sys, imp
 import datetime as dt
+
+if __name__=='__main__':
+	import imp; x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+	del(x,imp)
+
 import freds_funky_flyer_template as tpl
 from qshot import api, icons2
 from qshot.config_tasks import STATUSES
@@ -44,7 +52,9 @@ def get_assets(shot_step, shots):
 			#task = [t for t in ass.tasks if t.step==asset_step]
 			if ass.tasks:
 				status = STATUSES.get(ass.tasks[0].status)
-				status_icon = status.icon.url if status else icons2.icon.gui.transparent.url
+				status_icon = status.icon.url
+			else:
+				status_icon = icons2.gui.transparent.url
 			asset_typ_entries.append('<img src="%s" height:12px>%s' % (status_icon, ass.code))
 
 		assetlist.append('<b>%s</b><br><div style="margin-left:8px; font-size:13px">%s</div>'
@@ -55,7 +65,8 @@ def get_assets(shot_step, shots):
 def funky_fred(operation, shot_step, seqnames):
 	HTML = [tpl.HEAD]
 
-	seqs = api.find('Sequence', projectname='sabeltann', code=SEQNAMES)
+	seqs = api.find('Sequence', projectname='sabeltann',
+	                code=seqnames, map_entity=True)
 
 	num = 0
 	for seq in seqs:
@@ -95,11 +106,15 @@ def funky_fred(operation, shot_step, seqnames):
 	os.startfile(filepath)
 
 if __name__=='__main__':
-	SEQNAMES = ['q064.0', 'q065.0', 'q071.0', 'q075.0', 'q076.0', 'q078.0', 'q079.0']
-	funky_fred('start', 'anim', SEQNAMES)
-	funky_fred('end', 'anim', SEQNAMES)
-	funky_fred('start', 'light', SEQNAMES)
-	funky_fred('end', 'light', SEQNAMES)
+	#SEQNAMES = ['q064.0', 'q065.0', 'q071.0', 'q075.0', 'q076.0', 'q078.0', 'q079.0']
+	#funky_fred('start', 'anim', SEQNAMES)
+	#funky_fred('end', 'anim', SEQNAMES)
+	#funky_fred('start', 'light', SEQNAMES)
+	#funky_fred('end', 'light', SEQNAMES)
+	import sys
+	seqnames = sys.argv[1].split(',')
+	operation, shot_step = sys.argv[2:]
+	funky_fred(operation, shot_step, seqnames)
 
 
 

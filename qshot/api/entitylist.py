@@ -86,7 +86,7 @@ class _TaskMixin(object):
 			print 'Warning: Merging incomplete tasklist into %s' % self.repr_object()
 		_base.merge_parents_children(parents        = entities,
 		                             attr_on_parent = _RELX+'tasks',
-		                             children       = all_tasks,#taskresult['data'],
+		                             children       = all_tasks,
 		                             attr_on_child  = enttype,
 		                             match_on       = enttype+'_id',
 		                             list_class     = TaskList) # $list_class

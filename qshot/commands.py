@@ -1,4 +1,5 @@
 """Misc commands called from gui. Unlike actions; these are not dependent on the gui"""
+import subprocess
 import qshot
 from qshot import constants as c
 from qshot import Path
@@ -188,9 +189,19 @@ def export_webpage(what, entities, **kwargs):
 		export_data.print_assetlist(entities)
 
 	elif what.startswith(c.EXPORT_FREDSFUNKYFLYER):
-		export_data.funky_fred(kwargs['operation'], kwargs['step'],
-		                       [x['code'] for x in entities])
-
+		if not isinstance(entities[0], basestring):
+			if entities[0]['entity_type']=='Shot':
+				entities = set([x['seqname'] for x in entities])
+			else:
+				entities = [x['code'] for x in entities]
+		#export_data.funky_fred(kwargs['operation'], kwargs['step'], entities)
+		command = ('{python} {pyfile} {seqnames} {operation} {step}'
+		           .format(python = qshot._PYTHON,
+		                   pyfile = Path(qshot.ROOT, 'apps/export_data/freds_funky_flyer.py'),
+		                   seqnames = ','.join(entities),
+		                   **kwargs))
+		print(command)
+		subprocess.Popen(command)
 	else:
 		raise Exception('Unsupported entity type')
 
