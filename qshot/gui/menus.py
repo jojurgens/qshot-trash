@@ -1152,6 +1152,7 @@ class ExportMenuController(QtCore.QObject):
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'ExportMenuController',
 		                                       persistent=False)
 		self.where = where
+		self.actions = None
 		self.entity_type = entity_type
 		self.makeActions()
 		self.menu = ExportMenu(parent, self.entity_type, self.actions)
@@ -1177,17 +1178,17 @@ class ExportMenuController(QtCore.QObject):
 				'enabled':  qshot._LOCATION not in ('external','animando'),
 			    'tooltip':  qhelp.shot_export_mov},
 
-			'export_entitylist_webpage': {
+			c.EXPORT_ENTITYLIST_HTML: {
 			    'label':    'Export '+entity_name+"List WebPage",
-			    'callback': lambda: self.signal_command.emit('export_entitylist_webpage', {}),
+			    'callback': lambda: self.signal_command.emit(c.EXPORT_ENTITYLIST_HTML, {}),
 			    'icon':     qicons.filetypes.webpage,
 			    'tooltip':  ('Save a web page containing a basic list of all visible %s, \n'
 			                 'including thumbnails and an area where those who prefer \n'
 			                 'analogue can write comments.') % entity_plural},
 
-			'export_entity_gallery_webpage': {
+			c.EXPORT_GALLERY_HTML: {
 			    'label':    'Export '+entity_name+" Gallery",
-			    'callback': lambda: self.signal_command.emit('export_entity_gallery_webpage', {}),
+			    'callback': lambda: self.signal_command.emit(c.EXPORT_GALLERY_HTML, {}),
 			    'icon':     qicons.filetypes.webpage,
 			    'tooltip':  ('Save a web page containing a gallery of all visible %s. \n'
 			                 'Print it out and use it for wrapping Christmas presents.') % entity_plural},
@@ -1198,6 +1199,21 @@ class ExportMenuController(QtCore.QObject):
 			    'icon':     qicons.logos.MicrosoftExcel,
 			    'tooltip':  ('Export visible data to an Excel spreadsheet')},
 			}
+
+		if self.entity_type in ('Sequence', 'Shot'):
+			for operation, step in [('start','anim'),('end','anim'),
+				                    ('start','light'),('end','light')]:
+				label = ('{} {}'.format('Starting' if operation=='start' else 'Ending',
+					                    'Animation' if step=='anim' else 'Lighting'))
+				callback = lambda: self.signal_command.emit(
+					                              c.EXPORT_FREDSFUNKYFLYER,
+					                              {'operation': operation, 'step': step})
+				self.actions['%s_%s_%s' % (c.EXPORT_FREDSFUNKYFLYER, step, operation)] = {
+					'label':    label,
+					'callback': callback,
+					'icon':     qicons.filetypes.webpage,
+					'tooltip':  ('Arntzen wanted this')}
+
 		if self.entity_type=='Shot' and self.appx.projectname=='solan3':
 			# This shouldnt be visible in toolbar menu - only selected?
 			self.actions['carlos_window'] = {
@@ -1239,6 +1255,7 @@ class ExportMenu(QtGui.QMenu):
 
 	def __init__(self, parent, entity_type, actions):
 		super(ExportMenu, self).__init__(parent)
+		#isinstance(actions, ExportMenuController.actions)
 		self.DICT = self.__dict__
 		self.useSelectedRows = False
 
@@ -1250,12 +1267,19 @@ class ExportMenu(QtGui.QMenu):
 			makeAction(self, **actions['export_selected_mov'])
 			self.addSeparator()
 
+		if entity_type in ('Shot','Sequence'):
+			makeAction(self, **actions[c.EXPORT_FREDSFUNKYFLYER+'_anim_start'])
+			makeAction(self, **actions[c.EXPORT_FREDSFUNKYFLYER+'_anim_end'])
+			makeAction(self, **actions[c.EXPORT_FREDSFUNKYFLYER+'_light_start'])
+			makeAction(self, **actions[c.EXPORT_FREDSFUNKYFLYER+'_light_end'])
+			self.addSeparator()
+
 		makeAction(self, **actions['export_excel'])
 		self.addSeparator()
 
 		if entity_type	in ('Shot', 'Asset', 'Sequence'):
 			makeAction(self, **actions['export_entitylist_webpage'])
-			makeAction(self, **actions['export_entity_gallery_webpage'])
+			makeAction(self, **actions[c.EXPORT_GALLERY_HTML])
 
 		if 'carlos_window' in actions:
 			self.addSeparator()

@@ -518,6 +518,11 @@ class _Constants:
 	FILTER_NONE = '*none*' # not in use - broken
 	FILTER_NULL = '$NULL'
 
+	# actions
+	EXPORT_ENTITYLIST_HTML = 'export_entitylist_webpage'
+	EXPORT_GALLERY_HTML = 'export_entity_gallery_webpage'
+	EXPORT_FREDSFUNKYFLYER = 'fredsfunkyflyer'
+
 C = constants = _Constants()
 
 def _entity_hash(entities, update_entity=True):

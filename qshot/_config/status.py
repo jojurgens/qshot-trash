@@ -209,10 +209,13 @@ class Status(sdict):
 class Statuses(sdict):
 	class _NoneStatus(object):
 		code = None
-		icon = None
 		name = None
 		steps = None
 		weight = 666
+
+		@property
+		def icon(self):
+			return _qicons.gui.transparent
 
 	_none = _NoneStatus()
 	_projects = {}

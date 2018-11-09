@@ -34,6 +34,7 @@ else:
 # ------------------------------------------------------------------------------
 
 import qshot
+from qshot import constants as c
 import _qshot_bootstrap
 import qshot._timing as _timing
 qshot._QGRID_ENTITY = False
@@ -514,8 +515,8 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 	@property
 	def currentPage(self):
 		page = self.pageManager.currentPage()
-		#import qshot.gui.pages.entity_page as x
-		#isinstance(page, x.EntityPage)
+		import qshot.gui.pages.entity_page as mod
+		isinstance(page, mod.EntityPage)
 		return page
 	qurrentPage = currentPage
 
@@ -597,6 +598,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 	def cmd_play(self, slected_only=False, **kwargs):
 		self._log.debug('')
 		page = self.pageManager.currentPage()
+		currentPage =  page
 		if CONFIG.use_view_under_mouse:
 			viewUnderMouse = page.pageGrid.viewUnderMouse()
 			viewUnderMouse.signal_command.emit('play', {'slectedOnly':slected_only})
@@ -608,6 +610,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 
 	def _command_delegator(self, what, args):
 		self._log.debug(what)
+		page = self.pageManager.currentPage()
 		if what == 'show_qtake':
 			import qshot.entities.take.page.take_actions as take_actions
 			gui = take_actions.show_qtake_ONE_AND_ONLY(self, **args)
@@ -645,7 +648,6 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 
 		elif what == 'TaskStatuSelectionChanged': # @2qr21
 			entity_type, projectname, steps_statuses = args
-			page = self.pageManager.currentPage()
 			if page.page_type == entity_type and page.projectname==projectname\
 			   and entity_type in ('Shot', 'Asset'):
 				page.sidebar._change_task_status2(steps_statuses)
@@ -671,7 +673,6 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 				# Don't run this when gui is still being built
 				return # breakpoint 2018-10-15
 			# todo: How does this work w page being built
-			page = self.pageManager.currentPage()
 			projectname = ''
 			if page not in ('Project','Task','Note','People'):
 				projectname = self.project['name']
@@ -692,10 +693,11 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		elif what == 'setFontSize':
 			self.setFontSize(args)
 
-		elif what in ('export_entity_gallery_webpage', 'export_entitylist_webpage'):
-			page = self.pageManager.currentPage()
-			entities = page.ENTITY_LIST2
-			qshot.commands.export_webpage(what, entities)
+		elif what in (c.EXPORT_GALLERY_HTML, c.EXPORT_ENTITYLIST_HTML,
+		              c.EXPORT_FREDSFUNKYFLYER):
+			entities = (page.selectedEntities()
+			            if what==c.EXPORT_FREDSFUNKYFLYER else page.ENTITY_LIST2)
+			qshot.commands.export_webpage(what, entities, **args)
 
 		elif what=='set_dirty':
 			page = self.pageManager.currentPage()

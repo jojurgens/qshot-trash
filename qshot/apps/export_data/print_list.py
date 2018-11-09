@@ -10,6 +10,7 @@ if __name__=='__main__':
 # ------------------------------------------------------------------------------
 
 import qshot
+from qshot import constants as c
 from qshot import Path
 from qshot.api import find
 import qshot.config_tasks as config_tasks
@@ -74,7 +75,7 @@ def print_assetlist(entities):
 	return f, tpl_header % text
 
 
-
+c.EXPORT_ENTITYLIST_HTML # ide helper
 def print_shotlist(entities, carls_reel_info_hack=True):
 	if entities[0]['projectname'] != 'solan2':
 		carls_reel_info_hack = False
@@ -146,11 +147,12 @@ def print_shotlist(entities, carls_reel_info_hack=True):
 
 
 def _task_summary_cell(ent, entry, projectname):
-	if ent.get('tasks') in (None, [], 'deferred_load'):
+	key = qshot._RELX+'tasks'
+	if ent.get(key) in (None, [], 'deferred_load'):
 		entry['tasks'] = {'id': 'tasks', 'value': ''}
 		return
 
-	tasks = dict((t['step'], t) for t in ent['tasks'])
+	tasks = dict((t['step'], t) for t in ent[key])
 	entry['tasks'] = ['<table style="font-size:12px;" border=0>']
 	if projectname == 'hakkebakke':
 		steps  = ['shoot','cleanup', 'comp']
