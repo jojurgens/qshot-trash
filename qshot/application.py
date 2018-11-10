@@ -670,14 +670,19 @@ class EntityWindow(QtGui.QMainWindow):
 		if missing:
 			self.show_error('Could not find\n.%s' % '\n'.join(missing))
 
-	def _command_open_dir(self, entity_type, entity, projectpaths=None, callback=None):
-		qshot_commands.open_dir(entity_type, entity, projectpaths, callback)x
+	@classmethod
+	def candidate(cls, **kwargs):
+		import qshot.entities.candidate.page.candidate_page as page
+		cls.launch(page.Page, **kwargs)
 
 """
 
 if __name__=='__main__':
 	import time
 	tm = time.time()
-	EntityWindow.asset()
-	EntityWindow.shot()
+	EntityWindow.asset(sysexit=False)
+	EntityWindow.shot(sysexit=False)
+	EntityWindow.task(sysexit=False)
+	#sEntityWindow.user(sysexit=False)
+	EntityWindow.candidate()
 	print('BUILD WINDOW', round(time.time()-tm, 3))

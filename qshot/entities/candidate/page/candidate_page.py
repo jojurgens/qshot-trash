@@ -159,3 +159,13 @@ class Dialog(QtGui.QDialog):
 		self.parent().DIALOG_HACK = 'cancel'
 		super(Dialog, self).reject()
 
+if __name__=='__main__':
+	import qshot.application
+	qshot.application.EntityWindow.candidate(
+	    has_sidebar = True,
+	    has_notes = False,
+	    has_movie = False,
+	    auto_load = False,
+	    has_subtabs = False
+	)
+
