@@ -168,6 +168,50 @@ class PixmapRefreshThread(QtCore.QThread):
 				time.sleep(1)
 			i += 1
 
+	def run(self):
+		timePassed = 0
+		i = 1
+		while i:
+			i += 1
+			if self.timePassed==0:
+				# ThumbnailBaseClass._onPixmapLoaded hasnt updated
+				# self.timePassed yet, so nothing to do
+				print('timePassed is 0 (%i)' % (i+1))
+				time.sleep(1)
+				continue
+
+			timePassed = time.time() - self.timePassed
+
+			if QtGui.QApplication.focusWidget() is None:
+				print('Window not focused %i (%s)' % (i+1, timePassed))
+				time.sleep(1)
+			elif self.parent().isVisible():
+				if timePassed < 4:
+					if qshot.debug.PRINTING.filmstrip_refreshThread:
+						print('RefreshThread %i - Emit refresh (%s)' % (i+1, timePassed))
+					self.goBaby.emit(timePassed)
+				#	continue
+				#elif timePassed < 5:
+				#	LOADLOG.warn('Emit refresh (%s)' % timePassed)
+				#	self.goBaby.emit(timePassed)
+				focused = self.parent().hasFocus()
+				if timePassed < 0.1 and focused:
+					time.sleep(0.1)
+				elif timePassed < 0.2 and focused:
+					time.sleep(0.15)
+				elif timePassed < 1:
+					time.sleep(0.25)
+				elif timePassed < 2:
+					time.sleep(0.45)
+				elif timePassed < 3:
+					time.sleep(0.9)
+				elif timePassed < 5:
+					time.sleep(2)
+			else:
+				if qshot.debug.PRINTING.filmstrip_refreshThread:
+					print('sleep %i (%s)' % (i+1, timePassed))
+				time.sleep(1)
+
 
 class ThumbnailBaseClass(BaseDelegate):
 	_transparentThumbnail =  {'path': qicons.gui.nothing}
