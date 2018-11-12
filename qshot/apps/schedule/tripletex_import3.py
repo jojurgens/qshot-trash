@@ -53,7 +53,9 @@ from __future__ import division
 
 ENCODING = 'cp1252'
 
+import sys
 import csv
+
 """
 CHANGE THE FOLLOWING IF TRIPLETEX CSV FORMAT CHANGES, AND HOPE FOR THE BEST
 (this tells Python how to interpret the csv text)
@@ -78,16 +80,13 @@ SEC_PER_DAY = {'layout': 40,
 CSV_DIR       = 'S:/Schedule'
 RAW_INPUT     = True
 ROUND = 2
-IGNORE = [
-    ['Frode Mohrsen','2016-01-21'],
-    ['Frode Mohrsen','2016-01-25'],
-    ['Frode Mohrsen','2016-01-26'],
-    ['Frode Mohrsen','2016-01-27'],
-    ['Frode Mohrsen','2016-01-28'],
-    ['Frode Mohrsen','2016-01-29'],
-    ['Frode Mohrsen','2016-02-01'],
-    ['Frode Mohrsen','2016-02-02'],
-    ['Frode Mohrsen','2016-03-17'],]
+
+try:
+	sys.path.append(r'S:\Schedule\qshot')
+	from tripletex_ignore import IGNORE
+except:
+	IGNORE = []
+sys.path.pop(-1)
 
 NAME_CAN_START_WITH = ('asset','sequence','seq','shot','char:','char asset fx','prop:','set:')
 STEP_NAMES = ('design',)
@@ -298,7 +297,9 @@ class TruckerTexas(object):
 			for x in self.logentries_unresolved:
 				#PRINT('\t {NAME} {DATE} {USER} {COMMENT}'.format(**x))
 				PRINT('\t {0} {1} {2} {3}'.format(x[NAME], x[DATE], x[USER], x[COMMENT]))
-			PRINT( "To get rid of this warning for any rows, add the text ' QSHOT:IGNORE' to the comment in Tripletex")
+			PRINT( "To get rid of this warning for any rows, add the text\n"
+			       "' QSHOT:IGNORE' to the comment in Tripletex - or edit\n"
+			       r"S:\Schedule\qshot\tripletex_ignore.py")
 
 	def _read_csv(self):
 		"""Extract each row in the csv to a dict"""
@@ -311,9 +312,13 @@ class TruckerTexas(object):
 		return rows
 
 	def _ignore_row(self, row):
-		if [row[USER], row[DATE]] in IGNORE\
-	       or 'qshot:ignore' in row[COMMENT].lower():
+		ignore_entry = (self._projectname, row[NAME], row[DATE], row[USER])
+		if ignore_entry in IGNORE:
+			##print('ignore',ignore_entry)
+			return True
+		elif 'qshot:ignore' in row[COMMENT].lower():
 			# Ignore rows that have the string 'qshot:ignore' in the comment
+			##print(u'qshot:ignore (%s)' % row[COMMENT])
 			return True
 		elif not row[COMMENT]:
 			# Ignore rows with no comment
