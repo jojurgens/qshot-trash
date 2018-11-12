@@ -87,7 +87,8 @@ class Preferences(object):
 				if k not in this and k!='_meta':
 					this[k] = v
 
-		if app.id_2018[1]=='QshotWindow' or app.id_2018[0]=='MsSync':
+		if (app.id_2018[1] in ('QshotWindow','EntityWindowApp')
+		    or app.id_2018[0]=='MsSync'):
 			self.playPrefs = {}
 			self._setupPlaybackPrefs()
 

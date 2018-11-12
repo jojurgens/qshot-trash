@@ -158,9 +158,9 @@ if __name__=='__main__':
 ##	ty,co,sta,nm,ar,ste,et = 'type', 'code', 'status', 'name', 'artist', 'step', 'entity_type'
 ##	DATA = [
 ##	    {ty: 'Set',  co: 'Kitchen',       ar: 'Bobby',  sta: 'Final',      ste: 'Design'},
-##	    {ty: 'set',  co: 'bedroom',       ar: 'billy',  sta: 'final',      ste: 'fitte'},
-##	    {ty: 'Set',  co: 'Office',        ar: 'Billy',  sta: 'Final',      ste: 'Fitte'},
-##	    {ty: 'Set',  co: 'PoliceStation', ar: 'Billy',  sta: 'Final',      ste: 'Fitte'},
+##	    {ty: 'set',  co: 'bedroom',       ar: 'billy',  sta: 'final',      ste: 'Look'},
+##	    {ty: 'Set',  co: 'Office',        ar: 'Billy',  sta: 'Final',      ste: 'Look'},
+##	    {ty: 'Set',  co: 'PoliceStation', ar: 'Billy',  sta: 'Final',      ste: 'Look'},
 ##	    {ty: 'Set',  co: 'Street',        ar: 'Bobby',  sta: 'InProgress', ste: 'Model'},
 ##	    {ty: 'Set',  co: 'FireStation',   ar: 'Bobby',  sta: 'InProgress', ste: 'Model'},
 ##	    {ty: 'set',  co: 'city',          ar: 'billy',  sta: 'Final',      ste: 'Rig'},

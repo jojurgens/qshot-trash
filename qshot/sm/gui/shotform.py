@@ -1119,10 +1119,11 @@ class Form(_FormBase):
 		# right clicking a shot
 		#take_subtab_page = self.daddy.sub_tabs.tabs['Take'].content
 		#take_subtab_page.show_create_gui2(self.daddy.current_entity)
-		self.daddy.widget.signal_command.emit('show_qtake',
-		                            {'shot_record': self.daddy.current_entity,
-		                             'hello': '2303je309',
-		                             'caller': 'details.Form'})
+		signal = self.daddy.mainPage.widget.signal_command
+		signal.emit('show_qtake',
+		            {'shot_record': self.daddy.current_entity,
+		             'hello': '2303je309',
+		             'caller': 'details.Form'})
 
 	def __events(): pass
 

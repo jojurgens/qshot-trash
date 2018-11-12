@@ -104,8 +104,9 @@ class GridLoader(object):
 			             and not filters['text_search'])\
 			         or filters.keys() == ['uid'])):
 				# No filters, so clear grid and subtabs. Sequence page doesnt
-				# currently have filters, so only if page is Asset/Shot
-				self.DADDY.clear()
+				# currently have filters, so only if page is Asset/Shot.
+				# Fixme: Clearing the page FROM HERE is completely incompetent and should NEVER happen
+				self.DADDY.page.clear()
 				return
 			if injectRows2018:
 				raise NotImplementedError('injectRows2018 on  progressively loaded suckers')

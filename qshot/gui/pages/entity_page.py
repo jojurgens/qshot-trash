@@ -1070,7 +1070,7 @@ class EntityPage(object):
 		   and hotkey in ('Ctrl+S','Ctrl+R','Ctrl+N','Ctrl+D','Ctrl+K'):
 			if hotkey=='Ctrl+N':
 				self.gui._ensureNotepanelVisible()
-			self.notePanel()._on_hotkey_pressed(hotkey)3
+			self.notePanel()._on_hotkey_pressed(hotkey)
 
 		elif hotkey in ('Escape','Esc','esc'):
 			if hasattr(self, 'custom_filter') and self.custom_filter():

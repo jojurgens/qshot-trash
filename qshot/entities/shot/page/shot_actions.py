@@ -32,7 +32,6 @@ class open_takefolder(qshot.Command):
 		else:
 			path.startfile()
 
-
 	def get_paths(self):
 		if 'shots' in self.args:
 			entity = self.args['shots'][0]
@@ -62,15 +61,12 @@ class open_takefolder(qshot.Command):
 		return paths
 
 
-
 class export_html_shotlist(qshot.Command):
 	LOG.info('')
 	def main(self):
 		pth = qshot.ROOT+ "/projects/hakkebakke/scripts/export_breakdown_shotlist.pyw"
 		os.startfile(pth)
 
-
-#def launch_dragonframe(menu):
 
 class launch_dragonframe(open_takefolder):
 	LOG.info('')
@@ -113,6 +109,7 @@ def launch_xsheet(menu, kill=False, texteditor=False):
 			import subprocess
 			subprocess.Popen('"C:\Program Files (x86)\DZED\Dragonframe\Dragonframe.exe" "%s"' \
 			                 % paths['xsheet_dir'].replace('//','/'))
+
 
 def kill_dragonframe(widget):
 	LOG.info('')
@@ -202,9 +199,7 @@ def create_subshots(parent, shot):
 				self.shotLineEdits.append(QtGui.QLineEdit(self))
 				lay.addWidget(self.shotLineEdits[-1])
 
-			#self.copyAnimatic = QtGui.QCheckBox('Copy All Versions')
 			self.buttonBox = QtGui.QDialogButtonBox(self)
-			#self.buttonBox.setOrientation(Qt.Vertical)
 			self.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Ok |  QtGui.QDialogButtonBox.Cancel)
 			self.buttonBox.accepted.connect(self.accept)
 			self.buttonBox.rejected.connect(self.reject)
@@ -219,7 +214,6 @@ def create_subshots(parent, shot):
 					                       QtGui.QMessageBox.Ok)
 			else:
 				self.ok.emit(childnames)
-				#super(CreateSubshotDialog, self).accept()
 
 	def do_it(parent, shot, childnames):
 		LOG.info('')
@@ -246,14 +240,9 @@ def create_subshots(parent, shot):
 	dialog.setWindowIcon(qicons.shotgun.Shot_duplicate.getQIcon())
 	dialog.ok.connect(lambda x: do_it(parent, shot, x))
 
-	#pos = QtGui.QCursor.pos()
-	#dialog.move(pos)
 	dialog.setModal(False)
 	parent._create_subshots_dialog = dialog
 	dialog.show()
-
-
-
 
 
 def apply_audio(menu):
@@ -491,6 +480,7 @@ def errorMessage(parent, error):
 		error = '\n'.join(error)
 	QtGui.QMessageBox.critical(parent, 'Error', error)
 
+
 def validateSelection(daddy, daddyWidget=None):
 	LOG.debug('')
 	daddyWidget = daddyWidget or daddy
@@ -592,7 +582,6 @@ def rename_shots(daddy, daddyWidget=None):
 		daddy.signal__reload_data.emit()
 
 
-
 def copyPasteAssets(panelManager, controller, what):
 	LOG.info('')
 	import qshot.sm.gui.shotform_assetboxes as assetboxes
@@ -683,7 +672,6 @@ def copyPasteAssets(panelManager, controller, what):
 			detailsTab.repaint()
 
 
-
 def clearShotData(widget, controller, what):
 	LOG.info('')
 	import qshot.api._base as api
@@ -722,8 +710,8 @@ def clearShotData(widget, controller, what):
 				shot[k] = False
 		shot.sm_vfx = ''
 		shot.sm_mattepaint = ''
-
 	shot.commit()
+
 
 def pasteShotData(widget, source_shot, target_shot, vfx=False, tags_only=False):
 	LOG.info('')
@@ -734,6 +722,7 @@ def pasteShotData(widget, source_shot, target_shot, vfx=False, tags_only=False):
 	                       copy_asset_assignments=True,
 	                       copy_versions=True,
 	                       columns=None)
+
 
 def addAssets(page, shot, assets):
 	# A bit similar to shotform_assetboxes.save(),

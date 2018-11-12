@@ -267,7 +267,7 @@ def hud_shotTime():
 	shotTime = mayaTime - shotStart + 1
 	return 'shot: %s' % str(int(shotTime)).rjust(4)
 """
-global proc string fitte(){
+global proc string xssdasfqwfw(){
 	return python("'maya: %s' % str(int(p.currentTime(q=1))).zfill(4)");
 }
 

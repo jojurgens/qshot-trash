@@ -251,13 +251,6 @@ class _Box_SmVfx(sidebar_box2.Box2):
 				self.onChanged()
 				raise ArithmeticError('wasnt supposed to happen')
 
-
-if __name__ == '__main__':
-	print sorted([x for x in globals().copy()\
-				  if not x.startswith('_')
-				  and any([x.startswith(char) for char in list('ABCDEFGHIHJKLMNOPQRSTUVWXYZ')])
-				  and callable(globals()[x])])
-
 if __name__ == '__main__':
 	import qshot
 	sidebar._demo(SideBar, qshot.sdict(**{'projectname': 'kutoppen',

@@ -105,7 +105,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			else:
 				self.pageGrid.LOADER.reload17('set_step')
 
-
 	def _on_hotkey_pressed(self, hotkey):
 		if hotkey == 'Ctrl+E':
 			self._command_delegator('export_selected_mov', {})
@@ -113,13 +112,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			self.detailsTab()._on_hotkey_pressed(hotkey)
 		else:
 			super(Page, self)._on_hotkey_pressed(hotkey)
-##				import qshot.entities.shot.shot_commands as sc
-##				gui = sc.exportMovieWindow(self.ENTITY_LIST2, self)
-##				#import weakref
-##				#gui = weakref.proxy(gui)
-##				w = self.widget.topLevelWidget()
-##				w.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT['exportMovieWindow'].append(gui)
-
 
 	def cmd_create(self):
 		if self.page_type == 'Shot': # also used by Sequence page etc
@@ -164,8 +156,5 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 				entities = self.selectedEntities()
 			super(Page, self)._command_delegator('export_movies',
 			                                     {'entities': entities})
-
-##			import qshot.entities.shot.page.shot_actions as shot_actions
-##			shot_actions.showExportMovieWindow2016(self, what)
 		else:
 			super(Page, self)._command_delegator(what, args)

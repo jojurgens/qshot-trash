@@ -569,11 +569,11 @@ class StatusWindow(MainWindow):
 		self.DICT = self.__dict__
 		self.app18 = qshot.connect_app2018(self, app)
 
-		import database_config
-		if database_config.mysql_test_database:
-			self.setWindowTitle('Schedule/Status [TEST DB] Qshot %s' % qshot.__detailed_version__)
-		else:
-			self.setWindowTitle('Schedule/Status - Qshot %s' % qshot.__detailed_version__)
+		##import database_config
+		##if database_config.mysql_test_database:
+		##	self.setWindowTitle('Schedule/Status [TEST DB] Qshot %s' % qshot.__detailed_version__)
+		##else:
+		self.setWindowTitle('Schedule/Status - Qshot %s' % qshot.__detailed_version__)
 
 		self.setWindowIcon(qicons2.launcher.calendar.QIcon)
 		if defaultWidth and defaultHeight:

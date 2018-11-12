@@ -2,6 +2,7 @@ import time
 import qshot
 from qshot import loggers2 as loggers2, Path, STORAGE
 from qshot.qt import QtCore, QtGui, Qt
+import qshot.icons2 as qicons
 from .. import config as qgridconfig
 from delegates_base import BaseDelegate
 THUMBCONF = qgridconfig.THUMBNAIL_CONFIG
@@ -130,7 +131,8 @@ class PixmapRefreshThread(QtCore.QThread):
 			assert isinstance(v, (QtGui.QListView, QtGui.QTreeView))
 		self.setObjectName(v.objectName()+'/PixmapRefreshThread')
 
-	def run(self):
+
+	def _run(self): # disaster zone
 		timePassed = 0
 		i = 1
 		while i:
@@ -148,7 +150,7 @@ class PixmapRefreshThread(QtCore.QThread):
 					self.goBaby.emit(timePassed)
 				#	continue
 				#elif timePassed < 5:
-				#	LOADLOG.warn('FITTE - Emit refresh (%s)' % timePassed)
+				#	LOADLOG.warn('Emit refresh (%s)' % timePassed)
 				#	self.goBaby.emit(timePassed)
 				if timePassed < 0.1:
 					time.sleep(0.02)

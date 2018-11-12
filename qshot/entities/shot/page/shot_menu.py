@@ -165,8 +165,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		folders_submenu.setTitle('Quicktime')
 		folders_submenu.setIcon(qicons2.filetypes.mov.getQIcon())
 		parent.addAction(folders_submenu.menuAction())
-		#getpath = self.projectpaths.get
-
 
 	def _projectpaths_from_selection(self):
 		self.projectpaths = _projectpaths_from_selected(self.first['sourcedata'])

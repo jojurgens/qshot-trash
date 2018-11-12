@@ -4,7 +4,7 @@ import time
 from qshot.qt import QtGui,QtCore,Qt
 import qshot.icons2 as qicons
 from qshot import Path
-import qshot.qt.color3 as color3
+import qshot.qt.color as color3
 import qshot.sm.gui.shotform_config.shotform_cnf_solan3 as config_solan3
 
 CACHE = Path(__file__).parent / 'shot_cache.pcl'
@@ -61,7 +61,7 @@ def paintImage(self, paintEvent, shot, saveImage=1):
 	painter.drawPixmap(0, 0, pixmap)
 
 	# white rect under image
-	painter.setPen(QtGui.QPen('white'))
+	painter.setPen(QtGui.QPen(QtGui.QColor('white')))
 	painter.fillRect(0,180,320,RECT_HEIGHT, QtGui.QColor('white'))
 
 	font = QtGui.QFont('Arial')

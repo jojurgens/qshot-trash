@@ -240,8 +240,7 @@ def qubeSetEnabledWidgets(self):
 ##	    "rvio"
 ##	    "sim"
 ##	    "test"
-##	    """
-
+##	    """s
 
 def qubeSetNumDays(self):
 	days = self.gui.num_days_spinBox.value()

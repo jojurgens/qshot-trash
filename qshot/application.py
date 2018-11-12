@@ -111,7 +111,7 @@ class QshotApp(qshot.core.Application):
 			try:
 				return self.window.qurrentPage
 			except TypeError:
-				return self.window.qurrentPage
+				return self.window.pageManager.currentPage()
 
 	def selectedEntities(self, page=None):
 		if not page:
@@ -308,6 +308,14 @@ viewManager() viewManager
 				takedir = dragon_paths.get_paths(**takedata)['take_dir']
 				paths.append(takedir)
 
+		# this is from some 2.7 merge, I think. Need to test it
+		##elif (entity_type == 'Asset'
+		##      or entity_type=='Task' and entities[0]['link_type']=='Asset'): # @open_dir_2018
+		##	import qshot.entities.asset.asset_actions as asset_actions
+		##	asset_actions.open_asset_folders(entities, self.window,
+		##	                                 selected_task_step=args.get('selected_task_step'))
+		##	return
+
 		else:
 			paths = [e['path_root'] for e in entities]
 			paths = [p for p in paths if p]
@@ -479,10 +487,11 @@ class EntityWindowApp(QshotApp):
 	name = 'AssetWindow'
 
 class EntityWindow(QtGui.QMainWindow):
-	def __init__(self, parent, pageClass, **kwargs):
+	def __init__(self, parent, pageClass, conditions=None, **kwargs):
 		super(EntityWindow, self).__init__(parent)
 		self._tm = time.time()
 		self.app18 = qshot.connect_app2018(self, EntityWindowApp(), 'EntityWindow')
+		self.conditions = conditions or {}
 
 		from qshot.gui.main_config import GuiConfig
 		self.config_global = GuiConfig(self, self.app18)
@@ -516,7 +525,7 @@ class EntityWindow(QtGui.QMainWindow):
 	def showEvent(self, event):
 		super(EntityWindow, self).showEvent(event)
 		##print('SHOW WINDOW {0:.3f} seconds'.format(time.time()-tm))
-		self.page.loadManager.load()
+		self.page.loadManager.gigaLoad(self.conditions)
 
 	@classmethod
 	def launch(cls, pageClass, **kwargs):
@@ -527,13 +536,18 @@ class EntityWindow(QtGui.QMainWindow):
 
 	@classmethod
 	def asset(cls, **kwargs):
+		import qshot.entities.project.page.project_page as page
+		cls.launch(page.Page, **kwargs)
+
+	@classmethod
+	def asset(cls, **kwargs):
 		import qshot.entities.asset.page.asset_page as page
 		cls.launch(page.Page, **kwargs)
 
 	@classmethod
-	def shot(cls):
+	def shot(cls, **kwargs):
 		import qshot.entities.shot.page.shot_page as page
-		cls.launch(page.Page)
+		cls.launch(page.Page, **kwargs)
 
 	@classmethod
 	def task(cls, **kwargs):
@@ -542,6 +556,7 @@ class EntityWindow(QtGui.QMainWindow):
 
 	@classmethod
 	def user(cls):
+	def user(cls, **kwargs):
 		import qshot.entities.user.page.user_page as page
 		cls.launch(page.Page)
 
@@ -669,6 +684,7 @@ class EntityWindow(QtGui.QMainWindow):
 
 		if missing:
 			self.show_error('Could not find\n.%s' % '\n'.join(missing))
+		cls.launch(page.Page, **kwargs)
 
 	@classmethod
 	def candidate(cls, **kwargs):

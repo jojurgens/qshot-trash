@@ -30,7 +30,7 @@ if 'qshot-dev' in __file__.lower():
 # =============================================================================
 # Logging settings - most of this is set up by qshot.loggers, but there are a
 # few things we want to do as early as possible in the application lifecycle
-STDOUT_TO_LOGGING = True
+STDOUT_TO_LOGGING = False
 
 # If running from a pyw file, disable stdout, as this can sometimes cause
 # 'Bad File Descriptor' errors.

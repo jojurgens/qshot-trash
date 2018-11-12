@@ -13,10 +13,10 @@ from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 _debug = register_logger(_LOGNAME).debug
 
-class PissPanel(QtGui.QWidget):
+class TestPanel(QtGui.QWidget):
 
 	def __init__(self, parent, *args, **kwargs):
-		super(PissPanel, self).__init__(parent)
+		super(TestPanel, self).__init__(parent)
 
 	def showEvent(self, event):
 		if not getattr(self, '_built', False):
@@ -27,7 +27,7 @@ class PissPanel(QtGui.QWidget):
 			self.content.setUrl(QtCore.QUrl('https://shawnmichael3d.artstation.com/'))
 			lay.addWidget(self.content)
 			self._built = True
-		super(PissPanel, self).showEvent(event)
+		super(TestPanel, self).showEvent(event)
 
 
 class Page(entity_page.EntityPage):
@@ -47,12 +47,12 @@ class Page(entity_page.EntityPage):
 	                      'code': 'candidate',
 	                      'name': 'Candidate',
 	                      'icon': 'shotgun.User'}),
-	            ('FishFuck', {'class': PissPanel,
-	                                    'code': 't*fishfuck',
-	                                    'name': 'Fokk YEAH!',
-	                                    'icon': qicons.actions.edit_document.QIcon,
-	                                    'tip': 'Go fuck a duck',
-	                                    'args': {}})]
+	            ('TestPanel', {'class': TestPanel,
+	                           'code': 't*fishfuck',
+	                           'name': 'Oh YEAH!',
+	                           'icon': 'qicons.actions.edit_document',
+	                           'tip': 'Hello, there',
+	                           'args': {}})]
 	    },
 	    'gridConfig2017': {
 	        'defaultGrouping': 'location'
@@ -70,7 +70,7 @@ class Page(entity_page.EntityPage):
 		# Show password dialog
 		self.DIALOG_HACK = ''
 		while 1:
-			dlg = Dialog(self.widget)
+			dlg = PwDialog(self.widget)
 			result = dlg.exec_()
 			if self.widget.DIALOG_HACK=='ok':
 				return super(Page, self).buildPage()
@@ -126,11 +126,11 @@ class Page(entity_page.EntityPage):
 
 
 
-class Dialog(QtGui.QDialog):
+class PwDialog(QtGui.QDialog):
 	ok = QtCore.Signal()
 	wrong = QtCore.Signal()
 	def __init__(self, parent):
-		super(Dialog, self).__init__(parent)
+		super(PwDialog, self).__init__(parent)
 		lay = QtGui.QVBoxLayout(self)
 		self.setLayout(lay)
 
@@ -150,14 +150,14 @@ class Dialog(QtGui.QDialog):
 		pw = self.text.text()
 		if pw=='leif':
 			self.parent().DIALOG_HACK = 'ok'
-			super(Dialog, self).accept()
+			super(PwDialog, self).accept()
 		else:
 			self.parent().DIALOG_HACK = 'wrong'
-			super(Dialog, self).reject()
+			super(PwDialog, self).reject()
 
 	def reject(self):
 		self.parent().DIALOG_HACK = 'cancel'
-		super(Dialog, self).reject()
+		super(PwDialog, self).reject()
 
 if __name__=='__main__':
 	import qshot.application

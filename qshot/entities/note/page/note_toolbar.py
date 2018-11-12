@@ -4,8 +4,6 @@ import qshot.gui.toolbar3
 import qshot.config as CONFIG
 import qshot.gui.pages.playback as playback
 import qshot.entities.shot.page.shot_toolbar as shot_toolbar
-from qshot.loggers import get_logname, register_logger
-_LOGNAME = get_logname(__file__)
 
 class ToolBar(shot_toolbar.ToolBar):
 	__name__ = 'NoteToolbar'
@@ -14,13 +12,9 @@ class ToolBar(shot_toolbar.ToolBar):
 	sig_note_filters_changed = QtCore.pyqtSignal()
 	signal_mark_notes_as_read = QtCore.pyqtSignal()
 
-	__debug  = register_logger(_LOGNAME+'.ToolBar').debug
-##
-##
-##
+
 	def add_items(self):
-		self.__debug('')
-		#self.add_play_button(None, self.mainLayout, label='')
+		self._log.debug('')
 		self.add_play_selected_button(None, self.mainLayout, label='')
 		self.addPlaybackOptionsButton()
 		self.button_mark_as_read = QtGui.QPushButton(self)

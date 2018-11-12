@@ -513,10 +513,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 
 	@property
 	def currentPage(self):
-		page = self.pageManager.currentPage()
-		#import qshot.gui.pages.entity_page as x
-		#isinstance(page, x.EntityPage)
-		return page
+		return self.pageManager.currentPage()
 	qurrentPage = currentPage
 
 	def reloadPage(self, reloadScripts=False):
@@ -718,6 +715,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 	def _debug_info(self):
 		return self.pageManager.currentPage()._debug_info()
 
+
 class PageLoader(object):
 	_log  = loggers2.getLogger(_LOGNAME+'.PageLoader')
 	def __init__(self, window):
@@ -816,10 +814,6 @@ class PageLoader(object):
 	def _setInitialPage(self):
 		try:
 			page = self.w.config_global.get('initial_page')
-			if page=='Render':
-
-				# Crash on startup, June 1
-				page = 'Help'
 			self._log.debug(page)
 
 			# go straight to note page if any new ones

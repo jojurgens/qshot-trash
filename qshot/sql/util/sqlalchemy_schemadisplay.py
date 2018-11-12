@@ -199,7 +199,7 @@ if __name__=='__main__':
     from sqlalchemy_schemadisplay import create_schema_graph
 
     # create the pydot graph object by autoloading all tables via a bound metadata object
-    graph = create_schema_graph(metadata=MetaData('mysql://root:a@localhost:3306/qshot3'),
+    graph = create_schema_graph(metadata=MetaData('mysql://root:a@localhost:3306/qshot4'),
        show_datatypes=False, # The image would get nasty big if we'd show the datatypes
        show_indexes=False, # ditto for indexes
        rankdir='LR', # From left to right (instead of top to bottom)

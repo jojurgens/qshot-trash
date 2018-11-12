@@ -56,7 +56,9 @@ class ShotVersions(object):
 	"""Fetch versions on shot"""
 	def __init__(self, shots, step, inject=False, inject_thumbnail=None,
 	             columns=None, map_entity = False, caller='', strategy='',
-	             show_selected_step_only=None, **sqwasds):
+	             show_selected_step_only=None, **swallow):
+		if swallow:
+			qshot.RAISE_HELL('unknown args')
 		self.shots = shots
 		self.step = step
 		if columns:
@@ -72,8 +74,6 @@ class ShotVersions(object):
 		    'inject_thumbnail': inject_thumbnail,
 		    'show_selected_step_only': show_selected_step_only
 		}
-		#if swallow:
-		#	qshot.RAISE_HELL('unknown args')
 		self.data = self.main()
 
 	def main(self):
@@ -166,12 +166,8 @@ class ShotVersions(object):
 				#if not versions[shot_id]:
 				#	versions[shot_id] = 'FUCK YOUR UGLY FACE'
 			if self.options['inject']:
-				shot['version_latest'] = v #[v for v in versions if v['shot_id'] = shot_id]
-				#s['_thumbnail'] = versions[s['id']]['_thumbnail']
-				######################if self.options['inject_thumbnail']:
-				######################	_add_thumbnaildata(s, versions)
-
-		#_add_paths_to_versions(s['project'], versions.values())
+				shot['version_latest'] = v 
+				
 		return versions
 
 	def _select_version_by_date(self, shot_versions):
@@ -245,20 +241,20 @@ class ShotVersions(object):
 		return versions
 
 	def _add_paths_to_version(self, v):
-		#import qshot.api.project as api_project
+		##import qshot.api.project as api_project
 		import qshot.projectpaths.version_path as version_path
-		#project = api_project.ProjectCache().get_project(v['project_id'])
-		#projectcache = api_project.ProjectCache()
+		##project = api_project.ProjectCache().get_project(v['project_id'])
+		##projectcache = api_project.ProjectCache()
 
-		#for v in versions:
-		#	v['project']      = project
-		#	v['path_proxy']   = version_path.get_path(v)
-		#	v['path_fullres'] = version_path.get_path(v, fullres=True)
+		##for v in versions:
+		##	v['project']      = project
+		##	v['path_proxy']   = version_path.get_path(v)
+		##	v['path_fullres'] = version_path.get_path(v, fullres=True)
 
-		#for v in versions:
-		# Add project
-		#v['project'] = project
-		#v['projectname'] = v['project']['code']
+		##for v in versions:
+		## Add project
+		##v['project'] = project
+		##v['projectname'] = v['project']['code']
 
 		# Add paths to the version
 		if 'path_root' in v:
@@ -301,12 +297,10 @@ def add_master_version_to_shot(shots,
                                strategy = 'all',
                                show_selected_step_only = False,
                                **swallow):
-	if 1:
-		args = locals().copy(); del args['swallow']
-		shotversions = ShotVersions(**args)
-		return dict((v['shot_id'], v) for v in shotversions.data)
-	#except:
-	#	return {}
+	args = locals().copy(); del args['swallow']
+	shotversions = ShotVersions(**args)
+	return dict((v['shot_id'], v) for v in shotversions.data)
+
 
 def READ_find_versions(filters, query_name='q::READ_find_versions'):
 	"""Fetchs versions for the Version page. Injects some shot data and adds summary column"""

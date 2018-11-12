@@ -101,8 +101,8 @@ class Page(entity_page.EntityPage):
 	        }
 	    }
 	}
-##	def __init__(self, parent, **kwargs):
-##		super(Page, self).__init__(parent, **kwargs)
+	def __init__(self, parent, **kwargs):
+		super(Page, self).__init__(parent, **kwargs)
 
 	def load(self, projectfile):
 		raise Exception('sljksdksldlskldksldlk')
@@ -110,6 +110,9 @@ class Page(entity_page.EntityPage):
 import qshot.lib.helpers as h
 class QubeFramesTab(tabs.PagePanel):
 	"""This is some crazy ugly code that is only for demo purposes"""
+	def __init__(self, parent, **kwargs):
+		super(QubeFramesTab, self).__init__(parent, **kwargs)
+
 	def build(self):
 		self.content = Page(self,
 		                    project = self.parent_page_config['project'],

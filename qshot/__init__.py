@@ -497,8 +497,8 @@ class _Constants:
 	THUMBNAIL_SCREENGRAB = 'thumbnail_screengrab'
 	PASTE_IMAGE= 'pasteImage'
 
-	api_customcolumn = 'CUSTOM CUNT'
-	api_changedvalue = 'CHANGED CUNT'
+	api_customcolumn = 'custom_column'
+	api_changedvalue = 'changed_value'
 
 	#api_changed    = 'changed-x'
 	#api_unchanged  = 'unchanged-x'
