@@ -48,6 +48,8 @@ class _TaskMixin(object):
 	                print_=False,
 	                _inject_debug_data=None,
 	                caller=''):
+		if not len(self):
+			return TaskList(empty=True)
 		# todo, real filters! - maint.task_set_thumbnail_shot() needs better task fetching
 		etype = self.entity_type.lower()
 		import qshot.reader2 as read

@@ -168,7 +168,9 @@ class _basebase(object):
 		this_ids = this_by_id.keys()
 
 		if not this_ids:
-			return return_class(empty=True)
+			import qshot.api as api
+			entitylist_class, entity_class = api.ENTITY_TYPES[other_type]
+			return entitylist_class(empty=True)
 
 		#----------------------- GET LINKED ENTITIES ---------------------------
 		# todo: could use linked entities here
