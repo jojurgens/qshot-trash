@@ -39,10 +39,7 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 		# Tags
 		project_id = self.parent().config_page.project['id']
 		self._buildTagsRow()
-		#if (self.config_page['project']['code']=='sabeltann'
-		#    and :
 		self.mainLayout.insertWidget(0, self.TAGS_2016)
-		#self.mainLayout.insertWidget(1, Separator(self))
 
 	def _getFilterRowConfigs(self):
 		"""Config for what combos to show in box"""
@@ -129,7 +126,7 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 			             checkableCombo = True)
 		self._applyRowDefaults(rowConfig)
 
-		# Alvaro's vfx request
+		# Alvaro's vfx request - separate filter combo for tags starting with "vfx_"
 		self.TAGS_2016 = self._buildComboWidget(rowConfig)
 
 		if self.config_page.projectname=='solan3': # dbconfig

@@ -32,7 +32,6 @@ class open_takefolder(qshot.Command):
 		else:
 			path.startfile()
 
-
 	def get_paths(self):
 		if 'shots' in self.args:
 			entity = self.args['shots'][0]
@@ -62,15 +61,12 @@ class open_takefolder(qshot.Command):
 		return paths
 
 
-
 class export_html_shotlist(qshot.Command):
 	LOG.info('')
 	def main(self):
 		pth = qshot.ROOT+ "/projects/hakkebakke/scripts/export_breakdown_shotlist.pyw"
 		os.startfile(pth)
 
-
-#def launch_dragonframe(menu):
 
 class launch_dragonframe(open_takefolder):
 	LOG.info('')
@@ -113,6 +109,7 @@ def launch_xsheet(menu, kill=False, texteditor=False):
 			import subprocess
 			subprocess.Popen('"C:\Program Files (x86)\DZED\Dragonframe\Dragonframe.exe" "%s"' \
 			                 % paths['xsheet_dir'].replace('//','/'))
+
 
 def kill_dragonframe(widget):
 	LOG.info('')
@@ -202,9 +199,7 @@ def create_subshots(parent, shot):
 				self.shotLineEdits.append(QtGui.QLineEdit(self))
 				lay.addWidget(self.shotLineEdits[-1])
 
-			#self.copyAnimatic = QtGui.QCheckBox('Copy All Versions')
 			self.buttonBox = QtGui.QDialogButtonBox(self)
-			#self.buttonBox.setOrientation(Qt.Vertical)
 			self.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Ok |  QtGui.QDialogButtonBox.Cancel)
 			self.buttonBox.accepted.connect(self.accept)
 			self.buttonBox.rejected.connect(self.reject)
@@ -219,7 +214,6 @@ def create_subshots(parent, shot):
 					                       QtGui.QMessageBox.Ok)
 			else:
 				self.ok.emit(childnames)
-				#super(CreateSubshotDialog, self).accept()
 
 	def do_it(parent, shot, childnames):
 		LOG.info('')
@@ -246,14 +240,9 @@ def create_subshots(parent, shot):
 	dialog.setWindowIcon(qicons.shotgun.Shot_duplicate.getQIcon())
 	dialog.ok.connect(lambda x: do_it(parent, shot, x))
 
-	#pos = QtGui.QCursor.pos()
-	#dialog.move(pos)
 	dialog.setModal(False)
 	parent._create_subshots_dialog = dialog
 	dialog.show()
-
-
-
 
 
 def apply_audio(menu):
@@ -286,35 +275,6 @@ def apply_audio(menu):
 	dialog.move(pos)
 	dialog.setModal(True)
 	dialog.show()
-
-
-# FITTE
-##	def create_xsheet(*x):
-##		shot = menu.first.sourcedata
-### only show this if the sheet actually exists
-####		reply = QtGui.QMessageBox.question(menu,
-####		                        'Create Xsheet for %s' % shot['code'],
-####			                    "If the xsheet already exists, it will be saved to a subfolder named '_xsheet_backup'",
-####		                        QtGui.QMessageBox.Ok | QtGui.QMessageBox.Cancel,
-####		                        QtGui.QMessageBox.Ok)
-####		if reply==QtGui.QMessageBox.Cancel:
-####			return
-##		import qshot.programs.dragon.commands as dcmd
-##		paths = dcmd.create_xsheets(shot['projectname'],
-##		                            shot['seqname'],
-##		                            shotname = shot['code'],
-##		                            overwrite=True, # hmmm, isnt this redundant when backup is True
-##		                            backup=True,
-##		                            return_created_xsheets=True)
-##		QtGui.QMessageBox.information(menu, 'Created Xsheet',
-##		                              'Created %s' '\n'.join(paths),
-##		                              QtGui.QMessageBox.Ok)
-##
-##
-##	qth.makeAction(menu, u'Create Xsheet',
-##	               create_xsheet,
-##	               qicons.qshot.xsheet)
-
 
 
 def _create_take_action(menu):
@@ -379,57 +339,6 @@ def _create_take_action(menu):
 	menu.addSeparator()
 
 
-def copy_shit(menu):
-	LOG.info('')
-	import qshot.scratch
-	qshot.scratch.copy_shit(menu)
-
-
-
-
-# may ways of doing this:
-
-##def showExportMovieWindow(parent, *x):
-##	import qshot.entities.shot.shot_commands_branch_fail as sc
-##	sc.exportMovieWindow([x.sourcedata for x in parent.selected], parent)
-
-##def batchExportMovies(parent, step):
-##	import qshot.entities.shot.shot_commands_branch_fail as sc
-##	sc.batch_export_quicktime([x.sourcedata for x in parent.selected], step)
-
-##def batchExportMoviesWindow(parent, shots):
-##	if isinstance(parent, QtGui.QMenu):
-##		if selectedOnly:
-##			shots = parent.selectedEntities()
-##		else:
-##			shots = parent.entities
-##
-##	import qshot.apps.export_shots_to_mov.export_shots_to_mov_gui as gui
-##	window = gui.Window(parent, shots=shots)
-##	#parent._EXPORT_MOVIES_GUI.show()
-##	window.show()
-##	return window
-
-
-##def batchExportMoviesWindow2(parent, shots):
-##	import qshot.apps.export_shots_to_mov.export_shots_to_mov_gui as gui
-##	parent._EXPORT_MOVIES_GUI = gui.Window(parent, shots=shots)
-##	parent._EXPORT_MOVIES_GUI.show()
-
-
-### now, THIS is the newest
-##def showExportMovieWindow2016(page, what):
-##	shots = page.ENTITY_LIST2 if what == 'export_all_mov' \
-##	    else page.selectedEntities()
-##
-##	import qshot.apps.export_shots_to_mov.export_shots_to_mov_gui as gui
-##	window = gui.Window(page.widget, shots=shots)
-##	window.show()
-##	page._pageWindows.setdefault('ExportMovieWindow', [])
-##	# use weakref here
-##	page._pageWindows['ExportMovieWindow'].append(window)
-##	return window
-
 def open_version_folders(parent, versions):
 	# 33893s - merge with C:\qvisten_pipeline\qshot-dev\qshot\commands.py
 	LOG.info('')
@@ -490,6 +399,7 @@ def errorMessage(parent, error):
 	if isinstance(error, (list,tuple)):
 		error = '\n'.join(error)
 	QtGui.QMessageBox.critical(parent, 'Error', error)
+
 
 def validateSelection(daddy, daddyWidget=None):
 	LOG.debug('')
@@ -592,7 +502,6 @@ def rename_shots(daddy, daddyWidget=None):
 		daddy.signal__reload_data.emit()
 
 
-
 def copyPasteAssets(panelManager, controller, what):
 	LOG.info('')
 	import qshot.sm.gui.shotform_assetboxes as assetboxes
@@ -683,7 +592,6 @@ def copyPasteAssets(panelManager, controller, what):
 			detailsTab.repaint()
 
 
-
 def clearShotData(widget, controller, what):
 	LOG.info('')
 	import qshot.api._base as api
@@ -722,8 +630,8 @@ def clearShotData(widget, controller, what):
 				shot[k] = False
 		shot.sm_vfx = ''
 		shot.sm_mattepaint = ''
-
 	shot.commit()
+
 
 def pasteShotData(widget, source_shot, target_shot, vfx=False, tags_only=False):
 	LOG.info('')
@@ -734,6 +642,7 @@ def pasteShotData(widget, source_shot, target_shot, vfx=False, tags_only=False):
 	                       copy_asset_assignments=True,
 	                       copy_versions=True,
 	                       columns=None)
+
 
 def addAssets(page, shot, assets):
 	# A bit similar to shotform_assetboxes.save(),

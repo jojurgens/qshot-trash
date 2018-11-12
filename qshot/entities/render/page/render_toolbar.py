@@ -14,8 +14,8 @@ class ToolBar(ToolBar):
 	def add_items(self):
 		isRenderPage = self.config_page['is_subtab'] is False
 		self._qubeButt = qtw.PushButton(self, 'Qube' if isRenderPage else '',
-		                                 icon=qicons.logos.qube.getQIcon(),
-		                                 objectName='startQube',
+		                                 icon = qicons.logos.qube.getQIcon(),
+		                                 objectName = 'startQube',
 		                                 tip = 'Start Qube',
 		                                 flat = True,
 		                                 clicked=lambda x: self.startQube('the_old_one_we_can_actually_use'),
@@ -23,7 +23,7 @@ class ToolBar(ToolBar):
 
 		self.openButton = qtw.PushButton(self, 'Open Folder' if isRenderPage else '',
 		                                 icon=qicons.folder_open.getQIcon(),
-		                                 objectName='qubeOpenDir',
+		                                 objectName = 'qubeOpenDir',
 		                                 flat = True,
 		                                 tip = 'Open output folder',
 		                                 clicked=lambda x: self.signal_command.emit(c.qube_open_sourcedir, {}),
@@ -31,7 +31,7 @@ class ToolBar(ToolBar):
 
 		self.playButton = qtw.PushButton(self, 'Play' if isRenderPage else '',
 		                                 icon=qicons.film.play_smallArrow_darktheme.getQIcon(),
-		                                 objectName='qubePlay',
+		                                 objectName = 'qubePlay',
 		                                 flat = True,
 		                                 tip = 'Play in Rv',
 		                                 clicked=lambda x: self.signal_command.emit(c.qube_play, {}),

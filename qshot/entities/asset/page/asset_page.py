@@ -61,8 +61,16 @@ class Page(entity_page.EntityPage):
 
 if __name__=='__main__':
 	import qshot.application
-	qshot.application.EntityWindow.asset(has_sidebar=False,
-	                                     has_notes=False,
-	                                     has_movie=False,
-	                                     auto_load=False,
-	                                     has_subtabs=False)
+	qshot.application.EntityWindow.asset(
+	    conditions = {
+	        'conditions': {
+	            'conditions': [['type', 'is', [u'Prop']]],
+	            'operator': 'all'
+	        }
+	    },
+	    has_sidebar=False,
+	    has_notes=False,
+	    has_movie=False,
+	    auto_load=False,
+	    has_subtabs=False
+	)

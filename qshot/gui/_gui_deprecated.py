@@ -149,3 +149,112 @@ class __BookmarkMenu(QtGui.QMenu):
 			makeAction(self, 'Add bookmark')
 			makeAction(self, 'Edit bokkmarks...')
 			self._inited = True
+
+
+
+
+class __CopyPasteLink:
+
+		    #('Alt+C',         lambda: self.app.copy_link(),   'Copy Link'),
+		    #('Alt+V',         lambda: self.app.paste_link(),  'Paste Link'),
+	class Page:
+		def _on_hotkey_pressed(self, hotkey):
+			if hotkey == 'Ctrl+C' and not self.pageGrid.view3().isEditing:
+				self.widget.signal_command.emit('copy_link',
+					                            {'page': self,
+					                             'time_called': time.time(),
+					                             'secretArgument':2309309})
+
+			elif hotkey == 'Ctrl+V' and not self.pageGrid.view3().isEditing:
+				self.widget.signal_command.emit('paste_link',
+					                            {'secretArgument':2309309})
+
+				return
+
+	def copy_link(self, setClipboard=True, entities=None):
+		"""
+		Tried to implement this back in 2016. Never finished
+		it, but ought to, so leaving this as a reminder"""
+		tm = time.time()
+		page = self.window.qurrentPage
+		if page.pageGrid.view3().isEditing:
+			return
+		if not entities:
+			entities = page.selectedEntities()
+
+		if setClipboard and not entities:
+			self.show_warning('Nothing Selected', 'Copy Error')
+			return
+##		##import qshot.scratch
+##		##return qshot.scratch.copyLink(self, entities, setClipboard)
+##
+##		#if not all([e['entity_type'] in ('Shot','Asset','Version')]
+##		if 'time_called' in kwargs:
+##			' .-.-.-. copyLink start', round(time.time()-kwargs['time_called'])
+##		tm = time.time()
+##		if not entities:
+##			entities = widget.page().get_selected_entities()
+		if not entities:
+			return ''
+		entity_type = set([x['entity_type'] for x in entities])
+
+		if len(entity_type) > 1:
+			self.show_warning('Can only copy one type of entity at a time')
+		entity_type = entity_type.pop()
+
+		projectname = set([x.get('projectname') for x in entities])
+		ids = map(str, [x['id'] for x in entities])
+		codes = [x['code'] for x in entities]
+		len_codes = len(','.join(codes))
+
+		links = ','.join(codes)
+		link_attr = 'code'
+		if len(links) > 60 \
+		   or entity_type not in ('Sequence','Shot','Take','Asset'):
+			links = ','.join(ids)
+			link_attr = 'id'
+
+		# eg qshot://hakkebakke/Shot/code=q008.7_s042.0
+		#    qshot://hakkebakke/Shot/id=24645,26002,24648,24649 ...
+		url = 'qshot://%s/%s/%s=%s' % (list(projectname)[0], entity_type, link_attr, links)
+
+		if setClipboard:
+			from qshot.qt import QtGui
+			clipboard = QtGui.QApplication.clipboard()
+			clipboard.setText(url)
+			print(' .-.-.-. copyLink {0:.3f} done'.format(time.time()-tm))
+
+			urlText = url
+			if len(url)>80:
+				urlText = url[:80]+'...'
+			message = ('<b>Copied URL for %i selected %s '
+				       'to memory:</b><br>%s') \
+				      % (len(entities), entity_type.lower()+'s', urlText)
+			self.showPopup(message, 3000)
+		return url
+
+	def paste_link(self):
+		from qshot.qt import QtGui
+		text = QtGui.QApplication.clipboard().text()
+		if text.startswith('qshot://'):
+			self.showPopupThing('<b>Paste URL:</b><br>'+text, 2000)
+			QtGui.QApplication.processEvents()
+
+			projectname, entity_type, values = \
+				text.strip().replace('qshot://','').split('/')
+			self.window.setPage(entity_type, projectname,
+			                    after_switch_args={'setUrl': text.strip()})
+		else:
+			self.showPopupThing('No Qshot URL in memory', 2000)
+##		if secretArgument!=2309309:
+##			raise Exception('Not supposed to happen')
+##		import qshot.scratch
+##		return qshot.scratch.pasteLink(self)
+
+	def parse_link(self, url):
+		projectname, entity_type, values = \
+				url.strip().replace('qshot://','').split('/')
+		values = [x.strip() for x in values.split(',')]
+		if all([all([x.isdigit() for x in word]) for word in values]):
+			values = map(int, values)
+		return projectname, entity_type, values

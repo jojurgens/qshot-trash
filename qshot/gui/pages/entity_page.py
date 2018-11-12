@@ -1066,23 +1066,12 @@ class EntityPage(object):
 		self.widget.signal_somethingHappened.emit(what, args)
 
 	def _on_hotkey_pressed(self, hotkey):
-		if hotkey == 'Ctrl+C' and not self.pageGrid.view3().isEditing:
-			self.widget.signal_command.emit('copy_link',
-						                    {'page': self,
-						                     'time_called': time.time(),
-						                     'secretArgument':2309309})
-
-		elif hotkey == 'Ctrl+V' and not self.pageGrid.view3().isEditing:
-			self.widget.signal_command.emit('paste_link',
-						                    {'secretArgument':2309309})
-
-			return
-		#elif (hasattr(self, 'rightPane') and hotkey in ('Ctrl+S','Ctrl+R',
 		if self.notePanel() \
 		   and hotkey in ('Ctrl+S','Ctrl+R','Ctrl+N','Ctrl+D','Ctrl+K'):
 			if hotkey=='Ctrl+N':
 				self.gui._ensureNotepanelVisible()
 			self.notePanel()._on_hotkey_pressed(hotkey)
+
 		elif hotkey in ('Escape','Esc','esc'):
 			if hasattr(self, 'custom_filter') and self.custom_filter():
 				self.sidebar.clear_custom_search()

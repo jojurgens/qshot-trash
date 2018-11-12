@@ -1,4 +1,4 @@
-__all__ = ['FilmStrip', 'FilmStripButton', 'FilmStripLabel']
+__all__ = ['FilmStripMixin', 'FilmStripButton', 'FilmStripLabel']
 
 import datetime
 # ------------------------------------------------------------------------------
@@ -11,15 +11,35 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
 import qshot
 from  qshot import Path
+import qshot.icons2 as qicons
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qgrid2.delegates import delegates_filmstrip
 imageWidth = 240
 frames = 20
 
-class FilmStrip(object):
+class FilmStripMixin(object):
+
+	class _Option(object):
+		# The FilmStrip delegate normally works with QStyledItemDelegates, so it
+		# expects a `QStyleOptionViewItemV4` as argument. This just fakes it so
+		# the same delegate can be used with widgets
+		class _Rect(object):
+			def x(self):
+				return self.rect.x()
+			def y(self):
+				return self.rect.y()
+			def width(self):
+				return self.rect.width()
+			def height(self):
+				return self.rect.height()
+		def __init__(self):
+			self.rect = self._Rect()
+	# One more compatibility hack:
+	_globalGridOptions2018 = {'show_filmstrip_overlay': False}
+
+	_transparentThumbnail =  {'path': qicons.gui.nothing}
 	offset = 0
 	CALLS = 0
-
 
 	def showEvent(self, event):
 		super(self.__class__, self).showEvent(event)
@@ -35,36 +55,25 @@ class FilmStrip(object):
 			self.show()
 			self.repaint()
 
-
 	def paintEvent(self, event, text=None):
 		if not self._thumbnail:
 			return super(self.__class__, self).paintEvent(event)
 		painter = QtGui.QPainter()
 		self._option.rect.rect = self.rect()
 		painter.begin(self)
+
 		delegates_filmstrip._paintFilmStrip(
-		                    self, painter, self._option, None,
-		                    self.rect(),
-		                    self._thumbnail,
-		                    self._filmstrip,
+		                    self, painter, self._option,
+		                    index = None, itemX = None, colConfigX = None,
+		                    rowDataX = {}, cellDataX = None,
+		                    thumbnail = self._thumbnail,
+		                    filmstrip = self._filmstrip,
 		                    parentIsWidget = True,
 		                    showQuicktimeIcon = self._showQuicktimeIcon)
 		if text:
 			painter.drawText(*text)
 		painter.end()
 		#return super(self.__class__, self).paintEvent(event)
-##		painter.begin(self)
-##
-##		x = self.rect().x()
-##		y = self.rect().y()
-##		w = self.rect().width() - 1
-##		h = self.rect().height() - 1
-##
-##		pixmap = QtGui.QPixmap((r"C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages"
-##		                        r"\qshot\qshot_2_1\qshot\im\solan.jpg"))
-##
-##		painter.drawPixmap(-self.offset, 0, pixmap)
-##		painter.end()
 
 	def wheelEvent(self, event):
 		numDegrees = event.delta() / 8
@@ -124,13 +133,12 @@ class FilmStrip(object):
 		return self._isUnderCursor
 
 
-
-class FilmStripLabel(QtGui.QLabel, FilmStrip):
+class FilmStripLabel(QtGui.QLabel, FilmStripMixin):
 	_guiType = 'QLabel'
 	delegateConfig = {}
 
 	def __init__(self, parent):
-		self._option = _Option()
+		self._option = self._Option()
 		self._thumbnail = None
 		self._filmstrip = None
 		self._movie = None
@@ -145,11 +153,11 @@ class FilmStripLabel(QtGui.QLabel, FilmStrip):
 		self._lastHeight = self.height()
 
 
-class FilmStripButton(QtGui.QPushButton, FilmStrip):
+class FilmStripButton(QtGui.QPushButton, FilmStripMixin):
 	_guiType = 'QPushButton'
 
 	def __init__(self, parent):
-		self._option = _Option()
+		self._option = self._Option()
 		self._thumbnail = None
 		self._filmstrip = None
 		self._isUnderCursor = False
@@ -167,62 +175,31 @@ class FilmStripButton(QtGui.QPushButton, FilmStrip):
 		super(FilmStripButton, self).setIcon(path)
 		self._thumbnail = None
 
-"""
-if __name__=='__main__':
-	qapp = QtGui.QApplication([])
-	window = QtGui.QMainWindow()
-	centralWidget = QtGui.QWidget(window)
-	layout = QtGui.QHBoxLayout(centralWidget)
-
-	widget = QtGui.QPushButton('hello')
-	#sekk = QtGui.QWidget()
-
-	qapp.exec_()
-"""
-
-class _Rect(object):
-	def x(self):
-		return self.rect.x()
-	def y(self):
-		return self.rect.y()
-	def width(self):
-		return self.rect.width()
-	def height(self):
-		return self.rect.height()
-##
-class _Option(object):
-	def __init__(self):
-		self.rect = _Rect()
-
-class Widget(QtGui.QWidget):
-	def resizeEvent(self, event):
-		super(Widget, self).resizeEvent(event)
-		self.LA_____________BEL.fitHeight()
+##class Widget(QtGui.QWidget):
+##	def resizeEvent(self, event):
+##		super(Widget, self).resizeEvent(event)
+##		self.LA_____________BEL.fitHeight()
 
 
 if __name__=='__main__':
 	import datetime
-
-
-	_THUMBNAIL = {'filmstrip': {'created_at': datetime.datetime(2018, 1, 30, 14, 37, 0, 847000),
-	                            'framenums': [],
-	                            'frames': 16,
-	                            'gapsize': 25L,
-	                            'imageHeight': 180,
-	                            'imageWidth': 5120,
-	                            'path': Path(qshot.STORAGE + '/thumbnails/kutoppen/Version/80573/q001.0_s001.0_filmstrip_%i.jpg'),
-	                            'sizes': '320'},
-	              'thumbnail': {'created_at': datetime.datetime(2018, 1, 30, 14, 37, 0, 847000),
-	                            'imageHeight': 72,
-	                            'path': Path(qshot.STORAGE + '/thumbnails/kutoppen/Version/80573/q001.0_s001.0_thumbnail_%i.jpg'),
-	                            'sizes': [64, 128, 240, 320, 512, 720],
-	                            'sourceframe': 1199},
-	              }
-
-
-	imageWidth = 240
-	frames = 20
-
+	_THUMBNAIL = {
+	    'filmstrip': {
+	        'created_at': datetime.datetime(2018, 1, 30, 14, 37, 0, 847000),
+	        'framenums': [],
+	        'frames': 16,
+	        'gapsize': 25L,
+	        'imageHeight': 180,
+	        'imageWidth': 5120,
+	        'path': Path(qshot.STORAGE + '/thumbnails/kutoppen/Version/80573/q001.0_s001.0_filmstrip_%i.jpg'),
+	        'sizes': '320'},
+	    'thumbnail': {
+	        'created_at': datetime.datetime(2018, 1, 30, 14, 37, 0, 847000),
+	        'imageHeight': 72,
+	        'path': Path(qshot.STORAGE + '/thumbnails/kutoppen/Version/80573/q001.0_s001.0_thumbnail_%i.jpg'),
+	        'sizes': [64, 128, 240, 320, 512, 720],
+	        'sourceframe': 1199},
+	    }
 
 	qapp = QtGui.QApplication([])
 	window = QtGui.QMainWindow()

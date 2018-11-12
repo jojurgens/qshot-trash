@@ -1,29 +1,6 @@
 import config
 import app as _app
-#import sync
-### Todo: make the various parts of this work on their own, without needing the app
-##
-##
-###ms_task_names =
-####ms_tasks = app.ms_tasks
-####qs_tasks = app.qs_tasks
-####NO_ID = []
-####
-#####ms_tasks = app.ms_tasks.values() + app.tasklist.ms_task_orphans.values()
-##
-### get ALL Qshot tasks
-##
-##	# do some extra verification on Qs tasks. This should of course not be done
-##	# here, but just to be on the safe side
-##	for t in qs_tasks:
-##		if not t.asset:
-##			print 'No asset on', t.code
-##		if t.code != t.asset.code + '_' + t.step:
-##			print 'fuckdoodle', t
-##		key = t.asset.code,t.step
-##		if key in qs_taskdict:
-##			print 'fitte', key
-##		qs_taskdict[key] = t
+
 
 def _get_stuff(projectname='', link_type='', ms_tasks=None, qs_tasks=None):
 	if ms_tasks is None and qs_tasks is None:
@@ -98,14 +75,6 @@ if __name__=='__main__':
 	for orph in orphans:
 		orph.Text5='orphan'
 	mismatch
-"""
-.\footage\*\shots\*\plate
-.\footage\*\shots\*\plate_5k
-.\footage\*\shots\*\output_comp
-.\footage\*\shots\*\take\*.dgn\*\*backup
-.\footage\*\shots\*\take\*.dgn\*\*feed
-.\footage\*\shots\*\take\*.dgn\Tests
-"""
 
 ##	for t in qs_tasks:
 ##		# do some extra verification on Qs tasks. This should of course not be
@@ -120,7 +89,7 @@ if __name__=='__main__':
 ##
 ##
 ##		if key in qs_taskdict:
-##			print 'fitte', key
+##			print 'dcwfwfw', key
 ##
 ##
 ##		qs_taskdict[key] = t

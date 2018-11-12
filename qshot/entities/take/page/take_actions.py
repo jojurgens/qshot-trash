@@ -14,6 +14,8 @@ def show_gui(parent, **args):
 
 	gui = cr.CreateTakeGui(parent, **args)
 
+	# Needs to be re-implemented:
+	# C:\qvisten_pipeline\qshot-dev\qshot\sm\gui\extend\page.py
 	gui.take_created.connect(
 	    lambda: parent._command_delegator('after_take_edited',{}))
 	gui.take_saved.connect(

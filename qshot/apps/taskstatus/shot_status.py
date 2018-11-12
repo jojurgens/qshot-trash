@@ -7,7 +7,6 @@ if __name__=='__main__': # Add Qshot to sys.path hack
 	imp.load_module('startup', *imp.find_module('startup', [_x])).startup()
 	del(_x, imp)
 
-import database_config
 import qshot
 from qshot import Path
 from qshot import sdict, odict
@@ -559,20 +558,21 @@ class StatusSeqEntry(sdict):
 
 
 def _execute_query(querystr):
-	import MySQLdb
-	import MySQLdb.cursors
-	db = MySQLdb.connect(host = database_config.mysql_hostname,
-                         port = database_config.mysql_port,
-                         user = database_config.mysql_user,
-                         passwd = database_config.mysql_password,
-                         db = database_config.db_name,
-                         cursorclass=MySQLdb.cursors.DictCursor)
-	cursor = db.cursor()
-	cursor.execute(querystr)
-	result = cursor.fetchall()
-	cursor.close()
-	print querystr
-	return list(result)
+	return qshot.api.execute(querystr)
+	##import MySQLdb
+	##import MySQLdb.cursors
+	##db = MySQLdb.connect(host = database_config.mysql_hostname,
+    ##                     port = database_config.mysql_port,
+    ##                     user = database_config.mysql_user,
+    ##                     passwd = database_config.mysql_password,
+    ##                     db = database_config.db_name,
+    ##                     cursorclass=MySQLdb.cursors.DictCursor)
+	##cursor = db.cursor()
+	##cursor.execute(querystr)
+	##result = cursor.fetchall()
+	##cursor.close()
+	##print querystr
+	##return list(result)
 
 
 class ShotQuery(object):

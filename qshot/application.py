@@ -111,7 +111,7 @@ class QshotApp(qshot.core.Application):
 			try:
 				return self.window.qurrentPage
 			except TypeError:
-				return self.window.qurrentPage
+				return self.window.pageManager.currentPage()
 
 	def selectedEntities(self, page=None):
 		if not page:
@@ -225,92 +225,6 @@ class Gui(qshot.core.Gui):
 	#---------------------------------------------------------------------------
 	def __gui_commands(self): pass
 
-
-	def copy_link(self, setClipboard=True, entities=None):
-		tm = time.time()
-		page = self.window.qurrentPage
-		if page.pageGrid.view3().isEditing:
-			return
-		if not entities:
-			entities = page.selectedEntities()
-
-		if setClipboard and not entities:
-			self.show_warning('Nothing Selected', 'Copy Error')
-			return
-##		##import qshot.scratch
-##		##return qshot.scratch.copyLink(self, entities, setClipboard)
-##
-##		#if not all([e['entity_type'] in ('Shot','Asset','Version')]
-##		if 'time_called' in kwargs:
-##			' .-.-.-. copyLink start', round(time.time()-kwargs['time_called'])
-##		tm = time.time()
-##		if not entities:
-##			entities = widget.page().get_selected_entities()
-		if not entities:
-			return ''
-		entity_type = set([x['entity_type'] for x in entities])
-
-		if len(entity_type) > 1:
-			self.show_warning('Can only copy one type of entity at a time')
-		entity_type = entity_type.pop()
-
-		projectname = set([x.get('projectname') for x in entities])
-		ids = map(str, [x['id'] for x in entities])
-		codes = [x['code'] for x in entities]
-		len_codes = len(','.join(codes))
-
-		links = ','.join(codes)
-		link_attr = 'code'
-		if len(links) > 60 \
-		   or entity_type not in ('Sequence','Shot','Take','Asset'):
-			links = ','.join(ids)
-			link_attr = 'id'
-
-		# eg qshot://hakkebakke/Shot/code=q008.7_s042.0
-		#    qshot://hakkebakke/Shot/id=24645,26002,24648,24649 ...
-		url = 'qshot://%s/%s/%s=%s' % (list(projectname)[0], entity_type, link_attr, links)
-
-		if setClipboard:
-			from qshot.qt import QtGui
-			clipboard = QtGui.QApplication.clipboard()
-			clipboard.setText(url)
-			print(' .-.-.-. copyLink {0:.3f} done'.format(time.time()-tm))
-
-			urlText = url
-			if len(url)>80:
-				urlText = url[:80]+'...'
-			message = ('<b>Copied URL for %i selected %s '
-				       'to memory:</b><br>%s') \
-				      % (len(entities), entity_type.lower()+'s', urlText)
-			self.showPopup(message, 3000)
-		return url
-
-	def paste_link(self):
-		from qshot.qt import QtGui
-		text = QtGui.QApplication.clipboard().text()
-		if text.startswith('qshot://'):
-			self.showPopupThing('<b>Paste URL:</b><br>'+text, 2000)
-			QtGui.QApplication.processEvents()
-
-			projectname, entity_type, values = \
-				text.strip().replace('qshot://','').split('/')
-			self.window.setPage(entity_type, projectname,
-			                    after_switch_args={'setUrl': text.strip()})
-		else:
-			self.showPopupThing('No Qshot URL in memory', 2000)
-##		if secretArgument!=2309309:
-##			raise Exception('Not supposed to happen')
-##		import qshot.scratch
-##		return qshot.scratch.pasteLink(self)
-
-	def parse_link(self, url):
-		projectname, entity_type, values = \
-				url.strip().replace('qshot://','').split('/')
-		values = [x.strip() for x in values.split(',')]
-		if all([all([x.isdigit() for x in word]) for word in values]):
-			values = map(int, values)
-		return projectname, entity_type, values
-
 	# callbacks
 	def tags_updated(self, colname, rowdata, values):
 		"""Called from TagColumn and TagEditor after saving tags"""
@@ -394,6 +308,14 @@ viewManager() viewManager
 				takedir = dragon_paths.get_paths(**takedata)['take_dir']
 				paths.append(takedir)
 
+		# this is from some 2.7 merge, I think. Need to test it
+		##elif (entity_type == 'Asset'
+		##      or entity_type=='Task' and entities[0]['link_type']=='Asset'): # @open_dir_2018
+		##	import qshot.entities.asset.asset_actions as asset_actions
+		##	asset_actions.open_asset_folders(entities, self.window,
+		##	                                 selected_task_step=args.get('selected_task_step'))
+		##	return
+
 		else:
 			paths = [e['path_root'] for e in entities]
 			paths = [p for p in paths if p]
@@ -432,143 +354,17 @@ viewManager() viewManager
 
 QshotApp._gui_class = Gui
 
-class DataReader(QtCore.QObject):
-	def __init__(self, appx):
-		self.appOld = appx
-		isinstance(appx, QshotApp)
-		self.api = appx.api
-
-
-	def load(self, entity_type, project, basicfilters, conditions,
-	         step = '',
-	         LOAD_ID = None,
-	         limit = None,
-	         caller = '',
-	         query_name = ''):
-		raise DeprecationWarning('App.api')
-		"""
-		caller += 'App.reader.load> '
-
-		if entity_type=='Shot':
-			import qshot.reader_new as read3
-			result = read3.find_shots(project = project['code'],
-			                          step = step,
-			                          caller = caller,
-			                          query_name = query_name,
-			                          #LOAD_ID = LOAD_ID,
-			                          **filters)
-			return result
-
-		if entity_type == 'Config':
-			return get_dbconfig(filters)
-
-		if filters == -1: # no_value break
-			raise Exception('-1')
-			filters = {}
-		elif filters == _qshot._NO_VALUE:
-			warnings.warn('load filters not set')
-			filters = {}
-		filters = filters or {}
-
-		if project == 'Qvisten': # hack
-			project = 'All'
-
-		if isinstance(project, basestring):
-			projectname = project
-		else:
-			projectname = project['code']
-
-		# CUT
-		if entity_type == 'Cut':
-			raise qshot.exc.ArgumentError('Cut')
-
-		# PLAYLIST
-		if entity_type == 'Playlist':
-			return find_playlist(filters)
-
-		# SEQUENCE
-		elif entity_type=='Sequence':
-			result = api.find('Sequence', filters,
-			                  projectname=projectname,
-			                  query_name=query_name)
-			result.execute(True, caller)
-
-		# TAKE
-		elif entity_type=='Take':
-			raise Exception('NEW STYLE FUCKMONKEY')
-
-		# VERSION
-		elif entity_type=='Version':
-			# 2015-12-28 - pray that we dont need projectname, cause Task page
-			# doesn't have it - project=projectname,
-			result = read3.READ_find_versions(query_name=query_name, **filters)
-
-		# PROJECT
-		elif entity_type=='Project':
-			import qshot.entities.project.find as project_find
-			result = project_find.find(filters, query_name=query_name)
-
-		# TASK
-		elif entity_type=='Task':
-			result = read3.find_tasks(filters, limit=limit, query_name=query_name)
-
-		# ASSETFILE
-		elif entity_type==qshot.constants.GALLERY:
-			result = api.gallery.find(query_name=query_name,
-			                          **filters)#query_name = 'GET_FUCKSHIT Gallery',
-
-##		# MOVIE
-##		elif entity_type=='Movie':
-##			result = api.find('Movie', filters,
-##			                  query_name=query_name)
-
-		# OTHERS
-		else:
-			if entity_type not in ('Asset','Movie','Computer'):
-				raise Exception('yeah okay') # just checkin'
-			for k in ['custom_search_filter', 'with_path', 'with_thumbnail']:
-				filters.pop(k, None)
-			if not filters and not projectname:
-				raise qshot.exc.FilterError('This would have been a biiiiig query. Try some filters!')
-			result = api.find(entity_type, filters, project = projectname, query_name=query_name)
-
-		return result
-		"""
-##		# OTHERS
-##		else:
-##			if isinstance(filters, int):
-##				raise TypeError('filters is int')
-##			queryset = api.query.QuerySet(entity_type,
-##			                              query_name=query_name,
-##			                              project = projectname,
-##		                                  **filters)
-##
-##			records = queryset.query.all()
-##			result = [e.extract() for e in records]
-##
-##			# temp hack here, haha
-##			for i, e in enumerate(result):
-##				for k, v in e.items():
-##					if 'path' in k and isinstance(v,basestring) \
-##					   and '\\' in v and not v.startswith('\\'):
-##						e[k] = v.replace('\\','/')
-##		return result
-
-
-
-
-import qshot.application
-
 
 class EntityWindowApp(QshotApp):
 	id_2018 = qshot.__id2__, 'EntityWindowApp'
 	name = 'AssetWindow'
 
 class EntityWindow(QtGui.QMainWindow):
-	def __init__(self, parent, pageClass, **kwargs):
+	def __init__(self, parent, pageClass, conditions=None, **kwargs):
 		super(EntityWindow, self).__init__(parent)
 		self._tm = time.time()
 		self.app18 = qshot.connect_app2018(self, EntityWindowApp(), 'EntityWindow')
+		self.conditions = conditions or {}
 
 		from qshot.gui.main_config import GuiConfig
 		self.config_global = GuiConfig(self, self.app18)
@@ -602,7 +398,7 @@ class EntityWindow(QtGui.QMainWindow):
 	def showEvent(self, event):
 		super(EntityWindow, self).showEvent(event)
 		##print('SHOW WINDOW {0:.3f} seconds'.format(time.time()-tm))
-		self.page.loadManager.load()
+		self.page.loadManager.gigaLoad(self.conditions)
 
 	@classmethod
 	def launch(cls, pageClass, **kwargs):
@@ -613,13 +409,18 @@ class EntityWindow(QtGui.QMainWindow):
 
 	@classmethod
 	def asset(cls, **kwargs):
+		import qshot.entities.project.page.project_page as page
+		cls.launch(page.Page, **kwargs)
+
+	@classmethod
+	def asset(cls, **kwargs):
 		import qshot.entities.asset.page.asset_page as page
 		cls.launch(page.Page, **kwargs)
 
 	@classmethod
-	def shot(cls):
+	def shot(cls, **kwargs):
 		import qshot.entities.shot.page.shot_page as page
-		cls.launch(page.Page)
+		cls.launch(page.Page, **kwargs)
 
 	@classmethod
 	def task(cls, **kwargs):
@@ -627,143 +428,22 @@ class EntityWindow(QtGui.QMainWindow):
 		cls.launch(page.Page, **kwargs)
 
 	@classmethod
-	def user(cls):
+	def user(cls, **kwargs):
 		import qshot.entities.user.page.user_page as page
-		cls.launch(page.Page)
+		cls.launch(page.Page, **kwargs)
 
+	@classmethod
+	def candidate(cls, **kwargs):
+		import qshot.entities.candidate.page.candidate_page as page
+		cls.launch(page.Page, **kwargs)
 
-##class __xxxx:
-##	def set_task_value(self, link_type, link_id, step, **kwargs):
-##		from qshot.sql.model import Task
-##		link_column = getattr(Task, link_type.lower()+'_id')
-##		tasks = Task.find(link_column==link_id, Task.step==step)
-##		if not tasks:
-##			import qshot.api.task as api_task
-##			task = api_task.create({'entity_type': link_type, 'id': link_id},
-##			                       step = step, **kwargs)
-##			return [task]
-##		else:
-##			for t in tasks:
-##				for k,v in kwargs.items():
-##					print('set_task_value', t,k,v)
-##					setattr(t, k, v)
-##			tasks[0].commit()
-##			return tasks
-
-# leftovers from QshotApp
-"""
-
-
-	def __resubmit_comp_render(self, entities, batch, create_new_version): # FIXME 7663 crappy signal_command
-		#entities = kwargs['entities']#.get('entities', self.selectedEntities(page))
-		if not batch:
-			self.gui.show_warning('Gui render on farm not implemented')
-			return
-		import qshot.sm.nuke.resubmit_comp_render as resubmit
-		resubmit.resubmit_comp_render(entities, batch, create_new_version, self)
-
-
-	#---------------------------------------------------------------------------
-	# COMMANDS
-	#---------------------------------------------------------------------------
-	def __commands(self): pass
-
-	# 2.6.9 > 3.0 fix merge:
-
-			elif entity_type == 'Take':
-			import qshot
-			import qshot.programs.dragon.paths as dragon_paths
-			paths = []
-			for e in entities:
-				takedata = qshot.core.compatibility.entity_dict(e)
-				drpath = dragon_paths.get_paths(**takedata)
-				drpath = dragon_paths.local_machine_hack(drpath)
-				paths.append(drpath['take_dir'])
-
-	def open_dir(self, entities):
-		#self.__log.debug(u"EntityPage.cmd_open_dir(paths='%s')" % paths)
-		page = self.window.qurrentPage
-		entity_type = self.get_entity_type(entities)
-
-		if entity_type in ('Shot', 'Version','Cut'):
-			if entity_type == 'Shot' \
-			   and page.project['technique'] == 'Stop Motion':
-				import qshot.entities.take.page.take_actions as take_actions
-				take_actions.open_shot_folder(page.widget, page.get_selected_entities())
-				return
-			elif entity_type == 'Cut': # CutPage hack 38292
-				import qshot.entities.take.page.take_actions as take_actions
-				entities = [x['shot'] for x in page.get_selected_entities()]
-				take_actions.open_shot_folder(page.widget, entities)
-				return
-			missing = []
-
-			def callback(missing, entity_type, entity, projectpaths, path, result):
-				if not result:
-					missing.append(path)
-
-			for e in entities:
-				self._command_open_dir(entity_type, e,
-				                       callback = lambda *x: callback(missing, *x))
-			if missing:
-				if len(missing)==1:
-					self.gui.show_warning('Could not find folder\n' + missing[0])
-				else:
-					self.gui.show_warning('Could not find folders\n' + '\n'.join(missing))
-			return
-
-		if entity_type == 'Sequence':
-			paths = []
-			for e in entities:
-				paths.append('%s/footage/%s' % (e['project']['path_root'],
-				                                e['code']))
-
-		elif entity_type == 'Take':
-			import qshot
-			import qshot.programs.dragon.paths as dragon_paths
-			paths = []
-			for e in entities:
-				takedata = qshot.core.compatibility.entity_dict(e)
-				drpath = dragon_paths.get_paths(**takedata)
-				drpath = dragon_paths.local_machine_hack(drpath)
-				paths.append(drpath['take_dir'])
-
-		elif (entity_type == 'Asset'
-		      or entity_type=='Task' and entities[0]['link_type']=='Asset'): # @open_dir_2018
-			  # from 2.7 - not sure if this belongs here
-			import qshot.entities.asset.asset_actions as asset_actions
-			asset_actions.open_asset_folders(entities, self.window,
-			                                 selected_task_step=args.get('selected_task_step'))
-			return
-
-		else:
-			paths = [e['path_root'] for e in entities]
-			paths = [p for p in paths if p]
-
-		if not paths:
-			self.show_error('The root folder has not been set for any of the selected items')
-			return
-
-		missing = []
-		for path in paths:
-			if os.path.exists(path):
-				if path.startswith('//'):
-					path = path.replace('/','\\')
-				os.startfile(path)
-			else:
-				missing.append(path)
-
-		if missing:
-			self.show_error('Could not find\n.%s' % '\n'.join(missing))
-
-	def _command_open_dir(self, entity_type, entity, projectpaths=None, callback=None):
-		qshot_commands.open_dir(entity_type, entity, projectpaths, callback)x
-
-"""
 
 if __name__=='__main__':
 	import time
 	tm = time.time()
-	EntityWindow.asset()
-	EntityWindow.shot()
+	EntityWindow.asset(sysexit=False)
+	EntityWindow.shot(sysexit=False)
+	EntityWindow.task(sysexit=False)
+	#sEntityWindow.user(sysexit=False)
+	EntityWindow.candidate()
 	print('BUILD WINDOW', round(time.time()-tm, 3))

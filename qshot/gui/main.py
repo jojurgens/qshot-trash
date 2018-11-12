@@ -434,8 +434,6 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		    ('Ctrl+F',     focusFind, 'Set focus to Search Field. (Type Q, then a sequence number and hit tab or enter)'),
 		    ('Ctrl+O',     open_dir, 'Open folder'),
 		    ('-','-','-'),
-		    ('Alt+C',         lambda: self.app.copy_link(),   'Copy Link'),
-		    ('Alt+V',         lambda: self.app.paste_link(),  'Paste Link'),
 		    ('Control+Alt+A', lambda: self.setPage('Asset'    , self.project), 'Go to Asset page'),
 		    ('Control+Alt+Q', lambda: self.setPage('Sequence' , self.project), 'Go to Sequence page'),
 		    ('Control+Alt+S', lambda: self.setPage('Shot'     , self.project), 'Go to Shot page'),
@@ -473,9 +471,6 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 
 		    ('Ctrl++',     lambda: self.setFontSize('+'), 'Increase Font Size'),
 		    ('Ctrl+-',     lambda: self.setFontSize('-'), 'Decrease Font Size'),
-
-##		    ('Ctrl+C', lambda: self.app.execute_command('copy_link'), 'Copy Link'),
-##		    ('Ctrl+V', lambda: self.app.execute_command('paste_link'), 'Paste Link')
 		]
 		if CONFIG.debug2.copy_paste_hotkeys:
 			self._hotkeyActions.extend([
@@ -720,6 +715,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 	def _debug_info(self):
 		return self.pageManager.currentPage()._debug_info()
 
+
 class PageLoader(object):
 	_log  = loggers2.getLogger(_LOGNAME+'.PageLoader')
 	def __init__(self, window):
@@ -818,10 +814,6 @@ class PageLoader(object):
 	def _setInitialPage(self):
 		try:
 			page = self.w.config_global.get('initial_page')
-			if page=='Render':
-
-				# Crash on startup, June 1
-				page = 'Help'
 			self._log.debug(page)
 
 			# go straight to note page if any new ones

@@ -278,37 +278,56 @@ def pretty_number(n):
 			self.widget.signal_go_to_project.emit(rows[0]['sourcedata'], False)
 
 
-class ProjectWindow(QtGui.QMainWindow):
-	def __init__(self, parent):
-		self._tm = time.time()
-		super(ProjectWindow, self).__init__(parent)
-		from qshot.gui.main_config import GuiConfig
-		self.config_global = GuiConfig(self, FUCKFAIL)
-		self.config_global.mainwindow_instance = self
+##class ProjectWindow(QtGui.QMainWindow):
+##	def __init__(self, parent):
+##		self._tm = time.time()
+##		super(ProjectWindow, self).__init__(parent)
+##		from qshot.gui.main_config import GuiConfig
+##		self.config_global = GuiConfig(self, FUCKFAIL)
+##		self.config_global.mainwindow_instance = self
+##
+##		self.page = Page(self,
+##		                 app_id = ('qScripts', 'qShot_2.4'),
+##		                 project = default_projects['no_project'],
+##		                 projectname = default_projects['no_project']['code'],
+##		                 config_global = self.config_global)
+##		self.setCentralWidget(self.page.widget)
+##		self.page.buildPage()
+##
+##	def showEvent(self, event):
+##		super(ProjectWindow, self).showEvent(event)
+##		print 'SHOW WINDOW', round(time.time()-self._tm, 3)
+##		self.page.loadManager.gigaLoad()
+##
+##	@classmethod
+##	def launch(cls, *args, **kwargs):
+##		import qshot.qt.launch
+##		import qshot.startup
+##		#qshot.startup._save_session_info()
+##		qshot.qt.launch.launch(cls, dark=True, *args, **kwargs)
+##
+##if __name__=='__main__':
+##	import time
+##	tm = time.time()
+##	ProjectWindow.launch(parent=None)
+##	print 'BUILD WINDOW', round(time.time()-tm, 3)
+##	qapp.exec_()
 
-		self.page = Page(self,
-		                 app_id = ('qScripts', 'qShot_2.4'),
-		                 project = default_projects['no_project'],
-		                 projectname = default_projects['no_project']['code'],
-		                 config_global = self.config_global)
-		self.setCentralWidget(self.page.widget)
-		self.page.buildPage()
 
-	def showEvent(self, event):
-		super(ProjectWindow, self).showEvent(event)
-		print 'SHOW WINDOW', round(time.time()-self._tm, 3)
-		self.page.loadManager.gigaLoad()
-
-	@classmethod
-	def launch(cls, *args, **kwargs):
-		import qshot.qt.launch
-		import qshot.startup
-		#qshot.startup._save_session_info()
-		qshot.qt.launch.launch(cls, dark=True, *args, **kwargs)
 
 if __name__=='__main__':
-	import time
-	tm = time.time()
-	ProjectWindow.launch(parent=None)
-	print 'BUILD WINDOW', round(time.time()-tm, 3)
-	qapp.exec_()
+	import qshot.application
+	qshot.application.EntityWindow.asset(
+	    conditions = {
+	        'conditions': {
+	            'conditions': [['type', 'is', [u'Prop']]],
+	            'operator': 'all'
+	        }
+	    },
+	    has_sidebar = True,
+	    has_notes = False,
+	    has_movie = False,
+	    auto_load = False,
+	    has_subtabs = False
+	)
+

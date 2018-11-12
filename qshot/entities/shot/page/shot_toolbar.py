@@ -14,14 +14,10 @@ import qshot.config as CONFIG
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 
-TASKFILTERS = False
-
-
 
 class ToolBar(tb3.ToolBar,
               playback.PlaybackButtons):
 	page_type = 'Shot'
-	toolbar_sequence_selected = QtCore.pyqtSignal(str)
 	toolbar_step_selected = QtCore.pyqtSignal(str)
 
 	play          = QtCore.pyqtSignal()
@@ -29,10 +25,6 @@ class ToolBar(tb3.ToolBar,
 	export        = QtCore.pyqtSignal()
 	show_panel    = QtCore.pyqtSignal(str)
 	set_playback_option = QtCore.pyqtSignal(str, str)
-
-
-	if TASKFILTERS:
-		toolbar_filters_changed = QtCore.pyqtSignal()
 
 	__debug = register_logger(_LOGNAME+'.ToolBar').debug
 
