@@ -109,42 +109,56 @@ class PixmapRefreshThread(QtCore.QThread):
 
 	def run(self):
 		timePassed = 0
+		isVisible = self.parent().isVisible()
 		i = 1
 		while i:
 			i += 1
+			if qshot.debug.PRINTING.filmstrip_refreshThread['iterations']:
+				if isVisible:
+					print '\nt/i: %i/%s %s' % (i, (round(time.time() - self.timePassed, 2) if self.timePassed else 'x'),
+						                       str(self).split(' ')[-1][:-1].replace('00','')),
 			if self.timePassed==0:
 				# `ThumbnailBaseClass._onPixmapLoaded` hasn't updated
 				# `self.timePassed` yet, so nothing to do
-				if qshot.debug.PRINTING.filmstrip_refreshThread:
+				if qshot.debug.PRINTING.filmstrip_refreshThread['timePassed']:
 					print('timePassed is 0 (%i) %s' % ((i+1), self))
-				time.sleep(1)
-				continue
+				#time.sleep(1)
+				if isVisible:
+					print('DIE MOTHAFUCKA 1')
+				break
+			else:
+				timePassed = time.time() - self.timePassed
+				if timePassed > 5:
+					if isVisible:
+						print('DIE MOTHAFUCKA 2')
+					self.timePassed = 0
+					break
 
-			timePassed = time.time() - self.timePassed
+				elif QtGui.QApplication.focusWidget() is None:
+					if qshot.debug.PRINTING.filmstrip_refreshThread['windowFocus']:
+						print('Window not focused %i (%s) %s' % (i+1, timePassed, self))
+					time.sleep(1)
 
-			if QtGui.QApplication.focusWidget() is None:
-				if qshot.debug.PRINTING.filmstrip_refreshThread:
-					print('Window not focused %i (%s) %s' % (i+1, timePassed, self))
-				time.sleep(1)
-			elif self.parent().isVisible():
-				if timePassed < 6:
-					#if qshot.debug.PRINTING.filmstrip_refreshThread:
-					print('RefreshThread %i - Emit refresh (%s) %s' % (i+1, timePassed, self))
+				elif isVisible:
+					#if timePassed < 6:
+					if qshot.debug.PRINTING.filmstrip_refreshThread['emit']:
+						print('RefreshThread %i - Emit refresh (%s) %s' % (i+1, timePassed, self))
+					print('emit')
 					self.goBaby.emit(timePassed)
 
-				focused = self.parent().hasFocus()
-				if timePassed < 0.3 and focused:
-					time.sleep(0.1)
-				elif timePassed < 1:
-					time.sleep(0.25)
-				elif timePassed < 2:
-					time.sleep(0.5)
-				elif timePassed < 6:
-					time.sleep(0.8)
-			else:
-				if qshot.debug.PRINTING.filmstrip_refreshThread:
-					print('sleep %i (%s) %s' % (i+1, timePassed, self))
-				time.sleep(1)
+					##focused = self.parent().hasFocus()
+					if timePassed < 0.45:
+						time.sleep(0.1)
+					if timePassed < 1:
+						time.sleep(0.25)
+					elif timePassed < 2:
+						time.sleep(0.5)
+					else:
+						time.sleep(0.7)
+				else:
+					if qshot.debug.PRINTING.filmstrip_refreshThread['sleep']:
+						print('sleep %i (%s) %s' % (i+1, timePassed, self))
+					time.sleep(1)
 
 
 class ThumbnailBaseClass(BaseDelegate):
@@ -175,7 +189,6 @@ class ThumbnailBaseClass(BaseDelegate):
 			self._pixmapRefreshThread = PixmapRefreshThread(self.parent())
 			#viewName = view.objectName().split('/')[-1]
 			self._pixmapRefreshThread.goBaby.connect(self.refresh)
-			self._pixmapRefreshThread.start()
 
 	fuckYou = []
 	def _onPixmapLoaded(self, pathTemplate, thumbOrigWidth, row, column):
@@ -193,7 +206,12 @@ class ThumbnailBaseClass(BaseDelegate):
 		self.parent().model().dataChanged.emit(index, index)
 
 		LOADLOG.nag('Reset RefreshThread timer')
-		self._pixmapRefreshThread.timePassed = time.time()
+		if self._pixmapRefreshThread.timePassed == 0:
+			self._pixmapRefreshThread.timePassed = time.time()
+			print('START THREAD')
+			self._pixmapRefreshThread.start()
+		else:
+			self._pixmapRefreshThread.timePassed = time.time()
 
 	def refresh(self, timePassed):
 		# Force a refresh when thumbnails are ready
@@ -205,6 +223,7 @@ class ThumbnailBaseClass(BaseDelegate):
 
 			if indexes:
 				view.model().dataChanged.emit(indexes[0], indexes[-1])
+				#print 'FITTE', len(indexes)
 
 			if qshot.debug.PRINTING.filmstrip_layoutChanged:
 				print('Emit layoutChanged: {0:.2f} - ({1})'
