@@ -9,13 +9,9 @@ THUMBCONF = qgridconfig.THUMBNAIL_CONFIG
 
 
 import qshot.loggers2 as loggers2
-_LOGNAME = 'qshot.qgrid2.delegates'
-
 _LOGNAME = loggers2.getLogName(__file__)
 LOADLOG = loggers2.getLogger(_LOGNAME+'.ThumbLoad')
 LOADLOG.setLevel(qgridconfig.LOGLEVELS['filmstrip'])
-
-_UGLY_OLD_LOAD = False
 
 
 def _getThumbnailPath(pathTemplate, thumbSize, globalGridOptions):
@@ -23,27 +19,7 @@ def _getThumbnailPath(pathTemplate, thumbSize, globalGridOptions):
 		path = pathTemplate % thumbSize
 	else:
 		path = pathTemplate
-
-	#if 'sabeltann' in path:
-	#	path = path.replace(STORAGE, 'C:/qvisten_pipeline/qshot_storage')
 	return path
-
-##	if (globalGridOptions['local_cache']
-##	    and '/kutoppen/' in path
-##	    and thumbSize!=720
-##	    and 'filmstrip' not in path):
-##		path = path.replace(qshot.STORAGE,
-##		                    'C:/qvisten_pipeline/qshot_storage')
-####	print ('{thumbSize}; local_cache:{local_cache}, pixmap_thread:{pixmap_thread} - {path}'
-####	       .format(thumbSize=thumbSize, path=path, **globalGridOptions))
-# total failure
-##	local = path.replace(STORAGE,
-##	                     'C:/qvisten_pipeline/qshot_storageFITTA')
-##	if not Path(local).exists():
-##		print 'copy', local
-##		Path(path).copy(local)
-##		return path
-##	return local
 
 
 class _PixmapThread(QtCore.QThread):
@@ -131,87 +107,43 @@ class PixmapRefreshThread(QtCore.QThread):
 			assert isinstance(v, (QtGui.QListView, QtGui.QTreeView))
 		self.setObjectName(v.objectName()+'/PixmapRefreshThread')
 
-
-	def _run(self): # disaster zone
-		timePassed = 0
-		i = 1
-		while i:
-			if self.timePassed==0:
-				# ThumbnailBaseClass._onPixmapLoaded hasnt updated
-				# self.timePassed yet, so nothing to do
-				time.sleep(1)
-				continue
-
-			timePassed = time.time() - self.timePassed
-			if self.parent().isVisible():
-				if timePassed < 4:
-					if qshot.debug.PRINTING.filmstrip_refreshThread:
-						print('RefreshThread %i - Emit refresh (%s)' % (i+1, timePassed))
-					self.goBaby.emit(timePassed)
-				#	continue
-				#elif timePassed < 5:
-				#	LOADLOG.warn('Emit refresh (%s)' % timePassed)
-				#	self.goBaby.emit(timePassed)
-				if timePassed < 0.1:
-					time.sleep(0.02)
-				if timePassed < 0.2:
-					time.sleep(0.05)
-				elif timePassed < 0.4:
-					time.sleep(0.1)
-				elif timePassed < 1:
-					time.sleep(0.25)
-				elif timePassed < 2:
-					time.sleep(0.45)
-				elif timePassed < 3:
-					time.sleep(0.9)
-				elif timePassed < 5:
-					time.sleep(2)
-			else:
-				time.sleep(1)
-			i += 1
-
 	def run(self):
 		timePassed = 0
 		i = 1
 		while i:
 			i += 1
 			if self.timePassed==0:
-				# ThumbnailBaseClass._onPixmapLoaded hasnt updated
-				# self.timePassed yet, so nothing to do
-				print('timePassed is 0 (%i)' % (i+1))
+				# `ThumbnailBaseClass._onPixmapLoaded` hasn't updated
+				# `self.timePassed` yet, so nothing to do
+				if qshot.debug.PRINTING.filmstrip_refreshThread:
+					print('timePassed is 0 (%i) %s' % ((i+1), self))
 				time.sleep(1)
 				continue
 
 			timePassed = time.time() - self.timePassed
 
 			if QtGui.QApplication.focusWidget() is None:
-				print('Window not focused %i (%s)' % (i+1, timePassed))
+				if qshot.debug.PRINTING.filmstrip_refreshThread:
+					print('Window not focused %i (%s) %s' % (i+1, timePassed, self))
 				time.sleep(1)
 			elif self.parent().isVisible():
-				if timePassed < 4:
-					if qshot.debug.PRINTING.filmstrip_refreshThread:
-						print('RefreshThread %i - Emit refresh (%s)' % (i+1, timePassed))
+				if timePassed < 6:
+					#if qshot.debug.PRINTING.filmstrip_refreshThread:
+					print('RefreshThread %i - Emit refresh (%s) %s' % (i+1, timePassed, self))
 					self.goBaby.emit(timePassed)
-				#	continue
-				#elif timePassed < 5:
-				#	LOADLOG.warn('Emit refresh (%s)' % timePassed)
-				#	self.goBaby.emit(timePassed)
+
 				focused = self.parent().hasFocus()
-				if timePassed < 0.1 and focused:
+				if timePassed < 0.3 and focused:
 					time.sleep(0.1)
-				elif timePassed < 0.2 and focused:
-					time.sleep(0.15)
 				elif timePassed < 1:
 					time.sleep(0.25)
 				elif timePassed < 2:
-					time.sleep(0.45)
-				elif timePassed < 3:
-					time.sleep(0.9)
-				elif timePassed < 5:
-					time.sleep(2)
+					time.sleep(0.5)
+				elif timePassed < 6:
+					time.sleep(0.8)
 			else:
 				if qshot.debug.PRINTING.filmstrip_refreshThread:
-					print('sleep %i (%s)' % (i+1, timePassed))
+					print('sleep %i (%s) %s' % (i+1, timePassed, self))
 				time.sleep(1)
 
 
@@ -220,14 +152,14 @@ class ThumbnailBaseClass(BaseDelegate):
 
 	def __init__(self, parent, *args, **kwargs):
 		super(ThumbnailBaseClass, self).__init__(parent, *args, **kwargs)
+		self._placeholderImage = qgridconfig.QT_IMAGE_CLASS(THUMBCONF['placeHolderPath'])
 		self._loadedPixmaps2 = {}
 		self._pixmapThread = None
+
 		if self._globalGridOptions2018['pixmap_thread']:
 			self._setupPixmapThreads()
 		else:
 			self._loadedPixmaps = {}
-
-		self._placeholderImage = qgridconfig.QT_IMAGE_CLASS(THUMBCONF['placeHolderPath'])
 
 	def _setupPixmapThreads(self):
 		if self._pixmapThread is None:
@@ -257,33 +189,6 @@ class ThumbnailBaseClass(BaseDelegate):
 		else:
 			self._loadedPixmaps2[(pathTemplate, thumbOrigWidth)] = pathTemplate
 
-##		v = self.parent()
-##		visibleIndexes = []
-##		visibleIndex = v.indexAt(v.rect().topLeft())
-##		visibleIndexes.append(visibleIndex.row())
-##		while visibleIndex.isValid():
-##			visibleIndex = v.indexBelow(visibleIndex)
-##			visibleIndexes.append(visibleIndex.row())
-##			print visibleIndex.row()
-####			if visibleIndex not in self.fuckYou:
-####				visibleIndexes.append(visibleIndex)
-####				self.fuckYou.append(visibleIndex)
-####		for index in visibleIndexes:
-####			v.model().dataChanged.emit(index, index)
-####		#for index in visibleIndexes:
-####		#	self.parent().model().dataChanged.emit(v.indexAt(v.rect().topLeft()),
-####		#	                                       v.indexAt(v.rect().bottomRight()))
-####
-######			tableview->indexAt(tableview->rect().bottomRight())
-##
-##		index = self.parent().model().index(row, column)
-##		if index.row() in visibleIndexes:
-##			self.parent().model().dataChanged.emit(index, index)
-##		else:
-##			print('Not visible: %i' % row)
-##		#v = self.parent()
-##		#v.CONTROLLER.parent().setFocus()
-##		#v.setFocus()
 		index = self.parent().model().index(row, column)
 		self.parent().model().dataChanged.emit(index, index)
 
@@ -294,15 +199,9 @@ class ThumbnailBaseClass(BaseDelegate):
 		# Force a refresh when thumbnails are ready
 		view = self.parent()
 		view.REFRESH_THREAD_TIMING = timePassed
+
 		if view.isVisible():
 			indexes = view.visibleIndexes()
-
-			all_indexes = []
-##			visibleIndex = view.indexAt(view.rect().topLeft())
-##			all_indexes.append(visibleIndex.row())
-##			while visibleIndex.isValid():
-##				visibleIndex = view.indexBelow(visibleIndex)
-##				all_indexes.append(visibleIndex.row())
 
 			if indexes:
 				view.model().dataChanged.emit(indexes[0], indexes[-1])
@@ -310,9 +209,5 @@ class ThumbnailBaseClass(BaseDelegate):
 			if qshot.debug.PRINTING.filmstrip_layoutChanged:
 				print('Emit layoutChanged: {0:.2f} - ({1})'
 					  .format(timePassed, view.CONTROLLER.objectName()))
-			#LOADLOG.info('Emit layoutChanged ({:2f}) {} - {} indexes'
-			#             .format(timePassed, view.objectName(), len(view.visibleIndexes())))
-			#view.model().layoutChanged.emit()
-			#QtGui.QApplication.processEvents()
 		else:
 			LOADLOG.nag2('View hidden: <%s>' % view.objectName())
