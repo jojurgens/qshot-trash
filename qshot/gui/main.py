@@ -133,7 +133,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		if qshot.LoggedInUser.name == 'Unknown User':
 			import widgets.loginWidget as login
 			dlg = login.LoginDialog(self)
-			dlg.userSelected.connect(qshot.LoggedInUser.change_user)
+			dlg.userSelected.connect(qshot.LoggedInUser.set_user)
 			dlg.exec_()
 
 		tm = time.time()

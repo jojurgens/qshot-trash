@@ -1069,7 +1069,7 @@ class _ViewBase(_DragDropMixin):
 	def visibleIndexes(self):
 		'''Returns QModelIndexes for currenty visible rows'''
 		# use first visible column, or we won't be able to get the visualRect
-		# this is not enough? (v.indexAt(v.rect().topLeft()), v.indexAt(v.rect().bottomRight()))
+		# this is not enough? v=self;(v.indexAt(v.rect().topLeft()), v.indexAt(v.rect().bottomRight()))
 		if isinstance(self, ListView):
 			colNum = 0
 		else:

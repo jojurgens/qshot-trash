@@ -1,6 +1,63 @@
 ﻿Qshot 3.0 beta 41
 ==================================================
 
+* Set Sails!
+* Save/restore SideBar prefs works
+* Save/restore multipage prefs
+* Maybe FilmStrip thread FINALLY works
+* Repaired FilmStrip widgets
+* Fixed CopyPaste (button in ShotDetails AssetBoxes)
+* Apply scheme/style immediately - not after building gui. Big speed difference!
+
+* Takin' out the trash
+* Fred's Funky Flyer (tm)
+* Fixed most EntityWindow methods
+* Removed old copy_link(), paste_link() methods
+* Merge branch 'master_3.0' into develop
+* On develop: triple fun
+* index on develop: d26a415fe OH MY GÅDD!
+* Export webpage commands
+* Fixed megabug on Statuses() - it wasn't inited in time, so Task Status filterbox was failing to populate
+* Disable/remove lots of printing; logging
+* Only apply Qt style *after* showing splashscreen
+* Disabled pointless (?) OmniBar.showEvent() that was clearing lineEdit text
+* Apply MultiPage prefs
+* Added loggers.calltime()
+* Cleanup Qt startup - renamed _init_qt() > startup()
+* Show log warning when RAISE_HELL is called
+* ShotDetails
+  - incompetence - trying to sync selection
+  - Save/clear assets, refresh gui etc - mosty works
+  - Refresh gui after pasting assets in asset boxes
+  - Fixed drag\n drop assets to ShotDetails grid
+* PanelManager - private methods/public properties; isinstance
+* Don't die when CustomColumn value doesnt match schema datatype
+
+* Moved & improved PageDebugMenu
+* Don't fail when only setting artist on tasks - not status
+* Hacky repairs: Panel class helps us find all page panels, subtabs,
+  Details tab's page, grid, form etc
+
+
+* Custom Columns - Set default value when no column exists, cast to correct type
+* Re enabled Shot SM columns - we still need'em om Sabel
+* Fixed DateBox condition error
+* Don't print error names - it kills Qube
+* Separate Knutsen and Sabeltann Tripletex commands
+* Unicode broke Tripletex
+
+
+
+
+
+
+
+
+
+
+Qshot 3.0 beta 41
+==================================================
+
 2018-10-31
 
 * Added Gallery sidebar

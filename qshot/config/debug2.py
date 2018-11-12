@@ -17,8 +17,14 @@ class PRINTING:
 	do_custom_search = enabled
 	sb_getQubeFilters = enabled
 	sb_tasks_getPrefs = enabled
-	filmstrip_refreshThread = False
-	filmstrip_layoutChanged = 1
+	filmstrip_refreshThread = {
+	    'iterations': True,
+	    'timePassed': False,
+	    'windowFocus': False,
+	    'emit': False,
+	    'sleep': False
+	}
+	filmstrip_layoutChanged = False
 
 
 # -----------------------------------------------------------------------------

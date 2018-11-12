@@ -1205,9 +1205,9 @@ class ExportMenuController(QtCore.QObject):
 				                    ('start','light'),('end','light')]:
 				label = ('{} {}'.format('Starting' if operation=='start' else 'Ending',
 					                    'Animation' if step=='anim' else 'Lighting'))
-				callback = lambda: self.signal_command.emit(
-					                              c.EXPORT_FREDSFUNKYFLYER,
-					                              {'operation': operation, 'step': step})
+				callback = lambda x, op=operation, st=step: \
+				    self.signal_command.emit(c.EXPORT_FREDSFUNKYFLYER,
+				                             {'operation': op, 'step': st})
 				self.actions['%s_%s_%s' % (c.EXPORT_FREDSFUNKYFLYER, step, operation)] = {
 					'label':    label,
 					'callback': callback,
@@ -1215,18 +1215,16 @@ class ExportMenuController(QtCore.QObject):
 					'tooltip':  ('Arntzen wanted this')}
 
 		if self.entity_type=='Shot' and self.appx.projectname=='solan3':
-			# This shouldnt be visible in toolbar menu - only selected?
+			# This shouldn't be visible in toolbar menu - only selected?
 			self.actions['carlos_window'] = {
 				'label':    'Export Annotated Thumbnails',
 				'callback': lambda: self.exportAnnotatedThumbnails(),
 				'icon':     qicons.fileicons.image,
 				'tooltip':  ("Carlos' Pretty Window")}
 
-
 	def exportExcel(self):
 		self.signal_command.emit('export_excel', {})#{'headers': headers, 'data': data})
 		self.showPopupMessage(' Exported Excel file to c:/qvisten_pipeline ')
-
 
 	def exportAnnotatedThumbnails(self):
 		self.appx.gui.setBusyCursor()
@@ -1238,7 +1236,6 @@ class ExportMenuController(QtCore.QObject):
 		import qshot.projects.solan3.carlos_thumbnails as carlos
 		carlos._showInQshot(self.appx.window, shots)
 		self.appx.gui.setArrowCursor()
-
 
 	def showPopupMessage(self, message):
 		if self.where == 'contextMenu':
