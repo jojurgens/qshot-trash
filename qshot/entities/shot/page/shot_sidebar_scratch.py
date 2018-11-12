@@ -34,17 +34,6 @@ def getQubeGuiValues(self):
 
 	return values
 
-##class SimpleFilter(list):
-##	def __init__(self, column, operator, value):
-##		super(SimpleFilter, self).__init__([column, operator, value])
-##	def __repr__(self):
-##		return 'FLT'+str([self[0],self[1],self[2]])
-##if __name__=='__main__':
-##	assert isinstance(SimpleFilter(1,2,3), list)
-##	#assert isinstance(SimpleFilter(1,2,3), tuple)
-##	assert isinstance(SimpleFilter(1,2,3), SimpleFilter)
-
-
 def getQubeFilters(project_id, values):
 	statuses = []
 	filters = [['project_id', 'is', project_id]]

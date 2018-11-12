@@ -139,10 +139,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('sequence_id',    '',          'int',      _EDIT,  _audit_column),
 			('project_id',     '',          'int',      _EDIT,  _audit_column),
 		    ('_thumbnail',     'Thumbnail Text','str',  True,   _audit_column),
-
-		    ##('lut',               '',           'str',     True,   {'hidden':  not SM,
-		    ##                                                        'private': not SM,
-		    ##                                                        'columnGroup': 'Vfx'}),
 			]
 
 		if CONFIG.VERSIONS_IN_SHOTLIST:
@@ -183,8 +179,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			index = [i for i,x in enumerate(self._columns_config)
 				     if isinstance(x, (list, tuple)) and x[0] == 'time_of_day']
 			index = index[0] + 1
-##			self._columns_config.insert(index, ('sec_per_day_layout', 'Layout Sec/Day', 'float', True,
-##				                                {'hidden': True, 'columnGroup': 'Schedule'}))
 			self._columns_config.insert(index, ('sec_per_day', 'Anim Sec/Day', 'float', True,
 				                                {'hidden': False, 'columnGroup': 'Schedule'}))
 
@@ -238,7 +232,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 				self._columns_config.insert(insertIndex, entry)
 			insertIndex += 1
 
-
 	def _addStuffLast(self):
 		if self.PROJECTNAME_SERIOUSLY == 'elias':
 			# woohoo, just trying this new way out
@@ -248,7 +241,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		if 'solan' in self.PROJECTNAME_SERIOUSLY or 'hakkebakke' in self.PROJECTNAME_SERIOUSLY:# and 'jj' in __file__:
 			from qshot.sm.gui.extend import columns_shot
 			columns_shot.addSmStuff(self)
-
 
 	def getSettingsData(self):
 		# This includes the sm columns, which are defined in qshot.sm.gui.extend
@@ -274,10 +266,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		}
 		return settings
 	"""
-
-
-		self.addContextMenus()
-
 	def addContextMenus(self):
 		import qshot.sm.gui.shotform_widgets as det
 		if 'solan' in self.projectname or 'hakkebakke' in self.projectname: # SM
@@ -314,9 +302,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			if not self.columns_by_name[code].get('cellContextMenu')\
 		       and contextmenus.get(code):
 				self.columns_by_name[code]['cellContextMenu'] = contextmenus[code]
-
 	"""
-
 
 	def insert_task_columns(self, insert_after): # move to super
 		projectname = self.project['code']
@@ -369,26 +355,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		import qshot._compat.qgrid_compat as compat
 		compat.setColumnColors(self)
 
-##		colors = {
-##			'layout': (84, 123, 100),
-##			'block':  (76, 106, 73),
-##			'anim':   (62, 98, 59),
-##			'light':  (110, 80, 107),
-##			'cleanup':(110, 80, 107),
-##			'clean':(110, 80, 107),
-##			'render': (110, 80, 107),
-##			'vfx':    (53, 67, 95),
-##			'fx':     (53, 67, 95),
-##			'comp':   (81, 75, 107)
-##		}
-##
-##		for c in self.columns:
-##			if c.get('step') in colors:
-##				color = colors[c['step']]
-##				c['backgroundColor'] =  ([color,color],[color,color])
-
-
-		# ------------------------------------------------------------------------------
+	# -------------------------------------------------------------------------
 
 	def setHeaderToolTips(self):
 		columns = self.columns_by_name

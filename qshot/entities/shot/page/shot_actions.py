@@ -277,35 +277,6 @@ def apply_audio(menu):
 	dialog.show()
 
 
-# FITTE
-##	def create_xsheet(*x):
-##		shot = menu.first.sourcedata
-### only show this if the sheet actually exists
-####		reply = QtGui.QMessageBox.question(menu,
-####		                        'Create Xsheet for %s' % shot['code'],
-####			                    "If the xsheet already exists, it will be saved to a subfolder named '_xsheet_backup'",
-####		                        QtGui.QMessageBox.Ok | QtGui.QMessageBox.Cancel,
-####		                        QtGui.QMessageBox.Ok)
-####		if reply==QtGui.QMessageBox.Cancel:
-####			return
-##		import qshot.programs.dragon.commands as dcmd
-##		paths = dcmd.create_xsheets(shot['projectname'],
-##		                            shot['seqname'],
-##		                            shotname = shot['code'],
-##		                            overwrite=True, # hmmm, isnt this redundant when backup is True
-##		                            backup=True,
-##		                            return_created_xsheets=True)
-##		QtGui.QMessageBox.information(menu, 'Created Xsheet',
-##		                              'Created %s' '\n'.join(paths),
-##		                              QtGui.QMessageBox.Ok)
-##
-##
-##	qth.makeAction(menu, u'Create Xsheet',
-##	               create_xsheet,
-##	               qicons.qshot.xsheet)
-
-
-
 def _create_take_action(menu):
 	"""Called from ShotMenu"""
 	is_shot = menu.first.sourcedata['entity_type']=='Shot' # not Cut or something - CutPage hack 38292
@@ -367,57 +338,6 @@ def _create_take_action(menu):
 
 	menu.addSeparator()
 
-
-def copy_shit(menu):
-	LOG.info('')
-	import qshot.scratch
-	qshot.scratch.copy_shit(menu)
-
-
-
-
-# may ways of doing this:
-
-##def showExportMovieWindow(parent, *x):
-##	import qshot.entities.shot.shot_commands_branch_fail as sc
-##	sc.exportMovieWindow([x.sourcedata for x in parent.selected], parent)
-
-##def batchExportMovies(parent, step):
-##	import qshot.entities.shot.shot_commands_branch_fail as sc
-##	sc.batch_export_quicktime([x.sourcedata for x in parent.selected], step)
-
-##def batchExportMoviesWindow(parent, shots):
-##	if isinstance(parent, QtGui.QMenu):
-##		if selectedOnly:
-##			shots = parent.selectedEntities()
-##		else:
-##			shots = parent.entities
-##
-##	import qshot.apps.export_shots_to_mov.export_shots_to_mov_gui as gui
-##	window = gui.Window(parent, shots=shots)
-##	#parent._EXPORT_MOVIES_GUI.show()
-##	window.show()
-##	return window
-
-
-##def batchExportMoviesWindow2(parent, shots):
-##	import qshot.apps.export_shots_to_mov.export_shots_to_mov_gui as gui
-##	parent._EXPORT_MOVIES_GUI = gui.Window(parent, shots=shots)
-##	parent._EXPORT_MOVIES_GUI.show()
-
-
-### now, THIS is the newest
-##def showExportMovieWindow2016(page, what):
-##	shots = page.ENTITY_LIST2 if what == 'export_all_mov' \
-##	    else page.selectedEntities()
-##
-##	import qshot.apps.export_shots_to_mov.export_shots_to_mov_gui as gui
-##	window = gui.Window(page.widget, shots=shots)
-##	window.show()
-##	page._pageWindows.setdefault('ExportMovieWindow', [])
-##	# use weakref here
-##	page._pageWindows['ExportMovieWindow'].append(window)
-##	return window
 
 def open_version_folders(parent, versions):
 	# 33893s - merge with C:\qvisten_pipeline\qshot-dev\qshot\commands.py

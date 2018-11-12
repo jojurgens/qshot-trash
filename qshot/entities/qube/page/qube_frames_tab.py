@@ -213,57 +213,5 @@ class QubeFramesPanel(QtGui.QWidget):
 
 	def build(self):
 		lay = QtGui.QHBoxLayout(self)
-		self.butt = QtGui.QPushButton('kuk')
+		self.butt = QtGui.QPushButton('Boing')
 		lay.addWidget(self.butt)
-
-
-class XsheetFileView(QtGui.QTreeView):
-	def __init__(self, parent):
-		assert parent is not None
-		super(XsheetFileView, self).__init__(parent)
-		model = QtGui.QFileSystemModel()
-		self.setModel(model)
-		self.setContentsMargins(0,10,0,0) # ltrb
-
-	def setRoot(self, path):
-		if not path or not os.path.exists(path):
-			path = 'G:/solan3/footage'
-		index = self.model().setRootPath(path)
-		self.setRootIndex(index)
-
-
-class AudioFileView(QtGui.QTreeView):
-	def __init__(self, parent):
-		assert parent is not None
-		super(AudioFileView, self).__init__(parent)
-		model = QtGui.QFileSystemModel()
-		self.setModel(model)
-
-	def setRoot(self, path):
-		if not path or not os.path.exists(path):
-			path = 'G:/solan3/editorial/sequences'
-		index = self.model().setRootPath(path)
-		self.setRootIndex(index)
-
-	def selectionChanged(self, *x):
-		super(AudioFileView, self).selectionChanged(*x)
-		files = [self.model().filePath(idx) for idx in self.selectedIndexes()]
-		files = sorted(set(files))
-		if files:
-			self.audioButton.setAudio(files[0], False)
-		else:
-			self.audioButton.setAudio(None, False)
-
-
-	def mouseDoubleClickEvent(self, event):
-		super(AudioFileView, self).mouseDoubleClickEvent(event)
-		files = [self.model().filePath(idx) for idx in self.selectedIndexes()]
-		files = sorted(set(files))
-		self.audioButton.setAudio(files[0], True)
-##	window = QWavWindow()
-##	darkscheme.applyScheme(window)
-##	window.resize(1100, 600)
-##	window.show()
-##	splashscreen.hide()
-##	window.gui.load('hakkebakke', 'q003.0')
-##	qapp.exec_()
