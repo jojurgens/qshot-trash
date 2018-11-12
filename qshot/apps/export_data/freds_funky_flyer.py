@@ -64,9 +64,12 @@ def get_assets(shot_step, shots):
 
 def funky_fred(operation, shot_step, seqnames):
 	HTML = [tpl.HEAD]
-
-	seqs = api.find('Sequence', projectname='sabeltann',
-	                code=seqnames, map_entity=True)
+	if seqnames in ('all', ['all']):
+		seqs = api.find('Sequence', [['status','is_not', 'omt']],
+		                projectname='sabeltann', map_entity=True)
+	else:
+		seqs = api.find('Sequence', projectname='sabeltann',
+			            code=seqnames, map_entity=True)
 
 	num = 0
 	for seq in seqs:
