@@ -49,49 +49,11 @@ Update Qshot
       should support both sequence based and shot-based workflows at some
       point in the future
 """
-# Some speed improvement:
-# TruckerTexas:
-#    +-----------------------+--------+
-#    |                   col |   time |
-#    +-----------------------+--------+
-#    |        read>TripleRow |  96.37 |
-#    | read>_TaskWithTimeLog | 78.632 |
-#    |           read>ignore |  0.052 |
-#    +-----------------------+--------+
-#
-# TripleRow:
-#
-# BEFORE
-#    +-----------------------+--------+
-#    |                   col |   time |
-#    +-----------------------+--------+
-#    |                  init | 96.349 |
-#    |                     d | 87.754 |
-#    |        _parse_comment |  7.127 |
-#    |                     e |  0.497 |
-#    |                     c |  0.473 |
-#    | _cast_to_int_or_float |  0.405 |
-#    +-----------------------+--------+
-
-# AFTER
-#   +-----------------------+-------+
-#   |                   col |  time |
-#   +-----------------------+-------+
-#   |                  init |  7.49 |
-#   |        _parse_comment |  7.05 |
-#   | _cast_to_int_or_float |  0.37 |
-#   |                     a | 0.007 |
-#   |                     e | 0.006 |
-#   |                     c | 0.003 |
-#   +-----------------------+-------+
-
 from __future__ import division
 
 ENCODING = 'cp1252'
 
-import sys
 import csv
-
 """
 CHANGE THE FOLLOWING IF TRIPLETEX CSV FORMAT CHANGES, AND HOPE FOR THE BEST
 (this tells Python how to interpret the csv text)
@@ -116,13 +78,16 @@ SEC_PER_DAY = {'layout': 40,
 CSV_DIR       = 'S:/Schedule'
 RAW_INPUT     = True
 ROUND = 2
-
-try:
-	sys.path.append(r'S:\Schedule\qshot')
-	from tripletex_ignore import IGNORE
-except:
-	IGNORE = []
-sys.path.pop(-1)
+IGNORE = [
+    ['Frode Mohrsen','2016-01-21'],
+    ['Frode Mohrsen','2016-01-25'],
+    ['Frode Mohrsen','2016-01-26'],
+    ['Frode Mohrsen','2016-01-27'],
+    ['Frode Mohrsen','2016-01-28'],
+    ['Frode Mohrsen','2016-01-29'],
+    ['Frode Mohrsen','2016-02-01'],
+    ['Frode Mohrsen','2016-02-02'],
+    ['Frode Mohrsen','2016-03-17'],]
 
 NAME_CAN_START_WITH = ('asset','sequence','seq','shot','char:','char asset fx','prop:','set:')
 STEP_NAMES = ('design',)
@@ -163,7 +128,6 @@ TRIPROW_REFACTOR = True
 if TRIPROW_REFACTOR:
 	import tripletex_import_tripleRowCleanup
 
-from qshot._timing import _print_table
 import qshot.loggers2 as _log
 LOG = _log.getLogger('qshot.tripletex', 1)
 _log.setLevel(1)
@@ -264,26 +228,13 @@ class TruckerTexas(object):
 		LOG.info('Got tasks from database, ho hey')
 		sys.stdout.flush()
 
-		# TripleRow needs task names to be lowercase. Converting the task names
-		# to lower when initing each individual TripleRow instance was taking
-		# forever, so do it once here. Doing this reduiced the total runtime
-		# from 90 seconds to 10 for 5000 rows
-		_tasks_by_lowercase_name = dict((k.lower(), v) for k,v in self._tasks_by_name.items())
-
-		# Lower case entity names, same thing
-		entitynames_lower = map(unicode.lower, self._entities)
-
 		# Go through each line and parse them, unless they should be ignored
 		for i, row in enumerate(self._rows):
 			if i % 100 == 0:
 				print('Reading row %i of %i' % ((i+1), len(self._rows)))
 				sys.stdout.flush()
 
-			tm = time.time()
-			ignored = self._ignore_row(row)
-			tm = _timing('read>ignore', tm)
-
-			if ignored:
+			if self._ignore_row(row):
 				self.logentries_ignored.append(_IgnoredTripleRow(row))
 ##				print self.logentries_ignored[-1]
 			else:
@@ -293,10 +244,9 @@ class TruckerTexas(object):
 				# entries for multiple entities:
 				cls = self._classes['TripleRow']
 				isinstance(cls, TripleRow) # IDE helper (main point of use)
-				logentry = cls(self._import_steps, _tasks_by_lowercase_name,
-				               entitynames_lower,
+				logentry = cls(self._import_steps, self._tasks_by_name,
+				               self._entities,
 				               self._users, row, i+2)
-				_timing('read>TripleRow', tm)
 				# --------------------------------------------------------------
 
 				if not logentry._row_step:
@@ -322,10 +272,7 @@ class TruckerTexas(object):
 				                  '_user': logentry._user,
 				                  '_current_value_remaining': task['_current_value_remaining'],
 				                  '_current_value_remaining': task['_current_value_remaining']})
-				tm = time.time()
 				ttimelog = _TaskWithTimeLog(task_data)
-				_timing('read>_TaskWithTimeLog', tm)
-
 				self._task_timelogs.append(ttimelog)
 				logentry._task_entries.append(ttimelog)
 				del(ttimelog, task_data, task)
@@ -340,7 +287,6 @@ class TruckerTexas(object):
 			return
 
 		self._warnings()
-
 		tasks = self._make_summary()
 		self.tasks = TaskSummaryList(tasks)
 		LOG.info( 'Parsed %i lines in TruckerTexas csv' % len(self._rows))
@@ -352,13 +298,7 @@ class TruckerTexas(object):
 			for x in self.logentries_unresolved:
 				#PRINT('\t {NAME} {DATE} {USER} {COMMENT}'.format(**x))
 				PRINT('\t {0} {1} {2} {3}'.format(x[NAME], x[DATE], x[USER], x[COMMENT]))
-			PRINT( "To get rid of this warning for any rows, add the text\n"
-			       "' QSHOT:IGNORE' to the comment in Tripletex - or edit\n"
-			       r"S:\Schedule\qshot\tripletex_ignore.py")
-
-		if qshot.DEV:
-			_print_table('reader', TIMING)
-			_print_table('triplerow', tripletex_import_tripleRowCleanup.TIMING)
+			PRINT( "To get rid of this warning for any rows, add the text ' QSHOT:IGNORE' to the comment in Tripletex")
 
 	def _read_csv(self):
 		"""Extract each row in the csv to a dict"""
@@ -371,13 +311,9 @@ class TruckerTexas(object):
 		return rows
 
 	def _ignore_row(self, row):
-		ignore_entry = (self._projectname, row[NAME], row[DATE], row[USER])
-		if ignore_entry in IGNORE:
-			##print('ignore',ignore_entry)
-			return True
-		elif 'qshot:ignore' in row[COMMENT].lower():
+		if [row[USER], row[DATE]] in IGNORE\
+	       or 'qshot:ignore' in row[COMMENT].lower():
 			# Ignore rows that have the string 'qshot:ignore' in the comment
-			##print(u'qshot:ignore (%s)' % row[COMMENT])
 			return True
 		elif not row[COMMENT]:
 			# Ignore rows with no comment
@@ -1146,7 +1082,7 @@ class TaskSummaryList(UserList):
 
 
 def set_seq_length(projectname, seqs=None, preview=False, commit=True):
-	tm = time.time()
+
 	changes = []
 	if not seqs:
 		seqs = m.Sequence.find(m.Sequence.projectname==projectname,
@@ -1525,77 +1461,52 @@ def _add_batch_entry(entity, column, value, BATCH_UPDATES):
 	pass
 
 
+#def update_sec_per_day(projectname):
+
 
 def copy_seq_to_shot(projectname, commit=True):
-	"""
-	+----------------------------------+-------+-------+-------+
-	|                              col |  time | calls |   avg |
-	+----------------------------------+-------+-------+-------+
-	|                 copy_seq_to_shot | 4.599 |     1 | 4.599 |
-	| copy_seq_to_shot - queries total | 4.492 |     1 | 4.492 |
-	| copy_seq_to_shot - queries tasks | 4.184 |     2 | 2.092 |
-	|                  update_bid_days | 2.463 |     1 | 2.463 |
-	| copy_seq_to_shot - queries shots | 0.303 |     1 | 0.303 |
-	|           copy_seq_to_shot>tasks | 0.099 | 13572 |   0.0 |
-	|   copy_seq_to_shot - queries seq | 0.005 |     1 | 0.005 |
-	+----------------------------------+-------+-------+-------+
-	"""
-	tm_total = time.time()
 	LOG.debug( 'copy_seq_to_shot() - Copy seq values to shots...')
 	if not commit:
 		warnings.warn('commit is False, so no changes will be applied')
 
-	tm = tm_queries = time.time()
+	tm = time.time()
 	seqs = api.find('Sequence', projectname=projectname)
-	tm = _timing('copy_seq_to_shot - queries seq', tm)
-
 	if not seqs:
 		LOG.warn('API: Found no sequences')
 		return
 
 	shots = seqs.shots
-	tm = _timing('copy_seq_to_shot - queries shots', tm)
-
 	seq_tasks = seqs.tasks
-	tm = _timing('copy_seq_to_shot - queries tasks', tm)
 	LOG.debug('API: Found %i sequences with %i shots in %s sec' \
 	          % (len(seqs), len(shots), round(time.time()-tm, 3)))
 
+	tm = time.time()
 	shot_tasks = shots.tasks
-	tm = _timing('copy_seq_to_shot - queries tasks', tm)
-	print 'seq  tasks', seq_tasks._timing
-	print 'shot tasks', shot_tasks._timing
-
 	LOG.debug('API: Found %i shot-tasks in %s sec' \
 	          % (len(shot_tasks), round(time.time()-tm, 3)))
-	_timing('copy_seq_to_shot - queries total', tm_queries)
 
 ##	# todo:
 ##	Shot.tasks > find_matching_task('Sequence')
 ##	Seq.tasks > find_matching_task('Shot')
 	UPDATES = []
 	for shottask in shot_tasks: # shottask = shot_task[0]
-		tm = time.time() # find task on parent seq with same step as current shot task
 		seqtasks = [x for x in shottask._shot._sequence._tasks
 		            if x.step==shottask.step and x.master_task is not False]
 
 		if len(seqtasks)==1:
 			shotchange = {}
 			for k in ('bid_days', 'worked', 'remaining'):
-				if shottask[k] in ('', None, 0) and seqtasks[0][k]in ('', None, 0):
+				if shottask[k] in ('',None,0) and seqtasks[0][k]in ('',None,0):
 					continue
 				if shottask[k] != seqtasks[0][k]:
-					# value on seq task is different from shot task.
-					# Copy value from seq to shot
 					shotchange[k] = seqtasks[0][k]
 					LOG.nag('Change %s on %s from %s to %s' % (k, shottask.code, shottask[k], seqtasks[0][k]))
-
+					#print 'Update',shottask, k+':', shottask[k], '>', seqtasks[0][k]
 			if shotchange:
 				shotchange.update({'entity_type': 'Task',
 				                   'id':        shottask.id,
 				                   '_metadata':  seqtasks[0]._metadata})
 				UPDATES.append(shotchange)
-		_timing('copy_seq_to_shot>tasks', tm)
 
 ####		         or shottask['bid_days'] != seqtasks[0].bid_days\
 ######		         or shottask['days_adjust'] != seqtasks[0].days_adjust\
@@ -1615,15 +1526,13 @@ def copy_seq_to_shot(projectname, commit=True):
 		#wing()
 		result = db.batch_update2(UPDATES, commit_for_real=True)
 		LOG.debug('Updated shots')
-		_timing('copy_seq_to_shot', tm_total)
 		return result
-	_timing('copy_seq_to_shot', tm_total)
 	return UPDATES
 
 def update_bid_days(projectname, commit=True):
 	"""Sets bid days on sequences. This is then copied to shots by copy_seq_to_shot(). Not sure about layout"""
 	LOG.notice("update_bid_days on %s" % projectname)
-	tm = tm_total = time.time()
+	tm = time.time()
 
 	##if not seqs:
 	##	seqs = api.find('Sequence', projectname=projectname)
@@ -1632,8 +1541,7 @@ def update_bid_days(projectname, commit=True):
 	##	shot_tasks = shots.tasks
 	##for seq in
 	seqs = m.Sequence.find(m.Sequence.projectname==projectname,
-	                       m.Sequence.status!='omt',
-	                       joinedload=['shots'])
+	                       m.Sequence.status!='omt')
 	shot_ids = []
 	for i, seq in enumerate(seqs):
 		shot_ids.extend([s.id for s in seq.shots])
@@ -1686,7 +1594,6 @@ def update_bid_days(projectname, commit=True):
 		LOG.debug('Found no changes on sequence tasks, but checking shots in any case')
 		print('\nFound no changes on sequence tasks, but checking shots in any case')
 
-	_timing('update_bid_days', tm_total)
 	copy_seq_to_shot(projectname, commit=commit)
 
 	PRINT('\nFinished update_bid_days in %s sec' % round(time.time()-tm, 3))
@@ -1724,26 +1631,6 @@ def hackfix_days_adjust(seqtask):
 		LOG.debug('Setting `days_adjust` on %s to %s' % (seqtask.code, days_adjust))
 		seqtask.days_adjust = days_adjust
 	return days_adjust
-
-
-TIMING = {
-        'read>ignore': [0, 0],
-        'read>TripleRow': [0, 0],
-        'read>_TaskWithTimeLog': [0, 0],
-        'set_seq_length': [0,0],
-        'copy_seq_to_shot': [0,0],
-        'copy_seq_to_shot - queries total': [0,0],
-        'copy_seq_to_shot - queries seq': [0,0],
-        'copy_seq_to_shot - queries shots': [0,0],
-        'copy_seq_to_shot - queries tasks': [0,0],
-        'copy_seq_to_shot>tasks': [0, 0],
-        'update_bid_days': [0, 0]
-    }
-def _timing(key, tm):
-	tm2 = time.time()
-	TIMING[key][0] += 1
-	TIMING[key][1] += tm2 - tm
-	return tm2
 
 
 RAW_INPUT = True
