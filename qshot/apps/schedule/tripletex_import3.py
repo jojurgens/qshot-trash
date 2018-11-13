@@ -49,6 +49,33 @@ Update Qshot
       should support both sequence based and shot-based workflows at some
       point in the future
 """
+# Some speed improvement:
+# TruckerTexas:
+#    +-----------------------+--------+
+#    |                   col |   time |
+#    +-----------------------+--------+
+#    |        read>TripleRow |  96.37 |
+#    | read>_TaskWithTimeLog | 78.632 |
+#    |           read>ignore |  0.052 |
+#    +-----------------------+--------+
+#
+# TripleRow:
+#    +-----------------------+--------+
+#    |                   col |   time |
+#    +-----------------------+--------+
+#    |                  init | 96.349 |
+#    |                     d | 87.754 |
+#    |        _parse_comment |  7.127 |
+#    |                     e |  0.497 |
+#    |                     c |  0.473 |
+#    | _cast_to_int_or_float |  0.405 |
+#    |   _set_row_step_etype |  0.046 |
+#    |            _set_hours |  0.017 |
+#    |             _set_user |  0.013 |
+#    |                     a |  0.007 |
+#    |                     b |  0.004 |
+#    +-----------------------+--------+
+
 from __future__ import division
 
 ENCODING = 'cp1252'
@@ -228,6 +255,15 @@ class TruckerTexas(object):
 		LOG.info('Got tasks from database, ho hey')
 		sys.stdout.flush()
 
+		# TripleRow needs task names to be lowercase. Converting the task names
+		# to lower when initing each individual TripleRow instance was taking
+		# forever, so do it once here. Doing this reduiced the total runtime
+		# from 90 seconds to 10 for 5000 rows
+		_tasks_by_lowercase_name = dict((k.lower(), v) for k,v in self._tasks_by_name.items())
+
+		# Lower case entity names, same thing
+		entitynames_lower = map(unicode.lower, self._entities)
+
 		# Go through each line and parse them, unless they should be ignored
 		for i, row in enumerate(self._rows):
 			if i % 100 == 0:
@@ -248,8 +284,8 @@ class TruckerTexas(object):
 				# entries for multiple entities:
 				cls = self._classes['TripleRow']
 				isinstance(cls, TripleRow) # IDE helper (main point of use)
-				logentry = cls(self._import_steps, self._tasks_by_name,
-				               self._entities,
+				logentry = cls(self._import_steps, _tasks_by_lowercase_name,
+				               entitynames_lower,
 				               self._users, row, i+2)
 				_timing('read>TripleRow', tm)
 				# --------------------------------------------------------------

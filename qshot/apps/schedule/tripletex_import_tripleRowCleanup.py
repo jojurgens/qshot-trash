@@ -71,7 +71,6 @@ class TripleRowClean(sdict):
 
 		tm_total = time.time()
 
-	def __init__(self, import_steps, tasks_all, task_linked_entities, users, data, row_number):
 		self._critical_errors = []
 		self._warnings = []
 		# Need some method to resolve Tripletex step names against Qshot. Just hack it for now
@@ -88,10 +87,11 @@ class TripleRowClean(sdict):
 		self._row_number = row_number
 		tm = _timing('b', tm)
 
-		self._task_linked_entities_lower = map(unicode.lower, task_linked_entities)
-		self._tasks_all_lower = dict((k.lower(), v) for k,v in tasks_all.items())
+		self._task_linked_entities_lower = entitynames_lower # map(unicode.lower, task_linked_entities)
+		tm = _timing('c', tm)
+		self._tasks_all_lower = tasks_all # dict((k.lower(), v) for k,v in tasks_all.items()) OH GOD NO!
+		tm = _timing('d', tm)
 
-		map(unicode.lower, task_linked_entities)
 		##self._resolved_hours = None
 
 		# cast data to float or int where applicable
