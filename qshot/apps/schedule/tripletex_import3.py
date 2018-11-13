@@ -60,6 +60,8 @@ Update Qshot
 #    +-----------------------+--------+
 #
 # TripleRow:
+#
+# BEFORE
 #    +-----------------------+--------+
 #    |                   col |   time |
 #    +-----------------------+--------+
@@ -69,12 +71,19 @@ Update Qshot
 #    |                     e |  0.497 |
 #    |                     c |  0.473 |
 #    | _cast_to_int_or_float |  0.405 |
-#    |   _set_row_step_etype |  0.046 |
-#    |            _set_hours |  0.017 |
-#    |             _set_user |  0.013 |
-#    |                     a |  0.007 |
-#    |                     b |  0.004 |
 #    +-----------------------+--------+
+
+# AFTER
+#   +-----------------------+-------+
+#   |                   col |  time |
+#   +-----------------------+-------+
+#   |                  init |  7.49 |
+#   |        _parse_comment |  7.05 |
+#   | _cast_to_int_or_float |  0.37 |
+#   |                     a | 0.007 |
+#   |                     e | 0.006 |
+#   |                     c | 0.003 |
+#   +-----------------------+-------+
 
 from __future__ import division
 
@@ -331,6 +340,7 @@ class TruckerTexas(object):
 			return
 
 		self._warnings()
+
 		tasks = self._make_summary()
 		self.tasks = TaskSummaryList(tasks)
 		LOG.info( 'Parsed %i lines in TruckerTexas csv' % len(self._rows))
@@ -1136,7 +1146,7 @@ class TaskSummaryList(UserList):
 
 
 def set_seq_length(projectname, seqs=None, preview=False, commit=True):
-
+	tm = time.time()
 	changes = []
 	if not seqs:
 		seqs = m.Sequence.find(m.Sequence.projectname==projectname,
@@ -1515,35 +1525,57 @@ def _add_batch_entry(entity, column, value, BATCH_UPDATES):
 	pass
 
 
-#def update_sec_per_day(projectname):
-
 
 def copy_seq_to_shot(projectname, commit=True):
+	"""
+	+----------------------------------+-------+-------+-------+
+	|                              col |  time | calls |   avg |
+	+----------------------------------+-------+-------+-------+
+	|                 copy_seq_to_shot | 4.599 |     1 | 4.599 |
+	| copy_seq_to_shot - queries total | 4.492 |     1 | 4.492 |
+	| copy_seq_to_shot - queries tasks | 4.184 |     2 | 2.092 |
+	|                  update_bid_days | 2.463 |     1 | 2.463 |
+	| copy_seq_to_shot - queries shots | 0.303 |     1 | 0.303 |
+	|           copy_seq_to_shot>tasks | 0.099 | 13572 |   0.0 |
+	|   copy_seq_to_shot - queries seq | 0.005 |     1 | 0.005 |
+	+----------------------------------+-------+-------+-------+
+	"""
+	tm_total = time.time()
 	LOG.debug( 'copy_seq_to_shot() - Copy seq values to shots...')
 	if not commit:
 		warnings.warn('commit is False, so no changes will be applied')
 
-	tm = time.time()
+	tm = tm_queries = time.time()
 	seqs = api.find('Sequence', projectname=projectname)
+	tm = _timing('copy_seq_to_shot - queries seq', tm)
+
 	if not seqs:
 		LOG.warn('API: Found no sequences')
 		return
 
 	shots = seqs.shots
+	tm = _timing('copy_seq_to_shot - queries shots', tm)
+
 	seq_tasks = seqs.tasks
+	tm = _timing('copy_seq_to_shot - queries tasks', tm)
 	LOG.debug('API: Found %i sequences with %i shots in %s sec' \
 	          % (len(seqs), len(shots), round(time.time()-tm, 3)))
 
-	tm = time.time()
 	shot_tasks = shots.tasks
+	tm = _timing('copy_seq_to_shot - queries tasks', tm)
+	print 'seq  tasks', seq_tasks._timing
+	print 'shot tasks', shot_tasks._timing
+
 	LOG.debug('API: Found %i shot-tasks in %s sec' \
 	          % (len(shot_tasks), round(time.time()-tm, 3)))
+	_timing('copy_seq_to_shot - queries total', tm_queries)
 
 ##	# todo:
 ##	Shot.tasks > find_matching_task('Sequence')
 ##	Seq.tasks > find_matching_task('Shot')
 	UPDATES = []
 	for shottask in shot_tasks: # shottask = shot_task[0]
+		tm = time.time() # find task on parent seq with same step as current shot task
 		seqtasks = [x for x in shottask._shot._sequence._tasks
 		            if x.step==shottask.step and x.master_task is not False]
 
@@ -1561,6 +1593,7 @@ def copy_seq_to_shot(projectname, commit=True):
 				                   'id':        shottask.id,
 				                   '_metadata':  seqtasks[0]._metadata})
 				UPDATES.append(shotchange)
+		_timing('copy_seq_to_shot>tasks', tm)
 
 ####		         or shottask['bid_days'] != seqtasks[0].bid_days\
 ######		         or shottask['days_adjust'] != seqtasks[0].days_adjust\
@@ -1580,13 +1613,15 @@ def copy_seq_to_shot(projectname, commit=True):
 		#wing()
 		result = db.batch_update2(UPDATES, commit_for_real=True)
 		LOG.debug('Updated shots')
+		_timing('copy_seq_to_shot', tm_total)
 		return result
+	_timing('copy_seq_to_shot', tm_total)
 	return UPDATES
 
 def update_bid_days(projectname, commit=True):
 	"""Sets bid days on sequences. This is then copied to shots by copy_seq_to_shot(). Not sure about layout"""
 	LOG.notice("update_bid_days on %s" % projectname)
-	tm = time.time()
+	tm = tm_total = time.time()
 
 	##if not seqs:
 	##	seqs = api.find('Sequence', projectname=projectname)
@@ -1648,6 +1683,7 @@ def update_bid_days(projectname, commit=True):
 		LOG.debug('Found no changes on sequence tasks, but checking shots in any case')
 		print('\nFound no changes on sequence tasks, but checking shots in any case')
 
+	_timing('update_bid_days', tm_total)
 	copy_seq_to_shot(projectname, commit=commit)
 
 	PRINT('\nFinished update_bid_days in %s sec' % round(time.time()-tm, 3))
@@ -1691,6 +1727,14 @@ TIMING = {
         'read>ignore': [0, 0],
         'read>TripleRow': [0, 0],
         'read>_TaskWithTimeLog': [0, 0],
+        'set_seq_length': [0,0],
+        'copy_seq_to_shot': [0,0],
+        'copy_seq_to_shot - queries total': [0,0],
+        'copy_seq_to_shot - queries seq': [0,0],
+        'copy_seq_to_shot - queries shots': [0,0],
+        'copy_seq_to_shot - queries tasks': [0,0],
+        'copy_seq_to_shot>tasks': [0, 0],
+        'update_bid_days': [0, 0]
     }
 def _timing(key, tm):
 	tm2 = time.time()
