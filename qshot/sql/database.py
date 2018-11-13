@@ -17,6 +17,8 @@ try:
 except Exception as err:
 	DATABASE_SETTINGS = {}
 
+import qshot
+
 class DatabaseConfig(object):
 	__borg = {}
 	_hostname = socket.gethostname().lower()
@@ -169,12 +171,12 @@ class DatabaseConfig(object):
 	def _use_test_db(self):
 		# DAAAANGEEEEROUS OH MY GOD WE ALL GONNA DIIIIIEEEEE
 		TESTDB = False
-		if os.path.exists(os.path.dirname(__file__)+'/_test_database.py'):
+		if os.path.exists(qshot.ROOT_PACKAGE+'/_test_database.py'):
 			import _test_database
 			TESTDB = _test_database.USE_TEST_DB
 
 			if TESTDB:
-				# Make ansolutely sure that we're actually supposed to run with
+				# Make absolutely sure that we're actually supposed to run with
 				# test_db. Having the entire studio using the test db for two
 				# days is a bad idea (only happened once, though)
 				if not ((self._username in ('jo', 'carl')

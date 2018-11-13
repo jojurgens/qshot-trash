@@ -388,7 +388,10 @@ class PlayList(sdict):
 				# of a sudden audio on Kutoppen was offset. Will just restore
 				# this method for now, and test further later
 				self.set_shotstring(shot, -1, head, tail, unc, rvpush=rvpush)
+				shot['source'] = shot['source'].replace('N:/sabeltann', r'\\qlib\qshot_storage2\sabeltann')
 				self.cuts.append(shot)
+			for c in self.cuts:
+				print(c['source'])
 			sessionfile = session.session(self.cuts, options=self.rv_options, rvio=rvio)
 			return sessionfile
 		else:
