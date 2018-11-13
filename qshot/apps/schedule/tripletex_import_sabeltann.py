@@ -5,7 +5,9 @@ if __name__=='__main__':
 	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
-
+from  _qshot_bootstrap import setup_logging
+from qshot._timing import _print_table
+#setup_logging(level=1)
 from tripletex_import3 import *
 import tripletex_import3 as trip
 from tripletex_import3 import setup_ipython, update_bid_days, update_db_tasks, copy_seq_to_shot

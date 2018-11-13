@@ -127,6 +127,7 @@ TRIPROW_REFACTOR = True
 if TRIPROW_REFACTOR:
 	import tripletex_import_tripleRowCleanup
 
+from qshot._timing import _print_table
 import qshot.loggers2 as _log
 LOG = _log.getLogger('qshot.tripletex', 1)
 _log.setLevel(1)
@@ -233,7 +234,11 @@ class TruckerTexas(object):
 				print('Reading row %i of %i' % ((i+1), len(self._rows)))
 				sys.stdout.flush()
 
-			if self._ignore_row(row):
+			tm = time.time()
+			ignored = self._ignore_row(row)
+			tm = _timing('read>ignore', tm)
+
+			if ignored:
 				self.logentries_ignored.append(_IgnoredTripleRow(row))
 ##				print self.logentries_ignored[-1]
 			else:
@@ -246,6 +251,7 @@ class TruckerTexas(object):
 				logentry = cls(self._import_steps, self._tasks_by_name,
 				               self._entities,
 				               self._users, row, i+2)
+				_timing('read>TripleRow', tm)
 				# --------------------------------------------------------------
 
 				if not logentry._row_step:
@@ -271,7 +277,10 @@ class TruckerTexas(object):
 				                  '_user': logentry._user,
 				                  '_current_value_remaining': task['_current_value_remaining'],
 				                  '_current_value_remaining': task['_current_value_remaining']})
+				tm = time.time()
 				ttimelog = _TaskWithTimeLog(task_data)
+				_timing('read>_TaskWithTimeLog', tm)
+
 				self._task_timelogs.append(ttimelog)
 				logentry._task_entries.append(ttimelog)
 				del(ttimelog, task_data, task)
@@ -300,6 +309,10 @@ class TruckerTexas(object):
 			PRINT( "To get rid of this warning for any rows, add the text\n"
 			       "' QSHOT:IGNORE' to the comment in Tripletex - or edit\n"
 			       r"S:\Schedule\qshot\tripletex_ignore.py")
+
+		if qshot.DEV:
+			_print_table('reader', TIMING)
+			_print_table('triplerow', tripletex_import_tripleRowCleanup.TIMING)
 
 	def _read_csv(self):
 		"""Extract each row in the csv to a dict"""
@@ -1636,6 +1649,18 @@ def hackfix_days_adjust(seqtask):
 		LOG.debug('Setting `days_adjust` on %s to %s' % (seqtask.code, days_adjust))
 		seqtask.days_adjust = days_adjust
 	return days_adjust
+
+
+TIMING = {
+        'read>ignore': [0, 0],
+        'read>TripleRow': [0, 0],
+        'read>_TaskWithTimeLog': [0, 0],
+    }
+def _timing(key, tm):
+	tm2 = time.time()
+	TIMING[key][0] += 1
+	TIMING[key][1] += tm2 - tm
+	return tm2
 
 
 RAW_INPUT = True

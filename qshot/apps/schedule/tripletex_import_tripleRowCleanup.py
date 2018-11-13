@@ -1,5 +1,5 @@
 # -*- coding: cp1252-*-
-
+import time
 import re
 import qshot
 from qshot import sdict
@@ -37,6 +37,28 @@ MAP_NAME_TO_TYPE = {'char:':'Asset', 'prop:':'Asset', 'set:':'Asset'}
 DIGITS = list('0123456789,.')
 
 
+
+def _timing(key, tm):
+	tm2 = time.time()
+	TIMING[key][0] += 1
+	TIMING[key][1] += tm2 - tm
+	return tm2
+
+TIMING = {
+        '_cast_to_int_or_float': [0, 0],
+        '_parse_comment': [0, 0],
+        '_set_row_step_etype': [0, 0],
+        '_set_user': [0, 0],
+        '_set_hours': [0, 0],
+        'init': [0, 0],
+        'a': [0, 0],
+        'b': [0, 0],
+        'c': [0, 0],
+        'd': [0, 0],
+        'e': [0, 0],
+    }
+
+
 class TripleRowClean(sdict):
 
 	class EntityHourEntry(object):
@@ -47,6 +69,7 @@ class TripleRowClean(sdict):
 	def __repr__(self):
 		return '<EntityHourEntry %s/%s/%s>' % entity, hours, word
 
+		tm_total = time.time()
 
 	def __init__(self, import_steps, tasks_all, task_linked_entities, users, data, row_number):
 		self._critical_errors = []
@@ -56,11 +79,14 @@ class TripleRowClean(sdict):
 			self._row_step = 'assfx'
 		else:
 			self._row_step = data[NAME].split(' ')[-1].lower()
+		tm = _timing('a', tm_total)
+
 		self._entities_unresolved = []
 		##self._tasks_unresolved = []
 		self._no_task_found = []
 		self._words = []
 		self._row_number = row_number
+		tm = _timing('b', tm)
 
 		self._task_linked_entities_lower = map(unicode.lower, task_linked_entities)
 		self._tasks_all_lower = dict((k.lower(), v) for k,v in tasks_all.items())
@@ -69,7 +95,9 @@ class TripleRowClean(sdict):
 		##self._resolved_hours = None
 
 		# cast data to float or int where applicable
+		tm = time.time()
 		self._cast_to_int_or_float(data)
+		tm = _timing('_cast_to_int_or_float', tm)
 
 		self.__dict__.update(data)
 		self.data = data
@@ -79,14 +107,19 @@ class TripleRowClean(sdict):
 
 		# Split comment by comma, then look for entries with or without hours specified
 		self._parse_comment(self[COMMENT], self._tasks_all_lower, self._task_linked_entities_lower)
+		tm = _timing('_parse_comment', tm)
 
 		# Extract step and entity type from row - eg 'ASSET: 02 Model'
 		self._set_row_step_etype(import_steps)
+		tm = _timing('_set_row_step_etype', tm)
 
 		# Match employee_id in CSV to corresponding Qshot user.
 		self._set_user(users)
+		tm = _timing('_set_user', tm)
 
 		self._set_hours()
+		_timing('_set_hours', tm)
+		_timing('init', tm_total)
 		self
 
 	def __repr__(self):
