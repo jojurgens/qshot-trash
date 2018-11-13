@@ -10,9 +10,9 @@ if __name__=='__main__':
 ##setup_logging(level=1)
 from qshot._timing import _print_table
 
-from tripletex_import3 import *
-import tripletex_import3 as trip
-from tripletex_import3 import setup_ipython, update_bid_days, update_db_tasks, copy_seq_to_shot
+from importer import *
+import importer as trip
+from importer import setup_ipython, update_bid_days, update_db_tasks, copy_seq_to_shot
 
 
 def main(projectname, csv_path, entity_types=None, **kwargs):

@@ -156,12 +156,12 @@ import qshot.api.db as db
 import qshot.sql.model as m
 import qshot._ipython
 import qshot.config_tasks as config_tasks
-import _tripletex_import_repr as tx_repr
+import preview as tx_repr
 from qshot.lib.debug import wing
 import qshot.entities.project as projectconfig
 TRIPROW_REFACTOR = True
 if TRIPROW_REFACTOR:
-	import tripletex_import_tripleRowCleanup
+	import tripleRowCleanup as tripletex_import_tripleRowCleanup
 
 from qshot._timing import _print_table
 import qshot.loggers2 as _log

@@ -95,7 +95,7 @@ class ReaderRowsPreview(object):
 			else:
 				return any([x.lower() == value.lower() for x in match])
 
-		from tripletex_import3 import HOURS, ROUND
+		from importer import HOURS, ROUND
 		ff = self.filters
 		rows = []
 
@@ -218,7 +218,7 @@ class ReaderRowsPreview(object):
 
 
 def TaskData_repr(self):
-	from tripletex_import3 import ROUND
+	from importer import ROUND
 	return "<_TaskData({code}:{id}) {usernames} - {num_days} days/{total_hours} hours at {address}>"\
            .format(code=self.code, id=self.id,
                    total_hours = round(self.total_task_hours, ROUND),
@@ -228,7 +228,7 @@ def TaskData_repr(self):
 
 
 def TaskData_repr_html(self):
-	from tripletex_import3 import ROUND
+	from importer import ROUND
 	text = ('<b>{code}</b> ({id}) - <br>{usernames} - {num_days} days/{total_hours} hours')\
         .format(code=self.code, id=self.id,
                 total_hours = round(self.total_task_hours, ROUND),

@@ -3,7 +3,7 @@ import time
 import re
 import qshot
 from qshot import sdict
-import _tripletex_import_repr as tx_repr
+import preview as tx_repr
 
 NAME          = 'aktivitet navn'
 USER          = 'ansatt'
