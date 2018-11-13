@@ -1582,12 +1582,14 @@ def copy_seq_to_shot(projectname, commit=True):
 		if len(seqtasks)==1:
 			shotchange = {}
 			for k in ('bid_days', 'worked', 'remaining'):
-				if shottask[k] in ('',None,0) and seqtasks[0][k]in ('',None,0):
+				if shottask[k] in ('', None, 0) and seqtasks[0][k]in ('', None, 0):
 					continue
 				if shottask[k] != seqtasks[0][k]:
+					# value on seq task is different from shot task.
+					# Copy value from seq to shot
 					shotchange[k] = seqtasks[0][k]
 					LOG.nag('Change %s on %s from %s to %s' % (k, shottask.code, shottask[k], seqtasks[0][k]))
-					#print 'Update',shottask, k+':', shottask[k], '>', seqtasks[0][k]
+
 			if shotchange:
 				shotchange.update({'entity_type': 'Task',
 				                   'id':        shottask.id,
@@ -1630,7 +1632,8 @@ def update_bid_days(projectname, commit=True):
 	##	shot_tasks = shots.tasks
 	##for seq in
 	seqs = m.Sequence.find(m.Sequence.projectname==projectname,
-	                       m.Sequence.status!='omt')
+	                       m.Sequence.status!='omt',
+	                       joinedload=['shots'])
 	shot_ids = []
 	for i, seq in enumerate(seqs):
 		shot_ids.extend([s.id for s in seq.shots])

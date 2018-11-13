@@ -26,7 +26,6 @@ def main(projectname, csv_path, entity_types=None, **kwargs):
 	                           path=csv_path,
 	                           entity_types=entity_types or ['Asset','Sequence'], # dbconfig,
 	                           **kwargs)
-	reader
 
 	updates = trip.update_db_tasks('', 'sabeltann', reader.tasks,
 	                               commit = True, #'qshot-dev' not in __file__,
@@ -43,10 +42,10 @@ def main(projectname, csv_path, entity_types=None, **kwargs):
 	if trip.RAW_INPUT:
 		raw_input('Done. You can close this window now.')
 
-if __name__=='__main__':
+def run(*x):
 	import time
 	print '%s/tripletex_%s.csv' % (trip.CSV_DIR, 'sabeltann')
-	if os.getenv("USERNAME") == 'jo':
+	if os.getenv("USERNAME").lower() == 'jo':
 		#main('sabeltann', r'S:\Schedule\jo\tripletex_Sabeltann_layout.csv')
 		main('sabeltann', '%s/tripletex_%s.csv' % (trip.CSV_DIR, 'sabeltann'))
 	else:
@@ -66,3 +65,11 @@ if __name__=='__main__':
 			print 'I said I was sorry, okay?'
 			time.sleep(1)
 			sys.exit(0)
+
+if __name__=='__main__':
+	run()
+	#import cProfile
+	#cProfile.run("run()", filename=r"C:\qvisten_pipeline\qshot-dev\qshot\apps\schedule\tripletex.prof")
+	#os.system(r"C:\Python27\Scripts\runsnake.exe C:\qvisten_pipeline\qshot-dev\qshot\apps\schedule\tripletex.prof")
+	##profile = True
+	##RUN()

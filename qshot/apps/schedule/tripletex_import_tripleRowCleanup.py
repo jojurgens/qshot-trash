@@ -66,9 +66,11 @@ class TripleRowClean(sdict):
 			self.entity = entity
 			self.hours = hours
 			self.word = word
-	def __repr__(self):
-		return '<EntityHourEntry %s/%s/%s>' % entity, hours, word
 
+		def __repr__(self):
+			return '<EntityHourEntry %s/%s/%s>' % entity, hours, word
+
+	def __init__(self, import_steps, tasks_all, entitynames_lower, users, data, row_number):
 		tm_total = time.time()
 
 		self._critical_errors = []
