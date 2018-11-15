@@ -152,7 +152,13 @@ class ViewContextMenu(QtGui.QMenu):
 			import qshot.entities.asset.asset_actions as asset_actions
 			asset_actions._taskMenu_assetCommands(self)
 
-		if self.first.kolumnConfig['datatype'] in ('filmstrip', 'thumbnail'):
+		if self.first.kolumnConfig.datatype in ('filmstrip', 'thumbnail'):
+			self._addThumbnailMenu()
+			self.addSeparator()
+		elif self.first.kolumnConfig.code == 'hack':
+			# Strange new bug> After dropping a thumbnail on a view that ISN'T
+			# grouped, we suddenly get the wrong column here when the thumbnail is
+			# right clicked. Doesn't really matter, so just show the menu in any case
 			self._addThumbnailMenu()
 			self.addSeparator()
 		elif 'ListView' in str(self.parent()):

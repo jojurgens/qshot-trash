@@ -377,8 +377,10 @@ class _DragDropMixin(QtCore.QObject):
 		offsetIncrease_Y = 3
 		thumbnails = []
 		for x in slected:
-			if 'thumbnail' in x and isinstance(x['thumbnail'], dict):# not in (None,'','deferred',):
+			try:
 				thumbnails.append(x['thumbnail']['thumbnail_path'])
+			except:
+				pass # Just to avoid as lot of checking
 
 		if not thumbnails:
 			thumbnails = [qshot.STORAGE + '/misc/placeholders/square_163.png']
@@ -510,19 +512,16 @@ class _DragDropMixin(QtCore.QObject):
 		if str(event.mimeData().data('dragSource')) == str(id(self)):
 			# Mouse is over view that drag originated from.
 			return False
-
 		elif event.mimeData().hasUrls():
 			# Dragging files. Not all entity types accept this, but deal with later
 			return True
-
 		else:
 			# hack
 			draggedType = str(event.mimeData().data('entity_type'))
 			pageType = str(self.CONTROLLER.page_type)
 			if draggedType=='Asset' and pageType=='Shot':
 				return True
-			else:
-				return False
+		return False
 
 	def _dragEvent(self, event):
 		if self._dragAcceptable(event):
@@ -2043,8 +2042,8 @@ ListView.selectionChanged = TreeView._selectionChanged
 ListView.mousePressEvent = TreeView._mousePressEvent
 ListView.mouseReleaseEvent = TreeView._mouseReleaseEvent
 ListView.mouseMoveEvent = TreeView._mouseMoveEvent
-ListView.dragEnterEvent = TreeView._dragAcceptable
-ListView.dragMoveEvent = TreeView._dragAcceptable
+ListView.dragEnterEvent = TreeView._dragEvent
+ListView.dragMoveEvent = TreeView._dragEvent
 ListView.dropEvent = TreeView._dropEvent
 ListView.focusInEvent = TreeView._focusInEvent
 ListView.focusOutEvent = TreeView._focusOutEvent

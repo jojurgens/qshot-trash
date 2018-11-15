@@ -77,10 +77,18 @@ if 1:
 		"""Handle dropped thumbnail"""
 		# Moved from C:\qvisten_pipeline\qshot-dev\qshot\entities\assetfile\page\assetfile_page.py
 		isinstance(self, pag.EntityPage)
+
 		try:
 			self._log.info('Handle drop of %s' % dropped)
 		except Exception as err:# FIXME UnicodeError
 			self._log.RAISE(err)
+
+		# FIXME: Complete chaos with how the different dragdrop methods are called
+		if isinstance(dropped, dict):
+			self._log.warn('`dropped` argument is dict; expected list of strings')
+			dropped = dropped['droppedFiles']
+		else:
+			self._log.warn('`dropped` argument is list of strings - usually get dict')
 
 		import qshot
 		import qshot.config as CONFIG
