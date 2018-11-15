@@ -967,7 +967,7 @@ class EntityPage(object):
 		Signalled from view (receivedDropShit);  Page.addImage()
 		Overidden by Gallery page to add images to gallery."""
 		self._log.debug('')
-		from qshot._compat.qgrid_dragdrop import pageHandleDrop
+		from qshot.gui.pages.qgrid_dragdrop import pageHandleDrop
 		pageHandleDrop(self, view, rowData, dropped)
 
 	#---------------------------------------------------------------------------
