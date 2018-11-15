@@ -962,12 +962,13 @@ class EntityPage(object):
 			infoPanel.load(firstrow, notePanel.NoteApp.context.notes)
 
 
-	def _on_received_drop(self, view, cell, dropped):
-		"""Signalled fom view (receivedDropShit);  Page.addImage()
+	def _on_received_drop(self, view, rowData, dropped):
+		"""
+		Signalled from view (receivedDropShit);  Page.addImage()
 		Overidden by Gallery page to add images to gallery."""
 		self._log.debug('')
-		import qshot._compat.qgrid_dragdrop
-		qshot._compat.qgrid_dragdrop.entityPage_receiveDrop(self, view, cell, dropped)
+		from qshot.gui.pages.qgrid_dragdrop import pageHandleDrop
+		pageHandleDrop(self, view, rowData, dropped)
 
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
@@ -1247,22 +1248,19 @@ class EntityPage(object):
 
 	def addImage(self, operation, paths=None): # perhaps move to app
 		self._log.info(u"EntityPage.addImage(what='%s', paths=%s)" % (operation, operation))
-		selected = self.pageGrid.view3().getSelected() or [None] ## self.selectedEntities()
+		selected = self.pageGrid.view3().getSelected() or [None]
 		if operation in (c.THUMBNAIL_SCREENGRAB, c.GALLERY_SCREENGRAB):
 			import qshot.qt.tank.screen_grab as tankthumb
-			# hack alert!
-			#if self.page_type in ('Shot','Sequence','Version','Project'):
-				# thumbnailRatio
 			if str(self.config_page.gridConfig.get('thumbnailRatio',0)).startswith('1.7'):
 				ratio = '16:9'
 			else:
 				ratio = '1:1'
+
 			dlg = tankthumb.ScreenGrabDialog(self.widget, aspectRatio=ratio)
-			#dlg.grabbedImages.connect(
-			#    lambda x: self._command_delegator('gallery_screengrab', {'paths': x}))
 			def callback(sel, images):
 				self._on_received_drop(None, sel, images[-1])
-			dlg.grabbedImages.connect(lambda images, sel=selected[0]: callback(sel, images))
+			dlg.grabbedImages.connect(
+			    lambda images, sel=selected[0]['sourcedata']: callback(sel, images))
 			dlg.capture()
 			dlg.exec_()
 
@@ -1273,19 +1271,20 @@ class EntityPage(object):
 			paths = []
 			mimedata = QtGui.QApplication.clipboard().mimeData()
 			if mimedata.hasImage():
-				paths = (Path().tempdir() / 'qshot_pasted_images/img.png').append_date(now=True)
+				paths = Path(Path().tempdir(),
+				             'qshot_pasted_images/img.png').append_date(now=True)
+				paths.parent.mkdir()
 				image = QtGui.QApplication.clipboard().image()
 				image.save(paths)
 			elif mimedata.hasUrls():
 				paths = [url.toLocalFile() for url in mimedata.urls()]
-				#self._on_received_drop(None, selected[0], paths)
 			else:
 				self.app18.gui.show_warning('No image found in memory')
 				return
 
 			# Add the image to Qshot. This just uses the same code as the drag'n drop
 			# functionality. A bit ugly, but gets the job done
-			self._on_received_drop(None, selected[0], paths)
+			self._on_received_drop(None, selected[0].sourcedata, paths)
 
 	def cmd_thumbnail_command(self, operation):
 		self._log.info('Thumbnail command: %s' % operation)
