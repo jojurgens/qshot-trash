@@ -1,4 +1,14 @@
-"""Misc commands called from gui. Unlike actions; these are not dependent on the gui"""
+"""
+Misc commands called from gui. Unlike actions; these are not dependent on the gui
+
+This kind'a overlaps with qshot.actions - really not certain how to (and if)
+separate actions that rely on the gui, straightforward commands and more comple  stuff.
+I any case, there *may* be Frode/Ray scrips that still use this, so leave it as is.
+
+Maybe the logic should be that commands are straightforward functions that
+do just one thing, whereas actions are more complex, do more and support
+threading, gui callbacks and so on.
+"""
 import subprocess
 import qshot
 from qshot import constants as c

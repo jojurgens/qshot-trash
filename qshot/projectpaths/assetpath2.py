@@ -96,7 +96,8 @@ def _resolve(asset):
 
 def ap2_assetdir_from_entity(asset, step='', default_devfile=False, default_pubfile=False, db=True):
 	tm = time.time()
-	asset = _resolve(asset)
+	if db:
+		asset = _resolve(asset)
 	##if 'qshot-dev' in __file__:
 	##	qshot.PRINT((u'    Resolved db in %s sec: %s, %s/%i'
 	##                 % (round(time.time()-tm, 3), project['code'], asset['code'], asset['id'])))
@@ -152,7 +153,7 @@ def ap2_default_folders(parent_dir, step, assetname,
 
 	if step=='design':
 		folders = [parent_dir, parent_dir / 'reference']
-	elif step=='texture':
+	elif step in ('texture', 'look'):
 		# Texture is not an actual pipeline step at the moment, but the modellers
 		# will need to export an fbx manually to the texture folder, so create the
 		# texture folders when creating the model folders.
