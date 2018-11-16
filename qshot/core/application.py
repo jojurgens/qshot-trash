@@ -167,7 +167,7 @@ class Application(object):
 				app.saveSettings(window=True)
 			widget.closeEvent = lambda ev: widgetCloseEvent(self, ev)
 
-		self.overrides = overrides or {}
+		self.appOverrides = overrides or {}
 
 		if project:
 			self.set_project(project)
