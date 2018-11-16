@@ -25,12 +25,46 @@ import qshot.icons2 as qicons2
 ##import qshot.qt.projexui.xmultitagedit as xmultitagedit
 ##class DelegateTagEditor(xmultitagedit.XMultiTagEdit)
 
+from qshot import Path
+def resolve_gallery_path(entity, check_exists=True):
+	import qshot.projectpaths.fix_paths as fix_paths
+	exists = None
+	path = fix_paths.join_projectdir(entity['project'], entity['path_origin'])
+	if check_exists:
+		if not Path(path).exists():
+			path = fix_paths.join_projectdir(entity['project'], entity['path'])
+			if not Path(path).exists():
+				exists = False
+		else:
+			exists = True
+	if entity['format'] == 'imseq':
+		path = Path(path).splitnum('#', join=True)
+	return path, exists
+
+
+def copyGalleryRvLinkShitHack(entity, widget):
+	import urllib
+	from qshot.qt import QtGui
+	path, exists = resolve_gallery_path(entity)
+	if exists is False:
+		QtGui.QMessageBox.warning(widget, 'No such thing', "Couldn't find %s" % path,
+		                          QtGui.QMessageBox.Ok)
+		return ''
+	else:
+		if entity['format'] in ('mov', 'imseq'):
+			url = 'http://qlink/?rvlink=%s' % urllib.quote('-l -play ' +  path)
+		else:
+			url = 'http://qlink/?rvlink=%s' % urllib.quote('-l ' +  path)
+		clipboard = QtGui.QApplication.clipboard()
+		clipboard.setText(url)
+
+
 def openFileComand2016(entity, force_external_app=False, rv=False):
 	import os
 	import subprocess
 	from qshot import Path
-	import qshot.projectpaths.fix_paths as fix_paths
 	import qconfig.environment as qenv
+	import qshot.projectpaths.fix_paths as fix_paths
 
 	path = Path(entity['path'])
 
