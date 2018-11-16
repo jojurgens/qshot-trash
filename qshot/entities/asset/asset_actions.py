@@ -172,7 +172,15 @@ def _validate_create_stepfiles(asset, step): # migrate to asset_commands
 ##			pth.mkdir()
 
 
-
+# Oh god oh god oh god
+# Asset TaskSummary:
+#   gui.menus.add_items_first > asset_actions._taskMenu_assetCommands
+# Task menu
+# _TaskSummaryMenu_base.setup_menu > asset_actions._taskMenu_assetCommands
+#
+#   asset_actions._taskMenu_assetCommands >
+#             asset_actions.create_asset_step_files >
+#                      create_files.create_asset_step_files
 def _taskMenu_assetCommands(parent=None):
 	"""
 	Asset related commands shown in top of Task summary menu.
