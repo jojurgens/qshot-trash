@@ -287,8 +287,8 @@ class Page(entity_page.EntityPage):
 	def _on_received_drop(self, view, cell, dropped):
 		"""Handle dropped thumbnail"""
 		self._log.debug('')
-		import qshot._compat.qgrid_dragdrop
-		qshot._compat.qgrid_dragdrop.galleryPage_receiveDrop(self, view, cell, dropped)
+		from qshot.gui.pages.qgrid_dragdrop import galleryPage_receiveDrop
+		galleryPage_receiveDrop(self, view, cell, dropped)
 
 	def _deprecated_showPopup(self, lines, timeout=4000):
 		from qshot.qt.gpl.message import PopupMessageWidget
@@ -415,33 +415,3 @@ class Page(entity_page.EntityPage):
 			linkType = self.toolBar.link_type.currentText()
 			if self.sidebar:
 				self.sidebar.setEnabled(linkType=='Asset')
-
-
-if __name__=='__main__':
-	from qshot.sql.model import Assetfile
-	#files = Assetfile.find(Assetfile.path.like('%/design/%'))
-
-	files = Assetfile.find(Assetfile.type=='design')
-	for f in files:
-		splat = f.path.split('esign/')[-1]
-		#prinxt 'design/'+splat
-		f.code = f.type+'/'+splat
-		f.name = Path(f.path).stem
-	Assetfile.commit()
-
-
-	files = Assetfile.find(Assetfile.type=='reference')
-	for f in files:
-		splat = f.path.split('reference/')[-1].split('/ref/')[-1].split('/Ref/')[-1].split('/design/')[-1]
-		#prinxt 'reference/'+splat
-		f.code = 'reference/'+splat
-		f.name = Path(f.path).stem
-	Assetfile.commit()
-
-	files = Assetfile.find(Assetfile.path.like('%/dailies/%'))
-	for f in files:
-		splat = f.path.split('dailies/')[-1]
-		#prinxt 'design/'+splat
-		f.code = 'dailies/'+splat
-		f.name = Path(f.path).stem
-	Assetfile.commit()

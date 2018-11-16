@@ -1,5 +1,6 @@
 from  __future__ import division
 import sys
+
 from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.thumbnail.config_thumbnail as qthmb
@@ -146,6 +147,9 @@ class CropDialog(QtGui.QDialog):
 		self.buttonBox.rejected.connect(self.reject)
 
 def cropThumbnail(parent, entity, guiCallback):
+	if not entity['thumbnail'].get('thumbnail_source'):
+		raise Exception('Could not find any thumbnail data')
+
 	aspect = qthmb.entity_aspect_ratio(entity['entity_type'])
 	dialog = CropDialog(parent, aspectRatio=aspect)
 	thumb = entity['thumbnail']['thumbnail_source']
