@@ -1110,7 +1110,10 @@ class EntityPage(object):
 		elif what=='move_shots':
 			import qshot.sm.gui.shotform_scratch as details_scratch
 			details_scratch.move_shots(self)
+
 		elif what == 'open_dir':
+			self.cmd_open_dir(args)
+		elif what == 'open_dir_signalBanana':
 			self.cmd_open_dir(args)
 
 		elif what == 'open_dir_2018':
@@ -1118,10 +1121,12 @@ class EntityPage(object):
 			if not entities:
 				self.app18.gui.show_warning('Nothing selected.')
 				return
-			self.app18.gui.open_dir(entities, **args)
+			if self.page_type=='Task' and entities[0]['link_type']=='Asset':
+				import qshot.entities.asset.asset_actions as act
+				act.open_asset_folders(entities, widget=self.widget, **args)
+			else:
+				self.app18.gui.open_dir(entities, **args)
 
-		elif what == 'open_dir_signalBanana':
-			self.cmd_open_dir(args)
 
 		elif what == 'reload_subtab':
 			if hasattr(self, 'PARENT_DETAILS_PAGE'):

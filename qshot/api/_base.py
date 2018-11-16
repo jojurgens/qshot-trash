@@ -2,7 +2,7 @@ __all__ = ['DEFAULT_PROJECT_COLUMNS', 'RETURN_TYPE',  '_auto_session',
 
            'Keywords', 'check_unique_code', 'resolve_entities2', 'resolve_entities_by_id',
            'merge_parents_children', 'resolve', 'resolve_columns', 'resolve_entities',
-           'resolve_entity', 'resolve_one', 'resolve_table', 'resolve_user']
+           'resolve_entity', 'resolve_one', 'resolve_table', 'resolve_user', 'get_entity_type']
 
 import sqlalchemy
 from qshot import C
@@ -600,6 +600,14 @@ def check_unique_code(entities):
 			dupes.append((key,values))
 	return dupes
 
+
+def get_entity_type(entities):
+	if not entities:
+		raise qshot.exc.ArgumentError('No entities specified')
+	typ = [e['entity_type'] for e in entities]
+	if len(set(typ)) > 1:
+		raise qshot.exc.ArgumentError('More than one entity type in list')
+	return typ[0]
 
 if __name__=='__main__':
 	import imp, sys

@@ -119,9 +119,9 @@ def create_asset_step_files(widget, rows, create_rootdir=False, error_callback=N
 		step = task['step']
 	else:
 		assetdata = rows[0].sourcedata
-		task = rows[0].celldata.value
-		step = rows[0].columnConfig.step
-
+		step = rows[0].kolumnConfig.step
+		task = [t for t in assetdata[qshot._RELX+'tasks'] if t['step']==step]
+		task = task[0]
 
 	# Assert that asset type has been set, and that asset.path_root is valid if it has been set
 	valid, message, column = _validate_create_stepfiles(assetdata, step)
