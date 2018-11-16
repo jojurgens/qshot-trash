@@ -45,6 +45,7 @@ from qshot import Path
 # Local imports
 from qshot.qt.spyder.lib.qthelpers import create_action, add_actions, file_uri, get_icon
 from qshot.qt.spyder.lib import misc, encoding, programs, scm
+import qshot.qt.spyder.icon_manager as ima
 #from spyder.lib.baseconfig import _
 #from spyder.lib.config import get_icon
 
@@ -66,31 +67,7 @@ str_lower = to_text_string.lower
 ##
 ##
 #-------------------------------------------------------------------------------
-# hacks
 
-##
-if FONTAWESOME:
-	try:
-##       print 'main imports', round(time.time()-_tm, 3)
-		_tm = time.time()
-		import qshot.qt.spyder.icon_manager as ima
-##        print 'Import icon_manager', round(time.time()-_tm, 3)
-	except:
-		FONTAWESOME = False
-if not FONTAWESOME:
-	class _ImageManagerHack(object):
-		"""Hack to replace Spyder's Icon system. The latest version of Spyder uses
-		FontAwesome, which is awesome (well, nice), but takes a whole second to
-		import - NO IT DOESNT, takes 0.08 sec"""
-		def icon(self, name):
-			print 'ICON', name
-			return get_icon(name+'.png')
-	ima = _ImageManagerHack()
-##ttmm = time.time()
-##import qshot.qt.spyder.icon_manager as ima
-
-##print 'icon_manager', round(time.time()-ttmm, 3)
-##tm = time.time()
 def is_vcs_repository(*x):
 	return False
 #-------------------------------------------------------------------------------
@@ -591,7 +568,7 @@ class DirView(QTreeView):
 		else:
 			_title = _("Open terminal here")
 
-		action = create_action(self, 'Open Folder', icon=ima.icon('folder'),
+		action = create_action(self, 'Open Folder', icon=ima.icon2('folder'),
 				               triggered=lambda:
 				               self.open(fnames))
 
