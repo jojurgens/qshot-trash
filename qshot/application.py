@@ -261,15 +261,15 @@ viewManager() viewManager
 	#---------------------------------------------------------------------------
 	def __commands(self): pass
 
-	def open_dir(self, entities):
-		if qshot.DEV:
-			import qshot.gui.actions.open_dir as ac
-			return ac.open_dir(app = self.app,
-				               window = self.window,
-				               page = self.window.qurrentPage,
-				               entities = entities,
-			                   self = self)
-
+	def open_dir(self, entities, **kwargs):
+		##if qshot.DEV:
+		##	import qshot.gui.actions.open_dir as ac
+		##	return ac.open_dir(app = self.app,
+		##		               window = self.window,
+		##		               page = self.window.qurrentPage,
+		##		               entities = entities,
+		##	                   self = self)
+        ##
 		#self.__log.debug(u"EntityPage.cmd_open_dir(paths='%s')" % paths)
 		page = self.window.qurrentPage
 		entity_type = self.app.get_entity_type(entities)
@@ -316,13 +316,12 @@ viewManager() viewManager
 				takedir = dragon_paths.get_paths(**takedata)['take_dir']
 				paths.append(takedir)
 
-		# this is from some 2.7 merge, I think. Need to test it
-		##elif (entity_type == 'Asset'
-		##      or entity_type=='Task' and entities[0]['link_type']=='Asset'): # @open_dir_2018
-		##	import qshot.entities.asset.asset_actions as asset_actions
-		##	asset_actions.open_asset_folders(entities, self.window,
-		##	                                 selected_task_step=args.get('selected_task_step'))
-		##	return
+		elif (entity_type == 'Asset'
+		      or entity_type=='Task' and entities[0]['link_type']=='Asset'):
+			import qshot.entities.asset.asset_actions as asset_actions
+			asset_actions.open_asset_folders(entities, self.window,
+			                                 selected_task_step=kwargs.get('selected_task_step'))
+			return
 
 		else:
 			paths = [e['path_root'] for e in entities]
