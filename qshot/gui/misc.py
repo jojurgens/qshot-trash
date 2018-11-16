@@ -359,17 +359,7 @@ class _DebugMenuActions(object):
 		               lambda *x: self.raiseException(),
 		               qicons.icons.bug)
 
-		qth.makeAction(menu, 'Rollbar: Report Exception',
-		               lambda *x: self.reportException(),
-		               qicons._ROOT/'logos/rollbar.ico')
-
-		qth.makeAction(menu, 'RollBar: Send Message',
-		               lambda *x: self.appx.report_message('hello'),
-		               qicons._ROOT/'logos/rollbar.ico')
-
-		qth.makeAction(menu, 'Show StackTrace',
-		               lambda *x: self.showStackTrace(),
-		               qicons.icons.bug)
+		self.showMessages(menu)
 
 		qth.makeAction(menu, 'Database Connections...',
 	                lambda x: self.parent.show_database_connections.emit(),
@@ -386,12 +376,75 @@ class _DebugMenuActions(object):
 ##		               lambda *x: menu.findByAddress(),
 ##		               qicons.icons.info_12)
 		menu.addSeparator()
-		self.windowSizes(menu, parent)
+		self.windowSizeMenu(menu, parent)
 		menu.addSeparator()
 		qth.makeAction(menu, 'Edit Colors...',
 		               lambda *x: self.showColorEditor(),
 		               qicons.icons.colorwheel)
 		menu.addSeparator()
+
+	def showMessages(self, menu):
+		subMenu = QtGui.QMenu(menu)
+		subMenu.setTitle('Messages')
+		subMenu.setTearOffEnabled(True)
+		menu.addMenu(subMenu)
+
+		qth.makeAction(subMenu, 'Show Message',
+	                   lambda *x: self.appx.show_info('hello'))
+		qth.makeAction(subMenu, 'Show Warning',
+	                   lambda *x: self.appx.show_warning('warny'))
+
+		def showError(*x):
+			try:
+				make_wrongness()
+			except Exception as err:
+				self.appx.show_error('wrongness')
+				self.appx.show_error(err)
+				self.appx.show_error(err, title='We gonna DIIIIEEE',
+				                     raise_exception=True)
+		qth.makeAction(subMenu, 'Show Error', showError)
+		subMenu.addSeparator()
+
+		qth.makeAction(subMenu, 'Rollbar: Report Exception',
+		               lambda *x: self.reportException(),
+		               qicons._ROOT/'logos/rollbar.ico')
+
+		qth.makeAction(subMenu, 'RollBar: Send Message',
+		               lambda *x: self.appx.report_message('hello'),
+		               qicons._ROOT/'logos/rollbar.ico')
+
+		qth.makeAction(subMenu, 'Show StackTrace',
+		               lambda *x: self.showStackTrace())
+
+	def windowSizeMenu(self, menu, parent):
+		subMenu = QtGui.QMenu(menu)
+		subMenu.setTitle('Window Size')
+		subMenu.setTearOffEnabled(True)
+
+		def toggleFullscreen():
+			w = self.mainWindow()
+			if w.isFullScreen():
+				w.showNormal()
+			else:
+				w.showFullScreen()
+		qth.makeAction(subMenu, 'Toggle FullScreen', toggleFullscreen)
+		menu.addMenu(subMenu)
+
+		qth.makeAction(subMenu, 'Resize 1280x994',
+	                   lambda x: parent.resize_window(1280,994))
+		qth.makeAction(subMenu, 'Resize 1366x738',
+	                   lambda x: parent.resize_window(1366,738))
+		qth.makeAction(subMenu, 'Resize 1680x1000',
+	                   lambda x: parent.resize_window(1680,1000))
+		qth.makeAction(subMenu, 'Resize 1920x1160',
+	                   lambda x: parent.resize_window(1920, 1160))
+		qth.makeAction(subMenu, 'Resize 2560x1160',
+	                   lambda x: parent.resize_window(2560, 1160))
+
+		def angelsQuickFix():
+			import qshot.sm.gui.shotform_scratch
+			menu.x = qshot.sm.gui.shotform_scratch.AngelsQuickFix(self.mainWindow())
+		qth.makeAction(subMenu, "Angel's WidthFix", lambda x: angelsQuickFix())
 
 	def showColorEditor(self):
 		import qshot.config2.editors as ed
@@ -412,6 +465,7 @@ class _DebugMenuActions(object):
 		                              ('Showing real numbers' if qshot._REAL_BID
 		                               else 'Showing fake numbers'),
 		                              QtGui.QMessageBox.Ok)
+
 
 	def createDatabaseError(self):
 		from qshot.sql.model import Shot
@@ -489,37 +543,6 @@ class _DebugMenuActions(object):
 		self._dicteditor_dialog = dicteditor.DictEditor()
 		self._dicteditor_dialog.setup(settingss)
 		self._dicteditor_dialog.show()
-
-	def windowSizes(self, menu, parent):
-		windowSize = QtGui.QMenu(menu)
-		windowSize.setTitle('Window Size')
-		windowSize.setTearOffEnabled(True)
-
-		def toggleFullscreen():
-			w = self.mainWindow()
-			if w.isFullScreen():
-				w.showNormal()
-			else:
-				w.showFullScreen()
-		qth.makeAction(windowSize, 'Toggle FullScreen', toggleFullscreen)
-		menu.addMenu(windowSize)
-
-		qth.makeAction(windowSize, 'Resize 1280x994',
-	                   lambda x: parent.resize_window(1280,994))
-		qth.makeAction(windowSize, 'Resize 1366x738',
-	                   lambda x: parent.resize_window(1366,738))
-		qth.makeAction(windowSize, 'Resize 1680x1000',
-	                   lambda x: parent.resize_window(1680,1000))
-		qth.makeAction(windowSize, 'Resize 1920x1160',
-	                   lambda x: parent.resize_window(1920, 1160))
-		qth.makeAction(windowSize, 'Resize 2560x1160',
-	                   lambda x: parent.resize_window(2560, 1160))
-
-		def angelsQuickFix():
-			import qshot.sm.gui.shotform_scratch
-			menu.x = qshot.sm.gui.shotform_scratch.AngelsQuickFix(self.mainWindow())
-		qth.makeAction(windowSize, "Angel's WidthFix", lambda x: angelsQuickFix())
-
 
 
 

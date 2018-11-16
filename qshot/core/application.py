@@ -381,11 +381,6 @@ class Application(object):
 					self.gui.show_error(unicode(err), err_name)
 					self.raise_exception(err)
 
-	def raise_exception(self, err):
-		"""Re-raise an exception with the original message and traceback."""
-		#self.__log.error(repr(err))
-		raise type(err), err, sys.exc_info()[2]
-
 	def run_database_maintenance(self, *args, **kwargs):
 		import qshot
 		os.startfile(qshot.ROOT + '/sql/_maintenance/maintenance_2_6_x.py')
@@ -427,7 +422,26 @@ class Application(object):
 		else:
 			qapp.exec_()
 
-	def __rollbar(self): pass
+	def __messages_and_errors(self): pass
+
+	def show_warning(self, message, title=''):
+		if self.gui:
+			self.gui._show_messagebox('error', message, title)
+		else:
+			warnings.warn(message)
+
+	def show_info(self, message, title=''):
+		if self.gui:
+			self.gui._show_messagebox('info', message, title)
+		else:
+			print(message)
+
+	def show_error(self, message, title='',
+	               raise_exception=False, report_exception=True):
+		if self.gui:
+			self.gui.show_error(message, title, raise_exception, report_exception)
+		else:
+			raise Exception(message) # not implemented properly
 
 	def report_exception(self, exc_info=None, extra_data=None,
 		                 request=None, payload_data=None, level=None,
@@ -451,6 +465,11 @@ class Application(object):
 		if args.pop('test'):
 			raise ArithmeticError('deprecated argument: test')
 		return self._errorlogger.report_rollbar_message(**args)
+
+	def raise_exception(self, err):
+		"""Re-raise an exception with the original message and traceback."""
+		#self.__log.error(repr(err))
+		raise type(err), err, sys.exc_info()[2]
 
 	def __data(self): pass
 	# Not quite sure if these belong here, or should be on QshotApp class
@@ -735,32 +754,8 @@ class Gui(object):
 		return x
 
 	def _show_messagebox(self, level, message, title=''):
-		#self.__log.debug('%s %s' % (level, message))
-		from qshot.qt.QtGui import QMessageBox
-		from qshot.qt import QtGui
-		if level=='info':
-			box = QMessageBox.information
-			title = title or 'Qshot'
-		elif 'warn' in level:
-			box = QMessageBox.warning
-			title = title or 'Warning'
-		else:
-			box = QMessageBox.critical
-			title = title or 'Error'
-
-		box(self.window, title, message, QMessageBox.Ok)
-
-##		msgBox = QtGui.QMessageBox(self)
-##		msgBox.setText('Fuck yeah, man!')
-##		msgBox.addButton(QtGui.QPushButton('Awesome'), QtGui.QMessageBox.RejectRole)
-##		msgBox.addButton(QtGui.QPushButton('Nice'), QtGui.QMessageBox.NoRole)
-##		msgBox.addButton(QtGui.QPushButton('Qshot Rulez'), QtGui.QMessageBox.YesRole)
-##		msgBox.addButton(QtGui.QPushButton("Nice going, daddy'o"), QtGui.QMessageBox.AcceptRole)
-##		#msgBox.addButton(QtGui.QPushButton('Ok'), QtGui.QMessageBox.RejectRole)
-##		import pprint
-##		msgBox.setDetailedText(pprint.pformat(result))
-##		ret = msgBox.exec_()
-
+		import qshot.qt.widgets.dialogs as dialogs
+		dialogs.showMessageBox(self.window, level, message, title)
 
 	def show_info(self, message, title=''):
 		self._show_messagebox('info', message, title)
@@ -768,7 +763,7 @@ class Gui(object):
 	def show_warning(self, message, title=''):
 		self._show_messagebox('warn', message, title)
 
-	def show_error(self, message, title='', raise_exception=False):
+	def show_error(self, message, title='', raise_exception=False, report_exception=True):
 		if isinstance(message, Exception):
 			if not title:
 				self._show_messagebox('critical', message.message,
@@ -777,10 +772,17 @@ class Gui(object):
 				self._show_messagebox('critical', repr(message), title)
 		else:
 			self._show_messagebox('critical', message, title)
-		if raise_exception:
-			self.app.raise_exception(exception)
+
+		if isinstance(message, Exception):
+			if raise_exception:
+				self.app.raise_exception(message)
+			elif report_exception:
+				self.app.report_exception()
 		else:
-			self.app.report_exception()
+			if raise_exception:
+				raise exception(message)
+			elif report_exception:
+				self.app.report_message(message, level='warn')
 
 	def show_traceback(self, exception, raise_exception=False):
 		"""
