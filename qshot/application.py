@@ -262,6 +262,14 @@ viewManager() viewManager
 	def __commands(self): pass
 
 	def open_dir(self, entities):
+		if qshot.DEV:
+			import qshot.gui.actions.open_dir as ac
+			return ac.open_dir(app = self.app,
+				               window = self.window,
+				               page = self.window.qurrentPage,
+				               entities = entities,
+			                   self = self)
+
 		#self.__log.debug(u"EntityPage.cmd_open_dir(paths='%s')" % paths)
 		page = self.window.qurrentPage
 		entity_type = self.app.get_entity_type(entities)
