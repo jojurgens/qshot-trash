@@ -42,7 +42,7 @@ def create_if(project, shot, code, commit=True, data=None):
 			text = 'Created by %s on %s' % (username, hostname)
 
 		data = data.copy()
-		data['qshot_environment'] = qshot.get_environment(False)
+		data['qshot_environment'] = qshot.get_environment(sys_path=False)
 
 		activity = m.Activity('Created Take: %s/%s/%i' \
 		                    % (shot.projectname, code, shot.id),

@@ -262,7 +262,7 @@ def _set_session_data():
 _set_session_data()
 
 
-def get_environment(sys_path=True):
+def get_environment(minimal=False, sys_path=True):
 	# C:\Python27\Lib\site-packages\pandas\util\_print_versions.py
 	import sys
 	import qshot
@@ -381,6 +381,13 @@ def get_environment(sys_path=True):
 	html.append('</table>')
 	data['text'] = message
 	data['html'] = '\n'.join(html)
+
+	if minimal:
+		keys = ['hostname', 'mysql_host', 'python_version', 'qshot_path',
+		        'qshot_version',  'sqlalchemy_version', 'username']
+		for k in data.keys():
+			if k not in keys:
+				data.pop(k)
 	return data
 
 

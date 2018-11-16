@@ -172,7 +172,7 @@ def retire_asset(rec, commit=True):
 	                         'scenes': [x.id for x in rec.scenes],
 	                         'files': [x.id for x in rec.files],
 	                         'shots':  [x.id for x in rec.shots],
-	                         'environment': qshot.get_environment() })
+	                         'environment': qshot.get_environment(minimal=True) })
 	retire.add_to_session()
 	_prnt(rec)
 
@@ -231,7 +231,7 @@ def retire_sequence(rec, commit=True):
 	                         'notes':  [x.id for x in rec.notes],
 	                         'scenes': [x.id for x in rec.scenes],
 	                         'shots':  [x.id for x in rec.shots],
-	                         'environment': qshot.get_environment()
+	                         'environment': qshot.get_environment(minimal=True)
 	                         })
 	retire.add_to_session()
 	_prnt(rec)
@@ -260,7 +260,7 @@ def retire_shot(rec, commit=True):
 	                         'notes': [x.id for x in rec.notes],
 	                         'versions': [x.id for x in rec.versions],
 	                         'project_id': rec.project_id,
-	                         'environment': qshot.get_environment() })
+	                         'environment': qshot.get_environment(minimal=True) })
 	retire.add_to_session()
 	_prnt(rec)
 
@@ -338,7 +338,7 @@ def retire_task(rec, commit=True):
 	                         'users': [usr.id for usr in rec.users],
 	                         'notes': [n.id for n in rec.notes],
 	                         'project_id': rec.project_id,
-	                         'environment': qshot.get_environment() })
+	                         'environment': qshot.get_environment(minimal=True) })
 	retire.add_to_session()
 	_prnt(rec)
 
@@ -357,8 +357,9 @@ def retire_task(rec, commit=True):
 	for x in rec.notes[:]:
 		retire_note(x, False)
 
-	values_after = [rec.project, rec.asset, rec.shot, rec.usernames, rec.users]
-	assert values_after == [None, None, None, None, []]
+	values_after = [rec.project, rec.asset, rec.shot, rec.users]
+	assert values_after == [None, None, None, []]
+	assert rec.usernames in (None, '')
 
 	if commit:
 		rec.commit(catch_errors=False)
@@ -375,7 +376,7 @@ def retire_note(rec, commit=True):
 	                         'assets': [x.id for x in rec.assets],
 	                         'tasks':  [x.id for x in rec.tasks],
 	                         'project_id': rec.project_id,
-	                         'environment': qshot.get_environment() })
+	                         'environment': qshot.get_environment(minimal=True) })
 	retire.add_to_session()
 	_prnt(rec)
 
@@ -402,7 +403,7 @@ def retire_version(rec, commit=True):
 	                         'shot_id': rec.shot_id,
 	                         'take_id': rec.take_id,
 	                         'project_id': rec.project_id,
-	                         'environment': qshot.get_environment() })
+	                         'environment': qshot.get_environment(minimal=True) })
 	retire.add_to_session()
 	_prnt(rec)
 
@@ -430,7 +431,7 @@ def retire_take(rec, commit=True, totally=True):
 		                        #'notes': [x.id for x in rec.notes],
 		                        'versions': [x.id for x in rec.versions],
 		                        'project_id': rec.project_id,
-		                        'environment': qshot.get_environment() })
+		                        'environment': qshot.get_environment(minimal=True) })
 		retire.add_to_session()
 	_prnt(rec)
 
@@ -565,19 +566,3 @@ def restore_shots():
 			print shot.code, version
 		r.restored = True
 		Shot.commit(catch_errors=False)
-		Shot
-
-
-if __name__=='__main__':
-	for q in [2925, 2935]:
-		retire_sequence(q)
-##	retireds = m.Version.query_include_retired(m.Version)\
-##	    .filter(m.Version.retired==1, m.Version.shot_id!=None).all()
-##	for v in retireds:
-##		retire_version(v, False)
-##	m.Version.commit(catch_errors=False)
-##	retireds_version_take = m.Version.query_include_retired(m.Version)\
-##	                                 .filter(m.Version.retired==1, m.Version.sequence!=None).all()
-##	for v in retireds_version_take:
-##		retire_version(v, False)
-##	retireds_version_take
