@@ -1,9 +1,6 @@
+import os
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
-import qshot.icons2 as qicons2
-import qshot.gui.widgets as widgets
-from qshot import Path
-import qshot.config as CONFIG
 
 class showScheduleWindow(qshot.Command):
 	"""
@@ -73,31 +70,13 @@ class showScheduleWindow(qshot.Command):
 			shotPage.GRID.inject_column('sched_unit', {args['id']: args['sched_unit']})
 
 
-def makeCommandButton(parent, text, callback, icon=None, toolTip='', flat=True):
-	if flat:
-		b = widgets.FlatHoverButt(parent)
-	else:
-		b = QtGui.QPushButton()
-	b.clicked.connect(callback)
-	#b.setFlat(True)
-	b.setText(text)
-	if toolTip:
-		b.setToolTip(toolTip)
-		b.setStatusTip(toolTip)
-	if icon:
-		b.setIcon(icon)
-	if parent and hasattr(parent, 'addWidget'):
-		parent.addWidget(b)
-	return b
-
-
 def showCarlosWindow(parent):
 	import qshot.projects.solan3.carlos_thumbnails as carlos
-	shots = parent.APP.page().ENTITY_LIST2
+	shots = parent.app.page().ENTITY_LIST2
 	shots = [x['id'] for x in shots]
 	parent._carlosWindow = carlos._showInQshot(parent, shots)
 	#parent._carlosWindow.show()
 
 def extractXsheetDialogue():
-	import os
+	# This belongs somewhere else
 	os.startfile(qshot.ROOT + '/programs/dragon/xsheeet_extract.py')

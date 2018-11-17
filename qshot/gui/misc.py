@@ -9,7 +9,7 @@ import qshot.icons2 as qicons
 from qshot.lib.qpath import Path
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
-import qshot.gui.actions as actions
+import qshot.actions.dialogs as acdialogs
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
@@ -121,7 +121,7 @@ class ConfigMenu(QtGui.QMenu):
 
 		# TaskStatus
 		qth.makeAction(self, 'Schedule/Status',
-		               lambda *x: actions.showScheduleWindow(self.mainWindow()),
+		               lambda *x: acdialogs.showScheduleWindow(self.mainWindow()),
 				       qicons.view.calendar)
 
 		history = QtGui.QMenu(self)

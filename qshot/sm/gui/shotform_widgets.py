@@ -664,8 +664,8 @@ class EditMenu(QtGui.QMenu):
 
 		if parent.projectname == 'hakkebakke':
 			def showSchedBoard(*x):
-				import qshot.gui.actions as actions
-				actions.showScheduleWindow(
+				import qshot.actions.dialogs as acdialogs
+				acdialogs.showScheduleWindow(
 				    window, entity_type='Weekly',
 				    projectname='hakkebakke')
 
