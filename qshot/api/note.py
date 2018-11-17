@@ -86,9 +86,14 @@ def create_note( subject        = '',
 	if assets and shots:
 		raise qshot.exc.SchemaError('Cannot link to assets and shots at the same time')
 
+	# Get database records for passed entities
+	project = base.resolve_entity('Project', project)
+
 	# todo 2017-04:: if passing step AND tasks: check that step and task.step match
 	if tasks and not isinstance(tasks, (list, tuple)):
 		tasks = [tasks]
+	tasks = base.resolve_entities('Task', tasks, project)
+
 	if step and tasks:
 		if not all([t['step']==step for t in tasks]):
 			raise qshot.exc.DebugError('Step mismatch')
@@ -114,10 +119,6 @@ def create_note( subject        = '',
 	# todo 2017-04: Maybe project/entity/date would be better?
 	code = data['subject'] and h.str_safe(data['subject']) or h.str_safe(data['content'])
 	code = code[:255]
-
-	# Get database records for passed entities
-	project = base.resolve_entity('Project', project)
-	tasks   = base.resolve_entities('Task',  tasks, project)
 
 	linked = dict(
 	    assets     = base.resolve_entities('Asset',     assets,     project),
