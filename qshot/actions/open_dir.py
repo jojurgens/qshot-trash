@@ -1,9 +1,13 @@
+# The open/create files & folders functionality is a total mess that has
+# been written over a period of 4 or 5 years. We're moving all the code
+# into a couple of modules, then we'll clean it all up in time for Qshot 4
+
 import os
-from qshot import api, Path
+from qshot import api, Path, RAISE_HELL
 import qshot.commands as _qshot_commands
 import bloody_mess
 
-def open_dir(app, window, page, entities, self):
+def open_dir(app, window, page, entities, selected_task_step=''): # app/gui dependent
 
 	entity_type = api.get_entity_type(entities)
 
@@ -16,7 +20,7 @@ def open_dir(app, window, page, entities, self):
 		elif entity_type == 'Cut': # CutPage hack 38292
 			import qshot.entities.take.page.take_actions as take_actions
 			entities = [x['shot'] for x in page.get_selected_entities()]
-			take_actions.open_shot_folder(self.window, entities)
+			take_actions.open_shot_folder(window, entities)
 			return
 		missing = []
 
@@ -24,14 +28,14 @@ def open_dir(app, window, page, entities, self):
 			if not result:
 				missing.append(path)
 
-		for e in entities:
-			_qshot_commands.open_dir(entity_type, e,
-			                          callback = lambda *x: callback(missing, *x))
+		for e in entities: # Version page only?
+			open_dir_command(entity_type, e,
+			                 callback = lambda *x: callback(missing, *x))
 		if missing:
 			if len(missing)==1:
-				self.show_warning('Could not find folder\n' + missing[0])
+				app.show_warning('Could not find folder\n' + missing[0])
 			else:
-				self.show_warning('Could not find folders\n' + '\n'.join(missing))
+				app.show_warning('Could not find folders\n' + '\n'.join(missing))
 		return
 
 	if entity_type == 'Sequence':
@@ -51,18 +55,18 @@ def open_dir(app, window, page, entities, self):
 
 	elif (entity_type == 'Asset'
           or entity_type=='Task' and entities[0]['link_type']=='Asset'):
-		import qshot.actions.open_dir as open_dir
-		open_dir.open_asset_folders(entities, self.window,
-	                                selected_task_step=kwargs.get('selected_task_step'))
+		open_asset_folders(app, entities, selected_task_step)
 		return
+
+	#elif entity_type=='Task' and entities[0]['link_type']=='Asset':
+	#	open_asset_folders(entities, widget=window, **args)
 
 	else:
 		paths = [e['path_root'] for e in entities]
 		paths = [p for p in paths if p]
 
-	if not paths:
-		self.show_error('The root folder has not been set for any of the selected items')
-		return
+	if not paths: # Check Action state like in Shotgun?
+		app.show_error('The root folder has not been set for any of the selected items')
 
 	missing = []
 	for path in paths:
@@ -74,9 +78,35 @@ def open_dir(app, window, page, entities, self):
 			missing.append(path)
 
 	if missing:
-		self.show_error('Could not find\n.%s' % '\n'.join(missing))
+		app.show_error('Could not find\n.%s' % '\n'.join(missing))
 
-def open_asset_folders(entities, widget=None, selected_task_step=None): # @open_dir_2018
+
+def open_dir_command(entity_type, entity, projectpaths=None, callback=None, widget=None):
+	# called by open_dir - God what a mess
+	if entity_type == 'Shot':
+		RAISE_HELL('open_dir_command > Shot')
+		from qshot.commands import get_shotdir
+		path = get_shotdir(entity, projectpaths)
+
+	if entity_type == 'Version':
+		# 33893s - merge with C:\qvisten_pipeline\qshot-dev\qshot\entities\shot\page\shot_actions.py
+		import qshot.projectpaths.version_path as vpath
+		path = vpath.get_path(entity).parent
+
+	if not path.exists():
+		if callback:
+			return callback(entity_type, entity, projectpaths, path, False)
+		else:
+			raise OSError(path)
+
+	if path not in ('','.',None):
+		path.startfile()
+
+	if callback:
+		return callback(entity_type, entity, projectpaths, path, True)
+	return path
+
+def open_asset_folders(app, entities, selected_task_step): # @open_dir_2018
 	from qshot.qt import QtGui, Qt, QtCore
 	paths = bloody_mess.get_asset_paths(entities, selected_task_step)
 
@@ -102,16 +132,16 @@ def open_asset_folders(entities, widget=None, selected_task_step=None): # @open_
 	if missing:
 		message = {
 		    'missing_str': '\n'.join([miss[2] for miss in missing]),
-		    'message':     ('Some folders could not be found:'
-		                    if exists else 'No folder found:'),
+		    'message':     ('Some folders missing'
+		                    if exists else 'Folder missing'),
 		    's':           ['','s'][len(missing)>1],
 		    'it_them':     ['it','them'][len(missing)>1]}
 		message_str = ('{message}:\n{missing_str}\n\n'
 		               'Do you want to create {it_them} now?').format(**message)
-		#if len(missing) == 1:
-		reply = Question(widget, 'Error',  message_str, Yes | No, Yes)
 
-		if reply==Yes:
+		reply = app.gui.show_question(message_str, 'Missing Folders')
+
+		if reply:
 			for f in missing:
 				f[2].mkdir()
 				f[2].startfile()

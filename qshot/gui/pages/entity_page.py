@@ -1121,12 +1121,7 @@ class EntityPage(object):
 			if not entities:
 				self.app18.gui.show_warning('Nothing selected.')
 				return
-			if self.page_type=='Task' and entities[0]['link_type']=='Asset':
-				import qshot.actions.open_dir as act
-				act.open_asset_folders(entities, widget=self.widget, **args)
-			else:
-				self.app18.gui.open_dir(entities, **args)
-
+			self.app18.gui.open_dir(entities, **args)
 
 		elif what == 'reload_subtab':
 			if hasattr(self, 'PARENT_DETAILS_PAGE'):

@@ -95,26 +95,6 @@ def get_versiondir(version, *x, **xx):
 	#s4 = get_shotdir('knutsen', 'q002.0', 'q002.0_s001.0', projectpaths=pp)
 
 
-def open_dir(entity_type, entity, projectpaths=None, callback=None, widget=None):
-	if entity_type == 'Shot':
-		path = get_shotdir(entity, projectpaths)
-	if entity_type == 'Version':
-		# 33893s - merge with C:\qvisten_pipeline\qshot-dev\qshot\entities\shot\page\shot_actions.py
-		import qshot.projectpaths.version_path as vpath
-		path = vpath.get_path(entity).parent
-	if not path.exists():
-		if callback:
-			return callback(entity_type, entity, projectpaths, path, False)
-		else:
-			raise OSError(path)
-
-	if path not in ('','.',None):
-		path.startfile()
-
-	if callback:
-		return callback(entity_type, entity, projectpaths, path, True)
-	return path
-
 
 def get_asset_thumbnail(projectname, assetname, errors='warn'):
 	"""
