@@ -355,10 +355,17 @@ class Page(entity_page.EntityPage):
 
 	def _command_delegator(self, what, args):
 		self._log.debug(what)
-		if what==c.GALLERY_SET_TASK_STATUS:
+
+		if what=='copyUrl':
+			import qshot.scratch
+			qshot.scratch.copyGalleryRvLinkShitHack(self.selectedEntities()[0], self.widget)
+
+		elif what==c.GALLERY_SET_TASK_STATUS:
 			self.setTaskStatus(**args)
+
 		elif what==qshot.C.MEDIAVIEWER_STATUSCHANGED:
 			self.setItemStatus(**args)
+
 		elif what==qshot.C.MEDIAVIEWER_INJECT_VALUE:
 			self.injectValue(**args)
 		else:
