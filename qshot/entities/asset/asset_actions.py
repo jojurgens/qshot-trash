@@ -3,7 +3,7 @@ import qshot
 from qshot import Path
 import qshot.config as CONFIG
 import qshot.projectpaths.assetpath2 as assetpath2
-import qshot.projectpaths.commands.create_files as create_files
+import qshot.actions.create_files_gui as crfgui
 import qshot.projectpaths.commands.launch_files as launch_files
 
 from qshot.qt import QtCore, QtGui, Qt
@@ -135,7 +135,7 @@ def create_asset_step_files(widget, rows, create_rootdir=False, error_callback=N
 		Critical(widget, 'Error', message, QtGui.QMessageBox.Ok)
 		return
 
-	create_files.create_asset_step_files(widget, assetdata, step, task, create_rootdir=False)
+	crfgui.create_asset_step_files(widget, assetdata, step, task, create_rootdir=False)
 	widget.setCursor(Qt.ArrowCursor)
 ##	# Hacky: pretend stuff was selected in order to refresh subtabs,
 ##	# in case FileBrowser is showing
