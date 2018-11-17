@@ -1,23 +1,122 @@
+# The open/create files & folders functionality is a total mess that has
+# been written over a period of 4 or 5 years. We're moving all the code
+# into a couple of modules, then we'll clean it all up in time for Qshot 4
+
 import sys
 import qshot
 from qshot import Path
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.QtGui import QMessageBox as qtmsg
+import qshot.qt.qthelpers as qth
+import qshot.icons2 as qicons
+from qshot.sql.model import Asset
 from qshot.projectpaths import assetpath2
+
+import bloody_mess as mess
 import create_files
+import launch_files
+
+def taskMenu_assetCommands(parent=None):
+	"""
+	Asset related commands shown in top of Task summary menu.
+	Called by Asset contextmenu when right clicking tasks, and by Task context menu.
+	"""
+	def launch_file(parent, entity, step):
+		mayafile = mess.get_asset_paths(entities[0], step,
+		                           default_devfile=True).values()[0][2]
+		if not mayafile.exists():
+			create_asset_step_files(parent, parent.selected)
+		if mayafile.exists():
+			launch_files.launch_mayafile(entity['project'],
+			                             mayafile, execute=True)
+
+	entities = parent.selectedEntities()
+	if entities[0]['entity_type']=='Task':
+		task = entities[0]
+		step = task['step']
+	else:
+		view = parent.parent()
+		underMouse = view.cellUnderMouse()
+		cellData = underMouse['cellData']
+		#task = underMouse['cellData']
+		step = underMouse['columnConfig'].step
+
+	# Set file/folders command to enabled depending on whether things exist or not.
+	# We'll have to see if this gets painfully slow
+	files_missing, files_exists = [], []
+	assetpaths = mess.get_asset_paths(entities, step)
+
+	for assetname, (assetdata, step, stepdir) in  assetpaths.items():
+		create, exists = mess.get_what_files_to_create(stepdir, step, assetname,
+		                                     default_create=True)
+		files_missing.extend(create)
+		files_exists.extend(exists)
+
+	if step not in ('design', 'texture', 'setdress', 'sculpt'):
+		qth.makeAction(parent,
+		               'Open %s Dev File' % step.capitalize(),
+		               lambda: launch_file(parent, entities[0], step),
+		               icon = qicons.apps.maya)
+	qth.makeAction(parent,
+	               'Open %s Folder' % step.capitalize(),
+	               lambda *x: parent.signal_command.emit('open_dir_2018',
+	                                                     {'selected_task_step': step}),
+	               icon = qicons.filetypes.folder,
+	               enabled = len(files_exists)>0) # Will be wrongness if texture exists and not model, when right clicking model
+
+	qth.makeAction(parent,
+	               'Create Files && Folders',
+	               lambda *x: batch_create_asset_step_files(parent, parent.selected),
+	               icon = qicons.filetypes.folder,
+	               enabled = len(files_missing)>0)
+
+
+def batch_create_asset_step_files(widget, rows, create_rootdir=False, error_callback=None):
+	"""
+	Create asset step folders/files for multiple assets/tasks.
+	Called from Task menu and TaskSummary menu.
+	"""
+	if len(rows)>1:
+		# Just call this function multiple times to create files/folders for several entities
+		for row in rows:
+			create_asset_step_files(widget, [row], create_rootdir=create_rootdir,
+			                        error_callback=error_callback)
+		return
+
+	if rows[0].sourcedata['entity_type']=='Task':
+		assetdata = Asset.find_one(Asset.id==rows[0].sourcedata['asset_id']).extract()
+		task = rows[0].sourcedata
+		step = task['step']
+	else:
+		assetdata = rows[0].sourcedata
+		step = rows[0].kolumnConfig.step
+		task = [t for t in assetdata[qshot._RELX+'tasks'] if t['step']==step]
+		task = task[0]
+
+	# Assert that asset type has been set, and that asset.path_root is valid if it has been set
+	valid, message, column = mess.validate_create_stepfiles(assetdata, step)
+	if not valid:
+		try:
+			item = rows[0].treeItemx
+			item.cell(column).highlightCell(item.parent().model(), (200,1,1), 4000)
+		except:
+			pass
+		Critical(widget, 'Error', message, QtGui.QMessageBox.Ok)
+		return
+
+	create_asset_step_files(widget, assetdata, step, task, create_rootdir=False)
+	widget.setCursor(Qt.ArrowCursor)
+
 
 def create_asset_step_files(widget, assetdata, step, task=None, create_rootdir=False):
 	"""
-	Create asset step folders/files. Called from Task menu and TaskSummary menu.
-	This function has been cleaned a bit, but is still kind of a mess.
+	Create asset step folders/files for a *single* asset/task.
 	"""
-	# TODO: Make it work without gui
-	# FIXME: Validation is done by asset_actions. Fix later
 	widget.setCursor(Qt.BusyCursor)
 	QtCore.QTimer.singleShot(5000, lambda: widget.setCursor(Qt.ArrowCursor))
 
 	rootdir = assetpath2.ap2_assetdir_from_entity(assetdata) #, step, default_devfile=False)
-	files_create, files_exist = _get_what_to_create(rootdir, step, assetdata['code'])
+	files_create, files_exist = mess.get_what_files_to_create(rootdir, step, assetdata['code'])
 
 	# --------------------------------------------------------------------------
 	# Error warning, return
@@ -80,26 +179,3 @@ def create_asset_step_files(widget, assetdata, step, task=None, create_rootdir=F
 		ma_files[0].selectfile()
 	else:
 		Path(rootdir).startfile()
-
-
-
-def _get_what_to_create(assetdir, step, assetname, default_create=True):
-	default_files   = assetpath2.ap2_default_files(  assetdir, step, assetname, default_create=True)
-	default_folders = assetpath2.ap2_default_folders(assetdir, step, assetname, default_create=True)
-
-	# cheap hack to simpifly list
-	if (default_files and step!='design'
-	    and (len(default_folders) == 1
-	         and all([x.startswith(default_folders[0]) for x in default_files]))):
-		filesfolders = default_files
-	else:
-		filesfolders = sorted(default_folders + default_files)
-	filesfolders = map(Path, filesfolders)
-
-	create, exists = [], []
-	for f in filesfolders:
-		if f.exists():
-			exists.append(f)
-		else:
-			create.append(f)
-	return create, exists

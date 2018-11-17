@@ -1,3 +1,5 @@
+raise DeprecationWarning('FUICK OFF')
+
 import sys
 import qshot
 from qshot import Path

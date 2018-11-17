@@ -1,5 +1,7 @@
-from qshot import api
+import os
+from qshot import api, Path
 import qshot.commands as _qshot_commands
+import bloody_mess
 
 def open_dir(app, window, page, entities, self):
 
@@ -47,13 +49,12 @@ def open_dir(app, window, page, entities, self):
 			takedir = dragon_paths.get_paths(**takedata)['take_dir']
 			paths.append(takedir)
 
-	# this is from some 2.7 merge, I think. Need to test it
-	##elif (entity_type == 'Asset'
-	##      or entity_type=='Task' and entities[0]['link_type']=='Asset'): # @open_dir_2018
-	##	import qshot.entities.asset.asset_actions as asset_actions
-	##	asset_actions.open_asset_folders(entities, self.window,
-	##	                                 selected_task_step=args.get('selected_task_step'))
-	##	return
+	elif (entity_type == 'Asset'
+          or entity_type=='Task' and entities[0]['link_type']=='Asset'):
+		import qshot.actions.open_dir as open_dir
+		open_dir.open_asset_folders(entities, self.window,
+	                                selected_task_step=kwargs.get('selected_task_step'))
+		return
 
 	else:
 		paths = [e['path_root'] for e in entities]
@@ -74,3 +75,43 @@ def open_dir(app, window, page, entities, self):
 
 	if missing:
 		self.show_error('Could not find\n.%s' % '\n'.join(missing))
+
+def open_asset_folders(entities, widget=None, selected_task_step=None): # @open_dir_2018
+	from qshot.qt import QtGui, Qt, QtCore
+	paths = bloody_mess.get_asset_paths(entities, selected_task_step)
+
+	if len(paths)>10 and widget is not None:
+		reply = Question(widget, 'That\'s a lot',
+		                 'Are you sure you want to open %i folders?' % len(paths),
+		                 Yes | No, Yes)
+		if reply == No:
+			return
+
+	missing = []
+	exists = []
+	for asset, step, pth in paths.values():
+		pth = Path(pth)
+		if not pth.exists():
+			missing.append((asset, step, pth))
+		else:
+			exists.append(pth)
+
+	for pth in sorted(set(exists)):
+		pth.startfile()
+
+	if missing:
+		message = {
+		    'missing_str': '\n'.join([miss[2] for miss in missing]),
+		    'message':     ('Some folders could not be found:'
+		                    if exists else 'No folder found:'),
+		    's':           ['','s'][len(missing)>1],
+		    'it_them':     ['it','them'][len(missing)>1]}
+		message_str = ('{message}:\n{missing_str}\n\n'
+		               'Do you want to create {it_them} now?').format(**message)
+		#if len(missing) == 1:
+		reply = Question(widget, 'Error',  message_str, Yes | No, Yes)
+
+		if reply==Yes:
+			for f in missing:
+				f[2].mkdir()
+				f[2].startfile()

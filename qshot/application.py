@@ -262,7 +262,7 @@ viewManager() viewManager
 	def __commands(self): pass
 
 	def open_dir(self, entities, **kwargs):
-		if qshot.DEV:
+		if _qshot.DEV:
 			import qshot.actions.open_dir as ac
 			return ac.open_dir(app = self.app,
 				               window = self.window,
@@ -318,9 +318,9 @@ viewManager() viewManager
 
 		elif (entity_type == 'Asset'
 		      or entity_type=='Task' and entities[0]['link_type']=='Asset'):
-			import qshot.entities.asset.asset_actions as asset_actions
-			asset_actions.open_asset_folders(entities, self.window,
-			                                 selected_task_step=kwargs.get('selected_task_step'))
+			import qshot.actions.open_dir as open_dir
+			open_dir.open_asset_folders(entities, self.window,
+			                            selected_task_step=kwargs.get('selected_task_step'))
 			return
 
 		else:

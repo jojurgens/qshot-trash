@@ -1122,7 +1122,7 @@ class EntityPage(object):
 				self.app18.gui.show_warning('Nothing selected.')
 				return
 			if self.page_type=='Task' and entities[0]['link_type']=='Asset':
-				import qshot.entities.asset.asset_actions as act
+				import qshot.actions.open_dir as act
 				act.open_asset_folders(entities, widget=self.widget, **args)
 			else:
 				self.app18.gui.open_dir(entities, **args)

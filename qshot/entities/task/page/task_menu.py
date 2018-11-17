@@ -6,7 +6,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
-import qshot.entities.asset.asset_actions as asset_actions
+import qshot.actions.create_files_gui as create_files_gui
 import qshot.gui.menus
 import qshot.qgrid2.menus as qgrid_menus
 
@@ -99,7 +99,7 @@ class _TaskSummaryMenu_base(object):
 		if (data['entity_type'] == 'Asset'\
 		   or (data['entity_type'] == 'Task'\
 		       and data['link_type'] == 'Asset')):
-			asset_actions._taskMenu_assetCommands(self)
+			create_files_gui.taskMenu_assetCommands(self)
 			self.addSeparator()
 
 		if DATE:
