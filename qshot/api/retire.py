@@ -1,18 +1,10 @@
 # -*- coding: utf-8-*-
-__all__ = ['DELETES',
-           'purge_shots', 'restore_shots', 'restore_take', 'retire', 'retire_asset',
-           'retire_assetfile', 'retire_message', 'retire_note', 'retire_sequence',
-           'retire_shot', 'retire_take', 'retire_task', 'retire_version']
 
 
-import os,sys,time
-# ------------------------------------------------------------------------------
-if __name__=='__main__':
-	import imp; x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
-	imp.load_module('startu', *imp.find_module('startup', [x])).startup()
-	del(x,imp)
-# ------------------------------------------------------------------------------
+##print = sorted([x for x in dir(xx) if x.startswith('retire')
+##                  or x.startswith('purge')
+##                  or x.startswith('restore')])
+
 
 # todo 2015-09-04: Ensure no fuckups in the future if children can be linked to multiple things
 import qshot
@@ -25,10 +17,6 @@ if qshot.debug.API_REORGANIZE:
 	from .. _base import resolve_entity, resolve_entities
 else:
 	from _base import resolve_entity, resolve_entities
-
-__all__ =['purge_shot', 'retire', 'retire_asset', 'retire_message',
-          'retire_note', 'retire_sequence', 'retire_shot', 'retire_take',
-          'retire_task', 'retire_version']
 
 """
 import qshot.api.retire as xx;
@@ -325,45 +313,102 @@ def purge_shots(shots, purgeproject='solan3_purgatory'):
 ##if __name__=='__main__':
 ##	for x in [25922]:
 ##		purge_shot(x)
+
 def retire_task(rec, commit=True):
 	rec = resolve_entity('Task', rec)
+
+	data = {'environment': qshot.get_environment(minimal=True),}
+	columns = [('usernames',   ''  , {}),
+	           ('asset',       None, {'o2m': True}),
+	           ('shot',        None, {'o2m': True}),
+	           ('scene',       None, {'o2m': True}),
+	           ('sequence',    None, {'o2m': True}),
+	           ('project',     None, {'o2m': True}),
+	           ('files',       []  , {'m2m': True}),
+	           ('users',       []  , {'m2m': True}),
+	           ('notes',       []  , {'m2m': True, 'retire_children': retire_note})]
+
+	def _get_column_values(columns):
+		data = {}
+		for col, default_value, options in columns:
+			if options.get('o2m'):
+				data[col+'_id'] = getattr(rec, col+'_id')
+			elif options.get('m2m'):
+				data[col] = [x.id for x in getattr(rec, col)]
+			else:
+				data[col] = getattr(rec, col)
+		return data
+
+	data = _get_column_values(columns)
+	data['environment'] = qshot.get_environment(minimal=True)
+
 	retire = Retired(entity_type=rec.__tablename__,
 	                 entity_id = rec.id,
 	                 code = rec.code,
 	                 projectname = rec.projectname,
-	                 data = {'asset_id': rec.asset_id,
-	                         'shot_id': rec.shot_id,
-	                         'sequence_id': rec.sequence_id,
-	                         'usernames': rec.usernames,
-	                         'users': [usr.id for usr in rec.users],
-	                         'notes': [n.id for n in rec.notes],
-	                         'project_id': rec.project_id,
-	                         'environment': qshot.get_environment(minimal=True) })
+	                 data = data)
+
 	retire.add_to_session()
 	_prnt(rec)
 
 	rec.code =  rec.code+'(RETIRED)'
 	rec.retired = True
 
-	values_before = [rec.project, rec.asset, rec.shot, rec.usernames, rec.users]
-	#values_before = [rec.project_id, rec.asset_id, rec.shot_id, rec.usernames, rec.users]
-	rec.project = None
-	rec.asset = None
-	rec.sequence = None
-	rec.shot = None
-	rec.usernames = None
-	rec.users = []
+	DEBUG = {
+	    'before': [rec.project, rec.asset, rec.shot, rec.usernames, rec.users,
+	               rec.users, rec.files, rec.notes]
+	}
+	def _unset_values(rec, columns):
+		for col, default_value, options in columns:
+			if options.get('retire_children'):
+				func = options['retire_children']
+				for x in getattr(rec, col):
+					func(x, False)
+					assert getattr(rec, col) == default_value
+			else:
+				setattr(rec, col, default_value)
+	_unset_values(rec, columns)
 
-	for x in rec.notes[:]:
-		retire_note(x, False)
-
-	values_after = [rec.project, rec.asset, rec.shot, rec.users]
-	assert values_after == [None, None, None, []]
-	assert rec.usernames in (None, '')
+	DEBUG['values_after'] = [rec.usernames, rec.project, rec.projectname,
+	                         rec.project_id, rec.asset, rec.asset_id,
+	                         rec.shot, rec.shot_id, rec.scene, rec.sequence,
+	                         rec.users, rec.files, rec.notes]
+	assert DEBUG['values_after']  == ['', None, None, None, None, None,
+	                                  None, None, None, None, [], [], []]
 
 	if commit:
 		rec.commit(catch_errors=False)
 
+def restore_task(id):
+	from qshot.sql.model import Project, Sequence, Shot, Version, Task, Retired, or_
+	retiree = Retired.query().filter(Retired.entity_type=='Task',
+	                                 Retired.entity_id==id,
+	                                 Retired.restored==False)
+	retiree = retiree.one()
+
+	task = Task.query_include_retired().filter(Take.id==id).one()
+
+	for typ, attr in (('Asset', 'asset'), ('Shot', 'shot'), ('Sequence', 'sequence'),
+	                  ('User', 'users'), ('Note', 'notes')):
+		pk = attr + '_id'
+		link = None
+		table = TABLES[typ]
+		if retiree.get(pk):
+			if typ in ('User', 'Note'):
+				link = table.find_one(table.id.in_(retiree.data[pk]))
+			else:
+				table = TABLES[typ]
+				link = table.find_one(table.id==retiree.data[pk])
+		if link:
+			setattr(task, attr, link)
+
+	retiree.restored = True
+	task.retired = False
+	task.code = task.code.replace('(RETIRED)','')
+	for n in task.notes:
+		n.code = n.code.replace('(RETIRED)','')
+
+	task.commit(catch_errors=False)
 
 def retire_note(rec, commit=True):
 	rec = resolve_entity('Note', rec)
@@ -448,6 +493,7 @@ def retire_take(rec, commit=True, totally=True):
 		return retire
 ##if __name__=='__main__':
 ##	retire_take(4423)
+
 
 def restore_take(id):
 	from qshot.sql.model import Project, Sequence, Shot, Version, Take, Retired, or_
@@ -566,3 +612,9 @@ def restore_shots():
 			print shot.code, version
 		r.restored = True
 		Shot.commit(catch_errors=False)
+
+
+
+__all__ = sorted([x for x in globals().copy() if x.startswith('retire')
+                  or x.startswith('purge')
+                  or x.startswith('restore')])
