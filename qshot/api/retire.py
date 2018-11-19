@@ -314,101 +314,159 @@ def purge_shots(shots, purgeproject='solan3_purgatory'):
 ##	for x in [25922]:
 ##		purge_shot(x)
 
-def retire_task(rec, commit=True):
-	rec = resolve_entity('Task', rec)
+class RetireEntity(object):
+	def __init__(self, id):
+		#self.record = resolve_entity(self.entity_type, record)
+		self.table = m.TABLES[self.entity_type]
+		if isinstance(id, self.table):
+			self.record = id
+		else:
+			self.record = self.table.query_include_retired(precommit=False)\
+			                        .filter(self.table.id==id).one()
 
-	data = {'environment': qshot.get_environment(minimal=True),}
-	columns = [('usernames',   ''  , {}),
-	           ('asset',       None, {'o2m': True}),
-	           ('shot',        None, {'o2m': True}),
-	           ('scene',       None, {'o2m': True}),
-	           ('sequence',    None, {'o2m': True}),
-	           ('project',     None, {'o2m': True}),
-	           ('files',       []  , {'m2m': True}),
-	           ('users',       []  , {'m2m': True}),
-	           ('notes',       []  , {'m2m': True, 'retire_children': retire_note})]
+		self.columns = self._columns()
+		self._debug = {'before': {}, 'after': {}}
 
-	def _get_column_values(columns):
-		data = {}
-		for col, default_value, options in columns:
-			if options.get('o2m'):
-				data[col+'_id'] = getattr(rec, col+'_id')
-			elif options.get('m2m'):
-				data[col] = [x.id for x in getattr(rec, col)]
-			else:
-				data[col] = getattr(rec, col)
+	def _get_data(self):
+		data = self._get_column_values()
+		data['environment'] = qshot.get_environment(minimal=True)
 		return data
 
-	data = _get_column_values(columns)
-	data['environment'] = qshot.get_environment(minimal=True)
+	def _get_column_values(self):
+		data = {}
+		for col, default_value, options in self.columns:
+			if options.get('o2m'):
+				col = col+'_id'
+				value = getattr(self.record, col)
+			elif options.get('m2m'):
+				value = [x.id for x in getattr(self.record, col)]
+			else:
+				value = getattr(self.record, col)
 
-	retire = Retired(entity_type=rec.__tablename__,
-	                 entity_id = rec.id,
-	                 code = rec.code,
-	                 projectname = rec.projectname,
-	                 data = data)
+			self._debug['before'][col] = value
+			data[col] = value
+			#setattr(self.record, col, value)
+		return data
 
-	retire.add_to_session()
-	_prnt(rec)
+	def _unset_values(self):
+		rec = self.record
+		rec.code =  rec.code+'(RETIRED)'
+		rec.retired = True
 
-	rec.code =  rec.code+'(RETIRED)'
-	rec.retired = True
-
-	DEBUG = {
-	    'before': [rec.project, rec.asset, rec.shot, rec.usernames, rec.users,
-	               rec.users, rec.files, rec.notes]
-	}
-	def _unset_values(rec, columns):
-		for col, default_value, options in columns:
+		for col, default_value, options in self.columns:
 			if options.get('retire_children'):
 				func = options['retire_children']
 				for x in getattr(rec, col):
 					func(x, False)
-					assert getattr(rec, col) == default_value
+					assert getattr(self.record, col) == default_value
 			else:
 				setattr(rec, col, default_value)
-	_unset_values(rec, columns)
 
-	DEBUG['values_after'] = [rec.usernames, rec.project, rec.projectname,
-	                         rec.project_id, rec.asset, rec.asset_id,
-	                         rec.shot, rec.shot_id, rec.scene, rec.sequence,
-	                         rec.users, rec.files, rec.notes]
-	assert DEBUG['values_after']  == ['', None, None, None, None, None,
-	                                  None, None, None, None, [], [], []]
+	def _create_retiree(self, add_to_session=True, **kwargs):
+		rec = self.record
+		retiree = Retired(entity_type=self.entity_type,
+		                  entity_id = rec.id,
+		                  code = rec.code,
+		                  projectname = rec.projectname,
+		                  data = kwargs)
+		if add_to_session:
+			retiree.add_to_session()
+		return retiree
 
-	if commit:
-		rec.commit(catch_errors=False)
+	def get_retiree(self):
+		try:
+			retiree = Retired.query()\
+				             .filter(Retired.entity_type==self.entity_type,
+				                     Retired.entity_id==self.record.id,
+				                     Retired.restored==False)
+			retiree = retiree.one()
+			return retiree
+		except:
+			pass
 
-def restore_task(id):
-	from qshot.sql.model import Project, Sequence, Shot, Version, Task, Retired, or_
-	retiree = Retired.query().filter(Retired.entity_type=='Task',
-	                                 Retired.entity_id==id,
-	                                 Retired.restored==False)
-	retiree = retiree.one()
 
-	task = Task.query_include_retired().filter(Take.id==id).one()
+class RetireTask(RetireEntity):
+	entity_type = 'Task'
 
-	for typ, attr in (('Asset', 'asset'), ('Shot', 'shot'), ('Sequence', 'sequence'),
-	                  ('User', 'users'), ('Note', 'notes')):
-		pk = attr + '_id'
-		link = None
-		table = TABLES[typ]
-		if retiree.get(pk):
-			if typ in ('User', 'Note'):
-				link = table.find_one(table.id.in_(retiree.data[pk]))
-			else:
-				table = TABLES[typ]
-				link = table.find_one(table.id==retiree.data[pk])
-		if link:
-			setattr(task, attr, link)
+	def _columns(self):
+		columns = [('usernames',   ''  , {}),
+			       ('asset',       None, {'o2m': True, 'link_type': 'Asset'}),
+			       ('shot',        None, {'o2m': True, 'link_type': 'Shot'}),
+			       ('scene',       None, {'o2m': True, 'link_type': 'Scene'}),
+			       ('sequence',    None, {'o2m': True, 'link_type': 'Sequence'}),
+			       ('project',     None, {'o2m': True, 'link_type': 'Project'}),
+			       ('files',       []  , {'m2m': True, 'link_type': 'Assetfile'}),
+			       ('users',       []  , {'m2m': True, 'link_type': 'User'}),
+			       ('notes',       []  , {'m2m': True, 'link_type': 'Note',
+		                                  'retire_children': retire_note})]
+		return columns
 
-	retiree.restored = True
-	task.retired = False
-	task.code = task.code.replace('(RETIRED)','')
-	for n in task.notes:
-		n.code = n.code.replace('(RETIRED)','')
+	def retire(self, commit=True):
+		rec = self.record
+		if self.record.retired:
+			raise qshot.exc.QshotError('Record is retired already')
+		self.data = self._get_data()
+		retiree = self._create_retiree(**self.data)
 
-	task.commit(catch_errors=False)
+		DEBUG = {
+			'before': [rec.project, rec.asset, rec.shot, rec.usernames, rec.users,
+			           rec.users, rec.files, rec.notes]
+		}
+		self._unset_values()
+
+		DEBUG['values_after'] = [rec.usernames, rec.project, rec.projectname,
+			                     rec.project_id, rec.asset, rec.asset_id,
+			                     rec.shot, rec.shot_id, rec.scene, rec.sequence,
+			                     rec.users, rec.files, rec.notes]
+		assert DEBUG['values_after']  == ['', None, None, None, None, None,
+			                              None, None, None, None, [], [], []]
+
+		if commit:
+			rec.commit(catch_errors=False)
+
+	def restore(self, commit=True):
+		retiree = self.get_retiree()
+		if not retiree:
+			print 'fuick'
+			return
+		if retiree.restored:
+			raise qshot.exc.QshotError('Record is retired already')
+		data = retiree.data
+
+		for col, d, options in self.columns:
+			if options.get('o2m') or options.get('o2m') and data.get(col+'_id'):
+				link_id = data.get(col+'_id')
+				if link_id:
+					table = m.TABLES[options['link_type']]
+					linked_record = table.find(table.id==link_id)
+					if linked_record:
+						setattr(self.record, col, linked_record[0])
+			elif options.get('m2m') and data.get(col):
+				table = m.TABLES[options['link_type']]
+				linked_records = table.find(table.id.in_([x for x in data[col]]))
+				setattr(table, col, linked_records)
+			elif (data.get(col) is not None
+			      and not options.get('o2m') and not options.get('m2m')):
+				setattr(self.record, col, data[col])
+
+		retiree.restored = True
+		self.record.retired = False
+		self.record.code = self.record.code.replace('(RETIRED)','')
+		for n in self.record.notes:
+			n.code = n.code.replace('(RETIRED)','')
+
+		if commit:
+			task.commit(catch_errors=False)
+
+def retire_task(record, commit=True):
+	ret = RetireTask(record)
+	ret.retire(commit)
+	return ret
+
+def restore_task(record, commit=True):
+	ret = RetireTask(record)
+	ret.restore(commit)
+	return ret
 
 def retire_note(rec, commit=True):
 	rec = resolve_entity('Note', rec)
