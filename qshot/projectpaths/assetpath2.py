@@ -140,34 +140,83 @@ assetpath_from_entity = ap2_assetdir_from_entity
 
 def ap2_default_folders(parent_dir, step, assetname,
                         safe=True, default_create=True):
-	parent_dir = normpath(parent_dir)
-	if not parent_dir.endswith('/'+step):
+	"""
+	Design
+	N:/sabeltann/asset/char/ballefar/design
+	N:/sabeltann/asset/char/ballefar/reference
+	--------------------------------------------------
+	Model
+	N:/sabeltann/asset/char/ballefar/model/dev
+	N:/sabeltann/asset/char/ballefar/output/model
+	N:/sabeltann/asset/char/ballefar/texture/__default/v001
+	N:/sabeltann/asset/char/ballefar/texture/dev
+	N:/sabeltann/asset/char/ballefar/texture/fbx
+	--------------------------------------------------
+	Look
+	N:/sabeltann/asset/char/ballefar/look/dev
+	N:/sabeltann/asset/char/ballefar/output/look
+	N:/sabeltann/asset/char/ballefar/texture/__default/v001
+	N:/sabeltann/asset/char/ballefar/texture/dev
+	N:/sabeltann/asset/char/ballefar/texture/fbx
+	--------------------------------------------------
+	Fur
+	N:/sabeltann/asset/char/ballefar/fur/dev
+	N:/sabeltann/asset/char/ballefar/output/fur
+	--------------------------------------------------
+	Shapes
+	N:/sabeltann/asset/char/ballefar/shapes/dev
+	--------------------------------------------------
+	Setdress
+	N:/sabeltann/asset/char/ballefar/setdress/dev
+	--------------------------------------------------
+	Rig
+	N:/sabeltann/asset/char/ballefar/rig/dev
+	--------------------------------------------------
+	Cloth
+	N:/sabeltann/asset/char/ballefar/cloth/dev
+	--------------------------------------------------
+	Assfx
+	N:/sabeltann/asset/char/ballefar/assfx/dev
+
+	"""
+	parent_dir = Path(parent_dir).normpath().fslash
+	if not parent_dir.splitall()[-1].lower() == step.lower():
 		asset_root = parent_dir
 		parent_dir = parent_dir+'/'+step
 	else:
-		asset_root = parent_dir.replace('/'+step, '')
+		asset_root = parent_dir.parent
 
 	if safe:
 		assetname = h.str_safe(assetname)
 	parent_dir = Path(parent_dir)
 
 	if step=='design':
-		folders = [parent_dir, parent_dir / 'reference']
-	elif step=='texture':
+		folders = [parent_dir, parent_dir.parent / 'reference']
+	elif step in ('look', 'texture', 'model'):
 		# Texture is not an actual pipeline step at the moment, but the modellers
 		# will need to export an fbx manually to the texture folder, so create the
 		# texture folders when creating the model folders.
-		folders = [parent_dir/'dev/fbx',
-		           parent_dir/'_default/v001']
+		folders = [
+		    parent_dir / 'dev',
+		    asset_root  /'texture/dev',
+		    asset_root  /'texture/fbx',
+		    asset_root  /'texture/__default/v001'
+		]
+		#if step=='look':
+		#	folders.extend([
+		#	    parent_dir  / 'fbx',
+		#	    parent_dir  / '__default/v001'
+		#	])
 	else:
 		folders = [parent_dir / 'dev']
 
-	if step=='model':
-		texture_folders = ap2_default_folders(parent_dir.replace('/model','/texture'),
-		                                      'texture', assetname,
-		                                      safe=safe, default_create=default_create)
-		folders.extend(texture_folders)
-	if step in ('model','look'):
+
+##	if step=='model':
+##		texture_folders = ap2_default_folders(parent_dir.replace('/model','/look'),
+##		                                      'texture', assetname,
+##		                                      safe=safe, default_create=default_create)
+##		folders.extend(texture_folders)
+	if step in ('model', 'fur', 'look'):
 		folders.append(Path(asset_root, 'output', step))
 
 	return sorted(folders)
@@ -175,7 +224,7 @@ def ap2_default_folders(parent_dir, step, assetname,
 
 def ap2_default_files(parent_dir, step, assetname,
                       safe=True, default_create=True):
-	parent_dir = normpath(parent_dir)
+	parent_dir = Path(parent_dir).normpath().fslash
 	if not parent_dir.endswith('/'+step):
 		parent_dir = parent_dir+'/'+step
 	if safe:
@@ -207,37 +256,22 @@ def ap2_default_files2(asset, step): # , safe=True
 	return paths
 
 
+##if __name__=='__main__':
+##	PROJECT = {'code': 'MyMovie', 'path_root': 'X:/MyMovie'}
+##	ASSET = {'code': 'bunny', 'type': 'Char'}
+##	ID = 8219
+##	print 'ass root    ', assetpath_from_entity(ID)
+##	print 'model       ', assetpath_from_entity(ID, 'model')
+##	print 'model mb    ', assetpath_from_entity(ID, 'model', default_pubfile=True)
+##	print 'model/dev/ma', assetpath_from_entity(ID, 'model', default_devfile=True)
+
 if __name__=='__main__':
-	PROJECT = {'code': 'MyMovie', 'path_root': 'X:/MyMovie'}
-	ASSET = {'code': 'bunny', 'type': 'Char'}
-	ID = 8219
-	print 'ass root    ', assetpath_from_entity(ID)
-	print 'model       ', assetpath_from_entity(ID, 'model')
-	print 'model mb    ', assetpath_from_entity(ID, 'model', default_pubfile=True)
-	print 'model/dev/ma', assetpath_from_entity(ID, 'model', default_devfile=True)
+	import qshot.config_tasks as cnf
+	steps = cnf.get_steps3('Asset', 'sabeltann')
+	for st in steps:
+		print '-'*50
+		print st.name
+		print '\n'.join(ap2_default_folders('N:/sabeltann/asset/char/ballefar',
+		                                    st.code, 'ballefar'))
 
-
-# QSHOT 2:
-# contextMenu:
-"""
-main.py,  line 1077
-  main(*sys.argv)
-main.py,  line 1058, in main
-  **kwargs)
-window.py,  line 79, in launch
-  return launch(self, *args, **kwargs)
-launch.py,  line 153, in launch
-  sys.exit(app.exec_())
-view.py,  line 1243, in contextMenu
-  menu.exec_(globalPosition)
-asset_menu.py,  line 21, in _openDirCommand
-  self.signal_command.emit('open_dir_2018', {})
-entity_page.py,  line 391, in <lambda>
-  self.CONTROLLER.signal_command.connect(lambda *x: self._command_delegator(*x))
-entity_page.py,  line 1223, in _command_delegator
-  self.APP.open_dir(entities, page=self, **args)
-application.py,  line 173, in open_dir
-  selected_task_step=args.get('selected_task_step'))
-asset_actions.py,  line 43, in open_asset_folders
-  paths = _get_asset_paths(entities, selected_task_step)
-"""
+	#for step in ('design', 'model', look, 'fur',
