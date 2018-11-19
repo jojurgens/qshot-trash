@@ -1,3 +1,4 @@
+import sys
 import qshot
 from qshot import Path
 import qshot.projectpaths.assetpath2 as assetpath2
@@ -140,7 +141,8 @@ def create_asset_step_files(widget, assetdata, step, task=None, create_rootdir=F
 		except Exception as err:
 			if widget:
 				import qshot.lib.debug
-				qshot.lib.debug.show_stacktrace(widget, err, 'Damnit', raise_exception=False)
+				qshot.lib.debug.show_stacktrace(widget, err, 'Damnit',
+				                                raise_exception=False)
 
 			# Reraise the original exception
 			widget.setCursor(Qt.ArrowCursor)
