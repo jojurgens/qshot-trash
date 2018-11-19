@@ -587,13 +587,17 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 				task_column.hidden = True
 			if self.projectname=='solan3':
 				task_column.hidden = True
+			if (self.projectname=='sabeltann'
+			    and step in ('assetsim', 'vfx', 'clothsim', 'hairsim', 'preview')):
+				task_column.hidden = True
+
 			#if self.projectname in ('STOPMOTION_animatic35', ':# and step not in ('anim', 'light'):
 			#	task_column.hidden = True
 			self._columns_config.insert(i, task_column)
 
 			# 'cellClass':prdate.TaskDateCell2,
-			if self.projectname=='elias'\
-			   and step in ('block','anim','water','cache_anim','light','render','comp'):
+			if self.projectname == 'elias':
+				#and step in ('block','anim','water','cache_anim','light','render','comp'):
 				i += 1
 				self._columns_config.insert(i, ('task:%s.status_changed'%step,
 				                                '%s Status Changed' % step.capitalize(),
