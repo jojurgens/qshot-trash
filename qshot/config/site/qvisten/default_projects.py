@@ -164,7 +164,7 @@ for x in default_projects.values():
 if os.getenv('QSHOT_SQLITE'):
 	default_projects['default'] = default_projects['big_buck_bunny']
 else:
-	default_projects['default'] = default_projects['kutoppen']
+	default_projects['default'] = default_projects['sabeltann']
 
 import qshot
 if qshot.LOCATION=='animando':

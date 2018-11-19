@@ -209,8 +209,8 @@ def _taskMenu_assetCommands(parent=None):
 	assetpaths = _get_asset_paths(entities, step)
 
 	for assetname, (assetdata, step, stepdir) in  assetpaths.items():
-		create, exists = create_files._get_what_to_create(stepdir, step, assetname,
-		                                                  default_create=True)
+		create, exists = crfgui._get_what_to_create(stepdir, step, assetname,
+		                                            default_create=True)
 		files_missing.extend(create)
 		files_exists.extend(exists)
 
@@ -218,6 +218,7 @@ def _taskMenu_assetCommands(parent=None):
 		qth.makeAction(parent,
 		               'Open %s Dev File' % step.capitalize(),
 		               lambda: launch_file(parent, entities[0], step),
+		               enabled = False,
 		               icon = qicons.apps.maya)
 	qth.makeAction(parent,
 	               'Open %s Folder' % step.capitalize(),
