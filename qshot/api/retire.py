@@ -433,6 +433,18 @@ class RetireTask(RetireEntity):
 			raise qshot.exc.QshotError('Record is retired already')
 		data = retiree.data
 
+		self._restore_values(data)
+
+		retiree.restored = True
+		self.record.retired = False
+		self.record.code = self.record.code.replace('(RETIRED)','')
+		for n in self.record.notes:
+			n.code = n.code.replace('(RETIRED)','')
+
+		if commit:
+			task.commit(catch_errors=False)
+
+	def _restore_values(self, data):
 		for col, d, options in self.columns:
 			if options.get('o2m') or options.get('o2m') and data.get(col+'_id'):
 				link_id = data.get(col+'_id')
@@ -446,17 +458,8 @@ class RetireTask(RetireEntity):
 				linked_records = table.find(table.id.in_([x for x in data[col]]))
 				setattr(table, col, linked_records)
 			elif (data.get(col) is not None
-			      and not options.get('o2m') and not options.get('m2m')):
+		          and not options.get('o2m') and not options.get('m2m')):
 				setattr(self.record, col, data[col])
-
-		retiree.restored = True
-		self.record.retired = False
-		self.record.code = self.record.code.replace('(RETIRED)','')
-		for n in self.record.notes:
-			n.code = n.code.replace('(RETIRED)','')
-
-		if commit:
-			task.commit(catch_errors=False)
 
 def retire_task(record, commit=True):
 	ret = RetireTask(record)
@@ -676,3 +679,12 @@ def restore_shots():
 __all__ = sorted([x for x in globals().copy() if x.startswith('retire')
                   or x.startswith('purge')
                   or x.startswith('restore')])
+
+##from qshot.sql.model import Task
+##from qshot.api.retire import retire_task
+##
+##if __name__=='__main__':
+##	tasks = Task.find(Task.projectname=='sabeltann', Task.step=='setdress')
+##	for t in tasks:
+##		retire_task(t, False)
+##	Task.commit()
