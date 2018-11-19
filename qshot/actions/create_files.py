@@ -23,7 +23,13 @@ def _resolve_arguments(ctx_ent, step):
 	else:
 		context = None
 		entity = ctx_ent
-		project = entity['project']
+		if 'project' in entity:
+			project = entity['project']
+		else:
+			# You piece of shit, Jurgens. Why don't Task page entities have project?
+			from qshot.api import ProjectCache
+			project = ProjectCache.get(entity['project_id'])
+			entity['project'] = project
 	step = step or context.step
 	return entity, project, step
 

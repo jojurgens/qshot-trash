@@ -4,7 +4,7 @@
 
 import sys
 import qshot
-from qshot import Path
+from qshot import Path, api
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.QtGui import QMessageBox as qtmsg
 import qshot.qt.qthelpers as qth
@@ -16,7 +16,7 @@ import bloody_mess as mess
 import create_files
 import launch_files
 
-def taskMenu_assetCommands(parent=None):
+def taskMenu_assetCommands(parent):
 	"""
 	Asset related commands shown in top of Task summary menu.
 	Called by Asset contextmenu when right clicking tasks, and by Task context menu.
@@ -84,13 +84,18 @@ def batch_create_asset_step_files(widget, rows, create_rootdir=False, error_call
 		return
 
 	if rows[0].sourcedata['entity_type']=='Task':
-		assetdata = Asset.find_one(Asset.id==rows[0].sourcedata['asset_id']).extract()
+		assetdata = api.find_one('Asset', id=rows[0].sourcedata['asset_id'],
+		                         map_entity=False)
 		task = rows[0].sourcedata
 		step = task['step']
 	else:
 		assetdata = rows[0].sourcedata
 		step = rows[0].kolumnConfig.step
 		task = [t for t in assetdata[qshot._RELX+'tasks'] if t['step']==step]
+		if not task:
+			QtGui.QMessageBox.critical(widget, 'Error', "Task doesn't exist",
+			                           QtGui.QMessageBox.Ok)
+			return
 		task = task[0]
 
 	# Assert that asset type has been set, and that asset.path_root is valid if it has been set
@@ -101,7 +106,7 @@ def batch_create_asset_step_files(widget, rows, create_rootdir=False, error_call
 			item.cell(column).highlightCell(item.parent().model(), (200,1,1), 4000)
 		except:
 			pass
-		Critical(widget, 'Error', message, QtGui.QMessageBox.Ok)
+		QtGui.QMessageBox.critical(widget, 'Error', message, QtGui.QMessageBox.Ok)
 		return
 
 	create_asset_step_files(widget, assetdata, step, task, create_rootdir=False)

@@ -1121,7 +1121,7 @@ class EntityPage(object):
 			if not entities:
 				self.app18.gui.show_warning('Nothing selected.')
 				return
-			self.app18.gui.open_dir(entities, **args)
+			self.app18.open_dir(entities, **args)
 
 		elif what == 'reload_subtab':
 			if hasattr(self, 'PARENT_DETAILS_PAGE'):
@@ -1324,7 +1324,7 @@ class EntityPage(object):
 			return
 
 		entities = [x.sourcedata for x in rows]
-		self.app18.gui.open_dir(entities)
+		self.app18.open_dir(entities)
 
 	def cmd_create(self):
 		self._log.debug('')

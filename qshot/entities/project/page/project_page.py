@@ -155,9 +155,10 @@ class Page(entity_page.EntityPage):
 
 		def thing_exists(thing):
 			if not Path(thing).exists():
-				self.show_error(("Could not find %s\n"
-					             "It may have been moved, or you don't have access to the server it's on")% thing,
-					            '%s not found'%what.capitalize())
+				msg = ("Could not find %s\n"
+				       "It may have been moved, or you don't have access to the"
+				       "server it's on") % thing
+				self.app18.show_error(msg, '%s not found' % what.capitalize())
 				return False
 			return True
 

@@ -136,6 +136,20 @@ class QshotApp(qshot.core.Application):
 		if exit:
 			sys.exit(0)
 
+	def __commands(self): pass
+	# Not completely sure if we want this directly on app - we'll see
+
+	def open_dir(self, entities, selected_task_step=''):
+		if not entities:
+			self.gui.show_warning('Nothing selected.')
+			return
+		import qshot.actions.open_dir as ac
+		ac.open_dir(app = self,
+	                window = self.window,
+	                page = self.window.qurrentPage,
+	                entities = entities,
+		            selected_task_step = selected_task_step)
+
 
 class Gui(qshot.core.Gui):
 
@@ -260,17 +274,6 @@ viewManager() viewManager
 	# COMMANDS
 	#---------------------------------------------------------------------------
 	def __commands(self): pass
-
-	def open_dir(self, entities, selected_task_step=''):
-		if not entities:
-			self.gui.show_warning('Nothing selected.')
-			return
-		import qshot.actions.open_dir as ac
-		ac.open_dir(app = self.app,
-	                window = self.window,
-	                page = self.window.qurrentPage,
-	                entities = entities,
-		            selected_task_step = selected_task_step)
 
 
 	_vlc_widget = None
