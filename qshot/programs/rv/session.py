@@ -1,4 +1,6 @@
+from fnmatch import fnmatch
 import qshot
+from qshot import constants as c
 BETA = qshot.__version__.startswith('3')
 OVERLAY = True
 import qshot.config as CONFIG
@@ -286,8 +288,15 @@ def _do_cut(cut, options, i, rvio=False):
 
 	_debug_cut_source5 = cut['source']
 
-
-
+	# -------------------------------------------------------------------------
+	# Truly primitive hack to replace footage with copy on faster server
+	if (options.get(c.RV_FAST)
+	    and (fnmatch(cut['source'], 'N:/sabeltann/footage/*/shots/*/output_*/v*/*.jpg')
+	         or fnmatch(cut['source'], 'N:/output/render/*/shots/*/*/*.png'))):
+		newpath = cut['source'].replace('N:/', 'X:/')
+		#if Path(newpath).parent.exists():
+		cut['source'] = newpath
+	# -------------------------------------------------------------------------
 
 ##	if IS_HAKKE_MOVIE or not cut['audio'] or cut['audio'].endswith('-1'):
 ##		cut['audio'] = ''

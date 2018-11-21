@@ -52,6 +52,7 @@ class Config(DictMixin):
 	        'matte':            (None, None),
 	        'playback_range':   {},
 	        'show_selected_step_only': False,
+	        C.RV_FAST:          False,
 	        'handle_length':    {'default': (2,2),
 	                             'solan':   {'default': (6,6)},
 	                             'solan2': {

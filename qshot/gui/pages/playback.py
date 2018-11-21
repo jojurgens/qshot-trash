@@ -317,11 +317,12 @@ class PlaybackSettingsMenu(SettingsMenu):
 ##				                   tooltip='Quicktime sucks')
 ##			quicktime.setChecked(PLAYBACK['quicktime_in_rv'])
 		self._actions_handles()
+		self.addSeparator()
 
-		self.createAction('Only Show Selected Step', 'show_selected_step_only',
-		                  lambda x: self.setSettingsValue('show_selected_step_only', x),
-		                  tooltip = "If no version exists for selected step, show latest version with any other step.",
-		                  checked = self.config_global.playback.get(c.show_selected_step_only, False))
+		self.createAction('Faster Loading (hopefully)', c.RV_FAST,
+		                  lambda x: self.setSettingsValue(c.RV_FAST, x),
+		                  tooltip = "Sabeltann only: Play footage from a faster server",
+		                  checked = self.config_global.playback.get(c.RV_FAST, False))
 
 
 		if CONFIG.debug['show_menu_labels']:
