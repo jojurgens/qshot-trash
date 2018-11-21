@@ -134,7 +134,7 @@ class PlaybackMixin(object):
 
 
 	def cmd_play(self, slectedOnly=False, step='', I_MEAN_CONVERT=False,
-	             play_neighbors=False, do_play = True):
+	             play_neighbors=False, do_play=True, showBusyCursor=True):
 		self._debug('PLAY')
 		slected = self.get_selected_entities()
 		if self.page_type=='Task':
@@ -190,6 +190,12 @@ class PlaybackMixin(object):
 	                 error_callback=self.show_error)
 		if rrvv and do_play:
 			rrvv.play()
+			if showBusyCursor:
+				# FIXME: This won't work when called from ToolBar buttons.
+				#        We have to set buttton as cursor target then.
+				# Maybe we dont want to show cursor when using RvPush?
+				self.APP.setBusyCursor(restore=1000,
+				                    widget=self.CONTROLLER.views.currentView)
 
 		return rrvv
 
@@ -292,10 +298,17 @@ class PlaybackSettingsMenu(SettingsMenu):
 		                  lambda x: self.setSettingsValue('skip_omit', x),
 		                  tooltip="Don't play shots with status Omit.",
 		                  checked = self.config_global.playback.get('skip_omit'))
+
 		self.createAction('Skip SubShots', 'skip_subshots',
 		                  lambda x: self.setSettingsValue('skip_subshots', x),
 		                  tooltip="Don't play subshots.",
 		                  checked = self.config_global.playback.get('skip_subshots'))
+
+		self.createAction('Only Show Selected Step', 'show_selected_step_only',
+		                  lambda x: self.setSettingsValue('show_selected_step_only', x),
+		                  tooltip = "If no version exists for selected step, show latest version with any other step.",
+		                  checked = self.config_global.playback.get(c.show_selected_step_only, False))
+		self.addSeparator()
 
 		# quicktime_in_rv
 ##		if self.config_page['project']=="odd" and 'qshot-dev' in __file__:
@@ -622,10 +635,12 @@ class PlaybackButtons(object):
 	def _emit_play(self, *x):
 		self._signal('emit play')
 		self.play.emit()
+		self.APP.setBusyCursor(restore=1000, widget=self)
 
 	def _emit_play_selected(self, *x):
 		self._signal('emit play_selected')
 		self.play_selected.emit()
+		self.APP.setBusyCursor(restore=1000, widget=self)
 
 	def _emit_play_both_solan_hack(self, *x):
 		self._signal('emit play_both_solan_hack')
