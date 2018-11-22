@@ -403,6 +403,7 @@ class _Constants:
 
 	VERSION_HACK_this_is_the_step_we_want = 'VERSION_HACK_this_is_the_step_we_want'
 	show_selected_step_only = 'show_selected_step_only'
+	RV_FAST = 'faster_server'
 
 	# Refactoring Assetfile; Asset.files etc
 	# The table and properties will be renamed eventually

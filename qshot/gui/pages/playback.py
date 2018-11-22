@@ -82,7 +82,8 @@ class PlaybackMixin(object):
 		if value=='False': value = False
 		self.app18.preferences2018.playPrefs[key] = value
 
-	def cmd_play(self, slectedOnly=False, step='', play_neighbors=False, do_play=True):
+	def cmd_play(self, slectedOnly=False, step='', play_neighbors=False,
+				 do_play=True, showBusyCursor=True):
 		self._debug('PLAY')
 		slected = self.get_selected_entities()
 		if self.page_type=='Task':
@@ -130,6 +131,12 @@ class PlaybackMixin(object):
 	                 error_callback = self.app18.gui.show_error) # step arg is 2.4
 		if rrvv and do_play:
 			rrvv.play()
+			if showBusyCursor:
+				# FIXME: This won't work when called from ToolBar buttons.
+				#        We have to set buttton as cursor target then.
+				# Maybe we dont want to show cursor when using RvPush?
+				self.APP.setBusyCursor(restore=1000,
+				                    widget=self.CONTROLLER.views.currentView)
 
 		return rrvv
 
@@ -186,17 +193,23 @@ class PlaybackSettingsMenu(SettingsMenu):
 		                  tooltip="Don't play subshots.",
 		                  checked = settings['skip_subshots'])
 
+		self.createAction('Only Show Selected Step', 'show_selected_step_only',
+		                  lambda x: self.setSettingsValue('show_selected_step_only', x),
+		                  tooltip = "If no version exists for selected step, show latest version with any other step.",
+		                  checked = settings.get(c.show_selected_step_only, False))
 		# quicktime_in_rv
 ##		if self.config_page['project']=="odd" and 'qshot-dev' in __file__:
 ##			quicktime = self.createAction('Play Quicktimes in Rv', 'quicktime_in_rv', None,
 ##				                   lambda x: self.setSettingsValue('quicktime_in_rv', x),
 ##				                   tooltip='Quicktime sucks')
 ##			quicktime.setChecked(PLAYBACK['quicktime_in_rv'])
+		self.addSeparator()
 
-		self.createAction('Only Show Selected Step', 'show_selected_step_only',
-		                  lambda x: self.setSettingsValue('show_selected_step_only', x),
-		                  tooltip = "If no version exists for selected step, show latest version with any other step.",
-		                  checked = settings.get(c.show_selected_step_only, False))
+		self.createAction('Faster Loading (hopefully)', c.RV_FAST,
+		                  lambda x: self.setSettingsValue(c.RV_FAST, x),
+		                  tooltip = "Sabeltann only: Play footage from a faster server",
+		                  checked = settings.get(c.RV_FAST, False))
+
 
 		if CONFIG.debug['show_menu_labels']:
 			qth.makeAction(self, 'm-2232')
@@ -536,6 +549,7 @@ class StepCombo(QtGui.QComboBox):
 			layout.addWidget(self)
 
 		self.fill(steps)
+		#self.app.setBusyCursor(restore=1000, widget=self)
 
 	def fill(self, steps):
 		self.steps = steps

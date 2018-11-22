@@ -51,6 +51,7 @@ import step_status_config_knerten4 as conf_k4
 import step_status_config_elias as conf_elias
 import qshot.configg.step_status_config_kutoppen as conf_kutoppen
 import qshot.configg.step_status_config_sabeltann as conf_sabeltann
+import qshot.configg.step_status_config_knutsen2 as conf_knutsen2
 import step_status_config_olsenbanden_2016 as conf_olsen
 import step_status_config_test_project as conf_test_project
 
@@ -136,7 +137,8 @@ STEP_STATUS_CONFIG = _(
                       'layout','block','anim','sim','light','render',CLEAN,
                       'denoise', VFX,'comp','geotrack','plate','mocap',
                       'shoot', 'clean','slap', 'offline', 'color2d',
-                      'water','cache_anim','assetsim', 'preview'],
+                      'water','cache_anim','assetsim', 'preview',
+                      'clothsim', 'hairsim'],
 
     playable_steps_2 = _( # @049231
         knutsen = ('layout', 'block', 'anim', 'sim',  'render', 'comp'),
@@ -325,6 +327,7 @@ STEP_STATUS_CONFIG = _(
         elias     = conf_elias.ELIAS_PIPELINE_STEPS,
         kutoppen  = conf_kutoppen.PIPELINE_STEPS,
         sabeltann = conf_sabeltann.PIPELINE_STEPS,
+        knutsen2  = conf_knutsen2.PIPELINE_STEPS,
         olsenbanden_2016 = conf_olsen.PIPELINE_STEPS,
         olsenbanden_2017 = conf_olsen.PIPELINE_STEPS,
 
@@ -511,13 +514,16 @@ def get_step_icon(step):
 	    'render': qicons2.tasks.render_12,
 	    'preview':qicons2.tasks.render_12,
 	    'assfx':  qicons2.tasks.fx_12,
-	    'assetsim': qicons2.filetypes.document_12,
+	    'assetsim': qicons2.tasks.fx_12,
 	    'vfx':    qicons2.tasks.fx_12,
 	    'comp':   qicons2.tasks.comp_12,
 	    'cleanup':qicons2.tasks.cleanup_12,
 	    'clean':  qicons2.tasks.cleanup_12,
 	    'water':  qicons2.qshot.water,
 	    'cache_anim': qicons2.filetypes.document_12,
+	    'hairsim': qicons2.qshot.fur,
+	    'clothsim':qicons2.qshot.cloth,
+
 
 	    # asset
 	    'design':   qicons2.qshot.design,

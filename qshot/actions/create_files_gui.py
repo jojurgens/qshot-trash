@@ -127,14 +127,14 @@ def create_asset_step_files(widget, assetdata, step, task=None, create_rootdir=F
 	# Error warning, return
 	if not files_create and not files_exist:
 		Critical(widget, 'Error', ('Couldn\'t figure out what needs to be created. '
-		                           'Please complain to Jo', qtMsg.Ok))
+		                           'Please complain to Jo', qtmsg.Ok))
 		return
 
 	# All files exist, return
 	if not files_create:
 		message = '<h3>%s</h3>All default files already exist.' % assetdata['code']
 		if widget:
-			qtmsg.warning(widget, 'Warning', message, qtMsg.Ok)
+			qtmsg.warning(widget, 'Warning', message, qtmsg.Ok)
 		else:
 			print(message)
 		return
@@ -178,6 +178,8 @@ def create_asset_step_files(widget, assetdata, step, task=None, create_rootdir=F
 			# Reraise the original exception
 			widget.setCursor(Qt.ArrowCursor)
 			raise type(err), err, sys.exc_info()[2]
+	elif reply==qtmsg.Cancel:
+		return
 
 	ma_files = [f for f in files_create if f.endswith('.ma')]
 	if ma_files:

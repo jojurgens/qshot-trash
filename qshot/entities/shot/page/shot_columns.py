@@ -328,10 +328,13 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 				task_column.hidden = True
 			if projectname=='solan3':
 				task_column.hidden = True
+			if (self.projectname=='sabeltann'
+			    and step in ('assetsim', 'vfx', 'clothsim', 'hairsim', 'preview')):
+				task_column.hidden = True
 			self._columns_config.insert(i, task_column)
 
-			if projectname=='elias'\
-			   and step in ('block','anim','water','cache_anim','light','render','comp'):
+			if self.projectname=='elias':
+				#and step in ('block','anim','water','cache_anim','light','render','comp'):
 				i += 1
 				self._columns_config.insert(i, ('task:%s.status_changed'%step,
 				                                '%s Status Changed' % step.capitalize(),
