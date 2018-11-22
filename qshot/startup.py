@@ -254,7 +254,7 @@ def get_environment(minimal=False, sys_path=True):
 	syspath2 = '\n'.join(syspath2)
 
 	version1 = qshot.__version__
-	version2 = qshot.__detailed_version__
+	version2 = qshot.__version__
 	if version2 and version2!=version1:
 		version2 += '\n'
 

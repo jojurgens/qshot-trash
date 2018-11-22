@@ -68,7 +68,7 @@ class MsSyncWindow(QtGui.QMainWindow):
 		self.DICT = self.__dict__
 		self.setWindowTitle(u"%s (%s - Qshot %s with Cheese)" % (__init__._gui_name,
 		                                                      __init__.__version__,
-		                                                      qshot.__detailed_version__))
+		                                                      qshot.__version__))
 		self.resize(1200, 900)
 
 	def buildMainGui(self):

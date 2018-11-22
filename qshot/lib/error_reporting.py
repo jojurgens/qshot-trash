@@ -243,7 +243,7 @@ class CatchErrorContext():
 ##		return rollbar
 ##	else:
 ##		environment = get_environment()
-##		version = __detailed_version__
+##		version = __version__
 ##
 ##		if ROOT_EXTERNAL not in _sys.path:
 ##			_sys.path.append(ROOT_EXTERNAL)

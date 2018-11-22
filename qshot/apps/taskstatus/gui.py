@@ -571,9 +571,9 @@ class StatusWindow(MainWindow):
 
 		##import database_config
 		##if database_config.mysql_test_database:
-		##	self.setWindowTitle('Schedule/Status [TEST DB] Qshot %s' % qshot.__detailed_version__)
+		##	self.setWindowTitle('Schedule/Status [TEST DB] Qshot %s' % qshot.__version__)
 		##else:
-		self.setWindowTitle('Schedule/Status - Qshot %s' % qshot.__detailed_version__)
+		self.setWindowTitle('Schedule/Status - Qshot %s' % qshot.__version__)
 
 		self.setWindowIcon(qicons2.launcher.calendar.QIcon)
 		if defaultWidth and defaultHeight:

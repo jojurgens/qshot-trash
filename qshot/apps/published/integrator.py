@@ -258,7 +258,7 @@ class SceneOperation(object):
 				    'operation': operation,
 				    'scene':     scene,
 				    'scene_date':scene.modified().datetime,
-				    'qshot_version': qshot.__detailed_version__
+				    'qshot_version': qshot.__version__
 				}
 				if context.task:
 					data['task'] = {'code': context.task['code'],

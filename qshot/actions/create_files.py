@@ -131,7 +131,7 @@ def inject_metadata(mayafile, step, entity, write=True):
 		    '\nfileInfo "entity_code" "{code}";'
 		    '\nfileInfo "entity_id" "{id}";'
 		    '\n\n// end of qshot custom entity\n'
-		    ).format(qshot_version = qshot.__detailed_version__,
+		    ).format(qshot_version = qshot.__version__,
 		             step = step, **data)
 	else:
 		header += (
@@ -140,7 +140,7 @@ def inject_metadata(mayafile, step, entity, write=True):
 		    '\nfileInfo "entity_type" "Asset";'
 		    '\nfileInfo "step" "{step}";\n'
 		    '\n// end of qshot custom entity\n'
-		    ).format(qshot_version = qshot.__detailed_version__,
+		    ).format(qshot_version = qshot.__version__,
 		             step = step)
 
 	content = ('%s\n createNode %s' % (header, content))

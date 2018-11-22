@@ -19,7 +19,7 @@ def importAudio(projectname, seqname):
 
 	# import the audio files and link them to the shots
 	import qshot
-	qshot.__detailed_version__.strip()
+	qshot.__version__.strip()
 	try:
 		# delete previous imported audios while testing
 		p.delete(shotAudioNodes)
@@ -47,7 +47,7 @@ def importAudio(projectname, seqname):
 			print 'Missing',audioPath
 
 	p.fileInfo['audio_per_shot'] = True
-	finfo = p.fileInfo['qshot_version'] = qshot.__detailed_version__.strip()
+	finfo = p.fileInfo['qshot_version'] = qshot.__version__.strip()
 
 	return shotAudioNodes
 
@@ -75,7 +75,7 @@ def importAudio(projectname, seqname):
 ##
 ### import the audio files and link them to the shots
 ##import qshot
-##qshot.__detailed_version__.strip()
+##qshot.__version__.strip()
 ##try:
 ##	# delete previous imported audios while testing
 ##	p.delete(shotAudioNodes)
@@ -100,11 +100,11 @@ def importAudio(projectname, seqname):
 ##
 ##
 ##import qshot.programs.maya.scene as scene
-##finfo = p.fileInfo['qshot_version'] = qshot.__detailed_version__.strip()
+##finfo = p.fileInfo['qshot_version'] = qshot.__version__.strip()
 ##help(p.fileInfo)
 ##
 ##finfo.get('qsho2t_version')
-##= qshot.__detailed_version__.strip()
+##= qshot.__version__.strip()
 ##
 ##"""
 ##
@@ -128,11 +128,11 @@ def importAudio(projectname, seqname):
 ##
 ##"""
 ##import qshot.programs.maya.scene as scene
-##finfo = p.fileInfo['qshot_version'] = qshot.__detailed_version__.strip()
+##finfo = p.fileInfo['qshot_version'] = qshot.__version__.strip()
 ##help(p.fileInfo)
 ##
 ##finfo.get('qsho2t_version')
-##= qshot.__detailed_version__.strip()
+##= qshot.__version__.strip()
 ##
 ##
 ##import qshot.programs.maya.playlist as qplay

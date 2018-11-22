@@ -17,7 +17,7 @@ class ChangeList(object):
 		isinstance(app, ImportEdlApp)
 
 		self.data.update({
-			'qshot_version': qshot.__detailed_version__,
+			'qshot_version': qshot.__version__,
 			'qshot_user':    qshot.LoggedInUser.name,
 			'shots_after':   _extract_shotdata(importer.shots),
 			'shots_new':     [{'code':x.code,

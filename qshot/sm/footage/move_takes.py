@@ -118,7 +118,7 @@ def submit_move_job(projectname, shotname):
 		    'package' : {
 		        'cmdline':   '%s %s %s %s' % (qshot._PYTHON, this_file, projectname, shotname),
 		        'prototype': 'pyCmdrange',
-	            'qshot':     qshot.__detailed_version__,
+	            'qshot':     qshot.__version__,
 	            'submitted_from': this_file + ' (03jkd02)',
 	            'regex_errors': 'OSError*',
 	            },

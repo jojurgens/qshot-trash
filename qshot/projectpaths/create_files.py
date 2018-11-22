@@ -28,7 +28,7 @@ fileInfo "project_id" "{project_id}";
 fileInfo "entity_type" "Asset";
 fileInfo "entity_code" "{assetname}";
 fileInfo "entity_id" "{asset_id}";\n
-// end of qshot custom data\n""".format(qshot_version = qshot.__detailed_version__,
+// end of qshot custom data\n""".format(qshot_version = qshot.__version__,
 		                                projectname = assetdata['project']['code'],
 		                                project_id = assetdata['project']['id'],
 		                                assetname = assetdata['code'],
@@ -40,7 +40,7 @@ fileInfo "entity_id" "{asset_id}";\n
 fileInfo "qshot_version" "{qshot_version}";
 fileInfo "entity_type" "Asset";
 fileInfo "step" "{step}";\n
-// end of qshot custom data\n""".format(qshot_version = qshot.__detailed_version__,
+// end of qshot custom data\n""".format(qshot_version = qshot.__version__,
 		                            step = step, )
 
 	content = 'createNode'+content

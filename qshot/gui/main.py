@@ -70,7 +70,7 @@ _LOGNAME = loggers2.getLogName(__file__)
 # ==============================================================================
 
 class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
-	_windowTitle = 'Qshot %s' % qshot.__detailed_version__.replace('_', ' ')
+	_windowTitle = 'Qshot %s' % qshot.__version__.replace('_', ' ')
 	_log = loggers2.getLogger(_LOGNAME+'.QshotWindow')
 
 	signal_somethingHappened = QtCore.Signal(str, dict)
@@ -670,7 +670,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 				projectname = self.project['name']
 
 			pageType = self.pageManager.currentPage().page_type
-			version = qshot.__detailed_version__.replace('_', ' ')
+			version = qshot.__version__.replace('_', ' ')
 			if pageType in qshot.gui.main_pages.PageManager.pages['standalone_pages']:
 				title = 'Qshot %s - %ss' % (version, pageType)
 			else:

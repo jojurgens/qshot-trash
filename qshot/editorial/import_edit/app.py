@@ -433,7 +433,7 @@ def create_version(app, project, sequence, shot, cut, paths, dry_run, changes, e
 	                    master        = True,
 		                _metadata = str({#'import_edit_version': IMPORT_ANIMATIC_VERSION,
 		                                 'user':                qshot.LoggedInUser.name,
-		                                 'qshot_version':       qshot.__detailed_version__})
+		                                 'qshot_version':       qshot.__version__})
 		                )
 
 	changes['version'] = {'record': version, 'data': {}}

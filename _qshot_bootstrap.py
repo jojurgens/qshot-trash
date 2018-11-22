@@ -2,10 +2,8 @@ from __future__ import print_function
 import os, sys, socket, time
 
 __version__ = '3.0-beta43a'
-__detailed_version__ = __version__
 __doc_version__ = '3.0-beta43a'
 __previous_version__ = '3.0-beta42c'
-__release_date__ = '2063-04-05'
 
 __author__ = 'Jo Jurgens'
 __email__ = 'jo@qvisten.no'
