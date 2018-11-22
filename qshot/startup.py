@@ -18,8 +18,8 @@ __all__ = ['USERNAME',
 
 USERNAME = os.getenv('USER', os.getenv('USERNAME')).lower()
 DEV   = 'qshot-dev' in __file__   # Just enable various debug functionality, not features
-
 EXECUTABLE = 'python26-32'
+_QSHOT_STARTED = dt.datetime.now()
 
 if '2.7' in sys.version:
 	if '64-bit' in sys.version or '64 bit' in sys.version:
@@ -234,33 +234,7 @@ class LoggedInUser(object):
 		cls._USER = None
 
 
-# ------------------------------------------------------------------------------
-
-_SESSION = {'error_log':''}
-
-def _set_session_data():
-	import datetime as dt
-	_SESSION['started'] = dt.datetime.now()
-
-	import uuid as _uuid
-	UUID = str(_uuid.uuid1())
-	_SESSION['id'] = None
-
-	_SESSION['hostname'] = HOSTNAME
-
-	# Qvisten specific - are we in Oslo or at the stop motion studio
-	if _socket.gethostbyname(_SESSION['hostname']).split('.')[1] == '2'\
-	   and _SESSION['hostname'].lower() not in ('sm01','sm05','sm06','sm04','smunit11',
-	                                            'stasjon76','stasjon68'):
-		_SESSION['location'] = 'grini'
-	else:
-		_SESSION['location'] = 'oslo'
-
-		# wifi
-		# 10.3.1
-		# 10.4.1
-_set_session_data()
-
+# -----------------------------------------------------------------------------
 
 def get_environment(minimal=False, sys_path=True):
 	# C:\Python27\Lib\site-packages\pandas\util\_print_versions.py
@@ -284,20 +258,19 @@ def get_environment(minimal=False, sys_path=True):
 	if version2 and version2!=version1:
 		version2 += '\n'
 
-	#started = _SESSION['started']
-	#tdelta = dt.datetime.now() - _SESSION['started']
+	#started = _QSHOT_SESSION['started']
+	#tdelta = dt.datetime.now() - _QSHOT_SESSION['started']
 	import qshot.lib.timedate as td
-	#import qshot.lib.helpers as h
 
-	uptime = (dt.datetime.now() - _SESSION['started']).seconds
+	uptime = (dt.datetime.now() - _QSHOT_STARTED).seconds
 	#uptime_time_ago_1 = h.time_ago(uptime) # 48 years ago
 	#uptime_time_ago_2 = td.time_ago(uptime) # 47.8 years ago
 	#uptime_time_sec2str_1 = td.sec2str(uptime, shortname=True, strip_seconds=1) # 3 min
 	#uptime_time_sec2str_2 = td.seconds_to_string(uptime) # 3 min, 4 sec
 
 	data = dict(#qshot_version_string = version1,
-	            qshot_version         = qshot.__detailed_version__,
-	            started               = _SESSION['started'],
+	            qshot_version         = qshot.__version__,
+	            started               = _QSHOT_STARTED,
 	            uptime                = uptime,
 	            uptime_pretty         = td.sec2str(uptime, shortname=True, strip_seconds=1),
 	            sqlalchemy_version    = sqlalchemy.__version__,
@@ -306,12 +279,11 @@ def get_environment(minimal=False, sys_path=True):
 	            qshot_path            = os.path.dirname(str(qshot).split("'")[3]),
 	            mysqldb_path          = os.path.dirname(str(MySQLdb).split("'")[3]),
 	            sqlalchemy_path       = os.path.dirname(str(sqlalchemy).split("'")[3]),
-	            #env = env,
 	            syspath               = syspath,
 	            syspath2              = syspath2,
 	            mysql_host            = qshot.database_config.hostname,
-	            hostname              = _SESSION['hostname'],
-	            username              = qshot.USERNAME)
+	            hostname              = HOSTNAME,
+	            username              = USERNAME)
 	try:
 		import qshot.qt
 		data.update({
@@ -389,13 +361,6 @@ def get_environment(minimal=False, sys_path=True):
 			if k not in keys:
 				data.pop(k)
 	return data
-
-
-def _save_session_info():
-	"""deprecated"""
-
-def _update_session_info(column, value):
-	"""deprecated"""
 
 
 def check_drive_mapping(mainWindow): # qvisten specific

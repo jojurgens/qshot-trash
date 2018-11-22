@@ -529,7 +529,6 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 			# silly hack shit
 			width, height = self.width(), self.height()
 			self.resize(width, height-1)
-			qshot.startup._update_session_info('result', 'started')
 			qshot.startup.check_drive_mapping(self)
 
 	def closeEvent(self, event):
@@ -552,9 +551,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		else:
 			self.app.shutdown()
 			event.accept()
-			qshot.startup._update_session_info('result', 'closed')
-			# SYS_EXIT 3.0
-			####if not self.app\
+			##if not self.app\
 			##   and 'profile' not in sys.argv \
 			##   and 'coverage' not in sys.argv\
 			##   and 'python' in qshot.EXECUTABLE:

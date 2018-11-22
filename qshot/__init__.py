@@ -71,7 +71,7 @@ database_config = DatabaseConfig()
 import qshot.startup as _startup
 from qshot.startup import (LoggedInUser, get_environment,
                            USERNAME, HOSTNAME, EXECUTABLE,
-                           _SESSION, ROOT, ROOT_PACKAGE, ROOT_EXTERNAL,
+                           ROOT, ROOT_PACKAGE, ROOT_EXTERNAL,
                            DEV, _QVISTEN_PYTHON)
 from qshot.startup import LOCATION as _LOCATION
 
