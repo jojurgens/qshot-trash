@@ -48,7 +48,7 @@ class _TaskMixin(object):
 	                print_=False,
 	                _inject_debug_data=None,
 	                caller=''):
-		if not len(self):
+		if isinstance(self, EntityList) and not len(self):
 			return TaskList(empty=True)
 		# todo, real filters! - maint.task_set_thumbnail_shot() needs better task fetching
 		etype = self.entity_type.lower()
@@ -317,6 +317,10 @@ class ShotList(EntityList, _TaskMixin):
 		return getattr(self, '_versions', self.fetch_versions())
 
 	def fetch_versions(self):
+		if isinstance(self, EntityList) and not len(self):
+			x = VersionList(empty=True)
+			assert len(x) == 0
+			return x
 		return self._fetch_one_to_many('Version') #  2016.06-m2m
 
 	@property

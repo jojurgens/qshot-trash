@@ -112,7 +112,7 @@ class MayaFileTemplates(object):
 
 def inject_metadata(mayafile, step, entity, write=True):
 	# Read file and split content at first 'createNode statement, so we can
-	# insert some metaentity
+	# insert some metadata
 	with open(mayafile, 'r') as f:
 		header, content = f.read().split('\ncreateNode',1)
 
