@@ -846,7 +846,7 @@ def showHistoryWindow(parent, entity, standalone=False, column=''):
 		    'width': column_widths.get(code, 50)
 		})
 
-	qshot._CUSTOM_COLUMNS
+	assert c.CUSTOM_COLUMNS # ide helper
 ##	if column and column in entity.get(qshot.C.properties, {}):
 ##		from qshot.api import ColumnSchemaCache
 ##		custcols = schema_cache = ColumnSchemaCache.get(entity['entity_type'],

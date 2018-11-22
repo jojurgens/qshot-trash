@@ -407,7 +407,8 @@ def find_shots(conditions = None,
 				h.sec2str(float(entity['cut_duration']) / 24,
 				          shortname=True, decimals=1)
 
-	if qshot._CUSTOM_COLUMNS and len(shotlist):
+	if len(shotlist):
+		assert qshot.C.CUSTOM_COLUMNS # ide helper
 		shotlist.fetch_custom_columns()
 	return shotlist
 

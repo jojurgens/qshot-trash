@@ -6,6 +6,7 @@ __all__ = ['ColumnSchemaError', 'ColumnSchemaCache',
 import time
 from fnmatch import fnmatch
 import qshot
+from qshot import constants as c
 import qshot.sql.model as m
 from qshot.sql.model import CustomColumn, ColumnSchema
 
@@ -177,7 +178,7 @@ def set_data(entity, schema, value, add_to_session=True, commit=COMMIT):
 	##if not schema:
 	##	raise ColumnSchemaError('Found no schema for column %s' % code)
 	# Look for existing property on entity and use that - or create new one
-	propts = [x for x in entity[qshot.C.properties] if x.code==schema.code]
+	propts = [x for x in entity[c.CUSTOM_COLUMNS] if x.code==schema.code]
 	if len(propts) > 1:
 		# Oh darn, something's not working
 		raise qshot.exc.FindOneError("Found more than one CustomColumn named '%s' on entity '%s'"

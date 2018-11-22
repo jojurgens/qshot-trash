@@ -2,7 +2,8 @@
 __all__ = ['Activity', 'Asset', 'Assetfile', 'Audiofile', 'Candidate', 'Computer',
            'Config', 'Media', 'Movie', 'Note', 'Project', 'ProjectFile', 'PublishEvent',
            'Reply', 'Retired', 'Scene', 'Sequence', 'Shot', 'Shotgroup', 'Take', 'Task',
-           'Thumbnail', 'User', 'Version', 'TABLES', 'TASKABLE_ENTITIES']
+           'Thumbnail', 'User', 'Version', 'CustomColumn', 'ColumnSchema',
+           'TABLES', 'TASKABLE_ENTITIES']
 
 # -----------------------------------------------------------------------------
 import os, time, sys
@@ -11,12 +12,6 @@ import warnings
 
 import qshot
 PUBLISH_TABLE = True
-PROPERTIES = False
-
-if PROPERTIES:
-	__all__.extend(['CustomColumn', 'PropertyGroup'])
-if qshot._CUSTOM_COLUMNS:
-	__all__.extend(['CustomColumn', 'ColumnSchema'])
 
 if __name__=='__main__':
 	import imp; x = os.path.dirname(__file__)
@@ -173,8 +168,6 @@ class Project(_b.EntityBase, DeclarativeBase,
 		projectschema = SCHEMA['Project']
 		for key, data in SCHEMA['Project'].items():
 			if key in ('created_by','updated_by'):
-				continue
-			if key=='columnschemas' and not qshot._CUSTOM_COLUMNS:
 				continue
 			if data['type']=='RelationshipProperty':
 				entities = getattr(self, key)
@@ -1794,83 +1787,83 @@ class Thumbnail(_b.EntityBase, DeclarativeBase):
 		self.session.add(self)
 
 # =============================================================================
-if qshot._CUSTOM_COLUMNS:
-	class ColumnSchema(Base, DeclarativeBase, _b.ProjectLink_mixin):
-		__tablename__ =  'ColumnSchema'
-		ColumnSchema = None
 
-		name            = sq.Column(sq.String(256),   nullable=False)
-		link_type       = sq.Column(sq.String(16),    nullable=False)
-		datatype        = sq.Column(sq.String(16),    nullable=False)
-		description     = sq.Column(sq.Unicode(2048), default=u'')
-		category        = sq.Column(sq.Unicode(666),  default=u'')
-		default_value   = sq.Column(sq.Unicode(666),  default=u'')
-		default_visible = sq.Column(sq.Boolean, default=False)
-		gui_visible     = sq.Column(sq.Boolean, default=True)
+class ColumnSchema(Base, DeclarativeBase, _b.ProjectLink_mixin):
+	__tablename__ =  'ColumnSchema'
+	ColumnSchema = None
 
-		def __repr__(self):
-			return str("%s('%s', id=%s)"  % (self.__tablename__, self.code, self.id))
+	name            = sq.Column(sq.String(256),   nullable=False)
+	link_type       = sq.Column(sq.String(16),    nullable=False)
+	datatype        = sq.Column(sq.String(16),    nullable=False)
+	description     = sq.Column(sq.Unicode(2048), default=u'')
+	category        = sq.Column(sq.Unicode(666),  default=u'')
+	default_value   = sq.Column(sq.Unicode(666),  default=u'')
+	default_visible = sq.Column(sq.Boolean, default=False)
+	gui_visible     = sq.Column(sq.Boolean, default=True)
 
-	class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
-		__tablename__ =  'CustomColumn'
+	def __repr__(self):
+		return str("%s('%s', id=%s)"  % (self.__tablename__, self.code, self.id))
 
-		#name            = sq.Column(sq.String(256), default='')
-		#datatype         = sq.Column(sq.String(16), nullable=False)
-		value            = sq.Column(sq.Unicode(9999))
-		int_value        = sq.Column(sq.Integer)
-		float_value      = sq.Column(sq.Float)
-		bool_value       = sq.Column(sq.Boolean)
-		date_value       = sq.Column(sq.Date, nullable=True)
-		datetime_value   = sq.Column(sq.DateTime, nullable=True)
+class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
+	__tablename__ =  'CustomColumn'
 
-		def __init__(self, schema, value, shot=None, asset=None, project=None):
-			super(CustomColumn, self).__init__()
+	#name            = sq.Column(sq.String(256), default='')
+	#datatype         = sq.Column(sq.String(16), nullable=False)
+	value            = sq.Column(sq.Unicode(9999))
+	int_value        = sq.Column(sq.Integer)
+	float_value      = sq.Column(sq.Float)
+	bool_value       = sq.Column(sq.Boolean)
+	date_value       = sq.Column(sq.Date, nullable=True)
+	datetime_value   = sq.Column(sq.DateTime, nullable=True)
 
-			for etype, entity in (('shot', shot), ('asset',asset),
-			                      ('project',project)):
-				if isinstance(entity, (int, long)):
-					setattr(self, etype+'_id', entity)
-				else:
-					setattr(self, etype, entity)
+	def __init__(self, schema, value, shot=None, asset=None, project=None):
+		super(CustomColumn, self).__init__()
 
-			self.schema   = schema
-			self.code     = schema.code
-			self.value    = value
+		for etype, entity in (('shot', shot), ('asset',asset),
+	                          ('project',project)):
+			if isinstance(entity, (int, long)):
+				setattr(self, etype+'_id', entity)
+			else:
+				setattr(self, etype, entity)
 
-		def __repr__(self):
-			try:
-				return str("%s('%s'='%s')" \
-					       % (self.__tablename__, self.code, self.value))
-			except UnicodeEncodeError:
-				return ("%s('%s'=<unicode>)" \
-				        % (self.__class__.__name__, self.code))
+		self.schema   = schema
+		self.code     = schema.code
+		self.value    = value
 
-		@sq.orm.validates('value')
-		def validate_value(self, key, value):
-			if self.schema.datatype=='int':
-				self.int_value = value
-			elif self.schema.datatype=='float':
-				self.float_value = value
-			elif self.schema.datatype=='bool':
-				self.bool_value = value
-			elif self.schema.datatype=='date':
-				self.date_value = value
-			elif self.schema.datatype=='datetime':
-				self.datetime_value = value
-			elif self.schema.datatype=='assetlist':
-				if isinstance(value, (list, tuple)):
-					value = ','.join(map(str, value))
-				elif isinstance(value, (int, long)):
-					value = str(value)
-				elif not isinstance(value, basestring):
-					raise TypeError('assetlist')
-			elif self.schema.datatype!='str':
-				raise qshot.exc.SchemaError("Unknown datatype '%s'" % self.schema.datatype)
-			return unicode(value)
+	def __repr__(self):
+		try:
+			return str("%s('%s'='%s')" \
+		               % (self.__tablename__, self.code, self.value))
+		except UnicodeEncodeError:
+			return ("%s('%s'=<unicode>)" \
+		            % (self.__class__.__name__, self.code))
 
-	sqh.setup_one_to_many(ColumnSchema, CustomColumn, one_attr='schema')
-	sqh.setup_one_to_many(Shot, CustomColumn)
-	##sqh.setup_one_to_many(Asset, CustomColumn)
+	@sq.orm.validates('value')
+	def validate_value(self, key, value):
+		if self.schema.datatype=='int':
+			self.int_value = value
+		elif self.schema.datatype=='float':
+			self.float_value = value
+		elif self.schema.datatype=='bool':
+			self.bool_value = value
+		elif self.schema.datatype=='date':
+			self.date_value = value
+		elif self.schema.datatype=='datetime':
+			self.datetime_value = value
+		elif self.schema.datatype=='assetlist':
+			if isinstance(value, (list, tuple)):
+				value = ','.join(map(str, value))
+			elif isinstance(value, (int, long)):
+				value = str(value)
+			elif not isinstance(value, basestring):
+				raise TypeError('assetlist')
+		elif self.schema.datatype!='str':
+			raise qshot.exc.SchemaError("Unknown datatype '%s'" % self.schema.datatype)
+		return unicode(value)
+
+sqh.setup_one_to_many(ColumnSchema, CustomColumn, one_attr='schema')
+sqh.setup_one_to_many(Shot, CustomColumn)
+##sqh.setup_one_to_many(Asset, CustomColumn)
 
 
 # *****************************************************************************
@@ -1903,13 +1896,6 @@ x_Scene_Asset     = sqh.setup_many_to_many(Scene,     Asset,     lazy='select')
 x_Project_User    = sqh.setup_many_to_many(Project,   User,      lazy='select')
 x_Task_User       = sqh.setup_many_to_many(Task,      User,      lazy_first='subquery', lazy_second='select')
 x_Shot_Take       = sqh.setup_many_to_many(Shot,      Take,      lazy='select')
-
-if PROPERTIES:
-	x_Property_Shot     = sqh.setup_many_to_many(CustomColumn, Shot,     lazy='select')
-	x_Property_Asset    = sqh.setup_many_to_many(CustomColumn, Asset,    lazy='select')
-	x_Property_Sequence = sqh.setup_many_to_many(CustomColumn, Sequence, lazy='select')
-	x_Property_Project  = sqh.setup_many_to_many(CustomColumn, Project,  lazy='select')
-
 x_Note_Asset      = sqh.setup_many_to_many(Note,      Asset,     lazy='select')
 x_Note_Sequence   = sqh.setup_many_to_many(Note,      Sequence,  lazy='select')
 x_Note_Scene      = sqh.setup_many_to_many(Note,      Scene,     lazy='select')

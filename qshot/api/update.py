@@ -286,7 +286,7 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 
 				entry['columns'][colname] = {c.OLD_VALUE: value_orig,
 				                             c.NEW_VALUE: value}
-				qshot._CUSTOM_COLUMNS # ide helper
+				assert c.CUSTOM_COLUMNS # ide helper
 				entry[qshot.C.api_customcolumn] = setvalue_result[qshot.C.api_customcolumn]
 
 	if kwargs['commit']:
@@ -389,7 +389,7 @@ def set_column_value(entity_type, ids, column, value, return_type='dict'):
 			# Lots of opportunities for optimization here, like only fetching
 			# custcols for entities that have actually changed, and reusing
 			# previously fetched cols for the remaining
-			assert qshot._CUSTOM_COLUMNS # ide helper
+			assert c.CUSTOM_COLUMNS # ide helper
 			import properties as api_custcol
 			api_custcol.fetch(result)
 	else:
@@ -417,26 +417,22 @@ def _set_record_value(record, column, value, validate=True, placeholder_hack=Fal
 		current_value = qshot.NULL
 
 	elif not hasattr(record, column):
-		if not qshot._CUSTOM_COLUMNS:
-			raise qshot.exc.SchemaError("'%s' is not a column on %s" %
-				                    (column, record.__tablename__))
+		# See if this is a custom colum
+		# ToDo: Optionally pass CustomColumn info rather than always having to get it here
+		from qshot.api import ColumnSchemaCache
+		import properties as api_custcol
+		schema = ColumnSchemaCache.get(record.entity_type, record.project, column)
+		if schema:
+# ---------Set CustomColumn value
+			# This will either create a new CustomColumn record, or update the existing one
+			custcol = api_custcol.set_data(record, schema, value, commit=False)
+			return {
+		        'current_value': qshot.NULL,
+		        qshot.C.api_customcolumn: custcol
+		        }
 		else:
-			# See if this is a custom colum
-			# ToDo: Optionally pass CustomColumn info rather than always having to get it here
-			from qshot.api import ColumnSchemaCache
-			import properties as api_custcol
-			schema = ColumnSchemaCache.get(record.entity_type, record.project, column)
-			if schema:
-# ------------- Set CustomColumn value
-				# This will either create a new CustomColumn record, or update the existing one
-				custcol = api_custcol.set_data(record, schema, value, commit=False)
-				return {
-				    'current_value': qshot.NULL,
-				    qshot.C.api_customcolumn: custcol
-					}
-			else:
-				raise qshot.exc.SchemaError("'%s' is not a column on %s" %
-					                    (column, record.__tablename__))
+			raise qshot.exc.SchemaError("'%s' is not a column on %s" %
+		                            (column, record.__tablename__))
 	else:
 		current_value = getattr(record, column)
 		if current_value == value:
@@ -445,11 +441,3 @@ def _set_record_value(record, column, value, validate=True, placeholder_hack=Fal
 			setattr(record, column, value)
 	return {'current_value': getattr(record, column),
 	        qshot.C.api_customcolumn: False}
-
-# Example of how to do update with sqlalchemy.core. No point (other than
-# for raw updates), since validators and events won't work:
-##	update = table.__table__.update()\
-##	    .where(table.id==change['id'])\
-##	    .values({'_thumbnail': 'asdasd'})#k: value,
-##		#.values(_thumbnail='asssdd23d')#k: value,
-##		#.values({'_thumbnail': 'asdasd'})#k: value,

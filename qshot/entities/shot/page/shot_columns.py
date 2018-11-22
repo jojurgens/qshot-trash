@@ -2,6 +2,7 @@
 edit = True#'jj' in __file__
 _MAYA = False#'maya' in sys.executable
 import qshot
+from qshot import constants as c
 import qshot.qgrid2.columns as qgrid_columns
 from qshot.qt.color import Color2
 import qshot.config as CONFIG
@@ -17,8 +18,7 @@ import qshot.gui.columns.editorial_columns as editorial_columns
 import qshot.gui.columns.misc_columns as misc_columns
 from qshot.configg.gui import look
 import qshot.gui.columns.entity_columns as entity_columns
-if qshot._CUSTOM_COLUMNS:
-	from qshot.api import ColumnSchemaCache
+from qshot.api import ColumnSchemaCache
 
 _EDIT = qshot.USERNAME.lower() in ('carl','arnfinn','jo','joju')
 
@@ -197,14 +197,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			## index = index[0] + 1
 			## self._columns_config.insert(index, ('sm_anim', 'Rv Comment', 'str', True, {'hidden': True}))
 
-		if qshot._CUSTOM_COLUMNS:
-			self._addCustomColumns()
+		assert c.CUSTOM_COLUMNS # ide helper
+		self._addCustomColumns()
 		return self._columns_config
 
 	def _addCustomColumns(self):
-		if not qshot._CUSTOM_COLUMNS:
-			return
-
 		from qshot.api import ColumnSchemaCache
 		schema = ColumnSchemaCache.get('Shot', self.PROJECTNAME_SERIOUSLY)
 
@@ -220,7 +217,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			          'columnGroup': prop.category or 'Custom Columns'
 			          }]
 			if prop.datatype=='assetlist':
-				qshot.C.CLOTH_PROPT_HACK
+				c.CLOTH_PROPT_HACK
 				clothInsertIndex = [i for i, x in enumerate(self._columns_config)
 				                    if isinstance(x, tagEditor.AssetColumn)][0]
 				col = tagEditor.AssetColumn(code=code,

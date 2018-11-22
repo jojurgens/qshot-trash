@@ -87,9 +87,8 @@ from .entitylist import *
 
 from .cache import *
 import qshot
-if qshot._CUSTOM_COLUMNS:
-	from .properties import *
-	from . import properties
+from .properties import *
+from . import properties
 
 ##if __prnt__: tm = _print_time('cache', tm)
 

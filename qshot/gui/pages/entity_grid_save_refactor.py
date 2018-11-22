@@ -7,7 +7,7 @@ everything down to ONE method.
 Set qshot.config.debug2.grid_save_refactor to True to enable this.
 """
 import qshot
-from qshot import constants as C
+from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.core
 from entity_grid import PageGrid, GridInject
@@ -119,8 +119,7 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 				            'id': ent['id'],
 				            column: ent[column]})
 		else:
-			qshot._CUSTOM_COLUMNS # ide helper
-			custom_column = [c for c in ent[C.properties] if c['code'].endswith('/'+column)]
+			custom_column = [x for x in ent[c.CUSTOM_COLUMNS] if x['code'].endswith('/'+column)]
 			if custom_column:
 				changed.append({'entity_type': ent['entity_type'],
 				                'id': ent['id'],
@@ -140,9 +139,9 @@ def _disgustingCustomColumnHack(self, entities, value):
 	# an asset list in gui. This is gonna be sooo fucking hacky, but
 	# just need it to work so Raymond can get on with his thing.
 	# Major refactor will be done later
-	qshot._CUSTOM_COLUMNS # ide helper
+	assert c.CUSTOM_COLUMNS # ide helper
 
-	checkboxValues = dict((ass['id'], ass[C.CLOTH_PROPT_HACK])
+	checkboxValues = dict((ass['id'], ass[c.CLOTH_PROPT_HACK])
 	                      for ass in self.ENTITY_LIST2)
 	#asset_ids = [ass['id'] for ass in assets if ass[c.CLOTH_PROPT_HACK]]
 	shot_ids = [entities[0]['SHOT_IDS'][0]]
@@ -156,7 +155,7 @@ def _disgustingCustomColumnHack(self, entities, value):
 	self._log.debug('Call appGrid.api.set_column_value to set %s = %s')
 	result = self.appGrid.api.set_column_value('Shot',
 	                                           ids = shot_ids,
-	                                           column = C.CLOTH_PROPT_HACK,
+	                                           column = c.CLOTH_PROPT_HACK,
 	                                           value = checkedAssets,
 	                                           return_type = 'dict')
 
@@ -165,7 +164,7 @@ def _disgustingCustomColumnHack(self, entities, value):
 	    'entity_type': 'Asset',
 	    'id': entities[0]['id'],
 	    'customColumnJallaBalla': True,
-	    C.CLOTH_PROPT_HACK: value}]
+	    c.CLOTH_PROPT_HACK: value}]
 
 	self._log.debug('%s - Save done - update grid' % self._logName)
 	self.gridUpdater.updateRows(changed, highlight=True,
@@ -185,7 +184,7 @@ def _disgustingCustomColumnHack(self, entities, value):
 	shotChanged = [{
 	    'entity_type': 'Shot',
 	    'id': shot_ids[0],
-	    C.CLOTH_PROPT_HACK: shots[0][C.CLOTH_PROPT_HACK]
+	    c.CLOTH_PROPT_HACK: shots[0][c.CLOTH_PROPT_HACK]
 	}]
 
 	shotpage = self.appGrid.page()
