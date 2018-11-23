@@ -867,12 +867,14 @@ class EntityPage_Gui(object):
 
 		import qshot # wtf
 		modules = self.config_page.classes
+
 		if what=='entity_tabs':
+			# The main EntityTabWidget module may be overridden for some page types,
+			# for example projectfile_entity_tabs
 			module = qshot.core.get_page_module(self.page_type, self.projectname,
-			                                what, default, modules)
-			if not module:
-				import qshot.gui
-				module = qshot.gui.getTabModule()
+			                                    what, default, modules)
+			if module is None:
+				import qshot.gui.pages.tabs as module
 			return module
 
 		if self.page_type=='Shot' and what=='details':
@@ -881,6 +883,7 @@ class EntityPage_Gui(object):
 
 		if what in self.config_page.classes:
 			return self.config_page.classes[what]
+
 		elif what.capitalize() in self.config_page.classes:
 			warnings.warn('Capitalized class name')
 			return self.config_page.classes[what.capitalize()]
