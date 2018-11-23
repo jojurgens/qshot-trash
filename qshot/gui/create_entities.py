@@ -36,29 +36,6 @@ from qshot.config import drives
 from qshot.lib.qpath import FILETYPES_IMAGE, FILETYPES_3D
 
 
-##class CreateEntity(stuff.CreateEntity):
-##	entity_type = None
-##
-##	# The Qt Designer file to use
-##	ui_file = None
-##
-##	# The following has been moved to qshot.gui.pages._stuff, to avoid errors
-##	# with qshot.lib.refresh:
-##	"""
-##	before_save = QtCore.pyqtSignal()
-##	after_save = QtCore.pyqtSignal(list)
-##	shotgun_submit_done = QtCore.pyqtSignal()
-##
-##	def __new__(cls, parent, project=None, sequence=None, standalone=False, **whatever):
-##		# dont remember why we're using __new__
-##
-##		windowIcon = [qicons.qshot, qicons.maya_logo]['maya' in sys.executable]
-##
-##		logname = 'qgui.create_entities.Create' + cls.entity_type
-##		cls.__debug = qshot.loggers.register_logger(logname).debug
-##
-##		return qtwindow.MainWindow.__new__(cls)
-##	"""
 
 _LOGNAME = qshot.loggers.get_logname(__file__)
 class CreateEntity(qtwindow.MainWindow):
@@ -928,9 +905,6 @@ class DialogWrapper(QtGui.QDialog):
 		lay.addWidget(self._window.centralWidget())
 		self.setLayout(lay)
 
-##	def close(self):
-##		self
-
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])
@@ -938,11 +912,3 @@ if __name__=='__main__':
 	                       project='sabeltann', entityData={'link_type': 'Shot'})
 	widget.show()
 	app.exec_()
-##if __name__=='__main__':
-##	CreateAsset.launch(dark=True, project='sabeltann', standalone=True, sysexit=False,
-##	                   entityData = {'code': 'fiskepenis', 'type': 'DingBat'}, closeWhenDone=True)
-##	#CreateTask.launch(dark=True, project='elias', standalone=True, sysexit=False)
-######	CreateShots.launch(dark=True, project='knutsen', sequence='q001.0', sysexit=False)
-######	CreateUsers.launch(dark=True, sysexit=False)
-######	CreateSequence.launch(dark=True, project='knutsen', sysexit=False)
-######	CreateConfig.launch(dark=True, project='knutsen', sysexit=False)

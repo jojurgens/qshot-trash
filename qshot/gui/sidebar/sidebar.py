@@ -72,20 +72,6 @@ class SideBarGui(stateful.StatefulScrollArea):
 		self.mainLayout.insertWidget(0, acc)
 
 		self._addItems2018()
-##		if self.config_page['page_type'] in ('Task','TaskSidebarDemo', 'Shot', 'Asset',
-##		                                     'Movie', 'Version', 'Render', 'Candidate',
-##		                                     'Assetfile'):
-##			self._addItems2018()
-##		elif hasattr(self, '_addItems2017'):
-##			# Eh... So Note and Take Sidebar has this, and all others have _addItems, but
-##			# maybe SOME have it on SideBar class. This is some refactor that
-##			# was never finished, I guess
-##			self._addItems2017()
-##		elif hasattr(self, '_addItems'):
-##			self._addItems() # oh dear
-##		else:
-##			self._log.warn('Call outdated _addItems method on %s' % self.DADDY)
-##			self.DADDY._addItems() # Project Asset
 
 		self.customSearch = CustomSearchWidget(self)
 		self.mainLayout.insertWidget(0, self.customSearch)
@@ -120,28 +106,10 @@ class SideBarGui(stateful.StatefulScrollArea):
 			else:
 				boxConfig = boxes[code]
 				self._buildBox2018(**boxConfig)
-##		# ---------------------------------------------------------------------
-##
-####		for code in appPrefs.get(boxCollapse, boxes.keys()):
-####			code, title, height, boxCollapse  = boxes[code]
-####			self._addBox(code, title, height, boxCollapse)
-##
-##		self._addShowWhatCheckBoxes()
-##		self._addClearFilterButton()
-##		self.accordions[c.t_dates].setCollapsed(True)
-##
-##		for acc in self.accordions.values():
-##			acc.setMinimumWidth(210)
-##			acc.setMaximumWidth(210)
-##
-##		if SHOW_DEBUG_BOX:
-##			self._log.debugBox = _DebugBox(self.DADDY)
-##			self._log.debugBox.setMaximumWidth(210)
-##			self.mainLayout.addWidget(self._log.debugBox)
 
 	def _buildBox2018(self, boxCode, boxClass, boxTitle, boxHeight=None,
 	                  boxCollapse=False, **kwargs):
-		# Prefrences for each box are grabbed from saved sidebar settings and passed to box.
+		# Preferences for each box are grabbed from saved sidebar settings and passed to box.
 		# This is so that we can - hopefully - apply bookmarks to individual boxes
 		boxPrefs = self.sideBarGuiSavedPrefs.get('boxes',{}).get(boxCode)
 		if not boxPrefs:
@@ -188,7 +156,6 @@ class SideBarGui(stateful.StatefulScrollArea):
 		self._log.debug('')
 		for code, box in self.boxes.items():
 			box.clearSelection(blockSignals=True)
-			#self.accordions[code].setShowClearButton(False, repaint=True)
 			self.refreshClearButtons()
 			self.customSearch.setActive(False, True)
 ##		if self.customSearch.checkBox.isChecked():
@@ -332,15 +299,12 @@ class SideBar(object):
 			if sequences:
 				filters['seqlist-hack-2018'] = True
 				filters['sequences'] = sequences
-
 		return filters
-
 
 	def getSidebarFilters(self, caller=''): # overridden by task_sidebar
 		self._log.debug('%s-SideBar.get_filters() - called from %s' \
 		           % (self.config_page['page_type'], caller))
 		return sbf.getSidebarFilters(self, caller)
-
 
 	def hasFilters(self): # SideBar - # overridden by task_sidebar
 		#self._log.nag2('')
@@ -361,23 +325,11 @@ class SideBar(object):
 	@qshot.catch_errors
 	def applySidebarSettings(self): # not used by task_sidebar
 		# This method has very little to do usually. Box order and collapse state
-		# are applioed by the sidebar's build method, and the settings for
+		# are applied by the sidebar's build method, and the settings for
 		# individual boxs is applied by the box class. Eventually we'll probably
 		# use something similar to this to apply different saved
 		# config/bookmarks, so keep it for now
 		self._log.debug('')
-		# Apply prefs to boxes - but aren't boxes already doing that.
-		# Oh man. Let's try to STOP THIS MADNESS
-		##for box in self.gui.boxes.values():
-		##	if hasattr(box, 'appPrefs_boxApplyState'):# and box._boxInited:
-		##		box.appPrefs_boxApplyState()
-		##		if hasattr(box, '_HACKFUCK_appPrefs_boxApplyState_called'):
-		##			self._log.warn('_HACKFUCK_appPrefs_boxApplyState_called')
-		##		elif( not hasattr(box, '_HACKFUCK_appPrefs_boxApplyState_dontCallThisFuckYou')
-		##		      and not hasattr(box, '_HACKFUCK_appPrefs_boxApplyState_getsCalledByShowEvent')):
-		##			self._log.warn("appPrefs_boxApplyState called? (%s)" % box)
-		##	elif hasattr(box, 'applyBoxSettings'):
-		##		box.applyBoxSettings()
 
 		if self.sideBarPrefs.get('text_search'):
 			# Set the text in the search lineEdit
@@ -413,15 +365,9 @@ class SideBar(object):
 		for name, box in self.gui.boxes.items():
 			objectName = box.objectName()
 			if hasattr(box, 'getBoxSettings'):
-				state = box.getBoxSettings(updateBoxPrefs=True) # print(name, box.getBoxSettings())
-				##if not state:
-				##	# Call again for debug purposes
-				##	box.getBoxSettings()
+				state = box.getBoxSettings(updateBoxPrefs=True) ## print(name, box.getBoxSettings())
 			elif hasattr(box, 'saveBoxSettings'):
 				state = box.saveBoxSettings(caller='appPrefs_sidebarGetState')
-				# Call again for debug purposes
-				if not state:
-					box.saveBoxSettings(caller='appPrefs_sidebarGetState')
 			else:
 				state = None
 			save[c.sidebar_boxes][name] = state
@@ -435,10 +381,6 @@ class SideBar(object):
 		# since that's also set on a lot of child boxes and other widget
 		self.sideBarPrefs.clear()
 		self.sideBarPrefs.update(save)
-		#import pprint
-		#print('%s #934uydd' % '#'*100)
-		#pprint.pprint(save)
-		#print
 		return save
 
 	def __signals(self): pass
@@ -502,14 +444,6 @@ class CustomSearchWidget(QtGui.QWidget):
 		                                   styleSheet='color:yellow')
 		CONFIG._set_tooltip([self.checkBox,self.lineEdit],
 		                    'shot_sidebar 02w2js')
-
-##        def onClicked(*x):
-##            self.gui.accordion_widget.setEnabled(True)
-##            self.lineEdit.hide()
-##            self.checkBox.hide()
-##            qth.setValue(self.lineEdit, '', True)
-##            QtGui.QApplication.pro2cessEvents() # 2015-02-01
-##            self._emit_filters_changed()
 
 		self.checkBox.clicked.connect(self.clearCustomSearch)
 		layout.addWidget(self.checkBox)

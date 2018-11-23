@@ -69,28 +69,7 @@ def _resolve(asset):
 	if qshot.__version__.startswith('2'):
 		asset = resolve('Asset', asset)
 	else:
-		#connection = db.ConnectionWrapper()
 		asset = resolve('Asset', asset)
-
-##	if qshot.__version__.startswith('2'):
-##		if isinstance(project, (int,long)) and not asset:
-##			asset = resolve('Asset', project)
-##			project = asset.project
-##			##print 'Fetch project/asset', round(time.time()-tm, 3), asset['code']
-##		else:
-##			project = resolve('Project', project)
-##			##print 'Fetch project', round(time.time()-tm, 3), project['code']
-##			asset =  resolve('Asset', asset, project=project)
-##			##print 'Fetch asset', round(time.time()-tm, 3), asset['code']
-##	else:
-##		project = resolve('Project', project, declarative=False, connection=connection)
-##		##print 'Fetch project', round(time.time()-tm, 3), project['code']
-##		asset =  resolve('Asset', asset, project=project, declarative=False, connection=connection)
-##		##print 'Fetch asset', round(time.time()-tm, 3), asset['code']
-
-	#connection.close()
-	#print '_resolved -', round(time.time()-tm, 3), asset['code']
-
 	return asset
 
 

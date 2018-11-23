@@ -706,8 +706,6 @@ class EntityPage_Gui(object):
 			splitter.setSizes([sizes[0]-300, 300])
 			self.sidebar_right_tabwidget.setCurrentWidget(self.note_widget)
 			self.noteApp.set_context(self.selectedEntities()[0])
-			#self.note_widget._on_hotkey_pressed(hotkey)
-			#QtGui.QApplication.processEvents()
 
 	def _paneContainers(self):#, sideBarX=False, detailsX=False, editPaneX=False, subTabsX=False):
 		lay = self.page_layout

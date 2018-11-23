@@ -28,23 +28,6 @@ _DEFAULT_EXPIRE = True
 class MapEntityError(qshot.exc.QshotError):
 	pass
 
-
-# TODO
-"""
-Sequence.status is_not omt -- fails if status is NULL
-Either never allow NULL, or do query (textcolumn!=stringvalue or is textcolumn IS NULL)
-
-	AND `Sequence`.status != 'omt'
-
-Much better:
-['status','is_not',['omt',None]] >
-	AND `Sequence`.status NOT IN ('omt', '')
-	AND `Sequence`.status IS NOT NULL
-
-"""
-
-
-
 def find_one(entity_type, *args, **kwargs):
 	"""Returns a single ``Entity`` matching filters. Raises ``qshot.exc.FindOneError``
 	if no records, or more than one record, is found in database"""
@@ -90,11 +73,6 @@ def find(entity_type,
          map_entity     = None,
          **kwargs
          ):
-	# ....................................................
-	##_log_args = locals().copy()
-	##for k,v in _log_args.items():
-	##	if callable(v):
-	##		_log_args[k] = str(v)
 	##_log.info('FIND %s, %s' % entity_type, extra=_log_args)
 	_log.info('FIND %s, %s, %s, %s' % (entity_type, magic, fancyfilters, conditions))
 	##del _log_args, k, v

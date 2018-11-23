@@ -11,16 +11,6 @@ import datetime as dt
 import warnings
 
 import qshot
-PUBLISH_TABLE = True
-
-if __name__=='__main__':
-	import imp; x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
-	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
-	del(x,imp)
-# -----------------------------------------------------------------------------
-
-import qshot
 from qshot.lib.helpers import str_safe as _str_safe
 import qshot.lib.qpath as _qpath
 
@@ -80,20 +70,17 @@ class Project(_b.EntityBase, DeclarativeBase,
 	crew_supervisor   = sq.Column(sq.Unicode(64),   nullable=True)
 	crew_production_manager = sq.Column(sq.Unicode(64))
 
-	##project_id          = sq.Column(sq.Integer)  # qvisten project number; deprecated, or remame it
-
+	# paths
 	path_root           = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
 	path_movie          = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
 	path_online         = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
 	path_offline        = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
 	online_verified     = sq.Column(sq.Boolean, default=False)
 
-	# paths
 	path_root_exists    = sq.Column(sq.Boolean, default=False)
 	path_movie_exists   = sq.Column(sq.Boolean, default=False)
 	path_online_exists  = sq.Column(sq.Boolean, default=False)
 	path_offline_exists = sq.Column(sq.Boolean, default=False)
-	##_thumbnail_source_exists = sq.Column(sq.Boolean, default=False)
 
 	##properties          = sq.Column(sq.Unicode(2048),   default=u'')
 	youtube             = sq.Column(sq.String(256),  nullable=True) #lc
@@ -115,16 +102,6 @@ class Project(_b.EntityBase, DeclarativeBase,
 		data = super(Project, self).extract(extract_thumbnails)
 		#_local_paths_hack('path_root', data)
 		return data
-
-##	@sq.orm.validates('path_tape')
-##	def _validate_path_tape(self, key, value):
-##		if value and '/' in value:
-##			value = value.split('/')[-1]
-##		if value and '\\' in value:
-##			value = value.split('\\')[-1]
-##		if value:
-##			value = value.replace('Tape_','')
-##		return value
 
 	@sq.orm.validates('path_root')
 	def validate_path_root(self, key, value):
@@ -177,13 +154,6 @@ class Project(_b.EntityBase, DeclarativeBase,
 					      % (len(entities), entities[0].entity_type.lower())
 		ev.NO_EVENTS2 = events
 		return value
-# This should be a pre commit-event:
-##	def commit(self, *args, **kwargs):
-##		if not self.code:
-##			raise qshot.exc.SchemaError('Missing project code')
-##		if not self.name:
-##			self.name = self.code
-##		super(Project, self).commit(*args, **kwargs)
 
 # =============================================================================
 
@@ -289,22 +259,6 @@ class Candidate(_b.EntityBase, DeclarativeBase,
 class Asset(_b.EntityBase, DeclarativeBase,
             _b.ProjectLink_mixin,
             _b.Thumbnail_mixin):
-	"""Assets are the individual entities that make up a shot; such as characters,
-	props and sets.
-
-	We consider matte paintings, background plates and so on as elements,
-	rather than assets. We do not have any definition or tracking of sub-asset
-	components, such as textures and shaders.
-
-	All new assets must be initialized with a :class:`~qshot.sql.model.Project`
-	link and a name (code). The name should preferably not have any spaces and
-	none-standard characters, but this is not an absolute requirement.
-
-	Assets can own tasks and gallery items, and can be linked to sequences, shots and scenes.
-
-	The `type` property is used to distinguish between different asset types -
-	such as *char, prop, set, vehicle* and *setdress*.
-	"""
 	__tablename__ =  cap('Asset')
 	_force_project = True
 
@@ -488,23 +442,6 @@ class Config(_b.EntityBase, DeclarativeBase):
 	                              backref='dconfig',
 	                              lazy='select')
 
-	if 'qshot-dev' in __file__:
-		@sq.orm.validates('value')
-		def _validate_sequence(self, key, value):
-			if value=='':
-				value = 'Bobba Fuck'
-			return value
-
-##class Preferences(_b.EntityBase, DeclarativeBase):
-##	__tablename__ =  'Preferences'
-##
-##	projectname      = sq.Column(sq.String(256), default='')
-##	widgetname       = sq.Column(sq.String(256), default='')
-##	datatype         = sq.Column(sq.String(16),  default='')
-##	key              = sq.Column(sq.String(256), default='')
-##	value            = sq.Column(sq.PickleType)
-##	user_id          = sq.Column(sq.Integer)
-##	version          = sq.Column(sq.String(16))
 # =============================================================================
 
 class Computer(_b.EntityBase, DeclarativeBase):
@@ -576,13 +513,6 @@ class Scene(_b.EntityBase, DeclarativeBase,
 	def _validate_sequence(self, key, value):
 		self.seqname = value and value.code or None
 		return value
-
-# Sequence > Scene
-##Sequence.scenes = sq.orm.relationship(cap('Scene'),   back_populates='sequence', lazy='select')
-##Scene.sequence = sq.orm.relationship(cap('Sequence'), back_populates='scenes', lazy='subquery')
-####                                     primaryjoin='Scene.sequence_id==Sequence.id',
-####                                      lazy=False)
-##Scene.sequence_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Sequence.id')))
 sqh.setup_one_to_many(Sequence, Scene)
 
 # =============================================================================
@@ -761,8 +691,6 @@ class Shot(_b.EntityBase, DeclarativeBase,
 
 	@property
 	def seconds(self):
-		#if self.cut_duration < 0:
-		#	return 'ERROR'
 		if self.cut_duration not in (None, '') and self.project:
 			fps = self.project.fps or qshot.constants.FPS_DEFAULT
 			import qshot.lib.helpers as h
@@ -843,8 +771,6 @@ class Audiofile(_b.EntityBase, DeclarativeBase):
 	file_created = sq.Column(sq.DateTime)
 	path_root  = sq.Column(sq.String(256))
 	path_base  = sq.Column(sq.String(256))
-
-	#project_id = sq.Column(sq.Integer, sq.ForeignKey('Project.id'))
 	shot_id    = sq.Column(sq.Integer, sq.ForeignKey('Shot.id'))
 	shot       = sq.relationship('Shot', backref=sq.backref('audio_file', uselist=False))
 	take_id    = sq.Column(sq.Integer, sq.ForeignKey('Take.id'))
@@ -873,7 +799,6 @@ class Note(_b.EntityBase, DeclarativeBase,
 	content        = sq.Column(sq.String(4444),   default='')
 	attachment     = sq.Column(sq.Text)
 
-	# notebranch
 	@sq.orm.validates('subject','content')
 	def _validate_subject_content(self, key, value):
 		if hasattr(self, '_CHECK_NOTEWIDGET_BUG')\
@@ -969,10 +894,6 @@ class Note(_b.EntityBase, DeclarativeBase,
 			                  precommit = qshot._NOCOMMIT)
 		else:
 			raise Exception('not implemented')
-			##self.step = step
-			##del(self.DONT_SET_THUMBNAIL)
-			##self.set_thumbnail()
-			##return
 
 		if not linked_ids:
 			warnings.warn('No linked entities found')
@@ -1009,9 +930,6 @@ class Note(_b.EntityBase, DeclarativeBase,
 				# auto_create task in enabled while creating note. Or at least I think
 				# so... Fix later
 				n._thumbnail = n.versions[0]._thumbnail
-			# if shot has thumbnails
-			#elif n.shots[0]._thumbnail:
-			#	n._thumbnail = n.shots[0]._thumbnail
 		elif n.assets:
 			if n._thumbnail != n.assets[0]._thumbnail:
 				n._thumbnail = n.assets[0]._thumbnail
@@ -1025,16 +943,6 @@ class Reply(_b.EntityBase, DeclarativeBase):
 	written_by     = sq.Column(sq.String(10))
 	status         = sq.Column(sq.String(16))
 	content        = sq.Column(sq.String(4444))
-
-##Note.replies = sq.orm.relationship(cap('Reply'),
-##                                   back_populates = 'note',
-##                                   lazy=True)
-##Reply.note = sq.orm.relationship(cap('Note'),
-##                                 back_populates='replies',
-##                                 primaryjoin='Reply.note_id==Note.id',
-##                                 lazy=True)
-##Reply.note_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Note.id')))
-
 sqh.setup_one_to_many(Note, Reply)
 
 # =============================================================================
@@ -1588,20 +1496,22 @@ class Activity(_b.EntityBase, DeclarativeBase,
 		except:
 			return value
 
-	def _set_stupid_ShotProperty(self, shot):
-		"""Activity shot names will be refactored, so until then we use this to makle sure we fill everything"""
-		self.entity_type = 'Shot'
-		self.entity_code = shot['code']
-		self.entity_id   = shot['id']
-		self.project_id  = shot['project_id']
-		self.projectname = shot['projectname']
-		self.shot_code   = shot['code']
-		self.shotname    = shot['code']
-		self.shot_id     = shot['id']
+	##def _set_stupid_ShotProperty(self, shot):
+	##	"""Activity shot names will be refactored, so until then we use this to
+	##	make sure we fill everything"""
+	##	self.entity_type = 'Shot'
+	##	self.entity_code = shot['code']
+	##	self.entity_id   = shot['id']
+	##	self.project_id  = shot['project_id']
+	##	self.projectname = shot['projectname']
+	##	self.shot_code   = shot['code']
+	##	self.shotname    = shot['code']
+	##	self.shot_id     = shot['id']
 
 # =============================================================================
 
 class Thumbnail(_b.EntityBase, DeclarativeBase):
+	"""Not in use yet, but should be"""
 	__tablename__ = 'Thumbnail'
 	entity_type          = sq.Column(sq.String(16), default='')
 	ext                  = sq.Column(sq.String(12), default='')

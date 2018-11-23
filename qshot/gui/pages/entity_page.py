@@ -218,60 +218,6 @@ class EntityPage(object):
 	        'GridContextMenuX_module': qshot.gui.menus
 	    }
 	}
-	#_config_overrides = {
-	#    'classes': {
-	#        'GridContextMenuX': computer_menu.ViewContextMenu,
-	#        'GridContextMenuX_module': computer_menu
-	#    },
-	#    'pageConfig2017': {
-	#       'sidebar_width': 280
-	#       'hideSidePanelFuckYouVeryMuch
-	#       'sidebar_width': 280,
-	#       'auto_load': True,
-	#       'has_subtabs': False,
-	#       'has_toolbar': True,
-	#       'gridViews-2017': ['grid'],
-	#       'has_subtabs': False,
-	#        'side_tabs': [('CustomTabTest', {'class': CustomTabTest, 'code': 'CustomTabTest',
-	#                                         'name': 'CustomTabTest', 'icon': qicons.actions.edit_document.QIcon,
-	#                                         'args': {}})]
-	#    },
-	#    'gridConfig2017': { 'cardWidth': 300,
-	#        'thumbnailRatio': 1,
-	#        'defaultGrouping': 'category'
-
-	# Controller options:
-	##	'acceptDropXXX': acceptDropXXX,
-	##	'enableDragXXX': enableDragXXX,
-    ##
-	##	#'grouping2016': grouping2016,
-	##	'defaultGrouping': defaultGrouping,
-	##	'sort2016': sort2016,
-	##	'defaultSorting': defaultSorting,
-    ##
-	##	'config_page':config_page,
-	##	'focusShit':  focusShit,
-	##	'addCustomColumns': addCustomColumns,
-    ##
-	##	'delegates':  {
-	##        'instaLoadThumbnail': instaLoadThumbnail,
-	##        'cardWidth': cardWidth,
-	##        'thumbnailRatio': thumbnailRatio,
-	##        'alternatingRowColors': alternatingRowColors,
-	##        'highlightSelectedRow': highlightSelectedRow,
-	##        'hoverCells': hoverCells,
-	##        'hoverRows': hoverRows,
-	##        'showHorizontalLines': showHorizontalLines,
-	##        'showVerticalLines': showVerticalLines,
-	##        'minimumColumnWidth': minimumColumnWidth,
-	##        'minimumRowHeight': minimumRowHeight,
-	##        'maximumRowHeight': maximumRowHeight,
-	##        'rowHeight': rowHeight or minimumRowHeight,
-	##        'showGridLines': showGridLines,
-	##        'showColumnBorders': showColumnBorders,
-	##        'showTree': showTree,
-	##        'showBottomBorder': showBottomBorder,
-	## fuck no
 
 	# Refactor Page.__init__ @934034
 	def __init__(self, parent, APPX, project,

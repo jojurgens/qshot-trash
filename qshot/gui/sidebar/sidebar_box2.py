@@ -717,6 +717,7 @@ class TagFilterBox(ListFilterBox):
 		from qshot.qt.qtwidgets import FlatHoverButt2
 		iconLay = QtGui.QHBoxLayout()
 		iconLay.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))
+# Toggle displayStyle buttons. Not implemented		
 ##		b1 = FlatHoverButt2(self, maximumWidth=16, maximumHeight=16,
 ##		                    clicked = lambda *x: self.listWidget.setViewMode(QtGui.QListWidget.ListMode),
 ##		                    icon=qicons.gui.listWidget_1.QIcon,
