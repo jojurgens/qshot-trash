@@ -235,7 +235,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			import qshot.projects.elias.elias_gui_extras as extras
 			extra = extras.ShotColumns().shot(self.columns)
 
-		if 'solan' in self.PROJECTNAME_SERIOUSLY or 'hakkebakke' in self.PROJECTNAME_SERIOUSLY:# and 'jj' in __file__:
+		if ('solan' in self.PROJECTNAME_SERIOUSLY
+		    or 'hakkebakke' in self.PROJECTNAME_SERIOUSLY):
 			from qshot.sm.gui.extend import columns_shot
 			columns_shot.addSmStuff(self)
 
@@ -283,8 +284,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 			if self.gridConfig.get('thisIsGoddamnFormGrid'):
 				from qshot.sm.gui.shotform_config import GRID_VISIBLE_COLUMNS
-				for c in self.columns:
-					c['hidden'] = c['code'] not in GRID_VISIBLE_COLUMNS
+				for x in self.columns:
+					x['hidden'] = x['code'] not in GRID_VISIBLE_COLUMNS
 
 		elif 'knutsen' in self.projectname:
 			contextmenus = {
@@ -443,6 +444,6 @@ are used in the Maya Camera Sequencer.'''
 	            'group':   '%s d' % round(value, 1),
 	            'sort':    value}
 
-if __name__=='__main__':
-	cols = ColumnConfig()
-	print [c['code'] for c in cols.columns_by_name.values()]
+##if __name__=='__main__':
+##	cols = ColumnConfig()
+##	print [x['code'] for x in cols.columns_by_name.values()]

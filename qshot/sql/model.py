@@ -21,7 +21,7 @@ import qshot.sql._sqlalchemy_imports as sq
 from qshot.sql._sqlalchemy_imports import not_, and_, or_, NOT, AND, OR
 _DEFERRED = sq.deferred
 
-from  qshot.sql import LAZYLOAD as _LAZYLOAD
+from qshot.sql import LAZYLOAD as _LAZYLOAD
 import qshot.sql.base as _b
 from base import DeclarativeBase, Base
 import events as _events
@@ -268,18 +268,13 @@ class Asset(_b.EntityBase, DeclarativeBase,
 		                         'such as *char, prop, set, vehicle* and *setdress*'))
 	subtype     = sq.Column(sq.Unicode(2000),
 		                    doc=('This will  probably be deprecated in favour of using *tags*.'))
-
 	tagstr      = sq.Column(sq.Unicode(2000), default=u'')
-
 	projectname = sq.Column(sq.Unicode(64),
 		                    doc = 'Same as project.code')
 	technique   = sq.Column(sq.String(32),
 		                    doc='3d, 3d rig, stop motion, etc')
-
 	status      = sq.Column(sq.String(16))
-
 	description = sq.Column(sq.Unicode(9999))
-
 	path_root      = sq.Column(sq.Unicode(256),
 		                       doc = 'The path to the main asset folder') # defer
 	path_ref       = sq.Column(sq.Unicode(256),
@@ -430,7 +425,6 @@ class Config(_b.EntityBase, DeclarativeBase):
 	type             = sq.Column(sq.Unicode(64),  default=u'') #uc
 	username         = sq.Column(sq.Unicode(64),  default=u'') #uc
 	description      = sq.Column(sq.Unicode(9999),default=u'') #uc
-
 	project_id  = sq.Column(sq.Integer, sq.ForeignKey(cap('Project.id')))
 	project     = sq.orm.relationship(cap('Project'),
 	                                  primaryjoin='Config.project_id==Project.id',
@@ -670,7 +664,8 @@ class Shot(_b.EntityBase, DeclarativeBase,
 			if self.cut_duration != duration:
 				self.cut_duration = duration
 		else:
-			# Bad idea! None + 123 will fail. Should set to 0, but think about side effects first
+			# Bad idea! None + 123 will fail. Should set to 0, but think about
+			# side effects first
 			self.cut_duration = None
 
 	@sq.orm.validates('sched_unit')
@@ -733,6 +728,7 @@ class Shot(_b.EntityBase, DeclarativeBase,
 			return {}
 
 	def resolve_audio(self):
+		# This doens;t belog here at all!
 		if self.audio:
 			if ':' in self.audio:
 				return self.audio
@@ -908,7 +904,8 @@ class Note(_b.EntityBase, DeclarativeBase,
 
 	def set_thumbnail(self, attachment=None):
 		def equal(ent1, ent2):
-			return ent1.thumbnail.get('thumbnail_created_at') == ent2.get('thumbnail_created_at')
+			return ent1.thumbnail.get('thumbnail_created_at') \
+			       == ent2.get('thumbnail_created_at')
 		n = self
 		attachment = attachment or n.attachment
 		if attachment:
@@ -1593,6 +1590,7 @@ class ColumnSchema(Base, DeclarativeBase, _b.ProjectLink_mixin):
 	def __repr__(self):
 		return str("%s('%s', id=%s)"  % (self.__tablename__, self.code, self.id))
 
+
 class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  'CustomColumn'
 
@@ -1607,7 +1605,6 @@ class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
 
 	def __init__(self, schema, value, shot=None, asset=None, project=None):
 		super(CustomColumn, self).__init__()
-
 		for etype, entity in (('shot', shot), ('asset',asset),
 	                          ('project',project)):
 			if isinstance(entity, (int, long)):

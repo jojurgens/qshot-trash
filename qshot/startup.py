@@ -40,7 +40,7 @@ HOSTNAME = _socket.gethostname().lower()
 LOCATION = 'home' if HOSTNAME=='joju' else 'oslo'
 
 
-def startup(): # print '\n'.join(sorted(sys.path))
+def startup():
 	"""
 	* Cleanup sys.path - sometimes there are too many qshot entries
 	* Convert forward slash to backward slash in sys.path (should of course
@@ -208,11 +208,11 @@ class LoggedInUser(object):
 				else:
 					raise TypeError('user must be string, dict or database record')
 
-
 	@classmethod
 	def clear(cls):
-		# Used by replace_sessions, since user instance on this wil belong to an expired session.
-		# Though seriously, why would we need this to be am SqlAlchemy instance?
+		# Used by replace_sessions, since user instance on this will belong to
+		# an expired session. Though seriously, why would we need cls._USER to
+		# be an SqlAlchemy instance?
 		cls._USER = None
 
 
@@ -348,9 +348,9 @@ def get_environment(minimal=False, sys_path=True):
 def check_drive_mapping(mainWindow): # qvisten specific
 	missing = []
 	import qshot
-	check_drives = ('S:/','N:/','P:/')
+	check_drives = ('S:/','N:/','P:/','X:/')
 
-	if qshot.HOSTNAME=='joju': #jo@home
+	if qshot.HOSTNAME=='joju': # jo@home
 		check_drives = ('S:/','N:/')
 
 	for drive in check_drives:

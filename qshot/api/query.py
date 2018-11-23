@@ -316,7 +316,6 @@ class QuerySet(object):
 		else: # pragma: no cover
 			raise NotImplementedError('tasks only')
 
-
 	def add_joins(self, joins):
 		if self._query_name not in ('q::fetch_many_to_many', 'q::load_takes'): # pragma: no cover
 			raise RuntimeError('add_joins')
@@ -444,8 +443,6 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 ##			shot_query = shot_query.group_by(alias.id)
 	return shot_query
 
-
-
 def validate_fancyfilters(fancyfilters):# move to find
 	if fancyfilters is None: # pragma: no cover
 		return []
@@ -455,7 +452,6 @@ def validate_fancyfilters(fancyfilters):# move to find
 	if not isinstance(fancyfilters, list): # pragma: no cover
 		raise TypeError('fancyfilters argument must be a list')
 	return fancyfilters
-
 
 
 COLUMNS = {

@@ -1226,13 +1226,19 @@ class ExportMenuController(QtCore.QObject):
 					'icon':     qicons.filetypes.webpage,
 					'tooltip':  ('Arntzen wanted this')}
 
-		if self.entity_type=='Shot' and self.appx.projectname=='solan3':
-			# This shouldn't be visible in toolbar menu - only selected?
-			self.actions['carlos_window'] = {
-				'label':    'Export Annotated Thumbnails',
-				'callback': lambda: self.exportAnnotatedThumbnails(),
-				'icon':     qicons.fileicons.image,
-				'tooltip':  ("Carlos' Pretty Window")}
+		try:
+			# https://github.com/qvistenanimation/qshot/issues/36
+			# Cannot get app.project while building subpage, because App asks
+			# the page, and it doesnt exist yet
+			if self.entity_type=='Shot' and self.appx.projectname=='solan3':
+				# This shouldn't be visible in toolbar menu - only selected?
+				self.actions['carlos_window'] = {
+					'label':    'Export Annotated Thumbnails',
+					'callback': lambda: self.exportAnnotatedThumbnails(),
+					'icon':     qicons.fileicons.image,
+					'tooltip':  ("Carlos' Pretty Window")}
+		except:
+			print('Carlos Window error')
 
 	def exportExcel(self):
 		self.signal_command.emit('export_excel', {})#{'headers': headers, 'data': data})

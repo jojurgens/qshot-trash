@@ -66,12 +66,11 @@ _PLASTIQUE = True
 del(_executable)
 # =============================================================================
 
-
 from _init_qt import  (QT_VERSION, ROOTDIR, _PYQT, _PYQT4, _PYQT5, _PYSIDE1,
                        _PYSIDE2, _PYSIDE, _QT5, _AVOID_QT5_ERRORS, _QWEBVIEW)
 
-
 _BACKGROUND_IMPORTS = False
+
 def background_import():
 	"""
 	Connect to the database and import Qshot and Qload in a QThread,

@@ -166,8 +166,8 @@ class ShotVersions(object):
 				#if not versions[shot_id]:
 				#	versions[shot_id] = 'FUCK YOUR UGLY FACE'
 			if self.options['inject']:
-				shot['version_latest'] = v 
-				
+				shot['version_latest'] = v
+
 		return versions
 
 	def _select_version_by_date(self, shot_versions):

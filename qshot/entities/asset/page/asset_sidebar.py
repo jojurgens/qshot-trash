@@ -94,11 +94,6 @@ class SideBar(sidebar.SideBar):
 		filters = self.get_standard_filters(caller)
 		filters2 = super(SideBar, self).getSidebarFilters(caller)
 		return filters2
-		##with_thumbnail = self.f_with_thumbnails.isChecked()
-		##with_path = self.f_with_paths.isChecked()
-		##if with_path or with_thumbnail:
-		##	filters['custom_filters'] = {'with_thumbnail': with_thumbnail,
-		##	                             'with_path': with_path}
 
 	def has_filters(self):
 		self._log.debug('')

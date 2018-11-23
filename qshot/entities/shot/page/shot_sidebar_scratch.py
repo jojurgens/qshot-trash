@@ -56,7 +56,8 @@ def getQubeFilters(project_id, values):
 	if values['status_complete']:
 		statuses.append('complete')
 
-	# TODO @3404a: API query builder fails if FIRST entry in a condition is another
+	# https://github.com/qvistenanimation/qshot/issues/43
+	# API query builder fails if FIRST entry in a condition is another
 	# condition, and the subsequent entries are simple filters. It works when
 	# putting a simple filter before the condition (as we do above with project_id).
 ##	if 'completed' in statuses:#==['complete']:

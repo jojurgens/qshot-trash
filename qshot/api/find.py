@@ -26,6 +26,7 @@ NULL = _qshot.NULL
 _DEFAULT_EXPIRE = True
 
 class MapEntityError(qshot.exc.QshotError):
+	"""Debugging stupidity"""
 	pass
 
 def find_one(entity_type, *args, **kwargs):

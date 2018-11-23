@@ -959,8 +959,6 @@ def main(what):
 
 
 if __name__=='__main__':
-	while 1:
-		what = ['all'] if len(sys.argv)==1 else sys.argv[1:]
-		main(what)
-		print dt.datetime.now()
-		time.sleep(600)
+	what = ['all'] if len(sys.argv)==1 else sys.argv[1:]
+	main(what)
+	print sys.argv

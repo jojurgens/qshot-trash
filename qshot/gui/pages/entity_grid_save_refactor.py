@@ -15,19 +15,19 @@ import qshot.loggers2 as loggers
 LOG = loggers.getLogger(loggers.getLogName(__file__))
 
 def emitSaveSignal(self, what, column, value):
-	if what==C.grSave_saveTask:
+	if what==c.grSave_saveTask:
 		LOG.debug('%s - %s, %s' % (what, column, value))
 		#self.__debug('emit_set_status %s' % (status_code))
 		entities = []
-		if self.first.sourcedata[C.ENTITY_TYPE]=='Task':
+		if self.first.sourcedata[c.ENTITY_TYPE]=='Task':
 			step = self.first.sourcedata['step']
 			for e in self.selectedEntities():
 				entities.append({
 				    '__code': e['code'], 'id': e['id'],
 				    '__step': step,
-				    C.HASH_TYPE: 'Task',
+				    c.HASH_TYPE: 'Task',
 				    column: value,
-				    '__'+C.grSave_saveTask: 'iw3dojwiojd'})
+				    '__'+c.grSave_saveTask: 'iw3dojwiojd'})
 		else:
 			LOG.debug('%s - %s, %s' % (what, column, value))
 			step = self.first.kolumnConfig.step
@@ -38,26 +38,26 @@ def emitSaveSignal(self, what, column, value):
 					entities.append({
 						'__code': task['code'], 'id': task['id'],
 						'__step': step,
-						C.HASH_TYPE: 'Task',
+						c.HASH_TYPE: 'Task',
 						column: value,
-						'__'+C.grSave_saveTask: '302jh230'})
+						'__'+c.grSave_saveTask: '302jh230'})
 				else:
 					entities.append({
 						'__code': entity['code'], 'id': entity['id'],
 						'__step': step,
-						C.HASH_TYPE: entity[C.ENTITY_TYPE],
+						c.HASH_TYPE: entity[c.ENTITY_TYPE],
 						column: value,
-						'__'+C.grSave_saveTask: '3u39ue'})
+						'__'+c.grSave_saveTask: '3u39ue'})
 
 		data = {
 	        'step': step,
-		    C.grSave_saveTask: 'e3od3owk',
-	        C.grSave_multiColumns: [column],
-		    C.grSave_entities: entities,
-	        C.grSave_values: {column: value}
+		    c.grSave_saveTask: 'e3od3owk',
+	        c.grSave_multiColumns: [column],
+		    c.grSave_entities: entities,
+	        c.grSave_values: {column: value}
 	    }
-		LOG.debug('Emit %s' % C.grSave_saveTask)
-		self.signal_command.emit(C.grSave_saveTask, data)
+		LOG.debug('Emit %s' % c.grSave_saveTask)
+		self.signal_command.emit(c.grSave_saveTask, data)
 
 def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False, hello=''):
 	"""
@@ -98,7 +98,7 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 		return _onTakeStatusChanged(self, rows, value)
 
 	# -------------------------------------------------------------------------
-	if (column==C.CLOTH_PROPT_HACK and entities[0]['entity_type']=='Asset'):
+	if (column==c.CLOTH_PROPT_HACK and entities[0]['entity_type']=='Asset'):
 		_disgustingCustomColumnHack(self, entities, value)
 		return
 	# -------------------------------------------------------------------------
@@ -208,7 +208,7 @@ def _onTakeStatusChanged(self, rows, value):
 
 def PAGE_command_delegator(self, what, args):
 	isinstance(self.pageGrid, PageGrid)
-	if what==C.grSave_saveTask:
+	if what==c.grSave_saveTask:
 		saveTask2018(self, args)
 
 	elif what=='save_multiple':
@@ -264,15 +264,15 @@ def saveTask2018(self, args):
 	currentSelection = self.selectedEntities()
 
 	tasks = api_task.create_or_update(args['step'],
-	                                  args[C.grSave_entities],
+	                                  args[c.grSave_entities],
 	                                  return_entities = True,
-	                                  **args[C.grSave_values])
+	                                  **args[c.grSave_values])
 	if not tasks:
 		# debug
 		tasks = api_task.create_or_update(args['step'],
-			                              args[C.grSave_entities],
+			                              args[c.grSave_entities],
 			                              return_entities = True,
-			                              **args[C.grSave_values])
+			                              **args[c.grSave_values])
 
 	if tasks:
 		if self.page_type=='Task':
