@@ -108,14 +108,11 @@ class QshotApp(qshot.core.Application):
 
 	def page(self):
 		if self.window:
-			try:
-				return self.window.qurrentPage
-			except TypeError:
-				return self.window.pageManager.currentPage()
+			return self.window.currentPage()
 
 	def selectedEntities(self, page=None):
 		if not page:
-			page = self.window.qurrentPage
+			page = self.window.currentPage()
 		return page.selectedEntities()
 
 	def restart(self, exit=True, pyw=None, caller=''):
@@ -146,7 +143,7 @@ class QshotApp(qshot.core.Application):
 		import qshot.actions.open_dir as ac
 		ac.open_dir(app = self,
 	                window = self.window,
-	                page = self.window.qurrentPage,
+	                page = self.window.currentPage(),
 	                entities = entities,
 		            selected_task_step = selected_task_step)
 
@@ -247,11 +244,11 @@ class Gui(qshot.core.Gui):
 
 	def _shell_globals(self, print_=False):
 		glob = super(Gui, self)._shell_globals(print_=False)
-		glob['page']       = lambda: self.window.qurrentPage
-		glob['grid']       = lambda: self.window.qurrentPage.pageGrid
-		glob['view']       = lambda: self.window.qurrentPage.pageGrid.VIEW
-		glob['subtabs']    = lambda: self.window.qurrentPage.subtabs
-		glob['noteWidget'] = lambda: self.window.qurrentPage.note_edit
+		glob['page']       = lambda: self.window.currentPage()
+		glob['grid']       = lambda: self.window.currentPage().pageGrid
+		glob['view']       = lambda: self.window.currentPage().pageGrid.VIEW
+		glob['subtabs']    = lambda: self.window.currentPage().subtabs
+		glob['noteWidget'] = lambda: self.window.currentPage().note_edit
 		#glob['refreshGlobals'] = self._shell_globals
 		if print_:
 			print (("""Welcome to the Qshot Shell.

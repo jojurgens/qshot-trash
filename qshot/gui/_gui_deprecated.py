@@ -176,7 +176,7 @@ class __CopyPasteLink:
 		Tried to implement this back in 2016. Never finished
 		it, but ought to, so leaving this as a reminder"""
 		tm = time.time()
-		page = self.window.qurrentPage
+		page = self.window.currentPage()
 		if page.pageGrid.view3().isEditing:
 			return
 		if not entities:

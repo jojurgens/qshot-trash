@@ -504,16 +504,16 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		return self.pageLoader._setPage(**kwargs)
 
 	def page(self):
-		qshot.RAISE_HELL('page')
-		return self.pageManager.currentPage()
-
-	@property
-	def currentPage(self):
 		page = self.pageManager.currentPage()
 		import qshot.gui.pages.entity_page as mod
 		isinstance(page, mod.EntityPage)
 		return page
-	qurrentPage = currentPage
+
+	def currentPage(self): # duplicate, hoho
+		page = self.pageManager.currentPage()
+		import qshot.gui.pages.entity_page as mod
+		isinstance(page, mod.EntityPage)
+		return page
 
 	def reloadPage(self, reloadScripts=False):
 		self.pageLoader._reloadPage()
@@ -796,7 +796,7 @@ class PageLoader(object):
 		if reloadScripts:
 			import qshot.core.support
 			qshot.core.support.reload_scripts()
-		self.w.qurrentPage.reloadGridFromPage()
+		self.w.currentPage().reloadGridFromPage()
 
 	def setDirtyPage(self, page_type, projectname):
 		"""

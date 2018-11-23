@@ -41,7 +41,7 @@ def _refreshSidebar_and_invalidateCache(what, project_id, view, value):
 			page.sidebar.boxes['asset_subtype'].loadListFilterBox(types)
 
 def afterTagsChanged(view, value):
-	view.topLevelWidget().qurrentPage.sidebar.boxes['tags'].load()
+	view.topLevelWidget().currentPage().sidebar.boxes['tags'].load()
 
 
 class ColumnConfig(qgrid_columns.ColumnConfig2):
