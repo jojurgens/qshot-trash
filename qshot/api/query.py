@@ -53,12 +53,10 @@ class QuerySet(object):
 	             # just like sooooo deprecated, man
 
 	             ##include_ids = None,
-	             ##text_search = None,
 	             ##custom_filters = None,
 	             ##joinedload = None,
 	             ##lazyload = None,
 	             ##goddamn_linked_task_hack = False,
-	             ##qq_group_by = None,
 	             ##query_magic = None,
 	             **kwargs):
 		#-----------------------------------------------------------------------
@@ -73,6 +71,11 @@ class QuerySet(object):
 		query_debug.validate_project_argument(project, entity_type,
 		                                           query_name, m.TABLES[entity_type])
 		columns = columns or []
+
+		for x in ('include_ids', 'custom_filters',
+		          'joinedload', 'lazyload', 'query_magic'):
+			if x in kwargs and kwargs[x] not in (None, '', qshot.NULL):
+				qshot.RAISE_HELL(x)
 		#-----------------------------------------------------------------------
 
 		CLS = self.table = m.TABLES[entity_type]
@@ -109,11 +112,10 @@ class QuerySet(object):
 					# Don't think it's used by gui
 					joins2.append(fancyfilters.pop(i))
 					log.info('JOIN query: %s' % joins2[-1])
-				##elif '>' in f[0]:
-				##	raise ArgumentError('>')
-				##elif '>!>' in f[0]:
-				##	raise ArgumentError('>!>')
-				##	#joins.append(fancyfilters.pop(i))
+				elif '>' in f[0]:
+					qshot.RAISE_HELL('> in filter') # ugly old gui code
+				elif '>!>' in f[0]:
+					qshot.RAISE_HELL('>!> in filter') # ugly old gui code
 			if not os.getenv('RUNNING_UNITTEST') and qshot.debug.EXCEPTIONS['api']: # pragma: no cover
 				raise RuntimeError('conditions')
 			conditions = {
