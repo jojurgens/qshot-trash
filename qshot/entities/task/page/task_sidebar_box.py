@@ -237,8 +237,11 @@ class TaskFilterBox(QtGui.QFrame):
 
 	def clearSelection(self, blockSignals=False):
 		self._log.nag('')
-		self.grid.VIEW.clearSelection(blockSignals=blockSignals)
+		if blockSignals:
+			self.grid.VIEW.blockSignals(True)
+		self.grid.VIEW.clearSelection()
 		self.set_box_dirty(None, None, [])
+		self.grid.VIEW.blockSignals(False)
 
 ##	def select_rows(self, ids, wut='debug'):
 ##		self._log.debug('maintain selection: %s' % ids)

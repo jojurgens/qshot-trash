@@ -15,7 +15,7 @@ import find as _find
 import _base
 import db as _db
 import qshot.entities.version.model as vmodel
-_RELX = qshot._RELX # backwards compatibility stupidity
+RELX = qshot.RELX # backwards compatibility stupidity
 
 def __mixins(): pass
 
@@ -32,7 +32,7 @@ class _TaskMixin(object):
 			assert len(x) == 0
 			return x
 
-		key = _RELX+'tasks'
+		key = RELX+'tasks'
 		if not hasattr(self, key):
 			setattr(self, key, self.fetch_tasks())
 		self._debug_task_property = True # huh? some unittest thing, i think
@@ -87,7 +87,7 @@ class _TaskMixin(object):
 		if step or status or user:
 			print 'Warning: Merging incomplete tasklist into %s' % self.repr_object()
 		_base.merge_parents_children(parents        = entities,
-		                             attr_on_parent = _RELX+'tasks',
+		                             attr_on_parent = RELX+'tasks',
 		                             children       = all_tasks,
 		                             attr_on_child  = enttype,
 		                             match_on       = enttype+'_id',
@@ -121,7 +121,7 @@ class _ShotParentMixin(object):
 
 	@property
 	def shots(self):
-		key = _RELX+'shots'
+		key = RELX+'shots'
 		if not hasattr(self, key):
 			setattr(self, key, self.fetch_shots())
 		return getattr(self, key)
@@ -840,19 +840,19 @@ class TaskList(EntityList):
 
 	@property
 	def assets(self): # not implemented: self._assets not set
-		return getattr(self, _RELX+'assets', self.fetch('Asset'))
+		return getattr(self, RELX+'assets', self.fetch('Asset'))
 
 	@property
 	def sequences(self):
-		return getattr(self, _RELX+'sequences', self.fetch('Sequence'))
+		return getattr(self, RELX+'sequences', self.fetch('Sequence'))
 
 	@property
 	def shots(self):
-		return getattr(self, _RELX+'shots', self, self.fetch('Shot'))
+		return getattr(self, RELX+'shots', self, self.fetch('Shot'))
 
 	@property
 	def users(self):
-		return getattr(self, _RELX+'users', self._fetch_many_to_many('User'))
+		return getattr(self, RELX+'users', self._fetch_many_to_many('User'))
 
 
 

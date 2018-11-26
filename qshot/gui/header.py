@@ -16,7 +16,7 @@ import qshot.icons2 as qicons
 import qshot.qt.qtwidgets as qtw
 import qshot.apps.qtray._launcher
 import qshot.lib.debug
-import qshot.gui.actions as actions
+import qshot.actions as actions
 import qshot.gui.misc as misc
 import qshot.gui.info as info
 import qshot.gui.custom_pages as custom_pages

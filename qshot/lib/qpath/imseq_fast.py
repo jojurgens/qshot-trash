@@ -186,18 +186,19 @@ class Imseq(object):
 
 def padding(files, format=None, errors='strict'):
 	'''::
-	  >>> padding(['a001','a010','a100'])
-	  3
-	  >>> padding(['file001.jpg','file002.jpg','file003.jpg'])
-	  3
-	  >>> padding(['001','002.','file003.jpg'])
-	  3
-	  >>> padding(['1','002','00003'], errors='ignore')
-	  -1
-	  >>> padding(['001','002','003'], '#')
-	  '###'
-	  >>> padding(['001','002','003'], '%')
-	  '%03d'
+
+	   >>> padding(['a001','a010','a100'])
+	   3
+	   >>> padding(['file001.jpg','file002.jpg','file003.jpg'])
+	   3
+	   >>> padding(['001','002.','file003.jpg'])
+	   3
+	   >>> padding(['1','002','00003'], errors='ignore')
+	   -1
+	   >>> padding(['001','002','003'], '#')
+	   '###'
+	   >>> padding(['001','002','003'], '%')
+	   '%03d'
 	'''
 
 	files = map(pathstr.splitnum, [f.path for f in files])

@@ -378,23 +378,22 @@ class PathStr(_base):
 			what = what.parent
 		return what
 
-	def _os_environ_getvar(cls):
-		from qshot.lib.dicts import sdict
-		return sdict(**dict([(k, cls(v)) for k, v in os.environ.items()]))
-	_os_environ_getvar=classmethod(_os_environ_getvar)
-
-	class _ClassProperty(property):
-		def __get__(self, cls, owner):
-			return self.fget.__get__(None, owner)()
-
-	environ = _ClassProperty(_os_environ_getvar,None)
+# pointless!
+##	def _os_environ_getvar(cls):
+##		from qshot.lib.dicts import sdict
+##		return sdict(**dict([(k, cls(v)) for k, v in os.environ.items()]))
+##	_os_environ_getvar=classmethod(_os_environ_getvar)
+##
+##	class _ClassProperty(property):
+##		def __get__(self, cls, owner):
+##			return self.fget.__get__(None, owner)()
+##
+##	environ = _ClassProperty(_os_environ_getvar,None)
 
 #-------------------------------------------------------------------------------
 	# os.path functions that only do string manipulation
 
-	def ___string(self):
-		'''Just a helper for easier IDE navigation, mkay?'''
-		pass
+	def ___string(self): pass # IDE navigation helper
 
 	def normcase(self):
 		'''``os.path.normcase``: Makes all characters lowercase and turns all
