@@ -91,7 +91,7 @@ def batch_create_asset_step_files(widget, rows, create_rootdir=False, error_call
 	else:
 		assetdata = rows[0].sourcedata
 		step = rows[0].kolumnConfig.step
-		task = [t for t in assetdata[qshot._RELX+'tasks'] if t['step']==step]
+		task = [t for t in assetdata[qshot.RELX+'tasks'] if t['step']==step]
 		if not task:
 			QtGui.QMessageBox.critical(widget, 'Error', "Task doesn't exist",
 			                           QtGui.QMessageBox.Ok)

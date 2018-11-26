@@ -333,7 +333,7 @@ class AssetColumn(TagColumn):
 		    'cellValuePlaceholder': True}
 	def _defaults(self):
 		x = super(AssetColumn, self)._defaults()
-		x.update({'code': '_assets',
+		x.update({'code': qshot.RELX+'assets',
 		          'nicename': 'Assets',
 		          'html': True})
 		return x

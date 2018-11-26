@@ -146,8 +146,8 @@ class _TaskSummaryMenu_base(object):
 				try:
 					tasks = [t for t in self.firstEntity['tasks'] if t['step']==step]
 				except:
-					if self.firstEntity['_tasks']:
-						tasks = [t for t in self.firstEntity['_tasks'] if t['step']==step]
+					if self.firstEntity[qshot.RELX+'tasks']:
+						tasks = [t for t in self.firstEntity[qshot.RELX+'tasks'] if t['step']==step]
 					else:
 						tasks = []
 				if tasks:

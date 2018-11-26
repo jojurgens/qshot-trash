@@ -526,7 +526,7 @@ class GridLoader(object):
 		for id, shotassets in data.items():
 			inject[id] = {'id':id,
 			              'set': '', 'locations': '',
-			              qshot._RELX+'assets': shotassets}
+			              qshot.RELX+'assets': shotassets}
 
 			sets = [x for x in shotassets if x['type'].lower()=='set']
 			if sets:
@@ -544,7 +544,7 @@ class GridLoader(object):
 			if ent['id'] not in data.keys():
 				inject[ent['id']] = {'id':ent['id'],
 				                     'set': '<28912>', 'locations': '<28912>',
-				                     qshot._RELX+'assets': []}
+				                     qshot.RELX+'assets': []}
 
 
 		if self.project['code'].startswith('solan'):

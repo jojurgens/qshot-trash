@@ -172,10 +172,10 @@ class CurrentStepDelegate(qgrid_delegates.BaseDelegate):
 
 import qshot.config_tasks as config_tasks
 def calculate_shot_status(shot):
-	if not shot.get('_tasks') or shot['_tasks'] == 'deferred_load':
+	if not shot.get(qshot.RELX+'tasks') or shot[qshot.RELX+'tasks'] == 'deferred_load':
 		return None, None, None
 
-	sts = dict((t['step'],t['status']) for t in shot['_tasks'])
+	sts = dict((t['step'],t['status']) for t in shot[qshot.RELX+'tasks'])
 
 	no_status = (None,-1,'fin','omt','hld','')
 	if shot['project']['technique'] == 'Stop Motion':

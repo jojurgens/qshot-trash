@@ -83,8 +83,9 @@ import time as _time
 _tm = _time.time()
 
 _QGRID_ENTITY = True
-_RELX = '_' # backwards compatibility stupidity
 _NOCOMMIT = False
+RELX = '_' # backwards compatibility stupidity
+_RELX = '_' # backwards compatibility stupidity
 
 # Silly Bid Days hack for showing FAKE numbers to artists.
 # Disabled, but we'll leave it around for a while, in case
