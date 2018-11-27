@@ -1,7 +1,6 @@
 from __future__ import print_function
 import qshot
 from qshot import Path
-from qshot.context import Context
 import qshot.projectpaths.assetpath2 as asp2
 
 __all__ = ['create_mayafile']
@@ -49,7 +48,7 @@ def create_mayafile(ctx_ent, step='', filepath='',
 	if filepath and ('/' not in filepath and '\\' not in filepath):
 		raise qshot.ArgumentError('filepath')
 
-	entity, project, step = _resolve_arguments(ctx_ent, step)
+	entity, project, step = ctx_ent, ctx_ent['project'], step
 
 	if entity['entity_type']=='Asset':
 		if filepath:

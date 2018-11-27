@@ -290,7 +290,8 @@ def _do_cut(cut, options, i, rvio=False):
 	# Truly primitive hack to replace footage with copy on faster server
 	if (options.get(c.RV_FAST)
 	    and (fnmatch(cut['source'], 'N:/sabeltann/footage/*/shots/*/output_*/v*/*.jpg')
-	         or fnmatch(cut['source'], 'N:/output/render/*/shots/*/*/*.png'))):
+	         #or fnmatch(cut['source'], 'N:/output/render/*/shots/*/*/*.png'))):
+	         )):
 		newpath = cut['source'].replace('N:/', 'X:/')
 		#if Path(newpath).parent.exists():
 		cut['source'] = newpath

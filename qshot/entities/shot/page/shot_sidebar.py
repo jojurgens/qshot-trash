@@ -3,6 +3,7 @@ _all__ = ['ComboFilterBox']
 import datetime as dt
 import time
 
+import qshot.config.dbconfig as dconf
 import qshot.help
 from qshot import odict
 import qshot.loggers as loggers
@@ -53,7 +54,7 @@ class SideBar(sidebar.SideBar):
 			bx18['sm_misc'] = {'boxClass': Box_ShotData,
 			                   'boxTitle': 'Shot Data'}
 
-		if pageConf['projectname'] in ('elias', 'kutoppen', 'solan3', 'sabeltann'):
+		if dconf.show_render_page.getbool(self.config_page['project']['id']):
 			bx18['qube']= {'boxClass': Box_Qube,
 			               'boxTitle': 'Qube'}
 

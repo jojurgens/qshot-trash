@@ -1,4 +1,4 @@
-﻿Qshot 3.0 beta 41
+﻿Qshot 3.0 beta 42
 ==================================================
 
 * Set Sails!
@@ -49,7 +49,18 @@
 
 
 
+2.7.5
+================
 
+* Cheap hack to play sabeltann footage from QBeast
+* Use projectpaths.shotpath for Sabel shot folders in menus
+* dbconfig.show_render_page
+* Show BusyCursor when launching Rv
+* Added cloth/hair steps on Sabel; knutsen step config
+* Tweak default asset files/folders (look, texture and stuff like that)
+* Movd projectpaths.commands.create_files()/create_asset_step_files() to qshot.actions;
+* Copy Rv Link in Gallery
+* Made gui.actions a package, moved various file/folder commands
 
 
 
@@ -277,6 +288,28 @@ Qshot 3.0 beta 40
   * When seq tasks have statuses fin apr omt wtg rdy, set seq status to paused
   * Avoid recursion errors on sdict.__repr__()
   * RVIO REFACTOR - pass env vars via Qube in order to set conversion flags
+
+
+
+2.7.4
+=============
+October 12 2018
+
+* Fixed load versions by step
+* Hide Version comment & errors columns
+* Limit date search to selected playback step when it isn't Date
+* strftime - 59, not 99, you eeediot
+* Database details are in one central file, so that all version of Qshot can
+  switch db simultaneously (not fully supported yet)
+* Filter shots by Version date
+* Fixed a bug that made Qshot sometimes select the wrong version when playback
+  set to By Date (versions weren't sorted by date)
+* Bugfix adding NEW tags with dialog
+* Version/Gallery tags (playlist hack)
+* Try to reload tag widgets after tags added. Kind'a buggy
+* QGrid date columns - fixed sorting, better groping
+* Grid SortButton hack
+* Grid sort button/menu
 
 2.7.3/3.0 beta 40
 =============
