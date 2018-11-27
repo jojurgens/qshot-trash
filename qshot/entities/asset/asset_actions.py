@@ -113,14 +113,14 @@ def create_asset_step_files(widget, rows, create_rootdir=False, error_callback=N
 			create_asset_step_files(widget, [row], create_rootdir=create_rootdir,
 			                        error_callback=error_callback)
 		return
-
-	if rows[0].sourcedata['entity_type']=='Task':
-		from qshot.sql.model import Asset
-		assetdata = Asset.find_one(Asset.id==rows[0].sourcedata['asset_id']).extract()
-		task = rows[0].sourcedata
+	sourcedata = rows[0].sourcedata
+	if sourcedata['entity_type']=='Task':
+		from qshot import api
+		assetdata = api.find_one('Asset', id=sourcedata['asset_id'], map_entity=False)
+		task = sourcedata
 		step = task['step']
 	else:
-		assetdata = rows[0].sourcedata
+		assetdata = sourcedata
 		step = rows[0].kolumnConfig.step
 		task = [t for t in assetdata[qshot._RELX+'tasks'] if t['step']==step]
 		task = task[0]

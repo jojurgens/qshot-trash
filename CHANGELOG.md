@@ -1,6 +1,48 @@
-﻿Qshot 3.0 beta 42
+﻿Qshot 3.0 beta 43
 ==================================================
 
+* Started qshot.actions
+* Mega improved export_tasks (previously qshot_dump)
+* ProjectPaths
+  - Added projectpaths/shotpath.py - major improvement (I hope).
+    Use for Sabel shot folders in menus
+  - Moved lots of create/open files/folder stuff to qshot.actions
+  - Cleanup open_dir() methods
+  - Use projectpaths.shotpath for Sabel shot folders in menus
+  - Tweak default asset files/folders (look, texture and stuff like that)
+  - Deleted Qshot Session functions
+* API
+  - Removing stupid old args from find & query
+  - api.query - trashed some old methods: `add_text_search`, `__add_joins`, `_defer_hack`
+  - create_note() - bugfix resolving project & tasks
+  - Retire/restore Task - mega refeactor, classy
+  * SQL Model: Removed validators for parent/subshots
+  - CUSTOM_COLUMN constants; RELX
+  - BooleanConfig - changing to make it take project id instead
+* GUI
+  - Copy Rv Link in Gallery
+  - Repaired Movie Sidebar getting filters
+  - Repaired Take sidebar (removed gui class; updated to `_boxConfig2018()`
+  - window.currentPage()
+  - Deleted entity_tabs.py
+  - Fixed creating notes on Task page
+* Misc
+  - Cleanup run activity batch script
+  - Maintenance scripts - manual merge
+  - Cheap hack to play sabeltann footage from QBeast
+  - Show BusyCursor when launching Rv
+  - Added cloth/hair steps on Sabel; knutsen step config
+  - Manual merge from PySide2/Maya branch (1623f9b216b6d5ab42936fc4fbc089f4642e6d68)
+
+
+Qshot 3.0 beta 42
+==================================================
+**2018-11-19**
+
+* Fixed create files & folders commands when right clicking tasks in Asset page.
+* Fixed menu when right clicking files in File Browser panel.
+* Fixed paste thumbnail and screengrab to thumbnail.
+* Fixed dragging images to gallery.
 * Set Sails!
 * Save/restore SideBar prefs works
 * Save/restore multipage prefs

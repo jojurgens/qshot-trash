@@ -250,8 +250,7 @@ class ConfigMenu(QtGui.QMenu):
 
 	def exportData(self, what, entity_type, projectname):
 		self.setCursor(Qt.BusyCursor)
-		import qshot.apps.print_list.qshot_dump as dump
-		reload(dump)
+		import qshot.apps.export_data.dump_tasks as dump
 		dumper = dump.QshotDumpTasks(entity_type, projectname)
 
 		if what=='msproject':
