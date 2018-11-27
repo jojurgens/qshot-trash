@@ -12,6 +12,7 @@ import qshot.loggers as loggers
 
 from qshot.lib.qpath import Path
 from qshot.lib.qpath.qpath_junior import PathJunior
+import projectpaths_template
 import _properties_mixin
 PATH = Path
 
@@ -109,20 +110,9 @@ class ProjectPaths(_properties_mixin.ProjectPaths_Properties_mixin):
 			self.version = version
 			self.local = False
 
-		template_module = self._get_template_class(self.projectname)
-		self.template = template_module.Template(shotdir=shotdir)
+		self.template = projectpaths_template.Template(shotdir=shotdir)
 		self.paths = self.template.paths
 		self._imseq_class = None
-
-	def _get_template_class(self, projectname):
-		if projectname in OLDSCHOOL_FOLDERSTRUCTURE:
-			# Used on Knutsen, Elias and a few other movies. This is the older
-			# system without the Output folder; with the renders inside the
-			# footage folder
-			import qshot.projectpaths.projectpaths_template_old as module
-		else:
-			import qshot.projectpaths.projectpaths_template as module
-		return module
 
 	def __getitem__(self, key):
 		return getattr(self, key)
@@ -232,6 +222,7 @@ class ProjectPaths(_properties_mixin.ProjectPaths_Properties_mixin):
 
 		if 'framenum' in kwargs:
 			pth = pth % kwargs['framenum']
+		isinstance(pth, Path)
 		return pth
 
 	def _get(self, what, seqname='', shotname='', assetname='', step='',
