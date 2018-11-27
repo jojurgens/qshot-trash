@@ -396,7 +396,8 @@ class EntityTabWidget(TearOffableTabWidget):
 		            qicons2.apps.dragon_scenefolder_16.getQIcon(), 'DragonFrame')
 
 
-		if page_type == 'Shot' and dconf.shotlist_tabs__render.getbool(projectname):
+		if (page_type == 'Shot'
+		    and dconf.show_render_page.getbool(self.config_page['project']['id'])):
 			import qshot.entities.render.page.render_page as page
 			self.tabs['Render'] = page.RenderTab(self, self.config_page)
 			ADD_TAB(self.tabs['Render'],

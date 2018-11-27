@@ -10,6 +10,7 @@ accordion.AccordionWidget.NoDragDrop = True
 
 
 import qshot.config as CONFIG
+import qshot.config.dbconfig as dconf
 import qshot.icons2 as qicons2
 import qshot.help
 import qshot.qt.widgets.lineEdit as qLineEdit
@@ -72,8 +73,7 @@ class SideBar(sidebar.SideBar):
 			boxes.sm_misc = ('sm_misc', 'Shot Data')
 		boxes.version_date = ('version_date', 'Version Date')
 
-		if self.config_page['projectname'] in ('elias','kutoppen','solan3',
-		                                       'pode','sabeltann'):
+		if dconf.show_render_page.getbool(self.config_page['project']['id']):
 			boxes.qube = ('qube', 'Qube')
 
 		boxes.tasks = ('tasks', 'Tasks')
@@ -86,7 +86,6 @@ class SideBar(sidebar.SideBar):
 			if code in boxes:
 				code, title = boxes[code]
 				self._add_box(code, title)
-
 
 	def _add_box(self, code, title):
 		self._debug2('')

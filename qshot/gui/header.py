@@ -6,6 +6,7 @@ from qshot.qt import QtCore, QtGui, Qt, __version__
 import qshot.qt.qtwidgets as qtw
 from qshot import Path
 import qshot.config as CONFIG
+import qshot.config.dbconfig as dconf
 import qshot.ui.qshot_header_ui as qshot_ui
 import qshot.gui.misc as misc
 import qshot.icons2 as qicons
@@ -215,15 +216,17 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self.pageLink_Take.setVisible(showTake)
 		self.pageLinkSep_Take.setVisible(showTake)
 
-		if project['code'] not in [
-		    'Amnesty_international', 'aukrust_maaneferd', 'elias', 'hakkebakke', 'knerten4',
-		    'knutsen', 'Kongsberg_DC', 'kongsberg_ics', 'kongsberg_kda', 'kongsberg_protector',
-		    'kongsberg_UAE', 'Kreftforeningen_krafttak', 'Kuddle_2016', 'kutoppen', 'morkel',
-		    'nsb_app_2017', 'odd', 'olsenbanden_2016', 'pode', 'pondus', 'rulletrappen',
-		    'solan2', 'solan3', 'stratos_melky']:
-			#SELECT projectname FROM renderjob GROUP BY projectnameolsenbanden_2016
-			self.pageLink_Render.hide()
-			self.pageLinkSep_Render.hide()
+		#if project['code'] not in [
+		#    'Amnesty_international', 'aukrust_maaneferd', 'elias', 'hakkebakke', 'knerten4',
+		#    'knutsen', 'Kongsberg_DC', 'kongsberg_ics', 'kongsberg_kda', 'kongsberg_protector',
+		#    'kongsberg_UAE', 'Kreftforeningen_krafttak', 'Kuddle_2016', 'kutoppen', 'morkel',
+		#    'nsb_app_2017', 'odd', 'olsenbanden_2016', 'pode', 'pondus', 'rulletrappen',
+		#    'solan2', 'solan3', 'stratos_melky']:
+		#	#SELECT projectname FROM renderjob GROUP BY projectnameolsenbanden_2016
+		#from qshot.api.
+		showRender = dconf.show_render_page.getbool(project['id'])
+		self.pageLink_Render.setVisible(showRender)
+		self.pageLinkSep_Render.setVisible(showRender)
 
 		self.pageLink_Cut.hide()
 		self.pageLinkSep_Cut.hide()
