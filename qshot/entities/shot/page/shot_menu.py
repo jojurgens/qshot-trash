@@ -191,8 +191,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		if d['project']['technique'] == 'Stop Motion':
 			return
 		projectpaths = self._projectpaths_from_selection()
+		shotpaths = self._shotpaths_from_selection()
 
-		self.folderMenu = FolderMenu(self, projectpaths)
+		self.folderMenu = FolderMenu(self, projectpaths, shotpaths)
 
 		#shotOpenAction = self.folderMenu._open_shotfolder_action()
 		#self.addAction(shotOpenAction)
@@ -219,6 +220,11 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.projectpaths = _projectpaths_from_selected(self.first['sourcedata'])
 		return self.projectpaths
 
+
+	def _shotpaths_from_selection(self):
+		self.shotpaths = _shotpaths_from_selected(self.first['sourcedata'])
+		return self.projectpaths
+
 import qshot.projectpaths.projectpaths as prp
 class FolderMenu(qshot.gui.menus.FolderMenu):
 	_icons = {
@@ -231,7 +237,25 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 	    'lightdir':        qicons.folders.folder_maya,
 	    'compdir':         qicons.folders.folder_nuke,
 	    'takedir':         qicons.apps.dragon_framefolder_16,
-	    'default':         qicons.filetype_folder_open
+	    'default':         qicons.filetype_folder_open,
+
+
+        'outdir_animatic': qicons.qshot.cut,
+       'outdir_editorial': qicons.qshot.cut,
+          'outdir_layout': qicons.folders.folder_imseq,
+           'outdir_block': qicons.folders.folder_imseq,
+            'outdir_anim': qicons.folders.folder_imseq,
+      'outdir_cache_anim': qicons.folders.folder_imseq,
+        'outdir_assetsim': qicons.folders.folder_imseq,
+             'outdir_vfx': qicons.folders.folder_imseq,
+        'outdir_clothsim': qicons.folders.folder_imseq,
+         'outdir_hairsim': qicons.folders.folder_imseq,
+           'outdir_light': qicons.folders.folder_imseq,
+         'outdir_preview': qicons.folders.folder_imseq,
+          'outdir_render': qicons.folders.folder_imseq,
+            'outdir_comp': qicons.folders.folder_imseq,
+
+
 	}
 
 	"""
@@ -241,13 +265,14 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 	                qicons.apps.dragon_framefolder_16)
 
 	"""
-	def __init__(self, parent, projectpaths):
+	def __init__(self, parent, projectpaths, shotpaths):
 		super(FolderMenu, self).__init__(parent)
 		self.setTitle('Folders')
 		self.setIcon(qicons2.filetype_folder_open.getQIcon())
 
 ##		d = parent.first['sourcedata']
 		self.projectpaths = projectpaths
+		self.shotpaths = shotpaths
 ##		self._ProjectPaths(d['projectname'],
 ##		                                       d['seqname'], d['code'],
 ##		                                       shotdir=d['path_root'])
@@ -286,17 +311,28 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 			    ('Light Folder',    'lightdir',        '', shotSelected),
 			    ('Comp Folder',     'compdir',         '', shotSelected),
 			    ('','','',''),
-			    ('Playblast Output', 'output_anim',     '', shotSelected),
-			    ('Anim Cache',       'output_cache_anim','', shotSelected),
-			    ('Ass',              'output_ass_shotdir','', shotSelected),
-			    ('Render Output',    'output_render',   '', shotSelected),
-			    ('Comp Output',      'output_comp',     '', shotSelected)
-		    ])
-			if slected[0]['projectname']=='elias': # dbconfig
+			    ('Playblast Output', 'output_anim',     '', shotSelected)])
+			if slected[0]['projectname']=='sabeltann': # dbconfig
+				actions.extend([
+					('Anim Cache',       'outdir_cache_anim','', shotSelected),
+					('Asset Sim',        'outdir_assetsim','', shotSelected),
+					('Vfx',              'outdir_vfx','', shotSelected),
+					('Cloth Sim',        'outdir_clothsim','', shotSelected),
+					('Hair Sim',         'outdir_hairsim','', shotSelected),
+					('Render Output',    'output_render',   '', shotSelected),
+					('Comp Output',      'output_comp',     '', shotSelected)
+				])
+			elif slected[0]['projectname']=='elias': # dbconfig
 				actions.append(('','','',''))
 				actions.append(('Water Output','output_water_dir','',shotSelected))
 				actions.append(('Anim Cache','output_cache_anim','',shotSelected))
 				actions.append(('Ass','output_ass_shotdir','',shotSelected))
+			else:
+				actions.extend([
+					('Anim Cache',       'output_cache_anim','', shotSelected),
+					('Render Output',    'output_render',   '', shotSelected),
+					('Comp Output',      'output_comp',     '', shotSelected)
+				])
 
 		for name, key, path, enable in actions:
 			if not name:
@@ -312,8 +348,6 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 						# FolderButtonMenu hack 38201
 						versions = [x['version_latest']  for x in slected
 							        if x['version_latest']]
-
-
 					shot_actions._action_open_version_folders(self, versions,
 						                                      'Open Current Version')
 			elif key=='takedir':
@@ -323,7 +357,11 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 				           callback = lambda: open_takedir_command(),
 				           icon = self._icons.get('takedir', self._icons['default']),)
 			else:
-				path = path or self.projectpaths.get(key)
+				if key.startswith('outdir'):
+					shitpaths = self.shotpaths.all()
+					path = shitpaths[key]
+				else:
+					path = path or self.projectpaths.get(key)
 				ff(self, name, path,
 				   icon = self._icons.get(key, self._icons['default']),
 				   enabled = enable and Path(path).exists())
@@ -491,6 +529,7 @@ class FolderButtonMenu(FolderMenu):
 			if not slected:
 				return
 		self.projectpaths = _projectpaths_from_selected(slected[0])
+		self.shotpaths = _shotpaths_from_selected(slected[0])
 		self.setup_folder_actions(slected, shotSelected)
 
 		self.addSeparator()
@@ -510,8 +549,6 @@ class FolderButtonMenu(FolderMenu):
 class SmFolderButtonMenu(FolderButtonMenu):
 	pass
 
-
-
 def _projectpaths_from_selected(entity):
 	import qshot.projectpaths.projectpaths as projectpaths
 	projectpaths = projectpaths.ProjectPaths(entity['projectname'],
@@ -520,3 +557,10 @@ def _projectpaths_from_selected(entity):
 	                                         #shotdir=entity['path_root']# 39265 custom_shotdir - deprecated in sql.model)
 	                                         )
 	return 	projectpaths
+
+def _shotpaths_from_selected(entity):
+	import qshot.projectpaths.shotpath as shotpath
+	paths = shotpath.ShotPath(entity['projectname'],
+	                                 entity['seqname'],
+	                                 entity['code'])
+	return 	paths
