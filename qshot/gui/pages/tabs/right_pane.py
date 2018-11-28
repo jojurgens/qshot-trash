@@ -247,10 +247,12 @@ class RightPane(QtGui.QWidget):
 		self.noteApp18.clear_context(refresh_gui=False)
 
 	def getMovie(self, entity):
+		if not entity:
+			return None
 		if entity['entity_type']=='Movie':
 			return entity['path_base']
 		elif entity['entity_type']=='Shot':
-			if entity['version_latest'] == 'deferred_load':
+			if entity['version_latest'] in ('deferred_load', '', None):
 				return None
 			ppaths = prp.ProjectPaths(entity['projectname'],
 			                          entity['code'][:6],

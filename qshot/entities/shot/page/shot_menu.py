@@ -223,7 +223,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def _shotpaths_from_selection(self):
 		self.shotpaths = _shotpaths_from_selected(self.first['sourcedata'])
-		return self.projectpaths
+		return self.shotpaths
 
 import qshot.projectpaths.projectpaths as prp
 class FolderMenu(qshot.gui.menus.FolderMenu):
