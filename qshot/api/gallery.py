@@ -616,3 +616,17 @@ def __stoopid_path_hackshit(Path, path, start_time, _log):
 			if path.exists():
 				return path
 	raise OSError('File not found '+orig_path)
+
+def get_paths(items):
+	paths = []
+	for it in items:
+		# fixMe: Do we want to copy the original or the cached version?
+		#        Guess the cached is kind'a logical, sincve the original may have
+		#        been saved. If Qshot was a web page, the user would expect to
+		#        get the uploaded version.
+		cache, source = Path(it['path']), Path(Path(it['path_origin']))
+		if cache.exists():
+			paths.append(cache)
+		elif source.exists():
+			paths.append(source)
+	return paths

@@ -365,6 +365,12 @@ class _DragDropMixin(QtCore.QObject):
 			paths = [os.path.normpath(x['path_base']) for x in slected]
 			mimeData.setUrls(map(QtCore.QUrl.fromLocalFile, paths))
 
+		elif entity_type == 'Assetfile':
+			import qshot.api.gallery as api_gallery
+			paths = api_gallery.get_paths(slected)
+			paths = map(os.path.normpath, paths)
+			mimeData.setUrls(map(QtCore.QUrl.fromLocalFile, paths))
+
 		# Removed a lot of filthy hack code to drag'n drop assets into Maya.
 		# This has to be redone in a more professional way that works  with QLoad.
 		# Last version of code in Git 8f115e27a94d6bc45e16c601bf7c7312a20edc3c
@@ -2068,6 +2074,7 @@ ListView.clearSelection = lambda slf: _clearSelection(slf, ListView)
 
 
 def _paintEvent(self, class_, event):
+	"""Paint some debuig info in corner of view"""
 	super(class_, self).paintEvent(event)
 	if not hasattr(self, 'REFRESH_THREAD_TIMING') or not qshot.DEV:
 		return
@@ -2093,5 +2100,5 @@ def _paintEvent(self, class_, event):
 	painter.drawText(debugBoxRect,
                      Qt.AlignRight | Qt.AlignTop,
                      '{0:.2f}'.format(self.REFRESH_THREAD_TIMING))
-TreeView.paintEvent = lambda slf, ev: _paintEvent(slf, TreeView, ev)
-ListView.paintEvent = lambda slf, ev: _paintEvent(slf, ListView, ev)
+# TreeView.paintEvent = lambda slf, ev: _paintEvent(slf, TreeView, ev)
+# ListView.paintEvent = lambda slf, ev: _paintEvent(slf, ListView, ev)
