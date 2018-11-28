@@ -429,6 +429,8 @@ class _DebugMenuActions(object):
 		qth.makeAction(subMenu, 'Toggle FullScreen', toggleFullscreen)
 		menu.addMenu(subMenu)
 
+		qth.makeAction(subMenu, 'Resize 1280x720',
+	                   lambda x: parent.resize_window(1280,720))
 		qth.makeAction(subMenu, 'Resize 1280x994',
 	                   lambda x: parent.resize_window(1280,994))
 		qth.makeAction(subMenu, 'Resize 1366x738',

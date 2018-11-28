@@ -120,8 +120,8 @@ def inject_metadata(mayafile, step, entity, write=True):
 	if entity:
 		data = entity if isinstance(entity, dict) else entity.__dict__
 		header += (
-		    '\n// qshot custom entity'
-		    '\nfileInfo "metaentity_version" "1";'
+		    '\n// qshot metadata'
+		    '\nfileInfo "metadata_version" "1";'
 		    '\nfileInfo "executed_first_load" "0";'
 		    '\nfileInfo "created_with" "qshot {qshot_version}";'
 		    '\nfileInfo "step" "{step}";'
@@ -130,16 +130,16 @@ def inject_metadata(mayafile, step, entity, write=True):
 		    '\nfileInfo "entity_type" "{entity_type}";'
 		    '\nfileInfo "entity_code" "{code}";'
 		    '\nfileInfo "entity_id" "{id}";'
-		    '\n\n// end of qshot custom entity\n'
+		    '\n\n// end of qshot metadata\n'
 		    ).format(qshot_version = qshot.__version__,
 		             step = step, **data)
 	else:
 		header += (
-		    '\n// qshot custom entity'
+		    '\n// qshot metadata'
 		    '\nfileInfo "qshot_version" "{qshot_version}";'
 		    '\nfileInfo "entity_type" "Asset";'
 		    '\nfileInfo "step" "{step}";\n'
-		    '\n// end of qshot custom entity\n'
+		    '\n// end of qshot metadata\n'
 		    ).format(qshot_version = qshot.__version__,
 		             step = step)
 

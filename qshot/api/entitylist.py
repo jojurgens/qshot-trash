@@ -232,12 +232,19 @@ class SequenceEntity(Entity, _TaskMixin, _ShotParentMixin):
 
 	@property
 	def path(self):
-		if not getattr(self, '_path', None):
-			import qshot.projectpaths.seqpath as seqp
+		qshot.RAISE_HELL('no, not this one')
+		return self._seqpaths()
+
+	def paths(self):
+		return self._seqpaths()
+
+	def _seqpaths(self):
+		if not getattr(self, '_paths', None):
+			import qshot.projectpaths.shotpath as shotpath
 			project = self.project
-			self._path = seqp.SeqPath(projectname = project['code'],
-			                          code = self['code'])
-		return self._path
+			self._paths = shotpath.SeqPath(projectname = project['code'],
+			                               code = self['code'])
+		return self._paths
 
 class SequenceList(EntityList, _TaskMixin, _ShotParentMixin):
 	entity_type = 'Sequence'

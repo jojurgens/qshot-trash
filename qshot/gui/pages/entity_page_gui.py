@@ -904,6 +904,7 @@ class PageDebugMenu(QtGui.QMenu):
 
 	def showEvent(self, event):
 		page, ic = self.page, self._icon
+		isinstance(page.GUI, EntityPage_Gui)
 		hasDetails = self.page.PANELS.hasDetails()
 
 		self.clear()
@@ -916,6 +917,10 @@ class PageDebugMenu(QtGui.QMenu):
 			if page.GUI.hasPane(sideBarX=True):
 				qth.makeAction(self, 'Toggle SideBar',
 					           lambda: page.GUI.togglePane(sideBarX=True),
+				               ic('animal cachorro dog dogs icon'))
+
+				qth.makeAction(self, 'Toggle Header',
+					           lambda: self.toggleHeader(),
 				               ic('animal cachorro dog dogs icon'))
 
 				qth.makeAction(self, 'Toggle Right Pane',
@@ -957,7 +962,6 @@ class PageDebugMenu(QtGui.QMenu):
                        lambda: self.highlightWidget('rightPane', 'orange'),
                        ic('if_212-Santa-Claus-1_3099535'))
 		self.addSeparator()
-
 
 		qth.makeAction(self, 'detailsTab',
                        lambda: self.highlightWidget('detailsTab', 'green'),
@@ -1006,3 +1010,11 @@ class PageDebugMenu(QtGui.QMenu):
 
 	def highlightWidget(self, what, color):
 		self.page.PANELS.highlight(what, color)
+
+	def toggleHeader(self):
+		app = qshot.core.get_app_from_parent(self)
+		w = app.window.gui.widget
+		if w.isVisible():
+			w.hide()
+		else:
+			w.show()

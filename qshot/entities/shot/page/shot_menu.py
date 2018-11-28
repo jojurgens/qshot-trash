@@ -56,14 +56,15 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addSeparator()
 
 		if not stopMotion:
-			import qshot.projectpaths.commands as commands
+			import qshot.actions.nuke_filecommands as nuke_filecommands
 			# Maya menu is too much hassle at this point. Need to improve tracking
 			# of shots/scenes first, probably in Qshot 3
 			# Oh... hang on. This IS QShot 3!
 			##mayaMenu = commands.buildMayaMenu(self, self.first.sourcedata, subMenu=True, stopMotion=False)
 			##mayaMenu._mayaActions.signal_command.connect(self.signal_command)
 
-			nukeMenu = commands.buildNukeMenu(self, self.first.sourcedata, subMenu=True, stopMotion=False)
+			nukeMenu = nuke_filecommands.buildNukeMenu(self, self.first.sourcedata,
+			                                           subMenu=True, stopMotion=False)
 			nukeMenu._nukeActions.signal_command.connect(self.signal_command)
 
 		if is_shot:

@@ -18,8 +18,9 @@ class PRINTING:
 	sb_getQubeFilters = enabled
 	sb_tasks_getPrefs = enabled
 	filmstrip_refreshThread = {
-	    'iterations': True,
+	    'iterations': False,
 	    'timePassed': False,
+	    'killThread': False,
 	    'windowFocus': False,
 	    'emit': False,
 	    'sleep': False
