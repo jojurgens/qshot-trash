@@ -7,10 +7,13 @@ oauth2client
 Maybe needs:
 PyOpenSSL
 """
+from __future__ import print_function
 import sys, time
 import gspread
 import types
 from gspread.exceptions import SpreadsheetNotFound, WorksheetNotFound, APIError
+import qshot
+from qshot.sql.model import Asset
 
 def read_service_account_credentials_from_file(filename):
 	"""Reads a JSON file with Google API credentials
@@ -143,7 +146,7 @@ def create_new_worksheet(sheet, title, data_column_names, row_data, order_keys =
 	# Header
 	for n, key in enumerate(column_keys):
 		cells[n].value = friendly_name_map[key] # Friendly name
-	cells[column_count-1].value = "Import at %s by %s" % (time.asctime(), "version xyz")
+	cells[column_count-1].value = "Import at %s by %s" % (time.asctime(), qshot.__version__)
 
 	# Grid
 	for row_index in range(row_count):
@@ -155,10 +158,6 @@ def create_new_worksheet(sheet, title, data_column_names, row_data, order_keys =
 			cells[idx].value = value
 	wks.update_cells(cells)
 	return wks
-
-
-from qshot.sql.model import Asset
-#import qshot
 
 class AssetList:
 	column_names = (
@@ -198,18 +197,20 @@ if __name__ == "__main__":
 	ss.connect_to_spreadsheet()
 	ss.print_status()
 	if ss.sheet:
-		row_count = len(row_data)
-		print "Updating %d rows" % (row_count)
+		print("Update sheets")
+		row_count = 0
 		start_time = time.time()
-		#order = ["code", "id", "link_type", "asset_type", "link_id", "link_name", "step", "status", "assignees", ]
 		order = [ "id", "step", "code", "assignees", "status", "bid_days", "worked", "remaining" ]
 		wks = create_new_worksheet(ss.sheet, "QshotAssetTaskData_Legacy_AUTO", column_names, row_data, order)
+		row_count += len(row_data)
 
 		wks = create_new_worksheet(ss.sheet, "QshotAssetTaskData_Direct_AUTO", column_names, row_data, None)
+		row_count += len(row_data)
 
 		wks = create_new_worksheet(ss.sheet, "QshotAssets_Direct_AUTO", asset_list.column_names, asset_list.row_data, None)
+		row_count += len(asset_list.row_data)
 
 		task_duration = time.time() - start_time
 
-		print "Done in %.2f seconds (%.2f rows/sec)" % (task_duration, row_count / task_duration)
+		print("Done in %.2f seconds (%d rows, %.2f rows/sec)" % (task_duration, row_count, row_count / task_duration))
 	print("** Fin **")
