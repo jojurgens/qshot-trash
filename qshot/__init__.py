@@ -388,12 +388,20 @@ def get_environment(sys_path=True):
 	if version2 and version2!=version1:
 		version2 += '\n'
 
+	uptime = (_datetime.datetime.now() - STARTED).seconds
+	if uptime > 3600 * 4:
+		uptime_pretty = '{:.1f} hours'.format(uptime / 60.0 / 60.0)
+		uptime_str = '{} ({:.1f} minutes)'.format(uptime_pretty, uptime / 60.0)
+	else:
+		uptime_str = ('{0:.1f} minutes'.format(uptime / 60.0))
+
 	data = dict(qshot_version_string = version1,
 	            qscripts_version      = __qscripts_version__,
 	            #released              = __release_date__,
 	            started               = STARTED,
-	            uptime                = (_datetime.datetime.now() - STARTED).seconds,
-	            uptime_pretty         = time_ago(STARTED, suffix=''),
+	            uptime_seconds        = uptime,
+	            uptime                = uptime_str,
+	            uptime_pretty         = uptime_str,
 	            qshot_version_details = version2.strip(),
 	            #error_log             = ERROR_LOG,
 	            sqlalchemy_version    = sqlalchemy.__version__,
@@ -424,7 +432,7 @@ def get_environment(sys_path=True):
 	           'Logged in User: {user}\n'
 	           'Rollbar: {rollbar}\n'
 	           'Started: {started}\n'
-	           'Uptime: {uptime_pretty} ({uptime} seconds)\n'
+	           'Uptime: {uptime_pretty}\n'
 	           '\n'
 	           'Database Server: {mysql_host}\n'
 	           '\n'
