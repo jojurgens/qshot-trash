@@ -111,7 +111,7 @@ class ColumnConfig(object):
 				raise ArithmeticError('Duplicate entries for column %s' % c[0]['code'])
 		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
 
-		self.set_colors()
+		self.setColumnColors()
 		self.setHeaderToolTips()
 
 
@@ -195,19 +195,16 @@ class ColumnConfig(object):
 			#	name = '\n'+name
 		return name
 
-	def set_colors(self):
+	def setColumnColors(self):
 		pass
 
 	def setHeaderToolTips(self):
 		pass
 
 
-
 class ColumnConfig2(ColumnConfig):
 	_insert_tasks_after_column = None
 	# Some kind of unfinished refactor. Not sure what the difference is
-	# This seems like a decent start for another refactor:
-	# c:\qvisten_pipeline\qshot-dev\qshot\apps\published\projectfile\projectfile_columns.py
 
 	def __init__(self, projectname=None, gridConfig=None, **swallow):
 		if isinstance(projectname, basestring):
