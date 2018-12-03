@@ -29,15 +29,15 @@ SHOW_MENUBAR = False
 
 extra_debug_buttons = qshot.USERNAME == 'jo'
 _OPTIONS = {
-    'button_duplicate':  True,
+    'button_duplicate':  extra_debug_buttons,
     'button_logwindow':  extra_debug_buttons,
     'button_tooltip':    extra_debug_buttons,
     'button_reload':     extra_debug_buttons,
-    'button_restart':    True,
+    'button_restart':    extra_debug_buttons,
     'button_save':       extra_debug_buttons,
     'button_wing':       extra_debug_buttons,
     'button_debug':      extra_debug_buttons,
-    'show_db_warning':   True,
+    'show_db_warning':   extra_debug_buttons,
     'note_count_thread': False
 }
 
