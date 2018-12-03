@@ -1,4 +1,4 @@
-﻿Qshot 3.0 beta 43
+﻿Qshot 3.0 beta 43/44
 ==================================================
 
 * Started qshot.actions
@@ -33,7 +33,6 @@
   - Show BusyCursor when launching Rv
   - Added cloth/hair steps on Sabel; knutsen step config
   - Manual merge from PySide2/Maya branch (1623f9b216b6d5ab42936fc4fbc089f4642e6d68)
-
 * Moved commands to actions/run_script.py
 * Damnit, Tripletex knutsen broke
 * Better db uptime display
@@ -43,7 +42,6 @@
 Qshot 3.0 beta 42
 ==================================================
 **2018-11-19**
-
 * Fixed create files & folders commands when right clicking tasks in Asset page.
 * Fixed menu when right clicking files in File Browser panel.
 * Fixed paste thumbnail and screengrab to thumbnail.
@@ -94,8 +92,6 @@ Qshot 3.0 beta 42
 * Unicode broke Tripletex
 
 
-
-
 2.7.5
 ================
 
@@ -108,9 +104,6 @@ Qshot 3.0 beta 42
 * Movd projectpaths.commands.create_files()/create_asset_step_files() to qshot.actions;
 * Copy Rv Link in Gallery
 * Made gui.actions a package, moved various file/folder commands
-
-
-
 
 
 Qshot 3.0 beta 41
@@ -336,12 +329,9 @@ Qshot 3.0 beta 40
   * Avoid recursion errors on sdict.__repr__()
   * RVIO REFACTOR - pass env vars via Qube in order to set conversion flags
 
-
-
 2.7.4
 =============
 October 12 2018
-
 * Fixed load versions by step
 * Hide Version comment & errors columns
 * Limit date search to selected playback step when it isn't Date
@@ -357,7 +347,6 @@ October 12 2018
 * QGrid date columns - fixed sorting, better groping
 * Grid SortButton hack
 * Grid sort button/menu
-
 2.7.3/3.0 beta 40
 =============
  October 2018
