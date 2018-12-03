@@ -15,7 +15,18 @@ try:
 	from _qshot_global_config import DATABASE as DATABASE_SETTINGS
 	sys.path.pop(0)
 except Exception as err:
-	DATABASE_SETTINGS = {}
+	DATABASE_SETTINGS = {
+	    'qube_hostname': 'qb.qvisten.no',
+	    'qube_user': 'qube_readonly',
+	    'qube_password': '',
+	    'qube_port': 3306,
+
+	    'mysql_hostname': 'qman.qvisten.no',
+	    'mysql_user': 'Qshot_root',
+	    'mysql_password': '',
+	    'mysql_port': 3306,
+	    'db_name': 'qshot4'
+	}
 
 class DatabaseConfig(object):
 	__borg = {}
@@ -50,17 +61,10 @@ class DatabaseConfig(object):
 		# DAAAANGEEEEROUS OH MY GOD WE ALL GONNA DIIIIIEEEEE
 		self._TEST_DB = self._use_test_db()
 
-		if DATABASE_SETTINGS:
-			self.qube_hostname = DATABASE_SETTINGS['qube_hostname']
-			self.qube_user     = DATABASE_SETTINGS['qube_user']
-			self.qube_password = DATABASE_SETTINGS['qube_password']
-			self.qube_port     = DATABASE_SETTINGS['qube_port']
-		else:
-			self.qube_hostname = 'qb.qvisten.no'
-			self.qube_user = 'qube_readonly'
-			self.qube_password = ''
-			self.qube_port = 3306
-
+		self.qube_hostname = DATABASE_SETTINGS['qube_hostname']
+		self.qube_user     = DATABASE_SETTINGS['qube_user']
+		self.qube_password = DATABASE_SETTINGS['qube_password']
+		self.qube_port     = DATABASE_SETTINGS['qube_port']
 		self.qube_test_database = False
 
 		if sqlite:
@@ -115,17 +119,10 @@ class DatabaseConfig(object):
 					self._mysql_password = 'Nvb7E416FgG4'
 
 			else:
-				# DEFAULT (qman on network)
-				if DATABASE_SETTINGS:
-					self._mysql_hostname = DATABASE_SETTINGS['mysql_hostname']
-					self._mysql_user     = DATABASE_SETTINGS['mysql_user']
-					self._mysql_password = DATABASE_SETTINGS['mysql_password']
-					self._mysql_port     = DATABASE_SETTINGS['mysql_port']
-				else:
-					self._mysql_hostname = 'qman.qvisten.no'
-					self._mysql_user = 'Qshot_root'
-					self._mysql_password = ''
-					self._mysql_port = 3306
+				self._mysql_hostname = DATABASE_SETTINGS['mysql_hostname']
+				self._mysql_user     = DATABASE_SETTINGS['mysql_user']
+				self._mysql_password = DATABASE_SETTINGS['mysql_password']
+				self._mysql_port     = DATABASE_SETTINGS['mysql_port']
 
 			self._mysql_url = ('mysql://{_mysql_user}:{_mysql_password}'
 			                  '@{_mysql_hostname}:{_mysql_port}/{_db_name}'
