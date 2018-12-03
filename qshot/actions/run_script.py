@@ -1,6 +1,7 @@
 import os
 import subprocess
 import qshot
+from qshot import Path
 NOTEBOOK_PATH = "C:/Python27/Scripts/jupyter-notebook.exe"
 
 import qshot.loggers2
@@ -26,19 +27,15 @@ def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
 	                                                        root = qshot.ROOT,
 	                                                        pickle = pickle)
 
-	LOG.info(command); _copy_command(command)
-	process = subprocess.Popen(command,
-	                           stdin=subprocess.PIPE,
-	                           stdout=subprocess.PIPE,
-	                           stderr=subprocess.STDOUT,
-	                           creationflags=0x08000000)
+	LOG.info(command)
+	_run(command)
 
 def tripletex_sync(projectname):
 	path = os.path.normpath('%s/apps/schedule/tripletex/import_%s.py'
 	                         % (qshot.ROOT, projectname))
-	command = (    'START %s %s' % (qshot._PYTHON, path))
-	LOG.info(command); _copy_command(command)
-	_run_command(command)
+	command = ('%s %s' % (qshot._PYTHON, path))
+	LOG.info(command);
+	_run(command, start=True)
 
 def msproject_sync():
 	root = r'C:/qvisten_pipeline/qshot_testing/qshot-3/qshot/apps/ms_project_sync'
@@ -52,6 +49,7 @@ def run_jupyter():
 	LOG.info(NOTEBOOK_PATH);
 	_copy_command("os.chdir(r'%s');os.startfile(r'%s')" % (path, NOTEBOOK_PATH))
 	os.startfile(NOTEBOOK_PATH)
+jupyter = run_jupyter
 
 def _copy_command(command):
 	from qshot.qt import QtGui
@@ -60,9 +58,14 @@ def _copy_command(command):
 		clipboard.setText(command.replace('START ', ''))
 		LOG.nag('Copied command to clipboard')
 
-def _run_command(command):
-	if os.name=='nt':
-		os.system('START '+command)
-	else:
-		# FIXME: No idea what the Linux/Mac equivalent to START is
-		os.system(command)
+def _run(command, start=False):
+	_copy_command(command)
+	if os.name=='nt' and start:
+		command = 'START '+command
+	process = subprocess.Popen(command,
+	                           shell = start,
+                               stdin=subprocess.PIPE,
+                               stdout=subprocess.PIPE,
+                               stderr=subprocess.STDOUT,
+                               creationflags=0x08000000)
+	return process

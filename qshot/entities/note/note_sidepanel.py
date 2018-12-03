@@ -40,9 +40,6 @@ class NoteWidget(crap_widgets._NoteWidget):
 	_log = register_logger(_LOGNAME+'.NoteWidget')
 	_nag = _log.nag if note_init.LOTSALOG else lambda *x: x
 
-	def clearNotes(self):
-		self._log.warn('clearNotes not implemented')
-
 	def __init__(self, parent, APPX, config_page, DEMO=False):
 		self._log.info('Build NotePanel')
 		super(NoteWidget, self).__init__(parent)
@@ -175,6 +172,14 @@ class NoteWidget(crap_widgets._NoteWidget):
 		self.headerWidget.setText('','')
 		self.box._hideAttachmentPreviews()
 		del(self.loadingGrid_blockSignals)
+
+	def clearNotes(self, caller=''):
+		self._log.warn('clearNotes not implemented')
+		self.form.checkForUnsavedChanges()
+		# Eh, something silly with the force_refresh_gui argument to clearNoteEdit
+		# Not completely sure how it was meant to work, so just clear context now
+		self.NoteApp.clear_context()
+		self.clearWholeShit(caller)
 
 	def __build(self): pass
 

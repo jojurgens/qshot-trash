@@ -508,7 +508,7 @@ class Qread(object):
 		if not (write_master or write_lowres):
 			nuke.ask('Must have two writenodes named qWrite_master and qWrite_lowres')
 
-		if self.prnt:
+		if self.prnt and write_master:
 			print "node('%s')['file'].setValue('%s')" % (write_master.name(), path_highres)
 
 		if 'elias' in path_highres:

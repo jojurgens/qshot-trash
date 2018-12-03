@@ -471,7 +471,7 @@ if __name__ == "__main__":
 	        'what': 'export_movie_dialog'} # export_movie_dialog
 	appx = BatchGuiApp(None, None, **ARGS)
 	appx.build_gui()
-	from qshot.qt.style import applyStyle
-	applyStyle(appx.window)
+	from qshot.qt.style import applyQshotStyle
+	applyQshotStyle(appx.window)
 	appx.window.show()
 	qapp.exec_()

@@ -10,7 +10,6 @@
   - Cleanup open_dir() methods
   - Use projectpaths.shotpath for Sabel shot folders in menus
   - Tweak default asset files/folders (look, texture and stuff like that)
-  - Deleted Qshot Session functions
 * API
   - Removing stupid old args from find & query
   - api.query - trashed some old methods: `add_text_search`, `__add_joins`, `_defer_hack`
@@ -19,6 +18,7 @@
   * SQL Model: Removed validators for parent/subshots
   - CUSTOM_COLUMN constants; RELX
   - BooleanConfig - changing to make it take project id instead
+  - Deleted Qshot Session functions
 * GUI
   - Copy Rv Link in Gallery
   - Repaired Movie Sidebar getting filters
@@ -33,6 +33,11 @@
   - Show BusyCursor when launching Rv
   - Added cloth/hair steps on Sabel; knutsen step config
   - Manual merge from PySide2/Maya branch (1623f9b216b6d5ab42936fc4fbc089f4642e6d68)
+
+* Moved commands to actions/run_script.py
+* Damnit, Tripletex knutsen broke
+* Better db uptime display
+* Drag'n drop originals from Gallery
 
 
 Qshot 3.0 beta 42

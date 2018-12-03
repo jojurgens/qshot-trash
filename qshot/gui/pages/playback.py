@@ -135,7 +135,7 @@ class PlaybackMixin(object):
 				# FIXME: This won't work when called from ToolBar buttons.
 				#        We have to set buttton as cursor target then.
 				# Maybe we dont want to show cursor when using RvPush?
-				self.APP.setBusyCursor(restore=1000,
+				self.app18.setBusyCursor(restore=1000,
 				                    widget=self.CONTROLLER.views.currentView)
 
 		return rrvv

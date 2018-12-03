@@ -83,7 +83,7 @@ class NoteTab(PagePanel):
 
 	def clear(self):
 		#self.__debug('clear notes')
-		if self._built:# bug737 lazy showEvent buyild not working
+		if self._built:# bug737 lazy showEvent build not working
 			self.content.clearNotes()
 
 
