@@ -227,10 +227,10 @@ class ViewManager(object):
 	def selectRowsByKey(self, key, values, blockSignals=False,
 	                   highlight=0, highlightColor=None):
 		"""Select rows by index or row number"""
-		self._log.debug('selectRowsByKey %s, %s' % (key, values[:10]))
-		import qshot._compat.qgrid_compat as qgrid_compat
-		qgrid_compat.selectRowsByKey(self, key, values, blockSignals,
-		                             highlight, highlightColor)
+		self._log.warn('selectRowsByKey doesnt work')
+		##import qshot._compat.qgrid_compat as qgrid_compat
+		##qgrid_compat.selectRowsByKey(self, key, values, blockSignals,
+		##                             highlight, highlightColor)
 
 	def selectAll(self):
 		self.currentView.selectAll()
