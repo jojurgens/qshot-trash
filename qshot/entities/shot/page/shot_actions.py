@@ -383,14 +383,6 @@ def _action_open_version_folders(parent, versions,
 	               qicons.folders.folder_imseq,
 	               enabled=enabled)
 
-def scan_versions(parent):
-	LOG.info('')
-	import qshot.gui.misc
-	qshot.gui.misc.scan_versions(parent.selected)
-	parent.appCommand.emit('info', 'Searching',
-	                                ('Searching for renders. \n'
-	                                 'Refresh the shotlist when the command window closes'))
-
 
 def errorMessage(parent, error):
 	LOG.debug(error)

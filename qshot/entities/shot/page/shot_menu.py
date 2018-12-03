@@ -126,7 +126,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		seqs = [s.sourcedata['seqname'] for s in self.selected]
 		self.signal_command.emit('jump_to', {'what': 'Shot', 'sequences': seqs})
 
-
 	def search_for_takes_hacky(self):
 		self.parent().setCursor(Qt.BusyCursor)
 		QtCore.QTimer.singleShot(10000, lambda: self.parent().setCursor(Qt.ArrowCursor))
@@ -138,10 +137,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.signal_command.emit('reload_subtab', {'tab': 'Take'})
 		self.parent().setCursor(Qt.ArrowCursor)
 
-
 	def scan_versions(self):
-		import qshot.gui.misc
-		qshot.gui.misc.scan_versions(self.selected)
+		import qshot.actions.run_script as run_script
+		run_script.scan_versions(self.selected)
 
 	@qshot.catch_errors
 	def setup_path_actions(self):
