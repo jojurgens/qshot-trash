@@ -24,9 +24,9 @@ if 1:
 			elif isinstance(dropped, (list,tuple)) and isinstance(dropped[0], basestring):
 				dropped = {'droppedFiles': dropped}
 
-			import qshot.actions as actions
-			result = actions.DragDropToAsset(self, receivingRow['id'],
-			                                  dropped['droppedFiles']).execute()
+			import qshot.actions.drag_drop as drag_drop
+			result = drag_drop.DragDropToAsset(self, receivingRow['id'],
+			                                   dropped['droppedFiles']).execute()
 			if result:
 				return
 
