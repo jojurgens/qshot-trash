@@ -31,6 +31,7 @@ def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
 	_run(command)
 
 def tripletex_sync(projectname):
+	LOG.info('')
 	path = os.path.normpath('%s/apps/schedule/tripletex/import_%s.py'
 	                         % (qshot.ROOT, projectname))
 	command = ('%s %s' % (qshot._PYTHON, path))
@@ -38,11 +39,12 @@ def tripletex_sync(projectname):
 	_run(command, start=True)
 
 def msproject_sync():
+	LOG.info('')
 	root = r'C:/qvisten_pipeline/qshot_testing/qshot-3/qshot/apps/ms_project_sync'
 	os.startfile(r'C:/qvisten_pipeline/qshot_testing/qshot-3/qshot/apps/ms_project_sync/MAIN.pyw')
 
 def run_jupyter():
-	LOG.debug('')
+	LOG.info('')
 
 	path = os.path.normpath('%s/scripts/jupyter' % qshot.ROOT_PACKAGE)
 	os.chdir(path)
@@ -55,6 +57,27 @@ def show_history(what, projectname):
 	LOG.info('')
 	pyscript = os.path.normpath(qshot.ROOT + '/apps/history/history.py')
 	_run(' '.join([qshot._PYTHONW, pyscript, what, projectname]))
+
+def extractXsheetDialogue():
+	# This belongs somewhere else
+	os.startfile(qshot.ROOT + '/programs/dragon/xsheeet_extract.py')
+
+def play_in_vlc(movie, fullscreen=False, loop=True, show_title=False):
+	for path in (r"C:\Program Files\VideoLAN\VLC\vlc.exe",
+	             r"C:\Program Files (x86)\VideoLAN\VLC\vlc.exe",
+	             r"C:\qvisten_pipeline\programfiles\video\vlc-win32\vlc.exe",
+	             r"S:\pipeline\programfiles\video\VideoLAN\vlc.exe"):
+		if os.path.exists(path):
+			break
+	movie = os.path.normpath(movie)
+
+	cmd = ('"{vlc}" "{movie}" {fullscreen}{loop}{show_title}'
+	       .format(vlc = path, movie = movie,
+	               fullscreen = ' --fullscreen' if fullscreen else ' ',
+	               loop = ' --loop' if loop else ' ',
+	               show_title = ' ' if show_title else ' --no-video-title-show'))
+	_run(cmd, start=True)
+
 
 def _copy_command(command):
 	from qshot.qt import QtGui

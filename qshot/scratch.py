@@ -101,7 +101,6 @@ def openFileComand2016(entity, force_external_app=False, rv=False):
 			return 'missing', path
 
 	elif entity['format'] == 'movie':
-		#path = fix_paths.join_projectdir(entity['project'], entity['path_origin'])
 		if not path.exists():
 			if not entity['path_origin']:
 				return 'missing', path
@@ -110,17 +109,9 @@ def openFileComand2016(entity, force_external_app=False, rv=False):
 			if not path.exists():
 				return 'missing', path
 
-		for vlc in (r"C:\Program Files (x86)\VideoLAN\VLC\vlc.exe",
-		            r"S:\pipeline\programfiles\video\VideoLAN\vlc.exe"):
-			if Path(vlc).exists():
-				#--fullscreen
-				cmd = '"%s" "%s" --loop' % (vlc, unicode(path).replace('/','\\'))
-				#bat = Path().tempfile('qshot_vlc', '.bat').write(cmd)
-				process = subprocess.Popen(cmd)
-				print cmd
-				#prinxt process.communicate()
-				#bat.remove()
-				return True, path
+		import qshot.actions.run_script as acrun
+		acrun.play_in_vlc(path)
+		return True, path
 
 	elif force_external_app:
 		os.startfile(path)

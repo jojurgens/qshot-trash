@@ -426,11 +426,8 @@ class QuicktimeMenu(QtGui.QMenu):
 		return self.parent().selectedEntities()
 
 	def startfile(self, filepath):
-		# todo: pref for which app
-		import subprocess
-		command = (r'"C:\Program Files\VideoLAN\VLC\vlc.exe"'
-		           r' --loop --no-video-title-show "%s"') % os.path.normpath(filepath)
-		subprocess.Popen(command)
+		import qshot.actions.run_script as acrun
+		acrun.play_in_vlc(filepath)
 
 	def _debug_info(self):
 		return {

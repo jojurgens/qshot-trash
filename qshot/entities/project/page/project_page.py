@@ -191,22 +191,12 @@ class Page(entity_page.EntityPage):
 						return self.cmd_play_rv(thing)
 
 			elif what=='movie':
-				play_vlc = self.toolBar.checkBox_vlc.isChecked()
-				play_fullscreen = ('', ' --fullscreen')[self.toolBar.checkBox_fullscreen.isChecked()]
 				if not thing_exists(thing):
 					return
-				if play_vlc:
-					for vlc in (r"C:\Program Files (x86)\VideoLAN\VLC\vlc.exe",
-						    r"S:\pipeline\programfiles\video\VideoLAN\vlc.exe"):
-						if os.path.exists(vlc):
-							cmd = '"%s" "%s" --loop%s' % (vlc, thing.str.replace('/','\\'), play_fullscreen)
-							bat = Path().tempfile('qshot_vlc', '.bat').write(cmd)
-							import subprocess
-							process = subprocess.Popen(bat)
-							print cmd
-							#prinxt process.communicate()
-							#bat.remove()
-							break
+				if self.toolBar.checkBox_vlc.isChecked():
+					import qshot.actions.run_script as acrun
+					acrun.play_in_vlc(thing, fullscreen=self.toolBar.checkBox_fullscreen.isChecked())
+
 			elif thing_exists(thing):
 				Path(thing).startfile()
 
