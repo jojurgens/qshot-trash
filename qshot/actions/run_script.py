@@ -51,6 +51,11 @@ def run_jupyter():
 	os.startfile(NOTEBOOK_PATH)
 jupyter = run_jupyter
 
+def show_history(what, projectname):
+	LOG.info('')
+	pyscript = os.path.normpath(qshot.ROOT + '/apps/history/history.py')
+	_run(' '.join([qshot._PYTHONW, pyscript, what, projectname]))
+
 def _copy_command(command):
 	from qshot.qt import QtGui
 	if qshot.DEV or os.getenv('USERNAME', os.getenv('USER')) in ('jo','joju'):

@@ -67,6 +67,7 @@ class ConfigMenu(QtGui.QMenu):
 		}
 		return settings
 	settings = get_settings
+
 	def show_logwindow(self, *x):
 		self._log.debug('')
 		os.startfile(qshot.ROOT_EXTERNAL+ '/logview/logview3.pyw')
@@ -74,20 +75,6 @@ class ConfigMenu(QtGui.QMenu):
 	def add_items(self):
 		self._log.debug('')
 		settings = self.get_settings()
-		def show_history(what, projectname):
-			pyscript = os.path.normpath(qshot.ROOT + '/apps/history/history.py')
-			import subprocess
-			subprocess.Popen(' '.join([qshot._PYTHONW, pyscript, what, projectname]))
-
-		def run_script(what):
-			pyfile = qshot.ROOT + what
-			print 'RUN SCRIPT', pyfile
-			os.startfile(pyfile)
-
-		def run_qshot_script(what):
-			pyfile = qshot.ROOT + '\\' + what
-			print 'RUN SCRIPT', pyfile
-			os.startfile(pyfile)
 
 		# TaskStatus
 		qth.makeAction(self, 'Schedule/Status',
@@ -99,17 +86,17 @@ class ConfigMenu(QtGui.QMenu):
 		history.setTearOffEnabled(True)
 		for prj in ('sabeltann','kardemomme_pitch', 'knutsen2'): # dbconfig
 			qth.makeAction(history, '%s Task History' % prj.capitalize(),
-				           lambda x, p=prj: show_history('task', prj),
+				           lambda x, p=prj: acrun.show_history('task', prj),
 			               icon=qicons.icons.history.QIcon)
 			qth.makeAction(history, '%s Editorial History' % prj.capitalize(),
-				           lambda x, p=prj: show_history('editorial', prj),
+				           lambda x, p=prj: acrun.show_history('editorial', prj),
 			               icon=qicons.icons.history.QIcon)
 			history.addSeparator()
 
 		for prj in ('sabeltann','kardemomme_pitch', 'knutsen2'): # dbconfig
 			if qshot.beta.SHOW_EVENTLOG:
 				qth.makeAction(history, '%s EventLog' % prj.capitalize(),
-					           lambda x, p=prj: show_history('eventlog', p),
+					           lambda x, p=prj: acrun.show_history('eventlog', p),
 					           icon=qicons.icons.history.QIcon)
 
 		schedule = QtGui.QMenu(self)
