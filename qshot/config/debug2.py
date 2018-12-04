@@ -54,7 +54,7 @@ api_db_print_timing = False
 
 show_big_buck_bunny = True
 
-sidebarBoxes_saveRestoreButtons = True
+sidebarBoxes_saveRestoreButtons = False
 """ Save/restore prefs buttons in each Sidebar box"""
 
 # Do extra query using old find notes function, to assert that results are the same

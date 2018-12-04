@@ -9,6 +9,7 @@ import qshot.gui.pages.playback as playback
 from qshot.qt.widgets.misc import FlatHoverButt
 from qshot.qt.widgets.misc import RotatedLabel
 import qshot.actions.dialogs as acdialogs
+import qshot.actions.run_script as acrun
 import qshot.entities.shot.page.shot_actions as shot_actions
 import qshot.config as CONFIG
 from qshot.loggers import register_logger, get_logname
@@ -205,7 +206,7 @@ class EntityCommandsMenu(QtGui.QMenu):
 	                       qicons.icons.very_happy.getQIcon())
 
 			qth.makeAction(self, "Extract Xsheet Dialogue",
-		                   lambda: acdialogs.extractXsheetDialogue(),
+		                   lambda: acrun.extractXsheetDialogue(),
 		                   qicons.filetypes.xml.getQIcon())
 
 			##qth.makeAction(self, 'Schedule Board',

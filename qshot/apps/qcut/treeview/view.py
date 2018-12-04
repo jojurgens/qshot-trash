@@ -3,6 +3,7 @@ import qshot.lib.helpers as h
 from _import_modules import *
 dk = dictKeys
 
+import qshot
 from _import_modules import _QBrush, _QColor, _QFont, _QModelIndex, _QSize
 import grid_delegate
 from model import *

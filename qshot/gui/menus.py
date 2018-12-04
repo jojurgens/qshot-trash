@@ -877,6 +877,9 @@ class CopyMenu(QtGui.QMenu):
 		self.addSeparator()
 		makeAction(self, 'Copy Column Data',
 		           lambda *x: view.CONTROLLER.copyData(view, setClipboard=True))
+		if qshot.DEV:
+			makeAction(self, 'Copy Column Data Beta',
+			           lambda *x: view.CONTROLLER.copyDataBeta(view, setClipboard=True))
 ##		makeAction(self, 'Copy All Columns',
 ##		           lambda *x: self._copyColumns(visibleOnly=False))
 		self.addSeparator()

@@ -204,7 +204,7 @@ class MsSyncApp(_base_class):
 		def restart(self, **swallow):
 			self._log.debug('')
 			self._log.debug('')
-			self.setBusyCursor()
+			self.gui.setBusyCursor()
 ##			QtCore.QTimer.singleShot(1000, lambda: window.setCursor(Qt.ArrowCursor))
 ##			QtGui.QApplication.processEvents() # ok
 ##			self.window.settingsWrite()

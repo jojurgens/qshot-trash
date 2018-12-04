@@ -49,5 +49,5 @@ class ToolBar(ToolBar):
 		import qshot.programs.spiceworks.spiceworks_to_qshot as spiceworks_to_qshot
 		spiceworks_read.main()
 		spiceworks_to_qshot.main()
-		self.page.reloadGrid()
+		self.page.pageGrid.LOADER.reload17()
 		print 'Spiceworks sync done'

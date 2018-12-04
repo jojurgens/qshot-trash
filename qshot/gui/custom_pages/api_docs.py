@@ -63,10 +63,7 @@ except ImportError:
         pass
 import qshot.qt.spyder.icon_manager as ima
 
-if qshot.DEV:
-    URL = 'file:///C:/qvisten_pipeline/qshot-dev/docs/index.html'
-else:
-    URL = 'file:///S:/pipeline/qscripts/deploy/qshot_docs_api/index.html'
+URL = 'file:///%s/docs/docs_api/index.html' % qshot.ROOT_PACKAGE
 
 class QtBrowser(QtGui.QWidget):
     def __init__(self, parent, url):

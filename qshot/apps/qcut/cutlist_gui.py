@@ -728,7 +728,8 @@ def main(projectname=PROJECT_CODE, demo=0,
 		import maya.cmds as m
 		m.currentUnit(time=mayaFrameRates[fps])
 
-	return CutListGui.launch(projectname=projectname, dark='maya' not in sys.executable)
+	return CutListGui.launch(projectname=projectname,
+	                         dark='maya' not in sys.executable)
 
 
 if __name__=='__main__':
