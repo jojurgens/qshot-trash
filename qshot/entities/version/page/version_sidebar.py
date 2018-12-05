@@ -171,7 +171,7 @@ class SideBar(sidebar.SideBar):
 				conf.setdefault('setHeightFromItemCount', True)
 		"""
 		# editorial branch:
-		self.setBoxDefaults(bx18)
+		self.setBoxDefaults(bx18) # setBoxDefaults broken 2018-12-05
 		return bx18
 
 	def _boxConf2018_layers(self, steps3):

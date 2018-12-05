@@ -105,6 +105,14 @@ class SideBarGui(stateful.StatefulScrollArea):
 				pass
 			else:
 				boxConfig = boxes[code]
+				if 'boxCode' not in boxConfig:
+					# editorial branch bug
+					print("2018-12-05 BUG")
+					boxConfig['boxCode'] = code
+				if 'boxTitle' not in boxConfig:
+					# editorial branch bug
+					print("2018-12-05 BUG")
+					boxConfig['boxTitle'] = code.capitalize()
 				self._buildBox2018(**boxConfig)
 
 	def _buildBox2018(self, boxCode, boxClass, boxTitle, boxHeight=None,
@@ -170,7 +178,7 @@ class SideBarGui(stateful.StatefulScrollArea):
 				state = box.hasFilters()
 				self.accordions[code].setShowClearButton(state, repaint=True)
 
-	def setBoxDefaults(self, bx18):
+	def setBoxDefaults(self, bx18): # setBoxDefaults broken 2018-12-05
 		boxCollapse = self.appPrefs_sidebarSavedSettings.get(c.sidebar_boxCollapsed, [])
 		if self.config_page['page_type']=='Shot':
 			# Shot sidebar had less defaults, so keep it as is for  a while
@@ -251,6 +259,10 @@ class SideBar(object):
 		               'currentState', 'fill_seqlist',
 		               'thisFuckingPrefsSavingRefactor'):
 			key # breakpoint 2018-10-30
+
+		if key=='setBoxDefaults':
+			print('2018-12-05 BUG - setBoxDefaults')  # setBoxDefaults broken 2018-12-05
+			return lambda *x, **xx: xx
 		return getattr(self.sideBarWidget, key)
 
 	@property

@@ -67,10 +67,7 @@ class SideBar(sidebar.SideBar):
 		                    'boxSuper': 'sidebar.Box',
 		                    'boxTitle': 'Tasks'}
 
-		boxCollapse = self.sideBarPrefs.get(c.sidebar_boxCollapsed, [])
-		for code, conf in bx18.items():
-			conf['boxCode'] = code
-			conf['boxCollapse'] = code in boxCollapse
+		self.setBoxDefaults(bx18) # setBoxDefaults broken 2018-12-05
 		return bx18
 
 	def _change_task_status2(self, steps_statuses,
