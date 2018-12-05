@@ -7,7 +7,7 @@
 * Show BusyCursor when launching Rv
 * Added cloth/hair steps on Sabel; knutsen step config
 * Tweak default asset files/folders (look, texture and stuff like that)
-* Movd projectpaths.commands.create_files()/create_asset_step_files() to qshot.actions;
+* Moved projectpaths.commands.create_files()/create_asset_step_files() to qshot.actions;
 * Copy Rv Link in Gallery
 * Made gui.actions a package, moved various file/folder commands
 

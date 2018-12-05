@@ -166,10 +166,8 @@ PROGRAMS = {
     'qshot_menuItems': ['Qshot', '-', 'Qshot Debug', '-', 'Qshot Previous Version'],
 
     'qube': {
-        'WranglerView': [qicons.logos.qube,
-                         'sldslklskd'],
-        'ArtistView': [qicons.logos.qube_artistview,
-                       'sldslklskd'],
+        'WranglerView': [qicons.logos.qube, 'sldslklskd'],
+        'ArtistView': [qicons.logos.qube_artistview, 'sldslklskd'],
         },
 
     'web': {
@@ -183,14 +181,35 @@ PROGRAMS = {
                            'https://sites.google.com/a/qvisten.no/kutoppen-wiki/home?pli=1'],
         'Elias Wiki':     [qicons.qvisten.elias,
                           'https://sites.google.com/a/qvisten.no/elias-wiki/'],
-        'Sabeltann Wiki': [qicons.qvisten.kutoppen,
+        'Sabeltann Wiki': [qicons.qvisten.sabeltann,
                            'https://sites.google.com/a/qvisten.no/sabeltann-wiki/'],
         'Rv Docs':        [qicons.apps.rv,
                            'http://www.tweaksoftware.com/static/documentation/rv/current/html/rv_manual.html'],
         'Qube Docs':       [qicons.apps.qube,
-                            'http://docs.pipelinefx.com/display/QUBE/Qube%21+Documentation'],
+                            'http://docs.pipelinefx.com/display/QUBE0610/Qube%21+Documentation'],
         'Tripletex':       [qicons.logos.tripletex,
-                            'https://www.tripletex.no/']
+                            'https://www.tripletex.no/'],
+        'Google Chat':     [qicons.icons.very_happy,
+                            'https://chat.google.com/'],
+        ##'SpiceWorks':     [qicons.icons.very_happy,
+        ##                   'http://helpdesk:9675/dashboard'],
+        ##'Zabbix':     [qicons.icons.very_happy,
+        ##                   'http://helpdesk:9675/dashboard']
     },
-    'webpages': ['qWiki','Install','Licenses','Kutoppen Wiki','Elias Wiki','-','Tripletex']
+    'webpages': ['qWiki',
+                 'Sabeltann Wiki',
+                 'Kutoppen Wiki',
+                 'Elias Wiki',
+                 '-',
+                 'Install',
+                 'Licenses',
+                 #'Zabbix',
+                 #'SpiceWorks',
+                 '-',
+                 'Tripletex',
+                 'Google Chat',
+                 '-',
+                 'Rv Docs',
+                 'Qube Docs',
+                 ]
 }
