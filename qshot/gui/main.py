@@ -739,7 +739,7 @@ class PageLoader(object):
 		w.project = project
 
 		w.gui._update_projectbutton(project)
-		w.gui.projectChanged(project['code'])
+		w.gui.projectBar.projectChanged(project['code'])
 
 		if setPage:
 			#self._log.debug('call self._page().setPage(%s, %s)' % (project['code'], currentPage.page_type))
@@ -768,9 +768,9 @@ class PageLoader(object):
 			pageType = 'Playlist' # PlayList/PlayItem hack #93810
 
 		if caller=='PagesMenu':
-			self.w.gui.setCheckedLink('Pages', True)
+			self.w.gui.projectBar.setCheckedLink('Pages', True)
 		else:
-			self.w.gui.setCheckedLink(pageType, True)
+			self.w.gui.projectBar.setCheckedLink(pageType, True)
 
 		if project is None:
 			# TODO: When adding standalone pages, project should be set to False

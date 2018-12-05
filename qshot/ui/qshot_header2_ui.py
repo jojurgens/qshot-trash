@@ -1620,7 +1620,7 @@ class Ui_MainWindow(object):
 		self.subTopBar_scrollArea.setObjectName(_fromUtf8("subTopBar_scrollArea"))
 
 		self.subTopBar_widgetContents = QtGui.QWidget()
-		self.subTopBar_widgetContents.setGeometry(QtCore.QRect(0, 0, 1083, 24))
+		self.subTopBar_widgetContents.setGeometry(QtCore.QRect(0, 0, 1099, 24))
 		self.subTopBar_widgetContents.setObjectName(_fromUtf8("subTopBar_widgetContents"))
 
 		self.horizontalLayout_9 = QtGui.QHBoxLayout(self.subTopBar_widgetContents)
@@ -1950,8 +1950,40 @@ class Ui_MainWindow(object):
 		self.pageLinkSep_Movie.setObjectName(_fromUtf8("pageLinkSep_Movie"))
 		self.horizontalLayout_9.addWidget(self.pageLinkSep_Movie)
 
+		self.pageLink_Review = QtGui.QPushButton(self.subTopBar_widgetContents)
+		self.pageLink_Review.setMinimumSize(QtCore.QSize(50, 0))
+		self.pageLink_Review.setMaximumSize(QtCore.QSize(46, 24))
+
+		font = QtGui.QFont()
+		font.setPointSize(10)
+		font.setBold(False)
+		font.setWeight(50)
+		font.setKerning(True)
+		self.pageLink_Review.setFont(font)
+		self.pageLink_Review.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.pageLink_Review.setCheckable(True)
+		self.pageLink_Review.setChecked(False)
+		self.pageLink_Review.setFlat(True)
+		self.pageLink_Review.setObjectName(_fromUtf8("pageLink_Review"))
+		self.buttonGroup.addButton(self.pageLink_Review)
+		self.horizontalLayout_9.addWidget(self.pageLink_Review)
+
+		self.pageLinkSep_Review = QtGui.QPushButton(self.subTopBar_widgetContents)
+		self.pageLinkSep_Review.setMaximumSize(QtCore.QSize(10, 16777215))
+
+		font = QtGui.QFont()
+		font.setFamily(_fromUtf8("Modern"))
+		font.setPointSize(10)
+		self.pageLinkSep_Review.setFont(font)
+		self.pageLinkSep_Review.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.pageLinkSep_Review.setStyleSheet(_fromUtf8("color: grey;\n"
+"background-color: transparent"))
+		self.pageLinkSep_Review.setFlat(True)
+		self.pageLinkSep_Review.setObjectName(_fromUtf8("pageLinkSep_Review"))
+		self.horizontalLayout_9.addWidget(self.pageLinkSep_Review)
+
 		self.pageLink_Playlist = QtGui.QPushButton(self.subTopBar_widgetContents)
-		self.pageLink_Playlist.setMinimumSize(QtCore.QSize(48, 0))
+		self.pageLink_Playlist.setMinimumSize(QtCore.QSize(54, 0))
 		self.pageLink_Playlist.setMaximumSize(QtCore.QSize(46, 24))
 
 		font = QtGui.QFont()
@@ -1965,7 +1997,6 @@ class Ui_MainWindow(object):
 		self.pageLink_Playlist.setChecked(False)
 		self.pageLink_Playlist.setFlat(True)
 		self.pageLink_Playlist.setObjectName(_fromUtf8("pageLink_Playlist"))
-		self.buttonGroup.addButton(self.pageLink_Playlist)
 		self.horizontalLayout_9.addWidget(self.pageLink_Playlist)
 
 		self.pageLinkSep_Playlist = QtGui.QPushButton(self.subTopBar_widgetContents)
@@ -2383,9 +2414,7 @@ class Ui_MainWindow(object):
 
 		self.retranslateUi(MainWindow)
 		QtCore.QObject.connect(self.window_closeButton, QtCore.SIGNAL(_fromUtf8("clicked()")), MainWindow.close)
-
-		# THIS MUST BE DISABLED!
-		# QtCore.QMetaObject.connectSlotsByName(MainWindow)
+		QtCore.QMetaObject.connectSlotsByName(MainWindow)
 
 	def retranslateUi(self, MainWindow):
 		MainWindow.setWindowTitle(_translate("MainWindow", "Tree Model/View", None))
@@ -2430,7 +2459,9 @@ class Ui_MainWindow(object):
 		self.pageLinkSep_Render.setText(_translate("MainWindow", "|", None))
 		self.pageLink_Assetfile.setText(_translate("MainWindow", "Gallery", None))
 		self.pageLinkSep_Movie.setText(_translate("MainWindow", "|", None))
-		self.pageLink_Playlist.setText(_translate("MainWindow", "Review", None))
+		self.pageLink_Review.setText(_translate("MainWindow", "Review", None))
+		self.pageLinkSep_Review.setText(_translate("MainWindow", "|", None))
+		self.pageLink_Playlist.setText(_translate("MainWindow", "Editorial", None))
 		self.pageLinkSep_Playlist.setText(_translate("MainWindow", "|", None))
 		self.pageLink_Movie.setText(_translate("MainWindow", "Movies", None))
 		self.projectButton.setText(_translate("MainWindow", "Knutsen og Ludvigsen", None))

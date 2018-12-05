@@ -229,7 +229,7 @@ def get_page_module(page_type, projectname, what, default=None, modules=None):
 	page_type = page_type.lower()
 	if page_type=='mytasks':
 		page_type = 'task'
-	elif page_type=='playitem':
+	elif page_type in ('editorial', 'playitem'):
 		page_type = 'playlist' # PlayList/PlayItem hack #93810
 
 	# Look in qshot/projects/gui for an override module.

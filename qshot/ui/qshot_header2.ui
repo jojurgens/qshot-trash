@@ -3586,7 +3586,7 @@ QPushButton:checked{color: rgb(230,230,230);}</string>
               <rect>
                <x>0</x>
                <y>0</y>
-               <width>1083</width>
+               <width>1099</width>
                <height>24</height>
               </rect>
              </property>
@@ -4323,10 +4323,10 @@ background-color: transparent</string>
                </widget>
               </item>
               <item>
-               <widget class="QPushButton" name="pageLink_Playlist">
+               <widget class="QPushButton" name="pageLink_Review">
                 <property name="minimumSize">
                  <size>
-                  <width>48</width>
+                  <width>50</width>
                   <height>0</height>
                  </size>
                 </property>
@@ -4362,6 +4362,74 @@ background-color: transparent</string>
                 <attribute name="buttonGroup">
                  <string notr="true">buttonGroup</string>
                 </attribute>
+               </widget>
+              </item>
+              <item>
+               <widget class="QPushButton" name="pageLinkSep_Review">
+                <property name="maximumSize">
+                 <size>
+                  <width>10</width>
+                  <height>16777215</height>
+                 </size>
+                </property>
+                <property name="font">
+                 <font>
+                  <family>Modern</family>
+                  <pointsize>10</pointsize>
+                 </font>
+                </property>
+                <property name="focusPolicy">
+                 <enum>Qt::NoFocus</enum>
+                </property>
+                <property name="styleSheet">
+                 <string notr="true">color: grey;
+background-color: transparent</string>
+                </property>
+                <property name="text">
+                 <string>|</string>
+                </property>
+                <property name="flat">
+                 <bool>true</bool>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QPushButton" name="pageLink_Playlist">
+                <property name="minimumSize">
+                 <size>
+                  <width>54</width>
+                  <height>0</height>
+                 </size>
+                </property>
+                <property name="maximumSize">
+                 <size>
+                  <width>46</width>
+                  <height>24</height>
+                 </size>
+                </property>
+                <property name="font">
+                 <font>
+                  <pointsize>10</pointsize>
+                  <weight>50</weight>
+                  <bold>false</bold>
+                  <kerning>true</kerning>
+                 </font>
+                </property>
+                <property name="focusPolicy">
+                 <enum>Qt::NoFocus</enum>
+                </property>
+                <property name="text">
+                 <string>Editorial</string>
+                </property>
+                <property name="checkable">
+                 <bool>true</bool>
+                </property>
+                <property name="checked">
+                 <bool>false</bool>
+                </property>
+                <property name="flat">
+                 <bool>true</bool>
+                </property>
                </widget>
               </item>
               <item>
