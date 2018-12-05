@@ -3,12 +3,13 @@ Various methods that are being actively developed, where we want to
 reload the code each time the method is called.
 
 Some of these should have been moved back into the maijn code long time ago,
-but we're keeping them here to preserver compatibility with QShot 3 for the
+but we're keeping them here to preserver compatibility with QShot 2 for the
 time being.
 """
 import datetime as dt
 import time
 import pprint
+import qshot
 import qshot.qt.qthelpers as qth
 
 
@@ -33,17 +34,6 @@ def getQubeGuiValues(self):
 
 	return values
 
-##class SimpleFilter(list):
-##	def __init__(self, column, operator, value):
-##		super(SimpleFilter, self).__init__([column, operator, value])
-##	def __repr__(self):
-##		return 'FLT'+str([self[0],self[1],self[2]])
-##if __name__=='__main__':
-##	assert isinstance(SimpleFilter(1,2,3), list)
-##	#assert isinstance(SimpleFilter(1,2,3), tuple)
-##	assert isinstance(SimpleFilter(1,2,3), SimpleFilter)
-
-
 def getQubeFilters(project_id, values):
 	statuses = []
 	filters = [['project_id', 'is', project_id]]
@@ -66,7 +56,8 @@ def getQubeFilters(project_id, values):
 	if values['status_complete']:
 		statuses.append('complete')
 
-	# TODO @3404a: API query builder fails if FIRST entry in a condition is another
+	# https://github.com/qvistenanimation/qshot/issues/43
+	# API query builder fails if FIRST entry in a condition is another
 	# condition, and the subsequent entries are simple filters. It works when
 	# putting a simple filter before the condition (as we do above with project_id).
 ##	if 'completed' in statuses:#==['complete']:
@@ -117,10 +108,10 @@ def getQubeFilters(project_id, values):
 		        'operator': 'all'}],
 		    'operator': 'any'
 		})
-
-		print '='*100
-		pprint.pprint(filters)
-		print '.'*100
+		if qshot.debug.PRINTING.sb_getQubeFilters:
+			print '='*100
+			pprint.pprint(filters)
+			print '.'*100
 
 	if statuses and values['enable_date_search']:
 		date = values['date']
@@ -239,8 +230,7 @@ def qubeSetEnabledWidgets(self):
 ##	    "rvio"
 ##	    "sim"
 ##	    "test"
-##	    """
-
+##	    """s
 
 def qubeSetNumDays(self):
 	days = self.gui.num_days_spinBox.value()

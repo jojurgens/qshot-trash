@@ -12,114 +12,67 @@ _LOGNAME = loggers.get_logname(__file__)
 import qshot.api.requests as api_requests
 getdata = api_requests._take_sidebar__get_stuff
 
-class SideBarGui(sidebar.SideBarGui):
-	_log = loggers.register_logger(_LOGNAME+'SideBar')
-
-
-	def _addItems2018(self, seqlist_height=120):
-		self._debug2('')
-		seqlist_height = 250
-
-		from qshot.lib.dicts import odict
-		boxes = odict()
-
-		# SEQUENCES
-		boxes['seqlist'] = self._addBoxEntry('seqlist', 'Sequence', seqlist_height,
-		                                     sidebar_seqlist.Box_SeqList)
-
-		# ----------------------------------------------------------------------
-
-		# LAYERS
-		if self.DADDY._projectname!='knerten4':
-			values = [(x,None) for x in ['anim1','anim2','clean1','bg1','fg1']]
-			boxes['layer'] = self._addBoxEntry('layer', 'Layer', 100, Box_Layer,
-				                               values = values)
-
-		# ----------------------------------------------------------------------
-
-		# STATUS
-		values = config_tasks.get_statuses('Take', 'solan2')
-		values = [(st.name, st.icon) for st in values]
-		boxes['status'] = self._addBoxEntry('status', 'Status', 150, Box_Status,
-		                                    values = values)
-
-		# ----------------------------------------------------------------------
-
-		#SHOOT
-		if self.DADDY._projectname!='knerten4':
-			boxes['shoot'] = self._addBoxEntry('shoot', 'Shoot', None, Box_Shoot)
-		boxes['camera'] = self._addBoxEntry('camera', 'Camera', None, Box_Camera)
-
-		# ----------------------------------------------------------------------
-
-		# tagstr
-		tagstr = getdata('tags', self.DADDY._projectname)
-		boxes['tagstr'] = self._addBoxEntry('tagstr', 'Tags', 220,
-											sidebar_box2.ListFilterBox,
-											values=tagstr)
-
-		# ----------------------------------------------------------------------
-
-		try:
-			box_order = self.DADDY.sidebarSettings().get(c.sidebar_boxOrder, [])# or boxes.keys()
-			if len(box_order) != len(boxes) or any([x not in box_order for x in boxes]):
-				box_order = boxes.keys()
-		except Exception as err:
-			self._log.error(repr(err))
-			box_order = ['seqlist', 'layer', 'status', 'shoot', 'camera', 'tagstr']
-		for code in box_order:
-			if code in boxes:
-				config = boxes[code].copy()
-				config['parent'] = self.DADDY
-				class_ = config.pop('class_')
-				if 'name' not in config:
-					config['name'] = config['code']
-
-				box = class_(**config)
-				self._addBoxWidget(config['code'], config['label'], box)
-
-
-	def _addBoxEntry(self, code, label, height, class_, **kwargs):
-		self._debug3(code)
-		standard_args = {'parent': self,
-	                     'entity_type': self.DADDY.page_type,
-	                     'projectname': self.DADDY._projectname,
-	                     'config_page': self.DADDY.config_page,
-		                 'objectName': self.DADDY.objectName()+'/'+code}
-		for k,v in standard_args.items():
-			if k not in kwargs:
-				kwargs[k] = v
-		kwargs['code'] = code
-		kwargs['label'] = label
-		kwargs['height'] = height
-		kwargs['class_'] = class_
-##		kwargs['name'] = self._WIDGETNAMEX+'/box/'+code
-##		if kwargs['name'] != kwargs['objectName']:
-##			kwargs
-		return kwargs
-
-
-	def _addBoxWidget(self, code, label, box):
-		try:
-			collapsed = self.DADDY.sidebarSettings().get(c.sidebar_boxCollapsed,{}).get(code)
-		except Exception as err:
-			self._log.error(repr(err))
-			collapsed = False
-		if collapsed is None:
-			# default collapse some boxes
-			collapsed = code in ('shoot','camera','tagstr')
-
-		self.boxes[code] = box
-		self.accordions[code] = \
-		    self.DADDY.gui.accordion_widget.addItem(code, label, box, collapsed)
-
-
 
 class SideBar(shot_sidebar.SideBar):
 	page_type = 'Take'
-	_guiClass = SideBarGui
 	__debug2 = (loggers.register_logger(_LOGNAME+'SideBar').debug
 	            if loggers.annoying_logging['sidebar'] else lambda *x: x)
+
+	def _boxConfig2018(self):
+		bx18 = qshot.odict()
+
+		import qshot.gui.sidebar.sidebar_seqlist as sb
+		bx18['seqlist'] = {'boxClass': sb.Box_SeqList,
+		                   'boxTitle': 'Sequence'}
+
+		# LAYERS
+		if self._projectname not in ('knerten4', 'knerten5'):
+			bx18['layer'] = {
+				'boxClass': Box_Layer,
+				'boxTitle': 'Layers',
+				'values': [(x, None) for x in ['anim1','anim2','clean1','bg1','fg1']],
+				'boxSuper': 'ListFilterBox'
+			}
+
+		# TAKE STATUS
+		statuses = [(st.name, st.icon) for st in
+		            config_tasks.get_statuses('Take', 'solan3')]
+		bx18['status'] = {
+				'boxClass': Box_Status,
+		        'boxTitle': 'Status',
+				'values': statuses,
+				'boxSuper': 'ListFilterBox'
+			}
+
+		# Shoot/camera
+		if self._projectname not in ('knerten4', 'knerten5'):
+			bx18['shoot'] = {'boxClass': Box_Shoot, 'boxTitle': 'Shoot'}
+			bx18['camera'] = {'boxClass': Box_Camera, 'boxTitle': 'Camera'}
+
+
+		# TAGS
+		import qshot.api.requests as requests
+		tags = requests._sidebar_get_stuff('Take', 'tagstr', self._projectname)
+		bx18[c.sb_tags] = {
+		    'boxClass': sidebar_box2.TagFilterBox,
+		    'objectName': self.objectName()+'/box/tags',
+		    'values': tags,
+		    'maximumHeight': 150,
+		    'boxTitle': 'Tits',
+		    'boxSuper': 'ListFilterBox'
+		}
+		# ---------------------------------------------------------------------
+		# Do we need this here?
+		boxCollapse = self.sideBarPrefs.get(c.sidebar_boxCollapsed, [])
+		for code, conf in bx18.items():
+			conf['boxCode'] = code
+			conf['boxCollapse'] = code in boxCollapse
+			if conf.get('boxSuper') == 'ListFilterBox':
+				conf.setdefault('boxTitle', code.capitalize())
+				conf.setdefault('objectName', self.objectName()+'/box/'+code)
+				conf.setdefault('setHeightFromItemCount', True)
+				conf.setdefault('setHeightFromItemCount', True)
+		return bx18
 
 	def get_filters(self, caller='?'):
 		filters = self.get_standard_filters(caller)
@@ -215,7 +168,6 @@ class Box_Status(sidebar_box2.ListFilterBox):
 		return self.get_selected()
 
 
-
 class Box_Layer(sidebar_box2.ListFilterBox):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_Layer')
 
@@ -241,12 +193,6 @@ class Box_Shoot(sidebar_box2.ComboFilterBox):
 
 		return config
 
-##	@qshot.swallow
-##	def buildBox(self):
-##		super(Box_Shoot, self).build()
-##		for row in self.rows():
-##			self._buildComboWidget(*row)
-
 
 class Box_Camera(sidebar_box2.ComboFilterBox):
 	_settings_name = 'Solane/Take.camera'
@@ -266,12 +212,6 @@ class Box_Camera(sidebar_box2.ComboFilterBox):
 		self._applyRowDefaults(config)
 
 		return config
-
-##	@qshot.swallow
-##	def buildBox(self):
-##		super(Box_Camera, self).buildBox()
-##		for entry in self.rows():
-##			self._buildComboWidget(*entry)
 
 
 if __name__ == '__main__':

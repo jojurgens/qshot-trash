@@ -15,10 +15,48 @@ import qshot.config_tasks as config_tasks
 
 
 class SideBarGui(sidebar.SideBarGui):
-	def _boxConfig2018(self):
-		THIS = self
-		DADDY = self.DADDY
 
+	def _addPresetCombo(self):
+		self.presetWidget = QtGui.QWidget(self)
+
+		label = QtGui.QLabel('Filter Presets:')
+		label.setFixedWidth(70)
+		self.presetCombo = QtGui.QComboBox(self)
+		self.presetCombo.addItem('None')
+		for name in filter_presets.PRESET_NAMES:
+			self.presetCombo.addItem(name)
+		self.presetCombo.currentIndexChanged.connect(
+		    lambda idx: filter_presets.presetMenuChanged(self))
+
+		lay = QtGui.QHBoxLayout(self.presetWidget)
+		lay.setContentsMargins(10,0,20,7) # ltrb
+		lay.addWidget(label)
+		lay.addWidget(self.presetCombo)
+		self.mainLayout.addLayout(lay)
+		self.mainLayout.insertWidget(0, self.presetWidget)
+
+
+class SideBar(sidebar.SideBar):
+	page_type = 'Version'
+	_guiClass = SideBarGui
+
+	_defaultCollapseState = {
+	    'seqlist': False,
+	    'step': False,
+	    'dates': False,
+	    'tasks': False,
+	    'layer': True,
+	    'status': True,
+	    'errors': True,
+	    'filetypes': True,
+	    'tags': True
+	}
+
+	def __init__(self, *args, **kwargs):
+		super(SideBar, self).__init__(*args, **kwargs)
+		self.layers = {}
+
+	def _boxConfig2018(self):
 		bx18 = qshot.odict()
 
 		import qshot.gui.sidebar.sidebar_seqlist as sb
@@ -49,15 +87,15 @@ class SideBarGui(sidebar.SideBarGui):
 		    'boxClass': sidebar_datebox.VersionDateBox,
 		    'boxTitle': 'Date',
 		    'what': c.sb_date2,
-		    'APPX': self.DADDY.app18
+		    'APPX': self.app18
 		}
 		# ---------------------------------------------------------------------
 		# TASKS
 		bx18[c.sb_tasks] = {
 		    'boxClass': sidebar_box2.TaskFilterBox,
-		    'entity_type': DADDY.page_type,
-		    'projectname': DADDY._projectname,
-		    'objectName': DADDY.objectName()+'/box/TaskFilters',
+		    'entity_type': self.page_type,
+		    'projectname': self._projectname,
+		    'objectName': self.objectName()+'/box/TaskFilters',
 		    'boxSuper': 'sidebar.Box',
 		    'boxTitle': 'Tasks'
 		}
@@ -82,7 +120,7 @@ class SideBarGui(sidebar.SideBarGui):
 		bx18['_filetypes'] = {
 		    'boxClass': FileTypeBox,
 		    'boxTitle': 'File Types',
-		    'objectName': self.DADDY.objectName()+'/box/filetypes',
+		    'objectName': self.objectName()+'/box/filetypes',
 		    'values': filetypes,
 		    'maximumHeight': 100,
 		    'boxSuper': 'ListFilterBox'
@@ -94,10 +132,10 @@ class SideBarGui(sidebar.SideBarGui):
 		                                   self.config_page['project']['code'])
 		bx18[c.sb_tags] = {
 		    'boxClass': sidebar_box2.TagFilterBox,
-		    'objectName': self.DADDY.objectName()+'/box/tags',
+		    'objectName': self.objectName()+'/box/tags',
 		    'values': tags,
 		    'maximumHeight': 150,
-		    'boxTitle': 'Tits',
+		    'boxTitle': 'Tags',
 		    'boxSuper': 'ListFilterBox'
 		}
 		# 2.7.4
@@ -120,7 +158,19 @@ class SideBarGui(sidebar.SideBarGui):
 		# ----------------------------------------------------------------------
 		"""
 		# ---------------------------------------------------------------------
-
+		# dev branch:
+		"""
+		boxCollapse = self.sideBarPrefs.get(c.sidebar_boxCollapsed, [])
+		for code, conf in bx18.items():
+			conf['boxCode'] = code
+			conf['boxCollapse'] = code in boxCollapse
+			if conf.get('boxSuper') == 'ListFilterBox':
+				conf.setdefault('boxTitle', code.capitalize())
+				conf.setdefault('objectName', self.objectName()+'/box/'+code)
+				conf.setdefault('setHeightFromItemCount', True)
+				conf.setdefault('setHeightFromItemCount', True)
+		"""
+		# editorial branch:
 		self.setBoxDefaults(bx18)
 		return bx18
 
@@ -162,50 +212,10 @@ class SideBarGui(sidebar.SideBarGui):
 		return {
 	        'boxClass': LayerBox,
 	        'boxTitle': 'Layers',
-	        'objectName': self.DADDY.objectName()+'/box/layers',
+	        'objectName': self.objectName()+'/box/layers',
 	        'values': layers,
 	        'boxSuper': 'ListFilterBox'
 	    }
-
-	def _addPresetCombo(self):
-		self.presetWidget = QtGui.QWidget(self.DADDY)
-
-		label = QtGui.QLabel('Filter Presets:')
-		label.setFixedWidth(70)
-		self.presetCombo = QtGui.QComboBox(self.DADDY)
-		self.presetCombo.addItem('None')
-		for name in filter_presets.PRESET_NAMES:
-			self.presetCombo.addItem(name)
-		self.presetCombo.currentIndexChanged.connect(
-		    lambda idx: filter_presets.presetMenuChanged(self))
-
-		lay = QtGui.QHBoxLayout(self.presetWidget)
-		lay.setContentsMargins(10,0,20,7) # ltrb
-		lay.addWidget(label)
-		lay.addWidget(self.presetCombo)
-		self.mainLayout.addLayout(lay)
-		self.mainLayout.insertWidget(0, self.presetWidget)
-
-
-class SideBar(sidebar.SideBar):
-	page_type = 'Version'
-	_guiClass = SideBarGui
-
-	_defaultCollapseState = {
-	    'seqlist': False,
-	    'step': False,
-	    'dates': False,
-	    'tasks': False,
-	    'layer': True,
-	    'status': True,
-	    'errors': True,
-	    'filetypes': True,
-	    'tags': True
-	}
-
-	def __init__(self, *args, **kwargs):
-		super(SideBar, self).__init__(*args, **kwargs)
-		self.layers = {}
 
 	def _afterSideBarBuild(self):
 		sidebar.SideBar._afterSideBarBuild(self) # super
@@ -214,13 +224,12 @@ class SideBar(sidebar.SideBar):
 			# There's no point showing on finished projects, since task will all be done
 			self.gui._addPresetCombo()
 
-			settings = self.sideBarSavedPrefs
+			settings = self.sideBarPrefs
 			if 'preset' in settings and settings['preset'] in filter_presets.PRESET_NAMES:
 				qth.setValue2(self.presetCombo, settings['preset'])
 
-	def applySidebarSettings(self, *args, **kwargs):
-		sidebar.SideBar.applySidebarSettings(self, *args, **kwargs) # super
-		self.gui.setDefaultCollapseState()
+##	def applySidebarSettings(self, *args, **kwargs): # breakpoint
+##		sidebar.SideBar.applySidebarSettings(self, *args, **kwargs)
 
 
 class StepBox(sidebar_box2.ListFilterBox):
@@ -269,12 +278,6 @@ class StatusBox(sidebar_box2.ListFilterBox):
 		settings = {'hide_purged': self.hidePurgedCheckbox.isChecked()}
 		super(StatusBox, self).saveBoxSettings(caller='StatusBox.saveBoxSettings',
 		                                       settings=settings)
-
-	@qshot.swallow
-	def applyBoxSettings(self): # version.Status
-		super(StatusBox, self).applyBoxSettings()
-		qshot.RAISE_HELL('applyBoxSettings')
-		settings = self.boxSettings()
 		if 'hide_purged' in settings:
 			qth.setValue(self.hidePurgedCheckbox, settings['hide_purged'], True)
 
@@ -290,11 +293,13 @@ class FileTypeBox(sidebar_box2.ListFilterBox):
 
 	@classmethod
 	def fetchValues(self, project_id):
-		filetypes_query = (('SELECT _filetypes FROM Version WHERE project_id=%s'
-	                      ' AND retired = 0 GROUP BY _filetypes')\
+		filetypes_query = (("SELECT _filetypes FROM Version"
+		                    " WHERE project_id=%s AND retired = 0"
+		                    " AND _filetypes!='' AND _filetypes IS NOT NULL"
+		                    " GROUP BY _filetypes")\
 	                       % project_id)
 		filetypes = db.execute(filetypes_query)
-		filetypes = sorted([x['_filetypes'] for x in filetypes])
+		filetypes = sorted([x['_filetypes'] for x in filetypes if x])
 		return filetypes
 
 

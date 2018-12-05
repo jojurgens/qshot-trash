@@ -21,37 +21,172 @@ import qshot.qt.widgets.stateful
 import qshot.qt.qtwidgets2 as qtw2
 import qshot.icons2 as qicons
 import qshot.gui.menus
+import entity_page
 import entity_grid
 import page_layout
 
 
-class Panels(object):
+class PanelManager(object):
 	"""
-	Temporary solution for handling right side tabs.
-	This system is completely different in Qshot 3."""
+	All the various tabs and panels in Qshot's gui have just been piled on top
+	of each other over 5 or 6 years. Most of it works, but navigating the gui
+	programmatically is a nightmare. Refactoring this pile of spaghetti will
+	take forever, so for now, we'll just provide this silly class that
+	hopefullly makes locating everything easier.
+
+	This class will return the same widgets all the time - regardless of
+	whether it's called from subtabs, the main page tab or details tab (where
+	applicable) and so on.
+
+	Several methods very similar to these exist on EntityPage_Gui. Not all of
+	them work, and they will all be deprecated
+	"""
+	# This class has private methods *and* public property methods. The
+	# private methods have (mostly) unique names, which makes it easier to
+	# locate usages of them throughout the Qshot code. Additionally, they have
+	# `isinstance` statements that serve to help WingIDE's syntax completion
+	# and 'Go to definition' work correctly. Finally, each private method has
+	# a public property method with a friendly official name. These should
+	# never be used internally in the Qshot code.
+
 	def __init__(self, page):
 		self.page = page
-		self.config_page = page.config_page
-		self.notes = None
-		self.media = None
-		self.activity = None
-		self.rightPane = None
+		self.gui = page.GUI
 
-		config = page.config_page
-		self.hasActivity = config_projects.show_activity_panel(page.page_type, config['project']['id'])
-		self.hasNotes = config.get(C.HAS_NOTES)
-		###self.hasDetails = config['has_details']
+	def _mainWindow(self):
+		widget = self._mainPage().app18.window
 
-		self.hasMedia = (page.page_type=='Shot'
-		                 and page.projectname in ("elias","hakkebakke","knerten4","sabeltann",
-		                                          "knutsen","kutoppen","odd","solan3",
-		                                          "olsenbanden_2016","pode","solan2")) # dbconfig
+		import qshot.gui.main
+		isinstance(widget, qshot.gui.main.QshotWindow)
+		return widget
+	mainWindow = property(_mainWindow)
 
-		self.hasRightPane = (not config['is_subtab']
-		                     and not config['page_type'] in ('Project',)\
-		                     and any([self.hasDetails, self.hasNotes, self.hasMedia,
-		                              config.get('page_type')=='Candidate', config.get('page_type')=='Render',
-		                              self.hasActivity]))
+	def _mainPage(self): # oh what the hell to call this - mainPage?
+		if hasattr(self.page, 'PARENT_DETAILS_PAGE'):
+			assert self.page.PARENT_DETAILS_PAGE.mainPage == self.gui._parentPage
+			widget = self.gui._parentPage
+		else:
+			widget = self.page
+		isinstance(widget, entity_page.EntityPage)
+		return widget
+	mainPage = property(_mainPage)
+
+	def _centerTabWidget(self):
+		"""
+		Returns the center tabWidget (where applicable) that holds the
+		ShotList and ShotDetails tabs. This will return the same widget whether
+		called from the ``EntityPage_Gui`` for the main panel or from the page
+		embedded in the DetailsPanel
+		"""
+		try:
+			pageLayout  = self._mainPage().GUI.panels['main'].page_layout
+			widget = getattr(pageLayout, 'centerTabWidget')
+		except:
+			widget = None
+		from qshot.qt.widgets.stateful2 import StatefulTabWidget
+		isinstance(widget, StatefulTabWidget)
+		return widget
+	centerTabWidget = property(_centerTabWidget)
+
+	def _mainGrid(self): # oh what the hell to call all this
+		widget = self._mainPage().pageGrid
+
+		#isinstance(widget, entity_grid.PageGrid)
+		return widget
+	mainGrid = property(_mainGrid)
+
+	def _detailsTab(self):
+		page = self._mainPage()
+		widget = page.GUI.panels.get('entityMainForm')
+		import qshot.sm.gui.shotform as mod
+		isinstance(widget, mod.Details)
+		return widget
+	detailsTab = property(_detailsTab)
+
+	def _detailsPage(self):
+		tab = self._detailsTab()
+		if tab:
+			return tab.entity_page
+	detailsPage = property(_detailsPage)
+
+	def _detailsGrid(self):
+		detailsPage = self._detailsPage()
+		#widget = None
+		if detailsPage:
+			widget = detailsPage.pageGrid
+			assert widget == self._detailsTab().formGrid
+			#isinstance(widget, entity_grid.PageGrid)
+			return widget
+	detailsGrid = property(_detailsGrid)
+
+	def _detailsForm(self):
+		tab = self._detailsTab()
+		if tab:
+			return tab.form
+	detailsForm = property(_detailsForm)
+
+	def _sideBar(self):
+		widget = self._mainPage().sidebar
+		import qshot.gui.sidebar.sidebar as mod
+		isinstance(widget, mod.SideBar)
+		return widget
+	sideBar = property(_sideBar)
+
+	def _bottomPane(self):
+		widget = self._mainPage().GUI.sub_tabs
+		import qshot.gui.pages.tabs.tabwidget as mod
+		isinstance(widget, mod.EntityTabWidget)
+		return widget
+	bottomPane = property(_bottomPane)
+
+	def _rightPane(self):
+		widget = self._mainPage().GUI.rightPane
+		import qshot.gui.pages.tabs.tabwidget as mod
+		isinstance(widget, mod.EntityTabWidget)
+		return widget
+	rightPane = property(_rightPane)
+
+	def _currentPage(self):
+		tabw = self._centerTabWidget()
+		widget = None
+		if tabw is None or tabw.currentIndex()==0:
+			widget = self._mainPage()
+		else:
+			widget = self._detailsPage()
+
+		isinstance(widget, entity_page.EntityPage)
+		return widget
+	currentPage = property(_currentPage)
+
+	def goToMainTab(self):
+		tabw = self._centerTabWidget()
+		if tabw:
+			tabw.setCurrentIndex(0)
+
+	def goToDetailsTab(self):
+		tabw = self._centerTabWidget()
+		if tabw:
+			tabw.setCurrentIndex(1)
+
+	def hasDetails(self):
+		return self._centerTabWidget() is not None
+
+	def highlight(self, what, color):
+		if what == 'mainGrid':
+			self.goToMainTab()
+		elif what.startswith('details'):
+			self.goToDetailsTab()
+
+		widget = getattr(self, what)
+		if 'PageGrid' in str(widget):
+			widget = widget.view3()
+		elif what=='detailsForm':
+			widget = getattr(widget.gui, 'mainFrame_left', None)
+		elif not isinstance(widget, QtGui.QWidget):
+			widget = widget.widget
+		widget.setStyleSheet("background-color: %s" % color)
+		widget.repaint()
+		QtCore.QTimer.singleShot(1000, lambda: widget.setStyleSheet(''))
 
 
 class LazyWidget(QtGui.QWidget):
@@ -109,7 +244,6 @@ class EntityPage_Gui(object):
 		               'noteWidget': None}
 		self.lazyWidgets = {}
 
-		import entity_page
 		isinstance(page, entity_page.EntityPage) # WingIDE
 		self.page = page
 
@@ -157,7 +291,7 @@ class EntityPage_Gui(object):
 			if pageConfig['has_sidebar']:
 				self.sidebar = self._build_sidebar()
 				if self.sidebar:
-					pg.sidebarParent._sidebar_layout.addWidget(self.sidebar)
+					pg.sidebarParent._sidebar_layout.addWidget(self.sidebar.sideBarWidget)
 
 			if pageConfig['has_subtabs']:# and pageConfig.debug['build_subtabs']:
 				self.sub_tabs = self._buildSubTabs()
@@ -246,7 +380,7 @@ class EntityPage_Gui(object):
 
 		self._afterBuild() # this must be last
 
-		self.__log.debug('Build %sPage done - %s sec' % (self.page_type, ttm()-tm))
+		self.__log.notice('Build %sPage done - %s sec' % (self.page_type, ttm()-tm))
 		_loggers.timing('Build', 'Built page %s' % self.page_type, tm)
 
 
@@ -333,14 +467,15 @@ class EntityPage_Gui(object):
 		                         config_page = self.config_page,
 		                         objectName2018 = self.page.objectName()+'/SideBar',
 		                         SEARCH_FIELD_UGLY_HACK = self.page_layout.sidebarParent.search_lineedit_UGLY,
+		                         secretArgument = 92232372309,
 		                         APPX=self.app2018)
 
 		# HACK $$af213: The search lineEdit and button are built by
 		# page_layout.SideBarWidget, but then they're connected to the sidebar by
 		# entity_page._build_sidebar()
 		#sidebar.SEARCH_FIELD_UGLY_HACK = self.page_layout.sidebarParent.search_lineedit_UGLY
-		if qshot.EXECUTABLE == 'rv': # possible conflict w 2.3.8
-			sidebar.mainLayout.insertWidget(0, self.page_layout.sidebarParent.search_frame)
+		##if qshot.EXECUTABLE == 'rv': # possible conflict w 2.3.8
+		##	sidebar.mainLayout.insertWidget(0, self.page_layout.sidebarParent.search_frame)
 		b = sidebar.SEARCH_BUTTON_UGLY_HACK = self.page_layout.sidebarParent.searchButton_UGLY
 
 		b.menu.copyLink_all.connect(
@@ -350,13 +485,13 @@ class EntityPage_Gui(object):
 		b.menu.pasteLink.connect(
 		    lambda: self._command_delegator('pasteLink', {'caller': self}))
 
-		saved_text = sidebar.sideBarSavedPrefs.get('text_search')
+		saved_text = sidebar.sideBarPrefs.get('text_search')
 		if saved_text:
 			# todo 2015-06-02: completely wrong place for this to happen
 			qth.setValue(sidebar.SEARCH_FIELD_UGLY_HACK, saved_text, True)
 			sidebar.SEARCH_FIELD_UGLY_HACK.updateClearButton(saved_text)
 
-		if qshot.debug.PRINTING['build_main_gui']:
+		if qshot.debug.PRINTING.build_main_gui:
 			print('BUILD SIDEBAR: %s sec # 83jhd' % round(ttm()-tm, 3))
 		return sidebar
 
@@ -421,6 +556,19 @@ class EntityPage_Gui(object):
 		else:
 			lazyWidget = self.page_layout.centerTabWidget.currentWidget()
 			lazyWidget.buildLazyWidget()
+			try:
+				# Attempt to set same selection on ShotForms' grid/form as main
+				# grid. This is kind'a buggy, as setting selection doesn't work
+				# when the ShotForm grid is grouped. Also ran into a bunch of
+				# problems with inifite recursion on selection signals, so be
+				# careful with this!
+				detailsTab = self.page.PANELS._detailsTab()
+				detailsTab.entity_page.pageGrid.clearSelection()
+				detailsTab.select_rows_like_daddy() # infinite selection signal loop, damnit
+			except:
+				pass
+
+		# Selection may be out of sync, so clear subtabs to be on the safe side
 		if self.sub_tabs:
 			self.sub_tabs.clearTabs()
 
@@ -558,8 +706,6 @@ class EntityPage_Gui(object):
 			splitter.setSizes([sizes[0]-300, 300])
 			self.sidebar_right_tabwidget.setCurrentWidget(self.note_widget)
 			self.noteApp.set_context(self.selectedEntities()[0])
-			#self.note_widget._on_hotkey_pressed(hotkey)
-			#QtGui.QApplication.processEvents()
 
 	def _paneContainers(self):#, sideBarX=False, detailsX=False, editPaneX=False, subTabsX=False):
 		lay = self.page_layout
@@ -658,6 +804,8 @@ class EntityPage_Gui(object):
 		return GUI_CONFIG.hasMainTabs(self.config_page)
 
 	def currentMainTab(self, errors='ignore'):
+		# This is so ugly it gives me nose bleeds. But everything having
+		# to do with the ShotDetails panel is butt ugly.
 		if hasattr(self, 'PARENT_DETAILS_PAGE'):
 			return self.PARENT_DETAILS_PAGE.DADDY.currentMainTab()
 		if not self.hasMainTabs():
@@ -672,7 +820,7 @@ class EntityPage_Gui(object):
 			if curr==0:
 				return self
 			else:
-				return self.detailsTab()
+				return self._detailsTab()
 
 	def detailsTabActive(self):
 		if hasattr(self, 'PARENT_DETAILS_PAGE'):
@@ -683,7 +831,7 @@ class EntityPage_Gui(object):
 			return 'Details' in currentTab.__class__.__name__ # cheap
 		return False
 
-	def detailsTab(self):
+	def _detailsTab(self):
 		if getattr(self, '_parentPage', None) is not None:
 			return self
 		if self.hasMainTabs():
@@ -719,12 +867,14 @@ class EntityPage_Gui(object):
 
 		import qshot # wtf
 		modules = self.config_page.classes
+
 		if what=='entity_tabs':
+			# The main EntityTabWidget module may be overridden for some page types,
+			# for example projectfile_entity_tabs
 			module = qshot.core.get_page_module(self.page_type, self.projectname,
-			                                what, default, modules)
-			if not module:
-				import qshot.gui
-				module = qshot.gui.getTabModule()
+			                                    what, default, modules)
+			if module is None:
+				import qshot.gui.pages.tabs as module
 			return module
 
 		if self.page_type=='Shot' and what=='details':
@@ -733,8 +883,138 @@ class EntityPage_Gui(object):
 
 		if what in self.config_page.classes:
 			return self.config_page.classes[what]
+
 		elif what.capitalize() in self.config_page.classes:
 			warnings.warn('Capitalized class name')
 			return self.config_page.classes[what.capitalize()]
 
 		return qshot.core.get_page_module(self.page_type, self.projectname, what, default)
+
+
+class PageDebugMenu(QtGui.QMenu):
+	"""Bunch of commands for testing all the functionality on ``EntityPage_Gui``"""
+	def __init__(self, parent, page):
+		super(PageDebugMenu, self).__init__(parent)
+		self.setTearOffEnabled(True)
+		self.page = page
+		isinstance(page.GUI, EntityPage_Gui)
+
+	def _icon(self, name):
+		return qicons.Icon(qicons.ICONS, 'silly/%s.png' % name)
+
+	def showEvent(self, event):
+		page, ic = self.page, self._icon
+		isinstance(page.GUI, EntityPage_Gui)
+		hasDetails = self.page.PANELS.hasDetails()
+
+		self.clear()
+		if hasattr(self.page, '_NAME'):
+			qth.makeAction(self, self.page._NAME)
+		else:
+			qth.makeAction(self, str(self.page.__class__))
+		self.addSeparator()
+		if hasattr(page.GUI, 'hasPane'):
+			if page.GUI.hasPane(sideBarX=True):
+				qth.makeAction(self, 'Toggle SideBar',
+					           lambda: page.GUI.togglePane(sideBarX=True),
+				               ic('animal cachorro dog dogs icon'))
+
+				qth.makeAction(self, 'Toggle Header',
+					           lambda: self.toggleHeader(),
+				               ic('animal cachorro dog dogs icon'))
+
+				qth.makeAction(self, 'Toggle Right Pane',
+					           lambda: page.GUI.togglePane(editPaneX=True),
+				               ic('animal coelho icon rabbit rabbits'))
+
+				qth.makeAction(self, 'Toggle Bottom Pane',
+					           lambda: page.GUI.togglePane(subTabsX=True),
+				               ic('animal cow cows icon milk vaca'))
+
+				qth.makeAction(self, 'Toggle All Panes',
+					           lambda: page.GUI.toggleAllPanes(),
+				               ic('animal duck ducks icon pato'))
+		self.addSeparator()
+
+		qth.makeAction(self, 'centerTabWidget',
+                       lambda: self.highlightWidget('centerTabWidget', 'yellow'),
+                       ic('if_073-nauseated-face-1_3099479'),
+		               enabled = hasDetails)
+
+		qth.makeAction(self, 'mainPage',
+                       lambda: self.highlightWidget('mainPage', 'brown'),
+                       ic('if_Smile_SH_131553'))
+
+		qth.makeAction(self, 'mainGrid',
+                       lambda: self.highlightWidget('mainGrid', 'blue'),
+                       ic('christmas deco'))
+		self.addSeparator()
+
+		qth.makeAction(self, 'sidebar',
+                       lambda: self.highlightWidget('sideBar', 'maroon'),
+                       ic('if_090-ghost_3099462'))
+
+		qth.makeAction(self, 'bottomPane',
+                       lambda: self.highlightWidget('bottomPane', 'pink'),
+                       ic('if_Pumpkin_205622'))
+
+		qth.makeAction(self, 'rightPane',
+                       lambda: self.highlightWidget('rightPane', 'orange'),
+                       ic('if_212-Santa-Claus-1_3099535'))
+		self.addSeparator()
+
+		qth.makeAction(self, 'detailsTab',
+                       lambda: self.highlightWidget('detailsTab', 'green'),
+                       ic('christmas clot'),
+		               enabled = hasDetails)
+
+		qth.makeAction(self, 'detailsPage',
+                       lambda: self.highlightWidget('detailsPage', 'red'),
+                       ic('christmas deco'),
+		               enabled = hasDetails)
+
+		qth.makeAction(self, 'detailsGrid',
+                       lambda: self.highlightWidget('detailsGrid', 'orange'),
+                       ic('if_079-clown-face_3099473'),
+		               enabled = hasDetails)
+
+		qth.makeAction(self, 'detailsForm',
+                       lambda: self.highlightWidget('detailsForm', 'fuchsia'),
+                       ic('if_090-ghost_3099462'),
+		               enabled = hasDetails)
+
+		self.addSeparator()
+
+		qth.makeAction(self, 'Adjust Gui',
+	                   lambda *x: self.adjustGui(page),
+		               ic('animal ape apes icon macaco monkey monkeys'))
+
+		qth.makeAction(self, 'Show Log Window',
+	                lambda: self.page.app18.execute_command(c.CMD_SHOW_LOGWINDOW),
+	                qshot.ROOT_EXTERNAL+ '/logview/ui/atagar.com__section_devLog.png')
+
+		qth.makeAction(self, 'Wing Debug',
+		               lambda: self.page.app18.debug.wing_debug(),
+		               r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png")
+
+		qth.makeAction(self, 'Reload Code',
+		               lambda: self.page.app18.debug.reload_scripts(),
+		               qicons.actions.refresh)
+
+		super(PageDebugMenu, self).showEvent(event)
+
+	def adjustGui(self, page):
+		import qshot.scratch
+		reload(qshot.scratch)
+		qshot.scratch.removeMargins(page)
+
+	def highlightWidget(self, what, color):
+		self.page.PANELS.highlight(what, color)
+
+	def toggleHeader(self):
+		app = qshot.core.get_app_from_parent(self)
+		w = app.window.gui.widget
+		if w.isVisible():
+			w.hide()
+		else:
+			w.show()

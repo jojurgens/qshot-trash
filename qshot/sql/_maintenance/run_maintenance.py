@@ -35,6 +35,7 @@ import qshot.sql._maintenance.maintenance as maint
 import qshot.sql.helpers as sqh
 
 def main():
+	#qshot.wing()
 	print sys.argv
 	tm = None
 	TM = time.time()
@@ -56,7 +57,7 @@ def main():
 		now = dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
 		PRINT('\n%s - %s'  % (now, ' '.join(what)))
 
-	if 'find_dupe_tasks' in what or what==['all']:
+	if 'find_dupe_tasks' in what:# or what==['all']:
 		PRINT('find_dupe_tasks')
 		APP.find_dupe_tasks()
 

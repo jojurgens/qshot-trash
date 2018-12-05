@@ -1,48 +1,27 @@
-import time
+from __future__ import print_function
 
+import time
+import qshot
 from qshot import loggers2 as loggers2, Path, STORAGE
 from qshot.qt import QtCore, QtGui, Qt
+import qshot.icons2 as qicons
 from .. import config as qgridconfig
 from delegates_base import BaseDelegate
 THUMBCONF = qgridconfig.THUMBNAIL_CONFIG
 
 
 import qshot.loggers2 as loggers2
-_LOGNAME = 'qshot.qgrid2.delegates'
-
 _LOGNAME = loggers2.getLogName(__file__)
 LOADLOG = loggers2.getLogger(_LOGNAME+'.ThumbLoad')
 LOADLOG.setLevel(qgridconfig.LOGLEVELS['filmstrip'])
-
-_UGLY_OLD_LOAD = False
-
+_DEBUG_PRINTING = qshot.debug.PRINTING.filmstrip_refreshThread
 
 def _getThumbnailPath(pathTemplate, thumbSize, globalGridOptions):
 	if '%' in pathTemplate:
 		path = pathTemplate % thumbSize
 	else:
 		path = pathTemplate
-
-	#if 'sabeltann' in path:
-	#	path = path.replace(STORAGE, 'C:/qvisten_pipeline/qshot_storage')
 	return path
-
-##	if (globalGridOptions['local_cache']
-##	    and '/kutoppen/' in path
-##	    and thumbSize!=720
-##	    and 'filmstrip' not in path):
-##		path = path.replace(qshot.STORAGE,
-##		                    'C:/qvisten_pipeline/qshot_storage')
-####	print ('{thumbSize}; local_cache:{local_cache}, pixmap_thread:{pixmap_thread} - {path}'
-####	       .format(thumbSize=thumbSize, path=path, **globalGridOptions))
-# total failure
-##	local = path.replace(STORAGE,
-##	                     'C:/qvisten_pipeline/qshot_storageFITTA')
-##	if not Path(local).exists():
-##		print 'copy', local
-##		Path(path).copy(local)
-##		return path
-##	return local
 
 
 class _PixmapThread(QtCore.QThread):
@@ -131,35 +110,71 @@ class PixmapRefreshThread(QtCore.QThread):
 		self.setObjectName(v.objectName()+'/PixmapRefreshThread')
 
 	def run(self):
-		while 1:
-			if self.parent().isVisible():
-				timePassed = time.time()-self.timePassed
-				if timePassed < 2:
-					print('RefreshThread - Emit refresh (%s)' % timePassed)
+		timePassed = 0
+		isVisible = self.parent().isVisible()
+		i = 1
+		while i:
+			i += 1
+			if _DEBUG_PRINTING['iterations']:
+				if isVisible:
+					print('\nt/i: %i/%s %s'
+					      % (i, (round(time.time() - self.timePassed, 2) if self.timePassed else 'x'),
+					         str(self).split(' ')[-1][:-1].replace('00','')),)
+			if self.timePassed==0:
+				# `ThumbnailBaseClass._onPixmapLoaded` hasn't updated
+				# `self.timePassed` yet, so nothing to do
+				if _DEBUG_PRINTING['timePassed']:
+					print('timePassed is 0 (%i) %s' % ((i+1), self))
+				#time.sleep(1)
+				if isVisible and _DEBUG_PRINTING['killThread']:
+					print('DIE MOTHAFUCKA 1')
+				break
+			else:
+				timePassed = time.time() - self.timePassed
+				if timePassed > 5:
+					if isVisible and _DEBUG_PRINTING['killThread']:
+						print('DIE MOTHAFUCKA 2')
+					self.timePassed = 0
+					break
+
+				elif QtGui.QApplication.focusWidget() is None:
+					if _DEBUG_PRINTING['windowFocus']:
+						print('Window not focused %i (%s) %s' % (i+1, timePassed, self))
+					time.sleep(1)
+
+				elif isVisible:
+					#if timePassed < 6:
+					if _DEBUG_PRINTING['emit']:
+						print('RefreshThread %i - Emit refresh (%s) %s' % (i+1, timePassed, self))
 					self.goBaby.emit(timePassed)
-				#	continue
-				#elif timePassed < 5:
-				#	LOADLOG.warn('FITTE - Emit refresh (%s)' % timePassed)
-				#	self.goBaby.emit(timePassed)
-			time.sleep(0.25)
+
+					if timePassed < 0.45:
+						time.sleep(0.1)
+					if timePassed < 1:
+						time.sleep(0.25)
+					elif timePassed < 2:
+						time.sleep(0.5)
+					else:
+						time.sleep(0.7)
+				else:
+					if _DEBUG_PRINTING['sleep']:
+						print('sleep %i (%s) %s' % (i+1, timePassed, self))
+					time.sleep(1)
 
 
 class ThumbnailBaseClass(BaseDelegate):
-	_transparentThumbnail = {
-	    'path': r"C:\qvisten_pipeline\qshot-dev\icons\gui\nothing.png",
-	    #'sizes': [(320, 173)],
-	}
+	_transparentThumbnail =  {'path': qicons.gui.nothing}
 
 	def __init__(self, parent, *args, **kwargs):
 		super(ThumbnailBaseClass, self).__init__(parent, *args, **kwargs)
+		self._placeholderImage = qgridconfig.QT_IMAGE_CLASS(THUMBCONF['placeHolderPath'])
 		self._loadedPixmaps2 = {}
 		self._pixmapThread = None
+
 		if self._globalGridOptions2018['pixmap_thread']:
 			self._setupPixmapThreads()
 		else:
 			self._loadedPixmaps = {}
-
-		self._placeholderImage = qgridconfig.QT_IMAGE_CLASS(THUMBCONF['placeHolderPath'])
 
 	def _setupPixmapThreads(self):
 		if self._pixmapThread is None:
@@ -175,14 +190,14 @@ class ThumbnailBaseClass(BaseDelegate):
 			self._pixmapRefreshThread = PixmapRefreshThread(self.parent())
 			#viewName = view.objectName().split('/')[-1]
 			self._pixmapRefreshThread.goBaby.connect(self.refresh)
-			self._pixmapRefreshThread.start()
 
+	fuckYou = []
 	def _onPixmapLoaded(self, pathTemplate, thumbOrigWidth, row, column):
 		view = self.parent()
-		print('Delegate - loaded %s  (<%s>, %i/%i)'
-              % (Path(pathTemplate).name, view.objectName(), row, column))
-		LOADLOG.nag('Delegate - loaded %s  (<%s>, %i/%i)'
-                    % (Path(pathTemplate).name, view.objectName(), row, column))
+		##print('Delegate - loaded %s  (<%s>, %i/%i)'
+        ##      % (Path(pathTemplate).name, view.objectName(), row, column))
+		#LOADLOG.nag('Delegate - loaded %s  (<%s>, %i/%i)'
+        #            % (Path(pathTemplate).name, view.objectName(), row, column))
 		if '%' in pathTemplate:
 			self._loadedPixmaps2[(pathTemplate, thumbOrigWidth)] = (pathTemplate % thumbOrigWidth)
 		else:
@@ -190,21 +205,29 @@ class ThumbnailBaseClass(BaseDelegate):
 
 		index = self.parent().model().index(row, column)
 		self.parent().model().dataChanged.emit(index, index)
+
 		LOADLOG.nag('Reset RefreshThread timer')
-		self._pixmapRefreshThread.timePassed = time.time()
+		if self._pixmapRefreshThread.timePassed == 0:
+			self._pixmapRefreshThread.timePassed = time.time()
+			print('START THREAD')
+			self._pixmapRefreshThread.start()
+		else:
+			self._pixmapRefreshThread.timePassed = time.time()
 
 	def refresh(self, timePassed):
 		# Force a refresh when thumbnails are ready
 		view = self.parent()
+		view.REFRESH_THREAD_TIMING = timePassed
+
 		if view.isVisible():
 			indexes = view.visibleIndexes()
+
 			if indexes:
 				view.model().dataChanged.emit(indexes[0], indexes[-1])
+				#print 'FITTE', len(indexes)
 
-			##print('Emit layoutChanged ({:2f}) {}'.format(timePassed, viewName))
-			#LOADLOG.info('Emit layoutChanged ({:2f}) {} - {} indexes'
-			#             .format(timePassed, view.objectName(), len(view.visibleIndexes())))
-			#view.model().layoutChanged.emit()
-			#QtGui.QApplication.processEvents()
+			if qshot.debug.PRINTING.filmstrip_layoutChanged:
+				print('Emit layoutChanged: {0:.2f} - ({1})'
+					  .format(timePassed, view.CONTROLLER.objectName()))
 		else:
 			LOADLOG.nag2('View hidden: <%s>' % view.objectName())

@@ -361,7 +361,7 @@ class NoteApplication(qshot.core.Application):
 			import qshot.fs as fs
 			versionpath = fs.versionpath(version)
 			import qshot.lib.helpers as h
-			self.setBusyCursor(restore=1000)
+			self.gui.setBusyCursor(restore=1000)
 			h.subprocess(r'c:\qvisten_pipeline\programfiles\rv\bin\rv.exe -play "%s"' % versionpath)
 		else:
 			raise Exception('play what')
@@ -464,6 +464,7 @@ class NoteGuiApp(NoteApplication):
 		self.window.box.note_signal.connect(lambda *x: self.execute_command(*x))
 		self.form = self.window.box
 		self._log.info('Built Notepanel in %s' % round(time.time()-tm, 3))
+
 		return self.window
 
 	def set_context(self, entity,
@@ -711,8 +712,7 @@ class Attachments(object):
 	_log = register_logger(_LOGNAME+'.Attachments')
 
 	def __init__(self, app):
-		self.appx = app
-		self.app = app
+		self.app = app # APP OK 2018-10-27
 		isinstance(app, NoteApplication)
 
 	def attach_image(self, filepath):
@@ -732,15 +732,15 @@ class Attachments(object):
 		import qshot.qt.widgets.dialogs as qt_dialogs
 		if not qt_dialogs.filepath_unicode_check(gui, filepath):
 			return
-		self.appx.gui.setBusyCursor()
+		self.app.gui.setBusyCursor()
 
 		api_note.attach_image(note = self.app.context.current_note,
 		                      filepath = filepath,
-		                      error_callback = self.app.show_error,
+		                      error_callback = self.app.gui.show_error,
 		                      photoshop_annotated = False,
 		                      metadata = None)
 		self.app.force_reload_damnit()
-		self.app.setArrowCursor()
+		self.app.gui.setArrowCursor()
 
 	def show_scribble(self, attachment):
 		import qshot.qt.scribble as scribble
@@ -757,7 +757,7 @@ class Attachments(object):
 		# by filename. Each attachment is a list, starting with the original,
 		# followed by each annotated version. When we find the matching attachment,
 		# we append it to the end of the list
-		self.appx.gui.setBusyCursor()
+		self.app.gui.setBusyCursor()
 		filepath = api_note.save_annotated_image(self.app.context.current_note,
 	                                             attachment, '',
 	                                             get_path_only = True)
@@ -770,40 +770,40 @@ class Attachments(object):
 		##		self.app.setArrowCursor()
 		##		                               self.app.context.current_note['projectname'],
 		##		                               self.app.context.current_note['id'],
-		self.appx.force_reload_damnit()
-		self.appx.gui.setArrowCursor()
+		self.app.force_reload_damnit()
+		self.app.gui.setArrowCursor()
 
 	def revert_annotations(self, attachment):
 		self._log.info('')
 		if self.app.window:
 			msg = ('Are you sure you want to restore the original version'
 			       ' of this image without annotations?')
-			reply = self.app.show_question2(msg, 'Restore original',
-			                                move_to_cursor=True)
+			reply = self.app.gui.show_question2(msg, 'Restore original',
+			                                    move_to_cursor=True)
 			if reply == QtGui.QMessageBox.No:
 				return
 
-		self.appx.gui.setBusyCursor()
+		self.app.gui.setBusyCursor()
 		note_id = self.app.context.current_note['id'] # rollbar
 		api_note.remove_annotated_image(self.app.context.current_note,
 		                                attachment, revert_annotations=True)
-		self.appx.refresh_context()
-		self.appx.gui.setArrowCursor()
+		self.app.refresh_context()
+		self.app.gui.setArrowCursor()
 
 	def remove(self, attachment):
 		self._log.info('')
 		if self.app.window:
 			msg = 'Are you sure you want to remove this attachment?'
-			reply = self.app.show_question2(msg, 'Delete attachment',
-			                                move_to_cursor=True)
+			reply = self.app.gui.show_question2(msg, 'Delete attachment',
+			                                    move_to_cursor=True)
 			if reply == QtGui.QMessageBox.No:
 				return
-		self.appx.gui.setBusyCursor()
+		self.app.gui.setBusyCursor()
 
 		note_id = self.app.context.current_note['id']
 		api_note.remove_annotated_image(note_id, attachment, delete=True)
-		self.appx.refresh_context()
-		self.appx.gui.setArrowCursor()
+		self.app.refresh_context()
+		self.app.gui.setArrowCursor()
 
 	def paste_image(self, silent=True):
 		mimedata = QtGui.QApplication.clipboard().mimeData()
@@ -816,13 +816,13 @@ class Attachments(object):
 			imagepaths = [url.toLocalFile() for url in mimedata.urls()]
 		else:
 			if not silent:
-				self.app.show_warning('No image found in memory')
+				self.app.gui.show_warning('No image found in memory')
 			return
 
-		self.appx.gui.setBusyCursor(10000)
+		self.app.gui.setBusyCursor(10000)
 		for path in imagepaths:
 			self.attach_image(path)
-		self.appx.gui.setArrowCursor()
+		self.app.gui.setArrowCursor()
 
 	def screengrab(self, *x):
 		self._log.debug('')
@@ -831,7 +831,7 @@ class Attachments(object):
 			for image in map(Path, images):
 				image.remove()
 		import qshot.qt.tank.screen_grab as tankthumb
-		dlg = tankthumb.ScreenGrabDialog(self.appx.window, restrict_16_9=False)
+		dlg = tankthumb.ScreenGrabDialog(self.app.window, restrict_16_9=False)
 		dlg.grabbedImages.connect(lambda images: callback(self, images))
 		dlg.capture()
 		dlg.exec_()
@@ -845,10 +845,9 @@ class Attachments(object):
 		import qshot.gui.pages.playback as playback
 		rv = playback.do_rv('Version', [version],
 		                    self.app._parent_app.global_config['playback'],
-		                    self.app.show_error)
+		                    self.app.gui.show_error)
 		if rv:
 			rv.play()
-
 
 
 def _camel_to_snake(name):
@@ -873,7 +872,11 @@ class _NoteDemoWindow(QtGui.QWidget):
 		self.appOld = NoteGuiApp(parent_widget=self, config_page=config_page,
 		                         projectname='kutoppen',
 		                         id_2018=[qshot.__id2__, 'NoteDemo'])
-		self.appOld.gui.window = self
+		try:
+			self.appOld.gui.window = self
+		except AttributeError:
+			self.appOld.window = self
+
 		self.config_page = config_page
 
 		self.noteWidget = self.appOld.build(self)
@@ -902,7 +905,7 @@ class _NoteDemoWindow(QtGui.QWidget):
 	def addToc(self):
 		import qshot.qt.projexui.xtreewidget as xtreewidget
 		self.tocWidget = xtreewidget.assetList(self, self.config_page['projectname'],
-		                                       cached=True)
+		                                       cached=False)
 		self.tocWidget.setMinimumWidth(150)
 		self.tocWidget.setMaximumWidth(200)
 		self.tocWidget.itemClicked.connect(self.onTocClicked)

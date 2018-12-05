@@ -12,8 +12,8 @@ import qshot.qt.qtwidgets2 as qtw2
 import qshot.gui.toolbar3 as tb3
 import qshot.config_tasks as config_tasks
 import qshot.entities.assetfile.page.assetfile_types as assetfile_types
-from qshot.loggers import register_logger, get_logname
-_LOGNAME = get_logname(__file__)
+import qshot.loggers2 as loggers
+
 
 _BUTTON_CSS = """
     QPushButton {border: 1px solid rgb(54,54,54);
@@ -25,13 +25,13 @@ _BUTTON_CSS = """
 class ToolBar(tb3.ToolBar):
 	page_type = qshot.constants.GALLERY
 	signal_assetfile_filters_changed = QtCore.pyqtSignal()
-	__debug = register_logger(_LOGNAME+'.ToolBar').debug
+	_log = loggers.getLogger(loggers.getLogName(__file__)+'.ToolBar')
 
-	def __init__(self, *args, **kwargs):
-		super(ToolBar, self).__init__(*args, **kwargs)
+##	def __init__(self, *args, **kwargs):
+##		super(ToolBar, self).__init__(*args, **kwargs)
 
 	def add_items(self):
-		self.__debug('')
+		self._log.debug('')
 		emit = self.signal_command.emit
 		if self.config_page['is_subtab']:
 			b1 = qtw2.PushButton(self, 'Grab',
@@ -128,15 +128,12 @@ class ToolBar(tb3.ToolBar):
 				width = 50
 			c.setFixedWidth(width)
 
-		#self.status_combo = widgets.EntityCombo2(self, statuses)
 		self.status_combo.finishedEditing.connect(setComboWidth)
 		self.status_combo.finishedEditing.connect(self._emit_filters_changed)
 		self.status_combo.setFixedWidth(50)
 		self.status_combo.view().setMinimumWidth(100)
 		self.status_combo.view().setMinimumHeight(100)
 		self.filterLayout.addWidget(self.status_combo)
-
-		#self.status_combo2.finishedEditing.connect(self._emit_filters_changed)
 
 	def _add_step_combo(self):
 		self._l_step = QtGui.QLabel('  Step:  ')
@@ -293,7 +290,9 @@ class ToolBar(tb3.ToolBar):
 			if seq:
 				filters['shot_id'] = self.sequence_combo._shot_ids[seq]
 
-		if not self.config_page['is_subtab']:
+		if self.config_page['is_subtab']:
+			filters['link_type'] = self.config_page['page_type']
+		else:
 			filters['link_type'] = self.link_type.currentText()
 
 ##		if hasattr(self, 'filter_version'):
@@ -302,9 +301,8 @@ class ToolBar(tb3.ToolBar):
 
 
 	def _emit_filters_changed(self, *x):
-		self.__debug('')
+		self._log.debug('')
 		self.signal_assetfile_filters_changed.emit()
-
 
 	def _on_link_type_changed(self, entity_type):
 		# Silly: Page._toggleLinkTypeHack and Toolbar._on_link_type_changed does similar things
@@ -324,7 +322,6 @@ class ToolBar(tb3.ToolBar):
 			else:
 				self.show_latest_version.hide()
 		self.step_combo.populate(entity_type, self.config_page['projectname'])
-
 
 	def save_settings(self):
 		filters = self.get_filters('save_settings')
@@ -370,7 +367,6 @@ class ToolBar(tb3.ToolBar):
 
 
 
-
 class DateEdit(QtGui.QDateEdit):
 	clicked = QtCore.pyqtSignal()
 
@@ -384,25 +380,12 @@ class DateEdit(QtGui.QDateEdit):
 		self.setDisabled(True)
 		self.checkBox.clicked.connect(self.onCheckBoxCheck)
 		self.checkBox.setChecked(False)
-		#self.dateChanged.connect(lambda *x: self.load())
-		#self.setStyleSheet('color:grey')
 
 	def onCheckBoxCheck(self, *x):
 		self.setEnabled(self.checkBox.isChecked())
 		if self.checkBox.isChecked():
 			self.dateChanged.emit(self.date())
 
-		#self.lineEdit().clicked.connect(lambda: self.setEnabled(True))
-
-##	def mousePressEvent(self, event):
-##		super(DateEdit, self).mousePressEvent(event)
-##		self.setStyleSheet('')
-##		self.setEnabled(True)
-##
-##	def setEnabled(self, state):
-##		self.checkBox.setChecked(state)
-##		self.checkBox.setChecked(state)
-##		self.setStyleSheet(['color:grey',''][state])
 
 class SequenceCombo(QtGui.QComboBox):
 	def __init__(self, parent, project_id):
@@ -463,10 +446,14 @@ class GalleryStatusCombo(IconCheckBoxCombo):
 
 class GalleryStepCombo(GalleryStatusCombo):
 	def populate(self, entity_type, projectname):
-		steps = config_tasks.get_steps3(entity_type, projectname)
-		self.clear()
-		self.DATA = steps
-		self.addItems()
+		if entity_type:
+			steps = config_tasks.get_steps3(entity_type, projectname)
+			self.clear()
+			self.DATA = steps
+			self.addItems()
+		else:
+			self.clear()
+			self.DATA = None
 
 
 class HackyPlayListCombo(QtGui.QComboBox):

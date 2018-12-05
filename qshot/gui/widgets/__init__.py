@@ -145,6 +145,9 @@ class EntityCombo(_QtGui.QComboBox): # used in 2.6
 		if value in data_by_code:
 			_qth.setComboValue(self, data_by_code[value]['name'], blockSignals)
 			return
+		elif isinstance(self.data, (list, tuple)):
+			self._log.warn('EntityCombo.data is list - should be dict') # breakpoint 2018-11-17
+			return
 		elif 'name' in self.data[0].keys():
 			data_by_name = dict((d['name'], d) for d in self.data)
 			if value in data_by_name:

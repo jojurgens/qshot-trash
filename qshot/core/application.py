@@ -8,22 +8,17 @@ import os, sys, time
 import inspect
 import warnings
 import imp
-from _qshot_bootstrap import QT_VERSION, _IS_MAYA, _IS_NUKE, _IS_RV, __detailed_version__
+from _qshot_bootstrap import (QT_VERSION, _IS_MAYA, _IS_NUKE, _IS_RV,
+                              SCHEME, _PLASTIQUE)
 import _qshot_bootstrap
 from support import ErrorLogger, Debug
 import exceptions as exc
 import preferences as prefs
 from preferences import CONSTANTS as prefconst
 
-# ------------------------------------------------------------------------------
-# Core gui configs
-SCHEME = 'dark'
-_PLASTIQUE = True
-# ------------------------------------------------------------------------------
-
 class AppRegistry(object):
 	def __init__(self, app):
-		self.app = app # app ok
+		self.app = app  # APP OK 2018-10-27
 
 		# FixMe: We've been using both dict and list for keepig track of widgets
 		# Not sure which us better - though list is newer. Need to figure this
@@ -60,8 +55,6 @@ class AppRegistry(object):
 
 
 class Application(object):
-	#__version__ = __detailed_version__
-	#__id__ = None
 	_log = lambda x: x
 	_classes = {
 	    'api': 'Api',
@@ -174,13 +167,12 @@ class Application(object):
 				app.saveSettings(window=True)
 			widget.closeEvent = lambda ev: widgetCloseEvent(self, ev)
 
-		self.overrides = overrides or {}
+		self.appOverrides = overrides or {}
 
 		if project:
 			self.set_project(project)
 		else:
 			self.project = None
-		print( self)
 
 	def __repr__(self):
 		return "<%s (%s/%s) at %s>" \
@@ -203,12 +195,10 @@ class Application(object):
 
 	@property
 	def dbconfig(self):
+		import qshot
+		qshot.RAISE_HELL('dbconfig')
 		import qshot.api.config as config
 		return api_config.Config2()
-##		if not self._dbconfig:
-##			import qshot.api.config as api_config
-##			self._dbconfig = api_config.Config2()
-##		return self._dbconfig
 
 	def set_context(self, entity, project=None, task=None, version=None,
 	                step='', path='', **swallow):
@@ -391,11 +381,6 @@ class Application(object):
 					self.gui.show_error(unicode(err), err_name)
 					self.raise_exception(err)
 
-	def raise_exception(self, err):
-		"""Re-raise an exception with the original message and traceback."""
-		#self.__log.error(repr(err))
-		raise type(err), err, sys.exc_info()[2]
-
 	def run_database_maintenance(self, *args, **kwargs):
 		import qshot
 		os.startfile(qshot.ROOT + '/sql/_maintenance/maintenance_2_6_x.py')
@@ -437,7 +422,26 @@ class Application(object):
 		else:
 			qapp.exec_()
 
-	def __rollbar(self): pass
+	def __messages_and_errors(self): pass
+
+	def show_warning(self, message, title=''):
+		if self.gui:
+			self.gui._show_messagebox('error', message, title)
+		else:
+			warnings.warn(message)
+
+	def show_info(self, message, title=''):
+		if self.gui:
+			self.gui._show_messagebox('info', message, title)
+		else:
+			print(message)
+
+	def show_error(self, message, title='',
+	               raise_exception=False, report_exception=True):
+		if self.gui:
+			self.gui.show_error(message, title, raise_exception, report_exception)
+		else:
+			raise Exception(message) # not implemented properly
 
 	def report_exception(self, exc_info=None, extra_data=None,
 		                 request=None, payload_data=None, level=None,
@@ -461,6 +465,11 @@ class Application(object):
 		if args.pop('test'):
 			raise ArithmeticError('deprecated argument: test')
 		return self._errorlogger.report_rollbar_message(**args)
+
+	def raise_exception(self, err):
+		"""Re-raise an exception with the original message and traceback."""
+		#self.__log.error(repr(err))
+		raise type(err), err, sys.exc_info()[2]
 
 	def __data(self): pass
 	# Not quite sure if these belong here, or should be on QshotApp class
@@ -553,7 +562,7 @@ class Application(object):
 
 class Gui(object):
 	def __init__(self, app):
-		self.app = app # app ok
+		self.app = app
 		self.registry = app.registry
 		self._timing = {}
 		isinstance(app, Application)
@@ -565,9 +574,10 @@ class Gui(object):
 		import qshot.sql
 		qshot.sql.EXCEPTION_CALLBACK = exception_callback_hack
 
-	if not _qshot_bootstrap.WINDOW_APP_GUI_REFACTOR:
-		def window(self):
-			return self.app.window
+	#if not _qshot_bootstrap.WINDOW_APP_GUI_REFACTOR:
+	@property
+	def window(self):
+		return self.app.window
 
 	def save_on_close(self, enable):
 		# consider using QApplication.aboutToQuit
@@ -744,32 +754,8 @@ class Gui(object):
 		return x
 
 	def _show_messagebox(self, level, message, title=''):
-		#self.__log.debug('%s %s' % (level, message))
-		from qshot.qt.QtGui import QMessageBox
-		from qshot.qt import QtGui
-		if level=='info':
-			box = QMessageBox.information
-			title = title or 'Qshot'
-		elif 'warn' in level:
-			box = QMessageBox.warning
-			title = title or 'Warning'
-		else:
-			box = QMessageBox.critical
-			title = title or 'Error'
-
-		box(self.window, title, message, QMessageBox.Ok)
-
-##		msgBox = QtGui.QMessageBox(self)
-##		msgBox.setText('Fuck yeah, man!')
-##		msgBox.addButton(QtGui.QPushButton('Awesome'), QtGui.QMessageBox.RejectRole)
-##		msgBox.addButton(QtGui.QPushButton('Nice'), QtGui.QMessageBox.NoRole)
-##		msgBox.addButton(QtGui.QPushButton('Qshot Rulez'), QtGui.QMessageBox.YesRole)
-##		msgBox.addButton(QtGui.QPushButton("Nice going, daddy'o"), QtGui.QMessageBox.AcceptRole)
-##		#msgBox.addButton(QtGui.QPushButton('Ok'), QtGui.QMessageBox.RejectRole)
-##		import pprint
-##		msgBox.setDetailedText(pprint.pformat(result))
-##		ret = msgBox.exec_()
-
+		import qshot.qt.widgets.dialogs as dialogs
+		dialogs.showMessageBox(self.window, level, message, title)
 
 	def show_info(self, message, title=''):
 		self._show_messagebox('info', message, title)
@@ -777,7 +763,7 @@ class Gui(object):
 	def show_warning(self, message, title=''):
 		self._show_messagebox('warn', message, title)
 
-	def show_error(self, message, title='', raise_exception=False):
+	def show_error(self, message, title='', raise_exception=False, report_exception=True):
 		if isinstance(message, Exception):
 			if not title:
 				self._show_messagebox('critical', message.message,
@@ -786,10 +772,17 @@ class Gui(object):
 				self._show_messagebox('critical', repr(message), title)
 		else:
 			self._show_messagebox('critical', message, title)
-		if raise_exception:
-			self.app.raise_exception(exception)
+
+		if isinstance(message, Exception):
+			if raise_exception:
+				self.app.raise_exception(message)
+			elif report_exception:
+				self.app.report_exception()
 		else:
-			self.app.report_exception()
+			if raise_exception:
+				raise exception(message)
+			elif report_exception:
+				self.app.report_message(message, level='warn')
 
 	def show_traceback(self, exception, raise_exception=False):
 		"""
@@ -830,7 +823,7 @@ class Gui(object):
 		##self._log.debug('')
 		from qshot.qt import QtCore
 		import qshot.qt.gpl.message as pop
-		window = self.window
+		window = self.app.window
 		self.hidePopupThing()
 
 		if not message:
@@ -899,26 +892,11 @@ class Gui(object):
 		from qshot.qt import Qt
 		self.window.setCursor(Qt.ArrowCursor)
 
-	def apply_dark_scheme(self, scheme=SCHEME, plastique=True, applyPalette=True,
-	                      refresh=False, widget=None):
-		if refresh:
-			import qshot.configg.colors.dark as darkcss
-			css = darkcss.default_stylesheet(reload_css=True)
-			self.window.setStyleSheet(css)
-			return
-
+	def apply_dark_scheme(self, *args, **kwargs):
+		warnings.warn('apply_dark_scheme will be deprecated')
 		import qshot
 		import qshot.qt.style
-		if _IS_MAYA or 'houdini' in sys.executable:
-			return
-		if widget is None:
-			if _qshot_bootstrap.WINDOW_APP_GUI_REFACTOR:
-				widget = self
-			else:
-				widget = (self.window.centralWidget() \
-					      if hasattr(self.window, 'centralWidget') else self.window)
-		timing = qshot.qt.style.applyStyle(widget, scheme, applyPalette)
-		self._timing['scheme'] = timing
+		qshot.qt.style.applyQshotStyle()
 
 	def set_widget_stylesheet(self, name, widget, *args, **kwargs):
 		import weakref

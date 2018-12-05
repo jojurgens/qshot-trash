@@ -1,49 +1,5 @@
 # -*- coding: utf-8-*-
 """
-                ░░    ░                                 ░░░░  ░
-      ░         ░▒░   ▒            ▄▄▄▄▄▄▄             ▒░░░  ▒
-      ▒          ░▒    ▒        ▄▓██▓█▓▒▓███▄▄         ▓░░░  ▓
-     ░▓░   ▄     ▒▒▒   ▓       █▓█▒▓░▓▒█▒▓▓▓▓██▄      █▓░░   █
-   ▄▄███▀▀        ▓▓   ▓      █▓█▓░▒░▒▓▓▒▒▒▓▒▓▓██ ▄   █▓░░  █▀
-     ░▓░          █▓▒░  ▓ ▄▀ █▓▒▓▒░░▒░█▒▓▒▓█▒▓▒▓█▀    █▒░  ░█
-      ▒           █▓▓░  █ ▀▄█▓░█▓▒▒▓▓█▀░█▀█▀▓▒█▒▓█   █▓▒░  █▀          ░
-      ░           ▀█▓░  █   █▓▒█▒▒▓█▀     ▀ ▀█▓░▒█   █▓░░  █           ░
-                   █▓▒░  █  █▓░█░▓█▀▓▀   ▀█▓  █▓░░█  █▒░  ░█           ▒
-                   ▀█▓░  █ █▓░▓▓█▀░    ░      ▀██▄▒ █▓▒░  █▀          ░▓░
-                    █▓▒   █▓▓▒█░▒░░   ░█       █▓▒█ █▓░  ░█      ▄ ▄▄█▓█▓█▄▄▄
-                    █▓▓░  █▓▒▓█░░░     ▀░      ░█░▓██▒░  ░█           ░▓░
-                    ▀█▓░░  █▓░█▓░░             ░█░▓██▒  ░█▀            ▒
-                     █▓▒░  █▓░██▓░░  ▄    ▄   ░██░███░ ░░█             ░
-                     █▓▓░░  █▓████░░  ███▀   ▄▀░▓░█▓░  ░█▀             ▄
-                     ▀█▓▒░  █▓█████▄        ▄▀▒░░▒█▓  ░▒█
-                      █▓▓░  █▓█████▀▀▀▄▄▄▄▄▀▀░▓░▓█░▒ ░▒█▀
-                     █▀█▓░░  █▓▒░░░█▓▒▀▀▀ █▄░▒▓██░▒  ▒█▀  ▀
-                 ▄ ▄▀ ▄█▓▒░   ▀▀▄▀▀▒░      ▀▀▓▀▀    ░▒█▄▄▀
-                      █▓█▓░░      ▀▄      ▄▀       ░░▓█
-                  ▄  █▓░▓▓▒░░                     ░░▒█░▓
-                ▄█ ▄█▓░▓▒▓▓░░                    ░░█░▒░░▄          ░
-                █▓█▓▒▓▓░░▒█▓░░        ░           ▄░░▓░▒▓█▄▄       ▒
-           ░     █▓█▓░░▄█▓▓▒░░░ ░    ░░░    ░      ▀▀▄ ▀▀█      ▄▄▓▓▓▄ ▄
-           ▒      ▀▀▓▄▓▓▓▒░░       ░░▒░▒░░            ▀▄  ▀        ▒▀
-       ▄ ▄▓▓▓▄▄     ▄█▓▒░░          ▀▓▒▓█              ▀▄          ░
-          ▀▒        █▓░░          ░  █▓█▓               █
-           ░       █▓▒░           ░░  ██▒                █
-                   █▓░░            ░░ █▓░                █
-                   █▓▒   ░▄░       ░  ██▓         ░▄░    █
-                    █▒░ ░▄█▓▒     ░░ █▓█▓▒       ▒▓█▄░  █
-                    ▀▓▒  ░▒░      ░ ▄▓▓▓█▓░       ░▒░  ▄▀                  ░
-                     ▀▓▒░      ░   ▄▓▓▒░▀█▓▒░         ▄▀                   ▒
-              ░        ▀▓▓▒░░░  ▄▄▓▒░░░   ▀▓█▓▒░   ▄▄▀                ▄   ░▓░
-              ▒           ▀██▓█▓▒▒▒░░        ▀▀▀▀█▀      ░              ▀▀███▄▄
-              ▓░ ▄▄        ██▓▓▓▒▒░              █       ▒                ░▓░
-           ▄▄▓█▀▀           █▓▓▒▒░              █▀       ▓░                ▒
-              ▓             ██▓▒░░              █    ▄ ▄▓█░▄ ▄             ░
-              ▒             ██▓▒░               █        ▓░
-              ░              █▓░░           ░  █▀        ▒
-                             █▓░               █         ░
-                    ▄        █▓░            ░  █ /QST'13 ▄
-                             █▓░░     ▄▄    ░░ █▄        ▄
-
   In that Empire, the Art of Cartography attained such Perfection that the
   map of a single Province occupied the entirety of a City, and the map of
   the Empire, the entirety of a Province. In time, those Unconscionable Maps
@@ -61,16 +17,17 @@ from __future__ import print_function
 import os as _os
 import sys as _sys
 
-from _qshot_bootstrap import (__version__, __detailed_version__, __version_string__,
-                              __doc_version__, __release_date__, __previous_version__,
-                              __id__,  __id2__, DatabaseConfig, QT_VERSION, _QT5, _AVOID_QT5_ERRORS,
+from _qshot_bootstrap import (__version__, __doc_version__, __previous_version__,
+                              __detailed_version__,
+                              __id__,  __id2__, QT_VERSION, _QT5, _AVOID_QT5_ERRORS,
                               _PYQT5, _PYSIDE, _PYSIDE1, _PYSIDE2, _QWEBVIEW)
+from sql.database import DatabaseConfig
 database_config = DatabaseConfig()
 
 import qshot.startup as _startup
 from qshot.startup import (LoggedInUser, get_environment,
                            USERNAME, HOSTNAME, EXECUTABLE,
-                           _SESSION, ROOT, ROOT_PACKAGE, ROOT_EXTERNAL,
+                           ROOT, ROOT_PACKAGE, ROOT_EXTERNAL,
                            DEV, _QVISTEN_PYTHON)
 from qshot.startup import LOCATION as _LOCATION
 
@@ -83,9 +40,9 @@ import time as _time
 _tm = _time.time()
 
 _QGRID_ENTITY = True
-_CUSTOM_COLUMNS = True
-_RELX = '_' # backwards compatibility stupidity
 _NOCOMMIT = False
+RELX = '_' # backwards compatibility stupidity
+_RELX = '_' # backwards compatibility stupidity
 
 # Silly Bid Days hack for showing FAKE numbers to artists.
 # Disabled, but we'll leave it around for a while, in case
@@ -385,7 +342,7 @@ def PRINT(text, error_text='', flush=False, what='', dev=False):
 		try:
 			_sys.stdout.flush()
 		except Exception as err:
-			print('Print error: ' + repr(err))
+			print('Print error: ' + err.message)
 
 
 class _Constants:
@@ -402,6 +359,7 @@ class _Constants:
 
 	VERSION_HACK_this_is_the_step_we_want = 'VERSION_HACK_this_is_the_step_we_want'
 	show_selected_step_only = 'show_selected_step_only'
+	RV_FAST = 'faster_server'
 
 	# Refactoring Assetfile; Asset.files etc
 	# The table and properties will be renamed eventually
@@ -477,8 +435,10 @@ class _Constants:
 
 	# general sidebar boxes
 	sb_tasks = 'taskfilters'
+	sb_tasks2 = 'tasks'
 	sb_date2 = 'dates'
 	sb_tags  = 'tagstr'
+	sb_tags2  = 'tags'
 
 	# version sidebar boxes
 	sbv_layer  = 'layer'
@@ -491,14 +451,14 @@ class _Constants:
 
 	# asset sidebar boxes
 	sb_asset_type = 'assetType2'
+	sb_asset_subtype = 'assetSubType'
 
 	# bunch of different actions and commands
 	GALLERY_SCREENGRAB = 'gallery_screengrab'
 	THUMBNAIL_SCREENGRAB = 'thumbnail_screengrab'
 	PASTE_IMAGE= 'pasteImage'
 
-	api_customcolumn = 'CUSTOM CUNT'
-	api_changedvalue = 'CHANGED CUNT'
+	api_changedvalue = 'changed_value'
 
 	#api_changed    = 'changed-x'
 	#api_unchanged  = 'unchanged-x'
@@ -510,7 +470,8 @@ class _Constants:
 
 	class qload:
 		pf_step = 'step'
-	properties = 'customcolumns'
+	CUSTOM_COLUMNS = 'customcolumns'
+	api_customcolumn = 'custom_column'
 
 	# IDE navigation helpers
 	CLOTH_PROPT_HACK = 'cloth_sim'
@@ -518,6 +479,11 @@ class _Constants:
 	FILTER_NONE = '*none*' # not in use - broken
 	FILTER_NULL = '$NULL'
 
+	# actions
+	EXPORT_ENTITYLIST_HTML = 'export_entitylist_webpage'
+	EXPORT_GALLERY_HTML = 'export_entity_gallery_webpage'
+	EXPORT_FREDSFUNKYFLYER = 'fredsfunkyflyer'
+	
 	REVIEW_PAGETYPE = 'PlayItem'
 
 C = constants = _Constants()

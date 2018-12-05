@@ -25,7 +25,7 @@ def create_if(project, shot, code, commit=True, data=None):
 	take.NEW = created
 
 	import socket, os
-	hostname = socket.gethostname().c_apitalize()
+	hostname = socket.gethostname().capitalize()
 
 	if created:
 		# goddamnit
@@ -42,9 +42,9 @@ def create_if(project, shot, code, commit=True, data=None):
 			text = 'Created by %s on %s' % (username, hostname)
 
 		data = data.copy()
-		data['qshot_environment'] = qshot.get_environment(False)
+		data['qshot_environment'] = qshot.get_environment(sys_path=False)
 
-		activity = Activity('Created Take: %s/%s/%i' \
+		activity = m.Activity('Created Take: %s/%s/%i' \
 		                    % (shot.projectname, code, shot.id),
 		                    name = 'Created Take: %s, take %s' % (data['layer'],data['takenum']),
 		                    project_id = shot.project_id,

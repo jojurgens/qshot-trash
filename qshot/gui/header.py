@@ -16,7 +16,7 @@ import qshot.icons2 as qicons
 import qshot.qt.qtwidgets as qtw
 import qshot.apps.qtray._launcher
 import qshot.lib.debug
-import qshot.gui.actions as actions
+import qshot.actions as actions
 import qshot.gui.misc as misc
 import qshot.gui.info as info
 import qshot.gui.custom_pages as custom_pages
@@ -31,15 +31,15 @@ SHOW_MENUBAR = False
 
 extra_debug_buttons = qshot.USERNAME == 'jo'
 _OPTIONS = {
-    'button_duplicate':  True,
+    'button_duplicate':  extra_debug_buttons,
     'button_logwindow':  extra_debug_buttons,
     'button_tooltip':    extra_debug_buttons,
     'button_reload':     extra_debug_buttons,
-    'button_restart':    True,
+    'button_restart':    extra_debug_buttons,
     'button_save':       extra_debug_buttons,
     'button_wing':       extra_debug_buttons,
     'button_debug':      extra_debug_buttons,
-    'show_db_warning':   True,
+    'show_db_warning':   extra_debug_buttons,
     'note_count_thread': False
 }
 
@@ -54,7 +54,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		LOG.debug('')
 		self._parent = parent
 		import qshot.gui.main as x
-		assert isinstance(parent, x.QshotWindow)
+		isinstance(parent, x.QshotWindow)
 
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'Header')
 		isinstance(self.appx, qshot.application.QshotApp)
@@ -172,8 +172,8 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			self.signal_command('showPopupThing', {'message': 'You have received a new note',
 						                           'timeout': 6000,
 						                           'closable': True})
-			if self._parent.qurrentPage.page_type == 'Note':
-				self._parent.qurrentPage.load()
+			if self._parent.currentPage().page_type == 'Note':
+				self._parent.currentPage().load()
 
 		self._note_count = count_all, count_new
 
@@ -231,8 +231,8 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			# ask daddy to change page that depends on which user is selected
 			# TODO: Use signal
 			if not blockSignals:
-				if self._parent.qurrentPage.page_type in ('Note', 'Task'):
-					self._parent.qurrentPage.reloadGridFromPage()
+				if self._parent.currentPage().page_type in ('Note', 'Task'):
+					self._parent.currentPage().reloadGridFromPage()
 
 	def _setup_chrome(self):
 		LOG.nag('')
@@ -622,7 +622,7 @@ class NoteCountLabel(qshot.qt.widgets.LabelWithMenu):
 		if self._noteCount != (None, None) \
 		   and count_new > self._noteCount[1]:
 			self.mainWindow.show_info_popup('You have received a new note', 10000)
-			currentPage = self.mainWindow.qurrentPage
+			currentPage = self.mainWindow.currentPage()
 			if currentPage.page_type == 'Note':
 				currentPage.load()
 

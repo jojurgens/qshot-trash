@@ -15,7 +15,7 @@ else:
 	import _base
 
 import qshot.loggers2 as loggers
-_log = loggers.getLogger(loggers.getLogName(__file__))
+LOG = loggers.getLogger(loggers.getLogName(__file__))
 
 
 def create_asset(code, type='',
@@ -42,7 +42,7 @@ def create_asset(code, type='',
 	   ...
 	   UniqueNameError: An Asset named 'monkey' already exists on project 'my_happy_project'
 	"""
-	_log.notice('Create Asset')
+	LOG.notice('Create Asset')
 	args = dict((k,v) for k,v in locals().items()
 	                  if k not in ('assert_unique', 'add_to_session', 'commit',
 	                               'kwargs', 'project', 'code'))
@@ -143,7 +143,7 @@ class AssetInfo(object):
 			                    query_name = 'q::AssetInfo.get_projects_with_subtypes')
 
 			self._projects_with_subtypes = [x['projectname'] for x in result]
-			print 'AssetInfo - get_projects_with_subtypes', round(time.time()-tm, 3)
+			LOG.debug('AssetInfo - get_projects_with_subtypes: {0:.2f}'.format(time.time()-tm))
 		return self._projects_with_subtypes
 
 	def get_projects_with_descriptions(self, refresh=False): # unittest 237239
@@ -161,7 +161,7 @@ class AssetInfo(object):
 			                    query_name = 'q::AssetInfo.get_projects_with_descriptions')
 
 			self._projects_with_descriptions = [x['projectname'] for x in result]
-			print 'AssetInfo - get_projects_with_descriptions', round(time.time()-tm, 3)
+			LOG.debug('AssetInfo - get_projects_with_descriptions: {0:.2f}'.format(time.time()-tm))
 		return self._projects_with_descriptions
 
 	def get_types(self, project_id, refresh=False):

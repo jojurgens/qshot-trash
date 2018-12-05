@@ -27,12 +27,14 @@ class GalleryLoadManager(qshot.gui.pages.entity_page.LoadManager):
 	             maintain_selection=True,
 	             caller='Assetfile-page',
 	             injectRows2018 = False,
-	             step='',
-	             ugly_old_toolbar=True):
+	             step=''):
 		if injectRows2018:
 			raise qshot.exc.ArgumentError('injectRows2018 not supported by this method. Call grid loader method directly')
 
-		# Shit-ugly hacking:
+		toolbarFilters = self.PAGEDADDY.get_filters('Assetfile_build_query')
+		ugly_old_toolbar = toolbarFilters['link_type']!='Asset' or parentEntities
+
+		# Ugly hacking:
 		# Current parentEntities are whichever parentEntities were selected in the parent grid.
 		# If this is on the task page, it'll be the linked entity; not the task itself.
 		if parentEntities:
@@ -56,9 +58,8 @@ class GalleryLoadManager(qshot.gui.pages.entity_page.LoadManager):
 
 		thisIsStupidShit = self.PAGEDADDY.current_entities
 
-		# pass step, parentEntities, etc to query builder. This is just absolute grotesque incompetence
+		# pass step, parentEntities, etc to query builder. This is just grotesque incompetence
 		if ugly_old_toolbar:
-			filters = self.PAGEDADDY.get_filters('Assetfile_build_query')
 			conditions = get_gallery_conditions(step = self.PAGEDADDY.step,
 				                                currentEntities = thisIsStupidShit,
 				                                filters = filters,
@@ -70,7 +71,11 @@ class GalleryLoadManager(qshot.gui.pages.entity_page.LoadManager):
 			# Ugly hack - call SideBar's getFilters method here, rather than
 			# having caller do it. This makes it easier to set a breakpoint and
 			# debug this mess
-			conditions = FILTER_GETTER_HACK()
+			try:
+				conditions = FILTER_GETTER_HACK()
+			except:
+				conditions = {'conditions':{'conditions': [['link_type', 'is', 'Asset']]}} # idiot
+				self._loadlog.error('FILTER_GETTER_HACK')
 
 		self.page.pageGrid.LOADER.load17(conditions,
 		                                 clear = clear,
@@ -80,7 +85,8 @@ class GalleryLoadManager(qshot.gui.pages.entity_page.LoadManager):
 		self.page.widget.setCursor(Qt.ArrowCursor)
 		return parentEntities # emit on loaded
 
-def get_gallery_conditions(step, currentEntities, filters, project_id, show_latest_version, ugly_old_toolbar):
+def get_gallery_conditions(step, currentEntities, filters, project_id,
+                           show_latest_version, ugly_old_toolbar):
 	if currentEntities: # self.config_page['is_subtab']
 		entity = currentEntities[0]
 		entity_type = entity['entity_type']
@@ -111,7 +117,9 @@ def get_gallery_conditions(step, currentEntities, filters, project_id, show_late
 				conditions.append(['show_in_project_gallery', 'is', [True]])
 			else:
 				conditions.append(['link_type', 'is', [entity_type]])
+
 	elif ugly_old_toolbar:
+
 		conditions =  [# projectname
 		    ['project_id', 'is', project_id]]
 		# This is *probably* the project wide Gallery page
@@ -195,7 +203,8 @@ class Page(entity_page.EntityPage):
 	def _initialLoad(self, **swallow):
 		"""Called by _after_page_selected() and by MainWindow._afterShow()"""
 		self._loadlog.debug('EntityPage._initialLoad')
-		self.load2(caller='initialLoad >')
+		self._on_sidebar_filters_changed('_initialLoad')
+		self._internal['initialLoadDone'] = True
 
 	def _on_sidebar_filters_changed(self, caller=''):
 		if not self.sidebar.isEnabled():
@@ -203,8 +212,7 @@ class Page(entity_page.EntityPage):
 		entities = self.loadManager.gigaLoad(clear = True,
 		                                     caller = caller,
 		                                     parentEntities = self.current_entities,
-		                                     FILTER_GETTER_HACK = self.getPageFilters,
-		                                     ugly_old_toolbar = False)
+		                                     FILTER_GETTER_HACK = self.getPageFilters)
 
 	def getPageFilters(self, caller='?'):
 		self._log.debug('')
@@ -264,9 +272,6 @@ class Page(entity_page.EntityPage):
 		return toolbar
 
 	def get_filters(self, caller='?'):
-		#x = self.get_standard_filters(caller)
-		#if x['custom_search_filter']:
-		#	return x
 		return self.toolBar.get_filters()
 
 	def _taskpage_bugfix(self):
@@ -282,8 +287,8 @@ class Page(entity_page.EntityPage):
 	def _on_received_drop(self, view, cell, dropped):
 		"""Handle dropped thumbnail"""
 		self._log.debug('')
-		import qshot._compat.qgrid_dragdrop
-		qshot._compat.qgrid_dragdrop.galleryPage_receiveDrop(self, view, cell, dropped)
+		from qshot.gui.pages.qgrid_dragdrop import galleryPage_receiveDrop
+		galleryPage_receiveDrop(self, view, cell, dropped)
 
 	def _deprecated_showPopup(self, lines, timeout=4000):
 		from qshot.qt.gpl.message import PopupMessageWidget
@@ -350,10 +355,17 @@ class Page(entity_page.EntityPage):
 
 	def _command_delegator(self, what, args):
 		self._log.debug(what)
-		if what==c.GALLERY_SET_TASK_STATUS:
+
+		if what=='copyUrl':
+			import qshot.scratch
+			qshot.scratch.copyGalleryRvLinkShitHack(self.selectedEntities()[0], self.widget)
+
+		elif what==c.GALLERY_SET_TASK_STATUS:
 			self.setTaskStatus(**args)
+
 		elif what==qshot.C.MEDIAVIEWER_STATUSCHANGED:
 			self.setItemStatus(**args)
+
 		elif what==qshot.C.MEDIAVIEWER_INJECT_VALUE:
 			self.injectValue(**args)
 		else:
@@ -408,34 +420,5 @@ class Page(entity_page.EntityPage):
 		# Silly: Page._toggleLinkTypeHack and Toolbar._on_link_type_changed does similar things
 		if hasattr(self.toolBar, 'link_type'):
 			linkType = self.toolBar.link_type.currentText()
-			self.sidebar.setEnabled(linkType=='Asset')
-
-
-if __name__=='__main__':
-	from qshot.sql.model import Assetfile
-	#files = Assetfile.find(Assetfile.path.like('%/design/%'))
-
-	files = Assetfile.find(Assetfile.type=='design')
-	for f in files:
-		splat = f.path.split('esign/')[-1]
-		#prinxt 'design/'+splat
-		f.code = f.type+'/'+splat
-		f.name = Path(f.path).stem
-	Assetfile.commit()
-
-
-	files = Assetfile.find(Assetfile.type=='reference')
-	for f in files:
-		splat = f.path.split('reference/')[-1].split('/ref/')[-1].split('/Ref/')[-1].split('/design/')[-1]
-		#prinxt 'reference/'+splat
-		f.code = 'reference/'+splat
-		f.name = Path(f.path).stem
-	Assetfile.commit()
-
-	files = Assetfile.find(Assetfile.path.like('%/dailies/%'))
-	for f in files:
-		splat = f.path.split('dailies/')[-1]
-		#prinxt 'design/'+splat
-		f.code = 'dailies/'+splat
-		f.name = Path(f.path).stem
-	Assetfile.commit()
+			if self.sidebar:
+				self.sidebar.setEnabled(linkType=='Asset')

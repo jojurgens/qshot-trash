@@ -8,26 +8,16 @@ import sys
 import qshot.core
 from qshot.lib.error_reporting import ErrorLogger
 
-
-
-##if __name__=='__main__':
-##	logger = ErrorLogger('Test')
-##	logger.report_message('Hey there, Boogie Bear', level='info')
-
 class QshotAppExample(qshot.core.Application):
 	id_2018  = ['qshot','QshotAppExample']
 
-	def do_things(self):
-		try:
-			this_function_doesnt_exist_so_it_will_raise_an_exception()
-		except Exception as err:
-			data = self.report_exception()
+	def do_things_that_cause_wrongness(self):
+		this_function_doesnt_exist_so_it_will_raise_an_exception()
 
 if __name__=='__main__':
-	app = QshotAppExample()
-	app.do_things()
+	app = QshotAppExample(errorlogger='rollbar')
 	msg = app.report_message('Hello, how are you',
 	                         extra_data = {'extra_data':123},
 	                         payload_data = {'payload_data':123})
-	print msg
+	app.do_things_that_cause_wrongness()
 

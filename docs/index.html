@@ -87,6 +87,9 @@ $(document).ready(function() {
     $('#showmenu7').click(function() {
             $('.menu7').slideToggle("fast");
     });
+    $('#showmenu8').click(function() {
+            $('.menu8').slideToggle("fast");
+    });
 });
 </script>
 </head>
@@ -126,8 +129,138 @@ FISK FJERT KUK
   	<img src="../icons/gui/transparent.png" width="10" height="10"> | <img src="../icons/gui/transparent.png" width="10" height="10">
     <a href="changelog.html">Change Log</a>
 <br>
-  
+
 <br>
+<h1>Qshot 3.0 beta 44</h1>
+<b>December 4</b>
+<ul>
+  <li>Improvements to systems for file and folder structure. </li>
+  <li>More shot output folders available from right click menu and &quot;Folders&quot; button</li>
+  <li>Tweaked default asset files/folders (look, texture and stuff like that)</li>
+  <li>Mega improved exporting tasks to Excel/csv</li>
+  <li><em>Copy Rv Link</em> command in Gallery</li>
+  <li>Repaired Take and Movie pages</li>
+  <li>Fixed creating notes on Task page</li>
+  <li>Added cloth/hair steps on Sabel</li>
+  <li>Drag'n drop files from Gallery to Windows Explorer
+</li>
+  <li>Fixed menu when right clicking files in File Browser panel.</li>
+  <li>Fixed paste thumbnail and screengrab to thumbnail. </li>
+  <li>Fixed dragging images to gallery. </li>
+</ul>
+<br>
+<h1>Qshot 3.0 beta 42	</h1>
+<b>November 16 - beta 42e</b>
+<ul>
+  <li>Fixed create files & folders commands when right clicking tasks in Asset page.</li>
+  <li>Fixed menu when right clicking files in File Browser panel.</li>
+  <li>Fixed paste thumbnail and screengrab to thumbnail. </li>
+  <li>Fixed dragging images to gallery. </li>
+</ul>
+<h3>Sub-Pages</h3>
+<p><img src="images/3.0/multi-page.jpg" width="600" height="430" alt=""/></p>
+<p>Sub-pages  have been around in Qshot for a while, but have now been improved a bit. This lets you set up different views with different layouts and filters, so that you - for example - can switch between a standard view and one where only the task columns are visible. </p>
+<p><img src="images/3.0/subpage-tabbar.png" width="150" height="114" alt=""/></p>
+<p>To create a sub-page, simply click the + sign in the tab bar on the left.</p>
+<h3>Export lists</h3>
+<p><img src="images/3.0/export_html.png" width="606" height="400" alt=""/></p>
+<p>Added some export commands to shot and sequence lists, in order to export Fred's funky handout sheets. Also fixed a few older commands for exporting lists of shots and thumbnails.</p>
+<h3>Stuff</h3>
+<ul>
+  <li><img src="../icons/icons/sailboat.png" width="16" height="14" alt=""/> Added a funky &quot;Set Sails&quot; gui, for quickly defining which sails should be up and down on BlackLady.</li>
+  <li>Most preference saving should now work correctly, so that filter settings are restored when restarting Qshot.  </li>
+  <li>Fixed bugs on assigning assets in the Shot Details page (drag'n drop, copy/paste)</li><li>Qshot starts faster</li>
+  <li>Fixed assigning artists to tasks.</li>
+  <li>Fixed drag'n drop assets to Shot Details. </li>
+  <li>Fixed Copy/Paste buttons in Shot Details.</li>
+  <li>Bugfixes. A lot! Also added some new exciting bugs.</li>
+  <li>Restored all Qshot 3 preferences to default on all machines. Sorry.</li>
+</ul>
+<h3><b>Qshot 3.0 beta 41</b></h3>
+<p><b>October 30 </b></p>
+<ul>
+  <li>Nice new sidebar for filtering items in Gallery page.</li>
+  <li>Drag'n drop asset folders into the asset creation window to set values quickly.</li>
+  <li>Fixed the user menus in the Task filters box on Shot and Asset pages.</li>
+  <li>A LOT of fixes and improvements behind the scenes.</li>
+</ul>
+<div id="showmenu7" width=999>
+  <i><img src="../icons/shotgun/status/icon_dlvr.png" width="14" height="14">
+  Show complete list of changes</i></div>
+<div class="menu7" style="display: none;">
+  <pre style="background-color:rgb(51,51,51); font-size:11px" >
+
+* Added Gallery sidebar
+* Rv Notes (still alpha, but it works)
+
+* Create Entities
+  - Mega clean gui and reloading grid after creating done
+  - Bugfixing create custom tasks. Still brokem, so disabled
+  - Fixed drag drop folder to create assets
+
+**GUI**
+* Probably fixed SideBar prefs save/restore - much more happening in sidebar branch
+* Fixed gallery loading on Overview page
+* Hide Task sidebar date filterbox
+* Fixed idiot QThread mistake
+* Fixed populating user combos in TaskFilters box
+* Access gui methods on `self.app.gui` - not `self.app` directly
+* Show task summary for *all* loaded entities when none selected; clear rest of info panel
+* Task Summary
+  - Deprecate TaskSummary/Delegate start/end date display
+  - Clean/deprecate a lot of TaskSummary/Delegate trash
+  - Moved Task tooltip html; deleted silly tesfile in task/page/ui
+* Fixed Gallery sidebar filters
+  - load all when no filters selected;
+  - auto-add project_id and link_type to filters.
+  - Pass Page.getPageFilters() to loader for easier debug
+* Pass `extraFilters` to `getSidebarFilters()` in order to inject more stuff
+  that only page knows about, like step, project
+* Dirty hackfix SM ShotGroup dialog
+* DateBox mega refactor Version condition
+* DateBox getGuiValues
+* Remove `QshotWindow.bootstrap()` - all is done by `__init__` or `manage.py`
+* Left/East tabs stylesheet
+* Avoid pickling errors when saving prefs
+* Version filter presets
+* Hide sm_puppet_count, sm_passes combos
+
+QGRID
+* Disgusting condition hacking to get Renderjob query to work
+* Restored `LinkItemDelegate`
+* Removed `View.delayedSignal`
+* Moved code for spanning multi-level groups back from scratch.py to view.py.
+* Deleted stuff from qgrid/scratch.py:
+ - Deleted old controller context menu debug code
+ - Deleted GroupingMenuButton
+ - Moved `treeViewPaintEvent` (experiments with painting on top of the whole view)
+* Standalone methods for TreeView/ListView selectAll/clearSelection.
+  Both emit selectionChanged signals
+* Grid sort button/menu
+* QGrid date columns - fixed sorting, better groping
+
+**API/DB**
+* Added status_changed_by to Assetfile
+* Moved DatabaseConfig from _qshot_bootstrap.py to qshot/sql/database.py
+* Database details are in one central file, so that all version of Qshot can switch db simultaneously
+* Set `sys.path` for SqlAlchemy if not found (Rv)
+* Allow passing project id to Steps3
+* Swagger REST api demo
+
+** Lotsa stuff**
+
+* Refresh/reload_scripts command - also empty cached page modules
+* Thunbnail cleaning
+* Avoid annoying 'No handlers could be found for logger' warnings
+* Log/print - optionally disable all printing when creating thumbnails
+* Use local folder for thumbnails when on test db
+* TimeDate
+  - Started funky new timedate module
+  - Pass better extra_data to RollBar; pretty uptime in minutes/seconds
+  - Moved sec2str(),  seconds_to_string() from helpers.py to timedate.py
+* Chop off seconds from string when more than a minute or whatev
+ </PRE> </div>
+
 <h1>Qshot 2.7.4</h1>
 <p><b> Monday, Oct 15: </b></p>
 <p>Fixed a bug that made Qshot sometimes select the wrong
@@ -338,7 +471,7 @@ Qshot 3.0 beta 40
   * Fixed Nuke for Solan3/Nuke 10
   * Fixed setting focus on correct AssetBox after saving (Sylvia)
   * Added *Time of Day* to Sabeltann
-  
+
 </pre></div>
 
 

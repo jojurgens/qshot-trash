@@ -15,6 +15,7 @@ import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 from qshot.lib.qpath import Path
 import qshot.qt.spyder.explorer as ex
+import qshot.qt.spyder.icon_manager as ima
 import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 import qshot.projectpaths
@@ -786,7 +787,7 @@ def _override_create_file_manage_actions(self, fnames, actions=None):
 
 	if 'maya' in sys.executable.lower():
 		if not hasattr(self, 'app'):
-			self.app = qshot.core.get_app_from_parent(self) # hack ho hey
+			self.app = qshot.core.get_app_from_parent(self)  # APP OK 2018-10-27
 
 		import qshot.apps.published.constants as c
 
@@ -815,7 +816,8 @@ def _override_create_file_manage_actions(self, fnames, actions=None):
 	actions += [
 		None,
 		ex.create_action(self, "Show in Windows",
-	                     triggered=lambda x, fn=fnames: selectfiles(fn)),
+	                     triggered=lambda x, fn=fnames: selectfiles(fn),
+	                     icon=ima.icon2('folder')),
 		ex.create_action(self, "Copy Path to Clipboard",
 	                     triggered=lambda x, fn=fnames: copy_path(fn))
 	]

@@ -14,7 +14,7 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
 
-	from _qshot_bootstrap import _show_splashscreen
+	from _init_qt import _show_splashscreen
 	_qapp, _splashscreen = _show_splashscreen()
 else:
 	_splashscreen = None
@@ -25,7 +25,6 @@ import qshot.application
 import qshot.qt
 import main
 import misc
-
 
 def launch(parent=None, splashscreen=None, show=True, project='', errorlogger=''):
 	if not misc.test_database_connection('noparent'):
@@ -44,11 +43,10 @@ def launch(parent=None, splashscreen=None, show=True, project='', errorlogger=''
 	appi.global_config = gui.config_global
 
 	appi.window = gui
-	if _qshot_bootstrap.WINDOW_APP_GUI_REFACTOR:
-		gui.window = gui
-		appi.gui = gui
+	#if _qshot_bootstrap.WINDOW_APP_GUI_REFACTOR:
+	#	gui.window = gui
+	#	appi.gui = gui
 	gui._build()
-	appi.gui.apply_dark_scheme()
 
 	# Show it
 	if splashscreen is not None:

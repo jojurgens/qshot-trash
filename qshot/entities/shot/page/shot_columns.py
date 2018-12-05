@@ -1,4 +1,5 @@
 import qshot
+from qshot import constants as c
 import qshot.qgrid2.columns as qgrid_columns
 from qshot.qt.color import Color2
 import qshot.config as CONFIG
@@ -14,8 +15,7 @@ import qshot.gui.columns.editorial_columns as editorial_columns
 import qshot.gui.columns.misc_columns as misc_columns
 from qshot.configg.gui import look
 import qshot.gui.columns.entity_columns as entity_columns
-if qshot._CUSTOM_COLUMNS:
-	from qshot.api import ColumnSchemaCache
+from qshot.api import ColumnSchemaCache
 
 _EDIT = qshot.USERNAME.lower() in ('carl','arnfinn','jo')
 _MAYA = False#'maya' in sys.executable
@@ -29,6 +29,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 	def getColumnsData(self):
 		projectname, gridConfig = self.PROJECTNAME_SERIOUSLY, self.gridConfig
 		SM = 'solan' in projectname or 'hakkebakke' in projectname
+		showComments = dconf.grid_shot__show_sm_notes.getbool(projectname)
 
 		_audit_column = {'hidden': True,
 		                 'textColor': Color2('grey'),
@@ -74,8 +75,16 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    ##('rotate', '', 'int', True, {'hidden': True, 'private': not SM, 'hideZero': True, 'columnGroup': 'Editorial'}),
 
 		    ('description',     '',          'str', True,   {'hidden': not dconf.grid_shot__show_description.getbool(projectname),
-		                                                     'lineBreaks': True,
-		                                                     'width':50,
+		                                                     'wordwrap': True,
+		                                                     'showCellTooltip': True}),
+		    ('sm_notes',     'Comments',    'str',  True,   {'hidden': not showComments,
+		                                                     'private': not showComments,
+		                                                     'wordwrap': True,
+		                                                     'showCellTooltip': True}),
+		    ('sm_anim',     'Anim Comments','str',  True,   {'hidden': not showComments,
+		                                                     'private': not showComments,
+		                                                     'wordwrap':  False,
+		                                                     'wordwrap': True,
 		                                                     'showCellTooltip': True}),
 		    ('time_of_day',      'Time of Day','str',True,  {'hidden': not dconf.grid_shot__show_time_of_day.getbool(projectname),
 		                                                     'cellDelegateClass': misc_columns.TimeOfDayDelegate,
@@ -89,10 +98,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('sequence_id',    '',          'int',      _EDIT,  _audit_column),
 			('project_id',     '',          'int',      _EDIT,  _audit_column),
 		    ('_thumbnail',     'Thumbnail Text','str',  True,   _audit_column),
-
-		    ##('lut',               '',           'str',     True,   {'hidden':  not SM,
-		    ##                                                        'private': not SM,
-		    ##                                                        'columnGroup': 'Vfx'}),
 			]
 
 		# Insert editorial columns. For now, Review inherits this class and uses those columns as well
@@ -136,8 +141,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			index = [i for i,x in enumerate(self._columns_config)
 				     if isinstance(x, (list, tuple)) and x[0] == 'time_of_day']
 			index = index[0] + 1
-##			self._columns_config.insert(index, ('sec_per_day_layout', 'Layout Sec/Day', 'float', True,
-##				                                {'hidden': True, 'columnGroup': 'Schedule'}))
 			self._columns_config.insert(index, ('sec_per_day', 'Anim Sec/Day', 'float', True,
 				                                {'hidden': False, 'columnGroup': 'Schedule'}))
 
@@ -156,14 +159,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			## index = index[0] + 1
 			## self._columns_config.insert(index, ('sm_anim', 'Rv Comment', 'str', True, {'hidden': True}))
 
-		if qshot._CUSTOM_COLUMNS:
-			self._addCustomColumns()
+		assert c.CUSTOM_COLUMNS # ide helper
+		self._addCustomColumns()
 		return self._columns_config
 
 	def _addCustomColumns(self):
-		if not qshot._CUSTOM_COLUMNS:
-			return
-
 		from qshot.api import ColumnSchemaCache
 		schema = ColumnSchemaCache.get('Shot', self.PROJECTNAME_SERIOUSLY)
 
@@ -179,7 +179,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			          'columnGroup': prop.category or 'Custom Columns'
 			          }]
 			if prop.datatype=='assetlist':
-				qshot.C.CLOTH_PROPT_HACK
+				c.CLOTH_PROPT_HACK
 				clothInsertIndex = [i for i, x in enumerate(self._columns_config)
 				                    if isinstance(x, tagEditor.AssetColumn)][0]
 				col = tagEditor.AssetColumn(code=code,
@@ -268,14 +268,14 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		if insertBefore or insertAfter:
 			self.insertColumns(columns, insertBefore, insertAfter)
 		return columns
-
 	def _addStuffLast(self):
 		if self.PROJECTNAME_SERIOUSLY == 'elias':
 			# woohoo, just trying this new way out
 			import qshot.projects.elias.elias_gui_extras as extras
 			extra = extras.ShotColumns().shot(self.columns)
 
-		if 'solan' in self.PROJECTNAME_SERIOUSLY or 'hakkebakke' in self.PROJECTNAME_SERIOUSLY:# and 'jj' in __file__:
+		if ('solan' in self.PROJECTNAME_SERIOUSLY
+		    or 'hakkebakke' in self.PROJECTNAME_SERIOUSLY):
 			from qshot.sm.gui.extend import columns_shot
 			columns_shot.addSmStuff(self)
 
@@ -290,7 +290,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                    ],
 
 		    'defaultColumnWidths':  {'edit_in': 42, 'code': 88, 'task:cleanup': 27, 'cut_duration': 47, 'sm_prop_anim': 50, 'sched_anim': 50, 'task:convert': 25, 'updated_at': 10, 'version_latest': 206, 'edit_out': 50, 'shoot_started': 80,
-		                             'task:vfx': 27, 'sm_moco': 50, 'sm_notes': 190, 'id': 51, 'task:comp': 27, 'audio_offset': 27, 'vfx_comp': 50, 'seqname': 50, 'sm_anm_source': 27, 'title': 87, 'projectname': 50, 'sm_anim': 50, 'updated_by_str': 66, 'sm_puppet_count': 27,
+		                             'task:vfx': 27, 'sm_moco': 50, 'sm_notes': 80, 'sm_anim': 80, 'comments': 80, 'id': 51, 'task:comp': 27, 'audio_offset': 27, 'vfx_comp': 50, 'seqname': 50, 'sm_anm_source': 27, 'title': 87, 'projectname': 50, 'sm_anim': 50, 'updated_by_str': 66, 'sm_puppet_count': 27,
 		                             'sm_camera': 50, 'vfx_prep': 50, 'vfx_chromakey': 50, 'location': 60, 'shortname': 49, 'vfx_cg': 50, 'thumbnail': 105, 'dialogue': 105, 'tagstr': 100, 'vfx_tracking': 50, 'description': 50, 'task:animatic': 27, 'seconds': 51, 'dialogue_english': 76,
 		                             'task:editorial': 25, 'task:xsheet': 24, 'sm_mattepaint': 50, 'sm_puppet': 95, 'comp_week': 49, 'sequence_id': 50, 'sm_set': 104, 'cut_in': 41, 'sm_breakdown_status': 37, 'sched_date': 80, 'shoot_week': 47, 'created_by_str': 45,
 		                             'project_id': 50, 'shoot_finished': 80, 'sm_passes': 50, 'created_at': 93, 'vfx_rigremoval': 50, 'vfx_roto': 50, 'sm_vfx': 86, 'time_of_day': 40, 'task:shoot': 75, 'vfx_mattepainting': 50, 'sm_rig': 50, 'vfx_setextension': 50, 'sched_unit': 27,
@@ -303,10 +303,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		}
 		return settings
 	"""
-
-
-		self.addContextMenus()
-
 	def addContextMenus(self):
 		import qshot.sm.gui.shotform_widgets as det
 		if 'solan' in self.projectname or 'hakkebakke' in self.projectname: # SM
@@ -327,8 +323,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 			if self.gridConfig.get('thisIsGoddamnFormGrid'):
 				from qshot.sm.gui.shotform_config import GRID_VISIBLE_COLUMNS
-				for c in self.columns:
-					c['hidden'] = c['code'] not in GRID_VISIBLE_COLUMNS
+				for x in self.columns:
+					x['hidden'] = x['code'] not in GRID_VISIBLE_COLUMNS
 
 		elif 'knutsen' in self.projectname:
 			contextmenus = {
@@ -343,7 +339,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			if not self.columns_by_name[code].get('cellContextMenu')\
 		       and contextmenus.get(code):
 				self.columns_by_name[code]['cellContextMenu'] = contextmenus[code]
-
 	"""
 
 	def insert_task_columns(self, insert_after): # move to super
@@ -374,10 +369,13 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 				task_column.hidden = True
 			if projectname=='solan3':
 				task_column.hidden = True
+			if (self.projectname=='sabeltann'
+			    and step in ('assetsim', 'vfx', 'clothsim', 'hairsim', 'preview')):
+				task_column.hidden = True
 			self._columns_config.insert(i, task_column)
 
-			if projectname=='elias'\
-			   and step in ('block','anim','water','cache_anim','light','render','comp'):
+			if self.projectname=='elias':
+				#and step in ('block','anim','water','cache_anim','light','render','comp'):
 				i += 1
 				self._columns_config.insert(i, ('task:%s.status_changed'%step,
 				                                '%s Status Changed' % step.capitalize(),
@@ -396,30 +394,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 				                                              'headerIcon': config_tasks.get_step_icon(step).getQPixmap(),
 				                                              'textColor': Color2('#B38481')}))
 
-	def set_colors(self):
-		import qshot._compat.qgrid_compat as compat
-		compat.setColumnColors(self)
+	def setColumnColors(self):
+		setColumnColors(self)
 
-##		colors = {
-##			'layout': (84, 123, 100),
-##			'block':  (76, 106, 73),
-##			'anim':   (62, 98, 59),
-##			'light':  (110, 80, 107),
-##			'cleanup':(110, 80, 107),
-##			'clean':(110, 80, 107),
-##			'render': (110, 80, 107),
-##			'vfx':    (53, 67, 95),
-##			'fx':     (53, 67, 95),
-##			'comp':   (81, 75, 107)
-##		}
-##
-##		for c in self.columns:
-##			if c.get('step') in colors:
-##				color = colors[c['step']]
-##				c['backgroundColor'] =  ([color,color],[color,color])
-
-
-		# ------------------------------------------------------------------------------
+	# -------------------------------------------------------------------------
 
 	def setHeaderToolTips(self):
 		columns = self.columns_by_name
@@ -507,6 +485,33 @@ are used in the Maya Camera Sequencer.'''
 	            'group':   '%s d' % round(value, 1),
 	            'sort':    value}
 
-if __name__=='__main__':
-	cols = ColumnConfig()
-	print [c['code'] for c in cols.columns_by_name.values()]
+
+def setColumnColors(self):
+	named = self.columns_by_name
+
+	# Editorial colors
+	##for colData in self.columns:
+	##	if colData.get('columnGroup') == 'Editorial':
+	##		colData['backgroundColor2016'] = {'dark': (72,63,77)}
+
+	##	if colData.get('columnGroup') == 'Shoot Data': # knerten hack
+	##		colData['backgroundColor2016'] = {'dark': (64,59,51)}
+
+	# Should have some way to distinguish frame numbers from timecode, but never mind
+	for cn in ('edit_in edit_out edit_in_tc edit_out_tc'
+	           ' edit_in edit_out edit_in_tc edit_out_tc').split(' '):
+		if cn in named:
+			named[cn]['textColor'] = Color2('lightBlue')
+
+	for cn in ('cut_in cut_out source_in source_out'
+	           ' cut_in_tc cut_out_tc source_in_tc source_out_tc').split(' '):
+		if cn in named:
+			named[cn]['textColor'] = Color2('#99ff99')
+
+	for cn in ('cut_duration seconds length_xsheet length_real').split(' '):
+		if cn in named:
+			named[cn]['textColor'] = Color2('orange')
+
+##if __name__=='__main__':
+##	cols = ColumnConfig()
+##	print [x['code'] for x in cols.columns_by_name.values()]

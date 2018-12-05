@@ -136,26 +136,29 @@ def cleanup_assetpaths(projectname, assets=None, commit=True, events=True):
 	ass.commit()
 	return updates
 
-##def set_shot_thumbnail(projectname, **kwargs):
-##	def equals(a,b):
-##		if a in (None,'',{}) and b in (None,'',{}):
-##			return True
-##		return a == b
-##	shots = api.find('Shot', projectname=projectname)
-##	shots.fetch_master_versions()
-##	for s in shots:
-##		if not s.version_latest:
-##			#print 'no version:', s
-##			continue
-##		s_thumb = s.thumbnail
-##		v_thumb = s.version_latest.get('thumbnail', {})
-##		same = equals(s_thumb.get('thumbnail_path'),
-##		              v_thumb.get('thumbnail_path'))
-##		if not same:
-##			print '\ns:', s.code, s_thumb.get('thumbnail_path'),\
-##						'\nv:', s.version_latest.code, v_thumb.get('thumbnail_path')
-##			s.setattr('_thumbnail', str(v_thumb))
-##	s.commit(events=False)
+# This was commented out in Qshot 3
+def set_shot_thumbnail(projectname, **kwargs):
+	def equals(a,b):
+		if a in (None,'',{}) and b in (None,'',{}):
+			return True
+		return a == b
+	shots = api.find('Shot', projectname=projectname)
+	if not len(shots):
+		return
+	shots.fetch_master_versions()
+	for s in shots:
+		if not s.version_latest:
+			#print 'no version:', s
+			continue
+		s_thumb = s.thumbnail
+		v_thumb = s.version_latest.get('thumbnail', {})
+		same = equals(s_thumb.get('thumbnail_path'),
+		              v_thumb.get('thumbnail_path'))
+		if not same:
+			print '\ns:', s.code, s_thumb.get('thumbnail_path'),\
+						'\nv:', s.version_latest.code, v_thumb.get('thumbnail_path')
+			s.setattr('_thumbnail', str(v_thumb))
+	s.commit(events=False)
 
 
 

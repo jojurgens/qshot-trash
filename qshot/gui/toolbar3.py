@@ -99,27 +99,13 @@ class ToolBar(QtGui.QToolBar):
 		pass
 
 	def add_last(self):
-		self._debugButton = qtw.FlatHoverButt2(self, icon=qicons.icons.firebug_16.QIcon,
-		                                       fixedSize=(20,20))
-		self._debugButton._PageDebugMenu = PageDebugMenu(self._debugButton, self.page)
-		self._debugButton.setMenu(self._debugButton._PageDebugMenu)
-		self.addWidget(self._debugButton)
-
-		project = self.config_page.get('project', {})
-		# MovieDrop has no project
-		if 'config' not in project:
-			print "BUG 2015-04-12 - project['config'] MISSING!!\n"
-			project['config'] = {}
-
-##		# show button for opening TaskStatus window (deprecating)
-##		show_taskstatus_button = project['config'].get('toolbar_task_status_button', [])
-##		if self.page_type in show_taskstatus_button\
-##		   and not self.config_page['is_subtab']:
-##			import qshot.gui.actions as actions
-##			self.status_gui_button = actions._show_task_status_action(
-##			    self.topLevelWidget(), 'button', 'Asset', project['code'])
-##			self.addWidget(self.status_gui_button)
-
+		if qshot.DEV:
+			from pages.entity_page_gui import PageDebugMenu
+			self._debugButton = qtw.FlatHoverButt2(self, icon=qicons.icons.firebug_16.QIcon,
+				                                   fixedSize=(20,20))
+			self._debugButton._PageDebugMenu = PageDebugMenu(self._debugButton, self.page)
+			self._debugButton.setMenu(self._debugButton._PageDebugMenu)
+			self.addWidget(self._debugButton)
 
 	def topLevelWidget(self):
 		widget = self
@@ -127,7 +113,6 @@ class ToolBar(QtGui.QToolBar):
 			widget = self.parent()
 			if isinstance(widget, QtGui.QMainWindow):
 				return widget
-
 
 	def _add_create_button(self, force=False, label=''):
 		if not self.pageIsSubtab():
@@ -141,20 +126,20 @@ class ToolBar(QtGui.QToolBar):
 				self.createButton = b
 
 	def _addTaskStatusButton(self):
-		import qshot.gui.actions as gui_actions
+		import qshot.actions.dialogs as acdialogs
 		def callback():
 			if hasattr(self, 'scheduleWindow'):
 				self.scheduleWindow.window.show()
 			else:
-				w = gui_actions.showScheduleWindow(self.mainWindow(),
+				w = acdialogs.showScheduleWindow(self.mainWindow(),
 				                                   entity_type=self.config_page['page_type'],
 				                                   projectname=self.config_page['projectname'],
 				                                   forceTab = True)
 				self.scheduleWindow = w
 
-		b = gui_actions.makeCommandButton(self.mainLayout, 'Task Status ', callback,
-			                              qicons.view.bar_chart_grey.QIcon, flat=False,
-			                              objectName=self.objectName()+'/TaskStatusButton')
+		b = makeCommandButton(self.mainLayout, 'Task Status ', callback,
+		                      qicons.view.bar_chart_grey.QIcon, flat=False,
+		                      objectName=self.objectName()+'/TaskStatusButton')
 		self.status_gui_button = b
 		##self.app18.gui.set_widget_stylesheet('greyButton2', self.status_gui_button)
 
@@ -262,50 +247,6 @@ class ToolBar(QtGui.QToolBar):
 
 
 
-class TripleTexLabel(QtGui.QPushButton):
-
-	class TripletexThread(QtCore.QThread):
-		got_date = QtCore.Signal(str, unicode)
-		def run(self):
-			import qshot.lib.helpers as h
-			import qshot.api.db as db
-			while 1:
-				trip = db.execute("SELECT * FROM Activity"
-					              " WHERE `code` LIKE 'tripletex_update_task%'"
-				                  " ORDER BY id DESC LIMIT 1")
-				if not trip:
-					return
-				import cPickle
-				data = cPickle.loads(trip[0]['data'])
-				changes = []
-				for line in data['changes']:
-					splat = line.split(':')
-					changes.append('<b>%s:</b> %s' % (splat[0],splat[1]))
-				text = ('%s<br>Saved %s<br><br>Last changes imported from Tripletex:<br>%s' \
-			            % (data['source'], data['source_date'], '<br>'.join(changes)))
-				date = h.time_ago(trip[0]['created_at'], show_hours_today=True)
-
-				self.got_date.emit('Synced '+date, text)
-				time.sleep(600)
-
-	def __init__(self, parent):
-		super(TripleTexLabel, self).__init__(parent)
-		self.setText('')
-		self.setFixedHeight(20)
-		self.setFlat(True)
-		#self.hide()
-
-		self.thread = self.TripletexThread(self)
-		self.thread.start()
-		self.thread.got_date.connect(lambda *x: self.update(*x))
-
-	def update(self, title, tooltip):
-		self.setIcon(qicons.logos.tripletex_16.QIcon)
-		self.setText(title)
-		self.setToolTip(tooltip)
-
-
-
 if __name__=='__main__':
 	qapp = QtGui.QApplication([])
 	widget = TripleTexLabel(None)
@@ -348,54 +289,21 @@ def make_iconbutton(owner, layout, text, iconPath, signal=None,
 
 	return button
 
-
-class PageDebugMenu(QtGui.QMenu):
-	#----------------------------------------------------------------------
-	def __init__(self, parent, page):
-		super(PageDebugMenu, self).__init__(parent)
-		self.setTearOffEnabled(True)
-		self.page = page
-		from pages.entity_page_gui import EntityPage_Gui
-		isinstance(page.GUI, EntityPage_Gui)
-		if hasattr(self.page, '_NAME'):
-			qth.makeAction(self, self.page._NAME)
-		else:
-			qth.makeAction(self, str(self.page.__class__))
-		self.addSeparator()
-		if hasattr(page.GUI, 'hasPane'):
-			if page.GUI.hasPane(sideBarX=True):
-				qth.makeAction(self, 'Toggle SideBar',
-					           lambda: page.GUI.togglePane(sideBarX=True))
-
-				qth.makeAction(self, 'Toggle Right Pane',
-					           lambda: page.GUI.togglePane(editPaneX=True))
-
-				qth.makeAction(self, 'Toggle Bottom Pane',
-					           lambda: page.GUI.togglePane(subTabsX=True))
-
-				qth.makeAction(self, 'Toggle All Panes',
-					           lambda: page.GUI.toggleAllPanes())
-		self.addSeparator()
-
-
-		def adjustGui(page):
-			import qshot.scratch
-			reload(qshot.scratch)
-			qshot.scratch.removeMargins(page)
-
-		qth.makeAction(self, 'Adjust Gui',
-	                   lambda *x: adjustGui(page),
-	                   qicons.stupid.trollface,)
-
-
-		qth.makeAction(self, 'Show Log Window',
-	                lambda: self.page.app18.execute_command(c.CMD_SHOW_LOGWINDOW),
-	                qshot.ROOT_EXTERNAL+ '/logview/ui/atagar.com__section_devLog.png')
-
-		qth.makeAction(self, 'Wing Debug',
-		               lambda: self.page.app18.debug.wing_debug(),
-		               r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png")
-
-		qth.makeAction(self, 'Reload Code',
-		               lambda: self.page.app18.debug.reload_scripts(),
-		               qicons.actions.refresh)
+def makeCommandButton(parent, text, callback, icon=None, toolTip='', flat=True, objectName=''):
+	if flat:
+		b = widgets.FlatHoverButt(parent)
+	else:
+		b = QtGui.QPushButton()
+	if objectName:
+		b.setObjectName(objectName)
+	b.clicked.connect(callback)
+	#b.setFlat(True)
+	b.setText(text)
+	if toolTip:
+		b.setToolTip(toolTip)
+		b.setStatusTip(toolTip)
+	if icon:
+		b.setIcon(icon)
+	if parent and hasattr(parent, 'addWidget'):
+		parent.addWidget(b)
+	return b

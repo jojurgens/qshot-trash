@@ -1,9 +1,5 @@
 import projectfile.projectfile_page as prfpage
 from qshot.gui.pages import tabs
-from qshot.gui import getTabModule
-tabmodule = getTabModule()
-
-
 
 class ProjectFilesTab(tabs.PagePanel):
 

@@ -5,10 +5,7 @@ import qshot.gui.pages.entity_page as entity_page
 import qshot.entities.render.page.render_menu as render_menu
 import qshot.entities.render.page.scratch as render_scratch
 import qshot.entities.render.render_actions as render_actions
-
-from qshot.gui import getTabModule
-tabmodule = getTabModule()
-
+import qshot.gui.pages.tabs.tabpanel
 
 class LoadManager(qshot.gui.pages.entity_page.LoadManager):
 	def gigaLoad(self, filters, *args, **kwargs):

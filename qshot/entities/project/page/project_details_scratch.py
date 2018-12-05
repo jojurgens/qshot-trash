@@ -1,4 +1,7 @@
 # -*- coding: utf-8-*-
+
+# Absolute crap code. Most of this is deprecated or should be
+
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
@@ -6,17 +9,15 @@ from qshot.sql.model import Project
 from qshot.lib.qpath import Path
 import pprint
 
-from qshot.loggers import register_logger, get_logname
-_LOGNAME = get_logname(__file__)
-LOG = register_logger(_LOGNAME).debug
+import qshot.loggers2 as loggers
+LOG = loggers.getLogger(loggers.getLogName(__file__))
 
-	#qth.setValue(self.gui.f_path_offline, path_offline.replace(
 
 def is_spinBox(widget):
 	return isinstance(widget, (QtGui.QSpinBox, QtGui.QDoubleSpinBox))
 
 def load(self, rows, blockSignals=False):
-	LOG('set values on %i rows'%len(rows))
+	LOG.debug('set values on %i rows'%len(rows))
 	if not rows:
 		clear(self)
 		return
@@ -74,14 +75,14 @@ def load(self, rows, blockSignals=False):
 		self.gui.f_id.setText(','.join(map(str, [row['id'] for row in rows])))
 		self.gui.f_id.blockSignals(False)
 	except:
-		print self, 'missing id field'
+		LOG.debug('missing id field')
 
 	# Refresh gui and end busyCursor before loading webView.
 	# It feels faster
 	self.setCursor(Qt.ArrowCursor)
-	print 'processEvents 83092'
+	LOG.debug('processEvents')
 	QtGui.QApplication.processEvents() # hm, messes w notes?
-	print 'processEvents done'
+	LOG.debug('processEvents done')
 
 def set_webviewBABY(self, rows):
 	change_movie = False
@@ -112,7 +113,7 @@ def set_webviewBABY(self, rows):
 		set_webview(self, rows, self)
 
 def set_artist_value(combo, code):
-	LOG(code)
+	LOG.debug(code)
 	if not code:
 		qth.setValue(combo, '', blockSignals=True)
 	else:
@@ -120,10 +121,10 @@ def set_artist_value(combo, code):
 		if code in data_by_shortname:
 			qth.setValue(combo, code, blockSignals=True)
 		else:
-			print ValueError(value)
+			LOG.warn("'%s' not in combo.data" % code)
 
 def set_taskcombo_value(combo, key, code):
-	LOG(code)
+	LOG.debug(code)
 	if not code:
 		qth.setValue(combo, '', blockSignals=True)
 	else:
@@ -131,7 +132,7 @@ def set_taskcombo_value(combo, key, code):
 		if code in data_by_code:
 			qth.setValue(combo, code, blockSignals=True)#, errors='warn')
 		else:
-			print 'task error!',code
+			LOG.warn("'%s' not in combo.data" % code)
 
 
 ##def set_status_value(self, status):
@@ -156,7 +157,7 @@ def set_taskcombo_value(combo, key, code):
 ##	print ValueError(value)
 
 def set_taskbox_values(self, parent_entity_data):
-	LOG('')
+	LOG.debug('')
 	if parent_entity_data['tasks']=='deferred_load':
 		QtCore.QTimer.singleShot(500, lambda: self.set_taskbox_values(parent_entity_data))
 		return
@@ -180,7 +181,7 @@ def set_taskbox_values(self, parent_entity_data):
 		set_taskcombo_value(row.status_combo, 'code', task['status'])
 
 def on_taskbox_something_changed(self, what, step, data):
-	LOG('%s %s' % (what, step))
+	LOG.debug('%s %s' % (what, step))
 	#task = self.current_entity
 	entity = self.initial_values[0]
 	tasks = [t for t in entity['tasks'] if t['step']==step]
@@ -326,7 +327,7 @@ def on_taskbox_something_changed(self, what, step, data):
 
 
 def set_widget_value(self, name, widget, rows, blockSignals=False):
-	LOG(name)
+	LOG.debug(name)
 	value = rows[0][name]
 	multiple_values = False
 	widget.blockSignals(blockSignals)
@@ -353,9 +354,8 @@ def set_widget_value(self, name, widget, rows, blockSignals=False):
 
 			elif isinstance(widget, QtGui.QComboBox):
 				widget._QCombo_setMultiValue(widget, True)
-
 			else:
-				print 'multiple_values', name, widget
+				LOG.warn('multiple_values: %s/%s' % (name, widget))
 ##		else:
 ##			if isinstance(widget, QtGui.QComboBox):
 ##				widget._QCombo_setMultiValue(widget, False)
@@ -417,20 +417,20 @@ def set_widget_value(self, name, widget, rows, blockSignals=False):
 
 
 def set_multi_enable_state(self):
-	LOG('')
+	LOG.debug('')
 	for w in self.single_save_widgets:
 		w.setDisabled(self.multi_selected)
 
 
 def is_enabled(widget):
-	LOG('')
+	LOG.debug('')
 	if isinstance(widget, (QtGui.QLineEdit, QtGui.QComboBox)):
 		return widget.isEnabled()
 	return widget.isEnabled()
 
 
 def clear(self):
-	LOG('')
+	LOG.debug('')
 	fields = dict((name[2:], widget) for name, widget in self.gui.__dict__.items() \
                   if name.startswith('f_'))
 	self.setting_initial_values = True
@@ -447,7 +447,7 @@ def clear(self):
 
 
 def __get_values(self):
-	LOG('')
+	LOG.debug('')
 	values = {}
 	fields = self.widgets()
 ##	fields = dict((name[2:], widget) for name, widget in self.gui.__dict__.items() \
@@ -524,7 +524,7 @@ def get_values(self):
 			continue
 
 		if v==-1:
-			print 'no_value break 38389'
+			qshot.RAISE_HELL('value is -1')
 		if v in (-1, '', qshot._NO_VALUE):
 			v = None
 
@@ -538,7 +538,7 @@ def get_values(self):
 
 
 def create(self, values):
-	LOG('')
+	LOG.debug('')
 	if not values.get('code') and not values.get('name'):
 		QtGui.QMessageBox.information(self,
 	                    'Error', 'Name and/or Code not set',
@@ -567,7 +567,7 @@ def create(self, values):
 
 	for key, value in values.items():
 		if getattr(ENTITY, key, None) != value:
-			print 'Possibly not saved: %s (%s)' % (key,value)
+			LOG.critical('Possibly not saved: %s (%s)' % (key,value))
 
 	self._table.session.add(ENTITY)
 	self._table.session.commit()
@@ -581,9 +581,9 @@ def create(self, values):
 
 def save(self, values):
 	try:
-		LOG(unicode(values))
+		LOG.debug(unicode(values))
 	except:
-		LOG('')
+		LOG.debug('')
 	db_ids = values.pop('id')
 	if not db_ids:
 		new_projects = create(self, values)
@@ -596,7 +596,7 @@ def save(self, values):
 		db_ids = map(int, db_ids.split(','))
 
 	if not hasattr(self, '_table'):
-		print "self._table.query() ERROR"
+		LOG.critical("self._table.query() ERROR")
 		import qshot.sql.model as m
 		self._table = m.Project
 
@@ -608,7 +608,7 @@ def save(self, values):
 	for ENTITY in entities:
 		for k, v in values.items():
 			if not hasattr(ENTITY, k):
-				print 'no attr on project:',k
+				#print 'no attr on project:',k
 				continue
 			original_value = getattr(ENTITY, k, None)
 
@@ -659,7 +659,7 @@ def save(self, values):
 
 
 def save_shot(self, values): # entity_type
-	LOG('')
+	LOG.debug('')
 	entity_type = 'Shot'
 	db_ids = values.pop('id')
 	if not db_ids:
@@ -673,7 +673,7 @@ def save_shot(self, values): # entity_type
 		db_ids = map(int, db_ids.split(','))
 
 	if not hasattr(self, '_table'): # page_type
-		print "self._table.query() ERROR"
+		LOG.critical("self._table.query() ERROR")
 		import qshot.sql.model as m
 		self._table = m.Shot
 
@@ -685,7 +685,7 @@ def save_shot(self, values): # entity_type
 	for ENTITY in entities:
 		for k, v in values.items():
 			if not hasattr(ENTITY, k):
-				print 'no attr on project:',k
+				#print 'no attr on project:',k
 				continue
 			original_value = getattr(ENTITY, k, None)
 
@@ -735,7 +735,7 @@ def save_shot(self, values): # entity_type
 
 
 def show_message(widget, lines, timeout=2000):
-	LOG('')
+	LOG.debug('')
 	from qshot.qt.gpl.message import PopupMessageWidget
 	popup = PopupMessageWidget(widget)
 	popup.showMessage('<br>'.join(lines), timeout=timeout)
@@ -788,7 +788,7 @@ def set_webview(self, rows, parent_widget):#, width=720, height=405):
 	movie_path = ''
 	if rows == -666:
 		if not self.current_quicktime:
-			LOG('quicktime already loaded')
+			LOG.debug('quicktime already loaded')
 			return
 		movie_path = self.current_quicktime
 	elif rows and rows[0].get('thumbnail') and rows[0]['thumbnail'].get('movie'):
@@ -796,10 +796,10 @@ def set_webview(self, rows, parent_widget):#, width=720, height=405):
 		if movie_path == self.current_quicktime:
 			return
 		self.current_quicktime = movie_path
-		LOG(movie_path)
+		LOG.debug(movie_path)
 	else:
 		self.current_quicktime = None
-		LOG('no quicktime')
+		LOG.debug('no quicktime')
 	self.gui.thumbnailContainer.hide()
 	if movie_path:
 		if not Path(movie_path).exists():
@@ -818,7 +818,7 @@ def set_webview(self, rows, parent_widget):#, width=720, height=405):
 	               BGCOLOR = #444444
 	               autoplay=True></embed><br>
 	        </body></html>""".format(**locals())
-		print movie_path
+		#print movie_path
 		# {parent_w}, {parent_h}
 		#self.thumbnail.hide()
 		#self.gui.webView.hide()

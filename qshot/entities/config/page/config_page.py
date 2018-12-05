@@ -188,7 +188,6 @@ class ConfigEditorApp(qshot.application.QshotApp):
 		"""Implement in subclass"""
 		self.window = ConfigWindow(parent, self)
 		self.window.buildWindow()
-		self.gui.apply_dark_scheme()
 		return self.window
 
 	def show(self):

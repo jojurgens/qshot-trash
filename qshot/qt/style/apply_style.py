@@ -1,5 +1,5 @@
-__all__ = ['applyStyle']
-import time
+__all__ = ['applyQshotStyle', 'applyQDarkStyleSheet', 'applyStyle']
+import os, sys, time
 import _qshot_bootstrap
 from qshot.core.application import SCHEME, _PLASTIQUE
 from qshot.qt import QtGui, QtCore, Qt
@@ -11,41 +11,64 @@ if SCHEME=='light':
 else:
 	import qshot.configg.colors.dark as darkcss
 
-def applyStyle(widget, scheme=SCHEME, applyPalette=True, plastique=_PLASTIQUE, appendCss=''):
+def applyQshotStyle(widget = None,
+                    scheme = SCHEME,
+                    applyPalette = True,
+                    applyCss = True,
+                    plastique = _PLASTIQUE,
+                    appendCss = ''):
+	"""
+	Apply Qshot's stylesheet and palette. Note that this must be done as early
+	as possible in the application's life cycle. If you run this after having
+	built the gui, it may take a very long time.
+	"""
 	from qshot.qt import QtGui
 	qapp = QtGui.QApplication.instance()
-	timing = {'text':[], 'apply_style':0, 'apply_palette': 0,
-	          'apply_css': 0, 'total_nostyle': 0, 'total': 0}
+	if widget is None:
+		widget = QtGui.QApplication
+
+
 	TM = time.time()
+	timing = {
+	    'text':[],
+	    'apply_style': 0,
+	    'apply_palette': 0,
+	    'apply_css': 0,
+	    'total_nostyle': 0,
+	    'total': 0
+	}
+
 	if scheme=='light':
+		# The light stylesheet is completely unusable. Just keeping it
+		# here as a reminder
 		LOG.info('Apply light scheme')
 		plastique = False
+		import qshot.configg.colors.light
 		stylesheet = qshot.configg.colors.light.default_stylesheet()
 		qapp.setStyleSheet(stylesheet)
-		#import qshot.qt.darkscheme as darkscheme
-		#darkscheme.applyScheme(self.window.centralWidget(), style=None)
-		qapp.dark = False
 	else:
-		LOG.info('Apply dark scheme')
+		LOG.debug('Apply dark scheme')
 		tm = time.time()
 		if applyPalette:
 			import qshot.qt.darkscheme as darkscheme
 			darkscheme.applyScheme(widget, style=None,
-		                           applyNewStyleSheet_yesReally=False)
+                                   applyNewStyleSheet_yesReally=False)
 			timing['apply_palette'] = time.time()-tm
-			timing['text'].append('GUI SCHEME Apply Palette:   %s' % round(timing['apply_palette'], 3))
+			timing['text'].append('GUI SCHEME Apply Palette:   %s'
+                                  % round(timing['apply_palette'], 3))
 
-		tm = time.time()
-		# Shotgun stylesheet. Looks terrible with Qshot
-		#from qshot import ROOT, Path
-		#css = Path(ROOT+r"\qt\tank\toolkit_std_dark.css").read()
-		css = darkcss.default_stylesheet(plastique=plastique)
-		if not applyPalette:
-			css += 'QWidget{background-color: rgb(55,55,55); color:rgb(240,240,240)}'
-		css += appendCss
-		qapp.setStyleSheet(css)
-		timing['apply_css'] = time.time()-tm
-		timing['text'].append('GUI SCHEME Apply css:   %s' % round(timing['apply_css'], 3))
+		if applyCss:
+			tm = time.time()
+			# Shotgun stylesheet. Looks terrible with Qshot
+			#from qshot import ROOT, Path
+			#css = Path(ROOT+r"\qt\tank\toolkit_std_dark.css").read()
+			css = darkcss.default_stylesheet(plastique=plastique)
+			if not applyPalette:
+				css += 'QWidget{background-color: rgb(55,55,55); color:rgb(240,240,240)}'
+			css += appendCss
+			qapp.setStyleSheet(css)
+			timing['apply_css'] = time.time()-tm
+			timing['text'].append('GUI SCHEME Apply css:   %s' % round(timing['apply_css'], 3))
 
 	if plastique:
 		tm = time.time()
@@ -54,14 +77,59 @@ def applyStyle(widget, scheme=SCHEME, applyPalette=True, plastique=_PLASTIQUE, a
 		else:
 			qapp.setStyle('Plastique')
 		timing['apply_style'] = time.time()-tm
-		timing['text'].append('GUI SCHEME Apply Plastique: %s' % round(timing['apply_style']))
+		timing['text'].append('GUI SCHEME Apply Plastique: %s'
+                              % round(timing['apply_style']))
 
 	timing['total'] = time.time()-TM
-	timing['total_nostyle'] = timing['apply_palette'] + timing['apply_css']
+	timing['total_nostyle'] = (timing.get('apply_palette', 0)
+                               + timing.get('apply_css', 0))
 
-	timing['text'].append('GUI SCHEME Apply Total:     :   %s' % round(timing['apply_palette'], 3))
+	timing['text'].append('GUI SCHEME Apply Total:     :   %s'
+                          % round(timing['apply_palette'], 3))
 
-	if time.time()-TM   > 0.1: LOG.debug(', '.join(timing))
-	elif time.time()-TM > 0.5: LOG.info(', '.join(timing))
-	elif time.time()-TM >   1: LOG.warn(', '.join(timing))
-	return timing
+	if time.time()-TM   > 0.1:
+		LOG.debug(', '.join(timing))
+	elif time.time()-TM > 0.5:
+		LOG.info(', '.join(timing))
+	elif time.time()-TM >   1:
+		LOG.warn(', '.join(timing))
+
+	#print( '\n'.join(timing['text']))
+
+def applyQDarkStyleSheet(qt_version):
+	"""
+	Apply QDarkStyleSheet (https://github.com/ColinDuquesnoy/QDarkStyleSheet).
+	This is completely uncompatible with Qshot, so seriously, don't bother!
+	"""
+	# make the example runnable without the need to install
+	from os.path import abspath, dirname
+	syspath = abspath(dirname(abspath(__file__)) + '/QDarkStyleSheet')
+	if syspath not in sys.path:
+		sys.path.append(syspath)
+
+	import qdarkstyle
+	from qdarkstyle import QT_BINDING, QT_ABSTRACTION
+
+	if qt_version == 'PyQt4':
+		# using PyQt4 wrapper
+		from PyQt4.QtGui import QApplication
+		style = qdarkstyle.load_stylesheet_pyqt()
+
+	elif qt_version == 'PySide2':
+		from PySide2.QtWidgets import QApplication
+		style = qdarkstyle.load_stylesheet_pyside2()
+
+	tm = time.time()
+	app = QApplication.instance()
+	app.setStyleSheet(style)
+	print('FUUUUUUUUCK YOU {0:.2f}'.format(time.time()-tm))
+
+
+def applyStyle(name, qt_version='', **kwargs):
+	name = (name or '').lower()
+	if name=='none':
+		return
+	elif name.startswith('qdark'):
+		applyQDarkStyleSheet(qt_version)
+	else:
+		applyQshotStyle(widget=None, **kwargs)

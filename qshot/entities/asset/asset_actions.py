@@ -1,9 +1,11 @@
+raise DeprecationWarning('FUICK OFF')
+
 import sys
 import qshot
 from qshot import Path
 import qshot.config as CONFIG
 import qshot.projectpaths.assetpath2 as assetpath2
-import qshot.projectpaths.commands.create_files as create_files
+import qshot.actions.create_files_gui as crfgui
 import qshot.projectpaths.commands.launch_files as launch_files
 
 from qshot.qt import QtCore, QtGui, Qt
@@ -111,17 +113,17 @@ def create_asset_step_files(widget, rows, create_rootdir=False, error_callback=N
 			create_asset_step_files(widget, [row], create_rootdir=create_rootdir,
 			                        error_callback=error_callback)
 		return
-
-	if rows[0].sourcedata['entity_type']=='Task':
-		from qshot.sql.model import Asset
-		assetdata = Asset.find_one(Asset.id==rows[0].sourcedata['asset_id']).extract()
-		task = rows[0].sourcedata
+	sourcedata = rows[0].sourcedata
+	if sourcedata['entity_type']=='Task':
+		from qshot import api
+		assetdata = api.find_one('Asset', id=sourcedata['asset_id'], map_entity=False)
+		task = sourcedata
 		step = task['step']
 	else:
-		assetdata = rows[0].sourcedata
-		task = rows[0].celldata.value
-		step = rows[0].columnConfig.step
-
+		assetdata = sourcedata
+		step = rows[0].kolumnConfig.step
+		task = [t for t in assetdata[qshot._RELX+'tasks'] if t['step']==step]
+		task = task[0]
 
 	# Assert that asset type has been set, and that asset.path_root is valid if it has been set
 	valid, message, column = _validate_create_stepfiles(assetdata, step)
@@ -134,7 +136,7 @@ def create_asset_step_files(widget, rows, create_rootdir=False, error_callback=N
 		Critical(widget, 'Error', message, QtGui.QMessageBox.Ok)
 		return
 
-	create_files.create_asset_step_files(widget, assetdata, step, task, create_rootdir=False)
+	crfgui.create_asset_step_files(widget, assetdata, step, task, create_rootdir=False)
 	widget.setCursor(Qt.ArrowCursor)
 ##	# Hacky: pretend stuff was selected in order to refresh subtabs,
 ##	# in case FileBrowser is showing
@@ -171,7 +173,15 @@ def _validate_create_stepfiles(asset, step): # migrate to asset_commands
 ##			pth.mkdir()
 
 
-
+# Oh god oh god oh god
+# Asset TaskSummary:
+#   gui.menus.add_items_first > asset_actions._taskMenu_assetCommands
+# Task menu
+# _TaskSummaryMenu_base.setup_menu > asset_actions._taskMenu_assetCommands
+#
+#   asset_actions._taskMenu_assetCommands >
+#             asset_actions.create_asset_step_files >
+#                      create_files.create_asset_step_files
 def _taskMenu_assetCommands(parent=None):
 	"""
 	Asset related commands shown in top of Task summary menu.
@@ -203,8 +213,8 @@ def _taskMenu_assetCommands(parent=None):
 	assetpaths = _get_asset_paths(entities, step)
 
 	for assetname, (assetdata, step, stepdir) in  assetpaths.items():
-		create, exists = create_files._get_what_to_create(stepdir, step, assetname,
-		                                                  default_create=True)
+		create, exists = crfgui._get_what_to_create(stepdir, step, assetname,
+		                                            default_create=True)
 		files_missing.extend(create)
 		files_exists.extend(exists)
 
@@ -212,6 +222,7 @@ def _taskMenu_assetCommands(parent=None):
 		qth.makeAction(parent,
 		               'Open %s Dev File' % step.capitalize(),
 		               lambda: launch_file(parent, entities[0], step),
+		               enabled = False,
 		               icon = qicons.apps.maya)
 	qth.makeAction(parent,
 	               'Open %s Folder' % step.capitalize(),

@@ -67,8 +67,6 @@ class Box_Qube(sidebar_box2.Box2):
 			gui.line.hide()
 
 	def getGuiValues(self):
-		##if 'qshot-dev' in __file__:
-		##	reload(scratch)
 		return scratch.getQubeGuiValues(self)
 
 	def onChanged(self, *x):
@@ -83,51 +81,39 @@ class Box_Qube(sidebar_box2.Box2):
 		values = self.getGuiValues()
 		return scratch.getQubeFilters(self.config_page['project']['id'], values)
 
-	def has_filters(self):
+	def hasFilters(self):
 		return self.getBoxFilters('has_filters') != {}
 
-	@qshot.catch_errors
-	def save_settings(self):
-		data = self.getGuiValues()
-		qsettings = QtCore.QSettings(*qshot.__id__)
-		qsettings.setValue('widgets///'+self._settings_name, data)
-		return qsettings, data
+	def _getSettingsData(self):
+		return self.getGuiValues()
 
-	@qshot.catch_errors
-	def apply_settings(self, blockSignals=True):
-		return
-		import qshot.qt.qthelpers as qth
-		settings = QtCore.QSettings(*qshot.__id__)\
-            .value('widgets///'+self._settings_name, {})
+	def appPrefs_boxApplyState(self, blockSignals=True):
+		prefs = self._appPrefsPassToBox
 
-##		self.gui.w_filter_by_status.setChecked(settings.get('_filter_by_status',False))
-		if settings.get('rendertype'):
-			qth.setComboValue(self.gui.w_rendertype, settings['rendertype'], True)
-		self.gui.w_status_pending.setChecked(settings.get('status_pending',False))
-		self.gui.w_status_running.setChecked(settings.get('status_running',False))
-		self.gui.w_status_failed.setChecked(settings.get('status_failed',False))
-		self.gui.w_status_complete.setChecked(settings.get('status_complete',False))
-		if settings.get('filter_by_date_what'):
-			qth.setComboValue(self.gui.w_date_what, settings['filter_by_date_what'], True)
-		if settings.get('from_date'):
-			qth.setValue(self.gui.w_date, settings['from_date'], True)
+		##self.gui.w_filter_by_status.setChecked(prefs.get('_filter_by_status',False))
+		for k in ('rendertype', 'date_action', 'date_what', 'date_when'):
+			if prefs.get(k):
+				widget = getattr(self.gui, 'w_'+k)
+				qth.setComboValue(widget, prefs[k], blockSignals=True)
+
+		for k in ('status_blocked', 'status_pending', 'status_running',
+		          'status_failed', 'status_complete',  'enable_date_search'):
+				widget = getattr(self.gui, 'w_'+k)
+				qth.setValue2(widget, prefs.get(k, False))
+
+		if prefs.get('date'):
+			qth.setValue2(self.gui.w_date, prefs['date'])
 
 		self.setEnabledWidgets()
 
 	@qshot.catch_errors
 	def setEnabledWidgets(self):
-		if 'qshot-dev' in __file__:
-			reload(scratch)
 		scratch.qubeSetEnabledWidgets(self)
 
 	def setToday(self):
-		##if 'qshot-dev' in __file__:
-		##	reload(scratch)
 		scratch.qubeSetToday(self)
 
 	def setNumDays(self, *x):
-		##if 'qshot-dev' in __file__:
-		##	reload(scratch)
 		scratch.qubeSetNumDays(self)
 
 	def statusButtons(self):
@@ -141,7 +127,7 @@ class Box_Qube(sidebar_box2.Box2):
 		if not blockSignals:
 			self.onChanged()
 
-	def clear_selection(self, blockSignals=False):
+	def clearSelection(self, blockSignals=False):
 		self.toggleAllStatusButtons(False, blockSignals)
 
 

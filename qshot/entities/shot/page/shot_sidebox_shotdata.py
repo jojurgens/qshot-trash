@@ -1,3 +1,5 @@
+from __future__ import print_function
+
 import qshot
 import qshot.qt.qthelpers as qth
 from  qshot.qt import QtGui, QtCore, Qt
@@ -17,11 +19,11 @@ LOG = _loggers.register_logger(_loggers.get_logname(__file__))
 class Box_ShotData(sidebar_box2.ComboFilterBox):
 	_info, _debug, _debug2, _debug3 = _loggers._make_sidebar_loggers('sidebar.Box_ShotData')
 
-	def __init__(self, parent, name, config_page, **kwargs):
-		self.dconfig = dconfig.getPageConfig(config_page['projectname'])
-		super(Box_ShotData, self).__init__(parent, name, config_page, **kwargs)
-		self._project = parent.config_page['project']
-		self._project_id = parent.config_page['project']['id']
+	def __init__(self, *args, **kwargs):
+		self.dconfig = dconfig.getPageConfig(kwargs['config_page']['projectname'])
+		super(Box_ShotData, self).__init__(*args, **kwargs)
+		self._project = self.config_page['project']
+		self._project_id = self.config_page['project']['id']
 		self.setToolTip('%s (ComboRows) - %s' % (self, __file__))
 		self._textSearchColumnNames = dconfig.TEXTSEARCH_COLUMNS
 
@@ -37,10 +39,7 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 		# Tags
 		project_id = self.parent().config_page.project['id']
 		self._buildTagsRow()
-		#if (self.config_page['project']['code']=='sabeltann'
-		#    and :
 		self.mainLayout.insertWidget(0, self.TAGS_2016)
-		#self.mainLayout.insertWidget(1, Separator(self))
 
 	def _getFilterRowConfigs(self):
 		"""Config for what combos to show in box"""
@@ -64,7 +63,7 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 				{'code':'location'       , 'label':'Set'          , 'operator': ['contains','not_contains'],     'values': self.dconfig.SETS2 },
 				{'code':'sm_puppet'      , 'label':'Puppet'       , 'operator': ['contains','not_contains'],     'values': self.dconfig.PUPPETS2 },
 				{'code':'sm_prop_anim'   , 'label':'Prop'         , 'operator': ['contains','not_contains'],     'values': self.dconfig.PROPS2 },
-				{'code':'sm_puppet_count', 'label':'Pup. Count'   , 'operator': ['is','is_not'],                 'values': map(str, range(0,15)) },
+				#{'code':'sm_puppet_count', 'label':'Pup. Count'   , 'operator': ['is','is_not'],                 'values': map(str, range(0,15)) },
 				#{'code':'sm_passes'     , 'label':'Layers'       , 'operator': ['contains','not_contains'],     'values': self.dconfig.LAYERS },
 				{'code':'time_of_day'    , 'label':'Time of Day'  , 'operator': ['is','is_not'],                 'values': self.dconfig.TIME_OF_DAY },
 			]
@@ -123,11 +122,11 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 			             values = tagstrings,
 			             active = True,
 			             viewWidth = None,
-			             anyNoneClauses = True,
+			             anyNoneClauses = False,
 			             checkableCombo = True)
 		self._applyRowDefaults(rowConfig)
 
-		# Alvaro's vfx request
+		# Alvaro's vfx request - separate filter combo for tags starting with "vfx_"
 		self.TAGS_2016 = self._buildComboWidget(rowConfig)
 
 		if self.config_page.projectname=='solan3': # dbconfig
@@ -160,18 +159,18 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 				'code': 'textSearchColumns',
 				'isFilter': False,
 				'value': qth.getComboValue(self.textSearchColumns)}
+		if hasattr(self, 'f_tagstr'):
+			tags = self.f_tagstr.getValue()
+			# Custom hack for Solan3 tags - we have two tag categories there
+			if self.config_page.projectname=='solan3': # dbconfig
+				tags = self.TAGS_2016.getValue() + self.TAGS_2016_vfx.getValue()
 
-		tags = self.f_tagstr.getValue()
-		# Custom hack for Solan3 tags - we have two tag categories there
-		if self.config_page.projectname=='solan3': # dbconfig
-			tags = self.TAGS_2016.getValue() + self.TAGS_2016_vfx.getValue()
-
-		values['tagstr'] = {
-		    'code': 'tagstr',
-		    'enabled': True,
-		    'negate': False,
-		    'operator': 'contains',
-		    'value': tags}
+			values['tagstr'] = {
+		        'code': 'tagstr',
+		        'enabled': True,
+		        'negate': False,
+		        'operator': 'contains',
+		        'value': tags}
 		return values
 
 	def getCondition(self, caller='?'):
@@ -185,15 +184,15 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 			# Restore value in TextSearch combo
 			qth.setComboValue(self.textSearchColumns, textSearch, True)
 
-##	def appPrefs_boxApplyState(self, settings=None, blockSignals=True, caller=''):  # ComboFilterBox
-##		super(Box_ShotData, self).appPrefs_boxApplyState(settings, blockSignals=True)
-##		if settings['']:
-##			qth.setValue2(self.textSearchColumns,
-
-	_HACKFUCK_appPrefs_boxApplyState_dontCallThisFuckYou = True
-	def applyBoxSettings(self, blockSignals=True):
-		qshot.RAISE_HELL("super(Box_ShotData, self).applyBoxSettings(blockSignals)")
-
+	def appPrefs_boxApplyState(self, *args, **kwargs): # self._appPrefsPassToBox, self.objectName()
+		if qshot.debug.PRINTING.Box_ShotData_applyPrefs and self._appPrefsPassToBox:
+			print('\nBox_shotData: <%s> #9389202823' % self.objectName())
+			print('-hello/Box2._getSettingsData: %s'
+			      % self._appPrefsPassToBox.get('-hello/Box2._getSettingsData'))
+			for k, v in self._appPrefsPassToBox.items():
+				if isinstance(v, dict):
+					print('   {:.<15}{}'.format(k, v['value']))
+		super(Box_ShotData, self).appPrefs_boxApplyState(*args, **kwargs)
 
 
 def Box_SmShotData__getCondition(self, caller):
@@ -238,7 +237,7 @@ def Box_SmShotData__getCondition(self, caller):
 	if entries:
 		filters = {
 			'operator': 'all',
-			'hello': 'Box_SmShotData.filters',
+			'-hello/Box_SmShotData.getCondition': ('3iu393wuh9', self.objectName()),
 			'conditions': entries
 		}
 	else:

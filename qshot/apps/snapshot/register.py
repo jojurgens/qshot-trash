@@ -71,11 +71,11 @@ class WriteMeta(object):
 		    #'snapshot_date':  self.paths.snapshot_date,
 		    'sourcefile_date': self._get_filedate(self._sourcefile),
 		    'snapshot_date':   self._get_filedate(snapshot_compressed),
-		    'qshot_version':   qshot.__detailed_version__,
+		    'qshot_version':   qshot.__version__,
 		    'snapshot':       True,
 		    'publish':        False,
 		    'default_screengrab': default_screengrab,
-		    'qshot_version':  qshot.__detailed_version__,
+		    'qshot_version':  qshot.__version__,
 		    'environment':   {
 		        'os':             platform.platform(),
 		        'hostname':       socket.gethostname(),
@@ -343,7 +343,7 @@ class RegisterDb(object):
 ##		                   software        = metadata['software'],
 ##		                   sourcefile_date = metadata['sourcefile_date'],
 ##		                   snapshot_date   = metadata['snapshot_date'],
-##		                   qshot_version   = qshot.__detailed_version__
+##		                   qshot_version   = qshot.__version__
 ##		                   )
 
 		self._resolve_entities()

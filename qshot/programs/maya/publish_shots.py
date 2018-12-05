@@ -380,7 +380,7 @@ class MayaPublish(object):
 		#s['aspectRatio'] = cam.horizontalFilmAperture.get()
 		s['published']     = dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S')
 		s['svnRevision']  = scene.get_svn_revision()
-		s['qshotVersion'] = qshot.__detailed_version__
+		s['qshotVersion'] = qshot.__version__
 
 		cam = s['currentCamera']
 		if cam not in (None, 'None'):

@@ -219,7 +219,7 @@ class ViewContextMenu(QtGui.QMenu):
 			data['ERRLOG: first selected entity'] = (f.get('projectname'), f.get('code'),
 			                                        f.get('id'), f.get('entity_type'))
 			window = self.parent().topLevelWidget()
-			data['ERRLOG: page'] = window.qurrentPage
+			data['ERRLOG: page'] = window.currentPage()
 		except:
 			pass
 		return data
@@ -277,10 +277,16 @@ class ViewContextMenu(QtGui.QMenu):
 		data = self.first.sourcedata
 		if (data['entity_type'] == 'Task'\
 		    and all([x.sourcedata['link_type']=='Asset' for x in self.selected])):
-			import qshot.entities.asset.asset_actions as asset_actions
-			asset_actions._taskMenu_assetCommands(self)
+			import qshot.actions.create_files_gui as create_files_gui
+			create_files_gui.taskMenu_assetCommands(self)
 
-		if self.first.kolumnConfig['datatype'] in ('filmstrip', 'thumbnail'):
+		if self.first.kolumnConfig.datatype in ('filmstrip', 'thumbnail'):
+			self._addThumbnailMenu()
+			self.addSeparator()
+		elif self.first.kolumnConfig.code == 'hack':
+			# Strange new bug> After dropping a thumbnail on a view that ISN'T
+			# grouped, we suddenly get the wrong column here when the thumbnail is
+			# right clicked. Doesn't really matter, so just show the menu in any case
 			self._addThumbnailMenu()
 			self.addSeparator()
 		elif 'ListView' in str(self.parent()):
@@ -978,6 +984,12 @@ class CopyMenu(QtGui.QMenu):
 			self._copyRvLinkAction = makeAction(self, "Copy Rv Link",#  (Control+R)",
 			                                    lambda x: self.signal_copyUrl.emit('rv'),
 			                                    icon = qicons.apps.rv)
+		elif self.page_type=='Assetfile':
+			ent = self.parent().selectedEntities()[0]
+			if ent['format'] in ('imseq', 'movie'):
+				self._copyRvLinkAction = makeAction(self, "Copy Rv Link",#  (Control+R)",
+					                                lambda x: self.signal_copyUrl.emit('rv'),
+					                                icon = qicons.apps.rv)
 		#ac.setShortcut('Ctrl+L')
 		self.addSeparator()
 
@@ -993,6 +1005,9 @@ class CopyMenu(QtGui.QMenu):
 		self.addSeparator()
 		makeAction(self, 'Copy Column Data',
 		           lambda *x: view.CONTROLLER.copyData(view, setClipboard=True))
+		if qshot.DEV:
+			makeAction(self, 'Copy Column Data Beta',
+			           lambda *x: view.CONTROLLER.copyDataBeta(view, setClipboard=True))
 ##		makeAction(self, 'Copy All Columns',
 ##		           lambda *x: self._copyColumns(visibleOnly=False))
 		self.addSeparator()
@@ -1280,6 +1295,7 @@ class ExportMenuController(QtCore.QObject):
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'ExportMenuController',
 		                                       persistent=False)
 		self.where = where
+		self.actions = None
 		self.entity_type = entity_type
 		self.makeActions()
 		self.menu = ExportMenu(parent, self.entity_type, self.actions)
@@ -1305,17 +1321,17 @@ class ExportMenuController(QtCore.QObject):
 				'enabled':  qshot._LOCATION not in ('external','animando'),
 			    'tooltip':  qhelp.shot_export_mov},
 
-			'export_entitylist_webpage': {
+			c.EXPORT_ENTITYLIST_HTML: {
 			    'label':    'Export '+entity_name+"List WebPage",
-			    'callback': lambda: self.signal_command.emit('export_entitylist_webpage', {}),
+			    'callback': lambda: self.signal_command.emit(c.EXPORT_ENTITYLIST_HTML, {}),
 			    'icon':     qicons.filetypes.webpage,
 			    'tooltip':  ('Save a web page containing a basic list of all visible %s, \n'
 			                 'including thumbnails and an area where those who prefer \n'
 			                 'analogue can write comments.') % entity_plural},
 
-			'export_entity_gallery_webpage': {
+			c.EXPORT_GALLERY_HTML: {
 			    'label':    'Export '+entity_name+" Gallery",
-			    'callback': lambda: self.signal_command.emit('export_entity_gallery_webpage', {}),
+			    'callback': lambda: self.signal_command.emit(c.EXPORT_GALLERY_HTML, {}),
 			    'icon':     qicons.filetypes.webpage,
 			    'tooltip':  ('Save a web page containing a gallery of all visible %s. \n'
 			                 'Print it out and use it for wrapping Christmas presents.') % entity_plural},
@@ -1326,19 +1342,38 @@ class ExportMenuController(QtCore.QObject):
 			    'icon':     qicons.logos.MicrosoftExcel,
 			    'tooltip':  ('Export visible data to an Excel spreadsheet')},
 			}
-		if self.entity_type=='Shot' and self.appx.projectname=='solan3':
-			# This shouldnt be visible in toolbar menu - only selected?
-			self.actions['carlos_window'] = {
-				'label':    'Export Annotated Thumbnails',
-				'callback': lambda: self.exportAnnotatedThumbnails(),
-				'icon':     qicons.fileicons.image,
-				'tooltip':  ("Carlos' Pretty Window")}
 
+		if self.entity_type in ('Sequence', 'Shot'):
+			for operation, step in [('start','anim'),('end','anim'),
+				                    ('start','light'),('end','light')]:
+				label = ('{} {}'.format('Starting' if operation=='start' else 'Ending',
+					                    'Animation' if step=='anim' else 'Lighting'))
+				callback = lambda x, op=operation, st=step: \
+				    self.signal_command.emit(c.EXPORT_FREDSFUNKYFLYER,
+				                             {'operation': op, 'step': st})
+				self.actions['%s_%s_%s' % (c.EXPORT_FREDSFUNKYFLYER, step, operation)] = {
+					'label':    label,
+					'callback': callback,
+					'icon':     qicons.filetypes.webpage,
+					'tooltip':  ('Arntzen wanted this')}
+
+		try:
+			# https://github.com/qvistenanimation/qshot/issues/36
+			# Cannot get app.project while building subpage, because App asks
+			# the page, and it doesnt exist yet
+			if self.entity_type=='Shot' and self.appx.projectname=='solan3':
+				# This shouldn't be visible in toolbar menu - only selected?
+				self.actions['carlos_window'] = {
+					'label':    'Export Annotated Thumbnails',
+					'callback': lambda: self.exportAnnotatedThumbnails(),
+					'icon':     qicons.fileicons.image,
+					'tooltip':  ("Carlos' Pretty Window")}
+		except:
+			print('Carlos Window error')
 
 	def exportExcel(self):
 		self.signal_command.emit('export_excel', {})#{'headers': headers, 'data': data})
 		self.showPopupMessage(' Exported Excel file to c:/qvisten_pipeline ')
-
 
 	def exportAnnotatedThumbnails(self):
 		self.appx.gui.setBusyCursor()
@@ -1350,7 +1385,6 @@ class ExportMenuController(QtCore.QObject):
 		import qshot.projects.solan3.carlos_thumbnails as carlos
 		carlos._showInQshot(self.appx.window, shots)
 		self.appx.gui.setArrowCursor()
-
 
 	def showPopupMessage(self, message):
 		if self.where == 'contextMenu':
@@ -1367,6 +1401,7 @@ class ExportMenu(QtGui.QMenu):
 
 	def __init__(self, parent, entity_type, actions):
 		super(ExportMenu, self).__init__(parent)
+		#isinstance(actions, ExportMenuController.actions)
 		self.DICT = self.__dict__
 		self.useSelectedRows = False
 
@@ -1378,12 +1413,19 @@ class ExportMenu(QtGui.QMenu):
 			makeAction(self, **actions['export_selected_mov'])
 			self.addSeparator()
 
+		if entity_type in ('Shot','Sequence'):
+			makeAction(self, **actions[c.EXPORT_FREDSFUNKYFLYER+'_anim_start'])
+			makeAction(self, **actions[c.EXPORT_FREDSFUNKYFLYER+'_anim_end'])
+			makeAction(self, **actions[c.EXPORT_FREDSFUNKYFLYER+'_light_start'])
+			makeAction(self, **actions[c.EXPORT_FREDSFUNKYFLYER+'_light_end'])
+			self.addSeparator()
+
 		makeAction(self, **actions['export_excel'])
 		self.addSeparator()
 
 		if entity_type	in ('Shot', 'Asset', 'Sequence'):
 			makeAction(self, **actions['export_entitylist_webpage'])
-			makeAction(self, **actions['export_entity_gallery_webpage'])
+			makeAction(self, **actions[c.EXPORT_GALLERY_HTML])
 
 		if 'carlos_window' in actions:
 			self.addSeparator()

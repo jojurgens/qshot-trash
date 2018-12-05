@@ -1,5 +1,17 @@
-"""Misc commands called from gui. Unlike actions; these are not dependent on the gui"""
+"""
+Misc commands called from gui. Unlike actions; these are not dependent on the gui
+
+This kind'a overlaps with qshot.actions - really not certain how to (and if)
+separate actions that rely on the gui, straightforward commands and more comple  stuff.
+I any case, there *may* be Frode/Ray scrips that still use this, so leave it as is.
+
+Maybe the logic should be that commands are straightforward functions that
+do just one thing, whereas actions are more complex, do more and support
+threading, gui callbacks and so on.
+"""
+import subprocess
 import qshot
+from qshot import constants as c
 from qshot import Path
 import qshot.projectpaths.projectpaths as prp
 
@@ -83,26 +95,6 @@ def get_versiondir(version, *x, **xx):
 	#s4 = get_shotdir('knutsen', 'q002.0', 'q002.0_s001.0', projectpaths=pp)
 
 
-def open_dir(entity_type, entity, projectpaths=None, callback=None, widget=None):
-	if entity_type == 'Shot':
-		path = get_shotdir(entity, projectpaths)
-	if entity_type == 'Version':
-		# 33893s - merge with C:\qvisten_pipeline\qshot-dev\qshot\entities\shot\page\shot_actions.py
-		import qshot.projectpaths.version_path as vpath
-		path = vpath.get_path(entity).parent
-	if not path.exists():
-		if callback:
-			return callback(entity_type, entity, projectpaths, path, False)
-		else:
-			raise OSError(path)
-
-	if path not in ('','.',None):
-		path.startfile()
-
-	if callback:
-		return callback(entity_type, entity, projectpaths, path, True)
-	return path
-
 
 def get_asset_thumbnail(projectname, assetname, errors='warn'):
 	"""
@@ -173,25 +165,39 @@ def get_asset_tasks(projectname, assetname, data_only=True):
 # ------------------------------------------------------------------------------
 
 
-def export_webpage(what, entities):
+def export_webpage(what, entities, **kwargs):
 	entity_type = entities[0]['entity_type']
-	import qshot.apps.print_list as print_list
+	import qshot.apps.export_data as export_data
 
-	if what == 'export_entity_gallery_webpage':
-		print_list.print_shot_gallery(entities)
+	if what == c.EXPORT_GALLERY_HTML:
+		export_data.print_shot_gallery(entities)
 
-	elif entity_type in ('Shot','Sequence') and what == 'export_entitylist_webpage':
-		print_list.print_shotlist(entities)
+	elif entity_type in ('Shot','Sequence') and what == c.EXPORT_ENTITYLIST_HTML:
+		export_data.print_shotlist(entities)
 
-	elif entity_type == 'Asset' and what == 'export_entitylist_webpage':
-		print_list.print_assetlist(entities)
+	elif entity_type == 'Asset' and what == c.EXPORT_ENTITYLIST_HTML:
+		export_data.print_assetlist(entities)
 
+	elif what.startswith(c.EXPORT_FREDSFUNKYFLYER):
+		if not isinstance(entities[0], basestring):
+			if entities[0]['entity_type']=='Shot':
+				entities = set([x['seqname'] for x in entities])
+			else:
+				entities = [x['code'] for x in entities]
+		#export_data.funky_fred(kwargs['operation'], kwargs['step'], entities)
+		command = ('{python} {pyfile} {seqnames} {operation} {step}'
+		           .format(python = qshot._PYTHON,
+		                   pyfile = Path(qshot.ROOT, 'apps/export_data/freds_funky_flyer.py'),
+		                   seqnames = ','.join(entities),
+		                   **kwargs))
+		print(command)
+		subprocess.Popen(command)
 	else:
 		raise Exception('Unsupported entity type')
 
 
 def export_excel(what, headers, data, callback=None):
-	import qshot.apps.print_list.export_excel as export_excel
+	import qshot.apps.export_data.export_excel as export_excel
 	rowdata_new = []
 	for row in data:
 		for i, col in enumerate(row):

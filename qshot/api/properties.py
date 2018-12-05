@@ -6,6 +6,7 @@ __all__ = ['ColumnSchemaError', 'ColumnSchemaCache',
 import time
 from fnmatch import fnmatch
 import qshot
+from qshot import constants as c
 import qshot.sql.model as m
 from qshot.sql.model import CustomColumn, ColumnSchema
 
@@ -46,10 +47,17 @@ class ColumnSchemaCache(object):
 				        " AND project_id=%i AND retired=0") % (link_type, project.id)
 			schemas = db.execute(querystr)
 			for sch in schemas:
+				# Add some extra data to each schema record
 				sch['project'] = project
 				sch['entity_type'] = 'ColumnSchema'
+				# Cast `default_value` to correct type (always stored as string in db)
+				_convert_datatype(sch['datatype'], sch, key='default_value')
 
+			# Cast to cache.CachedEntity
 			schemas = map(cache.CachedEntity, schemas)
+
+			# Keep track of all Project/entity_type schemas that have been
+			# fetched from db, for caching use
 			self._schemas[key] = schemas
 
 			schema_dict = {}
@@ -133,7 +141,7 @@ def get_column_name(link_type, project, code):
 		code = '%s/%s/%s' % (project.code.lower(), link_type, code.lower())
 	return code
 
-def set_data(entity, schema, value, commit=COMMIT):
+def set_data(entity, schema, value, add_to_session=True, commit=COMMIT):
 	##"""
 	##``entity`` - a resolvable entity, hash or database id
 	##
@@ -170,7 +178,7 @@ def set_data(entity, schema, value, commit=COMMIT):
 	##if not schema:
 	##	raise ColumnSchemaError('Found no schema for column %s' % code)
 	# Look for existing property on entity and use that - or create new one
-	propts = [x for x in entity[qshot.C.properties] if x.code==schema.code]
+	propts = [x for x in entity[c.CUSTOM_COLUMNS] if x.code==schema.code]
 	if len(propts) > 1:
 		# Oh darn, something's not working
 		raise qshot.exc.FindOneError("Found more than one CustomColumn named '%s' on entity '%s'"
@@ -188,8 +196,8 @@ def set_data(entity, schema, value, commit=COMMIT):
 		    entity.entity_type.lower(): entity
 		}
 		propt = CustomColumn(**args)
-		if commit:
-			propt.add_to_session(True)
+		if add_to_session or commit:
+			propt.add_to_session(commit)
 
 	return propt
 
@@ -211,10 +219,10 @@ def fetch(entitylist, inject=True):
 	#print('{0:.2f} sec: {1}'.format(time.time()-tm, querystr))
 	#print('Custom columns: {0:.2f} sec'.format(time.time()-tm))
 
-	coldata_dict = dict((s['id'],{}) for s in entitylist)
+	cols_per_shot = dict((s['id'],{}) for s in entitylist)
 	errors = []
 	for prop in coldata:
-		coldata_dict[prop['shot_id']][prop['code']] = prop
+		cols_per_shot[prop['shot_id']][prop['code']] = prop
 		col_schema = ColumnSchemaCache._schemas_by_code.get(prop['code'])
 		prop['schema'] = col_schema
 		if not col_schema:
@@ -229,22 +237,40 @@ def fetch(entitylist, inject=True):
 
 	asset_ids = []
 	for s in entitylist:
+		# For each entity, add existing CustomColumn values as if they were
+		# normal attributes on the actual entity. When no CustomColumn record
+		# exists for given entity, add the default value as defined by the
+		# column's schema.
+		#
+		# For example, if we have a custom column named `foo`, with default
+		# value 'bar' - for each shot we set shot.foo to the value of the
+		# corresponding `foo` CustomColumn record - OR we set it to 'bar' on
+		# any shot that has no CustomCOlumn entry for `foo`.
 		s['_properties'] = {}
 		s['_property_schema'] = {}
-		for entry in schemas:
-			code = entry['code']
+		for col_schema in schemas:
+			code = col_schema['code'] # CustomColumns are named {projctname}/{entity_type}/{colname}
 			colname = code.split('/')[-1]
-			if code in coldata_dict[s['id']]:
-				propt = coldata_dict[s['id']][code]
-				s['_properties'][colname] = propt
-				s[colname] = _convert_datatype(propt)['value']
+
+			if code in cols_per_shot[s['id']]:
+				# CustomColumn record exists for current column on current entity
+				col = cols_per_shot[s['id']][code]
+				s['_properties'][colname] = col
+
+				_convert_datatype(col['schema']['datatype'], col)['value']
+				s[colname] = col['value']
+
 			else:
+				# No value exists for current column on this entity. Use default
+				# value, as defined in ColumnSchema
 				s['_properties'][colname] = None
-				s[colname] = ''
-			if s[colname] and entry['datatype']=='assetlist':
+
+				s[colname] = col_schema['default_value']
+
+			if s[colname] and col_schema['datatype']=='assetlist':
 				asset_ids.extend(s[colname])
 
-	# For any assetlist columns, replace ids with caced asset data
+	# For any assetlist columns, replace ids with cached asset data
 	if asset_ids:
 		_resolve_entities(asset_ids, entitylist, schemas)
 
@@ -269,35 +295,35 @@ def _resolve_entities(asset_ids, entitylist, schemas):
 					                        'type': 'NO IDEA'}))
 				ent[colname] = hackadoodle
 
-
-
-def _convert_datatype(propt, in_place=True):
-	schema = propt['schema']
-	if schema['datatype']=='str':
-		value = propt['value']
-	elif schema['datatype']=='int':
-		value = int(propt['value'])
-	elif schema['datatype']=='float':
-		value = float(propt['value'])
-	elif schema['datatype']=='bool':
-		value = propt['value']=='True'
-	elif schema['datatype']=='assetlist':
-		if propt['value']:
+def _convert_datatype(datatype, data, key='value', in_place=True):
+	if data[key]=='' and datatype in ('int', 'float', 'bool'):
+		#qshot.RAISE_HELL('CustomColumn value doesnt match schema datatype') Doesnt really matter, does it?
+		return None
+	if datatype=='str':
+		value = data[key]
+	elif datatype=='int':
+		value = int(data[key])
+	elif datatype=='float':
+		value = float(data[key])
+	elif datatype=='bool':
+		value = data[key] in ('True', '1')
+	elif datatype=='assetlist':
+		if data[key]:
 			try:
-				value = propt['value'].replace(', ', ',')
+				value = data[key].replace(', ', ',')
 				value = map(int, value.split(','))
 			except:
 				value = []
 		else:
 			value = []
-	elif schema['datatype'] in ('date','datetime'):
-		#raise NotImplementedError('date/daatetime')
+	elif datatype in ('date','datetime'):
+		qshot.RAISE_HELL('date/daatetime')
 		value = None
 
 	if in_place:
-		propt['_original_value'] = propt['value']
-		propt['value'] = value
-		return propt
+		data['_original_'+key] = data[key]
+		data[key] = value
+		return data
 	else:
 		return value
 

@@ -44,12 +44,46 @@ def Assetfile_injectValue(self, columnName, entities):
 	result = self.pageGrid.LOADER.load17(cond, injectRows2018=True)
 	self.pageGrid.MODEL.layoutChanged.emit()
 
+from qshot import Path
+def resolve_gallery_path(entity, check_exists=True):
+	import qshot.projectpaths.fix_paths as fix_paths
+	exists = None
+	path = fix_paths.join_projectdir(entity['project'], entity['path_origin'])
+	if check_exists:
+		if not Path(path).exists():
+			path = fix_paths.join_projectdir(entity['project'], entity['path'])
+			if not Path(path).exists():
+				exists = False
+		else:
+			exists = True
+	if entity['format'] == 'imseq':
+		path = Path(path).splitnum('#', join=True)
+	return path, exists
+
+
+def copyGalleryRvLinkShitHack(entity, widget):
+	import urllib
+	from qshot.qt import QtGui
+	path, exists = resolve_gallery_path(entity)
+	if exists is False:
+		QtGui.QMessageBox.warning(widget, 'No such thing', "Couldn't find %s" % path,
+		                          QtGui.QMessageBox.Ok)
+		return ''
+	else:
+		if entity['format'] in ('mov', 'imseq'):
+			url = 'http://qlink/?rvlink=%s' % urllib.quote('-l -play ' +  path)
+		else:
+			url = 'http://qlink/?rvlink=%s' % urllib.quote('-l ' +  path)
+		clipboard = QtGui.QApplication.clipboard()
+		clipboard.setText(url)
+
+
 def openFileComand2016(entity, force_external_app=False, rv=False):
 	import os
 	import subprocess
 	from qshot import Path
-	import qshot.projectpaths.fix_paths as fix_paths
 	import qconfig.environment as qenv
+	import qshot.projectpaths.fix_paths as fix_paths
 
 	path = Path(entity['path'])
 
@@ -67,7 +101,6 @@ def openFileComand2016(entity, force_external_app=False, rv=False):
 			return 'missing', path
 
 	elif entity['format'] == 'movie':
-		#path = fix_paths.join_projectdir(entity['project'], entity['path_origin'])
 		if not path.exists():
 			if not entity['path_origin']:
 				return 'missing', path
@@ -76,17 +109,9 @@ def openFileComand2016(entity, force_external_app=False, rv=False):
 			if not path.exists():
 				return 'missing', path
 
-		for vlc in (r"C:\Program Files (x86)\VideoLAN\VLC\vlc.exe",
-		            r"S:\pipeline\programfiles\video\VideoLAN\vlc.exe"):
-			if Path(vlc).exists():
-				#--fullscreen
-				cmd = '"%s" "%s" --loop' % (vlc, unicode(path).replace('/','\\'))
-				#bat = Path().tempfile('qshot_vlc', '.bat').write(cmd)
-				process = subprocess.Popen(cmd)
-				print cmd
-				#prinxt process.communicate()
-				#bat.remove()
-				return True, path
+		import qshot.actions.run_script as acrun
+		acrun.play_in_vlc(path)
+		return True, path
 
 	elif force_external_app:
 		os.startfile(path)

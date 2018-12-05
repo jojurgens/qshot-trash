@@ -218,60 +218,6 @@ class EntityPage(object):
 	        'GridContextMenuX_module': qshot.gui.menus
 	    }
 	}
-	#_config_overrides = {
-	#    'classes': {
-	#        'GridContextMenuX': computer_menu.ViewContextMenu,
-	#        'GridContextMenuX_module': computer_menu
-	#    },
-	#    'pageConfig2017': {
-	#       'sidebar_width': 280
-	#       'hideSidePanelFuckYouVeryMuch
-	#       'sidebar_width': 280,
-	#       'auto_load': True,
-	#       'has_subtabs': False,
-	#       'has_toolbar': True,
-	#       'gridViews-2017': ['grid'],
-	#       'has_subtabs': False,
-	#        'side_tabs': [('CustomTabTest', {'class': CustomTabTest, 'code': 'CustomTabTest',
-	#                                         'name': 'CustomTabTest', 'icon': qicons.actions.edit_document.QIcon,
-	#                                         'args': {}})]
-	#    },
-	#    'gridConfig2017': { 'cardWidth': 300,
-	#        'thumbnailRatio': 1,
-	#        'defaultGrouping': 'category'
-
-	# Controller options:
-	##	'acceptDropXXX': acceptDropXXX,
-	##	'enableDragXXX': enableDragXXX,
-    ##
-	##	#'grouping2016': grouping2016,
-	##	'defaultGrouping': defaultGrouping,
-	##	'sort2016': sort2016,
-	##	'defaultSorting': defaultSorting,
-    ##
-	##	'config_page':config_page,
-	##	'focusShit':  focusShit,
-	##	'addCustomColumns': addCustomColumns,
-    ##
-	##	'delegates':  {
-	##        'instaLoadThumbnail': instaLoadThumbnail,
-	##        'cardWidth': cardWidth,
-	##        'thumbnailRatio': thumbnailRatio,
-	##        'alternatingRowColors': alternatingRowColors,
-	##        'highlightSelectedRow': highlightSelectedRow,
-	##        'hoverCells': hoverCells,
-	##        'hoverRows': hoverRows,
-	##        'showHorizontalLines': showHorizontalLines,
-	##        'showVerticalLines': showVerticalLines,
-	##        'minimumColumnWidth': minimumColumnWidth,
-	##        'minimumRowHeight': minimumRowHeight,
-	##        'maximumRowHeight': maximumRowHeight,
-	##        'rowHeight': rowHeight or minimumRowHeight,
-	##        'showGridLines': showGridLines,
-	##        'showColumnBorders': showColumnBorders,
-	##        'showTree': showTree,
-	##        'showBottomBorder': showBottomBorder,
-	## fuck no
 
 	# Refactor Page.__init__ @934034
 	def __init__(self, parent, APPX, project,
@@ -328,7 +274,7 @@ class EntityPage(object):
 					qshot.RAISE_HELL('class has deprecated method: %s' % x)
 
 		# We register each page as widgets in the app, even though they're not
-		# actually QWidgets. Doesnt matter (for now)
+		# actually QWidgets. Doesn't matter (for now)
 		self.app18 = qshot.core.connect_app2018(self, APPX, 'Page')
 		isinstance(APPX, qshot.application.QshotApp)
 
@@ -346,6 +292,7 @@ class EntityPage(object):
 
 		# Store references to windows that are children of this page
 		self._pageWindows = {}
+
 
 		self.project = project
 		self.projectname = project['code'] if project else ''
@@ -406,17 +353,28 @@ class EntityPage(object):
 		self.toolBar = self.GUI.toolBar
 		self.sub_tabs = self.GUI.sub_tabs
 		self.sidebar = self.GUI.sidebar
-		self.details = self.GUI.details
-		self.panels = self.GUI.panels
+		#self.details = self.GUI.details # BROKEN!
 
 		# rename stuff to this
 		self.rightPane = self.GUI.rightPane
 		self.bottomPane = self.GUI.sub_tabs # oh, what a mess
 		self.detailsTab = self.GUI.details
 
+		self.PANELS = entity_page_gui.PanelManager(self)
+
 		self._init_slots_after_build()
 		self._afterBuild()
 		self._internal['built'] = True
+
+	@property
+	def panels(self):
+		qshot.RAISE_HELL('Page.panels')
+		return self.GUI.panels
+
+	@property
+	def details(self):
+		qshot.RAISE_HELL('Page.details')
+		return self.GUI.details
 
 	def build(self, *args, **kwargs):
 		qshot.RAISE_HELL('buildPage')
@@ -749,6 +707,7 @@ class EntityPage(object):
 		self._loadlog.debug("%s page _on_sidebar_filters_changed() - caller: %s" \
 				      % (self.page_type, caller))
 		caller += '/_on_sidebar_filters_changed'
+
 		if self.config_page.is_subtab:
 			qshot.RAISE_HELL("_on_sidebar_filters_changed isn't supposed to be called on subtabs, I think...")
 
@@ -949,12 +908,13 @@ class EntityPage(object):
 			infoPanel.load(firstrow, notePanel.NoteApp.context.notes)
 
 
-	def _on_received_drop(self, view, cell, dropped):
-		"""Signalled fom view (receivedDropShit);  Page.addImage()
+	def _on_received_drop(self, view, rowData, dropped):
+		"""
+		Signalled from view (receivedDropShit);  Page.addImage()
 		Overidden by Gallery page to add images to gallery."""
 		self._log.debug('')
-		import qshot._compat.qgrid_dragdrop
-		qshot._compat.qgrid_dragdrop.entityPage_receiveDrop(self, view, cell, dropped)
+		from qshot.gui.pages.qgrid_dragdrop import pageHandleDrop
+		pageHandleDrop(self, view, rowData, dropped)
 
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
@@ -1053,23 +1013,12 @@ class EntityPage(object):
 		self.widget.signal_somethingHappened.emit(what, args)
 
 	def _on_hotkey_pressed(self, hotkey):
-		if hotkey == 'Ctrl+C' and not self.pageGrid.view3().isEditing:
-			self.widget.signal_command.emit('copy_link',
-						                    {'page': self,
-						                     'time_called': time.time(),
-						                     'secretArgument':2309309})
-
-		elif hotkey == 'Ctrl+V' and not self.pageGrid.view3().isEditing:
-			self.widget.signal_command.emit('paste_link',
-						                    {'secretArgument':2309309})
-
-			return
-		#elif (hasattr(self, 'rightPane') and hotkey in ('Ctrl+S','Ctrl+R',
 		if self.notePanel() \
 		   and hotkey in ('Ctrl+S','Ctrl+R','Ctrl+N','Ctrl+D','Ctrl+K'):
 			if hotkey=='Ctrl+N':
 				self.gui._ensureNotepanelVisible()
 			self.notePanel()._on_hotkey_pressed(hotkey)
+
 		elif hotkey in ('Escape','Esc','esc'):
 			if hasattr(self, 'custom_filter') and self.custom_filter():
 				self.sidebar.clear_custom_search()
@@ -1107,7 +1056,10 @@ class EntityPage(object):
 		elif what=='move_shots':
 			import qshot.sm.gui.shotform_scratch as details_scratch
 			details_scratch.move_shots(self)
+
 		elif what == 'open_dir':
+			self.cmd_open_dir(args)
+		elif what == 'open_dir_signalBanana':
 			self.cmd_open_dir(args)
 
 		elif what == 'open_dir_2018':
@@ -1115,10 +1067,7 @@ class EntityPage(object):
 			if not entities:
 				self.app18.gui.show_warning('Nothing selected.')
 				return
-			self.app18.gui.open_dir(entities, **args)
-
-		elif what == 'open_dir_signalBanana':
-			self.cmd_open_dir(args)
+			self.app18.open_dir(entities, **args)
 
 		elif what == 'reload_subtab':
 			if hasattr(self, 'PARENT_DETAILS_PAGE'):
@@ -1245,22 +1194,19 @@ class EntityPage(object):
 
 	def addImage(self, operation, paths=None): # perhaps move to app
 		self._log.info(u"EntityPage.addImage(what='%s', paths=%s)" % (operation, operation))
-		selected = self.pageGrid.view3().getSelected() or [None] ## self.selectedEntities()
+		selected = self.pageGrid.view3().getSelected() or [None]
 		if operation in (c.THUMBNAIL_SCREENGRAB, c.GALLERY_SCREENGRAB):
 			import qshot.qt.tank.screen_grab as tankthumb
-			# hack alert!
-			#if self.page_type in ('Shot','Sequence','Version','Project'):
-				# thumbnailRatio
 			if str(self.config_page.gridConfig.get('thumbnailRatio',0)).startswith('1.7'):
 				ratio = '16:9'
 			else:
 				ratio = '1:1'
+
 			dlg = tankthumb.ScreenGrabDialog(self.widget, aspectRatio=ratio)
-			#dlg.grabbedImages.connect(
-			#    lambda x: self._command_delegator('gallery_screengrab', {'paths': x}))
 			def callback(sel, images):
 				self._on_received_drop(None, sel, images[-1])
-			dlg.grabbedImages.connect(lambda images, sel=selected[0]: callback(sel, images))
+			dlg.grabbedImages.connect(
+			    lambda images, sel=selected[0]['sourcedata']: callback(sel, images))
 			dlg.capture()
 			dlg.exec_()
 
@@ -1271,19 +1217,20 @@ class EntityPage(object):
 			paths = []
 			mimedata = QtGui.QApplication.clipboard().mimeData()
 			if mimedata.hasImage():
-				paths = (Path().tempdir() / 'qshot_pasted_images/img.png').append_date(now=True)
+				paths = Path(Path().tempdir(),
+				             'qshot_pasted_images/img.png').append_date(now=True)
+				paths.parent.mkdir()
 				image = QtGui.QApplication.clipboard().image()
 				image.save(paths)
 			elif mimedata.hasUrls():
 				paths = [url.toLocalFile() for url in mimedata.urls()]
-				#self._on_received_drop(None, selected[0], paths)
 			else:
 				self.app18.gui.show_warning('No image found in memory')
 				return
 
 			# Add the image to Qshot. This just uses the same code as the drag'n drop
 			# functionality. A bit ugly, but gets the job done
-			self._on_received_drop(None, selected[0], paths)
+			self._on_received_drop(None, selected[0].sourcedata, paths)
 
 	def cmd_thumbnail_command(self, operation):
 		self._log.info('Thumbnail command: %s' % operation)
@@ -1323,36 +1270,34 @@ class EntityPage(object):
 			return
 
 		entities = [x.sourcedata for x in rows]
-		self.app18.gui.open_dir(entities)
+		self.app18.open_dir(entities)
 
 	def cmd_create(self):
 		self._log.debug('')
 		def callback(records):
 			self._log.debug('After save callback')
-			if self.page_type in ('Asset', 'Shot', 'Sequence'):
-				# Updating grid not supported on progressively loaded pages yet
-				new_ids = [r['id'] for r in records]
-				# Just reloading won't work in some cases, so make a new filter whereby we
-				# load all currently loaded rows, plus the entity that was just created
-				load_ids = [x['id'] for x in self.ENTITY_LIST2]
-				load_ids.extend(new_ids)
-				self.loadManager.gigaLoad(filters = {'conditions': {'conditions': [['id', 'is', load_ids]],
-					                                    'operator': 'and'},
-					                     'operator': 'and'},
-					                  caller = 'cmd_create',
-					                  select_rows = new_ids,
-					                  emit_selection_changed = True)
-			else:
-				cond = {
-					'conditions': {
-					    'conditions': [['id', 'is', [x['id'] for x in records]]],
-					    'operator': 'and'}}
-				self.loadManager.gigaLoad(cond, injectRows2018=True)
 
-				if self.page_type == 'Asset':
-					# stupid hack
-					import qshot.entities.asset.page.asset_columns as asscol
-					asscol.refresh_sidebar_after_adding_new_asset_type(self)
+			# Updating grid not supported on progressively loaded pages yet
+			new_ids = [r['id'] for r in records]
+
+			# Just reloading won't work in some cases, so make a new filter whereby we
+			# load all currently loaded rows, plus the entity that was just created
+			load_ids = [x['id'] for x in self.ENTITY_LIST2]
+			load_ids.extend(new_ids)
+			cond = {
+		        'conditions': {
+		            'conditions': [['id', 'is', load_ids]],
+		            'operator': 'and'},
+		        'operator': 'and'}
+			self.loadManager.gigaLoad(filters = cond,
+		                              caller = 'cmd_create',
+		                              select_rows = new_ids,
+		                              emit_selection_changed = True)
+
+			#if self.page_type == 'Asset':
+			#	# stupid hack - but that function is gone
+			#	import qshot.entities.asset.page.asset_columns as asscol
+			#	asscol.refresh_sidebar_after_adding_new_asset_type(self)
 
 		import qshot.gui.create_entities as cr
 		gui = cr.show_dialog(self.widget, self.app18, self.page_type,
@@ -1569,6 +1514,7 @@ class PageGridConfig(sdict):
 	pass
 
 
+
 # From 2.7- right pane is kind'a broken in 3.0 at the moment, so leave this
 # here and see if we'll need it
 def __onSwitchTabsRight(self, tabnum):
@@ -1599,21 +1545,3 @@ def __onSwitchTabsRight(self, tabnum):
 			self.note_widget.headerWidget.titleLabel.setText('\n'+selected[0]['code'])
 		except:
 			pass
-
-
-def __currentMainTab(self, errors='ignore'):
-	if hasattr(self, 'PARENT_DETAILS_PAGE'):
-		return self.PARENT_DETAILS_PAGE.DADDY.currentMainTab()
-	if not self.GUI.hasMainTabs():
-		if errors=='ignore':
-			return self
-		else:
-			print('This page has no mainTabs')
-		if errors=='strict':
-			raise qshot.exc.UserError('This page has no mainTabs')
-	else:
-		curr = self.page_layout.shitTab.currentIndex()
-		if curr==0:
-			return self
-		else:
-			return self.tab_details

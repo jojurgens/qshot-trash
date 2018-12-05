@@ -120,8 +120,8 @@ del(statuses)
 
 PIPELINE_STEPS = _(
     steps = _(Asset    = ('design',
-                          'sculpt',
-                          'mockup',
+                          #'sculpt',
+                          #'mockup',
                           'model',
                           'look',
                           'fur',
@@ -138,6 +138,8 @@ PIPELINE_STEPS = _(
                           'cache_anim',
                           'assetsim',
                           'vfx',
+                          'clothsim',
+                          'hairsim',
                           'light',
                           'preview',
                           'render',

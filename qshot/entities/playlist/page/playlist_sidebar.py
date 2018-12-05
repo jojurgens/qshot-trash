@@ -11,8 +11,10 @@ import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 
+class SideBar(sidebar.SideBar):
+	page_type = 'VaginaMonokkel' # do we need this?
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(PlayItem)')
 
-class SideBarGui(sidebar.SideBarGui):
 	def _boxConfig2018(self):
 		bx18 = qshot.odict()
 
@@ -31,12 +33,6 @@ class SideBarGui(sidebar.SideBarGui):
 		#}
 		self.setBoxDefaults(bx18)
 		return bx18
-
-
-class SideBar(sidebar.SideBar):
-	page_type = 'VaginaMonokkel' # do we need this?
-	_guiClass = SideBarGui
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(PlayItem)')
 
 	def getSidebarFilters(self, caller='?'):
 		filters = self.get_standard_filters(caller)

@@ -264,7 +264,7 @@ def submit_from_nuke(nukefile = '',
 	    'hosts':        NUKECONF.hosts,
 	    'omithosts':    NUKECONF.omit_hosts,
 	    'reservations': NUKECONF.reservations,
-	    'notes':       'Submitted from %s\nQshot version %s' % (__file__, qshot.__detailed_version__),
+	    'notes':       'Submitted from %s\nQshot version %s' % (__file__, qshot.__version__),
 	    'retrysubjob':  NUKECONF.retrysubjob,
 	    'retrywork':    NUKECONF.retrywork,
 	    'timeout':      NUKECONF.timeout,
@@ -548,7 +548,7 @@ def get_meta(nukefile, submitted_from, NUKECONF, UNITTEST=False):
 	write_path = writenodes and writenodes[0]['file'].value() or 'unknown'
 
 	meta = {
-	    '# qshot_version': qshot.__detailed_version__,
+	    '# qshot_version': qshot.__version__,
 	    '# submitted_with': __file__,
 	    '# render_settings': rset.__file__,
 	    '# render config class': NUKECONF.__class__.__name__,
@@ -558,7 +558,7 @@ def get_meta(nukefile, submitted_from, NUKECONF, UNITTEST=False):
 	    '# OUTPUT': write_path
 	}
 	#'qrender': qrender.__package_name__,
-	#'qshot': 'qshot %s' % qshot.__detailed_version__,
+	#'qshot': 'qshot %s' % qshot.__version__,
 	return meta
 
 

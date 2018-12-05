@@ -3,6 +3,7 @@ _all__ = ['ComboFilterBox']
 import datetime as dt
 import time
 
+import qshot.config.dbconfig as dconf
 import qshot.help
 from qshot import odict
 import qshot.loggers as loggers
@@ -20,13 +21,22 @@ import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox
 from qshot.entities.shot.page.shot_sidebar_qube import Box_Qube
 from qshot.entities.shot.page.shot_sidebar_qube import Box_Qube
 
-class SideBarGui(sidebar.SideBarGui):
-	_log = loggers.register_logger('qshot.SIDEBAR.SideBarGui')
+
+class SideBar(sidebar.SideBar):
+	page_type = 'Shot'
+	_log = loggers.register_logger('qshot.SIDEBAR.SideBar')
+
+	def __init__(self, *args, **kwargs):
+		tm = time.time()
+		self._log.nag('shot_sidebar.SideBar.__init__')
+		super(SideBar, self).__init__(*args, **kwargs)
+		tm, msg = qshot._timing._timing_message('build_sidebar', self.objectName(),
+		                                        'Sidebar DONE', tm)
+		self._log.info(msg)
 
 	def _boxConfig2018(self):
 		self._log.nag('')
 		from qshot.entities.shot.page.shot_sidebox_shotdata import Box_ShotData # avoid circular
-		DADDY = self.DADDY
 		pageConf = self.config_page
 		pageConf['stopMotion'] = pageConf['project']['technique'] == 'Stop Motion'
 
@@ -43,36 +53,25 @@ class SideBarGui(sidebar.SideBarGui):
 			bx18['sm_misc'] = {'boxClass': Box_ShotData,
 			                   'boxTitle': 'Shot Data'}
 
-		if pageConf['projectname'] in ('elias', 'kutoppen', 'solan3', 'sabeltann'):
+		if dconf.show_render_page.getbool(self.config_page['project']['id']):
 			bx18['qube']= {'boxClass': Box_Qube,
-			               'boxTitle': 'fuckedUP!'}
+			               'boxTitle': 'Qube'}
 
 		bx18['version_date']= {'boxClass': sidebar_datebox.ShotVersionDateBox,
 	                           'boxTitle': 'Version Date'}
 
 		bx18[c.sb_tasks] = {'boxClass': sidebar_box2.TaskFilterBox,
-		                    'entity_type': DADDY.page_type,
-		                    'projectname': DADDY._projectname,
-		                    'objectName': DADDY._WIDGETNAMEX+'/TaskBox',
+		                    'entity_type': self.page_type,
+		                    'projectname': self._projectname,
+		                    'objectName': self._WIDGETNAMEX+'/TaskBox',
 		                    'boxSuper': 'sidebar.Box',
 		                    'boxTitle': 'Tasks'}
 
-		self.setBoxDefaults(bx18)
+		boxCollapse = self.sideBarPrefs.get(c.sidebar_boxCollapsed, [])
+		for code, conf in bx18.items():
+			conf['boxCode'] = code
+			conf['boxCollapse'] = code in boxCollapse
 		return bx18
-
-
-class SideBar(sidebar.SideBar):
-	page_type = 'Shot'
-	_guiClass = SideBarGui
-	_log = loggers.register_logger('qshot.SIDEBAR.SideBar')
-
-	def __init__(self, *args, **kwargs):
-		tm = time.time()
-		self._log.nag('shot_sidebar.SideBar.__init__')
-		super(SideBar, self).__init__(*args, **kwargs)
-		tm, msg = qshot._timing._timing_message('build_sidebar', self.objectName(),
-		                                        'Sidebar DONE', tm)
-		self._log.info(msg)
 
 	def _change_task_status2(self, steps_statuses,
 	                         blockSignals=False): # @2qr21
@@ -234,7 +233,7 @@ class _Box_SmVfx(sidebar_box2.Box2):
 		import qshot.gui.sidebar.sidebar_filters as sbf
 		return sbf.Box_SmVfx__getGuiValues(self)
 
-	def applyBoxSettings(self, blockSignals=True): # _Box_SmVfx
+	def __applyBoxSettings(self, blockSignals=True): # _Box_SmVfx
 		statefulWidgets = self.statefulWidgets
 		settings = QtCore.QSettings(*qshot.__id__)\
 		    .value('widgets///'+self.objectName(), {})
@@ -251,13 +250,6 @@ class _Box_SmVfx(sidebar_box2.Box2):
 			if not blockSignals:
 				self.onChanged()
 				raise ArithmeticError('wasnt supposed to happen')
-
-
-if __name__ == '__main__':
-	print sorted([x for x in globals().copy()\
-				  if not x.startswith('_')
-				  and any([x.startswith(char) for char in list('ABCDEFGHIHJKLMNOPQRSTUVWXYZ')])
-				  and callable(globals()[x])])
 
 if __name__ == '__main__':
 	import qshot

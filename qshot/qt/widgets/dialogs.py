@@ -1,5 +1,7 @@
 # -*- coding: utf-8-*-
+import sys
 from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt.QtGui import QMessageBox
 
 def filepath_unicode_check(widget, path):
 	"""Check if path contains none-ASCII characters. Displays a QMessageBox
@@ -72,13 +74,119 @@ class TextDialog(QtGui.QDialog):
 		else:
 			self.buttonBox.rejected.connect(self.close)
 
+
+def showQuestion(parent, question, title='Question', default_yes=True):
+	reply = QMessageBox.question(parent, title, question,
+                                 QMessageBox.Yes | QMessageBox.No,
+                                 [QMessageBox.No, QMessageBox.Yes][default_yes])
+	return reply == QMessageBox.Yes
+
+
+def showQuestion2(parent, text, title='Question',
+                 informative_text = '',
+                 detailed_text = '',
+                 default_button = None,
+                 buttons = None,
+                 move_to_cursor = True,
+                 move_to_widget = False):
+	default_button = default_button or QtGui.QMessageBox.Yes
+	buttons = buttons or QtGui.QMessageBox.Yes | QtGui.QMessageBox.No
+
+	msg = QtGui.QMessageBox(parent)
+	if detailed_text:
+		msg.setDetailedText(detailed_text)
+	if informative_text:
+		msg.setInformativeText(informative_text)
+	if text:
+		msg.setText(text)
+
+	msg.setStandardButtons(buttons)
+	msg.setDefaultButton(default_button)
+	msg.setIcon(QtGui.QMessageBox.Question)
+	sizeHint = msg.sizeHint()
+	msg.resize(sizeHint)
+	if move_to_widget:
+		msg.move(moveTo.mapToGlobal(move_to_widget.pos()))
+	if move_to_cursor:
+		cpos = QtGui.QCursor.pos()
+		msg.move(QtCore.QPoint(cpos.x() - sizeHint.width()/2, cpos.y()))
+	x = msg.exec_()
+	return x
+
+def showMessageBox(parent, level, message, title=''):
+	#self.__log.debug('%s %s' % (level, message))
+	from qshot.qt.QtGui import QMessageBox
+	from qshot.qt import QtGui
+	if level=='info':
+		box = QMessageBox.information
+		title = title or 'Qshot'
+	elif 'warn' in level:
+		box = QMessageBox.warning
+		title = title or 'Warning'
+	else:
+		box = QMessageBox.critical
+		title = title or 'Error'
+	box(parent, title, message, QMessageBox.Ok)
+##	msgBox = QtGui.QMessageBox(self)
+##	msgBox.setText('Fuck yeah, man!')
+##	msgBox.addButton(QtGui.QPushButton('Awesome'), QtGui.QMessageBox.RejectRole)
+##	msgBox.addButton(QtGui.QPushButton('Nice'), QtGui.QMessageBox.NoRole)
+##	msgBox.addButton(QtGui.QPushButton('Qshot Rulez'), QtGui.QMessageBox.YesRole)
+##	msgBox.addButton(QtGui.QPushButton("Nice going, daddy'o"), QtGui.QMessageBox.AcceptRole)
+##	#msgBox.addButton(QtGui.QPushButton('Ok'), QtGui.QMessageBox.RejectRole)
+##	import pprint
+##	msgBox.setDetailedText(pprint.pformat(result))
+##	ret = msgBox.exec_()
+
+##def showError(self, message, title='', raise_exception=False):
+##	if isinstance(message, Exception):
+##		if not title:
+##			self._show_messagebox('critical', message.message,
+##		                          message.__class__.__name__)
+##		else:
+##			self._show_messagebox('critical', repr(message), title)
+##	else:
+##		self._show_messagebox('critical', message, title)
+##	if raise_exception:
+##		raise type(err), err, sys.exc_info()[2]
+##	else:
+##		self.app.report_exception()
+
+def showTraceback(self, exception, raise_exception=False):
+	"""
+	Show a big and scary dialog to the user displaying a complete traceback
+	and the exception text. Then re-raise the actual exception.
+	"""
+	# todo: Show a slightly more friendly gui, with traceback text hidden by default.
+	from qshot.qt import QtGui
+	exception_message = unicode(exception)
+	message = unicode('%s: %s' % (exception.__class__.__name__, exception_message))
+
+	from qshot.lib.error_handling import stacktrace
+	stack = stacktrace(exception)
+
+	if 'stacktrace_window' not in self.registry.things:
+		import qshot.programs.dragon.create_take_gui as crui
+		dlg = crui.AngryBobby(self.WINDOW)#, showDialog=False)
+		dlg.resize(700, 350)
+		self.registry.things['stacktrace_window'] = dlg
+
+	dlg = self.registry.things['stacktrace_window']
+	dlg.update(exception.__class__.__name__, exception_message, '\n'.join(stack))
+	dlg.show()
+
+	raise type(err), err, sys.exc_info()[2]
+
+
+
 if __name__ == "__main__":
 	app = QtGui.QApplication([])
 	Dialog = TextDialog(None, 'Title', '<b>Mess</b>age', 'Headline', html=True)
 	Dialog.show()
 	app.exec_()
-	
+
 	mainWidget = QtGui.QWidget()
 	mainWidget.show()
 	filepath_unicode_check(mainWidget, u'c:/MyMovie/abc_æøå_ÆØÅ_xyz.ma')
 	app.exec_()
+

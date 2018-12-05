@@ -100,7 +100,7 @@ def create_task(entity,
 	* is link_type set correctly? By model?
 	* cleanup checking that no args are None,'',-1,qshot._NO_VALUE -
 	  `_check_input_arguments()` does this, but not for all args
-	* whats the `allow_no_artist` in 2.7?
+	* `allow_no_artist` lets us avoid raising ArgumentError when no artist specified
 	"""
 	LOG.info('create task')
 
@@ -199,7 +199,7 @@ def update(tasks,
 		if k in kw:
 			raise qshot.exc.ArgumentError('%s can only be set when creating a new task' % k)
 
-	_check_input_arguments(kw)
+	_check_input_arguments(kw, check_required=False)
 
 	# Resolve task entity
 	tm = time.time()
@@ -280,20 +280,26 @@ def _set_task_user(artist, task):
 	return None
 
 
-def _check_input_arguments(args):
-	for k in ['code','artist','code']:
-		if k in args:
-			assert args[k] not in (-1, '', None, qshot._NO_VALUE)
-	assert args.get('status','foobar') not in (-1, None, qshot._NO_VALUE)
+def _check_input_arguments(args, check_required=True):
+	if check_required:
+		for k in ['code','artist','step']:
+			if k=='artist' and args.get('allow_no_artist'):
+				continue
+			elif k in args and args[k] in (-1, '', None, qshot._NO_VALUE):
+				raise qshot.ArgumentError('Missing value for %s' % k)
+		if args.get('status') in (-1, None, qshot._NO_VALUE):
+			raise qshot.ArgumentError('Missing value for status' % k)
 
 	columns = m.Task.columns()
-	errors = [x for x in args.keys() if x not in columns and x != 'artist']
+	errors = [x for x in args.keys()
+	          if x not in columns
+	          and x not in ('artist', 'allow_no_artist')]
 	if errors:
 		raise qshot.exc.SchemaError("Task has no column%s named '%s'" \
 		                        % (['','s'][len(errors)>1], ', '.join(errors)))
 
 	for k in ('step','status'):
-		if k in args and args[k] not in (NULL,'',None)\
+		if k in args and args[k] not in (NULL, '', None)\
 		   and not isinstance(args[k], basestring):
 			try:
 				args[k] = args[k]['code']

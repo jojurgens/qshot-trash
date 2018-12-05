@@ -25,21 +25,9 @@ import qshot.loggers2 as loggers
 log = loggers.getLogger(loggers.getLogName(__file__))
 
 
-# ToDo: Check https://github.com/absent1706/sqlalchemy-mixins/blob/master/sqlalchemy_mixins/smartquery.py
+# ToDo: Check out:
+# https://github.com/absent1706/sqlalchemy-mixins/blob/master/sqlalchemy_mixins/smartquery.py
 
-# TODO @3404a: API query builder fails if FIRST entry in a condition is another
-# condition, and the subsequent entries are simple filters. It works when
-# putting a simple filter before the condition.
-# See render page getFilters()
-
-# TODO: Stupid conditions dict formatting
-##	conditions = {
-##        'conditions': {
-##            'conditions': {
-##                'conditions': [['project_id', 'is', self.pageConfig.project['id']]],
-##                'operator': 'all'},
-##            'operator': 'all'},
-##        'operator': 'all'}
 
 class QuerySet(object):
 	def __init__(self,
@@ -65,12 +53,10 @@ class QuerySet(object):
 	             # just like sooooo deprecated, man
 
 	             ##include_ids = None,
-	             ##text_search = None,
 	             ##custom_filters = None,
 	             ##joinedload = None,
 	             ##lazyload = None,
 	             ##goddamn_linked_task_hack = False,
-	             ##qq_group_by = None,
 	             ##query_magic = None,
 	             **kwargs):
 		#-----------------------------------------------------------------------
@@ -85,23 +71,16 @@ class QuerySet(object):
 		query_debug.validate_project_argument(project, entity_type,
 		                                           query_name, m.TABLES[entity_type])
 		columns = columns or []
+
+		for x in ('include_ids', 'custom_filters',
+		          'joinedload', 'lazyload', 'query_magic'):
+			if x in kwargs and kwargs[x] not in (None, '', qshot.NULL):
+				qshot.RAISE_HELL(x)
 		#-----------------------------------------------------------------------
 
 		CLS = self.table = m.TABLES[entity_type]
 		self._query_name = query_name or caller
 
-		"""
-		if columns:
-			# User provided list of columns to return. These must all belong to the
-			# same table (for the time being, anyway). This argument should be a
-			# list of column name string - either ['id','code'],
-			# or ['Table.id','Table.code'] or a mix of the two - (task_sidebar_load, add_master_version_to_shot)
-			# -- missing coverage
-			colums = sqh._get_columns(entity_type, columns, COLUMNS)
-			log.nag('Custom columns: %s' % columns)
-		else:
-			columns = []
-		"""
 		if conditions:
 			# The condition list may be modified by the QuerySet class - to remove
 			# hacky StopMotion arguments, for example - so deepcopy it to preserve the original
@@ -133,11 +112,10 @@ class QuerySet(object):
 					# Don't think it's used by gui
 					joins2.append(fancyfilters.pop(i))
 					log.info('JOIN query: %s' % joins2[-1])
-				##elif '>' in f[0]:
-				##	raise ArgumentError('>')
-				##elif '>!>' in f[0]:
-				##	raise ArgumentError('>!>')
-				##	#joins.append(fancyfilters.pop(i))
+				elif '>' in f[0]:
+					qshot.RAISE_HELL('> in filter') # ugly old gui code
+				elif '>!>' in f[0]:
+					qshot.RAISE_HELL('>!> in filter') # ugly old gui code
 			if not os.getenv('RUNNING_UNITTEST') and qshot.debug.EXCEPTIONS['api']: # pragma: no cover
 				raise RuntimeError('conditions')
 			conditions = {
@@ -316,41 +294,6 @@ class QuerySet(object):
 		self.query = self.query.filter(*expressions)
 		return self
 
-	#2014-041
-	"""
-	def add_text_search(self, entity_type, text):
-		self.query = api_scratch.text_search(self, entity_type, text)
-		return self
-	"""
-
-# Removed 2016-03:
-##	def add_project(self, project):
-##		# GIGA REFACTOR
-##		# Always add project to conditions, BUT preserve project argument!
-##		project
-##		if project == _default_projects['no_project']['code']:
-##			return self
-##		elif project==_default_projects['qvisten_assets']['code']:
-##			expression = AND(NOT(m.Asset.projectname.in_(api_base._ASSETLIB_IGNORE)),
-##			                 m.Asset.tagstr!='char',
-##			                 m.Asset.tagstr.notlike('char#%'),
-##			                 m.Asset.tagstr.notlike('%#char#%'),
-##			                 m.Asset.tagstr.notlike('%#char'))
-##			self.query = self.query.filter(expression)
-##			return self
-##		elif project==_default_projects['qvisten_characters']['code']:
-##			expression = AND(NOT(m.Asset.projectname.in_(api_base._ASSETLIB_CHAR_IGNORE)),
-##			                 OR(m.Asset.tagstr=='char',
-##			                    m.Asset.tagstr.like('char#%'),
-##			                    m.Asset.tagstr.like('%#char#%'),
-##			                    m.Asset.tagstr.like('%#char')))
-##			self.query = self.query.filter(expression)
-##			return self
-##
-##		clause = qh.make_project_clause(self.table, project)
-##		self.query = self.query.filter(clause)
-##		return self
-
 	# disabled 2017-04
 	"""
 	def include_ids(self, ids):
@@ -372,7 +315,6 @@ class QuerySet(object):
 			                                            goddamn_linked_task_hack=goddamn_linked_task_hack)
 		else: # pragma: no cover
 			raise NotImplementedError('tasks only')
-
 
 	def add_joins(self, joins):
 		if self._query_name not in ('q::fetch_many_to_many', 'q::load_takes'): # pragma: no cover
@@ -398,113 +340,6 @@ class QuerySet(object):
 	                                 .group_by(self.table.id)
 		return self.query
 
-	# Disabled 2017-04
-	# Latest edit 2015-03
-	"""
-	def __add_joins(self, joins):
-		raise RuntimeError('__add_joins')
-		#print('deprecating Query.add_joins()') # BREAKPOINT! 2015-04-27
-		if len(joins)>1:
-			raise ArgumentError('only one join for now')
-
-		if '>!>' in joins[0][0]:
-			# many to many
-			attr, other = joins[0][0].split('>!>')
-			attr = getattr(self.table, attr)
-			other_type, other_attr = other.split('.')
-			other_attr =  getattr(m.TABLES[other_type], other_attr)
-			#print '%s > %s' % (attr, other_attr)
-
-			comparison, value = joins[0][1:]
-			if comparison != 'is':
-				raise ArgumentError('only is')
-			if not isinstance(value, list):
-				raise ArgumentError('value must be list')
-
-			self.join([attr], [other_attr.in_(value)])
-		else:
-			# one to many
-			raise Exception('faen')
-			attr = joins[0][0].split('.')[0]
-			attr = getattr(self.table, attr)
-
-			comparison, value = joins[0][1:]
-			if comparison != 'is':
-				raise ArgumentError('only is')
-			if not isinstance(value, list):
-				raise ArgumentError('value must be list')
-			if not all([isinstance(x['id'], (int,long)) for x in value]):
-				raise ArgumentError('only ints for one to many queries')
-			self.query = self.query.filter(attr.in_(value))
-		#q = Take.query(Take, Shot).join(Take.shots).filter(Shot.id.in_([19011]))
-	"""
-	# Disabled 2017-04
-	# Latest edit 2015-03
-	"""
-	def __add_joins2(self, joins):
-		raise RuntimeError('__add_joins2')
-		if '>' in joins[0][0]:
-			# many to many
-			attr, other = joins[0][0].split('>#>')
-			attr = getattr(self.table, attr)
-			other_type, other_attr = other.split('.')
-			other_attr =  getattr(m.TABLES[other_type], other_attr)
-			#print '%s > %s' % (attr, other_attr)
-
-			comparison, value = joins[0][1:]
-			if comparison != 'is':
-				raise ArgumentError('only is')
-			if not isinstance(value, list):
-				raise ArgumentError('value must be list')
-
-			#self.query = self.query.join(Take.shots).filter(Shot.id.in_(shot_ids)).all()
-			self.query = self.query.join(attr)\
-			    .filter(other_attr.in_(value))\
-			    .group_by(self.table.id)
-			#self.join([attr], [other_attr.in_(value)])
-		else:
-			raise Exception('join fail haha')
-	"""
-# disabled 2015-04
-##			# one to many
-##			attr = joins[0][0].split('.')[0]
-##			attr = getattr(self.table, attr)
-##
-##			comparison, value = joins[0][1:]
-##			if comparison != 'is':
-##				raise ArgumentError('only is')
-##			if not isinstance(value, list):
-##				raise ArgumentError('value must be list')
-##			if not all([isinstance(x['id'], (int,long)) for x in value]):
-##				raise ArgumentError('only ints for one to many queries')
-##			self.query = self.query.filter(attr.in_(value))
-##		#q = Take.query(Take, Shot).join(Take.shots).filter(Shot.id.in_([19011]))
-
-	# Last edit 2016-06
-	"""
-	def _defer_hack(self, entity_type, project, query_name):
-		# UNDEFER HACK 2016-03-14
-		# simply add deferred columns here as needed. This will be made config'able
-
-		if entity_type != 'Shot':
-			return [], []
-
-		if not project:
-			#print 'Warning: No project specified. cannot apply project specific query settings'
-			return [], []
-
-		defer, undefer = [], []
-
-		projectname = ''
-		if isinstance(project, basestring):
-			projectname = project
-		else:
-			projectname = project['code']
-		if projectname == 'solan2':
-			undefer = 'cut_data'
-
-		return defer, undefer
-	"""
 	def print_query(self, pretty=True, separator=''): # pragma: no cover
 		if isinstance(pretty, basestring) or isinstance(separator, bool):
 			raise TypeError('separator argument goes last')
@@ -526,28 +361,6 @@ class QuerySet(object):
 		self.time = time.time()-tm
 		return self._result
 
-	# disabled 2017-04
-	# last edit 2014-04
-	"""
-	def extract(self):
-		raise RuntimeError('')
-		result = []
-		if self.args['columns']:
-			for row in self.result():
-				row_data = {}
-				for i, f in enumerate(self.args['columns']):
-					#if isinstance(f, sqlalchemy.sql.functions
-					if hasattr(f, 'parententity'):
-						key = '%s.%s' % (f.parententity.mapped_table.key, f.key)
-					elif hasattr(f, 'name'):
-						key = str(f).replace('"','')
-					row_data[key] = row[i]
-				result.append(row_data)
-		else:
-			result = self.result()
-			result = [row.extract() for row in result]
-		return result
-	"""
 	def add_filter(self, *args): # pragma: no cover
 		if '"User".' not in str(args[0]): # 898989871
 			qshot.RAISE_HELL('add_filter')
@@ -625,12 +438,10 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 			but the test below doesnt seem to mgive any different results
 			"""
 			shot_query = shot_query.group_by(table.id)
-			print "Group task query by parent.id"
+			##print "Group task query by parent.id"
 ##		for alias in aliases[:-1]:
 ##			shot_query = shot_query.group_by(alias.id)
 	return shot_query
-
-
 
 def validate_fancyfilters(fancyfilters):# move to find
 	if fancyfilters is None: # pragma: no cover
@@ -641,7 +452,6 @@ def validate_fancyfilters(fancyfilters):# move to find
 	if not isinstance(fancyfilters, list): # pragma: no cover
 		raise TypeError('fancyfilters argument must be a list')
 	return fancyfilters
-
 
 
 COLUMNS = {
@@ -676,9 +486,6 @@ COLUMNS = {
 
 # 2016-08
 ##if __name__=='__main__':
-##	# seriously, does this make any difference at all
-##	# it must have done, since I've obviously struggled with it
-##	# but can't remember
 ##	ARGS = {'entity_type': 'Shot',
 ##	        'goddamn_linked_task_hack': False,
 ##	        'exclude_omitted': True,

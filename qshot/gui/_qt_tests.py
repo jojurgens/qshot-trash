@@ -9,7 +9,7 @@ ROWNUMBER = 0
 class EditColumnTest(object):
 	def __init__(self, window):
 		self.window = window
-		self.app = window.appx
+		self.app = window.app
 
 	def columnClick(self, view, name, rowNum, doubleClick=False):
 		columnOrder = view.getColumnOrder()
@@ -124,7 +124,7 @@ def cycleAllPages(window):
 	#page = window.setPage('Asset')
 	def testAsset():
 		QTest.mouseClick(window.gui.pageLink_Asset, Qt.LeftButton)
-		page = window.currentPage
+		page = window.currentPage()
 		page.sidebar.boxes['assetType2'].listWidget.selectByValue(1, 'Char', emitSignals=True)
 		setPage('Asset')
 		QTest.mouseClick(page.toolBar.createButton, Qt.LeftButton)
@@ -147,7 +147,7 @@ def clickGridTest(window, clicks=100, doubleClick=False):
 	"""
 	Just click the main grid in currently visible page lots of times.
 	This is to test for a crash that would happen with PyQt5"""
-	view = window.qurrentPage.pageGrid.view3()
+	view = window.currentPage().pageGrid.view3()
 	w = view.width()
 	h = view.height()
 	thumbCol = view.columns().get('thumbnail').num

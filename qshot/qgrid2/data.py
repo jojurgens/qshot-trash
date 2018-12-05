@@ -195,8 +195,13 @@ class DisplayData(QtCore.QObject):
 		if MEMORY_LEAK_FIX:
 			tm = time.time()
 			self.addRows(sourceData)
-			print('Inited {0} rows in {1:.2f} sec'
-			      .format(len(self.gridRows18), time.time()-tm))
+
+			msg = ('Inited {0} rows in {1:.2f} sec'
+			       .format(len(self.gridRows18), time.time()-tm))
+			if qshot.debug.PRINTING.qgrid_data_inited_rows:
+				print(msg)
+			self._log.notice(msg)
+
 			#for rowData in self.sourceData:
 			#	###row = RowDataX(rowData, self.columns)
 			#	##try:

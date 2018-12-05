@@ -7,8 +7,8 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
 
-	import _qshot_bootstrap
-	_qapp, _splashscreen = _qshot_bootstrap._show_splashscreen('qshot_loader.jpg')
+	import _init_qt
+	_qapp, _splashscreen = _init_qt._show_splashscreen('qshot_loader.jpg')
 
 	import qshot.loggers2 as loggers
 	loggers.setLevel(loggers.INFO)
@@ -52,7 +52,6 @@ def launch(parent=None, show=True, project=_PROJECTNAME):
 
 	# Build the gui
 	gui._build()
-	appi.gui.apply_dark_scheme()
 
 	# Show it
 	if show:

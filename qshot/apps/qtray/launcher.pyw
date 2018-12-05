@@ -82,8 +82,8 @@ class QLaunch(_base):
 		#from qshot.apps.qtray import __version__
 		#while not __version__[-1].isdigit():
 		#	__version__ = __version__[:-1]
-		from qshot import __detailed_version__
-		self.setWindowTitle('QLaunch %s' % __detailed_version__)
+		from qshot import __version__
+		self.setWindowTitle('QLaunch %s' % __version__)
 
 		if hasattr(self.gui, 'label'):
 			self.gui.label.hide()

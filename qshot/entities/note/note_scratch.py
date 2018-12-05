@@ -3,6 +3,8 @@ from __future__ import print_function
 
 import datetime as dt
 import qshot
+from qshot.sql.model import Reply, Note
+import qshot.api.note as api_note
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 NULL = qshot.NULL
@@ -21,19 +23,18 @@ def APP_save(self,
              caller = '',
              commit = True,
              **kwargs):
-	if caller:
-		caller = " - caller: '%s'"
-	kwargs = dict((k,v) for k,v in kwargs.items() if v != NULL)
-	action = ('save reply' if save_reply
-	          else ('update note' if id else 'create note'))
+	kwargs = dict((k,v) for k, v in kwargs.items() if v != NULL)
 
-	if action=='create note':
-		self._log.debug(u'App save new note%s' % caller)
+	caller = " - caller: '%s'" if caller else ''
+	if save_reply:
+		self._log.debug(u'Save reply on note {id}{caller}'.format(**locals()))
+		action = 'save reply'
+	elif id:
+		self._log.debug(u'Update note {id}{caller}'.format(**locals()))
+		action = 'update reply'
 	else:
-		self._log.debug(u'App %s on note: %i%s' % (action, id, caller))
-
-	from qshot.sql.model import Reply, Note
-	import qshot.api.note as api_note
+		self._log.debug(u'Create note on {link_type}  {link_ids}'.format(**locals()))
+		action = 'create note'
 
 	NOTE = None
 	SAVED_ENTITY = None

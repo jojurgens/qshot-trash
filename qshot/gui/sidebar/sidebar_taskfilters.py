@@ -71,7 +71,7 @@ class TaskFilters(QtGui.QWidget):
 		self._userQueryThread = UsersPerStepThread(self, self.entity_type,
 		                                           self.project['id'])
 		self._userQueryThread.gotit.connect(self._lazyLoad_userCombos)
-		self._userQueryThread.startOrRun(checkSqlite=True)
+		self._userQueryThread.startOrRun()
 
 	def _lazyLoad_userCombos(self, data):
 		for step, users in data.items():
@@ -156,7 +156,7 @@ class TaskFilters(QtGui.QWidget):
 		self.signal_something_changed2.emit(what, step, data)
 
 	def getCondition(self, caller='?', newStyleBitch=False):
-		self._log.nag('Get task condition')
+		self._log.nag('Get task condition - called from %s' % caller)
 		values = []
 		operator = ['any','all'][self._MatchOptions.rb_groupOperator_all.isChecked()]
 		if SHOW_COMBO_COMPARISION:
@@ -219,7 +219,8 @@ class TaskFilters(QtGui.QWidget):
 	def getSteps(self):
 		return config_tasks.get_steps3(self.entity_type, self.project['code'])
 
-	def appPrefs_boxGetState(self): # TaskFilters
+	def _getSettingsData(self):
+		self._log.debug('Get prefs on %s' % self)
 		settings = self.getCondition(newStyleBitch=True)
 		return settings['gui']
 
@@ -241,7 +242,7 @@ class TaskFilters(QtGui.QWidget):
 						             artist = clause.get('user'),
 						             operator = clause['operator'])
 	def _hackSaveJustThisBox(self):
-		self._appPrefsPassToBox = self.appPrefs_boxGetState()
+		self._appPrefsPassToBox = self.getBoxSettings()
 
 
 class _ClearButton(QtGui.QPushButton):

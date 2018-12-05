@@ -107,7 +107,7 @@ def do_submit(filepath, source_in, source_out, nuke_version=None):
 	                  nuke_version = nuke_version,
 	                  vray = plugins['Vray'],
 	                  submitted_from = ('resubmit_comp_render.py (qshot %s)'
-	                                    % qshot.__detailed_version__))
+	                                    % qshot.__version__))
 	return jobs
 
 if __name__=='__main__':

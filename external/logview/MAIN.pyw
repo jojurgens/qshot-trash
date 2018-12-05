@@ -69,7 +69,7 @@ if __name__=='__main__':
 	        QPlainTextEdit{
 	            background-color: rgb(60, 60, 60);
 	            color:rgb(100, 100, 100);}"""
-		style.applyStyle(window, 'dark', appendCss=extraStyle)
+		style.applyStyle('qshot', appendCss=extraStyle)
 
 	window.show()
 

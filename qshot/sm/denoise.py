@@ -88,7 +88,7 @@ def submit_denoise(take, paths, exposure=1, default_args=None,
 			#'groups':         'nuke',
 			'hostorder':        '+host.comprank',
 			'reservations':   rconfig.reservations['nuke'],
-			#'notes':    'Submitted from %s\nQshot version %s' % (__file__, qshot.__detailed_version__),
+			#'notes':    'Submitted from %s\nQshot version %s' % (__file__, qshot.__version__),
 			'package': {
 				'executable':     nuke_exe,
 				'cmdline':        cmd,
@@ -116,7 +116,7 @@ def submit_denoise(take, paths, exposure=1, default_args=None,
 				'NUKE_ENABLE_NODES':  ['', 'TURN'][0], # not implemented, but should work in hakke template
 				##'NUKE_DISABLE_NODES': ['','Reformat1'][five_k],
 				'FOUNDRY_LICENSE':    '\\\\qlicense\\license\\foundry_client.lic',
-				'qshot_version':      qshot.__detailed_version__,
+				'qshot_version':      qshot.__version__,
 				},
 		}
 		if 'rotate90' in take['comment']:
@@ -126,7 +126,7 @@ def submit_denoise(take, paths, exposure=1, default_args=None,
 		args['notes'] = ('{NUKE_INPUT}\n\n'
 				         'OUTPUT:\n{NUKE_OUTPUT_EXR}\n\n'
 				         'FRAMERANGE: {NUKE_STARTFRAME}-{NUKE_ENDFRAME}').format(**args['env'])
-		args['notes'] += '\n\nSubmitted from %s\nQshot version %s' % (__file__, qshot.__detailed_version__)
+		args['notes'] += '\n\nSubmitted from %s\nQshot version %s' % (__file__, qshot.__version__)
 		_add_to_args('denoise_nuke', args, default_args)
 
 		if dependencies:
@@ -182,7 +182,7 @@ def submit_knerten_denoise(version):
 		'hosts':            ','.join(['stasjon%i'%i for i in (82,83,60,57,77,72,61,58,73,69,76)]),
 		'hostorder':        '+host.comprank',
 		'reservations':   'license_host.nuke_r=1,host.processors=1+',
-		#'notes':    'Submitted from %s\nQshot version %s' % (__file__, qshot.__detailed_version__),
+		#'notes':    'Submitted from %s\nQshot version %s' % (__file__, qshot.__version__),
 		'package': {
 		    'executable':     nuke_exe,
 		    'cmdline':        cmd,
@@ -210,7 +210,7 @@ def submit_knerten_denoise(version):
 		    'NUKE_ENABLE_NODES':  ['', 'TURN'][0], # not implemented, but should work in hakke template
 		    ##'NUKE_DISABLE_NODES': ['','Reformat1'][five_k],
 		    'FOUNDRY_LICENSE':    '\\\\qlicense\\license\\foundry_client.lic',
-		    'qshot_version':      qshot.__detailed_version__,
+		    'qshot_version':      qshot.__version__,
 		    },
 	}
 	if dependencies:
@@ -219,7 +219,7 @@ def submit_knerten_denoise(version):
 	args['notes'] = ('{NUKE_INPUT}\n\n'
 		             'OUTPUT:\n{NUKE_OUTPUT_EXR}\n\n'
 		             'FRAMERANGE: {NUKE_STARTFRAME}-{NUKE_ENDFRAME}').format(**args['env'])
-	args['notes'] += '\n\nSubmitted from %s\nQshot version %s' % (__file__, qshot.__detailed_version__)
+	args['notes'] += '\n\nSubmitted from %s\nQshot version %s' % (__file__, qshot.__version__)
 	#_add_to_args('denoise_nuke', args, default_args)
 
 	job = qb.submit(args)
@@ -257,7 +257,7 @@ def submit_movie(take_name, exr_path, movie_path, audio, audio_offset,
 		            'regex_errors':      rconfig.get_regex_errors('rvio'),
 		            'regex_highlights':  rconfig.regex_highlights['rvio'],
 		            'regex_outputPaths': r'^(W|w)riting (.*mov)$',
-		            'qshot_version':     qshot.__detailed_version__,
+		            'qshot_version':     qshot.__version__,
 		            },
 		'notes': ('{exr_path}\n\n'
 		          'OUTPUT:\n{movie_path}\n\n'
@@ -289,7 +289,7 @@ def submit_qshot(projectname, take_name, step='denoise',
 		'priority':  20,
 		'groups':    'sm',
 		#'notes':     cmdline,
-		'env': {'qshot_version': qshot.__detailed_version__},
+		'env': {'qshot_version': qshot.__version__},
 		'package':   {'cmdline': str(cmdline),
 		              '-v': 1,  # verbose
 		              'rangeExecution': 'individual'

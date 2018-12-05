@@ -68,7 +68,7 @@ class MsSyncWindow(QtGui.QMainWindow):
 		self.DICT = self.__dict__
 		self.setWindowTitle(u"%s (%s - Qshot %s with Cheese)" % (__init__._gui_name,
 		                                                      __init__.__version__,
-		                                                      qshot.__detailed_version__))
+		                                                      qshot.__version__))
 		self.resize(1200, 900)
 
 	def buildMainGui(self):
@@ -494,8 +494,8 @@ class Grid(Controller):
 		blue = map(int, [x * 255 for x in namedColors.sky_blue_light])
 		green = map(int, [x * 255 for x in namedColors.lawn_green])
 		return {
-	        'value': 'tiss',
-	        'sort': 'kuk',
+	        ##w'value':
+	        ##w'sort':
 	        'display': ('<span style="color:rgb({0},{1},{2})">{x}</span><br>'.format(x=rowData['qs_key'], *blue) + \
 		                '<span style="color:rgb({0},{1},{2})">{x}</span><br>'.format(x=rowData['ms_key'], *green))
 		}

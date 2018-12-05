@@ -3,7 +3,7 @@ from qshot.qt import QtGui, QtCore
 import qshot.icons2 as qicons
 import qshot.config_tasks as config_tasks
 import qshot.gui.info as info
-from qshot.gui.info import TAGS, HTML
+from qshot.gui.info import TAGS
 
 # SAME AS IN TASK SCRATCH:
 import qshot.lib.timedate as timedate

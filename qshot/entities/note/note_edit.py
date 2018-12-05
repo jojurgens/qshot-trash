@@ -601,6 +601,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 			if qshot.LoggedInUser.name.lower()=='jo':
 				note = self.NoteApp.SAVE(auto_create_tasks=True,
+				                         caller = 'NoteEditArea.saveNote',
 					                     all_steps_hack=all_steps_hack, **data)
 			else:
 				try:
@@ -652,7 +653,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		if some_obscure_bug:
 			if qshot.LoggedInUser.user.shortname.lower() in ('martina', 'jo'):
 				# Goddamn #3446
-				self.NoteApp.show_warning(
+				self.NoteApp.gui.show_warning(
 				    'Some obscure bug happened. Please tell Jo EXACTLY what you were doing', 'Stupid debug')
 			raise Exception("note_data['id'] == note.id")
 

@@ -177,7 +177,6 @@ def catch_errors(func):
 		try:
 			res = func(*args, **kw)
 		except Exception as e:
-			print('CAUGHT ERROR: '+repr(e))
 			if _DIE_ON_ALL:
 				raise type(e), e, sys.exc_info()[2]
 			return
@@ -198,14 +197,21 @@ def swallow(func):
 		return res
 	return swallow_wrapper
 
+_raise_hell_logger = None
 def RAISE_HELL(message):
-	"""Raise an exception when running in debug mode. Otherwise, just keep on truckin'"""
+	"""
+	Raise an exception when running in dev mode (from qshot-dev folder).
+	Otherwise, just keep on truckin'. This is mainly to catch none-critical
+	errors, for example Qshot 2 trash that should be be removed."""
 	from exceptions import DebugError
 	if _DIE_ON_ALL:
 		raise DebugError(message)
 	else:
-		import warnings
-		warnings.warn(message)
+		global _raise_hell_logger
+		if _raise_hell_logger is None:
+			from qshot.loggers2 import getLogger, WARN
+			_raise_hell_logger = getLogger('qshot.RAISE_HELL')
+		_raise_hell_logger._log(WARN, 'Debug error: '+message, None)
 
 def get_rollbar():
 	from support import ErrorLogger

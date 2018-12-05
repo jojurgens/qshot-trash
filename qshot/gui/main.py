@@ -19,8 +19,9 @@ if __name__=='__main__':
 		x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
-	import _qshot_bootstrap
-	_qapp, _SPLASHSCREEN = _qshot_bootstrap.show_qshot_splashscreen()
+
+	import _qshot_bootstrap, _init_qt
+	_qapp, _SPLASHSCREEN = _init_qt.show_qshot_splashscreen()
 
 	# Start logging as early as possible
 	_LOGLEVEL = _qshot_bootstrap.setup_logging()
@@ -28,11 +29,12 @@ if __name__=='__main__':
 	loggers2.QSHOT_LOGGER.critical('CLEAR_LOG')
 else:
 	import qshot.loggers2 as loggers2
-	from _qshot_bootstrap import SPLASHSCREEN as _SPLASHSCREEN
+	from _init_qt import SPLASHSCREEN as _SPLASHSCREEN
 
 # ------------------------------------------------------------------------------
 
 import qshot
+from qshot import constants as c
 import _qshot_bootstrap
 import qshot._timing as _timing
 qshot._QGRID_ENTITY = False
@@ -66,16 +68,9 @@ _timing._time_load('main packages - all', _tm)
 _LOGNAME = loggers2.getLogName(__file__)
 
 # ==============================================================================
-if _qshot_bootstrap.WINDOW_APP_GUI_REFACTOR:
-	class _base(QtGui.QMainWindow, qshot.application.Gui):
-		pass
-else:
-	import qshot.qt.window as qtwindow
-	class _base(qtwindow.MainWindow):
-		pass
 
-class QshotWindow(_base):
-	_windowTitle = 'Qshot %s' % qshot.__detailed_version__.replace('_', ' ')
+class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
+	_windowTitle = 'Qshot %s' % qshot.__version__.replace('_', ' ')
 	_log = loggers2.getLogger(_LOGNAME+'.QshotWindow')
 
 	signal_somethingHappened = QtCore.Signal(str, dict)
@@ -88,13 +83,8 @@ class QshotWindow(_base):
 		self.DICT = self.__dict__
 		import qshot.application
 		isinstance(app, qshot.application.QshotApp)
-
-		if _qshot_bootstrap.WINDOW_APP_GUI_REFACTOR:
-			QtGui.QMainWindow.__init__(self, parent)
-			qshot.application.Gui.__init__(self, app)
-		else:
-			super(QshotWindow, self).__init__(parent)
-		self.appx = app
+		super(QshotWindow, self).__init__(parent)
+		self.app = app
 
 		# Group windows separately in Windows Taskbar, instead of under one Python icon
 		qshot.qt.set_windows_app_id('Qshot3')
@@ -143,7 +133,7 @@ class QshotWindow(_base):
 		if qshot.LoggedInUser.name == 'Unknown User':
 			import widgets.loginWidget as login
 			dlg = login.LoginDialog(self)
-			dlg.userSelected.connect(qshot.LoggedInUser.change_user)
+			dlg.userSelected.connect(qshot.LoggedInUser.set_user)
 			dlg.exec_()
 
 		tm = time.time()
@@ -161,13 +151,13 @@ class QshotWindow(_base):
 		self._log.debug('Execute ui file')
 
 		# execute the Qt Designer UI file
-		self.gui = header.Header(self, self.appx)
+		self.gui = header.Header(self, self.app)
 		self.gui.signal_command.connect(self._command_delegator)
-		self.gui.appCommand.connect(lambda *x: self.appx.app_command(*x))
+		self.gui.appCommand.connect(lambda *x: self.app.app_command(*x))
 
 		self.statusbar_contents = header.StatusBarContents(self, self.statusBar())
 
-		self.pageManager = qshot.gui.main_pages.PageManager(self.gui.centralwidget, self.appx)
+		self.pageManager = qshot.gui.main_pages.PageManager(self.gui.centralwidget, self.app)
 		extraSpacerLayout = QtGui.QVBoxLayout()
 		extraSpacerLayout.setContentsMargins(10,0,0,0)
 		extraSpacerLayout.addWidget(self.pageManager)
@@ -258,37 +248,25 @@ class QshotWindow(_base):
 			self._log.debug('OVERRIDE_offset_window hack')
 
 	def _afterShow(self):
-		# Log startup timing
-		self.appx.gui._timing['startup'] = time.time()-TOTAL_TIME
-		##self.appx.gui._timing['startup_text'] = \
-		##    'Started Qshot in %s seconds' % round(self.appx.gui._timing['startup'],1)
-		##self._log.info(self.appx.gui._timing['startup_text'])
-		##print self.appx.gui._timing['startup_text'],'\n', ('-'*80)
+		self.app.gui._timing['startup'] = time.time()-TOTAL_TIME
 		if qshot.DEV:
-			# Set as window title as well, to easily see if we're doing our job
-			try:
-				windowTitle = ('Qshot {version} (startup: {startup:.1f} - scheme: {scheme:.2f}'
-					           .format(version = qshot.__version_string__,
-					                   startup = self.appx.gui._timing['startup'],
-					                   scheme = self.appx.gui._timing['scheme']['total_nostyle']))
-				if self.appx.gui._timing['scheme']['apply_style']:
-					windowTitle += '/style: {0:.2f})'.format(self.appx.gui._timing['scheme']['apply_style'])
-				else:
-					windowTitle += ')'
-			except KeyError:
-				windowTitle = 'Qshot %s' % qshot.__version_string__
+			windowTitle = ('Qshot {version} (startup: {startup:.1f})'
+		                   .format(version = qshot.__version__,
+		                           startup = self.app.gui._timing['startup']))
 		else:
-			windowTitle = 'Qshot %s' % qshot.__version_string__
+			windowTitle = 'Qshot %s' % qshot.__version__
 
-		print('STARTED QSHOT: ' + windowTitle)
+		msg = ('STARTED QSHOT in {0:.2f} sec'.format(self.app.gui._timing['startup']))
+		self._log.notice(msg); print(msg)
+
 		self.setWindowTitle(windowTitle)
 
 		if hasattr(self, 'BUILDING_WINDOW'):
 			del(self.BUILDING_WINDOW)
 		_SPLASHSCREEN.hide()
 
-		## Repaint the window in order to show it before load starts -
-		## using QtGui.QApplication may cause crashing
+		# Repaint the window in order to show it before load starts -
+		# using QtGui.QApplication may cause crashes
 		self.repaint()
 		self.gui._afterShow()
 
@@ -306,7 +284,7 @@ class QshotWindow(_base):
 
 	def restart(self):
 		self._log.debug('')
-		self.appx.restart(self)
+		self.app.restart(self)
 
 	# ==========================================================================
 
@@ -456,8 +434,6 @@ class QshotWindow(_base):
 		    ('Ctrl+F',     focusFind, 'Set focus to Search Field. (Type Q, then a sequence number and hit tab or enter)'),
 		    ('Ctrl+O',     open_dir, 'Open folder'),
 		    ('-','-','-'),
-		    ('Alt+C',         lambda: self.appx.copy_link(),   'Copy Link'),
-		    ('Alt+V',         lambda: self.appx.paste_link(),  'Paste Link'),
 		    ('Control+Alt+A', lambda: self.setPage('Asset'    , self.project), 'Go to Asset page'),
 		    ('Control+Alt+Q', lambda: self.setPage('Sequence' , self.project), 'Go to Sequence page'),
 		    ('Control+Alt+S', lambda: self.setPage('Shot'     , self.project), 'Go to Shot page'),
@@ -495,9 +471,6 @@ class QshotWindow(_base):
 
 		    ('Ctrl++',     lambda: self.setFontSize('+'), 'Increase Font Size'),
 		    ('Ctrl+-',     lambda: self.setFontSize('-'), 'Decrease Font Size'),
-
-##		    ('Ctrl+C', lambda: self.appx.execute_command('copy_link'), 'Copy Link'),
-##		    ('Ctrl+V', lambda: self.appx.execute_command('paste_link'), 'Paste Link')
 		]
 		if CONFIG.debug2.copy_paste_hotkeys:
 			self._hotkeyActions.extend([
@@ -531,16 +504,16 @@ class QshotWindow(_base):
 		return self.pageLoader._setPage(**kwargs)
 
 	def page(self):
-		qshot.RAISE_HELL('page')
-		return self.pageManager.currentPage()
-
-	@property
-	def currentPage(self):
 		page = self.pageManager.currentPage()
-		#import qshot.gui.pages.entity_page as x
-		#isinstance(page, x.EntityPage)
+		import qshot.gui.pages.entity_page as mod
+		isinstance(page, mod.EntityPage)
 		return page
-	qurrentPage = currentPage
+
+	def currentPage(self): # duplicate, hoho
+		page = self.pageManager.currentPage()
+		import qshot.gui.pages.entity_page as mod
+		isinstance(page, mod.EntityPage)
+		return page
 
 	def reloadPage(self, reloadScripts=False):
 		self.pageLoader._reloadPage()
@@ -556,7 +529,6 @@ class QshotWindow(_base):
 			# silly hack shit
 			width, height = self.width(), self.height()
 			self.resize(width, height-1)
-			qshot.startup._update_session_info('result', 'started')
 			qshot.startup.check_drive_mapping(self)
 
 	def closeEvent(self, event):
@@ -577,11 +549,9 @@ class QshotWindow(_base):
 			event.ignore()
 			self.hide()
 		else:
-			self.appx.shutdown()
+			self.app.shutdown()
 			event.accept()
-			qshot.startup._update_session_info('result', 'closed')
-			# SYS_EXIT 3.0
-			####if not self.appx\
+			##if not self.app\
 			##   and 'profile' not in sys.argv \
 			##   and 'coverage' not in sys.argv\
 			##   and 'python' in qshot.EXECUTABLE:
@@ -592,7 +562,7 @@ class QshotWindow(_base):
 		'''Overrides ``qshot.qt.window.MainWindow.settingsWrite()``.
 		QSettings are handled by ``GuiConfig``'''
 		self._log.debug('')
-		self.appx.preferences2018.save_preferences()
+		self.app.preferences2018.save_preferences()
 		self.config_global.save()
 
 	@qshot.catch_errors
@@ -620,6 +590,7 @@ class QshotWindow(_base):
 	def cmd_play(self, slected_only=False, **kwargs):
 		self._log.debug('')
 		page = self.pageManager.currentPage()
+		currentPage =  page
 		if CONFIG.use_view_under_mouse:
 			viewUnderMouse = page.pageGrid.viewUnderMouse()
 			viewUnderMouse.signal_command.emit('play', {'slectedOnly':slected_only})
@@ -631,6 +602,7 @@ class QshotWindow(_base):
 
 	def _command_delegator(self, what, args):
 		self._log.debug(what)
+		page = self.pageManager.currentPage()
 		if what == 'show_qtake':
 			import qshot.entities.take.page.take_actions as take_actions
 			gui = take_actions.show_qtake_ONE_AND_ONLY(self, **args)
@@ -668,7 +640,6 @@ class QshotWindow(_base):
 
 		elif what == 'TaskStatuSelectionChanged': # @2qr21
 			entity_type, projectname, steps_statuses = args
-			page = self.pageManager.currentPage()
 			if page.page_type == entity_type and page.projectname==projectname\
 			   and entity_type in ('Shot', 'Asset'):
 				page.sidebar._change_task_status2(steps_statuses)
@@ -694,13 +665,12 @@ class QshotWindow(_base):
 				# Don't run this when gui is still being built
 				return # breakpoint 2018-10-15
 			# todo: How does this work w page being built
-			page = self.pageManager.currentPage()
 			projectname = ''
 			if page not in ('Project','Task','Note','People'):
 				projectname = self.project['name']
 
 			pageType = self.pageManager.currentPage().page_type
-			version = qshot.__detailed_version__.replace('_', ' ')
+			version = qshot.__version__.replace('_', ' ')
 			if pageType in qshot.gui.main_pages.PageManager.pages['standalone_pages']:
 				title = 'Qshot %s - %ss' % (version, pageType)
 			else:
@@ -715,10 +685,11 @@ class QshotWindow(_base):
 		elif what == 'setFontSize':
 			self.setFontSize(args)
 
-		elif what in ('export_entity_gallery_webpage', 'export_entitylist_webpage'):
-			page = self.pageManager.currentPage()
-			entities = page.ENTITY_LIST2
-			qshot.commands.export_webpage(what, entities)
+		elif what in (c.EXPORT_GALLERY_HTML, c.EXPORT_ENTITYLIST_HTML,
+		              c.EXPORT_FREDSFUNKYFLYER):
+			entities = (page.selectedEntities()
+			            if what==c.EXPORT_FREDSFUNKYFLYER else page.ENTITY_LIST2)
+			qshot.commands.export_webpage(what, entities, **args)
 
 		elif what=='set_dirty':
 			page = self.pageManager.currentPage()
@@ -736,10 +707,11 @@ class QshotWindow(_base):
 			qshot.commands.export_excel(what, headers, data, callback)
 
 		else:
-			self.appx.execute_command(what, args)
+			self.app.execute_command(what, args)
 
 	def _debug_info(self):
 		return self.pageManager.currentPage()._debug_info()
+
 
 class PageLoader(object):
 	_log  = loggers2.getLogger(_LOGNAME+'.PageLoader')
@@ -828,7 +800,7 @@ class PageLoader(object):
 		if reloadScripts:
 			import qshot.core.support
 			qshot.core.support.reload_scripts()
-		self.w.qurrentPage.reloadGridFromPage()
+		self.w.currentPage().reloadGridFromPage()
 
 	def setDirtyPage(self, page_type, projectname):
 		"""
@@ -843,10 +815,6 @@ class PageLoader(object):
 	def _setInitialPage(self):
 		try:
 			page = self.w.config_global.get('initial_page')
-			if page=='Render':
-
-				# Crash on startup, June 1
-				page = 'Help'
 			self._log.debug(page)
 
 			# go straight to note page if any new ones
@@ -875,12 +843,12 @@ class PageLoader(object):
 			self._setPage('Help')
 
 			if qshot.DEV:
-				self.w.appx.raise_exception(err)
+				self.w.app.raise_exception(err)
 
 	def toggleProject(self, *x):
 		self._log.debug('')
-		default = CONFIG.default_projects['sabeltann'] # dbconfig
-		alternate = CONFIG.default_projects['kutoppen']
+		default = CONFIG.default_projects['default'] # dbconfig
+		alternate = CONFIG.default_projects['alternate']
 		if self.w.projectname not in (default['code'],alternate['code']):
 			self._setProject(default)
 		elif self.w.projectname==alternate['code']:
@@ -893,7 +861,8 @@ ROLLBAR = False
 def main(splashscreen=_SPLASHSCREEN):
 	if splashscreen and not isinstance(splashscreen, QtGui.QSplashScreen):
 		raise TypeError('splashscreen')
-
+	import _init_qt
+	_init_qt.startup()
 	import qshot.gui.manage as manage
 	app, gui = manage.launch(None, splashscreen)
 	_qapp.exec_()

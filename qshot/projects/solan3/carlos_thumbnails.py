@@ -41,7 +41,7 @@ def _extract_shotdata(shotdata):
 		    'frames':  s['cut_duration'],
 		    'chars':   [],
 		    'sets':    [],
-		    'custom_light': s['sm_custom_light'] or '',
+		    'custom_light': s.get('sm_custom_light') or '',
 		    'shotgroup_id': s['shotgroup_id'],
 		}
 		if 'assets' in s:

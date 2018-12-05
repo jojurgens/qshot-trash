@@ -641,10 +641,6 @@ class ExportMovieWindow(MainWindow):
 
 		settings = self.get_settings()
 
-		if CONFIG.debugging.printSaveSettings:
-			print 'settings_save:'
-			pprint.pprint(settings)
-
 		qsettings = QtCore.QSettings(*self._app_id)
 		for k, v in settings.items():
 			qsettings.setValue(k, v)

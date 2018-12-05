@@ -26,7 +26,7 @@ except:
 _DEFAULT_EXPIRE = False
 _AUTO_EXECUTE = True
 _MAX_REPR_LIST_LENGTH = 20
-_RELX = _qshot._RELX
+RELX = _qshot.RELX
 
 class _basebase(object):
 	_call_counter = 0
@@ -168,7 +168,9 @@ class _basebase(object):
 		this_ids = this_by_id.keys()
 
 		if not this_ids:
-			return return_class(empty=True)
+			import qshot.api as api
+			entitylist_class, entity_class = api.ENTITY_TYPES[other_type]
+			return entitylist_class(empty=True)
 
 		#----------------------- GET LINKED ENTITIES ---------------------------
 		# todo: could use linked entities here
@@ -264,7 +266,7 @@ class _basebase(object):
 		# on each shot where corresponding tasks were found. But we must set
 		# shot._tasks=[] on the ones without match.
 		##self._by_code_['q001.0_s001.0'].takes
-		backref_name = _RELX + here_backref
+		backref_name = RELX + here_backref
 		if isinstance(self, EntityList):
 			for x in self:
 				if backref_name not in x.__dict__:
@@ -508,12 +510,12 @@ class Entity(_basebase):
 		assert schema['relationship_type'] == 'm2o'#in ('m2o','o2o','m2m')
 		#assert not schema.get('many_to_many') == 'list'
 
-		if not use_cache or not hasattr(self, _RELX+link_column):
+		if not use_cache or not hasattr(self, RELX+link_column):
 			parent_ent = _find_one(parent_type,
 			                       id=self[link_column+'_id'])
 			self.set_relationship_attr(link_column, parent_ent, use_list=False)
 			return parent_ent
-		return self[_RELX+link_column]
+		return self[RELX+link_column]
 
 
 	def _fetch_children(self, child_type,
@@ -525,13 +527,13 @@ class Entity(_basebase):
 		link_column = child_type.lower() + 's'                                  # versions
 		relation_column = relation_column or self.entity_type.lower()+'_id'     # take_id
 
-		if use_cache and hasattr(self, _RELX+link_column):
-			return self[_RELX+link_column]
+		if use_cache and hasattr(self, RELX+link_column):
+			return self[RELX+link_column]
 
 		other_side = _find(child_type,
 		                   [[relation_column, 'is', self.id]],
-		                   #project = self._get_project(),
-		                   query_name = 'q::fetch_children')
+		                   query_name = 'q::fetch_children',
+		                   map_entity = True)
 
 		if set_attribute:
 			self.set_relationship_attr(link_column, other_side)                 # Take.versions
@@ -599,7 +601,7 @@ class Entity(_basebase):
 
 
 	def set_relationship_attr(self, key, value, use_list=False):#, inject_hack_shit=False):
-		if _RELX and key.startswith(_RELX):
+		if RELX and key.startswith(RELX):
 			warnings.warn("Entity.set_relationship_attr() - key shouldn't start with underscore")
 			key = key[1:]
 
@@ -622,11 +624,11 @@ class Entity(_basebase):
 							value[i] = entity_class(ent)
 				elist = value[0].__entitylist_class__()
 				elist._inject_data(value)
-			self.__dict__[_RELX+key] = elist
+			self.__dict__[RELX+key] = elist
 			self._KoLuMnS[key] = 'set_relationship_attr'
 			return elist
 		else:
-			self.__dict__[_RELX+key] = value
+			self.__dict__[RELX+key] = value
 			self._KoLuMnS[key] = 'set_relationship_attr'
 			return value
 
@@ -676,8 +678,8 @@ class _List_BaseClass(object):
 		return repr(txt)
 
 	def repr_object(self, html=False):
-		text = ('{_RELX}{name} ({count} items) at {address}{suffix}'\
-		        .format(_RELX = '&lt;'if html else '<',
+		text = ('{RELX}{name} ({count} items) at {address}{suffix}'\
+		        .format(RELX = '&lt;'if html else '<',
 		                suffix = '&gt;'if html else '>',
 		                name = self.__class__.__name__,
 		                address = hex(id(self)).upper().replace('X', 'x'),
@@ -719,7 +721,7 @@ class _List_BaseClass(object):
 		self._type_check(item)
 		self.data.insert(i, item)
 
-	def sort(self, *args, **kwds): 
+	def sort(self, *args, **kwds):
 		self.data.sort(*args, **kwds)
 
 	def extend(self, other):
@@ -1199,10 +1201,10 @@ class EntityList(_List_BaseClass, _basebase):
 		return data
 
 	def _fetch_or_return_fetched(self, key):
-		if not hasattr(self, _RELX+key):
+		if not hasattr(self, RELX+key):
 			func = getattr(self, 'fetch_'+key)
 			data = func()
-			if hasattr(self, _RELX+key):
-				raise qshot.exc.QueryRefactorError(_RELX+key)
-			setattr(self, _RELX+key, func())
-		return getattr(self, _RELX+key)
+			if hasattr(self, RELX+key):
+				raise qshot.exc.QueryRefactorError(RELX+key)
+			setattr(self, RELX+key, func())
+		return getattr(self, RELX+key)

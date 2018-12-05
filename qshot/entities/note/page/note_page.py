@@ -2,32 +2,21 @@ from __future__ import print_function
 import time
 import pprint
 import warnings
+
+import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.gui.pages.entity_page as entity_page
 import qshot.gui.pages.entity_page_gui as entity_page_gui
 import qshot.gui.pages.playback as playback
-from qshot.loggers import get_logname, register_logger
 import qshot.entities.note.page.note_menu as note_menu
 import qshot.entities.note.page.note_toolbar as note_toolbar
-_LOGNAME = get_logname(__file__)
-"""
-2.6.3 rollbar reporting
 
-		try:
-			self.toolBar.sig_note_filters_changed.connect(self.load)
-		except Exception as err:
-			warnings.warn(repr(err))
-			tm = time.time()
-			rollbar = qshot.get_rollbar()
-			rollbar.report_message('NotePage sig_note_filters_changed2', 'warning',
-				                   payload_data = {'PAYLOAD': 123,'PAYLOAD2':3939},
-				                   extra_data = self._debug_info(detailed=True))
-			print 'RULLEBAR', round(time.time()-tm, 3)
-"""
-# 3.0
-
+import qshot.loggers2 as loggers
+_LOGNAME = loggers.getLogName(__file__)
 
 class NoteLoadManager(entity_page.LoadManager):
+	_log = loggers.getLogger(_LOGNAME+'.NoteLoadManager')
+
 	def gigaLoad(self, filters=None, clear=True, force=False, inject=None,
 	             caller='', injectRows2018=False, **swallow):
 		#self._log.info(str(len(rows))+' rows')
@@ -39,7 +28,7 @@ class NoteLoadManager(entity_page.LoadManager):
 		else:
 			self.PAGEDADDY.pageGrid.clear()
 
-		if 'qshot-dev' in __file__\
+		if qshot.debug.test_new_note_queries\
 		   and (not filters
 		        or (not filters['text_search'] and not filters['link_code'])):
 			# Do extra query using old find notes function, to assert that results are the same
@@ -48,10 +37,11 @@ class NoteLoadManager(entity_page.LoadManager):
 				filters = scratch.DEFAULT_FILTERS
 			result_old = scratch_old.find_notes_old(None, filters, add_project=True)
 			if len(result) == len(result_old):
-				assert sorted([x['id'] for x in result]) == sorted([x['id'] for x in result_old])
-				print('Old new note match: %i/%i' % (len(result), len(result_old)))
+				if not sorted([x['id'] for x in result]) == sorted([x['id'] for x in result_old]):
+					qshot.RAISE_HELL('Old new note match: %i/%i' % (len(result), len(result_old)))
+				#self._log.debug('Old new note match: %i/%i' % (len(result), len(result_old)))
 			else:
-				print('Old new note query mismatch: %i/%i' % (len(result), len(result_old)))
+				qshot.RAISE_HELL('Old new note query mismatch: %i/%i' % (len(result), len(result_old)))
 				result_old = scratch_old.find_notes_old(None, filters, add_project=True)
 
 
@@ -178,7 +168,7 @@ class Page(entity_page.EntityPage, playback.PlaybackMixin):
 	        'thumbnailRatio': 1.77777777
 	    }
 	}
-	__debug = register_logger(_LOGNAME+'.Page').debug
+	_log = loggers.getLogger(_LOGNAME+'.Page')
 
 	def __init__(self, *args, **kwargs):
 		super(Page, self).__init__(*args, **kwargs)

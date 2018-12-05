@@ -10,19 +10,6 @@ import qshot.qgrid2.data as qgrid_data
 import qshot.qgrid2.columns as qgrid_columns
 import qube_columns
 
-##
-##class QubeFramePage(QtGui.QWidget):
-##	def __init__(self, parent, MEGA, config_page, **swallow):
-##		self.page_type = 'QubeFrames'
-##		self.APP = MEGA
-##		self.parentPageConfig = config_page
-##		#super(QubeFramePage, self).__init__(parent=parent, MEGA=MEGA, config_page=config_page,
-##		#                                    pageObjectName='QubeFrames', is_subtab=False,
-##		#                                    page_type='QubeFrames')
-##
-##	def build(self):
-##		self
-
 class ColumnConfig(qgrid_columns.ColumnConfig2):#import qshot.qgrid2.grid_delegate as delegate
 
 	def __init__(self, projectname=None, **swallow):
@@ -114,8 +101,8 @@ class Page(entity_page.EntityPage):
 	        }
 	    }
 	}
-##	def __init__(self, parent, **kwargs):
-##		super(Page, self).__init__(parent, **kwargs)
+	def __init__(self, parent, **kwargs):
+		super(Page, self).__init__(parent, **kwargs)
 
 	def load(self, projectfile):
 		raise Exception('sljksdksldlskldksldlk')
@@ -123,6 +110,9 @@ class Page(entity_page.EntityPage):
 import qshot.lib.helpers as h
 class QubeFramesTab(tabs.PagePanel):
 	"""This is some crazy ugly code that is only for demo purposes"""
+	def __init__(self, parent, **kwargs):
+		super(QubeFramesTab, self).__init__(parent, **kwargs)
+
 	def build(self):
 		self.content = Page(self,
 		                    project = self.parent_page_config['project'],
@@ -223,57 +213,5 @@ class QubeFramesPanel(QtGui.QWidget):
 
 	def build(self):
 		lay = QtGui.QHBoxLayout(self)
-		self.butt = QtGui.QPushButton('kuk')
+		self.butt = QtGui.QPushButton('Boing')
 		lay.addWidget(self.butt)
-
-
-class XsheetFileView(QtGui.QTreeView):
-	def __init__(self, parent):
-		assert parent is not None
-		super(XsheetFileView, self).__init__(parent)
-		model = QtGui.QFileSystemModel()
-		self.setModel(model)
-		self.setContentsMargins(0,10,0,0) # ltrb
-
-	def setRoot(self, path):
-		if not path or not os.path.exists(path):
-			path = 'G:/solan3/footage'
-		index = self.model().setRootPath(path)
-		self.setRootIndex(index)
-
-
-class AudioFileView(QtGui.QTreeView):
-	def __init__(self, parent):
-		assert parent is not None
-		super(AudioFileView, self).__init__(parent)
-		model = QtGui.QFileSystemModel()
-		self.setModel(model)
-
-	def setRoot(self, path):
-		if not path or not os.path.exists(path):
-			path = 'G:/solan3/editorial/sequences'
-		index = self.model().setRootPath(path)
-		self.setRootIndex(index)
-
-	def selectionChanged(self, *x):
-		super(AudioFileView, self).selectionChanged(*x)
-		files = [self.model().filePath(idx) for idx in self.selectedIndexes()]
-		files = sorted(set(files))
-		if files:
-			self.audioButton.setAudio(files[0], False)
-		else:
-			self.audioButton.setAudio(None, False)
-
-
-	def mouseDoubleClickEvent(self, event):
-		super(AudioFileView, self).mouseDoubleClickEvent(event)
-		files = [self.model().filePath(idx) for idx in self.selectedIndexes()]
-		files = sorted(set(files))
-		self.audioButton.setAudio(files[0], True)
-##	window = QWavWindow()
-##	darkscheme.applyScheme(window)
-##	window.resize(1100, 600)
-##	window.show()
-##	splashscreen.hide()
-##	window.gui.load('hakkebakke', 'q003.0')
-##	qapp.exec_()

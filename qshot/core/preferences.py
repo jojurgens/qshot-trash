@@ -3,7 +3,7 @@ import time
 import warnings
 import qshot
 import qshot.loggers2 as lg
-_LOG = lg.register_logger('qshot.PREFS.main')
+_LOG = lg.getLogger(lg.getLogName(__file__))
 
 DEFAULTS = {
     'playback': {
@@ -16,6 +16,8 @@ DEFAULTS = {
 	        'rvpush':          'set',
             'skip_omit':       False,
             'skip_subshots':   False,
+            'faster_server':   False,
+            #qshot.constants.RV_FAST: False,
 	        'audio_offset':     0,
 	        'take_version':     '1k',
 	        'matte':            (None,None),
@@ -67,7 +69,7 @@ class Preferences(object):
 		if SEPARATE_SIDEBARS:
 			self.sidebars = {}
 		self.widgets = {}
-		self.app = {}
+		#self.app = {}
 
 		if save_prefs_to_db:
 			self._settings = DbSettings(self._app.id_2018)
@@ -87,7 +89,8 @@ class Preferences(object):
 				if k not in this and k!='_meta':
 					this[k] = v
 
-		if app.id_2018[1]=='QshotWindow' or app.id_2018[0]=='MsSync':
+		if (app.id_2018[1] in ('QshotWindow','EntityWindowApp')
+		    or app.id_2018[0]=='MsSync'):
 			self.playPrefs = {}
 			self._setupPlaybackPrefs()
 
@@ -102,8 +105,7 @@ class Preferences(object):
 ##				self._user_settings = {}
 ##			self._user_settings.setdefault(name, {})
 ##			self._user_settings[name].setdefault(version, {})
-##		else:
-##
+##		else:##
 ##		# The following are changed once we replace `self.__dict__` with
 ##		# `self._user_settings` - we just have it here to get syntax completion
 ##		self.widgets = {}
@@ -120,6 +122,14 @@ class Preferences(object):
 
 	_marker = object()
 	def get(self, key, default=_marker):
+		_LOG.debug("Get preferences for '%s'" % key)
+		# Hack - when creating a duplicate page, reuse prefs from first one
+		# YOU FUCKING BALL OF WOOL
+		##for x in '[1] [2] [3] [4] [5] [6] [7] [8] [9]'.split(' '):
+		##	if x in key:
+		##		key = key.replace(x, '[0]')
+		##		break
+		# Todo: When creating a NEW MultiPage, reuse the prefs for the CURRENTLY visible page
 		if key in self.__dict__:
 			x = self.__dict__[key]
 		elif key in self.children.keys():
@@ -149,6 +159,7 @@ class Preferences(object):
 		self._settings.set_preference_value(key, value)
 
 	def save_preferences(self):
+		_LOG.info("")
 		if self._cleared_settings:
 			return
 		current_settings = self._settings.settings()
@@ -168,7 +179,8 @@ class Preferences(object):
 					# stuff we dont care about
 					#if name in ('qshot_eventlog3',):
 					#	continue
-					self._log.RAISE('Duplicate objectName: %s' % name)
+					_LOG.warn('Duplicate objectName: %s' % name)
+					continue
 				# The save preference methods are named differently, to make
 				# them easier to locate when searching for usages.
 				if hasattr(item, 'appPrefs_sidebarGetState'):
@@ -210,7 +222,7 @@ class Preferences(object):
 		self._settings.save(data)
 
 	def clear_preferences(self):
-		_LOG.debug('Restore defaults')
+		_LOG.info('Restore defaults')
 		self._settings.clear_preferences()
 		self._cleared_settings = True
 
@@ -234,6 +246,7 @@ class Preferences(object):
 		return name
 
 	def save_sidebars(self, echo=False):
+		_LOG.info('save_sidebars')
 		import qshot.gui.sidebar.sidebar as sidebar
 		sidebars = {}
 
@@ -248,7 +261,7 @@ class Preferences(object):
 					raise RuntimeError('Duplicate objectName: %s' % name)
 
 				if hasattr(item, 'appPrefs_sidebarGetState'):
-					prefs = item.appPrefs_sidebarGetState()
+					prefs = item.appPrefs_sidebarGetState(updateBoxPrefs=True)
 					prefs # breakpoint 2018-04-03
 ##				elif hasattr(item, 'saveBoxSettings'):
 ##					prefs = item.saveBoxSettings()

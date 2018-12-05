@@ -1,21 +1,31 @@
 import os as _os
 from beta import *
-USERNAME = _os.getenv('USER', _os.getenv('USERNAME')).lower()
-
-
-## Try to load api and stuff without having to import gui config. Causing pain in Py3
-#_IMPORT_GUICONFIG = True
+from qshot.startup import DEV as _DEV
 
 
 WARNINGS   = {'api': False}
 EXCEPTIONS = {'api': False}
-PRINTING   = {'disabled': True,
-              'build_main_gui': False,
-              'create_filmstrip': False,
-              'create_thumbnails': False,
-              'create_thumbnails_detailed': False}
 
-#_NO_VALUE = -666.12345 # sometimes we want to use None, '' or 0; so test against this
+class PRINTING:
+	enabled = False
+	Box_ShotData_applyPrefs = enabled
+	qgrid_data_inited_rows = enabled
+	settings_save = enabled
+
+	build_main_gui = enabled
+	truthy_query = enabled
+	do_custom_search = enabled
+	sb_getQubeFilters = enabled
+	sb_tasks_getPrefs = enabled
+	filmstrip_refreshThread = {
+	    'iterations': False,
+	    'timePassed': False,
+	    'killThread': False,
+	    'windowFocus': False,
+	    'emit': False,
+	    'sleep': False
+	}
+	filmstrip_layoutChanged = False
 
 
 # -----------------------------------------------------------------------------
@@ -46,3 +56,6 @@ show_big_buck_bunny = True
 
 sidebarBoxes_saveRestoreButtons = False
 """ Save/restore prefs buttons in each Sidebar box"""
+
+# Do extra query using old find notes function, to assert that results are the same
+test_new_note_queries = DEV

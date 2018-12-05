@@ -72,7 +72,7 @@ class FilmStripDelegate(ThumbnailBaseClass):
 if 1:
 	# The remaining are NOT methods on the class yet. Long Story!
 
-	def _getPixmap(self, index, path_template, thumbOrigWidth):
+	def _getPixmap(self, index, path_template, thumbOrigWidth): # HtmlBox
 		if _SHOW_TESTIMAGE:
 			return  QtGui.QImage(THUMBNAIL_CONFIG['testImagePath']) # haaa haaa haaa - see above
 		if TNEW:
@@ -109,17 +109,8 @@ if 1:
 				else:
 					# Insert the thumbnail path into load queue
 					entry = [path_template, thumbOrigWidth, index.row(), index.column()]
-					##if entry in self._pixmapThread.PENDING:
-					##else:
+					##if entry in self._pixmapThread.PENDING: pass; else:
 					self._pixmapThread.PENDING.insert(0, entry)
-					# Show a 64 pixel proxy while loading the one we actually want.
-					# Doubtful that this helps much, since filesystem
-					# access is the bottleneck
-					##if path_template and QCONFIG.THUMBNAIL_PROXY:
-					##	if '%' in path_template:
-					##		img = QT_IMAGE_CLASS(path_template % 64)
-					##	else:img = QT_IMAGE_CLASS(path_template)
-					##else:
 					# Show a transparent image until the real one is ready
 					img = self._placeholderImage
 		else:
@@ -146,7 +137,7 @@ if 1:
 	def _paintFilmStrip(self, painter, option, index,
 	                    itemX, colConfigX, rowDataX, cellDataX, filmstrip, thumbnail,
 	                    parentIsWidget=False,
-	                    showQuicktimeIcon=False):
+	                    showQuicktimeIcon=False): # HtmlBox
 		if TNEW:
 			T = TNEW['_timing']
 			T['t_PAINT_FILMSTRIP'] = ttime()
@@ -177,8 +168,6 @@ if 1:
 		elif is_thumbnail:
 			pixmap, scaleFactor, thumbOrigWidth, thumbOrigHeight =\
 			    _get_thumbnail_ShizeSHIT(self, index, RECT, thumbnail)
-			##if not qgridconfig.USE_QIMAGE and isinstance(pixmap, QtGui.QImage):
-			##	raise TypeError('QtGui.QImage')
 		else:
 			pixmap = None
 			return
@@ -223,8 +212,6 @@ if 1:
 		if TNEW:
 			do_timing_stuff('_paintFilmStrip-B', T['tm_b'])
 
-##		if qgridconfig.USE_QIMAGE and isinstance(pixmap, QtGui.QPixmap):
-##			raise Exception(pixmap = QT_IMAGE_CLASS(THUMBNAIL_CONFIG['testImagePath']) # deprecate
 		if not pixmap:
 			pixmap = self._placeholderImage
 
@@ -238,9 +225,6 @@ if 1:
 			pixmap = _scalePixmap(pixmap, thumbnail, is_thumbnail, origFactor, finalFactor,
 			                      scaleFactor, thumbOrigWidth, rectWidth, imageHeight,
 			                      thumbOrigHeight)
-			##if not qgridconfig.USE_QIMAGE and isinstance(pixmap, QtGui.QImage):
-			##	print TypeError('QtGui.QImage')
-			##	pixmap = QtGui.QPixmap(pixmap)
 
 		painter.save()
 
@@ -319,7 +303,6 @@ if 1:
 			doc.setHtml(HTML)
 
 			if clipRect:
-				#cardRect = QtCore.QRect
 				clipRect.setHeight(clipRect.height()-10)
 				painter.setClipRect(clipRect)
 
@@ -342,7 +325,7 @@ if 1:
 			do_timing_stuff('_paintFilmStrip-F', T['_paintFilmStrip-F'])
 			do_timing_stuff('t_PAINT_FILMSTRIP', T['t_PAINT_FILMSTRIP'])
 
-	def _getData(self, index):
+	def _getData(self, index): # HtmlBox
 		"""
 		Get itemX, colConfigX, rowDataX, cellDataX from index, and the
 		thumbnail/filmstrip entry from the original sourcedata.
@@ -379,9 +362,7 @@ if 1:
 
 
 	def _scalePixmap(pixmap, thumbnail, is_thumbnail, origFactor, finalFactor, scaleFactor,
-		             thumbOrigWidth, rectWidth, imageHeight, thumbOrigHeight):
-		#return _scaleThumbnail(pixmap, rectWidth, imageHeight,
-		#	                         thumbOrigWidth, thumbOrigHeight)
+		             thumbOrigWidth, rectWidth, imageHeight, thumbOrigHeight): # HtmlBox
 		if TNEW:
 			tm = ttime()
 		# I honestly dont remember what this is supposed to do. But there are
@@ -406,7 +387,7 @@ if 1:
 		return pixmap
 
 
-	def _scaleThumbnail(pixmap, rectWidth, imageHeight, thumbOrigWidth, thumbOrigHeight):
+	def _scaleThumbnail(pixmap, rectWidth, imageHeight, thumbOrigWidth, thumbOrigHeight): # HtmlBox
 		# This will print 'QPixmap::scaled: Pixmap is a null pixmap' if file missing
 		if TNEW:
 			tm = ttime()
@@ -429,7 +410,7 @@ if 1:
 		return pixmap
 
 
-	def _getFilmStripFrame(self, RECT, filmstrip):
+	def _getFilmStripFrame(self, RECT, filmstrip): # HtmlBox
 		"""
 		Figure out scale and offset amount of filmstrip (using _getFilmstripCropScale),
 		in order to show the correct frame, then return that frame as a QImage/QPixMap.
@@ -462,7 +443,7 @@ if 1:
 		return (pixmap, scaleFactor, thumbOrigHeight, thumbOrigWidth, filmstripDebug)
 
 
-	def _get_thumbnail_ShizeSHIT(self, index, RECT, thumbnail):
+	def _get_thumbnail_ShizeSHIT(self, index, RECT, thumbnail): # HtmlBox
 		if TNEW:
 			tm = ttime()
 		try:
@@ -472,10 +453,6 @@ if 1:
 
 		# end of thumbnail size getting
 		thumbnail_path = thumbnail['path']
-##		#if (self._globalGridOptions2018['local_cache'] \
-##		#   and '/kutoppen/' in thumbnail_path):
-##		#	thumbnail_path = thumbnail_path.replace('S:/pipeline/qshot_storage2',
-##		#	                                        'C:/qvisten_pipeline/qshot_storage')
 
 		if thumbnail_path:
 			pixmap = _getPixmap(self, index, thumbnail_path, thumbOrigWidth)
@@ -494,14 +471,13 @@ if 1:
 		return pixmap, scaleFactor, thumbOrigWidth, thumbOrigHeight
 
 
-	def _getSizeFromThumbnailEntity(self, RECT, thumbnail):
+	def _getSizeFromThumbnailEntity(self, RECT, thumbnail): # HtmlBox
 		currentWidth = RECT.width() # - offset if thumbbox
 		if thumbnail==self._transparentThumbnail:
 			return RECT.width(), RECT.height()
+
 		if len(thumbnail['sizes'])==1:
-			# oold style sizes - eg Project: [(320, 180)]
-			#raise DeprecationWarning('sizes')
-			# OLD STYLE (EVER REACHED?)
+			# Old style sizes - eg Project: [(320, 180)] - also AssetFile, User pages
 			if thumbnail['sizes'] and isinstance(thumbnail['sizes'][0], int):
 				thumbOrigWidth = thumbnail['sizes'][0]
 				thumbOrigHeight = {64:36, 128:72, 128:72, 240:135,
@@ -551,7 +527,7 @@ if 1:
 
 		return thumbOrigWidth, thumbOrigHeight
 
-	def _getBorders(self, VIEW_TYPE, rectWidth):
+	def _getBorders(self, VIEW_TYPE, rectWidth): # HtmlBox
 		""" Decide border (how much space around thumbnail in cell). This varies
 		depending on whether this is grid, box or card view"""
 		if VIEW_TYPE=='boxView':
@@ -565,7 +541,7 @@ if 1:
 			borderX1,borderX2,borderY  = 0,0,0
 		return borderX2, borderY, borderX1
 
-	def _paintGalleryIcons(self, index, data, painter, w, x, y, borderX1, borderY):
+	def _paintGalleryIcons(self, index, data, painter, w, x, y, borderX1, borderY): # HtmlBox ONLY
 		if not _paintWhat(self, 'galleryIcon', w):
 			return
 		cardView = self.parent().CONTROLLER.viewManager.currentViewType=='cardView'
@@ -648,7 +624,7 @@ if 1:
 		painter.drawPixmap(iconRect, pixmap)
 
 	def _getFilmstripCropScale(self, rect, filmstrip, deprecated_pixmap_arg, stupidArgumentWeDontNeed=True):
-
+		# HtmlBox
 		# Get mouse position. This is relative to the QTreeView, NOT the hovered
 		# cell so if the filmstrip cell isn't in the FIRST column, this won't work
 		mouseLocalX = self.parent().mapFromGlobal(QtGui.QCursor.pos()).x()
@@ -724,9 +700,6 @@ if 1:
 
 		self.drawGrid(painter, option, index, cell._columnConfig)
 
-##		QPaintDevice: Cannot destroy paint device that is being painted
-##		Process terminated with an exit code of -1073741819
-
 
 	def _drawFilmstripDebugOverlay(self, painter, x, y, kw):
 		font = QtGui.QFont('courier')
@@ -750,9 +723,6 @@ if 1:
 				#line('origFactor/finalFactor', '%s/%s'%(kw['origFactor'],kw['finalFactor'])),
 				''
 			]
-##			for k in 'rowDataX self VIEW_TYPE is_filmstrip T filmstrip'.split(' '):
-##				kw.pop(k)
-##			print pprint.pformat(kw)
 
 			debug_text = '\n'.join(debug_text)
 			painter.drawText(QtCore.QRect(x + 3, y + 3, 666, 666),
@@ -760,7 +730,7 @@ if 1:
 
 
 	def _thumbBox_paintText(self, painter, option, index, imageHeight,
-	                        borderX1, borderX2, rowDataX):
+	                        borderX1, borderX2, rowDataX): # HtmlBox
 		rect = option.rect
 		painter.setPen(self._cachedColors['fontColor'])
 

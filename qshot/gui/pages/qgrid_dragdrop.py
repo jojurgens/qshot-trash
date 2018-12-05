@@ -4,14 +4,12 @@ from qshot.core import extract_thumbnail
 import qshot.gui.pages.entity_page as pag
 
 if 1:
-	def entityPage_receiveDrop(self, view, receivingRow, dropped):
+	def pageHandleDrop(self, view, receivingRow, dropped):
 		"""Handle dropped thumbnail"""
 		isinstance(self, pag.EntityPage)
 		if not dropped:
 			self._log.warn('%sPage received drop, but it was empty' % self.page_type)
 			return
-		##if not isinstance(dropped, (list, tuple)):
-		##	dropped = [dropped]
 
 		if receivingRow['entity_type']=='Shot' and dropped['entity_type']=='Asset':
 			import qshot.entities.shot.page.shot_actions as shot_actions
@@ -20,34 +18,27 @@ if 1:
 
 		if self.page_type=='Asset':
 			# Handle dropping asset folders, Maya files etc on asset
-			import qshot.gui.actions as actions
-			result = actions.DragDropToAsset(self, receivingRow['id'],
-			                                 dropped['droppedFiles']
-			                                 ).execute()
+			if isinstance(dropped, basestring):
+				# hack, bohoo
+				dropped = {'droppedFiles': [dropped]}
+			elif isinstance(dropped, (list,tuple)) and isinstance(dropped[0], basestring):
+				dropped = {'droppedFiles': dropped}
+
+			import qshot.actions.drag_drop as drag_drop
+			result = drag_drop.DragDropToAsset(self, receivingRow['id'],
+			                                   dropped['droppedFiles']).execute()
 			if result:
 				return
 
 		if self.page_type == '____Version'\
 		   and hasattr(self, 'SUBTAB_PARENT_ENTITIES_HACK'):
+			# Drag'n drop a file from an image sequence - or a movie - to create
+			# a Version. Broken and unsupported
 			import qshot.entities.version.scan_folders4 as scan
 			self._log.info('Doing version dragndrop hack')
 			for thing in scan._VERSION_DROP_HACK_(self.SUBTAB_PARENT_ENTITIES_HACK[0]['id'],
 						                          dropped):
 				self.reloadGridFromPage('Version _on_received_drop')
-
-			# 2.6.6:
-			"""entity = self.SUBTAB_PARENT_ENTITIES_HACK[0]
-			folders = []
-			dropped = map(Path, dropped)
-			for x in dropped:
-				if x.isfile():
-					folders.append(x.parent)
-				else:
-					folders.append(x)
-			for x in folders:
-				scan._VERSION_DROP_HACK_(entity, x)
-				self.reloadGridFromPage('Version _on_received_drop')
-			"""
 			return
 
 		##if dropped[0].startswith('qshot_drag'):
@@ -55,36 +46,14 @@ if 1:
 		##	dropped[0] = eval(dropped[0].split('|')[-1])
 		##	dropped[0] = dropped[0][0]['path']
 
-		if self.page_type=='Asset':
-			# 2.6.6 - Old code for setting root paths on asset:
-			"""
-			if any([dropped[0].endswith(x) for x in ('.ma','.mb','.blend','.obj','.ztl')]):
-				from qshot.sql.model import Asset
-				ass = Asset.find_one(Asset.rowDict['id']==rowDict['id'])
-				ass.path_ref = dropped[0]
-				if not ass.path_root:
-					ass.path_root = Path(dropped[0]).parent
-				Asset.commit()
-				self.reloadGridFromPage(caller='_on_received_drop')
-				return
-			elif Path(dropped[0]).isdir():
-				from qshot.sql.model import Asset
-				ass = Asset.find_one(Asset.rowDict['id']==rowDict['id'])
-				ass.path_root = Path(dropped[0])
-				Asset.commit()
-				self.reloadGridFromPage(caller='_on_received_drop')
-				return
-			"""
-			pass
-
-		if any([Path(f).filetype!='image' for f in dropped['droppedFiles']]):
-			# Appearently we had some code here for adding movies, but that was
-			# deprecated milennias ago
-			# c:\qvisten_pipeline\qshot-dev\qshot\thumbnail\_deprecated\deprecated_2014-16.py
-			# def SAVE_MOVIE(entity_type, entity, movie, commit=True, set_frame_length=False):
-			self._log.warn('Dropped a movie')
-			self.show_error('Images only, thank you')
-			return
+		# Appearently we had some code here for adding movies, but that was
+		# deprecated milennias ago
+		##if any([Path(f).filetype!='image' for f in dropped['droppedFiles']]):
+		##	# c:\qvisten_pipeline\qshot-dev\qshot\thumbnail\_deprecated\deprecated_2014-16.py
+		##	# def SAVE_MOVIE(entity_type, entity, movie, commit=True, set_frame_length=False):
+		##	self._log.warn('Dropped a movie')
+		##	self.show_error('Images only, thank you')
+		##	return
 
 		if self.page_type in ('Asset', 'User', 'AssetFile'):
 			w,h, fit = 320, 320, 'square' # Get this from config
@@ -108,10 +77,18 @@ if 1:
 		"""Handle dropped thumbnail"""
 		# Moved from C:\qvisten_pipeline\qshot-dev\qshot\entities\assetfile\page\assetfile_page.py
 		isinstance(self, pag.EntityPage)
+
 		try:
 			self._log.info('Handle drop of %s' % dropped)
 		except Exception as err:# FIXME UnicodeError
 			self._log.RAISE(err)
+
+		# FIXME: Complete chaos with how the different dragdrop methods are called
+		if isinstance(dropped, dict):
+			self._log.warn('`dropped` argument is dict; expected list of strings')
+			dropped = dropped['droppedFiles']
+		else:
+			self._log.warn('`dropped` argument is list of strings - usually get dict')
 
 		import qshot
 		import qshot.config as CONFIG
@@ -128,7 +105,7 @@ if 1:
 
 		if not self.config_page['is_subtab']\
 		   and not (link_type == 'Project'\
-		            or self.widget.topLevelWidget().currentPage.page_type == 'Overview'):
+		            or self.widget.topLevelWidget().currentPage().page_type == 'Overview'):
 			things = ['images','movies'][any([x in dropped[0].lower()
 			                                  for x in ('.mov','.mp4','.m4v','.mpg','mpeg','.avi')])]
 			message =  ('Cannot add %s to the main Gallery page, since Qshot needs \n'

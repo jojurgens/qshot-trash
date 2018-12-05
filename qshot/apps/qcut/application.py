@@ -17,7 +17,7 @@ from qshot.projectpaths.projectpaths import ProjectPaths
 class QcutApp(qshot.core.Application):
 	__id__ = ('qScripts','QCut_%s%sb' \
 	           % (qshot.__version__, ('', '_maya')['maya' in sys.executable]))
-	_app_id_2018 = ['QcutApp', qshot.__id2__]
+	id_2018 = ['QcutApp', qshot.__id2__]
 
 	def __init__(self, controller=None):
 		super(QcutApp, self).__init__()
@@ -48,7 +48,7 @@ class QcutApp(qshot.core.Application):
 		if self.PROJECT['code']=='sabeltann':
 			dirs = Path(r'N:\sabeltann\editorial\qshot_import\animatic3.5').dirs()
 		else:
-			dirs = Path(os.getenv('PROJECTDIR')+r'\editorial\qshot_import').dirs()		
+			dirs = Path(os.getenv('PROJECTDIR')+r'\editorial\qshot_import').dirs()
 
 		sequences = []
 		for dr in dirs:

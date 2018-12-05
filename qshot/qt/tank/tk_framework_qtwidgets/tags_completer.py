@@ -2,10 +2,10 @@ import time
 from qshot.qt import QtGui, QtCore
 import qshot.ui.icons.qrc
 
-tm = time.time()
+##tm = time.time()
 from sgtk.platform.qt import QtGui, QtCore
-import shotgun_fields.tags_widget as tags_widget#import TagsEditorWidget, BubbleWidget
-print round(time.time()-tm, 3)
+import shotgun_fields.tags_widget as tags_widget ## import TagsEditorWidget, BubbleWidget
+##print round(time.time()-tm, 3)
 from qshot.qt.darkscheme import DarkScheme
 API2 = True
 

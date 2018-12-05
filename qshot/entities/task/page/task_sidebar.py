@@ -35,37 +35,17 @@ _timing = qshot._timing.MAIN_TIMING['taskSideBar']
 class SideBarGui(sidebar.SideBarGui):
 	_log = _loggers.register_logger('qshot.SIDEBAR.SideBarGui(Task)')
 
-	def __init__(self, *args, **kwargs):
-		super(SideBarGui, self).__init__(*args, **kwargs)
-		isinstance(self.DADDY, SideBar)
-
 	def buildSidebar(self):
 		with BlockAppSignals('SideBarGui.buildSidebar'):
 			super(SideBarGui, self).buildSidebar()
 			self.SEARCH_FIELD_UGLY_HACK.textChanged.connect(
 				lambda text: self._searchTextChanged(text))
 
-	def _boxConfig2018(self):
-		boxes = odict()
-		boxes[c.t_project]     = {'boxClass': taskbox.ProjectBox, 'boxTitle': 'Projects'}
-		boxes[c.t_users]       = {'boxClass': taskbox.UserBox,    'boxTitle': 'Assignees',    'boxHeight': 200}
-		boxes[c.t_status]      = {'boxClass': taskbox.StatusBox,  'boxTitle': 'Status'}
-		if qshot.beta.task_datefilters:
-			boxes[c.t_dates]       = {'boxClass': sidebar_datebox.DateBox, 'boxTitle': 'Date'}
-		boxes[c.t_steps_asset] = {'boxClass': taskbox.StepBox,    'boxTitle': 'Asset Steps'}
-		boxes[c.t_steps_shot]  = {'boxClass': taskbox.StepBox,    'boxTitle': 'Shot Steps'}
-
-		boxCollapse = self.appPrefs_sidebarSavedSettings.get(c.sidebar_boxCollapsed, [])
-		for code, conf in boxes.items():
-			conf['boxCode'] = code
-			conf['boxCollapse'] = code in boxCollapse
-		return boxes
-
 	def _buildBox2018(self, boxCode, boxClass, boxTitle, boxHeight=None, boxCollapse=False):
 		self._log.nag('')
 		DADDY = self.DADDY
 
-		box = boxClass(DADDY, what=boxCode, height=boxHeight, APPX=self.app18)
+		box = boxClass(self, what=boxCode, height=boxHeight, APPX=self.app18)
 		acc = self.accordion_widget.addItem(boxCode, boxTitle, box, boxCollapse)
 
 		self.boxes[boxCode] = box
@@ -125,8 +105,8 @@ class SideBarGui(sidebar.SideBarGui):
 		self._log.nag('')
 		DADDY = self.DADDY
 		self.clearFiltersButton = \
-		    qtw.PushButton(DADDY, 'Clear Filters',
-		                   objectName = self.DADDY.objectName()+'/clearFiltersButton',
+		    qtw.PushButton(self, 'Clear Filters',
+		                   objectName = self.objectName()+'/clearFiltersButton',
 		                   namedStyleSheet = 'blueButton',
 		                   APPX = self.app18,
 		                   clicked = lambda *x: self.clearGuiFilters(),
@@ -141,10 +121,10 @@ class SideBarGui(sidebar.SideBarGui):
 		self._log.nag('')
 		DADDY = self.DADDY
 		# All, Assets, Shot, Other checkboxes
-		self.show_what = taskbox.ShowWhatBoxes(DADDY, self.accordions,
+		self.show_what = taskbox.ShowWhatBoxes(self, self.accordions,
 				                               self.boxes, DADDY.FILTERS_CHANGED,
 				                               self._setBoxHeightsFromContent,
-				                               self.appPrefs_sidebarSavedSettings)
+				                               self.sideBarGuiSavedPrefs)
 		self.mainLayout.insertWidget(0, self.show_what)
 
 	# gui
@@ -198,11 +178,28 @@ class SideBar(sidebar.SideBar):
 		self.loading = False
 		super(SideBar, self).__init__(*args, **kwargs)
 
+	def _boxConfig2018(self):
+		boxes = odict()
+		boxes[c.t_project]     = {'boxClass': taskbox.ProjectBox, 'boxTitle': 'Projects'}
+		boxes[c.t_users]       = {'boxClass': taskbox.UserBox,    'boxTitle': 'Assignees',    'boxHeight': 200}
+		boxes[c.t_status]      = {'boxClass': taskbox.StatusBox,  'boxTitle': 'Status'}
+		if qshot.beta.task_datefilters:
+			boxes[c.t_dates]       = {'boxClass': sidebar_datebox.DateBox, 'boxTitle': 'Date'}
+		boxes[c.t_steps_asset] = {'boxClass': taskbox.StepBox,    'boxTitle': 'Asset Steps'}
+		boxes[c.t_steps_shot]  = {'boxClass': taskbox.StepBox,    'boxTitle': 'Shot Steps'}
+
+		boxCollapse = self.sideBarPrefs.get(c.sidebar_boxCollapsed, [])
+		for code, conf in boxes.items():
+			conf['boxCode'] = code
+			conf['boxCollapse'] = code in boxCollapse
+		return boxes
+
+
 	def _afterSideBarBuild(self):
 		#with BlockAppSignals('TaskSideBar._afterBuild'):
 		#self._fillBoxesAfterBuild()
-		if self.sideBarSavedPrefs.get('guiFilters'):
-			self.loadBookmark(self.sideBarSavedPrefs['guiFilters'])
+		if self.sideBarPrefs.get('guiFilters'):
+			self.loadBookmark(self.sideBarGuiSavedPrefs['guiFilters'])
 		else:
 			self.loadDefaults()
 			#qth.addWidgetToolTips(self)
@@ -350,7 +347,7 @@ class SideBar(sidebar.SideBar):
 		changed, so that the content of that one remains the same.
 
 		When restoring saved settings, forcedValues is passed. Should explain that"""
-		print ' ** SideBar.loadFilterBoxes() start'
+		self._log.info(' ** SideBar.loadFilterBoxes() start')
 		#print '     # ' + '\n     # '.join(qshot.lib.debug.simple_traceback()[-8:-1])
 
 		assert forceSavedValues is None
@@ -376,8 +373,8 @@ class SideBar(sidebar.SideBar):
 					box.loadTaskBox(guiValues, restoringSettings=restoringSettings)
 		if not tsb_debug.THREADED_LOAD:
 			self._log.notice('Finished TaskFilterBox load in {0:.2f} sec'.format(time.time()-tm))
-			print('Finished TaskFilterBox load in {0:.2f} sec # 9981'.format(time.time()-tm))
-			print '-'*100
+			##print('Finished TaskFilterBox load in {0:.2f} sec # 9981'.format(time.time()-tm))
+			##print '-'*100
 
 
 	def reloadBox(self, code):
@@ -389,8 +386,8 @@ class SideBar(sidebar.SideBar):
 	# ==========================================================================
 	def __settings(self): pass
 	# ==========================================================================
-	def sidebarSettings(self):
-		settings = super(SideBar, self).sidebarSettings()
+	def __sidebarSettings(self):
+		settings = super(SideBar, self).sidebar_WHATTHEFUCK_Settings()
 		if not sorted(settings.keys()) == ['conditions', 'gui', 'guiFilters']:
 			warnings.warn('Task Sidebar settings wrong format') # some error 2017-11-12
 			settings = {}
@@ -401,23 +398,24 @@ class SideBar(sidebar.SideBar):
 		sidebar.SideBar.appPrefs_sidebarGetState # super
 		save = super(SideBar, self).appPrefs_sidebarGetState(saveBoxes=False)
 
-		# appPrefs_sidebarGetState normally calls appPrefs_boxGetState on each box.
+		# appPrefs_sidebarGetState normally calls getBoxSettings on each box.
 		# This isn't implemented on Task boxes - we just get the gui values/conditions
 		# and use that. Not sure which way is better...
 		guiFilters = self.getSidebarFilters('appPrefs_sidebarGetState')
 		del guiFilters['conditions']
 		save['guiFilters'] = guiFilters
 
-		print '+=+=+=task.SideBar PREFS+=+=+=+=+=+=+=+=+=+=+=+=+=+==+=+=+=+=+=+ #039309348'
-		for k,v in save.items():
-			if k!='guiFilters' and v:
+		if qshot.debug.PRINTING.sb_tasks_getPrefs:
+			print '+=+=+=task.SideBar PREFS+=+=+=+=+=+=+=+=+=+=+=+=+=+==+=+=+=+=+=+ #039309348'
+			for k,v in save.items():
+				if k!='guiFilters' and v:
+					if v:
+						print k.ljust(18,'.')+str(v)
+			print 'guiFilters:'
+			for k,v in save['guiFilters'].items():
 				if v:
-					print k.ljust(18,'.')+str(v)
-		print 'guiFilters:'
-		for k,v in save['guiFilters'].items():
-			if v:
-				print '  ',k.ljust(18,'.')+str(v)
-		print '+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+==+=+=+=+=+==+'
+					print '  ',k.ljust(18,'.')+str(v)
+			print '+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+==+=+=+=+=+==+'
 		return save
 
 	def restoreSidebarSettings_2019(self, caller=''):

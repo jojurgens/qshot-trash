@@ -7,12 +7,12 @@ import time
 from qshot.qt import Qt
 from qshot.lib.dicts import sdict
 import qshot.loggers
-import qshot._compat as compat
 import qshot.config_tasks as config_tasks
 import qshot.config as qsconfig
 from config import LOGLEVELS
 import model as qgrid_model
 import data as qgrid_data
+from stuff.group_summary import doGroupColSummary
 
 import qshot.loggers2 as loggers2
 _LOGNAME = loggers2.getLogName(__file__)
@@ -488,12 +488,17 @@ class GroupingStore(object):
 			tooltip = '<b>%s:</b>: %s' % (path.replace('>','.').replace('@','>'), grp['value'])
 			del(path, x)
 
-			try:
+			if qshot.DEV:
 				entitiesInGroup = [x.itemRowSourceData for x in childItems]
-				groupSummaryData = compat.doGroupColSummary(self.COLUMNS.getColumnNames(),
-				                                            entitiesInGroup)
-			except:
-				groupSummaryData = {}
+				groupSummaryData = doGroupColSummary(self.COLUMNS.getColumnNames(),
+				                                     entitiesInGroup)
+			else:
+				try:
+					entitiesInGroup = [x.itemRowSourceData for x in childItems]
+					groupSummaryData = doGroupColSummary(self.COLUMNS.getColumnNames(),
+							                             entitiesInGroup)
+				except:
+					groupSummaryData = {}
 
 			groupCellData = {
 				'isGroupingRow': True,

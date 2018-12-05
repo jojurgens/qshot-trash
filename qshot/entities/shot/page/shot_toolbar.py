@@ -8,20 +8,17 @@ import qshot.gui.toolbar3 as tb3
 import qshot.gui.pages.playback as playback
 from qshot.qt.widgets.misc import FlatHoverButt
 from qshot.qt.widgets.misc import RotatedLabel
-import qshot.gui.actions as gui_actions
+import qshot.actions.dialogs as acdialogs
+import qshot.actions.run_script as acrun
 import qshot.entities.shot.page.shot_actions as shot_actions
 import qshot.config as CONFIG
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 
-TASKFILTERS = False
-
-
 
 class ToolBar(tb3.ToolBar,
               playback.PlaybackButtons):
 	page_type = 'Shot'
-	toolbar_sequence_selected = QtCore.pyqtSignal(str)
 	toolbar_step_selected = QtCore.pyqtSignal(str)
 
 	play          = QtCore.pyqtSignal()
@@ -29,10 +26,6 @@ class ToolBar(tb3.ToolBar,
 	export        = QtCore.pyqtSignal()
 	show_panel    = QtCore.pyqtSignal(str)
 	set_playback_option = QtCore.pyqtSignal(str, str)
-
-
-	if TASKFILTERS:
-		toolbar_filters_changed = QtCore.pyqtSignal()
 
 	__debug = register_logger(_LOGNAME+'.ToolBar').debug
 
@@ -122,6 +115,9 @@ class ToolBar(tb3.ToolBar,
 		if (projectname in ('elias', 'kutoppen')
 		   and not self.config_page['is_subtab']): # dbconfig
 			self._addTaskStatusButton()
+
+		if projectname == 'sabeltann': # dbconfig
+			self._addSetSailsButton()
 		super(ToolBar, self).add_items()
 
 
@@ -160,6 +156,14 @@ class ToolBar(tb3.ToolBar,
 			except:
 				self.__debug('stepCombo error')
 
+	def _addSetSailsButton(self): # sabeltann specific
+		import qshot.projects.sabeltann as sabeltann
+		b = tb3.makeCommandButton(self.mainLayout, 'Set Sails',
+		                          lambda x: sabeltann.showSetSailsWindow(self.page),
+		                          qicons.icons.sailboat.QIcon, flat=False,
+		                          objectName=self.objectName()+'/TaskStatusButton')
+		self.setSailsButton = b
+
 
 class EntityCommandsMenu(QtGui.QMenu):
 	def __init__(self, parent, stop_motion):
@@ -192,17 +196,17 @@ class EntityCommandsMenu(QtGui.QMenu):
 			mainWindow = parent.config_global.mainwindow_instance
 
 			qth.makeAction(self, 'Show Schedule/Status',
-	                       lambda: gui_actions.showScheduleWindow(
+	                       lambda: acdialogs.showScheduleWindow(
 	                                          window, entity_type='Weekly',
 	                                          projectname='hakkebakke'),
 	                       qicons.view.calendar.getQIcon())
 
 			qth.makeAction(self, "Carlos' Window",
-	                       lambda: gui_actions.showCarlosWindow(window),
+	                       lambda: acdialogs.showCarlosWindow(window),
 	                       qicons.icons.very_happy.getQIcon())
 
 			qth.makeAction(self, "Extract Xsheet Dialogue",
-		                   lambda: gui_actions.extractXsheetDialogue(),
+		                   lambda: acrun.extractXsheetDialogue(),
 		                   qicons.filetypes.xml.getQIcon())
 
 			##qth.makeAction(self, 'Schedule Board',

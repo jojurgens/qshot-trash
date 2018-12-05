@@ -10,6 +10,9 @@ from qshot.qt.widgets.misc import FlatHoverButt
 from qshot.qt.qtwidgets import DateEdit
 LABEL_WIDTH = 65 # move to config
 
+import qshot.loggers2 as lg
+_LOG = lg.getLogger(lg.getLogName(__file__))
+
 
 
 
@@ -113,7 +116,6 @@ class PlainTextEdit(QtGui.QPlainTextEdit):
 		self.setTabChangesFocus(True)
 		CONFIG._set_tooltip(self, '7862 - PlainTextEdit')
 
-
 	def event(self, event):
 		# The Tab and Shift+Tab keys are only passed to the widget if they are
 		# not used by the focus-change mechanisms.
@@ -141,13 +143,11 @@ class DebugWidget(q.QWidget):
 
 		butt1 = FlatHoverButt(self, tip='Save Settings b579',
 		                      icon=qicons.actions.save_grey.QIcon)
-		butt1.clicked.connect(
-		    lambda *x: parent._hackSaveJustThisBox())
+		butt1.clicked.connect(self.DEBUGWIDGET__hackSaveJustThisBox)
 
 		butt2 = FlatHoverButt(self, tip='Restore Settings b579',
 		                      icon=qicons.actions.undo_grey_16.QIcon)
-		butt2.clicked.connect(
-		    lambda *x: parent.appPrefs_boxApplyState(blockSignals=False))
+		butt2.clicked.connect(self.DEBUGWIDGET_appPrefs_boxApplyState)
 
 		butt3 = FlatHoverButt(self, tip='Show Filters b579',
 		                      icon=qicons.icons.info_12.QIcon)
@@ -158,6 +158,14 @@ class DebugWidget(q.QWidget):
 		lay.addWidget(butt2)
 		lay.addWidget(butt1)
 		lay.addItem(QtGui.QSpacerItem(20, 1, QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Fixed))
+
+	def DEBUGWIDGET_appPrefs_boxApplyState(self):
+		_LOG.debug('Call %s.appPrefs_boxApplyState()' % self.parent())
+		self.parent().appPrefs_boxApplyState(blockSignals=False)
+
+	def DEBUGWIDGET__hackSaveJustThisBox(self):
+		_LOG.debug('Call %s._hackSaveJustThisBox()' % self.parent())
+		self.parent()._hackSaveJustThisBox()
 
 	def showDebugDialog(self, *x):
 		box = self.parent()

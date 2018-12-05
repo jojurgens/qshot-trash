@@ -1,7 +1,8 @@
 import os, time
 import warnings
 
-from qshot import Path, C
+from qshot import Path
+from qshot import constants as c
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qgrid2 import constants as qgconst
 import qshot.icons2 as qicons
@@ -82,7 +83,7 @@ class NoteTab(PagePanel):
 
 	def clear(self):
 		#self.__debug('clear notes')
-		if self._built:# bug737 lazy showEvent buyild not working
+		if self._built:# bug737 lazy showEvent build not working
 			self.content.clearNotes()
 
 
@@ -405,17 +406,17 @@ class ShotAssetPropertyPanel(PagePanel):
 
 	def loadPanel(self, data):
 		# Ugly hacking. Just need to get this up and running
-		qshot.C.CLOTH_PROPT_HACK
+
 		data = [data[0]]
 		shot_ids = [x['id'] for x in data]
-		cloth_sim = [x['id'] for s in data for x in s['cloth_sim']]
+		cloth_sim = [x['id'] for s in data for x in s.get(c.CLOTH_PROPT_HACK, {})]
 		condition = api.requests.assets_linked_to_seqshots('Shot', shot_ids,
 		                                                   execute=False)
 		asset_ids = condition['conditions']['conditions'][0][2]
 		randomdata = {}
 		for assid in asset_ids:
 			randomdata[assid] = {
-			    'cloth_sim': assid in cloth_sim,
+			    c.CLOTH_PROPT_HACK: assid in cloth_sim,
 			    'SHOT_NAMES': data[0]['code'],
 			    'SHOT_IDS':  [s['id'] for s in data]
 			}

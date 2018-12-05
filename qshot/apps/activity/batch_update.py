@@ -185,7 +185,7 @@ def shot_created(projectname=''):
 		                    created_by_str = shot['created_by_str'],
 		                    created_by_id = shot['created_by_id'])
 		_add_shot_data(activity, shot)
-		activity.data = {'activity_created_by': 'batch %s' % qshot.__detailed_version__}
+		activity.data = {'activity_created_by': 'batch %s' % qshot.__version__}
 
 		# HACK: subtract one second from Shot.created_at, since it often has exact
 		# same creation date as the first version. Just so it's oredred nicely in gui
@@ -338,7 +338,7 @@ def version_created(projectname=''):
 			    '{newest} {day}, {year}'.format(newest = version['newest'].strftime('%B'),
 			                                    day = int(version['newest'].strftime('%d')),
 			                                    year = version['newest'].strftime('%Y'))
-			version_data['activity_created_by'] = 'batch %s' %qshot.__detailed_version__
+			version_data['activity_created_by'] = 'batch %s' %qshot.__version__
 
 			activity = 	Activity(action['code'].format(**version),
 			                        group       = group,
@@ -409,7 +409,7 @@ def version_updated(projectname=''):
 			    '{newest} {day}, {year}'.format(newest = version['newest'].strftime('%B'),
 			                                    day = int(version['newest'].strftime('%d')),
 			                                    year = version['newest'].strftime('%Y'))
-			version_data['activity_created_by'] = 'batch %s' %qshot.__detailed_version__
+			version_data['activity_created_by'] = 'batch %s' %qshot.__version__
 
 			ac.text = ('{step} - {length} frames,'
 			           ' Newest frame: {newest_str}').format(**version_data)
@@ -574,7 +574,7 @@ def shot_length_changed(projectname):
 		                        data        = event,
 		                        created_by_str = event['user'],
 		                        created_at     = event['created_at'])
-		event['activity_created_by'] = 'batch ' + qshot.__detailed_version__
+		event['activity_created_by'] = 'batch ' + qshot.__version__
 		new_records.append(activity)
 		activity.add_to_session()
 		print 'shot_length_changed:', projectname, event['entity_name'], ACTION['text'].format(**event)
@@ -959,8 +959,6 @@ def main(what):
 
 
 if __name__=='__main__':
-	while 1:
-		what = ['all'] if len(sys.argv)==1 else sys.argv[1:]
-		main(what)
-		print dt.datetime.now()
-		time.sleep(600)
+	what = ['all'] if len(sys.argv)==1 else sys.argv[1:]
+	main(what)
+	print sys.argv

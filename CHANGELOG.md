@@ -1,44 +1,207 @@
-﻿Qshot 3.0 beta 41
+﻿Qshot 3.0 beta 43/44
 ==================================================
 
-2018-10-16
+* Started qshot.actions
+* Mega improved export_tasks (previously qshot_dump)
+* ProjectPaths
+  - Added projectpaths/shotpath.py - major improvement (I hope).
+    Use for Sabel shot folders in menus
+  - Moved lots of create/open files/folder stuff to qshot.actions
+  - Cleanup open_dir() methods
+  - Use projectpaths.shotpath for Sabel shot folders in menus
+  - Tweak default asset files/folders (look, texture and stuff like that)
+* API
+  - Removing stupid old args from find & query
+  - api.query - trashed some old methods: `add_text_search`, `__add_joins`, `_defer_hack`
+  - create_note() - bugfix resolving project & tasks
+  - Retire/restore Task - mega refeactor, classy
+  * SQL Model: Removed validators for parent/subshots
+  - CUSTOM_COLUMN constants; RELX
+  - BooleanConfig - changing to make it take project id instead
+  - Deleted Qshot Session functions
+* GUI
+  - Copy Rv Link in Gallery
+  - Repaired Movie Sidebar getting filters
+  - Repaired Take sidebar (removed gui class; updated to `_boxConfig2018()`
+  - window.currentPage()
+  - Deleted entity_tabs.py
+  - Fixed creating notes on Task page
+* Misc
+  - Cleanup run activity batch script
+  - Maintenance scripts - manual merge
+  - Cheap hack to play sabeltann footage from QBeast
+  - Show BusyCursor when launching Rv
+  - Added cloth/hair steps on Sabel; knutsen step config
+  - Manual merge from PySide2/Maya branch (1623f9b216b6d5ab42936fc4fbc089f4642e6d68)
+* Moved commands to actions/run_script.py
+* Damnit, Tripletex knutsen broke
+* Better db uptime display
+* Drag'n drop originals from Gallery
 
-* Pass better extra_data to RollBar; pretty uptime in minutes/seconds
-* Moved sec2str(),  seconds_to_string() from helpers.py to timedate.py
-* Chop off seconds from string when more than a minute or whatev
-* Database details are in one central file, so that all version of Qshot can switch db simultaneously
-* Dirty hackfix SM ShotGroup dialog
-* Clean gui/main.py
-* Remove `QshotWindow.bootstrap()` - all is done by `__init__` or `manage.py`
-* Combine QshotWindow and app.gui into one
-* Gallery SideBar WORKS
-* Ensure compatibility with Gallery box
-* Gallery sidebar ComboRowBox (Misc Data), derrived from shot_sidebox_shotdata.Box_ShotData
-* Moved prettydate.py > qgrid2/formatters.py
-* QGrid date columns - fixed sorting, better groping
-* Grid SortButton hack
-* Grid sort button/menu
-* Removed a lot of deprecated old functions:
-   `_check_records(records)` - deprecated 2015
-   `find_shots_by_task(entity_type, shot_query, task_filters)` - deprecated 2015
-   `create_tasks(...)` - 2015
-   `save_task(...)` - 2015
-* Moved `api.task.get_linked_entity` > `api.note._get_linked_task_entity`
-* Allow passing project id to Steps3
-* Moved `get_user_task_count_by_step`, `get_users_per_step` from `api.task` to `api.request`
-* DateBox mega refactor Version condtion
-* DateBox getGuiValues
+
+Qshot 3.0 beta 42
+==================================================
+**2018-11-19**
+* Fixed create files & folders commands when right clicking tasks in Asset page.
+* Fixed menu when right clicking files in File Browser panel.
+* Fixed paste thumbnail and screengrab to thumbnail.
+* Fixed dragging images to gallery.
+* Set Sails!
+* Save/restore SideBar prefs works
+* Save/restore multipage prefs
+* Maybe FilmStrip thread FINALLY works
+* Repaired FilmStrip widgets
+* Fixed CopyPaste (button in ShotDetails AssetBoxes)
+* Apply scheme/style immediately - not after building gui. Big speed difference!
+
+* Takin' out the trash
+* Fred's Funky Flyer (tm)
+* Fixed most EntityWindow methods
+* Removed old copy_link(), paste_link() methods
+* Merge branch 'master_3.0' into develop
+* On develop: triple fun
+* index on develop: d26a415fe OH MY GÅDD!
+* Export webpage commands
+* Fixed megabug on Statuses() - it wasn't inited in time, so Task Status filterbox was failing to populate
+* Disable/remove lots of printing; logging
+* Only apply Qt style *after* showing splashscreen
+* Disabled pointless (?) OmniBar.showEvent() that was clearing lineEdit text
+* Apply MultiPage prefs
+* Added loggers.calltime()
+* Cleanup Qt startup - renamed _init_qt() > startup()
+* Show log warning when RAISE_HELL is called
+* ShotDetails
+  - incompetence - trying to sync selection
+  - Save/clear assets, refresh gui etc - mosty works
+  - Refresh gui after pasting assets in asset boxes
+  - Fixed drag\n drop assets to ShotDetails grid
+* PanelManager - private methods/public properties; isinstance
+* Don't die when CustomColumn value doesnt match schema datatype
+
+* Moved & improved PageDebugMenu
+* Don't fail when only setting artist on tasks - not status
+* Hacky repairs: Panel class helps us find all page panels, subtabs,
+  Details tab's page, grid, form etc
+
+
+* Custom Columns - Set default value when no column exists, cast to correct type
+* Re enabled Shot SM columns - we still need'em om Sabel
+* Fixed DateBox condition error
+* Don't print error names - it kills Qube
+* Separate Knutsen and Sabeltann Tripletex commands
+* Unicode broke Tripletex
+
+
+2.7.5
+================
+
+* Cheap hack to play sabeltann footage from QBeast
+* Use projectpaths.shotpath for Sabel shot folders in menus
+* dbconfig.show_render_page
+* Show BusyCursor when launching Rv
+* Added cloth/hair steps on Sabel; knutsen step config
+* Tweak default asset files/folders (look, texture and stuff like that)
+* Movd projectpaths.commands.create_files()/create_asset_step_files() to qshot.actions;
+* Copy Rv Link in Gallery
+* Made gui.actions a package, moved various file/folder commands
+
+
+Qshot 3.0 beta 41
+==================================================
+
+2018-10-31
+
+* Added Gallery sidebar
+* Rv Notes (still alpha, but it works)
+
+* Create Entities
+  - Mega clean gui and reloading grid after creating done
+  - Bugfixing create custom tasks. Still brokem, so disabled
+  - Fixed drag drop folder to create assets
+
+**GUI**
+* Probably fixed SideBar prefs save/restore - much more happening in sidebar branch
+* Fixed gallery loading on Overview page
 * Hide Task sidebar date filterbox
-* Moved SideBar date boxes
-* Swagger REST api demo
-* Left/East tabs stylesheet
-* Started Gallery SideBar!
-* Stupid SideBar addItems methods
+* Fixed idiot QThread mistake
 * Fixed populating user combos in TaskFilters box
+* Access gui methods on `self.app.gui` - not `self.app` directly
+* Show task summary for *all* loaded entities when none selected; clear rest of info panel
+* Task Summary
+  - Deprecate TaskSummary/Delegate start/end date display
+  - Clean/deprecate a lot of TaskSummary/Delegate trash
+  - Moved Task tooltip html; deleted silly tesfile in task/page/ui
+* Fixed Gallery sidebar filters
+  - load all when no filters selected;
+  - auto-add project_id and link_type to filters.
+  - Pass Page.getPageFilters() to loader for easier debug
+* Pass `extraFilters` to `getSidebarFilters()` in order to inject more stuff
+  that only page knows about, like step, project
+* Dirty hackfix SM ShotGroup dialog
+* DateBox mega refactor Version condition
+* DateBox getGuiValues
+* Remove `QshotWindow.bootstrap()` - all is done by `__init__` or `manage.py`
+* Left/East tabs stylesheet
 * Avoid pickling errors when saving prefs
 * Version filter presets
-* PUBLISH 3.0-beta40f
+* Hide sm_puppet_count, sm_passes combos
 
+QGRID
+* Disgusting condition hacking to get Renderjob query to work
+* Restored `LinkItemDelegate`
+* Removed `View.delayedSignal`
+* Moved code for spanning multi-level groups back from scratch.py to view.py.
+* Deleted stuff from qgrid/scratch.py:
+ - Deleted old controller context menu debug code
+ - Deleted GroupingMenuButton
+ - Moved `treeViewPaintEvent` (experiments with painting on top of the whole view)
+* Standalone methods for TreeView/ListView selectAll/clearSelection.
+  Both emit selectionChanged signals
+* Grid sort button/menu
+* QGrid date columns - fixed sorting, better groping
+
+**API/DB**
+* Added status_changed_by to Assetfile
+* Moved DatabaseConfig from _qshot_bootstrap.py to qshot/sql/database.py
+* Database details are in one central file, so that all version of Qshot can switch db simultaneously
+* Set `sys.path` for SqlAlchemy if not found (Rv)
+* Allow passing project id to Steps3
+* Swagger REST api demo
+
+** Lotsa stuff**
+
+* Refresh/reload_scripts command - also empty cached page modules
+* Thunbnail cleaning
+* Avoid annoying 'No handlers could be found for logger' warnings
+* Log/print - optionally disable all printing when creating thumbnails
+* Use local folder for thumbnails when on test db
+* TimeDate
+  - Started funky new timedate module
+  - Pass better extra_data to RollBar; pretty uptime in minutes/seconds
+  - Moved sec2str(),  seconds_to_string() from helpers.py to timedate.py
+* Chop off seconds from string when more than a minute or whatev
+
+* Deleted/deprecated a lot of old horror:
+  - Deleted Dragon stuff from (2015.07), reader_deprecated.py from Dec 2016
+  - Old Qt crap
+  - Disgusting old checkbox combos/completers from 2015
+  - Outdated TearoffWidget code
+  - tabtab completer.py - completely broken
+  - ugly_old_completerCombo.py and GOOD RIDDANCE
+  - old seq combo (probably leftover from Qshot 1)
+  - A lot of Qgrid trash - was deprecated in May 2016
+  - Moved prettydate.py > qgrid2/formatters.py
+  - thumbnail maintenance trash, etc
+   `api._check_records(records)` - deprecated 2015
+   `api.find_shots_by_task(entity_type, shot_query, task_filters)` - deprecated 2015
+   `api.create_tasks(...)` - 2015
+   `api.save_task(...)` - 2015
+* Moved stuff
+  - Clean gui/main.py
+  - Copied `core.application.Gui dialogs` to qt/widgets/dialogs.py
+  - Moved Qt/splashscreen stuff from `_qshot_bootstrap` to `_init_qt`
+  - Moved `api.task.get_linked_entity` > `api.note._get_linked_task_entity`
+  - Moved `get_user_task_count_by_step`, `get_users_per_step` from `api.task` to `api.request`
 
 Qshot 3.0 beta 40
 ==================================================
@@ -166,6 +329,24 @@ Qshot 3.0 beta 40
   * Avoid recursion errors on sdict.__repr__()
   * RVIO REFACTOR - pass env vars via Qube in order to set conversion flags
 
+2.7.4
+=============
+October 12 2018
+* Fixed load versions by step
+* Hide Version comment & errors columns
+* Limit date search to selected playback step when it isn't Date
+* strftime - 59, not 99, you eeediot
+* Database details are in one central file, so that all version of Qshot can
+  switch db simultaneously (not fully supported yet)
+* Filter shots by Version date
+* Fixed a bug that made Qshot sometimes select the wrong version when playback
+  set to By Date (versions weren't sorted by date)
+* Bugfix adding NEW tags with dialog
+* Version/Gallery tags (playlist hack)
+* Try to reload tag widgets after tags added. Kind'a buggy
+* QGrid date columns - fixed sorting, better groping
+* Grid SortButton hack
+* Grid sort button/menu
 2.7.3/3.0 beta 40
 =============
  October 2018

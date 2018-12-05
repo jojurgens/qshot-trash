@@ -7,11 +7,13 @@ import qshot.config_tasks as config_tasks
 import qshot.loggers as loggers
 
 
-class SideBarGui(shot_sidebar.SideBarGui):
+
+class SideBar(shot_sidebar.SideBar):
+	page_type = 'Movie'
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Movie)')
 
 	def _boxConfig2018(self):
 		self._debug2('')
-		DADDY = self.DADDY
 		pageConf = self.config_page
 
 		bx18 = odict()
@@ -30,7 +32,7 @@ class SideBarGui(shot_sidebar.SideBarGui):
 		    'boxClass': Box_Step,
 		    'boxTitle': 'Steps',
 		    #'what': 'step',
-		    'objectName': self.DADDY.objectName()+'/box/step',
+		    'objectName': self.objectName()+'/box/step',
 		    'values': steps3,
 		    'boxSuper': 'ListFilterBox'
 		}
@@ -40,61 +42,54 @@ class SideBarGui(shot_sidebar.SideBarGui):
 		bx18['status'] = {
 		    'boxClass': Box_Status,
 		    'boxTitle': 'Status',
-		    'objectName': self.DADDY.objectName()+'/box/status',
+		    'objectName': self.objectName()+'/box/status',
 		    'values': statuses,
 		    'boxSuper': 'ListFilterBox'
 		}
-		boxCollapse = self.appPrefs_sidebarSavedSettings.get(c.sidebar_boxCollapsed, [])
+		boxCollapse = self.sideBarPrefs.get(c.sidebar_boxCollapsed, [])
 		for code, conf in bx18.items():
 			conf['boxCode'] = code
 			conf['boxCollapse'] = code in boxCollapse
 		return bx18
 
-class SideBar(shot_sidebar.SideBar):
-	page_type = 'Movie'
-	_guiClass = SideBarGui
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Movie)')
-
 	def getSidebarFilters(self, caller='?'):
 		filters = self.get_standard_filters(caller)
-		return filters
-##		if filters.get('custom_search_filter', None):
-##			return filters
-##		def make_condition(clauses):
-##			if clauses:
-##				return {
-##				    'operator': 'all',
-##				    'uid': 'shutup',
-##				    'hello': '30e3j30-'+str(self),
-##				    'conditions':  clauses}
-##			return {}
-##
-##		condition_groups = []
-##
-##		sequences = self.boxes['seqlist'].content.selectedEntities()
-##		sequences = [x['code'] for x in sequences]
-##		if sequences:
-##			condition_groups.append(
-##			    make_condition([['seqname', 'is', sequences]]))
-##
-##		statuses = self.boxes['status'].get_selected()
-##		if statuses:
-##			condition_groups.append(
-##			    make_condition([['status','is',statuses]]))
-##
-##		steps = self.boxes['step'].get_selected()
-##		if steps:
-##			condition_groups.append(
-##			    make_condition([['step','is',steps]]))
-##
-##		filters = {}
-##		if condition_groups:
-##			_project_id = self.config_page['project']['id']
-##			cond = make_condition([['project_id','is',[_project_id]]])
-##			condition_groups.append(cond)
-##			filters['conditions'] = make_condition(condition_groups)
-##		return filters
+		if filters.get('custom_search_filter', None):
+			return filters
+		def make_condition(clauses):
+			if clauses:
+				return {
+				    'operator': 'all',
+				    'hello': '30e3j30-'+str(self),
+				    'conditions':  clauses}
+			return {}
 
+		condition_groups = []
+
+		# ugly seq hack: Must use names - for some reason
+		sequences = self.boxes['seqlist'].content.selectedEntities()
+		sequences = [x['code'] for x in sequences]
+		if sequences:
+			condition_groups.append(
+			    make_condition([['seqname', 'is', sequences]]))
+
+		statuses = self.boxes['status'].get_selected()
+		if statuses:
+			condition_groups.append(
+			    make_condition([['status','is',statuses]]))
+
+		steps = self.boxes['step'].get_selected()
+		if steps:
+			condition_groups.append(
+			    make_condition([['step','is',steps]]))
+
+		filters = {}
+		if condition_groups:
+			_project_id = self.config_page['project']['id']
+			cond = make_condition([['project_id','is',[_project_id]]])
+			condition_groups.append(cond)
+			filters['conditions'] = make_condition(condition_groups)
+		return filters
 
 
 class Box_Status(sidebar_box2.ListFilterBox):

@@ -140,7 +140,8 @@ class BoxLoader(QtCore.QObject):
 			nada += record['count']
 		else:
 			if record['status'] not in config_tasks.STATUSES:
-				print 'giga ERROR: Unknown Task status: %s' % record['status']
+				record['status'] not in config_tasks.STATUSES
+				self._log.error('Unknown Task status: %s' % record['status'])
 				return nada, entries
 			status = config_tasks.STATUSES[record['status']]
 

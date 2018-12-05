@@ -10,6 +10,7 @@ if __name__=='__main__':
 # ------------------------------------------------------------------------------
 
 import qshot
+from qshot import constants as c
 from qshot import Path
 from qshot.api import find
 import qshot.config_tasks as config_tasks
@@ -74,12 +75,8 @@ def print_assetlist(entities):
 	return f, tpl_header % text
 
 
-
-def print_shotlist(entities, carls_reel_info_hack=True):
-	if entities[0]['projectname'] != 'solan2':
-		carls_reel_info_hack = False
-	if carls_reel_info_hack:
-		import qshot.entities.shot.shot_info as shot_info
+c.EXPORT_ENTITYLIST_HTML # ide helper
+def print_shotlist(entities):
 	entity_type = entities[0]['entity_type']
 
 	tpl_header = (
@@ -102,8 +99,8 @@ def print_shotlist(entities, carls_reel_info_hack=True):
 		      {'code': 'summary',     'width': 150},
 		      {'code': 'tasks',       'width': 200 if projectname=='hakkebakke' else 110},
 		      {'code': 'comments',    'width': '',}]
-	if carls_reel_info_hack:
-		config.insert(1, {'code': 'reel',     'width': 150})
+	##if carls_reel_info_hack:
+	##	config.insert(1, {'code': 'reel',     'width': 150})
 	data = []
 	for ent in entities:
 		entry = {}
@@ -122,11 +119,11 @@ def print_shotlist(entities, carls_reel_info_hack=True):
 				                'value': (u'<b>{code}</b></br>'
 			                              u'{title}<br>{cut_duration} frames, {seconds} sec<br>'
 			                              u'{shot_count} shots').format(**ent)}
-		if carls_reel_info_hack:
-			reel_html = shot_info.get_reel_summary_html(ent['cut_data'])
-			reel_html = reel_html.replace('<font color=grey>Source','<br><font color=grey>Source')
-			entry['reel'] = {'id': 'reel',
-			                 'value': reel_html}
+		##if carls_reel_info_hack:
+		##	reel_html = shot_info._get_reel_summary_html(ent['cut_data'])
+		##	reel_html = reel_html.replace('<font color=grey>Source','<br><font color=grey>Source')
+		##	entry['reel'] = {'id': 'reel',
+		##	                 'value': reel_html}
 
 		# ----------------------------------------------------------------------
 		_task_summary_cell(ent, entry, projectname)
@@ -146,11 +143,12 @@ def print_shotlist(entities, carls_reel_info_hack=True):
 
 
 def _task_summary_cell(ent, entry, projectname):
-	if ent.get('tasks') in (None, [], 'deferred_load'):
+	key = qshot._RELX+'tasks'
+	if ent.get(key) in (None, [], 'deferred_load'):
 		entry['tasks'] = {'id': 'tasks', 'value': ''}
 		return
 
-	tasks = dict((t['step'], t) for t in ent['tasks'])
+	tasks = dict((t['step'], t) for t in ent[key])
 	entry['tasks'] = ['<table style="font-size:12px;" border=0>']
 	if projectname == 'hakkebakke':
 		steps  = ['shoot','cleanup', 'comp']
@@ -179,6 +177,37 @@ def _task_summary_cell(ent, entry, projectname):
 
 	entry['tasks'] = {'id': 'tasks',
 	                  'value': ''.join(entry['tasks']) + '</table>'}
+
+##def _get_reel_summary_html(cutdata):
+##	if not cutdata:
+##		return ''
+##	from qshot.lib.edl.timecode import f2t
+##	keys = ['reel', 'number', 'edit_in', 'edit_out', 'source_in', 'source_out', 'clip_name']
+##	text = []
+##	for cut in cutdata:
+##		try:
+##			dct = dict(zip(keys, cut))
+##			dct['edit_in'] = f2t(dct['edit_in'])
+##			dct['edit_out'] = f2t(dct['edit_out'])
+##			dct.update({'grey': '<font color=grey>',
+##				                '/font': '</font>'})
+##			TABLE = False
+##			if TABLE:
+##				text.append("""
+##					<table>
+##					  <tr><td>{grey}Reel/Cut:{/font} </td><td> {reel}/{number}</td></tr>
+##					  <tr><td>{grey}Source in/out:{/font} </td><td> {source_in} - {source_out}</td></tr>
+##					  <tr><td>{grey}Edit in/out:{/font} </td><td> {edit_in} - {edit_out}</td></tr>
+##					</table>
+##					""".format(**dct))
+##			else:
+##				text.append(('{grey}Reel/Cut:{/font} {reel}/{number}, '
+##				             '{grey}Source:{/font} {source_in} - {source_out}, '
+##				             '{grey}Edit:{/font} {edit_in} - {edit_out}').format(**dct))
+##		except Exception as err:
+##			text.append('<font color=grey>%s</font>' % repr(err))
+##	return '<br>'.join(text)
+
 
 def print_shot_gallery(entities):
 	entity_type = entities[0]['entity_type']

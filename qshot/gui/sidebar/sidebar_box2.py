@@ -23,33 +23,29 @@ class Box2(q.QFrame):
 	signal_boxChanged_2018 = QtCore.Signal()
 	_boxType = None
 
-	def __init__(self, parent, name, config_page, objectName2018='',
-	             appPrefsPassToBox=None, height=None, **swallow):
-		parent = qth.assertParent(parent)
-		super(Box2, self).__init__(parent)
+	def __init__(self, parent, boxObjectName, config_page,
+	             appPrefsPassToBox=None, height=None,
+	             sb_secretArgument=None, **swallow):
 		self._log = loggers.register_logger('qshot.SIDEBAR.Box2.%s' % self.__class__.__name__)
-		##if config_page:
-		##	assert ('PageConfig' in str(type(config_page))
-		##	        or 'sdict' in str(type(config_page)))
-		assert isinstance(objectName2018, basestring)
 
-		if objectName2018:
-			QtGui.setObjectName2018(self, objectName2018)
-		else:
-			objectName2018 = '%s/%s/%s' % (config_page['page_type'],
-			                           config_page['projectname'], name)
-			QtGui.setObjectName2018(self, objectName2018)
-		self.app18 = qshot.connect_app2018(self) # not needed
+		# various debug..................................
+		if sb_secretArgument != 129129:
+			qshot.RAISE_HELL('sb_secretArgument 129129')
+		parent = qth.assertParent(parent)
+		assert isinstance(boxObjectName, basestring)
+		if 'bx/' not in boxObjectName:
+			qshot.RAISE_HELL('box objectName')
+		if appPrefsPassToBox in (None, qshot.NULL):
+			qshot.RAISE_HELL('appPrefsPassToBox')
+		# ...............................................
 
-		self._log.debug("INIT Box2 <%s> '%s'" % (self.__class__.__name__, objectName2018))
+		super(Box2, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.widgets = []
-		self.dwidgets = {}
-		##self._boxInited = False
-		if appPrefsPassToBox is None:
-			if 'project/page' not in str(self):
-				print "qshot.RAISE_HELL('appPrefsPassToBox')"
-		self._appPrefsPassToBox = appPrefsPassToBox or {}
+
+		QtGui.setObjectName2018(self, boxObjectName)
+		#self.app18 = qshot.connect_app2018(self) # not needed
+		self._appPrefsPassToBox = appPrefsPassToBox
 		self.config_page = config_page
 
 		if height:
@@ -57,25 +53,28 @@ class Box2(q.QFrame):
 			self.setMaximumHeight(height)
 
 		self.buildBox()
+		if not hasattr(self, 'debugWidget'):
+			self._buildDebugBar()
+
 		if hasattr(self, 'appPrefs_boxApplyState'):
 			self.appPrefs_boxApplyState()
 		else:
 			self._log.warn('%s has no method named appPrefs_boxApplyState' % self)
-		self._log.nag("Box2.__init__ DONE (%s)" % objectName2018)
+		self._log.nag("Box2.__init__ DONE (%s)" % boxObjectName)
 
 	def buildBox(self):
+		if hasattr(self, 'build'):
+			qshot.RAISE_HELL('buildBox')
 		self.mainLayout = q.QVBoxLayout(self)
-		self.mainLayout.setContentsMargins(5,10,5,10) # l t r b
+		self.mainLayout.setContentsMargins(5, 10, 5, 10) # l t r b
 		self.setLayout(self.mainLayout)
-
-	def build(self):
-		return self.buildBox()
 
 	def _buildDebugBar(self):
 		if not CONFIG.debug2.sidebarBoxes_saveRestoreButtons:
 			return
 		if qshot.DEV:
 			self.debugWidget = sbwidgets.DebugWidget(self)
+			self.debugWidget.setObjectName(self.objectName()+'/DebugWidget-@e9213')
 			self.mainLayout.addWidget(self.debugWidget)
 
 	def __filters(self): pass
@@ -129,29 +128,32 @@ class Box2(q.QFrame):
 		self.widgets.append(widget)
 		return row
 
-	# Applying box settings only when it is shown doesn't really work as long
-	# as initialLoad needs to get sidebar filters
-	##def showEvent(self, event):
-	##	if not self._boxInited:
-	##		try:
-	##			self.appPrefs_boxApplyState()
-	##		except Exception as err:
-	##			self._log.exception(err)
-	##	self._boxInited = True
-	##	super(Box2, self).showEvent(event)
-
 	def _hackSaveJustThisBox(self):
-		self._appPrefsPassToBox = self.appPrefs_boxGetState()
+		self._appPrefsPassToBox = self.getBoxSettings()
 
-	def appPrefs_boxGetState(self, caller=''): # Box2
-		return self.getGuiValues()
+	def getBoxSettings(self, updateBoxPrefs=None):
+		# The box settings are passed from sidebar to each box when it is built.
+		# When settings are saved on the sidebar - or when only the settings for
+		# the current box is saved - we need to update this local dict as well.
+		#
+		# Be careful not to forget updating _appPrefsPassToBox like this when
+		# overiding this method!
+		self._log.debug('Save prefs on %s' % self)
+		settings = self._getSettingsData()
+		assert updateBoxPrefs in (None, False, True)
+		if self._appPrefsPassToBox != settings:
+			self._log.notice('BOX HAS CHANGED, MAN!')
+			self._appPrefsPassToBox.clear()
+			self._appPrefsPassToBox.update(settings)
 
-	def qsettings(self, values=False):
-		qshot.RAISE_HELL('qsettings')
-		return QtCore.QSettings(*qshot.__id__)
+		self._log.debug(unicode(settings))
+		return settings
 
-	def boxSettings(self): # rename
-		return {}
+	def _getSettingsData(self):
+		values = self.getGuiValues()
+		values['-hello/Box2._getSettingsData'] = self.objectName()
+		return values
+
 
 
 class _WidgetRow(q.QFrame):
@@ -310,7 +312,7 @@ class ComboFilterBox(Box2):
 		                                            showClearButton = entry['showClearButton'],
 		                                            showOperatorButton = entry['showOperatorButton'],
 		                                            operator = entry['operator'],
-		                                            parentName = self.objectName2018,
+		                                            parentName = self.objectName(),
 		                                            checkableCombo = entry['checkableCombo'])
 		comboWidget.currentIndexChanged.connect(
 		    lambda *x: self.onChanged())
@@ -384,16 +386,18 @@ class ListFilterBox(Box2):
 	             values = None,
 	             height = None,
 	             show_count = False,
-	             objectName = '',
+	             boxObjectName = '',
 	             setHeightFromItemCount = True,
 	             setHeightFromItemCount_heightFactorDamnit = 16,
 	             maximumHeight = None,
 	             appPrefsPassToBox = None,
+	             sb_secretArgument = None,
+	             config_page = None,
 	             **swallow):
 		self.DICT = self.__dict__
 		#TODO: The `what` argument decides which db column to populate list with
 		assert parent is not None
-		for k in ('what','objectName'):
+		for k in ('what','boxObjectName'):
 			assert isinstance(locals()[k], basestring), TypeError(k)
 		if swallow:
 			warn('Unknown arguments to ListFilterBox: %s' % swallow.keys())
@@ -409,10 +413,13 @@ class ListFilterBox(Box2):
 		self.what = what
 		self.show_count = show_count
 
-		super(ListFilterBox, self).__init__(parent=parent, name='',
-		                                    config_page=None,
-		                                    objectName2018=objectName,
-		                                    appPrefsPassToBox=appPrefsPassToBox)
+		Box2.__init__(self,
+		              parent = parent, # super
+		              config_page = config_page,
+		              sb_secretArgument = sb_secretArgument,
+		              boxObjectName = boxObjectName,
+		              appPrefsPassToBox = appPrefsPassToBox)
+
 		self._log = loggers.register_logger('qshot.SIDEBAR.ListFilterBox.%s' % self.__class__.__name__)
 		self._log.debug('ListFilterBox/%s.__init__' % self.__class__.__name__)
 
@@ -425,9 +432,6 @@ class ListFilterBox(Box2):
 				height = 70
 			self.listWidget.setMinimumHeight(height)
 			self.listWidget.setMaximumHeight(height)
-
-		# Sheeet - is signal_selectionChanged connected twice?
-		## self.listWidget.signal_selectionChanged.connect(self.set_box_dirty)
 
 	# same as Box2
 	def getCondition(self, caller='?', ignore=None, returnEmpty=False):
@@ -498,12 +502,11 @@ class ListFilterBox(Box2):
 		self.listWidget.blockSignals(False)
 		self.set_box_dirty(False)
 
-	def appPrefs_boxGetState(self, caller=''): # Box2
-		self._log.nag('')
+	def _getSettingsData(self):
+		self._log.debug('Get prefs on %s' % self)
 		selected = [x.data(0) for x in self.listWidget.selectedItems()]
-		return {
-		    'listWidgetSelection': selected
-		}
+		settings = {'listWidgetSelection': selected}
+		return settings
 
 	def appPrefs_boxApplyState(self, settings=None, blockSignals=True, caller=''): # Box_SeqList
 		self._log.debug('')
@@ -512,8 +515,10 @@ class ListFilterBox(Box2):
 		assert isinstance(blockSignals, bool)
 		assert isinstance(caller, basestring)
 		if not settings:
+			self._log.debug('No settings saved')
 			return
 		try:
+			self._log.debug(unicode(settings))
 			if settings['listWidgetSelection']:
 				self.listWidget.selectByValue(0, settings['listWidgetSelection'],
 					                          blockSignals=True)
@@ -522,21 +527,11 @@ class ListFilterBox(Box2):
 				self.listWidget.clearSelection(blockSignals=True)
 		except Exception as err:
 			self._log.exception(err)
+			if qshot.DEV:
+				self.app18.raise_exception(err)
 
 		if not blockSignals:
 			self.signal_boxfilters_changed.emit()
-
-	def boxSettings(self):
-		qshot.RAISE_HELL('boxSettings')
-
-	#@qshot.swallow
-	def applyBoxSettings(self, settings=None): # ListFilterBox
-		qshot.RAISE_HELL('applyBoxSettings')
-		##qsettings = self.boxSettings()
-		##slected = qsettings.get('selected')
-		##if slected:
-		##	self.listWidget.selectByValue(0, slected, blockSignals=True)
-		##	self.set_box_dirty(True)
 
 
 class _ListFilterWidget(QtGui.QListWidget):
@@ -567,7 +562,7 @@ class _ListFilterWidget(QtGui.QListWidget):
 		if not values:
 			return
 		for entry in values:
-			if isinstance(entry,basestring):
+			if isinstance(entry, basestring):
 				name = entry
 				iconpath = None
 			elif isinstance(entry,dict):
@@ -611,10 +606,7 @@ class _ListFilterWidget(QtGui.QListWidget):
 		self._log.nag('')
 		modifiers = QtGui.QApplication.keyboardModifiers()
 		if modifiers == QtCore.Qt.ShiftModifier:
-			# qt4/5
-			#if QtCore.PYSIDE:
-			#	print 'PYSIDE WARNING: Shift selection disabled' # may cause crash
-			#else:
+			# qt4/5 - Shift selection caused crashing in PySide at some point.
 			self.model().layoutChanged.emit()
 			self.signal_selectionChanged.emit(self.what)
 			return
@@ -630,11 +622,7 @@ class _ListFilterWidget(QtGui.QListWidget):
 				self.clearSelection()
 				self.selectionModel().select(shitBang[0], QtGui.QItemSelectionModel.Select)
 
-		# qt4/5
-		#if QtCore.PYSIDE:
-		#	print 'PySide - Skip self.model().layoutChanged.emit()'
-		#	self.model()
-		#else:
+		# qt4/5 - Emitting layoutChanged caused crashing in PySide at some point.
 		self.model().layoutChanged.emit()
 
 		self.blockSignals(False)
@@ -643,18 +631,18 @@ class _ListFilterWidget(QtGui.QListWidget):
 		self.signal_selectionChanged.emit(self.what)
 
 	def selectByValue(self, column, values, blockSignals=True, emitSignals=False):
-		self._log.debug('')
 		indexes = []
 		model = self.model()
 		for rownum in range(model.rowCount()):
 			index = model.index(rownum, 0)
 			if index.data() in values:
-				#prinxt rownum, index, index.data()
 				indexes.append(index)
+		self._log.debug(u'%i indexes - values=%s' % (len(indexes), unicode(values)))
 
 		qgrid_methods.selectRows(self, indexes, blockSignals=True)
 		if emitSignals:
 			self.signal_selectionChanged.emit(self.what)
+
 
 class TaskFilterBox(Box2):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.TaskFilterBox')
@@ -690,8 +678,10 @@ class TaskFilterBox(Box2):
 		self._log.nag('')
 		self.content.clear_selection(blockSignals)
 
-	def appPrefs_boxGetState(self, caller=''):  # TaskFilters
-		return self.content.appPrefs_boxGetState()
+	def _getSettingsData(self):
+		self._log.debug('Get prefs on %s' % self)
+		settings = self.content._getSettingsData()
+		return settings
 
 	def appPrefs_boxApplyState(self): # TaskFilterBox
 		self._HACKFUCK_appPrefs_boxApplyState_getsCalledByShowEvent = True
@@ -727,6 +717,7 @@ class TagFilterBox(ListFilterBox):
 		from qshot.qt.qtwidgets import FlatHoverButt2
 		iconLay = QtGui.QHBoxLayout()
 		iconLay.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))
+# Toggle displayStyle buttons. Not implemented		
 ##		b1 = FlatHoverButt2(self, maximumWidth=16, maximumHeight=16,
 ##		                    clicked = lambda *x: self.listWidget.setViewMode(QtGui.QListWidget.ListMode),
 ##		                    icon=qicons.gui.listWidget_1.QIcon,
@@ -758,6 +749,8 @@ class TagFilterBox(ListFilterBox):
 	        }
 		return {}
 
+	def appPrefs_boxApplyState(self, *args, **kwargs):  # breakpoint
+		ListFilterBox.appPrefs_boxApplyState(self, *args, **kwargs)
 
 def _demos(what):
 	pass

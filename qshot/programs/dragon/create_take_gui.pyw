@@ -108,7 +108,7 @@ class CreateTakeGui(QtGui.QMainWindow):
 		         _show_messageboxes = True):
 		if 'QshotWindow' not in str(parent):
 			parent
-		super(CreateTakeGui, self).__init__(parent, app_id=('qshot', 'CreateTakeGui'))
+		super(CreateTakeGui, self).__init__(parent)
 		set_windows_app_id('Qtake')
 		self.__debug('CLEAR_LOGVIEW!')
 
@@ -607,7 +607,7 @@ class Form(QtCore.QObject, shotform._FormBase):
 
 
 	def _fill_combos(self):
-		cameras = dragon_config.get_cameras()
+		cameras = dragon_config.get_cameras(self.DADDY.args['projectname'])
 		lenses = dragon_config.get_lenses()
 
 		self.gui.f_shutter.addItem('')

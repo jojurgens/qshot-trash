@@ -113,6 +113,7 @@ def _init_events(): # huh?
 		if str(args[0].original_exception) == "OperationalError(2006, 'MySQL server has gone away')":
 			print 'CONNECTION ERROR'
 
+
 def _make_things_fail():
 	"""Purposely do something that will invalidate the session.
 	This is to test Qshot's automatic reconnect functionality."""

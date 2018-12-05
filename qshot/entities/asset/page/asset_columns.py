@@ -1,6 +1,7 @@
 import time
 
 import qshot
+from qshot import constants as c
 import qshot.qt as qt
 import qshot.api as api
 from qshot.api.asset import AssetInfo
@@ -40,7 +41,7 @@ def _refreshSidebar_and_invalidateCache(what, project_id, view, value):
 			page.sidebar.boxes['asset_subtype'].loadListFilterBox(types)
 
 def afterTagsChanged(view, value):
-	view.topLevelWidget().qurrentPage.sidebar.boxes['tags'].load()
+	view.topLevelWidget().currentPage().sidebar.boxes['tags'].load()
 
 
 class ColumnConfig(qgrid_columns.ColumnConfig2):
@@ -116,7 +117,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		if PROPTS:
 			index = columns.index(statusColumn)
 			columns.insert(index, ('SHOT_NAMES',   'Shots',     'str',  False, {}))
-			columns.insert(index+1, (qshot.C.CLOTH_PROPT_HACK,
+			columns.insert(index+1, (c.CLOTH_PROPT_HACK,
 			                         'Cloth Sim', 'bool', True,  {}))
 
 		columns.extend([

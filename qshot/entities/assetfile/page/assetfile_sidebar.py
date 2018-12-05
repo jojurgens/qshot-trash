@@ -5,6 +5,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.loggers as loggers
 import qshot.lib.helpers as h
 import qshot.qt.qthelpers as qth
+import qshot.qt.widgets.lineEdit2 as lineEdit
 import qshot.api.db as db
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_filters as sbf
@@ -15,9 +16,36 @@ import qshot.entities.assetfile.page.assetfile_sidebar_presets as filter_presets
 import qshot.config_tasks as config_tasks
 
 
-class SideBarGui(sidebar.SideBarGui):
+class SideBar(sidebar.SideBar):
+	page_type = 'Version'
+
+	_defaultCollapseState = {
+	    'seqlist': False,
+	    'step': False,
+	    'dates': False,
+	    'tasks': False,
+	    'layer': True,
+	    'status': True,
+	    'errors': True,
+	    'filetypes': True,
+	    'tags': True
+	}
+
+	def __init__(self, *args, **kwargs):
+		super(SideBar, self).__init__(*args, **kwargs)
+		self.layers = {}
+
 	def _boxConfig2018(self):
 		bx18 = qshot.odict()
+
+		bx18['textSearch'] = {
+		    'boxClass': TextSearchBox,
+		    'boxTitle': 'Text Search',
+		    'objectName': self.objectName()+'/box/textSearch',
+		    'maximumHeight': 100,
+		    'boxSuper': 'ComboRows',
+		    'boxCollapse': True,
+		}
 
 		# Step
 		steps3 = config_tasks.get_steps3('Asset', self.config_page['projectname'])
@@ -35,7 +63,7 @@ class SideBarGui(sidebar.SideBarGui):
 		    'boxClass': sidebar_datebox.GalleryDateBox,
 		    'boxTitle': 'Date',
 		    'what': c.sb_date2,
-		    'APPX': self.DADDY.app18
+		    'APPX': self.app18
 		}
 		# STATUS
 		statuses = config_tasks.GALLERY_STATUSES.statuses()
@@ -51,7 +79,7 @@ class SideBarGui(sidebar.SideBarGui):
 		bx18['_filetypes'] = {
 		    'boxClass': MiscDataBox,
 		    'boxTitle': 'Misc',
-		    'objectName': self.DADDY.objectName()+'/box/miscData',
+		    'objectName': self.objectName()+'/box/miscData',
 		    'maximumHeight': 100,
 		    'boxSuper': 'ComboRows',
 		    'boxCollapse': True,
@@ -63,7 +91,7 @@ class SideBarGui(sidebar.SideBarGui):
 ##		                                   self.config_page['project']['code'])
 ##		bx18[c.sb_tags] = {
 ##		    'boxClass': sidebar_box2.TagFilterBox,
-##		    'objectName': self.DADDY.objectName()+'/box/tags',
+##		    'objectName': self.objectName()+'/box/tags',
 ##		    'values': tags,
 ##		    'maximumHeight': 150,
 ##		    'boxTitle': 'Tits',
@@ -72,7 +100,15 @@ class SideBarGui(sidebar.SideBarGui):
 ##		}
 ##		# ---------------------------------------------------------------------
 
-		self.setBoxDefaults(bx18)
+		boxCollapse = self.sideBarPrefs.get(c.sidebar_boxCollapsed, [])
+		for code, conf in bx18.items():
+			conf['boxCode'] = code
+			conf['boxCollapse'] = code in boxCollapse
+			if conf.get('boxSuper') == 'ListFilterBox':
+				conf.setdefault('boxTitle', code.capitalize())
+				conf.setdefault('objectName', self.objectName()+'/box/'+code)
+				conf.setdefault('setHeightFromItemCount', True)
+				conf.setdefault('setHeightFromItemCount', True)
 		return bx18
 
 ##	def _addPresetCombo(self):
@@ -94,27 +130,6 @@ class SideBarGui(sidebar.SideBarGui):
 ##		self.mainLayout.addLayout(lay)
 ##		self.mainLayout.insertWidget(0, self.presetWidget)
 
-
-class SideBar(sidebar.SideBar):
-	page_type = 'Version'
-	_guiClass = SideBarGui
-
-	_defaultCollapseState = {
-	    'seqlist': False,
-	    'step': False,
-	    'dates': False,
-	    'tasks': False,
-	    'layer': True,
-	    'status': True,
-	    'errors': True,
-	    'filetypes': True,
-	    'tags': True
-	}
-
-	def __init__(self, *args, **kwargs):
-		super(SideBar, self).__init__(*args, **kwargs)
-		self.layers = {}
-
 	def _afterSideBarBuild(self):
 		sidebar.SideBar._afterSideBarBuild(self) # super
 
@@ -122,13 +137,12 @@ class SideBar(sidebar.SideBar):
 ##			# There's no point showing preset combo on finished projects, since task will all be done
 ##			self.gui._addPresetCombo()
 ##
-##			settings = self.sideBarSavedPrefs
+##			settings = self.side BarSavedPrefs
 ##			if 'preset' in settings and settings['preset'] in filter_presets.PRESET_NAMES:
 ##				qth.setValue2(self.presetCombo, settings['preset'])
 
-	def applySidebarSettings(self, *args, **kwargs):
-		sidebar.SideBar.applySidebarSettings(self, *args, **kwargs) # super
-		self.gui.setDefaultCollapseState()
+##	def applySidebarSettings(self, *args, **kwargs): # breakpoint
+##		sidebar.SideBar.applySidebarSettings(self, *args, **kwargs) # breakpoint
 
 	def getSidebarFilters(self, caller='', extraFilters=None): # overridden by task_sidebar
 		self._log.debug('%s-SideBar.get_filters() - called from %s' \
@@ -173,14 +187,6 @@ class StatusBox(sidebar_box2.ListFilterBox):
 		super(StatusBox, self).saveBoxSettings(caller='StatusBox.saveBoxSettings',
 		                                       settings=settings)
 
-	@qshot.swallow
-	def applyBoxSettings(self): # version.Status
-		super(StatusBox, self).applyBoxSettings()
-		qshot.RAISE_HELL('applyBoxSettings')
-		settings = self.boxSettings()
-		if 'hide_purged' in settings:
-			qth.setValue(self.hidePurgedCheckbox, settings['hide_purged'], True)
-
 
 import qshot.entities.shot.page.shot_sidebox_shotdata as shotdatabox
 class MiscDataBox(shotdatabox.Box_ShotData):
@@ -189,70 +195,76 @@ class MiscDataBox(shotdatabox.Box_ShotData):
 		super(MiscDataBox, self).__init__(*args, **kwargs)
 		self._textSearchColumnNames = [['Path', 'path_origin']]
 
-	def _getFilterRowConfigs(self): #
-		weeks = [str(i) for i in range(1, 15)]
-		weeks.append('666')
-		import qshot.entities.shot.shot_help as hlp
-		def tip(key):
-			return hlp.COLUMNS.get(key, '')
-
-		# BUG @934820: Several args implemented but dont work properly yet
-		# (checkableCombo, negate/showOperatorButton) - gui elelemnts should be hidden
-
+	def _getFilterRowConfigs(self):
 		config = [
 		    {'code':'format', 'label':'File Type',   'values': getFormats(1003)},
-		    ##{'code':'sched_dop',  'label':'DOP',        'values': ['Morten.s','Janne','Morten.S/Janne','Alvaro']},
-		    ##{'code':'shoot_week', 'label':'Shoot Week', 'values': [str(i) for i in range(1, 52)]},
-            ##
-		    ##{'code':'rotate',     'label':'Rotate',     'values':  ['0','180'],
-		    ## 'checkableCombo': False, 'anyNoneClauses': False, 'negate': False},
-            ##
-		    ##{'code':'subshots',     'label':'SubShots',
-		    ## 'values':  ['Not Parent/SubShot',
-		    ##             'Parent',
-		    ##             'SubShots',
-		    ##             'Not SubShot',
-		    ##             'Parent+SubShots'],
-		    ## 'checkableCombo': False, 'anyNoneClauses': False, 'negate': False},
-            ##
-		    ##{'code': 'shoot_started', 'label': 'Shoot Start',
-		    ## 'widgetType': 'date', 'tip': tip('shoot_started'),
-		    ## 'start': dt.date(2014,8,1),  'end': dt.date(2018,2,1)},
-            ##
-		    ##{'code': 'shoot_finished', 'label': 'Shoot Finish',
-		    ## 'widgetType': 'date', 'tip': tip('shoot_finished'),
-		    ## 'start': dt.date(2014,8,1),  'end': dt.date(2018,2,1)}
 		    ]
 		self._applyRowDefaults(config)
 		return config
 
-	def _buildTextSearchWidget(self):
-		# build the combo, the hide it. Easier compatibility with shot box
-		self.textSearchColumns = QtGui.QComboBox()
-		self.textSearchColumns.setObjectName(self.objectName()+'/textSearchColumns-82382')
-		self.textSearchColumns.setFocusPolicy(Qt.NoFocus)
-		#for name, code in self._textSearchColumnNames:
-		self.textSearchColumns.addItem('Path')
-		row = self._add_label_widget_pair('File Path', self.textSearchColumns)
-		row.hide()
-		# text search ClearableLineEdit
-		import qshot.qt.widgets.lineEdit2 as lineEdit
-		self.textSearch = lineEdit.FunkyLineEdit(self)
-		self.textSearch.setPlaceholderText('File Path')
-		self.textSearch.funkyTextEditDone.connect(lambda *x: self.onChanged())
-		self.mainLayout.addWidget(self.textSearch)
-		self.widgets.append(self.textSearch)
 
-		def onChangeSearchColumn(*x):
-			self._log.debug('')
-			if self.textSearch.text():
-				self.onChanged()
-		self.textSearchColumns.currentIndexChanged.connect(onChangeSearchColumn)
+class TextSearchBox(shotdatabox.Box_ShotData):
 
-##		for widget in (row, row.label, self.textSearch, self.textSearchColumns):
-##			tip = qshot.help.shot_sidebar_shotdata_textsearch
-##			widget.setToolTip(tip)
-##			widget.setStatusTip(qshot.help.strip_html(tip))
+	def buildBox(self):
+		self.widgets = {}
+		self.mainLayout = QtGui.QVBoxLayout(self)
+		self.mainLayout.setContentsMargins(5, 10, 5, 10) # l t r b
+		self.setLayout(self.mainLayout)
+
+		for label, key in [('File Path', 'path'), ('File Name', 'code'),
+		                   ('Asset Name', 'assetname')]:
+			widget = lineEdit.FunkyLineEdit(self)
+			widget.setPlaceholderText(label)
+			widget.funkyTextEditDone.connect(lambda *x: self.onChanged())
+			self.mainLayout.addWidget(widget)
+			self.widgets[key] = widget
+
+	def getGuiValues(self):
+		return dict((k, widget.text()) for k, widget in self.widgets.items())
+
+	def getCondition(self, caller='?'):
+		filters = dict((k,v) for k, v in self.getGuiValues().items() if v)
+		if not filters:
+			return {}
+		#for key in ['path', 'code', 'assetname']:
+		#	text = self.widgets[key].text()
+		#	if text:
+		#		filters[key] = text
+
+		if filters.get('assetname'):
+			#from qshot import api
+			#asset_ids = api.find('Asset', [['code', 'contains', 'lange']],
+			#                     columns=['id','code'],
+			#                     map_entity=False)
+			from qshot.api import execute
+			ids = execute(("SELECT id FROM Asset WHERE project_id={0} "
+			               " AND code LIKE '%{1}%' AND retired=0")
+			              .format(self.config_page.project['id'], filters.pop('assetname')))
+			filters['asset_id'] = [x['id'] for x in ids]
+
+		return {
+	        'operator': 'all',
+	        'hello': 'TextSearchBox.getCondition',
+	        'conditions': [ [k, 'is', v] for k,v in filters.items()]
+	    }
+
+	def filterRowConfigs(self):
+		return {}
+
+	@qshot.catch_errors
+	def appPrefs_boxApplyState(self, settings=None, blockSignals=True, caller=''):  # ComboFilterBox
+		assert isinstance(settings, (type(None), dict))
+		assert isinstance(blockSignals, bool)
+		assert isinstance(caller, basestring)
+		self._log.nag('')
+		settings = settings or self._appPrefsPassToBox
+		for key, text in settings.items():
+			widget = self.widgets.get(key) #self.getWidget(key)
+			if widget:
+				qth.setValue2(widget, text)
+		if not blockSignals:
+			self.onChanged()
+
 
 def getFormats(project_id):
 	filetypes_query = (('SELECT `format` FROM Assetfile WHERE project_id=%s'

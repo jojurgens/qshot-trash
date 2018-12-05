@@ -46,55 +46,20 @@ import os
 MYTASKS_ONLY = True
 kPROJECTS = 'project'
 kUSERS = 'users'
-INCLUDE_BUNNY=("no_bunny_for_you",'big_buck_bunny')[CONFIG.debug2.show_big_buck_bunny]
+INCLUDE_BUNNY=('no_bunny_for_you', 'big_buck_bunny')[CONFIG.debug2.show_big_buck_bunny]
 ROW_HEIGHT = 17
-
-PEKKA = False
 NEW_STYLE_BOXES = False
 
 
-_projects = db.execute(
-    """SELECT project.id, project.code, project.project_type
-    FROM project
-    INNER JOIN Task
-    ON Task.status NOT IN ('omt', 'fin')
-       AND Task.retired=0
-       AND  Task.project_id=Project.id
-       AND (Project.status='active' OR Project.code='%s')
-    GROUP BY Project.id
-    ORDER BY Project.name"""% INCLUDE_BUNNY,
-    query_name = 'q::note_sidebar._projects'
-)
-
-PROJECTS = []
-
-for p in _projects:
-	PROJECTS.append([p['code'],
-	                 qicons.getProjectIcon('project_type', p['project_type'])])
-
-
-from qshot.qt import QtCore, QtGui
-def tr(x, text, *xxx):
-	return text
-utf8 = unicode
-utf = unicode
-_fromUtf8 = unicode
-
-
 class SideBarUi(sidebar.SideBarGui, ui.Ui_Form):
-
-##	def __init__(self, parent):
-##		self._parent = parent
-##		self.boxes = {}
 
 	def parent(self):
 		return self.DADDY
 
 	def buildSidebar(self):
-		self.setupUi(self.DADDY)
+		self.setupUi(self)
 		self.DADDY.setObjectName(self.DADDY._WIDGETNAMEX) # hack
 
-		from qshot.qt.widgets.separator import Separator
 ##		layout = QtGui.QVBoxLayout(self)
 ##		self = self
 ##		self.mainLayout.insertLayout(0, layout)
@@ -129,6 +94,8 @@ class SideBar(sidebar.SideBar):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Shot)')
 
 
+	def _boxConfig2018(self):
+		return {}
 
 	def getSidebarFilters(self, caller='?'):
 		filters = self.get_standard_filters(caller)
@@ -160,10 +127,13 @@ class SideBar(sidebar.SideBar):
 		}
 		return filters
 
-	def appPrefs_sidebarGetState(self): # SideBar
+	def appPrefs_sidebarGetState(self, *args, **kwargs): # SideBar
 		return
 
 
-if __name__ == '__main__':
-	PEKKA = True
-	sidebar._demo(SideBar)
+##if __name__ == '__main__':
+##	sidebar._demo(SideBar, qshot.sdict(**{'projectname': 'kutoppen',
+##	                                      'project': {'code':'kutoppen','id':999,
+##	                                                  'technique':'3d'},
+##	                                      'name':'kutoppen',
+##	                                      'page_type':'Note'}))

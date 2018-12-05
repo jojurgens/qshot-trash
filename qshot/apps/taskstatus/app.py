@@ -183,7 +183,7 @@ class Reader(object):
 		self._entity_type = entity_type
 		self._projectname = projectname
 		self._snapshots = {}
-		self.APP = app # app ok
+		self.APP = app  # APP OK 2018-10-27
 		if SNAPSHOT_READER and not isinstance(self, SnapshotReader):
 			self.snapshot_reader = SnapshotReader(entity_type, projectname, app)
 		self.options = {

@@ -173,11 +173,13 @@ class SaveSnapShotDialog(ScreenGrabDialog):
 		##__crashprint('qload_thumbnail', 'SaveSnapShotDialog.grabImage 1')
 		if MAYA: # todo: these different snap shot alternatives should be hooks or whatever
 			if not fancyScreenGrab:
+				# Just do a Qt grab of the main Maya window
 				import qshot.programs.maya.gui as mayagui
 				##__crashprint('qload_thumbnail', 'SaveSnapShotDialog.grabImage 1')
 				self.pixmap = mayagui.grabWindow()
 				##__crashprint('qload_thumbnail', 'SaveSnapShotDialog.grabImage 2')
 			else:
+				# Use playblast to create screengrab
 				import qshot.apps.snapshot.screengrab as screengrab
 				tm = time.time()
 				self._snapfile = screengrab.screengrab(step=step)
@@ -274,6 +276,8 @@ class MainDialog(SaveSnapShotDialog): # instanced by SnapShot.show_thumbnail_dia
 		##else:
 		self._gui.okButton.clicked.connect(lambda: self.accept())
 		self._gui.cancelButton.clicked.connect(lambda: self.reject())
+		#print 'Connected buttons to accept/reject'
+
 		self._gui.bottomLabel.hide()
 		self._gui.bottomLabel.hide()
 		self._gui.progressBar.hide()

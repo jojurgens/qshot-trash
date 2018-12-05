@@ -36,29 +36,6 @@ from qshot.config import drives
 from qshot.lib.qpath import FILETYPES_IMAGE, FILETYPES_3D
 
 
-##class CreateEntity(stuff.CreateEntity):
-##	entity_type = None
-##
-##	# The Qt Designer file to use
-##	ui_file = None
-##
-##	# The following has been moved to qshot.gui.pages._stuff, to avoid errors
-##	# with qshot.lib.refresh:
-##	"""
-##	before_save = QtCore.pyqtSignal()
-##	after_save = QtCore.pyqtSignal(list)
-##	shotgun_submit_done = QtCore.pyqtSignal()
-##
-##	def __new__(cls, parent, project=None, sequence=None, standalone=False, **whatever):
-##		# dont remember why we're using __new__
-##
-##		windowIcon = [qicons.qshot, qicons.maya_logo]['maya' in sys.executable]
-##
-##		logname = 'qgui.create_entities.Create' + cls.entity_type
-##		cls.__debug = qshot.loggers.register_logger(logname).debug
-##
-##		return qtwindow.MainWindow.__new__(cls)
-##	"""
 
 _LOGNAME = qshot.loggers.get_logname(__file__)
 class CreateEntity(qtwindow.MainWindow):
@@ -106,9 +83,9 @@ class CreateEntity(qtwindow.MainWindow):
 
 	def initSlots(self):
 		if hasattr(self.gui, 'saveButton'):
-			self.gui.saveButton.clicked[bool].connect(self.save)
+			self.gui.saveButton.clicked[bool].connect(self.saveEntities)
 		else:
-			self.gui.buttonBox.accepted.connect(self.save)
+			self.gui.buttonBox.accepted.connect(self.saveEntities)
 
 		if hasattr(self.gui, 'clearButton'):
 			self.gui.clearButton.clicked[bool].connect(self.clear)
@@ -116,7 +93,7 @@ class CreateEntity(qtwindow.MainWindow):
 			self.gui.testButton.clicked[bool].connect(self.test)
 
 		hotkey_actions = [
-		    ('Ctrl+S', lambda x: self.save()),
+		    ('Ctrl+S', lambda x: self.saveEntities()),
 		    ('Ctrl+Backspace', lambda x: self.clear()),
 		    ('Escape', lambda x: self.close()),
 		]
@@ -128,7 +105,7 @@ class CreateEntity(qtwindow.MainWindow):
 			action.triggered.connect(callback)
 			self.addAction(action)
 
-	def get_fields(self):
+	def getFields(self):
 		fields = {}
 		for k, v in vars(self.gui).items():
 			if k.startswith('field'):
@@ -137,10 +114,9 @@ class CreateEntity(qtwindow.MainWindow):
 				fields[k.replace('f_','')] = v
 		return fields
 
-
-	def get_values(self):
+	def getValues(self):
 		values = {}
-		for k, widget in self.get_fields().items():
+		for k, widget in self.getFields().items():
 			if hasattr(widget, 'getValue'):
 				values[k] = widget.getValue()
 			else:
@@ -148,11 +124,9 @@ class CreateEntity(qtwindow.MainWindow):
 		values['project'] = self.project
 		return values
 
-
 	def clear(self, *x):
 		for lineEdit in self.findChildren(QtGui.QLineEdit):
 			self.setValue(lineEdit, '')
-
 
 	def test(self):
 		from random import randint
@@ -162,8 +136,7 @@ class CreateEntity(qtwindow.MainWindow):
 		self.setValue(self.gui.field_email, h.str_random(4,8,True, '', '@qvisten.no'))
 		self.setValue(self.gui.field_email_private, h.str_random(5,8,True, '', '@gmail.com'))
 		self.setValue(self.gui.field_phone, randint(90000000, 99999999))
-		self.save()
-
+		self.saveEntities()
 
 	def _test_sql_connection(self):
 		class SqlTestThread(QtCore.QThread):
@@ -181,7 +154,7 @@ class CreateEntity(qtwindow.MainWindow):
 							         'The error message was:\n' + err))
 
 		def on_sql_fail(message):
-			self.show_error('Database error', message)
+			self.showError('Database error', message)
 			self.show()
 			self.gui.centralwidget.setDisabled(True)
 
@@ -189,22 +162,19 @@ class CreateEntity(qtwindow.MainWindow):
 		thread.sql_connection_error.connect(on_sql_fail)
 		thread.run()
 
-
-	def show_message(self, title, message):
+	def showMessage(self, title, message):
 		self.__debug('')
 		QtGui.QMessageBox.information(self.gui.centralwidget,
 		                              unicode(title),  unicode(message),
 		                              QtGui.QMessageBox.Ok)
 
-
-	def show_error(self, title, message):
+	def showError(self, title, message):
 		#self.__debug('')
 		QtGui.QMessageBox.critical(self.gui.centralwidget,
 		                           title,  message,
 		                           QtGui.QMessageBox.Ok)
 
-
-	def show_question(self, title, message):
+	def showQuestion(self, title, message):
 		reply = QtGui.QMessageBox.question(self.gui.centralwidget,
 		                                   unicode(title),  unicode(message),
 		                                   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
@@ -212,31 +182,42 @@ class CreateEntity(qtwindow.MainWindow):
 
 		return reply==QtGui.QMessageBox.Yes
 
-
-	def save(self):
+	def _beforeSave(self):
 		self.setCursor(Qt.BusyCursor)
 		self.gui.saveButton.setDisabled(True)
 		self.before_save.emit()
+		return self.getValues()
+		#entities = self.saveEntities(**values)
 
-		values = self.get_values()
-		entities = self.save(**values)
-
+	def _afterSave(self, entities, showMessage=True):
+		if not isinstance(entities, (list,tuple)):
+			entities = [entities]
 		if entities:
 			if hasattr(self.gui, 'db_id'):
 				self.gui.db_id.setText(
 					'Database id: '+', '.join([str(e.id) for e in entities]))
 
-		self.setCursor(Qt.ArrowCursor)
-		self.gui.saveButton.setDisabled(False)
-		if entities:
 			self.after_save.emit(entities)
+
+			typ = self.entity_type + 's' if len(entities) > 1 else self.entity_type
+			typ = self.entity_type + 's'
+			text = u'Created {0}: {1}'.format(
+				typ, ', '.join([x.code for x in entities]))
+			self.showMessage('Created '+typ, text)
+
 		if self._closeWhenDone:
 			self.close()
+		else:
+			self._restoreAfterSave()
 
-	def save(self, **kwargs):
-		raise Exception("The 'save' method must be implemented in the entity subclass")
+	def _restoreAfterSave(self):
+		self.setCursor(Qt.ArrowCursor)
+		self.gui.saveButton.setDisabled(False)
 
-	def show_info_popup(self, message, timeout=1000):
+	def saveEntities(self, **kwargs):
+		raise Exception("The 'saveEntities' method must be implemented in the entity subclass")
+
+	def showInfoPopup(self, message, timeout=1000):
 		if timeout<100:
 			print 'timeout is in microseconds, you monkey'
 		from qshot.qt.gpl.message import PopupMessageWidget
@@ -272,8 +253,8 @@ class CreateTask(CreateEntity):
 		super(CreateTask, self).resizeEvent(event)
 		print self.width(), self.height()
 
-	def get_values(self):
-		values = super(CreateTask, self).get_values()
+	def getValues(self):
+		values = super(CreateTask, self).getValues()
 		values['project'] = self.gui.f_project.currentText()
 		if not self.gui.enable_due_date.isChecked():
 			del(values['due_date'])
@@ -284,47 +265,55 @@ class CreateTask(CreateEntity):
 		values['step'] = values['step'].lower()
 		return values
 
+	def saveEntities(self):
+		values = self._beforeSave()
 
-	def save(self):
-		values = self.get_values()
 		note = values.pop('note')
 		if not values['code']:
 			QtGui.QMessageBox.warning(self, 'Error',
 			                          'Task Name is empty',
 			                          QtGui.QMessageBox.Ok)
+			self._restoreAfterSave()
 			return
-		new_task = api.task.create_task(entity          = None,
-		                           #step            = '',
-		                           status          = 'rdy',
-		                           pipeline_task   = False,
-		                           custom_task     = True,
-		                           allow_no_artist = True,
-		                           link_type       = 'stupid_tasknote_hack',
-		                           **values)
-		if note:
-			note = api.note.create(subject = new_task.code,
-			                       content = note,
-			                       tasks   = [new_task],
-			                       author  = qshot.LoggedInUser.user['shortname'],
-			                       type    = 'sticky',
-			                       step    = values['step'])
-			self.show_info_popup('Task and Note saved')
-		self.show_info_popup('Task saved')
+		try:
+			entity = api.task.create_task(entity          = None,
+			                              #step            = '',
+			                              status          = 'wtg',
+			                              pipeline_task   = False,
+			                              custom_task     = True,
+			                              allow_no_artist = True,
+			                              link_type       = 'stupid_tasknote_hack',
+			                              **values)
+			if note:
+				note = api.note.create(subject = entity.code,
+					                   content = note,
+					                   tasks   = [entity],
+					                   author  = qshot.LoggedInUser.user['shortname'],
+					                   type    = 'sticky',
+					                   step    = values['step'])
+				self.showInfoPopup('Task and Note saved')
+			else:
+				self.showInfoPopup('Task saved')
+		except Exception as err:
+			self.showError(err.__class__.__name__, err.message)
+			self._restoreAfterSave()
+			raise type(err), err, sys.exc_info()[2]
+
 		self.gui.f_code.setPlainText('')
 		self.gui.f_note.setPlainText('')
 		self.gui.f_code.setFocus()
+		self._afterSave(entity)
 
-		self.after_save.emit([new_task])
 
 
 class CreateConfig(CreateEntity):
 	entity_type = 'Config'
 	import qshot.ui.create.create_config_ui as ui_file
 
-	def save(self, **kwargs):
+	def saveEntities(self, **kwargs):
 		import qshot.api.config as api_config
-		conf = api_config.Config2().add(**kwargs)
-		return [conf]
+		entity = api_config.Config2().add(**kwargs)
+		return [entity]
 
 
 class CreateColumnSchema(CreateEntity):
@@ -355,10 +344,9 @@ class CreateColumnSchema(CreateEntity):
 		if not self.gui.f_code.EDITED:
 			self.gui.f_code.setText(code)
 
-	def save(self):#, project, code, name, datatype, link_type, **kwargs):
+	def saveEntities(self):
 		import qshot.api.properties as custcol
-
-		values = self.get_values()
+		values = self._beforeSave()
 		project = api.resolve_one('Project', values['project'])
 		code = custcol.get_column_name(values['link_type'], project, values['code'])
 		datatype = ('assetlist' if values['datatype']=='Asset List'
@@ -366,10 +354,10 @@ class CreateColumnSchema(CreateEntity):
 		#kwargs.update(locals().copy())
 		#del kwargs['self'], kwargs['custcol'], kwargs['kwargs']
 
-		column = custcol.ColumnSchemaCache.get(values['link_type'], project,
+		entity = custcol.ColumnSchemaCache.get(values['link_type'], project,
 		                                       column_name=code,
 		                                       refresh=True)
-		if column:
+		if entity:
 			QtGui.QMessageBox.warning(self, 'Column Exists',
 			                          "A column named '%s' already exists on this project" % code,
 			                          QtGui.QMessageBox.Ok)
@@ -386,60 +374,38 @@ class CreateColumnSchema(CreateEntity):
 		    'gui_visible': not values.pop('gui_hidden'),
 		    'link_type': values['link_type']
 		}
-		column = custcol.get_custom_column_schema(create_missing=True,
+		entity = custcol.get_custom_column_schema(create_missing=True,
 		                                          commit=True, **args)
 		if self._showRestartMessage:
 			QtGui.QMessageBox.information(self, 'Created Column',
 		                              ("Created %s\n\nPlease restart Qshot, then go to the\n"
-		                               "columns menu to make your new column visible") % column,
+		                               "columns menu to make your new column visible") % entity,
 		                              QtGui.QMessageBox.Ok)
-		self.after_save.emit([column])
+		self._afterSave(entity, showMessage=not self._showRestartMessage)
 
 
 class CreateUsers(CreateEntity):
 	entity_type = 'User'
 	ui_file = create_user_ui
 
-	def save(self, firstname, lastname, **kwargs):
+	def saveEntities(self):
+		values = self.getValues()
 		try:
-			create = api.user.create_user(firstname, lastname, **kwargs)
+			entity = api.user.create_user(**values)
 		except api.user.UniqueNameError as err:
-			self.show_error('Duplicate name error', unicode(err))
-			return False
+			self.showError('Duplicate name error', unicode(err))
+			self._restoreAfterSave()
+			return
 		except Exception as err:
-			self.show_error('Database error', repr(err))
-		return [create]
+			self.showError('Database error', repr(entity))
+			self._restoreAfterSave()
+			return
+		self._afterSave(entity)
 
-
-
-
-"""
-THUMBNAIL
-
-{'callback':        None,
- 'entity':          None,
- 'entity_id':       5180,
- 'entity_type':     'Asset',
- 'error_callback':   None,
- 'fit':             'square',
- 'format':           '',
- 'rotate':           0,
- 'save_to_database': True,
- 'source':           'S:/pipeline/resources/MayaRigs/AcmeRigV2.5/AcmeRigV2.5_qshot_preview.0.png',
- 'source_height':    None,
- 'source_width':     None,
- 'target': '',
- 'target_height':    320,
- 'target_width':     320,
- 'thumbnail_data':   None}
-"""
 
 class CreateAsset(CreateEntity):
 	entity_type = 'Asset'
 	ui_file = create_asset_ui
-
-	##def __init__(self, parent,  APPX, project, standalone=False):
-	##	super(CreateAsset, self).__init__(parent, APPX, project)
 
 	def __init__(self, parent, APPX, project, standalone=False, app=None,
 	             entityData=None, closeWhenDone=False):
@@ -497,13 +463,13 @@ class CreateAsset(CreateEntity):
 		if self.project.code == 'hakkebakke':
 			return
 		import qshot.projectpaths.assetpath as asspath
-		values = self.get_values()
+		values = self.getValues()
 		if ',' in values['code']:
 			self.gui.f_path_root.setText('')
 			self.gui.f_path_ref.setText('')
 			return
 		if values['code'] and values['code'][0].isdigit():
-			self.show_error('Error', 'Asset names cannot start with numbers')
+			self.showError('Error', 'Asset names cannot start with numbers')
 			return
 		code = values['code']
 		"""
@@ -544,11 +510,11 @@ class CreateAsset(CreateEntity):
 			if self.something_dropped != 'file':
 				self.gui.f_path_ref.setText('rig/%s_rig.mb' % name)
 
-	def save(self, **kwargs):
-		if not kwargs:
-			kwargs = self.get_values()
+	def saveEntities(self):
+		kwargs = self._beforeSave()
 		if not kwargs['type']:
-			self.show_error('Error', 'Type not set')
+			self.showError('Error', 'Type not set')
+			self.restore()
 			return
 
 		thumbnail = kwargs.pop('thumbnail')
@@ -557,12 +523,12 @@ class CreateAsset(CreateEntity):
 
 		existing = m.Asset.find(m.Asset.code.in_(codes), m.Asset.project==self.project)
 		if len(existing)==1: # [x['code'] for x in existing]
-			self.show_error('Duplicate name error', "An asset named '%s' already exists"\
+			self.showError('Duplicate name error', "An asset named '%s' already exists"\
 			                % existing[0].code)
 			return False
 		elif existing:
 			err1 = ', '.join(["'%s'"%e.code for e in existing[:-1]])
-			self.show_error('Duplicate name error',
+			self.showError('Duplicate name error',
 			                "Assets named %s and '%s' already exist"\
 			                % (err1, existing[-1].code))
 			return
@@ -593,12 +559,7 @@ class CreateAsset(CreateEntity):
 			thumbnail_party.create_asset_thumbnail(**thumbArgs)
 
 		self.clear()
-		if len(entities) > 1:
-			text = 'Created assets:\n %s' % ('\n'.join([x.code for x in entities]))
-		else:
-			text = 'Created asset %s' % entities[0].code
-		self.appx.gui.show_info(text, 'Done')
-		return entities
+		self._afterSave(entities)
 
 	def clear(self):
 		self.gui.f_code.setText('')
@@ -624,7 +585,7 @@ class CreateAsset(CreateEntity):
 		self.setValue(self.gui.f_type, randint(1,6))
 		self.setValue(self.gui.f_subtype, randint(1,len(self.gui.f_subtype.children())))
 
-		self.save()
+		self.saveEntities()
 
 	def dragEnterEvent(self, event):
 		if event.mimeData().hasUrls:
@@ -691,7 +652,7 @@ def resolve_asset_from_path(path):
 	import qshot.projectpaths.assetpath as asspath
 	import qshot.projectpaths.resolve_path2 as res
 	asstype = res.asset_type(path)
-	step = res.asset_step(path)
+	step = res.asset_step(path, errors='warn')
 	assetname = res.asset(path)
 
 	if asstype and step and assetname:
@@ -737,8 +698,9 @@ class CreateSequence(CreateEntity):
 		super(CreateSequence, self).setupUi(parent)
 		self.gui.label_title.setText('Sequence')
 
-	def save(self, **kwargs):
-		code = kwargs.pop('code')
+	def saveEntities(self):
+		values = self.getValues()
+		code = values.pop('code')
 		codes = [x.strip() for x in code.split(',')]
 
 		for c in codes:
@@ -757,26 +719,26 @@ class CreateSequence(CreateEntity):
 		existing = m.Sequence.find(m.Sequence.code.in_(codes),
 		                           m.Sequence.project==self.project)
 		if len(existing)==1:
-			self.show_error('Duplicate name error', "A sequence named '%s' already exists"%existing[0].code)
+			self.showError('Duplicate name error', "A sequence named '%s' already exists"%existing[0].code)
 			return False
 		elif existing:
 			err1 = ', '.join(["'%s'"%e.code for e in existing[:-1]])
-			self.show_error('Duplicate name error',
-			                "Sequences named %s and '%s' already exist"\
-			                % (err1, existing[-1].code))
+			self.showError('Duplicate name error',
+			               "Sequences named %s and '%s' already exist"\
+			               % (err1, existing[-1].code))
 			return
 
 		entities = []
-		kwargs.pop('project',None)
+		values.pop('project',None)
 		for c in codes:
 			entities.append(
 			    api.sequence.create_sequence(project = self.project,
 			                                 code = c,
 			                                 assert_unique = False,
-			                                 commit = False, **kwargs))
+			                                 commit = False, **values))
 
 		m.commit()
-		return entities
+		self._afterSave(entities)
 
 
 class CreateShots(CreateEntity):
@@ -833,7 +795,7 @@ class CreateShots(CreateEntity):
 		return '%s_s%03d.0' % (self.sequence.code, num)
 
 
-	def save(self):
+	def saveEntities(self):
 		shotnames = self.gui.f_preview.toPlainText().split('\n')
 
 		exist, wrong_names = [], []
@@ -943,9 +905,6 @@ class DialogWrapper(QtGui.QDialog):
 		lay.addWidget(self._window.centralWidget())
 		self.setLayout(lay)
 
-##	def close(self):
-##		self
-
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])
@@ -953,11 +912,3 @@ if __name__=='__main__':
 	                       project='sabeltann', entityData={'link_type': 'Shot'})
 	widget.show()
 	app.exec_()
-##if __name__=='__main__':
-##	CreateAsset.launch(dark=True, project='sabeltann', standalone=True, sysexit=False,
-##	                   entityData = {'code': 'fiskepenis', 'type': 'DingBat'}, closeWhenDone=True)
-##	#CreateTask.launch(dark=True, project='elias', standalone=True, sysexit=False)
-######	CreateShots.launch(dark=True, project='knutsen', sequence='q001.0', sysexit=False)
-######	CreateUsers.launch(dark=True, sysexit=False)
-######	CreateSequence.launch(dark=True, project='knutsen', sysexit=False)
-######	CreateConfig.launch(dark=True, project='knutsen', sysexit=False)

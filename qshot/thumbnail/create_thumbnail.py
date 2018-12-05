@@ -148,7 +148,7 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 	if entity_type in ('ProjectFile','PublishEvent'):
 		fit = ''
 	elif not fit:
-		PRINT(qshot.ArgumentError('fit'))
+		PRINT('Argument error: fit')
 
 
 	if format: # 'bah.{0}'.format('jpg')
@@ -317,7 +317,8 @@ def convert_image(source, target, fit='16:9',
 				flagstring = ' -thumbnail x320'
 
 			_LOG.debug("Call: image.convert('{source}', '{target}', define='jpeg:size=720x720',"
-			           " flagstring='{flagstring}', overwrite={overwrite}".format(**locals()))
+			           " pil={PIL_HACK}, pil_square={PIL_SQUARE}, overwrite=True,"
+			           " flagstring='{flagstring}'".format(**locals()))
 			image.convert(source, target, define='jpeg:size=720x720',
 			              pil=PIL_HACK, pil_square=PIL_SQUARE,
 			              flagstring=flagstring, overwrite=True, prnt=False)
@@ -485,7 +486,7 @@ def copy_source_image(projectname, entity_type, entity_id, source,
 			_LOG.debug(msg)
 			TIMER.log(msg)
 		except Exception as err:
-			PRINT(repr(err))
+			PRINT(err.message)
 			_LOG.exception(msg)
 	elif not source_exists:
 		PRINT('MISSING %s' % source)

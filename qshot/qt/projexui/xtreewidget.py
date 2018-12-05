@@ -69,6 +69,7 @@ def loadAssetList(widget, project, cached=False):
 	import qshot.sql.helpers as sqh
 	from qshot import Path
 	cachefile = Path(Path(__file__).parent, '_cache/assets_%s.pickle' % project)
+
 	widget.clear()
 	if cached and cachefile.exists():
 		data = cachefile.read(pickle=True)
@@ -95,6 +96,7 @@ def loadAssetList(widget, project, cached=False):
 			                  " AND type != 'Char subasset'")  % project['id'])
 		if cached:
 			cachefile.write({'project':project, 'assets': assets}, pickle=True)
+
 	assetlist = {}
 	for x in assets:
 		typ = x['type'].capitalize()

@@ -573,9 +573,9 @@ class StatusBarInfo(object):
 			tasks[step.code] = {'bid_days': 0, 'worked': 0, 'remaining': 0}
 
 		for e in entities:
-			if e.get(qshot._RELX+'tasks') in (None, 'deferred_load'):
+			if e.get(qshot.RELX+'tasks') in (None, 'deferred_load'):
 				continue
-			for t in e[qshot._RELX+'tasks']:
+			for t in e[qshot.RELX+'tasks']:
 				step = t['step']
 				if step in tasks:
 					tasks[step]['bid_days']  += t['bid_days'] or 0

@@ -14,6 +14,8 @@ def show_gui(parent, **args):
 
 	gui = cr.CreateTakeGui(parent, **args)
 
+	# Needs to be re-implemented:
+	# C:\qvisten_pipeline\qshot-dev\qshot\sm\gui\extend\page.py
 	gui.take_created.connect(
 	    lambda: parent._command_delegator('after_take_edited',{}))
 	gui.take_saved.connect(
@@ -272,6 +274,9 @@ def submit_denoise_guicommand(parent, takes, five_k=False, force=False, template
 # def scan_scene(takes, widget=None):
 
 def open_shot_folder(parent, takes):
+	# This is only ever used by Take page contextmenu, and uses take specific
+	# functionality to get path, so we keep it here instead of moving to
+	# actions.open_dir
 	from qshot import Path
 	from qshot.qt import QtGui
 	take = qshot.core.compatibility.entity_dict(takes[0])
