@@ -41,24 +41,29 @@ class SideBar(sidebar.SideBar):
 		pageConf['stopMotion'] = pageConf['project']['technique'] == 'Stop Motion'
 
 		bx18 = odict()
-		bx18['seqlist'] = {'boxClass': sidebar_seqlist.Box_SeqList,
-		                   'boxTitle': 'Sequence'}
+		bx18['seqlist'] = {
+		    'boxClass': sidebar_seqlist.Box_SeqList,
+		    'boxTitle': 'Sequence'}
 
 		if pageConf['stopMotion'] \
 		   or pageConf['projectname'] in ('kutoppen','elias','odd','sabeltann'):
-			bx18['sm_misc']  = {'boxClass': Box_ShotData,
-			                    'boxTitle': 'Shot Data'}
+			bx18['sm_misc']  = {
+			    'boxClass': Box_ShotData,
+			    'boxTitle': 'Shot Data'}
 
 		elif config_projects.link_asset_seq or config_projects.link_asset_shot:
-			bx18['sm_misc'] = {'boxClass': Box_ShotData,
-			                   'boxTitle': 'Shot Data'}
+			bx18['sm_misc'] = {
+			    'boxClass': Box_ShotData,
+			    'boxTitle': 'Shot Data'}
 
 		if dconf.show_render_page.getbool(self.config_page['project']['id']):
-			bx18['qube']= {'boxClass': Box_Qube,
-			               'boxTitle': 'Qube'}
+			bx18['qube']= {
+			    'boxClass': Box_Qube,
+			    'boxTitle': 'Qube'}
 
-		bx18['version_date']= {'boxClass': sidebar_datebox.ShotVersionDateBox,
-	                           'boxTitle': 'Version Date'}
+		bx18['version_date']= {
+		    'boxClass': sidebar_datebox.ShotVersionDateBox,
+		    'boxTitle': 'Version Date'}
 
 		bx18[c.sb_tasks] = {'boxClass': sidebar_box2.TaskFilterBox,
 		                    'entity_type': self.page_type,
@@ -67,7 +72,7 @@ class SideBar(sidebar.SideBar):
 		                    'boxSuper': 'sidebar.Box',
 		                    'boxTitle': 'Tasks'}
 
-		self.setBoxDefaults(bx18) # setBoxDefaults broken 2018-12-05
+		self.setBoxDefaults(bx18)
 		return bx18
 
 	def _change_task_status2(self, steps_statuses,

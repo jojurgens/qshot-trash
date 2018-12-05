@@ -438,9 +438,10 @@ class EntityPage(object):
 			self.sidebar.sidebar_filters_changed.connect(
 				lambda: self._on_sidebar_filters_changed())
 
-		if hasattr(self.sidebar, 'fill_seqlist'):
-			# used by Shot, Version, Task, Take etc
-			self.widget.signal_got_sequence_list.connect(self.sidebar.fill_seqlist)
+		if hasattr(self.sidebar.sideBarWidget, 'fill_seqlist'):
+			# Used by Shot, Version, Task, Take etc
+			self.widget.signal_got_sequence_list.connect(
+			    self.sidebar.sideBarWidget.fill_seqlist)
 
 		self.pageGrid.views.gridView.receivedDropShit.connect(self._on_received_drop)
 		self.pageGrid.views.boxView.receivedDropShit.connect(self._on_received_drop)
