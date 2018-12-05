@@ -43,7 +43,8 @@ class PageManager(QtGui.QWidget):
 	         'Version': {},
 	         'Movie': {},
 	         'Render': {},
-	         'Playlist': {},
+	         #'Playlist': {},
+	         #'Review': {},
 	         qshot.constants.GALLERY:{}}
 	pageSets = dict((x, []) for x in pages.keys())
 
@@ -96,6 +97,12 @@ class PageManager(QtGui.QWidget):
 			if etype=='emptyWidget':
 				self._log.debug('empty widget - abort')
 				return
+			if etype not in self.pages:
+				# Page has been defined in Qt Designer ui file, but not in self.pages dict
+				self._log.warn('Adding unknown page type: '+etype)
+				self.pages[etype] = {}
+				self.pageSets[etype] = []
+
 			if project['code'] in self.pages[etype]:
 				raise Exception('page already added')
 
@@ -164,10 +171,6 @@ class PageManager(QtGui.QWidget):
 			self._log.debug(u'EMIT %s' % name)
 		signal.emit(*args)
 
-	def _get_module(self, entity_type, projectname):
-		import qshot
-		return qshot.core.get_page_module(entity_type, projectname, 'page')
-
 	def _addPageTabThingy(self, pageSet, pageType, project, pageNumber, layout):
 		self._log.info('Add secondary tab (%s)' % pageType)
 		self.setCursor(Qt.BusyCursor)
@@ -196,7 +199,8 @@ class PageManager(QtGui.QWidget):
 		if entity_type=='Overview':
 			import qshot.entities.project.page.overview as page_module
 		else:
-			page_module = self._get_module(entity_type, project['code'])
+			import qshot # stupid Python
+			page_module = qshot.core.get_page_module(entity_type, project['code'], 'page')
 
 		SPLASHSCREEN.showMessage('Build %s page' % entity_type, True)
 
