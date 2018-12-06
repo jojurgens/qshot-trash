@@ -1,5 +1,5 @@
 from __future__ import print_function
-import os, sys, socket, time
+import os, sys, socket, time, datetime
 
 __version__ = '3.0-beta44a'
 __detailed_version__ = __version__ # backwards compatibility hack
@@ -10,6 +10,7 @@ __author__ = 'Jo Jurgens'
 __email__ = 'jo@qvisten.no'
 __packagename__ = 'Qshot'
 __version_string__ = __version__
+_STARTED = datetime.datetime.now()
 
 # Used when saving qt settings. Only update this when the settings need to be cleared.
 # Not entirely sure if this is used, or if we just use __version__

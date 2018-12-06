@@ -391,8 +391,9 @@ class DragDropMixin(QtCore.QObject):
 				filepath = '{path_root}/{path_ref}'.format(**x)
 
 		elif entity_type=='Assetfile':
-			filepath = x['path']
-
+			import qshot.api.gallery as api_gallery
+			paths = api_gallery.get_paths([x])
+			filepath = paths[0] if paths else ''
 		elif entity_type == 'Shot':
 			scene_id = x['scene_id']
 			if scene_id:

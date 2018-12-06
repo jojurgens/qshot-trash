@@ -858,10 +858,10 @@ class CopyMenu(QtGui.QMenu):
 			                                    icon = qicons.apps.rv)
 		elif self.page_type=='Assetfile':
 			ent = self.parent().selectedEntities()[0]
-			if ent['format'] in ('imseq', 'movie'):
-				self._copyRvLinkAction = makeAction(self, "Copy Rv Link",#  (Control+R)",
-					                                lambda x: self.signal_copyUrl.emit('rv'),
-					                                icon = qicons.apps.rv)
+			##if ent['format'] in ('imseq', 'movie'):
+			self._copyRvLinkAction = makeAction(self, "Copy Rv Link",#  (Control+R)",
+		                                        lambda x: self.signal_copyUrl.emit('rv'),
+		                                        icon = qicons.apps.rv)
 		#ac.setShortcut('Ctrl+L')
 		self.addSeparator()
 

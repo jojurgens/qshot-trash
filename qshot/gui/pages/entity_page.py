@@ -72,11 +72,8 @@ class LoadManager(object):
 			if hasattr(self.page, 'step'):
 				self.page.pageGrid.STEPSTEPSTEP = self.page.step
 
-			if (not filters and '_initialLoad' not in caller
-			    and self.pageConfig.page_type != 'User'):
-				filters # breakpoint 2017-05-13
-
-			filters = filters or self.page.getPageFilters('load')
+			if not filters:
+				filters = self.page.getPageFilters('load')
 
 			self.page.pageGrid.LOADER.load17(filters,
 		                                     clear = clear,

@@ -1,0 +1,1 @@
+c:\python27\python.exe "C:\qvisten_pipeline\qshot\scripts\qshot_command.py" %1 %2

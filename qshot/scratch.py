@@ -45,13 +45,15 @@ def Assetfile_injectValue(self, columnName, entities):
 	self.pageGrid.MODEL.layoutChanged.emit()
 
 from qshot import Path
-def resolve_gallery_path(entity, check_exists=True):
+def resolve_gallery_path(entity, check_exists=True, use_cache=True):
 	import qshot.projectpaths.fix_paths as fix_paths
 	exists = None
-	path = fix_paths.join_projectdir(entity['project'], entity['path_origin'])
+	first, second = ('path', 'path_origin') if use_cache else ('path_origin', 'path')
+
+	path = fix_paths.join_projectdir(entity['project'], entity[first])
 	if check_exists:
 		if not Path(path).exists():
-			path = fix_paths.join_projectdir(entity['project'], entity['path'])
+			path = fix_paths.join_projectdir(entity['project'], entity[second])
 			if not Path(path).exists():
 				exists = False
 		else:
