@@ -6,6 +6,7 @@ import qshot.core
 from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt, NoCrashThread
 import qshot.icons2 as qicons
+import qshot.qt.spyder.icon_manager as ima
 from qshot.lib.qpath import Path
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
@@ -199,7 +200,12 @@ class ConfigMenu(QtGui.QMenu):
 		submenu.shitACtion.setShortcut('Alt+1')
 
 		qth.makeAction(self, 'Report Bug',
-	                   lambda *x: report_bug(self, self.parent()), qicons.icons.bug.getQIcon())
+	                   lambda *x: report_bug(self, self.parent()),
+		               qicons.icons.bug.getQIcon())
+
+		qth.makeAction(self, 'GitHub Issue',
+	                   acrun.create_git_issue,
+		               ima.icon2('github'))
 		self.debugMenu = submenu
 
 	def mainWindow(self):
