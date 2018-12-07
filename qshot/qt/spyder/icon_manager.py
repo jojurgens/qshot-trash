@@ -241,6 +241,7 @@ def icon(name, resample=False):
     return qta.icon(*args, **kwargs)
 spyderIcon = icon
 
+@qshot.catch_errors
 def icon2(name, **kwargs):
     """Get icon using original FontAwesome name.
 

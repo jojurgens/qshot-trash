@@ -218,7 +218,13 @@ class NotePanelHeader(QtGui.QWidget):
 			text = ("Notes on %s \n'%s'" % (linked_entity['entity_type'], name))
 
 		elif link_type == 'Note' and linked_entity:
-			text = "Notes on {entity_type} \n'{code}'".format(**linked_entity)
+			# You stupid man - linked_entity is the actual note here
+			if linked_entity['entity_type']=='Note':
+				text = ("Notes on {linktype} \n'{link_code}'"
+				        .format(linktype = str(linked_entity['linked_entity_type']).lower(),
+				                **linked_entity))
+			else:
+				text = "Notes on {entity_type} \n'{code}'".format(**linked_entity)
 		elif not linked_entity:
 			text = ''
 

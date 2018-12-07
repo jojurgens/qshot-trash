@@ -19,7 +19,7 @@ import qshot.programs.qube.qube_db as qdb
 def check_deleted():
 	"""Set status_override to 'deleted' on cache records that can no longer be found by Qube's api"""
 	tm = time.time()
-	for projectname in ('kutoppen', 'solan3'):
+	for projectname in ('sabeltann',):
 		querystr = ("SELECT id,name,status,waiting,running,fucked,complete,timesubmit FROM renderjob"
 		            " WHERE status_override='' AND status IN ('blocked','pending','running')"
 		            " AND id>210000 AND name LIKE '%{}%' ORDER BY id").format(projectname)
