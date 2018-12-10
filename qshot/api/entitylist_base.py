@@ -133,7 +133,7 @@ class _basebase(object):
 		ShotList.fetch_sequences()
 		"""
 		if isinstance(self, EntityList) and self.data == []:
-			return return_class(empty=True)
+			return return_class[0](empty=True)
 
 		relation_column = relation_column or link_type.lower()+'_id'
 		linked_ids = [x[relation_column] for x in self if x[relation_column]]
