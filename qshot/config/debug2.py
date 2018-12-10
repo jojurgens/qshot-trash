@@ -52,7 +52,7 @@ printSaveSettings = True
 
 api_db_print_timing = False
 
-show_big_buck_bunny = True
+show_big_buck_bunny = False
 
 sidebarBoxes_saveRestoreButtons = False
 """ Save/restore prefs buttons in each Sidebar box"""

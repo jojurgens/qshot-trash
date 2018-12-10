@@ -1,4 +1,5 @@
 
+from qshot import ROOT_PACKAGE
 from qshot.qt import QtCore, QtGui
 def tr(x, text, *xxx):
 	return text
@@ -12,196 +13,18 @@ utf = unicode
 _fromUtf8 = unicode
 
 class Ui_Form(object):
+
+	def __getitem__(self, key):
+		return self.__dict__[key]
+
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
 		Form.resize(217, 696)
-
-		palette = QtGui.QPalette()
-
-		brush = QtGui.QBrush(QtGui.QColor(255, 255, 255))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.WindowText, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(65, 65, 65))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Button, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(97, 97, 97))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Light, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(81, 81, 81))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Midlight, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(32, 32, 32))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Dark, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(43, 43, 43))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Mid, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(255, 255, 255))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Text, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(255, 255, 255))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.BrightText, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(255, 255, 255))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.ButtonText, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Base, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(65, 65, 65))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Window, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Shadow, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(32, 32, 32))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.AlternateBase, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(255, 255, 220))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.ToolTipBase, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.ToolTipText, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(255, 255, 255))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.WindowText, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(65, 65, 65))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Button, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(97, 97, 97))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Light, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(81, 81, 81))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Midlight, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(32, 32, 32))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Dark, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(43, 43, 43))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Mid, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(255, 255, 255))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Text, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(255, 255, 255))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.BrightText, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(255, 255, 255))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.ButtonText, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Base, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(65, 65, 65))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Window, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Shadow, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(32, 32, 32))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.AlternateBase, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(255, 255, 220))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.ToolTipBase, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.ToolTipText, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(32, 32, 32))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.WindowText, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(65, 65, 65))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Button, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(97, 97, 97))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Light, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(81, 81, 81))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Midlight, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(32, 32, 32))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Dark, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(43, 43, 43))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Mid, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(32, 32, 32))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Text, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(255, 255, 255))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.BrightText, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(32, 32, 32))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.ButtonText, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(65, 65, 65))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Base, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(65, 65, 65))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Window, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Shadow, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(65, 65, 65))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.AlternateBase, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(255, 255, 220))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.ToolTipBase, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.ToolTipText, brush)
-		Form.setPalette(palette)
+		Form.setAutoFillBackground(True)
 		Form.setStyleSheet(_fromUtf8(""))
 
 		self.verticalLayout_2 = QtGui.QVBoxLayout(Form)
-		self.verticalLayout_2.setContentsMargins(-1, 0, -1, -1)
+		self.verticalLayout_2.setContentsMargins(-1, 9, -1, -1)
 		self.verticalLayout_2.setObjectName(_fromUtf8("verticalLayout_2"))
 
 		self.verticalLayout = QtGui.QVBoxLayout()

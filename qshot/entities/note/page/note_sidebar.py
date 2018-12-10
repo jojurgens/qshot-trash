@@ -57,6 +57,11 @@ class SideBarUi(sidebar.SideBarGui, ui.Ui_Form):
 		return self.DADDY
 
 	def buildSidebar(self):
+		self.setFrameShape(QtGui.QFrame.Panel)
+		#mainWidget = QtGui.QWidget(self)
+		#mainWidget.setFixedWidth(190)
+		##mainLayout = QtGui.QHBoxLayout(mainWidget)
+
 		self.setupUi(self)
 		self.DADDY.setObjectName(self.DADDY._WIDGETNAMEX) # hack
 

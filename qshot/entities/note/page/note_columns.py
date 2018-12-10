@@ -25,7 +25,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		                                                                     'dataSetter': self._get_author_date}),
 		    ('summary',         'Summary',          'str',      False,      {'cellDelegateClass': note_delegates.NoteSummaryDelegate}),
 		    ('author',          '',                 'str',      False,      {}),
-			('created_at',      'Date',             'datetime', False,      {'dataSetter': self._get_created_at}),
+			('created_at',      'Date',             'datetime', False,      {}),
 		    ('projectname',     'Project',          'str',      False,      {}),
 			('link_code',       'Entity',           'str',      False,      {'dataSetter': self._get_entity,
 		                                                                     'cellDelegateClass': note_delegates.NoteIconDelegate}),
@@ -33,7 +33,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ('author',          '',                 'str',      False,      {}),
 			('closed',          '',                 'bool',     False,      {}),
 		    ('reply_count',     'Replies',          'int',      False,      {'dataSetter': self._get_reply_count}),
-			('created_at',      'Date',             'date',     False,      {}),
 			('subject',         '',                 'str',      True,       {'wordwrap': True, 'html': True, 'lineBreaks': True,
 		                                                                     'datasetter': self._get_subject,
 		                                                                     'cellDelegateClass': note_delegates.NoteHtmlDelegate,}),
@@ -210,8 +209,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		}
 
 	def _get_created_at(self, item, rowObject, colConfig, rowData):
+		d = rowData['created_at']
 		return {
-		    'value': rowData['created_at'],
+		    'value': d,
 		    'display': '%s\n%s' % (d.strftime('%b %d'), h.time_ago(d)),
-		    'sort': str(rowData['created_at']) or 'zzzZZZzzz'
+		    'sort': str(d or 'zzzZZZzzz')
 		}
