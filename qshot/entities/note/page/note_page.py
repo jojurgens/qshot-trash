@@ -30,7 +30,9 @@ class NoteLoadManager(entity_page.LoadManager):
 
 		if qshot.debug.test_new_note_queries\
 		   and (not filters
-		        or (not filters['text_search'] and not filters['link_code'])):
+		        or (not filters['text_search']
+		            and not filters['link_code']
+		            and not filters['note_created_enable'])):
 			# Do extra query using old find notes function, to assert that results are the same
 			import qshot.entities.note.page.note_page_scratch_old as scratch_old
 			if not filters:

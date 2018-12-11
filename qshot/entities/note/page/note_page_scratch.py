@@ -51,7 +51,8 @@ DEFAULT_FILTERS = {'active_projects': True,
                    'subject': '',
                    'tasks': True,
                    'text_search': '',
-                   'type': 'all'}
+                   'type': 'all',
+                   'note_created_enable': False}
 
 # Look, Mommy: This is how I want it to work
 x ={'path': 'Note.tasks.Task',
@@ -169,6 +170,7 @@ def find_notes(filters=None, columns=COLUMNS, scoped_session=False,
 
 		if filters['type'] == 'info':
 			query += "\tAND Note.type IN ('info','comment')\n"
+
 		elif filters['type'] not in ('', 'all', None):
 			query += "\tAND Note.type='%s'\n" % filters['type']
 
@@ -176,16 +178,26 @@ def find_notes(filters=None, columns=COLUMNS, scoped_session=False,
 			query += '\tAND (Note.closed = 0 OR Note.closed IS NULL)\n'
 
 		if filters['active_projects']:
-			if user=='Jo':
-				query += "\tAND (Project_1.status = 'active' OR Project_1.id IN (98,943))\n"
-			else:
-				query += "\tAND Project_1.status = 'active'\n"
+			query += "\tAND Project_1.status = 'active'\n"
 
 	if qshot._LOCATION == 'animando':
 		query += "\tAND Project_1.tag_str = 'animando'\n"
 
 	if filters['text_search']:
 		query += _text_search(filters['text_search'])
+
+	if filters['note_created_enable']:
+		notedate = filters['note_created'].strftime('%Y-%m-%d')
+		when = filters['note_created_when'].lower()
+		if when=='on':
+			query += (" AND Note.created_at > '{0} 00:00:00'"
+			          " AND Note.created_at < '{0} 23:59:59'"
+			          ).format(notedate)
+		elif when=='before':
+			query += (" AND Note.created_at < '{0} 00:00:00'").format(notedate)
+		else:
+			query += (" AND Note.created_at > '{0} 00:00:00'").format(notedate)
+		query += '\n'
 
 	query += 'GROUP BY Note.id'
 	query = query.replace('\n\n','\n')
