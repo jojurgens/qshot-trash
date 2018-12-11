@@ -1,16 +1,16 @@
 from __future__ import print_function
-import os, sys, socket, time
+import os, sys, socket, time, datetime
 
-__version__ = '3.0-beta42e'
-__detailed_version__ = __version__
-__doc_version__ = '3.0-beta42e'
+__version__ = '3.0-beta44c'
+__detailed_version__ = __version__ # backwards compatibility hack
+__doc_version__ = '3.0-beta44c'
 __previous_version__ = '3.0-beta42c'
-__release_date__ = '2063-04-05'
 
 __author__ = 'Jo Jurgens'
 __email__ = 'jo@qvisten.no'
 __packagename__ = 'Qshot'
 __version_string__ = __version__
+_STARTED = datetime.datetime.now()
 
 # Used when saving qt settings. Only update this when the settings need to be cleared.
 # Not entirely sure if this is used, or if we just use __version__
@@ -164,7 +164,8 @@ def create_unittest_user():
 	startup.USERNAME = 'unittest-user'
 	#startup.USERNAME = 'unittest-user'
 	#USERNAME = os.getenv('USER', os.getenv('USERNAME'))
-	if not m.User.find(m.User.login=='unittest-user', precommit=False):
+	user = m.User.find(m.User.login=='unittest-user', precommit=False)
+	if not user:
 		user = m.User(code='unittest-user',
 			          shortname='unittest-user',
 			          email='unittest-user@qvisten.no',

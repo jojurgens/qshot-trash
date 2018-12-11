@@ -3,7 +3,6 @@ import qshot.config as CONFIG
 import qshot.icons2 as qicons2
 import qshot.gui.toolbar3 as tb3
 import qshot.gui.pages.playback as playback
-import qshot.gui.actions as actions
 import qshot.gui.widgets as widgets
 import qshot.help
 

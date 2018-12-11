@@ -166,8 +166,8 @@ class ShotVersions(object):
 				#if not versions[shot_id]:
 				#	versions[shot_id] = 'FUCK YOUR UGLY FACE'
 			if self.options['inject']:
-				shot['version_latest'] = v 
-				
+				shot['version_latest'] = v
+
 		return versions
 
 	def _select_version_by_date(self, shot_versions):
@@ -407,7 +407,8 @@ def find_shots(conditions = None,
 				h.sec2str(float(entity['cut_duration']) / 24,
 				          shortname=True, decimals=1)
 
-	if qshot._CUSTOM_COLUMNS and len(shotlist):
+	if len(shotlist):
+		assert qshot.C.CUSTOM_COLUMNS # ide helper
 		shotlist.fetch_custom_columns()
 	return shotlist
 

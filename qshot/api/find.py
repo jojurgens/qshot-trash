@@ -26,24 +26,8 @@ NULL = _qshot.NULL
 _DEFAULT_EXPIRE = True
 
 class MapEntityError(qshot.exc.QshotError):
+	"""Debugging stupidity"""
 	pass
-
-
-# TODO
-"""
-Sequence.status is_not omt -- fails if status is NULL
-Either never allow NULL, or do query (textcolumn!=stringvalue or is textcolumn IS NULL)
-
-	AND `Sequence`.status != 'omt'
-
-Much better:
-['status','is_not',['omt',None]] >
-	AND `Sequence`.status NOT IN ('omt', '')
-	AND `Sequence`.status IS NOT NULL
-
-"""
-
-
 
 def find_one(entity_type, *args, **kwargs):
 	"""Returns a single ``Entity`` matching filters. Raises ``qshot.exc.FindOneError``
@@ -62,25 +46,12 @@ def find(entity_type,
          conditions = None,
          text_search = '',
          qq_linked = None,
-         custom_filters = None,
          expressions = None,
 
          columns    = None,
          qq_group_by   = None,
          order_by   = None,
-         joinedload = None,
-
-         # couple of standard arguments. We just include these to help the IDE's autofill
-         id         = NULL,
-         code       = NULL,
          project    = NULL,
-
-         # hacky clauses
-         sequences  = NULL,
-
-         # relational clauses
-         asset      = NULL, # Task, Shot
-         shot       = NULL, # Task
 
          load_id        = None,
          extract_thumbnails = None,
@@ -90,28 +61,31 @@ def find(entity_type,
          map_entity     = None,
          **kwargs
          ):
-	# ....................................................
-	##_log_args = locals().copy()
-	##for k,v in _log_args.items():
-	##	if callable(v):
-	##		_log_args[k] = str(v)
-	##_log.info('FIND %s, %s' % entity_type, extra=_log_args)
 	_log.info('FIND %s, %s, %s, %s' % (entity_type, magic, fancyfilters, conditions))
-	##del _log_args, k, v
+
 	if map_entity is None:
 		if not qshot._QGRID_ENTITY and qshot.DEV:
 			raise MapEntityError(entity_type)
 		map_entity = qshot._QGRID_ENTITY
 	# ....................................................
 
-	if 'precommit' in kwargs:
-		raise DeprecationWarning('precommit') # WHAT THE FUCK YOU COCKSUCKER JURGENS
+	# Deprecating a whole lot of arguments to this function. Just need to wait a while
+	for x in ('precommit', 'asset', 'shot', 'sequences',
+	          'custom_filters', 'joinedload'):
+		if x in kwargs:
+			qshot.RAISE_HELL(x)
+	del x
+	# lazy bastard - remove these args once we know it's safe
+	custom_filters = kwargs.get('custom_filters')
+	joinedload = kwargs.get('joinedload') # lazy bastard - remove this arg once we know it's safe
+
 	if not REFACTOR['expressions_as_args']:
 		# f18: Deprecated passing SqlA expressions as positional args. Too much magic
 		for v in locals().values():
 			if ('BinaryExpression' in str(type(v))
 				or 'BooleanClauseList' in str(type(v))):
-				raise qshot.exc.FilterError('SqlAlchemy expresions must be passed in list, not positional arguments')
+				qshot.exc.ArgumentError('SqlAlchemy expresions must be passed in list,'
+				                        ' not as positional arguments')
 	tm = time.time()
 
 	magic, expressions, qq_linked, custom_filters = \
@@ -177,7 +151,7 @@ def find(entity_type,
 	if REFACTOR['raise_on_unknown_kwargs']: # default True
 		# f18 debug - Make sure we know what args are used by find(), and passed
 		#             to _make_binary_expressions_from_keyword_args
-		column_kwargs = _raise_on_unknown_kwargs(v, k, ARGS, TABLE)
+		column_kwargs = _raise_on_unknown_kwargs(ARGS, TABLE, k, v)
 	else:
 		column_kwargs = ARGS
 
@@ -209,10 +183,11 @@ def find(entity_type,
 	                           map_entity=map_entity)
 	return result
 
-def _raise_on_unknown_kwargs(v, k, ARGS, TABLE):
-	allow_args = ['tm', 'magic', 'secret', 'load_id', 'extract_thumbnails', 'v',
+def _raise_on_unknown_kwargs(ARGS, TABLE, k, v):
+	"""Ugly debug/refactor stupidity"""
+	allow_args = ['tm', 'magic', 'secret', 'load_id', 'extract_thumbnails',
 	              'goddamn_linked_task_hack','query_magic', 'include_ids',
-	              '_secret_arg']
+	              '_secret_arg', 'x', 'v',]
 	column_kwargs = dict((k,v) for k, v in ARGS.items() if k not in allow_args)
 
 	for k, v in column_kwargs.items():
@@ -286,14 +261,12 @@ def _resolve_magic_argument(magic, expressions, fancyfilters, conditions, text_s
 		else:
 			conditions = magic.pop('conditions', None)
 		fancyfilters = magic.pop('fancyfilters', None)
+
 		if any([x not in ('uuid', 'url') for x in magic.keys()]):
-			if sorted(magic.keys()) == ['seqlist-hack-2018', 'sequences']:
-				# fixme 2018 - seems sequences condition is ONLY passed by Movie page
-				fancyfilters = [['sequence_id','is', [x['id'] for x in magic['sequences']]]]
-			else:
-				if not any([expressions, fancyfilters, conditions, text_search]):
-					warnings.warn('Unable to extract text_search, conditions'
-					              ' or fancyfilters from first positional argument')
+			if not any([expressions, fancyfilters, conditions, text_search]):
+				msg('Unable to extract text_search, conditions'
+				    ' or fancyfilters from first positional argument')
+				qshot.RAISE_HELL(msg)
 
 	elif isinstance(magic, list):
 		fancyfilters = magic

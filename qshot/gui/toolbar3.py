@@ -126,20 +126,20 @@ class ToolBar(QtGui.QToolBar):
 				self.createButton = b
 
 	def _addTaskStatusButton(self):
-		import qshot.gui.actions as gui_actions
+		import qshot.actions.dialogs as acdialogs
 		def callback():
 			if hasattr(self, 'scheduleWindow'):
 				self.scheduleWindow.window.show()
 			else:
-				w = gui_actions.showScheduleWindow(self.mainWindow(),
+				w = acdialogs.showScheduleWindow(self.mainWindow(),
 				                                   entity_type=self.config_page['page_type'],
 				                                   projectname=self.config_page['projectname'],
 				                                   forceTab = True)
 				self.scheduleWindow = w
 
-		b = gui_actions.makeCommandButton(self.mainLayout, 'Task Status ', callback,
-			                              qicons.view.bar_chart_grey.QIcon, flat=False,
-			                              objectName=self.objectName()+'/TaskStatusButton')
+		b = makeCommandButton(self.mainLayout, 'Task Status ', callback,
+		                      qicons.view.bar_chart_grey.QIcon, flat=False,
+		                      objectName=self.objectName()+'/TaskStatusButton')
 		self.status_gui_button = b
 		##self.app18.gui.set_widget_stylesheet('greyButton2', self.status_gui_button)
 
@@ -288,3 +288,22 @@ def make_iconbutton(owner, layout, text, iconPath, signal=None,
 		button.setStatusTip(tooltip)
 
 	return button
+
+def makeCommandButton(parent, text, callback, icon=None, toolTip='', flat=True, objectName=''):
+	if flat:
+		b = widgets.FlatHoverButt(parent)
+	else:
+		b = QtGui.QPushButton()
+	if objectName:
+		b.setObjectName(objectName)
+	b.clicked.connect(callback)
+	#b.setFlat(True)
+	b.setText(text)
+	if toolTip:
+		b.setToolTip(toolTip)
+		b.setStatusTip(toolTip)
+	if icon:
+		b.setIcon(icon)
+	if parent and hasattr(parent, 'addWidget'):
+		parent.addWidget(b)
+	return b

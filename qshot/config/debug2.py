@@ -18,8 +18,9 @@ class PRINTING:
 	sb_getQubeFilters = enabled
 	sb_tasks_getPrefs = enabled
 	filmstrip_refreshThread = {
-	    'iterations': True,
+	    'iterations': False,
 	    'timePassed': False,
+	    'killThread': False,
 	    'windowFocus': False,
 	    'emit': False,
 	    'sleep': False
@@ -51,10 +52,10 @@ printSaveSettings = True
 
 api_db_print_timing = False
 
-show_big_buck_bunny = True
+show_big_buck_bunny = False
 
-sidebarBoxes_saveRestoreButtons = True
+sidebarBoxes_saveRestoreButtons = False
 """ Save/restore prefs buttons in each Sidebar box"""
 
 # Do extra query using old find notes function, to assert that results are the same
-test_new_note_queries = DEV
+test_new_note_queries = False

@@ -72,11 +72,8 @@ class LoadManager(object):
 			if hasattr(self.page, 'step'):
 				self.page.pageGrid.STEPSTEPSTEP = self.page.step
 
-			if (not filters and '_initialLoad' not in caller
-			    and self.pageConfig.page_type != 'User'):
-				filters # breakpoint 2017-05-13
-
-			filters = filters or self.page.getPageFilters('load')
+			if not filters:
+				filters = self.page.getPageFilters('load')
 
 			self.page.pageGrid.LOADER.load17(filters,
 		                                     clear = clear,
@@ -218,60 +215,6 @@ class EntityPage(object):
 	        'GridContextMenuX_module': qshot.gui.menus
 	    }
 	}
-	#_config_overrides = {
-	#    'classes': {
-	#        'GridContextMenuX': computer_menu.ViewContextMenu,
-	#        'GridContextMenuX_module': computer_menu
-	#    },
-	#    'pageConfig2017': {
-	#       'sidebar_width': 280
-	#       'hideSidePanelFuckYouVeryMuch
-	#       'sidebar_width': 280,
-	#       'auto_load': True,
-	#       'has_subtabs': False,
-	#       'has_toolbar': True,
-	#       'gridViews-2017': ['grid'],
-	#       'has_subtabs': False,
-	#        'side_tabs': [('CustomTabTest', {'class': CustomTabTest, 'code': 'CustomTabTest',
-	#                                         'name': 'CustomTabTest', 'icon': qicons.actions.edit_document.QIcon,
-	#                                         'args': {}})]
-	#    },
-	#    'gridConfig2017': { 'cardWidth': 300,
-	#        'thumbnailRatio': 1,
-	#        'defaultGrouping': 'category'
-
-	# Controller options:
-	##	'acceptDropXXX': acceptDropXXX,
-	##	'enableDragXXX': enableDragXXX,
-    ##
-	##	#'grouping2016': grouping2016,
-	##	'defaultGrouping': defaultGrouping,
-	##	'sort2016': sort2016,
-	##	'defaultSorting': defaultSorting,
-    ##
-	##	'config_page':config_page,
-	##	'focusShit':  focusShit,
-	##	'addCustomColumns': addCustomColumns,
-    ##
-	##	'delegates':  {
-	##        'instaLoadThumbnail': instaLoadThumbnail,
-	##        'cardWidth': cardWidth,
-	##        'thumbnailRatio': thumbnailRatio,
-	##        'alternatingRowColors': alternatingRowColors,
-	##        'highlightSelectedRow': highlightSelectedRow,
-	##        'hoverCells': hoverCells,
-	##        'hoverRows': hoverRows,
-	##        'showHorizontalLines': showHorizontalLines,
-	##        'showVerticalLines': showVerticalLines,
-	##        'minimumColumnWidth': minimumColumnWidth,
-	##        'minimumRowHeight': minimumRowHeight,
-	##        'maximumRowHeight': maximumRowHeight,
-	##        'rowHeight': rowHeight or minimumRowHeight,
-	##        'showGridLines': showGridLines,
-	##        'showColumnBorders': showColumnBorders,
-	##        'showTree': showTree,
-	##        'showBottomBorder': showBottomBorder,
-	## fuck no
 
 	# Refactor Page.__init__ @934034
 	def __init__(self, parent, APPX, project,
@@ -1121,12 +1064,7 @@ class EntityPage(object):
 			if not entities:
 				self.app18.gui.show_warning('Nothing selected.')
 				return
-			if self.page_type=='Task' and entities[0]['link_type']=='Asset':
-				import qshot.entities.asset.asset_actions as act
-				act.open_asset_folders(entities, widget=self.widget, **args)
-			else:
-				self.app18.gui.open_dir(entities, **args)
-
+			self.app18.open_dir(entities, **args)
 
 		elif what == 'reload_subtab':
 			if hasattr(self, 'PARENT_DETAILS_PAGE'):
@@ -1329,7 +1267,7 @@ class EntityPage(object):
 			return
 
 		entities = [x.sourcedata for x in rows]
-		self.app18.gui.open_dir(entities)
+		self.app18.open_dir(entities)
 
 	def cmd_create(self):
 		self._log.debug('')

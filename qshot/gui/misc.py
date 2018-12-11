@@ -6,46 +6,17 @@ import qshot.core
 from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt, NoCrashThread
 import qshot.icons2 as qicons
+import qshot.qt.spyder.icon_manager as ima
 from qshot.lib.qpath import Path
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
-import qshot.gui.actions as actions
+import qshot.actions.dialogs as acdialogs
+import qshot.actions.run_script as acrun
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 LOG = register_logger(_LOGNAME)
 
-
-def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
-	project = rows[0]['sourcedata']['project']
-	shots = []
-	for row in rows:
-		shots.append({'id': row['sourcedata']['id'],
-		              'code': row['sourcedata']['code'],
-		              'project': project})
-
-	args = {'project': project,
-		    'shots': shots,
-	        'seqs': None,
-	        'what': 'export_versions_dialog'}
-	pickle = Path().tempfile(suffix='.pcl').write(args, pickle=True)
-
-	command = ('{python} {root}/apps/footage/'
-	           'scan_footage_window.pyw "{pickle}"').format(python = qshot._PYTHON,
-	                                                        root = qshot.ROOT,
-	                                                        pickle = pickle)
-	LOG.info(command)
-
-	if os.getenv('USERNAME', os.getenv('USER')) in ('jo','joju'):
-		clipboard = QtGui.QApplication.clipboard()
-		clipboard.setText(command)
-		LOG.debug('Copied command to clipboard')
-	import subprocess
-	process = subprocess.Popen(command,
-	                           stdin=subprocess.PIPE,
-	                           stdout=subprocess.PIPE,
-	                           stderr=subprocess.STDOUT,
-	                           creationflags=0x08000000)
 
 class ConfigMenu(QtGui.QMenu):
 	signal_restore_defaults = QtCore.pyqtSignal()
@@ -97,6 +68,7 @@ class ConfigMenu(QtGui.QMenu):
 		}
 		return settings
 	settings = get_settings
+
 	def show_logwindow(self, *x):
 		self._log.debug('')
 		os.startfile(qshot.ROOT_EXTERNAL+ '/logview/logview3.pyw')
@@ -104,24 +76,10 @@ class ConfigMenu(QtGui.QMenu):
 	def add_items(self):
 		self._log.debug('')
 		settings = self.get_settings()
-		def show_history(what, projectname):
-			pyscript = os.path.normpath(qshot.ROOT + '/apps/history/history.py')
-			import subprocess
-			subprocess.Popen(' '.join([qshot._PYTHONW, pyscript, what, projectname]))
-
-		def run_script(what):
-			pyfile = qshot.ROOT + what
-			print 'RUN SCRIPT', pyfile
-			os.startfile(pyfile)
-
-		def run_qshot_script(what):
-			pyfile = qshot.ROOT + '\\' + what
-			print 'RUN SCRIPT', pyfile
-			os.startfile(pyfile)
 
 		# TaskStatus
 		qth.makeAction(self, 'Schedule/Status',
-		               lambda *x: actions.showScheduleWindow(self.mainWindow()),
+		               lambda *x: acdialogs.showScheduleWindow(self.mainWindow()),
 				       qicons.view.calendar)
 
 		history = QtGui.QMenu(self)
@@ -129,17 +87,17 @@ class ConfigMenu(QtGui.QMenu):
 		history.setTearOffEnabled(True)
 		for prj in ('sabeltann','kardemomme_pitch', 'knutsen2'): # dbconfig
 			qth.makeAction(history, '%s Task History' % prj.capitalize(),
-				           lambda x, p=prj: show_history('task', prj),
+				           lambda x, p=prj: acrun.show_history('task', prj),
 			               icon=qicons.icons.history.QIcon)
 			qth.makeAction(history, '%s Editorial History' % prj.capitalize(),
-				           lambda x, p=prj: show_history('editorial', prj),
+				           lambda x, p=prj: acrun.show_history('editorial', prj),
 			               icon=qicons.icons.history.QIcon)
 			history.addSeparator()
 
 		for prj in ('sabeltann','kardemomme_pitch', 'knutsen2'): # dbconfig
 			if qshot.beta.SHOW_EVENTLOG:
 				qth.makeAction(history, '%s EventLog' % prj.capitalize(),
-					           lambda x, p=prj: show_history('eventlog', p),
+					           lambda x, p=prj: acrun.show_history('eventlog', p),
 					           icon=qicons.icons.history.QIcon)
 
 		schedule = QtGui.QMenu(self)
@@ -147,17 +105,17 @@ class ConfigMenu(QtGui.QMenu):
 		schedule.setTearOffEnabled(True)
 
 		qth.makeAction(schedule, 'Tripletex Sync (Knutsen)',
-		               lambda *x: run_turtlesex('knutsen2'),
+		               lambda *x: acrun.tripletex_sync('knutsen2'),
 		               icon=qicons.logos.tripletex_16)
 		qth.makeAction(schedule, 'Tripletex Sync (Sabeltann)',
-		               lambda *x: run_turtlesex('sabeltann'),
+		               lambda *x: acrun.tripletex_sync('sabeltann'),
 		               icon=qicons.logos.tripletex_16)
 		qth.makeAction(schedule, 'Tripletex Jupyter',
-		               lambda *x: run_jupyter(),
+		               lambda *x: acrun.jupyter(),
 		               icon=qicons.logos.tripletex_16)
 
 		qth.makeAction(schedule, 'Microsoft Project Sync...',
-		               run_msproject_sync,
+		               acrun.msproject_sync,
 		               icon=qicons.apps.msproject,
 		               enabled=False)
 
@@ -242,7 +200,12 @@ class ConfigMenu(QtGui.QMenu):
 		submenu.shitACtion.setShortcut('Alt+1')
 
 		qth.makeAction(self, 'Report Bug',
-	                   lambda *x: report_bug(self, self.parent()), qicons.icons.bug.getQIcon())
+	                   lambda *x: report_bug(self, self.parent()),
+		               qicons.icons.bug.getQIcon())
+
+		qth.makeAction(self, 'GitHub Issue',
+	                   acrun.create_git_issue,
+		               ima.icon2('github'))
 		self.debugMenu = submenu
 
 	def mainWindow(self):
@@ -250,8 +213,7 @@ class ConfigMenu(QtGui.QMenu):
 
 	def exportData(self, what, entity_type, projectname):
 		self.setCursor(Qt.BusyCursor)
-		import qshot.apps.print_list.qshot_dump as dump
-		reload(dump)
+		import qshot.apps.export_data.dump_tasks as dump
 		dumper = dump.QshotDumpTasks(entity_type, projectname)
 
 		if what=='msproject':
@@ -430,6 +392,8 @@ class _DebugMenuActions(object):
 		qth.makeAction(subMenu, 'Toggle FullScreen', toggleFullscreen)
 		menu.addMenu(subMenu)
 
+		qth.makeAction(subMenu, 'Resize 1280x720',
+	                   lambda x: parent.resize_window(1280,720))
 		qth.makeAction(subMenu, 'Resize 1280x994',
 	                   lambda x: parent.resize_window(1280,994))
 		qth.makeAction(subMenu, 'Resize 1366x738',
@@ -559,11 +523,6 @@ def report_bug(self, window):
 	self.report_window.show()
 	self.report_window.signal_saved_report.connect(
         lambda note_id: on_saved_bug_report(window, note_id))
-
-def export_solan_shotlist():
-	LOG.debug('')
-	import qshot.projects.solan2.export_breakdown_shotlist as ex
-	ex.gui(standalone=False)
 
 def on_saved_bug_report(mainwindow, note_id):
 	LOG.debug('')
@@ -727,10 +686,11 @@ def show_about_qshot(parent):
 			self.verticalLayout_2 = QtGui.QVBoxLayout(self)
 			self.horizontalLayout_2 = QtGui.QHBoxLayout()
 
-			self.spalshLabel = QtGui.QLabel(self)
-			import _init_qt
-			self.spalshLabel.setPixmap(_init_qt.splashScreenPixmap())
-			self.verticalLayout_2.addWidget(self.spalshLabel)
+			# Show splascreen in About dialog. Silly
+			##self.spalshLabel = QtGui.QLabel(self)
+			##import _init_qt
+			##self.spalshLabel.setPixmap(_init_qt.splashScreenPixmap())
+			##self.verticalLayout_2.addWidget(self.spalshLabel)
 
 			self.tabWidget = QtGui.QTabWidget(self)
 			self.tab1 = QtGui.QWidget()
@@ -775,7 +735,7 @@ def show_about_qshot(parent):
 	dialog.plainTextEdit1.setStyleSheet('font: 10pt')
 	dialog.plainTextEdit2.setPlainText(release_log)
 	dialog.plainTextEdit2.setStyleSheet('font: 10pt')
-	dialog.resize(800, 1000)
+	dialog.resize(800, 700)
 	dialog.plainTextEdit1.setStyleSheet('font: 10pt')
 	dialog.show()
 
@@ -846,7 +806,7 @@ def showHistoryWindow(parent, entity, standalone=False, column=''):
 		    'width': column_widths.get(code, 50)
 		})
 
-	qshot._CUSTOM_COLUMNS
+	assert c.CUSTOM_COLUMNS # ide helper
 ##	if column and column in entity.get(qshot.C.properties, {}):
 ##		from qshot.api import ColumnSchemaCache
 ##		custcols = schema_cache = ColumnSchemaCache.get(entity['entity_type'],
@@ -956,32 +916,6 @@ class FontSizeMenu(QtGui.QMenu):
 	def emitSignal(self, size):
 		LOG.debug(size)
 		self.signal_setFontSize.emit(size)
-
-
-def run_turtlesex(projectname):
-	LOG.debug('')
-	root = r'C:\qvisten_pipeline\qshot_testing\qshot-3\qshot\apps\schedule'
-	os.startfile(root+'\\tripletex_import_%s.bat' % projectname)
-
-def run_msproject_sync():
-	root = r'C:\qvisten_pipeline\qshot_testing\qshot-3\qshot\apps\ms_project_sync'
-	os.startfile(r'C:\qvisten_pipeline\qshot_testing\qshot-3\qshot\apps\ms_project_sync\MAIN.pyw')
-
-def run_jupyter():
-	LOG.debug('')
-	import os
-	notebook_path = ''
-	notebook_paths = [r"C:\Python27\Scripts\jupyter-notebook.exe",
-                      r"C:\qvisten_pipeline\Python27-64-Jupyter\Scripts\jupyter-notebook.exe"]
-	for p in notebook_paths:
-		if os.path.exists(p):
-			notebook_path = p
-			break
-
-	os.chdir(r'C:\qvisten_pipeline\qshot_testing\qshot-3\scripts\jupyter')
-	print "os.chdir(r'C:\qvisten_pipeline\qshot_testing\qshot-3\scripts\jupyter')"
-	print "os.startfile(r'%s')" % notebook_path
-	os.startfile(notebook_path)
 
 def runTest(what, window):
 	import _qt_tests

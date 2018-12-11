@@ -76,7 +76,7 @@ class QreadGui(QtGui.QMainWindow):
 			parent = QtGui.QApplication.activeWindow()
 		super(QreadGui, self).__init__(parent)
 
-		self.setWindowTitle('QRead %s' % qshot.__detailed_version__)
+		self.setWindowTitle('QRead %s' % qshot.__version__)
 
 		self.centralwidget = QtGui.QWidget(self)
 		self.setupUi()

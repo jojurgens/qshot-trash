@@ -873,24 +873,28 @@ class Gui(object):
 
 	def __misc_gui(self): pass
 
-	def setBusyCursor(self, restore=None):
+	def setBusyCursor(self, restore=None, widget=None):
 		"""Set the cursor to BusyCursor on App's window. Optionally run a timer
 		that restores to ArrowCursor after given amount of time (in milliseconds),
 		in case something fails in the calling code, so that the cursor is never
 		restored there"""
 		from qshot.qt import Qt, QtCore
-		self.window.setCursor(Qt.BusyCursor)
+		if widget is None:
+			widget = self.window
+		widget.setCursor(Qt.BusyCursor)
 		if restore:
 			if not isinstance(restore, int):
 				raise TypeError('restore argument must be int')
 			if restore < 10:
 				print('Application.setBusyCursor(): Maybe you should try milliseconds')
 			QtCore.QTimer.singleShot(restore,
-			                         lambda: self.window.setCursor(Qt.ArrowCursor))
+			                         lambda: widget.setCursor(Qt.ArrowCursor))
 
-	def setArrowCursor(self):
+	def setArrowCursor(self, widget=None):
 		from qshot.qt import Qt
-		self.window.setCursor(Qt.ArrowCursor)
+		if widget is None:
+			widget = self.window
+		widget.setCursor(Qt.ArrowCursor)
 
 	def apply_dark_scheme(self, *args, **kwargs):
 		warnings.warn('apply_dark_scheme will be deprecated')

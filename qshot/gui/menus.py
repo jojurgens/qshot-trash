@@ -91,7 +91,7 @@ class ViewContextMenu(QtGui.QMenu):
 			data['ERRLOG: first selected entity'] = (f.get('projectname'), f.get('code'),
 			                                        f.get('id'), f.get('entity_type'))
 			window = self.parent().topLevelWidget()
-			data['ERRLOG: page'] = window.qurrentPage
+			data['ERRLOG: page'] = window.currentPage()
 		except:
 			pass
 		return data
@@ -149,8 +149,8 @@ class ViewContextMenu(QtGui.QMenu):
 		data = self.first.sourcedata
 		if (data['entity_type'] == 'Task'\
 		    and all([x.sourcedata['link_type']=='Asset' for x in self.selected])):
-			import qshot.entities.asset.asset_actions as asset_actions
-			asset_actions._taskMenu_assetCommands(self)
+			import qshot.actions.create_files_gui as create_files_gui
+			create_files_gui.taskMenu_assetCommands(self)
 
 		if self.first.kolumnConfig.datatype in ('filmstrip', 'thumbnail'):
 			self._addThumbnailMenu()
@@ -856,6 +856,12 @@ class CopyMenu(QtGui.QMenu):
 			self._copyRvLinkAction = makeAction(self, "Copy Rv Link",#  (Control+R)",
 			                                    lambda x: self.signal_copyUrl.emit('rv'),
 			                                    icon = qicons.apps.rv)
+		elif self.page_type=='Assetfile':
+			ent = self.parent().selectedEntities()[0]
+			##if ent['format'] in ('imseq', 'movie'):
+			self._copyRvLinkAction = makeAction(self, "Copy Rv Link",#  (Control+R)",
+		                                        lambda x: self.signal_copyUrl.emit('rv'),
+		                                        icon = qicons.apps.rv)
 		#ac.setShortcut('Ctrl+L')
 		self.addSeparator()
 
@@ -871,6 +877,9 @@ class CopyMenu(QtGui.QMenu):
 		self.addSeparator()
 		makeAction(self, 'Copy Column Data',
 		           lambda *x: view.CONTROLLER.copyData(view, setClipboard=True))
+		if qshot.DEV:
+			makeAction(self, 'Copy Column Data Beta',
+			           lambda *x: view.CONTROLLER.copyDataBeta(view, setClipboard=True))
 ##		makeAction(self, 'Copy All Columns',
 ##		           lambda *x: self._copyColumns(visibleOnly=False))
 		self.addSeparator()
@@ -1220,13 +1229,19 @@ class ExportMenuController(QtCore.QObject):
 					'icon':     qicons.filetypes.webpage,
 					'tooltip':  ('Arntzen wanted this')}
 
-		if self.entity_type=='Shot' and self.appx.projectname=='solan3':
-			# This shouldn't be visible in toolbar menu - only selected?
-			self.actions['carlos_window'] = {
-				'label':    'Export Annotated Thumbnails',
-				'callback': lambda: self.exportAnnotatedThumbnails(),
-				'icon':     qicons.fileicons.image,
-				'tooltip':  ("Carlos' Pretty Window")}
+		try:
+			# https://github.com/qvistenanimation/qshot/issues/36
+			# Cannot get app.project while building subpage, because App asks
+			# the page, and it doesnt exist yet
+			if self.entity_type=='Shot' and self.appx.projectname=='solan3':
+				# This shouldn't be visible in toolbar menu - only selected?
+				self.actions['carlos_window'] = {
+					'label':    'Export Annotated Thumbnails',
+					'callback': lambda: self.exportAnnotatedThumbnails(),
+					'icon':     qicons.fileicons.image,
+					'tooltip':  ("Carlos' Pretty Window")}
+		except:
+			print('Carlos Window error')
 
 	def exportExcel(self):
 		self.signal_command.emit('export_excel', {})#{'headers': headers, 'data': data})

@@ -157,7 +157,7 @@ class CreateThumbnailFilmstrip(object):
 					'thumbnail_sourceframe':  None,
 					'thumbnail_sizes':   ','.join(map(str, [64, 128, 240, 320, 512, 720])),
 					'thumbnail_created_at': datetime.datetime.now(),
-					't-rev': qshot.__detailed_version__})
+					't-rev': qshot.__version__})
 
 
 			if self.create_filmstrip:
@@ -168,7 +168,7 @@ class CreateThumbnailFilmstrip(object):
 					'filmstrip_gapsize': self.gapsize,
 					'filmstrip_framenums': self.framenums,
 					'filmstrip_created_at': datetime.datetime.now(),
-					'f-rev': qshot.__detailed_version__})
+					'f-rev': qshot.__version__})
 
 			if not lazy:
 				self.main()

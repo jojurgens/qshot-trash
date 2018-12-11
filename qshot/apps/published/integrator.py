@@ -258,7 +258,7 @@ class SceneOperation(object):
 				    'operation': operation,
 				    'scene':     scene,
 				    'scene_date':scene.modified().datetime,
-				    'qshot_version': qshot.__detailed_version__
+				    'qshot_version': qshot.__version__
 				}
 				if context.task:
 					data['task'] = {'code': context.task['code'],
@@ -409,7 +409,7 @@ def create_maya_scene(filepath, context, ignore_file_exists_error=True):
 			raise IntegratorError(_ERROR_MESSAGES['cannot_create_existing_file'] % filepath)
 
 	if filepath.ext == '.ma':
-		import qshot.projectpaths.create_files as cr
+		import qshot.actions.create_files as cr
 		cr.context_create_mayafile(context, filepath)
 	else:
 		raise NotImplemented('Can only create ma files')

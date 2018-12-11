@@ -333,7 +333,7 @@ class AssetColumn(TagColumn):
 		    'cellValuePlaceholder': True}
 	def _defaults(self):
 		x = super(AssetColumn, self)._defaults()
-		x.update({'code': '_assets',
+		x.update({'code': qshot.RELX+'assets',
 		          'nicename': 'Assets',
 		          'html': True})
 		return x
@@ -446,8 +446,9 @@ class TagDelegate(qgrid_delegates.HtmlDelegate):
 		model.setData(index, tagstr, Qt.EditRole)
 
 
-def application_refreshTagWidgets(APP, colname, rowdata, values): # 2.6.5 tags
+def application_refreshTagWidgets(APP, colname, rowdata, values):
 	"""Called by main App. Refreshes tag cache and updates all relevant widgets."""
+	# https://github.com/qvistenanimation/qshot/issues/37
 	etype = rowdata['entity_type']
 	pid = rowdata['project_id']
 	if etype=='Shot':

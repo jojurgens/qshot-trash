@@ -187,7 +187,7 @@ def submit_batch_command(what='create', projectname='', qube=True, entries=None)
 	            'padding':          0,
 	            'range':            range_str,
 	            '# SUBMITTED_FROM': str(__file__),
-	            '# QSHOT_VERSION': str(qshot.__detailed_version__)
+	            '# QSHOT_VERSION': str(qshot.__version__)
 	        }
 	    }
 		RVBATCH.add_defaults(ARGS)

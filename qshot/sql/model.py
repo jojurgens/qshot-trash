@@ -2,28 +2,13 @@
 __all__ = ['Activity', 'Asset', 'Assetfile', 'Audiofile', 'Candidate', 'Computer',
            'Config', 'Media', 'Movie', 'Note', 'Project', 'ProjectFile', 'PublishEvent',
            'Reply', 'Retired', 'Scene', 'Sequence', 'Shot', 'Shotgroup', 'Take', 'Task',
-           'Thumbnail', 'User', 'Version', 'TABLES', 'TASKABLE_ENTITIES']
+           'Thumbnail', 'User', 'Version', 'CustomColumn', 'ColumnSchema',
+           'TABLES', 'TASKABLE_ENTITIES']
 
 # -----------------------------------------------------------------------------
 import os, time, sys
 import datetime as dt
 import warnings
-
-import qshot
-PUBLISH_TABLE = True
-PROPERTIES = False
-
-if PROPERTIES:
-	__all__.extend(['CustomColumn', 'PropertyGroup'])
-if qshot._CUSTOM_COLUMNS:
-	__all__.extend(['CustomColumn', 'ColumnSchema'])
-
-if __name__=='__main__':
-	import imp; x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
-	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
-	del(x,imp)
-# -----------------------------------------------------------------------------
 
 import qshot
 from qshot.lib.helpers import str_safe as _str_safe
@@ -36,7 +21,7 @@ import qshot.sql._sqlalchemy_imports as sq
 from qshot.sql._sqlalchemy_imports import not_, and_, or_, NOT, AND, OR
 _DEFERRED = sq.deferred
 
-from  qshot.sql import LAZYLOAD as _LAZYLOAD
+from qshot.sql import LAZYLOAD as _LAZYLOAD
 import qshot.sql.base as _b
 from base import DeclarativeBase, Base
 import events as _events
@@ -85,20 +70,17 @@ class Project(_b.EntityBase, DeclarativeBase,
 	crew_supervisor   = sq.Column(sq.Unicode(64),   nullable=True)
 	crew_production_manager = sq.Column(sq.Unicode(64))
 
-	##project_id          = sq.Column(sq.Integer)  # qvisten project number; deprecated, or remame it
-
+	# paths
 	path_root           = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
 	path_movie          = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
 	path_online         = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
 	path_offline        = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
 	online_verified     = sq.Column(sq.Boolean, default=False)
 
-	# paths
 	path_root_exists    = sq.Column(sq.Boolean, default=False)
 	path_movie_exists   = sq.Column(sq.Boolean, default=False)
 	path_online_exists  = sq.Column(sq.Boolean, default=False)
 	path_offline_exists = sq.Column(sq.Boolean, default=False)
-	##_thumbnail_source_exists = sq.Column(sq.Boolean, default=False)
 
 	##properties          = sq.Column(sq.Unicode(2048),   default=u'')
 	youtube             = sq.Column(sq.String(256),  nullable=True) #lc
@@ -120,16 +102,6 @@ class Project(_b.EntityBase, DeclarativeBase,
 		data = super(Project, self).extract(extract_thumbnails)
 		#_local_paths_hack('path_root', data)
 		return data
-
-##	@sq.orm.validates('path_tape')
-##	def _validate_path_tape(self, key, value):
-##		if value and '/' in value:
-##			value = value.split('/')[-1]
-##		if value and '\\' in value:
-##			value = value.split('\\')[-1]
-##		if value:
-##			value = value.replace('Tape_','')
-##		return value
 
 	@sq.orm.validates('path_root')
 	def validate_path_root(self, key, value):
@@ -174,8 +146,6 @@ class Project(_b.EntityBase, DeclarativeBase,
 		for key, data in SCHEMA['Project'].items():
 			if key in ('created_by','updated_by'):
 				continue
-			if key=='columnschemas' and not qshot._CUSTOM_COLUMNS:
-				continue
 			if data['type']=='RelationshipProperty':
 				entities = getattr(self, key)
 				if entities and hasattr(entities[0], 'projectname'):
@@ -184,13 +154,6 @@ class Project(_b.EntityBase, DeclarativeBase,
 					      % (len(entities), entities[0].entity_type.lower())
 		ev.NO_EVENTS2 = events
 		return value
-# This should be a pre commit-event:
-##	def commit(self, *args, **kwargs):
-##		if not self.code:
-##			raise qshot.exc.SchemaError('Missing project code')
-##		if not self.name:
-##			self.name = self.code
-##		super(Project, self).commit(*args, **kwargs)
 
 # =============================================================================
 
@@ -296,22 +259,6 @@ class Candidate(_b.EntityBase, DeclarativeBase,
 class Asset(_b.EntityBase, DeclarativeBase,
             _b.ProjectLink_mixin,
             _b.Thumbnail_mixin):
-	"""Assets are the individual entities that make up a shot; such as characters,
-	props and sets.
-
-	We consider matte paintings, background plates and so on as elements,
-	rather than assets. We do not have any definition or tracking of sub-asset
-	components, such as textures and shaders.
-
-	All new assets must be initialized with a :class:`~qshot.sql.model.Project`
-	link and a name (code). The name should preferably not have any spaces and
-	none-standard characters, but this is not an absolute requirement.
-
-	Assets can own tasks and gallery items, and can be linked to sequences, shots and scenes.
-
-	The `type` property is used to distinguish between different asset types -
-	such as *char, prop, set, vehicle* and *setdress*.
-	"""
 	__tablename__ =  cap('Asset')
 	_force_project = True
 
@@ -321,18 +268,13 @@ class Asset(_b.EntityBase, DeclarativeBase,
 		                         'such as *char, prop, set, vehicle* and *setdress*'))
 	subtype     = sq.Column(sq.Unicode(2000),
 		                    doc=('This will  probably be deprecated in favour of using *tags*.'))
-
 	tagstr      = sq.Column(sq.Unicode(2000), default=u'')
-
 	projectname = sq.Column(sq.Unicode(64),
 		                    doc = 'Same as project.code')
 	technique   = sq.Column(sq.String(32),
 		                    doc='3d, 3d rig, stop motion, etc')
-
 	status      = sq.Column(sq.String(16))
-
 	description = sq.Column(sq.Unicode(9999))
-
 	path_root      = sq.Column(sq.Unicode(256),
 		                       doc = 'The path to the main asset folder') # defer
 	path_ref       = sq.Column(sq.Unicode(256),
@@ -483,7 +425,6 @@ class Config(_b.EntityBase, DeclarativeBase):
 	type             = sq.Column(sq.Unicode(64),  default=u'') #uc
 	username         = sq.Column(sq.Unicode(64),  default=u'') #uc
 	description      = sq.Column(sq.Unicode(9999),default=u'') #uc
-
 	project_id  = sq.Column(sq.Integer, sq.ForeignKey(cap('Project.id')))
 	project     = sq.orm.relationship(cap('Project'),
 	                                  primaryjoin='Config.project_id==Project.id',
@@ -495,23 +436,6 @@ class Config(_b.EntityBase, DeclarativeBase):
 	                              backref='dconfig',
 	                              lazy='select')
 
-	if 'qshot-dev' in __file__:
-		@sq.orm.validates('value')
-		def _validate_sequence(self, key, value):
-			if value=='':
-				value = 'Bobba Fuck'
-			return value
-
-##class Preferences(_b.EntityBase, DeclarativeBase):
-##	__tablename__ =  'Preferences'
-##
-##	projectname      = sq.Column(sq.String(256), default='')
-##	widgetname       = sq.Column(sq.String(256), default='')
-##	datatype         = sq.Column(sq.String(16),  default='')
-##	key              = sq.Column(sq.String(256), default='')
-##	value            = sq.Column(sq.PickleType)
-##	user_id          = sq.Column(sq.Integer)
-##	version          = sq.Column(sq.String(16))
 # =============================================================================
 
 class Computer(_b.EntityBase, DeclarativeBase):
@@ -583,13 +507,6 @@ class Scene(_b.EntityBase, DeclarativeBase,
 	def _validate_sequence(self, key, value):
 		self.seqname = value and value.code or None
 		return value
-
-# Sequence > Scene
-##Sequence.scenes = sq.orm.relationship(cap('Scene'),   back_populates='sequence', lazy='select')
-##Scene.sequence = sq.orm.relationship(cap('Sequence'), back_populates='scenes', lazy='subquery')
-####                                     primaryjoin='Scene.sequence_id==Sequence.id',
-####                                      lazy=False)
-##Scene.sequence_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Sequence.id')))
 sqh.setup_one_to_many(Sequence, Scene)
 
 # =============================================================================
@@ -747,7 +664,8 @@ class Shot(_b.EntityBase, DeclarativeBase,
 			if self.cut_duration != duration:
 				self.cut_duration = duration
 		else:
-			# Bad idea! None + 123 will fail. Should set to 0, but think about side effects first
+			# Bad idea! None + 123 will fail. Should set to 0, but think about
+			# side effects first
 			self.cut_duration = None
 
 	@sq.orm.validates('sched_unit')
@@ -761,136 +679,13 @@ class Shot(_b.EntityBase, DeclarativeBase,
 		##print '_cache_parent_child', self, "'%s'" % value
 		return value
 
-##	@sq.orm.validates('parent')
-##	def _setting_parent_id(self, key, value):
-##		if value is None:
-##			# When setting value on self to None, self.parent has already been
-##			# set to None, so need to find the parent in another way, in order
-##			# to change the corresponding value on the parent and siblings
-##			parent = self.find(Shot.id==self.parent_id)
-##		else:
-##			parent = self.parent
-##
-##		data = {'parent': {'id': parent.id, 'code': parent.code},
-##		        'children': [{'id': c.id, 'code': c.code}
-##		                     for c in parent.children]}
-##		import json
-##		jsondata = json.dumps(data)
-##
-##		parent._cache_parent_child = jsondata
-##		#parent.code += ' %s' % id(parent)
-##		for c in self.parent.children:
-##			#c.code += ' %s' % id(c)
-##			c._cache_parent_child = jsondata
-##		#print parent
-##		#print '   ', parent.children[0]
-##		#print '   ', parent.children[1]
-##		return value
-
-	@sq.orm.validates('parent')
-	def _validate_parent(self, key, parent):
-		if parent is None:
-			if self.parent:
-				# TODO: Looks like we're removing the current shot, so we need to
-				# update the parent and other children as well. But maybe that's
-				# hard, cause this shot is still a child of the parent
-				children = [c for c in self.parent.children if c is not self]
-				removed_parent = self.parent
-				self.parent.children = children
-				#self.parent._validate_children(None, None)
-
-				data = {'parent': {'id': self.id, 'code': self.code},
-						'children': [{'id': c.id, 'code': c.code}
-						             for c in children]}
-				import json
-				jsondata = json.dumps(data)
-
-				removed_parent._cache_parent_child = jsondata
-				for c in children:
-					c._cache_parent_child = jsondata
-
-			self._cache_parent_child = ''
-		else:
-			#self.parent._validate_children('', self.parent.children)
-			children = sorted(set(parent.children + [self]), key=lambda x: x.code)
-			data = {'parent': {'id': parent.id, 'code': parent.code},
-				    'children': [{'id': c.id, 'code': c.code}
-				                 for c in children]}
-			import json
-			jsondata = json.dumps(data)
-
-			parent._cache_parent_child = jsondata
-			for c in children:
-				c._cache_parent_child = jsondata
-##			# When setting value on self to None, self.parent has already been
-##			# set to None, so need to find the parent in another way, in order
-##			# to change the corresponding value on the parent and siblings
-##			parent = self.find(Shot.id==self.parent_id)
-##		#else:
-##		#	parent = self.parent
-##		CHILDREN = parent.children
-##		data = {'parent': {'id': parent.id, 'code': parent.code},
-##		        'children': [{'id': c.id, 'code': c.code}
-##		                     for c in parent.children]}
-##		import json
-##		jsondata = json.dumps(data)
-##
-##		#parent._cache_parent_child = jsondata
-##		#parent.code += ' %s' % id(parent)
-##		##for c in self.parent.children:
-##		##	c._cache_parent_child = jsondata
-##		###print parent
-##		#print '   ', parent.children[0]
-##		#print '   ', parent.children[1]
-		return parent
-
-# FixMe: Cached attrs aren't emptied when no relationships exist any longer
-##shots = Shot.find(Shot.projectname=='solan3')#, joinedload=['parent','children'])#.in_([28565, 34332, 28571, 28572]))
-##orphans = []
-##for s in shots:
-##	print 'check',s.code
-##	if not s.parent and not s.children and s._cache_parent_child:
-##		orphans.append(s)
-##		print s
-##		print '                 parent:',s.parent
-##		print '              parent_id:',s.parent_id
-##		print '               children:',s.children
-##		print '    _cache_parent_child:',s._cache_parent_child
-
-	@sq.orm.validates('children')
-	def _validate_children(self, key, value):
-##		##if value is None:
-##		##	# When setting value on self to None, self.parent has already been
-##		##	# set to None, so need to find the parent in another way, in order
-##		##	# to change the corresponding value on the parent and siblings
-##		##	parent = self.find(Shot.id==self.parent_id)
-##		##else:
-##		##	parent = self.parent
-##        ##
-		children = self.children[:]
-		children.append(value)
-		children = sorted(children, key=lambda x: x.id)
-
-		data = {'parent': {'id': self.id, 'code': self.code},
-		        'children': [{'id': c.id, 'code': c.code}
-		                     for c in children]}
-		import json
-		jsondata = json.dumps(data)
-
-		self._cache_parent_child = jsondata
-		###parent.code += ' %s' % id(parent)
-		for c in children:
-			##c.code += ' %s' % id(c)
-			c._cache_parent_child = jsondata
-		###print parent
-		###print '   ', parent.children[0]
-		###print '   ', parent.children[1]
-		return value
+	# Removed validators for parent/subshots from here. They're broken in
+	# Qshot 3, and we don't need them at the moment. Was used a lot on Solan
+	# 3, but nothing else. You can find the latest version of the code in it
+	# commit 97662956447414d846aa287cbafd59374e7b8d0f
 
 	@property
 	def seconds(self):
-		#if self.cut_duration < 0:
-		#	return 'ERROR'
 		if self.cut_duration not in (None, '') and self.project:
 			fps = self.project.fps or qshot.constants.FPS_DEFAULT
 			import qshot.lib.helpers as h
@@ -933,6 +728,7 @@ class Shot(_b.EntityBase, DeclarativeBase,
 			return {}
 
 	def resolve_audio(self):
+		# This doens;t belog here at all!
 		if self.audio:
 			if ':' in self.audio:
 				return self.audio
@@ -971,8 +767,6 @@ class Audiofile(_b.EntityBase, DeclarativeBase):
 	file_created = sq.Column(sq.DateTime)
 	path_root  = sq.Column(sq.String(256))
 	path_base  = sq.Column(sq.String(256))
-
-	#project_id = sq.Column(sq.Integer, sq.ForeignKey('Project.id'))
 	shot_id    = sq.Column(sq.Integer, sq.ForeignKey('Shot.id'))
 	shot       = sq.relationship('Shot', backref=sq.backref('audio_file', uselist=False))
 	take_id    = sq.Column(sq.Integer, sq.ForeignKey('Take.id'))
@@ -1001,7 +795,6 @@ class Note(_b.EntityBase, DeclarativeBase,
 	content        = sq.Column(sq.String(4444),   default='')
 	attachment     = sq.Column(sq.Text)
 
-	# notebranch
 	@sq.orm.validates('subject','content')
 	def _validate_subject_content(self, key, value):
 		if hasattr(self, '_CHECK_NOTEWIDGET_BUG')\
@@ -1097,10 +890,6 @@ class Note(_b.EntityBase, DeclarativeBase,
 			                  precommit = qshot._NOCOMMIT)
 		else:
 			raise Exception('not implemented')
-			##self.step = step
-			##del(self.DONT_SET_THUMBNAIL)
-			##self.set_thumbnail()
-			##return
 
 		if not linked_ids:
 			warnings.warn('No linked entities found')
@@ -1115,7 +904,8 @@ class Note(_b.EntityBase, DeclarativeBase,
 
 	def set_thumbnail(self, attachment=None):
 		def equal(ent1, ent2):
-			return ent1.thumbnail.get('thumbnail_created_at') == ent2.get('thumbnail_created_at')
+			return ent1.thumbnail.get('thumbnail_created_at') \
+			       == ent2.get('thumbnail_created_at')
 		n = self
 		attachment = attachment or n.attachment
 		if attachment:
@@ -1137,9 +927,6 @@ class Note(_b.EntityBase, DeclarativeBase,
 				# auto_create task in enabled while creating note. Or at least I think
 				# so... Fix later
 				n._thumbnail = n.versions[0]._thumbnail
-			# if shot has thumbnails
-			#elif n.shots[0]._thumbnail:
-			#	n._thumbnail = n.shots[0]._thumbnail
 		elif n.assets:
 			if n._thumbnail != n.assets[0]._thumbnail:
 				n._thumbnail = n.assets[0]._thumbnail
@@ -1153,16 +940,6 @@ class Reply(_b.EntityBase, DeclarativeBase):
 	written_by     = sq.Column(sq.String(10))
 	status         = sq.Column(sq.String(16))
 	content        = sq.Column(sq.String(4444))
-
-##Note.replies = sq.orm.relationship(cap('Reply'),
-##                                   back_populates = 'note',
-##                                   lazy=True)
-##Reply.note = sq.orm.relationship(cap('Note'),
-##                                 back_populates='replies',
-##                                 primaryjoin='Reply.note_id==Note.id',
-##                                 lazy=True)
-##Reply.note_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Note.id')))
-
 sqh.setup_one_to_many(Note, Reply)
 
 # =============================================================================
@@ -1716,20 +1493,22 @@ class Activity(_b.EntityBase, DeclarativeBase,
 		except:
 			return value
 
-	def _set_stupid_ShotProperty(self, shot):
-		"""Activity shot names will be refactored, so until then we use this to makle sure we fill everything"""
-		self.entity_type = 'Shot'
-		self.entity_code = shot['code']
-		self.entity_id   = shot['id']
-		self.project_id  = shot['project_id']
-		self.projectname = shot['projectname']
-		self.shot_code   = shot['code']
-		self.shotname    = shot['code']
-		self.shot_id     = shot['id']
+	##def _set_stupid_ShotProperty(self, shot):
+	##	"""Activity shot names will be refactored, so until then we use this to
+	##	make sure we fill everything"""
+	##	self.entity_type = 'Shot'
+	##	self.entity_code = shot['code']
+	##	self.entity_id   = shot['id']
+	##	self.project_id  = shot['project_id']
+	##	self.projectname = shot['projectname']
+	##	self.shot_code   = shot['code']
+	##	self.shotname    = shot['code']
+	##	self.shot_id     = shot['id']
 
 # =============================================================================
 
 class Thumbnail(_b.EntityBase, DeclarativeBase):
+	"""Not in use yet, but should be"""
 	__tablename__ = 'Thumbnail'
 	entity_type          = sq.Column(sq.String(16), default='')
 	ext                  = sq.Column(sq.String(12), default='')
@@ -1794,83 +1573,83 @@ class Thumbnail(_b.EntityBase, DeclarativeBase):
 		self.session.add(self)
 
 # =============================================================================
-if qshot._CUSTOM_COLUMNS:
-	class ColumnSchema(Base, DeclarativeBase, _b.ProjectLink_mixin):
-		__tablename__ =  'ColumnSchema'
-		ColumnSchema = None
 
-		name            = sq.Column(sq.String(256),   nullable=False)
-		link_type       = sq.Column(sq.String(16),    nullable=False)
-		datatype        = sq.Column(sq.String(16),    nullable=False)
-		description     = sq.Column(sq.Unicode(2048), default=u'')
-		category        = sq.Column(sq.Unicode(666),  default=u'')
-		default_value   = sq.Column(sq.Unicode(666),  default=u'')
-		default_visible = sq.Column(sq.Boolean, default=False)
-		gui_visible     = sq.Column(sq.Boolean, default=True)
+class ColumnSchema(Base, DeclarativeBase, _b.ProjectLink_mixin):
+	__tablename__ =  'ColumnSchema'
+	ColumnSchema = None
 
-		def __repr__(self):
-			return str("%s('%s', id=%s)"  % (self.__tablename__, self.code, self.id))
+	name            = sq.Column(sq.String(256),   nullable=False)
+	link_type       = sq.Column(sq.String(16),    nullable=False)
+	datatype        = sq.Column(sq.String(16),    nullable=False)
+	description     = sq.Column(sq.Unicode(2048), default=u'')
+	category        = sq.Column(sq.Unicode(666),  default=u'')
+	default_value   = sq.Column(sq.Unicode(666),  default=u'')
+	default_visible = sq.Column(sq.Boolean, default=False)
+	gui_visible     = sq.Column(sq.Boolean, default=True)
 
-	class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
-		__tablename__ =  'CustomColumn'
+	def __repr__(self):
+		return str("%s('%s', id=%s)"  % (self.__tablename__, self.code, self.id))
 
-		#name            = sq.Column(sq.String(256), default='')
-		#datatype         = sq.Column(sq.String(16), nullable=False)
-		value            = sq.Column(sq.Unicode(9999))
-		int_value        = sq.Column(sq.Integer)
-		float_value      = sq.Column(sq.Float)
-		bool_value       = sq.Column(sq.Boolean)
-		date_value       = sq.Column(sq.Date, nullable=True)
-		datetime_value   = sq.Column(sq.DateTime, nullable=True)
 
-		def __init__(self, schema, value, shot=None, asset=None, project=None):
-			super(CustomColumn, self).__init__()
+class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
+	__tablename__ =  'CustomColumn'
 
-			for etype, entity in (('shot', shot), ('asset',asset),
-			                      ('project',project)):
-				if isinstance(entity, (int, long)):
-					setattr(self, etype+'_id', entity)
-				else:
-					setattr(self, etype, entity)
+	#name            = sq.Column(sq.String(256), default='')
+	#datatype         = sq.Column(sq.String(16), nullable=False)
+	value            = sq.Column(sq.Unicode(9999))
+	int_value        = sq.Column(sq.Integer)
+	float_value      = sq.Column(sq.Float)
+	bool_value       = sq.Column(sq.Boolean)
+	date_value       = sq.Column(sq.Date, nullable=True)
+	datetime_value   = sq.Column(sq.DateTime, nullable=True)
 
-			self.schema   = schema
-			self.code     = schema.code
-			self.value    = value
+	def __init__(self, schema, value, shot=None, asset=None, project=None):
+		super(CustomColumn, self).__init__()
+		for etype, entity in (('shot', shot), ('asset',asset),
+	                          ('project',project)):
+			if isinstance(entity, (int, long)):
+				setattr(self, etype+'_id', entity)
+			else:
+				setattr(self, etype, entity)
 
-		def __repr__(self):
-			try:
-				return str("%s('%s'='%s')" \
-					       % (self.__tablename__, self.code, self.value))
-			except UnicodeEncodeError:
-				return ("%s('%s'=<unicode>)" \
-				        % (self.__class__.__name__, self.code))
+		self.schema   = schema
+		self.code     = schema.code
+		self.value    = value
 
-		@sq.orm.validates('value')
-		def validate_value(self, key, value):
-			if self.schema.datatype=='int':
-				self.int_value = value
-			elif self.schema.datatype=='float':
-				self.float_value = value
-			elif self.schema.datatype=='bool':
-				self.bool_value = value
-			elif self.schema.datatype=='date':
-				self.date_value = value
-			elif self.schema.datatype=='datetime':
-				self.datetime_value = value
-			elif self.schema.datatype=='assetlist':
-				if isinstance(value, (list, tuple)):
-					value = ','.join(map(str, value))
-				elif isinstance(value, (int, long)):
-					value = str(value)
-				elif not isinstance(value, basestring):
-					raise TypeError('assetlist')
-			elif self.schema.datatype!='str':
-				raise qshot.exc.SchemaError("Unknown datatype '%s'" % self.schema.datatype)
-			return unicode(value)
+	def __repr__(self):
+		try:
+			return str("%s('%s'='%s')" \
+		               % (self.__tablename__, self.code, self.value))
+		except UnicodeEncodeError:
+			return ("%s('%s'=<unicode>)" \
+		            % (self.__class__.__name__, self.code))
 
-	sqh.setup_one_to_many(ColumnSchema, CustomColumn, one_attr='schema')
-	sqh.setup_one_to_many(Shot, CustomColumn)
-	##sqh.setup_one_to_many(Asset, CustomColumn)
+	@sq.orm.validates('value')
+	def validate_value(self, key, value):
+		if self.schema.datatype=='int':
+			self.int_value = value
+		elif self.schema.datatype=='float':
+			self.float_value = value
+		elif self.schema.datatype=='bool':
+			self.bool_value = value
+		elif self.schema.datatype=='date':
+			self.date_value = value
+		elif self.schema.datatype=='datetime':
+			self.datetime_value = value
+		elif self.schema.datatype=='assetlist':
+			if isinstance(value, (list, tuple)):
+				value = ','.join(map(str, value))
+			elif isinstance(value, (int, long)):
+				value = str(value)
+			elif not isinstance(value, basestring):
+				raise TypeError('assetlist')
+		elif self.schema.datatype!='str':
+			raise qshot.exc.SchemaError("Unknown datatype '%s'" % self.schema.datatype)
+		return unicode(value)
+
+sqh.setup_one_to_many(ColumnSchema, CustomColumn, one_attr='schema')
+sqh.setup_one_to_many(Shot, CustomColumn)
+##sqh.setup_one_to_many(Asset, CustomColumn)
 
 
 # *****************************************************************************
@@ -1903,13 +1682,6 @@ x_Scene_Asset     = sqh.setup_many_to_many(Scene,     Asset,     lazy='select')
 x_Project_User    = sqh.setup_many_to_many(Project,   User,      lazy='select')
 x_Task_User       = sqh.setup_many_to_many(Task,      User,      lazy_first='subquery', lazy_second='select')
 x_Shot_Take       = sqh.setup_many_to_many(Shot,      Take,      lazy='select')
-
-if PROPERTIES:
-	x_Property_Shot     = sqh.setup_many_to_many(CustomColumn, Shot,     lazy='select')
-	x_Property_Asset    = sqh.setup_many_to_many(CustomColumn, Asset,    lazy='select')
-	x_Property_Sequence = sqh.setup_many_to_many(CustomColumn, Sequence, lazy='select')
-	x_Property_Project  = sqh.setup_many_to_many(CustomColumn, Project,  lazy='select')
-
 x_Note_Asset      = sqh.setup_many_to_many(Note,      Asset,     lazy='select')
 x_Note_Sequence   = sqh.setup_many_to_many(Note,      Sequence,  lazy='select')
 x_Note_Scene      = sqh.setup_many_to_many(Note,      Scene,     lazy='select')

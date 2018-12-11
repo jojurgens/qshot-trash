@@ -22,10 +22,11 @@ if __name__=='__main__':
 		            'task_set_thumbnail_shot',
 		            'version_set_shotseqname',
 		            'set_seq_tasks',
-		            'set_shot_thumbnail'):
+		            'set_shot_thumbnail'
+		            ):
 			cmd = (r'c:\python27\python.exe {root}\sql\_maintenance\run_maintenance.py {cmd}'\
 			       .format(root=qshot.ROOT, cmd=cmd))
-			print cmd
+			print ('Execute command: ' + cmd)
 			process = subprocess.Popen(cmd, stdout=subprocess.PIPE)
 			i = 1
 			while i==1:

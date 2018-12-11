@@ -335,6 +335,8 @@ def _delegate_init(self, *args, **kwargs):
 
 def _delegate_sizeHint(self, option, index):
 	item = index.internalPointer()
+	if item.isGroupingRow: # This must be at beginning of all sizeHint methods
+		return QtCore.QSize(1, self._groupRow_height)
 	if self.compact:
 		return QSize(1, 25)
 	elif item.itemRowSourceData and item.itemRowSourceData['content']:

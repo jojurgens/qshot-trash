@@ -25,7 +25,7 @@ if __name__ == "__main__":
 	qapp = QtGui.QApplication([])
 	appx = scan_footage.BatchGuiApp(None, None, **args)
 	appx.build_gui()
-	from qshot.qt.style import applyStyle
-	applyStyle(appx.window)
+	from qshot.qt.style import applyQshotStyle
+	applyQshotStyle(appx.window)
 	appx.window.show()
 	qapp.exec_()

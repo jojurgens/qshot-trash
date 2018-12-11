@@ -17,9 +17,6 @@ class SideBar(sidebar.SideBar):
 	page_type = 'Version'
 
 	def _boxConfig2018(self):
-		THIS = self
-		DADDY = self.DADDY
-
 		bx18 = qshot.odict()
 
 		for colname, fit, boxType in [

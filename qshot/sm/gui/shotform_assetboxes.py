@@ -245,7 +245,7 @@ def _refrshGuiAfterSave(SHOT, shot_id, parent, refreshGui):
 ##		assets_on_shot = [x['code'] for x in shot.get('assets', [])]
 ##		assets_on_shot.extend(assets)
 ##		assets_on_shot = list(sorted(assets_on_shot))
-##		save(menu.parent().topLevelWidget().qurrentPage,
+##		save(menu.parent().topLevelWidget().currentPage(),
 ##			project_id = shot['project_id'],
 ##			shot_id = shot['id'],
 ##			assets = assets_on_shot,
@@ -265,7 +265,7 @@ def _refrshGuiAfterSave(SHOT, shot_id, parent, refreshGui):
 ##		for s in shots:
 ##			s.assets = []
 ##		m.Shot.commit()
-##		menu.parent().topLevelWidget().qurrentPage.pageGrid.reload()
+##		menu.parent().topLevelWidget().currentPage().pageGrid.reload()
 ##
 ##
 ##
@@ -283,7 +283,7 @@ def __shotPanel_paste_assets(shotPanel):
 		assets_on_shot = [x['code'] for x in shot.get('assets', [])]
 		assets_on_shot.extend(assets)
 		assets_on_shot = list(sorted(assets_on_shot))
-		save(menu.parent().topLevelWidget().qurrentPage,
+		save(menu.parent().topLevelWidget().currentPage(),
 			project_id = shot['project_id'],
 			shot_id = shot['id'],
 			assets = assets_on_shot,
@@ -304,14 +304,14 @@ def shotPanel_clear_assets(shotPanel):
 		for s in shots:
 			s.assets = []
 		m.Shot.commit()
-		menu.parent().topLevelWidget().qurrentPage.pageGrid.reload()
+		menu.parent().topLevelWidget().currentPage().pageGrid.reload()
 
 
 
 def afterDelegateSetValue(view, tags):
 	qshot.RAISE_HELL('This IS used')
 	return
-	boxes = view.topLevelWidget().qurrentPage.sidebar.boxes
+	boxes = view.topLevelWidget().currentPage().sidebar.boxes
 	if 'tags' not in boxes:
 		return
 	box = boxes['tags']
@@ -323,4 +323,4 @@ def afterDelegateSetValue(view, tags):
 	currentTags = sorted(set(currentTags))
 	if len(currentTags) != currentTagsLen:
 		# this won't remove tags
-		view.topLevelWidget().qurrentPage.sidebar.boxes['tags'].load(currentTags)
+		view.topLevelWidget().currentPage().sidebar.boxes['tags'].load(currentTags)

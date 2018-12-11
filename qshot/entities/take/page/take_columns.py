@@ -226,9 +226,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			                                         'thumbnail': 49,})
 
 		self.do_that_thing()
-		self.set_colors()
+		self.setColumnColors()
 
-
-	def set_colors(self):
-		import qshot._compat.qgrid_compat as compat
-		compat.setColumnColors(self)
+	def setColumnColors(self):
+		import qshot.entities.shot.page.shot_columns as shot_columns
+		shot_columns.setColumnColors(self)

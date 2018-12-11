@@ -706,8 +706,6 @@ class EntityPage_Gui(object):
 			splitter.setSizes([sizes[0]-300, 300])
 			self.sidebar_right_tabwidget.setCurrentWidget(self.note_widget)
 			self.noteApp.set_context(self.selectedEntities()[0])
-			#self.note_widget._on_hotkey_pressed(hotkey)
-			#QtGui.QApplication.processEvents()
 
 	def _paneContainers(self):#, sideBarX=False, detailsX=False, editPaneX=False, subTabsX=False):
 		lay = self.page_layout
@@ -869,12 +867,14 @@ class EntityPage_Gui(object):
 
 		import qshot # wtf
 		modules = self.config_page.classes
+
 		if what=='entity_tabs':
+			# The main EntityTabWidget module may be overridden for some page types,
+			# for example projectfile_entity_tabs
 			module = qshot.core.get_page_module(self.page_type, self.projectname,
-			                                what, default, modules)
-			if not module:
-				import qshot.gui
-				module = qshot.gui.getTabModule()
+			                                    what, default, modules)
+			if module is None:
+				import qshot.gui.pages.tabs as module
 			return module
 
 		if self.page_type=='Shot' and what=='details':
@@ -883,6 +883,7 @@ class EntityPage_Gui(object):
 
 		if what in self.config_page.classes:
 			return self.config_page.classes[what]
+
 		elif what.capitalize() in self.config_page.classes:
 			warnings.warn('Capitalized class name')
 			return self.config_page.classes[what.capitalize()]
@@ -903,6 +904,7 @@ class PageDebugMenu(QtGui.QMenu):
 
 	def showEvent(self, event):
 		page, ic = self.page, self._icon
+		isinstance(page.GUI, EntityPage_Gui)
 		hasDetails = self.page.PANELS.hasDetails()
 
 		self.clear()
@@ -915,6 +917,10 @@ class PageDebugMenu(QtGui.QMenu):
 			if page.GUI.hasPane(sideBarX=True):
 				qth.makeAction(self, 'Toggle SideBar',
 					           lambda: page.GUI.togglePane(sideBarX=True),
+				               ic('animal cachorro dog dogs icon'))
+
+				qth.makeAction(self, 'Toggle Header',
+					           lambda: self.toggleHeader(),
 				               ic('animal cachorro dog dogs icon'))
 
 				qth.makeAction(self, 'Toggle Right Pane',
@@ -956,7 +962,6 @@ class PageDebugMenu(QtGui.QMenu):
                        lambda: self.highlightWidget('rightPane', 'orange'),
                        ic('if_212-Santa-Claus-1_3099535'))
 		self.addSeparator()
-
 
 		qth.makeAction(self, 'detailsTab',
                        lambda: self.highlightWidget('detailsTab', 'green'),
@@ -1005,3 +1010,11 @@ class PageDebugMenu(QtGui.QMenu):
 
 	def highlightWidget(self, what, color):
 		self.page.PANELS.highlight(what, color)
+
+	def toggleHeader(self):
+		app = qshot.core.get_app_from_parent(self)
+		w = app.window.gui.widget
+		if w.isVisible():
+			w.hide()
+		else:
+			w.show()

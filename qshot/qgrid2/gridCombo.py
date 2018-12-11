@@ -244,6 +244,8 @@ def connectComboToGrid(grid, combo, key='code'):
 		indexes = grid.VIEW.getIndexes()
 		for index in indexes:
 			itemX = index.internalPointer()
+			if itemX.isGroupingRow:
+				continue
 			itemX, colConfigX, rowDataX, cellDataX \
 			    =  itemX.rowObject.getRowData(index, itemX, None)
 			if rowDataX[key]==value:

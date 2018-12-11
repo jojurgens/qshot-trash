@@ -346,7 +346,14 @@ class PathStr(_base):
 		   Example: Path('/usr/lib/libpython.so').parent => Path('/usr/lib')
 		"""
 		# bug: must cast to str first in case path contains ip number
-		return self.__class__(os_path.dirname(unicode(self)))
+		pth = self.__class__(os_path.dirname(unicode(self)))
+		isinstance(pth, Path) # WingIde completion helper
+		return pth
+
+	def _parent(self):
+		pth = self.parent
+		isinstance(pth, Path) # WingIde completion helper
+		return pth
 
 	@property
 	def name(self):
@@ -378,23 +385,22 @@ class PathStr(_base):
 			what = what.parent
 		return what
 
-	def _os_environ_getvar(cls):
-		from qshot.lib.dicts import sdict
-		return sdict(**dict([(k, cls(v)) for k, v in os.environ.items()]))
-	_os_environ_getvar=classmethod(_os_environ_getvar)
-
-	class _ClassProperty(property):
-		def __get__(self, cls, owner):
-			return self.fget.__get__(None, owner)()
-
-	environ = _ClassProperty(_os_environ_getvar,None)
+# pointless!
+##	def _os_environ_getvar(cls):
+##		from qshot.lib.dicts import sdict
+##		return sdict(**dict([(k, cls(v)) for k, v in os.environ.items()]))
+##	_os_environ_getvar=classmethod(_os_environ_getvar)
+##
+##	class _ClassProperty(property):
+##		def __get__(self, cls, owner):
+##			return self.fget.__get__(None, owner)()
+##
+##	environ = _ClassProperty(_os_environ_getvar,None)
 
 #-------------------------------------------------------------------------------
 	# os.path functions that only do string manipulation
 
-	def ___string(self):
-		'''Just a helper for easier IDE navigation, mkay?'''
-		pass
+	def ___string(self): pass # IDE navigation helper
 
 	def normcase(self):
 		'''``os.path.normcase``: Makes all characters lowercase and turns all
@@ -453,7 +459,8 @@ class PathStr(_base):
 
 	def replace(self, str1, str2):
 		'''Replace first string with second in path. Returns a new path object.'''
-		return self.__class__(self.str.replace(str1, unicode(str2)))
+		pth = unicode(self).replace(str1, str2)
+		return self.__class__(pth)
 
 	@property
 	def url(self, backslash=False):
@@ -1078,7 +1085,8 @@ class orendorff_path(PathStr):
 	# MOVED TO SEPARATE MODULE
 	# --- Methods for querying the filesystem.
 
-	exists = os_path.exists
+	def exists(self):
+		return os_path.exists(self)
 
 	def isdir(self):
 		'''``os.path.isdir``. True if path is a directory.'''

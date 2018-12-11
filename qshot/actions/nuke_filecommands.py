@@ -91,7 +91,7 @@ class NukeActions(QtCore.QObject):
 		self._folderActions()
 		self.menu.addSeparator()
 		qth.makeAction(self.menu, 'Copy Folder Path',
-		               lambda: self.copyFolderPath(files),
+		               lambda: self.copyFolderPath([self.paths['comp_dir']]),
 		               icon=qicons.actions.paste.QIcon)
 
 

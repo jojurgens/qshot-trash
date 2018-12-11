@@ -6,7 +6,7 @@ class BaseApplication(object):
 	"""
 	Experiment with NOT having the whole App shebang on simple app classes
 	that don't need everything - such as MsSync"""
-	__version__ = qshot.__detailed_version__
+	__version__ = qshot.__version__
 	__id__ = None
 	_log = lambda x: x
 	_classes = {}

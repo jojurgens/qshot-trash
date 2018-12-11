@@ -777,7 +777,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 					for col, sumValue in groupColSummary.items():
 						colNum = view.CONTROLLER.COLUMNS.getColNum(col, errors='ignore')
 						if colNum is not None:
-							rect = QtCore.QRect(header.sectionViewportPosition(colNum)-16, 5,
+							rect = QtCore.QRect(header.sectionViewportPosition(colNum)-26, 5,
 								                header.sectionSize(colNum), 20)
 
 							pen = QtGui.QPen(QtGui.QColor('grey')) # light if light theme

@@ -34,7 +34,7 @@ def set_qt_globals():
 
 		if _executable.endswith('rv.exe'): # os.name!
 			import qshot_rv.rv_gui # ...rv\plugins\Python\qshot_rv\rv_qshot.py
-			qt_version = qshot_rv.rv_gui.qt_version
+			qt_version = qshot_rv.rv_gui.QT_VERSION
 
 		elif any([x in _executable for x in ('maya2017', 'maya2018', 'nuke11', 'houdini')]):
 			qt_version = 'PySide2'

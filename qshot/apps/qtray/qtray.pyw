@@ -77,7 +77,7 @@ class Menu(object):
 						              item['icon'], item.get('tooltip'))
 					else:
 						self.menuItem(menu, item['label'],
-							          lambda func=item['func']: func(self),
+							          item['func'],
 							          item['icon'], item.get('tooltip'))
 
 

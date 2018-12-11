@@ -18,22 +18,22 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		                                                                     'cellDelegateClass': note_delegates.NoteThumbnailDelegate}),
 			('type',            '',                 'str',      False,      {'dataSetter': self._get_type,
 		                                                                     'cellDelegateClass': note_delegates.NoteIconDelegate}),
-		    ('project_entity',  'Project/Entity',   'str',      False,      {'dataSetter': self._get_project_and_entity,
+		    ('project_entity',  'Project/Link',   'str',      False,      {'dataSetter': self._get_project_and_entity,
 		                                                                     'cellDelegateClass': note_delegates.NoteIconDelegate}),
 		    ('author_date',     'Auth/Date',        'str',      True,       {'html': True,
 		                                                                     'cellDelegateClass': note_delegates.NoteHtmlDelegate,
 		                                                                     'dataSetter': self._get_author_date}),
 		    ('summary',         'Summary',          'str',      False,      {'cellDelegateClass': note_delegates.NoteSummaryDelegate}),
 		    ('author',          '',                 'str',      False,      {}),
-			('created_at',      'Date',             'datetime', False,      {'dataSetter': self._get_created_at}),
+			('created_at',      'Date',             'datetime', False,      {}),
 		    ('projectname',     'Project',          'str',      False,      {}),
-			('link_code',       'Entity',           'str',      False,      {'dataSetter': self._get_entity,
+			('link_code',       'Link',             'str',      False,      {'dataSetter': self._get_entity,
 		                                                                     'cellDelegateClass': note_delegates.NoteIconDelegate}),
+			('sequence',       'Sequence',          'str',      False,      {'dataSetter': self._get_sequence}),
 		    task_columns.TaskStepColumn(gridConfig=666, width=20, hidden=True),
 		    ('author',          '',                 'str',      False,      {}),
 			('closed',          '',                 'bool',     False,      {}),
 		    ('reply_count',     'Replies',          'int',      False,      {'dataSetter': self._get_reply_count}),
-			('created_at',      'Date',             'date',     False,      {}),
 			('subject',         '',                 'str',      True,       {'wordwrap': True, 'html': True, 'lineBreaks': True,
 		                                                                     'datasetter': self._get_subject,
 		                                                                     'cellDelegateClass': note_delegates.NoteHtmlDelegate,}),
@@ -150,6 +150,15 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		}
 		return result
 
+	def _get_sequence(self, item, rowObject, colConfig, rowData):
+		if rowData['linked_entity_type']=='Shot':
+			seq = rowData['link_code'].split('_')[0]
+			if seq:
+				result = dict((k, seq) for k in ('value','sort','display','group'))
+				return result
+		return qgrid_columns.EMPTY_CELL
+
+
 	def _greyIfClosed(self, key, item, rowObject, colConfig, rowData):
 		result = {
 		    'value': rowData[key],
@@ -210,8 +219,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		}
 
 	def _get_created_at(self, item, rowObject, colConfig, rowData):
+		d = rowData['created_at']
 		return {
-		    'value': rowData['created_at'],
+		    'value': d,
 		    'display': '%s\n%s' % (d.strftime('%b %d'), h.time_ago(d)),
-		    'sort': str(rowData['created_at']) or 'zzzZZZzzz'
+		    'sort': str(d or 'zzzZZZzzz')
 		}

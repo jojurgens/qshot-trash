@@ -16,6 +16,8 @@ DEFAULTS = {
 	        'rvpush':          'set',
             'skip_omit':       False,
             'skip_subshots':   False,
+            'faster_server':   False,
+            #qshot.constants.RV_FAST: False,
 	        'audio_offset':     0,
 	        'take_version':     '1k',
 	        'matte':            (None,None),

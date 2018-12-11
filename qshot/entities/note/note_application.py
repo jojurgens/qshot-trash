@@ -361,7 +361,7 @@ class NoteApplication(qshot.core.Application):
 			import qshot.fs as fs
 			versionpath = fs.versionpath(version)
 			import qshot.lib.helpers as h
-			self.setBusyCursor(restore=1000)
+			self.gui.setBusyCursor(restore=1000)
 			h.subprocess(r'c:\qvisten_pipeline\programfiles\rv\bin\rv.exe -play "%s"' % versionpath)
 		else:
 			raise Exception('play what')

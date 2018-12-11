@@ -1,0 +1,292 @@
+from __future__ import print_function
+from qshot import Path, odict
+import qshot.config_tasks as cnft
+from qshot.projectpaths.projectpaths import ProjectPaths
+from qshot.lib.qpath.qpath import FILETYPES_IMAGE
+from qshot.config import FEATURE, COMMERCIAL
+from qshot.programs.maya.scene import MayaScene as MayaScene
+PADDING = 5
+
+
+class SeqPath(Path):
+	def __new__(class_, projectname, code):
+		pth = ProjectPaths(projectname, code).get('seqdir', seqname=code)
+		return unicode.__new__(class_, unicode(pth))
+
+	def __init__(self, projectname, code):
+		self.projectpaths = ProjectPaths(projectname, code)
+		self.projectname = projectname
+		self.code = code
+
+	def _files(self, path_class, parentdir, filetypes):
+		if not parentdir.exists():
+			return []
+		if isinstance(filetypes, basestring):
+			filetypes = [filetypes]
+		return map(path_class, parentdir.files(filetypes))
+
+	# All the methods below take kw, even though they're not used
+	# anywhere yet. But I'm pretty sure there's a lot of scenarios where
+	# we'll need them, so let's just go for it
+
+	def animdir(self, **kw):
+		"""The animdir and lightdir may exist on the sequence or shot level - sometime both"""
+		return self.projectpaths.get('animdir')
+
+	def anim(self, **kw):
+		"""Return default path to anim file"""
+		parentdir = self.animdir(**kw)
+		return MayaScene(parentdir, '%s_anim.ma' % self.code)
+
+	def animfiles(self, **kw):
+		parentdir = self.animdir(**kw)
+		if not parentdir.exists():
+			return []
+		return map(MayaScene, parentdir.files(['*.ma','*.mb']))
+
+	def lightdir(self, **kw):
+		return self.projectpaths.get('lightdir')
+
+	def light(self, **kw):
+		"""Return default path to light file"""
+		parentdir = self.lightdir(**kw)
+		return MayaScene(parentdir, '%s_light.ma' % self.code)
+
+	def lightfiles(self, **kw):
+		parentdir = self.lightdir(**kw)
+		return self._files(MayaScene, parentdir, ['*.ma','*.mb'])
+
+	def shotdir(self, shotname):
+		#pth = self.projectpaths.get('shotdir', shotname)
+		return ShotPath(self.projectname, self.code, shotname)
+
+
+class ShotPath(Path):
+	# This *mainly* uses the ProjectPaths class, and *mainly* has the same
+	# interface, but it's old and crappy in lots of places, so it will be
+	# gradually phased out. This class will eventually cover all shot path
+	# needs
+	def __new__(class_, projectname, seqname, code='', relative=False, unc=False):
+		if not code:
+			code = seqname
+			seqname = seqname.split('_')[0]
+
+		projectpaths = ProjectPaths(projectname, seqname, code)
+		path = projectpaths.get('shotdir', seqname, code)
+		backslash = False
+
+		if relative:
+			path = path.split(projectname+'/', 1)[1]
+			#return unicode.__new__(class_, unicode(path)[1:])
+		elif unc:
+			# hack, deal with it later
+			path = unicode(path).replace('N:/', '//qfile01/feature/')
+			path = path.replace('/','\\')
+		return unicode.__new__(class_, unicode(path))
+
+	def __init__(self, projectname, seqname, code='', relative=False, unc=False):
+		if not code:
+			code = seqname
+			seqname = seqname.split('_')[0]
+		self.projectpaths = ProjectPaths(projectname, seqname, code)
+		self.projectname = projectname
+		self.seqname = seqname
+		self.code = code
+		self._options = {'relative': relative, 'unc': unc}
+
+	def _resolve_path(self, path, template='', args=None):
+		if template:
+			path_unclean = path = template.format(**args)
+			if path[1] == ':':
+				# make sure drive letters are upper case
+				path = path[0].capitalize()+path[1:]
+
+		if self._options['relative']:
+			path = path.split(self.projectname+'/', 1)[-1]\
+			           .split(self.projectname+'\\',1)[-1]
+		if self._options['unc']:
+			path = path.replace('N:', r'\\qfile01\feature')
+		path = Path(path)
+		path._args = args
+		path._template = template
+		return path
+
+	def moviepath(self, step):
+		pth = self.projectpaths.get('movie_shot', step=step)
+		return self._resolve_path(pth)
+
+	def outdir(self, step, layer='', version=None, resolve=True,
+	           include_versiondir=False, **x):
+		"""
+		Get path to the various output folders. This is a custom hack that has
+		only been tested with Sabeltann.
+
+		Unfortunately, we have quite a lot of differences in the naming
+		conventions for output folders and files, so doing this with a
+		single template is impossible. We will stick to this on Sabeltann -
+		fixing it is probably too much work - and do a major cleanup in time
+		for Knutsen.
+		"""
+		# This does NOT use the ProjectPaths templates. They're just ugly
+		# and disgisting when it comes to output paths
+		if step in ('layout', 'block', 'anim', 'comp'):
+			tpl = '{shotdir}/output_{step}'
+			if include_versiondir:
+				tpl += '/{version}'
+		elif step in ('render', 'assetsim'):
+			tpl = '{output}/{step}/{seq}/shots/{shot}'
+			if include_versiondir:
+				tpl += '/{layer}-{version}'
+		else:
+			tpl = '{output}/{step}/{seq}/shots/{shot}'
+			if include_versiondir:
+				tpl += '/{version}'
+
+		args = {
+		    'shotdir': self,
+		    'step': step,
+		    'layer': layer or '{layer}',
+		    'seq': self.seqname,
+		    'shot': self.code,
+		}
+		if '{output}' in tpl:
+			args['output'] = self.projectpaths.get('output')
+
+		if include_versiondir:
+			if version in (None, ''):
+				args['version'] = 'v{version:03d}'
+			else:
+				args['version'] = 'v{:03d}'.format(version)
+		if not resolve:
+			return tpl
+		return self._resolve_path('', tpl, args)
+
+	def imgfile(self, step, layer='', version=None, renderpass='', ext='%s',
+	            framenum=None, padding=PADDING, resolve=True, **x):
+		# layout etc: q005.0_s001.0_layout_v001.%05d.%s
+		# comp        q901.0_s001.0_comp_v001.%04d.%s
+		# cache_anim: q030.0_s006.0_cache_anim_v001.%05d.%s
+
+		# assetsim:   q030.0_s006.0-assetsim-main-v001.%04d.%s
+		# vfx:        q076.0_s009.0_vfx_corn_preview.%05d.%s
+		# render      q005.0_s028.0-main-v002-beauty.%05d.%s
+		#             q002.0_s001.0-DSP_Off_CHAR-v001-beauty.%04d.%s
+
+		# N:\sabeltann\output\cache_anim\q005.0\shots\q005.0_s001.0\v001\preview\q005.0_s001.0_cache_anim_v001.00981.jpg
+		# N:\sabeltann\output\cache_anim\q005.0\shots\q005.0_s001.0\v001\cache\benjamin\benjamin.abc
+		if step in ('layout', 'block', 'anim', 'comp', 'cache_anim'):
+			tpl = '{shot}_{step}_{version}.PAD.{ext}'
+			##if not ext and step!:
+			##	ext = 'exr' if step=='comp' else 'jpeg'
+		#elif step=='assetsim':
+		#	tpl = '{shot}_{step}_{layer}_preview.PAD.{ext}' # padding is 4 or 5
+		elif step=='vfx':
+			# damnit:
+			# q076.0_s003.0.vfx.v001.%05d.%s
+			# q076.0_s009.0_vfx_corn_preview.%05d.%s
+			tpl = '{shot}_{step}_{layer}.PAD.{ext}'
+		elif step == 'render':
+			tpl = '{shot}-{layer}-{version}-{renderpass}.PAD.{ext}'
+		elif step=='assetsim':
+			tpl = '{shot}-{step}-{layer}-{version}.PAD.{ext}'
+		else:
+			tpl = '{shot}-{layer}-{version}.PAD.{ext}'
+
+		if framenum:
+			if isinstance(framenum, (int, long)) and padding:
+				framenum = str(framenum).zfill(padding)
+			tpl = tpl.replace('.PAD.', '.%s.' % framenum)
+		elif padding:
+			tpl = tpl.replace('.PAD.', '.%0{}d.'.format(padding))
+
+		args = {
+		    'shotdir': self,
+		    'step': step,
+		    'ext': ext,
+		    'renderpass': renderpass or '{renderpass}',
+		    'layer': layer or '{layer}',
+		    'seq': self.seqname,
+		    'shot': self.code,
+		}
+		if version in (None, ''):
+			args['version'] = 'v{version:03d}'
+		else:
+			args['version'] = 'v{:03d}'.format(version)
+		if not resolve:
+			return tpl
+
+		return tpl.format(**args)
+
+	def cachedir(self):
+		# Hack, fix later
+		return self.outdir(step, **kwargs) / 'cache'
+
+	def imgpath(self, step, layer='', version=None, renderpass='', ext='%s',
+	            framenum=None, padding=PADDING):
+		args = locals().copy(); args.pop('self')
+		pth = self.outdir(include_versiondir=True, **args)
+		if step not in ('layout', 'block', 'anim', 'comp', 'render'):
+			pth += '/preview'
+		pth += '/'+ self.imgfile(**args)
+		isinstance(pth, Path)
+		return pth
+
+	def outdir_template(self, *args, **kw):
+		return self.outdir(resolve=False, *args, **kw)
+
+	def imgfile_template(self, *args, **kw):
+		return self.imgfile(resolve=False, *args, **kw)
+
+	def imgpath_template(self, *args, **kw):
+		return '{}/{}'.format(self.outdir_template(*args, **kw),
+		                      self.imgfile_template(*args, **kw))
+
+	def all(self, check_exists=False, filepaths=False, folders=True, **args):
+		steps = cnft.get_steps3('Shot', self.projectname)
+		data = odict(shotdir = self)
+
+		for step in steps:
+			if filepaths:
+				pth = self.imgpath(step, **args)
+				data['imgpath_'+step] = pth
+			if folders:
+				pth = self.outdir(step, **args)
+				data['outdir_'+step] = pth
+
+		for step in steps:
+			pth = self.moviepath(step)
+			if filepaths:
+				data['moviepath_'+step] = pth
+			if folders:
+				data['moviedir_'+step] = pth.parent
+
+		if check_exists:
+			data2 = odict(shotdir = self)
+			for k, pth in data.items():
+				data2[k] = [pth, pth.exists()]
+			return data2
+		return data
+
+	def imgpath_layout(self, **kwargs):
+		return self.imgpath('layout', **kwargs)
+
+	def imgpath_block(self, **kwargs):
+		return self.imgpath('layout', **kwargs)
+
+
+
+if __name__=='__main__':
+	sp = ShotPath('sabeltann', 'q001.0_s001.0')
+	print('moviepath:', sp.moviepath('anim'))
+	args = {'layer': 'beauty', 'version': 1, 'ext': 'jpg', 'padding': 5, 'framenum': 1001}
+	SABEL_STEPS = cnft.get_steps3('Shot', 'sabeltann')
+	for st in SABEL_STEPS:
+		print('{:>13} {}'.format(st, sp.outdir(st, **args)))
+
+	for key, (pth, exists) in sp.all(check_exists=True, **args).items():
+		print('{:>23} ({:<5}) - {}'.format(key, str(exists), pth))
+
+
+	import shotpath_test
+	shotpath_test._test()
+	shotpath_test._demo()

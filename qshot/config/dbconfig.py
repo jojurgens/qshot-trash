@@ -1,5 +1,28 @@
-# A lot of different config that we will eventually movie into the database
-# Just putting them here, so we can refactor it later
+"""
+Various per-project configs. Some of these we'll eventually move into the
+database, so we're just putting them here, until we can refactor them
+later.
+
+With others, we check for something in the databasse, then store the
+result. For exaxmple, if we want to decide on which project to show a
+certain gui element, depending on whether the database has any data of a
+certain type for that project... ::
+
+   show_rabbit_button = \
+        BooleanConfig(default=False,
+                      true_query=("SELECT project_id FROM Asset WHERE code='rabbit'"))
+
+   butt = QtGui.QPushButton('RABBIT BUTTON!')
+   butt.setVisible(show_rabbit_button.getbool(project['id'])
+
+With the above, we want to show a special button on the Asset page in each
+project that has an asset named 'rabbit'. The query only gets executed the
+first time ``show_rabbit_button.getbool()`` is called.
+
+Note: Avoid using ``GROUP BY`` in these queries. With big tables, that is
+actually a lot slower than just fetching everything.
+"""
+
 import time
 import qshot
 import qshot.sql.model as m
@@ -33,15 +56,25 @@ class BooleanConfig(object):
 		return ('<BooleanConfig default=%s, true=%s, false=%s>'
 		        % (self.default, self.true, self.false))
 
-	def getbool(self, projectname=''):
+	def getbool(self, project=''):
 		if self.true==[] and self._true_query:
 			self.true = self._execute_query(self._true_query)
 			self._true_query = None
 			if self._force_true:
 				sorted(set(self.true + self._force_true))
-		if projectname in self.true:
+
+		# FIXME: The BooleanConfigs mostly operate with project.code, not project.id.
+		#        That's easier to write in a query, but maybe inefficient
+		for truefalse in (self.true, self.false):
+			if truefalse:
+				if isinstance(truefalse[0], (int, long)) and isinstance(project, basestring):
+					raise TypeError('Expected project id, not code')
+				if isinstance(truefalse[0], basestring) and isinstance(project, (int, long)):
+					raise TypeError('Expected project code, not id')
+
+		if project in self.true:
 			return True
-		if projectname in self.false:
+		if project in self.false:
 			return False
 		return self.default
 
@@ -138,18 +171,18 @@ grid_shot__show_set.__doc__ = """\
 Show the Set column in ShotList, or hide it altogheter This is not the same as the Location column (I think)"""
 # .............................................................................
 
-shotlist_tabs__render = \
-    BooleanConfig(False, true_query='SELECT projectname FROM `renderjob`')
-shotlist_tabs__render.__doc__ = """\
-Show the Render tab on Shot page for projects where we have tracked Qube renders"""
-# .............................................................................
-
 version_steps__has_preview_still  = \
     ConfigEntry(['preview', 'light', 'render'])
 version_steps__has_preview_still.__doc__ = """\
 Version steps that can be single frame previews, in addition to full image
 sequence. This is usually render versions."""
+# .............................................................................
 
+show_render_page = \
+    BooleanConfig(False, true_query=("SELECT project_id FROM renderjob"))
+show_render_page.__doc__ = """Show render page on project that have Renderjob data.
+This takes project_id, not projectname"""
+# .............................................................................
 
 if __name__=='__main__':
 	from qshot.api.db import execute

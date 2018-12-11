@@ -74,7 +74,7 @@ def get_metadata():
 			'svn': get_svn_revision(),
 			'machine': gethostname(),
 			'submitted_from':'qshot.programs.maya.playblast',
-			'qshot': qshot.__detailed_version__,
+			'qshot': qshot.__version__,
 		}
 	except Exception as err:
 		metadata = {'error': str(err)}

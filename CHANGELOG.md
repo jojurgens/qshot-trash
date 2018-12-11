@@ -1,6 +1,51 @@
-﻿Qshot 3.0 beta 41
+﻿Qshot 3.0 beta 43/44
 ==================================================
 
+* Started qshot.actions
+* Mega improved export_tasks (previously qshot_dump)
+* ProjectPaths
+  - Added projectpaths/shotpath.py - major improvement (I hope).
+    Use for Sabel shot folders in menus
+  - Moved lots of create/open files/folder stuff to qshot.actions
+  - Cleanup open_dir() methods
+  - Use projectpaths.shotpath for Sabel shot folders in menus
+  - Tweak default asset files/folders (look, texture and stuff like that)
+* API
+  - Removing stupid old args from find & query
+  - api.query - trashed some old methods: `add_text_search`, `__add_joins`, `_defer_hack`
+  - create_note() - bugfix resolving project & tasks
+  - Retire/restore Task - mega refeactor, classy
+  * SQL Model: Removed validators for parent/subshots
+  - CUSTOM_COLUMN constants; RELX
+  - BooleanConfig - changing to make it take project id instead
+  - Deleted Qshot Session functions
+* GUI
+  - Copy Rv Link in Gallery
+  - Repaired Movie Sidebar getting filters
+  - Repaired Take sidebar (removed gui class; updated to `_boxConfig2018()`
+  - window.currentPage()
+  - Deleted entity_tabs.py
+  - Fixed creating notes on Task page
+* Misc
+  - Cleanup run activity batch script
+  - Maintenance scripts - manual merge
+  - Cheap hack to play sabeltann footage from QBeast
+  - Show BusyCursor when launching Rv
+  - Added cloth/hair steps on Sabel; knutsen step config
+  - Manual merge from PySide2/Maya branch (1623f9b216b6d5ab42936fc4fbc089f4642e6d68)
+* Moved commands to actions/run_script.py
+* Damnit, Tripletex knutsen broke
+* Better db uptime display
+* Drag'n drop originals from Gallery
+
+
+Qshot 3.0 beta 42
+==================================================
+**2018-11-19**
+* Fixed create files & folders commands when right clicking tasks in Asset page.
+* Fixed menu when right clicking files in File Browser panel.
+* Fixed paste thumbnail and screengrab to thumbnail.
+* Fixed dragging images to gallery.
 * Set Sails!
 * Save/restore SideBar prefs works
 * Save/restore multipage prefs
@@ -47,12 +92,18 @@
 * Unicode broke Tripletex
 
 
+2.7.5
+================
 
-
-
-
-
-
+* Cheap hack to play sabeltann footage from QBeast
+* Use projectpaths.shotpath for Sabel shot folders in menus
+* dbconfig.show_render_page
+* Show BusyCursor when launching Rv
+* Added cloth/hair steps on Sabel; knutsen step config
+* Tweak default asset files/folders (look, texture and stuff like that)
+* Moved projectpaths.commands.create_files()/create_asset_step_files() to qshot.actions;
+* Copy Rv Link in Gallery
+* Made gui.actions a package, moved various file/folder commands
 
 
 Qshot 3.0 beta 41
@@ -278,6 +329,24 @@ Qshot 3.0 beta 40
   * Avoid recursion errors on sdict.__repr__()
   * RVIO REFACTOR - pass env vars via Qube in order to set conversion flags
 
+2.7.4
+=============
+October 12 2018
+* Fixed load versions by step
+* Hide Version comment & errors columns
+* Limit date search to selected playback step when it isn't Date
+* strftime - 59, not 99, you eeediot
+* Database details are in one central file, so that all version of Qshot can
+  switch db simultaneously (not fully supported yet)
+* Filter shots by Version date
+* Fixed a bug that made Qshot sometimes select the wrong version when playback
+  set to By Date (versions weren't sorted by date)
+* Bugfix adding NEW tags with dialog
+* Version/Gallery tags (playlist hack)
+* Try to reload tag widgets after tags added. Kind'a buggy
+* QGrid date columns - fixed sorting, better groping
+* Grid SortButton hack
+* Grid sort button/menu
 2.7.3/3.0 beta 40
 =============
  October 2018

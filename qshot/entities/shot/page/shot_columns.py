@@ -2,6 +2,7 @@
 edit = True#'jj' in __file__
 _MAYA = False#'maya' in sys.executable
 import qshot
+from qshot import constants as c
 import qshot.qgrid2.columns as qgrid_columns
 from qshot.qt.color import Color2
 import qshot.config as CONFIG
@@ -17,8 +18,7 @@ import qshot.gui.columns.editorial_columns as editorial_columns
 import qshot.gui.columns.misc_columns as misc_columns
 from qshot.configg.gui import look
 import qshot.gui.columns.entity_columns as entity_columns
-if qshot._CUSTOM_COLUMNS:
-	from qshot.api import ColumnSchemaCache
+from qshot.api import ColumnSchemaCache
 
 _EDIT = qshot.USERNAME.lower() in ('carl','arnfinn','jo','joju')
 
@@ -197,14 +197,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			## index = index[0] + 1
 			## self._columns_config.insert(index, ('sm_anim', 'Rv Comment', 'str', True, {'hidden': True}))
 
-		if qshot._CUSTOM_COLUMNS:
-			self._addCustomColumns()
+		assert c.CUSTOM_COLUMNS # ide helper
+		self._addCustomColumns()
 		return self._columns_config
 
 	def _addCustomColumns(self):
-		if not qshot._CUSTOM_COLUMNS:
-			return
-
 		from qshot.api import ColumnSchemaCache
 		schema = ColumnSchemaCache.get('Shot', self.PROJECTNAME_SERIOUSLY)
 
@@ -220,7 +217,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			          'columnGroup': prop.category or 'Custom Columns'
 			          }]
 			if prop.datatype=='assetlist':
-				qshot.C.CLOTH_PROPT_HACK
+				c.CLOTH_PROPT_HACK
 				clothInsertIndex = [i for i, x in enumerate(self._columns_config)
 				                    if isinstance(x, tagEditor.AssetColumn)][0]
 				col = tagEditor.AssetColumn(code=code,
@@ -238,7 +235,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			import qshot.projects.elias.elias_gui_extras as extras
 			extra = extras.ShotColumns().shot(self.columns)
 
-		if 'solan' in self.PROJECTNAME_SERIOUSLY or 'hakkebakke' in self.PROJECTNAME_SERIOUSLY:# and 'jj' in __file__:
+		if ('solan' in self.PROJECTNAME_SERIOUSLY
+		    or 'hakkebakke' in self.PROJECTNAME_SERIOUSLY):
 			from qshot.sm.gui.extend import columns_shot
 			columns_shot.addSmStuff(self)
 
@@ -286,8 +284,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 			if self.gridConfig.get('thisIsGoddamnFormGrid'):
 				from qshot.sm.gui.shotform_config import GRID_VISIBLE_COLUMNS
-				for c in self.columns:
-					c['hidden'] = c['code'] not in GRID_VISIBLE_COLUMNS
+				for x in self.columns:
+					x['hidden'] = x['code'] not in GRID_VISIBLE_COLUMNS
 
 		elif 'knutsen' in self.projectname:
 			contextmenus = {
@@ -328,10 +326,13 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 				task_column.hidden = True
 			if projectname=='solan3':
 				task_column.hidden = True
+			if (self.projectname=='sabeltann'
+			    and step in ('assetsim', 'vfx', 'clothsim', 'hairsim', 'preview')):
+				task_column.hidden = True
 			self._columns_config.insert(i, task_column)
 
-			if projectname=='elias'\
-			   and step in ('block','anim','water','cache_anim','light','render','comp'):
+			if self.projectname=='elias':
+				#and step in ('block','anim','water','cache_anim','light','render','comp'):
 				i += 1
 				self._columns_config.insert(i, ('task:%s.status_changed'%step,
 				                                '%s Status Changed' % step.capitalize(),
@@ -351,9 +352,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 				                                              'textColor': Color2('#B38481')}))
 
 
-	def set_colors(self):
-		import qshot._compat.qgrid_compat as compat
-		compat.setColumnColors(self)
+	def setColumnColors(self):
+		setColumnColors(self)
 
 	# -------------------------------------------------------------------------
 
@@ -443,6 +443,33 @@ are used in the Maya Camera Sequencer.'''
 	            'group':   '%s d' % round(value, 1),
 	            'sort':    value}
 
-if __name__=='__main__':
-	cols = ColumnConfig()
-	print [c['code'] for c in cols.columns_by_name.values()]
+
+def setColumnColors(self):
+	named = self.columns_by_name
+
+	# Editorial colors
+	##for colData in self.columns:
+	##	if colData.get('columnGroup') == 'Editorial':
+	##		colData['backgroundColor2016'] = {'dark': (72,63,77)}
+
+	##	if colData.get('columnGroup') == 'Shoot Data': # knerten hack
+	##		colData['backgroundColor2016'] = {'dark': (64,59,51)}
+
+	# Should have some way to distinguish frame numbers from timecode, but never mind
+	for cn in ('edit_in edit_out edit_in_tc edit_out_tc'
+	           ' edit_in edit_out edit_in_tc edit_out_tc').split(' '):
+		if cn in named:
+			named[cn]['textColor'] = Color2('lightBlue')
+
+	for cn in ('cut_in cut_out source_in source_out'
+	           ' cut_in_tc cut_out_tc source_in_tc source_out_tc').split(' '):
+		if cn in named:
+			named[cn]['textColor'] = Color2('#99ff99')
+
+	for cn in ('cut_duration seconds length_xsheet length_real').split(' '):
+		if cn in named:
+			named[cn]['textColor'] = Color2('orange')
+
+##if __name__=='__main__':
+##	cols = ColumnConfig()
+##	print [x['code'] for x in cols.columns_by_name.values()]

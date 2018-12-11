@@ -14,7 +14,6 @@ class ToolBar(shot_toolbar.ToolBar):
 
 
 	def add_items(self):
-		self._log.debug('')
 		self.add_play_selected_button(None, self.mainLayout, label='')
 		self.addPlaybackOptionsButton()
 		self.button_mark_as_read = QtGui.QPushButton(self)

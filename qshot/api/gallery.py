@@ -616,3 +616,82 @@ def __stoopid_path_hackshit(Path, path, start_time, _log):
 			if path.exists():
 				return path
 	raise OSError('File not found '+orig_path)
+
+def get_paths(items):
+	paths = []
+	for it in items:
+		# fixMe: Do we want to copy the original or the cached version?
+		#        Guess the cached is kind'a logical, sincve the original may have
+		#        been saved. If Qshot was a web page, the user would expect to
+		#        get the uploaded version.
+		cache, source = Path(it['path']), Path(Path(it['path_origin']))
+		if cache.exists():
+			paths.append(cache)
+		elif source.exists():
+			paths.append(source)
+	return paths
+
+
+##if __name__=='__main__':
+##	# works on rws02,sm06,stasjon54,rws04,stasjon52,smunit04,sm02,rws04
+##	start_time = time.time()
+##	_log(1, str(sys.argv), 1, start_time)
+##
+##	from qshot.sql.model import TABLES
+##	_log(1, 'Import database model', 1, start_time)
+##
+##	"""
+##	('{python} {pyfile} Shot '
+##	               '{projectname} {shotname} RenderTest {version} {framenumber} {single_frame} '
+##		          ' {label} {path}"').format(**locals())
+##	Shot knutsen q016.0_s015.0 RenderTest SviskeBalle 6666 middle
+##	N:/knutsen/footage/q016.0/testrenders/qshot_test_v001/q016.0_s015.0_qshot_test_v001.5328.exr"
+##	"""
+##	['Shot',
+##	 'elias',
+##	 'q077.0_s003.0',
+##	 'RenderTest',
+##	 'v009',
+##	 '1601',
+##	 '8a964230-1eb0-11e7-a1ae-180373326c4f',
+##	 'N:/elias/footage/q077.0/shots/q077.0_s003.0/output_render/main-v009/q077.0_s003.0-main-v009-%s.1601.exr']
+##	if len(sys.argv)==10:
+##		(entity_type, projectname, code, imagetype, version,
+##		 framenumber, single_frame, qube_label, path) = sys.argv[1:]
+##	else:
+##		(entity_type, projectname, code, imagetype, version,
+##		 framenumber, qube_label, path) = sys.argv[1:]
+##		single_frame = str(framenumber)
+##
+##	print """
+##	entity_type:  {entity_type}
+##	projectname:  {projectname}
+##	code:   {code}
+##	imagetype:  {imagetype}
+##	version:  {version}
+##	single_frame:  {single_frame}
+##	framenumber:  {framenumber}
+##	qube_label:  {qube_label}
+##	path:  {path}""".format(**locals())
+##
+##	_log(1, 'Import database model', 1, start_time)
+##
+##	table = TABLES[entity_type]
+##	entity = table.find_one(table.projectname==projectname,
+##	                        table.code==code)
+##	_log(1, 'Found database entity: %s' % entity, 1, start_time)
+##
+##	path = __stoopid_path_hackshit(Path, path, start_time, _log)
+##	_log(1, 'Qshot party: %s' % path, 1, start_time)
+##
+##
+##	x = create(entity = entity,
+##		       dropped = path,
+##		       type = imagetype,
+##		       version = version,
+##	           framenumber = framenumber,
+##	           single_frame = '',
+##	           qube_label = qube_label,
+##	           #type = 'RenderTest',
+##	           errors = 'strict',
+##	           verbosity = 3,

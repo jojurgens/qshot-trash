@@ -601,6 +601,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 			if qshot.LoggedInUser.name.lower()=='jo':
 				note = self.NoteApp.SAVE(auto_create_tasks=True,
+				                         caller = 'NoteEditArea.saveNote',
 					                     all_steps_hack=all_steps_hack, **data)
 			else:
 				try:

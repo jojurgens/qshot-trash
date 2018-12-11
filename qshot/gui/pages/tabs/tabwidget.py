@@ -350,7 +350,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 
 		if not data:# or len(data)!=1:
 			self.setDisabled(True)
-			self.__log.nag('No data; abort entity_tabs.load')
+			self.__log.nag('No data; abort EntityTabWidget.load')
 			return
 
 		self.__log.debug('len(data)=%s, projectname=%s, seqname=%s, what=%s' \

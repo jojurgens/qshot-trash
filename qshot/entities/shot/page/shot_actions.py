@@ -383,14 +383,6 @@ def _action_open_version_folders(parent, versions,
 	               qicons.folders.folder_imseq,
 	               enabled=enabled)
 
-def scan_versions(parent):
-	LOG.info('')
-	import qshot.gui.misc
-	qshot.gui.misc.scan_versions(parent.selected)
-	parent.appCommand.emit('info', 'Searching',
-	                                ('Searching for renders. \n'
-	                                 'Refresh the shotlist when the command window closes'))
-
 
 def errorMessage(parent, error):
 	LOG.debug(error)
@@ -534,12 +526,12 @@ def copyPasteAssets(panelManager, controller, what):
 	slected = page.pageGrid.selectedData()
 	if what=='copy_assets':
 		assets = []
-		if qshot._RELX+'assets' not in slected[0]:
+		if qshot.RELX+'assets' not in slected[0]:
 			QtGui.QMessageBox.information(mainWindow, 'Error',
 		                                  'No assets have been assigned to selected shot',
 		                                  QtGui.QMessageBox.Ok)
 			return
-		for x in slected[0][qshot._RELX+'assets']:
+		for x in slected[0][qshot.RELX+'assets']:
 			assets.append({'code': x['code'], 'type': x['type'], 'id': x['id']})
 		pasteBuffer['assets'] = assets
 

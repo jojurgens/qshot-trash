@@ -716,8 +716,8 @@ class DirView(QTreeView):
 
 		for fname in fnames:
 			if Path(fname).ext[1:].lower() in ('ma','mb'):
-				import qshot.projectpaths.commands.maya_filecommands as mfc
-				mfc.launch_mayafile(fname)
+				from qshot.actions.launch_files import launch_mayafile
+				launch_mayafile(fname)
 			else:
 				os.startfile(fname)
 

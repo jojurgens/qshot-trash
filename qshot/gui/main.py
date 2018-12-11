@@ -70,7 +70,7 @@ _LOGNAME = loggers2.getLogName(__file__)
 # ==============================================================================
 
 class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
-	_windowTitle = 'Qshot %s' % qshot.__detailed_version__.replace('_', ' ')
+	_windowTitle = 'Qshot %s' % qshot.__version__.replace('_', ' ')
 	_log = loggers2.getLogger(_LOGNAME+'.QshotWindow')
 
 	signal_somethingHappened = QtCore.Signal(str, dict)
@@ -504,16 +504,16 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		return self.pageLoader._setPage(**kwargs)
 
 	def page(self):
-		qshot.RAISE_HELL('page')
-		return self.pageManager.currentPage()
-
-	@property
-	def currentPage(self):
 		page = self.pageManager.currentPage()
 		import qshot.gui.pages.entity_page as mod
 		isinstance(page, mod.EntityPage)
 		return page
-	qurrentPage = currentPage
+
+	def currentPage(self): # duplicate, hoho
+		page = self.pageManager.currentPage()
+		import qshot.gui.pages.entity_page as mod
+		isinstance(page, mod.EntityPage)
+		return page
 
 	def reloadPage(self, reloadScripts=False):
 		self.pageLoader._reloadPage()
@@ -529,7 +529,6 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 			# silly hack shit
 			width, height = self.width(), self.height()
 			self.resize(width, height-1)
-			qshot.startup._update_session_info('result', 'started')
 			qshot.startup.check_drive_mapping(self)
 
 	def closeEvent(self, event):
@@ -552,9 +551,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		else:
 			self.app.shutdown()
 			event.accept()
-			qshot.startup._update_session_info('result', 'closed')
-			# SYS_EXIT 3.0
-			####if not self.app\
+			##if not self.app\
 			##   and 'profile' not in sys.argv \
 			##   and 'coverage' not in sys.argv\
 			##   and 'python' in qshot.EXECUTABLE:
@@ -673,7 +670,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 				projectname = self.project['name']
 
 			pageType = self.pageManager.currentPage().page_type
-			version = qshot.__detailed_version__.replace('_', ' ')
+			version = qshot.__version__.replace('_', ' ')
 			if pageType in qshot.gui.main_pages.PageManager.pages['standalone_pages']:
 				title = 'Qshot %s - %ss' % (version, pageType)
 			else:
@@ -799,7 +796,7 @@ class PageLoader(object):
 		if reloadScripts:
 			import qshot.core.support
 			qshot.core.support.reload_scripts()
-		self.w.qurrentPage.reloadGridFromPage()
+		self.w.currentPage().reloadGridFromPage()
 
 	def setDirtyPage(self, page_type, projectname):
 		"""
@@ -846,8 +843,8 @@ class PageLoader(object):
 
 	def toggleProject(self, *x):
 		self._log.debug('')
-		default = CONFIG.default_projects['sabeltann'] # dbconfig
-		alternate = CONFIG.default_projects['kutoppen']
+		default = CONFIG.default_projects['default'] # dbconfig
+		alternate = CONFIG.default_projects['alternate']
 		if self.w.projectname not in (default['code'],alternate['code']):
 			self._setProject(default)
 		elif self.w.projectname==alternate['code']:

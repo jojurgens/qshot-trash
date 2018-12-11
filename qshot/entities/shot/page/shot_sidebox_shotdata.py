@@ -122,7 +122,7 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 			             values = tagstrings,
 			             active = True,
 			             viewWidth = None,
-			             anyNoneClauses = True,
+			             anyNoneClauses = False,
 			             checkableCombo = True)
 		self._applyRowDefaults(rowConfig)
 

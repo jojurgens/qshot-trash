@@ -286,9 +286,6 @@ class ProjectMenuButton2(QtGui.QPushButton):
 	def clearProject(self, blockSignals=False):
 		LOG.debug('')
 		self.setProject(None)
-		#self.menu.set_project(None, blockSignals=True, setButtonText=False)
-		#if not blockSignals:
-		#	self.changed.emit({})
 
 	def project(self):
 		return self.menu.project()
@@ -298,11 +295,6 @@ class ProjectMenuButton2(QtGui.QPushButton):
 
 	def getValue(self):
 		return self.menu.project()
-
-##	def onChanged(self, project):
-##		# This is getting called twice in some way
-##		self.setText(project.get('name', project['code']))
-##		self.changed.emit(project)
 
 
 def _demo():

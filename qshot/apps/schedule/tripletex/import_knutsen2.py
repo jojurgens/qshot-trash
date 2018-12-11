@@ -6,12 +6,12 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
 
-import tripletex_import3 as trip
-import tripletex_import_tripleRowCleanup as tripclean
-from tripletex_import3 import setup_ipython, update_bid_days, update_db_tasks, copy_seq_to_shot
+import importer as trip
+#import tripletex_import_tripleRowCleanup as tripclean
+from importer import setup_ipython, update_bid_days, update_db_tasks, copy_seq_to_shot
 
 
-class TripleRowKnutsen(tripclean.TripleRowClean): # tripclean.TripleRowClean
+class TripleRowKnutsen(trip.TripleRow): # tripclean.TripleRowClean
 	def __init__(self, import_steps, tasks_all, task_linked_entities, users, data, row_number):
 		if data[trip.NAME]=='PRE-PROD: DESIGN':
 			data[trip.NAME]="ASSET: DESIGN"

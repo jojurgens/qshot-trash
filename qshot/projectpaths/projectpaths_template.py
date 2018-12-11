@@ -1,3 +1,11 @@
+"""
+This  script is CRAP.
+
+This one works similarly and is better:
+C:\qvisten_pipeline\qshot-dev\qshot\programs\dragon\paths.py
+
+We're gradually phasing out this old joke
+"""
 import os
 import socket
 #import os, time
@@ -144,6 +152,17 @@ tpl['output_vfx_dir']     = Entry('self.output/vfx/SEQ/shots/SHOT/{layer}-VERSIO
 tpl['output_assetsim_dir']= Entry('self.output/assetsim/SEQ/shots/SHOT/{layer}-VERSION/preview', 'output')
 tpl['output_ass_shotdir'] = Entry(r'\\qtemp\rendertemp\kutoppen\output\render\SEQ\shots\SHOT', 'output') # kutoppen hack
 
+# The old version. Used on Knutsen, Elias and a few other movies. This does not have
+# an Output folder; the renders are inside the footage folder instead
+## tpl['output_render']      = Entry('self.shotdir / output_render', 'output')
+## tpl['output_cache_anim']  = Entry('self.shotdir / output_cache_anim', 'output')
+## tpl['output_ass_shotdir'] = Entry(r'\\qtemp\rendertemp\elias\footage\SEQ\shots\SHOT\output_render', 'editorial')
+## tpl['image_sequence_light']    = Entry('self.shotdir / output_render / VERSION / SHOT-beauty[sep][framenum].[imformat_render]', 'output')
+
+# Why the  sudden change in naming conventions? Need to support old system as well.
+tpl['output_vfx'] = tpl['output_vfx_dir']
+tpl['output_assetsim'] = tpl['output_assetsim_dir']
+
 tpl['image_sequence_animatic'] = Entry('self.editorial / animatic / image_sequence / SEQ / SEQ_animatic[sep][framenum].[imformat_blast]', 'editorial')
 
 for step in ('animatic','layout','block','anim','sim'):
@@ -171,7 +190,7 @@ tpl['playblast_temp']          = Entry('self.editorial / playblast_temp / SHOT_S
 
 tpl['movie_sequence'] = Entry('self.editorial / sequences / SEQ / SEQ_STEP.[movie_format]', ('sequence', 'editorial'))
 tpl['movie_shotdir']  = Entry('self.editorial / sequences / SEQ / shots', ('shot', 'editorial'))
-# BUG: Goddamn skullfucking version argument isnt passed, and this shit goes all the way through GetImageSequence
+# BUG: Bloody version argument isnt passed, and this shit goes all the way through GetImageSequence
 tpl['movie_shot']     = Entry('self.movie_shotdir / STEP / SHOT_STEP.[movie_format]', ('shot', 'editorial'))
 
 

@@ -12,6 +12,7 @@ import qshot.loggers as loggers
 
 from qshot.lib.qpath import Path
 from qshot.lib.qpath.qpath_junior import PathJunior
+import projectpaths_template
 import _properties_mixin
 PATH = Path
 
@@ -109,39 +110,21 @@ class ProjectPaths(_properties_mixin.ProjectPaths_Properties_mixin):
 			self.version = version
 			self.local = False
 
-		template_module = self._get_template_class(self.projectname)
-		self.template = template_module.Template(shotdir=shotdir)
-
+		self.template = projectpaths_template.Template(shotdir=shotdir)
 		self.paths = self.template.paths
-
 		self._imseq_class = None
-
-	def _get_template_class(self, projectname):
-		if projectname in OLDSCHOOL_FOLDERSTRUCTURE:
-			# Used on Knutsen, Elias and a few other movies. This is the older
-			# system without the Output folder; with the rtenders inside the
-			# footage folder
-			import qshot.projectpaths.projectpaths_template_old
-			return qshot.projectpaths.projectpaths_template_old
-		else:
-			import qshot.projectpaths.projectpaths_template
-			return qshot.projectpaths.projectpaths_template
-
 
 	def __getitem__(self, key):
 		return getattr(self, key)
 
-
 	def __setitem__(self, key, value):
 		setattr(self, key, value)
 
-
 	def get_all(self, seqname='', shotname='', assetname='', step=''):
-		kuken = odict()
+		stuff = odict()
 		for what in self.paths.keys():
-			kuken[what] = self.get(what, seqname, shotname, assetname, step)
-		return kuken
-
+			stuff[what] = self.get(what, seqname, shotname, assetname, step)
+		return stuff
 
 	def replace(self, values, return_dict=False):
 		'''This needs refactoring, more methods: set_seqname, set_shotname, set_projectname'''
@@ -170,10 +153,8 @@ class ProjectPaths(_properties_mixin.ProjectPaths_Properties_mixin):
 			cls.__dict__ = paths
 			return cls
 
-
 	def __deepcopy__(self, memo):
 		return self.__class__(**self.initial_args)
-
 
 	def get(self, what, seqname='', shotname='', assetname='', step='',
 	        version='', size='', local=None, quiet=False, **kwargs):
@@ -216,7 +197,6 @@ class ProjectPaths(_properties_mixin.ProjectPaths_Properties_mixin):
 		return self._get(**kwargs)
 	GET = get
 
-
 	def get_dailies(self, today=False, day=None):
 		from datetime import datetime
 		dailies_dir = self.get('dailies')
@@ -232,7 +212,6 @@ class ProjectPaths(_properties_mixin.ProjectPaths_Properties_mixin):
 				raise TypeError("'day' must be string or datetime instance")
 		return dailies_dir
 
-
 	def _get_image_sequence_template(self, **kwargs):
 		pth = self._get(**kwargs)
 
@@ -243,8 +222,8 @@ class ProjectPaths(_properties_mixin.ProjectPaths_Properties_mixin):
 
 		if 'framenum' in kwargs:
 			pth = pth % kwargs['framenum']
+		isinstance(pth, Path)
 		return pth
-
 
 	def _get(self, what, seqname='', shotname='', assetname='', step='',
 	         version='', local=None, **discard):
@@ -315,7 +294,6 @@ class ProjectPaths(_properties_mixin.ProjectPaths_Properties_mixin):
 			path = path.replace('q001.0/shots','q001.0')
 		return PATH(path)
 
-
 	def _get_replacestrings(self, seqname='', shotname='', assetname='', step='',
 	                        version='', size='', **discard):
 		'''Get stuff to insert in path string. If seqname, shotname arent't passed
@@ -336,7 +314,6 @@ class ProjectPaths(_properties_mixin.ProjectPaths_Properties_mixin):
 				size      = size       or self.size,
 			)
 		return values
-
 
 	def get_compfile(self, seqname='', shotname='', version='VERSION', check_disk=True):
 		template = self._get('compfile', seqname, shotname, version=version)
@@ -375,7 +352,6 @@ class ProjectPaths(_properties_mixin.ProjectPaths_Properties_mixin):
 		                template = template,
 		                _exists = False)
 
-
 	def get_comp_template(self, seqname='', what='', **discard): # fallback_to_master=True,
 		'''
 		* Returns the project template if ``what`` is ``'comp_template_project'``.
@@ -403,11 +379,9 @@ class ProjectPaths(_properties_mixin.ProjectPaths_Properties_mixin):
 
 		return tpl
 
-
 	@property
 	def comp_template(self):
 		return self.get_comp_template()
-
 
 	def get_layer(self, seqname='', shotname='',
 	              layer='master',
@@ -433,23 +407,11 @@ class ProjectPaths(_properties_mixin.ProjectPaths_Properties_mixin):
 		imseq, info = self._imseq_class.get_image_sequence(get_info=True, **args)
 		return imseq
 
-##	@property
-##	def image_sequence(self):
-##		return self.get_image_sequence()
-
-##	@property
-##	def movie_shot(self):
-##		return self.get('movie_shot')
-
-
 	def __contains__(self, key):
 		if key in vars(self):
 			return True
 		else:
 			return key in self.paths
-##		for k, p in paths.items():
-##			if not k[-1].isdigit():
-##				prinxt k.ljust(20), str(p.exists()).ljust(8), p
 		return paths
 
 	@property
@@ -460,34 +422,6 @@ class ProjectPaths(_properties_mixin.ProjectPaths_Properties_mixin):
 	@property
 	def output(self):
 		return Output(self.projectname, self.projectdir, self.seqname, self.shotname)
-
-
-##	@property
-##	def footage(self): return self.get('footage')
-##	@property
-##	def seqdir(self): return self.get('seqdir')
-##	@property
-##	def shot_root(self): return self.get('shot_root')
-##	@property
-##	def shotdir(self): return self.get('shotdir')
-##	@property
-##	def lightdir(self): return self.get('lightdir')
-##	@property
-##	def compdir(self): return self.get('compdir')
-####	@property
-####	def compfile(self): return self.get('compfile')
-##	@property
-##	def platedir(self): return self.get('platedir')
-##	@property
-##	def output_layout(self): return self.get('output_layout')
-##	@property
-##	def output_block(self): return self.get('output_block')
-##	@property
-##	def output_anim(self): return self.get('output_anim')
-##	@property
-##	def output_light(self): return self.get('output_light')
-##	@property
-##	def output_comp(self): return self.get('output_light')
 
 	@property
 	def movie_shot(self):

@@ -91,10 +91,10 @@ class SnapShot(object):
 			from qshot.qt import getWindowParent
 			self.args['qt_widget'] = getWindowParent()
 
-		self.sourcefile = Path(sourcefile)
-		self.paths = SnapshotPaths(sourcefile)
+		self.sourcefile = Path(sourcefile) # The file that we're snapshotting. Usually the current Maya file
+		self.paths = SnapshotPaths(sourcefile) # Get paths to snapshot folder, screengrab etc
 		self.dialog = None
-		self.extra_files = extra_files
+		self.extra_files = extra_files # additional files we want to save, such as Alembic stuff
 
 		print('\n','-'*100)
 		self.paths.print_()
@@ -109,7 +109,7 @@ class SnapShot(object):
 	@catch_errors
 	def execute(self, screengrab_tempfile=''):
 		self._log.info('')
-		if self.args['dialog']:
+		if self.args['dialog']: # Make a screengrab and show the dialog
 			self.show_thumbnail_dialog()
 			self._log.debug('Waiting for user input...')
 		else:

@@ -26,7 +26,6 @@ import qshot.qt
 import main
 import misc
 
-
 def launch(parent=None, splashscreen=None, show=True, project='', errorlogger=''):
 	if not misc.test_database_connection('noparent'):
 		return None, None

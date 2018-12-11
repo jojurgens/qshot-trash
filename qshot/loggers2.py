@@ -258,31 +258,6 @@ def showWindow(level=NAG):
 	subprocess.Popen('"%s" "%s/logview/MAIN.pyw"' % (qshot._PYTHONW, qshot.ROOT_EXTERNAL))
 	setLevel(NAG)
 
-##class LogContext(object):
-##	def __init__(self, level=None, stdout=False, socket=False):
-##		if level is None:
-##			if 'qshot-dev' in __file__:
-##				level = NAG
-##			else:
-##				level = NOTICE
-##		QSHOT_LOGGER.setLevel(level)
-##		self._stdout = stdout
-##		self._socket = socket
-##
-##	def __enter__(self):
-##		if self._socket:
-##			addSocketHandler()
-##		if self._stdout:
-##			addStdoutHandler()
-##		return self
-##
-##	def __exit__(self, exc_type, exc_value, tb):
-##		QSHOT_LOGGER.handlers = []
-##		QSHOT_LOGGER.addHandler(logging.NullHandler)
-##		QSHOT_LOGGER._stdoutHandler = False
-##		QSHOT_LOGGER._socketHandler = False
-##		QSHOT_LOGGER.level = 666
-
 def chooseLevel(logger, tm, treshold=0.5):
 	if tm < treshold:
 		return logger.nag
@@ -356,6 +331,33 @@ if __name__ == '__main__':
 	tm = time.time()
 	QSHOT_LOGGER.setLevel(DEBUG)
 	_demo(QSHOT_LOGGER)
+
+
+
+##class LogContext(object):
+##	def __init__(self, level=None, stdout=False, socket=False):
+##		if level is None:
+##			if 'qshot-dev' in __file__:
+##				level = NAG
+##			else:
+##				level = NOTICE
+##		QSHOT_LOGGER.setLevel(level)
+##		self._stdout = stdout
+##		self._socket = socket
+##
+##	def __enter__(self):
+##		if self._socket:
+##			addSocketHandler()
+##		if self._stdout:
+##			addStdoutHandler()
+##		return self
+##
+##	def __exit__(self, exc_type, exc_value, tb):
+##		QSHOT_LOGGER.handlers = []
+##		QSHOT_LOGGER.addHandler(logging.NullHandler)
+##		QSHOT_LOGGER._stdoutHandler = False
+##		QSHOT_LOGGER._socketHandler = False
+##		QSHOT_LOGGER.level = 666
 
 # Some messages we keep writing some variation of all the time. Copy them
 # from here if you're lazy

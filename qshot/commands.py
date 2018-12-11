@@ -1,4 +1,14 @@
-"""Misc commands called from gui. Unlike actions; these are not dependent on the gui"""
+"""
+Misc commands called from gui. Unlike actions; these are not dependent on the gui
+
+This kind'a overlaps with qshot.actions - really not certain how to (and if)
+separate actions that rely on the gui, straightforward commands and more comple  stuff.
+I any case, there *may* be Frode/Ray scrips that still use this, so leave it as is.
+
+Maybe the logic should be that commands are straightforward functions that
+do just one thing, whereas actions are more complex, do more and support
+threading, gui callbacks and so on.
+"""
 import subprocess
 import qshot
 from qshot import constants as c
@@ -84,26 +94,6 @@ def get_versiondir(version, *x, **xx):
 	#s3 = get_shotdir('knutsen', 'q002.0_s001.0', projectpaths=pp)
 	#s4 = get_shotdir('knutsen', 'q002.0', 'q002.0_s001.0', projectpaths=pp)
 
-
-def open_dir(entity_type, entity, projectpaths=None, callback=None, widget=None):
-	if entity_type == 'Shot':
-		path = get_shotdir(entity, projectpaths)
-	if entity_type == 'Version':
-		# 33893s - merge with C:\qvisten_pipeline\qshot-dev\qshot\entities\shot\page\shot_actions.py
-		import qshot.projectpaths.version_path as vpath
-		path = vpath.get_path(entity).parent
-	if not path.exists():
-		if callback:
-			return callback(entity_type, entity, projectpaths, path, False)
-		else:
-			raise OSError(path)
-
-	if path not in ('','.',None):
-		path.startfile()
-
-	if callback:
-		return callback(entity_type, entity, projectpaths, path, True)
-	return path
 
 
 def get_asset_thumbnail(projectname, assetname, errors='warn'):

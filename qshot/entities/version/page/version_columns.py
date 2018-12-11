@@ -159,7 +159,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid_entities.grid
 				    'code':     code,
 				    'name':     code,
 				    'grouping': code not in  no_grouping,
-				    'nicename': name or self.get_nicename(code),
+				    'nicename': name or self.get_nicename('', code),
 				    'datatype': datatype,
 				    'editable': editable,
 				    'width':    columns_width.get(code, 50),
@@ -178,11 +178,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid_entities.grid
 
 		self._add_auditing_columns(None, {}, {})
 		self.columns_by_name = dict([(c['code'], c) for c in self.columns])
-		self.set_colors()
+		self.setColumnColors()
 
-	def set_colors(self):
-		import qshot._compat.qgrid_compat as compat
-		compat.setColumnColors(self)
+	def setColumnColors(self):
+		import qshot.entities.shot.page.shot_columns as shot_columns
+		shot_columns.setColumnColors(self)
 
 # slate: A056 take: C016 date: 160331 R10R
 # A056C016_160331_R10R

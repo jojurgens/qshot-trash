@@ -34,7 +34,7 @@ SKIP_PROJECTS = ('knutsen hakkebakke odd solan2 pelle2 rulletrappen solan knerte
                  ' kongsberg_protector nsb_app_2017 olsenbanden_2017 pondus qvisten'
                  ' elias festlig_film fps_test knerten4 solan2_animatic2x knutsen2_pitch'
                  ' skyggeprosjekt prj solan3_purgatory tmp'
-                 ).split(' ')
+                 ).split(' ') # kutoppen solan3
 _SKIP_PROJECTS2 = ''.join(sorted(["'%s',"%x for x in SKIP_PROJECTS if x]))[:-1]
 SKIP_PROJECT_IDS = [int(e['id']) for e in db.execute('SELECT id FROM project WHERE code IN (%s)' % _SKIP_PROJECTS2)]
 _TIMING = {}
@@ -69,8 +69,20 @@ class MaintenanceApp(qshot.core.Application):
 	def __init__(self, errorlogging=True, projectnames=None, *args, **kwargs):
 		super(MaintenanceApp, self).__init__(errorlogger = '',
 		                                     *args, **kwargs)
-		self.projectnames = projectnames or ['solan3', 'kutoppen', 'sabeltann']#, 'qshot_test_project'
-		#self.projectnames = projectnames or ['sabeltann']
+		# SATAN I HELVETE
+		##self.projectnames = projectnames or ['solan3', 'kutoppen', 'sabeltann']#, 'qshot_test_project'
+		##self.projectnames = projectnames or ['sabeltann']
+		# ProjectCache.get_active_projects == CRAP
+		#from qshot.api.cache import ProjectCache
+		#self.projectnames = [x.code for x in ()
+		#                     if x.code not in ('elias','kutoppen','solan3')]
+
+		projectquery = ("SELECT Project.id, Project.code, Project.status, Project.path_root,"
+		                " Project.name, Project.project_type, Project.technique, Project.fps"
+		                " FROM Project WHERE (`status`='active' OR id=943) AND retired=0"
+		                " ORDER BY NAME")
+		self.projects = api.db.execute(projectquery)
+		self.projectnames = [x['code'] for x in self.projects]
 
 		if errorlogging:
 			self.debug._add_errorlogger('rollbar', attach=True,
@@ -81,62 +93,62 @@ class MaintenanceApp(qshot.core.Application):
 		del(_locals['self'])
 		return _locals
 
-	@timing
+	#@timing
 	def find_dupe_tasks(self):
 		return find_dupe_tasks(self)
 
-	@timing
+	#@timing
 	def cleanup_projectname(self, events=True):
 		return cleanup_projectname(events=events)
 
-	@timing
+	#@timing
 	def task_set_note_count(self, events=False):
 		return task_set_note_count(events=events)
 
-	@timing
+	#@timing
 	def cleanup_task_users(self, events=True, print_=True):
 		for prj in self.projectnames:
 			cleanup_task_users(prj, events=events)
 			sqh.replace_sessions()
 
-	@timing
+	#@timing
 	def update_sequence_summaries(self, events=True):
 		for prj in self.projectnames:
 			update_sequence_summaries(prj, events=events)
 
-	@timing
+	#@timing
 	def note_set_thumbnail(self, events=False):
 		return note_set_thumbnail(events=events)
 
-	@timing
+	#@timing
 	def note_set_links(self, events=True):
 		for prj in self.projectnames:
 			note_set_links(prj, events=events, print_=True)
 			sqh.replace_sessions()
 
-	@timing
+	#@timing
 	def task_set_thumbnail_asset(self, events=False):
-		for prj in self.projectnames:
+		for prj in self.projects:
 			task_set_thumbnail_asset(prj, events=events)
 
-	@timing
+	#@timing
 	def task_set_thumbnail_shot(self, projectname='', events=False):
 		for prj in self.projectnames:
 			task_set_thumbnail_shot(prj, events=events)
 			sqh.replace_sessions()
 
-	@timing
+	#@timing
 	def version_set_shotseqname(self, events=True):
 		for prj in self.projectnames:
 			version_set_shotseqname(prj, events=events)
 
-	@timing
+	#@timing
 	def set_seq_tasks(self):
 		import qshot.sql._maintenance.set_seq_tasks2 as set_seq_tasks2
 		for prj in self.projectnames:
 			set_seq_tasks2.run(prj)
 
-	@timing
+	#@timing
 	def set_sm_dop_animator(self, projectname='solan3'):
 		import maintenance_sm
 		maintenance_sm.set_sm_animator_dop(projectname)
@@ -436,25 +448,33 @@ def _get_projects(projectname='', skip_projects=None):
 	return projects # [p.code for p in projects]
 
 ####
-
-def task_set_thumbnail_asset(projectname='', commit=True, events=False):
+# QS3
+def task_set_thumbnail_asset(project, commit=True, events=False):
+	#qshot.wing()
 	qshot.sql.events.NO_EVENTS2 = not events
-	projects_query, projects, project_ids = _project_tasks_query(projectname)
-
-	assets = m.Asset.find(m.Asset.project_id.in_(project_ids),
+	#projects_query, projects, project_ids = _project_tasks_query(projectname)
+	#project_ids = get_projects_with_tasks(projectname,
+	#                                      active_projects=active_projects)
+	assets = m.Asset.find(m.Asset.project_id==project['id'],
 		                  joinedload=['tasks'],
 		                  precommit=qshot._NOCOMMIT)
+	print("Check thumbnails on tasks for %i assets on project '%s'"
+	      % (len(assets), project['code']))
+	updates = []
 	for ass in assets:
 		for t in ass.tasks:
 			if t._thumbnail != ass._thumbnail:
 				setattr(t, '_thumbnail', ass._thumbnail)
+				updates.append(t)
 				try:
 					PRINT(t.code, ass.thumbnail['thumbnail_path'])
 				except:
 					PRINT(t.id)
 
-	if commit:
+	if commit and updates:
+		print('Commit changes on %i tasks' % len(updates))
 		_commit()
+
 	qshot.sql.events.NO_EVENTS2 = False
 	if _DEBUG_RAISE_ON_ALL:
 		raise MaintenanceError('task_set_thumbnail_asset')
@@ -524,16 +544,16 @@ def task_set_thumbnail_shot(projectname = '',
 			else:# no version for current task step exist, so use an older one
 				if shot['projectname'] == 'solan3':
 					previous_versions = version_by_step.get('cleanup',
-				                                            version_by_step.get('denoise',
-				                                                                version_by_step.get('shoot',
-				                                                                                    version_by_step.get('animatic'))))
+					                        version_by_step.get('denoise',
+					                            version_by_step.get('shoot',
+					                                    version_by_step.get('animatic'))))
 				else:
 					# hahahah:
 					previous_versions = version_by_step.get('light',
-										                    version_by_step.get('anim',
-										                                        version_by_step.get('block',
-										                                                            version_by_step.get('layout',
-										                                                                        version_by_step.get('animatic')))))
+					                        version_by_step.get('anim',
+					                            version_by_step.get('block',
+					                                    version_by_step.get('layout',
+					                                        version_by_step.get('animatic')))))
 				if previous_versions:
 					version_thumb = eval_thumbstr(previous_versions['_thumbnail'])
 
@@ -841,7 +861,7 @@ def __set_seqtask_biddays():
 	Task.commit()
 
 
-@timing
+#@timing
 def __shot_set_thumbnail_from_version(projectnames=None, commit=False, events=False):
 	qshot.sql.events.NO_EVENTS2 = not events
 	from qshot.entities.version.version import get_latest_version

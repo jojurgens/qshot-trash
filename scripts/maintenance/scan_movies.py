@@ -30,13 +30,15 @@ if __name__=='__main__':
 
 	else:
 		tm = time.time()
-		api.movie.scan_movies('sabeltann', ['layout', 'block', 'anim', 'outout_cache', 'render', 'comp'])
+		#api.movie.scan_movies('kutoppen', ['layout', 'block', 'anim', 'outout_cache', 'render', 'comp'])
+		api.movie.scan_movies('sabeltann',  ['layout', 'block', 'anim', 'output_cache', 'render', 'comp'])
+		api.movie.scan_movies('kardemomme_pitch', ['layout', 'block', 'anim', 'output_cache', 'render', 'comp'])
 
 		MOVIES = Movie.query().filter(or_(Movie._info==None,
 	                                      Movie._info=='',
 		                                  Movie.info_date==None,
 	                                      Movie.info_date < Movie.file_date),
-		                              Movie.projectname.in_(['kutoppen', 'solan3'])).all()
+		                              Movie.projectname.in_(['sabeltann', 'kardemomme_pitch'])).all()
 
 		api.movie.set_movie_info(MOVIES, clear=True)
 

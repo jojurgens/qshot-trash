@@ -119,8 +119,8 @@ class GridLoader(object):
 			                                limit = limit,
 			                                query_name = 'q::GridLoader.load %s' % self.pageType)
 
-			if entity_list == 'FUCK OFF': # take hack
-				qshot.RAISE_HELL("breakpoint 2015-07-06 - entity_list2 == 'FUCK OFF'")
+			if entity_list == 'bloody reader_compat.load_takes hack': # take hack
+				#qshot.RAISE_HELL("bloody reader_compat.load_takes hack 2015-07-06 - entity_list2 == 'FUCK OFF'")
 				return
 			else:
 				entity_list2 = extract_entitylist(entity_list)
@@ -526,7 +526,7 @@ class GridLoader(object):
 		for id, shotassets in data.items():
 			inject[id] = {'id':id,
 			              'set': '', 'locations': '',
-			              qshot._RELX+'assets': shotassets}
+			              qshot.RELX+'assets': shotassets}
 
 			sets = [x for x in shotassets if x['type'].lower()=='set']
 			if sets:
@@ -544,7 +544,7 @@ class GridLoader(object):
 			if ent['id'] not in data.keys():
 				inject[ent['id']] = {'id':ent['id'],
 				                     'set': '<28912>', 'locations': '<28912>',
-				                     qshot._RELX+'assets': []}
+				                     qshot.RELX+'assets': []}
 
 
 		if self.project['code'].startswith('solan'):
@@ -579,11 +579,11 @@ class GridLoader(object):
 		import qshot.reader_compat as reader_compat
 
 		if self.pageType=='Take':
-			# totally lame, but load_takes() needs `self`, fix later
+			# Totally lame, but load_takes() needs `self`, fix later
 			reader_compat.load_takes(self, self.project['code'], filters,
 			                         step = grid.__dict__.get('STEPSTEPSTEP'),
 			                         load_id = None)
-			return 'FUCK OFF'
+			return 'bloody reader_compat.load_takes hack'
 
 		return qshot.reader2.GET_FUCKSHIT(self.pageType,
 		                                  self.project['code'],

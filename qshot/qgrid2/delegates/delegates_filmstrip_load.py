@@ -1,3 +1,5 @@
+from __future__ import print_function
+
 import time
 import qshot
 from qshot import loggers2 as loggers2, Path, STORAGE
@@ -12,7 +14,7 @@ import qshot.loggers2 as loggers2
 _LOGNAME = loggers2.getLogName(__file__)
 LOADLOG = loggers2.getLogger(_LOGNAME+'.ThumbLoad')
 LOADLOG.setLevel(qgridconfig.LOGLEVELS['filmstrip'])
-
+_DEBUG_PRINTING = qshot.debug.PRINTING.filmstrip_refreshThread
 
 def _getThumbnailPath(pathTemplate, thumbSize, globalGridOptions):
 	if '%' in pathTemplate:
@@ -113,40 +115,39 @@ class PixmapRefreshThread(QtCore.QThread):
 		i = 1
 		while i:
 			i += 1
-			if qshot.debug.PRINTING.filmstrip_refreshThread['iterations']:
+			if _DEBUG_PRINTING['iterations']:
 				if isVisible:
-					print '\nt/i: %i/%s %s' % (i, (round(time.time() - self.timePassed, 2) if self.timePassed else 'x'),
-						                       str(self).split(' ')[-1][:-1].replace('00','')),
+					print('\nt/i: %i/%s %s'
+					      % (i, (round(time.time() - self.timePassed, 2) if self.timePassed else 'x'),
+					         str(self).split(' ')[-1][:-1].replace('00','')),)
 			if self.timePassed==0:
 				# `ThumbnailBaseClass._onPixmapLoaded` hasn't updated
 				# `self.timePassed` yet, so nothing to do
-				if qshot.debug.PRINTING.filmstrip_refreshThread['timePassed']:
+				if _DEBUG_PRINTING['timePassed']:
 					print('timePassed is 0 (%i) %s' % ((i+1), self))
 				#time.sleep(1)
-				if isVisible:
+				if isVisible and _DEBUG_PRINTING['killThread']:
 					print('DIE MOTHAFUCKA 1')
 				break
 			else:
 				timePassed = time.time() - self.timePassed
 				if timePassed > 5:
-					if isVisible:
+					if isVisible and _DEBUG_PRINTING['killThread']:
 						print('DIE MOTHAFUCKA 2')
 					self.timePassed = 0
 					break
 
 				elif QtGui.QApplication.focusWidget() is None:
-					if qshot.debug.PRINTING.filmstrip_refreshThread['windowFocus']:
+					if _DEBUG_PRINTING['windowFocus']:
 						print('Window not focused %i (%s) %s' % (i+1, timePassed, self))
 					time.sleep(1)
 
 				elif isVisible:
 					#if timePassed < 6:
-					if qshot.debug.PRINTING.filmstrip_refreshThread['emit']:
+					if _DEBUG_PRINTING['emit']:
 						print('RefreshThread %i - Emit refresh (%s) %s' % (i+1, timePassed, self))
-					print('emit')
 					self.goBaby.emit(timePassed)
 
-					##focused = self.parent().hasFocus()
 					if timePassed < 0.45:
 						time.sleep(0.1)
 					if timePassed < 1:
@@ -156,7 +157,7 @@ class PixmapRefreshThread(QtCore.QThread):
 					else:
 						time.sleep(0.7)
 				else:
-					if qshot.debug.PRINTING.filmstrip_refreshThread['sleep']:
+					if _DEBUG_PRINTING['sleep']:
 						print('sleep %i (%s) %s' % (i+1, timePassed, self))
 					time.sleep(1)
 

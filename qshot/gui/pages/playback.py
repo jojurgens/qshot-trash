@@ -82,7 +82,8 @@ class PlaybackMixin(object):
 		if value=='False': value = False
 		self.app18.preferences2018.playPrefs[key] = value
 
-	def cmd_play(self, slectedOnly=False, step='', play_neighbors=False, do_play=True):
+	def cmd_play(self, slectedOnly=False, step='', play_neighbors=False,
+				 do_play=True, showBusyCursor=True):
 		self._debug('PLAY')
 		slected = self.get_selected_entities()
 		if self.page_type=='Task':
@@ -130,6 +131,13 @@ class PlaybackMixin(object):
 	                 error_callback = self.app18.gui.show_error) # step arg is 2.4
 		if rrvv and do_play:
 			rrvv.play()
+			if showBusyCursor:
+				# FIXME: This won't work when called from ToolBar buttons.
+				#        We have to set buttton as cursor target then.
+				# Maybe we don't want to show cursor when using RvPush?
+				qgrid = getattr(self, 'CONTROLLER', getattr(self, 'pageGrid'))
+				self.app18.gui.setBusyCursor(restore=1000,
+				                             widget=qgrid.views.currentView)
 
 		return rrvv
 
@@ -148,12 +156,6 @@ class PlaybackSettingsMenu(SettingsMenu):
 		self._actions_playWithQuicktime()
 		self.addSeparator()
 
-##		if CONFIG.debug2.rv_fullscreen:
-##			self.createAction('Play Fullscreen', 'fullscreen', None,
-##				       lambda x: self.setSettingsValue('fullscreen', x),
-##				       tooltip='Gooba gooba gooba.')
-##			self.addSeparator()
-
 		# audio
 		self.createAction('Load Audio', 'play_audio',
 		                  lambda x: self.setSettingsValue('play_audio', x),
@@ -171,7 +173,6 @@ class PlaybackSettingsMenu(SettingsMenu):
 			self._actions_dragonTakes()
 			self._actions_matte()
 
-##		self._actions_overlay()
 		self.addSeparator()
 		self._actions_handles()
 		self.addSeparator()
@@ -186,17 +187,18 @@ class PlaybackSettingsMenu(SettingsMenu):
 		                  tooltip="Don't play subshots.",
 		                  checked = settings['skip_subshots'])
 
-		# quicktime_in_rv
-##		if self.config_page['project']=="odd" and 'qshot-dev' in __file__:
-##			quicktime = self.createAction('Play Quicktimes in Rv', 'quicktime_in_rv', None,
-##				                   lambda x: self.setSettingsValue('quicktime_in_rv', x),
-##				                   tooltip='Quicktime sucks')
-##			quicktime.setChecked(PLAYBACK['quicktime_in_rv'])
-
 		self.createAction('Only Show Selected Step', 'show_selected_step_only',
 		                  lambda x: self.setSettingsValue('show_selected_step_only', x),
 		                  tooltip = "If no version exists for selected step, show latest version with any other step.",
 		                  checked = settings.get(c.show_selected_step_only, False))
+
+		self.addSeparator()
+
+		self.createAction('Faster Loading (hopefully)', c.RV_FAST,
+		                  lambda x: self.setSettingsValue(c.RV_FAST, x),
+		                  tooltip = "Sabeltann only: Play footage from a faster server",
+		                  checked = settings.get(c.RV_FAST, False))
+
 
 		if CONFIG.debug['show_menu_labels']:
 			qth.makeAction(self, 'm-2232')
@@ -322,30 +324,6 @@ class PlaybackSettingsMenu(SettingsMenu):
 			                  self._actionGroups['matte'],
 			                  checked=PLAYBACK['matte']=='matte_185_100',
 			                  parent=matteMenu)
-##			self.addSeparator()
-##			self.createAction('Crop', 'crop_185',
-##			                   lambda x: self.setSettingsValue('matte', 'crop_185'),
-##			                   self._actionGroups['matte'],
-##			                   checked=PLAYBACK.get('matte')=='crop_185',
-##			                   parent=matteMenu)
-
-##	def _actions_overlay(self):
-##		PLAYBACK = self.settings()
-##		actionGroup_fontSize = QtGui.QActionGroup(self)
-##		actionGroup_fontSize.setExclusive(True)
-##
-##		matteMenu = QtGui.QMenu(self)
-##		if matteMenu:
-##			matteMenu.setTitle("Text Overlay")
-##			self.addAction(matteMenu.menuAction())
-##
-##			fontSize = PLAYBACK.get('fontSize', 'medium')
-##			for code in ('medium', 'small', 'tiny'):
-##				self.createAction(code.capitalize(), code, actionGroup_fontSize,
-##				                   lambda x, c=code: self.setSettingsValue('fontSize', c),
-##				                   checked=fontSize==code,
-##				                   parent=matteMenu)
-
 
 	def _actions_dragonTakes(self):
 		PLAYBACK = self.settings()
@@ -372,7 +350,6 @@ class PlaybackSettingsMenu(SettingsMenu):
 			                  self._actionGroups['1k_5k_raw'],
 			                  checked=PLAYBACK['take_version']=='raw',
 			                  parent=dragonMenu)
-
 
 	def _actions_playbackFormat(self):
 		PLAYBACK = self.settings()
@@ -425,9 +402,6 @@ class PlaybackSettingsMenu(SettingsMenu):
 
 	def updateSettingsMenu(self):
 		options = self.settings()
-		##if CONFIG.debug2.RV_FULLSCREEN:
-		##	self._actions['fullscreen'].setChecked(options['fullscreen'])
-		###self._actions['fullscreen'].setEnabled(options['rvpush'] in (None,''))
 
 		self._actions['play_audio'].setChecked(options['play_audio'])
 
@@ -468,10 +442,6 @@ class PlaybackSettingsMenu(SettingsMenu):
 
 	def __commands():
 		pass
-
-##	def setValue(self, key, value):
-##		self.settings()[key] = value
-##		self.update()
 
 
 
@@ -536,6 +506,7 @@ class StepCombo(QtGui.QComboBox):
 			layout.addWidget(self)
 
 		self.fill(steps)
+		#self.app.setBusyCursor(restore=1000, widget=self)
 
 	def fill(self, steps):
 		self.steps = steps
@@ -596,26 +567,6 @@ class StepCombo(QtGui.QComboBox):
 
 	def getValue(self):
 		return str(self.currentText()).lower()
-##		add_action('Play Fullscreen', 'fullscreen', None,
-##		           lambda x: self.set_rv_option('fullscreen', x),
-##		           enabled=True)
-##		add_action('Mixed Playback: Date priority', 'play_audio', None,
-##                   lambda x: self.set_rv_option('version_priority', 'date'),
-##                   tooltip = ("Always play the newest version. If an Anim blast "
-##                              "is newer than a render, for example, the anim "
-##                              "blast will be played."))
-##
-##		add_action('Mixed Playback: Status priority', 'play_audio', None,
-##                   lambda x: self.set_rv_option('version_priority', 'status'),
-##                   tooltip = ("Always play the version that has the highest status. "
-##		                      "If the Anim task is Approved, and a Lighttask is "
-##		                      "In Progress, the blast will be played."))
-##
-##		add_action('Mixed Playback: Step priority', 'play_audio', None,
-##                   lambda x: self.set_rv_option('version_priority', 'step'),
-##                   tooltip = ("Always play the version that exists for the highest step. "
-##		                      "If there's a new, approved Anim blast, and an old, "
-##		                      "rejected render, the render will still be played."))
 
 
 #-------------------------------------------------------------------------------
@@ -652,9 +603,7 @@ def do_playlist(entity_type, entities, playback_settings, error_callback,
 		elif not any([e['source'] for e in playlist]):
 			if entity_type == 'Sequence':
 				message = ('None of the shots belonging to the selected sequences have\n'
-			               'associated image saequences. ')
-			#elif slectedOnly:
-			#	message = 'None of the selected shots have associated image sequences. '
+			               'associated image sequences. ')
 			elif entity_type == 'Take'\
 			     and not any([x['source']['length_real'] for x in playlist]):
 				message = ("The selected Take has no frames. If you know that it "
@@ -677,6 +626,8 @@ def do_playlist(entity_type, entities, playback_settings, error_callback,
 
 def select_rv_djv(entity_type, playlist, playback_settings):
 	"""
+	Currently unsupported!
+
 	Since we keep running out of Rv licenses quite often, I have added an option
 	to play image sequences with the open source player Djv. While it is a lot
 	more basic than Rv - it really ought to be sufficient in a lot of cases. Its
@@ -742,6 +693,7 @@ def do_rv(entity_type, entities, playback_settings, error_callback, step='',
 
 	play_with = select_rv_djv(entity_type, playlist, playback_settings)
 	if play_with == 'djv':
+		# Currently unsupported
 		import subprocess
 		if Path(playlist[0]['source']).ext == '.mov':
 			#imseq = playlist[0]['source']

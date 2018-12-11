@@ -18,7 +18,6 @@ __all__ = ['USERNAME',
 
 USERNAME = os.getenv('USER', os.getenv('USERNAME')).lower()
 DEV   = 'qshot-dev' in __file__   # Just enable various debug functionality, not features
-
 EXECUTABLE = 'python26-32'
 
 if '2.7' in sys.version:
@@ -40,7 +39,7 @@ HOSTNAME = _socket.gethostname().lower()
 LOCATION = 'home' if HOSTNAME=='joju' else 'oslo'
 
 
-def startup(): # print '\n'.join(sorted(sys.path))
+def startup():
 	"""
 	* Cleanup sys.path - sometimes there are too many qshot entries
 	* Convert forward slash to backward slash in sys.path (should of course
@@ -56,16 +55,6 @@ def startup(): # print '\n'.join(sorted(sys.path))
 			#if '/' in x:
 			FAEN.append(x.replace('/','\\'))
 		sys.path = FAEN
-
-# Remove any occurence of qshot from sys.path, in order to reset it
-# DEPRECATED 2017-12-20
-##	syspath = sys.path[:]
-##	for i, p in enumerate(sys.path):
-##		if 'qshot' in p and ROOT not in p:
-##			sys.path.pop(i)
-##		for x in (ROOT_PACKAGE, ROOT_EXTERNAL, (ROOT_EXTERNAL + os.sep + 'sqlalchemy')):
-##			if p !=x :
-##				syspath.append(p)
 
 	sys.path.insert(1, ROOT_PACKAGE)
 	sys.path.insert(2, ROOT_EXTERNAL)
@@ -218,51 +207,17 @@ class LoggedInUser(object):
 				else:
 					raise TypeError('user must be string, dict or database record')
 
-##	@classmethod
-##	def change_user(cls, user):
-##		from qshot.api import resolve_one
-##		user = resolve_one('User', user, precommit=False)
-##		cls.name = user.shortname
-##		cls.user = user
-##		cls.id = user.id
-##		cls.signature =cls._get_signature()
-
 	@classmethod
 	def clear(cls):
-		# Used by replace_sessions, since user instance on this wil belong to an expired session.
-		# Though seriously, why would we need this to be am SqlAlchemy instance?
+		# Used by replace_sessions, since user instance on this will belong to
+		# an expired session. Though seriously, why would we need cls._USER to
+		# be an SqlAlchemy instance?
 		cls._USER = None
 
 
-# ------------------------------------------------------------------------------
+# -----------------------------------------------------------------------------
 
-_SESSION = {'error_log':''}
-
-def _set_session_data():
-	import datetime as dt
-	_SESSION['started'] = dt.datetime.now()
-
-	import uuid as _uuid
-	UUID = str(_uuid.uuid1())
-	_SESSION['id'] = None
-
-	_SESSION['hostname'] = HOSTNAME
-
-	# Qvisten specific - are we in Oslo or at the stop motion studio
-	if _socket.gethostbyname(_SESSION['hostname']).split('.')[1] == '2'\
-	   and _SESSION['hostname'].lower() not in ('sm01','sm05','sm06','sm04','smunit11',
-	                                            'stasjon76','stasjon68'):
-		_SESSION['location'] = 'grini'
-	else:
-		_SESSION['location'] = 'oslo'
-
-		# wifi
-		# 10.3.1
-		# 10.4.1
-_set_session_data()
-
-
-def get_environment(sys_path=True):
+def get_environment(sys_path=True, minimal=False):
 	# C:\Python27\Lib\site-packages\pandas\util\_print_versions.py
 	import sys
 	import qshot
@@ -280,55 +235,54 @@ def get_environment(sys_path=True):
 	syspath2 = '\n'.join(syspath2)
 
 	version1 = qshot.__version__
-	version2 = qshot.__detailed_version__
+	version2 = qshot.__version__
 	if version2 and version2!=version1:
 		version2 += '\n'
 
-	#started = _SESSION['started']
-	#tdelta = dt.datetime.now() - _SESSION['started']
-	import qshot.lib.timedate as td
-	#import qshot.lib.helpers as h
-
-	uptime = (dt.datetime.now() - _SESSION['started']).seconds
-	#uptime_time_ago_1 = h.time_ago(uptime) # 48 years ago
-	#uptime_time_ago_2 = td.time_ago(uptime) # 47.8 years ago
-	#uptime_time_sec2str_1 = td.sec2str(uptime, shortname=True, strip_seconds=1) # 3 min
-	#uptime_time_sec2str_2 = td.seconds_to_string(uptime) # 3 min, 4 sec
-
+	uptime = (dt.datetime.now() - _qshot_bootstrap._STARTED).seconds
+	if uptime > 3600 * 4:
+		uptime_pretty = '{:.1f} hours'.format(uptime / 60.0 / 60.0)
+		uptime_str = '{} ({:.1f} minutes)'.format(uptime_pretty, uptime / 60.0)
+	else:
+		uptime_str = ('{0:.1f} minutes'.format(uptime / 60.0))
 	data = dict(#qshot_version_string = version1,
-	            qshot_version         = qshot.__detailed_version__,
-	            started               = _SESSION['started'],
-	            uptime                = uptime,
-	            uptime_pretty         = td.sec2str(uptime, shortname=True, strip_seconds=1),
+	            qshot_version         = qshot.__version__,
+	            started               = _qshot_bootstrap._STARTED,
+	            uptime_seconds        = uptime,
+	            #uptime                = uptime_str,
+	            uptime_pretty         = uptime_str,
 	            sqlalchemy_version    = sqlalchemy.__version__,
-
 	            python_version        = sys.version,
 	            qshot_path            = os.path.dirname(str(qshot).split("'")[3]),
 	            mysqldb_path          = os.path.dirname(str(MySQLdb).split("'")[3]),
 	            sqlalchemy_path       = os.path.dirname(str(sqlalchemy).split("'")[3]),
-	            #env = env,
 	            syspath               = syspath,
 	            syspath2              = syspath2,
 	            mysql_host            = qshot.database_config.hostname,
-	            hostname              = _SESSION['hostname'],
-	            username              = qshot.USERNAME)
+	            hostname              = HOSTNAME,
+	            username              = USERNAME,
+	            user                  = '',
+	            qt_binding            = '',
+	            qt_binding_path       = '',
+	            )
 	try:
 		import qshot.qt
 		data.update({
 	            'qt_binding': qshot.qt.__version__,
 	            'qt_binding_path': qshot.qt.__versiondata__['binding_path']})
+		usr = LoggedInUser.user
+		data['user'] = u'%s (%s/%s)' % (usr.name_os, usr.shortname, usr.id)
 	except:
-		data.update({
-	            'qt_binding': None,
-	            'qt_binding_path': None})
+		pass
 
 	message = ('qshot {qshot_version})\n'
 	           '{qshot_path}\n'
 	           '\n'
 	           'Host Name: {hostname}\n'
 	           'User Name: {username}\n'
+	           'Logged in User: {user}\n'
 	           'Started: {started}\n'
-	           'Uptime: {uptime_pretty} ({uptime} seconds)\n'
+	           'Uptime: {uptime_pretty} ({uptime_seconds} seconds)\n'
 	           '\n'
 	           'DB Server: {mysql_host}'
 	           '\n'
@@ -355,7 +309,7 @@ def get_environment(sys_path=True):
 	        tr('User Name:', data['username']),
 	        tr('Started:', data['started']),
 	        tr('', ''),
-	        tr('Uptime:', '%s (%s seconds)' % (data['uptime_pretty'], data['uptime'])),
+	        tr('Uptime:', '%s (%s seconds)' % (data['uptime_pretty'], data['uptime_seconds'])),
 	        tr('', ''),
 	        tr('Database Server:', data['mysql_host']),
 	        tr('', ''),
@@ -381,22 +335,21 @@ def get_environment(sys_path=True):
 	html.append('</table>')
 	data['text'] = message
 	data['html'] = '\n'.join(html)
+
+	if minimal:
+		keys = ['hostname', 'mysql_host', 'python_version', 'qshot_path',
+		        'qshot_version',  'sqlalchemy_version', 'username', 'uptime_seconds']
+		for k in data.keys():
+			if k not in keys:
+				data.pop(k)
 	return data
-
-
-def _save_session_info():
-	"""deprecated"""
-
-def _update_session_info(column, value):
-	"""deprecated"""
-
 
 def check_drive_mapping(mainWindow): # qvisten specific
 	missing = []
 	import qshot
 	check_drives = ('S:/','N:/','P:/')
 
-	if qshot.HOSTNAME=='joju': #jo@home
+	if qshot.HOSTNAME=='joju': # jo@home
 		check_drives = ('S:/','N:/')
 
 	for drive in check_drives:

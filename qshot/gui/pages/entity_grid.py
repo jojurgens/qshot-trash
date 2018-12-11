@@ -40,23 +40,11 @@ class PageGrid(qgrid_controller.Controller):
 		import qshot.core.application
 		assert (isinstance(APPX, qshot.core.application.Application)
 		        or any([x in str(APPX) for x in ('PublishApp', 'QcutApp', 'QshotApp')]))
-		##assert isinstance(project, dict) or 'CachedEntity' in str(project)
-
-		# no, don't register this class. Parent class Controller already does that
-		#self.appx = qshot.core.connect_to_app2(self, APPX, 'PageGrid')
-		#assert self in self.appx.registry.connected_dict['PageGrid']
-
-##		#self._DADDY = DADDY # never accessed?
-##		self.CONTROLLER = self # Needed for backwards compatibility
 
 		# The methods in GridInject really belong to the main PageGrid class, but we
 		# keep them in a separate class for the time being
 		self.gridUpdater = GridInject(self)
-##		self._pageGui = DADDY
-##		if hasattr(DADDY, 'DADDY'):
-##			self._parentPage = DADDY.DADDY
-##		else:
-##			self._parentPage = 'UUUUUNKNOOOOOOOOOOWN'
+
 		self.gridConfig = gridConfig
 		self.page_type = page_type
 		self.projectname = projectname
@@ -64,7 +52,6 @@ class PageGrid(qgrid_controller.Controller):
 		self.modules = modules or {}
 		if not qshot.beta.SHARE_DATA:
 			self.ENTITY_LIST2 = []
-##		self.RECEIVED = []
 		self._selected_rows = []
 		self._subtabNameHack = subtabNameHack
 		self._logName = logName
@@ -182,9 +169,11 @@ class PageGrid(qgrid_controller.Controller):
 
 	# The view/view2 method should be deprecated, but needed for backwards compatibility
 	def view(self):
+		qshot.RAISE_HELL('grid.view()')
 		return self.views.currentView
 
 	def view2(self):
+		qshot.RAISE_HELL('grid.view2()')
 		return self.views.currentView
 
 	# replacing with this, just so we can find the usages more easily
@@ -275,13 +264,13 @@ class GridInject(object):
 		# Update tasks that already exist on entities
 		for entity_id, newtask in tasks.items():
 			row = self.daddyGrid.DATA.find_one('id', entity_id)
-			tasklist = row[qshot._RELX+'tasks']
+			tasklist = row[qshot.RELX+'tasks']
 			existing_task = [t for t in tasklist if t['id']==newtask['id']]
 			if existing_task:
 				existing_task[0].update(newtask)
 			else:
 				#orphans[entity_id] = newtask
-				row[qshot._RELX+'tasks'].append(newtask)
+				row[qshot.RELX+'tasks'].append(newtask)
 			row._rowCachedAttributes18.clear()
 
 	def updateRows(self, updatedEntities, highlight=False,
@@ -307,7 +296,7 @@ class GridInject(object):
 			for k, v in ent.items():
 				if k in ('tasks', 'assets'):
 					# api.EntityList stupidity hack
-					ent[qshot._RELX+k] = ent.pop(k)
+					ent[qshot.RELX+k] = ent.pop(k)
 					qshot.RAISE_HELL('TASKS/ASSETS')
 
 		self._log.debug('updateRows (%i entities), caller: %s' % (len(updatedEntities), caller))
@@ -327,7 +316,7 @@ class GridInject(object):
 					if qshot._QGRID_ENTITY: # breakpoint 2018-05-14
 						rowdata.set_relationship_attr(key, inject_data, use_list=False)
 					else:
-						rowdata[qshot._RELX+key] = inject_data
+						rowdata[qshot.RELX+key] = inject_data
 				elif key=='assets':
 					qshot.RAISE_HELL('Copied this from injectColumn2017 - not in use yet')
 					# Cheap hack. We used to have separate html colors for this
@@ -336,7 +325,7 @@ class GridInject(object):
 					if qshot._QGRID_ENTITY:
 						rowdata.set_relationship_attr(key, inject_data, use_list=False)
 					else:
-						rowdata[qshot._RELX+key] = inject_data
+						rowdata[qshot.RELX+key] = inject_data
 				elif key not in ('id', 'entity_type'):
 					currentData[key] = value
 
@@ -407,7 +396,7 @@ class GridInject(object):
 		dataNewStyle = []
 		if key in ('tasks', 'assets'):
 			# api.EntityList stupidity hack
-			key = qshot._RELX+key
+			key = qshot.RELX+key
 		for id, value in new_data.items():
 			dataNewStyle.append({'id': id, key: value})
 		self.daddyGrid.DATA.updateRows(dataNewStyle)
@@ -454,7 +443,7 @@ class GridInject(object):
 				if qshot._QGRID_ENTITY:
 					rowdata.set_relationship_attr(key, inject_data, use_list=False)
 				else:
-					rowdata[qshot._RELX+key] = inject_data
+					rowdata[qshot.RELX+key] = inject_data
 
 			elif key=='assets':
 				# Cheap hack. We used to have separate html colors for this
@@ -463,7 +452,7 @@ class GridInject(object):
 				if qshot._QGRID_ENTITY:
 					rowdata.set_relationship_attr(key, inject_data, use_list=False)
 				else:
-					rowdata[qshot._RELX+key] = inject_data
+					rowdata[qshot.RELX+key] = inject_data
 				continue
 			else:
 				C.grSave_saveTask # debugging

@@ -496,7 +496,7 @@ def _spacer(layout, width, height):
 def _demo():
 	import qshot.application
 	class App(qshot.application.QshotApp):
-		__id__ = ['qScripts','PageLayoutDemo']
+		__id_2018__ = [qshot.__id2__,'PageLayoutDemo']
 
 	class SubTabs(QtGui.QTabWidget):
 		def __init__(self, parent):
@@ -513,7 +513,7 @@ def _demo():
 			self.resize(250, 900)
 
 		def setupUi(self):
-			self.pageLayout = PageLayout(None, App(),
+			self.pageLayout = PageLayout(None, App(id_2018=['qshot-demo','PageLayoutDemo']),
 			                             objectName2018 = 'PageLayoutDemo',
 			                             sidebar_width = 200,
 			                             projectname = 'ViggoVaskerTissen',
