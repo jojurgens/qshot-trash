@@ -29,6 +29,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ('projectname',     'Project',          'str',      False,      {}),
 			('link_code',       'Entity',           'str',      False,      {'dataSetter': self._get_entity,
 		                                                                     'cellDelegateClass': note_delegates.NoteIconDelegate}),
+			('sequence',       'Sequence',          'str',      False,      {'dataSetter': self._get_sequence}),
 		    task_columns.TaskStepColumn(gridConfig=666, width=20, hidden=True),
 		    ('author',          '',                 'str',      False,      {}),
 			('closed',          '',                 'bool',     False,      {}),
@@ -148,6 +149,15 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    'pixmap': self._entityTypeIcons.get(data['linked_entity_type'])
 		}
 		return result
+
+	def _get_sequence(self, item, rowObject, colConfig, rowData):
+		if rowData['linked_entity_type']=='Shot':
+			seq = rowData['link_code'].split('_')[0]
+			if seq:
+				result = dict((k, seq) for k in ('value','sort','display','group'))
+				return result
+		return qgrid_columns.EMPTY_CELL
+
 
 	def _greyIfClosed(self, key, item, rowObject, colConfig, rowData):
 		result = {
