@@ -11,7 +11,6 @@ try:
 	from _qshot_global_config import DATABASE as DATABASE_SETTINGS
 	sys.path.pop(0)
 except Exception as err:
-	print(repr(err))
 	DATABASE_SETTINGS = {}
 
 if os.getenv('QSHOT_SQLITE', False):

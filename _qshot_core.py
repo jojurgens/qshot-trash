@@ -24,6 +24,23 @@ if not os.path.exists(_version_txt):
 	_version_txt = os.path.dirname(os.path.dirname(__file__)) + '/version.txt' # cxfreeze
 
 
+_DIE_ON_ALL  = False #'qshot-dev' in __file__
+def catch_errors(func):
+	def wrapper(*args, **kw):
+		if _DIE_ON_ALL:
+			res = func(*args, **kw)
+		else:
+			try:
+				res = func(*args, **kw)
+			except Exception as err:
+				import qshot.lib.error_handling as liberr
+				stakk = liberr.stacktrace(err)
+				print 'CAUGHT ERROR: '+repr(err)
+				return
+		return res
+	return wrapper
+
+
 class Engine(object):
 	def __init__(self, errorlogger=''):
 		#self.database_config = database_config.get_config()
@@ -478,7 +495,7 @@ class Application(object):
 		return popup
 
 
-
+	@catch_errors
 	def setBusyCursor(self, restore=None, widget=None):
 		"""Set the cursor to BusyCursor on App's window. Optionally run a timer
 		that restores to ArrowCursor after given amount of time (in milliseconds),
@@ -486,7 +503,10 @@ class Application(object):
 		restored there"""
 		from qshot.qt import Qt, QtCore
 		if widget is None:
-			widget = self.window.centralWidget()
+			try:
+				widget = self.window.centralWidget()
+			except:
+				widget = self.window
 		widget.setCursor(Qt.BusyCursor)
 		if restore:
 			if not isinstance(restore, int):
@@ -496,6 +516,7 @@ class Application(object):
 			QtCore.QTimer.singleShot(restore,
 			                         lambda: widget.setCursor(Qt.ArrowCursor))
 
+	@catch_errors
 	def setArrowCursor(self):
 		from qshot.qt import Qt
 		self.window.setCursor(Qt.ArrowCursor)
