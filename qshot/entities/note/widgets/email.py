@@ -16,6 +16,7 @@ class EmailForm(QtGui.QWidget):
 		self.ui = ui.Ui_Form()
 		self.ui.setupUi(self)
 		self.ui.button_send_mail.clicked.connect(self.sendMail)
+		self.ui.button_cancel_mail.clicked.connect(self.cancelMail)
 		self.ui.spinnerWidget.hide()
 
 		from spinner_overlay import Overlay
@@ -87,6 +88,8 @@ class EmailForm(QtGui.QWidget):
 		# @093 Signals to App experiment
 		self.sig2018_sendMail.emit(args)
 
+	def cancelMail(self):
+		self.setSendingMailState(False)
 
 	def setSendingMailState(self, state):
 ##		self._restoreTimer = \
@@ -102,8 +105,10 @@ class EmailForm(QtGui.QWidget):
 		else:
 			self.hide()
 			self.overlay.hide()
-			self.overlay.killTimer(self.overlay.timer)
+			if hasattr(self.overlay, 'timer'):
+				self.overlay.killTimer(self.overlay.timer)
 			self.ui.email_comment.setText('')
+			self.ui.email_recipients.clear()
 			#self.ui.spinnerWidget.hide()
 			#self.ui.spinnerWidget.stopAnimation()
 
