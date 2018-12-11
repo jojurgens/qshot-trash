@@ -40,7 +40,8 @@ def show_logwindow():
 	import qshot.loggers
 	qshot.loggers.LOGGING = True
 	import subprocess
-	subprocess.Popen('"%s" "%s/logview/logview3.pyw"' % (qshot.PYTHONW, qshot.ROOT_EXTERNAL))
+	subprocess.Popen(r'"%s" "C:\qvisten_pipeline\qshot_testing\qshot-3_64\external\logview\MAIN.pyw"'
+	                 % qshot.PYTHONW)
 
 
 def build_reload_button(parent):
