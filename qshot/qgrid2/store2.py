@@ -719,7 +719,7 @@ class _FlatGroupList(object):
 					groupSortValue = 'zzzzzzz'
 
 		if not groupValue:
-			groupValue = 'n*ne'
+			groupValue = 'None'
 			SET_GROUP_VALUE = 7
 		return groupValue, groupSortValue
 

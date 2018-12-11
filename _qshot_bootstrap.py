@@ -3,7 +3,7 @@ import os, sys, socket, time, datetime
 
 __version__ = '3.0-beta44c'
 __detailed_version__ = __version__ # backwards compatibility hack
-__doc_version__ = '3.0-beta44b'
+__doc_version__ = '3.0-beta44c'
 __previous_version__ = '3.0-beta42c'
 
 __author__ = 'Jo Jurgens'
