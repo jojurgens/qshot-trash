@@ -79,7 +79,7 @@ def create_mayafile(ctx_ent, step='', filepath='',
 
 	if not template:
 		tpl = MayaFileTemplates(project)
-		template = tpl.asset()
+		template = tpl.asset(step)
 
 	if filepath.ext == '.ma':
 		text = inject_metadata(template, step, entity, write=False)
@@ -93,7 +93,7 @@ class MayaFileTemplates(object):
 	def __init__(self, project):
 		self.project = project
 
-	def asset(self, step):
+	def asset(self, step=''):
 		pth = ('%s/.config/default_files/asset_startfile'
 		       % self.project['path_root'])
 
