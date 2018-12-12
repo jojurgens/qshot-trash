@@ -233,7 +233,8 @@ class _DragDropMixin(QtCore.QObject):
 
 			itemAt = indexAt.internalPointer()
 			if itemAt and not itemAt.isGroupingRow:
-				colConfigX, cellDataX = itemAt.rowInfo(['col','cell'], index2017=indexAt,
+				colConfigX, cellDataX, rowDataX = itemAt.rowInfo(['col','cell','row'],
+				                                                 index2017=indexAt,
 				                                       caller='View._mouseMoveEvent')
 
 				if colConfigX.datatype=='bool': # 2.6.5 gridCheckBox
@@ -257,6 +258,7 @@ class _DragDropMixin(QtCore.QObject):
 				if not itemAt or itemAt.isGroupingRow:
 					self._underCursor['index'] = indexAt
 					self._underCursor['data'] = None
+					self._underCursor['rowData'] = None
 				else:
 					if colConfigX.datatype=='filmstrip' or isinstance(self, ListView):
 						# Emit dataChanged, so that the filmstrip updates (perhaps we can use repaint?)
@@ -267,6 +269,7 @@ class _DragDropMixin(QtCore.QObject):
 							self.model().dataChanged.emit(indexAt, indexAt)
 					self._underCursor['index'] = indexAt
 					self._underCursor['data'] = cellDataX
+					self._underCursor['rowData'] = rowDataX
 
 		if self._resizingColumns:
 			self._updateThumbnailSize()
@@ -811,7 +814,7 @@ class _ViewBase(_DragDropMixin):
 		isinstance(self.CONTROLLER, controller.Controller) # ide helper
 
 		self.viewManager = viewManager
-		self._underCursor = {'index': None, 'data': None}
+		self._underCursor = {'index': None, 'data': None, 'rowData': None}
 		self._classes = classes or {}
 		self.isEditing = False
 
