@@ -638,6 +638,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				break
 			else:
 				some_obscure_bug = True
+					# Goddamn #3446
 
 		self.DADDY.newNoteBox.reset()
 
@@ -650,8 +651,9 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				self.popups['step'].hide()
 				self.popups['step'].deleteLater()
 				self.popups['step'] = None
+
 		if some_obscure_bug:
-			if qshot.LoggedInUser.user.shortname.lower() in ('martina', 'jo'):
+			if qshot.LoggedInUser.user.shortname.lower() in ('bjarfe', 'jo'):
 				# Goddamn #3446
 				self.NoteApp.gui.show_warning(
 				    'Some obscure bug happened. Please tell Jo EXACTLY what you were doing', 'Stupid debug')

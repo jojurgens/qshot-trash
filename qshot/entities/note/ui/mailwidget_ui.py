@@ -1,4 +1,5 @@
 
+from qshot import ROOT_PACKAGE
 from qshot.qt import QtCore, QtGui
 def tr(x, text, *xxx):
 	return text
@@ -12,6 +13,10 @@ utf = unicode
 _fromUtf8 = unicode
 
 class Ui_Form(object):
+
+	def __getitem__(self, key):
+		return self.__dict__[key]
+
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
 		Form.resize(253, 145)
@@ -50,6 +55,27 @@ class Ui_Form(object):
 		self.spinnerWidget.setObjectName(_fromUtf8("spinnerWidget"))
 		self.horizontalLayout.addWidget(self.spinnerWidget)
 
+		self.button_cancel_mail = QtGui.QPushButton(Form)
+		self.button_cancel_mail.setMinimumSize(QtCore.QSize(69, 0))
+		self.button_cancel_mail.setStyleSheet(_fromUtf8("QPushButton {\n"
+"	padding: 7px;\n"
+"	font-weight: bold;\n"
+"    background: gray;\n"
+"    color:  white;\n"
+"    border: solid 1px #20538D;\n"
+"    border-radius: 4px;\n"
+" }\n"
+"QPushButton::hover {\n"
+"    background: orange;\n"
+"	color: black;\n"
+" }\n"
+"QPushButton::disabled {\n"
+"    background:  rgb(85,85,85);\n"
+"	color:  rgb(125,125,125);\n"
+" }"))
+		self.button_cancel_mail.setObjectName(_fromUtf8("button_cancel_mail"))
+		self.horizontalLayout.addWidget(self.button_cancel_mail)
+
 		self.button_send_mail = QtGui.QPushButton(Form)
 		self.button_send_mail.setMinimumSize(QtCore.QSize(69, 27))
 		self.button_send_mail.setMaximumSize(QtCore.QSize(16777215, 27))
@@ -84,6 +110,7 @@ class Ui_Form(object):
 		Form.setWindowTitle(_translate("Form", "Form", None))
 		self.label_email_to.setText(_translate("Form", "To:", None))
 		self.email_comment.setPlaceholderText(_translate("Form", "Short Comment", None))
+		self.button_cancel_mail.setText(_translate("Form", "Cancel", None))
 		self.button_send_mail.setText(_translate("Form", "Send", None))
 
 from qshot.gui.widgets.userWidgets import SgTag_UserWidget
