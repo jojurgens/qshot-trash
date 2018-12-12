@@ -1001,4 +1001,4 @@ def _commit():
 
 
 if __name__=='__main__':
-	__cleanup_files('elias')
+	task_set_thumbnail_shot('dyreparken_safaricamp')

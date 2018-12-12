@@ -53,4 +53,6 @@ def main(jobids=None):
 	set_memory_limit(jobids)
 
 if __name__=='__main__':
-	main([241729])
+	while 1:
+		main()
+		time.sleep(10)

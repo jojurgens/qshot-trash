@@ -41,6 +41,11 @@ def fix_retired_tasks(entities):
 					metadata = eval(t._metadata)
 				else:
 					metadata = {}
+				if isinstance(metadata, list):
+					# Huh?
+					metadata = {
+					    'old_metadata': metadata
+					}
 				metadata.update({'retire_error': {'link_type': t.link_type,
 				                                  'project':   t.project_id,
 				                                  'asset':     t.asset_id,
