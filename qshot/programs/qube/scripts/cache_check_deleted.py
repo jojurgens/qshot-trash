@@ -61,14 +61,6 @@ def check_deleted():
 				SESSION.commit()
 	print 'Done'
 
-"""
-SELECT id,NAME,STATUS,status_override,waiting,running,fucked,complete FROM renderjob WHERE NAME LIKE 'kutoppen%arnold%' AND NAME NOT LIKE '%jo)%' AND status_override='deleted'
-
-UPDATE renderjob SET status_override='killed' WHERE NAME LIKE 'kutoppen%arnold%' AND status_override='deleted' AND STATUS='killed'
-
-UPDATE renderjob SET status_override='killed' WHERE NAME LIKE 'kutoppen%arnold%' AND status_override='deleted' AND waiting>0 AND complete>0
-"""
-
 if __name__=='__main__':
 	while 1:
 		check_deleted()

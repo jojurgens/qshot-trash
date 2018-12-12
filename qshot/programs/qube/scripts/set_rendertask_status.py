@@ -14,6 +14,9 @@ QB_COMPL = 'complete'
 MAX_SYNCPOINT_OFFSET = 600
 
 class SetRenderStatus(object):
+	"""
+	Some kind'a system for setting statuses on render jobs in Qshot.
+	Don't remember quite how it works. This probably isn't in use."""
 	def __init__(self, syncpoint, renderjobs=None, taskdict=None):
 		self.syncpoint = syncpoint
 		self.result = []

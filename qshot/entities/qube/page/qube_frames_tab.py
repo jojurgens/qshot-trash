@@ -126,14 +126,14 @@ class QubeFramesTab(tabs.PagePanel):
 
 	def loadPanel(self, parentPageData):
 		import qshot.programs.qube.qube_db as qdb
-		import qshot.programs.qube.qube_jobinfo3 as jobinf
+		import qshot.programs.qube.qube_jobinfo3 as qube_jobinfo3
 		import qb
 		if not parentPageData[0]['job_id']:
 			self.clear()
 			return
 		jobs = qb.jobinfo(['agenda', 'subjobs'], {'id': int(parentPageData[0]['job_id'])})
-		#jobinf.
-		jobdata = jobinf.get_jobs(jobs)
+		#qube_jobinfo3.
+		jobdata = qube_jobinfo3.get_jobs(jobs)
 		jobdata
 		#agendas = [x['agenda'] for x ]
 		for ag in jobdata[0]['agenda']:

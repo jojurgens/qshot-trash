@@ -21,34 +21,13 @@ def __get_syncpoint():
 	return qube_highest, cache_highest
 
 def cache_job(qube_jobs, count_offset=0, total_count=0):
-	"""Create new jobs in cache, then run ``_do_update_jobs_api()``"""
+	"""
+	Create new jobs in cache, then run ``update_jobcache() on given jobs
+	(both new and existing entries)``
+	"""
 	tm = time.time()
-
-	def _fetch_cached_jobs(qube_jobs):
-		""" Fetch any jobs already cached in the renderjob table """
-		ids = [x['id'] for x in qube_jobs]
-		cached_jobs_query = ("SELECT * FROM renderjob WHERE id IN (%s)"
-			                % ','.join(map(str,ids)))
-		cached_jobs = sqh.execute(cached_jobs_query)
-		cached_jobs = dict((x['id'],x) for x in cached_jobs)
-		return cached_jobs, cached_jobs_query
 	cached_jobs, cached_jobs_query = _fetch_cached_jobs(qube_jobs) # Fetch any jobs already cached in the renderjob table
 
-	# --------------------------------------------------------------------------
-	def _insert_new_jobs_in_cache(qube_jobs, cached_jobs):
-		""" Create new jobs in cache"""
-		new_jobs = False
-		for qjob in qube_jobs:
-			# Insert records in cache table for any new jobs that haven't previously been cached
-			if qjob['id'] not in cached_jobs:
-				statement = ("INSERT INTO `renderjob`"
-					         " (`id`, `name`, `user`, `groups`, `dirty`, `complete`)"
-					         " VALUES ({id},'{name}','{user}','{groups}', 1, 0)").format(**qjob)
-				statement = statement.replace("'None'",'NULL').replace(' None,','NULL,')
-				print statement.replace('VALUES ','\n    VALUES ')+'\n'
-				sqh.execute(statement)
-				new_jobs = True
-		return new_jobs
 	new_jobs = _insert_new_jobs_in_cache(qube_jobs, cached_jobs) # Create new jobs in cache
 	# --------------------------------------------------------------------------
 
@@ -65,31 +44,43 @@ def cache_job(qube_jobs, count_offset=0, total_count=0):
 		cached_job = cached_jobs[qjob['id']]
 
 		print '%i of %i: %s / %s' % (i+count_offset, total_count, qjob['id'], qjob['name'])
-		_do_update_jobs_api(qjob, cached_job)
+		update_jobcache(qjob, cached_job)
 
+def _fetch_cached_jobs(qube_jobs):
+	""" Fetch any jobs already cached in the renderjob table """
+	ids = [x['id'] for x in qube_jobs]
+	cached_jobs_query = ("SELECT * FROM renderjob WHERE id IN (%s)"
+                        % ','.join(map(str,ids)))
+	cached_jobs = sqh.execute(cached_jobs_query)
+	cached_jobs = dict((x['id'],x) for x in cached_jobs)
+	return cached_jobs, cached_jobs_query
 
-def setvalue(qjob, cjob, k):
-	old_value, new_value = cjob[k], qjob[k]
-	if k in ['timestart', 'timesubmit', 'timecomplete']:
-		old_value, new_value = str(cjob[k]), str(qjob[k])
-		if new_value.startswith('2000'):
-			return
-	if old_value != new_value:
-		statement = (("UPDATE renderjob SET %s='%s', dirty=1"
-			          " WHERE id=%i;") % (k, new_value, cjob['id']))
-		print ('    Change `{k}` from {old} to {new} on job {jobid}'
-		       .format(k=k, old=old_value, new=new_value, jobid=cjob['id']))
-		sqh.execute(statement)
-		return [k, old_value, new_value]
-	return []
+def _insert_new_jobs_in_cache(qube_jobs, cached_jobs):
+	""" Create new jobs in cache"""
+	new_jobs = False
+	for qjob in qube_jobs:
+		# Insert records in cache table for any new jobs that haven't previously been cached
+		if qjob['id'] not in cached_jobs:
+			statement = ("INSERT INTO `renderjob`"
+		                 " (`id`, `name`, `user`, `groups`, `dirty`, `complete`)"
+		                 " VALUES ({id},'{name}','{user}','{groups}', 1, 0)").format(**qjob)
+			statement = statement.replace("'None'",'NULL').replace(' None,','NULL,')
+			print statement.replace('VALUES ','\n    VALUES ')+'\n'
+			sqh.execute(statement)
+			new_jobs = True
+	return new_jobs
 
-def _do_update_jobs_api(qjob, cjob):
+def update_jobcache(qjob, cjob):
+	"""
+	* Convert Qube timestamps to datetime (should use both)
+	* Update tally columns - running, complete, waiting etc
+	* Saves a pickle of the job data - including agendas and subjobs
+	* Runs  arnie.extract_arnold_info_from_agenda() in order to extract max cpu
+	  use and total memory peak values
+   """
 ##	if SAVE_CACHE:
-##		cache = Path(r'S:\pipeline\resources\qube_cache\%i\%i.pickle'
-##		             % (int(round(qjob['id']/1000)*1000), qjob['id']))
-##		if cache.exists():
-##			print 'skip',qjob['id']
-##			return
+##		cache = Path(r'S:\pipeline\resources\qube_cache\%i\%i.pickle' % (int(round(qjob['id']/1000)*1000), qjob['id']))
+##		if cache.exists(): print 'skip',qjob['id'] return
 
 	tm = time.time()
 	if isinstance(qjob, (int, long)):
@@ -116,6 +107,7 @@ def _do_update_jobs_api(qjob, cjob):
 
 	# Get Arnold info
 	if 'arnold' in qjob['name']:
+		# read each agenda entry on job and extract a few things from tyhe log highlights
 		arninfo = arnie.extract_arnold_info_from_agenda(qjob)
 		if arninfo:
 			if cjob['peak'] != arninfo['highest_peak'] and arninfo['highest_peak'] not in (None,-1, 0):
@@ -131,6 +123,22 @@ def _do_update_jobs_api(qjob, cjob):
 				print(('    Change cpu_use on job {id} from {old_cpu} to {highest_cpu_use}: ')
 				      .format(old_peak=cjob['peak'], old_cpu=cjob['cpu_use'], **arninfo))
 				sqh.execute(statement)
+
+
+def setvalue(qjob, cjob, k):
+	old_value, new_value = cjob[k], qjob[k]
+	if k in ['timestart', 'timesubmit', 'timecomplete']:
+		old_value, new_value = str(cjob[k]), str(qjob[k])
+		if new_value.startswith('2000'): # datetime error in Qube db
+			return
+	if old_value != new_value:
+		statement = (("UPDATE renderjob SET %s='%s', dirty=1"
+			          " WHERE id=%i;") % (k, new_value, cjob['id']))
+		print ('    Change `{k}` from {old} to {new} on job {jobid}'
+		       .format(k=k, old=old_value, new=new_value, jobid=cjob['id']))
+		sqh.execute(statement)
+		return [k, old_value, new_value]
+	return []
 
 def pickle_job(qbjob):
 	jobdata = {}
@@ -204,9 +212,9 @@ def _update_tally(qjob, cjob):
 
 def main(jobids=None, updatedAfter=60, chunksize=100, **kwargs):
 	"""
-	* ``updatedAfter`` can be number of minutes or a datetime instance.
-
-	Arguments use camel case, since that's what qb.jobinfo does.
+	Save various info about Qube jobs in Qshot's RenderJob table.
+	Either pass list of jobs/job ids, or use ``updatedAfter`` to specify a
+	 date or number of seconds.
 	"""
 	# FixMe: Exact same code for getting jobs in qube_cache and arnold_info
 	# FixMe: Should yield job chunks
@@ -247,6 +255,7 @@ def main(jobids=None, updatedAfter=60, chunksize=100, **kwargs):
 		count_offset += len(jobs)
 
 if __name__=='__main__':
+	main([243026])
 	main(updatedAfter=60*10*24, chunksize=100)
 	# jobinfo2 failed on 156167-156230 , where='id>156230'
 	#main(jobids=(226941, 226944, 226952, 226976, 226979, 226982, 227226, 227457))#(226934, 226931 , 226934, 226947, 220535))

@@ -37,10 +37,10 @@ def extract_arnold_info_from_agenda(job, tables=True, in_place=True):
 	agendas = []
 	for work in job['agenda']:
 		if work.get('timetotal'):
-			titstotal = work['timetotal'].seconds
+			timetotal_sec = work['timetotal'].seconds
 		else:
-			titstotal = 0
-		work['titstotal'] = titstotal
+			timetotal_sec = 0
+		work['timetotal_sec'] = timetotal_sec
 
 		if not work['resultpackage'] or 'highlights' not in work['resultpackage']:
 			work['summary'] = {'host': work['host'].capitalize(),
@@ -59,10 +59,10 @@ def extract_arnold_info_from_agenda(job, tables=True, in_place=True):
 			work['summary'] = {'host': work['host'].capitalize(),
 			                   'peak': peak or 0,
 			                   'cpu': cpu or 0}
-			if work['titstotal']==0:
+			if work['timetotal_sec']==0:
 				work['summary']['timetotal_mins'] = 0
 			else:
-				work['summary']['timetotal_mins'] = work['titstotal'] / 60
+				work['summary']['timetotal_mins'] = work['timetotal_sec'] / 60
 
 			if work['timecumulative']==0:
 				work['summary']['timecumulative_mins'] = 0
@@ -73,7 +73,7 @@ def extract_arnold_info_from_agenda(job, tables=True, in_place=True):
 			                'name': work['name'],
 			                'id': work['id'],
 			                'peak': peak or 0,
-			                'titstotal': titstotal,
+			                'timetotal_sec': timetotal_sec,
 			                'timecumulative': work['timecumulative'],
 			                'cpu': cpu or 0})
 		else:
@@ -106,7 +106,7 @@ def extract_arnold_info_from_agenda(job, tables=True, in_place=True):
 
 
 def _parse_highlights(job, highlights):
-	peaks, cpu_uses = [],[]
+	peaks, cpu_uses, init_times = [],[], []
 	for line in highlights:
 		if not line:
 			continue
@@ -121,6 +121,15 @@ def _parse_highlights(job, highlights):
 			use = float(use)
 			if use>1:
 				cpu_uses.append(float(use))
+
+		# We COULD store the time it takes to init the render (loading textures
+		# and setting up stuff - everything that happens before actual
+		# rendering), but it's kind'a pointless since these values will vary
+		# wildly depending on what machine the frame runs on
+		##if 'node initialization done' in line:
+		##	time_str = line.split('\t')[1].split(' ')[0]
+		##	h, m, s = time_str.split(':')
+		##	init_times.append(int(h) * 3600 + int(m) * 60 + int(s))
 
 	if not peaks:
 		# Extract highest number from general print statements
@@ -146,7 +155,7 @@ def _parse_highlights(job, highlights):
 		warn('TOO PEAKY: %s/%s' % (job['id'],job['name']))
 	if len(cpu_uses) > 2:
 		warn('TOO USEY: %s/%s' % (job['id'],job['name'])) # 168930 176499 180617 181137
-	return peaks[0],  cpu_uses[-1]
+	return peaks[0],  cpu_uses[-1] #, init_times[0], init_times[-1]
 
 
 def main(jobids, updatedAfter=60, chunksize=100):

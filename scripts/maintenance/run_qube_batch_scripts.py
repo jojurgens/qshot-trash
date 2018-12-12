@@ -37,7 +37,7 @@ if __name__=='__main__':
 			try:
 				errhandl.send_error_mail('Qube batchscript fail: qube_cache')
 			except Exception as err:
-				print "FUCKFAIL ON ERROR MESSAGE", repr(err)
+				print "ERROR MESSAGE HAD AN ERROR", repr(err)
 
 		print('Synced with Qube in {0:.2f} seconds'.format(time.time()-tm))
 
@@ -56,7 +56,7 @@ if __name__=='__main__':
 				try:
 					errhandl.send_error_mail('Qube batchscript fail')
 				except Exception as err:
-					print "FUCKFAIL ON ERROR MESSAGE", repr(err)
+					print "ERROR MESSAGE HAD AN ERROR", repr(err)
 
 		# Deal with old deleted jobs (every 20 minute)
 		if i % 4 == 0:

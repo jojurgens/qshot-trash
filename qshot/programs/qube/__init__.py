@@ -2,6 +2,24 @@
 Qshot Qube Scripts
 ************************
 
+qube_cache
+----------------------------
+
+Usually called by qshot\scripts\maintenance\run_qube_batch_scripts.py.
+This runs every 5 minutes on Stasjon70.
+
+Saves various info about Qube jobs in Qshot's RenderJob table. Given a list
+of job ids, creates Renderjob records for any jobs that haven't been
+cached previously. Then calls ``update_jobcache()`` to update both new
+cache entries and existing ones:
+
+ * Convert Qube timestamps to datetime (should use both)
+ * Update tally columns - running, complete, waiting etc
+ * Saves a pickle of the job data - including agendas and subjobs
+ * Runs  arnie.extract_arnold_info_from_agenda() in order to extract max cpu
+   use and total memory peak values
+
+
 arnold_info
 --------------------
 
@@ -34,53 +52,44 @@ Extract the *machine utilization* and *total peak* entries from Arnold log files
 This is insanely slow and should not be used except on jobs that are missing
 highlight regex in Qube.
 
-## qube_cache
-Does a lot of stuff. I always forget what
+
+scripts/qube_set_memorylimit
+----------------------------------
+
+Sets memory restriction on Arnold jobs to max value used while rendering
+job up til this point
+
+scripts/extract_jobinfo
+----------------------------------
+Collects bunch of info. Used by ``qube_set_memorylimit`` - can optionally add
+info to job's note in Qube. Info is also displayed in Qshot's render panel - I think
+
+scripts/set_rendertask_status_test
+----------------------------------
+Some kind'a system for setting statuses on render jobs in Qshot.
+Don't remember quite how it works. This probably isn't in use.
+
+qube_jobinfo
+----------------------------------
+Enormous pile of poo for for extracting info about jobs, subjobs and agendas
+from Qube's db. This was used on Elias for various pivot table and Pandas/Jupyter
+stuff, but needs a MASSIVE cleanup. Not currently in use.
+
 
 qube_jobinfo3
 ----------------------------------
-A lot of code for extracting info about jobs subjobs and agendas from Qube's db. Not currently in use.
-
-
-qube_jobinfo3
-----------------------------------
-Figures out which project and shot a render belongs to. Deprecated. We use a much simpler batch SQL script now.
-
-----------------------------------
-## qube_cache
-Does a lot of stuff. I always forget what
-
-## qube_jobinfo
-Old versions - still used by api.gallery
-
-## qube_jobinfo3
 Used by render page, Qube page
 
-## _qube_jobinfo2
-Oh man what a mess
-
-## resolve
-### entities_from_jobname
-Qvisten specific - attempt to figure out project, shot and pipeline step from
-all the different ways Qube renders are named
-
-### get_jobs
-Funky job query that use jobinfo.py in Qube api
-
 ## qube_db
-## execute_query
+----------------------------------
+ execute_query
 Execute a database query. Username and password is the same as for Qshot' database
 on QMan, database name is usually 'qube' or 'pfx_dw
 
 
 ## commands
 Various Qube commands, partly based on original Qube API code. These are
-used by the Render Page. Some are deprecated.
- - qube_gui_command
- - search_versions
- - set_task_status
- - entities_from_jobname
- - __load_notes
+used by the Render Page.
  - JobBlockPassiveCB
  - refresh_cache
  - open_outputdir
@@ -97,35 +106,3 @@ used by the Render Page. Some are deprecated.
 #   QB_DOMAIN..................... qube
 #   QB_JOBSLOTS................... 1
 #   QB_SUPERVISOR................. qb.qvisten.no
-
-
-##
-##	   204507 kutoppen: q030.0_s009.0 - custom_fg v001 (arnold, borja)
-##
-##	   Highest peak: 15327
-##	   Lowest peak:  7706
-##	   Average peak: 14124
-##
-##	   Highest cpu use: 96
-##	   Lowest cpu use:  29
-##	   Average cpu use: 87
-##	   +------------+--------+-----+
-##	   | host       | frames | avg |
-##	   +------------+--------+-----+
-##	   | RB11       |      5 |  70 |
-##	   | RB14       |      7 |  47 |
-##	   | RB19       |      9 |  40 |
-##	   | RB23       |      9 |  67 |
-##	   | RB25       |      1 |  42 |
-##	   | RWS06      |      2 | 732 |
-##	   +------------+--------+-----+
-##
-##	   +------+------------+-------+-----+------+
-##	   | name | host       |  peak | cpu | time |
-##	   +------+------------+-------+-----+------+
-##	   | 2801 | Rb23       | 15230 |  91 |  280 |
-##	   | 2802 | Stasjon46  | 14270 |  92 |  244 |
-##	   | 2803 | Stasjon92  | 15232 |  90 |  128 |
-##	   | 2804 | Stasjon92  | 15244 |  89 |   21 |
-##	   | 2805 | Rws06      | 15234 |  90 | 1439 |
-##	   +------+------------+-------+-----+------+

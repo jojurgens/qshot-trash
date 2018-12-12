@@ -17,6 +17,10 @@ import qube_set_jobname
 DEFAULT_MEMORY_LIMIT = 16384
 
 def set_memory_limit(jobids):
+	"""
+	Sets memory restriction on Arnold jobs to max value used while rendering
+	job up til this point
+	"""
 	jobinfo = extract_jobinfo.main(jobids, print_=False)
 	updated = []
 	for info in jobinfo:

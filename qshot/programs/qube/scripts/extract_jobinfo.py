@@ -1,5 +1,7 @@
 """
-Collects bunch of info. For example: ::
+Collects bunch of info. Used by qshot.programs.qube.scripts.qube_set_memorylimit
+
+For example: ::
 
    204507 kutoppen: q030.0_s009.0 - custom_fg v001 (arnold, borja) [15.3/16.3]
    kutoppen: q030.0_s009.0 - custom_fg v001 (arnold, borja) [15.3/16.3]
@@ -31,6 +33,7 @@ Collects bunch of info. For example: ::
    | 2804 | Stasjon92  | 15244 |  89 |   21 |
    | 2805 | Rws06      | 15234 |  90 | 1439 |
    +------+------------+-------+-----+------+
+
 """
 
 import os, sys, time, imp

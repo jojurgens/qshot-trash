@@ -1,3 +1,8 @@
+"""
+Enormous pile of poo for for extracting info about jobs, subjobs and agendas
+from Qube's db. This was used on Elias for various pivot table and Pandas/Jupyter
+stuff, but needs a MASSIVE cleanup. Not currently in use.
+"""
 from __future__ import division
 import time, sys
 import datetime as dt
@@ -178,7 +183,6 @@ class QubeJobList(object):
 		print 'Parsed %i jobs in %s seconds' \
 		      % (len(self.JOBS), round(time.time()-tm, 3))
 
-
 	def extract_agenda_data(self):
 		tm = time.time()
 		self.AGENDA_SUMMARIES = {}
@@ -188,7 +192,6 @@ class QubeJobList(object):
 		print 'Parsed %i agendas for %i jobs in %s seconds' \
 		      % (self._agenda_count(), len(self.AGENDAS), round(time.time()-tm, 3))
 
-
 	def extract_subjob_data(self):
 		tm = time.time()
 		self.SUBJOB_SUMMARIES = {}
@@ -197,7 +200,6 @@ class QubeJobList(object):
 			self.SUBJOB_SUMMARIES[job['id']] = data
 		print 'Parsed %i subjobs for %i jobs in %s seconds' \
 		      % (self._agenda_count(), len(self.AGENDAS), round(time.time()-tm, 3))
-
 
 	def save_pickle(self,
 	                complete_agenda_data=PICKLE_COMPLETE_AGENDA_DATA,
@@ -228,7 +230,6 @@ class QubeJobList(object):
 				self.extract_subjob_data()
 			self._agenda_pickle.write(self.SUBJOB_SUMMARIES, pickle=True)
 
-
 	def read_pickle(self, job_pickle, agenda_pickle=''):
 		tm = time.time()
 		self._assert_list_is_empty()
@@ -239,7 +240,6 @@ class QubeJobList(object):
 
 		print 'Read %i jobs and %i agendas in %s seconds' \
 		      % (len(self.JOBS), self._agenda_count(), round(time.time()-tm, 3))
-
 
 	def save_csv(self):
 		with open(self._cachedir + '/jobs.csv', 'w') as csvfile:
@@ -278,7 +278,6 @@ class QubeJobList(object):
 ##				agenda = self.AGENDA_SUMMARIES[id]
 ##				for work in agenda:
 ##					writer.writerow(dict((x[0],work[x[0]]) for x in CSV_AGENDA_COLUMNS))
-
 
 	def _assert_list_is_empty(self):
 		if self.JOBS or self.AGENDAS:

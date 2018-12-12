@@ -5,13 +5,8 @@ used by the Render Page. Some are deprecated.
 
 import time
 import logging
-from fnmatch import fnmatch
-
 import _qb as qb
-from qshot import Path
-import qshot.api as api
-import qube_db
-
+import qshot.programs.qube.qube_cache as cache
 
 def JobUnblockCB(selectedJobids):
 	"""S:\pipeline\qube\simplecmds\menu_jobs.py"""
@@ -30,133 +25,6 @@ def JobUnblockCB(selectedJobids):
 	#resultingJobs = list(set([int(float(i)) for i in resultingJobs]))  # convert from string ###.# to int
 	#checkResultsAndRefresh('unblock', selectedJobids, resultingJobs)
 	return resultingJobs + resultingJobs2
-
-
-def qube_gui_command(operation, arg, jobids):
-	"""Deprecated"""
-	print( "qshot/qube_gui_command: %s %s, %s" \
-	              % (operation, arg, jobids))
-
-	tm = time.time()
-	jobs = qb.jobinfo(id=jobids)
-	print 'qb.jobinfo:',round(time.time()-tm, 3)
-
-	if operation=='set_status':
-		set_task_status(arg, jobs)
-	elif operation=='create_note':
-		load_notes(jobs)
-	elif operation=='search_versions':
-		search_versions(jobs)
-	else:
-		raise qshot.exc.ArgumentError('Unknown operation: %s' % operation)
-
-
-def search_versions(jobs):
-	import qshot.entities.version.scan_folders_command_4 as scan
-	shots = {}
-	# "C:/python27/python.exe" C:/qvisten_pipeline/qshot/qshot/entities/version/scan_folders_command_4.py elias anim,layout,render,light,water,cache_anim,vfx,comp,block q001.0_s001.0,q002.0_s001.0,q002.0_s002.0
-	# mysql_hostname: qman.qvisten.no:3306 - user: Qshot_root, db:qshot4
-
-	for job in jobs:
-		projectname, shotname, step = entities_from_jobname(job)
-
-		key = (projectname, step)
-		shots.setdefault(key, [])
-		shots[key].append(shotname)
-
-	for (projectname, step), shots in shots.items():
-		scan.go_baby(projectname, step, shots)
-
-
-def set_task_status(status, jobs):
-
-	for job in jobs:
-		timing = qube_db.time_to_datetime(job)
-		projectname, shotname, step = entities_from_jobname(job)
-
-		##print
-		##print 'projectname:', projectname
-		##print 'shotname:   ', shotname
-		##print 'step:       ', projectname
-
-		shot = api.find_one('Shot', code=shotname, projectname=projectname)
-		isinstance(shot, api.ShotEntity)
-		##print 'Found %s' % shot
-
-		task = [t for t in shot.tasks if t.step==step][0]
-		isinstance(task, api.TaskEntity)
-		##print 'Found %s' % task
-
-		if arg==task.status:
-			print 'No changes to apply on %s' % task.code
-			continue
-
-		import qshot.config_tasks as config_tasks
-		new_status,x,y = config_tasks.get_status_name_icon_weight(arg)
-		if not task.status:
-			old_status = '<None>'
-		else:
-			old_status,x,y = config_tasks.get_status_name_icon_weight(task.status)
-		message = ("\nQube job '%s' (%i)\nSubmitted: %s, Completed: %s\n\nDo you want to change the task\n'%s' in '%s'\n"
-		           "from '%s' to '%s'? (Last changed %s)") \
-		    % (job['name'], job['id'],
-		       timing['timestart'],
-		       timing['timecomplete'],
-		       task.code, projectname, old_status, new_status,
-		       task.status_changed)
-
-		print '-'*100
-		print
-		if len(jobids)>1:
-			ask = raw_input('Press X and Enter to skip, or Enter to apply:\n' + message + '\n')
-			if ask.lower()=='x':
-				continue
-		else:
-			raw_input('Press Enter to apply:\n' + message + '\n')
-
-		task.setattr('status', arg)
-		activity = {'group':'qube_set_status',
-		            'projectname': projectname,
-		            'text': message.replace('\n',' ').split('want to ')[1],
-		            'project_id': shot.project_id,
-		            'task_id': task.id,
-		            'shot_id': shot.id}
-		task.commit(batch_update_activity=activity)
-
-	raw_input('Done. Press Enter to close this window')
-
-def entities_from_jobname(job):
-	name = job['name']
-	if name.startswith('[qvisten] '):
-		name = name.replace('[qvisten] ','')
-	projectname  = name.split(':')[0]
-
-	if ': q' in name:
-		shotname = 'q'+name.split(': q')[1][:12]
-	elif 'Houdini_sim q' in name:
-		shotname = 'q'+name.split('Houdini_sim q')[1][:12]
-	elif ': cache ' in name:
-		#shotname = 'q'+name.split(': cache ')[1]
-		raw_input('Cannot set statuses on cache tasks')
-		return
-	else:
-		raw_input('Cannot figure out what shot this is')
-		return
-
-	if '(ass' in name or '(arnold' in name or '(redshift' in name:
-		step = 'render'
-	elif fnmatch(name, 'cache*anim'):
-		step = 'cache_anim'
-	elif 'houdini' in name.lower():
-		step = 'water'
-	elif 'cleanup' in name:
-		step = 'cleanup'
-	elif 'comp' in name:
-		step = 'comp'
-	else:
-		raw_input('Cannot figure out what task step this is')
-		return
-	return projectname, shotname, step
 
 def JobBlockPassiveCB(selectedJobids):
 	"""S:\pipeline\qube\simplecmds\menu_jobs.py"""
@@ -199,8 +67,8 @@ def refresh_cache(jobids):
 	cache.main(jobids)
 	print 'Refreshed %i jobs in %s seconds' % (len(jobids), round(time.time()-tm, 3))
 
-import qshot.programs.qube.qube_cache as cache
 def _gui_command(what, jobids, widget):
+	"""Called from QShot's Render page"""
 	#print what, jobids
 	#for job in jobids:
 	result = {'success': False,
@@ -244,41 +112,3 @@ def _gui_command(what, jobids, widget):
 			result.update({'success': True,
 		                   'message': 'Blocked %i render tasks' % len(blocked)})
 	return result
-
-# deprecated - function currently resides in render_reader
-##def open_outputdir(ids):
-##	exists = []
-##	missing = []
-##	jobs = qb.jobinfo(id=ids[:10], fields=['agenda'])
-##	for job in jobs:
-##		try:
-##			filepath = Path(job['agenda'][0]['resultpackage']['outputPaths']).parent
-##		except:
-##			continue
-##		if filepath.exists():
-##			filepath.startfile()
-##			exists.append(filepath)
-##		else:
-##			missing.append(filepath)
-##	return exists, missing
-
-# deprecated - function currently resides in render_reader
-##def play(ids):
-##	exists = []
-##	missing = []
-##	jobs = qb.jobinfo(id=ids[:10], fields=['agenda'])
-##	for job in jobs:
-##		try:
-##			filepath = Path(job['agenda'][0]['resultpackage']['outputPaths'])
-##		except:
-##			continue
-##		if filepath.exists():
-##			exists.append(filepath.splitnum('#',join=True))
-##		else:
-##			missing.append(filepath)
-##
-##	if exists:
-##		cmd = r'C:\qvisten_pipeline\programfiles\rv\bin\rv.exe %s' % ' '.join(exists)
-##		import subprocess
-##		subprocess.Popen(cmd)
-##	return exists, missing
