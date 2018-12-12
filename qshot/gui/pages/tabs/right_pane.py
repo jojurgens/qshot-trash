@@ -375,6 +375,7 @@ class InfoPanel(QtGui.QWidget):
 		self.newNoteWidget.reset()
 		self.newNoteWidget.fillStepCombo(entity)
 		tm = time.time()
+		self._currentPageHack = page
 		self.webView.loadInfoPanel(page, notes) # Hack @40923: Pass page so we can do all the statistics/info stuff
 		print 'Load panel:', round(time.time()-tm, 3)
 
@@ -394,7 +395,8 @@ class InfoPanel(QtGui.QWidget):
 		        'step':      self.newNoteWidget.nb2_stepCombo.get_value()
 		        }
 		self.noteApp18.SAVE(**data)
-		self.load(self._current[0], self.noteApp18.context.notes)
+		self.loadInfoPanel(self._current[0], self.noteApp18.context.notes,
+		                   self._currentPageHack)
 
 class _LogWidget(QtGui.QPlainTextEdit):
 	def update(self, text):
