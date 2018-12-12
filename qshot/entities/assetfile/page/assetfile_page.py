@@ -363,10 +363,10 @@ class Page(entity_page.EntityPage):
 		elif what==c.GALLERY_SET_TASK_STATUS:
 			self.setTaskStatus(**args)
 
-		elif what==qshot.C.MEDIAVIEWER_STATUSCHANGED:
+		elif what==c.MEDIAVIEWER_STATUSCHANGED:
 			self.setItemStatus(**args)
 
-		elif what==qshot.C.MEDIAVIEWER_INJECT_VALUE:
+		elif what==c.MEDIAVIEWER_INJECT_VALUE:
 			self.injectValue(**args)
 		else:
 			super(Page, self)._command_delegator(what, args)
@@ -380,7 +380,7 @@ class Page(entity_page.EntityPage):
 	"""
 	def setItemStatus(self, status, entities):
 		# 2.7.2:	entities = assetfile_actions.set_value(entities, 'status', status)
-		qshot.C.MEDIAVIEWER_STATUSCHANGED # ide navigation
+		c.MEDIAVIEWER_STATUSCHANGED # ide navigation
 		self.pageGrid.inject_update_records('status', entities)
 		for e in entities:
 			row = self.data().find_one('id', e['id'])
@@ -388,7 +388,7 @@ class Page(entity_page.EntityPage):
 			cell.set_data()
 
 	def setItemStatus(self, colName, entities):
-		qshot.C.MEDIAVIEWER_STATUSCHANGED # ide navigation
+		c.MEDIAVIEWER_STATUSCHANGED # ide navigation
 		self.GRID.inject_update_records(colName, entities)
 		for e in entities:
 			row = self.data().find_one('id', e['id'])

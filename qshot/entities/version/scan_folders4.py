@@ -57,7 +57,7 @@ def CODE(projectname, step, shotname, path):
 	"""	Big and messy function that figures out the name, code and layer for given
 	version. This contains a lot of obsolete code from Knutsen, and needs a
 	big cleanup as soon as possible"""
-	if step in ('cache_anim', 'assetsim'):
+	if step in ('cache_anim', 'assetsim', 'hairsim', 'clothsim'):
 		path = Path(path)
 		return path.split('/')[-3], path.stem.split('.%0')[0], 'main'
 
@@ -232,7 +232,7 @@ class SearchShotFolder(object):
 
 				# NEWSTRUCTURE Here we start switching over to the new system.
 				# This is gonna be a mess
-				if self.step in ('vfx', 'assetsim'):
+				if self.step in ('vfx', 'assetsim', 'hairsim', 'clothsim'):
 					LOG.nag2('Cheap vfx/assetsim hack')
 					tpl = tpl.split('/{layer}-VERSION')[0]
 
@@ -282,7 +282,7 @@ class SearchShotFolder(object):
 					render_subdirs = renderdir.dirs() # where exactly do we do name matching - maybe have project hooks
 
 					# NEWSTRUCTURE
-					if self.step in ('vfx', 'assetsim'):
+					if self.step in ('vfx', 'assetsim', 'clothsim', 'hairsim'): # dammit, need a config for this!
 						subdirs2 = []
 						for subdir in render_subdirs:
 							if (subdir / 'preview').exists():
@@ -652,7 +652,8 @@ def save_versions(projectdir,
 				Version.session.add(db_version)
 		else:
 			LOG.important('Update version %s' % db_version)
-			if RENAME_VERSIONS:
+			if RENAME_VERSIONS \
+			   and any([x in db_version.code for x in ('assetsim', 'clothsim', 'hairsim')]):
 				name, code, layer = CODE(v.metadata['projectname'], step,
 				                         v.metadata['shotname'], v.path_base)
 				db_version.code = code

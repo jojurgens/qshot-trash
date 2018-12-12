@@ -150,6 +150,8 @@ tpl['output_cache_anim']  = Entry('self.output / cache_anim/SEQ/shots/SHOT', 'ou
 tpl['output_water_dir']   = Entry('self.output/water/SEQ/shots/SHOT', 'output')
 tpl['output_vfx_dir']     = Entry('self.output/vfx/SEQ/shots/SHOT/{layer}-VERSION/preview', 'output')
 tpl['output_assetsim_dir']= Entry('self.output/assetsim/SEQ/shots/SHOT/{layer}-VERSION/preview', 'output')
+tpl['output_clothsim_dir'] = Entry('self.output/clothsim/SEQ/shots/SHOT/{layer}-VERSION/preview', 'output')
+tpl['output_hairsim_dir'] = Entry('self.output/hairsim/SEQ/shots/SHOT/{layer}-VERSION/preview', 'output')
 tpl['output_ass_shotdir'] = Entry(r'\\qtemp\rendertemp\kutoppen\output\render\SEQ\shots\SHOT', 'output') # kutoppen hack
 
 # The old version. Used on Knutsen, Elias and a few other movies. This does not have
@@ -181,6 +183,8 @@ tpl['image_sequence_render']   = Entry(tpl['image_sequence_light'], 'output')
 tpl['image_sequence_comp']     = Entry('self.shotdir / output_comp / VERSION / SHOT_comp_VERSION[sep][framenum].[imformat_comp]', 'footage')
 tpl['image_sequence_vfx']      = Entry('self.output_vfx_dir / SHOT_vfx_VERSION[sep][framenum].[imformat_comp]', 'output')
 tpl['image_sequence_assetsim'] = Entry('self.output_assetsim_dir / SHOT_assetsim-{layer}-VERSION[sep][framenum].[imformat_blast]', 'footage')
+tpl['image_sequence_clothsim'] = Entry('self.output_clothsim_dir / SHOT_clothsim-{layer}-VERSION[sep][framenum].[imformat_blast]', 'footage')
+tpl['image_sequence_hairsim'] = Entry('self.output_hairsim_dir / SHOT_hairsim-{layer}-VERSION[sep][framenum].[imformat_blast]', 'footage')
 
 tpl['IMSEQ_NAME_RENDER']  = Entry('SHOT-RENDER--{layer}-{rpass}---VERSION-{quality}.[framenum].[imformat_render]', 'output')
 tpl['IMSEQ_NAME_VFX']     = Entry('SHOT-VFX--{layer}---VERSION[sep][framenum].[imformat_blast]', 'output')

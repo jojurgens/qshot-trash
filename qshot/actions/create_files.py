@@ -100,7 +100,7 @@ class MayaFileTemplates(object):
 	def __init__(self, project):
 		self.project = project
 
-	def asset(self, step):
+	def asset(self, step=''):
 		pth = ('%s/.config/default_files/asset_startfile'
 		       % self.project['path_root'])
 
