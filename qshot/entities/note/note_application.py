@@ -690,7 +690,6 @@ class NoteGuiApp(NoteApplication):
 				widget.note_signal.disconnect()
 				widget.note_signal.connect(lambda *x: app.execute_command(*x))
 		current.__dict__ = {}
-
 		return app
 
 

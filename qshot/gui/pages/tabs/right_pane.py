@@ -127,7 +127,10 @@ class RightPane(QtGui.QWidget):
 				if entity['entity_type']=='Version':
 					self.mediaPanel.gui.filmStripWidget.setThumbnail(entity)
 				elif entity['entity_type']=='Shot':
-					self.mediaPanel.gui.filmStripWidget.setThumbnail(entity['version_latest'])
+					if entity['version_latest']=="deferred_load":
+						self.mediaPanel.gui.filmStripWidget.setThumbnail(None)
+					else:
+						self.mediaPanel.gui.filmStripWidget.setThumbnail(entity['version_latest'])
 				else:
 					# Seems this may get called when clicking a Gallery item.
 					# Perhaps we do want to load the item in the sidebar, but

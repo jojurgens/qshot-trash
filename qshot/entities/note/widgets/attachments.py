@@ -85,10 +85,9 @@ class DroppableFrame(qt.QtGui.QFrame):
 			urls = map(unicode, [url.toLocalFile() for url in e.mimeData().urls()])
 			#print('DROPEVENT', map(unicode, urls))
 			for url in urls:
-				self._log.info(url)
 				self.showDragHighlight(False)
 				qt.QtGui.QApplication.processEvents()
-				self._log.info('Received drop: %s' % url)
+				self._log.debug('Received drop: %s' % url)
 				self.receivedDrop.emit(url)
 		elif mime.hasFormat('application/qgrid_dragdrop'):
 			import cPickle
