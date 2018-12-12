@@ -668,18 +668,13 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		current_notes = self.DADDY.GRID.ENTITY_LIST2
 		# bug 2018-05-12 - save was returning context, not new note
 		__oh_bloody_hell = [(x['entity_type'],x['code'],x['id']) for x in self.DADDY.GRID.ENTITY_LIST2]
-
+		some_obscure_bug = True
 		for i, note_data in enumerate(current_notes):
 			if note_data['id'] == note.id:
 				current_notes[i] = note.extract()
 				self.NoteApp.context.set_current_note(current_notes[i])
+				some_obscure_bug = False
 				break
-			else:
-				if qshot.LoggedInUser.user.shortname.lower() in ('ma2rtina', 'jo'):
-					# Goddamn #3446
-					self.NoteApp.show_warning(
-				        'Some obscure bug happened. Please tell Jo EXACTLY what you were doing', 'Stupid debug')
-					raise Exception("note_data['id'] == note.id")
 
 		self.DADDY.newNoteBox.reset()
 
@@ -692,6 +687,12 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				self.popups['step'].hide()
 				self.popups['step'].deleteLater()
 				self.popups['step'] = None
+
+		if some_obscure_bug:
+			if qshot.LoggedInUser.user.shortname.lower() in ('bjarfe', 'jo'):
+				self.NoteApp.show_warning(
+				    'Some obscure bug happened. Please tell Jo EXACTLY what you were doing', 'Stupid debug')
+			raise Exception("note_data['id'] == note.id")
 
 	def _highlightStepNotSet(self, note):
 		self._log.debug('')
