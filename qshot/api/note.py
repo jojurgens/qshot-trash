@@ -457,7 +457,8 @@ def find_notes_by_linked_entity(link_type,
                                 extract=False,
                                 caller='',
                                 return_query=False,
-                                force_include_notes = None):
+                                force_include_notes = None,
+                                include_shotnotes_with_sequence = True):
 	"""
 	Helper function to find notes by the entities (Shot, Asset, Version), or the tasks
 	that they're linked to
@@ -515,12 +516,29 @@ def find_notes_by_linked_entity(link_type,
 	else:
 		query = query.join(table.notes).filter(table.id==linked_id)
 
-	result = query.all()
+	if not return_query:
+		result = query.all()
+
+		if link_type == 'Shot':
+			# Show sequence notes on shots. I kind'a think that this is happening
+			# elsewhere as well, but no time to deal with it
+			seqnotes = m.Note.query(joinedload=['versions','tasks','assetfiles'])\
+				             .join(m.Sequence.notes)\
+				             .filter(m.Sequence.id==parent_entity['sequence_id'])
+			seqnotes = seqnotes.all()
+			result.extend(seqnotes)
+
+		elif link_type == 'Sequence' and include_shotnotes_with_sequence:
+			shotnotes = m.Note.query(joinedload=['versions','tasks','assetfiles'])\
+				              .join(m.Shot.notes)\
+				              .filter(m.Shot.sequence_id==linked_id)
+			shotnotes = shotnotes.all()
+			result.extend(shotnotes)
 
 	if return_query:
 		return query
 	elif extract:
-		notes = [x.extract() for x in query.all()]
+		notes = [x.extract() for x in result]
 
 		if link_type=='Shot' and extract:
 			# Append any sticky sequence notes
@@ -537,7 +555,7 @@ def find_notes_by_linked_entity(link_type,
 			print 'Add seq query {0:.2f}'.format(time.time()-tm)
 		return notes
 	else:
-		return query.all()
+		return result
 
 
 def attach_image(note, filepath, error_callback=None, photoshop_annotated=False, metadata=None):

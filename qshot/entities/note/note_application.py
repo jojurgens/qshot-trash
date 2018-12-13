@@ -299,11 +299,19 @@ class NoteApplication(_qshot_core.Application):
 			find_by_ent = api_note.find_notes_by_linked_entity
 			if qshot.QSHOT_3:
 				notes = find_by_ent(link_type, linked_entity, caller=caller,
-	                                force_include_notes = force_include_notes)
+	                                force_include_notes = force_include_notes,
+				                    include_shotnotes_with_sequence = True)
 			else:
+				if link_type=='Sequence':
+					# One of those quick and dirty hacks
+					shotnotes = self.window.show_shotnotes_checkBox.isChecked()
+				else:
+					shotnotes = False
+
 				notes = find_by_ent(link_type, linked_entity,
 				                    caller=caller, extract=True,
-	                                force_include_notes = force_include_notes)
+	                                force_include_notes = force_include_notes,
+				                    include_shotnotes_with_sequence = shotnotes)
 		for n in notes:
 			for k in ('versions','tasks','assetfiles'):
 				if n.get(k):
