@@ -207,6 +207,7 @@ class TaskNoteCountCell(qshot.qgrid.data.Cell):
 		self.value_display = ''
 		if self.value:
 			self.value_sort = self.value['open']
+			self.value_display = '%i' % len(self.value['open'])
 		else:
 			self.value_sort = 'zzzzzz'
 

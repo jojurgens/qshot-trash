@@ -1196,7 +1196,7 @@ class Note(_b.EntityBase, DeclarativeBase,
 
 	def link_tasks_to_note(self, tasks, append=False):
 		"""Links a list of tasks to the current note"""
-		# 2.5/3.0 versions of this method are sightly different - should combine
+		# 2.x/3.0 versions of this method are slightly different - should combine
 		self.DONT_SET_THUMBNAIL =  True
 		if not tasks:
 			return None
@@ -1233,18 +1233,24 @@ class Note(_b.EntityBase, DeclarativeBase,
 		self.set_thumbnail()
 		return True
 
-
-	def set_task_step(self, step, auto_create_tasks=False):
+	@sq.orm.validates('step')
+	def _validate_step(self, key, step):
+		"""
+		Automatically reassign note to corresponding task when step is changed.
+		Creates a new task if no task exists with that step.
+		"""
 		self.DONT_SET_THUMBNAIL =  True
-		if not step: # set Note.tasks to None if step is None. # Todo: too much magic?
+		if not step:
 			self.tasks = []
-			self.step = None
-			return []
+			return step
+
 		if self.linked_entity_type=='Asset':
+			linked_entities = self.assets
 			linked_ids = [x.id for x in self.assets]
 			tasks = Task.find(Task.asset_id.in_(linked_ids),
 						      Task.step == step)
 		elif self.linked_entity_type=='Shot':
+			linked_entities = self.shots
 			linked_ids = [x.id for x in self.shots]
 			tasks = Task.find(Task.shot_id.in_(linked_ids),
 						      Task.step == step,
@@ -1259,14 +1265,23 @@ class Note(_b.EntityBase, DeclarativeBase,
 		if not linked_ids:
 			warnings.warn('No linked entities found')
 
+		if not tasks:## and auto_create_tasks and len(linked_entities)==1:
+			# Since we know the note's parent entity and the step, we can create
+			# any missing tasks. We currently only support creating tasks on a
+			# single parent entity, but that be fixed in the future when we start
+			# supporting notes with multiple entity links.
+			import qshot.api.task as api_task
+			task = api_task.create(linked_entities[0], step=step, project=self.project,
+			                       allow_no_artist=True,
+			                       commit=False)
+			tasks = [task]
+
 		self.tasks = tasks
-		self.step = step
 
 		del(self.DONT_SET_THUMBNAIL)
 		# Set thumbnail to same as on task or Asset/Shot
 		self.set_thumbnail()
-		return tasks
-
+		return step
 
 	def set_thumbnail(self, attachment=None):
 		import qshot.sql.maintenance as maint

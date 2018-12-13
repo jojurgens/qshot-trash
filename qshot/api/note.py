@@ -91,9 +91,9 @@ def create_note( subject        = '',
 	# only deals with the values that can't be changed once they have been set -
 	# such as linked entities, project, etc
 	data = dict(subject=subject, content=content, author=author, status=status,
-	            closed=closed, type=type, step=step)
+	            closed=closed, type=type)
 	data = dict((k,v) for k,v in data.items() if v not in (None,''))
-	del(subject, content, author, status, closed, type, step)
+	del(subject, content, author, status, closed, type)
 
 	# Set the note's code automatically to a sanitized version of the subject or
 	# content text
@@ -114,7 +114,7 @@ def create_note( subject        = '',
 	)
 	del(assets, sequences, shots, takes, versions, assetfiles)
 	linked = dict((k,v) for k,v in linked.items() if v)
-
+	step
 ##	# Each shot may only have a single sticky note
 ##	# Todo: Handle this in gui first, or provide an error callback
 ##	if type=='sticky':
@@ -216,27 +216,25 @@ def create_note( subject        = '',
 	# shot's task with corresponding step (if it exists)
 	if linked.get('versions'):
 		_link_note_to_version(real_note, linked['versions'],
-		                      data.get('step'), auto_create_tasks)
+		                      step, auto_create_tasks)
 
 	# And then the same for Gallery files - add parent asset or shot.
 	elif linked.get('assetfiles'):
 		_link_note_to_assetfiles(real_note, linked['assetfiles'],
-		                         data.get('step'), auto_create_tasks)
+		                         step, auto_create_tasks)
 
-	# This last part must be done after we've converted the placeholder into a
-	# real note
+	# Step needs to be set *after* we've linked to parent entity, tasks, etc
+	# - since the Note.step validaor needs to know this in order to link to
+	# the coresponding task.
 	if not ticket:
 		# If tasks aren't passed BUT step is, auto link to corresponding task.
 		# There will be lots of issues with this once we start supporting
 		# multiple tasks per step
 		if all([x.entity_type in ('Shot', 'Asset') for x in linked_entities]):
 
-			if not tasks and data.get('step'):
+			if not tasks and step:
 				# todo: Assert that the passed step actually exists on given project
-				real_note.set_task_step(data['step'], auto_create_tasks)
-				# Delete step from the `data` dict that will passed to
-				# update_note() - just in case
-				del(data['step'])
+				real_note.step = step
 
 			elif tasks:
 				real_note.link_tasks_to_note(tasks)
@@ -533,6 +531,9 @@ def find_notes_by_linked_entity(link_type,
 				              .join(m.Shot.notes)\
 				              .filter(m.Shot.sequence_id==linked_id)
 			shotnotes = shotnotes.all()
+			for x in shotnotes:
+				# Cheap hack to tell the NoteSummaryDelegate to paint the shotname
+				x['SHOTNOTE_ON_SEQ'] = True
 			result.extend(shotnotes)
 
 	if return_query:
