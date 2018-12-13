@@ -11,73 +11,40 @@ if __name__=='__main__':
 import qshot
 import qshot.sql.model as m
 import qshot.sql.events
-from maintenance import _project_tasks_query, PRINT
+from maintenance import PRINT
 
-def set_task_notecount(tasks=None, prnt=True, commit=True, events=False, precommit=True):
+def PRINT(x, prnt=True):
+	print x
+	sys.stdout.flush()
+
+def set_task_notecount(tasks=None, project_ids=None, prnt=True, commit=True, events=False, precommit=True):
 	# when user sets note step, tasks are passed. When running maintenance,
 	# fetch all tasks for active projects
 	if not tasks:
-		projects_query, projects, project_ids = \
-			_project_tasks_query('', precommit=precommit)
 		tasks = m.Task.find(m.Task.project_id.in_(project_ids),
 				            joinedload=['notes'],
-				            precommit=qshot._NOCOMMIT)
+				            precommit=precommit)
 
 	tm = TM = time.time()
 	changed = []
 	for t in tasks:
-		expect = set_notecount(t, t.notes, test=True)
-		if not t.notes:
-			if t._note_count is not None:
-				setattr(t, '_note_count', None)
-				changed.append(t)
-				assert expect is True
-			else:
-				assert expect is False
-			continue
+		result = set_notecount(t, t.notes, events)
+		if result:
+			changed.append(t)
 
-		closed_notes = [n for n in t.notes if n.closed]
-		open_notes = [n for n in t.notes if not n.closed]
-		count = {
-			'closed':       len(closed_notes),
-			'open':         len(open_notes),
-			'open_todo':    len([n for n in open_notes if n.type=='todo']),
-			'open_sticky':  len([n for n in open_notes if n.type=='sticky']),
-			'open_comment': len([n for n in open_notes if n.type=='comment'])}
-
-		if t.note_count:
-			if all([count[k]==t.note_count[k]\
-					for k in ('closed', 'open', 'open_todo', 'open_sticky', 'open_comment')]):
-				assert expect is False
-				continue
-##		 [(count[k], t.note_count[k]) for k in ('closed', 'open', 'open_todo', 'open_sticky', 'open_comment')]
-
-		PRINT('task_set_note_count %s %s' % (t.projectname,t.code))
-		#if t.note_count and count:
-		PRINT('    old: %s' % [t.note_count.get(x) for x in ('closed', 'open', 'open_todo', 'open_sticky', 'open_comment')])
-		PRINT('    new: %s' % [count.get(x)        for x in ('closed', 'open', 'open_todo', 'open_sticky', 'open_comment')])
-		assert expect == count
-		setattr(t, '_note_count', str(count))
-##		if prnt:
-##			try:
-##				prinxt t, count
-##			except:
-##				prinxt 'UNICODE', t.id, count
-		changed.append(t)
-
-	PRINT('Updated note_count on %i tasks in %i seconds' % (len(changed), time.time()-tm))
+	PRINT('Updated note_count on %i tasks in %i seconds'
+	      % (len(changed), time.time()-tm), prnt)
 	tm = time.time()
 
 	if commit and changed:
 		m.commit()
-		PRINT('Comitted in %i seconds' % (time.time()-TM))
+		PRINT('Comitted in %i seconds' % (time.time()-TM), prnt)
 
-	qshot.sql.events.NO_EVENTS2 = False
-
-def set_sequence_notecount():
+def set_sequence_notecount(project_ids):
 	#projects_query, projects, project_ids = \
 	#    _project_tasks_query('', precommit=False)
-	shots = m.Shot.find(m.Shot.projectname=='sabeltann', joinedload=['sequence', 'notes'])
+	shots = m.Shot.find(m.Shot.project_id.in_(project_ids),
+	                    joinedload=['sequence', 'notes'])
 	seqs = dict((s.sequence_id, s.sequence) for s in shots)
 	notes_by_seq = dict((s.sequence_id, []) for s in shots)
 
@@ -89,32 +56,44 @@ def set_sequence_notecount():
 		seq = seqs[seq_id]
 		count = set_notecount(seqs[seq_id], notes)
 
-def set_notecount(entity, notes, test=False):
+def set_notecount(entity, notes, events=None):
+	if events is False:
+		events2 = qshot.sql.events.NO_EVENTS2 = False
+		qshot.sql.events.NO_EVENTS2 = False
+	else:
+		events2 = None
+
 	if not notes:
 		if entity._note_count is not None:
-			setattr(entity, '_note_count', None)
-			return True
+			entity._note_count = None
+			result = True
 		else:
-			return False
-
-	closed_notes = [n for n in notes if n.closed]
-	open_notes = [n for n in notes if not n.closed]
-	count = {
-        'closed':       len(closed_notes),
-        'open':         len(open_notes),
-        'open_todo':    len([n for n in open_notes if n.type=='todo']),
-        'open_sticky':  len([n for n in open_notes if n.type=='sticky']),
-        'open_comment': len([n for n in open_notes if n.type=='comment'])}
-
-	if entity.note_count:
-		if not all([count[k]==entity.note_count[k]\
-	            for k in ('closed', 'open', 'open_todo', 'open_sticky', 'open_comment')]):
-			return False
-	if test:
-		return count
+			result = False
 	else:
-		setattr(entity, '_note_count', str(count))
-		return True
+		closed_notes = [n for n in notes if n.closed]
+		open_notes = [n for n in notes if not n.closed]
+		count = {
+			'closed':       len(closed_notes),
+			'open':         len(open_notes),
+			'open_todo':    len([n for n in open_notes if n.type=='todo']),
+			'open_sticky':  len([n for n in open_notes if n.type=='sticky']),
+			'open_comment': len([n for n in open_notes if n.type=='comment'])}
+
+		#if entity.note_count:
+		#	if not all([count[k]==entity.note_count[k]\
+		#            for k in ('closed', 'open', 'open_todo', 'open_sticky', 'open_comment')]):
+		#		return False
+		if count == entity.note_count:
+			result = False
+		else:
+			entity._note_count = str(count) # FixMe: use json
+			result = True
+
+		if events2:
+			qshot.sql.events.NO_EVENTS2 = True
+
+		return result
+
 
 ##		 [(count[k], t.note_count[k]) for k in ('closed', 'open', 'open_todo', 'open_sticky', 'open_comment')]
 
@@ -129,4 +108,4 @@ def set_notecount(entity, notes, test=False):
 ##		##		prinxt 'UNICODE', t.id, count
 
 if __name__=='__main__':
-	set_task_notecount()
+	set_sequence_notecount(project_ids=[1003])

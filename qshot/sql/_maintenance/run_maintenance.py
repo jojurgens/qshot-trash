@@ -66,7 +66,14 @@ def main():
 		APP.cleanup_projectname()
 		replace_sessions()
 
+
+	if 'note_set_links' in what or what==['all']:
+		PRINT('note_set_links')
+		APP.note_set_links()
+		replace_sessions()
+
 	if 'task_set_note_count' in what or what==['all']:
+		# Must run note_set_links first!
 		PRINT('task_set_note_count')
 		APP.task_set_note_count()
 		replace_sessions()
@@ -84,11 +91,6 @@ def main():
 	if 'note_set_thumbnail' in what or what==['all']:
 		PRINT('note_set_thumbnail')
 		APP.note_set_thumbnail()
-		replace_sessions()
-
-	if 'note_set_links' in what or what==['all']:
-		PRINT('note_set_links')
-		APP.note_set_links()
 		replace_sessions()
 
 	if 'task_set_thumbnail_asset' in what or what==['all']:

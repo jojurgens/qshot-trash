@@ -340,7 +340,9 @@ class NoteApplication(qshot.core.Application):
 		note = self.find_one(note_id)
 		note.closed = True
 		note.commit()
-		self.signals.note_updated.emit('closed', [note])
+
+		if self.signals is not None:
+			self.signals.note_updated.emit('closed', [note])
 
 		force_include = [note.id]
 		if self.context._force_include_notes:

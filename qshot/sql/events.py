@@ -790,8 +790,8 @@ def _append(target, value, initiator):
 def set_count_notes(target):
 	log.debug('', classname='events')
 	import qshot.sql._maintenance.maintenance as maintenance # avoid circular import
-	maintenance.task_set_note_count(tasks=[target], commit=False,
-	                                precommit=qshot._NOCOMMIT)
+	maintenance.task_set_notecount(tasks=[target], commit=False,
+	                               precommit=qshot._NOCOMMIT)
 	del(target.__TASK__CHANGED_NOTES__)
 
 

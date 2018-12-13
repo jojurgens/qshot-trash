@@ -102,8 +102,8 @@ class MaintenanceApp(qshot.core.Application):
 		return cleanup_projectname(events=events)
 
 	#@timing
-	def task_set_note_count(self, events=False):
-		return task_set_note_count(events=events)
+	def task_set_notecount(self, events=False):
+		return task_set_notecount(events=events)
 
 	#@timing
 	def cleanup_task_users(self, events=True, print_=True):
@@ -338,65 +338,30 @@ def cleanup_projectname(events=False, commit=True):
 		raise MaintenanceError('cleanup_projectname')
 
 
+def task_set_notecount(tasks=None, prnt=True, commit=True, events=False, precommit=True):
+	from set_notecount import set_task_notecount
+	set_task_notecount()
+	# when user sets note step, tasks are passed. When running maintenance,
+	# fetch all tasks for active projects
+	projects_query, projects, project_ids = \
+        _project_tasks_query('', precommit=precommit)
 
-def task_set_note_count(tasks=None, prnt=True, commit=True, events=False, precommit=True):
+	set_task_notecount(tasks=None, project_ids=project_ids,
+	                   prnt=True, commit=True,
+	                   events=events, precommit=qshot.C.precommit_false)
+
+def sequence_set_note_count(tasks=None, prnt=True, commit=True, events=False, precommit=True):
+	from set_notecount import set_sequence_notecount_notecount
+	set_task_notecount()
 	qshot.sql.events.NO_EVENTS2 = not events
 	# when user sets note step, tasks are passed. When running maintenance,
 	# fetch all tasks for active projects
-	if not tasks:
-		projects_query, projects, project_ids = \
-			_project_tasks_query('', precommit=precommit)
-		tasks = m.Task.find(m.Task.project_id.in_(project_ids),
-				            joinedload=['notes'],
-				            precommit=qshot._NOCOMMIT)
+	projects_query, projects, project_ids = \
+        _project_tasks_query('', precommit=precommit)
 
-	tm = TM = time.time()
-	changed = []
-	for t in tasks:
-		if not t.notes:
-			if t._note_count is not None:
-				setattr(t, '_note_count', None)
-				changed.append(t)
-			continue
-
-		closed_notes = [n for n in t.notes if n.closed]
-		open_notes = [n for n in t.notes if not n.closed]
-		count = {
-			'closed':       len(closed_notes),
-			'open':         len(open_notes),
-			'open_todo':    len([n for n in open_notes if n.type=='todo']),
-			'open_sticky':  len([n for n in open_notes if n.type=='sticky']),
-			'open_comment': len([n for n in open_notes if n.type=='comment'])}
-
-		if t.note_count:
-			if all([count[k]==t.note_count[k]\
-					for k in ('closed', 'open', 'open_todo', 'open_sticky', 'open_comment')]):
-				continue
-##		 [(count[k], t.note_count[k]) for k in ('closed', 'open', 'open_todo', 'open_sticky', 'open_comment')]
-
-		PRINT('task_set_note_count %s %s' % (t.projectname,t.code))
-		#if t.note_count and count:
-		PRINT('    old: %s' % [t.note_count.get(x) for x in ('closed', 'open', 'open_todo', 'open_sticky', 'open_comment')])
-		PRINT('    new: %s' % [count.get(x)        for x in ('closed', 'open', 'open_todo', 'open_sticky', 'open_comment')])
-		setattr(t, '_note_count', str(count))
-##		if prnt:
-##			try:
-##				prinxt t, count
-##			except:
-##				prinxt 'UNICODE', t.id, count
-		changed.append(t)
-
-	PRINT('Updated note_count on %i tasks in %i seconds' % (len(changed), time.time()-tm))
-	tm = time.time()
-
-	if commit and changed:
-		_commit()
-		PRINT('Comitted in %i seconds' % (time.time()-TM))
-
-	qshot.sql.events.NO_EVENTS2 = False
-
-	if _DEBUG_RAISE_ON_ALL:
-		raise MaintenanceError('task_set_note_count')
+	set_task_notecount(tasks=None, project_ids=project_ids,
+	                   prnt=True, commit=True,
+	                   events=events, precommit=qshot.C.precommit_false)
 
 
 def set_task_code(projectname):
@@ -681,8 +646,6 @@ def __cleanup_files(projectname, commit=True, events=False):
 	qshot.sql.events.NO_EVENTS2 = False
 
 
-
-
 def note_set_links(projectname='', skip_projects=None,
                    commit=True, events=False, print_=False):
 	qshot.sql.events.NO_EVENTS2 = not events
@@ -695,6 +658,7 @@ def note_set_links(projectname='', skip_projects=None,
 	projects = _get_projects(projectname, skip_projects)
 
 	notes = m.Note.find(m.Note.type != 'bug',
+	                    m.Note.link_code=='q023.0_s001.0',
 	                    m.Note.project_id.in_([p.id for p in projects]),
 	                    joinedload=['tasks','shots','assets'])
 
@@ -1001,4 +965,4 @@ def _commit():
 
 
 if __name__=='__main__':
-	task_set_thumbnail_shot('dyreparken_safaricamp')
+	note_set_links('sabeltann')
