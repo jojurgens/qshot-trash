@@ -336,4 +336,56 @@ class ShotNameDelegate(qgrid_delegates.BaseDelegate):
 ##		painter.drawPixmap((r.x()+5),
 ##		                   option.rect.y()+23, noteIcon)
 ##
-##		note_count
+##		note_count
+
+class NoteCountDelegate(qgrid_delegates.BaseDelegate):
+	def paint(self, painter, option, index):
+		super(NoteCountDelegate, self).paint(painter, option, index)
+		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
+
+		noteCount = rowDataX.get('note_count')
+		if noteCount and cellDataX['pixmap'] is not None:
+			pos = (option.rect.x() + option.rect.width() / 2) - 4
+			painter.drawPixmap(pos, option.rect.y()+3, cellDataX['pixmap'])
+
+
+class NoteCountColumn(qgrid_columns.Column):
+	_defaults = {
+        'datatype': 'str',
+        'align': 'right',
+        'editable': True,
+        'cellDelegateClass': NoteCountDelegate,
+    }
+	_icons = {
+        'Asset': qicons.shotgun.Asset,
+        'Shot': qicons.shotgun.Shot,
+        'Sequence': qicons.qshot.Sequence
+    }
+	def __init__(self, code='', nicename='', **kwargs):
+		super(NoteCountColumn, self).__init__(code, nicename, datatype='str', **kwargs)
+
+	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
+		if 'note_count' not in rowDataX:
+			if rowDataX['_note_count']:
+				noteCount = rowDataX['note_count'] = eval(rowDataX['_note_count'])
+			else:
+				noteCount = rowDataX['note_count'] = {}
+		else:
+			noteCount = rowDataX['note_count']
+
+		if noteCount and noteCount['open']:
+			if noteCount['open_todo']:
+				noteIcon = qicons.qshot.note_yellow_10.getQPixmap()
+			else:
+				noteIcon = qicons.qshot.note_10.getQPixmap()
+
+			return {
+			    'value':   noteCount,
+			    'sort':   noteCount['open'],
+			    'display': '{open}'.format(**noteCount),
+			    'hello':   '2e22e',
+			    'pixmap': noteIcon,
+
+			}
+		else:
+			return qgrid_columns.EMPTY_CELL

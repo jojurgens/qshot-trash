@@ -41,6 +41,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 ##			('asset_count',    '',          'int',  False, {'hidden': True}),
 			('shot_count',     '',          'int',  DEV, {}),
+		    entity_columns.NoteCountColumn('_note_count'),
 
 			('location',       '',         'str',      True   , {'wordwrap': True, 'hidden': KNUTSEN}),
 ##		    ('int_ext',        'Int/Ext',  'str',      True   , {}),
