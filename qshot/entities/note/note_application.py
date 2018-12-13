@@ -319,6 +319,14 @@ class NoteApplication(_qshot_core.Application):
 		note = self.context.current_note # rollbar
 		note_id = note['id'] # rollbar
 
+		if (self.context.entity['entity_type']=='Shot'
+		    and note['linked_entity_type']=='Sequence'):
+			if not self.show_question(
+			    ('This is a sequence note that is showing on all shots in the sequence. '
+			     ' If you open it, it will be opened on all other shots in the same'
+			     ' sequence as well. Do you wish to continue?'), 'Warning'):
+				return
+
 		note = self.find_one(note_id)
 		note.closed = False
 		note.commit()
@@ -331,6 +339,14 @@ class NoteApplication(_qshot_core.Application):
 		from qshot.sql.model import Note
 		note = self.context.current_note
 		note_id = note['id'] # rollbar
+
+		if (self.context.entity['entity_type']=='Shot'
+		    and note['linked_entity_type']=='Sequence'):
+			if not self.show_question(
+			    ('This is a sequence note that is showing on all shots in the sequence. '
+			     ' If you close it, it will be closed on all other shots in the same'
+			     ' sequence as well. Do you wish to continue?'), 'Warning'):
+				return
 
 		note = self.find_one(note_id)
 		note.closed = True
