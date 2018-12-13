@@ -130,6 +130,9 @@ class SideBar(sidebar.SideBar):
 		self.gui.projectMenuButton.changed.connect(emit)
 		self.gui.clearProjectButton.clicked.connect(self.gui.projectMenuButton.clearProject)
 
+		self.gui.checkBox_noteCreated.clicked.connect(emit)
+		self.gui.combo_noteCreatedWhen.currentIndexChanged.connect(emit)
+		self.gui.noteDate.dateChanged.connect(emit)
 		for lineEdit in (self.gui.f_subject, self.gui.f_author,
 		                 self.gui.f_link_code, self.gui.f_step):
 			lineEdit.textEditDone.connect(emit)
@@ -165,6 +168,9 @@ class SideBar(sidebar.SideBar):
 		    'step':            self.gui.f_step.text(),
 		    'project':         self.gui.projectMenuButton.getValue(),
 		    'subject':         self.gui.f_subject.text(),
+		    'note_created_enable': self.gui.checkBox_noteCreated.isChecked(),
+		    'note_created_when': self.gui.combo_noteCreatedWhen.currentText(),
+		    'note_created':    self.gui.noteDate.date().toPyDate()
 		}
 		return filters
 
