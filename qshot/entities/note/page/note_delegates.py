@@ -281,12 +281,16 @@ class NoteSummaryDelegate(NoteIconDelegate):
 	def _drawSubjectText(self, painter, rowdata, r, x, y, align, rightIconOffset, step):
 		subject = rowdata['subject']
 		if subject:
+			# Capitalize unless it's all caps already
+			##if not all([x in list(u'ABCDEFGHIJKLMNOPQRSTUVWXYÆØÅ,.- ') for x in x)
 			subject = subject.capitalize()
 		elif rowdata['step']:
 			subject = rowdata['step'].capitalize()
 
 		if 'SEQNOTE_ON_SHOTS' in rowdata:
 			subject = '%s: %s' % (rowdata['SEQNOTE_ON_SHOTS'], subject)
+		elif 'SHOTNOTE_ON_SEQ' in rowdata:
+			subject = '%s: %s' % (rowdata['link_code'], subject)
 
 		rightTextOffset = self.subjectFontMetrics.width(rowdata['author'])
 		rightTextStart = r-rightTextOffset-rightIconOffset

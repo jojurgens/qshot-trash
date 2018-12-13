@@ -299,7 +299,8 @@ def get_user_note_count(mark_as_read=False):
 	                     'tasks': True,
 	                     'closed': False,
 	                     'type': 'all',
-	                     'text_search': u''},
+	                     'text_search': u'',
+	                     'note_created_enable': False},
 	                    scoped_session=True,
 	                    cheap_editorial_hack=True)
 	user = qshot.LoggedInUser

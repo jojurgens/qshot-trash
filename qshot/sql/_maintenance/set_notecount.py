@@ -54,7 +54,10 @@ def set_sequence_notecount(project_ids):
 
 	for seq_id, notes in notes_by_seq.items():
 		seq = seqs[seq_id]
-		count = set_notecount(seqs[seq_id], notes)
+		set_notecount(seqs[seq_id], notes)
+
+	if commit:
+		m.Shot.commit()
 
 def set_notecount(entity, notes, events=None):
 	if events is False:

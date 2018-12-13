@@ -212,6 +212,15 @@ class NoteWidget(crap_widgets._NoteWidget):
 			cb.setFocusPolicy(Qt.NoFocus)
 			splitterTopLayout.addWidget(cb)
 
+			if self.config_page['page_type'] == 'Sequence':
+				cb = QtGui.QCheckBox('Show notes on shots in sequence')
+				self.show_shotnotes_checkBox = cb
+				cb.setObjectName(self.objectName()+'/show_shotnotes_checkBox-292n')
+				cb.setChecked(True)
+				cb.clicked[bool].connect(lambda *x: self.note_signal.emit('toggle_show_closed',{}))
+				cb.setFocusPolicy(Qt.NoFocus)
+				splitterTopLayout.addWidget(cb)
+
 		self._build_editbox()
 
 		self.widgets['edit_area'] = self.edit_area
