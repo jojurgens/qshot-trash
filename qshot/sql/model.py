@@ -625,12 +625,21 @@ class Sequence(_b.EntityBase, DeclarativeBase,
 	seq_grouping   = sq.Column(sq.String(256), default='') # hakkebakke
 	path_root      = sq.Column(sq.Unicode(256), nullable=True) # deprecate
 	production_order = sq.Column(sq.Integer, default=0)
+	_note_count = sq.Column(sq.Integer, nullable=True, info={'no_events': True})
+
 ##	_thumbnail     = sq.Column(sq.VARCHAR(2048))
 ##	_thumbnail2    = sq.Column(sq.VARCHAR(2048))
 
 	@sq.orm.validates('audio', 'path_root')
 	def _validate_sequence(self, key, value):
 		return value.replace('\\','/').replace('"','')
+
+	@property
+	def note_count(self):
+		try:
+			return eval(self._note_count)
+		except:
+			return {}
 
 # ==============================================================================
 
@@ -1591,12 +1600,9 @@ class Task(_b.EntityBase, DeclarativeBase,
 
 	@property
 	def note_count(self):
-		if self._note_count:
-			try:
-				return eval(self._note_count)
-			except:
-				return{}
-		else:
+		try:
+			return eval(self._note_count)
+		except:
 			return {}
 
 	# TASKABLE_ENTITIES = [Sequence, Scene, Shot, Asset]

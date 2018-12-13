@@ -7,6 +7,7 @@ import qshot.entities.qgrid as qgrid
 from qshot.entities.task.page.task_summary import TaskSummaryColumn
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 from qshot.gui.columns.entity_columns import PriorityDelegate
+from  qshot.entities.task.page.task_columns import TaskNoteCountColumn
 
 
 IS_DEV = False
@@ -39,6 +40,7 @@ class ColumnConfig(ColumnConfig):#import qshot.qgrid.grid_delegate as delegate
 
 ##			('asset_count',    '',          'int',  False, {'hidden': True}),
 			('shot_count',     '',          'int',  False, {}),
+		    TaskNoteCountColumn(gridConfig=gridConfig),
 
 			('location',       '',         'str',      True   , {'wordwrap': True, 'hidden': KNUTSEN}),
 ##		    ('int_ext',        'Int/Ext',  'str',      True   , {}),

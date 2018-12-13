@@ -92,7 +92,11 @@ class NoteContext(_qshot_core.Context):
 		if isinstance(note, list):
 			note = note[0]
 		if isinstance(note, (int,long)):
-			note = [n for n in self.notes if n['id']==note][0]
+			notes = [n for n in self.notes if n['id']==note]
+			if notes:
+				note = notes[0]
+			else:
+				note = None
 		else:
 			if note and note['id'] not in [n['id'] for n in self.notes]:
 				raise qshot.ArgumentError('Note %i is not among the currently loaded notes' % note['id'])

@@ -11,7 +11,6 @@ if __name__=='__main__':
 import qshot
 import qshot.sql.model as m
 import qshot.sql.events
-from maintenance import PRINT
 
 def PRINT(x, prnt=True):
 	print x
@@ -40,7 +39,7 @@ def set_task_notecount(tasks=None, project_ids=None, prnt=True, commit=True, eve
 		m.commit()
 		PRINT('Comitted in %i seconds' % (time.time()-TM), prnt)
 
-def set_sequence_notecount(project_ids):
+def set_sequence_notecount(project_ids, commit=True):
 	#projects_query, projects, project_ids = \
 	#    _project_tasks_query('', precommit=False)
 	shots = m.Shot.find(m.Shot.project_id.in_(project_ids),
@@ -54,7 +53,9 @@ def set_sequence_notecount(project_ids):
 
 	for seq_id, notes in notes_by_seq.items():
 		seq = seqs[seq_id]
-		count = set_notecount(seqs[seq_id], notes)
+		set_notecount(seqs[seq_id], notes)
+	if commit:
+		m.Shot.commit()
 
 def set_notecount(entity, notes, events=None):
 	if events is False:

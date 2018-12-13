@@ -197,6 +197,7 @@ class TaskNoteCountColumn(qgrid_columns.Column):
         'editable': False,
 	    'hidden': False,
         'nicename': 'Notes',
+	    'align': 'right',
         'cellClass': task_cell.TaskNoteCountCell,
 	    'cellDelegateClass': task_cell.TaskNoteCountDelegate,
 	    'html': True,
