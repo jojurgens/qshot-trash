@@ -630,22 +630,20 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		current_notes = self.DADDY.noteGrid.ENTITY_LIST2
 		# bug 2018-05-12 - save was returning context, not new note
 		__oh_bloody_hell = [(x['entity_type'],x['code'],x['id']) for x in self.DADDY.noteGrid.ENTITY_LIST2]
+		some_obscure_bug = True
 		for i, note_data in enumerate(current_notes):
 			if note_data['id'] == note.id:
 				current_notes[i] = note.extract()
 				self.NoteApp.context.set_current_note(current_notes[i])
 				some_obscure_bug = False
 				break
-			else:
-				some_obscure_bug = True
-					# Goddamn #3446
 
 		self.DADDY.newNoteBox.reset()
 
 		if not note.step:
 			self._highlightStepNotSet(note)
 		else:
-			# hide step warning if it happens to be showing
+			# Hide step warning if it happens to be showing
 			if self.popups['step']\
 			   and self.popups['step'].text()=='Warning: Pipeline step (task) not set':
 				self.popups['step'].hide()
@@ -654,6 +652,10 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 		if some_obscure_bug:
 			if qshot.LoggedInUser.user.shortname.lower() in ('bjarfe', 'jo'):
+				self.NoteApp.show_warning(
+				    'Some obscure bug happened. Please tell Jo EXACTLY what you were doing', 'Stupid debug')
+			raise Exception("note_data['id'] == note.id")
+
 				# Goddamn #3446
 				self.NoteApp.gui.show_warning(
 				    'Some obscure bug happened. Please tell Jo EXACTLY what you were doing', 'Stupid debug')
