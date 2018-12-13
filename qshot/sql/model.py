@@ -486,10 +486,18 @@ class Sequence(_b.EntityBase, DeclarativeBase,
 	audio          = sq.Column(sq.String(256), default='')
 	seq_grouping   = sq.Column(sq.String(256), default='') # hakkebakke
 	production_order = sq.Column(sq.Integer, default=0)
+	_note_count      = sq.Column(sq.String(256))
 
 	@sq.orm.validates('audio', 'path_root')
 	def _validate_sequence(self, key, value):
 		return value.replace('\\','/').replace('"','')
+
+	@property
+	def note_count(self):
+		try:
+			return eval(self._note_count)
+		except:
+			return{}
 
 # =============================================================================
 
@@ -1078,12 +1086,9 @@ class Task(_b.EntityBase, DeclarativeBase,
 
 	@property
 	def note_count(self):
-		if self._note_count:
-			try:
-				return eval(self._note_count)
-			except:
-				return{}
-		else:
+		try:
+			return eval(self._note_count)
+		except:
 			return {}
 
 	@sq.orm.validates('asset_id', 'shot_id', 'sequence_id')
