@@ -1,4 +1,6 @@
 # -*- coding: utf-8-*-
+"""This is still in use, but it's old shitcode that should be completely rewritten"""
+
 import sys, time
 import qshot
 import qshot.config as CONFIG

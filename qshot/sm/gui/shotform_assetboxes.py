@@ -1,4 +1,5 @@
 # -*- coding: utf-8-*-
+"""This is still in use, but it's old shitcode that should be completely rewritten"""
 
 import time, warnings
 import qshot

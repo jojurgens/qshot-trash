@@ -1,4 +1,4 @@
-from __future__ import division
+"""This is still in use, but it's old shitcode that should be completely rewritten"""
 import sys
 import qshot
 

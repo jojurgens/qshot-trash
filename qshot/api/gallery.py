@@ -1,16 +1,6 @@
 # -*- coding: utf-8-*-
 __all__ = ['find_galleryitems', 'create', 'check_unc'] # not extract_video_thumbnail, copy_source
 
-# fail rb16 rb25
-if __name__=='__main__':
-	import os, sys, imp
-	x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot':
-		x = os.path.dirname(x)
-	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-	startup.startup()
-	del(imp, startup)
-# ------------------------------------------------------------------------------
 import os, time
 from warnings import warn
 import qshot
@@ -110,19 +100,16 @@ def create_galleryitem(
            refresh = False,
            caller = '',
            **kwargs):
-	#LOG(dropped)
+	##LOG(dropped)
 	import qshot.thumbnail_party as thumbnail_party # avoid circular import
 	if start_time is None:
 		start_time = time.time()
-	# Just printing locals() is bad idead. fix later
-	##_log(2, '-'*80, verbosity, start_time)
-	##_log(1, 'qshot.api.gallery.create(**{%s})'%locals(), verbosity, start_time)
-	##print('qshot.api.gallery.create(**{%s})'%locals())
 
 	# clean up arguments
 	if str(type) == "<type 'type'>": # goddamn, rename this
-		#_log("Replace <type 'type'> with ''", verbosity, start_time)
+		qshot.RAISE_HELL("Replace <type 'type'> with ''", verbosity, start_time)
 		raise Exception("<type 'type'>")
+
 	entity_type = entity['entity_type']
 	if isinstance(dropped, basestring):
 		dropped = [dropped]
@@ -366,11 +353,6 @@ def folder_hierarchy(conditions, flat=True):
 				all_tokens = all_tokens[:]
 				all_tokens.append(token)
 				token = _CaseSensitivitySucks(token, all_tokens, f['path_origin'])
-				##if i==len(path_components)-3:
-				##	hierch_level.setdefault(token, '"files)
-				##	hierch_level = hierch_level[token]
-				#if i==len(path_components)-1:
-				#	hierch_level
 				if i==len(path_components)-2:
 					hierch_level.setdefault(':files', [])
 					hierch_level[':files'].append(f)

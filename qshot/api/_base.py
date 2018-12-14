@@ -608,9 +608,3 @@ def get_entity_type(entities):
 	if len(set(typ)) > 1:
 		raise qshot.exc.ArgumentError('More than one entity type in list')
 	return typ[0]
-
-if __name__=='__main__':
-	import imp, sys
-	import qshot
-	test = imp.load_module('test', *imp.find_module('api_base', [qshot.testdir]))
-	test._run()

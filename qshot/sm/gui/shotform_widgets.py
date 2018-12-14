@@ -1,6 +1,8 @@
-"""
-http://rowinggolfer.blogspot.no/2010/08/qtextedit-with-autocompletion-using.html
-"""
+"""This is still in use, but it's old shitcode that should be completely rewritten"""
+
+
+# http://rowinggolfer.blogspot.no/2010/08/qtextedit-with-autocompletion-using.html
+
 from qshot.qt import Qt, QtGui, QtCore
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
