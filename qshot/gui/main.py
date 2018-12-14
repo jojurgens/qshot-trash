@@ -97,32 +97,30 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		self.config_global.mainwindow_instance = self
 		self.config_global.junior = False
 
-		self._deprecatedButStillNeeded()
+		# Stores child windows/dialogs as weakrefs. Note that the majority of
+		# dialogs/windows should be stored under each page, so that we can hide
+		# them when the parent page is hidden
+		self._dialogs = {
+		    c.DLG_TASKHISTORY:[],
+		    c.DLG_TASKSTATUS: [],
+		    c.DLG_QTAKE: [],
+		    'imageViewers': {
+		        'gallery':None,
+		        'gallery_windows': None,
+		        'note': None,
+		        'explorer': None
+		    }
+		}
 
-	def _deprecatedButStillNeeded(self):
-		self._imageViewers = {'gallery':None,
-		                      'gallery_windows': None,
-		                      'note': None,
-		                      'explorer': None}
+		# ---------------------------------------------------------------------
+		# Deprecated but stil needed:
 		self.pasteBuffer = {}
-		self._unMaximisedSize = None
-
 		self.project = None
 		self.projectname = ''
 
 		# Used by self._hideThings(); keeps track of whether gui elements
 		# have been temporarily hidden
 		self.parts_of_gui_hidden = False
-
-		# DEPRECATED
-		# Stores child windows that have been opened.
-		# Todo 2015-05-13: How to store page and project specific things
-		# Todo 2016-06-01: Yeah I'm gonna deprecate this
-		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT = {'task_history':[],
-		                                                      'TaskStatus': [],
-		                                                      'QTake': [],
-		                                                      'sm_schedule_board':[],
-		                                                      'exportMovieWindow': []}
 
 		# Popup info-widget. This is stored all over the place app wide -
 		# should just be in App
@@ -405,7 +403,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 			if self.gui.launcher and self.gui.launcher.isVisible():
 				self.gui.launcher.hide()
 			for k in ('gallery','note','explorer'):
-				imgViewer = self._imageViewers[k]
+				imgViewer = self._dialogs['imageViewers'][k]
 				if imgViewer and imgViewer.isVisible():
 					imgViewer._restoreMainWindow()
 			else:
@@ -534,7 +532,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 	def closeEvent(self, event):
 		self._log.debug('')
 		for k in ('gallery','note'):
-			imgViewer = self._imageViewers[k]
+			imgViewer = self._dialogs['imageViewers'][k]
 			if imgViewer and imgViewer.isVisible():
 				imgViewer._restoreMainWindow()
 				event.ignore()
@@ -607,7 +605,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 			import qshot.entities.take.page.take_actions as take_actions
 			gui = take_actions.show_qtake_ONE_AND_ONLY(self, **args)
 			import weakref
-			self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT['QTake'].append(weakref.proxy(gui))
+			self._dialogs[c.DLG_QTAKE].append(weakref.proxy(gui))
 
 		elif what  in ('jump_to', 'jump_to2'):
 			if self.pageManager.currentPage().page_type == 'Shot':

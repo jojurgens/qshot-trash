@@ -25,7 +25,7 @@ class showScheduleWindow(qshot.Command):
 		window = taskStatusApp.build_gui(parent=mainWindow)
 
 		#window = ts.main(mainWindow, show=False)
-		self.registerGuiToMainWindow('TaskStatus', window)
+		self.registerGuiToMainWindow(qshot.constants.DLG_TASKSTATUS, window)
 
 		# TaskStatus signals
 		window.afterSelectionChanged.connect(

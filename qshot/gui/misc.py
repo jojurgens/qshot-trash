@@ -857,7 +857,7 @@ def showHistoryWindow(parent, entity, standalone=False, column=''):
 
 	import weakref
 	ref = weakref.proxy(histWindow)
-	mainWindow.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT['task_history'].append(ref)
+	mainWindow._dialogs[qshot.constants.DLG_TASKHISTORY].append(ref)
 
 	histWindow.resize(1200, 400)
 	histWindow.setWindowTitle('Task History')
