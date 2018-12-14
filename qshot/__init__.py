@@ -283,7 +283,7 @@ class Command(object):
 
 	def registerGuiToMainWindow(self, what, gui):
 		self.__log.debug('%s %s' % (what, gui))
-		windowList = self.parent.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT
+		windowList = self.parent._dialogs
 		windowList[what].append(gui)
 
 
@@ -479,6 +479,11 @@ class _Constants:
 	EXPORT_ENTITYLIST_HTML = 'export_entitylist_webpage'
 	EXPORT_GALLERY_HTML = 'export_entity_gallery_webpage'
 	EXPORT_FREDSFUNKYFLYER = 'fredsfunkyflyer'
+
+	# dialogs
+	DLG_TASKHISTORY = 'task_history'
+	DLG_TASKSTATUS = 'TaskStatus'
+	DLG_QTAKE = 'QTake'
 
 C = constants = _Constants()
 

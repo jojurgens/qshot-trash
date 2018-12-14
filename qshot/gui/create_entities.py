@@ -281,7 +281,6 @@ class CreateTask(CreateEntity):
 			                              status          = 'wtg',
 			                              pipeline_task   = False,
 			                              custom_task     = True,
-			                              allow_no_artist = True,
 			                              link_type       = 'stupid_tasknote_hack',
 			                              **values)
 			if note:

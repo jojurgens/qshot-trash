@@ -158,8 +158,8 @@ class PlayblastGui():
 				p.separator(w=w, h=5)
 				p.separator(st='none', h=5)
 
-				self.cb_loadRefs      = p.checkBox(l='Load all References', v=1)
-				self.cb_unloadRefs    = p.checkBox(l='Unload References', v=1)
+				self.cb_loadRefs      = p.checkBox(l='Load all References', v=False)
+				self.cb_unloadRefs    = p.checkBox(l='Unload References', v=False)
 				p.text(l='      when Done')
 
 				p.separator(st='none', h=5)

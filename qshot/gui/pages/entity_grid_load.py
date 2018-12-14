@@ -369,7 +369,7 @@ class GridLoader(object):
 			                       for v in self.__last_version_fetch.values())
 			for shot_id, v in versions_all.items():
 				loaded_versions[v['id']].update(v)
-			del self.__last_version_fetch, loaded_versions, shot_id, v,
+##			del self.__last_version_fetch, loaded_versions, shot_id, v,
 
 			#versions = dict((v['shot_id'],v) for v in loaded_versions.values())
 

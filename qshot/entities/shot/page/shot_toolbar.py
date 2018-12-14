@@ -31,25 +31,23 @@ class ToolBar(tb3.ToolBar,
 
 	def add_items_first(self):
 		self._addTitleLabel()
-		"""
-		if self.config_page['objectName2018'] == 'MovieDrop':
-			return
-
-		self.entityButton = FlatHoverButt(self,
-		                        text = 'Shots ',
-		                        icon=qicons.shotgun.Shot.getQIcon())
-
-		self.entityButton.setMaximumWidth(70)
-		self.entityButton.setStyleSheet('font-weight:bold;text-align:left;')
-		self.mainLayout.addWidget(self.entityButton)
-
-		self.entityButtonMenu = EntityButtonMenu(self)
-		self.entityButton.setMenu(self.entityButtonMenu)
-
-		qth.makeAction(self, 'Create Shots',
-	                   lambda *x: self.signal_create.emit(),
-	                   qicons.actions.new.getQIcon())
-		"""
+##		if self.config_page['objectName2018'] == 'MovieDrop':
+##			return
+##
+##		self.entityButton = FlatHoverButt(self,
+##		                        text = 'Shots ',
+##		                        icon=qicons.shotgun.Shot.getQIcon())
+##
+##		self.entityButton.setMaximumWidth(70)
+##		self.entityButton.setStyleSheet('font-weight:bold;text-align:left;')
+##		self.mainLayout.addWidget(self.entityButton)
+##
+##		self.entityButtonMenu = EntityButtonMenu(self)
+##		self.entityButton.setMenu(self.entityButtonMenu)
+##
+##		qth.makeAction(self, 'Create Shots',
+##	                   lambda *x: self.signal_create.emit(),
+##	                   qicons.actions.new.getQIcon())
 		stop_motion = (self.config_page['project']
 		               and self.config_page['project'].get('technique') == 'Stop Motion')
 		if not stop_motion \
@@ -176,9 +174,6 @@ class EntityCommandsMenu(QtGui.QMenu):
 				                                             {'caller': 'shot toolbar'}),
 				       qicons.film.camera_negative)
 			self.addSeparator()
-		##	qth.makeAction(self, 'Open Shot Folder',
-		##	               lambda *x: parent.signal_open_dir.emit(),
-		##	               qicons.actions.nounproject_folder_open.getQIcon())
 		qth.makeAction(self, 'Create Shots',
                        lambda *x: parent.signal_create.emit(),
                        qicons.actions.new.getQIcon())
@@ -209,18 +204,6 @@ class EntityCommandsMenu(QtGui.QMenu):
 		                   lambda: acrun.extractXsheetDialogue(),
 		                   qicons.filetypes.xml.getQIcon())
 
-			##qth.makeAction(self, 'Schedule Board',
-			##	           lambda: shot_actions.showScheduleBoard(window),
-			##	           qicons.view.calendar.getQIcon())
-			##actions._showTaskStatusAction(self, 'menu',
-			##                                 'Shot', 'hakkebakke',
-			##                                 text='Task Status',
-			##                                 mainWindow=mainWindow)
-			##actions._showTaskStatusAction(self, 'menu',
-			##                                 'Weekly', 'hakkebakke',
-			##                                 text='Weekly Output',
-			##                                 mainWindow=mainWindow)
-
 		self.addExportMenu()
 
 
@@ -235,69 +218,3 @@ class EntityCommandsMenu(QtGui.QMenu):
 		self.exportMenu.signal_command.connect(
             lambda *x: dang(*x))
 		self.addMenu(self.exportMenu.menu)
-		#self.addSeparator()
-		#for ac in self.exportMenu.actions:
-		#	self.addAction(ac)
-
-##class EntityButtonMenu(QtGui.QMenu):
-##	def __init__(self, parent):
-##		super(EntityButtonMenu, self).__init__(parent)
-##		stop_motion = parent.config_page['project']['technique'] == 'Stop Motion'
-##		if stop_motion:
-##			qth.makeAction(self, 'Qtake...',
-##		               lambda *x: parent.signal_command.emit('show_qtake__selected_shot',
-##		                                                     {'caller': 'shot toolbar'}),
-##		               qicons.film.camera_negative)
-##			self.addSeparator()
-##			#qth.makeAction(self, 'Open Shot Folder',
-##			#               lambda *x: parent.signal_open_dir.emit(),
-##			#               qicons.actions.nounproject_folder_open.getQIcon())
-##		qth.makeAction(self, 'Create Shots',
-##	                   lambda *x: parent.signal_create.emit(),
-##	                   qicons.actions.new.getQIcon())
-##		#if qshot.USERNAME in ('jo','joju'):
-##		#	qth.makeAction(self, 'Rename Shots',
-##		#			       lambda *x: parent.signal_command.emit('rename_shots', {}),
-##		#			       qicons.view.stack_123.getQIcon())
-##		if stop_motion:
-##			self.addSeparator()
-##			#qth.makeAction(self, 'Schedule Editor...',
-##			#	           self.show_schedule,
-##			#	           qicons.view.calendar.getQIcon())
-##			qth.makeAction(self, 'Schedule Board',
-##		                   self.show_schedule2,
-##		                   qicons.view.calendar.getQIcon())
-##			qth.makeAction(self, 'Weekly Output...',
-##		                   self.show_weekly_output,
-##		                   qicons.view.bar_chart_grey.getQIcon())
-##		qth.makeAction(self, 'Qshot Conform...',
-##	                   self.show_cutpage,
-##	                   qicons.launcher.conform.QIcon)
-##
-##	def show_schedule(self):
-##		import qshot.programs.dragon._launch_schedule as _launch_schedule
-##		schedule = _launch_schedule.__file__.replace('.pyc','.pyw')
-##		os.startfile(schedule)
-##
-##	def show_schedule2(self):
-##		import qshot.apps.sm_schedule.schedule_board as board
-##		window = self.parent().parent().topLevelWidget()
-##		window.setCursor(Qt.BusyCursor) # no workie
-##		QtGui.QApplication.processEvents()
-##		QtCore.QTimer.singleShot(5000, lambda: window.setCursor(Qt.ArrowCursor))
-##
-##		schdboard = board.main()
-##		schdboard.shown.connect(lambda: window.setCursor(Qt.ArrowCursor))
-##		schdboard.signal_loadShot.connect(
-##	        lambda data: window._command_delegator(
-##	            'loadScheduleBoardClickBitch', data))
-##
-##		child_guis = window.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT
-##		child_guis['sm_schedule_board'].append(schdboard)
-##
-##
-##	def show_weekly_output(self):
-##		os.startfile(qshot.ROOT+'/apps/task_status_solan.pyw')
-##
-##	def show_cutpage(self):
-##		os.startfile(r"C:\qvisten_pipeline\qshot_beta\qshot\entities\cut\page\cut_window.pyw")

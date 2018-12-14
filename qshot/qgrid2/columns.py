@@ -181,7 +181,7 @@ class ColumnConfig(object):
 			entry['private'] = True
 
 	def get_nicename(self, name, code=''): # not touched
-		#return ' '.join([x.capitalize() for x in name.split('_')])
+		##return ' '.join([x.capitalize() for x in name.split('_')])
 		if not name:
 			name = code
 			name = ' '.join([x.capitalize() for x in name.split('_')])
@@ -191,8 +191,8 @@ class ColumnConfig(object):
 			if ' ' in name:
 				tokens = name.split(' ')
 				name = tokens[0] + '\n' + ' '.join(tokens[1:])
-			#else:
-			#	name = '\n'+name
+			##else:
+			##	name = '\n'+name
 		return name
 
 	def setColumnColors(self):
@@ -381,7 +381,6 @@ class Column(DictMixin):
 	    'isFileName': False, # PathCell only - but might wanna use it
 	    'cellProgressBar': False
 	}
-	# dataSetter
 
 	_emptyPlaceholder = {
 			'value': '',
