@@ -34,7 +34,7 @@ def get_version_summary(version, all_versions=None):
 	if code.startswith('-'):
 		code = code[1:]
 	title_color = ('lightBlue','blue')[qshot.configg.gui.SCHEME=='light']
-	if version.get(qshot.C.VERSION_HACK_this_is_the_step_we_want) is False:
+	if version.get(qshot.constants.VERSION_HACK_this_is_the_step_we_want) is False:
 		title_color = 'grey'
 	html = [('<font color={title_color}>{code}</font>{status}').format(**locals())]
 	if errors:
@@ -120,7 +120,7 @@ def size_pretty(path, size=None, round_kb=0, round_mb=0, round_gb=1):
 def get_summary_frames(v):
 	# used by shotlist Version summmary cell
 	size = size_pretty('', v['size'])
-	grey = not v.get(qshot.C.VERSION_HACK_this_is_the_step_we_want)
+	grey = not v.get(qshot.constants.VERSION_HACK_this_is_the_step_we_want)
 	summary_frames = [
 	        table_row('Size',       size, grey=grey),
 	        table_row('Length',     v['length'], grey=grey),
@@ -130,7 +130,7 @@ def get_summary_frames(v):
 	return summary_frames
 
 def get_summary_dates(v):
-	grey = not v.get(qshot.C.VERSION_HACK_this_is_the_step_we_want)
+	grey = not v.get(qshot.constants.VERSION_HACK_this_is_the_step_we_want)
 	summary_dates = [
 	        table_row('Age', h.time_ago(v['newest']).replace(' ago',''), grey=grey),
 	        table_row('Oldest', '%s' % v['oldest'].strftime('%b %d, %y'), grey=grey),
@@ -165,7 +165,7 @@ def get_tooltip(version):
 		data = version.copy()
 	else:
 		data = version.__dict__.copy()
-		
+
 	data['summary_dates'] = data['_html_summary_dates']\
         .replace('</font>','')\
         .replace('<font color="#808080">','')\

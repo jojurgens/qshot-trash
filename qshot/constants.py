@@ -1,0 +1,141 @@
+
+from  qshot.lib.qpath.qpath import (FILETYPES_DOCUMENT,
+                                    FILETYPES_IMAGE,
+                                    FILETYPES_MOVIE)
+FPS_DEFAULT = 24
+FPS_24 = 24
+FPS_25 = 25
+FPS_30 = 30
+ENTITY_TYPE = 'entity_type'
+HASH_TYPE = 'entity_type'
+STEP_SEPARATOR = '_'
+JOIN_OPERATOR = '>#>'
+JOIN_PATH = 'join_path'
+
+VERSION_HACK_this_is_the_step_we_want = 'VERSION_HACK_this_is_the_step_we_want'
+show_selected_step_only = 'show_selected_step_only'
+RV_FAST = 'faster_server'
+
+# Refactoring Assetfile; Asset.files etc
+# The table and properties will be renamed eventually
+GALLERY = 'Assetfile'
+GALLERY_FILES = 'files'
+
+tabRefactor = 'tabRefactor'
+
+grSave_saveTask = 'gridSaveTask2018'
+grSave_entities = 'entities'
+grSave_values = 'values'
+grSave_multiColumns = 'columns'
+grSave_singleColumn = 'column'
+
+signal_showAppMessage = 'showAppMessage'
+
+precommit = True
+precommit_true = True
+precommit_false = False
+
+mediaviewer_enableStuff = True
+mediaviewer_separate_window = 'separate_window'
+mediaviewer_reuse_window = 'reuse_window'
+
+# Maybe we SHOULD use upper case for constants. Easier to spot that way,
+# and it's of course standard. BUT... I know what I'll do. I'll mix both,
+# to have absolutely NO consistency until I've decided what I prefer!
+#  Wohho. Good thing Cedric didn't take the job!
+MEDIAVIEWER_STATUSCHANGED = 'status_changed'
+MEDIAVIEWER_INJECT_VALUE = 'inject_value'
+GALLERY_SET_TASK_STATUS = 'set_task_value'
+
+# commands
+CMD_SHOW_LOGWINDOW = 'show_logwindow'
+
+# page configs:
+HAS_NOTES = 'HAS_NOTES'
+
+qube_open_destdir   = 'qube_open_destdir'
+qube_open_sourcedir = 'qube_open_sourcedir'
+qube_play           = 'qube_play'
+qube_assprobe       = 'qube_assprobe'
+qube_assprobe_copy  = 'qube_assprobe_copy'
+qube_block_purge    = 'qube_block_purge'
+qube_block_finish   = 'qube_block_finish'
+qube_unblock        = 'qube_unblock'
+qube_kill           = 'qube_kill'
+qube_override_status= 'qube_override_status'
+# debugging app connections
+app_check_need = True
+
+# preferences
+restore_defaults = 'restore_defaults'
+sidebar_boxOrder = 'box_order'
+sidebar_boxCollapsed = 'box_collapsed'
+sidebar_textSearch = 'text_search'
+sidebar_boxes = 'boxes'
+
+# task box settings names something
+t_showType_other = 'other_only'
+t_showType_shot = 'shot_only'
+t_showType_asset = 'asset_only'
+t_status = 'status'
+t_dates = 'dates'
+t_project = 'project'
+
+t_default_projects = 'default_projects'
+t_user_tasks_only = 'user_tasks_only'
+t_steps_shot = 'steps_shot'
+t_steps_asset = 'steps_asset'
+t_users = 'users'
+t_workStatusesOnly = 'status_work_only' # eh...
+
+# general sidebar boxes
+sb_tasks = 'taskfilters'
+sb_tasks2 = 'tasks'
+sb_date2 = 'dates'
+sb_tags  = 'tagstr'
+sb_tags2  = 'tags'
+
+# version sidebar boxes
+sbv_layer  = 'layer'
+sbv_status = 'status'
+sbv_tasks  = 'tasks'
+
+# asset sidebar boxes
+sb_asset_type = 'assetType2'
+sb_asset_subtype = 'assetSubType'
+
+# bunch of different actions and commands
+GALLERY_SCREENGRAB = 'gallery_screengrab'
+THUMBNAIL_SCREENGRAB = 'thumbnail_screengrab'
+PASTE_IMAGE= 'pasteImage'
+
+api_changedvalue = 'changed_value'
+
+#api_changed    = 'changed-x'
+#api_unchanged  = 'unchanged-x'
+#api_entity_type= 'entity_type-x'
+#api_changed2   = 'changed'
+#api_unchanged2 = 'unchanged'
+#api_old_value  = 'old_value'
+#api_new_value  = 'new_value'
+
+class qload:
+	pf_step = 'step'
+CUSTOM_COLUMNS = 'customcolumns'
+api_customcolumn = 'custom_column'
+
+# IDE navigation helpers
+CLOTH_PROPT_HACK = 'cloth_sim'
+FILTER_ANY = '*any*' # not in use - broken
+FILTER_NONE = '*none*' # not in use - broken
+FILTER_NULL = '$NULL'
+
+# actions
+EXPORT_ENTITYLIST_HTML = 'export_entitylist_webpage'
+EXPORT_GALLERY_HTML = 'export_entity_gallery_webpage'
+EXPORT_FREDSFUNKYFLYER = 'fredsfunkyflyer'
+
+# dialogs
+DLG_TASKHISTORY = 'task_history'
+DLG_TASKSTATUS = 'TaskStatus'
+DLG_QTAKE = 'QTake'

@@ -106,7 +106,7 @@ class Box_SeqList(sidebar_box2.Box2):
 		return []
 
 	def extraFilterData(self):
-		return {qshot.C.JOIN_PATH: 'sequence.Sequence.id'}
+		return {qshot.constants.JOIN_PATH: 'sequence.Sequence.id'}
 
 	def __get_set(): pass
 

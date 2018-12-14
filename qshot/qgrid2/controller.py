@@ -670,7 +670,7 @@ class Controller(QtCore.QObject):
 	def getPreferences_grid(self):
 		self._log.nag2('%s - Get preferences' % self._logName)
 		if getattr(self, '_RESTORE_DEFAULTS', False):
-			return qshot.C.restore_defaults
+			return qshot.constants.restore_defaults
 
 		self.savedSettings.update()
 		return self.savedSettings.getAll()

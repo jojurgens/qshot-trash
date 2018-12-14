@@ -348,7 +348,7 @@ def task_set_notecount(tasks=None, prnt=True, commit=True, events=False, precomm
 
 	set_task_notecount(tasks=None, project_ids=project_ids,
 	                   prnt=True, commit=True,
-	                   events=events, precommit=qshot.C.precommit_false)
+	                   events=events, precommit=qshot.constants.precommit_false)
 
 def sequence_set_note_count(tasks=None, prnt=True, commit=True, events=False, precommit=True):
 	from set_notecount import set_sequence_notecount_notecount
@@ -361,7 +361,7 @@ def sequence_set_note_count(tasks=None, prnt=True, commit=True, events=False, pr
 
 	set_task_notecount(tasks=None, project_ids=project_ids,
 	                   prnt=True, commit=True,
-	                   events=events, precommit=qshot.C.precommit_false)
+	                   events=events, precommit=qshot.constants.precommit_false)
 
 
 def set_task_code(projectname):

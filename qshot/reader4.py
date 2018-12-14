@@ -46,7 +46,7 @@ def find_2018(entity_type, relatives=False, defer=None, return_query=False,
 				for rel in rel_columns:
 					id_column = ent[rel['labels']['id']]
 					if id_column:
-						data = {qshot.C.HASH_TYPE: rel['other_table_name']}
+						data = {qshot.constants.HASH_TYPE: rel['other_table_name']}
 						for key, label in rel['labels'].items():
 							data[key] = ent.pop(label)
 						ent[rel['target_column']] = data

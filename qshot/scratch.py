@@ -35,7 +35,7 @@ import qshot.config as QCONFIG
 import qshot.icons2 as qicons2
 
 def Assetfile_injectValue(self, columnName, entities):
-	qshot.C.MEDIAVIEWER_INJECT_VALUE # ide navigation
+	qshot.constants.MEDIAVIEWER_INJECT_VALUE # ide navigation
 	#self.pageGrid.gridUpdater.injectRows(entities)
 	#data = dict((x['id'], x[columnName]) for x in entities)
 	ids = [x['id'] for x in entities]

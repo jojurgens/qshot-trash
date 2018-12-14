@@ -147,7 +147,7 @@ class LinkColumn(StatusColumn):
 			return qgrid_columns.EMPTY_CELL
 
 		icon = None
-		if value[qshot.C.HASH_TYPE]=='Task':
+		if value[qshot.constants.HASH_TYPE]=='Task':
 			status = [x for x in self.statusStepThings(rowDataX) if x.code==value['status']]
 			if status:
 				icon = status[0].icon.getQPixmap() if status[0].icon else None

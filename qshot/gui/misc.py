@@ -807,7 +807,7 @@ def showHistoryWindow(parent, entity, standalone=False, column=''):
 		})
 
 	assert c.CUSTOM_COLUMNS # ide helper
-##	if column and column in entity.get(qshot.C.properties, {}):
+##	if column and column in entity.get(qshot.constants.properties, {}):
 ##		from qshot.api import ColumnSchemaCache
 ##		custcols = schema_cache = ColumnSchemaCache.get(entity['entity_type'],
 ##		                                                entity['project'],

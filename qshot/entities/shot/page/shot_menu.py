@@ -438,7 +438,7 @@ class QuicktimeMenu(QtGui.QMenu):
 class FolderButtonMenu(FolderMenu):
 	def __init__(self, parent, app):
 		QtGui.QMenu.__init__(self, parent)
-		qshot.C.app_check_need
+		qshot.constants.app_check_need
 		self.app18 = qshot.core.connect_to_app2(self, app, 'FolderButtonMenu')
 		self.quickTimeMenu = QuicktimeMenu(self, None)
 

@@ -4,6 +4,7 @@ All requests should go through here
 """
 import time
 import qshot
+from qshot import constants as c
 import qshot.api as api
 import qshot.api.db as db
 import qshot.config.dbconfig as dconf
@@ -139,10 +140,10 @@ class ShotVersions(object):
 						self._select_version_by_date(step_versions)
 				if newest_step_version:
 					versions.append(newest_step_version)
-					newest_step_version[qshot.C.VERSION_HACK_this_is_the_step_we_want] = True
+					newest_step_version[c.VERSION_HACK_this_is_the_step_we_want] = True
 				elif not self.options['show_selected_step_only']:
 					newest_version = versions_by_date.get(v['shot_id'])
-					newest_version[qshot.C.VERSION_HACK_this_is_the_step_we_want] = False
+					newest_version[c.VERSION_HACK_this_is_the_step_we_want] = False
 					versions.append(newest_version)
 
 		del(self.step, shot_id, shot_versions, v, newest_step_version, step_versions)
@@ -408,7 +409,7 @@ def find_shots(conditions = None,
 				          shortname=True, decimals=1)
 
 	if len(shotlist):
-		assert qshot.C.CUSTOM_COLUMNS # ide helper
+		assert c.CUSTOM_COLUMNS # ide helper
 		shotlist.fetch_custom_columns()
 	return shotlist
 

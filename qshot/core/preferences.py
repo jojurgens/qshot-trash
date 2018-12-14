@@ -195,7 +195,7 @@ class Preferences(object):
 					# StatefulWidget
 					prefs = item.currentState()
 
-				if prefs==qshot.C.restore_defaults: # eh, forgot how this was supposed to work
+				if prefs==qshot.constants.restore_defaults: # eh, forgot how this was supposed to work
 					children.pop(name, None)
 				elif prefs:
 					children[name] = prefs
@@ -266,7 +266,7 @@ class Preferences(object):
 ##				elif hasattr(item, 'saveBoxSettings'):
 ##					prefs = item.saveBoxSettings()
 
-				if prefs==qshot.C.restore_defaults: # eh, forgot how this was supposed to work
+				if prefs==qshot.constants.restore_defaults: # eh, forgot how this was supposed to work
 					sidebars.pop(name, None)
 				elif prefs:
 					sidebars[name] = prefs

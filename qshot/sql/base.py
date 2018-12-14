@@ -375,7 +375,7 @@ class Base(object):
 		# use existing session or create scoped one
 		session = cls.scoped_session() if kwargs.get('scoped') else cls.session
 
-		precommit = kwargs.get('precommit', qshot.C.precommit)
+		precommit = kwargs.get('precommit', qshot.constants.precommit)
 		if precommit and not kwargs.get('scoped'):
 			# Use session.commit() before fetching data where you must be certain
 			# that you have the latest version of each record.
