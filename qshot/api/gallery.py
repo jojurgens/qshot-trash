@@ -34,8 +34,8 @@ LATEST_SHITBANG_VERSION = True
 _GALLERY = qshot.constants.GALLERY
 
 
-def find_galleryitems(fancyfilters=None, conditions=None, show_latest_version=False,
-                      resolve_relation_names=True, query_name='q::api.gallery.find'):
+def find_galleryitems(fancyfilters=None, conditions=None,
+                      query_name='q::api.gallery.find', **swallow):
 	tm = time.time() # fixme: Belongs to reader, not api
 
 	find = api.find(_GALLERY, fancyfilters=fancyfilters,
@@ -47,40 +47,6 @@ def find_galleryitems(fancyfilters=None, conditions=None, show_latest_version=Fa
 		for k, v in e.items():
 			if 'path' in k and isinstance(v,basestring) and '\\' in v and not v.startswith('\\'):
 				e[k] = v.replace('\\','/')
-
-	# Add render data from Qube - this was used on Elias and we *may* want to restore it
-	##if conditions and ['link_type', 'is', [u'Shot']] in conditions['conditions']:
-	##	for f in result:
-	##		f['qubeinfo'] = _add_qubeinfo_to_entity(f)
-
-	# Some kind of Elias hack for showing only last Gallery still on shots.
-	if show_latest_version \
-	   and ['link_type', 'is', [u'Shot']] in conditions['conditions']:
-		shots_versions = {}
-		for f in result:
-			##version = f['name'].split('_')[-1].split(' ')[0]
-			##if version.startswith('v') and all([x.isdigit() for x in version[1:]]):
-			##	#print splat, f
-			shots_versions.setdefault(f['shot_id'], {})
-			shots_versions[f['shot_id']].setdefault(f['version'], [])
-			shots_versions[f['shot_id']][f['version']].append(f)
-
-		latest_versions = []
-		for shot_id, versions in shots_versions.items():
-			latest_shot_versions = versions[sorted(versions.keys())[-1]]
-			latest_versions.extend(latest_shot_versions)
-		print 'Latest version: %i of %i' % (len(result), len(latest_versions))
-		result = latest_versions
-
-	#if resolve_relation_names:
-	#	# just hack it
-	#	import qshot.sql.schema as sch
-	#	schema = sch.SCHEMA['Assetfile']
-	#	relation_columns = [entry for entry in sch.SCHEMA['Assetfile'].values()
-	#	                    if entry.get('relationship')]
-	#	for rel in relation_columns:
-	#		column = rel['']
-	#	relations
 	return result
 
 def find(*args, **kwargs):
@@ -104,6 +70,8 @@ def create_galleryitem(
 	import qshot.thumbnail_party as thumbnail_party # avoid circular import
 	if start_time is None:
 		start_time = time.time()
+	if 'qube_label' in kwargs:
+		qshot.RAISE_HELL('_extract_qube_data')
 
 	# clean up arguments
 	if str(type) == "<type 'type'>": # goddamn, rename this
@@ -132,20 +100,7 @@ def create_galleryitem(
 		# Make database entry *before* creating thumbnail. We'll need to know the
 		# database id when saving the thumbnail, and the gui will update faster
 		code = name = f.stem
-##		link_name = ''
-
-		# -------------------------------------------------------------------
-		# Cheap Knutsen hack - modify name if this is a test render frame passed from Qube
-		if type == 'RenderTest' and single_frame:
-			# stupid cocksucker
-			ff = f.replace('_beauty', '').replace('-beauty', '')
-			splat = ff.splitnum()
-			name = splat[0].name
-			if name[-1] in ('.','-','_'):
-				name = name[:-1]
-			if single_frame:
-				name += ' (' + single_frame + ')'
-		# -------------------------------------------------------------------
+		##link_name = ''
 
 		if entity['entity_type']=='Project':
 			project_id = entity['id']
@@ -195,10 +150,6 @@ def create_galleryitem(
 			args['comment'] = '\\\\%s\%s' % (gethostname(), str(f).replace(':','').replace('/','\\'))
 
 		user = None
-		if qube_label:
-			qshot.RAISE_HELL('_extract_qube_data')
-			##args['data'] = _extract_qube_data(qube_label, start_time, verbosity)
-
 		if entity['entity_type']=='Task':
 			link_type = entity['link_type'].lower()
 			args['%s_id' % link_type] = entity['%s_id' % link_type]
@@ -231,12 +182,6 @@ def create_galleryitem(
 
 	if qube_label:
 		qshot.RAISE_HELL('_extract_qube_data')
-		##data = _extract_qube_data(qube_label, start_time, verbosity)
-
-		for f, record in existing_files:
-			record.data = data
-		if not records:
-			AF.commit()
 
 	if records: # todo: extract thumbnail shit to separate function
 		AF.commit()
@@ -274,7 +219,6 @@ def create_galleryitem(
 				if verbosity == 3:
 					for k, v in check_unicode_keywords.items():
 						_log(3, '{0:>16} - {1}'.format(k,v), 3)
-
 
 				# Copy the source image to qshot storage.
 				# If dropped is movie, we will be copying the extracted image from
@@ -442,85 +386,6 @@ def _get_thumbnail_source(f, record, filetype, start_time, verbosity):
 	_log(1, 'thumbnail_source = '+thumbnail_source, verbosity, start_time)
 	return thumbnail_source
 
-# Removed old _extract_qube_data(), _add_qubeinfo_to_entity() from here
-# Last version in
-
-##def _extract_qube_data(qube_label, start_time, verbosity):
-##	warn('Unsupported: gallery._extract_qube_data')
-##	def DO_EXTRACT(qube_label, start_time, verbosity):
-##		#sys.path.insert(0, r'S:\pipeline\qscripts\qscripts_current\qscripts')
-##		import qshot.programs.qube._qb as qb
-##		import qshot.programs.qube.qube_jobinfo as qube_jobinfo
-##
-##		jobs = qb.jobinfo2(filters={'label': qube_label, 'kind':'arnold'}, agenda=True, subjobs=True)
-##		if jobs:
-##			job = jobs[0]
-##			dur = qube_jobinfo.calculate_durations(job)
-##			ram = qube_jobinfo.get_memory_info(jobs[0])
-##			qube_data = {
-##			    'duration': qube_jobinfo.calculate_durations(job),
-##			    'memory': qube_jobinfo.get_memory_info(job)}
-##			for k in ('id','user','label','env','package'):
-##				qube_data[k] = job[k]
-##			for k in ('regex_errors', 'regex_maxLines', 'regex_outputPaths', 'regex_highlights'):
-##				qube_data['package'].pop(k, None)
-##
-##			_log(1, 'Found Qube Arnold job %s' % job['id'], verbosity, start_time)
-##			_log(3, '   Qube time total: %s' % qube_data['duration']['timetotal'], verbosity, start_time)
-##			_log(3, '   Arnold peak: %s' % qube_data['memory']['highest'], verbosity, start_time)
-##
-##			# set the LoggedInUser to whoever submitted this job
-##			import qshot
-##			qshot.LoggedInUser.set_user(job['user'])
-##			return qube_data
-##
-##	##if 'qshot-dev' in __file__:
-##	data = DO_EXTRACT(qube_label, start_time, verbosity)
-##	##else:
-##	##	try:
-##	##		data = DO_EXTRACT(qube_label, start_time, verbosity)
-##	##	except Exception as err:
-##	##		_log(1, 'Failed to extract Qube info for job '+qube_label, verbosity, start_time)
-##	##		_log(1, 'Qube jobinfo Error: ' + repr(err), verbosity, start_time)
-##	return data
-
-
-# Add render data from Qube - this was used on Elias and we *may* want to restore it
-##def _add_qubeinfo_to_entity(data): # reader
-##	if not data['data']:
-##		return {}
-##	if isinstance(data['data'], basestring):
-##		import cPickle
-##		data['data'] = cPickle.loads(data['data']) # whatever
-##	qubeinfo = data['data']
-##	qubeinfo['id'] = data['id']
-##	qubeinfo['code'] = data['code']
-##	qubeinfo['file_modified'] = data['file_modified']
-##	qubeinfo['f'] = '<b><font color=grey>'
-##	qubeinfo['ff'] = '<font></b>'
-##
-##	# Knutsen and parts of Elias use ['duration']['timetotal'], later
-##	# productions use ['duration']['timetotal']
-##	qubeinfo['time2'] = qubeinfo['duration'].get('total',
-##	                                        qubeinfo['duration'].get('timetotal'))
-##	qubeinfo['highest'] =  qubeinfo['memory']['highest']
-##	if qubeinfo['highest']:
-##		qubeinfo['highest'] = '%s mb' % qubeinfo['highest']
-##	else:
-##		qubeinfo['highest'] = ''
-##	qubeinfo['sampling'] =  qubeinfo['package']['arnold_flags'].get('antialias','')
-##
-##	text = ('{f}Time:{ff} {time2}<br>'
-##            '{f}Memory:{ff} {highest}<br>'
-##            '%s'
-##            '{f}Qube id: {ff}{id}').format(**qubeinfo)
-##	if qubeinfo['sampling']:
-##		text = text % '{f}Sampling:{ff} {sampling}<br>'.format(**data)
-##	else:
-##		text = text % ''
-##	qubeinfo['html'] = text
-##	return qubeinfo
-
 def extract_video_thumbnail(f):
 	from qshot.lib.video import create_video_thumbnail
 	import tempfile
@@ -612,68 +477,3 @@ def get_paths(items):
 		elif source.exists():
 			paths.append(source)
 	return paths
-
-
-##if __name__=='__main__':
-##	# works on rws02,sm06,stasjon54,rws04,stasjon52,smunit04,sm02,rws04
-##	start_time = time.time()
-##	_log(1, str(sys.argv), 1, start_time)
-##
-##	from qshot.sql.model import TABLES
-##	_log(1, 'Import database model', 1, start_time)
-##
-##	"""
-##	('{python} {pyfile} Shot '
-##	               '{projectname} {shotname} RenderTest {version} {framenumber} {single_frame} '
-##		          ' {label} {path}"').format(**locals())
-##	Shot knutsen q016.0_s015.0 RenderTest SviskeBalle 6666 middle
-##	N:/knutsen/footage/q016.0/testrenders/qshot_test_v001/q016.0_s015.0_qshot_test_v001.5328.exr"
-##	"""
-##	['Shot',
-##	 'elias',
-##	 'q077.0_s003.0',
-##	 'RenderTest',
-##	 'v009',
-##	 '1601',
-##	 '8a964230-1eb0-11e7-a1ae-180373326c4f',
-##	 'N:/elias/footage/q077.0/shots/q077.0_s003.0/output_render/main-v009/q077.0_s003.0-main-v009-%s.1601.exr']
-##	if len(sys.argv)==10:
-##		(entity_type, projectname, code, imagetype, version,
-##		 framenumber, single_frame, qube_label, path) = sys.argv[1:]
-##	else:
-##		(entity_type, projectname, code, imagetype, version,
-##		 framenumber, qube_label, path) = sys.argv[1:]
-##		single_frame = str(framenumber)
-##
-##	print """
-##	entity_type:  {entity_type}
-##	projectname:  {projectname}
-##	code:   {code}
-##	imagetype:  {imagetype}
-##	version:  {version}
-##	single_frame:  {single_frame}
-##	framenumber:  {framenumber}
-##	qube_label:  {qube_label}
-##	path:  {path}""".format(**locals())
-##
-##	_log(1, 'Import database model', 1, start_time)
-##
-##	table = TABLES[entity_type]
-##	entity = table.find_one(table.projectname==projectname,
-##	                        table.code==code)
-##	_log(1, 'Found database entity: %s' % entity, 1, start_time)
-##
-##	path = __stoopid_path_hackshit(Path, path, start_time, _log)
-##	_log(1, 'Qshot party: %s' % path, 1, start_time)
-##
-##
-##	x = create(entity = entity,
-##		       dropped = path,
-##		       type = imagetype,
-##		       version = version,
-##	           framenumber = framenumber,
-##	           single_frame = '',
-##	           qube_label = qube_label,
-##	           #type = 'RenderTest',
-##	           errors = 'strict',
-##	           verbosity = 3,
