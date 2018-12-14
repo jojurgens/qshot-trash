@@ -370,7 +370,7 @@ class ViewWidgetMenu(QtGui.QMenu):
 
 
 def set_view_icon(button, icon_on, icon_disabled='', size=_ICON_SIZE):
-	icondir = qshot.ROOT + '/qgrid/icons/' + ('10/','16/')[size=='large']
+	icondir = qshot.ROOT + '/qgrid2/icons/' + ('10/','16/')[size=='large']
 	icon = qicons.Icon(icondir+icon_on)
 	if qshot.core.SCHEME=='light':
 		image = icon.getQImage()

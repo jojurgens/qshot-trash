@@ -17,7 +17,7 @@ import qshot.qt.spyder.icon_manager as ima
 ##import qshot.loggers2 as loggers
 ##LOG =  loggers.register_logger('qshot.QGridMenu')
 
-_iconDir = qshot.ROOT + '/qgrid/icons/10/'
+_iconDir = qshot.ROOT + '/qgrid2/icons/10/'
 _viewIcons = {
     'sidebar': _iconDir+'sidebar.png',
     'columns': _iconDir+'columns-darkbg.png',
