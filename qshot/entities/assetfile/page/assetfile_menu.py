@@ -101,11 +101,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 					        lambda x: self.setValue('format', 'image'),
 				                icon = qicons.fileicons.image)
 
-		if any([s.sourcedata['format'] == 'imseq' for s in self.selected]):
-			self.makeAction("Export Quicktime",
-			                lambda x: actions.export_quicktime(self, self.selected),
-			                icon = qicons.apps.quicktime)
-
 		self._addThumbnailMenu()
 		self.addSeparator()
 

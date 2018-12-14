@@ -113,12 +113,6 @@ def getCardHtml(self, data, doc=None):
 					                      % (data['cut_duration'])
 
 			html = info.CARD_HTML[data['entity_type']].format(**data)
-
-	elif 'imseq_name' in data:
-		# moviedrop hack
-		html = """
-		<tr><td>{name}</td></tr>
-		<tr><td><b>Length:</b> {cut_duration}</td></tr>""".format(**data)
 	else:
 		html = 'bug #34930'
 

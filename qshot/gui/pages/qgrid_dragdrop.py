@@ -347,10 +347,6 @@ def __qgrid_dragFile(entity_type, what, entities, mimeData):
 		entities = [entities]
 	passes = []
 	for entity in entities:
-		if entity_type=='movieDrop':
-			files.append(entity['_files'][0])
-			continue
-
 		if entity_type in ('Shot', 'Version', 'Take'):
 			if entity_type in ('Shot', 'Take'):
 				version = entity.get('version_latest')

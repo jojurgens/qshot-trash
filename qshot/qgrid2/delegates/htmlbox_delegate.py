@@ -276,13 +276,6 @@ class HtmlBoxDelegate(delegates_filmstrip_load.ThumbnailBaseClass):
 			return QtCore.QSize(self.totalWidth-4 + addWidth,
 			                    self.totalHeight - 24 + addHeight)
 
-		try:
-			if 'ExportMovieWindow' in self.parent().topLevelWidget()\
-			    and self.parent().CONTROLLER.viewManager.currentViewType=='cardView':
-				return QtCore.QSize(self.totalWidth+200, self.totalHeight + addHeight)
-		except:
-			pass
-
 		return QtCore.QSize(self.totalWidth + addWidth,
 		                    self.totalHeight + addHeight)
 
