@@ -5,7 +5,7 @@ __all__ = ['addWidgetToolTips', 'createSpacer', 'findTopParent', 'getComboValue'
 import datetime as dt
 
 from qshot.qt import QtCore, QtGui
-import qshot.help
+import qshot.gui.tooltips
 import qshot.loggers2
 LOG = qshot.loggers2.getLogger('qshot.qt.qthelpers')
 
@@ -82,9 +82,9 @@ def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,
 			    shortcut.replace('Ctrl', 'Control').replace('+', '-')
 		action.setToolTip(tooltip)
 		action.setStatusTip(tooltip)
-	elif actionName and hasattr(qshot.help, actionName):
-		action.setToolTip(getattr(qshot.help, actionName))
-		action.setStatusTip(getattr(qshot.help, actionName))
+	elif actionName and hasattr(qshot.gui.tooltips, actionName):
+		action.setToolTip(getattr(qshot.gui.tooltips, actionName))
+		action.setStatusTip(getattr(qshot.gui.tooltips, actionName))
 
 	if not enabled:
 		action.setDisabled(True)

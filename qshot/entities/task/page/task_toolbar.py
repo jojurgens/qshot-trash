@@ -4,7 +4,7 @@ import qshot.icons2 as qicons2
 import qshot.gui.toolbar3 as tb3
 import qshot.gui.pages.playback as playback
 import qshot.gui.widgets as widgets
-import qshot.help
+import qshot.gui.tooltips
 
 
 class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
@@ -16,7 +16,7 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 		self.addWidget(QtGui.QLabel('  '))
 
 		if hasattr(self, 'createButton'):
-			self.createButton.setToolTip(qshot.help.create_custom_task)
+			self.createButton.setToolTip(qshot.gui.tooltips.create_custom_task)
 			self.createButton.setDisabled(True)
 			self.createButton.setStatusTip(('Create custom tasks that are NOT linked '
 			                                'to a specific shot or asset'))

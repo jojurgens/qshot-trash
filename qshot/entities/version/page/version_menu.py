@@ -9,7 +9,7 @@ import qshot.icons2 as qicons2
 from qshot.qt.qthelpers import makeAction
 import qshot.loggers
 import qshot.gui.menus
-import qshot.help as help
+import qshot.gui.tooltips as help
 
 
 # task menu, version menu, are almost the same

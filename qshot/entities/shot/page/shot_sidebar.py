@@ -4,7 +4,7 @@ import datetime as dt
 import time
 
 import qshot.config.dbconfig as dconf
-import qshot.help
+import qshot.gui.tooltips
 from qshot import odict
 import qshot.loggers as loggers
 import qshot._timing

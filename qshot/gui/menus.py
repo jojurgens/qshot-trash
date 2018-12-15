@@ -13,7 +13,7 @@ import qshot.config.tasks as config_tasks
 import qshot.lib.helpers as h
 import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
-import qshot.help as qhelp
+import qshot.gui.tooltips as qhelp
 from qshot.qt.qthelpers import makeAction
 import qshot.config as CONFIG
 import qshot.config._stupid_gui_config as CONFIG2

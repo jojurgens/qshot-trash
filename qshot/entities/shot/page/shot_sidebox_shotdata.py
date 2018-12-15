@@ -100,9 +100,9 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 		self.textSearchColumns.currentIndexChanged.connect(onChangeSearchColumn)
 
 		for widget in (row, row.label, self.textSearch, self.textSearchColumns):
-			tip = qshot.help.shot_sidebar_shotdata_textsearch
+			tip = qshot.gui.tooltips.shot_sidebar_shotdata_textsearch
 			widget.setToolTip(tip)
-			widget.setStatusTip(qshot.help.strip_html(tip))
+			widget.setStatusTip(qshot.gui.tooltips.strip_html(tip))
 
 	def _buildTagsRow(self):
 		import qshot.api.cache as api_cache

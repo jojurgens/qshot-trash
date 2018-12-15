@@ -18,7 +18,7 @@ import qshot.loggers
 import qshot.config as CONFIG
 import qshot.gui.menus
 import qshot.entities.shot.page.shot_actions as shot_actions
-import qshot.help as qhelp
+import qshot.gui.tooltips as qhelp
 if CONFIG.debug['reload_menu']:
 	reload(qshot.gui.menus) # ok
 
