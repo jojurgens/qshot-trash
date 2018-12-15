@@ -2,7 +2,7 @@ import qshot.sql.model as m
 from qshot import Path, STORAGE
 import datetime
 import move_thumbnails as movthumb
-import qshot._shameful_hacks as shame
+import qshot.thumbnail_party as thumbnail
 import qshot.sql.events
 qshot.sql.events.NO_EVENTS2 = True
 
@@ -88,7 +88,7 @@ def move_note_attachments(projectname): # 8131
 				old_thumbnail = Path(attach_vrsn['thumbnail_path'])
 				old_cache     = Path(attach_vrsn['thumbnail_source'])
 
-				paths = shame.thumbnail_path_2015('Note', note.projectname, note.id, old_cache)
+				paths = thumbnail.thumbnail_path_2015('Note', note.projectname, note.id, old_cache)
 
 				new_thumbnail = old_thumbnail.replace('qshot_storage/thumbnails/Note',
 				                                      'qshot_storage2/thumbnails/%s/Note' % note.projectname)

@@ -4,7 +4,7 @@ import sys
 import qshot
 from qshot.lib.qpath import Path
 import qshot.thumbnail
-from qshot.thumbnail.config_thumbnail import IMAGEMAGICK
+from config_thumbnail import IMAGEMAGICK
 from qshot.loggers import get_logname, register_logger
 LOG = register_logger(get_logname(__file__))
 

@@ -278,10 +278,9 @@ def save_note_thumbnail(note, path): # bitch2
 
 	# copy sourcefile
 	# todo: handle cases where sourcefiles have same stem
-	import qshot._shameful_hacks as shame
-	source_copy = shame.copy_source_image_th25('Note',
-	                                           note.project, note.id,
-	                                           thumb['thumbnail_origin'])
+	source_copy = thumbnail.copy_source_image_th25('Note',
+	                                               note.project, note.id,
+	                                               thumb['thumbnail_origin'])
 	thumb['thumbnail_source'] = str(source_copy).replace('//','/')
 
 	# hacky rename thumbnail - fix in thumbnail function

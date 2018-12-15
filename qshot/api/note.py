@@ -551,10 +551,9 @@ def _save_note_thumbnail(note, path): # bitch2
 
 	# copy sourcefile
 	# todo: handle cases where sourcefiles have same stem
-	import qshot._shameful_hacks as shame
-	source_copy = shame.copy_source_image_th25('Note',
-	                                           note.project, note.id,
-	                                           thumb['thumbnail_origin'])
+	source_copy = thumbnail.copy_source_image_th25('Note',
+	                                               note.project, note.id,
+	                                               thumb['thumbnail_origin'])
 	thumb['thumbnail_source'] = str(source_copy).replace('//','/')
 
 	# hacky rename thumbnail - fix in thumbnail function
@@ -716,7 +715,7 @@ def find_notes_by_linked_entity(link_type,
 	rquery.all()
 	if return_query:
 		return query
-	"""	
+	"""
 	# FROM 2.7.6
 	if not return_query:
 		result = query.all()
@@ -739,7 +738,7 @@ def find_notes_by_linked_entity(link_type,
 				# Cheap hack to tell the NoteSummaryDelegate to paint the shotname
 				x['SHOTNOTE_ON_SEQ'] = True
 			result.extend(shotnotes)
-			
+
 	if return_query:
 		return query
 
@@ -855,10 +854,10 @@ def save_annotated_image(note, attachment, imagefile,
 
 	# save the attachment, oh but only if scribbling
 	if get_path_only:
-		import qshot._shameful_hacks as shame
-		tpaths = shame.thumbnail_path_2015('Note', note.projectname,
-                                           note.id, attached[0]['thumbnail_source'],
-                                           annotated = True)
+		import qshot.thumbnail_party as shame
+		tpaths = thumbnail.thumbnail_path_2015('Note', note.projectname,
+		                                       note.id, attached[0]['thumbnail_source'],
+		                                       annotated = True)
 		return tpaths['cache']
 
 ##		if copy_sourcefile:

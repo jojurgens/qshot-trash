@@ -400,22 +400,24 @@ def extract_video_thumbnail(f):
 
 
 def copy_source(f, record, thumb, thumbnail_source, filetype, start_time, verbosity):
-	import qshot._shameful_hacks as shame # avoid importing Qt
+	import qshot.thumbnail_party as thumbnail # avoid importing Qt
 	if filetype=='movie':
 		# For movies, thumbnail source is the extracted image
 		# this is copied from the users local temp folder
 		if thumb: # this should be handled same way as when dropping local images
 			thumbnail_source_copy = \
-			    shame.copy_source_image_th25(_GALLERY,
-			                                 record.projectname, record.id, thumbnail_source)
+			    thumbnail.copy_source_image_th25(_GALLERY,
+			                                     record.projectname, record.id,
+			                                     thumbnail_source)
 			thumb['thumbnail_source'] = thumbnail_source_copy
 
 		# Copy movies to storage if theyre smaller than 100 mb (Make
 		# this a user setting?). If movie is local, it's been copied
 		# already above
 		if f.size_kb() < 100000:
-			source_copy = shame.copy_source_image_th25(_GALLERY,
-			                                           record.projectname, record.id, f)
+			source_copy = thumbnail.copy_source_image_th25(_GALLERY,
+			                                               record.projectname,
+			                                               record.id, f)
 			record.path = source_copy
 			#if is_local(f):
 			record.path_origin = f#r'\\%s\%s' % (gethostname(), str(f).replace(':','').replace('/','\\'))
@@ -423,8 +425,9 @@ def copy_source(f, record, thumb, thumbnail_source, filetype, start_time, verbos
 	else:
 		# copy file to cache
 		LOG.debug('_do_copy_source_image()')
-		source_copy = shame.copy_source_image_th25(_GALLERY,
-		                                           record.projectname, record.id, f)
+		source_copy = thumbnail.copy_source_image_th25(_GALLERY,
+		                                               record.projectname,
+		                                               record.id, f)
 		LOG.debug('Copied %s to %s' % (f, source_copy))
 
 		if is_local(f):

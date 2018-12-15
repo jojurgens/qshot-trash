@@ -7,10 +7,10 @@ import qshot
 import qshot.sql.model as m
 from qshot import Path, PRINT
 import qshot.lib.image as image
-import qshot._shameful_hacks as shame
-import qshot.thumbnail.config_thumbnail as thumb_config
 import qshot.api as api
 import qconfig.environment as env
+import config_thumbnail as thumb_config
+
 IMAGEMAGICK = env.getenv('IMAGEMAGICK_LOCAL', env.getenv('IMAGEMAGICK', True), True, 'warn')
 
 import qshot.loggers2 as _loggers
@@ -106,7 +106,8 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 		entity = apply_file_icon(entity_type, entity, entity_id, ext)
 
 	if not target:
-		thumbpaths = shame.thumbnail_path_2015(entity_type, projectname, entity_id, source)
+		import qshot.thumbnail_party as thumbnail # avoid circular
+		thumbpaths = thumbnail.thumbnail_path_2015(entity_type, projectname, entity_id, source)
 		target = thumbpaths['path'] % sizes['target_width']
 	_LOG.debug('Save thumkbnail to %s' % target)
 
