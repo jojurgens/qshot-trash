@@ -4,7 +4,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.config as QCONFIG
 
-import qshot.config2.gui as confgui
+import qshot.qt.style.config.gui as confgui
 import delegates_filmstrip
 import delegates_filmstrip_load
 ttime = delegates_filmstrip.ttime

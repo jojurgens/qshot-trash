@@ -178,14 +178,6 @@ class EntityCommandsMenu(QtGui.QMenu):
                        lambda *x: parent.signal_create.emit(),
                        qicons.actions.new.getQIcon())
 
-		###if qshot.USERNAME in ('jo','joju', 'carl','hugo','martin.a','angel'): # user permissions
-		##qth.makeAction(self, 'Move Shots',
-		##              lambda *x: parent.signal_command.emit('move_shots', {}),
-		##              qicons.view.stack_123.getQIcon())
-		##qth.makeAction(self, 'Rename Shots',
-		##              lambda *x: parent.signal_command.emit('rename_shots', {}),
-		##              qicons.view.stack_123.getQIcon())
-
 		if stop_motion:
 			self.addSeparator()
 			mainWindow = parent.config_global.mainwindow_instance

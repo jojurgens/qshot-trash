@@ -801,7 +801,13 @@ class EntityPage_Gui(object):
 		return self.config_page['is_subtab']
 
 	def hasMainTabs(self):
-		return GUI_CONFIG.hasMainTabs(self.config_page)
+		cnf = self.config_page
+		if cnf['page_type']=='Shot'\
+		   and not cnf['is_subtab']:
+			return cnf['projectname'] in ('solan2','solan3','hakkebakke', 'odd',
+			                              'hakkebakke_purgatory', 'solan3_purgatory',
+			                              'sabeltann', 'qshot_test_project', 'kutoppen')
+		return False
 
 	def currentMainTab(self, errors='ignore'):
 		# This is so ugly it gives me nose bleeds. But everything having

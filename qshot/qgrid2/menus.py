@@ -237,7 +237,7 @@ class ViewMenu(_BaseMenu):
 		self._dragDropDialog.show()
 
 	def editColumnColors(self):
-		import qshot.config2.editors as ed
+		import qshot.qt.style.config.editors as ed
 		self._colorEditor = ed.ColorEditor(self,
 	                                       self.appGrid.page().project['id'],
 		                                   qshot.LoggedInUser.id)

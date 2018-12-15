@@ -415,7 +415,6 @@ class SidebarParentWidget(_Widget):
 		# HACK $$af213: The search lineEdit and button are built by
 		# page_layout.SidebarParentWidget, but then they're connected to the sidebar by
 		# entity_page._build_sidebar()
-		cnf = CONFIG2.default_page_config
 		prj = projectname
 		if page_type in ('Shot', 'Asset') and qshot.beta.omnibar_shotsearch:
 			from qshot.qt.omnibar import entitybar

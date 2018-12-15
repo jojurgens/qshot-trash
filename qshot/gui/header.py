@@ -9,8 +9,8 @@ import qshot.qt.qthelpers as qth
 import qshot.qt.widgets
 import qshot.gui.widgets.loginWidget as loginWidget
 import qshot.gui.widgets.projectmenu as projectmenu
-import qshot.configg.colors.dark as dark_colors
-import qshot.configg.colors.dark_stylesheet as dark_stylesheet
+import qshot.qt.style.stylesheet.dark as dark_colors
+import qshot.qt.style.stylesheet.dark_stylesheet as dark_stylesheet
 import qshot.config as qsconfig
 import qshot.icons2 as qicons
 import qshot.qt.qtwidgets as qtw

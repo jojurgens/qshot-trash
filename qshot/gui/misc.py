@@ -190,7 +190,7 @@ class ConfigMenu(QtGui.QMenu):
 	def switchCSS(self):
 		if not hasattr(self, 'DARKERSTYLE'):
 			self.DARKERSTYLE = True
-		import qshot.configg.colors.dark as dark
+		import qshot.qt.style.stylesheet.dark as dark
 		css = dark.default_stylesheet(not self.DARKERSTYLE)
 		self.DARKERSTYLE = not self.DARKERSTYLE
 		QtGui.QApplication.setStyleSheet(QtGui.QApplication.instance(), css)
@@ -411,7 +411,7 @@ class _DebugMenuActions(object):
 		qth.makeAction(subMenu, "Angel's WidthFix", lambda x: angelsQuickFix())
 
 	def showColorEditor(self):
-		import qshot.config2.editors as ed
+		import qshot.qt.style.config.editors as ed
 		self._colorEditor = ed.ColorEditor(self.parent)
 		self._colorEditor.show()
 
@@ -474,7 +474,7 @@ class _DebugMenuActions(object):
 		qshot._timing.showTimingInfoDialog(self.parent)
 
 	def showPaletteEditor(self, *x):
-		import qshot.config2.gui as guiconfig3
+		import qshot.qt.style.config.gui as guiconfig3
 		self.colorConfigGui = guiconfig3.showColorConfigGui(self.parent)
 
 	def showDictEditor(self):

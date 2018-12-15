@@ -668,7 +668,7 @@ class SplitTabWidget(QtGui.QSplitter):
 		self._log.debug(str(position))
 		import qshot.configg.gui
 		if qshot.configg.gui.SCHEME != 'light':
-			from qshot.configg.colors.dark_stylesheet import DARK_TABS
+			from qshot.qt.style.stylesheet.dark_stylesheet import DARK_TABS
 			style = DARK_TABS.replace('/*xxx*/ border-bottom:',
 			                          '/*xxx*/ border-left:')
 
@@ -1255,7 +1255,7 @@ if __name__=='__main__':
 	# Show the widget
 	import qshot.qt.darkscheme as schm
 	schm.applyScheme(viggo)
-	from  qshot.config2.color import BUTTON_CSS
+	from  qshot.qt.style.config.color import BUTTON_CSS
 	saveButton.setStyleSheet(BUTTON_CSS['greyButton2'])
 	restoreButton.setStyleSheet(BUTTON_CSS['greyButton2'])
 	viggo.resize(800, 600)

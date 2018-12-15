@@ -7,9 +7,9 @@ import qshot.loggers2 as loggers
 LOG = loggers.getLogger('qshot.STYLE')
 
 if SCHEME=='light':
-	import qshot.configg.colors.light
+	import stylesheet.light
 else:
-	import qshot.configg.colors.dark as darkcss
+	import stylesheet.dark as darkcss
 
 def applyQshotStyle(widget = None,
                     scheme = SCHEME,
@@ -43,8 +43,8 @@ def applyQshotStyle(widget = None,
 		# here as a reminder
 		LOG.info('Apply light scheme')
 		plastique = False
-		import qshot.configg.colors.light
-		stylesheet = qshot.configg.colors.light.default_stylesheet()
+		import qshot.qt.style.stylesheet.light
+		stylesheet = qshot.qt.style.stylesheet.light.default_stylesheet()
 		qapp.setStyleSheet(stylesheet)
 	else:
 		LOG.debug('Apply dark scheme')

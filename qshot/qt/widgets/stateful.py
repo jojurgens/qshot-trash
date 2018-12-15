@@ -7,9 +7,9 @@ when the widgets are built *or is it shown_ dont remember)
 from qshot.configg.gui import look, SCHEME
 
 if SCHEME=='light':
-	import qshot.configg.colors.light_stylesheet as stylesheet
+	import qshot.qt.style.stylesheet.light_stylesheet as stylesheet
 else:
-	import qshot.configg.colors.dark_stylesheet as stylesheet
+	import qshot.qt.style.stylesheet.dark_stylesheet as stylesheet
 """
 import sys, time
 import qshot

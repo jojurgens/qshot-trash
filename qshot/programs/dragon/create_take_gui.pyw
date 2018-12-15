@@ -25,7 +25,7 @@ import qshot
 from qshot import Path
 import qshot.api.shot as api_shot
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
-import qshot.config2.color as colorconf
+import qshot.qt.style.config.color as colorconf
 
 class CreateTakeError(Exception):
 	pass

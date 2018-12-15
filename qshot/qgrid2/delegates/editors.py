@@ -8,7 +8,7 @@ __all__ = ['TextLineEditor', 'PlainTextEditor']
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.configg.gui
 if qshot.configg.gui.SCHEME != 'light':
-	from qshot.configg.colors.dark_stylesheet import DARK_SCROLLBAR_MINIMAL
+	from qshot.qt.style.stylesheet.dark_stylesheet import DARK_SCROLLBAR_MINIMAL
 
 
 import time

@@ -214,7 +214,7 @@ use_view_under_mouse = False
 
 import qshot.configg.gui as gui
 from qshot.configg.gui import look
-import qshot.configg.colors.dark as style
+import qshot.qt.style.stylesheet.dark as style
 
 
 ASSTOOL_TEST = True

@@ -7,7 +7,7 @@ import qshot.qgrid2.data
 import qshot.qgrid2.delegates
 import qshot.programs.dragon.cuts as cuts
 import qshot.qgrid2.delegates as qgrid_delegates
-import qshot.config2.color as colorconf
+import qshot.qt.style.config.color as colorconf
 from qshot.qt.color import Color2
 
 _LOGNAME = 'qshot.entities.user.page.user_columns'

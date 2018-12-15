@@ -471,7 +471,7 @@ def _map_statuslist(status_list, step='', unique=False):
 
 
 def get_status_color(status, projectname=''):
-	import qshot.config2.gui as guiconfig3 # circular import
+	import qshot.qt.style.config.gui as guiconfig3 # circular import
 	c = guiconfig3.colors.task_status
 	show_apr_as_fin = projectname != 'solan2'
 

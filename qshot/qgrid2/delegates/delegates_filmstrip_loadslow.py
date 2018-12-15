@@ -12,7 +12,7 @@ import qshot.icons2 as qicons
 from qshot.config_tasks import STATUSES
 import qshot.loggers
 import qshot._timing
-import qshot.config2.gui as confgui
+import qshot.qt.style.config.gui as confgui
 
 from delegates_base import BaseDelegate
 from .. import config as qgridconfig

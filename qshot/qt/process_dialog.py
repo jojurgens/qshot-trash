@@ -14,7 +14,7 @@ import sys, time
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 GET_STDOUT = False
-import qshot.config2.color as colorconf
+import qshot.qt.style.config.color as colorconf
 
 from qshot.loggers2 import getLogger, getLogName
 _LOG = getLogger(getLogName(__file__))

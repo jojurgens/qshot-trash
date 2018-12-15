@@ -17,7 +17,7 @@ import qshot.qt.widgets.accordion as accordion
 accordion.AccordionWidget.NoDragDrop = True
 
 import qshot.icons2 as qicons
-import qshot.config2.color as colorconf
+import qshot.qt.style.config.color as colorconf
 from qshot import odict
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox

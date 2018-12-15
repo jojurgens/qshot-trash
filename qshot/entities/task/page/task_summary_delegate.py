@@ -9,7 +9,7 @@ import qshot.icons2 as qicons
 import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
 from qshot.qt.color import Color2
-import qshot.config2.color as colorconf
+import qshot.qt.style.config.color as colorconf
 
 import qshot.config_tasks as config_tasks
 import qshot.lib.timedate as timedate

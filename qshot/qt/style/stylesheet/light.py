@@ -2,11 +2,11 @@
 # cleaning this up is a lot of work as long as we need to support Qshot 2, so
 # leave it for now.
 
-from qshot.configg.colors.dark import *
-from qshot.configg.colors.dark import _NOISY, _no_chrome_combo
-import qshot.configg.colors.dark as dark
-from qshot.config2._scheme_light.colors_light import *
-from qshot.config2._scheme_light.colors_light import COLORS3, _BASE, _WINDOW
+from qshot.qt.style.stylesheet.dark import *
+from qshot.qt.style.stylesheet.dark import _NOISY, _no_chrome_combo
+import qshot.qt.style.stylesheet.dark as dark
+from qshot.qt.style.config._scheme_light.colors_light import *
+from qshot.qt.style.config._scheme_light.colors_light import COLORS3, _BASE, _WINDOW
 
 # http://web.njit.edu/~kevin/rgb.txt.html
 import sys
@@ -438,11 +438,11 @@ def default_stylesheet(darkstyle=DARKSTYLE, reload_css=False, plastique=True):
 	if darkstyle:
 		try:
 			if qshot.QT_VERSION == 'PyQt5':
-				import qshot.configg.colors.QDarkStyleSheet.pyqt5_style_rc
+				import qshot.qt.style.stylesheet.QDarkStyleSheet.pyqt5_style_rc
 			elif qshot.QT_VERSION == 'PySide':
-				import qshot.configg.colors.QDarkStyleSheet.pyside_style_rc
+				import qshot.qt.style.stylesheet.QDarkStyleSheet.pyside_style_rc
 			else:
-				import qshot.configg.colors.QDarkStyleSheet.pyqt_style_rc
+				import qshot.qt.style.stylesheet.QDarkStyleSheet.pyqt_style_rc
 		except ImportError:
 			stylesheet = css.APPLICATION_STYLESHEET + (css.CHECKBOX + css.QHEADER)
 

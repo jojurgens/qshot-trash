@@ -22,7 +22,7 @@ def get_logname(path):
 
 # -----------------------------------------------------------------------------
 
-#from qshot.config2._scheme_dark.colors_dark import _BASE, _WINDOW, COLORS3
+#from qshot.qt.style.config._scheme_dark.colors_dark import _BASE, _WINDOW, COLORS3
 TEXTEDIT_COLOR = 'rgb(49, 49, 49)'
 CSS = _qshot.sdict({
     'borderGrey': 'border: 1px solid grey',

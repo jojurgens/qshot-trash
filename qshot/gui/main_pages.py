@@ -562,7 +562,7 @@ class PageSet(QtGui.QTabWidget):
 	def _setStyleSheet(self):
 		import qshot.configg.gui
 		if qshot.configg.gui.SCHEME != 'light':
-			import qshot.configg.colors.dark_stylesheet as style
+			import qshot.qt.style.stylesheet.dark_stylesheet as style
 			reload(style)
 			qss = style.DARK_TABS.replace('/*xxx*/ border-bottom:',
 			                              '/*xxx*/ border-right:')

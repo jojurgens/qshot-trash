@@ -357,9 +357,9 @@ def applyScheme(gui, dark=True, style=None,
 			##tm = time.time()
 			##import qshot.ui.icons_gui.gui_qrc
 			##print '\nImport QRC', round(time.time()-tm, 3)
-			import qshot.configg.colors.dark
+			import qshot.qt.style.stylesheet.dark
 
-			stylesheet = qshot.configg.colors.dark.default_stylesheet()
+			stylesheet = qshot.qt.style.stylesheet.dark.default_stylesheet()
 			##print '\Build Stylesheet', round(time.time()-tm, 3)
 
 			tm = time.time()
@@ -498,7 +498,7 @@ class EditScheme(QtGui.QDialog):
 		#self.scheme.generateScheme()
 
 		tm = time.time()
-		import qshot.configg.colors.dark as dark
+		import qshot.qt.style.stylesheet.dark as dark
 		stylesheet = dark.default_stylesheet(reload_css=True)
 		QtGui.QApplication.instance().setStyleSheet(stylesheet)
 		print('Applied stylesheet in %s seconds' % round(time.time()-tm, 3))

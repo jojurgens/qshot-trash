@@ -19,7 +19,7 @@ import qshot._timing
 _LOGNAME = loggers.get_logname(__file__)
 
 import qshot.configg.gui as config_gui
-import qshot.config2.gui as confgui
+import qshot.qt.style.config.gui as confgui
 
 DISABLE_SHIT = False
 

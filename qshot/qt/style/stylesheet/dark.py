@@ -56,7 +56,7 @@ DARKEST = qshot.core.SCHEME=='darkest'
 ##
 ##_COLORS['text'] = 220
 
-from qshot.config2.gui import _BASE, _WINDOW, _COLORS, COLORS
+from qshot.qt.style.config.gui import _BASE, _WINDOW, _COLORS, COLORS
 _NOISY = False
 
 a,b,c = 220,180,240
@@ -352,11 +352,11 @@ def default_stylesheet(darkstyle=DARKSTYLE, reload_css=False, plastique=True):
 	if darkstyle:
 		try:
 			if qshot.qt._QT5:
-				import qshot.configg.colors.QDarkStyleSheet.pyqt5_style_rc
+				import qshot.qt.style.stylesheet.QDarkStyleSheet.pyqt5_style_rc
 			elif qshot.qt._PYSIDE1:
-				import qshot.configg.colors.QDarkStyleSheet.pyside_style_rc
+				import qshot.qt.style.stylesheet.QDarkStyleSheet.pyside_style_rc
 			else:
-				import qshot.configg.colors.QDarkStyleSheet.pyqt_style_rc
+				import qshot.qt.style.stylesheet.QDarkStyleSheet.pyqt_style_rc
 		except ImportError:
 			stylesheet = css.APPLICATION_STYLESHEET + (css.CHECKBOX + css.QHEADER)
 

@@ -18,7 +18,7 @@ import qshot.core
 from qshot import Path
 from qshot.qt import QtCore, QtGui
 import qshot.application
-from qshot.config2.color import COLORCONFIG_STEP
+from qshot.qt.style.config.color import COLORCONFIG_STEP
 Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
 from qshot.lib.dicts import sdict
 import qshot.gui.menus
@@ -1509,8 +1509,6 @@ class PageConfig(sdict):
 
 class PageGridConfig(sdict):
 	pass
-
-
 
 # From 2.7- right pane is kind'a broken in 3.0 at the moment, so leave this
 # here and see if we'll need it

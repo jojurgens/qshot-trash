@@ -390,7 +390,7 @@ class SeqListWidget(QtGui.QListWidget):
 
 	def loadSeqListBox(self, sequences, seqlistStep, seqlistOrderBy):
 		self._log.debug('loadSeqListBox 1')
-		import qshot.config2.gui as guiconfig3 # circular import
+		import qshot.qt.style.config.gui as guiconfig3 # circular import
 		c = guiconfig3.colors.task_status
 
 		self.seqlistStep = seqlistStep

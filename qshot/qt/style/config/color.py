@@ -14,19 +14,19 @@ SCHEME = qshot.core.SCHEME
 
 # py3 conversion fail
 if SCHEME=='light':
-	import qshot.config2._scheme_light.colors_light as _colorconfig
-	import qshot.config2._scheme_light.stylesheet_light as stylesheet
-	import qshot.configg.colors.dark_stylesheet as stylesheetOld
-	from qshot.config2._scheme_light.colors_light import (_BASE, _WINDOW, COLORS3, miscColors)
-	from qshot.config2._scheme_light.colors_light import COLORS3 as _COLORS
-	from qshot.config2._scheme_light.colors_light import COLORS3 as COLORS3
+	import qshot.qt.style.config._scheme_light.colors_light as _colorconfig
+	import qshot.qt.style.config._scheme_light.stylesheet_light as stylesheet
+	import qshot.qt.style.stylesheet.dark_stylesheet as stylesheetOld
+	from qshot.qt.style.config._scheme_light.colors_light import (_BASE, _WINDOW, COLORS3, miscColors)
+	from qshot.qt.style.config._scheme_light.colors_light import COLORS3 as _COLORS
+	from qshot.qt.style.config._scheme_light.colors_light import COLORS3 as COLORS3
 else:
-	import qshot.config2._scheme_dark.colors_dark as _colorconfig
-	import qshot.config2._scheme_dark.stylesheet_dark as stylesheet
-	import qshot.configg.colors.dark_stylesheet as stylesheetOld
-	from qshot.config2._scheme_dark.colors_dark import (_BASE, _WINDOW, COLORS3, miscColors)
-	from qshot.config2._scheme_dark.colors_dark import COLORS3 as _COLORS
-	from qshot.config2._scheme_dark.colors_dark import COLORS3 as COLORS
+	import qshot.qt.style.config._scheme_dark.colors_dark as _colorconfig
+	import qshot.qt.style.config._scheme_dark.stylesheet_dark as stylesheet
+	import qshot.qt.style.stylesheet.dark_stylesheet as stylesheetOld
+	from qshot.qt.style.config._scheme_dark.colors_dark import (_BASE, _WINDOW, COLORS3, miscColors)
+	from qshot.qt.style.config._scheme_dark.colors_dark import COLORS3 as _COLORS
+	from qshot.qt.style.config._scheme_dark.colors_dark import COLORS3 as COLORS
 # /py3 conversion fail
 
 _SAVE_TO_DB = True
@@ -247,7 +247,7 @@ class StepColorConfig(object):
 ##			self._config = deepcopy(self.dbconfig.default['step'])
 ##			self.currentScheme = self._config['_default']
 ##		else:
-##			import qshot.config2.settings.color_settings as color_settings
+##			import qshot.qt.style.config.settings.color_settings as color_settings
 ##			self._orig_config = color_settings.COLORS
 ##			self._config = deepcopy(color_settings.COLORS['step'])
 ##			self.currentScheme = self._config['_default']
@@ -270,7 +270,7 @@ class StepColorConfig(object):
 ##				self.schemeOrder.append(k)
 
 ##	def readSCheme(self):
-##		from qshot.config2.settings.color_settings import COLORS
+##		from qshot.qt.style.config.settings.color_settings import COLORS
 
 ##	callCounter = 0
 ##	callTime = 0
@@ -290,7 +290,7 @@ class StepColorConfig(object):
 ##			schemeName = self.currentScheme
 ##
 ####		if schemeName not in self.SCHEMES:
-####			from qshot.config2.settings.color_settings import COLORS
+####			from qshot.qt.style.config.settings.color_settings import COLORS
 ####			self.SCHEMES[schemeName] = ColorSheme(schemeName, COLORS['step']['schemes'][schemeName])
 ##
 ##		self.callCounter += 1
@@ -483,7 +483,7 @@ class DbColorConfig(object):
 
 
 def create_default_dconfig(replace=False, commit=True):
-	import qshot.config2.settings.color_settings as color_settings
+	import qshot.qt.style.config.settings.color_settings as color_settings
 	from  qshot.sql.model import Config as C
 	from qshot.sql.model import Project
 

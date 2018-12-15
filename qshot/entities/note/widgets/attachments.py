@@ -10,7 +10,7 @@ from qshot.lib import helpers as h
 from qshot.loggers2 import register_logger
 from qshot.qt import QtGui, QtCore, qthelpers as qth, Qt
 
-from qshot.config2.color import ColorConfig2
+from qshot.qt.style.config.color import ColorConfig2
 _COLORS = ColorConfig2.accordion()
 
 from qshot.loggers import register_logger

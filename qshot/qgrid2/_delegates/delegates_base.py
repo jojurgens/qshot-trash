@@ -13,7 +13,8 @@ import warnings
 
 import qshot
 import qshot.config as qsconfig
-import qshot.configg.gui as guiConfig
+import qshot.qt.style.config.gui as confgui
+
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.color import Color2
 import qshot.icons2 as qicons2
@@ -25,8 +26,6 @@ import qshot.loggers as loggers
 import qshot._timing
 _LOGNAME = loggers.get_logname(__file__)
 
-import qshot.configg.gui as config_gui
-import qshot.config2.gui as confgui
 
 DISABLE_SHIT = False
 

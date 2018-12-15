@@ -907,9 +907,9 @@ class Gui(object):
 		import qshot.configg.gui
 
 		if qshot.configg.gui.SCHEME == 'light':
-			import qshot.configg.colors.light_stylesheet as stylesheet
+			import qshot.qt.style.stylesheet.light_stylesheet as stylesheet
 		else:
-			import qshot.configg.colors.dark_stylesheet as stylesheet
+			import qshot.qt.style.stylesheet.dark_stylesheet as stylesheet
 
 		# This is too much: Register the widget so that we can dynamically change the stylesheet.
 		# Im sure we should use a global stylesheet for this and just reapply it
@@ -920,7 +920,7 @@ class Gui(object):
 			styled[name][str(widget)] = [weakref.proxy(widget), None]
 
 		if name in ('greyButton', 'greyButton2', 'blueButton'):
-			import qshot.config2.color as colorconf
+			import qshot.qt.style.config.color as colorconf
 			style = colorconf.BUTTON_CSS[name]
 		else:
 			style = getattr(stylesheet, name, None)

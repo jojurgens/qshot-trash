@@ -11,7 +11,7 @@ import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.config as QCONFIG
 import qshot.configg.gui as config_gui
-import qshot.config2.color as colorconf
+import qshot.qt.style.config.color as colorconf
 
 import menus as qgrid_menus
 

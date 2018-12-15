@@ -38,25 +38,6 @@ default_page_config = {
 
 
 
-projects = {
-    'has_takes': ['solan', 'solan2', 'solan3', 'knerten4',
-                  'hakkebakke_pilot', 'hakkebakke'],
-}
-
-def hasMainTabs(config_page):
-	if config_page['page_type']=='Shot'\
-			   and not config_page['is_subtab']:
-		return config_page['projectname'] in ('solan2','solan3','hakkebakke', 'odd',
-		                                  'hakkebakke_purgatory', 'solan3_purgatory',
-		                                  'sabeltann', 'qshot_test_project', 'kutoppen')
-	return False
-
-# dbconfig
-permissions = sdict(
-    edit = sdict(**{
-        'Task.code': qshot.USERNAME in ('jo','joju','sylvia','georg','hege')
-    }))
-
 if qshot.EXECUTABLE == 'rvXXXX':
 	SCHEME = 'darker'
 elif qshot.EXECUTABLE == 'hiero':
@@ -72,11 +53,11 @@ else:
 # cleaning this up is a lot of work as long as we need to support Qshot 2, so
 # leave it for now.
 if SCHEME == 'dark':
-	from qshot.configg.colors.dark import *
-	import qshot.configg.colors.dark as scheme
+	from qshot.qt.style.stylesheet.dark import *
+	import qshot.qt.style.stylesheet.dark as scheme
 elif SCHEME == 'light':
-	from qshot.configg.colors.light import *
-	import qshot.configg.colors.light as scheme
+	from qshot.qt.style.stylesheet.light import *
+	import qshot.qt.style.stylesheet.light as scheme
 else:
 	raise Exception('Unknown colors cheme')
 

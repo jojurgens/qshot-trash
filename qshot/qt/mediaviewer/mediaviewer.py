@@ -9,7 +9,7 @@ import qshot.core.support
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
-import qshot.config2.color as colorconf
+import qshot.qt.style.config.color as colorconf
 import vlc
 import imageviewer
 
