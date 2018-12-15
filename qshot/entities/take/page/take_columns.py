@@ -9,7 +9,7 @@ from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.color import Color2
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 import qshot.gui.tagEditor2 as tagEditor
 import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.gui.columns.icon_columns as icon_columns

@@ -9,7 +9,7 @@ from qshot import constants as c
 from qshot.lib.qpath import Path
 import qshot.qt.qthelpers as qth
 from qshot.gui.main_config import SettingsMenu
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 import qshot.config as CONFIG
 import qshot.icons2 as qicons2
 import qshot.gui.toolbar3 as tb3

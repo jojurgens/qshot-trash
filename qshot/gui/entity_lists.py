@@ -8,7 +8,7 @@ import qshot.api as api
 import qshot.qt
 from qshot.qt import QtGui, QtCore ,Qt
 from qshot.qt.projexui.xwidgets import xtreewidget
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 from qshot.config import status as cnf_status
 from qshot.loggers import register_logger, get_logname
 

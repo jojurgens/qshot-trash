@@ -7,7 +7,7 @@ import time
 from qshot.qt import Qt
 from qshot.lib.dicts import sdict
 import qshot.loggers
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 import qshot.config as qsconfig
 from config import LOGLEVELS
 import model as qgrid_model

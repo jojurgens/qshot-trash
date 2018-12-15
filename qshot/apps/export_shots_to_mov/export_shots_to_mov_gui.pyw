@@ -9,7 +9,7 @@ del(imp, startup)
 
 import qshot
 from qshot.qt import QtCore, Qt, QtGui
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 import qshot.qt.process_dialog as process_dialog
 import qshot.qt.widgets.pathWidget as pathWidget
 from qshot.qt.widgets.separator import Separator

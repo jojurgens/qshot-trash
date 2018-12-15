@@ -17,7 +17,7 @@ from qshot.lib.qpath import Path
 import qshot.qt.spyder.explorer as ex
 import qshot.qt.spyder.icon_manager as ima
 import qshot.config as CONFIG
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 import qshot.projectpaths
 import qshot.qt.widgets.stateful as stateful
 import qshot.gui.explorer.explorer_widget_scratch as scratch
@@ -654,7 +654,7 @@ class ToolBar(QtGui.QToolBar):
 	def _get_buttons__asset(self):
 		#switch_dir = self.parent().set_shot
 		projectname = self.SUBTAB_ARGS['projectname']
-		import qshot.config_tasks as config_tasks
+		import qshot.config.tasks as config_tasks
 		names_codes = [('Asset','assetdir')]
 		if self.SUBTAB_ARGS['project']['technique'] == 'Stop Motion':
 			return []

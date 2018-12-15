@@ -8,7 +8,7 @@ from qshot.qt.QtCore import QSize
 from qshot.qt.QtGui import QColor, QPen, QBrush
 from qshot.qt.color import Color2
 import qshot.icons2 as qicons
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 import qshot.configg.gui as config_gui
 import qshot.qgrid2.delegates as qgrid_delegates
 from qshot.entities.note import ENABLE_NOTE_STATUS

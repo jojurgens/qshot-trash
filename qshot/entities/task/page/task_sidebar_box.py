@@ -8,7 +8,7 @@ from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw

@@ -6,7 +6,7 @@ import qshot.qt
 from qshot.qt import QtGui, QtCore, Qt, QtWebKit
 import qshot.icons2 as qicons
 from qshot.qt.widgets.stateful import _SplitterWithCustomHandle
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 import qshot.projectpaths.projectpaths as prp
 
 

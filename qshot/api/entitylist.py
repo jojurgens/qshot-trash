@@ -9,7 +9,7 @@ __all__.append('ENTITY_TYPES')
 
 import time
 import qshot
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 from entitylist_base import EntityList, Entity
 import find as _find
 import _base
@@ -164,7 +164,7 @@ class ProjectEntity(Entity):
 		"""
 		if playable_only and entity_type == 'Asset':
 			raise qshot.exc.ArgumentError('Asset steps have no playable setting')
-		import qshot.config_tasks as config_tasks
+		import qshot.config.tasks as config_tasks
 		return config_tasks.STEPS3.get(entity_type, self.code, playable_only)
 
 

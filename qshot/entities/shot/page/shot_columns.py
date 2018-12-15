@@ -7,7 +7,7 @@ import qshot.qgrid2.columns as qgrid_columns
 from qshot.qt.color import Color2
 import qshot.config as CONFIG
 from qshot.config import dbconfig as dconf
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 import qshot.entities.version.page.version_cell as version_columns
 import qshot.entities.task.page.task_summary as task_summary
 import qshot.entities.qgrid_entities as qgrid_entities

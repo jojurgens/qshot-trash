@@ -31,7 +31,7 @@ import qshot.loggers as loggers
 import qshot.config as CONFIG
 import qshot.configg.gui as config_gui
 import qshot.qt.style.config.color as colorconf
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 import qshot.sql.model as m
 import qshot.api.db as db
 import qshot.gui.sidebar.sidebar_taskfilters as taskfilters

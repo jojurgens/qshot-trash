@@ -139,11 +139,11 @@ def get_task_statuses(projectname, step=''):
 	  >>> statuses[0].icon
 	  Icon('C:/qvisten_pipeline/qshot-dev/icons/qshot/status/waiting_to_start.png')
 	"""
-	import qshot.config_tasks as config_tasks
+	import qshot.config.tasks as config_tasks
 	return config_tasks.get_statuses('Task', projectname, step)
 
 def get_asset_steps(projectname):
-	import qshot.config_tasks as config_tasks
+	import qshot.config.tasks as config_tasks
 	return config_tasks.get_steps3('Asset', 'knutsen')
 
 def find_asset(projectname, assetname, data_only=True):

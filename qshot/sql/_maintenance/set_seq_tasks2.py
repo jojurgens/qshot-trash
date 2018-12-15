@@ -21,7 +21,7 @@ import qshot.api as api
 import qshot.api.task as api_task
 import qshot.api.shot as api_shot
 from qshot.sql.helpers import print_query
-from qshot.config_tasks import STATUSES, STATUS_WAITING, STATUS_WORKING, STATUS_FINAL, STATUS_NOT_FINAL
+from qshot.config.tasks import STATUSES, STATUS_WAITING, STATUS_WORKING, STATUS_FINAL, STATUS_NOT_FINAL
 import qshot.sql.model as m
 #from qshot.sql.model import Sequence, Shot, Activity, Task
 import qshot.lib.prettytable as pretty

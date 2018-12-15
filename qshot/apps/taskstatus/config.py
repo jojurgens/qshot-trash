@@ -207,7 +207,7 @@ def _timing(func):
 
 
 def _get_status_weights(entity_type):
-	import qshot.config_tasks as config_tasks
+	import qshot.config.tasks as config_tasks
 	step_config = config_tasks.STEPS3[entity_type]
 	statusWeights = dict((st.code, st.weight) \
                          for st in config_tasks.get_statuses('Task', '',  ''))

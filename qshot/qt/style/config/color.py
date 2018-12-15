@@ -301,7 +301,7 @@ class StepColorConfig(object):
 
 	def loadPROJECTSPECIFIC(self, project='', user='', schemeName=None):
 		self.SCHEMES.clear()
-		from qshot._config.step import get_steps3
+		from qshot.config.tasks.step import get_steps3
 		projectname = 'default' if project in ('default','',None) else project['code']
 
 		default = self.dbconfig.default
@@ -561,7 +561,7 @@ class ColorSheme(_odict):
 		self.__dict__['_changed'] = False
 
 	def init(self, code, scheme):
-		from qshot.configg.step_status_config_2017 import STEP2017
+		from qshot.config.tasks.step_status_config_2017 import STEP2017
 		STEP2017 = deepcopy(STEP2017)
 		#super(ColorSheme, self)
 		sorted_colors = []#[(0, STEP_COLORS['default'])]

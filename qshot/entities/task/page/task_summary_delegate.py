@@ -11,7 +11,7 @@ import qshot.configg.gui as CONFIG2
 from qshot.qt.color import Color2
 import qshot.qt.style.config.color as colorconf
 
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 import qshot.lib.timedate as timedate
 import qshot.qgrid2 as qgrid
 import qshot.qgrid2.config as QGRID_CONFIG2

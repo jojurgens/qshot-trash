@@ -7,7 +7,7 @@ import qshot.gui.toolbar3 as tb3
 import qshot.gui.pages.playback as playback
 import qshot.gui.widgets as entity_widgets
 import qshot.config as qshconfig
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 import qshot.gui.widgets.statusCombo as statusCombo
 
 from qshot.loggers import register_logger, get_logname

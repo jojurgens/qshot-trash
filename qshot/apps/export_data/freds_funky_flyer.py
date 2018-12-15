@@ -10,7 +10,7 @@ if __name__=='__main__':
 
 import freds_funky_flyer_template as tpl
 from qshot import api, icons2
-from qshot.config_tasks import STATUSES
+from qshot.config.tasks import STATUSES
 from qshot.core.support import get_entity_thumbnail
 
 OUTPUT_DIR = r'C:\qvisten_pipeline\qshot_dump'

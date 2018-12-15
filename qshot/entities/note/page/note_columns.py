@@ -1,6 +1,6 @@
 import time, os, sys
 import qshot.icons2 as qicons
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.lib.helpers as h
 import qshot.entities.task.page.task_columns as task_columns

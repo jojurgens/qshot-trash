@@ -10,7 +10,7 @@ import qshot.gui.widgets as widgets
 from qshot.qt.widgets.lineEdit2 import FunkyLineEdit
 import qshot.qt.qtwidgets2 as qtw2
 import qshot.gui.toolbar3 as tb3
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 import qshot.entities.assetfile.page.assetfile_types as assetfile_types
 import qshot.loggers2 as loggers
 

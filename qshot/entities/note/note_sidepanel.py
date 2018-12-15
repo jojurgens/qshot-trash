@@ -10,6 +10,7 @@ import qshot.entities.note.widgets.text
 import qshot.qgrid2.constants as qgconst
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.config as CONFIG
+import qshot.config.tasks as config_tasks
 import qshot.gui.pages.entity_grid as grid
 
 import qshot.entities.note.__init__ as note_init
@@ -466,7 +467,6 @@ class NoteGrid(grid.PageGrid):
 				#self.menu_step = note_widgets.ButtonMenu(self.menuParent, what='step', button=None,
 				#	                                     page_type=data['linked_entity_type'],
 				#	                                     projectname=data['projectname'])
-				from qshot import config_tasks
 				steps = config_tasks.get_steps3(data['linked_entity_type'],
 				                                data['projectname'])
 				self.menu_step.refreshStepMenu(steps, data['step'])

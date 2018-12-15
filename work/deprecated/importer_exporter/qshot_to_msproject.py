@@ -3,8 +3,8 @@
 import qshot
 from qshot import sdict, odict
 from qshot.sql.model import Task, User
-#from qshot.config_tasks import Steps3, STEP_STATUS_CONFIG
-from qshot.configg.step_status_config_2017 import STEP2017
+#from qshot.config.tasks import Steps3, STEP_STATUS_CONFIG
+from qshot.config.tasks.step_status_config_2017 import STEP2017
 #ASSETSTEP_WEIGHTS = STEP_STATUS_CONFIG.tasks.all.steps.Asset_numbers
 from qshot.api.user import get_user
 import qshot.sql.model as m

@@ -4,9 +4,9 @@ import qshot
 import pprint
 import qshot.icons2 as qicons
 import qshot.gui.info
-import qshot.configg.step_status_config as stepstatconf
+import qshot.config.tasks.step_status_config as stepstatconf
 import qshot.reader2 as read
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 import qshot.lib.timedate as timedate
 import qshot.qgrid2.columns as qgrid_columns
 from task_summary_delegate import TaskSummaryDelegate

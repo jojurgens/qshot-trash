@@ -116,7 +116,7 @@ def _gridGroupColSummary(columnNames, ROWDATA, columnList=None):
 """
 	def flatten(self, sourcedata):
 		self._log.debug('')
-		import qshot.config_tasks as config_tasks
+		import qshot.config.tasks as config_tasks
 		...
 		for stepcode in stepcodes:
 			...

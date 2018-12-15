@@ -17,7 +17,7 @@ tm = _time_load('Qt', tm)
 import qshot
 tm = _time_load('qshot', tm)
 
-import qshot.config_tasks
+import qshot.config.tasks
 tm = _time_load('config_tasks', tm)
 
 import qshot.lib.helpers as h
@@ -105,10 +105,10 @@ if __name__=='__main__':
 	import qshot._config as CONFIG
 	tm = _time_load('config', tm)
 	if _CHECK_TIMING:
-		import qshot.configg.step_status_config
+		import qshot.config.tasks.step_status_config
 		tm = _time_load('step_status_config', tm)
 
-	import qshot.config_tasks as config_tasks
+	import qshot.config.tasks as config_tasks
 	tm = _time_load('config_tasks', tm)
 
 	import qshot.configg.gui as config_gui

@@ -12,7 +12,7 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 
 import time, datetime
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 import qshot.lib.helpers as h
 import qconfig.naming as qname
 from qshot.sql.model import Shot, User

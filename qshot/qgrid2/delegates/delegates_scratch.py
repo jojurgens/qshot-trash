@@ -1,7 +1,7 @@
 import qshot
 from qshot.qt import QtGui, QtCore
 import qshot.icons2 as qicons
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 import qshot.gui.info as info
 from qshot.gui.info import TAGS
 

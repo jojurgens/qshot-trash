@@ -3,7 +3,7 @@ from warnings import warn
 
 import qshot
 import qshot.config as CONFIG
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 import qshot.gui.pages.entity_page
 import qshot.gui.pages.playback
 import qshot.entities.shot.page.shot_menu as shot_menu

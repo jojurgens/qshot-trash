@@ -248,7 +248,7 @@ def ap2_default_files2(asset, step): # , safe=True
 ##	print 'model/dev/ma', assetpath_from_entity(ID, 'model', default_devfile=True)
 
 if __name__=='__main__':
-	import qshot.config_tasks as cnf
+	import qshot.config.tasks as cnf
 	steps = cnf.get_steps3('Asset', 'sabeltann')
 	for st in steps:
 		print '-'*50

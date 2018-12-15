@@ -13,7 +13,7 @@ import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 #import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
 import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox
 import qshot.entities.assetfile.page.assetfile_sidebar_presets as filter_presets
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 
 
 class SideBar(sidebar.SideBar):

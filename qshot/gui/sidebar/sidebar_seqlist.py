@@ -8,7 +8,7 @@ import qshot.icons2 as qicons2
 import qshot.config as CONFIG
 import qshot.lib.helpers as h
 import qshot.loggers2 as loggers2
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 import qshot.reader2 as qr
 import qshot.gui.widgets as widgets
 import sidebar

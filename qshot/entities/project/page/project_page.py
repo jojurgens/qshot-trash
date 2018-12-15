@@ -83,7 +83,7 @@ class Page(entity_page.EntityPage):
 
 ##	def _set_toolbar(self, width=None, height=None):
 ##		self._log.debug('')
-##		steps = qshot.config_tasks.get_steps('Shot', self.projectname)
+##		steps = qshot.config.tasks.get_steps('Shot', self.projectname)
 ##		tb = project_toolbar.Toolbar(self.widget, self,
 ##		                             APP_ID = self._app_id,
 ##		                             DADDY_DEPRECATE = self,

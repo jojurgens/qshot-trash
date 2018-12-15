@@ -6,7 +6,7 @@ import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw
 import qshot.icons2 as qicons
 import qshot.qt.mediaviewer as mediaviewer
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 import qshot.entities.assetfile.page.assetfile_menu as assetfile_menu
 
 import qshot.loggers as _loggers

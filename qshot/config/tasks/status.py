@@ -18,7 +18,7 @@ import qshot.icons2 as _qicons
 from . import step as cnf_step # circular import
 import qshot.loggers as _loggers
 import qshot._timing as _timing
-from qshot.configg.step_status_config import STEP_STATUS_CONFIG, get_step_icon, STATUS_CODES_NAMES
+from qshot.config.tasks.step_status_config import STEP_STATUS_CONFIG, get_step_icon, STATUS_CODES_NAMES
 
 NEW_STYLE_STATUSES = False # No idea what this is
 STATUS_WAITING = ['wtg','rdy']
@@ -373,7 +373,7 @@ def get_statuses(entity_type, projectname, step='', caller=''):
 
 
 def _get_cached_statuses(entity_type, projectname):
-	from qshot._config.step import get_steps3
+	from qshot.config.tasks.step import get_steps3
 	# NOTE: Status is onl really used on Task? Should we call it Stage elsewhere? Nah
 	if not STATUSES._inited:
 		STATUSES._init()
@@ -409,7 +409,7 @@ def _get_cached_statuses(entity_type, projectname):
 	return status_list
 
 def _map_statuslist(status_list, step='', unique=False):
-	from qshot._config.step import Step
+	from qshot.config.tasks.step import Step
 	if not STATUSES._inited:
 		STATUSES._init()
 	for i, st in enumerate(status_list):

@@ -4,7 +4,7 @@ import datetime as dt
 import qshot
 import qshot.icons2 as qicons
 from qshot.sql.helpers import execute
-from qshot.config_tasks import STATUSES, get_steps_all
+from qshot.config.tasks import STATUSES, get_steps_all
 from qshot.apps.activity.batch_update import ACTIONS, _get_status_name
 STEPS = get_steps_all()
 

@@ -10,7 +10,7 @@ import qshot.config as CONFIG
 import qshot.sql.model as m
 from sqlalchemy.sql.expression import _BinaryExpression
 import qshot.sql.helpers as sqh
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 
 if qshot.debug.API_REORGANIZE:
 	from .. import _base as base

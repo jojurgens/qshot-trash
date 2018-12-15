@@ -10,7 +10,7 @@ if __name__=='__main__': # Add Qshot to sys.path hack
 import qshot
 from qshot import Path
 from qshot import sdict, odict
-from qshot.config_tasks import get_steps3, get_statuses
+from qshot.config.tasks import get_steps3, get_statuses
 import qshot.apps.taskstatus.config as tsconfig
 
 import qshot.loggers as _loggers

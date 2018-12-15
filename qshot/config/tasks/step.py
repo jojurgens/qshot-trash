@@ -15,7 +15,7 @@ from qshot.lib.dicts import sdict, odict
 _ = sdict
 import qshot.icons2 as _qicons
 import qshot.loggers as _loggers
-from qshot.configg.step_status_config import STEP_STATUS_CONFIG, CLEAN, VFX, get_step_icon
+from qshot.config.tasks.step_status_config import STEP_STATUS_CONFIG, CLEAN, VFX, get_step_icon
 
 class Step(str):
 	entity_type = 'Step'

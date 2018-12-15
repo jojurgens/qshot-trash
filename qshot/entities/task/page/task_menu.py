@@ -180,7 +180,7 @@ class _TaskSummaryMenu_base(object):
 		gridsave.emitSaveSignal(self, C.grSave_saveTask, column, value)
 
 	def _add_statuses(self, show_clear=True):
-		import qshot.config_tasks as config_tasks
+		import qshot.config.tasks as config_tasks
 		statuses = config_tasks.get_statuses('Task', self.projectname, self.step)
 
 		for status in statuses:

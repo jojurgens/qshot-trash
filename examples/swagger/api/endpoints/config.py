@@ -7,7 +7,7 @@ from ..restplus import api
 from .. import parsers
 from .. import serializers
 
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 log = logging.getLogger(__name__)
 
 ns_config = api.namespace('config', description='Pipeline configs')

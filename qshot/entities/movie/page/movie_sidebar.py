@@ -3,7 +3,7 @@ from qshot import constants as c
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 import qshot.entities.shot.page.shot_sidebar as shot_sidebar
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 import qshot.loggers as loggers
 
 

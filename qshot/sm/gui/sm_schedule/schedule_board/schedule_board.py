@@ -19,7 +19,7 @@ import qshot.qt.qthelpers as qth
 from qshot.qt.QtGui import QWidget,QVBoxLayout,QHBoxLayout,QLabel,QSpacerItem,QColor
 from qshot.qt.widgets.separator import Separator
 import qshot.configg.gui as config_gui
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 import qshot.icons2 as qicons
 import qshot.ui.icons_gui.gui_qrc
 from qshot.sm.gui.sm_schedule.schedule_board._schedule_board_ui import Ui_MainWindow

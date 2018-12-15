@@ -53,7 +53,7 @@ import qshot.config as CONFIG
 import qshot.api as api
 import qshot.api.db as db
 import qshot.sql.model as m
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 import qshot.reader_new as read3
 
 import qshot.loggers as loggers

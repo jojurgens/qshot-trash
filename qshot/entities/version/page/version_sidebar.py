@@ -11,7 +11,7 @@ import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox
 #import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
 #import qshot.entities.task.page.task_sidebar_box as task_sidebar_box
 import qshot.entities.version.page.version_filter_presets as filter_presets
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 
 
 class SideBarGui(sidebar.SideBarGui):

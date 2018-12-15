@@ -7,7 +7,7 @@ import qshot.icons2 as qicons2
 import qshot.config as CONFIG
 import qshot.loggers
 import qshot.api as api
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 import qshot.qt.qthelpers as qth
 import qshot.gui.widgets as qswidgets
 import qshot.gui.widgets.statusCombo as statusCombo

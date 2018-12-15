@@ -1,6 +1,6 @@
 import qshot
 from qshot.qt import QtCore, Qt, QtGui, QApplicationContext
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 
 class RadioMenu(QtGui.QMenu):
 	signal_radioMenu_changed = QtCore.pyqtSignal(object)

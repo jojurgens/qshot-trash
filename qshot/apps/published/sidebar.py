@@ -10,7 +10,7 @@ import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.qt.projexui
 import projexui.widgets.xtreewidget.xtreewidget as xtree
-import qshot._config.status as cnf_status
+import qshot.config.tasks.status as cnf_status
 import qshot.gui.widgets.projectmenu as projectmenu
 from qshot.qt.widgets.lineEdit import ClearableLineEdit
 import qshot.lib.debug as qsdebug

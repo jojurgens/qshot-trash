@@ -72,8 +72,8 @@ from . import query
 from . import query_condition
 ##if __prnt__: tm = _print_time('query_condition', tm)
 
-import qshot.config_tasks as config_tasks
-##if __prnt__: tm = _print_time('qshot.config_tasks', tm)
+import qshot.config.tasks as config_tasks
+##if __prnt__: tm = _print_time('qshot.config.tasks', tm)
 
 
 from .find import *

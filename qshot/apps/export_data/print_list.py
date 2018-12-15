@@ -13,7 +13,7 @@ import qshot
 from qshot import constants as c
 from qshot import Path
 from qshot.api import find
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 import qshot.core.support
 
 HERE = Path(__file__).parent

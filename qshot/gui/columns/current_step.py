@@ -3,7 +3,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.qgrid2.delegates as qgrid_delegates
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 
 
 
@@ -170,7 +170,7 @@ class CurrentStepDelegate(qgrid_delegates.BaseDelegate):
 
 		#painter.drawLine(x, y, x+20, y)
 
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 def calculate_shot_status(shot):
 	if not shot.get(qshot.RELX+'tasks') or shot[qshot.RELX+'tasks'] == 'deferred_load':
 		return None, None, None

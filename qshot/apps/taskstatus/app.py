@@ -265,7 +265,7 @@ class Reader(object):
 		self._log.debug('')
 
 		statusWeights = tsconfig._get_status_weights(self._entity_type)
-		import qshot.config_tasks as config_tasks
+		import qshot.config.tasks as config_tasks
 		step_config = config_tasks.STEPS3[self._entity_type]
 		stepcodes = [x.code for x in config_tasks.get_steps3('Shot', self._projectname)
 				     if x.code not in ('animatic','editorial')]

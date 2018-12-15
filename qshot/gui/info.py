@@ -1,6 +1,6 @@
 import qshot
 import qshot.icons2 as qicons
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 from qshot.qt import QtGui
 
 TAGS = {

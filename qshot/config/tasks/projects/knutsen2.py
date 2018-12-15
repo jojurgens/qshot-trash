@@ -1,4 +1,4 @@
-from step_status_config_sabeltann import *
+from sabeltann import *
 _ = sdict
 PIPELINE_STEPS = _(
     steps = _(Asset    = ('design',

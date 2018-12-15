@@ -4,7 +4,7 @@ from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.api as api
 import qshot.icons2 as qicons
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 from qshot.entities.task.page import BOXNAMES
 import qshot.loggers as _loggers
 import qshot.loggers2 as _loggers2

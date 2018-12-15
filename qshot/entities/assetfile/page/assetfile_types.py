@@ -168,7 +168,7 @@ class VersionCombo(widgets.EntityCombo2):
 		self.view().setMinimumHeight(height)
 
 import qshot.gui.widgets as entity_widgets
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 
 class GalleryStepMenu(entity_widgets.EntityMenu):
 	def __init__(self, parent, entities):

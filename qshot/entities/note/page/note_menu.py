@@ -93,7 +93,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		Note.commit()
 
 
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 def STEP_MENU_GRID_refresh(menu, notes):
 	menu.clear()
 	if not all([x['projectname'] == notes[0]['projectname']

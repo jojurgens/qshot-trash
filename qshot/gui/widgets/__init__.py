@@ -6,7 +6,7 @@ import qshot.icons2 as _qicons
 import qshot.qt.qthelpers as _qth
 import qshot.loggers as _loggers
 import qshot.config as _CONFIG
-import qshot.config_tasks as _config_tasks
+import qshot.config.tasks as _config_tasks
 _LOGNAME = _loggers.get_logname(__file__)
 
 class EntityMenu(_QtGui.QMenu): # used in 2.6

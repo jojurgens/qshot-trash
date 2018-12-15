@@ -46,14 +46,14 @@ tasks:
 from qshot.lib.dicts import sdict, odict
 _ = sdict
 import step_status_config_2017 as conf2017
-import step_status_config_ODD as conf_odd
-import step_status_config_knerten4 as conf_k4
-import step_status_config_elias as conf_elias
-import qshot.configg.step_status_config_kutoppen as conf_kutoppen
-import qshot.configg.step_status_config_sabeltann as conf_sabeltann
-import qshot.configg.step_status_config_knutsen2 as conf_knutsen2
-import step_status_config_olsenbanden_2016 as conf_olsen
-import step_status_config_test_project as conf_test_project
+import projects.odd as conf_odd
+import projects.knerten4 as conf_k4
+import projects.elias as conf_elias
+import projects.kutoppen as conf_kutoppen
+import projects.sabeltann as conf_sabeltann
+import projects.knutsen2 as conf_knutsen2
+import projects.olsenbanden_2016 as conf_olsen
+import projects.test_project as conf_test_project
 
 CLEAN = 'cleanup'
 VFX = 'vfx'

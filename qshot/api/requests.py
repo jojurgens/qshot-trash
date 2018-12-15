@@ -289,7 +289,7 @@ def get_user_task_count_by_step(entity_type, project_id,
 	in given ``project``."""
 	tm = time.time()
 	LOG.debug('%s, %s' % (entity_type, project_id))
-	import qshot.config_tasks as config_tasks
+	import qshot.config.tasks as config_tasks
 	users = {}
 	for step in config_tasks.get_steps(entity_type, project_id):
 		users[step] = get_users_per_step(entity_type, project_id, step,

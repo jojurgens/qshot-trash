@@ -8,7 +8,7 @@ from qshot.entities.note import CSS
 import qshot.entities.note._base_classes as base
 import qshot.entities.note.widgets as note_widgets
 import qshot.entities.note.widgets.text as text_widgets
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 
 from qshot.loggers import register_logger
 _LOGNAME = note_init.get_logname(__file__)

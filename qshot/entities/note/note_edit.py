@@ -12,7 +12,7 @@ from qshot import constants as c
 from qshot.qt import QtCore, QtGui, Qt
 import qshot._shameful_hacks as shame
 import qshot.config as CONFIG
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 import qshot.entities.note as note_init
 import qshot.entities.note.note_scratch as note_scratch
 import qshot.gui.widgets as entity_widgets

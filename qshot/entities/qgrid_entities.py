@@ -3,7 +3,7 @@ import time
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.config as QCONFIG
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 import qshot.gui.menus
 import qshot.qt.qthelpers as qth
 import qshot.lib.helpers as h

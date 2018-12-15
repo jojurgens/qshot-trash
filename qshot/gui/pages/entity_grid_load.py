@@ -271,7 +271,7 @@ class GridLoader(object):
 		if what=='Task':
 			#grouping, sorting = self.daddyGrid.grouping(), "parent.CONTROLLER.sorting()"
 			# seq_has_tasks = self.app18.dbconfig.get_projects_with('sequence_has_tasks', True)
-			import qshot.configg.step_status_config as cnf
+			import qshot.config.tasks.step_status_config as cnf
 			if self.project['code'] in cnf.NO_TASKS:
 				return None
 

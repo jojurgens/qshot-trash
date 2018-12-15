@@ -16,7 +16,7 @@ import db as _db
 from qshot import sdict as _sdict
 from find import find as _find
 from find import find_one as _find_one
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 from query import QuerySet
 try:
 	import cache as _api_cache

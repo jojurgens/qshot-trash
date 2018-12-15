@@ -8,7 +8,7 @@ from qshot import NULL, C
 import qshot.config as CONFIG
 import qshot.sql.model as m
 from sqlalchemy.sql.expression import _BinaryExpression
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 from update import _set_record_value
 Task = m.Task
 

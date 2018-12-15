@@ -125,7 +125,7 @@ class ToolBar(tb3.ToolBar,
 
 	def add_step_combo(self, owner, layout):
 		self.__debug('')
-		import qshot.config_tasks as config_tasks
+		import qshot.config.tasks as config_tasks
 		steps = config_tasks.get_steps3(self.page_type, self.project['code'],
 		                                playable=True)
 

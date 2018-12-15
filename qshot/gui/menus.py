@@ -9,7 +9,7 @@ from qshot import constants as c
 from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 import qshot.lib.helpers as h
 import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
@@ -1053,7 +1053,7 @@ class CopyMenu(QtGui.QMenu):
 		task_by_shot_step
 
 
-		import qshot.config_tasks as config_tasks
+		import qshot.config.tasks as config_tasks
 		steps = config_tasks.get_steps3(what, e['projectname'])
 		steps = dict((st.code, st) for st in steps)
 

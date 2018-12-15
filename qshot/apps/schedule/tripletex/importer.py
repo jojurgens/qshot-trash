@@ -155,7 +155,7 @@ import qshot.api as api
 import qshot.api.db as db
 import qshot.sql.model as m
 import qshot._ipython
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 import preview as tx_repr
 from qshot.lib.debug import wing
 import qshot.entities.project as projectconfig

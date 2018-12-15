@@ -96,7 +96,7 @@ larry = api.asset.create(code='larry', type='Char', project=project)
 house = api.asset.create('house', type='Set', project=project)
 thing = api.asset.create('thing', type='Prop', project=project)
 
-from qshot.config_tasks import get_steps
+from qshot.config.tasks import get_steps
 steps = get_steps('Asset', project.code)
 
 for asset in (billy, bobby, larry, house, thing):

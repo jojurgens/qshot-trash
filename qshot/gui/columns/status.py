@@ -1,5 +1,5 @@
 import qshot
-from qshot import config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 from qshot.qgrid2 import delegates as qgrid_delegates
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.gui.columns.icon_columns as icon_columns

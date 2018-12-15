@@ -1,7 +1,7 @@
 import time
 import pywintypes
 import config as appconfig
-import qshot.config_tasks
+import qshot.config.tasks
 import qshot.programs.msproject as _msproject
 from qshot.programs.msproject import connect, _log, MsTask
 

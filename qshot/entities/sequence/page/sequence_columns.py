@@ -1,7 +1,7 @@
 import sys
 import qshot
 import qshot.config as CONFIG
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 import qshot.gui.columns.icon_columns as icon_columns
 import qshot.gui.columns.current_step as current_step
 import qshot.gui.columns.entity_columns as entity_columns

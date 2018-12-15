@@ -1,6 +1,6 @@
 from __future__ import print_function
 from qshot import Path, odict
-import qshot.config_tasks as cnft
+import qshot.config.tasks as cnft
 from qshot.projectpaths.projectpaths import ProjectPaths
 from qshot.lib.qpath.qpath import FILETYPES_IMAGE
 from qshot.config import FEATURE, COMMERCIAL

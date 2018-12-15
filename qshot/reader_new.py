@@ -213,7 +213,7 @@ class ShotVersions(object):
 
 	def _select_versions_by_step(self, versions_all_by_shot):
 		versions = []
-		from qshot.config_tasks import STEPS3
+		from qshot.config.tasks import STEPS3
 		for shot_versions in versions_all_by_shot.values():
 			by_step = []
 			# First we sort by step, then by newest frame.
