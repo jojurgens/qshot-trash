@@ -5,7 +5,7 @@ import warnings
 
 import qshot
 import qshot.config as qsconfig
-import qshot.configg.gui as guiConfig
+import qshot.config._stupid_gui_config as guiConfig
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.color import Color2
@@ -18,7 +18,7 @@ import qshot.loggers as loggers
 import qshot._timing
 _LOGNAME = loggers.get_logname(__file__)
 
-import qshot.configg.gui as config_gui
+import qshot.config._stupid_gui_config as config_gui
 import qshot.qt.style.config.gui as confgui
 
 DISABLE_SHIT = False
@@ -668,8 +668,8 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 
 		elif columnConfig.datatype == 'task':
 			if 'task' not in COLORS:
-				import qshot.configg.gui
-				colorConfig = qshot.configg.gui.look['colors']['taskSummary']['gridBackground']
+				import qshot.config._stupid_gui_config
+				colorConfig = qshot.config._stupid_gui_config.look['colors']['taskSummary']['gridBackground']
 	##			color = Color2((69,92,67))
 				color = Color2((54,64,53))
 				#color = Color2(colorConfig)

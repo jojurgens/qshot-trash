@@ -7,7 +7,7 @@ import qshot.qt.qthelpers as qth
 from qshot.qt.widgets.misc import FlatHoverButt
 import qshot.loggers
 import qshot.config as CONFIG
-import qshot.configg.gui as config_gui
+import qshot.config._stupid_gui_config as config_gui
 import qshot.qt.qtwidgets as qtw
 import qshot.qgrid2.toolbar as qgrid_toolbar
 

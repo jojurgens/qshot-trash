@@ -4,7 +4,7 @@ import qshot.icons2 as qicons
 from qshot.qt.color import Color2
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.qgrid2.delegates as qgrid_delegates
-import qshot.configg.gui as QCONFIG2
+import qshot.config._stupid_gui_config as QCONFIG2
 import qshot.config.tasks as config_tasks
 import qshot.gui.columns.icon_columns as icon_columns
 from qshot.gui.columns.status import StatusColumn

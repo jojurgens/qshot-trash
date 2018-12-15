@@ -101,7 +101,7 @@ MAIN_TIMING = {
         'backgroundColor': [0,0],
         'default backgroundColor': [0,0],
         'option.state': [0,0],
-        'ASSTOOL_TEST': [0,0],
+        'HIGHLIGHT_ACTIVE_CELL': [0,0],
         'mouseHovering': [0,0]
         },
 
@@ -132,7 +132,7 @@ MAIN_TIMING = {
         'backgroundColor': [0,0],
         'default backgroundColor': [0,0],
         'option.state': [0,0],
-        'ASSTOOL_TEST': [0,0],
+        'HIGHLIGHT_ACTIVE_CELL': [0,0],
         'mouseHovering': [0,0]
         },
 

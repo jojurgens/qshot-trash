@@ -4,7 +4,7 @@ A collection of Qt widgets that save and restore their state automatically.
 import sys, time
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
-from qshot.configg.gui import look
+from qshot.config._stupid_gui_config import look
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 

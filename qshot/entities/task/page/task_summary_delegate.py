@@ -7,7 +7,7 @@ import pprint
 from qshot.qt import QtGui, Qt, QtCore
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
-import qshot.configg.gui as CONFIG2
+import qshot.config._stupid_gui_config as CONFIG2
 from qshot.qt.color import Color2
 import qshot.qt.style.config.color as colorconf
 
@@ -52,8 +52,8 @@ TASK_DISPLAY = {
     'always_show_days': True
 }
 
-import qshot.configg.gui
-colorConfig = qshot.configg.gui.look['colors']['taskSummary']['gridBackground']
+import qshot.config._stupid_gui_config
+colorConfig = qshot.config._stupid_gui_config.look['colors']['taskSummary']['gridBackground']
 PAINT_DATES = False
 PAINT_DAYS_REMAINING = True
 PAINT_EMPTY = False

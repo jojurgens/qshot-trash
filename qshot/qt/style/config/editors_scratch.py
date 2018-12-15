@@ -182,7 +182,7 @@ if 1:
 			TIMING['BaseDelegate.getColors-total'][1] += time.time()-tm_total
 			TIMING['BaseDelegate.getColors-total'][0] += 1
 
-##		if qsconfig.ASSTOOL_TEST:
+##		if qsconfig.HIGHLIGHT_ACTIVE_CELL:
 ##			tm1 = time.time()
 ##			#view = self.parent()
 ##			#if hasattr(view, 'ACTIVE_ITEM'):
@@ -193,8 +193,8 @@ if 1:
 ##			#			backgroundColor = QtGui.QBrush(QtGui.QColor(28, 130, 123))
 ##			#			return fontColor, backgroundColor
 ##			self.__class__.__name__ != 'HtmlBoxDelegate'
-##			TIMING_COLOR['ASSTOOL_TEST'][1] += time.time()-tm1
-##			TIMING_COLOR['ASSTOOL_TEST'][0] += 1
+##			TIMING_COLOR['HIGHLIGHT_ACTIVE_CELL'][1] += time.time()-tm1
+##			TIMING_COLOR['HIGHLIGHT_ACTIVE_CELL'][0] += 1
 
 		#print backgroundColor.rgb
 		return fontColor, backgroundColor.qbrush

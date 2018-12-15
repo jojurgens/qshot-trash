@@ -256,8 +256,8 @@ class Details(QtGui.QWidget):
 			if hasattr(w, 'styleSheet') and w.styleSheet()=='background-color: rgb(70, 70, 70);':
 				w.setStyleSheet('background-color: rgb(60, 60, 60);')
 
-		import qshot.configg.gui
-		if qshot.configg.gui.SCHEME == 'light':
+		import qshot.config._stupid_gui_config
+		if qshot.config._stupid_gui_config.SCHEME == 'light':
 			for w in self.gui.__dict__.values():
 				if isinstance(w, QtGui.QWidget):
 					styleSheet = w.styleSheet()
@@ -1045,7 +1045,7 @@ class Form(_FormBase):
 		if UI2:
 			self.gui.left_scrollArea.wheelEvent = override_wheelEvent
 
-		import qshot.configg.gui as config_gui
+		import qshot.config._stupid_gui_config as config_gui
 		if config_gui.SCHEME == 'light':
 			self.gui.f_code.setStyleSheet('color: rgb(22, 22, 22);')
 			if hasattr(self.gui, 'f_title'):

@@ -9,8 +9,8 @@ def _demo(standalone=False):
 	dtm = dt.datetime
 	if not standalone:
 		qapp = QtGui.QApplication([])
-	#import qshot.configg.gui
-	#qshot.configg.gui.SCHEME = 'light'
+	#import qshot.config._stupid_gui_config
+	#qshot.config._stupid_gui_config.SCHEME = 'light'
 
 	x = None
 	_data = [
@@ -152,8 +152,8 @@ if __name__=='__main__':
 ##def _demo(standalone=False):
 ##	if not standalone:
 ##		qapp = QtGui.QApplication([])
-##	#import qshot.configg.gui
-##	#qshot.configg.gui.SCHEME = 'light'
+##	#import qshot.config._stupid_gui_config
+##	#qshot.config._stupid_gui_config.SCHEME = 'light'
 ##	from controller import Controller
 ##	ty,co,sta,nm,ar,ste,et = 'type', 'code', 'status', 'name', 'artist', 'step', 'entity_type'
 ##	DATA = [

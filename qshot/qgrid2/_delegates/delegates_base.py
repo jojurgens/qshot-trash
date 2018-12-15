@@ -680,8 +680,8 @@ class BaseDelegate(GridDelegate):
 
 		elif columnConfig.datatype == 'task':
 			if 'task' not in COLORS:
-				import qshot.configg.gui
-				colorConfig = qshot.configg.gui.look['colors']['taskSummary']['gridBackground']
+				import qshot.config._stupid_gui_config
+				colorConfig = qshot.config._stupid_gui_config.look['colors']['taskSummary']['gridBackground']
 	##			color = Color2((69,92,67))
 				color = Color2((54,64,53))
 				#color = Color2(colorConfig)

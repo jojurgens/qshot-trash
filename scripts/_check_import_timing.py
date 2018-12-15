@@ -29,8 +29,8 @@ tm = _time_load('qthelpers', tm)
 from qshot.qt.color import Color2
 tm = _time_load('color', tm)
 
-import qshot.configg.gui as config2
-tm = _time_load('qshot.configg.gui', tm)
+import qshot.config._stupid_gui_config as config2
+tm = _time_load('qshot.config._stupid_gui_config', tm)
 
 #SPLASHSCREEN.showMess_onDataLoadedage('Loaded _loggers', True)
 
@@ -102,16 +102,10 @@ if __name__=='__main__':
 
 	_CHECK_TIMING = True
 
-	import qshot._config as CONFIG
-	tm = _time_load('config', tm)
-	if _CHECK_TIMING:
-		import qshot.config.tasks.step_status_config
-		tm = _time_load('step_status_config', tm)
-
 	import qshot.config.tasks as config_tasks
 	tm = _time_load('config_tasks', tm)
 
-	import qshot.configg.gui as config_gui
+	import qshot.config._stupid_gui_config as config_gui
 	tm = _time_load('config_gui', tm)
 
 	import qshot.ui.qshot_header_ui as qshot_ui

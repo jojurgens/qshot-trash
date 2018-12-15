@@ -666,15 +666,15 @@ class SplitTabWidget(QtGui.QSplitter):
 
 	def setTabPosition(self, position):
 		self._log.debug(str(position))
-		import qshot.configg.gui
-		if qshot.configg.gui.SCHEME != 'light':
+		import qshot.config._stupid_gui_config
+		if qshot.config._stupid_gui_config.SCHEME != 'light':
 			from qshot.qt.style.stylesheet.dark_stylesheet import DARK_TABS
 			style = DARK_TABS.replace('/*xxx*/ border-bottom:',
 			                          '/*xxx*/ border-left:')
 
 		for tw in self.findChildren(_TabWidget, None):
 			tw.setTabPosition(position)
-			if qshot.configg.gui.SCHEME != 'light':
+			if qshot.config._stupid_gui_config.SCHEME != 'light':
 				tw.setStyleSheet(style)
 		self._tabPosition = position
 
@@ -988,7 +988,7 @@ class _DragableTabBar(QtGui.QTabBar):
              /*color:rgb(254,194,58)*/
              color:rgb(255,255,255)
         }""")
-		import qshot.configg.gui as config_gui
+		import qshot.config._stupid_gui_config as config_gui
 ##        self.setStyleSheet(config_gui.scheme.css.TABWIDGET_STYLESHIT_single_tab)
 
 		self._root = root

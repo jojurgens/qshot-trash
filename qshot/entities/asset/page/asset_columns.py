@@ -12,7 +12,7 @@ import qshot.gui.columns.status as stepstatus_columns
 import qshot.entities.task.page.task_summary as task_summary
 import qshot.gui.columns.entity_columns as entity_columns
 import qshot.gui.columns.path_columns as path_columns
-from qshot.configg.gui import COLORS
+from qshot.config._stupid_gui_config import COLORS
 import qshot.qgrid2.delegates as qgrid_delegates
 import qshot.qgrid2.data as qgrid_data
 import qshot.qgrid2.columns as qgrid_columns

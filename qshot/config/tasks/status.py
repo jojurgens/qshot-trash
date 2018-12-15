@@ -14,7 +14,6 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 from qshot.lib.dicts import sdict, odict
 _ = sdict
 import qshot.icons2 as _qicons
-# import qshot._config as _config - circular import
 from . import step as cnf_step # circular import
 import qshot.loggers as _loggers
 import qshot._timing as _timing

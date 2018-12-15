@@ -16,7 +16,7 @@ import qshot.gui.columns.status
 import qshot.gui.columns.path_columns as path_columns
 import qshot.gui.columns.editorial_columns as editorial_columns
 import qshot.gui.columns.misc_columns as misc_columns
-from qshot.configg.gui import look
+from qshot.config._stupid_gui_config import look
 import qshot.gui.columns.entity_columns as entity_columns
 from qshot.api import ColumnSchemaCache
 

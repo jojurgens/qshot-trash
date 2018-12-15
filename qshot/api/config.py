@@ -5,7 +5,7 @@ import qshot
 import db
 import _base as api_base
 import qshot.sql.model as m
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 
 
 class Config(object):

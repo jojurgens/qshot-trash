@@ -36,11 +36,11 @@ import qshot.loggers
 
 import qshot
 from qshot.qt.qthelpers import makeColor, makeBrush
-#import qshot.configg.gui as config_gui
+#import qshot.config._stupid_gui_config as config_gui
 import qshot.icons2 as qicons
 #import qshot.qt.style.stylesheet.dark_stylesheet as dark_stylesheet
 #WHITE = config_gui.SCHEME=='light'
-from qshot.configg.gui import look, layoutPrefs
+from qshot.config._stupid_gui_config import look, layoutPrefs
 from qshot.qt.style.config.color import SCHEME, ColorConfig2, stylesheet, stylesheetOld
 
 LOGALOT = False

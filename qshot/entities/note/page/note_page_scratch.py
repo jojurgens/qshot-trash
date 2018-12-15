@@ -5,7 +5,7 @@ import qshot
 import qshot.api.shot as api_shot
 import qshot.sql.helpers as sqh
 import qshot.sql.session as session
-import qshot.configg.gui as CONFIG2
+import qshot.config._stupid_gui_config as CONFIG2
 
 from qshot.loggers import get_logname, register_logger, print_calls
 _logger = register_logger(get_logname(__file__))

@@ -28,7 +28,6 @@ if 'maya' not in sys.executable.lower():
 import datetime as dt
 from pprint import pformat
 from socket import gethostname
-import qshot._config as CONFIG
 
 _FORCE_CACHE_INDEX = None # for debugging - always use the same cache
 

@@ -41,7 +41,7 @@ def get_projectconfig_module(projectdir, name):
 	if os.path.exists(project_config):
 		module = imp.load_module(name, *imp.find_module(name, [project_config_dir]))
 	else:
-		import qshot.configg.layers as module # return this module
+		import qshot.config.layers as module # return this module
 	return module
 
 def get_layer_names(projectdir, technique):
@@ -49,7 +49,7 @@ def get_layer_names(projectdir, technique):
 	config_dir = projectdir + '/.config'
 	if hasattr(module, 'LAYER_NAMES'):
 		return module.LAYER_NAMES
-	
+
 	if technique == 'Stop Motion':
 		return SM_LAYER_NAMES
 
@@ -60,22 +60,22 @@ def get_layer_names(projectdir, technique):
 ##		                         *imp.find_module('layers', [config_dir]))
 ##		return layers.LAYER_NAMES
 ##	else:
-##		import qshot.configg.layers
+##		import qshot.config.layers
 ##		if technique == 'Stop Motion':
-##			return qshot.configg.layers.SM_LAYER_NAMES
-##		return qshot.configg.layers.LAYER_NAMES
+##			return qshot.config.layers.SM_LAYER_NAMES
+##		return qshot.config.layers.LAYER_NAMES
 
 def get(project, key):
 	module = get_projectconfig_module(project, 'layers')
 	if hasattr(module, key):
 		return module, getattr(module, key)
 
-	import qshot.configg.layers as module
+	import qshot.config.layers as module
 	return None, getattr(module, key, None)#LAYER_NAMES_ALLOW_CAPS
 
 
 def validate_layer_name(project, name):
-	import qshot.configg.layers as this
+	import qshot.config.layers as this
 	module = get_projectconfig_module(project, 'layers')
 	if module is not this\
 	   and hasattr(module, 'validate_layer_name'):
@@ -108,7 +108,7 @@ def _validate_layer_name(project, name):
 			legal_chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_0123456789'
 		else:
 			legal_chars = 'abcdefghijklmnopqrstuvwxyz_0123456789'
-			
+
 		if x not in list(legal_chars):
 			return (False, 'Name contains illegal character: %s' % x)
 

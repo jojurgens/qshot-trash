@@ -16,7 +16,7 @@ import qshot.qt.spyder.icon_manager as ima
 import qshot.help as qhelp
 from qshot.qt.qthelpers import makeAction
 import qshot.config as CONFIG
-import qshot.configg.gui as CONFIG2
+import qshot.config._stupid_gui_config as CONFIG2
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)

@@ -1007,7 +1007,7 @@ class _ViewBase(_DragDropMixin):
 		if QtGui.QApplication.instance().mouseButtons() == Qt.LeftButton:
 			self._emitSelectionChange('emitSelectionChanged', '_selectionChanged')
 
-	if qshotConfig.ASSTOOL_TEST:
+	if qshotConfig.HIGHLIGHT_ACTIVE_CELL:
 		def setActiveCell(self, index):
 			if len(self.getSelectedIndexes()) != 1:
 				self.ACTIVE_ITEM = None
@@ -1532,7 +1532,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 			self.contextMenu(None)
 			return
 
-		if qshotConfig.ASSTOOL_TEST:
+		if qshotConfig.HIGHLIGHT_ACTIVE_CELL:
 			self.setActiveCell(index)
 
 ##		if _CHECKBOX_BETA:

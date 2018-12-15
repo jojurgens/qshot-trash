@@ -50,7 +50,7 @@ import qshot.startup
 import qshot.application
 import qshot.config as CONFIG
 import qshot.commands
-import qshot.configg.gui as config_gui
+import qshot.config._stupid_gui_config as config_gui
 import qshot.icons2 as qicons
 import qshot.ui.icons.qrc
 from qshot.lib.dicts import DictMixin

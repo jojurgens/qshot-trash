@@ -6,7 +6,7 @@ import sys
 import qshot
 from qshot.loggers import get_logname, register_logger
 import qshot.config as CONFIG
-import qshot.configg.gui as CONFIG2
+import qshot.config._stupid_gui_config as CONFIG2
 from qshot.qt import Qt, QtGui, QtCore
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth

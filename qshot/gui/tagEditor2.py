@@ -5,7 +5,7 @@ import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.api.cache as api_cache
 import qshot.qt.projexui.xmultitagedit as xmultitagedit
-from qshot.configg.gui import COLORS
+from qshot.config._stupid_gui_config import COLORS
 
 import qshot.qgrid2.data as qgrid_data
 import qshot.qgrid2.columns as qgrid_columns

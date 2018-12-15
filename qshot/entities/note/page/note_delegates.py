@@ -9,7 +9,7 @@ from qshot.qt.QtGui import QColor, QPen, QBrush
 from qshot.qt.color import Color2
 import qshot.icons2 as qicons
 import qshot.config.tasks as config_tasks
-import qshot.configg.gui as config_gui
+import qshot.config._stupid_gui_config as config_gui
 import qshot.qgrid2.delegates as qgrid_delegates
 from qshot.entities.note import ENABLE_NOTE_STATUS
 import qshot.gui.columns.icon_columns as icon_columns

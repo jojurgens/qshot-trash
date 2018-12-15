@@ -3,7 +3,7 @@
 # leave it for now.
 
 from qshot.qt import QtGui
-from qshot.configg.gui import look, css_color, SCHEME
+from qshot.config._stupid_gui_config import look, css_color, SCHEME
 colors = look['colors']
 
 from qshot import Path

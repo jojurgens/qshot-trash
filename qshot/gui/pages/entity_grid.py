@@ -109,7 +109,7 @@ class PageGrid(qgrid_controller.Controller):
 		# to set values without having to dig throigh obscure private methods.
 		# Like when we want a custom gui to set values and have the grid update immediately.
 		self._log.debug('%s - Data changed (%s)' % (self._logName, column))
-		if CONFIG.debugging.grid_save_refactor:
+		if qshot.debug.grid_save_refactor:
 			import entity_grid_save_refactor as save
 			return save.GRID_onDataChanged(self, column, rows, value,
 			                               caller, highlight, hello)

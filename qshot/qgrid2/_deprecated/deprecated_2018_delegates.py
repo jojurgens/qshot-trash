@@ -134,7 +134,7 @@ class BaseDelegate(GridDelegate):
 			TIMING_COLOR['cell.backgroundColor'][0] += 1
 			TIMING_COLOR['cell.backgroundColor'][1] += time.time()-tm1
 
-		if qsconfig.ASSTOOL_TEST:
+		if qsconfig.HIGHLIGHT_ACTIVE_CELL:
 			tm1 = time.time()
 			#view = self.parent()
 			#if hasattr(view, 'ACTIVE_ITEM'):
@@ -145,8 +145,8 @@ class BaseDelegate(GridDelegate):
 			#			backgroundColor = QtGui.QBrush(QtGui.QColor(28, 130, 123))
 			#			return fontColor, backgroundColor
 			self.__class__.__name__ != 'HtmlBoxDelegate'
-			TIMING_COLOR['ASSTOOL_TEST'][1] += time.time()-tm1
-			TIMING_COLOR['ASSTOOL_TEST'][0] += 1
+			TIMING_COLOR['HIGHLIGHT_ACTIVE_CELL'][1] += time.time()-tm1
+			TIMING_COLOR['HIGHLIGHT_ACTIVE_CELL'][0] += 1
 
 		#print backgroundColor.rgb
 

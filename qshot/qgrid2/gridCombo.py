@@ -2,7 +2,7 @@ __all__ = ['GridSelectCombo', 'connectComboToGrid']
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 from qshot.loggers import register_logger, get_logname
-import qshot.configg.gui as gui
+import qshot.config._stupid_gui_config as gui
 import qshot.qt.style.config.color as colorconf
 _LOGNAME = get_logname(__file__)
 #_LOGNAME = 'qshot.sm.gui.shotform.Details.gridCombo'

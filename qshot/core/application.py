@@ -904,9 +904,9 @@ class Gui(object):
 
 	def set_widget_stylesheet(self, name, widget, *args, **kwargs):
 		import weakref
-		import qshot.configg.gui
+		import qshot.config._stupid_gui_config
 
-		if qshot.configg.gui.SCHEME == 'light':
+		if qshot.config._stupid_gui_config.SCHEME == 'light':
 			import qshot.qt.style.stylesheet.light_stylesheet as stylesheet
 		else:
 			import qshot.qt.style.stylesheet.dark_stylesheet as stylesheet

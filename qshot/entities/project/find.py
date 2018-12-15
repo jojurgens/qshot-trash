@@ -4,7 +4,7 @@ import qshot
 from qshot.sql import whore
 import qshot.sql.model as m
 import qshot.api as api
-import qshot.configg.gui as CONFIG2
+import qshot.config._stupid_gui_config as CONFIG2
 
 import qshot.loggers
 _LOGNAME = 'qshot.entities.project.find_project'
