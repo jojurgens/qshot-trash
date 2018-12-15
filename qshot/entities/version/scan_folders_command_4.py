@@ -15,7 +15,7 @@ from qshot.api._base import resolve
 import qshot.sql.model as m
 import qshot.entities.version.scan_folders4 as scan
 import qshot.config as CONFIG
-import qshot.thumbnail_party as thumbnail_party
+import qshot.thumbnail as thumbnail_party
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)

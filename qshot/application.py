@@ -55,11 +55,11 @@ class QshotApp(qshot.core.Application):
 
 	def thumbnail_command(self, operation, entities, callback=None):
 		#self.__log.debug(u"EntityPage.cmd_thumbnail_command(operation='%s')" % operation)
-		import qshot.thumbnail_party
+		import qshot.thumbnail as thm
 		entity_type = self.get_entity_type(entities)
 
 		if operation in ('height', 'width', 'longest'):
-			return qshot.thumbnail_party.refresh_thumbnails(entity_type, entities, operation)
+			return thm.refresh_thumbnails(entity_type, entities, operation)
 
 		elif operation=='crop':
 			import qshot.qt.mediaviewer.cropimage as crop
@@ -67,13 +67,13 @@ class QshotApp(qshot.core.Application):
 				crop.cropThumbnail(self.window, e, callback)
 
 		elif operation in ('clear', 'clear_thumbnail'):
-			return qshot.thumbnail_party.clear_thumbnails(entities)
+			return thm.clear_thumbnails(entities)
 
 		elif operation=='clear_filmstrip':
-			return qshot.thumbnail_party.clear_filmstrips(entities)
+			return thm.clear_filmstrips(entities)
 
 		elif operation=='refresh':
-			return qshot.thumbnail_party.refresh_thumbnails(entity_type, entities)
+			return thm.refresh_thumbnails(entity_type, entities)
 
 
 	#---------------------------------------------------------------------------

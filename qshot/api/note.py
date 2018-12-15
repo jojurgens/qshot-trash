@@ -539,7 +539,7 @@ def __DEPRECATED_modify_attachments(note, attachment, delete=False, remove_annot
 def _save_note_thumbnail(note, path): # bitch2
 	# called by bug_report_scratch > api_note.attach_image
 	_log.debug('')
-	import qshot.thumbnail_party as thumbnail
+	import qshot.thumbnail as thumbnail
 ##	if not note.id:
 ##		import uuid
 ##		note.id = str(uuid.uuid1())#'%s-%s' % (datetime.datetime.now().strftime('%Y-%m-%d %H.%M.%S'), uuid.uuid1())[
@@ -792,7 +792,7 @@ def find_notes_by_linked_entity(link_type,
 
 def attach_image(note, filepath, error_callback=None, photoshop_annotated=False, metadata=None):
 	note = base.resolve('Note', note)
-	import qshot.thumbnail_party as thumbnail_party # lazy import
+	import qshot.thumbnail as thumbnail_party # lazy import
 
 	attachment = note.attachment or []
 	if attachment: # if note has existing attachments, add this one to the list
@@ -854,10 +854,10 @@ def save_annotated_image(note, attachment, imagefile,
 
 	# save the attachment, oh but only if scribbling
 	if get_path_only:
-		import qshot.thumbnail_party as shame
-		tpaths = thumbnail.thumbnail_path_2015('Note', note.projectname,
-		                                       note.id, attached[0]['thumbnail_source'],
-		                                       annotated = True)
+		import qshot.thumbnail as thm
+		tpaths = thm.thumbnail_path_2015('Note', note.projectname,
+		                                 note.id, attached[0]['thumbnail_source'],
+		                                 annotated = True)
 		return tpaths['cache']
 
 ##		if copy_sourcefile:
@@ -869,7 +869,7 @@ def save_annotated_image(note, attachment, imagefile,
 		##imagefile.parent.mkdir()
 		##scribbleWindow.scribbleArea.saveImage(filepath, 'png')
 
-	import qshot.thumbnail_party as thumbnail_party
+	import qshot.thumbnail as thumbnail_party
 	thumb = thumbnail_party.create_note_thumbnail(note, imagefile)
 	thumb['annotated'] = True
 	if photoshop_annotated:

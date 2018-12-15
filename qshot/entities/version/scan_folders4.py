@@ -984,7 +984,7 @@ def scan_shot(project,
 		callback_after(shot, db_versions)
 
 	if create_thumbnails or refresh_thumbnail:
-		import qshot.thumbnail_party as thumbnail_party
+		import qshot.thumbnail as thumbnail_party
 		for version in db_versions:
 			LOG.debug('Call create_filmstrip')
 			thumbnail_party.create_filmstrip([version],

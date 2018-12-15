@@ -61,7 +61,7 @@ if 1:
 			w,h, fit = 320, 180, '16:9'
 
 		self._log.debug('Create thumbnail from dropped image')
-		import qshot.thumbnail_party as thm
+		import qshot.thumbnail as thm
 		args = dict(projectname = self.projectname,
 		            entity_type = self.page_type,
 		            entity_id = receivingRow['id'],

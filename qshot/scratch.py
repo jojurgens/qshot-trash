@@ -264,7 +264,7 @@ def local_thumbnails(thumbnail, thumbOrigWidth):
 
 def rotate_shots(shots):
 	import qshot.api._base as api
-	import qshot.thumbnail_party as thumbnail_party
+	import qshot.thumbnail as thumbnail_party
 	shots = api.resolve('Shot', shots, joinedload=['versions','takes'])
 
 	versions = []

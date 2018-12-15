@@ -554,7 +554,7 @@ class CreateAsset(CreateEntity):
 			             'target_height': 320,
 			             'target_width': 320,
 			             'thumbnail_data': None}
-			import qshot.thumbnail_party as thumbnail_party
+			import qshot.thumbnail as thumbnail_party
 			thumbnail_party.create_asset_thumbnail(**thumbArgs)
 
 		self.clear()

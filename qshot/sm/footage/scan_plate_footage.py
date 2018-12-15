@@ -31,7 +31,7 @@ import qshot.programs.dragon.config as dconfig
 import qshot.programs.dragon.paths as take_paths
 import qshot.programs.dragon.commands as take_commands
 import qshot.programs.dragon.xml_read as xml_read
-import qshot.thumbnail_party as thumbnail_party
+import qshot.thumbnail as thumbnail_party
 from qshot.programs.dragon.helpers import _log, _log_dict
 
 import qshot.loggers as loggers

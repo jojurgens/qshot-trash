@@ -106,7 +106,7 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 		entity = apply_file_icon(entity_type, entity, entity_id, ext)
 
 	if not target:
-		import qshot.thumbnail_party as thumbnail # avoid circular
+		import qshot.thumbnail as thumbnail # avoid circular
 		thumbpaths = thumbnail.thumbnail_path_2015(entity_type, projectname, entity_id, source)
 		target = thumbpaths['path'] % sizes['target_width']
 	_LOG.debug('Save thumkbnail to %s' % target)

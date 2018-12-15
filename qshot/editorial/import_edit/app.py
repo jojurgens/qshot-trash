@@ -30,7 +30,7 @@ import qshot
 from qshot import Path
 import qshot._ipython
 reload(qshot._ipython)
-import qshot.thumbnail_party
+import qshot.thumbnail
 import qshot.lib.edl.EDL as edl
 from qshot.sql.model import Project, Sequence, Shot, Version
 
@@ -454,13 +454,12 @@ def create_thumbnails(shots, overwrite=False, dry_run=False):
 	#if USE_MOVIE:
 	#	raise Exception('using movie, bitch')
 	tm_total = time.time()
-	import qshot.thumbnail_party as filmstrip
 	for i, s in enumerate(shots): # new shots, changed shots?
 		for v in s.versions:
 			if not v._thumbnail or overwrite:
 				tm = time.time()
 				if not dry_run:
-					qshot.thumbnail_party.create_filmstrip(v)
+					qshot.thumbnail.create_filmstrip(v)
 				LOG.debug('Created %s thumbnails in %s sec (%i of %i)'
 			         % (s.code, round(time.time()-tm, 1),
 			            i+1, len(shots)))

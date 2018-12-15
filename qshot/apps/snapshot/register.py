@@ -446,7 +446,7 @@ class RegisterDb(object):
 
 		elif self._screengrab_path and self._screengrab_path.exists():
 			# fixme: We should use WriteMeta class to create the thumbnail - no point doing it here
-			import qshot.thumbnail_party as thumb
+			import qshot.thumbnail as thumb
 			from qshot.apps.snapshot._debug import GlobalTimer
 			projectname = self._project.get('code') if self._project else 'UNKNOWN_PROJECT'
 			self._thumbnail_data = \

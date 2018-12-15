@@ -5,7 +5,7 @@ from qshot.qt import QtGui,QtCore,Qt
 
 import qshot.api._base as api_base
 import qshot.api.publish as api_publish
-import qshot.thumbnail_party as thumb
+import qshot.thumbnail as thumb
 from constants import HOOKS
 
 MAYA = 'maya' in sys.executable

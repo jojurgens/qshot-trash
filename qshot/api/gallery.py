@@ -67,7 +67,7 @@ def create_galleryitem(
            caller = '',
            **kwargs):
 	##LOG(dropped)
-	import qshot.thumbnail_party as thumbnail_party # avoid circular import
+	import qshot.thumbnail as thumbnail_party # avoid circular import
 	if start_time is None:
 		start_time = time.time()
 	if 'qube_label' in kwargs:
@@ -400,7 +400,7 @@ def extract_video_thumbnail(f):
 
 
 def copy_source(f, record, thumb, thumbnail_source, filetype, start_time, verbosity):
-	import qshot.thumbnail_party as thumbnail # avoid importing Qt
+	import qshot.thumbnail as thumbnail # avoid importing Qt
 	if filetype=='movie':
 		# For movies, thumbnail source is the extracted image
 		# this is copied from the users local temp folder
