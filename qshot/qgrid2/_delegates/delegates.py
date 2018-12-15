@@ -15,7 +15,6 @@ import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
 import qshot.config._stupid_gui_config as guiConfig
-import qshot._shameful_hacks as shame
 import qshot.loggers
 
 from delegates_base import BaseDelegate, GridDelegate

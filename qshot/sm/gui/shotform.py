@@ -22,7 +22,6 @@ import qshot.sm.gui.shotform_moviepanel as shotform_moviepanel
 import qshot.sm.gui.shotform_assetboxes as shotform_assetboxes
 from qshot.sm.gui.shotform_config import getPageConfig
 import qshot.sm.gui.shotform_scratch as scratch
-import qshot._shameful_hacks as shame
 import qshot.entities.shot.page.shot_actions as shat
 
 import qshot.loggers2 as loggers
@@ -1195,55 +1194,54 @@ class Form(_FormBase):
 	# obfuscate fails here
 	def _connect_editSignal_to_setDirty(self, daddy):
 		self._log.debug('Connect edited signals on widgets to self.set_dirty')
-		shame._obfuscate_ShotDetails__connect_editSignal_to_setDirty(self, daddy)
-		# This has been removed in 2.6.6 - I think
-		"""
-##		for name, widget in self.widgets().items():
-##			if 'thumbnail' in name:
-##				continue
-##			hotkey = self.pconfig.CONFIG.get(name,self.pconfig.CONFIG.get('f_'+name, {})).get('hotkey')
-##
-##			if hotkey:
-##				def focusBunny(widget):
-##					widget.setFocus()
-##				action = QtGui.QAction(daddy)
-##				action.setShortcut(hotkey)
-##				action.triggered[bool].connect(lambda x, w=widget: focusBunny(w)) # pyobfuscate
-##				daddy.addAction(action)
-##
-##			if isinstance(widget, details_widgets.ComboBox):
-##				# The ComboBox custom widgets emits signals for changes to lineEdit as well.
-##				# Use this for all editable combos
-##				# do we need editFinished or does it emit currentIndexChanged
-##				widget.valueChanged.connect(
-##			        lambda combo, value, key=name: scratch.save(daddy, combo, key, value))
-##
-##			elif isinstance(widget, QtGui.QComboBox):
-##				widget.currentIndexChanged[str].connect(
-##			        lambda value, n=name, w=widget: scratch.save(daddy, w, n, value))
-##
-##			elif isinstance(widget, (details_widgets.CompletionTextEdit,
-##			                         details_widgets.LineEdit)):
-##				widget.valueChanged.connect(lambda w=widget: self.set_dirty(True, w))
-##				widget.looseFocus.connect(lambda *x: self._on_widget_lost_focus(*x))
-##
-##			elif isinstance(widget, (QtGui.QCheckBox)):
-##				widget.toggled[bool].connect(lambda x, w=widget: daddy.save(w, x))
-##
-##			elif isinstance(widget, details_widgets.TagWidget):
-##				widget.valueChanged.connect(lambda *x: self._on_widget_lost_focus(*x))
-##
-##			else:
-##				print TypeError("98981 - unsupported widget type: '%s' (%s)" \
-##			                    % (name, str(widget)))
-##
-##		for rb, value in [(self.gui.rb_dialogueUnknown, None),
-##	                  (self.gui.rb_dialogueNo, False),
-##	                  (self.gui.rb_dialogueYes, True)]:
-##			rb.clicked.connect(lambda w=rb, v=value, *x:
-##		                           scratch.save(daddy, w, 'has_dialogue', v))
-		"""
+		for name, widget in self.widgets().items():
+			if 'thumbnail' in name:
+				continue
 
+			if self.pconfig.HOTKEYS:
+				hotkey = self.pconfig.CONFIG.get(name,
+					            self.pconfig.CONFIG.get('f_'+name, {})).get('hotkey')
+
+				if hotkey:
+					def focusBunny(widget):
+						widget.setFocus()
+					action = QtGui.QAction(DADDY)
+					action.setShortcut(hotkey)
+					action.triggered[bool].connect(lambda x, w=widget: focusBunny(w)) # pyobfuscate
+					DADDY.addAction(action)
+
+			if isinstance(widget, details_widgets.ComboBox):
+				# The ComboBox custom widgets emits signals for changes to lineEdit as well.
+				# Use this for all editable combos
+				# do we need editFinished or does it emit currentIndexChanged
+				widget.valueChanged.connect(
+					lambda combo, value, key=name: scratch.save(DADDY, combo, key, value))
+
+			elif isinstance(widget, QtGui.QComboBox):
+				widget.currentIndexChanged[str].connect(
+					lambda value, n=name, w=widget: scratch.save(DADDY, w, n, value))
+
+			elif isinstance(widget, (details_widgets.CompletionTextEdit,
+				                     details_widgets.LineEdit)):
+				widget.valueChanged.connect(lambda w=widget: self.set_dirty(True, w))
+				widget.looseFocus.connect(lambda *x: self._on_widget_lost_focus(*x))
+
+			elif isinstance(widget, (QtGui.QCheckBox)):
+				widget.toggled[bool].connect(lambda x, w=widget: DADDY.save(w, x))
+
+			elif isinstance(widget, (tagEditor2.TagEditor)):
+				widget.valueChanged.connect(lambda *x: self._on_widget_lost_focus(*x))
+
+			else:
+				print TypeError("98981 - unsupported widget type: '%s' (%s)" \
+					            % (name, str(widget)))
+
+		if hasattr(self.gui, 'rb_dialogueUnknown'):
+			for rb, value in [(self.gui.rb_dialogueUnknown, None),
+				              (self.gui.rb_dialogueNo, False),
+				              (self.gui.rb_dialogueYes, True)]:
+				rb.clicked.connect(lambda w=rb, v=value, *x:
+					               scratch.save(DADDY, w, 'has_dialogue', v))
 
 	def _connect_puppet_widgets(self):
 		for name, widget in self.gui.__dict__.items():
