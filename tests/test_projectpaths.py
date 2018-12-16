@@ -40,6 +40,7 @@ class test_AssetPath(unittest.TestCase):
 	def test_assetpath2_assetdir_from_entity(self):
 		asp2._test_assetdir_from_entity()
 
+
 class test_ResolvePath(unittest.TestCase):
 	def test_project1(self):
 		rtest.test_project(r1)

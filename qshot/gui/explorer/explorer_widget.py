@@ -396,7 +396,7 @@ class ExplorerWidget(QtGui.QWidget):
 		globalPoint = self.mapToGlobal(QtCore.QPoint(pos_x, 30))
 		windowPoint = self.window().mapFromGlobal(globalPoint)
 		popup.updatePosition(windowPoint)
-
+		popup.show()
 
 
 	def _on_link_clicked(self, link):
@@ -794,9 +794,9 @@ def _override_create_file_manage_actions(self, fnames, actions=None):
 		isMayaFile = fnames[0].lower().split('.')[-1] in ('mb','ma')
 		if isMayaFile:
 			icon = (qicons.filetypes.ma if fnames[0].endswith('.mb')
-			        else qicons.filetypes.mb).Qicon
+			        else qicons.filetypes.mb).QIcon
 		else:
-			icon = qicons.filetypes.document.Qicon
+			icon = qicons.filetypes.document.QIcon
 
 
 		callback_args = {'context': None, 'filepath': fnames[0]}
@@ -815,11 +815,11 @@ def _override_create_file_manage_actions(self, fnames, actions=None):
 	actions += [None]
 	actions += [
 		None,
-		ex.create_action(self, "Show in Windows",
-	                     triggered=lambda x, fn=fnames: selectfiles(fn),
+		ex.create_action(self, "Open Parent Folder",
+	                     triggered=lambda fn=fnames, *x: selectfiles(fn),
 	                     icon=ima.icon2('folder')),
 		ex.create_action(self, "Copy Path to Clipboard",
-	                     triggered=lambda x, fn=fnames: copy_path(fn))
+	                     triggered=lambda fn=fnames, *x: copy_path(fn))
 	]
 	return actions
 

@@ -69,7 +69,6 @@ class Preferences(object):
 		if SEPARATE_SIDEBARS:
 			self.sidebars = {}
 		self.widgets = {}
-		#self.app = {}
 
 		if save_prefs_to_db:
 			self._settings = DbSettings(self._app.id_2018)

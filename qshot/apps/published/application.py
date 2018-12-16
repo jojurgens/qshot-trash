@@ -108,9 +108,6 @@ class PublishApp(qshot.core.application.Application):
 			if not self.context:
 				self.show_warning('Nothing selected')
 				return
-			### Goddamn hack FUCK - need to add the files to contet as well, in case
-			### Context.path is a non-existent dev file and pub file DOES exist
-			##self.context.PATHS_HACK_DAMNIT = args['entities']
 
 			if args.get(BUGFIX.pass_context_to_integrator):
 				context = args['context']
@@ -132,7 +129,7 @@ class PublishApp(qshot.core.application.Application):
 		                   HOOKS.create_file, HOOKS.register_existing_file):
 			# This should have been picked up elsewhere, so if this signal;
 			# made it all the way here, something is wrong
-			raise FloatingPointError('sdjskjdksjkdjskjd')
+			raise qshot.exc.QshotError('Shouldnt have made it here with command %s' % operation)
 		else:
 			publish_scratch.APP_execute_command(self, operation, args,
 		                                    qshot.core.application.Application)

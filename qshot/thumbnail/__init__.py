@@ -3,10 +3,18 @@ from qshot.qt import QtGui, QtCore, Qt
 from qshot import Path
 import qshot.lib.helpers as h
 import qshot.config as CONFIG
+from config_thumbnail import *
 
 import qshot.loggers as _loggers
 LOG = _loggers.register_logger('qshot.shame')
 
+# This is used while debugging batch convert jobs
+_ERRORS = {
+    'filmstrip source missing': [],
+    'thumbnail source missing': [],
+    'ImageMagickError': []
+}
+ERROR_HANDLING = 'ignore' # 'report', 'strict, 'ignore'
 
 def thumbnail_path_2015(entity_type, projectname, id,
                         source='', filename='', annotated=False):

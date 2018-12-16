@@ -5,11 +5,11 @@ from qshot import Path, sdict
 from  qshot.core.exceptions import ArgumentError
 import qshot.projectpaths.assetpath2 as ap2
 
-#def resolve_first_argument(entity):
 
 class Context(object):
 	def __init__(self, entity, project=None, task=None,
                  version=None, step='', path='', **kwargs):
+		# Todo: Need to decide if we *always* resolve entities abd use actual db records, or if storing just the minimal data is enough
 		if entity and isinstance(entity, list):
 			self.entity = {qshot.constants.ENTITY_TYPE: entity[0],
 			               'code': entity[1], 'id': entity[2]}
@@ -38,7 +38,7 @@ class Context(object):
 		if not path and kwargs.get('filepath'):
 			path = kwargs.pop('filepath')
 		if path:
-			path =  os.path.normpath(path).replace('\\','/')
+			path = os.path.normpath(path).replace('\\','/')
 
 		# 2018-02-07
 		self.entity_type = self.entity['entity_type']
@@ -73,7 +73,7 @@ class Context(object):
 			except:
 				self.step = step or ''
 		elif self.task:
-			self.step = task['step']
+			self.step = self.task['step']
 		else:
 			self.step = None
 
@@ -105,6 +105,19 @@ class Context(object):
 			text += "\n        version = %s," % self._ID['version']
 		text += "\n        path = '%s')" % self.path
 		return text
+
+	def __eq__(self, other):
+		try:
+			return all([
+				self.entity['id'] == other.entity['id'],
+				self.project['id'] == other.project['id'],
+				self.step == other.step,
+				self.path == other.path])
+		except Exception as err:
+			return False
+
+	def __ne__(self, other):
+		return not self == other
 
 	def text(self):
 		text = ('{project[1]}/{entity[1]}'.format(**self._ID))
@@ -377,7 +390,6 @@ def _resolve_task_version(self, task, version):
 	elif isinstance(version, basestring):
 		raise ArgumentError('Version cannot be passed as string')
 
-
 def resolve_entity(first, second):
 	entity, project = None, None
 	if isinstance(first, (int,long)):
@@ -424,16 +436,12 @@ def resolve_entity(first, second):
 
 	return entity, project
 
-
-
 def get_context(first, second=None):
 	entity, project = resolve_entity(first, second)
 	return Context(entity, project)
 
-
 def entity_from_path(path, errors='strict', caller=''):
 	return _extract_from_path(path, errors, step=False, tasks=False, caller=caller)
-
 
 def context_from_path(path, caller='', errors='strict'):
 	entity, step, tasks = _extract_from_path(path=path, errors=errors,

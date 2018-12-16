@@ -165,10 +165,7 @@ class StatusGrid(Controller):
 		item = index.internalPointer()
 		if not item.isGroupingRow:
 			return ''
-		##if qshot.QSHOT_3:
 		return item.groupKey
-		##else: text = item.itemData[0]['value'].lower()
-		##	return text.split('>')[1].split('<')[0]
 
 ##def _gridGroupColSummary(columnNames, ROWDATA, columnList=None):
 ##	result = {}
