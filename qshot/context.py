@@ -313,29 +313,40 @@ def _extract_from_path(path, errors='strict', entity=True, step=True, tasks=Fals
 	import qshot.projectpaths.resolve_path2 as resolve
 	from qshot.api import find, find_one
 
-	if not resolve.is_asset(path):
-		#_handle_error(errors, 'this aint no asset, man')
+	project = resolve.project(path)
+
+	if resolve.is_asset(path):
+		entity_type = 'Asset'
+		entity = resolve.asset(path)
+	elif resolve.is_shot(path):
+		entity_type = 'Shot'
+		entity = resolve.shot(path)
+	elif resolve.is_sequence(path):
+		entity_type = 'Sequence'
+		entity = resolve.sequence(path)
+	else:
+		# todo: what about versions, tasks, etc?
 		if tasks:
 			return None, None, None
 		else:
 			return None, None if step else None
 
-	asset = resolve.asset(path)
-	project = resolve.project(path)
-
-	entity = find_one('Asset', projectname=project, code=asset, map_entity=True)
+	entity = find_one(entity_type, projectname=project, code=entity, map_entity=True)
 	#if not entity:
 	#	raise ArithmeticError('Could not resolve entity from path %s' % path)
 
-	if step or tasks:
-		step2 = resolve.asset_step(path, project, errors='warn')
-	else:
-		step2 = ''
+	if entity_type == 'Asset':
+		if step or tasks:
+			step2 = resolve.asset_step(path, project, errors='warn')
+		else:
+			step2 = ''
 
-	if step2 and tasks:
-		tasks2  = find('Task', asset_id=entity['id'], step=step2, map_entity=True)
+		if step2 and tasks:
+			tasks2  = find('Task', asset_id=entity['id'], step=step2, map_entity=True)
+		else:
+			tasks2 = None
 	else:
-		tasks2 = None
+		step2, tasks2 = None, None
 
 	if tasks:
 		##print 'RESOLVED',caller, round(time.time()-tm, 3), step, entity, tasks
@@ -377,37 +388,34 @@ def resolve_entity(first, second):
 		project = entity['project']
 
 	elif isinstance(first, basestring) and isinstance(second, basestring):
-		raise NotImplementedError('first and second args cant be string')
+		raise ArgumentError('first and second args cant be string')
 		#import qshot.api
 		#entity = qshot.api.find_one(first, code=second)
 		#project = entity['project']
 
 	elif isinstance(first, list):
-		if len(first)==2:
-			if isinstance(first[0], basestring)\
-		       and isinstance(first[1], int):
-				entity = _api_find_one(first[0], id=first[1])
-				project = entity['project']
-			#else:
-			#	raise ArgumentError('Cannot resolve entity')
-		elif len(first)==3:
-			if second:
-				raise ArgumentError('Cannot resolve entity')
-			if all([isinstance(x, basestring) for x in first]):
-				entity = _api_find_one(first[0], projectname=first[1], code=first[2])
-				project = entity['project']
-			#else:
-			#	raise ArgumentError('Cannot resolve entity')
+		#if len(first)==2:
+		if isinstance(first[0], basestring) and isinstance(first[-1], (int, long)):
+			entity = _api_find_one(first[0], id=first[-1])
+			project = entity['project']
 		else:
-			entity = {'entity_type': first[0], 'code': first[1], 'id': first[2]}
+			raise ArgumentError('Cannot resolve entity')
 
-			if isinstance(second, list):
-				project = {'entity_type': second[0], 'code': second[1], 'id': second[2]}
-			elif second is not None:
-				raise ArgumentError('Second argument must be list when first argument is list')
+	elif isinstance(first, dict):
+		if 'id' in first:
+			entity = _api_find_one(first.get('entity_type', first.get('type')),
+			                       id=first['id'])
+		else:
+			entity = _api_find_one(first.get('entity_type', first.get('type')),
+			                       projectname = first.get('projectname', first.get('project')),
+			                       code = first['code'])
+		project = entity.project
 	else:
 		entity = first
-		project = second
+		if project:
+			project = second
+		else:
+			project = entity.project
 
 	if not entity:
 		raise qshot.exc.ArgumentError('Could not resolve entity')
