@@ -581,6 +581,12 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 	def gridSelectionChangedSlot(self, gridSelectionData):
 		self.statusbar_contents.setStatusbarInfo(gridSelectionData[qgconst.SL_PAGE],
 		                                         gridSelectionData[qgconst.SL_ROWDATA])
+		if qshot.DEV:
+			try:
+				self.app.set_context(gridSelectionData[qgconst.SL_ROWDATA][0])
+				self.setWindowTitle(str(self.app.context))
+			except Exception as err:
+				self.setWindowTitle(repr(err))
 
 	# ==========================================================================
 	def __commands(self): pass

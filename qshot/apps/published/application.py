@@ -67,7 +67,10 @@ class PublishApp(qshot.core.application.Application):
 		if not self.window and not qt_parent:
 			return #raise RuntimeError('no window')
 
-		self._commands = actions.CommandManager(self.window or qt_parent, self)
+		if command_manager:
+			self._commands = command_manager
+		else:
+			self._commands = actions.CommandManager(self.window or qt_parent, self)
 		self._commands.something_happened.connect(
 		    lambda *x: self._something_happened(*x))
 

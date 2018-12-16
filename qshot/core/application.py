@@ -210,9 +210,8 @@ class Application(object):
 			self.context = self.get_context(entity, project, task, version,
 			                                step, path, **swallow)
 
-		if self.window:
+		if self.window and hasattr(self.window, '_set_context'):
 			self.window._set_context(self.context)
-
 		return self.context
 
 	def get_context(self, entity, project=None, task=None, version=None,
@@ -223,6 +222,8 @@ class Application(object):
 		Use ``Application.set_context()`` for that."""
 		if isinstance(entity, (basestring, int, long)):
 			raise TypeError('Not enough information to resolve entity')
+		elif isinstance(entity, (list, tuple, set)):
+			raise TypeError('Need a single entity as argument')
 		if not project:
 			if entity.get('entity_type', entity.get('type', None))=='Project':
 				project = entity # stupid, but helps us avoid some bugs
