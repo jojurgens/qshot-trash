@@ -450,14 +450,13 @@ def context_from_path(path, caller='', errors='strict'):
 	                  path=path)
 	return context
 
-
-
-if __name__=='__main__':
+def _test():
 	context = Context(['Asset', u'storeblink', 6632],
 	                  ['Project', u'elias', 1001],
 	                  step='look',
 	                  path='N:/elias/asset/char/storeblink/look/dev/big_blinky_look.ma')
-	context2 = eval("Context( ['Asset', u'storeblink', 6632], ['Project', u'elias', 1001], [], [], 'look', 'N:/elias/asset/char/storeblink/look/dev/big_blinky_look.ma')")
+	context2 = eval(("Context( ['Asset', u'storeblink', 6632], ['Project', u'elias', 1001],"
+	                 "[], [], 'look', 'N:/elias/asset/char/storeblink/look/dev/big_blinky_look.ma')"))
 	context3 = eval(str(context))
 	assert context.__repr__() == context2.__repr__()
 	context3
@@ -466,16 +465,43 @@ if __name__=='__main__':
 	context.to_entity('all')
 	paths = context.paths
 
+	get_context(['Asset', u'storeblink', 6632],
+	            ['Project', u'elias', 1001])
 
-	context1 = get_context(['Asset', u'storeblink', 6632], ['Project', u'elias', 1001])
-	context2 = get_context(['Asset', u'storeblink', 6632])
+
+	context1 = get_context(['Asset', u'storeblink', 6632],
+	                       ['Project', u'elias', 1001])
+	context2 = get_context({'entity_type': 'Asset',
+	                        'code': 'storeblink',
+	                        'id': 6632})
 	context3 = get_context('Asset', 6632)
 	context4 = get_context(['Asset', 6632])
-	context5 = get_context(['Asset', 'elias', 'storeblink'])
+	context5 = get_context({'type': 'Asset',
+	                        'projectname': 'elias',
+	                        'code': 'storeblink'})
 
 
 	for c in (context,context2,context3,context4,context5):
 		assert c.entity['id'] == 6632
 		assert c.project['id'] == 1001
 		assert c.entity_type == 'Asset'
-	coerce
+
+	path_context1 = context_from_path(r'N:\sabeltann\footage\q005.0\anim\q005.0_anim.ma')
+	assert path_context1 == Context(['Sequence', u'q005.0', 3226],
+	                                ['Project', u'sabeltann', 1003],
+	                                path = 'N:/sabeltann/footage/q005.0/anim/q005.0_anim.ma')
+
+	path_context2 = context_from_path(r'N:\sabeltann\asset\char\baltazar\rig\baltazar_layout_rig.mb')
+	assert path_context2 == Context(['Asset', u'baltazar', 8204],
+	                                ['Project', u'sabeltann', 1003],
+	                                task = ['Task', u'baltazar_rig', 106870, u'rig'],
+	                                path = 'N:/sabeltann/asset/char/baltazar/rig/baltazar_layout_rig.mb')
+
+	path_context3 = context_from_path(r'N:\sabeltann\footage\q005.0\anim\q005.0_anim.ma')
+	assert path_context3 == Context(['Sequence', u'q005.0', 3226],
+	                                ['Project', u'sabeltann', 1003],
+	                                path = 'N:/sabeltann/footage/q005.0/anim/q005.0_anim.ma')
+	context_from_path
+
+if __name__=='__main__':
+	_test()
