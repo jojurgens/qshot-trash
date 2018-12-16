@@ -217,6 +217,9 @@ def ap2_default_folders(parent_dir, step, assetname,
 
 def ap2_default_files(parent_dir, step, assetname,
                       safe=True, default_create=True):
+	"""
+	Takes the asset type folder as argument. Does not hit the database
+	"""
 	parent_dir = Path(parent_dir).normpath().fslash
 	if not parent_dir.endswith('/'+step):
 		parent_dir = parent_dir+'/'+step
@@ -236,6 +239,7 @@ def ap2_default_files2(asset, step): # , safe=True
 	"""
 	Yet another attempt - trying to figure out what's the best interface for
 	this. Takes the entity as it's argument - not the parent dir.
+	Always does a database lookup of given asset.
 	"""
 	parent_dir = ap2_assetdir_from_entity(asset, step)
 	##if safe:

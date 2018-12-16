@@ -589,7 +589,7 @@ def _resolve(project, asset, connection=None):
 		resolved_asset = None
 	else:
 		try:
-			assert all([x in asset for x in ('code','id','type')])
+			assert all([x in asset for x in ('code','id')])
 			resolved_asset = asset
 		except:
 			resolved_asset = None
@@ -710,18 +710,62 @@ def create_default_files(project, entities, steps, create_dirs='NA',
 	return result
 
 
+def _test_all_paths():
+	prj_knutsen = {'code': u'knutsen', 'type': 'Project', 'id': 408}
+	ass_knutsen = {'code': u'knutsen', 'type': 'Asset', 'id': 3940, 'path_root': '', 'path_ref': ''}
 
-if __name__=='__main__':
-	all_asses = get_all('knutsen','knutsen', flatten=True, qshot_gui_hack=True)
-	ass_pelle = assetdir('pelle2','pelle')
-	ass_knutsen = assetdir('knutsen','knutsen')
-	#ass_klatremus = assetdir('hakkebakke','klatremus')
-	ass_solan = assetdir('solan2','solan')
+	knutsen_all_paths = get_all(prj_knutsen, ass_knutsen, flatten=True, qshot_gui_hack=True)
+	assert knutsen_all_paths == [
+	    AssetModel(u'R:/feature/knutsen/asset/asset/knutsen/setdress'),
+	    Folder(u'R:/feature/knutsen/asset/asset/knutsen/setdress/dev'),
+	    AssetModel(u'R:/feature/knutsen/asset/asset/knutsen/model'),
+	    Folder(u'R:/feature/knutsen/asset/asset/knutsen/model/dev'),
+	    MayaScene(u'R:/feature/knutsen/asset/asset/knutsen/proxy/dev/knutsen_proxy.ma'),
+	    AssetStepDir(u'R:/feature/knutsen/asset/asset/knutsen/look'),
+	    Folder(u'R:/feature/knutsen/asset/asset/knutsen/sim/dev'),
+	    MayaScene(u'R:/feature/knutsen/asset/asset/knutsen/model/dev/knutsen_model.ma'),
+	    AssetRig(u'R:/feature/knutsen/asset/asset/knutsen/rig'),
+	    Folder(u'R:/feature/knutsen/asset/asset/knutsen/rig/dev'),
+	    AssetLook(u'R:/feature/knutsen/asset/asset/knutsen/look'),
+	    Folder(u'R:/feature/knutsen/asset/asset/knutsen/look/dev'),
+	    MayaScene(u'R:/feature/knutsen/asset/asset/knutsen/rig/dev/knutsen_rig.ma'),
+	    AssetTexture(u'R:/feature/knutsen/asset/asset/knutsen/texture'),
+	    Folder(u'R:/feature/knutsen/asset/asset/knutsen/texture/dev'),
+	    AssetFile(u'R:/feature/knutsen/asset/asset/knutsen/look/dev/knutsen_look__knutsen.xgen'),
+	    MayaScene(u'R:/feature/knutsen/asset/asset/knutsen/look/dev/knutsen_look.ma'),
+	    AssetFile(u'R:/feature/knutsen/asset/asset/knutsen/look/knutsen_assignment.yaml'),
+	    AssetFile(u'R:/feature/knutsen/asset/asset/knutsen/look/knutsen_knutsen.xgen'),
+	    MayaScene(u'R:/feature/knutsen/asset/asset/knutsen/look/knutsen_materials.mb'),
+	    AssetFile(u'R:/feature/knutsen/asset/asset/knutsen/look/knutsen_pref.py'),
+	    AssetModel(u'R:/feature/knutsen/asset/asset/knutsen/model'),
+	    Folder(u'R:/feature/knutsen/asset/asset/knutsen/proxy/dev'),
+	    MayaScene(u'R:/feature/knutsen/asset/asset/knutsen/setdress/dev/knutsen_setdress.ma'),
+	    AssetPath(u'R:/feature/knutsen/asset/asset/knutsen'),
+	    MayaScene(u'R:/feature/knutsen/asset/asset/knutsen/knutsen.mb'),
+	    MayaScene(u'R:/feature/knutsen/asset/asset/knutsen/sim/dev/knutsen_sim.ma')]
 
-	assert ass_pelle     == 'R:/feature/pelle2/asset/char/main/pelle'
-	assert ass_knutsen   == 'N:/knutsen/asset/char/knutsen'
-	#assert ass_klatremus == 'N:/hakkebakke/asset/char/klatremus'
-	#assert ass_solan     == 'N:/solan2/asset/char/solan'
+def _test_assetdir():
+	prj_knutsen = {'code': u'knutsen', 'type': 'Project', 'id': 408}
+	ass_knutsen = {'code': u'knutsen', 'type': 'Asset', 'id': 3940, 'path_root': '', 'path_ref': ''}
+	ass_knutsen2 = {'code': u'knutsen', 'type': 'Asset', 'id': 3940,
+	                'path_root': 'DIFFERENT_FOLDER', 'path_ref': 'DIFFERENT_REF'}
+
+	assert assetdir(prj_knutsen, ass_knutsen) \
+	       == AssetPath(u'R:/feature/knutsen/asset/asset/knutsen')
+
+	assert assetdir(prj_knutsen, ass_knutsen2) \
+	       == 'R:/feature/knutsen/DIFFERENT_FOLDER'
+
+def _test_assetpath(print_=False):
+	prj_knutsen = {'code': u'knutsen', 'type': 'Project', 'id': 408}
+	ass_knutsen = {'code': u'knutsen', 'type': 'Asset', 'id': 3940, 'path_root': '', 'path_ref': ''}
+
+	assert assetdir(prj_knutsen, ass_knutsen) \
+	       == AssetPath(u'R:/feature/knutsen/asset/asset/knutsen')
+
+	# Damnit:
+	assert assetdir(prj_knutsen, ass_knutsen) \
+	       == MayaScene(u'R:/feature/knutsen/asset/asset/knutsen')
 
 	ass = AssetPath(projectname='knutsen',
 		            project_type='feature',
@@ -737,95 +781,167 @@ if __name__=='__main__':
 		'asset':                 ass,
 		'asset.default_files':   ass.default_files(),
 		'asset.default_dirs':    ass.default_dirs(),
-		#'asset.dev()':          ass.dev,
+		#'asset.dev':            ass.dev,
 		#'asset.master,':        ass.master,
-		'asset.published()':     ass.published,
+		'asset.published':       ass.published,
 
 		'design':                ass.design,
 		'design.default_files':  ass.design.default_files(),
 		'design.default_dirs':   ass.design.default_dirs(),
-		'design.dev()':          ass.design.dev,
+		'design.dev':            ass.design.dev,
 		'design.master,':        ass.design.master,
-		'design.published()':    ass.design.published,
+		'design.published':      ass.design.published,
 
 		'sculpt':                ass.sculpt,
 		'sculpt.default_files':  ass.sculpt.default_files(),
 		'sculpt.default_dirs':   ass.sculpt.default_dirs(),
-		'sculpt.dev()':          ass.sculpt.dev,
+		'sculpt.dev':            ass.sculpt.dev,
 		'sculpt.master,':        ass.sculpt.master,
-		'sculpt.published()':    ass.sculpt.published,
+		'sculpt.published':      ass.sculpt.published,
 
 		'proxy':                 ass.proxy,
 		'proxy.default_files':   ass.proxy.default_files(),
 		'proxy.default_dirs':    ass.proxy.default_dirs(),
-		'proxy.dev()':           ass.proxy.dev,
+		'proxy.dev':             ass.proxy.dev,
 		'proxy.master,':         ass.proxy.master,
-		'proxy.published()':     ass.proxy.published,
+		'proxy.published':       ass.proxy.published,
 
 		'model':                 ass.model,
 		'model.default_files':   ass.model.default_files(),
 		'model.default_dirs':    ass.model.default_dirs(),
-		'model.dev()':           ass.model.dev,
+		'model.dev':             ass.model.dev,
 		'model.master,':         ass.model.master,
-		'model.published()':     ass.model.published,
+		'model.published':       ass.model.published,
 
 		'shapes':                ass.shapes,
 		'shapes.default_files':  ass.shapes.default_files(),
 		'shapes.default_dirs':   ass.shapes.default_dirs(),
-		'shapes.dev()':          ass.shapes.dev,
+		'shapes.dev':            ass.shapes.dev,
 		'shapes.master,':        ass.shapes.master,
-		'shapes.published()':    ass.shapes.published,
+		'shapes.published':      ass.shapes.published,
 
 		'texture':               ass.texture,
 		'texture.default_files': ass.texture.default_files(),
 		'texture.default_dirs':  ass.texture.default_dirs(),
-		'texture.dev()':         ass.texture.dev,
+		'texture.dev':           ass.texture.dev,
 		'texture.master,':       ass.texture.master,
-		'texture.published()':   ass.texture.published,
+		'texture.published':     ass.texture.published,
 
 		'look':                  ass.look,
 		'look.default_files':    ass.look.default_files(),
 		'look.default_dirs':     ass.look.default_dirs(),
-		'look.dev()':            ass.look.dev,
+		'look.dev':              ass.look.dev,
 		'look.master,':          ass.look.master,
-		'look.published()':      ass.look.published,
+		'look.published':        ass.look.published,
 
 		'rig':                   ass.rig,
 		'rig.default_files':     ass.rig.default_files(),
 		'rig.default_dirs':      ass.rig.default_dirs(),
-		'rig.dev()':             ass.rig.dev,
+		'rig.dev':               ass.rig.dev,
 		'rig.master,':           ass.rig.master,
-		'rig.published()':       ass.rig.published,
+		'rig.published':         ass.rig.published,
 	}
 	typ = 'asset'
 	data = []
-	for k in sorted(DEMO.keys()):
-		if '.' not in k:
-			print '\n' + ('*'*80) + '\n'
-		v = DEMO[k]
-		if isinstance(v, list):
-			if not v:
-				print k.ljust(25,'.') + '[]'
+	if print_:
+		for k in sorted(DEMO.keys()):
+			if '.' not in k:
+				print '\n' + ('*'*80) + '\n'
+			v = DEMO[k]
+			if isinstance(v, list):
+				if not v:
+					print k.ljust(25,'.') + '[]'
+				else:
+					print k.ljust(25,'.') + repr(v[0])
+					if len(v) > 1:
+						print (' '*25) + ('\n'+(' '*25)).join([repr(x) for x in v[1:]])
 			else:
-				print k.ljust(25,'.') + repr(v[0])
-				if len(v) > 1:
-					print (' '*25) + ('\n'+(' '*25)).join([repr(x) for x in v[1:]])
-		else:
-			print k.ljust(25,'.') + str(v)
+				print k.ljust(25,'.') + str(v)
 
-	a = assetdir('knutsen','knutsen').model
-	isinstance(a, _AssetPathBase)
-##	FILES = a.files(subdirs=True)
-##	for f in FILES:
-##		print repr(f)
-##	for f in a.walk():
-##		print repr(f)
-
-	#imseqs = a.image_sequences()
-	a
+	expect = {
+	    'asset': AssetPath(u'N:/knutsen/asset/char/knutsen'),
+	    'asset.default_dirs':  [AssetDesign(u'N:/knutsen/asset/char/knutsen/design'),
+	                            AssetLook(u'N:/knutsen/asset/char/knutsen/look'),
+	                            AssetModel(u'N:/knutsen/asset/char/knutsen/model'),
+	                            AssetRig(u'N:/knutsen/asset/char/knutsen/rig'),
+	                            AssetSculpt(u'N:/knutsen/asset/char/knutsen/sculpt'),
+	                            AssetShapes(u'N:/knutsen/asset/char/knutsen/shapes'),
+	                            AssetTexture(u'N:/knutsen/asset/char/knutsen/texture')],
+	    'asset.default_files':  [],
+	    'asset.published':      MayaScene(u'N:/knutsen/asset/char/knutsen/knutsen.mb'),
+	    'design':               AssetDesign(u'N:/knutsen/asset/char/knutsen/design'),
+	    'design.default_dirs':  [AssetDesign(u'N:/knutsen/asset/char/knutsen/design'),
+	                             Folder(u'N:/knutsen/asset/char/knutsen/design/reference')],
+	    'design.default_files' : [],
+	    'design.dev':           Folder(u'N:/knutsen/asset/char/knutsen/design/dev'),
+	    'design.master,':       MayaScene(u'N:/knutsen/asset/char/knutsen/design/dev/knutsen_design.ma'),
+	    'design.published':     AssetFile(u'N:/knutsen/asset/char/knutsen/design/knutsen_design.mb'),
+	    'look':                 AssetLook(u'N:/knutsen/asset/char/knutsen/look'),
+	    'look.default_dirs':   [AssetLook(u'N:/knutsen/asset/char/knutsen/look'),
+	                            Folder(u'N:/knutsen/asset/char/knutsen/look/dev')],
+	    'look.default_files':  [AssetFile(u'N:/knutsen/asset/char/knutsen/look/dev/knutsen_look__knutsen.xgen'),
+	                            MayaScene(u'N:/knutsen/asset/char/knutsen/look/dev/knutsen_look.ma'),
+	                            AssetFile(u'N:/knutsen/asset/char/knutsen/look/knutsen_assignment.yaml'),
+	                            AssetFile(u'N:/knutsen/asset/char/knutsen/look/knutsen_knutsen.xgen'),
+	                            MayaScene(u'N:/knutsen/asset/char/knutsen/look/knutsen_materials.mb'),
+	                            AssetFile(u'N:/knutsen/asset/char/knutsen/look/knutsen_pref.py')],
+	    'look.dev':             Folder(u'N:/knutsen/asset/char/knutsen/look/dev'),
+	    'look.master,':         MayaScene(u'N:/knutsen/asset/char/knutsen/look/dev/knutsen_look.ma'),
+	    'look.published':       MayaScene(u'N:/knutsen/asset/char/knutsen/look/knutsen_materials.ma'),
+	    'model':                AssetModel(u'N:/knutsen/asset/char/knutsen/model'),
+	    'model.default_dirs':  [AssetModel(u'N:/knutsen/asset/char/knutsen/model'),
+	                            Folder(u'N:/knutsen/asset/char/knutsen/model/dev')],
+	    'model.default_files': [MayaScene(u'N:/knutsen/asset/char/knutsen/model/dev/knutsen_model.ma')],
+	    'model.dev':           Folder(u'N:/knutsen/asset/char/knutsen/model/dev'),
+	    'model.master,':       MayaScene(u'N:/knutsen/asset/char/knutsen/model/dev/knutsen_model.ma'),
+	    'model.published':     AssetFile(u'N:/knutsen/asset/char/knutsen/model/knutsen_model.mb'),
+	    'proxy':               AssetModel(u'N:/knutsen/asset/char/knutsen/model'),
+	    'proxy.default_dirs':  [AssetModel(u'N:/knutsen/asset/char/knutsen/model'),
+	                            Folder(u'N:/knutsen/asset/char/knutsen/proxy/dev')],
+	    'proxy.default_files': [MayaScene(u'N:/knutsen/asset/char/knutsen/proxy/dev/knutsen_proxy.ma')],
+	    'proxy.dev':            Folder(u'N:/knutsen/asset/char/knutsen/model/dev'),
+	    'proxy.master,':       MayaScene(u'N:/knutsen/asset/char/knutsen/model/dev/knutsen_proxy.ma'),
+	    'proxy.published':     AssetFile(u'N:/knutsen/asset/char/knutsen/model/knutsen_proxy.mb'),
+	    'rig':                 AssetRig(u'N:/knutsen/asset/char/knutsen/rig'),
+	    'rig.default_dirs':    [AssetRig(u'N:/knutsen/asset/char/knutsen/rig'),
+	                            Folder(u'N:/knutsen/asset/char/knutsen/rig/dev')],
+	    'rig.default_files':   [MayaScene(u'N:/knutsen/asset/char/knutsen/rig/dev/knutsen_rig.ma')],
+	    'rig.dev':             Folder(u'N:/knutsen/asset/char/knutsen/rig/dev'),
+	    'rig.master,':         MayaScene(u'N:/knutsen/asset/char/knutsen/rig/dev/knutsen_rig.ma'),
+	    'rig.published':       AssetFile(u'N:/knutsen/asset/char/knutsen/rig/knutsen_rig.mb'),
+	    'sculpt':              AssetSculpt(u'N:/knutsen/asset/char/knutsen/sculpt'),
+	    'sculpt.default_dirs': [AssetSculpt(u'N:/knutsen/asset/char/knutsen/sculpt'),
+	                            Folder(u'N:/knutsen/asset/char/knutsen/sculpt/dev')],
+	    'sculpt.default_files': [],
+	    'sculpt.dev':          Folder(u'N:/knutsen/asset/char/knutsen/sculpt/dev'),
+	    'sculpt.master,':      MayaScene(u'N:/knutsen/asset/char/knutsen/sculpt/dev/knutsen_sculpt.ma'),
+	    'sculpt.published':    AssetFile(u'N:/knutsen/asset/char/knutsen/sculpt/knutsen_sculpt.mb'),
+	    'shapes':              AssetShapes(u'N:/knutsen/asset/char/knutsen/shapes'),
+	    'shapes.default_dirs': [AssetShapes(u'N:/knutsen/asset/char/knutsen/shapes'),
+	                            Folder(u'N:/knutsen/asset/char/knutsen/shapes/dev')],
+	    'shapes.default_files': [MayaScene(u'N:/knutsen/asset/char/knutsen/shapes/dev/knutsen_shapes.ma')],
+	    'shapes.dev':           Folder(u'N:/knutsen/asset/char/knutsen/shapes/dev'),
+	    'shapes.master,':       MayaScene(u'N:/knutsen/asset/char/knutsen/shapes/dev/knutsen_shapes.ma'),
+	    'shapes.published':     AssetFile(u'N:/knutsen/asset/char/knutsen/shapes/knutsen_shapes.mb'),
+	    'texture':              AssetTexture(u'N:/knutsen/asset/char/knutsen/texture'),
+	    'texture.default_dirs': [AssetTexture(u'N:/knutsen/asset/char/knutsen/texture'),
+	                             Folder(u'N:/knutsen/asset/char/knutsen/texture/dev')],
+	    'texture.default_files': [],
+	    'texture.dev':           Folder(u'N:/knutsen/asset/char/knutsen/texture/dev'),
+	    'texture.master,':       MayaScene(u'N:/knutsen/asset/char/knutsen/texture/dev/knutsen_texture.ma'),
+	    'texture.published':     AssetFile(u'N:/knutsen/asset/char/knutsen/texture/knutsen_texture.mb')
+	}
+	fails = []
+	for k in sorted(expect.keys()):
+		want = expect[k]
+		got = DEMO[k]
+		if want != got:
+			print 'Mismatch on', k
+			fails.append(k)
+	if fails:
+		raise Exception('%i of %i had wrongness' % (len(fails), len(expect)))
 
 if __name__=='__main__':
-	asset = assetdir('bp_india', 'car')
-	print asset, asset.exists()
-	asset = assetdir('bp_india', 'hands')
-	print asset
+	_test_all_paths()
+	_test_assetdir()
+	_test_assetpath()
