@@ -247,28 +247,6 @@ def register_snapshot(filepath, snapshot_file, context, message='', thumbnail=No
 	return pub_record
 
 
-def launch_maya(filepath, context):
-	# Cheap hack - we will need a default Maya bat file, use Kutoppen for now
-	startfile = r"N:\kutoppen\maya2018_kutoppen_current.bat"
-	if 'elias' in filepath:
-		if MAYA:
-			import apps.maya
-			if 'qscripts_beta' in str(apps.maya):
-				startfile = r"N:\elias\maya2016_elias_beta.bat"
-			else:
-				startfile = r"N:\elias\maya2016_elias.bat"
-		else:
-			startfile = r"N:\elias\maya2016_elias.bat"
-	elif 'qshot_test_project' in filepath:
-		startfile = r'S:\pipeline\test_projects\qshot_test_project\maya2018_qshot_test_project_dev.bat'
-
-	# todo: Start with correct environment
-	import subprocess
-	subprocess.Popen('%s %s' % (startfile, filepath))
-	return ('%s %s' % (startfile, filepath))
-
-
-
 def snap(step='', **kwargs):
 	# This is supposed to be deprecated, but getting a bizarro bug, so keep it for now
 	import qshot.apps.snapshot.screengrab as screengrab

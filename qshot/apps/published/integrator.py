@@ -410,7 +410,7 @@ def create_maya_scene(filepath, context, ignore_file_exists_error=True):
 
 	if filepath.ext == '.ma':
 		import qshot.actions.create_files as cr
-		cr.context_create_mayafile(context, filepath)
+		cr.create_mayafile(context, None, filepath)
 	else:
 		raise NotImplemented('Can only create ma files')
 	return True

@@ -862,7 +862,11 @@ class LaunchFile(Command):
 
 	def execute(self, filepath, context):
 		self.__log.info('%s - %s' % (filepath, context))
-		return publish_scratch.launch_maya(filepath, context)
+		from qshot.actions.launch_files import launch_mayafile
+		if context:
+			return launch_mayafile(context.project, filepath)
+		else:
+			return launch_mayafile(None, filepath)
 
 
 import qshot.apps.published.paths as paths
