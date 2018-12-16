@@ -4,6 +4,7 @@ from qshot import Path
 import qshot.sql.model as m
 from qshot.sql.model import PublishEvent, ProjectFile, Project
 import qshot.projectpaths.resolve_path as resolve_path
+import qshot.projectpaths.resolve_path2 as resolve_path2
 
 if qshot.debug.API_REORGANIZE:
 	from .. entitylist import EntityList
@@ -51,8 +52,7 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 		# Remove drive and project folder from path. This assumes that the path
 		# is C:/big_commercial, N:/MyMovie or similar
 		path = Path(workfile)
-		path_base = resolve_path.chop_project(workfile, project.path_root)
-		path_base = path_base.replace('\\','/')
+		path_base = resolve_path2.split_project(workfile, 'N:/sabeltann')[1]
 
 		if  kwargs.get('force_create_new_record'):
 			# Note: ONLY use `force_create_new_record` when testing, or when you are
