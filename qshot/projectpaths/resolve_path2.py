@@ -298,32 +298,42 @@ if __name__=='__main__':
 
 def __seq_shot(): pass
 
-def split_footage(path):
-	"""Returns the remainder of the path after the footage root folder.::
+def split_sequence_root(path):
+	"""Returns the remainder of the path after the footage or output folder.::
 
-	>>> split_footage('N:/knutsen/footage/q001.0')
-	'q001.0'
-	[Path('N:/knutsen/footage'), 'q001.0']
+	>>> split_sequence_root('N:/sabeltann/footage/q001.0')
+	[Path(u'N:/sabeltann/footage'), 'q001.0']
+	...
+	>>> split_sequence_root('N:/sabeltann/output/q001.0/shots/q001.0_s001.0')
+	[Path(u'N:/sabeltann/output'), 'q001.0/shots/q001.0_s001.0']
 	"""
-	pathx = split_project(path)
-	if not pathx[1].lower().startswith('footage/'):
-		raise ResolveError("Failed to split on footage folder in path '%s'" % path)
-	return [Path(pathx[0], pathx[1][:7], pathx[1][8:])]
-##	return '/'.join(pathx.split('/')[1:])
-
+	path = _normpath(path)
+	tokens = None
+	for x in ('footage', 'output'):
+		y = '/%s/' % x
+		if y in path:
+			tokens = path.split(y)
+			tokens[0] += '/'+x
+			break
+	if tokens:
+		return [Path(tokens[0]).fslash, tokens[1]]
+	return [None, None]
 
 def split_sequence(path):
 	# project/footage/seq
-	pathx = split_footage(path)
-	if not pathx[1].startswith('q'):
+	root, remain = split_sequence_root(path)
+	if root is None and remain is None:
+		return [None, None]
+	if not remain.startswith('q'):
 		raise ResolveError(path)
-	split_seq = pathx[1].split('/')
-	return [pathx[0] / split_seq[0], '/'.join(split_seq[1:])]
-
+	split_seq = remain.split('/')
+	return [Path(root, split_seq[0]).fslash, '/'.join(split_seq[1:])]
 
 def sequence(path):
 	# project/footage/seq
-	pathx = split_footage(path)[1]
+	pathx = split_sequence_root(path)[1]
+	if pathx is None:
+		return None
 	if not pathx.startswith('q'):
 		raise ResolveError("Assumed sequence name does not start with 'q'")
 	return pathx.split('/')[0]
