@@ -312,6 +312,8 @@ class Application(object):
 
 	def execute_command(self, operation, args=None):
 		from qshot import constants as c
+		import qshot.apps.published.constants as qload_const
+
 		if not isinstance(operation, basestring):
 			raise TypeError('operation')
 		# Very hacky way of extracting debug info from window/pages
@@ -362,6 +364,8 @@ class Application(object):
 		elif hasattr(self.debug, operation):
 			method = getattr(self.debug, operation)
 			method()
+		elif operation.replace('integrator_','') in dir(qload_const.HOOKS):
+			self._execute_qload_command(operation, args)
 		else:
 			raise RuntimeError("Unknown operation: '%s'" % operation)
 
@@ -382,9 +386,23 @@ class Application(object):
 					self.gui.show_error(unicode(err), err_name)
 					self.raise_exception(err)
 
-	def run_database_maintenance(self, *args, **kwargs):
-		import qshot
-		os.startfile(qshot.ROOT + '/sql/_maintenance/maintenance_2_6_x.py')
+	def _execute_qload_command(self, operation, args):
+		args = args or {}
+		if not hasattr(self, 'qload'):
+			import qshot.apps.published.application as qload_app
+			self.qload = qload_app.PublishApp()
+			self.qload._install_commands(qt_parent=self.window)
+
+		if 'context' not in args and 'filepath' in args:
+			try:
+				import qshot.context as ctx
+				args['context'] = ctx.context_from_path(args['filepath'])
+				print(args['context'])
+				#context = self.get_context(entity)
+			except Exception as err:
+				# We want to be able to act on any file, so ignore context fails
+				args['context'] = None
+		self.qload.execute_command(operation, args)
 
 	def _something_happened(self, operation, data):
 		"""Implement in subclass"""
