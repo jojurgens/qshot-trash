@@ -266,6 +266,16 @@ if 1:
 				if column['name'] == 'version_latest' and sortValue is None: # hach hack hack
 					sortValue = ''
 
+			# Stupid bugfix right here, this has been fixed in Qshot 3
+			try:
+				if column.datatype=='int' and isinstance(sortValue, basestring):
+					if sortValue in ('none', 'None', ''):
+						sortValue = 0
+					else:
+						sortValue = int(sortValue)
+			except:
+				pass
+
 			# todo: list of ok datatypes, html fields need datatype too
 			if isinstance(sortValue, basestring):
 				# sort strings lowercase
