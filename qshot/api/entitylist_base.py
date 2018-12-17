@@ -618,12 +618,13 @@ class Entity(_basebase):
 				entitylist_class, entity_class = api.ENTITY_TYPES[value[0]['entity_type']]
 				if not isinstance(value, entitylist_class):
 					for i, ent in enumerate(value):
-						# some kind of import prioblem here that makes isinstance fail
+						# some kind of import problem here that makes isinstance fail
 						##if not isinstance(ent, entity_class):
 						if ent.__class__.__name__ != entity_class.__name__:
 							value[i] = entity_class(ent)
 				elist = value[0].__entitylist_class__()
 				elist._inject_data(value)
+
 			self.__dict__[RELX+key] = elist
 			self._KoLuMnS[key] = 'set_relationship_attr'
 			return elist
@@ -770,6 +771,7 @@ class EntityList(_List_BaseClass, _basebase):
 
 		if map_entity is None:
 			map_entity = _qshot._QGRID_ENTITY
+
 		self._config = {
 		    'extract_thumbnails':extract_thumbnails,
 		    'initial_args': initial_args,

@@ -147,7 +147,7 @@ class CropDialog(QtGui.QDialog):
 		self.buttonBox.rejected.connect(self.reject)
 
 def cropThumbnail(parent, entity, guiCallback):
-	if not entity['thumbnail'].get('thumbnail_source'):
+	if not entity['thumbnail'] or not entity['thumbnail'].get('thumbnail_source'):
 		raise Exception('Could not find any thumbnail data')
 
 	aspect = qthmb.entity_aspect_ratio(entity['entity_type'])
