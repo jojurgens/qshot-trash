@@ -412,19 +412,20 @@ def _set_record_value(record, column, value, validate=True, placeholder_hack=Fal
 		return qshot.NULL, None
 
 	if placeholder_hack:
-# ----- Set value on SqlAlchemy record
+		# Set value on SqlAlchemy record --------------------------------------
 		setattr(record, column, value)
 		current_value = qshot.NULL
 
 	elif not hasattr(record, column):
-		# See if this is a custom colum
+		# When no column with given name exists on table, see if it is a custom colum
 		# ToDo: Optionally pass CustomColumn info rather than always having to get it here
 		from qshot.api import ColumnSchemaCache
 		import properties as api_custcol
 		schema = ColumnSchemaCache.get(record.entity_type, record.project, column)
 		if schema:
-# ---------Set CustomColumn value
+			# Set CustomColumn value ------------------------------------------
 			# This will either create a new CustomColumn record, or update the existing one
+			LOG.debug('Set custom column value on %s' % schema.code)
 			custcol = api_custcol.set_data(record, schema, value, commit=False)
 			return {
 		        'current_value': qshot.NULL,
