@@ -141,9 +141,10 @@ def setup_test_environment():
 	os.environ['RUNNING_UNITTEST'] = 'True'
 	DatabaseConfig().init(sqlite=True)
 
+	create_unittest_user()
+
 	import qshot.sql.events as e
 	e.NO_EVENTS2 = True
-	create_unittest_user()
 
 def create_unittest_user():
 	"""
@@ -162,6 +163,7 @@ def create_unittest_user():
 	#if not startup.LoggedInUser._USER:
 	qshot.USERNAME = 'unittest-user'
 	startup.USERNAME = 'unittest-user'
+	startup.LoggedInUser._USERNAME = 'unittest-user'
 	#startup.USERNAME = 'unittest-user'
 	#USERNAME = os.getenv('USER', os.getenv('USERNAME'))
 	user = m.User.find(m.User.login=='unittest-user', precommit=False)
@@ -171,6 +173,7 @@ def create_unittest_user():
 			          email='unittest-user@qvisten.no',
 			          login='unittest-user')
 		user.add_to_session()
+
 	del os.environ['DONT_SET_USER']
 	return user
 

@@ -470,7 +470,10 @@ class _Constants:
 	api_customcolumn = 'custom_column'
 
 	# IDE navigation helpers
-	CLOTH_PROPT_HACK = 'cloth_sim'
+	CUSTCOL_CLOTHSIM = 'cloth_sim'
+	CUSTCOL_SWORD = 'sword_belt'
+	CUSTCOL_HANDS = 'hands'
+
 	FILTER_ANY = '*any*' # not in use - broken
 	FILTER_NONE = '*none*' # not in use - broken
 	FILTER_NULL = '$NULL'

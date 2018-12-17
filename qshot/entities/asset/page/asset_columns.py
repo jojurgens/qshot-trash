@@ -117,8 +117,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		if PROPTS:
 			index = columns.index(statusColumn)
 			columns.insert(index, ('SHOT_NAMES',   'Shots',     'str',  False, {}))
-			columns.insert(index+1, (c.CLOTH_PROPT_HACK,
-			                         'Cloth Sim', 'bool', True,  {}))
+			columns.insert(index+1, (c.CUSTCOL_CLOTHSIM, 'Cloth Sim', 'bool', True,  {}))
+			columns.insert(index+1, (c.CUSTCOL_SWORD, 'Sword/Belt', 'bool', True,  {}))
+			columns.insert(index+1, (c.CUSTCOL_HANDS, 'Hands', 'bool', True,  {}))
 
 		columns.extend([
 		    path_columns.AssetPathColumn(code = 'path_ref',
