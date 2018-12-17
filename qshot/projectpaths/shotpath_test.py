@@ -18,7 +18,10 @@ def test_seqpath():
 	assert seqpath               == 'N:/sabeltann/footage/q005.0'
 	assert seqpath.animdir()     == 'N:/sabeltann/footage/q005.0/anim'
 	assert seqpath.anim()        == 'N:/sabeltann/footage/q005.0/anim/q005.0_anim.ma'
-	assert seqpath.animfiles()   == ['N:/sabeltann/footage/q005.0/anim/q005.0_anim.ma']
+	assert seqpath.animfiles()   == [MayaScene(u'N:/sabeltann/footage/q005.0/anim/q005.0_s001_s021_anim.ma'),
+	                                 MayaScene(u'N:/sabeltann/footage/q005.0/anim/q005.0_s022_s028_anim.ma'),
+	                                 MayaScene(u'N:/sabeltann/footage/q005.0/anim/q005.0_s029_s041_anim.ma'),
+	                                 MayaScene(u'N:/sabeltann/footage/q005.0/anim/q005.0_s032_and_s038_anim.ma')]
 	assert seqpath.lightdir()    == 'N:/sabeltann/footage/q005.0/light'
 	assert seqpath.light()       == 'N:/sabeltann/footage/q005.0/light/q005.0_light.ma'
 	assert seqpath.lightfiles()  == ['N:/sabeltann/footage/q005.0/light/q005.0_light.ma']

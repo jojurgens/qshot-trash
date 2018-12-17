@@ -37,11 +37,11 @@ def resolve_path(what, path=''):
 	elif what in ('assettype', 'asset_type'):
 		return asset_type(path)
 	elif what == 'asset':
-		return asset(path)
+		return _resolve_asset(path)
 	elif what == 'sequence':
-		return sequence(path)
+		return _resolve_sequence(path)
 	elif what == 'shot':
-		return shot(path)
+		return _resolve_shot(path)
 	else:
 		raise ResolveError(what)
 
@@ -184,6 +184,7 @@ def asset(path):
 	if len(xpath) < 2:
 		raise ResolveError("Could not extract asset name from path '%s'" % path)
 	return xpath[1]
+_resolve_asset = asset
 
 def asset_step(path, projectname='', errors=ERROR_LEVEL):#, project_steps_only=False):
 	"""Extracts the pipeline step from an asset path. Returns a ``qshot.Step`` object,
@@ -265,10 +266,11 @@ def sequence(path):
 	if not pathx.startswith('q'):
 		raise ResolveError("Assumed sequence name does not start with 'q'")
 	return pathx.split('/')[0]
+_resolve_sequence = sequence
 
 def is_sequence(path):
 	try:
-		shot(path)
+		_resolve_shot(path)
 		return False
 	except ResolveError:
 		try:
@@ -293,6 +295,10 @@ def seqname(path):
 def shot(path):
 	"""Extracts the shot name from a path.
 
+	This splits the path and looks for the shotname in certain places.
+	`shotname` will find it anywhere in path. Stupid mess,. Should probably
+	use regex. DAMNIT
+
 	This understand both seq/shot and seq/shots/shot, but will fail if
 	the shot folder is directly under the footage folder. ::
 
@@ -316,11 +322,10 @@ def shot(path):
 	if not shotname.startswith(('q','s')):
 		raise ResolveError("Assumed shot name does not start with 'q' or 's'")
 	return shotname
-_resolve_shotname = lambda *x, **xx: shot(*x, **xx)
+_resolve_shot = shot # lambda *x, **xx: shot(*x, **xx)
 
 def shotname(path):
-	"""Seriously! This is much too similar to shot()"""
-	qshot.RAISE_HELL('resolve shotname')
+	"""Man this sucks - just use a regex"""
 	tokens = Path(path).splitall()
 	from fnmatch import fnmatch
 	for t in tokens:
@@ -328,9 +333,12 @@ def shotname(path):
 			return '_'.join(t.split('_')[:2])
 	raise ResolveError("Failed to extract shot name from path '%s'" % path)
 
+_resolve_shotname = shotname # lambda *x, **xx: shotname(*x, **xx)
+
+
 def is_shot(path):
 	try:
-		s = shot(path)
+		s = _resolve_shot(path)
 		return s != ''
 	except ResolveError:
 		return False

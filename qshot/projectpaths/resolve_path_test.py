@@ -155,14 +155,14 @@ def test_resolve2_split_sequence():
 def test_resolve2_shotname():
 	assert r2.shot('N:/prj/footage/q001/s001') == 's001'
 	#assert shotname('N:/prj/footage/q001/s001') == 's001'
-	assert r2._resolve_shotname('N:/prj/footage/q001/s001') == 's001'
+	assert r2._resolve_shot('N:/prj/footage/q001/s001') == 's001'
 
 	assert r2.shot('N:/prj/footage/q001/shots/s001') == 's001'
 	#assert shotname('N:/prj/footage/q001/s001') == 's001'
-	assert r2._resolve_shotname('N:/prj/footage/q001/shots/s001') == 's001'
+	assert r2._resolve_shot('N:/prj/footage/q001/shots/s001') == 's001'
 
 	assert r2.shot(r'\\server\feature\sabeltann\footage\q001.0//shots/q001.0_s001.0') == 'q001.0_s001.0'
-	assert r2._resolve_shotname(r'\\server\feature\sabeltann\footage\q001.0//shots/q001.0_s001.0') == 'q001.0_s001.0'
+	assert r2._resolve_shot(r'\\server\feature\sabeltann\footage\q001.0//shots/q001.0_s001.0') == 'q001.0_s001.0'
 
 if __name__=='__main__':
 	test_project(r1)

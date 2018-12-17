@@ -236,7 +236,7 @@ class WriteMeta(object):
 				entity_type = 'Asset'
 				step = unicode(res.asset_step(self._sourcefile))
 			elif res.is_shot(self._sourcefile):
-				entity_code = unicode(res.shot(self._sourcefile))
+				entity_code = unicode(res._resolve_shot(self._sourcefile))
 				entity_type = 'Shot'
 				if '/comp/' in self._sourcefile:
 					step = 'comp'

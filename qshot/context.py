@@ -330,13 +330,13 @@ def _extract_from_path(path, errors='strict', entity=True, step=True, tasks=Fals
 
 	if resolve.is_asset(path):
 		entity_type = 'Asset'
-		entity = resolve.asset(path)
+		entity = resolve._resolve_asset(path)
 	elif resolve.is_shot(path):
 		entity_type = 'Shot'
-		entity = resolve.shot(path)
+		entity = resolve._resolve_shot(path)
 	elif resolve.is_sequence(path):
 		entity_type = 'Sequence'
-		entity = resolve.sequence(path)
+		entity = resolve._resolve_sequence(path)
 	else:
 		# todo: what about versions, tasks, etc?
 		if tasks:
