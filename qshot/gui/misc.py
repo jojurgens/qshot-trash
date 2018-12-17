@@ -129,9 +129,15 @@ class ConfigMenu(QtGui.QMenu):
 				               partial(self.exportData, 'excel', typ, projectname),
 				               icon = qicons.filetypes.excel)
 
+		schedule.addSeparator()
+		qth.makeAction(schedule, 'Export Knutsen data to Google Sheets',
+		               acrun.knutsen_to_google,
+		               icon=qicons.logos.google_blue)
+
 		qth.makeAction(schedule, 'Export Asset Tasks to MsProject Csv (Sabeltann)',
 	                   lambda *x: self.exportData('msproject', 'Asset', projectname),
-	                   icon=qicons.filetypes.csv)
+	                   icon=qicons.logos.MicrosoftProject)
+
 		self.addMenu(schedule)
 		self.addMenu(history)
 		self.add_debug_menu()
