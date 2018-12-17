@@ -490,11 +490,14 @@ class EntityPage(object):
 		if self.toolBar:
 			self.toolBar.gridLoaded(sourceData)
 
+	@qshot.catch_errors
 	def clearSubtabs(self):
 		# this only affects bottom subtabs, or what?
 		self._log.debug('')
 		if self.GUI.sub_tabs:
 			self.GUI.sub_tabs.clearTabs()
+		if self.GUI.rightPane:
+			self.GUI.rightPane.clearTabs()
 		if self.GUI.detailsTabActive() and self.gui.isMainTab():
 			self.GUI.detailsTab().clear()
 			self.GUI.detailsTab().clearGrid()
