@@ -779,6 +779,11 @@ class EntityList(_List_BaseClass, _basebase):
 		self._records = None
 		self._raw = None
 		self._connection = None
+
+		assert c.CUSTOM_COLUMNS # ide helper
+		if self.entity_type in m._HAS_CUSTOM_COLUMNS:
+			self.fetch_custom_columns()
+
 		self.DICT = self.__dict__
 
 	def _cleanup_(func):
@@ -797,7 +802,7 @@ class EntityList(_List_BaseClass, _basebase):
 		if isinstance(key, int):
 			raw = self._iter_or_len_or_fuck(True)
 			if not raw:
-				raise Exception('no shit found')
+				raise Exception('nothing found')
 			return raw[key]
 		return getattr(self, key)
 
@@ -973,8 +978,9 @@ class EntityList(_List_BaseClass, _basebase):
 		return self
 
 	def fetch_custom_columns(self):
-		import qshot.api.properties
-		qshot.api.properties.fetch(self)
+		if len(self):
+			import qshot.api.properties
+			qshot.api.properties.fetch(self)
 
 	def expire(self):
 		"""Remove references to the ``QuerySet``, ``ConnectionWrapper``, close any
