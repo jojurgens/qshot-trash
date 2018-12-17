@@ -554,6 +554,19 @@ def find_notes_by_linked_entity(link_type,
 				x['SEQNOTE_ON_SHOTS'] = parent_entity['seqname']
 			notes.extend(seqnotes)
 			print 'Add seq query {0:.2f}'.format(time.time()-tm)
+		##if link_type=='Shot' and extract:
+		##	# Append any sticky sequence notes
+		##	import time
+		##	tm = time.time()
+		##	seqnotes = Note.query(joinedload=['versions','tasks','assetfiles'])\
+		##		           .join(m.Sequence.notes)\
+		##		           .filter(m.Sequence.id==parent_entity['sequence_id'],
+		##		                   Note.type=='sticky')
+		##	seqnotes = [x.extract() for x in seqnotes.all()]
+		##	for x in seqnotes:
+		##		x['SEQNOTE_ON_SHOTS'] = parent_entity['seqname']
+		##	notes.extend(seqnotes)
+		##	print 'Add seq query {0:.2f}'.format(time.time()-tm)
 		return notes
 	else:
 		return result
