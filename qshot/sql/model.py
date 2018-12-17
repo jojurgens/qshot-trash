@@ -486,7 +486,7 @@ class Sequence(_b.EntityBase, DeclarativeBase,
 	audio          = sq.Column(sq.String(256), default='')
 	seq_grouping   = sq.Column(sq.String(256), default='') # hakkebakke
 	production_order = sq.Column(sq.Integer, default=0)
-	_note_count = sq.Column(sq.Integer, nullable=True, info={'no_events': True})
+	_note_count = sq.Column(sq.String(256), nullable=True, info={'no_events': True})
 
 
 	@sq.orm.validates('audio', 'path_root')
@@ -1108,7 +1108,7 @@ class Task(_b.EntityBase, DeclarativeBase,
 
 	duration    = _DEFERRED(sq.Column(sq.Float, nullable=True))
 	duration_str= _DEFERRED(sq.Column(sq.String(32)))
-	_note_count = sq.Column(sq.Integer, nullable=True, info={'no_events': True})
+	_note_count = sq.Column(sq.String, nullable=True, info={'no_events': True})
 	_metadata   = sq.Column(sq.VARCHAR(9000), info={'no_events': True})
 
 	@property

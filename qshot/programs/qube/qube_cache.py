@@ -2,6 +2,14 @@ import os, sys, time, imp
 import datetime
 import datetime as dt
 
+# ------------------------------------------------------------------------------
+if __name__=='__main__':
+	x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+# ------------------------------------------------------------------------------
+
 import _qb as qb
 import qshot
 from qshot import Path
@@ -255,8 +263,18 @@ def main(jobids=None, updatedAfter=60, chunksize=100, **kwargs):
 		count_offset += len(jobs)
 
 if __name__=='__main__':
-	main([243026])
-	main(updatedAfter=60*10*24, chunksize=100)
-	# jobinfo2 failed on 156167-156230 , where='id>156230'
-	#main(jobids=(226941, 226944, 226952, 226976, 226979, 226982, 227226, 227457))#(226934, 226931 , 226934, 226947, 220535))
-	#time.sleep(300)
+	#main([243026])
+	#main(updatedAfter=60*10*24, chunksize=100)
+
+	if len(sys.argv)==2:
+		updated_after = int(sys.argv[1])
+	else:
+		updated_after = 6 # last 5 minutes +
+
+	try:
+		main(updatedAfter=updated_after)
+	except Exception as err:
+		print(repr(err))
+		import qshot.lib.error_handling as errhandl
+		errhandl.send_error_mail('Qube batchscript fail: qube_set_memorylimit')
+		raise type(err), err, sys.exc_info()[2]

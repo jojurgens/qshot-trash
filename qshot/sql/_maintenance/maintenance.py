@@ -106,6 +106,10 @@ class MaintenanceApp(qshot.core.Application):
 		return task_set_notecount(events=events)
 
 	#@timing
+	def sequence_set_notecount(self, events=False):
+		return sequence_set_notecount(events=events)
+
+	#@timing
 	def cleanup_task_users(self, events=True, print_=True):
 		for prj in self.projectnames:
 			cleanup_task_users(prj, events=events)
@@ -340,7 +344,6 @@ def cleanup_projectname(events=False, commit=True):
 
 def task_set_notecount(tasks=None, prnt=True, commit=True, events=False, precommit=True):
 	from set_notecount import set_task_notecount
-	set_task_notecount()
 	# when user sets note step, tasks are passed. When running maintenance,
 	# fetch all tasks for active projects
 	projects_query, projects, project_ids = \
@@ -350,19 +353,15 @@ def task_set_notecount(tasks=None, prnt=True, commit=True, events=False, precomm
 	                   prnt=True, commit=True,
 	                   events=events, precommit=qshot.constants.precommit_false)
 
-def sequence_set_note_count(tasks=None, prnt=True, commit=True, events=False, precommit=True):
-	from set_notecount import set_sequence_notecount_notecount
-	set_task_notecount()
+def sequence_set_notecount(tasks=None, prnt=True, commit=True, events=False, precommit=True):
+	from set_notecount import set_sequence_notecount
 	qshot.sql.events.NO_EVENTS2 = not events
 	# when user sets note step, tasks are passed. When running maintenance,
 	# fetch all tasks for active projects
 	projects_query, projects, project_ids = \
         _project_tasks_query('', precommit=precommit)
 
-	set_task_notecount(tasks=None, project_ids=project_ids,
-	                   prnt=True, commit=True,
-	                   events=events, precommit=qshot.constants.precommit_false)
-
+	set_sequence_notecount(project_ids)
 
 def set_task_code(projectname):
 	tasks = api.find('Task', projectname=projectname)

@@ -13,7 +13,8 @@ if __name__=='__main__':
 	while 1:
 		for cmd in (#'find_dupe_tasks',
 		            'cleanup_projectname',
-		            'task_set_note_count',
+		            'task_set_notecount',
+		            'sequence_set_notecount',
 		            'cleanup_task_users',
 		            'update_sequence_summaries',
 		            'note_set_thumbnail',

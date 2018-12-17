@@ -124,7 +124,7 @@ def make_tables(info):
 		table.align[h] = 'r'
 
 	for ag in info['agendas']:
-		row = [ag['name'],ag['host'],int(ag['peak']),int(ag['cpu']),ag['titstotal']/60]
+		row = [ag['name'],ag['host'],int(ag['peak']),int(ag['cpu']),ag['timetotal_sec']/60]
 		table.add_row(row)
 
 	result = {}
@@ -155,7 +155,7 @@ def calculate_host_average(agendas, table=True):
 		##	hosts[w['host']].append(w['timetotal'].seconds)
 		##else:
 		##	hosts[w['host']].append(0)
-		hosts[w['host']].append(w['titstotal'])
+		hosts[w['host']].append(w['timetotal_sec'])
 
 	host_averages = []
 	for host, times in hosts.items():

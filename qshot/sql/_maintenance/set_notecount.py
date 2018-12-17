@@ -40,7 +40,7 @@ def set_task_notecount(tasks=None, project_ids=None, prnt=True, commit=True, eve
 		m.commit()
 		PRINT('Comitted in %i seconds' % (time.time()-TM), prnt)
 
-def set_sequence_notecount(project_ids):
+def set_sequence_notecount(project_ids, commit=True):
 	#projects_query, projects, project_ids = \
 	#    _project_tasks_query('', precommit=False)
 	shots = m.Shot.find(m.Shot.project_id.in_(project_ids),
@@ -52,12 +52,18 @@ def set_sequence_notecount(project_ids):
 		if s.notes:
 			notes_by_seq[s.sequence_id].extend(s.notes)
 
+	changes = []
 	for seq_id, notes in notes_by_seq.items():
+		if seq_id is None:
+			continue
 		seq = seqs[seq_id]
-		set_notecount(seqs[seq_id], notes)
+		result = set_notecount(seqs[seq_id], notes)
+		if result:
+			changes.append(seq_id)
 
 	if commit:
-		m.Shot.commit()
+		print('Commit note_count changes on %i sequences' % len(changes))
+		m.Sequence.commit()
 
 def set_notecount(entity, notes, events=None):
 	if events is False:
