@@ -751,6 +751,9 @@ class EntityList(_List_BaseClass, _basebase):
 	             map_entity = None,
 	             empty = False):
 		if empty:
+			# FixMe: We need to set self._queryset, _config, _timing etc here
+			# This has never broken before, but with autofetch_custom_columns
+			# enabled, it does
 			self._empty = True
 			self._records, self._raw = [], []
 			return
@@ -781,7 +784,11 @@ class EntityList(_List_BaseClass, _basebase):
 		self._connection = None
 
 		assert c.CUSTOM_COLUMNS # ide helper
-		if self.entity_type in m._HAS_CUSTOM_COLUMNS:
+
+		# Tried to auto-fetch custom columns, but ran into a few issues that
+		# will need to be resolved in the next release
+		if (self.entity_type in m._HAS_CUSTOM_COLUMNS
+		    and _qshot.debug.autofetch_custom_columns):
 			self.fetch_custom_columns()
 
 		self.DICT = self.__dict__
@@ -978,7 +985,8 @@ class EntityList(_List_BaseClass, _basebase):
 		return self
 
 	def fetch_custom_columns(self):
-		if len(self):
+		if (self.entity_type in m._HAS_CUSTOM_COLUMNS
+		    and len(self)):
 			import qshot.api.properties
 			qshot.api.properties.fetch(self)
 

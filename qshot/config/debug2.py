@@ -59,3 +59,7 @@ sidebarBoxes_saveRestoreButtons = False
 
 # Do extra query using old find notes function, to assert that results are the same
 test_new_note_queries = False
+
+# 2018-12-17 - Tried to auto-fetch custom columns, but ran into a few
+# issues that will need to be resolved in the next release
+autofetch_custom_columns = False
