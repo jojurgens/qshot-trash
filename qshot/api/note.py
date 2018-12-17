@@ -503,9 +503,9 @@ def find_notes_by_linked_entity(link_type,
 
 	if link_type=='Shot':
 		# xeftt1
-		query = Note.query(joinedload=['versions','tasks','assetfiles'])
+		query = Note.query(joinedload=['versions','tasks','assetfiles','replies'])
 	else:
-		query = Note.query(joinedload=['tasks','assetfiles'])
+		query = Note.query(joinedload=['tasks','assetfiles','replies'])
 
 	query = query.join(table.notes)
 	if force_include_notes:
@@ -520,14 +520,14 @@ def find_notes_by_linked_entity(link_type,
 		if link_type == 'Shot':
 			# Show sequence notes on shots. I kind'a think that this is happening
 			# elsewhere as well, but no time to deal with it
-			seqnotes = m.Note.query(joinedload=['versions','tasks','assetfiles'])\
+			seqnotes = m.Note.query(joinedload=['versions','tasks','assetfiles','replies'])\
 				             .join(m.Sequence.notes)\
 				             .filter(m.Sequence.id==parent_entity['sequence_id'])
 			seqnotes = seqnotes.all()
 			result.extend(seqnotes)
 
 		elif link_type == 'Sequence' and include_shotnotes_with_sequence:
-			shotnotes = m.Note.query(joinedload=['versions','tasks','assetfiles'])\
+			shotnotes = m.Note.query(joinedload=['versions','tasks','assetfiles','replies'])\
 				              .join(m.Shot.notes)\
 				              .filter(m.Shot.sequence_id==linked_id)
 			shotnotes = shotnotes.all()
@@ -539,21 +539,19 @@ def find_notes_by_linked_entity(link_type,
 	if return_query:
 		return query
 	elif extract:
-		notes = [x.extract() for x in result]
 
-		if link_type=='Shot' and extract:
-			# Append any sticky sequence notes
-			import time
-			tm = time.time()
-			seqnotes = Note.query(joinedload=['versions','tasks','assetfiles'])\
-				           .join(m.Sequence.notes)\
-				           .filter(m.Sequence.id==parent_entity['sequence_id'],
-				                   Note.type=='sticky')
-			seqnotes = [x.extract() for x in seqnotes.all()]
-			for x in seqnotes:
-				x['SEQNOTE_ON_SHOTS'] = parent_entity['seqname']
-			notes.extend(seqnotes)
-			print 'Add seq query {0:.2f}'.format(time.time()-tm)
+		for x in result:
+			if 'replies' in x.DATA:
+				print x, 'REPLY'
+			else:
+				print x, 'FUCK NO'
+				# FAEN! PAMNIC FIX
+				x.replies
+
+##		assert all(['replies' in x.DATA for x in result])
+		notes = [x.extract() for x in result]
+##		assert all(['replies' in x for x in notes])
+
 		##if link_type=='Shot' and extract:
 		##	# Append any sticky sequence notes
 		##	import time
