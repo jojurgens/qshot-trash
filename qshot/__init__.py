@@ -470,9 +470,9 @@ class _Constants:
 	api_customcolumn = 'custom_column'
 
 	# IDE navigation helpers
-	CUSTCOL_CLOTHSIM = 'cloth_sim'
-	CUSTCOL_SWORD = 'sword_belt'
-	CUSTCOL_HANDS = 'hands'
+	CUSTCOL_CLOTHSIM = 'clothsim_off'
+	CUSTCOL_SWORD = 'sword_off'
+	CUSTCOL_HANDS = 'hands_off'
 
 	FILTER_ANY = '*any*' # not in use - broken
 	FILTER_NONE = '*none*' # not in use - broken
