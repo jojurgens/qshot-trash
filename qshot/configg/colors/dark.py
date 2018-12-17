@@ -246,7 +246,10 @@ look = sdict(**{
             prop        = '#9fffaa',
             prop2       = '#94d39b', # dimmer
             set         = '#adc9ea', #'#bddbfe',
-            set2        = '#adc9ea' # dimmer
+            set2        = '#adc9ea', # dimmer,
+            vfx         = 'pink',
+            vehicle     = '#dd9977',
+            setdress    = '#dd7788',
             )
     })
 })
