@@ -72,10 +72,10 @@ class Page(entity_page.EntityPage):
 		ids = [x['id'] for x in entities]
 
 		if what==c.qube_open_sourcedir:
-			render_actions.open_dir('sourcepath', ids[0], self.widget)
+			render_actions.open_dir('sourcepath', ids, self.widget)
 
 		elif what==c.qube_open_destdir:
-			render_actions.open_dir('destpath', ids[0], self.widget)
+			render_actions.open_dir('destpath', ids, self.widget)
 
 		elif what==c.qube_play:
 			render_actions.play(ids, self.widget)

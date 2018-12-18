@@ -25,6 +25,7 @@ def assprobe(job_ids, copy_files=False):
 	tempbat.startfile()
 	return tempbat
 
+
 def open_dir(what, jobinfo, widget=None):
 	if isinstance(jobinfo, (int, long)):
 		jobinfo = render_reader.get_jobinfo(jobinfo)

@@ -184,6 +184,7 @@ def main(jobids, updatedAfter=60, chunksize=100):
 	chunks = [jobids[x:x+chunksize] for x in xrange(0, len(jobids), chunksize)]
 
 	count_offset = 0
+	result = []
 	for i, chunk in enumerate(chunks):
 		# Get the actual Qube jobs - using either the jobs that have been updated
 		# in the last hour (or whatever `updatedAfter` is set to), or the specific ids that were passed
@@ -196,8 +197,9 @@ def main(jobids, updatedAfter=60, chunksize=100):
 		# set to 1 in the cache table, so that we'll know they need mre processing by whichever script does whatever
 		for job in jobs:
 			info = extract_arnold_info_from_agenda(job)#, count_offset=count_offset, total_count=len(jobids))
+			result.append([job, info])
 		count_offset += len(jobs)
-
+	return result
 
 if __name__=='__main__':
 	dt.datetime(2018, 3, 26)
