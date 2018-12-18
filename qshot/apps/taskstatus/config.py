@@ -10,6 +10,10 @@ DEFAULT_IGNORE = {
         'Shot': [],
         'shot_steps': ['animatic', 'editorial'],
         },
+    'sabeltann': {
+        'Shot': [],
+        'shot_steps': ['animatic', 'editorial'],
+        },
 }
 
 TOTAL_SHOTS = {
@@ -18,7 +22,7 @@ TOTAL_SHOTS = {
 TOTAL_FRAMES = { # elias debug?
     'elias': 107014,
     'kutoppen': 89280,
-    'sabeltann': 89280
+    'sabeltann': 115549
 }
 COUNT_TOTAL_FRAMES = False
 SHOW_SOLAN_WEEKLY = False
@@ -108,7 +112,6 @@ DATABASE_SNAPSHOTS_WEEKLY = {
         [14, '2018-04-03', 'Tuesday', 'status_qshot4_2018-04-03'],
         [15, '2018-04-10', 'Tuesday', 'status_qshot4_2018-04-10'],
         [16, '2018-04-17', 'Tuesday', 'status_qshot4_2018-04-17'],
-        #[17, '2018-04-66', 'Tirsdag', 'status_qshot4_2018-04-24'],
         [17, '2018-04-24', 'Tuesday', 'status_qshot4_2018-04-24'],
         [18, '2018-05-01', 'Tuesday', 'status_qshot4_2018-05-01'],
         [19, '2018-05-08', 'Tuesday', 'status_qshot4_2018-05-08'],
@@ -116,10 +119,38 @@ DATABASE_SNAPSHOTS_WEEKLY = {
         [21, '2018-05-22', 'Tuesday', 'status_qshot4_2018-05-22'],
         [22, '2018-05-29', 'Tuesday', 'status_qshot4_2018-05-29'],
         [23, '2018-06-05', 'Tuesday', 'status_qshot4_2018-06-05'],
-        #[24, '2018-06-12', 'Tuesday', 'status_qshot4_2018-06-12'],
         [24, '2018-06-13', 'Tuesday', 'status_qshot4_2018-06-13'],
         [25, '2018-06-19', 'Tuesday', 'status_qshot4_2018-06-19'],
         [26, '2018-06-26', 'Tuesday', 'status_qshot4_2018-06-26'],
+    ],
+
+    'sabeltann': [
+        [ 1, '2018-06-13', 'Tuesday',  'status_qshot4_2018-06-13'],
+        [ 2, '2018-06-19', 'Tuesday',  'status_qshot4_2018-06-19'],
+        [ 3, '2018-06-26', 'Tuesday',  'status_qshot4_2018-06-26'],
+        [ 4, '2018-07-03', 'Tuesday',  'status_qshot4_2018-07-03'],
+        [ 5, '2018-07-10', 'Tuesday',  'status_qshot4_2018-07-10'],
+        [ 6, '2018-07-24', 'Tuesday',  'status_qshot4_2018-07-24'],
+        [ 7, '2018-07-31', 'Tuesday',  'status_qshot4_2018-07-31'],
+        [ 8, '2018-08-06', 'Tuesday',  'status_qshot4_2018-08-06'],
+        [ 9, '2018-08-14', 'Tuesday',  'status_qshot4_2018-08-14'],
+        [10, '2018-08-21', 'Tuesday',  'status_qshot4_2018-08-21'],
+        [11, '2018-08-28', 'Tuesday',  'status_qshot4_2018-08-28'],
+        [12, '2018-09-04', 'Tuesday',  'status_qshot4_2018-09-04'],
+        [13, '2018-09-11', 'Tuesday',  'status_qshot4_2018-09-11'],
+        [14, '2018-09-18', 'Tuesday',  'status_qshot4_2018-09-18'],
+        [15, '2018-09-25', 'Tuesday',  'status_qshot4_2018-09-25'],
+        [16, '2018-10-02', 'Tuesday',  'status_qshot4_2018-10-02'],
+        [17, '2018-10-07', 'Tuesday',  'status_qshot4_2018-10-07'],
+        [18, '2018-10-14', 'Tuesday',  'status_qshot4_2018-10-14'],
+        [19, '2018-10-21', 'Tuesday',  'status_qshot4_2018-10-21'],
+        [20, '2018-10-28', 'Tuesday',  'status_qshot4_2018-10-28'],
+        [21, '2018-11-04', 'Tuesday',  'status_qshot4_2018-11-04'],
+        [22, '2018-11-11', 'Tuesday',  'status_qshot4_2018-11-11'],
+        [23, '2018-11-18', 'Tuesday',  'status_qshot4_2018-11-18'],
+        [24, '2018-11-25', 'Tuesday',  'status_qshot4_2018-11-25'],
+        [25, '2018-12-04', 'Tuesday',  'status_qshot4_2018-12-04'],
+        [26, '2018-12-11', 'Tuesday',  'status_qshot4_2018-12-11'],
     ]
 }
 
