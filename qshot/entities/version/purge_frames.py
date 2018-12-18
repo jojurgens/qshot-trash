@@ -53,8 +53,8 @@ RESULT_CODES = {
 
 def purge_version(action, entity):
 	tm = time.time()
-	if action=='purge_water':
-		raise DeprecationWarning('elias water no longer supported')
+##	if action=='purge_water':
+##		raise DeprecationWarning('elias water no longer supported')
 	ASS = False
 	if action=='purge_ass':
 		ASS = True
@@ -116,7 +116,9 @@ def purge_version(action, entity):
 			if ASS:
 				tags = [x for x in version.tagstr.split('#') if x]
 				if 'Ass Purged' in tags:
-					tags = tags.pop(tags.index('Ass Purged'))
+					# Ass has previously been purged - meaning moved to cheaper storage,
+					# but apperarently it has been deleted now, so change the tag
+					tags.pop(tags.index('Ass Purged'))
 				if 'Ass Deleted' not in tags:
 					tags.append('Ass Deleted')
 				version.tagstr = '#'.join(tags)
