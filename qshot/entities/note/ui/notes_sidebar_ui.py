@@ -1,4 +1,5 @@
 
+from qshot import ROOT_PACKAGE
 from qshot.qt import QtCore, QtGui
 def tr(x, text, *xxx):
 	return text
@@ -12,6 +13,10 @@ utf = unicode
 _fromUtf8 = unicode
 
 class Ui_Form(object):
+
+	def __getitem__(self, key):
+		return self.__dict__[key]
+
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
 		Form.resize(217, 696)
@@ -455,13 +460,57 @@ class Ui_Form(object):
 		self.f_step.setObjectName(_fromUtf8("f_step"))
 		self.verticalLayout_2.addWidget(self.f_step)
 
+		self.line_2 = QtGui.QFrame(Form)
+		self.line_2.setFrameShape(QtGui.QFrame.HLine)
+		self.line_2.setFrameShadow(QtGui.QFrame.Sunken)
+		self.line_2.setObjectName(_fromUtf8("line_2"))
+		self.verticalLayout_2.addWidget(self.line_2)
+
+		self.verticalLayout_3 = QtGui.QVBoxLayout()
+		self.verticalLayout_3.setObjectName(_fromUtf8("verticalLayout_3"))
+
+		self.line = QtGui.QFrame(Form)
+		self.line.setFrameShape(QtGui.QFrame.HLine)
+		self.line.setFrameShadow(QtGui.QFrame.Sunken)
+		self.line.setObjectName(_fromUtf8("line"))
+		self.verticalLayout_3.addWidget(self.line)
+
+		self.checkBox_noteCreated = QtGui.QCheckBox(Form)
+		self.checkBox_noteCreated.setObjectName(_fromUtf8("checkBox_noteCreated"))
+		self.verticalLayout_3.addWidget(self.checkBox_noteCreated)
+
+		self.horizontalLayout_3 = QtGui.QHBoxLayout()
+		self.horizontalLayout_3.setObjectName(_fromUtf8("horizontalLayout_3"))
+
+		self.combo_noteCreatedWhen = QtGui.QComboBox(Form)
+		self.combo_noteCreatedWhen.setEnabled(False)
+		self.combo_noteCreatedWhen.setObjectName(_fromUtf8("combo_noteCreatedWhen"))
+		self.combo_noteCreatedWhen.addItem(_fromUtf8(""))
+		self.combo_noteCreatedWhen.addItem(_fromUtf8(""))
+		self.combo_noteCreatedWhen.addItem(_fromUtf8(""))
+		self.horizontalLayout_3.addWidget(self.combo_noteCreatedWhen)
+
+		self.noteDate = QtGui.QDateEdit(Form)
+		self.noteDate.setEnabled(False)
+		self.noteDate.setDateTime(QtCore.QDateTime(QtCore.QDate(2018, 12, 1), QtCore.QTime(0, 0, 0)))
+		self.noteDate.setMinimumDateTime(QtCore.QDateTime(QtCore.QDate(2017, 1, 1), QtCore.QTime(0, 0, 0)))
+		self.noteDate.setMaximumDate(QtCore.QDate(2019, 12, 31))
+		self.noteDate.setCalendarPopup(True)
+		self.noteDate.setObjectName(_fromUtf8("noteDate"))
+		self.horizontalLayout_3.addWidget(self.noteDate)
+		self.verticalLayout_3.addLayout(self.horizontalLayout_3)
+		self.verticalLayout_2.addLayout(self.verticalLayout_3)
+
 		spacerItem1 = QtGui.QSpacerItem(20, 100, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self.verticalLayout_2.addItem(spacerItem1)
 
 		self.retranslateUi(Form)
+		self.combo_noteCreatedWhen.setCurrentIndex(2)
 		QtCore.QObject.connect(self.button_sentNotes, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.f_author.setDisabled)
 		QtCore.QObject.connect(self.button_inBox, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.f_author.setEnabled)
 		QtCore.QObject.connect(self.button_allNotes, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.f_author.setEnabled)
+		QtCore.QObject.connect(self.checkBox_noteCreated, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.combo_noteCreatedWhen.setEnabled)
+		QtCore.QObject.connect(self.checkBox_noteCreated, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.noteDate.setEnabled)
 		QtCore.QMetaObject.connectSlotsByName(Form)
 
 	def retranslateUi(self, Form):
@@ -500,6 +549,10 @@ class Ui_Form(object):
 		self.f_step.setToolTip(_translate("Form", "Step", None))
 		self.f_step.setStatusTip(_translate("Form", "Step", None))
 		self.f_step.setPlaceholderText(_translate("Form", "Step", None))
+		self.checkBox_noteCreated.setText(_translate("Form", "Note Created", None))
+		self.combo_noteCreatedWhen.setItemText(0, _translate("Form", "Before", None))
+		self.combo_noteCreatedWhen.setItemText(1, _translate("Form", "On", None))
+		self.combo_noteCreatedWhen.setItemText(2, _translate("Form", "On/After", None))
 
 from qshot.gui.widgets.projectmenu import ProjectMenuButton2
 from qshot.qt.widgets.lineEdit2 import FunkyLineEdit

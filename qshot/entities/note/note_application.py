@@ -92,7 +92,11 @@ class NoteContext(_qshot_core.Context):
 		if isinstance(note, list):
 			note = note[0]
 		if isinstance(note, (int,long)):
-			note = [n for n in self.notes if n['id']==note][0]
+			notes = [n for n in self.notes if n['id']==note]
+			if notes:
+				note = notes[0]
+			else:
+				note = None
 		else:
 			if note and note['id'] not in [n['id'] for n in self.notes]:
 				raise qshot.ArgumentError('Note %i is not among the currently loaded notes' % note['id'])
@@ -299,11 +303,19 @@ class NoteApplication(_qshot_core.Application):
 			find_by_ent = api_note.find_notes_by_linked_entity
 			if qshot.QSHOT_3:
 				notes = find_by_ent(link_type, linked_entity, caller=caller,
-	                                force_include_notes = force_include_notes)
+	                                force_include_notes = force_include_notes,
+				                    include_shotnotes_with_sequence = True)
 			else:
+				if link_type=='Sequence':
+					# One of those quick and dirty hacks
+					shotnotes = self.window.show_shotnotes_checkBox.isChecked()
+				else:
+					shotnotes = False
+
 				notes = find_by_ent(link_type, linked_entity,
 				                    caller=caller, extract=True,
-	                                force_include_notes = force_include_notes)
+	                                force_include_notes = force_include_notes,
+				                    include_shotnotes_with_sequence = shotnotes)
 		for n in notes:
 			for k in ('versions','tasks','assetfiles'):
 				if n.get(k):
@@ -319,6 +331,14 @@ class NoteApplication(_qshot_core.Application):
 		note = self.context.current_note # rollbar
 		note_id = note['id'] # rollbar
 
+		if (self.context.entity['entity_type']=='Shot'
+		    and note['linked_entity_type']=='Sequence'):
+			if not self.show_question(
+			    ('This is a sequence note that is showing on all shots in the sequence. '
+			     ' If you open it, it will be opened on all other shots in the same'
+			     ' sequence as well. Do you wish to continue?'), 'Warning'):
+				return
+
 		note = self.find_one(note_id)
 		note.closed = False
 		note.commit()
@@ -331,6 +351,14 @@ class NoteApplication(_qshot_core.Application):
 		from qshot.sql.model import Note
 		note = self.context.current_note
 		note_id = note['id'] # rollbar
+
+		if (self.context.entity['entity_type']=='Shot'
+		    and note['linked_entity_type']=='Sequence'):
+			if not self.show_question(
+			    ('This is a sequence note that is showing on all shots in the sequence. '
+			     ' If you close it, it will be closed on all other shots in the same'
+			     ' sequence as well. Do you wish to continue?'), 'Warning'):
+				return
 
 		note = self.find_one(note_id)
 		note.closed = True

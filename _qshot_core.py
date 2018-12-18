@@ -75,8 +75,6 @@ class Engine(object):
 			self.errorlogger.attach_rollbar(swallow_stdout=True)
 
 
-
-
 # notebranch -----------------------------------------------------------------------
 class AppRegistry(object):
 	def __init__(self, app):
@@ -1014,7 +1012,7 @@ def _init_qt():
 	return QtCore, QtGui, Qt, qapp
 
 
-_SPLASHCREEN_FILENAME = 'qshot_2.6.10.jpg'
+_SPLASHCREEN_FILENAME = 'qshot_xmas.jpg'
 def show_splashscreen(filename=_SPLASHCREEN_FILENAME):
 	with open(_version_txt, 'r') as f:
 		_text = f.read().split('\n')

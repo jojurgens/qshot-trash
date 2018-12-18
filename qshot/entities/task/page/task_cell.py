@@ -202,11 +202,14 @@ class TaskLinkSeqAssTypeCell(TaskCodeCell):
 class TaskNoteCountCell(qshot.qgrid.data.Cell):
 	def set_data(self):
 		tm = time.time()
+		if 'note_count' not in self._rowSourceData:
+			self._rowSourceData['note_count'] = eval(self._rowSourceData['_note_count'])
 		data = self._rowSourceData.get(self._columnConfig.code)
 		self.value = self.value_display = data or ''
 		self.value_display = ''
 		if self.value:
 			self.value_sort = self.value['open']
+			self.value_display = '{open}'.format(**self.value)
 		else:
 			self.value_sort = 'zzzzzz'
 
@@ -223,5 +226,5 @@ class TaskNoteCountDelegate(qshot.qgrid.delegates.BaseDelegate):
 				else:
 					note_icon = qicons.qshot.note_10.getQPixmap()
 
-				pos = (option.rect.x() + option.rect.width() / 2) - 6
+				pos = (option.rect.x() + option.rect.width() / 2) - 4
 				painter.drawPixmap(pos, option.rect.y()+3,  note_icon)

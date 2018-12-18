@@ -145,6 +145,7 @@ PIPELINE_STEPS = _(
                           'light',
                           'prodlight',
                           'preview',
+                          'prod_light',
                           'render',
                           'comp'),
               Sequence = ('layout',

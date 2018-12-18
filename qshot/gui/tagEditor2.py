@@ -351,14 +351,16 @@ class AssetListCell(qgrid_data.Cell):
 			asstype = x['type'].lower()
 			if asstype == 'char':
 				text = '<font color=%s>%s</font>' % (COLORS.asset.char, text)
-##			elif 'morten' in asstype:
-##				text = '<font color=%s>%s</font>' % (COLORS.asset.prop_morten, text)
-##			elif 'bakery' in asstype:
-##				text = '<font color=%s>%s</font>' % (COLORS.asset.prop_bakery, text)
 			elif asstype.startswith('prop'):
 				text = '<font color=%s>%s</font>' % (COLORS.asset.prop2, text)
 			elif asstype == 'set':
 				text = '<font color=%s>%s</font>' % (COLORS.asset.set2, text)
+			elif asstype == 'vfx':
+				text = '<font color=%s>%s</font>' % (COLORS.asset.vfx, text)
+			elif asstype in ('setdress', 'setprop'):
+				text = '<font color=%s>%s</font>' % (COLORS.asset.setdress, text)
+			elif asstype.startswith('vehicle'):
+				text = '<font color=%s>%s</font>' % (COLORS.asset.vehicle, text)
 			else:
 				text = '<font color=lightgrey>%s</font>' % text
 			names.append(text)

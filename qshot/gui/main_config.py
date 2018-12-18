@@ -151,6 +151,29 @@ class Config(DictMixin):
 			# Avoid getting password question when starting Qshot
 			settings['initial_page'] = 'Help'
 
+
+
+
+
+
+
+
+
+
+
+
+		settings['initial_page'] = 'Help'
+
+
+
+
+
+
+
+
+
+
+
 		settings['last_version_used'] = qshot.__version__.split(' ')[0]
 		settings['doc_version'] = qshot.__doc_version__
 
