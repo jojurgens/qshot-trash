@@ -602,7 +602,7 @@ class Entity(_basebase):
 
 	def set_relationship_attr(self, key, value, use_list=False):#, inject_hack_shit=False):
 		if RELX and key.startswith(RELX):
-			warnings.warn("Entity.set_relationship_attr() - key shouldn't start with underscore")
+			##warnings.warn("Entity.set_relationship_attr() - key shouldn't start with underscore")
 			key = key[1:]
 
 		if use_list:
