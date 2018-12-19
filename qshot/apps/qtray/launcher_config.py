@@ -7,7 +7,7 @@ _STUDIO = False
 ##	_STUDIO = True
 ##except:
 STUDIO_SCRIPTDIR = ''
-for p in (r'\\qfile01\pipeline\pipeline\qscripts\studio\studio-master',
+for p in (r'\\qfile01.qvisten.no\pipeline\pipeline\qscripts\studio\studio-master',
               r'C:\Users\Jo\QVISTENSCRIPTS\studio\studio-master'):
 	if os.path.exists(p):
 		#sys.path.append(p)
@@ -30,8 +30,8 @@ except:
 	sys.path.append(Template.QSHOT)
 
 QBOOT_PATH   = os.path.normpath(STUDIO_SCRIPTDIR + '/qboot.pyw')
-NUKE_10_BAT  = r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE_10.bat'
-NUKE_BAT     = r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE.bat'
+NUKE_10_BAT  = r'\\qfile01.qvisten.no\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE_10.bat'
+NUKE_BAT     = r'\\qfile01.qvisten.no\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE.bat'
 
 MAYA_LAUNCHSCRIPT_FOLDER    = os.path.normpath(STUDIO_SCRIPTDIR + '/launchers')
 HOUDINI_LAUNCHSCRIPT_FOLDER = os.path.normpath(STUDIO_SCRIPTDIR + '/launchers/houdini')
