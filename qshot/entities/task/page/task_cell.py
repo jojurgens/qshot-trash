@@ -202,9 +202,13 @@ class TaskLinkSeqAssTypeCell(TaskCodeCell):
 class TaskNoteCountCell(qshot.qgrid.data.Cell):
 	def set_data(self):
 		tm = time.time()
-		if 'note_count' not in self._rowSourceData:
-			self._rowSourceData['note_count'] = eval(self._rowSourceData['_note_count'])
-		data = self._rowSourceData.get(self._columnConfig.code)
+		rowData = self._rowSourceData
+		if  'note_count' not in rowData:
+			if rowData['_note_count']:
+				rowData['note_count'] = eval(rowData['_note_count'])
+			else:
+				rowData['note_count'] = {}
+		data = rowData.get(self._columnConfig.code)
 		self.value = self.value_display = data or ''
 		self.value_display = ''
 		if self.value:

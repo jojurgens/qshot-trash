@@ -2,6 +2,7 @@ import time
 import datetime as dt
 import MySQLdb
 import database_config
+import qshot
 import qshot.sql.helpers as sqh
 import qshot.programs.qube.qube_db as qdb
 from decimal import Decimal
@@ -293,8 +294,12 @@ def cleanupResult(self, jobs):
 	# Fill in some more info about each job from Qube's pfx_dw.job_fact table
 
 	tm2 = time.time()
-	pfx_jobfacts = get_job_facts(jobs)
-	pfx_jobfacts = dict((x['id'],x) for x in pfx_jobfacts)
+	if qshot.LOCATION=='oslo' and qshot.HOSTNAME != 'joju':
+		# Fetch data from Qube db, as long as we're at Qvisten
+		pfx_jobfacts = get_job_facts(jobs)
+		pfx_jobfacts = dict((x['id'],x) for x in pfx_jobfacts)
+	else:
+		pfx_jobfacts = {}
 	tm2 =  time.time()-tm2
 
 	##print '%s/%s-%s\n%s' % (round(tm1, 2), round(tm2, 2), round(tm1+tm2, 2),

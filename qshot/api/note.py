@@ -290,6 +290,7 @@ def _link_note_to_version(note, versions, note_step, auto_create_tasks):
 		if version_step == 'render':
 			version_step = 'light'
 	note.set_task_step(version_step, auto_create_tasks)
+
 	#version_tasks = linked['versions'][0].shot.tasks
 	#NOTE.tasks = [x for x in version_tasks if x.step==version_step]
 
