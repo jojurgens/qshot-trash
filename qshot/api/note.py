@@ -35,7 +35,7 @@ def create_note( subject        = '',
 
                  ticket         = False,
 
-                 auto_create_tasks = False, # project, shot, asset, task
+                 auto_create_tasks = True, # project, shot, asset, task
                  commit = True,
                  **swallow):
 	'''
@@ -234,12 +234,12 @@ def create_note( subject        = '',
 
 			if not tasks and step:
 				# todo: Assert that the passed step actually exists on given project
-				real_note.step = step
+				real_note.set_task_step(step, auto_create_tasks)
 
 			elif tasks:
 				real_note.link_tasks_to_note(tasks)
 				if all([t.step==tasks[0].step for t in tasks]):
-					real_note.step = tasks[0].step
+					real_note.set_task_step(tasks[0].step, auto_create_tasks)
 
 	if commit:
 		real_note.commit()
@@ -394,7 +394,7 @@ def __check_sticky_count(assets, shots, tasks, error_callback=None):
 		if any([n.type=='sticky' for n in entity_notes]):
 			raise Exception('Each shot may only have a single sticky note')
 
-def set_step(notes, step, commit=True):
+def set_step(notes, step, commit=True, auto_create_tasks=True):
 	import qshot._config.step
 	m.Note._CHECK_NOTEWIDGET_BUG = True
 	if not isinstance(notes, (list, tuple)):
@@ -414,7 +414,7 @@ def set_step(notes, step, commit=True):
 		if note.subject in ('anim','light','comp',):
 			raise Exception('step')
 		if note.step != step:
-			note.set_task_step(step)
+			note.set_task_step(step, auto_create_tasks)
 	if commit:
 		note.commit()
 	del(m.Note._CHECK_NOTEWIDGET_BUG)

@@ -1242,6 +1242,11 @@ class Note(_b.EntityBase, DeclarativeBase,
 		self.set_thumbnail()
 		return True
 
+	def set_task_step(self, step, auto_create_tasks):
+		self._auto_create_tasks = auto_create_tasks
+		self.step = step
+		del self._auto_create_tasks
+
 	@sq.orm.validates('step')
 	def _validate_step(self, key, step):
 		"""
@@ -1274,7 +1279,7 @@ class Note(_b.EntityBase, DeclarativeBase,
 		if not linked_ids:
 			warnings.warn('No linked entities found')
 
-		if not tasks:## and auto_create_tasks and len(linked_entities)==1:
+		if not tasks and getattr(self, '_auto_create_tasks') is False:
 			# Since we know the note's parent entity and the step, we can create
 			# any missing tasks. We currently only support creating tasks on a
 			# single parent entity, but that be fixed in the future when we start
