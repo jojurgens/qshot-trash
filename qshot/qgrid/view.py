@@ -549,27 +549,21 @@ class DragDropMixin(QtCore.QObject):
 	def dropEvent(self, event):
 		self.__signal('')
 		if str(event.mimeData().data('entity_type'))=='Note':
-			# cheap Note drag hack
+			# cheap Note drag'n drop hack
+			# todo: Copy or move - this is an old hack for moving notes from Solan2
+			raise NotImplementedError('note drag drop')
+			import qshot.api.note as api_note
+
 			index = self.indexAt(event.pos())
 			internalPointer = index.internalPointer()
 			dataAtPointer = internalPointer and internalPointer.itemData[index.column()] or None
 			sourcedata = dataAtPointer._rowSourceData
-			if sourcedata['entity_type'] == 'Shot':
-				note_id = int(event.mimeData().data('note_id'))
-				import qshot.sql.model as m
-				note = m.Note.find_one(m.Note.id==note_id)
-				shot = m.Shot.find_one(m.Shot.id==sourcedata['id'])
-				note.linked_entity_type = 'Shot'
-				note.shots = [shot]
-				note.link_code = shot.code
-				if 'solan2' in shot.projectname:
-					note.set_task_step('shoot')
-				note.project = shot.project
-				note.commit()
-				self.showPopupMessage('  Assigned Note to %s  '%shot.code,
-				                      styleSheet='background-color: rgb(255,255,204); color:black')
-				return
+			note_id = int(event.mimeData().data('note_id'))
+			api_note.copy_note(note_id, sourcedata)
 
+			self.showPopupMessage('  Assigned Note to %s  '%shot.code,
+			                      styleSheet='background-color: rgb(255,255,204); color:black')
+			return
 
 		url_strings = [url.toString() for url in event.mimeData().urls()]
 		print 'DragDropListWidget.QDropEvent: %s items' % len(url_strings)

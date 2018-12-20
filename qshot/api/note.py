@@ -696,13 +696,13 @@ def remove_annotated_image(note, attachment, delete=False, revert_annotations=Fa
 		note.commit()
 	return note
 
+def __move_note(note, entity):
+	note = base.resolve_one_entity('Note', note)
+	entity = base.resolve_one_entity(entity['entity_type'], entity)
 
-##	import imp, sys
-##	import qshot
-##	test = imp.load_module('test', *imp.find_module('api_note', [qshot.testdir]))
-##	test._run()
-
-##if __name__=='__main__':
-##	create_note('foo', 'bar',
-##		   project = 'big_buck_bunny',
-##		   assets = ['rabbit'])
+	note.linked_entity_type = 'Shot'
+	note.shots = [shot]
+	note.link_code = shot.code
+	note.project = shot.project
+	#if entity.entity_type==note.l
+	note.commit()
