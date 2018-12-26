@@ -356,6 +356,12 @@ class AssetColumn(TagColumn):
 				text = '<font color=%s>%s</font>' % (COLORS.asset.prop2, text)
 			elif asstype == 'set':
 				text = '<font color=%s>%s</font>' % (COLORS.asset.set2, text)
+			elif asstype == 'vfx':
+				text = '<font color=%s>%s</font>' % (COLORS.asset.vfx, text)
+			elif asstype in ('setdress', 'setprop'):
+				text = '<font color=%s>%s</font>' % (COLORS.asset.setdress, text)
+			elif asstype.startswith('vehicle'):
+				text = '<font color=%s>%s</font>' % (COLORS.asset.vehicle, text)
 			else:
 				text = '<font color=lightgrey>%s</font>' % text
 			display.append(text)

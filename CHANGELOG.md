@@ -1,4 +1,43 @@
-﻿Qshot 3.0 beta 43/44
+﻿2.7.6
+==================================================
+December 2018
+
+* Disabled stupid hack from Solan2 to drag'n drop notes in order to move them
+* Note.set_task_step() - need a setter to control auto creation of tasks - change auto create default to True
+* Pandas Qube funkiness (restored from Elias)
+* Total ShotStatus rewrite with Pandas
+* Make ShotStatus work with sabeltann
+* AssetColumn colors (vfx, vehicles, setdress etc)
+* Support for clothsim, hairsim versions
+* Show correct version of LogWindow
+  (https://github.com/qvistenanimation/qshot/issues/56)
+* Drag'n drop from Gallery
+* Better db uptime display
+* dbconfig.show_render_page
+
+**Notes**
+* Haha, seq notes query!
+* Cheap int sort hack - just convert back to int in Model.sort()
+* Add shotname in front of note subject on seq page
+* Show note count on sequence page
+* Automatically reassign note to corresponding task when step is changed. Create a new task if no task exists with that step.
+* Maintenance - set_note_count
+* Filter notes by date
+* Show shot notes on seq page
+* Show warning before closing Seq notes while on Shot page
+* Bugfix reloading info panel after creating note
+* Only show warning dialog to Jo about obscure note.id bug
+* Added Cancel Note Email button
+  https://github.com/qvistenanimation/qshot/issues/54#issue-389725803
+* Fixed joinedload of replies on notes died
+
+**Files & Paths**
+* Fixed create Maya scene bug (https://github.com/qvistenanimation/qshot/issues/55)
+* Use step-specific Maya startfile if one exists
+* Use projectpaths.shotpath for Sabel shot folders in menus
+* Added projectpaths.shotpath
+
+Qshot 3.0 beta 43/44
 ==================================================
 
 * Started qshot.actions

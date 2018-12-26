@@ -3,7 +3,7 @@
 # leave it for now.
 
 from qshot.qt.style.stylesheet.dark import *
-from qshot.qt.style.stylesheet.dark import _NOISY, _no_chrome_combo
+from qshot.qt.style.stylesheet.dark import _NOISY, _no_chrome_combo, look
 import qshot.qt.style.stylesheet.dark as dark
 from qshot.qt.style.config._scheme_light.colors_light import *
 from qshot.qt.style.config._scheme_light.colors_light import COLORS3, _BASE, _WINDOW

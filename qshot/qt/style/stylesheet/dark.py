@@ -147,14 +147,15 @@ look = sdict(**{
         ),
         'asset': sdict(
             char        = '#eff4a7',
-##            prop_bakery = '#90EAC0',
-##            prop_morten = '#55FFAA',
             prop_bakery = '#9fffaa',
             prop_morten = '#9fffaa',
             prop        = '#9fffaa',
             prop2       = '#94d39b', # dimmer
             set         = '#adc9ea', #'#bddbfe',
-            set2        = '#adc9ea' # dimmer
+            set2        = '#adc9ea', # dimmer
+            vfx         = 'pink',
+            vehicle     = '#dd9977',
+            setdress    = '#dd7788',
             )
     }),
 

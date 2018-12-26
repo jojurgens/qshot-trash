@@ -760,6 +760,6 @@ def main(projectname, snapshot_dir='', print_=True, return_table=True):
 	else:
 		return shotstatus
 
-
 if __name__=='__main__':
-	main('kutoppen', SNAPSHOT_DIR % 'kutoppen')
+	# -database qshot4_2018-06-26
+	main('sabeltann', SNAPSHOT_DIR % 'sabeltann')

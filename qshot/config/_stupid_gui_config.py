@@ -53,7 +53,8 @@ else:
 # cleaning this up is a lot of work as long as we need to support Qshot 2, so
 # leave it for now.
 if SCHEME == 'dark':
-	from qshot.qt.style.stylesheet.dark import *
+	#from qshot.qt.style.stylesheet.dark import *
+	from qshot.qt.style.stylesheet.dark import _NOISY, _no_chrome_combo, look, css_color
 	import qshot.qt.style.stylesheet.dark as scheme
 elif SCHEME == 'light':
 	from qshot.qt.style.stylesheet.light import *

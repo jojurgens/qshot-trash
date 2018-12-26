@@ -693,9 +693,9 @@ def find_notes_by_linked_entity(link_type,
 	table = m.TABLES[link_type]
 	if link_type=='Shot':
 		# xeftt1
-		query = Note.query(joinedload=['versions','tasks','assetfiles'])
+		query = Note.query(joinedload=['versions','tasks','assetfiles','replies'])
 	else:
-		query = Note.query(joinedload=['tasks','assetfiles'])
+		query = Note.query(joinedload=['tasks','assetfiles','replies'])
 
 	query = query.join(table.notes)
 	if force_include_notes:
@@ -723,14 +723,14 @@ def find_notes_by_linked_entity(link_type,
 		if link_type == 'Shot':
 			# Show sequence notes on shots. I kind'a think that this is happening
 			# elsewhere as well, but no time to deal with it
-			seqnotes = m.Note.query(joinedload=['versions','tasks','assetfiles'])\
+			seqnotes = m.Note.query(joinedload=['versions','tasks','assetfiles','replies'])\
 				             .join(m.Sequence.notes)\
 				             .filter(m.Sequence.id==parent_entity['sequence_id'])
 			seqnotes = seqnotes.all()
 			result.extend(seqnotes)
 
 		elif link_type == 'Sequence' and include_shotnotes_with_sequence:
-			shotnotes = m.Note.query(joinedload=['versions','tasks','assetfiles'])\
+			shotnotes = m.Note.query(joinedload=['versions','tasks','assetfiles','replies'])\
 				              .join(m.Shot.notes)\
 				              .filter(m.Shot.sequence_id==linked_id)
 			shotnotes = shotnotes.all()

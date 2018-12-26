@@ -260,6 +260,62 @@ class VersionDateBox(DateBox):
 			self.blockSignals(False)
 
 
+
+
+# 2.7.6 step combo in datebox
+"""
+
+
+	def build(self):
+		self.config_page = self.parent().config_page
+		self.gui = sidebar_version_date_ui.Ui_Form()
+		self.gui.setupUi(self)
+
+		if self.config_page['page_type']=='Shot':
+			combo = self.addStepCombo()
+
+		self.gui.w_from_date.setDate(QtCore.QDate.currentDate())
+		self.gui.w_until_date.setDate(QtCore.QDate.currentDate())
+
+		#SIGNAL = self.signal_boxfilters2_changed
+		for k, v in self.gui.__dict__.items():
+			if isinstance(v, (QtGui.QCheckBox, QtGui.QRadioButton)):
+				v.toggled.connect(self._emit_signal)
+			if isinstance(v, (QtGui.QDateEdit)):
+				v.dateChanged.connect(self._emit_signal)
+		self.gui.w_before_after.currentIndexChanged.connect(self._emit_signal)
+		self.gui.enable_filters.clicked.connect(self.setActive)
+
+	def addStepCombo(self):
+		steps = config_tasks.get_steps3('Shot', self.config_page['projectname'],
+		                                playable=True)
+		combo = qshot.gui.widgets.statusCombo.IconCheckBoxCombo(self, steps)
+		combo.finishedEditing.connect(self._emit_signal)
+		combo.setFixedWidth(120)
+		combo.view().setMinimumWidth(140)
+		self.gui.stepCombo = combo
+		# Ugly shit code, I know
+		self.gui.stepComboLayout = QtGui.QHBoxLayout()
+
+		stepLabel = QtGui.QLabel('Step')
+##		stepLabel.setMinimumSize(QtCore.QSize(89, 0))
+##		stepLabel.setMaximumSize(QtCore.QSize(89, 16777215))
+		stepLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.gui.stepComboLayout.addWidget(stepLabel)
+
+		self.gui.stepComboLayout.addWidget(combo)
+		self.gui.verticalLayout_2.addLayout(self.gui.stepComboLayout)
+
+##		combo.view().setMinimumHeight(len(statuses)*16)
+##		combo.setEnabled(len(statuses)>0)
+
+##		previously_selected_steps = self.get_saved_settings()
+##		if previously_selected_steps:
+##			combo.setValues3(previously_selected_steps, blockSignals=True)
+##		return combo
+
+"""
+
 class ShotVersionDateBox(VersionDateBox):
 
 	def getCondition(self, caller='?'):
