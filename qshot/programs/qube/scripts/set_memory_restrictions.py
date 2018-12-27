@@ -20,42 +20,50 @@ DEFAULT_MEMORY_LIMIT = 16384
 if __name__=='__main__':
 	print(__file__)
 
-def set_memory_limit(jobids):
+def set_memory_restrictions(jobids):
 	"""
-	Sets memory restriction on Arnold jobs to max value used while rendering
-	job up til this point
+	Sets memory restriction on Arnold jobs (the minimum amount of memory a
+	host must have available in order to begin rendering a frame) to the
+	max value used while rendering the job up til this point
 	"""
 	jobinfo = extract_jobinfo.main(jobids, print_=False)
 	updated = []
 	for info in jobinfo:
 		job = info['job']
-		if not info['highest_peak'] or info['highest_peak']==-1:
+		if info['highest_peak'] in (None, -1):
 			continue
+		completed = info['job']['todotally']['complete']
 		reservations_orig = job['reservations'].split(',')
 		reservations2 = reservations_orig[:]
 		changed_memlimit = None
 		for i, entry in enumerate(reservations2):
 			if entry.strip().startswith('host.memory'):
-				current_value = int(entry.split('=')[1].strip())
-				# Increase memory reservation if current value is LOWER than
-				# actual usage, or it's currently set to the auto memory value
-				# used when submitting jobs.
-				if (current_value < info['highest_peak']+1000
-				    or current_value == DEFAULT_MEMORY_LIMIT):
-					##print('Change job {}: {}'.format(job['id'], job['name']))
-					##print('    current_value:{}, highest_peak: {}, default: {}'
-					##      .format(current_value, info['highest_peak'], DEFAULT_MEMORY_LIMIT))
-
+				current_restriction = int(entry.split('=')[1].strip())
+				# Increase memory reservation if...
+				# * current value is LOWER than actual usage
+				# * or it's currently set to the auto memory value used when
+				#   submitting jobs AND actual frames have completed.
+				if (current_restriction < info['highest_peak']+1000
+				    or (completed > 0 and current_restriction == DEFAULT_MEMORY_LIMIT)):
 					reservations2[i] = 'host.memory=%i' % (info['highest_peak']+1000)
 					changed_memlimit = True
+
 		if changed_memlimit:
 			reservations2 = ','.join(reservations2)
-			updated.append(job['id'])
+			updated.append(info)
 
-			print ('{id} - {name}\n    old: {res1}\n    new: {res2}\n'
-			       .format(res1=','.join(reservations_orig), res2=reservations2, **job))
-			qb.modify({'reservations': reservations2}, job['id'])
-	qube_set_jobname.set_jobname(updated)
+			print('Change job {}: {}'.format(job['id'], job['name']))
+			print(('    current_restriction:{val}, highest_peak: {highest}'
+			      '\n    old: {res1}\n    new: {res2}\n')
+		          .format(res1 = ','.join(reservations_orig),
+			              res2 = reservations2,
+			              val = current_restriction,
+			              highest = info['highest_peak'],
+			              default = DEFAULT_MEMORY_LIMIT))
+			#print ('{id} - {name}\n    old: {res1}\n    new: {res2}\n'
+			#       .format(res1=','.join(reservations_orig), res2=reservations2, **job))
+			#qb.modify({'reservations': reservations2}, job['id'])
+			qube_set_jobname.set_jobname(jobinfo=[info], print_=False)
 
 	print('Updated %i of %i running/pending jobs' % (len(updated), len(jobids)))
 
@@ -63,11 +71,15 @@ def main(jobids=None):
 	if not jobids:
 		jobs = qb.jobinfo(status=['running', 'pending'])
 		jobids = [j['id'] for j in jobs if 'arnold' in j['name']]
-	set_memory_limit(jobids)
+	set_memory_restrictions(jobids)
 
 if __name__=='__main__':
 	try:
-		main()
+		if len(sys.argv) > 1:
+			jobids = map(int, sys.argv[1:])
+		else:
+			jobids = []
+		main(jobids)
 	except Exception as err:
 		print(repr(err))
 		import qshot.lib.error_handling as errhandl
