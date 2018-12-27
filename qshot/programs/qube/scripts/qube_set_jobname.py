@@ -13,8 +13,16 @@ import qshot.programs.qube._qb as qb
 import extract_jobinfo
 tm = time.time()
 
-def set_jobname(jobids, print_=True):
-	jobinfo = extract_jobinfo.main(jobids, print_=False)
+def set_jobname(jobids=None, jobinfo=None, print_=True):
+	"""
+	Run ``extract_jobinfo`` (or pass it) and update the job's name with memory info.
+
+	"""
+	if (jobids and jobinfo) or (not jobids and not jobinfo):
+		raise qshot.ArgumentError('Must pass either jobinfo or jobids (not both)')
+	if not jobinfo:
+		jobinfo = extract_jobinfo.main(jobids, print_=False)
+
 	for info in jobinfo:
 		job = info['job']
 		info['updated'] = 'Updated %s:' % dt.datetime.now().strftime('%B %d, %H:%M:%S')
