@@ -10,8 +10,10 @@ from qshot.qt.QtGui import *
 from qshot.qt.QtCore import *
 from qshot.qt import QtCore, QtGui
 from qshot.lib.dicts import odict
+
 import qshot.loggers
 NAG = qshot.loggers.annoying_logging['qt.widgets.CheckBoxCombo']
+_LOGNAME = qshot.loggers.get_logname(__file__)
 
 class ComboModel(QStandardItemModel):
 	def __init__(self, *args):
@@ -24,26 +26,24 @@ class ComboModel(QStandardItemModel):
 	def rowCount(self, parent=QtCore.QModelIndex()):
 		return len(self.childItems)
 
-class fck(QtGui.QStyledItemDelegate):
+class _StyledDelegate(QtGui.QStyledItemDelegate):
 	def paint(self, painter, option, index):
-		option.state &= ~QtGui.QStyle.State_HasFocus # fuck you, qt
-		super(fck, self).paint(painter, option, index)
+		option.state &= ~QtGui.QStyle.State_HasFocus # stupid qt
+		super(_StyledDelegate, self).paint(painter, option, index)
 
 class ComboView(QtGui.QListView):
-	tabKeyPressed = QtCore.pyqtSignal(object)
-	enterKeyPressed = QtCore.pyqtSignal(object)
-	hideView = QtCore.pyqtSignal()
+	tabKeyPressed = QtCore.Signal(object)
+	enterKeyPressed = QtCore.Signal(object)
+	hideView = QtCore.Signal()
 
-	_log = qshot.loggers.register_logger('qtlib.widgets.ComboView')
+	_log = qshot.loggers.register_logger(_LOGNAME+'.ComboView')
 
 	def __init__(self, parent):
 		super(ComboView, self).__init__(parent)
 		self.setFocusPolicy(Qt.NoFocus)
 		self.setMouseTracking(True)
-		self.setStyleSheet("""QListView::item:hover {
-		                          background: rgb(57, 102, 157)
-		                         }""")
-		self.setItemDelegate(fck(self))
+		self.setStyleSheet('QListView::item:hover{background: rgb(57, 102, 157)}')
+		self.setItemDelegate(_StyledDelegate(self))
 
 	def event(self, event):
 		if (event.type()==QEvent.KeyPress) and (event.key()==Qt.Key_Tab):
@@ -55,7 +55,6 @@ class ComboView(QtGui.QListView):
 			##self._log.nag('emit enterKeyPressed')
 			self.enterKeyPressed.emit(event)
 			return False
-		#return MAYA_EVENT_HACK(self, event)
 		return QtGui.QListView.event(self, event)
 
 	def mouseReleaseEvent(self, event):
@@ -72,14 +71,12 @@ class ComboView(QtGui.QListView):
 
 
 class CheckBoxCombo(QComboBox):
-	# changed signal is emitted by onClicked and onEditTextChanged
+	# `changed` signal is emitted by `onClicked` and `onEditTextChanged`
 	# This happens while combo view is still visible or while editing the text
-	checkStateChanged = QtCore.pyqtSignal(list)
-	finishedEditing = QtCore.pyqtSignal(list)
-	#tabKeyPressed = QtCore.pyqtSignal(object)
-	enterKeyPressed = QtCore.pyqtSignal(object)
+	checkStateChanged = QtCore.Signal(list)
+	finishedEditing = QtCore.Signal(list)
 
-	_log = qshot.loggers.register_logger('qt.widgets.CheckBoxCombo')
+	_log = qshot.loggers.register_logger(_LOGNAME+'.CheckBoxCombo')
 
 	def __init__(self,  parent=None, items=None, separator=' ', expandOnDoubleClick=True,
 	             completion=False, completarooni=False, objectName2018=''):
@@ -127,50 +124,25 @@ class CheckBoxCombo(QComboBox):
 			self.lineEdit().textEdited[unicode].connect(self.pFilterModel.setFilterFixedString)
 
 		self.setView(ComboView(self))
-		#if self.completion:
 		view = self.view()
 
 		if items:
 			self.addItems()
 
 		if self.completion:
-			# none of this shit works
-			##self.connect(view, QtCore.SI GNAL("clicked(QModelIndex)"), self.onClicked)
-			##self.connect(view.selectionModel(), QtCore.SI GNAL("activated(QModelIndex)"), self.onClicked)
-			##self.connect(view.selectionModel(), QtCore.SI GNAL("clicked(QModelIndex)"), self.onClicked)
-			##self.connect(view.selectionModel(), QtCore.SI GNAL("selectionChanged(QItemSelection)"), self.onClicked)
 			self.view.clicked.connect(self.onClicked)
 			self.view.selectionModel().activated.connect(self.onClicked)
 			self.view.selectionModel().clicked.connect(self.onClicked)
 			self.view.selectionModel().selectionChanged.connect(self.onClicked)
 		else:
-			#self.connect(view, QtCore.SI GNAL("clicked(QModelIndex)"), self.onClicked)
 			self.view().clicked.connect(
 			    lambda QModelIndex: self.onClicked(QModelIndex, 'self.view.clicked'))
 
 		self.view().tabKeyPressed.connect(self.onTabKeyPressed)
 		self.view().enterKeyPressed.connect(self.onEnterKey)
 		self.view().hideView.connect(self.onViewHide)
-		# Trying to make combo open when clicking lineEdit. Not working
-		'''
 
-##			self.view().clicked.connect(
-##			    lambda QModelIndex: self.onClicked(QModelIndex, 'self.view.clicked'))
-
-##		self.connect(view, QtCore.SI GNAL("tabPressed"), self.onTabKeyPressed)
-##		self.connect(view, QtCore.SI GNAL("enterKeyPressed"), self.onEnterKey)
-##		self.editTextChanged.connect(self.onEditTextChanged)
-##		self.connect(self, QtCore.SI GNAL("editTextChanged(QString)"), self.onEditTextChanged)
-
-
-##		ed = self.lineEdit()
-##		ed.filter = mouseoverEvent(ed)
-##		ed.installEventFilter(ed.filter)
-##		self.connect(ed.filter, QtCore.SI GNAL("QtCore.QEvent.MouseButtonDblClick"),
-##		             self.onLineEditDoubleClicked)
-##		ed.expandOnDoubleClick = self.expandOnDoubleClick
-##		ed.stupidHack = self.onLineEditDoubleClicked
-		'''
+		# git:0f4784c4 Trying to make combo open when clicking lineEdit. Not working
 
 	def getCheckedItems(self):
 		if NAG: self._log.nag2('')
@@ -282,27 +254,6 @@ class CheckBoxCombo(QComboBox):
 		super(CheckBoxCombo, self).hidePopup()
 ####	# ebba: poo8k  b6ghjj mk,iipl  mmu
 
-
-##	def setCheckStateFromText(self, text=''):
-##		'''Set check state on items based on editText'''
-##		if NAG: self._log.nag2('')
-##		self.setCheckState(text.split(self.separator))
-##
-##
-##	def setCheckState(self, checkedItems):
-##		if NAG: self._log.nag2('')
-##		self.blockSignals(True)
-##		checkedItems = checkedItems or []
-##
-##		for item in self.children:
-##			if item.text():
-##				if item in checkedItems:
-##					item.setData(Qt.Checked, Qt.CheckStateRole)
-##				else:
-##					item.setData(Qt.Unchecked, Qt.CheckStateRole) # QVariant(Qt.Unchecked)
-##		self.blockSignals(False)
-
-
 	def setCheckState2(self, checkedItems, blockSignals=True):
 		"""Takes code strings"""
 		if NAG: self._log.nag2('')
@@ -343,14 +294,6 @@ class CheckBoxCombo(QComboBox):
 			return
 		self._lastEmit = checked
 		self.finishedEditing.emit(checked)
-		#self.tabKeyPressed.emit(self.CHECKED)
-
-##	def focusOutEvent(self,event):
-##		self._log.nag('')
-##		#self.finishedEditing.emit(self.CHECKED)
-##		checked = self.getCheckedData()
-##		#self.finishedEditing.emit(checked)
-##		super(CheckBoxCombo, self).focusOutEvent(event)
 
 	def onEnterKey(self, *args):
 		'''THIS DOESNT BLOODY WORK!
@@ -385,15 +328,6 @@ class CheckBoxCombo(QComboBox):
 			view.selectionModel().clicked.connect(self.onClicked)
 			view.selectionModel().expanded.connect(self.onExpanded)
 			view.selectionModel().selectionChanged.connect(self.onEntered)
-			##view.connect(view.selectionModel(),
-			##             QtCore.SIGNAL("clicked(QModelIndex)"),
-			##             self.onClicked)
-			##view.connect(view.selectionModel(),
-			##             QtCore.SIGNAL("expanded(QModelIndex)"),
-			##             self.onExpanded)
-			##view.connect(view.selectionModel(),
-			##             QtCore.SIGNAL("selectionChanged(QItemSelection, QItemSelection)"),
-			##             self.onEntered)
 			return view
 		else:
 			return super(CheckBoxCombo, self).view()
