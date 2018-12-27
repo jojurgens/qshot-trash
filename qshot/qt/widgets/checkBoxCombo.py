@@ -176,27 +176,30 @@ class CheckBoxCombo(QComboBox):
 			if not row:
 				item = QtGui.QStandardItem('')
 			else:
-				if isinstance(row, basestring):
-					item = QtGui.QStandardItem(row)
-					item.DATA = row
-				elif isinstance(row, dict):
+				if isinstance(row, dict):
+					qshot.RAISE_HELL('combo items are dict')
 					item = QtGui.QStandardItem(row['name'])
 					item.DATA = row
 					if row['icon']:
 						# support path and QIcon here
 						item.setIcon(row['icon'].getQIcon())
-				else:
+				elif hasattr(row, 'code'):
 					item = QtGui.QStandardItem(row.name)
 					item.DATA = row
 					row.ITEM = item
 					row.item = item
 					if row.icon:
 						item.setIcon(row.icon.getQIcon())
-					if hasattr(row, 'checkBox') and not row.checkBox:
-						item.setFlags(Qt.ItemIsEnabled)
-					elif item.text():
-						item.setData(Qt.Unchecked, Qt.CheckStateRole)
-						item.setFlags(Qt.ItemIsUserCheckable | Qt.ItemIsEnabled)
+					#if getattr(row, 'comboItemCheckable', None) is not False:
+					#	item.setFlags(Qt.ItemIsEnabled)
+					item.setData(Qt.Unchecked, Qt.CheckStateRole)
+					item.setFlags(Qt.ItemIsUserCheckable | Qt.ItemIsEnabled)
+				elif isinstance(row, basestring):
+					qshot.RAISE_HELL('combo items are string')
+					item = QtGui.QStandardItem(row)
+					item.DATA = row
+				else:
+					raise TypeError('CheckBoxCombo item')
 			self.children.append(item)
 			self.model().appendRow(item)
 
