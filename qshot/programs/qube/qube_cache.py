@@ -17,7 +17,9 @@ import qshot.sql.helpers as sqh
 from qshot.sql.session import SESSION
 import qube_db as qdb
 import arnold_info as arnie
+
 SAVE_CACHE = True
+DRY_RUN = False
 
 def __get_syncpoint():
 	cache_highest = sqh.execute('SELECT id FROM renderjob ORDER BY id DESC LIMIT 1')
@@ -34,13 +36,15 @@ def cache_job(qube_jobs, count_offset=0, total_count=0):
 	(both new and existing entries)``
 	"""
 	tm = time.time()
-	cached_jobs, cached_jobs_query = _fetch_cached_jobs(qube_jobs) # Fetch any jobs already cached in the renderjob table
+	# Fetch any jobs already cached in the renderjob table
+	cached_jobs, cached_jobs_query = _fetch_cached_jobs(qube_jobs)
 
-	new_jobs = _insert_new_jobs_in_cache(qube_jobs, cached_jobs) # Create new jobs in cache
+	# Create new jobs in cache
+	new_jobs = _insert_new_jobs_in_cache(qube_jobs, cached_jobs)
 	# --------------------------------------------------------------------------
 
 	if new_jobs:
-		# Get jobs again - including newly inserted ones (lazy bastard)
+		# Get jobs again from RenderJob table - including newly inserted ones (lazy bastard)
 		cached_jobs = sqh.execute(cached_jobs_query)
 		cached_jobs = dict((x['id'],x) for x in cached_jobs)
 
@@ -74,7 +78,8 @@ def _insert_new_jobs_in_cache(qube_jobs, cached_jobs):
 		                 " VALUES ({id},'{name}','{user}','{groups}', 1, 0)").format(**qjob)
 			statement = statement.replace("'None'",'NULL').replace(' None,','NULL,')
 			print statement.replace('VALUES ','\n    VALUES ')+'\n'
-			sqh.execute(statement)
+			if not DRY_RUN:
+				sqh.execute(statement)
 			new_jobs = True
 	return new_jobs
 
@@ -94,7 +99,7 @@ def update_jobcache(qjob, cjob):
 	if isinstance(qjob, (int, long)):
 		# Usually qjob will be the result from qb.jobinfo already, but in case
 		# we're just passing job ids here...
-		qjob = qb.jobinfo2(id=qjob, agenda=True, subjobs=SAVE_CACHE)
+		qjob = qb.jobinfo(id=qjob, agenda=True, subjobs=SAVE_CACHE)
 		if qjob:
 			qjob = qjob[0]
 		else:
@@ -115,21 +120,26 @@ def update_jobcache(qjob, cjob):
 
 	# Get Arnold info
 	if 'arnold' in qjob['name']:
-		# read each agenda entry on job and extract a few things from tyhe log highlights
-		arninfo = arnie.extract_arnold_info_from_agenda(qjob)
-		if arninfo:
-			if cjob['peak'] != arninfo['highest_peak'] and arninfo['highest_peak'] not in (None,-1, 0):
-				statement = (("UPDATE renderjob SET peak={highest_peak}"
-					          " WHERE id={id};").format(**arninfo))
-				print(('    Change peak on job {id} from {old_peak} to {highest_peak}')
-				      .format(old_peak=cjob['peak'], old_cpu=cjob['cpu_use'], **arninfo))
+		_extract_agenda_info(qjob, cjob)
+
+def _extract_agenda_info(qjob, cjob):
+	# read each agenda entry on job and extract a few things from the log highlights
+	arninfo = arnie.extract_arnold_info_from_agenda(qjob)
+	if arninfo:
+		if cjob['peak'] != arninfo['highest_peak'] and arninfo['highest_peak'] not in (None,-1, 0):
+			statement = (("UPDATE renderjob SET peak={highest_peak}"
+		                  " WHERE id={id};").format(**arninfo))
+			print(('    Change peak on job {id} from {old_peak} to {highest_peak}')
+		          .format(old_peak=cjob['peak'], old_cpu=cjob['cpu_use'], **arninfo))
+			if not DRY_RUN:
 				sqh.execute(statement)
 
-			if cjob['cpu_use']!=arninfo['highest_cpu_use'] and arninfo['highest_cpu_use'] not in (None,-1, 0):
-				statement = (("UPDATE renderjob SET cpu_use={highest_cpu_use}"
-				              " WHERE id={id};").format(**arninfo))
-				print(('    Change cpu_use on job {id} from {old_cpu} to {highest_cpu_use}: ')
-				      .format(old_peak=cjob['peak'], old_cpu=cjob['cpu_use'], **arninfo))
+		if cjob['cpu_use']!=arninfo['highest_cpu_use'] and arninfo['highest_cpu_use'] not in (None,-1, 0):
+			statement = (("UPDATE renderjob SET cpu_use={highest_cpu_use}"
+		                  " WHERE id={id};").format(**arninfo))
+			print(('    Change cpu_use on job {id} from {old_cpu} to {highest_cpu_use}: ')
+		          .format(old_peak=cjob['peak'], old_cpu=cjob['cpu_use'], **arninfo))
+			if not DRY_RUN:
 				sqh.execute(statement)
 
 
@@ -144,7 +154,8 @@ def setvalue(qjob, cjob, k):
 			          " WHERE id=%i;") % (k, new_value, cjob['id']))
 		print ('    Change `{k}` from {old} to {new} on job {jobid}'
 		       .format(k=k, old=old_value, new=new_value, jobid=cjob['id']))
-		sqh.execute(statement)
+		if not DRY_RUN:
+			sqh.execute(statement)
 		return [k, old_value, new_value]
 	return []
 
@@ -175,9 +186,10 @@ def pickle_job(qbjob):
 				subjob_data[k] = v
 			jobdata['subjobs'].append(subjob_data)
 
-	cache = Path(r'S:\pipeline\resources\qube_cache\%i\%i.pickle'
-	             % (int(round(jobdata['id']/1000)*1000), jobdata['id']))
-	cache.write(jobdata, pickle=True)
+	if not DRY_RUN:
+		cache = Path(r'S:\pipeline\resources\qube_cache\%i\%i.pickle'
+		             % (int(round(jobdata['id']/1000)*1000), jobdata['id']))
+		cache.write(jobdata, pickle=True)
 
 
 def _update_tally(qjob, cjob):
@@ -213,7 +225,8 @@ def _update_tally(qjob, cjob):
 		if tally[k] != cjob[k]:
 			statement = (("UPDATE renderjob SET %s='%s', dirty=1"
 					      " WHERE id=%i;") % (k , tally[k], qjob['id']))
-			sqh.execute(statement) #
+			if not DRY_RUN:
+				sqh.execute(statement) #
 			print ('    Change `{k}` from {old} to {new} on job {jobid}'
 			       .format(k=k, old=cjob[k], new=tally[k], jobid=qjob['id']))#, jobname=qjob['name']))
 
@@ -223,6 +236,7 @@ def main(jobids=None, updatedAfter=60, chunksize=100, **kwargs):
 	Save various info about Qube jobs in Qshot's RenderJob table.
 	Either pass list of jobs/job ids, or use ``updatedAfter`` to specify a
 	 date or number of seconds.
+
 	"""
 	# FixMe: Exact same code for getting jobs in qube_cache and arnold_info
 	# FixMe: Should yield job chunks
@@ -232,10 +246,10 @@ def main(jobids=None, updatedAfter=60, chunksize=100, **kwargs):
 	# or for the last given number of minutes
 	if not jobids:
 		tm = time.time()
-		if isinstance(updatedAfter, int):
-			updatedAfter = dt.datetime.now() - dt.timedelta(minutes=updatedAfter)
-		elif updatedAfter is not None:
-			assert isinstance(updatedAfter, (dt.date, dt.datetime))
+		#if isinstance(updatedAfter, int):
+		#	updatedAfter = dt.datetime.now() - dt.timedelta(minutes=updatedAfter)
+		#elif updatedAfter is not None:
+		assert isinstance(updatedAfter, (dt.date, dt.datetime))
 
 		jobids = qdb.jobquery_wait_retry(basicFields=['id'],
 		                                 updatedAfter=updatedAfter, **kwargs)
@@ -250,26 +264,41 @@ def main(jobids=None, updatedAfter=60, chunksize=100, **kwargs):
 
 	count_offset = 0
 	for i, chunk in enumerate(chunks):
-		# Get the actual Qube jobs - using either the jobs that have been updated
-		# in the last hour (or whatever `updatedAfter` is set to), or the specific ids that were passed
+		# Get the actual Qube jobs in this chunk.
 		tm = time.time()
-		jobs = qb.jobinfo2(id=chunk, agenda=True, subjobs=SAVE_CACHE)
+		jobs = qb.jobinfo(id=chunk, agenda=True, subjobs=SAVE_CACHE)
 		print('\nQUBE API: %i jobs in %s sec - (chunk %i of %i, %i total)'
 		      % (len(chunk), round(time.time()-tm, 3), i+1, len(chunks), len(jobids)))
 
 		# Update relevant columns in cache. On any job that is changed, dirty is
-		# set to 1 in the cache table, so that we'll know they need mre processing by whichever script does whatever
+		# set to 1 in the cache table, so that we'll know they need more processing
+		# by whichever script does whatever
 		cache_job(jobs, count_offset=count_offset, total_count=len(jobids))
 		count_offset += len(jobs)
+
+def _magic_datehack(arg):
+	if isinstance(arg, (dt.date, dt.datetime)):
+		return arg
+	elif all([x.isdigit() for x in arg]):
+		arg = int(arg)
+		date = dt.datetime.now() - dt.timedelta(minutes=updatedAfter)
+	elif isinstance(arg, basestring):
+		if ':' in arg:
+			arg = dt.datetime.strptime(arg, '%Y-%m-%d %H:%M:%S')
+		else:
+			arg = dt.datetime.strptime(arg, '%Y-%m-%d')
+		return arg
+	else:
+		return TypeError('_magic_datehack arg')
 
 if __name__=='__main__':
 	#main([243026])
 	#main(updatedAfter=60*10*24, chunksize=100)
 
 	if len(sys.argv)==2:
-		updated_after = int(sys.argv[1])
+		updated_after = _magic_datehack(sys.argv[1])
 	else:
-		updated_after = 6 # last 5 minutes +
+		updated_after = _magic_datehack(6)
 
 	try:
 		main(updatedAfter=updated_after)

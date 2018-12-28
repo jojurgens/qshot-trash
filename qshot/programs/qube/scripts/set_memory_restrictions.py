@@ -62,8 +62,8 @@ def set_memory_restrictions(jobids):
 			              default = DEFAULT_MEMORY_LIMIT))
 			#print ('{id} - {name}\n    old: {res1}\n    new: {res2}\n'
 			#       .format(res1=','.join(reservations_orig), res2=reservations2, **job))
-			#qb.modify({'reservations': reservations2}, job['id'])
-			qube_set_jobname.set_jobname(jobinfo=[info], print_=False)
+			qb.modify({'reservations': reservations2}, job['id'])
+		qube_set_jobname.set_jobname(jobinfo=[info], print_=False)
 
 	print('Updated %i of %i running/pending jobs' % (len(updated), len(jobids)))
 

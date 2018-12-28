@@ -39,6 +39,7 @@ def set_jobname(jobids=None, jobinfo=None, print_=True):
 		##	print 'Set note', job['name']
 		##	update['notes'] = '{text}\n{updated}\n\n{more_text}'.format(**info)
 
+		# extract_jobinfo.main decides the new name, which makes no sense whatsoever
 		if job['name'] != info['new_name']:
 			update['name'] = info['new_name']
 			if print_:
