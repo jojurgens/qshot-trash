@@ -293,7 +293,7 @@ def _dataGetter_versionSize(itemX, rowObjectX, colConfigX, rowDataX):
 		else:
 			entry['group'] = sizestr.split('.')[0]+' gb'
 		entry['groupSort'] = value
-		return entry
+	return entry
 
 class VersionErrorCell(qgrid_data.Cell):
 	def set_data(self):
@@ -308,4 +308,3 @@ class VersionErrorCell(qgrid_data.Cell):
 
 		self._time = time.time()-tm
 		return self.value_display
-	setGridDatax = set_data

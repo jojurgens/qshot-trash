@@ -8,7 +8,7 @@ from qshot import sdict
 import qshot.qt
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.lib.dicts import DictMixin
-from columns import _EmptyCellValues
+import columns
 import formatters
 
 import qshot._timing as qtm
@@ -80,7 +80,8 @@ class RowDataX(sdict):
 			return (item, colConfigX, rowDataX,
 			        self._rowCachedAttributes18[colConfigX.code])
 
-		if hasattr(colConfigX, 'dataSetter'): # call the dataSetter method for current row/column
+		if hasattr(colConfigX, 'dataSetter'):
+			# Call the dataSetter method for current row/column
 			if _TIMING:
 				tm_ds = time.time()
 			cellDataX = colConfigX.dataSetter(item, rowDataX, colConfigX, rowDataX)
@@ -88,9 +89,14 @@ class RowDataX(sdict):
 				_TIMING['Row.dataGetter'][0] += 1
 				_TIMING['Row.dataGetter'][1] += time.time()-tm
 
-			if isinstance(cellDataX, _EmptyCellValues): # Result was nothing - return nada
+			if isinstance(cellDataX, columns._EmptyCellValues):
+				# Result was nothing - return nada
 				if _TIMING: tt[0] += 1;  tt[1] += time.time()-tm
 				return (item, colConfigX, rowDataX, cellDataX)
+			elif cellDataX is None:
+				# Damnit, the function returned None. It should have returned
+				# a placeholder, but never mind
+				return (item, colConfigX, rowDataX, columns.EMPTY_CELL)
 
 			if cellDataX.get('missingAssets'):
 				#qshot.RAISE_HELL('missingAssets hack')
