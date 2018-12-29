@@ -26,9 +26,9 @@ def check_deleted():
 		jobs = sqh.execute(querystr)
 		date_columns = ('timesubmit','timestart','timecomplete')
 		for i, job in enumerate(jobs):
-			##print '%s: %i of %i - %s' % (projectname, i+1, len(jobs), job['name'])
 			qjob = qdb.execute_query('SELECT * FROM job WHERE id=%i' % job['id'])
 			if not qjob:
+				print '%s: %i of %i - %s (%i)' % (projectname, i+1, len(jobs), job['name'], job['id'])
 				if 'qshot' in job['name']:
 					statement = "UPDATE renderjob SET status_override='deleted' WHERE id=%i" % job['id']
 				elif job['complete'] and not any([job['waiting'],job['running'],job['fucked']]):
@@ -40,9 +40,9 @@ def check_deleted():
 				elif not job['complete']:
 					statement = "UPDATE renderjob SET status_override='deleted' WHERE id=%i" % job['id']
 				else:
-					print '{waiting} {running} {fucked} {complete} - {name}'.format(**job)
+					##print '{waiting} {running} {fucked} {complete} - {name}'.format(**job)
 					statement = "UPDATE renderjob SET status_override='deleted' WHERE id=%i" % job['id']
-					#continue
+
 				print ('{statement} /* {time} - {num} of {count} - {name}*/ '
 					   .format(time=round(time.time()-tm, 3),
 					           statement = statement,
@@ -62,7 +62,4 @@ def check_deleted():
 	print 'Done'
 
 if __name__=='__main__':
-	while 1:
-		check_deleted()
-		print dt.datetime.now()
-		time.sleep(3600)
+	check_deleted()

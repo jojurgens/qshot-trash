@@ -32,6 +32,7 @@ def extract_arnold_info_from_agenda(job, tables=True, in_place=True):
 		raise TypeError('job')
 	if 'agenda' not in job:
 		# cmdline jobs don't have an agenda - eg 'shutdown Google Cloud' 174499 cmdline
+		# FixMe; raise here if job has correct prototype
 		return {}
 
 	agendas = []
@@ -188,16 +189,16 @@ def main(jobids, updatedAfter=60, chunksize=100):
 		      % (dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S'),
 		         len(jobids), round(time.time()-tm, 3), updatedAfter))
 
-
 	# Divide fetched job ids into `chunksize` number of jobs to process at a time
 	chunks = [jobids[x:x+chunksize] for x in xrange(0, len(jobids), chunksize)]
 
+	result = []
 	count_offset = 0
 	for i, chunk in enumerate(chunks):
 		# Get the actual Qube jobs - using either the jobs that have been updated
 		# in the last hour (or whatever `updatedAfter` is set to), or the specific ids that were passed
 		tm = time.time()
-		jobs = qb.jobinfo2(id=chunk, agenda=True)
+		jobs = qb.jobinfo(id=chunk, agenda=True)
 		print('\nQUBE API: %i jobs in %s sec - (chunk %i of %i, %i total)'
 	          % (len(chunk), round(time.time()-tm, 3), i+1, len(chunks), len(jobids)))
 
@@ -205,9 +206,11 @@ def main(jobids, updatedAfter=60, chunksize=100):
 		# set to 1 in the cache table, so that we'll know they need mre processing by whichever script does whatever
 		for job in jobs:
 			info = extract_arnold_info_from_agenda(job)#, count_offset=count_offset, total_count=len(jobids))
+			result.append((job, info))
 		count_offset += len(jobs)
+	return result
 
 
 if __name__=='__main__':
-	dt.datetime(2018, 3, 26)
+	dt.datetime(2018, 12, 26)
 	main(None, updatedAfter=600)

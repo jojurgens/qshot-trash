@@ -251,8 +251,9 @@ def main(jobids=None, updatedAfter=60, chunksize=100, **kwargs):
 		#elif updatedAfter is not None:
 		assert isinstance(updatedAfter, (dt.date, dt.datetime))
 
-		jobids = qdb.jobquery_wait_retry(basicFields=['id'],
+		jobids = qdb.jobquery_wait_retry(basicFields=['id','name'],
 		                                 updatedAfter=updatedAfter, **kwargs)
+		#print('\n'.join('{id} {name}'.format(**x) for x in jobids))
 
 		jobids = [x['id'] for x in jobids if id not in (165977,)]
 		print('qube_cache %s:  %i jobs in %s sec (updated after %s)'
@@ -276,25 +277,8 @@ def main(jobids=None, updatedAfter=60, chunksize=100, **kwargs):
 		cache_job(jobs, count_offset=count_offset, total_count=len(jobids))
 		count_offset += len(jobs)
 
-def _magic_datehack(arg):
-	if isinstance(arg, (dt.date, dt.datetime)):
-		return arg
-	elif all([x.isdigit() for x in arg]):
-		arg = int(arg)
-		date = dt.datetime.now() - dt.timedelta(minutes=updatedAfter)
-	elif isinstance(arg, basestring):
-		if ':' in arg:
-			arg = dt.datetime.strptime(arg, '%Y-%m-%d %H:%M:%S')
-		else:
-			arg = dt.datetime.strptime(arg, '%Y-%m-%d')
-		return arg
-	else:
-		return TypeError('_magic_datehack arg')
-
 if __name__=='__main__':
-	#main([243026])
-	#main(updatedAfter=60*10*24, chunksize=100)
-
+	from util import _magic_datehack
 	if len(sys.argv)==2:
 		updated_after = _magic_datehack(sys.argv[1])
 	else:

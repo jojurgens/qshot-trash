@@ -18,11 +18,11 @@ def jobinfo2(agenda=False, subjobs=False, *args, **kwargs):
 	if args:
 		import qshot
 		raise qshot.ArgumentError('jobinfo2 can only take keyword arguments')
-	jobs = jobinfo(*args, **kwargs)
-	if jobs and (agenda or subjobs):
-		# Why in heaven's name are we doing this twice? First getting the jobs,
-		# then AGAIN with agenda and subjobs! Makes no sense, but I'm afraid
-		# there's a reason, so won't change it right now
+
+	if agenda or subjobs:
+		# Stupid Qube can only fetch agenda and subjobs when ids are specified
 		jobs = jobinfo(filters={'id': [j['id'] for j in jobs]},
 		               agenda=agenda, subjobs=subjobs)
+	else:
+		jobs = jobinfo(*args, **kwargs)
 	return jobs
