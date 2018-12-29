@@ -1,19 +1,24 @@
-import qshot.programs.qube.arnold_info as arnf
+import os
+import qshot.programs.qube.scripts.extract_jobinfo as extract_jobinfo
 
 def get_jobinfo(job_ids):
-	info = arnf.main(job_ids)
+	info = extract_jobinfo.main(job_ids)
 	if not info:
 		return dict((k,'') for k in ('html','sourcepath','destpath'))
 
-	job, info = info[0]
+	info = info[0]
+	job = info['job']
 	package = job['package']
 
 	info['job'] = job
-	info['sourcepath'] = package.get('--input', package.get('# INPUT', package.get('# SOURCE', '')))
-	info['destpath']   = package.get('--output', package.get('# OUTPUT', ''))
+	info['sourcepath'] = os.path.normpath(package.get('--input',
+	                                        package.get('# INPUT',
+	                                            package.get('# SOURCE', ''))))
+	info['destpath']   = os.path.normpath(package.get('--output',
+	                                            package.get('# OUTPUT', '')))
 	if not info['destpath']:
 		try:
-			info['destpath'] = job['agenda'][0]['resultpackage']['outputPaths']
+			info['destpath'] = os.path.normpath(job['agenda'][0]['resultpackage']['outputPaths'])
 		except:
 			pass
 
