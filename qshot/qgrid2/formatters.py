@@ -41,6 +41,22 @@ def date_dataSetter(itemX, rowObjectX, colConfigX, rowDataX):
 		cellData['group'] = cellData['display'].split(',')[0]
 	return cellData
 
+def week_dataSetter(itemX, rowObjectX, colConfigX, rowDataX):
+	v = rowDataX[colConfigX.code]
+	if v[0] and v[1]:
+		entry = {
+		    'value': v,
+		    'display': '%02d' % v[1],
+		    'sort': '%s / %02d' % (v[0], v[1]),
+		    'groupSort': '%s / %02d' % (v[0], v[1])
+		}
+	else:
+		entry = {
+		    'value': v,
+		    'display':'',
+		    'sort': 'zzzZZZzzz'
+		}
+	return entry
 
 def prettyDate(colname, date, today=None, RENDERPAGE_REFACTOR=True):
 	"""This is gonna be the one and only, man!"""
@@ -143,24 +159,6 @@ class HideZeroCell(qgrid.Cell):
 			self.value_grouping = 'None'
 		else:
 			self.value_display = self.value_grouping = str(self.value)
-		self._time = time.time()-tm
-		return self.value_display
-	setGridDatax = set_data
-
-
-class WeekCell(qgrid.Cell):
-	""Dont't display anything if value is zero or less""
-	_lazy = True
-	def set_data(self):
-		tm = time.time()
-		v = self.value = self._rowSourceData.get(self._columnConfig.code)
-		if v[0] and v[1]:
-			self.value_display = '%02d' % v[1]
-			self.value_sort = self.value_grouping = '%s / %02d' % (v[0], v[1])
-		else:
-			self.value_display = ''
-			self.value_sort = self.value_grouping = '? / ?'
-
 		self._time = time.time()-tm
 		return self.value_display
 	setGridDatax = set_data

@@ -1,9 +1,11 @@
 import time
-import qshot.qgrid2 as qgrid
+import qshot
 from qshot.qt import QtGui, QtCore, Qt
+from qshot.loggers import register_logger
+import qshot.qgrid2 as qgrid
 import qshot.icons2 as qicons
 import qshot.qgrid2.columns as qgrid_columns
-from qshot.loggers import register_logger
+import qshot.qgrid2.formatters as qgrid_formatters
 import qshot.programs.dragon.cuts as cuts
 import qshot.entities.render.page.scratch as scratch
 
@@ -131,30 +133,28 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('code',          'SORTCOLUMN',      'str',   False,   False,  {'private':True}),
 			('name',          'Qube\nName',      'str',   False,   True,   {}),
 			('rendertype',    'Render\nType',    'str',   True,    False,   {'forceVisible': True}),
-			#('type',          '\nSoftware',     'str',   False,   False,  {}),
-			#('colorDebug',    'Color\nDebug',   'str',   False,   False,  {'hidden':True, 'private':True}),
 			('waiting',       'Work\nWait',      'int',   False,   True,   {}),
 			('fucked',        'Work\nFail/Kill', 'int',   False,   True,   {}),
 			('running',       'Work\nRun',       'int',   False,   True,   {}),
 			('complete',      'Work\nDone',      'int',   False,   True,   {}),
 			('chunks',        '\nTotal',         'int',   False,   True,   {}),
 			('peak',          'Peak\nRAM',       'int',   False,   True,   {}),
-			#('cpu_use',       'Max\nCPU',       'int',   False,   True,   {}),
+			('cpu_use',       'Max\nCPU',        'int',   False,   True,   {}),
 		    #('cpu_avg',       'Cpu\nAvg',       'int',   False,   True,   {}),
 			('cpu_hours',     'Cpu\nhours',      'int',   True,    True,   {}),
 			('work_avg',      'Work\nAvg',      'int',    False,   True,   {}),
-		    ('week',          '\nWeek',          'int',   False,   True,   {}),#{'cellClass': WeekCell, 'textAlign':'right'}),
-			('timesubmit',    'Submitted',      'date',   True,    True,   {}),#{'cellClass': DateCell,}),
-			('timestart',     'Started',        'date',   True,    False,  {}),#{'cellClass': DateCell,}),
-			('timecomplete',  'Completed',      'date',   True,    True,   {}),#{'cellClass': DateCell,}),
+		    ('week',          '\nWeek',          'int',   False,   True,   {'dataSetter': qgrid_formatters.week_dataSetter}),#{'cellClass': WeekCell, 'textAlign':'right'}),
+			('timesubmit',    'Submitted',      'date',   True,    True,   {}),
+			('timestart',     'Started',        'date',   True,    False,  {}),
+			('timecomplete',  'Completed',      'date',   True,    True,   {}),
 			('user',          '',                'str',   False,   True,   {}),
 			('groups',        '',                'str',   False,   True,   {}),
-			('api',           '',                'str',   False,   False,  {'columnGroup':'Auditing', 'private': True}),
-			('arnold_log',    '',                'str',   False,   False,  {'columnGroup':'Auditing', 'private': True}),
-			('dirty',         '',                'str',   False,   False,  {'columnGroup':'Auditing', 'private': True}),
-			('project_id',    '',                'str',   True,    False,  {'columnGroup':'Auditing'}),
-			('shot_id',       '',                'str',   True,    False,  {'columnGroup':'Auditing'}),
-			('project_done',  '',                'str',   False,   False,  {'columnGroup':'Auditing', 'private': True}),
+			('api',           '',                'str',   False,   False,  {'columnGroup':'Auditing', 'private': not qshot.DEV}),
+			#('arnold_log',    '',                'str',   False,   False,  {'columnGroup':'Auditing', 'private': not qshot.DEV}),
+			#('dirty',         '',                'bool',  False,   False,  {'columnGroup':'Auditing', 'private': not qshot.DEV}),
+			('project_id',    '',                'int',   True,    False,  {'columnGroup':'Auditing',}),
+			('shot_id',       '',                'int',   True,    False,  {'columnGroup':'Auditing',}),
+			('project_done',  '',                'bool',  False,   False,  {'columnGroup':'Auditing', 'private':  not qshot.DEV}),
 		]
 
 		columns_width = {' ': 30,
