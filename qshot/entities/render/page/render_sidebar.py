@@ -39,6 +39,7 @@ class SideBar(shot_sidebar.SideBar):
 		bx18['rendertype'] = {
 		    'boxClass': Box_RenderType,
 		    'boxTitle': 'Render Type',
+		    'boxHeight': 230,
 		    'values': rendertypes,
 		    'objectName': self.objectName()+'/rendertype',
 		    'boxSuper': 'ListFilterBox'
@@ -59,12 +60,13 @@ class SideBar(shot_sidebar.SideBar):
 		with qshot.qt.BlockAppSignals():
 			self.boxes['qube'].gui.w_status_running.setChecked(True)
 
-	def getSidebarFilters(self, caller='?', resolveShots=False):
-		return render_scratch.get_filters(self, resolveShots=resolveShots)
+	def getSidebarFilters(self, caller='?', resolveShots=None):
+		return render_scratch.getfuckingQubeFilters(self, resolveShots=resolveShots)
 
 
 class Box_RenderType(sidebar_box2.ListFilterBox):
-	pass
+	def __init__(self, *args, **kwargs):
+		super(Box_RenderType, self).__init__(*args, **kwargs)
 
 
 class Box_Step(sidebar_box2.ListFilterBox):

@@ -31,6 +31,7 @@ jobStatusColors = {
         #'pending':  Color2([255, 255, 255]),
         #'pending':  Color2([240, 240, 240]),
         'pending':  Color2([220, 220, 220]),
+        'deleted': Color2([135, 135, 135])
     },
     'fg': {
         'complete':  Color2([  0,   0, 255]),
@@ -67,11 +68,10 @@ def QubeTextDelegate_getColors(self, painter, option, index, columnConfig,
 
 	itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
 	status = rowDataX['status']
-	#if status=='running':# and colname=='name':
-	#	fontColor = QtGui.QColor(124, 251, 0)
-	if status in ('deleted','ignored'):# and colname=='name':
+
+	if status in ('deleted', 'ignored'):# and colname=='name':
 		fontColor = QtGui.QColor(135, 135, 135)
-	else:
+	elif status:
 		fontColor = jobStatusColors['bg'][status].qcolor
 
 ##	if colname=='rendertype':
@@ -158,56 +158,46 @@ def make_condition(clauses):
 	        'conditions':  clauses}
 	return {}
 
-def get_filters(self, caller='', resolveShots=False):
+def getfuckingQubeFilters(self, caller='', resolveShots=None):
 	filters = self.get_standard_filters(caller)
 	if filters.pop('custom_search_filter', None):
 		return filters
 	conditions = {
 	        'operator': 'all',
-	        'conditions':  []}
+	        'conditions':  [['rendertype', 'is_not', 'qshot']]}
 
 	sequences = self.boxes['seqlist'].content.selectedEntities()
 	if sequences:
 		if resolveShots:
 			seq_ids = ','.join(map(str, [x['id'] for x in sequences]))
-			# Oh my God, a HACK!
+			# Oh my God, one of those HACKS! Makes me feel nervous, but also
+			# somewhat excited. Will the hack work? Will no one realise that it
+			# does its job beautifully, and spending hours on a refactor doesn't
+			# actually make any difference? Our children will know
+			#
+			# Seriously though - renderjobs contain shot id - not seq id  -
+			# so when filtering by seq, we need to figure out the seq ids,
+			# which isn't supported by that pice of shit qshot api
 			from qshot.sql.helpers import execute
 			shots = execute('SELECT id FROM Shot WHERE sequence_id IN (%s)' % seq_ids)
 			shot_ids = [x['id'] for x in shots]
 		else:
+			# What the hell is this. We only resolve seq ids when called from
+			# LoadManager, but this method is called by others as well. Not sure
 			shot_ids = [0]
 		conditions['conditions'].append(['shot_id', 'is', shot_ids])
-##		conditions['conditions'] = {
-##	        'operator': 'all',
-##	        'conditions':  [['shot_id', 'is', shot_ids]]}
-####			#condition_groups.append(
-####			#	make_condition([['shot_id', 'is', shot_ids]]))
-####		else:
-####			condition_groups.append(
-####				make_condition([['shot_id', 'is', 0]]))
 
 	qbfilters = self.boxes['qube'].getBoxFilters()
 	if qbfilters:
 		conditions['conditions'].extend(qbfilters['conditions'])
-##		##		statuses = self.boxes['status'].get_selected()
-##		##		if statuses:
-##		##			condition_groups.append(
-##		##			    make_condition([['status','is',statuses]]))
-##		##
-##		##		steps = self.boxes['step'].get_selected()
-##		##		if steps:
-##		##			condition_groups.append(
-##		##			    make_condition([['step','is',steps]]))
 
 	rbox = self.boxes['rendertype']
 	rendertypes = [x.text() for x in rbox.listWidget.selectedItems()]
 	if rendertypes:
 		conditions['conditions'].append(['rendertype','is',rendertypes])
-
 	if conditions['conditions']:
-		#_project_id = self.config_page['project']['id']
-		#condition_groups.append(
-		#    make_condition(['project_id','is',_project_id]))
+		project_id = self.config_page['project']['id']
+		conditions['conditions'].append(['project_id', 'is', project_id])
 		return  conditions
 	else:
 		return {}
@@ -269,14 +259,13 @@ def loadMainRenderPage(self, conditions):
 		jobfind = find('Renderjob', conditions=conditions,
 		                order_by=[m.Renderjob.id.desc()],
 		                map_entity = False)
+		# Fixme: Api should support limit and offset!
 		jobfind._queryset.query = jobfind._queryset.query.limit(limit)
 	else:
-		jobfind = find('Renderjob', conditions=conditions, return_query=True)
+		jobfind = find('Renderjob', conditions=conditions,
+		               map_entity=False)
 
-	jobfind.print_query()
-	tm1 = time.time()
-	jobs = sqh.execute(jobfind._queryset.format_query())
-	tm1 = time.time()-tm1
+	jobs = jobfind.execute()
 
 	if not jobs:
 		self.PAGEDADDY.clear()
@@ -284,10 +273,11 @@ def loadMainRenderPage(self, conditions):
 		return cleanupResult(self, jobs)
 
 def cleanupResult(self, jobs):
-	#if limit and len(jobs)>limit:
-	#	jobs = sorted(jobs, key=lambda j: j['id'])
-	#	jobs.reverse()
-	#	jobs = jobs[:limit]
+	# TODO: This hould be done by RenderJob api.entity
+	##if limit and len(jobs)>limit:
+	##	jobs = sorted(jobs, key=lambda j: j['id'])
+	##	jobs.reverse()
+	##	jobs = jobs[:limit]
 
 	# Fill in some more info about each job from Qube's pfx_dw.job_fact table
 
@@ -331,16 +321,17 @@ def cleanupResult(self, jobs):
 					# Failed on (208433L, 'kutoppen: q019.0_s009.0 - custom_bg v003 (arnold, borja)')
 					job['week'] = [2018, job['week_complete']]
 			elif job['timesubmit']:
+				# job['week'] = '%s-w%s' % (job['timesubmit'].year, job['week_submit'])
 				job['week'] = [job['timesubmit'].year, job['week_submit']]
 			else:
-				job['week'] = [2020, 666]
+				job['week'] = [2042, 666]
 		else:
 			job.update({'week': [None, None],
 						'cpu_hours': None,
 						'cpu_avg': None,
 						'work_avg': None})
 
-	jobs.reverse()
+	# jobs.reverse() seriously?
 	""" QS3 - just removed in Qs2
 	rendertypes = {
 	    "ass"           : 'Ass',

@@ -43,7 +43,6 @@ class Page(entity_page.EntityPage):
 	def __init__(self, *args, **kwargs):
 		super(Page, self).__init__(*args, **kwargs)
 
-
 	def reloadGridFromPage(self, *args, **kwargs):
 		if self.gui.isSubTab():
 			entities = self._parentPage.selectedEntities()
@@ -59,12 +58,12 @@ class Page(entity_page.EntityPage):
 		                          last_7_days=toolbarFilters['last_7_days'],
 		                          limit_shots=toolbarFilters['limit_shots_value'] if toolbarFilters['limit_shots'] else 0)
 		self._current_filters = entities
+
 	def reloadGrid(self, **kwargs):
 		if self.isSubTab():
 			self.loadSubtab(self._currentEntitiesHack)
 		else:
 			self.load(self._current_filters, force=True, **kwargs)
-
 
 	def _command_delegator(self, what, args):
 		import qshot.programs.qube.commands as qcmd
