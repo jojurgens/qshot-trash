@@ -138,7 +138,6 @@ class VersionDateBox(DateBox):
 	#import qshot.ui.sidebar_version_date_simplified_ui as _ui_file
 	import qshot.ui.sidebar_version_date_ui as _ui_file
 
-
 	def buildBox(self):
 		self._log.debug('')
 		self.gui = self._ui_file.Ui_Form()
@@ -259,87 +258,48 @@ class VersionDateBox(DateBox):
 		if blockSignals:
 			self.blockSignals(False)
 
-
-
-
-# 2.7.6 step combo in datebox
-"""
-
-
-	def build(self):
-		self.config_page = self.parent().config_page
-		self.gui = sidebar_version_date_ui.Ui_Form()
-		self.gui.setupUi(self)
-
-		if self.config_page['page_type']=='Shot':
-			combo = self.addStepCombo()
-
-		self.gui.w_from_date.setDate(QtCore.QDate.currentDate())
-		self.gui.w_until_date.setDate(QtCore.QDate.currentDate())
-
-		#SIGNAL = self.signal_boxfilters2_changed
-		for k, v in self.gui.__dict__.items():
-			if isinstance(v, (QtGui.QCheckBox, QtGui.QRadioButton)):
-				v.toggled.connect(self._emit_signal)
-			if isinstance(v, (QtGui.QDateEdit)):
-				v.dateChanged.connect(self._emit_signal)
-		self.gui.w_before_after.currentIndexChanged.connect(self._emit_signal)
-		self.gui.enable_filters.clicked.connect(self.setActive)
-
-	def addStepCombo(self):
-		steps = config_tasks.get_steps3('Shot', self.config_page['projectname'],
-		                                playable=True)
-		combo = qshot.gui.widgets.statusCombo.IconCheckBoxCombo(self, steps)
-		combo.finishedEditing.connect(self._emit_signal)
-		combo.setFixedWidth(120)
-		combo.view().setMinimumWidth(140)
-		self.gui.stepCombo = combo
-		# Ugly shit code, I know
-		self.gui.stepComboLayout = QtGui.QHBoxLayout()
-
-		stepLabel = QtGui.QLabel('Step')
-##		stepLabel.setMinimumSize(QtCore.QSize(89, 0))
-##		stepLabel.setMaximumSize(QtCore.QSize(89, 16777215))
-		stepLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-		self.gui.stepComboLayout.addWidget(stepLabel)
-
-		self.gui.stepComboLayout.addWidget(combo)
-		self.gui.verticalLayout_2.addLayout(self.gui.stepComboLayout)
-
-##		combo.view().setMinimumHeight(len(statuses)*16)
-##		combo.setEnabled(len(statuses)>0)
-
-##		previously_selected_steps = self.get_saved_settings()
-##		if previously_selected_steps:
-##			combo.setValues3(previously_selected_steps, blockSignals=True)
-##		return combo
-
-"""
-
 class ShotVersionDateBox(VersionDateBox):
+
+	def buildBox(self):
+		VersionDateBox.buildBox(self)
+		self.gui.w_step._populateStepCombo(self.config_page.page_type,
+		                                   self.config_page.project,
+		                                   playableOnly=False)
+		self.gui.w_step.finishedEditing.connect(self._emitSignal)
 
 	def getCondition(self, caller='?'):
 		conditions = VersionDateBox.getCondition(self)
 		if not conditions:
 			return
 
-		extra_filters=[['project_id', 'is', self.config_page.project['id']],
-			           ['master', 'is', True]]
-		step = ''
-		import qshot.gui.pages._stuff as stuff
-		parent = self.parent()
-		for i in range(20):
-			if isinstance(parent, stuff.EntityPage_mainWidget):
-				step = parent.daddy.step
-				break
-			parent = parent.parent()
+		extra_filters = [
+		    ['project_id', 'is', self.config_page.project['id']],
+		    ['master', 'is', True]]
 
-		if step in ('date','step','', None):
-			extra_filters.append(['step', 'is_not', ['assetsim',
-			                                         'vfx',
-			                                         'cache_anim']]) # dbconfig
-		elif step:
-			extra_filters.append(['step', 'is', step])
+		selectedSteps = [x.code for x in self.gui.w_step.getCheckedData()]
+		if selectedSteps:
+			extra_filters.append(['step', 'is', selectedSteps])
+
+		# Use whichever step is selected in the main page. Kind'a makes sense,
+		# but too much secret sauce, so disable. Could possibly set step combo
+		# in box to same as page step, but again - no one will realise what is
+		# happening
+		##step = ''
+		##import qshot.gui.pages._stuff as stuff
+		##parent = self.parent()
+		##for i in range(20):
+		##	if isinstance(parent, stuff.EntityPage_mainWidget):
+		##		step = parent.daddy.step
+		##		break
+		##	parent = parent.parent()
+
+		# Do we even want to auto-omit certian steps from filter? Again, it's
+		# too obscure and impossible for user  to know what is happening
+		##extra_filters.append(['step', 'is_not', ['assetsim',
+	    ##                                         'vfx',
+	    ##                                         'cache_anim']]) # dbconfig
+		##elif step:
+		##	extra_filters.append(['step', 'is', step])
 
 		if conditions['operator']=='all':
 			conditions['conditions'].extend(extra_filters)

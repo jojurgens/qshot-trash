@@ -94,7 +94,7 @@ class IconCheckBoxCombo(checkBoxCombo.CheckBoxCombo):
 	__debug = qshot.loggers.register_logger(
 	    'qshot.gui.widgets.IconCheckBoxCombo.widgets.IconCheckBoxCombo').debug
 
-	def __init__(self, parent, values, objectName2018=''):
+	def __init__(self, parent, values=None, objectName2018=''):
 		self.DATA = []
 		super(IconCheckBoxCombo, self).__init__(parent, values,
 		                                        objectName2018=objectName2018)
@@ -114,6 +114,26 @@ class IconCheckBoxCombo(checkBoxCombo.CheckBoxCombo):
 		self._log.debug('Swallow scroll')
 		print 'Swallow scroll', self.view().isVisible()
 		event.ignore()
+
+
+class StepCombo(IconCheckBoxCombo):
+	class Bobby:
+		silly_billy = True
+		def __init__(self, data):
+			self.__dict__ = data
+			#self.checkBox = False
+
+		def __getitem__(self, key):
+			return self.__dict__[key]
+
+	def populate(self, entity_type, project, playableOnly=True):
+		import qshot.config.tasks as config_tasks
+		steps = config_tasks.get_steps3(entity_type, project, playable=playableOnly)
+		steps = map(self.Bobby, [x.__dict__ for x in steps])
+		self.DATA = steps
+		self.addItems()
+		self.lineEdit().values = steps
+	_populateStepCombo = populate
 
 
 def demo():

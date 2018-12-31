@@ -19,7 +19,7 @@ class Ui_Form(object):
 
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
-		Form.resize(234, 130)
+		Form.resize(234, 158)
 		Form.setMaximumSize(QtCore.QSize(234, 16777215))
 
 		self.verticalLayout_2 = QtGui.QVBoxLayout(Form)
@@ -35,6 +35,19 @@ class Ui_Form(object):
 		self.line.setFrameShadow(QtGui.QFrame.Sunken)
 		self.line.setObjectName(_fromUtf8("line"))
 		self.verticalLayout_2.addWidget(self.line)
+
+		self.horizontalLayout_3 = QtGui.QHBoxLayout()
+		self.horizontalLayout_3.setObjectName(_fromUtf8("horizontalLayout_3"))
+
+		self.l_step = QtGui.QLabel(Form)
+		self.l_step.setMaximumSize(QtCore.QSize(30, 16777215))
+		self.l_step.setObjectName(_fromUtf8("l_step"))
+		self.horizontalLayout_3.addWidget(self.l_step)
+
+		self.w_step = StepCombo(Form)
+		self.w_step.setObjectName(_fromUtf8("w_step"))
+		self.horizontalLayout_3.addWidget(self.w_step)
+		self.verticalLayout_2.addLayout(self.horizontalLayout_3)
 
 		self.widget = QtGui.QWidget(Form)
 		self.widget.setEnabled(False)
@@ -121,6 +134,7 @@ class Ui_Form(object):
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(_translate("Form", "Form", None))
 		self.enable_filters.setText(_translate("Form", "Search by frame date", None))
+		self.l_step.setText(_translate("Form", "Step", None))
 		self.w_oldest.setToolTip(_translate("Form", "Filter by oldest frame in Version", None))
 		self.w_oldest.setText(_translate("Form", "Oldest", None))
 		self.w_newest.setText(_translate("Form", "Newest", None))
@@ -130,6 +144,7 @@ class Ui_Form(object):
 		self.w_before_after.setItemText(2, _translate("Form", "On/After", None))
 		self.w_end_date_enable.setText(_translate("Form", "Until", None))
 
+from qshot.gui.widgets.statusCombo import StepCombo
 
 if __name__ == "__main__":
 	import sys
