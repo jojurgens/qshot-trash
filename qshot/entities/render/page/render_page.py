@@ -7,7 +7,7 @@ import qshot.entities.render.page.scratch as render_scratch
 import qshot.entities.render.render_actions as render_actions
 import qshot.gui.pages.tabs.tabpanel
 
-class LoadManager(qshot.gui.pages.entity_page.LoadManager):
+class LoadManager(entity_page.LoadManager):
 	def gigaLoad(self, filters, *args, **kwargs):
 		# Need to get filters over again, in order to resolve sequences to shot ids
 		filters = self.page.sidebar.getSidebarFilters(resolveShots=True)
@@ -21,6 +21,9 @@ class LoadManager(qshot.gui.pages.entity_page.LoadManager):
 				render_scratch.loadMainRenderPage(self, filters)
 		else:
 			self.clear()
+
+	def managerReload(self, *args, **kwargs):
+		self.gigaLoad(*args, **kwargs)
 
 
 class Page(entity_page.EntityPage):

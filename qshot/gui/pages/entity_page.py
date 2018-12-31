@@ -416,24 +416,21 @@ class EntityPage(object):
 			# Emit gridSelectionChanged and afterGridSelectionChanged signals
 			# These will be picked up by the MainWindow
 			grid.signal_gridSelectionChanged.connect(
-		        lambda x: emitSelectionChangedSignal(self.widget.signal_gridSelectionChanged, x))
+			    lambda x: emitSelectionChangedSignal(self.widget.signal_gridSelectionChanged, x))
 			grid.signal_afterGridSelectionChanged.connect(
-		        lambda x: emitSelectionChangedSignal(self.widget.signal_afterGridSelectionChanged, x))
+			    lambda x: emitSelectionChangedSignal(self.widget.signal_afterGridSelectionChanged, x))
 
 			# Connect signals to corresponding methods on this page
 			grid.signal_afterGridSelectionChanged.connect(lambda x: self.afterGridSelectionChangedSlot(x))
 
 			grid.signal_command_view.connect(
-		        lambda *x: self._command_delegator(*x))
+			    lambda *x: self._command_delegator(*x))
 
-			# this is completely stupid:
-			#grid.signal_somethingHappened.connect(
-			#    lambda *x: self.somethingHappened(*x))
 			self.pageGrid.signal_mouseReleased.connect(self._onGridMouseReleased)
 
 		if self.sidebar:
 			self.sidebar.sidebar_filters_changed.connect(
-				lambda: self._on_sidebar_filters_changed())
+			    lambda: self._on_sidebar_filters_changed())
 
 		if hasattr(self.sidebar, 'fill_seqlist'):
 			# used by Shot, Version, Task, Take etc
@@ -486,7 +483,7 @@ class EntityPage(object):
 				# probably not built yet
 				return
 			self.GUI.tab_details._load_shot_grid(self.ENTITY_LIST2,
-												 self.pageGrid.LOADER._current_filters)
+			                                     self.pageGrid.LOADER._current_filters)
 		if self.toolBar:
 			self.toolBar.gridLoaded(sourceData)
 
@@ -631,7 +628,7 @@ class EntityPage(object):
 			print 'hide_rows() sksdkjskjskjskjf'
 		selected_ids =  [x['id'] for x in self.get_selected_entities()]
 		unselected_ids = [x['id'] for x in self.ENTITY_LIST2\
-				          if x['id'] not in selected_ids]
+		                  if x['id'] not in selected_ids]
 
 		if selected:
 			sbar.customSearch.lineEdit.setText('id:%s' % ','.join(map(str,unselected_ids)))
@@ -702,7 +699,7 @@ class EntityPage(object):
 
 	def _on_sidebar_filters_changed(self, caller=''):
 		self._loadlog.debug("%s page _on_sidebar_filters_changed() - caller: %s" \
-				      % (self.page_type, caller))
+		                    % (self.page_type, caller))
 		caller += '/_on_sidebar_filters_changed'
 
 		if self.config_page.is_subtab:
@@ -742,7 +739,7 @@ class EntityPage(object):
 
 			QtGui.QApplication.processEvents()
 			self.loadManager.gigaLoad(filters=filters,
-						              caller=caller)
+			                          caller=caller)
 			#self.pageGrid.view3().setDisabled(False)
 			self.app18.gui.setArrowCursor()
 
@@ -836,7 +833,7 @@ class EntityPage(object):
 		page_or_tab = ['page','subtab'][self.GUI.sub_tabs is not None]
 		self.LOAD_ID = '%s/%s(%s) %s/%s %s' % (self.config_page['page_type'],
 				                               self.objectName2018,
-		                                       page_or_tab,
+				                               page_or_tab,
 				                               selectedEntities['entity_type'],
 				                               selectedEntities['id'],
 				                               ttm())
@@ -930,7 +927,7 @@ class EntityPage(object):
 			self.buildPage(subtabNameHack=False)
 
 			_loggers.timing('Build', '%s %s' % (self.projectname,
-						                        self.config_page['page_type']), tm)
+			                                    self.config_page['page_type']), tm)
 
 		# ----------------------------------------------------------------------
 		# Do initial load (if needed)
@@ -1088,7 +1085,7 @@ class EntityPage(object):
 			clipboard.setText(url)
 
 		elif what in ('save_multiple', 'save_multiple_sep2014',
-		               'save_multiple_jan2017', 'gridSave2018', c.grSave_saveTask):
+		              'save_multiple_jan2017', 'gridSave2018', c.grSave_saveTask):
 			return entity_grid_save_refactor.PAGE_command_delegator(self, what, args)
 
 		elif what == 'create_xsheet':
@@ -1184,7 +1181,6 @@ class EntityPage(object):
 			project_id = 0
 		text = 'qshot://%s:%i/%s' % (self.page_type, project_id, '-'.join(map(str, ids)))
 
-		#try:
 		clipboard = QtGui.QApplication.clipboard()
 		clipboard.setText(text)
 		return text
@@ -1282,14 +1278,14 @@ class EntityPage(object):
 			load_ids = [x['id'] for x in self.ENTITY_LIST2]
 			load_ids.extend(new_ids)
 			cond = {
-		        'conditions': {
-		            'conditions': [['id', 'is', load_ids]],
-		            'operator': 'and'},
-		        'operator': 'and'}
+			    'conditions': {
+			        'conditions': [['id', 'is', load_ids]],
+			        'operator': 'and'},
+			    'operator': 'and'}
 			self.loadManager.gigaLoad(filters = cond,
-		                              caller = 'cmd_create',
-		                              select_rows = new_ids,
-		                              emit_selection_changed = True)
+			                          caller = 'cmd_create',
+			                          select_rows = new_ids,
+			                          emit_selection_changed = True)
 
 			#if self.page_type == 'Asset':
 			#	# stupid hack - but that function is gone
@@ -1298,7 +1294,7 @@ class EntityPage(object):
 
 		import qshot.gui.create_entities as cr
 		gui = cr.show_dialog(self.widget, self.app18, self.page_type,
-				             project=self.projectname)
+		                     project=self.projectname)
 		gui.after_save.connect(callback)
 		self._pageWindows.setdefault('createEntity',[])
 		self._pageWindows['createEntity'].append(gui)
@@ -1461,19 +1457,19 @@ class PageConfig(sdict):
 		#	def __init__(self,
 		#         initialView = '',
 		#         junior = False,
-        #
+		#
 	    #         overrideSavedGrouping = False, # grouping branch only
 	    #         defaultGrouping = None,
-        #
+		#
 	    #         sort2016 = None,
 	    #         defaultSorting = None,
-        #
+		#
 		#         colors = None, # not implemented
 	    #         dark = True,
 	    #         focusShit = True,
 		#         thumbnailRatio = 1,
 	    #         addCustomColumns = False,
-        #
+		#
 		#         lazy = False,
 	    #         objectName2018 = '',
 	    #         logName = '',
@@ -1518,7 +1514,7 @@ def __onSwitchTabsRight(self, tabnum):
 	className = activeTab.__class__.__name__
 	if className == 'NoteWidget':
 		if selected:
-			# stupid ugly hack shit
+			# stupid ugly hack
 			self.loadManager.loadNotes(selected[0])
 		else:
 			self.noteApp.clear_context()
