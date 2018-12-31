@@ -1,4 +1,5 @@
-import os
+import os, time
+import datetime as dt
 from qshot import constants as c
 from qshot.entities.shot.page.shot_toolbar import *
 import qshot.qt.qtwidgets as qtw
@@ -40,6 +41,8 @@ class ToolBar(ToolBar):
 			[b.setFixedSize(24,24) for b in (self._qubeButt,self.openButton, self.playButton)]
 
 		self.addWidget(QtGui.QLabel('  '))
+		self.syncLabel = SyncLabel(self)
+		self.addWidget(self.syncLabel)
 
 		if not isRenderPage:
 			self.arnoldCheckBox = QtGui.QCheckBox('Render Only ')
@@ -118,3 +121,60 @@ shot has been failing on the farm.<br><br>
 <b>Cpu Hours</b>: Total hours spent rendering - including retries."""
 		QtGui.QMessageBox.information(self, 'Help', text,
 		                              QtGui.QMessageBox.Ok)
+
+
+class SyncPointThread(QtCore.QThread):
+	got_date = QtCore.Signal(str, unicode)
+	def __init__(self, parent):
+		super(SyncPointThread, self).__init__(parent)
+		self.sleep = 300
+
+	def run(self):
+		while 1:
+			text, tip = self._get_syncpoint_text()
+			self.got_date.emit(text, tip)
+			time.sleep(self.sleep)
+
+	def _get_syncpoint_text(self):
+		import qshot.programs.qube.qube_cache as qube_cache
+		import qshot.lib.helpers as h
+		syncpoint = qube_cache.get_syncpoint(scoped_session=True)
+		text = syncpoint['updated_at'].strftime('Synced %H:%M')
+		return text, syncpoint['text']
+
+class SyncLabel(QtGui.QPushButton):
+	def __init__(self, parent):
+		super(SyncLabel, self).__init__(parent)
+		self.setText('')
+		self.setFixedHeight(20)
+		self.setFlat(True)
+
+		self.thread = SyncPointThread(self)
+		self.thread.start()
+		self.thread.got_date.connect(self.update)
+		self.clicked.connect(self.runSync)
+
+	def runSync(self):
+		self.setText('Running Sync...')
+		self.setCursor(Qt.BusyCursor)
+		QtGui.QApplication.processEvents()
+		QtCore.QTimer.singleShot(3000, lambda: self.setCursor(Qt.ArrowCursor))
+		import qshot.programs.qube.qube_cache as qube_cache
+		start_sync = dt.datetime.now().strftime('Synced %H:%M')
+		qube_cache.main()
+		self.update(start_sync, '')
+		self.setCursor(Qt.ArrowCursor)
+		QtGui.QApplication.processEvents()
+
+	def update(self, title, tooltip):
+		self.setIcon(qicons.actions.sync.QIcon)
+		self.setText(title)
+		self.setToolTip(tooltip)
+
+##	def showEvent(self, e):
+##		print('SHOW NIGGER')
+##		super(SyncLabel, self).showEvent(e)
+##
+##	def hideEvent(self, e):
+##		print('HIDE NIGGER')
+##		super(SyncLabel, self).hideEvent(e)

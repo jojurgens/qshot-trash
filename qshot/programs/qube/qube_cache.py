@@ -30,6 +30,22 @@ def __get_syncpoint():
 
 	return qube_highest, cache_highest
 
+def get_syncpoint(scoped_session=False):
+	activity = sqh.execute("SELECT * FROM activity"
+	                       " WHERE project_id=-1 AND `group`='qube_cache'",
+	                       precommit=not scoped_session,
+	                       scoped_session=scoped_session)
+	return activity[0]
+
+def set_syncpoint(date, qube_id):
+	activity = get_syncpoint()
+	updated_at = date.strftime('%Y-%m-%d %H:%M:%S')
+	text = 'Synced to %i at %s' % (qube_id, updated_at)
+	stmnt = ("UPDATE Activity SET `text`='%s', updated_at='%s' WHERE id=%i"
+	         % (text, updated_at, activity['id']))
+	sqh.execute(stmnt)
+	print stmnt
+
 def cache_job(qube_jobs, count_offset=0, total_count=0):
 	"""
 	Create new jobs in cache, then run ``update_jobcache() on given jobs
@@ -231,7 +247,7 @@ def _update_tally(qjob, cjob):
 			       .format(k=k, old=cjob[k], new=tally[k], jobid=qjob['id']))#, jobname=qjob['name']))
 
 
-def main(jobids=None, updatedAfter=60, chunksize=100, **kwargs):
+def main(jobids=None, updatedAfter=None, chunksize=100, **kwargs):
 	"""
 	Save various info about Qube jobs in Qshot's RenderJob table.
 	Either pass list of jobs/job ids, or use ``updatedAfter`` to specify a
@@ -249,6 +265,8 @@ def main(jobids=None, updatedAfter=60, chunksize=100, **kwargs):
 		#if isinstance(updatedAfter, int):
 		#	updatedAfter = dt.datetime.now() - dt.timedelta(minutes=updatedAfter)
 		#elif updatedAfter is not None:
+		if updatedAfter is None:
+			updatedAfter = get_syncpoint()['updated_at']
 		assert isinstance(updatedAfter, (dt.date, dt.datetime))
 
 		jobids = qdb.jobquery_wait_retry(basicFields=['id','name'],
@@ -259,7 +277,10 @@ def main(jobids=None, updatedAfter=60, chunksize=100, **kwargs):
 		print('qube_cache %s:  %i jobs in %s sec (updated after %s)'
 		      % (dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S'),
 		         len(jobids), round(time.time()-tm, 3), updatedAfter))
-
+	if not jobids:
+		qube_highest = qdb.execute_query('SELECT id FROM job ORDER BY id DESC LIMIT 1')
+		set_syncpoint(dt.datetime.now(), qube_highest[0]['id'])
+		return
 	# Divide fetched job ids into `chunksize` number of jobs to process at a time
 	chunks = [jobids[x:x+chunksize] for x in xrange(0, len(jobids), chunksize)]
 
@@ -267,6 +288,7 @@ def main(jobids=None, updatedAfter=60, chunksize=100, **kwargs):
 	for i, chunk in enumerate(chunks):
 		# Get the actual Qube jobs in this chunk.
 		tm = time.time()
+		start_sync = dt.datetime.now()
 		jobs = qb.jobinfo(id=chunk, agenda=True, subjobs=SAVE_CACHE)
 		print('\nQUBE API: %i jobs in %s sec - (chunk %i of %i, %i total)'
 		      % (len(chunk), round(time.time()-tm, 3), i+1, len(chunks), len(jobids)))
@@ -276,13 +298,14 @@ def main(jobids=None, updatedAfter=60, chunksize=100, **kwargs):
 		# by whichever script does whatever
 		cache_job(jobs, count_offset=count_offset, total_count=len(jobids))
 		count_offset += len(jobs)
+		set_syncpoint(start_sync, chunk[-1])
 
 if __name__=='__main__':
 	from util import _magic_datehack
 	if len(sys.argv)==2:
 		updated_after = _magic_datehack(sys.argv[1])
 	else:
-		updated_after = _magic_datehack(6)
+		updated_after = None
 
 	try:
 		main(updatedAfter=updated_after)
