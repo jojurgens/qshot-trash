@@ -11,10 +11,8 @@ import qshot.icons2 as qicons
 import qshot.config as CONFIG
 import qshot.config.tasks as config_tasks
 import qshot.gui.tagEditor2 as tagEditor
-import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.gui.columns.icon_columns as icon_columns
 from qshot.entities.version.page.version_cell import VersionErrorsColumn, EntityCell, VersionMasterDelegate
-import qshot.entities.version.page.version_cell as version_cell
 import qshot.qgrid2.delegates as qgrid_delegates
 import qshot.qgrid2.columns as qgrid_columns
 
@@ -119,12 +117,12 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ('name',                    '',                 'str',      True,   {'hidden': not K4,
 		                                                                         'private': not K4,
 		                                                                         'html': True,
-		                                                                         'cellClass': version_cell.TakeCodeCell,
+		                                                                         'cellClass': TakeCodeCell,
 		                                                                         'cellDelegateClass':qgrid_delegates.HtmlDelegate,
 		                                                                        }),
 		    ('code',                    '',                 'str',      False,  {'hidden': False,
 		                                                                         'html': True,
-		                                                                         'cellClass': version_cell.TakeCodeCell,
+		                                                                         'cellClass': TakeCodeCell,
 		                                                                         'cellDelegateClass':qgrid_delegates.HtmlDelegate,
 		                                                                        }),
 
@@ -149,8 +147,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ('Shot>cut_duration',       'Shot Length',      'int',      False,  {'hidden': K4,  'columnGroup': 'Editorial'}),
 
 ##		    ('head',                    'Head In',          'int',      False,  {'hidden': True,  'columnGroup': 'Editorial', 'private': K4}),
-		    ('cut_in',                  'Shot In',          'int',      False,  {'hidden': not K4,    'columnGroup': 'Editorial', 'cellClass': qgrid_entities.IntCell}),
-		    ('cut_out',                 'Shot Out',         'int',      False,  {'hidden': not K4,    'columnGroup': 'Editorial', 'cellClass': qgrid_entities.IntCell}),
+		    ('cut_in',                  'Shot In',          'int',      False,  {'hidden': not K4,    'columnGroup': 'Editorial'}),
+		    ('cut_out',                 'Shot Out',         'int',      False,  {'hidden': not K4,    'columnGroup': 'Editorial'}),
 		    ('cut_in_tc',               'TC In',            'str',      False,  {'hidden': not K4,   'columnGroup': 'Editorial', 'private': not K4}),
 		    ('cut_out_tc',              'TC Out',           'str',      False,  {'hidden': not K4,   'columnGroup': 'Editorial', 'private': not K4}),
 ##		    ('tail',                    'Tail Out',         'int',      False,  {'hidden': True,  'columnGroup': 'Editorial', 'private': K4}),
@@ -231,3 +229,48 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 	def setColumnColors(self):
 		import qshot.entities.shot.page.shot_columns as shot_columns
 		shot_columns.setColumnColors(self)
+
+
+class TakeCodeCell(qgrid_data.Cell):
+	def setCellData(self):
+		# slate: A056 take: C016 date: 160331 R10R
+		# A056C016_160331_R10R
+		key = self._columnConfig.code
+		code = self._rowSourceData[key]
+		tokens = code.split('_')
+		if self._rowSourceData['projectname'] == 'knerten4':
+			if ' - ' in code and self._rowSourceData['status'] in('ip','rej'):
+				seq, code = code.split(' - ')
+				text = ('<font color=grey>seq {seq} - <font color=lightblue>{slate}</font>'
+			            '<font color=#3c6> {take}</font> '
+			            '<font color=#cf6>{date}</font> {whatev}').format(seq=seq,
+			                                                              slate=code[:4],
+			                                                              take=code[4:8],
+			                                                              date=code[9:15],
+			                                                              whatev=code[16:])
+			else:
+				text = ('<font color=grey><font color=lightblue>{slate}</font>'
+			            '<font color=#3c6> {take}</font> '
+			            '<font color=#cf6>{date}</font> {whatev}').format(slate=code[:4],
+			                                                             take=code[4:8],
+			                                                             date=code[9:15],
+			                                                             whatev=code[16:])
+		elif len(tokens)==4:
+			seq, shot, layer, take = tokens
+			text = ('<font color=grey><font color=lightblue>{seq}_<b>{shot}</b></font>_'
+		            '<font color=#3c6>{layer}</font>_'
+		            '<font color=#cf6>{take}</font>').format(**locals())
+		##         '<font color=#e589ea>{exposure}</font>').format(**locals())
+		else:
+			try:
+				if tokens[0][0]+tokens[0][4] + tokens[1][0]+tokens[1][4]==u'q.s.':
+					text = ('<font color=lightblue>{0}_<b>{1}</b></font><font color=#cf6>_{2}</font>'
+				            .format(tokens[0], tokens[1], '_'.join(tokens[2:])))
+				else:
+					text = code
+			except:
+				text = code
+
+		self.value_display = text
+		self.value_sort = code
+		return text

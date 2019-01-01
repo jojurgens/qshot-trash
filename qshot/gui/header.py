@@ -114,8 +114,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			# is still being tested, so won't spend too much time on it at this point
 			self._menuBar_toolmenu = self.toolMenu#self._addToolMenu()
 			self._menuBar_toolmenu.setTitle('Tools')
-			#self._menuBar_toolmenu.setStyleSheet('background-color:rgb(245,245,245);color:rgb(40,40,40)')
-			self.menuBar.addMenu(self._menuBar_toolmenu)
+ 			self.menuBar.addMenu(self._menuBar_toolmenu)
 			#self.menuBar.addMenu(self._menuBar_toolmenu.debugMenu)
 
 			kw = {'app': self.appx, 'parent': self.centralwidget}
@@ -432,11 +431,6 @@ QMenu::indicator {
 		menu.show_database_connections.connect(
 			lambda: misc.show_database_connections(self._parent))
 
-		def show_database_queries():
-			LOG.nag('')
-			misc.show_database_queries(self._parent)
-		menu.signal_show_database_queries.connect(show_database_queries)
-
 		menu.show_about_qshot.connect(
 			lambda: misc.show_about_qshot(self._parent))
 		return menu
@@ -523,16 +517,6 @@ QMenu::indicator {
 					widget = getattr(self, k)
 					widget.setMinimumWidth(widget.width()+10)
 
-	# show renderpage - dont know where this belongs
-	"""		if project['code'] not in [
-		    'Amnesty_international', 'aukrust_maaneferd', 'elias', 'hakkebakke', 'knerten4',
-		    'knutsen', 'Kongsberg_DC', 'kongsberg_ics', 'kongsberg_kda', 'kongsberg_protector',
-		    'kongsberg_UAE', 'Kreftforeningen_krafttak', 'Kuddle_2016', 'kutoppen', 'morkel',
-		    'nsb_app_2017', 'odd', 'olsenbanden_2016', 'pode', 'pondus', 'rulletrappen',
-		    'solan2', 'solan3', 'stratos_melky']:
-			#SELECT projectname FROM renderjob GROUP BY projectnameolsenbanden_2016
-			self.pageLink_Render.hide()
-	"""
 	def _update_projectbutton(self, project, showCow=True):
 		LOG.nag(project['code'])
 		if project['code']=='qshot_test_project':

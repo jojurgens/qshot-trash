@@ -273,33 +273,13 @@ class ShotVersionDateBox(VersionDateBox):
 			return
 
 		extra_filters = [
-		    ['project_id', 'is', self.config_page.project['id']],
-		    ['master', 'is', True]]
+		    ['project_id', 'is', self.config_page.project['id']]]
+		# Removed ['master', 'is', True] clause. Do we want this?
+		# Removed functionality for using same step as is selected in page. Too much magic!
 
 		selectedSteps = [x.code for x in self.gui.w_step.getCheckedData()]
 		if selectedSteps:
 			extra_filters.append(['step', 'is', selectedSteps])
-
-		# Use whichever step is selected in the main page. Kind'a makes sense,
-		# but too much secret sauce, so disable. Could possibly set step combo
-		# in box to same as page step, but again - no one will realise what is
-		# happening
-		##step = ''
-		##import qshot.gui.pages._stuff as stuff
-		##parent = self.parent()
-		##for i in range(20):
-		##	if isinstance(parent, stuff.EntityPage_mainWidget):
-		##		step = parent.daddy.step
-		##		break
-		##	parent = parent.parent()
-
-		# Do we even want to auto-omit certian steps from filter? Again, it's
-		# too obscure and impossible for user  to know what is happening
-		##extra_filters.append(['step', 'is_not', ['assetsim',
-	    ##                                         'vfx',
-	    ##                                         'cache_anim']]) # dbconfig
-		##elif step:
-		##	extra_filters.append(['step', 'is', step])
 
 		if conditions['operator']=='all':
 			conditions['conditions'].extend(extra_filters)

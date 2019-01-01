@@ -9,7 +9,6 @@ import qshot.config.tasks as config_tasks
 import qshot.gui.columns.icon_columns as icon_columns
 from qshot.gui.columns.status import StatusColumn
 import qshot.gui.columns.entity_columns as entity_columns
-import qshot.entities.qgrid_entities as qgrid_entities
 from qshot.entities.version.page.version_cell import VersionColumn, VersionErrorsColumn
 import qshot.entities.task.page.task_menu as task_menu
 import qshot.entities.task.page.task_summary as task_summary

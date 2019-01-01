@@ -1,15 +1,10 @@
 import os, sys
 from qshot import Path, USERNAME
-from qshot.qt import QtCore as Qc
-from qshot.qt import QtGui as Qu
-from qshot.qt import Qt
-QtCore, QtGui = Qc, Qu
-
+from qshot.qt import QtGui, QtCore
 import qshot.icons2 as qicons2
 from qshot.qt.qthelpers import makeAction
 import qshot.loggers
 import qshot.gui.menus
-import qshot.gui.tooltips as help
 
 
 # task menu, version menu, are almost the same
@@ -69,12 +64,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		self.makeAction("Submit Knerten Denoise",
 	                    lambda *x: self.submitDenoise())
-##		self.makeAction('Rvio: Exr to jpg',
-##		                lambda *x: self.rvio_command('exr_to_jpg'),
-##		                icon = qicons2.apps.rv)
-##		self.makeAction('Rvio: Jpg to mov',
-##		                lambda *x: self.rvio_command('exr_to_jpg'),
-##		                icon = qicons2.apps.rv)
 
 	def jump_to_shotlist(self, *x):
 		sequence_ids = [q.sourcedata['sequence_id'] for q in self.selected]
@@ -104,7 +93,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			QtGui.QMessageBox.information(self, 'AssPath',
 			                              'Could not find\n' + '\n'.join(missing),
 			                              QtGui.QMessageBox.Ok)
-
 
 	def purgeMove(self, action):
 		ids = [q.sourcedata['id'] for q in self.selected]
@@ -137,54 +125,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		versions = [slected.sourcedata for slected in self.selected]
 		for vrs in versions:
 			denoise.submit_knerten_denoise(vrs)
-
-
-
-##	def move(self, *x):
-##		reply = QtGui.QMessageBox.critical(self, 'Death Murder Kill',
-##		                                   ('Are you absolutely sure about this?\n'
-##		                                    'The files will be REMOVED from the server!'),
-##		                                   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-##		                                   QtGui.QMessageBox.No)
-##		if reply==QtGui.QMessageBox.Yes:
-##			ids = [q.sourcedata['id'] for q in self.selected]
-##			purgepy = qshot.ROOT + '/entities/version/purge_frames.py'
-##			command = purgepy + ' move '.join(map(str, ids))
-##
-##			bat = Path('R:/purgatory/history/purge_versions.bat')
-##			bat.write(command)
-##			bat.startfile()
-##
-##			if USERNAME in ('jo','joju'):
-##				clipboard = QtGui.QApplication.clipboard()
-##				clipboard.setText(command)
-##
-##
-			#import os
-			#os.system(purgepy + ' ' + ' '.join(map(str, ids)))
-#		vact.purge(self, self.selectedEntities())
-##			commands = []
-##			bat = Path('R:/purgatory/history/purge_versions.bat')
-##			bat = bat.append_date(now=True)
-##
-##			for v in versions:
-##				source = (v['path_root']+'/'+v['path_base']).replace('\\','/')
-##				dest = source.replace('N:/', 'R:/purgatory/N/').replace('n:/', 'R:/purgatory/N/')
-##				sourcedir = Path(source).parent
-##				destdir = Path(dest).parent
-##				print source
-##				print dest
-##
-####				log = Path('R:/purgatory/history/{code}--{id}--.txt'.format(**v))
-####				log = log.append_date().replace('--_','--').write('')
-####				log
-##				commands.append('robocopy /MOVE "{sourcedir}" "{destdir}" /E'\
-##				                .format(**locals()))
-####				                '/E /LOG:"{log}"').format(**locals()))
-##			print '\n'.join(commands)
-##			bat.write('\n'.join(commands))
-##			import os
-##			os.system.startfile()
 
 	def loadSiblings(self, *x):
 		import qshot.entities.version.page.version_actions as vact
@@ -231,7 +171,6 @@ class DuplicateVersionDialog(QtGui.QDialog):
 				raise type(err), err, sys.exc_info()[2]
 
 			super(DuplicateVersionDialog, self).accept()
-
 
 
 def rv_compare(widget, what):

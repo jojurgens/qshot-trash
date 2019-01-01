@@ -15,7 +15,6 @@ from qshot.lib.dicts import sdict, odict
 _ = sdict
 import qshot.icons2 as _qicons
 from . import step as cnf_step # circular import
-import qshot.loggers as _loggers
 import qshot._timing as _timing
 from qshot.config.tasks.step_status_config import STEP_STATUS_CONFIG, get_step_icon, STATUS_CODES_NAMES
 
@@ -173,15 +172,6 @@ class Status(sdict):
 			self.id = self.__class__.STATUS_IDS
 			self.__class__.STATUS_IDS += 1
 
-##	def __add__(self, other):
-##		if isinstance(other, basestring):
-##			return self.code + other
-##		elif isinstance(other, self.__class__):
-##			return self.code + other.code
-##		else:
-##			raise TypeError("cannot concatenate '%s' and '%s' objects" \
-##			                % (self.__class__.__name__, other.__class__.__name__))
-
 	def __str__(self):
 		return self.code
 
@@ -286,8 +276,6 @@ class Statuses(sdict):
 		return super(Statuses, self).__getattr__(key)
 
 
-
-
 class GalleryStatuses(Statuses):
 	def _init(self):
 		super(GalleryStatuses, self)._init()
@@ -322,19 +310,6 @@ def get_all_statuses(): # 2.6.5
 def get_statuses(entity_type, projectname, step='', caller=''):
 	if not STATUSES._inited:
 		STATUSES._init()
-
-##	global STATUS_TOTAL_TIME
-	tm = time.time()
-	#print 'get_statuses', caller
-##	from qshot.sql.model import TABLES
-##	if entity_type not in TABLES.keys():
-##		raise qshot.exc.ArgumentError('entity_type')
-
-##	if entity_type == 'Shot':
-##		#status_list = STATUSES._projects.get(projectname, {}).get('Shot', []) # first see if a specific list of statuses have been defined for entities of given type on given project
-##		#if not status_list:
-##		status_list = _get_cached_statuses('Shot', projectname) # figure out statuses.
-
 	if entity_type=='Task':
 		task_statuses = STEP_STATUS_CONFIG.tasks.get(projectname, {}).get('status', {}).get('Task',{})
 		codes = task_statuses.get(step)
@@ -349,14 +324,6 @@ def get_statuses(entity_type, projectname, step='', caller=''):
 
 	else:
 		status_list = _get_cached_statuses(entity_type, projectname)
-##		STATUSES._projects.setdefault(projectname, sdict())
-##		status_list = STATUSES._projects[projectname].get('Take', [])
-##		if not status_list:
-##			status_list = STEP_STATUS_CONFIG.status.default.Take
-##			status_list = _map_statuslist(status_list)
-##			for i, st in enumerate(status_list):
-##				print i, st, st.code, st.progress
-##			STATUSES._projects[projectname]['Take'] = status_list
 
 	# Annoying bug on knutsen/shot status - fix later
 	for i, st in enumerate(status_list):
@@ -366,8 +333,6 @@ def get_statuses(entity_type, projectname, step='', caller=''):
 	# do some standard cleanup (hacky)
 	if step=='design':
 		status_list = [st for st in status_list if st.code not in ['tchk','tfix']]
-##	STATUS_TOTAL_TIME += round(time.time()-tm, 3)
-##	print 'STATUS_TOTAL_TIME', STATUS_TOTAL_TIME, '%s %s %s - caller: %s' % (entity_type, projectname, step, caller)
 	return status_list
 
 
@@ -462,7 +427,6 @@ def _map_statuslist(status_list, step='', unique=False):
 				progresses.append(progress * -1)
 			except:
 				progresses.append(0)
-		#progresses.reverse()
 		for i, pr in enumerate(progresses):
 			status_list[i].progress = pr
 

@@ -1,19 +1,10 @@
 __all__ = ['Step', 'Steps3', 'STEPS3',
            'get_artists', 'get_steps3', 'get_steps', 'get_steps_all',
            'get_step_icon', 'get_task_link_type', 'sort_tasks_by_step']
-
-# ------------------------------------------------------------------------------
-# set sys.path
-import time,os,sys,imp
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-imp.load_module('startup', *imp.find_module('startup', [x])).startup()
-# ------------------------------------------------------------------------------
+import time
 import qshot
 from qshot.lib.dicts import sdict, odict
 _ = sdict
-import qshot.icons2 as _qicons
 import qshot.loggers as _loggers
 from qshot.config.tasks.step_status_config import STEP_STATUS_CONFIG, CLEAN, VFX, get_step_icon
 
@@ -76,10 +67,6 @@ class Step(str):
 	def __lt__(self, other):
 		"""Steps are weighted from first to last in pipeline. The first step has the lowest weight"""
 		return self.weight < other.weight
-
-
-
-
 
 
 class _Steps(sdict):
@@ -145,7 +132,6 @@ class Steps3(_Steps):
 				step.weight = i
 				self[entity_type][code] = step
 				self['_all'][code] = step
-		self
 
 	def __getitem__(self, key):
 		if key in ('', None):
@@ -156,19 +142,7 @@ class Steps3(_Steps):
 			return getattr(self, 'Shot')
 		return getattr(self, key)
 
-
 	def _map_steps(self, steps, entity_type):
-		#2.6.6:
-		##steps_cleaned = []
-		##for code in steps:
-		##	st = self[entity_type].get(code)
-		##	if st:
-		##		steps_cleaned.append(st)
-		##	else:
-		##		unknown_step = Step(code)
-		##		steps_cleaned.append(unknown_step)
-		##return steps_cleaned
-		# 3.0 manual:
 		steps_cleaned = []
 		for entry in steps:
 			if isinstance(entry, dict):
@@ -190,7 +164,7 @@ class Steps3(_Steps):
 		return steps_cleaned
 
 	def get(self, entity_type, projectcode=None, playable=False, step=''):
-		if isinstance(projectcode, int):
+		if isinstance(projectcode, (int, long)):
 			import qshot.api.cache as cache
 			projectcode = cache.ProjectCache.get(projectcode).code
 
@@ -223,10 +197,6 @@ class Steps3(_Steps):
 				return []
 			if not steps:
 				steps = STEP_STATUS_CONFIG.tasks['default'].get('steps', {}).get(entity_type, [])
-
-##			if projectcode == 'hakkebakke' and entity_type=='Asset':
-##				return self.get_NEW_steps(entity_type, steps, playable)
-
 			steps = self._map_steps(steps, entity_type)
 
 		else: # if not projectcode
@@ -272,8 +242,6 @@ class Steps3(_Steps):
 				                % (st, str(type(st)).split("'")[1].split("'")[0]))
 
 		return steps
-
-
 
 
 def get_task_link_type(task):
@@ -335,8 +303,6 @@ if __name__=='__main__':
 	comp = [x for x in steps if x=='comp'][0]
 	assert sorted([anim, comp, layout]) == [layout, anim, comp]
 
-	#all_statuses  = get_statuses('', '',  '')
-	#all_steps  = get_steps('', '',  '')
 	hakke_steps  = get_steps3('Asset', 'hakkebakke',  '')
 	sortsteps = sorted(steps)
 

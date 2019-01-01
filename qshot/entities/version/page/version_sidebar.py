@@ -8,8 +8,7 @@ import qshot.api.db as db
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox
-#import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
-#import qshot.entities.task.page.task_sidebar_box as task_sidebar_box
+import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
 import qshot.entities.version.page.version_filter_presets as filter_presets
 import qshot.config.tasks as config_tasks
 
@@ -58,9 +57,7 @@ class SideBar(sidebar.SideBar):
 
 	def _boxConfig2018(self):
 		bx18 = qshot.odict()
-
-		import qshot.gui.sidebar.sidebar_seqlist as sb
-		bx18['seqlist'] = {'boxClass': sb.Box_SeqList,
+		bx18['seqlist'] = {'boxClass': sidebar_seqlist.Box_SeqList,
 		                   'boxTitle': 'Sequence'}
 
 		# ---------------------------------------------------------------------
@@ -72,6 +69,7 @@ class SideBar(sidebar.SideBar):
 		   and any([x['code']=='light' for x in steps3]):
 			for i, x in enumerate(steps3):
 				if x['code']=='light':
+					qshot.RAISE_HELL('yo')
 					steps3[i] = config_tasks.STEPS3.get('Shot', step='render')
 		steps3 = [(st.name, st.icon) for st in steps3]
 
@@ -138,25 +136,7 @@ class SideBar(sidebar.SideBar):
 		    'boxTitle': 'Tags',
 		    'boxSuper': 'ListFilterBox'
 		}
-		# 2.7.4
-		"""
-		import qshot.api.requests as requests
-		tags = requests._sidebar_get_stuff('Version', 'tagstr',
-		                                   self.config_page['project']['code'])
-		self.boxes['tags'] = sidebar.FilterBox(self, 'tagstr',
-		                                       self._WIDGETNAMEX+'/box/tags',
-		                                       tags,
-		                                       setHeightFromItemCount=True)
-		self.accordions['tags'] = ADD('tags', 'Tags', self.boxes['tags'])
 
-		# @dkdl391 - Refresh Version tag box after edit - too broken at the moment
-		##APP = qshot._get_app_from_parent(self.parent())
-		##APP.register_widget('Version', self.config_page['project']['id'],
-		##		            'tagListWidget', self.boxes['tags'].listWidget)
-        ##
-        ##
-		# ----------------------------------------------------------------------
-		"""
 		# ---------------------------------------------------------------------
 
 		boxCollapse = self.sideBarPrefs.get(c.sidebar_boxCollapsed, [])
@@ -187,10 +167,6 @@ class SideBar(sidebar.SideBar):
 				if 'bg*' not in layers:
 					layers.append('bg*')
 				continue
-##			if layer['layer'] in ('foam','smoke','splash',):
-##				if 'misc*' not in layers:
-##					layers.append('misc*')
-##				continue
 
 			if 'fx' in layer:
 				if 'fx*' not in layers:
@@ -224,9 +200,6 @@ class SideBar(sidebar.SideBar):
 			if 'preset' in settings and settings['preset'] in filter_presets.PRESET_NAMES:
 				qth.setValue2(self.presetCombo, settings['preset'])
 
-##	def applySidebarSettings(self, *args, **kwargs): # breakpoint
-##		sidebar.SideBar.applySidebarSettings(self, *args, **kwargs)
-
 
 class StepBox(sidebar_box2.ListFilterBox):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.StepBox')
@@ -259,16 +232,6 @@ class StatusBox(sidebar_box2.ListFilterBox):
 			elif not statuses and hasattr(self, 'hidePurgedCheckbox')\
 			   and self.hidePurgedCheckbox.isChecked():
 				return ['status','is_not', ['purge','purged']]
-
-##		tags = self.listWidget.selectedItems()
-##		tags = [x.text() for x in tags]
-##		if tags:
-##			return {
-##	            'operator': 'all',
-##	            '_hello': '302ui202',
-##	            'conditions': ['tagstr','is',tags]
-##	        }
-##		return {}
 
 	def saveBoxSettings(self, caller=''): # version.Status
 		settings = {'hide_purged': self.hidePurgedCheckbox.isChecked()}
@@ -337,6 +300,6 @@ class ErrorBox(sidebar_box2.ListFilterBox):
 
 if __name__ == '__main__':
 	sidebar._demo(SideBar, {'projectname': 'solan2',
-	                        'project': {'code':'solan2','id':409, 'technique':'3d'},
+	                        'project': {'code':'sabeltann','id':1003, 'technique':'3d', 'status': 'Active'},
 	                        'name':'solan2',
 	                        'page_type':'Version'})

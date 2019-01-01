@@ -3,25 +3,20 @@ import qshot
 import qshot.gui.columns.status
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
-import qshot.entities.qgrid_entities as qgrid_entities
-import qshot.gui.columns.icon_columns as icon_columns
+import qshot.qgrid2.delegates as qgrid_delegates
+import qshot.qgrid2.columns as qgrid_columns
 from qshot.entities.version.page.version_cell import VersionErrorsColumn, EntityCell, VersionMasterDelegate
 import qshot.entities.version.page.version_cell as version_cell
+import qshot.entities.shot.page.shot_columns as shot_columns
 import qshot.gui.columns.editorial_columns as editorial_columns
-import qshot.qgrid2.delegates as qgrid_delegates
 from qshot.qt.color import Color2
 import qshot.config.layers as cnf_layers
 import qshot.gui.tagEditor2 as tagEditor
-import qshot.gui.columns.editorial_columns as editorial_columns
-from qshot import Path
 
-import qshot.qgrid2.columns as qgrid_columns
-import qshot.qgrid2.data as qgrid_data
-import qshot.qgrid2.delegates as qgrid_delegates
 
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
-DEV = qshot.USERNAME == 'jo'
+DEV = qshot.DEV
 LAYERS_CACHE = {}
 
 def get_layers(parent, option, index):
@@ -30,13 +25,13 @@ def get_layers(parent, option, index):
 	                                  project['technique'])
 
 
-class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid_entities.grid_delegate as delegate
+class ColumnConfig(qgrid_columns.ColumnConfig):
 	__debug = qshot.loggers.register_logger(_LOGNAME + '.ColumnConfig').debug
 	def __init__(self, projectname='', gridConfig=None, **swallow):
 		self.__debug('')
 
 		_columns_config = [
-		    # code            name     type         edit    config
+		    # code              name   type       edit    config
 		    ('thumbnail',       '',    'filmstrip', False,  {'width':20}),
 		    ('id',              '',    'id',        False,  {'hidden': True, 'textColor': Color2('grey'), 'columnGroup':'Auditing'}),
 		    ('shot_id',         '',    'id',        True,   {'hidden': True, 'textColor': Color2('grey'), 'columnGroup':'Auditing'}),
@@ -83,14 +78,13 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid_entities.grid
 		    ('_html_summary_dates', 'Dates',      'str',    False,    {'html': True}),
 		    ('_html_summary_frames','Frames',     'str',    False,    {'html': True}),
 
-		    ('source_in',       '',              'int',     True,    {'cellClass': qgrid_entities.IntCell, 'columnGroup': 'Editorial'}),
-		    ('source_out',      '',              'int',     True,    {'cellClass': qgrid_entities.IntCell, 'columnGroup': 'Editorial'}),
+		    ('source_in',       '',              'int',     True,    {'columnGroup': 'Editorial'}),
+		    ('source_out',      '',              'int',     True,    {'columnGroup': 'Editorial'}),
 		    editorial_columns.TimeCodeColumn('source_in_tc',  editable=False, hidden=True, columnGroup = 'Editorial'),
 		    editorial_columns.TimeCodeColumn('source_out_tc', editable=False, hidden=True, columnGroup = 'Editorial'),
 
 
 		    ('length',          '',                'int',    False,    {'hidden': True,
-		                                                               'cellClass': qgrid_entities.IntCell,
 		                                                               'columnGroup': 'Editorial'}),
 		    ('rotate',          '',                'int',    True,     {'hidden': True}),
 
@@ -103,8 +97,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid_entities.grid
 		    ('_render_passes', 'Render Passes',   'str',    False,    {'hidden': True, 'columnGroup': 'Files'}),
 		    ('_filetypes',     'File Types',      'str',    False,    {'hidden': True, 'columnGroup': 'Files'}),
 		    ('missing_frameranges', 'Missing',  'str',      DEV,    {'hidden': True, 'private': not DEV, 'columnGroup': 'Files'}),
-		    #('equal_length',  'Equal Length',    'str',    False,    {'hidden': True}),
-		    #('overshoot',     'Overshoot',       'str',    False,    {'hidden': True}),
 		    ('audio_offset',   '',                'int',    True,     {'wordwrap': True, 'hidden': True}),
 		    ('audio',          '',                'str',    True,     {'wordwrap': True, 'hidden': True}),
 		    ('path_root',      '',                'str',    True,     {'wordwrap': False, 'hidden': True,  'columnGroup': 'Paths', 'showCellTooltip': True}),
@@ -144,7 +136,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid_entities.grid
 		                 'source_out_tc': 65,
 		                 'status': 43,
 		                 'step': 43,
-		                 #'updated_at': 70,
 		                 'thumbnail': 70}
 
 		no_grouping = ['_html_summary_dates','_html_summary_frames','missing_frameranges']
@@ -164,7 +155,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid_entities.grid
 				    'editable': editable,
 				    'width':    columns_width.get(code, 50),
 				    'hidden':   config.get('hidden', False),
-				    #'tooltip':  config.get('tooltip', tooltips.get(code, ''))
 				}
 				if config:
 					col.update(config)
@@ -181,51 +171,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid_entities.grid
 		self.setColumnColors()
 
 	def setColumnColors(self):
-		import qshot.entities.shot.page.shot_columns as shot_columns
 		shot_columns.setColumnColors(self)
 
-# slate: A056 take: C016 date: 160331 R10R
-# A056C016_160331_R10R
-def TAKE_CODE_setDATA(self):
-	key = self._columnConfig.code
-	code = self._rowSourceData[key]
-	tokens = code.split('_')
-	if self._rowSourceData['projectname'] == 'knerten4':
-		if ' - ' in code and self._rowSourceData['status'] in('ip','rej'):
-			seq, code = code.split(' - ')
-			text = ('<font color=grey>seq {seq} - <font color=lightblue>{slate}</font>'
-				    '<font color=#3c6> {take}</font> '
-				    '<font color=#cf6>{date}</font> {whatev}').format(seq=seq,
-			                                                          slate=code[:4],
-			                                                          take=code[4:8],
-			                                                          date=code[9:15],
-			                                                          whatev=code[16:])
-		else:
-			text = ('<font color=grey><font color=lightblue>{slate}</font>'
-				    '<font color=#3c6> {take}</font> '
-				    '<font color=#cf6>{date}</font> {whatev}').format(slate=code[:4],
-				                                                     take=code[4:8],
-				                                                     date=code[9:15],
-				                                                     whatev=code[16:])
-	elif len(tokens)==4:
-		seq, shot, layer, take = tokens
-		text = ('<font color=grey><font color=lightblue>{seq}_<b>{shot}</b></font>_'
-			    '<font color=#3c6>{layer}</font>_'
-			    '<font color=#cf6>{take}</font>').format(**locals())
-	##         '<font color=#e589ea>{exposure}</font>').format(**locals())
-	else:
-		try:
-			if tokens[0][0]+tokens[0][4] + tokens[1][0]+tokens[1][4]==u'q.s.':
-				text = ('<font color=lightblue>{0}_<b>{1}</b></font><font color=#cf6>_{2}</font>'
-				        .format(tokens[0], tokens[1], '_'.join(tokens[2:])))
-			else:
-				text = code
-		except:
-			text = code
-
-	self.value_display = text
-	self.value_sort = code
-	return text
 
 def layerValidator(widget, rowData, value):
 	valid, message = cnf_layers.validate_layer_name(
@@ -247,16 +194,6 @@ def dataSetter_code(item, rowObject, colConfig, rowData):
 	          'sort': data['code']}
 	value = data['code']
 
-
-	# 2.37 CutPage
-	##if rowData['entity_type'] == 'Cut':
-	##	if 'Black Video' in data['code']:
-	##		result['display'] = '<font color=orange>Black Video</font>'
-	##		return result
-	##	shotname = data['shotname']
-	##	version  = data['version']
-	##else:
-	#shotname = data['shot']['code']
 	# temp hack while we're lazy loading shots
 	layer = data['layer']
 	step  = data['step']
@@ -266,11 +203,8 @@ def dataSetter_code(item, rowObject, colConfig, rowData):
 	else:
 		shotname = data['shot']['code']
 
-
 	text = value
-	#text = '<FONTCOLOR=grey>'+self.value+'</font>'
 
-	# --------------------------------------------------------------------------
 	# highlight shotname
 	if (shotname not in text
 	    and len(text)>12 and (text[0],text[4],text[6:8],text[11]) == ('q', '.', '_s', '.')):
@@ -287,8 +221,6 @@ def dataSetter_code(item, rowObject, colConfig, rowData):
 			return result
 
 		x, text = text.split(shotname)
-		#text =
-		#text = text.replace(shotname, '<FONTCOLOR=[LITEBLUE]>%s</font>'%shotname)
 		if 's00' in shotname:
 			shotname = ('<FONTCOLOR=[LITEBLUE]>%s<b>%s</b>'
 			            '<FONTCOLOR=[LITEBLUE]>%s</font>') % (shotname[:10], shotname[10:12], shotname[12:])
@@ -319,9 +251,6 @@ def dataSetter_code(item, rowObject, colConfig, rowData):
 			text = text.replace(k, '<FONTCOLOR=red>%s</font>'%k)
 	# --------------------------------------------------------------------------
 
-	##if rowData['entity_type'] == 'Cut'
-	##	text = text.replace('.mov', '<FONTCOLOR=grey>.mov</font>')
-
 	for spelling in ('volumetrics','volumetric','VolumeLight','volumeLight','Volume','volumes','Vol',):
 		if spelling in text:
 			text = text.replace(spelling, '<FONTCOLOR=#fc6>%s</font>'%spelling)
@@ -334,8 +263,6 @@ def dataSetter_code(item, rowObject, colConfig, rowData):
 			if layershort in text:
 				text = text.replace(layershort, '<FONTCOLOR=#fc6>%s</font>'%layershort)
 
-	##if rowData['entity_type'] == 'Cut' and version and version in text:
-	##	text = text.replace(version, '<FONTCOLOR=#cf6>%s</font>'%version)
 	# Add version to code, not to grouping value
 	result['group'] = text
 	if text[-5:-2] == '-v0':
@@ -351,11 +278,6 @@ def dataSetter_code(item, rowObject, colConfig, rowData):
 			if len(splot)==2:
 				result['group'] = splat[0]
 				text = '%s_<FONTCOLOR=#cf6>v0%s</font>_%s' % (splat[0], splot[0],splot[1])
-##			else:
-##				splot = splat[1].split('-')
-##				if len(splot)==2:
-##					text = '%s_<FONTCOLOR=#cf6>v0%s</font>-%s' % (splat[0], splot[0],splot[1])
-
 
 	if '_main-' in text and layer!='main':
 		text = text.replace('_main-', '_<FONTCOLOR=#B6B6B4>main</font>-') # gray cloud

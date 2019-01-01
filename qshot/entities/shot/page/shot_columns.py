@@ -10,7 +10,6 @@ from qshot.config import dbconfig as dconf
 import qshot.config.tasks as config_tasks
 import qshot.entities.version.page.version_cell as version_columns
 import qshot.entities.task.page.task_summary as task_summary
-import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.gui.tagEditor2 as tagEditor
 import qshot.gui.columns.status
 import qshot.gui.columns.path_columns as path_columns
@@ -82,19 +81,15 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    editorial_columns.EditSummaryColumn(columnGroup='Editorial'),
 
 		    ('cut_in',      '',             'int',  True,   {'hidden': not _MAYA,
-		                                                     'cellClass': qgrid_entities.IntCell,
 		                                                     'columnGroup': 'Editorial'}),
 		    ('cut_out',     '',             'int',  True,   {'hidden': not _MAYA,
-		                                                     'cellClass': qgrid_entities.IntCell,
 		                                                     'columnGroup': 'Editorial'}),
 		    editorial_columns.TimeCodeColumn('cut_in_tc',   editable=False, columnGroup='Editorial', hidden=not _MAYA),
 		    editorial_columns.TimeCodeColumn('cut_out_tc',  editable=False, columnGroup='Editorial', hidden=not _MAYA),
 
 		    ('edit_in',     '',             'int',  True,   {'hidden': not _MAYA,
-		                                                     'cellClass': qgrid_entities.IntCell,
 		                                                     'columnGroup': 'Editorial'}),
 		    ('edit_out',    '',             'int',  True,   {'hidden': not _MAYA,
-		                                                     'cellClass': qgrid_entities.IntCell,
 		                                                     'columnGroup': 'Editorial'}),
 		    editorial_columns.TimeCodeColumn('edit_in_tc',  editable=False, columnGroup='Editorial', hidden=not _MAYA),
 		    editorial_columns.TimeCodeColumn('edit_out_tc', editable=False, columnGroup='Editorial', hidden=not _MAYA),

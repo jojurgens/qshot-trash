@@ -21,7 +21,6 @@ LOG = register_logger(_LOGNAME)
 class ConfigMenu(QtGui.QMenu):
 	signal_restore_defaults = QtCore.pyqtSignal()
 	signal_save_settings = QtCore.pyqtSignal()
-	signal_show_database_queries = QtCore.pyqtSignal()
 	show_database_connections = QtCore.pyqtSignal()
 	show_about_qshot = QtCore.pyqtSignal()
 	signal_command = QtCore.Signal(str, object)
@@ -37,7 +36,7 @@ class ConfigMenu(QtGui.QMenu):
 
 		self.report_window = None
 		self.setTearOffEnabled(True)
-		icondir = r'C:\Users\Jo\Downloads\mattermost-webapp-master\images\emoji'
+
 		if qshot.USERNAME=='jo':
 			qth.makeAction(self, 'Wing Debug',
 				           lambda: self.appx.debug.wing_debug(),
@@ -284,14 +283,6 @@ class _DebugMenuActions(object):
 		qth.makeAction(menu, 'Switch CSS',
 		               lambda: parent.switchCSS())
 
-##		qth.makeAction(menu, 'DictEditor',
-##	                   self.showDictEditor,
-##		               qshot.ROOT_EXTERNAL + '/spyderlib-dictedit.png')
-
-##		qth.makeAction(menu, 'Api Docs...',
-##	                   lambda *x: os.startfile(r'"C:\qvisten_pipeline\qshot\external\spyderlib-py26\spyderlib\widgets\pydocgui.pyw"'),
-##	                   qicons.icons.kukmerke)
-
 		menu.shitACtion = qth.makeAction(menu, 'Show Timing Info',
 		                            lambda *x: self.showTimingInfo())
 
@@ -302,10 +293,6 @@ class _DebugMenuActions(object):
 		                            lambda *x: self.appx.orphans())
 
 		menu.addSeparator()
-
-##		qth.makeAction(menu, 'Show Database Queries',
-##		               lambda x: parent.signal_show_database_queries.emit(),
-##		               qicons.icons.database)
 
 		qth.makeAction(menu, 'Create Database Error',
 		               lambda *x: self.createDatabaseError(),
@@ -529,8 +516,6 @@ def on_saved_bug_report(mainwindow, note_id):
 	if mainwindow.pageManager.pages['Ticket']:
 		mainwindow.pageManager.pages['Ticket'].load(force=[note_id]) # and highlight row
 
-
-
 def show_database_connections(parent):
 	# FOUND THIS IN A STASH #834937
 	# self.appi = qshot.core.get_app_from_parent(parent)
@@ -548,44 +533,8 @@ def show_database_connections(parent):
 
 	text = '%i database connections\n' % (len(processlist))
 	text += '\n'.join(['%s: %i'%(k,v) for k,v in hosts.items()])
-	parent.appx.gui.show_info(text, 'Database Connections')
-
-
-def show_database_queries(parent):
-	LOG.debug('')
-	import qshot.sql.session as session
-
-	class DatabaseQueries(QtGui.QWidget):
-		def __init__(self, parent):
-			super(DatabaseQueries, self).__init__(parent)
-			layout = QtGui.QVBoxLayout(self)
-			self.textEdit = QtGui.QPlainTextEdit(self)
-			butt = QtGui.QPushButton(self)
-			butt.setText('Clear')
-			butt.clicked.connect(self.clear)
-			layout.addWidget(self.textEdit)
-			layout.addWidget(butt)
-
-			#session.QUERY_CALLBACK = self.query_callback
-			session.QUERY_CALLBACK = None
-
-		def query_callback(self, statement_str, statement, parameters, result):
-			print statement_str
-			currentText = self.textEdit.toPlainText()
-			self.textEdit.setPlainText(currentText+'\n\n'+statement_str)
-
-		def closeEvent(self, event):
-			super(DatabaseQueries, self).closeEvent(event)
-			session.QUERY_CALLBACK = None
-
-		def clear(self):
-			self.textEdit.setPlainText('')
-
-	db_widget = DatabaseQueries(None)
-	db_widget.show()
-	db_widget.raise_()
-	parent.DB_QUERIES_WIDGET = db_widget
-	return db_widget
+	parent.app.gui.show_info(text, 'Database Connections')
+# Removed show_database_queries - last in 03594c112ae91f2e61602fce8e5cb9edb634f414
 
 def test_database_connection(parent):
 	from qshot.api.db import execute

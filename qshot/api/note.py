@@ -716,48 +716,54 @@ def find_notes_by_linked_entity(link_type,
 	if return_query:
 		return query
 	"""
-	# FROM 2.7.6
-	if not return_query:
-		result = query.all()
-
-		if link_type == 'Shot':
-			# Show sequence notes on shots. I kind'a think that this is happening
-			# elsewhere as well, but no time to deal with it
-			seqnotes = m.Note.query(joinedload=['versions','tasks','assetfiles','replies'])\
-				             .join(m.Sequence.notes)\
-				             .filter(m.Sequence.id==parent_entity['sequence_id'])
-			seqnotes = seqnotes.all()
-			result.extend(seqnotes)
-
-		elif link_type == 'Sequence' and include_shotnotes_with_sequence:
-			shotnotes = m.Note.query(joinedload=['versions','tasks','assetfiles','replies'])\
-				              .join(m.Shot.notes)\
-				              .filter(m.Shot.sequence_id==linked_id)
-			shotnotes = shotnotes.all()
-			for x in shotnotes:
-				# Cheap hack to tell the NoteSummaryDelegate to paint the shotname
-				x['SHOTNOTE_ON_SEQ'] = True
-			result.extend(shotnotes)
 
 	if return_query:
 		return query
 
-	connection = db.ConnectionWrapper()
-	notes = connection.execute(query, entity_type='Note',
-	                           query_name = 'q::find_notes_by_linked_entity')
-	notes = NoteList(notes)
+	#connection = db.ConnectionWrapper()
+	#notes = connection.execute(query, entity_type='Note',
+	#                           query_name = 'q::find_notes_by_linked_entity')
+
+	# We need to do this with a full blown SqlAlchemy queries, or we just get
+	# too much trouble with the joined loading. This will be fixed once we merge
+	# the api/entity refactor
+	notes = query.all()
+	#test = dict((n.id, n) for n in notes)[33485]
+	#test = test.__dict__['versions']
+
+	if link_type == 'Shot':
+		# Show sequence notes on shots. I kind'a think that this is happening
+		# elsewhere as well, but no time to deal with it
+		seqnotes = m.Note.query(joinedload=['versions','tasks','assetfiles'])\
+	                     .join(m.Sequence.notes)\
+	                     .filter(m.Sequence.id==parent_entity['sequence_id'])
+		seqnotes = seqnotes.all()
+		notes.extend(seqnotes)
+
+	elif link_type == 'Sequence' and include_shotnotes_with_sequence:
+		shotnotes = m.Note.query(joinedload=['versions','tasks','assetfiles'])\
+	                      .join(m.Shot.notes)\
+	                      .filter(m.Shot.sequence_id==linked_id)
+		shotnotes = shotnotes.all()
+		for x in shotnotes:
+			# Cheap hack to tell the NoteSummaryDelegate to paint the shotname
+			x['SHOTNOTE_ON_SEQ'] = True
+		notes.extend(shotnotes)
+
+	notes2 = [x.extract() for x in notes]
+	notes3 = NoteList(notes2)
 	tm_notes = time.time()-tm
 
 	# fetch replies linked to the notes we got. The Note panel needs this in order
 	# to display the replies. We *could* fetch it on mouseclick, but it might be
 	# useful for displaying new replies in gui etc
 	tm = time.time()
-	notes.fetch_replies(connection)
+	notes3.fetch_replies()
 	tm_replies = time.time()-tm
-	connection.close()
+	#connection.close()
 	_log.nag('Found {0} notes in {1:.2f} seconds'.format(len(notes), tm_notes))
 	_log.nag('Found replies in {0:.2f} seconds'.format(sum([len(n['replies']) for n in notes]), tm_replies))
-	return notes
+	return notes3
 # 2x:
 """
 	query = Note.query().join(table.notes).filter(table.id==linked_id)

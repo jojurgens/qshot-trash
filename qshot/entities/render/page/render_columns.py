@@ -199,11 +199,8 @@ class QubeTextDelegate(qgrid.BaseDelegate):
 		return fontColor, backgroundColor
 
 
-IS_DEV = False
 class ColumnConfig(qgrid_columns.ColumnConfig2):
-	__debug = register_logger(_LOGNAME + '.ColumnConfig').debug
 	def __init__(self, projectname=None, **swallow):
-		self.__debug('')
 		SM = projectname in ('hakkebakke','solan3')
 
 		_columns_config = [
@@ -274,17 +271,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 				col = {
 					'code':     code,
 					'name':     code,
-				    #'cellDelegateClass': QubeTextDelegate if not config.get('cellDelegateClass'),
-				    #'cellClass': CutTextCell,
 				    'tooltip': _help(code),
-				    #'toolTip': cuts.HELP.get('code',''),
-					#'grouping': code not in  no_grouping,
-
 					'nicename': name or self.get_nicename(code),
 					'datatype': datatype,
 					'editable': editable,
 					'hidden':   config.get('hidden', False),
-					#'tooltip':  config.get('tooltip', tooltips.get(code, ''))
 				}
 				if not config.get('cellDelegateClass'):
 					col['cellDelegateClass'] = QubeTextDelegate

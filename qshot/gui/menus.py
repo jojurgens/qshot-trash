@@ -434,14 +434,9 @@ class ViewContextMenu(QtGui.QMenu):
 			metrics = QtGui.QFontMetrics(tipFont)
 			textWidth = sorted([metrics.width(x) for x in tip.split('\n')])[-1]
 			if availableSpace < textWidth:
-				##print 'Not enough space for tooltip:', availableSpace, textWidth
 				pos = QtCore.QPoint(actionGeo.x() - textWidth - 10, actionGeo.y() - 20)
 			else:
-				##print 'Got space:', availableSpace
 				pos = QtCore.QPoint(actionGeo.x()+self.rect().width(), actionGeo.y() - 20)
-			##	# not enough space to the right of the menu
-			##	pos = QtCore.QPoint(actionGeo.x()+self.rect().width(), actionGeo.y() - 20)
-			##pos = QtCore.QPoint(actionGeo.x()+self.rect().width(), actionGeo.y() - 20)
 
 			if tip != action.text() and tip+'...' != action.text():
 				QtGui.QToolTip.showText(pos, tip,
@@ -541,18 +536,6 @@ class ThumbnailMenu(QtGui.QMenu):
 		           lambda x: signal_command.emit(c.THUMBNAIL_SCREENGRAB, first.sourcedata),
 		           r"C:\qvisten_pipeline\qshot-dev\qshot\qt\tank\resources\camera.png")
 
-
-##		if self.entity_type == 'Version':
-##			makeAction(submenu, u'Rotate -90°',
-##			           lambda x: self.signal_thumbnail_command.emit('rotate_minus_90'),
-##			           qicons.gui.thumbnail_refresh, enabled=True)
-##			makeAction(submenu, u'Rotate +90°',
-##			           lambda x: self.signal_thumbnail_command.emit('rotate_plus_90'),
-##			           qicons.gui.thumbnail_refresh, enabled=True)
-##			makeAction(submenu, u'Rotate 180°',
-##			           lambda x: self.signal_thumbnail_command.emit('rotate_180'),
-##			           qicons.gui.thumbnail_refresh, enabled=True)
-
 	def open_thumbnail_parent(self, what):
 		if 'thumbnail' not in self.DADDY.first.sourcedata:
 			import datetime
@@ -592,9 +575,6 @@ class ThumbnailMenu(QtGui.QMenu):
 		# MOVE THIS DAMN SHIT SOMEWEHERE! (July 2015)
 		self.setCursor(Qt.BusyCursor)
 		data = treeItem.sourcedata
-		#seq_id, thumb = data['sequence_id'], data['thumbnail'].copy()
-		#del(thumb[
-
 
 		import qshot.sql.model as m
 		shot = m.Shot.find_one(m.Shot.id==data['id'])
@@ -608,7 +588,6 @@ class ThumbnailMenu(QtGui.QMenu):
 		                         {'page_type': 'Sequence',
 		                          'projectname': data['projectname']})
 		self.setCursor(Qt.ArrowCursor)
-
 
 
 class ThumbnailMenu(QtGui.QMenu):
@@ -718,17 +697,6 @@ class ThumbnailMenu(QtGui.QMenu):
 				       lambda x: self.DADDY.signal_command.emit(c.PASTE_IMAGE, {}),
 			           icon = ima.icon2('fa.paste'))
 			self.addSeparator()
-
-##		if self.entity_type == 'Version':
-##			makeAction(self, u'Rotate -90°',
-##			           lambda x: self.signal_thumbnail_command.emit('rotate_minus_90'),
-##			           qicons.gui.thumbnail_refresh, enabled=True)
-##			makeAction(self, u'Rotate +90°',
-##			           lambda x: self.signal_thumbnail_command.emit('rotate_plus_90'),
-##			           qicons.gui.thumbnail_refresh, enabled=True)
-##			makeAction(self, u'Rotate 180°',
-##			           lambda x: self.signal_thumbnail_command.emit('rotate_180'),
-##			           qicons.gui.thumbnail_refresh, enabled=True)
 
 	def open_thumbnail_parent(self, what):
 		self.__debug('')
@@ -1038,9 +1006,7 @@ class CopyMenu(QtGui.QMenu):
 		mime.setUrls(map(QtCore.QUrl.fromLocalFile, files))
 		clipboard = QtGui.QApplication.clipboard()
 		clipboard.setMimeData(mime)
-##		QtGui.QMessageBox.information(self, 'Copied Thumbnails',
-##		                              'Paste the files into a older in Windows Explorer',
-##		                              QtGui.QMessageBox.Ok)
+		self.showPopupMessage('Copied Thumbnails. Paste the files into a folder in Windows Explorer.')
 
 	def copyTaskInfo(self, what):
 		entities = self.getData()
@@ -1050,10 +1016,7 @@ class CopyMenu(QtGui.QMenu):
 				for t in e['tasks']:
 					task_by_shot_step.setdefault(e['code'], {})
 					task_by_shot_step[e['code']][t['step']] = t
-		task_by_shot_step
 
-
-		import qshot.config.tasks as config_tasks
 		steps = config_tasks.get_steps3(what, e['projectname'])
 		steps = dict((st.code, st) for st in steps)
 
@@ -1094,12 +1057,8 @@ class CopyMenu(QtGui.QMenu):
 		                      timeout = 2000)
 
 
-
-
 class FolderMenu(QtGui.QMenu):
-
 	__debug = register_logger(_LOGNAME+'.ViewContextMenu').debug
-	from qshot.projectpaths.projectpaths import ProjectPaths as _ProjectPaths
 
 	def __init__(self, parent):
 		super(FolderMenu, self).__init__(parent)
@@ -1110,7 +1069,6 @@ class FolderMenu(QtGui.QMenu):
 		                    single_selection_only = True,
 		                    icon = qicons.filetype_folder_open,
 	                        enabled=True):
-		#self.__debug('')
 		if label == '':
 			return parent.addSeparator()
 

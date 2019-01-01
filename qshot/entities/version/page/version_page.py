@@ -1,4 +1,3 @@
-from qshot.qt import QtGui, QtCore, Qt
 from qshot.lib.qpath import pathstr
 import qshot.gui.pages.entity_page as entity_page
 import qshot.gui.pages.playback
