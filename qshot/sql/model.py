@@ -888,6 +888,9 @@ class Note(_b.EntityBase, DeclarativeBase,
 		self.set_thumbnail()
 		return True
 
+	def set_task_step(self, step):
+		self.step = step
+
 	@sq.orm.validates('step')
 	def _validate_step(self, key, step):
 		"""

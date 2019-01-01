@@ -65,11 +65,11 @@ class SideBar(sidebar.SideBar):
 		steps3 = config_tasks.get_steps3('Shot', self.config_page['projectname'], playable=True)
 
 		# HACK @049231 - show render step, not light
+		# 2019-01-01 this is still in use
 		if not any([x['code']=='render' for x in steps3])\
 		   and any([x['code']=='light' for x in steps3]):
 			for i, x in enumerate(steps3):
 				if x['code']=='light':
-					qshot.RAISE_HELL('yo')
 					steps3[i] = config_tasks.STEPS3.get('Shot', step='render')
 		steps3 = [(st.name, st.icon) for st in steps3]
 

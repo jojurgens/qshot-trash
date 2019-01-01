@@ -137,26 +137,19 @@ def loadMainRenderPage(self, conditions):
 		return cleanupResult(self, jobs)
 
 def cleanupResult(self, jobs):
-	# TODO: This hould be done by RenderJob api.entity
-	##if limit and len(jobs)>limit:
-	##	jobs = sorted(jobs, key=lambda j: j['id'])
-	##	jobs.reverse()
-	##	jobs = jobs[:limit]
-
+	"""Fill in some more info about each job from Qube's pfx_dw.job_fact table"""
+	# TODO: This should be done by RenderJob api.entity
 	# Fill in some more info about each job from Qube's pfx_dw.job_fact table
 
-	tm2 = time.time()
-	try:
-		pfx_jobfacts = get_job_facts(jobs)
-		pfx_jobfacts = dict((x['id'],x) for x in pfx_jobfacts)
-	except MySQLdb.OperationalError:
-		# We don't have access to the Qube database. Are we running this at Qvisten?
+	if qshot.debug.qube_queries:
+		try:
+			pfx_jobfacts = get_job_facts(jobs)
+			pfx_jobfacts = dict((x['id'],x) for x in pfx_jobfacts)
+		except MySQLdb.OperationalError:
+			# We don't have access to the Qube database. Are we running this at Qvisten?
+			pfx_jobfacts = {}
+	else:
 		pfx_jobfacts = {}
-
-	tm2 =  time.time()-tm2
-
-	##print '%s/%s-%s\n%s' % (round(tm1, 2), round(tm2, 2), round(tm1+tm2, 2),
-	##                        jobquery.replace(' AND','\n\t\tAND'))
 
 	pfx_columns = ['week_complete','week_submit', 'cpu_hours','cpu_avg','work_avg']
 	for job in jobs:
@@ -185,7 +178,6 @@ def cleanupResult(self, jobs):
 					# Failed on (208433L, 'kutoppen: q019.0_s009.0 - custom_bg v003 (arnold, borja)')
 					job['week'] = [2018, job['week_complete']]
 			elif job['timesubmit']:
-				# job['week'] = '%s-w%s' % (job['timesubmit'].year, job['week_submit'])
 				job['week'] = [job['timesubmit'].year, job['week_submit']]
 			else:
 				job['week'] = [2042, 666]
@@ -195,7 +187,6 @@ def cleanupResult(self, jobs):
 						'cpu_avg': None,
 						'work_avg': None})
 
-	# jobs.reverse() seriously?
 	""" QS3 - just removed in Qs2
 	rendertypes = {
 	    "ass"           : 'Ass',
@@ -229,7 +220,6 @@ def cleanupResult(self, jobs):
 	# Jesus, this is ugly. Refactor piled on top of refactor.
 	pageGrid = self.pageGrid if hasattr(self, 'pageGrid') else self.PAGEDADDY.pageGrid
 	pageGrid.LOADER.fillGrid(jobs, emit_selection_changed=True, caller='Render Page.load')
-
 
 
 def get_job_facts(jobs):

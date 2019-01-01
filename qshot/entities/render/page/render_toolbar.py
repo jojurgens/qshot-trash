@@ -139,8 +139,11 @@ class SyncPointThread(QtCore.QThread):
 		import qshot.programs.qube.qube_cache as qube_cache
 		import qshot.lib.helpers as h
 		syncpoint = qube_cache.get_syncpoint(scoped_session=True)
-		text = syncpoint['updated_at'].strftime('Synced %H:%M')
-		return text, syncpoint['text']
+		if syncpoint:
+			text = syncpoint['updated_at'].strftime('Synced %H:%M')
+			return text, syncpoint['text']
+		else:
+			return '', ''
 
 class SyncLabel(QtGui.QPushButton):
 	def __init__(self, parent):

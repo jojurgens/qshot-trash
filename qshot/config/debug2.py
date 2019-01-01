@@ -1,6 +1,6 @@
 import os as _os
 from beta import *
-from qshot.startup import DEV as _DEV
+from qshot.startup import DEV as _DEV, LOCATION as _LOCATION
 
 
 WARNINGS   = {'api': False}
@@ -59,3 +59,5 @@ sidebarBoxes_saveRestoreButtons = False
 
 # Do extra query using old find notes function, to assert that results are the same
 test_new_note_queries = False
+
+qube_queries = _LOCATION=='oslo'

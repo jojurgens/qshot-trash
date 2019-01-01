@@ -693,16 +693,16 @@ def find_notes_by_linked_entity(link_type,
 	table = m.TABLES[link_type]
 	if link_type=='Shot':
 		# xeftt1
-		query = Note.query(joinedload=['versions','tasks','assetfiles','replies'])
+		query = Note.query(joinedload=['versions','tasks','assetfiles'])
 	else:
-		query = Note.query(joinedload=['tasks','assetfiles','replies'])
+		query = Note.query(joinedload=['tasks','assetfiles'])
 
 	query = query.join(table.notes)
 	if force_include_notes:
-		query = query.join(table.notes).filter(m.or_(table.id==linked_id,
-		                                             Note.id.in_(force_include_notes)))
+		query = query.filter(m.or_(table.id==linked_id,
+		                           Note.id.in_(force_include_notes)))
 	else:
-		query = query.join(table.notes).filter(table.id==linked_id)
+		query = query.filter(table.id==linked_id)
 
 	"""
 	# Every derived table must have its own alias

@@ -35,7 +35,8 @@ def get_syncpoint(scoped_session=False):
 	                       " WHERE project_id=-1 AND `group`='qube_cache'",
 	                       precommit=not scoped_session,
 	                       scoped_session=scoped_session)
-	return activity[0]
+	if activity:
+		return activity[0]
 
 def set_syncpoint(date, qube_id):
 	activity = get_syncpoint()
