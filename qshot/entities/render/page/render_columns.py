@@ -1,16 +1,43 @@
 import time
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt.color import Color2
 from qshot.loggers import register_logger
 import qshot.qgrid2 as qgrid
 import qshot.icons2 as qicons
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.qgrid2.formatters as qgrid_formatters
-import qshot.programs.dragon.cuts as cuts
-import qshot.entities.render.page.scratch as scratch
+import qshot.loggers2 as loggers
 
 _LOGNAME = 'qshot.entities.user.page.user_columns'
 
+STATUS_ROWCOLORS = {
+    'bg': {
+        'complete': Color2([206, 219, 244]),
+        'failed':   Color2([255, 216, 216]),
+        'killed':   Color2([230, 220, 200]),
+        'dying':    Color2([245, 235, 215]),
+        'badlogin': Color2([255, 220, 220]),
+        'running':  Color2([200, 251,  180]), # qshot color
+        'failing':  Color2([225, 160, 122]),
+        'blocked':  Color2([255, 255, 200]),
+        'pending':  Color2([220, 220, 220]),
+        'deleted': Color2([135, 135, 135])
+    },
+    'fg': {
+        'complete':  Color2([  0,   0, 255]),
+        'failed':    Color2([255,   0,   0]),
+        'killed':    Color2([  0,   0,   0]),
+        'dying':     Color2([ 25,  25,  25]),
+        'badlogin':  Color2([  0,   0,   0]),
+        'running':   Color2([  0, 178,   0]),
+        'pending':   Color2([128, 128, 128]),
+        'blocked':   Color2([255, 255,   0]),
+        'suspended': Color2([255, 255,   0]),
+        'failing':   Color2([225, 140, 105]),
+    }
+}
+# Original Qube 6 colors
 """
 jobStatusColors = {
     'bg': {
@@ -38,23 +65,26 @@ jobStatusColors = {
     }
 }
 """
+QUBE_ICONS = {
+    'running':   qicons.balls.green.QPixmap,
+    'blocked':   qicons.balls.yellow.QPixmap,
+    'complete':  qicons.balls.darkblue.QPixmap,
+    'pending':   qicons.balls.white.QPixmap,
+    'suspended': qicons.balls.yellow.QPixmap,
+    'failed':    qicons.balls.red.QPixmap,
+    'killed':    qicons.balls.brown.QPixmap,
+    'waiting':   qicons.balls.white.QPixmap,
+    'unknown':   qicons.balls.greyDark.QPixmap,
+    'warning':   qicons.balls.greyDark.QPixmap,
+    'badlogin':  qicons.balls.greyDark.QPixmap,
+    'ignored':   qicons.balls.greyDark.QPixmap,
+    'deleted':   qicons.balls.greyDark.QPixmap
+}
+
 class QubeStatusDelegate(qgrid.BaseDelegate):
 	def __init__(self, *args, **kwargs):
 		super(QubeStatusDelegate, self).__init__(*args, **kwargs)
-		self._icons = {
-		    'running':   qicons.balls.green.QPixmap,
-		    'blocked':   qicons.balls.yellow.QPixmap,
-		    'complete':  qicons.balls.darkblue.QPixmap,
-		    'pending':   qicons.balls.white.QPixmap,
-		    'suspended': qicons.balls.yellow.QPixmap,
-		    'failed':    qicons.balls.red.QPixmap,
-		    'killed':    qicons.balls.brown.QPixmap,
-		    'waiting':   qicons.balls.white.QPixmap,
-		    'unknown':   qicons.balls.greyDark.QPixmap,
-		    'warning':   qicons.balls.greyDark.QPixmap,
-		    'badlogin':  qicons.balls.greyDark.QPixmap,
-		    'ignored':   qicons.balls.greyDark.QPixmap,
-		    'deleted':   qicons.balls.greyDark.QPixmap}
+		self._icons = QUBE_ICONS
 
 	def paint(self, painter, option, index):
 		#import qshot.entities.render.page.SCURVY as SCURVY
@@ -112,9 +142,62 @@ class QubeTextDelegate(qgrid.BaseDelegate):
 		fontColor, backgroundColor = \
 		    qgrid.BaseDelegate.getColors2019(self, **args)
 
-		return scratch.QubeTextDelegate_getColors(self, painter, option, index,
-		                                          columnConfig, fontColor,
-		                                          backgroundColor)
+		colname = columnConfig.code
+		customBgColor = False
+		if colname in ('waiting', 'fucked', 'running', 'complete', 'chunks'):
+			backgroundColor = Color2([47, 63, 63])
+			customBgColor = True
+		elif colname in ('cpu_hours','work_avg'):
+			backgroundColor = Color2([78, 69, 92])
+
+			customBgColor = True
+		elif colname in ('week', 'timesubmit', 'timestart', 'timecomplete'):
+			#backgroundColor = Color2([61, 89, 170])
+			backgroundColor = Color2([55, 66, 99])
+			customBgColor = True
+
+		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
+		status = rowDataX['status']
+
+		if status in ('deleted', 'ignored'):# and colname=='name':
+			fontColor = STATUS_ROWCOLORS['bg']['deleted'].qcolor
+		elif status:
+			fontColor = STATUS_ROWCOLORS['bg'][status].qcolor
+
+		# The original row hover/selected color code is horribly messy.
+		# Testing a little i this method to try to clean it up a bit
+		HOVER = (option.state & QtGui.QStyle.State_MouseOver)
+		if customBgColor:
+
+			# selected row
+			hey = 0
+			if option.state & QtGui.QStyle.State_Selected:
+				if index.row() % 2==0:
+					hey = 'A selected hsv(0, 30, 30)'
+					backgroundColor = backgroundColor.hsvChange(0, 30, 30)
+				else:
+					hey = 'B hsv(0, 30, 30)'
+					backgroundColor = backgroundColor.hsvChange(0, 30, 20)
+				if HOVER:
+					hey += ' HOVER hsvChange(0, 20, 10)'
+					backgroundColor = backgroundColor.hsvChange(0, 20, 10)
+			else:
+				if index.row() % 2==0:
+					if HOVER:
+						hey = 'A hsv(0, 10, -10) HOVER'
+						backgroundColor = backgroundColor.hsvChange(0, 10, -10)
+					else:
+						hey = 'A hsv(0, 0, 10)'
+						backgroundColor = backgroundColor.hsvChange(0, 0, 10)
+				elif HOVER:
+					hey = 'B hsv(0, 0, -15)'
+					backgroundColor = backgroundColor.hsvChange(0, 0, -15)
+
+			backgroundColor = backgroundColor.hsvChange(0, 50, 50)
+			backgroundColor = backgroundColor.qcolor
+
+		return fontColor, backgroundColor
+
 
 IS_DEV = False
 class ColumnConfig(qgrid_columns.ColumnConfig2):
