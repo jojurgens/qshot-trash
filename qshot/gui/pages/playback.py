@@ -319,9 +319,9 @@ class PlaybackSettingsMenu(SettingsMenu):
 		self._actions_handles()
 		self.addSeparator()
 
-		self.createAction('Faster Loading (hopefully)', c.RV_FAST,
+		self.createAction('Load from Qfile02', c.RV_FAST,
 		                  lambda x: self.setSettingsValue(c.RV_FAST, x),
-		                  tooltip = "Sabeltann only: Play footage from a faster server",
+		                  tooltip = "Sabeltann only: Play footage from new server",
 		                  checked = self.config_global.playback.get(c.RV_FAST, False))
 
 

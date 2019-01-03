@@ -290,13 +290,11 @@ def _do_cut(cut, options, i, rvio=False):
 
 	# -------------------------------------------------------------------------
 	# Truly primitive hack to replace footage with copy on faster server
-	if (options.get(c.RV_FAST)
-	    and (fnmatch(cut['source'], 'N:/sabeltann/footage/*/shots/*/output_*/v*/*.jpg')
-	         #or fnmatch(cut['source'], 'N:/output/render/*/shots/*/*/*.png'))):
-	         )):
-		newpath = cut['source'].replace('N:/', 'X:/')
+	if options.get(c.RV_FAST) and cut['source'].lower().startswith('n:/sabeltann'):
+		newpath = cut['source'].replace('N:/', '//qfile02/production/')
 		#if Path(newpath).parent.exists():
-		cut['source'] = newpath
+		# Suddenly ot issues with \output\render turning into /output/ender
+		cut['source'] = unicode(newpath).replace('\\','/')
 	# -------------------------------------------------------------------------
 
 ##	if IS_HAKKE_MOVIE or not cut['audio'] or cut['audio'].endswith('-1'):
