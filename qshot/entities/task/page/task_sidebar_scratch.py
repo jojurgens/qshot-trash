@@ -1,6 +1,6 @@
 from task_sidebar_box import *
 if 1:
-	def get_filters(self, extra_filters=None, caller='?'):
+	def get_filters(self, project_id=None, caller='?'):
 		if not self.gui.enable_filters.isChecked():
 			return {}
 		started = self.gui.w_started.isChecked()\
@@ -70,14 +70,27 @@ if 1:
 					                         {'conditions': clauses2,
 					                          'operator': 'any'}],
 					           'operator': 'all'}
-		if extra_filters:
-			if conditions['operator'] == 'any':
-				conditions2 = extra_filters[:]
-				conditions2.append(conditions)
-				conditions = {'conditions': conditions2,
-				              'operator': 'all'}
-			else:
-				conditions['conditions'].extend(extra_filters)
+##		if extra_filters:
+##			if conditions['operator'] == 'any':
+##				conditions2 = extra_filters[:]
+##				conditions2.append(conditions)
+##				conditions = {'conditions': conditions2,
+##				              'operator': 'all'}
+##			else:
+##				conditions['conditions'].extend(extra_filters)
+
+
+		steps = self.gui.stepCombo.getCheckedData()
+		if steps:
+			step_clause = ['step', 'is', [x.code for x in steps]]
+			conditions = {'conditions': [conditions,
+			                             step_clause],
+			              'operator': 'all'}
+		else:
+			conditions = {'conditions': [conditions,
+			                             ['step', 'is_not', ['assetsim','vfx']]],
+			              'operator': 'all'}
+		conditions['conditions'].append(['project_id','is', project_id])
 		return conditions
 
 def _date_clause(field, operator, date, date_until=None):

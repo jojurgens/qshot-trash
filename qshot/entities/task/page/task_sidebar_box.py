@@ -543,10 +543,12 @@ class DateBox2(DateBox):
 	signal_box_changed_2015 = QtCore.pyqtSignal()
 
 	def build(self):
+		self.config_page = self.parent().config_page
 		self.gui = sidebar_version_date_ui.Ui_Form()
 		self.gui.setupUi(self)
-		layout = QtGui.QHBoxLayout(self)
-		self.setLayout(layout)
+
+		if self.config_page['page_type']=='Shot':
+			combo = self.addStepCombo()
 
 		self.gui.w_from_date.setDate(QtCore.QDate.currentDate())
 		self.gui.w_until_date.setDate(QtCore.QDate.currentDate())
@@ -560,14 +562,42 @@ class DateBox2(DateBox):
 		self.gui.w_before_after.currentIndexChanged.connect(self._emit_signal)
 		self.gui.enable_filters.clicked.connect(self.setActive)
 
+	def addStepCombo(self):
+		steps = config_tasks.get_steps3('Shot', self.config_page['projectname'],
+		                                playable=True)
+		combo = qshot.gui.widgets.statusCombo.IconCheckBoxCombo(self, steps)
+		combo.finishedEditing.connect(self._emit_signal)
+		combo.setFixedWidth(120)
+		combo.view().setMinimumWidth(140)
+		self.gui.stepCombo = combo
+		# Ugly shit code, I know
+		self.gui.stepComboLayout = QtGui.QHBoxLayout()
+
+		stepLabel = QtGui.QLabel('Step')
+##		stepLabel.setMinimumSize(QtCore.QSize(89, 0))
+##		stepLabel.setMaximumSize(QtCore.QSize(89, 16777215))
+		stepLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.gui.stepComboLayout.addWidget(stepLabel)
+
+		self.gui.stepComboLayout.addWidget(combo)
+		self.gui.verticalLayout_2.addLayout(self.gui.stepComboLayout)
+
+##		combo.view().setMinimumHeight(len(statuses)*16)
+##		combo.setEnabled(len(statuses)>0)
+
+##		previously_selected_steps = self.get_saved_settings()
+##		if previously_selected_steps:
+##			combo.setValues3(previously_selected_steps, blockSignals=True)
+##		return combo
+
 	def _emit_signal(self, *x):
 		self.signal_box_is_dirty.emit(self.gui.enable_filters.isChecked())
 		self.signal_box_changed_2015.emit()
 
-	def get_filters(self, extra_filters=None, caller='?'):
+	def get_filters(self, project_id=None, caller='?'):
 		import task_sidebar_scratch
 		reload(task_sidebar_scratch)
-		return task_sidebar_scratch.get_filters(self, extra_filters)
+		return task_sidebar_scratch.get_filters(self, project_id)
 
 	def save_settings(self):
 		gui = self.gui

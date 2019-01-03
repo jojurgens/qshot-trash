@@ -402,23 +402,23 @@ def knerten_boxes(self, boxes):
 	boxes.sm_misc = ('sm_misc', 'Shot Data')
 
 def version_date_filters(box, project_id=None):
-	extra_filters=[['project_id', 'is', project_id],
-	               ['master', 'is', True]]
-	step = ''
-	import qshot.gui.pages._stuff as stuff
-	parent = box.parent()
-	for i in range(20):
-		if isinstance(parent, stuff.EntityPage_mainWidget):
-			step = parent.daddy.step
-			break
-		parent = parent.parent()
+##	extra_filters=[['project_id', 'is', project_id]]
+##	               ['master', 'is', True]
+	# Use current page step setting a step filter in version query. Doesnt really make sense
+	##import qshot.gui.pages._stuff as stuff
+	##parent = box.parent()
+	##for i in range(20):
+	##	if isinstance(parent, stuff.EntityPage_mainWidget):
+	##		step = parent.daddy.step
+	##		break
+	##	parent = parent.parent()
+    ##
+	##if step in ('date','step','', None):
+	##	extra_filters.append(['step', 'is_not', ['assetsim','vfx']])
+	##elif step:
+	##	extra_filters.append(['step', 'is', step])
 
-	if step in ('date','step','', None):
-		extra_filters.append(['step', 'is_not', ['assetsim','vfx']])
-	elif step:
-		extra_filters.append(['step', 'is', step])
-
-	filters = box.get_filters(extra_filters)
+	filters = box.get_filters(project_id)
 	if filters:
 		from qshot.api.find import find
 		versions = find('Version', conditions=filters,

@@ -4,9 +4,9 @@ from ipywidgets import interact, interactive, fixed, interact_manual,IntRangeSli
 from ipywidgets import IntRangeSlider, Dropdown
 import ipywidgets as widgets
 
-CSV = r'C:\qvisten_pipeline\qshot-dev\qshot\scripts\ipython\cache\facts.csv'\
+CSV = r'C:\qvisten_pipeline\qshot-dev\scripts\ipython\cache\facts.csv'\
     if os.path.exists(r'C:\qvisten_pipeline\qshot-dev')\
-    else r'C:\qvisten_pipeline\qshot\qshot\scripts\ipython\cache\facts\facts.csv'
+    else r'C:\qvisten_pipeline\qshot\scripts\ipython\cache\facts\facts.csv'
 
 
 
@@ -102,13 +102,17 @@ class QubePivotTable(object):
         return self.pivot_table.plot(*args, **kwargs)
 
     def widgets(self, columns=None):
-        interact(self.table, Show=True)
         columns = columns or self.slider_columns
-        for k in columns:
-            (min,max) = self.options[k]
-            interact(self.table, **{k: IntRangeSlider(value=self.options_original[k],
-                                                      min=self.options_original[k][0],
-                                                      max=self.options_original[k][1])})
+        if not columns:
+            # Show table withoit slider
+            interact(self.table, Show=True)
+        else:
+            for k in columns:
+                (min,max) = self.options[k]
+                interact(self.table, **{
+                    k: IntRangeSlider(value=(47, self.options_original[k][1]),
+                                      min=self.options_original[k][0],
+                                      max=self.options_original[k][1])})
 
 
 class WeekPivotTable(QubePivotTable):
