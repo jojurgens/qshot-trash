@@ -34,11 +34,11 @@ def getQubeGuiValues(self):
 
 	return values
 
-def getQubeFilters(project_id, values):
+def getQubeFilters(self, values):
 	statuses = []
-	filters = [['project_id', 'is', project_id]]
+	filters = [['project_id', 'is', self.config_page['project']['id']]]
 	OP, COND = 'operator', 'conditions'
-	FLT = list
+
 	conditions = {
 	    OP: 'all',
 	    COND: filters,
@@ -132,36 +132,28 @@ def getQubeFilters(project_id, values):
 
 	if len(filters) > 1:
 		if values['rendertype'] == 'Render (all)':
-			filters.append(FLT(['rendertype', 'is', ['render',
-			                                        'render_extra',
-			                                        'render_main',
-			                                        'render_preview',
-			                                        'render_still',
-			                                        'render_test']]))
+			filters.append(['rendertype', 'startswith', ['render']])
+
 		elif values['rendertype'] == 'Render (main)':
 			filters.append(['rendertype', 'is', 'render_main'])
 
-		elif values['rendertype'] == 'Preview':
-			filters.append(['rendertype', 'is', ['render_preview', 'render_still']])
-
-		elif values['rendertype'] == 'Render (extra layers)':
-			filters.append(['rendertype', 'is', 'render_extra'])
-
-		elif values['rendertype'] == 'Render Main/Extra':
-			filters.append(['rendertype', 'is', ['render_main', 'render_preview']])
-
-		elif values['rendertype'] == 'Stills':
+		elif values['rendertype'] == 'Render (stills)':
 			filters.append(['rendertype', 'is', 'render_still'])
 
-		elif values['rendertype']  in ('Nuke', 'Comp'):
-			filters.append(['rendertype', 'is', 'comp'])
+		elif values['rendertype'] == 'Render (misc layers)':
+			filters.append(['rendertype', 'startswith', ['render']],
+			               ['rendertype', 'is_not', ['render_main',
+			                                         'render_preview',
+			                                         'render_still']])
 
-		elif values['rendertype'] in ('Ass','Houdini','Comp'):
-			filters.append(['rendertype', 'is', values['rendertype'].lower()])
+		elif values['rendertype'] == 'Render (preview)':
+			filters.append(['rendertype', 'is', 'render_preview'])
 
-		elif values['rendertype'] != '':
-			raise ArithmeticError(values['rendertype'])
-
+		elif values['rendertype']:
+			filters.append(['rendertype', 'is', values['rendertype']])
+		import pprint
+		print('='*100)
+		pprint.pprint(conditions)
 		return conditions
 	return {}
 

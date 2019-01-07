@@ -10,11 +10,20 @@ from qshot.entities.shot.page import shot_sidebar_scratch as scratch
 _LOGNAME = loggers.get_logname(__file__)
 
 class Box_Qube(sidebar_box2.Box2):
+	_renderCategories = ['Render (all)',
+	                     'Render (main)',
+	                     'Render (misc layers)',
+	                     'Render (stills)',
+	                     'Render (preview)',
+	                     'Houdini',
+	                     'Others']
 
 	def __init__(self, parent, *args, **kwargs):
 		self._settings_name = parent.config_page['projectname']+'/Shot/Box_Qube'
 		self._projectname = parent.config_page['projectname']
 		self._previousFilters =  []
+		self._renderTypes = None
+
 		super(Box_Qube, self).__init__(parent, *args, **kwargs)
 
 	def buildBox(self):
@@ -60,11 +69,29 @@ class Box_Qube(sidebar_box2.Box2):
 		# A couple of differences between boxes in Render and Shot page
 		if self.config_page['page_type']=='Shot':
 			[w.hide() for w in (gui.w_limit, gui.w_enable_limit, gui.limitLabel, gui.limitLine)]
+			self.fillRenderTypeCombo()
+			self.gui.w_rendertype.view().setMinimumHeight(200)
 		else:
 			gui.w_enable_date_search.setChecked(False)
 			gui.rendertype_label.hide()
 			gui.w_rendertype.hide()
 			gui.line.hide()
+
+	def fillRenderTypeCombo(self, refresh=False):
+		renderTypes = self._getRenderTypesFromDb(refresh)
+		self.gui.w_rendertype.clear()
+		types = [''] + self._renderCategories + [''] + renderTypes
+		for name in types:
+			self.gui.w_rendertype.addItem(name)
+
+	def _getRenderTypesFromDb(self, refresh=False):
+		if self._renderTypes is None or refresh:
+			data = qshot.api.execute('SELECT rendertype FROM renderjob WHERE project_id=%i '
+			                         %  self.config_page['project']['id'])
+			self._renderTypes = sorted(set([x['rendertype']
+			                                for x in data if x['rendertype']
+			                                and x['rendertype'] not in ('qshot', 'movie','turnaround')]))
+		return self._renderTypes
 
 	def getGuiValues(self):
 		return scratch.getQubeGuiValues(self)
@@ -79,7 +106,7 @@ class Box_Qube(sidebar_box2.Box2):
 
 	def getBoxFilters(self, caller='?'):
 		values = self.getGuiValues()
-		return scratch.getQubeFilters(self.config_page['project']['id'], values)
+		return scratch.getQubeFilters(self, values)
 
 	def hasFilters(self):
 		return self.getBoxFilters('has_filters') != {}
