@@ -1238,8 +1238,8 @@ class Note(_b.EntityBase, DeclarativeBase,
 		self.linked_entity_type = task_entity_type[0]
 		self.step = task_step[0]
 
-		del(self.DONT_SET_THUMBNAIL)
-		self.set_thumbnail()
+		if hasattr(self, 'DONT_SET_THUMBNAIL'):
+			self.set_thumbnail()
 		return True
 
 	def set_task_step(self, step, auto_create_tasks):
