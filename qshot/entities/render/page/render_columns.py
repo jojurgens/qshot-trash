@@ -297,6 +297,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 					entry.width = columns_width[entry.code]
 				self.columns.append(entry)
 
+		self._add_auditing_columns()
 		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
 
 ##		self.columns = []

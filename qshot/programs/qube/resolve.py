@@ -87,7 +87,7 @@ def set_rendertype():
 	for i, statement in enumerate(sql):
 		tm = time.time()
 		#print ' '.join(statement.split()), '\n'
-		#execute(statement, _kdowbfpo2bfol='ejdieje0wjeo')
+		execute(statement, _kdowbfpo2bfol='ejdieje0wjeo')
 		print('SQL {num} of {count} in {tm} sec - {stmnt}'
 		      .format(num=i+1, count=len(sql), tm=round(time.time()-tm, 3),
 		              stmnt= ' '.join(statement.split())))

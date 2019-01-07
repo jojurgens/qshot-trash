@@ -62,7 +62,7 @@ def get_jobs(jobs=None, agenda=True, subjobs=False, status='', resolve_entities=
 	if not jobs:
 		if status:
 			# Fetch jobs with given `status`
-			jobs = qb.jobinfo2(status=status, agenda=agenda, subjobs=subjobs)
+			jobs = qdb.jobinfo2(status=status, agenda=agenda, subjobs=subjobs)
 		elif all([isinstance(j, (int,long)) for j in jobs]):
 			# If `jobs` is list of ids; fetch jobs corresponding jobs
 			jobs = qb.jobinfo2(id=jobs, agenda=agenda, subjobs=subjobs)

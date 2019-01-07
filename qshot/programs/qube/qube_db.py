@@ -136,7 +136,6 @@ def jobquery_wait_retry(timeout=10, retry_rate=1, *args, **kwargs):
 
 
 if __name__=='__main__':
-	# C:\qvisten_pipeline\python\qube_api\qb\__init__.py
 	name = '%elias: Houdini_sim q023.0_s013.0%'
 	jobs = execute_query(("SELECT * FROM job WHERE name LIKE '{name}'"
 	                      " AND status NOT IN (16,32,48)").format(name=name))
