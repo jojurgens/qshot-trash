@@ -22,12 +22,20 @@ class ToolBar(ToolBar):
 		                                 clicked=lambda x: self.startQube('the_old_one_we_can_actually_use'),
 		                                 parentLayout=self)
 
-		self.openButton = qtw.PushButton(self, 'Open Folder' if isRenderPage else '',
+		self.openButton = qtw.PushButton(self, 'Source Folder' if isRenderPage else '',
 		                                 icon=qicons.folder_open.getQIcon(),
-		                                 objectName = 'qubeOpenDir',
+		                                 objectName = 'qubeOpenSourceDir',
+		                                 flat = True,
+		                                 tip = 'Open source folder',
+		                                 clicked=lambda x: self.signal_command.emit(c.qube_open_sourcedir, {}),
+		                                 parentLayout=self)
+
+		self.openButton = qtw.PushButton(self, 'Output Folder' if isRenderPage else '',
+		                                 icon=qicons.folder_open.getQIcon(),
+		                                 objectName = 'qubeOpenOutDir',
 		                                 flat = True,
 		                                 tip = 'Open output folder',
-		                                 clicked=lambda x: self.signal_command.emit(c.qube_open_sourcedir, {}),
+		                                 clicked=lambda x: self.signal_command.emit(c.qube_open_destdir, {}),
 		                                 parentLayout=self)
 
 		self.playButton = qtw.PushButton(self, 'Play' if isRenderPage else '',
@@ -159,20 +167,26 @@ class SyncLabel(QtGui.QPushButton):
 
 	def runSync(self):
 		self.setText('Running Sync...')
-		self.setCursor(Qt.BusyCursor)
 		QtGui.QApplication.processEvents()
 		QtCore.QTimer.singleShot(3000, lambda: self.setCursor(Qt.ArrowCursor))
+
 		import qshot.programs.qube.qube_cache as qube_cache
 		start_sync = dt.datetime.now().strftime('Synced %H:%M')
-		qube_cache.main()
-		self.update(start_sync, '')
-		self.setCursor(Qt.ArrowCursor)
-		QtGui.QApplication.processEvents()
+
+		import qshot.qt.process_dialog as prc
+		self.progressDialog = prc.run(self,
+		                              [qube_cache.__file__.replace('.pyc','.py')],
+		                              autoRun=False, autoClose=True, showStartButton=False,
+		                              showProgressBar=False)
+		self.progressDialog[1].finished.connect(lambda: self.update(start_sync, ''))
+		self.progressDialog[1].run()
 
 	def update(self, title, tooltip):
 		self.setIcon(qicons.actions.sync.QIcon)
 		self.setText(title)
 		self.setToolTip(tooltip)
+		self.parent().signal_reload_grid.emit()
+
 
 ##	def showEvent(self, e):
 ##		print('SHOW NIGGER')
