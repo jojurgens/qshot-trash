@@ -1417,6 +1417,7 @@ class Renderjob(Base, DeclarativeBase):
 	tm_timestart      = sq.Column(sq.Integer)
 	tm_timecomplete   = sq.Column(sq.Integer)
 	project_done      = sq.Column(sq.Integer, index=True, default=0)
+	lastupdate        = sq.Column(sq.Integer)
 
 ##Shot.fuckers = sq.orm.relationship(cap('RenderJob'),
 ##                                   back_populates = 'shot',

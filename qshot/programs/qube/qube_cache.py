@@ -19,7 +19,8 @@ import qube_db as qdb
 import arnold_info as arnie
 
 SAVE_CACHE = True
-DRY_RUN = False
+AGENDA = True
+DRY_RUN = 1
 
 def __get_syncpoint():
 	cache_highest = sqh.execute('SELECT id FROM renderjob ORDER BY id DESC LIMIT 1')
@@ -116,13 +117,14 @@ def update_jobcache(qjob, cjob):
 	if isinstance(qjob, (int, long)):
 		# Usually qjob will be the result from qb.jobinfo already, but in case
 		# we're just passing job ids here...
-		qjob = qb.jobinfo(id=qjob, agenda=True, subjobs=SAVE_CACHE)
+		qjob = qb.jobinfo(id=qjob, agenda=AGENDA, subjobs=SAVE_CACHE)
 		if qjob:
 			qjob = qjob[0]
 		else:
 			return
 
-	updates = {}
+	cjob['CHANGED'] = []
+
 	# Convert Qube timestamps to datetime (should use both.
 	timing = qdb.time_to_datetime(qjob)
 	for k in ['timestart', 'timesubmit', 'timecomplete']:
@@ -131,6 +133,7 @@ def update_jobcache(qjob, cjob):
 	# Update tally columns - running, complete, waiting etc
 	_update_tally(qjob, cjob)
 	setvalue(qjob, cjob, 'status')
+	setvalue(qjob, cjob, 'lastupdate')
 
 	if SAVE_CACHE:
 		pickle_job(qjob)
@@ -160,20 +163,26 @@ def _extract_agenda_info(qjob, cjob):
 				sqh.execute(statement)
 
 
-def setvalue(qjob, cjob, k):
-	old_value, new_value = cjob[k], qjob[k]
-	if k in ['timestart', 'timesubmit', 'timecomplete']:
-		old_value, new_value = str(cjob[k]), str(qjob[k])
+def setvalue(qjob, cjob, k, qube_column='', cache_column=''):
+	qk = qube_column or k
+	ck = cache_column or k
+	old_value, new_value = cjob[ck], qjob[qk]
+	del k, qube_column, cache_column
+
+	if ck in ['timestart', 'timesubmit', 'timecomplete']:
+		old_value, new_value = str(cjob[ck]), str(qjob[qk])
 		if new_value.startswith('2000'): # datetime error in Qube db
 			return
 	if old_value != new_value:
-		statement = (("UPDATE renderjob SET %s='%s', dirty=1"
-			          " WHERE id=%i;") % (k, new_value, cjob['id']))
-		print ('    Change `{k}` from {old} to {new} on job {jobid}'
-		       .format(k=k, old=old_value, new=new_value, jobid=cjob['id']))
+		now = dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+		statement = (("UPDATE renderjob SET %s='%s', updated_at='%s'"
+			          " WHERE id=%i;") % (ck, new_value, now, cjob['id']))
+		print ('    Change `{ck}` from {old} to {new} on job {jobid}'
+		       .format(ck=ck, old=old_value, new=new_value, jobid=cjob['id']))
 		if not DRY_RUN:
 			sqh.execute(statement)
-		return [k, old_value, new_value]
+		cjob['CHANGED'].append([ck, old_value, new_value])
+		return [ck, old_value, new_value]
 	return []
 
 def pickle_job(qbjob):
@@ -302,6 +311,7 @@ def main(jobids=None, updatedAfter=None, chunksize=100, **kwargs):
 		set_syncpoint(start_sync, chunk[-1])
 
 if __name__=='__main__':
+	import resolve
 	from util import _magic_datehack
 	if len(sys.argv)==2:
 		updated_after = _magic_datehack(sys.argv[1])
@@ -310,6 +320,9 @@ if __name__=='__main__':
 
 	try:
 		main(updatedAfter=updated_after)
+		resolve.set_project_id()
+		resolve.set_shot_id()
+		resolve.set_rendertype()
 	except Exception as err:
 		print(repr(err))
 		import qshot.lib.error_handling as errhandl

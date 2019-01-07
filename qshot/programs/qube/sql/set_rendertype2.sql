@@ -9,6 +9,10 @@ UPDATE `renderjob` SET `chunks` = `waiting` +`running` +`fucked` +`complete`  WH
 # SET job1.chunks=job2.chunksum WHERE job1.chunks = 0
 
 
+# somehow this silly thing happened
+UPDATE renderjob SET rendertype = '' WHERE rendertype='0' OR rendertype IS NULL;
+#select * from renderjob where rendertype=''
+
 # ---------------------------------------------------------------------------
 # command
 
@@ -113,8 +117,7 @@ WHERE  id > 230000
     AND project_id = 1003
 	AND deleted=0
 	AND chunks>1
-	AND rendertype=''
-	AND `name` LIKE '%:%main%arnold%'
+	AND `name` LIKE '%main%arnold%'
 	AND `name` NOT LIKE '%test%'
 	AND `name` NOT LIKE '%preview%';
 
