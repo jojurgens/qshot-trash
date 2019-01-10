@@ -62,7 +62,9 @@ class ShotVersions(object):
 			qshot.RAISE_HELL('unknown args')
 		self.shots = shots
 		self.step = step
-		if columns:
+		if columns=='this_is_so_lame_but_need_it_for_backwards_compatibility':
+			self.columns = None
+		elif columns:
 			self.columns = columns
 		else:
 			self.columns = LOAD_COLUMNS['Version']['main']
@@ -93,9 +95,9 @@ class ShotVersions(object):
 		versions_all = elist.execute(expire=True, query_name=self.options['caller'])
 		shots_by_id = dict((s['id'],s) for s in self.shots)
 
-		# 2.7
-		# */*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*
-		# .-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-# Diff anchor
+##		# 2.7
+##		# */*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*
+##		# .-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-# Diff anchor
 
 		# Always figure out what versions to display when prioritizing by date, so
 		# that we can fall back to the latest version if no version exists for selected step
@@ -156,7 +158,7 @@ class ShotVersions(object):
 				#v['projectname'] = v['project']['code']
 
 				#project = shots_by_id[v['shot_id']]['project']
-				self._add_paths_to_version(v)
+				_add_data_to_version(v)
 
 		versions_all_by_shot_id = dict((v['shot_id'],v) for v in versions)
 		versions = []
@@ -241,27 +243,6 @@ class ShotVersions(object):
 			versions.append(sorted(by_step)[-1][-1])
 		return versions
 
-	def _add_paths_to_version(self, v):
-		##import qshot.api.project as api_project
-		import qshot.projectpaths.version_path as version_path
-		##project = api_project.ProjectCache().get_project(v['project_id'])
-		##projectcache = api_project.ProjectCache()
-
-		##for v in versions:
-		##	v['project']      = project
-		##	v['path_proxy']   = version_path.get_path(v)
-		##	v['path_fullres'] = version_path.get_path(v, fullres=True)
-
-		##for v in versions:
-		## Add project
-		##v['project'] = project
-		##v['projectname'] = v['project']['code']
-
-		# Add paths to the version
-		if 'path_root' in v:
-			v['path_proxy']   = version_path.get_path(v, fullres=False)
-			v['path_fullres'] = version_path.get_path(v, fullres=True)
-
 	def _add_thumbnaildata(self, s, versions):
 		if s['version_latest'] and 'thumbnail' in versions[s['id']]:
 			s['thumbnail'] = versions[s['id']]['thumbnail']
@@ -276,17 +257,15 @@ class ShotVersions(object):
 		else:
 			s['thumbnail'] = {}
 
-	def _add_paths_to_versions(self, project, versions):
-		projectcache = api.cache.ProjectCache()
-		for v in versions:
-			# Add project
-			v['project'] = projectcache.get(project)
-			v['projectname'] = v['project'].code
+def _add_data_to_version(version):
+	import qshot.projectpaths.version_path as version_path
+	if 'project' not in version:
+		project = api_project.ProjectCache().get_project(version['project_id'])
 
-			# Add paths to the version
-			if 'path_root' in v:
-				v['path_proxy'] = api.version.get_path(v, fullres=False)
-				v['path_fullres'] = api.version.get_path(v, fullres=True)
+	# Add paths to the version
+	if 'path_root' not in v:
+		v['path_proxy']   = version_path.get_path(v, fullres=False)
+		v['path_fullres'] = version_path.get_path(v, fullres=True)
 
 
 def add_master_version_to_shot(shots,

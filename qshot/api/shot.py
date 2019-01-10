@@ -124,13 +124,16 @@ def linked_master_versions(shots, step='date',
                            columns = None,
                            inject = True,
                            inject_thumbnail = None,
-                           caller = ''): # not in use yet
+                           caller = '',
+                           this_is_so_lame_but_need_it_for_backwards_compatibility=False): # not in use yet
 	"""Fetches the latest version for each shot and adds it shot shot.version_latest."""
 
 	caller += 'ShotQueryResult.fetch_master_versions > '
 	import qshot.reader_new as read
-	return read.add_master_version_to_shot(self.raw, step, inject,
-	                                       inject_thumbnail, columns, caller)
+	return read.add_master_version_to_shot(shots, step, inject,
+	                                       #inject_thumbnail,
+	                                       columns='this_is_so_lame_but_need_it_for_backwards_compatibility',
+	                                       caller=caller)
 
 def apply_audio(shots, audiopath):
 	#raise NotImplementedError('audio')
