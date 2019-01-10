@@ -5,7 +5,7 @@ import socket
 _STUDIO = False
 STUDIO_SCRIPTDIR = ''
 
-_studio_locations = (r'\\qfile01\pipeline\pipeline\qscripts\studio\studio-master',
+_studio_locations = (r'\\qfile01.qvisten.no\\pipeline\pipeline\qscripts\studio\studio-master',
                      r'C:\Users\Jo\QVISTENSCRIPTS\studio\studio-master')
 if socket.gethostname()=='joju': # working at home:
 	_studio_locations = (r'C:\Users\Jo\QVISTENSCRIPTS\studio\studio-master',)
@@ -31,8 +31,8 @@ except:
 	sys.path.append(Template.QSHOT)
 
 QBOOT_PATH   = os.path.normpath(STUDIO_SCRIPTDIR + '/qboot.pyw')
-NUKE_10_BAT  = r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE_10.bat'
-NUKE_BAT     = r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE.bat'
+NUKE_10_BAT  = r'\\qfile01.qvisten.no\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE_10.bat'
+NUKE_BAT     = r'\\qfile01.qvisten.no\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE.bat'
 
 MAYA_LAUNCHSCRIPT_FOLDER    = os.path.normpath(STUDIO_SCRIPTDIR + '/launchers')
 HOUDINI_LAUNCHSCRIPT_FOLDER = os.path.normpath(STUDIO_SCRIPTDIR + '/launchers/houdini')
