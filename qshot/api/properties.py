@@ -3,6 +3,7 @@ from __future__ import print_function
 __all__ = ['ColumnSchemaError', 'ColumnSchemaCache',
            'get_custom_column_schema', 'set_custom_column', 'fetch_custom_columns']
 
+# 38601 36832 36830 36828
 import time
 from fnmatch import fnmatch
 import qshot
@@ -75,7 +76,7 @@ class ColumnSchemaCache(object):
 			column_name = get_column_name(link_type, project, column_name)
 			return self._schemas_by_code.get(column_name)
 		elif return_dict:
-			return  self._schemas_by_project[project.code]
+			return self._schemas_by_project[project.code]
 		else:
 			return self._schemas[key]
 
@@ -87,6 +88,7 @@ class ColumnSchemaCache(object):
 
 
 def get_schema(link_type, project, code, datatype='', name='',
+               default_value=None, default_visible=True, gui_visible=True,
                create_missing=False, commit=COMMIT, **args):
 	from . import cache
 	project = cache.ProjectCache.get(project)
@@ -117,10 +119,9 @@ def get_schema(link_type, project, code, datatype='', name='',
 			raise qshot.exc.ArgumentError('datatype not specified')
 
 		args.update({
-		    'link_type': link_type,
-		    'code': code,
-		    'name': name,
-		    'datatype': datatype
+		    'link_type': link_type, 'code': code, 'name': name,
+		    'datatype': datatype, 'default_value':  default_value,
+		    'gui_visible': gui_visible, 'default_visible':  default_visible,
 		})
 		if isinstance(project, (int, long)):
 			args['project_id'] = project
@@ -165,7 +166,7 @@ def set_data(entity, schema, value, add_to_session=True, commit=COMMIT):
 		###schema_name = schema
 		###if '/' not in schema_name:
 		###	schema_name = '%s/%s/%s' % (entity.project.code, entity.entity_type, schema_name)
-	###
+
 		###schema = ColumnSchema.find(ColumnSchema.code==schema_name, precommit=COMMIT)
 		###if not schema:
 		###	raise qshot.exc.FindOneError('No ColumnSchema exists for '+schema_name)
@@ -250,7 +251,7 @@ def fetch(entitylist, inject=True):
 		s['_property_schema'] = {}
 		for col_schema in schemas:
 			code = col_schema['code'] # CustomColumns are named {projctname}/{entity_type}/{colname}
-			colname = code.split('/')[-1]
+			colname = code.split('/')[-1] # breakpoint: colname in ('sword_belt','hands','cloth_sim')
 
 			if code in cols_per_shot[s['id']]:
 				# CustomColumn record exists for current column on current entity
@@ -264,7 +265,6 @@ def fetch(entitylist, inject=True):
 				# No value exists for current column on this entity. Use default
 				# value, as defined in ColumnSchema
 				s['_properties'][colname] = None
-
 				s[colname] = col_schema['default_value']
 
 			if s[colname] and col_schema['datatype']=='assetlist':

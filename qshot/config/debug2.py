@@ -61,3 +61,7 @@ sidebarBoxes_saveRestoreButtons = False
 test_new_note_queries = False
 
 qube_queries = _LOCATION=='oslo'
+
+# 2018-12-17 - Tried to auto-fetch custom columns, but ran into a few
+# issues that will need to be resolved in the next release
+autofetch_custom_columns = False

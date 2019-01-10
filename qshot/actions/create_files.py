@@ -6,13 +6,6 @@ import qshot.projectpaths.assetpath2 as asp2
 
 __all__ = ['create_mayafile']
 
-def action(func):
-	print('Discovered action', func)
-	def wrapper(*args, **kw):
-		res = func(*args, **kw)
-		return res
-	return wrapper
-
 def _resolve_arguments(ctx_ent, step):
 	if step and ('/' in step or '\\' in step):
 		raise qshot.ArgumentError('step')
@@ -33,7 +26,6 @@ def _resolve_arguments(ctx_ent, step):
 	step = step or context.step
 	return entity, project, step
 
-@action
 def create_mayafile(ctx_ent, step='', filepath='',
                     template='', ignore_file_exists_error=True,
                     widget=None):
