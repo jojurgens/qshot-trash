@@ -20,7 +20,7 @@ import arnold_info as arnie
 
 SAVE_CACHE = True
 AGENDA = True
-DRY_RUN = 1
+DRY_RUN = False
 
 def __get_syncpoint():
 	cache_highest = sqh.execute('SELECT id FROM renderjob ORDER BY id DESC LIMIT 1')
@@ -71,7 +71,7 @@ def cache_job(qube_jobs, count_offset=0, total_count=0):
 		##	# Print every now and then
 		##	print '\n%i/%i - %i/%s' % (i+1,len(qube_jobs), qjob['id'],qjob['name'])
 		# Sync cachedjob data to qubejob
-		cached_job = cached_jobs[qjob['id']]
+		cached_job = cached_jobs[qjob['id']] # failed 2019-01-07
 
 		print '%i of %i: %s / %s' % (i+count_offset, total_count, qjob['id'], qjob['name'])
 		update_jobcache(qjob, cached_job)

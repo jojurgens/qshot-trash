@@ -263,7 +263,7 @@ def _add_data_to_version(version):
 		project = api_project.ProjectCache().get_project(version['project_id'])
 
 	# Add paths to the version
-	if 'path_root' not in v:
+	if 'path_root' not in version:
 		v['path_proxy']   = version_path.get_path(v, fullres=False)
 		v['path_fullres'] = version_path.get_path(v, fullres=True)
 

@@ -1,4 +1,62 @@
-﻿2.7.6
+﻿3.0 beta 45
+==================================================
+January 2019
+
+* Insane amount of cleaning and deprecating old trash code
+* Bugfixes all over the place
+* Projectpaths improvements
+* Cleaned and improved Qube scripts, Qube job caching, Render page
+* Maintenance/cron jobs
+
+**Qube**
+* Qube caching mega cleanup
+* Shot Qube filterBox - also filter by render type; better combo
+* Moved Qube delegate/colors
+* Render page fixes
+* Qube scripts fixes
+* Updated extract_jobinfo for Qshot gui on Sabeltann;
+  moved silly setting of names to set_memory_restrictions.py
+* Combined Qube setting memory restriction and job name.
+  Doesnt use extract_jobinfo.py
+  Deleted set_jobname.py
+* Updated scripts for resolving project/entity from Qube job name
+* Rename qube/scripts/qube_set_memorylimit.py > set_memory_restrictions.py;
+* Set Memory: Don't lower value on jobs with no completed frames
+* Qube JobName: Pass either jobinfo (result from extract_jobinfo) or just job ids
+
+**Gui**
+* process_dialog - cleaning, RenderPage toolbar uses it for calling qube_cache
+* ShotPage version filters - limit to step
+* Week dataSetter
+* QLoad in Qshot - hide bottom tabs
+* Main Qshot app can init Qload app and pass commands to it (used for explorer Maya commands)
+* App.context tweaks; show in Qshot window titlebar
+* NoteCount column/delegate
+* Fixed PriorityDelegate being horribly slow
+* MainWindow._dialogs
+
+**ProjectPaths**
+* resolve_path function names
+* Replacing things w assetpath2, resolve2
+* projectpaths cleaning
+* context tests
+* context: Simplified _extract_from_path(); resolve_entity()
+* Cleanup launching Maya files; deprecated bats
+* resolve path: Replaced split_footage() with split_sequence_root()
+* Deleted resolve_path3.py - stupid attempt at relying on config files in file system for resolving entities to paths
+* Projectpaths tests
+
+**Takin' out the trash**
+* Deleted Qgrid 1, darkscheme_standalone, Subversion stuff, Shotgun stuff,
+  maya_standalone, Gallery Qube functionality, Qube things from Elias,
+  shameful_hacks.py
+* Moved scripts to qshot.config, qshot.config.tasks, stylesheet stuff
+* Removed MovieDrop, Hiero scripts
+* Moved help/tooltips
+* Thumbnail Party
+
+
+2.7.6
 ==================================================
 December 2018
 
