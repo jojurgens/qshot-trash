@@ -142,6 +142,7 @@ PIPELINE_STEPS = _(
                           'vfx',
                           'prep',
                           'light',
+                          'prodlight',
                           'preview',
                           'prod_light',
                           'render',
@@ -152,7 +153,9 @@ PIPELINE_STEPS = _(
                           'cache_anim',
                           'assetsim',
                           'vfx',
+                          'prep',
                           'light',
+                          'prodlight',
                           'preview',
                           'render',
                           'comp'

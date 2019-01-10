@@ -452,6 +452,10 @@ class VersionEntity(Entity):
 			raise qshot.exc.ArgumentError('id or code, projectname')
 		return _find.find_one(cls.entity_type, *args)
 
+	@property
+	def render_passes(self):
+		return (self._render_passes or '').split(',')
+
 ##	def play(self):
 ##		import qshot.programs.rv.rv as qrv
 ##		rv = qrv.play_entity(self)

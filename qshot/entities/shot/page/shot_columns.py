@@ -212,7 +212,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			          'columnGroup': prop.category or 'Custom Columns'
 			          }]
 			if prop.datatype=='assetlist':
-				c.CLOTH_PROPT_HACK
+				c.CUSTCOL_CLOTHSIM
 				clothInsertIndex = [i for i, x in enumerate(self._columns_config)
 				                    if isinstance(x, tagEditor.AssetColumn)][0]
 				col = tagEditor.AssetColumn(code=code,

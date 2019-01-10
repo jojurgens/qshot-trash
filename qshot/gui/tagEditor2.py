@@ -348,7 +348,6 @@ class AssetColumn(TagColumn):
 		display = []
 		for x in tags:
 			text = x.get('shortname') or x['code']
-
 			asstype = x['type'].lower()
 			if asstype == 'char':
 				text = '<font color=%s>%s</font>' % (COLORS.asset.char, text)

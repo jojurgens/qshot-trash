@@ -275,7 +275,7 @@ class TruckerTexas(object):
 
 		# Go through each line and parse them, unless they should be ignored
 		for i, row in enumerate(self._rows):
-			if i % 100 == 0:
+			if i % 500 == 0:
 				print('Reading row %i of %i' % ((i+1), len(self._rows)))
 				sys.stdout.flush()
 
@@ -356,9 +356,9 @@ class TruckerTexas(object):
 			       "' QSHOT:IGNORE' to the comment in Tripletex - or edit\n"
 			       r"S:\Schedule\qshot\tripletex_ignore.py")
 
-		if qshot.DEV:
-			_print_table('reader', TIMING)
-			_print_table('triplerow', tripletex_import_tripleRowCleanup.TIMING)
+		##if qshot.DEV:
+		##	_print_table('reader', TIMING)
+		##	_print_table('triplerow', tripletex_import_tripleRowCleanup.TIMING)
 
 	def _read_csv(self):
 		"""Extract each row in the csv to a dict"""

@@ -121,11 +121,7 @@ api_changedvalue = 'changed_value'
 
 class qload:
 	pf_step = 'step'
-CUSTOM_COLUMNS = 'customcolumns'
-api_customcolumn = 'custom_column'
 
-# IDE navigation helpers
-CLOTH_PROPT_HACK = 'cloth_sim'
 FILTER_ANY = '*any*' # not in use - broken
 FILTER_NONE = '*none*' # not in use - broken
 FILTER_NULL = '$NULL'
@@ -139,3 +135,9 @@ EXPORT_FREDSFUNKYFLYER = 'fredsfunkyflyer'
 DLG_TASKHISTORY = 'task_history'
 DLG_TASKSTATUS = 'TaskStatus'
 DLG_QTAKE = 'QTake'
+
+CUSTOM_COLUMNS = 'customcolumns'
+api_customcolumn = 'custom_column'
+CUSTCOL_CLOTHSIM = 'cloth_sim'
+CUSTCOL_SWORD = 'sword_off'
+CUSTCOL_HANDS = 'hands_off'

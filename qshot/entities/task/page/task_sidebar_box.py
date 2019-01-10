@@ -238,6 +238,7 @@ class TaskFilterBox(QtGui.QFrame):
 	def clearSelection(self, blockSignals=False):
 		self._log.nag('')
 		if blockSignals:
+			qshot.RAISE_HELL('caller should do the blocking')
 			self.grid.VIEW.blockSignals(True)
 		self.grid.VIEW.clearSelection()
 		self.set_box_dirty(None, None, [])

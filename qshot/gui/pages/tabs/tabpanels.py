@@ -410,20 +410,24 @@ class ShotAssetPropertyPanel(PagePanel):
 
 		data = [data[0]]
 		shot_ids = [x['id'] for x in data]
-		cloth_sim = [x['id'] for s in data for x in s.get(c.CLOTH_PROPT_HACK, {})]
+		cloth_sim = [x['id'] for s in data for x in s.get(c.CUSTCOL_CLOTHSIM, {})]
+		hands     = [x['id'] for s in data for x in s.get(c.CUSTCOL_HANDS, {})]
+		sword     = [x['id'] for s in data for x in s.get(c.CUSTCOL_SWORD, {})]
 		condition = api.requests.assets_linked_to_seqshots('Shot', shot_ids,
 		                                                   execute=False)
 		asset_ids = condition['conditions']['conditions'][0][2]
-		randomdata = {}
+		columnValues = {}
 		for assid in asset_ids:
-			randomdata[assid] = {
-			    c.CLOTH_PROPT_HACK: assid in cloth_sim,
+			columnValues[assid] = {
+			    c.CUSTCOL_CLOTHSIM: assid in cloth_sim,
+			    c.CUSTCOL_HANDS: assid in hands,
+			    c.CUSTCOL_SWORD: assid in sword,
 			    'SHOT_NAMES': data[0]['code'],
 			    'SHOT_IDS':  [s['id'] for s in data]
 			}
 
 		self.content.pageGrid.LOADER.load17(condition['conditions'],
-		                                    injectDataIntoRows=randomdata)
+		                                    injectDataIntoRows=columnValues)
 
 
 

@@ -213,22 +213,21 @@ if __name__ == "__main__":
 	row_data = qdt.extract_data()
 
 	if ss.sheet:
-		while 1:
-			print("Update sheets")
-			row_count = 0
-			start_time = time.time()
-			order = [ "id", "step", "code", "assignees", "status", "bid_days", "worked", "remaining" ]
-			wks = create_new_worksheet(ss.sheet, "QshotAssetTaskData_Legacy_AUTO", column_names, row_data, order)
-			row_count += len(row_data)
+		print("Update sheets")
+		row_count = 0
+		start_time = time.time()
+		order = [ "id", "step", "code", "assignees", "status", "bid_days", "worked", "remaining" ]
+		wks = create_new_worksheet(ss.sheet, "QshotAssetTaskData_Legacy_AUTO", column_names, row_data, order)
+		row_count += len(row_data)
 
-			wks = create_new_worksheet(ss.sheet, "QshotAssetTaskData_Direct_AUTO", column_names, row_data, None)
-			row_count += len(row_data)
+		wks = create_new_worksheet(ss.sheet, "QshotAssetTaskData_Direct_AUTO", column_names, row_data, None)
+		row_count += len(row_data)
 
-			wks = create_new_worksheet(ss.sheet, "QshotAssets_Direct_AUTO", asset_list.column_names, asset_list.row_data, None)
-			row_count += len(asset_list.row_data)
+		wks = create_new_worksheet(ss.sheet, "QshotAssets_Direct_AUTO", asset_list.column_names, asset_list.row_data, None)
+		row_count += len(asset_list.row_data)
 
-			task_duration = time.time() - start_time
+		task_duration = time.time() - start_time
 
-			print("Finished in %.2f seconds (%d rows, %.2f rows/sec)" % (task_duration, row_count, row_count / task_duration))
+		print("Finished in %.2f seconds (%d rows, %.2f rows/sec)" % (task_duration, row_count, row_count / task_duration))
 
 		raw_input("Press Enter to close this window")

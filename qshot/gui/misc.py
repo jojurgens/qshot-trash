@@ -86,17 +86,17 @@ class ConfigMenu(QtGui.QMenu):
 		history.setTearOffEnabled(True)
 		for prj in ('sabeltann','kardemomme_pitch', 'knutsen2'): # dbconfig
 			qth.makeAction(history, '%s Task History' % prj.capitalize(),
-				           lambda x, p=prj: acrun.show_history('task', prj),
+				           lambda x, prj=prj: acrun.show_history('task', prj),
 			               icon=qicons.icons.history.QIcon)
 			qth.makeAction(history, '%s Editorial History' % prj.capitalize(),
-				           lambda x, p=prj: acrun.show_history('editorial', prj),
+				           lambda x, prj=prj: acrun.show_history('editorial', prj),
 			               icon=qicons.icons.history.QIcon)
 			history.addSeparator()
 
 		for prj in ('sabeltann','kardemomme_pitch', 'knutsen2'): # dbconfig
 			if qshot.beta.SHOW_EVENTLOG:
 				qth.makeAction(history, '%s EventLog' % prj.capitalize(),
-					           lambda x, p=prj: acrun.show_history('eventlog', p),
+					           lambda x, prj=prj: acrun.show_history('eventlog', prj),
 					           icon=qicons.icons.history.QIcon)
 
 		schedule = QtGui.QMenu(self)
@@ -128,9 +128,15 @@ class ConfigMenu(QtGui.QMenu):
 				               partial(self.exportData, 'excel', typ, projectname),
 				               icon = qicons.filetypes.excel)
 
+		schedule.addSeparator()
+		qth.makeAction(schedule, 'Export Knutsen data to Google Sheets',
+		               acrun.knutsen_to_google,
+		               icon=qicons.logos.google_blue)
+
 		qth.makeAction(schedule, 'Export Asset Tasks to MsProject Csv (Sabeltann)',
 	                   lambda *x: self.exportData('msproject', 'Asset', projectname),
-	                   icon=qicons.filetypes.csv)
+	                   icon=qicons.logos.MicrosoftProject)
+
 		self.addMenu(schedule)
 		self.addMenu(history)
 		self.add_debug_menu()
