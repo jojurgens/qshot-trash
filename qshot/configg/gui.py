@@ -65,7 +65,7 @@ def hasMainTabs(config_page):
 			   and not config_page['is_subtab']:
 		if config_page['projectname'] in ('solan2','solan3','hakkebakke', 'odd',
 		                                  'hakkebakke_purgatory', 'solan3_purgatory',
-		                                  'sabeltann'):
+		                                  'sabeltann','knutsen2'):
 			return True
 		else:
 			return config_page['projectname']=='kutoppen' \

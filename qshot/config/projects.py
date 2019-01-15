@@ -10,7 +10,7 @@ def _get_db_stuff(en):
 	ids = [x['id'] for x in sqh.execute(querystr)]
 	#projects = ProjectCache.get_buncha_projects(ids)
 
-link_asset_shot = ['big_buck_bunny', 'dmt', 'knerten_02','sabeltann',
+link_asset_shot = ['big_buck_bunny', 'dmt', 'knerten_02','sabeltann','knutsen2',
                    'pombar_2010_watermonster', 'solan', 'solan2', 'solan3',
                    'odd', 'solan2_animatic35', 'test_project', 'hakkebakke',
                    'hakkebakke_purgatory','elias']

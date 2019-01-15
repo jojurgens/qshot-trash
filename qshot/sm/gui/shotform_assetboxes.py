@@ -19,7 +19,7 @@ import qshot.qt.qthelpers as qth
 def loadAssetBoxes(self, assets):
 	#LOG(','.join([x['code'] for x in assets]))
 
-	if self.APP.page().project['code']=='sabeltann':
+	if self.APP.page().project['code'] in ('sabeltann', 'knutsen2'):
 		assets_by_type = dict((x,[]) for x in ('char','prop','set',
 		                                       'setdress','vfx','vehicle'))
 		for ass in assets:
