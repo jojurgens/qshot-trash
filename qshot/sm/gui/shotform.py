@@ -138,7 +138,7 @@ class Details(QtGui.QWidget):
 			import qshot.sm.gui.ui.shot_form_knerten4_ui as shot_form_ui
 		elif self.projectname in 'kutoppen':
 			import qshot.sm.gui.ui.shot_form_kutoppen_ui as shot_form_ui
-		elif self.projectname in ('sabeltann', 'qshot_test_project'):
+		elif self.projectname in ('sabeltann', 'qshot_test_project', 'knutsen2'):
 			import qshot.sm.gui.ui.shot_form_sabeltann_ui as shot_form_ui
 		elif self.projectname == 'odd':
 			import qshot.sm.gui.ui.shot_form_odd2_ui as shot_form_ui
@@ -148,7 +148,7 @@ class Details(QtGui.QWidget):
 
 		self.gui = shot_form_ui.Ui_Form()
 		self.gui.setupUi(self)
-		if self.projectname in ('sabeltann', 'qshot_test_project'):
+		if self.projectname in ('sabeltann', 'qshot_test_project', 'knutsen2'):
 			self.gui.TOP_SHITBANG.hide()
 			self.gui.f_location.hide()
 			self.gui.f_sm_set.hide()
@@ -1260,7 +1260,7 @@ class Form(_FormBase):
 		pid = self.daddy.project['id']
 		self.gui.f_tagstr._entity_type = 'Shot'
 		self.gui.f_tagstr._project_id = pid
-		if self.daddy.projectname=='sabeltann':
+		if self.daddy.projectname in ('sabeltann', 'qshot_test_project', 'knutsen2'):
 			self._setupCompleters_sabeltann(self, refresh, which)
 			return
 		tags, props, puppets, sets, other = (self.gui.f_tagstr,
@@ -1304,7 +1304,7 @@ class Form(_FormBase):
 		pid = self.daddy.config_page['project']['id']
 		self.gui.f_tagstr._entity_type = 'Shot'
 		self.gui.f_tagstr._project_id = pid
-		if self.daddy.projectname=='sabeltann':
+		if self.daddy.projectname in ('sabeltann', 'qshot_test_project', 'knutsen2'):
 			self._setupCompleters_sabeltann(refresh, which)
 		else:
 			# older projects

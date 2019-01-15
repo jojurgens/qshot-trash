@@ -33,6 +33,7 @@ except:
 QBOOT_PATH   = os.path.normpath(STUDIO_SCRIPTDIR + '/qboot.pyw')
 NUKE_10_BAT  = r'\\qfile01.qvisten.no\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE_10.bat'
 NUKE_BAT     = r'\\qfile01.qvisten.no\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE.bat'
+NUKE_DEV_BAT     = r'\\qfile01.qvisten.no\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE-dev.bat'
 
 MAYA_LAUNCHSCRIPT_FOLDER    = os.path.normpath(STUDIO_SCRIPTDIR + '/launchers')
 HOUDINI_LAUNCHSCRIPT_FOLDER = os.path.normpath(STUDIO_SCRIPTDIR + '/launchers/houdini')
@@ -59,6 +60,7 @@ PROGRAMS = {
                       '-',
                       'Nuke 11', 'NukeX 11', 'NukeX 11 Assist',
                       'Nuke 11 (no scripts/plugins)',
+                      'Nuke 11 dev',
                       '-',
                       'Nuke Studio',
                       'HieroPlayer'],
@@ -113,23 +115,28 @@ PROGRAMS = {
             'icon': qicons.logos.nuke7,
             'execute': NUKE_BAT + ' nuke11 --nukeassist'},
 
-        'Nuke 11-beta':  {
-            'icon': qicons.logos.nuke7,
-            'execute': NUKE_BAT + ' nuke11'},
-
-        'NukeX 11-beta': {
-            'icon': qicons.logos.nukeX7,
-            'execute': NUKE_BAT + ' nuke11 --nukex'},
-
-        'NukeX 11 Assist-beta': {
-            'buttonLabel': 'Assist 11',
-            'icon': qicons.logos.nuke7,
-            'execute': NUKE_BAT + ' nuke11 --nukeassist'},
+##        'Nuke 11-beta':  {
+##            'icon': qicons.logos.nuke7,
+##            'execute': NUKE_BAT + ' nuke11'},
+##
+##        'NukeX 11-beta': {
+##            'icon': qicons.logos.nukeX7,
+##            'execute': NUKE_BAT + ' nuke11 --nukex'},
+##
+##        'NukeX 11 Assist-beta': {
+##            'buttonLabel': 'Assist 11',
+##            'icon': qicons.logos.nuke7,
+##            'execute': NUKE_BAT + ' nuke11 --nukeassist'},
 
         'Nuke 11 (no scripts/plugins)': {
             'buttonLabel': 'N Default',
             'icon': qicons.logos.nuke9grey,
             'execute': NUKE_10_BAT + ' nuke11 --safe -V'},
+
+        'Nuke 11 dev': {
+            'buttonLabel': 'N Default',
+            'icon': qicons.logos.nuke9grey,
+            'execute': NUKE_DEV_BAT + ' nuke11'},
 
         'Nuke Studio': {
             'buttonLabel': 'N Studio',

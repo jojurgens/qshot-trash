@@ -801,7 +801,7 @@ class EntityPage_Gui(object):
 		cnf = self.config_page
 		if cnf['page_type']=='Shot'\
 		   and not cnf['is_subtab']:
-			return cnf['projectname'] in ('solan2','solan3','hakkebakke', 'odd',
+			return cnf['projectname'] in ('solan2','solan3','hakkebakke', 'odd','knutsen2',
 			                              'hakkebakke_purgatory', 'solan3_purgatory',
 			                              'sabeltann', 'qshot_test_project', 'kutoppen')
 		return False
