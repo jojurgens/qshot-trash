@@ -497,7 +497,13 @@ def get_path_template(projectname, seqname, shotname, step, version='VERSION',
 	projectpaths = projectpaths or prp.ProjectPaths(projectname,
 	                                                projectdir=projectdir)
 
-	if 'image_sequence_' + step in projectpaths.paths: # ie 'image_sequence_animatic'
+
+
+	if step == 'comp' and projectname=='sabeltann':
+		pth = projectpaths.get('image_sequence_comp_sabeltann',
+		                       seqname=seqname, shotname=shotname, step=step,
+		                       version=version)
+	elif 'image_sequence_' + step in projectpaths.paths: # ie 'image_sequence_animatic'
 		msg = ("projectpaths.get('image_sequence_{step}', '{seqname}',"
 		       " '{shotname}', step='{step}', version='{version}')").format(**locals())
 		LOG.nag(msg)

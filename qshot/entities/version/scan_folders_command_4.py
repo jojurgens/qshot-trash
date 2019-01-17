@@ -75,6 +75,7 @@ def main(projects, steps=None, shotnames=None,
 
 
 if __name__=='__main__':
+	## sys.argv = sabeltann comp q033.0_s001.0
 	print '"' + '"'.join(sys.argv) + '"'
 	print '-' * 100
 	args = sys.argv
