@@ -189,12 +189,13 @@ class PagePanel(stateful2.StatefulSplitter):
 		qshot.RAISE_HELL('buildPanel')
 		return self.buildPanel()
 
-	def loadPanel(self, parent_page_data):
+	def loadPanel(self, parent_page_data, secretArg=''):
+		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
 		# VERSION TAB REFACTOR THIS, MAN!
 		# todo: Version.link_type/link_id
 		data = parent_page_data
 
-		if data[0]['entity_type']=='Shot':
+		if data[0]['entity_type']=='Shot': # LinkedVersionsTab
 			filters = {'conditions': {
 				'conditions': [['shot_id', 'is', [x['id'] for x in data]]],
 				'operator': 'and'}}
@@ -238,13 +239,11 @@ class PagePanel(stateful2.StatefulSplitter):
 			 and (groupColumns==[colName]):
 			grid.setGroupingNEW("turnOffMotherFucker")
 
-
 	def clear(self):
 		self._log.debug('clear %s'%self._WIDGETNAMEX)
 		if self._built and hasattr(self.content, 'pageGrid'):
 			self.content.pageGrid.clear()
 			self.content.pageGrid.LOADER._current_filters = None
-
 
 	def mainShitWidget(self):
 		if hasattr(self, 'content'):

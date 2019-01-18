@@ -367,7 +367,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		def LOAD(func, data):
 			"""Just route calls to tab.load() through here so we can set breakpoints
 			in one place"""
-			func(data)#, **kwargs)
+			func(data, secretArg='strutsetryne')#, **kwargs)
 
 		for tab in visibleTabs:
 			tabName = getattr(tab, '_widget_namex', tab.objectName())

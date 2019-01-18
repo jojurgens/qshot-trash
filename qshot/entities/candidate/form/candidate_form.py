@@ -63,7 +63,8 @@ class Form(object):
 			self.widget.populate(rows[0])
 			self.current_entity = rows[0]
 
-	def loadPanel(self, rows):
+	def loadPanel(self, rows, secretArg=''):
+		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
 		# Damnit, subtabs expect this
 		self.load(None, rows)
 

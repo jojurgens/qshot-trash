@@ -81,7 +81,8 @@ class MoviePanel(QtGui.QWidget):
 			self.vlcWidget =  None
 
 
-	def loadPanel(self, entity, notes=None):
+	def loadPanel(self, entity, notes=None, secretArg=''):
+		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
 		if entity and isinstance(entity, (list,tuple)):
 			entity = entity[0]
 
