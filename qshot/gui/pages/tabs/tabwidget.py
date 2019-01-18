@@ -121,6 +121,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			super(EntityTabWidget, self).__init__(parent)
 
 		QtGui.setObjectName2018(self, self._WIDGETNAMEX)
+		self.splitTabCurrentChanged.connect(self._splitTabCurrentChanged)
 
 		if not _SPLITTABWIDGET:
 			self.tabBar().setObjectName('EntityTabs-tabBar')
@@ -139,7 +140,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		# store the arguments to each call to self.loadVisibleTabs(), so that we can
 		# auto load the correct content whenever user changes tab
 		self._lastLoadData = {}
-		self.currentChanged.connect(self._on_current_changed)
+		self.tab_window_changed.connect(self._tab_window_changed)
 
 		tm = time.time()
 		cnf = HACK_SHIT_daddy_Page.config_global
@@ -265,8 +266,8 @@ class EntityTabWidget(__EntityTabWidgetBase):
 
 		self.__log.debug('#837823 Build LazyWidget - %s/%s' % (class_, tabname))
 		lazyWidget = LazyWidget(self, build_method, (tabname, label))
-
 		lazyWidget.signal_lazyWidgetBuilt.connect(lambda *x: self.subTabBuilt2018(*x))
+		lazyWidget.currentChanged.connect(self.loadVisibleTabs)
 
 		if isinstance(class_, str):
 			modulename, classname = class_.rsplit('.',1)
@@ -332,16 +333,26 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			if not isinstance(tab, LazyWidget):
 				tab.clear()
 
-	def _on_current_changed(self, *x):
+	def _tab_window_changed(self, *x):
 		"""Load data after switching tabs."""
 		# TODO 2015-02-23: This isn't actually needed once initial load is done
 		# TODO 2015-02-23: Fix when expanding previously hidden subtabs
 		if self._lastLoadData:
 			self.loadVisibleTabs(**self._lastLoadData)
 
-	def loadVisibleTabs(self, data, projectname='', seqname='', what='', caller=''):
+	def _splitTabCurrentChanged(self, tabWidget, index):
+		self._log.debug('%s/%i' % (tabWidget.objectName(), index))
+		self._log.notice(self._lastLoadData['data'][0]['code'])
+		self.loadVisibleTabs(**self._lastLoadData)
+
+	def loadVisibleTabs(self, data=None, projectname='', seqname='', what='', caller=''):
+		##if data is None and self._lastLoadData:
+		##	data, projectname, seqname, what = \
+		##	    (self._lastLoadData['data'], self._lastLoadData['projectname'],
+		##	     self._lastLoadData['seqname'], self._lastLoadData['what'])
+		##else:
 		self._lastLoadData = {'data':data, 'projectname':projectname,
-		                      'seqname':seqname, 'what':what}
+	                          'seqname':seqname, 'what':what}
 
 		visibleTabs = self.visibleTabs()
 		if not visibleTabs:

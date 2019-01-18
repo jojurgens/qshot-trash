@@ -61,7 +61,7 @@ class SplitTabWidget(QtGui.QSplitter):
 	new_window_request = Signal(QtCore.QPoint, QtGui.QWidget)
 	tab_close_request = Signal(QtGui.QWidget)
 	tab_window_changed = Signal(QtGui.QWidget)
-	currentChanged = tab_window_changed # jj
+	splitTabCurrentChanged = Signal(QtGui.QWidget, int)# jj
 
 	# The different hotspots of a QTabWidget.  An non-negative value is a tab
 	# index and the hotspot is to the left of it.
@@ -306,6 +306,7 @@ class SplitTabWidget(QtGui.QSplitter):
 		if tw is not None:
 			self._log.debug(_logTwTidx(tw, tidx))
 			tw.setCurrentIndex(tidx)
+			self.splitTabCurrentChanged.emit(tw, tidx)
 		elif _LOGGING:
 			self._log.nag(_logTwTidx(tw, tidx))
 
@@ -395,7 +396,8 @@ class SplitTabWidget(QtGui.QSplitter):
 				w = tw.widget(tidx)
 
 				if w is not None and w.isAncestorOf(target):
-					self._log.debug(_logTwTidx(tw, tidx))
+					if _CRAZY_LOGGING:
+						self._log.nag(_logTwTidx(tw, tidx))
 					return (tw, tidx)
 
 		if _CRAZY_LOGGING:
