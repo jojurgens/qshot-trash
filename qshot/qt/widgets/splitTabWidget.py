@@ -40,7 +40,7 @@ from qshot.qt import QtCore, QtGui, isdeleted
 
 Signal = QtCore.Signal
 import qshot.loggers as _loggers
-_LOGGING = True
+_LOGGING = False
 _CRAZY_LOGGING = False
 
 if __name__=='__main__':
@@ -398,7 +398,8 @@ class SplitTabWidget(QtGui.QSplitter):
 					self._log.debug(_logTwTidx(tw, tidx))
 					return (tw, tidx)
 
-		if _CRAZY_LOGGING: self._log.nag('None/None')
+		if _CRAZY_LOGGING:
+			self._log.nag2('None/None')
 		return (None, None)
 
 	def _move_left(self, tw, tidx):

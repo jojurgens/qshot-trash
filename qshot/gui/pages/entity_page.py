@@ -136,6 +136,7 @@ class LoadManager(object):
 			self.page.rightPane.loadVisibleTabs(rows)
 
 	def loadRightPane(self, sourcedata): # from 2.7 - not in use here yet
+		qshot.RAISE_HELL('SKJDKSJDJSKJDKSJD')
 		if isinstance(sourcedata, (list,tuple)):
 			sourcedata = sourcedata[0]
 		if getattr(self.page, 'rightPane', None):

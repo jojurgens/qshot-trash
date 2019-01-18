@@ -16,7 +16,7 @@ class LazyWidget(__LazyWidgetBase):
 	_log = loggers.register_logger(_LOGNAME+'.LazyWidget')
 
 	def __init__(self, parent, build_method, tabName_tabLabel=''):#, widget_class_, **build_arguments):
-		super(LazyWidget, self).__init__(parent)
+		super(LazyWidget, self).__init__(parent, objectName=tabName_tabLabel[0])
 		self._log.nag('Init LazyWidget - build_method:%s, name: %s' % (build_method, tabName_tabLabel))
 		self._built = False
 		self._build_method = build_method
@@ -112,9 +112,9 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		self._settingsApplied = False
 
 		self.HACK_SHIT_daddy_Page = HACK_SHIT_daddy_Page
-		self.LOAD_ID = None
+		##self.LOAD_ID = None
 
-		self._stopMotion = self.config_page['project'].get('technique') == 'Stop Motion'
+		##self._stopMotion = self.config_page['project'].get('technique') == 'Stop Motion'
 		if _SPLITTABWIDGET:
 			super(EntityTabWidget, self).__init__(parent, objectName=self._WIDGETNAMEX)
 		else:

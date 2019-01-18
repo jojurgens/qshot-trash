@@ -130,7 +130,6 @@ class PagePanel(stateful2.StatefulSplitter):
 	def parent_page_config(self):
 		return self.trf_parentPageConfig
 
-
 	def showEvent(self, event):
 		super(PagePanel, self).showEvent(event)
 		if not self._built:#and self.height()>0:
@@ -140,7 +139,6 @@ class PagePanel(stateful2.StatefulSplitter):
 			except:# AttributeError:
 				pass
 		self._built = True
-
 
 	def buildPanel(self):
 		self._log.debug('')
@@ -213,8 +211,8 @@ class PagePanel(stateful2.StatefulSplitter):
 		elif data[0]['entity_type']=='Movie':
 			shot_ids = list(set([d['shot_id'] for d in data]))
 			filters = {'conditions': {
-				'conditions': [['shot_id', 'is', shot_ids]],
-				'operator': 'and'}}
+			    'conditions': [['shot_id', 'is', shot_ids]],
+			    'operator': 'and'}}
 			self.setGrouping('shotname', shot_ids)
 
 		else:

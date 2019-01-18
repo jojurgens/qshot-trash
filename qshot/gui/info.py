@@ -550,6 +550,8 @@ class StatusBarInfo(object):
 		else:
 			# Nothing selected - show in for all that are loaded in grid
 			entities = self.entities
+		if not entities:
+			return ''
 
 		steps = config_tasks.get_steps3(entities[0]['entity_type'],
 		                                entities[0]['projectname'])
