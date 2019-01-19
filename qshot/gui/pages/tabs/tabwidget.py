@@ -1,7 +1,7 @@
 import os, time
 import warnings
 import qshot.qt
-from qshot.qt import QtCore, QtGui
+from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
 from qshot.lib.debug import typecheck
 
@@ -139,7 +139,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 
 		# store the arguments to each call to self.loadVisibleTabs(), so that we can
 		# auto load the correct content whenever user changes tab
-		self._lastLoadData = {}
+		self._lastLoadArgs = {}
 		self.tab_window_changed.connect(self._tab_window_changed)
 
 		tm = time.time()
@@ -298,6 +298,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		it's an old hack used by ExplorerWidget and qload.overrides.
 		Let's all have another look at that later.
 		"""
+		self._log.nag('Built subtab %s: %s' % (tabName, tabWidget))
 		self.signal_subTabs_lazyWidgetBuilt.emit(
 		    tabLayout, tabName, tabLabel, lazyWidget, tabWidget)
 
@@ -308,6 +309,12 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		if hasattr(tabWidget, 'signal_subtab_to_parent_2019'):
 			tabWidget.signal_subtab_to_parent_2019.connect(
 			    lambda *x: self.signal_subtab_to_parent_2019.emit(*x))
+
+		# Getting tab to load after build was quite tricky, as we get different
+		# behavior when clicking tab and when resizing parent splitter widget.
+		# The solution is to just call loadVisibleTabs, forcing it to load the
+		# current tabWidget even thiough it's not visible yet.
+		self.loadVisibleTabs(tabPanel=tabWidget, **self._lastLoadArgs)
 
 	def visibleTabs(self):
 		tabs =  []
@@ -337,27 +344,63 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		"""Load data after switching tabs."""
 		# TODO 2015-02-23: This isn't actually needed once initial load is done
 		# TODO 2015-02-23: Fix when expanding previously hidden subtabs
-		if self._lastLoadData:
-			self.loadVisibleTabs(**self._lastLoadData)
+		if self._lastLoadArgs:
+			self.loadVisibleTabs(**self._lastLoadArgs)
+
+	# Getting the panels to load when first shown was a bit tricky, as things
+	# depend on whether user clicked tab, resized splitter widget, etc.
+	# Be careful if you edit resizeEvent, _splitTabCurrentChanged, subTabBuilt2018
+	# and loadVisibleTabs
+	def resizeEvent(self, event):
+		super(EntityTabWidget, self).resizeEvent(event)
+		if QtGui.QApplication.instance().mouseButtons()==Qt.LeftButton:
+			print('resizeEvent: Left button down', self.width() > 100 , self.height() > 100)
+			#return
+		#if (self._lastLoadArgs != getattr(tabWidget, '_lastLoadArgs', None)
+		if self.width() > 100 or self.height() > 100:
+			print('LOAD FUCWHOE')
+			self.loadVisibleTabs(**self._lastLoadArgs)
 
 	def _splitTabCurrentChanged(self, tabWidget, index):
-		self._log.debug('%s/%i' % (tabWidget.objectName(), index))
-		self._log.notice(self._lastLoadData['data'][0]['code'])
-		self.loadVisibleTabs(**self._lastLoadData)
+		self._log.debug('')
+		#if (self._lastLoadArgs != getattr(tabWidget, '_lastLoadArgs', None)
+		print('_splitTabCurrentChanged', self.width() > 100 or self.height() > 100)
+		if self.width() > 100 or self.height() > 100:
+			print('YOU SHITHOLE YOU')
+			self.loadVisibleTabs(**self._lastLoadArgs)
 
-	def loadVisibleTabs(self, data=None, projectname='', seqname='', what='', caller=''):
-		##if data is None and self._lastLoadData:
-		##	data, projectname, seqname, what = \
-		##	    (self._lastLoadData['data'], self._lastLoadData['projectname'],
-		##	     self._lastLoadData['seqname'], self._lastLoadData['what'])
-		##else:
-		self._lastLoadData = {'data':data, 'projectname':projectname,
-	                          'seqname':seqname, 'what':what}
+##	def _loadTabWhenResized(self, tabWidget):
+##		"""Loading tabs when they become visible because the parent splitter is resized."""
+##		if (self._lastLoadArgs != getattr(tabWidget, '_lastLoadArgs', None)
+##		    #and (tabWidget.width() > 100 or tabWidget.height() > 100)):
+##		    and tabWidget in self.visibleTabs()):
+##			self._log.debug('%s' % tabWidget.objectName())
+##			print('_loadTabWhenShown %s' % tabWidget.objectName())
+##			#self._log.notice(self._lastLoadArgs['data'][0]['code'])
+##			self.loadVisibleTabs(**self._lastLoadArgs)
+
+	def loadVisibleTabs(self, data=None, projectname='', seqname='', what='',
+	                    caller='', tabPanel=None, force=False):
+		self._lastLoadArgs = {'data':data, 'projectname':projectname,
+		                      'seqname':seqname, 'what':what}
+		if data:
+			self._log.notice(data[0]['code'])
+		else:
+			self._log.notice('')
 
 		visibleTabs = self.visibleTabs()
+		print(visibleTabs)
 		if not visibleTabs:
-			self.__log.nag('No visible tabs. Abort loading %s subtabs' % self._side)
-			return
+			if tabPanel:
+				# We need to load panels when they have just been built, even
+				# though they're not visible yet. This is enforced by passing
+				# the tabPanel in question from subTabBuilt2018
+				visibleTabs = [tabPanel]
+			else:
+				self.__log.nag('No visible tabs. Abort loading %s subtabs' % self._side)
+				return
+		elif tabPanel and tabPanel not in visibleTabs:
+			visibleTabs.append(widget)
 
 		if not data:# or len(data)!=1:
 			self.setDisabled(True)
@@ -376,11 +419,18 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		allData = data
 
 		def LOAD(func, data):
-			"""Just route calls to tab.load() through here so we can set breakpoints
-			in one place"""
-			func(data, secretArg='strutsetryne')#, **kwargs)
+			# Just route calls to tab.load() through here so we can set
+			# breakpoints in one place
+			func(data, secretArg='strutsetryne')
 
 		for tab in visibleTabs:
+			if not force and (self._lastLoadArgs['data']
+			                   == getattr(tab, '_lastLoadArgs', None)):
+				# dont load when already loaded
+				self._log.nag('tabPanel already loaded with current data, skipping')
+				continue
+
+			tab._lastLoadArgs = self._lastLoadArgs
 			tabName = getattr(tab, '_widget_namex', tab.objectName())
 
 			self.setEnabled(True)
@@ -446,21 +496,10 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		super(EntityTabWidget, self).showEvent(event)
 
 		if not self.hasState():
-			def doooobi():
+			def _setSplitterSize():
 				splitter = self.HACK_SHIT_daddy_Page.page_layout._splitter_center
 				sizes = splitter.sizes()
-##				print 'sizes',sizes, '-', splitterHeight-350
 				frame.setMinimumHeight(16777215)
 				frame.setMaximumHeight(16777215)
 				splitter.setSizes(sizes)
-			QtCore.QTimer.singleShot(3000, doooobi)
-
-##	def applyPreferences2018(self):
-##		prefs = self.app18.preferences2018.get(self.objectName(), '')
-##		if not self._beingTornOff and prefs:
-##			self.setCurrentIndex(prefs['currentIndex'])
-##			self._settingsApplied = True
-##
-##	# New app.preferences system
-##	def currentState(self):
-##		return {'state': self.currentIndex() }
+			QtCore.QTimer.singleShot(3000, _setSplitterSize)
