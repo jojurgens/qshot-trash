@@ -11,8 +11,8 @@ class Xec2Str(object):
 	             shortname = False,
 	             microseconds = None,
                  decimals = None,
-	             strip_seconds = 0,
-	             microseconds_treshold = 10):
+	             strip_seconds = 0):
+##	             microseconds_treshold = 1):
 		opt = self._options = locals().copy()
 		del self._options['self'], self._options['xeconds']
 		t = self.total_seconds = xeconds
@@ -39,8 +39,9 @@ class Xec2Str(object):
 		#	t = float(t)
 		#
 		#
-		if t < 10 and opt['microseconds'] is None:
-			# Enforce showing microsecons when less than 10 seconds
+		if t < 10 and opt['microseconds'] is None and ms >= 0.3:
+			# Enforce showing microseconds when value is less than 10 seconds and
+			# the microseconds are over a certain value. Too much magic perhaps?
 			opt['microseconds'] = True
 
 	##	if names:
@@ -137,20 +138,30 @@ class Xec2Str(object):
 		#return text
 
 
-	def _goddamn_seconds(self, h, m, s, ms, opt, names):
+
+	def _goddamn_seconds(self):
+		h, m, s, ms, opt, names = (self.hours, self.minutes, self.seconds,
+		                           self.microseconds, self._options,
+		                           self._options['names'])
 		#text = ''
 		if s or ms:
 			if h:
-				# Dont show xeconds when we're over an hour
-				return
+				# Dont show seconds when we're over an hour
+				return ''
 			if opt['strip_seconds'] and (m >= opt['strip_seconds']):
-				# Skip xeconds when number of minutes >= opt['strip_seconds']
-				return
+				# Skip seconds when number of minutes >= opt['strip_seconds']
+				return ''
 
 			if s or ms:
-				if (opt['microseconds_treshold'] >= s
-                    and ((opt['microseconds'] and ms) or (ms and s==0))):
-					return '%s %s' % (s + ms, self._plural(s, names[2]))
+				# Oh man, this is way too much trouble
+				#treshold_is_larger_or_equal = opt['microseconds_treshold'] >= ms * 10
+				ms_enabled = opt['microseconds'] and ms not in (None, 0)
+				nothing_else = ms and not any([h, m, s])
+				if ms_enabled or nothing_else:
+					text = '%s %s' % (s + ms, self._plural(s, names[2]))
+					if not text.endswith('s'):
+						text += 's'
+					return text
 				elif s:
 					return '%s %s' % (s, self._plural(s, names[2]))
 		elif s < 1 and h + m == 0:
