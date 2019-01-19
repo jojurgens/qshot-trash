@@ -190,9 +190,8 @@ def swallow(func):
 		try:
 			res = func(*args, **kw)
 		except Exception as err:
-			#import qshot.lib.error_handling as liberr
-			#stakk = liberr.stacktrace(err)
-			#print '\n'.join(stakk)
+			##from qshot.lib.error_reporting import stacktrace
+			##print '\n'.join(stacktrace(err))
 			return
 		return res
 	return swallow_wrapper

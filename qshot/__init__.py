@@ -273,7 +273,7 @@ class Command(object):
 		message = u'%s: %s' % (exception.__class__.__name__,
 	                          unicode(exception))
 
-		from qshot.lib.error_handling import stacktrace
+		from qshot.lib.error_reporting import stacktrace
 		stack = stacktrace(exception)
 
 		import qshot.programs.dragon.create_take_gui as crui

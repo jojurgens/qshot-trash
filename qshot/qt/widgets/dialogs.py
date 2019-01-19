@@ -162,7 +162,7 @@ def showTraceback(self, exception, raise_exception=False):
 	exception_message = unicode(exception)
 	message = unicode('%s: %s' % (exception.__class__.__name__, exception_message))
 
-	from qshot.lib.error_handling import stacktrace
+	from qshot.lib.error_reporting import stacktrace
 	stack = stacktrace(exception)
 
 	if 'stacktrace_window' not in self.registry.things:

@@ -293,7 +293,7 @@ class _DebugMenuActions(object):
 		                            lambda *x: self.showTimingInfo())
 
 		menu.shitACtion = qth.makeAction(menu, 'app.windows()',
-		                            lambda *x: self.appx.windows())
+		                   	         lambda *x: self.appx.windows())
 
 		menu.shitACtion = qth.makeAction(menu, 'app.orphans()',
 		                            lambda *x: self.appx.orphans())
@@ -559,7 +559,7 @@ def show_database_error(parent, what, err, message='', raise_exception=True):
 	if isinstance(err, (list, tuple)):
 		err = err[0]
 	try:
-		from qshot.lib.error_handling import stacktrace
+		from qshot.lib.error_reporting import stacktrace
 		trace = stacktrace(err)
 		print '\n'.join(trace)
 	except:

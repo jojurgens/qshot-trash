@@ -325,6 +325,6 @@ if __name__=='__main__':
 		resolve.set_rendertype()
 	except Exception as err:
 		print(repr(err))
-		import qshot.lib.error_handling as errhandl
-		errhandl.send_error_mail('Qube batchscript fail: qube_set_memorylimit')
+		from qshot.lib.error_reporting import send_error_mail
+		send_error_mail('Qube batchscript fail: qube_set_memorylimit')
 		raise type(err), err, sys.exc_info()[2]

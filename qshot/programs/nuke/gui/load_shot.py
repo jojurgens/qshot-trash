@@ -578,7 +578,7 @@ class QreadGui(QtGui.QMainWindow):
 			except Exception as err:
 				print '-'*80
 				print 'ERROR MESSAGE:'
-				from qshot.lib.error_handling import stacktrace
+				from qshot.lib.error_reporting import stacktrace
 				stack = stacktrace(err)
 				print '\n'.join(stack)
 				print '-'*80

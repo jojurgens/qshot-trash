@@ -123,6 +123,6 @@ if __name__=='__main__':
 			#print('Updated %i of %i running/pending jobs' % (len(updated), len(jobids)))
 		except Exception as err:
 			print(repr(err))
-			import qshot.lib.error_handling as errhandl
-			errhandl.send_error_mail('Qube batchscript fail: qube_set_memorylimit')
+			from qshot.lib.error_reporting import send_error_mail
+			send_error_mail('Qube batchscript fail: qube_set_memorylimit')
 			raise type(err), err, sys.exc_info()[2]

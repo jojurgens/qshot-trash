@@ -13,7 +13,6 @@ from qshot import C
 from qshot.core.exceptions import ArgumentError
 import qshot.config
 import qshot.lib.helpers as h
-from qshot.lib.error_handling import ERROR
 import qshot.loggers2 as loggers
 
 import qshot.sql
