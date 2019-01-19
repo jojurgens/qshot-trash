@@ -23,6 +23,7 @@ class ErrorLogger(object):
 	def __init__(self, environment='qshot', suppress_reinit_warning=False):
 		self.__dict__ = self._shared_state
 		if not self._shared_state:
+			# Multiple environments not working yet
 			self.environment = environment
 			self.rollbar = None
 		if environment != self.environment and not suppress_reinit_warning:
@@ -149,6 +150,7 @@ def simple_traceback(): # also in lib.debug - probably belongs here
 				               .format(filename=x[0], line=x[1], func=x[2], text=x[3]))
 	return simpletrace
 
+
 def catch_errors(func):
 	"""Decorator. Print and report an error, then keep on truckin' without raising the error.
 
@@ -158,6 +160,7 @@ def catch_errors(func):
     if `qshot.config.DEBUG_SETTINGS['raise_caught_exceptions']` is True, the
     exception will be raised. This is recommended for dev environments.
     """
+	# fixme: This is same as catch_errors(), swallow() in C:\qvisten_pipeline\qshot-dev\qshot\core\support.py
 	def catch_errors_wrapper(*args, **kw):
 		try:
 			res = func(*args, **kw)
@@ -185,21 +188,25 @@ def catch_errors(func):
 
 
 class CatchErrorContext():
-	"""Context manager that reports any errors that are raised inside the context to Rollbar.::
+	"""
+	Context manager that reports any errors raised inside the context to Rollbar.::
 
-       with CatchErrorContext(message = 'oh darn'):
-	      result = foobar()
+	   def foo(bar):
+	       assert bar==2
+
+       with CatchErrorContext(message='oh darn'):
+	      foo(bar=1)
 
     Args:
-       message (str): A message that will be printed if an eception is failed.
-          When not passed (default), the eception message will be printed instead.
+       message (str): A message that will be printed if an exception is caught.
+          When not passed (default), the exception message will be printed instead.
        dialog (bool): Display the error message in a Qt dialog. Only implemented in Maya for now.
-
-
+	   raise_exception (bool): Raise the exception after reporting it. Default False.
     """
-	def __init__(self, message='', dialog=False):
+	def __init__(self, message='', dialog=False, raise_exception=False):
 		self.message = message
 		self.dialog = dialog
+		self.raise_exception = raise_exception
 
 	def __enter__(self):
 		pass
@@ -210,6 +217,7 @@ class CatchErrorContext():
 			logger = ErrorLogger('qscripts', suppress_reinit_warning=True)
 			try:
 				x = logger.report_exception()
+				print('Rollbar: %s' % x)
 			except Exception as err:
 				print('Reporting error to RollBar failed')
 				print(repr(err))
@@ -220,6 +228,7 @@ class CatchErrorContext():
 			if self.dialog:
 				import pymel.all as p
 				if self.message:
+					# Maya only
 					p.confirmDialog(t='Error', m=self.message)
 				else:
 					import traceback
@@ -227,7 +236,7 @@ class CatchErrorContext():
 					message = traceback.format_exception_only(etype, value)[-1].strip()
 					p.confirmDialog(t='Error', m=message)
 
-			if DEBUG_SETTINGS['raise_caught_exceptions']:
+			if self.raise_exception or DEBUG_SETTINGS['raise_caught_exceptions']:
 				raise exc_type, exc_val, traceback
 			return True # Exception will be swallowed - see PEP-0343
 
@@ -499,24 +508,28 @@ def _stacktrace_entry(frame, entries, errs, show_locals=False):
 if __name__=='__main__':
 ##	report_message('fun with bananas', use_qshot_errorlogger=True)
 ##	report_message('more fun with bananas', use_qshot_errorlogger=False)
-	@catch_errors
-	def _make_mistake():
-		decorator_fail()
+##	@catch_errors
+##	def _make_mistake():
+##		decorator_fail()
+##	_make_mistake()
 
 	def _do_nice_thing():
 		return 123
 
-	def _context_fail1():
-		_context_fail2()
+	def _context_fail_x1():
+		_context_fail_x2()
 
-	def _context_fail2():
+	def _context_fail_x2():
 		this_will_fail()
 
-	_make_mistake()
 
 	with CatchErrorContext(message='oh darn'): # won't swallow anything
 		result = _do_nice_thing()
 		assert result==123
 
 	with CatchErrorContext(message='oh darn'): # will swallow
-		result2 = _context_fail1()
+		_context_fail_x1()
+
+	with CatchErrorContext(message='damnit', extra_data={'a': 1, 'b': 2}): # will swallow
+		_context_fail_x1()
+	print result2
