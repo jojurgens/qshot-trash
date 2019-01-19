@@ -5,8 +5,8 @@ We have a sickening amount of time and date formatting code all over the place.
 This is a feeble attempt to clean it all up.
 """
 
-class Xec2Str(object):
-	def __init__(self, xeconds,
+class SecToStr(object):
+	def __init__(self, seconds,
 	             pretty = True,
 	             shortname = False,
 	             microseconds = None,
@@ -14,11 +14,11 @@ class Xec2Str(object):
 	             strip_seconds = 0):
 ##	             microseconds_treshold = 1):
 		opt = self._options = locals().copy()
-		del self._options['self'], self._options['xeconds']
-		t = self.total_seconds = xeconds
-		del xeconds
+		del self._options['self'], self._options['seconds']
+		t = self.total_seconds = seconds
+		del seconds
 		#if t==0:
-		#	self.text = '0 xeconds'
+		#	self.text = '0 seconds'
 		#	return
 
 		# Auto convert a few datatypes
@@ -53,7 +53,7 @@ class Xec2Str(object):
 		else:
 			self._options['names'] = ['hr', 'min', 'sec', 'ms']
 
-		self.hours, self.minutes, self.xeconds, self.microseconds = h, m, s, ms
+		self.hours, self.minutes, self.seconds, self.microseconds = h, m, s, ms
 
 	def __str__(self):
 		return self.text
@@ -61,37 +61,9 @@ class Xec2Str(object):
 	@property
 	def text(self):
 		t, opt, names = self.total_seconds, self._options, self._options['names']
-		h, m, s, ms  = self.hours, self.minutes, self.xeconds, self.microseconds
+		h, m, s, ms  = self.hours, self.minutes, self.seconds, self.microseconds
 
-		##if t < 0.001 and t > 0.0001:
-		##	self._text = opt['pretty'] and '%s %s a' % (round(t, 4), names[2]) or '00:00:00'
-		##	return self._text
-		##if t < 0.0001:
-		##	self._text = opt['pretty'] and '0.0 %s b' % names[2] or '00:00:00'
-		##	return self._text
-		#prinxt t
-
-
-		##rediv = lambda ll,b : list(divmod(ll[0],b)) + ll[1:]
-		##vals = tuple(reduce(rediv,[[t*1000,],1000,60,60]))
-		##h,m,s,ms = [int(v) for v in vals]
-		###ms=round(ms,1)
-
-		##if opt['decimals'] and not opt['pretty']:
-		##	raise ValueError('decimals/pretty')
-
-		def round_ms(sec):
-			1
-		#text = ''
-		##if opt['pretty']:
-		#if h:
-		#	text = '%s %s, ' % (h, self._plural(h, names[0]))
-		#if text or m:
-		#	text += '%s %s, ' % (m, self._plural(m, names[1]))
-
-		#if ms < 0.10:
-		#	ms = round(ms, 3)
-		if ms < 0.1:
+		if ms < 0.1: # why don this here?
 			ms = round(ms, 3)
 		else:
 			ms = round(ms, 1)
@@ -108,36 +80,17 @@ class Xec2Str(object):
 		if m:
 			text += self.tokens['m']['text']
 		if s:
-			text += self.tokens['s']['text']
-		if text.endswith(', '):
+			seconds_str = self._goddamn_seconds()
+			if seconds_str:
+				text += seconds_str
+
+		if not text and ms:
+			text = '%s %s' % (round(ms, 2), self._plural(s, names[2]))
+		elif text.endswith(', '):
 			text = text[:-2]
+
 		self._text = text
 		return text
-		#print text, self.tokens
-		#return ''
-
-		#str_seconds = self._goddamn_seconds(h, m, s, ms, opt, names)
-		#if str_seconds:
-		#	text += str_seconds
-	#
-		#if opt['decimals']:
-		#	self._force_locale(opt['decimals'])
-	#
-		#elif opt['microseconds']:
-		#	text = "%02d:%02d:%02d.%02d" % (h,m,s,ms)
-		#else:
-		#	text = "%02d:%02d:%02d" % (h,m,s)
-		#text = text.strip()
-	#
-		#for basj in (', 0 minutes, ',', 0 minutes,', ', 0 xeconds, ',', 0 xeconds,',
-		#	         ', 0 min, ',', 0 min,', ', 0 sec, ',', 0 sec,'):
-		#	text = text.replace(basj, '')
-		#if text.endswith(','):
-		#	text = text[:-1]
-		#self._text = text
-		#return text
-
-
 
 	def _goddamn_seconds(self):
 		h, m, s, ms, opt, names = (self.hours, self.minutes, self.seconds,
@@ -169,6 +122,7 @@ class Xec2Str(object):
 		# screw this
 		if ms:
 			return '%s.%02d %s' % (s, ms, self._plural(s, names[2]))
+		return ''
 
 	def _plural(self, number, word):
 		if not self._options['shortname']:
@@ -187,29 +141,44 @@ class Xec2Str(object):
 			else:
 				text = '%s.0 %s' % (duration, suffix)
 
-##def Xec2Str(*args, **kwargs):
-##	return Xec2Str(*args, **kwargs).text
+##def SecToStr(*args, **kwargs):
+##	return SecToStr(*args, **kwargs).text
 
 if __name__=='__main__':
 	def doprint(label, value, **kwargs):
 		comment = kwargs.pop('comment', None)
-		value = Xec2Str(value, **kwargs).text
+		value = SecToStr(value, **kwargs).text
 		if comment:
-			print label+value+comment
+			print label+value+' '+comment
 		else:
 			print label+value
 
+	doprint('     0.2     ', 0.2)
 	doprint('     0.4     ', 0.4)
+	doprint('     1.2     ', 1.2)
+	doprint('     1.4     ', 1.4)
+	doprint('     10.4    ', 10.4)
 	doprint('     0.04    ', 0.04)
 	doprint('     0.045   ', 0.045)
 	doprint('     0.0045  ', 0.0045)
 
-	doprint('     6.41    ', 6.41)
-	doprint('     6.41    ', 6.41, microseconds_treshold=5, comment='(ms_treshold=5)')
-	doprint('     6.041   ', 6.041)
-	doprint('     6.0041  ', 6.0041)
-	doprint('    16.5     ', 16.5)
-	doprint('    16.5     ', 16.5, microseconds_treshold=20, comment='(ms_treshold=20)')
+	doprint('     2.4     ', 2.4)
+	doprint('     2.04    ', 2.04)
+
+	doprint('     10.4     ', 10.4)
+	doprint('     10.4     ', 10.4, microseconds=True, comment='microseconds=True')
+	doprint('     10.04    ', 10.04)
+	doprint('     10.045   ', 10.045)
+	doprint('     10.0045  ', 10.0045)
+
+##	doprint('     6.41    ', 6.41, microseconds_treshold=None, comment='(ms_treshold=None)')
+##	doprint('     6.41    ', 6.41, microseconds_treshold=1, comment='(ms_treshold=1)')
+##	doprint('     6.41    ', 6.41, microseconds_treshold=5, comment='(ms_treshold=5)')
+##	doprint('     6.041   ', 6.041, microseconds_treshold=None, comment='(ms_treshold=None)')
+##	doprint('     6.041   ', 6.041, microseconds_treshold=0.05, comment='(ms_treshold=0.5)')
+##	doprint('     6.0041  ', 6.0041)
+##	doprint('    16.5     ', 16.5)
+##	doprint('    16.5     ', 16.5, microseconds_treshold=20, comment='(ms_treshold=20)')
 
 	doprint('     0                 ', 0)
 	doprint('     1                 ', 1)
