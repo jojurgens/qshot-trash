@@ -11,7 +11,7 @@ import imp
 from _qshot_bootstrap import (QT_VERSION, _IS_MAYA, _IS_NUKE, _IS_RV,
                               SCHEME, _PLASTIQUE)
 import _qshot_bootstrap
-from support import ErrorLogger, Debug
+from support import ErrorLogger, DebugHelpers
 import exceptions as exc
 import preferences as prefs
 from preferences import CONSTANTS as prefconst
@@ -121,12 +121,12 @@ class Application(object):
 			self._parent_app._child_apps.append(self)
 
 		self.debug = _init_class('debug', self)
-		isinstance(self.debug, Debug)
+		isinstance(self.debug, DebugHelpers)
 
 		if errorlogger:
 			# Attach an errorlogger right away if one is specified. Currently,
 			# we only support RollBar, but this may change in the future
-			self._errorlogger = self.debug._add_errorlogger(errorlogger, attach=True,
+			self._errorlogger = self.debug.add_errorlogger(errorlogger, attach=True,
 			                                                swallow_stdout=False)
 		else:
 			self._errorlogger = None
@@ -343,11 +343,12 @@ class Application(object):
 				func()
 
 		elif operation==c.CMD_SHOW_LOGWINDOW:
-			# Let's call methods explicitely instead of al this funky magic. It's
+			# Let's call methods explicitely instead of all this funky magic. It's
 			# rather annoying to not be able to find the actual place where the call
 			# is passed on to the correct function. Auto-detecting functions based
 			# on naming and funcky and nice and all, but sometimes explicit is
 			# better than implicit (or something like that)
+			self.gui.setBusyCursor(restore=2000)
 			self.debug.show_logwindow()
 
 		elif self._commands and operation in self._commands._commands:
@@ -1134,7 +1135,10 @@ def _init_class(name, app, **kwargs):
 		else:
 			cls = app._classes[name] = globals()[name.capitalize()]
 	elif isinstance(app._classes[name], str):
-		cls = app._classes[name] = globals()[name.capitalize()]
+		if name=='debug':
+			cls = globals()['DebugHelpers']
+		else:
+			cls = app._classes[name] = globals()[name.capitalize()]
 	else:
 		cls = app._classes[name]
 	return cls(app, **kwargs)

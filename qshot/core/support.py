@@ -135,30 +135,35 @@ class ErrorLogger(object):
 		return extra_data
 
 
-class Debug(object):
-	def __init__(self, app):
-		self.app = app # app ok
-		# Put a reference to the constants module to help with IDE navigation. Silly hack, I know
-		from qshot import constants as c
-		self.__constants = c
+class DebugHelpers(object):
+	"""Bunch of helper methods to add RollBar reporting and some useful buttons to a widget"""
+	def __init__(self, *args, **kwargs):
+		import qshot.lib.debug
+		self._module = qshot.lib.debug # such a lazxy import
 
 	def show_logwindow(self, *x):
-		self.__constants.CMD_SHOW_LOGWINDOW # ide helper
-		self.app.gui.setBusyCursor(1000)
-		self.app.gui.qapplication().processEvents()
+		from qshot import constants as c
+		c.CMD_SHOW_LOGWINDOW # ide helper
+
 		import qshot.loggers2
 		qshot.loggers2.showWindow()
-		self.app.gui.setArrowCursor()
 
-	def wing_debug(self, *x):
-		import qshot.lib.debug
-		qshot.lib.debug.wing()
+	def wing_debug(self, *x): # deprecate?
+		self._module.wing()
 
-	def reload_scripts(self, *x):
-		import qshot.lib.debug
-		qshot.lib.debug.reload_scripts()
+	def build_reload_button(self, parent, layout): # deprecate?
+		return self._module.build_reload_button(parent, layout)
 
-	def _add_errorlogger(self, which='rollbar', attach=False,
+	def build_wing_button(self, parent, layout): # deprecate?
+		return self._module.build_wing_button(parent, layout)
+
+	def build_logwindow_button(self, parent, layout): # deprecate?
+		return self._module.build_logwindow_button(parent, layout)
+
+	def reload_scripts(self, *x): # deprecate?
+		self._module.reload_scripts()
+
+	def add_errorlogger(self, which='rollbar', attach=False,
 	                     swallow_stdout=False, **kwargs):
 		errorlogger = ErrorLogger(**kwargs)
 		if attach:
@@ -365,3 +370,30 @@ def get_entity_thumbnail(entity, size=320, inject=False, transparent_if_missing=
 			return thumbnail['thumbnail_path']
 	return ("C:/qvisten_pipeline/qshot-dev/icons/gui/transparent.png"
 	        if transparent_if_missing else '')
+
+
+if __name__=='__main__':
+	from qshot.qt import QtGui, QtCore, Qt
+	import qshot.qt.qtwidgets as qtw
+	import qshot.icons2 as qicons
+	qapp = QtGui.QApplication([])
+
+	mainWidget = QtGui.QWidget()
+	layout = QtGui.QVBoxLayout(mainWidget)
+
+	helpers = DebugHelpers()
+	helpers.build_wing_button(mainWidget, layout)
+	helpers.build_reload_button(mainWidget, layout)
+	helpers.build_logwindow_button(mainWidget, layout)
+	helpers.add_errorlogger(attach=True)
+
+
+	qtw.PushButton(mainWidget, flat=True, fixedSize=(30, 16),
+	               icon = qicons.actions.undo_grey_16.getQIcon(),
+	               clicked = lambda: parent.note_signal.emit('restart_app', {}),
+	               APPX = dbw.appx)
+	lay.addWidget(dbw.button_restart)
+
+
+	mainWidget.show()
+	qapp.exec_()
