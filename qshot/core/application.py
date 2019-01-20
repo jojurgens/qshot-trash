@@ -413,34 +413,6 @@ class Application(object):
 ##			self.window.fileList.reloadGrid(highlight=1000)
 
 
-	def exec_(self, exit_on_close=True, dark_scheme=True, plastique=True, splashscreen=None):
-		raise RuntimeError('App.exec_() is deprecated. Use App,gui.exec_()')
-		if _IS_MAYA:
-			raise RuntimeError('Cannot call QApplication.exec_() in Maya')
-		qapp = self.gui.qapplication()
-		if not self.window:
-			self.build_gui()
-			#if not self.window:
-			#	raise RuntimeError('The build_gui() method did not return a Qt widget')
-			if dark_scheme:
-				self.apply_dark_scheme()
-			if splashscreen:
-				splashscreen.hide()
-
-			def _setup_database_error_callbacks(window):
-				def exception_callback_hack(what, err):
-					misc.show_database_error(window, self.appx, what, err)
-				import qshot.sql
-				qshot.sql.EXCEPTION_CALLBACK = exception_callback_hack
-			_setup_database_error_callbacks(self.window)
-
-			self.window.show()
-
-		if exit_on_close:
-			sys.exit(qapp.exec_())
-		else:
-			qapp.exec_()
-
 	def __messages_and_errors(self): pass
 
 	def show_warning(self, message, title=''):
@@ -630,84 +602,6 @@ class Gui(object):
 		_setup_database_error_callbacks(self.window)
 
 		return self.window
-
-	"""
-	def exec_(self, exit_on_close=True, dark_scheme=True, plastique=True, splashscreen=None):
-		qapp = self.gui.qapplication()
-		if not self.window:
-			self.build_gui()
-			#if not self.window:
-			#	raise RuntimeError('The build_gui() method did not return a Qt widget')
-			if dark_scheme:
-				self.apply_dark_scheme()
-			if splashscreen:
-				splashscreen.hide()
-
-			def _setup_database_error_callbacks(window):
-				def exception_callback_hack(what, err):
-					misc.show_database_error(window, self.app, what, err)
-				import qshot.sql.base as b
-				b.EXCEPTION_CALLBACK = exception_callback_hack
-			_setup_database_error_callbacks(self.window)
-
-			self.window.show()
-
-		if exit_on_close:
-			sys.exit(qapp.exec_())
-		else:
-			qapp.exec_()
-	"""
-	def _GUI_exec_(self, exit_on_close=True, dark_scheme=True, splashscreen=None):
-		# MOre or less deprecated. Some guis/apps stil use it but not main Qshot app
-		if not self.app.window:
-			raise RuntimeError('gui not built')
-
-		if splashscreen:
-			splashscreen.hide()
-			splashscreen.deleteLater()
-
-##		if not self.window:
-##			self._GUI_build(dark_scheme)
-##			#if not self.window:
-##			#	raise RuntimeError('The build_gui() method did not return a Qt widget')
-##			#if dark_scheme:
-##			#	self.apply_dark_scheme()
-##			if splashscreen:
-##				splashscreen.hide()
-
-
-##		if not self.window:
-##			self.build_gui()
-##			#if not self.window:
-##			#	raise RuntimeError('The build_gui() method did not return a Qt widget')
-##			if dark_scheme:
-##				self.apply_dark_scheme()
-##			if splashscreen:
-##				splashscreen.hide()
-##
-##			def _setup_database_error_callbacks(window):
-##				def exception_callback_hack(what, err):
-##					misc.show_database_error(window, self.appx, what, err)
-##				import qshot.sql.base as b
-##				b.EXCEPTION_CALLBACK = exception_callback_hack
-##			_setup_database_error_callbacks(self.window)
-##
-##			self.window.show()
-
-		self.window.show()
-
-		if _IS_MAYA:
-			warnings.warn('Cannot call QApplication.exec_() in Maya')
-			return
-		else:
-			qapp = self.qapplication()
-			if exit_on_close:
-				sys.exit(qapp.exec_())
-			else:
-				qapp.exec_()
-
-
-
 
 	def register_thing(self, what, widget, weakref=False):
 		if isinstance(self.registry.things[what], list):
