@@ -193,13 +193,6 @@ class Application(object):
 		self.registry.connected_signals.append(signal)
 		signal.connect(lambda *x: self.execute_command(*x))
 
-	@property
-	def dbconfig(self):
-		import qshot
-		qshot.RAISE_HELL('dbconfig')
-		import qshot.api.config as config
-		return api_config.Config2()
-
 	def set_context(self, entity, project=None, task=None, version=None,
 	                step='', path='', **swallow):
 		#self._log.debug('set_context %s' % entity)
@@ -493,42 +486,6 @@ class Application(object):
 		"""Data validator. Must be implemented in child class"""
 		return True
 
-	def __saveSettings(self, window=False): # note branch
-		warnings.warn('QSettings')
-		return
-		from qshot.qt import QtCore
-		qsettings = QtCore.QSettings(*self.__id__)
-		# notebranch
-		if window:
-			values = {'size': (self.window.width(),self.window.height()),
-			          'pos': (self.window.pos().x(), self.window.pos().y()),
-			          'geometry': None, 'state': None}
-			if hasattr(self.window, 'saveGeometry'):
-				values['geometry'] = self.window.saveGeometry()
-			if hasattr(self.window, 'saveState'):
-				values['state'] = self.window.saveState(1)
-
-			qsettings.setValue('main_window', values)
-		try:
-			if getattr(self, 'project', None):
-				qsettings.setValue('app', {'projectname': self.project['code']})
-		except:
-			print('Application.saveSettings failed')
-
-	def __restoreSettings(self): # note branch
-		warnings.warn('QSettings')
-		from qshot.qt import QtCore
-		qsettings = QtCore.QSettings(*self.__id__)
-		try:
-			settings = dict((k,qsettings.value(k)) for k in qsettings.allKeys())
-			if 'main_window' in settings:
-				if hasattr(self.window, 'restoreGeometry'):
-					self.window.restoreGeometry(settings['main_window']['geometry'])
-				else:
-					warnings.warn('restoreSettings not implemented')
-		except Exception as err:
-			warnings.warn(repr(err))
-
 	def restart(self):
 		pass
 
@@ -608,21 +565,6 @@ class Gui(object):
 			self.registry.things[what].append(widget)
 		else:
 			self.registry.things[what] = widget
-
-	#def register_app(self, what, app, widget):
-	#	if what in self._apps:
-	#		raise Exception('already have that app')
-	#	self.apps[what] = app
-
-##	def register_widget(self, page_type, project_id, name, widget):
-##		self.THINGS.setdefault(name, {})
-##		self.THINGS[name].setdefault((page_type, project_id), [])
-##		self.THINGS[name][(page_type, project_id)].append(widget)
-
-
-	def qapplication(self):
-		from qshot.qt import QtGui, QtCore, Qt
-		return QtGui.QApplication.instance() or QtGui.QApplication([])
 
 	def __dialogs(self): pass
 
@@ -937,14 +879,6 @@ class Gui(object):
 			       '\ngui ({app})'
 			       '\nwindow ({window})').format(**glob)
 		return glob
-
-	def build_reload_button(self):
-		import qshot.lib.debug
-		return qshot.lib.debug.build_reload_button(self.window)
-
-	def build_wing_button(self, parent=None):
-		import qshot.lib.debug
-		return qshot.lib.debug.build_wing_button(parent or self.window)
 
 	_vlc_widget = None
 	_destroy_vlc = True
