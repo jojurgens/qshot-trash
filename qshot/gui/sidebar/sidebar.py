@@ -174,8 +174,8 @@ class SideBarGui(stateful.StatefulScrollArea):
 		"""Auto-set height of boxes based on content. Task SideBar only"""
 		#self._log.nag2('_setBoxHeightsFromContent start - called from %s'%caller)
 		for box in self.boxes.values():
-			if hasattr(box, '_setHeightFromContent'):
-				box._setHeightFromContent()
+			if hasattr(box, 'setHeightFromContent'):
+				box.setHeightFromContent()
 		#self._log.nag2('_setBoxHeightsFromContent end')
 
 	def setDefaultCollapseState(self):
@@ -388,10 +388,6 @@ class SideBar(object):
 		self._log.debug('Sidebar._emit_filters_changed()')
 		self.sidebar_filters_changed.emit()
 		self.gui.refreshClearButtons()
-
-	def leaveEvent(self, event): # used by task_sidebar
-		#self._log.nag2('')
-		self.gui._setBoxHeightsFromContent()
 
 	def _setupBoxSignals(self):
 		self._log.debug('')

@@ -118,7 +118,6 @@ class SideBarGui(sidebar.SideBarGui):
 		# All, Assets, Shot, Other checkboxes
 		self.show_what = taskbox.ShowWhatBoxes(self, self.accordions,
 				                               self.boxes, DADDY.FILTERS_CHANGED,
-				                               self._setBoxHeightsFromContent,
 				                               self.sideBarGuiSavedPrefs)
 		self.mainLayout.insertWidget(0, self.show_what)
 
@@ -158,6 +157,10 @@ class SideBarGui(sidebar.SideBarGui):
 
 	def clear(self):
 		raise NotImplemented('use clearGuiFilters')
+
+	def leaveEvent(self, event): # used by task_sidebar
+		#self._log.nag2('')
+		self._setBoxHeightsFromContent()
 
 
 class SideBar(sidebar.SideBar):
@@ -239,6 +242,10 @@ class SideBar(sidebar.SideBar):
 
 		self.loading = False
 		if resize_boxes_after_load:
+			# Don't call setHeightFromContent - sidebar contents will jump all
+			# over the place. Only do this on initial load, when loading bookmarks
+			# or clearing sidebar - and on SideBar leaveEvent. Perhaps we should
+			# call it when leaving each box?
 			self._log.nag('Task.filtersChanged 5 - _emit_filters_changed')
 			self.gui._setBoxHeightsFromContent()
 
@@ -317,8 +324,8 @@ class SideBar(sidebar.SideBar):
 		self.gui._setBoxHeightsFromContent('build')
 		self._emit_filters_changed()
 
-	def _loadFilterBoxes(self, guiValues, caller,
-	                     forceSavedValues=None, restoringSettings=False):
+	def _loadFilterBoxes(self, guiValues, caller, forceSavedValues=None,
+	                     restoringSettings=False, resizeBox=True):
 		"""
 		Update contents of filterboxes after selection has been changed in one
 		of them.

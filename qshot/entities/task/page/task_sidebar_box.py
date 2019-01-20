@@ -147,14 +147,16 @@ class TaskFilterBox(QtGui.QFrame):
 		if tsb_debug.THREADED_LOAD and not restoringSettings:
 			self.grid.VIEW.setDisabled(True)
 			self.loader.gotData.connect(
-			    lambda result: self.loadCallback(result, restoringSettings, taskSidebarGuiValues))
+			    lambda result: self.loadCallback(result, restoringSettings, taskSidebarGuiValues,
+			                                     resizeBox=resizeBox))
 			self.loader.start()
 		else:
 			data = self.loader.execute()
-			self.loadCallback(data, restoringSettings, taskSidebarGuiValues)
+			self.loadCallback(data, restoringSettings, taskSidebarGuiValues,
+			                  resizeBox=resizeBox)
 
-	def loadCallback(self, data, restoringSettings, taskSidebarGuiValues):
-		self.records = data
+	def loadCallback(self, data, restoringSettings, taskSidebarGuiValues,
+	                 resizeBox=False):
 		boxValues = taskSidebarGuiValues.get(self.what)
 		valuesAreDict = all([isinstance(x, dict) for x in boxValues])
 		if restoringSettings:
@@ -178,9 +180,12 @@ class TaskFilterBox(QtGui.QFrame):
 					data.append(x)
 
 		self._loadGrid(restoreSelection=not restoringSettings)
-		# Don't call _setHeightFromContent - sidebar contents will jump all over
-		# the place. Only do this when loading bookmarks or clearing sidebar - and
-		# on SideBar leaveEvent. Perhaps we should call it when leaving each box?
+		if resizeBox:
+			# Don't call setHeightFromContent by default - sidebar contents will jump all
+			# over the place. Only do this on initial load, when loading bookmarks
+			# or clearing sidebar - and on SideBar leaveEvent. Perhaps we should
+			# call it when leaving each box?
+			self.setHeightFromContent()
 
 	def _loadGrid(self, restoreSelection=True):
 		self._log.debug('[%s] TaskFilterBox._loadGrid' % self.what)
@@ -287,17 +292,17 @@ class TaskFilterBox(QtGui.QFrame):
 
 	_minimumHeight = 50
 	_maximumHeight = 250
-	def _setHeightFromContent(self):
+	def setHeightFromContent(self):
 		#self._log.nag2('')
 		row_height = 22
 		box_chrome = 25
 		if self.what==c.t_status:
 			box_chrome = 50
-		if not hasattr(self, 'records'):
+		if not hasattr(self, 'taskBoxData'):
 			# new bug 2018-01-07
-			warnings.warn("TaskFilterBox has no attribute 'records'")
+			warnings.warn("TaskFilterBox has no attribute 'taskBoxData'")
 			return
-		rowCount = len(self.records)
+		rowCount = len(self.taskBoxData)
 		grid_height = (rowCount*row_height)
 		#grid_height = self.grid.VIEW.viewport().sizeHint().height()
 
@@ -309,7 +314,7 @@ class TaskFilterBox(QtGui.QFrame):
 		self.hide()
 		extra_height = 20 if tsb_debug.SHOW_BOX_DEBUG_WIDGETS else 0
 		if rowCount == 2: extra_height += 12
-		if rowCount == 3: extra_height += 5
+		if rowCount == 3: extra_height += 10
 		if rowCount == 4: extra_height += 10
 		if rowCount == 5: extra_height += 10
 		if rowCount == 6: extra_height += 10
@@ -337,7 +342,7 @@ def __boxes():pass
 class ShowWhatBoxes(QtGui.QFrame):
 	_log = _loggers.register_logger('qshot.SIDEBAR.taskbox.ShowWhatBoxes')
 
-	def __init__(self, parent, accordions, boxes, FILTERS_CHANGED, SET_BOX_HEIGHT, saved_settings):
+	def __init__(self, parent, accordions, boxes, FILTERS_CHANGED, saved_settings):
 		self._log.debug('')
 		super(ShowWhatBoxes, self).__init__(parent)
 		self.DICT = self.__dict__
@@ -345,7 +350,6 @@ class ShowWhatBoxes(QtGui.QFrame):
 		self.accordions = accordions
 		self.boxes = boxes
 		self.FILTERS_CHANGED = FILTERS_CHANGED
-		self.SET_BOX_HEIGHT = SET_BOX_HEIGHT
 
 		self.layout1 = QtGui.QVBoxLayout()
 		self.layout1.setSpacing(10)
