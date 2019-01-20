@@ -1,11 +1,11 @@
 import qshot
-import application
-import preferences as prefs
+import qshot.core.application as application
+import qshot.core.preferences as prefs
 
 class BaseApplication(object):
 	"""
-	Experiment with NOT having the whole App shebang on simple app classes
-	that don't need everything - such as MsSync"""
+	Discarded experiment with NOT having the whole App shebang on simple app
+	classes that don't need everything - such as MsSync"""
 	__version__ = qshot.__version__
 	__id__ = None
 	_log = lambda x: x

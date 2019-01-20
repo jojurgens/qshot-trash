@@ -29,7 +29,8 @@ LOG = _loggers.getLogger(_LOGNAME)
 
 
 if appconfig.SEPARATE_APP:
-	_base_class = qshot.core.BaseApplication
+	import app_base
+	_base_class = app_base.BaseApplication
 else:
 	_base_class = qshot.core.Application
 

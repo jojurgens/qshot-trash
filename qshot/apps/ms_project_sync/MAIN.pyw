@@ -16,8 +16,7 @@ if __name__=='__main__':
 		#_loggers.addStdoutHandler(LOG)
 
 
-	from _qshot_bootstrap import _show_splashscreen
-	from _qshot_bootstrap import _show_splashscreen
+	from _init_qt import _show_splashscreen
 	_SPLASHSCREEN = qshot.ROOT_PACKAGE+'/splashscreens/sabelsync1.jpg'
 	_QAPP, _SPLASHSCREEN = _show_splashscreen(_SPLASHSCREEN)
 
