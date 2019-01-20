@@ -29,9 +29,7 @@ import qshot.ui.create.create_asset_ui as create_asset_ui
 import qshot.ui.create.create_thing_ui as create_thing_ui
 import qshot.ui.create.create_shots_ui as create_shots_ui
 import qshot.ui.create.create_columnschema_ui as create_columnschema_ui
-#import qshot.gui.pages._stuff as stuff
 import qshot.qt.window as qtwindow
-import qshot.config as CONFIG
 from qshot.config import drives
 from qshot.lib.qpath import FILETYPES_IMAGE, FILETYPES_3D
 
@@ -39,7 +37,6 @@ from qshot.lib.qpath import FILETYPES_IMAGE, FILETYPES_3D
 
 _LOGNAME = qshot.loggers.get_logname(__file__)
 class CreateEntity(qtwindow.MainWindow):
-	# Avoid qshot.lib.refresh errors
 	before_save = QtCore.pyqtSignal()
 	after_save = QtCore.pyqtSignal(list)
 	shotgun_submit_done = QtCore.pyqtSignal()
@@ -50,7 +47,7 @@ class CreateEntity(qtwindow.MainWindow):
 		if APPX:
 			self.appx = qshot.core.connect_to_app2(self, APPX, self.__class__.__name__)
 		else:
-			# Not sure if we do need app here - buyt leave it as is for the time being
+			# Not sure if we do need app here - but leave it as is for the time being
 			self.appx = None
 
 		self.project = api.resolve('Project', project) if project else None
@@ -227,10 +224,6 @@ class CreateEntity(qtwindow.MainWindow):
 		if not self.popup:
 			self.popup = PopupMessageWidget(self)
 		self.popup.showMessage(message, timeout=timeout)
-
-		#left_pos = (self.sendButton.width()/2) - (self.popup.width()/2)
-		#self.popup.updatePosition(QtCore.QPoint(left_pos, self.sendButton.y()+self.sendButton.height()+10))
-
 		self.popup.show()
 		QtGui.QApplication.processEvents() # ok
 		return self.popup
@@ -307,7 +300,6 @@ class CreateTask(CreateEntity):
 
 class CreateConfig(CreateEntity):
 	entity_type = 'Config'
-	import qshot.ui.create.create_config_ui as ui_file
 
 	def saveEntities(self, **kwargs):
 		import qshot.api.config as api_config
@@ -412,10 +404,6 @@ class CreateAsset(CreateEntity):
 		                                  entityData=entityData,
 		                                  closeWhenDone=closeWhenDone)
 		self.setAcceptDrops(True)
-
-		# dont try to do anything smart if user has dropped a folder or file;
-		# it may be none-default
-		self.something_dropped = False
 
 		# dont try to do anything smart if user has dropped a folder or file;
 		# it may be none-default
@@ -594,7 +582,6 @@ class CreateAsset(CreateEntity):
 
 	def dragMoveEvent(self, event):
 		if event.mimeData().hasUrls:
-			#event.setDropAction(QtCore.Qt.CopyAction)
 			event.accept()
 		else:
 			event.ignore()
@@ -648,7 +635,6 @@ class CreateAsset(CreateEntity):
 from qshot import Path
 def resolve_asset_from_path(path):
 	path = Path(path)
-	import qshot.projectpaths.assetpath as asspath
 	import qshot.projectpaths.resolve_path2 as res
 	asstype = res.asset_type(path)
 	step = res.asset_step(path, errors='warn')
@@ -793,7 +779,6 @@ class CreateShots(CreateEntity):
 	def shotname(self, num):
 		return '%s_s%03d.0' % (self.sequence.code, num)
 
-
 	def saveEntities(self):
 		shotnames = self.gui.f_preview.toPlainText().split('\n')
 
@@ -852,7 +837,6 @@ class CreateShots(CreateEntity):
 		QtGui.QMessageBox.information(self, 'Happy', message,
 		                              QtGui.QMessageBox.Ok)
 		print new_shots
-
 
 
 def show_dialog(parent, APPX, entity_type, project=None, sequence=None,

@@ -187,7 +187,8 @@ def _import_sqlalchemy():
 def parse_args():
 	import argparse
 	parser = argparse.ArgumentParser()
-	parser.add_argument("-logging", nargs='?', default='0')
+	parser.add_argument("-logging", nargs='?', default='0',
+	                    help='Log level pass 1 for all, 10 for debug, etc')
 	parser.add_argument("-style", nargs='?', default='qshot')
 
 	return {

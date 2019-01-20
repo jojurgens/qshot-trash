@@ -432,13 +432,12 @@ MULTI_GROUPING = True
 
 DONT_PAINT_WHILE_MOUSE_DOWN = []
 
-
 DEBUG_SETTINGS = {
     'rollbar': True,
     'sentry': False,
     'print_caught_exceptions': True,
-    'raise_caught_exceptions': qshot.DEV,
-    'raise_swallowed_exceptions': qshot.DEV
+    'raise_caught_exceptions': False,
+    'raise_swallowed_exceptions': False
 }
 
 THUMBNAIL_SIZES = [

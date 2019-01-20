@@ -5,7 +5,7 @@ We have a sickening amount of time and date formatting code all over the place.
 This is a feeble attempt to clean it all up.
 """
 
-class SecToStr(object):
+class TimeString(object):
 	def __init__(self, seconds,
 	             pretty = True,
 	             shortname = False,
@@ -141,58 +141,56 @@ class SecToStr(object):
 			else:
 				text = '%s.0 %s' % (duration, suffix)
 
-##def SecToStr(*args, **kwargs):
-##	return SecToStr(*args, **kwargs).text
 
 if __name__=='__main__':
-	def doprint(label, value, **kwargs):
+	def _doprint(label, value, **kwargs):
 		comment = kwargs.pop('comment', None)
-		value = SecToStr(value, **kwargs).text
+		value = TimeString(value, **kwargs).text
 		if comment:
 			print label+value+' '+comment
 		else:
 			print label+value
 
-	doprint('     0.2     ', 0.2)
-	doprint('     0.4     ', 0.4)
-	doprint('     1.2     ', 1.2)
-	doprint('     1.4     ', 1.4)
-	doprint('     10.4    ', 10.4)
-	doprint('     0.04    ', 0.04)
-	doprint('     0.045   ', 0.045)
-	doprint('     0.0045  ', 0.0045)
+	_doprint('     0.2     ', 0.2)
+	_doprint('     0.4     ', 0.4)
+	_doprint('     1.2     ', 1.2)
+	_doprint('     1.4     ', 1.4)
+	_doprint('     10.4    ', 10.4)
+	_doprint('     0.04    ', 0.04)
+	_doprint('     0.045   ', 0.045)
+	_doprint('     0.0045  ', 0.0045)
 
-	doprint('     2.4     ', 2.4)
-	doprint('     2.04    ', 2.04)
+	_doprint('     2.4     ', 2.4)
+	_doprint('     2.04    ', 2.04)
 
-	doprint('     10.4     ', 10.4)
-	doprint('     10.4     ', 10.4, microseconds=True, comment='microseconds=True')
-	doprint('     10.04    ', 10.04)
-	doprint('     10.045   ', 10.045)
-	doprint('     10.0045  ', 10.0045)
+	_doprint('     10.4     ', 10.4)
+	_doprint('     10.4     ', 10.4, microseconds=True, comment='microseconds=True')
+	_doprint('     10.04    ', 10.04)
+	_doprint('     10.045   ', 10.045)
+	_doprint('     10.0045  ', 10.0045)
 
-##	doprint('     6.41    ', 6.41, microseconds_treshold=None, comment='(ms_treshold=None)')
-##	doprint('     6.41    ', 6.41, microseconds_treshold=1, comment='(ms_treshold=1)')
-##	doprint('     6.41    ', 6.41, microseconds_treshold=5, comment='(ms_treshold=5)')
-##	doprint('     6.041   ', 6.041, microseconds_treshold=None, comment='(ms_treshold=None)')
-##	doprint('     6.041   ', 6.041, microseconds_treshold=0.05, comment='(ms_treshold=0.5)')
-##	doprint('     6.0041  ', 6.0041)
-##	doprint('    16.5     ', 16.5)
-##	doprint('    16.5     ', 16.5, microseconds_treshold=20, comment='(ms_treshold=20)')
+##	_doprint('     6.41    ', 6.41, microseconds_treshold=None, comment='(ms_treshold=None)')
+##	_doprint('     6.41    ', 6.41, microseconds_treshold=1, comment='(ms_treshold=1)')
+##	_doprint('     6.41    ', 6.41, microseconds_treshold=5, comment='(ms_treshold=5)')
+##	_doprint('     6.041   ', 6.041, microseconds_treshold=None, comment='(ms_treshold=None)')
+##	_doprint('     6.041   ', 6.041, microseconds_treshold=0.05, comment='(ms_treshold=0.5)')
+##	_doprint('     6.0041  ', 6.0041)
+##	_doprint('    16.5     ', 16.5)
+##	_doprint('    16.5     ', 16.5, microseconds_treshold=20, comment='(ms_treshold=20)')
 
-	doprint('     0                 ', 0)
-	doprint('     1                 ', 1)
-	doprint('     2                 ', 2)
-	doprint('    59                 ', 59)
-	doprint('    60                 ', 60)
-	doprint('    61                 ', 61)
-	doprint('    61 strip_seconds 1 ', 61, strip_seconds=1)
-	doprint('    61 strip_seconds 2 ', 61, strip_seconds=2)
-	doprint('   120                 ', 120)
-	doprint('   121                 ', 121)
-	doprint('   121 strip_seconds 1 ', 121, strip_seconds=1)
-	doprint('   121 strip_seconds 2 ', 121, strip_seconds=2)
-	doprint('  3599                 ', 3599)
-	doprint('  3600                 ', 3600)
-	doprint('  3601                 ', 3601)
-	doprint(' 23600                 ', 23600)
+	_doprint('     0                 ', 0)
+	_doprint('     1                 ', 1)
+	_doprint('     2                 ', 2)
+	_doprint('    59                 ', 59)
+	_doprint('    60                 ', 60)
+	_doprint('    61                 ', 61)
+	_doprint('    61 strip_seconds 1 ', 61, strip_seconds=1)
+	_doprint('    61 strip_seconds 2 ', 61, strip_seconds=2)
+	_doprint('   120                 ', 120)
+	_doprint('   121                 ', 121)
+	_doprint('   121 strip_seconds 1 ', 121, strip_seconds=1)
+	_doprint('   121 strip_seconds 2 ', 121, strip_seconds=2)
+	_doprint('  3599                 ', 3599)
+	_doprint('  3600                 ', 3600)
+	_doprint('  3601                 ', 3601)
+	_doprint(' 23600                 ', 23600)

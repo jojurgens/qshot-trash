@@ -1672,7 +1672,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 			#self._log.info('{} - {:.2f}'.format(delegate.__class__.__name__, time.time()-tm))
 			tm = time.time()-tm
 
-			self._log.debug('{:.2f} sec ({})'.format(tm, delegate.__class__.__name__))
+			#self._log.nag2('{:.2f} sec ({})'.format(tm, delegate.__class__.__name__))
 			if delegate:
 				self.setItemDelegateForColumn(col['num'], delegate)
 				#self._log.info('set {} - {:.2f}'.format(delegate.__class__.__name__, time.time()-tm))

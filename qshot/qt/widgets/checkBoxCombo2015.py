@@ -39,7 +39,6 @@ class _ComboView(QtGui.QListView):
 
 	def __init__(self, parent):
 		super(_ComboView, self).__init__(parent)
-		_LOG.nag('')
 		self.setFocusPolicy(Qt.NoFocus)
 		self.setMouseTracking(True)
 		self.setStyleSheet('QListView::item:hover {'
@@ -92,7 +91,7 @@ class CheckBoxCombo(QComboBox):
 	             completion = False,
 	             completarooni = False):
 		super(CheckBoxCombo, self).__init__(parent)
-		_LOG.debug('')
+		_LOG.nag('')
 		self.DICT = self.__dict__
 		self.setStyleSheet('background-color:orange')
 		# Don't animate combo dropdown

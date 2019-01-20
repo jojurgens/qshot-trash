@@ -156,7 +156,7 @@ class FakeLogger(object):
 	def critical(self, *x, **xx): pass
 	def error(self, *x, **xx): pass
 	def info(self, *x, **xx): pass
-	def important(self, *x, **xx): pass
+	def notice(self, *x, **xx): pass
 	def warn(self, *x, **xx): pass
 	def warning(self, *x, **xx): pass
 	def nag(self, *x, **xx): pass

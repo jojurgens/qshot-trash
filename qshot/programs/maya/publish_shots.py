@@ -899,7 +899,7 @@ def mayaPublish():
 
 				bat.startfile()
 				import qscripts
-				qscripts.REPORTER.report_eception()
+				qscripts.REPORTER.report_exception()
 	else:
 		print 'Publish cancelled by user'
 
@@ -926,25 +926,5 @@ def publishCommand(): # not in use
 
 
 if __name__=='__main__':
-	from qshot.lib.error_handling import ERROR
-	DEBUG = False
-	if DEBUG:
-		project, seqname = 'knutsen', 'q002.5'
-		cachefile = r"N:\knutsen\footage\q002.5\.config\maya_shotlist_2014-03-28_02.54.23.py"
-		#cutlist = _maya_cache_to_cutlist(cachefile)
-		#cutlist2qshot = Cutlist_to_Qshot('knutsen', 'q002.5', cutlist, commit=True)
-	else:
-		project, seqname, cachefile = sys.argv[1:]
-
-	print project, seqname, cachefile
-	try:
-		print 1
-		cutlist = _maya_cache_to_cutlist(cachefile)
-		print 2
-		cutlist2qshot = Cutlist_to_Qshot(project, seqname, cutlist, commit=True)
-	except Exception as err:
-		ERROR(err, 'warn', mail=True, title='PublishShots error', message='%s, %s\n%s' % (project, seqname, cachefile))
-		print '\n', '#'*80, '\n\nERROR\n'
-		raw_input('An error has ocurred.\nqShot has not been updated.\n'
-		          'Please tell Jo immediately.\n'
-		          'You can close this window now.\n\n')
+	project, seqname, cachefile = sys.argv[1:]
+	cutlist = _maya_cache_to_cutlist(cachefile)

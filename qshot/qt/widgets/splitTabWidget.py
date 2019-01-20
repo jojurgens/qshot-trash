@@ -243,7 +243,6 @@ class SplitTabWidget(QtGui.QSplitter):
 
 	def setCurrentWidget(self, w):
 		""" Make the given widget current. """
-
 		tw, tidx = self._tab_widget(w)
 		self._log.debug(_logTwTidx(tw, tidx))
 
@@ -964,9 +963,7 @@ class _TabWidget(QtGui.QTabWidget):
 
 	def _close_tab(self, index):
 		""" Close the current tab. """
-
 		self._root._close_tab_request(self.widget(index))
-
 
 class _DragableTabBar(QtGui.QTabBar):
 	""" The _DragableTabBar class is a QTabBar that can be dragged around. """

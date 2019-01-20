@@ -154,7 +154,6 @@ class PagePanel(stateful2.StatefulSplitter):
 			                                     self.parent_page_config['projectname'],
 			                                     'page')
 
-		import qshot.gui.pages.entity_page as entity_page
 		if page_module.Page._refactor_page_constructor:
 			args = dict(parent      = self,
 			            APPX        = self.app18,

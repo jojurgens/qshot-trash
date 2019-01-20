@@ -8,6 +8,9 @@ import logging
 ##	import qshot
 
 from logview3 import * # linux fail (pyw)
+
+# PySide2 suppot not implemented yet
+os.environ['FORCE_PYQT4'] = 'PyQt4'
 from qshot.qt import QtGui, QtGui
 
 #logging.getLogger('pyview').setLevel(logging.DEBUG)

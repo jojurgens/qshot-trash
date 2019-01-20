@@ -16,7 +16,7 @@ class JobInfoPanel(tabpanel.PagePanel):
 	def buildPanel(self, *args, **kwargs):
 		self.content = JobInfoWidget(self)
 
-	def loadPanel(self, entities, *x, **xx, secretArg=''):
+	def loadPanel(self, entities, secretArg=''):
 		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
 		self.content.loadPanel(entities)
 

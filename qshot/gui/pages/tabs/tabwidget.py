@@ -49,8 +49,8 @@ class LazyWidget(__LazyWidgetBase):
 			self._log.debug('LazyWidget.build')
 			tm = time.time()
 
-			# set self._built to True BEFORE actually building the tab, so tat we
-			# don't het an ifinite loop when build fails
+			# Set self._built to True BEFORE actually building the tab, so tat we
+			# don't get an ifinite loop when build fails
 			self._built = True
 			self.child_widget = self._build_method()
 
@@ -109,8 +109,6 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		self._WIDGETNAMEX = self.config_page['objectName2018'] + '/SubTabs'
 		self._side = side
 		self.app18 = qshot.core.connect_to_app2(self, APPX, 'EntityTabWidget')
-		self._settingsApplied = False
-
 		self.HACK_SHIT_daddy_Page = HACK_SHIT_daddy_Page
 		##self.LOAD_ID = None
 
@@ -187,9 +185,6 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			if not qshot.qt._QT5:
 				self.__log.debug('processEvents')
 				QtGui.QApplication.processEvents()
-
-	##def setGeometry(self, *x):
-	##	super(EntityTabWidget, self).setGeometry(*x)
 
 	def _buidLazyTabs(self):
 		tabs = self._tabConfig.tabs['bottom']
@@ -353,31 +348,13 @@ class EntityTabWidget(__EntityTabWidgetBase):
 	# and loadVisibleTabs
 	def resizeEvent(self, event):
 		super(EntityTabWidget, self).resizeEvent(event)
-		if QtGui.QApplication.instance().mouseButtons()==Qt.LeftButton:
-			print('resizeEvent: Left button down', self.width() > 100 , self.height() > 100)
-			#return
-		#if (self._lastLoadArgs != getattr(tabWidget, '_lastLoadArgs', None)
 		if self.width() > 100 or self.height() > 100:
-			print('LOAD FUCWHOE')
 			self.loadVisibleTabs(**self._lastLoadArgs)
 
 	def _splitTabCurrentChanged(self, tabWidget, index):
-		self._log.debug('')
-		#if (self._lastLoadArgs != getattr(tabWidget, '_lastLoadArgs', None)
-		print('_splitTabCurrentChanged', self.width() > 100 or self.height() > 100)
+		##self._log.debug('_splitTabCurrentChanged', self.width() > 100 or self.height() > 100)
 		if self.width() > 100 or self.height() > 100:
-			print('YOU SHITHOLE YOU')
 			self.loadVisibleTabs(**self._lastLoadArgs)
-
-##	def _loadTabWhenResized(self, tabWidget):
-##		"""Loading tabs when they become visible because the parent splitter is resized."""
-##		if (self._lastLoadArgs != getattr(tabWidget, '_lastLoadArgs', None)
-##		    #and (tabWidget.width() > 100 or tabWidget.height() > 100)):
-##		    and tabWidget in self.visibleTabs()):
-##			self._log.debug('%s' % tabWidget.objectName())
-##			print('_loadTabWhenShown %s' % tabWidget.objectName())
-##			#self._log.notice(self._lastLoadArgs['data'][0]['code'])
-##			self.loadVisibleTabs(**self._lastLoadArgs)
 
 	def loadVisibleTabs(self, data=None, projectname='', seqname='', what='',
 	                    caller='', tabPanel=None, force=False):
@@ -479,9 +456,6 @@ class EntityTabWidget(__EntityTabWidgetBase):
 	def showEvent(self, event):
 		if not hasattr(self, 'hasState'):
 			return super(EntityTabWidget, self).showEvent(event)
-
-##		if not self._settingsApplied:
-##			self.applyPreferences2018()
 
 		pageLayout = self.HACK_SHIT_daddy_Page.page_layout
 		splitter = self.HACK_SHIT_daddy_Page.page_layout.centerSplitter

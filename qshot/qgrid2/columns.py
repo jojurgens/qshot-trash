@@ -739,7 +739,7 @@ class ColumnList(DictMixin):
 		classname = str(c.__class__).split("'")[1]
 		for k, v in c.__dict__.items():
 			if (k not in ('CODE','tooltip','gridConfig','headerToolTip','name')
-			    and (Column._global_defaults.get(k) != v
+			    and (Column._global_defaults.get(k) != str(v)
 			         and k not in ('datatype','editable'))):
 				strvalue = str(v)
 				if '<class' in strvalue:
