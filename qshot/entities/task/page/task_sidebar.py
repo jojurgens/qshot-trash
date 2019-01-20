@@ -48,7 +48,7 @@ class SideBarGui(sidebar.SideBarGui):
 		self.accordions[boxCode] = acc
 
 		# signals
-		box.signal_reloadBox.connect(lambda x: DADDY.reloadBox(boxCode))
+		box.signal_reloadBox.connect(lambda x: DADDY.reloadBox(boxCode)) # Reload individual box. Debug only
 
 		if isinstance(box, taskbox.TaskFilterBox)\
 		   or boxCode==c.t_dates:
@@ -65,7 +65,7 @@ class SideBarGui(sidebar.SideBarGui):
 				##	self._setBoxHeightsFromContent()
                 ##
 				##	# move this somewhere else: Reload grid if NO statuses already
-				##	# selected in box
+				##	# selected in zbox
 				##	if not self.boxes[c.t_status].get_selected_text():
 				##		self.FILTERS_CHANGED('load_statuses2', True)
                 ##
@@ -261,7 +261,6 @@ class SideBar(sidebar.SideBar):
 			guiValues = tsb_load.getGuiValues(self, caller+'/getSidebarFilters')
 		return tsb_load.getSidebarFilters(guiValues, caller=caller)
 
-
 	def hasDefaultFilters(self):
 		"""
 		Usually equivalent to ``hasFilters()``, but in cases where a sidebar has
@@ -307,7 +306,7 @@ class SideBar(sidebar.SideBar):
 		    c.t_user_tasks_only: True,    # loadDefaults
 		    c.t_users: []}
 		with BlockAppSignals('TaskSideBar.loadDefaults'):
-			self._loadFilterBoxes(stupidDefaults, 'loadDefaults')
+			self._loadFilterBoxes(stupidDefaults, 'loadDefaults', resizeBox=True)
 
 		if not tsb_debug.THREADED_LOAD:
 			self.gui._setBoxHeightsFromContent('loadDefaults')
@@ -333,8 +332,65 @@ class SideBar(sidebar.SideBar):
 		Normally, this will update all boxes *except* the one that was
 		changed, so that the content of that one remains the same.
 
-		When restoring saved settings, forcedValues is passed. Should explain that"""
-		self._log.info(' ** SideBar.loadFilterBoxes() start')
+		When restoring saved settings, forcedValues is passed. Should explain that.
+
+		This method is called in a few ways:
+
+		* task_sidebar._afterSideBarBuild > loadDefaults - usually when building sidebar.
+		  Eventually, we'll support loading bookmarks as well
+		* show_my_tasks - checkbox callback
+		* boxes - through ``signal_boxfilters2_changed`` signal
+		* loadBookmark - when sidebar is built and when applying a bookbark/preset
+
+		We then call ``loadTaskBox()`` on each box. This method creates a BoxLoader
+		instance, which fetches data in a QThread and cleans it. When done,
+		BoxLoader emits ``gotData``. This is picked up by ``Box.loadCallback``, which
+		populates the box with the fetched data.
+		"""
+
+		# CALLS:
+
+		# Buncha debug code to untangle the spaghetti
+		if caller=='loadDefaults':
+			# Sidebar._afterSideBarBuild > task.Sidebar._afterSideBarBuild > loadDefaults
+			"""
+			sidebar.py,       buildSidebar:        self._afterSideBarBuild()
+			task_sidebar.py,  _afterSideBarBuild:  self.loadDefaults()
+			task_sidebar.py,  loadDefaults:       self._loadFilterBoxes(stupidDefaults, 'loadDefaults', resizeBox=True)
+			"""
+			caller = 'box/%s' % caller
+		elif caller=='show_my_tasks':
+			# ShowWhatBoxes.showMyTasksToggled > task.SideBar.FILTERS_CHANGED
+			"""
+			task_sidebar_box.py,  in <lambda>:           self.show_my_tasks.clicked.connect(lambda state: self.showMyTasksToggled(state))
+			task_sidebar_box.py,  in showMyTasksToggled: resize_boxes_after_load=True)
+			task_sidebar.py,      in FILTERS_CHANGED:    self._loadFilterBoxes(guiValues, caller, forceSavedValues)
+			"""
+			pass
+		elif caller in self.boxes.keys():
+			"""
+			view.py,             _mouseReleaseEvent:    self._emitSelectionChange('afterSelectionChanged', '_mouseReleaseEvent')
+			view.py,             _emitSelectionChange:  self.signal_afterGridSelectionChanged.emit(args)
+			task_sidebar_box.py, <lambda>: lambda *x:   self.signal_boxfilters2_changed.emit(self.what))
+			task_sidebar.py,     FILTERS_CHANGED:       self._loadFilterBoxes(guiValues, caller, forceSavedValues)
+			"""
+			pass
+		elif caller=='loadBookmark':
+			"""
+			main.py,         main()
+			...
+			task_sidebar.py,  __init__:           super(SideBar, self).__init__(*args, **kwargs)
+			sidebar.py,       __init__:           self.buildSidebar(parent, objectName2018)
+			sidebar.py,       buildSidebar:       self._afterSideBarBuild()
+			task_sidebar.py,  _afterSideBarBuild: self.loadBookmark(self.sideBarGuiSavedPrefs['guiFilters'])
+			task_sidebar.py,  loadBookmark:       self._loadFilterBoxes(guiFilters, caller='loadBookmark', restoringSettings=True)x
+			"""
+			pass
+
+		elif caller not in ('ShowWhatBoxes',):
+			qshot.RAISE_HELL('_loadFilterBoxes %s' % caller)
+
+		self._log.info("SideBar.loadFilterBoxes - caller: '%s'" % caller)
 		#print '     # ' + '\n     # '.join(qshot.lib.debug.simple_traceback()[-8:-1])
 
 		assert forceSavedValues is None
@@ -344,26 +400,31 @@ class SideBar(sidebar.SideBar):
 		for k in self.boxes.keys():
 			if self.accordions[k].isCollapsed():
 				# Todo: What about loading boxes when they're uncollapsed.
-				# Perhaps should just load them no matter what
+				# We'll just load them no matter what, but maybe should wait
+				# until box is expanded
+				pass
+
+			if caller == k:
+				# Current box is the one that requested the load. We won't
+				# update it, so that its contents remain unchanged
+				# Todo: Should still fetch count for each item in list
+				# Tdoodelidoo 2019-01-20 - this part needs more work!
+				##if k in forceSavedValues:
+				##	self.boxes[k].loadTaskBox(guiValues, forceLoad=forceSavedValues[k])
+				self._log.nag('Same box, abort')
 				pass
 			else:
-				if caller == k:
-					# Current box is the one that requested the load. We won't
-					# update it, so that its contents remain unchanged
-					# Todo: Should still fetch count for each item in list
-					##if k in forceSavedValues:
-					##	self.boxes[k].loadTaskBox(guiValues, forceLoad=forceSavedValues[k])
-					pass
-				else:
-					box = self.boxes[k]
-					isinstance(box, taskbox.TaskFilterBox) # wing
-					box.loadTaskBox(guiValues, restoringSettings=restoringSettings)
+				box = self.boxes[k]
+				isinstance(box, taskbox.TaskFilterBox) # wing
+				box.loadTaskBox(guiValues, resizeBox=resizeBox,
+			                    restoringSettings=restoringSettings)
 		if not tsb_debug.THREADED_LOAD:
 			self._log.notice('Finished TaskFilterBox load in {0:.2f} sec'.format(time.time()-tm))
 			##print('Finished TaskFilterBox load in {0:.2f} sec # 9981'.format(time.time()-tm))
 			##print '-'*100
 
 	def reloadBox(self, code):
+		 # Reload individual box. Debug only
 		self._log.nag('')
 		box = self.boxes[code]
 		guiValues = tsb_load.getGuiValues(self, 'reloadBox')

@@ -19,10 +19,10 @@ from qshot.entities.task.page import HIDE_STEPS, NOT_WORK_STATUSES
 from qshot.entities.task.page import BOXNAMES
 from qshot.qgrid2.controller import Controller
 import qshot.entities.task.page.task_sidebar_debug as tsb_debug
+import task_sidebar_thread_load	as thrd
 
 import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
-
 
 # Loading functions moved to separate module for the time being
 import qshot.entities.task.page.task_sidebar_load as sb_load
@@ -132,15 +132,22 @@ class TaskFilterBox(QtGui.QFrame):
 	def __LOAD(): pass
 
 	def loadTaskBox(self, taskSidebarGuiValues, blockSignals=False,
-	                restoringSettings=False):
+	                restoringSettings=False, resizeBox=False, caller=''):
 		"""
-		If any rows are currently selected, make sure that they're still shown
-		after applying filters, even if no matches"""
+		Usually called by SideBar._loadFilterBoxes.
+
+		Creates a BoxLoader instance, which then fetches data in a QThread and
+		cleans it. When done, BoxLoader emits `gotData`. This is picked up by
+		Box.loadCallback, which populates the box with the fetched data.
+
+		Can also be called by SideBar.reloadBox, but that's for debug
+		use only at this point
+		"""
+		# FIXME: If any rows are currently selected, make sure that they're still shown
+		#        after applying filters, even if no matches
 		self._log.debug('[%s] TaskFilterBox.loadTaskBox' % self.what)
 		assert blockSignals is False
-		#self.gui_values = taskSidebarGuiValues.copy()
 
-		import task_sidebar_thread_load	as thrd
 		self.loader = thrd.BoxLoader(self, self.what, taskSidebarGuiValues,
 		                             restoringSettings, self._debug_printing)
 
@@ -157,6 +164,17 @@ class TaskFilterBox(QtGui.QFrame):
 
 	def loadCallback(self, data, restoringSettings, taskSidebarGuiValues,
 	                 resizeBox=False):
+		"""
+		Called when ``task_sidebar_thread_load.QueryThread`` emits ``gotResult``.
+		The data is usually formatted similar to this: ::
+
+		   [{'count': 1182, 'code': 'rdy', 'name': 'Ready', 'weight': 3, 'entity_type': 'Status',   'id': 'rdy', 'icon': Icon('---icon_rdy.png')},
+		    {'count': 518, 'code': 'ip', 'name': 'In Progress', 'weight': 8, 'entity_type': 'Status',  'id': 'ip', 'icon': Icon('---sg_ip.png')},
+		    ...
+
+		Stores currents selection, then calls ``_loadGrid()``
+		"""
+		self.taskBoxData = data
 		boxValues = taskSidebarGuiValues.get(self.what)
 		valuesAreDict = all([isinstance(x, dict) for x in boxValues])
 		if restoringSettings:
@@ -192,7 +210,7 @@ class TaskFilterBox(QtGui.QFrame):
 		self.grid.vm.blockSignals(True)
 		self.grid.VIEW.setDisabled(False)
 
-		self.grid.load(self.records)
+		self.grid.load(self.taskBoxData)
 
 		# Do NOT restore grid selection on initial load, as that will be done by
 		# QGrid by default. We only want to restore selection after reloading a box
@@ -322,7 +340,7 @@ class TaskFilterBox(QtGui.QFrame):
 		self.setMaximumHeight(grid_height + box_chrome + extra_height)
 		self.show()
 		self.setToolTip('TaskFilterBox (%i*%i)+%i = %i; grid_height=%s' \
-				        % (row_height, len(self.records), box_chrome,
+				        % (row_height, len(self.taskBoxData), box_chrome,
 				           grid_height+box_chrome, grid_height ))
 
 	def getGuiValues2019(self):
@@ -460,8 +478,8 @@ class StatusBox(TaskFilterBox):
 	def _loadGrid(self, restoreSelection):
 		"""Sort statuses by weight first"""
 		self._log.debug('[status] StatusBox._loadGrid')
-		self.records = sorted(self.records, key=lambda x: x['weight'])
-		for rec in self.records:
+		self.taskBoxData = sorted(self.taskBoxData, key=lambda x: x['weight'])
+		for rec in self.taskBoxData:
 			rec['code'] = 'SORTHACK:%02d-%s' % (rec['weight'], rec['code'])
 		super(StatusBox, self)._loadGrid(restoreSelection)
 
