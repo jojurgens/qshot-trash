@@ -65,9 +65,9 @@ _IS_NUKE = 'nuke' in _executable
 _IS_RV = 'rv' in _executable
 SCHEME = 'dark'
 _PLASTIQUE = True
+ERRORLOGGER = 'rollbar'
 del(_executable)
 # =============================================================================
-
 
 from _init_qt import  (QT_VERSION, ROOTDIR, _PYQT, _PYQT4, _PYQT5, _PYSIDE1,
                        _PYSIDE2, _PYSIDE, _QT5, _AVOID_QT5_ERRORS, _QWEBVIEW)
