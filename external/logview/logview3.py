@@ -28,14 +28,17 @@ import ui
 import colors
 
 try:
-	import qshot.loggers
+	import qshot.loggers2 as qs_loggers
 except:
 	sys.append(__file__.split('external')[0])
-	import qshot.loggers
+	import qshot.loggers2 as qs_loggers
+
 if not hasattr(logging,'NAG'):
-	logging.NAG = qshot.loggers._LEVELS['NAG']
-	logging.NAG2 = qshot.loggers._LEVELS['NAG2']
-	logging.IMPORTANT = qshot.loggers._LEVELS['IMPORTANT']
+	# Quick hack to support Qshot's custom log levels
+	logging.NAG = qs_loggers.NAG
+	logging.NAG2 = qs_loggers.NAG2
+	logging.DEBUG2 = qs_loggers.DEBUG2
+	logging.NOTICE = qs_loggers.NOTICE
 
 import qshot.qt
 
@@ -150,16 +153,15 @@ class MyPropertySheetModel(logview.PropertySheetModel):
 		return result
 
 
-
 class MyFilterRecordModel(logview.FilterRecordModel):
 	def __init__(self, parent):
 		super(MyFilterRecordModel, self).__init__(parent)
-		#self.column_names = [c.name for c in DEFAULT_COLUMNS]
 		self.wanted = set([logging.NAG2,
 		                   logging.NAG,
 		                   logging.DEBUG,
+		                   logging.DEBUG2,
 		                   logging.INFO,
-		                   logging.IMPORTANT,
+		                   logging.NOTICE,
 		                   logging.WARNING,
 				           logging.ERROR,
 		                   logging.CRITICAL])

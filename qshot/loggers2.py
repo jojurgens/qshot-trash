@@ -7,6 +7,7 @@ import logging
 import logging.handlers
 from logging import *
 
+DEBUG2 = logging.DEBUG + 5
 NOTICE = logging.INFO + 5
 NAG = 5
 NAG2 = 4
@@ -14,7 +15,8 @@ NAG2 = 4
 logging.addLevelName(NAG, "NAG")
 logging.addLevelName(NAG2, "NAG2")
 logging.addLevelName(NOTICE, "NOTICE")
-GLOBAL_LEVEL = NOTICE
+logging.addLevelName(DEBUG2, "DEBUG2")
+GLOBAL_LEVEL = DEBUG
 
 _NULLHANDLER = logging.NullHandler
 _FORMATTING_TEMPLATE = '%(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s'# (%(levelname)s)
@@ -87,6 +89,13 @@ class QshotLogger(logging.getLoggerClass()):
 		if self.isEnabledFor(NAG2):
 			kwargs['caller_args'] = kwargs.pop('args', None)
 			self._log(NAG2, msg, args, **kwargs)
+
+	def debug2(self, msg, *args, **kwargs):
+		if self.name.startswith('qshot') and DEBUG2 < QSHOT_LOGGER.level: # and DEBUG2 < GLOBAL_LEVEL:
+			return
+		if self.isEnabledFor(DEBUG2):
+			kwargs['caller_args'] = kwargs.pop('args', None)
+			self._log(DEBUG2, msg, args, **kwargs)
 
 	def notice(self, msg, *args, **kwargs):
 		if self.name.startswith('qshot') and NOTICE < QSHOT_LOGGER.level: # and NOTICE < GLOBAL_LEVEL:

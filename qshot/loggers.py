@@ -37,6 +37,7 @@ _LEVELS = {
     'ERROR':    logging.ERROR, # 40
     'WARNING':  logging.WARNING, # 30
     'IMPORTANT':logging.INFO + 5, # 15
+    'NOTICE':logging.INFO + 5, # 15
     'INFO':     logging.INFO, # 20
     'DEBUG':    logging.DEBUG, # 10
     'NAG':      5,
@@ -48,6 +49,7 @@ LOGLEVEL = NAG2
 logging.addLevelName(_LEVELS['NAG'], "NAG")
 logging.addLevelName(_LEVELS['NAG2'], "NAG2")
 logging.addLevelName(_LEVELS['IMPORTANT'], "IMPORTANT")
+logging.addLevelName(_LEVELS['NOTICE'], "NOTICE")
 
 def nag(self, message, *args, **kws):
 	if self.isEnabledFor(_LEVELS['NAG']):
