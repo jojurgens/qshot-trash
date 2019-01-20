@@ -42,7 +42,7 @@ class TaskSidebarDelegate(delegates_base.BaseDelegate):
 class TaskFilterBox(QtGui.QFrame):
 	signal_boxfilters2_changed = QtCore.Signal(str)
 	signal_box_is_dirty = QtCore.Signal(bool)
-	signal_reloadBox = QtCore.Signal(str)
+	signal_reloadBox = QtCore.Signal(str) # Reload individual box. Debug only
 
 	_log = _loggers.register_logger('qshot.SIDEBAR.taskbox.TaskFilterBox')
 

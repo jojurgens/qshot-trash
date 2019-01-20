@@ -187,7 +187,6 @@ class SideBarGui(stateful.StatefulScrollArea):
 				accordion.setCollapsed(False)
 
 
-
 class SideBar(object):
 	_guiClass = SideBarGui
 	page_type = None
@@ -479,6 +478,13 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 	from qshot.qt import QtGui
 	from qshot.qt.widgets.lineEdit import ClearableLineEdit
 	import qshot.lib.debug
+	import qshot.loggers2 as loggers2
+	import qshot.entities.task.page.task_sidebar_debug as tsb_debug
+
+	loggers2.setLevel(loggers2.NAG2)
+	LOG = loggers2.getLogger('qshot')
+	if not LOG.handlers:
+		loggers2.addSocketHandler(LOG)
 
 	qapp = QtGui.QApplication([])
 
@@ -505,13 +511,14 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 			self.mainLayout.addWidget(self.sidebar.gui)
 			self.mainLayout.insertWidget(0, self.sidebar.SEARCH_FIELD_UGLY_HACK)
 
-			lay = QtGui.QHBoxLayout()
-			import qshot.lib.debug
-			button = qshot.lib.debug.build_reload_button(self)
-			button2 = qshot.lib.debug.build_wing_button(self)
-			lay.addWidget(button)
-			lay.addWidget(button2)
-			self.sidebar.gui.mainLayout.insertLayout(0, lay)
+			if not config_page['page_type']=='Task' and tsb_debug.SHOW_DEBUG_WIDGET:
+				lay = QtGui.QHBoxLayout()
+				import qshot.lib.debug
+				button = qshot.lib.debug.build_reload_button(self)
+				button2 = qshot.lib.debug.build_wing_button(self)
+				lay.addWidget(button)
+				lay.addWidget(button2)
+				self.sidebar.gui.mainLayout.insertLayout(0, lay)
 
 		def sequence_selected(self, selected):
 			print 'sequence_selected', map(str, selected)
@@ -535,7 +542,8 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 	import qshot.gui.main_config
 
 	sideBarDemoApp = Application(id_2018=[qshot.__id2__,
-	                                      'SideBarDemo-'+config_page['page_type']])
+	                                      'SideBarDemo-'+config_page['page_type']],
+	                             errorlogger = '')
 
 	window = DemoWindow(None)
 	window.bootstrap(sideBarDemoApp)
@@ -544,4 +552,5 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 	window.mainLayout.insertWidget(0, debugRow)
 	sideBarDemoApp.gui.apply_dark_scheme()
 	window.show()
+	#addWidgetToolTips
 	qapp.exec_()

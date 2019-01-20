@@ -864,7 +864,7 @@ def main(splashscreen=_SPLASHSCREEN):
 	import _init_qt
 	_init_qt.startup()
 	import qshot.gui.manage as manage
-	app, gui = manage.launch(None, splashscreen)
+	app, gui = manage.launch(None, splashscreen, errorlogger='')
 	_qapp.exec_()
 
 if __name__=='__main__':

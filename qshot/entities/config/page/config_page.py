@@ -206,4 +206,6 @@ if __name__=='__main__':
 	gui.move(100, 100)
 	appx.show()
 	splashcreen.hide()
-	appx.gui.qapplication().exec_()
+
+	qapp = QtGui.QApplication.instance()
+	sys.exit(qapp.exec_())

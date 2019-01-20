@@ -9,7 +9,7 @@ import qshot.lib.debug
 import qshot.lib.debug as libdebug
 
 SHOW_BOX_DEBUG_WIDGETS = False
-SHOW_DEBUG_WIDGET = False
+SHOW_DEBUG_WIDGET = True
 SHOW_BOOKMARK_WIDGET = False
 MY_TASKS_ONLY = True
 THREADED_LOAD = True
@@ -106,18 +106,18 @@ def _debug_saveRestoreWidget(self):
 	def reloadBox():
 		guiValues = sb_load.getGuiValues(DADDY, caller='reloadBox')
 		self.DADDY._loadFilterBoxes(guiValues, caller='reloadBox')
-	self._reloadButton = qtw.PushButton(DADDY, 'Reload',  APPX=self.app18,
+	self.app18.debug.build_wing_button(DADDY.gui, lay1)
+	self.app18.debug.build_reload_button(DADDY.gui, lay1)
+	self.app18.debug.build_logwindow_button(DADDY.gui, lay1)
+	self._reloadButton = qtw.PushButton(DADDY.gui, 'Reload',  APPX=self.app18,
 			                            clicked=reloadBox, parentLayout=lay1,
 	                                    namedStyleSheet='greyButton2')
-
-	libdebug.build_reload_button(DADDY, lay1)
-	libdebug.build_wing_button(DADDY, lay1)
 
 	def printTiming():
 		import qshot._timing
 		qshot._timing.printTiming2016(None)
 
-	timingButton = qtw.PushButton(DADDY, '',
+	timingButton = qtw.PushButton(DADDY.gui, '',
 			                      clicked = printTiming,
 			                      icon = qicons.qshot.shot_retime.QIcon,
 			                      tip = 'Timing',
@@ -128,13 +128,13 @@ def _debug_saveRestoreWidget(self):
 	lay2.setContentsMargins(20,1,40,20) # ltrb
 	self.mainLayout.insertLayout(1, lay1)
 	self.mainLayout.insertLayout(2, lay2)
-	qtw.PushButton(DADDY, 'Save',
+	qtw.PushButton(DADDY.gui, 'Save',
 			       parentLayout=lay2,
 			       #fixedSize=(25,25),
 	               tip = 'appPrefs_sidebarGetState',
 			       clicked = DADDY.appPrefs_sidebarGetState,
 	               namedStyleSheet='greyButton2')
-	qtw.PushButton(DADDY, 'Restore',
+	qtw.PushButton(DADDY.gui, 'Restore',
 			       parentLayout=lay2,
 			       #fixedSize=(25,25),
 	               tip = 'restoreSidebarSettings_2019',

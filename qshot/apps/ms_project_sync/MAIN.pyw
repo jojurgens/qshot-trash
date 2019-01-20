@@ -27,4 +27,4 @@ if __name__=='__main__':
 	app, gui = app.launch(None, _SPLASHSCREEN)
 	##import qshot.lib.debug
 	##qshot.lib.debug.show_logwindow()
-	app.gui._GUI_exec_()
+	_QAPP.exec_()

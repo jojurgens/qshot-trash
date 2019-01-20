@@ -16,13 +16,9 @@ import qshot.qt.qtwidgets as qtw
 import qshot.qt.widgets.accordion as accordion
 accordion.AccordionWidget.NoDragDrop = True
 
-import qshot.icons2 as qicons
-import qshot.qt.style.config.color as colorconf
 from qshot import odict
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox
-
-from qshot.entities.task.page import BOXNAMES
 import qshot.entities.task.page.task_sidebar_box as taskbox
 import qshot.entities.task.page.task_sidebar_load as tsb_load
 import qshot.entities.task.page.task_sidebar_debug as tsb_debug
@@ -31,7 +27,6 @@ import qshot.loggers as _loggers
 import qshot._timing
 _timing = qshot._timing.MAIN_TIMING['taskSideBar']
 
-# self.accordions[c.t_dates].hide()
 class SideBarGui(sidebar.SideBarGui):
 	_log = _loggers.register_logger('qshot.SIDEBAR.SideBarGui(Task)')
 
@@ -44,6 +39,7 @@ class SideBarGui(sidebar.SideBarGui):
 	def _buildBox2018(self, boxCode, boxClass, boxTitle, boxHeight=None, boxCollapse=False):
 		self._log.nag('')
 		DADDY = self.DADDY
+		isinstance(self.DADDY, SideBar)
 
 		box = boxClass(self, what=boxCode, height=boxHeight, APPX=self.app18)
 		acc = self.accordion_widget.addItem(boxCode, boxTitle, box, boxCollapse)
@@ -83,7 +79,6 @@ class SideBarGui(sidebar.SideBarGui):
 
 	def _addItems2018(self):
 		super(SideBarGui, self)._addItems2018()
-		self.boxes
 		self._addShowWhatCheckBoxes()
 		self._addClearFilterButton()
 		if qshot.beta.task_datefilters:
@@ -126,10 +121,6 @@ class SideBarGui(sidebar.SideBarGui):
 				                               self._setBoxHeightsFromContent,
 				                               self.sideBarGuiSavedPrefs)
 		self.mainLayout.insertWidget(0, self.show_what)
-
-	# gui
-	def _buildDebugWidget(self):
-		_debug_saveRestoreWidget(self)
 
 	def _setClearButtonVisibility(self, forceVisible=False):
 		#self._log.nag2('')
@@ -194,16 +185,11 @@ class SideBar(sidebar.SideBar):
 			conf['boxCollapse'] = code in boxCollapse
 		return boxes
 
-
 	def _afterSideBarBuild(self):
-		#with BlockAppSignals('TaskSideBar._afterBuild'):
-		#self._fillBoxesAfterBuild()
 		if self.sideBarPrefs.get('guiFilters'):
 			self.loadBookmark(self.sideBarGuiSavedPrefs['guiFilters'])
 		else:
 			self.loadDefaults()
-			#qth.addWidgetToolTips(self)
-
 
 	def __getattr__(self, key):
 		if key not in self.__dict__ and 'gui' in self.__dict__:
@@ -255,7 +241,6 @@ class SideBar(sidebar.SideBar):
 		if resize_boxes_after_load:
 			self._log.nag('Task.filtersChanged 5 - _emit_filters_changed')
 			self.gui._setBoxHeightsFromContent()
-
 
 	def getSidebarFilters(self, caller, guiValues=None):
 		assert caller
@@ -322,7 +307,6 @@ class SideBar(sidebar.SideBar):
 			self._log.debug('task-SideBar.build done')
 			self._emit_filters_changed()
 
-
 	def loadBookmark(self, guiFilters):
 		with BlockAppSignals('loadBookmark'):
 			self.gui.show_what.setShowType(guiFilters)
@@ -332,10 +316,6 @@ class SideBar(sidebar.SideBar):
 
 		self.gui._setBoxHeightsFromContent('build')
 		self._emit_filters_changed()
-
-##	def _loadBlocked(self, guiValues, caller, restoringSettings=False):
-##		with BlockAppSignals('_loadBlocked'):
-##			self._loadFilterBoxes(guiValues, caller, restoringSettings=restoringSettings)
 
 	def _loadFilterBoxes(self, guiValues, caller,
 	                     forceSavedValues=None, restoringSettings=False):
@@ -366,7 +346,7 @@ class SideBar(sidebar.SideBar):
 					# Todo: Should still fetch count for each item in list
 					##if k in forceSavedValues:
 					##	self.boxes[k].loadTaskBox(guiValues, forceLoad=forceSavedValues[k])
-					k
+					pass
 				else:
 					box = self.boxes[k]
 					isinstance(box, taskbox.TaskFilterBox) # wing
@@ -375,7 +355,6 @@ class SideBar(sidebar.SideBar):
 			self._log.notice('Finished TaskFilterBox load in {0:.2f} sec'.format(time.time()-tm))
 			##print('Finished TaskFilterBox load in {0:.2f} sec # 9981'.format(time.time()-tm))
 			##print '-'*100
-
 
 	def reloadBox(self, code):
 		self._log.nag('')
@@ -421,7 +400,6 @@ class SideBar(sidebar.SideBar):
 	def restoreSidebarSettings_2019(self, caller=''):
 		return#self.loadBookmark(self.sideBarSavedPrefs['guiFilters'])
 
-
 	def applySidebarSettings(self):
 		# This is called by SideBar.build(), but at the moment, this is handled
 		# by self._fillBoxesAfterBuild
@@ -432,3 +410,11 @@ class SideBar(sidebar.SideBar):
 		# signal_box_changed_2015, accordion.clear_selection
 		self.SEARCH_FIELD_UGLY_HACK.funkyTextEditDone.connect(
 	                            lambda x: self._onSidebarTextSearch())
+
+if __name__ == '__main__':
+	import qshot
+	sidebar._demo(SideBar, qshot.sdict(**{'projectname': 'sabeltann',
+	                                      'project': {'code':'sabeltann','id':1003,
+	                                                  'technique':'3d'},
+	                                      'name':'sabeltann',
+	                                      'page_type':'Task'}))

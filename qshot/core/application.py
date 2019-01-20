@@ -62,23 +62,12 @@ class Application(object):
 	    'debug': 'Debug'
 	}
 	_preferences_default = {}
-	# Dear God, what a mess:
-	## page.app.__id__
-	## ('qScripts', 'QshotApp_3.0-beta32-b')
-	## page.app.app_id
-	## ('qScripts', 'QshotApp_3.0-beta32-b')
-	## page._app_id
-	## ('qScripts', 'QshotApp_3.0-beta32-b')
-	## qshot.__id2__
-	## 3.0
-	## qshot.__id__
-	## ['qshot', '3.0']
 
 	def __init__(self,
 	             parent_app = None,
 	             parent_widget = None,
 	             project = '',
-	             errorlogger = '',
+	             errorlogger = _qshot_bootstrap.ERRORLOGGER,
 	             registry = None,
 	             save_settings_on_close=False,
 	             overrides = None,
@@ -401,11 +390,6 @@ class Application(object):
 	def _something_happened(self, operation, data):
 		"""Implement in subclass"""
 		pass
-##		self.window.logEntry(operation, data)
-##		if operation in (HOOKS.create_file, 'register_workfile', HOOKS.create_thumbnail'):
-##			# may get two reloads on integrator_create_file/register_workfile
-##			self.window.fileList.reloadGrid(highlight=1000)
-
 
 	def __messages_and_errors(self): pass
 
@@ -575,7 +559,6 @@ class Gui(object):
 	                                    [QMessageBox.No, QMessageBox.Yes][default_yes])
 		return reply == QMessageBox.Yes
 
-
 	def show_question2(self, text, title='Question',
 	                   informative_text = '',
 	                   detailed_text = '',
@@ -728,15 +711,16 @@ class Gui(object):
 
 	def __misc_gui(self): pass
 
-	def setBusyCursor(self, restore=None, widget=None):
+	def setBusyCursor(self, restore=1000, widget=None):
 		"""Set the cursor to BusyCursor on App's window. Optionally run a timer
 		that restores to ArrowCursor after given amount of time (in milliseconds),
 		in case something fails in the calling code, so that the cursor is never
 		restored there"""
-		from qshot.qt import Qt, QtCore
+		from qshot.qt import Qt, QtCore, QtGui
 		if widget is None:
 			widget = self.window
 		widget.setCursor(Qt.BusyCursor)
+		QtGui.QApplication.processEvents()
 		if restore:
 			if not isinstance(restore, int):
 				raise TypeError('restore argument must be int')
@@ -1129,7 +1113,7 @@ def app_factory(id, window, appplication_class=Application):
 def _init_class(name, app, **kwargs):
 	# trying out a few things - factory and such
 	if name not in app._classes:
-		if name.capitalize() not in  globals() and name=='registry':
+		if name.capitalize() not in globals() and name=='registry':
 			cls = app._classes[name] = AppRegistry
 		else:
 			cls = app._classes[name] = globals()[name.capitalize()]

@@ -366,7 +366,6 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			self._log.notice('')
 
 		visibleTabs = self.visibleTabs()
-		print(visibleTabs)
 		if not visibleTabs:
 			if tabPanel:
 				# We need to load panels when they have just been built, even

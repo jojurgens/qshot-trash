@@ -24,7 +24,7 @@ from qshot import Path
 from qshot.qt import QtCore, QtGui
 
 if __name__=='__main__':
-	from _qshot_bootstrap import _show_splashscreen
+	from _init_qt import _show_splashscreen
 	qapp, splashscreen = _show_splashscreen('notes.jpg')
 	import qshot.loggers
 	if qshot.loggers.LOGLEVEL > qshot.loggers._LEVELS['NAG']:

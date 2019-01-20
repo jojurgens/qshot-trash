@@ -379,9 +379,3 @@ def launch(parent=None, splashscreen=None):
 		APPX.gui.show_error(gui._errorMessage, 'Nope, Sorry...')
 		del(gui._errorMessage)
 	return APPX, gui
-
-if __name__=='__main__':
-	appx, gui = launch(None, _splashscreen)
-	import qshot.lib.debug
-	qshot.lib.debug.show_logwindow()
-	appx.gui._GUI_exec_()

@@ -118,6 +118,9 @@ def build_reload_button(parent, parentLayout=None):
 def build_wing_button(parent, parentLayout=None):
 	return build_debug_button('wing', parent, parentLayout)
 
+def build_logwindow_button(parent, parentLayout=None):
+	return build_debug_button('log', parent, parentLayout)
+
 def build_debugbar(parent, app):
 	from qshot.qt import QtGui, QtCore, Qt
 	import qshot.qt.qtwidgets2 as qtw2

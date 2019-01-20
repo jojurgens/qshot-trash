@@ -213,7 +213,8 @@ class Gui(qshot.core.Gui):
 			splashcreen.hide()
 			splashcreen.deleteLater()
 		if exec_:
-			self.qapplication().exec_()
+			qapp = QtGui.QApplication.instance()
+			qapp.exec_()
 
 
 	def scan_movies(self, project=None, entities=None, page=None, **xx):
