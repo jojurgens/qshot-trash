@@ -61,7 +61,7 @@ class RowDataX(sdict):
 			tm = time.time()
 		rowDataX = self._rowSourceData18
 		if caller not in ('delegate', 'View._mouseMoveEvent', 'Store.sort',
-		                  'Store.getGroupValue', 'selectRowsByKey', 'Grid._beforeLoad',
+		                  'Store.getGroupValue', 'Grid._beforeLoad',
 		                  'View._mouseReleaseEvent', 'View.cellUnderMouse'):
 			caller # breakpoint
 

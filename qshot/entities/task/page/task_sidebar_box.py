@@ -199,9 +199,7 @@ class TaskFilterBox(QtGui.QFrame):
 		# where user has already selected something.
 		if restoreSelection and self.previous_selection_by_id:
 			ids = self.previous_selection_by_id.keys()
-			self.boxGridController.viewManager.selectRowsByKey('id', ids)
-##			if processEvents:
-##				QtGui.QApplication.processEvents()
+			self.boxGridController.viewManager.selectRowsById(ids, False)
 
 		self.grid.vm.blockSignals(False)
 

@@ -579,6 +579,7 @@ class EntityPage(object):
 
 	def selectRows(self, entities, scrollTo=True):
 		"""3.0 only - not tested with 2.5"""
+		qshot.RAISE_HELL('this doesnt belong here  at all')
 		ids, codes = [],[]
 		if isinstance(entities[0], (int,long)):
 			ids = map(int, entities)

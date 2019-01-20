@@ -2,41 +2,43 @@
 A collection of methods that *should* work with any view and model,
 including views that aren't based on qgrid
 """
-__all__ = ['selectRows', 'getViewIndexes']
+__all__ = ['selectIndexes', 'getViewIndexes']
 
-from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt import QtGui, QtCore, Qt, BlockAppSignals
 
 # VIEW
-def selectRows(self, indexes, blockSignals=True):#, qgrid=False):
-	if not indexes:
-		return
-	selectionModel = self.selectionModel()
+def selectIndexes(view, indexes, blockSignals=True):#, qgrid=False):
+	import view as qv
+	isinstance(view, qv.TreeView)
+
+	selectionModel = view.selectionModel()
 	if blockSignals:
+		blockState = view.signalsBlocked()
 		selectionModel.blockSignals(True)
 
-	currentSelectionMode = self.selectionMode()
+	currentSelectionMode = view.selectionMode()
 
 	if currentSelectionMode != QtGui.QAbstractItemView.SingleSelection:
-		# must set selectionMode to MultiSelection, or only one row is selected
-		self.setSelectionMode(QtGui.QAbstractItemView.MultiSelection)
+		# Must set selectionMode to MultiSelection, or only one row is selected
+		view.setSelectionMode(QtGui.QAbstractItemView.MultiSelection)
 
 	selectionModel.clear()
 	for i, index in enumerate(indexes):
 		selectionModel.setCurrentIndex(index,
 	                                   QtGui.QItemSelectionModel.Current)
-		self.setCurrentIndex(index)
+		view.setCurrentIndex(index)
 
-	self.scrollTo(indexes[-1], QtGui.QAbstractItemView.EnsureVisible)
-	self.scrollTo(indexes[0], QtGui.QAbstractItemView.EnsureVisible)
+	view.scrollTo(indexes[-1], QtGui.QAbstractItemView.EnsureVisible)
+	view.scrollTo(indexes[0], QtGui.QAbstractItemView.EnsureVisible)
 
 	# reset selectionMode
-	self.setSelectionMode(currentSelectionMode)
+	view.setSelectionMode(currentSelectionMode)
 
-	if blockSignals:
+	if blockSignals and blockState is False:
 		selectionModel.blockSignals(False)
 
 ##	if qgrid and not blockSignals:
-##		self.signal_selectio.emit(self.getSelected()) # rows may be different
+##		view.signal_selectio.emit(view.getSelected()) # rows may be different
 
 
 def getViewIndexes(view):
