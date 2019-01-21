@@ -16,7 +16,7 @@ import exceptions as exc
 import preferences as prefs
 from preferences import CONSTANTS as prefconst
 
-class AppRegistry(object):
+class AppReg2istry(object):
 	def __init__(self, app):
 		self.app = app  # APP OK 2018-10-27
 
