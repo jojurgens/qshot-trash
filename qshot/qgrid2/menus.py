@@ -69,11 +69,10 @@ class ViewMenu(_BaseMenu):
 	sig_setGroupingOff = QtCore.pyqtSignal()
 	sig_expandGroups = QtCore.pyqtSignal()
 	sig_collapseGroups = QtCore.pyqtSignal()
-	sig_restoreGridDefaults = QtCore.Signal()
+	##sig_restoreGridDefaults = QtCore.Signal()
 	sig_addCustomColumn = QtCore.Signal()
 
-
-	TIMING = qshot.loggers2.MAIN_TIMING['menu']
+	TIMING = _loggers.MAIN_TIMING['menu']
 	_log = _loggers.getLogger(_LOGNAME+'.ViewMenu')
 
 	def __init__(self, parent, appGrid, view, columns, gridConfig=None,
@@ -487,13 +486,6 @@ class GroupingMenu(_BaseMenu):
 	sig_expandGroups    = QtCore.pyqtSignal()
 	sig_collapseGroups  = QtCore.pyqtSignal()
 
-	"""
-	group branch:
-
-	def __init__(self, parent, columns, title='', view=None, columnsOnly=False, addNoneValue=False):
-		assert parent is not None
-		super(GroupingMenu, self).__init__(parent)
-	"""
 	_log = _loggers.getLogger(_LOGNAME+'.GroupingMenu')
 
 	def __init__(self, parent, appGrid, columns, title='', view=None,

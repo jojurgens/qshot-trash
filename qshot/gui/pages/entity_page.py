@@ -294,8 +294,6 @@ class EntityPage(object):
 
 		self.project = project
 		self.projectname = project['code'] if project else ''
-
-		self.app18.registry.pages_complete[self.objectName2018] = self
 		self._parentPage = parentPage
 
 		# _internal['built'] will be set to True when page contents
@@ -524,7 +522,6 @@ class EntityPage(object):
 		elif hasattr(self.GUI.toolBar, 'get_filters'):
 			return self.GUI.toolBar.get_filters(caller)
 
-
 	def hasFilters(self):
 		"""Returns True if either SideBar or ToolBar has filters"""
 		self._loadlog.debug('EntityPage.hasFilters')
@@ -533,18 +530,14 @@ class EntityPage(object):
 		elif hasattr(self.toolBar, 'get_filters'):
 			return self.toolBar.get_filters('Page.hasFilters')
 
-
-
 	#--------------------------------------------------------------------------
 	def __save(self): pass
-
 
 	def set_task_value(self, args):
 		raise DeprecationWarning('old task save system')
 
 	def set_task_multiple_values(self, step, entities, values, **swallow):
 		raise DeprecationWarning('old task save system')
-
 
 	def __controller(self):pass
 

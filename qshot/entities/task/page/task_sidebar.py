@@ -103,7 +103,6 @@ class SideBarGui(sidebar.SideBarGui):
 		    qtw.PushButton(self, 'Clear Filters',
 		                   objectName = self.objectName()+'/clearFiltersButton',
 		                   namedStyleSheet = 'blueButton',
-		                   APPX = self.app18,
 		                   clicked = lambda *x: self.clearGuiFilters(),
 		                   visible = False)
 

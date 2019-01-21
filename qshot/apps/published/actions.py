@@ -16,12 +16,6 @@ import lib
 import publish_scratch
 from constants import HOOKS
 
-##def refresh():
-##	reload(integrator)
-##	#reload(lib)
-##	reload(publish_scratch)
-
-
 MAYA = 'maya' in sys.executable
 if MAYA:
 	FAKE_MAYA = False

@@ -3,27 +3,16 @@
 from __future__ import division
 import os, time, subprocess, math
 import qconfig.environment as env
+from qshot import Path
+import qshot.thumbnail.config_thumbnail as thumb_config
+import qshot.loggers2 as _loggers
+LOG = _loggers.getLogger(_loggers.getLogName(__file__))
+
 IMAGEMAGICK = env.getenv('IMAGEMAGICK_LOCAL')#, check_exists=True, errors='ignore')
 if not os.path.exists(IMAGEMAGICK):
 	IMAGEMAGICK = env.getenv('IMAGEMAGICK')
 IMAGEMAGICK = IMAGEMAGICK+'/'
 
-# ------------------------------------------------------------------------------
-# set sys.path
-import imp
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-startup.startup()
-del(imp, startup)
-# ------------------------------------------------------------------------------
-
-import os, time
-from qshot import Path
-import qshot.thumbnail.config_thumbnail as thumb_config
-import qshot.loggers2 as _loggers
-LOG = _loggers.getLogger(_loggers.getLogName(__file__))
 
 if thumb_config:
 	try:

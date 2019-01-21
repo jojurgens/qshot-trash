@@ -17,15 +17,6 @@ import sys
 import time
 import warnings
 
-# ------------------------------------------------------------------------------
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-startup.startup()
-del(imp, startup)
-# ------------------------------------------------------------------------------
-
 import qshot
 from qshot import Path
 import qshot._ipython

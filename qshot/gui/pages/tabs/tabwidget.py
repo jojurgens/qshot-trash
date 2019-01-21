@@ -110,9 +110,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		self._side = side
 		self.app18 = qshot.core.connect_to_app2(self, APPX, 'EntityTabWidget')
 		self.HACK_SHIT_daddy_Page = HACK_SHIT_daddy_Page
-		##self.LOAD_ID = None
 
-		##self._stopMotion = self.config_page['project'].get('technique') == 'Stop Motion'
 		if _SPLITTABWIDGET:
 			super(EntityTabWidget, self).__init__(parent, objectName=self._WIDGETNAMEX)
 		else:

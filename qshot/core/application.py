@@ -1,7 +1,7 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
 __all__ = ['Api', 'AppRegistry', 'Application', 'Cache', 'Commands', 'Gui',
-           'app_factory', 'connect_app2018', 'connect_to_app2',
+           'connect_app2018', 'connect_to_app2',
            'get_app_from_parent', 'restart_app', 'SCHEME']
 
 import os, sys, time
@@ -20,7 +20,7 @@ class AppRegistry(object):
 	def __init__(self, app):
 		self.app = app  # APP OK 2018-10-27
 
-		# FixMe: We've been using both dict and list for keepig track of widgets
+		# FixMe: We've been using both dict and list for keeping track of widgets
 		# Not sure which us better - though list is newer. Need to figure this
 		# out, but we'll support both for now.
 		self.connected_list = []
@@ -37,21 +37,12 @@ class AppRegistry(object):
 		                   'tagWidgets': {},
 		                   },
 		               'import_take': None }
-		self.pagewidgets = {'tagListWidget': {}}
-		self.qtwidgets = {} # only used by qshot.qt.qtwidgets
-		#self._apps = {}
+		self.pagewidgets = {'tagListWidget': {}} # tagEditor2 only
+		##self.qtwidgets = {} # only used by qshot.qt.qtwidgets
 		self.pages = {} # only used by entity_page.Wrapper
 		self.subpages = {} # entity_page.Wrapper
-		##self.PAGES = {}
-		#self.SUBPAGES = {}
-		##self.APP_WIDGETS = {}
-		##self.project = None
 		self.styled_widgets = {}
 		self.cache = {}
-
-		# Stupid thing that Qshot gui needs. Don't remember what it's for
-		self.pages_complete = {}
-
 
 
 class Application(object):
@@ -72,11 +63,7 @@ class Application(object):
 	             save_settings_on_close=False,
 	             overrides = None,
 	             id_2018 = None,
-	             save_prefs_to_db = False,
-	             #application_name='',
-	             #application_id='',
-	             #app_id_2018 = None,):
-	             ):
+	             save_prefs_to_db = False):
 		super(Application, self).__init__()
 		if id_2018:
 			self.id_2018 = id_2018
@@ -151,10 +138,9 @@ class Application(object):
 		self._install_commands()
 
 		if save_settings_on_close: # note branch
-			# notebranch
 			def widgetCloseEvent(app, *x):
 				app.saveSettings(window=True)
-			widget.closeEvent = lambda ev: widgetCloseEvent(self, ev)
+			parent_widget.closeEvent = lambda ev: widgetCloseEvent(self, ev)
 
 		self.appOverrides = overrides or {}
 
@@ -235,13 +221,6 @@ class Application(object):
 		return qshot.context.context_from_path(path, caller=caller, errors=errors)
 
 	def set_project(self, project=None, set_default=False):
-		#self._log.info(str(project))
-		##if not project:
-		##	# Some bugs when starting for the first time or with clean preferences.
-		##	# Fix later.
-		##	self.project = self.default_project
-		##else:
-		##	self.project = project
 		if set_default:
 			if project:
 				raise exc.ArgumentError("Arguments 'project' and 'set_default' are mutually exclusive")
@@ -380,8 +359,6 @@ class Application(object):
 			try:
 				import qshot.context as ctx
 				args['context'] = ctx.context_from_path(args['filepath'])
-				print(args['context'])
-				#context = self.get_context(entity)
 			except Exception as err:
 				# We want to be able to act on any file, so ignore context fails
 				args['context'] = None
@@ -618,7 +595,7 @@ class Gui(object):
 				self.app.report_exception()
 		else:
 			if raise_exception:
-				raise exception(message)
+				raise Exception(message)
 			elif report_exception:
 				self.app.report_message(message, level='warn')
 
@@ -777,9 +754,7 @@ class Gui(object):
 	def show_shell(self):
 		'''Add a spyderlib internalShell'''
 		# todo: Use Maya Scripteditor inside Maya?
-		# todo: support blur banana?
 		import qshot
-		qshot.ROOT
 		if not any(['spyderlib-py26' in p for p in sys.path]):
 			sys.path.append(qshot.ROOT_EXTERNAL+'/spyderlib-py26')
 		#commands = commands or ['from pprint import pprint']
@@ -1097,18 +1072,7 @@ def restart_app(current):
 			widget.note_signal.disconnect()
 			widget.note_signal.connect(lambda x: appi.execute_command(x))
 	current.__dict__ = {}
-
 	return appi
-
-def app_factory(id, window, appplication_class=Application):
-	fuckApp = appplication_class(parent_widget=window,
-	                             id=ConfigTestWindow.__id__)
-	import qshot.gui.main_config as main_config
-	conf = main_config.GuiConfig(None, fuckApp)
-	if window:
-		qshot.core.connect_to_app2(window, fuckApp, name)
-		fuckApp.window = window
-	return fuckApp
 
 def _init_class(name, app, **kwargs):
 	# trying out a few things - factory and such
@@ -1125,12 +1089,3 @@ def _init_class(name, app, **kwargs):
 	else:
 		cls = app._classes[name]
 	return cls(app, **kwargs)
-##			cls.__id__ = id
-##		return object.__new__(cls)
-
-##if __name__=='__main__':
-##	context = Context(['Project', u'elias', 1001],
-##	                  ['Asset', u'big_blinky', 6632], [], [],
-##	                  'look', 'N:/elias/asset/char/big_blinky/look/dev/big_blinky_look.ma')
-##	context2 = eval("Context(['Project', u'elias', 1001], ['Asset', u'big_blinky', 6632], [], [], 'look', 'N:/elias/asset/char/big_blinky/look/dev/big_blinky_look.ma')")
-##	assert context.__repr__() == context2.__repr__()

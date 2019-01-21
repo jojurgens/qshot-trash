@@ -7,7 +7,6 @@ import qshot.qt.style.config.color as colorconf
 import qshot.loggers2 as loggers
 LOG = loggers.getLogger(loggers.getLogName(__file__))
 
-HAKKE_REFACTOR = True
 
 class GridSelectCombo(QtGui.QWidget):
 	signal_changed = QtCore.pyqtSignal(object)
@@ -60,9 +59,6 @@ class GridSelectCombo(QtGui.QWidget):
 	def build(self):
 		LOG.debug('')
 		self.combo = QtGui.QComboBox()
-		if HAKKE_REFACTOR==1:
-			lineEdit = _comboLineEdit(self)
-			self.combo.setLineEdit(lineEdit)
 		lineEdit = _ComboLineEdit(self)
 		self.combo.setLineEdit(lineEdit)
 
@@ -115,11 +111,8 @@ class GridSelectCombo(QtGui.QWidget):
 
 		self.combo.blockSignals(False)
 		self.combo.currentIndexChanged.connect(self.onChanged)
-		if not HAKKE_REFACTOR:
-			self.combo.completed.connect(self.onChanged)
 
 		return self
-
 
 	def onChanged(self, thing):
 		if isinstance(thing, int):
