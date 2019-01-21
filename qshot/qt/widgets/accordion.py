@@ -32,7 +32,7 @@ from qshot.qt.QtGui import QApplication, QVBoxLayout, QWidget, QScrollArea, QCur
 from qshot.qt.QtGui import QDrag, QPixmap, QPainter, QPainterPath, QPalette, QPixmap, QPen
 from qshot.qt.QtGui import QFormLayout, QLabel, QLineEdit, QComboBox, QCheckBox, QSpinBox, QGroupBox
 from qshot.qt.QtGui import QColor
-import qshot.loggers
+import qshot.loggers2
 
 import qshot
 from qshot.qt.qthelpers import makeColor, makeBrush
@@ -44,12 +44,12 @@ from qshot.config._stupid_gui_config import look, layoutPrefs
 from qshot.qt.style.config.color import SCHEME, ColorConfig2, stylesheet, stylesheetOld
 
 LOGALOT = False
-LOGNAME = qshot.loggers.get_logname(__file__)
+LOGNAME = qshot.loggers2.getLogName(__file__)
 
 
 
 class AccordionItem(QGroupBox):
-	_log = qshot.loggers.register_logger(LOGNAME+'.AccordionItem')
+	_log = qshot.loggers2.getLogger(LOGNAME+'.AccordionItem')
 	_colors = {
 	    'fillHeader': True,
 	}
@@ -492,7 +492,7 @@ class AccordionItem(QGroupBox):
 #
 
 class AccordionWidget( QScrollArea ):
-	_log = qshot.loggers.register_logger(LOGNAME+'.AccordionWidget')
+	_log = qshot.loggers2.getLogger(LOGNAME+'.AccordionWidget')
 
 	itemCollapsed 		= pyqtSignal(AccordionItem)
 	itemMenuRequested	= pyqtSignal(AccordionItem)

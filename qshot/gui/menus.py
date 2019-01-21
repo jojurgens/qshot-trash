@@ -18,8 +18,8 @@ from qshot.qt.qthelpers import makeAction
 import qshot.config as CONFIG
 import qshot.config._stupid_gui_config as CONFIG2
 
-from qshot.loggers import register_logger, get_logname
-_LOGNAME = get_logname(__file__)
+from qshot.loggers2 import getLogger, getLogName
+_LOGNAME = getLogName(__file__)
 
 
 class ViewContextMenu(QtGui.QMenu):
@@ -36,7 +36,7 @@ class ViewContextMenu(QtGui.QMenu):
 
 	signal_thumbnail_command = QtCore.pyqtSignal(str)
 
-	__debug = register_logger(_LOGNAME+'.ViewContextMenu').debug
+	__debug = getLogger(_LOGNAME+'.ViewContextMenu').debug
 
 	#signal__reload_data
 	def __init__(self, parent, APPX):
@@ -591,7 +591,7 @@ class ThumbnailMenu(QtGui.QMenu):
 
 
 class ThumbnailMenu(QtGui.QMenu):
-	__debug = register_logger(_LOGNAME+'.ThumbnailMenu').debug
+	__debug = getLogger(_LOGNAME+'.ThumbnailMenu').debug
 	signal_command = QtCore.Signal(str, dict)
 	signal_thumbnail_command = QtCore.pyqtSignal(str)
 
@@ -1058,7 +1058,7 @@ class CopyMenu(QtGui.QMenu):
 
 
 class FolderMenu(QtGui.QMenu):
-	__debug = register_logger(_LOGNAME+'.ViewContextMenu').debug
+	__debug = getLogger(_LOGNAME+'.ViewContextMenu').debug
 
 	def __init__(self, parent):
 		super(FolderMenu, self).__init__(parent)

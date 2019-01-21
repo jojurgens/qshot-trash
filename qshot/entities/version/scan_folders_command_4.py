@@ -17,9 +17,9 @@ import qshot.entities.version.scan_folders4 as scan
 import qshot.config as CONFIG
 import qshot.thumbnail as thumbnail_party
 
-from qshot.loggers import register_logger, get_logname
-_LOGNAME = get_logname(__file__)
-LOG = register_logger(_LOGNAME)
+from qshot.loggers2 import getLogger, getLogName
+_LOGNAME = getLogName(__file__)
+LOG = getLogger(_LOGNAME)
 
 
 import logging

@@ -6,10 +6,9 @@ import qshot.sql.model as m
 import qshot.api as api
 import qshot.config._stupid_gui_config as CONFIG2
 
-import qshot.loggers
+import qshot.loggers2
 _LOGNAME = 'qshot.entities.project.find_project'
-LOG = qshot.loggers.register_logger(_LOGNAME)
-_PRINT_QUERY_TIMING = qshot.loggers.print_calls['startup']
+LOG = qshot.loggers2.getLogger(_LOGNAME)
 
 def find_project(filters, extract=True, return_query=False, count_links=True,
                  caller='', query_name='', map_entity=None):

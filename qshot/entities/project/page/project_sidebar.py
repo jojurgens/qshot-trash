@@ -22,14 +22,14 @@ import qshot.qt.widgets.accordion as accordion
 accordion.AccordionWidget.NoDragDrop = True
 
 import qshot
-import qshot.loggers as loggers
+import qshot.loggers2 as loggers
 import qshot.icons2 as qicons
 import qshot.sql.helpers as sqh
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
-import qshot.loggers
+import qshot.loggers2
 import qshot.loggers2 as loggers2
-_LOGNAME = qshot.loggers.get_logname(__file__)
+_LOGNAME = qshot.loggers2.getLogName(__file__)
 
 GRID = False
 

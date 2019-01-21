@@ -22,7 +22,6 @@ import qshot.icons2 as qicons
 import qshot.sql.model as m
 
 import qshot.lib.helpers as h
-import qshot.loggers as logger
 import qshot.ui.create.create_user_ui  as create_user_ui
 import qshot.ui.create.create_task_ui  as create_task_ui
 import qshot.ui.create.create_asset_ui as create_asset_ui
@@ -35,12 +34,12 @@ from qshot.lib.qpath import FILETYPES_IMAGE, FILETYPES_3D
 
 
 
-_LOGNAME = qshot.loggers.get_logname(__file__)
+_LOGNAME = qshot.loggers2.getLogName(__file__)
 class CreateEntity(qtwindow.MainWindow):
 	before_save = QtCore.pyqtSignal()
 	after_save = QtCore.pyqtSignal(list)
 	shotgun_submit_done = QtCore.pyqtSignal()
-	__debug = qshot.loggers.register_logger(_LOGNAME+'.CreateEntity').debug
+	__debug = qshot.loggers2.getLogger(_LOGNAME+'.CreateEntity').debug
 
 	def __init__(self, parent, APPX, project=None, standalone=False,
 	             entityData=None, closeWhenDone=False):

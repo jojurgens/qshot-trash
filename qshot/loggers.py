@@ -7,7 +7,6 @@ import qshot
 from _timing import *
 from _timing import _time_load
 import _qshot_bootstrap
-from loggers2 import register_logger
 
 ### TODO 2015-06-11: Refactor this so that we just use loglevel?
 ##if 'maya' in sys.executable.lower():
@@ -28,6 +27,11 @@ LOGGING = False
 
 LOCALS = False
 LOG_TO_STDOUT = False
+
+# getting rid of this fuckball, so real ugly for a while
+def register_logger(name):
+	import loggers2
+	return loggers2.getLogger(name)
 
 LOADLOG = register_logger('qshot.LOADING.load')
 

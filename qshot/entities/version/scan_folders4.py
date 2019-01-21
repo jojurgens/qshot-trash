@@ -25,8 +25,8 @@ import qshot.lib.qpath.imseq_fast as qpath_imseq
 import qshot.sql.model as m
 import qshot.thumbnail
 
-from qshot.loggers import register_logger, get_logname
-LOG = register_logger(get_logname(__file__))
+from qshot.loggers2 import getLogger, getLogName
+LOG = getLogger(getLogName(__file__))
 
 FILETYPES = ('exr', 'dpx', 'jpg', 'jpeg', 'png',
              'tga',  'cr2', 'nef', 'tif', 'tiff') #  todo: move to config

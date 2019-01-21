@@ -15,9 +15,9 @@ _COLORS = {
     'yellow': Color2('yellow')
 }
 
-import qshot.loggers
-_LOGNAME = qshot.loggers.get_logname(__file__)
-NAG = qshot.loggers.annoying_logging['Version.cell']
+import qshot.loggers2
+_LOGNAME = qshot.loggers2.getLogName(__file__)
+NAG = qshot.loggers2.annoying_logging['Version.cell']
 
 class VersionErrorsColumn(qgrid_columns.Column):
 	_defaults = {
@@ -68,7 +68,7 @@ class VersionErrorsColumn(qgrid_columns.Column):
 
 
 class VersionColumn(qgrid_columns.Column):
-	__debug = qshot.loggers.register_logger('qshot.entities.version.page.version_cell.VersionColumn').debug
+	__debug = qshot.loggers2.getLogger('qshot.entities.version.page.version_cell.VersionColumn').debug
 
 	_defaults = {
 	    'datatype':   'str',

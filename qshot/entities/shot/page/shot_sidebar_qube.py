@@ -7,7 +7,7 @@ from qshot import loggers as loggers, icons2 as qicons
 from qshot.gui.sidebar import sidebar_box2 as sidebar_box2
 from qshot.entities.shot.page import shot_sidebar_scratch as scratch
 
-_LOGNAME = loggers.get_logname(__file__)
+_LOGNAME = loggers.getLogName(__file__)
 
 class Box_Qube(sidebar_box2.Box2):
 	_renderCategories = ['Render (all)',

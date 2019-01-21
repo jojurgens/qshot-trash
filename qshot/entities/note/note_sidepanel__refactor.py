@@ -10,8 +10,8 @@ import qshot.entities.note.widgets as note_widgets
 import qshot.entities.note.widgets.text as text_widgets
 import qshot.config.tasks as config_tasks
 
-from qshot.loggers import register_logger
-_LOGNAME = note_init.get_logname(__file__)
+from qshot.loggers2 import getLogger
+_LOGNAME = note_init.getLogName(__file__)
 
 class NewNoteBox(QtGui.QFrame):
 	_defaultHeight = 40
@@ -19,7 +19,7 @@ class NewNoteBox(QtGui.QFrame):
 	enterKeyPressed = QtCore.Signal()
 	saveBitch = QtCore.Signal()
 
-	log = register_logger(_LOGNAME+'.NewNoteBox')
+	log = getLogger(_LOGNAME+'.NewNoteBox')
 	log.debug2 = log.nag #if note_init.LOTSALOG else lambda x: x
 
 	def __init__(self, parent, noteApp18,  oldTitleEdit, oldContentWidget):
@@ -227,7 +227,7 @@ class NewNoteLineEdit(QtGui.QLineEdit):
 	startedEditing = QtCore.Signal()
 	enterKeyPressed = QtCore.Signal()
 
-	log = register_logger(_LOGNAME+'.NewNoteLineEdit')
+	log = getLogger(_LOGNAME+'.NewNoteLineEdit')
 	log.debug2 = log.debug if note_init.LOTSALOG else lambda x: x
 
 	def __init__(self, parent):
@@ -301,7 +301,7 @@ class NewNoteLineEdit(QtGui.QLineEdit):
 
 import qshot.entities.note.ui.reply_ui as reply_ui
 class ReplyWidget(QtGui.QWidget):
-	log = register_logger(_LOGNAME+'.ReplyWidget')
+	log = getLogger(_LOGNAME+'.ReplyWidget')
 
 	def __init__(self, parent):
 		super(ReplyWidget, self).__init__(parent)

@@ -14,9 +14,8 @@ import qshot.icons2 as qicons
 import qshot.config as QCONFIG
 import qshot.qt.spyder.icon_manager as ima
 
-import qshot.loggers as loggers1
-import qshot.loggers2 as loggers2
-_LOGNAME = loggers2.getLogName(__file__)
+import qshot.loggers2 as _loggers
+_LOGNAME = _loggers.getLogName(__file__)
 
 _iconDir = qshot.ROOT + '/qgrid2/icons/10/'
 _viewIcons = {
@@ -74,8 +73,8 @@ class ViewMenu(_BaseMenu):
 	sig_addCustomColumn = QtCore.Signal()
 
 
-	TIMING = qshot.loggers.MAIN_TIMING['menu']
-	_log = loggers2.getLogger(_LOGNAME+'.ViewMenu')
+	TIMING = qshot.loggers2.MAIN_TIMING['menu']
+	_log = _loggers.getLogger(_LOGNAME+'.ViewMenu')
 
 	def __init__(self, parent, appGrid, view, columns, gridConfig=None,
 				 tearOff=True, itemAt=None):
@@ -279,7 +278,7 @@ class ViewMenu(_BaseMenu):
 
 
 class ColumnsMenu(_BaseMenu):
-	_log = loggers2.getLogger(_LOGNAME+'.ColumnsMenu')
+	_log = _loggers.getLogger(_LOGNAME+'.ColumnsMenu')
 
 	sig_showHideColumns = QtCore.Signal(str, list)
 	sig_addCustomColumn = QtCore.Signal()
@@ -400,7 +399,7 @@ class ColumnsMenu(_BaseMenu):
 class SortingMenu(ColumnsMenu):
 	sig_setSorting = QtCore.Signal(str, int)
 	sig_setSortOrder = QtCore.Signal(int)
-	_log = loggers2.getLogger(_LOGNAME+'.SortingMenu')
+	_log = _loggers.getLogger(_LOGNAME+'.SortingMenu')
 
 	icons = [qicons.actions.sort_az,
 	         qicons.actions.sort_za]
@@ -495,7 +494,7 @@ class GroupingMenu(_BaseMenu):
 		assert parent is not None
 		super(GroupingMenu, self).__init__(parent)
 	"""
-	_log = loggers2.getLogger(_LOGNAME+'.GroupingMenu')
+	_log = _loggers.getLogger(_LOGNAME+'.GroupingMenu')
 
 	def __init__(self, parent, appGrid, columns, title='', view=None,
 	             columnsOnly=False, addNoneValue=False, showGroupingCommands=False):
@@ -614,7 +613,7 @@ class GroupingMenu(_BaseMenu):
 
 class ViewContextMenu(QtGui.QMenu):
 	signal__reload_data = QtCore.pyqtSignal()
-	_log = loggers2.getLogger(_LOGNAME+'.ViewContextMenu')
+	_log = _loggers.getLogger(_LOGNAME+'.ViewContextMenu')
 
 	def __init__(self, parent, *x, **xx):
 		assert parent is not None
@@ -697,7 +696,7 @@ def _groupingCommands(mainMenu, subMenu, userClickedColumn, columnConfig):
 
 
 class TaskDisplayMenu(QtGui.QMenu):
-	_log = loggers2.getLogger(_LOGNAME+'.TaskDisplayMenu')
+	_log = _loggers.getLogger(_LOGNAME+'.TaskDisplayMenu')
 
 	def __init__(self, parent):
 		super(TaskDisplayMenu, self).__init__(parent)
@@ -725,7 +724,7 @@ class TaskDisplayMenu(QtGui.QMenu):
 
 
 class DebugMenu(QtGui.QMenu):
-	_log = loggers2.getLogger(_LOGNAME+'.DebugMenu')
+	_log = _loggers.getLogger(_LOGNAME+'.DebugMenu')
 
 	def __init__(self, parent, config):
 		super(DebugMenu, self).__init__(parent)

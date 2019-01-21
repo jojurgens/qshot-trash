@@ -36,7 +36,7 @@ else:
 
 class MsSyncApp(_base_class):
 	id_2018 = ['MsSync', __version__]
-	_log = _loggers.register_logger(_LOGNAME+'.APP')
+	_log = _loggers.getLogger(_LOGNAME+'.APP')
 
 	_show_messages = {
         'tasklist_qshot_id': qshot.DEV,
@@ -244,7 +244,7 @@ class MsGuiApp(qshot.core.Application):
 	id_2018 = ['MsSync', '%s/gui' % __version__]
 
 	__version__ = qshot.__id__
-	_log = _loggers.register_logger(_loggers.get_logname(__file__)+'.MsGuiApp')
+	_log = _loggers.getLogger(_loggers.getLogName(__file__)+'.MsGuiApp')
 
 	if appconfig.APP_PREFS:
 		_preference_defaults = {

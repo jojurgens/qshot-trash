@@ -5,7 +5,7 @@ from qshot.qt import QtGui, Qt, QtCore
 q = QtGui
 import qshot
 from qshot import constants as c
-import qshot.loggers as loggers
+import qshot.loggers2 as loggers
 import qshot.config as CONFIG
 import qshot.qgrid2.methods as qgrid_methods
 import qshot.qt.qthelpers as qth
@@ -16,7 +16,7 @@ import sidebar_comborow as comborow
 import sidebar_widgets as sbwidgets
 import sidebar_filters as sbf
 
-_LOGNAME = loggers.get_logname(__file__)
+_LOGNAME = loggers.getLogName(__file__)
 
 class Box2(q.QFrame):
 	signal_box_changed_2015 = QtCore.Signal(object)
@@ -26,7 +26,7 @@ class Box2(q.QFrame):
 	def __init__(self, parent, boxObjectName, config_page,
 	             appPrefsPassToBox=None, height=None,
 	             sb_secretArgument=None, **swallow):
-		self._log = loggers.register_logger('qshot.SIDEBAR.Box2.%s' % self.__class__.__name__)
+		self._log = loggers.getLogger('qshot.SIDEBAR.Box2.%s' % self.__class__.__name__)
 
 		# various debug..................................
 		if sb_secretArgument != 129129:
@@ -420,7 +420,7 @@ class ListFilterBox(Box2):
 		              boxObjectName = boxObjectName,
 		              appPrefsPassToBox = appPrefsPassToBox)
 
-		self._log = loggers.register_logger('qshot.SIDEBAR.ListFilterBox.%s' % self.__class__.__name__)
+		self._log = loggers.getLogger('qshot.SIDEBAR.ListFilterBox.%s' % self.__class__.__name__)
 		self._log.debug('ListFilterBox/%s.__init__' % self.__class__.__name__)
 
 		if setHeightFromItemCount:
@@ -537,7 +537,7 @@ class ListFilterBox(Box2):
 class _ListFilterWidget(QtGui.QListWidget):
 	"""This class is just total shit"""
 	signal_selectionChanged = QtCore.pyqtSignal(str)
-	_log = loggers.register_logger('qshot.SIDEBAR._ListFilterWidget')
+	_log = loggers.getLogger('qshot.SIDEBAR._ListFilterWidget')
 
 	def __init__(self, parent, what, values, show_count=False):
 		super(_ListFilterWidget, self).__init__(parent)
@@ -642,7 +642,7 @@ class _ListFilterWidget(QtGui.QListWidget):
 				indexes.append(index)
 		self._log.debug(u'%i indexes - values=%s' % (len(indexes), unicode(values)))
 
-		qgrid_methods.selectRows(self, indexes, blockSignals=True)
+		qgrid_methods.selectIndexes(self, indexes, blockSignals=True)
 		if emitSignals:
 			self.signal_selectionChanged.emit(self.what)
 

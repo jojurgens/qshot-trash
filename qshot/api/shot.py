@@ -22,8 +22,8 @@ else:
 ENTITY_TYPE = 'Shot'
 TABLE = m.Shot
 
-from qshot.loggers import register_logger, get_logname
-LOG = register_logger(get_logname(__file__))
+from qshot.loggers2 import getLogger, getLogName
+LOG = getLogger(getLogName(__file__))
 
 def create_shot(code = '',
                 project = None,

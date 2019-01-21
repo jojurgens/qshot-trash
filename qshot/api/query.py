@@ -20,7 +20,7 @@ import scratch as api_scratch
 from qshot.sql.session import SESSION
 from qshot.config import default_projects as _default_projects
 
-from qshot.loggers import print_calls
+from qshot.loggers2 import print_calls
 import qshot.loggers2 as loggers
 log = loggers.getLogger(loggers.getLogName(__file__))
 

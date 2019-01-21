@@ -1,13 +1,13 @@
 from qshot.qt import QtCore, QtGui
 import qshot.qt.qthelpers as qth
 
-from qshot.loggers import get_logname, register_logger
-_LOGNAME = get_logname(__file__)
-debug = register_logger(_LOGNAME).debug
+from qshot.loggers2 import getLogName, getLogger
+_LOGNAME = getLogName(__file__)
+debug = getLogger(_LOGNAME).debug
 
 import qshot.gui.menus
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
-	__debug = register_logger(_LOGNAME+'.ViewContextMenu').debug
+	__debug = getLogger(_LOGNAME+'.ViewContextMenu').debug
 
 	def add_items(self):
 		self.__debug('')

@@ -14,8 +14,8 @@ from qshot.qt.delayedSignalProxy import SignalProxy
 import project_details_scratch as scratch
 import ui.project_details_ui
 
-from qshot.loggers import register_logger, get_logname
-_LOGNAME = get_logname(__file__)
+from qshot.loggers2 import getLogger, getLogName
+_LOGNAME = getLogName(__file__)
 
 RELOAD = CONFIG.debug['reload_details_scratch']
 
@@ -30,8 +30,8 @@ class ProjectDetails(QtGui.QWidget):
 	_sig_detailpage_save_new = QtCore.pyqtSignal(list)
 	_sig_detailpage_save_updates = QtCore.pyqtSignal(list)
 
-	__debug = register_logger(_LOGNAME).debug
-	__debug2 = register_logger(_LOGNAME).warn
+	__debug = getLogger(_LOGNAME).debug
+	__debug2 = getLogger(_LOGNAME).warn
 
 	_details_config_overides = {}
 
@@ -500,7 +500,7 @@ class ProjectDetails(QtGui.QWidget):
 
 class Thumbnail(QtGui.QPushButton):
 	received_drop  = QtCore.pyqtSignal(unicode)
-	__debug = register_logger(_LOGNAME).debug
+	__debug = getLogger(_LOGNAME).debug
 	def __init__(self, parent, entity_type=''):
 		assert parent is not None
 		super(Thumbnail, self).__init__(parent)

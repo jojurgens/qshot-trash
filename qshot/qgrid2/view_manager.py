@@ -219,12 +219,12 @@ class ViewManager(object):
 		"""Select rows by index or row number"""
 		self.currentView.selectRows(*args, **kwargs)
 
-	def selectRowsById(self, ids, emit_selection_changed=False):
+	def selectRowsById(self, ids, emit_selection_changed=False, *barf,  **swallow):
 		indexes = []
 		if not all([isinstance(x, QtCore.QModelIndex) for x in ids]):
 			for index in _qgrid_methods.getViewIndexes(self.currentView):
-				if (index.isValid()
-					and index.internalPointer().sourceData['id'] in ids):
+				item = index.internalPointer()
+				if not item.isGroupingRow and item.sourceData['id'] in ids:
 					indexes.append(index)
 		else:
 			indexes = ids

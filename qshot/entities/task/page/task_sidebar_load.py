@@ -13,7 +13,7 @@ PROJECTCACHE = api.cache.ProjectCache()
 import qshot._timing
 _timing = qshot._timing.MAIN_TIMING['taskSideBar']
 
-import qshot.loggers as _loggers
+import qshot.loggers2 as _loggers
 _info, _debug, _debug2, _debug3 = _loggers._make_sidebar_loggers('SIDEBAR.task_sidebar_load')
 LOG = _loggers._make_sidebar_loggers('SIDEBAR.task_sidebar_load')
 

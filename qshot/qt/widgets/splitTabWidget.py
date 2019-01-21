@@ -39,7 +39,7 @@ import qshot
 from qshot.qt import QtCore, QtGui, isdeleted
 
 Signal = QtCore.Signal
-import qshot.loggers as _loggers
+import qshot.loggers2 as _loggers
 _LOGGING = False
 _CRAZY_LOGGING = False
 
@@ -73,7 +73,7 @@ class SplitTabWidget(QtGui.QSplitter):
 	_HS_WEST = -6
 	_HS_OUTSIDE = -7
 
-	_log = (_loggers.register_logger('qshot.splittab.SplitTabWidget')
+	_log = (_loggers.getLogger('qshot.splittab.SplitTabWidget')
 		    if _LOGGING else _loggers._fake_logger)
 
 	def __init__(self, parent, objectName='SplitTabWidget'):#jj
@@ -863,7 +863,7 @@ class _TabWidget(QtGui.QTabWidget):
 	# The active icon.  It is created when it is first needed.
 	_active_icon = None
 
-	_log = (_loggers.register_logger('qshot.splittab._TabWidget')
+	_log = (_loggers.getLogger('qshot.splittab._TabWidget')
 		    if _LOGGING else _loggers._fake_logger)
 
 	def __init__(self, root, objectName='', *args):
@@ -969,7 +969,7 @@ class _DragableTabBar(QtGui.QTabBar):
 	""" The _DragableTabBar class is a QTabBar that can be dragged around. """
 	mouseReleased = QtCore.Signal(object)
 
-	_log = (_loggers.register_logger('qshot.splittab._DragableTabBar')
+	_log = (_loggers.getLogger('qshot.splittab._DragableTabBar')
 		    if _LOGGING else _loggers._fake_logger)
 
 	def __init__(self, root, parent):
@@ -1085,7 +1085,7 @@ class _DragableTabBar(QtGui.QTabBar):
 class _DragState(object):
 	""" The _DragState class handles most of the work when dragging a tab. """
 
-	_log = (_loggers.register_logger('qshot.splittab._DragState')
+	_log = (_loggers.getLogger('qshot.splittab._DragState')
 		    if _LOGGING else _loggers._fake_logger)
 
 	def __init__(self, root, tab_bar, tab, start_pos):

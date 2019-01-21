@@ -28,15 +28,15 @@ import qshot.entities.note.widgets.email as email_widget
 import qshot.entities.note.widgets.attachments as attachment_widgets
 import qshot.entities.note.widgets.crap as crap_widgets
 
-from qshot.loggers import register_logger
+from qshot.loggers2 import getLogger
 import qshot.entities.note.__init__ as note_init
-_LOGNAME = note_init.get_logname(__file__)
+_LOGNAME = note_init.getLogName(__file__)
 
 
 class NoteFormController(object):
 	# Exposes methods to panel widget and app. This should be the only class
 	# that calls form class, but lots of cleaning remains.
-	_log = register_logger(_LOGNAME+'.NoteFormController')
+	_log = getLogger(_LOGNAME+'.NoteFormController')
 	_nag = _log.nag if note_init.LOTSALOG else lambda *x: x
 
 	def __init__(self, parent, APPX, daddy, config_page):
@@ -151,7 +151,7 @@ class NoteFormController(object):
 class NoteEditArea(_base_classes._NoteEditArea_base):
 	note_signal = QtCore.Signal(str, dict)
 
-	_log = register_logger(_LOGNAME+'.NoteEditArea')
+	_log = getLogger(_LOGNAME+'.NoteEditArea')
 	_nag = _log.nag if note_init.LOTSALOG else lambda *x: x
 
 	def __init__(self, parent, APPX, daddy, config_page):

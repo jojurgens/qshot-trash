@@ -4,7 +4,7 @@ import qshot.icons2 as qicons2
 import qshot.gui.menus
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
-	__debug = qshot.loggers.register_logger(qshot.loggers.get_logname(__file__)).debug
+	__debug = qshot.loggers2.getLogger(qshot.loggers2.getLogName(__file__)).debug
 
 	def add_items(self):
 		self.__debug('')

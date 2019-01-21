@@ -11,9 +11,9 @@ import qshot.apps.published.paths as paths
 import qshot.sql.model as m
 from publish_scratch import MISSING_FILES_THUMBNAIL, _DEFAULT_THUMBNAIL
 
-import qshot.loggers as _loggers
-_LOGNAME = _loggers.get_logname(__file__)
-LOG = _loggers.register_logger(_LOGNAME)
+import qshot.loggers2 as _loggers
+_LOGNAME = _loggers.getLogName(__file__)
+LOG = _loggers.getLogger(_LOGNAME)
 
 
 def load_filelist(self, entities, loadWhat, filters):

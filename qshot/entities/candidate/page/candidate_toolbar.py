@@ -4,14 +4,14 @@ from qshot import odict
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.gui.toolbar3 as tb3
-from qshot.loggers import register_logger, get_logname
+from qshot.loggers2 import getLogger, getLogName
 import qshot.qt.widgets.lineEdit2 as lineEdit2
 import qshot.qt.widgets.checkBoxCombo2015 as cb
 import qshot.qt.qtwidgets as qtw
 import qshot.lib.helpers as h
 from qshot.qt.widgets.checkBoxCombo2015 import Bobby
 from qshot.api.cache import GigaCache
-_LOGNAME = get_logname(__file__)
+_LOGNAME = getLogName(__file__)
 
 DOUBLE_HEIGHT = True
 
@@ -20,7 +20,7 @@ class _Widgets(object):
 
 class ToolBar(tb3.ToolBar):
 	page_type = 'Candidate'
-	__debug  = register_logger(_LOGNAME+'.ToolBar').debug
+	__debug  = getLogger(_LOGNAME+'.ToolBar').debug
 	filtersChanged = QtCore.Signal()
 
 	def add_items(self):

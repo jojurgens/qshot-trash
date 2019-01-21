@@ -27,7 +27,7 @@ accordion.AccordionWidget.NoDragDrop = True
 import qshot.icons2 as qicons
 
 from qshot import odict
-import qshot.loggers as loggers
+import qshot.loggers2 as loggers
 import qshot.config as CONFIG
 import qshot.config._stupid_gui_config as config_gui
 import qshot.qt.style.config.color as colorconf
@@ -37,7 +37,7 @@ import qshot.api.db as db
 import qshot.gui.sidebar.sidebar_taskfilters as taskfilters
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.widgets.projectmenu as projectmenu
-import qshot.loggers
+import qshot.loggers2
 import qshot.entities.note.ui.notes_sidebar_ui as ui
 
 _LOGNAME = 'qgui.pages.asset.sidebar'

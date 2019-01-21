@@ -14,8 +14,8 @@ import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 import convert
 
-from qshot.loggers import get_logname, register_logger
-LOG = register_logger(get_logname(__file__))
+from qshot.loggers2 import getLogName, getLogger
+LOG = getLogger(getLogName(__file__))
 
 class CreateThumbnailFilmstrip(object):
 	def __init__(self, entity,

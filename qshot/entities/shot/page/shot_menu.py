@@ -14,7 +14,7 @@ QtCore, QtGui = Qc, Qu
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 from qshot.qt.qthelpers import makeAction
-import qshot.loggers
+import qshot.loggers2
 import qshot.config as CONFIG
 import qshot.gui.menus
 import qshot.entities.shot.page.shot_actions as shot_actions
@@ -26,7 +26,7 @@ if CONFIG.debug['reload_menu']:
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	__logname = 'qgui.menus.ViewContextMenu'
-	__debug = qshot.loggers.register_logger(__logname).debug
+	__debug = qshot.loggers2.getLogger(__logname).debug
 
 	def add_items(self):
 		self.__debug('')

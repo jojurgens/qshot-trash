@@ -1,12 +1,12 @@
 import qshot
-from qshot.loggers import register_logger
+from qshot.loggers2 import getLogger
 import qshot.qgrid2.columns as qgrid_columns
 
 _LOGNAME = 'qshot.entities.user.page.user_columns'
 
 
 class ColumnConfig(qgrid_columns.ColumnConfig):
-	__debug = register_logger(_LOGNAME + '.ColumnConfig').debug
+	__debug = getLogger(_LOGNAME + '.ColumnConfig').debug
 	def __init__(self, gridConfig=None, **swallow):
 		self.__debug('')
 

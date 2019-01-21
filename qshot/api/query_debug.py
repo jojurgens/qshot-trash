@@ -1,7 +1,7 @@
 import os
 import pprint
 import qshot
-from qshot.loggers import print_calls
+from qshot.loggers2 import print_calls
 from _base import QueryRefactorError
 
 PRINT = False

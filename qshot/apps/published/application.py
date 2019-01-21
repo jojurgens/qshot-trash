@@ -24,18 +24,18 @@ else:
 from qshot.core.application import Application as _Appl
 from qshot.apps.published import __version__
 from qshot import Path
-import qshot.loggers as loggers
+import qshot.loggers2 as loggers
 import qshot.lib.helpers as h
 from constants import HOOKS, BUGFIX
 import actions
 import publish_scratch
 
-_LOGNAME = loggers.get_logname(__file__)
+_LOGNAME = loggers.getLogName(__file__)
 MAYA = 'maya' in sys.executable
 
 class PublishApp(qshot.core.application.Application):
 	id_2018 = ['QLoad', __version__]
-	_log = loggers.register_logger(_LOGNAME+'.APP')
+	_log = loggers.getLogger(_LOGNAME+'.APP')
 	__restarts__= 0
 	__name__ = 'QLoad'
 

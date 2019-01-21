@@ -28,7 +28,7 @@ import qshot.apps.qtray.launcher_config as cnf
 import qshot.apps.qtray.launch_program as launch_program
 
 import qshot.loggers as logging
-LOG = logging.register_logger('qshot.qtray.launcher')
+LOG = logging.getLogger('qshot.qtray.launcher')
 
 OLD_MAYA = False
 import qshot.apps.qtray.ui.launcher3_ui as ui

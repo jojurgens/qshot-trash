@@ -26,9 +26,9 @@ import _stuff as _stuff
 import entity_page_gui as entity_page_gui
 import entity_grid_save_refactor
 
-import qshot.loggers as _loggers
+import qshot.loggers2 as _loggers
 import qshot._timing as _timing
-_LOGNAME = _loggers.get_logname(__file__)
+_LOGNAME = _loggers.getLogName(__file__)
 _time_load = _timing._time_load
 
 # todo:
@@ -36,8 +36,8 @@ _time_load = _timing._time_load
 # RENAME get_selected_entities, custom_filter
 # MOVE selectRows
 class LoadManager(object):
-	_log    = _loggers.register_logger(_LOGNAME+'.LoadManager')
-	_loadlog = _loggers.LOADLOG
+	_log    = _loggers.getLogger(_LOGNAME+'.LoadManager')
+	_loadlog = _loggers.getLogger('qshot.LOADING.load')
 	LOADS = {}
 
 	def __init__(self, page):
@@ -203,9 +203,9 @@ _DEFAULT_CLASSES = {
 }
 
 class EntityPage(object):
-	#_log = _loggers.register_logger(_LOGNAME+'.EntityPage') # not here, man
+	#_log = _loggers.getLogger(_LOGNAME+'.EntityPage') # not here, man
 	_loadlog = _loggers.LOADLOG
-	_log = _loggers.register_logger(_LOGNAME+'.EntityPage')
+	_log = _loggers.getLogger(_LOGNAME+'.EntityPage')
 
 	_loadManagerClass = LoadManager
 	_PAGES_BY_NAMES = {}
@@ -1384,7 +1384,7 @@ class PageConfig(sdict):
 	_defaultValues = {
 	    'sidebar_width': 280,
 	}
-	#_log = _loggers.register_logger(_LOGNAME+'.PageConfig')
+	#_log = _loggers.getLogger(_LOGNAME+'.PageConfig')
 
 	def __init__(self, owner, config_page_passed, subTab,
 		         gridConfig, config_global, config_overrides, pageArguments=None):

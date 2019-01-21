@@ -2,7 +2,7 @@
 
 import time
 from qshot.qt import QtGui, QtCore, Qt
-from qshot.loggers import register_logger, get_logname
+from qshot.loggers2 import getLogger, getLogName
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.qt.omnibar.omnibar as omnibar
@@ -11,7 +11,7 @@ import qshot.qt.omnibar.constants as constants
 from qshot.loggers2 import getLogger, getLogName
 LOG = getLogger(getLogName(__file__))
 
-_LOGNAME = get_logname(__file__)
+_LOGNAME = getLogName(__file__)
 _HACK_NAME_OVERRIDES = {
     'Pelle Politibil 1': u'Pelle Politibil 1: går i vannet',
     'pelle2': u'Pelle Politibil 2: på Sporet',

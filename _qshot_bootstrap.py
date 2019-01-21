@@ -28,7 +28,7 @@ if 'qshot-dev' in __file__.lower():
 	__qscripts_version__ = 'dev'
 
 # =============================================================================
-# Logging settings - most of this is set up by qshot.loggers, but there are a
+# Logging settings - most of this is set up by qshot.loggers2, but there are a
 # few things we want to do as early as possible in the application lifecycle
 STDOUT_TO_LOGGING = False
 

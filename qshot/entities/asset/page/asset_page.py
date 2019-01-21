@@ -2,8 +2,8 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.gui.pages.entity_page as entity_page
 import qshot.entities.asset.page.asset_menu as asset_menu
 
-from qshot.loggers import get_logname, register_logger
-_LOGNAME = get_logname(__file__)
+from qshot.loggers2 import getLogName, getLogger
+_LOGNAME = getLogName(__file__)
 
 class Page(entity_page.EntityPage):
 	page_type = 'Asset'
@@ -24,7 +24,7 @@ class Page(entity_page.EntityPage):
 	        'acceptDropXXX': True
 	    }
 	}
-	_log = register_logger(_LOGNAME)
+	_log = getLogger(_LOGNAME)
 
 	def getPageFilters(self, caller='?'):
 		self._log.nag('')

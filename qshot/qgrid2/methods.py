@@ -28,8 +28,9 @@ def selectIndexes(view, indexes, blockSignals=True):#, qgrid=False):
 	                                   QtGui.QItemSelectionModel.Current)
 		view.setCurrentIndex(index)
 
-	view.scrollTo(indexes[-1], QtGui.QAbstractItemView.EnsureVisible)
-	view.scrollTo(indexes[0], QtGui.QAbstractItemView.EnsureVisible)
+	if indexes:
+		view.scrollTo(indexes[-1], QtGui.QAbstractItemView.EnsureVisible)
+		view.scrollTo(indexes[0], QtGui.QAbstractItemView.EnsureVisible)
 
 	# reset selectionMode
 	view.setSelectionMode(currentSelectionMode)

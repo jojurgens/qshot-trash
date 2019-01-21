@@ -7,15 +7,15 @@ import qshot.config.tasks as config_tasks
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 import qshot.sm.gui.shotform_config as cnf
-import qshot.loggers as loggers
-_LOGNAME = loggers.get_logname(__file__)
+import qshot.loggers2 as loggers
+_LOGNAME = loggers.getLogName(__file__)
 import qshot.api.requests as api_requests
 getdata = api_requests._take_sidebar__get_stuff
 
 
 class SideBar(shot_sidebar.SideBar):
 	page_type = 'Take'
-	__debug2 = (loggers.register_logger(_LOGNAME+'SideBar').debug
+	__debug2 = (loggers.getLogger(_LOGNAME+'SideBar').debug
 	            if loggers.annoying_logging['sidebar'] else lambda *x: x)
 
 	def _boxConfig2018(self):

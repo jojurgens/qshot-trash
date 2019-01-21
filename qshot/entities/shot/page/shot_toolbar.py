@@ -12,8 +12,8 @@ import qshot.actions.dialogs as acdialogs
 import qshot.actions.run_script as acrun
 import qshot.entities.shot.page.shot_actions as shot_actions
 import qshot.config as CONFIG
-from qshot.loggers import register_logger, get_logname
-_LOGNAME = get_logname(__file__)
+from qshot.loggers2 import getLogger, getLogName
+_LOGNAME = getLogName(__file__)
 
 
 class ToolBar(tb3.ToolBar,
@@ -27,7 +27,7 @@ class ToolBar(tb3.ToolBar,
 	show_panel    = QtCore.pyqtSignal(str)
 	set_playback_option = QtCore.pyqtSignal(str, str)
 
-	__debug = register_logger(_LOGNAME+'.ToolBar').debug
+	__debug = getLogger(_LOGNAME+'.ToolBar').debug
 
 	def add_items_first(self):
 		self._addTitleLabel()

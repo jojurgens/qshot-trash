@@ -11,8 +11,8 @@ from qshot.qt.QtGui import *
 from qshot.qt import QtCore, QtGui
 import qshot.config
 from qshot.config._stupid_gui_config import look, SCHEME
-from qshot.loggers import register_logger, get_logname
-LOG = register_logger(get_logname(__file__))
+from qshot.loggers2 import getLogger, getLogName
+LOG = getLogger(getLogName(__file__))
 
 COLORS = look['colors']
 
@@ -31,7 +31,7 @@ class DarkScheme(object):
 	  http://code.google.com/p/qcolorscheme/source/browse/trunk/src/QColorScheme/QColorScheme.py
 
 	"""
-	#__debug = register_logger(_LOGNAME+'.DarkScheme').debug
+	#__debug = getLogger(_LOGNAME+'.DarkScheme').debug
 
 	def __init__(self, colorConfig=None, lazy=False, spread=1):
 		# self.__debug('')
@@ -324,7 +324,7 @@ def applyScheme(gui, dark=True, style=None,
 	if qshot.EXECUTABLE in ('maya', 'nuke'):
 		LOG.debug('applyScheme - abort: this is %s' % qshot.EXECUTABLE)
 		return
-	#register_logger(_LOGNAME+'.applyScheme').debug(
+	#getLogger(_LOGNAME+'.applyScheme').debug(
 	#    'gui=%s, dark=%s, style=%s'%(gui,dark,style))
 	TM = tm = time.time()
 	colorScheme = DarkScheme()

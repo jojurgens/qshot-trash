@@ -4,7 +4,7 @@ import qshot.api as api
 from qshot.qt import QtGui, Qt
 import qshot.qt.widgets.accordion as accordion
 accordion.AccordionWidget.NoDragDrop = True
-import qshot.loggers as loggers
+import qshot.loggers2 as loggers
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 getdata = api.requests._asset_sidebar__get_stuff

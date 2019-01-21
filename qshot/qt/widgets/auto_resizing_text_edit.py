@@ -16,10 +16,10 @@
 from qshot.qt.QtGui import QTextEdit, QSizePolicy
 from qshot.qt.QtGui     import QFontMetrics
 from qshot.qt.QtCore    import QSize, Signal, QEvent
-import qshot.loggers as _loggers
+import qshot.loggers2 as _loggers
 class AutoResizingTextEdit(QTextEdit):
 	looseFocus = Signal()
-	log = _loggers.register_logger(_loggers.get_logname(__file__)+'.AutoResizingTextEdit')
+	log = _loggers.getLogger(_loggers.getLogName(__file__)+'.AutoResizingTextEdit')
 	_maximumHeight = None
 
 	def __init__(self, parent = None):

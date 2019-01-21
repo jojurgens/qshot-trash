@@ -1,9 +1,9 @@
 from qshot.entities.shot.page.shot_page import *
 import qshot.entities.scene.page.scene_menu as scene_menu
-import qshot.loggers as _loggers
+import qshot.loggers2 as _loggers
 
 
-_LOGNAME = _loggers.get_logname(__file__)
+_LOGNAME = _loggers.getLogName(__file__)
 
 class Page(Page):# EntityPage
 	page_type = 'Scene'
@@ -15,4 +15,4 @@ class Page(Page):# EntityPage
 	    }
 	}
 
-	__log = _loggers.register_logger(_LOGNAME+'.Page')
+	__log = _loggers.getLogger(_LOGNAME+'.Page')

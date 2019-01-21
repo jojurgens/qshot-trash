@@ -9,7 +9,7 @@ from qshot.sql import whore
 import qshot.sql._sqlalchemy_imports as sq
 import qshot.lib.qpath as _qpath
 import qshot.sql.base as _base
-import qshot.loggers
+import qshot.loggers2
 
 ##import qconfig as qenv
 ##_ROOT_FEATURE = '%s/' % qenv.getenv('FEATURE', True).replace('\\','/')
@@ -72,7 +72,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 	    'merge': [],
 	    'anytrue': []}
 
-	__debug = qshot.loggers.register_logger('qshot.entities.version.model.Version').debug
+	__debug = qshot.loggers2.getLogger('qshot.entities.version.model.Version').debug
 
 
 	def __init__(self, code='', path_root='', path_base='', **kwargs):

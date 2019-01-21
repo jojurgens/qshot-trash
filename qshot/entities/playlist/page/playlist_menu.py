@@ -14,10 +14,10 @@ QtCore, QtGui = Qc, Qu
 
 import qshot.icons2 as qicons
 from qshot.qt.qthelpers import makeAction
-import qshot.loggers
+import qshot.loggers2
 import qshot.config as CONFIG
 import qshot.gui.menus
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	__logname = 'qgui.menus.ViewContextMenu'
-	__debug = qshot.loggers.register_logger(__logname).debug
+	__debug = qshot.loggers2.getLogger(__logname).debug

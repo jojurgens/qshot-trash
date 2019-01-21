@@ -43,7 +43,7 @@ class Details(QtGui.QWidget):
 	_thumbnail_format = '16:9'
 	signal_detailsPageLoaded = QtCore.Signal(list) # 3i93jd QuickScrub
 
-	_log = loggers.register_logger(_LOGNAME+'.Details')
+	_log = loggers.getLogger(_LOGNAME+'.Details')
 
 	_details_config_overides = {}
 	_resized  = QtCore.pyqtSignal()
@@ -678,7 +678,7 @@ DetailsForm = Details # wtf
 
 
 class _FormBase(object):
-	_log = loggers.register_logger(_LOGNAME+'._FormBase')
+	_log = loggers.getLogger(_LOGNAME+'._FormBase')
 
 	def __init__(self, daddy, APPX, pconfig):
 		self._log.debug('_FormBase.__init__')
@@ -1015,7 +1015,7 @@ class _FormBase(object):
 
 
 class Form(_FormBase):
-	__debug = loggers.register_logger(_LOGNAME+'.Form').debug
+	__debug = loggers.getLogger(_LOGNAME+'.Form').debug
 
 	def _setupUi(self):
 		# Do this in ui to toggle sides:

@@ -8,7 +8,7 @@ from _init_qt import SPLASHSCREEN
 
 import qshot._timing as _timing
 import qshot.loggers2 as loggers
-_LOGNAME = loggers.get_logname(__file__)
+_LOGNAME = loggers.getLogName(__file__)
 import qshot.config as CONFIG
 import qshot.config._stupid_gui_config as config_gui
 

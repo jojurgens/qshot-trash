@@ -160,7 +160,7 @@ class MyLogListModel(logview.LogListModel):
 		if name in self._registry:
 			result = self._registry[name]
 		else:
-			self.log.info("MyLogListModel.register_logger('%s')" % name)
+			self.log.info("MyLogListModel.getLogger('%s')" % name)
 			#logobj = logging.getLogger(name)
 			#if name.startswith('pyqode'):
 			#	logobj.setLevel(logging.WARN)
@@ -171,7 +171,7 @@ class MyLogListModel(logview.LogListModel):
 			if len(parts) == 1:
 				parent = self._root
 			else:
-				parent = self.register_logger(parts[0])
+				parent = self.getLogger(parts[0])
 			pindex = self.createIndex(0, 0, parent)
 			names = [c.name for c in parent.children]
 			pos = bisect.bisect(names, nodename)

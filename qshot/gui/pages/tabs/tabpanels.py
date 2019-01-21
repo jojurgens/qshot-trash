@@ -10,13 +10,13 @@ import qshot.qt.widgets.stateful
 import qshot.api as api
 import qshot.api.db as db
 import qshot.config.projects as config_projects
-import qshot.loggers as loggers
+import qshot.loggers2 as loggers
 
 from circlejerk import *
 from circlejerk import _SPLITTABWIDGET, _GALLERY
 from tabpanel import PagePanel
 
-_LOGNAME = loggers.get_logname(__file__)
+_LOGNAME = loggers.getLogName(__file__)
 
 
 class NoteTab(PagePanel):
@@ -89,7 +89,7 @@ class NoteTab(PagePanel):
 
 
 class LinkedShotsTab(PagePanel):
-	__debug = loggers.register_logger(_LOGNAME+'.LinkedShotsTab').debug
+	__debug = loggers.getLogger(_LOGNAME+'.LinkedShotsTab').debug
 
 	def loadPanel(self, entities, secretArg=''):
 		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
@@ -101,7 +101,7 @@ class LinkedShotsTab(PagePanel):
 
 
 class QloadTab(PagePanel):
-	__debug = loggers.register_logger(_LOGNAME+'.LinkedShotsTab').debug
+	__debug = loggers.getLogger(_LOGNAME+'.LinkedShotsTab').debug
 	def buildPanel(self):
 		#PagePanel.buildPanel(self) # super
 		import qshot.apps.published.manage as qload
@@ -217,7 +217,7 @@ WHERE `Asset`.retired = 0
 
 
 class LinkedVersionsTab(PagePanel):
-	__debug = loggers.register_logger(_LOGNAME+'.LinkedVersions').debug
+	__debug = loggers.getLogger(_LOGNAME+'.LinkedVersions').debug
 
 ##	def loadPanel(self, data, secretArg=''):
 ##		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
@@ -242,7 +242,7 @@ class LinkedVersionsTab(PagePanel):
 
 
 class LinkedTasksTab(PagePanel):
-	__debug = loggers.register_logger(_LOGNAME+'.LinkedTasks').debug
+	__debug = loggers.getLogger(_LOGNAME+'.LinkedTasks').debug
 
 	def loadPanel(self, data, secretArg=''):
 		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')

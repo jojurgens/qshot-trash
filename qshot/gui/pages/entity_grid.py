@@ -4,18 +4,18 @@ import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
-import qshot.loggers as loggers
+import qshot.loggers2 as loggers
 import qshot.qgrid2.controller as qgrid_controller
 import entity_grid_load
 
-_LOGNAME = loggers.get_logname(__file__)
+_LOGNAME = loggers.getLogName(__file__)
 
 C = qshot.constants
 
 class PageGrid(qgrid_controller.Controller):
 	# Class inherits from qgrid_controller.Controller, which serves NO purpose
 	# at the moment. Just considering whether to combine the two
-	_log = loggers.register_logger(_LOGNAME+'.PageGrid')
+	_log = loggers.getLogger(_LOGNAME+'.PageGrid')
 
 	def __init__(self, APPX, DADDY,
 	             page_type = '',
@@ -210,7 +210,7 @@ class PageGrid(qgrid_controller.Controller):
 
 
 class GridInject(object):
-	_log = loggers.register_logger('qshot.LOADING.GridInject')
+	_log = loggers.getLogger('qshot.LOADING.GridInject')
 	def __init__(self, grid):
 		self.daddyGrid = grid
 

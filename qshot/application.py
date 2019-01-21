@@ -7,8 +7,8 @@ import qshot as _qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.commands as _qshot_commands
 from qshot import Path
-import qshot.loggers as _loggers
-_LOGNAME = _loggers.get_logname(__file__)
+import qshot.loggers2 as loggers
+_LOGNAME = loggers.getLogName(__file__)
 
 class QshotApp(qshot.core.Application):
 	#__id__ = ('qScripts','QshotApp_%s%s-b' \

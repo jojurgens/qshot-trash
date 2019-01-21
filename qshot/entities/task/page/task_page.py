@@ -7,8 +7,8 @@ import qshot.entities.task.page.task_menu as task_menu
 import qshot.config as CONFIG
 import qshot.gui.pages._stuff as _stuff
 
-import qshot.loggers as loggers
-_LOGNAME = loggers.get_logname(__file__)
+import qshot.loggers2 as loggers
+_LOGNAME = loggers.getLogName(__file__)
 
 # Refactor Page.__init__ @934034
 class Page(entity_page.EntityPage,
@@ -33,7 +33,7 @@ class Page(entity_page.EntityPage,
 	    }
 	}
 
-	_log = loggers.register_logger(_LOGNAME+'.Page')
+	_log = loggers.getLogger(_LOGNAME+'.Page')
 
 	def _onDataLoaded(self, sourceData):
 		super(Page, self)._onDataLoaded(sourceData)

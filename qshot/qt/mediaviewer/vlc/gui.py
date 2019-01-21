@@ -29,8 +29,8 @@ from qshot.qt.QtCore import QTimer
 # FixMe: --qt-system-tray=0
 import qshot.qt.spyder.icon_manager as ima
 from qshot.qt.mediaviewer.vlc.player_widgets import FullScreenWidget, SettingsMenu
-import qshot.loggers as loggers
-_LOGNAME = loggers.get_logname(__file__)
+import qshot.loggers2 as loggers
+_LOGNAME = loggers.getLogName(__file__)
 
 
 # https://wiki.videolan.org/VLC_command-line_help/
@@ -45,7 +45,7 @@ class PlayerWidget(QtGui.QWidget):
 	# reset audio volume to 0 in each Qshot session, instead of using saved preference
 	audioVolume = 0
 
-	log = loggers.register_logger(_LOGNAME+'.PlayerWidget')
+	log = loggers.getLogger(_LOGNAME+'.PlayerWidget')
 
 	def __init__(self, parent=None, app=None, embedded=True):
 		self.log.info(str(self))
@@ -371,7 +371,7 @@ def _sliderMousePress(parent, slider, event):
 
 
 class PlayerWithFilmstrip(PlayerWidget):
-	log = loggers.register_logger(_LOGNAME+'.PlayerWithFilmstrip')
+	log = loggers.getLogger(_LOGNAME+'.PlayerWithFilmstrip')
 
 	def __init__(self, parent=None, app=None, embedded=True):
 		super(PlayerWithFilmstrip, self).__init__(parent, app, embedded)

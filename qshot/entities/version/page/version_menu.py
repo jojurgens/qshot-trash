@@ -3,7 +3,7 @@ from qshot import Path, USERNAME
 from qshot.qt import QtGui, QtCore
 import qshot.icons2 as qicons2
 from qshot.qt.qthelpers import makeAction
-import qshot.loggers
+import qshot.loggers2
 import qshot.gui.menus
 
 
@@ -11,7 +11,7 @@ import qshot.gui.menus
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	__logname = 'qgui.menus.ViewContextMenu'
-	__debug = qshot.loggers.register_logger(__logname).debug
+	__debug = qshot.loggers2.getLogger(__logname).debug
 
 	def add_items(self):
 		self.__debug('')

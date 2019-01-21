@@ -2,9 +2,9 @@ import sys
 import scan_footage
 from qshot.qt import QtGui
 from qshot import Path
-from qshot.loggers import register_logger, get_logname
-_LOGNAME = get_logname(__file__)
-LOG = register_logger(_LOGNAME)
+from qshot.loggers2 import getLogger, getLogName
+_LOGNAME = getLogName(__file__)
+LOG = getLogger(_LOGNAME)
 
 """
     Args are saved to a pickled file. How silly.

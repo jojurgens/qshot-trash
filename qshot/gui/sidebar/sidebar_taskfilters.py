@@ -5,7 +5,7 @@ import qshot.loggers2 as loggers
 import qshot._timing
 import qshot.icons2 as qicons2
 import qshot.config as CONFIG
-import qshot.loggers
+import qshot.loggers2
 import qshot.api as api
 import qshot.config.tasks as config_tasks
 import qshot.qt.qthelpers as qth

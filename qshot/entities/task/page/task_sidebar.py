@@ -23,12 +23,12 @@ import qshot.entities.task.page.task_sidebar_box as taskbox
 import qshot.entities.task.page.task_sidebar_load as tsb_load
 import qshot.entities.task.page.task_sidebar_debug as tsb_debug
 
-import qshot.loggers2 as loggers2
+import qshot.loggers2 as loggers
 import qshot._timing
 _timing = qshot._timing.MAIN_TIMING['taskSideBar']
 
 class SideBarGui(sidebar.SideBarGui):
-	_log = loggers2.getLogger('qshot.SIDEBAR.SideBarGui(Task)')
+	_log = loggers.getLogger('qshot.SIDEBAR.SideBarGui(Task)')
 
 	def buildSidebar(self):
 		with BlockAppSignals('SideBarGui.buildSidebar'):
@@ -166,7 +166,7 @@ class SideBarGui(sidebar.SideBarGui):
 class SideBar(sidebar.SideBar):
 	page_type = 'Task'
 	_guiClass = SideBarGui
-	_log = loggers2.getLogger('qshot.SIDEBAR.SideBar(Task)')
+	_log = loggers.getLogger('qshot.SIDEBAR.SideBar(Task)')
 
 	def __init__(self, *args, **kwargs):
 		self.loading = False

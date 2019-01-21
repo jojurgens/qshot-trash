@@ -1,12 +1,12 @@
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.gui.menus
-import qshot.loggers
+import qshot.loggers2
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	__logname = 'qgui.menus.ViewContextMenu'
-	__debug = qshot.loggers.register_logger(__logname).debug
-	__signal = qshot.loggers.register_logger(__logname+'.signals').warn
+	__debug = qshot.loggers2.getLogger(__logname).debug
+	__signal = qshot.loggers2.getLogger(__logname+'.signals').warn
 
 	def add_items(self):
 		self.addSeparator()

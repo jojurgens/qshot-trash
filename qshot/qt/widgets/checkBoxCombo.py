@@ -11,9 +11,9 @@ from qshot.qt.QtCore import *
 from qshot.qt import QtCore, QtGui
 from qshot.lib.dicts import odict
 
-import qshot.loggers
-NAG = qshot.loggers.annoying_logging['qt.widgets.CheckBoxCombo']
-_LOGNAME = qshot.loggers.get_logname(__file__)
+import qshot.loggers2
+NAG = qshot.loggers2.annoying_logging['qt.widgets.CheckBoxCombo']
+_LOGNAME = qshot.loggers2.getLogName(__file__)
 
 class ComboModel(QStandardItemModel):
 	def __init__(self, *args):
@@ -36,7 +36,7 @@ class ComboView(QtGui.QListView):
 	enterKeyPressed = QtCore.Signal(object)
 	hideView = QtCore.Signal()
 
-	_log = qshot.loggers.register_logger(_LOGNAME+'.ComboView')
+	_log = qshot.loggers2.getLogger(_LOGNAME+'.ComboView')
 
 	def __init__(self, parent):
 		super(ComboView, self).__init__(parent)
@@ -76,7 +76,7 @@ class CheckBoxCombo(QComboBox):
 	checkStateChanged = QtCore.Signal(list)
 	finishedEditing = QtCore.Signal(list)
 
-	_log = qshot.loggers.register_logger(_LOGNAME+'.CheckBoxCombo')
+	_log = qshot.loggers2.getLogger(_LOGNAME+'.CheckBoxCombo')
 
 	def __init__(self,  parent=None, items=None, separator=' ', expandOnDoubleClick=True,
 	             completion=False, completarooni=False, objectName2018=''):

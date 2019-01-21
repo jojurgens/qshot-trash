@@ -1,6 +1,6 @@
 # -*- coding: utf-8-*-
 # [22:15.53] ERROR: qRead_master.Read1: Error reading pixel data from image file "N:/pelle2/footage/q017.0/shots/q017.0_s001.0/output_render/2012-10-05_14.34/q017.0_s001.0-beauty.1013.exr". Unexpected tile x coordinate.
-import qshot.loggers as qlog
+
 from qshot.lib.debug import wing
 
 def refresh(window=None):
@@ -64,8 +64,8 @@ class QreadGui(QtGui.QMainWindow):
 		window_height = 540
 
 
-	__debug    = qshot.loggers.register_logger('LoadShotGui').debug
-	__info     = qshot.loggers.register_logger('LoadShotGui').info
+	__debug    = qshot.loggers2.getLogger('LoadShotGui').debug
+	__info     = qshot.loggers2.getLogger('LoadShotGui').info
 
 	def __init__(self, parent=None, show=True, onLoad=None):
 		self.__debug('CLEAR_LOGVIEW!')

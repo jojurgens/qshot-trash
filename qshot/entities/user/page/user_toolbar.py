@@ -2,13 +2,13 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.gui.toolbar3 as tb3
-from qshot.loggers import register_logger, get_logname
+from qshot.loggers2 import getLogger, getLogName
 from qshot.qt.widgets.lineEdit2 import FunkyLineEdit
-_LOGNAME = get_logname(__file__)
+_LOGNAME = getLogName(__file__)
 
 class ToolBar(tb3.ToolBar):
 	page_type = 'User'
-	__debug  = register_logger(_LOGNAME+'.ToolBar').debug
+	__debug  = getLogger(_LOGNAME+'.ToolBar').debug
 
 	def add_items(self):
 ##		self.label = QtGui.QLabel(self)

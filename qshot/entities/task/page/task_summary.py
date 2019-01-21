@@ -11,8 +11,8 @@ import qshot.lib.timedate as timedate
 import qshot.qgrid2.columns as qgrid_columns
 from task_summary_delegate import TaskSummaryDelegate
 
-import qshot.loggers
-_LOGNAME = qshot.loggers.get_logname(__file__)
+import qshot.loggers2
+_LOGNAME = qshot.loggers2.getLogName(__file__)
 import qshot._timing
 
 

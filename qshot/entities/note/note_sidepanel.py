@@ -22,7 +22,7 @@ import qshot.entities.note.widgets as note_widgets
 BUTTONS_BOTTOM = ['button_screenGrab', 'button_toolsMenu']
 
 import qshot.loggers2 as loggers
-_LOGNAME = note_init.get_logname(__file__)
+_LOGNAME = note_init.getLogName(__file__)
 
 DEBUG_COLORS = False
 

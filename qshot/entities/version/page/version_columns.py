@@ -14,8 +14,8 @@ import qshot.config.layers as cnf_layers
 import qshot.gui.tagEditor2 as tagEditor
 
 
-import qshot.loggers
-_LOGNAME = qshot.loggers.get_logname(__file__)
+import qshot.loggers2
+_LOGNAME = qshot.loggers2.getLogName(__file__)
 DEV = qshot.DEV
 LAYERS_CACHE = {}
 
@@ -26,7 +26,7 @@ def get_layers(parent, option, index):
 
 
 class ColumnConfig(qgrid_columns.ColumnConfig):
-	__debug = qshot.loggers.register_logger(_LOGNAME + '.ColumnConfig').debug
+	__debug = qshot.loggers2.getLogger(_LOGNAME + '.ColumnConfig').debug
 	def __init__(self, projectname='', gridConfig=None, **swallow):
 		self.__debug('')
 

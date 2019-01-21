@@ -33,8 +33,8 @@ SET_TASK_DURATION = False
 AUTO_ADD_TO_SESSION = True
 AUTO_COMMIT = True
 
-from qshot.loggers import register_logger, get_logname, TIMING_QUERY
-LOG = register_logger(get_logname(__file__))
+from qshot.loggers2 import getLogger, getLogName, TIMING_QUERY
+LOG = getLogger(getLogName(__file__))
 
 # 2017-12-30 - find() exists in 2.7 but appearently has been removed here
 

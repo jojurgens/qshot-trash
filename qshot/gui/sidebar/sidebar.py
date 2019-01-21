@@ -5,7 +5,7 @@ import qshot
 from qshot.qt import QtGui, QtCore
 from qshot import constants as c
 import qshot.config as CONFIG
-import qshot.loggers as loggers
+import qshot.loggers2 as loggers
 import qshot.loggers2 as loggers2
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtwidgets

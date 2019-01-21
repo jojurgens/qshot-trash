@@ -12,15 +12,15 @@ import qshot.entities.assetfile.page.assetfile_types as assetfile_types
 import qshot.entities.assetfile.page.assetfile_actions as assetfile_actions
 from qshot import Path
 
-from qshot.loggers import get_logname, register_logger
-_LOGNAME = get_logname(__file__)
-debug = register_logger(_LOGNAME).debug
+from qshot.loggers2 import getLogName, getLogger
+_LOGNAME = getLogName(__file__)
+debug = getLogger(_LOGNAME).debug
 
 # todo 2017-12-30: Check retiring - __remove_entry()
 
 import qshot.gui.menus
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
-	__debug = register_logger(_LOGNAME+'.ViewContextMenu').debug
+	__debug = getLogger(_LOGNAME+'.ViewContextMenu').debug
 	showInNewWindow = QtCore.Signal(object)
 
 	def add_items_first(self):

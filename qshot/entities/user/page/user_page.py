@@ -2,8 +2,8 @@ from qshot.qt import QtCore, QtGui
 import qshot.icons2 as qicons
 import qshot.gui.pages.entity_page
 import qshot.gui.menus
-from qshot.loggers import register_logger, get_logname
-_LOGNAME = get_logname(__file__)
+from qshot.loggers2 import getLogger, getLogName
+_LOGNAME = getLogName(__file__)
 
 
 ##class CustomTabTest(QtGui.QWidget):

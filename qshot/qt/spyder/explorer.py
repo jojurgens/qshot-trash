@@ -113,12 +113,12 @@ def has_subdirectories(path, include, exclude, show_all):
 		return False
 
 
-from qshot.loggers import get_logname, register_logger
-_LOGNAME = get_logname(__file__)
+from qshot.loggers2 import getLogName, getLogger
+_LOGNAME = getLogName(__file__)
 
 
 class DirView(QTreeView):
-	__debug = register_logger(_LOGNAME+'.DirView').debug
+	__debug = getLogger(_LOGNAME+'.DirView').debug
 	"""Base file/directory tree view"""
 	def __init__(self, parent):
 		assert parent is not None

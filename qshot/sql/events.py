@@ -62,7 +62,7 @@ if EVENTLOG_LOGGING:
 	import qshot.loggers2 as loggers
 	log = loggers.getLogger('qshot.api.sql.events')
 else:
-	import qshot.loggers as loggers
+	import qshot.loggers2 as loggers
 	log = loggers.FakeLogger()
 
 def get_user():
