@@ -11,11 +11,12 @@ import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
-import qshot.loggers
 import qshot.config as QCONFIG
 import qshot.qt.spyder.icon_manager as ima
-##import qshot.loggers2 as loggers
-##LOG =  loggers.register_logger('qshot.QGridMenu')
+
+import qshot.loggers as loggers1
+import qshot.loggers2 as loggers2
+_LOGNAME = loggers2.getLogName(__file__)
 
 _iconDir = qshot.ROOT + '/qgrid2/icons/10/'
 _viewIcons = {
@@ -32,7 +33,6 @@ for _k,_v in _viewIcons.items():
 	_viewIcons[_k] = qicons.Icon(_v)
 
 _icons = os.path.dirname(__file__) + '/ui/icons/'
-
 
 class _BaseMenu(QtGui.QMenu):
 	def __init__(self, parent, appGrid):
@@ -73,15 +73,14 @@ class ViewMenu(_BaseMenu):
 	sig_restoreGridDefaults = QtCore.Signal()
 	sig_addCustomColumn = QtCore.Signal()
 
-	__logname = 'qgrid.menus.ViewMenu'
-	_debug = qshot.loggers.register_logger(__logname).debug
 
 	TIMING = qshot.loggers.MAIN_TIMING['menu']
+	_log = loggers2.getLogger(_LOGNAME+'.ViewMenu')
 
 	def __init__(self, parent, appGrid, view, columns, gridConfig=None,
 				 tearOff=True, itemAt=None):
 		tm = time.time()
-		self._debug('')
+		self._log.debug('')
 		super(ViewMenu, self).__init__(parent, appGrid)
 		self.setTitle('View')
 
@@ -94,7 +93,7 @@ class ViewMenu(_BaseMenu):
 		self.TIMING['init'] = round(time.time()-tm, 3)
 
 	def emit_signal(self, what, *args):
-		self._debug('emit %s%s' % (what, args))
+		self._log.debug2('emit %s%s' % (what, args))
 		if what=='setViewLayout_grid':
 			self.sig_setViewLayout_grid.emit(*args)
 		elif what=='setViewLayout_box':
@@ -114,8 +113,8 @@ class ViewMenu(_BaseMenu):
 		else:
 			raise ValueError('unknown signal: '+what)
 
-
 	def setupMenu(self, userClickedColumn):
+		self._log.nag('userClickedColum=%s' % userClickedColumn)
 		self.TIMING['build'] = time.time()
 		self.TIMING['calls'] += 1
 		# todo: buildthis once, them get clicked column in another way
@@ -128,6 +127,7 @@ class ViewMenu(_BaseMenu):
 			settings = {}
 
 		def showGroupingDialog(*x):
+			self._log.nag('showGroupingDialog')
 			import scratch
 			dlg = scratch.GroupingDialog(self, self.VIEW)
 			dlg.show()
@@ -212,8 +212,6 @@ class ViewMenu(_BaseMenu):
 		self.addSeparator()
 
 		# BUG #37371 Task display options are broken (show_all_tasks etc)
-
-
 		if 'qshot-dev' in __file__:
 			if hasattr(self.appGrid, 'global_config'):
 				menu = DebugMenu(self, self.appGrid.global_config.savedQsettings['qgrid'])
@@ -232,11 +230,13 @@ class ViewMenu(_BaseMenu):
 
 
 	def showDragnDropOptions(self, *x):
+		self._log.debug('')
 		import view_drag_drop as drag
 		self._dragDropDialog = drag.DragDropDialog(self)
 		self._dragDropDialog.show()
 
 	def editColumnColors(self):
+		self._log.debug('')
 		import qshot.qt.style.config.editors as ed
 		self._colorEditor = ed.ColorEditor(self,
 	                                       self.appGrid.page().project['id'],
@@ -244,6 +244,7 @@ class ViewMenu(_BaseMenu):
 		self._colorEditor.show()
 
 	def showEvent(self, event):
+		self._log.debug('')
 		self.TIMING['build'] = round(time.time()-self.TIMING['build'], 3)
 		qth.makeAction(self, 'init: {init}, build: {build}, calls: {calls}'.format(**self.TIMING))
 		super(ViewMenu, self).showEvent(event)
@@ -278,8 +279,7 @@ class ViewMenu(_BaseMenu):
 
 
 class ColumnsMenu(_BaseMenu):
-	__logname = 'qgrid.menus.ColumnsMenu'
-	_debug = qshot.loggers.register_logger(__logname).debug
+	_log = loggers2.getLogger(_LOGNAME+'.ColumnsMenu')
 
 	sig_showHideColumns = QtCore.Signal(str, list)
 	sig_addCustomColumn = QtCore.Signal()
@@ -351,13 +351,14 @@ class ColumnsMenu(_BaseMenu):
 			self.addAction('m-7133')
 
 	def onShow(self):
-		self._debug('')
+		self._log.debug('')
 		visible = [c['code'] for c in self.columns.getVisible()]
 		for name, action in self.actions.items():
 			action.setChecked(name in visible)
 
 	def showHideAllMenu(self, menu, colgroup=''):
 		def emit(what, columns):
+			self._log.debug('emit %s' % what)
 			self.sig_showHideColumns.emit(what, columns)
 		action1 = QtGui.QAction(menu)
 		action2 = QtGui.QAction(menu)
@@ -399,9 +400,8 @@ class ColumnsMenu(_BaseMenu):
 class SortingMenu(ColumnsMenu):
 	sig_setSorting = QtCore.Signal(str, int)
 	sig_setSortOrder = QtCore.Signal(int)
+	_log = loggers2.getLogger(_LOGNAME+'.SortingMenu')
 
-	__logname = 'qgrid.menus.SortingMenu'
-	_debug = qshot.loggers.register_logger(__logname).debug
 	icons = [qicons.actions.sort_az,
 	         qicons.actions.sort_za]
 
@@ -431,7 +431,6 @@ class SortingMenu(ColumnsMenu):
 		sortDescAction.triggered[bool].connect(lambda *x: self.setDirection(1))
 		sortDescAction.setIcon(qicons.actions.sort_za.QIcon)
 		self.addAction(sortDescAction)
-
 		self.addSeparator()
 
 		columns = self.columns.getColumns(hidden=True)
@@ -480,7 +479,6 @@ class SortingMenu(ColumnsMenu):
 			menu.addAction(action)
 
 
-
 class GroupingMenu(_BaseMenu):
 	sig_showAdvancedGrouping = QtCore.Signal()
 	sig_setGrouping     = QtCore.pyqtSignal(str)
@@ -490,8 +488,6 @@ class GroupingMenu(_BaseMenu):
 	sig_expandGroups    = QtCore.pyqtSignal()
 	sig_collapseGroups  = QtCore.pyqtSignal()
 
-	__logname = 'qgrid.menus.ColumnsMenu'
-	_debug = qshot.loggers.register_logger(__logname).debug
 	"""
 	group branch:
 
@@ -499,6 +495,7 @@ class GroupingMenu(_BaseMenu):
 		assert parent is not None
 		super(GroupingMenu, self).__init__(parent)
 	"""
+	_log = loggers2.getLogger(_LOGNAME+'.GroupingMenu')
 
 	def __init__(self, parent, appGrid, columns, title='', view=None,
 	             columnsOnly=False, addNoneValue=False, showGroupingCommands=False):
@@ -512,7 +509,6 @@ class GroupingMenu(_BaseMenu):
 		self.actions = {}
 		self.actionGroup = QtGui.QActionGroup(self)
 		self.addItems(addNoneValue, showGroupingCommands)
-
 
 	def addItems(self, addNoneValue=False, showGroupingCommands=False):
 		if not self.columnsOnly:
@@ -602,7 +598,7 @@ class GroupingMenu(_BaseMenu):
 			self.addAction('m-7132')
 
 	def onShow(self):
-		self._debug('')
+		self._log.debug('')
 		for act in self.actions.values():
 			act.setChecked(False)
 		if self.VIEW.CONTROLLER.gridGrouping():
@@ -617,15 +613,13 @@ class GroupingMenu(_BaseMenu):
 
 
 class ViewContextMenu(QtGui.QMenu):
-	__logname = 'qgrid.menus.ViewContextMenu'
-	_debug = qshot.loggers.register_logger(__logname).debug
-
 	signal__reload_data = QtCore.pyqtSignal()
+	_log = loggers2.getLogger(_LOGNAME+'.ViewContextMenu')
 
 	def __init__(self, parent, *x, **xx):
 		assert parent is not None
 		super(ViewContextMenu, self).__init__(parent)
-		self._debug('')
+		self._log.debug('')
 		self.DICT = self.__dict__
 		#self.type = entity_type
 
@@ -646,7 +640,7 @@ class ViewContextMenu(QtGui.QMenu):
 		self.signal__reload_data.emit()
 
 	def setup_menu(self):
-		self._debug('')
+		self._log.debug('')
 		qth.makeAction(self, 'Reload Data',
 		           lambda: self.signal__reload_data.emit(),
 		           qicons.actions.refresh)
@@ -703,6 +697,8 @@ def _groupingCommands(mainMenu, subMenu, userClickedColumn, columnConfig):
 
 
 class TaskDisplayMenu(QtGui.QMenu):
+	_log = loggers2.getLogger(_LOGNAME+'.TaskDisplayMenu')
+
 	def __init__(self, parent):
 		super(TaskDisplayMenu, self).__init__(parent)
 		from qshot.entities.task.page.task_summary import TASK_DISPLAY # avoid circular
@@ -729,6 +725,8 @@ class TaskDisplayMenu(QtGui.QMenu):
 
 
 class DebugMenu(QtGui.QMenu):
+	_log = loggers2.getLogger(_LOGNAME+'.DebugMenu')
+
 	def __init__(self, parent, config):
 		super(DebugMenu, self).__init__(parent)
 		self.config = config
@@ -787,5 +785,5 @@ class DebugMenu(QtGui.QMenu):
 
 
 	def makeAction2(self, parent, *args, **kwargs):
-		self.__debug('')
+		self._log.debug('')
 		return qth.makeAction(parent, *args, **kwargs)

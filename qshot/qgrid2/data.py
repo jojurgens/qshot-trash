@@ -206,7 +206,7 @@ class DisplayData(QtCore.QObject):
 			       .format(len(self.gridRows18), time.time()-tm))
 			if qshot.debug.PRINTING.qgrid_data_inited_rows:
 				print(msg)
-			self._log.notice(msg)
+			self._log.debug2(msg)
 
 			#for rowData in self.sourceData:
 			#	###row = RowDataX(rowData, self.columns)

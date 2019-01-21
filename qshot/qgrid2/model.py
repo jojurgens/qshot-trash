@@ -5,7 +5,7 @@ import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.config as qsconfig
 import qshot.qt.tank.debug as qtdb
-import qshot.loggers as loggers
+import qshot.loggers2 as loggers
 import qshot._timing as _timing # disabled decorator
 import config as qgrid_config
 import data as qgrid_data
@@ -16,6 +16,7 @@ _CACHE_ITEMS = False
 _PRINT_CHILDNUMBER_ERROR = False
 if qsconfig.debug2.PYSIDE_CRASH:
 	_KEEP_ALIVE_HACK = []
+_LOGNAME = loggers.getLogName(__file__)
 
 ii = {'i': 0, 'getItem': 666} # grouping
 
@@ -210,10 +211,7 @@ class GroupItem(TreeItem):
 
 
 class _TreeModelCore(QtCore.QAbstractItemModel):
-	_log = loggers.register_logger(loggers.get_logname(__file__+'.Model'))
-
-	__logname = 'qgrid.TreeModel'
-	__debug   = loggers.register_logger(__logname).debug
+	_log = loggers.getLogger(_LOGNAME+'.Model')
 
 	modelDataEdited = QtCore.pyqtSignal(dict)
 	DATA_SORTED = QtCore.pyqtSignal(int, int, str) # does nothing
@@ -476,9 +474,6 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 
 
 class TreeModel(_TreeModelCore):
-	__logname = 'qgrid.Model'
-	__debug   = loggers.register_logger(__logname).debug
-
 	def __init__(self,
 		         controller,
 		         data,

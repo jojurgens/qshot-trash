@@ -114,26 +114,15 @@ class MyLogRecordModel(logview.LogRecordModel):
 		if record.message == 'CLEAR_LOG':
 			self.clear()
 			return
-##		# /jj
-##		pos = len(self._records)
-##		if self._capacity and pos >= self._capacity:
-##			self.beginRemoveRows(invindex, 0, 0)
-##			self._records.popleft()
-##			self.endRemoveRows()
-##			pos -= 1
 
-		# jj: add time passed since LAST record was added
+		# Add time passed since LAST record was added
 		tm = time.time()
 		if self.time_passed:
 			record.time_passed = round(tm-self.time_passed, 4)
 		else:
 			record.time_passed = 0
 		self.time_passed = tm
-		# /jj
 
-##		self.beginInsertRows(invindex, pos, pos)
-##		self._records.append(record)
-##		self.endInsertRows()
 		super(MyLogRecordModel, self).add_record(record)
 
 

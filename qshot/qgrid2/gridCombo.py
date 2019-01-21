@@ -1,23 +1,20 @@
 __all__ = ['GridSelectCombo', 'connectComboToGrid']
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
-from qshot.loggers import register_logger, get_logname
 import qshot.config._stupid_gui_config as gui
 import qshot.qt.style.config.color as colorconf
-_LOGNAME = get_logname(__file__)
-#_LOGNAME = 'qshot.sm.gui.shotform.Details.gridCombo'
 
+import qshot.loggers2 as loggers
+LOG = loggers.getLogger(loggers.getLogName(__file__))
 
 HAKKE_REFACTOR = True
 
 class GridSelectCombo(QtGui.QWidget):
-	__debug = register_logger(_LOGNAME+'.GridSelectCombo').debug
-
 	signal_changed = QtCore.pyqtSignal(object)
 
 	def __init__(self, parent, lazy=False):
 		qth.assertParent(parent)
-		self.__debug('')
+		LOG.debug('')
 		super(GridSelectCombo, self).__init__(parent)
 		#self = parent
 		#self.layout() = layout
@@ -32,46 +29,42 @@ class GridSelectCombo(QtGui.QWidget):
 		if not lazy:
 			self.build()
 
-
 	def parent(self):
 		return self
 
-
 	def initSlots(self):
-		self.__debug('')
+		LOG.debug('')
 		self.butt_prev.clicked.connect(self.selectPrevious)
 		self.butt_next.clicked.connect(self.selectNext)
 
 		# fix annoying focus problem
 		self.combo.currentIndexChanged.connect(lambda x: self.combo.clearFocus())
 
-
 	def setDisabled(self, dis):
 		#self.label.setDisabled(dis)
-		self.__debug('')
+		LOG.debug('')
 		self.combo.setDisabled(dis)
 		self.butt_prev.setDisabled(dis)
 		self.butt_next.setDisabled(dis)
 
-
 	def setEnabled(self, enbl):
-		self.__debug('')
+		LOG.debug('')
 		self.setDisabled(not enbl)
 
-
 	def hide(self):
-		self.__debug('')
+		LOG.debug('')
 		self.combo.hide()
 		self.butt_prev.hide()
 		self.butt_next.hide()
 
-
 	def build(self):
-		self.__debug('')
+		LOG.debug('')
 		self.combo = QtGui.QComboBox()
 		if HAKKE_REFACTOR==1:
 			lineEdit = _comboLineEdit(self)
 			self.combo.setLineEdit(lineEdit)
+		lineEdit = _ComboLineEdit(self)
+		self.combo.setLineEdit(lineEdit)
 
 		self.combo.setMinimumContentsLength(8)
 		self.combo.setMaxVisibleItems(50)
@@ -96,15 +89,13 @@ class GridSelectCombo(QtGui.QWidget):
 		self.layout().addWidget(self.butt_next)
 
 		self.initSlots()
-
 		#for thing in (self.butt_next, self.butt_prev):
 		#	thing.setFocusPolicy(QtCore.Qt.NoFocus)
-
 		return self
 
 
 	def fill(self, preSelect, items):
-		self.__debug("preSelect: %s; %s items" % (preSelect, preSelect) )
+		LOG.debug("preSelect: %s; %s items" % (preSelect, preSelect) )
 
 		if isinstance(preSelect, list):
 			raise TypeError('Expected str, list')
@@ -137,19 +128,17 @@ class GridSelectCombo(QtGui.QWidget):
 		else:
 			#print 'SHIT', thing
 			pass
-		self.__debug('emit signal_changed')
+		LOG.debug('emit signal_changed')
 		self.signal_changed.emit(thing)
 		self.currentSelection = thing
 
-
 	def selectPrevious(self, *x):
-		self.__debug('')
+		LOG.debug('')
 		currIdx = self.combo.currentIndex()
 		self.combo.setCurrentIndex(currIdx-1)
 
-
 	def selectNext(self, *x):
-		self.__debug('')
+		LOG.debug('')
 		currIdx = self.combo.currentIndex() + 1
 		if not self.firstEmpty and currIdx == len(self.items):
 			currIdx = 0
@@ -160,9 +149,8 @@ class GridSelectCombo(QtGui.QWidget):
 		print 'selectNext', currIdx
 		#self.combo.blockSignals(False)
 
-
 	def setValue(self, value, blockSignals=True):
-		self.__debug('')
+		LOG.debug('')
 		currentSeqIndex = 0
 		if value!='':
 			for i, q in enumerate(self.items):
@@ -175,15 +163,14 @@ class GridSelectCombo(QtGui.QWidget):
 		self.currentSelection = value
 		self.combo.blockSignals(False)
 
-
 	def getValue(self):
-		self.__debug('')
+		LOG.debug('')
 		return  qth.getValue(self.combo)
 
 
-class _comboLineEdit(QtGui.QLineEdit):
+class _ComboLineEdit(QtGui.QLineEdit):
 	def __init__(self, parent):
-		super(_comboLineEdit, self).__init__(parent)
+		super(_ComboLineEdit, self).__init__(parent)
 		self.setReadOnly(True)
 
 	def paintEvent(self, event):
@@ -236,9 +223,8 @@ class _comboLineEdit(QtGui.QLineEdit):
 ####			item = QStandardItem(word)
 ####			self.addItem(item)
 
-log = register_logger(_LOGNAME+'.connectComboToGrid').debug
 def connectComboToGrid(grid, combo, key='code'):
-	log('connectComboToGrid %s' % key)
+	LOG.nag('connectComboToGrid %s' % key)
 	def onComboSelectionChanged(value):
 		log('onComboSelectionChanged %s' % value)
 		indexes = grid.VIEW.getIndexes()
@@ -254,7 +240,7 @@ def connectComboToGrid(grid, combo, key='code'):
 				break
 
 	def onGridSelectionChanged(view, indexes):
-		log('onGridSelectionChanged %s' % len(indexes))
+		LOG.nag('onGridSelectionChanged %s' % len(indexes))
 		if not indexes:
 			return
 		value = indexes[0].internalPointer().get(key)['value']
@@ -265,7 +251,7 @@ def connectComboToGrid(grid, combo, key='code'):
 		combo.currentSelection
 
 	def onGridDataLoaded(data):
-		log('onGridDataLoaded %s' % len(data))
+		LOG.nag('onGridDataLoaded %s' % len(data))
 		values = [row[key] for row in data]
 		selected = grid.VIEW.getSelected()
 		if selected:

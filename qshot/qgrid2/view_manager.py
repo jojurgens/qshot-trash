@@ -3,15 +3,15 @@ __all__ = ['ViewManager']
 import os, time
 import warnings
 from qshot.qt import QtGui, QtCore
-import qshot.loggers
+import qshot.loggers2 as loggers
 import view as _qgrid_view
 import methods as _qgrid_methods
-import qshot.loggers as loggers
+
 
 _icons = os.path.dirname(__file__) + '/ui/icons/'
 
 class ViewManager(object):
-	_log = loggers.register_logger(loggers.get_logname(__file__))
+	_log = loggers.getLogger(loggers.getLogName(__file__))
 
 	def __init__(self, parent,
 	             globalGridOptions2018 = None,

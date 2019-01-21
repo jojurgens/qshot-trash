@@ -26,11 +26,10 @@ class QshotLogger(logging.getLoggerClass()):
 	def __init__(self, name, level=logging.NOTSET):
 		super(QshotLogger, self).__init__(name, level)
 
-		# Hack: Set this emittedNoHandlerWarning to 1, to avoid that annyoing
+		# Hack: Set emittedNoHandlerWarning to 1, to avoid that annoying
 		# 'No handlers could be found for logger...' message until
-		# I can fix it for real
+		# we can fix it for real
 		self.manager.emittedNoHandlerWarning = 1
-
 
 	def __repr__(self):
 		return "<%s (%s) at %s>" % (str(self.__class__).split("'")[1],

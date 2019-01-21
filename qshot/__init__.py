@@ -173,9 +173,9 @@ def find_one(*args, **kwargs):
 	import qshot.api
 	return qshot.api.find_one(*args, **kwargs)
 
-import qshot.loggers as _loggers
+import qshot.loggers2 as loggers
 class Command(object):
-	__log = _loggers.register_logger('qshot.Command')
+	__log = loggers.getLogger('qshot.Command')
 	#command_run = QtCore.Signal(str, object)
 	_lazy = True
 	_extra_report_data = ['entity_info', 'takefolder']

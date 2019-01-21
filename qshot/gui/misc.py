@@ -3,6 +3,7 @@ import os, time, sys
 from functools import partial
 import qshot
 import qshot.core
+import qshot.loggers2 as loggers
 from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt, NoCrashThread
 import qshot.icons2 as qicons
@@ -13,9 +14,8 @@ import qshot.config as CONFIG
 import qshot.actions.dialogs as acdialogs
 import qshot.actions.run_script as acrun
 
-from qshot.loggers import register_logger, get_logname
-_LOGNAME = get_logname(__file__)
-LOG = register_logger(_LOGNAME)
+_LOGNAME = loggers.getLogName(__file__)
+LOG = loggers.getLogger(_LOGNAME)
 
 
 class ConfigMenu(QtGui.QMenu):
@@ -25,7 +25,7 @@ class ConfigMenu(QtGui.QMenu):
 	show_about_qshot = QtCore.pyqtSignal()
 	signal_command = QtCore.Signal(str, object)
 
-	_log = register_logger(_LOGNAME+'.ConfigMenu')
+	_log = loggers.getLogger(_LOGNAME+'.ConfigMenu')
 
 	def __init__(self, parent, APPX):
 		self._log.debug('')
@@ -244,7 +244,7 @@ class DebugMenu(QtGui.QMenu):
 
 
 class _DebugMenuActions(object):
-	_log = register_logger(_LOGNAME+'.ConfigMenu')
+	_log = loggers.getLogger(_LOGNAME+'.ConfigMenu')
 	def __init__(self, menu, parent, APPX):
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'ConfigMenu', False)
 		self.menu = menu
@@ -343,6 +343,20 @@ class _DebugMenuActions(object):
 		subMenu.setTitle('Messages')
 		subMenu.setTearOffEnabled(True)
 		menu.addMenu(subMenu)
+
+		def logLevels():
+			import logging
+
+			levels = [(k, v) for k, v in sorted(logging._levelNames.items())
+			          if isinstance(k, int) and k>0]
+			self._log.info(', '.join([x[1] for x in levels]))
+			for level, name in levels:
+				func = getattr(LOG, name.lower())
+				func('%s (%i)' % (name, level))
+				# Make sure LogView windiw manages to catch everything
+				time.sleep(0.1)
+
+		qth.makeAction(subMenu, 'Log LogLevels', logLevels)
 
 		qth.makeAction(subMenu, 'Show Message',
 	                   lambda *x: self.appx.show_info('hello'))

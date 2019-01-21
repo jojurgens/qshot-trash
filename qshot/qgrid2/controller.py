@@ -412,7 +412,7 @@ class Controller(QtCore.QObject):
 
 	def load(self, data=None, emit_layout_changed=True,
 	         inject=False, highlight=None, selectRows=False, **DEPRECATE_KWARGS):
-		self._log.debug('%s - Load' % self._logName)
+		self._log.debug2('%s - Load' % self._logName)
 		if DEPRECATE_KWARGS:
 			qshot.RAISE_HELL('Controller.load got kwargs %s' % DEPRECATE_KWARGS)
 

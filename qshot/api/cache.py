@@ -11,8 +11,8 @@ from . import _base
 from . import db
 import qshot.sql.model as m
 
-import qshot.loggers as _loggers
-LOG = _loggers.register_logger(_loggers.get_logname(__file__))
+import qshot.loggers2 as loggers
+LOG = loggers.getLogger(loggers.getLogName(__file__))
 
 class CachedEntity(BasicDict):
 	def __init__(self, *args, **kwargs):

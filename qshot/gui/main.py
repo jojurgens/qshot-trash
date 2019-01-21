@@ -67,6 +67,8 @@ qshot.loggers2.QSHOT_LOGGER.info('Initial imports in {0:.2f} sec'.format(time.ti
 _timing._time_load('main packages - all', _tm)
 _LOGNAME = loggers2.getLogName(__file__)
 
+loggers2.getLogger(_LOGNAME+'.KukShit').debug2('kuk')
+
 # ==============================================================================
 
 class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
@@ -605,7 +607,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 				print('%s pages do not support playback' % page.page_type)
 
 	def _command_delegator(self, what, args):
-		self._log.debug(what)
+		self._log.debug2(what)
 		page = self.pageManager.currentPage()
 		if what == 'show_qtake':
 			import qshot.entities.take.page.take_actions as take_actions
