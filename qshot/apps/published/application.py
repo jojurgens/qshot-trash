@@ -2,6 +2,8 @@
 import os,sys,time
 import datetime as dt
 import weakref
+
+
 _TM = time.time()
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
@@ -22,6 +24,7 @@ else:
 	_splashscreen = None
 
 from qshot.core.application import Application as _Appl
+import qshot.core.gui
 from qshot.apps.published import __version__
 from qshot import Path
 import qshot.loggers2 as loggers
@@ -53,7 +56,7 @@ class PublishApp(qshot.core.application.Application):
 		super(PublishApp, self).__init__(*args, **kwargs)
 		if not self.project:
 			self.set_project()
-		isinstance(self.gui, qshot.core.application.Gui)
+		isinstance(self.gui, qshot.core.gui.Gui)
 
 		# Just testing the following to see how it looks - not in use yet.
 		# Same code exists on App, AppCommands, CommandManager
