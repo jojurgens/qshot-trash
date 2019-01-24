@@ -15,6 +15,8 @@ def wing(ignore_errors=True):
 		else:
 			pth = r'C:/Program Files (x86)/Wing IDE 6.0'
 			if not os.path.exists(pth):
+				pth = r'C:/Program Files (x86)/Wing IDE 6.1'
+			if not os.path.exists(pth):
 				raise UserWarning('Wing IDE is not installed')
 
 			##os.environ['WINGHOME'] = pth
