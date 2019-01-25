@@ -1,1 +1,1 @@
-c:\python27\python.exe "C:\qvisten_pipeline\qshot\scripts\qshot_command.py" %1 %2
+c:\python27\python.exe "S:\pipeline\qscripts\studio\studio-dev\qstart_command.py" %*
