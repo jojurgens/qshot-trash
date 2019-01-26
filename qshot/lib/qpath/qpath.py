@@ -25,7 +25,7 @@ from __future__ import print_function
 
 __all__ = ['FILELIST', 'FileOperations', 'Path', 'PathMissing', 'PathStr',
            'PathWalkWarning', 'ReadWrite', 'Stat', 'TimeFloat', 'WalkList',
-           'fakk', 'orendorff_path', 'path2str', 'test_mkfile', 'FILETYPES_IMAGE',
+           'path2str', 'orendorff_path', 'path2str', 'test_mkfile', 'FILETYPES_IMAGE',
            'FILETYPES_MOVIE', 'FILETYPES_DOCUMENT', '_handleException']
 
 
@@ -1211,6 +1211,7 @@ class orendorff_path(PathStr):
 		# TODO: maybe option to skip mkdir and test. Or just use rename
 		destination = destination_dir + '/' + self.name
 		if 'qshot-dev' in __file__:
+			destination = self.__class__(destination)
 			if destination.name == self.name and destination.isdir():
 				raise Exception("Cannot copy a file into a folder with the same name as the file itself. Use 'Path.copy()' to do this.")
 
@@ -1466,6 +1467,8 @@ class FileOperations(object):
 		Raise if failed, unless ``errors`` is 'warn' or 'ignore'.
 
 		:TODO: Error handling'''
+		if self.isdir():
+			raise OSError('Use rmdir on directories')
 		if not os.path.exists(self):
 			return True
 		try:
@@ -3158,38 +3161,10 @@ def path2str(data):
 	if is_tuple:
 		return tuple(data)
 	return data
-def test_mkfile():
-	f = Path('c:/temp/ka.txt')
-	if f.exists():
-		f.remove()
-	assert not f.exists()
-	f.mkfile()
-	assert f.size()==0
-	f.write(u'æøå')
-	assert f.size()>0
-	f.mkfile()
 
-	f = Path('c:/temp/ka')
-	if f.exists():
-		f.rmdir()
-	f.mkdir()
-	try:
-		f.mkfile()
-		raise Exception('This should have raised')
-	except:
-		pass
-
-	f = Path('c:/temp/kak')
-	if f.exists():
-		f.remove()
-	f.mkfile()
-	try:
-		f.mkdir()
-		raise Exception('This should have raised')
-	except:
-		pass
 
 if __name__=='__main__':
+
 	p = Path(r'c:\program files')
 	print(p.contains('C:/PRO'))
 	print(p.contains('C://PRO'))

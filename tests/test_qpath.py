@@ -9,7 +9,8 @@ import doctest
 import os, sys
 from random import randint
 from qshot.lib.helpers import raises, run_test
-from qshot.lib.qpath import Path, PathStr
+from qshot.lib.qpath import Path, PathStr, path2str
+
 testfiles = Path.gettempdir()
 
 
@@ -370,7 +371,9 @@ class test_PathStr(unittest.TestCase):
 		assert Path().fnmatch('.py', pth='abc.py')
 		assert not Path().fnmatch('.py', case=True, pth='abc.PY')
 
-class test_TempFiles(unittest.TestCase):
+
+
+class _test_CreateDelete_FilesFolders(unittest.TestCase):
 	def test_tempdir(self):
 		tmpdir = Path().tempdir()
 		assert tmpdir.exists()
@@ -407,6 +410,66 @@ class test_TempFiles(unittest.TestCase):
 		tmpdir.rmtree()
 		assert tmpdir.exists() is False
 
+	def test_rmdir_removedirs_rmtree(self):
+		# Pretty much the same as the above, I think
+		f = Path(Path.gettempdir(), 'qpath-test', 'ka.txt').write('xx')
+
+		pdir = f.parent
+		assert pdir.exists()
+
+		try:
+			pdir.rmdir()
+			raise Exception('This should have raised WindowsError, OSError')
+		except (WindowsError, OSError) as err:
+			assert 'The directory is not empty' in str(err)
+
+		try:
+			pdir.removedirs()
+			raise Exception('This should have raised WindowsError, OSError')
+		except (WindowsError, OSError) as err:
+			assert 'The directory is not empty' in str(err)
+
+		try:
+			pdir.remove()
+			raise Exception('This should have raised OSError')
+		except OSError as err:
+			assert 'Use rmdir on directories' in str(err)
+
+		f.remove()
+		pdir.rmdir()
+		assert not pdir.exists()
+
+		# make a folder, then try to make a file w the same name
+		f.mkdir()
+		try:
+			f.mkfile()
+			raise Exception('This should have raised')
+		except Exception as err:
+			assert 'already exists; cannot create file' in str(err)
+			f.rmdir()
+
+	def test_mkfile(self):
+		from qshot.lib.helpers import assert_raises
+		os_error = WindowsError if os.name=='nt' else OSError
+
+		tempdir = Path.gettempdir()
+		f = Path(tempdir, 'qpath-test', 'ka.txt').write('xx')
+		assert f.exists()
+
+		f.remove()
+		assert not f.exists()
+
+		f.mkfile()
+		assert f.size()==0
+
+		f.write(u'æøå')
+		size = f.size_bytes()
+		assert size > 0
+		f.mkfile()
+		assert f.size_bytes() == size
+
+		f.remove()
+		f.parent.rmdir()
 
 	def test_tempfile(self):
 		with Path().tempfile(delete=True) as tmp:
@@ -458,7 +521,7 @@ class test_TempFiles(unittest.TestCase):
 
 
 
-class test_path(unittest.TestCase):
+class test_Path(unittest.TestCase):
 
 	def test_cpickle_readwrite(self):
 		dct = {'a':randint(0, 9999),'b':randint(0, 9999),'c':randint(0, 9999)}
@@ -714,9 +777,10 @@ def run(cover=False):
 	#doctest.testmod(m=qpath, verbose=False)
 
 	run_test(test_PathStr)
-	run_test(test_TempFiles)
-	run_test(test_path)
+	run_test(_test_CreateDelete_FilesFolders)
+	run_test(test_Path)
 	run_test(test_WalkList)
+	run_test(test_PathFunctions)
 
 	if cover:
 		cov.stop()
