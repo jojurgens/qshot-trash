@@ -3132,49 +3132,32 @@ class TimeFloat(float):
 		return time.strftime(formatting, self.time)
 
 def path2str(data):
+	"""
+	Recursively cast all Path instances in lists and dicts to unicode. ::
+
+	   >>> data = [Path(u'a'), [Path(u'b'), {'x': {'y': [Path(u'foo'), (Path(u'bar'), 123)]}}]]
+	   >>> path2str(data)
+	   [u'a', [u'b', {'x': {'y': [u'foo', (u'bar', 123)]}}]]
+
+	This modifies the original data, so run ddepcopy on it first if needed.
+	"""
+	is_tuple = False
 	if isinstance(data, tuple):
 		data = list(data)
+		is_tuple = True
 	if isinstance(data, unicode):
 		return unicode(data)
 	elif isinstance(data, list):
 		for i, x in enumerate(data):
-			data[i] = fakk(x)
+			data[i] = path2str(x)
 	elif isinstance(data, dict):
 		for k,v in data.items():
 			if isinstance(k, unicode):
 				data[unicode(k)] = data.pop(k)
-			data[k] = fakk(v)
+			data[k] = path2str(v)
+	if is_tuple:
+		return tuple(data)
 	return data
-fakk = path2str
-
-if __name__=='__main__':
-	p = Path(u'a')
-	x = [Path(u'a'),
-	     's',
-	     [Path(u'a'), 's', [Path(u'k'), 'b']],
-	     {'c': {Path(u'd'): Path(u'e'),
-	            'dct': {},
-	            'f': Path(u'g'),
-	            'h': [Path(u'i'), 'j', [Path(u'k'), 's', [Path(u'l'), 'm']]]},
-	      'n': {},
-	      Path(u'o'): Path(u'p'),
-	      'q': Path(u'r'),
-	      's': [Path(u't'), 'u', [Path(u'v'), 'x', [Path(u'y'), 'z']]]}]
-	fakk(x)
-	x == [u'a',
-	      's',
-	      [u'a', 's', [u'k', 'b']],
-	      {'c': {u'd': u'e',
-	             'dct': {},
-	             'f': u'g',
-	             'h': [u'i', 'j', [u'k', 's', [u'l', 'm']]]},
-	       'n': {},
-	       u'o': u'p',
-	       'q': u'r',
-	       's': [u't', 'u', [u'v', 'x', [u'y', 'z']]]}]
-
-
-
 def test_mkfile():
 	f = Path('c:/temp/ka.txt')
 	if f.exists():

@@ -664,6 +664,39 @@ class test_WalkList(unittest.TestCase):
 		assert Path().listdir(['*a*jpg','b*jpg'], fast=True)  == [u'/a.jpg', u'/b.jpg']
 		assert Path().listdir(['*a*jpg','b*jpg', '*a*exr','b*exr'], fast=True) ==[u'/a.exr', u'/a.jpg', u'/b.exr', u'/b.jpg']
 
+
+class test_PathFunctions(unittest.TestCase):
+	def test_path2str(self):
+		data = [Path(u'a'), [Path(u'b'), {'x': {'y': [Path(u'foo'), (Path(u'bar'), 123)]}}]]
+		path2str(data)
+		assert data == [u'a', [u'b', {'x': {'y': [u'foo', (u'bar', 123)]}}]]
+
+		x = [Path(u'a'),
+		     's',
+		     {'tuples': (1, 2, Path('t1'), (Path('t2'), Path('t3')))},
+		     [Path(u'a'), 's', [Path(u'k'), 'b']],
+		     {'c': {Path(u'd'): Path(u'e'),
+		            'dct': {},
+		            'f': Path(u'g'),
+		            'h': [Path(u'i'), 'j', [Path(u'k'), 's', [Path(u'l'), 'm']]]},
+		      'n': {},
+		      Path(u'o'): Path(u'p'),
+		      'q': Path(u'r'),
+		      's': [Path(u't'), 'u', [Path(u'v'), 'x', [Path(u'y'), 'z']]]}]
+		path2str(x)
+		assert x == [u'a',
+		             's',
+		             {'tuples': (1, 2, u't1', (u't2', u't3'))},
+		             [u'a', 's', [u'k', 'b']],
+		             {'c': {u'd': u'e',
+		                    'dct': {},
+		                    'f': u'g',
+		                    'h': [u'i', 'j', [u'k', 's', [u'l', 'm']]]},
+		              'n': {},
+		              u'o': u'p',
+		              'q': u'r',
+		              's': [u't', 'u', [u'v', 'x', [u'y', 'z']]]}]
+
 def run_test(cls):
 	suite = unittest.TestLoader().loadTestsFromTestCase(cls)
 	unittest.TextTestRunner(verbosity=3).run(suite)
