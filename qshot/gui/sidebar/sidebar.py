@@ -382,6 +382,14 @@ class SideBar(object):
 		self.sideBarPrefs.update(save)
 		return save
 
+	def _appPrefs_save(self):
+		# Silly> This saves ALL preferences - not just this one box. Deal w later
+		self.app18.preferences2018.save_preferences()
+		# set self.sideBarPrefs again. Not sure we need this
+		self.sideBarPrefs \
+		    = self.app18.preferences2018.get(self.objectName(), {})
+	saveSettings = _appPrefs_save
+
 	def __signals(self): pass
 
 	def _emit_filters_changed(self, *x): # used by task_sidebar

@@ -147,11 +147,12 @@ class SideBarGui(sidebar.SideBarGui):
 
 	def clearGuiFilters(self, *x):
 		self._log.debug('')
-		for name, box in self.boxes.items():
-			box.clearSelection(blockSignals=True)
-		qth.setValue(self.SEARCH_FIELD_UGLY_HACK, '', blockSignals=True)
-		self._searchTextChanged('', set_clear_filters_button=False)
-		self.DADDY.FILTERS_CHANGED('clearSidebarFilters',
+		with BlockAppSignals('clearGuiFilters'):
+			for name, box in self.boxes.items():
+				box.clearSelection()
+			qth.setValue(self.SEARCH_FIELD_UGLY_HACK, '', blockSignals=True)
+			self._searchTextChanged('', set_clear_filters_button=False)
+		self.DADDY.filtersChanged('clearSidebarFilters',
 		                           resize_boxes_after_load=True)
 
 	def clear(self):
@@ -186,12 +187,6 @@ class SideBar(sidebar.SideBar):
 			conf['boxCode'] = code
 			conf['boxCollapse'] = code in boxCollapse
 		return boxes
-
-	def _afterSideBarBuild(self):
-		if self.sideBarPrefs.get('guiFilters'):
-			self.loadBookmark(self.sideBarGuiSavedPrefs['guiFilters'])
-		else:
-			self.loadDefaults()
 
 	def __getattr__(self, key):
 		if key not in self.__dict__ and 'gui' in self.__dict__:
@@ -386,7 +381,7 @@ class SideBar(sidebar.SideBar):
 			"""
 			pass
 
-		elif caller not in ('ShowWhatBoxes',):
+		elif caller not in ('ShowWhatBoxes', '_DebugBox', 'clearSidebarFilters'):
 			qshot.RAISE_HELL('_loadFilterBoxes %s' % caller)
 
 		self._log.info("SideBar.loadFilterBoxes - caller: '%s'" % caller)
@@ -396,7 +391,8 @@ class SideBar(sidebar.SideBar):
 		forceSavedValues = forceSavedValues or {}
 		self._log.nag('')
 		tm = time.time()
-		for k in self.boxes.keys():
+		for k, box in sorted(self.boxes.keys()):
+				isinstance(box, taskbox.TaskFilterBox) # wing
 			if self.accordions[k].isCollapsed():
 				# Todo: What about loading boxes when they're uncollapsed.
 				# We'll just load them no matter what, but maybe should wait
@@ -413,8 +409,6 @@ class SideBar(sidebar.SideBar):
 				self._log.nag('Same box, abort')
 				pass
 			else:
-				box = self.boxes[k]
-				isinstance(box, taskbox.TaskFilterBox) # wing
 				box.loadTaskBox(guiValues, resizeBox=resizeBox,
 			                    restoringSettings=restoringSettings)
 		if not tsb_debug.THREADED_LOAD:
@@ -423,7 +417,7 @@ class SideBar(sidebar.SideBar):
 			##print '-'*100
 
 	def reloadBox(self, code):
-		 # Reload individual box. Debug only
+		# Reload individual box. Debug only
 		self._log.nag('')
 		box = self.boxes[code]
 		guiValues = tsb_load.getGuiValues(self, 'reloadBox')
@@ -432,17 +426,10 @@ class SideBar(sidebar.SideBar):
 	# ==========================================================================
 	def __settings(self): pass
 	# ==========================================================================
-	def __sidebarSettings(self):
-		settings = super(SideBar, self).sidebar_WHATTHEFUCK_Settings()
-		if not sorted(settings.keys()) == ['conditions', 'gui', 'guiFilters']:
-			warnings.warn('Task Sidebar settings wrong format') # some error 2017-11-12
-			settings = {}
-		return settings
 
 	def appPrefs_sidebarGetState(self, caller=''): # Box2
-		# get boxOrder, collapse state
-		sidebar.SideBar.appPrefs_sidebarGetState # super
-		save = super(SideBar, self).appPrefs_sidebarGetState(saveBoxes=False)
+		# Get boxOrder, collapse state - usually called by app/Preferences.save_preferences
+		save = sidebar.SideBar.appPrefs_sidebarGetState(self, saveBoxes=False)# super
 
 		# appPrefs_sidebarGetState normally calls getBoxSettings on each box.
 		# This isn't implemented on Task boxes - we just get the gui values/conditions
@@ -464,19 +451,27 @@ class SideBar(sidebar.SideBar):
 			print '+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+==+=+=+=+=+==+'
 		return save
 
-	def restoreSidebarSettings_2019(self, caller=''):
-		return#self.loadBookmark(self.sideBarSavedPrefs['guiFilters'])
-
 	def applySidebarSettings(self):
-		# This is called by SideBar.build(), but at the moment, this is handled
-		# by self._fillBoxesAfterBuild
-		self.restoreSidebarSettings_2019('applySidebarSettings')
+		if self.sideBarPrefs.get('guiFilters'):
+			self.loadBookmark(self.sideBarGuiSavedPrefs['guiFilters'])
+		else:
+			self.loadDefaults()
+
+	def _appPrefs_save(self): # copied from sidebasr,py
+		# Silly> This saves ALL preferences - not just this one box. Deal w later
+		self.app18.preferences2018.save_preferences()
+		# set self.sideBarPrefs again. Not sure we need this
+		self.sideBarPrefs = self.gui.sideBarGuiSavedPrefs \
+		    = self.app18.preferences2018.get(self.objectName(), {})
+
+	def restoreSidebarSettings_2019(self, caller=''):
+		self.loadBookmark(self.sideBarGuiSavedPrefs['guiFilters'])
 
 	def _setupBoxSignals(self):
 		# Overrides the original SideBar method, which normally adds
 		# signal_box_changed_2015, accordion.clear_selection
 		self.SEARCH_FIELD_UGLY_HACK.funkyTextEditDone.connect(
-	                            lambda x: self._onSidebarTextSearch())
+		                        lambda x: self._onSidebarTextSearch())
 
 if __name__ == '__main__':
 	import qshot

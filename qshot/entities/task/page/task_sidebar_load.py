@@ -146,17 +146,6 @@ def getGuiValues(SELF, caller):
 		_debug2('getGuiValues- caller: %s' % caller)
 	assert isinstance(caller, str)
 	gui = SELF.gui
-	#import qshot.entities.task.page.sb_scratch as scratch
-	#return sb_scratch.SideBar__get_gui_values(SELF, caller='')
-
-	###if caller not in ('hasFilters', '_fillBoxesAfterBuild', 'taskSideBar.filtersChanged',
-    ###                  'BuildBoxQuery_get_filters', 'load/EntityPage.getPageFilters',
-	###                  'TaskSideBar.filtersChanged', 'reloadBox', 'getSidebarFilters')\
-	###   and CONFIG.debug['print_unknown_callers']:
-	###	# FILTERS_CHANGED taskSideBar.filtersChanged/getSidebarFilters  hasDefaultFilters/getSidebarFilters
-	###	# EntityPage._on_sidebar_filters_changed/getSidebarFilters
-	###	print ("SideBar__get_gui_values - unknown caller: '%s'" % caller)
-
 	user_tasks_only = SELF.gui.show_what.show_my_tasks.isChecked()
 
 	box = gui.boxes[c.t_project]
