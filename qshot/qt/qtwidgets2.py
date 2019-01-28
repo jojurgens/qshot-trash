@@ -2,7 +2,7 @@
 Build Qt widgets in a declarative style.
 
 Supports contexts with auto parenting for layouts (as long as widgets created
-inside the ``with ~BoxLayout`` context are derrived from widgets in this
+inside the ``with *BoxLayout`` context are derrived from widgets in this
 module). ::
 
 The following... ::
@@ -13,6 +13,7 @@ The following... ::
 			PushButton('b1')
 			PushButton('b2')
 		PushButton('a2')
+		QtGui.QPushButton('a3')
 
 Will build a layout like this: ::
 
@@ -27,6 +28,9 @@ Will build a layout like this: ::
     | |       a2       | |
     |  ----------------  |
      ====================
+
+The last *a3* `QPushButton` will not be added to the layout, since standard
+Qt widgets do not support the context.
 """
 
 import qshot
@@ -96,30 +100,16 @@ class Base(object):
 				signal.connect(v)
 				continue
 
-			K = k[0].upper() + k[1:]
-			if not hasattr(self, k):
-				if k in ('fixedWidth','fixedHeight','fixedSize'):
-					# these only have setters
-					pass
-				elif k=='margins' and hasattr(self, 'setContentsMargins'):
-					if isinstance(v, int):
-						self.setContentsMargins(v,v,v,v)
-					elif v is not None:
-						self.setContentsMargins(*v)
-					continue
-				elif not hasattr(self, 'is'+K):
-					if k!='visible':
-						raise AttributeError(k)
 
-			if not hasattr(self, 'set'+K):
-				raise AttributeError(k)
-
-			func = getattr(self, 'set'+K)
-
+			func, funcName = self._getFunction(k, kwargs, v)
+			if func==-1:
+				if hasattr(self, 'blockSignals'):
+					self.blockSignals(False)
+				return
 			if isinstance(v, basestring):
-				self.print_(".set%s('%s')" % (K, v), '   ')
+				self.print_(".set%s('%s')" % (funcName, v), '   ')
 			else:
-				self.print_(".set%s(%s)" % (K, v), '   ')
+				self.print_(".set%s(%s)" % (funcName, v), '   ')
 
 			if isinstance(v, (list,tuple)):
 				# Just stupidly attempt to call methods that may or may not take
@@ -139,6 +129,48 @@ class Base(object):
 
 		if hasattr(self, 'blockSignals'):
 			self.blockSignals(False)
+
+	def _getFunction(self, k, kwargs, v):
+		# Old version - keeping it for reference for a while
+		"""
+		K = k[0].upper() + k[1:]
+		if not hasattr(self, k):
+			if k in ('fixedWidth','fixedHeight','fixedSize'):
+				# these only have setters
+				pass
+			elif k=='margins' and hasattr(self, 'setContentsMargins'):
+				if isinstance(v, int):
+					self.setContentsMargins(v,v,v,v)
+				elif v is not None:
+					self.setContentsMargins(*v)
+				continue
+			elif not hasattr(self, 'is'+K):
+				if k!='visible':
+					raise AttributeError(k)
+
+		if not hasattr(self, 'set'+K):
+			raise AttributeError(k)
+
+		func = getattr(self, 'set'+K)
+		"""
+		setter = 'set' + k[0].upper() + k[1:]
+		if hasattr(self, setter):
+			return getattr(self, setter), setter
+
+		elif k in('width', 'height', 'size') and hasattr(self, 'setFixedWidth'):
+			name = 'setFixed'+k.capitalize()
+			return getattr(self, name), name
+
+		elif k=='margins' and hasattr(self, 'setContentsMargins'):
+			if isinstance(v, int):
+				self.setContentsMargins(v,v,v,v)
+				return -1, -1 # hack
+
+			elif v is not None:
+				self.setContentsMargins(*v)
+				return -1, -1 # hack
+		else:
+			raise AttributeError(k)
 
 	def print_(self, text='', prefix=''):
 		if _PRINTING:
@@ -324,11 +356,13 @@ if __name__=='__main__':
 	with VBoxLayout(parent=widget, objectName='1') as lay1:
 		PushButton('a1', objectName='a1',
 		           styleSheet='background:yellow',
+		           width=30, height=20,
 		           clicked=onClicked)
 		with HBoxLayout(objectName='2') as lay1:
 			PushButton('b1', objectName='b1',
 			           styleSheet='background:orange',
 			           checkable = True,
+			           size = (30, 20),
 			           signals = ['clicked',onClicked])
 			PushButton('b2', objectName='b2',
 			           styleSheet='background:green',
