@@ -23,9 +23,9 @@ and less cluttered.
 """
 from __future__ import print_function
 
-__all__ = ['FILELIST', 'FileOperations', 'Path', 'PathMissing', 'PathStr',
-           'PathWalkWarning', 'ReadWrite', 'Stat', 'TimeFloat', 'WalkList',
-           'path2str', 'orendorff_path', 'path2str', 'test_mkfile', 'FILETYPES_IMAGE',
+__all__ = ['FILELIST', '_FileOperations', 'Path', 'PathMissing', 'PathStr',
+           'PathWalkWarning', '_ReadWrite', '_Stat', 'TimeFloat', '_WalkList',
+           'path2str', 'FILETYPES_IMAGE',
            'FILETYPES_MOVIE', 'FILETYPES_DOCUMENT', '_handleException']
 
 
@@ -1013,12 +1013,11 @@ class PathStr(_base):
 
 
 
-class orendorff_path(PathStr):
-	""" Represents a filesystem path.
-
-	For documentation on individual methods, consult their counterparts in
-	os_path.
-	"""
+class _OrendorffPath(PathStr):
+	"""Mixin for the Path class. This can NOT be used on their own. The only
+	reason this is kept in a mixin class, is to make navigating the code a
+	tiny bit easier. We should probably combine everything into one class,
+	but then we'll loose most of the Git Blame history"""
 
 	def __getattr__(self, key, value=None):
 		if key=='realpath':
@@ -1355,8 +1354,12 @@ class orendorff_path(PathStr):
 #-------------------------------------------------------------------------------
 #-------------------------------------------------------------------------------
 
-class FileOperations(object):
-	'''Mixins for the path class. These can NOT be used on their own.'''
+class _FileOperations(object):
+	"""Mixin for the Path class. This can NOT be used on their own. The only
+	reason this is kept in a mixin class, is to make navigating the code a
+	tiny bit easier. We should probably combine everything into one class,
+	but then we'll loose most of the Git Blame history"""
+
 
 	def mkdir(self, newdir=None):
 		'''
@@ -1769,7 +1772,12 @@ class FileOperations(object):
 ##			prinxt 'Failed to remove existing file. Try again some other time.' % destination
 
 ########################################################################
-class Stat(object):
+class _Stat(object):
+	"""Mixin for the Path class. This can NOT be used on their own. The only
+	reason this is kept in a mixin class, is to make navigating the code a
+	tiny bit easier. We should probably combine everything into one class,
+	but then we'll loose most of the Git Blame history"""
+
 	def older(self, other):
 		'''Compares ``self`` with another path; returns True if ``self`` is same
 		age or older.
@@ -1966,7 +1974,11 @@ class Stat(object):
 		return self.__class__(self.parent, new_name)
 
 
-class ReadWrite(object):
+class _ReadWrite(object):
+	"""Mixin for the Path class. This can NOT be used on their own. The only
+	reason this is kept in a mixin class, is to make navigating the code a
+	tiny bit easier. We should probably combine everything into one class,
+	but then we'll loose most of the Git Blame history"""
 
 	def write(self, data='', encoding=None, errors='strict', linesep=os.linesep,
 	          append=False, pickle=None):
@@ -2281,8 +2293,11 @@ class ReadWrite(object):
 		return self
 
 
-class WalkList(object):
-	'''Mixins for the path class. These can NOT be used on their own.'''
+class _WalkList(object):
+	"""Mixin for the Path class. This can NOT be used on their own. The only
+	reason this is kept in a mixin class, is to make navigating the code a
+	tiny bit easier. We should probably combine everything into one class,
+	but then we'll loose most of the Git Blame history"""
 
 	def dirs(self, pattern=None, realpath=False):
 		"""List of this directory's subdirectories.
@@ -2820,7 +2835,7 @@ class WalkList(object):
 							yield f
 
 
-class Path(orendorff_path, FileOperations, ReadWrite, WalkList, Stat):
+class Path(_OrendorffPath, _FileOperations, _ReadWrite, _WalkList, _Stat):
 	#__doc__ = qpath_lib._doc.DOC
 	ISDIR = None
 	ISFILE = None
