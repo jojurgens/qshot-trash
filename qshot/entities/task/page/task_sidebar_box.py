@@ -358,14 +358,14 @@ def __boxes():pass
 class ShowWhatBoxes(QtGui.QFrame):
 	_log = _loggers.getLogger('qshot.SIDEBAR.taskbox.ShowWhatBoxes')
 
-	def __init__(self, parent, accordions, boxes, FILTERS_CHANGED, saved_settings):
+	def __init__(self, parent, accordions, boxes, filtersChanged, saved_settings):
 		self._log.debug('')
 		super(ShowWhatBoxes, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.setMaximumWidth(210)
 		self.accordions = accordions
 		self.boxes = boxes
-		self.FILTERS_CHANGED = FILTERS_CHANGED
+		self.filtersChanged = filtersChanged
 
 		self.layout1 = QtGui.QVBoxLayout()
 		self.layout1.setSpacing(10)
@@ -385,7 +385,7 @@ class ShowWhatBoxes(QtGui.QFrame):
 			rb.setMaximumWidth(width)
 			setattr(self, code, rb)
 
-			callback = lambda *x: FILTERS_CHANGED(resize_boxes_after_load=True,
+			callback = lambda *x: filtersChanged(resize_boxes_after_load=True,
 			                                      caller='ShowWhatBoxes')
 			rb.clicked.connect(lambda: callback())
 			rb.clicked.connect(lambda: self.setHighlights())
@@ -439,7 +439,7 @@ class ShowWhatBoxes(QtGui.QFrame):
 			self.boxes[c.t_users].setToolTip('')
 			self.accordions[c.t_users].setToolTip('')
 		if not blockSignals:
-			self.FILTERS_CHANGED('show_my_tasks',
+			self.filtersChanged('show_my_tasks',
 						         resize_boxes_after_load=True)
 
 	def setHighlights(self):

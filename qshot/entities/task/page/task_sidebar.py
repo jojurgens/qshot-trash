@@ -52,7 +52,7 @@ class SideBarGui(sidebar.SideBarGui):
 
 		if isinstance(box, taskbox.TaskFilterBox)\
 		   or boxCode==c.t_dates:
-			box.signal_boxfilters2_changed.connect(DADDY.FILTERS_CHANGED)
+			box.signal_boxfilters2_changed.connect(DADDY.filtersChanged)
 			box.signal_box_is_dirty.connect(
 				lambda dirty: self._showAccordionClearButton(acc, dirty))
 			acc.clear_selection.connect(box.clearSelection)
@@ -67,15 +67,15 @@ class SideBarGui(sidebar.SideBarGui):
 				##	# move this somewhere else: Reload grid if NO statuses already
 				##	# selected in zbox
 				##	if not self.boxes[c.t_status].get_selected_text():
-				##		self.FILTERS_CHANGED('load_statuses2', True)
-                ##
+				##		self.filtersChanged('load_statuses2', True)
+
 				##box.signal_show_work_steps.connect(load_statuses2)
 				##acc.clear_selection.connect(self._setBoxHeightsFromContent)
-				box.signal_show_work_steps.connect(DADDY.FILTERS_CHANGED)
+				box.signal_show_work_steps.connect(DADDY.filtersChanged)
 
 		elif boxCode != 'notes':
 			acc.clear_selection.connect(box.listWidget.clearSelection)
-			box.listWidget.signal_selection_changed.connect(DADDY.FILTERS_CHANGED)
+			box.listWidget.signal_selection_changed.connect(DADDY.filtersChanged)
 
 	def _addItems2018(self):
 		super(SideBarGui, self)._addItems2018()
@@ -116,8 +116,8 @@ class SideBarGui(sidebar.SideBarGui):
 		DADDY = self.DADDY
 		# All, Assets, Shot, Other checkboxes
 		self.show_what = taskbox.ShowWhatBoxes(self, self.accordions,
-				                               self.boxes, DADDY.FILTERS_CHANGED,
-				                               self.sideBarGuiSavedPrefs)
+		                                       self.boxes, DADDY.filtersChanged,
+		                                       self.sideBarGuiSavedPrefs)
 		self.mainLayout.insertWidget(0, self.show_what)
 
 	def _setClearButtonVisibility(self, forceVisible=False):
@@ -201,7 +201,7 @@ class SideBar(sidebar.SideBar):
 	def __filters(self): pass
 	# ==========================================================================
 
-	def FILTERS_CHANGED(self, caller='', resize_boxes_after_load=False,
+	def filtersChanged(self, caller='', resize_boxes_after_load=False,
 		                forceSavedValues=None):#, changed_what):
 
 		# Set self.loading to True, to avoid multiple loads. Use a timer to
@@ -216,10 +216,10 @@ class SideBar(sidebar.SideBar):
 		QtCore.QTimer.singleShot(2000, lambda: setattr(self, 'loading', False))
 
 		self._log.nag('Task.filtersChanged 1 - getGuiValues')
-		guiValues = tsb_load.getGuiValues(self, 'FILTERS_CHANGED')
+		guiValues = tsb_load.getGuiValues(self, 'filtersChanged')
 
 		self._log.nag('Task.filtersChanged 2 - getSidebarFilters')
-		filters = self.getSidebarFilters(caller='taskSideBar.filtersChanged') #'TaskSideBar.FILTERS_CHANGED')
+		filters = self.getSidebarFilters(caller='taskSideBar.filtersChanged') #'TaskSideBar.filtersChanged')
 
 		self._log.nag('Task.filtersChanged 3 - _setClearButtonVisibility')
 		self.gui._setClearButtonVisibility()
@@ -236,7 +236,7 @@ class SideBar(sidebar.SideBar):
 		self._log.debug('Task.filtersChanged - guiValues: %s' % guiValues)
 		self._log.debug('Task.filtersChanged - filters: %s' % filters)
 		self._log.debug('Task.filtersChanged - Load FilterBoxes')
-		with BlockAppSignals('FILTERS_CHANGED'):
+		with BlockAppSignals('filtersChanged'):
 			self._loadFilterBoxes(guiValues, caller, forceSavedValues)
 
 		self.loading = False
@@ -359,11 +359,11 @@ class SideBar(sidebar.SideBar):
 			"""
 			caller = 'box/%s' % caller
 		elif caller=='show_my_tasks':
-			# ShowWhatBoxes.showMyTasksToggled > task.SideBar.FILTERS_CHANGED
+			# ShowWhatBoxes.showMyTasksToggled > task.SideBar.filtersChanged
 			"""
 			task_sidebar_box.py,  in <lambda>:           self.show_my_tasks.clicked.connect(lambda state: self.showMyTasksToggled(state))
 			task_sidebar_box.py,  in showMyTasksToggled: resize_boxes_after_load=True)
-			task_sidebar.py,      in FILTERS_CHANGED:    self._loadFilterBoxes(guiValues, caller, forceSavedValues)
+			task_sidebar.py,      in filtersChanged:    self._loadFilterBoxes(guiValues, caller, forceSavedValues)
 			"""
 			pass
 		elif caller in self.boxes.keys():
@@ -371,7 +371,7 @@ class SideBar(sidebar.SideBar):
 			view.py,             _mouseReleaseEvent:    self._emitSelectionChange('afterSelectionChanged', '_mouseReleaseEvent')
 			view.py,             _emitSelectionChange:  self.signal_afterGridSelectionChanged.emit(args)
 			task_sidebar_box.py, <lambda>: lambda *x:   self.signal_boxfilters2_changed.emit(self.what))
-			task_sidebar.py,     FILTERS_CHANGED:       self._loadFilterBoxes(guiValues, caller, forceSavedValues)
+			task_sidebar.py,     filtersChanged:       self._loadFilterBoxes(guiValues, caller, forceSavedValues)
 			"""
 			pass
 		elif caller=='loadBookmark':
