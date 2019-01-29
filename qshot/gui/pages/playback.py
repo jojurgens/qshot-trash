@@ -319,10 +319,12 @@ class PlaybackSettingsMenu(SettingsMenu):
 		self._actions_handles()
 		self.addSeparator()
 
-		self.createAction('Load from Qfile02', c.RV_FAST,
-		                  lambda x: self.setSettingsValue(c.RV_FAST, x),
-		                  tooltip = "Sabeltann only: Play footage from new server",
-		                  checked = self.config_global.playback.get(c.RV_FAST, False))
+		# @we093ye30 Playback from alternative server. Deprecated, but keep it
+		# in case we need to test something w different servers
+##		self.createAction('Load from Qfile02', c.RV_FAST,
+##		                  lambda x: self.setSettingsValue(c.RV_FAST, x),
+##		                  tooltip = "Sabeltann only: Play footage from new server",
+##		                  checked = self.config_global.playback.get(c.RV_FAST, False))
 
 
 		if CONFIG.debug['show_menu_labels']:
