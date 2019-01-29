@@ -50,6 +50,7 @@ class LaunchMenu(QtGui.QMenu):
 		super(LaunchMenu, self).showEvent(event)
 
 	def _addSubdirMenu(self, parent, subdir):
+		LOG.nag('')
 		bats = subdir.files('*.bat')
 		if bats:
 			menu = QtGui.QMenu(self)
@@ -64,6 +65,7 @@ class LaunchMenu(QtGui.QMenu):
 				self._addBat(menu, bat)
 
 	def _addBat(self, menu, batfile):
+		LOG.nag(batfile)
 		text = batfile.read()
 		if text.startswith(':'):
 			menuLabel = buttonLabel = text[2:].split('\n')[0].strip()
@@ -77,7 +79,7 @@ class LaunchMenu(QtGui.QMenu):
 		return action
 
 	def launchProgram(self, label, batfile):
-		LOG.info('')
+		LOG.info('%s - %s' % (label, batfile))
 		self.programVersionSelected.emit(label, batfile)
 
 

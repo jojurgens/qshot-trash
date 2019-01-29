@@ -5,16 +5,15 @@ import os, socket
 import __main__
 TM = time.time()
 # ------------------------------------------------------------------------------
-# set sys.path
-import imp
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-imp.load_module('startup', *imp.find_module('startup', [x])).startup()
-# ------------------------------------------------------------------------------
-
 if __name__=='__main__':
+	# set sys.path
+	import imp
+	x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	os.environ['QTRAY_LOGGING'] = '1'
+# ------------------------------------------------------------------------------
 
 import qshot
 from qshot import PYTHON, PYTHONW
@@ -27,8 +26,10 @@ import qshot.apps.qtray.stuff as stuff
 import qshot.apps.qtray.launcher_config as cnf
 import qshot.apps.qtray.launch_program as launch_program
 
-import qshot.loggers as logging
-LOG = logging.register_logger('qshot.qtray.launcher')
+import qshot.loggers as loggers
+_rootlogger = loggers.register_logger('qshot')
+_rootlogger.setLevel(1)
+LOG = loggers.register_logger('qshot.qtray.launcher')
 
 OLD_MAYA = False
 import qshot.apps.qtray.ui.launcher3_ui as ui
@@ -173,8 +174,8 @@ class QLaunch(_base):
 	        lambda l, b: self.set_app_version(what, {'name': l, 'batfile': b}, launch=True))
 		self.setLabelText(label2, self.versions[what]['name'])
 
-	def setLabelText(self, label, text): # ShotCode (tm)
-		LOG.debug(text)
+	def setLabelText(self, label, text):
+		LOG.nag(text)
 		lines = []
 		text = text.strip()
 		if ' ' in text:
@@ -194,6 +195,7 @@ class QLaunch(_base):
 		label.setText('\n'.join(lines))
 
 	def _setup_qshot_menu(self):
+		LOG.debug('')
 		self.menu_qshot = QtGui.QMenu(self)
 
 		for i, version in enumerate(self.config['qshot_menuItems']):
@@ -233,6 +235,7 @@ class QLaunch(_base):
 			self.hide()
 
 	def _setup_nuke_menu(self):
+		LOG.debug('')
 		self.menu_nuke = QtGui.QMenu(self)
 		oldNuke = QtGui.QMenu(self.menu_nuke)
 		oldNuke.setTitle('Old Nukes')
@@ -266,6 +269,7 @@ class QLaunch(_base):
 		self.gui.l_nuke.setMenu(self.menu_nuke)
 
 	def _setup_qube_menu(self):
+		LOG.debug('')
 		self.menu_qube = QtGui.QMenu(self)
 		for version in ['WranglerView', 'ArtistView']:
 			icon, path = self.config['qube'][version]
@@ -276,6 +280,7 @@ class QLaunch(_base):
 		self.gui.l_qube.setMenu(self.menu_qube)
 
 	def _setup_web_menu(self):
+		LOG.debug('')
 		def opentab(x):
 			#import webbrowser
 			#webbrowser.open_new_tab(x)
