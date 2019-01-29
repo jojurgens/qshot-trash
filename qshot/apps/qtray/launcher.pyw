@@ -82,11 +82,8 @@ class QLaunch(_base):
 		self.gui = ui.Ui_MainWindow()
 		self.gui.setupUi(self)
 
-		#from qshot.apps.qtray import __version__
-		#while not __version__[-1].isdigit():
-		#	__version__ = __version__[:-1]
-		from qshot import __detailed_version__
-		self.setWindowTitle('QLaunch %s' % __detailed_version__)
+		from qshot.apps.qtray import __version__
+		self.setWindowTitle('QLaunch %s' % __version__)
 
 		if hasattr(self.gui, 'label'):
 			self.gui.label.hide()
@@ -182,6 +179,9 @@ class QLaunch(_base):
 		label.setMenu(menu)
 		label2.clicked.connect(lambda *x: menu.exec_(QtGui.QCursor.pos()))
 
+		# When a version is selected from the menu, we'll call set_app_version
+		# in order to update label and set the default versuon to be used when
+		# clicking the button
 		menu.programVersionSelected.connect(
 	        lambda l, b: self.set_app_version(what, {'name': l, 'batfile': b}, launch=True))
 		self.setLabelText(label2, self.versions[what]['name'])
