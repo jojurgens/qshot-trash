@@ -58,11 +58,12 @@ else:
 ##	cnf.PROGRAMS['qshot_menuItems'].insert(2, 'Qshot Dev')
 
 class QLaunch(_base):
-	_buttons_with_click_command=('qshot','qwiki', 'mayabeta', 'nuke', 'houdini')
+	_buttons_with_click_command = ('qshot','qwiki', 'maya', 'mayaBETA', 'nuke', 'houdini')
 
 	def __init__(self, parent=None, standalone=POPUPWIDGET,
 	             solan=True, moveStuffLala=True, cx_freeze=False):
 		super(QLaunch, self).__init__(parent)
+		LOG.info('')
 		self.layout().setMargin(0)
 		self.DICT = self.__dict__
 		self._moveStuffLala = moveStuffLala
@@ -143,24 +144,28 @@ class QLaunch(_base):
 		self._setup_web_menu()
 
 	def _setup_app_buttons(self):
+		"""Setup click actions on buttons"""
 		for thing in self._buttons_with_click_command:
-			try:
-				button = getattr(self.gui, 'b_'+thing)
-				func = partial(self._launch_application, what=thing)
-				button.clicked.connect(func)
-			except Exception as err:
-				pass
+			LOG.nag("Connect click on button 'b_%s'" % thing)
+			button = getattr(self.gui, 'b_'+thing)
+			func = partial(self._launch_application, what=thing)
+			button.clicked.connect(func)
 
 		for thing in ('qube','dragonframe', 'rv', 'qubelocker','qtake','status',
 		              'moviedrop', 'create_project', 'qsubmit', 'qsend','qshot_3',):
+			LOG.nag("Connect click on button 'b_%s'" % thing)
 			button = getattr(self.gui, 'b_'+thing, None)
 			if button:
 				button.clicked[bool].connect(lambda b, x=thing: self.launch_something(x))
 
-	def _setupLaunchButton(self, what):
-		if what=='mayabeta':
+	def _setupButtonMenus(self, what):
+		LOG.nag("Setup menus on button 'b_%s'" % what)
+		if what=='maya':
 			menu = self.mayaLaunchMenu = launch_program.MayaLaunchMenu(self)
-			label, label2 = self.gui.l_mayabeta, self.gui.l_mayabeta2
+			label, label2 = self.gui.l_maya, self.gui.l_maya2
+		elif what=='mayaBETA':
+			menu = self.mayaBETALaunchMenu = launch_program.MayaBETALaunchMenu(self)
+			label, label2 = self.gui.l_mayaBETA, self.gui.l_mayaBETA2
 		else:
 			menu = self.houdiniLaunchMenu = launch_program.HoudiniLaunchMenu(self)
 			label, label2 = self.gui.l_houdini, self.gui.l_houdini2
@@ -355,9 +360,11 @@ class QLaunch(_base):
 		elif what=='qwiki':
 			os.system(r'"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" %s'\
 			          % cnf.PROGRAMS['web']['qWiki'][1])
-		elif what=='maya':
-			raise DeprecationWarning('old maya')
-		elif what in ('mayabeta', 'houdini'):
+		elif what in ('maya', 'mayaBETA', 'houdini'):
+			version = self.versions[what]
+			LOG.info("Start environment '%s' using '%s'"
+			         % (version['name'],
+			            version['batfile'].replace('\\','/').split('launchers/')[-1]))
 			startfile(self.versions[what]['batfile'])
 		else:
 			version = self.versions[what]

@@ -7,8 +7,9 @@ _STUDIO = False
 ##	_STUDIO = True
 ##except:
 STUDIO_SCRIPTDIR = ''
+STUDIODEV_SCRIPTDIR = r'\\qfile01.qvisten.no\pipeline\pipeline\qscripts\studio\studio-dev'
 for p in (r'\\qfile01.qvisten.no\pipeline\pipeline\qscripts\studio\studio-master',
-              r'C:\Users\Jo\QVISTENSCRIPTS\studio\studio-master'):
+          r'C:\Users\Jo\QVISTENSCRIPTS\studio\studio-master'):
 	if os.path.exists(p):
 		#sys.path.append(p)
 		STUDIO_SCRIPTDIR = p
@@ -35,9 +36,11 @@ NUKE_BAT     = r'\\qfile01.qvisten.no\pipeline\pipeline\programfiles\robocopyFro
 NUKE_DEV_BAT     = r'\\qfile01.qvisten.no\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE-dev.bat'
 
 MAYA_LAUNCHSCRIPT_FOLDER    = os.path.normpath(STUDIO_SCRIPTDIR + '/launchers')
+MAYABETA_LAUNCHSCRIPT_FOLDER = os.path.normpath(STUDIODEV_SCRIPTDIR + '/launchers')
 HOUDINI_LAUNCHSCRIPT_FOLDER = os.path.normpath(STUDIO_SCRIPTDIR + '/launchers/houdini')
 
 DEFAULT_MAYA_BAT    = MAYA_LAUNCHSCRIPT_FOLDER + '\\sabeltann.bat'
+DEFAULT_MAYABETA_BAT= MAYABETA_LAUNCHSCRIPT_FOLDER + '\\sabeltann.bat'
 DEFAULT_HOUDINI_BAT = HOUDINI_LAUNCHSCRIPT_FOLDER + '\\houdini_16.5.323_core.bat'
 
 def launch_qshot_debug():
@@ -133,7 +136,7 @@ PROGRAMS = {
             'execute': NUKE_10_BAT + ' nuke11 --safe -V'},
 
         'Nuke 11 dev': {
-            'buttonLabel': 'N Default',
+            'buttonLabel': 'N Dev',
             'icon': qicons.logos.nuke9grey,
             'execute': NUKE_DEV_BAT + ' nuke11'},
 
