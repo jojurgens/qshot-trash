@@ -853,17 +853,19 @@ class QshotWindow(qtwindow.MainWindow):
 		                        QtGui.QMessageBox.No)
 		return reply==QtGui.QMessageBox.Yes
 
-
 	def show_help(self, *x):
 		self.__debug('')
-		html = '<b>HotKeys:</b><br><table>'
-		for hotkey, x, text in self._hotkeyActions:
+		text = '<b>HotKeys:</b><br><table>'
+		for hotkey, x, tip in self._hotkeyActions:
 			if hotkey=='-':
-				html += '</table><hr color=grey><table>'
+				text += '</table><hr color=grey><table>'
 			else:
-				html += '<tr><td width=100>%s</td><td>%s</td></tr>' % (hotkey, text)
-		html += '</table>'
-		self.textWindow('Help', html, font='')
+				text += '<tr><td width=100>%s</td><td>%s</td></tr>' % (hotkey, tip)
+		text += '</table>'
+		from qshot.qt.widgets.dialogs import TextDialog
+		self.textWindow = TextDialog(self, text, 'Help',
+		                             html=True, width=680, height=860)
+		self.textWindow.show()
 
 	def on_view_selection_changed_VIEW(self, page, view, selected):
 		self.__debug('on_view_selection_changed_VIEW()')
