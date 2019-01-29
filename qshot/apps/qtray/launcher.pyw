@@ -38,6 +38,7 @@ CX_FREEZE = False
 POPUPWIDGET = (__name__!='__main__'
                and not getattr(__main__, 'CX_FREEZE', False))
 POPUP_MAXIMUM_WINDOW_HEIGHT = 280
+QSETTINGS_ID = ('qscripts', 'qtray-2.7.6')
 
 if POPUPWIDGET:
 	import qshot.qt.projexui.xpopupwidget as xpopupwidget
@@ -95,20 +96,26 @@ class QLaunch(_base):
 
 		self.config = cnf.PROGRAMS
 
-		settings = QtCore.QSettings('qscripts', 'qtray-2.7.2')
+		qsettings = QtCore.QSettings(*QSETTINGS_ID)
+		# Set the various default for which app versions to use, using saved
+		# settings, with fallback to defaults
 		self.versions = {
-		    'houdini':  settings.value('houdini',
+		    'houdini':  qsettings.value('houdini',
 		                              {'batfile': cnf.DEFAULT_HOUDINI_BAT,
 		                               'name': r'Sabeltann 16.5.323_core'}),
-		    'nuke':         settings.value('nuke', 'Nuke 8'),
-		    'mayabeta':     settings.value('mayabeta',
-		                                   {'batfile': cnf.DEFAULT_MAYA_BAT,
-		                                    'name': r'Sabeltann'}),
-		    'qshot':        settings.value('qshot', 'Qshot'),
-		    'qube':         settings.value('qube', 'ArtistView')
+		    'nuke':         qsettings.value('nuke', 'Nuke 8'),
+		    'maya':         qsettings.value('maya',
+		                               {'batfile': cnf.DEFAULT_MAYA_BAT,
+		                                'name': r'Sabeltann'}),
+		    'mayaBETA':     qsettings.value('mayaBETA',
+		                               {'batfile': cnf.DEFAULT_MAYABETA_BAT,
+		                                'name': r'Sabeltann'}),
+		    'qshot':        qsettings.value('qshot', 'Qshot'),
+		    'qube':         qsettings.value('qube', 'ArtistView')
 		}
-		self._setupLaunchButton('mayabeta')
-		self._setupLaunchButton('houdini')
+		self._setupButtonMenus('maya')
+		self._setupButtonMenus('mayaBETA')
+		self._setupButtonMenus('houdini')
 
 		if POPUPWIDGET:
 			self.setAnchor(self.Anchor.BottomCenter)
@@ -304,30 +311,26 @@ class QLaunch(_base):
 
 	def set_app_version(self, what, version=None, launch=False):
 		LOG.info(what)
-		settings = QtCore.QSettings('qscripts', 'qtray')
-		if what == 'maya':
-			raise DeprecationWarning('old maya')
-
-		elif what == 'nuke':
+		qsettings = QtCore.QSettings(*QSETTINGS_ID)
+		if what == 'nuke':
 			if version not in self.config['nuke']:
 				version = self.config['nuke_default']
 			self.versions['nuke'] = version
-			settings.setValue('nuke', version)
+			qsettings.setValue('nuke', version)
 			# set icon and label on button
 			cnf = self.config['nuke'][version]
 			self.gui.b_nuke.setIcon(cnf['icon'].getQIcon())
 			self.gui.l_nuke.setText(cnf.get('buttonLabel', version))
 
-		elif what in ('mayabeta', 'houdini'):
+		elif what in ('maya', 'mayaBETA', 'houdini'):
 			self.versions[what] = version
-			settings.setValue(what, version)
+			qsettings.setValue(what, version)
 			label = getattr(self.gui, 'l_%s2' % what)
 			self.setLabelText(label, version['name'])
 
 		elif what == 'qshot':
 			self.versions['qshot'] = version
-			settings = QtCore.QSettings('qscripts', 'qtray')
-			settings.setValue('qshot', version)
+			qsettings.setValue('qshot', version)
 			#self.gui.b_qshot.setIcon(self.config['qshot'][version][0].getQIcon())
 			if version=='Qshot':
 				self.gui.l_qshot2.setText('')
@@ -336,8 +339,7 @@ class QLaunch(_base):
 
 		elif what == 'qube':
 			self.versions['qube'] = version
-			settings = QtCore.QSettings('qscripts', 'qtray')
-			settings.setValue('qube', version)
+			qsettings.setValue('qube', version)
 			#self.gui.b_qshot.setIcon(self.config['qshot'][version][0].getQIcon())
 			self.gui.b_qube.setIcon(self.config['qube'][version][0].getQIcon())
 			self.gui.l_qube_2.setText(version)
