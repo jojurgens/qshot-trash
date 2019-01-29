@@ -4380,8 +4380,11 @@ proj.launch-config = {loc('../../../Users/Jo/Desktop/flask-sqlacodegen/sqlacodeg
                       loc('apps/history/history.py'): ('project',
         (u'Task kutoppen',
          '')),
+                      loc('entities/task/page/task_sidebar.py'): ('project',
+        (u'-logging  1',
+         '')),
                       loc('gui/main.py'): ('project',
-        (u'-logging 10',
+        (u'-logging 1',
          '')),
                       loc('programs/dragon/scan_scene_command.py'): ('projec'\
         't',

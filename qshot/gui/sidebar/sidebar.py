@@ -35,7 +35,7 @@ class SideBarGui(stateful.StatefulScrollArea):
 		# Should of course use signals, but that's boring
 		self.DADDY = daddy
 		self.sideBarGuiSavedPrefs = settings
-
+		assert self.DADDY.sideBarPrefs is settings # FUCK
 		self.config_page = config_page
 		self._boxConfig = boxConfig
 		self.boxes = {}
@@ -191,9 +191,23 @@ class SideBar(object):
 	_guiClass = SideBarGui
 	page_type = None
 	_log = loggers2.getLogger('SIDEBAR.SideBar')
-
 	def __init__(self, parent, objectName2018='', config_page=None,
 	             SEARCH_FIELD_UGLY_HACK = None, APPX=None, secretArgument=None):
+
+		"""
+		Notes:
+		Usually inited by EntityPage_Gui._build_sidebar
+		SEARCH_FIELD_UGLY_HACK is passed by caller
+
+		Calls self.app18.preferences2018 to set self.sideBarPrefs
+
+		Calls self.buildSidebar, which instances self._guiClass -
+		usually this is SideBarGui class in same module
+
+		buildSidebar *usually* calls applySidebarSettings(), _setupBoxSignals(),
+		_afterSideBarBuild(). Task Sidebar applis prefs in diferent way
+
+		"""
 		self.DICT = self.__dict__
 		if secretArgument!=92232372309:
 			qshot.RAISE_HELL('secretArgument')
@@ -207,6 +221,7 @@ class SideBar(object):
 		isinstance(SEARCH_FIELD_UGLY_HACK, mod.FunkyLineEdit)
 
 		if not objectName2018:
+			qshot.RAISE_HELL('objectname')
 			objectName2018 = parent.page.objectName() + '/SideBar'
 		self.setObjectName(objectName2018)
 		self._WIDGETNAMEX = objectName2018

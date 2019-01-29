@@ -1791,7 +1791,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		super(TreeView, self).showColumn(col['num'])
 
 	def getColumnWidths(self):
-		self._log.debug('')
+		self._log.nag('')
 		columns = {}
 		for column in self.columns().getColumns(hidden=True):
 			''' mega refactor

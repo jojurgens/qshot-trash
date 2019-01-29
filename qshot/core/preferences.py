@@ -158,7 +158,7 @@ class Preferences(object):
 		self._settings.set_preference_value(key, value)
 
 	def save_preferences(self):
-		_LOG.info("")
+		_LOG.debug("")
 		if self._cleared_settings:
 			return
 		current_settings = self._settings.settings()
@@ -219,6 +219,7 @@ class Preferences(object):
 			self._app.global_config.save()
 
 		self._settings.save(data)
+		_LOG.debug("")
 
 	def clear_preferences(self):
 		_LOG.info('Restore defaults')
@@ -375,7 +376,7 @@ class QtSettings(object):
 ##				self._saved_settings['children'][k] = v
 ##			except TypeError as err:
 ##				print 'Error saving children/%s: %s' % (k, repr(err))
-		_LOG.debug('Saved QSettings in {:.2f} seconds'.format(time.time()-tm))
+		_LOG.info('Saved QSettings in {:.2f} seconds'.format(time.time()-tm))
 		self.settings()
 
 	def clear_preferences(self):

@@ -63,7 +63,7 @@ class SideBarGui(sidebar.SideBarGui):
 				##	gui_values = self.get_gui_values()
 				##	box.loadTaskBox(gui_values)
 				##	self._setBoxHeightsFromContent()
-                ##
+
 				##	# move this somewhere else: Reload grid if NO statuses already
 				##	# selected in zbox
 				##	if not self.boxes[c.t_status].get_selected_text():
@@ -318,7 +318,7 @@ class SideBar(sidebar.SideBar):
 		self._emit_filters_changed()
 
 	def _loadFilterBoxes(self, guiValues, caller, forceSavedValues=None,
-	                     restoringSettings=False, resizeBox=True):
+		                 restoringSettings=False, resizeBox=True):
 		"""
 		Update contents of filterboxes after selection has been changed in one
 		of them.
@@ -344,7 +344,7 @@ class SideBar(sidebar.SideBar):
 
 		# CALLS:
 
-		# Buncha debug code to untangle the spaghetti
+		# Buncha debug code to untangle this spaghetti
 		if caller=='loadDefaults':
 			# Sidebar._afterSideBarBuild > task.Sidebar._afterSideBarBuild > loadDefaults
 			"""
