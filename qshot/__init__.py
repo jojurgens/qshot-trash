@@ -709,7 +709,8 @@ def storage(what=''):
 		storage = 'S:/pipeline/qshot_storage2/animando'
 	elif 'kongsberg_protector' in what:
 		storage = 'P:/kongsberg_protector/.config'
-	elif 'kongsberg' in what:
+	elif any in ([x in what for x in ('kongsberg_dc', 'kongsberg_ics', 'kongsberg_kda',
+	                                  'kongsberg_protector', 'kongsberg_uae')]):
 		storage = 'R:/kongsberg/qshot_storage'
 	else:
 		storage = 'S:/pipeline/qshot_storage2'
