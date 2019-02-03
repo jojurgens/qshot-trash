@@ -391,8 +391,8 @@ class SideBar(sidebar.SideBar):
 		forceSavedValues = forceSavedValues or {}
 		self._log.nag('')
 		tm = time.time()
-		for k, box in sorted(self.boxes.keys()):
-				isinstance(box, taskbox.TaskFilterBox) # wing
+		for k, box in sorted(self.boxes.items()):
+			isinstance(box, taskbox.TaskFilterBox) # wing
 			if self.accordions[k].isCollapsed():
 				# Todo: What about loading boxes when they're uncollapsed.
 				# We'll just load them no matter what, but maybe should wait

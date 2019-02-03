@@ -35,14 +35,14 @@ class LaunchMenu(QtGui.QMenu):
 		self.addSeparator()
 
 		qth.makeAction(self, 'QBoot...',
-		               lambda: os.startfile(cnf.QBOOT_PATH),
+		               lambda: os.startfile(self.scriptDir.parent/'qboot.pyw'),
 		               qicons.Icon(r"S:\pipeline\qscripts\studio\studio-master\studio\qboot\ui\if_command_prompt_98682.png"))
 
 		qth.makeAction(self, 'Open LaunchScript Folder...',
 		               lambda: os.startfile(self.scriptDir),
 		               qicons.folders.folder_open)
 
-		env_py = Path(self.scriptDir).parent / 'studio/environment/environment.py'
+		env_py = self.scriptDir.parent / 'studio/environment/environment.py'
 		qth.makeAction(self, 'Edit environment.py',
 		               lambda: Path(env_py).selectfile(),
 		               qicons.fileicons.python_file_16)
@@ -50,6 +50,7 @@ class LaunchMenu(QtGui.QMenu):
 		super(LaunchMenu, self).showEvent(event)
 
 	def _addSubdirMenu(self, parent, subdir):
+		LOG.nag('')
 		bats = subdir.files('*.bat')
 		if bats:
 			menu = QtGui.QMenu(self)
@@ -64,6 +65,7 @@ class LaunchMenu(QtGui.QMenu):
 				self._addBat(menu, bat)
 
 	def _addBat(self, menu, batfile):
+		LOG.nag(batfile)
 		text = batfile.read()
 		if text.startswith(':'):
 			menuLabel = buttonLabel = text[2:].split('\n')[0].strip()
@@ -77,19 +79,20 @@ class LaunchMenu(QtGui.QMenu):
 		return action
 
 	def launchProgram(self, label, batfile):
-		LOG.info('')
+		LOG.info('%s - %s' % (label, batfile))
 		self.programVersionSelected.emit(label, batfile)
 
 
 class MayaLaunchMenu(LaunchMenu):
-	software = 'mayabeta'
+	software = 'maya'
 	scriptDir = Path(cnf.MAYA_LAUNCHSCRIPT_FOLDER)
+
+
+class MayaBETALaunchMenu(LaunchMenu):
+	software = 'MayaBETA'
+	scriptDir = Path(cnf.MAYABETA_LAUNCHSCRIPT_FOLDER)
 
 
 class HoudiniLaunchMenu(LaunchMenu):
 	software = 'houdini'
 	scriptDir = Path(cnf.HOUDINI_LAUNCHSCRIPT_FOLDER)
-
-##	def launchProgram(self, label, batfile):
-##		LOG.info('')
-##		os.startfile('%s') % batfile

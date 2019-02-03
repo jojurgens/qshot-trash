@@ -14,12 +14,19 @@ from qshot.qt import QtGui as QtGui
 from qshot.apps.qtray.stuff import *
 import qshot.icons2 as qicons
 import qshot.apps.qtray.launcher as launcher
+
+import qshot.loggers as loggers
+_rootlogger = loggers.register_logger('qshot')
+_rootlogger.setLevel(1)
+LOG = loggers.register_logger('qshot.qtray.tray')
+
 #-------------------------------------------------------------------------------
 
 _VERSION_THREAD_SLEEP = 120
 
 class Menu(object):
 	def loadGui(self):
+		LOG.debug('')
 		import qtools
 		self.gui = qtools.qTools.launch(None, self.qapp, childProcess=True)
 
@@ -159,6 +166,7 @@ class StandaloneMenu(QtGui.QMenu, Menu):
 
 class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 	def __init__(self, parent,qapp=None):
+		LOG.debug('')
 		QtGui.QSystemTrayIcon.__init__(self, parent)
 		self.gui = None
 		self.launcher = None
@@ -201,6 +209,7 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 		self._versionCheckThread.start()
 
 	def _whenUpdated(self):
+		LOG.debug('')
 		try:
 			self.setIcon(self.getIcon(die=True).getQIcon())
 			from qshot.qt import QtGui
@@ -231,6 +240,7 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 		super(TrayIcon, self).mousePressEvent(event)
 
 	def on_sysTray_activated(self, activationReason):
+		LOG.debug(str(activationReason))
 		'''
 		click: 3
 		doubleClick: 2
@@ -242,6 +252,7 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 			rv(False)
 
 	def loadLauncher(self, show=True):
+		LOG.debug('')
 		if not self.launcher:
 			import qshot.apps.qtray.launcher as launcher
 			self.launcher = launcher.QLaunch('NO PARENT')
@@ -260,6 +271,7 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 			super(TrayIcon, self).keyPressEvent(event)
 
 	def die(self, *x):
+		LOG.debug('')
 		self.hide()
 		QtGui.QApplication.processEvents()
 		sys.exit(0)
@@ -267,6 +279,7 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 
 
 	def restart(self):
+		LOG.debug('')
 		# from current
 		try:
 			self.setIcon(self.getIcon(die=True).getQIcon())

@@ -287,12 +287,13 @@ def _do_cut(cut, options, i, rvio=False):
 	cut['fps'] = options['outfps']
 
 	# -------------------------------------------------------------------------
-	# Truly primitive hack to replace footage with copy on faster server
-	if options.get(c.RV_FAST) and cut['source'].lower().startswith('n:/sabeltann'):
-		newpath = cut['source'].replace('N:/', '//qfile02/production/')
-		#if Path(newpath).parent.exists():
-		# Suddenly ot issues with \output\render turning into /output/ender
-		cut['source'] = unicode(newpath).replace('\\','/')
+	# @we093ye30 Playback from alternative server. Deprecated, but keep it
+	# in case we need to test something w different servers
+	##if options.get(c.RV_FAST) and cut['source'].lower().startswith('n:/sabeltann'):
+	##	newpath = cut['source'].replace('N:/', '//qfile02/production/')
+	##	#if Path(newpath).parent.exists():
+	##	# Suddenly ot issues with \output\render turning into /output/ender
+	##	cut['source'] = unicode(newpath).replace('\\','/')
 	# -------------------------------------------------------------------------
 
 ##	if IS_HAKKE_MOVIE or not cut['audio'] or cut['audio'].endswith('-1'):

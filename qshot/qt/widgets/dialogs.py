@@ -2,6 +2,7 @@
 import sys
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.QtGui import QMessageBox
+import qshot.icons2 as qicons
 
 def filepath_unicode_check(widget, path):
 	"""Check if path contains none-ASCII characters. Displays a QMessageBox
@@ -73,6 +74,42 @@ class TextDialog(QtGui.QDialog):
 			self.buttonBox.rejected.connect(rejectedCallback)
 		else:
 			self.buttonBox.rejected.connect(self.close)
+
+
+class TextDialog2(QtGui.QDialog): # from 2.7.6
+	def __init__(self, parent, text, title='message', html=False, icon=None, width=600, height=300):
+		super(TextDialog, self).__init__(parent)
+		self.setWindowTitle(title)
+		if not icon:
+			icon = qicons.qvisten.rails_unicorn.getQIcon()
+		self.setWindowIcon(icon)
+		self.verticalLayout_2 = QtGui.QVBoxLayout(self)
+
+		self.plainTextEdit = QtGui.QTextEdit(self)
+		self.plainTextEdit.setFrameShape(QtGui.QFrame.NoFrame)
+		self.plainTextEdit.setReadOnly(True)
+		self.verticalLayout_2.addWidget(self.plainTextEdit)
+
+		self.horizontalLayout = QtGui.QHBoxLayout()
+		spacerItem = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout.addItem(spacerItem)
+		self.okButton = QtGui.QPushButton(self)
+
+		self.horizontalLayout.addWidget(self.okButton)
+		self.verticalLayout_2.addLayout(self.horizontalLayout)
+		self.okButton.setText('Ok')
+		self.okButton.clicked.connect(self.close)
+		if html:
+			self.plainTextEdit.setAcceptRichText(True)
+			self.plainTextEdit.setText(text)
+		else:
+			self.plainTextEdit.setPlainText(text)
+
+		self.plainTextEdit.setStyleSheet('font: 10pt')
+
+	def resizeEvent(self, event):
+		super(TextDialog, self).resizeEvent(event)
+		print self.width(), self.height()
 
 
 def showQuestion(parent, question, title='Question', default_yes=True):

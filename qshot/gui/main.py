@@ -593,6 +593,20 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 	# ==========================================================================
 	def __commands(self): pass
 
+	def __show_help(self, *x):
+		self.__debug('')
+		text = '<b>HotKeys:</b><br><table>'
+		for hotkey, x, tip in self._hotkeyActions:
+			if hotkey=='-':
+				text += '</table><hr color=grey><table>'
+			else:
+				text += '<tr><td width=100>%s</td><td>%s</td></tr>' % (hotkey, tip)
+		text += '</table>'
+		from qshot.qt.widgets.dialogs import TextDialog
+		self.textWindow = TextDialog(self, text, 'Help',
+		                             html=True, width=680, height=860)
+		self.textWindow.show()
+
 	def cmd_play(self, slected_only=False, **kwargs):
 		self._log.debug('')
 		page = self.pageManager.currentPage()
