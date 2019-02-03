@@ -136,7 +136,7 @@ CONFIG = _(
                       'denoise', VFX,'comp','geotrack','plate','mocap',
                       'shoot', 'clean','slap', 'offline', 'color2d',
                       'water','cache_anim','assetsim', 'preview',
-                      'clothsim', 'hairsim', 'prep', 'prodlight'],
+                      'clothsim', 'hairsim', 'prep', 'prodlight', 'colkey'],
 
     playable_steps_2 = _( # @049231
         knutsen = ('layout', 'block', 'anim', 'sim',  'render', 'comp'),
@@ -192,10 +192,9 @@ CONFIG = _(
                             'layout', 'block',
                             'bgsketch', 'projection',
                             'anim', 'cache_anim', 'water',
-                            'stbrd_1','edit_1',
+                            'stbrd_1','edit_1', 'vfx', 'prep', 'prodlight',
                             'block2d', 'anim2d', 'clean2d', 'color2d', 'bglayout', 'bgcolor',
-
-                            'focus', 'sim',
+                            'colkey', 'focus', 'sim', 'assetsim', 'clothsim', 'hairsim',
                             # sm specific
                             'breakdown', 'xsheet','shoot', 'denoise',
                             # light/render/comp
@@ -505,6 +504,7 @@ def get_step_icon(step):
 	    'cache_anim': qicons2.filetypes.document_12,
 	    'hairsim': qicons2.qshot.fur,
 	    'clothsim':qicons2.qshot.cloth,
+	    'colkey':  qicons2.qshot.texture,
 
 
 	    # asset

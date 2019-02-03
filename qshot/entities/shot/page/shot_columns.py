@@ -588,7 +588,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			if self.projectname=='solan3':
 				task_column.hidden = True
 			if (self.projectname=='sabeltann'
-			    and step in ('assetsim', 'vfx', 'clothsim', 'hairsim', 'preview')):
+			    and step in ('assetsim', 'preview')):
 				task_column.hidden = True
 
 			#if self.projectname in ('STOPMOTION_animatic35', ':# and step not in ('anim', 'light'):
