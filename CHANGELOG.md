@@ -1,4 +1,51 @@
-﻿3.0 beta 45
+﻿* Added colkey step
+* Kongsberg thumbnail hack
+
+* Versions/Rv/Qube
+  - Removed QFile02 playback hack
+  - Fixed version['path_proxy'] error that killed Rv playback
+  - 5 digit padding on frame numbers
+* Mega update Qube agenda statistics extractor genie
+* Qube requirements = 'host.os=winnt'
+
+* App code cleanup
+  - Split application.App/Gui
+  - Deleted old App methods
+  - Moved core/base_application.py > ms_project_sync/app_base.py
+
+* Gui
+* Load panel when shown, and when switching subtabs
+* Clean Task SideBar loading, applying prefs/bookmarks
+* Fixed auto-setting task filterbox height
+
+* Debugging
+* Deprecated lib/error_handling.py
+* Cleanup CatchErrorContext
+* logging
+* Added DEBUG2 log level
+* Make Rollbar work when running qshot_main.pyw
+
+
+* TextDialog
+* Save/restore QLaunch settings
+* Added Maya Beta button (uses studio-dev)
+* Logging
+* Renamed FILTERS_CHANGED > filtersChanged
+* mdkir, mkfile etc unit tests
+* Improve/test path2str
+* qstart - use new system
+* rn
+* fixed loading Shot Details form
+* Fixed selectRowsById
+* core.support.DebugHelpers
+* Getting users by step is sloooow
+* Removed trash from qshot/lib scripts
+* Deleted lib/_qscripts_config.py, _qrender_config.py, _error_handling_test.py
+* Cleaning SecToStr/TimeString
+* SeqToStr - Struggling with microseconds
+* Secret arg to SubTab loadPanel()
+
+3.0 beta 45
 ==================================================
 January 2019
 

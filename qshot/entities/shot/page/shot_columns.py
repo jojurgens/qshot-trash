@@ -322,7 +322,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			if projectname=='solan3':
 				task_column.hidden = True
 			if (self.projectname=='sabeltann'
-			    and step in ('assetsim', 'preview')):
+			    and step in ('assetsim', 'vfx', 'clothsim', 'hairsim', 'preview')):
 				task_column.hidden = True
 			self._columns_config.insert(i, task_column)
 

@@ -57,7 +57,7 @@ defaults = {
     'movie_format': 'mov',
     'thumbnail_format': 'jpg',
     'sep': '.',
-    'framenum': '%04d',
+    'framenum': '%05d',
     'imformat_render': 'png',
     'imformat_comp': 'jpeg',
     'imformat_blast': 'jpg',

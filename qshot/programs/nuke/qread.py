@@ -1,3 +1,5 @@
+raise DeprecationWarning('This is the old, deprecated version of QRead!')
+
 """
 Auto load 3d footage into a Nuke template file. Used on Pelle 2, Knutsen,
 Kongsberg etc. *Not* used on stop motion.
