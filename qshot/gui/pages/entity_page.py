@@ -1185,7 +1185,10 @@ class EntityPage(object):
 
 	def addImage(self, operation, paths=None): # perhaps move to app
 		self._log.info(u"EntityPage.addImage(what='%s', paths=%s)" % (operation, operation))
-		selected = self.pageGrid.view3().getSelected() or [None]
+		if self.config_page.is_subtab:
+			selected = self.HACKSHIT_EntityTabWidget_Page.pageGrid.view3().getSelected() or [None]
+		else:
+			selected = self.pageGrid.view3().getSelected() or [None]
 		if operation in (c.THUMBNAIL_SCREENGRAB, c.GALLERY_SCREENGRAB):
 			import qshot.qt.tank.screen_grab as tankthumb
 			if str(self.config_page.gridConfig.get('thumbnailRatio',0)).startswith('1.7'):
