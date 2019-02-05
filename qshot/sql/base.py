@@ -16,7 +16,7 @@ import qshot.lib.helpers as h
 import qshot.loggers2 as loggers
 
 import qshot.sql
-from qshot.sql import whore, capitalize
+from qshot.sql import capitalize as cap
 import _sqlalchemy_imports as sq
 import helpers as sqh
 
@@ -82,28 +82,28 @@ class Base(object):
 
 	@sq.declared_attr
 	def created_by_id(cls):
-		return cls._one_to_many__remote_id('created_by', whore('User'))
+		return cls._one_to_many__remote_id('created_by', cap('User'))
 
 	@sq.declared_attr
 	def created_by(cls):
-		return sq.relationship(whore('User'),
-							   primaryjoin = '%s.created_by_id==%s.id' % (whore(cls.__tablename__), whore('User')),
+		return sq.relationship(cap('User'),
+							   primaryjoin = '%s.created_by_id==%s.id' % (cap(cls.__tablename__), cap('User')),
 							   post_update = True,
 							   uselist=False)
 
 	@sq.declared_attr
 	def updated_by_id(cls):
-		return cls._one_to_many__remote_id('updated_by', whore('User'))
+		return cls._one_to_many__remote_id('updated_by', cap('User'))
 
 	@sq.declared_attr
 	def updated_by(cls):
-		return sq.relationship(whore('User'),
-							   primaryjoin = '%s.updated_by_id==%s.id' % (whore(cls.__tablename__), whore('User')),
+		return sq.relationship(cap('User'),
+							   primaryjoin = '%s.updated_by_id==%s.id' % (cap(cls.__tablename__), cap('User')),
 							   post_update = True, uselist=False)
 
 	@classmethod
 	def _one_to_many__remote_id(cls, code, other_side):
-		name =  '%s.%s_id' % (whore(cls.__tablename__), code)
+		name =  '%s.%s_id' % (cap(cls.__tablename__), code)
 		return sq.Column(code+'_id', sq.Integer,
 						 sq.ForeignKey(other_side+'.id', use_alter=True,
 									   name=name))
@@ -755,14 +755,14 @@ class ProjectLink_mixin(object):
 	@sq.declared_attr
 	def project_id(cls):
 		return sq.Column('project_id', sq.Integer,
-						 sq.ForeignKey(whore('Project.id'), use_alter=True,
+						 sq.ForeignKey(cap('Project.id'), use_alter=True,
 									   name='fk_'+cls.__tablename__+'_project_id'))
 
 	@sq.declared_attr
 	def project(cls):
-		tablename = whore(cls.__tablename__)
-		return sq.relationship(whore('Project'),
-							   primaryjoin = tablename + '.project_id=='+whore('Project.id'),
+		tablename = cap(cls.__tablename__)
+		return sq.relationship(cap('Project'),
+							   primaryjoin = tablename + '.project_id=='+cap('Project.id'),
 							   post_update = True, # for project itself
 							   uselist = False,
 							   #extension = events.ChildrenAttributeExtension(),
@@ -776,7 +776,7 @@ class ProjectLink_mixin(object):
 				self.projectname = None
 			return None
 		if not isinstance(project, EntityBase)\
-		   or project.__tablename__ != whore('Project'):
+		   or project.__tablename__ != cap('Project'):
 			raise TypeError('project must be an instance of the Project class')
 		if hasattr(self, 'projectname'):
 			self.projectname = project.code
@@ -810,14 +810,14 @@ class SequenceLink_mixin(object):
 	@sq.declared_attr
 	def sequence_id(cls):
 		return sq.Column('sequence_id', sq.Integer,
-						 sq.ForeignKey(whore('Sequence.id'), use_alter=True,
+						 sq.ForeignKey(cap('Sequence.id'), use_alter=True,
 									   name='fk_'+cls.__tablename__+'_sequence_id'))
 
 	@sq.declared_attr
 	def sequence(cls):
-		tablename = whore(cls.__tablename__)
-		return sq.relationship(whore('Sequence'),
-							   primaryjoin = tablename + '.sequence_id=='+whore('Sequence.id'),
+		tablename = cap(cls.__tablename__)
+		return sq.relationship(cap('Sequence'),
+							   primaryjoin = tablename + '.sequence_id=='+cap('Sequence.id'),
 							   post_update = True, # for sequence itself
 							   uselist = False,
 							   #extension = events.ChildrenAttributeExtension(),
@@ -830,7 +830,7 @@ class SequenceLink_mixin(object):
 		self._log.debug('')
 		if sequence in (None, ''):
 			return None
-		if not isinstance(sequence, EntityBase) or sequence.__tablename__ != whore('Sequence'):
+		if not isinstance(sequence, EntityBase) or sequence.__tablename__ != cap('Sequence'):
 			raise TypeError('sequence must be an instance of the Sequence class')
 
 		self.seqname = sequence.code
@@ -845,14 +845,14 @@ class ShotLink_mixin(object):
 	@sq.declared_attr
 	def shot_id(cls):
 		return sq.Column('shot_id', sq.Integer,
-						 sq.ForeignKey(whore('Shot.id'), use_alter=True,
+						 sq.ForeignKey(cap('Shot.id'), use_alter=True,
 									   name='fk_'+cls.__tablename__+'_shot_id'))
 
 	@sq.declared_attr
 	def shot(cls):
-		tablename = whore(cls.__tablename__)
-		return sq.relationship(whore('Shot'),
-							   primaryjoin = tablename + '.shot_id=='+whore('Shot.id'),
+		tablename = cap(cls.__tablename__)
+		return sq.relationship(cap('Shot'),
+							   primaryjoin = tablename + '.shot_id=='+cap('Shot.id'),
 							   post_update = True, # for shot itself
 							   uselist = False,
 							   #extension = events.ChildrenAttributeExtension(),
@@ -866,7 +866,7 @@ class ShotLink_mixin(object):
 		if shot in (None, ''):
 			self.shotname = None
 			return None
-		if not isinstance(shot, EntityBase) or shot.__tablename__ != whore('Shot'):
+		if not isinstance(shot, EntityBase) or shot.__tablename__ != cap('Shot'):
 			raise TypeError('shot must be an instance of the Shot class')
 		self.shotname = shot.code
 		#events.set(self, shot.id, self.shot_id, 'shot_id')

@@ -1,7 +1,6 @@
 __all__ = ['find']
 import time
 import qshot
-from qshot.sql import whore
 import qshot.sql.model as m
 import qshot.api as api
 import qshot.config._stupid_gui_config as CONFIG2
