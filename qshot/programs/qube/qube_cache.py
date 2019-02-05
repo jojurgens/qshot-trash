@@ -37,7 +37,7 @@ def get_syncpoint(scoped_session=False):
 	                       precommit=not scoped_session,
 	                       scoped_session=scoped_session)
 	if activity:
-		return activity[0]
+		return activity[-1]
 
 def set_syncpoint(date, qube_id):
 	activity = get_syncpoint()
