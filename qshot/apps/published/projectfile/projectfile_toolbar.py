@@ -13,7 +13,7 @@ class ToolBar(ToolBar):
 
 	__debug = getLogger(_LOGNAME+'.ToolBar').debug
 
-	def add_items(self):
+	def _addToolBarItems(self):
 		lay = self.mainLayout
 		lay.setContentsMargins(0,0,0,0)
 ##		if 'qshot-dev' in __file__:
@@ -86,10 +86,7 @@ class ToolBar(ToolBar):
 		ac.showSnapshotDialog(self, "", dialogCallback)
 
 
-	def add_items_first(self):
-		pass
-
-	def add_last(self):
+	def _addToolBarItemsFirst(self):
 		pass
 
 

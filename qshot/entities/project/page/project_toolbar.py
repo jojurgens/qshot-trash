@@ -26,7 +26,7 @@ class ToolBar(qshot.gui.toolbar3.ToolBar):
 
 
 
-	def add_items(self):
+	def _addToolBarItems(self):
 		self.__debug('')
 
 		self.button_create = QtGui.QPushButton(self)

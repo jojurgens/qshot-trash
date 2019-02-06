@@ -4,8 +4,7 @@ from qshot.entities.shot.page.shot_toolbar import *
 class ToolBar(ToolBar):
 	page_type = 'Qube'
 
-
-	def add_items(self):
+	def _addToolBarItems(self):
 		self.setToolButtonStyle(Qt.ToolButtonTextUnderIcon)
 		self.setIconSize(QtCore.QSize(16,16))
 

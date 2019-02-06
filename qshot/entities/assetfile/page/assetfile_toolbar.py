@@ -27,10 +27,7 @@ class ToolBar(tb3.ToolBar):
 	signal_assetfile_filters_changed = QtCore.pyqtSignal()
 	_log = loggers.getLogger(loggers.getLogName(__file__)+'.ToolBar')
 
-##	def __init__(self, *args, **kwargs):
-##		super(ToolBar, self).__init__(*args, **kwargs)
-
-	def add_items(self):
+	def _addToolBarItems(self):
 		self._log.debug('')
 		emit = self.signal_command.emit
 		if self.config_page['is_subtab']:

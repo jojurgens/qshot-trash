@@ -19,7 +19,7 @@ class ToolBar(ToolBar):
 
 	__debug = getLogger(_LOGNAME+'.ToolBar').debug
 
-	def add_items(self):
+	def _addToolBarItems(self):
 		lay = self.mainLayout
 
 		#self._add_create_button(force=True, label='Add Property')
@@ -57,9 +57,6 @@ class ToolBar(ToolBar):
 			self.searchColumnsCombo.addItem(x)
 		lay.addWidget(self.searchColumnsCombo)
 		self.searchColumnsCombo.currentIndexChanged.connect(self._emitChanged)
-
-	def add_last(self):
-		pass
 
 	def add_view_buttons(self):
 		super(ToolBar, self).add_view_buttons()

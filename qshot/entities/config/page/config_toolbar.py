@@ -11,10 +11,7 @@ class ToolBar(ToolBar):
 
 	__debug = getLogger(_LOGNAME+'.ToolBar').debug
 
-##	def __init__(self, *args, **kwargs):
-##		super(ToolBar, self).__init__(*args, **kwargs)
-
-	def add_items(self):
+	def _addToolBarItems(self):
 		lay = self.mainLayout
 		self._add_create_button(force=True)
 		self.add_spacer(20,1,False)

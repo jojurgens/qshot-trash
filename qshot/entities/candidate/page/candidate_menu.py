@@ -8,7 +8,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	__debug = qshot.loggers2.getLogger(__logname).debug
 	__signal = qshot.loggers2.getLogger(__logname+'.signals').warn
 
-	def add_items(self):
+	def _addToolBarItems(self):
 		self.addSeparator()
 		icon = (qicons.Icon(__file__).parent / 'eye.png').QIcon
 		qth.makeAction(self, 'Hide', self.hide, icon)

@@ -16,11 +16,6 @@ class ToolBar(tb3.ToolBar):
 	page_type = 'Asset'
 	__debug = getLogger(_LOGNAME+'.Page').debug
 
-
-##	def add_items(self):
-##		self.__debug('')
-##		super(ToolBar, self).add_items()
-
 if __name__=='__main__':
 	qapp = QtGui.QApplication([])
 	feck = ToolBar(None)

@@ -6,13 +6,11 @@ class ToolBar(ToolBar):
 	page_type = 'Movie'
 
 	__debug = getLogger(_LOGNAME+'.ToolBar').debug
-##	def __init__(self, *args, **kwargs):
-##		super(ToolBar, self).__init__(*args, **kwargs)
 
-	def add_items_first(self):
+	def _addToolBarItemsFirst(self):
 		self._addTitleLabel()
 
-	def add_items(self):
+	def _addToolBarItems(self):
 		butt = QtGui.QPushButton('Update')
 		butt.setIcon(qicons.actions.search.getQIcon())
 		butt.clicked.connect(lambda x: self.signal_command2.emit('scan_movies'))

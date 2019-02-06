@@ -47,9 +47,9 @@ class ToolBar(QtGui.QToolBar):
 
 		self.mainLayout = self
 		self.setContentsMargins(0,0,0,0)
-		self.add_items_first()
-		self.add_items()
-		self.add_last()
+		self._addToolBarItemsFirst()
+		self._addToolBarItems()
+		self._addToolBarItemsLast()
 		self.add_spacer(1,1,True)
 		self.add_view_buttons()
 
@@ -66,12 +66,32 @@ class ToolBar(QtGui.QToolBar):
 
 	def apply_settings(self):
 		pass
+		pass
 
-	def add_items_first(self):
+	_addToolBarItemsFirst = lambda x: x.addItemsFirst() # find usages helper
+	def addItemsFirst(self):
 		self._addTitleLabel()
 		self._add_create_button()
 		self._add_edit_button()
 		self._add_open_dir_button()
+
+	_addToolBarItems = lambda x: x.addItems() # find usages helper
+	def addItems(self):
+		pass
+
+	def add_items_first(self):
+		qshot.RAISE_HELL('Use addItemsFirst')
+	def add_items(self):
+		qshot.RAISE_HELL('Use addItems')
+
+	def _addToolBarItemsLast(self):
+		if qshot.DEV:
+			from pages.entity_page_gui import PageDebugMenu
+			self._debugButton = qtw.FlatHoverButt2(self, icon=qicons.icons.firebug_16.QIcon,
+				                                   fixedSize=(20,20))
+			self._debugButton._PageDebugMenu = PageDebugMenu(self._debugButton, self.page)
+			self._debugButton.setMenu(self._debugButton._PageDebugMenu)
+			self.addWidget(self._debugButton)
 
 	def pageIsSubtab(self):
 		return hasattr(self.page, 'HACKSHIT_EntityTab')
@@ -92,18 +112,6 @@ class ToolBar(QtGui.QToolBar):
 				lab = QtGui.QLabel(pagetype)
 				lab.setStyleSheet('font-weight:bold')
 				self.mainLayout.addWidget(lab)
-
-	def add_items(self):
-		pass
-
-	def add_last(self):
-		if qshot.DEV:
-			from pages.entity_page_gui import PageDebugMenu
-			self._debugButton = qtw.FlatHoverButt2(self, icon=qicons.icons.firebug_16.QIcon,
-				                                   fixedSize=(20,20))
-			self._debugButton._PageDebugMenu = PageDebugMenu(self._debugButton, self.page)
-			self._debugButton.setMenu(self._debugButton._PageDebugMenu)
-			self.addWidget(self._debugButton)
 
 	def topLevelWidget(self):
 		widget = self

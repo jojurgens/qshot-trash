@@ -4,9 +4,8 @@ import qshot.icons2 as qicons
 
 class ToolBar(shot_toolbar.ToolBar):
 
-	def add_items(self):
+	def _addToolBarItems(self):
 		self.__debug('')
-		super(ToolBar, self).add_items()
 		if self.config_page['projectname'] == 'hakkebakke':
 			def booger():
 				import webbrowser

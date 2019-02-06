@@ -17,8 +17,7 @@ class ToolBar(tb3.ToolBar):
 	#signal_create_xsheets = QtCore.pyqtSignal()
 	#signal_open_xsheets_dir = QtCore.pyqtSignal()
 
-	def add_items(self):
-		super(ToolBar, self).add_items()
+	def _addToolBarItems(self):
 		self.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
 
 		self.buttons = {}

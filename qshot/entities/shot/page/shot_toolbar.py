@@ -29,7 +29,7 @@ class ToolBar(tb3.ToolBar,
 
 	__debug = getLogger(_LOGNAME+'.ToolBar').debug
 
-	def add_items_first(self):
+	def _addToolBarItemsFirst(self):
 		self._addTitleLabel()
 ##		if self.config_page['objectName2018'] == 'MovieDrop':
 ##			return
@@ -54,7 +54,7 @@ class ToolBar(tb3.ToolBar,
 		   or self.config_page['page_type'] != 'Shot':
 			# this is used by seq page etc as well, fix later
 			# actually, the below code is sm only
-			super(ToolBar, self).add_items_first()
+			super(ToolBar, self)._addToolBarItemsFirst()
 			return
 
 		if self.config_page['objectName2018'] == 'MovieDrop':
@@ -92,9 +92,9 @@ class ToolBar(tb3.ToolBar,
 			self.addAction(ac)
 
 
-	def add_items(self):
+	def _addToolBarItems(self):
 		self.__debug('')
-		#super(ToolBar, self).add_items()
+		#super(ToolBar, self)._addToolBarItems()
 		projectname = self.config_page['project']['code']
 
 		qth.createSpacer(self.mainLayout, 10, 1, False)
@@ -116,7 +116,6 @@ class ToolBar(tb3.ToolBar,
 
 		if projectname == 'sabeltann': # dbconfig
 			self._addSetSailsButton()
-		super(ToolBar, self).add_items()
 
 
 	def set_rv_option(self, key, value):
@@ -142,6 +141,7 @@ class ToolBar(tb3.ToolBar,
 	def _emit_step_selected(self, *x):
 		self.__debug('emit toolbar_step_selected')
 		self.toolbar_step_selected.emit(self.stepCombo.getValue())
+
 
 
 	def set_step(self, step, blockSignals):

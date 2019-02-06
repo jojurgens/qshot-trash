@@ -23,7 +23,7 @@ class ToolBar(tb3.ToolBar):
 	__debug  = getLogger(_LOGNAME+'.ToolBar').debug
 	filtersChanged = QtCore.Signal()
 
-	def add_items(self):
+	def _addToolBarItems(self):
 		return
 		self.widgets = self.w = _Widgets()
 
@@ -84,7 +84,7 @@ class ToolBar(tb3.ToolBar):
 
 class __OldToolBar(ToolBar):
 
-	def add_items(self):
+	def _addToolBarItems(self):
 		self.widgets = self.w = _Widgets()
 		self.w.titleLabel = qtw.Label(self, value='Candidates  ',
 		                            objectname = 'candidatesLabel',

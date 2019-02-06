@@ -21,7 +21,7 @@ class ToolBar(tb3.ToolBar,
 
 	__debug = getLogger(_LOGNAME+'.ToolBar').debug
 
-	def add_items(self):
+	def _addToolBarItems(self):
 		self.__debug('')
 		qth.createSpacer(self.mainLayout, 10, 1, False)
 		self.add_play_button(None, self.mainLayout, label='')

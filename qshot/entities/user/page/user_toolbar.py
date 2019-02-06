@@ -10,7 +10,7 @@ class ToolBar(tb3.ToolBar):
 	page_type = 'User'
 	__debug  = getLogger(_LOGNAME+'.ToolBar').debug
 
-	def add_items(self):
+	def _addToolBarItems(self):
 ##		self.label = QtGui.QLabel(self)
 ##		self.label.setPixmap(qicons.actions.search.QPixmap)
 ##		self.mainLayout.addWidget(self.label)

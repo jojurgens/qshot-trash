@@ -21,10 +21,10 @@ class ToolBar(ToolBar):
 	__debug = getLogger(_LOGNAME+'.ToolBar').debug
 
 
-	def add_items_first(self):
+	def _addToolBarItemsFirst(self):
 		pass
 
-	def add_items(self):
+	def _addToolBarItems(self):
 		self.__debug('')
 		layout = self.mainLayout#self.layout()
 		layout.setContentsMargins(0,0,0,0)
