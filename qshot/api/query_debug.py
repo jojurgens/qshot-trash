@@ -125,7 +125,7 @@ def debug_query_arguments_stupidity(kwargs, secret_argument, query_name,
 	for x in ('linked', 'column_names', 'group_by'):
 			if x in kwargs:
 				raise QueryRefactorError(x)
-	if secret_argument != 'this comes from find.do_query':
+	if secret_argument not in ('this comes from find.do_query', 'findVersions_filterShotTasks'):
 		raise QueryRefactorError('QuerySet')
 
 	# query_name is used for debug and refactor, to identify all usage of this class
@@ -139,9 +139,6 @@ def debug_query_arguments_stupidity(kwargs, secret_argument, query_name,
 	                          'q::entgridload2.DataLoader',
 	                          'q::reader.add_master_version_to_shot',
 	                          'q::load_takes'):
-		if qshot.debug.WARNINGS['api']:
-			print 'Warning: missing query_name argument (%s)' % entity_type
-
 		if qshot.debug.EXCEPTIONS['api'] and not os.getenv('RUNNING_UNITTEST'):
 			raise qshot.exc.ArgumentError('missing query_name argument (%s)' % entity_type)
 
@@ -155,7 +152,9 @@ def debug_query_arguments_stupidity(kwargs, secret_argument, query_name,
 		                       'q::tripletex',
 		                       'q::reader.add_master_version_to_shot',
 		                       'q::reader2.load_takes>versions',
-		                       'q::ShotVersionDateBox'):
+		                       'q::reader2.load_takes>versions',
+		                       'q::ShotVersionDateBox',
+		                       'q::findVersions_filterShotTasks'):
 			# BuildBoxQuery example: [m.func.count(m.Task.status), m.Task.status]
 			# add_master_version_to_shot - the main version columns
 			qshot.RAISE_HELL('columns')
