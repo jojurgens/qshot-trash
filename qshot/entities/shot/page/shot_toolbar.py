@@ -137,22 +137,14 @@ class ToolBar(tb3.ToolBar,
 		                                    page_type=self.page_type)
 		self.stepCombo.currentIndexChanged.connect(self._emit_step_selected)
 
-
 	def _emit_step_selected(self, *x):
 		self.__debug('emit toolbar_step_selected')
 		self.toolbar_step_selected.emit(self.stepCombo.getValue())
 
-
-
+	@qshot.catch_errors
 	def set_step(self, step, blockSignals):
 		self.__debug(step)
-		if CONFIG.IS_DEV:
-			self.stepCombo.setValue(step, blockSignals)
-		else:
-			try:
-				self.stepCombo.setValue(step, blockSignals)
-			except:
-				self.__debug('stepCombo error')
+		self.stepCombo.setValue(step, blockSignals)
 
 	def _addSetSailsButton(self): # sabeltann specific
 		import qshot.projects.sabeltann as sabeltann
