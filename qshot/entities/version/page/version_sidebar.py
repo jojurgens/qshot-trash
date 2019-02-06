@@ -43,7 +43,7 @@ class SideBar(sidebar.SideBar):
 	    'seqlist': False,
 	    'step': False,
 	    'dates': False,
-	    'tasks': False,
+	    c.sb_tasks: False,
 	    'layer': True,
 	    'status': True,
 	    'errors': True,

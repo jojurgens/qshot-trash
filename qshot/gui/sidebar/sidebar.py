@@ -140,7 +140,7 @@ class SideBarGui(stateful.StatefulScrollArea):
 			               appPrefsPassToBox = boxPrefs,
 			               sb_secretArgument = 129129,
 			               **kwargs)
-		if boxCode=='taskfilters':
+		if boxCode==c.sb_tasks:
 			self._log.critical('made box: %s' % box)
 
 		# Build accordion - with default or saved collapse state. Note that
