@@ -290,10 +290,17 @@ def READ_find_versions(filters, query_name='q::READ_find_versions'):
 	qq_linked = filters.pop('qq_linked', None)
 	if qq_linked:
 		# OH GOD, such free and spirited hacking. Just you WAIT for Qshot 4!
-		shots = api.QuerySet('Shot', qq_linked=qq_linked, columns=['Shot.id'],
-		                     query_name='q::findVersions_filterShotTasks',
-		                     secret_argument='findVersions_filterShotTasks')
-		shot_ids = [s[0] for s in shots.query_all()]
+
+		# When running this from Version page (when filtering bu SHot/Tasks, we get
+		# "Don't know how to join from Shot.id; please use select_from() to establish the left entity/selectable of this join"
+		#shots = api.QuerySet('Shot', qq_linked=qq_linked,
+		#                     #columns=['Shot.id'],
+		#                     query_name='q::findVersions_filterShotTasks',
+		#                     secret_argument='findVersions_filterShotTasks')
+		#shot_ids = [s[0] for s in shots.query_all()]
+		#shot_ids = [s['id'] for s in shots.query_all()]
+		shots = api.find('Shot', qq_linked=qq_linked, map_entity=False)
+		shot_ids = [s['id'] for s in shots]
 		filters['conditions']['conditions'].append(['shot_id', 'is', shot_ids])
 
 	versions = api._gui_find('Version',
