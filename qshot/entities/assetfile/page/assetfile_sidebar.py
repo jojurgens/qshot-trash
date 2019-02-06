@@ -17,19 +17,7 @@ import qshot.config.tasks as config_tasks
 
 
 class SideBar(sidebar.SideBar):
-	page_type = 'Version'
-
-	_defaultCollapseState = {
-	    'seqlist': False,
-	    'step': False,
-	    'dates': False,
-	    'tasks': False,
-	    'layer': True,
-	    'status': True,
-	    'errors': True,
-	    'filetypes': True,
-	    'tags': True
-	}
+	page_type = 'Assetfile'
 
 	def __init__(self, *args, **kwargs):
 		super(SideBar, self).__init__(*args, **kwargs)

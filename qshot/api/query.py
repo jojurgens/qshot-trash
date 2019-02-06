@@ -374,6 +374,7 @@ class QuerySet(object):
 def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
                                    SOLAN_TASK_HACK=None,
                                    goddamn_linked_task_hack=False):
+	# TODO: Some kind'a subquery or something?
 	#_LOG.debug(h.unicode_hack(task_filters))
 	from sqlalchemy.orm import aliased
 	import query_condition as query_condition

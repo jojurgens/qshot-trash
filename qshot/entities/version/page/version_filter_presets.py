@@ -89,11 +89,14 @@ def presetMenuChanged(self):
 			#previous_monday = QtCore.QDate(previous_monday)
 			date = dt.datetime.now().date() - dt.timedelta(days=5)
 
-			dateBox.gui.w_from_date.setDate(date)
-			dateBox.gui.w_until_date.setDate(dt.datetime.now())
+			dateBox.gui.w_start_date.setDate(date)
+			dateBox.gui.w_end_date.setDate(dt.datetime.now())
 			qth.setValue2(dateBox.gui.enable_filters, True)
 			qth.setValue2(dateBox.gui.w_before_after, 2)
-			qth.setValue2(dateBox.gui.w_finished, True)
+			if hasattr(dateBox.gui, 'w_finished'):
+				# probably removed from ui
+				qshot.RAISE_HELL('dateBox.gui.w_finished')
+				qth.setValue2(dateBox.gui.w_finished, True)
 			dateBox.setActive(True)
 		#dateBox.gui.widget.setEnabled(True)
 		#dateBox.gui.w_before_after.setEnabled(True)

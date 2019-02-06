@@ -5,7 +5,6 @@ import qshot
 from qshot import constants as c
 import qshot.qt.qthelpers as qth
 import qshot.qt.QtGui as q
-import qshot.api.query_condition as query_condition
 import qshot.lib.debug
 
 if 1:
@@ -44,7 +43,6 @@ if 1:
 
 		if filters == {'conditions': {'conditions': []}}:
 			return {}
-		#query_condition.clean_condition(filters['conditions'])
 		qshot.lib.debug.pprintTooltip(self.sideBarWidget, filters, 'k920')
 
 		if (filters['conditions']['conditions']
