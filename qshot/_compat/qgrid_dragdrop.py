@@ -90,14 +90,15 @@ if 1:
 		#self.__log.debug('')
 		import qshot
 		import qshot.config as CONFIG
+		import qshot.projectpaths.hacks as prp_hacks
 		import qshot.api.gallery as api_gallery
 
 		if not dropped:
 			print('Page received drop, but it was empty')
 			return
 
-		if not api_gallery.check_unc(dropped[0]):
-			self.show_error((r"Can't use UNC paths (\\qfile01, etc). "
+		if prp_hacks.is_unc_path(dropped[0]):
+			self.show_error((r"Can't use UNC paths (\\qfile02, etc). "
 			                 "Only drive letter paths (C:, N:, etc) allowed"), 'Error')
 			return
 		link_type = self.get_filters('_on_received_drop').get('link_type')
