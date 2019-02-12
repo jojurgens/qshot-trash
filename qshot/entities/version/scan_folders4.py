@@ -26,8 +26,33 @@ import qshot.sql.model as m
 import qshot.thumbnail
 
 from qshot.loggers import register_logger, get_logname
-LOG = register_logger(get_logname(__file__))
+#LOG = register_logger(get_logname(__file__))
 PRINT = qshot.PRINT # lambda *x: x
+
+class PrintLogger(object):
+	def debug(self, x):
+		print('[debug %s]: %s' % (dt.datetime.now(), x))
+	def critical(self, x):
+		print('[critical %s]: %s' % (dt.datetime.now(), x))
+	def error(self, x):
+		print('[error %s]: %s' % (dt.datetime.now(), x))
+	def info(self, x):
+		print('[info %s]: %s' % (dt.datetime.now(), x))
+	def important(self, x):
+		print('[important %s]: %s' % (dt.datetime.now(), x))
+	def warn(self, x):
+		print('[warn %s]: %s' % (dt.datetime.now(), x))
+	def warning(self, x):
+		print('[warning %s]: %s' % (dt.datetime.now(), x))
+	def nag(self, x):
+		print('[nag %s]: %s' % (dt.datetime.now(), x))
+	def nag2(self, x):
+		print('[nag2 %s]: %s' % (dt.datetime.now(), x))
+LOG = PrintLogger()
+
+for k, v in sorted(os.environ.items()):
+	if k.startswith('QB'):
+		print('%s: %s' % (k,v))
 
 FILETYPES = ('exr', 'dpx', 'jpg', 'jpeg', 'png',
              'tga',  'cr2', 'nef', 'tif', 'tiff') #  todo: move to config
@@ -60,7 +85,7 @@ def CODE(projectname, step, shotname, path):
 	"""	Big and messy function that figures out the name, code and layer for given
 	version. This contains a lot of obsolete code from Knutsen, and needs a
 	big cleanup as soon as possible"""
-	if step in ('cache_anim', 'assetsim', 'hairsim', 'clothsim'):
+	if step in ('cache_anim', 'assetsim', 'hairsim', 'clothsim', 'slap'):
 		path = Path(path)
 		return path.split('/')[-3], path.stem.split('.%0')[0], 'main'
 	elif '/preview/' in path:

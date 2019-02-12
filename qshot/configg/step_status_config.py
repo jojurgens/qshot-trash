@@ -497,6 +497,7 @@ def get_step_icon(step):
 	    'assfx':  qicons2.tasks.fx_12,
 	    'assetsim': qicons2.tasks.fx_12,
 	    'vfx':    qicons2.tasks.fx_12,
+	    'slap':   qicons2.qshot.slap_grey,
 	    'comp':   qicons2.tasks.comp_12,
 	    'cleanup':qicons2.tasks.cleanup_12,
 	    'clean':  qicons2.tasks.cleanup_12,

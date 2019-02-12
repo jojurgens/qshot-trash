@@ -147,6 +147,7 @@ PIPELINE_STEPS = _(
                           'prodlight',
                           'preview',
                           'render',
+                          'slap',
                           'comp'),
               Sequence = ('layout',
                           'block',
@@ -160,6 +161,7 @@ PIPELINE_STEPS = _(
                           'prodlight',
                           'preview',
                           'render',
+                          'slap',
                           'comp'
                           ),
               ),

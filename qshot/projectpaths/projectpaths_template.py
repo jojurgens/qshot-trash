@@ -143,6 +143,7 @@ tpl['output_vfx_dir']     = Entry('self.output/vfx/SEQ/shots/SHOT/{layer}-VERSIO
 tpl['output_assetsim_dir'] = Entry('self.output/assetsim/SEQ/shots/SHOT/{layer}-VERSION/preview', 'output')
 tpl['output_clothsim_dir'] = Entry('self.output/clothsim/SEQ/shots/SHOT/{layer}-VERSION/preview', 'output')
 tpl['output_hairsim_dir'] = Entry('self.output/hairsim/SEQ/shots/SHOT/{layer}-VERSION/preview', 'output')
+tpl['output_slap_dir'] = Entry('self.output/slap/SEQ/shots/SHOT', 'output')
 tpl['output_ass_shotdir'] = Entry(r'\\qtemp\rendertemp\kutoppen\output\render\SEQ\shots\SHOT', 'output') # kutoppen hack
 
 tpl['image_sequence_animatic'] = Entry('self.editorial / animatic / image_sequence / SEQ / SEQ_animatic[sep][framenum].[imformat_blast]', 'editorial')
@@ -162,6 +163,7 @@ tpl['image_sequence_light']    = Entry('self.output_render / VERSION / SHOT-beau
 tpl['image_sequence_render']   = Entry(tpl['image_sequence_light'], 'output')
 tpl['image_sequence_comp']     = Entry('self.shotdir / output_comp / VERSION / SHOT_comp_VERSION[sep][framenum].[imformat_comp]', 'footage')
 tpl['image_sequence_comp_sabeltann'] = Entry('self.output_comp_sabeltann / VERSION / SHOT_comp_VERSION[sep][framenum].[imformat_comp]', 'output')
+tpl['image_sequence_slap']           = Entry('self.output_slap_dir / VERSION / SHOT_slap-VERSION[sep][framenum].jpg', 'output')
 tpl['image_sequence_vfx']      = Entry('self.output_vfx_dir / SHOT_vfx_VERSION[sep][framenum].[imformat_comp]', 'footage')
 tpl['image_sequence_assetsim'] = Entry('self.output_assetsim_dir / SHOT_assetsim-{layer}-VERSION[sep][framenum].[imformat_blast]', 'footage')
 tpl['image_sequence_clothsim'] = Entry('self.output_clothsim_dir / SHOT_clothsim-{layer}-VERSION[sep][framenum].[imformat_blast]', 'footage')
