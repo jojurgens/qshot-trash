@@ -745,6 +745,14 @@ def save_versions(projectdir,
 				version_args['sequence_id'] = shot.sequence_id
 				UPDATES.append(['sequence_id', shot.sequence_id])
 
+		if os.getenv('QBJOBID'):
+			if db_version.comment:
+				comments = db_version.comment.split(';')
+			else:
+				comments = []
+			comments.append('job:%s' % os.getenv('QBJOBID'))
+			version_args['comment'] = ';'.join(sorted(set(comments)))
+
 		if 'sequence' in version_args and 'sequence_id' in version_args and not sequence:
 			# old bugfix - what the hell is this for
 			del(version_args['sequence'])
