@@ -603,7 +603,7 @@ def extract_render_passes(imseqs):
 
 
 ##@_timing
-def _path_banana(projectdir, path_full):
+def _make_path_relative(projectdir, path_full):
 	path_root = projectdir
 	path_full = path_full.replace('\\','/')
 	if path_root not in path_full:
@@ -663,7 +663,7 @@ def save_versions(projectdir,
 	del(db_versions)
 
 	for v in versions_on_disk:
-		v.path_root, v.path_base = _path_banana(projectdir, v.path_full)
+		v.path_root, v.path_base = _make_path_relative(projectdir, v.path_full)
 
 		# todo 2014-10-03 normalize, use some qpath.compare function?
 		db_version = db_version_dict.get(v.path_base.lower())

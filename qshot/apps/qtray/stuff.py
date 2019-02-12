@@ -122,7 +122,7 @@ def rv(x32, revolver=False):
 
 def adobe_cc(parent):
 	import webbrowser
-	webbrowser.open_new_tab('https://sites.google.com/a/qvisten.no/qwiki/it-related/software/adobe')
+	webbrowser.open_new_tab('https://sites.google.com/qvisten.no/qwiki/it/software/adobe')
 ##	PASSWORD = 'kn4o9skn4o9s' # now, that's security for you
 ##	from qshot.qt import QtGui
 ##	dlg = QtGui.QDialog(parent)

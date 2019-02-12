@@ -43,7 +43,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 		    # code            name            type          edit      config
 
 		    FilmStripColumn(gridConfig=gridConfig, width=320),
-		    ('id',              '',             'id',       False,  {'hidden': True, 'textColor': Color2('grey'), 'columnGroup':'Auditing'}),
+		    ('id',              '',             'id',       False,  {'hidden': True, 'textColor': Color2('grey')}),
 		    ('shot_id',         '',             'id',       True,   {'hidden': True, 'textColor': Color2('grey'), 'columnGroup':'Auditing'}),
 		    ('sequence_id',     '',             'id',       True,   {'hidden': True, 'textColor': Color2('grey'), 'columnGroup':'Auditing'}),
 		    ('project_id',      '',             'id',       True,   {'hidden': True, 'textColor': Color2('grey'), 'columnGroup':'Auditing'}),
@@ -86,9 +86,11 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 		    	}),
 		    tagEditor.Column(),
 
-##		    ('comment',         '',                'str',    True,     {'wordwrap': True,
-##					                                                   'hidden': True,
-##					                                                   'lineBreaks': True}),
+		    ('comment',         '',                'str',    True,     {'wordwrap': True,
+					                                                   'hidden': True,
+		                                                               'private': not DEV,
+		                                                               'columnGroup':'Private',
+					                                                   'lineBreaks': True}),
 ##		    ('errors',          'Errors',          'str',    DEV,      {'hidden': True,
 ##		                                                                'wordwrap': True,
 ##		                                                                'cellClass': version_cell2.VersionErrorCell,

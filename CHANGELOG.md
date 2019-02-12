@@ -1,4 +1,38 @@
-﻿2.7.5
+﻿
+2.7.6
+================
+
+* Notes
+  - Show Shot notes on seq page
+  - Note.set_task_step() - Change auto create default to True
+  - Automatically reassign note to corresponding task when step is changed.
+    Create a new task if no task exists with that step.
+  - Fixed joinedload of replies on notes
+
+* Shot page version filters - also filter by step
+* Disabled stupid hack from Solan2 to drag'n drop notes in order to move them
+* Fun with Pandas
+* Make ShotStatus work with sabeltann
+* AssetColumn colors (vfx, vehicles, setdress etc)
+* Cheap int sort hack - just convert back to int in Model.sort()
+
+**2.7.6 updates**
+
+* Allow unc paths when dropping to Gallery. Added projectpaths/hacks.py
+* Added colkey step
+* Kongsberg thumbnail hack
+* TextDialog
+* Save/restore QLaunch settings
+* Added Maya Beta button (uses studio-dev)
+* Logging
+* qstart - use new system
+* output/comp hack
+* Knutsen ShotForm
+* Added Nuke dev to launcher menu
+* Optionally load footage from qfile02
+
+
+2.7.5
 ================
 
 * Cheap hack to play sabeltann footage from QBeast
@@ -10,6 +44,20 @@
 * Moved projectpaths.commands.create_files()/create_asset_step_files() to qshot.actions;
 * Copy Rv Link in Gallery
 * Made gui.actions a package, moved various file/folder commands
+
+**2.7.5 updates**
+* Added prep and prodlight steps
+* Maintenance - set_note_count
+* Filter notes by date
+* Show shot notes on seq page
+* Show warning before closing Seq notes while on Shot page
+* Bugfix reloading info panel after creating note
+* Only show warning dialog to Jo about obscure note.id bug
+* Added Cancel Note Email button
+* Support for clothsim, hairsim versions
+* Show correct version of LogWindow (https://github.com/qvistenanimation/qshot/issues/56)
+* Fixed create Maya scene bug (https://github.com/qvistenanimation/qshot/issues/55)
+* Use step-specific Maya startfile if one exists
 
 2.7.4
 =============

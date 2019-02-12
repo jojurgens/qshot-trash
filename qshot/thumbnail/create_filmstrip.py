@@ -522,6 +522,8 @@ def _is_up_to_date(what, v, print_=False):
 	if not entry:
 		return False
 	if what == 'thumbnail':
+		if not entry.get('thumbnail_path'):
+			return False
 		# 2.6.6 gfs
 		#if '%s' in entry['thumbnail_path']: # not needed on version
 		thumbnails = [Path(entry['thumbnail_path'] % s)
@@ -533,6 +535,8 @@ def _is_up_to_date(what, v, print_=False):
 		#created = sorted([x.modified().datetime for x in thumbnails])
 		return all([x.modified().datetime > v.newest for x in thumbnails])
 	else:
+		if not entry.get('filmstrip_path'):
+			return False
 		filmstrip = Path(entry['filmstrip_path'] % 320)
 		return filmstrip.exists() and filmstrip.modified().datetime > v.newest
 

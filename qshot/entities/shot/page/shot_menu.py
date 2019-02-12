@@ -76,7 +76,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			##mayaMenu = commands.buildMayaMenu(self, self.first.sourcedata, subMenu=True, stopMotion=False)
 			##mayaMenu._mayaActions.signal_command.connect(self.signal_command)
 
-			nukeMenu = commands.buildNukeMenu(self, self.first.sourcedata, subMenu=True, stopMotion=False)
+			nukeMenu = commands.buildNukeMenu(self,
+			                                  [x.sourcedata for x in self.selected],
+			                                  subMenu=True, stopMotion=False)
 			nukeMenu._nukeActions.signal_command.connect(self.signal_command)
 
 		if is_shot:
