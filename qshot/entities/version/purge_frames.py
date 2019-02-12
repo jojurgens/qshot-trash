@@ -67,57 +67,85 @@ def purge_version(action, entity):
 		return
 	print ['PURGE','MOVE'][action=='move'], version
 
-	path_root = version.path_root or version.project.path_root
-	source = '%s/%s' % (path_root, version.path_base)
-	source = source.replace('/','\\')
-	if ASS:
-		source = source.replace('N:\\', '\\\\qtemp\\rendertemp\\')\
-		               .replace('P:\\', '\\\\qtemp\\rendertemp\\')
-
-	if ASS:
-		dest = source.replace(r'\\qtemp', r'\\qbackup02\F\purgatory\qtemp')
-	elif action == 'move':
-		# Such shitty code
-		dest = source.replace('N:\\', '\\\\qbackup02\\F\\moved\\N\\')\
-		             .replace('n:\\', '\\\\qbackup02\\F\\moved\\N\\')\
-		             .replace('P:\\', '\\\\qbackup02\\F\\moved\\P\\')\
-		             .replace('p:\\', '\\\\qbackup02\\F\\moved\\P\\')\
-		             .replace('G:\\', '\\\\qbackup02\\F\\moved\\G\\')\
-		             .replace('g:\\', '\\\\qbackup02\\F\\moved\\P\\') # idiot
+	path_root = (version.path_root or version.project.path_root).replace('\\', '/')
+	path_base = version.path_base.replace('\\', '/')
+	if path_base.startswith(path_root):
+		source = path_base
 	else:
-		# Such shitty code 2
-		dest = source.replace('N:\\', '\\\\qbackup02\\F\\purgatory\\N\\')\
-		             .replace('n:\\', '\\\\qbackup02\\F\\purgatory\\N\\')\
-		             .replace('P:\\', '\\\\qbackup02\\F\\purgatory\\P\\')\
-		             .replace('p:\\', '\\\\qbackup02\\F\\purgatory\\P\\')\
-		             .replace('G:\\', '\\\\qbackup02\\F\\purgatory\\G\\')\
-		             .replace('g:\\', '\\\\qbackup02\\F\\purgatory\\G\\') # idiot
+		source = '%s/%s' % (path_root, version.path_base)
+	source = source.replace('/','\\')
 
-	if 'R' in source:
-		# Guess this has already been purged, unless we're moving OUT of QArchive
-		if version.status != 'purged':
-			print version
-			version
+	if 'purgatory' in source:
+		dest = source
+	else:
+		if ASS:
+			source = source.replace('N:', r'\\qfile02.qvisten.no\rendertemp')\
+				           .replace('P:', r'\\qfile02.qvisten.no\rendertemp')
+			dest = source.replace(r'\rendertemp', r'\rendertemp\purgatory')
+		elif action == 'move':
+			raise NotImplemented('move')
+			# Such shitty code
+			##dest = source.replace('N:\\', '\\\\qbackup02\\F\\moved\\N\\')\
+			##             .replace('n:\\', '\\\\qbackup02\\F\\moved\\N\\')\
+			##             .replace('P:\\', '\\\\qbackup02\\F\\moved\\P\\')\
+			##             .replace('p:\\', '\\\\qbackup02\\F\\moved\\P\\')\
+			##             .replace('G:\\', '\\\\qbackup02\\F\\moved\\G\\')\
+			##             .replace('g:\\', '\\\\qbackup02\\F\\moved\\P\\') # idiot
+		else:
+			# Such shitty code 2
+			move_from = ('output', 'asset', 'footage')
+			if not any([x in source for x in move_from]):
+				raise NotImplementedError('Unsupported folder: %s' % source)
+			dest = source
+			for f in ('output', 'asset', 'footage'):
+				dest = dest.replace(f, 'purgatory/'+f)
 
-	sourcedir = Path(source).parent
-	destdir = Path(dest).parent
+		if 'R' in source:
+			# Guess this has already been purged, unless we're moving OUT of QArchive
+			if version.status != 'purged':
+				print version
+				version
+
+	sourcedir = Path(source).parent.normpath().bslash
+	destdir = Path(dest).parent.normpath().bslash
 
 	if not ASS and version.status in ('purged','missing') and action != 'move':
 		# bug: What if this is set incorrectly and shit has NOT been moved
 		print 'IGNORE: %s has status %s' % (version, version.status)
 		return
 
+	if sourcedir == destdir:
+		# Some extra cleaning for cases where stuff has been purged but info
+		# wasnt saved to qshot. Remove this soon
+		if sourcedir.exists(): # Already purged, damnit
+			set_ass_tag('Ass Purged', version)
+			##if version.tagstr != u'Ass Purged':
+			##	tags = [x for x in version.tagstr.split('#') if x and x not in ('Ass Purged', 'Ass Deleted')]
+			##	tags.append('Ass Purged')
+			##	version.tagstr = '#'.join(tags)
+			##	version.commit()
+		else:#if version.tagstr != u'Ass Deleted':
+			##tags = [x for x in version.tagstr.split('#') if x and x not in ('Ass Purged', 'Ass Deleted')]
+			##tags.append('Ass Deleted')
+			##version.tagstr = '#'.join(tags)
+			##version.commit()
+			set_ass_tag('Ass Deleted', version)
+		return
+
 	if not sourcedir.exists():
-		if not destdir.exists():
-			print 'Source and target dir missing', version
-			if ASS:
-				tags = [x for x in version.tagstr.split('#') if x]
-				if 'Ass Purged' in tags:
-					tags = tags.pop(tags.index('Ass Purged'))
-				if 'Ass Deleted' not in tags:
-					tags.append('Ass Deleted')
-				version.tagstr = '#'.join(tags)
-				version.commit()
+		if ASS:
+			if destdir.exists():
+				set_ass_tag('Ass Purged', version)
+			else:
+				#print 'Source and target dir missing', version
+				set_ass_tag('Ass Deleted', version)
+				##tags = [x for x in version.tagstr.split('#') if x]
+				##if 'Ass Purged' in tags:
+				##	tags = [tags.pop(tags.index('Ass Purged'))]
+				##if 'Ass Deleted' not in tags:
+				##	tags.append('Ass Deleted')
+				##version.tagstr = '#'.join(tags)
+				##version.commit()
 			return
 		files = destdir.files()
 		if len(files) == 1 and files[0].lower().endswith('.db'):
@@ -150,6 +178,8 @@ def purge_version(action, entity):
 	# --------------------------------------------------------------------------
 	# DO IT!
 	command = ('robocopy /MOVE "{sourcedir}" "{destdir}" /E /R:0 /NP'.format(**locals()))
+	print command
+
 	go = os.system(command)
 	go = 1
 	##if go==16:
@@ -200,10 +230,11 @@ def purge_version(action, entity):
 	activity.add_to_session()
 
 	if ASS:
-		tags = [x for x in version.tagstr.split('#') if x]
-		if 'Ass Purged' not in tags:
-			tags.append('Ass Purged')
-			version.tagstr = '#'.join(tags)
+		##tags = [x for x in version.tagstr.split('#') if x and x not in ('Ass Purged', 'Ass Deleted')]
+		##if 'Ass Purged' not in tags:
+		##	tags.append('Ass Purged')
+		##	version.tagstr = '#'.join(tags)
+		set_ass_tag('Ass Purged', version)
 	else:
 		if action=='move':
 			version.status = 'moved'
@@ -214,6 +245,14 @@ def purge_version(action, entity):
 
 	version.commit()
 	activity.commit()
+
+def set_ass_tag(what, version):
+	tags = [x for x in version.tagstr.split('#') if x and x not in ('Ass Purged', 'Ass Deleted')]
+	tags.append(what)
+	tagstr = '#'.join(tags)
+	if version.tagstr != tagstr:
+		version.tagstr = tagstr
+		version.commit()
 
 def register_already_purged_version(version, qshot_version, dest, sourcedir, destdir):
 	activity = m.Activity(code = 'version_already_purged_%i' % version.id,
@@ -240,6 +279,13 @@ def register_already_purged_version(version, qshot_version, dest, sourcedir, des
 	version.status = 'purged'
 	version.commit()
 
+##from qshot.sql.model import Version
+##versions = Version.find(Version.id.in_([103591, 107253, 103589, 107251, 105926, 107252, 103549, 107250, 102193, 107249, 102182, 107248, 102078, 107247, 106782, 101582, 100641, 108147, 108019, 108029, 108058, 108146, 108919]))
+##for v in versions:
+##	fuck = v.path_base.replace(r'\\qbackup02\F\purgatory\qtemp\rendertemp\sabeltann\output', 'output')
+##	fuck = fuck.replace(r'\\qfile02.qvisten.no\rendertemp\purgatory\sabeltann\output', 'output')
+##	fitte = Path(v.path_root, fuck)
+##	#print fitte.parent.exists(), fitte.parent
 
 if __name__=='__main__':
 	action = sys.argv[1]
