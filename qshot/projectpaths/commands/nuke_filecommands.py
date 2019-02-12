@@ -159,8 +159,12 @@ class NukeActions(QtCore.QObject):
 		                     self.cleanup_files, self._nukeVersions_sm)
 
 
-	def _createResubmitActions(self):
+	def _createQubeSubmitActions(self):
 		app = qshot._get_app_from_parent(self.parent())
+		qth.makeAction(self.menu, "Submit Slap Comp",
+		               lambda: self.signal_command.emit('submit_slapcomp_render',
+		                                                {'entities': self.shots}),
+		               icon=qicons.qshot.slap)
 		qth.makeAction(self.menu, "Resubmit Comp Render",
 	                   lambda: self.signal_command.emit('resubmit_comp_render',
 	                                                    {'entities': [self.shot],

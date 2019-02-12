@@ -109,8 +109,13 @@ class QshotApp(_qshot_core.Application):
 			self.show_warning('Gui render on farm not implemented')
 			return
 		import qshot.programs.nuke.resubmit_comp_render as resubmit
-		reload(resubmit)
 		resubmit.resubmit_comp_render(entities, batch, create_new_version, self)
+
+	def submit_slapcomp_render(self, entities): # FIXME 7663 crappy signal_command
+		if isinstance(entities, dict):
+			entities = entities['entities'] # blarrgh
+		import qshot.entities.shot.page.shot_actions as actions
+		actions.submit_slapcomp(self.window, entities=entities)
 
 
 	#---------------------------------------------------------------------------

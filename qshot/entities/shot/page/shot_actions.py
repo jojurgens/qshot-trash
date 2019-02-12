@@ -9,6 +9,28 @@ import qshot.config as CONFIG
 from qshot import Path
 
 
+class submit_slapcomp(qshot.Command):
+
+	def main(self):
+		jobs = []
+		try:
+			import qnuke.qube.submit_slap as slap
+		except ImportError:
+			# hack as hack can
+			sys.path.append(r'S:\pipeline\qscripts\qnuke\qnuke-slap')
+			import qnuke.qube.submit_slap as slap
+		for shot in self.args['entities']:
+			jobs.append(slap.submit_slap(shot['projectname'], shot['code'],
+			                             shot['cut_in'], shot['cut_out']))
+		if len(jobs)>2:
+			self.messageBox('info', 'Submitted Qube jobs %i-%i'
+			                % (jobs[0]['id'], jobs[-1]['id']))
+		else:
+			self.messageBox('info', 'Submitted Qube job%s %s'
+			                % ('' if len(jobs)==1 else 's',
+			                   ', '.join(map(str, [j['id'] for j in jobs]))))
+
+
 class open_takefolder(qshot.Command):
 	_extra_report_data = ['entity_info', 'takefolder']
 
