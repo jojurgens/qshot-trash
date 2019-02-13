@@ -79,7 +79,7 @@ class ColumnListWidget(XListWidget):
 
 
 class ColumnsDialog(QtGui.QDialog):
-	goForItBaby = QtCore.Signal(list)
+	goForItBaby = QtCore.Signal(bool, list)
 	changedSelection = QtCore.Signal(bool, list)
 
 	def __init__(self, parent, entity_type, project_id, selectedOnly=False):
@@ -149,13 +149,14 @@ class ColumnsDialog(QtGui.QDialog):
 
 	def accept(self):
 		items = self.listWidget.selectedData()
-		self.goForItBaby.emit(items)
+		self.goForItBaby.emit(self.selectedRows.isChecked(), items)
 		QtGui.QMessageBox.information(self, 'Yep yep yep',
 		                              'Copied data to clipboard',
 		                              QtGui.QMessageBox.Ok)
 		self.close()
 
 
+import weakref
 def exportGridData(grid, copyColumns=None, visibleOnly=True, selectedOnly=False,
                  setClipboard=True, selectColumns=True):
 	view = grid.viewManager.gridView
@@ -173,13 +174,19 @@ def exportGridData(grid, copyColumns=None, visibleOnly=True, selectedOnly=False,
 		dialog = ColumnsDialog(grid.VIEW, allRows[0]['entity_type'],
 		                       allRows[0]['project_id'],
 		                       selectedOnly)
-		dialog.goForItBaby.connect(
-		    lambda columns: doCopy(columns, allRows))
+
+		def callback(selectedOnly, columns):
+			data = selectedRows if selectedOnly else allRows
+			doCopy(columns, data, setClipboard=True)
+
+		dialog.goForItBaby.connect(callback)
+		grid.VIEW._copyDataDialog = weakref.proxy(dialog)
 
 		def showPreview(selectedOnly, columns):
 			data = selectedRows if selectedOnly else allRows
 			text = doCopy(columns, data, setClipboard=False)
 			dialog.preview.setPlainText(text)
+
 		dialog.changedSelection.connect(lambda *x: showPreview(*x))
 		showPreview(selectedOnly, dialog.listWidget.selectedData())
 		dialog.exec_()
@@ -226,7 +233,7 @@ def doCopy(columns, sourceData, setClipboard=True):
 	text.extend(['\t'.join(row) for row in rows])
 	text = '\n'.join(text)
 
-	##if setClipboard:
-	clipboard = QtGui.QApplication.clipboard()
-	clipboard.setText(text)
+	if setClipboard:
+		clipboard = QtGui.QApplication.clipboard()
+		clipboard.setText(text)
 	return text
