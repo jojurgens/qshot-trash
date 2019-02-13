@@ -158,7 +158,7 @@ class ColumnsDialog(QtGui.QDialog):
 
 def exportGridData(grid, copyColumns=None, visibleOnly=True, selectedOnly=False,
                  setClipboard=True, selectColumns=True):
-	view = grid.VIEW
+	view = grid.viewManager.gridView
 
 	columnList = view.columns()
 	if visibleOnly:
@@ -166,15 +166,15 @@ def exportGridData(grid, copyColumns=None, visibleOnly=True, selectedOnly=False,
 	else:
 		columnConfigs = columnList.getColumns(hidden=True)
 
-	selectedRows = sourceData = [x.sourcedata for x in view.getSelected()]
+	selectedRows = [x.sourcedata for x in view.getSelected()]
 	allRows = grid.sourceData()
 
 	if selectColumns and not copyColumns:
 		dialog = ColumnsDialog(grid.VIEW, allRows[0]['entity_type'],
-		                       sourceData[0]['project_id'],
+		                       allRows[0]['project_id'],
 		                       selectedOnly)
 		dialog.goForItBaby.connect(
-		    lambda columns: doCopy(columns, sourceData))
+		    lambda columns: doCopy(columns, allRows))
 
 		def showPreview(selectedOnly, columns):
 			data = selectedRows if selectedOnly else allRows
