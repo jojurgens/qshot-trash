@@ -13,6 +13,8 @@ class ColumnListWidget(XListWidget):
 	    'default': ['version_latest'],
 	    'Note': ['project_entity','Auth/Date',
 	             'project_entity', 'summary'],
+	    'Version': ['_html_summary_dates','_html_summary_frames',
+	                'path_root', 'path_base', 'path_fullres', 'path_2']
 	    }
 	forceColumns = {
 	    'default': ['id'],
@@ -34,7 +36,7 @@ class ColumnListWidget(XListWidget):
 	             'days_adjust',
 	             'remaining',
 	             'projectname',
-	             'link_type']
+	             'link_type'],
 	    }
 
 	def __init__(self, parent, view, entity_type, project_id):
@@ -49,16 +51,23 @@ class ColumnListWidget(XListWidget):
 		exclude = self.excludeColumns.get(entity_type, []) + self.excludeColumns['default']
 
 		for i, c in enumerate(view.columns().getColumns(hidden=True)):
-			if c.datatype in ('thummail', 'filmstrip','task')\
-			   or c.code in ('version_latest','Summary','Project/Entity','Auth/Date')\
-			   or '_html_summary_' in c.code:
+			code = c.code
+			if any([
+			    c.datatype in ('thumbnail', 'filmstrip','task'),
+			    code in (' ', 'version_latest','Summary','Project/Entity','Auth/Date'),
+			    (code.endswith('_in_tc') or code.endswith('_out_tc')),
+			    c.private,
+			    code in exclude,
+			    (c.columnGroup=='Auditing'
+			     and code not in ('created_at', 'updated_at', 'created_by_str', 'updated_by_str')),
+			   '_html_summary_' in code]):
 				continue
 
 			item = XListWidgetItem(c.nicename)
 			item.setData(1, c)
 			widget.addItem(item)
 			self.items.append(item)
-			if (c.code in visibleColumns and c.code not in exclude) or c.code in force:
+			if code in visibleColumns or code in force:
 				item.setSelected(True)
 		self.changedSelection.emit(self.selectedData())
 
@@ -70,15 +79,14 @@ class ColumnListWidget(XListWidget):
 
 
 class ColumnsDialog(QtGui.QDialog):
-	goForItBaby = QtCore.Signal(list)
+	goForItBaby = QtCore.Signal(bool, list)
 	changedSelection = QtCore.Signal(bool, list)
 
-	def __init__(self, parent, entity_type, project_id, **kwargs):
+	def __init__(self, parent, entity_type, project_id, selectedOnly=False):
 		super(ColumnsDialog, self).__init__(parent)
-		#self.view = view
-		self.build(entity_type, project_id)
+		self.build(entity_type, project_id, selectedOnly)
 
-	def build(self, entity_type, project_id):
+	def build(self, entity_type, project_id, selectedOnly):
 		self.setWindowTitle("Select Columns")
 		self.setWindowIcon(qicons.icons.very_happy.QIcon)
 		self.resize(900, 700)
@@ -102,8 +110,6 @@ class ColumnsDialog(QtGui.QDialog):
 				self.preview = qtw.TextBrowser(self,
 				                               styleSheet='font: 9pt "courier";',
 				                               wordWrapMode = QtGui.QTextOption.NoWrap)
-				#self.preview.setWordWrapMode(QtGui.QTextOption.NoWrap)
-				#mainLayout.addWidget(self.preview)
 
 				with qtw.HBoxLayout() as bottomLay:
 					self.selectedRows = qtw.RadioButton(self,
@@ -112,14 +118,15 @@ class ColumnsDialog(QtGui.QDialog):
 					self.allRows = qtw.RadioButton(self,
 					                               text='All Rows',
 					                               clicked = lambda x: self._emitChangedSelection())
+					if selectedOnly:
+						self.selectedRows.setChecked(True)
+					else:
+						self.allRows.setChecked(True) # damnit
 
 					self.buttonBox = qtw.DialogButtonBox(self,
 					                                     orientation = Qt.Horizontal,
 					                                     accepted = self.accept,
 					                                     rejected = self.close)
-					#self.buttonBox.accepted.connect(self.accept)
-					#self.buttonBox.rejected.connect(self.close)
-
 				lay2.addItem(QtGui.QSpacerItem(1, 1,
 			                                   QtGui.QSizePolicy.Expanding,
 			                                   QtGui.QSizePolicy.Fixed))
@@ -134,16 +141,17 @@ class ColumnsDialog(QtGui.QDialog):
 
 	def accept(self):
 		items = self.listWidget.selectedData()
-		self.goForItBaby.emit(items)
+		self.goForItBaby.emit(self.selectedRows.isChecked(), items)
 		QtGui.QMessageBox.information(self, 'Yep yep yep',
 		                              'Copied data to clipboard',
 		                              QtGui.QMessageBox.Ok)
 		self.close()
 
 
+import weakref
 def exportGridData(grid, copyColumns=None, visibleOnly=True, selectedOnly=False,
                  setClipboard=True, selectColumns=True):
-	view = grid.VIEW
+	view = grid.viewManager.gridView
 
 	columnList = view.columns()
 	if visibleOnly:
@@ -151,26 +159,31 @@ def exportGridData(grid, copyColumns=None, visibleOnly=True, selectedOnly=False,
 	else:
 		columnConfigs = columnList.getColumns(hidden=True)
 
-	if selectedOnly:
-		sourceData = [x.sourcedata for x in view.getSelected()]
-	else:
-		sourceData = grid.sourceData()
+	selectedRows = [x.sourcedata for x in view.getSelected()]
+	allRows = grid.sourceData()
 
 	if selectColumns and not copyColumns:
+		dialog = ColumnsDialog(grid.VIEW, allRows[0]['entity_type'],
+		                       allRows[0]['project_id'],
+		                       selectedOnly)
 
-		dialog = ColumnsDialog(grid.VIEW, sourceData[0]['entity_type'],
-		                       sourceData[0]['project_id'])
-		dialog.goForItBaby.connect(
-		    lambda columns: doCopyBaboom(columns, sourceData))
+		def callback(selectedOnly, columns):
+			data = selectedRows if selectedOnly else allRows
+			doCopy(columns, data, setClipboard=True)
+
+		dialog.goForItBaby.connect(callback)
+		grid.VIEW._copyDataDialog = weakref.proxy(dialog)
 
 		def showPreview(selectedOnly, columns):
-			text = doCopyBaboom(columns, sourceData, setClipboard=False)
+			data = selectedRows if selectedOnly else allRows
+			text = doCopy(columns, data, setClipboard=False)
 			dialog.preview.setPlainText(text)
+
 		dialog.changedSelection.connect(lambda *x: showPreview(*x))
 		showPreview(selectedOnly, dialog.listWidget.selectedData())
 		dialog.exec_()
 
-def doCopyBaboom(columns, sourceData, setClipboard=True):
+def doCopy(columns, sourceData, setClipboard=True):
 	headers = [c.nicename for c in columns]
 	rows = []
 	for row in sourceData:
@@ -207,11 +220,6 @@ def doCopyBaboom(columns, sourceData, setClipboard=True):
 					value = '"%s"' % value
 			data.append(value)
 		rows.append(data)
-
-##		import qshot.lib.prettytable
-##		table = qshot.lib.prettytable.PrettyTable(headers)
-##		for row in rows:
-##			table.add_row(row)
 
 	text = ['\t'.join(headers)]
 	text.extend(['\t'.join(row) for row in rows])
