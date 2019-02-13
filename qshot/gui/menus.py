@@ -757,14 +757,14 @@ class SelectionMenu(QtGui.QMenu):
 
 
 class CopyMenu(QtGui.QMenu):
-	useSelectedRows = True
+	useSelectedRows = False
 	signal_copyUrl = QtCore.Signal(str)
 
 	def __init__(self, parent, config_page):
 		super(CopyMenu, self).__init__(parent)
 		self.config_page = config_page
 		self.page_type = self.parent().first['sourcedata']['entity_type']
-		view = self.parent().parent()
+		view = self.parent().parent() # damnit
 
 		if self.page_type in ('Shot','Asset')\
 		   and qshot.BETA_26['copy_paste']:
@@ -801,7 +801,8 @@ class CopyMenu(QtGui.QMenu):
 	               lambda *x: view.CONTROLLER.exportGridData(view = view,
 		                                                     visibleOnly = True,
 		                                                     selectedOnly = self.useSelectedRows,
-		                                                     setClipboard = True))
+		                                                     setClipboard = True),
+		           icon = qicons.gui.columns)
 ##		makeAction(self, 'Copy All Columns',
 ##		           lambda *x: self._copyColumns(visibleOnly=False))
 		self.addSeparator()
@@ -833,14 +834,15 @@ class CopyMenu(QtGui.QMenu):
 		self.addSeparator()
 
 		self.copyOptions = {}
+
 		a1 = makeAction(self, 'Use Selected Rows',
 		                lambda *x: self.setUseSelectedRows(True),
-		                checkable=True, checked=self.useSelectedRows)
+		                checkable=True,
+		                checked=self.useSelectedRows)
 		a2 = makeAction(self, 'Use All Rows',
 		                lambda *x: self.setUseSelectedRows(False),
 		                checkable=True,
-		                checked=not self.useSelectedRows,
-		                enabled = False)
+		                checked=not self.useSelectedRows)
 		self.copyOptions = QtGui.QActionGroup(self, exclusive=True)
 		self.copyOptions.addAction(a1)
 		self.copyOptions.addAction(a2)
@@ -856,7 +858,7 @@ class CopyMenu(QtGui.QMenu):
 		if self.useSelectedRows:
 			return [x.sourcedata for x in self.parent().selected]
 		else:
-			return [it._sourceData_ for it in self.parent().parent().getItems()]
+			return self.parent().parent().CONTROLLER.sourceData()
 
 	def copyNames(self, comma_separated=False):
 		codes = [x['code'] for x in self.getData()]
