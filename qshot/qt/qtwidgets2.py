@@ -143,3 +143,25 @@ class PushButton(QtGui.QPushButton, Base):
 				parent = None
 		QtGui.QPushButton.__init__(self, parent)
 		Base.__init__(self, text=text, **kwargs)
+
+class RadioButton(QtGui.QRadioButton, Base):
+	def __init__(self, parent, value=None, **kwargs):
+		QtGui.QRadioButton.__init__(self, parent)
+		kwargs['checked'] = value not in (None, False, 0)
+		Base.__init__(self, **kwargs)
+
+class TextBrowser(QtGui.QTextBrowser, Base):
+	def __init__(self, parent, **kwargs):
+		if 'value' in kwargs:
+			raise qshot.ArgumentError("'value' must be passed as 'richText' or 'plainText'")
+		QtGui.QSpinBox.__init__(self, parent)
+		Base.__init__(self, **kwargs)
+
+class DialogButtonBox(QtGui.QDialogButtonBox, Base):
+	def __init__(self, parent,
+	             standardButtons = (QtGui.QDialogButtonBox.Ok |  QtGui.QDialogButtonBox.Cancel),
+	             **kwargs):
+		QtGui.QDialogButtonBox.__init__(self, parent)
+		kwargs['standardButtons'] = standardButtons
+		Base.__init__(self, **kwargs)
+
