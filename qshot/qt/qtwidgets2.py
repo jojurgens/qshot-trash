@@ -1,3 +1,4 @@
+
 """
 Build Qt widgets in a declarative style.
 
@@ -31,8 +32,25 @@ Will build a layout like this: ::
 
 The last *a3* `QPushButton` will not be added to the layout, since standard
 Qt widgets do not support the context.
-"""
 
+All widgets allow passing (most) setters as keyword arguments. Instead of...
+
+    layout = QtGui.QVBoxLayout()
+    layout.setMargin(10)
+    button = QtGui.QPushButton(self)
+    button.setText('Hello')
+    button.setFlat(True)
+    button.clicked.connect(mycallback)
+    layout.addWidget(button)
+
+... you can do this: ::
+
+    layout = QtGui.QVBoxLayout(margin=10)
+    button = PushButton(self, parentLayout=layout,
+                        text = 'hello',
+                        flat = True
+                        clicked = mycallback)
+"""
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 _FUNKY_PARENTING = True
@@ -45,7 +63,7 @@ class Base(object):
 		self._validateArguments()
 		if objectName:
 			self.setObjectName(objectName)
-		self.print_(' # %s' % self)
+		self._print(' # %s' % self)
 
 		# ---------------------------------------------------------------------
 
@@ -87,7 +105,7 @@ class Base(object):
 			k
 			#if 'function <lambda>' in str(v):
 			#	signal = getattr(self, k)
-			#	self.print_('.%s.connect(%s)' % (k, v), '  ')
+			#	self._print('.%s.connect(%s)' % (k, v), '  ')
 			#	signal.connect(v)
 			#	continue
 			name = str(getattr(self, k, None))
@@ -96,7 +114,7 @@ class Base(object):
 				# we will try our best to figure out that the argument is a signal.
 				# This has not been tested that much
 				signal = getattr(self, k)
-				self.print_('.%s.connect(%s)' % (k, v), '  ')
+				self._print('.%s.connect(%s)' % (k, v), '  ')
 				signal.connect(v)
 				continue
 
@@ -107,9 +125,9 @@ class Base(object):
 					self.blockSignals(False)
 				return
 			if isinstance(v, basestring):
-				self.print_(".set%s('%s')" % (funcName, v), '   ')
+				self._print(".set%s('%s')" % (funcName, v), '   ')
 			else:
-				self.print_(".set%s(%s)" % (funcName, v), '   ')
+				self._print(".set%s(%s)" % (funcName, v), '   ')
 
 			if isinstance(v, (list,tuple)):
 				# Just stupidly attempt to call methods that may or may not take
@@ -172,7 +190,7 @@ class Base(object):
 		else:
 			raise AttributeError(k)
 
-	def print_(self, text='', prefix=''):
+	def _print(self, text='', prefix=''):
 		if _PRINTING:
 			print("{depth}{prefix}<{className} '{objectName}'>{text}"
 				  .format(prefix=prefix,
@@ -216,13 +234,13 @@ class _LayoutBase(Base):
 			self.addWidget(w)
 
 	def __enter__(self):
-		##self.print_(" ENTER (%i layouts)" % len(Base.LAYOUTS))
+		##self._print(" ENTER (%i layouts)" % len(Base.LAYOUTS))
 		Base.LAYOUTS.append(self)
 		return self
 
 	def __exit__(self, *x):
 		Base.LAYOUTS.pop(-1)
-		##self.print_(" LEAVE (%i layouts)" % len(Base.LAYOUTS))
+		##self._print(" LEAVE (%i layouts)" % len(Base.LAYOUTS))
 
 
 class HBoxLayout(QtGui.QHBoxLayout, _LayoutBase):
@@ -292,6 +310,28 @@ class SpinBox(QtGui.QSpinBox, Base):
 	def __init__(self, parent, value=None, **kwargs):
 		QtGui.QSpinBox.__init__(self, parent)
 		Base.__init__(self, value=value, **kwargs)
+
+class RadioButton(QtGui.QRadioButton, Base):
+	def __init__(self, parent, value=None, **kwargs):
+		QtGui.QRadioButton.__init__(self, parent)
+		kwargs['checked'] = value
+		Base.__init__(self, **kwargs)
+
+class TextBrowser(QtGui.QTextBrowser, Base):
+	def __init__(self, parent, **kwargs):
+		if 'value' in kwargs:
+			raise qshot.ArgumentError("'value' must be passed as 'richText' or 'plainText'")
+		QtGui.QSpinBox.__init__(self, parent)
+		Base.__init__(self, **kwargs)
+
+class DialogButtonBox(QtGui.QDialogButtonBox, Base):
+	def __init__(self, parent,
+	             standardButtons = (QtGui.QDialogButtonBox.Ok |  QtGui.QDialogButtonBox.Cancel),
+	             **kwargs):
+		QtGui.QDialogButtonBox.__init__(self, parent)
+		kwargs['standardButtons'] = standardButtons
+		Base.__init__(self, **kwargs)
+
 
 ##		kwargs.update(locals())
 ##		del(kwargs['self'], kwargs['kwargs'])
