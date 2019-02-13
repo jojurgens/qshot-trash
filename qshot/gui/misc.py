@@ -731,7 +731,7 @@ class Message(QtGui.QDialog):
 		print self.width(), self.height()
 
 
-def showHistoryWindow(parent, entity, standalone=False, column=''):
+def showHistoryWindow(parent, entity_type, entity_id, standalone=False, column=''):
 	LOG.debug(entity_type)
 	import qshot.api.db as db # lazy import
 	import qshot.qgrid2.controller as qgrid_controller
@@ -739,7 +739,6 @@ def showHistoryWindow(parent, entity, standalone=False, column=''):
 	if standalone:
 		qapp = QtGui.QApplication([])
 	from qshot.qgrid2.controller import Controller
-	entity_type, entity_id = entity['entity_type'], entity['id']
 
 	columns = []
 	column_widths = {'attribute_name': 106,
@@ -784,12 +783,12 @@ def showHistoryWindow(parent, entity, standalone=False, column=''):
 ##		custcols = dict((k.split('/')[-1], v) for k,v in custcols.items())
 ##	else:
 ##		custcols = None
-
+	column_clause = (" AND attribute_name='%s'" % column) if column else ''
 	query = ("SELECT id, user, created_at, event_type, entity_type, entity_name, "
 	         "attribute_name, old_value, new_value, description FROM eventlog "
-	         "WHERE entity_type='%s' AND entity_id=%s %s "
-	         "AND attribute_name NOT IN ('_thumbnail','_metadata') "
-	         "ORDER BY ID desc") % (entity_type, entity_id, column)
+	         "\nWHERE entity_type='%s' AND entity_id=%s %s "
+	         "\nAND attribute_name NOT IN ('_thumbnail','_metadata') "
+	         "\nORDER BY ID desc") % (entity_type, entity_id, column_clause)
 	data = db.execute(query)
 
 	for d in data:

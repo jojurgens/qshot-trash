@@ -369,7 +369,8 @@ class ViewContextMenu(QtGui.QMenu):
 		import qshot.gui.misc as misc
 		misc.showHistoryWindow(
 		    self.parent().topLevelWidget(),
-		    self.first.sourcedata,
+		    self.first.sourcedata['entity_type'],
+		    self.first.sourcedata['id'],
 		    column =  self.first.kolumnConfig.code)
 
 	def setup_rv_actions(self):
