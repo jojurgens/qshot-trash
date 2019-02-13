@@ -742,13 +742,9 @@ class Controller(QtCore.QObject):
 	def toolBar(self):
 		return self._toolBar
 
-	def copyData(self, visibleOnly=True, selectedOnly=False, setClipboard=False):
+	def exportGridData(self, view, visibleOnly=False, selectedOnly=False, setClipboard=True):
 		import qshot.qgrid2.stuff.copy_data as copy_data
-		copy_data.copyData(self, visibleOnly=visibleOnly,
-		                   selectedOnly=selectedOnly, setClipboard=setClipboard)
-
-	def copyDataBeta(self, visibleOnly=False, selectedOnly=False, setClipboard=True):
-		import qshot.qgrid2.stuff.copy_data as copy_data
-		copy_data.copyDataBeta(self, copyColumns=None, visibleOnly=False,
-		                       selectedOnly=False, setClipboard=True,
-		                       selectColumns=True)
+		reload(copy_data)
+		copy_data.exportGridData(self, copyColumns=None, visibleOnly=False,
+		                         selectedOnly=False, setClipboard=True,
+		                         selectColumns=True)

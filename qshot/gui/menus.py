@@ -843,11 +843,11 @@ class CopyMenu(QtGui.QMenu):
 			makeAction(self, 'Copy Shot Names (comma separated)',
 				       lambda *x: self.copyNames2('shotname', True))
 		self.addSeparator()
-		makeAction(self, 'Copy Column Data',
-		           lambda *x: view.CONTROLLER.copyData(view, setClipboard=True))
-		if qshot.DEV:
-			makeAction(self, 'Copy Column Data Beta',
-			           lambda *x: view.CONTROLLER.copyDataBeta(view, setClipboard=True))
+		makeAction(self, 'Copy Column Data...',
+	               lambda *x: view.CONTROLLER.exportGridData(view = view,
+		                                                     visibleOnly = True,
+		                                                     selectedOnly = self.useSelectedRows,
+		                                                     setClipboard = True))
 ##		makeAction(self, 'Copy All Columns',
 ##		           lambda *x: self._copyColumns(visibleOnly=False))
 		self.addSeparator()
@@ -881,12 +881,12 @@ class CopyMenu(QtGui.QMenu):
 		self.copyOptions = {}
 		a1 = makeAction(self, 'Use Selected Rows',
 		                lambda *x: self.setUseSelectedRows(True),
-		                checkable=True, checked=self.useSelectedRows)
+		                checkable=True,
+		                checked=self.useSelectedRows)
 		a2 = makeAction(self, 'Use All Rows',
 		                lambda *x: self.setUseSelectedRows(False),
 		                checkable=True,
-		                checked=not self.useSelectedRows,
-		                enabled = False)
+		                checked=not self.useSelectedRows)
 
 		self.copyOptions = QtGui.QActionGroup(self)
 		self.copyOptions.setExclusive(True)
