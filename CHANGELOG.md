@@ -104,37 +104,52 @@ January 2019
 
 
 2.7.6
-==================================================
-December 2018
+================
 
+* Notes
+  - Show Shot notes on seq page
+  - Note.set_task_step() - Change auto create default to True
+  - Automatically reassign note to corresponding task when step is changed.
+    Create a new task if no task exists with that step.
+  - Fixed joinedload of replies on notes* Filter notes by date
+  - Show shot notes on seq page
+  - Show warning before closing Seq notes while on Shot page
+  - Bugfix reloading info panel after creating note
+  - Only show warning dialog to Jo about obscure note.id bug
+  - Added Cancel Note Email button
+    https://github.com/qvistenanimation/qshot/issues/54#issue-389725803
+  - Fixed joinedload of replies
+
+* Shot page version filters - also filter by step
 * Disabled stupid hack from Solan2 to drag'n drop notes in order to move them
-* Note.set_task_step() - need a setter to control auto creation of tasks - change auto create default to True
-* Pandas Qube funkiness (restored from Elias)
-* Total ShotStatus rewrite with Pandas
+* Fun with Pandas
 * Make ShotStatus work with sabeltann
 * AssetColumn colors (vfx, vehicles, setdress etc)
+* Cheap int sort hack - just convert back to int in Model.sort()
+
+**2.7.6 updates**
+
+* Allow unc paths when dropping to Gallery. Added projectpaths/hacks.py
+* Added colkey step
+* Kongsberg thumbnail hack
+* TextDialog
+* Save/restore QLaunch settings
+* Added Maya Beta button (uses studio-dev)
+* Logging
+* qstart - use new system
+* output/comp hack
+* Knutsen ShotForm
+* Added Nuke dev to launcher menu
+* Optionally load footage from qfile02
+
+
 * Support for clothsim, hairsim versions
 * Show correct version of LogWindow
   (https://github.com/qvistenanimation/qshot/issues/56)
 * Drag'n drop from Gallery
 * Better db uptime display
-* dbconfig.show_render_page
+* dbconfig.show_render_pagex
 
-**Notes**
-* Haha, seq notes query!
-* Cheap int sort hack - just convert back to int in Model.sort()
-* Add shotname in front of note subject on seq page
-* Show note count on sequence page
-* Automatically reassign note to corresponding task when step is changed. Create a new task if no task exists with that step.
-* Maintenance - set_note_count
-* Filter notes by date
-* Show shot notes on seq page
-* Show warning before closing Seq notes while on Shot page
-* Bugfix reloading info panel after creating note
-* Only show warning dialog to Jo about obscure note.id bug
-* Added Cancel Note Email button
-  https://github.com/qvistenanimation/qshot/issues/54#issue-389725803
-* Fixed joinedload of replies on notes died
 
 **Files & Paths**
 * Fixed create Maya scene bug (https://github.com/qvistenanimation/qshot/issues/55)

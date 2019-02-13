@@ -45,8 +45,8 @@ class ColumnListWidget(XListWidget):
 
 		columnList = view.columns()
 		visibleColumns = [x.code for x in view.columns().getVisible()]
-		force = self.forceColumns.get(entity_type, {}) + self.forceColumns['default']
-		exclude = self.excludeColumns.get(entity_type, {}) + self.excludeColumns['default']
+		force = self.forceColumns.get(entity_type, []) + self.forceColumns['default']
+		exclude = self.excludeColumns.get(entity_type, []) + self.excludeColumns['default']
 
 		for i, c in enumerate(view.columns().getColumns(hidden=True)):
 			if c.datatype in ('thummail', 'filmstrip','task')\
@@ -61,7 +61,6 @@ class ColumnListWidget(XListWidget):
 			if (c.code in visibleColumns and c.code not in exclude) or c.code in force:
 				item.setSelected(True)
 		self.changedSelection.emit(self.selectedData())
-
 
 	def selectionChanged(self, *selection):
 		self.changedSelection.emit(self.selectedData())
@@ -139,7 +138,7 @@ class ColumnsDialog(QtGui.QDialog):
 		QtGui.QMessageBox.information(self, 'Yep yep yep',
 		                              'Copied data to clipboard',
 		                              QtGui.QMessageBox.Ok)
-		#self.close()
+		self.close()
 
 
 def exportGridData(grid, copyColumns=None, visibleOnly=True, selectedOnly=False,
@@ -217,7 +216,6 @@ def doCopyBaboom(columns, sourceData, setClipboard=True):
 	text = ['\t'.join(headers)]
 	text.extend(['\t'.join(row) for row in rows])
 	text = '\n'.join(text)
-	print text
 
 	if setClipboard:
 		clipboard = QtGui.QApplication.clipboard()

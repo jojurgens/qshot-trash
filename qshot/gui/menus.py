@@ -804,14 +804,14 @@ class SelectionMenu(QtGui.QMenu):
 
 
 class CopyMenu(QtGui.QMenu):
-	useSelectedRows = True
+	useSelectedRows = False
 	signal_copyUrl = QtCore.Signal(str)
 
 	def __init__(self, parent, config_page):
 		super(CopyMenu, self).__init__(parent)
 		self.config_page = config_page
 		self.page_type = self.parent().first['sourcedata']['entity_type']
-		view = self.parent().parent()
+		view = self.parent().parent() # damnit
 
 		if self.page_type in ('Shot','Asset') and CONFIG.debug2.copy_paste:
 			self._copyLinkAction = makeAction(self, "Copy Qshot Link  (control+C)",
@@ -847,7 +847,8 @@ class CopyMenu(QtGui.QMenu):
 	               lambda *x: view.CONTROLLER.exportGridData(view = view,
 		                                                     visibleOnly = True,
 		                                                     selectedOnly = self.useSelectedRows,
-		                                                     setClipboard = True))
+		                                                     setClipboard = True),
+		           icon = qicons.gui.columns)
 ##		makeAction(self, 'Copy All Columns',
 ##		           lambda *x: self._copyColumns(visibleOnly=False))
 		self.addSeparator()
@@ -879,6 +880,7 @@ class CopyMenu(QtGui.QMenu):
 		self.addSeparator()
 
 		self.copyOptions = {}
+
 		a1 = makeAction(self, 'Use Selected Rows',
 		                lambda *x: self.setUseSelectedRows(True),
 		                checkable=True,
@@ -905,7 +907,7 @@ class CopyMenu(QtGui.QMenu):
 			return [x.sourcedata for x in self.parent().selected]
 		else:
 			return [it.itemRowSourceData
-			        for it in self.parent().parent().getItems()]
+			        for it in self.parent().parent().getItems()] # 2.7.7: self.parent().parent().CONTROLLER.sourceData()
 
 	def copyNames(self, comma_separated=False):
 		codes = [x['code'] for x in self.getData()]

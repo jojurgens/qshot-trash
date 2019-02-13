@@ -57,7 +57,7 @@ def CODE(projectname, step, shotname, path):
 	"""	Big and messy function that figures out the name, code and layer for given
 	version. This contains a lot of obsolete code from Knutsen, and needs a
 	big cleanup as soon as possible"""
-	if step in ('cache_anim', 'assetsim', 'hairsim', 'clothsim'):
+	if step in ('cache_anim', 'assetsim', 'hairsim', 'clothsim', 'slap'):
 		path = Path(path)
 		return path.split('/')[-3], path.stem.split('.%0')[0], 'main'
 
@@ -549,7 +549,7 @@ def extract_render_passes(imseqs):
 
 
 ##@_timing
-def _path_banana(projectdir, path_full):
+def _make_path_relative(projectdir, path_full):
 	path_root = projectdir
 	path_full = path_full.replace('\\','/')
 	if path_root not in path_full:
@@ -609,7 +609,7 @@ def save_versions(projectdir,
 	del(db_versions)
 
 	for v in versions_on_disk:
-		v.path_root, v.path_base = _path_banana(projectdir, v.path_full)
+		v.path_root, v.path_base = _make_path_relative(projectdir, v.path_full)
 
 		# todo 2014-10-03 normalize, use some qpath.compare function?
 		db_version = db_version_dict.get(v.path_base.lower())
@@ -690,6 +690,14 @@ def save_versions(projectdir,
 			if db_version.sequence_id != shot.sequence_id:
 				version_args['sequence_id'] = shot.sequence_id
 				UPDATES.append(['sequence_id', shot.sequence_id])
+
+		if os.getenv('QBJOBID'):
+			if db_version.comment:
+				comments = db_version.comment.split(';')
+			else:
+				comments = []
+			comments.append('job:%s' % os.getenv('QBJOBID'))
+			version_args['comment'] = ';'.join(sorted(set(comments)))
 
 		if 'sequence' in version_args and 'sequence_id' in version_args and not sequence:
 			# old bugfix - what the hell is this for

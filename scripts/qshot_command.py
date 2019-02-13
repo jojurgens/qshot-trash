@@ -7,15 +7,15 @@ BETA = 'C:\\qvisten_pipeline\\qshot_testing\\qshot-3\\'
 
 COMMANDS = {
     'gui':     ROOT + r"\qshot_main.pyw",
-    '2':       ROOT + r"'\qshot_main.pyw",
+    'qshot2':  ROOT + r"'\qshot_main.pyw",
     'qshot':   ROOT + r"'\qshot_main.pyw",
-    '3':       r"C:\qvisten_pipeline\qshot_testing\qshot-3\qshot_main.pyw",
+    'qshot3':  BETA + "\qshot_main.pyw",
     #'dev':     r"C:\qvisten_pipeline\qshot_testing\qshot-3\qshot_main.pyw",
     #'loader':  BETA + r"qshot_loader.pyw",
     #'config':  BETA + r"qshot_config.pyw",
     #'status':  ROOT + r"qshot\apps\task_status.pyw",
     #'bug':     ROOT + r"qshot\apps\bug_report\bug_report.py",
-    'log':     ROOT + r"\external\logview\logview3.pyw",
+    'log':     BETA + r"\external\logview\MAIN.pyw",
     'launcher':ROOT + r"\qshot\apps\qtray\launcher.pyw",
     'launch':  ROOT + r"qshot\apps\qtray\launcher.pyw",
     'qtray':   ROOT + r"qshot\apps\qtray\qtray.pyw",
@@ -59,15 +59,6 @@ def command_help(arg_error=False):
 
 	#print '\nTo launch web pages, use: qwiki, qmon, spiceworks, licenses, install'
 
-##	mayas = sorted(maya_versions().keys())
-##	print """
-##To start Maya, write `qshot maya VERSION` where VERSION
-##can be any of the following:
-##
-##%s
-##
-##For example: `qshot maya elias`""" % ('    ' + '\n    '.join(mayas))
-
 	if arg_error:
 		raw_input('\n\nPress Enter to quit')
 		print '-'*80
@@ -107,21 +98,7 @@ def main():
 		print '\nOh, no!'
 		return
 
-##	if not command_help(arg_error=len(sys.argv)==2):
-##		print 'nada bing'
-##		return
-
-##	if len(sys.argv)==2:
-##		return
-##	for k1, k2 in [('launch','launcher'),
-##                   ('qshot','gui'),
-##                   ('load','loader')]:
-##		COMMANDS[k1] = COMMANDS[k2]
-
-
-	if arg == 'maya':
-		run_maya(sys)
-	elif arg =='killpython':
+	if arg =='killpython':
 		os.system("taskkill /im pythonw.exe /f")
 		os.system("taskkill /im python.exe /f")
 		time.sleep(0.5)
@@ -145,55 +122,6 @@ def main():
 
 	else:
 		command_help(True)
-
-def maya_versions():
-	if not os.path.exists(r'S:\pipeline\qscripts\qscripts_current\qscripts'):
-		return {}
-	import imp
-	x = imp.load_module('qtray_maya_versions',
-                    *imp.find_module('qtray_maya_versions',
-                                    [r'S:\pipeline\qscripts\qscripts_current\qscripts']))
-	MAYA_VERSIONS = {}
-	for k,v in x.MAYA_VERSIONS:
-		k = k.lower().replace(' ', '_').replace('/', '_')\
-	                                   .replace('maya_201', '201')\
-	                                   .replace('qscripts_beta', 'beta')
-		MAYA_VERSIONS[k] = v
-	return MAYA_VERSIONS
-
-def maya_help(versions=None):
-	versions = versions or maya_versions()
-	print '    ' + '\n    '.join(sorted(versions.keys()))
-
-def run_maya(sys):
-	MAYA_VERSIONS = maya_versions()
-
-	if len(sys.argv)==3:
-		print 'Available Maya versions:'
-		print '    ' + '\n    '.join(sorted(MAYA_VERSIONS.keys()))
-	else:
-		arg2 = sys.argv[3].lower().replace(' ', '_')
-		if arg2 == 'dev':
-			os.startfile(r"C:\qvisten_pipeline\maya_dev.bat")
-		elif arg2 == 'custom':
-			os.startfile(r"S:\pipeline\qscripts\qscripts_current\qscripts\apps\maya\startup\set_maya_env.pyw")
-			return
-
-		if arg2 in ('start','current','2016'):
-			print(r"START s:\pipeline\programfiles\maya2016_beta.bat")
-			os.system(r"s:\pipeline\programfiles\maya2016_beta.bat")
-		elif arg2 == 'beta':
-			print(r"START s:\pipeline\programfiles\maya2016_beta.bat")
-			os.system(r"s:\pipeline\programfiles\maya2016_beta.bat")
-		else:
-
-			if arg2 in MAYA_VERSIONS:
-				print('START '+MAYA_VERSIONS[arg2])
-				os.system(MAYA_VERSIONS[arg2])
-			else:
-				print "\nERROR: Unknown version '%s'" % arg2
-				print 'Available Maya versions:'
-				maya_help(MAYA_VERSIONS)
 
 if __name__=='__main__':
 	main()

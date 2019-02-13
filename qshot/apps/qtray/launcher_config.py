@@ -182,7 +182,7 @@ PROGRAMS = {
 
     'web': {
         'qWiki':          [qicons.logos.google_sites_16,
-                           'https://sites.google.com/a/qvisten.no/qwiki/'],
+                           'https://sites.google.com/qvisten.no/qwiki/home'],
         'Install':        [qicons.actions.install,
                            'http://install.qvisten.no/'],
         'Licenses':       [qicons.icons.info_12,

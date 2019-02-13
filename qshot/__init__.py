@@ -189,6 +189,10 @@ class Command(object):
 		self.args = kwargs
 		if lazy is None:
 			lazy = self._lazy
+		if lazy=='lazyrefactor':
+			lazy = False
+		if lazy is True:
+			qshot.RAISE_HELL('refactoring lazy')
 		if not lazy:
 			#self.before()
 			self.execute()

@@ -70,9 +70,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ('name',           'Name',            'str',    True,     {'hidden': True,'wordwrap': True}),
 		    ('code',           'Code',            'str',    True,     {'html': True, 'dataSetter': dataSetter_code}),
 		    tagEditor.TagColumn(),
-		    ##('comment',        '',                'str',    True,     {'wordwrap': True,
-			##		                                                   'hidden': True,
-			##		                                                   'lineBreaks': True}),
+		    ('comment',        '',                'str',    True,     {'wordwrap': True,
+					                                                   'hidden': True,
+					                                                   'lineBreaks': True}),
 		    ##version_cell.VersionErrorsColumn('errors', 'Errors', columnGroup='Files', hidden=True),
 
 		    ('_html_summary_dates', 'Dates',      'str',    False,    {'html': True}),

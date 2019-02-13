@@ -566,12 +566,16 @@ def _is_up_to_date(what, v, print_=False):
 	if not entry:
 		return False
 	if what == 'thumbnail':
+		if not entry.get('thumbnail_path'):
+			return False
 		thumbnails = [Path(entry['thumbnail_path'] % s)
 	                  for s in entry['thumbnail_sizes']]
 		if any([not x.exists() for x in thumbnails]):
 			return False
 		return all([x.modified().datetime > v.newest for x in thumbnails])
 	else:
+		if not entry.get('filmstrip_path'):
+			return False
 		filmstrip = Path(entry['filmstrip_path'] % 320)
 		return filmstrip.exists() and filmstrip.modified().datetime > v.newest
 

@@ -235,7 +235,7 @@ class LinkedVersionsTab(PagePanel):
 		##if hasattr(self.content, 'SUBTAB_PARENT_ENTITIES_HACK'):
 		parentPageSelected = self.parentSelectedEntities()
 		if parentPageSelected:
-			self.loadPanel(parentPageSelected)
+			self.loadPanel(parentPageSelected, secretArg='strutsetryne')
 
 	def _emitSubTabSelectionChanged(self, data):
 		self.signal_subTabSelectionChanged.emit(self, data)

@@ -314,7 +314,7 @@ class SpinBox(QtGui.QSpinBox, Base):
 class RadioButton(QtGui.QRadioButton, Base):
 	def __init__(self, parent, value=None, **kwargs):
 		QtGui.QRadioButton.__init__(self, parent)
-		kwargs['checked'] = value
+		kwargs['checked'] = value not in (None, False, 0)
 		Base.__init__(self, **kwargs)
 
 class TextBrowser(QtGui.QTextBrowser, Base):
