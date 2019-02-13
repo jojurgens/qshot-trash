@@ -797,8 +797,11 @@ class CopyMenu(QtGui.QMenu):
 			makeAction(self, 'Copy Shot Names (comma separated)',
 				       lambda *x: self.copyNames2('shotname', True))
 		self.addSeparator()
-		makeAction(self, 'Copy Column Data',
-		           lambda *x: view.CONTROLLER.copyData(view, setClipboard=True))
+		makeAction(self, 'Copy Column Data...',
+	               lambda *x: view.CONTROLLER.exportGridData(view = view,
+		                                                     visibleOnly = True,
+		                                                     selectedOnly = self.useSelectedRows,
+		                                                     setClipboard = True))
 ##		makeAction(self, 'Copy All Columns',
 ##		           lambda *x: self._copyColumns(visibleOnly=False))
 		self.addSeparator()
