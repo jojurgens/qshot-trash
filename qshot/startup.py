@@ -19,7 +19,6 @@ __all__ = ['USERNAME',
 USERNAME = os.getenv('USER', os.getenv('USERNAME')).lower()
 DEV   = 'qshot-dev' in __file__   # Just enable various debug functionality, not features
 EXECUTABLE = 'python26-32'
-_QSHOT_STARTED = dt.datetime.now()
 
 if '2.7' in sys.version:
 	if '64-bit' in sys.version or '64 bit' in sys.version:
@@ -218,7 +217,7 @@ class LoggedInUser(object):
 
 # -----------------------------------------------------------------------------
 
-def get_environment(minimal=False, sys_path=True):
+def get_environment(sys_path=True, minimal=False):
 	# C:\Python27\Lib\site-packages\pandas\util\_print_versions.py
 	import sys
 	import qshot
@@ -240,23 +239,19 @@ def get_environment(minimal=False, sys_path=True):
 	if version2 and version2!=version1:
 		version2 += '\n'
 
-	#started = _QSHOT_SESSION['started']
-	#tdelta = dt.datetime.now() - _QSHOT_SESSION['started']
-	import qshot.lib.timedate as td
-
-	uptime = (dt.datetime.now() - _QSHOT_STARTED).seconds
-	#uptime_time_ago_1 = h.time_ago(uptime) # 48 years ago
-	#uptime_time_ago_2 = td.time_ago(uptime) # 47.8 years ago
-	#uptime_time_sec2str_1 = td.sec2str(uptime, shortname=True, strip_seconds=1) # 3 min
-	#uptime_time_sec2str_2 = td.seconds_to_string(uptime) # 3 min, 4 sec
-
+	uptime = (dt.datetime.now() - _qshot_bootstrap._STARTED).seconds
+	if uptime > 3600 * 4:
+		uptime_pretty = '{:.1f} hours'.format(uptime / 60.0 / 60.0)
+		uptime_str = '{} ({:.1f} minutes)'.format(uptime_pretty, uptime / 60.0)
+	else:
+		uptime_str = ('{0:.1f} minutes'.format(uptime / 60.0))
 	data = dict(#qshot_version_string = version1,
 	            qshot_version         = qshot.__version__,
-	            started               = _QSHOT_STARTED,
-	            uptime                = uptime,
-	            uptime_pretty         = td.sec2str(uptime, shortname=True, strip_seconds=1),
+	            started               = _qshot_bootstrap._STARTED,
+	            uptime_seconds        = uptime,
+	            #uptime                = uptime_str,
+	            uptime_pretty         = uptime_str,
 	            sqlalchemy_version    = sqlalchemy.__version__,
-
 	            python_version        = sys.version,
 	            qshot_path            = os.path.dirname(str(qshot).split("'")[3]),
 	            mysqldb_path          = os.path.dirname(str(MySQLdb).split("'")[3]),
@@ -265,24 +260,29 @@ def get_environment(minimal=False, sys_path=True):
 	            syspath2              = syspath2,
 	            mysql_host            = qshot.database_config.hostname,
 	            hostname              = HOSTNAME,
-	            username              = USERNAME)
+	            username              = USERNAME,
+	            user                  = '',
+	            qt_binding            = '',
+	            qt_binding_path       = '',
+	            )
 	try:
 		import qshot.qt
 		data.update({
 	            'qt_binding': qshot.qt.__version__,
 	            'qt_binding_path': qshot.qt.__versiondata__['binding_path']})
+		usr = LoggedInUser.user
+		data['user'] = u'%s (%s/%s)' % (usr.name_os, usr.shortname, usr.id)
 	except:
-		data.update({
-	            'qt_binding': None,
-	            'qt_binding_path': None})
+		pass
 
 	message = ('qshot {qshot_version})\n'
 	           '{qshot_path}\n'
 	           '\n'
 	           'Host Name: {hostname}\n'
 	           'User Name: {username}\n'
+	           'Logged in User: {user}\n'
 	           'Started: {started}\n'
-	           'Uptime: {uptime_pretty} ({uptime} seconds)\n'
+	           'Uptime: {uptime_pretty} ({uptime_seconds} seconds)\n'
 	           '\n'
 	           'DB Server: {mysql_host}'
 	           '\n'
@@ -309,7 +309,7 @@ def get_environment(minimal=False, sys_path=True):
 	        tr('User Name:', data['username']),
 	        tr('Started:', data['started']),
 	        tr('', ''),
-	        tr('Uptime:', '%s (%s seconds)' % (data['uptime_pretty'], data['uptime'])),
+	        tr('Uptime:', '%s (%s seconds)' % (data['uptime_pretty'], data['uptime_seconds'])),
 	        tr('', ''),
 	        tr('Database Server:', data['mysql_host']),
 	        tr('', ''),
@@ -338,12 +338,11 @@ def get_environment(minimal=False, sys_path=True):
 
 	if minimal:
 		keys = ['hostname', 'mysql_host', 'python_version', 'qshot_path',
-		        'qshot_version',  'sqlalchemy_version', 'username']
+		        'qshot_version',  'sqlalchemy_version', 'username', 'uptime_seconds']
 		for k in data.keys():
 			if k not in keys:
 				data.pop(k)
 	return data
-
 
 def check_drive_mapping(mainWindow): # qvisten specific
 	missing = []

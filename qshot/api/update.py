@@ -18,7 +18,7 @@ import qshot.loggers2 as _loggers
 import qshot._timing as _timing
 LOG = _loggers.getLogger('qshot.api.update')
 
-class c(qshot._Constants):
+class constants: # hack, haha
 	CHANGED    = 'changed-x'
 	UNCHANGED  = 'unchanged-x'
 	ENTITY_TYPE= 'entity_type-x'
@@ -26,13 +26,14 @@ class c(qshot._Constants):
 	UNCHANGED2 = 'unchanged'
 	OLD_VALUE  = 'old_value'
 	NEW_VALUE  = 'new_value'
+
 from qshot import constants as qc
 
 
 def batch_update(entity_type,
                  changes,
                  activity = None,
-                 precommit = qshot.C.precommit,
+                 precommit = qc.precommit,
                  declarative = True,
                  events = None,
                  callback = None,
@@ -99,7 +100,7 @@ def batch_update(entity_type,
 		activity = activity.copy()
 		activity.setdefault('data',{})
 		activity['data']['changes'] = sorted(result[qc.api_changedvalue].values(),
-		                                     key=lambda x: (x[c.ENTITY_TYPE], x['code']))
+		                                     key=lambda x: (x[qc.ENTITY_TYPE], x['code']))
 		##activity_record = api_activity.create(activity, commit=False)
 		if not activity.get('name') and not activity.get('code'):
 			activity['code'] = activity['group']
@@ -137,7 +138,7 @@ def batch_update(entity_type,
 
 def batch_update2(changes,
                   activity = '',
-                  precommit = qshot.C.precommit,
+                  precommit = qc.precommit,
                   declarative = True,
                   events = None,
                   callback = None,
@@ -190,15 +191,15 @@ def batch_update2(changes,
 		changes_by_type.setdefault(entry['entity_type'], [])
 		changes_by_type[entry['entity_type']].append(entry)
 
-	result = {c.CHANGED2: [], c.UNCHANGED2: []}
+	result = {constants.CHANGED2: [], constants.UNCHANGED2: []}
 	for entity_type, entity_changes in changes_by_type.items():
 		enttype_result = batch_update(entity_type, changes=entity_changes,
 		                              activity=activity, precommit=precommit,
 		                              events=events, callback=callback,
 		                              commit_for_real=commit_for_real,
 		                              batch_update_activity=batch_update_activity)
-		result[c.CHANGED2].extend(enttype_result[qc.api_changedvalue])
-		result[c.UNCHANGED2].extend(enttype_result[c.UNCHANGED])
+		result[constants.CHANGED2].extend(enttype_result[qc.api_changedvalue])
+		result[constants.UNCHANGED2].extend(enttype_result[constants.UNCHANGED])
 	return result
 
 
@@ -235,8 +236,8 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 
 	result = {
 	    qc.api_changedvalue: {},
-	    c.UNCHANGED: {},
-	    c.ENTITY_TYPE: kwargs['entity_type'],
+	    constants.UNCHANGED: {},
+	    qc.ENTITY_TYPE: kwargs['entity_type'],
 	    'events_logged': kwargs['events']}
 
 	for change in kwargs['changes']:
@@ -267,7 +268,7 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 			if value == value_orig:
 				# Todo 2015-03-24: Improve comparing old and new values when
 				# using datetime (tz, date vs datetime vs string)
-				entry = result[c.UNCHANGED].setdefault(record.id, entry)
+				entry = result[constants.UNCHANGED].setdefault(record.id, entry)
 				entry['columns'][colname] = value
 			else:
 # ------------- Call _set_record_value
@@ -284,10 +285,10 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 					raise qshot.exc.ArgumentError('got multiple entries for column %s on %s %i' \
 				                              % (colname, kwargs['entity_type'], record.id))
 
-				entry['columns'][colname] = {c.OLD_VALUE: value_orig,
-				                             c.NEW_VALUE: value}
-				assert c.CUSTOM_COLUMNS # ide helper
-				entry[qshot.C.api_customcolumn] = setvalue_result[qshot.C.api_customcolumn]
+				entry['columns'][colname] = {constants.OLD_VALUE: value_orig,
+				                             constants.NEW_VALUE: value}
+				assert qc.CUSTOM_COLUMNS # ide helper
+				entry[qc.api_customcolumn] = setvalue_result[qc.api_customcolumn]
 
 	if kwargs['commit']:
 		m.commit()
@@ -298,7 +299,7 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 	# For convenience, result['changed/unchanged'] are dicts keyed by entity id
 	# inside this function, but we want to return them as lists
 	result[qc.api_changedvalue] = sorted(result[qc.api_changedvalue].values(), key=lambda x: x.pop('boohoo'))
-	result[c.UNCHANGED] = sorted(result[c.UNCHANGED].values(), key=lambda x: x.pop('boohoo'))
+	result[constants.UNCHANGED] = sorted(result[constants.UNCHANGED].values(), key=lambda x: x.pop('boohoo'))
 	return result
 
 
@@ -349,7 +350,7 @@ def set_column_value(entity_type, ids, column, value, return_type='dict'):
 		changes.append({'entity_type': entity_type, 'id': id, column: value})
 
 	result = batch_update2(changes, precommit=False)
-	#records = [x['record'] for x in result[c.CHANGED2]]
+	#records = [x['record'] for x in result[constants.CHANGED2]]
 
 	# old verson that does this directly, rather than using batch_update2
 	"""
@@ -374,22 +375,22 @@ def set_column_value(entity_type, ids, column, value, return_type='dict'):
 	# Todo: Return record, entity or just dict? Current default is just dicts.
 	if return_type=='dict':
 ##		extracted = []
-##		for entry in result[c.api_changedvalue]:
+##		for entry in result[qc.api_changedvalue]:
 ##			qshot._CUSTOM_COLUMNS # ide helper
 ##			data = entry['record'].extract()
-##			##if entry[qshot.C.api_customcolumn]:
+##			##if entry[qc.api_customcolumn]:
 ##			##	print( 'custom_column', data['code'])
 ##			##	from properties import fetch_custom_columns
 ##			if entity_type=='Shot':
 ##				from properties import fetch_custom_columns
 ##				fetch_custom_columns(entitylist)
-		result = [r['record'].extract() for r in result[c.CHANGED2]]
+		result = [r['record'].extract() for r in result[constants.CHANGED2]]
 
 		if result and entity_type in m._HAS_CUSTOM_COLUMNS:
 			# Lots of opportunities for optimization here, like only fetching
 			# custcols for entities that have actually changed, and reusing
 			# previously fetched cols for the remaining
-			assert c.CUSTOM_COLUMNS # ide helper
+			assert qc.CUSTOM_COLUMNS # ide helper
 			import properties as api_custcol
 			api_custcol.fetch(result)
 	else:
@@ -412,23 +413,24 @@ def _set_record_value(record, column, value, validate=True, placeholder_hack=Fal
 		return qshot.NULL, None
 
 	if placeholder_hack:
-# ----- Set value on SqlAlchemy record
+		# Set value on SqlAlchemy record --------------------------------------
 		setattr(record, column, value)
 		current_value = qshot.NULL
 
 	elif not hasattr(record, column):
-		# See if this is a custom colum
+		# When no column with given name exists on table, see if it is a custom colum
 		# ToDo: Optionally pass CustomColumn info rather than always having to get it here
 		from qshot.api import ColumnSchemaCache
 		import properties as api_custcol
 		schema = ColumnSchemaCache.get(record.entity_type, record.project, column)
 		if schema:
-# ---------Set CustomColumn value
+			# Set CustomColumn value ------------------------------------------
 			# This will either create a new CustomColumn record, or update the existing one
+			LOG.debug('Set custom column value on %s' % schema.code)
 			custcol = api_custcol.set_data(record, schema, value, commit=False)
 			return {
 		        'current_value': qshot.NULL,
-		        qshot.C.api_customcolumn: custcol
+		        qc.api_customcolumn: custcol
 		        }
 		else:
 			raise qshot.exc.SchemaError("'%s' is not a column on %s" %
@@ -440,4 +442,4 @@ def _set_record_value(record, column, value, validate=True, placeholder_hack=Fal
 		else:
 			setattr(record, column, value)
 	return {'current_value': getattr(record, column),
-	        qshot.C.api_customcolumn: False}
+	        qc.api_customcolumn: False}

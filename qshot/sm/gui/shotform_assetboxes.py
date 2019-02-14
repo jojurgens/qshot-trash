@@ -1,4 +1,5 @@
 # -*- coding: utf-8-*-
+"""This is still in use, but it's old shitcode that should be completely rewritten"""
 
 import time, warnings
 import qshot
@@ -9,7 +10,7 @@ import qshot.api.db as db
 import qshot.api.cache as api_cache
 import qshot.qt.projexui.xmultitagedit as xmultitagedit
 import qshot.qt.projexui.xmultitagedit as xmultitagedit
-from qshot.configg.gui import COLORS
+from qshot.config._stupid_gui_config import COLORS
 import qshot.qt.qthelpers as qth
 import qshot.gui.pages.entity_page
 
@@ -18,8 +19,8 @@ LOG = loggers.getLogger(loggers.getLogName(__file__))
 
 def loadAssetBoxes(self, assets):
 	LOG.debug(','.join([x['code'] for x in assets]))
-
-	if self.app18.page().project['code']=='sabeltann':
+	app = getattr(self, 'app18', getattr(self, 'APP', None))
+	if app.page().project['code'] in ('sabeltann', 'qshot_test_project', 'knutsen2'):
 		assets_by_type = dict((x,[]) for x in ('char','prop','set',
 		                                       'setdress','vfx','vehicle'))
 		for ass in assets:

@@ -1,7 +1,5 @@
 #UPDATE `renderjob` SET `chunks` = SUM(complete, waiting, fucked, running) WHERE chunks = 0;
-#SET 200000 = 200000
-
-UPDATE `renderjob` SET `chunks` = `waiting` +`running` +`fucked` +`complete`  WHERE chunks = 0 AND id > 200000 ;
+UPDATE `renderjob` SET `chunks` = `waiting` +`running` +`fucked` +`complete`  WHERE chunks = 0 AND id > 230000 ;
 
 # eh?
 #UPDATE renderjob AS job1
@@ -11,15 +9,18 @@ UPDATE `renderjob` SET `chunks` = `waiting` +`running` +`fucked` +`complete`  WH
 # SET job1.chunks=job2.chunksum WHERE job1.chunks = 0
 
 
+# somehow this silly thing happened
+UPDATE renderjob SET rendertype = '' WHERE rendertype='0' OR rendertype IS NULL;
+#select * from renderjob where rendertype=''
+
 # ---------------------------------------------------------------------------
 # command
 
 UPDATE renderjob SET rendertype='command'
-WHERE  id > 200000
+WHERE id > 230000
       AND project_done = 0
-      AND rendertype NOT IN ('','qshot','test')
+      AND rendertype NOT IN ('', 'qshot', 'test', 'command')
       AND (`name` LIKE '% move%'
-        OR `name` LIKE '%(qshot, %'
         OR `name` LIKE 'cmdline%'
         OR `name` LIKE ' mkdir%'
         OR `name` LIKE 'Python%'
@@ -42,23 +43,39 @@ WHERE  id > 200000
 
 # ---------------------------------------------------------------------------
 # STILL
-UPDATE renderjob
-SET    rendertype = 'render_still'
-WHERE  id > 200000
-       AND project_done = 0
-       AND project_id != 999
-       AND rendertype = ''
-       AND ( `name` LIKE '%frame middle%'
-              OR `name` LIKE '%frame first%'
-              OR `name` LIKE '%frame last%'
-              OR `name` LIKE '% still %'
-              OR `name` LIKE '% still %arnold%'
-              OR `name` LIKE '%highres still%arnold%' );
+/*
+#UPDATE renderjob
+#SET    rendertype = 'render_still'
+#WHERE  id > 230000
+#       AND project_done = 0
+#       AND project_id != 1003
+#       AND rendertype = ''
+#       AND ( `name` LIKE '%frame middle%'
+#              OR `name` LIKE '%frame first%'
+#              OR `name` LIKE '%frame last%'
+#              OR `name` LIKE '% still %'
+#              OR `name` LIKE '% still %arnold%'
+#              OR `name` LIKE '%highres still%arnold%' );
+*/
+/*
+# ......................................................
+# Still jobs have 'still' in the job name. But we also have a shitbunch of none-still
+# jobs consisting of just one frame. Do we wanna set those to still as well?
+# Well... (Here I'm answering myself)... What if it is a single frame job but an
+# actual render layer? Better to not have so much secret stuff goig on.
 
+select id,name,status,waiting, fucked, running,complete,chunks from renderjob
+WHERE id > 230000
+       AND deleted = 0
+       AND chunks = 1
+       AND rendertype != 'render_still'
+       AND `name` LIKE '%arnold%'
+       AND `name` NOT LIKE '%test%';
+*/
 UPDATE renderjob
 SET    rendertype = 'render_still'
-WHERE  id > 200000
-       AND project_id = 999
+WHERE  id > 230000
+       AND project_id = 1003
        AND deleted = 0
        AND chunks = 1
        AND rendertype = ''
@@ -67,9 +84,11 @@ WHERE  id > 200000
 
 # ---------------------------------------------------------------------------
 # PREVIEW
+# Hardly any of these on Sabel
 UPDATE renderjob
 SET    rendertype = 'render_preview'
-WHERE  id > 200000 
+WHERE  id > 230000
+       AND project_id = 1003
        AND project_done = 0
        AND rendertype = ''
        AND `name` LIKE '%preview%arnold%'
@@ -78,25 +97,27 @@ WHERE  id > 200000
 # ---------------------------------------------------------------------------
 # MAIN
 #SELECT name, rendertype FROM renderjob
+/*
+#UPDATE renderjob
+#SET    rendertype = 'render_main'
+#WHERE  id > 230000
+#       AND project_done = 0
+#       AND project_id != 1003
+#       AND rendertype = ''
+#       AND ( ( `name` LIKE '% main %'
+#               AND `name` NOT LIKE '%test%'
+#               AND `name` NOT LIKE '%preview%'
+#               AND `name` NOT LIKE '%main main%' )
+#              OR `name` LIKE '%_char_%');
+*/
 
 UPDATE renderjob
-SET    rendertype = 'render_main'
-WHERE  id > 200000
-       AND project_done = 0
-       AND project_id != 999
-       AND rendertype = ''
-       AND ( ( `name` LIKE '% main %'
-               AND `name` NOT LIKE '%test%'
-               AND `name` NOT LIKE '%preview%'
-               AND `name` NOT LIKE '%main main%' )
-              OR `name` LIKE '%_light_%');
-
-UPDATE renderjob SET rendertype='render_main'
-WHERE project_id=999 AND id > 200000
+SET rendertype='render_main'
+WHERE  id > 230000
+    AND project_id = 1003
 	AND deleted=0
 	AND chunks>1
-	AND rendertype=''
-        AND `name` LIKE 'kutoppen:%main%arnold%'
+	AND `name` LIKE '%main%arnold%'
 	AND `name` NOT LIKE '%test%'
 	AND `name` NOT LIKE '%preview%';
 
@@ -104,7 +125,7 @@ WHERE project_id=999 AND id > 200000
 # TEST
 UPDATE renderjob
 SET    rendertype = 'render_test'
-WHERE  id > 200000
+WHERE  id > 230000
        AND project_done = 0
        AND  rendertype = ''
        AND ( `name` LIKE '%test%'
@@ -117,41 +138,41 @@ WHERE  id > 200000
               OR `name` LIKE '%mantra%'
               OR `name` LIKE '%blender_farm_%' );
 
-
+/*
+# UPDATE renderjob
+# SET    rendertype = 'render_extra'
+# WHERE  id > 230000
+#       AND project_done = 0
+#       AND project_id != 1003
+#       AND rendertype = ''
+#       AND (`name` LIKE '% bg %arnold%'
+#	    OR `name` LIKE '% fg %arnold%'
+#	    OR `name` LIKE '%custom%arnold%'
+#	    OR `name` LIKE '%fix%arnold%'
+#	    OR `name` LIKE '%cloud%arnold%'
+#	    OR `name` LIKE '%fx_%arnold%'
+#	    OR `name` LIKE '%whitewater%arnold%'
+#	    OR `name` LIKE '% fog%arnold%'
+#	    OR `name` LIKE '% bg_fog%arnold%'
+#	    OR `name` LIKE '% ID_light%arnold%'
+#	    OR `name` LIKE '% refraction_light%arnold%'
+#	    OR `name` LIKE '% RGBLights%arnold%'
+#	    OR `name` LIKE '% xRay%arnold%'
+#	    OR `name` LIKE '%infographics%arnold%'
+#	    OR `name` LIKE '%info_graphics%arnold%'
+#	    OR `name` LIKE '%volume%arnold%'
+#	    OR `name` LIKE '%shadow %arnold%'
+#	    OR `name` LIKE '%shadow_%arnold%'
+#	    OR `name` LIKE '%shadow_%arnold%'
+#	    OR `name` LIKE '% bg_%arnold%'
+#	    OR `name` LIKE '%spray %arnold%'
+#	    OR `name` LIKE '%redshift,%'
+#	    );
+*/
 UPDATE renderjob
 SET    rendertype = 'render_extra'
-WHERE  id > 200000
-       AND project_done = 0
-       AND project_id != 999
-       AND rendertype = ''
-       AND (`name` LIKE '% bg %arnold%'
-	    OR `name` LIKE '% fg %arnold%'
-	    OR `name` LIKE '%custom%arnold%'
-	    OR `name` LIKE '%fix%arnold%'
-	    OR `name` LIKE '%cloud%arnold%'
-	    OR `name` LIKE '%fx_%arnold%'
-	    OR `name` LIKE '%whitewater%arnold%'
-	    OR `name` LIKE '% fog%arnold%'
-	    OR `name` LIKE '% bg_fog%arnold%'
-	    OR `name` LIKE '% ID_light%arnold%'
-	    OR `name` LIKE '% refraction_light%arnold%'
-	    OR `name` LIKE '% RGBLights%arnold%'
-	    OR `name` LIKE '% xRay%arnold%'
-	    OR `name` LIKE '%infographics%arnold%'
-	    OR `name` LIKE '%info_graphics%arnold%'
-	    OR `name` LIKE '%volume%arnold%'
-	    OR `name` LIKE '%shadow %arnold%'
-	    OR `name` LIKE '%shadow_%arnold%'
-	    OR `name` LIKE '%shadow_%arnold%'
-	    OR `name` LIKE '% bg_%arnold%'
-	    OR `name` LIKE '%spray %arnold%'
-	    OR `name` LIKE '%redshift,%'
-	    );
-
-UPDATE renderjob
-SET    rendertype = 'render_extra'
-WHERE  id > 200000
-       AND project_id = 999
+WHERE  id > 230000
+       AND project_id = 1003
        AND deleted = 0
        AND chunks > 1
        AND rendertype = ''
@@ -162,42 +183,66 @@ WHERE  id > 200000
 # ---------------------------------------------------------------------------
 # OTHERS
 
-UPDATE renderjob 
-SET    rendertype = 'render' 
-WHERE  id > 200000 
-       AND project_done = 0 
-       AND rendertype = '' 
-       AND ( `name` LIKE '%(arnold%' 
-              OR `name` LIKE '%(houdini%' 
-              OR `name` LIKE '%(redshift%' 
-              OR `name` LIKE '%(mantra%' ); 
+UPDATE renderjob
+SET    rendertype = 'render_misc'
+AND project_id = 1003
+WHERE  id > 230000
+       AND project_done = 0
+       AND rendertype IN ('', 'render', 'render_extra')
+       AND ( `name` LIKE '%(arnold%'
+              OR `name` LIKE '%(houdini%'
+              OR `name` LIKE '%(redshift%'
+              OR `name` LIKE '%(mantra%' );
 
 
-
-UPDATE renderjob SET rendertype='qshot'    WHERE `name`  LIKE '%(qshot%'      AND rendertype!='qshot'   AND project_done=0 AND id > 200000 ;
-UPDATE renderjob SET rendertype='denoise'  WHERE `name`  LIKE '%denoise%'     AND rendertype!='denoise' AND project_done=0 AND id > 200000 ;
-UPDATE renderjob SET rendertype='ass'      WHERE `name`  LIKE '%(ass%'        AND rendertype!='ass'     AND project_done=0 AND id > 200000 ;
-UPDATE renderjob SET rendertype='test'     WHERE `name`  LIKE '%cache test %' AND rendertype!='test'    AND project_done=0 AND id > 200000 ;
-UPDATE renderjob SET rendertype='cache'    WHERE `name`  LIKE '% cache %'     AND rendertype!='cache'   AND project_done=0 AND id > 200000 ;
-UPDATE renderjob SET rendertype='sim'      WHERE `name`  LIKE '%Houdini_sim%' AND rendertype!='sim'     AND project_done=0 AND id > 200000 ;
-UPDATE renderjob SET rendertype='movie'    WHERE (`name` LIKE '%rvio%')       AND rendertype!='movie'   AND project_done=0 AND id > 200000 ;
+UPDATE renderjob SET rendertype='qshot'    WHERE `name`  LIKE '%(qshot%'      AND rendertype!='qshot'   AND project_done=0 AND id > 230000 ;
+#UPDATE renderjob SET rendertype='denoise'  WHERE `name`  LIKE '%denoise%'     AND rendertype!='denoise' AND project_done=0 AND id > 230000 ;
+UPDATE renderjob SET rendertype='ass'      WHERE `name`  LIKE '%(ass%'        AND rendertype!='ass'     AND project_done=0 AND id > 230000 ;
+#UPDATE renderjob SET rendertype='test'     WHERE `name`  LIKE '%cache test %' AND rendertype!='test'    AND project_done=0 AND id > 230000 ;
+UPDATE renderjob SET rendertype='cache'    WHERE `name`  LIKE '% cache %'     AND rendertype!='cache'   AND project_done=0 AND id > 230000 ;
+#UPDATE renderjob SET rendertype='sim'      WHERE `name`  LIKE '%Houdini_sim%' AND rendertype!='sim'     AND project_done=0 AND id > 230000 ;
+UPDATE renderjob SET rendertype='movie'    WHERE (`name` LIKE '%rvio%')       AND rendertype!='movie'   AND project_done=0 AND id > 230000 ;
 
 UPDATE renderjob
 SET    rendertype = 'comp'
-WHERE  id > 200000
+WHERE  id > 230000
        AND project_done = 0
        AND rendertype NOT IN ('comp', 'denoise')
        AND ( `name` LIKE '%_comp%'
               OR `name` LIKE '%(nuke%'
               OR `name` LIKE '%_cleanup_%' );
-
+              
+UPDATE renderjob
+SET    rendertype = 'houdini_cloth'
+WHERE  id > 230000
+       AND project_done = 0
+       AND rendertype != 'houdini_cloth'
+       AND `name` LIKE '%houdini%cloth%';
+       
 UPDATE renderjob
 SET    rendertype = 'houdini'
-WHERE  id > 200000
+WHERE  id > 230000
        AND project_done = 0
-       AND rendertype != 'houdini'
+       AND rendertype NOT IN ('houdini', 'houdini_cloth')
        AND ( `name` LIKE '%houdini%'
               OR `name` LIKE '%Aurora Borealis%'
               OR `name` LIKE 'snot%'
               OR `name` LIKE '%mantra%' )
        AND `name` NOT LIKE '%test%';
+
+# Adjusting Sabel rendertypes a bit. Just running this at the end for now
+UPDATE renderjob
+SET rendertype='render_char'
+WHERE id > 230000
+      AND rendertype IN ('render', 'render_main', 'render_extra')
+      AND (`name` LIKE '% char %' OR `name` LIKE '% chars %' OR `name` LIKE '%_CHAR %');
+
+UPDATE renderjob
+SET rendertype='render_bg'
+WHERE id > 230000
+      AND rendertype IN ('render', 'render_main', 'render_extra')
+      AND (`name` LIKE '% bg %');
+      
+UPDATE renderjob
+SET rendertype='turnaround'
+WHERE id > 230000 AND (`name` LIKE '%-turnaround-%arnold%');

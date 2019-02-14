@@ -4,9 +4,9 @@ __all__ = ['PageLayout', 'SearchIconButton', 'SidebarParentWidget']
 
 import sys
 import qshot
-from qshot.loggers import get_logname, register_logger
+from qshot.loggers2 import getLogName, getLogger
 import qshot.config as CONFIG
-import qshot.configg.gui as CONFIG2
+import qshot.config._stupid_gui_config as CONFIG2
 from qshot.qt import Qt, QtGui, QtCore
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
@@ -15,7 +15,7 @@ import qshot.qt.qtwidgets2 as qtw2
 from qshot.qt.widgets.stateful import StatefulSplitter
 from qshot.qt.widgets.stateful2 import StatefulTabWidget
 
-_LOGNAME = get_logname(__file__)
+_LOGNAME = getLogName(__file__)
 DEPRECATE_SUBTAB_METHODS = True
 _DEBUG_LABEL = False
 _DEBUG_COLORS = False
@@ -94,7 +94,7 @@ class PageLayout(_Widget):
 	adds groupBoxes around most widgets, which makes it easier to figure out
 	what goes where.
 	"""
-	__debug = register_logger(_LOGNAME+'.PageLayout').debug
+	__debug = getLogger(_LOGNAME+'.PageLayout').debug
 
 	def __init__(self, parent, APPX,
 	             classes = None,
@@ -370,7 +370,7 @@ def _debugLabel(parentLayout, text, direction='horizontal'):
 
 
 class SidebarParentWidget(_Widget):
-	__debug = register_logger(_LOGNAME+'.SidebarParentWidget').debug
+	__debug = getLogger(_LOGNAME+'.SidebarParentWidget').debug
 
 	def __init__(self, parent, page_type, projectname, has_text_search, sidebar_width, objectName):
 		self.__debug('')
@@ -415,7 +415,6 @@ class SidebarParentWidget(_Widget):
 		# HACK $$af213: The search lineEdit and button are built by
 		# page_layout.SidebarParentWidget, but then they're connected to the sidebar by
 		# entity_page._build_sidebar()
-		cnf = CONFIG2.default_page_config
 		prj = projectname
 		if page_type in ('Shot', 'Asset') and qshot.beta.omnibar_shotsearch:
 			from qshot.qt.omnibar import entitybar

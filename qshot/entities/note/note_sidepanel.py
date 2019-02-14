@@ -10,6 +10,7 @@ import qshot.entities.note.widgets.text
 import qshot.qgrid2.constants as qgconst
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.config as CONFIG
+import qshot.config.tasks as config_tasks
 import qshot.gui.pages.entity_grid as grid
 
 import qshot.entities.note.__init__ as note_init
@@ -20,8 +21,8 @@ import qshot.entities.note.widgets as note_widgets
 
 BUTTONS_BOTTOM = ['button_screenGrab', 'button_toolsMenu']
 
-from qshot.loggers import register_logger
-_LOGNAME = note_init.get_logname(__file__)
+import qshot.loggers2 as loggers
+_LOGNAME = note_init.getLogName(__file__)
 
 DEBUG_COLORS = False
 
@@ -37,7 +38,7 @@ class NoteWidget(crap_widgets._NoteWidget):
 
 	note_signal = QtCore.Signal(str, object)
 
-	_log = register_logger(_LOGNAME+'.NoteWidget')
+	_log = loggers.getLogger(_LOGNAME+'.NoteWidget')
 	_nag = _log.nag if note_init.LOTSALOG else lambda *x: x
 
 	def __init__(self, parent, APPX, config_page, DEMO=False):
@@ -212,6 +213,15 @@ class NoteWidget(crap_widgets._NoteWidget):
 			cb.setFocusPolicy(Qt.NoFocus)
 			splitterTopLayout.addWidget(cb)
 
+			if self.config_page['page_type'] == 'Sequence':
+				cb = QtGui.QCheckBox('Show notes on shots in sequence')
+				self.show_shotnotes_checkBox = cb
+				cb.setObjectName(self.objectName()+'/show_shotnotes_checkBox-292n')
+				cb.setChecked(True)
+				cb.clicked[bool].connect(lambda *x: self.note_signal.emit('toggle_show_closed',{}))
+				cb.setFocusPolicy(Qt.NoFocus)
+				splitterTopLayout.addWidget(cb)
+
 		self._build_editbox()
 
 		self.widgets['edit_area'] = self.edit_area
@@ -356,7 +366,7 @@ class NoteWidget(crap_widgets._NoteWidget):
 
 
 class NoteGrid(grid.PageGrid):
-	_log = register_logger(_LOGNAME+'.NoteGrid')
+	_log = loggers.getLogger(_LOGNAME+'.NoteGrid')
 
 	def __init__(self, *args, **kwargs):
 		super(NoteGrid, self).__init__(*args, **kwargs)
@@ -449,7 +459,7 @@ class NoteGrid(grid.PageGrid):
 				# clicking right side of cell - show type menu
 				self.menu_status.exec_(pos)
 			elif x <= 20:
-				data = v._underCursor['data']._rowSourceData18
+				data = v._underCursor['rowData']
 				#import qshot.qt
 				#import qshot.entities.note.widgets as note_widgets
 				#if self.menu_step and not qshot.qt.isdeleted(self.menu_step):
@@ -457,7 +467,6 @@ class NoteGrid(grid.PageGrid):
 				#self.menu_step = note_widgets.ButtonMenu(self.menuParent, what='step', button=None,
 				#	                                     page_type=data['linked_entity_type'],
 				#	                                     projectname=data['projectname'])
-				from qshot import config_tasks
 				steps = config_tasks.get_steps3(data['linked_entity_type'],
 				                                data['projectname'])
 				self.menu_step.refreshStepMenu(steps, data['step'])

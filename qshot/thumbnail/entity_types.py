@@ -3,7 +3,7 @@ __all__ = ['create_note_thumbnail']
 import traceback
 import qshot
 import qshot.config as CONFIG
-import qshot.thumbnail.create_thumbnail as crthumb
+import create_thumbnail as crthumb
 from qshot import Path
 import qshot.lib.helpers as h
 

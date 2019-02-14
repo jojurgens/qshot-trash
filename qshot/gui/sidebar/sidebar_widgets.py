@@ -1,7 +1,7 @@
 import datetime as dt
 from qshot.qt import QtGui, Qt, QtCore
 q = QtGui
-import qshot.loggers as loggers
+import qshot.loggers2 as loggers
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.qt.qthelpers as qth

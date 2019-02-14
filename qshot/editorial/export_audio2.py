@@ -431,10 +431,6 @@ class Command(object):
 	def raise_exception(self, err):
 		raise type(err), err, _sys.exc_info()[2]
 
-	def registerGuiToMainWindow(self, what, gui):
-		windowList = self.parent.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT
-		windowList[what].append(gui)
-
 
 	def show_progressbar(self, title, text, minimum, maximum):
 		"""Show a progressbar. This assumes that the Command's parent is a Qt widget."""

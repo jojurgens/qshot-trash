@@ -31,15 +31,15 @@ import qshot.qt.darkscheme as scheme
 import qshot.entities.columnschema.page.columnschema_menu as columnschema_menu
 from qshot.entities.columnschema.page.__init__ import _SHOW_ALL_PROJECTS_HACK
 
-import qshot.loggers as _loggers
-_LOGNAME = _loggers.get_logname(__file__)
+import qshot.loggers2 as _loggers
+_LOGNAME = _loggers.getLogName(__file__)
 
 TM_IMPORT = round(time.time()-TM_IMPORT, 3)
 TM_QUERY  = 0
 
 class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'ColumnSchema'
-	_log = _loggers.register_logger(_LOGNAME+'.ConfigPage')
+	_log = _loggers.getLogger(_LOGNAME+'.ConfigPage')
 
 	_config_overrides = {
 	    'pageConfig2017': {
@@ -179,7 +179,8 @@ class EditTab(tabpanel.PagePanel):
 		self.content.HACKSHIT_EntityTabWidget = self.HACKSHIT_EntityTabWidget
 		self.content.HACKSHIT_EntityTab = self
 
-	def loadPanel(self, parent_page_data):
+	def loadPanel(self, parent_page_data, secretArg=''):
+		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
 		datatype = parent_page_data[0]['datatype']
 		value = parent_page_data[0]['value']
 		if datatype=='list':
@@ -213,4 +214,4 @@ if __name__=='__main__':
 	gui.move(100, 100)
 	appx.show()
 	splashcreen.hide()
-	appx.gui.qapplication().exec_()
+	qapp.exec_()

@@ -28,14 +28,17 @@ import ui
 import colors
 
 try:
-	import qshot.loggers
+	import qshot.loggers2 as qs_loggers
 except:
 	sys.append(__file__.split('external')[0])
-	import qshot.loggers
+	import qshot.loggers2 as qs_loggers
+
 if not hasattr(logging,'NAG'):
-	logging.NAG = qshot.loggers._LEVELS['NAG']
-	logging.NAG2 = qshot.loggers._LEVELS['NAG2']
-	logging.IMPORTANT = qshot.loggers._LEVELS['IMPORTANT']
+	# Quick hack to support Qshot's custom log levels
+	logging.NAG = qs_loggers.NAG
+	logging.NAG2 = qs_loggers.NAG2
+	logging.DEBUG2 = qs_loggers.DEBUG2
+	logging.NOTICE = qs_loggers.NOTICE
 
 import qshot.qt
 
@@ -111,26 +114,15 @@ class MyLogRecordModel(logview.LogRecordModel):
 		if record.message == 'CLEAR_LOG':
 			self.clear()
 			return
-##		# /jj
-##		pos = len(self._records)
-##		if self._capacity and pos >= self._capacity:
-##			self.beginRemoveRows(invindex, 0, 0)
-##			self._records.popleft()
-##			self.endRemoveRows()
-##			pos -= 1
 
-		# jj: add time passed since LAST record was added
+		# Add time passed since LAST record was added
 		tm = time.time()
 		if self.time_passed:
 			record.time_passed = round(tm-self.time_passed, 4)
 		else:
 			record.time_passed = 0
 		self.time_passed = tm
-		# /jj
 
-##		self.beginInsertRows(invindex, pos, pos)
-##		self._records.append(record)
-##		self.endInsertRows()
 		super(MyLogRecordModel, self).add_record(record)
 
 
@@ -150,16 +142,15 @@ class MyPropertySheetModel(logview.PropertySheetModel):
 		return result
 
 
-
 class MyFilterRecordModel(logview.FilterRecordModel):
 	def __init__(self, parent):
 		super(MyFilterRecordModel, self).__init__(parent)
-		#self.column_names = [c.name for c in DEFAULT_COLUMNS]
 		self.wanted = set([logging.NAG2,
 		                   logging.NAG,
 		                   logging.DEBUG,
+		                   logging.DEBUG2,
 		                   logging.INFO,
-		                   logging.IMPORTANT,
+		                   logging.NOTICE,
 		                   logging.WARNING,
 				           logging.ERROR,
 		                   logging.CRITICAL])
@@ -169,7 +160,7 @@ class MyLogListModel(logview.LogListModel):
 		if name in self._registry:
 			result = self._registry[name]
 		else:
-			self.log.info("MyLogListModel.register_logger('%s')" % name)
+			self.log.info("MyLogListModel.getLogger('%s')" % name)
 			#logobj = logging.getLogger(name)
 			#if name.startswith('pyqode'):
 			#	logobj.setLevel(logging.WARN)
@@ -180,7 +171,7 @@ class MyLogListModel(logview.LogListModel):
 			if len(parts) == 1:
 				parent = self._root
 			else:
-				parent = self.register_logger(parts[0])
+				parent = self.getLogger(parts[0])
 			pindex = self.createIndex(0, 0, parent)
 			names = [c.name for c in parent.children]
 			pos = bisect.bisect(names, nodename)

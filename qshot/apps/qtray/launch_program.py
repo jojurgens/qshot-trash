@@ -7,8 +7,8 @@ import qshot.qt.qthelpers as qth
 import qshot.apps.qtray.launcher_config as cnf
 import qshot.icons2 as qicons
 
-import qshot.loggers as logging
-LOG = logging.register_logger('qshot.qtray.launch_program')
+import qshot.loggers2 as logging
+LOG = logging.getLogger('qshot.qtray.launch_program')
 
 class LaunchMenu(QtGui.QMenu):
 	programVersionSelected = QtCore.Signal(str, str)

@@ -4,9 +4,9 @@ import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.api.cache as api_cache
 import qshot.gui.widgets.tagEditor.projex_multitagedit as projex
-from qshot.configg.gui import COLORS
-from qshot.loggers import register_logger, get_logname
-_LOGNAME = get_logname(__file__)
+from qshot.config._stupid_gui_config import COLORS
+from qshot.loggers2 import getLogger, getLogName
+_LOGNAME = getLogName(__file__)
 COMPLETER_DEFAULT_MINIMUMWIDTH = 200
 
 
@@ -35,7 +35,7 @@ class TagCompleter(QtGui.QCompleter):
 
 class TagEditor3(projex.XMultiTagEdit):
 	valueChanged = QtCore.pyqtSignal(object, unicode)
-	__debug = register_logger(_LOGNAME + '.TagEditor3').debug
+	__debug = getLogger(_LOGNAME + '.TagEditor3').debug
 
 	def __init__(self, parent, words=None, loader=None, loaderArgs=None):## , column=None):#, completer_class, entity_type=None, project_id=None):
 		super(TagEditor3, self).__init__(parent)

@@ -15,8 +15,8 @@ import qshot.config as CONFIG
 from qshot.config import drives
 import qshot.projectpaths
 
-from qshot.loggers import get_logname, register_logger
-DEBUG = register_logger('qshot.gui.explorer.explorer_widget_scratch').debug
+from qshot.loggers2 import getLogName, getLogger
+DEBUG = getLogger('qshot.gui.explorer.explorer_widget_scratch').debug
 
 if 1:
 	def set_shitfucker(self, entity_type, what, data, step='', **kwargs):
@@ -116,10 +116,8 @@ if 1:
 
 	def set_asset(self, what, dev, data, step=''):
 		DEBUG(what)
-		import qshot.projectpaths.commands as cmd
-		path = cmd.FileBrowser.get_assetpath(what, dev, data, step)
-		print path
-		path = cmd.FileBrowser.get_assetpath(what, dev, data, step)
+		import qshot.projectpaths.assetpath2 as ap2
+		path = ap2.ap2_assetdir_from_entity(data[0], step, db=False)
 		return self.chdir(path, showHideWidgets=False,
 		                  go_up_to_existing_parent=True)
 

@@ -6,149 +6,13 @@ import qshot
 import qshot.sql.helpers as sqh
 import qshot.programs.qube.qube_db as qdb
 from decimal import Decimal
-import qshot.loggers as _loggers
-LOG = _loggers.register_logger(_loggers.get_logname(__file__))
+import qshot.loggers2 as _loggers
+LOG = _loggers.getLogger(_loggers.getLogName(__file__))
 
 import qshot.api as api
 from qshot.api.find import find
 
 from qshot.qt import QtGui, QtCore, Qt
-from qshot.qt.color import Color2
-
-
-jobStatusColors = {
-    'bg': {
-        #'complete': Color2([216, 229, 254]),
-        'complete': Color2([206, 219, 244]),
-        'failed':   Color2([255, 216, 216]),
-        'killed':   Color2([230, 220, 200]),
-        'dying':    Color2([245, 235, 215]),
-        'badlogin': Color2([255, 220, 220]),
-        #'running':  Color2([216, 255, 216]), # qube color
-        'running':  Color2([200, 251,  180]), # qshot color
-        'failing':  Color2([225, 160, 122]),
-        'blocked':  Color2([255, 255, 200]),
-        #'pending':  Color2([255, 255, 255]),
-        #'pending':  Color2([240, 240, 240]),
-        'pending':  Color2([220, 220, 220]),
-    },
-    'fg': {
-        'complete':  Color2([  0,   0, 255]),
-        'failed':    Color2([255,   0,   0]),
-        'killed':    Color2([  0,   0,   0]),
-        'dying':     Color2([ 25,  25,  25]),
-        'badlogin':  Color2([  0,   0,   0]),
-        'running':   Color2([  0, 178,   0]),
-        'pending':   Color2([128, 128, 128]),
-        'blocked':   Color2([255, 255,   0]),
-        'suspended': Color2([255, 255,   0]),
-        'failing':   Color2([225, 140, 105]),
-    }
-}
-
-
-def QubeTextDelegate_getColors(self, painter, option, index, columnConfig,
-                               fontColor, backgroundColor):
-	colname = columnConfig.code
-	customBgColor = False
-	if colname in ('waiting', 'fucked', 'running', 'complete', 'chunks'):
-		#backgroundColor = Color2([46, 78, 78])
-		backgroundColor = Color2([47, 63, 63])
-		customBgColor = True
-	elif colname in ('cpu_hours','work_avg'):
-		#backgroundColor = Color2([142, 94, 153])
-		backgroundColor = Color2([78, 69, 92])
-
-		customBgColor = True
-	elif colname in ('week', 'timesubmit', 'timestart', 'timecomplete'):
-		#backgroundColor = Color2([61, 89, 170])
-		backgroundColor = Color2([55, 66, 99])
-		customBgColor = True
-
-	itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
-	status = rowDataX['status']
-	#if status=='running':# and colname=='name':
-	#	fontColor = QtGui.QColor(124, 251, 0)
-	if status in ('deleted','ignored'):# and colname=='name':
-		fontColor = QtGui.QColor(135, 135, 135)
-	else:
-		fontColor = jobStatusColors['bg'][status].qcolor
-
-##	if colname=='rendertype':
-####		rtype = data._rowSourceData['rendertype']
-####		rtypeColors = {
-####		    'Main': (255, 214, 0),
-####		    'Extra': (221, 160, 221),
-####		    'Still': (217, 165, 32),
-####		    'Preview': (172, 216, 230),
-####		    'Command': (150, 150, 150),
-####		    'Ass': (180, 180, 180),
-####		    'Other': (219, 219, 219)}
-####		renderColor = rtypeColors.get(rtype, rtypeColors['Other'])
-####		fontColor = QtGui.QColor(*renderColor)
-##
-##		rtype = data._rowSourceData['rendertype']
-##		rtypeColors = {
-##		    'Main': (232, 215, 133),
-##		    'Extra': (226, 196, 226),
-##		    'Comp': (204, 177, 110),
-##		    'Preview': (172, 216, 230),
-##		    'Still': (162, 156, 220),
-##		    'Command': (150, 150, 150),
-##		    'Test': (180, 180, 110),
-##		    'Render': (160, 195, 148),
-##		    'Ass': (190, 150, 190),
-##		    'Cache': (180, 180, 180),
-##		    'Other': (119, 119, 119)}
-##		renderColor = rtypeColors.get(rtype, rtypeColors['Other'])
-##		backgroundColor = Color2(renderColor).hsvChange(0,-44,-44)
-##		fontColor = QtGui.QColor(20,20,20).toRgb()
-##		customBgColor = True
-
-	# The original row hover/selected color code is horribly messy.
-	# Testing a little i this method to try to clean it up a bit
-	HOVER = (option.state & QtGui.QStyle.State_MouseOver)
-	if customBgColor:
-
-		# selected row
-		hey = 0
-		if option.state & QtGui.QStyle.State_Selected:
-			if index.row() % 2==0:
-				hey = 'A selected hsv(0, 30, 30)'
-				backgroundColor = backgroundColor.hsvChange(0, 30, 30)
-			else:
-				hey = 'B hsv(0, 30, 30)'
-				backgroundColor = backgroundColor.hsvChange(0, 30, 20)
-			if HOVER:
-				hey += ' HOVER hsvChange(0, 20, 10)'
-				backgroundColor = backgroundColor.hsvChange(0, 20, 10)
-		else:
-			if index.row() % 2==0:
-				if HOVER:
-					hey = 'A hsv(0, 10, -10) HOVER'
-					backgroundColor = backgroundColor.hsvChange(0, 10, -10)
-				else:
-					hey = 'A hsv(0, 0, 10)'
-					backgroundColor = backgroundColor.hsvChange(0, 0, 10)
-			elif HOVER:
-				hey = 'B hsv(0, 0, -15)'
-				backgroundColor = backgroundColor.hsvChange(0, 0, -15)
-		#backgroundColor = backgroundColor.qcolor
-
-##	elif option.state & QtGui.QStyle.State_Selected:
-##		if index.row() % 2==0:
-##			backgroundColor = self._CACHED_COLORS['rowSelectedDark']
-##			if HOVER:
-##				backgroundColor = self._CACHED_COLORS['rowSelectedDark_hover']
-##		else:
-##			backgroundColor = self._CACHED_COLORS['rowSelected']
-##			if not HOVER:
-##				backgroundColor = self._CACHED_COLORS['rowSelected_hover']
-
-		backgroundColor = backgroundColor.hsvChange(0, 50, 50)
-		backgroundColor = backgroundColor.qcolor
-
-	return fontColor, backgroundColor
 
 
 def make_condition(clauses):
@@ -158,56 +22,46 @@ def make_condition(clauses):
 	        'conditions':  clauses}
 	return {}
 
-def get_filters(self, caller='', resolveShots=False):
+def getfuckingQubeFilters(self, caller='', resolveShots=None):
 	filters = self.get_standard_filters(caller)
 	if filters.pop('custom_search_filter', None):
 		return filters
 	conditions = {
 	        'operator': 'all',
-	        'conditions':  []}
+	        'conditions':  [['rendertype', 'is_not', 'qshot']]}
 
 	sequences = self.boxes['seqlist'].content.selectedEntities()
 	if sequences:
 		if resolveShots:
 			seq_ids = ','.join(map(str, [x['id'] for x in sequences]))
-			# Oh my God, a HACK!
+			# Oh my God, one of those HACKS! Makes me feel nervous, but also
+			# somewhat excited. Will the hack work? Will no one realise that it
+			# does its job beautifully, and spending hours on a refactor doesn't
+			# actually make any difference? Our children will know
+			#
+			# Seriously though - renderjobs contain shot id - not seq id  -
+			# so when filtering by seq, we need to figure out the seq ids,
+			# which isn't supported by that pice of shit qshot api
 			from qshot.sql.helpers import execute
 			shots = execute('SELECT id FROM Shot WHERE sequence_id IN (%s)' % seq_ids)
 			shot_ids = [x['id'] for x in shots]
 		else:
+			# What the hell is this. We only resolve seq ids when called from
+			# LoadManager, but this method is called by others as well. Not sure
 			shot_ids = [0]
 		conditions['conditions'].append(['shot_id', 'is', shot_ids])
-##		conditions['conditions'] = {
-##	        'operator': 'all',
-##	        'conditions':  [['shot_id', 'is', shot_ids]]}
-####			#condition_groups.append(
-####			#	make_condition([['shot_id', 'is', shot_ids]]))
-####		else:
-####			condition_groups.append(
-####				make_condition([['shot_id', 'is', 0]]))
 
 	qbfilters = self.boxes['qube'].getBoxFilters()
 	if qbfilters:
 		conditions['conditions'].extend(qbfilters['conditions'])
-##		##		statuses = self.boxes['status'].get_selected()
-##		##		if statuses:
-##		##			condition_groups.append(
-##		##			    make_condition([['status','is',statuses]]))
-##		##
-##		##		steps = self.boxes['step'].get_selected()
-##		##		if steps:
-##		##			condition_groups.append(
-##		##			    make_condition([['step','is',steps]]))
 
 	rbox = self.boxes['rendertype']
 	rendertypes = [x.text() for x in rbox.listWidget.selectedItems()]
 	if rendertypes:
 		conditions['conditions'].append(['rendertype','is',rendertypes])
-
 	if conditions['conditions']:
-		#_project_id = self.config_page['project']['id']
-		#condition_groups.append(
-		#    make_condition(['project_id','is',_project_id]))
+		project_id = self.config_page['project']['id']
+		conditions['conditions'].append(['project_id', 'is', project_id])
 		return  conditions
 	else:
 		return {}
@@ -269,14 +123,13 @@ def loadMainRenderPage(self, conditions):
 		jobfind = find('Renderjob', conditions=conditions,
 		                order_by=[m.Renderjob.id.desc()],
 		                map_entity = False)
+		# Fixme: Api should support limit and offset!
 		jobfind._queryset.query = jobfind._queryset.query.limit(limit)
 	else:
-		jobfind = find('Renderjob', conditions=conditions, return_query=True)
+		jobfind = find('Renderjob', conditions=conditions,
+		               map_entity=False)
 
-	jobfind.print_query()
-	tm1 = time.time()
-	jobs = sqh.execute(jobfind._queryset.format_query())
-	tm1 = time.time()-tm1
+	jobs = jobfind.execute()
 
 	if not jobs:
 		self.PAGEDADDY.clear()
@@ -284,25 +137,19 @@ def loadMainRenderPage(self, conditions):
 		return cleanupResult(self, jobs)
 
 def cleanupResult(self, jobs):
-	#if limit and len(jobs)>limit:
-	#	jobs = sorted(jobs, key=lambda j: j['id'])
-	#	jobs.reverse()
-	#	jobs = jobs[:limit]
-
+	"""Fill in some more info about each job from Qube's pfx_dw.job_fact table"""
+	# TODO: This should be done by RenderJob api.entity
 	# Fill in some more info about each job from Qube's pfx_dw.job_fact table
 
-	tm2 = time.time()
-	try:
-		pfx_jobfacts = get_job_facts(jobs)
-		pfx_jobfacts = dict((x['id'],x) for x in pfx_jobfacts)
-	except MySQLdb.OperationalError:
-		# We don't have access to the Qube database. Are we running this at Qvisten?
+	if qshot.debug.qube_queries:
+		try:
+			pfx_jobfacts = get_job_facts(jobs)
+			pfx_jobfacts = dict((x['id'],x) for x in pfx_jobfacts)
+		except MySQLdb.OperationalError:
+			# We don't have access to the Qube database. Are we running this at Qvisten?
+			pfx_jobfacts = {}
+	else:
 		pfx_jobfacts = {}
-
-	tm2 =  time.time()-tm2
-
-	##print '%s/%s-%s\n%s' % (round(tm1, 2), round(tm2, 2), round(tm1+tm2, 2),
-	##                        jobquery.replace(' AND','\n\t\tAND'))
 
 	pfx_columns = ['week_complete','week_submit', 'cpu_hours','cpu_avg','work_avg']
 	for job in jobs:
@@ -333,14 +180,13 @@ def cleanupResult(self, jobs):
 			elif job['timesubmit']:
 				job['week'] = [job['timesubmit'].year, job['week_submit']]
 			else:
-				job['week'] = [2020, 666]
+				job['week'] = [2042, 666]
 		else:
 			job.update({'week': [None, None],
 						'cpu_hours': None,
 						'cpu_avg': None,
 						'work_avg': None})
 
-	jobs.reverse()
 	""" QS3 - just removed in Qs2
 	rendertypes = {
 	    "ass"           : 'Ass',
@@ -374,7 +220,6 @@ def cleanupResult(self, jobs):
 	# Jesus, this is ugly. Refactor piled on top of refactor.
 	pageGrid = self.pageGrid if hasattr(self, 'pageGrid') else self.PAGEDADDY.pageGrid
 	pageGrid.LOADER.fillGrid(jobs, emit_selection_changed=True, caller='Render Page.load')
-
 
 
 def get_job_facts(jobs):

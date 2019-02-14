@@ -112,7 +112,7 @@ if __name__=='__main__':
 	main_and_bottomTabs = QtGui.QVBoxLayout()
 	main_and_right.addLayout(main_and_bottomTabs)
 
-	from  qshot.config2.color import BUTTON_CSS
+	from  qshot.qt.style.config.color import BUTTON_CSS
 	buttonArgs = {'styleSheet': BUTTON_CSS['greyButton2'],
 	              'parentLayout': main_and_bottomTabs}
 	buttons = [
@@ -128,8 +128,6 @@ if __name__=='__main__':
 	rightSplitWidget = tabm.createSplitTabWidget(
 	    'right', viggo, main_and_right, None)
 
-##	rightTabs = SplitTabWidget(viggo, 'RightTabs')
-##	main_and_right.addWidget(rightTabs)
 
 	tabm._placeholderWidget.setStyleSheet('background:green')
 	bottomSplitWidget.setStyleSheet('background:blue')

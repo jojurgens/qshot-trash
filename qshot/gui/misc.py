@@ -3,29 +3,29 @@ import os, time, sys
 from functools import partial
 import qshot
 import qshot.core
+import qshot.loggers2 as loggers
 from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt, NoCrashThread
 import qshot.icons2 as qicons
+import qshot.qt.spyder.icon_manager as ima
 from qshot.lib.qpath import Path
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.actions.dialogs as acdialogs
 import qshot.actions.run_script as acrun
 
-from qshot.loggers import register_logger, get_logname
-_LOGNAME = get_logname(__file__)
-LOG = register_logger(_LOGNAME)
+_LOGNAME = loggers.getLogName(__file__)
+LOG = loggers.getLogger(_LOGNAME)
 
 
 class ConfigMenu(QtGui.QMenu):
 	signal_restore_defaults = QtCore.pyqtSignal()
 	signal_save_settings = QtCore.pyqtSignal()
-	signal_show_database_queries = QtCore.pyqtSignal()
 	show_database_connections = QtCore.pyqtSignal()
 	show_about_qshot = QtCore.pyqtSignal()
 	signal_command = QtCore.Signal(str, object)
 
-	_log = register_logger(_LOGNAME+'.ConfigMenu')
+	_log = loggers.getLogger(_LOGNAME+'.ConfigMenu')
 
 	def __init__(self, parent, APPX):
 		self._log.debug('')
@@ -36,7 +36,7 @@ class ConfigMenu(QtGui.QMenu):
 
 		self.report_window = None
 		self.setTearOffEnabled(True)
-		icondir = r'C:\Users\Jo\Downloads\mattermost-webapp-master\images\emoji'
+
 		if qshot.USERNAME=='jo':
 			qth.makeAction(self, 'Wing Debug',
 				           lambda: self.appx.debug.wing_debug(),
@@ -86,17 +86,17 @@ class ConfigMenu(QtGui.QMenu):
 		history.setTearOffEnabled(True)
 		for prj in ('sabeltann','kardemomme_pitch', 'knutsen2'): # dbconfig
 			qth.makeAction(history, '%s Task History' % prj.capitalize(),
-				           lambda x, p=prj: acrun.show_history('task', prj),
+				           lambda x, prj=prj: acrun.show_history('task', prj),
 			               icon=qicons.icons.history.QIcon)
 			qth.makeAction(history, '%s Editorial History' % prj.capitalize(),
-				           lambda x, p=prj: acrun.show_history('editorial', prj),
+				           lambda x, prj=prj: acrun.show_history('editorial', prj),
 			               icon=qicons.icons.history.QIcon)
 			history.addSeparator()
 
 		for prj in ('sabeltann','kardemomme_pitch', 'knutsen2'): # dbconfig
 			if qshot.beta.SHOW_EVENTLOG:
 				qth.makeAction(history, '%s EventLog' % prj.capitalize(),
-					           lambda x, p=prj: acrun.show_history('eventlog', p),
+					           lambda x, prj=prj: acrun.show_history('eventlog', prj),
 					           icon=qicons.icons.history.QIcon)
 
 		schedule = QtGui.QMenu(self)
@@ -128,9 +128,15 @@ class ConfigMenu(QtGui.QMenu):
 				               partial(self.exportData, 'excel', typ, projectname),
 				               icon = qicons.filetypes.excel)
 
+		schedule.addSeparator()
+		qth.makeAction(schedule, 'Export Knutsen data to Google Sheets',
+		               acrun.knutsen_to_google,
+		               icon=qicons.logos.google_blue)
+
 		qth.makeAction(schedule, 'Export Asset Tasks to MsProject Csv (Sabeltann)',
 	                   lambda *x: self.exportData('msproject', 'Asset', projectname),
-	                   icon=qicons.filetypes.csv)
+	                   icon=qicons.logos.MicrosoftProject)
+
 		self.addMenu(schedule)
 		self.addMenu(history)
 		self.add_debug_menu()
@@ -189,7 +195,7 @@ class ConfigMenu(QtGui.QMenu):
 	def switchCSS(self):
 		if not hasattr(self, 'DARKERSTYLE'):
 			self.DARKERSTYLE = True
-		import qshot.configg.colors.dark as dark
+		import qshot.qt.style.stylesheet.dark as dark
 		css = dark.default_stylesheet(not self.DARKERSTYLE)
 		self.DARKERSTYLE = not self.DARKERSTYLE
 		QtGui.QApplication.setStyleSheet(QtGui.QApplication.instance(), css)
@@ -199,7 +205,12 @@ class ConfigMenu(QtGui.QMenu):
 		submenu.shitACtion.setShortcut('Alt+1')
 
 		qth.makeAction(self, 'Report Bug',
-	                   lambda *x: report_bug(self, self.parent()), qicons.icons.bug.getQIcon())
+	                   lambda *x: report_bug(self, self.parent()),
+		               qicons.icons.bug.getQIcon())
+
+		qth.makeAction(self, 'GitHub Issue',
+	                   acrun.create_git_issue,
+		               ima.icon2('github'))
 		self.debugMenu = submenu
 
 	def mainWindow(self):
@@ -233,7 +244,7 @@ class DebugMenu(QtGui.QMenu):
 
 
 class _DebugMenuActions(object):
-	_log = register_logger(_LOGNAME+'.ConfigMenu')
+	_log = loggers.getLogger(_LOGNAME+'.ConfigMenu')
 	def __init__(self, menu, parent, APPX):
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'ConfigMenu', False)
 		self.menu = menu
@@ -278,28 +289,16 @@ class _DebugMenuActions(object):
 		qth.makeAction(menu, 'Switch CSS',
 		               lambda: parent.switchCSS())
 
-##		qth.makeAction(menu, 'DictEditor',
-##	                   self.showDictEditor,
-##		               qshot.ROOT_EXTERNAL + '/spyderlib-dictedit.png')
-
-##		qth.makeAction(menu, 'Api Docs...',
-##	                   lambda *x: os.startfile(r'"C:\qvisten_pipeline\qshot\external\spyderlib-py26\spyderlib\widgets\pydocgui.pyw"'),
-##	                   qicons.icons.kukmerke)
-
 		menu.shitACtion = qth.makeAction(menu, 'Show Timing Info',
 		                            lambda *x: self.showTimingInfo())
 
 		menu.shitACtion = qth.makeAction(menu, 'app.windows()',
-		                            lambda *x: self.appx.windows())
+		                   	         lambda *x: self.appx.windows())
 
 		menu.shitACtion = qth.makeAction(menu, 'app.orphans()',
 		                            lambda *x: self.appx.orphans())
 
 		menu.addSeparator()
-
-##		qth.makeAction(menu, 'Show Database Queries',
-##		               lambda x: parent.signal_show_database_queries.emit(),
-##		               qicons.icons.database)
 
 		qth.makeAction(menu, 'Create Database Error',
 		               lambda *x: self.createDatabaseError(),
@@ -344,6 +343,20 @@ class _DebugMenuActions(object):
 		subMenu.setTitle('Messages')
 		subMenu.setTearOffEnabled(True)
 		menu.addMenu(subMenu)
+
+		def logLevels():
+			import logging
+
+			levels = [(k, v) for k, v in sorted(logging._levelNames.items())
+			          if isinstance(k, int) and k>0]
+			self._log.info(', '.join([x[1] for x in levels]))
+			for level, name in levels:
+				func = getattr(LOG, name.lower())
+				func('%s (%i)' % (name, level))
+				# Make sure LogView windiw manages to catch everything
+				time.sleep(0.1)
+
+		qth.makeAction(subMenu, 'Log LogLevels', logLevels)
 
 		qth.makeAction(subMenu, 'Show Message',
 	                   lambda *x: self.appx.show_info('hello'))
@@ -405,7 +418,7 @@ class _DebugMenuActions(object):
 		qth.makeAction(subMenu, "Angel's WidthFix", lambda x: angelsQuickFix())
 
 	def showColorEditor(self):
-		import qshot.config2.editors as ed
+		import qshot.qt.style.config.editors as ed
 		self._colorEditor = ed.ColorEditor(self.parent)
 		self._colorEditor.show()
 
@@ -468,7 +481,7 @@ class _DebugMenuActions(object):
 		qshot._timing.showTimingInfoDialog(self.parent)
 
 	def showPaletteEditor(self, *x):
-		import qshot.config2.gui as guiconfig3
+		import qshot.qt.style.config.gui as guiconfig3
 		self.colorConfigGui = guiconfig3.showColorConfigGui(self.parent)
 
 	def showDictEditor(self):
@@ -523,8 +536,6 @@ def on_saved_bug_report(mainwindow, note_id):
 	if mainwindow.pageManager.pages['Ticket']:
 		mainwindow.pageManager.pages['Ticket'].load(force=[note_id]) # and highlight row
 
-
-
 def show_database_connections(parent):
 	# FOUND THIS IN A STASH #834937
 	# self.appi = qshot.core.get_app_from_parent(parent)
@@ -542,44 +553,8 @@ def show_database_connections(parent):
 
 	text = '%i database connections\n' % (len(processlist))
 	text += '\n'.join(['%s: %i'%(k,v) for k,v in hosts.items()])
-	parent.appx.gui.show_info(text, 'Database Connections')
-
-
-def show_database_queries(parent):
-	LOG.debug('')
-	import qshot.sql.session as session
-
-	class DatabaseQueries(QtGui.QWidget):
-		def __init__(self, parent):
-			super(DatabaseQueries, self).__init__(parent)
-			layout = QtGui.QVBoxLayout(self)
-			self.textEdit = QtGui.QPlainTextEdit(self)
-			butt = QtGui.QPushButton(self)
-			butt.setText('Clear')
-			butt.clicked.connect(self.clear)
-			layout.addWidget(self.textEdit)
-			layout.addWidget(butt)
-
-			#session.QUERY_CALLBACK = self.query_callback
-			session.QUERY_CALLBACK = None
-
-		def query_callback(self, statement_str, statement, parameters, result):
-			print statement_str
-			currentText = self.textEdit.toPlainText()
-			self.textEdit.setPlainText(currentText+'\n\n'+statement_str)
-
-		def closeEvent(self, event):
-			super(DatabaseQueries, self).closeEvent(event)
-			session.QUERY_CALLBACK = None
-
-		def clear(self):
-			self.textEdit.setPlainText('')
-
-	db_widget = DatabaseQueries(None)
-	db_widget.show()
-	db_widget.raise_()
-	parent.DB_QUERIES_WIDGET = db_widget
-	return db_widget
+	parent.app.gui.show_info(text, 'Database Connections')
+# Removed show_database_queries - last in 03594c112ae91f2e61602fce8e5cb9edb634f414
 
 def test_database_connection(parent):
 	from qshot.api.db import execute
@@ -598,7 +573,7 @@ def show_database_error(parent, what, err, message='', raise_exception=True):
 	if isinstance(err, (list, tuple)):
 		err = err[0]
 	try:
-		from qshot.lib.error_handling import stacktrace
+		from qshot.lib.error_reporting import stacktrace
 		trace = stacktrace(err)
 		print '\n'.join(trace)
 	except:
@@ -756,7 +731,7 @@ class Message(QtGui.QDialog):
 		print self.width(), self.height()
 
 
-def showHistoryWindow(parent, entity, standalone=False, column=''):
+def showHistoryWindow(parent, entity_type, entity_id, standalone=False, column=''):
 	LOG.debug(entity_type)
 	import qshot.api.db as db # lazy import
 	import qshot.qgrid2.controller as qgrid_controller
@@ -764,7 +739,6 @@ def showHistoryWindow(parent, entity, standalone=False, column=''):
 	if standalone:
 		qapp = QtGui.QApplication([])
 	from qshot.qgrid2.controller import Controller
-	entity_type, entity_id = entity['entity_type'], entity['id']
 
 	columns = []
 	column_widths = {'attribute_name': 106,
@@ -801,7 +775,7 @@ def showHistoryWindow(parent, entity, standalone=False, column=''):
 		})
 
 	assert c.CUSTOM_COLUMNS # ide helper
-##	if column and column in entity.get(qshot.C.properties, {}):
+##	if column and column in entity.get(qshot.constants.properties, {}):
 ##		from qshot.api import ColumnSchemaCache
 ##		custcols = schema_cache = ColumnSchemaCache.get(entity['entity_type'],
 ##		                                                entity['project'],
@@ -809,12 +783,12 @@ def showHistoryWindow(parent, entity, standalone=False, column=''):
 ##		custcols = dict((k.split('/')[-1], v) for k,v in custcols.items())
 ##	else:
 ##		custcols = None
-
+	column_clause = (" AND attribute_name='%s'" % column) if column else ''
 	query = ("SELECT id, user, created_at, event_type, entity_type, entity_name, "
 	         "attribute_name, old_value, new_value, description FROM eventlog "
-	         "WHERE entity_type='%s' AND entity_id=%s %s "
-	         "AND attribute_name NOT IN ('_thumbnail','_metadata') "
-	         "ORDER BY ID desc") % (entity_type, entity_id, column)
+	         "\nWHERE entity_type='%s' AND entity_id=%s %s "
+	         "\nAND attribute_name NOT IN ('_thumbnail','_metadata') "
+	         "\nORDER BY ID desc") % (entity_type, entity_id, column_clause)
 	data = db.execute(query)
 
 	for d in data:
@@ -851,7 +825,7 @@ def showHistoryWindow(parent, entity, standalone=False, column=''):
 
 	import weakref
 	ref = weakref.proxy(histWindow)
-	mainWindow.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT['task_history'].append(ref)
+	mainWindow._dialogs[qshot.constants.DLG_TASKHISTORY].append(ref)
 
 	histWindow.resize(1200, 400)
 	histWindow.setWindowTitle('Task History')

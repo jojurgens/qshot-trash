@@ -39,8 +39,8 @@ SHOTSTATUS_VERSION = 2
 import qshot.apps.taskstatus.shot_status as shot_status
 
 
-import qshot.loggers as _loggers
-_LOGNAME = _loggers.get_logname(__file__)
+import qshot.loggers2 as _loggers
+_LOGNAME = _loggers.getLogName(__file__)
 
 
 class StatusApp(qshot.core.Application):
@@ -48,7 +48,7 @@ class StatusApp(qshot.core.Application):
 	#	      % (qshot.__version__, ('', '_maya')['maya' in sys.executable]))
 	#name = 'StatusApp'
 	id_2018 = ['TaskStatus', qshot.__id2__]
-	_log = _loggers.register_logger(_LOGNAME+'.StatusApp')
+	_log = _loggers.getLogger(_LOGNAME+'.StatusApp')
 
 	def __init__(self, *args, **kwargs):
 		super(StatusApp, self).__init__(*args, **kwargs)
@@ -174,7 +174,7 @@ class StatusApp(qshot.core.Application):
 
 
 class Reader(object):
-	_log = _loggers.register_logger(_LOGNAME+'.Reader')
+	_log = _loggers.getLogger(_LOGNAME+'.Reader')
 	if not SNAPSHOT_READER:
 		_SNAPSHOT_CACHE = {'data': {}, 'flattened': {}}
 
@@ -265,7 +265,7 @@ class Reader(object):
 		self._log.debug('')
 
 		statusWeights = tsconfig._get_status_weights(self._entity_type)
-		import qshot.config_tasks as config_tasks
+		import qshot.config.tasks as config_tasks
 		step_config = config_tasks.STEPS3[self._entity_type]
 		stepcodes = [x.code for x in config_tasks.get_steps3('Shot', self._projectname)
 				     if x.code not in ('animatic','editorial')]
@@ -521,7 +521,7 @@ class Weeks(object):
 	Collects the per-week status entries in the Details/History panel.
 	"""
 	_snapshots = tsconfig.DATABASE_SNAPSHOTS_WEEKLY
-	_log = _loggers.register_logger(_LOGNAME+'.Weeks')
+	_log = _loggers.getLogger(_LOGNAME+'.Weeks')
 
 	def __init__(self, entity_type, projectname, app, summary_statuses):
 		self.app18 = qshot.connect_app2018(self, app, 'TaskStatus/weeks')
@@ -685,7 +685,7 @@ class Weeks(object):
 
 class Days(Weeks):
 	_snapshots = tsconfig.DATABASE_SNAPSHOTS
-	_log = _loggers.register_logger(_LOGNAME+'.Days')
+	_log = _loggers.getLogger(_LOGNAME+'.Days')
 
 	def __init__(self, entity_type, projectname):
 		#self.app = qshot.connect_app2018(self, app, 'TaskStatus/Days')

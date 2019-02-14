@@ -9,7 +9,7 @@ import qshot.qgrid2.toolbar as qgrid_toolbar
 import qshot.icons2 as qicons
 from qshot.entities.columnschema.page.__init__ import _SHOW_ALL_PROJECTS_HACK
 
-_LOGNAME = get_logname(__file__)
+_LOGNAME = getLogName(__file__)
 
 class ToolBar(ToolBar):
 	page_type = 'ColumnSchema'
@@ -17,9 +17,9 @@ class ToolBar(ToolBar):
 	_searchColumns = ['code', 'name', 'link_type', 'datatype',
 	                  'description', 'category', 'projectname']
 
-	__debug = register_logger(_LOGNAME+'.ToolBar').debug
+	__debug = getLogger(_LOGNAME+'.ToolBar').debug
 
-	def add_items(self):
+	def _addToolBarItems(self):
 		lay = self.mainLayout
 
 		#self._add_create_button(force=True, label='Add Property')
@@ -57,9 +57,6 @@ class ToolBar(ToolBar):
 			self.searchColumnsCombo.addItem(x)
 		lay.addWidget(self.searchColumnsCombo)
 		self.searchColumnsCombo.currentIndexChanged.connect(self._emitChanged)
-
-	def add_last(self):
-		pass
 
 	def add_view_buttons(self):
 		super(ToolBar, self).add_view_buttons()

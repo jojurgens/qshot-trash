@@ -14,11 +14,11 @@ QtCore, QtGui = Qc, Qu
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 from qshot.qt.qthelpers import makeAction
-import qshot.loggers
+import qshot.loggers2
 import qshot.config as CONFIG
 import qshot.gui.menus
 import qshot.entities.shot.page.shot_actions as shot_actions
-import qshot.help as qhelp
+import qshot.gui.tooltips as qhelp
 if CONFIG.debug['reload_menu']:
 	reload(qshot.gui.menus) # ok
 
@@ -26,7 +26,7 @@ if CONFIG.debug['reload_menu']:
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	__logname = 'qgui.menus.ViewContextMenu'
-	__debug = qshot.loggers.register_logger(__logname).debug
+	__debug = qshot.loggers2.getLogger(__logname).debug
 
 	def add_items(self):
 		self.__debug('')
@@ -63,7 +63,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			##mayaMenu = commands.buildMayaMenu(self, self.first.sourcedata, subMenu=True, stopMotion=False)
 			##mayaMenu._mayaActions.signal_command.connect(self.signal_command)
 
-			nukeMenu = nuke_filecommands.buildNukeMenu(self, self.first.sourcedata,
+			nukeMenu = nuke_filecommands.buildNukeMenu(self,
+			                                           [x.sourcedata for x in self.selected],
 			                                           subMenu=True, stopMotion=False)
 			nukeMenu._nukeActions.signal_command.connect(self.signal_command)
 
@@ -172,7 +173,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def _shotpaths_from_selection(self):
 		self.shotpaths = _shotpaths_from_selected(self.first['sourcedata'])
-		return self.projectpaths
+		return self.shotpaths
 
 import qshot.projectpaths.projectpaths as prp
 class FolderMenu(qshot.gui.menus.FolderMenu):
@@ -438,7 +439,7 @@ class QuicktimeMenu(QtGui.QMenu):
 class FolderButtonMenu(FolderMenu):
 	def __init__(self, parent, app):
 		QtGui.QMenu.__init__(self, parent)
-		qshot.C.app_check_need
+		qshot.constants.app_check_need
 		self.app18 = qshot.core.connect_to_app2(self, app, 'FolderButtonMenu')
 		self.quickTimeMenu = QuicktimeMenu(self, None)
 

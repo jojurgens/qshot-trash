@@ -32,24 +32,24 @@ from qshot.qt.QtGui import QApplication, QVBoxLayout, QWidget, QScrollArea, QCur
 from qshot.qt.QtGui import QDrag, QPixmap, QPainter, QPainterPath, QPalette, QPixmap, QPen
 from qshot.qt.QtGui import QFormLayout, QLabel, QLineEdit, QComboBox, QCheckBox, QSpinBox, QGroupBox
 from qshot.qt.QtGui import QColor
-import qshot.loggers
+import qshot.loggers2
 
 import qshot
 from qshot.qt.qthelpers import makeColor, makeBrush
-#import qshot.configg.gui as config_gui
+#import qshot.config._stupid_gui_config as config_gui
 import qshot.icons2 as qicons
-#import qshot.configg.colors.dark_stylesheet as dark_stylesheet
+#import qshot.qt.style.stylesheet.dark_stylesheet as dark_stylesheet
 #WHITE = config_gui.SCHEME=='light'
-from qshot.configg.gui import look, layoutPrefs
-from qshot.config2.color import SCHEME, ColorConfig2, stylesheet, stylesheetOld
+from qshot.config._stupid_gui_config import look, layoutPrefs
+from qshot.qt.style.config.color import SCHEME, ColorConfig2, stylesheet, stylesheetOld
 
 LOGALOT = False
-LOGNAME = qshot.loggers.get_logname(__file__)
+LOGNAME = qshot.loggers2.getLogName(__file__)
 
 
 
 class AccordionItem(QGroupBox):
-	_log = qshot.loggers.register_logger(LOGNAME+'.AccordionItem')
+	_log = qshot.loggers2.getLogger(LOGNAME+'.AccordionItem')
 	_colors = {
 	    'fillHeader': True,
 	}
@@ -71,7 +71,7 @@ class AccordionItem(QGroupBox):
 
 		# create the layout
 		layout = QVBoxLayout()
-		layout.setContentsMargins(*layoutPrefs['accordionItemMargins'])
+		layout.setContentsMargins(10,6,10,15)
 		layout.setSpacing( 0 )
 		layout.addWidget( widget )
 
@@ -363,15 +363,9 @@ class AccordionItem(QGroupBox):
 		# titlebar border
 		if self.COLORS['show_border']:
 			pen = QtGui.QPen(QtGui.QColor(*self.COLORS['border_color'])) # QtGui.QPalette.Shadow
-
-			if config_gui.SCHEME=='motif':
-				pen.setWidthF(0.8)
-				painter.setPen(pen)
-				painter.drawRect( x+1, y+1, w-1, h-height_offset)
-			else:
-				pen.setWidthF(1)
-				painter.setPen(pen)
-				painter.drawRoundedRect( x+1, y+1, w-1, h-height_offset, roundness, roundness)
+			pen.setWidthF(1)
+			painter.setPen(pen)
+			painter.drawRoundedRect( x+1, y+1, w-1, h-height_offset, roundness, roundness)
 
 		if color_bar and self._showClearButton:
 			pen = QtGui.QPen(QtGui.QColor(68,121,240))
@@ -498,7 +492,7 @@ class AccordionItem(QGroupBox):
 #
 
 class AccordionWidget( QScrollArea ):
-	_log = qshot.loggers.register_logger(LOGNAME+'.AccordionWidget')
+	_log = qshot.loggers2.getLogger(LOGNAME+'.AccordionWidget')
 
 	itemCollapsed 		= pyqtSignal(AccordionItem)
 	itemMenuRequested	= pyqtSignal(AccordionItem)

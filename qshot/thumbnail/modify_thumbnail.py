@@ -8,9 +8,10 @@ from qshot import Path
 from qshot.core import extract_thumbnail
 import qshot.config as CONFIG
 import qshot.api as api
-import qshot.thumbnail.create_thumbnail as cr_thumb
-import qshot.thumbnail.create_filmstrip as cr_strip
-import qshot.thumbnail.config_thumbnail as thumb_config
+
+import create_thumbnail as cr_thumb
+import create_filmstrip as cr_strip
+import config_thumbnail as thumb_config
 
 def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
                         refresh_thumbnail=True, refresh_filmstrip=True,
@@ -93,7 +94,7 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 					        'save_to_database': True}
 					RESULT.append(cr_thumb.create(**args))
 				continue
-				
+
 		"""
 		if ent['entity_type'] == qshot.constants.GALLERY:
 			source = Path(ent['path'])
@@ -149,7 +150,7 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 				fit = ('','square')[entity_type in ('Asset','User')]# move to config
 				if entity_type=='Project':
 					fit = '16:9'
-					
+
 		if ent['entity_type'] == 'Assetfile' and ent.format=='movie':
 			# Hack: Preserve existing thumhnail
 			thumbnail_data = ent.thumbnail

@@ -3,7 +3,7 @@ import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons2
 import qshot.config as CONFIG
-import qshot.configg.gui as qgui
+import qshot.config._stupid_gui_config as qgui
 from qshot import Path
 import qshot.gui.toolbar3 as tb3
 import qshot.programs.dragon.commands as drcommands
@@ -17,8 +17,7 @@ class ToolBar(tb3.ToolBar):
 	#signal_create_xsheets = QtCore.pyqtSignal()
 	#signal_open_xsheets_dir = QtCore.pyqtSignal()
 
-	def add_items(self):
-		super(ToolBar, self).add_items()
+	def _addToolBarItems(self):
 		self.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
 
 		self.buttons = {}

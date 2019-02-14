@@ -2,12 +2,12 @@ import time
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.qgrid2.columns as qgrid_columns
-from qshot.loggers import register_logger
+from qshot.loggers2 import getLogger
 import qshot.qgrid2.data
 import qshot.qgrid2.delegates
 import qshot.programs.dragon.cuts as cuts
 import qshot.qgrid2.delegates as qgrid_delegates
-import qshot.config2.color as colorconf
+import qshot.qt.style.config.color as colorconf
 from qshot.qt.color import Color2
 
 _LOGNAME = 'qshot.entities.user.page.user_columns'
@@ -43,7 +43,7 @@ jobStatusColors = {
 
 IS_DEV = False
 class ColumnConfig(qgrid_columns.ColumnConfig2):#import qshot.qgrid2.grid_delegate as delegate
-	__debug = register_logger(_LOGNAME + '.ColumnConfig').debug
+	__debug = getLogger(_LOGNAME + '.ColumnConfig').debug
 
 	def __init__(self, projectname=None, **swallow):
 		self.__debug('')

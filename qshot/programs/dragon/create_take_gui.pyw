@@ -25,7 +25,7 @@ import qshot
 from qshot import Path
 import qshot.api.shot as api_shot
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
-import qshot.config2.color as colorconf
+import qshot.qt.style.config.color as colorconf
 
 class CreateTakeError(Exception):
 	pass
@@ -68,7 +68,7 @@ here = Path(__file__).parent
 CALLBACK = here + '/dragon_callback.py'
 LOGVIEW = qshot.ROOT_EXTERNAL + '/logview/logview2.pyw'
 
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 from qshot.ui.sm.create_take_ui import Ui_MainWindow
 import qshot.programs.dragon.paths as paths
 import qshot.programs.dragon.commands as take_commands
@@ -78,7 +78,7 @@ import qshot.sm.gui.shotform as shotform
 
 IGNORE_AUDIO_DEBUG_HACKALOOBA = True
 import qshot.loggers as loggers
-_LOGNAME = loggers.get_logname(__file__)
+_LOGNAME = loggers.getLogName(__file__)
 
 print 'imported modules: ', round(time.time()-tm, 3)
 
@@ -87,7 +87,7 @@ class CreateTakeGui(QtGui.QMainWindow):
 	take_saved = QtCore.pyqtSignal(object)
 	shoot_approved = QtCore.pyqtSignal()
 	shoot_finished = QtCore.pyqtSignal()
-	__debug = loggers.register_logger(_LOGNAME+'.CreateTakeGui').debug
+	__debug = loggers.getLogger(_LOGNAME+'.CreateTakeGui').debug
 
 	def __init__(self,
 		         parent=None,
@@ -529,7 +529,7 @@ class Form(QtCore.QObject, shotform._FormBase):
 	signal_save = QtCore.pyqtSignal()
 	signal_set_status = QtCore.pyqtSignal(str)
 
-	__debug = loggers.register_logger(_LOGNAME+'.CreateTakeGui').debug
+	__debug = loggers.getLogger(_LOGNAME+'.CreateTakeGui').debug
 
 	def __init__(self, daddy):
 		self.__debug('')

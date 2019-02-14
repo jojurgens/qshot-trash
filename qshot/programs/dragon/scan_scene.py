@@ -28,7 +28,7 @@ import qshot.programs.dragon.config as dconfig
 import qshot.programs.dragon.paths as take_paths
 import qshot.programs.dragon.commands as take_commands
 import qshot.programs.dragon.xml_read as xml_read
-import qshot.thumbnail_party as thumbnail_party
+import qshot.thumbnail as thumbnail_party
 from qshot.programs.dragon.helpers import _log, _log_dict
 import qshot.sql.events
 
@@ -747,9 +747,9 @@ def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
 		_log1(1, 'Thumbnail done', verbosity, start_time)
 
 
-import qshot.loggers as loggers
-logname = loggers.get_logname(__file__)
-log = loggers.register_logger(logname).debug
+import qshot.loggers2 as loggers
+logname = loggers.getLogName(__file__)
+log = loggers.getLogger(logname).debug
 
 ##if __name__=='__main__':
 ##	TAKEDATA = {'NEW': True,

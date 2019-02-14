@@ -2,6 +2,8 @@
 import os,sys,time
 import datetime as dt
 import weakref
+
+
 _TM = time.time()
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
@@ -22,20 +24,21 @@ else:
 	_splashscreen = None
 
 from qshot.core.application import Application as _Appl
+import qshot.core.gui
 from qshot.apps.published import __version__
 from qshot import Path
-import qshot.loggers as loggers
+import qshot.loggers2 as loggers
 import qshot.lib.helpers as h
 from constants import HOOKS, BUGFIX
 import actions
 import publish_scratch
 
-_LOGNAME = loggers.get_logname(__file__)
+_LOGNAME = loggers.getLogName(__file__)
 MAYA = 'maya' in sys.executable
 
 class PublishApp(qshot.core.application.Application):
 	id_2018 = ['QLoad', __version__]
-	_log = loggers.register_logger(_LOGNAME+'.APP')
+	_log = loggers.getLogger(_LOGNAME+'.APP')
 	__restarts__= 0
 	__name__ = 'QLoad'
 
@@ -53,7 +56,7 @@ class PublishApp(qshot.core.application.Application):
 		super(PublishApp, self).__init__(*args, **kwargs)
 		if not self.project:
 			self.set_project()
-		isinstance(self.gui, qshot.core.application.Gui)
+		isinstance(self.gui, qshot.core.gui.Gui)
 
 		# Just testing the following to see how it looks - not in use yet.
 		# Same code exists on App, AppCommands, CommandManager
@@ -67,7 +70,10 @@ class PublishApp(qshot.core.application.Application):
 		if not self.window and not qt_parent:
 			return #raise RuntimeError('no window')
 
-		self._commands = actions.CommandManager(self.window or qt_parent, self)
+		if command_manager:
+			self._commands = command_manager
+		else:
+			self._commands = actions.CommandManager(self.window or qt_parent, self)
 		self._commands.something_happened.connect(
 		    lambda *x: self._something_happened(*x))
 
@@ -105,9 +111,6 @@ class PublishApp(qshot.core.application.Application):
 			if not self.context:
 				self.show_warning('Nothing selected')
 				return
-			### Goddamn hack FUCK - need to add the files to contet as well, in case
-			### Context.path is a non-existent dev file and pub file DOES exist
-			##self.context.PATHS_HACK_DAMNIT = args['entities']
 
 			if args.get(BUGFIX.pass_context_to_integrator):
 				context = args['context']
@@ -129,7 +132,7 @@ class PublishApp(qshot.core.application.Application):
 		                   HOOKS.create_file, HOOKS.register_existing_file):
 			# This should have been picked up elsewhere, so if this signal;
 			# made it all the way here, something is wrong
-			raise FloatingPointError('sdjskjdksjkdjskjd')
+			raise qshot.exc.QshotError('Shouldnt have made it here with command %s' % operation)
 		else:
 			publish_scratch.APP_execute_command(self, operation, args,
 		                                    qshot.core.application.Application)

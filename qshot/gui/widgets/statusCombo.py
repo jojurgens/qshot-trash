@@ -4,12 +4,12 @@ import qshot.qt.widgets.checkBoxCombo as checkBoxCombo
 ##steps = config_tasks.get_steps('Shot', 'solan')
 ##statuses = config_tasks.get_statuses('Shot', 'solan', 'comp')
 
-import qshot.loggers
-_LOGNAME = qshot.loggers.get_logname(__file__)
+import qshot.loggers2
+_LOGNAME = qshot.loggers2.getLogName(__file__)
 
 class IconLineEdit(QtGui.QLineEdit):
 	clicked = QtCore.pyqtSignal()
-	_log = qshot.loggers.register_logger(_LOGNAME+'.IconLineEdit')
+	_log = qshot.loggers2.getLogger(_LOGNAME+'.IconLineEdit')
 
 	def __init__(self, parent, statuses, separator):
 		self._log.nag('')
@@ -91,10 +91,10 @@ class IconLineEdit(QtGui.QLineEdit):
 
 
 class IconCheckBoxCombo(checkBoxCombo.CheckBoxCombo):
-	__debug = qshot.loggers.register_logger(
+	__debug = qshot.loggers2.getLogger(
 	    'qshot.gui.widgets.IconCheckBoxCombo.widgets.IconCheckBoxCombo').debug
 
-	def __init__(self, parent, values, objectName2018=''):
+	def __init__(self, parent, values=None, objectName2018=''):
 		self.DATA = []
 		super(IconCheckBoxCombo, self).__init__(parent, values,
 		                                        objectName2018=objectName2018)
@@ -114,6 +114,26 @@ class IconCheckBoxCombo(checkBoxCombo.CheckBoxCombo):
 		self._log.debug('Swallow scroll')
 		print 'Swallow scroll', self.view().isVisible()
 		event.ignore()
+
+
+class StepCombo(IconCheckBoxCombo):
+	class Bobby:
+		silly_billy = True
+		def __init__(self, data):
+			self.__dict__ = data
+			#self.checkBox = False
+
+		def __getitem__(self, key):
+			return self.__dict__[key]
+
+	def populate(self, entity_type, project, playableOnly=True):
+		import qshot.config.tasks as config_tasks
+		steps = config_tasks.get_steps3(entity_type, project, playable=playableOnly)
+		steps = map(self.Bobby, [x.__dict__ for x in steps])
+		self.DATA = steps
+		self.addItems()
+		self.lineEdit().values = steps
+	_populateStepCombo = populate
 
 
 def demo():

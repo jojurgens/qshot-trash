@@ -3,7 +3,7 @@ import qshot
 from qshot.qt import QtGui, Qt, QtCore
 from qshot.qt.QtCore import *
 from qshot.qt.QtGui import *
-import qshot.configg.gui as config_gui
+import qshot.config._stupid_gui_config as config_gui
 
 MOVE_WINDOW = False
 DEFAULT_STYLE = config_gui.look['style']

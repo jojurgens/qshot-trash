@@ -9,7 +9,7 @@ ROWNUMBER = 0
 class EditColumnTest(object):
 	def __init__(self, window):
 		self.window = window
-		self.app = window.app
+		self.app = qshot.connect_app2018(self, window.app)
 
 	def columnClick(self, view, name, rowNum, doubleClick=False):
 		columnOrder = view.getColumnOrder()

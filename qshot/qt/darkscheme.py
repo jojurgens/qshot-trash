@@ -10,9 +10,9 @@ from qshot.qt.QtCore import *
 from qshot.qt.QtGui import *
 from qshot.qt import QtCore, QtGui
 import qshot.config
-from qshot.configg.gui import look, SCHEME
-from qshot.loggers import register_logger, get_logname
-LOG = register_logger(get_logname(__file__))
+from qshot.config._stupid_gui_config import look, SCHEME
+from qshot.loggers2 import getLogger, getLogName
+LOG = getLogger(getLogName(__file__))
 
 COLORS = look['colors']
 
@@ -31,7 +31,7 @@ class DarkScheme(object):
 	  http://code.google.com/p/qcolorscheme/source/browse/trunk/src/QColorScheme/QColorScheme.py
 
 	"""
-	#__debug = register_logger(_LOGNAME+'.DarkScheme').debug
+	#__debug = getLogger(_LOGNAME+'.DarkScheme').debug
 
 	def __init__(self, colorConfig=None, lazy=False, spread=1):
 		# self.__debug('')
@@ -324,7 +324,7 @@ def applyScheme(gui, dark=True, style=None,
 	if qshot.EXECUTABLE in ('maya', 'nuke'):
 		LOG.debug('applyScheme - abort: this is %s' % qshot.EXECUTABLE)
 		return
-	#register_logger(_LOGNAME+'.applyScheme').debug(
+	#getLogger(_LOGNAME+'.applyScheme').debug(
 	#    'gui=%s, dark=%s, style=%s'%(gui,dark,style))
 	TM = tm = time.time()
 	colorScheme = DarkScheme()
@@ -357,9 +357,9 @@ def applyScheme(gui, dark=True, style=None,
 			##tm = time.time()
 			##import qshot.ui.icons_gui.gui_qrc
 			##print '\nImport QRC', round(time.time()-tm, 3)
-			import qshot.configg.colors.dark
+			import qshot.qt.style.stylesheet.dark
 
-			stylesheet = qshot.configg.colors.dark.default_stylesheet()
+			stylesheet = qshot.qt.style.stylesheet.dark.default_stylesheet()
 			##print '\Build Stylesheet', round(time.time()-tm, 3)
 
 			tm = time.time()
@@ -498,7 +498,7 @@ class EditScheme(QtGui.QDialog):
 		#self.scheme.generateScheme()
 
 		tm = time.time()
-		import qshot.configg.colors.dark as dark
+		import qshot.qt.style.stylesheet.dark as dark
 		stylesheet = dark.default_stylesheet(reload_css=True)
 		QtGui.QApplication.instance().setStyleSheet(stylesheet)
 		print('Applied stylesheet in %s seconds' % round(time.time()-tm, 3))

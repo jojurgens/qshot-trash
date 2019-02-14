@@ -9,8 +9,8 @@ from  circlejerk import *
 from circlejerk import _GALLERY
 import tabpanels as panels
 
-import qshot.loggers as loggers
-_LOGNAME = loggers.get_logname(__file__)
+import qshot.loggers2 as loggers
+_LOGNAME = loggers.getLogName(__file__)
 
 class TabConfig(splitTabManager.SplitTabManager):
 	def __init__(self, daddy):

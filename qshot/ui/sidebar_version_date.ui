@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>234</width>
-    <height>130</height>
+    <height>158</height>
    </rect>
   </property>
   <property name="maximumSize">
@@ -36,6 +36,33 @@
       <enum>Qt::Horizontal</enum>
      </property>
     </widget>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="horizontalLayout_3">
+     <item>
+      <widget class="QLabel" name="l_step">
+       <property name="enabled">
+        <bool>false</bool>
+       </property>
+       <property name="maximumSize">
+        <size>
+         <width>30</width>
+         <height>16777215</height>
+        </size>
+       </property>
+       <property name="text">
+        <string>Step</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="StepCombo" name="w_step">
+       <property name="enabled">
+        <bool>false</bool>
+       </property>
+      </widget>
+     </item>
+    </layout>
    </item>
    <item>
     <widget class="QWidget" name="widget" native="true">
@@ -205,6 +232,13 @@
    </item>
   </layout>
  </widget>
+ <customwidgets>
+  <customwidget>
+   <class>StepCombo</class>
+   <extends>QComboBox</extends>
+   <header>qshot.gui.widgets.statusCombo</header>
+  </customwidget>
+ </customwidgets>
  <resources/>
  <connections>
   <connection>
@@ -215,11 +249,11 @@
    <hints>
     <hint type="sourcelabel">
      <x>104</x>
-     <y>80</y>
+     <y>143</y>
     </hint>
     <hint type="destinationlabel">
      <x>222</x>
-     <y>81</y>
+     <y>144</y>
     </hint>
    </hints>
   </connection>
@@ -231,11 +265,11 @@
    <hints>
     <hint type="sourcelabel">
      <x>104</x>
-     <y>80</y>
+     <y>143</y>
     </hint>
     <hint type="destinationlabel">
-     <x>62</x>
-     <y>55</y>
+     <x>73</x>
+     <y>118</y>
     </hint>
    </hints>
   </connection>
@@ -250,8 +284,40 @@
      <y>19</y>
     </hint>
     <hint type="destinationlabel">
-     <x>71</x>
-     <y>46</y>
+     <x>80</x>
+     <y>115</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>enable_filters</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>l_step</receiver>
+   <slot>setEnabled(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>15</x>
+     <y>15</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>16</x>
+     <y>47</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>enable_filters</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>w_step</receiver>
+   <slot>setEnabled(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>45</x>
+     <y>17</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>104</x>
+     <y>57</y>
     </hint>
    </hints>
   </connection>

@@ -24,7 +24,7 @@ if __name__=='__main__':
     del(imp, startup)
 # ------------------------------------------------------------------------------
 
-from qshot.config_tasks import STATUSES, STEPS3
+from qshot.config.tasks import STATUSES, STEPS3
 STEPS = STEPS3.Shot
 statuses = 'wtg rdy ip rej tchk tfix pend run apr wish fin rev view omt'.split(' ')
 statuses = [(STATUSES[x].code,STATUSES[x].name) for x in statuses]

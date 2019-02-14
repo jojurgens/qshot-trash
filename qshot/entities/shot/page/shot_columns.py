@@ -4,16 +4,15 @@ import qshot.qgrid2.columns as qgrid_columns
 from qshot.qt.color import Color2
 import qshot.config as CONFIG
 from qshot.config import dbconfig as dconf
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 import qshot.entities.version.page.version_cell as version_columns
 import qshot.entities.task.page.task_summary as task_summary
-import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.gui.tagEditor2 as tagEditor
 import qshot.gui.columns.status
 import qshot.gui.columns.path_columns as path_columns
 import qshot.gui.columns.editorial_columns as editorial_columns
 import qshot.gui.columns.misc_columns as misc_columns
-from qshot.configg.gui import look
+from qshot.config._stupid_gui_config import look
 import qshot.gui.columns.entity_columns as entity_columns
 from qshot.api import ColumnSchemaCache
 
@@ -179,7 +178,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			          'columnGroup': prop.category or 'Custom Columns'
 			          }]
 			if prop.datatype=='assetlist':
-				c.CLOTH_PROPT_HACK
+				c.CUSTCOL_CLOTHSIM
 				clothInsertIndex = [i for i, x in enumerate(self._columns_config)
 				                    if isinstance(x, tagEditor.AssetColumn)][0]
 				col = tagEditor.AssetColumn(code=code,
@@ -209,9 +208,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		if cut:
 			columns.extend([
 			    ('cut_in',      '',             'int',  True,   {'hidden': not _MAYA,
-			                                                     'cellClass': qgrid_entities.IntCell}),
+			                                                     ##'cellClass': qgrid_entities.IntCell
+			                                                     }),
 			    ('cut_out',     '',             'int',  True,   {'hidden': not _MAYA,
-			                                                     'cellClass': qgrid_entities.IntCell}),
+			                                                     ##'cellClass': qgrid_entities.IntCell
+			                                                     }),
 			    editorial_columns.TimeCodeColumn('cut_in_tc',   editable=False,
 			                                     hidden='cut_in_tc' not in visible),
 			    editorial_columns.TimeCodeColumn('cut_out_tc',  editable=False,
@@ -221,9 +222,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		if edit:
 			columns.extend([
 			    ('edit_in',     '',             'int',  True,   {'hidden': not _MAYA,
-			                                                     'cellClass': qgrid_entities.IntCell}),
+			                                                     ##'cellClass': qgrid_entities.IntCell
+			                                                     }),
 			    ('edit_out',    '',             'int',  True,   {'hidden': not _MAYA,
-			                                                     'cellClass': qgrid_entities.IntCell}),
+			                                                     ##'cellClass': qgrid_entities.IntCell
+			                                                     }),
 			    editorial_columns.TimeCodeColumn('edit_in_tc',  editable=False,
 			                                     hidden='edit_in_tc'  not in visible),
 			    editorial_columns.TimeCodeColumn('edit_out_tc', editable=False,
@@ -233,9 +236,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		if source:
 			columns.extend([
 			    ('source_in',     '',             'int',  True,   {'hidden': True,
-			                                                       'cellClass': qgrid_entities.IntCell}),
+			                                                     ##'cellClass': qgrid_entities.IntCell
+			                                                     }),
 			    ('source_out',    '',             'int',  True,   {'hidden': True,
-			                                                       'cellClass': qgrid_entities.IntCell}),
+			                                                     ##'cellClass': qgrid_entities.IntCell
+			                                                     }),
 			    editorial_columns.TimeCodeColumn(code='source_in_tc',
 			                                     hidden='source_in_tc'  not in visible),
 			    editorial_columns.TimeCodeColumn('source_out_tc',

@@ -65,10 +65,9 @@ class StatusGrid(Controller):
 					    (COL["entity_count"],    'Shots',             'int',      False,    {}),
 					    (COL["entcount_orig"],   'Actual\nShots',     'int',      False,    {'hidden':True,
 					                                                                         'yet_another_color_config': Color2((90,90,90))}),
-					    (COL["frames"],          'Frames',            'int',      False,    {'cellClass': IntCell}),
+					    (COL["frames"],          'Frames',            'int',      False,    {}),
 					    (COL["framecount_orig"], 'Actual\nFrames',    'int',      False,    {'hidden':True,
-					                                                                         'yet_another_color_config': Color2((90,90,90)),
-					                                                                         'cellClass': IntCell}),
+					                                                                         'yet_another_color_config': Color2((90,90,90))}),
 					    (COL["duration"],        'Duration',          'str',      False,    {'align': 'right'}),
 					    (COL["duration_orig"],   'Actual\nDuration',  'str',      False,    {'hidden':True,
 					                                                                         'yet_another_color_config': Color2((90,90,90)),
@@ -137,7 +136,7 @@ class StatusGrid(Controller):
 ##			                                      'anim','water','comp',]]
 ##			# oh just fuck it - this isnt working
 ##			if not self._collapsedGroups:
-##				import qshot.config_tasks as config_tasks
+##				import qshot.config.tasks as config_tasks
 ##				steps = config_tasks.get_steps3('Shot','elias')
 ##				self._collapsedGroups = [x.code for x in steps
 ##				                         if x.code not in ['light','render','cache_anim',
@@ -165,10 +164,7 @@ class StatusGrid(Controller):
 		item = index.internalPointer()
 		if not item.isGroupingRow:
 			return ''
-		##if qshot.QSHOT_3:
 		return item.groupKey
-		##else: text = item.itemData[0]['value'].lower()
-		##	return text.split('>')[1].split('<')[0]
 
 ##def _gridGroupColSummary(columnNames, ROWDATA, columnList=None):
 ##	result = {}

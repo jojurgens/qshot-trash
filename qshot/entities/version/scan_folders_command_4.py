@@ -15,11 +15,11 @@ from qshot.api._base import resolve
 import qshot.sql.model as m
 import qshot.entities.version.scan_folders4 as scan
 import qshot.config as CONFIG
-import qshot.thumbnail_party as thumbnail_party
+import qshot.thumbnail as thumbnail_party
 
-from qshot.loggers import register_logger, get_logname
-_LOGNAME = get_logname(__file__)
-LOG = register_logger(_LOGNAME)
+from qshot.loggers2 import getLogger, getLogName
+_LOGNAME = getLogName(__file__)
+LOG = getLogger(_LOGNAME)
 
 
 import logging
@@ -75,6 +75,7 @@ def main(projects, steps=None, shotnames=None,
 
 
 if __name__=='__main__':
+	## sys.argv = sabeltann comp q033.0_s001.0
 	print '"' + '"'.join(sys.argv) + '"'
 	print '-' * 100
 	args = sys.argv

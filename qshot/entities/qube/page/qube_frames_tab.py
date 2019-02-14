@@ -124,16 +124,17 @@ class QubeFramesTab(tabs.PagePanel):
 		self.hosts = computer_load.load(qube_only=True)
 		self.hosts = dict((x['code'].lower(),x) for x in self.hosts)
 
-	def loadPanel(self, parentPageData):
+	def loadPanel(self, parentPageData, secretArg=''):
+		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
 		import qshot.programs.qube.qube_db as qdb
-		import qshot.programs.qube.qube_jobinfo3 as jobinf
+		import qshot.programs.qube.qube_jobinfo3 as qube_jobinfo3
 		import qb
 		if not parentPageData[0]['job_id']:
 			self.clear()
 			return
 		jobs = qb.jobinfo(['agenda', 'subjobs'], {'id': int(parentPageData[0]['job_id'])})
-		#jobinf.
-		jobdata = jobinf.get_jobs(jobs)
+		#qube_jobinfo3.
+		jobdata = qube_jobinfo3.get_jobs(jobs)
 		jobdata
 		#agendas = [x['agenda'] for x ]
 		for ag in jobdata[0]['agenda']:
@@ -197,7 +198,8 @@ class ZabbixTab(QtGui.QWidget):
 		self.content.setUrl(QtCore.QUrl('http://qmon/zabbix/host_screen.php?hostid=10494'))
 		self.mainLayout.addWidget(self.content)
 
-	def loadPanel(self, data):
+	def loadPanel(self, data, secretArg=''):
+		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
 		pass
 
 	def clearTabs(self):

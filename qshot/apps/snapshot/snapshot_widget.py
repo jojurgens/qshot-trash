@@ -2,19 +2,19 @@ import time, sys
 from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 import qshot.qt.qthelpers as qth
-import qshot.loggers as _loggers
+import qshot.loggers2 as _loggers
 import qshot.icons2 as qicons
 import qshot.qt.tank.screen_grab as screen_grab
 from qshot.apps.snapshot._debug import GlobalTimer
 
 MAYA = 'maya' in sys.executable
-_LOGNAME = _loggers.get_logname(__file__)
+_LOGNAME = _loggers.getLogName(__file__)
 
 
 class ScreenGrabDialog(QtGui.QDialog): # inherited by SaveSnapShotDialog
 	grabbedImages = QtCore.Signal(list)
 	_saveFile = None
-	__log = _loggers.register_logger(_LOGNAME+'.ScreenGrabDialog')
+	__log = _loggers.getLogger(_LOGNAME+'.ScreenGrabDialog')
 	def __init__(self, parent,
 	             restrict_1_1 = False,
 	             restrict_16_9 = False,
@@ -104,7 +104,7 @@ class ScreenGrabDialog(QtGui.QDialog): # inherited by SaveSnapShotDialog
 class SaveSnapShotDialog(ScreenGrabDialog):
 	# instanced by _SnapShot_Register_base._show_thumbnail_dialog
 	ok = QtCore.Signal(str, str, bool)
-	__log = _loggers.register_logger(_LOGNAME+'.SaveSnapShotDialog')
+	__log = _loggers.getLogger(_LOGNAME+'.SaveSnapShotDialog')
 
 	def __init__(self, parent,
 	             restrict_1_1 = False,
@@ -252,7 +252,7 @@ class QTextEdit_w_KeyEvents(QtGui.QTextEdit):
 
 
 class MainDialog(SaveSnapShotDialog): # instanced by SnapShot.show_thumbnail_dialog
-	__log = _loggers.register_logger(_LOGNAME+'.SaveSnapShotDialog2')
+	__log = _loggers.getLogger(_LOGNAME+'.SaveSnapShotDialog2')
 	def __init__(self, parent,
 	             restrict_1_1 = False,
 	             restrict_16_9 = False,

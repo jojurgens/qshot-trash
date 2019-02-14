@@ -98,8 +98,9 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 		return _onTakeStatusChanged(self, rows, value)
 
 	# -------------------------------------------------------------------------
-	if (column==c.CLOTH_PROPT_HACK and entities[0]['entity_type']=='Asset'):
-		_disgustingCustomColumnHack(self, entities, value)
+	if (column in (c.CUSTCOL_CLOTHSIM, c.CUSTCOL_HANDS, c.CUSTCOL_SWORD)
+	    and entities[0]['entity_type']=='Asset'):
+		_disgustingCustomColumnHack(self, column, entities, value)
 		return
 	# -------------------------------------------------------------------------
 
@@ -134,16 +135,15 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 	self.appGrid.window.setCursor(Qt.ArrowCursor)
 
 
-def _disgustingCustomColumnHack(self, entities, value):
-	# Save asset custom_columns on shots, when change is made in
-	# an asset list in gui. This is gonna be sooo fucking hacky, but
-	# just need it to work so Raymond can get on with his thing.
-	# Major refactor will be done later
+def _disgustingCustomColumnHack(self, colname, entities, value):
+	# Save asset custom_columns on shots, when change is made in an asset
+	# list in gui. This is sooo hacky, but just need it to work so Raymond
+	# can get on with his thing. BigTime refactor will be done later
 	assert c.CUSTOM_COLUMNS # ide helper
 
-	checkboxValues = dict((ass['id'], ass[c.CLOTH_PROPT_HACK])
+	checkboxValues = dict((ass['id'], ass[colname])
 	                      for ass in self.ENTITY_LIST2)
-	#asset_ids = [ass['id'] for ass in assets if ass[c.CLOTH_PROPT_HACK]]
+	#asset_ids = [ass['id'] for ass in assets if ass[c.CUSTCOL_CLOTHSIM]]
 	shot_ids = [entities[0]['SHOT_IDS'][0]]
 
 	for ent in entities:
@@ -155,7 +155,7 @@ def _disgustingCustomColumnHack(self, entities, value):
 	self._log.debug('Call appGrid.api.set_column_value to set %s = %s')
 	result = self.appGrid.api.set_column_value('Shot',
 	                                           ids = shot_ids,
-	                                           column = c.CLOTH_PROPT_HACK,
+	                                           column = colname,
 	                                           value = checkedAssets,
 	                                           return_type = 'dict')
 
@@ -164,7 +164,7 @@ def _disgustingCustomColumnHack(self, entities, value):
 	    'entity_type': 'Asset',
 	    'id': entities[0]['id'],
 	    'customColumnJallaBalla': True,
-	    c.CLOTH_PROPT_HACK: value}]
+	    colname: value}]
 
 	self._log.debug('%s - Save done - update grid' % self._logName)
 	self.gridUpdater.updateRows(changed, highlight=True,
@@ -184,7 +184,7 @@ def _disgustingCustomColumnHack(self, entities, value):
 	shotChanged = [{
 	    'entity_type': 'Shot',
 	    'id': shot_ids[0],
-	    c.CLOTH_PROPT_HACK: shots[0][c.CLOTH_PROPT_HACK]
+	    colname: shots[0][colname]
 	}]
 
 	shotpage = self.appGrid.page()
@@ -288,8 +288,8 @@ def saveTask2018(self, args):
 	note = show_taskstatus_notes_dialog(self.widget, self.page_type,
                                         args['step'], currentSelection,
                                         args['values'])
-	if note and self.panels['noteWidget']:
+	if note and self.GUI.panels['noteWidget']:
 		# todo: Reload parent when this is called from subtab
-		self.panels['noteWidget'].reloadNotes()
+		self.GUI.panels['noteWidget'].reloadNotes()
 
 	self.widget.setCursor(Qt.ArrowCursor)

@@ -50,7 +50,7 @@ import qshot.startup
 import qshot.application
 import qshot.config as CONFIG
 import qshot.commands
-import qshot.configg.gui as config_gui
+import qshot.config._stupid_gui_config as config_gui
 import qshot.icons2 as qicons
 import qshot.ui.icons.qrc
 from qshot.lib.dicts import DictMixin
@@ -66,6 +66,8 @@ import _gui_deprecated
 qshot.loggers2.QSHOT_LOGGER.info('Initial imports in {0:.2f} sec'.format(time.time()-_tm))
 _timing._time_load('main packages - all', _tm)
 _LOGNAME = loggers2.getLogName(__file__)
+
+loggers2.getLogger(_LOGNAME+'.KukShit').debug2('kuk')
 
 # ==============================================================================
 
@@ -97,32 +99,30 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		self.config_global.mainwindow_instance = self
 		self.config_global.junior = False
 
-		self._deprecatedButStillNeeded()
+		# Stores child windows/dialogs as weakrefs. Note that the majority of
+		# dialogs/windows should be stored under each page, so that we can hide
+		# them when the parent page is hidden
+		self._dialogs = {
+		    c.DLG_TASKHISTORY:[],
+		    c.DLG_TASKSTATUS: [],
+		    c.DLG_QTAKE: [],
+		    'imageViewers': {
+		        'gallery':None,
+		        'gallery_windows': None,
+		        'note': None,
+		        'explorer': None
+		    }
+		}
 
-	def _deprecatedButStillNeeded(self):
-		self._imageViewers = {'gallery':None,
-		                      'gallery_windows': None,
-		                      'note': None,
-		                      'explorer': None}
+		# ---------------------------------------------------------------------
+		# Deprecated but stil needed:
 		self.pasteBuffer = {}
-		self._unMaximisedSize = None
-
 		self.project = None
 		self.projectname = ''
 
 		# Used by self._hideThings(); keeps track of whether gui elements
 		# have been temporarily hidden
 		self.parts_of_gui_hidden = False
-
-		# DEPRECATED
-		# Stores child windows that have been opened.
-		# Todo 2015-05-13: How to store page and project specific things
-		# Todo 2016-06-01: Yeah I'm gonna deprecate this
-		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT = {'task_history':[],
-		                                                      'TaskStatus': [],
-		                                                      'QTake': [],
-		                                                      'sm_schedule_board':[],
-		                                                      'exportMovieWindow': []}
 
 		# Popup info-widget. This is stored all over the place app wide -
 		# should just be in App
@@ -405,7 +405,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 			if self.gui.launcher and self.gui.launcher.isVisible():
 				self.gui.launcher.hide()
 			for k in ('gallery','note','explorer'):
-				imgViewer = self._imageViewers[k]
+				imgViewer = self._dialogs['imageViewers'][k]
 				if imgViewer and imgViewer.isVisible():
 					imgViewer._restoreMainWindow()
 			else:
@@ -534,7 +534,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 	def closeEvent(self, event):
 		self._log.debug('')
 		for k in ('gallery','note'):
-			imgViewer = self._imageViewers[k]
+			imgViewer = self._dialogs['imageViewers'][k]
 			if imgViewer and imgViewer.isVisible():
 				imgViewer._restoreMainWindow()
 				event.ignore()
@@ -583,9 +583,29 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 	def gridSelectionChangedSlot(self, gridSelectionData):
 		self.statusbar_contents.setStatusbarInfo(gridSelectionData[qgconst.SL_PAGE],
 		                                         gridSelectionData[qgconst.SL_ROWDATA])
+		if qshot.DEV:
+			try:
+				self.app.set_context(gridSelectionData[qgconst.SL_ROWDATA][0])
+				self.setWindowTitle(str(self.app.context))
+			except Exception as err:
+				self.setWindowTitle(repr(err))
 
 	# ==========================================================================
 	def __commands(self): pass
+
+	def __show_help(self, *x):
+		self.__debug('')
+		text = '<b>HotKeys:</b><br><table>'
+		for hotkey, x, tip in self._hotkeyActions:
+			if hotkey=='-':
+				text += '</table><hr color=grey><table>'
+			else:
+				text += '<tr><td width=100>%s</td><td>%s</td></tr>' % (hotkey, tip)
+		text += '</table>'
+		from qshot.qt.widgets.dialogs import TextDialog
+		self.textWindow = TextDialog(self, text, 'Help',
+		                             html=True, width=680, height=860)
+		self.textWindow.show()
 
 	def cmd_play(self, slected_only=False, **kwargs):
 		self._log.debug('')
@@ -601,13 +621,13 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 				print('%s pages do not support playback' % page.page_type)
 
 	def _command_delegator(self, what, args):
-		self._log.debug(what)
+		self._log.debug2(what)
 		page = self.pageManager.currentPage()
 		if what == 'show_qtake':
 			import qshot.entities.take.page.take_actions as take_actions
 			gui = take_actions.show_qtake_ONE_AND_ONLY(self, **args)
 			import weakref
-			self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT['QTake'].append(weakref.proxy(gui))
+			self._dialogs[c.DLG_QTAKE].append(weakref.proxy(gui))
 
 		elif what  in ('jump_to', 'jump_to2'):
 			if self.pageManager.currentPage().page_type == 'Shot':
@@ -864,7 +884,7 @@ def main(splashscreen=_SPLASHSCREEN):
 	import _init_qt
 	_init_qt.startup()
 	import qshot.gui.manage as manage
-	app, gui = manage.launch(None, splashscreen)
+	app, gui = manage.launch(None, splashscreen, errorlogger='')
 	_qapp.exec_()
 
 if __name__=='__main__':

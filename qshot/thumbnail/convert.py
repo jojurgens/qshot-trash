@@ -4,9 +4,9 @@ import sys
 import qshot
 from qshot.lib.qpath import Path
 import qshot.thumbnail
-from qshot.thumbnail.config_thumbnail import IMAGEMAGICK
-from qshot.loggers import get_logname, register_logger
-LOG = register_logger(get_logname(__file__))
+from config_thumbnail import IMAGEMAGICK
+from qshot.loggers2 import getLogName, getLogger
+LOG = getLogger(getLogName(__file__))
 
 class ImageMagickError(Exception):
 	pass

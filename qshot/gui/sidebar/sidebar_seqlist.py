@@ -8,7 +8,7 @@ import qshot.icons2 as qicons2
 import qshot.config as CONFIG
 import qshot.lib.helpers as h
 import qshot.loggers2 as loggers2
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 import qshot.reader2 as qr
 import qshot.gui.widgets as widgets
 import sidebar
@@ -116,7 +116,7 @@ class Box_SeqList(sidebar_box2.Box2):
 		return []
 
 	def extraFilterData(self):
-		return {qshot.C.JOIN_PATH: 'sequence.Sequence.id'}
+		return {qshot.constants.JOIN_PATH: 'sequence.Sequence.id'}
 
 	def __get_set(): pass
 
@@ -399,7 +399,7 @@ class SeqListWidget(QtGui.QListWidget):
 
 	def loadListWidget(self, entities, entListStep, entListOrderBy):
 		self._log.debug('loadListWidget 1')
-		import qshot.config2.gui as guiconfig3 # circular import
+		import qshot.qt.style.config.gui as guiconfig3 # circular import
 		c = guiconfig3.colors.task_status
 
 		self.entListStep = entListStep

@@ -10,13 +10,13 @@ import qshot.qt.widgets.stateful
 import qshot.api as api
 import qshot.api.db as db
 import qshot.config.projects as config_projects
-import qshot.loggers as loggers
+import qshot.loggers2 as loggers
 
 from circlejerk import *
 from circlejerk import _SPLITTABWIDGET, _GALLERY
 from tabpanel import PagePanel
 
-_LOGNAME = loggers.get_logname(__file__)
+_LOGNAME = loggers.getLogName(__file__)
 
 
 class NoteTab(PagePanel):
@@ -62,7 +62,8 @@ class NoteTab(PagePanel):
 			##noteApp.signals.note_updated.connect(lambda *x: _onNoteUpdated(self, *x))
 
 
-	def loadPanel(self, sourcedata):
+	def loadPanel(self, sourcedata, secretArg=''):
+		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
 		if not sourcedata:
 			self.content.clearWholeShit()
 			return
@@ -88,9 +89,10 @@ class NoteTab(PagePanel):
 
 
 class LinkedShotsTab(PagePanel):
-	__debug = loggers.register_logger(_LOGNAME+'.LinkedShotsTab').debug
+	__debug = loggers.getLogger(_LOGNAME+'.LinkedShotsTab').debug
 
-	def loadPanel(self, entities):
+	def loadPanel(self, entities, secretArg=''):
+		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
 		# VERSION TAB REFACTOR THIS, MAN!
 		filters = {'conditions': {
 			'conditions': [['sequence_id', 'is', [d['id'] for d in entities]]],
@@ -99,7 +101,7 @@ class LinkedShotsTab(PagePanel):
 
 
 class QloadTab(PagePanel):
-	__debug = loggers.register_logger(_LOGNAME+'.LinkedShotsTab').debug
+	__debug = loggers.getLogger(_LOGNAME+'.LinkedShotsTab').debug
 	def buildPanel(self):
 		#PagePanel.buildPanel(self) # super
 		import qshot.apps.published.manage as qload
@@ -112,10 +114,12 @@ class QloadTab(PagePanel):
 		self.qloadWindow = window
 		self.content = window.fileList
 		window.sidebar.hide()
+		window.fileList.bottomPane.hide()
 		self.qloadWindow.fileList.gui.page_layout.mainSplitter_contentRight.hide()
 		self.addWidget(window.centralWidget())
 
-	def loadPanel(self, entities):
+	def loadPanel(self, entities, secretArg=''):
+		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
 		self.qloadWindow.context_change_does_everything('assetListSelectionChanged',
 		                                                entities = [entities[0]])
 
@@ -161,7 +165,8 @@ class SeqList_on_AssPage(PagePanel):
 
 
 class SeqTab_Linked_Assets(PagePanel):
-	def loadPanel(self, data):
+	def loadPanel(self, data, secretArg=''):
+		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
 		# VERSION TAB REFACTOR THIS, MAN!
 		if data[0]['projectname'] not in ('knutsen','elias'): # if track_assets_on=='Sequence'
 			warnings.warn('knutsen/elias dont have asset/shot')
@@ -190,7 +195,8 @@ class SeqTab_Linked_Assets(PagePanel):
 
 class ShotList_on_AssPage(PagePanel):
 
-	def loadPanel(self, data):
+	def loadPanel(self, data, secretArg=''):
+		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
 		# VERSION TAB REFACTOR THIS, MAN!
 		ids = map(str, [a['id'] for a in data])
 		SHITTY_HACK = '''SELECT `Asset`.id AS asset_id, Asset.code AS asset_code, Shot_1.code AS shot_code, Shot_1.id AS shot_id
@@ -211,10 +217,11 @@ WHERE `Asset`.retired = 0
 
 
 class LinkedVersionsTab(PagePanel):
-	__debug = loggers.register_logger(_LOGNAME+'.LinkedVersions').debug
+	__debug = loggers.getLogger(_LOGNAME+'.LinkedVersions').debug
 
-	def loadPanel(self, data):
-		super(LinkedVersionsTab, self).loadPanel(data)
+##	def loadPanel(self, data, secretArg=''):
+##		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
+##		super(LinkedVersionsTab, self).loadPanel(data, secretArg)
 
 	def buildPanel(self):
 		super(LinkedVersionsTab, self).buildPanel()
@@ -228,16 +235,17 @@ class LinkedVersionsTab(PagePanel):
 		##if hasattr(self.content, 'SUBTAB_PARENT_ENTITIES_HACK'):
 		parentPageSelected = self.parentSelectedEntities()
 		if parentPageSelected:
-			self.loadPanel(parentPageSelected)
+			self.loadPanel(parentPageSelected, secretArg='strutsetryne')
 
 	def _emitSubTabSelectionChanged(self, data):
 		self.signal_subTabSelectionChanged.emit(self, data)
 
 
 class LinkedTasksTab(PagePanel):
-	__debug = loggers.register_logger(_LOGNAME+'.LinkedTasks').debug
+	__debug = loggers.getLogger(_LOGNAME+'.LinkedTasks').debug
 
-	def loadPanel(self, data):
+	def loadPanel(self, data, secretArg=''):
+		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
 		# todo: move these queries to reader, and use new style api.find
 		self.__debug(self._WIDGETNAMEX)
 		from qshot.sql.model import Task
@@ -362,7 +370,8 @@ class GalleryPanel(PagePanel):
 		                                        data[qgconst.SL_VIEW],
 		                                        data[qgconst.SL_ROWDATA])
 
-	def loadPanel(self, data):
+	def loadPanel(self, data, secretArg=''):
+		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
 		self.content.load2(data)
 
 	def load_siblings(self, data):
@@ -376,7 +385,8 @@ class LinkedAssetsTab(PagePanel):
 		#self._asset_tracking_level = kwargs['asset_tracking_level']
 		super(LinkedAssetsTab, self).__init__(*args, **kwargs)
 
-	def loadPanel(self, data):
+	def loadPanel(self, data, secretArg=''):
+		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
 		#self._parentSourceData = data
 		linktype = self._trf_tabConfig['linked_entity_type']
 		if linktype=='Sequence':
@@ -404,30 +414,36 @@ class ShotAssetPropertyPanel(PagePanel):
 		                            'doubleTallHeader': True}
 		super(ShotAssetPropertyPanel, self).__init__(*args, **kwargs)
 
-	def loadPanel(self, data):
+	def loadPanel(self, data, secretArg=''):
+		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
 		# Ugly hacking. Just need to get this up and running
 
 		data = [data[0]]
 		shot_ids = [x['id'] for x in data]
-		cloth_sim = [x['id'] for s in data for x in s.get(c.CLOTH_PROPT_HACK, {})]
+		cloth_sim = [x['id'] for s in data for x in s.get(c.CUSTCOL_CLOTHSIM, {})]
+		hands     = [x['id'] for s in data for x in s.get(c.CUSTCOL_HANDS, {})]
+		sword     = [x['id'] for s in data for x in s.get(c.CUSTCOL_SWORD, {})]
 		condition = api.requests.assets_linked_to_seqshots('Shot', shot_ids,
 		                                                   execute=False)
 		asset_ids = condition['conditions']['conditions'][0][2]
-		randomdata = {}
+		columnValues = {}
 		for assid in asset_ids:
-			randomdata[assid] = {
-			    c.CLOTH_PROPT_HACK: assid in cloth_sim,
+			columnValues[assid] = {
+			    c.CUSTCOL_CLOTHSIM: assid in cloth_sim,
+			    c.CUSTCOL_HANDS: assid in hands,
+			    c.CUSTCOL_SWORD: assid in sword,
 			    'SHOT_NAMES': data[0]['code'],
 			    'SHOT_IDS':  [s['id'] for s in data]
 			}
 
 		self.content.pageGrid.LOADER.load17(condition['conditions'],
-		                                    injectDataIntoRows=randomdata)
+		                                    injectDataIntoRows=columnValues)
 
 
 
 class LinkedTakesTab(PagePanel):
-	def loadPanel(self, entities):
+	def loadPanel(self, entities, secretArg=''):
+		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
 		self._log.debug('Load takes')
 		# Some kind of bug here, not always reproducible. It seems that after take
 		# is created, we may be passed the first row in shotlist, not the actual one

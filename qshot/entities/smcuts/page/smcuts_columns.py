@@ -1,7 +1,7 @@
 import time
 import qshot
 from qshot.qt import QtGui
-from qshot.loggers import register_logger
+from qshot.loggers2 import getLogger
 import qshot.programs.dragon.cuts as cuts
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.qgrid2.data as qgrid_data
@@ -41,7 +41,7 @@ class CutTextDelegate(qgrid_delegates.BaseDelegate):
 
 
 class ColumnConfig(object):
-	__debug = register_logger(_LOGNAME + '.ColumnConfig').debug
+	__debug = getLogger(_LOGNAME + '.ColumnConfig').debug
 	def __init__(self, projectname=None, **swallow):
 		self.__debug('')
 		SM = projectname in ('hakkebakke','solan3')

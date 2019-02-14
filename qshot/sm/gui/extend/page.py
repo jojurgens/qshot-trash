@@ -128,7 +128,7 @@ def after_shoot_finished(parent):
 ##	import qshot.programs.dragon.commands as take_commands
 ##	return take_commands.FinishShoot(shot=menu.first.sourcedata, widget=menu)
 ##	from qshot.api._base import resolve
-##	from qshot.configg.step_status_config import STATUS_CODES_NAMES
+##	from qshot.config.tasks.step_status_config import STATUS_CODES_NAMES
 ##	status_codes = dict((st[0],st[1]) for st in STATUS_CODES_NAMES)
 ##	shot = resolve('Shot', menu.first.sourcedata, joinedload=['takes'])
 ##	other_statuses = []

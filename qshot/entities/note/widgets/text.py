@@ -3,11 +3,11 @@ __all__ = ['NoteSubjectLineEdit', 'AutoSizeTextEdit', 'NotePanelHeader', 'Ellide
 import qshot
 from qshot import icons2 as qicons
 from qshot.entities import note as note_init
-from qshot.loggers2 import register_logger
+from qshot.loggers2 import getLogger
 from qshot.qt import Qt, QtGui, QtCore
 from qshot.qt.widgets import auto_resizing_text_edit
-from qshot.loggers import register_logger
-_LOGNAME = note_init.get_logname(__file__)
+from qshot.loggers2 import getLogger
+_LOGNAME = note_init.getLogName(__file__)
 
 
 class _Mixin_EditWidget(object):
@@ -95,7 +95,7 @@ class NoteSubjectLineEdit(QtGui.QLineEdit, _Mixin_EditWidget):
 	enterKeyPressed = QtCore.Signal()
 	pasteImage = QtCore.Signal()
 
-	_log = register_logger(_LOGNAME+'.NoteSubjectLineEdit')
+	_log = getLogger(_LOGNAME+'.NoteSubjectLineEdit')
 	_nag = _log.nag if note_init.LOTSALOG else lambda *x: x
 
 	i = 0
@@ -168,7 +168,7 @@ class AutoSizeTextEdit(auto_resizing_text_edit.AutoSizeTextEdit2,
 	enterKeyPressed = QtCore.Signal()
 	pasteImage = QtCore.Signal()
 
-	_log = register_logger(_LOGNAME+'.AutoSizeTextEdit')
+	_log = getLogger(_LOGNAME+'.AutoSizeTextEdit')
 	_nag = _log.nag if note_init.LOTSALOG else lambda *x: x
 
 	def __repr__(self):
@@ -186,7 +186,7 @@ class AutoSizeTextEdit(auto_resizing_text_edit.AutoSizeTextEdit2,
 
 class NotePanelHeader(QtGui.QWidget):
 	"""Header text - eg 'Notes on shot s001'"""
-	_log = register_logger(_LOGNAME+'.EllideLabel')
+	_log = getLogger(_LOGNAME+'.EllideLabel')
 	def __init__(self, parent):
 		super(NotePanelHeader, self).__init__(parent)
 		self.setObjectName('NotePanelHeader')
@@ -218,7 +218,13 @@ class NotePanelHeader(QtGui.QWidget):
 			text = ("Notes on %s \n'%s'" % (linked_entity['entity_type'], name))
 
 		elif link_type == 'Note' and linked_entity:
-			text = "Notes on {entity_type} \n'{code}'".format(**linked_entity)
+			# You stupid man - linked_entity is the actual note here
+			if linked_entity['entity_type']=='Note':
+				text = ("Notes on {linktype} \n'{link_code}'"
+				        .format(linktype = str(linked_entity['linked_entity_type']).lower(),
+				                **linked_entity))
+			else:
+				text = "Notes on {entity_type} \n'{code}'".format(**linked_entity)
 		elif not linked_entity:
 			text = ''
 

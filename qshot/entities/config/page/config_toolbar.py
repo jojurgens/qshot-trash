@@ -3,18 +3,15 @@ from qshot.entities.shot.page.shot_toolbar import *
 from qshot.qt.widgets.lineEdit2 import FunkyLineEdit
 import qshot.qgrid2.menus as qgrid_menus
 import qshot.qgrid2.toolbar as qgrid_toolbar
-_LOGNAME = get_logname(__file__)
+_LOGNAME = getLogName(__file__)
 
 class ToolBar(ToolBar):
 	page_type = 'Config'
 	filters_changed = QtCore.Signal(dict)
 
-	__debug = register_logger(_LOGNAME+'.ToolBar').debug
+	__debug = getLogger(_LOGNAME+'.ToolBar').debug
 
-##	def __init__(self, *args, **kwargs):
-##		super(ToolBar, self).__init__(*args, **kwargs)
-
-	def add_items(self):
+	def _addToolBarItems(self):
 		lay = self.mainLayout
 		self._add_create_button(force=True)
 		self.add_spacer(20,1,False)

@@ -20,9 +20,9 @@ else:
 	PYTHON = True
 	FAKE_MAYA = qshot.DEV
 
-import qshot.loggers as _loggers
-_LOGNAME = _loggers.get_logname(__file__)
-_LOG = _loggers.register_logger(_LOGNAME)
+import qshot.loggers2 as _loggers
+_LOGNAME = _loggers.getLogName(__file__)
+_LOG = _loggers.getLogger(_LOGNAME)
 # C:\tank\polly\tank\install\apps\app_store\tk-multi-workfiles2\v0.7.21\hooks\scene_operation_tk-maya.py
 
 class IntegratorError(Exception):
@@ -47,7 +47,7 @@ class SceneOperation(object):
 	Integrator called to perform an operation with the
 	current scene (equivalent to hooks in Tank)
 	"""
-	_log = _loggers.register_logger(_LOGNAME+'.SceneOperation')
+	_log = _loggers.getLogger(_LOGNAME+'.SceneOperation')
 
 ##	def __init__(self, parent):
 ##		self.parent = parent
@@ -410,7 +410,7 @@ def create_maya_scene(filepath, context, ignore_file_exists_error=True):
 
 	if filepath.ext == '.ma':
 		import qshot.actions.create_files as cr
-		cr.context_create_mayafile(context, filepath)
+		cr.create_mayafile(context, None, filepath)
 	else:
 		raise NotImplemented('Can only create ma files')
 	return True

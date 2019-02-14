@@ -113,12 +113,12 @@ def has_subdirectories(path, include, exclude, show_all):
 		return False
 
 
-from qshot.loggers import get_logname, register_logger
-_LOGNAME = get_logname(__file__)
+from qshot.loggers2 import getLogName, getLogger
+_LOGNAME = getLogName(__file__)
 
 
 class DirView(QTreeView):
-	__debug = register_logger(_LOGNAME+'.DirView').debug
+	__debug = getLogger(_LOGNAME+'.DirView').debug
 	"""Base file/directory tree view"""
 	def __init__(self, parent):
 		assert parent is not None
@@ -706,38 +706,22 @@ class DirView(QTreeView):
 		if fnames is None:
 			fnames = self.get_selected_filenames()
 
-		if 'maya' in sys.executable.lower():
-			# Do this properly with QLoad!
-			import qshot.apps.published.constants as c
-			app = qshot.core.get_app_from_parent(self)
-			app.execute_command(c.HOOKS.open_file,
-			                    {'context': None, 'filepath': fnames[0]})
-			return
-
 		for fname in fnames:
 			if Path(fname).ext[1:].lower() in ('ma','mb'):
-				from qshot.actions.launch_files import launch_mayafile
-				launch_mayafile(fname)
+				import qshot.apps.published.constants as c
+				app = qshot.core.get_app_from_parent(self)
+				#from qshot.actions.launch_files import launch_mayafile
+				#launch_mayafile(fname)
+				if 'maya' in sys.executable.lower():
+					operation = c.HOOKS.open_file
+				else:
+					operation = c.HOOKS.launch_file
+				app.execute_command(operation,
+				                    {'filepath': fnames[0],
+				                     'pass_filepath_to_integrator': True})
+
 			else:
 				os.startfile(fname)
-
-##            ext = osp.splitext(fname)[1]
-##            if osp.isdir(fname):
-##                self.parent_widget.sig_open_file.emit(fname)
-##            elif ext in self.valid_types:
-##                #if osp.isfile(fname) and ext in self.valid_types:
-##                self.parent_widget.sig_open_file.emit(fname)
-####            else:
-####                self.open_outside_spyder([fname])
-####
-####    def open_outside_spyder(self, fnames):
-####        """Open file outside Spyder with the appropriate application
-####        If this does not work, opening unknown file in Spyder, as text file"""
-####        for path in sorted(fnames):
-####            path = file_uri(path)
-####            ok = programs.start_file(path)
-####            if not ok:
-####                self.parent_widget.edit.emit(path)
 
 	def open_terminal(self, fnames):
 		"""Open terminal"""

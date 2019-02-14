@@ -16,24 +16,19 @@ import qshot.qt.qtwidgets as qtw
 import qshot.qt.widgets.accordion as accordion
 accordion.AccordionWidget.NoDragDrop = True
 
-import qshot.icons2 as qicons
-import qshot.config2.color as colorconf
 from qshot import odict
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox
-
-from qshot.entities.task.page import BOXNAMES
 import qshot.entities.task.page.task_sidebar_box as taskbox
 import qshot.entities.task.page.task_sidebar_load as tsb_load
 import qshot.entities.task.page.task_sidebar_debug as tsb_debug
 
-import qshot.loggers as _loggers
+import qshot.loggers2 as loggers
 import qshot._timing
 _timing = qshot._timing.MAIN_TIMING['taskSideBar']
 
-# self.accordions[c.t_dates].hide()
 class SideBarGui(sidebar.SideBarGui):
-	_log = _loggers.register_logger('qshot.SIDEBAR.SideBarGui(Task)')
+	_log = loggers.getLogger('qshot.SIDEBAR.SideBarGui(Task)')
 
 	def buildSidebar(self):
 		with BlockAppSignals('SideBarGui.buildSidebar'):
@@ -44,6 +39,7 @@ class SideBarGui(sidebar.SideBarGui):
 	def _buildBox2018(self, boxCode, boxClass, boxTitle, boxHeight=None, boxCollapse=False):
 		self._log.nag('')
 		DADDY = self.DADDY
+		isinstance(self.DADDY, SideBar)
 
 		box = boxClass(self, what=boxCode, height=boxHeight, APPX=self.app18)
 		acc = self.accordion_widget.addItem(boxCode, boxTitle, box, boxCollapse)
@@ -52,11 +48,11 @@ class SideBarGui(sidebar.SideBarGui):
 		self.accordions[boxCode] = acc
 
 		# signals
-		box.signal_reloadBox.connect(lambda x: DADDY.reloadBox(boxCode))
+		box.signal_reloadBox.connect(lambda x: DADDY.reloadBox(boxCode)) # Reload individual box. Debug only
 
 		if isinstance(box, taskbox.TaskFilterBox)\
 		   or boxCode==c.t_dates:
-			box.signal_boxfilters2_changed.connect(DADDY.FILTERS_CHANGED)
+			box.signal_boxfilters2_changed.connect(DADDY.filtersChanged)
 			box.signal_box_is_dirty.connect(
 				lambda dirty: self._showAccordionClearButton(acc, dirty))
 			acc.clear_selection.connect(box.clearSelection)
@@ -67,23 +63,22 @@ class SideBarGui(sidebar.SideBarGui):
 				##	gui_values = self.get_gui_values()
 				##	box.loadTaskBox(gui_values)
 				##	self._setBoxHeightsFromContent()
-                ##
+
 				##	# move this somewhere else: Reload grid if NO statuses already
-				##	# selected in box
+				##	# selected in zbox
 				##	if not self.boxes[c.t_status].get_selected_text():
-				##		self.FILTERS_CHANGED('load_statuses2', True)
-                ##
+				##		self.filtersChanged('load_statuses2', True)
+
 				##box.signal_show_work_steps.connect(load_statuses2)
 				##acc.clear_selection.connect(self._setBoxHeightsFromContent)
-				box.signal_show_work_steps.connect(DADDY.FILTERS_CHANGED)
+				box.signal_show_work_steps.connect(DADDY.filtersChanged)
 
 		elif boxCode != 'notes':
 			acc.clear_selection.connect(box.listWidget.clearSelection)
-			box.listWidget.signal_selection_changed.connect(DADDY.FILTERS_CHANGED)
+			box.listWidget.signal_selection_changed.connect(DADDY.filtersChanged)
 
 	def _addItems2018(self):
 		super(SideBarGui, self)._addItems2018()
-		self.boxes
 		self._addShowWhatCheckBoxes()
 		self._addClearFilterButton()
 		if qshot.beta.task_datefilters:
@@ -108,7 +103,6 @@ class SideBarGui(sidebar.SideBarGui):
 		    qtw.PushButton(self, 'Clear Filters',
 		                   objectName = self.objectName()+'/clearFiltersButton',
 		                   namedStyleSheet = 'blueButton',
-		                   APPX = self.app18,
 		                   clicked = lambda *x: self.clearGuiFilters(),
 		                   visible = False)
 
@@ -122,14 +116,9 @@ class SideBarGui(sidebar.SideBarGui):
 		DADDY = self.DADDY
 		# All, Assets, Shot, Other checkboxes
 		self.show_what = taskbox.ShowWhatBoxes(self, self.accordions,
-				                               self.boxes, DADDY.FILTERS_CHANGED,
-				                               self._setBoxHeightsFromContent,
-				                               self.sideBarGuiSavedPrefs)
+		                                       self.boxes, DADDY.filtersChanged,
+		                                       self.sideBarGuiSavedPrefs)
 		self.mainLayout.insertWidget(0, self.show_what)
-
-	# gui
-	def _buildDebugWidget(self):
-		_debug_saveRestoreWidget(self)
 
 	def _setClearButtonVisibility(self, forceVisible=False):
 		#self._log.nag2('')
@@ -158,21 +147,26 @@ class SideBarGui(sidebar.SideBarGui):
 
 	def clearGuiFilters(self, *x):
 		self._log.debug('')
-		for name, box in self.boxes.items():
-			box.clearSelection(blockSignals=True)
-		qth.setValue(self.SEARCH_FIELD_UGLY_HACK, '', blockSignals=True)
-		self._searchTextChanged('', set_clear_filters_button=False)
-		self.DADDY.FILTERS_CHANGED('clearSidebarFilters',
+		with BlockAppSignals('clearGuiFilters'):
+			for name, box in self.boxes.items():
+				box.clearSelection()
+			qth.setValue(self.SEARCH_FIELD_UGLY_HACK, '', blockSignals=True)
+			self._searchTextChanged('', set_clear_filters_button=False)
+		self.DADDY.filtersChanged('clearSidebarFilters',
 		                           resize_boxes_after_load=True)
 
 	def clear(self):
 		raise NotImplemented('use clearGuiFilters')
 
+	def leaveEvent(self, event): # used by task_sidebar
+		#self._log.nag2('')
+		self._setBoxHeightsFromContent()
+
 
 class SideBar(sidebar.SideBar):
 	page_type = 'Task'
 	_guiClass = SideBarGui
-	_log = _loggers.register_logger('qshot.SIDEBAR.SideBar(Task)')
+	_log = loggers.getLogger('qshot.SIDEBAR.SideBar(Task)')
 
 	def __init__(self, *args, **kwargs):
 		self.loading = False
@@ -194,17 +188,6 @@ class SideBar(sidebar.SideBar):
 			conf['boxCollapse'] = code in boxCollapse
 		return boxes
 
-
-	def _afterSideBarBuild(self):
-		#with BlockAppSignals('TaskSideBar._afterBuild'):
-		#self._fillBoxesAfterBuild()
-		if self.sideBarPrefs.get('guiFilters'):
-			self.loadBookmark(self.sideBarGuiSavedPrefs['guiFilters'])
-		else:
-			self.loadDefaults()
-			#qth.addWidgetToolTips(self)
-
-
 	def __getattr__(self, key):
 		if key not in self.__dict__ and 'gui' in self.__dict__:
 			return self.gui.__dict__[key]
@@ -213,7 +196,7 @@ class SideBar(sidebar.SideBar):
 	def __filters(self): pass
 	# ==========================================================================
 
-	def FILTERS_CHANGED(self, caller='', resize_boxes_after_load=False,
+	def filtersChanged(self, caller='', resize_boxes_after_load=False,
 		                forceSavedValues=None):#, changed_what):
 
 		# Set self.loading to True, to avoid multiple loads. Use a timer to
@@ -228,10 +211,10 @@ class SideBar(sidebar.SideBar):
 		QtCore.QTimer.singleShot(2000, lambda: setattr(self, 'loading', False))
 
 		self._log.nag('Task.filtersChanged 1 - getGuiValues')
-		guiValues = tsb_load.getGuiValues(self, 'FILTERS_CHANGED')
+		guiValues = tsb_load.getGuiValues(self, 'filtersChanged')
 
 		self._log.nag('Task.filtersChanged 2 - getSidebarFilters')
-		filters = self.getSidebarFilters(caller='taskSideBar.filtersChanged') #'TaskSideBar.FILTERS_CHANGED')
+		filters = self.getSidebarFilters(caller='taskSideBar.filtersChanged') #'TaskSideBar.filtersChanged')
 
 		self._log.nag('Task.filtersChanged 3 - _setClearButtonVisibility')
 		self.gui._setClearButtonVisibility()
@@ -248,14 +231,17 @@ class SideBar(sidebar.SideBar):
 		self._log.debug('Task.filtersChanged - guiValues: %s' % guiValues)
 		self._log.debug('Task.filtersChanged - filters: %s' % filters)
 		self._log.debug('Task.filtersChanged - Load FilterBoxes')
-		with BlockAppSignals('FILTERS_CHANGED'):
+		with BlockAppSignals('filtersChanged'):
 			self._loadFilterBoxes(guiValues, caller, forceSavedValues)
 
 		self.loading = False
 		if resize_boxes_after_load:
+			# Don't call setHeightFromContent - sidebar contents will jump all
+			# over the place. Only do this on initial load, when loading bookmarks
+			# or clearing sidebar - and on SideBar leaveEvent. Perhaps we should
+			# call it when leaving each box?
 			self._log.nag('Task.filtersChanged 5 - _emit_filters_changed')
 			self.gui._setBoxHeightsFromContent()
-
 
 	def getSidebarFilters(self, caller, guiValues=None):
 		assert caller
@@ -268,7 +254,6 @@ class SideBar(sidebar.SideBar):
 		if not guiValues:
 			guiValues = tsb_load.getGuiValues(self, caller+'/getSidebarFilters')
 		return tsb_load.getSidebarFilters(guiValues, caller=caller)
-
 
 	def hasDefaultFilters(self):
 		"""
@@ -315,13 +300,12 @@ class SideBar(sidebar.SideBar):
 		    c.t_user_tasks_only: True,    # loadDefaults
 		    c.t_users: []}
 		with BlockAppSignals('TaskSideBar.loadDefaults'):
-			self._loadFilterBoxes(stupidDefaults, 'loadDefaults')
+			self._loadFilterBoxes(stupidDefaults, 'loadDefaults', resizeBox=True)
 
 		if not tsb_debug.THREADED_LOAD:
 			self.gui._setBoxHeightsFromContent('loadDefaults')
 			self._log.debug('task-SideBar.build done')
 			self._emit_filters_changed()
-
 
 	def loadBookmark(self, guiFilters):
 		with BlockAppSignals('loadBookmark'):
@@ -333,12 +317,8 @@ class SideBar(sidebar.SideBar):
 		self.gui._setBoxHeightsFromContent('build')
 		self._emit_filters_changed()
 
-##	def _loadBlocked(self, guiValues, caller, restoringSettings=False):
-##		with BlockAppSignals('_loadBlocked'):
-##			self._loadFilterBoxes(guiValues, caller, restoringSettings=restoringSettings)
-
-	def _loadFilterBoxes(self, guiValues, caller,
-	                     forceSavedValues=None, restoringSettings=False):
+	def _loadFilterBoxes(self, guiValues, caller, forceSavedValues=None,
+		                 restoringSettings=False, resizeBox=True):
 		"""
 		Update contents of filterboxes after selection has been changed in one
 		of them.
@@ -346,38 +326,98 @@ class SideBar(sidebar.SideBar):
 		Normally, this will update all boxes *except* the one that was
 		changed, so that the content of that one remains the same.
 
-		When restoring saved settings, forcedValues is passed. Should explain that"""
-		self._log.info(' ** SideBar.loadFilterBoxes() start')
+		When restoring saved settings, forcedValues is passed. Should explain that.
+
+		This method is called in a few ways:
+
+		* task_sidebar._afterSideBarBuild > loadDefaults - usually when building sidebar.
+		  Eventually, we'll support loading bookmarks as well
+		* show_my_tasks - checkbox callback
+		* boxes - through ``signal_boxfilters2_changed`` signal
+		* loadBookmark - when sidebar is built and when applying a bookbark/preset
+
+		We then call ``loadTaskBox()`` on each box. This method creates a BoxLoader
+		instance, which fetches data in a QThread and cleans it. When done,
+		BoxLoader emits ``gotData``. This is picked up by ``Box.loadCallback``, which
+		populates the box with the fetched data.
+		"""
+
+		# CALLS:
+
+		# Buncha debug code to untangle this spaghetti
+		if caller=='loadDefaults':
+			# Sidebar._afterSideBarBuild > task.Sidebar._afterSideBarBuild > loadDefaults
+			"""
+			sidebar.py,       buildSidebar:        self._afterSideBarBuild()
+			task_sidebar.py,  _afterSideBarBuild:  self.loadDefaults()
+			task_sidebar.py,  loadDefaults:       self._loadFilterBoxes(stupidDefaults, 'loadDefaults', resizeBox=True)
+			"""
+			caller = 'box/%s' % caller
+		elif caller=='show_my_tasks':
+			# ShowWhatBoxes.showMyTasksToggled > task.SideBar.filtersChanged
+			"""
+			task_sidebar_box.py,  in <lambda>:           self.show_my_tasks.clicked.connect(lambda state: self.showMyTasksToggled(state))
+			task_sidebar_box.py,  in showMyTasksToggled: resize_boxes_after_load=True)
+			task_sidebar.py,      in filtersChanged:    self._loadFilterBoxes(guiValues, caller, forceSavedValues)
+			"""
+			pass
+		elif caller in self.boxes.keys():
+			"""
+			view.py,             _mouseReleaseEvent:    self._emitSelectionChange('afterSelectionChanged', '_mouseReleaseEvent')
+			view.py,             _emitSelectionChange:  self.signal_afterGridSelectionChanged.emit(args)
+			task_sidebar_box.py, <lambda>: lambda *x:   self.signal_boxfilters2_changed.emit(self.what))
+			task_sidebar.py,     filtersChanged:       self._loadFilterBoxes(guiValues, caller, forceSavedValues)
+			"""
+			pass
+		elif caller=='loadBookmark':
+			"""
+			main.py,         main()
+			...
+			task_sidebar.py,  __init__:           super(SideBar, self).__init__(*args, **kwargs)
+			sidebar.py,       __init__:           self.buildSidebar(parent, objectName2018)
+			sidebar.py,       buildSidebar:       self._afterSideBarBuild()
+			task_sidebar.py,  _afterSideBarBuild: self.loadBookmark(self.sideBarGuiSavedPrefs['guiFilters'])
+			task_sidebar.py,  loadBookmark:       self._loadFilterBoxes(guiFilters, caller='loadBookmark', restoringSettings=True)x
+			"""
+			pass
+
+		elif caller not in ('ShowWhatBoxes', '_DebugBox', 'clearSidebarFilters'):
+			qshot.RAISE_HELL('_loadFilterBoxes %s' % caller)
+
+		self._log.info("SideBar.loadFilterBoxes - caller: '%s'" % caller)
 		#print '     # ' + '\n     # '.join(qshot.lib.debug.simple_traceback()[-8:-1])
 
 		assert forceSavedValues is None
 		forceSavedValues = forceSavedValues or {}
 		self._log.nag('')
 		tm = time.time()
-		for k in self.boxes.keys():
+		for k, box in sorted(self.boxes.items()):
+			isinstance(box, taskbox.TaskFilterBox) # wing
 			if self.accordions[k].isCollapsed():
 				# Todo: What about loading boxes when they're uncollapsed.
-				# Perhaps should just load them no matter what
+				# We'll just load them no matter what, but maybe should wait
+				# until box is expanded
+				pass
+
+			if caller == k:
+				# Current box is the one that requested the load. We won't
+				# update it, so that its contents remain unchanged
+				# Todo: Should still fetch count for each item in list
+				# Tdoodelidoo 2019-01-20 - this part needs more work!
+				##if k in forceSavedValues:
+				##	self.boxes[k].loadTaskBox(guiValues, forceLoad=forceSavedValues[k])
+				self._log.nag('Same box, abort')
 				pass
 			else:
-				if caller == k:
-					# Current box is the one that requested the load. We won't
-					# update it, so that its contents remain unchanged
-					# Todo: Should still fetch count for each item in list
-					##if k in forceSavedValues:
-					##	self.boxes[k].loadTaskBox(guiValues, forceLoad=forceSavedValues[k])
-					k
-				else:
-					box = self.boxes[k]
-					isinstance(box, taskbox.TaskFilterBox) # wing
-					box.loadTaskBox(guiValues, restoringSettings=restoringSettings)
+				box.loadTaskBox(guiValues, resizeBox=resizeBox,
+			                    restoringSettings=restoringSettings)
 		if not tsb_debug.THREADED_LOAD:
 			self._log.notice('Finished TaskFilterBox load in {0:.2f} sec'.format(time.time()-tm))
 			##print('Finished TaskFilterBox load in {0:.2f} sec # 9981'.format(time.time()-tm))
 			##print '-'*100
 
-
 	def reloadBox(self, code):
+		# Reload individual box. Debug only
 		self._log.nag('')
 		box = self.boxes[code]
 		guiValues = tsb_load.getGuiValues(self, 'reloadBox')
@@ -386,17 +426,10 @@ class SideBar(sidebar.SideBar):
 	# ==========================================================================
 	def __settings(self): pass
 	# ==========================================================================
-	def __sidebarSettings(self):
-		settings = super(SideBar, self).sidebar_WHATTHEFUCK_Settings()
-		if not sorted(settings.keys()) == ['conditions', 'gui', 'guiFilters']:
-			warnings.warn('Task Sidebar settings wrong format') # some error 2017-11-12
-			settings = {}
-		return settings
 
 	def appPrefs_sidebarGetState(self, caller=''): # Box2
-		# get boxOrder, collapse state
-		sidebar.SideBar.appPrefs_sidebarGetState # super
-		save = super(SideBar, self).appPrefs_sidebarGetState(saveBoxes=False)
+		# Get boxOrder, collapse state - usually called by app/Preferences.save_preferences
+		save = sidebar.SideBar.appPrefs_sidebarGetState(self, saveBoxes=False)# super
 
 		# appPrefs_sidebarGetState normally calls getBoxSettings on each box.
 		# This isn't implemented on Task boxes - we just get the gui values/conditions
@@ -418,17 +451,32 @@ class SideBar(sidebar.SideBar):
 			print '+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+==+=+=+=+=+==+'
 		return save
 
-	def restoreSidebarSettings_2019(self, caller=''):
-		return#self.loadBookmark(self.sideBarSavedPrefs['guiFilters'])
-
-
 	def applySidebarSettings(self):
-		# This is called by SideBar.build(), but at the moment, this is handled
-		# by self._fillBoxesAfterBuild
-		self.restoreSidebarSettings_2019('applySidebarSettings')
+		if self.sideBarPrefs.get('guiFilters'):
+			self.loadBookmark(self.sideBarGuiSavedPrefs['guiFilters'])
+		else:
+			self.loadDefaults()
+
+	def _appPrefs_save(self): # copied from sidebasr,py
+		# Silly> This saves ALL preferences - not just this one box. Deal w later
+		self.app18.preferences2018.save_preferences()
+		# set self.sideBarPrefs again. Not sure we need this
+		self.sideBarPrefs = self.gui.sideBarGuiSavedPrefs \
+		    = self.app18.preferences2018.get(self.objectName(), {})
+
+	def restoreSidebarSettings_2019(self, caller=''):
+		self.loadBookmark(self.sideBarGuiSavedPrefs['guiFilters'])
 
 	def _setupBoxSignals(self):
 		# Overrides the original SideBar method, which normally adds
 		# signal_box_changed_2015, accordion.clear_selection
 		self.SEARCH_FIELD_UGLY_HACK.funkyTextEditDone.connect(
-	                            lambda x: self._onSidebarTextSearch())
+		                        lambda x: self._onSidebarTextSearch())
+
+if __name__ == '__main__':
+	import qshot
+	sidebar._demo(SideBar, qshot.sdict(**{'projectname': 'sabeltann',
+	                                      'project': {'code':'sabeltann','id':1003,
+	                                                  'technique':'3d'},
+	                                      'name':'sabeltann',
+	                                      'page_type':'Task'}))

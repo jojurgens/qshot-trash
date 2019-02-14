@@ -14,18 +14,20 @@ import sys, time
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 GET_STDOUT = False
-import qshot.config2.color as colorconf
+from qshot.qt.darkscheme import applyScheme
+import qshot.qt.style.config.color as colorconf
 
 from qshot.loggers2 import getLogger, getLogName
 _LOG = getLogger(getLogName(__file__))
 
 class ProcessWidget(QtGui.QWidget):
 	finished = QtCore.Signal()
+	failed = QtCore.Signal(list)
 
 	def __init__(self, parent,
 	             commands = None,
 	             executable = qshot._PYTHON,
-	             startImmediately = False,
+	             autoRun = False,
 	             showStartButton = None,
 	             showProgressBar = True,
 	             showReport = False,
@@ -36,21 +38,17 @@ class ProcessWidget(QtGui.QWidget):
 		self._showProgressBar = showProgressBar
 		self._executable = executable
 		self._running = False
+		self._exitCodes = []
 
 		if not commands:
-			startImmediately = False
-
-		if not commands or startImmediately:
-			showStartButton = False
-		else:
-			showStartButton = True
+			autoRun = False
 
 		if not lazy:
 			self.buildWidget(showStartButton)
 
 			if commands:
 				self.setCommands(commands)
-			if commands and startImmediately:
+			if commands and autoRun:
 				self.run(self.commands.pop(0))
 		##if qshot.DEV:
 		##	self.setStyleSheet('border:1px solid pink')
@@ -58,16 +56,16 @@ class ProcessWidget(QtGui.QWidget):
 	def setCommands(self, commands):
 		# bug: Setting text when adding the commands isnt working
 		_LOG.debug('')
-		self.addLine(self.output, __file__.replace('.pyc','.py'), True)
-		self.addLine(self.output, 'Set commands:', True)
+		self._addLine(self.output, __file__.replace('.pyc','.py'), True)
+		self._addLine(self.output, 'Set commands:', True)
 		for c in commands:
-			self.addLine(self.output, ' '.join(c), True)
-		self.addLine(self.output, '<hr>', True)
+			self._addLine(self.output, ' '.join(c), True)
+		self._addLine(self.output, '<hr>', True)
 		self.commands = commands
 		self.count = len(self.commands)
 		self.progressBar.setMaximum(self.count)
 
-	def buildWidget(self, showStartButton=True):
+	def buildWidget(self, showStartButton=True, simplified=False):
 		centralWidget = self
 
 		self.horizontalLayout = QtGui.QHBoxLayout(centralWidget)
@@ -75,14 +73,15 @@ class ProcessWidget(QtGui.QWidget):
 		self.verticalLayout = QtGui.QVBoxLayout()
 		self.horizontalLayout.addLayout(self.verticalLayout)
 
-		self.runButton = QtGui.QPushButton('Start')
-		self.runButton.setStyleSheet(colorconf.BUTTON_CSS['blue'])
-		self.runButton.setFixedWidth(100)
-		if showStartButton:
-			self.runButton.clicked.connect(
-			    lambda: self.run(self.commands.pop(0)))
-		else:
-			self.runButton.hide()
+		if not simplified:
+			self.runButton = QtGui.QPushButton('Start')
+			self.runButton.setStyleSheet(colorconf.BUTTON_CSS['blue'])
+			self.runButton.setFixedWidth(100)
+			if showStartButton:
+				self.runButton.clicked.connect(
+					lambda: self.run(self.commands.pop(0)))
+			else:
+				self.runButton.hide()
 
 		# output text edit
 		self.output = QtGui.QTextEdit()
@@ -127,7 +126,7 @@ class ProcessWidget(QtGui.QWidget):
 		# Just to prevent accidentally running multiple times
 		# Disable the button when process starts, and enable it when it finishes
 		self.process.started.connect(lambda: self.runButton.setEnabled(False))
-		self.process.finished.connect(lambda: self.commandDone())
+		self.process.finished.connect(lambda x: self.commandDone(x))
 
 	def run(self, command=None):
 		command = command or self.commands.pop(0)
@@ -150,10 +149,10 @@ class ProcessWidget(QtGui.QWidget):
 			command = [command]
 
 		if num > 1:
-			self.addLine(self.output, '<br><br><br><br>', True)
-		self.addLine(self.output, ('</font><font color=yellow>"%s" %s </font>'
+			self._addLine(self.output, '<br><br><br><br>', True)
+		self._addLine(self.output, ('</font><font color=yellow>"%s" %s </font>'
 		                           % (self._executable, ' '.join(command))), True)
-		self.addLine(self.output, '<font color=white><br>', True)
+		self._addLine(self.output, '<font color=white><br>', True)
 
 # ------------------------------------------------------------------------------
 		# DO IT!
@@ -171,13 +170,13 @@ class ProcessWidget(QtGui.QWidget):
 		text = self.process.readAll()
 		if not text:
 			text = self.process.readAllStandardError()
-		self.addLine(self.output, text)
+		self._addLine(self.output, text)
 
 		if self._showReport and unicode(text).strip().startswith('[SCAN_VERSIONS]'):
 			lines = [x for x in unicode(text).strip().split('\n')
 			         if x.startswith('[SCAN_VERSIONS]')]
 			for line in lines:
-				self.addLine(self.report, line.strip())
+				self._addLine(self.report, line.strip())
 ##				cursor = self.report.textCursor()
 ##				cursor.movePosition(cursor.End)
 ##				cursor.insertText(line.strip().replace('[SCAN_VERSIONS]','') + '\n')
@@ -185,7 +184,10 @@ class ProcessWidget(QtGui.QWidget):
 
 		QtGui.QApplication.processEvents()
 
-	def addLine(self, widget, text, html=False):
+	def addLine(self, text, html=False):
+		self._addLine(self.output, text, html)
+
+	def _addLine(self, widget, text, html=False):
 		cursor = widget.textCursor()
 		cursor.movePosition(cursor.End)
 		if html:
@@ -195,8 +197,10 @@ class ProcessWidget(QtGui.QWidget):
 
 		widget.ensureCursorVisible()
 
-	def commandDone(self):
+	def commandDone(self, exitCode):
 		_LOG.debug('Command finished')
+		if exitCode:
+			self._exitCodes.append(exitCode)
 		if self.commands:
 			_LOG.debug('Run next command')
 			self.run(self.commands.pop(0))
@@ -205,62 +209,108 @@ class ProcessWidget(QtGui.QWidget):
 			self.progressLabel.setText('Done')
 			self.progressBar.setValue(self.count)
 			self.process.finished.connect(lambda: self.runButton.setEnabled(False))
-			self.finished.emit()
+			if self._exitCodes:
+				self.failed.emit(self._exitCodes)
+			else:
+				self.finished.emit()
 			self._running = False
 
+
+
+
+##	if len(sys.argv) > 1:
+##		print '"' + '" "'.join(sys.argv)+'"'
+##		from sys import stderr, stdout
+##		for i in range(5):
+##			##print sys.argv[1:], i
+##			for y in range(5):
+##				print '   processing',y
+##				stdout.flush()
+##				time.sleep(0.1)
+##		print '-'*80
+##		##stdout.flush()
+##		sys.exit(0)
+##	else:
+##		from qshot.qt.darkscheme import applyScheme
+##		commands = []# [[__file__, x] for x in list('abcdefg')]
+##		ffmpegdir = r"C:\qvisten_pipeline\programfiles\video\ffmpeg\ffmpeg\bin"
+##		##ffmpeg = unicode(r"C:\qvisten_pipeline\programfiles\video\ffmpeg\ffmpeg\bin")
+##		##	             r"\ffmpeg.exe")
+##		##source = ffmpegdir + '\\faen.mp3'
+##		##dest   = ffmpegdir + '\\faen_%04d.wav'
+##		##command = (u' -ss %i -t %i -i "%s" "%s"')
+##		ffmpegdir + "ffmpeg.exe -f lavfi -i color=color=red -t 30 test_%i.mp4"
+##		offset = 0
+##		for i in range(10):
+##			commands.append("-f lavfi -i color=color=red -t 30 test_%i.mp4" % i)
+##			##commands.append(['-y',                     # overwrite
+##			##                 '-ss', '%i'%i,            # start
+##			##                 '-t', '%i' % (offset+10), # end
+##			##                 '-i', source,             # source file
+##			##                 dest%offset])             # output file
+##			##offset += 10
+##			##print ffmpegdir+'\\ffmpeg.exe', ' '.join(commands[-1])
+##
+##		##commands = [[__file__, '-arg1', x, '-arg2', x+x] for x in list('ABCDEFG')]
+##		qapp = QtGui.QApplication([])
+##		ui = ProcessWidget(None, commands, ffmpegdir+'\\ffmpeg.exe')
+##		applyScheme(ui)
+##		ui.resize(700,600)
+##		ui.show()
+##		sys.exit(qapp.exec_())
+##
+### "C:\Program Files\7-Zip\7z.exe" a -t7z "N:\kutoppen\asset\char\klara\model\dev\_snapshots\klara_model JOTEST.ma\2017-11-08_16.08.20\klara_model JOTEST.ma.7z" "N:\kutoppen\asset\char\klara\model\dev\_snapshots\klara_model JOTEST.ma\2017-11-08_16.08.20\klara_model JOTEST.ma"
+##
+
+def run(parent, commands, autoRun=True, autoClose=False,
+        executable=qshot._PYTHON,
+        showStartButton=False, showProgressBar=False):
+	dialog = QtGui.QDialog(parent)
+	dialog.setWindowTitle('Run')
+	dialog.resize(950,800)
+
+	widget = ProcessWidget(parent, [commands], executable,
+	                       autoRun = False,
+	                       showStartButton = showStartButton,
+	                       showProgressBar = len(commands)>1)
+
+	lay = QtGui.QHBoxLayout(dialog)
+	lay.addWidget(widget)
+	dialog.setLayout(lay)
+
+	dialog.show()
+	if autoClose:
+		def done():
+			widget.addLine('\nDone')
+			QtGui.QApplication.processEvents()
+			QtCore.QTimer.singleShot(2000, lambda: dialog.close())
+		widget.finished.connect(done)
+
+	def failed(codes):
+		QtGui.QMessageBox.warning(widget, 'Oops',
+		                          'Finished, but errors occurred.',
+		                          QtGui.QMessageBox.Ok)
+	widget.failed.connect(failed)
+	if autoRun:
+		widget.run()
+	return dialog, widget
+
 if __name__ == '__main__':
-
-	if len(sys.argv) > 1:
-		print '"' + '" "'.join(sys.argv)+'"'
-		from sys import stderr, stdout
-		for i in range(5):
-			##print sys.argv[1:], i
-			for y in range(5):
-				print '   processing',y
-				stdout.flush()
-				time.sleep(0.1)
-		print '-'*80
-		##stdout.flush()
-		sys.exit(0)
-	else:
-		from qshot.qt.darkscheme import applyScheme
-		commands = []# [[__file__, x] for x in list('abcdefg')]
-		ffmpegdir = r"C:\qvisten_pipeline\programfiles\video\ffmpeg\ffmpeg\bin"
-		##ffmpeg = unicode(r"C:\qvisten_pipeline\programfiles\video\ffmpeg\ffmpeg\bin")
-		##	             r"\ffmpeg.exe")
-		##source = ffmpegdir + '\\faen.mp3'
-		##dest   = ffmpegdir + '\\faen_%04d.wav'
-		##command = (u' -ss %i -t %i -i "%s" "%s"')
-		ffmpegdir + "ffmpeg.exe -f lavfi -i color=color=red -t 30 test_%i.mp4"
-		offset = 0
-		for i in range(10):
-			commands.append("-f lavfi -i color=color=red -t 30 test_%i.mp4" % i)
-			##commands.append(['-y',                     # overwrite
-			##                 '-ss', '%i'%i,            # start
-			##                 '-t', '%i' % (offset+10), # end
-			##                 '-i', source,             # source file
-			##                 dest%offset])             # output file
-			##offset += 10
-			##print ffmpegdir+'\\ffmpeg.exe', ' '.join(commands[-1])
-
-		##commands = [[__file__, '-arg1', x, '-arg2', x+x] for x in list('ABCDEFG')]
-		qapp = QtGui.QApplication([])
-		ui = ProcessWidget(None, commands, ffmpegdir+'\\ffmpeg.exe')
-		applyScheme(ui)
-		ui.resize(700,600)
-		ui.show()
-		sys.exit(qapp.exec_())
-
-# "C:\Program Files\7-Zip\7z.exe" a -t7z "N:\kutoppen\asset\char\klara\model\dev\_snapshots\klara_model JOTEST.ma\2017-11-08_16.08.20\klara_model JOTEST.ma.7z" "N:\kutoppen\asset\char\klara\model\dev\_snapshots\klara_model JOTEST.ma\2017-11-08_16.08.20\klara_model JOTEST.ma"
-
-##if __name__ == '__main__':
-##	if sys.argv[1]==
-##	from qshot.qt.darkscheme import applyScheme
-##	executable = sys.argv[1]
-##	flags = sys.argv[2:]
-##	qapp = QtGui.QApplication([])
-##	ui = ProcessWidget(None, [flags], executable)
-##	applyScheme(ui)
-##	ui.resize(700,600)
-##	ui.show()
-##	sys.exit(qapp.exec_())
+	qapp = QtGui.QApplication([])
+	dialog, widget = run(None, [r'C:\qvisten_pipeline\qshot-dev\qshot\programs\qube\qube_cache.py'],
+	                     autoRun=True, autoClose=True)
+	applyScheme(dialog)
+	sys.exit(qapp.exec_())
+	#if sys.argv[1]==
+	#executable = sys.argv[1]
+	#flags = sys.argv[2:]
+    #
+	#qapp = QtGui.QApplication([])
+	#widget = ProcessWidget(None, [flags], executable,
+	#                       autoRun = True,
+	#                       showStartButton = False,
+	#                       showProgressBar = False)
+	#applyScheme(widget)
+	#widget.resize(700,600)
+	#widget.show()
+	#sys.exit(qapp.exec_())

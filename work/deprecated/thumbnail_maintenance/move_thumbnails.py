@@ -8,7 +8,7 @@ if __name__=='__main__':
 # ------------------------------------------------------------------------------
 
 import qshot
-import qshot._shameful_hacks as shame
+import qshot.thumbnail_party as thumbnail
 from qshot import Path
 from qshot.lib.helpers import str_safe
 import qshot.sql.model as m
@@ -68,7 +68,7 @@ def move_thumbnail(entity, commit=False):
 	##target_dir_thumbnails = NEW_THUMBNAILS % (entity.projectname, entity.entity_type) # eg qshot.STORAGE + '/thumbnails/solan2/Version'
 	##target_dir_sourcefiles = NEW_THUMBNAIL_SOURCE % (entity.projectname, entity.entity_type)
 
-	thumbpaths = shame.thumbnail_path_2015(entity.entity_type, entity.projectname,
+	thumbpaths = thumbnail.thumbnail_path_2015(entity.entity_type, entity.projectname,
 	                                       123456789, 'HAXCK', 'HAXCK')
 	target_dir_thumbnails  = thumbpaths['path'].split('/123456789')[0]
 ##	target_dir_sourcefiles = thumbpaths['cache'].split('/123456789')[0]
@@ -99,7 +99,7 @@ def move_thumbnail(entity, commit=False):
 				   and 'thumbnails/Version' in thumb_source):
 				# new thumbnail path - eg /qshot_storage2/thumbnails/solan2/Version/22298/q002.0_s007.0_thumbnail_%i.jpg
 				thumb_dest = Path(target_dir_thumbnails, entity.id, thumb_source.name)
-				thumbpaths2 = shame.thumbnail_path_2015(entity.entity_type, entity.projectname,
+				thumbpaths2 = thumbnail.thumbnail_path_2015(entity.entity_type, entity.projectname,
 					                                    entity.id, thumb_source, thumb_source.name)
 				thumb_dest2 = thumbpaths2['path'].parent / thumb_source.name
 				assert thumbpaths2['path'].parent == thumbpaths2['path'].parent
@@ -133,7 +133,7 @@ def move_thumbnail(entity, commit=False):
 	   or ('thumbnail_source' in thumb
 	       and entity.projectname=='elias'
 	       and 'animando' not in thumb_source):
-		thumbpaths2 = shame.thumbnail_path_2015(entity.entity_type, entity.projectname,
+		thumbpaths2 = thumbnail.thumbnail_path_2015(entity.entity_type, entity.projectname,
 		                                        entity.id, thumb['thumbnail_source'],
 		                                        "thumb_source.name")
 		assert Path(thumbpaths2['cache']).name == thumbpaths2['cache'].name
@@ -175,7 +175,7 @@ def move_thumbnail(entity, commit=False):
 				   or ('elias' in entity.projectname and 'animando' not in thumb_source):
 					# new filmstrip path - eg /thumbnails/Version/22298/q002.0_s007.0_filmstrip_%i.jpg
 					strip_dest = Path(target_dir_thumbnails, entity.id, strip_source.name)
-					thumbpaths2 = shame.thumbnail_path_2015(entity.entity_type, entity.projectname,
+					thumbpaths2 = thumbnail.thumbnail_path_2015(entity.entity_type, entity.projectname,
 								                            entity.id, thumb_source, thumb_source.name)
 					strip_dest2 = thumbpaths2['path'].parent / strip_source.name
 					assert strip_dest == strip_dest2 # print strip_dest+'\n'+strip_dest2

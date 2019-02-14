@@ -1,7 +1,7 @@
 from __future__ import print_function
-import os, sys, socket, time
+import os, sys, socket, time, datetime
 
-__version__ = '3.0-beta45a'
+__version__ = '3.0-beta47a'
 __detailed_version__ = __version__ # backwards compatibility hack
 __doc_version__ = '3.0-beta44a'
 __previous_version__ = '3.0-beta42c'
@@ -10,6 +10,7 @@ __author__ = 'Jo Jurgens'
 __email__ = 'jo@qvisten.no'
 __packagename__ = 'Qshot'
 __version_string__ = __version__
+_STARTED = datetime.datetime.now()
 
 # Used when saving qt settings. Only update this when the settings need to be cleared.
 # Not entirely sure if this is used, or if we just use __version__
@@ -27,7 +28,7 @@ if 'qshot-dev' in __file__.lower():
 	__qscripts_version__ = 'dev'
 
 # =============================================================================
-# Logging settings - most of this is set up by qshot.loggers, but there are a
+# Logging settings - most of this is set up by qshot.loggers2, but there are a
 # few things we want to do as early as possible in the application lifecycle
 STDOUT_TO_LOGGING = False
 
@@ -64,9 +65,9 @@ _IS_NUKE = 'nuke' in _executable
 _IS_RV = 'rv' in _executable
 SCHEME = 'dark'
 _PLASTIQUE = True
+ERRORLOGGER = 'rollbar'
 del(_executable)
 # =============================================================================
-
 
 from _init_qt import  (QT_VERSION, ROOTDIR, _PYQT, _PYQT4, _PYQT5, _PYSIDE1,
                        _PYSIDE2, _PYSIDE, _QT5, _AVOID_QT5_ERRORS, _QWEBVIEW)
@@ -140,9 +141,10 @@ def setup_test_environment():
 	os.environ['RUNNING_UNITTEST'] = 'True'
 	DatabaseConfig().init(sqlite=True)
 
+	create_unittest_user()
+
 	import qshot.sql.events as e
 	e.NO_EVENTS2 = True
-	create_unittest_user()
 
 def create_unittest_user():
 	"""
@@ -185,7 +187,8 @@ def _import_sqlalchemy():
 def parse_args():
 	import argparse
 	parser = argparse.ArgumentParser()
-	parser.add_argument("-logging", nargs='?', default='0')
+	parser.add_argument("-logging", nargs='?', default='0',
+	                    help='Log level pass 1 for all, 10 for debug, etc')
 	parser.add_argument("-style", nargs='?', default='qshot')
 
 	return {

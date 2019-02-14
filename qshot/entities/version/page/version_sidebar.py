@@ -1,17 +1,16 @@
 import qshot
 from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
-import qshot.loggers as loggers
+import qshot.loggers2 as loggers
 import qshot.lib.helpers as h
 import qshot.qt.qthelpers as qth
 import qshot.api.db as db
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox
-#import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
-#import qshot.entities.task.page.task_sidebar_box as task_sidebar_box
+import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
 import qshot.entities.version.page.version_filter_presets as filter_presets
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 
 
 class SideBarGui(sidebar.SideBarGui):
@@ -44,7 +43,7 @@ class SideBar(sidebar.SideBar):
 	    'seqlist': False,
 	    'step': False,
 	    'dates': False,
-	    'tasks': False,
+	    c.sb_tasks: False,
 	    'layer': True,
 	    'status': True,
 	    'errors': True,
@@ -58,9 +57,7 @@ class SideBar(sidebar.SideBar):
 
 	def _boxConfig2018(self):
 		bx18 = qshot.odict()
-
-		import qshot.gui.sidebar.sidebar_seqlist as sb
-		bx18['seqlist'] = {'boxClass': sb.Box_SeqList,
+		bx18['seqlist'] = {'boxClass': sidebar_seqlist.Box_SeqList,
 		                   'boxTitle': 'Sequence'}
 
 		# ---------------------------------------------------------------------
@@ -68,6 +65,7 @@ class SideBar(sidebar.SideBar):
 		steps3 = config_tasks.get_steps3('Shot', self.config_page['projectname'], playable=True)
 
 		# HACK @049231 - show render step, not light
+		# 2019-01-01 this is still in use
 		if not any([x['code']=='render' for x in steps3])\
 		   and any([x['code']=='light' for x in steps3]):
 			for i, x in enumerate(steps3):
@@ -159,10 +157,6 @@ class SideBar(sidebar.SideBar):
 				if 'bg*' not in layers:
 					layers.append('bg*')
 				continue
-##			if layer['layer'] in ('foam','smoke','splash',):
-##				if 'misc*' not in layers:
-##					layers.append('misc*')
-##				continue
 
 			if 'fx' in layer:
 				if 'fx*' not in layers:
@@ -196,9 +190,6 @@ class SideBar(sidebar.SideBar):
 			if 'preset' in settings and settings['preset'] in filter_presets.PRESET_NAMES:
 				qth.setValue2(self.presetCombo, settings['preset'])
 
-##	def applySidebarSettings(self, *args, **kwargs): # breakpoint
-##		sidebar.SideBar.applySidebarSettings(self, *args, **kwargs)
-
 
 class StepBox(sidebar_box2.ListFilterBox):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.StepBox')
@@ -231,16 +222,6 @@ class StatusBox(sidebar_box2.ListFilterBox):
 			elif not statuses and hasattr(self, 'hidePurgedCheckbox')\
 			   and self.hidePurgedCheckbox.isChecked():
 				return ['status','is_not', ['purge','purged']]
-
-##		tags = self.listWidget.selectedItems()
-##		tags = [x.text() for x in tags]
-##		if tags:
-##			return {
-##	            'operator': 'all',
-##	            '_hello': '302ui202',
-##	            'conditions': ['tagstr','is',tags]
-##	        }
-##		return {}
 
 	def saveBoxSettings(self, caller=''): # version.Status
 		settings = {'hide_purged': self.hidePurgedCheckbox.isChecked()}
@@ -309,6 +290,6 @@ class ErrorBox(sidebar_box2.ListFilterBox):
 
 if __name__ == '__main__':
 	sidebar._demo(SideBar, {'projectname': 'solan2',
-	                        'project': {'code':'solan2','id':409, 'technique':'3d'},
+	                        'project': {'code':'sabeltann','id':1003, 'technique':'3d', 'status': 'Active'},
 	                        'name':'solan2',
 	                        'page_type':'Version'})

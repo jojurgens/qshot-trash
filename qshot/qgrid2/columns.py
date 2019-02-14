@@ -27,7 +27,7 @@ import qshot.lib.helpers as h
 from qshot.lib.dicts import DictMixin
 
 import qshot.loggers2 as loggers
-_LOGNAME = loggers.get_logname(__file__)
+_LOGNAME = loggers.getLogName(__file__)
 CRAZY_LOGGING = False # CRAZY_LOGGING
 
 
@@ -181,7 +181,7 @@ class ColumnConfig(object):
 			entry['private'] = True
 
 	def get_nicename(self, name, code=''): # not touched
-		#return ' '.join([x.capitalize() for x in name.split('_')])
+		##return ' '.join([x.capitalize() for x in name.split('_')])
 		if not name:
 			name = code
 			name = ' '.join([x.capitalize() for x in name.split('_')])
@@ -191,8 +191,8 @@ class ColumnConfig(object):
 			if ' ' in name:
 				tokens = name.split(' ')
 				name = tokens[0] + '\n' + ' '.join(tokens[1:])
-			#else:
-			#	name = '\n'+name
+			##else:
+			##	name = '\n'+name
 		return name
 
 	def setColumnColors(self):
@@ -400,7 +400,6 @@ class Column(DictMixin):
 	    'isFileName': False, # PathCell only - but might wanna use it
 	    'cellProgressBar': False
 	}
-	# dataSetter
 
 	_emptyPlaceholder = {
 			'value': '',
@@ -426,11 +425,11 @@ class Column(DictMixin):
 	             editable = None,
 	             gridConfig = None,
 	             **kwargs):
-		for k in kwargs:
-			if k not in self._global_defaults and k not in ('tooltip', 'dataGetter', 'dataSetter', 'hasIconsHack'):
-				loggers.getLogger('qshot.asjhjdhsjhd').warn('Unknown argument to Column: %s' % k)
+		##for k in kwargs:
+		##	if k not in self._global_defaults and k not in ('tooltip', 'dataGetter', 'dataSetter', 'hasIconsHack'):
+		##		qshot.RAISE_HELL('Unknown argument to Column: %s' % k)
 		if datatype == 'image':
-			warnings.warn('deprecated column datatype: image')
+			qshot.RAISE_HELL('deprecated column datatype: image')
 			datatype = 'thumbnail'
 
 		kwargs.update({'code':code, 'nicename':nicename, 'datatype':datatype, 'editable':editable, 'gridConfig':gridConfig})
@@ -484,9 +483,8 @@ class Column(DictMixin):
 		return self._pixmaps[str(image)]
 
 
-
 class ColumnList(DictMixin):
-	_log = qshot.loggers.register_logger(_LOGNAME+'.ColumnList')
+	_log = loggers.getLogger(_LOGNAME+'.ColumnList')
 
 	def __init__(self, columns=None, data=None, columnOrder=None, gridConfig=None):
 		self._log.debug('')
@@ -759,7 +757,7 @@ class ColumnList(DictMixin):
 		classname = str(c.__class__).split("'")[1]
 		for k, v in c.__dict__.items():
 			if (k not in ('CODE','tooltip','gridConfig','headerToolTip','name')
-			    and (Column._global_defaults.get(k) != v
+			    and (Column._global_defaults.get(k) != str(v)
 			         and k not in ('datatype','editable'))):
 				strvalue = str(v)
 				if '<class' in strvalue:

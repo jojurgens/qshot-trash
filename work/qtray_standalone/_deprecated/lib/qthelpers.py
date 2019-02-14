@@ -56,9 +56,9 @@ def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,
 	if tooltip:
 		action.setToolTip(tooltip)
 		action.setStatusTip(tooltip)
-##	elif actionName and hasattr(qshot.help, actionName):
-##		action.setToolTip(getattr(qshot.help, actionName))
-##		action.setStatusTip(getattr(qshot.help, actionName))
+##	elif actionName and hasattr(qshot.gui.tooltips, actionName):
+##		action.setToolTip(getattr(qshot.gui.tooltips, actionName))
+##		action.setStatusTip(getattr(qshot.gui.tooltips, actionName))
 
 
 	if not enabled:

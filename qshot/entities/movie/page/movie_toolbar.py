@@ -1,18 +1,16 @@
 import os
 from qshot.entities.shot.page.shot_toolbar import *
-_LOGNAME = get_logname(__file__)
+_LOGNAME = getLogName(__file__)
 
 class ToolBar(ToolBar):
 	page_type = 'Movie'
 
-	__debug = register_logger(_LOGNAME+'.ToolBar').debug
-##	def __init__(self, *args, **kwargs):
-##		super(ToolBar, self).__init__(*args, **kwargs)
+	__debug = getLogger(_LOGNAME+'.ToolBar').debug
 
-	def add_items_first(self):
+	def _addToolBarItemsFirst(self):
 		self._addTitleLabel()
 
-	def add_items(self):
+	def _addToolBarItems(self):
 		butt = QtGui.QPushButton('Update')
 		butt.setIcon(qicons.actions.search.getQIcon())
 		butt.clicked.connect(lambda x: self.signal_command2.emit('scan_movies'))

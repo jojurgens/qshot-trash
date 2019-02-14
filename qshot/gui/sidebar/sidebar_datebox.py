@@ -138,7 +138,6 @@ class VersionDateBox(DateBox):
 	#import qshot.ui.sidebar_version_date_simplified_ui as _ui_file
 	import qshot.ui.sidebar_version_date_ui as _ui_file
 
-
 	def buildBox(self):
 		self._log.debug('')
 		self.gui = self._ui_file.Ui_Form()
@@ -259,31 +258,28 @@ class VersionDateBox(DateBox):
 		if blockSignals:
 			self.blockSignals(False)
 
-
 class ShotVersionDateBox(VersionDateBox):
+
+	def buildBox(self):
+		VersionDateBox.buildBox(self)
+		self.gui.w_step._populateStepCombo(self.config_page.page_type,
+		                                   self.config_page.project,
+		                                   playableOnly=False)
+		self.gui.w_step.finishedEditing.connect(self._emitSignal)
 
 	def getCondition(self, caller='?'):
 		conditions = VersionDateBox.getCondition(self)
 		if not conditions:
 			return
 
-		extra_filters=[['project_id', 'is', self.config_page.project['id']],
-			           ['master', 'is', True]]
-		step = ''
-		import qshot.gui.pages._stuff as stuff
-		parent = self.parent()
-		for i in range(20):
-			if isinstance(parent, stuff.EntityPage_mainWidget):
-				step = parent.daddy.step
-				break
-			parent = parent.parent()
+		extra_filters = [
+		    ['project_id', 'is', self.config_page.project['id']]]
+		# Removed ['master', 'is', True] clause. Do we want this?
+		# Removed functionality for using same step as is selected in page. Too much magic!
 
-		if step in ('date','step','', None):
-			extra_filters.append(['step', 'is_not', ['assetsim',
-			                                         'vfx',
-			                                         'cache_anim']]) # dbconfig
-		elif step:
-			extra_filters.append(['step', 'is', step])
+		selectedSteps = [x.code for x in self.gui.w_step.getCheckedData()]
+		if selectedSteps:
+			extra_filters.append(['step', 'is', selectedSteps])
 
 		if conditions['operator']=='all':
 			conditions['conditions'].extend(extra_filters)

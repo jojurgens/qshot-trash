@@ -4,23 +4,23 @@ when the widgets are built *or is it shown_ dont remember)
 
 3.0:
 
-from qshot.configg.gui import look, SCHEME
+from qshot.config._stupid_gui_config import look, SCHEME
 
 if SCHEME=='light':
-	import qshot.configg.colors.light_stylesheet as stylesheet
+	import qshot.qt.style.stylesheet.light_stylesheet as stylesheet
 else:
-	import qshot.configg.colors.dark_stylesheet as stylesheet
+	import qshot.qt.style.stylesheet.dark_stylesheet as stylesheet
 """
 import sys, time
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.config as CONFIG
-from qshot.configg.gui import look
-from qshot.loggers import register_logger, get_logname
-_LOGNAME = get_logname(__file__)
+from qshot.config._stupid_gui_config import look
+from qshot.loggers2 import getLogger, getLogName
+_LOGNAME = getLogName(__file__)
 
 class StatefulWidget(object):
-	_log   = qshot.loggers.register_logger(_LOGNAME+'.StatefulWidget')
+	_log   = qshot.loggers2.getLogger(_LOGNAME+'.StatefulWidget')
 	_STATEFUL_WIDGETS = []
 	_lazyInit = False
 
@@ -181,7 +181,7 @@ class _SplitterWithCustomHandle(QtGui.QSplitter):
 		return SplitterHandle(self.orientation(), self)
 
 class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
-	_log   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle')
+	_log   = qshot.loggers2.getLogger(_LOGNAME+'.SplitterHandle')
 	_lazyInit = True
 
 	def __init__(self, parent, _WIDGETNAMEX='', stretchFactor=None,
@@ -276,7 +276,7 @@ class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 # Used by movie_widgets, buit doesnt work properly:
 ##class StatefulSplitter2(StatefulSplitter):
 ##	"""Trying to improve setting initial size"""
-##	#__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
+##	#__debug   = qshot.loggers2.getLogger(_LOGNAME+'.SplitterHandle').debug
 ##	_lazyInit = True
 ##
 ##	def __init__(self, parent, _WIDGETNAMEX='', stretchFactor=None,
@@ -351,7 +351,7 @@ class StatefulScrollArea(QtGui.QScrollArea, StatefulWidget):
 
 import qshot.core
 class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
-	_log   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle')
+	_log   = qshot.loggers2.getLogger(_LOGNAME+'.SplitterHandle')
 
 	def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
 		QtGui.QTabWidget.__init__(self, parent)

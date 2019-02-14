@@ -1,4 +1,8 @@
-from set_rendertask_status import *
+import datetime as dt
+#from set_rendertask_status import *
+import set_rendertask_status
+from set_rendertask_status import (QB_PEND, QS_RUN, QS_START, QS_PEND, QB_RUN,
+                                   QB_COMPL, MAX_SYNCPOINT_OFFSET, QS_VIEW)
 
 SYNCPOINT = dt.datetime.strptime('2018-04-10 00:00:01', '%Y-%m-%d %H:%M:%S')
 SYNCPOINT = dt.datetime.now()
@@ -77,7 +81,7 @@ TESTDATA = {
                        'comment': 'Multiple jobs, none okay'}],
 }
 
-class SetRenderStatusTest(SetRenderStatus):
+class SetRenderStatusTest(set_rendertask_status.SetRenderStatus):
 	def update_task(self, value, task, jobs, dry_run=False, hello=''):
 		self.result.append([task, jobs, value])
 		ljust = max([len(t['code']) for t in self.taskdict.values()])

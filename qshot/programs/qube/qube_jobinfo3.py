@@ -1,3 +1,8 @@
+"""
+Used by the Qube and Render pages in Qshot. A lot of overlap between this and
+several other scripts here.
+"""
+
 from __future__ import division
 import time, sys, os
 import datetime as dt
@@ -25,7 +30,6 @@ if completed != 0:
 	completed = dt.datetime.fromtimestamp(completed)
 print jobs[0]['name'], agenda['host'], str(started), str(completed)
 """
-
 
 import _qb as qb
 from qshot import Path, sdict
@@ -58,7 +62,7 @@ def get_jobs(jobs=None, agenda=True, subjobs=False, status='', resolve_entities=
 	if not jobs:
 		if status:
 			# Fetch jobs with given `status`
-			jobs = qb.jobinfo2(status=status, agenda=agenda, subjobs=subjobs)
+			jobs = qdb.jobinfo2(status=status, agenda=agenda, subjobs=subjobs)
 		elif all([isinstance(j, (int,long)) for j in jobs]):
 			# If `jobs` is list of ids; fetch jobs corresponding jobs
 			jobs = qb.jobinfo2(id=jobs, agenda=agenda, subjobs=subjobs)

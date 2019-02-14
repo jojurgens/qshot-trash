@@ -30,9 +30,7 @@ if __name__=='__main__':
 
 	else:
 		tm = time.time()
-		#api.movie.scan_movies('kutoppen', ['layout', 'block', 'anim', 'outout_cache', 'render', 'comp'])
 		api.movie.scan_movies('sabeltann',  ['layout', 'block', 'anim', 'output_cache', 'render', 'comp'])
-		api.movie.scan_movies('kardemomme_pitch', ['layout', 'block', 'anim', 'output_cache', 'render', 'comp'])
 
 		MOVIES = Movie.query().filter(or_(Movie._info==None,
 	                                      Movie._info=='',

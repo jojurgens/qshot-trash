@@ -85,6 +85,20 @@ def execute_query(querystr, db='qube'):
 	return result
 
 
+def find(*args, **kwargs):
+	agenda, subjobs = kwargs.pop('agenda', None), kwargs.pop('subjobs', None)
+	if agenda or subjobs:
+		jobids = qb.query.jobinfo(basicFields=['id'], *args, **kwargs)
+		if jobids:
+			return qb.query.jobinfo(filters={'id': [j['id'] for j in jobids]},
+			                        agenda=agenda, subjobs=subjobs)
+		else:
+			return []
+	else:
+		return qb.query.jobinfo(*args, **kwargs)
+_qube_find = find
+
+
 def jobquery_wait_retry(timeout=10, retry_rate=1, *args, **kwargs):
 	"""
 	Every now and then, `qb.query.jobinfo()` will fail when attempting to query
@@ -122,7 +136,6 @@ def jobquery_wait_retry(timeout=10, retry_rate=1, *args, **kwargs):
 
 
 if __name__=='__main__':
-	# C:\qvisten_pipeline\python\qube_api\qb\__init__.py
 	name = '%elias: Houdini_sim q023.0_s013.0%'
 	jobs = execute_query(("SELECT * FROM job WHERE name LIKE '{name}'"
 	                      " AND status NOT IN (16,32,48)").format(name=name))

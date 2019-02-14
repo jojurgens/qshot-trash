@@ -4,7 +4,7 @@ import datetime as dt
 import qshot
 import qshot.icons2 as qicons
 from qshot.sql.helpers import execute
-from qshot.config_tasks import STATUSES, get_steps_all
+from qshot.config.tasks import STATUSES, get_steps_all
 from qshot.apps.activity.batch_update import ACTIONS, _get_status_name
 STEPS = get_steps_all()
 
@@ -145,6 +145,7 @@ def html(entity_type, entities, options=None, APP=None):
 	task_fuckers = {}
 	other_fuckers = []
 	publishes = {}
+	filtered = []
 	SKIP_SETTING_WTG = True
 	for i, x in enumerate(result):
 		x['created_by_str'] = x['created_by_str'].capitalize()
@@ -174,12 +175,12 @@ def html(entity_type, entities, options=None, APP=None):
 		else:
 			other_fuckers.append(x)
 
-		filterered = task_fuckers.values() + other_fuckers
-		filterered.extend(publishes.values())
-		filterered = sorted(filterered, key=lambda x: x['created_at'])
-		filterered.reverse()
+		filtered = task_fuckers.values() + other_fuckers
+		filtered.extend(publishes.values())
+		filtered = sorted(filtered, key=lambda x: x['created_at'])
+		filtered.reverse()
 
-	for x in filterered:
+	for x in filtered:
 		x['datestr'] = x['created_at'].strftime
 		x['prettyday'], x['ago'] = prettyday(x['created_at'])
 

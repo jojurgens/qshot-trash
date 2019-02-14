@@ -5,15 +5,15 @@ from qshot import constants as c
 from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
-from qshot._config.step import STEPS3
+from qshot.config.tasks.step import STEPS3
 import qshot.apps.published.lib as lib
 import qshot.apps.published.paths as paths
 import qshot.sql.model as m
 from publish_scratch import MISSING_FILES_THUMBNAIL, _DEFAULT_THUMBNAIL
 
-import qshot.loggers as _loggers
-_LOGNAME = _loggers.get_logname(__file__)
-LOG = _loggers.register_logger(_LOGNAME)
+import qshot.loggers2 as _loggers
+_LOGNAME = _loggers.getLogName(__file__)
+LOG = _loggers.getLogger(_LOGNAME)
 
 
 def load_filelist(self, entities, loadWhat, filters):

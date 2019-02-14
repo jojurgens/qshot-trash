@@ -7,6 +7,12 @@ import qshot
 from qshot import Path, constants
 import qshot.lib.helpers as h
 
+_TEST_DATA = {
+    'project': {'code': 'big_buck_bunny', 'entity_type': 'Project', 'id': 98},
+	'asset': {'code': u'rabbit', 'entity_type': 'Asset', 'id': 1367},
+	'project_root': 'S:/pipeline/qshot_test_projects/big_buck_bunny'
+    }
+
 def normpath(*tokens):
 	# todo: UNC paths
 	if not tokens:
@@ -39,22 +45,20 @@ def expand(projectdir, path):
 		path = '%s/%s' % (projectdir, path[len(projectdir)+1:])
 	return path
 
-if __name__=='__main__':
+def _test_relative_path():
 	assert 'asset/balle/boll.mb' == relative_path('c:/myProject', 'asset/balle/boll.mb')
 	assert 'asset/balle/boll.mb' == relative_path('c:/myProject', 'c:/myProject/asset/balle/boll.mb')
 	assert 'asset/balle/boll.mb' == relative_path('c:\\myProject', 'c:/myProject/asset/balle/boll.mb')
 	assert 'asset/balle/boll.mb' == relative_path('c:\\myProject', 'C:/MYPROJECT/asset/balle/boll.mb')
 	assert 'asset/balle/boll.mb' == relative_path('c:\\myProject\\', 'C:/MYPROJECT\\asset/balle\\boll.mb')
 
+def _test_expand():
 	assert 'c:/myProject/asset/balle/boll.mb' == expand('c:/myProject', 'asset/balle/boll.mb')
 	assert 'c:/myProject/asset/balle/boll.mb' == expand('c:/myProject', 'c:/myProject/asset/balle/boll.mb')
 	assert 'c:/myProject/asset/balle/boll.mb' == expand('c:\\myProject', 'c:/myProject/asset/balle/boll.mb')
 	assert 'c:/myProject/asset/balle/boll.mb' == expand('c:\\myProject', 'C:/MYPROJECT/asset/balle/boll.mb')
 	assert 'c:/myProject/asset/balle/boll.mb' == expand('c:\\myProject\\', 'C:/MYPROJECT\\asset/balle\\boll.mb')
 	assert 'c:/mYpRoJeCt/asset/balle/boll.mb' == expand('c:\\mYpRoJeCt\\', 'C:/MYPROJECT\\asset/balle\\boll.mb')
-
-
-
 
 def _resolve(asset):
 	import time
@@ -72,8 +76,8 @@ def _resolve(asset):
 		asset = resolve('Asset', asset)
 	return asset
 
-
-def ap2_assetdir_from_entity(asset, step='', default_devfile=False, default_pubfile=False, db=True):
+def ap2_assetdir_from_entity(asset, step='', default_devfile=False,
+                             default_pubfile=False, db=True):
 	tm = time.time()
 	if db:
 		asset = _resolve(asset)
@@ -115,6 +119,16 @@ def ap2_assetdir_from_entity(asset, step='', default_devfile=False, default_pubf
 		return Path(asset_root)
 
 assetpath_from_entity = ap2_assetdir_from_entity
+
+def _test_assetdir_from_entity():
+	# prj = m.Project.find_by(code='big_buck_bunny')
+	# PROJECT = qshot._entity_hash(prj)
+	# ASSETS = chars = qshot._entity_hash([x for x in prj[0].assets if x.type.lower()=='char'])
+	asset = _TEST_DATA['asset']
+	project_root = _TEST_DATA['project_root']
+
+	assert ap2_assetdir_from_entity(asset, 'model') \
+	       == project_root + '/asset/Char/rabbit/model'
 
 
 def ap2_default_folders(parent_dir, step, assetname,
@@ -203,6 +217,9 @@ def ap2_default_folders(parent_dir, step, assetname,
 
 def ap2_default_files(parent_dir, step, assetname,
                       safe=True, default_create=True):
+	"""
+	Takes the asset type folder as argument. Does not hit the database
+	"""
 	parent_dir = Path(parent_dir).normpath().fslash
 	if not parent_dir.endswith('/'+step):
 		parent_dir = parent_dir+'/'+step
@@ -222,6 +239,7 @@ def ap2_default_files2(asset, step): # , safe=True
 	"""
 	Yet another attempt - trying to figure out what's the best interface for
 	this. Takes the entity as it's argument - not the parent dir.
+	Always does a database lookup of given asset.
 	"""
 	parent_dir = ap2_assetdir_from_entity(asset, step)
 	##if safe:
@@ -237,18 +255,36 @@ def ap2_default_files2(asset, step): # , safe=True
 		paths['publish'] = [Path(parent_dir, '{ass}{sep}{step}.mb'.format(**format_args))]
 	return paths
 
+def _test_default_files():
+	project_root = _TEST_DATA['project_root']
 
-##if __name__=='__main__':
-##	PROJECT = {'code': 'MyMovie', 'path_root': 'X:/MyMovie'}
-##	ASSET = {'code': 'bunny', 'type': 'Char'}
-##	ID = 8219
-##	print 'ass root    ', assetpath_from_entity(ID)
-##	print 'model       ', assetpath_from_entity(ID, 'model')
-##	print 'model mb    ', assetpath_from_entity(ID, 'model', default_pubfile=True)
-##	print 'model/dev/ma', assetpath_from_entity(ID, 'model', default_devfile=True)
+	assert ap2_default_files(project_root + '/asset',
+	                         'model', 'rabbit', default_create=True) \
+	       == [project_root + '/asset/model/dev/rabbit_model.ma']
 
-if __name__=='__main__':
-	import qshot.config_tasks as cnf
+	assert ap2_default_files(project_root + '/asset',
+	                         'model', 'rabbit', default_create=True) \
+	       == [project_root + '/asset/model/dev/rabbit_model.ma']
+
+	assert ap2_default_files(project_root + '/asset',
+	                         'model', 'rabbit', default_create=False) \
+	       == ['S:/pipeline/qshot_test_projects/big_buck_bunny/asset/model/dev/rabbit_model.ma',
+	           'S:/pipeline/qshot_test_projects/big_buck_bunny/asset/model/rabbit_model.mb']
+
+
+
+def _test_default_files2():
+	project_root = _TEST_DATA['project_root']
+	asset = _TEST_DATA['asset']
+
+	assert ap2_default_files2(asset, 'model') == {
+	    'dev': ['S:/pipeline/qshot_test_projects/big_buck_bunny/asset/Char/rabbit/model/dev/rabbit_model.ma'],
+	    'publish': [u'S:/pipeline/qshot_test_projects/big_buck_bunny/asset/Char/rabbit/model/rabbit_model.mb']}
+
+	# TODO: Testing how to handle path overrides in db
+
+def _demo():
+	import qshot.config.tasks as cnf
 	steps = cnf.get_steps3('Asset', 'sabeltann')
 	for st in steps:
 		print '-'*50
@@ -256,4 +292,18 @@ if __name__=='__main__':
 		print '\n'.join(ap2_default_folders('N:/sabeltann/asset/char/ballefar',
 		                                    st.code, 'ballefar'))
 
-	#for step in ('design', 'model', look, 'fur',
+	PROJECT = {'code': 'MyMovie', 'path_root': 'X:/MyMovie'}
+	ASSET = {'code': 'bunny', 'type': 'Char'}
+	ID = 8219
+	print 'ass root    ', assetpath_from_entity(ID)
+	print 'model       ', assetpath_from_entity(ID, 'model')
+	print 'model mb    ', assetpath_from_entity(ID, 'model', default_pubfile=True)
+	print 'model/dev/ma', assetpath_from_entity(ID, 'model', default_devfile=True)
+
+
+if __name__=='__main__':
+	_test_expand()
+	_test_relative_path()
+	_test_default_files()
+	_test_default_files2()
+	_test_assetdir_from_entity()

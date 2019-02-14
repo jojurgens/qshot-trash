@@ -5,7 +5,7 @@ if __name__=='__main__':
 	import _init
 	_init.init(print_=True, called_from=__file__)
 
-import qshot.lib.error_handling as errhandl
+import qshot.lib.error_reporting as errhandl
 import qshot.programs.qube.qube_cache as cache
 import qshot.programs.qube.resolve as qresolve
 import qshot.programs.qube.scripts.cache_check_deleted as cache_check_deleted
@@ -16,7 +16,7 @@ if __name__=='__main__':
 	if len(sys.argv)==2:
 		updated_after = int(sys.argv[1])
 	else:
-		updated_after = 6 # last 10 minutes
+		updated_after = 6 # last 5 minutes +
 	i = 0
 	while 1:
 		i += 1
@@ -37,7 +37,7 @@ if __name__=='__main__':
 			try:
 				errhandl.send_error_mail('Qube batchscript fail: qube_cache')
 			except Exception as err:
-				print "FUCKFAIL ON ERROR MESSAGE", repr(err)
+				print "ERROR MESSAGE HAD AN ERROR", repr(err)
 
 		print('Synced with Qube in {0:.2f} seconds'.format(time.time()-tm))
 
@@ -56,7 +56,7 @@ if __name__=='__main__':
 				try:
 					errhandl.send_error_mail('Qube batchscript fail')
 				except Exception as err:
-					print "FUCKFAIL ON ERROR MESSAGE", repr(err)
+					print "ERROR MESSAGE HAD AN ERROR", repr(err)
 
 		# Deal with old deleted jobs (every 20 minute)
 		if i % 4 == 0:

@@ -8,9 +8,9 @@ from _init_qt import SPLASHSCREEN
 
 import qshot._timing as _timing
 import qshot.loggers2 as loggers
-_LOGNAME = loggers.get_logname(__file__)
+_LOGNAME = loggers.getLogName(__file__)
 import qshot.config as CONFIG
-import qshot.configg.gui as config_gui
+import qshot.config._stupid_gui_config as config_gui
 
 SPLASHSCREEN.showMessage('qshot.gui.pages.entity_page')
 tm = time.time()
@@ -565,9 +565,9 @@ class PageSet(QtGui.QTabWidget):
 		self._setStyleSheet()
 
 	def _setStyleSheet(self):
-		import qshot.configg.gui
-		if qshot.configg.gui.SCHEME != 'light':
-			import qshot.configg.colors.dark_stylesheet as style
+		import qshot.config._stupid_gui_config
+		if qshot.config._stupid_gui_config.SCHEME != 'light':
+			import qshot.qt.style.stylesheet.dark_stylesheet as style
 			reload(style)
 			qss = style.DARK_TABS.replace('/*xxx*/ border-bottom:',
 			                              '/*xxx*/ border-right:')

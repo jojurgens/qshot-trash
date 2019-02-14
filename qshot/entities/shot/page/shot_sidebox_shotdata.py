@@ -12,8 +12,8 @@ from qshot.qt.widgets import lineEdit2 as lineEdit
 from qshot.qt.widgets.separator import Separator
 from qshot.sm.gui import shotform_config as dconfig
 
-import qshot.loggers as _loggers
-LOG = _loggers.register_logger(_loggers.get_logname(__file__))
+import qshot.loggers2 as _loggers
+LOG = _loggers.getLogger(_loggers.getLogName(__file__))
 
 
 class Box_ShotData(sidebar_box2.ComboFilterBox):
@@ -100,9 +100,9 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 		self.textSearchColumns.currentIndexChanged.connect(onChangeSearchColumn)
 
 		for widget in (row, row.label, self.textSearch, self.textSearchColumns):
-			tip = qshot.help.shot_sidebar_shotdata_textsearch
+			tip = qshot.gui.tooltips.shot_sidebar_shotdata_textsearch
 			widget.setToolTip(tip)
-			widget.setStatusTip(qshot.help.strip_html(tip))
+			widget.setStatusTip(qshot.gui.tooltips.strip_html(tip))
 
 	def _buildTagsRow(self):
 		import qshot.api.cache as api_cache

@@ -4,7 +4,7 @@ import qshot.api as api
 from qshot.qt import QtGui, Qt
 import qshot.qt.widgets.accordion as accordion
 accordion.AccordionWidget.NoDragDrop = True
-import qshot.loggers as loggers
+import qshot.loggers2 as loggers
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 getdata = api.requests._asset_sidebar__get_stuff
@@ -61,19 +61,13 @@ class SideBar(sidebar.SideBar):
 		##self.app18.registry.pagewidgets['tagListWidget'][key] = bx18[c.sb_tags]
 		# ---------------------------------------------------------------------
 		# TASKS
-		bx18[c.sb_tasks2] = {
+		bx18[c.sb_tasks] = {
 		    'boxClass': sidebar_box2.TaskFilterBox,
 		    'entity_type': self.page_type,
 		    'projectname': self._projectname,
 		    'boxSuper': 'sidebar.Box',
 		    'boxTitle': 'Tasks'
 		}
-		##self.f_with_thumbnails = QtGui.QCheckBox('With Thumbnails')
-		##self.f_with_paths = QtGui.QCheckBox('With Path')
-		##layout = self.gui.accordion_widget.widget().layout()
-		##for i, cb in enumerate([self.f_with_thumbnails, self.f_with_paths]):
-		##	layout.insertWidget(i+3, cb)
-		##	cb.clicked[bool].connect(lambda: self.sidebar_filters_changed.emit())
 
 		boxCollapse = self.sideBarPrefs.get(c.sidebar_boxCollapsed, [])
 		for code, conf in bx18.items():
@@ -105,9 +99,9 @@ class SideBar(sidebar.SideBar):
 		self.__debug('')
 		# Do NOT clear selist selectuon
 		## self.boxes['seqlist'].clear_selection(blockSignals=True)
-		self.boxes['taskfilters'].clear_selection(blockSignals=True)
+		self.boxes[c.sb_tasks].clear_selection(blockSignals=True)
 		for step, status in steps_statuses.items():
-			self.boxes['taskfilters'].set_values(step, None, status)
+			self.boxes[c.sb_tasks].set_values(step, None, status)
 		if not blockSignals:
 			self._emit_filters_changed('_change_task_status2')
 

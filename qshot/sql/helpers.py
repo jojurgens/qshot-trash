@@ -21,7 +21,7 @@ def execute(query_str,
             session=None,
             caller='',
             inject = None,
-            precommit = qshot.C.precommit):
+            precommit = qshot.constants.precommit):
 	log.info(query_str)
 	from qshot.sql.session import SESSION, init
 

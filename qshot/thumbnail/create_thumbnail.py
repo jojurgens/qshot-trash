@@ -7,10 +7,10 @@ import qshot
 import qshot.sql.model as m
 from qshot import Path, PRINT
 import qshot.lib.image as image
-import qshot._shameful_hacks as shame
-import qshot.thumbnail.config_thumbnail as thumb_config
 import qshot.api as api
 import qconfig.environment as env
+import config_thumbnail as thumb_config
+
 IMAGEMAGICK = env.getenv('IMAGEMAGICK_LOCAL', env.getenv('IMAGEMAGICK', True), True, 'warn')
 
 import qshot.loggers2 as _loggers
@@ -106,7 +106,8 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 		entity = apply_file_icon(entity_type, entity, entity_id, ext)
 
 	if not target:
-		thumbpaths = shame.thumbnail_path_2015(entity_type, projectname, entity_id, source)
+		import qshot.thumbnail as thumbnail # avoid circular
+		thumbpaths = thumbnail.thumbnail_path_2015(entity_type, projectname, entity_id, source)
 		target = thumbpaths['path'] % sizes['target_width']
 	_LOG.debug('Save thumkbnail to %s' % target)
 
@@ -371,7 +372,7 @@ def convert_image(source, target, fit='16:9',
 			##qshot.RAISE_HELL('oh, so it IS getting called')
 			args = {}                                                         #
 			target = target.replace('.jpg','.png')                            #
-                                                                              #
+										#
 			if source_width==source_height:                                   #
 				if fit=='square':                                             #
 					args['size'] = '%ix%i' % (target_width, target_height)    #
@@ -394,34 +395,34 @@ def convert_image(source, target, fit='16:9',
 				else:                                                         #
 					args['size'] = 'x320'                                     #
 					args['extent'] = '-extent 320^x320'                       #
-                                                                              #
+																			  #
 			# hackfix until we know we don't break anything else - no idea    #
 			# why we're passing flag name with extent, since command is built #
 			# from dict keys and values                                       #
 			args['extent'] = args['extent'].replace('-extent ','')            #
-                                                                              #
+																			  #
 			if fit in ('','free'):                                            #
 				FLAGSTRING = '-thumbnail ' + args['size']                     #
 			else:                                                             #
 				FLAGSTRING = (' -thumbnail {size}'                            #
-				              ' -gravity center'                              #
-				              ' -background transparent'                      #
-				              ' -extent {extent}').format(**args)             #
+                              ' -gravity center'                              #
+                              ' -background transparent'                      #
+                              ' -extent {extent}').format(**args)             #
 			# Suddenly we got the wrong flags - "-extent -extent 320^x320"    #
 			# But don't wanna risk changing anything (PySide branch)          #
 			FLAGSTRING = FLAGSTRING.replace('-extent -extent ','-extent ')    #
-                                                                              #
+																			  #
 			image.convert(source, target,                                     #
-			              pil=PIL_HACK,                                       #
-			              pil_square=PIL_SQUARE,                              #
-			              pil_force_fit = fit,                                #
-		                  #define = 'jpeg:size=640x480',                      #
-		                  flagstring = FLAGSTRING,                            #
-		                  #thumbnail = '320x', -extent {extent}               #
-		                  #gravity = 'center',                                #
-		                  #extent = '150^x180',                               #
-		                  overwrite = True,                                   #
-			              mogrify=False)                                      #
+                          pil=PIL_HACK,                                       #
+                          pil_square=PIL_SQUARE,                              #
+                          pil_force_fit = fit,                                #
+                          #define = 'jpeg:size=640x480',                      #
+                          flagstring = FLAGSTRING,                            #
+                          #thumbnail = '320x', -extent {extent}               #
+                          #gravity = 'center',                                #
+                          #extent = '150^x180',                               #
+                          overwrite = True,                                   #
+                          mogrify=False)                                      #
 			_LOG.debug('Converted thumbnail in {0:.2f} sec'.format(time.time()-tm))
 			return target
 
@@ -462,7 +463,7 @@ def copy_source_image(projectname, entity_type, entity_id, source,
 		                         entity_type, entity_id, source.name)
 		else:
 			source_backup = Path(storage+'/thumbnail_source',
-				                 entity_type, entity_id, source.name)
+			                     entity_type, entity_id, source.name)
 
 	# Some kind'a strange hang here, so some extra logging for a while...
 	tm = time.time()

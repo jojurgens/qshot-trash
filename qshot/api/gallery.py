@@ -1,16 +1,6 @@
 # -*- coding: utf-8-*-
-__all__ = ['find_galleryitems', 'create', 'check_unc'] # not extract_video_thumbnail, copy_source
+__all__ = ['find_galleryitems', 'create'] # not extract_video_thumbnail, copy_source
 
-# fail rb16 rb25
-if __name__=='__main__':
-	import os, sys, imp
-	x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot':
-		x = os.path.dirname(x)
-	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-	startup.startup()
-	del(imp, startup)
-# ------------------------------------------------------------------------------
 import os, time
 from warnings import warn
 import qshot
@@ -44,8 +34,8 @@ LATEST_SHITBANG_VERSION = True
 _GALLERY = qshot.constants.GALLERY
 
 
-def find_galleryitems(fancyfilters=None, conditions=None, show_latest_version=False,
-                      resolve_relation_names=True, query_name='q::api.gallery.find'):
+def find_galleryitems(fancyfilters=None, conditions=None,
+                      query_name='q::api.gallery.find', **swallow):
 	tm = time.time() # fixme: Belongs to reader, not api
 
 	find = api.find(_GALLERY, fancyfilters=fancyfilters,
@@ -57,40 +47,6 @@ def find_galleryitems(fancyfilters=None, conditions=None, show_latest_version=Fa
 		for k, v in e.items():
 			if 'path' in k and isinstance(v,basestring) and '\\' in v and not v.startswith('\\'):
 				e[k] = v.replace('\\','/')
-
-	# Add render data from Qube - this was used on Elias and we *may* want to restore it
-	##if conditions and ['link_type', 'is', [u'Shot']] in conditions['conditions']:
-	##	for f in result:
-	##		f['qubeinfo'] = _add_qubeinfo_to_entity(f)
-
-	# Some kind of Elias hack for showing only last Gallery still on shots.
-	if show_latest_version \
-	   and ['link_type', 'is', [u'Shot']] in conditions['conditions']:
-		shots_versions = {}
-		for f in result:
-			##version = f['name'].split('_')[-1].split(' ')[0]
-			##if version.startswith('v') and all([x.isdigit() for x in version[1:]]):
-			##	#print splat, f
-			shots_versions.setdefault(f['shot_id'], {})
-			shots_versions[f['shot_id']].setdefault(f['version'], [])
-			shots_versions[f['shot_id']][f['version']].append(f)
-
-		latest_versions = []
-		for shot_id, versions in shots_versions.items():
-			latest_shot_versions = versions[sorted(versions.keys())[-1]]
-			latest_versions.extend(latest_shot_versions)
-		print 'Latest version: %i of %i' % (len(result), len(latest_versions))
-		result = latest_versions
-
-	#if resolve_relation_names:
-	#	# just hack it
-	#	import qshot.sql.schema as sch
-	#	schema = sch.SCHEMA['Assetfile']
-	#	relation_columns = [entry for entry in sch.SCHEMA['Assetfile'].values()
-	#	                    if entry.get('relationship')]
-	#	for rel in relation_columns:
-	#		column = rel['']
-	#	relations
 	return result
 
 def find(*args, **kwargs):
@@ -110,19 +66,18 @@ def create_galleryitem(
            refresh = False,
            caller = '',
            **kwargs):
-	#LOG(dropped)
-	import qshot.thumbnail_party as thumbnail_party # avoid circular import
+	##LOG(dropped)
+	import qshot.thumbnail as thumbnail_party # avoid circular import
 	if start_time is None:
 		start_time = time.time()
-	# Just printing locals() is bad idead. fix later
-	##_log(2, '-'*80, verbosity, start_time)
-	##_log(1, 'qshot.api.gallery.create(**{%s})'%locals(), verbosity, start_time)
-	##print('qshot.api.gallery.create(**{%s})'%locals())
+	if 'qube_label' in kwargs:
+		qshot.RAISE_HELL('_extract_qube_data')
 
 	# clean up arguments
 	if str(type) == "<type 'type'>": # goddamn, rename this
-		#_log("Replace <type 'type'> with ''", verbosity, start_time)
+		qshot.RAISE_HELL("Replace <type 'type'> with ''", verbosity, start_time)
 		raise Exception("<type 'type'>")
+
 	entity_type = entity['entity_type']
 	if isinstance(dropped, basestring):
 		dropped = [dropped]
@@ -145,20 +100,7 @@ def create_galleryitem(
 		# Make database entry *before* creating thumbnail. We'll need to know the
 		# database id when saving the thumbnail, and the gui will update faster
 		code = name = f.stem
-##		link_name = ''
-
-		# -------------------------------------------------------------------
-		# Cheap Knutsen hack - modify name if this is a test render frame passed from Qube
-		if type == 'RenderTest' and single_frame:
-			# stupid cocksucker
-			ff = f.replace('_beauty', '').replace('-beauty', '')
-			splat = ff.splitnum()
-			name = splat[0].name
-			if name[-1] in ('.','-','_'):
-				name = name[:-1]
-			if single_frame:
-				name += ' (' + single_frame + ')'
-		# -------------------------------------------------------------------
+		##link_name = ''
 
 		if entity['entity_type']=='Project':
 			project_id = entity['id']
@@ -208,10 +150,6 @@ def create_galleryitem(
 			args['comment'] = '\\\\%s\%s' % (gethostname(), str(f).replace(':','').replace('/','\\'))
 
 		user = None
-		if qube_label:
-			qshot.RAISE_HELL('_extract_qube_data')
-			##args['data'] = _extract_qube_data(qube_label, start_time, verbosity)
-
 		if entity['entity_type']=='Task':
 			link_type = entity['link_type'].lower()
 			args['%s_id' % link_type] = entity['%s_id' % link_type]
@@ -244,12 +182,6 @@ def create_galleryitem(
 
 	if qube_label:
 		qshot.RAISE_HELL('_extract_qube_data')
-		##data = _extract_qube_data(qube_label, start_time, verbosity)
-
-		for f, record in existing_files:
-			record.data = data
-		if not records:
-			AF.commit()
 
 	if records: # todo: extract thumbnail shit to separate function
 		AF.commit()
@@ -287,7 +219,6 @@ def create_galleryitem(
 				if verbosity == 3:
 					for k, v in check_unicode_keywords.items():
 						_log(3, '{0:>16} - {1}'.format(k,v), 3)
-
 
 				# Copy the source image to qshot storage.
 				# If dropped is movie, we will be copying the extracted image from
@@ -366,11 +297,6 @@ def folder_hierarchy(conditions, flat=True):
 				all_tokens = all_tokens[:]
 				all_tokens.append(token)
 				token = _CaseSensitivitySucks(token, all_tokens, f['path_origin'])
-				##if i==len(path_components)-3:
-				##	hierch_level.setdefault(token, '"files)
-				##	hierch_level = hierch_level[token]
-				#if i==len(path_components)-1:
-				#	hierch_level
 				if i==len(path_components)-2:
 					hierch_level.setdefault(':files', [])
 					hierch_level[':files'].append(f)
@@ -382,14 +308,6 @@ def folder_hierarchy(conditions, flat=True):
 					hierch_level = hierch_level[token]
 		return hierarchy
 	return by_path
-
-def check_unc(f):
-	if f.startswith('//'):
-		f = f.replace('\\','/')
-	if f.startswith('\\\\')\
-	   and '\\qvisten\\' not in f.lower():
-		return False#raise Exception('Cannot handle unc paths, man') # refactor Path, you bitch
-	return True
 
 def _exclude_existing(entity, files):
 	"""Exclude items in ``files`` that have already been added to given ``entity``."""
@@ -410,11 +328,11 @@ def _exclude_existing(entity, files):
 
 	# check if files have already been added, based on file name and date
 	for f in files:
-
+		f = prp_hacks.fix_goddamn_unc_paths_hackadoodle(f)
 		# 2014-08-06 wtf
 		if _is_unicode(f):
 			continue
-		if not check_unc(f):
+		if prp_hacks.is_unc_path(f):
 			raise Exception('Cannot handle unc paths, man') # refactor Path, you bitch
 
 		from math import ceil
@@ -460,85 +378,6 @@ def _get_thumbnail_source(f, record, filetype, start_time, verbosity):
 	_log(1, 'thumbnail_source = '+thumbnail_source, verbosity, start_time)
 	return thumbnail_source
 
-# Removed old _extract_qube_data(), _add_qubeinfo_to_entity() from here
-# Last version in
-
-##def _extract_qube_data(qube_label, start_time, verbosity):
-##	warn('Unsupported: gallery._extract_qube_data')
-##	def DO_EXTRACT(qube_label, start_time, verbosity):
-##		#sys.path.insert(0, r'S:\pipeline\qscripts\qscripts_current\qscripts')
-##		import qshot.programs.qube._qb as qb
-##		import qshot.programs.qube.qube_jobinfo as qube_jobinfo
-##
-##		jobs = qb.jobinfo2(filters={'label': qube_label, 'kind':'arnold'}, agenda=True, subjobs=True)
-##		if jobs:
-##			job = jobs[0]
-##			dur = qube_jobinfo.calculate_durations(job)
-##			ram = qube_jobinfo.get_memory_info(jobs[0])
-##			qube_data = {
-##			    'duration': qube_jobinfo.calculate_durations(job),
-##			    'memory': qube_jobinfo.get_memory_info(job)}
-##			for k in ('id','user','label','env','package'):
-##				qube_data[k] = job[k]
-##			for k in ('regex_errors', 'regex_maxLines', 'regex_outputPaths', 'regex_highlights'):
-##				qube_data['package'].pop(k, None)
-##
-##			_log(1, 'Found Qube Arnold job %s' % job['id'], verbosity, start_time)
-##			_log(3, '   Qube time total: %s' % qube_data['duration']['timetotal'], verbosity, start_time)
-##			_log(3, '   Arnold peak: %s' % qube_data['memory']['highest'], verbosity, start_time)
-##
-##			# set the LoggedInUser to whoever submitted this job
-##			import qshot
-##			qshot.LoggedInUser.set_user(job['user'])
-##			return qube_data
-##
-##	##if 'qshot-dev' in __file__:
-##	data = DO_EXTRACT(qube_label, start_time, verbosity)
-##	##else:
-##	##	try:
-##	##		data = DO_EXTRACT(qube_label, start_time, verbosity)
-##	##	except Exception as err:
-##	##		_log(1, 'Failed to extract Qube info for job '+qube_label, verbosity, start_time)
-##	##		_log(1, 'Qube jobinfo Error: ' + repr(err), verbosity, start_time)
-##	return data
-
-
-# Add render data from Qube - this was used on Elias and we *may* want to restore it
-##def _add_qubeinfo_to_entity(data): # reader
-##	if not data['data']:
-##		return {}
-##	if isinstance(data['data'], basestring):
-##		import cPickle
-##		data['data'] = cPickle.loads(data['data']) # whatever
-##	qubeinfo = data['data']
-##	qubeinfo['id'] = data['id']
-##	qubeinfo['code'] = data['code']
-##	qubeinfo['file_modified'] = data['file_modified']
-##	qubeinfo['f'] = '<b><font color=grey>'
-##	qubeinfo['ff'] = '<font></b>'
-##
-##	# Knutsen and parts of Elias use ['duration']['timetotal'], later
-##	# productions use ['duration']['timetotal']
-##	qubeinfo['time2'] = qubeinfo['duration'].get('total',
-##	                                        qubeinfo['duration'].get('timetotal'))
-##	qubeinfo['highest'] =  qubeinfo['memory']['highest']
-##	if qubeinfo['highest']:
-##		qubeinfo['highest'] = '%s mb' % qubeinfo['highest']
-##	else:
-##		qubeinfo['highest'] = ''
-##	qubeinfo['sampling'] =  qubeinfo['package']['arnold_flags'].get('antialias','')
-##
-##	text = ('{f}Time:{ff} {time2}<br>'
-##            '{f}Memory:{ff} {highest}<br>'
-##            '%s'
-##            '{f}Qube id: {ff}{id}').format(**qubeinfo)
-##	if qubeinfo['sampling']:
-##		text = text % '{f}Sampling:{ff} {sampling}<br>'.format(**data)
-##	else:
-##		text = text % ''
-##	qubeinfo['html'] = text
-##	return qubeinfo
-
 def extract_video_thumbnail(f):
 	from qshot.lib.video import create_video_thumbnail
 	import tempfile
@@ -553,22 +392,24 @@ def extract_video_thumbnail(f):
 
 
 def copy_source(f, record, thumb, thumbnail_source, filetype, start_time, verbosity):
-	import qshot._shameful_hacks as shame # avoid importing Qt
+	import qshot.thumbnail as thumbnail # avoid importing Qt
 	if filetype=='movie':
 		# For movies, thumbnail source is the extracted image
 		# this is copied from the users local temp folder
 		if thumb: # this should be handled same way as when dropping local images
 			thumbnail_source_copy = \
-			    shame.copy_source_image_th25(_GALLERY,
-			                                 record.projectname, record.id, thumbnail_source)
+			    thumbnail.copy_source_image_th25(_GALLERY,
+			                                     record.projectname, record.id,
+			                                     thumbnail_source)
 			thumb['thumbnail_source'] = thumbnail_source_copy
 
 		# Copy movies to storage if theyre smaller than 100 mb (Make
 		# this a user setting?). If movie is local, it's been copied
 		# already above
 		if f.size_kb() < 100000:
-			source_copy = shame.copy_source_image_th25(_GALLERY,
-			                                           record.projectname, record.id, f)
+			source_copy = thumbnail.copy_source_image_th25(_GALLERY,
+			                                               record.projectname,
+			                                               record.id, f)
 			record.path = source_copy
 			#if is_local(f):
 			record.path_origin = f#r'\\%s\%s' % (gethostname(), str(f).replace(':','').replace('/','\\'))
@@ -576,8 +417,9 @@ def copy_source(f, record, thumb, thumbnail_source, filetype, start_time, verbos
 	else:
 		# copy file to cache
 		LOG.debug('_do_copy_source_image()')
-		source_copy = shame.copy_source_image_th25(_GALLERY,
-		                                           record.projectname, record.id, f)
+		source_copy = thumbnail.copy_source_image_th25(_GALLERY,
+		                                               record.projectname,
+		                                               record.id, f)
 		LOG.debug('Copied %s to %s' % (f, source_copy))
 
 		if is_local(f):

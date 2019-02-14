@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -
 import datetime as dt
-import qshot.loggers as loggers
-_LOGNAME = loggers.get_logname(__file__)
+import qshot.loggers2 as loggers
+_LOGNAME = loggers.getLogName(__file__)
 
 import qshot
 from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2

@@ -1,34 +1,37 @@
 import resolve_path as r1
-from resolve_path import ResolvePathError
 import qshot.projectpaths.resolve_path2 as r2
+from resolve_path import ResolvePathError
 from qshot.lib.helpers import assert_raises
 
+PRINT = False
 
-def _assert_print(func, *args):
+def _assert(func, *args):
 	expect = args[-1]
 	args = args[:1]
 	result = func(*args)
 	assert result == expect
 	args_str = "', '".join(args)
-	print "%s('%s') > '%s'" % (str(func).split(' ')[1], args_str, result)
+	if PRINT:
+		print "%s('%s') > '%s'" % (str(func).split(' ')[1], args_str, result)
 
-def _test_project(m):
-	_assert_print( m.split_project, 'N:/knutsen/footage',            ['N:/knutsen',       'footage']     )
-	_assert_print( m.split_project, 'N:/knutsen/footage/anim/',      ['N:/knutsen',       'footage/anim'])
-	_assert_print( m.split_project, 'C:/qvisten/solan2/footage/\\/', ['C:/qvisten/solan2','footage']     )
+def test_project(m):
+	_assert( m.split_project, 'N:/knutsen/footage',            ['N:/knutsen',       'footage']     )
+	_assert( m.split_project, 'N:/knutsen/footage/anim/',      ['N:/knutsen',       'footage/anim'])
+	_assert( m.split_project, 'C:/qvisten/solan2/footage/\\/', ['C:/qvisten/solan2','footage']     )
 
-	_assert_print( m.chop_project, 'N:/knutsen/footage',            'footage'     )
-	_assert_print( m.chop_project, 'N:/knutsen/footage/anim/',      'footage/anim')
-	_assert_print( m.chop_project, 'C:/qvisten/solan2/footage///',  'footage'     )
+	if hasattr(m, 'chop_project'):
+		_assert( m.chop_project, 'N:/knutsen/footage',            'footage'     )
+		_assert( m.chop_project, 'N:/knutsen/footage/anim/',      'footage/anim')
+		_assert( m.chop_project, 'C:/qvisten/solan2/footage///',  'footage'     )
 
-	_assert_print(m.project, 'N:/knutsen/footage', 'knutsen')
-	_assert_print(m.project, 'C:/qvisten/solan2/footage', 'solan2')
+	_assert(m.project, 'N:/knutsen/footage', 'knutsen')
+	_assert(m.project, 'C:/qvisten/solan2/footage', 'solan2')
 
 	assert_raises(ResolvePathError, m.project, 'N:')
 	assert_raises(ResolvePathError, m.project, 'knutsen/footage/q001.0')
 	assert_raises(ResolvePathError, m.project, '\\qfile01\feature\knutsen')
 
-def _test_is_what(m):
+def test_is_what(m):
 	assert m.is_asset('N:/knutsen/asset/char/fisk')
 	assert m.is_asset('N:/knutsen/footage/anim/') is False
 
@@ -42,11 +45,11 @@ def _test_is_what(m):
 	assert m.is_sequence(r'G:\solan3\footage') is False
 
 
-def _test_asset(m):
+def test_asset(m):
 	m.split_asset_root('N:\\knutsen/assets/char/fisk/')
-	_assert_print( m.split_asset_root, 'N:/knutsen/asset/char/fisk/',   ['N:/knutsen/asset', 'char/fisk'])
-	_assert_print( m.split_asset_root, 'N:\\knutsen/AssET/char/fisk/',  ['N:/knutsen/asset', 'char/fisk'])
-	_assert_print( m.split_asset_root, 'N:\\knutsen/assets/char/fisk/', ['N:/knutsen/assets', 'char/fisk'])
+	_assert( m.split_asset_root, 'N:/knutsen/asset/char/fisk/',   ['N:/knutsen/asset', 'char/fisk'])
+	_assert( m.split_asset_root, 'N:\\knutsen/AssET/char/fisk/',  ['N:/knutsen/asset', 'char/fisk'])
+	_assert( m.split_asset_root, 'N:\\knutsen/assets/char/fisk/', ['N:/knutsen/assets', 'char/fisk'])
 
 	# resolve asset_type
 	assert m.asset_type('N:/knutsen/asset/char/fisk/')               == 'char'
@@ -69,14 +72,19 @@ def _test_asset(m):
 	assert_raises(ResolvePathError, m.asset_type, 'N:/knutsen/asset')
 	assert_raises(ResolvePathError, m.asset_type, 'N:/knutsen/footage')
 
-def _test_footage(m):
-	_assert_print( m.split_footage, 'N:/knutsen/fOOtage/q001.0',       ['N:/knutsen/fOOtage', 'q001.0'])
-	_assert_print( m.split_footage, 'N:/knutsen/footage/q001.0/shot1', ['N:/knutsen/footage', 'q001.0/shot1'])
+def test_footage(m):
+	if hasattr(m, 'split_footage'):
+		_assert( m.split_footage, 'N:/knutsen/fOOtage/q001.0',       ['N:/knutsen/fOOtage', 'q001.0'])
+		_assert( m.split_footage, 'N:/knutsen/footage/q001.0/shot1', ['N:/knutsen/footage', 'q001.0/shot1'])
+	else:
+		_assert( m.split_sequence_root, 'N:/knutsen/fOOtage/q001.0',       [None, None])
+		_assert( m.split_sequence_root, 'N:/knutsen/footage/q001.0',       ['N:/knutsen/footage', 'q001.0'])
+		_assert( m.split_sequence_root, 'N:/knutsen/footage/q001.0/shot1', ['N:/knutsen/footage', 'q001.0/shot1'])
 
-def _test_sequence(m):
-	_assert_print( m.split_sequence, 'N:/knutsen/footage/q001.0',
+def test_sequence(m):
+	_assert( m.split_sequence, 'N:/knutsen/footage/q001.0',
 	               ['N:/knutsen/footage/q001.0', ''])
-	_assert_print( m.split_sequence, 'N:/knutsen/footage/q001.0/q001.0/stuff',
+	_assert( m.split_sequence, 'N:/knutsen/footage/q001.0/q001.0/stuff',
 	               ['N:/knutsen/footage/q001.0', 'q001.0/stuff'])
 
 	# get sequence name
@@ -84,11 +92,16 @@ def _test_sequence(m):
 	assert m.sequence('N:/knutsen/footage/q001.0/shots')                 == 'q001.0'
 	assert m.resolve_path('sequence', 'N:/knutsen/footage/q001.0/shots') == 'q001.0'
 
-	assert_raises(ResolvePathError, m.sequence, 'N:/knutsen/footage')
-	assert_raises(ResolvePathError, m.sequence, 'N:/knutsen/footage/myFilthySequence')
-	assert_raises(ResolvePathError, m.sequence, 'N:/knutsen/asset/char/bobbyBang')
+	if 'resolve_path2' in str(m):
+		assert m.sequence('N:/knutsen/footage') == None
+		assert_raises(ResolvePathError, m.sequence, 'N:/knutsen/footage/myFilthySequence')
+		assert m.sequence('N:/knutsen/asset/char/bobbyBang') == None
+	else:
+		assert_raises(ResolvePathError, m.sequence, 'N:/knutsen/footage')
+		assert_raises(ResolvePathError, m.sequence, 'N:/knutsen/footage/myFilthySequence')
+		assert_raises(ResolvePathError, m.sequence, 'N:/knutsen/asset/char/bobbyBang')
 
-def _test_shot(m):
+def test_shot(m):
 	assert m.shot('N:/prj/footage/q001/s001')          == 's001'
 	assert m.shot('N:/prj/footage/q001/shots/s001')    == 's001'
 
@@ -97,6 +110,82 @@ def _test_shot(m):
 	assert_raises(ResolvePathError, m.shot, 'N:/knutsen/footage/q001.0/shots/myFilthyShot')
 	assert_raises(ResolvePathError, m.shot, 'N:/knutsen/footage/q001.0/myFilthyShot')
 	assert_raises(ResolvePathError, m.shot, 'N:/knutsen/asset/char/bobbyBang')
+
+
+
+def test_resolve2_projectname():
+	# how the hell to do this without db or folder lookup for none-standard paths
+	assert r2._resolve_projectname('R:/knutsen/asset/char/bob/model/dev/bob_model.ma')\
+	       == 'knutsen'
+	assert r2._resolve_projectname('S:/pipeline/test_projects/qshot_test_project/asset/char/bob/model/dev/bob_model.ma') \
+	       == 'qshot_test_project'
+	assert r2._resolve_projectname('C:/qvisten/solan2/asset/char/bob/model/dev/bob_model.ma') \
+	       == 'solan2'
+	try:
+		assert r2._resolve_projectname('//qfile01/feature/adventures_of_bobby_bang/workspace.mel') \
+			   == 'sdlsjkdjksjdksjkdjksjd'
+	except r2.ResolveError as err:
+		assert str(err) == 'Windows drive letter paths only'
+
+def test_resolve2_assetname():
+	assert r2.asset('C:/myProject/asset/char/bobby/') == 'bobby'
+
+def test_resolve2_asset_step():
+	assert r2.asset_step('C:/elis/asset/char/bobby/model') == 'model'
+
+def test_resolve2_split_sequence_root():
+	assert r2.split_sequence_root('N:/sabeltann/footage/q001.0') \
+	       == ['N:/sabeltann/footage', 'q001.0']
+	assert r2.split_sequence_root(r'\\server\feature\sabeltann\footage\q001.0') \
+	       == ['//server/feature/sabeltann/footage', 'q001.0']
+
+def test_resolve2_split_sequence():
+	assert r2.split_sequence('N:/sabeltann/footage/q001.0') \
+	       == ['N:/sabeltann/footage/q001.0', '']
+
+	assert r2.split_sequence('N:/sabeltann/footage/q001.0/anim') \
+	       == ['N:/sabeltann/footage/q001.0', 'anim']
+
+	assert r2.split_sequence('N:/sabeltann/footage/q001.0/anim') \
+	       == ['N:/sabeltann/footage/q001.0', 'anim']
+
+	assert r2.split_sequence(r'\\server\feature\sabeltann\footage\q001.0//shots//render') \
+	       == ['//server/feature/sabeltann/footage/q001.0', 'shots/render']
+
+def test_resolve2_shotname():
+	assert r2.shot('N:/prj/footage/q001/s001') == 's001'
+	#assert shotname('N:/prj/footage/q001/s001') == 's001'
+	assert r2._resolve_shot('N:/prj/footage/q001/s001') == 's001'
+
+	assert r2.shot('N:/prj/footage/q001/shots/s001') == 's001'
+	#assert shotname('N:/prj/footage/q001/s001') == 's001'
+	assert r2._resolve_shot('N:/prj/footage/q001/shots/s001') == 's001'
+
+	assert r2.shot(r'\\server\feature\sabeltann\footage\q001.0//shots/q001.0_s001.0') == 'q001.0_s001.0'
+	assert r2._resolve_shot(r'\\server\feature\sabeltann\footage\q001.0//shots/q001.0_s001.0') == 'q001.0_s001.0'
+
+if __name__=='__main__':
+	test_project(r1)
+	test_asset(r1)
+	test_footage(r1)
+	test_sequence(r1)
+	test_shot(r1)
+	test_is_what(r1)
+
+
+	test_project(r2)
+	test_asset(r2)
+	test_footage(r2)
+	test_sequence(r2)
+	test_shot(r2)
+	test_is_what(r2)
+
+	test_resolve2_projectname()
+	test_resolve2_assetname()
+	test_resolve2_asset_step()
+	test_resolve2_split_sequence_root()
+	test_resolve2_split_sequence()
+	test_resolve2_shotname()
 
 
 ### get shot name
@@ -134,11 +223,3 @@ def _test_shot(m):
 ##	assert_raises(ResolveError, shot, 'N:/knutsen/footage/q001.0/shots/myFilthyShot')
 ##	assert_raises(ResolveError, shot, 'N:/knutsen/footage/q001.0/myFilthyShot')
 ##	assert_raises(ResolveError, shot, 'N:/knutsen/asset/char/bobbyBang')
-
-if __name__=='__main__':
-	_test_project(r1)
-	_test_asset(r1)
-	_test_footage(r1)
-	_test_sequence(r1)
-	_test_shot(r1)
-	_test_is_what(r1)

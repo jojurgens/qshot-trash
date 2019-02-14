@@ -7,9 +7,9 @@ import qshot.ui.shotcollection_ui as ui
 import qshot.qt.omnibar.entitybar as entity_bar
 import qshot.api.shotgroup as api_sgroup
 from qshot.sql.helpers import execute
-from qshot.loggers import register_logger, get_logname
+from qshot.loggers2 import getLogger, getLogName
 import qshot.config as CONFIG
-_LOGNAME = get_logname(__file__)
+_LOGNAME = getLogName(__file__)
 
 import qshot.qgrid2.controller as qgrid_controller
 import qshot.qgrid2.delegates as qgrid_delegates
@@ -27,7 +27,7 @@ class ShotShitDelegate(qgrid_delegates.HtmlDelegate):
 
 
 class ShotGroupDialogController(object):
-	__debug = register_logger(_LOGNAME+'.ShotGroupDialogController').debug
+	__debug = getLogger(_LOGNAME+'.ShotGroupDialogController').debug
 
 	def __init__(self, widget, projectname, detailsFormCheapHack):
 		self.__debug('')
@@ -214,7 +214,7 @@ class ShotGroupDialog(QtGui.QDialog, ui.Ui_Dialog):
 
 	signal_collection_name_changed  = QtCore.pyqtSignal(str)
 
-	__debug = register_logger(_LOGNAME+'.ShotGroupDialogController').debug
+	__debug = getLogger(_LOGNAME+'.ShotGroupDialogController').debug
 
 	def __init__(self, parent,
 	             projectname='solan2',

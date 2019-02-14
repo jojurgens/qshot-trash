@@ -2,7 +2,7 @@ import datetime as dt
 import qshot
 from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
-import qshot.loggers as loggers
+import qshot.loggers2 as loggers
 import qshot.lib.helpers as h
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.lineEdit2 as lineEdit
@@ -13,23 +13,11 @@ import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 #import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
 import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox
 import qshot.entities.assetfile.page.assetfile_sidebar_presets as filter_presets
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 
 
 class SideBar(sidebar.SideBar):
-	page_type = 'Version'
-
-	_defaultCollapseState = {
-	    'seqlist': False,
-	    'step': False,
-	    'dates': False,
-	    'tasks': False,
-	    'layer': True,
-	    'status': True,
-	    'errors': True,
-	    'filetypes': True,
-	    'tags': True
-	}
+	page_type = 'Assetfile'
 
 	def __init__(self, *args, **kwargs):
 		super(SideBar, self).__init__(*args, **kwargs)

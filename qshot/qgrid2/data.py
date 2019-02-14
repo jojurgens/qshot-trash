@@ -8,7 +8,7 @@ from qshot import sdict
 import qshot.qt
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.lib.dicts import DictMixin
-from columns import _EmptyCellValues
+import columns
 import formatters
 
 import qshot._timing as qtm
@@ -61,7 +61,7 @@ class RowDataX(sdict):
 			tm = time.time()
 		rowDataX = self._rowSourceData18
 		if caller not in ('delegate', 'View._mouseMoveEvent', 'Store.sort',
-		                  'Store.getGroupValue', 'selectRowsByKey', 'Grid._beforeLoad',
+		                  'Store.getGroupValue', 'Grid._beforeLoad',
 		                  'View._mouseReleaseEvent', 'View.cellUnderMouse'):
 			caller # breakpoint
 
@@ -80,7 +80,8 @@ class RowDataX(sdict):
 			return (item, colConfigX, rowDataX,
 			        self._rowCachedAttributes18[colConfigX.code])
 
-		if hasattr(colConfigX, 'dataSetter'): # call the dataSetter method for current row/column
+		if hasattr(colConfigX, 'dataSetter'):
+			# Call the dataSetter method for current row/column
 			if _TIMING:
 				tm_ds = time.time()
 			cellDataX = colConfigX.dataSetter(item, rowDataX, colConfigX, rowDataX)
@@ -88,9 +89,14 @@ class RowDataX(sdict):
 				_TIMING['Row.dataGetter'][0] += 1
 				_TIMING['Row.dataGetter'][1] += time.time()-tm
 
-			if isinstance(cellDataX, _EmptyCellValues): # Result was nothing - return nada
+			if isinstance(cellDataX, columns._EmptyCellValues):
+				# Result was nothing - return nada
 				if _TIMING: tt[0] += 1;  tt[1] += time.time()-tm
 				return (item, colConfigX, rowDataX, cellDataX)
+			elif cellDataX is None:
+				# Damnit, the function returned None. It should have returned
+				# a placeholder, but never mind
+				return (item, colConfigX, rowDataX, columns.EMPTY_CELL)
 
 			if cellDataX.get('missingAssets'):
 				#qshot.RAISE_HELL('missingAssets hack')
@@ -200,7 +206,7 @@ class DisplayData(QtCore.QObject):
 			       .format(len(self.gridRows18), time.time()-tm))
 			if qshot.debug.PRINTING.qgrid_data_inited_rows:
 				print(msg)
-			self._log.notice(msg)
+			self._log.debug2(msg)
 
 			#for rowData in self.sourceData:
 			#	###row = RowDataX(rowData, self.columns)

@@ -2,18 +2,18 @@ from qshot.qt import QtCore, QtGui
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 import qshot.entities.assetfile.page.assetfile_actions as actions
 import qshot.entities.assetfile.page.assetfile_types as assetfile_types
 from qshot import Path
 
-from qshot.loggers import get_logname, register_logger
-_LOGNAME = get_logname(__file__)
-debug = register_logger(_LOGNAME).debug
+from qshot.loggers2 import getLogName, getLogger
+_LOGNAME = getLogName(__file__)
+debug = getLogger(_LOGNAME).debug
 
 import qshot.gui.menus
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
-	__debug = register_logger(_LOGNAME+'.ViewContextMenu').debug
+	__debug = getLogger(_LOGNAME+'.ViewContextMenu').debug
 	def add_items(self):
 		self.addSeparator()
 		self.makeAction("Open SpiceWorks web page",

@@ -466,9 +466,9 @@ def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
 		_log1(1, 'Thumbnail done', verbosity, start_time)
 
 
-import qshot.loggers as loggers
-logname = loggers.get_logname(__file__)
-log = loggers.register_logger(logname).debug
+import qshot.loggers2 as loggers
+logname = loggers.getLogName(__file__)
+log = loggers.getLogger(logname).debug
 ##q002.0_s008.0_clean1_t1
 ##q002.0_s016.0_clean1_t2
 ##q002.0_s016.0

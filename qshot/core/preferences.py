@@ -69,7 +69,6 @@ class Preferences(object):
 		if SEPARATE_SIDEBARS:
 			self.sidebars = {}
 		self.widgets = {}
-		#self.app = {}
 
 		if save_prefs_to_db:
 			self._settings = DbSettings(self._app.id_2018)
@@ -159,7 +158,7 @@ class Preferences(object):
 		self._settings.set_preference_value(key, value)
 
 	def save_preferences(self):
-		_LOG.info("")
+		_LOG.debug("")
 		if self._cleared_settings:
 			return
 		current_settings = self._settings.settings()
@@ -195,7 +194,7 @@ class Preferences(object):
 					# StatefulWidget
 					prefs = item.currentState()
 
-				if prefs==qshot.C.restore_defaults: # eh, forgot how this was supposed to work
+				if prefs==qshot.constants.restore_defaults: # eh, forgot how this was supposed to work
 					children.pop(name, None)
 				elif prefs:
 					children[name] = prefs
@@ -220,6 +219,7 @@ class Preferences(object):
 			self._app.global_config.save()
 
 		self._settings.save(data)
+		_LOG.debug("")
 
 	def clear_preferences(self):
 		_LOG.info('Restore defaults')
@@ -266,7 +266,7 @@ class Preferences(object):
 ##				elif hasattr(item, 'saveBoxSettings'):
 ##					prefs = item.saveBoxSettings()
 
-				if prefs==qshot.C.restore_defaults: # eh, forgot how this was supposed to work
+				if prefs==qshot.constants.restore_defaults: # eh, forgot how this was supposed to work
 					sidebars.pop(name, None)
 				elif prefs:
 					sidebars[name] = prefs
@@ -376,7 +376,7 @@ class QtSettings(object):
 ##				self._saved_settings['children'][k] = v
 ##			except TypeError as err:
 ##				print 'Error saving children/%s: %s' % (k, repr(err))
-		_LOG.debug('Saved QSettings in {:.2f} seconds'.format(time.time()-tm))
+		_LOG.info('Saved QSettings in {:.2f} seconds'.format(time.time()-tm))
 		self.settings()
 
 	def clear_preferences(self):

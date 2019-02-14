@@ -1,3 +1,5 @@
+raise DeprecationWarning('This is the old, deprecated version of QRead!')
+
 """
 Auto load 3d footage into a Nuke template file. Used on Pelle 2, Knutsen,
 Kongsberg etc. *Not* used on stop motion.
@@ -10,8 +12,8 @@ def wing():
 		from qshot.lib.debug import wing
 		wing()
 
-import qshot.loggers as qlog
-debug = qlog.register_logger('qread').debug
+import qshot.loggers2 as _loggers
+debug = _loggers.getLogger('qread').debug
 
 def debug(x):
 	print x

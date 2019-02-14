@@ -4,15 +4,15 @@ import qshot as _qshot
 from qshot.qt import QtGui as _QtGui, QtCore as _QtCore, Qt as _Qt
 import qshot.icons2 as _qicons
 import qshot.qt.qthelpers as _qth
-import qshot.loggers as _loggers
+import qshot.loggers2 as _loggers
 import qshot.config as _CONFIG
-import qshot.config_tasks as _config_tasks
-_LOGNAME = _loggers.get_logname(__file__)
+import qshot.config.tasks as _config_tasks
+_LOGNAME = _loggers.getLogName(__file__)
 
 class EntityMenu(_QtGui.QMenu): # used in 2.6
 	signal_entitymenu_changed = _QtCore.Signal(object)
 	signal_entitymenu_saved = _QtCore.Signal(object)
-	_log = _loggers.register_logger(_LOGNAME+'.EntityMenu')
+	_log = _loggers.getLogger(_LOGNAME+'.EntityMenu')
 
 	def __init__(self, parent):
 		super(EntityMenu, self).__init__(parent)
@@ -79,7 +79,7 @@ class EntityCombo(_QtGui.QComboBox): # used in 2.6
 
 	def __init__(self, parent):
 		super(EntityCombo, self).__init__(parent)
-		self._log = _loggers.register_logger(_LOGNAME+'.'+self.__class__.__name__)
+		self._log = _loggers.getLogger(_LOGNAME+'.'+self.__class__.__name__)
 		self.DICT = self.__dict__
 		self.data = None
 		self.first_empty = None
@@ -162,7 +162,7 @@ class EntityCombo2(EntityCombo): # used in 2.6
 		assert parent is not None
 		_QtGui.QComboBox.__init__(self, parent)
 		self.DICT = self.__dict__
-		self._log = _loggers.register_logger(_LOGNAME+'.'+self.__class__.__name__)
+		self._log = _loggers.getLogger(_LOGNAME+'.'+self.__class__.__name__)
 
 		self.data = data
 		self.first_empty = first_empty
@@ -181,7 +181,7 @@ class ArtistCombo(EntityCombo2): # used in 2.6
 class StepCombo(_QtGui.QComboBox): # used in 2.6
 	changed = _QtCore.pyqtSignal(unicode)
 	tip = 'Select pipeline step to use for image sequence paths and Rv playback'
-	__debug = _loggers.register_logger(_LOGNAME+'.StepCombo').debug
+	__debug = _loggers.getLogger(_LOGNAME+'.StepCombo').debug
 
 	_steps = _config_tasks.Steps3()
 
@@ -313,7 +313,7 @@ class FlatHoverButt(_QtGui.QPushButton): # used in 2.6
 
 class DropThumbnail(_QtGui.QPushButton): # used in 2.6
 	signal_receivedDrop = _QtCore.pyqtSignal(list)
-	__debug = _loggers.register_logger(_LOGNAME+'.DropThumbnail').debug
+	__debug = _loggers.getLogger(_LOGNAME+'.DropThumbnail').debug
 
 	def __init__(self, parent, setImageOnDrop=True):
 		assert parent is not None

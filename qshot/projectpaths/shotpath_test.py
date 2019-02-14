@@ -1,5 +1,162 @@
 from __future__ import print_function
 from shotpath import *
+STEPS = ('block', 'cache_anim', 'assetsim', 'render', 'comp')
+
+def _shotpath_caller(steps, func, func_tpl, args, relative=False, unc=False):
+	FOO = []
+	for step in steps:
+		FOO.append({
+		    'step': step,
+		    'shotpath_no_args': str(func(step)),
+		    'shotpath_w_args': str(func(step, **args))})
+		if callable(func_tpl):
+			FOO[-1]['tpl'] = func_tpl(step)
+	return FOO
+
+def test_seqpath():
+	seqpath = SeqPath('sabeltann', 'q005.0')
+	assert seqpath               == 'N:/sabeltann/footage/q005.0'
+	assert seqpath.animdir()     == 'N:/sabeltann/footage/q005.0/anim'
+	assert seqpath.anim()        == 'N:/sabeltann/footage/q005.0/anim/q005.0_anim.ma'
+	assert seqpath.animfiles()   == [MayaScene(u'N:/sabeltann/footage/q005.0/anim/q005.0_s001_s021_anim.ma'),
+	                                 MayaScene(u'N:/sabeltann/footage/q005.0/anim/q005.0_s022_s028_anim.ma'),
+	                                 MayaScene(u'N:/sabeltann/footage/q005.0/anim/q005.0_s029_s041_anim.ma'),
+	                                 MayaScene(u'N:/sabeltann/footage/q005.0/anim/q005.0_s032_and_s038_anim.ma')]
+	assert seqpath.lightdir()    == 'N:/sabeltann/footage/q005.0/light'
+	assert seqpath.light()       == 'N:/sabeltann/footage/q005.0/light/q005.0_light.ma'
+	assert seqpath.lightfiles()  == ['N:/sabeltann/footage/q005.0/light/q005.0_light.ma']
+
+def test_shotpath_outdir():
+	seqpath = SeqPath('sabeltann', 'q005.0')
+	shotpath = seqpath.shotdir('q005.0_s001.0')
+	args = {'layer': 'beauty', 'version': 1}
+
+	EXPECT = [
+	    {'step': 'block',
+	     'tpl': '{shotdir}/output_{step}',
+	     'shotpath_w_args': 'N:/sabeltann/footage/q005.0/shots/q005.0_s001.0/output_block',
+	     'shotpath_no_args': 'N:/sabeltann/footage/q005.0/shots/q005.0_s001.0/output_block'},
+	    {'step': 'cache_anim',
+	     'tpl': '{output}/{step}/{seq}/shots/{shot}',
+	     'shotpath_w_args': 'N:/sabeltann/output/cache_anim/q005.0/shots/q005.0_s001.0',
+	     'shotpath_no_args': 'N:/sabeltann/output/cache_anim/q005.0/shots/q005.0_s001.0'},
+	    {'step': 'assetsim', 'tpl': '{output}/{step}/{seq}/shots/{shot}',
+	     'shotpath_w_args': 'N:/sabeltann/output/assetsim/q005.0/shots/q005.0_s001.0',
+	     'shotpath_no_args': 'N:/sabeltann/output/assetsim/q005.0/shots/q005.0_s001.0'},
+	    {'step': 'render',
+	     'tpl': '{output}/{step}/{seq}/shots/{shot}',
+	     'shotpath_w_args': 'N:/sabeltann/output/render/q005.0/shots/q005.0_s001.0',
+	     'shotpath_no_args': 'N:/sabeltann/output/render/q005.0/shots/q005.0_s001.0'},
+	    {'step': 'comp',
+	     'tpl': '{shotdir}/output_{step}',
+	     'shotpath_w_args': 'N:/sabeltann/footage/q005.0/shots/q005.0_s001.0/output_comp',
+	     'shotpath_no_args': 'N:/sabeltann/footage/q005.0/shots/q005.0_s001.0/output_comp'}]
+
+	assert EXPECT == _shotpath_caller(STEPS, shotpath.outdir,
+	                                  shotpath.outdir_template, args) == EXPECT
+
+
+
+def test_shotpath_imgfile():
+	seqpath = SeqPath('sabeltann', 'q005.0')
+	shotpath = seqpath.shotdir('q005.0_s001.0')
+	args = {'layer': 'beauty', 'version': 1}
+
+	EXPECT = [
+	    {'shotpath_no_args': 'q005.0_s001.0_block_v{version:03d}.%05d.%s',
+	     'shotpath_w_args': 'q005.0_s001.0_block_v001.%05d.%s',
+	     'step': 'block',
+	     'tpl': '{shot}_{step}_{version}.%05d.{ext}'},
+	    {'shotpath_no_args': 'q005.0_s001.0_cache_anim_v{version:03d}.%05d.%s',
+	     'shotpath_w_args': 'q005.0_s001.0_cache_anim_v001.%05d.%s',
+	     'step': 'cache_anim',
+	     'tpl': '{shot}_{step}_{version}.%05d.{ext}'},
+	    {'shotpath_no_args': 'q005.0_s001.0-assetsim-{layer}-v{version:03d}.%05d.%s',
+	     'shotpath_w_args': 'q005.0_s001.0-assetsim-beauty-v001.%05d.%s',
+	     'step': 'assetsim',
+	     'tpl': '{shot}-{step}-{layer}-{version}.%05d.{ext}'},
+	    {'shotpath_no_args': 'q005.0_s001.0-{layer}-v{version:03d}-{renderpass}.%05d.%s',
+	     'shotpath_w_args': 'q005.0_s001.0-beauty-v001-{renderpass}.%05d.%s',
+	     'step': 'render',
+	     'tpl': '{shot}-{layer}-{version}-{renderpass}.%05d.{ext}'},
+	    {'shotpath_no_args': 'q005.0_s001.0_comp_v{version:03d}.%05d.%s',
+	     'shotpath_w_args': 'q005.0_s001.0_comp_v001.%05d.%s',
+	     'step': 'comp',
+	     'tpl': '{shot}_{step}_{version}.%05d.{ext}'}]
+
+	assert EXPECT == _shotpath_caller(STEPS, shotpath.imgfile,
+	                                  shotpath.imgfile_template, args)
+
+def test_shotpath_imgpath():
+	seqpath = SeqPath('sabeltann', 'q005.0')
+	shotpath = seqpath.shotdir('q005.0_s001.0')
+	args = {'layer': 'beauty', 'version': 1}
+
+	EXPECT = [
+	    {'shotpath_no_args': 'N:/sabeltann/footage/q005.0/shots/q005.0_s001.0/output_block/v{version:03d}/q005.0_s001.0_block_v{version:03d}.%05d.%s',
+	     'shotpath_w_args': 'N:/sabeltann/footage/q005.0/shots/q005.0_s001.0/output_block/v001/q005.0_s001.0_block_v001.%05d.%s',
+	     'step': 'block'},
+	    {'shotpath_no_args': 'N:/sabeltann/output/cache_anim/q005.0/shots/q005.0_s001.0/v{version:03d}/preview/q005.0_s001.0_cache_anim_v{version:03d}.%05d.%s',
+	     'shotpath_w_args': 'N:/sabeltann/output/cache_anim/q005.0/shots/q005.0_s001.0/v001/preview/q005.0_s001.0_cache_anim_v001.%05d.%s',
+	     'step': 'cache_anim'},
+	    {'shotpath_no_args': 'N:/sabeltann/output/assetsim/q005.0/shots/q005.0_s001.0/{layer}-v{version:03d}/preview/q005.0_s001.0-assetsim-{layer}-v{version:03d}.%05d.%s',
+	     'shotpath_w_args': 'N:/sabeltann/output/assetsim/q005.0/shots/q005.0_s001.0/beauty-v001/preview/q005.0_s001.0-assetsim-beauty-v001.%05d.%s',
+	     'step': 'assetsim'},
+	    {'shotpath_no_args': 'N:/sabeltann/output/render/q005.0/shots/q005.0_s001.0/{layer}-v{version:03d}/q005.0_s001.0-{layer}-v{version:03d}-{renderpass}.%05d.%s',
+	     'shotpath_w_args': 'N:/sabeltann/output/render/q005.0/shots/q005.0_s001.0/beauty-v001/q005.0_s001.0-beauty-v001-{renderpass}.%05d.%s',
+	     'step': 'render'},
+	    {'shotpath_no_args': 'N:/sabeltann/footage/q005.0/shots/q005.0_s001.0/output_comp/v{version:03d}/q005.0_s001.0_comp_v{version:03d}.%05d.%s',
+	     'shotpath_w_args': 'N:/sabeltann/footage/q005.0/shots/q005.0_s001.0/output_comp/v001/q005.0_s001.0_comp_v001.%05d.%s',
+	     'step': 'comp'}]
+
+	assert EXPECT == _shotpath_caller(STEPS, shotpath.imgpath, None, args)
+
+
+def test_relative_path():
+	shotpath = ShotPath('sabeltann', 'q005.0_s001.0', relative=True)
+	args = {'layer': 'beauty', 'version': 1, 'ext': 'jpg', 'padding': 8}
+
+	EXPECT = [
+	    {'shotpath_no_args': 'footage/q005.0/shots/q005.0_s001.0/output_block/v{version:03d}/q005.0_s001.0_block_v{version:03d}.%05d.%s',
+	     'shotpath_w_args': 'footage/q005.0/shots/q005.0_s001.0/output_block/v001/q005.0_s001.0_block_v001.%08d.jpg',
+	     'step': 'block'},
+	    {'shotpath_no_args': 'output/cache_anim/q005.0/shots/q005.0_s001.0/v{version:03d}/preview/q005.0_s001.0_cache_anim_v{version:03d}.%05d.%s',
+	     'shotpath_w_args': 'output/cache_anim/q005.0/shots/q005.0_s001.0/v001/preview/q005.0_s001.0_cache_anim_v001.%08d.jpg',
+	     'step': 'cache_anim'},
+	    {'shotpath_no_args': 'output/assetsim/q005.0/shots/q005.0_s001.0/{layer}-v{version:03d}/preview/q005.0_s001.0-assetsim-{layer}-v{version:03d}.%05d.%s',
+	     'shotpath_w_args': 'output/assetsim/q005.0/shots/q005.0_s001.0/beauty-v001/preview/q005.0_s001.0-assetsim-beauty-v001.%08d.jpg',
+	     'step': 'assetsim'},
+	    {'shotpath_no_args': 'output/render/q005.0/shots/q005.0_s001.0/{layer}-v{version:03d}/q005.0_s001.0-{layer}-v{version:03d}-{renderpass}.%05d.%s',
+	     'shotpath_w_args': 'output/render/q005.0/shots/q005.0_s001.0/beauty-v001/q005.0_s001.0-beauty-v001-{renderpass}.%08d.jpg',
+	     'step': 'render'},
+	    {'shotpath_no_args': 'footage/q005.0/shots/q005.0_s001.0/output_comp/v{version:03d}/q005.0_s001.0_comp_v{version:03d}.%05d.%s',
+	     'shotpath_w_args': 'footage/q005.0/shots/q005.0_s001.0/output_comp/v001/q005.0_s001.0_comp_v001.%08d.jpg',
+	     'step': 'comp'}]
+
+	assert EXPECT == _shotpath_caller(STEPS, shotpath.imgpath, None, args)
+
+def test_unc_path():
+	shotpath = ShotPath('sabeltann', 'q005.0_s001.0', unc=True)
+	args = {'layer': 'beauty', 'version': 1, 'ext': 'jpg', 'padding': 8}
+
+	EXPECT = [
+	    {'shotpath_no_args': r'\\qfile01\feature\sabeltann\footage\q005.0\shots\q005.0_s001.0\output_block\v{version:03d}\q005.0_s001.0_block_v{version:03d}.%05d.%s',
+	     'shotpath_w_args':  r'\\qfile01\feature\sabeltann\footage\q005.0\shots\q005.0_s001.0\output_block\v001\q005.0_s001.0_block_v001.%08d.jpg',
+	     'step': 'block'},
+	    {'shotpath_no_args': r'\\qfile01\feature\sabeltann\output\cache_anim\q005.0\shots\q005.0_s001.0\v{version:03d}\preview\q005.0_s001.0_cache_anim_v{version:03d}.%05d.%s',
+	     'shotpath_w_args':  r'\\qfile01\feature\sabeltann\output\cache_anim\q005.0\shots\q005.0_s001.0\v001\preview\q005.0_s001.0_cache_anim_v001.%08d.jpg',
+	     'step': 'cache_anim'},
+	    {'shotpath_no_args': r'\\qfile01\feature\sabeltann\output\assetsim\q005.0\shots\q005.0_s001.0\{layer}-v{version:03d}\preview\q005.0_s001.0-assetsim-{layer}-v{version:03d}.%05d.%s',
+	     'shotpath_w_args':  r'\\qfile01\feature\sabeltann\output\assetsim\q005.0\shots\q005.0_s001.0\beauty-v001\preview\q005.0_s001.0-assetsim-beauty-v001.%08d.jpg',
+	     'step': 'assetsim'},
+	    {'shotpath_no_args': r'\\qfile01\feature\sabeltann\output\render\q005.0\shots\q005.0_s001.0\{layer}-v{version:03d}\q005.0_s001.0-{layer}-v{version:03d}-{renderpass}.%05d.%s',
+	     'shotpath_w_args':  r'\\qfile01\feature\sabeltann\output\render\q005.0\shots\q005.0_s001.0\beauty-v001\q005.0_s001.0-beauty-v001-{renderpass}.%08d.jpg',
+	     'step': 'render'},
+	    {'shotpath_no_args': r'\\qfile01\feature\sabeltann\footage\q005.0\shots\q005.0_s001.0\output_comp\v{version:03d}\q005.0_s001.0_comp_v{version:03d}.%05d.%s',
+	     'shotpath_w_args':  r'\\qfile01\feature\sabeltann\footage\q005.0\shots\q005.0_s001.0\output_comp\v001\q005.0_s001.0_comp_v001.%08d.jpg',
+	     'step': 'comp'}]
+
+	assert EXPECT == _shotpath_caller(STEPS, shotpath.imgpath, None, args)
 
 def _demo():
 	seqpath = SeqPath('sabeltann', 'q005.0')
@@ -23,7 +180,7 @@ def _demo():
 
 	print('\nshotpath.outdir()')
 	args = {'layer': 'beauty', 'version': 1}
-	for step in ('block', 'cache_anim', 'assetsim', 'render', 'comp'):
+	for step in STEPS:
 		print(print_string.format(step = step,
 		                          tpl = shotpath.outdir_template(step),
 		                          empty = ' '*len(step),
@@ -34,7 +191,7 @@ def _demo():
 
 	print('\nshotpath.imgfile(imseq=True) # cache, playable, preview, fullres, proxy - what else?')
 	args = {'layer': 'beauty', 'version': 1, 'ext': 'jpg', 'padding': 8}
-	for step in ('block', 'cache_anim', 'assetsim', 'render', 'comp'):
+	for step in STEPS:
 		print(print_string.format(step = step,
 		                          tpl = shotpath.imgfile_template(step),
 		                          empty = ' '*len(step),
@@ -45,7 +202,7 @@ def _demo():
 
 	print('\nshotpath.imgpath()')
 	args = {'layer': 'beauty', 'version': 1, 'ext': 'jpg', 'padding': 8}
-	for step in ('block', 'cache_anim', 'assetsim', 'render', 'comp'):
+	for step in STEPS:
 		print(('    {step:>13}: {pth_args}'
 		            ).format(step = step,
 		                     pth_args = shotpath.imgpath(step, **args)))
@@ -54,7 +211,7 @@ def _demo():
 
 	print('\nRelative paths')
 	shotpath = ShotPath('sabeltann', 'q005.0_s001.0', relative=True)
-	for step in ('block', 'cache_anim', 'assetsim', 'render', 'comp'):
+	for step in STEPS:
 		pth = shotpath.imgpath(step, **args)
 		print(('    {step:>13}: {pth_args} '
 		            ).format(step=step, pth_args=shotpath.imgpath(step, **args)))
@@ -63,13 +220,13 @@ def _demo():
 
 	shotpath = ShotPath('sabeltann', 'q005.0_s001.0', unc=True)
 	print('\nUNC: (shotdir: %s)' % shotpath)
-	for step in ('block', 'cache_anim', 'assetsim', 'render', 'comp'):
+	for step in STEPS:
 		pth = shotpath.imgpath(step, **args)
 		print(('    {step:>13}: {pth_args} '
 		            ).format(step=step, pth_args=pth))
 
 
-def _test():
+def test_misc():
 	sp = ShotPath('sabeltann', 'q030.0_s001.0')
 
 	expect = (r'N:/sabeltann/footage/q030.0/shots/q030.0_s001.0/output_anim/v001/q030.0_s001.0_anim_v001.00999.jpg')
@@ -100,4 +257,11 @@ def _test():
 
 if __name__=='__main__':
 	_demo()
-	_test()
+
+	test_seqpath()
+	test_shotpath_outdir()
+	test_shotpath_imgfile()
+	test_shotpath_imgpath()
+	test_relative_path()
+	test_unc_path()
+	test_misc()

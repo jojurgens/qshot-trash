@@ -5,14 +5,14 @@ from qshot import constants as c
 import qshot.qt as qt
 import qshot.api as api
 from qshot.api.asset import AssetInfo
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 import qshot.gui.tagEditor2 as tagEditor2
 import qshot.gui.columns.icon_columns as icon_columns
 import qshot.gui.columns.status as stepstatus_columns
 import qshot.entities.task.page.task_summary as task_summary
 import qshot.gui.columns.entity_columns as entity_columns
 import qshot.gui.columns.path_columns as path_columns
-from qshot.configg.gui import COLORS
+from qshot.config._stupid_gui_config import COLORS
 import qshot.qgrid2.delegates as qgrid_delegates
 import qshot.qgrid2.data as qgrid_data
 import qshot.qgrid2.columns as qgrid_columns
@@ -117,8 +117,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		if PROPTS:
 			index = columns.index(statusColumn)
 			columns.insert(index, ('SHOT_NAMES',   'Shots',     'str',  False, {}))
-			columns.insert(index+1, (c.CLOTH_PROPT_HACK,
-			                         'Cloth Sim', 'bool', True,  {}))
+			columns.insert(index+1, (c.CUSTCOL_CLOTHSIM, 'ClothSim off', 'bool', True,  {}))
+			columns.insert(index+1, (c.CUSTCOL_SWORD, 'Sword off', 'bool', True,  {}))
+			columns.insert(index+1, (c.CUSTCOL_HANDS, 'Hands off', 'bool', True,  {}))
 
 		columns.extend([
 		    path_columns.AssetPathColumn(code = 'path_ref',

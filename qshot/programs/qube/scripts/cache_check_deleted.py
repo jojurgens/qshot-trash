@@ -19,16 +19,16 @@ import qshot.programs.qube.qube_db as qdb
 def check_deleted():
 	"""Set status_override to 'deleted' on cache records that can no longer be found by Qube's api"""
 	tm = time.time()
-	for projectname in ('kutoppen', 'solan3'):
+	for projectname in ('sabeltann',):
 		querystr = ("SELECT id,name,status,waiting,running,fucked,complete,timesubmit FROM renderjob"
 		            " WHERE status_override='' AND status IN ('blocked','pending','running')"
 		            " AND id>210000 AND name LIKE '%{}%' ORDER BY id").format(projectname)
 		jobs = sqh.execute(querystr)
 		date_columns = ('timesubmit','timestart','timecomplete')
 		for i, job in enumerate(jobs):
-			##print '%s: %i of %i - %s' % (projectname, i+1, len(jobs), job['name'])
 			qjob = qdb.execute_query('SELECT * FROM job WHERE id=%i' % job['id'])
 			if not qjob:
+				print '%s: %i of %i - %s (%i)' % (projectname, i+1, len(jobs), job['name'], job['id'])
 				if 'qshot' in job['name']:
 					statement = "UPDATE renderjob SET status_override='deleted' WHERE id=%i" % job['id']
 				elif job['complete'] and not any([job['waiting'],job['running'],job['fucked']]):
@@ -40,9 +40,9 @@ def check_deleted():
 				elif not job['complete']:
 					statement = "UPDATE renderjob SET status_override='deleted' WHERE id=%i" % job['id']
 				else:
-					print '{waiting} {running} {fucked} {complete} - {name}'.format(**job)
+					##print '{waiting} {running} {fucked} {complete} - {name}'.format(**job)
 					statement = "UPDATE renderjob SET status_override='deleted' WHERE id=%i" % job['id']
-					#continue
+
 				print ('{statement} /* {time} - {num} of {count} - {name}*/ '
 					   .format(time=round(time.time()-tm, 3),
 					           statement = statement,
@@ -61,16 +61,5 @@ def check_deleted():
 				SESSION.commit()
 	print 'Done'
 
-"""
-SELECT id,NAME,STATUS,status_override,waiting,running,fucked,complete FROM renderjob WHERE NAME LIKE 'kutoppen%arnold%' AND NAME NOT LIKE '%jo)%' AND status_override='deleted'
-
-UPDATE renderjob SET status_override='killed' WHERE NAME LIKE 'kutoppen%arnold%' AND status_override='deleted' AND STATUS='killed'
-
-UPDATE renderjob SET status_override='killed' WHERE NAME LIKE 'kutoppen%arnold%' AND status_override='deleted' AND waiting>0 AND complete>0
-"""
-
 if __name__=='__main__':
-	while 1:
-		check_deleted()
-		print dt.datetime.now()
-		time.sleep(3600)
+	check_deleted()

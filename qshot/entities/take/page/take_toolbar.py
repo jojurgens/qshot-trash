@@ -12,7 +12,7 @@ class ToolBar(shot_toolbar.ToolBar):
 	page_type = 'Take'
 
 
-	def add_items_first(self):
+	def _addToolBarItemsFirst(self):
 		self._addTitleLabel()
 
 		import qshot.gui.widgets as widgets
@@ -38,8 +38,7 @@ class ToolBar(shot_toolbar.ToolBar):
 
 		self._add_open_dir_button()
 
-##	def add_items(self):
-##		super(ToolBar, self).add_items()
+##	def _addToolBarItems(self):
 ##
 ##		self.quick_add_take_lineEdit = QuickAddWidget(self)
 ##		self.quick_add_take_lineEdit.setPlaceholderText('Quick Add...')

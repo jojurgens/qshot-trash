@@ -14,7 +14,7 @@ for custcol in schemas:
               'columnGroup': custcol.category or 'Custom Columns'
               }]
 	if custcol.datatype=='assetlist':
-		qshot.C.CLOTH_PROPT_HACK
+		qshot.constants.CUSTCOL_CLOTHSIM
 		clothInsertIndex = [i for i, x in enumerate(self.columns_config)
 	                        if isinstance(x, tagEditor.AssetColumn)][0]
 		col = tagEditor.AssetColumn(code=code,

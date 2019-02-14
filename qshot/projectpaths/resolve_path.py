@@ -278,7 +278,7 @@ def is_sequence(path):
 
 def scene(path):
 	"""Get the scene name from a file name. Given path must be an scene file"""
-	import qshot.config_tasks as config_tasks
+	import qshot.config.tasks as config_tasks
 	steps = config_tasks.get_steps3('Shot', '', False)
 	steps = [st['code'] for st in steps]
 	name = Path(path).stem

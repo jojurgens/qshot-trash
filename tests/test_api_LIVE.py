@@ -56,8 +56,8 @@ class Test_live_filters(unittest.TestCase):
 	def test_datefilters(self):
 		"""This test does NOT work with SqLite, as it doesn't have a datetime datatype"""
 		#if not api.find_one('Version', [['code', 'is', 'a']])
-		precommit = qshot.C.precommit
-		qshot.C.precommit = False
+		precommit = qshot.constants.precommit
+		qshot.constants.precommit = False
 		if not api.find('Version', [['code', 'is', 'date_unittest-a']]):
 			versions = {
 		        '2030-04-10 22:15':    m.Version('date_unittest-a', newest=dt.datetime(2030, 4, 10, 22, 15)),

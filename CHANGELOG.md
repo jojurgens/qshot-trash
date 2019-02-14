@@ -1,4 +1,163 @@
-﻿Qshot 3.0 beta 43/44
+﻿* Added colkey step
+* Kongsberg thumbnail hack
+
+* Versions/Rv/Qube
+  - Removed QFile02 playback hack
+  - Fixed version['path_proxy'] error that killed Rv playback
+  - 5 digit padding on frame numbers
+* Mega update Qube agenda statistics extractor genie
+* Qube requirements = 'host.os=winnt'
+
+* App code cleanup
+  - Split application.App/Gui
+  - Deleted old App methods
+  - Moved core/base_application.py > ms_project_sync/app_base.py
+
+* Gui
+* Load panel when shown, and when switching subtabs
+* Clean Task SideBar loading, applying prefs/bookmarks
+* Fixed auto-setting task filterbox height
+
+* Debugging
+* Deprecated lib/error_handling.py
+* Cleanup CatchErrorContext
+* logging
+* Added DEBUG2 log level
+* Make Rollbar work when running qshot_main.pyw
+
+
+* TextDialog
+* Save/restore QLaunch settings
+* Added Maya Beta button (uses studio-dev)
+* Logging
+* Renamed FILTERS_CHANGED > filtersChanged
+* mdkir, mkfile etc unit tests
+* Improve/test path2str
+* qstart - use new system
+* rn
+* fixed loading Shot Details form
+* Fixed selectRowsById
+* core.support.DebugHelpers
+* Getting users by step is sloooow
+* Removed trash from qshot/lib scripts
+* Deleted lib/_qscripts_config.py, _qrender_config.py, _error_handling_test.py
+* Cleaning SecToStr/TimeString
+* SeqToStr - Struggling with microseconds
+* Secret arg to SubTab loadPanel()
+
+3.0 beta 45
+==================================================
+January 2019
+
+* Insane amount of cleaning and deprecating old trash code
+* Bugfixes all over the place
+* Projectpaths improvements
+* Cleaned and improved Qube scripts, Qube job caching, Render page
+* Maintenance/cron jobs
+
+**Qube**
+* Qube caching mega cleanup
+* Shot Qube filterBox - also filter by render type; better combo
+* Moved Qube delegate/colors
+* Render page fixes
+* Qube scripts fixes
+* Updated extract_jobinfo for Qshot gui on Sabeltann;
+  moved silly setting of names to set_memory_restrictions.py
+* Combined Qube setting memory restriction and job name.
+  Doesnt use extract_jobinfo.py
+  Deleted set_jobname.py
+* Updated scripts for resolving project/entity from Qube job name
+* Rename qube/scripts/qube_set_memorylimit.py > set_memory_restrictions.py;
+* Set Memory: Don't lower value on jobs with no completed frames
+* Qube JobName: Pass either jobinfo (result from extract_jobinfo) or just job ids
+
+**Gui**
+* process_dialog - cleaning, RenderPage toolbar uses it for calling qube_cache
+* ShotPage version filters - limit to step
+* Week dataSetter
+* QLoad in Qshot - hide bottom tabs
+* Main Qshot app can init Qload app and pass commands to it (used for explorer Maya commands)
+* App.context tweaks; show in Qshot window titlebar
+* NoteCount column/delegate
+* Fixed PriorityDelegate being horribly slow
+* MainWindow._dialogs
+
+**ProjectPaths**
+* resolve_path function names
+* Replacing things w assetpath2, resolve2
+* projectpaths cleaning
+* context tests
+* context: Simplified _extract_from_path(); resolve_entity()
+* Cleanup launching Maya files; deprecated bats
+* resolve path: Replaced split_footage() with split_sequence_root()
+* Deleted resolve_path3.py - stupid attempt at relying on config files in file system for resolving entities to paths
+* Projectpaths tests
+
+**Takin' out the trash**
+* Deleted Qgrid 1, darkscheme_standalone, Subversion stuff, Shotgun stuff,
+  maya_standalone, Gallery Qube functionality, Qube things from Elias,
+  shameful_hacks.py
+* Moved scripts to qshot.config, qshot.config.tasks, stylesheet stuff
+* Removed MovieDrop, Hiero scripts
+* Moved help/tooltips
+* Thumbnail Party
+
+
+2.7.6
+================
+
+* Notes
+  - Show Shot notes on seq page
+  - Note.set_task_step() - Change auto create default to True
+  - Automatically reassign note to corresponding task when step is changed.
+    Create a new task if no task exists with that step.
+  - Fixed joinedload of replies on notes* Filter notes by date
+  - Show shot notes on seq page
+  - Show warning before closing Seq notes while on Shot page
+  - Bugfix reloading info panel after creating note
+  - Only show warning dialog to Jo about obscure note.id bug
+  - Added Cancel Note Email button
+    https://github.com/qvistenanimation/qshot/issues/54#issue-389725803
+  - Fixed joinedload of replies
+
+* Shot page version filters - also filter by step
+* Disabled stupid hack from Solan2 to drag'n drop notes in order to move them
+* Fun with Pandas
+* Make ShotStatus work with sabeltann
+* AssetColumn colors (vfx, vehicles, setdress etc)
+* Cheap int sort hack - just convert back to int in Model.sort()
+
+**2.7.6 updates**
+
+* Allow unc paths when dropping to Gallery. Added projectpaths/hacks.py
+* Added colkey step
+* Kongsberg thumbnail hack
+* TextDialog
+* Save/restore QLaunch settings
+* Added Maya Beta button (uses studio-dev)
+* Logging
+* qstart - use new system
+* output/comp hack
+* Knutsen ShotForm
+* Added Nuke dev to launcher menu
+* Optionally load footage from qfile02
+
+
+* Support for clothsim, hairsim versions
+* Show correct version of LogWindow
+  (https://github.com/qvistenanimation/qshot/issues/56)
+* Drag'n drop from Gallery
+* Better db uptime display
+* dbconfig.show_render_pagex
+
+
+**Files & Paths**
+* Fixed create Maya scene bug (https://github.com/qvistenanimation/qshot/issues/55)
+* Use step-specific Maya startfile if one exists
+* Use projectpaths.shotpath for Sabel shot folders in menus
+* Added projectpaths.shotpath
+
+Qshot 3.0 beta 43/44
 ==================================================
 
 * Started qshot.actions
@@ -101,7 +260,7 @@ Qshot 3.0 beta 42
 * Show BusyCursor when launching Rv
 * Added cloth/hair steps on Sabel; knutsen step config
 * Tweak default asset files/folders (look, texture and stuff like that)
-* Movd projectpaths.commands.create_files()/create_asset_step_files() to qshot.actions;
+* Moved projectpaths.commands.create_files()/create_asset_step_files() to qshot.actions;
 * Copy Rv Link in Gallery
 * Made gui.actions a package, moved various file/folder commands
 

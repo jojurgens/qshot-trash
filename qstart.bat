@@ -1,0 +1,1 @@
+c:\python27\python.exe "S:\pipeline\qscripts\studio\studio-dev\qstart_command.py" %*

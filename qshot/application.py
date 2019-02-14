@@ -7,8 +7,8 @@ import qshot as _qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.commands as _qshot_commands
 from qshot import Path
-import qshot.loggers as _loggers
-_LOGNAME = _loggers.get_logname(__file__)
+import qshot.loggers2 as loggers
+_LOGNAME = loggers.getLogName(__file__)
 
 class QshotApp(qshot.core.Application):
 	#__id__ = ('qScripts','QshotApp_%s%s-b' \
@@ -55,11 +55,11 @@ class QshotApp(qshot.core.Application):
 
 	def thumbnail_command(self, operation, entities, callback=None):
 		#self.__log.debug(u"EntityPage.cmd_thumbnail_command(operation='%s')" % operation)
-		import qshot.thumbnail_party
+		import qshot.thumbnail as thm
 		entity_type = self.get_entity_type(entities)
 
 		if operation in ('height', 'width', 'longest'):
-			return qshot.thumbnail_party.refresh_thumbnails(entity_type, entities, operation)
+			return thm.refresh_thumbnails(entity_type, entities, operation)
 
 		elif operation=='crop':
 			import qshot.qt.mediaviewer.cropimage as crop
@@ -67,13 +67,13 @@ class QshotApp(qshot.core.Application):
 				crop.cropThumbnail(self.window, e, callback)
 
 		elif operation in ('clear', 'clear_thumbnail'):
-			return qshot.thumbnail_party.clear_thumbnails(entities)
+			return thm.clear_thumbnails(entities)
 
 		elif operation=='clear_filmstrip':
-			return qshot.thumbnail_party.clear_filmstrips(entities)
+			return thm.clear_filmstrips(entities)
 
 		elif operation=='refresh':
-			return qshot.thumbnail_party.refresh_thumbnails(entity_type, entities)
+			return thm.refresh_thumbnails(entity_type, entities)
 
 
 	#---------------------------------------------------------------------------
@@ -213,7 +213,8 @@ class Gui(qshot.core.Gui):
 			splashcreen.hide()
 			splashcreen.deleteLater()
 		if exec_:
-			self.qapplication().exec_()
+			qapp = QtGui.QApplication.instance()
+			qapp.exec_()
 
 
 	def scan_movies(self, project=None, entities=None, page=None, **xx):
@@ -229,7 +230,6 @@ class Gui(qshot.core.Gui):
 			clipboard = QtGui.QApplication.clipboard()
 			clipboard.setText(cmd)
 		bat.startfile()
-
 
 	#---------------------------------------------------------------------------
 	# GUI commands

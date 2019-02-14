@@ -19,8 +19,8 @@ from qshot import Path, sdict
 import qshot.api._base as api_base
 import qshot.projectpaths.resolve_path2 as res
 from qshot.thumbnail import DEFAULT_THUMBNAILS, DEFAULT_THUMBNAIL_FILES
-import qshot.loggers as _loggers
-LOG = _loggers.register_logger(_loggers.get_logname(__file__))
+import qshot.loggers2 as _loggers
+LOG = _loggers.getLogger(_loggers.getLogName(__file__))
 
 class WriteMeta(object):
 	_log = LOG
@@ -236,7 +236,7 @@ class WriteMeta(object):
 				entity_type = 'Asset'
 				step = unicode(res.asset_step(self._sourcefile))
 			elif res.is_shot(self._sourcefile):
-				entity_code = unicode(res.shot(self._sourcefile))
+				entity_code = unicode(res._resolve_shot(self._sourcefile))
 				entity_type = 'Shot'
 				if '/comp/' in self._sourcefile:
 					step = 'comp'
@@ -446,7 +446,7 @@ class RegisterDb(object):
 
 		elif self._screengrab_path and self._screengrab_path.exists():
 			# fixme: We should use WriteMeta class to create the thumbnail - no point doing it here
-			import qshot.thumbnail_party as thumb
+			import qshot.thumbnail as thumb
 			from qshot.apps.snapshot._debug import GlobalTimer
 			projectname = self._project.get('code') if self._project else 'UNKNOWN_PROJECT'
 			self._thumbnail_data = \

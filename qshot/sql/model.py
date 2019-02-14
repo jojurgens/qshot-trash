@@ -492,10 +492,26 @@ class Sequence(_b.EntityBase, DeclarativeBase,
 	audio          = sq.Column(sq.String(256), default='')
 	seq_grouping   = sq.Column(sq.String(256), default='') # hakkebakke
 	production_order = sq.Column(sq.Integer, default=0)
+	_note_count = sq.Column(sq.String(256), nullable=True, info={'no_events': True})
+
 
 	@sq.orm.validates('audio', 'path_root')
 	def _validate_sequence(self, key, value):
 		return value.replace('\\','/').replace('"','')
+
+	@property
+	def note_count(self):
+		try:
+			return eval(self._note_count)
+		except:
+			return {}
+
+	@property
+	def note_count(self):
+		try:
+			return eval(self._note_count)
+		except:
+			return{}
 
 # =============================================================================
 
@@ -808,7 +824,7 @@ class Note(_b.EntityBase, DeclarativeBase,
 			raise Exception('pikkefaen')
 		return value
 
-	@sq.orm.validates('linked_entity_type', 'step', 'attachment')
+	@sq.orm.validates('linked_entity_type', 'attachment')
 	def _validate_set_thumbnail(self, key, value):
 		if not hasattr(self, 'DONT_SET_THUMBNAIL'):
 			if key=='attachment':
@@ -838,7 +854,7 @@ class Note(_b.EntityBase, DeclarativeBase,
 
 	def link_tasks_to_note(self, tasks, append=False):
 		"""Links a list of tasks to the current note"""
-		# 2.5/3.0 versions of this method are sightly different - should combine
+		# 2.x/3.0 versions of this method are slightly different - should combine
 		self.DONT_SET_THUMBNAIL =  True
 		if not tasks:
 			return None
@@ -874,22 +890,34 @@ class Note(_b.EntityBase, DeclarativeBase,
 		self.linked_entity_type = task_entity_type[0]
 		self.step = tasks[0].step
 
-		del(self.DONT_SET_THUMBNAIL)
-		self.set_thumbnail()
+		if hasattr(self, 'DONT_SET_THUMBNAIL'):
+			self.set_thumbnail()
 		return True
 
-	def set_task_step(self, step, auto_create_tasks=False):
+	def set_task_step(self, step, auto_create_tasks):
+		self._auto_create_tasks = auto_create_tasks
+		self.step = step
+		del self._auto_create_tasks
+
+	@sq.orm.validates('step')
+	def _validate_step(self, key, step):
+		"""
+		Automatically reassign note to corresponding task when step is changed.
+		Creates a new task if no task exists with that step.
+		"""
 		self.DONT_SET_THUMBNAIL =  True
 		if not step:
 			# set Note.tasks to None if step is None. # Fixme: too much magic?
 			self.tasks = []
-			self.step = None
-			return []
+			return step
+
 		if self.linked_entity_type=='Asset':
+			linked_entities = self.assets
 			linked_ids = [x.id for x in self.assets]
 			tasks = Task.find(Task.asset_id.in_(linked_ids),
 						      Task.step == step)
 		elif self.linked_entity_type=='Shot':
+			linked_entities = self.shots
 			linked_ids = [x.id for x in self.shots]
 			tasks = Task.find(Task.shot_id.in_(linked_ids),
 						      Task.step == step,
@@ -900,13 +928,25 @@ class Note(_b.EntityBase, DeclarativeBase,
 		if not linked_ids:
 			warnings.warn('No linked entities found')
 
+		if not tasks and getattr(self, '_auto_create_tasks'):
+			# Since we know the note's parent entity and the step, we can create
+			# any missing tasks. We currently only support creating tasks on a
+			# single parent entity, but that be fixed in the future when we start
+			# supporting notes with multiple entity links.
+			import qshot.api.task as api_task
+			task = api_task.create_task(linked_entities[0],
+			                            step = step,
+			                            status = 'wtg',
+			                            project = self.project,
+			                            commit=False)
+			tasks = [task]
+
 		self.tasks = tasks
-		self.step = step
 
 		del(self.DONT_SET_THUMBNAIL)
 		# Set thumbnail to same as on task or Asset/Shot
 		self.set_thumbnail()
-		return tasks
+		return step
 
 	def set_thumbnail(self, attachment=None):
 		def equal(ent1, ent2):
@@ -1079,17 +1119,14 @@ class Task(_b.EntityBase, DeclarativeBase,
 
 	duration    = _DEFERRED(sq.Column(sq.Float, nullable=True))
 	duration_str= _DEFERRED(sq.Column(sq.String(32)))
-	_note_count = sq.Column(sq.Integer, nullable=True, info={'no_events': True})
+	_note_count = sq.Column(sq.String, nullable=True, info={'no_events': True})
 	_metadata   = sq.Column(sq.VARCHAR(9000), info={'no_events': True})
 
 	@property
 	def note_count(self):
-		if self._note_count:
-			try:
-				return eval(self._note_count)
-			except:
-				return{}
-		else:
+		try:
+			return eval(self._note_count)
+		except:
 			return {}
 
 	@sq.orm.validates('asset_id', 'shot_id', 'sequence_id')
@@ -1555,6 +1592,7 @@ class Renderjob(Base, DeclarativeBase):
 	tm_timestart      = sq.Column(sq.Integer)
 	tm_timecomplete   = sq.Column(sq.Integer)
 	project_done      = sq.Column(sq.Integer, index=True, default=0)
+	lastupdate        = sq.Column(sq.Integer)
 
 ##Shot.fuckers = sq.orm.relationship(cap('RenderJob'),
 ##                                   back_populates = 'shot',

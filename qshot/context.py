@@ -5,11 +5,11 @@ from qshot import Path, sdict
 from  qshot.core.exceptions import ArgumentError
 import qshot.projectpaths.assetpath2 as ap2
 
-#def resolve_first_argument(entity):
 
 class Context(object):
 	def __init__(self, entity, project=None, task=None,
                  version=None, step='', path='', **kwargs):
+		# Todo: Need to decide if we *always* resolve entities abd use actual db records, or if storing just the minimal data is enough
 		if entity and isinstance(entity, list):
 			self.entity = {qshot.constants.ENTITY_TYPE: entity[0],
 			               'code': entity[1], 'id': entity[2]}
@@ -38,7 +38,7 @@ class Context(object):
 		if not path and kwargs.get('filepath'):
 			path = kwargs.pop('filepath')
 		if path:
-			path =  os.path.normpath(path).replace('\\','/')
+			path = os.path.normpath(path).replace('\\','/')
 
 		# 2018-02-07
 		self.entity_type = self.entity['entity_type']
@@ -73,7 +73,7 @@ class Context(object):
 			except:
 				self.step = step or ''
 		elif self.task:
-			self.step = task['step']
+			self.step = self.task['step']
 		else:
 			self.step = None
 
@@ -105,6 +105,19 @@ class Context(object):
 			text += "\n        version = %s," % self._ID['version']
 		text += "\n        path = '%s')" % self.path
 		return text
+
+	def __eq__(self, other):
+		try:
+			return all([
+				self.entity['id'] == other.entity['id'],
+				self.project['id'] == other.project['id'],
+				self.step == other.step,
+				self.path == other.path])
+		except Exception as err:
+			return False
+
+	def __ne__(self, other):
+		return not self == other
 
 	def text(self):
 		text = ('{project[1]}/{entity[1]}'.format(**self._ID))
@@ -313,29 +326,40 @@ def _extract_from_path(path, errors='strict', entity=True, step=True, tasks=Fals
 	import qshot.projectpaths.resolve_path2 as resolve
 	from qshot.api import find, find_one
 
-	if not resolve.is_asset(path):
-		#_handle_error(errors, 'this aint no asset, man')
+	project = resolve.project(path)
+
+	if resolve.is_asset(path):
+		entity_type = 'Asset'
+		entity = resolve._resolve_asset(path)
+	elif resolve.is_shot(path):
+		entity_type = 'Shot'
+		entity = resolve._resolve_shot(path)
+	elif resolve.is_sequence(path):
+		entity_type = 'Sequence'
+		entity = resolve._resolve_sequence(path)
+	else:
+		# todo: what about versions, tasks, etc?
 		if tasks:
 			return None, None, None
 		else:
 			return None, None if step else None
 
-	asset = resolve.asset(path)
-	project = resolve.project(path)
-
-	entity = find_one('Asset', projectname=project, code=asset, map_entity=True)
+	entity = find_one(entity_type, projectname=project, code=entity, map_entity=True)
 	#if not entity:
 	#	raise ArithmeticError('Could not resolve entity from path %s' % path)
 
-	if step or tasks:
-		step2 = resolve.asset_step(path, project, errors='warn')
-	else:
-		step2 = ''
+	if entity_type == 'Asset':
+		if step or tasks:
+			step2 = resolve.asset_step(path, project, errors='warn')
+		else:
+			step2 = ''
 
-	if step2 and tasks:
-		tasks2  = find('Task', asset_id=entity['id'], step=step2, map_entity=True)
+		if step2 and tasks:
+			tasks2  = find('Task', asset_id=entity['id'], step=step2, map_entity=True)
+		else:
+			tasks2 = None
 	else:
-		tasks2 = None
+		step2, tasks2 = None, None
 
 	if tasks:
 		##print 'RESOLVED',caller, round(time.time()-tm, 3), step, entity, tasks
@@ -366,7 +390,6 @@ def _resolve_task_version(self, task, version):
 	elif isinstance(version, basestring):
 		raise ArgumentError('Version cannot be passed as string')
 
-
 def resolve_entity(first, second):
 	entity, project = None, None
 	if isinstance(first, (int,long)):
@@ -377,37 +400,34 @@ def resolve_entity(first, second):
 		project = entity['project']
 
 	elif isinstance(first, basestring) and isinstance(second, basestring):
-		raise NotImplementedError('first and second args cant be string')
+		raise ArgumentError('first and second args cant be string')
 		#import qshot.api
 		#entity = qshot.api.find_one(first, code=second)
 		#project = entity['project']
 
 	elif isinstance(first, list):
-		if len(first)==2:
-			if isinstance(first[0], basestring)\
-		       and isinstance(first[1], int):
-				entity = _api_find_one(first[0], id=first[1])
-				project = entity['project']
-			#else:
-			#	raise ArgumentError('Cannot resolve entity')
-		elif len(first)==3:
-			if second:
-				raise ArgumentError('Cannot resolve entity')
-			if all([isinstance(x, basestring) for x in first]):
-				entity = _api_find_one(first[0], projectname=first[1], code=first[2])
-				project = entity['project']
-			#else:
-			#	raise ArgumentError('Cannot resolve entity')
+		#if len(first)==2:
+		if isinstance(first[0], basestring) and isinstance(first[-1], (int, long)):
+			entity = _api_find_one(first[0], id=first[-1])
+			project = entity['project']
 		else:
-			entity = {'entity_type': first[0], 'code': first[1], 'id': first[2]}
+			raise ArgumentError('Cannot resolve entity')
 
-			if isinstance(second, list):
-				project = {'entity_type': second[0], 'code': second[1], 'id': second[2]}
-			elif second is not None:
-				raise ArgumentError('Second argument must be list when first argument is list')
+	elif isinstance(first, dict):
+		if 'id' in first:
+			entity = _api_find_one(first.get('entity_type', first.get('type')),
+			                       id=first['id'])
+		else:
+			entity = _api_find_one(first.get('entity_type', first.get('type')),
+			                       projectname = first.get('projectname', first.get('project')),
+			                       code = first['code'])
+		project = entity.project
 	else:
 		entity = first
-		project = second
+		if project:
+			project = second
+		else:
+			project = entity.project
 
 	if not entity:
 		raise qshot.exc.ArgumentError('Could not resolve entity')
@@ -416,16 +436,12 @@ def resolve_entity(first, second):
 
 	return entity, project
 
-
-
 def get_context(first, second=None):
 	entity, project = resolve_entity(first, second)
 	return Context(entity, project)
 
-
 def entity_from_path(path, errors='strict', caller=''):
 	return _extract_from_path(path, errors, step=False, tasks=False, caller=caller)
-
 
 def context_from_path(path, caller='', errors='strict'):
 	entity, step, tasks = _extract_from_path(path=path, errors=errors,
@@ -442,14 +458,13 @@ def context_from_path(path, caller='', errors='strict'):
 	                  path=path)
 	return context
 
-
-
-if __name__=='__main__':
+def _test():
 	context = Context(['Asset', u'storeblink', 6632],
 	                  ['Project', u'elias', 1001],
 	                  step='look',
 	                  path='N:/elias/asset/char/storeblink/look/dev/big_blinky_look.ma')
-	context2 = eval("Context( ['Asset', u'storeblink', 6632], ['Project', u'elias', 1001], [], [], 'look', 'N:/elias/asset/char/storeblink/look/dev/big_blinky_look.ma')")
+	context2 = eval(("Context( ['Asset', u'storeblink', 6632], ['Project', u'elias', 1001],"
+	                 "[], [], 'look', 'N:/elias/asset/char/storeblink/look/dev/big_blinky_look.ma')"))
 	context3 = eval(str(context))
 	assert context.__repr__() == context2.__repr__()
 	context3
@@ -458,16 +473,43 @@ if __name__=='__main__':
 	context.to_entity('all')
 	paths = context.paths
 
+	get_context(['Asset', u'storeblink', 6632],
+	            ['Project', u'elias', 1001])
 
-	context1 = get_context(['Asset', u'storeblink', 6632], ['Project', u'elias', 1001])
-	context2 = get_context(['Asset', u'storeblink', 6632])
+
+	context1 = get_context(['Asset', u'storeblink', 6632],
+	                       ['Project', u'elias', 1001])
+	context2 = get_context({'entity_type': 'Asset',
+	                        'code': 'storeblink',
+	                        'id': 6632})
 	context3 = get_context('Asset', 6632)
 	context4 = get_context(['Asset', 6632])
-	context5 = get_context(['Asset', 'elias', 'storeblink'])
+	context5 = get_context({'type': 'Asset',
+	                        'projectname': 'elias',
+	                        'code': 'storeblink'})
 
 
 	for c in (context,context2,context3,context4,context5):
 		assert c.entity['id'] == 6632
 		assert c.project['id'] == 1001
 		assert c.entity_type == 'Asset'
-	coerce
+
+	path_context1 = context_from_path(r'N:\sabeltann\footage\q005.0\anim\q005.0_anim.ma')
+	assert path_context1 == Context(['Sequence', u'q005.0', 3226],
+	                                ['Project', u'sabeltann', 1003],
+	                                path = 'N:/sabeltann/footage/q005.0/anim/q005.0_anim.ma')
+
+	path_context2 = context_from_path(r'N:\sabeltann\asset\char\baltazar\rig\baltazar_layout_rig.mb')
+	assert path_context2 == Context(['Asset', u'baltazar', 8204],
+	                                ['Project', u'sabeltann', 1003],
+	                                task = ['Task', u'baltazar_rig', 106870, u'rig'],
+	                                path = 'N:/sabeltann/asset/char/baltazar/rig/baltazar_layout_rig.mb')
+
+	path_context3 = context_from_path(r'N:\sabeltann\footage\q005.0\anim\q005.0_anim.ma')
+	assert path_context3 == Context(['Sequence', u'q005.0', 3226],
+	                                ['Project', u'sabeltann', 1003],
+	                                path = 'N:/sabeltann/footage/q005.0/anim/q005.0_anim.ma')
+	context_from_path
+
+if __name__=='__main__':
+	_test()

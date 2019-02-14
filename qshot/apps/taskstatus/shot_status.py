@@ -10,11 +10,11 @@ if __name__=='__main__': # Add Qshot to sys.path hack
 import qshot
 from qshot import Path
 from qshot import sdict, odict
-from qshot.config_tasks import get_steps3, get_statuses
+from qshot.config.tasks import get_steps3, get_statuses
 import qshot.apps.taskstatus.config as tsconfig
 
-import qshot.loggers as _loggers
-_LOGNAME = _loggers.get_logname(__file__)
+import qshot.loggers2 as _loggers
+_LOGNAME = _loggers.getLogName(__file__)
 
 SNAPSHOT_DIR = r'N:\%s\.config\database_snapshots\weekly'
 TOTAL_FRAMES_DEBUG = False
@@ -71,7 +71,7 @@ class ShotStatus(object):
                                    'step': 'anim',
                                    'worked': 12.27},
 	"""
-	_log = _loggers.register_logger(_LOGNAME+'.ShotStatus')
+	_log = _loggers.getLogger(_LOGNAME+'.ShotStatus')
 
 	def __init__(self, projectname, summary_statuses = None,
 				 ##total_frames=None, ignore=None,
@@ -576,7 +576,7 @@ def _execute_query(querystr):
 
 
 class ShotQuery(object):
-	_log = _loggers.register_logger(_LOGNAME+'.ShotStatus')
+	_log = _loggers.getLogger(_LOGNAME+'.ShotStatus')
 
 	def __init__(self, projectname, ignore=qshot.NULL, lazy=False):
 		self._log.debug('')
@@ -760,6 +760,6 @@ def main(projectname, snapshot_dir='', print_=True, return_table=True):
 	else:
 		return shotstatus
 
-
 if __name__=='__main__':
-	main('kutoppen', SNAPSHOT_DIR % 'kutoppen')
+	# -database qshot4_2018-06-26
+	main('sabeltann', SNAPSHOT_DIR % 'sabeltann')

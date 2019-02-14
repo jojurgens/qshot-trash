@@ -9,8 +9,8 @@ import qshot.qt.qthelpers as qth
 import qshot.qt.widgets
 import qshot.gui.widgets.loginWidget as loginWidget
 import qshot.gui.widgets.projectmenu as projectmenu
-import qshot.configg.colors.dark as dark_colors
-import qshot.configg.colors.dark_stylesheet as dark_stylesheet
+import qshot.qt.style.stylesheet.dark as dark_colors
+import qshot.qt.style.stylesheet.dark_stylesheet as dark_stylesheet
 import qshot.config as qsconfig
 import qshot.icons2 as qicons
 import qshot.qt.qtwidgets as qtw
@@ -109,8 +109,89 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self._setupWindowDragging()
 		self._setStyleSheet()
 
+		# playlist branch:
 		self._mainMenuBarHack = menus.MainMenuBar(self)
 
+		if 1:#SHOW_MENUBAR:
+			self.menuWidget.layout().addWidget(self.menuBar)
+			# Very hacky: Add various stuff to the menu - whether we will have a menuBar
+			# is still being tested, so won't spend too much time on it at this point
+			self._menuBar_toolmenu = self.toolMenu#self._addToolMenu()
+			self._menuBar_toolmenu.setTitle('Tools')
+ 			self.menuBar.addMenu(self._menuBar_toolmenu)
+			#self.menuBar.addMenu(self._menuBar_toolmenu.debugMenu)
+
+			kw = {'app': self.appx, 'parent': self.centralwidget}
+			self.actionCreateProject.triggered.connect(lambda: actions.createEntity('Project', **kw))
+			self.actionCreateUser.triggered.connect(lambda: actions.createEntity('User', **kw))
+			self.actionCreateAsset.triggered.connect(lambda: actions.createEntity('Asset', **kw))
+			self.actionCreateSequence.triggered.connect(lambda: actions.createEntity('Sequence', **kw))
+			self.actionCreateShot.triggered.connect(lambda: actions.createEntity('Shot', **kw))
+			self.actionCreateTask.triggered.connect(lambda: actions.createEntity('Task', **kw))
+
+			m = QtGui.QMenu(self.menuBar);
+			m.setTitle('Help');
+			self.menuBar.addMenu(m)
+
+			#self._menuBar_toolmenu.debugMenu.setStyleSheet('background-color:rgb(245,245,245);color:rgb(40,40,40)')
+			if not qshot.core.SCHEME=='light':
+				self.menuBar.setStyleSheet("""
+QMenuBar {
+    background-color: rgb(245,245,245);
+	color: rgb(60,60,60);
+}
+
+QMenuBar::item {
+    spacing: 3px; /* spacing between menu bar items */
+    padding: 1px 4px;
+    background: transparent;
+    /*border-radius: 4px;*/
+}
+
+QMenuBar::item:selected { /* when selected using mouse or keyboard */
+    background: rgb(215,215,215);
+}
+QMenuBar::item:pressed {
+    background: rgb(215,215,215);
+}
+QMenu {
+	color: rgb(60,60,60);
+    background-color: white;
+    margin: 2px; /* some spacing around the menu */
+}
+
+QMenu::item {
+    padding: 2px 25px 2px 20px;
+    border: 1px solid transparent; /* reserve space for selection border */
+}
+
+QMenu::item:selected {
+    border-color: darkblue;
+    background: rgba(100, 100, 100, 150);
+}
+
+QMenu::icon:checked { /* appearance of a 'checked' icon */
+    background: gray;
+    border: 1px inset gray;
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    bottom: 1px;
+    left: 1px;
+}
+
+QMenu::separator {
+    height: 2px;
+    background: lightblue;
+    margin-left: 10px;
+    margin-right: 5px;
+}
+
+QMenu::indicator {
+    width: 13px;
+    height: 13px;
+}
+""")
 		if _OPTIONS['show_db_warning']:
 			self._add_test_db_warning()
 
@@ -353,11 +434,6 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 		menu.show_database_connections.connect(
 			lambda: misc.show_database_connections(self._parent))
-
-		def show_database_queries():
-			LOG.nag('')
-			misc.show_database_queries(self._parent)
-		menu.signal_show_database_queries.connect(show_database_queries)
 
 		menu.show_about_qshot.connect(
 			lambda: misc.show_about_qshot(self._parent))
@@ -721,8 +797,7 @@ def setup_restart_button(parent, APPX):
 		                    fixedSize=(30, 16),
 		                    objectName = parent.objectName()+'/restart_button',
 		                    icon = qicons.actions.undo_grey_16.getQIcon(),
-		                    tip = 'Restart',
-		                    APPX = APPX)
+		                    tip = 'Restart')
 	# BUG @93493 App.connect_signal not working here - wrong args passed to lambda
 	##APPX.connect_signal(button.clicked,
 	##                    lambda *x: APPX.restart(exit=True, pyw='qshot-dev' not in __file__))
@@ -735,8 +810,7 @@ def setup_new_qshot_button(parent, APPX):
 		                    fixedSize = (30, 16),
 		                    objectName = parent.objectName()+'/new_qshot_button',
 		                    icon = qicons.actions.duplicate_window.getQIcon(),
-		                    tip = 'Start new Qshot',
-		                    APPX = APPX)
+		                    tip = 'Start new Qshot')
 	# BUG @93493 App.connect_signal not working here - wrong args passed to lambda
 	##APPX.connect_signal(button.clicked,
 	##                    lambda *x: APPX.restart(exit=False, pyw=True))

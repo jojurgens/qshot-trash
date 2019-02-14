@@ -1,0 +1,70 @@
+import time, os
+import qshot
+from qshot.lib.dicts import sdict
+
+note_space = True
+
+default_page_config = {
+    'viewLayout_box': True,
+    'viewLayout_card': True,
+    'has_toolbar': True,
+    #'has_sidebar': False,
+    #'has_details': False,
+    'has_subtabs': False,
+    #'has_notes':   False,
+    #'sidebar_width': 250,
+    'textsearch_delay': {'default': 0.6,
+                         'Shot': 1},
+    'textsearch_minimumLength': {'default': 2,
+                                 'Asset': 1,
+                                 'User': 1}
+}
+
+##pages = {
+##	#'has_gallery': ['Project', 'Asset', 'Sequence', 'Shot', 'Take'],
+##	#'has_movie': ['Movie', 'Cut', 'Task'],
+##	#'has_notes': ['Asset',  'Sequence', 'Shot', 'Take',
+##    #              'Version', 'Task'], # 'Scene', 'Playlist', 'Cut', 'Movie', 'Assetfile',
+##	#'has_text_search': ['Project', 'Asset', 'Shot', 'Task', 'Note', 'Version', 'Ticket'],
+##    #'has_add_entity': ['Shot', 'User','Asset','Sequence','Take', 'Task'],
+##    #'has_edit_entity': ['Take'],
+##    #'has_tabs': ['Shot'],
+##    #'has_details_tabXXX': ['Shot'],
+##    'has_retire': ['Asset', 'Shot', 'Version', 'Task','Take'],
+##    # 'has_editMenu': ['Shot'],
+##}
+##if 'qshot-dev' in __file__:
+##	pages['has_retire'].append('Sequence')
+
+
+
+if qshot.EXECUTABLE == 'rvXXXX':
+	SCHEME = 'darker'
+elif qshot.EXECUTABLE == 'hiero':
+	SCHEME = 'hiero'
+else:
+	if hasattr(qshot, 'SCHEME'):
+		SCHEME = qshot.core.SCHEME
+	else:
+		SCHEME = 'dark'
+
+
+# All the color config and stylesheet classes are an absolute mess, but
+# cleaning this up is a lot of work as long as we need to support Qshot 2, so
+# leave it for now.
+if SCHEME == 'dark':
+	#from qshot.qt.style.stylesheet.dark import *
+	from qshot.qt.style.stylesheet.dark import _NOISY, _no_chrome_combo, look, css_color
+	import qshot.qt.style.stylesheet.dark as scheme
+elif SCHEME == 'light':
+	from qshot.qt.style.stylesheet.light import *
+	import qshot.qt.style.stylesheet.light as scheme
+else:
+	raise Exception('Unknown colors cheme')
+
+look = scheme.look
+COLORS = scheme.look.colors
+
+layoutPrefs = {
+    'accordionItemMargins': (10,6,10,15) # ltrb - 6 6 6 6
+}

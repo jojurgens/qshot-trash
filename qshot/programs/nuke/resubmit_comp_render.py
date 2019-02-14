@@ -6,7 +6,7 @@ import qshot.programs.nuke.submit_qube_qshot_3 as sub
 
 SHOW_MESSAGE = True
 
-def resubmit_comp_render(entities, batch=True, create_new_version=False, app=None):
+def resubmit_comp_render(app, entities, batch=True, create_new_version=False):
 	if SHOW_MESSAGE:
 		show_message = SHOW_MESSAGE if app is not None else False
 	else:

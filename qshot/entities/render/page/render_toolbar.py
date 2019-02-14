@@ -1,4 +1,5 @@
-import os
+import os, time
+import datetime as dt
 from qshot import constants as c
 from qshot.entities.shot.page.shot_toolbar import *
 import qshot.qt.qtwidgets as qtw
@@ -11,7 +12,7 @@ class ToolBar(ToolBar):
 		for b in ('setView_cards', 'setView_grid', 'setviewLayout_box'):
 			self.view_buttons.buttons[b].hide()
 
-	def add_items(self):
+	def _addToolBarItems(self):
 		isRenderPage = self.config_page['is_subtab'] is False
 		self._qubeButt = qtw.PushButton(self, 'Qube' if isRenderPage else '',
 		                                 icon = qicons.logos.qube.getQIcon(),
@@ -21,12 +22,20 @@ class ToolBar(ToolBar):
 		                                 clicked=lambda x: self.startQube('the_old_one_we_can_actually_use'),
 		                                 parentLayout=self)
 
-		self.openButton = qtw.PushButton(self, 'Open Folder' if isRenderPage else '',
+		self.openButton = qtw.PushButton(self, 'Source Folder' if isRenderPage else '',
 		                                 icon=qicons.folder_open.getQIcon(),
-		                                 objectName = 'qubeOpenDir',
+		                                 objectName = 'qubeOpenSourceDir',
+		                                 flat = True,
+		                                 tip = 'Open source folder',
+		                                 clicked=lambda x: self.signal_command.emit(c.qube_open_sourcedir, {}),
+		                                 parentLayout=self)
+
+		self.openButton = qtw.PushButton(self, 'Output Folder' if isRenderPage else '',
+		                                 icon=qicons.folder_open.getQIcon(),
+		                                 objectName = 'qubeOpenOutDir',
 		                                 flat = True,
 		                                 tip = 'Open output folder',
-		                                 clicked=lambda x: self.signal_command.emit(c.qube_open_sourcedir, {}),
+		                                 clicked=lambda x: self.signal_command.emit(c.qube_open_destdir, {}),
 		                                 parentLayout=self)
 
 		self.playButton = qtw.PushButton(self, 'Play' if isRenderPage else '',
@@ -40,6 +49,8 @@ class ToolBar(ToolBar):
 			[b.setFixedSize(24,24) for b in (self._qubeButt,self.openButton, self.playButton)]
 
 		self.addWidget(QtGui.QLabel('  '))
+		self.syncLabel = SyncLabel(self)
+		self.addWidget(self.syncLabel)
 
 		if not isRenderPage:
 			self.arnoldCheckBox = QtGui.QCheckBox('Render Only ')
@@ -118,3 +129,69 @@ shot has been failing on the farm.<br><br>
 <b>Cpu Hours</b>: Total hours spent rendering - including retries."""
 		QtGui.QMessageBox.information(self, 'Help', text,
 		                              QtGui.QMessageBox.Ok)
+
+
+class SyncPointThread(QtCore.QThread):
+	got_date = QtCore.Signal(str, unicode)
+	def __init__(self, parent):
+		super(SyncPointThread, self).__init__(parent)
+		self.sleep = 300
+
+	def run(self):
+		while 1:
+			text, tip = self._get_syncpoint_text()
+			self.got_date.emit(text, tip)
+			time.sleep(self.sleep)
+
+	def _get_syncpoint_text(self):
+		import qshot.programs.qube.qube_cache as qube_cache
+		import qshot.lib.helpers as h
+		syncpoint = qube_cache.get_syncpoint(scoped_session=True)
+		if syncpoint:
+			text = syncpoint['updated_at'].strftime('Synced %H:%M')
+			return text, syncpoint['text']
+		else:
+			return '', ''
+
+class SyncLabel(QtGui.QPushButton):
+	def __init__(self, parent):
+		super(SyncLabel, self).__init__(parent)
+		self.setText('')
+		self.setFixedHeight(20)
+		self.setFlat(True)
+
+		self.thread = SyncPointThread(self)
+		self.thread.start()
+		self.thread.got_date.connect(self.update)
+		self.clicked.connect(self.runSync)
+
+	def runSync(self):
+		self.setText('Running Sync...')
+		QtGui.QApplication.processEvents()
+		QtCore.QTimer.singleShot(3000, lambda: self.setCursor(Qt.ArrowCursor))
+
+		import qshot.programs.qube.qube_cache as qube_cache
+		start_sync = dt.datetime.now().strftime('Synced %H:%M')
+
+		import qshot.qt.process_dialog as prc
+		self.progressDialog = prc.run(self,
+		                              [qube_cache.__file__.replace('.pyc','.py')],
+		                              autoRun=False, autoClose=True, showStartButton=False,
+		                              showProgressBar=False)
+		self.progressDialog[1].finished.connect(lambda: self.update(start_sync, ''))
+		self.progressDialog[1].run()
+
+	def update(self, title, tooltip):
+		self.setIcon(qicons.actions.sync.QIcon)
+		self.setText(title)
+		self.setToolTip(tooltip)
+		self.parent().signal_reload_grid.emit()
+
+
+##	def showEvent(self, e):
+##		print('SHOW NIGGER')
+##		super(SyncLabel, self).showEvent(e)
+##
+##	def hideEvent(self, e):
+##		print('HIDE NIGGER')
+##		super(SyncLabel, self).hideEvent(e)

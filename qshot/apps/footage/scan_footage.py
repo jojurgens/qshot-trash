@@ -13,7 +13,7 @@ from qshot.qt import QtCore, Qt, QtGui
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets2 as qtw
 import qshot.icons2 as qicons
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 import qshot.qt.process_dialog as process_dialog
 from qshot.qt.widgets.separator import Separator
 import qshot.qt.widgets.pathWidget as pathWidget

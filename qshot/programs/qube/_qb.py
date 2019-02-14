@@ -2,13 +2,18 @@ try:
 	from qb import *
 except ImportError:
 	import sys as _sys
+	import os as _os
 	if '32 bit' in _sys.version:
 		_sys.path.insert(0, r'C:\qvisten_pipeline\python\qube_api')
 	else:
-		_sys.path.insert(0, r'C:\Program Files\pfx\qube\api\python')
+		if _os.path.exists(r'C:\Program Files\pfx\qube\api\python'):
+			_sys.path.insert(0, r'C:\Program Files\pfx\qube\api\python')
+		else:
+			_sys.path.insert(0, r'C:\qvisten_pipeline\python\qube_api')
 
 	from qb import *
 	_sys.path.pop(0)
+	del _os, _sys
 
 from qb import query
 
@@ -18,8 +23,11 @@ def jobinfo2(agenda=False, subjobs=False, *args, **kwargs):
 	if args:
 		import qshot
 		raise qshot.ArgumentError('jobinfo2 can only take keyword arguments')
-	jobs = jobinfo(*args, **kwargs)
-	if jobs and (agenda or subjobs):
+
+	if agenda or subjobs:
+		# Stupid Qube can only fetch agenda and subjobs when ids are specified
 		jobs = jobinfo(filters={'id': [j['id'] for j in jobs]},
 		               agenda=agenda, subjobs=subjobs)
+	else:
+		jobs = jobinfo(*args, **kwargs)
 	return jobs

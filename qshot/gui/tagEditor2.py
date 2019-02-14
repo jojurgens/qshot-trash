@@ -5,14 +5,14 @@ import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.api.cache as api_cache
 import qshot.qt.projexui.xmultitagedit as xmultitagedit
-from qshot.configg.gui import COLORS
+from qshot.config._stupid_gui_config import COLORS
 
 import qshot.qgrid2.data as qgrid_data
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.qgrid2.delegates as qgrid_delegates
 
-from qshot.loggers import register_logger, get_logname
-_LOGNAME = get_logname(__file__)
+from qshot.loggers2 import getLogger, getLogName
+_LOGNAME = getLogName(__file__)
 COMPLETER_DEFAULT_MINIMUMWIDTH = 200
 
 
@@ -40,7 +40,7 @@ class TagCompleter(Completer):
 
 class Editor2(xmultitagedit.XMultiTagEdit):
 	valueChanged = qc.pyqtSignal(object, unicode)
-	__debug = register_logger(_LOGNAME + '.Editor2').debug
+	__debug = getLogger(_LOGNAME + '.Editor2').debug
 
 	def __init__(self, parent, APPX=None):## , column=None):#, completer_class, entity_type=None, project_id=None):
 		super(Editor2, self).__init__(parent)
@@ -348,7 +348,6 @@ class AssetColumn(TagColumn):
 		display = []
 		for x in tags:
 			text = x.get('shortname') or x['code']
-
 			asstype = x['type'].lower()
 			if asstype == 'char':
 				text = '<font color=%s>%s</font>' % (COLORS.asset.char, text)
@@ -356,6 +355,12 @@ class AssetColumn(TagColumn):
 				text = '<font color=%s>%s</font>' % (COLORS.asset.prop2, text)
 			elif asstype == 'set':
 				text = '<font color=%s>%s</font>' % (COLORS.asset.set2, text)
+			elif asstype == 'vfx':
+				text = '<font color=%s>%s</font>' % (COLORS.asset.vfx, text)
+			elif asstype in ('setdress', 'setprop'):
+				text = '<font color=%s>%s</font>' % (COLORS.asset.setdress, text)
+			elif asstype.startswith('vehicle'):
+				text = '<font color=%s>%s</font>' % (COLORS.asset.vehicle, text)
 			else:
 				text = '<font color=lightgrey>%s</font>' % text
 			display.append(text)

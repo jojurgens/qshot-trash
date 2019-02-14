@@ -75,8 +75,8 @@ import paths
 import actions
 from constants import HOOKS
 
-import qshot.loggers as loggers
-_LOGNAME = loggers.get_logname(__file__)
+import qshot.loggers2 as loggers
+_LOGNAME = loggers.getLogName(__file__)
 
 SHOW_SUBTABS = True
 
@@ -86,7 +86,7 @@ SHOW_SUBTABS = True
 ##	reload(actions)
 
 class PublishedWindow(qshot.qt.window.MainWindow):
-	_log = loggers.register_logger(_LOGNAME+'.PublishedWindow')
+	_log = loggers.getLogger(_LOGNAME+'.PublishedWindow')
 	requestUpdate = QtCore.Signal(str, dict)
 	#_closed = QtCore.Signal()
 

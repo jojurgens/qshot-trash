@@ -9,17 +9,12 @@ import qshot.gui.toolbar3 as tb3
 import qshot.gui.widgets as qwidgets
 from qshot.qt.widgets.misc import RotatedLabel
 
-from qshot.loggers import register_logger, get_logname
-_LOGNAME = get_logname(__file__)
+from qshot.loggers2 import getLogger, getLogName
+_LOGNAME = getLogName(__file__)
 
 class ToolBar(tb3.ToolBar):
 	page_type = 'Asset'
-	__debug = register_logger(_LOGNAME+'.Page').debug
-
-
-##	def add_items(self):
-##		self.__debug('')
-##		super(ToolBar, self).add_items()
+	__debug = getLogger(_LOGNAME+'.Page').debug
 
 if __name__=='__main__':
 	qapp = QtGui.QApplication([])

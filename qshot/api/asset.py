@@ -211,13 +211,3 @@ class AssetInfo(object):
 			self._techniques = [x['technique'] for x in result]
 			#print 'AssetInfo - get_techniques', round(time.time()-tm, 3)
 		return self._techniques
-
-
-
-if __name__=='__main__':
-	import doctest
-	doctest.testmod(verbose=True)
-	import imp, sys
-	import qshot
-	test = imp.load_module('test', *imp.find_module('api_asset', [qshot.testdir]))
-	test._run()

@@ -4,9 +4,9 @@ from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.api as api
 import qshot.icons2 as qicons
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 from qshot.entities.task.page import BOXNAMES
-import qshot.loggers as _loggers
+import qshot.loggers2 as _loggers
 import qshot.loggers2 as _loggers2
 import task_sidebar_load
 
@@ -14,7 +14,7 @@ PROJECTCACHE = api.cache.ProjectCache()
 
 class QueryThread(QtCore.QThread):
 	gotResult = QtCore.Signal(list)
-	_log = _loggers.register_logger('qshot.SIDEBAR.taskbox.QueryThread')
+	_log = _loggers.getLogger('qshot.SIDEBAR.taskbox.QueryThread')
 
 	def __init__(self, parent, query_string):
 		super(QueryThread, self).__init__(parent)
@@ -32,7 +32,7 @@ class QueryThread(QtCore.QThread):
 
 
 class BoxLoader(QtCore.QObject):
-	_log = _loggers.register_logger('qshot.SIDEBAR.taskbox.BoxLoader')
+	_log = _loggers.getLogger('qshot.SIDEBAR.taskbox.BoxLoader')
 	gotData = QtCore.Signal(list)
 
 	def __init__(self, parent, what, taskSidebarGuiValues,

@@ -1,5 +1,7 @@
 """
-Collects bunch of info. For example: ::
+Collects bunch of info. Used by qshot.programs.qube.scripts.qube_set_memorylimit
+
+For example: ::
 
    204507 kutoppen: q030.0_s009.0 - custom_fg v001 (arnold, borja) [15.3/16.3]
    kutoppen: q030.0_s009.0 - custom_fg v001 (arnold, borja) [15.3/16.3]
@@ -31,6 +33,7 @@ Collects bunch of info. For example: ::
    | 2804 | Stasjon92  | 15244 |  89 |   21 |
    | 2805 | Rws06      | 15234 |  90 | 1439 |
    +------+------------+-------+-----+------+
+
 """
 
 import os, sys, time, imp
@@ -48,29 +51,30 @@ if __name__=='__main__':
 	original_sys_stdout = sys.stdout
 	sys.stdout = SwallowStdOut()
 
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+	x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
-from qshot.programs.qube.arnold_info import *
+
+import qshot.programs.qube.arnold_info as arninfo
 import qshot.programs.qube.qube_jobinfo3 as qube_jobinfo3
+import qb
 
 def main(jobs=None, print_=True, timing=True, tables=True):
 	if not isinstance(jobs, (list,tuple)):
 		jobs = [jobs]
 	if jobs and all([isinstance(j, (int,long,basestring)) for j in jobs]):
-		jobs = qb.jobinfo2(id=jobs, agenda=True)
+		jobs = qb.jobinfo(id=jobs, agenda=True)
 
 	result = []
 	for job in jobs:
 		if print_:
 			print '-'*70
 		if timing:
-			# jobinfo2 is just so deprecated
 			timing = qube_jobinfo3.calculate_durations(job) # inplace
 
-		info = extract_arnold_info_from_agenda(job)
+		info = arninfo.extract_arnold_info_from_agenda(job)
 		if not info:
 			continue
 
@@ -79,33 +83,9 @@ def main(jobs=None, print_=True, timing=True, tables=True):
 		#info.pop('job')
 		info.update(tables)
 
-		new_name = ''
-		host_memory = 0
-		if 'host.memory' in job['reservations']:
-			host_memory = job['reservations'].split('host.memory=')[1].split(',')[0].strip()
-			host_memory = round(float(host_memory) / 1000, 1)
-
-		highest_peak = round(float(info['highest_peak']) / 1000, 1)
-		memory_str = ''
-		if host_memory:
-			if highest_peak:
-				#new_name = '%s [%s/%s]' % (job['name'], highest_peak, host_memory)
-				memory_str = '[%s/%s]' % (highest_peak, host_memory)
-				if highest_peak > host_memory:
-					memory_str += ' NEED MORE RAM'
-			else:
-				memory_str = '[-/%s]' % host_memory
-		elif highest_peak:
-			memory_str = '[%s/-]' % highest_peak
-		else:
-			memory_str = '[-/-]'
-		info['memory_str'] = memory_str
-		info['new_name'] = job['name'].split(') [')[0] + (') '+memory_str)
-		info['new_name'] = info['new_name'].replace(')) [',') [')
-
 		if print_:
 			print job['id'], job['name']
-			print info['new_name']
+			##print info['new_name']
 			print info['text']
 			print info['more_text']
 		result.append(info)
@@ -113,7 +93,7 @@ def main(jobs=None, print_=True, timing=True, tables=True):
 
 def make_tables(info):
 	from qshot.lib.prettytable import PrettyTable
-	table = PrettyTable(['name','host','peak','cpu','time'])
+	table = PrettyTable(['name','host','peak','time'])
 
 	for h in ['name','host']:
 		table.align[h] = 'l'
@@ -121,7 +101,7 @@ def make_tables(info):
 		table.align[h] = 'r'
 
 	for ag in info['agendas']:
-		row = [ag['name'],ag['host'],int(ag['peak']),int(ag['cpu']),ag['titstotal']/60]
+		row = [ag['name'],ag['host'],int(ag['peak']),ag['timetotal_sec']/60]
 		table.add_row(row)
 
 	result = {}
@@ -152,7 +132,7 @@ def calculate_host_average(agendas, table=True):
 		##	hosts[w['host']].append(w['timetotal'].seconds)
 		##else:
 		##	hosts[w['host']].append(0)
-		hosts[w['host']].append(w['titstotal'])
+		hosts[w['host']].append(w['timetotal_sec'])
 
 	host_averages = []
 	for host, times in hosts.items():

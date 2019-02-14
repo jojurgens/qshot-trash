@@ -4,8 +4,8 @@ import sys, os, time
 ttm = time.time
 tm = ttm()
 
-import qshot.loggers as _loggers
-_LOGNAME = _loggers.get_logname(__file__)
+import qshot.loggers2 as _loggers
+_LOGNAME = _loggers.getLogName(__file__)
 _time_load = _loggers._time_load
 tm = _time_load('loggers', tm)
 
@@ -17,7 +17,7 @@ tm = _time_load('Qt', tm)
 import qshot
 tm = _time_load('qshot', tm)
 
-import qshot.config_tasks
+import qshot.config.tasks
 tm = _time_load('config_tasks', tm)
 
 import qshot.lib.helpers as h
@@ -29,8 +29,8 @@ tm = _time_load('qthelpers', tm)
 from qshot.qt.color import Color2
 tm = _time_load('color', tm)
 
-import qshot.configg.gui as config2
-tm = _time_load('qshot.configg.gui', tm)
+import qshot.config._stupid_gui_config as config2
+tm = _time_load('qshot.config._stupid_gui_config', tm)
 
 #SPLASHSCREEN.showMess_onDataLoadedage('Loaded _loggers', True)
 
@@ -86,8 +86,8 @@ if __name__=='__main__':
 
 	# ------------------------------------------------------------------------------
 	tm = ttm()
-	import qshot.loggers as _loggers
-	_LOGNAME = _loggers.get_logname(__file__)
+	import qshot.loggers2 as _loggers
+	_LOGNAME = _loggers.getLogName(__file__)
 	_time_load = _loggers._time_load
 	tm = _time_load('loggers', tm)
 	_loggers.TIMING['startup'].append(('qshot', _tm_import_qshot))
@@ -102,16 +102,10 @@ if __name__=='__main__':
 
 	_CHECK_TIMING = True
 
-	import qshot._config as CONFIG
-	tm = _time_load('config', tm)
-	if _CHECK_TIMING:
-		import qshot.configg.step_status_config
-		tm = _time_load('step_status_config', tm)
-
-	import qshot.config_tasks as config_tasks
+	import qshot.config.tasks as config_tasks
 	tm = _time_load('config_tasks', tm)
 
-	import qshot.configg.gui as config_gui
+	import qshot.config._stupid_gui_config as config_gui
 	tm = _time_load('config_gui', tm)
 
 	import qshot.ui.qshot_header_ui as qshot_ui

@@ -100,7 +100,7 @@ class BooleanConfig(object):
 # .............................................................................
 
 playback_by_date__exclude_steps = \
-    ConfigEntry([], odd=['color2d'], sabeltann=('vfx', 'assetsim'), elias=['water'])
+    ConfigEntry([], odd=['color2d'], sabeltann=('vfx', 'assetsim', 'hairsim', 'clothsim'), elias=['water'])
 playback_by_date__exclude_steps.__doc__ = """\
 Playable steps that should be ignored (unless nothing else is available) when
 showing versions prioritized by date in shotlist. Usually vfx, cloth sim and
@@ -151,7 +151,7 @@ grid_shot__show_sm_notes.__doc__ = """Make the Shot Details comment columns visi
 
 grid_shot__show_time_of_day = \
     BooleanConfig(False,
-                  force_true = ['sabeltann'],
+                  force_true = ['sabeltann','knutsen2'],
                   true_query=(
         "SELECT projectname FROM Shot WHERE project_id NOT IN (1001,324) AND retired=0"
         " AND time_of_day !='' AND time_of_day IS NOT NULL"))

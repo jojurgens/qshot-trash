@@ -13,13 +13,13 @@ import projectfile_toolbar
 import projectfile_scratch
 import qshot.apps.published.load as load
 
-import qshot.loggers as _loggers
-_LOGNAME = _loggers.get_logname(__file__)
+import qshot.loggers2 as _loggers
+_LOGNAME = _loggers.getLogName(__file__)
 
 class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'PublishFile'
 	_refactor_page_constructor = True
-	_log = _loggers.register_logger(_LOGNAME+'.Page')
+	_log = _loggers.getLogger(_LOGNAME+'.Page')
 
 	_config_overrides = {
 	    'classes': {

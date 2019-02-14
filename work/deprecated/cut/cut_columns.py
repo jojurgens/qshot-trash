@@ -9,7 +9,7 @@ import qshot.entities.version.page.version_cell as version_cell
 import qshot.entities.version.page.version_cell as version_cell2
 import qshot.entities.prettydate as prdate
 import qshot.entities.qgrid_entities as qgrid_entities
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.qgrid2.data as qgrid_data

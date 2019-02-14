@@ -28,6 +28,8 @@ class _Base(object):
 	             APPX = None,
 	             debugColor = 'green',
 	             **kwargs):
+		if APPX:
+			qshot.RAISE_HELL('qtwidgets app')
 
 		kwargs.update(locals())
 		del(kwargs['self'], kwargs['kwargs'])
@@ -62,9 +64,6 @@ class _Base(object):
 
 		if fixedSize:
 			self.setFixedSize(*fixedSize)
-
-		if APPX:
-			APPX.registry.qtwidgets[objectName] = self
 
 		if DRAW_OBJECTNAME:
 			self.setMouseTracking(True)
@@ -355,10 +354,10 @@ class PushButton(q.QPushButton, _Base):
 			if APPX:
 				APPX.gui.set_widget_stylesheet(namedStyleSheet, self)
 			else:
-				import qshot.config2.color as colorconf
+				import qshot.qt.style.config.color as colorconf
 				self.setStyleSheet(colorconf.BUTTON_CSS[namedStyleSheet])
 		elif blue and not styleSheet:
-			import qshot.config2.color as colorconf
+			import qshot.qt.style.config.color as colorconf
 			self.setStyleSheet(colorconf.BUTTON_CSS['blue'])
 
 

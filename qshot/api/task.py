@@ -8,7 +8,7 @@ from qshot import NULL, C
 import qshot.config as CONFIG
 import qshot.sql.model as m
 from sqlalchemy.sql.expression import _BinaryExpression
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 from update import _set_record_value
 Task = m.Task
 
@@ -33,8 +33,8 @@ SET_TASK_DURATION = False
 AUTO_ADD_TO_SESSION = True
 AUTO_COMMIT = True
 
-from qshot.loggers import register_logger, get_logname, TIMING_QUERY
-LOG = register_logger(get_logname(__file__))
+from qshot.loggers2 import getLogger, getLogName, TIMING_QUERY
+LOG = getLogger(getLogName(__file__))
 
 # 2017-12-30 - find() exists in 2.7 but appearently has been removed here
 
@@ -100,7 +100,6 @@ def create_task(entity,
 	* is link_type set correctly? By model?
 	* cleanup checking that no args are None,'',-1,qshot._NO_VALUE -
 	  `_check_input_arguments()` does this, but not for all args
-	* `allow_no_artist` lets us avoid raising ArgumentError when no artist specified
 	"""
 	LOG.info('create task')
 
@@ -281,19 +280,10 @@ def _set_task_user(artist, task):
 
 
 def _check_input_arguments(args, check_required=True):
-	if check_required:
-		for k in ['code','artist','step']:
-			if k=='artist' and args.get('allow_no_artist'):
-				continue
-			elif k in args and args[k] in (-1, '', None, qshot._NO_VALUE):
-				raise qshot.ArgumentError('Missing value for %s' % k)
-		if args.get('status') in (-1, None, qshot._NO_VALUE):
-			raise qshot.ArgumentError('Missing value for status' % k)
-
 	columns = m.Task.columns()
 	errors = [x for x in args.keys()
 	          if x not in columns
-	          and x not in ('artist', 'allow_no_artist')]
+	          and x not in ('artist', )]
 	if errors:
 		raise qshot.exc.SchemaError("Task has no column%s named '%s'" \
 		                        % (['','s'][len(errors)>1], ', '.join(errors)))

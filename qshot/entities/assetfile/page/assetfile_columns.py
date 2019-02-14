@@ -2,7 +2,7 @@ import sys, time
 _MAYA = False#'maya' in sys.executable
 
 import qshot
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 from qshot.qt.color import Color2
 import qshot.lib.helpers as h
 import qshot.gui.columns.status as stepstatus_columns
@@ -147,7 +147,7 @@ class LinkColumn(StatusColumn):
 			return qgrid_columns.EMPTY_CELL
 
 		icon = None
-		if value[qshot.C.HASH_TYPE]=='Task':
+		if value[qshot.constants.HASH_TYPE]=='Task':
 			status = [x for x in self.statusStepThings(rowDataX) if x.code==value['status']]
 			if status:
 				icon = status[0].icon.getQPixmap() if status[0].icon else None

@@ -9,19 +9,19 @@ from qshot import constants as c
 from qshot.lib.qpath import Path
 import qshot.qt.qthelpers as qth
 from qshot.gui.main_config import SettingsMenu
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 import qshot.config as CONFIG
 import qshot.icons2 as qicons2
 import qshot.gui.toolbar3 as tb3
 import qshot.gui.menus
 
-from qshot.loggers import get_logname, register_logger
-_LOGNAME = get_logname(__file__)
+from qshot.loggers2 import getLogName, getLogger
+_LOGNAME = getLogName(__file__)
 BETA = qshot.__version__.startswith('2.4')
 
 
 class PlaybackMixin(object):
-	_debug = register_logger(_LOGNAME+'.PlaybackMixin').debug
+	_debug = getLogger(_LOGNAME+'.PlaybackMixin').debug
 
 	_rvpush_tag = str(int(time.time()))
 
@@ -194,10 +194,12 @@ class PlaybackSettingsMenu(SettingsMenu):
 
 		self.addSeparator()
 
-		self.createAction('Faster Loading (hopefully)', c.RV_FAST,
-		                  lambda x: self.setSettingsValue(c.RV_FAST, x),
-		                  tooltip = "Sabeltann only: Play footage from a faster server",
-		                  checked = settings.get(c.RV_FAST, False))
+		# @we093ye30 Playback from alternative server. Deprecated, but keep it
+		# in case we need to test something w different servers
+##		self.createAction('Load from Qfile02', c.RV_FAST,
+##		                  lambda x: self.setSettingsValue(c.RV_FAST, x),
+##		                  tooltip = "Sabeltann only: Play footage from new server",
+##		                  checked = self.config_global.playback.get(c.RV_FAST, False))
 
 
 		if CONFIG.debug['show_menu_labels']:
@@ -446,8 +448,8 @@ class PlaybackSettingsMenu(SettingsMenu):
 
 
 class PlaybackButtons(object):
-	_debug = register_logger(_LOGNAME+'._ToolbarButtons').debug
-	_signal = register_logger(_LOGNAME+'._ToolbarButtons.signals').warn
+	_debug = getLogger(_LOGNAME+'._ToolbarButtons').debug
+	_signal = getLogger(_LOGNAME+'._ToolbarButtons.signals').warn
 
 	def add_play_button(self, owner, layout, label='Play', w=25, h=20): # w 60
 		self.play_button = tb3.make_iconbutton(owner, layout, label,
@@ -483,7 +485,7 @@ class StepCombo(QtGui.QComboBox):
 	tip = 'Select pipeline step to use for image sequence paths and Rv playback'
 
 	__logname = 'qgui.widgets.StepCombo'
-	__debug = qshot.loggers.register_logger(__logname).debug
+	__debug = qshot.loggers2.getLogger(__logname).debug
 
 	_steps = config_tasks.Steps3()
 

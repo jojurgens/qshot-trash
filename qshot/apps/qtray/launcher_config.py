@@ -4,8 +4,8 @@ import socket
 
 _STUDIO = False
 STUDIO_SCRIPTDIR = ''
-
-_studio_locations = (r'\\qfile01\pipeline\pipeline\qscripts\studio\studio-master',
+STUDIODEV_SCRIPTDIR = r'\\qfile01.qvisten.no\pipeline\pipeline\qscripts\studio\studio-dev'
+_studio_locations = (r'\\qfile01.qvisten.no\\pipeline\pipeline\qscripts\studio\studio-master',
                      r'C:\Users\Jo\QVISTENSCRIPTS\studio\studio-master')
 if socket.gethostname()=='joju': # working at home:
 	_studio_locations = (r'C:\Users\Jo\QVISTENSCRIPTS\studio\studio-master',)
@@ -31,13 +31,16 @@ except:
 	sys.path.append(Template.QSHOT)
 
 QBOOT_PATH   = os.path.normpath(STUDIO_SCRIPTDIR + '/qboot.pyw')
-NUKE_10_BAT  = r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE_10.bat'
-NUKE_BAT     = r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE.bat'
+NUKE_10_BAT  = r'\\qfile01.qvisten.no\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE_10.bat'
+NUKE_BAT     = r'\\qfile01.qvisten.no\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE.bat'
+NUKE_DEV_BAT     = r'\\qfile01.qvisten.no\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE-dev.bat'
 
 MAYA_LAUNCHSCRIPT_FOLDER    = os.path.normpath(STUDIO_SCRIPTDIR + '/launchers')
+MAYABETA_LAUNCHSCRIPT_FOLDER = os.path.normpath(STUDIODEV_SCRIPTDIR + '/launchers')
 HOUDINI_LAUNCHSCRIPT_FOLDER = os.path.normpath(STUDIO_SCRIPTDIR + '/launchers/houdini')
 
 DEFAULT_MAYA_BAT    = MAYA_LAUNCHSCRIPT_FOLDER + '\\sabeltann.bat'
+DEFAULT_MAYABETA_BAT= MAYABETA_LAUNCHSCRIPT_FOLDER + '\\sabeltann.bat'
 DEFAULT_HOUDINI_BAT = HOUDINI_LAUNCHSCRIPT_FOLDER + '\\houdini_16.5.323_core.bat'
 
 def launch_qshot_debug():
@@ -59,6 +62,7 @@ PROGRAMS = {
                       '-',
                       'Nuke 11', 'NukeX 11', 'NukeX 11 Assist',
                       'Nuke 11 (no scripts/plugins)',
+                      'Nuke 11 dev',
                       '-',
                       'Nuke Studio',
                       'HieroPlayer'],
@@ -113,23 +117,28 @@ PROGRAMS = {
             'icon': qicons.logos.nuke7,
             'execute': NUKE_BAT + ' nuke11 --nukeassist'},
 
-        'Nuke 11-beta':  {
-            'icon': qicons.logos.nuke7,
-            'execute': NUKE_BAT + ' nuke11'},
-
-        'NukeX 11-beta': {
-            'icon': qicons.logos.nukeX7,
-            'execute': NUKE_BAT + ' nuke11 --nukex'},
-
-        'NukeX 11 Assist-beta': {
-            'buttonLabel': 'Assist 11',
-            'icon': qicons.logos.nuke7,
-            'execute': NUKE_BAT + ' nuke11 --nukeassist'},
+##        'Nuke 11-beta':  {
+##            'icon': qicons.logos.nuke7,
+##            'execute': NUKE_BAT + ' nuke11'},
+##
+##        'NukeX 11-beta': {
+##            'icon': qicons.logos.nukeX7,
+##            'execute': NUKE_BAT + ' nuke11 --nukex'},
+##
+##        'NukeX 11 Assist-beta': {
+##            'buttonLabel': 'Assist 11',
+##            'icon': qicons.logos.nuke7,
+##            'execute': NUKE_BAT + ' nuke11 --nukeassist'},
 
         'Nuke 11 (no scripts/plugins)': {
             'buttonLabel': 'N Default',
             'icon': qicons.logos.nuke9grey,
             'execute': NUKE_10_BAT + ' nuke11 --safe -V'},
+
+        'Nuke 11 dev': {
+            'buttonLabel': 'N Dev',
+            'icon': qicons.logos.nuke9grey,
+            'execute': NUKE_DEV_BAT + ' nuke11'},
 
         'Nuke Studio': {
             'buttonLabel': 'N Studio',
@@ -167,15 +176,13 @@ PROGRAMS = {
     'qshot_menuItems': ['Qshot', '-', 'Qshot Debug', '-', 'Qshot Previous Version'],
 
     'qube': {
-        'WranglerView': [qicons.logos.qube,
-                         'sldslklskd'],
-        'ArtistView': [qicons.logos.qube_artistview,
-                       'sldslklskd'],
+        'WranglerView': [qicons.logos.qube, 'sldslklskd'],
+        'ArtistView': [qicons.logos.qube_artistview, 'sldslklskd'],
         },
 
     'web': {
         'qWiki':          [qicons.logos.google_sites_16,
-                           'https://sites.google.com/a/qvisten.no/qwiki/'],
+                           'https://sites.google.com/qvisten.no/qwiki/home'],
         'Install':        [qicons.actions.install,
                            'http://install.qvisten.no/'],
         'Licenses':       [qicons.icons.info_12,
@@ -184,14 +191,35 @@ PROGRAMS = {
                            'https://sites.google.com/a/qvisten.no/kutoppen-wiki/home?pli=1'],
         'Elias Wiki':     [qicons.qvisten.elias,
                           'https://sites.google.com/a/qvisten.no/elias-wiki/'],
-        'Sabeltann Wiki': [qicons.qvisten.kutoppen,
+        'Sabeltann Wiki': [qicons.qvisten.sabeltann,
                            'https://sites.google.com/a/qvisten.no/sabeltann-wiki/'],
         'Rv Docs':        [qicons.apps.rv,
                            'http://www.tweaksoftware.com/static/documentation/rv/current/html/rv_manual.html'],
         'Qube Docs':       [qicons.apps.qube,
-                            'http://docs.pipelinefx.com/display/QUBE/Qube%21+Documentation'],
+                            'http://docs.pipelinefx.com/display/QUBE0610/Qube%21+Documentation'],
         'Tripletex':       [qicons.logos.tripletex,
-                            'https://www.tripletex.no/']
+                            'https://www.tripletex.no/'],
+        'Google Chat':     [qicons.icons.very_happy,
+                            'https://chat.google.com/'],
+        ##'SpiceWorks':     [qicons.icons.very_happy,
+        ##                   'http://helpdesk:9675/dashboard'],
+        ##'Zabbix':     [qicons.icons.very_happy,
+        ##                   'http://helpdesk:9675/dashboard']
     },
-    'webpages': ['qWiki','Install','Licenses','Kutoppen Wiki','Elias Wiki','-','Tripletex']
+    'webpages': ['qWiki',
+                 'Sabeltann Wiki',
+                 'Kutoppen Wiki',
+                 'Elias Wiki',
+                 '-',
+                 'Install',
+                 'Licenses',
+                 #'Zabbix',
+                 #'SpiceWorks',
+                 '-',
+                 'Tripletex',
+                 'Google Chat',
+                 '-',
+                 'Rv Docs',
+                 'Qube Docs',
+                 ]
 }

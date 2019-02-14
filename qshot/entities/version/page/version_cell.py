@@ -1,15 +1,10 @@
 import time
 import datetime as dt
 import qshot
-from qshot.qt import QtCore, QtGui
-import qshot.lib.helpers as h
 import qshot.lib.qpath.pathstr as pathstr
 from qshot.qt.color import Color2
 import qshot.icons2 as qicons
-from qshot import Path
 import qshot.entities.version.summary as summary
-import qshot.loggers as loggers
-
 import qshot.qgrid2.data as qgrid_data
 import qshot.qgrid2.delegates as qgrid_delegates
 import qshot.qgrid2.columns as qgrid_columns
@@ -20,36 +15,16 @@ _COLORS = {
     'yellow': Color2('yellow')
 }
 
-_LAZY_VERSIONS = False
-_LAZY_ERRORS = False
-
-import qshot.loggers
-_LOGNAME = qshot.loggers.get_logname(__file__)
-NAG = qshot.loggers.annoying_logging['Version.cell']
-
-
-class TakeCodeCell(qgrid_data.Cell):
-	def setCellData(self):
-		tm = time.time()
-		import qshot.entities.version.page.version_columns as version_columns
-		try:
-			version_columns.TAKE_CODE_setDATA(self)
-		except:
-			self.value_display = self._rowSourceData['code']
-		self._cellTime = time.time()-tm
-
+import qshot.loggers2
+_LOGNAME = qshot.loggers2.getLogName(__file__)
+NAG = qshot.loggers2.annoying_logging['Version.cell']
 
 class VersionErrorsColumn(qgrid_columns.Column):
 	_defaults = {
 	    'datatype':   'str',
-	    #'name':       'version_errors',
-	    #'nicename':   'Render Errors',
 	    'html':       True,
 	    'wordwrap':   True,
-	    'editable':   False,
-	    #'FANCY_NEW': True,
-	    #'width': 230
-	    #` 'cellDelegateClass': qgrid_delegates.HtmlDelegate
+	    'editable':   False
 	}
 
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
@@ -66,8 +41,6 @@ class VersionErrorsColumn(qgrid_columns.Column):
 
 		if 'errors' in version:
 			qshot.RAISE_HELL('errors in version, should just be _errors?')
-		#	errors = version['errors']
-		#else:
 		errors = version['_errors']
 		if not version['_errors']:
 			return self._empty
@@ -95,7 +68,7 @@ class VersionErrorsColumn(qgrid_columns.Column):
 
 
 class VersionColumn(qgrid_columns.Column):
-	__debug = qshot.loggers.register_logger('qshot.entities.version.page.version_cell.VersionColumn').debug
+	__debug = qshot.loggers2.getLogger('qshot.entities.version.page.version_cell.VersionColumn').debug
 
 	_defaults = {
 	    'datatype':   'str',
@@ -105,10 +78,8 @@ class VersionColumn(qgrid_columns.Column):
 	    'wordwrap':   False,
 	    'editable':   False,
 	    'copyText':   False,
-	    #'FANCY_NEW':  True,
 	    'width':      230,
-	    'showCellTooltip':True,
-	    #` 'cellDelegateClass': qgrid_delegates.HtmlDelegate
+	    'showCellTooltip':True
 	}
 
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
@@ -131,7 +102,6 @@ class VersionColumn(qgrid_columns.Column):
 			        'sort':    'deferred_load',
 			        'hello':   'qewr2r21'
 			}
-		#print VERSION['code']
 
 		self.value = VERSION
 		self.value_sort,  self.value_display = '',''
@@ -167,59 +137,15 @@ class VersionColumn(qgrid_columns.Column):
 			}
 		return entry
 
-##	def get_version_summary(self, colConfigX, rowDataX):
-##		text = ''
-##		if 'versions' in rowDataX:
-##			all_versions = rowDataX['versions']
-##		else:
-##			all_versions = rowDataX[colConfigX.code]
-##
-##		text, data = summary.get_version_summary(rowDataX[colConfigX.code], all_versions)
-##		if NAG:
-##			self.__debug('Summary length: %i' % len(text))
-##		return text, data
-
-
 	def set_color(self):
 		if self.value and getattr(self.value, '_placeholder', None):
-			#if 'VERSION' in self.value_display:
 			self.textColor = _COLORS['grey']
-
 
 	def get_tooltip(self):
 		return summary.get_tooltip(self.value)
-##		self.__debug('')
-##		try:
-##			pth = Path(self.value['path_full'])
-##			parentdir = pth.parent
-##			filename = pth.name
-##			summary = self.value_display
-##			return '{parentdir}<br>{filename}<br>{summary}'\
-##		           .format(parentdir=pth.parent,
-##		                   filename=pth.name,
-##		                   summary=self.value_display)
-##		except Exception as err:
-##			return 'tooltip error:' + str(err)
-
 
 	def inject(self, value, *swallow):
-		# todo 2013: inject source data elsewhere! NO, self._rowSourceData is a COPY!
-##		try:
-##			self.__debug('inject version: %s %s' % (value['code'], value['id']))
-##		except:
-##			self.__debug('inject version')
 		self._rowSourceData['version_latest'] = value
-		#self.value = value
-		#self.setCellData(value)
-
-	def inject_take_shitbang(self, value):
-		# todo 2013: inject source data elsewhere! NO, self._rowSourceData is a COPY!
-		self.__debug(value)
-		self._rowSourceData['version_latest'] = value
-		self.value = value
-		if not self._lazySetData:
-			self.setCellData()
-
 
 
 class EntityCell(qgrid_data.Cell):
@@ -258,8 +184,6 @@ class VersionMasterDelegate(qgrid_delegates.CheckBoxDelegate):
 		                                    self._icons[step] )
 
 	def _get_master_icon(self, step):
-		#if step in ('layout','block','anim'):
-		#	icon = qicons.gui.checkbox_12_grey
 		if step in ('','none',None):
 			icon = qicons.gui.transparent
 		elif step in ('light','render'):
@@ -294,7 +218,8 @@ def _dataGetter_versionSize(itemX, rowObjectX, colConfigX, rowDataX):
 		else:
 			entry['group'] = sizestr.split('.')[0]+' gb'
 		entry['groupSort'] = value
-		return entry
+	return entry
+
 
 class VersionErrorCell(qgrid_data.Cell):
 	def set_data(self):
@@ -309,4 +234,3 @@ class VersionErrorCell(qgrid_data.Cell):
 
 		self._time = time.time()-tm
 		return self.value_display
-	setGridDatax = set_data

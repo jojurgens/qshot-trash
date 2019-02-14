@@ -6,9 +6,9 @@ Todo: Complete rewrite (none-GPL)
 __all__ = ['TextLineEditor', 'PlainTextEditor']
 
 from qshot.qt import QtCore, QtGui, Qt
-import qshot.configg.gui
-if qshot.configg.gui.SCHEME != 'light':
-	from qshot.configg.colors.dark_stylesheet import DARK_SCROLLBAR_MINIMAL
+import qshot.config._stupid_gui_config
+if qshot.config._stupid_gui_config.SCHEME != 'light':
+	from qshot.qt.style.stylesheet.dark_stylesheet import DARK_SCROLLBAR_MINIMAL
 
 
 import time
@@ -48,7 +48,7 @@ class PlainTextEditor(QtGui.QPlainTextEdit):#, AbstractCustomEditor):
 		else:
 			self.textChanged.connect(self._onTextChanged)
 		self.resize(222,222) # huh?
-		if qshot.configg.gui.SCHEME != 'light':
+		if qshot.config._stupid_gui_config.SCHEME != 'light':
 			self.setStyleSheet(DARK_SCROLLBAR_MINIMAL)
 
 	def _onTextChanged(self, *x):

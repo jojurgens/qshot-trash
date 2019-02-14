@@ -8,8 +8,8 @@ from qshot.qt.QtCore import QSize
 from qshot.qt.QtGui import QColor, QPen, QBrush
 from qshot.qt.color import Color2
 import qshot.icons2 as qicons
-import qshot.config_tasks as config_tasks
-import qshot.configg.gui as config_gui
+import qshot.config.tasks as config_tasks
+import qshot.config._stupid_gui_config as config_gui
 import qshot.qgrid2.delegates as qgrid_delegates
 from qshot.entities.note import ENABLE_NOTE_STATUS
 import qshot.gui.columns.icon_columns as icon_columns
@@ -281,12 +281,16 @@ class NoteSummaryDelegate(NoteIconDelegate):
 	def _drawSubjectText(self, painter, rowdata, r, x, y, align, rightIconOffset, step):
 		subject = rowdata['subject']
 		if subject:
+			# Capitalize unless it's all caps already
+			##if not all([x in list(u'ABCDEFGHIJKLMNOPQRSTUVWXYÆØÅ,.- ') for x in x)
 			subject = subject.capitalize()
 		elif rowdata['step']:
 			subject = rowdata['step'].capitalize()
 
 		if 'SEQNOTE_ON_SHOTS' in rowdata:
 			subject = '%s: %s' % (rowdata['SEQNOTE_ON_SHOTS'], subject)
+		elif 'SHOTNOTE_ON_SEQ' in rowdata:
+			subject = '%s: %s' % (rowdata['link_code'], subject)
 
 		rightTextOffset = self.subjectFontMetrics.width(rowdata['author'])
 		rightTextStart = r-rightTextOffset-rightIconOffset
@@ -335,6 +339,8 @@ def _delegate_init(self, *args, **kwargs):
 
 def _delegate_sizeHint(self, option, index):
 	item = index.internalPointer()
+	if item.isGroupingRow: # This must be at beginning of all sizeHint methods
+		return QtCore.QSize(1, self._groupRow_height)
 	if self.compact:
 		return QSize(1, 25)
 	elif item.itemRowSourceData and item.itemRowSourceData['content']:

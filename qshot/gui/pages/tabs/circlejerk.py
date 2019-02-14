@@ -2,7 +2,6 @@
 Goddamn circular import problems
 """
 import qshot
-import qshot.config2.gui as guiconfig
 
 LOAD_ALL = False
 LOAD_FIRST = True
@@ -37,7 +36,7 @@ class TABNAMES:
 # goddamn circular import - fix later
 SPACE = 0
 _GALLERY = qshot.constants.GALLERY
-_SPLITTABWIDGET = guiconfig.splitTabWidget
+_SPLITTABWIDGET = qshot.QT_VERSION != 'PyQt5'
 
 if _SPLITTABWIDGET:
 	from qshot.qt.widgets.splitTabWidget import SplitTabWidget, _TabWidget

@@ -16,8 +16,7 @@ import datetime
 import qshot.api as api
 import qshot.sql.model as m
 import qshot.reader_new as read3
-import qshot.thumbnail_party as thumbnail_party
-import qshot._shameful_hacks as shame
+import qshot.thumbnail as thumbnail
 
 def go_baby(projectname):
 	seqs = api.find('Sequence', project=projectname)
@@ -47,7 +46,7 @@ def go_baby(projectname):
 			if len(shot_thumbnails)<3:
 				continue
 
-		thumbpath = shame.thumbnail_path_2015('Sequence', seq.projectname, seq.id)
+		thumbpath = thumbnail.thumbnail_path_2015('Sequence', seq.projectname, seq.id)
 		#filmstrip_path = (thumbdir+'/'+thumbfile.format('jpg')).replace('//','/')
 		filmstrip_path  = Path(thumbpath['path']).parent / seq.code+'_filmstrip_%i.jpg'
 		#filmstrip_path = '%s/%s_filmstrip_%s.jpg' % (filmstrip_path, seq.code, '%i')
@@ -56,7 +55,7 @@ def go_baby(projectname):
 		sourcefiles = [t['thumbnail_path'] % 320 for t in shot_thumbnails]
 
 		print 'SEQ %s - %s shots > %s' % (seq.code, len(sourcefiles), filmstrip_path)
-		strip = thumbnail_party.filmstrip_montage(None, 320, 180, sourcefiles, filmstrip_path % 320)
+		strip = thumbnail.filmstrip_montage(None, 320, 180, sourcefiles, filmstrip_path % 320)
 
 		seq_thumbnail['filmstrip_frames'] = len(sourcefiles)
 		seq_thumbnail['filmstrip_gapsize'] = None

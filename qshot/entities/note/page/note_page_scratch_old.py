@@ -4,10 +4,10 @@ import warnings
 import qshot
 import qshot.sql.helpers as sqh
 import qshot.sql.session as session
-import qshot.configg.gui as CONFIG2
+import qshot.config._stupid_gui_config as CONFIG2
 
-from qshot.loggers import get_logname, register_logger, print_calls
-_logger = register_logger(get_logname(__file__))
+from qshot.loggers2 import getLogName, getLogger, print_calls
+_logger = getLogger(getLogName(__file__))
 LOG = _logger.debug
 
 """SLIGHT MISMATCH
@@ -158,10 +158,7 @@ def find_notes_old(widget, filters=None, columns=COLUMNS, scoped_session=False,
 			query += '\tAND (Note.closed = 0 OR Note.closed IS NULL)\n'
 
 		if filters['active_projects']:
-			if user=='Jo':
-				query += "\tAND (Project_1.status = 'active' OR Project_1.id IN (98,943))\n"
-			else:
-				query += "\tAND Project_1.status = 'active'\n"
+			query += "\tAND Project_1.status = 'active'\n"
 
 	if qshot._LOCATION == 'animando':
 		query += "\tAND Project_1.tag_str = 'animando'\n"

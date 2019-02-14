@@ -144,7 +144,7 @@ class LogListModel(QtCore.QAbstractItemModel):
 			result = 'Logger name'
 		return result
 
-	def register_logger(self, name):
+	def getLogger(self, name):
 		if name in self._registry:
 			result = self._registry[name]
 		else:
@@ -153,7 +153,7 @@ class LogListModel(QtCore.QAbstractItemModel):
 			if len(parts) == 1:
 				parent = self._root
 			else:
-				parent = self.register_logger(parts[0])
+				parent = self.getLogger(parts[0])
 			pindex = self.createIndex(0, 0, parent)
 			names = [c.name for c in parent.children]
 			pos = bisect.bisect(names, nodename)
@@ -771,7 +771,7 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 		self._log.debug('')
 		self.recordModel.add_record(record)
 		tmodel = self.logListModel
-		tmodel.register_logger(record.name)
+		tmodel.getLogger(record.name)
 		self.validate()
 
 	def on_record(self, record):

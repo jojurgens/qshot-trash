@@ -25,8 +25,8 @@ from qshot.lib.dicts import odict
 if not 'qPlayer_clipTransparency' in p.optionVar:
 	p.optionVar['qPlayer_clipTransparency'] = 0.999
 
-import qshot.loggers as _loggers
-_logger = _loggers.register_logger('qshot.programs.maya.commands')
+import qshot.loggers2 as _loggers
+_logger = _loggers.getLogger('qshot.programs.maya.commands')
 INFO, DEBUG = _logger.info, _logger.debug
 DEBUG2 = lambda x: x
 

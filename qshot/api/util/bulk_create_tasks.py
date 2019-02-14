@@ -5,7 +5,7 @@ import sys
 sys.path.append(r'c:\qvisten_pipeline\qshot-dev')
 from qshot.api.find import find
 from qshot.api.task import create_task
-from qshot.config_tasks import get_steps3
+from qshot.config.tasks import get_steps3
 
 ENTITY_TYPE = 'Asset'
 PROJECTNAME = 'sabeltann'

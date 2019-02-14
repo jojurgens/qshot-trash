@@ -5,8 +5,8 @@ import warnings
 from warnings import warn
 ttm = time.time
 
-import qshot.loggers as _loggers
-_LOGNAME = _loggers.get_logname(__file__)
+import qshot.loggers2 as _loggers
+_LOGNAME = _loggers.getLogName(__file__)
 _time_load = _loggers._time_load
 
 from qshot.qt import QtCore, QtGui, BlockAppSignals
@@ -15,7 +15,7 @@ Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
 import qshot
 from qshot import constants as c
 import qshot.application
-import qshot.configg.gui as GUI_CONFIG
+import qshot.config._stupid_gui_config as GUI_CONFIG
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.stateful
 import qshot.qt.qtwidgets2 as qtw2
@@ -190,7 +190,7 @@ class PanelManager(object):
 
 
 class LazyWidget(QtGui.QWidget):
-	__log = _loggers.register_logger(_LOGNAME+'.LazyWidget')
+	__log = _loggers.getLogger(_LOGNAME+'.LazyWidget')
 
 	def __init__(self, parent, build_method):
 		super(LazyWidget, self).__init__(parent)
@@ -220,7 +220,7 @@ class LazyWidget(QtGui.QWidget):
 
 
 class EntityPage_Gui(object):
-	__log = _loggers.register_logger(_LOGNAME+'.EntityPage_Gui')
+	__log = _loggers.getLogger(_LOGNAME+'.EntityPage_Gui')
 
 	def __init__(self, page, APPX, parentName2018):
 		self.page = page
@@ -473,9 +473,6 @@ class EntityPage_Gui(object):
 		# HACK $$af213: The search lineEdit and button are built by
 		# page_layout.SideBarWidget, but then they're connected to the sidebar by
 		# entity_page._build_sidebar()
-		#sidebar.SEARCH_FIELD_UGLY_HACK = self.page_layout.sidebarParent.search_lineedit_UGLY
-		##if qshot.EXECUTABLE == 'rv': # possible conflict w 2.3.8
-		##	sidebar.mainLayout.insertWidget(0, self.page_layout.sidebarParent.search_frame)
 		b = sidebar.SEARCH_BUTTON_UGLY_HACK = self.page_layout.sidebarParent.searchButton_UGLY
 
 		b.menu.copyLink_all.connect(
@@ -801,7 +798,13 @@ class EntityPage_Gui(object):
 		return self.config_page['is_subtab']
 
 	def hasMainTabs(self):
-		return GUI_CONFIG.hasMainTabs(self.config_page)
+		cnf = self.config_page
+		if cnf['page_type']=='Shot'\
+		   and not cnf['is_subtab']:
+			return cnf['projectname'] in ('solan2','solan3','hakkebakke', 'odd','knutsen2',
+			                              'hakkebakke_purgatory', 'solan3_purgatory',
+			                              'sabeltann', 'qshot_test_project', 'kutoppen')
+		return False
 
 	def currentMainTab(self, errors='ignore'):
 		# This is so ugly it gives me nose bleeds. But everything having

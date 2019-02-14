@@ -79,7 +79,7 @@ import qshot.sql.events
 
 
 def find_entities_without_tasks(entity_type, projectname):
-	from qshot.config_tasks import get_steps3
+	from qshot.config.tasks import get_steps3
 	steps = get_steps3(entity_type, projectname)
 	steps = [x.code for x in steps]
 	for crap in ('animatic','editorial'):

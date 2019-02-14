@@ -15,12 +15,12 @@ QtCore, QtGui = Qc, Qu
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 from qshot.qt.qthelpers import makeAction
-import qshot.loggers
+import qshot.loggers2
 import qshot.config as CONFIG
 import qshot.gui.menus
 import qshot.entities.take.page.take_actions as take_actions
 import qshot.entities.take.page.take_actions as ac
-import qshot.help
+import qshot.gui.tooltips
 import qshot.entities.take.page.take_actions as ac
 
 TAKE_RESIZE = False
@@ -34,7 +34,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	switch_to = QtCore.Signal(unicode)
 
 	__logname = 'qgui.menus.ViewContextMenu'
-	__debug = qshot.loggers.register_logger(__logname).debug
+	__debug = qshot.loggers2.getLogger(__logname).debug
 
 	def add_items(self):
 		self.__debug('')
@@ -204,7 +204,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				   lambda: self.signal_command.emit('open_dir_signalBanana', {}),
 				   #single_selection_only = False,
 				   icon = qicons2.apps.dragon_framefolder_16,
-				   tooltip = qshot.help.take_open_dragon_folder)
+				   tooltip = qshot.gui.tooltips.take_open_dragon_folder)
 
 	if TAKE_RESIZE:
 		def convert_take(self, *x):

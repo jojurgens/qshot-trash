@@ -23,7 +23,7 @@ import qshot.sql.events
 
 from .cache import ProjectCache
 
-from qshot.config_tasks import STATUSES, get_steps_all
+from qshot.config.tasks import STATUSES, get_steps_all
 STEPS = get_steps_all()
 
 ##    'project_gallery-add': [
@@ -633,7 +633,7 @@ def _get_step_name(code):
 ##from qshot.sql.helpers import execute
 ##from qshot.api.cache import ProjectCache
 ##from qshot.sql.model import Activity
-##from qshot.config_tasks import STATUSES, get_steps_all
+##from qshot.config.tasks import STATUSES, get_steps_all
 ##STEPS = get_steps_all()
 
 class TaskStatus(object):

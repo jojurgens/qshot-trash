@@ -4,8 +4,8 @@ import qshot.qt.qthelpers as qth
 import qshot.gui.widgets as widgets
 import qshot.api.db as db
 import qshot.config as CONFIG
-from qshot.loggers import register_logger, get_logname
-_LOGNAME = get_logname(__file__)
+from qshot.loggers2 import getLogger, getLogName
+_LOGNAME = getLogName(__file__)
 
 
 class AssetFileTypes(object):
@@ -168,7 +168,7 @@ class VersionCombo(widgets.EntityCombo2):
 		self.view().setMinimumHeight(height)
 
 import qshot.gui.widgets as entity_widgets
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 
 class GalleryStepMenu(entity_widgets.EntityMenu):
 	def __init__(self, parent, entities):

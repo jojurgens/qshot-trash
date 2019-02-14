@@ -29,13 +29,14 @@ LOG = _loggers.getLogger(_LOGNAME)
 
 
 if appconfig.SEPARATE_APP:
-	_base_class = qshot.core.BaseApplication
+	import app_base
+	_base_class = app_base.BaseApplication
 else:
 	_base_class = qshot.core.Application
 
 class MsSyncApp(_base_class):
 	id_2018 = ['MsSync', __version__]
-	_log = _loggers.register_logger(_LOGNAME+'.APP')
+	_log = _loggers.getLogger(_LOGNAME+'.APP')
 
 	_show_messages = {
         'tasklist_qshot_id': qshot.DEV,
@@ -243,7 +244,7 @@ class MsGuiApp(qshot.core.Application):
 	id_2018 = ['MsSync', '%s/gui' % __version__]
 
 	__version__ = qshot.__id__
-	_log = _loggers.register_logger(_loggers.get_logname(__file__)+'.MsGuiApp')
+	_log = _loggers.getLogger(_loggers.getLogName(__file__)+'.MsGuiApp')
 
 	if appconfig.APP_PREFS:
 		_preference_defaults = {
@@ -378,9 +379,3 @@ def launch(parent=None, splashscreen=None):
 		APPX.gui.show_error(gui._errorMessage, 'Nope, Sorry...')
 		del(gui._errorMessage)
 	return APPX, gui
-
-if __name__=='__main__':
-	appx, gui = launch(None, _splashscreen)
-	import qshot.lib.debug
-	qshot.lib.debug.show_logwindow()
-	appx.gui._GUI_exec_()

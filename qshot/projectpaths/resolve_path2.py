@@ -37,48 +37,13 @@ def resolve_path(what, path=''):
 	elif what in ('assettype', 'asset_type'):
 		return asset_type(path)
 	elif what == 'asset':
-		return asset(path)
+		return _resolve_asset(path)
 	elif what == 'sequence':
-		return sequence(path)
+		return _resolve_sequence(path)
 	elif what == 'shot':
-		return shot(path)
+		return _resolve_shot(path)
 	else:
 		raise ResolveError(what)
-
-##def split_path(what, path):
-##	what = what.lower()
-##	if what == 'project':
-##		return split_project(path)
-##	elif what == 'asset_root':
-##		return split_asset_root(path)
-##	elif what == 'footage':
-##		return split_footage(path)
-##	elif what == 'sequence':
-##		return split_sequence(path)
-##	else:
-##		raise ResolveError(what)
-##
-##def chop_path(what, path):
-##	what = what.lower()
-##	if what == 'project':
-##		return chop_project(path)
-##	elif what == 'asset_root':
-##		return chop_asset_root(path)
-##	elif what == 'footage':
-##		return chop_footage(path)
-##	elif what == 'sequence':
-##		return chop_sequence(path)
-##	else:
-##		raise ResolveError(what)
-
-
-##def _api(entity_type, code_or_id, project=None):
-##	from qshot.api.find import find
-##	return find(entity_type, arg, project)
-##
-##def _sql(entity_type, code_or_id, project=None):
-##	import qshot.api._base as api_base
-##	return api_base.resolve(entity_type, code_or_id, project)
 
 def _normpath(path, fslash=True):
 	# todo: Handle unc paths
@@ -148,33 +113,8 @@ def project(path, projectdir=''):
 		projectname = path.split('/')[1]
 	return projectname
 
-##def guess_project(path):
-##	path = Path(_normpath(path))
-##	# walk up in hierarchy and look for the banana
-##	#possible_dirs = [(('asset','assets'), True), ('dailies', False),
-##	#               ('documents','e
-##	"""
-##	asset/assets
-##	dailies
-##	documents
-##	footage
-##	edit/editorial
-##	footage
-##	promotion_presentation
-##	preproduction
-##	"""
-##	matches = 0
-##	if matches > 5:
-##		return True
-
-if __name__=='__main__':
-	# how the hell to do this without db or folder lookup for none-standard paths
-	print project('N:/knutsen/asset/char/bob/model/dev/bob_model.ma')
-	print project('S:/pipeline/test_projects/qshot_test_project/asset/char/bob/model/dev/bob_model.ma')
-	print project('C:/qvisten/solan2/asset/char/bob/model/dev/bob_model.ma')
-	#os.environ['PROJECTDIR'] = 'S:/pipeline/test_projects/qshot_test_project'
-	#print project('S:/pipeline/test_projects/qshot_test_project/asset/char/bob/model/dev/bob_model.ma')
-
+def _resolve_projectname(*args, **kwarg): #
+	return project(*args, **kwarg)
 
 def split_project(path, projectdir=''):
 	"""Splits the path after the project root folder. ::
@@ -244,7 +184,7 @@ def asset(path):
 	if len(xpath) < 2:
 		raise ResolveError("Could not extract asset name from path '%s'" % path)
 	return xpath[1]
-
+_resolve_asset = asset
 
 def asset_step(path, projectname='', errors=ERROR_LEVEL):#, project_steps_only=False):
 	"""Extracts the pipeline step from an asset path. Returns a ``qshot.Step`` object,
@@ -258,7 +198,7 @@ def asset_step(path, projectname='', errors=ERROR_LEVEL):#, project_steps_only=F
 	   >>> step.icon
 	   Icon(u'c:\\qvisten_pipeline\\qshot-dev\\icons\\qshot\\step\\model.png')
 	"""
-	from qshot.config_tasks import get_steps3, get_steps_all
+	from qshot.config.tasks import get_steps3, get_steps_all
 	projectname = projectname or project(path)
 
 ##	steps = [get_steps3('Asset', projectname) if project_steps_only\
@@ -278,7 +218,6 @@ def _handle_error(level, message):
 	elif level in ('warn','warning'):
 		warnings.warn(message)
 
-
 def is_asset(path):
 	try:
 		asset(path)
@@ -286,64 +225,63 @@ def is_asset(path):
 	except ResolveError:
 		return False
 
-
-if __name__=='__main__':
-	step = asset_step('C:/elis/asset/char/bobby/model')
-	step
-
-
-if __name__=='__main__':
-	assert asset('C:/myProject/asset/char/bobby/') == 'bobby'
-
-
 def __seq_shot(): pass
 
-def split_footage(path):
-	"""Returns the remainder of the path after the footage root folder.::
+def split_sequence_root(path):
+	"""Returns the remainder of the path after the footage or output folder.::
 
-	>>> split_footage('N:/knutsen/footage/q001.0')
-	'q001.0'
-	[Path('N:/knutsen/footage'), 'q001.0']
+	>>> split_sequence_root('N:/sabeltann/footage/q001.0')
+	[Path(u'N:/sabeltann/footage'), 'q001.0']
+	...
+	>>> split_sequence_root('N:/sabeltann/output/q001.0/shots/q001.0_s001.0')
+	[Path(u'N:/sabeltann/output'), 'q001.0/shots/q001.0_s001.0']
 	"""
-	pathx = split_project(path)
-	if not pathx[1].lower().startswith('footage/'):
-		raise ResolveError("Failed to split on footage folder in path '%s'" % path)
-	return [Path(pathx[0], pathx[1][:7], pathx[1][8:])]
-##	return '/'.join(pathx.split('/')[1:])
-
+	path = _normpath(path)
+	tokens = None
+	for x in ('footage', 'output'):
+		y = '/%s/' % x
+		if y in path:
+			tokens = path.split(y)
+			tokens[0] += '/'+x
+			break
+	if tokens:
+		return [Path(tokens[0]).fslash, tokens[1]]
+	return [None, None]
 
 def split_sequence(path):
 	# project/footage/seq
-	pathx = split_footage(path)
-	if not pathx[1].startswith('q'):
+	root, remain = split_sequence_root(path)
+	if root is None and remain is None:
+		return [None, None]
+	if not remain.startswith('q'):
 		raise ResolveError(path)
-	split_seq = pathx[1].split('/')
-	return [pathx[0] / split_seq[0], '/'.join(split_seq[1:])]
-
+	split_seq = remain.split('/')
+	return [Path(root, split_seq[0]).fslash, '/'.join(split_seq[1:])]
 
 def sequence(path):
 	# project/footage/seq
-	pathx = split_footage(path)[1]
+	pathx = split_sequence_root(path)[1]
+	if pathx is None:
+		return None
 	if not pathx.startswith('q'):
 		raise ResolveError("Assumed sequence name does not start with 'q'")
 	return pathx.split('/')[0]
-
+_resolve_sequence = sequence
 
 def is_sequence(path):
 	try:
-		shot(path)
+		_resolve_shot(path)
 		return False
 	except ResolveError:
 		try:
-			sequence(path)
-			return True
+			return sequence(path) is not None
 		except ResolveError:
 			return False
 	raise ResolveError('shouldnt have made it this far!')
 
 def scene(path):
 	"""Get the scene name from a file name. Given path must be an scene file"""
-	import qshot.config_tasks as config_tasks
+	import qshot.config.tasks as config_tasks
 	steps = config_tasks.get_steps3('Shot', '', False)
 	steps = [st['code'] for st in steps]
 	name = Path(path).stem
@@ -351,22 +289,15 @@ def scene(path):
 		name = name.replace('_'+step, '')
 	return name
 
-def shotname(path):
-	"""Lordie Lord, I'm pretty sure I've written this already, but forgot where"""
-	tokens = Path(path).splitall()
-	from fnmatch import fnmatch
-	for t in tokens:
-		if fnmatch(t, 'q*.*_s*.*'):
-			return '_'.join(t.split('_')[:2])
-	raise ResolveError("Failed to extract shot name from path '%s'" % path)
-
 def seqname(path):
 	return shotname(path).split('_')[0]
 
-#path = ('N:/kutoppen/editorial/sequences/q001.0/shots/anim/q001.0_s001.0_anim.mov')
-
 def shot(path):
 	"""Extracts the shot name from a path.
+
+	This splits the path and looks for the shotname in certain places.
+	`shotname` will find it anywhere in path. Stupid mess,. Should probably
+	use regex. DAMNIT
 
 	This understand both seq/shot and seq/shots/shot, but will fail if
 	the shot folder is directly under the footage folder. ::
@@ -391,30 +322,23 @@ def shot(path):
 	if not shotname.startswith(('q','s')):
 		raise ResolveError("Assumed shot name does not start with 'q' or 's'")
 	return shotname
+_resolve_shot = shot # lambda *x, **xx: shot(*x, **xx)
+
+def shotname(path):
+	"""Man this sucks - just use a regex"""
+	tokens = Path(path).splitall()
+	from fnmatch import fnmatch
+	for t in tokens:
+		if fnmatch(t, 'q*.*_s*.*'):
+			return '_'.join(t.split('_')[:2])
+	raise ResolveError("Failed to extract shot name from path '%s'" % path)
+
+_resolve_shotname = shotname # lambda *x, **xx: shotname(*x, **xx)
+
 
 def is_shot(path):
 	try:
-		shot(path)
-		return True
+		s = _resolve_shot(path)
+		return s != ''
 	except ResolveError:
 		return False
-### lazy bastards who can't be bothered to type [1]
-##def chop_project(path, projectdir=''):
-##	"""Returns the remainder of the path after the project root folder. ::
-##
-##       >>> chop_project('N:/knutsen/footage/q001.0/shots')
-##       'footage/q001.0/shots'
-##       ...
-##       >>> chop_project('s:/folder/something/test_projects/myTestProject/asset/char/bob/',
-##       ... 	             r'S:\folder\something\test_projects/myTestProject')
-##       'asset/char/bob/'
-##	"""
-##	return split_project(path, projectdir)[1]
-##
-##if __name__=='__main__':
-##	print chop_project('s:/folder/something/test_projects/qshot_test_project/asset/char/bob/',
-##	                   r'S:\folder\something\test_projects/qshot_test_project')
-##	print chop_project('asset/char/bob/model/dev/bob_model.ma',
-##	                   u'S:/pipeline/test_projects/qshot_test_project')
-##def chop_asset_root(path):
-##	return split_asset_root(path)[1]

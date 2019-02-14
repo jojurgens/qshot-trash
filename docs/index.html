@@ -90,6 +90,9 @@ $(document).ready(function() {
     $('#showmenu8').click(function() {
             $('.menu8').slideToggle("fast");
     });
+    $('#showmenu9').click(function() {
+            $('.menu9').slideToggle("fast");
+    });
 });
 </script>
 </head>
@@ -129,9 +132,105 @@ FISK FJERT KUK
   	<img src="../icons/gui/transparent.png" width="10" height="10"> | <img src="../icons/gui/transparent.png" width="10" height="10">
     <a href="changelog.html">Change Log</a>
 <br>
-
 <br>
+<!-- end top links-->
+
+<h1>Qshot 3.0 beta 45</h1>
+<b> January 29, 2019</b><br>
+<p>Fixed Rv playback</p>
+
+<b> January 10, 2019</b><br>
+<ul>
+  <li>Insane amount of cleaning and deprecating old trash code</li>
+  <li> Bugfixes all over the place</li>
+  <li> Projectpaths improvements</li>
+  <li> Cleaned and improved Qube scripts, Qube job caching, Render page</li>
+  <li> Maintenance/cron jobs</li>
+</ul>
+
+
+
+<div id="showmenu7" width=999>
+  <i><img src="../icons/shotgun/status/icon_dlvr.png" width="14" height="14">
+  Show complete list of changes</i></div>
+<div class="menu7" style="display: none;">
+  <pre style="background-color:rgb(51,51,51); font-size:11px" >
+
+**Qube**
+* Render page fixes
+* Qube scripts fixes
+* Qube caching mega cleanup
+* Set Memory: Don't lower value on jobs with no completed frames
+* Moved Qube delegate/colors
+* Updated extract_jobinfo for Qshot gui on Sabeltann;
+  moved silly setting of names to set_memory_restrictions.py
+* Combined Qube setting memory restriction and job name.
+  Doesn't use extract_jobinfo.py
+* Updated scripts for resolving project/entity from Qube job name
+* Qube JobName: Pass either jobinfo (result from extract_jobinfo) or just job ids
+
+**Gui**
+* process_dialog - cleaning, RenderPage toolbar uses it for calling qube_cache
+* ShotPage version filters - limit to step
+* Week dataSetter
+* QLoad in Qshot - hide bottom tabs
+* Main Qshot app can init Qload app and pass commands to it (used for explorer Maya commands)
+* App.context tweaks; show in Qshot window titlebar
+* NoteCount column/delegate
+* Fixed PriorityDelegate being horribly slow
+* MainWindow._dialogs
+* Shot Qube filterBox - also filter by render type; better combo
+
+**ProjectPaths**
+* resolve_path function names
+* Replacing things w assetpath2, resolve2
+* projectpaths cleaning
+* context tests
+* context: Simplified _extract_from_path(); resolve_entity()
+* Cleanup launching Maya files; deprecated bats
+* resolve path: Replaced split_footage() with split_sequence_root()
+* Deleted resolve_path3.py - stupid attempt at relying on config files in file system for resolving entities to paths
+* Projectpaths tests
+
+**Takin' out the trash**
+* Deleted Qgrid 1, darkscheme_standalone, Subversion stuff, Shotgun stuff,
+  maya_standalone, Gallery Qube functionality, Qube things from Elias,
+  shameful_hacks.py
+* Moved scripts to qshot.config, qshot.config.tasks, stylesheet stuff
+* Removed MovieDrop, Hiero scripts
+* Moved help/tooltips
+* Thumbnail Party
+ </PRE> </div>
+
+
+
+
+<h1>Qshot 2.7.6</h1>
+<p><b> December 18</b></p>
+<p><img src="images/2.7/seqnotes.png" width="326" height="247" alt=""/></p>
+<p>Made it possible to see all notes on shots while on the sequence page, That way, you won't need to click through 40 shots to make sure you've read all relevant notes while working on a sequence. </p>
+<p><img src="images/2.7/seq_notecount.png" width="212" height="142" alt=""/><br>
+  <br>
+  Also showing combined number of open shot notes on each sequence
+</p>
+<img src="images/2.7/note_datesearch.png" width="355" height="418" alt=""/><br>
+When on the main note page, you can search for notes by date - in addition to the usual project asset/shot name, authotr and text filters
+
 <h1>Qshot 3.0 beta 44</h1>
+<b>December 18</b>
+<ul>
+  <li>Added columns for Cloth off, Hands off, Sword off. </li>
+  <li>Asset column colors (vfx, vehicles, setdress etc)</li>
+  <li>Bugfixes</li>
+</ul>
+
+<b>December 11</b>
+<p><br>
+<img src="images/3.0/note_filterdate_groupby.jpg" width="400" height="265" alt=""/></p>
+<ul>
+  <li>Filter notes by date on Note page. </li>
+  <li> Group by Link (the asset, seq or shot that the note belongs to) or Sequence (the sequence that the linked shot belongs to)</li>
+</ul>
 <b>December 4</b>
 <ul>
   <li>Improvements to systems for file and folder structure. </li>
@@ -149,6 +248,18 @@ FISK FJERT KUK
   <li>Fixed dragging images to gallery. </li>
 </ul>
 <br>
+
+<h1>Qshot 2.7.5</h1>
+<p><b> December 5</b></p>
+<ul>
+  <li>Drag and drop files from Gallery to desktop.
+
+  </li>
+  <li>Copy Rv link in gallery.</li>
+  <li>Tweaks and bugfixes.</li>
+</ul>
+
+
 <h1>Qshot 3.0 beta 42	</h1>
 <b>November 16 - beta 42e</b>
 <ul>
@@ -261,8 +372,18 @@ QGRID
 * Chop off seconds from string when more than a minute or whatev
  </PRE> </div>
 
+<p><b> December 5</b></p>
+<ul>
+  <li>Drag and drop files from Gallery to desktop.
+
+  </li>
+  <li>Copy Rv link in gallery.</li>
+  <li>Tweaks and bugfixes.</li>
+</ul>
+
+
 <h1>Qshot 2.7.4</h1>
-<p><b> Monday, Oct 15: </b></p>
+<p><b> Oct 15: </b></p>
 <p>Fixed a bug that made Qshot sometimes select the wrong
 version when playback has been set to <em> Date</em> or<em> Step</em>.</p>
 <p><img src="images/2.7/versioon_datefilters.gif" width="200" height="112" alt=""/></p>

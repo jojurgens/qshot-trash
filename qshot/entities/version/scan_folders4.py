@@ -25,8 +25,8 @@ import qshot.lib.qpath.imseq_fast as qpath_imseq
 import qshot.sql.model as m
 import qshot.thumbnail
 
-from qshot.loggers import register_logger, get_logname
-LOG = register_logger(get_logname(__file__))
+from qshot.loggers2 import getLogger, getLogName
+LOG = getLogger(getLogName(__file__))
 
 FILETYPES = ('exr', 'dpx', 'jpg', 'jpeg', 'png',
              'tga',  'cr2', 'nef', 'tif', 'tiff') #  todo: move to config
@@ -57,7 +57,7 @@ def CODE(projectname, step, shotname, path):
 	"""	Big and messy function that figures out the name, code and layer for given
 	version. This contains a lot of obsolete code from Knutsen, and needs a
 	big cleanup as soon as possible"""
-	if step in ('cache_anim', 'assetsim'):
+	if step in ('cache_anim', 'assetsim', 'hairsim', 'clothsim', 'slap'):
 		path = Path(path)
 		return path.split('/')[-3], path.stem.split('.%0')[0], 'main'
 
@@ -232,7 +232,7 @@ class SearchShotFolder(object):
 
 				# NEWSTRUCTURE Here we start switching over to the new system.
 				# This is gonna be a mess
-				if self.step in ('vfx', 'assetsim'):
+				if self.step in ('vfx', 'assetsim', 'hairsim', 'clothsim'):
 					LOG.nag2('Cheap vfx/assetsim hack')
 					tpl = tpl.split('/{layer}-VERSION')[0]
 
@@ -282,7 +282,7 @@ class SearchShotFolder(object):
 					render_subdirs = renderdir.dirs() # where exactly do we do name matching - maybe have project hooks
 
 					# NEWSTRUCTURE
-					if self.step in ('vfx', 'assetsim'):
+					if self.step in ('vfx', 'assetsim', 'clothsim', 'hairsim'): # dammit, need a config for this!
 						subdirs2 = []
 						for subdir in render_subdirs:
 							if (subdir / 'preview').exists():
@@ -549,7 +549,7 @@ def extract_render_passes(imseqs):
 
 
 ##@_timing
-def _path_banana(projectdir, path_full):
+def _make_path_relative(projectdir, path_full):
 	path_root = projectdir
 	path_full = path_full.replace('\\','/')
 	if path_root not in path_full:
@@ -609,7 +609,7 @@ def save_versions(projectdir,
 	del(db_versions)
 
 	for v in versions_on_disk:
-		v.path_root, v.path_base = _path_banana(projectdir, v.path_full)
+		v.path_root, v.path_base = _make_path_relative(projectdir, v.path_full)
 
 		# todo 2014-10-03 normalize, use some qpath.compare function?
 		db_version = db_version_dict.get(v.path_base.lower())
@@ -652,7 +652,8 @@ def save_versions(projectdir,
 				Version.session.add(db_version)
 		else:
 			LOG.important('Update version %s' % db_version)
-			if RENAME_VERSIONS:
+			if RENAME_VERSIONS \
+			   and any([x in db_version.code for x in ('assetsim', 'clothsim', 'hairsim')]):
 				name, code, layer = CODE(v.metadata['projectname'], step,
 				                         v.metadata['shotname'], v.path_base)
 				db_version.code = code
@@ -689,6 +690,14 @@ def save_versions(projectdir,
 			if db_version.sequence_id != shot.sequence_id:
 				version_args['sequence_id'] = shot.sequence_id
 				UPDATES.append(['sequence_id', shot.sequence_id])
+
+		if os.getenv('QBJOBID'):
+			if db_version.comment:
+				comments = db_version.comment.split(';')
+			else:
+				comments = []
+			comments.append('job:%s' % os.getenv('QBJOBID'))
+			version_args['comment'] = ';'.join(sorted(set(comments)))
 
 		if 'sequence' in version_args and 'sequence_id' in version_args and not sequence:
 			# old bugfix - what the hell is this for
@@ -983,7 +992,7 @@ def scan_shot(project,
 		callback_after(shot, db_versions)
 
 	if create_thumbnails or refresh_thumbnail:
-		import qshot.thumbnail_party as thumbnail_party
+		import qshot.thumbnail as thumbnail_party
 		for version in db_versions:
 			LOG.debug('Call create_filmstrip')
 			thumbnail_party.create_filmstrip([version],

@@ -10,8 +10,8 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.config as QCONFIG
-import qshot.configg.gui as config_gui
-import qshot.config2.color as colorconf
+import qshot.config._stupid_gui_config as config_gui
+import qshot.qt.style.config.color as colorconf
 
 import menus as qgrid_menus
 
@@ -370,7 +370,7 @@ class ViewWidgetMenu(QtGui.QMenu):
 
 
 def set_view_icon(button, icon_on, icon_disabled='', size=_ICON_SIZE):
-	icondir = qshot.ROOT + '/qgrid/icons/' + ('10/','16/')[size=='large']
+	icondir = qshot.ROOT + '/qgrid2/icons/' + ('10/','16/')[size=='large']
 	icon = qicons.Icon(icondir+icon_on)
 	if qshot.core.SCHEME=='light':
 		image = icon.getQImage()

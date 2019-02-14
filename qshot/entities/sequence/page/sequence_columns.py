@@ -1,7 +1,7 @@
 import sys
 import qshot
 import qshot.config as CONFIG
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 import qshot.gui.columns.icon_columns as icon_columns
 import qshot.gui.columns.current_step as current_step
 import qshot.gui.columns.entity_columns as entity_columns
@@ -41,6 +41,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 ##			('asset_count',    '',          'int',  False, {'hidden': True}),
 			('shot_count',     '',          'int',  DEV, {}),
+		    entity_columns.NoteCountColumn('_note_count'),
 
 			('location',       '',         'str',      True   , {'wordwrap': True, 'hidden': KNUTSEN}),
 ##		    ('int_ext',        'Int/Ext',  'str',      True   , {}),

@@ -1,3 +1,4 @@
+import qshot
 from qshot import Path
 from qshot.qt import QtCore, QtGui, QtWebKit
 import qshot.icons2 as qicons
@@ -15,7 +16,8 @@ class JobInfoPanel(tabpanel.PagePanel):
 	def buildPanel(self, *args, **kwargs):
 		self.content = JobInfoWidget(self)
 
-	def loadPanel(self, entities, *x, **xx):
+	def loadPanel(self, entities, secretArg=''):
+		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
 		self.content.loadPanel(entities)
 
 
@@ -50,25 +52,28 @@ class JobInfoWidget(QtGui.QWidget):
 			return False
 		return super(JobInfoWidget, self).isVisible()
 
-	def loadPanel(self, rows):
+	def loadPanel(self, rows, secretArg=''):
+		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
 		if not self.isVisible() or not rows:
 			self.clear()
 			return
-		job = rows[0] if isinstance(rows, list) else rows
-		self.jobinfo = render_reader.get_jobinfo(job['id'])
-		html = self.jobinfo['html']
+		if qshot.debug.qube_queries:
+			job = rows[0] if isinstance(rows, list) else rows
+			self.jobinfo = render_reader.get_jobinfo(job['id'])
+			html = self.jobinfo['html']
 
-		if job['rendertype'].lower().strip()=='ass':
-			assdir = Path(self.jobinfo['destpath']).parent
-			if assdir.exists():
-				manifest = assdir / '_manifest.txt'
-				if manifest.exists():
-					html = '<pre style="color:rgb(222,222,222)">%s\n\n\n%s</pre>' % (manifest.read(), html)
+			if job['rendertype'].lower().strip()=='ass':
+				assdir = Path(self.jobinfo['destpath']).parent
+				if assdir.exists():
+					manifest = assdir / '_manifest.txt'
+					if manifest.exists():
+						html = '<pre style="color:rgb(222,222,222)">%s\n\n\n%s</pre>' % (manifest.read(), html)
 
-		self.ui.webView.setHtml(html)
-		self.ui.w_source.setPlainText(self.jobinfo['sourcepath'])
-		self.ui.w_dest.setPlainText(self.jobinfo['destpath'])
-
+			self.ui.webView.setHtml(html)
+			self.ui.w_source.setPlainText(self.jobinfo['sourcepath'])
+			self.ui.w_dest.setPlainText(self.jobinfo['destpath'])
+		else:
+			self.ui.webView.setHtml('<font color=lightgrey>Qube not available</font>')
 
 # threading
 ##		#print page, widget, view, rows

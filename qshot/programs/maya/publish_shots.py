@@ -11,7 +11,7 @@ This system is currently separate from ``qpublish`` and does not use ``Pyblish``
 This will be changed in Qshot 3.0.
 """
 __all__  = ['CachedShots', 'Cutlist_to_Qshot', 'MayaPublish', 'get_db_project',
-            'get_logname', 'mayaPublish', 'seq_from_path',
+            'getLogName', 'mayaPublish', 'seq_from_path',
             'validateShotNames', 'validateUniqueNames', 'publishCommand']
 
 import os, sys, imp
@@ -28,7 +28,6 @@ if 'maya' not in sys.executable.lower():
 import datetime as dt
 from pprint import pformat
 from socket import gethostname
-import qshot._config as CONFIG
 
 _FORCE_CACHE_INDEX = None # for debugging - always use the same cache
 
@@ -48,10 +47,10 @@ import qshot.projectpaths.resolve_path as resolve_path
 from qshot.projectpaths.resolve_path import ResolvePathError
 from qshot.sql.model import Project, Sequence, Scene, Shot
 
-import qshot.loggers
-from qshot.loggers import get_logname, register_logger
-_LOGNAME = get_logname(__file__)
-LOG = register_logger(_LOGNAME)
+import qshot.loggers2
+from qshot.loggers2 import getLogName, getLogger
+_LOGNAME = getLogName(__file__)
+LOG = getLogger(_LOGNAME)
 import logging
 logging.getLogger('').level = 10 # hahaha
 
@@ -59,7 +58,7 @@ EXCLUDE = []
 
 
 class CachedShots(object):
-	_log = register_logger(_LOGNAME+'.CachedShots')
+	_log = getLogger(_LOGNAME+'.CachedShots')
 
 	def __init__(self, seqName):
 		self._log.debug(str(seqName))
@@ -158,7 +157,7 @@ class MayaPublish(object):
 	submitting directly from Maya to the database, in case MySQLdb doesnt work
 	inside Maya (which 	may not be a problem, but it used to back in the day).
 	"""
-	_log = register_logger(_LOGNAME+'.MayaPublish')
+	_log = getLogger(_LOGNAME+'.MayaPublish')
 
 	def __init__(self,
 	             seqName='',
@@ -546,7 +545,7 @@ def _maya_cache_to_cutlist(cachefile):
 
 
 class Cutlist_to_Qshot(object):
-	_log = register_logger(_LOGNAME+'.Cutlist_to_Qshot')
+	_log = getLogger(_LOGNAME+'.Cutlist_to_Qshot')
 
 	def __init__(self, project, sequence, cutlist, commit=False):
 		self._log.info('')
@@ -900,7 +899,7 @@ def mayaPublish():
 
 				bat.startfile()
 				import qscripts
-				qscripts.REPORTER.report_eception()
+				qscripts.REPORTER.report_exception()
 	else:
 		print 'Publish cancelled by user'
 
@@ -927,25 +926,5 @@ def publishCommand(): # not in use
 
 
 if __name__=='__main__':
-	from qshot.lib.error_handling import ERROR
-	DEBUG = False
-	if DEBUG:
-		project, seqname = 'knutsen', 'q002.5'
-		cachefile = r"N:\knutsen\footage\q002.5\.config\maya_shotlist_2014-03-28_02.54.23.py"
-		#cutlist = _maya_cache_to_cutlist(cachefile)
-		#cutlist2qshot = Cutlist_to_Qshot('knutsen', 'q002.5', cutlist, commit=True)
-	else:
-		project, seqname, cachefile = sys.argv[1:]
-
-	print project, seqname, cachefile
-	try:
-		print 1
-		cutlist = _maya_cache_to_cutlist(cachefile)
-		print 2
-		cutlist2qshot = Cutlist_to_Qshot(project, seqname, cutlist, commit=True)
-	except Exception as err:
-		ERROR(err, 'warn', mail=True, title='PublishShots error', message='%s, %s\n%s' % (project, seqname, cachefile))
-		print '\n', '#'*80, '\n\nERROR\n'
-		raw_input('An error has ocurred.\nqShot has not been updated.\n'
-		          'Please tell Jo immediately.\n'
-		          'You can close this window now.\n\n')
+	project, seqname, cachefile = sys.argv[1:]
+	cutlist = _maya_cache_to_cutlist(cachefile)

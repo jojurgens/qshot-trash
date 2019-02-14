@@ -24,25 +24,25 @@ from qshot import Path
 from qshot.qt import QtCore, QtGui
 
 if __name__=='__main__':
-	from _qshot_bootstrap import _show_splashscreen
+	from _init_qt import _show_splashscreen
 	qapp, splashscreen = _show_splashscreen('notes.jpg')
-	import qshot.loggers
-	if qshot.loggers.LOGLEVEL > qshot.loggers._LEVELS['NAG']:
-		qshot.loggers.LOGLEVEL = qshot.loggers._LEVELS['NAG']
+	import qshot.loggers2
+	if qshot.loggers2.LOGLEVEL > qshot.loggers2._LEVELS['NAG']:
+		qshot.loggers2.LOGLEVEL = qshot.loggers2._LEVELS['NAG']
 
 import qshot.api.note as api_note
 import qshot.entities.note.__init__ as note_init
 import qshot.entities.note.note_sidepanel as note_sidepanel
 import qshot.entities.note.note_scratch as note_scratch
 
-from qshot.loggers import register_logger
-_LOGNAME = note_init.get_logname(__file__)
+from qshot.loggers2 import getLogger
+_LOGNAME = note_init.getLogName(__file__)
 
 class NoteApplicationSignals(QtCore.QObject):
 	note_updated = QtCore.Signal(str, list)
 
 class NoteContext(qshot.context.Context):
-	_log = register_logger(_LOGNAME+'NoteContext')
+	_log = getLogger(_LOGNAME+'NoteContext')
 
 	def __init__(self, entity, notes=None, current_note=None,
 	             app=None, force_include_notes=None):
@@ -113,7 +113,11 @@ class NoteContext(qshot.context.Context):
 		if isinstance(note, list):
 			note = note[0]
 		if isinstance(note, (int,long)):
-			note = [n for n in self.notes if n['id']==note][0]
+			notes = [n for n in self.notes if n['id']==note]
+			if notes:
+				note = notes[0]
+			else:
+				note = None
 		else:
 			if note and note['id'] not in [n['id'] for n in self.notes]:
 				raise qshot.exc.ArgumentError('Note %i is not among the currently loaded notes' % note['id'])
@@ -162,11 +166,14 @@ class NoteContext(qshot.context.Context):
 
 
 class NoteApplication(qshot.core.Application):
-	_log = register_logger(_LOGNAME+'.NoteApplication')
+	_log = getLogger(_LOGNAME+'.NoteApplication')
 
 	def __init__(self, parent_app=None, parent_widget=None, projectname='', id_2018=None):
 		self._log.info('NoteApplication(%s, %s' % (parent_app, parent_widget))
-		assert projectname not in (None,'')
+		##assert projectname not in (None,'')
+		if not projectname:
+			projectname #qshot.RAISE_HELL('passed projectname to NoteApp')
+
 		if not id_2018:
 			id_2018 = (parent_app.id_2018[0], 'NoteApp-%s' % projectname)
 		qshot.core.Application.__init__(self, parent_app, parent_widget, id_2018=id_2018)
@@ -311,19 +318,35 @@ class NoteApplication(qshot.core.Application):
 		else:
 			# fottland request 2014-09-18 - show ALL notes when selecting a task,
 			# not just for that task's step
-			func = api_note.find_notes_by_linked_entity
-			notes = func(link_type, linked_entity, caller=caller,
-			             force_include_notes = force_include_notes)
+
+			shotnotes = (self.window.show_shotnotes_checkBox.isChecked()
+		                 if link_type=='Sequence' else False)
+
+			notes = api_note.find_notes_by_linked_entity(
+			    link_type, linked_entity,
+			    caller=caller, extract=True,
+			    force_include_notes = force_include_notes,
+			    include_shotnotes_with_sequence = shotnotes)
+
 		for n in notes:
 			for k in ('versions','tasks','assetfiles'):
 				if n.get(k):
 					n['content'] = n['content'] or ''
 		return notes
+
 	def open_note(self):
 		self._log.debug('')
 		from qshot.sql.model import Note
 		note = self.context.current_note # rollbar
 		note_id = note['id'] # rollbar
+
+		if (self.context.entity['entity_type']=='Shot'
+		    and note['linked_entity_type']=='Sequence'):
+			if not self.show_question(
+			    ('This is a sequence note that is showing on all shots in the sequence. '
+			     ' If you open it, it will be opened on all other shots in the same'
+			     ' sequence as well. Do you wish to continue?'), 'Warning'):
+				return
 
 		note = self.find_one(note_id)
 		note.closed = False
@@ -337,10 +360,20 @@ class NoteApplication(qshot.core.Application):
 		note = self.context.current_note
 		note_id = note['id'] # rollbar
 
+		if (self.context.entity['entity_type']=='Shot'
+		    and note['linked_entity_type']=='Sequence'):
+			if not self.show_question(
+			    ('This is a sequence note that is showing on all shots in the sequence. '
+			     ' If you close it, it will be closed on all other shots in the same'
+			     ' sequence as well. Do you wish to continue?'), 'Warning'):
+				return
+
 		note = self.find_one(note_id)
 		note.closed = True
 		note.commit()
-		self.signals.note_updated.emit('closed', [note])
+
+		if self.signals is not None:
+			self.signals.note_updated.emit('closed', [note])
 
 		force_include = [note.id]
 		if self.context._force_include_notes:
@@ -445,7 +478,7 @@ class NoteGuiApp(NoteApplication):
 	# This is *not* the same as `qshot.core.application.Gui` - which is a
 	# collection of gui related methods owned by the app
 
-	_log = register_logger(_LOGNAME+'NoteGuiApp')
+	_log = getLogger(_LOGNAME+'NoteGuiApp')
 
 	def __init__(self, config_page=None, parent_app=None,
 	             parent_widget=None, projectname='', id_2018=None):
@@ -704,12 +737,11 @@ class NoteGuiApp(NoteApplication):
 				widget.note_signal.disconnect()
 				widget.note_signal.connect(lambda *x: app.execute_command(*x))
 		current.__dict__ = {}
-
 		return app
 
 
 class Attachments(object):
-	_log = register_logger(_LOGNAME+'.Attachments')
+	_log = getLogger(_LOGNAME+'.Attachments')
 
 	def __init__(self, app):
 		self.app = app # APP OK 2018-10-27

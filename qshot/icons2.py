@@ -358,7 +358,7 @@ def getStatusIcon(status, html=False):
 	"""Return Qt resource or html compatible url path to status icon"""
 	# this function was originally info.get_status_icon() and/or
 	# task_summary._get_status_icon() - but it all got messed up between branches
-	from qshot.config_tasks import STATUSES
+	from qshot.config.tasks import STATUSES
 	if status in (None,'', 'None'):
 		status_icon = ''
 	else:
@@ -381,7 +381,7 @@ def getStepIcon(step, html=False):
 	"""Return Qt resource or html compatible url path to status icon"""
 	# this function was originally info.get_step_icon() and/or
 	# task_summary._get_step_icon() - but it all got messed up between branches
-	from qshot.config_tasks import STEPS3
+	from qshot.config.tasks import STEPS3
 	if step in (None,'', 'None'):
 		step_icon = ''
 	else:

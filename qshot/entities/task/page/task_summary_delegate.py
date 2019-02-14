@@ -7,11 +7,11 @@ import pprint
 from qshot.qt import QtGui, Qt, QtCore
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
-import qshot.configg.gui as CONFIG2
+import qshot.config._stupid_gui_config as CONFIG2
 from qshot.qt.color import Color2
-import qshot.config2.color as colorconf
+import qshot.qt.style.config.color as colorconf
 
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 import qshot.lib.timedate as timedate
 import qshot.qgrid2 as qgrid
 import qshot.qgrid2.config as QGRID_CONFIG2
@@ -21,8 +21,8 @@ import qshot.qgrid2.data as qgrid_data
 from qshot.qgrid2.delegates.delegates_base import TIMING
 
 
-import qshot.loggers
-_LOGNAME = qshot.loggers.get_logname(__file__)
+import qshot.loggers2
+_LOGNAME = qshot.loggers2.getLogName(__file__)
 import qshot._timing
 
 
@@ -52,15 +52,15 @@ TASK_DISPLAY = {
     'always_show_days': True
 }
 
-import qshot.configg.gui
-colorConfig = qshot.configg.gui.look['colors']['taskSummary']['gridBackground']
+import qshot.config._stupid_gui_config
+colorConfig = qshot.config._stupid_gui_config.look['colors']['taskSummary']['gridBackground']
 PAINT_DATES = False
 PAINT_DAYS_REMAINING = True
 PAINT_EMPTY = False
 
 
 class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
-	_log = qshot.loggers.register_logger(_LOGNAME+'.TaskSummaryDelegate')
+	_log = qshot.loggers2.getLogger(_LOGNAME+'.TaskSummaryDelegate')
 	_stepColorTest = True
 	_taskColors = {}
 

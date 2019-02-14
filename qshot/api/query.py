@@ -20,7 +20,7 @@ import scratch as api_scratch
 from qshot.sql.session import SESSION
 from qshot.config import default_projects as _default_projects
 
-from qshot.loggers import print_calls
+from qshot.loggers2 import print_calls
 import qshot.loggers2 as loggers
 log = loggers.getLogger(loggers.getLogName(__file__))
 
@@ -374,6 +374,7 @@ class QuerySet(object):
 def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
                                    SOLAN_TASK_HACK=None,
                                    goddamn_linked_task_hack=False):
+	# TODO: Some kind'a subquery or something?
 	#_LOG.debug(h.unicode_hack(task_filters))
 	from sqlalchemy.orm import aliased
 	import query_condition as query_condition

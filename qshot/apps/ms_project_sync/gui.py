@@ -24,8 +24,8 @@ import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
 import qshot.qt.widgets.checkBoxCombo2015 as checkBoxCombo2015
 from qshot.qt.color import namedColors
-import qshot.configg.gui as guiconfig
-import qshot.config2.color as colorconf
+import qshot.config._stupid_gui_config as guiconfig
+import qshot.qt.style.config.color as colorconf
 import qshot.qt.qtwidgets as qtw
 import qshot.qt.qtwidgets2 as qtw2
 import qshot.lib.debug as debug
@@ -37,8 +37,8 @@ import qshot.programs.msproject as msproject
 import config as appconfig
 import sync
 
-import qshot.loggers as _loggers
-_LOGNAME = _loggers.get_logname(__file__)
+import qshot.loggers2 as _loggers
+_LOGNAME = _loggers.getLogName(__file__)
 
 COLUMN_MAPPING = dict((x['qs_key'], x) for x in appconfig.COLUMNS)
 
@@ -55,7 +55,7 @@ class MsSyncWindow(QtGui.QMainWindow):
 	sync_to_project = QtCore.Signal(list, object)
 	sync_to_qshot = QtCore.Signal(list, object)
 	showMessages = True
-	_log = _loggers.register_logger(_LOGNAME+'.MsSyncWindow')
+	_log = _loggers.getLogger(_LOGNAME+'.MsSyncWindow')
 
 	def __init__(self, parent, standalone=True, lazy=False):
 		super(MsSyncWindow, self).__init__(parent)
@@ -409,7 +409,7 @@ class MsSyncWindow(QtGui.QMainWindow):
 
 
 class Grid(Controller):
-	_log = _loggers.register_logger(_LOGNAME+'.Grid')
+	_log = _loggers.getLogger(_LOGNAME+'.Grid')
 
 	def __init__(self, parent, appx):
 		#self.parent = parent

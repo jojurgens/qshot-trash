@@ -16,7 +16,7 @@ import db as _db
 from qshot import sdict as _sdict
 from find import find as _find
 from find import find_one as _find_one
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 from query import QuerySet
 try:
 	import cache as _api_cache
@@ -133,7 +133,7 @@ class _basebase(object):
 		ShotList.fetch_sequences()
 		"""
 		if isinstance(self, EntityList) and self.data == []:
-			return return_class(empty=True)
+			return return_class[0](empty=True)
 
 		relation_column = relation_column or link_type.lower()+'_id'
 		linked_ids = [x[relation_column] for x in self if x[relation_column]]
@@ -602,7 +602,7 @@ class Entity(_basebase):
 
 	def set_relationship_attr(self, key, value, use_list=False):#, inject_hack_shit=False):
 		if RELX and key.startswith(RELX):
-			warnings.warn("Entity.set_relationship_attr() - key shouldn't start with underscore")
+			##warnings.warn("Entity.set_relationship_attr() - key shouldn't start with underscore")
 			key = key[1:]
 
 		if use_list:
@@ -618,12 +618,13 @@ class Entity(_basebase):
 				entitylist_class, entity_class = api.ENTITY_TYPES[value[0]['entity_type']]
 				if not isinstance(value, entitylist_class):
 					for i, ent in enumerate(value):
-						# some kind of import prioblem here that makes isinstance fail
+						# some kind of import problem here that makes isinstance fail
 						##if not isinstance(ent, entity_class):
 						if ent.__class__.__name__ != entity_class.__name__:
 							value[i] = entity_class(ent)
 				elist = value[0].__entitylist_class__()
 				elist._inject_data(value)
+
 			self.__dict__[RELX+key] = elist
 			self._KoLuMnS[key] = 'set_relationship_attr'
 			return elist
@@ -751,6 +752,9 @@ class EntityList(_List_BaseClass, _basebase):
 	             map_entity = None,
 	             empty = False):
 		if empty:
+			# FixMe: We need to set self._queryset, _config, _timing etc here
+			# This has never broken before, but with autofetch_custom_columns
+			# enabled, it does
 			self._empty = True
 			self._records, self._raw = [], []
 			return
@@ -767,6 +771,7 @@ class EntityList(_List_BaseClass, _basebase):
 
 		if map_entity is None:
 			map_entity = _qshot._QGRID_ENTITY
+
 		self._config = {
 		    'extract_thumbnails':extract_thumbnails,
 		    'initial_args': initial_args,
@@ -779,6 +784,15 @@ class EntityList(_List_BaseClass, _basebase):
 		self._records = None
 		self._raw = None
 		self._connection = None
+
+		assert c.CUSTOM_COLUMNS # ide helper
+
+		# Tried to auto-fetch custom columns, but ran into a few issues that
+		# will need to be resolved in the next release
+		if (self.entity_type in m._HAS_CUSTOM_COLUMNS
+		    and _qshot.debug.autofetch_custom_columns):
+			self.fetch_custom_columns()
+
 		self.DICT = self.__dict__
 
 	def _cleanup_(func):
@@ -797,7 +811,7 @@ class EntityList(_List_BaseClass, _basebase):
 		if isinstance(key, int):
 			raw = self._iter_or_len_or_fuck(True)
 			if not raw:
-				raise Exception('no shit found')
+				raise Exception('nothing found')
 			return raw[key]
 		return getattr(self, key)
 
@@ -973,8 +987,10 @@ class EntityList(_List_BaseClass, _basebase):
 		return self
 
 	def fetch_custom_columns(self):
-		import qshot.api.properties
-		qshot.api.properties.fetch(self)
+		if (self.entity_type in m._HAS_CUSTOM_COLUMNS
+		    and len(self)):
+			import qshot.api.properties
+			qshot.api.properties.fetch(self)
 
 	def expire(self):
 		"""Remove references to the ``QuerySet``, ``ConnectionWrapper``, close any

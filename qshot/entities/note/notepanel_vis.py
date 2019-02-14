@@ -135,9 +135,8 @@ if 1:
 				# some kind'a bug with opening/closing notes happening here
 				pass
 			else:
-				closed = self._note_values['closed'] is True
+				closed = self._note_values['closed'] in (True, 1)
 				self.gui.button_close_note.setVisible(not closed)
-				self.gui.button_reopen_note.setVisible(closed)
 				self.gui.button_reopen_note.setVisible(closed)
 				self.gui.button_screenGrab.setVisible(not closed)
 				self.gui.button_reply.setVisible(not closed)

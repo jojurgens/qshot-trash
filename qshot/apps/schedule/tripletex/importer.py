@@ -155,7 +155,7 @@ import qshot.api as api
 import qshot.api.db as db
 import qshot.sql.model as m
 import qshot._ipython
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 import preview as tx_repr
 from qshot.lib.debug import wing
 import qshot.entities.project as projectconfig
@@ -275,7 +275,7 @@ class TruckerTexas(object):
 
 		# Go through each line and parse them, unless they should be ignored
 		for i, row in enumerate(self._rows):
-			if i % 100 == 0:
+			if i % 500 == 0:
 				print('Reading row %i of %i' % ((i+1), len(self._rows)))
 				sys.stdout.flush()
 
@@ -356,9 +356,9 @@ class TruckerTexas(object):
 			       "' QSHOT:IGNORE' to the comment in Tripletex - or edit\n"
 			       r"S:\Schedule\qshot\tripletex_ignore.py")
 
-		if qshot.DEV:
-			_print_table('reader', TIMING)
-			_print_table('triplerow', tripletex_import_tripleRowCleanup.TIMING)
+		##if qshot.DEV:
+		##	_print_table('reader', TIMING)
+		##	_print_table('triplerow', tripletex_import_tripleRowCleanup.TIMING)
 
 	def _read_csv(self):
 		"""Extract each row in the csv to a dict"""

@@ -1,27 +1,37 @@
 import time
 import re
+
+# ------------------------------------------------------------------------------
+# set sys.path
+if __name__=='__main__':
+	import os, sys, imp
+	x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+# ------------------------------------------------------------------------------
+
 from qshot import Path
 from qshot.api.db import execute
 REGEX_SHOT = r'q\d{3}\.\d\_s\d{3}\.\d([a-z]|)'
 
 def set_project_id():
 	count = 0
-	count += execute("UPDATE renderjob SET projectname='kutoppen' WHERE NAME LIKE '%kutoppen%' AND project_id IS NULL")
-	count += execute("UPDATE renderjob SET projectname='pode' WHERE NAME LIKE '[pode]%' AND project_id IS NULL")
 	count += execute("UPDATE renderjob SET projectname='sabeltann' WHERE NAME LIKE '%sabeltann%' AND project_id IS NULL")
-	count += execute("UPDATE renderjob SET projectname='solan3' WHERE NAME LIKE '%solan3%' AND project_id IS NULL")
+	count += execute("UPDATE renderjob SET projectname='knutsen2' WHERE NAME LIKE '%knutsen2%' AND project_id IS NULL")
 	print 'Updated projectname on %i jobs' % count
 	projectnames = execute('SELECT projectname FROM renderjob'
-	                       ' WHERE project_id IS NULL AND projectname!="" '
+	                       ' WHERE project_id IS NULL AND projectname not in ("", "Kuddle_20162") '
 	                       ' GROUP BY projectname')
 	projectnames = [x['projectname'] for x in projectnames]
 	if projectnames:
 		if len(projectnames)==1:
-			projects = execute(('SELECT code, id FROM Project '
-			                    "WHERE code='%s'") % projectnames[0])
+			projects = execute(("SELECT code, id FROM Project"
+			                    " WHERE code='%s'") % projectnames[0])
 		else:
-			projects = execute(('SELECT code, id FROM Project '
-			                    'WHERE code IN %s' % str(tuple(map(str, projectnames)))))
+			projects = execute(('SELECT code, id FROM Project'
+			                    ' WHERE code IN %s' % str(tuple(map(str, projectnames)))))
+
 		for proj in projects:
 			statement = ("UPDATE RenderJob SET project_id={id}"
 			             " WHERE project_id IS NULL and projectname='{code}'").format(**proj)
@@ -71,14 +81,15 @@ def set_shot_id(update_database=True):
 
 def set_rendertype():
 	sql = Path(__file__).parent / 'sql/set_rendertype2.sql'
-	sql = '\n'.join([x for x in sql.lines() if not x.startswith('#')])
+	skrap = lambda x: any([x.startswith(y) for y in ('#','/*','*/')])
+	sql = '\n'.join([x for x in sql.lines() if not skrap(x)])
 	sql = [x.strip() for x in sql.split(';') if x] # .replace('\n',' ').replace('\t',' ')
 	for i, statement in enumerate(sql):
 		tm = time.time()
 		#print ' '.join(statement.split()), '\n'
 		execute(statement, _kdowbfpo2bfol='ejdieje0wjeo')
-		print ('SQL {num} of {count} in {tm} sec - {stmnt}'
-		       .format(num=i+1, count=len(sql), tm=round(time.time()-tm, 3),
+		print('SQL {num} of {count} in {tm} sec - {stmnt}'
+		      .format(num=i+1, count=len(sql), tm=round(time.time()-tm, 3),
 		              stmnt= ' '.join(statement.split())))
 
 from fnmatch import fnmatch

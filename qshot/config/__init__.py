@@ -1,234 +1,443 @@
-"""
-The config modules and in particular the task config are an absolute godawful mess.
-We are going to completely redesign tat evil old shit, but there is no time for
-that now, so leave it as is (better than half assed attempts in different places)
+import time, os, sys
+import socket as _socket
+import qshot
 
-Here are some notes to myself to try to remember what goes where. Please don't spit on me
-"""
-# Notes to self:
+SYMLINK = 'C:/qvisten/'
+TAKES_IN_SHOTDIR = True
 
-# configg/step_status_config.py             config/step_status/config.py
-# configg/step_status_config_sabeltann.py   config/step_status/project_configs/step_status/sabeltann.py
-# _config/step.py                           config/step_status/step.py
-# _config/status.py                         config/step_status/status.py
+FEATURE        = 'N:/'
+FEATURE_UNC    = r'\\qfile01\feature'
+GRINI          = 'G:/'
+GRINI_UNC      = r'\\smfile01\feature'
+COMMERCIAL     = 'P:/'
+COMMERCIAL_UNC = r'\\qfile01\commercial'
+PIPELINE       = 'S:/'
+PIPELINE_UNC   = r'\\qfile01\pipeline'
+RENDERTEMP     = r'\\qtemp\rEnDeRtEmP'
+ARCHIVE        = 'R:/'
+ARCHIVE_INC    = r'\\qarchive01\archive'
 
+for x in (FEATURE, COMMERCIAL, ARCHIVE):
+	if not x.endswith('/'):
+		raise Exception('driveletter paths must end with /')
 
-# configg/step_status_config.py
-"""
-_STATUS_DEFAULT
-_TASK_STATUS_KNUTSEN, _TASK_STATUS_SOLAN, _STATUS_DEFAULT_SOLAN3
+class drives:
+	feature         = FEATURE
+	feature_unc     = FEATURE_UNC
+	grini           = GRINI
+	grini_unc       = GRINI_UNC
+	commercial      = COMMERCIAL
+	commercial_unc  = COMMERCIAL_UNC
+	pipeline        = PIPELINE
+	pipeline_unc    = PIPELINE_UNC
+	rendertemp      = RENDERTEMP
+	archive         = ARCHIVE
+	archive_inc     = ARCHIVE_INC
 
- CONFIG = {
-     playable_steps: [],
-	 playable_steps_2 = {knutsen: [], knerten4: []}
-	 fps: {default: 24}
-	 status: {
-	     default: {Take: ['rdy', 'ip', 'rej', 'apr' 'Shoot Done', 'Denoised',  'omt', 'hld']
-		 Note: [], Version: [], etc}
-	tasks: {
-	    status = _STATUS_DEFAULT,
-		 steps = {
-			Asset  = ('design', 'sculpt', 'model', 'proxy', 'shapes',
-			Shot = ('editorial','edit', 'animatic', 'animatic1', 'animatic2', 'animatic3',
-                    'setup', 'solve', 'layout', 'block', 'bgsketch', 'projection',
-					'anim', 'cache_anim', 'water', etc
-					default = _(
+# ------------------------------------------------------------------------------
+# QGRID
+LAZY_LOAD_VERSIONS = 100
+# ------------------------------------------------------------------------------
 
-	# Task defaults:
-	default: {
-	    status = _STATUS_DEFAULT,
-	         steps = _(
-	    	    Asset = ('design', 'model', 'texture', 'look', 'shapes', 'rig'),
-				Shot  = ('animatic', 'editorial', 'layout', 'block', 'anim', 'cache_anim', 'light', 'render', 'comp'),
+PRINT_SETTING_DATA = True # entity_grid, delegates, model
 
-	# Project specific tasks:
-        All = _( # not used, i think
-            steps = _(
-                Asset = ('design','model','rig'))
-        ),
-        kutoppen  = conf_kutoppen.PIPELINE_STEPS,
-        sabeltann = conf_sabeltann.PIPELINE_STEPS,
-        stratos_melky = _(
-            steps = _(
-                Asset = ('model', 'texture', 'shading', 'rig'),
-                Shot = ('anim', 'light', 'comp')),
-            status = _TASK_STATUS_KNUTSEN
-        ),
+TASK_LIMIT_BANG = False # reader_new
+##QUICKFILTERS = False
+##FLICKCHARM = False
 
+##ASSET_SUBTASKS = False
+##TOTAL_THUMBNAIL_REFACTOR = 'qshot-dev' in __file__
+##VERSION_PATHXX_SPLIT_ROOT = 'qshot-dev' in __file__
+##THUMBNAILS_REFACTOR_2_5 = 'qshot-dev' in __file__
+VERSIONS_IN_SHOTLIST = True # shit, this was off all this time!
+MENU_SHOW_RV_COMMANDS = False
+MENU_TOP_LEVEL_SELECTION_ACTIONS = False
+MENU_SHOW_RV_ACTIONS = True
 
-STATUS_CODES_NAMES = [
-    ('wtg',  'Not Ready'),
-    ('hand',  'Handout'),
-    ('rdy',  'Ready'),
+# page emits page_selected
+##CRASH_BANG_BOOM = _socket.gethostname().lower() in ('knut','stasjon70','stasjon75')
 
-def get_step_icon(step):
-	# This will be deprecated. There is a similarly named function in qshot.icons.getStepIcon()
-	import qshot.icons2 as qicons2
-	icons = {
-	    'xsheet':  qicons2.qshot.xsheet,
-	    'shoot':   qicons2.film.camera_negative,
-	    'convert': qicons2.qshot.processing,
+SHOW_GRID_FOCUS = False
 
-"""
+# debug and beta settings
+RAISE_ON_THUMBNAIL_FAIL = False
+database = 'mysql' # changed to sqlite when running unittests
+IS_DEV = 'qshot-dev' in __file__
+IS_BETA = 'qshot_beta' in __file__
+IS_MAYA = False
 
-# configg/step_status_config_sabeltann.py
-"""
+# debug stuff
+DEMO = False
+GUI_DEBUG = False
+GUI_TIPS = IS_DEV
 
-STATUS_ASSET = ['wtg',   # Not Ready
-                'hand',  # Handout
-                'rdy',   # Ready
-
-STATUS_SHOT = ['wtg', # Not Ready
-               'rdy', # Ready
-               'urg', # Ready
-
-TASK_STATUS  = _(
-    design = STATUS_ASSET[:],
-    model  = STATUS_ASSET[:],
-
-# Add some custom statuses
-statuses = TASK_STATUS
-index = statuses['light'].index('view') # index = position in list to insert
-statuses['light'].pop(index)
-statuses['light'].insert(index, 'prv_ip')
-
-
-PIPELINE_STEPS = _(
-    steps = _(Asset    = ('design', 'sculpt', 'mockup', 'assfx'),
-              Shot     = ('animatic', 'editorial', 'layout', 'block',
-              Sequence = ('layout', 'block', 'anim', )),
-    status = _(Task = TASK_STATUS)
-    )
-"""
-
-# _config/step.py
-"""
-class _StatusClass_tempHACK(sdict):
-	...
-class Step(_StatusClass_tempHACK):
-	...
-class Steps(sdict):
-	...
-class Steps2(Steps):
-	...
-
-class Steps3(Steps): # This is the main one
-	def __init__(self, steps=None):
-		self['Asset'] = odict()
-		self['Shot'] = odict()
-		self['Sequence'] = odict()
-		self['_all'] = odict()
-	def get(self, entity_type, projectcode=-1, playable=False):
-		def _map_steps(steps, self, entity_type):
-			step = Step(code)
-
-def get_task_link_type(task):
-def sort_tasks_by_step(entities):
-def get_steps(entity_type, projectname, playable=False):
-def __get_steps2(entity_type, projectname, playable=False):
-def get_steps3(entity_type, projectname, playable=False):
-def get_steps_all():
-def __get_artists(entity_type, projectname, step=None):
-"""
-
-# _config/status.py
-"""
-class Status(sdict):
-	def __init__(self, code, name='', weight=None, icon=None, steps=None, unique=False):
-		self.code = code
-		self.name = name or code
-		self.progress = None
-		self._args = locals().copy()
-
-		if code=='wtg':
-			self.icon = _qicons.qshot.waiting_to_start
-		elif code=='hand':
-			self.icon = _qicons.qshot.handout
-		elif code=='ip':
-			self.icon = _qicons.qshot.sg_ip
-		elif code=='hld':
-			self.icon = _qicons.qshot.stop
+##LOCATE = False
+PRINT_TIMING = False
 
 
 
-class Statuses(sdict):
-	class _NoneStatus(object):
-		...
-	def __init__(self, statuses=None, version=1):
-		statuses =  statuses or self._statuses
-		for i, s in enumerate(statuses):
-			if version==2:
-				s = Status2(code=s[0], name=s[1], weight=i+1, **kwargs)
-			else:
-				s = Status(code=s[0], name=s[1], weight=i+1, **kwargs)
-			self._status_by_code[s.code] = s
-			self._status_by_name[s.name] = s
-			self._status_by_weight.append(s)
+FANCY_PRINT = False
+FANCY_FASTLOAD_VERSIONS = 50
+SHOW_DUPE_BUTTON = True
+#LAZY_TABWIDGETS = True
+##NEW_STYLE_STATUSES = False
+MORE_TASKFILTERS_OPTIONS____is_not = True
+TASK_TOTAL = [0,666][True]
+LAZY_ARTIST_COMBOS = True
+SOLAN_REDESIGN = False
+VIEW_GROUPING = True
+INJECT = True
+INFINITE_TASK_LOAD_FIX = True
 
-	def get_statuses(self, statuses):
-	def get_icons(self, statuses):
-	def get(self, key, default=None):
+NEW_WIDGETNAME_HACKS = True # deprecate
+
+LAZY_DATA_INIT = False
+BETA_DELAYED_THUMBNAIL_DECODE = False
+HIGHLIGHT_ACTIVE_CELL = False
+
+tag_separator = '#'
+
+DESTROY_VLC = True
+# ------------------------------------------------------------------------------
+
+QSDEV = 'qshot-dev' in __file__
+JODEV = os.getenv('USER', os.getenv('USERNAME')).lower()=='jo'
 
 
-class GalleryStatuses(Statuses):
-	_statuses = [
-		('rev',  'To Approval'),
-	    ('view', 'View'),
-	    ('vwd',  'Viewed'),
-		('apr',  'Approved'),
-		('rej',  'Rejected'),
-		('ign',  'Ignore'),
-	]
+# more debug and beta settings
 
-STATUSES = Statuses()
-GALLERY_STATUSES = GalleryStatuses()
+LOAD_SETTINGS = {
+    'defer_thumbs': False,
+    'defer_paint': 500,
+    'extract_thumbs': 0,
+    'tasks': True,
+    'task_thumbnails': {
+        'defer': 'all'
+        }
+    }
 
-def get_all_statuses():
-def get_statuses(entity_type, projectname, step='', caller=''):
-def _get_cached_statuses(entity_type, projectname):
-def _map_statuslist(status_list, step='', unique=False):
-def get_status_name_icon_weight(status, imgsrc=False):
-def get_status_color(status, projectname=''):
-	STATUS_COLORS = _scheme.look['colors']['task_status']
+debug = {
+    'sql_ignore_error_and_reconnect': 'qshot-dev' in __file__,
+    'build_subtabs':      True,
+    'hello':              39239309,
 
-STEPS = Steps()
-STEPS2 = Steps2()
-STEPS3 = Steps3()
-"""
+    'print_query_timing':  PRINT_TIMING,
+    'print_load_time':     PRINT_TIMING,
+    'print_build_timing':  PRINT_TIMING, # deprecated in 2.4
+
+    'reload_details_scratch': False,
+    'reload_model_sort':   False,
+    'reload_paint_task':   False,
+    'reload_projectpaths': False,
+    'reload_exploretab':   False,
+    'reload_menu':         False,
+    'reload_task_contextMenu': False,
+    'reload_query_condition': False,
+    'reload_dragon_create': False,
+    'reload_grid_menus':   False,
+    'reload_paint_thumbnail': False,
+
+    'load_time_total':     False,
+    'show_layout_labels':  False,
+    'show_menu_labels':    False,
+
+    'print_unknown_callers': False,
+    #'joinload_entities_with_notes': False, depr
+
+    'rightTabs_border': False,
+
+    'print_query_filter_shots_by_assets': False
+}
+reload_dragon = debug['reload_dragon_create']
+
+if not IS_DEV and not IS_BETA:
+	for k in debug.keys():
+		debug[k] = False
+
+# ------------------------------------------------------------------------------
+
+default_page = 'Help'
+
+fps = 24
+#thumbnail_sizes = (64, 128, 240, 320, 512, 720)
+
+_username = os.environ.get('USERNAME', os.environ.get('USER'))
+cachedir = 'S:/pipeline/qscripts/db'
+
+# ------------------------------------------------------------------------------
+
+# gui debug helper functions
+def _set_color(widget, r,g,b):
+	if GUI_DEBUG:
+		widget.setStyleSheet('background-color: rgb(%i,%i,%i)' % (r,g,b))
+
+
+
+def _set_tooltip(widgets, text):
+	if GUI_TIPS and text:
+		if not isinstance(widgets, (list, tuple)):
+			widgets = [widgets]
+		for wdg in widgets:
+			if hasattr(wdg, 'setToolTip'):
+				wdg.setToolTip(text)
+				wdg.setStatusTip(text)
+
+def _set_frame(widget, tooltip=''):
+	from qshot.qt import QtGui
+	if GUI_DEBUG:
+		widget.setContentsMargins(10,10,10,10)
+		widget.setFrameShape(QtGui.QFrame.StyledPanel)
+		widget.setFrameShadow(QtGui.QFrame.Plain)
+	else:
+		widget.setContentsMargins(0,0,0,0)
+		widget.setFrameShape(QtGui.QFrame.NoFrame)
+	_set_tooltip(widget, tooltip)
+
+
+# 0 Qt.NoFocus
+# 2 Qt.ClickFocus
+view_focus = 0
+
+SOLAN3_PUPPET_COUNT = ['So','SoSu','Lu','LuSu','Re',
+                       'Vi','ViSu','Wid','Plo','Em']
+
+
+
+# =============================================================================
+
+import time, os, sys
+import socket as _socket
+import qshot
+
+SYMLINK = 'C:/qvisten/'
+TAKES_IN_SHOTDIR = True
+
+FEATURE        = 'N:/'
+FEATURE_UNC    = r'\\qfile01\feature'
+GRINI          = 'G:/'
+GRINI_UNC      = r'\\smfile01\feature'
+COMMERCIAL     = 'P:/'
+COMMERCIAL_UNC = r'\\qfile01\commercial'
+PIPELINE       = 'S:/'
+PIPELINE_UNC   = r'\\qfile01\pipeline'
+RENDERTEMP     = r'\\qtemp\rEnDeRtEmP'
+ARCHIVE        = 'R:/'
+ARCHIVE_INC    = r'\\qarchive01\archive'
+
+for x in (FEATURE, COMMERCIAL, ARCHIVE):
+	if not x.endswith('/'):
+		raise Exception('driveletter paths must end with /')
+
+class drives:
+	feature         = FEATURE
+	feature_unc     = FEATURE_UNC
+	grini           = GRINI
+	grini_unc       = GRINI_UNC
+	commercial      = COMMERCIAL
+	commercial_unc  = COMMERCIAL_UNC
+	pipeline        = PIPELINE
+	pipeline_unc    = PIPELINE_UNC
+	rendertemp      = RENDERTEMP
+	archive         = ARCHIVE
+	archive_inc     = ARCHIVE_INC
+
+# ------------------------------------------------------------------------------
+# QGRID
+LAZY_LOAD_VERSIONS = 100
+# ------------------------------------------------------------------------------
+
+PRINT_SETTING_DATA = True # entity_grid, delegates, model
+
+TASK_LIMIT_BANG = False # reader_new
+##QUICKFILTERS = False
+##FLICKCHARM = False
+
+##ASSET_SUBTASKS = False
+##TOTAL_THUMBNAIL_REFACTOR = 'qshot-dev' in __file__
+##VERSION_PATHXX_SPLIT_ROOT = 'qshot-dev' in __file__
+##THUMBNAILS_REFACTOR_2_5 = 'qshot-dev' in __file__
+VERSIONS_IN_SHOTLIST = True # shit, this was off all this time!
+MENU_SHOW_RV_COMMANDS = False
+MENU_TOP_LEVEL_SELECTION_ACTIONS = False
+MENU_SHOW_RV_ACTIONS = True
+
+# page emits page_selected
+##CRASH_BANG_BOOM = _socket.gethostname().lower() in ('knut','stasjon70','stasjon75')
+
+SHOW_GRID_FOCUS = False
+
+# debug and beta settings
+RAISE_ON_THUMBNAIL_FAIL = False
+database = 'mysql' # changed to sqlite when running unittests
+IS_DEV = 'qshot-dev' in __file__
+IS_BETA = 'qshot_beta' in __file__
+IS_MAYA = False
+
+# debug stuff
+DEMO = False
+GUI_DEBUG = False
+GUI_TIPS = IS_DEV
+
+##LOCATE = False
+PRINT_TIMING = False
+
+
+
+FANCY_PRINT = False
+FANCY_FASTLOAD_VERSIONS = 50
+SHOW_DUPE_BUTTON = True
+#LAZY_TABWIDGETS = True
+##NEW_STYLE_STATUSES = False
+MORE_TASKFILTERS_OPTIONS____is_not = True
+TASK_TOTAL = [0,666][True]
+LAZY_ARTIST_COMBOS = True
+SOLAN_REDESIGN = False
+VIEW_GROUPING = True
+INJECT = True
+INFINITE_TASK_LOAD_FIX = True
+
+NEW_WIDGETNAME_HACKS = True # deprecate
+
+LAZY_DATA_INIT = False
+BETA_DELAYED_THUMBNAIL_DECODE = False
+
+tag_separator = '#'
+
+DESTROY_VLC = True
+# ------------------------------------------------------------------------------
+
+QSDEV = 'qshot-dev' in __file__
+JODEV = os.getenv('USER', os.getenv('USERNAME')).lower()=='jo'
+
+
+# more debug and beta settings
+
+LOAD_SETTINGS = {
+    'defer_thumbs': False,
+    'defer_paint': 500,
+    'extract_thumbs': 0,
+    'tasks': True,
+    'task_thumbnails': {
+        'defer': 'all'
+        }
+    }
+
+debug = {
+    'sql_ignore_error_and_reconnect': 'qshot-dev' in __file__,
+    'build_subtabs':      True,
+    'hello':              39239309,
+
+    'print_query_timing':  PRINT_TIMING,
+    'print_load_time':     PRINT_TIMING,
+    'print_build_timing':  PRINT_TIMING, # deprecated in 2.4
+
+    'reload_details_scratch': False,
+    'reload_model_sort':   False,
+    'reload_paint_task':   False,
+    'reload_projectpaths': False,
+    'reload_exploretab':   False,
+    'reload_menu':         False,
+    'reload_task_contextMenu': False,
+    'reload_query_condition': False,
+    'reload_dragon_create': False,
+    'reload_grid_menus':   False,
+    'reload_paint_thumbnail': False,
+
+    'load_time_total':     False,
+    'show_layout_labels':  False,
+    'show_menu_labels':    False,
+
+    'print_unknown_callers': False,
+    #'joinload_entities_with_notes': False, depr
+
+    'rightTabs_border': False,
+
+    'print_query_filter_shots_by_assets': False
+}
+reload_dragon = debug['reload_dragon_create']
+
+if not IS_DEV and not IS_BETA:
+	for k in debug.keys():
+		debug[k] = False
+
+# ------------------------------------------------------------------------------
+
+default_page = 'Help'
+
+fps = 24
+#thumbnail_sizes = (64, 128, 240, 320, 512, 720)
+
+_username = os.environ.get('USERNAME', os.environ.get('USER'))
+cachedir = 'S:/pipeline/qscripts/db'
+
+# ------------------------------------------------------------------------------
+
+# gui debug helper functions
+def _set_color(widget, r,g,b):
+	if GUI_DEBUG:
+		widget.setStyleSheet('background-color: rgb(%i,%i,%i)' % (r,g,b))
+
+
+
+def _set_tooltip(widgets, text):
+	if GUI_TIPS and text:
+		if not isinstance(widgets, (list, tuple)):
+			widgets = [widgets]
+		for wdg in widgets:
+			if hasattr(wdg, 'setToolTip'):
+				wdg.setToolTip(text)
+				wdg.setStatusTip(text)
+
+def _set_frame(widget, tooltip=''):
+	from qshot.qt import QtGui
+	if GUI_DEBUG:
+		widget.setContentsMargins(10,10,10,10)
+		widget.setFrameShape(QtGui.QFrame.StyledPanel)
+		widget.setFrameShadow(QtGui.QFrame.Plain)
+	else:
+		widget.setContentsMargins(0,0,0,0)
+		widget.setFrameShape(QtGui.QFrame.NoFrame)
+	_set_tooltip(widget, tooltip)
+
+
+# 0 Qt.NoFocus
+# 2 Qt.ClickFocus
+view_focus = 0
+
+SOLAN3_PUPPET_COUNT = ['So','SoSu','Lu','LuSu','Re',
+                       'Vi','ViSu','Wid','Plo','Em']
+
+# =============================================================================
+
 
 # oh
 # my
 # god
 # what a mess
 
-import qshot
-from qshot._config import *
-from qshot._config import _set_color, _set_frame, _set_tooltip
-import debug2 as debugging
-from qshot._config.status import NEW_STYLE_STATUSES
-#import qshot._config.step as step
-#import qshot._config.tasks as tasks
+#import qshot
+#from qshot._config import *
+#from qshot._config import _set_color, _set_frame, _set_tooltip
+##import debug2 as debugging
+##from qshot.config.tasks.status import NEW_STYLE_STATUSES
 from projects import default_projects
-#NEW_STYLE_STATUSES = status.NEW_STYLE_STATUSES
 use_view_under_mouse = False
 
-import qshot.configg.gui as gui
-from qshot.configg.gui import look
-import qshot.configg.colors.dark as style
+##import qshot.config._stupid_gui_config as gui
+from qshot.config._stupid_gui_config import look
+##import qshot.qt.style.stylesheet.dark as style
 
 
-ASSTOOL_TEST = True
 MULTI_GROUPING = True
 
 DONT_PAINT_WHILE_MOUSE_DOWN = []
-
 
 DEBUG_SETTINGS = {
     'rollbar': True,
     'sentry': False,
     'print_caught_exceptions': True,
-    'raise_caught_exceptions': qshot.DEV,
-    'raise_swallowed_exceptions': qshot.DEV
+    'raise_caught_exceptions': False,
+    'raise_swallowed_exceptions': False
 }
 
 THUMBNAIL_SIZES = [

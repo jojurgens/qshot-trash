@@ -40,4 +40,6 @@ if __name__=='__main__':
 	app.gui.apply_dark_scheme()
 	_splashscreen.hide()
 	window.show()
-	app.gui.qapplication().exec_()
+
+	qapp = QtGui.QApplication.instance()
+	sys.exit(qapp.exec_())

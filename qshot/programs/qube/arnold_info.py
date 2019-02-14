@@ -32,15 +32,16 @@ def extract_arnold_info_from_agenda(job, tables=True, in_place=True):
 		raise TypeError('job')
 	if 'agenda' not in job:
 		# cmdline jobs don't have an agenda - eg 'shutdown Google Cloud' 174499 cmdline
+		# FixMe; raise here if job has correct prototype
 		return {}
 
 	agendas = []
 	for work in job['agenda']:
 		if work.get('timetotal'):
-			titstotal = work['timetotal'].seconds
+			timetotal_sec = work['timetotal'].seconds
 		else:
-			titstotal = 0
-		work['titstotal'] = titstotal
+			timetotal_sec = 0
+		work['timetotal_sec'] = timetotal_sec
 
 		if not work['resultpackage'] or 'highlights' not in work['resultpackage']:
 			work['summary'] = {'host': work['host'].capitalize(),
@@ -59,10 +60,10 @@ def extract_arnold_info_from_agenda(job, tables=True, in_place=True):
 			work['summary'] = {'host': work['host'].capitalize(),
 			                   'peak': peak or 0,
 			                   'cpu': cpu or 0}
-			if work['titstotal']==0:
+			if work['timetotal_sec']==0:
 				work['summary']['timetotal_mins'] = 0
 			else:
-				work['summary']['timetotal_mins'] = work['titstotal'] / 60
+				work['summary']['timetotal_mins'] = work['timetotal_sec'] / 60
 
 			if work['timecumulative']==0:
 				work['summary']['timecumulative_mins'] = 0
@@ -73,7 +74,7 @@ def extract_arnold_info_from_agenda(job, tables=True, in_place=True):
 			                'name': work['name'],
 			                'id': work['id'],
 			                'peak': peak or 0,
-			                'titstotal': titstotal,
+			                'timetotal_sec': timetotal_sec,
 			                'timecumulative': work['timecumulative'],
 			                'cpu': cpu or 0})
 		else:
@@ -106,7 +107,7 @@ def extract_arnold_info_from_agenda(job, tables=True, in_place=True):
 
 
 def _parse_highlights(job, highlights):
-	peaks, cpu_uses = [],[]
+	peaks, cpu_uses, init_times = [],[], []
 	for line in highlights:
 		if not line:
 			continue
@@ -121,6 +122,15 @@ def _parse_highlights(job, highlights):
 			use = float(use)
 			if use>1:
 				cpu_uses.append(float(use))
+
+		# We COULD store the time it takes to init the render (loading textures
+		# and setting up stuff - everything that happens before actual
+		# rendering), but it's kind'a pointless since these values will vary
+		# wildly depending on what machine the frame runs on
+		##if 'node initialization done' in line:
+		##	time_str = line.split('\t')[1].split(' ')[0]
+		##	h, m, s = time_str.split(':')
+		##	init_times.append(int(h) * 3600 + int(m) * 60 + int(s))
 
 	if not peaks:
 		# Extract highest number from general print statements
@@ -146,7 +156,7 @@ def _parse_highlights(job, highlights):
 		warn('TOO PEAKY: %s/%s' % (job['id'],job['name']))
 	if len(cpu_uses) > 2:
 		warn('TOO USEY: %s/%s' % (job['id'],job['name'])) # 168930 176499 180617 181137
-	return peaks[0],  cpu_uses[-1]
+	return peaks[0],  cpu_uses[-1] #, init_times[0], init_times[-1]
 
 
 def main(jobids, updatedAfter=60, chunksize=100):
@@ -179,16 +189,16 @@ def main(jobids, updatedAfter=60, chunksize=100):
 		      % (dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S'),
 		         len(jobids), round(time.time()-tm, 3), updatedAfter))
 
-
 	# Divide fetched job ids into `chunksize` number of jobs to process at a time
 	chunks = [jobids[x:x+chunksize] for x in xrange(0, len(jobids), chunksize)]
 
+	result = []
 	count_offset = 0
 	for i, chunk in enumerate(chunks):
 		# Get the actual Qube jobs - using either the jobs that have been updated
 		# in the last hour (or whatever `updatedAfter` is set to), or the specific ids that were passed
 		tm = time.time()
-		jobs = qb.jobinfo2(id=chunk, agenda=True)
+		jobs = qb.jobinfo(id=chunk, agenda=True)
 		print('\nQUBE API: %i jobs in %s sec - (chunk %i of %i, %i total)'
 	          % (len(chunk), round(time.time()-tm, 3), i+1, len(chunks), len(jobids)))
 
@@ -196,9 +206,11 @@ def main(jobids, updatedAfter=60, chunksize=100):
 		# set to 1 in the cache table, so that we'll know they need mre processing by whichever script does whatever
 		for job in jobs:
 			info = extract_arnold_info_from_agenda(job)#, count_offset=count_offset, total_count=len(jobids))
+			result.append((job, info))
 		count_offset += len(jobs)
+	return result
 
 
 if __name__=='__main__':
-	dt.datetime(2018, 3, 26)
+	dt.datetime(2018, 12, 26)
 	main(None, updatedAfter=600)

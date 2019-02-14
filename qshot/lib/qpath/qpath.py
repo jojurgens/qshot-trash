@@ -23,9 +23,9 @@ and less cluttered.
 """
 from __future__ import print_function
 
-__all__ = ['FILELIST', 'FileOperations', 'Path', 'PathMissing', 'PathStr',
-           'PathWalkWarning', 'ReadWrite', 'Stat', 'TimeFloat', 'WalkList',
-           'fakk', 'orendorff_path', 'path2str', 'test_mkfile', 'FILETYPES_IMAGE',
+__all__ = ['FILELIST', '_FileOperations', 'Path', 'PathMissing', 'PathStr',
+           'PathWalkWarning', '_ReadWrite', '_Stat', 'TimeFloat', '_WalkList',
+           'path2str', 'FILETYPES_IMAGE',
            'FILETYPES_MOVIE', 'FILETYPES_DOCUMENT', '_handleException']
 
 
@@ -1013,12 +1013,11 @@ class PathStr(_base):
 
 
 
-class orendorff_path(PathStr):
-	""" Represents a filesystem path.
-
-	For documentation on individual methods, consult their counterparts in
-	os_path.
-	"""
+class _OrendorffPath(PathStr):
+	"""Mixin for the Path class. This can NOT be used on their own. The only
+	reason this is kept in a mixin class, is to make navigating the code a
+	tiny bit easier. We should probably combine everything into one class,
+	but then we'll loose most of the Git Blame history"""
 
 	def __getattr__(self, key, value=None):
 		if key=='realpath':
@@ -1211,6 +1210,7 @@ class orendorff_path(PathStr):
 		# TODO: maybe option to skip mkdir and test. Or just use rename
 		destination = destination_dir + '/' + self.name
 		if 'qshot-dev' in __file__:
+			destination = self.__class__(destination)
 			if destination.name == self.name and destination.isdir():
 				raise Exception("Cannot copy a file into a folder with the same name as the file itself. Use 'Path.copy()' to do this.")
 
@@ -1354,8 +1354,12 @@ class orendorff_path(PathStr):
 #-------------------------------------------------------------------------------
 #-------------------------------------------------------------------------------
 
-class FileOperations(object):
-	'''Mixins for the path class. These can NOT be used on their own.'''
+class _FileOperations(object):
+	"""Mixin for the Path class. This can NOT be used on their own. The only
+	reason this is kept in a mixin class, is to make navigating the code a
+	tiny bit easier. We should probably combine everything into one class,
+	but then we'll loose most of the Git Blame history"""
+
 
 	def mkdir(self, newdir=None):
 		'''
@@ -1466,6 +1470,8 @@ class FileOperations(object):
 		Raise if failed, unless ``errors`` is 'warn' or 'ignore'.
 
 		:TODO: Error handling'''
+		if self.isdir():
+			raise OSError('Use rmdir on directories')
 		if not os.path.exists(self):
 			return True
 		try:
@@ -1766,7 +1772,12 @@ class FileOperations(object):
 ##			prinxt 'Failed to remove existing file. Try again some other time.' % destination
 
 ########################################################################
-class Stat(object):
+class _Stat(object):
+	"""Mixin for the Path class. This can NOT be used on their own. The only
+	reason this is kept in a mixin class, is to make navigating the code a
+	tiny bit easier. We should probably combine everything into one class,
+	but then we'll loose most of the Git Blame history"""
+
 	def older(self, other):
 		'''Compares ``self`` with another path; returns True if ``self`` is same
 		age or older.
@@ -1963,7 +1974,11 @@ class Stat(object):
 		return self.__class__(self.parent, new_name)
 
 
-class ReadWrite(object):
+class _ReadWrite(object):
+	"""Mixin for the Path class. This can NOT be used on their own. The only
+	reason this is kept in a mixin class, is to make navigating the code a
+	tiny bit easier. We should probably combine everything into one class,
+	but then we'll loose most of the Git Blame history"""
 
 	def write(self, data='', encoding=None, errors='strict', linesep=os.linesep,
 	          append=False, pickle=None):
@@ -2278,8 +2293,11 @@ class ReadWrite(object):
 		return self
 
 
-class WalkList(object):
-	'''Mixins for the path class. These can NOT be used on their own.'''
+class _WalkList(object):
+	"""Mixin for the Path class. This can NOT be used on their own. The only
+	reason this is kept in a mixin class, is to make navigating the code a
+	tiny bit easier. We should probably combine everything into one class,
+	but then we'll loose most of the Git Blame history"""
 
 	def dirs(self, pattern=None, realpath=False):
 		"""List of this directory's subdirectories.
@@ -2817,7 +2835,7 @@ class WalkList(object):
 							yield f
 
 
-class Path(orendorff_path, FileOperations, ReadWrite, WalkList, Stat):
+class Path(_OrendorffPath, _FileOperations, _ReadWrite, _WalkList, _Stat):
 	#__doc__ = qpath_lib._doc.DOC
 	ISDIR = None
 	ISFILE = None
@@ -3132,81 +3150,36 @@ class TimeFloat(float):
 		return time.strftime(formatting, self.time)
 
 def path2str(data):
+	"""
+	Recursively cast all Path instances in lists and dicts to unicode. ::
+
+	   >>> data = [Path(u'a'), [Path(u'b'), {'x': {'y': [Path(u'foo'), (Path(u'bar'), 123)]}}]]
+	   >>> path2str(data)
+	   [u'a', [u'b', {'x': {'y': [u'foo', (u'bar', 123)]}}]]
+
+	This modifies the original data, so run ddepcopy on it first if needed.
+	"""
+	is_tuple = False
 	if isinstance(data, tuple):
 		data = list(data)
+		is_tuple = True
 	if isinstance(data, unicode):
 		return unicode(data)
 	elif isinstance(data, list):
 		for i, x in enumerate(data):
-			data[i] = fakk(x)
+			data[i] = path2str(x)
 	elif isinstance(data, dict):
 		for k,v in data.items():
 			if isinstance(k, unicode):
 				data[unicode(k)] = data.pop(k)
-			data[k] = fakk(v)
+			data[k] = path2str(v)
+	if is_tuple:
+		return tuple(data)
 	return data
-fakk = path2str
+
 
 if __name__=='__main__':
-	p = Path(u'a')
-	x = [Path(u'a'),
-	     's',
-	     [Path(u'a'), 's', [Path(u'k'), 'b']],
-	     {'c': {Path(u'd'): Path(u'e'),
-	            'dct': {},
-	            'f': Path(u'g'),
-	            'h': [Path(u'i'), 'j', [Path(u'k'), 's', [Path(u'l'), 'm']]]},
-	      'n': {},
-	      Path(u'o'): Path(u'p'),
-	      'q': Path(u'r'),
-	      's': [Path(u't'), 'u', [Path(u'v'), 'x', [Path(u'y'), 'z']]]}]
-	fakk(x)
-	x == [u'a',
-	      's',
-	      [u'a', 's', [u'k', 'b']],
-	      {'c': {u'd': u'e',
-	             'dct': {},
-	             'f': u'g',
-	             'h': [u'i', 'j', [u'k', 's', [u'l', 'm']]]},
-	       'n': {},
-	       u'o': u'p',
-	       'q': u'r',
-	       's': [u't', 'u', [u'v', 'x', [u'y', 'z']]]}]
 
-
-
-def test_mkfile():
-	f = Path('c:/temp/ka.txt')
-	if f.exists():
-		f.remove()
-	assert not f.exists()
-	f.mkfile()
-	assert f.size()==0
-	f.write(u'æøå')
-	assert f.size()>0
-	f.mkfile()
-
-	f = Path('c:/temp/ka')
-	if f.exists():
-		f.rmdir()
-	f.mkdir()
-	try:
-		f.mkfile()
-		raise Exception('This should have raised')
-	except:
-		pass
-
-	f = Path('c:/temp/kak')
-	if f.exists():
-		f.remove()
-	f.mkfile()
-	try:
-		f.mkdir()
-		raise Exception('This should have raised')
-	except:
-		pass
-
-if __name__=='__main__':
 	p = Path(r'c:\program files')
 	print(p.contains('C:/PRO'))
 	print(p.contains('C://PRO'))

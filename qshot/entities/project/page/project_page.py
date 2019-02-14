@@ -11,9 +11,9 @@ import qshot.entities.project.page.project_details as project_details
 import qshot.projectpaths.fix_paths as fix_paths
 from qshot.qgrid2 import constants as qgconst
 
-from qshot.loggers import register_logger
+from qshot.loggers2 import getLogger
 _LOGNAME = 'qshot.entities.project.page.project_page'
-_debug = register_logger(_LOGNAME).debug
+_debug = getLogger(_LOGNAME).debug
 
 class Page(entity_page.EntityPage):
 	page_type = 'Project'
@@ -28,7 +28,7 @@ class Page(entity_page.EntityPage):
 	        'siderbar_width': 200,
 	    }
 	}
-	_log = register_logger(_LOGNAME + '.Page')
+	_log = getLogger(_LOGNAME + '.Page')
 
 	def __init__(self, *args, **kwargs):
 		self._log.debug('')
@@ -83,7 +83,7 @@ class Page(entity_page.EntityPage):
 
 ##	def _set_toolbar(self, width=None, height=None):
 ##		self._log.debug('')
-##		steps = qshot.config_tasks.get_steps('Shot', self.projectname)
+##		steps = qshot.config.tasks.get_steps('Shot', self.projectname)
 ##		tb = project_toolbar.Toolbar(self.widget, self,
 ##		                             APP_ID = self._app_id,
 ##		                             DADDY_DEPRECATE = self,

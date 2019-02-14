@@ -212,7 +212,7 @@ class FinishShoot(object):
 
 	def __init__(self, shot, callback=None, widget=None, lazy=False, error_callback=None):
 		from qshot.qt import QtGui
-		from qshot.configg.step_status_config import STATUS_CODES_NAMES
+		from qshot.config.tasks.step_status_config import STATUS_CODES_NAMES
 		#self.status_codes = dict((st[0],st[1]) for st in STATUS_CODES_NAMES)
 		self.callback = callback
 		self.error_callback = error_callback

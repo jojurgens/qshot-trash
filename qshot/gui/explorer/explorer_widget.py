@@ -17,15 +17,15 @@ from qshot.lib.qpath import Path
 import qshot.qt.spyder.explorer as ex
 import qshot.qt.spyder.icon_manager as ima
 import qshot.config as CONFIG
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 import qshot.projectpaths
 import qshot.qt.widgets.stateful as stateful
 import qshot.gui.explorer.explorer_widget_scratch as scratch
 import qshot.gui.explorer.fileinfo_widget as fileinfo_widget
 
-import qshot.loggers as _loggers
-_LOGNAME = _loggers.get_logname('_EXPLORER')
-_log = _loggers.register_logger(_LOGNAME).debug
+import qshot.loggers2 as _loggers
+_LOGNAME = _loggers.getLogName('_EXPLORER')
+_log = _loggers.getLogger(_LOGNAME).debug
 ADRESSBAR = False
 
 
@@ -396,7 +396,7 @@ class ExplorerWidget(QtGui.QWidget):
 		globalPoint = self.mapToGlobal(QtCore.QPoint(pos_x, 30))
 		windowPoint = self.window().mapFromGlobal(globalPoint)
 		popup.updatePosition(windowPoint)
-
+		popup.show()
 
 
 	def _on_link_clicked(self, link):
@@ -654,7 +654,7 @@ class ToolBar(QtGui.QToolBar):
 	def _get_buttons__asset(self):
 		#switch_dir = self.parent().set_shot
 		projectname = self.SUBTAB_ARGS['projectname']
-		import qshot.config_tasks as config_tasks
+		import qshot.config.tasks as config_tasks
 		names_codes = [('Asset','assetdir')]
 		if self.SUBTAB_ARGS['project']['technique'] == 'Stop Motion':
 			return []
@@ -794,9 +794,9 @@ def _override_create_file_manage_actions(self, fnames, actions=None):
 		isMayaFile = fnames[0].lower().split('.')[-1] in ('mb','ma')
 		if isMayaFile:
 			icon = (qicons.filetypes.ma if fnames[0].endswith('.mb')
-			        else qicons.filetypes.mb).Qicon
+			        else qicons.filetypes.mb).QIcon
 		else:
-			icon = qicons.filetypes.document.Qicon
+			icon = qicons.filetypes.document.QIcon
 
 
 		callback_args = {'context': None, 'filepath': fnames[0]}
@@ -815,11 +815,11 @@ def _override_create_file_manage_actions(self, fnames, actions=None):
 	actions += [None]
 	actions += [
 		None,
-		ex.create_action(self, "Show in Windows",
-	                     triggered=lambda x, fn=fnames: selectfiles(fn),
+		ex.create_action(self, "Open Parent Folder",
+	                     triggered=lambda fn=fnames, *x: selectfiles(fn),
 	                     icon=ima.icon2('folder')),
 		ex.create_action(self, "Copy Path to Clipboard",
-	                     triggered=lambda x, fn=fnames: copy_path(fn))
+	                     triggered=lambda fn=fnames, *x: copy_path(fn))
 	]
 	return actions
 

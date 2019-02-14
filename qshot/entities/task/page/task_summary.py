@@ -4,15 +4,15 @@ import qshot
 import pprint
 import qshot.icons2 as qicons
 import qshot.gui.info
-import qshot.configg.step_status_config as stepstatconf
+import qshot.config.tasks.step_status_config as stepstatconf
 import qshot.reader2 as read
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 import qshot.lib.timedate as timedate
 import qshot.qgrid2.columns as qgrid_columns
 from task_summary_delegate import TaskSummaryDelegate
 
-import qshot.loggers
-_LOGNAME = qshot.loggers.get_logname(__file__)
+import qshot.loggers2
+_LOGNAME = qshot.loggers2.getLogName(__file__)
 import qshot._timing
 
 

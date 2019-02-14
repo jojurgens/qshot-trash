@@ -44,6 +44,7 @@ if getattr(QtGui, 'DARKSCHEME', True):
 		TEXT.update({
         logging.NAG: QtGui.QColor(180, 180, 180),
         logging.NAG2: QtGui.QColor(160, 160, 160),
+        logging.DEBUG2: QtGui.QColor('yellow'),
         logging.NOTICE: QtGui.QColor(170, 255, 170)
 	})
 else:

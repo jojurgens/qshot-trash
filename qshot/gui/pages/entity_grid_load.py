@@ -59,8 +59,8 @@ class GridLoader(object):
 	           injectRows2018 = False,
 	           injectDataIntoRows = None,
 	           **kwargs):
-		self._loadlog.notice("%s.load() - page: %s, caller: %s"
-		                     % (self.__class__.__name__, self.pageType, caller))
+		self._loadlog.info("%s.load() - page: %s, caller: %s"
+		                   % (self.__class__.__name__, self.pageType, caller))
 		self._TIMING = _TIMING() if _TIMING else None
 		caller += 'PageGrid.load >' # deprecate
 		if SPLASHSCREEN.VISIBLE:
@@ -271,7 +271,7 @@ class GridLoader(object):
 		if what=='Task':
 			#grouping, sorting = self.daddyGrid.grouping(), "parent.CONTROLLER.sorting()"
 			# seq_has_tasks = self.app18.dbconfig.get_projects_with('sequence_has_tasks', True)
-			import qshot.configg.step_status_config as cnf
+			import qshot.config.tasks.step_status_config as cnf
 			if self.project['code'] in cnf.NO_TASKS:
 				return None
 
@@ -369,7 +369,7 @@ class GridLoader(object):
 			                       for v in self.__last_version_fetch.values())
 			for shot_id, v in versions_all.items():
 				loaded_versions[v['id']].update(v)
-			del self.__last_version_fetch, loaded_versions, shot_id, v,
+##			del self.__last_version_fetch, loaded_versions, shot_id, v,
 
 			#versions = dict((v['shot_id'],v) for v in loaded_versions.values())
 

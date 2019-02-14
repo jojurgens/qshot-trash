@@ -4,9 +4,9 @@ import datetime as dt
 import time
 
 import qshot.config.dbconfig as dconf
-import qshot.help
+import qshot.gui.tooltips
 from qshot import odict
-import qshot.loggers as loggers
+import qshot.loggers2 as loggers
 import qshot._timing
 import qshot.qt.QtGui as q
 import qshot.qt.qthelpers as qth
@@ -24,7 +24,7 @@ from qshot.entities.shot.page.shot_sidebar_qube import Box_Qube
 
 class SideBar(sidebar.SideBar):
 	page_type = 'Shot'
-	_log = loggers.register_logger('qshot.SIDEBAR.SideBar')
+	_log = loggers.getLogger('qshot.SIDEBAR.SideBar')
 
 	def __init__(self, *args, **kwargs):
 		tm = time.time()

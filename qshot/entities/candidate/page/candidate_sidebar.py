@@ -1,7 +1,7 @@
 import qshot
 from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
-import qshot.loggers as loggers
+import qshot.loggers2 as loggers
 import qshot.lib.helpers as h
 import qshot.qt.qthelpers as qth
 import qshot.api.db as db
@@ -10,7 +10,7 @@ import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 #import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
 import qshot.entities.task.page.task_sidebar_box as task_sidebar_box
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 
 
 class SideBar(sidebar.SideBar):

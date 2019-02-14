@@ -6,7 +6,7 @@ _LOGNAME = 'qshot.entities.user.page.user_details'
 class Details(qshot.sm.gui.shotform.Details):
 	page_type = 'User'
 	_thumbnail_format = 'square'
-	__debug = qshot.loggers.register_logger(_LOGNAME).debug
+	__debug = qshot.loggers2.getLogger(_LOGNAME).debug
 
 	def __init__(self, parent, gui):
 		self.__debug('')

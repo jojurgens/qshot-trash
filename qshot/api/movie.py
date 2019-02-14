@@ -265,7 +265,7 @@ def _scan_moviedir(seq, steps, master_only, NOT_MASTER, MOVIES, ORPHANS):
 
 		for mov in movs: # match movie to shot by partsing the filename
 			try:
-				shotname = res.shotname(mov)
+				shotname = res._resolve_shotname(mov)
 			except:
 				print 'ERROR resolving shotname', mov
 				continue
@@ -292,10 +292,10 @@ def set_movie_info(movies, clear=False, commit=100):
 			movie.status = ''
 			movie._info = ''
 			movie.info_date = None
-			
+
 		info = video.MediaInfo(movie['path_base'])
 		print 'MediaInfo %i of %i: %s' % (i+1, len(movies), movie.path_base)
-		
+
 		if (info['duration'],info['width']) == ('?','?'):
 			errors.append(movie)
 			movie.status = 'rej'

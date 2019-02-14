@@ -1,0 +1,15 @@
+import os
+ALLOW_UNC = True # Can't remember why it wasnt allowed
+
+def fix_goddamn_unc_paths_hackadoodle(f):
+	cls = f.__class__
+	if os.name=='nt' and 'qfile02' in f:
+		f = os.path.normpath(f)
+		if 'qfile02' in f:
+			f = cls(os.path.join('N:\\', f.split('\\feature\\')[-1]))
+	return f
+
+def is_unc_path(f):
+	if ALLOW_UNC:
+		return False
+	return os.path.normpath(f).startswith('\\\\')

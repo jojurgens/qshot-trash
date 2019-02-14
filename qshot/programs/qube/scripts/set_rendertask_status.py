@@ -14,6 +14,10 @@ QB_COMPL = 'complete'
 MAX_SYNCPOINT_OFFSET = 600
 
 class SetRenderStatus(object):
+	"""
+	Some kind'a system for setting status on render tasks in Qshot so that they
+	match Qube status for any render belonging to a shot.
+	Don't remember quite how it works. not in use on Sabeltann yet."""
 	def __init__(self, syncpoint, renderjobs=None, taskdict=None):
 		self.syncpoint = syncpoint
 		self.result = []

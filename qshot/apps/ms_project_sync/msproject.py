@@ -1,7 +1,7 @@
 import time
 import pywintypes
 import config as appconfig
-import qshot.config_tasks
+import qshot.config.tasks
 import qshot.programs.msproject as _msproject
 from qshot.programs.msproject import connect, _log, MsTask
 
@@ -16,7 +16,7 @@ class MsProject(object):
 	Tasks that have no Qshot id set are added to ``MsProject.ms_tasks_no_qs_id``; those that do are added tms_tasks_w_qs_id, self.ms_tasks_no_qs_id
 	ignored.
 	"""
-	_log = _loggers.register_logger(_LOGNAME+'.TaskList')
+	_log = _loggers.getLogger(_LOGNAME+'.TaskList')
 	def __init__(self, lazy=False):
 		self.verbosity = 3
 		self.start_time = 0

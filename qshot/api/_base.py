@@ -70,8 +70,8 @@ import qshot.sql.base as _base
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 
-##from qshot.loggers import get_logname, register_logger
-##_logger = register_logger(get_logname(__file__))
+##from qshot.loggers2 import getLogName, getLogger
+##_logger = getLogger(getLogName(__file__))
 ##_LOG = _logger.debug
 ##_CRITICAL = _logger.critical
 _RESOLVE_DECLARATIVE = True
@@ -608,9 +608,3 @@ def get_entity_type(entities):
 	if len(set(typ)) > 1:
 		raise qshot.exc.ArgumentError('More than one entity type in list')
 	return typ[0]
-
-if __name__=='__main__':
-	import imp, sys
-	import qshot
-	test = imp.load_module('test', *imp.find_module('api_base', [qshot.testdir]))
-	test._run()

@@ -5,15 +5,16 @@ splashscreen is shown before the rest of Qshot is imported. Importing
 since we're really into premature optimization, that's way too long to wait
 for the splashscreen)
 
-This script chooses which version of Qt to use. The default is PyQt4, but this is switched automatically to
-	PySide in Rv, and PySide2 inside Maya, Nuke, Houdini etc. To force a different Qt version with
-	 standalone Python, set ``OVERRIDE_QT_VERSION`` to 'PySo
+This script chooses which version of Qt to use. The default is PyQt4, but
+this is switched automatically to PySide in Rv, and PySide2 inside Maya,
+Nuke, Houdini etc. To force a different Qt version with standalone Python,
+set use a QSHOT_QT_VERSION environment variable.
 """
 from __future__ import print_function
 # QT_QPA_PLATFORM_PLUGIN_PATH = C:\Python27\Lib\site-packages\PySide2\plugins\platforms
 
 import os, sys, time
-OVERRIDE_QT_VERSION = ''
+DEFAULT_QT_VERSION = 'PySide2'
 _PRINT_TIMING = True
 
 def set_qt_globals():
@@ -21,14 +22,14 @@ def set_qt_globals():
 	Chooses which version of Qt to use. The default is PyQt4, but this is
 	switched automatically to PySide when running in Rv, and PySide2 ins Maya,
 	Nuke, Houdini etc. To force a different Qt version with standalone Python,
-	set ``OVERRIDE_QT_VERSION`` to 'PySide', 'PySide2' or 'PyQt5'
+	set ``DEFAULT_QT_VERSION`` to 'PySide', 'PySide2' or 'PyQt5'
 	"""
 	import sys, time, os
 	rootdir = os.path.dirname(__file__)
 	_executable = sys.executable.lower()
 
-	if OVERRIDE_QT_VERSION:
-		qt_version = OVERRIDE_QT_VERSION
+	if os.getenv('FORCE_PYQT4'): # LogView needs this
+		qt_version = 'PyQt4'
 	else:
 		qt_version = os.getenv('QSHOT_QT_VERSION', 'PyQt4')
 
@@ -156,7 +157,7 @@ class _SplashScreenDummy:
 	def hide(self, *x, **xx): pass
 
 SPLASHSCREEN = _SplashScreenDummy()
-_SPLASHSCREEN_PATH = 'qshot_3.0_beta41.jpg'
+_SPLASHSCREEN_PATH = 'qshot_2.2x.jpg'
 
 def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='', applyStyle='qshot'):
 	tm = time.time()

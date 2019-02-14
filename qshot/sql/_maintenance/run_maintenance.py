@@ -8,16 +8,19 @@ while os.path.basename(x) != 'qshot':
 imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
 
-def PRINT(text):
-	print '*' * 100
+def PRINT(text, separator=True):
+	if separator:
+		print '*' * 100
 	print text
 	sys.stdout.flush()
 
-print PRINT(' '.join(sys.argv))
-print PRINT("User: '%s'\n%s" % (os.getenv('USER', os.getenv('USERNAME')),
-                              dt.datetime.now().strftime('%A %d %b, %H:%M:%S')))
-print PRINT(','.join(sys.path))
-print PRINT('-'*100)
+print PRINT(' '.join(sys.argv), separator=False)
+print PRINT("User: '%s'\n%s"
+            % (os.getenv('USER', os.getenv('USERNAME')),
+               dt.datetime.now().strftime('%A %d %b, %H:%M:%S')),
+            separator=False)
+print PRINT(','.join(sys.path), separator=False)
+print PRINT('-'*100, separator=False)
 # ------------------------------------------------------------------------------
 
 # set sys.path
@@ -46,7 +49,6 @@ def main():
 	# this is too buggy
 	qshot.LoggedInUser.set_user('qclean(%s)' % what[0])
 
-
 	APP = maint.MaintenanceApp(projectnames=PROJECTNAME)
 	def replace_sessions():
 		if what==['all']:
@@ -66,9 +68,21 @@ def main():
 		APP.cleanup_projectname()
 		replace_sessions()
 
-	if 'task_set_note_count' in what or what==['all']:
-		PRINT('task_set_note_count')
-		APP.task_set_note_count()
+	if 'note_set_links' in what or what==['all']:
+		PRINT('note_set_links')
+		APP.note_set_links()
+		replace_sessions()
+
+	if 'task_set_notecount' in what or what==['all']:
+		# Must run note_set_links first!
+		PRINT('task_set_notecount')
+		APP.task_set_notecount()
+		replace_sessions()
+
+	if 'sequence_set_notecount' in what or what==['all']:
+		# Must run note_set_links first!
+		PRINT('sequence_set_notecount')
+		APP.sequence_set_notecount()
 		replace_sessions()
 
 	# heavy!
@@ -84,11 +98,6 @@ def main():
 	if 'note_set_thumbnail' in what or what==['all']:
 		PRINT('note_set_thumbnail')
 		APP.note_set_thumbnail()
-		replace_sessions()
-
-	if 'note_set_links' in what or what==['all']:
-		PRINT('note_set_links')
-		APP.note_set_links()
 		replace_sessions()
 
 	if 'task_set_thumbnail_asset' in what or what==['all']:

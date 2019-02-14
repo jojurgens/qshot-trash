@@ -27,17 +27,17 @@ accordion.AccordionWidget.NoDragDrop = True
 import qshot.icons2 as qicons
 
 from qshot import odict
-import qshot.loggers as loggers
+import qshot.loggers2 as loggers
 import qshot.config as CONFIG
-import qshot.configg.gui as config_gui
-import qshot.config2.color as colorconf
-import qshot.config_tasks as config_tasks
+import qshot.config._stupid_gui_config as config_gui
+import qshot.qt.style.config.color as colorconf
+import qshot.config.tasks as config_tasks
 import qshot.sql.model as m
 import qshot.api.db as db
 import qshot.gui.sidebar.sidebar_taskfilters as taskfilters
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.widgets.projectmenu as projectmenu
-import qshot.loggers
+import qshot.loggers2
 import qshot.entities.note.ui.notes_sidebar_ui as ui
 
 _LOGNAME = 'qgui.pages.asset.sidebar'
@@ -57,6 +57,11 @@ class SideBarUi(sidebar.SideBarGui, ui.Ui_Form):
 		return self.DADDY
 
 	def buildSidebar(self):
+		self.setFrameShape(QtGui.QFrame.Panel)
+		#mainWidget = QtGui.QWidget(self)
+		#mainWidget.setFixedWidth(190)
+		##mainLayout = QtGui.QHBoxLayout(mainWidget)
+
 		self.setupUi(self)
 		self.DADDY.setObjectName(self.DADDY._WIDGETNAMEX) # hack
 
@@ -77,6 +82,10 @@ class SideBarUi(sidebar.SideBarGui, ui.Ui_Form):
 
 		self.projectMenuButton.changed.connect(emit)
 		self.clearProjectButton.clicked.connect(self.projectMenuButton.clearProject)
+
+		self.checkBox_noteCreated.clicked.connect(emit)
+		self.combo_noteCreatedWhen.currentIndexChanged.connect(emit)
+		self.noteDate.dateChanged.connect(emit)
 
 		for lineEdit in (self.f_subject, self.f_author,
 		                 self.f_link_code, self.f_step):
@@ -124,6 +133,9 @@ class SideBar(sidebar.SideBar):
 		    'step':            self.gui.f_step.text(),
 		    'project':         self.gui.projectMenuButton.getValue(),
 		    'subject':         self.gui.f_subject.text(),
+		    'note_created_enable': self.gui.checkBox_noteCreated.isChecked(),
+		    'note_created_when': self.gui.combo_noteCreatedWhen.currentText(),
+		    'note_created':    self.gui.noteDate.date().toPyDate()
 		}
 		return filters
 

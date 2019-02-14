@@ -17,8 +17,8 @@ import qshot.programs.maya.commands as qmc
 reload(qmc)
 import apps.maya.debug.refresh_modules as rfr
 
-import qshot.loggers as _loggers
-_logger = _loggers.register_logger('qshot.maya.playlist')
+import qshot.loggers2 as _loggers
+_logger = _loggers.getLogger('qshot.maya.playlist')
 INFO, DEBUG, WARN   = _logger.info, _logger.debug, _logger.warn
 
 def refresh():

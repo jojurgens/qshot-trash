@@ -7,8 +7,8 @@ import qshot.entities.render.page.scratch as render_scratch
 import qshot.entities.render.render_actions as render_actions
 import qshot.gui.pages.tabs.tabpanel
 
-class LoadManager(qshot.gui.pages.entity_page.LoadManager):
-	def gigaLoad(self, filters, *args, **kwargs):
+class LoadManager(entity_page.LoadManager):
+	def gigaLoad(self, filters=None, *args, **kwargs):
 		# Need to get filters over again, in order to resolve sequences to shot ids
 		filters = self.page.sidebar.getSidebarFilters(resolveShots=True)
 		if not filters:
@@ -21,6 +21,9 @@ class LoadManager(qshot.gui.pages.entity_page.LoadManager):
 				render_scratch.loadMainRenderPage(self, filters)
 		else:
 			self.clear()
+
+	def managerReload(self, *args, **kwargs):
+		self.gigaLoad(*args, **kwargs)
 
 
 class Page(entity_page.EntityPage):
@@ -43,7 +46,6 @@ class Page(entity_page.EntityPage):
 	def __init__(self, *args, **kwargs):
 		super(Page, self).__init__(*args, **kwargs)
 
-
 	def reloadGridFromPage(self, *args, **kwargs):
 		if self.gui.isSubTab():
 			entities = self._parentPage.selectedEntities()
@@ -59,12 +61,12 @@ class Page(entity_page.EntityPage):
 		                          last_7_days=toolbarFilters['last_7_days'],
 		                          limit_shots=toolbarFilters['limit_shots_value'] if toolbarFilters['limit_shots'] else 0)
 		self._current_filters = entities
+
 	def reloadGrid(self, **kwargs):
 		if self.isSubTab():
 			self.loadSubtab(self._currentEntitiesHack)
 		else:
 			self.load(self._current_filters, force=True, **kwargs)
-
 
 	def _command_delegator(self, what, args):
 		import qshot.programs.qube.commands as qcmd
@@ -72,10 +74,10 @@ class Page(entity_page.EntityPage):
 		ids = [x['id'] for x in entities]
 
 		if what==c.qube_open_sourcedir:
-			render_actions.open_dir('sourcepath', ids[0], self.widget)
+			render_actions.open_dir('sourcepath', ids, self.widget)
 
 		elif what==c.qube_open_destdir:
-			render_actions.open_dir('destpath', ids[0], self.widget)
+			render_actions.open_dir('destpath', ids, self.widget)
 
 		elif what==c.qube_play:
 			render_actions.play(ids, self.widget)
@@ -129,6 +131,7 @@ class RenderTab(qshot.gui.pages.tabs.tabpanel.PagePanel):
 	##	super(RenderTab, self).build(*args, **kwargs)
 	##	self.content.CONTROLLER.setGroupingNEW('rendertype', caller='RenderPage.build')
 
-	def loadPanel(self, entities, *x, **xx):
+	def loadPanel(self, entities, secretArg=''):
+		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
 		self.content._currentEntitiesHack = entities
 		self.content.loadSubtab(entities)

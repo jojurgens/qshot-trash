@@ -9,10 +9,10 @@ from qshot.qt import QtGui, QtCore, Qt, PainterSaveRestore
 import qshot.config
 import qshot.config as QCONFIG
 import qshot.icons2 as qicons
-from qshot.config_tasks import STATUSES
-import qshot.loggers
+from qshot.config.tasks import STATUSES
+import qshot.loggers2
 import qshot._timing
-import qshot.config2.gui as confgui
+import qshot.qt.style.config.gui as confgui
 
 from delegates_base import BaseDelegate
 from .. import config as qgridconfig

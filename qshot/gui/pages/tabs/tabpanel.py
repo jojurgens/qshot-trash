@@ -5,8 +5,8 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.widgets.stateful2 as stateful2
 from qshot.lib.debug import typecheck
 
-import qshot.loggers as loggers
-_LOGNAME = loggers.get_logname(__file__)
+import qshot.loggers2 as loggers
+_LOGNAME = loggers.getLogName(__file__)
 
 """
 How to name these things...
@@ -36,7 +36,7 @@ class PagePanel(stateful2.StatefulSplitter):
 	signal_subTabSelectionChanged = QtCore.Signal(object, object, object, list) 	# @d939 Subtab change NotePanel etc - (emits subtab, subpage, view, entities)
 	"""Emits PagePanel and data from ``PagePanel.content.widget.signal_afterGridSelectionChanged``"""
 
-	_log = loggers.register_logger(_LOGNAME+'.PagePanel')
+	_log = loggers.getLogger(_LOGNAME+'.PagePanel')
 
 	def __init__(self, parent, app,
 	             trf_pageType,
@@ -130,7 +130,6 @@ class PagePanel(stateful2.StatefulSplitter):
 	def parent_page_config(self):
 		return self.trf_parentPageConfig
 
-
 	def showEvent(self, event):
 		super(PagePanel, self).showEvent(event)
 		if not self._built:#and self.height()>0:
@@ -140,7 +139,6 @@ class PagePanel(stateful2.StatefulSplitter):
 			except:# AttributeError:
 				pass
 		self._built = True
-
 
 	def buildPanel(self):
 		self._log.debug('')
@@ -156,7 +154,6 @@ class PagePanel(stateful2.StatefulSplitter):
 			                                     self.parent_page_config['projectname'],
 			                                     'page')
 
-		import qshot.gui.pages.entity_page as entity_page
 		if page_module.Page._refactor_page_constructor:
 			args = dict(parent      = self,
 			            APPX        = self.app18,
@@ -189,12 +186,13 @@ class PagePanel(stateful2.StatefulSplitter):
 		qshot.RAISE_HELL('buildPanel')
 		return self.buildPanel()
 
-	def loadPanel(self, parent_page_data):
+	def loadPanel(self, parent_page_data, secretArg=''):
+		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
 		# VERSION TAB REFACTOR THIS, MAN!
 		# todo: Version.link_type/link_id
 		data = parent_page_data
 
-		if data[0]['entity_type']=='Shot':
+		if data[0]['entity_type']=='Shot': # LinkedVersionsTab
 			filters = {'conditions': {
 				'conditions': [['shot_id', 'is', [x['id'] for x in data]]],
 				'operator': 'and'}}
@@ -212,8 +210,8 @@ class PagePanel(stateful2.StatefulSplitter):
 		elif data[0]['entity_type']=='Movie':
 			shot_ids = list(set([d['shot_id'] for d in data]))
 			filters = {'conditions': {
-				'conditions': [['shot_id', 'is', shot_ids]],
-				'operator': 'and'}}
+			    'conditions': [['shot_id', 'is', shot_ids]],
+			    'operator': 'and'}}
 			self.setGrouping('shotname', shot_ids)
 
 		else:
@@ -238,13 +236,11 @@ class PagePanel(stateful2.StatefulSplitter):
 			 and (groupColumns==[colName]):
 			grid.setGroupingNEW("turnOffMotherFucker")
 
-
 	def clear(self):
 		self._log.debug('clear %s'%self._WIDGETNAMEX)
 		if self._built and hasattr(self.content, 'pageGrid'):
 			self.content.pageGrid.clear()
 			self.content.pageGrid.LOADER._current_filters = None
-
 
 	def mainShitWidget(self):
 		if hasattr(self, 'content'):

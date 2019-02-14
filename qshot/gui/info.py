@@ -1,6 +1,6 @@
 import qshot
 import qshot.icons2 as qicons
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 from qshot.qt import QtGui
 
 TAGS = {
@@ -28,14 +28,6 @@ CARD_HTML = {
    <!-- TASK ROWS -->
 </table>
 ''',
-
-##    'Shot':  u'''
-##<strong><font size="+1">{code} and anal</strong></font><br>
-##    {shot_title}
-##<table border="0">
-##   <!-- TASK ROWS -->
-##</table>
-##''',
 
 
     'Assetfile':  u'''
@@ -426,10 +418,6 @@ class StatusBarInfo(object):
 					text = '%i omitted shots' % len(omitted['main'])
 		else:
 			text = 'xxx'
-		#self.__debug(text)
-
-##		if CONFIG.IS_DEV:
-##			return str(round(time.time()-tm,2)) + 's ' + text
 		return text
 
 	def takeText(self):
@@ -473,9 +461,6 @@ class StatusBarInfo(object):
 				text += ' - %s%i frames  (%s)' % (approx, frames, seconds)
 		else:
 			text = 'xxx'
-
-##		if CONFIG.IS_DEV:
-##			return str(round(time.time()-tm,2)) + 's ' + text
 		return text
 
 	def versionText(self):
@@ -565,6 +550,8 @@ class StatusBarInfo(object):
 		else:
 			# Nothing selected - show in for all that are loaded in grid
 			entities = self.entities
+		if not entities:
+			return ''
 
 		steps = config_tasks.get_steps3(entities[0]['entity_type'],
 		                                entities[0]['projectname'])
@@ -613,57 +600,5 @@ class StatusBarInfo(object):
 		data.append('</table>')
 		return data
 
-
-##	def projectText(self):
-##
-##		def total_size_count(slected):
-##			totalsize, totalsize_all   = 0, True
-##			totalcount, totalcount_all = 0, True
-##
-##			for x in slected:
-##				if x['size']:
-##					totalsize += x['size']
-##				else:
-##					totalsize_all = False
-##				if x['file_count']:
-##					totalcount += x['file_count']
-##				else:
-##					totalcount_all = False
-##			return totalsize, totalsize_all, totalcount, totalcount_all
-##
-##		def sizeof_fmt(num):
-##			#num = num / 1024.0 / 1024.0
-##			#num = num * 1024
-##			for x in [' mb',' gb',' tb']:
-##				if num < 1024.0:
-##					return "%3.1f %s" % (num, x)
-##				num /= 1024.0
-##
-##		if not self.ENTITY_LIST2:
-##			return ''
-##		count_all = len(self.ENTITY_LIST2)
-##		slected = self.get_selected_entities()
-##		count_selected = len(slected)
-##
-##		if count_selected and count_all!=count_selected:
-##			text = '%i/%s projects' % (count_selected, count_all)
-##			totalsize, totalsize_all, totalcount, totalcount_all = total_size_count(slected)
-##
-##		elif self.ENTITY_LIST2:
-##			text = '%i projects%s' % (count_all, ('','s')[count_all>1])
-##			totalsize, totalsize_all, totalcount, totalcount_all = total_size_count(self.ENTITY_LIST2)
-##		else:
-##			text = ''
-##		if totalcount:
-##			totalcount = pretty_number(totalcount)
-##
-##		if count_all and totalsize == 0:
-##			pass#text += ' - 0 kb'
-##		elif totalsize:
-##			if not totalcount_all:
-##				at_least = 'at least '
-##			else:
-##				at_least = ''
-##			text += ' - %s%s / %s files' % (at_least, sizeof_fmt(totalsize), totalcount)
-##		return text
-##
+# Removed projectText() - show file count/size in StatusBar on projects.
+# Last seen in 80bb4864638825f3bcf6a30c6f3844ac55c7471c

@@ -4,18 +4,17 @@ import datetime as dt
 import warnings
 import time
 
+import qshot
 from qshot.qt import Qt
 from qshot.lib.dicts import sdict
-import qshot.loggers
-import qshot.config_tasks as config_tasks
+import qshot.loggers2 as loggers2
+import qshot.config.tasks as config_tasks
 import qshot.config as qsconfig
 from config import LOGLEVELS
 import model as qgrid_model
 import data as qgrid_data
 from stuff.group_summary import doGroupColSummary
 
-import qshot.loggers2 as loggers2
-_LOGNAME = loggers2.getLogName(__file__)
 
 import qshot._timing as qtm
 if qtm.OPTIONS[qtm.QGRID_STORE]:
@@ -24,6 +23,7 @@ else:
 	_TIMING = False
 
 _SKIP_QSHOT_CRAP = True
+_LOGNAME = loggers2.getLogName(__file__)
 
 class RowStore(object):
 	_log = loggers2.getLogger(_LOGNAME+'.RowStore')
@@ -719,7 +719,7 @@ class _FlatGroupList(object):
 					groupSortValue = 'zzzzzzz'
 
 		if not groupValue:
-			groupValue = 'n*ne'
+			groupValue = 'None'
 			SET_GROUP_VALUE = 7
 		return groupValue, groupSortValue
 

@@ -1,7 +1,7 @@
 import time
 import qshot.api.db as db
-from qshot.loggers import register_logger, get_logname
-_debug = register_logger(get_logname(__file__)).debug
+from qshot.loggers2 import getLogger, getLogName
+_debug = getLogger(getLogName(__file__)).debug
 
 
 class CachedQueries(object):
@@ -116,7 +116,7 @@ ORDER BY User.name /* 8798 */''')
 
 def get_user_task_count_by_step(entity_type, projectname, print_timing=False):
 	_debug('%s, %s' % (entity_type, projectname))
-	import qshot.config_tasks as config_tasks
+	import qshot.config.tasks as config_tasks
 	users = {}
 	#tm = time.time()
 	for step in config_tasks.get_steps(entity_type,projectname):

@@ -9,8 +9,8 @@ if __name__=='__main__':
 
 from qshot import sdict, odict, USERNAME
 from qshot.sql.model import Task, User, Asset
-from qshot.config_tasks import Steps3
-import qshot.config_tasks as config_tasks
+from qshot.config.tasks import Steps3
+import qshot.config.tasks as config_tasks
 import qshot.api as api
 import qshot.api.cache as api_cache
 

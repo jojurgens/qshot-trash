@@ -5,9 +5,9 @@ from qshot import Path
 import qshot.qt
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.projexui
-import qshot._config.status as cnf_status
+import qshot.config.tasks.status as cnf_status
 import projexui.widgets.xtreewidget.xtreewidget as xtree
-from qshot.loggers import register_logger, get_logname
+from qshot.loggers2 import getLogger, getLogName
 import qshot.gui.widgets.projectmenu as projectmenu
 from qshot.qt.widgets.lineEdit import ClearableLineEdit
 import qshot.lib.debug as qsdebug
@@ -182,7 +182,7 @@ def recurse_folders(widget, level, rootItem, entries):
 
 
 class AssetTocWidget(xtree.XTreeWidget):
-	_log = register_logger(get_logname(__file__)+'.AssetTocWidget')
+	_log = getLogger(getLogName(__file__)+'.AssetTocWidget')
 	entitySelectionChanged = QtCore.Signal(list)
 
 	def __init__(self, parent, APPX):

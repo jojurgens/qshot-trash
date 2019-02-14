@@ -5,14 +5,14 @@ from qshot.qt import QtGui,QtCore,Qt
 
 import qshot.api._base as api_base
 import qshot.api.publish as api_publish
-import qshot.thumbnail_party as thumb
+import qshot.thumbnail as thumb
 from constants import HOOKS
 
 MAYA = 'maya' in sys.executable
 
-import qshot.loggers as _loggers
-_LOGNAME = _loggers.get_logname(__file__)
-LOG = _loggers.register_logger(_LOGNAME)
+import qshot.loggers2 as _loggers
+_LOGNAME = _loggers.getLogName(__file__)
+LOG = _loggers.getLogger(_LOGNAME)
 
 _DEFAULT_THUMBNAIL = {'thumbnail_date': '2016-04-26 17:12:24',
                       'thumbnail_fit': '16:9',
@@ -245,28 +245,6 @@ def register_snapshot(filepath, snapshot_file, context, message='', thumbnail=No
 		create_thumbnail(pub_record, workfile, context, thumbnail)
 
 	return pub_record
-
-
-def launch_maya(filepath, context):
-	# Cheap hack - we will need a default Maya bat file, use Kutoppen for now
-	startfile = r"N:\kutoppen\maya2018_kutoppen_current.bat"
-	if 'elias' in filepath:
-		if MAYA:
-			import apps.maya
-			if 'qscripts_beta' in str(apps.maya):
-				startfile = r"N:\elias\maya2016_elias_beta.bat"
-			else:
-				startfile = r"N:\elias\maya2016_elias.bat"
-		else:
-			startfile = r"N:\elias\maya2016_elias.bat"
-	elif 'qshot_test_project' in filepath:
-		startfile = r'S:\pipeline\test_projects\qshot_test_project\maya2018_qshot_test_project_dev.bat'
-
-	# todo: Start with correct environment
-	import subprocess
-	subprocess.Popen('%s %s' % (startfile, filepath))
-	return ('%s %s' % (startfile, filepath))
-
 
 
 def snap(step='', **kwargs):

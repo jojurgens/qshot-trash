@@ -4,6 +4,7 @@ All requests should go through here
 """
 import time
 import qshot
+from qshot import constants as c
 import qshot.api as api
 import qshot.api.db as db
 import qshot.config.dbconfig as dconf
@@ -61,7 +62,9 @@ class ShotVersions(object):
 			qshot.RAISE_HELL('unknown args')
 		self.shots = shots
 		self.step = step
-		if columns:
+		if columns=='this_is_so_lame_but_need_it_for_backwards_compatibility':
+			self.columns = None
+		elif columns:
 			self.columns = columns
 		else:
 			self.columns = LOAD_COLUMNS['Version']['main']
@@ -90,9 +93,9 @@ class ShotVersions(object):
 		versions_all = elist.execute(expire=True, query_name=self.options['caller'])
 		shots_by_id = dict((s['id'],s) for s in self.shots)
 
-		# 2.7
-		# */*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*
-		# .-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-# Diff anchor
+##		# 2.7
+##		# */*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*
+##		# .-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-# Diff anchor
 
 		# Always figure out what versions to display when prioritizing by date, so
 		# that we can fall back to the latest version if no version exists for selected step
@@ -137,18 +140,30 @@ class ShotVersions(object):
 						self._select_version_by_date(step_versions)
 				if newest_step_version:
 					versions.append(newest_step_version)
-					newest_step_version[qshot.C.VERSION_HACK_this_is_the_step_we_want] = True
+					newest_step_version[c.VERSION_HACK_this_is_the_step_we_want] = True
 				elif not self.options['show_selected_step_only']:
 					newest_version = versions_by_date.get(v['shot_id'])
-					newest_version[qshot.C.VERSION_HACK_this_is_the_step_we_want] = False
+					newest_version[c.VERSION_HACK_this_is_the_step_we_want] = False
 					versions.append(newest_version)
 
 		del(self.step, shot_id, shot_versions, v, newest_step_version, step_versions)
 
 		if self.options['strategy']!='thumbnails':
+			# PlayList branch
+
 			#for v in versions:
 			add_stuff_to_versions(versions, get_summary=True,
 			                       set_project=False, extract_errors=True)
+			"""
+			for v in versions:
+				v['errors'] = vmodel._extract_error_list(v)
+				summary.get_version_summary2(v)
+				#v['project'] = shots_by_id[v['shot_id']]['project']
+				#v['projectname'] = v['project']['code']
+
+				#project = shots_by_id[v['shot_id']]['project']
+				_add_data_to_version(v)
+			"""
 
 		versions_all_by_shot_id = dict((v['shot_id'],v) for v in versions)
 		versions = []
@@ -205,7 +220,7 @@ class ShotVersions(object):
 
 	def _select_versions_by_step(self, versions_all_by_shot):
 		versions = []
-		from qshot.config_tasks import STEPS3
+		from qshot.config.tasks import STEPS3
 		for shot_versions in versions_all_by_shot.values():
 			by_step = []
 			# First we sort by step, then by newest frame.
@@ -233,30 +248,6 @@ class ShotVersions(object):
 			versions.append(sorted(by_step)[-1][-1])
 		return versions
 
-	# dev branch
-	"""
-	def _add_paths_to_version(self, v):
-		##import qshot.api.project as api_project
-		import qshot.projectpaths.version_path as version_path
-		##project = api_project.ProjectCache().get_project(v['project_id'])
-		##projectcache = api_project.ProjectCache()
-
-		##for v in versions:
-		##	v['project']      = project
-		##	v['path_proxy']   = version_path.get_path(v)
-		##	v['path_fullres'] = version_path.get_path(v, fullres=True)
-
-		##for v in versions:
-		## Add project
-		##v['project'] = project
-		##v['projectname'] = v['project']['code']
-
-		# Add paths to the version
-		if 'path_root' in v:
-			v['path_proxy']   = version_path.get_path(v, fullres=False)
-			v['path_fullres'] = version_path.get_path(v, fullres=True)
-	"""
-
 	def _add_thumbnaildata(self, s, versions):
 		if s['version_latest'] and 'thumbnail' in versions[s['id']]:
 			s['thumbnail'] = versions[s['id']]['thumbnail']
@@ -271,7 +262,22 @@ class ShotVersions(object):
 		else:
 			s['thumbnail'] = {}
 
+# dev branch  (January 10th, 2019 2:15am)
+def __add_data_to_version(version):
+	import qshot.projectpaths.version_path as version_path
+	if 'project' not in version:
+		project = api_project.ProjectCache().get_project(version['project_id'])
 
+	# Add paths to the version
+	if 'path_proxy' not in version:
+		version['path_proxy']   = version_path.get_path(version, fullres=False)
+		version['path_fullres'] = version_path.get_path(version, fullres=True)
+
+
+
+# playlist branch - probably deprecated, October 22 2018
+
+import qshot.projectpaths.version_path as version_path
 def add_stuff_to_versions(versions, set_project=False, get_summary=False, extract_errors=False):
 	"""
 	Gather various behind-the-scenes setting of data on version in one place.
@@ -303,6 +309,12 @@ def add_stuff_to_versions(versions, set_project=False, get_summary=False, extrac
 			v['path_proxy'] = api.version.get_path(v, fullres=False)
 			v['path_fullres'] = api.version.get_path(v, fullres=True)
 
+			path_proxy2   = version_path.get_path(v, fullres=False)
+			path_fullres2 = version_path.get_path(v, fullres=True)
+
+			assert v['path_proxy'] == path_proxy2
+			assert v['path_fullres'] == path_fullres2
+
 
 def add_master_version_to_shot(shots,
                                step = 'date',
@@ -323,10 +335,26 @@ def READ_find_versions(filters, query_name='q::READ_find_versions'):
 	import qshot.entities.version.summary as summary
 
 	tm = time.time()
+	qq_linked = filters.pop('qq_linked', None)
+	if qq_linked:
+		# OH GOD, such free and spirited hacking. Just you WAIT for Qshot 4!
+
+		# When running this from Version page (when filtering bu SHot/Tasks, we get
+		# "Don't know how to join from Shot.id; please use select_from() to establish the left entity/selectable of this join"
+		#shots = api.QuerySet('Shot', qq_linked=qq_linked,
+		#                     #columns=['Shot.id'],
+		#                     query_name='q::findVersions_filterShotTasks',
+		#                     secret_argument='findVersions_filterShotTasks')
+		#shot_ids = [s[0] for s in shots.query_all()]
+		#shot_ids = [s['id'] for s in shots.query_all()]
+		shots = api.find('Shot', qq_linked=qq_linked, map_entity=False)
+		shot_ids = [s['id'] for s in shots]
+		filters['conditions']['conditions'].append(['shot_id', 'is', shot_ids])
+
 	versions = api._gui_find('Version',
 	                         conditions = filters['conditions'],
 	                         project = filters['project'],
-	                         #linked = linked,
+	                         qq_linked = filters.get('qq_linked'),
 	                         query_name = query_name,
 	                         text_search = filters.get('text_search'))
 
@@ -423,7 +451,7 @@ def find_shots(conditions = None,
 				          shortname=True, decimals=1)
 
 	if len(shotlist):
-		assert qshot.C.CUSTOM_COLUMNS # ide helper
+		assert c.CUSTOM_COLUMNS # ide helper
 		shotlist.fetch_custom_columns()
 	return shotlist
 

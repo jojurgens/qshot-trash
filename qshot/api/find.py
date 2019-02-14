@@ -11,7 +11,7 @@ import qshot as _qshot
 import qshot
 from qshot import constants as c
 import qshot.config as _CONFIG
-import qshot.config_tasks as _config_tasks
+import qshot.config.tasks as _config_tasks
 import qshot.sql.model as m
 import db
 from _all import REFACTOR

@@ -38,6 +38,13 @@ def tripletex_sync(projectname):
 	LOG.info(command);
 	_run(command, start=True)
 
+def knutsen_to_google(*x):
+	# C:/qvisten_pipeline/qshot-dev/qshot/apps/export_tasks/export_gspread.py
+	path = os.path.normpath('%s/apps/export_tasks/export_gspread.py' % qshot.ROOT)
+	command = ('%s %s' % (qshot._PYTHON, path))
+	LOG.info(command);
+	_run(command, start=True)
+
 def msproject_sync():
 	LOG.info('')
 	root = r'C:/qvisten_pipeline/qshot_testing/qshot-3/qshot/apps/ms_project_sync'
@@ -78,6 +85,9 @@ def play_in_vlc(movie, fullscreen=False, loop=True, show_title=False):
 	               show_title = ' ' if show_title else ' --no-video-title-show'))
 	_run(cmd, start=True)
 
+def create_git_issue():
+	script = qshot.ROOT + '/apps/bug_report/git_issue.py'
+	_run('{} {}'.format(qshot._PYTHON, script), start=True)
 
 def _copy_command(command):
 	from qshot.qt import QtGui

@@ -5,13 +5,13 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qtwidgets as qtw
 from qshot.gui.explorer.explorer_widget import ExplorerWidget
 import qshot.gui.pages.tabs as tabs
-import qshot.loggers as loggers
-_LOGNAME = loggers.get_logname(__file__)
+import qshot.loggers2 as loggers
+_LOGNAME = loggers.getLogName(__file__)
 
 CONTEXT_LABEL = False
 
 class ExploreTab(tabs.PagePanel):
-	__debug = loggers.register_logger(_LOGNAME+'.ExploreTab').debug
+	__debug = loggers.getLogger(_LOGNAME+'.ExploreTab').debug
 	signal_subtab_to_parent_2019 = QtCore.Signal(str, dict)
 
 	def __init__(self, *args, **kwargs):

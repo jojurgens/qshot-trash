@@ -4,7 +4,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.config as QCONFIG
 
-import qshot.config2.gui as confgui
+import qshot.qt.style.config.gui as confgui
 import delegates_filmstrip
 import delegates_filmstrip_load
 ttime = delegates_filmstrip.ttime
@@ -275,13 +275,6 @@ class HtmlBoxDelegate(delegates_filmstrip_load.ThumbnailBaseClass):
 		if self.imageWidth < 80:
 			return QtCore.QSize(self.totalWidth-4 + addWidth,
 			                    self.totalHeight - 24 + addHeight)
-
-		try:
-			if 'ExportMovieWindow' in self.parent().topLevelWidget()\
-			    and self.parent().CONTROLLER.viewManager.currentViewType=='cardView':
-				return QtCore.QSize(self.totalWidth+200, self.totalHeight + addHeight)
-		except:
-			pass
 
 		return QtCore.QSize(self.totalWidth + addWidth,
 		                    self.totalHeight + addHeight)

@@ -12,11 +12,10 @@ from qshot import PRINT
 import qshot.api as api# import resolve_entity, resolve
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
-import qshot.thumbnail.convert as convert
-from qshot._shameful_hacks import thumbnail_path_2015
+import convert
 
-from qshot.loggers import get_logname, register_logger
-LOG = register_logger(get_logname(__file__))
+from qshot.loggers2 import getLogName, getLogger
+LOG = getLogger(getLogName(__file__))
 
 class CreateThumbnailFilmstrip(object):
 	def __init__(self, entity,
@@ -39,6 +38,7 @@ class CreateThumbnailFilmstrip(object):
 		# more easily while stepping through this
 		self.__dict__ = locals().copy()
 		del(self.__dict__['self'])
+		from qshot.thumbnail import thumbnail_path_2015 # avoid circluar import
 
 		if (create_thumbnail, create_filmstrip)==(False, False) and not refresh:
 			qshot.PRINT('Warning: create_thumbnail and create_filmstrip are both False')
@@ -566,12 +566,16 @@ def _is_up_to_date(what, v, print_=False):
 	if not entry:
 		return False
 	if what == 'thumbnail':
+		if not entry.get('thumbnail_path'):
+			return False
 		thumbnails = [Path(entry['thumbnail_path'] % s)
 	                  for s in entry['thumbnail_sizes']]
 		if any([not x.exists() for x in thumbnails]):
 			return False
 		return all([x.modified().datetime > v.newest for x in thumbnails])
 	else:
+		if not entry.get('filmstrip_path'):
+			return False
 		filmstrip = Path(entry['filmstrip_path'] % 320)
 		return filmstrip.exists() and filmstrip.modified().datetime > v.newest
 

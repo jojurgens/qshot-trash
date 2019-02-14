@@ -3,19 +3,19 @@ import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 from qshot.entities.shot.page.shot_sidebar import *
 import qshot.entities.shot.page.shot_sidebar as shot_sidebar
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 import qshot.entities.render.page.scratch as render_scratch
 import qshot.sql.helpers as sqh
 import qshot.entities.shot.page.shot_sidebar_qube as qubebox
 
 import qshot.config as CONFIG
-import qshot.loggers as loggers
-_LOGNAME = loggers.get_logname(__file__)
+import qshot.loggers2 as loggers
+_LOGNAME = loggers.getLogName(__file__)
 
 
 class SideBar(shot_sidebar.SideBar):
 	page_type = 'Render'
-	_log = loggers.register_logger(_LOGNAME+'SideBar')
+	_log = loggers.getLogger(_LOGNAME+'SideBar')
 
 	def _boxConfig2018(self):
 		pageConf = self.config_page
@@ -39,6 +39,7 @@ class SideBar(shot_sidebar.SideBar):
 		bx18['rendertype'] = {
 		    'boxClass': Box_RenderType,
 		    'boxTitle': 'Render Type',
+		    'boxHeight': 230,
 		    'values': rendertypes,
 		    'objectName': self.objectName()+'/rendertype',
 		    'boxSuper': 'ListFilterBox'
@@ -59,12 +60,13 @@ class SideBar(shot_sidebar.SideBar):
 		with qshot.qt.BlockAppSignals():
 			self.boxes['qube'].gui.w_status_running.setChecked(True)
 
-	def getSidebarFilters(self, caller='?', resolveShots=False):
-		return render_scratch.get_filters(self, resolveShots=resolveShots)
+	def getSidebarFilters(self, caller='?', resolveShots=None):
+		return render_scratch.getfuckingQubeFilters(self, resolveShots=resolveShots)
 
 
 class Box_RenderType(sidebar_box2.ListFilterBox):
-	pass
+	def __init__(self, *args, **kwargs):
+		super(Box_RenderType, self).__init__(*args, **kwargs)
 
 
 class Box_Step(sidebar_box2.ListFilterBox):

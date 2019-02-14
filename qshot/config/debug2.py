@@ -1,6 +1,6 @@
 import os as _os
 from beta import *
-from qshot.startup import DEV as _DEV
+from qshot.startup import DEV as _DEV, LOCATION as _LOCATION
 
 
 WARNINGS   = {'api': False}
@@ -52,10 +52,16 @@ printSaveSettings = True
 
 api_db_print_timing = False
 
-show_big_buck_bunny = True
+show_big_buck_bunny = False
 
 sidebarBoxes_saveRestoreButtons = False
 """ Save/restore prefs buttons in each Sidebar box"""
 
 # Do extra query using old find notes function, to assert that results are the same
-test_new_note_queries = DEV
+test_new_note_queries = False
+
+qube_queries = _LOCATION=='oslo'
+
+# 2018-12-17 - Tried to auto-fetch custom columns, but ran into a few
+# issues that will need to be resolved in the next release
+autofetch_custom_columns = False

@@ -16,7 +16,7 @@ import qshot
 from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
-from qshot.loggers import register_logger, get_logname
+from qshot.loggers2 import getLogger, getLogName
 from qshot.config import default_projects as _default_projects
 import qshot.qgrid2.data as qgrid_data
 import qshot.gui.columns.icon_columns as icon_columns
@@ -26,7 +26,7 @@ import projectfile.projectfile_columns as fcolumns
 
 
 class ColumnConfig(fcolumns.ColumnConfig):
-	__debug = register_logger(get_logname(__file__) + '.ColumnConfig').debug
+	__debug = getLogger(getLogName(__file__) + '.ColumnConfig').debug
 
 	def getConfig(self, **x):
 		columnConfig = [
@@ -102,7 +102,7 @@ import qshot.qt.spyder.icon_manager as ima
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	#__logname = 'qgui.menus.ViewContextMenu'
-	#__debug = qshot.loggers.register_logger(__logname).debug
+	#__debug = qshot.loggers2.getLogger(__logname).debug
 
 	def add_items(self):
 		self.makeAction('Open Snapshot Folder',

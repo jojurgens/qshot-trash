@@ -168,5 +168,6 @@ class QMachinesApp(qshot.core.Application):
 
 if __name__=='__main__':
 	appx = QMachinesApp()
-	#app.apply_dark_scheme()
-	appx.gui.qapplication().exec_()
+
+	qapp = QtGui.QApplication.instance()
+	sys.exit(qapp.exec_())

@@ -8,7 +8,7 @@ from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw
@@ -19,10 +19,10 @@ from qshot.entities.task.page import HIDE_STEPS, NOT_WORK_STATUSES
 from qshot.entities.task.page import BOXNAMES
 from qshot.qgrid2.controller import Controller
 import qshot.entities.task.page.task_sidebar_debug as tsb_debug
+import task_sidebar_thread_load	as thrd
 
-import qshot.loggers as _loggers
-_LOGNAME = _loggers.get_logname(__file__)
-
+import qshot.loggers2 as _loggers
+_LOGNAME = _loggers.getLogName(__file__)
 
 # Loading functions moved to separate module for the time being
 import qshot.entities.task.page.task_sidebar_load as sb_load
@@ -42,9 +42,9 @@ class TaskSidebarDelegate(delegates_base.BaseDelegate):
 class TaskFilterBox(QtGui.QFrame):
 	signal_boxfilters2_changed = QtCore.Signal(str)
 	signal_box_is_dirty = QtCore.Signal(bool)
-	signal_reloadBox = QtCore.Signal(str)
+	signal_reloadBox = QtCore.Signal(str) # Reload individual box. Debug only
 
-	_log = _loggers.register_logger('qshot.SIDEBAR.taskbox.TaskFilterBox')
+	_log = _loggers.getLogger('qshot.SIDEBAR.taskbox.TaskFilterBox')
 
 	_colorOverrides2019 = {'rowLight': (50,50,50),
 		                   'rowDark':  (45,45,45),}
@@ -132,29 +132,49 @@ class TaskFilterBox(QtGui.QFrame):
 	def __LOAD(): pass
 
 	def loadTaskBox(self, taskSidebarGuiValues, blockSignals=False,
-	                restoringSettings=False):
+	                restoringSettings=False, resizeBox=False, caller=''):
 		"""
-		If any rows are currently selected, make sure that they're still shown
-		after applying filters, even if no matches"""
+		Usually called by SideBar._loadFilterBoxes.
+
+		Creates a BoxLoader instance, which then fetches data in a QThread and
+		cleans it. When done, BoxLoader emits `gotData`. This is picked up by
+		Box.loadCallback, which populates the box with the fetched data.
+
+		Can also be called by SideBar.reloadBox, but that's for debug
+		use only at this point
+		"""
+		# FIXME: If any rows are currently selected, make sure that they're still shown
+		#        after applying filters, even if no matches
 		self._log.debug('[%s] TaskFilterBox.loadTaskBox' % self.what)
 		assert blockSignals is False
-		#self.gui_values = taskSidebarGuiValues.copy()
 
-		import task_sidebar_thread_load	as thrd
 		self.loader = thrd.BoxLoader(self, self.what, taskSidebarGuiValues,
 		                             restoringSettings, self._debug_printing)
 
 		if tsb_debug.THREADED_LOAD and not restoringSettings:
 			self.grid.VIEW.setDisabled(True)
 			self.loader.gotData.connect(
-			    lambda result: self.loadCallback(result, restoringSettings, taskSidebarGuiValues))
+			    lambda result: self.loadCallback(result, restoringSettings, taskSidebarGuiValues,
+			                                     resizeBox=resizeBox))
 			self.loader.start()
 		else:
 			data = self.loader.execute()
-			self.loadCallback(data, restoringSettings, taskSidebarGuiValues)
+			self.loadCallback(data, restoringSettings, taskSidebarGuiValues,
+			                  resizeBox=resizeBox)
 
-	def loadCallback(self, data, restoringSettings, taskSidebarGuiValues):
-		self.records = data
+	def loadCallback(self, data, restoringSettings, taskSidebarGuiValues,
+	                 resizeBox=False):
+		"""
+		Called when ``task_sidebar_thread_load.QueryThread`` emits ``gotResult``.
+		The data is usually formatted similar to this: ::
+
+		   [{'count': 1182, 'code': 'rdy', 'name': 'Ready', 'weight': 3, 'entity_type': 'Status',   'id': 'rdy', 'icon': Icon('---icon_rdy.png')},
+		    {'count': 518, 'code': 'ip', 'name': 'In Progress', 'weight': 8, 'entity_type': 'Status',  'id': 'ip', 'icon': Icon('---sg_ip.png')},
+		    ...
+
+		Stores currents selection, then calls ``_loadGrid()``
+		"""
+		self.taskBoxData = data
 		boxValues = taskSidebarGuiValues.get(self.what)
 		valuesAreDict = all([isinstance(x, dict) for x in boxValues])
 		if restoringSettings:
@@ -178,25 +198,26 @@ class TaskFilterBox(QtGui.QFrame):
 					data.append(x)
 
 		self._loadGrid(restoreSelection=not restoringSettings)
-		# Don't call _setHeightFromContent - sidebar contents will jump all over
-		# the place. Only do this when loading bookmarks or clearing sidebar - and
-		# on SideBar leaveEvent. Perhaps we should call it when leaving each box?
+		if resizeBox:
+			# Don't call setHeightFromContent by default - sidebar contents will jump all
+			# over the place. Only do this on initial load, when loading bookmarks
+			# or clearing sidebar - and on SideBar leaveEvent. Perhaps we should
+			# call it when leaving each box?
+			self.setHeightFromContent()
 
 	def _loadGrid(self, restoreSelection=True):
 		self._log.debug('[%s] TaskFilterBox._loadGrid' % self.what)
 		self.grid.vm.blockSignals(True)
 		self.grid.VIEW.setDisabled(False)
 
-		self.grid.load(self.records)
+		self.grid.load(self.taskBoxData)
 
 		# Do NOT restore grid selection on initial load, as that will be done by
 		# QGrid by default. We only want to restore selection after reloading a box
 		# where user has already selected something.
 		if restoreSelection and self.previous_selection_by_id:
 			ids = self.previous_selection_by_id.keys()
-			self.boxGridController.viewManager.selectRowsByKey('id', ids)
-##			if processEvents:
-##				QtGui.QApplication.processEvents()
+			self.boxGridController.viewManager.selectRowsById(ids, False)
 
 		self.grid.vm.blockSignals(False)
 
@@ -238,6 +259,7 @@ class TaskFilterBox(QtGui.QFrame):
 	def clearSelection(self, blockSignals=False):
 		self._log.nag('')
 		if blockSignals:
+			qshot.RAISE_HELL('caller should do the blocking')
 			self.grid.VIEW.blockSignals(True)
 		self.grid.VIEW.clearSelection()
 		self.set_box_dirty(None, None, [])
@@ -286,17 +308,17 @@ class TaskFilterBox(QtGui.QFrame):
 
 	_minimumHeight = 50
 	_maximumHeight = 250
-	def _setHeightFromContent(self):
+	def setHeightFromContent(self):
 		#self._log.nag2('')
 		row_height = 22
 		box_chrome = 25
 		if self.what==c.t_status:
 			box_chrome = 50
-		if not hasattr(self, 'records'):
+		if not hasattr(self, 'taskBoxData'):
 			# new bug 2018-01-07
-			warnings.warn("TaskFilterBox has no attribute 'records'")
+			warnings.warn("TaskFilterBox has no attribute 'taskBoxData'")
 			return
-		rowCount = len(self.records)
+		rowCount = len(self.taskBoxData)
 		grid_height = (rowCount*row_height)
 		#grid_height = self.grid.VIEW.viewport().sizeHint().height()
 
@@ -308,7 +330,7 @@ class TaskFilterBox(QtGui.QFrame):
 		self.hide()
 		extra_height = 20 if tsb_debug.SHOW_BOX_DEBUG_WIDGETS else 0
 		if rowCount == 2: extra_height += 12
-		if rowCount == 3: extra_height += 5
+		if rowCount == 3: extra_height += 10
 		if rowCount == 4: extra_height += 10
 		if rowCount == 5: extra_height += 10
 		if rowCount == 6: extra_height += 10
@@ -318,7 +340,7 @@ class TaskFilterBox(QtGui.QFrame):
 		self.setMaximumHeight(grid_height + box_chrome + extra_height)
 		self.show()
 		self.setToolTip('TaskFilterBox (%i*%i)+%i = %i; grid_height=%s' \
-				        % (row_height, len(self.records), box_chrome,
+				        % (row_height, len(self.taskBoxData), box_chrome,
 				           grid_height+box_chrome, grid_height ))
 
 	def getGuiValues2019(self):
@@ -334,17 +356,16 @@ def __boxes():pass
 
 
 class ShowWhatBoxes(QtGui.QFrame):
-	_log = _loggers.register_logger('qshot.SIDEBAR.taskbox.ShowWhatBoxes')
+	_log = _loggers.getLogger('qshot.SIDEBAR.taskbox.ShowWhatBoxes')
 
-	def __init__(self, parent, accordions, boxes, FILTERS_CHANGED, SET_BOX_HEIGHT, saved_settings):
+	def __init__(self, parent, accordions, boxes, filtersChanged, saved_settings):
 		self._log.debug('')
 		super(ShowWhatBoxes, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.setMaximumWidth(210)
 		self.accordions = accordions
 		self.boxes = boxes
-		self.FILTERS_CHANGED = FILTERS_CHANGED
-		self.SET_BOX_HEIGHT = SET_BOX_HEIGHT
+		self.filtersChanged = filtersChanged
 
 		self.layout1 = QtGui.QVBoxLayout()
 		self.layout1.setSpacing(10)
@@ -364,7 +385,7 @@ class ShowWhatBoxes(QtGui.QFrame):
 			rb.setMaximumWidth(width)
 			setattr(self, code, rb)
 
-			callback = lambda *x: FILTERS_CHANGED(resize_boxes_after_load=True,
+			callback = lambda *x: filtersChanged(resize_boxes_after_load=True,
 			                                      caller='ShowWhatBoxes')
 			rb.clicked.connect(lambda: callback())
 			rb.clicked.connect(lambda: self.setHighlights())
@@ -418,7 +439,7 @@ class ShowWhatBoxes(QtGui.QFrame):
 			self.boxes[c.t_users].setToolTip('')
 			self.accordions[c.t_users].setToolTip('')
 		if not blockSignals:
-			self.FILTERS_CHANGED('show_my_tasks',
+			self.filtersChanged('show_my_tasks',
 						         resize_boxes_after_load=True)
 
 	def setHighlights(self):
@@ -443,7 +464,7 @@ class ShowWhatBoxes(QtGui.QFrame):
 
 class StatusBox(TaskFilterBox):
 	signal_show_work_steps = QtCore.pyqtSignal()
-	_log = _loggers.register_logger('qshot.SIDEBAR.taskbox.StatusBox')
+	_log = _loggers.getLogger('qshot.SIDEBAR.taskbox.StatusBox')
 
 	def buildBox(self):
 		self._log.debug('')
@@ -457,8 +478,8 @@ class StatusBox(TaskFilterBox):
 	def _loadGrid(self, restoreSelection):
 		"""Sort statuses by weight first"""
 		self._log.debug('[status] StatusBox._loadGrid')
-		self.records = sorted(self.records, key=lambda x: x['weight'])
-		for rec in self.records:
+		self.taskBoxData = sorted(self.taskBoxData, key=lambda x: x['weight'])
+		for rec in self.taskBoxData:
 			rec['code'] = 'SORTHACK:%02d-%s' % (rec['weight'], rec['code'])
 		super(StatusBox, self)._loadGrid(restoreSelection)
 
@@ -469,14 +490,14 @@ class StatusBox(TaskFilterBox):
 
 
 class UserBox(TaskFilterBox):
-	_log = _loggers.register_logger('qshot.SIDEBAR.taskbox.UserBox')
+	_log = _loggers.getLogger('qshot.SIDEBAR.taskbox.UserBox')
 
 class ProjectBox(TaskFilterBox):
-	_log = _loggers.register_logger('qshot.SIDEBAR.taskbox.ProjectBox')
+	_log = _loggers.getLogger('qshot.SIDEBAR.taskbox.ProjectBox')
 
 	def loadBox(self, taskSidebarGuiValues, blockSignals):
 		self._log.debug('')
 		super(ProjectBox, self).loadBox(taskSidebarGuiValues, blockSignals)
 
 class StepBox(TaskFilterBox):
-	_log = _loggers.register_logger('qshot.SIDEBAR.taskbox.StepBox')
+	_log = _loggers.getLogger('qshot.SIDEBAR.taskbox.StepBox')

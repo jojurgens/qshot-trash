@@ -3,14 +3,6 @@ import qshot
 from qshot import Path
 MAYA_EXECUTABLE = r'C:\Program Files\Autodesk\Maya2018\bin\maya.exe' # move to some central config
 
-def _get_maya_bats(dev=False):
-	studiodir = r'S:\pipeline\qscripts\studio\studio_1.0-dev\studio'
-	import imp
-	mayaversions = imp.load_module('qtray_maya_versions',
-	                               *imp.find_module('qtray_maya_versions', [studiodir]))
-	return dict((x['projectname'],x) for x in mayaversions.MAYA_VERSIONS2
-	            if x!='-' and x['env']=='master')
-
 
 def launch_mayafile(project, filepath, error_callback=None, execute=True):
 	"""Launch given Maya file in the correct environment, as defined in
@@ -21,17 +13,13 @@ def launch_mayafile(project, filepath, error_callback=None, execute=True):
 		else:
 			raise Exception(text)
 
+	# TODO: Launch with correct environment/studio.launchers script
 	batfiles = _get_maya_bats()
-	if isinstance(project, basestring):
-		projectname = project
-	else:
-		projectname = project['code']
-	entry = batfiles.get(projectname)
-
-	if entry:
-		executable = entry['startfile']
-	else:
-		executable = MAYA_EXECUTABLE
+##	if isinstance(project, basestring):
+##		projectname = project
+##	else:
+##		projectname = project['code
+	executable = MAYA_EXECUTABLE
 
 	if not Path(executable).exists():
 		return handle_error("Could not find executable '%s'" % executable)

@@ -18,8 +18,8 @@ from qshot.qt import QtGui,QtCore
 import qshot.qt.qthelpers as qth
 from qshot.qt.QtGui import QWidget,QVBoxLayout,QHBoxLayout,QLabel,QSpacerItem,QColor
 from qshot.qt.widgets.separator import Separator
-import qshot.configg.gui as config_gui
-import qshot.config_tasks as config_tasks
+import qshot.config._stupid_gui_config as config_gui
+import qshot.config.tasks as config_tasks
 import qshot.icons2 as qicons
 import qshot.ui.icons_gui.gui_qrc
 from qshot.sm.gui.sm_schedule.schedule_board._schedule_board_ui import Ui_MainWindow
@@ -500,7 +500,7 @@ class DayColumn(QtGui.QWidget):
 
 #from qshot.qt.widgets.accordion import AccordionItem
 
-from qshot.configg.gui import look
+from qshot.config._stupid_gui_config import look
 COLORS = look['colors']['accordion']
 
 class UnitHorizontalRow(object):
