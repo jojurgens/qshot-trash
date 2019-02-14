@@ -1,4 +1,14 @@
-﻿
+﻿2.7.7
+================
+
+* Submit slap comp command
+* Much improved copy rowdata, with gui
+* Added some widgets - radioButton, TextBrowser, DialogButtonBox
+* Add Qube id to version when avilable as env var (script run by Qube postflight)
+* Shot/Nuke menu support multiple selected shots
+* Purge frames cleaning - purging to qfile02
+
+
 2.7.6
 ================
 
