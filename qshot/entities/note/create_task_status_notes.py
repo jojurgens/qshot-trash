@@ -50,7 +50,7 @@ def show_taskstatus_notes_dialog(parent, entity_type, step, entities, values):
 		entities = resolve('Shot', [x['shot_id'] for x in entities if x['shot_id']])
 
 	if entity_type in ('Shot', 'Asset')\
-	   and values.get('status') in ('rej','tchk','tfix','hld'):
+	   and values.get('status') in ('rej','tfix','hld'): # dbconfig
 		#entities = resolve(entity_type, entities, joinedload=)
 		for ent in entities:
 			dialog = CreateTaskStatusNoteDialog(parent, step, ent, values['status'])
@@ -74,7 +74,7 @@ def create_taskstatus_note(widget, linked_entity, step, subject, content, notety
 			user = None
 	enttyp = linked_entity['entity_type']
 	entity, tasks, versions = resolve_entity(enttyp, linked_entity, step)
-	try: 
+	try:
 		import qshot.api.note as api_note
 		note = api_note.create(subject = subject.strip(),
 		                       content = content.strip(),
