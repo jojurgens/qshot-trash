@@ -659,7 +659,7 @@ class EntityPage_Gui(object):
 		if self.isSubTab():
 			self.page.widget.setContentsMargins(7,10,0,0)
 		else:
-			if qshot.config.debug2.PAGESET_TEST:
+			if qshot.config.beta.PAGESET_TEST:
 				self.page.widget.setContentsMargins(0,0,0,0)
 			else:
 				self.page.widget.setContentsMargins(7,0,0,0)

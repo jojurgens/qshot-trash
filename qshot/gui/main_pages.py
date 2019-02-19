@@ -103,7 +103,7 @@ class PageManager(QtGui.QWidget):
 			                            select_initial_entity=select_initial_entity)
 			self.pages[etype][project['code']] = page
 
-		if qshot.config.debug2.PAGESET_TEST and etype != 'Help':#and not page.gui.isSubTab():
+		if qshot.config.beta.PAGESET_TEST and etype != 'Help':#and not page.gui.isSubTab():
 			self._log.debug('Create PageSet')
 			pageSet = PageSet(self, self.app18, etype, project)
 			self.pageSets[etype].append(pageSet)
@@ -339,7 +339,7 @@ class PageManager(QtGui.QWidget):
 				testProject = self.app18.cache.projects.get('qshot_test_project')
 				self.window().gui._update_projectbutton(testProject)
 			return page
-		elif qshot.config.debug2.PAGESET_TEST:
+		elif qshot.config.beta.PAGESET_TEST:
 			self.stackedLayout.setCurrentWidget(page.PAGESET_HACK)
 		else:
 			self.stackedLayout.setCurrentWidget(page.widget)

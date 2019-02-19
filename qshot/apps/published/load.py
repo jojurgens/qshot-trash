@@ -45,7 +45,7 @@ def load_filelist(self, entities, loadWhat, filters):
 			#f['id'] = f['code']
 			f['link_code'] = f['entity']['code']
 			f['assetname'] = f['entity']['code']
-			if qshot.debug.QLOAD_SHOW_SHOTS:
+			if qshot.config.beta.qload_show_shots:
 				f['link_type'] = f['entity']['entity_type']
 			else:
 				f['link_type'] = 'Asset'
@@ -86,7 +86,7 @@ def load_filelist(self, entities, loadWhat, filters):
 
 		entity = f['entity']
 		STEP = c.qload.pf_step
-		if qshot.debug.QLOAD_SHOW_SHOTS:
+		if qshot.config.beta.qload_show_shots:
 			f[STEP] = STEPS3[entity['entity_type']][f[STEP]]
 		else:
 			f[STEP] = STEPS3['Asset'][f[STEP]]
@@ -336,7 +336,7 @@ if 1:
 		if not assets_sorted:
 			return []
 
-		if qshot.debug.QLOAD_SHOW_SHOTS and qshot.USERNAME in ('jo','joju'):
+		if qshot.config.beta.qload_show_shots and qshot.USERNAME in ('jo','joju'):
 			load_seqlist(projectname, widget, self)
 
 

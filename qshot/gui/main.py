@@ -472,7 +472,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		    ('Ctrl++',     lambda: self.setFontSize('+'), 'Increase Font Size'),
 		    ('Ctrl+-',     lambda: self.setFontSize('-'), 'Decrease Font Size'),
 		]
-		if CONFIG.debug2.copy_paste_hotkeys:
+		if CONFIG.beta.copy_paste_hotkeys:
 			self._hotkeyActions.extend([
 			    ('Control+C', lambda: hotkey_pressed('Ctrl+C'), 'Copy Link'),
 			    ('Control+V', lambda: hotkey_pressed('Ctrl+V'), 'Paste Link')])
