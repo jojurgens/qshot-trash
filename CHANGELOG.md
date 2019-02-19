@@ -45,6 +45,17 @@
 * SeqToStr - Struggling with microseconds
 * Secret arg to SubTab loadPanel()
 
+2.7.7
+================
+February 2019
+
+* Submit slap comp command
+* Much improved copy rowdata, with gui
+* Added some widgets - radioButton, TextBrowser, DialogButtonBox
+* Add Qube id to version when avilable as env var (script run by Qube postflight)
+* Shot/Nuke menu support multiple selected shots
+* Purge frames cleaning - purging to qfile02
+
 3.0 beta 45
 ==================================================
 January 2019
