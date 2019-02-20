@@ -28,6 +28,11 @@ class GalleryLoadManager(qshot.gui.pages.entity_page.LoadManager):
 	             caller='Assetfile-page',
 	             injectRows2018 = False,
 	             step=''):
+		kwargs = locals()
+		import qshot.entities.assetfile.page.assetfile_scratch as scr
+		reload(scr)
+		return scr.gigaLoad(**kwargs)
+		"""
 		if injectRows2018:
 			raise qshot.exc.ArgumentError('injectRows2018 not supported by this method. Call grid loader method directly')
 
@@ -84,6 +89,7 @@ class GalleryLoadManager(qshot.gui.pages.entity_page.LoadManager):
 		                                 caller = caller)
 		self.page.widget.setCursor(Qt.ArrowCursor)
 		return parentEntities # emit on loaded
+		"""
 
 def get_gallery_conditions(step, currentEntities, filters, project_id,
                            show_latest_version, ugly_old_toolbar):
@@ -197,8 +203,8 @@ class Page(entity_page.EntityPage):
 	def buildPage(self, subtabNameHack=False):
 		super(Page, self).buildPage(subtabNameHack=subtabNameHack)
 		signal = self.gui.toolBar.signal_assetfile_filters_changed
-		signal.connect(lambda: self.load2(self.current_entities,
-		                        caller='toolbar.signal_assetfile_filters_changed'))
+		signal.connect(lambda: self._loadGalleryPage(self.current_entities,
+		                                caller='toolbar.signal_assetfile_filters_changed'))
 
 	def _initialLoad(self, **swallow):
 		"""Called by _after_page_selected() and by MainWindow._afterShow()"""
@@ -207,33 +213,40 @@ class Page(entity_page.EntityPage):
 		self._internal['initialLoadDone'] = True
 
 	def _on_sidebar_filters_changed(self, caller=''):
-		if not self.sidebar.isEnabled():
+		if self.sidebar and not self.sidebar.isEnabled():
 			return
-		entities = self.loadManager.gigaLoad(clear = True,
-		                                     caller = caller,
-		                                     parentEntities = self.current_entities,
-		                                     FILTER_GETTER_HACK = self.getPageFilters)
+		entities = self._loadGalleryPage(self.current_entities,
+		                                 clear = True,
+		                                 caller = caller)
 
-	def getPageFilters(self, caller='?'):
+	def _getGalleryPageFilters(self, caller='?'):
 		self._log.debug('')
 		self._loadlog.debug('AssetFilePage.getPageFilters')
 		caller += '/AssetFilePage.getPageFilters'
+		# The main Gallery page has filters in the sidebar, while the ToolBar
+		# only has the entity_type combo. When used in subtabs, on the other
+		# hand, we only get filters from the toolbar
 		toolbarFilters = self.toolBar.get_filters(caller)
-		assert toolbarFilters['link_type'] == 'Asset'
+		assert toolbarFilters['link_type'] == 'Asset' # why the hell
 		extraFilters = [
 		    ['link_type', 'is', 'Asset'],
 		    ['project_id', 'is', self.project['id']]]
 		return self.sidebar.getSidebarFilters(caller, extraFilters=extraFilters)
 
 	@qshot.catch_errors
-	def load2(self,
-	         entities=None,
-	         clear=True,
-	         force=False,
-	         inject=None,
-		     maintain_selection=True,
-	         caller='Assetfile-page',
-	         step=''):
+	def _loadGalleryPage(self,
+	                     entities=None,
+	                     clear=True,
+	                     force=False,
+	                     inject=None,
+	                     maintain_selection=True,
+	                     caller='Assetfile-page',
+	                     step=''):
+		kwargs = locals()
+		import qshot.entities.assetfile.page.assetfile_scratch as scr
+		reload(scr)
+		return scr._loadGalleryPage(**kwargs)
+		"""
 		self._log.info("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		linkType = self._toggleLinkTypeHack()
 
@@ -252,8 +265,10 @@ class Page(entity_page.EntityPage):
 			else:
 				self.toolBar.filter_type.PROJECTNAME_UGLY_HACK = entities[0]['projectname']
 
+		"""
+
 	def reloadGrid(self, *args, **kwargs):
-		self.load2(self.current_entities, force=True)
+		self._loadGalleryPage(self.current_entities, force=True)
 
 	def _onDataLoaded(self, sourcedata):
 		# update Version combo with names of currently loaded versions
@@ -267,7 +282,7 @@ class Page(entity_page.EntityPage):
 		self._log.debug('')
 		toolbar = super(Page, self)._set_toolbar()
 		toolbar.signal_assetfile_filters_changed.connect(
-		    lambda: self.load2(self.current_entities,
+		    lambda: self._loadGalleryPage(self.current_entities,
 		                      caller='toolbar.signal_assetfile_filters_changed'))
 		return toolbar
 
