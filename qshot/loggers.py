@@ -251,6 +251,7 @@ class FakeLogger(object):
 	def warning(self, x): pass
 	def nag(self, x): pass
 	def nag2(self, x): pass
+	def setLevel(self, x): pass
 _fake_logger = FakeLogger()
 
 def register_logger(name):

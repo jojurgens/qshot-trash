@@ -27,8 +27,9 @@ import qshot.apps.qtray.launcher_config as cnf
 import qshot.apps.qtray.launch_program as launch_program
 
 import qshot.loggers as loggers
-_rootlogger = loggers.register_logger('qshot')
-_rootlogger.setLevel(1)
+if __name__=='__main__':
+	_rootlogger = loggers.register_logger('qshot')
+	_rootlogger.setLevel(1)
 LOG = loggers.register_logger('qshot.qtray.launcher')
 
 OLD_MAYA = False
