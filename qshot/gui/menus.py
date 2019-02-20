@@ -9,14 +9,14 @@ from qshot import constants as c
 from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
-import qshot.config.tasks as config_tasks
 import qshot.lib.helpers as h
 import qshot.icons2 as qicons
+import qshot.config as config
+import qshot.config.gui as config_gui
+import qshot.config.tasks as config_tasks
 import qshot.qt.spyder.icon_manager as ima
 import qshot.gui.tooltips as qhelp
 from qshot.qt.qthelpers import makeAction
-import qshot.config as CONFIG
-import qshot.config._stupid_gui_config as CONFIG2
 
 from qshot.loggers2 import getLogger, getLogName
 _LOGNAME = getLogName(__file__)
@@ -165,15 +165,13 @@ class ViewContextMenu(QtGui.QMenu):
 			self._addThumbnailMenu()
 			self.addSeparator()
 
-		if CONFIG.MENU_SHOW_RV_ACTIONS\
-			and (data['entity_type'] in ('Shot', 'Version')\
-		         or (data['entity_type'] == 'Task' \
-		             and data['link_type']=='Shot')):
-			self.setup_rv_actions()
+		if config_gui.menu_rv_playcommands(data):
+			self.setupRvPlayActions()
 			self.addSeparator()
 
 		self._addCopyMenu()
 		self._addSelectionMenu()
+		self._addPushMenus()
 
 	def _addCopyMenu(self):
 		self.copyMenu = CopyMenu(self, {'page_type': 'Shot'})
@@ -185,10 +183,11 @@ class ViewContextMenu(QtGui.QMenu):
 		self.copyMenu.setIcon(qicons.actions.paste.getQIcon())
 
 	def _addSelectionMenu(self):
-		if self.parentPage.page_type not in ('Note','User','Sequence', qshot.constants.GALLERY, 'Movie', 'Candidate')\
-	        and not self.parent_is_subtab():
+		# Selection command are broken in Qshot 3
+		if config_gui.menu_selection(self.parentPage.page_type)\
+		    and not self.parent_is_subtab():
 			self.selectionMenu = SelectionMenu(self, {'page_type': 'Shot'})
-			if CONFIG.MENU_TOP_LEVEL_SELECTION_ACTIONS:
+			if config_gui.menu_toplevel_selection_actions:
 				self.addAction(self.selectionMenu.actions['showSelectedOnly'])
 				self.addAction(self.selectionMenu.actions['hideSelected'])
 				self.selectionMenu.removeAction(self.selectionMenu.actions['showSelectedOnly'])
@@ -197,13 +196,15 @@ class ViewContextMenu(QtGui.QMenu):
 			self.selectionMenu.setTitle('Selection')
 			self.selectionMenu.setIcon(qicons.actions.select_row.getQIcon())
 
-
-		if self.entity_type in ('Shot', 'Asset') and self.first.kolumnConfig.code=='priority':
+	def _addPushMenus(self):
+		if (self.entity_type in config_gui.menu_push_priority
+		    and self.first.kolumnConfig.code=='priority'):
 			self.makeAction('Push Priority to Tasks',
 			                lambda *x: self.signal_command.emit('push_priority_to_tasks', {}),
 			                icon=ima.icon2('fa.sort-numeric-asc',
 			                               color=QtGui.QColor(200, 200, 200)))
-		elif self.entity_type and self.first.kolumnConfig.code=='production_order':
+		elif (self.entity_type in config_gui.menu_push_production_order
+		      and  self.first.kolumnConfig.code=='production_order'):
 			self.makeAction('Push Priority to Shots and Tasks',
 			                lambda *x: self.signal_command.emit('push_priority_to_shots', {}),
 			                icon=ima.icon2('fa.sort-numeric-asc',
@@ -215,18 +216,15 @@ class ViewContextMenu(QtGui.QMenu):
 	def add_items_last(self):
 		self.__debug('')
 
-		if self.entity_type in ('Project', 'User', 'Asset', 'Shot', 'Sequence',
-		                        'Note', 'Task', 'Version'):
+		if self.entity_type in config_gui.menu_export:
 			self.exportMenu = ExportMenuController(self, self.APP_HACK, self.entity_type, 'contextMenu')
 			self.exportMenu.signal_command.connect(
 			    lambda *x: self.signal_command.emit(*x))
 			self.addMenu(self.exportMenu.menu)
 
-		entity_type = self.first.sourcedata['entity_type']
-		pageConfig = self.APP_HACK.page().config_page  # hack, deep coupling
-		if pageConfig['has_retire'] and pageConfig['has_editMenu']:
+		if self.entity_type in config_gui.menu_retire:
 			self.addSeparator()
-			self.makeAction("Delete "+entity_type,
+			self.makeAction("Delete "+self.entity_type,
 			                self.retire,
 			                qicons.actions.kill,
 			                tooltip = qhelp.delete_entity)
@@ -270,7 +268,7 @@ class ViewContextMenu(QtGui.QMenu):
 		                self.showColumnHistoryWindow,
 		                actionName='show_column_history')
 
-		if CONFIG.debug['show_menu_labels']:
+		if config.debug['show_menu_labels']:
 			self.makeAction('m-6328')
 
 		self.addSeparator()
@@ -373,10 +371,8 @@ class ViewContextMenu(QtGui.QMenu):
 		    self.first.sourcedata['id'],
 		    column =  self.first.kolumnConfig.code)
 
-	def setup_rv_actions(self):
+	def setupRvPlayActions(self):
 		self.__debug('')
-		if not CONFIG.MENU_SHOW_RV_COMMANDS:
-			return
 		if self.something_selected:
 			#if self.entity_type == 'Shot' and self.first.kolumnConfig['name'] == 'takes'
 			self.makeAction('Play Selected in Rv',
@@ -814,7 +810,7 @@ class CopyMenu(QtGui.QMenu):
 		self.page_type = self.parent().first['sourcedata']['entity_type']
 		view = self.parent().parent() # damnit
 
-		if self.page_type in ('Shot','Asset') and CONFIG.debug2.copy_paste:
+		if self.page_type in ('Shot','Asset') and config.beta.copy_paste:
 			self._copyLinkAction = makeAction(self, "Copy Qshot Link  (control+C)",
 			                                  lambda x: self.signal_copyUrl.emit('qshot'),
 			                                  icon = qicons.icons.link)
