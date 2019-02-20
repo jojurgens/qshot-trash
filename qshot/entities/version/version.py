@@ -541,7 +541,8 @@ def get_path_template(projectname, seqname, shotname, step, version='VERSION',
 	projectpaths = projectpaths or prp.ProjectPaths(projectname,
 	                                                projectdir=projectdir)
 
-	if step == 'comp' and projectname=='sabeltann':
+	import qshot.config.dbconfig as dbconfig
+	if step == 'comp' and dbconfig.version_comp_output.getbool(projectname):
 		pth = projectpaths.get('image_sequence_comp_sabeltann',
 		                       seqname=seqname, shotname=shotname, step=step,
 		                       version=version)
