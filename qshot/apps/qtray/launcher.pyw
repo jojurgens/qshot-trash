@@ -33,10 +33,10 @@ if __name__=='__main__':
 LOG = loggers.register_logger('qshot.qtray.launcher')
 
 OLD_MAYA = False
-if os.getenv('USERNAME').lower() in ('jo', 'raymond', 'randi', 'henrik.linnes', 'morten.o'):
-	import qshot.apps.qtray.ui.launcher3_beta_ui as ui
-else:
-	import qshot.apps.qtray.ui.launcher3_ui as ui
+##if os.getenv('USERNAME').lower() in ('jo', 'raymond', 'randi', 'henrik.linnes', 'morten.o'):
+##	import qshot.apps.qtray.ui.launcher3_beta_ui as ui
+##else:
+import qshot.apps.qtray.ui.launcher3_ui as ui
 
 CX_FREEZE = False
 POPUPWIDGET = (__name__!='__main__'
