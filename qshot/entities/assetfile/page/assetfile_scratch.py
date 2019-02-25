@@ -14,37 +14,42 @@ if 1:
 	             inject=None,
 	             maintain_selection=True,
 	             caller='Assetfile-page',
-	             injectRows2018 = False,
+##	             injectRows2018 = False,
 	             step=''):
-		if injectRows2018:
-			raise qshot.exc.ArgumentError('injectRows2018 not supported by this method. Call grid loader method directly')
+##		if injectRows2018:
+##			raise qshot.exc.ArgumentError('injectRows2018 not supported by this method. Call grid loader method directly')
 
 		toolbarFilters = self.PAGEDADDY.get_filters('Assetfile_build_query')
 		ugly_old_toolbar = toolbarFilters['link_type']!='Asset' or parentEntities
 
-		# Ugly hacking:
-		# Current parentEntities are whichever parentEntities were selected in the parent grid.
-		# If this is on the task page, it'll be the linked entity; not the task itself.
-		if parentEntities:
-			if parentEntities[0]['entity_type']=='Task':
-				self.PAGEDADDY.step = parentEntities[0]['step']
-				self.PAGEDADDY.current_entities = []
-				step = []
-				for e in parentEntities:
-					id_key = e['link_type'].lower()+'_id'
-					# man, this makes no sense
-					self.PAGEDADDY.current_entities.append(
-						{'entity_type': e['link_type'],
-						 'project_id': e['project_id'],
-						 'projectname': e['projectname'],
-						 'id': e[id_key]})
-			else:
-				self.PAGEDADDY.step = ''
-				# man, this makes no sense
-				self.PAGEDADDY.current_entities = parentEntities
-				self.currentEntities = parentEntities
+		# Ugly hacking: For galleries embedded in other pages, parentEntities
+		# are whichever entities (usually assets or shots) were selected in the
+		# parent grid. If this is on the task page, it'll be the linked entity;
+		# not the task itself.
+		##if parentEntities:
+		##	if parentEntities[0]['entity_type']=='Task':
+		##		self.PAGEDADDY.step = parentEntities[0]['step']
+		##
+		##		# What the HELL is this stupid Page.current_entities for?
+		##		self.PAGEDADDY.daFuck = []
+		##		step = []
+		##		for e in parentEntities:
+		##			id_key = e['link_type'].lower()+'_id'
+		##			# man, this makes no sense
+		##			self.PAGEDADDY.daFuck.append(
+		##				{'entity_type': e['link_type'],
+		##				 'project_id': e['project_id'],
+		##				 'projectname': e['projectname'],
+		##				 'id': e[id_key]})
+		##	else:
+		##		self.PAGEDADDY.step = ''
+		##		# man, this makes no sense
+		##		self.PAGEDADDY.daFuck = parentEntities
+		##		self.currentEntities = parentEntities
 
-		thisIsStupidShit = self.PAGEDADDY.current_entities
+		thisIsStupidShit = self.PAGEDADDY.daFuck
+		if thisIsStupidShit:
+			assert thisIsStupidShit==parentEntities
 
 		# pass step, parentEntities, etc to query builder. This is just grotesque incompetence
 		if ugly_old_toolbar:
@@ -77,12 +82,106 @@ if 1:
 	def _loadGalleryPage(self,
 	                     entities=None,
 	                     clear=True,
-	                     force=False,
-	                     inject=None,
-	                     maintain_selection=True,
+	                     #force=False,
+	                     #inject=None,
+	                     #maintain_selection=True,
 	                     caller='Assetfile-page',
-	                     step=''):
+	                     #step=''
+	                     ):
 		self._log.info("%s.load() - caller: %s" % (self.__class__.__name__, caller))
+		if not entities:
+			return
+		is_subtab = self.config_page['is_subtab']
+		links = dict((x,[]) for x in ('asset', 'shot', 'sequence'))
+
+		if is_subtab:
+			if entities[0]['entity_type']=='Assetfile':
+				# This is the 'Related images' tab in the Gallery page.
+				# Show related images (other items belonging to the same Assetfile
+				# as the selected one, perhaps also step)
+				for entity in entities:
+					link_type = entity['link_type']
+					###if link_type=='Project':
+					##	# Selected item in parent page belongs to Project gallery,
+					##	# in which case we'll want to load related images for the
+					##	# shot or asset this item belongs
+					for typ in ('asset', 'sequence', 'shot'):
+						pk = typ+'_id'
+						if entity[pk]:
+							links[typ].append(entity[pk])
+			else:
+				for entity in entities:
+					for typ in ('Asset', 'Sequence', 'Shot'):
+						if entity['entity_type']==typ:
+							links[typ.lower()].append(entity['id'])
+
+		if links:
+			link_conditions = {'operator': 'any', 'conditions': []}
+			for typ, ids in links.items():
+				if ids:
+					link_conditions['conditions'].append(
+				        [typ+'_id', 'is', ids])
+
+		toolbar_filters = self.toolBar.getGalleryToolbarFilters('_loadGalleryPage')
+		toolbar_conditions = []
+
+		for code, operator, column in (
+		    ('date_added', 'larger_or_equal', 'created_at'),
+		    ('path', 'contains', 'path_origin'),
+		    ('status', 'is',  'status'),
+		    ('step', 'is', 'step'),
+		    ('tagstr', 'contains', 'tagstr')):
+			if toolbar_filters.get(code):
+				toolbar_conditions.append([column, operator, toolbar_filters[code]])
+
+		if toolbar_conditions:
+			if len(link_conditions['conditions'])==1:
+				conditions = {
+					'conditions': toolbar_conditions + link_conditions['conditions'],
+					'operator': 'all'}
+			else:
+				conditions = {
+					'conditions': [
+					    link_conditions,
+					    toolbar_conditions],
+					'operator': 'all'}
+		else:
+			conditions = link_conditions
+
+		self.pageGrid.LOADER.load17(conditions)
+		return
+
+		if 0:
+			# This Gallery is a subtab panel in another page (usually Asset, Shot
+			# or Task). Just get the toolbar filters, and restrict to entities
+			# selected in parent page
+			#toolbarFilters = self.PAGEDADDY.get_filters('Assetfile_build_query')
+			toolbarFilters = self.toolBar.get_filters(caller)
+			toolbarFilters.pop('link_type', None) # ekk
+
+			# Ugly hacking: For galleries embedded in other pages, parentEntities
+			# are whichever entities (usually assets or shots) were selected in the
+			# parent grid. If this is on the task page, it'll be the linked entity;
+			# not the task itself.
+			if entities[0]['entity_type']=='Task':
+				#self.PAGEDADDY.step = parentEntities[0]['step']
+				#self.PAGEDADDY.daFuck = []
+				entities_by_type = {}
+				for e in parentEntities:
+					link_column = e['link_type'].lower()+'_id'
+					entities_by_type.setdefault(link_column, [])
+					entities_by_type[link_column] =1
+					# man, this makes no sense
+					self.PAGEDADDY.daFuck.append(
+				        {'entity_type': e['link_type'],
+				         'project_id': e['project_id'],
+				         'projectname': e['projectname'],
+				         'id': e[id_key]})
+
+
+		else:
+			filters = self._getGalleryPageFilters()
+
 		linkType = self._toggleLinkTypeHack()
 
 		if linkType=='Asset':

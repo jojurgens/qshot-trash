@@ -203,8 +203,9 @@ class Page(entity_page.EntityPage):
 	def buildPage(self, subtabNameHack=False):
 		super(Page, self).buildPage(subtabNameHack=subtabNameHack)
 		signal = self.gui.toolBar.signal_assetfile_filters_changed
+		# Caller argument is important here!
 		signal.connect(lambda: self._loadGalleryPage(self.current_entities,
-		                                caller='toolbar.signal_assetfile_filters_changed'))
+		                                             caller='toolbar.signal_assetfile_filters_changed'))
 
 	def _initialLoad(self, **swallow):
 		"""Called by _after_page_selected() and by MainWindow._afterShow()"""
@@ -227,7 +228,7 @@ class Page(entity_page.EntityPage):
 		# only has the entity_type combo. When used in subtabs, on the other
 		# hand, we only get filters from the toolbar
 		toolbarFilters = self.toolBar.get_filters(caller)
-		assert toolbarFilters['link_type'] == 'Asset' # why the hell
+		#assert toolbarFilters['link_type'] == 'Asset' # why the hell
 		extraFilters = [
 		    ['link_type', 'is', 'Asset'],
 		    ['project_id', 'is', self.project['id']]]
@@ -237,15 +238,21 @@ class Page(entity_page.EntityPage):
 	def _loadGalleryPage(self,
 	                     entities=None,
 	                     clear=True,
-	                     force=False,
-	                     inject=None,
-	                     maintain_selection=True,
+	                     #force=False,
+	                     #inject=None,
+	                     #maintain_selection=True,
 	                     caller='Assetfile-page',
-	                     step=''):
-		kwargs = locals()
+	                     #step=''
+	                     ):
+		if not entities and caller=='toolbar.signal_assetfile_filters_changed':
+			entities = self.HACKSHIT_EntityTabWidget_Page.selectedEntities()
+		if clear:
+			self.pageGrid.clear()
+
+
 		import qshot.entities.assetfile.page.assetfile_scratch as scr
 		reload(scr)
-		return scr._loadGalleryPage(**kwargs)
+		return scr._loadGalleryPage(self, entities, '_loadGalleryPage')
 		"""
 		self._log.info("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		linkType = self._toggleLinkTypeHack()

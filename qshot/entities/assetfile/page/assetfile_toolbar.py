@@ -60,8 +60,8 @@ class ToolBar(tb3.ToolBar):
 		self.filterWidget.setContentsMargins(0,0,0,0)
 
 		# SubTab toolbar seems to be broken
-		if self.config_page['is_subtab']:
-			self.filterWidget.setDisabled(True)
+		##if self.config_page['is_subtab']:
+		##	self.filterWidget.setDisabled(True)
 		self.mainLayout.addWidget(self.filterWidget)
 
 		self._add_type_combo() # no longer in use, but just hide it for now
@@ -248,7 +248,8 @@ class ToolBar(tb3.ToolBar):
 
 		return combo
 
-	def get_filters(self, caller='?'):
+	def getGalleryToolbarFilters(self, caller='?'):
+		filters = {}
 		type = self.filter_type.get_value()
 		if type:
 			type = type['name']
