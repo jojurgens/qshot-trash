@@ -64,7 +64,6 @@ import qshot.config.dbconfig as dconf
 if 1:
 	def GET_FUCKSHIT(entity_type, project, filters,
 	                 step = '',
-	                 LOAD_ID = None,
 	                 limit = None,
 	                 caller = '',
 	                 query_name = ''):

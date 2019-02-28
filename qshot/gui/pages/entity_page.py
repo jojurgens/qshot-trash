@@ -817,21 +817,6 @@ class EntityPage(object):
 		self.widget.signal_view_selection_changed_DATA.emit(self, view, items)
 		self._log.info('afterGridSelectionChanged done')
 
-
-	def set_load_id(self, selectedEntities):
-		if not selectedEntities:
-			self.LOAD_ID = str(ttm())
-			return
-
-		selectedEntities = selectedEntities[0]
-		page_or_tab = ['page','subtab'][self.GUI.sub_tabs is not None]
-		self.LOAD_ID = '%s/%s(%s) %s/%s %s' % (self.config_page['page_type'],
-				                               self.objectName2018,
-				                               page_or_tab,
-				                               selectedEntities['entity_type'],
-				                               selectedEntities['id'],
-				                               ttm())
-
 	def afterGridSelectionChangedSlot(self, gridSelectionData):
 		"""
 		Expects data formatted like this (disgusting horror): ::
@@ -868,11 +853,6 @@ class EntityPage(object):
 				import qshot.sm.gui.shotform_scratch as details_scratch
 				details_scratch._after_grid_selection_changed(self, view, rows)
 				return
-		try:
-			self.set_load_id(rows)
-		except Exception as err:
-			print 'Failed to set load_id', repr(err)
-			self.LOAD_ID = None
 
 		if self.GUI.sub_tabs or self.rightPane:
 			if self.page_type=='PublishFile':
