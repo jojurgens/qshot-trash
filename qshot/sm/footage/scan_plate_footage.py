@@ -34,9 +34,9 @@ import qshot.programs.dragon.xml_read as xml_read
 import qshot.thumbnail as thumbnail_party
 from qshot.programs.dragon.helpers import _log, _log_dict
 
-import qshot.loggers as loggers
-logname = loggers.get_logname(__file__)
-_debug= loggers.register_logger(logname).debug
+import qshot.loggers2 as loggers
+logname = loggers.getLogName(__file__)
+_debug= loggers.getLogger(logname).debug
 
 def log(x):
 	_debug(x)

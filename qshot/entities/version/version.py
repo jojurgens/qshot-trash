@@ -7,8 +7,8 @@ import qshot.lib.helpers as h
 from qshot.lib.timedate import epoch_to_datetime
 from qshot.lib.qpath import Path
 
-from qshot.loggers import register_logger
-LOG = register_logger('qshot.entities.version.version')
+from qshot.loggers2 import getLogger
+LOG = getLogger('qshot.entities.version.version')
 
 JPG_ALWAYS_PROXY = True
 

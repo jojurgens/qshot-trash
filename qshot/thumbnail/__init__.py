@@ -5,8 +5,8 @@ import qshot.lib.helpers as h
 import qshot.config as CONFIG
 from config_thumbnail import *
 
-import qshot.loggers as _loggers
-LOG = _loggers.register_logger('qshot.shame')
+import qshot.loggers2 as _loggers
+LOG = _loggers.getLogger('qshot.shame')
 
 # This is used while debugging batch convert jobs
 _ERRORS = {

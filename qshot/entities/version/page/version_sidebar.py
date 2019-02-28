@@ -1,7 +1,7 @@
 import qshot
 from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
-import qshot.loggers as loggers
+import qshot.loggers2 as loggers
 import qshot.lib.helpers as h
 import qshot.qt.qthelpers as qth
 import qshot.api.db as db
@@ -43,7 +43,7 @@ class SideBar(sidebar.SideBar):
 	    'seqlist': False,
 	    'step': False,
 	    'dates': False,
-	    'tasks': False,
+	    c.sb_tasks: False,
 	    'layer': True,
 	    'status': True,
 	    'errors': True,

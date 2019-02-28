@@ -10,14 +10,14 @@ import qshot.entities.project.page.ui.project_details_ui as project_details_ui
 
 import qshot.entities.project.page.project_details_scratch as project_details_scratch
 _LOGNAME = 'qshot.entities.project.page.project_details'
-import qshot.loggers
+import qshot.loggers2
 # ------------------------------------------------------------------------------
 
 
 
 class DetailsForm(details.ProjectDetails):
 	page_type = 'Project'
-	__debug = qshot.loggers.register_logger(_LOGNAME).debug
+	__debug = qshot.loggers2.getLogger(_LOGNAME).debug
 
 	def __init__(self, parent, APPX, projectname='', ui=project_details_ui, *swallow):
 		self.__debug('')

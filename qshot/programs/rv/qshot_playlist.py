@@ -32,7 +32,7 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 			STEP = 'date'#self.step
 
 		from qshot import api
-		entities = api.find('Shot', sequence_id=[e['id'] for e in entities])
+		entities = api.find('Shot', sequence_id=[e['id'] for e in entities], map_entity=False)
 		entities.fetch_master_versions(STEP)
 
 	# --------------------------------------------------------------------------

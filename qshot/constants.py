@@ -14,6 +14,9 @@ JOIN_PATH = 'join_path'
 
 VERSION_HACK_this_is_the_step_we_want = 'VERSION_HACK_this_is_the_step_we_want'
 show_selected_step_only = 'show_selected_step_only'
+
+# @we093ye30 Playback from alternative server. Deprecated,
+# but keep it in case we need to test something w different servers
 RV_FAST = 'faster_server'
 
 # Refactoring Assetfile; Asset.files etc
@@ -89,8 +92,7 @@ t_users = 'users'
 t_workStatusesOnly = 'status_work_only' # eh...
 
 # general sidebar boxes
-sb_tasks = 'taskfilters'
-sb_tasks2 = 'tasks'
+sb_tasks = 'taskfiltersBANANA'
 sb_date2 = 'dates'
 sb_tags  = 'tagstr'
 sb_tags2  = 'tags'
@@ -98,7 +100,6 @@ sb_tags2  = 'tags'
 # version sidebar boxes
 sbv_layer  = 'layer'
 sbv_status = 'status'
-sbv_tasks  = 'tasks'
 
 # asset sidebar boxes
 sb_asset_type = 'assetType2'

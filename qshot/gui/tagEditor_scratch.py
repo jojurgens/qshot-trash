@@ -4,9 +4,9 @@ import qshot.api.cache as api_cache
 import qshot.qt.projexui.xmultitagedit as xmultitagedit
 #CONFIG.tag_separator = '#'):
 
-from qshot.loggers import register_logger, get_logname
-_LOGNAME = get_logname(__file__)
-LOG = register_logger(_LOGNAME).debug
+from qshot.loggers2 import getLogger, getLogName
+_LOGNAME = getLogName(__file__)
+LOG = getLogger(_LOGNAME).debug
 COMPLETER_DEFAULT_MINIMUMWIDTH = 100
 
 
@@ -25,7 +25,7 @@ class DictionaryCompleter(object):
 
 
 class Editor(object):
-	__debug = register_logger(_LOGNAME+'.Editor').debug
+	__debug = getLogger(_LOGNAME+'.Editor').debug
 
 ##	def setCompleter(self, data, minimumWidth=None, caller=''):
 ##		"""Called by:

@@ -67,6 +67,8 @@ qshot.loggers2.QSHOT_LOGGER.info('Initial imports in {0:.2f} sec'.format(time.ti
 _timing._time_load('main packages - all', _tm)
 _LOGNAME = loggers2.getLogName(__file__)
 
+loggers2.getLogger(_LOGNAME+'.KukShit').debug2('kuk')
+
 # ==============================================================================
 
 class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
@@ -470,7 +472,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		    ('Ctrl++',     lambda: self.setFontSize('+'), 'Increase Font Size'),
 		    ('Ctrl+-',     lambda: self.setFontSize('-'), 'Decrease Font Size'),
 		]
-		if CONFIG.debug2.copy_paste_hotkeys:
+		if CONFIG.beta.copy_paste_hotkeys:
 			self._hotkeyActions.extend([
 			    ('Control+C', lambda: hotkey_pressed('Ctrl+C'), 'Copy Link'),
 			    ('Control+V', lambda: hotkey_pressed('Ctrl+V'), 'Paste Link')])
@@ -591,6 +593,20 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 	# ==========================================================================
 	def __commands(self): pass
 
+	def __show_help(self, *x):
+		self.__debug('')
+		text = '<b>HotKeys:</b><br><table>'
+		for hotkey, x, tip in self._hotkeyActions:
+			if hotkey=='-':
+				text += '</table><hr color=grey><table>'
+			else:
+				text += '<tr><td width=100>%s</td><td>%s</td></tr>' % (hotkey, tip)
+		text += '</table>'
+		from qshot.qt.widgets.dialogs import TextDialog
+		self.textWindow = TextDialog(self, text, 'Help',
+		                             html=True, width=680, height=860)
+		self.textWindow.show()
+
 	def cmd_play(self, slected_only=False, **kwargs):
 		self._log.debug('')
 		page = self.pageManager.currentPage()
@@ -605,7 +621,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 				print('%s pages do not support playback' % page.page_type)
 
 	def _command_delegator(self, what, args):
-		self._log.debug(what)
+		self._log.debug2(what)
 		page = self.pageManager.currentPage()
 		if what == 'show_qtake':
 			import qshot.entities.take.page.take_actions as take_actions
@@ -864,7 +880,7 @@ def main(splashscreen=_SPLASHSCREEN):
 	import _init_qt
 	_init_qt.startup()
 	import qshot.gui.manage as manage
-	app, gui = manage.launch(None, splashscreen)
+	app, gui = manage.launch(None, splashscreen, errorlogger='')
 	_qapp.exec_()
 
 if __name__=='__main__':

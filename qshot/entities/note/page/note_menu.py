@@ -5,13 +5,13 @@ import qshot.qt.qthelpers as qth
 import qshot.gui.menus
 import qshot.api as api
 
-import qshot.loggers
-_LOGNAME = qshot.loggers.get_logname(__file__)
+import qshot.loggers2
+_LOGNAME = qshot.loggers2.getLogName(__file__)
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	__logname = 'qgui.menus.ViewContextMenu'
-	__debug = qshot.loggers.register_logger(__logname).debug
+	__debug = qshot.loggers2.getLogger(__logname).debug
 
 	#signal_note_saved  = QtCore.pyqtSignal(list, str)
 	signal_note_closed = QtCore.pyqtSignal(list, str)

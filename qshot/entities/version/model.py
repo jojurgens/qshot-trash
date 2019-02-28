@@ -5,11 +5,11 @@ import sqlalchemy
 from sqlalchemy import not_ as _not, or_ as _or, and_ as _and
 import qshot
 import qshot.config as CONFIG
-from qshot.sql import whore
+from qshot.sql import capitalize as cap
 import qshot.sql._sqlalchemy_imports as sq
 import qshot.lib.qpath as _qpath
 import qshot.sql.base as _base
-import qshot.loggers
+import qshot.loggers2
 
 ##import qconfig as qenv
 ##_ROOT_FEATURE = '%s/' % qenv.getenv('FEATURE', True).replace('\\','/')
@@ -18,7 +18,7 @@ import qshot.loggers
 class Version(_base.EntityBase, _base.DeclarativeBase,
               _base.ProjectLink_mixin,
               _base.Thumbnail_mixin):
-	__tablename__ = whore('Version')
+	__tablename__ = cap('Version')
 	_auto_set_code = False
 	_force_project = False
 
@@ -72,7 +72,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 	    'merge': [],
 	    'anytrue': []}
 
-	__debug = qshot.loggers.register_logger('qshot.entities.version.model.Version').debug
+	__debug = qshot.loggers2.getLogger('qshot.entities.version.model.Version').debug
 
 
 	def __init__(self, code='', path_root='', path_base='', **kwargs):

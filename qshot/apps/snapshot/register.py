@@ -19,8 +19,8 @@ from qshot import Path, sdict
 import qshot.api._base as api_base
 import qshot.projectpaths.resolve_path2 as res
 from qshot.thumbnail import DEFAULT_THUMBNAILS, DEFAULT_THUMBNAIL_FILES
-import qshot.loggers as _loggers
-LOG = _loggers.register_logger(_loggers.get_logname(__file__))
+import qshot.loggers2 as _loggers
+LOG = _loggers.getLogger(_loggers.getLogName(__file__))
 
 class WriteMeta(object):
 	_log = LOG

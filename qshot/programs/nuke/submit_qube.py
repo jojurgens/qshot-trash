@@ -161,8 +161,8 @@ NO_WRITENODES_WARNING = (
     "Nuke Assist AND the output folder already exists. Otherwise you might wanna "
     "take a look at your comp before submitting.")
 
-#import qshot.loggers as loggers
-#debug = loggers.register_logger('apps.nuke.menus.qube_menu').debug
+#import qshot.loggers2 as loggers
+#debug = loggers.getLogger('apps.nuke.menus.qube_menu').debug
 def debug(x):
 	print ': '+x
 

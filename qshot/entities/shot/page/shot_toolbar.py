@@ -12,8 +12,8 @@ import qshot.actions.dialogs as acdialogs
 import qshot.actions.run_script as acrun
 import qshot.entities.shot.page.shot_actions as shot_actions
 import qshot.config as CONFIG
-from qshot.loggers import register_logger, get_logname
-_LOGNAME = get_logname(__file__)
+from qshot.loggers2 import getLogger, getLogName
+_LOGNAME = getLogName(__file__)
 
 
 class ToolBar(tb3.ToolBar,
@@ -27,9 +27,9 @@ class ToolBar(tb3.ToolBar,
 	show_panel    = QtCore.pyqtSignal(str)
 	set_playback_option = QtCore.pyqtSignal(str, str)
 
-	__debug = register_logger(_LOGNAME+'.ToolBar').debug
+	__debug = getLogger(_LOGNAME+'.ToolBar').debug
 
-	def add_items_first(self):
+	def _addToolBarItemsFirst(self):
 		self._addTitleLabel()
 ##		if self.config_page['objectName2018'] == 'MovieDrop':
 ##			return
@@ -54,7 +54,7 @@ class ToolBar(tb3.ToolBar,
 		   or self.config_page['page_type'] != 'Shot':
 			# this is used by seq page etc as well, fix later
 			# actually, the below code is sm only
-			super(ToolBar, self).add_items_first()
+			super(ToolBar, self)._addToolBarItemsFirst()
 			return
 
 		if self.config_page['objectName2018'] == 'MovieDrop':
@@ -92,9 +92,9 @@ class ToolBar(tb3.ToolBar,
 			self.addAction(ac)
 
 
-	def add_items(self):
+	def _addToolBarItems(self):
 		self.__debug('')
-		#super(ToolBar, self).add_items()
+		#super(ToolBar, self)._addToolBarItems()
 		projectname = self.config_page['project']['code']
 
 		qth.createSpacer(self.mainLayout, 10, 1, False)
@@ -116,7 +116,6 @@ class ToolBar(tb3.ToolBar,
 
 		if projectname == 'sabeltann': # dbconfig
 			self._addSetSailsButton()
-		super(ToolBar, self).add_items()
 
 
 	def set_rv_option(self, key, value):
@@ -138,21 +137,14 @@ class ToolBar(tb3.ToolBar,
 		                                    page_type=self.page_type)
 		self.stepCombo.currentIndexChanged.connect(self._emit_step_selected)
 
-
 	def _emit_step_selected(self, *x):
 		self.__debug('emit toolbar_step_selected')
 		self.toolbar_step_selected.emit(self.stepCombo.getValue())
 
-
+	@qshot.catch_errors
 	def set_step(self, step, blockSignals):
 		self.__debug(step)
-		if CONFIG.IS_DEV:
-			self.stepCombo.setValue(step, blockSignals)
-		else:
-			try:
-				self.stepCombo.setValue(step, blockSignals)
-			except:
-				self.__debug('stepCombo error')
+		self.stepCombo.setValue(step, blockSignals)
 
 	def _addSetSailsButton(self): # sabeltann specific
 		import qshot.projects.sabeltann as sabeltann

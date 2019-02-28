@@ -288,8 +288,8 @@ def saveTask2018(self, args):
 	note = show_taskstatus_notes_dialog(self.widget, self.page_type,
                                         args['step'], currentSelection,
                                         args['values'])
-	if note and self.panels['noteWidget']:
+	if note and self.GUI.panels['noteWidget']:
 		# todo: Reload parent when this is called from subtab
-		self.panels['noteWidget'].reloadNotes()
+		self.GUI.panels['noteWidget'].reloadNotes()
 
 	self.widget.setCursor(Qt.ArrowCursor)

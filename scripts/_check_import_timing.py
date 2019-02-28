@@ -4,8 +4,8 @@ import sys, os, time
 ttm = time.time
 tm = ttm()
 
-import qshot.loggers as _loggers
-_LOGNAME = _loggers.get_logname(__file__)
+import qshot.loggers2 as _loggers
+_LOGNAME = _loggers.getLogName(__file__)
 _time_load = _loggers._time_load
 tm = _time_load('loggers', tm)
 
@@ -86,8 +86,8 @@ if __name__=='__main__':
 
 	# ------------------------------------------------------------------------------
 	tm = ttm()
-	import qshot.loggers as _loggers
-	_LOGNAME = _loggers.get_logname(__file__)
+	import qshot.loggers2 as _loggers
+	_LOGNAME = _loggers.getLogName(__file__)
 	_time_load = _loggers._time_load
 	tm = _time_load('loggers', tm)
 	_loggers.TIMING['startup'].append(('qshot', _tm_import_qshot))

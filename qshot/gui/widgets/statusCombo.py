@@ -4,12 +4,12 @@ import qshot.qt.widgets.checkBoxCombo as checkBoxCombo
 ##steps = config_tasks.get_steps('Shot', 'solan')
 ##statuses = config_tasks.get_statuses('Shot', 'solan', 'comp')
 
-import qshot.loggers
-_LOGNAME = qshot.loggers.get_logname(__file__)
+import qshot.loggers2
+_LOGNAME = qshot.loggers2.getLogName(__file__)
 
 class IconLineEdit(QtGui.QLineEdit):
 	clicked = QtCore.pyqtSignal()
-	_log = qshot.loggers.register_logger(_LOGNAME+'.IconLineEdit')
+	_log = qshot.loggers2.getLogger(_LOGNAME+'.IconLineEdit')
 
 	def __init__(self, parent, statuses, separator):
 		self._log.nag('')
@@ -91,7 +91,7 @@ class IconLineEdit(QtGui.QLineEdit):
 
 
 class IconCheckBoxCombo(checkBoxCombo.CheckBoxCombo):
-	__debug = qshot.loggers.register_logger(
+	__debug = qshot.loggers2.getLogger(
 	    'qshot.gui.widgets.IconCheckBoxCombo.widgets.IconCheckBoxCombo').debug
 
 	def __init__(self, parent, values=None, objectName2018=''):

@@ -16,7 +16,7 @@ from qshot.qt import QtGui, QtCore, Qt, getWindowParent
 import qshot.lib.helpers as h
 from qshot.thumbnail import DEFAULT_THUMBNAILS, DEFAULT_THUMBNAIL_FILES
 
-import qshot.loggers as _loggers
+import qshot.loggers2 as _loggers
 from qshot.lib.error_reporting import catch_errors, ErrorLogger
 from qshot.apps.snapshot._debug import GlobalTimer
 #REPORTER = ErrorLogger(environment='qshot', suppress_reinit_warning=False)
@@ -36,7 +36,7 @@ def refresh():
 	import register
 	reload(register)
 
-LOG = _loggers.register_logger(_loggers.get_logname(__file__))
+LOG = _loggers.getLogger(_loggers.getLogName(__file__))
 
 class SnapshotPaths(object):
 	def __init__(self, sourcefile):

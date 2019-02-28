@@ -4,8 +4,8 @@ import qshot.qt.qthelpers as qth
 import qshot.gui.widgets as widgets
 import qshot.api.db as db
 import qshot.config as CONFIG
-from qshot.loggers import register_logger, get_logname
-_LOGNAME = get_logname(__file__)
+from qshot.loggers2 import getLogger, getLogName
+_LOGNAME = getLogName(__file__)
 
 
 class AssetFileTypes(object):

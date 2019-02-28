@@ -31,7 +31,8 @@ class NukeActions(QtCore.QObject):
 	def __init__(self, parent, parent_menu_entity_type, lazy=False):
 		super(NukeActions, self).__init__(parent)
 		self.menu = parent
-		self.shot = None
+		self.first_shot = None
+		self.shots = None
 		self.comp_files = None
 		self.cleanup_files = None
 		self.stopMotion = None
@@ -39,28 +40,33 @@ class NukeActions(QtCore.QObject):
 		self.DICT = self.__dict__
 
 	@qshot.catch_errors
-	def refresh(self, entity):
+	def refresh(self, entities):
+		entity = entities[0]
 		self.stopMotion = entity['project']['technique'] == 'Stop Motion'
 		if entity['entity_type']=='Cut': # CutPage hack 38292
 			entity = entity['shot']
 		if entity['entity_type'] == 'Shot':
-			self.shot = dict((str(k),v) for k,v in entity.items())
+			# Refactoring this to work with all selected shots, not just first one
+			self.first_shot = dict((str(k),v) for k,v in entity.items())
+			self.shots = []
+			for s in entities:
+				self.shots.append(dict((str(k),v) for k,v in s.items()))
 		else:
 			import qshot.sql.model as m
 			table = m.TABLES[entity['entity_type']]
 			if entity['entity_type'] in ('Note', 'Take'):
 				entity = table.find_one(table.id==entity['id'], joinedload=['shots'])
-				self.shot = entity.shots[0].extract()
+				self.first_shot = entity.shots[0].extract()
 			else:
 				entity = table.find_one(table.id==entity['id'], joinedload=['shot'])
-				self.shot = entity.shot.extract()
+				self.first_shot = entity.shot.extract()
 
 		self.comp_files, self.cleanup_files, self.geotrack_files = [], [], []
 
 		import qshot.projectpaths.projectpaths as prp
-		paths = prp.ProjectPaths(project=self.shot['project'],
-	                             seqname=self.shot['seqname'],
-	                             shotname=self.shot['code'])
+		paths = prp.ProjectPaths(project=self.first_shot['project'],
+	                             seqname=self.first_shot['seqname'],
+	                             shotname=self.first_shot['code'])
 		self.paths = {'comp_dir': paths['compdir'],
 	                  'output_comp_root': paths.get('output_comp')}
 		#except Exception as err:
@@ -86,7 +92,7 @@ class NukeActions(QtCore.QObject):
 		else:
 			self._createOrLaunchCompActions()
 		self.menu.addSeparator()
-		self._createResubmitActions()
+		self._createQubeSubmitActions()
 		self.menu.addSeparator()
 		self._folderActions()
 		self.menu.addSeparator()
@@ -99,7 +105,7 @@ class NukeActions(QtCore.QObject):
 		# dbconfig
 		if self.stopMotion:
 			return self._nukeVersions_sm
-		elif self.shot['projectname'] == 'kutoppen':
+		elif self.first_shot['projectname'] == 'kutoppen':
 			return self._nukeVersions_11
 		else:
 			return self._nukeVersions
@@ -159,16 +165,16 @@ class NukeActions(QtCore.QObject):
 		                     self.cleanup_files, self._nukeVersions_sm)
 
 
-	def _createResubmitActions(self):
+	def _createQubeSubmitActions(self):
 		app = qshot.core.get_app_from_parent(self.parent())
+		qth.makeAction(self.menu, "Submit Slap Comp",
+		               lambda: submit_slapcomp_render(self.parent(), self.shots),
+		               icon=qicons.qshot.slap)
 		qth.makeAction(self.menu, "Resubmit Comp Render",
-	                   lambda: self.signal_command.emit('resubmit_comp_render',
-	                                                    {'entities': [self.shot],
-	                                                     'batch': True,
-	                                                     'create_new_version': False}),
-	                      icon=qicons.apps.qube)
+	                   lambda: resubmit_comp_render(self.parent(), self.shots),
+	                   icon=qicons.apps.qube)
 # submenu w multiple options
-##	def _createResubmitActions(self):
+##	def _createQubeSubmitActions(self):
 ##		resubmit_menu = QtGui.QMenu(self.menu)
 ##		if resubmit_menu:
 ##			resubmit_menu.setTitle('Resubmit Comp Renders')
@@ -274,7 +280,7 @@ class NukeActions(QtCore.QObject):
 ##	                            QtGui.QMessageBox.No)
 ##		if reply==QtGui.QMessageBox.No:
 ##			return
-		nukefile = create_nuke_files(step, self.shot, **args)
+		nukefile = create_nuke_files(step, self.first_shot, **args)
 		launch_nukefile(nukefile, nuke_version=args['nuke_version'],
 		                nukeX=args['nukeX'], assist=args['assist'])
 
@@ -367,7 +373,7 @@ def open_dir(path):
 	path.startfile()
 
 
-def buildNukeMenu(parentMenu, shot, subMenu=False, stopMotion=False):
+def buildNukeMenu(parentMenu, shots, subMenu=False, stopMotion=False):
 	if subMenu:
 		nukeMenu = QtGui.QMenu(parentMenu)
 		nukeMenu.setTitle('Nuke')
@@ -376,7 +382,7 @@ def buildNukeMenu(parentMenu, shot, subMenu=False, stopMotion=False):
 	else:
 		nukeMenu = parent
 	nukeMenu._nukeActions = NukeActions(nukeMenu, 'Shot')
-	nukeMenu._nukeActions.refresh(shot)
+	nukeMenu._nukeActions.refresh(shots)
 	nukeMenu._nukeActions.build()
 	return nukeMenu
 
@@ -400,3 +406,14 @@ def buildNukeMenu(parentMenu, shot, subMenu=False, stopMotion=False):
 		import nuke
 		nuke.scriptOpen(r"G:\hakkebakke\footage\templates\hakkebakke_comp_template_v001.nk")
 """
+
+# Dont bother signalling all the way up to app with this.
+# Need a more sensible way of doing this anyway
+def submit_slapcomp_render(parent, entities):
+	import qshot.entities.shot.page.shot_actions as actions
+	actions.submit_slapcomp(parent, entities=entities)
+
+def resubmit_comp_render(app, entities):
+	app = qshot.core.get_app_from_parent(parent)
+	import qshot.programs.nuke.resubmit_comp_render as resubmit
+	resubmit.resubmit_comp_render(app, entities)

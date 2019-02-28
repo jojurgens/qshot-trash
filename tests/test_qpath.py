@@ -9,7 +9,8 @@ import doctest
 import os, sys
 from random import randint
 from qshot.lib.helpers import raises, run_test
-from qshot.lib.qpath import Path, PathStr
+from qshot.lib.qpath import Path, PathStr, path2str
+
 testfiles = Path.gettempdir()
 
 
@@ -370,7 +371,9 @@ class test_PathStr(unittest.TestCase):
 		assert Path().fnmatch('.py', pth='abc.py')
 		assert not Path().fnmatch('.py', case=True, pth='abc.PY')
 
-class test_TempFiles(unittest.TestCase):
+
+
+class _test_CreateDelete_FilesFolders(unittest.TestCase):
 	def test_tempdir(self):
 		tmpdir = Path().tempdir()
 		assert tmpdir.exists()
@@ -407,6 +410,66 @@ class test_TempFiles(unittest.TestCase):
 		tmpdir.rmtree()
 		assert tmpdir.exists() is False
 
+	def test_rmdir_removedirs_rmtree(self):
+		# Pretty much the same as the above, I think
+		f = Path(Path.gettempdir(), 'qpath-test', 'ka.txt').write('xx')
+
+		pdir = f.parent
+		assert pdir.exists()
+
+		try:
+			pdir.rmdir()
+			raise Exception('This should have raised WindowsError, OSError')
+		except (WindowsError, OSError) as err:
+			assert 'The directory is not empty' in str(err)
+
+		try:
+			pdir.removedirs()
+			raise Exception('This should have raised WindowsError, OSError')
+		except (WindowsError, OSError) as err:
+			assert 'The directory is not empty' in str(err)
+
+		try:
+			pdir.remove()
+			raise Exception('This should have raised OSError')
+		except OSError as err:
+			assert 'Use rmdir on directories' in str(err)
+
+		f.remove()
+		pdir.rmdir()
+		assert not pdir.exists()
+
+		# make a folder, then try to make a file w the same name
+		f.mkdir()
+		try:
+			f.mkfile()
+			raise Exception('This should have raised')
+		except Exception as err:
+			assert 'already exists; cannot create file' in str(err)
+			f.rmdir()
+
+	def test_mkfile(self):
+		from qshot.lib.helpers import assert_raises
+		os_error = WindowsError if os.name=='nt' else OSError
+
+		tempdir = Path.gettempdir()
+		f = Path(tempdir, 'qpath-test', 'ka.txt').write('xx')
+		assert f.exists()
+
+		f.remove()
+		assert not f.exists()
+
+		f.mkfile()
+		assert f.size()==0
+
+		f.write(u'æøå')
+		size = f.size_bytes()
+		assert size > 0
+		f.mkfile()
+		assert f.size_bytes() == size
+
+		f.remove()
+		f.parent.rmdir()
 
 	def test_tempfile(self):
 		with Path().tempfile(delete=True) as tmp:
@@ -458,7 +521,7 @@ class test_TempFiles(unittest.TestCase):
 
 
 
-class test_path(unittest.TestCase):
+class test_Path(unittest.TestCase):
 
 	def test_cpickle_readwrite(self):
 		dct = {'a':randint(0, 9999),'b':randint(0, 9999),'c':randint(0, 9999)}
@@ -664,6 +727,39 @@ class test_WalkList(unittest.TestCase):
 		assert Path().listdir(['*a*jpg','b*jpg'], fast=True)  == [u'/a.jpg', u'/b.jpg']
 		assert Path().listdir(['*a*jpg','b*jpg', '*a*exr','b*exr'], fast=True) ==[u'/a.exr', u'/a.jpg', u'/b.exr', u'/b.jpg']
 
+
+class test_PathFunctions(unittest.TestCase):
+	def test_path2str(self):
+		data = [Path(u'a'), [Path(u'b'), {'x': {'y': [Path(u'foo'), (Path(u'bar'), 123)]}}]]
+		path2str(data)
+		assert data == [u'a', [u'b', {'x': {'y': [u'foo', (u'bar', 123)]}}]]
+
+		x = [Path(u'a'),
+		     's',
+		     {'tuples': (1, 2, Path('t1'), (Path('t2'), Path('t3')))},
+		     [Path(u'a'), 's', [Path(u'k'), 'b']],
+		     {'c': {Path(u'd'): Path(u'e'),
+		            'dct': {},
+		            'f': Path(u'g'),
+		            'h': [Path(u'i'), 'j', [Path(u'k'), 's', [Path(u'l'), 'm']]]},
+		      'n': {},
+		      Path(u'o'): Path(u'p'),
+		      'q': Path(u'r'),
+		      's': [Path(u't'), 'u', [Path(u'v'), 'x', [Path(u'y'), 'z']]]}]
+		path2str(x)
+		assert x == [u'a',
+		             's',
+		             {'tuples': (1, 2, u't1', (u't2', u't3'))},
+		             [u'a', 's', [u'k', 'b']],
+		             {'c': {u'd': u'e',
+		                    'dct': {},
+		                    'f': u'g',
+		                    'h': [u'i', 'j', [u'k', 's', [u'l', 'm']]]},
+		              'n': {},
+		              u'o': u'p',
+		              'q': u'r',
+		              's': [u't', 'u', [u'v', 'x', [u'y', 'z']]]}]
+
 def run_test(cls):
 	suite = unittest.TestLoader().loadTestsFromTestCase(cls)
 	unittest.TextTestRunner(verbosity=3).run(suite)
@@ -681,9 +777,10 @@ def run(cover=False):
 	#doctest.testmod(m=qpath, verbose=False)
 
 	run_test(test_PathStr)
-	run_test(test_TempFiles)
-	run_test(test_path)
+	run_test(_test_CreateDelete_FilesFolders)
+	run_test(test_Path)
 	run_test(test_WalkList)
+	run_test(test_PathFunctions)
 
 	if cover:
 		cov.stop()

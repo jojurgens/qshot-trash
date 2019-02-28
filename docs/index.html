@@ -132,6 +132,78 @@ FISK FJERT KUK
   	<img src="../icons/gui/transparent.png" width="10" height="10"> | <img src="../icons/gui/transparent.png" width="10" height="10">
     <a href="changelog.html">Change Log</a>
 <br>
+
+
+<h1 id="qshot-276">Qshot 3.0 beta 46</h1>
+<strong>February 28</strong>
+
+<pre style="background-color:rgb(51,51,51); font-size:11px">
+**GUI**
+* Load tabPanels when shown and when tab selection changed
+* Fixed error in Show History command and history query
+* Added some widgets - radioButton, TextBrowser, DialogButtonBox
+* Hide StepCombo on Seq page
+* Mega update copyData, with dialog (merged from Master/2.7.7)
+* Combine and use TaskFilters constant in box configs, and when getting filters
+* Page.addImage() - use parent page selection when dropping on subtab
+* Clean Task SideBar loading, applying prefs/bookmarks
+* Cleaned Task SideBar loading
+* Fixed auto-setting task filterbox height
+
+**API**
+* Started system fr processing events with plugins
+* Deleted api.activity
+* Cleanup Activity batch_update - gonna make cron tasks
+* Started send_publish_mail.py
+* Fixed filtering versions by shots/tasks
+* Fixed filtering versions by shot tasks
+* Getting users by step is sloooow
+* qshot.config.gui
+* Cleanup qshot.config.debug2/beta
+
+**PATHS**
+* Fixed version['path_proxy'] error that killed Rv playback
+* 5 digit padding on frame numbers
+
+**QUBE**
+* Use LAST qube_cache activity to get sync point (previous one got locked in db)
+* Mega update Qube agenda statistics extractor genie
+
+**GRID**
+* Fixed selectRowsById
+
+**REFACTOR**
+* Renamed FILTERS_CHANGED > filtersChanged
+* Renamed ToolBar methods - add_items_first > _addToolBarItemsFirst, 
+  add_items > _addToolBarItems, add_last > _addLastItems (find usages helpers)
+* Renamed classes
+* Extracted method getter to separate method
+* mdkir, mkfile etc unit tests
+* Improve/test path2str
+* Split application.App/Gui
+* logging
+* Added DEBUG2 log level
+* Make Rollbar work when runing qshot_main.pyw
+* core.support.DebugHelpers
+* Split application.App/Gui
+* Deleted old App methods - dbconfig, __saveSettings, __restoreSettings, gui.register_app, 
+  gui.register_widget, gui.qapplication, gui.build_reload_button/wing_button, App.exec_()
+* Moved core/base_application.py > ms_project_sync/app_base.py
+* Removed trash from qshot/lib scripts
+* Deleted lib/_qscripts_config.py, _qrender_config.py, _error_handling_test.py
+* Cleaning SecToStr/TimeString
+* SeqToStr - Struggling with microseconds
+* Cleanup CatchErrorContext
+* Deprecated lib/error_handling.py
+
+</pre>	
+<h1 id="qshot-276">Qshot 2.7.7</h1>
+<p><strong>February 14</strong></p>
+<p><img src="images/2.7/copy_columndata.png" width="580" height="410" alt=""/></p>
+<p>Much improved functionality for copying data from Qshot. Selected rows/columns are copied to the clipboard in a format that can be pasted straight into Google Docs or Excel.</p>
+<p><br>
+<img src="images/2.7/submit_slapcomp.png" width="250" height="111" alt=""/ align="right" style="padding-left:15px;" >Nuke slap comp. This submits a job to Qube that combines all available layers into a single comp with some basic default settings.</p>
+<p>&nbsp;</p>
 <br>
 <!-- end top links-->
 

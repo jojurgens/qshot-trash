@@ -2,13 +2,18 @@ try:
 	from qb import *
 except ImportError:
 	import sys as _sys
+	import os as _os
 	if '32 bit' in _sys.version:
 		_sys.path.insert(0, r'C:\qvisten_pipeline\python\qube_api')
 	else:
-		_sys.path.insert(0, r'C:\Program Files\pfx\qube\api\python')
+		if _os.path.exists(r'C:\Program Files\pfx\qube\api\python'):
+			_sys.path.insert(0, r'C:\Program Files\pfx\qube\api\python')
+		else:
+			_sys.path.insert(0, r'C:\qvisten_pipeline\python\qube_api')
 
 	from qb import *
 	_sys.path.pop(0)
+	del _os, _sys
 
 from qb import query
 

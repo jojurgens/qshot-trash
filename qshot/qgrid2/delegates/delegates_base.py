@@ -14,9 +14,9 @@ import qshot.icons2 as qicons2
 import editors as qgrid_editors
 from .. import config as qgridconfig
 
-import qshot.loggers as loggers
+import qshot.loggers2 as loggers
 import qshot._timing
-_LOGNAME = loggers.get_logname(__file__)
+_LOGNAME = loggers.getLogName(__file__)
 
 import qshot.config._stupid_gui_config as config_gui
 import qshot.qt.style.config.gui as confgui
@@ -40,7 +40,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 	Derived from blurdev.gui.delegates.griddelegate. Setters, getters and editor
 	functionality have been removed.
 	'''
-	__debug = loggers.register_logger(_LOGNAME+'GridDelegate').debug
+	__debug = loggers.getLogger(_LOGNAME+'GridDelegate').debug
 	_pixmapCache = QtGui.QPixmapCache
 	_DELEGATE_DRAW_GRID = qgridconfig.DRAW_GRID
 	cellValuePlaceholder = 0

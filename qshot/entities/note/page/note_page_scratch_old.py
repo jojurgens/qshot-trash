@@ -6,8 +6,8 @@ import qshot.sql.helpers as sqh
 import qshot.sql.session as session
 import qshot.config._stupid_gui_config as CONFIG2
 
-from qshot.loggers import get_logname, register_logger, print_calls
-_logger = register_logger(get_logname(__file__))
+from qshot.loggers2 import getLogName, getLogger, print_calls
+_logger = getLogger(getLogName(__file__))
 LOG = _logger.debug
 
 """SLIGHT MISMATCH

@@ -61,7 +61,7 @@ class RowDataX(sdict):
 			tm = time.time()
 		rowDataX = self._rowSourceData18
 		if caller not in ('delegate', 'View._mouseMoveEvent', 'Store.sort',
-		                  'Store.getGroupValue', 'selectRowsByKey', 'Grid._beforeLoad',
+		                  'Store.getGroupValue', 'Grid._beforeLoad',
 		                  'View._mouseReleaseEvent', 'View.cellUnderMouse'):
 			caller # breakpoint
 
@@ -206,7 +206,7 @@ class DisplayData(QtCore.QObject):
 			       .format(len(self.gridRows18), time.time()-tm))
 			if qshot.debug.PRINTING.qgrid_data_inited_rows:
 				print(msg)
-			self._log.notice(msg)
+			self._log.debug2(msg)
 
 			#for rowData in self.sourceData:
 			#	###row = RowDataX(rowData, self.columns)

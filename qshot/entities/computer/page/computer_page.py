@@ -145,7 +145,8 @@ def launch():
 	appx.gui.apply_dark_scheme()
 	gui._build()
 	gui.show()
-	qapp = appx.gui.qapplication()
+
+	qapp = QtGui.QApplication.instance()
 	sys.exit(qapp.exec_())
 
 

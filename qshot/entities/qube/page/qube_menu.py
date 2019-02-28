@@ -8,8 +8,8 @@ from qshot import Path
 import qshot.entities.user.find as find
 import qshot.gui.menus
 
-import qshot.loggers
-_LOGNAME = qshot.loggers.get_logname(__file__)
+import qshot.loggers2
+_LOGNAME = qshot.loggers2.getLogName(__file__)
 
 SHOW_EXTRA_SHIT = True
 
@@ -27,8 +27,8 @@ def file_operations_menu(self, parent_menu=None, task_specific=True):
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	__logname = 'qgui.menus.ViewContextMenu'
-	__debug = qshot.loggers.register_logger(__logname).debug
-	__signal = qshot.loggers.register_logger(__logname+'.signals').warn
+	__debug = qshot.loggers2.getLogger(__logname).debug
+	__signal = qshot.loggers2.getLogger(__logname+'.signals').warn
 	_qubePlugins = {}
 
 	def add_items_first(self):

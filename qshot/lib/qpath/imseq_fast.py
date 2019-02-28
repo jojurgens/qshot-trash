@@ -6,7 +6,7 @@ from qshot.lib.qpath import Path
 import qshot.lib.qpath.pathstr as pathstr
 from qshot.lib.qpath import FILETYPES_IMAGE
 
-import qshot.loggers as loggers
+import qshot.loggers2 as loggers
 import qshot.lib.helpers as h
 from qshot.lib.helpers import group_ranges, range_str
 import qshot.lib.timedate as timedate

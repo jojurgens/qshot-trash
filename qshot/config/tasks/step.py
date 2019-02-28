@@ -5,7 +5,8 @@ import time
 import qshot
 from qshot.lib.dicts import sdict, odict
 _ = sdict
-import qshot.loggers as _loggers
+import qshot._timing as _timing
+import qshot.loggers2 as _loggers
 from qshot.config.tasks.step_status_config import STEP_STATUS_CONFIG, CLEAN, VFX, get_step_icon
 
 class Step(str):
@@ -293,7 +294,7 @@ def get_artists(entity_type, projectname, step=None):
 
 tm = time.time()
 STEPS3 = Steps3()
-tm = _loggers._time_load('  config_tasks.STEPS3', tm)
+tm = _timing._time_load('  config_tasks.STEPS3', tm)
 
 
 if __name__=='__main__':

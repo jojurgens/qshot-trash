@@ -5,7 +5,7 @@ import qshot.loggers2 as loggers
 import qshot._timing
 import qshot.icons2 as qicons2
 import qshot.config as CONFIG
-import qshot.loggers
+import qshot.loggers2
 import qshot.api as api
 import qshot.config.tasks as config_tasks
 import qshot.qt.qthelpers as qth
@@ -269,7 +269,7 @@ class TaskFilterRow(QtGui.QWidget):
 	def __init__(self, parent, entity_type, step, projectname, users,
 	             useBoringCombo=False, lazy=False, parentName=''):
 		super(TaskFilterRow, self).__init__(parent)
-		self._log.debug('')
+		self._log.nag('')
 		self.DICT = self.__dict__
 		self.entity_type = entity_type
 		self.step = step
@@ -286,7 +286,7 @@ class TaskFilterRow(QtGui.QWidget):
 		self.buildBox()
 
 	def buildBox(self):
-		self._log.nag('')
+		self._log.nag2('')
 		objectName = self.objectName()
 		layout = QtGui.QHBoxLayout(self)
 		layout.setMargin(0)
@@ -373,7 +373,7 @@ class TaskFilterRow(QtGui.QWidget):
 	def setValues(self, artist=qshot._NO_VALUE, status=qshot._NO_VALUE,
 	              operator=qshot._NO_VALUE,
 	              setClearButton=True, blockSignals=True, **swallow):
-		self._log.debug('')
+		self._log.nag('')
 		if artist != qshot._NO_VALUE:
 			if isinstance(artist, dict):
 				artist_text = artist['shortname']

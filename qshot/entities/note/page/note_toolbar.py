@@ -12,8 +12,7 @@ class ToolBar(shot_toolbar.ToolBar):
 	sig_note_filters_changed = QtCore.pyqtSignal()
 	signal_mark_notes_as_read = QtCore.pyqtSignal()
 
-
-	def add_items(self):
+	def _addToolBarItems(self):
 		self.add_play_selected_button(None, self.mainLayout, label='')
 		self.addPlaybackOptionsButton()
 		self.button_mark_as_read = QtGui.QPushButton(self)

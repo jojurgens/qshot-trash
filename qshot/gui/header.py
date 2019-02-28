@@ -771,8 +771,7 @@ def setup_restart_button(parent, APPX):
 		                    fixedSize=(30, 16),
 		                    objectName = parent.objectName()+'/restart_button',
 		                    icon = qicons.actions.undo_grey_16.getQIcon(),
-		                    tip = 'Restart',
-		                    APPX = APPX)
+		                    tip = 'Restart')
 	# BUG @93493 App.connect_signal not working here - wrong args passed to lambda
 	##APPX.connect_signal(button.clicked,
 	##                    lambda *x: APPX.restart(exit=True, pyw='qshot-dev' not in __file__))
@@ -785,8 +784,7 @@ def setup_new_qshot_button(parent, APPX):
 		                    fixedSize = (30, 16),
 		                    objectName = parent.objectName()+'/new_qshot_button',
 		                    icon = qicons.actions.duplicate_window.getQIcon(),
-		                    tip = 'Start new Qshot',
-		                    APPX = APPX)
+		                    tip = 'Start new Qshot')
 	# BUG @93493 App.connect_signal not working here - wrong args passed to lambda
 	##APPX.connect_signal(button.clicked,
 	##                    lambda *x: APPX.restart(exit=False, pyw=True))

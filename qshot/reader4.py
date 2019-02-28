@@ -12,6 +12,7 @@ from qshot.api.cache import ProjectCache
 
 def find_2018(entity_type, relatives=False, defer=None, return_query=False,
               execute=False, *args, **kwargs):
+	# Used by reader4.find_gallery()
 	# Use api.find to compile the query, but without executing it
 	entitylist = api._gui_find(entity_type, *args, **kwargs)
 

@@ -19,8 +19,8 @@ import qshot.config as CONFIG
 import qshot.projectpaths
 import qshot.gui.explorer.explorer_widget_scratch as scratch
 
-import qshot.loggers as _loggers
-_LOGNAME = _loggers.get_logname(__file__)
+import qshot.loggers2 as _loggers
+_LOGNAME = _loggers.getLogName(__file__)
 ADRESSBAR = False
 
 
@@ -33,7 +33,7 @@ SHOW_MOV = True
 
 
 class FileInfoWidget(QtGui.QWidget):
-	#_log = _loggers.register_logger(_LOGNAME+'.FileInfoWidget')
+	#_log = _loggers.getLogger(_LOGNAME+'.FileInfoWidget')
 	_info, _debug, _debug2, _debug3 = \
 	    _loggers._make_sidebar_loggers('_EXPLORER')
 
@@ -293,7 +293,7 @@ class DebugTab(QtGui.QWidget):
 ROTFYLLING = False
 from qshot.lib.dicts import sdict
 class InfoTreeWidget(QtGui.QTreeWidget):
-	_log = _loggers.register_logger(_LOGNAME+'.InfoTreeWidget')
+	_log = _loggers.getLogger(_LOGNAME+'.InfoTreeWidget')
 
 	def __init__(self, *args, **kwargs):
 		super(InfoTreeWidget, self).__init__(*args, **kwargs)
@@ -445,7 +445,7 @@ class InfoTreeWidget(QtGui.QTreeWidget):
 		self.blockSignals(False)
 
 class SvnTab(QtGui.QWidget):
-	_log = _loggers.register_logger(_LOGNAME+'.SvnTab')
+	_log = _loggers.getLogger(_LOGNAME+'.SvnTab')
 
 	def __init__(self, parent):
 		self._log.debug('')

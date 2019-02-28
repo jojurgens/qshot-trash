@@ -85,7 +85,7 @@ class MaintenanceApp(qshot.core.Application):
 		self.projectnames = [x['code'] for x in self.projects]
 
 		if errorlogging:
-			self.debug._add_errorlogger('rollbar', attach=True,
+			self.debug.add_errorlogger('rollbar', attach=True,
 			                            swallow_stdout=False)
 
 	def _args(self, _locals):

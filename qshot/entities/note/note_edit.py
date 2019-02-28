@@ -28,15 +28,15 @@ import qshot.entities.note.widgets.email as email_widget
 import qshot.entities.note.widgets.attachments as attachment_widgets
 import qshot.entities.note.widgets.crap as crap_widgets
 
-from qshot.loggers import register_logger
+from qshot.loggers2 import getLogger
 import qshot.entities.note.__init__ as note_init
-_LOGNAME = note_init.get_logname(__file__)
+_LOGNAME = note_init.getLogName(__file__)
 
 
 class NoteFormController(object):
 	# Exposes methods to panel widget and app. This should be the only class
 	# that calls form class, but lots of cleaning remains.
-	_log = register_logger(_LOGNAME+'.NoteFormController')
+	_log = getLogger(_LOGNAME+'.NoteFormController')
 	_nag = _log.nag if note_init.LOTSALOG else lambda *x: x
 
 	def __init__(self, parent, APPX, daddy, config_page):
@@ -151,7 +151,7 @@ class NoteFormController(object):
 class NoteEditArea(_base_classes._NoteEditArea_base):
 	note_signal = QtCore.Signal(str, dict)
 
-	_log = register_logger(_LOGNAME+'.NoteEditArea')
+	_log = getLogger(_LOGNAME+'.NoteEditArea')
 	_nag = _log.nag if note_init.LOTSALOG else lambda *x: x
 
 	def __init__(self, parent, APPX, daddy, config_page):
@@ -765,6 +765,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 
 def _debugWidget(parent, APPX):
+	import qshot.lib.debug as debug
 	dbw = parent.debugWidget = QtGui.QWidget(parent)
 	parent.gui._scrollAreaWidgetContents.layout().insertWidget(0, dbw)
 	lay = QtGui.QHBoxLayout(dbw)
@@ -774,17 +775,9 @@ def _debugWidget(parent, APPX):
 
 	dbw.appx = qshot.core.connect_to_app2(dbw, APPX, '_debugWidget')
 
-	dbw.button_reload = parent.NoteApp.gui.build_reload_button()
-	lay.addWidget(dbw.button_reload)
-	dbw.button_wing = parent.NoteApp.gui.build_wing_button()
-	lay.addWidget(dbw.button_wing)
-
-	dbw.button_logWindow = \
-		qtw.PushButton(parent, flat=True, fixedSize=(22, 22),
-		               icon = qicons.Icon(qshot.ROOT_EXTERNAL+ '/logview/ui/atagar.com__section_devLog.png').getQIcon(),
-		               clicked = lambda: parent.note_signal.emit(c.CMD_SHOW_LOGWINDOW, {}),
-		               APPX = dbw.appx,
-		               parentLayout=lay)
+	dbw.button_reload = debug.build_reload_button(parent, lay)
+	dbw.button_wing = debug.build_wing_button(parent, lay)
+	dbw.button_logWindow = debug.build_logwindow_button(parent, lay)
 
 	dbw.button_restart = \
 		qtw.PushButton(parent, flat=True, fixedSize=(30, 16),

@@ -7,7 +7,7 @@ import qshot.lib.debug as debug
 import qshot.qgrid2.menus as qgrid_menus
 import qshot.qgrid2.toolbar as qgrid_toolbar
 
-_LOGNAME = get_logname(__file__)
+_LOGNAME = getLogName(__file__)
 qb_hostState_str = {
             0 : 'none',
             1 : 'active',
@@ -18,13 +18,13 @@ qb_hostState_str = {
 class ToolBar(ToolBar):
 	page_type = 'C'
 
-	__debug = register_logger(_LOGNAME+'.ToolBar').debug
+	__debug = getLogger(_LOGNAME+'.ToolBar').debug
 
 
-	def add_items_first(self):
+	def _addToolBarItemsFirst(self):
 		pass
 
-	def add_items(self):
+	def _addToolBarItems(self):
 		self.__debug('')
 		layout = self.mainLayout#self.layout()
 		layout.setContentsMargins(0,0,0,0)

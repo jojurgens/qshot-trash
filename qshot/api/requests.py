@@ -183,9 +183,6 @@ def assets_linked_to_seqshots(link_type, link_ids, execute=False):
 	else:
 		return condition
 
-
-
-@loggers.calltime(0.15, LOG)
 def get_users_per_step(entity_type='', project_id='', step='', count=True,
                        thumbnail=False, scoped_session=False):
 	"""
@@ -233,12 +230,20 @@ def get_users_per_step(entity_type='', project_id='', step='', count=True,
         AND `Task`.asset_id IS NOT NULL
 
 	"""
+	# FIXME: This is just taking too bloody long - gui calls it in a thread though
+	##	querystr = """
+	##	SELECT User.id AS "id", User.name AS "name", User.shortname AS "shortname",
+	##        Task.link_type as link_type, Task.step as step
+	##     FROM `Task`
+	##        INNER JOIN `x_Task_User` AS `x_Task_User_1` ON `Task`.id = `x_Task_User_1`.`Task_id`
+	##        INNER JOIN `User` ON `User`.id = `x_Task_User_1`.`User_id`
+	##    WHERE `Task`.retired = 0
+	##        AND `Task`.project_id = {i}""" % project_id
+	##	data = db.execute(querystr)
+	##	#USERS_BY_STEP[project['id']] = dict((x['link_type'] for x in data)
+
 	if not isinstance(project_id, (int,long)):
 		raise TypeError('project_id')
-	# FIXME: This is just taking too bloody long
-	LOG.debug("get_users_per_step('%s', '%i', '%s', %s, %s)"
-	          % (entity_type,project_id,step,count,thumbnail))
-
 	tm = time.time()
 
 	tt = '\t\t'
@@ -276,13 +281,12 @@ def get_users_per_step(entity_type='', project_id='', step='', count=True,
 	                              'hellooo': '230292',
 	                              'project_id': project_id})
 
-	tm = time.time()-tm
-	logfunc = loggers.chooseLevel(LOG, tm, 0.1)
-	logfunc('get_users_per_step() took {:.2f} seconds'.format(tm))
-
+	##tm = time.time()-tm
+	##LOG.debug(("get_users_per_step('{entity_type}', '{project_id}', '{step}')"
+	##           " - {tm:.2f} second").format(**locals()))
+    ##
 	return result
 
-#@loggers.calltime(0.5, LOG)
 def get_user_task_count_by_step(entity_type, project_id,
                                 print_timing=False, scoped_session=False):
 	"""Calls ``get_users_per_step`` for each task step on given ``entity_type``

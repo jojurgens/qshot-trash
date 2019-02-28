@@ -59,8 +59,8 @@ class GridLoader(object):
 	           injectRows2018 = False,
 	           injectDataIntoRows = None,
 	           **kwargs):
-		self._loadlog.notice("%s.load() - page: %s, caller: %s"
-		                     % (self.__class__.__name__, self.pageType, caller))
+		self._loadlog.info("%s.load() - page: %s, caller: %s"
+		                   % (self.__class__.__name__, self.pageType, caller))
 		self._TIMING = _TIMING() if _TIMING else None
 		caller += 'PageGrid.load >' # deprecate
 		if SPLASHSCREEN.VISIBLE:

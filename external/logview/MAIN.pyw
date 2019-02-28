@@ -1,25 +1,12 @@
 import os, sys, time
 import logging
-##try:
-##	import qshot
-##except:
-##	opd = os.path.dirname
-##	sys.path.append(opd(opd(opd(__file__))))
-##	import qshot
 
 from logview3 import * # linux fail (pyw)
+
+# PySide2 support not implemented yet
+os.environ['FORCE_PYQT4'] = 'PyQt4'
 from qshot.qt import QtGui, QtGui
-
-#logging.getLogger('pyview').setLevel(logging.DEBUG)
 logging.getLogger('pyqode').setLevel(666)
-
-# Broken:
-##os.environ['LOGVIEW_LOG'] = '1'
-##if os.getenv('LOGVIEW_LOG') == '1':
-##	from qshot import loggers2
-##	LOGVIEW_LOG = logging.getLogger('logview')
-##	LOGVIEW_LOG.setLevel(logging.DEBUG)
-##	loggers2.addSocketHandler(LOGVIEW_LOG)
 
 
 class LoggingThread(QtCore.QThread):

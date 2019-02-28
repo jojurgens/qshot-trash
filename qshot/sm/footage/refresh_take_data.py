@@ -84,7 +84,7 @@ def refresh_takes(projectname, in_progress=True, ignore_task_status=False, **kwa
 				try:
 					do_it()
 				except Exception as err:
-					from qshot.lib.error_handling import stacktrace
+					from qshot.lib.error_reporting import stacktrace
 					trace = stacktrace(err)
 					print '\n'.join(trace)
 					print repr(err)

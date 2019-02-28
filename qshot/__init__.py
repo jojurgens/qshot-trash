@@ -173,9 +173,9 @@ def find_one(*args, **kwargs):
 	import qshot.api
 	return qshot.api.find_one(*args, **kwargs)
 
-import qshot.loggers as _loggers
+import qshot.loggers2 as loggers
 class Command(object):
-	__log = _loggers.register_logger('qshot.Command')
+	__log = loggers.getLogger('qshot.Command')
 	#command_run = QtCore.Signal(str, object)
 	_lazy = True
 	_extra_report_data = ['entity_info', 'takefolder']
@@ -189,6 +189,10 @@ class Command(object):
 		self.args = kwargs
 		if lazy is None:
 			lazy = self._lazy
+		if lazy=='lazyrefactor':
+			lazy = False
+		if lazy is True:
+			qshot.RAISE_HELL('refactoring lazy')
 		if not lazy:
 			#self.before()
 			self.execute()
@@ -273,7 +277,7 @@ class Command(object):
 		message = u'%s: %s' % (exception.__class__.__name__,
 	                          unicode(exception))
 
-		from qshot.lib.error_handling import stacktrace
+		from qshot.lib.error_reporting import stacktrace
 		stack = stacktrace(exception)
 
 		import qshot.programs.dragon.create_take_gui as crui

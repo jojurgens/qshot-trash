@@ -7,7 +7,6 @@ import qshot
 from _timing import *
 from _timing import _time_load
 import _qshot_bootstrap
-from loggers2 import register_logger
 
 ### TODO 2015-06-11: Refactor this so that we just use loglevel?
 ##if 'maya' in sys.executable.lower():
@@ -29,6 +28,11 @@ LOGGING = False
 LOCALS = False
 LOG_TO_STDOUT = False
 
+# getting rid of this fuckball, so real ugly for a while
+def register_logger(name):
+	import loggers2
+	return loggers2.getLogger(name)
+
 LOADLOG = register_logger('qshot.LOADING.load')
 
 import logging
@@ -37,6 +41,7 @@ _LEVELS = {
     'ERROR':    logging.ERROR, # 40
     'WARNING':  logging.WARNING, # 30
     'IMPORTANT':logging.INFO + 5, # 15
+    'NOTICE':logging.INFO + 5, # 15
     'INFO':     logging.INFO, # 20
     'DEBUG':    logging.DEBUG, # 10
     'NAG':      5,
@@ -48,6 +53,7 @@ LOGLEVEL = NAG2
 logging.addLevelName(_LEVELS['NAG'], "NAG")
 logging.addLevelName(_LEVELS['NAG2'], "NAG2")
 logging.addLevelName(_LEVELS['IMPORTANT'], "IMPORTANT")
+logging.addLevelName(_LEVELS['NOTICE'], "NOTICE")
 
 def nag(self, message, *args, **kws):
 	if self.isEnabledFor(_LEVELS['NAG']):
@@ -156,7 +162,7 @@ class FakeLogger(object):
 	def critical(self, *x, **xx): pass
 	def error(self, *x, **xx): pass
 	def info(self, *x, **xx): pass
-	def important(self, *x, **xx): pass
+	def notice(self, *x, **xx): pass
 	def warn(self, *x, **xx): pass
 	def warning(self, *x, **xx): pass
 	def nag(self, *x, **xx): pass

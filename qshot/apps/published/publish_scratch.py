@@ -10,9 +10,9 @@ from constants import HOOKS
 
 MAYA = 'maya' in sys.executable
 
-import qshot.loggers as _loggers
-_LOGNAME = _loggers.get_logname(__file__)
-LOG = _loggers.register_logger(_LOGNAME)
+import qshot.loggers2 as _loggers
+_LOGNAME = _loggers.getLogName(__file__)
+LOG = _loggers.getLogger(_LOGNAME)
 
 _DEFAULT_THUMBNAIL = {'thumbnail_date': '2016-04-26 17:12:24',
                       'thumbnail_fit': '16:9',

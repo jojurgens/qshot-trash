@@ -7,14 +7,14 @@ from qshot.qt.QtGui import QColor
 from qshot import icons2 as qicons
 import qshot.entities.note as note_init
 from qshot.lib import helpers as h
-from qshot.loggers2 import register_logger
+from qshot.loggers2 import getLogger
 from qshot.qt import QtGui, QtCore, qthelpers as qth, Qt
 
 from qshot.qt.style.config.color import ColorConfig2
 _COLORS = ColorConfig2.accordion()
 
-from qshot.loggers import register_logger
-_LOGNAME = note_init.get_logname(__file__)
+from qshot.loggers2 import getLogger
+_LOGNAME = note_init.getLogName(__file__)
 
 
 DROP_FILETYPES=('jpg jpeg png gif tga tif tiff exr dpx cr2').split(' ') # move to central config
@@ -29,7 +29,7 @@ class DroppableFrame(QtGui.QFrame):
 
 	_highlightWhenDragging = True
 
-	_log = register_logger(_LOGNAME+'.DroppableFrame')
+	_log = getLogger(_LOGNAME+'.DroppableFrame')
 	_nag = _log.nag if note_init.LOTSALOG else lambda *x: x
 
 	def __init__(self, parent=None):
@@ -100,7 +100,7 @@ class DroppableFrame(QtGui.QFrame):
 
 
 class _ThumbnailMenu(QtGui.QMenu):
-	_log = register_logger(_LOGNAME+'.ThumbnailMenu')
+	_log = getLogger(_LOGNAME+'.ThumbnailMenu')
 
 	def __init__(self, parent):
 		super(_ThumbnailMenu, self).__init__(parent)
@@ -144,7 +144,7 @@ class _ThumbnailMenu(QtGui.QMenu):
 class ThumbnailButton(QtGui.QPushButton):
 	thumbnailButtonSignal = QtCore.Signal(str, dict)
 
-	_log = register_logger(_LOGNAME+'.ThumbnailButton')
+	_log = getLogger(_LOGNAME+'.ThumbnailButton')
 	_nag = _log.nag if note_init.LOTSALOG else lambda *x: x
 	_nag2 = _log.nag if note_init.LOTSALOG else lambda *x: x
 
@@ -388,7 +388,7 @@ class LinkedImageButton(QtGui.QPushButton):
 	playLinkedVersion = QtCore.Signal(object)
 	linkButtonSignal = QtCore.Signal(str, dict)
 
-	_log = register_logger(_LOGNAME+'.LinkedImageButton')
+	_log = getLogger(_LOGNAME+'.LinkedImageButton')
 
 	config = {'dayLabelHeight': 30,
 		      'emptySucker': 20,

@@ -3,6 +3,7 @@ import os, time, sys
 from functools import partial
 import qshot
 import qshot.core
+import qshot.loggers2 as loggers
 from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt, NoCrashThread
 import qshot.icons2 as qicons
@@ -13,9 +14,8 @@ import qshot.config as CONFIG
 import qshot.actions.dialogs as acdialogs
 import qshot.actions.run_script as acrun
 
-from qshot.loggers import register_logger, get_logname
-_LOGNAME = get_logname(__file__)
-LOG = register_logger(_LOGNAME)
+_LOGNAME = loggers.getLogName(__file__)
+LOG = loggers.getLogger(_LOGNAME)
 
 
 class ConfigMenu(QtGui.QMenu):
@@ -25,7 +25,7 @@ class ConfigMenu(QtGui.QMenu):
 	show_about_qshot = QtCore.pyqtSignal()
 	signal_command = QtCore.Signal(str, object)
 
-	_log = register_logger(_LOGNAME+'.ConfigMenu')
+	_log = loggers.getLogger(_LOGNAME+'.ConfigMenu')
 
 	def __init__(self, parent, APPX):
 		self._log.debug('')
@@ -94,7 +94,7 @@ class ConfigMenu(QtGui.QMenu):
 			history.addSeparator()
 
 		for prj in ('sabeltann','kardemomme_pitch', 'knutsen2'): # dbconfig
-			if qshot.beta.SHOW_EVENTLOG:
+			if qshot.beta.show_eventlog:
 				qth.makeAction(history, '%s EventLog' % prj.capitalize(),
 					           lambda x, prj=prj: acrun.show_history('eventlog', prj),
 					           icon=qicons.icons.history.QIcon)
@@ -244,7 +244,7 @@ class DebugMenu(QtGui.QMenu):
 
 
 class _DebugMenuActions(object):
-	_log = register_logger(_LOGNAME+'.ConfigMenu')
+	_log = loggers.getLogger(_LOGNAME+'.ConfigMenu')
 	def __init__(self, menu, parent, APPX):
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'ConfigMenu', False)
 		self.menu = menu
@@ -293,7 +293,7 @@ class _DebugMenuActions(object):
 		                            lambda *x: self.showTimingInfo())
 
 		menu.shitACtion = qth.makeAction(menu, 'app.windows()',
-		                            lambda *x: self.appx.windows())
+		                   	         lambda *x: self.appx.windows())
 
 		menu.shitACtion = qth.makeAction(menu, 'app.orphans()',
 		                            lambda *x: self.appx.orphans())
@@ -343,6 +343,20 @@ class _DebugMenuActions(object):
 		subMenu.setTitle('Messages')
 		subMenu.setTearOffEnabled(True)
 		menu.addMenu(subMenu)
+
+		def logLevels():
+			import logging
+
+			levels = [(k, v) for k, v in sorted(logging._levelNames.items())
+			          if isinstance(k, int) and k>0]
+			self._log.info(', '.join([x[1] for x in levels]))
+			for level, name in levels:
+				func = getattr(LOG, name.lower())
+				func('%s (%i)' % (name, level))
+				# Make sure LogView windiw manages to catch everything
+				time.sleep(0.1)
+
+		qth.makeAction(subMenu, 'Log LogLevels', logLevels)
 
 		qth.makeAction(subMenu, 'Show Message',
 	                   lambda *x: self.appx.show_info('hello'))
@@ -559,7 +573,7 @@ def show_database_error(parent, what, err, message='', raise_exception=True):
 	if isinstance(err, (list, tuple)):
 		err = err[0]
 	try:
-		from qshot.lib.error_handling import stacktrace
+		from qshot.lib.error_reporting import stacktrace
 		trace = stacktrace(err)
 		print '\n'.join(trace)
 	except:
@@ -717,7 +731,7 @@ class Message(QtGui.QDialog):
 		print self.width(), self.height()
 
 
-def showHistoryWindow(parent, entity, standalone=False, column=''):
+def showHistoryWindow(parent, entity_type, entity_id, standalone=False, column=''):
 	LOG.debug(entity_type)
 	import qshot.api.db as db # lazy import
 	import qshot.qgrid2.controller as qgrid_controller
@@ -725,7 +739,6 @@ def showHistoryWindow(parent, entity, standalone=False, column=''):
 	if standalone:
 		qapp = QtGui.QApplication([])
 	from qshot.qgrid2.controller import Controller
-	entity_type, entity_id = entity['entity_type'], entity['id']
 
 	columns = []
 	column_widths = {'attribute_name': 106,
@@ -770,12 +783,12 @@ def showHistoryWindow(parent, entity, standalone=False, column=''):
 ##		custcols = dict((k.split('/')[-1], v) for k,v in custcols.items())
 ##	else:
 ##		custcols = None
-
+	column_clause = (" AND attribute_name='%s'" % column) if column else ''
 	query = ("SELECT id, user, created_at, event_type, entity_type, entity_name, "
 	         "attribute_name, old_value, new_value, description FROM eventlog "
-	         "WHERE entity_type='%s' AND entity_id=%s %s "
-	         "AND attribute_name NOT IN ('_thumbnail','_metadata') "
-	         "ORDER BY ID desc") % (entity_type, entity_id, column)
+	         "\nWHERE entity_type='%s' AND entity_id=%s %s "
+	         "\nAND attribute_name NOT IN ('_thumbnail','_metadata') "
+	         "\nORDER BY ID desc") % (entity_type, entity_id, column_clause)
 	data = db.execute(query)
 
 	for d in data:

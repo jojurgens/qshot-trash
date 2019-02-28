@@ -46,7 +46,7 @@ class TaskSync(object):
 	 *``orphans_db``: Qshot tasks with no corresponding entry in MsProject
 
 	"""
-	_log = _loggers.register_logger(_LOGNAME+'.TaskSync')
+	_log = _loggers.getLogger(_LOGNAME+'.TaskSync')
 
 	def __init__(self, entity_type, projectname, ms_tasks, qs_tasks, users, **swallow):
 		self._log.info('init TaskSync')
@@ -672,7 +672,7 @@ class ResolveError(ResolvedValue):
 
 
 class Compare(object):
-	_log = _loggers.register_logger(_LOGNAME+'.Compare')
+	_log = _loggers.getLogger(_LOGNAME+'.Compare')
 	def __init__(self, datatype, ms_key, qs_key, ms_value, qs_value, users, **kwargs):
 		self.datatype, self.ms_key, self.qs_key, self.ms_value, self.qs_value, self.users = \
 		    datatype, ms_key, qs_key, ms_value, qs_value, users

@@ -39,8 +39,8 @@ import qshot
 from qshot.qt import QtCore, QtGui, isdeleted
 
 Signal = QtCore.Signal
-import qshot.loggers as _loggers
-_LOGGING = True
+import qshot.loggers2 as _loggers
+_LOGGING = False
 _CRAZY_LOGGING = False
 
 if __name__=='__main__':
@@ -61,7 +61,7 @@ class SplitTabWidget(QtGui.QSplitter):
 	new_window_request = Signal(QtCore.QPoint, QtGui.QWidget)
 	tab_close_request = Signal(QtGui.QWidget)
 	tab_window_changed = Signal(QtGui.QWidget)
-	currentChanged = tab_window_changed # jj
+	splitTabCurrentChanged = Signal(QtGui.QWidget, int)# jj
 
 	# The different hotspots of a QTabWidget.  An non-negative value is a tab
 	# index and the hotspot is to the left of it.
@@ -73,7 +73,7 @@ class SplitTabWidget(QtGui.QSplitter):
 	_HS_WEST = -6
 	_HS_OUTSIDE = -7
 
-	_log = (_loggers.register_logger('qshot.splittab.SplitTabWidget')
+	_log = (_loggers.getLogger('qshot.splittab.SplitTabWidget')
 		    if _LOGGING else _loggers._fake_logger)
 
 	def __init__(self, parent, objectName='SplitTabWidget'):#jj
@@ -243,7 +243,6 @@ class SplitTabWidget(QtGui.QSplitter):
 
 	def setCurrentWidget(self, w):
 		""" Make the given widget current. """
-
 		tw, tidx = self._tab_widget(w)
 		self._log.debug(_logTwTidx(tw, tidx))
 
@@ -306,6 +305,7 @@ class SplitTabWidget(QtGui.QSplitter):
 		if tw is not None:
 			self._log.debug(_logTwTidx(tw, tidx))
 			tw.setCurrentIndex(tidx)
+			self.splitTabCurrentChanged.emit(tw, tidx)
 		elif _LOGGING:
 			self._log.nag(_logTwTidx(tw, tidx))
 
@@ -395,10 +395,12 @@ class SplitTabWidget(QtGui.QSplitter):
 				w = tw.widget(tidx)
 
 				if w is not None and w.isAncestorOf(target):
-					self._log.debug(_logTwTidx(tw, tidx))
+					if _CRAZY_LOGGING:
+						self._log.nag(_logTwTidx(tw, tidx))
 					return (tw, tidx)
 
-		if _CRAZY_LOGGING: self._log.nag('None/None')
+		if _CRAZY_LOGGING:
+			self._log.nag2('None/None')
 		return (None, None)
 
 	def _move_left(self, tw, tidx):
@@ -861,7 +863,7 @@ class _TabWidget(QtGui.QTabWidget):
 	# The active icon.  It is created when it is first needed.
 	_active_icon = None
 
-	_log = (_loggers.register_logger('qshot.splittab._TabWidget')
+	_log = (_loggers.getLogger('qshot.splittab._TabWidget')
 		    if _LOGGING else _loggers._fake_logger)
 
 	def __init__(self, root, objectName='', *args):
@@ -961,15 +963,13 @@ class _TabWidget(QtGui.QTabWidget):
 
 	def _close_tab(self, index):
 		""" Close the current tab. """
-
 		self._root._close_tab_request(self.widget(index))
-
 
 class _DragableTabBar(QtGui.QTabBar):
 	""" The _DragableTabBar class is a QTabBar that can be dragged around. """
 	mouseReleased = QtCore.Signal(object)
 
-	_log = (_loggers.register_logger('qshot.splittab._DragableTabBar')
+	_log = (_loggers.getLogger('qshot.splittab._DragableTabBar')
 		    if _LOGGING else _loggers._fake_logger)
 
 	def __init__(self, root, parent):
@@ -1085,7 +1085,7 @@ class _DragableTabBar(QtGui.QTabBar):
 class _DragState(object):
 	""" The _DragState class handles most of the work when dragging a tab. """
 
-	_log = (_loggers.register_logger('qshot.splittab._DragState')
+	_log = (_loggers.getLogger('qshot.splittab._DragState')
 		    if _LOGGING else _loggers._fake_logger)
 
 	def __init__(self, root, tab_bar, tab, start_pos):

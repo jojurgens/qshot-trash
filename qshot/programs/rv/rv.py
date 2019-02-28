@@ -15,7 +15,7 @@ import qconfig.environment as qenv
 from qshot.lib.qpath import Path
 from qshot.lib.dicts import sdict
 import qshot.lib.qrender_util as util
-import qshot.loggers
+import qshot.loggers2
 
 IN_OUT_REFACTOR = True
 if IN_OUT_REFACTOR:
@@ -169,7 +169,7 @@ class _RvioCommand(unicode):
 
 class PlayList(sdict):
 	__logname = 'rv.PlayList'
-	__debug = qshot.loggers.register_logger(__logname).debug
+	__debug = qshot.loggers2.getLogger(__logname).debug
 
 	def __init__(self,
 	             INPUT = '',  # [source, in-put, audio, audio_offset, flags]
@@ -708,11 +708,11 @@ class PlayList(sdict):
 		return self.rv_options.get('session_beta')
 
 
-import qshot.loggers
+import qshot.loggers2
 
 class Rv(object):
 	__logname = 'rv.Rv'
-	__debug = qshot.loggers.register_logger(__logname).debug
+	__debug = qshot.loggers2.getLogger(__logname).debug
 	rvPushTag2 = None
 
 	def __init__(self,

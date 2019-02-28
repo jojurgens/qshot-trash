@@ -276,7 +276,7 @@ def loadUi(path, parent):
 		uic.uiparser.logger.setLevel(currentLevel)
 
 		#import _qshot.loggers
-		#_qshot.loggers.register_logger('BANANA BOOGIE').debug("loadUi('%s'" % path)
+		#_qshot.loggers.getLogger('BANANA BOOGIE').debug("loadUi('%s'" % path)
 		return widget
 
 def getWindowParent():

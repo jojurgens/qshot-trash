@@ -12,7 +12,7 @@ class ToolBar(ToolBar):
 		for b in ('setView_cards', 'setView_grid', 'setviewLayout_box'):
 			self.view_buttons.buttons[b].hide()
 
-	def add_items(self):
+	def _addToolBarItems(self):
 		isRenderPage = self.config_page['is_subtab'] is False
 		self._qubeButt = qtw.PushButton(self, 'Qube' if isRenderPage else '',
 		                                 icon = qicons.logos.qube.getQIcon(),

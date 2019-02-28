@@ -5,7 +5,7 @@ from qshot import Path
 from qshot.core import extract_thumbnail
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.api.shot import shot_searchstring
-from qshot.loggers import register_logger, get_logname
+from qshot.loggers2 import getLogger, getLogName
 from qshot import api
 import qshot.api.shot as api_shot
 
@@ -62,7 +62,7 @@ MAIN_COLUMN = {
 	    'Project': 'name'
 	}
 
-_LOGNAME = get_logname('ShotGroup')
+_LOGNAME = getLogName('ShotGroup')
 
 class EntityDelegate(omnibar.OmnibarDelegate):
 	pixmaps = {}
@@ -158,7 +158,7 @@ class EntityBar(omnibar.Omnibar):
 
 
 class EntityLoader(loader.LoaderThread):
-	_log = register_logger(_LOGNAME+'.EntityLoader')
+	_log = getLogger(_LOGNAME+'.EntityLoader')
 	DEFAULT_COLUMNS = DEFAULT_COLUMNS
 	ORDER_BY = ORDER_BY
 	MAIN_COLUMN = MAIN_COLUMN

@@ -37,7 +37,7 @@ def get_syncpoint(scoped_session=False):
 	                       precommit=not scoped_session,
 	                       scoped_session=scoped_session)
 	if activity:
-		return activity[0]
+		return activity[-1]
 
 def set_syncpoint(date, qube_id):
 	activity = get_syncpoint()
@@ -325,6 +325,6 @@ if __name__=='__main__':
 		resolve.set_rendertype()
 	except Exception as err:
 		print(repr(err))
-		import qshot.lib.error_handling as errhandl
-		errhandl.send_error_mail('Qube batchscript fail: qube_set_memorylimit')
+		from qshot.lib.error_reporting import send_error_mail
+		send_error_mail('Qube batchscript fail: qube_set_memorylimit')
 		raise type(err), err, sys.exc_info()[2]

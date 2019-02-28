@@ -6,9 +6,9 @@ import qshot.api._base as api_base
 import qshot.sql.model as m
 import qshot.projectpaths.fix_paths as fix_paths
 
-from qshot.loggers import get_logname, register_logger
-_LOGNAME = get_logname(__file__)
-LOG = register_logger(_LOGNAME)
+from qshot.loggers2 import getLogName, getLogger
+_LOGNAME = getLogName(__file__)
+LOG = getLogger(_LOGNAME)
 
 def _validate_amount(entities, widget):
 	if len(entities)>10 and widget:

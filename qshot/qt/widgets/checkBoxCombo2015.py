@@ -11,9 +11,9 @@ from qshot.qt.QtCore import *
 from qshot.qt import QtCore, QtGui
 from qshot.lib.dicts import odict
 
-import qshot.loggers
-_logname = qshot.loggers.get_logname(__file__)
-_LOG = qshot.loggers.register_logger(_logname)
+import qshot.loggers2
+_logname = qshot.loggers2.getLogName(__file__)
+_LOG = qshot.loggers2.getLogger(_logname)
 
 class _ComboModel(QStandardItemModel):
 	def __init__(self, *args):
@@ -39,7 +39,6 @@ class _ComboView(QtGui.QListView):
 
 	def __init__(self, parent):
 		super(_ComboView, self).__init__(parent)
-		_LOG.nag('')
 		self.setFocusPolicy(Qt.NoFocus)
 		self.setMouseTracking(True)
 		self.setStyleSheet('QListView::item:hover {'
@@ -83,7 +82,7 @@ class CheckBoxCombo(QComboBox):
 	finishedEditing = QtCore.pyqtSignal(list)
 	"""Emitted when the popup closes"""
 
-	_logger = qshot.loggers.register_logger(_logname+'.CheckBoxCombo')
+	_logger = qshot.loggers2.getLogger(_logname+'.CheckBoxCombo')
 
 	def __init__(self,  parent=None,
 	             items = None,
@@ -92,7 +91,7 @@ class CheckBoxCombo(QComboBox):
 	             completion = False,
 	             completarooni = False):
 		super(CheckBoxCombo, self).__init__(parent)
-		_LOG.debug('')
+		_LOG.nag('')
 		self.DICT = self.__dict__
 		self.setStyleSheet('background-color:orange')
 		# Don't animate combo dropdown
@@ -674,5 +673,5 @@ if __name__ == "__main__":
 		        {'name': 'Benny Bozo',   'code': 'benny', 'shortText': 'Ben', 'checked': True},
 		        {'name': 'Billy Bazooka','code': 'billy', 'shortText': 'Bil', 'checked': True},
 		        {'name': 'Brad Big Boom','code': 'brad',  'shortText':  'Brd'}]
-	qshot.loggers.register_logger('bobby bang boom').debug('CLEAR_LOGVIEW')
+	qshot.loggers2.getLogger('bobby bang boom').debug('CLEAR_LOGVIEW')
 	_demo(None, DINGBATS)

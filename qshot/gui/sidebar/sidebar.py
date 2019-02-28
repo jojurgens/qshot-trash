@@ -5,7 +5,7 @@ import qshot
 from qshot.qt import QtGui, QtCore
 from qshot import constants as c
 import qshot.config as CONFIG
-import qshot.loggers as loggers
+import qshot.loggers2 as loggers
 import qshot.loggers2 as loggers2
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtwidgets
@@ -35,7 +35,7 @@ class SideBarGui(stateful.StatefulScrollArea):
 		# Should of course use signals, but that's boring
 		self.DADDY = daddy
 		self.sideBarGuiSavedPrefs = settings
-
+		assert self.DADDY.sideBarPrefs is settings # FUCK
 		self.config_page = config_page
 		self._boxConfig = boxConfig
 		self.boxes = {}
@@ -140,7 +140,7 @@ class SideBarGui(stateful.StatefulScrollArea):
 			               appPrefsPassToBox = boxPrefs,
 			               sb_secretArgument = 129129,
 			               **kwargs)
-		if boxCode=='taskfilters':
+		if boxCode==c.sb_tasks:
 			self._log.critical('made box: %s' % box)
 
 		# Build accordion - with default or saved collapse state. Note that
@@ -174,8 +174,8 @@ class SideBarGui(stateful.StatefulScrollArea):
 		"""Auto-set height of boxes based on content. Task SideBar only"""
 		#self._log.nag2('_setBoxHeightsFromContent start - called from %s'%caller)
 		for box in self.boxes.values():
-			if hasattr(box, '_setHeightFromContent'):
-				box._setHeightFromContent()
+			if hasattr(box, 'setHeightFromContent'):
+				box.setHeightFromContent()
 		#self._log.nag2('_setBoxHeightsFromContent end')
 
 	def setDefaultCollapseState(self):
@@ -187,14 +187,27 @@ class SideBarGui(stateful.StatefulScrollArea):
 				accordion.setCollapsed(False)
 
 
-
 class SideBar(object):
 	_guiClass = SideBarGui
 	page_type = None
 	_log = loggers2.getLogger('SIDEBAR.SideBar')
-
 	def __init__(self, parent, objectName2018='', config_page=None,
 	             SEARCH_FIELD_UGLY_HACK = None, APPX=None, secretArgument=None):
+
+		"""
+		Notes:
+		Usually inited by EntityPage_Gui._build_sidebar
+		SEARCH_FIELD_UGLY_HACK is passed by caller
+
+		Calls self.app18.preferences2018 to set self.sideBarPrefs
+
+		Calls self.buildSidebar, which instances self._guiClass -
+		usually this is SideBarGui class in same module
+
+		buildSidebar *usually* calls applySidebarSettings(), _setupBoxSignals(),
+		_afterSideBarBuild(). Task Sidebar applis prefs in diferent way
+
+		"""
 		self.DICT = self.__dict__
 		if secretArgument!=92232372309:
 			qshot.RAISE_HELL('secretArgument')
@@ -208,6 +221,7 @@ class SideBar(object):
 		isinstance(SEARCH_FIELD_UGLY_HACK, mod.FunkyLineEdit)
 
 		if not objectName2018:
+			qshot.RAISE_HELL('objectname')
 			objectName2018 = parent.page.objectName() + '/SideBar'
 		self.setObjectName(objectName2018)
 		self._WIDGETNAMEX = objectName2018
@@ -383,16 +397,20 @@ class SideBar(object):
 		self.sideBarPrefs.update(save)
 		return save
 
+	def _appPrefs_save(self):
+		# Silly> This saves ALL preferences - not just this one box. Deal w later
+		self.app18.preferences2018.save_preferences()
+		# set self.sideBarPrefs again. Not sure we need this
+		self.sideBarPrefs \
+		    = self.app18.preferences2018.get(self.objectName(), {})
+	saveSettings = _appPrefs_save
+
 	def __signals(self): pass
 
 	def _emit_filters_changed(self, *x): # used by task_sidebar
 		self._log.debug('Sidebar._emit_filters_changed()')
 		self.sidebar_filters_changed.emit()
 		self.gui.refreshClearButtons()
-
-	def leaveEvent(self, event): # used by task_sidebar
-		#self._log.nag2('')
-		self.gui._setBoxHeightsFromContent()
 
 	def _setupBoxSignals(self):
 		self._log.debug('')
@@ -479,6 +497,13 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 	from qshot.qt import QtGui
 	from qshot.qt.widgets.lineEdit import ClearableLineEdit
 	import qshot.lib.debug
+	import qshot.loggers2 as loggers2
+	import qshot.entities.task.page.task_sidebar_debug as tsb_debug
+
+	loggers2.setLevel(loggers2.NAG2)
+	LOG = loggers2.getLogger('qshot')
+	if not LOG.handlers:
+		loggers2.addSocketHandler(LOG)
 
 	qapp = QtGui.QApplication([])
 
@@ -505,13 +530,14 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 			self.mainLayout.addWidget(self.sidebar.gui)
 			self.mainLayout.insertWidget(0, self.sidebar.SEARCH_FIELD_UGLY_HACK)
 
-			lay = QtGui.QHBoxLayout()
-			import qshot.lib.debug
-			button = qshot.lib.debug.build_reload_button(self)
-			button2 = qshot.lib.debug.build_wing_button(self)
-			lay.addWidget(button)
-			lay.addWidget(button2)
-			self.sidebar.gui.mainLayout.insertLayout(0, lay)
+			if not config_page['page_type']=='Task' and tsb_debug.SHOW_DEBUG_WIDGET:
+				lay = QtGui.QHBoxLayout()
+				import qshot.lib.debug
+				button = qshot.lib.debug.build_reload_button(self)
+				button2 = qshot.lib.debug.build_wing_button(self)
+				lay.addWidget(button)
+				lay.addWidget(button2)
+				self.sidebar.gui.mainLayout.insertLayout(0, lay)
 
 		def sequence_selected(self, selected):
 			print 'sequence_selected', map(str, selected)
@@ -535,7 +561,8 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 	import qshot.gui.main_config
 
 	sideBarDemoApp = Application(id_2018=[qshot.__id2__,
-	                                      'SideBarDemo-'+config_page['page_type']])
+	                                      'SideBarDemo-'+config_page['page_type']],
+	                             errorlogger = '')
 
 	window = DemoWindow(None)
 	window.bootstrap(sideBarDemoApp)
@@ -544,4 +571,5 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 	window.mainLayout.insertWidget(0, debugRow)
 	sideBarDemoApp.gui.apply_dark_scheme()
 	window.show()
+	#addWidgetToolTips
 	qapp.exec_()

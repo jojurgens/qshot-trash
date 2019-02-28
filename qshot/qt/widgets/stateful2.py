@@ -5,13 +5,13 @@ import sys, time
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.config._stupid_gui_config import look
-from qshot.loggers import register_logger, get_logname
-_LOGNAME = get_logname(__file__)
+from qshot.loggers2 import getLogger, getLogName
+_LOGNAME = getLogName(__file__)
 
 class StatefulWidget(object):
 	_objectNames = []
 	_lazyInit = False
-	__debug   = qshot.loggers.register_logger(_LOGNAME+'.StatefulWidget').debug
+	__debug   = qshot.loggers2.getLogger(_LOGNAME+'.StatefulWidget').debug
 
 	def __init__(self, parent, app, objectName2018):
 		self.__debug(objectName2018)
@@ -166,7 +166,7 @@ class _SplitterWithCustomHandle(QtGui.QSplitter):
 
 class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 ##	_instances = []
-	__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
+	__debug   = qshot.loggers2.getLogger(_LOGNAME+'.SplitterHandle').debug
 	_lazyInit = True
 
 	def __init__(self, parent, app, objectName2018, stretchFactor=None,
@@ -260,7 +260,7 @@ class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 # Used by movie_widgets, buit doesnt work properly:
 ##class StatefulSplitter2(StatefulSplitter):
 ##	"""Trying to improve setting initial size"""
-##	#__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
+##	#__debug   = qshot.loggers2.getLogger(_LOGNAME+'.SplitterHandle').debug
 ##	_lazyInit = True
 ##
 ##	def __init__(self, parent, objectName2018='', stretchFactor=None,
@@ -307,7 +307,7 @@ class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 
 
 ##class StatefulFrame(QtGui.QFrame, StatefulWidget):
-##	__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
+##	__debug   = qshot.loggers2.getLogger(_LOGNAME+'.SplitterHandle').debug
 ##
 ##	def __init__(self, parent, app, objectName2018):
 ##		QtGui.QFrame.__init__(self, parent)
@@ -320,7 +320,7 @@ class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 ##
 ##
 ##class StatefulScrollArea(QtGui.QScrollArea, StatefulWidget):
-##	__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
+##	__debug   = qshot.loggers2.getLogger(_LOGNAME+'.SplitterHandle').debug
 ##
 ##	def __init__(self, parent, app, objectName2018):
 ##		QtGui.QScrollArea.__init__(self, parent)
@@ -333,7 +333,7 @@ class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 
 import qshot.core
 class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
-	__debug = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
+	__debug = qshot.loggers2.getLogger(_LOGNAME+'.SplitterHandle').debug
 
 	def __init__(self, parent, app, objectName2018):
 		QtGui.QTabWidget.__init__(self, parent)

@@ -5,7 +5,7 @@ if __name__=='__main__':
 	import _init
 	_init.init(print_=True, called_from=__file__)
 
-import qshot.lib.error_handling as errhandl
+import qshot.lib.error_reporting as errhandl
 import qshot.programs.qube.qube_cache as cache
 import qshot.programs.qube.resolve as qresolve
 import qshot.programs.qube.scripts.cache_check_deleted as cache_check_deleted

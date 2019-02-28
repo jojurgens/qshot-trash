@@ -1,7 +1,7 @@
 import time
 import qshot.api.db as db
-from qshot.loggers import register_logger, get_logname
-_debug = register_logger(get_logname(__file__)).debug
+from qshot.loggers2 import getLogger, getLogName
+_debug = getLogger(getLogName(__file__)).debug
 
 
 class CachedQueries(object):

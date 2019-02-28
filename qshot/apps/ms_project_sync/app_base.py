@@ -1,11 +1,11 @@
 import qshot
-import application
-import preferences as prefs
+import qshot.core.application as application
+import qshot.core.preferences as prefs
 
 class BaseApplication(object):
 	"""
-	Experiment with NOT having the whole App shebang on simple app classes
-	that don't need everything - such as MsSync"""
+	Discarded experiment with NOT having the whole App shebang on simple app
+	classes that don't need everything - such as MsSync"""
 	__version__ = qshot.__version__
 	__id__ = None
 	_log = lambda x: x
@@ -24,7 +24,7 @@ class BaseApplication(object):
 		if errorlogger:
 			# Attach an errorlogger right away if one is specified. Currently,
 			# we only support RollBar, but this may change in the future
-			self._errorlogger = self.debug._add_errorlogger(errorlogger, attach=True,
+			self._errorlogger = self.debug.add_errorlogger(errorlogger, attach=True,
 			                                                swallow_stdout=False)
 		else:
 			self._errorlogger = None
@@ -61,7 +61,7 @@ class BaseApplication(object):
 		del(args['self'])
 		if not self._errorlogger:
 			# Add the error logger, but do NOT attach it, since that wasn't done at startup
-			self._errorlogger = self.debug._add_errorlogger(attach=False)
+			self._errorlogger = self.debug.add_errorlogger(attach=False)
 		return self._errorlogger.report_rollbar_exception(**args)
 
 	def report_message(self, message, level='debug', extra_data=None,
@@ -71,7 +71,7 @@ class BaseApplication(object):
 		del(args['self'])
 		if not self._errorlogger:
 			# Add the error logger, but do NOT attach it, since that wasn't done at startup
-			self._errorlogger = self.debug._add_errorlogger('rollbar', attach=False)
+			self._errorlogger = self.debug.add_errorlogger('rollbar', attach=False)
 		if args.pop('test'):
 			raise ArithmeticError('deprecated argument: test')
 		return self._errorlogger.report_rollbar_message(**args)

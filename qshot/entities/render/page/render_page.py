@@ -131,6 +131,7 @@ class RenderTab(qshot.gui.pages.tabs.tabpanel.PagePanel):
 	##	super(RenderTab, self).build(*args, **kwargs)
 	##	self.content.CONTROLLER.setGroupingNEW('rendertype', caller='RenderPage.build')
 
-	def loadPanel(self, entities, *x, **xx):
+	def loadPanel(self, entities, secretArg=''):
+		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
 		self.content._currentEntitiesHack = entities
 		self.content.loadSubtab(entities)

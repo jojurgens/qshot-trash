@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-__all__ = ['find_galleryitems', 'create', 'check_unc'] # not extract_video_thumbnail, copy_source
+__all__ = ['find_galleryitems', 'create'] # not extract_video_thumbnail, copy_source
 
 import os, time
 from warnings import warn
@@ -309,14 +309,6 @@ def folder_hierarchy(conditions, flat=True):
 		return hierarchy
 	return by_path
 
-def check_unc(f):
-	if f.startswith('//'):
-		f = f.replace('\\','/')
-	if f.startswith('\\\\')\
-	   and '\\qvisten\\' not in f.lower():
-		return False#raise Exception('Cannot handle unc paths, man') # refactor Path, you bitch
-	return True
-
 def _exclude_existing(entity, files):
 	"""Exclude items in ``files`` that have already been added to given ``entity``."""
 	# TODO: Pass list of assetfile records
@@ -336,11 +328,11 @@ def _exclude_existing(entity, files):
 
 	# check if files have already been added, based on file name and date
 	for f in files:
-
+		f = prp_hacks.fix_goddamn_unc_paths_hackadoodle(f)
 		# 2014-08-06 wtf
 		if _is_unicode(f):
 			continue
-		if not check_unc(f):
+		if prp_hacks.is_unc_path(f):
 			raise Exception('Cannot handle unc paths, man') # refactor Path, you bitch
 
 		from math import ceil

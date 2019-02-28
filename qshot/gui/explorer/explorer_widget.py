@@ -23,9 +23,9 @@ import qshot.qt.widgets.stateful as stateful
 import qshot.gui.explorer.explorer_widget_scratch as scratch
 import qshot.gui.explorer.fileinfo_widget as fileinfo_widget
 
-import qshot.loggers as _loggers
-_LOGNAME = _loggers.get_logname('_EXPLORER')
-_log = _loggers.register_logger(_LOGNAME).debug
+import qshot.loggers2 as _loggers
+_LOGNAME = _loggers.getLogName('_EXPLORER')
+_log = _loggers.getLogger(_LOGNAME).debug
 ADRESSBAR = False
 
 

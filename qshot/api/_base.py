@@ -70,8 +70,8 @@ import qshot.sql.base as _base
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 
-##from qshot.loggers import get_logname, register_logger
-##_logger = register_logger(get_logname(__file__))
+##from qshot.loggers2 import getLogName, getLogger
+##_logger = getLogger(getLogName(__file__))
 ##_LOG = _logger.debug
 ##_CRITICAL = _logger.critical
 _RESOLVE_DECLARATIVE = True

@@ -3,14 +3,15 @@ __all__ = ['ViewManager']
 import os, time
 import warnings
 from qshot.qt import QtGui, QtCore
-import qshot.loggers
+import qshot.loggers2 as loggers
 import view as _qgrid_view
-import qshot.loggers as loggers
+import methods as _qgrid_methods
+
 
 _icons = os.path.dirname(__file__) + '/ui/icons/'
 
 class ViewManager(object):
-	_log = loggers.register_logger(loggers.get_logname(__file__))
+	_log = loggers.getLogger(loggers.getLogName(__file__))
 
 	def __init__(self, parent,
 	             globalGridOptions2018 = None,
@@ -218,19 +219,21 @@ class ViewManager(object):
 		"""Select rows by index or row number"""
 		self.currentView.selectRows(*args, **kwargs)
 
+	def selectRowsById(self, ids, emit_selection_changed=False, *barf,  **swallow):
+		indexes = []
+		if not all([isinstance(x, QtCore.QModelIndex) for x in ids]):
+			for index in _qgrid_methods.getViewIndexes(self.currentView):
+				item = index.internalPointer()
+				if not item.isGroupingRow and item.sourceData['id'] in ids:
+					indexes.append(index)
+		else:
+			indexes = ids
+		_qgrid_methods.selectIndexes(self.currentView, indexes,
+		                             blockSignals=not emit_selection_changed)
+		#highlight, highlightColor)
 
-	def selectRowsById(self, ids, emit_selection_changed=False,
-	                   highlight=0, highlightColor=None):
-		self.selectRowsByKey('id', ids, emit_selection_changed,
-		                     highlight, highlightColor)
-
-	def selectRowsByKey(self, key, values, blockSignals=False,
-	                   highlight=0, highlightColor=None):
-		"""Select rows by index or row number"""
-		self._log.warn('selectRowsByKey doesnt work')
-		##import qshot._compat.qgrid_compat as qgrid_compat
-		##qgrid_compat.selectRowsByKey(self, key, values, blockSignals,
-		##                             highlight, highlightColor)
+	def selectRowsByKey(self, key, values, blockSignals=False):
+		_qgrid_methods.selectRows(self, key, values, blockSignals)
 
 	def selectAll(self):
 		self.currentView.selectAll()

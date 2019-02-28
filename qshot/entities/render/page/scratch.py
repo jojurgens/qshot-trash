@@ -6,8 +6,8 @@ import qshot
 import qshot.sql.helpers as sqh
 import qshot.programs.qube.qube_db as qdb
 from decimal import Decimal
-import qshot.loggers as _loggers
-LOG = _loggers.register_logger(_loggers.get_logname(__file__))
+import qshot.loggers2 as _loggers
+LOG = _loggers.getLogger(_loggers.getLogName(__file__))
 
 import qshot.api as api
 from qshot.api.find import find

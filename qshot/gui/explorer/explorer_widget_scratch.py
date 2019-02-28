@@ -15,8 +15,8 @@ import qshot.config as CONFIG
 from qshot.config import drives
 import qshot.projectpaths
 
-from qshot.loggers import get_logname, register_logger
-DEBUG = register_logger('qshot.gui.explorer.explorer_widget_scratch').debug
+from qshot.loggers2 import getLogName, getLogger
+DEBUG = getLogger('qshot.gui.explorer.explorer_widget_scratch').debug
 
 if 1:
 	def set_shitfucker(self, entity_type, what, data, step='', **kwargs):

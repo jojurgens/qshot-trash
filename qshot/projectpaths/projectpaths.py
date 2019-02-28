@@ -8,7 +8,7 @@ import qshot
 import qshot.config as CONFIG
 import qshot.lib.helpers as hlp
 from qshot.lib.dicts import odict, sdict
-import qshot.loggers as loggers
+import qshot.loggers2 as loggers
 
 from qshot.lib.qpath import Path
 from qshot.lib.qpath.qpath_junior import PathJunior
@@ -45,7 +45,7 @@ class CompFile(PATH):
 
 class ProjectPaths(_properties_mixin.ProjectPaths_Properties_mixin):
 	if LOGGING:
-		__debug = loggers.register_logger('qshot.projectpaths.ProjectPaths').debug
+		__debug = loggers.getLogger('qshot.projectpaths.ProjectPaths').debug
 
 	_cached_projectdirs = {}
 

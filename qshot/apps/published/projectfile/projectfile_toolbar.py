@@ -2,7 +2,7 @@ from qshot.entities.shot.page.shot_toolbar import *
 import qshot.qt.qtwidgets as qtw
 import qshot.lib.debug
 import qshot.gui.misc
-_LOGNAME = get_logname(__file__)
+_LOGNAME = getLogName(__file__)
 
 class ToolBar(ToolBar):
 	"""This is NOT the main toolbar that has the Create, Open, Reference etc
@@ -11,9 +11,9 @@ class ToolBar(ToolBar):
 	page_type = 'Config'
 	filters_changed = QtCore.Signal(dict)
 
-	__debug = register_logger(_LOGNAME+'.ToolBar').debug
+	__debug = getLogger(_LOGNAME+'.ToolBar').debug
 
-	def add_items(self):
+	def _addToolBarItems(self):
 		lay = self.mainLayout
 		lay.setContentsMargins(0,0,0,0)
 ##		if 'qshot-dev' in __file__:
@@ -86,10 +86,7 @@ class ToolBar(ToolBar):
 		ac.showSnapshotDialog(self, "", dialogCallback)
 
 
-	def add_items_first(self):
-		pass
-
-	def add_last(self):
+	def _addToolBarItemsFirst(self):
 		pass
 
 

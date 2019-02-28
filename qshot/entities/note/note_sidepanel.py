@@ -21,8 +21,8 @@ import qshot.entities.note.widgets as note_widgets
 
 BUTTONS_BOTTOM = ['button_screenGrab', 'button_toolsMenu']
 
-from qshot.loggers import register_logger
-_LOGNAME = note_init.get_logname(__file__)
+import qshot.loggers2 as loggers
+_LOGNAME = note_init.getLogName(__file__)
 
 DEBUG_COLORS = False
 
@@ -38,7 +38,7 @@ class NoteWidget(crap_widgets._NoteWidget):
 
 	note_signal = QtCore.Signal(str, object)
 
-	_log = register_logger(_LOGNAME+'.NoteWidget')
+	_log = loggers.getLogger(_LOGNAME+'.NoteWidget')
 	_nag = _log.nag if note_init.LOTSALOG else lambda *x: x
 
 	def __init__(self, parent, APPX, config_page, DEMO=False):
@@ -366,7 +366,7 @@ class NoteWidget(crap_widgets._NoteWidget):
 
 
 class NoteGrid(grid.PageGrid):
-	_log = register_logger(_LOGNAME+'.NoteGrid')
+	_log = loggers.getLogger(_LOGNAME+'.NoteGrid')
 
 	def __init__(self, *args, **kwargs):
 		super(NoteGrid, self).__init__(*args, **kwargs)

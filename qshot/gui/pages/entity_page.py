@@ -26,9 +26,9 @@ import _stuff as _stuff
 import entity_page_gui as entity_page_gui
 import entity_grid_save_refactor
 
-import qshot.loggers as _loggers
+import qshot.loggers2 as _loggers
 import qshot._timing as _timing
-_LOGNAME = _loggers.get_logname(__file__)
+_LOGNAME = _loggers.getLogName(__file__)
 _time_load = _timing._time_load
 
 # todo:
@@ -36,8 +36,8 @@ _time_load = _timing._time_load
 # RENAME get_selected_entities, custom_filter
 # MOVE selectRows
 class LoadManager(object):
-	_log    = _loggers.register_logger(_LOGNAME+'.LoadManager')
-	_loadlog = _loggers.LOADLOG
+	_log    = _loggers.getLogger(_LOGNAME+'.LoadManager')
+	_loadlog = _loggers.getLogger('qshot.LOADING.load')
 	LOADS = {}
 
 	def __init__(self, page):
@@ -136,6 +136,7 @@ class LoadManager(object):
 			self.page.rightPane.loadVisibleTabs(rows)
 
 	def loadRightPane(self, sourcedata): # from 2.7 - not in use here yet
+		qshot.RAISE_HELL('SKJDKSJDJSKJDKSJD')
 		if isinstance(sourcedata, (list,tuple)):
 			sourcedata = sourcedata[0]
 		if getattr(self.page, 'rightPane', None):
@@ -202,9 +203,9 @@ _DEFAULT_CLASSES = {
 }
 
 class EntityPage(object):
-	#_log = _loggers.register_logger(_LOGNAME+'.EntityPage') # not here, man
+	#_log = _loggers.getLogger(_LOGNAME+'.EntityPage') # not here, man
 	_loadlog = _loggers.LOADLOG
-	_log = _loggers.register_logger(_LOGNAME+'.EntityPage')
+	_log = _loggers.getLogger(_LOGNAME+'.EntityPage')
 
 	_loadManagerClass = LoadManager
 	_PAGES_BY_NAMES = {}
@@ -293,8 +294,6 @@ class EntityPage(object):
 
 		self.project = project
 		self.projectname = project['code'] if project else ''
-
-		self.app18.registry.pages_complete[self.objectName2018] = self
 		self._parentPage = parentPage
 
 		# _internal['built'] will be set to True when page contents
@@ -523,7 +522,6 @@ class EntityPage(object):
 		elif hasattr(self.GUI.toolBar, 'get_filters'):
 			return self.GUI.toolBar.get_filters(caller)
 
-
 	def hasFilters(self):
 		"""Returns True if either SideBar or ToolBar has filters"""
 		self._loadlog.debug('EntityPage.hasFilters')
@@ -532,18 +530,14 @@ class EntityPage(object):
 		elif hasattr(self.toolBar, 'get_filters'):
 			return self.toolBar.get_filters('Page.hasFilters')
 
-
-
 	#--------------------------------------------------------------------------
 	def __save(self): pass
-
 
 	def set_task_value(self, args):
 		raise DeprecationWarning('old task save system')
 
 	def set_task_multiple_values(self, step, entities, values, **swallow):
 		raise DeprecationWarning('old task save system')
-
 
 	def __controller(self):pass
 
@@ -578,6 +572,7 @@ class EntityPage(object):
 
 	def selectRows(self, entities, scrollTo=True):
 		"""3.0 only - not tested with 2.5"""
+		qshot.RAISE_HELL('this doesnt belong here  at all')
 		ids, codes = [],[]
 		if isinstance(entities[0], (int,long)):
 			ids = map(int, entities)
@@ -1190,7 +1185,10 @@ class EntityPage(object):
 
 	def addImage(self, operation, paths=None): # perhaps move to app
 		self._log.info(u"EntityPage.addImage(what='%s', paths=%s)" % (operation, operation))
-		selected = self.pageGrid.view3().getSelected() or [None]
+		if self.config_page.is_subtab:
+			selected = self.HACKSHIT_EntityTabWidget_Page.pageGrid.view3().getSelected() or [None]
+		else:
+			selected = self.pageGrid.view3().getSelected() or [None]
 		if operation in (c.THUMBNAIL_SCREENGRAB, c.GALLERY_SCREENGRAB):
 			import qshot.qt.tank.screen_grab as tankthumb
 			if str(self.config_page.gridConfig.get('thumbnailRatio',0)).startswith('1.7'):
@@ -1382,7 +1380,7 @@ class PageConfig(sdict):
 	_defaultValues = {
 	    'sidebar_width': 280,
 	}
-	#_log = _loggers.register_logger(_LOGNAME+'.PageConfig')
+	#_log = _loggers.getLogger(_LOGNAME+'.PageConfig')
 
 	def __init__(self, owner, config_page_passed, subTab,
 		         gridConfig, config_global, config_overrides, pageArguments=None):

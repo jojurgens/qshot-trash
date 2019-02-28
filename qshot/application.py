@@ -7,8 +7,8 @@ import qshot as _qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.commands as _qshot_commands
 from qshot import Path
-import qshot.loggers as _loggers
-_LOGNAME = _loggers.get_logname(__file__)
+import qshot.loggers2 as loggers
+_LOGNAME = loggers.getLogName(__file__)
 
 class QshotApp(qshot.core.Application):
 	#__id__ = ('qScripts','QshotApp_%s%s-b' \
@@ -213,7 +213,8 @@ class Gui(qshot.core.Gui):
 			splashcreen.hide()
 			splashcreen.deleteLater()
 		if exec_:
-			self.qapplication().exec_()
+			qapp = QtGui.QApplication.instance()
+			qapp.exec_()
 
 
 	def scan_movies(self, project=None, entities=None, page=None, **xx):
@@ -229,7 +230,6 @@ class Gui(qshot.core.Gui):
 			clipboard = QtGui.QApplication.clipboard()
 			clipboard.setText(cmd)
 		bat.startfile()
-
 
 	#---------------------------------------------------------------------------
 	# GUI commands

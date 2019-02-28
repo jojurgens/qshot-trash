@@ -40,7 +40,7 @@ class SplitterHandle(QtGui.QSplitterHandle):
 ##class StatefulSplitter(xsplitter.XSplitter, StatefulWidget):
 
 class StatefulSplitter(QtGui.QSplitter):
-	__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
+	__debug   = qshot.loggers2.getLogger(_LOGNAME+'.SplitterHandle').debug
 	_lazyInit = True
 
 	def __init__(self, parent, _WIDGETNAMEX='', stretchFactor=None,
@@ -72,7 +72,7 @@ class StatefulSplitter(QtGui.QSplitter):
 
 
 class StatefulFrame(QtGui.QFrame):
-	__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
+	__debug   = qshot.loggers2.getLogger(_LOGNAME+'.SplitterHandle').debug
 
 	def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
 		super(StatefulFrame, self).__init__(parent)
@@ -85,7 +85,7 @@ class StatefulFrame(QtGui.QFrame):
 
 
 class StatefulScrollArea(QtGui.QScrollArea):
-	__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
+	__debug   = qshot.loggers2.getLogger(_LOGNAME+'.SplitterHandle').debug
 
 	def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
 		super(StatefulScrollArea, self).__init__(parent)
@@ -98,7 +98,7 @@ class StatefulScrollArea(QtGui.QScrollArea):
 
 
 class StatefulTabWidget(QtGui.QTabWidget):
-	__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
+	__debug   = qshot.loggers2.getLogger(_LOGNAME+'.SplitterHandle').debug
 
 	def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
 		super(StatefulTabWidget, self).__init__(parent)

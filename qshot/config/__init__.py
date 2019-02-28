@@ -1,6 +1,10 @@
 import time, os, sys
 import socket as _socket
 import qshot
+from projects import default_projects
+#import gui
+from qshot.config._stupid_gui_config import look
+##import qshot.qt.style.stylesheet.dark as style
 
 SYMLINK = 'C:/qvisten/'
 TAKES_IN_SHOTDIR = True
@@ -50,9 +54,6 @@ TASK_LIMIT_BANG = False # reader_new
 ##VERSION_PATHXX_SPLIT_ROOT = 'qshot-dev' in __file__
 ##THUMBNAILS_REFACTOR_2_5 = 'qshot-dev' in __file__
 VERSIONS_IN_SHOTLIST = True # shit, this was off all this time!
-MENU_SHOW_RV_COMMANDS = False
-MENU_TOP_LEVEL_SELECTION_ACTIONS = False
-MENU_SHOW_RV_ACTIONS = True
 
 # page emits page_selected
 ##CRASH_BANG_BOOM = _socket.gethostname().lower() in ('knut','stasjon70','stasjon75')
@@ -252,15 +253,6 @@ TASK_LIMIT_BANG = False # reader_new
 ##QUICKFILTERS = False
 ##FLICKCHARM = False
 
-##ASSET_SUBTASKS = False
-##TOTAL_THUMBNAIL_REFACTOR = 'qshot-dev' in __file__
-##VERSION_PATHXX_SPLIT_ROOT = 'qshot-dev' in __file__
-##THUMBNAILS_REFACTOR_2_5 = 'qshot-dev' in __file__
-VERSIONS_IN_SHOTLIST = True # shit, this was off all this time!
-MENU_SHOW_RV_COMMANDS = False
-MENU_TOP_LEVEL_SELECTION_ACTIONS = False
-MENU_SHOW_RV_ACTIONS = True
-
 # page emits page_selected
 ##CRASH_BANG_BOOM = _socket.gethostname().lower() in ('knut','stasjon70','stasjon75')
 
@@ -420,25 +412,20 @@ SOLAN3_PUPPET_COUNT = ['So','SoSu','Lu','LuSu','Re',
 #from qshot._config import _set_color, _set_frame, _set_tooltip
 ##import debug2 as debugging
 ##from qshot.config.tasks.status import NEW_STYLE_STATUSES
-from projects import default_projects
 use_view_under_mouse = False
 
-##import qshot.config._stupid_gui_config as gui
-from qshot.config._stupid_gui_config import look
-##import qshot.qt.style.stylesheet.dark as style
 
 
 MULTI_GROUPING = True
 
 DONT_PAINT_WHILE_MOUSE_DOWN = []
 
-
 DEBUG_SETTINGS = {
     'rollbar': True,
     'sentry': False,
     'print_caught_exceptions': True,
-    'raise_caught_exceptions': qshot.DEV,
-    'raise_swallowed_exceptions': qshot.DEV
+    'raise_caught_exceptions': False,
+    'raise_swallowed_exceptions': False
 }
 
 THUMBNAIL_SIZES = [

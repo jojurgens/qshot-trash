@@ -4,14 +4,14 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
 import qshot.gui.pages.entity_page as entity_page
 import qshot.sql.helpers as sqh
-import qshot.loggers as loggers
+import qshot.loggers2 as loggers
 from qshot.qgrid2.columns import Column
 import qshot.entities.candidate.page.candidate_menu as menu
 import qshot.entities.candidate.form.candidate_form as form
 
-from qshot.loggers import register_logger, get_logname
-_LOGNAME = get_logname(__file__)
-_debug = register_logger(_LOGNAME).debug
+from qshot.loggers2 import getLogger, getLogName
+_LOGNAME = getLogName(__file__)
+_debug = getLogger(_LOGNAME).debug
 
 class TestPanel(QtGui.QWidget):
 
@@ -63,7 +63,7 @@ class Page(entity_page.EntityPage):
 
 
 	def buildPage(self, subtabNameHack=None):
-		if qshot.beta.DEV:
+		if qshot.DEV:
 			# Skip the password
 			return super(Page, self).buildPage()
 

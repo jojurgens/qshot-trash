@@ -1672,7 +1672,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 			#self._log.info('{} - {:.2f}'.format(delegate.__class__.__name__, time.time()-tm))
 			tm = time.time()-tm
 
-			self._log.debug('{:.2f} sec ({})'.format(tm, delegate.__class__.__name__))
+			#self._log.nag2('{:.2f} sec ({})'.format(tm, delegate.__class__.__name__))
 			if delegate:
 				self.setItemDelegateForColumn(col['num'], delegate)
 				#self._log.info('set {} - {:.2f}'.format(delegate.__class__.__name__, time.time()-tm))
@@ -1791,7 +1791,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		super(TreeView, self).showColumn(col['num'])
 
 	def getColumnWidths(self):
-		self._log.debug('')
+		self._log.nag('')
 		columns = {}
 		for column in self.columns().getColumns(hidden=True):
 			''' mega refactor

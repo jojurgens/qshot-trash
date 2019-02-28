@@ -2,7 +2,7 @@ import time
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.color import Color2
-from qshot.loggers import register_logger
+from qshot.loggers2 import getLogger
 import qshot.qgrid2 as qgrid
 import qshot.icons2 as qicons
 import qshot.qgrid2.columns as qgrid_columns

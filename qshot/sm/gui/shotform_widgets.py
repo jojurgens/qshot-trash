@@ -12,8 +12,8 @@ import qshot.gui.tagEditor2 as tagEditor2
 import qshot.icons2 as qicons2
 from qshot.sql.helpers import execute
 
-from qshot.loggers import register_logger, get_logname
-_LOGNAME = get_logname(__file__)
+from qshot.loggers2 import getLogger, getLogName
+_LOGNAME = getLogName(__file__)
 
 STARTTEXT = ('This TextEdit provides autocompletions for words that have ' +
 'more than MINIMUM_LENGTH characters.\nYou can trigger autocompletion using %s\n\n'''% (
@@ -54,7 +54,7 @@ class LineEdit(QtGui.QLineEdit):
 	# TODO: A bit confusing that valueChanged and looseFocus have overlapping functionality.
 	# I'm not sure _onTextChanged > is even called
 
-	__debug = register_logger(_LOGNAME+'.LineEdit').debug
+	__debug = getLogger(_LOGNAME+'.LineEdit').debug
 	__debug2 = lambda *x: x
 
 	def __init__(self, parent):
@@ -129,7 +129,7 @@ class ComboBox(QtGui.QComboBox):
 	# todo: emit data; in case we need custom stuff, not just string value
 	valueChanged = QtCore.pyqtSignal(object, unicode)
 
-	__debug = register_logger(_LOGNAME+'.ComboBox').debug
+	__debug = getLogger(_LOGNAME+'.ComboBox').debug
 	__debug2 = lambda *x: x
 
 	def __init__(self, parent,
@@ -224,7 +224,7 @@ class CompletionTextEdit(QtGui.QTextEdit):
 	looseFocus = QtCore.pyqtSignal(object, unicode)
 	focusPrevious = QtCore.pyqtSignal()
 	focusNext = QtCore.pyqtSignal()
-	__debug = register_logger(_LOGNAME+'.CompletionTextEdit').debug
+	__debug = getLogger(_LOGNAME+'.CompletionTextEdit').debug
 	__debug2 = lambda *x: x
 
 	def __init__(self, parent, highlightDirty=True):
@@ -440,7 +440,7 @@ class ShotGroupHackParty(object): # ShotGroupController
 	The ShotGroup dialog is opened when user clicks form.gui.button_showShotGroup.
 	The form calls ``self.showDialog()``, which then calls ``qshot.qt.omnibar.shot_widget.main()``.
 	"""
-	__debug = register_logger(_LOGNAME+'.ComboBox').debug
+	__debug = getLogger(_LOGNAME+'.ComboBox').debug
 	__debug2 = lambda *x: x
 
 	def __init__(self, form):

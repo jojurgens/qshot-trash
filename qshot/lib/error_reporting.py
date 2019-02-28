@@ -23,6 +23,7 @@ class ErrorLogger(object):
 	def __init__(self, environment='qshot', suppress_reinit_warning=False):
 		self.__dict__ = self._shared_state
 		if not self._shared_state:
+			# Multiple environments not working yet
 			self.environment = environment
 			self.rollbar = None
 		if environment != self.environment and not suppress_reinit_warning:
@@ -149,6 +150,7 @@ def simple_traceback(): # also in lib.debug - probably belongs here
 				               .format(filename=x[0], line=x[1], func=x[2], text=x[3]))
 	return simpletrace
 
+
 def catch_errors(func):
 	"""Decorator. Print and report an error, then keep on truckin' without raising the error.
 
@@ -158,6 +160,7 @@ def catch_errors(func):
     if `qshot.config.DEBUG_SETTINGS['raise_caught_exceptions']` is True, the
     exception will be raised. This is recommended for dev environments.
     """
+	# fixme: This is same as catch_errors(), swallow() in C:\qvisten_pipeline\qshot-dev\qshot\core\support.py
 	def catch_errors_wrapper(*args, **kw):
 		try:
 			res = func(*args, **kw)
@@ -185,21 +188,25 @@ def catch_errors(func):
 
 
 class CatchErrorContext():
-	"""Context manager that reports any errors that are raised inside the context to Rollbar.::
+	"""
+	Context manager that reports any errors raised inside the context to Rollbar.::
 
-       with CatchErrorContext(message = 'oh darn'):
-	      result = foobar()
+	   def foo(bar):
+	       assert bar==2
+
+       with CatchErrorContext(message='oh darn'):
+	      foo(bar=1)
 
     Args:
-       message (str): A message that will be printed if an eception is failed.
-          When not passed (default), the eception message will be printed instead.
+       message (str): A message that will be printed if an exception is caught.
+          When not passed (default), the exception message will be printed instead.
        dialog (bool): Display the error message in a Qt dialog. Only implemented in Maya for now.
-
-
+	   raise_exception (bool): Raise the exception after reporting it. Default False.
     """
-	def __init__(self, message='', dialog=False):
+	def __init__(self, message='', dialog=False, raise_exception=False):
 		self.message = message
 		self.dialog = dialog
+		self.raise_exception = raise_exception
 
 	def __enter__(self):
 		pass
@@ -210,6 +217,7 @@ class CatchErrorContext():
 			logger = ErrorLogger('qscripts', suppress_reinit_warning=True)
 			try:
 				x = logger.report_exception()
+				print('Rollbar: %s' % x)
 			except Exception as err:
 				print('Reporting error to RollBar failed')
 				print(repr(err))
@@ -220,6 +228,7 @@ class CatchErrorContext():
 			if self.dialog:
 				import pymel.all as p
 				if self.message:
+					# Maya only
 					p.confirmDialog(t='Error', m=self.message)
 				else:
 					import traceback
@@ -227,30 +236,9 @@ class CatchErrorContext():
 					message = traceback.format_exception_only(etype, value)[-1].strip()
 					p.confirmDialog(t='Error', m=message)
 
-			if DEBUG_SETTINGS['raise_caught_exceptions']:
+			if self.raise_exception or DEBUG_SETTINGS['raise_caught_exceptions']:
 				raise exc_type, exc_val, traceback
 			return True # Exception will be swallowed - see PEP-0343
-
-# ------------------------------------------------------------------------------
-
-# Stupid shit functions that just repeat existing functionality
-# These report to the Qshot project, though - not Qscripts. Gotta fix support for both
-
-##def _get_rollbar():
-##	global ROLLBAR
-##	if ROLLBAR:
-##		import rollbar
-##		return rollbar
-##	else:
-##		environment = get_environment()
-##		version = __version__
-##
-##		if ROOT_EXTERNAL not in _sys.path:
-##			_sys.path.append(ROOT_EXTERNAL)
-##		import rollbar
-##		rollbar.init('f976dc84a1d047af9051fe37d5dbaf1f', version)
-##		ROLLBAR = True
-##	return rollbar
 
 
 def _get_error_reporter(): # closure
@@ -271,31 +259,6 @@ def _get_error_reporter(): # closure
 		return rollbar
 	return _get_rollbar
 get_error_reporter = _get_error_reporter() # closure
-
-
-
-##_BOOGER = {'inited': {'qshot': False, 'qscripts': False},
-##            'module': None}
-##def fuckdiddle(project='qshot', environment=''):
-##	import qshot
-##	#def _get_rollbar():
-##	#if ROLLBAR['inited']:
-##	#	import rollbar
-##	#	return rollbar
-##	#else:
-##	if qshot.ROOT_EXTERNAL not in sys.path:
-##		sys.path.append(qshot.ROOT_EXTERNAL)
-##	import rollbar
-##	if project=='qshot':
-##		environment = environment or qshot.__version__
-##	else:
-##		environment = environment or 'qscripts'
-##	basj = rollbar.init(_ROLLBAR_ACCESS_TOKEN[project], environment)
-##
-##	_BOOGER['inited'][environment] = True
-##	_BOOGER['module'] = rollbar
-##	return rollbar
-
 
 
 def report_exception(exc_info=None, extra_data=None, request=None,
@@ -342,74 +305,231 @@ def report_errors(func):
 		return res
 	return catch_errors_wrapper
 
-##class report_exception2():
-##	_rollbar = False
-##
-##	def __init__(self):
-##		if not self._rollbar:
-##			self._connect()
-##		self._rollbar.report_exc_info()
-##
-##	def _connect(self):
-##		environment = get_environment()
-##		version = __version__.split('-')[0]
-##
-##		if ROOT_EXTERNAL not in _sys.path:
-##			_sys.path.append(ROOT_EXTERNAL)
-##		import rollbar
-##		self._rollbar.init('f976dc84a1d047af9051fe37d5dbaf1f', version)
+# -----------------------------------------------------------------------------
 
-##if __name__=='__main__':
-##	report_message('oh noes', use_qshot_errorlogger=True)
-##	report_message('oh noes 2', use_qshot_errorlogger=False)
-####	qshot_logger    = fuckdiddle('qshot')
-####	qscripts_logger = fuckdiddle('qscripts')
-####	qshot_logger.report_message('qshot fuckdiddle', 'info')
-####	qscripts_logger.report_message('qscripts fuckdiddle', 'info')
+def send_error_mail(subject='', recipients='', print_=True):
+	stack = traceback.extract_stack()
+	filename = os.path.basename(stack[-1][0])
+	formatted_exception =  traceback.format_exception(*sys.exc_info())
+	if not subject:
+		subject = '%s: %s' % (filename, formatted_exception[-1])
+	text = ['<pre>']
+	text.extend(formatted_exception)
+	text.extend(['</pre>','<br><br>'])
 
-# no workie
-##	qshot_logger = ErrorLogger(environment='qshot',
-##	                           suppress_reinit_warning=False)
-##	qshot_logger2 = ErrorLogger(environment='qshot',
-##	                            suppress_reinit_warning=False)
-##	qscripts_logger = ErrorLogger(environment='qscripts',
-##	                              suppress_reinit_warning=False)
-##	qshot_logger.report_message('Qshot message')
-##	qscripts_logger.report_message('Qscripts message')
+	import qshot
+	text.append(qshot.get_environment()['html'])
+	_send_mail(subject, message= '\n'.join(text),
+	          recipients=recipients, print_=print_)
+
+def _send_mail(subject='', message='', recipients='',
+              mail_server=None, print_=True):
+	tm = time.time()
+	from gmail import GMail
+	from email.mime.text import MIMEText
+	from qshot.lib.gmail import GMail, Message
+
+	if isinstance(recipients, (list, tuple)):
+		','.join(recipients)
+	if not recipients:
+		recipients = _DEFAULT_RECIPIENTS
+
+	TM = tm = time.time()
+	gmail = GMail('Qshot <qshotmail@gmail.com>','Qvisten123')
+	connection = gmail.connect()
+	if print_:
+		print 'Connected to Gmail in %s seconds' % round(time.time()-tm, 3)
+
+	tm = time.time()
+	mimetext = MIMEText(message, 'plain', _charset='utf-8')
+	msg_obj = Message(to = recipients,
+	                  subject = subject,
+	                  text = message,
+	                  html = message,
+	                  sender = 'Qshot <qshotmail@gmail.com>')
+	gmail.send(msg_obj)
+	print 'Sent mail in %s seconds' % round(time.time()-tm, 3)
+	print 'Send mail total: %s seconds' % round(time.time()-TM, 3)
+
+# -----------------------------------------------------------------------------
+
+
+def stacktrace(err, stack=None, show_locals=False):
+	"""
+	Big and dirTy old function - this may be deprecated in the future.
+
+	Based on ``print_exc_plus()`` -
+	http://code.activestate.com/recipes/52215-get-more-information-from-tracebacks
+
+	Python's standard Exception traceback provides a lot of useful information about
+	where and why an error occurred. However, it is possible to provide a lot more
+	information, such as all the local values at each step in the stack - from the
+	initial call to down through other functions until we reach the point where the
+	actual error occurred.
+
+	This is particularly usefil for use in bugreports. By including the stack values,
+	you can analyze more closely what was going on when Python keeled over.
+
+	For example ::
+
+		  from qlib.error_reporting import *
+
+		  def my_function(arg1, arg2):
+			  hello = 123
+			  raiseHell(arg1, arg2, hello)
+
+		  def myDef2(*args):
+			  someValue = 456
+			  raiseHell(*args)
+
+		  my_function('a', 'b')
+
+	This will result in an error, and print something like this: ::
+
+		  ---------------------------------------------------------------------------------------------------------------------
+		  Stack trace, innermost last:
+
+		  <module> in <maya console> at line 15
+		  locals()
+
+		  my_function in <maya console> at line 8
+							  arg1 =  a
+							  arg2 =  b
+							 hello =  123
+
+
+		  raiseHell in s:\scripts\jjscripts_beta\qbrain\util\stacktrace.py at line 89
+							  args =  ('a', 'b', 123)
+							kwargs =  {}
+
+
+		  # Error: global name 'undeclared_variable' is not defined
+		  # Traceback (most recent call last):
+		  #   File "<maya console>", line 14, in <module>
+		  #   File "s:\scripts\jjscripts_beta\qbrain\util\stacktrace.py", line 24, in wrapper
+		  #     raise TotalDeath, str(err)
+		  # TotalDeath: global name 'undeclared_variable' is not defined #
+	"""
+	entries = []
+	errs = []
+	errs.append('\n'+'-'*79)
+	errs.append('Stack trace, innermost last:\n')
+
+	if stack:
+		for frame in stack:
+			_stacktrace_entry(frame, entries, errs, show_locals)
+	else:
+		# exc_info: Return information about the most recent exception caught
+		# by an except clause in the current stack frame or in an older stack frame.
+		tb = sys.exc_info()[2]
+		while 1:
+			if not tb.tb_next:
+				break
+			tb = tb.tb_next
+
+		stack = []
+		# The first stack frame represents the state at the point where we crashed,
+		# and contains all previous item in the call stack.
+		f = tb.tb_frame
+
+		# From there we step backwards in the stack, with each frame
+		# representing the state at that point.
+		while f:
+			stack.append(f)
+			f = f.f_back
+		stack.reverse()
+
+		text = []
+		for i, frame in enumerate(stack):
+			_stacktrace_entry(frame, entries, errs)
+
+	errs.append('-'*79)
+	errs.extend(entries)
+	errs.append('')
+	errs.append('%s: %s' % (err.__class__.__name__, err))
+	return errs
+
+
+STACK = [] # huh?
+def _stacktrace_entry(frame, entries, errs, show_locals=False):
+	global STACK
+	filename = frame.f_code.co_filename
+	if  any([f in filename for f in ('Wing IDE', 'tserver', 'error_handling.py')]):
+		return
+
+	# Start each frame's section with the function/method name, filename, linenum
+	name = frame.f_code.co_name # module, class, function
+	filename = frame.f_code.co_filename
+	filename = os.name=='nt' and filename.replace('/', '\\') or filename
+	linenum = frame.f_lineno
+	frame_locals = frame.f_locals
+
+	# try to get hold of class name (stupid hack)
+	if 'self' in frame_locals.keys():
+		name = '%s.%s' % (frame_locals['self'].__class__.__name__, name)
+
+	stack_num = len(entries)
+
+	if filename == 'wrapper': # skip decorators
+		errs.append("[%stack_num)s]: %(name)s in %(filename)s at line %(linenum)s (decorator; skipped)" % locals())
+		return
+
+	# Start each frame's section with the function/method name, filenamem, linenum
+	# for example
+	# cmd_submitRender in s:\scripts\...\rendersubmit.pyw at line 598
+	errs.append("[%(stack_num)s]: %(name)s\n(%(filename)s - line %(linenum)s)" % locals())
+
+	if name.startswith('<module>'):
+		# The first item is the initial module that the call originated from
+		# we have no need for that, as it'll only show the globals
+		errs.append('...')
+		return
+
+	if show_locals:
+		for key, value in frame_locals.items():
+			# Add the frame's locals (values passed to each function)
+			errs.append(u"%20s = " % key)
+			# Calling str() on an unknown object can cause an error. Errors are bad.
+			try:
+				if callable(value):
+					#print 'CALLABLE', value
+					continue
+
+				if isinstance(value, basestring):
+					value = "'%s'" % value
+				errs[-1] = errs[-1] + unicode(value)[:400]
+			except Exception, err:
+				errs[-1] = errs[-1] + str(type(err)) + ' ' + err.__str__()
+
+	#entries.append('# STACK[%s]:  File "%s", line %s, in %s' % (len(STACK), frame.f_code.co_filename, frame.f_lineno, frame.f_code.co_name))
+	entries.append('# [%s]: "%s", line %s, in %s' % (stack_num, frame.f_code.co_filename, frame.f_lineno, frame.f_code.co_name))
+	errs.append('')
 
 if __name__=='__main__':
 ##	report_message('fun with bananas', use_qshot_errorlogger=True)
 ##	report_message('more fun with bananas', use_qshot_errorlogger=False)
-	@catch_errors
-	def _make_mistake():
-		decorator_fail()
+##	@catch_errors
+##	def _make_mistake():
+##		decorator_fail()
+##	_make_mistake()
 
 	def _do_nice_thing():
 		return 123
 
-	def _context_fail1():
-		_context_fail2()
+	def _context_fail_x1():
+		_context_fail_x2()
 
-	def _context_fail2():
+	def _context_fail_x2():
 		this_will_fail()
 
-	_make_mistake()
 
 	with CatchErrorContext(message='oh darn'): # won't swallow anything
 		result = _do_nice_thing()
 		assert result==123
 
 	with CatchErrorContext(message='oh darn'): # will swallow
-		result2 = _context_fail1()
+		_context_fail_x1()
 
-##	logger = ErrorLogger('Test')
-##	logger = ErrorLogger('Pung')
-##	try:
-##		FUNKY_BANANA()
-##	except:
-##		report_exception()
-##
-##	try:
-##		UGLY_WATER()
-##	except:
-##		logger.report_exception()
+	with CatchErrorContext(message='damnit', extra_data={'a': 1, 'b': 2}): # will swallow
+		_context_fail_x1()
+	print result2

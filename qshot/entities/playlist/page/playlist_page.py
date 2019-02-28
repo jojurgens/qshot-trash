@@ -4,8 +4,8 @@ import qshot.config as CONFIG
 import qshot.gui.pages.entity_page as entity_page
 import qshot.gui.pages.playback
 import qshot.entities.playlist.page.playlist_menu as playlist_menu
-from qshot.loggers import get_logname, register_logger
-_LOGNAME = get_logname(__file__)
+from qshot.loggers2 import getLogName, getLogger
+_LOGNAME = getLogName(__file__)
 
 class Page(entity_page.EntityPage, entity_page.PlaybackMixin):
 	page_type = 'Playlist'
@@ -24,7 +24,7 @@ class Page(entity_page.EntityPage, entity_page.PlaybackMixin):
 ##	        }
 ##	    }
 ##	}
-	_log = register_logger(_LOGNAME+'.Page')
+	_log = getLogger(_LOGNAME+'.Page')
 
 	def __init__(self, *args, **kwargs):
 		super(Page, self).__init__(*args, **kwargs)

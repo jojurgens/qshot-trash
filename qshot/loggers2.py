@@ -6,7 +6,13 @@ import traceback
 import logging
 import logging.handlers
 from logging import *
+from loggers import MAIN_TIMING
 
+from loggers import (annoying_logging, FakeLogger, _make_sidebar_loggers,
+                     _fake_logger, print_calls)
+from _timing import _time_load, timing, print_timing, TIMING_QUERY
+
+DEBUG2 = logging.DEBUG + 5
 NOTICE = logging.INFO + 5
 NAG = 5
 NAG2 = 4
@@ -14,21 +20,30 @@ NAG2 = 4
 logging.addLevelName(NAG, "NAG")
 logging.addLevelName(NAG2, "NAG2")
 logging.addLevelName(NOTICE, "NOTICE")
-GLOBAL_LEVEL = NOTICE
+logging.addLevelName(DEBUG2, "DEBUG2")
+GLOBAL_LEVEL = DEBUG
 
 _NULLHANDLER = logging.NullHandler
 _FORMATTING_TEMPLATE = '%(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s'# (%(levelname)s)
 DISABLED_LEVELS = []
 
+##def _make_sidebar_loggers(name):
+##	from loggers import annoying_logging
+##	# backwards compatibility ugliness
+##	NAG     = annoying_logging['Sidebar-debug2']
+##	LOGALOT = annoying_logging['Sidebar-debug3']
+##	logger = getLogger(name)
+##	# _info, _debug, _debug2, _debug3
+##	return (logger.info, logger.debug, logger.nag, logger.nag2)
+
 class QshotLogger(logging.getLoggerClass()):
 	def __init__(self, name, level=logging.NOTSET):
 		super(QshotLogger, self).__init__(name, level)
 
-		# Hack: Set this emittedNoHandlerWarning to 1, to avoid that annyoing
+		# Hack: Set emittedNoHandlerWarning to 1, to avoid that annoying
 		# 'No handlers could be found for logger...' message until
-		# I can fix it for real
+		# we can fix it for real
 		self.manager.emittedNoHandlerWarning = 1
-
 
 	def __repr__(self):
 		return "<%s (%s) at %s>" % (str(self.__class__).split("'")[1],
@@ -87,6 +102,13 @@ class QshotLogger(logging.getLoggerClass()):
 		if self.isEnabledFor(NAG2):
 			kwargs['caller_args'] = kwargs.pop('args', None)
 			self._log(NAG2, msg, args, **kwargs)
+
+	def debug2(self, msg, *args, **kwargs):
+		if self.name.startswith('qshot') and DEBUG2 < QSHOT_LOGGER.level: # and DEBUG2 < GLOBAL_LEVEL:
+			return
+		if self.isEnabledFor(DEBUG2):
+			kwargs['caller_args'] = kwargs.pop('args', None)
+			self._log(DEBUG2, msg, args, **kwargs)
 
 	def notice(self, msg, *args, **kwargs):
 		if self.name.startswith('qshot') and NOTICE < QSHOT_LOGGER.level: # and NOTICE < GLOBAL_LEVEL:
@@ -193,7 +215,8 @@ def getLogger(name, level=0):
 		logger.setLevel(level)
 	LOGGERS[name] = logger
 	return logger
-register_logger= getLogger
+getLogger= getLogger
+LOADLOG = getLogger('qshot.LOADING.load')
 
 def getLogName(path):
 	"""Qshot/Qvisten hack"""
@@ -214,7 +237,7 @@ def getLogName(path):
 	#		path2 = path2.split('/%s/' % thing)[-1]
 	#		print '.'+thing+path2.replace('/','.')
 	return path2.replace('/','.')
-get_logname = getLogName
+getLogName = getLogName
 
 def setLevel(level):
 	QSHOT_LOGGER.setLevel(level)
@@ -331,35 +354,3 @@ if __name__ == '__main__':
 	tm = time.time()
 	QSHOT_LOGGER.setLevel(DEBUG)
 	_demo(QSHOT_LOGGER)
-
-
-
-##class LogContext(object):
-##	def __init__(self, level=None, stdout=False, socket=False):
-##		if level is None:
-##			if 'qshot-dev' in __file__:
-##				level = NAG
-##			else:
-##				level = NOTICE
-##		QSHOT_LOGGER.setLevel(level)
-##		self._stdout = stdout
-##		self._socket = socket
-##
-##	def __enter__(self):
-##		if self._socket:
-##			addSocketHandler()
-##		if self._stdout:
-##			addStdoutHandler()
-##		return self
-##
-##	def __exit__(self, exc_type, exc_value, tb):
-##		QSHOT_LOGGER.handlers = []
-##		QSHOT_LOGGER.addHandler(logging.NullHandler)
-##		QSHOT_LOGGER._stdoutHandler = False
-##		QSHOT_LOGGER._socketHandler = False
-##		QSHOT_LOGGER.level = 666
-
-# Some messages we keep writing some variation of all the time. Copy them
-# from here if you're lazy
-
-# ('Found {0} entities in {0:.2f} seconds'.format(len(entities), time.time()-tm)

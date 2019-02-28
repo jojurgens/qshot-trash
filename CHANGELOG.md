@@ -1,4 +1,62 @@
-﻿3.0 beta 45
+﻿* Added colkey step
+* Kongsberg thumbnail hack
+
+* Versions/Rv/Qube
+  - Removed QFile02 playback hack
+  - Fixed version['path_proxy'] error that killed Rv playback
+  - 5 digit padding on frame numbers
+* Mega update Qube agenda statistics extractor genie
+* Qube requirements = 'host.os=winnt'
+
+* App code cleanup
+  - Split application.App/Gui
+  - Deleted old App methods
+  - Moved core/base_application.py > ms_project_sync/app_base.py
+
+* Gui
+* Load panel when shown, and when switching subtabs
+* Clean Task SideBar loading, applying prefs/bookmarks
+* Fixed auto-setting task filterbox height
+
+* Debugging
+* Deprecated lib/error_handling.py
+* Cleanup CatchErrorContext
+* logging
+* Added DEBUG2 log level
+* Make Rollbar work when running qshot_main.pyw
+
+
+* TextDialog
+* Save/restore QLaunch settings
+* Added Maya Beta button (uses studio-dev)
+* Logging
+* Renamed FILTERS_CHANGED > filtersChanged
+* mdkir, mkfile etc unit tests
+* Improve/test path2str
+* qstart - use new system
+* rn
+* fixed loading Shot Details form
+* Fixed selectRowsById
+* core.support.DebugHelpers
+* Getting users by step is sloooow
+* Removed trash from qshot/lib scripts
+* Deleted lib/_qscripts_config.py, _qrender_config.py, _error_handling_test.py
+* Cleaning SecToStr/TimeString
+* SeqToStr - Struggling with microseconds
+* Secret arg to SubTab loadPanel()
+
+2.7.7
+================
+February 2019
+
+* Submit slap comp command
+* Much improved copy rowdata, with gui
+* Added some widgets - radioButton, TextBrowser, DialogButtonBox
+* Add Qube id to version when avilable as env var (script run by Qube postflight)
+* Shot/Nuke menu support multiple selected shots
+* Purge frames cleaning - purging to qfile02
+
+3.0 beta 45
 ==================================================
 January 2019
 
@@ -57,37 +115,52 @@ January 2019
 
 
 2.7.6
-==================================================
-December 2018
+================
 
+* Notes
+  - Show Shot notes on seq page
+  - Note.set_task_step() - Change auto create default to True
+  - Automatically reassign note to corresponding task when step is changed.
+    Create a new task if no task exists with that step.
+  - Fixed joinedload of replies on notes* Filter notes by date
+  - Show shot notes on seq page
+  - Show warning before closing Seq notes while on Shot page
+  - Bugfix reloading info panel after creating note
+  - Only show warning dialog to Jo about obscure note.id bug
+  - Added Cancel Note Email button
+    https://github.com/qvistenanimation/qshot/issues/54#issue-389725803
+  - Fixed joinedload of replies
+
+* Shot page version filters - also filter by step
 * Disabled stupid hack from Solan2 to drag'n drop notes in order to move them
-* Note.set_task_step() - need a setter to control auto creation of tasks - change auto create default to True
-* Pandas Qube funkiness (restored from Elias)
-* Total ShotStatus rewrite with Pandas
+* Fun with Pandas
 * Make ShotStatus work with sabeltann
 * AssetColumn colors (vfx, vehicles, setdress etc)
+* Cheap int sort hack - just convert back to int in Model.sort()
+
+**2.7.6 updates**
+
+* Allow unc paths when dropping to Gallery. Added projectpaths/hacks.py
+* Added colkey step
+* Kongsberg thumbnail hack
+* TextDialog
+* Save/restore QLaunch settings
+* Added Maya Beta button (uses studio-dev)
+* Logging
+* qstart - use new system
+* output/comp hack
+* Knutsen ShotForm
+* Added Nuke dev to launcher menu
+* Optionally load footage from qfile02
+
+
 * Support for clothsim, hairsim versions
 * Show correct version of LogWindow
   (https://github.com/qvistenanimation/qshot/issues/56)
 * Drag'n drop from Gallery
 * Better db uptime display
-* dbconfig.show_render_page
+* dbconfig.show_render_pagex
 
-**Notes**
-* Haha, seq notes query!
-* Cheap int sort hack - just convert back to int in Model.sort()
-* Add shotname in front of note subject on seq page
-* Show note count on sequence page
-* Automatically reassign note to corresponding task when step is changed. Create a new task if no task exists with that step.
-* Maintenance - set_note_count
-* Filter notes by date
-* Show shot notes on seq page
-* Show warning before closing Seq notes while on Shot page
-* Bugfix reloading info panel after creating note
-* Only show warning dialog to Jo about obscure note.id bug
-* Added Cancel Note Email button
-  https://github.com/qvistenanimation/qshot/issues/54#issue-389725803
-* Fixed joinedload of replies on notes died
 
 **Files & Paths**
 * Fixed create Maya scene bug (https://github.com/qvistenanimation/qshot/issues/55)

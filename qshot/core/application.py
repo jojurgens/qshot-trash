@@ -1,26 +1,26 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
 __all__ = ['Api', 'AppRegistry', 'Application', 'Cache', 'Commands', 'Gui',
-           'app_factory', 'connect_app2018', 'connect_to_app2',
+           'connect_app2018', 'connect_to_app2',
            'get_app_from_parent', 'restart_app', 'SCHEME']
 
-import os, sys, time
+import os, sys
 import inspect
 import warnings
 import imp
-from _qshot_bootstrap import (QT_VERSION, _IS_MAYA, _IS_NUKE, _IS_RV,
-                              SCHEME, _PLASTIQUE)
+from _qshot_bootstrap import (_IS_MAYA, SCHEME, _PLASTIQUE)
 import _qshot_bootstrap
-from support import ErrorLogger, Debug
+from support import DebugHelpers
 import exceptions as exc
 import preferences as prefs
 from preferences import CONSTANTS as prefconst
+from gui import Gui
 
 class AppRegistry(object):
 	def __init__(self, app):
 		self.app = app  # APP OK 2018-10-27
 
-		# FixMe: We've been using both dict and list for keepig track of widgets
+		# FixMe: We've been using both dict and list for keeping track of widgets
 		# Not sure which us better - though list is newer. Need to figure this
 		# out, but we'll support both for now.
 		self.connected_list = []
@@ -37,21 +37,12 @@ class AppRegistry(object):
 		                   'tagWidgets': {},
 		                   },
 		               'import_take': None }
-		self.pagewidgets = {'tagListWidget': {}}
-		self.qtwidgets = {} # only used by qshot.qt.qtwidgets
-		#self._apps = {}
+		self.pagewidgets = {'tagListWidget': {}} # tagEditor2 only
+		##self.qtwidgets = {} # only used by qshot.qt.qtwidgets
 		self.pages = {} # only used by entity_page.Wrapper
 		self.subpages = {} # entity_page.Wrapper
-		##self.PAGES = {}
-		#self.SUBPAGES = {}
-		##self.APP_WIDGETS = {}
-		##self.project = None
 		self.styled_widgets = {}
 		self.cache = {}
-
-		# Stupid thing that Qshot gui needs. Don't remember what it's for
-		self.pages_complete = {}
-
 
 
 class Application(object):
@@ -62,32 +53,17 @@ class Application(object):
 	    'debug': 'Debug'
 	}
 	_preferences_default = {}
-	# Dear God, what a mess:
-	## page.app.__id__
-	## ('qScripts', 'QshotApp_3.0-beta32-b')
-	## page.app.app_id
-	## ('qScripts', 'QshotApp_3.0-beta32-b')
-	## page._app_id
-	## ('qScripts', 'QshotApp_3.0-beta32-b')
-	## qshot.__id2__
-	## 3.0
-	## qshot.__id__
-	## ['qshot', '3.0']
 
 	def __init__(self,
 	             parent_app = None,
 	             parent_widget = None,
 	             project = '',
-	             errorlogger = '',
+	             errorlogger = _qshot_bootstrap.ERRORLOGGER,
 	             registry = None,
 	             save_settings_on_close=False,
 	             overrides = None,
 	             id_2018 = None,
-	             save_prefs_to_db = False,
-	             #application_name='',
-	             #application_id='',
-	             #app_id_2018 = None,):
-	             ):
+	             save_prefs_to_db = False):
 		super(Application, self).__init__()
 		if id_2018:
 			self.id_2018 = id_2018
@@ -121,12 +97,12 @@ class Application(object):
 			self._parent_app._child_apps.append(self)
 
 		self.debug = _init_class('debug', self)
-		isinstance(self.debug, Debug)
+		isinstance(self.debug, DebugHelpers)
 
 		if errorlogger:
 			# Attach an errorlogger right away if one is specified. Currently,
 			# we only support RollBar, but this may change in the future
-			self._errorlogger = self.debug._add_errorlogger(errorlogger, attach=True,
+			self._errorlogger = self.debug.add_errorlogger(errorlogger, attach=True,
 			                                                swallow_stdout=False)
 		else:
 			self._errorlogger = None
@@ -162,10 +138,9 @@ class Application(object):
 		self._install_commands()
 
 		if save_settings_on_close: # note branch
-			# notebranch
 			def widgetCloseEvent(app, *x):
 				app.saveSettings(window=True)
-			widget.closeEvent = lambda ev: widgetCloseEvent(self, ev)
+			parent_widget.closeEvent = lambda ev: widgetCloseEvent(self, ev)
 
 		self.appOverrides = overrides or {}
 
@@ -181,7 +156,6 @@ class Application(object):
 
 	def register_widget(self, name, widget, persistent=True):
 		# FIXME: `not persistent` not implemented (though kind'a pointless)
-		from qshot.qt.QtGui import QWidget
 		self.registry.connected_list.append(widget)
 
 		self.registry.connected_dict.setdefault(name, [])
@@ -192,13 +166,6 @@ class Application(object):
 		# BUG @93493 App.connect_signal not always working - wrong args passed to lambda
 		self.registry.connected_signals.append(signal)
 		signal.connect(lambda *x: self.execute_command(*x))
-
-	@property
-	def dbconfig(self):
-		import qshot
-		qshot.RAISE_HELL('dbconfig')
-		import qshot.api.config as config
-		return api_config.Config2()
 
 	def set_context(self, entity, project=None, task=None, version=None,
 	                step='', path='', **swallow):
@@ -253,13 +220,6 @@ class Application(object):
 		return qshot.context.context_from_path(path, caller=caller, errors=errors)
 
 	def set_project(self, project=None, set_default=False):
-		#self._log.info(str(project))
-		##if not project:
-		##	# Some bugs when starting for the first time or with clean preferences.
-		##	# Fix later.
-		##	self.project = self.default_project
-		##else:
-		##	self.project = project
 		if set_default:
 			if project:
 				raise exc.ArgumentError("Arguments 'project' and 'set_default' are mutually exclusive")
@@ -350,11 +310,12 @@ class Application(object):
 				func()
 
 		elif operation==c.CMD_SHOW_LOGWINDOW:
-			# Let's call methods explicitely instead of al this funky magic. It's
+			# Let's call methods explicitely instead of all this funky magic. It's
 			# rather annoying to not be able to find the actual place where the call
 			# is passed on to the correct function. Auto-detecting functions based
 			# on naming and funcky and nice and all, but sometimes explicit is
 			# better than implicit (or something like that)
+			self.gui.setBusyCursor(restore=2000)
 			self.debug.show_logwindow()
 
 		elif self._commands and operation in self._commands._commands:
@@ -397,8 +358,6 @@ class Application(object):
 			try:
 				import qshot.context as ctx
 				args['context'] = ctx.context_from_path(args['filepath'])
-				print(args['context'])
-				#context = self.get_context(entity)
 			except Exception as err:
 				# We want to be able to act on any file, so ignore context fails
 				args['context'] = None
@@ -407,39 +366,6 @@ class Application(object):
 	def _something_happened(self, operation, data):
 		"""Implement in subclass"""
 		pass
-##		self.window.logEntry(operation, data)
-##		if operation in (HOOKS.create_file, 'register_workfile', HOOKS.create_thumbnail'):
-##			# may get two reloads on integrator_create_file/register_workfile
-##			self.window.fileList.reloadGrid(highlight=1000)
-
-
-	def exec_(self, exit_on_close=True, dark_scheme=True, plastique=True, splashscreen=None):
-		raise RuntimeError('App.exec_() is deprecated. Use App,gui.exec_()')
-		if _IS_MAYA:
-			raise RuntimeError('Cannot call QApplication.exec_() in Maya')
-		qapp = self.gui.qapplication()
-		if not self.window:
-			self.build_gui()
-			#if not self.window:
-			#	raise RuntimeError('The build_gui() method did not return a Qt widget')
-			if dark_scheme:
-				self.apply_dark_scheme()
-			if splashscreen:
-				splashscreen.hide()
-
-			def _setup_database_error_callbacks(window):
-				def exception_callback_hack(what, err):
-					misc.show_database_error(window, self.appx, what, err)
-				import qshot.sql
-				qshot.sql.EXCEPTION_CALLBACK = exception_callback_hack
-			_setup_database_error_callbacks(self.window)
-
-			self.window.show()
-
-		if exit_on_close:
-			sys.exit(qapp.exec_())
-		else:
-			qapp.exec_()
 
 	def __messages_and_errors(self): pass
 
@@ -466,11 +392,10 @@ class Application(object):
 		                 request=None, payload_data=None, level=None,
 	                     print_=False, ignore_if_attached=False):
 		"""Helper method for calling ``App.debug.errorlogger.report_rollbar_exception``"""
-		args = locals().copy()
-		del(args['self'])
+		args = locals().copy();  del args['self']
 		if not self._errorlogger:
 			# Add the error logger, but do NOT attach it, since that wasn't done at startup
-			self._errorlogger = self.debug._add_errorlogger(attach=False)
+			self._errorlogger = self.debug.add_errorlogger(attach=False)
 		return self._errorlogger.report_rollbar_exception(**args)
 
 	def report_message(self, message, level='debug', extra_data=None,
@@ -480,7 +405,7 @@ class Application(object):
 		del(args['self'])
 		if not self._errorlogger:
 			# Add the error logger, but do NOT attach it, since that wasn't done at startup
-			self._errorlogger = self.debug._add_errorlogger('rollbar', attach=False)
+			self._errorlogger = self.debug.add_errorlogger('rollbar', attach=False)
 		if args.pop('test'):
 			raise ArithmeticError('deprecated argument: test')
 		return self._errorlogger.report_rollbar_message(**args)
@@ -521,42 +446,6 @@ class Application(object):
 		"""Data validator. Must be implemented in child class"""
 		return True
 
-	def __saveSettings(self, window=False): # note branch
-		warnings.warn('QSettings')
-		return
-		from qshot.qt import QtCore
-		qsettings = QtCore.QSettings(*self.__id__)
-		# notebranch
-		if window:
-			values = {'size': (self.window.width(),self.window.height()),
-			          'pos': (self.window.pos().x(), self.window.pos().y()),
-			          'geometry': None, 'state': None}
-			if hasattr(self.window, 'saveGeometry'):
-				values['geometry'] = self.window.saveGeometry()
-			if hasattr(self.window, 'saveState'):
-				values['state'] = self.window.saveState(1)
-
-			qsettings.setValue('main_window', values)
-		try:
-			if getattr(self, 'project', None):
-				qsettings.setValue('app', {'projectname': self.project['code']})
-		except:
-			print('Application.saveSettings failed')
-
-	def __restoreSettings(self): # note branch
-		warnings.warn('QSettings')
-		from qshot.qt import QtCore
-		qsettings = QtCore.QSettings(*self.__id__)
-		try:
-			settings = dict((k,qsettings.value(k)) for k in qsettings.allKeys())
-			if 'main_window' in settings:
-				if hasattr(self.window, 'restoreGeometry'):
-					self.window.restoreGeometry(settings['main_window']['geometry'])
-				else:
-					warnings.warn('restoreSettings not implemented')
-		except Exception as err:
-			warnings.warn(repr(err))
-
 	def restart(self):
 		pass
 
@@ -578,497 +467,6 @@ class Application(object):
 ##		          'window'):
 ##			self.__dict__[k] = None
 
-
-class Gui(object):
-	def __init__(self, app):
-		self.app = app
-		self.registry = app.registry
-		self._timing = {}
-		isinstance(app, Application)
-
-		# Hack: Trick SqlAlchemy into diplaying a dialog when session error occur
-		def exception_callback_hack(what, err):
-			import qshot.gui.misc as misc
-			misc.show_database_error(self.app.window, self.app, what, err)
-		import qshot.sql
-		qshot.sql.EXCEPTION_CALLBACK = exception_callback_hack
-
-	#if not _qshot_bootstrap.WINDOW_APP_GUI_REFACTOR:
-	@property
-	def window(self):
-		return self.app.window
-
-	def save_on_close(self, enable):
-		# consider using QApplication.aboutToQuit
-		def widgetCloseEvent(app, event):
-			app.preferences2018.save_preferences()
-		if enable:
-			self.window.closeEvent = lambda ev: widgetCloseEvent(self.app, ev)
-		else:
-			self.window.closeEvent = lambda ev: ev
-
-	def _GUI_build(self, class_, parent=None, dark_scheme=True, **kwargs):
-		"""Implement in subclass"""
-		import qshot.gui.misc
-		import qshot.sql
-
-		if self.app.window:
-			raise RuntimeError('Gui already built')
-
-		if not parent and 'maya' in sys.executable:
-			from qshot.qt import mayaWindow
-			parent = mayaWindow()
-
-		self.app.window = class_(parent, **kwargs)
-		if dark_scheme:
-			self.apply_dark_scheme()
-
-		def _setup_database_error_callbacks(window):
-			def exception_callback_hack(what, err):
-				qshot.gui.misc.show_database_error(window, self.app, what, err)
-			qshot.sql.EXCEPTION_CALLBACK = exception_callback_hack
-		_setup_database_error_callbacks(self.window)
-
-		return self.window
-
-	"""
-	def exec_(self, exit_on_close=True, dark_scheme=True, plastique=True, splashscreen=None):
-		qapp = self.gui.qapplication()
-		if not self.window:
-			self.build_gui()
-			#if not self.window:
-			#	raise RuntimeError('The build_gui() method did not return a Qt widget')
-			if dark_scheme:
-				self.apply_dark_scheme()
-			if splashscreen:
-				splashscreen.hide()
-
-			def _setup_database_error_callbacks(window):
-				def exception_callback_hack(what, err):
-					misc.show_database_error(window, self.app, what, err)
-				import qshot.sql.base as b
-				b.EXCEPTION_CALLBACK = exception_callback_hack
-			_setup_database_error_callbacks(self.window)
-
-			self.window.show()
-
-		if exit_on_close:
-			sys.exit(qapp.exec_())
-		else:
-			qapp.exec_()
-	"""
-	def _GUI_exec_(self, exit_on_close=True, dark_scheme=True, splashscreen=None):
-		# MOre or less deprecated. Some guis/apps stil use it but not main Qshot app
-		if not self.app.window:
-			raise RuntimeError('gui not built')
-
-		if splashscreen:
-			splashscreen.hide()
-			splashscreen.deleteLater()
-
-##		if not self.window:
-##			self._GUI_build(dark_scheme)
-##			#if not self.window:
-##			#	raise RuntimeError('The build_gui() method did not return a Qt widget')
-##			#if dark_scheme:
-##			#	self.apply_dark_scheme()
-##			if splashscreen:
-##				splashscreen.hide()
-
-
-##		if not self.window:
-##			self.build_gui()
-##			#if not self.window:
-##			#	raise RuntimeError('The build_gui() method did not return a Qt widget')
-##			if dark_scheme:
-##				self.apply_dark_scheme()
-##			if splashscreen:
-##				splashscreen.hide()
-##
-##			def _setup_database_error_callbacks(window):
-##				def exception_callback_hack(what, err):
-##					misc.show_database_error(window, self.appx, what, err)
-##				import qshot.sql.base as b
-##				b.EXCEPTION_CALLBACK = exception_callback_hack
-##			_setup_database_error_callbacks(self.window)
-##
-##			self.window.show()
-
-		self.window.show()
-
-		if _IS_MAYA:
-			warnings.warn('Cannot call QApplication.exec_() in Maya')
-			return
-		else:
-			qapp = self.qapplication()
-			if exit_on_close:
-				sys.exit(qapp.exec_())
-			else:
-				qapp.exec_()
-
-
-
-
-	def register_thing(self, what, widget, weakref=False):
-		if isinstance(self.registry.things[what], list):
-			self.registry.things[what].append(widget)
-		else:
-			self.registry.things[what] = widget
-
-	#def register_app(self, what, app, widget):
-	#	if what in self._apps:
-	#		raise Exception('already have that app')
-	#	self.apps[what] = app
-
-##	def register_widget(self, page_type, project_id, name, widget):
-##		self.THINGS.setdefault(name, {})
-##		self.THINGS[name].setdefault((page_type, project_id), [])
-##		self.THINGS[name][(page_type, project_id)].append(widget)
-
-
-	def qapplication(self):
-		from qshot.qt import QtGui, QtCore, Qt
-		return QtGui.QApplication.instance() or QtGui.QApplication([])
-
-	def __dialogs(self): pass
-
-	def show_question(self, question, title='Question', default_yes=True):
-		from qshot.qt.QtGui import QMessageBox
-		reply = QMessageBox.question(self.window, title, question,
-	                                    QMessageBox.Yes | QMessageBox.No,
-	                                    [QMessageBox.No, QMessageBox.Yes][default_yes])
-		return reply == QMessageBox.Yes
-
-
-	def show_question2(self, text, title='Question',
-	                   informative_text = '',
-	                   detailed_text = '',
-	                   default_button = None,
-	                   buttons = None,
-	                   move_to_cursor = True,
-	                   move_to_widget = False):
-		from qshot.qt import QtGui, QtCore
-		default_button = default_button or QtGui.QMessageBox.Yes
-		buttons = buttons or QtGui.QMessageBox.Yes | QtGui.QMessageBox.No
-
-		msg = QtGui.QMessageBox(self.window)
-		if detailed_text:
-			msg.setDetailedText(detailed_text)
-		if informative_text:
-			msg.setInformativeText(informative_text)
-		if text:
-			msg.setText(text)
-
-		msg.setStandardButtons(buttons)
-		msg.setDefaultButton(default_button)
-		msg.setIcon(QtGui.QMessageBox.Question)
-		sizeHint = msg.sizeHint()
-		msg.resize(sizeHint)
-		if move_to_widget:
-			msg.move(moveTo.mapToGlobal(move_to_widget.pos()))
-		if move_to_cursor:
-			cpos = QtGui.QCursor.pos()
-			msg.move(QtCore.QPoint(cpos.x() - sizeHint.width()/2, cpos.y()))
-		x = msg.exec_()
-		return x
-
-	def _show_messagebox(self, level, message, title=''):
-		import qshot.qt.widgets.dialogs as dialogs
-		dialogs.showMessageBox(self.window, level, message, title)
-
-	def show_info(self, message, title=''):
-		self._show_messagebox('info', message, title)
-
-	def show_warning(self, message, title=''):
-		self._show_messagebox('warn', message, title)
-
-	def show_error(self, message, title='', raise_exception=False, report_exception=True):
-		if isinstance(message, Exception):
-			if not title:
-				self._show_messagebox('critical', message.message,
-				                      message.__class__.__name__)
-			else:
-				self._show_messagebox('critical', repr(message), title)
-		else:
-			self._show_messagebox('critical', message, title)
-
-		if isinstance(message, Exception):
-			if raise_exception:
-				self.app.raise_exception(message)
-			elif report_exception:
-				self.app.report_exception()
-		else:
-			if raise_exception:
-				raise exception(message)
-			elif report_exception:
-				self.app.report_message(message, level='warn')
-
-	def show_traceback(self, exception, raise_exception=False):
-		"""
-		Show a big and scary dialog to the user displaying a complete traceback
-		and the exception text. Then re-raise the actual exception.
-		"""
-		# todo: Show a slightly more friendly gui, with traceback text hidden by default.
-		from qshot.qt import QtGui
-		exception_message = unicode(exception)
-		message = unicode('%s: %s' % (exception.__class__.__name__, exception_message))
-
-		from qshot.lib.error_handling import stacktrace
-		stack = stacktrace(exception)
-
-		if 'stacktrace_window' not in self.registry.things:
-			import qshot.programs.dragon.create_take_gui as crui
-			dlg = crui.AngryBobby(self.window)#, showDialog=False)
-			dlg.resize(700, 350)
-			self.registry.things['stacktrace_window'] = dlg
-
-		dlg = self.registry.things['stacktrace_window']
-		dlg.update(exception.__class__.__name__, exception_message, '\n'.join(stack))
-		dlg.show()
-
-		self.app.raise_exception(exception)
-
-	def hidePopupThing(self):
-		if self.registry.things['popupThing']:
-			from qshot.qt import isdeleted
-			if not isdeleted(self.registry.things['popupThing']):
-				self.registry.things['popupThing'].hide()
-				self.registry.things['popupThing'].deleteLater()
-
-	def showPopupThing(self, message, timeout=4000, parent=None,
-	                   underMouse=False, point=None, dev=False,
-	                   closable=False, undoable=False, undo_callback=None):
-		# Moved from Qshot MainWindow
-		##self._log.debug('')
-		from qshot.qt import QtCore
-		import qshot.qt.gpl.message as pop
-		window = self.app.window
-		self.hidePopupThing()
-
-		if not message:
-			# just keep popup hidden
-			return None
-		if dev and 'qshot-dev' not in __file__:
-			return # huh?
-
-		if timeout<100:
-			warnings.warn('popup timeout is in microseconds')
-
-		if isinstance(message, (list,tuple)):
-			message = '<br>'.join(message)
-
-		if closable or undoable:
-			message += ' <img src=":/icons/transparent.png"> '
-			if undoable:
-				message += '<a href="Undo">Undo</a> <img src=":/icons/transparent.png"> '
-			if closable:
-				message += '<a href="X"><img src=":/icons/close.png"></a>'
-
-		if underMouse or point not in (None,False):
-			parent = parent or window
-			popup = pop.PopupMessageWidget(parent)
-			popup.showMessage(message, timeout=timeout)
-			if point is not None:
-				point = parent.mapFromGlobal(point)
-				popup.updatePosition(point=point)
-			else:
-				popup.updatePosition(underMouse=True)
-			self.registry.things['popupThing'] = popup
-
-		else:
-			# Fix later: this will only work with Qshot mainWindow
-			parent = parent or window.gui.top_navBar_scrollAreaWidgetContents#.centralWidget()
-			popup = pop.PopupMessageWidget(parent)
-			popup.showMessage(message, timeout=timeout)
-			left_pos = (parent.width()/2) - (popup.width()/2)
-			popup.updatePosition(QtCore.QPoint(left_pos, 10))
-
-		self.registry.things['popupThing'] = popup
-
-		if undoable and undo_callback:
-			popup.linkActivated.connect(lambda *x: self.showPopupThing(''))
-			popup.linkActivated.connect(undo_callback)
-		return popup
-
-	def __misc_gui(self): pass
-
-	def setBusyCursor(self, restore=None, widget=None):
-		"""Set the cursor to BusyCursor on App's window. Optionally run a timer
-		that restores to ArrowCursor after given amount of time (in milliseconds),
-		in case something fails in the calling code, so that the cursor is never
-		restored there"""
-		from qshot.qt import Qt, QtCore
-		if widget is None:
-			widget = self.window
-		widget.setCursor(Qt.BusyCursor)
-		if restore:
-			if not isinstance(restore, int):
-				raise TypeError('restore argument must be int')
-			if restore < 10:
-				print('Application.setBusyCursor(): Maybe you should try milliseconds')
-			QtCore.QTimer.singleShot(restore,
-			                         lambda: widget.setCursor(Qt.ArrowCursor))
-
-	def setArrowCursor(self, widget=None):
-		from qshot.qt import Qt
-		if widget is None:
-			widget = self.window
-		widget.setCursor(Qt.ArrowCursor)
-
-	def apply_dark_scheme(self, *args, **kwargs):
-		warnings.warn('apply_dark_scheme will be deprecated')
-		import qshot
-		import qshot.qt.style
-		qshot.qt.style.applyQshotStyle()
-
-	def set_widget_stylesheet(self, name, widget, *args, **kwargs):
-		import weakref
-		import qshot.config._stupid_gui_config
-
-		if qshot.config._stupid_gui_config.SCHEME == 'light':
-			import qshot.qt.style.stylesheet.light_stylesheet as stylesheet
-		else:
-			import qshot.qt.style.stylesheet.dark_stylesheet as stylesheet
-
-		# This is too much: Register the widget so that we can dynamically change the stylesheet.
-		# Im sure we should use a global stylesheet for this and just reapply it
-		# Deal with later - keeping this as a reminder
-		styled = self.registry.styled_widgets
-		styled.setdefault(name, {})
-		if str(widget) not in styled[name]:
-			styled[name][str(widget)] = [weakref.proxy(widget), None]
-
-		if name in ('greyButton', 'greyButton2', 'blueButton'):
-			import qshot.qt.style.config.color as colorconf
-			style = colorconf.BUTTON_CSS[name]
-		else:
-			style = getattr(stylesheet, name, None)
-
-		if not style:
-			warnings.warn('No stylesheet named %s exists' % name)
-		else:
-			if callable(style):
-				style = style(*args, **kwargs)
-			widget.setStyleSheet(style)
-		self.registry.styled_widgets[name][str(widget)][1] = style
-		return style
-
-	# debug things
-	def show_shell(self):
-		'''Add a spyderlib internalShell'''
-		# todo: Use Maya Scripteditor inside Maya?
-		# todo: support blur banana?
-		import qshot
-		qshot.ROOT
-		if not any(['spyderlib-py26' in p for p in sys.path]):
-			sys.path.append(qshot.ROOT_EXTERNAL+'/spyderlib-py26')
-		#commands = commands or ['from pprint import pprint']
-		#try:
-		import spyderlib.widgets.internalshell as shell
-	##	except:
-	##		parent.dialog('Error', 'spyderlib is not installed')
-	##		return
-
-		if 'shell' not in self.registry.things:
-			import qshot
-			import qshot.icons2 as qicons
-			#parent.dockWidget = QtGui.QDockWidget("Python Shell")
-
-			#import qshot.qt.all as q
-			from qshot.qt import QtGui, QtCore, Qt
-			window = QtGui.QMainWindow(self.window)
-			window.resize(600, 500)
-			window.setWindowTitle("Qshot Shell")
-			window.setWindowIcon(qicons.icons.command_prompt_16.QIcon)
-
-			widget = QtGui.QWidget(window)
-			lay = QtGui.QVBoxLayout()
-			widget.setLayout(lay)
-			window.setCentralWidget(widget)
-			widget.setContentsMargins(0,0,0,0)
-			lay.setContentsMargins(0,0,0,0)
-
-			shellWidget = shell.InternalShell(window,
-				                              namespace = self._shell_globals(),
-				                              commands = ['refreshGlobals(True)'])
-			self.window.shellWidgetPythonSPYDER = shellWidget
-			lay.addWidget(shellWidget)
-
-			butt = QtGui.QPushButton("Refresh Globals")
-			butt.clicked.connect(self._shell_globals)
-			lay.addWidget(butt)
-			#parent.dockWidget.setWidget(parent.pythonShell)
-
-			#dockArea = 2 # http://developer.qt.nokia.com/doc/qt-4.8/qt.html#DockWidgetArea-enum
-			#parent.window.addDockWidget(Qt.DockWidgetArea(dockArea), parent.dockWidget)
-			window.show()
-			self.registry.things['shell'] = window
-
-	def show_scripteditor(self):
-		# Add a Shotgun Console widget
-		if 'scripteditor' not in self.registry.things:
-			import qshot.qt.tank.qshot_console as cons
-			self.registry.things['scripteditor'] = cons.showInQshot(self.window, self.app)
-		self.registry.things['scripteditor'].show()
-		return self.registry.things['scripteditor']
-
-
-	def __debug_stuff(self): pass
-
-	def orphan_widgets(self, print_=True):
-		widgets = []
-		from qshot.qt import QtGui
-		for x in QtGui.QApplication.topLevelWidgets():
-			if not isinstance(x, (QtGui.QMenu, QtGui.QMainWindow)):
-				if print_:
-					print(str(x).ljust(60,'.')+x.objectName())
-				widgets.append(x)
-		if not print_:
-			return widgets
-
-	def _shell_globals(self, print_=False):
-		import qshot
-		glob = {
-		    'qshot':  qshot,
-		    'gui':    self,
-		    'qs':     self.app,
-		    'app':    self.app,
-		    'window': self.window,
-		    'refreshGlobals': self._shell_globals
-		}
-		if print_:
-			print ('Welcome to the Qshot Shell.'
-			       '\nA couple of globals - press the Refresh Globals button to update:'
-			       '\napp ({app})'
-			       '\ngui ({app})'
-			       '\nwindow ({window})').format(**glob)
-		return glob
-
-	def build_reload_button(self):
-		import qshot.lib.debug
-		return qshot.lib.debug.build_reload_button(self.window)
-
-	def build_wing_button(self, parent=None):
-		import qshot.lib.debug
-		return qshot.lib.debug.build_wing_button(parent or self.window)
-
-	_vlc_widget = None
-	_destroy_vlc = True
-	def vlc_widget(self, parent):
-		parent = self.window#.centralWidget()
-		if self._destroy_vlc:
-			import qshot.qt.mediaviewer.vlc.gui as vlcgui
-			widget = vlcgui.PlayerWidget(parent, self)
-			return widget
-		elif not self._vlc_widget:
-			import qshot.qt.mediaviewer.vlc.gui as vlcgui
-			self.__class__._vlc_widget = vlcgui.PlayerWidget(parent, self)
-		return self._vlc_widget
-
-	def data_changed(self, **args):
-		# Do stuff after Api.set_column_value etc has been called.
-		# Not sure what to do with this yet.
-		pass
 
 Application._gui_class = Gui
 
@@ -1285,37 +683,20 @@ def restart_app(current):
 			widget.note_signal.disconnect()
 			widget.note_signal.connect(lambda x: appi.execute_command(x))
 	current.__dict__ = {}
-
 	return appi
-
-def app_factory(id, window, appplication_class=Application):
-	fuckApp = appplication_class(parent_widget=window,
-	                             id=ConfigTestWindow.__id__)
-	import qshot.gui.main_config as main_config
-	conf = main_config.GuiConfig(None, fuckApp)
-	if window:
-		qshot.core.connect_to_app2(window, fuckApp, name)
-		fuckApp.window = window
-	return fuckApp
 
 def _init_class(name, app, **kwargs):
 	# trying out a few things - factory and such
 	if name not in app._classes:
-		if name.capitalize() not in  globals() and name=='registry':
+		if name.capitalize() not in globals() and name=='registry':
 			cls = app._classes[name] = AppRegistry
 		else:
 			cls = app._classes[name] = globals()[name.capitalize()]
 	elif isinstance(app._classes[name], str):
-		cls = app._classes[name] = globals()[name.capitalize()]
+		if name=='debug':
+			cls = globals()['DebugHelpers']
+		else:
+			cls = app._classes[name] = globals()[name.capitalize()]
 	else:
 		cls = app._classes[name]
 	return cls(app, **kwargs)
-##			cls.__id__ = id
-##		return object.__new__(cls)
-
-##if __name__=='__main__':
-##	context = Context(['Project', u'elias', 1001],
-##	                  ['Asset', u'big_blinky', 6632], [], [],
-##	                  'look', 'N:/elias/asset/char/big_blinky/look/dev/big_blinky_look.ma')
-##	context2 = eval("Context(['Project', u'elias', 1001], ['Asset', u'big_blinky', 6632], [], [], 'look', 'N:/elias/asset/char/big_blinky/look/dev/big_blinky_look.ma')")
-##	assert context.__repr__() == context2.__repr__()

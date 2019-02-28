@@ -5,8 +5,8 @@ import warnings
 from warnings import warn
 ttm = time.time
 
-import qshot.loggers as _loggers
-_LOGNAME = _loggers.get_logname(__file__)
+import qshot.loggers2 as _loggers
+_LOGNAME = _loggers.getLogName(__file__)
 _time_load = _loggers._time_load
 
 from qshot.qt import QtCore, QtGui, BlockAppSignals
@@ -190,7 +190,7 @@ class PanelManager(object):
 
 
 class LazyWidget(QtGui.QWidget):
-	__log = _loggers.register_logger(_LOGNAME+'.LazyWidget')
+	__log = _loggers.getLogger(_LOGNAME+'.LazyWidget')
 
 	def __init__(self, parent, build_method):
 		super(LazyWidget, self).__init__(parent)
@@ -220,7 +220,7 @@ class LazyWidget(QtGui.QWidget):
 
 
 class EntityPage_Gui(object):
-	__log = _loggers.register_logger(_LOGNAME+'.EntityPage_Gui')
+	__log = _loggers.getLogger(_LOGNAME+'.EntityPage_Gui')
 
 	def __init__(self, page, APPX, parentName2018):
 		self.page = page
@@ -659,7 +659,7 @@ class EntityPage_Gui(object):
 		if self.isSubTab():
 			self.page.widget.setContentsMargins(7,10,0,0)
 		else:
-			if qshot.config.debug2.PAGESET_TEST:
+			if qshot.config.beta.PAGESET_TEST:
 				self.page.widget.setContentsMargins(0,0,0,0)
 			else:
 				self.page.widget.setContentsMargins(7,0,0,0)

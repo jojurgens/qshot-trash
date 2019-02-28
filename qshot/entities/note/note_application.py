@@ -24,25 +24,25 @@ from qshot import Path
 from qshot.qt import QtCore, QtGui
 
 if __name__=='__main__':
-	from _qshot_bootstrap import _show_splashscreen
+	from _init_qt import _show_splashscreen
 	qapp, splashscreen = _show_splashscreen('notes.jpg')
-	import qshot.loggers
-	if qshot.loggers.LOGLEVEL > qshot.loggers._LEVELS['NAG']:
-		qshot.loggers.LOGLEVEL = qshot.loggers._LEVELS['NAG']
+	import qshot.loggers2
+	if qshot.loggers2.LOGLEVEL > qshot.loggers2._LEVELS['NAG']:
+		qshot.loggers2.LOGLEVEL = qshot.loggers2._LEVELS['NAG']
 
 import qshot.api.note as api_note
 import qshot.entities.note.__init__ as note_init
 import qshot.entities.note.note_sidepanel as note_sidepanel
 import qshot.entities.note.note_scratch as note_scratch
 
-from qshot.loggers import register_logger
-_LOGNAME = note_init.get_logname(__file__)
+from qshot.loggers2 import getLogger
+_LOGNAME = note_init.getLogName(__file__)
 
 class NoteApplicationSignals(QtCore.QObject):
 	note_updated = QtCore.Signal(str, list)
 
 class NoteContext(qshot.context.Context):
-	_log = register_logger(_LOGNAME+'NoteContext')
+	_log = getLogger(_LOGNAME+'NoteContext')
 
 	def __init__(self, entity, notes=None, current_note=None,
 	             app=None, force_include_notes=None):
@@ -166,7 +166,7 @@ class NoteContext(qshot.context.Context):
 
 
 class NoteApplication(qshot.core.Application):
-	_log = register_logger(_LOGNAME+'.NoteApplication')
+	_log = getLogger(_LOGNAME+'.NoteApplication')
 
 	def __init__(self, parent_app=None, parent_widget=None, projectname='', id_2018=None):
 		self._log.info('NoteApplication(%s, %s' % (parent_app, parent_widget))
@@ -475,7 +475,7 @@ class NoteGuiApp(NoteApplication):
 	# This is *not* the same as `qshot.core.application.Gui` - which is a
 	# collection of gui related methods owned by the app
 
-	_log = register_logger(_LOGNAME+'NoteGuiApp')
+	_log = getLogger(_LOGNAME+'NoteGuiApp')
 
 	def __init__(self, config_page=None, parent_app=None,
 	             parent_widget=None, projectname='', id_2018=None):
@@ -738,7 +738,7 @@ class NoteGuiApp(NoteApplication):
 
 
 class Attachments(object):
-	_log = register_logger(_LOGNAME+'.Attachments')
+	_log = getLogger(_LOGNAME+'.Attachments')
 
 	def __init__(self, app):
 		self.app = app # APP OK 2018-10-27

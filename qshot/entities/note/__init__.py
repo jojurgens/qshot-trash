@@ -1,4 +1,4 @@
-import qshot.loggers as _loggers
+import qshot.loggers2 as _loggers
 LOTSALOG = True#_loggers.LOGLEVEL <= _loggers._LEVELS['NAG']
 
 LOTSALOG_AND_THEN_SOME = False
@@ -16,7 +16,7 @@ REFRESH_CONTEXT_REFACTOR_2 = False
 import qshot as _qshot
 from qshot import Path as _Path
 
-def get_logname(path):
+def getLogName(path):
 	return 'qshot.NOTE.' +  _Path(path).stem
 
 

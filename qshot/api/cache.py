@@ -11,8 +11,8 @@ from . import _base
 from . import db
 import qshot.sql.model as m
 
-import qshot.loggers as _loggers
-LOG = _loggers.register_logger(_loggers.get_logname(__file__))
+import qshot.loggers2 as loggers
+LOG = loggers.getLogger(loggers.getLogName(__file__))
 
 class CachedEntity(BasicDict):
 	def __init__(self, *args, **kwargs):
@@ -441,7 +441,7 @@ class ProjectCache(object):
 		SELECT  prj.id, COUNT(e.id) AS entity_count FROM {0} AS prj
 		   LEFT JOIN %s AS e ON e.project_id = prj.id
 		   WHERE e.status != 'omt'
-		   GROUP BY  prj.id ORDER BY entity_count DESC'''.format(whore('Project'))
+		   GROUP BY  prj.id ORDER BY entity_count DESC'''.format('Project')
 		key = 'count_' + entity_type.lower()
 		if key not in self.__dict__ or refresh:
 			result = db.execute(query % entity_type.lower(),

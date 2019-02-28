@@ -28,6 +28,8 @@ class _Base(object):
 	             APPX = None,
 	             debugColor = 'green',
 	             **kwargs):
+		if APPX:
+			qshot.RAISE_HELL('qtwidgets app')
 
 		kwargs.update(locals())
 		del(kwargs['self'], kwargs['kwargs'])
@@ -62,9 +64,6 @@ class _Base(object):
 
 		if fixedSize:
 			self.setFixedSize(*fixedSize)
-
-		if APPX:
-			APPX.registry.qtwidgets[objectName] = self
 
 		if DRAW_OBJECTNAME:
 			self.setMouseTracking(True)

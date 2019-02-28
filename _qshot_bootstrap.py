@@ -1,9 +1,9 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime
 
-__version__ = '3.0-beta45g'
+__version__ = '3.0-beta46'
 __detailed_version__ = __version__ # backwards compatibility hack
-__doc_version__ = '3.0-beta45f'
+__doc_version__ = '3.0-beta46'
 __previous_version__ = '3.0-beta42c'
 
 __author__ = 'Jo Jurgens'
@@ -28,7 +28,7 @@ if 'qshot-dev' in __file__.lower():
 	__qscripts_version__ = 'dev'
 
 # =============================================================================
-# Logging settings - most of this is set up by qshot.loggers, but there are a
+# Logging settings - most of this is set up by qshot.loggers2, but there are a
 # few things we want to do as early as possible in the application lifecycle
 STDOUT_TO_LOGGING = False
 
@@ -65,9 +65,9 @@ _IS_NUKE = 'nuke' in _executable
 _IS_RV = 'rv' in _executable
 SCHEME = 'dark'
 _PLASTIQUE = True
+ERRORLOGGER = 'rollbar'
 del(_executable)
 # =============================================================================
-
 
 from _init_qt import  (QT_VERSION, ROOTDIR, _PYQT, _PYQT4, _PYQT5, _PYSIDE1,
                        _PYSIDE2, _PYSIDE, _QT5, _AVOID_QT5_ERRORS, _QWEBVIEW)
@@ -187,7 +187,8 @@ def _import_sqlalchemy():
 def parse_args():
 	import argparse
 	parser = argparse.ArgumentParser()
-	parser.add_argument("-logging", nargs='?', default='0')
+	parser.add_argument("-logging", nargs='?', default='0',
+	                    help='Log level pass 1 for all, 10 for debug, etc')
 	parser.add_argument("-style", nargs='?', default='qshot')
 
 	return {

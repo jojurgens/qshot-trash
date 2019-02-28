@@ -7,9 +7,9 @@ from qshot.config.tasks.step import STEPS3
 import qshot.apps.published.lib as lib
 import qshot.apps.published.paths as paths
 
-import qshot.loggers as _loggers
-_LOGNAME = _loggers.get_logname(__file__)
-LOG = _loggers.register_logger(_LOGNAME)
+import qshot.loggers2 as _loggers
+_LOGNAME = _loggers.getLogName(__file__)
+LOG = _loggers.getLogger(_LOGNAME)
 
 
 

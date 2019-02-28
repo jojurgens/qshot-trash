@@ -9,8 +9,8 @@ import tempfile
 import re
 import shutil
 from qshot import Path
-from qshot.loggers import register_logger, get_logname
-logger = register_logger(get_logname(__file__))
+from qshot.loggers2 import getLogger, getLogName
+logger = getLogger(getLogName(__file__))
 # from anima import logger
 
 

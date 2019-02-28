@@ -9,20 +9,13 @@ import qshot
 from qshot import Path
 import qshot.core
 from qshot.qt import QtCore, QtGui, Qt
+import qshot.loggers2 as loggers
 import qshot.icons2 as qicons
 import integrator
 import lib
-import qshot.loggers as _loggers
 import publish_scratch
 from constants import HOOKS
 
-##def refresh():
-##	reload(integrator)
-##	#reload(lib)
-##	reload(publish_scratch)
-
-
-_LOGNAME = _loggers.get_logname(__file__)
 MAYA = 'maya' in sys.executable
 if MAYA:
 	FAKE_MAYA = False
@@ -33,12 +26,13 @@ else:
 FILE_NOT_REGISTERED = 'FILE_NOT_REGISTERED'
 SNAPSHOT_SAVE_FIRST = True
 ZIP_SUBPROCESS = True
+_LOGNAME = loggers.getLogName(__file__)
 
 if MAYA:
 	import pymel.all as p
 
 def _tooltip(command, text):
-	if qshot.beta.DEV:
+	if qshot.DEV:
 		return '<b>%s</b><br>%s <font color=grey># 83471</font>' % (command, text)
 	return text
 
@@ -151,7 +145,7 @@ _ACTIONS = {
 
 class CommandManager(QtCore.QObject):
 	"""Not actually an action, but using Qt signals, so has to be QObject. This gonna be refactored"""
-	__log = _loggers.register_logger(_LOGNAME+'.Manager')
+	_log = loggers.getLogger(_LOGNAME+'.Manager')
 	something_happened = QtCore.Signal(str, dict)
 
 	def __init__(self, widget, APPX):
@@ -205,7 +199,7 @@ class CommandManager(QtCore.QObject):
 			yield row
 
 	def _execute_command(self, operation, filepath, context):
-		self.__log.debug(operation)
+		self._log.debug(operation)
 
 		if operation.startswith('register'):
 			result =  self.register_file(filepath, context, operation)
@@ -255,13 +249,13 @@ class CommandManager(QtCore.QObject):
 
 
 	def integrator_open_file(self, filepath, context):
-		self.__log.nag(filepath)
+		self._log.nag(filepath)
 		self._execute_command(HOOKS.open_file, filepath, context)
 
 
 	def integrator_launch_file(self, filepath, context=None):
 		# this command has no context, but we allow passing it, to make life easier
-		self.__log.nag(filepath)
+		self._log.nag(filepath)
 		if context:
 			warnings.warn('The `%s` command has no context' % HOOKS.launch_file)
 		self._execute_command(HOOKS.launch_file, filepath, None)
@@ -270,7 +264,7 @@ class CommandManager(QtCore.QObject):
 	def integrator_create_file(self, filepath, context):
 		# If trying to open a file that does not exist...
 		# OpenCommand.execute() > self._manager.integrator_create_file(path, context)
-		self.__log.nag(filepath)
+		self._log.nag(filepath)
 		created_scene = self._execute_command(HOOKS.create_file,
 		                                      filepath, context)
 		if created_scene:
@@ -281,7 +275,7 @@ class CommandManager(QtCore.QObject):
 		# Called when CreateCommand.shit_created is emitted, after that class has created a file
 
 		# `something_happened` refreshes the gui
-		self.__log.debug(filepath)
+		self._log.debug(filepath)
 		self.something_happened.emit('create_default_file',
 		                             {'filepath':filepath,
 		                              'context':context})
@@ -290,7 +284,7 @@ class CommandManager(QtCore.QObject):
 
 	def register_file(self, filepath, context, operation=HOOKS.register_default_file,
 	                  show_thumbnail_dialog=True, message=''):
-		self.__log.nag(filepath)
+		self._log.nag(filepath)
 		filepath = filepath or context.filepath
 		command = self._commands[operation]
 		return command.execute(filepath, context, operation, show_thumbnail_dialog, message)
@@ -344,7 +338,7 @@ class CommandManager(QtCore.QObject):
 class Command(QtCore.QObject):
 	"""Not actually an action, but uses Qt signals, so it has to be a
 	QObject instance. This gonna be refactored"""
-	__log = _loggers.register_logger(_LOGNAME+'.Command')
+	_log = loggers.getLogger(_LOGNAME+'.Command')
 
 	def __init__(self, widget, manager, APPX, integrator, operation='', **kwargs):
 		if not widget:
@@ -361,14 +355,14 @@ class Command(QtCore.QObject):
 		self._name = self.__class__.__name__
 		self.DICT = self.__dict__
 
-		self.__log.nag(self._name)
+		self._log.nag(self._name)
 
 	def raise_exception(self, err):
-		self.__log.error(repr(err))
+		self._log.error(repr(err))
 		raise type(err), err, sys.exc_info()[2]
 
 	def execute(self, filepath, context):
-		self.__log.info('%s - %s' % (filepath, context))
+		self._log.info('%s - %s' % (filepath, context))
 		self.result = self._integrator.execute(self._operation, filepath,
 		                                       context, self._options)
 		return self.result
@@ -376,10 +370,10 @@ class Command(QtCore.QObject):
 
 
 class OpenCommand(Command):
-	__log = _loggers.register_logger(_LOGNAME+'.OpenCommand')
+	_log = loggers.getLogger(_LOGNAME+'.OpenCommand')
 
 	def execute(self, path, context, errors='interactive'):
-		self.__log.info('%s %s' % (path, context))
+		self._log.info('%s %s' % (path, context))
 		if Path(path).exists():
 			self._integrator.execute(self._operation, path, context)
 			return True
@@ -400,7 +394,7 @@ class OpenCommand(Command):
 ##		try:
 ##			self._integrator.execute(HOOKS.open_file, path, context)
 ##		except integrator.IntegratorFileMissingError as err:
-##			self.__log.info("ERROR: self._integrator.execute(HOOKS.open_file, path, context)")
+##			self._log.info("ERROR: self._integrator.execute(HOOKS.open_file, path, context)")
 ##			if self.parent()\
 ##			   and errors=='interactive'\
 ##			   and  (integrator._check_error_message(str(err), 'file_and_folder_missing')\
@@ -422,7 +416,7 @@ class OpenCommand(Command):
 
 
 	def _offer_to_create_file(self, path, context):
-		self.__log.debug('%s %s' % (path, context))
+		self._log.debug('%s %s' % (path, context))
 		reply = QtGui.QMessageBox.question(self.parent(),
 				                           'File Missing',
 				                           ("File does not exist:\n'%s'"
@@ -434,19 +428,19 @@ class OpenCommand(Command):
 
 	def on_shit_created(self, filepath, context, command):
 		# bump the signal upstairs
-		self.__log.debug('%s %s %s' % (path, context, command))
+		self._log.debug('%s %s %s' % (path, context, command))
 		super(OpenCommand, self).on_shit_created(filepath, context, command)
 		self.execute(path, context, 'strict')
 
 
 class CreateCommand(Command):
-	__log = _loggers.register_logger(_LOGNAME+'.CreateCommand')
+	_log = loggers.getLogger(_LOGNAME+'.CreateCommand')
 	shit_created = QtCore.Signal(str, object) # filepath, context
 
 	def execute(self, filepath, context):
 		# If trying to open a file that does not exist...
 		# OpenCommand.execute() > self._manager.integrator_create_file(path, context)
-		self.__log.info('%s - %s' % (filepath, context))
+		self._log.info('%s - %s' % (filepath, context))
 		filepath = Path(filepath)
 		if filepath.exists():
 			self.appx.gui.show_info('File already exists: %s' % filepath)
@@ -457,7 +451,7 @@ class CreateCommand(Command):
 
 
 class _SnapShot_Register_base(Command):
-	__log = _loggers.register_logger(_LOGNAME+'._SnapShot_Register_base')
+	_log = loggers.getLogger(_LOGNAME+'._SnapShot_Register_base')
 	_screengrabWindowTitle = ''
 ##	def __init__(self, *args, **kwargs):
 ##		super(_SnapShot_Register_base, self).__init__(*args, **kwargs)
@@ -471,7 +465,7 @@ class _SnapShot_Register_base(Command):
 
 	def execute(self, filepath, context, operation='',
 	            show_thumbnail_dialog=True, message=''):
-		self.__log.info('op=%s %s %s' % (operation, filepath, context))
+		self._log.info('op=%s %s %s' % (operation, filepath, context))
 		assert show_thumbnail_dialog is None or isinstance(show_thumbnail_dialog, bool)
 		assert message is None or isinstance(message, basestring)
 		self.filepath = filepath
@@ -498,7 +492,7 @@ class _SnapShot_Register_base(Command):
 	SCREENGRAB = False
 
 	def _show_thumbnail_dialog(self, message=''):
-		self.__log.debug('')
+		self._log.debug('')
 ##		if not MAYA:
 ##			self._do_it('', '')
 ##			# dev branch:
@@ -560,7 +554,7 @@ class _SnapShot_Register_base(Command):
 	def _on_start_grab(self, dialog):
 		if not self.SCREENGRAB:
 			return
-		self.__log.debug('')
+		self._log.debug('')
 		dialog.hide()
 		self.parent().hide()
 		self.parent().setWindowOpacity(0)
@@ -573,7 +567,7 @@ class _SnapShot_Register_base(Command):
 ##		                 imageFormat='jpeg')
 
 	def _on_end_grab(self, dialog):
-		self.__log.debug('')
+		self._log.debug('')
 		self.parent().show()
 		self.parent().setWindowOpacity(100)
 		dialog.show()
@@ -584,7 +578,7 @@ class _SnapShot_Register_base(Command):
 
 
 	def validate(self, operation, filepath, context, quiet=False):
-		self.__log.debug('%s, %s, %s' % (operation, filepath, context))
+		self._log.debug('%s, %s, %s' % (operation, filepath, context))
 		# make sure the file actually exists
 		if not Path(filepath).exists():
 			self.appx.gui.show_error('File does not exist or is not accessible')
@@ -610,13 +604,13 @@ class _SnapShot_Register_base(Command):
 
 
 class RegisterCommand(_SnapShot_Register_base):
-	__log = _loggers.register_logger(_LOGNAME+'.RegisterCommand')
+	_log = loggers.getLogger(_LOGNAME+'.RegisterCommand')
 	_screengrabWindowTitle = 'Register File'
 
 	def execute(self, filepath, context, operation,
 	            show_thumbnail_dialog=True,
 	            message=''):
-		self.__log.info('%s %s %s' % (operation, filepath, context))
+		self._log.info('%s %s %s' % (operation, filepath, context))
 		self.operation = operation
 		if not self.validate('register', filepath, context):
 			return False
@@ -625,11 +619,11 @@ class RegisterCommand(_SnapShot_Register_base):
 
 
 	def _do_it(self, message, thumbnail_path, *x):
-		self.__log.debug('%s - %s' % (message, thumbnail_path))
+		self._log.debug('%s - %s' % (message, thumbnail_path))
 		# todo: context should be passed here, you know
 		# todo: Make snapshot of initial register?
 
-		self.__log.debug('accept SaveSnapShotDialog')
+		self._log.debug('accept SaveSnapShotDialog')
 		self.appx.gui.setBusyCursor()
 
 		from qshot.lib.qpath import FILETYPES_IMAGE
@@ -650,7 +644,7 @@ class RegisterCommand(_SnapShot_Register_base):
 		                                       'filepath': self.filepath})
 
 ##	def register(self, message, thumbnail_path):
-##		self.__log.debug('%s - %s' % (message, thumbnail_path))
+##		self._log.debug('%s - %s' % (message, thumbnail_path))
 ##		import publish_scratch
 ##		reload(publish_scratch)
 ##		pub_record = \
@@ -674,11 +668,11 @@ C:\qvisten_pipeline\qscripts_local\qscripts\apps\maya-packages\svn_integration\s
 	}
 """
 class SnapShotCommand(_SnapShot_Register_base):
-	__log = _loggers.register_logger(_LOGNAME+'.SnapShotCommand')
+	_log = loggers.getLogger(_LOGNAME+'.SnapShotCommand')
 	_screengrabWindowTitle = 'Save Snapshot'
 
 	def execute(self, filepath, context):
-		self.__log.info('%s - %s' % (filepath, context))
+		self._log.info('%s - %s' % (filepath, context))
 		validate = self.validate('save_snapshot', filepath, context, quiet=True)
 		if validate == FILE_NOT_REGISTERED:
 			reply = self.appx.gui.show_question2('File must be added to the database '
@@ -696,7 +690,7 @@ class SnapShotCommand(_SnapShot_Register_base):
 
 
 	def _do_it(self, message, thumbnail_path, save_file=SNAPSHOT_SAVE_FIRST):
-		self.__log.debug('%s - %s' % (message, thumbnail_path))
+		self._log.debug('%s - %s' % (message, thumbnail_path))
 		"""
 		Save the file, copy it to the snapshot folder, zip it and delete the copy.
 		Finally, call register() to add a db entry"""
@@ -729,7 +723,7 @@ class SnapShotCommand(_SnapShot_Register_base):
 
 
 	def register(self, message, thumbnail_path):
-		self.__log.debug('%s - %s' % (message, thumbnail_path))
+		self._log.debug('%s - %s' % (message, thumbnail_path))
 		print 'basj'
 
 		pub_record = \
@@ -745,7 +739,7 @@ class SnapShotCommand(_SnapShot_Register_base):
 
 
 	def _compress(self, qt_thread=ZIP_SUBPROCESS):
-		self.__log.debug('')
+		self._log.debug('')
 		import os, time
 		tm = time.time()
 		zip_command = r'"C:\Program Files\7-Zip\7z.exe" a -t7z {0}.7z {0}'.format(self.snapshot_dir)
@@ -787,7 +781,7 @@ class SnapShotCommand(_SnapShot_Register_base):
                % (round(time.time()-self._time, 3),
 		          round(self.filepath.size_kb()/1024, 2),
                   round(self.snapshot_compressed.size_kb()/1024, 2)))
-		self.__log.debug('compressed file: %s' % self.snapshot_file)
+		self._log.debug('compressed file: %s' % self.snapshot_file)
 		self.logEntry(msg, filepath=self.snapshot_file)
 
 		self.register(self._message, self._thumbnail_path)
@@ -799,7 +793,7 @@ class SnapShotCommand(_SnapShot_Register_base):
 
 
 class SaveAsCommand(Command):
-	__log = _loggers.register_logger(_LOGNAME+'.SaveAsCommand')
+	_log = loggers.getLogger(_LOGNAME+'.SaveAsCommand')
 
 	def execute(self, filepath, context):
 		filepath = Path(filepath)
@@ -824,30 +818,30 @@ class SaveAsCommand(Command):
 
 
 class ImportCommand(Command):
-	__log = _loggers.register_logger(_LOGNAME+'.ImportCommand')
+	_log = loggers.getLogger(_LOGNAME+'.ImportCommand')
 
 ##	def execute(self, filepath, context):
-##		self.__log.info('%s - %s' % (filepath, context))
+##		self._log.info('%s - %s' % (filepath, context))
 ##		self.result = self._integrator.execute(HOOKS.import_file,
 ##		                                       filepath, context, self._options)
 ##		return self.result
 
 class ReferenceCommand(Command):
-	__log = _loggers.register_logger(_LOGNAME+'.ReferenceCommand')
+	_log = loggers.getLogger(_LOGNAME+'.ReferenceCommand')
 
 
 ##	def execute(self, filepath, context):
-##		self.__log.info('%s - %s' % (filepath, context))
+##		self._log.info('%s - %s' % (filepath, context))
 ##		self.result = self._integrator.execute(self._options['operation'],
 ##		                                       filepath, context, self._options)
 ##		return self.result
 
 
 class RemoveReferenceCommand(Command):
-	__log = _loggers.register_logger(_LOGNAME+'.ReferenceCommand')
+	_log = loggers.getLogger(_LOGNAME+'.ReferenceCommand')
 
 	def execute(self, filepath, context):
-		self.__log.info('%s - %s' % (filepath, context))
+		self._log.info('%s - %s' % (filepath, context))
 		if self.appx.gui.show_question(
 			('Are you sure you want to remove the reference to %s. '
 			 'This can not be undone') % Path(filepath).name):
@@ -858,10 +852,10 @@ class RemoveReferenceCommand(Command):
 
 
 class LaunchFile(Command):
-	__log = _loggers.register_logger(_LOGNAME+'.LaunchFile')
+	_log = loggers.getLogger(_LOGNAME+'.LaunchFile')
 
 	def execute(self, filepath, context):
-		self.__log.info('%s - %s' % (filepath, context))
+		self._log.info('%s - %s' % (filepath, context))
 		from qshot.actions.launch_files import launch_mayafile
 		if context:
 			return launch_mayafile(context.project, filepath)
