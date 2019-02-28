@@ -629,7 +629,23 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 			import weakref
 			self._dialogs[c.DLG_QTAKE].append(weakref.proxy(gui))
 
-		elif what  in ('jump_to', 'jump_to2'):
+		elif what in ('jump_to', 'jump_to2'):
+			# Why do we have both jump_to and jump_to2? Must be some refactor...
+
+			# Oh, I think jump_to is when jumping from sequence to shot page,
+			# or selecting 'Show all shots in Sequenceæ in shot contextmenu,
+			# Then we'll just select the corresponding sequences in the seqlist.
+
+			# When jumping from Versionm Note, Take pages to Shot page,
+			# on the other hand, we need to load specific shots
+			"""
+			('jump_to2', {'what': 'Shot',
+				                  'shot_ids': shot_ids,
+				                  'sequences': sequence_ids})
+		   ('jump_to', {'what': 'Shot',
+		   		        'sequences': [q.sourcedata for q in self.selected]})
+
+			"""
 			if self.pageManager.currentPage().page_type == 'Shot':
 				page = self.pageManager.currentPage()
 			else:
@@ -638,7 +654,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 				                    clear = True,
 				                    after_switch_args = {'cancel_initial_load': True})
 
-			if what=='jump_to':
+			if what in ('jump_to'):
 				seqs = [q for q in args['sequences']]
 				page.sidebar.gui.clearGuiFilters()
 				page.sidebar.accordions['seqlist'].setShowClearButton(True, repaint=True)
@@ -648,9 +664,9 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 				page.loadManager.gigaLoad(caller='jump_to')
 				if args.get('shot_ids'):
 					page.pageGrid.viewManager.selectRowsById(args['shot_ids'],
-						                                       emit_selection_changed = True,
-						                                       highlight = 1000,
-						                                       highlightColor = (56,132,54))
+					                                         emit_selection_changed = True,
+					                                         highlight = 1000,
+					                                         highlightColor = (56,132,54))
 					modelIndexes = page.pageGrid.VIEW.getSelectedIndexes()
 			else:
 				ids = 'id:%s' % ','.join(map(str, args['shot_ids']))

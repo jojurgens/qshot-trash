@@ -641,15 +641,11 @@ class EntityPage(object):
 		sbar._emit_filters_changed()
 
 	def setCustomSearch(self, text):
-		bar = self.sidebar
-		if not bar or not hasattr(bar, 'custom_search_checkbox'):
-			return
-		bar.custom_search_checkbox.setVisible(True)
-		bar.custom_search.setText(text)
-		bar.custom_search_checkbox.setText('Custom Filter')
-		bar.custom_search_checkbox.setChecked(True)
-		bar.accordion_widget.setEnabled(False)
-		bar._emit_filters_changed()
+		self._loadlog.debug(text)
+		searchWidget = self.sidebar.customSearch
+		import qshot.gui.sidebar.sidebar as sb
+		isinstance(searchWidget, sb.CustomSearchWidget)
+		searchWidget.setActive(state=True, text=text)
 
 	def setUrl(self, url):
 		sbar = self.sidebar

@@ -271,6 +271,7 @@ class SideBar(object):
 		self.gui.buildSidebar()
 		self.sideBarWidget = self.gui
 		self.sidebar_filters_changed = self.gui.sidebar_filters_changed
+		self.gui.customSearch.setCustomSearchState.connect(self._setCustomSearch)
 
 		# Eh... so should prefs be applied by each individual box when built, or by SideBar?
 		self.applySidebarSettings()
@@ -283,13 +284,18 @@ class SideBar(object):
 	def __load_and_filters(self): pass
 
 	def get_standard_filters(self, caller=''): # used by task_sidebar
+		#qshot.RAISE_HELL('get_standard_filters')
 		assert isinstance(caller, basestring), TypeError('caller')
 
+		# FIXME issues/76 2019-02-28: custom_search_filter stuff is done by
+		# both SideBar.get_standard_filters() and sidebar_filters.getSidebarFilters().
+		# Should only happen in one place
 		filters = {'custom_search_filter': False}
 		customSearch = getattr(self.gui, 'customSearch', None)
 		if not customSearch:
 			return filters
 		if customSearch.checkBox.isChecked():
+			qshot.RAISE_HELL('custom_search_filter')
 			if customSearch.text().startswith('qshot://'):
 				filters.update({
 				    'url': True,
@@ -299,9 +305,8 @@ class SideBar(object):
 			else:
 				key, value = customSearch.text().split(':')
 				filters.update({
-					'custom_search_filter': True,
 					'conditions': {'operator': 'all',
-					                 'conditions': [[key, 'is', value.split(',')]]}
+				                   'conditions': [[key, 'is', value.split(',')]]}
 					           })
 				return filters
 
@@ -316,8 +321,9 @@ class SideBar(object):
 		return filters
 
 	def getSidebarFilters(self, caller=''): # overridden by task_sidebar
-		self._log.debug('%s-SideBar.get_filters() - called from %s' \
-		           % (self.config_page['page_type'], caller))
+		msg = '%s-SideBar.get_filters() - called from %s' \
+		    % (self.config_page['page_type'], caller)
+		self._log.debug(msg)
 		return sbf.getSidebarFilters(self, caller)
 
 	def hasFilters(self): # SideBar - # overridden by task_sidebar
@@ -333,6 +339,10 @@ class SideBar(object):
 
 		This must be implemented on a child class. Always returns ``None`` by default."""
 		return None
+
+	def _setCustomSearch(self, state):
+		self.accordion_widget.setEnabled(not state)
+		self._emit_filters_changed()
 
 	def __settings(self): pass
 
@@ -445,6 +455,7 @@ class SideBar(object):
 class CustomSearchWidget(QtGui.QWidget):
 	#_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.CustomSearchWidget')
 	_log = loggers2.getLogger('SIDEBAR.CustomSearchWidget')
+	setCustomSearchState = QtCore.Signal(bool)
 
 	def __init__(self, parent):
 		super(CustomSearchWidget, self).__init__(parent)
@@ -467,9 +478,11 @@ class CustomSearchWidget(QtGui.QWidget):
 		layout.addWidget(self.checkBox)
 		layout.addWidget(self.lineEdit)
 
-	def setActive(self, state, blockSignals=True):
+	def setActive(self, state, text, label='Custom Filter', blockSignals=True):
 		self._log.debug('')
-		qth.setValue(self.checkBox, state, blockSignals)
+		qth.setValue(self.checkBox, state, blockSignals=True)
+		qth.setValue(self.lineEdit, text, True)
+		self.setCustomSearchState.emit(True)
 		self.show()
 
 	def isChecked(self):
@@ -477,19 +490,17 @@ class CustomSearchWidget(QtGui.QWidget):
 		return self.checkBox.isChecked()
 
 	def clearCustomSearch(self, *x):
-		"""Disable custom_search checkBox and re-enabole accordion"""
+		"""Disable custom_search checkBox and re-enable accordion"""
 		self._log.debug('')
-		self.parent().accordion_widget.setEnabled(True)
 		self.checkBox.setChecked(False)
 		qth.setValue(self.lineEdit, '', True)
-		QtGui.QApplication.processEvents() # 2015-02-01
-		self.parent()._emit_filters_changed()
+		QtGui.QApplication.processEvents()
 		self.hide()
+		self.setCustomSearchState.emit(False)
 
 	def text(self):
 		#self._log.nag2('')
 		return self.lineEdit.text().strip()
-
 
 def _demo(sidebar_class, config_page, launch=True, **kwargs):
 	import pprint

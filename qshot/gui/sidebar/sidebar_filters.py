@@ -15,12 +15,24 @@ if 1:
 		extraFilters = extraFilters or []
 
 		if self.gui.customSearch.checkBox.isChecked():
+			# FIXME issues/76 2019-02-28: custom_search_filter stuff is done by
+			# both SideBar.get_standard_filters() and sidebar_filters.getSidebarFilters().
+			# Should only happen in one place
 			self._log.debug('custom_search_filter')
+
+			# tried to implement Qshot url system. Doesn't work at all. Keep this for reference:
+			##if customSearch.text().startswith('qshot://'):
+			##	filters.update({
+			##	    'url': True,
+			##		'custom_search_filter': True,
+			##	    c.sidebar_textSearch: customSearch.text()})
+			##	return filters
+
 			key, value = self.gui.customSearch.lineEdit.text().split(':')
 			filters = {
-			    'custom_search_filter': True,
-			    'conditions': {'operator': 'all',
-			                   'conditions': [[key, 'is', value.split(',')]]}
+			    'conditions': {
+			        'operator': 'all',
+			        'conditions': [[key, 'is', value.split(',')]]}
 			}
 			if extraFilters:
 				filters['conditions']['conditions'].extend(extraFilters)

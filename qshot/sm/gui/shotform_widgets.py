@@ -485,9 +485,9 @@ class ShotGroupHackParty(object): # ShotGroupController
 			form.gui.button_loadShotGroup.CLEAR_SEARCH_hackhackhack = False
 
 			sidebar = form.DADDY.DADDY.sidebar
-			sidebar.custom_search_checkbox.setVisible(False)
+			sidebar.customSearch.checkBox.setVisible(False)
 			sidebar.custom_search.setText('')
-			sidebar.custom_search_checkbox.setChecked(False)
+			sidebar.customSearch.checkBox.setChecked(False)
 			sidebar.accordion_widget.setEnabled(True)
 			qth.setValue(self.lineEdit, '', True)
 			sidebar._emit_filters_changed()
