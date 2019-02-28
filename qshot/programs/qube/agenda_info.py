@@ -1,35 +1,47 @@
+"""
+Extract agenda info from Qube jobs with given ids, or all jobs since given date.
+
+Usage: ::
+
+  python agenda_info.py -ids 261622 -csv my_jobs.csv
+
+  python agenda_info.py -oldest 2019-02-27 -csv my_day.csv
+
+"""
+
 from __future__ import print_function, division
 import os, sys, time, imp
 import datetime as dt
 import csv
 import math
 
-# ------------------------------------------------------------------------------
-if __name__=='__main__':
-	x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot':
-		x = os.path.dirname(x)
-	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
-# ------------------------------------------------------------------------------
+try:
+	import qb
+except ImportError:
+	if '32 bit' in sys.version:
+		sys.path.insert(0, r'C:\qvisten_pipeline\python\qube_api')
+	else:
+		if os.path.exists(r'C:\Program Files\pfx\qube\api\python'):
+			sys.path.insert(0, r'C:\Program Files\pfx\qube\api\python')
+		else:
+			sys.path.insert(0, r'C:\qvisten_pipeline\python\qube_api')
 
-import _qb as qb
-import qshot
-from qshot import Path
-import qshot.sql.helpers as sqh
-from qshot.sql.session import SESSION
-import qube_db as qdb
-import arnold_info as arnie
-from util import _magic_datehack
+	import qb
+	sys.path.pop(0)
+	del os, sys
+from qb import query as qb_query
 
 
-def timestamp_to_datetime(tm):
+def _timestamp_to_datetime(tm):
 	if tm == 946702800:
 		# Some Qube jobs have the date set to 2000-01-01. We just ignore those
+		# Usually this means the agenda hasnt finished yet, but I've seen this in
+		# a few other places as well, I think
 		return None
 	else:
 		return dt.datetime.fromtimestamp(tm)
 
-def resolve_shotname(name):
+def _resolve_shotname(name):
 	# Cheap hack
 	try:
 		shotname = name.split(' ')[1].split(' ')[0]
@@ -39,7 +51,7 @@ def resolve_shotname(name):
 		pass
 	return ''
 
-def resolve_version(name):
+def _resolve_version(name):
 	# Cheap hack
 	try:
 		return name.split(' - ')[1].split('[')[0].split('(')[0].strip()
@@ -47,7 +59,7 @@ def resolve_version(name):
 		return ''
 
 HOSTS = None
-def get_hosts():
+def _get_hosts():
 	hosts = dict((h['name'].lower(), h) for h in qb.hostinfo())
 	for name, host in hosts.items():
 		host['type'] = 'cloud' if host['groups']=='linux,cloud' else 'hq'
@@ -88,22 +100,20 @@ def get_hosts():
 def save_agenda_csv(jobs, csvfile='', updated_after=None):
 	global HOSTS
 	if not HOSTS:
-		HOSTS = get_hosts()
+		HOSTS = _get_hosts()
 	rows = []
 	columns = ['id',
 	           'seq',
 	           'shot',
 	           'version',
-	           'name',
+	           'jobname',
 	           'host',
 	           'hosttype',
 	           'cores',
 	           'ghz',
-	           'frame',
+	           'agenda_name',
 	           'status',
-	           'week',
 	           'comprank',
-	           'comprank2',
 	           'timestart',
 	           'timecomplete',
 	           'date',
@@ -112,48 +122,51 @@ def save_agenda_csv(jobs, csvfile='', updated_after=None):
 	           ]
 
 	for job in jobs:
+		if 'agenda' not in job.keys():
+			continue
 		for ag in job['agenda']:
-			timecomplete = timestamp_to_datetime(ag['timecomplete'])
+			timecomplete = _timestamp_to_datetime(ag['timecomplete'])
 			if timecomplete is None:
+				pass
+			elif updated_after and timecomplete < updated_after:
 				continue
-			if updated_after and timecomplete < updated_after:
-				continue
-			host = HOSTS.get(ag['host'].lower(), {})
-			if not host:
-				#if ag['status']=='complete':
-				#	print (ag['host'], job['name'], ag['status'], ag['timecumulative'])
-				continue
+
 			entry = {
 			    'id':             job['id'],
-			    'name':           job['name'],
+			    'agenda_name':    ag['name'],
+			    'jobname':        job['name'],
 			    'status':         ag['status'],
-			    'shot':           resolve_shotname(job['name']),
-			    'version':        resolve_version(job['name']),
+			    'shot':           _resolve_shotname(job['name']),
+			    'version':        _resolve_version(job['name']),
 			    'host':           ag['host'].lower(),
-			    'hosttype':       host.get('type','NOT FD'),
-			    'cores':          host.get('cores', '0'),
-			    'ghz':            host.get('ghz','0'),
-			    'hosttype':       host.get('type','?'),
-			    'hosttype':       host.get('type','?'),
-			    'frame':          int(ag['name']),
 			    'status':         ag['status'],
-			    'comprank':       host.get('comprank'),
-			    'comprank2':      host.get('comprank_rounded'),
-			    'week':           timecomplete.isocalendar()[1],
-			    'date':           timecomplete.strftime('%Y-%m-%d'),
-			    'timecomplete':   timecomplete,
-			    'timestart':      timestamp_to_datetime(ag['timestart']),
+			    'timecomplete':   timecomplete or '',
+			    'timestart':      _timestamp_to_datetime(ag['timestart']) or '',
 			    'cpu_minutes': round(ag['timecumulative'] / 60, 2)
 			}
-			#if entry['timecomplete']:
-			entry['minutes'] = (entry['timecomplete'] - entry['timestart']).seconds / 60
+			if ag['host']:
+				host = HOSTS.get(ag['host'].lower(), {})
+				entry.update({
+				    'hosttype':       host.get('type','NOT FD'),
+				    'cores':          host.get('cores', '0'),
+				    'ghz':            host.get('ghz','0'),
+				    'comprank':       host.get('comprank'),
+				    'hosttype':       host.get('type','?')
+				})
+			else:
+				entry.update({'hosttype': '', 'cores': '', 'ghz': '',
+				              'hosttype': '', 'comprank': ''})
+
+			if entry['timecomplete']:
+				entry['minutes'] = (entry['timecomplete'] - entry['timestart']).seconds / 60
+				entry['date'] = timecomplete.strftime('%Y-%m-%d')
+			else:
+				entry['minutes'] = 0
+				entry['date'] = ''
+
 			entry['seq'] = entry['shot'].split('_')[0]
 
 			rows.append(entry)
-
-	if not csvfile:
-		csvfile = Path('c:/qvisten_pipeline/qshot_dump/agenda.csv').append_date(now=True)
-	Path(csvfile).parent.mkdir()
 
 	with open(csvfile, 'w') as csvfile:
 		write_data = []
@@ -164,24 +177,55 @@ def save_agenda_csv(jobs, csvfile='', updated_after=None):
 			writer.writerow(write_data)
 	return rows, csvfile
 
-if __name__=='__main__':
-##	ids = [240683, 241621, 244457, 244886, 245904, 246158, 247252, 247273, 247294, 250880, 250877, 249595, 247294, 247273, 247252, 246158, 245904, 244886, 244457, 241621, 240683, 247727, 246505, 246451, 246056, 244826, 244730, 243197, 241035, 240734, 239693, 239522, 239480, 239095]
-##	jobs = qb.jobinfo(id=ids, agenda=True, subjobs=False)
-##	rows, csvfile = save_agenda_csv(jobs, 'c:/qvisten_pipeline/qshot_dump/agenda.csv')
-
-
-	IGNORE_JOBS = [123, 666]
-	if len(sys.argv)==2:
-		updated_after = _magic_datehack(sys.argv[1])
+def _magic_datehack(arg):
+	if isinstance(arg, (dt.date, dt.datetime)):
+		return arg
+	elif (isinstance(arg, basestring) and all([x.isdigit() for x in arg])
+	      or isinstance(arg, (int,long))):
+		return dt.datetime.now() - dt.timedelta(minutes=int(arg))
+	elif isinstance(arg, basestring):
+		if ':' in arg:
+			arg = dt.datetime.strptime(arg, '%Y-%m-%d %H:%M:%S')
+		else:
+			arg = dt.datetime.strptime(arg, '%Y-%m-%d')
+		return arg
 	else:
-		updated_after = _magic_datehack('2019-01-17')
+		return TypeError('_magic_datehack arg')
 
-	jobids = qdb.jobquery_wait_retry(basicFields=['id','name'],
-                                     updatedAfter=updated_after)
-	jobids = [job['id'] for job in jobids if job['id'] not in IGNORE_JOBS
-	          and '(arnold' in job['name'] and job['name'].startswith('sabeltann q')]
-	jobs = qb.jobinfo(id=jobids, agenda=True, subjobs=False)
+if __name__=='__main__':
+	import argparse
+	parser = argparse.ArgumentParser()
+	parser.add_argument("--ids", default='',
+	                    help='List of Qube ids, separated by space')
+	parser.add_argument("--oldest",  default='')
+	parser.add_argument("--csv",  default='c:/qvisten_pipeline/qshot_dump/agenda.csv')
+
+	ids = parser.parse_args().ids
+	updated_after = parser.parse_args().oldest
+	csvpath = parser.parse_args().csv
+
+	if not ids and not updated_after:
+		print("Must provide either 'ids' or 'updated_after'")
+		sys.exit(1)
+	elif ids and updated_after:
+		print("'ids' and 'updated_after' are mutually exclusive")
+		sys.exit(1)
+
+	if updated_after:
+		updated_after = _magic_datehack(updated_after)
+
+		jobids = qb_query.jobinfo(basicFields=['id','name'],
+		                          updatedAfter=updated_after)
+		#jobids = [job['id'] for job in jobids if job['id'] not in IGNORE_JOBS
+		#	      and '(arnold' in job['name'] and job['name'].startswith('sabeltann q')]
+		jobids = [job['id'] for job in jobids]
+		jobs = qb.jobinfo(id=jobids, agenda=True, subjobs=False)
+	else:
+		jobids = map(int, ids.split(' '))
+		jobs = qb.jobinfo(id=jobids, agenda=True, subjobs=False)
+
 	##jobs = qb.jobinfo(id=250823, agenda=True, subjobs=False)
 	##hosts = [ag['host'] for ag in jobs[0]['agenda']]
 	##frame_host = [(ag['name'], ag['host'], ag['timecumulative']) for ag in jobs[0]['agenda']]
-	rows, csvfile = save_agenda_csv(jobs, 'c:/qvisten_pipeline/qshot_dump/agenda.csv', updated_after)
+	rows, csvfile = save_agenda_csv(jobs, csvpath, updated_after)
+	print( "Wrote %i agendas to %s" % (len(rows), csvpath))
