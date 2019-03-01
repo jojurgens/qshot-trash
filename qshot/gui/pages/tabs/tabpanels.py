@@ -372,10 +372,10 @@ class GalleryPanel(PagePanel):
 
 	def loadPanel(self, data, secretArg=''):
 		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
-		self.content.load2(data)
+		self.content._loadGalleryPage(data)
 
 	def load_siblings(self, data):
-		self.content.load2(data)
+		self.content._loadGalleryPage(data)
 
 
 class LinkedAssetsTab(PagePanel):
