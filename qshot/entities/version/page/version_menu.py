@@ -1,10 +1,9 @@
 import os, sys
-from qshot import Path, USERNAME
 from qshot.qt import QtGui, QtCore
 import qshot.icons2 as qicons2
-from qshot.qt.qthelpers import makeAction
 import qshot.loggers2
 import qshot.gui.menus
+import qshot.entities.version.page.version_actions as vact
 
 
 # task menu, version menu, are almost the same
@@ -15,14 +14,17 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def add_items(self):
 		self.__debug('')
+		entity = self.selected[0].sourcedata
+		selEntities = self.selectedEntities
 		if not self.parent_is_subtab():
 			self.makeAction("Jump to ShotList",
-				            lambda *x: self.jump_to_shotlist(),
+				            lambda *x: self.goToShotPage(),
 				            icon = qicons2.arrow.thin_left_12,
-			                actionName = 'version_jump_to_shotlist')
+			                actionName = 'version_goToShotPage')
 
 			self.makeAction("Load All Shot versions",
-				            self.loadSiblings,
+				            lambda *x: vact.load_related_versions(self.parentPage,
+			                                                      selEntities()),
 				            icon = qicons2.arrow.thin_down_8,
 			                actionName = 'version_load_all_shotversions')
 		self.addSeparator()
@@ -30,29 +32,30 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	                    lambda x: self.signal_command.emit('open_dir_signalBanana',{}),
 	                    icon = qicons2.actions.nounproject_folder_open)
 
-		if self.selected[0].sourcedata['projectname']=='kutoppen':
+		if (entity['projectname'] in ('sabeltann', 'knutsen2')
+		    and entity['step'] in ('render', 'preview')):
 			self.makeAction("Open Ass Folder",
-				            lambda x: self.__openAssFolderHack(),
+				            lambda *x: vact.open_assdir_hack(self, selEntities()),
 				            icon = qicons2.actions.nounproject_folder_open)
 		self.addSeparator()
 
 		self.makeAction('Compare Selected',
-				        lambda *x: rv_compare(self, 'wipe_selected'),
+				        lambda *x: vact.rv_compare(self, 'wipe_selected'),
 				        icon = qicons2.apps.rv,
 		                enabled = len(self.selected)==2,
 		                actionName = 'version_wipe_selected')
 		self.addSeparator()
 
-		self.makeAction("Move Frames",
-	                    lambda *x: self.purgeMove('move'),
-	                    icon = qicons2.actions.move_files,
-				        actionName = 'version_move_files')
+		##self.makeAction("Move Frames",
+	    ##                lambda *x: vact.purge(self, 'move', selEntities()),
+	    ##                icon = qicons2.actions.move_files,
+		##		        actionName = 'version_move_files')
 		self.makeAction("Purge Frames",
-	                    lambda *x: self.purgeMove('purge'),
+	                    lambda *x: vact.purge(self, 'purge', selEntities()),
 	                    icon = qicons2.actions.kill,
 		                actionName = 'version_purge_files')
 		self.makeAction("Purge Ass",
-	                    lambda *x: self.purgeMove('purge_ass'),
+	                    lambda *x: vact.purge(self, 'purge_ass', selEntities()),
 	                    icon = qicons2.actions.kill,
 		                actionName = 'version_purge_ass')
 		self.addSeparator()
@@ -63,7 +66,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				        actionName = 'version_duplicate')
 
 		self.makeAction("Submit Knerten Denoise",
-	                    lambda *x: self.submitDenoise())
+	                    lambda *x: vact.submit_denoise(selEntities()))
 
 	def jump_to_shotlist(self, *x):
 		sequence_ids = [q.sourcedata['sequence_id'] for q in self.selected]
@@ -74,111 +77,11 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		                                     'shotnames': shotnames,
 		                                     'sequences': sequence_ids})
 
-	def __openAssFolderHack(self):
-		missing = []
-		for v in self.selected:
-			v = v.sourcedata
-			asspath = Path(r'\\qtemp\rendertemp\kutoppen\output\{step}\{seq}\shots'
-			               '\{shot}\{vname}').format(seq=v['seqname'],
-			                                         step=v['step'],
-			                                         shot=v['shotname'],
-			                                         vname=v['name'])
-			if asspath.exists():
-				asspath.startfile()
-			elif asspath.parent.exists():
-				asspath.parent.startfile()
-			else:
-				missing.append(asspath)
-		if missing:
-			QtGui.QMessageBox.information(self, 'AssPath',
-			                              'Could not find\n' + '\n'.join(missing),
-			                              QtGui.QMessageBox.Ok)
-
-	def purgeMove(self, action):
-		ids = [q.sourcedata['id'] for q in self.selected]
-		purgepy = qshot._PYTHON + ' ' + qshot.ROOT + '/entities/version/purge_frames.py'
-		command = '%s %s %s' % (purgepy, action,  ' '.join(map(str, ids)))
-		print command
-
-		reply = QtGui.QMessageBox.critical(self, 'Death Murder Kill',
-		                            ('Are you absolutely sure about this?\n'
-		                             'The files will be REMOVED from the main server!'),
-		                            QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-		                            QtGui.QMessageBox.No)
-
-		if reply==QtGui.QMessageBox.Yes:
-			bat = Path('R:/purgatory/history/%s_versions.bat').append_date(now=True)
-			bat.write(command)
-			bat.startfile()
-			print bat
-
-		if USERNAME in ('jo','joju'):
-			clipboard = QtGui.QApplication.clipboard()
-			clipboard.setText(command)
+		self.signal_command.emit('setSelectedSequences',
+		                         {'jumpToPage': 'Shot',
+		                          'shot_ids': shot_ids,
+		                          'sequences': seq_ids})
 
 	def duplicateVersion(self):
-		self.dupeDialog = DuplicateVersionDialog(self)
+		self.dupeDialog = vact.DuplicateVersionDialog(self)
 		self.dupeDialog.show()
-
-	def submitDenoise(self, five_k=False, force=False):
-		import qshot.sm.denoise as denoise
-		versions = [slected.sourcedata for slected in self.selected]
-		for vrs in versions:
-			denoise.submit_knerten_denoise(vrs)
-
-	def loadSiblings(self, *x):
-		import qshot.entities.version.page.version_actions as vact
-		vact.loadSiblings(self, self.selectedEntities())
-
-
-class DuplicateVersionDialog(QtGui.QDialog):
-	def __init__(self, parent):
-		super(DuplicateVersionDialog, self).__init__(parent)
-		lay = QtGui.QVBoxLayout(self)
-		self.setLayout(lay)
-
-		self.label = QtGui.QLabel('Enter the database id for the shot you want '
-	                              'to link this version to', self)
-		self.idBox = QtGui.QSpinBox(self)
-		self.idBox.setMaximum(999999)
-		lay.addWidget(self.label)
-		lay.addWidget(self.idBox)
-
-		self.buttonBox = QtGui.QDialogButtonBox(self)
-		#self.buttonBox.setOrientation(Qt.Vertical)
-		self.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Ok |  QtGui.QDialogButtonBox.Cancel)
-		self.buttonBox.accepted.connect(self.accept)
-		self.buttonBox.rejected.connect(self.reject)
-		lay.addWidget(self.buttonBox)
-
-	def accept(self):
-		shotID = self.idBox.value()
-		if shotID in (None, -1, 0):
-			QtGui.QMessageBox.critical(self, 'Buuuaaargggh',
-		                               'Enter the database id, you bozo',
-		                               QtGui.QMessageBox.Ok)
-		else:
-			import qshot.api.version as version
-			try:
-				if not self.parent().selectedEntities():
-					QtGui.QMessageBox.critical(self, 'Seriously...', 'Select a version first',
-							                   QtGui.QMessageBox.Ok)
-					return
-				version.duplicate_version(self.parent().selectedEntities()[0], shotID)
-			except Exception as err:
-				QtGui.QMessageBox.critical(self, err.__class__.__name__,
-				                           unicode(err), QtGui.QMessageBox.Ok)
-				raise type(err), err, sys.exc_info()[2]
-
-			super(DuplicateVersionDialog, self).accept()
-
-
-def rv_compare(widget, what):
-	slected = widget.selectedEntities()
-	from qshot.sql.model import Version
-	versions = Version.find(Version.id.in_([x['id'] for x in slected]))
-	import subprocess
-	command = (r'"C:\qvisten_pipeline\programfiles\rv\bin\rv.exe"  '
-               '"%s" "%s" -wipe') % (versions[0].pathXX(), versions[1].pathXX())
-	print command
-	subprocess.Popen(command)

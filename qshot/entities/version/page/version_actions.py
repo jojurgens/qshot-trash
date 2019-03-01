@@ -1,24 +1,108 @@
+import qshot
+from qshot import Path, USERNAME
 from qshot.qt import QtGui, Qt, QtCore
+import qshot.api.version as version
 
-def purge(widget, entities):
+def purge(widget, action, versions):
+	ids = [v['id'] for v in versions]
+	purgepy = qshot._PYTHON + ' ' + qshot.ROOT + '/entities/version/purge_frames.py'
+	command = '%s %s %s' % (purgepy, action,  ' '.join(map(str, ids)))
+	print command
+
 	reply = QtGui.QMessageBox.critical(widget, 'Death Murder Kill',
-	                                   ('Are you absolutely sure about this?\n'
-	                                    'The files will be REMOVED from the server!'),
-	                                   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-	                                   QtGui.QMessageBox.No)
-	if reply==QtGui.QMessageBox.Yes:
-		ids = [x['id'] for x in entities]
-		purgepy = qshot.ROOT + '/entities/version/purge.py'
-		bat = Path('R:/purgatory/history/purge_versions.bat')
-		bat.write(purgepy + ' ' + ' '.join(map(str, ids)))
-		bat.startfile()
+                                ('Are you absolutely sure about this?\n'
+                                 'The files will be REMOVED from the main server!'),
+                                QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+                                QtGui.QMessageBox.No)
 
-def loadSiblings(widget, entities):
-	shot_ids =  [x['shot_id'] for x in entities]
-	sidebar = widget.parent_page().daddy.sidebar
-	sidebar.customSearch.checkBox.setVisible(True)
-	sidebar.customSearch.setVisible(False)
-	sidebar.customSearch.lineEdit.setText('shot_id:%s' % ','.join(map(str,shot_ids)))
-	sidebar.customSearch.checkBox.setChecked(True)
-	sidebar.accordion_widget.setEnabled(False)
-	sidebar._emit_filters_changed()
+	if reply==QtGui.QMessageBox.Yes:
+		bat = Path('R:/purgatory/history/%s_versions.bat').append_date(now=True)
+		bat.write(command)
+		bat.startfile()
+		print bat
+
+	if USERNAME in ('jo','joju'):
+		clipboard = QtGui.QApplication.clipboard()
+		clipboard.setText(command)
+
+def load_related_versions(page, versions): # spagheti hack
+	shot_ids =  [x['shot_id'] for x in versions]
+	page.setCustomSearch('shot_id:%s' % ','.join(map(str,shot_ids)))
+
+def open_assdir_hack(widget, versions):
+	missing = []
+	for v in versions:
+		v = v.sourcedata
+		asspath = Path(r'\\qfile02\rendertemp\{prj}\output\{step}\{seq}\shots'
+	                   '\{shot}\{vname}').format(seq=v['seqname'],
+	                                             prj=v['projectname'],
+	                                             step=v['step'],
+	                                             shot=v['shotname'],
+	                                             vname=v['name'])
+		if asspath.exists():
+			asspath.startfile()
+		elif asspath.parent.exists():
+			asspath.parent.startfile()
+		else:
+			missing.append(asspath)
+	if missing:
+		QtGui.QMessageBox.information(widget, 'AssPath',
+	                                  'Could not find\n' + '\n'.join(missing),
+	                                  QtGui.QMessageBox.Ok)
+
+def submit_denoise(widget, versions, five_k=False, force=False):
+	import qshot.sm.denoise as denoise
+	for vrs in versions:
+		denoise.submit_knerten_denoise(vrs)
+
+
+def rv_compare(widget, what):
+	slected = widget.selectedEntities()
+	from qshot.sql.model import Version
+	versions = Version.find(Version.id.in_([x['id'] for x in slected]))
+	import subprocess
+	command = (r'"C:\qvisten_pipeline\programfiles\rv\bin\rv.exe"  '
+               '"%s" "%s" -wipe') % (versions[0].pathXX(), versions[1].pathXX())
+	print command
+	subprocess.Popen(command)
+
+
+class DuplicateVersionDialog(QtGui.QDialog):
+	def __init__(self, parent):
+		super(DuplicateVersionDialog, self).__init__(parent)
+		lay = QtGui.QVBoxLayout(self)
+		self.setLayout(lay)
+
+		self.label = QtGui.QLabel('Enter the database id for the shot you want '
+	                              'to link this version to', self)
+		self.idBox = QtGui.QSpinBox(self)
+		self.idBox.setMaximum(999999)
+		lay.addWidget(self.label)
+		lay.addWidget(self.idBox)
+
+		self.buttonBox = QtGui.QDialogButtonBox(self)
+		#self.buttonBox.setOrientation(Qt.Vertical)
+		self.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Ok |  QtGui.QDialogButtonBox.Cancel)
+		self.buttonBox.accepted.connect(self.accept)
+		self.buttonBox.rejected.connect(self.reject)
+		lay.addWidget(self.buttonBox)
+
+	def accept(self):
+		shotID = self.idBox.value()
+		if shotID in (None, -1, 0):
+			QtGui.QMessageBox.critical(self, 'Buuuaaargggh',
+		                               'Enter the database id, you bozo',
+		                               QtGui.QMessageBox.Ok)
+		else:
+			try:
+				if not self.parent().selectedEntities():
+					QtGui.QMessageBox.critical(self, 'Seriously...', 'Select a version first',
+							                   QtGui.QMessageBox.Ok)
+					return
+				version.duplicate_version(self.parent().selectedEntities()[0], shotID)
+			except Exception as err:
+				QtGui.QMessageBox.critical(self, err.__class__.__name__,
+				                           unicode(err), QtGui.QMessageBox.Ok)
+				raise type(err), err, sys.exc_info()[2]
+
+			super(DuplicateVersionDialog, self).accept()
