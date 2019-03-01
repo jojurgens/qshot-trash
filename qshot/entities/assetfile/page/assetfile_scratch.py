@@ -89,12 +89,22 @@ if 1:
 	                     #step=''
 	                     ):
 		self._log.info("%s.load() - caller: %s" % (self.__class__.__name__, caller))
-		if not entities:
-			return
 		is_subtab = self.config_page['is_subtab']
 		links = dict((x,[]) for x in ('asset', 'shot', 'sequence'))
 
-		if is_subtab:
+		if not is_subtab:
+			toolbarFilters = self.toolBar.getGalleryToolbarFilters('_loadGalleryPage')
+			conditions = self.sidebar.getSidebarFilters()
+			if not conditions:
+				conditions = {'conditions': {'conditions': [], 'operator': 'all'}}
+			conditions['conditions']['conditions'].extend([
+			    ['project_id', 'is', self.project['id']],
+			    ['link_type', 'is', toolbarFilters['link_type']]])
+
+		else:
+			if not entities:
+				self.pageGrid.clear()
+				return
 			if entities[0]['entity_type']=='Assetfile':
 				# This is the 'Related images' tab in the Gallery page.
 				# Show related images (other items belonging to the same Assetfile
@@ -115,38 +125,39 @@ if 1:
 						if entity['entity_type']==typ:
 							links[typ.lower()].append(entity['id'])
 
-		if links:
-			link_conditions = {'operator': 'any', 'conditions': []}
-			for typ, ids in links.items():
-				if ids:
-					link_conditions['conditions'].append(
-				        [typ+'_id', 'is', ids])
+				if links:
+					link_conditions = {'operator': 'any', 'conditions': []}
+					for typ, ids in links.items():
+						if ids:
+							link_conditions['conditions'].append(
+						        [typ+'_id', 'is', ids])
 
-		toolbar_filters = self.toolBar.getGalleryToolbarFilters('_loadGalleryPage')
-		toolbar_conditions = []
+				toolbar_filters = self.toolBar.getGalleryToolbarFilters('_loadGalleryPage')
+				toolbar_conditions = []
 
-		for code, operator, column in (
-		    ('date_added', 'larger_or_equal', 'created_at'),
-		    ('path', 'contains', 'path_origin'),
-		    ('status', 'is',  'status'),
-		    ('step', 'is', 'step'),
-		    ('tagstr', 'contains', 'tagstr')):
-			if toolbar_filters.get(code):
-				toolbar_conditions.append([column, operator, toolbar_filters[code]])
+				for code, operator, column in (
+			        ('date_added', 'larger_or_equal', 'created_at'),
+			        ('path', 'contains', 'path_origin'),
+			        ('status', 'is',  'status'),
+			        ('step', 'is', 'step'),
+			        ('tagstr', 'contains', 'tagstr')):
+					if toolbar_filters.get(code):
+						toolbar_conditions.append([column, operator, toolbar_filters[code]])
 
-		if toolbar_conditions:
-			if len(link_conditions['conditions'])==1:
-				conditions = {
-					'conditions': toolbar_conditions + link_conditions['conditions'],
-					'operator': 'all'}
-			else:
-				conditions = {
-					'conditions': [
-					    link_conditions,
-					    toolbar_conditions],
-					'operator': 'all'}
-		else:
-			conditions = link_conditions
+
+				if toolbar_conditions:
+					if len(link_conditions['conditions'])==1:
+						conditions = {
+					        'conditions': toolbar_conditions + link_conditions['conditions'],
+					        'operator': 'all'}
+					else:
+						conditions = {
+					        'conditions': [
+					            link_conditions,
+					            toolbar_conditions],
+					        'operator': 'all'}
+				else:
+					conditions = link_conditions
 
 		self.pageGrid.LOADER.load17(conditions)
 		return

@@ -244,15 +244,16 @@ class Page(entity_page.EntityPage):
 	                     caller='Assetfile-page',
 	                     #step=''
 	                     ):
-		if not entities and caller=='toolbar.signal_assetfile_filters_changed':
+		if (self.config_page['is_subtab']
+		    and not entities
+		    and caller=='toolbar.signal_assetfile_filters_changed'):
 			entities = self.HACKSHIT_EntityTabWidget_Page.selectedEntities()
 		if clear:
 			self.pageGrid.clear()
 
-
 		import qshot.entities.assetfile.page.assetfile_scratch as scr
 		reload(scr)
-		return scr._loadGalleryPage(self, entities, '_loadGalleryPage')
+		return scr._loadGalleryPage(self, entities, 'Assetfile-page._loadGalleryPage')
 		"""
 		self._log.info("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		linkType = self._toggleLinkTypeHack()

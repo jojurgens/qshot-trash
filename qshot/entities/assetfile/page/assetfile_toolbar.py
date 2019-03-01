@@ -322,7 +322,7 @@ class ToolBar(tb3.ToolBar):
 		self.step_combo.populate(entity_type, self.config_page['projectname'])
 
 	def save_settings(self):
-		filters = self.get_filters('save_settings')
+		filters = self.getGalleryToolbarFilters('save_settings')
 		filters['date_checkbox'] = self.date_added_checkbox.isChecked()
 		filters['show_latest_version'] = self.show_latest_version.isChecked()
 		#filters['type'] = self.filter_type.get_value()
