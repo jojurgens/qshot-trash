@@ -20,4 +20,4 @@ def	menu_rv_playcommands(entity):
 	return False
 
 def menu_selection(entity_type):
-	return page_type in ('Shot','Version')
+	return entity_type in ('Shot','Version')

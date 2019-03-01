@@ -459,7 +459,7 @@ class CustomSearchWidget(QtGui.QWidget):
 	def __init__(self, parent):
 		super(CustomSearchWidget, self).__init__(parent)
 		self._log.debug('')
-		#self.hide()
+		self.hide()
 		layout = QtGui.QHBoxLayout(self)
 		self.setLayout(layout)
 		self.checkBox = QtGui.QCheckBox('Custom Filter')
