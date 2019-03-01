@@ -151,15 +151,13 @@ class SideBarGui(stateful.StatefulScrollArea):
 		self.boxes[boxCode] = box
 		self.accordions[boxCode] = acc
 
-
 	def clearGuiFilters(self): # overridden by task_sidebar - only used by jump_to
 		self._log.debug('')
 		for code, box in self.boxes.items():
 			box.clearSelection(blockSignals=True)
 			self.refreshClearButtons()
-			self.customSearch.setActive(False, True)
-##		if self.customSearch.checkBox.isChecked():
-##			qth.setValue(self.customSearch.checkBox, False, True)
+			self.customSearch.clearCustomSearch(blockSignals=True)
+			self.accordion_widget.setEnabled(True)
 		qth.setValue(self.SEARCH_FIELD_UGLY_HACK, '', True)
 
 	def refreshClearButtons(self): # used by task_sidebar
@@ -271,7 +269,8 @@ class SideBar(object):
 		self.gui.buildSidebar()
 		self.sideBarWidget = self.gui
 		self.sidebar_filters_changed = self.gui.sidebar_filters_changed
-		self.gui.customSearch.setCustomSearchState.connect(self._setCustomSearch)
+		if hasattr(self.gui, 'customSearch'):
+			self.gui.customSearch.setCustomSearchState.connect(self._setCustomSearch)
 
 		# Eh... so should prefs be applied by each individual box when built, or by SideBar?
 		self.applySidebarSettings()
@@ -460,7 +459,7 @@ class CustomSearchWidget(QtGui.QWidget):
 	def __init__(self, parent):
 		super(CustomSearchWidget, self).__init__(parent)
 		self._log.debug('')
-		self.hide()
+		#self.hide()
 		layout = QtGui.QHBoxLayout(self)
 		self.setLayout(layout)
 		self.checkBox = QtGui.QCheckBox('Custom Filter')
@@ -478,25 +477,27 @@ class CustomSearchWidget(QtGui.QWidget):
 		layout.addWidget(self.checkBox)
 		layout.addWidget(self.lineEdit)
 
-	def setActive(self, state, text, label='Custom Filter', blockSignals=True):
+	def setActive(self, state, text, label='Custom Filter', blockSignals=False):
 		self._log.debug('')
-		qth.setValue(self.checkBox, state, blockSignals=True)
+		qth.setValue(self.checkBox, state, True)
 		qth.setValue(self.lineEdit, text, True)
-		self.setCustomSearchState.emit(True)
+		if not blockSignals:
+			self.setCustomSearchState.emit(True)
 		self.show()
 
 	def isChecked(self):
 		#self._log.nag2('')
 		return self.checkBox.isChecked()
 
-	def clearCustomSearch(self, *x):
+	def clearCustomSearch(self, blockSignals=False):
 		"""Disable custom_search checkBox and re-enable accordion"""
 		self._log.debug('')
-		self.checkBox.setChecked(False)
-		qth.setValue(self.lineEdit, '', True)
-		QtGui.QApplication.processEvents()
+		qth.setValue(self.checkBox, False, False)
+		qth.setValue(self.lineEdit, '', False)
 		self.hide()
-		self.setCustomSearchState.emit(False)
+		if not blockSignals:
+			QtGui.QApplication.processEvents()
+			self.setCustomSearchState.emit(False)
 
 	def text(self):
 		#self._log.nag2('')

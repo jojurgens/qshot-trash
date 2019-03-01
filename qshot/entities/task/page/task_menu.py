@@ -34,20 +34,22 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		if not self.parent_is_subtab():
 			if data['link_type'] == 'Shot':
 				self.makeAction("Jump to ShotList",
-				                self.jump_to_shotlist,
+				                self.goToShotPage,
 				                icon = qicons.arrow.thin_right_12)
 		self.addSeparator()
 
-	def jump_to_shotlist(self, *x):
+	def goToShotPage(self, *x):
 		import qshot.api.db as db # lazy import
 		shot_ids = [q.sourcedata['shot_id'] for q in self.selected]
 		query = ('SELECT sequence_id from Shot '
 		         'WHERE id IN (%s) GROUP BY sequence_id') % ','.join(map(str, shot_ids))
 		seq_ids = [x['sequence_id'] for x in db.execute(query)]
 
-		self.signal_command.emit('jump_to', {'what': 'Shot',
-		                                     'shot_ids': shot_ids,
-		                                     'sequences': seq_ids})
+		self.signal_command.emit('setSelectedSequences',
+		                         {'jumpToPage': 'Shot',
+		                          'project': self.selected[0].sourcedata['project'],
+		                          'shot_ids': shot_ids,
+		                          'sequences': seq_ids})
 
 	def load_siblings(self, *x):
 		shot_ids =  [s.sourcedata['shot_id'] for s in self.selected]

@@ -183,7 +183,6 @@ class ViewContextMenu(QtGui.QMenu):
 		self.copyMenu.setIcon(qicons.actions.paste.getQIcon())
 
 	def _addSelectionMenu(self):
-		# Selection command are broken in Qshot 3
 		if config_gui.menu_selection(self.parentPage.page_type)\
 		    and not self.parent_is_subtab():
 			self.selectionMenu = SelectionMenu(self, {'page_type': 'Shot'})
@@ -770,10 +769,10 @@ class SelectionMenu(QtGui.QMenu):
 
 		self.actions = {
 		    'showSelectedOnly': makeAction(self, 'Show Selected Only (Control+Backspace)',
-		                                   lambda: self.parentPage.daddy.hide_rows(selected=False),
+		                                   lambda: self.parentPage().hideRows(selected=False),
 		                                   qicons.actions.select_row_plus.getQIcon()),
 		    'hideSelected': makeAction(self, 'Hide Selected (Alt+Backspace)',
-		                                   lambda: self.parentPage.daddy.hide_rows(selected=True),
+		                                   lambda: self.parentPage().hideRows(selected=True),
 		                                   qicons.actions.select_row_x.getQIcon())}
 		self.addSeparator()
 		self.actions['selectAll'] = makeAction(self, 'Select All', self.selectAll)
@@ -781,7 +780,7 @@ class SelectionMenu(QtGui.QMenu):
 
 	def parentPage(self):
 		# hacky
-		return self.parent().parent().CONTROLLER.parent()
+		return self.parent().parent().CONTROLLER.parent().daddy
 
 	def getData(self):
 		if self.useSelectedRows:

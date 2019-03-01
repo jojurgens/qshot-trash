@@ -33,7 +33,7 @@ _time_load = _timing._time_load
 
 # todo:
 # REMOVE signal_set_task_value, set_task_multiple_values, etc
-# RENAME get_selected_entities, custom_filter
+# RENAME get_selected_entities
 # MOVE selectRows
 class LoadManager(object):
 	_log    = _loggers.getLogger(_LOGNAME+'.LoadManager')
@@ -614,38 +614,54 @@ class EntityPage(object):
 		return [row.sourcedata for row in rows]
 	get_selected_entities = selectedEntities
 
-	def custom_filter(self):
+	def hasCustomFilters(self):
 		if hasattr(self, 'sidebar') and hasattr(self.sidebar, 'custom_search'):
 			return self.sidebar.custom_search.text()
 
-	def hide_rows(self, ids=None, selected=False):
-		sbar = self.sidebar
-		if not sbar or not hasattr(sbar, 'customSearch'):
-			return
-		if ids:
-			print 'hide_rows() sksdkjskjskjskjf'
+	def hideRows(self, ids=None, selected=False):
+		searchWidget = self.sidebar.customSearch
+		#sbar = self.sidebar
+		#if not sbar or not hasattr(sbar, 'customSearch'):
+		#	return
+		#if ids:
+		#	print 'hideRows() sksdkjskjskjskjf'
 		selected_ids =  [x['id'] for x in self.get_selected_entities()]
 		unselected_ids = [x['id'] for x in self.ENTITY_LIST2\
 		                  if x['id'] not in selected_ids]
 
 		if selected:
-			sbar.customSearch.lineEdit.setText('id:%s' % ','.join(map(str,unselected_ids)))
-			sbar.customSearch.checkBox.setText('Selected Hidden')
+			self.setCustomSearch('id:%s' % ','.join(map(str, unselected_ids)),
+			                     'Selected Hidden')
 		else:
-			sbar.customSearch.lineEdit.setText('id:%s' % ','.join(map(str,selected_ids)))
-			sbar.customSearch.checkBox.setText('Show Selected Only')
+			self.setCustomSearch('id:%s' % ','.join(map(str,selected_ids)),
+			                     'Show Selected Only')
 
-		sbar.customSearch.setVisible(True)
-		sbar.customSearch.checkBox.setChecked(True)
-		sbar.accordion_widget.setEnabled(False)
-		sbar._emit_filters_changed()
-
-	def setCustomSearch(self, text):
+	def setCustomSearch(self, text, label='Custom Search'):
+		"""
+		Normally, this will activate the custom search functionality on the
+		sidebar, but if ``selectSequences``, we selet the specified sequences in
+		the sidebar's seqlist instead."""
 		self._loadlog.debug(text)
 		searchWidget = self.sidebar.customSearch
 		import qshot.gui.sidebar.sidebar as sb
 		isinstance(searchWidget, sb.CustomSearchWidget)
-		searchWidget.setActive(state=True, text=text)
+		searchWidget.setActive(state=True, text=text, label=label)
+
+	def setSelectedSequences(self, sequences, shot_ids=None, **swallow):
+		#seqs = [q for q in args['sequences']]
+		page = self
+		page.sidebar.gui.clearGuiFilters()
+		page.sidebar.accordions['seqlist'].setShowClearButton(True, repaint=True)
+
+		page.sidebar.boxes['seqlist'].content.selectEntListShit(sequences)
+		filters = page.getPageFilters('load')
+		page.loadManager.gigaLoad(caller='setSelectedSequences')
+		if shot_ids:
+			page.pageGrid.viewManager.selectRowsById(shot_ids,
+		                                             emit_selection_changed = True,
+		                                             highlight = 1000,
+		                                             highlightColor = (56,132,54))
+			#modelIndexes = page.pageGrid.VIEW.getSelectedIndexes()
 
 	def setUrl(self, url):
 		sbar = self.sidebar
@@ -988,16 +1004,16 @@ class EntityPage(object):
 			self.notePanel()._on_hotkey_pressed(hotkey)
 
 		elif hotkey in ('Escape','Esc','esc'):
-			if hasattr(self, 'custom_filter') and self.custom_filter():
+			if hasattr(self, 'hasCustomFilters') and self.hasCustomFilters():
 				self.sidebar.clear_custom_search()
 			elif hasattr(self, 'pageGrid'):
 				self.pageGrid.clearSelection(True)
 
 		elif hotkey=='Backspace':
-			self.hide_rows(selected=True)
+			self.hideRows(selected=True)
 
 		elif hotkey=='Ctrl+Backspace':
-			self.hide_rows(selected=False)
+			self.hideRows(selected=False)
 
 	def _command_delegator2(self, operation):
 		args = {'entities': self.selectedEntities(),

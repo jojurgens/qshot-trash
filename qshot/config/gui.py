@@ -20,5 +20,4 @@ def	menu_rv_playcommands(entity):
 	return False
 
 def menu_selection(entity_type):
-	return False
-	##return page_type not in ('Note','User','Sequence', qshot.constants.GALLERY, 'Movie', 'Candidate')
+	return page_type in ('Shot','Version')
