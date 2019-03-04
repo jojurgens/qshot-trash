@@ -80,7 +80,7 @@ class ShotPath(Path):
 			#return unicode.__new__(class_, unicode(path)[1:])
 		elif unc:
 			# hack, deal with it later
-			path = unicode(path).replace('N:/', '//qfile01/feature/')
+			path = unicode(path).replace('N:/', '//qfile02/')
 			path = path.replace('/','\\')
 		return unicode.__new__(class_, unicode(path))
 
@@ -105,7 +105,7 @@ class ShotPath(Path):
 			path = path.split(self.projectname+'/', 1)[-1]\
 			           .split(self.projectname+'\\',1)[-1]
 		if self._options['unc']:
-			path = path.replace('N:', r'\\qfile01\feature')
+			path = path.replace('N:', r'\\qfile02')
 		path = Path(path)
 		path._args = args
 		path._template = template

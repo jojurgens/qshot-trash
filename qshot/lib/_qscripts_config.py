@@ -72,7 +72,7 @@ mail = {
     'mail_server': 'mail.qvisten.no'
 }
 
-server = os.getenv('QSERVER',  'qfiLe01')
+server = os.getenv('QSERVER',  'qfiLe02')
 tempdrive = r'\\qtemp\rendertemp'
 
 

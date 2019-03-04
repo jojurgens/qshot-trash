@@ -209,7 +209,7 @@ if __name__=='__main__':
 ##
 """
 ERRORS
-q003.0     \\QFILE01\feature\knutsen\asset\set\side_track\model\dev\work_marius\side_track.ma
+q003.0     \\qfile02\knutsen\asset\set\side_track\model\dev\work_marius\side_track.ma
 q106.0     N:/knutsen/asset/set/bergen_square_crashsite/model/dev/temp_konstantin/SUPER_DUPER_LOW_POLY.OBJ
 
 resirkvesen_01/02

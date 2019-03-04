@@ -143,7 +143,7 @@ try:
 except:
 	sys.path.append(r'S:\pipeline\qscripts\qScripts_beta\qscripts\packages\qrender\qrender_2_3')
 	import qrender
-sys.path.append(r'\\qfile01\pipeline\pipeline\qscripts\studio\studio_1.0\studio')
+sys.path.append(r'\\qfile02\pipeline\pipeline\qscripts\studio\studio_1.0\studio')
 import render_settings as rset
 import qshot
 import qconfig

@@ -409,7 +409,7 @@ def extract_path_root_base(filepath):
 ##	                 'R']
 ##
 ##	# QVISTEN HACKERY...
-##	# qfile01 hack. merge this with project_template
+##	# qfile hack. merge this with project_template
 ##
 ##	# Not sure what the following is for - probably a hack to let us scan files directly on  the server. Which is a waste of time because Python runs too slowly on it in any case - I think.
 ##	##	Oh, how ugly. Gotta do the server thing here as well

@@ -155,7 +155,7 @@ regex_outputPaths = {
 # DRIVE SETTINGS
 
 # the drive containing the scripts folder
-drive_s = r'//qfile01/pipeline/'
+drive_s = r'//qfile02/pipeline/'
 drive_s = 'S:/'
 sysdrive = os.environ['SYSTEMDRIVE'] + '/'
 
@@ -174,19 +174,19 @@ def path_hack():
             ),
         drives_unc = sdict(
             feature = r'\\%s\feature' % SERVER,
-            commercial = r'\\qfile01\commercial',
-            series = r'\\qfile01\series',
-            scripts = r'\\qfile01\pipeline',
+            commercial = r'\\qfile02',
+            series = r'\\qfile02\series',
+            scripts = r'\\qfile02\pipeline',
             ),
         drivemap = sdict(**{
             'n:': r'\\%s\feature' % SERVER,
             #'n' : r'\\rendermanager\feature',
-            'p:':r'\\qfile01\commercial',
-            #'p:': r'\\qfile01\commercial',
-            'q:':r'\\qfile01\series',
-            #'q' : r'\\qfile01\series',
-            's:':r'\\qfile01\pipeline',
-            #'s' : r'\\qfile01\pipeline',
+            'p:':r'\\qfile02',
+            #'p:': r'\\qfile02',
+            'q:':r'\\qfile02\series',
+            #'q' : r'\\qfile02\series',
+            's:':r'\\qfile02\pipeline',
+            #'s' : r'\\qfile02\pipeline',
         }),
         seq_files_name = 'seq_files',
         seq_files_flat = False,
@@ -210,9 +210,9 @@ def path_hack():
 	        }),
 	        'drives_unc': sdict(
 	            feature = r'\\%s\feature' % SERVER,
-	            commercial = r'\\qfile01\commercial',
-	            series = r'\\qfile01\series',
-	            scripts = r'\\qfile01\pipeline',
+	            commercial = r'\\qfile02',
+	            series = r'\\qfile02\series',
+	            scripts = r'\\qfile02\pipeline',
 	        )
 	    })
 

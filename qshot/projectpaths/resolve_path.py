@@ -374,7 +374,7 @@ if __name__=='__main__':
 
 	assert_raises(ResolvePathError, project, 'N:')
 	assert_raises(ResolvePathError, project, 'knutsen/footage/q001.0')
-	assert_raises(ResolvePathError, project, '\\qfile01\feature\knutsen')
+	assert_raises(ResolvePathError, project, '\\qfile02\knutsen')
 
 	assert_raises(ResolvePathError, asset_type, 'N:/knutsen/asset')
 	assert_raises(ResolvePathError, asset_type, 'N:/knutsen/footage')

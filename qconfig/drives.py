@@ -7,7 +7,7 @@ import qscripts_config as qsconfig
 drive_s = r'//qarchive01/pipeline/'
 drive_s = 'S:/'
 sysdrive = os.environ['SYSTEMDRIVE'] + '/'
-SERVER = 'qFiLe01'
+SERVER = 'qFiLe02'
 
 def path_hack():
 
@@ -24,15 +24,15 @@ def path_hack():
             ),
         drives_unc = sdict(
             feature = r'\\%s\feature' % SERVER,
-            commercial = r'\\qfile01\commercial',
-            series = r'\\qfile01\series',
+            commercial = r'\\qfile02',
+            series = r'\\qfile02\series',
             scripts = r'\\qarchive01\pipeline'
             ),
         drivemap = sdict(**{
             'n:': r'\\%s\feature' % SERVER,
-            'p:':r'\\qfile01\commercial',
-            'q:':r'\\qfile01\series',
-            's:':r'\\qarchive01\pipeline'
+            'p:':r'\\qfile02',
+            'q:':r'\\qfile02\series',
+            's:':r'\\qarchive01\archive'
         }),
         seq_files_name = 'seq_files',
         seq_files_flat = False,
@@ -56,8 +56,8 @@ def path_hack():
 	        }),
 	        'drives_unc': sdict(
 	            feature = r'\\%s\feature' % SERVER,
-	            commercial = r'\\qfile01\commercial',
-	            series = r'\\qfile01\series',
+	            commercial = r'\\qfile02',
+	            series = r'\\qfile02\series',
 	            scripts = r'\\qarchive01\pipeline',
 	        )
 	    })

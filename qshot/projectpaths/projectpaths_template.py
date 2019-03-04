@@ -31,15 +31,6 @@ def get_root(unc=False):
 	    'solan2_animatic2':         Path(DRIVE+'solan2_animatic2'),
 	}
 
-	# server specific hack
-	# If this is run on the server, use local paths
-	if socket.gethostname().lower()=='qfile01':
-		PROJECTPATHS = {
-			'pelle2': Path('D:/feature/pelle2'),
-			'solan':  Path('D:/feature/solan'),
-			'big_buck_bunny': Path('D:/feature/python_test_projects/big_buck_bunny')
-		}
-
 
 	return PROJECTPATHS
 
