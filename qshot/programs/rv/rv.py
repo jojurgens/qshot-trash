@@ -221,7 +221,7 @@ class PlayList(sdict):
 		# Create the session file, or the footage string - [ source.#exr audio.wav ]
 		source = self.get_input(head=head, tail=tail, unc=output.endswith('.mov'), rvio=True)
 
-		# Get the output path - eg \\qfiLe01\feature\movie...\q000.0_s001.0_anim.mov
+		# Get the output path - eg \\qfile02\movie...\q000.0_s001.0_anim.mov
 		dest = self.get_output(output, tempname, head=head, tail=tail)
 
 

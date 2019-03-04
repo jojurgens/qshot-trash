@@ -139,7 +139,10 @@ def add_timeout(args):
 def submit_batch_command(what='create', projectname='', qube=True, entries=None):
 	"""Write a batch file for rendering multiple movies with just one Qube job.
 
-	[{'command': '"S:/pipeline/programfiles/rv/rv-win32-x86-3.12.20/bin/rvio.exe" S:\\pipeline\\qube\\temp\\rv_jo\\2017-03-22\\22\\caff8770-0f4a-11e7-ae77-180373326c4f.rv  -outfps 25  -codec "avc1"  -quality 0.9  -outgamma 0.8  -rthreads 6   -v  -o "\\\\qfiLe01\\feature\\knerten4\\editorial\\sequences\\q001.0\\shots\\shoot\\q001.0_s001.0_shoot.mov"',
+	[{'command': ('"S:/pipeline/programfiles/rv/rv-win32-x86-3.12.20/bin/rvio.exe"'
+	              ' S:\\pipeline\\qube\\temp\\rv_jo\\2017-03-22\\22\\caff8770-0f4a-11e7-ae77-180373326c4f.rv'
+				  ' -outfps 25  -codec "avc1"  -quality 0.9  -outgamma 0.8  -rthreads 6   -v'
+				  ' -o "\\\\qfiLe02\\knerten4\\editorial\\sequences\\q001.0\\shots\\shoot\\q001.0_s001.0_shoot.mov"'),
 	  'movie': 'N:/knerten4/editorial/sequences/q001.0/shots/shoot/q001.0_s001.0_shoot.mov',
 	  'movie_date': datetime.datetime(2017, 3, 22, 22, 57, 46, 2),
 	  'shot_code': u'q001.0_s001.0',
@@ -270,7 +273,7 @@ if __name__=='__main__':
 	    r'P:\Olsenbanden_2017\footage\q001.0\shots\q001.0_s002.0\output_comp\v001\q001.0_s002.0_comp_v001.1563.jpeg',
 	    r'P:\Olsenbanden_2017\footage\q001.0\shots\q001.0_s003.0\output_cache_anim\v001\q001.0_s003.0_cache_anim_v001.02138.jpg'):
 		source = Path(versionpath).splitnum('%', join=True)
-		dest = os.path.join(r'\\qfile01\pipeline\temp\jo', Path(versionpath).splitnum()[0].name+'mov')
+		dest = os.path.join(r'\\qfile02\pipeline\temp\jo', Path(versionpath).splitnum()[0].name+'mov')
 		#shotname = source.splitall()[5]
 		rvio = 'S:/pipeline/programfiles/rv/rv-win32-x86-3.12.20/bin/rvio.exe'
 		entry = {'command': '"{rvio}" "{source}" -v -outsrgb -o "{dest}"'.format(**locals()),
