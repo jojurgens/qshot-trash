@@ -15,19 +15,29 @@ def list_pyfiles():
 
 
 def wing(ignore_errors=True):
-	try:
-		pth = r'C:/Program Files (x86)/Wing IDE 6.0'
-		if not os.path.exists(pth):
-			raise UserWarning('Wing IDE is not installed')
-		if not any(['Wing Ide' in x for x in sys.path]):
-			sys.path.append(pth)
-		import wingdbstub
-		wingdbstub.Ensure()
-		return wingdbstub
-	except Exception as err:
-		if not ignore_errors and 'qshot-dev' not in __file__:
-			raise(err)
-
+	"""Connect to WingIDE's debugger."""
+	for pth in (r'C:\Program Files (x86)\Wing Pro 7.0',
+	            r'C:\Program Files (x86)\Wing IDE 6.1',
+	            r'C:\Program Files (x86)\Wing IDE 6.0',
+	            r'C:\qvisten_pipeline\programfiles\WingIDE'):
+		if os.path.exists(pth):
+			try:
+				sys.path.insert(0, pth)
+				import wingdbstub
+				wingdbstub.Ensure()
+				sys.path.pop(0)
+				return wingdbstub
+			except Exception as err:
+				sys.path.pop(0)
+				print('Connecting to WingIDE failed:\n%s' % repr(err))
+				if ignore_errors:
+					return
+				else:
+					raise err
+		if ignore_errors:
+			print('Could not find WingIDE')
+		else:
+			raise OSError('Could not find WingIDE')
 
 def reload_scripts():
 	print '\nqshot.lib.refresh.refresh()'
