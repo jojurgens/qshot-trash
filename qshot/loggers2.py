@@ -215,7 +215,7 @@ def getLogger(name, level=0):
 		logger.setLevel(level)
 	LOGGERS[name] = logger
 	return logger
-getLogger= getLogger
+register_logger= getLogger
 LOADLOG = getLogger('qshot.LOADING.load')
 
 def getLogName(path):
@@ -237,7 +237,7 @@ def getLogName(path):
 	#		path2 = path2.split('/%s/' % thing)[-1]
 	#		print '.'+thing+path2.replace('/','.')
 	return path2.replace('/','.')
-getLogName = getLogName
+get_logname = getLogName
 
 def setLevel(level):
 	QSHOT_LOGGER.setLevel(level)
