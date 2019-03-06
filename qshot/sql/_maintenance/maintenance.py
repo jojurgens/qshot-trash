@@ -657,7 +657,6 @@ def note_set_links(projectname='', skip_projects=None,
 	projects = _get_projects(projectname, skip_projects)
 
 	notes = m.Note.find(m.Note.type != 'bug',
-	                    m.Note.link_code=='q023.0_s001.0',
 	                    m.Note.project_id.in_([p.id for p in projects]),
 	                    joinedload=['tasks','shots','assets'])
 
@@ -903,9 +902,10 @@ def version_set_shotseqname(projectname, events=False):
 		raise MaintenanceError('version_set_shotseqname')
 
 
-
-def find_dupe_tasks(app=None):
-	projects_query, projects, project_ids = _project_tasks_query('')
+# DEATH MURDER KILL = [134750, 137776, 139800]
+def find_dupe_tasks(app=None, project_ids=None):
+	if project_ids is None:
+		projects_query, projects, project_ids = _project_tasks_query('')
 	all_tasks = api.find('Task',
 		                 project_id=project_ids).execute()
 	tasks = {}

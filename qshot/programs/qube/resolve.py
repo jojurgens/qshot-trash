@@ -83,7 +83,7 @@ def set_rendertype():
 	sql = Path(__file__).parent / 'sql/set_rendertype2.sql'
 	skrap = lambda x: any([x.startswith(y) for y in ('#','/*','*/')])
 	sql = '\n'.join([x for x in sql.lines() if not skrap(x)])
-	sql = [x.strip() for x in sql.split(';') if x] # .replace('\n',' ').replace('\t',' ')
+	sql = [x.strip() for x in sql.split(';') if x.strip()] # .replace('\n',' ').replace('\t',' ')
 	for i, statement in enumerate(sql):
 		tm = time.time()
 		#print ' '.join(statement.split()), '\n'

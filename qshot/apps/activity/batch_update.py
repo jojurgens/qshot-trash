@@ -897,19 +897,21 @@ def main(what):
 			  % (round(time.time()-tm, 3), len(result['asset_published']))
 		m.Activity._replace_sessions(print_=False)
 
-	for project in CONFIG['shot_renamed']:
-		tm = time.time()
-		result['shot_renamed'] = shot_renamed(project)
-		print "shot_renamed('%s'): %s sec - %i entries" \
-			  % (project, round(time.time()-tm, 3), len(result['shot_renamed']))
-		tm = time.time()
+	if what==['all'] or 'shot_renamed' in what:
+		for project in CONFIG['shot_renamed']:
+			tm = time.time()
+			result['shot_renamed'] = shot_renamed(project)
+			print "shot_renamed('%s'): %s sec - %i entries" \
+				  % (project, round(time.time()-tm, 3), len(result['shot_renamed']))
+			tm = time.time()
 
-	for project in CONFIG['shot_length_changed']:
-		tm = time.time()
-		result['shot_length_changed'] = shot_length_changed(project)
-		print "shot_length_changed('%s'): %s sec - %i entries" \
-			  % (project, round(time.time()-tm, 3), len(result['shot_length_changed']))
-		tm = time.time()
+	if what==['all'] or 'shot_length_changed' in what:
+		for project in CONFIG['shot_length_changed']:
+			tm = time.time()
+			result['shot_length_changed'] = shot_length_changed(project)
+			print "shot_length_changed('%s'): %s sec - %i entries" \
+				  % (project, round(time.time()-tm, 3), len(result['shot_length_changed']))
+			tm = time.time()
 
 
 if __name__=='__main__':
