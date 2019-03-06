@@ -53,3 +53,5 @@ UPDATE renderjob SET project_done=1 WHERE projectname='pondus'                ;
 UPDATE renderjob SET project_done=1 WHERE projectname='rulletrappen'          ;
 UPDATE renderjob SET project_done=1 WHERE projectname='solan2'                ;
 UPDATE renderjob SET project_done=1 WHERE projectname='stratos_melky'         ;
+UPDATE renderjob SET project_done=1 WHERE projectname='kutoppen'              ;
+UPDATE renderjob SET project_done=1 WHERE projectname='solan3'                ;

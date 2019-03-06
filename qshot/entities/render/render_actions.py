@@ -27,6 +27,8 @@ def assprobe(job_ids, copy_files=False):
 
 
 def open_dir(what, jobinfo, widget=None):
+	if isinstance(jobinfo, (list, tuple)):
+		jobinfo = jobinfo[0]
 	if isinstance(jobinfo, (int, long)):
 		jobinfo = render_reader.get_jobinfo(jobinfo)
 	path = jobinfo[what]

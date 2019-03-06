@@ -7,6 +7,7 @@ import time
 import logging
 import _qb as qb
 import qshot.programs.qube.qube_cache as cache
+import qshot.constants as c
 
 def JobUnblockCB(selectedJobids):
 	"""S:\pipeline\qube\simplecmds\menu_jobs.py"""

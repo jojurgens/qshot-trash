@@ -63,7 +63,7 @@ class Page(entity_page.EntityPage):
 		self._current_filters = entities
 
 	def reloadGrid(self, **kwargs):
-		if self.isSubTab():
+		if self.GUI.isSubTab():
 			self.loadSubtab(self._currentEntitiesHack)
 		else:
 			self.load(self._current_filters, force=True, **kwargs)

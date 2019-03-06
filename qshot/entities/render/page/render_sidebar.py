@@ -41,7 +41,7 @@ class SideBar(shot_sidebar.SideBar):
 		bx18['rendertype'] = {
 		    'boxClass': Box_RenderType,
 		    'boxTitle': 'Render Type',
-		    'boxHeight': 230,
+		    'boxHeight': 300,
 		    'values': self.renderTypes,
 		    'objectName': self.objectName()+'/rendertype',
 		    'boxSuper': 'ListFilterBox'

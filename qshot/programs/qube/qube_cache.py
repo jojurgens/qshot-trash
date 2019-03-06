@@ -326,5 +326,5 @@ if __name__=='__main__':
 	except Exception as err:
 		print(repr(err))
 		from qshot.lib.error_reporting import send_error_mail
-		send_error_mail('Qube batchscript fail: qube_set_memorylimit')
+		send_error_mail('Qube batchscript fail: qube_cache')
 		raise type(err), err, sys.exc_info()[2]

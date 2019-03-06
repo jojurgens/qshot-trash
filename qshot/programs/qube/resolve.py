@@ -19,6 +19,8 @@ def set_project_id():
 	count = 0
 	count += execute("UPDATE renderjob SET projectname='sabeltann' WHERE NAME LIKE '%sabeltann%' AND project_id IS NULL")
 	count += execute("UPDATE renderjob SET projectname='knutsen2' WHERE NAME LIKE '%knutsen2%' AND project_id IS NULL")
+	count += execute("UPDATE renderjob SET projectname='kongsberg_norconsult' WHERE NAME LIKE '%kongsberg_norconsult%' AND project_id IS NULL")
+
 	print 'Updated projectname on %i jobs' % count
 	projectnames = execute('SELECT projectname FROM renderjob'
 	                       ' WHERE project_id IS NULL AND projectname not in ("", "Kuddle_20162") '
