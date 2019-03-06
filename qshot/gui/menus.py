@@ -132,7 +132,9 @@ class ViewContextMenu(QtGui.QMenu):
 		                    icon=QtGui.QIcon(':/icons/checkBox/unchecked.png'))
 
 		elif len(self.selected)>1:
-			if conf.datatype in ('str','int','float') and conf.editable and conf.multiEdit:
+			if (conf.datatype in ('str','int','float')
+			    and conf.editable and conf.multiEdit
+			    and conf.code!='code'):
 				self.makeAction('Edit %s...' % conf.nicename, # show_multi_edit_gui
 				                lambda *x: self.show_multi_edit_gui(),
 				                icon=qicons.actions.pencil_outline)
