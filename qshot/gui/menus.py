@@ -802,7 +802,7 @@ class SelectionMenu(QtGui.QMenu):
 
 
 class CopyMenu(QtGui.QMenu):
-	useSelectedRows = False
+	useSelectedRows = True
 	signal_copyUrl = QtCore.Signal(str)
 
 	def __init__(self, parent, config_page):
