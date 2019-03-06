@@ -206,6 +206,7 @@ class TaskCodeDelegate(icon_columns.IconTextDelegate):
 
 class TaskCodeColumn(TaskStepColumn):
 	_defaults = {
+	    'editable': True,
         'cellDelegateClass': TaskCodeDelegate}
 
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
@@ -228,7 +229,6 @@ class TaskCodeColumn(TaskStepColumn):
 		    'pixmap': stepconf['pixmap'],
 		    'note_icon': self._getNoteCountIcon(rowDataX),
 		    'hello':   '35e5d'}
-
 		return entry
 
 	def _getNoteCountIcon(self, rowDataX):
@@ -239,6 +239,23 @@ class TaskCodeColumn(TaskStepColumn):
 					return qicons.qshot.note_yellow_10.getQPixmap()
 				else:
 					return qicons.qshot.note_10.getQPixmap()
+
+	def validateColumn(self, widget, rowData, value):
+		import qshot.api.task as api_task
+		task_entity = api_task.linked_entity(rowData)
+		expected = '%s_%s' % (task_entity['code'], rowData['step'])
+		if value != expected:
+			question = ((
+			    "Are you sure that you want to rename this task to '%s'?\n"
+			    " The correct name would normally be '%s'"
+			) % (value, expected))
+
+			qmsg = QtGui.QMessageBox
+			reply = qmsg.question(widget, 'Edit name', question,
+				                  qmsg.Ok | qmsg.Cancel, qmsg.Ok)
+			if reply==qmsg.Cancel:
+				return False, None, ''
+		return True, value, ''
 
 
 class TaskProjectColumn(qgrid_columns.Column):
