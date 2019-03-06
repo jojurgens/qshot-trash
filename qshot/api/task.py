@@ -416,6 +416,20 @@ def push_priority_to_tasks(entities):
 		for t in e.tasks:
 			t.priority = e.priority
 
+def linked_entity(task): # uses SqlAlchemy - should be api!
+	task = _base.resolve('Task', task)
+
+	if task.link_type=='stupid_tasknote_hack':
+		return None
+	if task.link_type=='Asset':
+		return task.asset
+	elif task.link_type=='Sequence':
+		return task.sequence
+	elif task.link_type=='Shot':
+		return task.shot
+	else:
+		raise NotImplementedError(task.link_type)
+
 
 # Removed a lot of deprecated old functions:
 #  _check_records(records) - deprecated 2015
