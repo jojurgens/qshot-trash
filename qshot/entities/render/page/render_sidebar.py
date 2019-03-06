@@ -30,17 +30,19 @@ class SideBar(shot_sidebar.SideBar):
 		                'objectName': self.objectName()+'/qube',
 		                'boxTitle': 'Qube'}
 		#----------------------------------------------------------------------
-		rendertypes = sqh.execute(('SELECT rendertype FROM Renderjob'
-		                           ' WHERE project_id=%i GROUP BY rendertype')
-		                          % self.config_page['project']['id'])
-		rendertypes = sorted([x['rendertype'] for x in rendertypes
+		types = sqh.execute(('SELECT rendertype FROM Renderjob'
+		                     ' WHERE project_id=%i GROUP BY rendertype')
+		                    % self.config_page['project']['id'])
+		self.renderTypes = sorted([x['rendertype'] for x in types
 		                      if x['rendertype'] not in ('', 'qshot', 'movie','rvio')])
+		self.renderTypes.insert(0, '* All Renders')
+		self.renderTypes.insert(1, '* All Full Renders')
 
 		bx18['rendertype'] = {
 		    'boxClass': Box_RenderType,
 		    'boxTitle': 'Render Type',
 		    'boxHeight': 230,
-		    'values': rendertypes,
+		    'values': self.renderTypes,
 		    'objectName': self.objectName()+'/rendertype',
 		    'boxSuper': 'ListFilterBox'
 		}

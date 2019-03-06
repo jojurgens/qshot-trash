@@ -57,7 +57,16 @@ def getfuckingQubeFilters(self, caller='', resolveShots=None):
 
 	rbox = self.boxes['rendertype']
 	rendertypes = [x.text() for x in rbox.listWidget.selectedItems()]
-	if rendertypes:
+	if rendertypes==['* All Renders']:
+		types = [r for r in self.renderTypes if r.startswith('render')]
+		conditions['conditions'].append(['rendertype', 'is', types])
+	elif rendertypes==['* All Full Renders']:
+		types = [r for r in self.renderTypes
+		         if r.startswith('render')
+		         and r not in ('render_preview', 'render_still',
+		                       'render_test', 'render_main')]
+		conditions['conditions'].append(['rendertype', 'is', types])
+	elif rendertypes:
 		conditions['conditions'].append(['rendertype','is',rendertypes])
 	if conditions['conditions']:
 		project_id = self.config_page['project']['id']
