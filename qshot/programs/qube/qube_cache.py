@@ -31,7 +31,7 @@ def __get_syncpoint():
 
 	return qube_highest, cache_highest
 
-def get_syncpoint(scoped_session=False):
+def get_syncpoint(scoped_session=False): # 424987L
 	activity = sqh.execute("SELECT * FROM activity"
 	                       " WHERE project_id=-1 AND `group`='qube_cache'",
 	                       precommit=not scoped_session,
@@ -45,7 +45,7 @@ def set_syncpoint(date, qube_id):
 	text = 'Synced to %i at %s' % (qube_id, updated_at)
 	stmnt = ("UPDATE Activity SET `text`='%s', updated_at='%s' WHERE id=%i"
 	         % (text, updated_at, activity['id']))
-	sqh.execute(stmnt)
+	sqh.execute(stmnt, precommit=False, scoped_session=True)
 	print stmnt
 
 def cache_job(qube_jobs, count_offset=0, total_count=0):
@@ -295,10 +295,10 @@ def main(jobids=None, updatedAfter=None, chunksize=100, **kwargs):
 	chunks = [jobids[x:x+chunksize] for x in xrange(0, len(jobids), chunksize)]
 
 	count_offset = 0
+	start_sync = dt.datetime.now()
 	for i, chunk in enumerate(chunks):
 		# Get the actual Qube jobs in this chunk.
 		tm = time.time()
-		start_sync = dt.datetime.now()
 		jobs = qb.jobinfo(id=chunk, agenda=True, subjobs=SAVE_CACHE)
 		print('\nQUBE API: %i jobs in %s sec - (chunk %i of %i, %i total)'
 		      % (len(chunk), round(time.time()-tm, 3), i+1, len(chunks), len(jobids)))

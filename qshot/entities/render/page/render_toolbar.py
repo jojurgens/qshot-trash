@@ -132,10 +132,10 @@ shot has been failing on the farm.<br><br>
 
 
 class SyncPointThread(QtCore.QThread):
-	got_date = QtCore.Signal(str, unicode)
+	got_date = QtCore.Signal(str, str)
 	def __init__(self, parent):
 		super(SyncPointThread, self).__init__(parent)
-		self.sleep = 300
+		self.sleep = 60
 
 	def run(self):
 		while 1:
@@ -149,7 +149,8 @@ class SyncPointThread(QtCore.QThread):
 		syncpoint = qube_cache.get_syncpoint(scoped_session=True)
 		if syncpoint:
 			text = syncpoint['updated_at'].strftime('Synced %H:%M')
-			return text, syncpoint['text']
+			tooltip = syncpoint['updated_at'].strftime('Synced %A, %B %d - %H:%M')
+			return text, tooltip
 		else:
 			return '', ''
 
