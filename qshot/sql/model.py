@@ -1413,7 +1413,6 @@ class Renderjob(Base, DeclarativeBase):
 	api               = sq.Column(sq.Integer, default=0)
 	arnold_log        = sq.Column(sq.Integer, default=0)
 	dirty             = sq.Column(sq.Integer, default=0)
-	shot_id           = sq.Column(sq.Integer, sq.ForeignKey(low('Shot.id')))
 	project_id        = sq.Column(sq.Integer)
 	tm_timesubmit     = sq.Column(sq.Integer)
 	tm_timestart      = sq.Column(sq.Integer)
@@ -1421,16 +1420,6 @@ class Renderjob(Base, DeclarativeBase):
 	project_done      = sq.Column(sq.Integer, index=True, default=0)
 	lastupdate        = sq.Column(sq.Integer)
 
-##Shot.fuckers = sq.orm.relationship(cap('RenderJob'),
-##                                   back_populates = 'shot',
-##                                   lazy=True,
-##                                   primaryjoin=low('RenderJob.shot_id==Shot.id'))
-##RenderJob.shot        = sq.orm.relationship(low('Shot'),
-##                                  #backref=sq.backref('renderjobs', uselist=True),
-##                                  back_populates='fuckers',
-##                                  lazy=True,
-##                                  primaryjoin=low('RenderJob.shot_id==Shot.id')
-##                                  )
 
 # =============================================================================
 
@@ -1696,6 +1685,12 @@ sqh.setup_one_to_many(Shot, CustomColumn)
 
 def __relations():pass
 
+Shot.renderjobs   = sq.orm.relationship(cap('Renderjob'),  back_populates='shot', lazy=True)
+Renderjob.shot    = sq.orm.relationship(cap('Shot'),       back_populates='renderjobs',  lazy=True)
+Renderjob.shot_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Shot.id')))
+Version.renderjobs   = sq.orm.relationship(cap('Renderjob'),  back_populates='version', lazy=True)
+Renderjob.version    = sq.orm.relationship(cap('Version'),    back_populates='renderjobs',  lazy=True)
+Renderjob.version_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Version.id')))
 # Version/Shot
 Shot.versions = sq.orm.relationship(cap('Version'),     back_populates='shot',     lazy=_LAZYLOAD['Shot.versions'])
 Version.shot  = sq.orm.relationship(cap('Shot'),        back_populates='versions', lazy=_LAZYLOAD['Version.shot'])
