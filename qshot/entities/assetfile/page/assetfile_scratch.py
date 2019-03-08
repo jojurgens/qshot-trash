@@ -47,7 +47,7 @@ if 1:
 		##		self.PAGEDADDY.daFuck = parentEntities
 		##		self.currentEntities = parentEntities
 
-		thisIsStupidShit = self.PAGEDADDY.daFuck
+		thisIsStupidShit = getattr(self.PAGEDADDY, 'daFuck', None)
 		if thisIsStupidShit:
 			assert thisIsStupidShit==parentEntities
 

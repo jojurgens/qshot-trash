@@ -168,6 +168,7 @@ class FakeLogger(object):
 	def nag(self, *x, **xx): pass
 	def nag2(self, *x, **xx): pass
 	def exception(self, x): pass
+	def setLevel(self, x): pass
 _fake_logger = FakeLogger()
 
 
