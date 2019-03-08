@@ -3,6 +3,7 @@ import datetime as dt
 from qshot import constants as c
 from qshot.entities.shot.page.shot_toolbar import *
 import qshot.qt.qtwidgets as qtw
+import qshot.qt.qtwidgets2 as qtw2
 
 class ToolBar(ToolBar):
 	page_type = 'Render'
@@ -53,38 +54,53 @@ class ToolBar(ToolBar):
 		self.addWidget(self.syncLabel)
 
 		if not isRenderPage:
-			self.arnoldCheckBox = QtGui.QCheckBox('Render Only ')
-			self.arnoldCheckBox.setChecked(self.project['code'] != 'solan3')
-			self.addWidget(self.arnoldCheckBox)
-			self.last7daysCheckBox = QtGui.QCheckBox('Last 7 Days  ')
-			self.addWidget(self.last7daysCheckBox)
+			self.showRenderOnlyCheckBox = \
+			    qtw2.CheckBox(self, 'Render Only ',
+			                  objectName = 'showRenderOnlyCheckBox',
+			                  #checked = self.project['code'] != 'solan3',
+			                  clicked = lambda *x: self.signal_reload_grid.emit(),
+			                  parentLayout = self)
+			self.excludePreviewCheckBox = \
+			    qtw2.CheckBox(self, 'Hide Preview ',
+			                  objectName = 'excludePreviewCheckBox',
+			                  clicked = lambda *x: self.signal_reload_grid.emit(),
+			                  parentLayout = self)
+			self.showComplRunOnlyCheckBox = \
+			    qtw2.CheckBox(self, 'Compl/Run Only ',
+			                  objectName = 'showComplRunOnlyCheckBox',
+			                  clicked = lambda *x: self.signal_reload_grid.emit(),
+			                  parentLayout = self)
+			self.last7daysCheckBox = \
+			    qtw2.CheckBox(self, 'Last 7 Days ',
+			                  objectName = 'last7daysCheckBox',
+			                  clicked = lambda *x: self.signal_reload_grid.emit(),
+			                  parentLayout = self)
+			self.limitShotsCheckBox = \
+			    qtw2.CheckBox(self, 'Show maximum ',
+			                  checked = True,
+			                  objectName = 'limitShotsCheckBox',
+			                  clicked = lambda x: self.limitShotsCheckBoxSpin.setEnabled(x),
+			                  parentLayout = self)
 
-			self.limitShots = QtGui.QCheckBox('Show maximum')
-			self.limitShots.setChecked(True)
-			self.limitShotsSpin = QtGui.QSpinBox()
-			self.limitShotsSpin.setValue(3)
-			self.limitShotsSpin.setMaximum(255)
-			#self.limitShotsSpin.setEnabled(False)
-			self.limitShots.clicked.connect(lambda x: self.limitShotsSpin.setEnabled(x))
-
-			self.addWidget(self.limitShots)
-			self.addWidget(self.limitShotsSpin)
+			self.limitShotsCheckBoxSpin = QtGui.QSpinBox()
+			self.limitShotsCheckBoxSpin.setValue(3)
+			self.limitShotsCheckBoxSpin.setMaximum(255)
+			self.limitShotsCheckBoxSpin.valueChanged.connect(lambda *x: self.signal_reload_grid.emit())
+			self.addWidget(self.limitShotsCheckBoxSpin)
 			self.addWidget(QtGui.QLabel(' shots'))
-
-			self.arnoldCheckBox.clicked.connect(lambda *x: self.signal_reload_grid.emit())
-			self.last7daysCheckBox.clicked.connect(lambda *x: self.signal_reload_grid.emit())
-			self.limitShots.clicked.connect(lambda *x: self.signal_reload_grid.emit())
-			self.limitShotsSpin.valueChanged.connect(lambda *x: self.signal_reload_grid.emit())
 
 	def getFilters(self):
 		if self.config_page['page_type']=='Shot':
 			return {}
-		filters = {'arnold_only': self.arnoldCheckBox.isChecked(),
-		           'last_7_days': self.last7daysCheckBox.isChecked(),
-		           'limit_shots': None,
-		           'limit_shots_value': self.limitShotsSpin.value()}
-		if self.limitShots.isChecked():
-			filters['limit_shots'] = self.limitShotsSpin.value()
+		filters = {
+		    'arnold_only': self.showRenderOnlyCheckBox.isChecked(),
+		    'last_7_days': self.last7daysCheckBox.isChecked(),
+		    'exclude_preview': self.excludePreviewCheckBox.isChecked(),
+		    'exclude_failed': self.showComplRunOnlyCheckBox.isChecked(),
+		    'limit_shots': None,
+		    'limit_shots_value': self.limitShotsCheckBoxSpin.value()}
+		if self.limitShotsCheckBox.isChecked():
+			filters['limit_shots'] = self.limitShotsCheckBoxSpin.value()
 		return filters
 
 	def startQube(self, version):
@@ -112,11 +128,11 @@ class ToolBar(ToolBar):
 		settings = QtCore.QSettings(*qshot.__id__)\
 			.value('widgets///'+self._settings_name, {})
 		if settings:
-			self.arnoldCheckBox.setChecked(settings.get('arnold_only', False))
+			self.showRenderOnlyCheckBox.setChecked(settings.get('arnold_only', False))
 			self.last7daysCheckBox.setChecked(settings.get('last_7_days', False))
-			self.limitShots.setChecked(settings.get('limit_shots') is not None)
+			self.limitShotsCheckBox.setChecked(settings.get('limit_shots') is not None)
 			if settings.get('limit_shots_value'):
-				self.limitShotsSpin.setValue(settings.get('limit_shots_value'))
+				self.limitShotsCheckBoxSpin.setValue(settings.get('limit_shots_value'))
 		return settings
 
 

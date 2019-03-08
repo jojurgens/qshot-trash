@@ -81,7 +81,8 @@ def getfuckingQubeFilters(self, caller='', resolveShots=None):
 ##		filters['conditions'] = make_condition(condition_groups)
 ##	return filters
 
-def loadSubTab(self, entities, arnold_only=True, last_7_days=False, limit_shots=None):
+def loadSubTab(self, entities, arnold_only=True, exclude_preview=False,
+               exclude_failed=False, last_7_days=False, limit_shots=None):
 	LOG.info('Load renders %s')
 	#filters = filters or {}
 	if limit_shots:
@@ -90,13 +91,14 @@ def loadSubTab(self, entities, arnold_only=True, last_7_days=False, limit_shots=
 	filters = [['shot_id','is', [x['id'] for x in entities]]]
 
 	if arnold_only:
-		filters.append(['rendertype','is',['render',
-		                                   'render_extra',
-		                                   'render_main',
-		                                   'render_preview',
-		                                   'render_still',
-		                                   'render_test']])
-		filters.append(['name','contains', '(arnold'])
+		filters.append(['rendertype','startswith','render'])
+	if exclude_preview:
+		filters.append(['rendertype','is_not','render_preview'])
+	if exclude_failed:
+		filters.extend((
+		        ['status','is', ['complete','running']],
+		        ['complete', 'is_not', 0],
+		        ['status_override','is_not', 'ignored']))
 
 	if last_7_days:
 		date = (dt.datetime.now() - dt.timedelta(days=7)).date()

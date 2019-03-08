@@ -59,6 +59,8 @@ class Page(entity_page.EntityPage):
 		render_scratch.loadSubTab(self, entities,
 		                          arnold_only=toolbarFilters['arnold_only'],
 		                          last_7_days=toolbarFilters['last_7_days'],
+		                          exclude_preview=toolbarFilters['exclude_preview'],
+		                          exclude_failed=toolbarFilters['exclude_failed'],
 		                          limit_shots=toolbarFilters['limit_shots_value'] if toolbarFilters['limit_shots'] else 0)
 		self._current_filters = entities
 
