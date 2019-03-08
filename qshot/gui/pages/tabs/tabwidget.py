@@ -374,7 +374,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 				self.__log.nag('No visible tabs. Abort loading %s subtabs' % self._side)
 				return
 		elif tabPanel and tabPanel not in visibleTabs:
-			visibleTabs.append(widget)
+			visibleTabs.append(tabPanel)
 
 		if not data:# or len(data)!=1:
 			self.setDisabled(True)

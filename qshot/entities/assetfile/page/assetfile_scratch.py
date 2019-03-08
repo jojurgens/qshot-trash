@@ -14,7 +14,7 @@ if 1:
 	             inject=None,
 	             maintain_selection=True,
 	             caller='Assetfile-page',
-##	             injectRows2018 = False,
+	             injectRows2018 = False,
 	             step=''):
 ##		if injectRows2018:
 ##			raise qshot.exc.ArgumentError('injectRows2018 not supported by this method. Call grid loader method directly')
