@@ -17,8 +17,8 @@ def fix_report_paths():
 def unc_path(path):
 	return path.replace('//','/').replace('/', '\\')\
 	           .replace('R:','\\\\qarchive01\\archive')\
-	           .replace('P:','\\\\qfile01\\commercial')\
-	           .replace('N:','\\\\qfile01\\feature')
+	           .replace('P:','\\\\qfile02\\commercial')\
+	           .replace('N:','\\\\qfile02')
 
 def go_baby(projects):
 	exe = EXE
@@ -32,8 +32,8 @@ def go_baby(projects):
 				pr.report = 'unicode error'
 
 			if Path(pr.path_root).exists():
-				outdir = projectdir.replace(r'\\qfile01\commercial', r'\\qarchive01\archive\qshot\foldersizes_reports\P')\
-				                   .replace(r'\\qfile01\feature', r'\\qarchive01\archive\qshot\foldersizes_reports\N')
+				outdir = projectdir.replace(r'\\qfile02', r'\\qarchive01\archive\qshot\foldersizes_reports\P')\
+				                   .replace(r'\\qfile02', r'\\qarchive01\archive\qshot\foldersizes_reports\N')
 				Path(outdir).mkdir()
 				command = u'''"{exe}"  /path:"{projectdir}" /export:"{outdir}\\report.html|{outdir}\\report.csv|{outdir}\\report.xml" /exit'''
 				command = command.format(**locals())

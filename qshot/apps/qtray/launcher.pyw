@@ -462,10 +462,10 @@ def startfile(path, widget=None, write_bat=False):
 	if ':' in path:
 		# Qvisten UNC hack
 		path = path.lower().replace('/','\\')\
-		    .replace('n:',r'\\qfile01\feature')\
-		    .replace('p:',r'\\qfile01\commercial')\
+		    .replace('n:',r'\\qfile02')\
+		    .replace('p:',r'\\qfile02')\
 		    .replace('r:',r'\\qarchive01\archive')\
-		    .replace('s:',r'\\qfile01\pipeline')
+		    .replace('s:',r'\\qfile02\pipeline')
 	if write_bat:
 		bat = Path(__file__).parent / 'temp.bat'
 		bat.write(path)

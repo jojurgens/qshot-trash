@@ -3,15 +3,13 @@ import sys
 import socket
 
 _STUDIO = False
+##except:
 STUDIO_SCRIPTDIR = ''
 STUDIODEV_SCRIPTDIR = r'\\qfile02.qvisten.no\pipeline\pipeline\qscripts\studio\studio-dev'
-_studio_locations = (r'\\qfile02.qvisten.no\\pipeline\pipeline\qscripts\studio\studio-master',
-                     r'C:\Users\Jo\QVISTENSCRIPTS\studio\studio-master')
-if socket.gethostname()=='joju': # working at home:
-	_studio_locations = (r'C:\Users\Jo\QVISTENSCRIPTS\studio\studio-master',)
-
-for p in _studio_locations:
+for p in (r'\\qfile02.qvisten.no\pipeline\pipeline\qscripts\studio\studio-master',
+          r'C:\Users\Jo\QVISTENSCRIPTS\studio\studio-master'):
 	if os.path.exists(p):
+		#sys.path.append(p)
 		STUDIO_SCRIPTDIR = p
 		break
 
