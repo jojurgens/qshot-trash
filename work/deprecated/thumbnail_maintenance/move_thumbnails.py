@@ -1,11 +1,4 @@
 import os,sys
-# ------------------------------------------------------------------------------
-if __name__=='__main__':
-	import imp; x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
-	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
-	del(x,imp)
-# ------------------------------------------------------------------------------
 
 import qshot
 import qshot.thumbnail_party as thumbnail
@@ -19,46 +12,8 @@ NEW_THUMBNAIL_SOURCE = qshot.STORAGE + '/thumbnail_source/%s/%s'
 MOVE = False
 ERRORS = []
 
-# WHAT:
-{'moved': True,
- 'movie': {'height': 585,
-           'path': u'S:/pipeline/qshot_storage/misc/turnarounds/castle_lab_proxy_model.mov',
-           'width': 1040},
- 'thumbnail_date': '2014-01-21 15:17:45',
- 'thumbnail_fit': u'height',
- 'thumbnail_path': qshot.STORAGE + '/thumbnails/knutsen/Asset/4267/thumbnail_320.png',
- 'thumbnail_sizes': [(320, 320)],
- 'thumbnail_source_date': '2013-12-03 14:51:54',
- 'thumbnail_source_dimensions': (4000, 2548),
- 'thumbnail_source_filesize': 827.09,
- 'thumbnail_source_origin': 'N:/knutsen/asset/set/castle_int/design/castle_int_labCorner.jpg',
- 'thumbnail_source_path': 'N:/knutsen/asset/set/castle_int/design/castle_int_labCorner.jpg'}
 
-
-def kongsberg_security_thumbnail_hack_banana():
-	##assets = Asset.find(Asset.projectname=='kongsberg_uae',
-	##                    joinedload=['files'])
-	THUMBS = []
-	ASSFILES = []
-	for ass in assets:
-		move_thumbnail(ass)
-	Asset.commit()
-
-	assfiles = Assetfile.find(Assetfile.projectname=='kongsberg_uae')
-
-	for ass in assfiles:
-		if OLD_DIR not in ass.path:
-			continue
-		source = Path(ass.path)
-		dest = source.replace(OLD_DIR,
-		                      NEW_DIR)
-		return _do_move_file(dest, source)
-		ass.path = dest.str
-		move_thumbnail(ass)
-		Assetfile.commit()
-
-
-def move_thumbnail(entity, commit=False):
+def __move_thumbnail(entity, commit=False):
 	if not entity._thumbnail:
 		return
 	if entity._thumbnail == '{}':
@@ -79,7 +34,7 @@ def move_thumbnail(entity, commit=False):
 	#---------------------------------------------------------------------------
 	# FIX ORIGIN/SOURCE PATH
 	if entity.entity_type not in ('Sequence', 'Version'):
-		_fix_origin_source_paths(entity, thumb)
+		__fix_origin_source_paths(entity, thumb)
 	#---------------------------------------------------------------------------
 
 	# THUMBNAIL
@@ -125,39 +80,7 @@ def move_thumbnail(entity, commit=False):
 						thumb['thumbnail_path']	    = str(thumb_dest).replace('//','/')
 
 	#---------------------------------------------------------------------------
-	# MOVE THUMBNAIL SOURCE
-
-	if 'thumbnail_source' in thumb \
-	   and entity.entity_type != 'Version' \
-	   and 'qshot_storage2' not in thumb['thumbnail_source'] \
-	   or ('thumbnail_source' in thumb
-	       and entity.projectname=='elias'
-	       and 'animando' not in thumb_source):
-		thumbpaths2 = thumbnail.thumbnail_path_2015(entity.entity_type, entity.projectname,
-		                                        entity.id, thumb['thumbnail_source'],
-		                                        "thumb_source.name")
-		assert Path(thumbpaths2['cache']).name == thumbpaths2['cache'].name
-
-		if thumb['thumbnail_source'] != thumbpaths2['cache']: # print thumb['thumbnail_source'],'\n',thumbpaths2['cache']
-			if thumbpaths2['cache'].exists():
-				if Path(thumb['thumbnail_source']).name == thumbpaths2['cache'].name:
-					# guess it has already been moved
-					print 'pisspunk', thumb['thumbnail_source'], '  ---  ', thumbpaths2['cache']
-					thumb['thumbnail_source'] = thumbpaths2['cache'].str
-					thumb.pop('thumbnail_source_missing', None)
-					entity._thumbnail = str(thumb)
-				else:
-					return
-			else:
-				moved = _do_move_file(thumb['thumbnail_source'], thumbpaths2['cache'])
-				if moved is False and not DRY_RUN:
-					thumb['thumbnail_source_missing'] = True
-				elif moved and not DRY_RUN:
-					thumb['thumbnail_source'] = thumbpaths2['cache'].str
-					#print thumb_source,' >\n',thumb['thumbnail_source'],'\n',thumbpaths2['cache'],'\n'
-					thumb.pop('thumbnail_source_missing', None)
-					entity._thumbnail = str(thumb)
-	#---------------------------------------------------------------------------
+	# MOVE THUMBNAIL SOURCE deleted
 
 	# MOVE FILMSTRIP
 	if 0:
@@ -218,7 +141,9 @@ def move_thumbnail(entity, commit=False):
 ##		print thumb['filmstrip_path']
 ##	print thumb['thumbnail_source']
 
-def _fix_origin_source_paths(entity, thumb):
+
+
+def __fix_origin_source_paths(entity, thumb):
 	if 'thumbnail_origin' not in thumb:
 		return
 	if '/qshot_storage/' in thumb['thumbnail_origin']\
@@ -242,6 +167,96 @@ def _fix_origin_source_paths(entity, thumb):
             #
 
 
+import qshot.thumbnail as thumbnail
+from qshot.core.support import get_entity_thumbnail, get_entity_filmstrip, extract_thumbnail
+def move_thumbnails(entity_type, projectname='', move_cache=False):
+	table = m.TABLES[entity_type]
+	#if projectname: # find entities where thumbnail dict string does not contain qshot_staorage2
+	if 1:
+		query = table.query(precommit=False).filter(table.retired==0)
+		if projectname:
+			query = query.filter(table.projectname==projectname,
+			                     table.retired==0)
+		if projectname=='elias':
+			query = query.filter(table._thumbnail.notlike('%qshot_storage2/animando%'))
+		else:
+			if entity_type not in ('Project', 'User', 'Candidate'):
+				query = query.filter(table.projectname.notlike('kongsberg%'))
+			query = query.filter(m.or_(table._thumbnail.like('%qshot_storage/%'),
+			                           table._thumbnail.like('%qshot_storage2/thumbnails/Assetfile%')))
+		query = query.filter(table._thumbnail != '', table._thumbnail != None)
+		entities = query.all()
+	print('Found %i %s records with wrong path' % (len(entities), entity_type))
+	if not entities:
+		return
+	for e in entities:
+		source = extract_thumbnail(e)
+		full_thumb_path = get_entity_thumbnail(e, transparent_if_missing=False, return_qpath=True)
+		full_strip_path = get_entity_filmstrip(e, return_qpath=True)
+
+		target =  thumbnail.thumbnail_path_2015(e['entity_type'],
+		                                        e.get('projectname', '_NO_PROJECT'),
+		                                        e['id'],
+		                                        "source['thumbnail_source']")
+
+
+		#source_thumb = source.get('filmstrip_path') or ''
+		#source_strip = source.get('thumbnail_path') or ''
+		if 'qshot_storage/' in full_thumb_path:
+			print '\n',e
+			print ' source:', full_thumb_path
+			print ' target:', target['path']
+
+		# just get rid of missing source files
+		if move_cache:
+			moved_cache = move_cache(e, source)
+			if moved_cache and not DRY_RUN:
+				e._thumbnail = moved_cache
+
+		#if ((full_thumb_path=='' or 'qshot_storage2' in full_thumb_path)
+		#    or (full_strip_path=='' or 'qshot_storage2' in full_strip_path))
+        #
+		#if full_thumb_path.exists():
+        #
+		#if entity_type=='Shot':
+		#	e._thumbnail = '' # fuckit
+		#thumb_path = thumb['thumbnail_path']
+        #
+		#thumb
+		## avoid circular
+		#thumbpaths = thumbnail.thumbnail_path_2015(entity_type, projectname, entity_id, source)
+		#target = thumbpaths['path'] % sizes['target_width']
+	if not DRY_RUN:
+		e.commit()
+
+def move_cache(entity, source):
+	if 'qshot_storage/' in (source.get('thumbnail_source', '') or ''):
+		target =  thumbnail.thumbnail_path_2015(entity['entity_type'],
+		                                        entity.get('projectname', '_NO_PROJECT'),
+		                                        entity['id'],
+		                                        source['thumbnail_source'])
+		thumbdata = entity.thumbnail
+		if Path(target['cache']).exists():
+			print 'thumbnail_source - target exists',target['cache']
+			if not DRY_RUN:
+				thumbdata['thumbnail_source'] = target['cache']
+		elif Path(source['thumbnail_source']).exists():
+			if not target['cache']:
+				target['cache']
+			print 'thumbnail_source - need copy    ', source['thumbnail_source']
+			print '                             -->', target['cache']
+			if not DRY_RUN:
+				_do_move_file(source['thumbnail_source'], target['cache'])
+				thumbdata['thumbnail_source'] = target['cache']
+		else:
+			print 'thumbnail_source - MISSING      ', source['thumbnail_source']
+			if not DRY_RUN:
+				thumbdata['thumbnail_source'] = None
+		if not DRY_RUN:
+			return thumbdata
+	return False
+
+
 def _do_move_file(source, dest): # print source,'\n',dest
 	if not Path(source).exists():
 		#print 'Source file does not exist',source
@@ -254,10 +269,10 @@ def _do_move_file(source, dest): # print source,'\n',dest
 				Path(source).rename(dest)
 				return dest
 			else:
-				#if Path(dest).exists():
-				#	Path(dest).remove()
+				##if Path(dest).exists():
+				##	Path(dest).remove()
 				ddest = Path(source).copy(dest, overwrite=True)
-				print '    %s  >  %s' % (source, dest)
+				##print '    %s  >  %s' % (source, dest)
 				return dest
 		except Exception as err:
 			if '_720' not in str(err):
@@ -266,61 +281,11 @@ def _do_move_file(source, dest): # print source,'\n',dest
 			return None
 
 
-def move_thumbnails(entity_type, projectname=''):
-	table = m.TABLES[entity_type]
-	#if projectname: # find entities where thumbnail dict string does not contain qshot_staorage2
-	if 1:
-		query = table.query(precommit=qshot._NOCOMMIT).filter(table.retired==0)
-		if projectname:
-			query = query.filter(table.projectname==projectname,
-			                     table.retired==0)
-		if projectname=='elias':
-			query = query.filter(table._thumbnail.notlike('%qshot_storage2/animando%'))
-		else:
-			if entity_type not in ('Project', 'User'):
-				query = query.filter(table.projectname.notlike('kongsberg%'))
-			query = query.filter(m.or_(table._thumbnail.like('%qshot_storage/%'),
-			                           table._thumbnail.like('%qshot_storage2/thumbnails/Assetfile%')))
-		query = query.filter(table._thumbnail != '', table._thumbnail != None)
-		entities = query.all()
 
-	#m.sqh.print_query(query)
-	print 'DO %i %ss' % (len(entities), entity_type)
-	if entities:
-		for i, e in enumerate(entities):
-			moved = move_thumbnail(e)
-			if not DRY_RUN:
-				try:
-					if moved:
-						print 'Moved %i/%i: %s' % (i+1, len(entities), e.__repr__())
-		##			else:
-		##				print 'Skip %i/%i: %s' % (i+1, len(entities), e.__repr__())
-				except:
-					print 'UNICODE ERROR', e.id
-				if not DRY_RUN and i in (500,1000,1500,2000,2500,3000,3500):
-					table.commit()
-
-		if not DRY_RUN:
-			table.commit()
-
-DRY_RUN = False
+DRY_RUN = True
 if __name__=='__main__':
-	# Do not have projectname: 'Project','User',
-	move_thumbnails(qshot.constants.GALLERY)
-	for etype in ('Asset', qshot.constants.GALLERY, 'Sequence', 'Version'):
-		move_thumbnails(etype, 'pelle2')
-	#for etype in ('PublishEvent', 'ProjectFile'):
-		#move_thumbnails(etype, '')
-##	for pname in ['odd', 'elias','hakkebakke','solan3']:
-##		for etype in ('Asset', qshot.constants.GALLERY, 'Sequence', 'Version'):
-##			print '-'*150
-##			print etype, pname
-##			move_thumbnails(etype, pname)
-##	move_thumbnails('User')#, 'big_buck_bunny')
-####	for pname in ['elias', 'odd', 'hakkebakke']:#,'knutsen','solan2']:
-##	for pname in ['odd']:
-##		#for pname in ['elias']:
-##		for etype in ('Version',):#,'Version','Sequence'):#,'Assetfile'):
-##			print '-'*150
-##			print etype, pname
-##			move_thumbnails(etype, pname)
+	for etype in sorted(m._HAS_THUMBNAIL.keys()):
+		if etype in ('Task','Note','Movie','Shot','Take'):
+			continue
+		print etype
+		move_thumbnails(etype)
