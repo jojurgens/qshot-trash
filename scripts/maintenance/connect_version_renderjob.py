@@ -6,52 +6,80 @@ import qshot.projectpaths.version_path as version_path
 import qshot.sql.events
 qshot.sql.events.NO_EVENTS2 = True
 
-##versions = Version.find(Version.path_base.like(r'%qbackup02%sabeltann%'))
-##for v in versions:
-##	print v.path_base
-##	print v.path_base.replace(r'\\qbackup02\F\purgatory\N\sabeltann', 'purgatory')
-##	print
-##	v.path_base = v.path_base.replace(r'\\qbackup02\F\purgatory\N\sabeltann', 'purgatory')
-##v.commit()
-
 shot = Shot.find_one(Shot.projectname=='sabeltann',
-                     Shot.code=='q033.0_s001.0',
+                     Shot.code=='q025.0_s002.0',
                      joinedload=['versions'])
 
 version_configs = []
-for v in [v for v in shot.versions if v.status=='purged']:
-	# Construct the versions path. This uses the default projectdir if path saved on version is relative only
+for v in [v for v in shot.versions if v.step in ('preview', 'render')]:
+	# Construct the versions path. This uses the default projectdir if path
+	# saved on version is relative only
 	vdir = version_path.get_path(v, fullres=False).parent
-	print v
-	print v.path_root, v.path_base
-	print vdir
 
 	# Look for the config folder
 	confdir = vdir / '.config'
 	if confdir.exists():
 		files = confdir.listdir('*.py')
-		version_configs.append((shot, v, files])
+		version_configs.append([shot, v, files])
 	else:
 		print('CANT FIND %s' % confdir)
-	print '*' * 100
+
 
 #------------------------------------------------------------------------------
 # Dummy code
 import qshot.programs.qube.qube_db # Sets sys.paths and stuff
+import qb
 
-for shot, version, conf_file in version_configs:
-	versions_ids = 1, 2 # parse py filename
+version_renders = {}
+for shot, version, conf_files in version_configs:
+	for conf_file in conf_files:
+		versions_ids = conf_file.name.split('submit_jobs_')[1]\
+		                              .split('_')[0]\
+		                              .split('-')
 
-	# Find first corresponding jobs in Qube
-	qjobs = qb.jobinfo(filters={'id': [id for id in versions_ids]})
+		if versions_ids:
+			# Find corresponding jobs in Qube
+			qjobs = qb.jobinfo(filters={'id': [int(id) for id in versions_ids]})
+			if not qjobs:
+				continue
+			# Find all jobs with same label (in case users have resubmitted jobs in Qube gui)
+			labels = list(set([j['label'] for j in qjobs]))
+			qjobs_w_label = qb.jobinfo(filters={'label': labels}) # eg 046d0430-2414-11e9-84de-1860247dfd52
 
-	# Find all jobs with the same label (in case users have resubmitted jobs in Qube gui)
-	qjobs_w_label = qb.jobinfo(filters={'label':  qjobs[0]['label']}) # eg 046d0430-2414-11e9-84de-1860247dfd52
+			# Find the corresponding entries in the RenderJob table
+			rjobs = Renderjob.find(Renderjob.id.in_([j['id'] for j in qjobs_w_label]))
+			rjobs
+			msg = [
+			    'shot:       %s' % shot,
+			    'version:    %s' % version,
+			    'conf_file:  %s' % conf_file,
+			    'job ids:    %s' % ', '.join(map(str, versions_ids)),
 
-	# Find the corresponding entries in the RenderJob table
-	rjobs = Renderjob.find(Renderjob.id.in_([j['id'] for j in qjobs_w_label]))
+			    'qube jobs:  %s' % '\n            '.join(['%s/%s (%s)' % (j['id'], j['name'], j['status']) for j in qjobs_w_label]),
+			    'renderjobs: %s' % ', '.join(map(str, [j.id for j in rjobs])),
+			    'labels:     %s' % '\n            '.join([l for l in labels])
+			    ]
+			print('\n'.join(msg))
+			print
 
+		for rjob in rjobs:
+			if ' (qshot, ' in rjob.name:
+				rjob.version = None
+				rjob.shot = None
+			else:
+				rjob.version = version
+				rjob.shot = shot
+				version_renders.setdefault((version.code, version.id),
+					                       {'version': version, 'renders': []})
+				version_renders[(version.code, version.id)]['renders'].append(rjob)
 
-	for rjob in rjobs:
-		rjob.version = version
-		rjob.shot = shot
+rjob.commit()
+
+import json
+for (version_code, version_id), entities in version_renders.items():
+	#print entities['version']
+	#print '    ' + '\n    '.join(['{}/{}'.format(rj.id, rj.name)
+	#                              for rj in entities['renders']])
+
+	ids = [rj['id'] for rj in entities['renders']]
+	entities['version']._metadata = ' '.join(map(str, ids))
