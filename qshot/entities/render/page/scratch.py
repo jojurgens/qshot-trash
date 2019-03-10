@@ -88,7 +88,10 @@ def loadSubTab(self, entities, arnold_only=True, exclude_preview=False,
 	if limit_shots:
 		entities = entities[:limit_shots]
 
-	filters = [['shot_id','is', [x['id'] for x in entities]]]
+	if entities[0]['entity_type']=='Version':
+		filters = [['version_id','is', [x['id'] for x in entities]]]
+	else:
+		filters = [['shot_id','is', [x['id'] for x in entities]]]
 
 	if arnold_only:
 		filters.append(['rendertype','startswith','render'])
@@ -118,8 +121,7 @@ def loadSubTab(self, entities, arnold_only=True, exclude_preview=False,
 	if not jobs:
 		self.clear()
 	else:
-		return cleanupResult(self, jobs,
-		                     callback=lambda jobs: _loadCallback(self, jobs))
+		return cleanupResult(jobs, callback=lambda jobs: _loadCallback(self, jobs))
 
 def _loadCallback(self, jobs):
 	pageGrid = self.pageGrid if hasattr(self, 'pageGrid') else self.PAGEDADDY.pageGrid
@@ -150,9 +152,9 @@ def loadMainRenderPage(self, conditions):
 	if not jobs:
 		self.PAGEDADDY.clear()
 	else:
-		return cleanupResult(self, jobs)
+		return cleanupResult(jobs, lambda jobs: _loadCallback(self, jobs))
 
-def cleanupResult(self, jobs, callback=None):
+def cleanupResult(jobs, callback=None):
 	"""Fill in some more info about each job from Qube's pfx_dw.job_fact table"""
 	# TODO: This should be done by RenderJob api.entity
 	# Fill in some more info about each job from Qube's pfx_dw.job_fact table

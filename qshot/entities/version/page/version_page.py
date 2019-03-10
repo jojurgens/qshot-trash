@@ -28,6 +28,20 @@ class Page(entity_page.EntityPage, qshot.gui.pages.playback.PlaybackMixin):
 
 	def __init__(self, *args, **kwargs):
 		super(Page, self).__init__(*args, **kwargs)
+		self._renderPageDialog = None
+
+	def _command_delegator(self, what, args):
+		if what=='showRenderDialog':
+			if not self._renderPageDialog or 1:
+				import qshot.entities.render.page.render_page as render_page
+				self._renderPageDialog = \
+				    render_page.VersionRendersDialog(self.widget, self.app18, self.project)
+			self._renderPageDialog.show()
+			self._renderPageDialog._loadRenderDialog(self.selectedEntities())
+			self.widget.signal_afterGridSelectionChanged.connect(
+			    lambda x: self._renderPageDialog._loadRenderDialog(self.selectedEntities()))
+		else:
+			super(Page, self)._command_delegator(what, args)
 
 	def getInfoText(self, selectedRowsData):
 		if not self.ENTITY_LIST2:
