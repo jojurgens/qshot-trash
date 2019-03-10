@@ -49,7 +49,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 	oldest    = sq.Column(sq.DateTime)
 	newest    = sq.Column(sq.DateTime)
 	days      = sq.Column(sq.Integer)
-	age_difference= sq.Column(sq.Integer) # defer
+	#age_difference= sq.Column(sq.Integer) # defer
 	size      = sq.Column(sq.Integer)# defer
 
 	equal_length = sq.deferred(sq.Column(sq.Boolean))
@@ -58,11 +58,10 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 	comment    = sq.Column(sq.VARCHAR(2048))
 	tagstr     = sq.Column(sq.Unicode(512), default=u'')
 	_filetypes      = sq.Column(sq.String(32),  info={'join':   ',', 'no_events': True})
-	_id_passes      = sq.Column(sq.VARCHAR(512), info={'join':  ',', 'no_events': True})
+	#_id_passes      = sq.Column(sq.VARCHAR(512), info={'join':  ',', 'no_events': True})
 	_render_passes  = sq.Column(sq.VARCHAR(512), info={'join':  ',', 'no_events': True})
 	_errors         = sq.Column(sq.VARCHAR(512), info={'join': ';;', 'no_events': True})
-	_metadata = sq.deferred(sq.Column(sq.VARCHAR(1000),
-	                                  info={'no_events': True, 'eval': 'dict'}))
+	_metadata       = sq.Column(sq.VARCHAR(1000), info={'no_events': True, 'eval': 'dict'})
 	missing_frameranges = sq.Column(sq.String(1000))
 
 
