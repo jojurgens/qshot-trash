@@ -118,7 +118,12 @@ def loadSubTab(self, entities, arnold_only=True, exclude_preview=False,
 	if not jobs:
 		self.clear()
 	else:
-		return cleanupResult(self, jobs)
+		return cleanupResult(self, jobs,
+		                     callback=lambda jobs: _loadCallback(self, jobs))
+
+def _loadCallback(self, jobs):
+	pageGrid = self.pageGrid if hasattr(self, 'pageGrid') else self.PAGEDADDY.pageGrid
+	pageGrid.LOADER.fillGrid(jobs, emit_selection_changed=True, caller='Render Page.load')
 
 def loadMainRenderPage(self, conditions):
 	# ugly hacking
@@ -147,7 +152,7 @@ def loadMainRenderPage(self, conditions):
 	else:
 		return cleanupResult(self, jobs)
 
-def cleanupResult(self, jobs):
+def cleanupResult(self, jobs, callback=None):
 	"""Fill in some more info about each job from Qube's pfx_dw.job_fact table"""
 	# TODO: This should be done by RenderJob api.entity
 	# Fill in some more info about each job from Qube's pfx_dw.job_fact table
@@ -197,6 +202,8 @@ def cleanupResult(self, jobs):
 						'cpu_hours': None,
 						'cpu_avg': None,
 						'work_avg': None})
+	if callback:
+		callback(jobs)
 
 	""" QS3 - just removed in Qs2
 	rendertypes = {
@@ -228,9 +235,9 @@ def cleanupResult(self, jobs):
 		job['projectname'] = 'projectname'
 		job['entity_type']= 'Render'\
 	"""
-	# Jesus, this is ugly. Refactor piled on top of refactor.
-	pageGrid = self.pageGrid if hasattr(self, 'pageGrid') else self.PAGEDADDY.pageGrid
-	pageGrid.LOADER.fillGrid(jobs, emit_selection_changed=True, caller='Render Page.load')
+##	# Jesus, this is ugly. Refactor piled on top of refactor.
+##	pageGrid = self.pageGrid if hasattr(self, 'pageGrid') else self.PAGEDADDY.pageGrid
+##	pageGrid.LOADER.fillGrid(jobs, emit_selection_changed=True, caller='Render Page.load')
 
 
 def get_job_facts(jobs):
