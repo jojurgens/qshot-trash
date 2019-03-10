@@ -45,7 +45,7 @@ def go_baby(projectname):
 			if len(shot_thumbnails)<3:
 				continue
 
-		thumbpath = qshot.thumbnail.thumbnail_path_2015('Sequence', seq.projectname, seq.id)
+		thumbpath = qshot.thumbnail.get_thumbnail_paths('Sequence', seq.projectname, seq.id)
 		#filmstrip_path = (thumbdir+'/'+thumbfile.format('jpg')).replace('//','/')
 		filmstrip_path  = Path(thumbpath['path']).parent / seq.code+'_filmstrip_%i.jpg'
 		#filmstrip_path = '%s/%s_filmstrip_%s.jpg' % (filmstrip_path, seq.code, '%i')

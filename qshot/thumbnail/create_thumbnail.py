@@ -95,7 +95,7 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 		raise qshot.ArgumentError('Missing source path')
 
 	source = Path(source)
-	# bug: shame.thumbnail_path_2015 fails if save_to_database=False and entity_id not given
+	# bug: shame.get_thumbnail_paths fails if save_to_database=False and entity_id not given
 	ext = source.ext[1:].lower()
 
 	# Temp  hack for none-image file types.
@@ -106,8 +106,8 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 		entity = apply_file_icon(entity_type, entity, entity_id, ext)
 
 	if not target:
-		import qshot.thumbnail as thumbnail # avoid circular
-		thumbpaths = thumbnail.thumbnail_path_2015(entity_type, projectname, entity_id, source)
+		from qshot.thumbnail import get_thumbnail_paths # avoid circular
+		thumbpaths = thumbnail.get_thumbnail_paths(entity_type, projectname, entity_id, source)
 		target = thumbpaths['path'] % sizes['target_width']
 	_LOG.debug('Save thumkbnail to %s' % target)
 

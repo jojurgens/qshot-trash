@@ -293,20 +293,6 @@ class _Compatibility(object):
 
 compatibility = _Compatibility()
 
-def get_entity_thumbnail(entity, size=320, inject=False, transparent_if_missing=True):
-	entdict = entity if isinstance(entity, dict) else entity.__dict__
-	if 'version_latest' in entdict:
-		thumbnail = extract_thumbnail(entdict['version_latest'], inject=inject)
-	else:
-		thumbnail = extract_thumbnail(entdict, inject=inject)
-	if thumbnail:
-		if '%' in thumbnail['thumbnail_path']:
-			return thumbnail['thumbnail_path'] % size
-		else:
-			return thumbnail['thumbnail_path']
-	return ("C:/qvisten_pipeline/qshot-dev/icons/gui/transparent.png"
-	        if transparent_if_missing else '')
-
 
 if __name__=='__main__':
 	from qshot.qt import QtGui, QtCore, Qt

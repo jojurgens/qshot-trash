@@ -38,7 +38,6 @@ class CreateThumbnailFilmstrip(object):
 		# more easily while stepping through this
 		self.__dict__ = locals().copy()
 		del(self.__dict__['self'])
-		from qshot.thumbnail import thumbnail_path_2015 # avoid circluar import
 
 		if (create_thumbnail, create_filmstrip)==(False, False) and not refresh:
 			qshot.PRINT('Warning: create_thumbnail and create_filmstrip are both False')
@@ -117,12 +116,11 @@ class CreateThumbnailFilmstrip(object):
 
 		# Hack: use shotname or takename as filename for thumb
 		if self.entity_type=='Assetfile':
-			##code = Path(ent.path).stem
-			thumbpaths = thumbnail_path_2015(self.entity_type, ent.projectname,
+			thumbpaths = get_thumbnail_paths(self.entity_type, ent.projectname,
 				                             ent.id, ent.path)
 		else:
 			code = ent.shot.code if ent.shot_id else ent.take.code
-			thumbpaths = thumbnail_path_2015(self.entity_type, ent.projectname,
+			thumbpaths = get_thumbnail_paths(self.entity_type, ent.projectname,
 				                             ent.id, '', code)
 
 
