@@ -890,27 +890,34 @@ class Thumbnail_mixin(object):
 	@sq.orm.validates('_thumbnail')
 	def _validate_thumbnail(self, key, value):
 		self._log.debug('')
-		if value in ('',{},'None'):
+		if value in ('',{},'None', None):
 			self._thumbnail2 = None
 			return None
-		if value in (None,'None',''):
-			self._thumbnail2 = None
-			return None
-		if not value.startswith('{') \
-		   or not value.endswith('}'):
+
+		if (isinstance(value, basestring)
+		    and (not value.startswith('{') \
+		         or not value.endswith('}'))):
 			qshot.RAISE_HELL('Thumbnail error: %s, %s' % (self.__tablename__, self.id))
 			return None
 
-		data = eval(value)
+		if isinstance(value, dict):
+			data = value
+		else:
+			data = eval(value)
 		data.pop('thumbnail', None)
 		data.pop('filmstrip', None)
+
 		for k,v in data.items():
 			if isinstance(v, (datetime.date, datetime.datetime)):
 				data[k] = str(v)
+			if isinstance(v, Path):
+				data[k] = unicode(v)
+
 		text = json.dumps(data)
 		data2 = json.loads(text)
 		self._thumbnail2 = text
-		return value
+
+		return unicode(data)
 
 if __name__=='__main__':
 	from qshot.lib.debug import list_callable, list_callable2
