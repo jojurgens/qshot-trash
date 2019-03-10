@@ -22,7 +22,7 @@ import qshot.gui.info as info
 import qshot.gui.custom_pages as custom_pages
 import qshot.core
 import qshot.ui.qshot_header2_ui as qshot_ui # use qshot_header_ui for no menuBar
-import _gui_deprecated
+import gui_deprecated
 from qshot.loggers2 import getLogger, getLogName
 LOG = getLogger(getLogName(__file__))
 SHOW_MENUBAR = False
@@ -209,7 +209,7 @@ QMenu::indicator {
 
 		# junior version, no top header
 		if self._parent.config_global.junior or qshot.EXECUTABLE in ('hiero','puke','rv'):
-			_gui_deprecated.makeTinyHeader(self)
+			gui_deprecated.makeTinyHeader(self)
 
 	def _open_projectdir(self):
 		if 'path_root' not in self._parent.project:
@@ -378,7 +378,7 @@ QMenu::indicator {
 		##lay.addWidget(self.qlaunchButton)
 		lay.addWidget(self.login_button)
 
-		_gui_deprecated.setupLinkMenuButtons(self, lay)
+		gui_deprecated.setupLinkMenuButtons(self, lay)
 		lay.addWidget(self.toolButton)
 
 	def _add_test_db_warning(self):
