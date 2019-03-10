@@ -238,8 +238,10 @@ class LinkedVersionsTab(PagePanel):
 			self.loadPanel(parentPageSelected, secretArg='strutsetryne')
 
 	def _emitSubTabSelectionChanged(self, data):
-		self.signal_subTabSelectionChanged.emit(self, data)
-
+		try:
+			self.signal_subTabSelectionChanged.emit(self, data)
+		except Exception as err:
+			print(err)
 
 class LinkedTasksTab(PagePanel):
 	__debug = loggers.getLogger(_LOGNAME+'.LinkedTasks').debug

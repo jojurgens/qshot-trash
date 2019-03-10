@@ -15,8 +15,8 @@ class ToolBar(QtGui.QToolBar):
 	signal_reload_grid = QtCore.pyqtSignal()
 	signal_open_dir = QtCore.pyqtSignal()
 	signal_create = QtCore.pyqtSignal()
-	signal_command = QtCore.pyqtSignal(str, dict)
-	signal_command2 = QtCore.pyqtSignal(str)
+	signal_command = QtCore.pyqtSignal(str, dict) # emits action nname and args
+	signal_command2 = QtCore.pyqtSignal(str) # emit only action name. Hardly used anywhere
 
 	def __init__(self, parent, APPX, page,
 	             page_type = '',

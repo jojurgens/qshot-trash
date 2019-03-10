@@ -627,9 +627,6 @@ class Shot(_b.EntityBase, DeclarativeBase,
 ##		xsheet_created     = _DEFERRED(sq.Column(sq.Date))
 ##		xsheet_audio_offset= _DEFERRED(sq.Column(sq.Integer))
 
-	##renderjobs = sq.orm.relationship(low('RenderJob'), back_populates='shot', lazy='select',
-	##                                 primaryjoin=low('Shot.id==RenderJob.id'))
-
 	@sq.orm.validates('audio')
 	def _validate_audio(self, key, value):
 		if value in (-1,'-1',None):
@@ -1852,7 +1849,7 @@ _PROJECTABLE = [t for t in TABLES.values() if issubclass(t, _b.ProjectLink_mixin
 
 _HAS_THUMBNAIL = dict((t.__tablename__,t)
                       for t in TABLES.values() if issubclass(t, _b.Thumbnail_mixin))
-
+_HAS_THUMBNAIL['PublishEvent'] = PublishEvent
 _HAS_CUSTOM_COLUMNS = ['Shot']
 # -----------------------------------------------------------------------------
 

@@ -42,10 +42,7 @@ def thumbnail_path_2015(entity_type, projectname, id,
 	             .format(projectname=projectname,
 	                     entity_type=entity_type,
 	                     thumbname=thumbname,
-	                     id=id)),
-	    #'ext':  ext,
-	    #'sizes': sizes,
-	    #'cache': thumbnail_source_backup(entity_type, projectname, id, source, annotated)
+	                     id=id))
 	}
 	if source:
 		data['cache'] = thumbnail_source_backup(entity_type, projectname, id, source, annotated)

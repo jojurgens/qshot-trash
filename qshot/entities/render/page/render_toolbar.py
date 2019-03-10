@@ -155,9 +155,9 @@ class SyncPointThread(QtCore.QThread):
 
 	def run(self):
 		while 1:
+			time.sleep(self.sleep) # sleep first, so we don't call this straight away when page is bult
 			text, tip = self._get_syncpoint_text()
 			self.got_date.emit(text, tip)
-			time.sleep(self.sleep)
 
 	def _get_syncpoint_text(self):
 		import qshot.programs.qube.qube_cache as qube_cache
@@ -203,12 +203,3 @@ class SyncLabel(QtGui.QPushButton):
 		self.setText(title)
 		self.setToolTip(tooltip)
 		self.parent().signal_reload_grid.emit()
-
-
-##	def showEvent(self, e):
-##		print('SHOW NIGGER')
-##		super(SyncLabel, self).showEvent(e)
-##
-##	def hideEvent(self, e):
-##		print('HIDE NIGGER')
-##		super(SyncLabel, self).hideEvent(e)

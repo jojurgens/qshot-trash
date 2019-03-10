@@ -276,21 +276,14 @@ class EntityPage(object):
 		self.app18 = qshot.core.connect_app2018(self, APPX, 'Page')
 		isinstance(APPX, qshot.application.QshotApp)
 
-		self._app_id = app_id # deprecating
 		self.objectName2018 = QtGui.setObjectName2018(self, objectName2018)
 
-		# Don't think this matters - self.app18.global_config will have changed after restart
-		##if config_global and config_global is not self.app18.global_config:
-		##	warnings.warn(qshot.exc.ArgumentError('config_global'))
-
-		#app_id = self.app18.__id__
 		config_global = self.app18.global_config
 
 		isinstance(self.app18, qshot.core.Application)
 
 		# Store references to windows that are children of this page
 		self._pageWindows = {}
-
 
 		self.project = project
 		self.projectname = project['code'] if project else ''
@@ -803,6 +796,7 @@ class EntityPage(object):
 		"""
 		Called when Controller.signal_afterGridSelectionChanged is emitted.
 		Loads the DetailsTab if required, The same signal is picked up by MainWindow"""
+		qshot.RAISE_HELL('Page.afterGridSelectionChanged')
 		self._log.info('afterGridSelectionChanged start')
 		sourceRows = gridSelectionData[qgconst.SL_ROWDATA]
 		if not sourceRows and hasattr(self, 'PARENT_DETAILS_PAGE'):

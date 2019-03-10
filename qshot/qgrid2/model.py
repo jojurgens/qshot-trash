@@ -407,6 +407,15 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 		childItem = self.getItem(index, 'parent')
 
 		if childItem.__class__.__name__ not in ('TreeItem','RootItem','GroupItem'):
+			"""
+			2019-03-10:
+			TypeError: childItem is <type 'dict'> - not instance of TreeItem
+			           {'_cache': {'QBrush': None, 'QColor': None},
+			           'alternateRow': <qshot.qt.color.Color2 object at 0x0000000012B739E8>,
+			           'dark': True,
+			           'hsv': [218, 115, 104],
+			           'hsv_dark': [218, 115, 104]...
+			"""
 			raise TypeError("childItem is %s - not instance of TreeItem" % type(childItem))
 
 		parentItem = childItem.parent()
