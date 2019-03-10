@@ -10,6 +10,7 @@ from qshot.qt.delayedSignalProxy import SignalProxy
 from qshot.config import drives # , SHITBANG_SPLITTER
 from qshot import Path
 import qshot.lib.helpers as h
+import qshot.thumbnail
 
 from qshot.loggers2 import getLogger, getLogName
 _LOGNAME = getLogName(__file__)
@@ -293,7 +294,7 @@ class ThumbnailController(object):
 			if entity['thumbnail'] in ('deferred',{},None) and entity.get('_thumbnail'):
 				# this shouldnt happen here, thats a bug, sir
 				import qshot.sql.base as sql
-				entity['thumbnail'] = qshot.core.extract_thumbnail(entity, sql=True)
+				entity['thumbnail'] = qshot.thumbnail.extract_thumbnail(entity, sql=True)
 
 			if entity['thumbnail'] and entity['thumbnail']['thumbnail']:
 				self.__debug('Set thumbnail')

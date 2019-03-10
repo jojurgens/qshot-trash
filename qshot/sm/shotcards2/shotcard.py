@@ -1,6 +1,6 @@
 import datetime
 from qshot import Path
-from qshot.core import extract_thumbnail
+from qshot.thumbnail import extract_thumbnail
 
 # background-color:#099
 PUPPET_SHAPES = True

@@ -6,6 +6,10 @@ import os, sys
 import warnings
 USERNAME = os.getenv('USER', os.getenv('USERNAME')).lower()
 
+def extract_thumbnail(*args, **kwargs): # backwards compatibility
+	from qshot.thumbnail import extract_thumbnail
+	return extract_thumbnail(*args, **kwargs)
+
 class ErrorLogger(object):
 	"""
 	**Rollbar** is an online error tracking tool that Qvisten currently has a
@@ -288,74 +292,6 @@ class _Compatibility(object):
 		return entity.copy_data()
 
 compatibility = _Compatibility()
-
-
-
-
-import datetime
-try:
-	# ujson is a lot faster than standard json. msgpack is even faster when it
-	# comes to deserializing, but it's not completely reliable
-	import ujson as _json
-except:
-	import json as _json
-THUMBNAIL_JSON = False
-THUMBNAIL_COMPARE = False
-from qshot import Path
-
-def _eval_old_thumbnail(text):
-	if text in ('None',''):
-		return {}
-	if text.startswith('{') and text.endswith('}'):
-		return eval(text)
-	else:
-		raise DebugError('thumbnail')
-
-def extract_thumbnail(entity, sql=False, inject=False):
-	"""Old version from Qshot 2 - creating thumbnails broke"""
-	if isinstance(entity, basestring):
-		text = entity
-
-	# Todo: thumbnail placeholder data MUST be set by the reader
-	thumbnail = entity['_thumbnail2'] if THUMBNAIL_JSON else entity['_thumbnail']
-	if THUMBNAIL_COMPARE:
-		compare   = entity['_thumbnail'] if THUMBNAIL_JSON else entity['_thumbnail2']
-	else:
-		compare = None
-
-	if thumbnail in (None,{},'deferred',''):
-		##if inject:
-		##	  entity['thumbnail'] = 'deferred'
-		return {}
-
-	if compare in (None,{},'deferred',''):
-		compare = ''
-
-	if THUMBNAIL_JSON:
-		thumbnail = _json.loads(thumbnail)
-		if compare:
-			compare = _eval_old_thumbnail(compare)
-	else:
-		# old school eval
-		thumbnail = _eval_old_thumbnail(thumbnail)
-		if compare:
-			compare = _json.loads(compare)
-
-	if compare:
-		print('%s\n%s' % (thumbnail['thumbnail_path'], compare['thumbnail_path']))
-		assert unicode(thumbnail['thumbnail_path']) == unicode(compare['thumbnail_path'])
-
-	if sql:
-		if ',' in thumbnail.get('thumbnail_sizes', ''):
-			thumbnail['thumbnail_sizes'] = map(int, thumbnail['thumbnail_sizes'].split(','))
-
-		thumbnail['filmstrip'] = dict((k.replace('filmstrip_',''), v) \
-		                              for k,v in thumbnail.items() if k.startswith('filmstrip_'))
-		thumbnail['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
-		                              for k,v in thumbnail.items() if k.startswith('thumbnail_'))
-	if inject:
-		entity['thumbnail'] = thumbnail
-	return thumbnail
 
 def get_entity_thumbnail(entity, size=320, inject=False, transparent_if_missing=True):
 	entdict = entity if isinstance(entity, dict) else entity.__dict__

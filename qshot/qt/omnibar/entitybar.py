@@ -2,7 +2,7 @@ import os, sys, datetime, time
 from fnmatch import fnmatch
 import qshot
 from qshot import Path
-from qshot.core import extract_thumbnail
+from qshot.thumbnail import extract_thumbnail
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.api.shot import shot_searchstring
 from qshot.loggers2 import getLogger, getLogName

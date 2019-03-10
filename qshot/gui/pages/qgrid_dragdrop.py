@@ -1,6 +1,6 @@
 from qshot import Path
 from qshot import api
-from qshot.core import extract_thumbnail
+import qshot.thumbnail
 import qshot.gui.pages.entity_page as pag
 
 if 1:
@@ -377,7 +377,7 @@ def __qgrid_dragFile(entity_type, what, entities, mimeData):
 			#version = entity['version_latest']
 			if 'thumbnail' not in version:
 				try:
-					version['thumbnail'] = extract_thumbnail(version)
+					version['thumbnail'] = qshot.thumbnail.extract_thumbnail(version)
 				except:
 					return
 			if not version['thumbnail']:

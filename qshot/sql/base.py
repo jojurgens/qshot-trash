@@ -14,7 +14,7 @@ from qshot.core.exceptions import ArgumentError
 import qshot.config
 import qshot.lib.helpers as h
 import qshot.loggers2 as loggers
-
+import qshot.thumbnail
 import qshot.sql
 from qshot.sql import capitalize as cap
 import _sqlalchemy_imports as sq
@@ -209,7 +209,7 @@ class Base(object):
 		del(keys, k)
 
 		if '_thumbnail' in data and extract_thumbnails:
-			data['thumbnail'] = qshot.core.extract_thumbnail(data, sql=True)
+			data['thumbnail'] = qshot.thumbnail.extract_thumbnail(data, sql=True)
 
 		if '_note_count' in data:
 			if data['_note_count']:
@@ -713,7 +713,7 @@ class EntityBase(Base):
 
 	@property
 	def thumbnail(self):
-		return qshot.core.extract_thumbnail(self, sql=True)
+		return qshot.thumbnail.extract_thumbnail(self, sql=True)
 
 
 def _set_id(entity_type, data):

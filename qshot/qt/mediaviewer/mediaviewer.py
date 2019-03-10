@@ -10,6 +10,7 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
 import qshot.qt.style.config.color as colorconf
+import qshot.thumbnail
 import vlc
 import imageviewer
 
@@ -272,7 +273,7 @@ class MediaViewer(QtGui.QWidget):
 			else:
 				self._log.debug('Show image placeholder')
 				pix1 = QtGui.QPixmap(PLACEHOLDER)
-				thumbnail = qshot.core.support.extract_thumbnail(self.currentEntity)
+				thumbnail = qshot.thumbnail.extract_thumbnail(self.currentEntity)
 				if thumbnail:
 					pix2 = QtGui.QPixmap(thumbnail['thumbnail_path'])
 					painter = QtGui.QPainter(pix1)

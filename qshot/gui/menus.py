@@ -16,6 +16,7 @@ import qshot.config.gui as config_gui
 import qshot.config.tasks as config_tasks
 import qshot.qt.spyder.icon_manager as ima
 import qshot.gui.tooltips as qhelp
+import qshot.thumbnail
 from qshot.qt.qthelpers import makeAction
 
 from qshot.loggers2 import getLogger, getLogName
@@ -713,7 +714,7 @@ class ThumbnailMenu(QtGui.QMenu):
 			else:
 				import datetime
 				thumbnail = data['version_latest']['thumbnail'] \
-					= qshot.core.extract_thumbnail(data['version_latest'])
+					= qshot.thumbnail.extract_thumbnail(data['version_latest'])
 
 		DADDY = self.parent()
 
@@ -723,7 +724,7 @@ class ThumbnailMenu(QtGui.QMenu):
 				return
 			else:
 				warnings.warn('thumbnail still deferred')
-			thumbnail = qshot.core.extract_thumbnail(self.first.sourcedata)
+			thumbnail = qshot.thumbnail.extract_thumbnail(self.first.sourcedata)
 
 		if thumbnail:
 			if what == 'origin':

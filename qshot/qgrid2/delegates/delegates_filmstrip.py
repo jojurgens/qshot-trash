@@ -11,6 +11,7 @@ from qshot.config.tasks import STATUSES
 import qshot._timing
 from qshot.qgrid2 import config as qgridconfig
 from qshot.qgrid2.config import THUMBNAIL_CONFIG, QT_IMAGE_CLASS
+import qshot.thumbnail
 from delegates_base import BaseDelegate
 
 if qgridconfig.FAST_AND_BUGGY:
@@ -343,7 +344,7 @@ if 1:
 			rowDataX['thumbnail'] = 'not_extracted'
 
 		if rowDataX['thumbnail'] in ('deferred',None,'not_extracted'):
-			thumbnailData = qshot.core.extract_thumbnail(rowDataX, sql=True, inject=True)
+			thumbnailData = qshot.thumbnail.extract_thumbnail(rowDataX, sql=True, inject=True)
 		else:
 			thumbnailData = rowDataX['thumbnail']
 		if 'filmstrip' not in thumbnailData:

@@ -7,6 +7,7 @@ import qshot
 import qshot.config as CONFIG
 from qshot.lib.dicts import BasicDict
 import qshot.sql.helpers as sqh
+import qshot.thumbnail
 from . import _base
 from . import db
 import qshot.sql.model as m
@@ -63,7 +64,7 @@ class EntityCache(object):
 			x['entity_type'] = cls.entity_type
 			x['fetched'] = now
 			if '_thumbnail' in x:
-				x['thumbnail'] = qshot.core.support.extract_thumbnail(x, inject=True)
+				x['thumbnail'] = qshot.thumbnail.extract_thumbnail(x, inject=True)
 				x.pop('_thumbnail')
 
 			cls.entities[x['id']] = x

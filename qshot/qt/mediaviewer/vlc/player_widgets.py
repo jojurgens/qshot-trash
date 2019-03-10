@@ -4,7 +4,8 @@ import qshot
 from qshot.gui import main_config as main_config
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.delayedSignalProxy import SignalProxy
-from qshot.thumbnail import widgets as thumbnail_widgets
+import qshot.thumbnail
+import qshot.thumbnail.widgets
 
 
 class FullScreenWidget(QtGui.QWidget):
@@ -63,7 +64,7 @@ class SettingsMenu(main_config.SettingsMenu):
 _STRIP_DEBUG = False
 _PAINT_DEBUG = False
 
-class FilmStripButton(thumbnail_widgets.FilmStripButton):
+class FilmStripButton(qshot.thumbnail.widgets.FilmStripButton):
 	shown = False
 	debug = False
 
@@ -226,7 +227,7 @@ class FilmStripWidget(QtGui.QFrame):
 			self.filmStrip.setSource(None, None, None)
 			return
 		if not entity.get('thumbnail') and entity.get('_thumbnail'):
-			entity['thumbnail'] = qshot.core.extract_thumbnail(entity, sql=True)
+			entity['thumbnail'] = qshot.thumbnail.extract_thumbnail(entity, sql=True)
 
 		if entity.get('thumbnail'):
 			if entity['thumbnail'] and entity['thumbnail']['thumbnail']:
