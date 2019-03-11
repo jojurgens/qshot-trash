@@ -223,23 +223,17 @@ class ToolBar(QtGui.QToolBar):
 		self.mainLayout.addWidget(v.menuButton)
 		self.mainLayout.addWidget(v.buttonWidget)
 
-
 	def resizeEvent(self, event):
 		super(ToolBar, self).resizeEvent(event)
 		if hasattr(self, 'view_buttons'):#CONFIG.VIEWBUTTONS_VERSION > 0 and self.view_buttons:
 			if 1:#not qshot._PYQT5:
 				buttRow = self.view_buttons
 				menuButt = self.view_buttons_menuButton
-##				print 'self.isVisible()', self.isVisible()
 				if self.isVisible():
-##					print 'vis r/m', buttRow.isVisible(), menuButt.isVisible()
+					##print 'vis r/m', buttRow.isVisible(), menuButt.isVisible()
 					if buttRow.isVisible():# and not menuButt.isVisible():
-##						print 'HIDE'
-##						menuButt.setVisible(True)
 						menuButt.setActive(False)
 					else:
-##						print 'SHOW'
-##						menuButt.setStyleSheet('background-color:fuchsia')
 						menuButt.setActive(True)
 
 	def gridSelectionChanged(self, sourceRows):

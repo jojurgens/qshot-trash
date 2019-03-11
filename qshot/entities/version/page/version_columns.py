@@ -5,7 +5,8 @@ import qshot.icons2 as qicons
 import qshot.config as CONFIG
 import qshot.qgrid2.delegates as qgrid_delegates
 import qshot.qgrid2.columns as qgrid_columns
-from qshot.entities.version.page.version_cell import VersionErrorsColumn, EntityCell, VersionMasterDelegate
+from qshot.entities.version.page.version_cell import (VersionErrorsColumn, EntityCell,
+                                                      VersionMasterDelegate)
 import qshot.entities.version.page.version_cell as version_cell
 import qshot.entities.shot.page.shot_columns as shot_columns
 import qshot.gui.columns.editorial_columns as editorial_columns

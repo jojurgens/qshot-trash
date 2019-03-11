@@ -48,8 +48,8 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 
 	oldest    = sq.Column(sq.DateTime)
 	newest    = sq.Column(sq.DateTime)
-	days      = sq.Column(sq.Integer)
-	#age_difference= sq.Column(sq.Integer) # defer
+	#days      = sq.Column(sq.Integer)
+	age_difference= sq.Column(sq.Integer) # defer
 	size      = sq.Column(sq.Integer)# defer
 
 	equal_length = sq.deferred(sq.Column(sq.Boolean))

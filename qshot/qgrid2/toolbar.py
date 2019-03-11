@@ -12,7 +12,6 @@ import qshot.icons2 as qicons
 import qshot.config as QCONFIG
 import qshot.config._stupid_gui_config as config_gui
 import qshot.qt.style.config.color as colorconf
-
 import menus as qgrid_menus
 
 _WIDTH = 193
@@ -109,7 +108,6 @@ class ViewButtonsController(QtCore.QObject):
 
 
 	def on_something_clicked(self, what):
-		print 'CLICKED', what
 		self.signal_setView.emit(what)
 
 		for butts in [self.buttonWidget.buttons, self.menuRow.buttons]:

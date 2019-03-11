@@ -1,4 +1,4 @@
-from __future__ import print_function
+from __future__ import print_function, division
 import time
 import qshot.programs.qube.qube_db # Sets sys.paths and stuff
 import qb
@@ -11,7 +11,10 @@ import qshot.sql.events
 qshot.sql.events.NO_EVENTS2 = True
 
 def connect_shot(shot):
+	time_total, current_avg, total_avg = time.time(), [], []
+
 	version_configs = []
+	total_count = 0
 	for v in [v for v in shot.versions if v.step in ('preview', 'render')]:
 		# Construct the versions path. This uses the default projectdir if path
 		# saved on version is relative only
@@ -21,6 +24,7 @@ def connect_shot(shot):
 		confdir = vdir / '.config'
 		if confdir.exists():
 			files = confdir.listdir('*.py')
+			total_count += 1
 			version_configs.append([shot, v, files])
 		else:
 			print('CANT FIND %s' % confdir)
@@ -28,13 +32,16 @@ def connect_shot(shot):
 	if not version_configs:
 		return
 
+	shotcount, jobcount = 0, 0
 	version_renders = {}
 	for shot, version, conf_files in version_configs:
+		shotcount +=1
 		for conf_file in conf_files:
 			versions_ids = conf_file.name.split('submit_jobs_')[1]\
 				                          .split('_')[0]\
 				                          .split('-')
 			if versions_ids:
+				tm = time.time()
 				# Find corresponding jobs in Qube
 				qjobs = qb.jobinfo(filters={'id': [int(id) for id in versions_ids]})
 				if not qjobs:
@@ -59,6 +66,9 @@ def connect_shot(shot):
 					]
 				print('\n'.join(msg))
 				print('\n')
+				current_avg.append(time.time()-tm)
+				total_avg.append(time.time()-tm)
+
 				# Connect database records
 				for rjob in rjobs:
 					if ' (qshot, ' in rjob.name:
@@ -74,6 +84,16 @@ def connect_shot(shot):
 							                       {'version': version, 'renders': []})
 						version_renders[(version.code, version.id)]['renders'].append(rjob)
 
+				if jobcount % 10 == 0:
+					print(('Finished {jobcount} jobs ({shotcount} shots) in {tm_secs:.2f} sec/{tm_mins:.2f} min\n'
+				          '    Current average: {avg_curr:.2f}, Total average: {avg_total:.2f}')
+				          .format(avg_curr = sum(current_avg) / len(current_avg),
+				                  avg_total = sum(total_avg) / len(total_avg),
+				                  tm_secs = time.time()-time_total,
+				                  tm_mins = (time.time()-time_total) / 60,
+				                  **locals()))
+					current_avg = []
+					commit()
 
 	# Store job ids as string on versions, to make them visible on versions in
 	# gui without needing an extra db query or join
@@ -89,6 +109,7 @@ def connect_shot(shot):
 if __name__=='__main__':
 	import time
 	shots = Shot.find(Shot.projectname=='sabeltann',
+	                  #Shot.seqname=='q005.0',
 	                  joinedload=['versions'])
 	total = time.time()
 	for shot in shots:

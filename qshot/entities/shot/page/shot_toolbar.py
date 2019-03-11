@@ -71,23 +71,15 @@ class ToolBar(tb3.ToolBar,
 		if stop_motion and self.config_page['page_type'] == 'Shot':
 			self._add_open_dir_button()
 
-##		self._add_create_button()
-##		self._add_edit_button()
-##		self._add_open_dir_button()
-
-
-
 	def addExportMenu(self):
 		import qshot.gui.menus as menus
 		self.exportMenu	= \
 		    menus.ExportMenuController(self, tb.appx, self.config_page['page_type'], 'toolbar')
 		self.exportMenu.menu.signal_command.connect(
 		    lambda *x: self.signal_command.emit(*x))
-		#self.addMenu(self.exportMenu)
 		self.addSeparator()
 		for ac in self.exportMenu.actions:
 			self.addAction(ac)
-
 
 	def _addToolBarItems(self):
 		self.__debug('')
@@ -114,10 +106,8 @@ class ToolBar(tb3.ToolBar,
 		if projectname == 'sabeltann': # dbconfig
 			self._addSetSailsButton()
 
-
 	def set_rv_option(self, key, value):
 		self.app18.preferences2018.playPrefs[key] = value
-
 
 	def add_step_combo(self, owner, layout):
 		self.__debug('')

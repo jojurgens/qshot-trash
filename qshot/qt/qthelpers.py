@@ -10,53 +10,6 @@ import qshot.loggers2
 LOG = qshot.loggers2.getLogger('qshot.qt.qthelpers')
 from qshot.qt.widgets.misc import createSpacer # backwards compatibility
 
-##def makeAction(parent, label, callback=None, callback_args=None, icon='', tooltip='', enabled=True,
-##                checkable=False, checked=False, visible=True):
-'''
-# from spyder
-def makeAction2(parent, text, shortcut=None, icon=None, tip=None,
-                  toggled=None, triggered=None, data=None, menurole=None,
-                  context=Qt.WindowShortcut, enabled=True):
-	"""Create a QAction"""
-	action = QAction(text, parent)
-	if triggered is not None:
-		parent.connect(action, SIGNAL("triggered()"), triggered)
-	if toggled is not None:
-		parent.connect(action, SIGNAL("toggled(bool)"), toggled)
-		action.setCheckable(True)
-	if icon is not None:
-		if isinstance(icon, (str, unicode)):
-			icon = get_icon(icon)
-		action.setIcon(icon)
-	if shortcut is not None:
-		action.setShortcut(shortcut)
-	if tip is not None:
-		action.setToolTip(tip)
-		action.setStatusTip(tip)
-	if data is not None:
-		action.setData(to_qvariant(data))
-	if menurole is not None:
-		action.setMenuRole(menurole)
-	#TODO: Hard-code all shortcuts and choose context=Qt.WidgetShortcut
-	# (this will avoid calling shortcuts from another dockwidget
-	#  since the context thing doesn't work quite well with these widgets)
-	action.setShortcutContext(context)
-	action.setEnabled(enabled)
-	return action
-'''
-
-def makeColor(arg):
-	if isinstance(arg, (list,tuple)):
-		return QtGui.QColor(*arg)
-	elif isinstance(arg, basestring):
-		return QtGui.QColor(arg)
-	elif isinstance(arg, QtGui.QColor):
-		return arg
-	elif isinstance(arg, QtGui.QBrush):
-		return arg.color()
-
-def makeBrush(arg):
-	return QtGui.QBrush(makColor(arg))
 
 def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,
                checkable=False, checked=False, visible=True, actionGroup=None,
@@ -116,6 +69,19 @@ def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,
 	return action
 
 
+def makeColor(arg):
+	if isinstance(arg, (list,tuple)):
+		return QtGui.QColor(*arg)
+	elif isinstance(arg, basestring):
+		return QtGui.QColor(arg)
+	elif isinstance(arg, QtGui.QColor):
+		return arg
+	elif isinstance(arg, QtGui.QBrush):
+		return arg.color()
+
+def makeBrush(arg):
+	return QtGui.QBrush(makColor(arg))
+
 def setTextColor(widget, color):# helpers
 	'''Set text color (QPalette) on widget.
 	Call with ``setColor(None)`` to restore default.'''
@@ -151,9 +117,6 @@ def setWidgetBackground(widget, warn=False, highlight=False, color=''):# helpers
 ##	pal.setColor(QtGui.QPalette.Text, QtGui.QColor(color)) # replace Text w Base to set bg color, for example
 ##	widget.setPalette(pal)
 
-def setTip(widget, tip):
-	widget.setToolTip(tip)
-	widget.setStatusTip(tip)
 
 def getComboValue(combo):
 	"""Returns the text of the currently selected combo menu item. This does *not*
@@ -219,13 +182,11 @@ def getValue(widget, combo2=False):#, setGetHack=False):
 		return widget.getValue()
 	raise TypeError('qthelpers.getValue(): Unsupported widget type: ' + str(type(widget)).split("'")[1])
 
-
 def setValue2(widget, value, blockSignals=True, useSetValueMethod=True):
 	"""Same as ``setValue()``, but with ``blockSignals`` default False, and ``useSetValueMethod`` default True"""
 	setValue(widget, value, blockSignals, useSetValueMethod)
 
-def setValue(widget, value, blockSignals=False, useSetValueMethod=False):#, setGetHack=False):#, errors='strict'):
-	'''Returns the value of a form widget (QLineEdit, QSpinBox, QDoubleSpinBox, QPlainTextEdit'''
+def setValue(widget, value, blockSignals=False, useSetValueMethod=False):
 	if (hasattr(widget, 'setValue') \
 	    and not isinstance(widget, QtGui.QSpinBox)):
 		if useSetValueMethod:
@@ -236,9 +197,6 @@ def setValue(widget, value, blockSignals=False, useSetValueMethod=False):#, setG
 	if blockSignals and not isinstance(widget, QtGui.QComboBox):
 		signalsBlocked = widget.signalsBlocked()
 		widget.blockSignals(True)
-
-##		if setGetHack:
-##			return widget.setValue(value, blockSignals=blockSignals)
 
 	def to_str(value):
 		if isinstance(value, (int, float, long)):
@@ -346,6 +304,9 @@ def setComboValue(widget, value, blockSignals, addMissing=None, skipMissing='NOT
 ##					if errors=='ignore':
 ##						raise ValueError("Cannot set value '%s' on combo"%value)
 
+
+
+
 def findTopParent(widget):
 	'''Recurse up the widget hierarchy until we find the top widget - NOT WINDOW'''
 	papa = widget.parent()
@@ -361,7 +322,6 @@ def findTopParent(widget):
 		else:
 			return papa
 
-
 def showMessageBox(widget, level, title='', message=''):
 	if not title and not message:
 		message = level
@@ -375,6 +335,11 @@ def showMessageBox(widget, level, title='', message=''):
 	else:
 		box = QtGui.QMessageBox.information
 	box = box(widget, title, message)
+
+
+def setTip(widget, tip):
+	widget.setToolTip(tip)
+	widget.setStatusTip(tip)
 
 def addWidgetToolTips(parentWidget):
 	"""
@@ -478,7 +443,6 @@ def testGuiMargins(page):
 						         valueChanged = lambda v, i=i, w=widget: w.setSpacing(v))
 				else:
 					qtw2.SpinBox(dlg, fixedWidth=30, enabled=False)
-
 	dlg.show()
 
 def xyValues(thing):

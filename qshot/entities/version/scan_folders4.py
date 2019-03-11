@@ -670,7 +670,7 @@ def save_versions(projectdir,
 				db_version.name, db_version.code, db_version.layer = \
 				    CODE(v.metadata['projectname'], 'water', v.metadata['shotname'], v.path_base)
 
-		version_args = dict(days         = len(v.dates['days']),
+		version_args = dict(#days         = len(v.dates['days']),
 		                    source_out   = v.end, # clean up!
 		                    #equal_length = v.equal_length,
 		                    _errors      = v.errors,
@@ -683,7 +683,8 @@ def save_versions(projectdir,
 		                    size         = v.size,
 		                    # why did I do this
 		                    #master       = [False, True][master is True],
-		                    age_difference = v.dates['age_difference'].seconds)
+		                    age_difference = v.dates['age_difference'].seconds
+		                    )
 
 		UPDATES = []
 		if not sequence and shot:
