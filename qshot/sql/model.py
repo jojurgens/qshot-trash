@@ -1385,7 +1385,8 @@ sqh.setup_many_to_many(PublishEvent, ProjectFile, print_=False,
 
 # =============================================================================
 
-class Renderjob(Base, DeclarativeBase):
+class Renderjob(Base, DeclarativeBase,
+              _b.Thumbnail_mixin):
 	__tablename__ = 'Renderjob'
 
 	id                = sq.Column(sq.Integer, primary_key=True)

@@ -59,18 +59,21 @@ def connect_shot(shot):
 					]
 				print('\n'.join(msg))
 				print('\n')
+				# Connect database records
+				for rjob in rjobs:
+					if ' (qshot, ' in rjob.name:
+						rjob.version = None
+						rjob.shot = None
+						rjob._thumbnail = None
+					else:
+						jobcount += 1
+						rjob.version = version
+						rjob.shot = shot
+						rjob._thumbnail = version._thumbnail
+						version_renders.setdefault((version.code, version.id),
+							                       {'version': version, 'renders': []})
+						version_renders[(version.code, version.id)]['renders'].append(rjob)
 
-			# Connect database records
-			for rjob in rjobs:
-				if ' (qshot, ' in rjob.name:
-					rjob.version = None
-					rjob.shot = None
-				else:
-					rjob.version = version
-					rjob.shot = shot
-					version_renders.setdefault((version.code, version.id),
-						                       {'version': version, 'renders': []})
-					version_renders[(version.code, version.id)]['renders'].append(rjob)
 
 	# Store job ids as string on versions, to make them visible on versions in
 	# gui without needing an extra db query or join

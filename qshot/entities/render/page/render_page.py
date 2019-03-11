@@ -42,6 +42,9 @@ class Page(entity_page.EntityPage):
 	        'has_right_sidebar': True,
 		    'has_subtabs': True,
 	        'sidebar_width': 290,
+	    },
+	    'gridConfig2017': {
+	        'thumbnailRatio': 1.77777777,
 	    }
 	}
 

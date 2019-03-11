@@ -205,6 +205,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 		_columns_config = [
 		    # code            name               datatype editable visible config
+		    ('thumbnail',     '',            'filmstrip', False,  {'width':20}),
+		    ('_thumbnail',       '',    'str', False,  {'width':20, 'columnGroup': 'Auditing'}),
 		    ('status',        '\nStatus',        'str',   False,   True,   {'cellDelegateClass': QubeStatusDelegate,}),
 		    ('status_orig',    'Status\nOrig',   'str',   False,   False,  {'columnGroup':'Auditing'}),
 		    ('status_override',('Status\n'
@@ -277,7 +279,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 					'editable': editable,
 					'hidden':   config.get('hidden', False),
 				}
-				if not config.get('cellDelegateClass'):
+				if not config.get('cellDelegateClass') and code!='thumbnail':
 					col['cellDelegateClass'] = QubeTextDelegate
 
 				#if code in ('id','pending','running','fucked','complete','peak','cpu_use','work_avg','cpu_hours'):
