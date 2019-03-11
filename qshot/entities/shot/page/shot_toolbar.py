@@ -6,8 +6,7 @@ import qshot.qt.qthelpers as qth
 from qshot.lib.qpath import Path
 import qshot.gui.toolbar3 as tb3
 import qshot.gui.pages.playback as playback
-from qshot.qt.widgets.misc import FlatHoverButt
-from qshot.qt.widgets.misc import RotatedLabel
+import qshot.qt.widgets as widgets
 import qshot.actions.dialogs as acdialogs
 import qshot.actions.run_script as acrun
 import qshot.entities.shot.page.shot_actions as shot_actions
@@ -34,7 +33,7 @@ class ToolBar(tb3.ToolBar,
 ##		if self.config_page['objectName2018'] == 'MovieDrop':
 ##			return
 ##
-##		self.entityButton = FlatHoverButt(self,
+##		self.entityButton = widgets.FlatHoverButt(self,
 ##		                        text = 'Shots ',
 ##		                        icon=qicons.shotgun.Shot.getQIcon())
 ##
@@ -60,14 +59,12 @@ class ToolBar(tb3.ToolBar,
 		if self.config_page['objectName2018'] == 'MovieDrop':
 			return
 
-		self.toolbutton = butt = FlatHoverButt(self,
+		self.toolbutton = butt = widgets.FlatHoverButt(self,
 		                        text = 'Shot Commands',
-		                        #icon=qicons.icons.tango_preferences_system.getQIcon())
 		                        icon=qicons.shotgun.Shot.getQIcon())
-		#self.toolbutton.setFixedWidth(85)
 		self.toolbutton.setStyleSheet('font-weight:bold;text-align:left;')
 		self.mainLayout.addWidget(self.toolbutton)
-##			self.toolbutton.setStyleSheet(self._buttonMenuStyle)
+		##self.toolbutton.setStyleSheet(self._buttonMenuStyle)
 
 		self.toolbutton.setMenu(EntityCommandsMenu(self, stop_motion))
 
@@ -148,10 +145,10 @@ class ToolBar(tb3.ToolBar,
 
 	def _addSetSailsButton(self): # sabeltann specific
 		import qshot.projects.sabeltann as sabeltann
-		b = tb3.makeCommandButton(self.mainLayout, 'Set Sails',
-		                          lambda x: sabeltann.showSetSailsWindow(self.page),
-		                          qicons.icons.sailboat.QIcon, flat=False,
-		                          objectName=self.objectName()+'/TaskStatusButton')
+		b = widgets.createCommandButton(self.mainLayout, 'Set Sails',
+		                                lambda x: sabeltann.showSetSailsWindow(self.page),
+		                                qicons.icons.sailboat.QIcon, flat=False,
+		                                objectName=self.objectName()+'/TaskStatusButton')
 		self.setSailsButton = b
 
 

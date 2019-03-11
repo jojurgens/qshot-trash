@@ -8,6 +8,7 @@ from qshot.qt import QtCore, QtGui
 import qshot.gui.tooltips
 import qshot.loggers2
 LOG = qshot.loggers2.getLogger('qshot.qt.qthelpers')
+from qshot.qt.widgets.misc import createSpacer # backwards compatibility
 
 ##def makeAction(parent, label, callback=None, callback_args=None, icon='', tooltip='', enabled=True,
 ##                checkable=False, checked=False, visible=True):
@@ -114,18 +115,6 @@ def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,
 		parent.addAction(action) # what if its just a widget
 	return action
 
-def createSpacer(parent, width, height, expanding):
-	sizePolicy = (QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Expanding)[expanding]
-	if isinstance(parent, QtGui.QToolBar):
-		spacer = QtGui.QWidget(parent)
-		spacer.setSizePolicy(sizePolicy, QtGui.QSizePolicy.Fixed)
-		if parent:
-			parent.addWidget(spacer)
-	else:
-		spacer = QtGui.QSpacerItem(width, height, sizePolicy)
-		if parent:
-			parent.addItem(spacer)
-	return spacer
 
 def setTextColor(widget, color):# helpers
 	'''Set text color (QPalette) on widget.
