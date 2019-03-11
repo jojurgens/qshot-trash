@@ -23,10 +23,10 @@ def wing(ignore_errors=True):
 					return
 				else:
 					raise err
-		if ignore_errors:
-			print('Could not find WingIDE')
-		else:
-			raise OSError('Could not find WingIDE')
+	if ignore_errors:
+		print('Could not find WingIDE')
+	else:
+		raise OSError('Could not find WingIDE')
 
 def reload_scripts():
 	"""

@@ -921,14 +921,14 @@ class EntityPage(object):
 
 		# ----------------------------------------------------------------------
 		# Do initial load (if needed)
-		if setUrl:
-			self.setUrl(setUrl)
-		else:
-			initial_load_ok = True
-			if kwargs.get('cancel_initial_load'):
-				initial_load_ok = False
-			if self._internal['initialLoadDone']:
-				initial_load_ok = False
+		##if setUrl not in  (None, '', 'setUrl'):
+		##	self.setUrl(setUrl)
+		##else:
+		initial_load_ok = True
+		if kwargs.get('cancel_initial_load'):
+			initial_load_ok = False
+		if self._internal['initialLoadDone']:
+			initial_load_ok = False
 
 		window = self.widget.parent().parent().parent()
 		if hasattr(window, 'BUILDING_WINDOW'):

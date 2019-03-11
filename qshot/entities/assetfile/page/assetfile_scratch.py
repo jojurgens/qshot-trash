@@ -47,7 +47,7 @@ if 1:
 		##		self.PAGEDADDY.daFuck = parentEntities
 		##		self.currentEntities = parentEntities
 
-		thisIsStupidShit = self.PAGEDADDY.daFuck
+		thisIsStupidShit = getattr(self.PAGEDADDY, 'daFuck', None)
 		if thisIsStupidShit:
 			assert thisIsStupidShit==parentEntities
 
@@ -91,7 +91,7 @@ if 1:
 		self._log.info("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		is_subtab = self.config_page['is_subtab']
 		links = dict((x,[]) for x in ('asset', 'shot', 'sequence'))
-
+		conditions = None
 		if not is_subtab:
 			toolbarFilters = self.toolBar.getGalleryToolbarFilters('_loadGalleryPage')
 			conditions = self.sidebar.getSidebarFilters()
@@ -158,8 +158,10 @@ if 1:
 					        'operator': 'all'}
 				else:
 					conditions = link_conditions
-
-		self.pageGrid.LOADER.load17(conditions)
+		if not conditions:
+			self.pageGrid.clear()
+		else:
+			self.pageGrid.LOADER.load17(conditions)
 		return
 
 		if 0:

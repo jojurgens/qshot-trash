@@ -364,13 +364,13 @@ def _create_take_action(menu):
 
 def open_version_folders(parent, versions):
 	# 33893s - merge with C:\qvisten_pipeline\qshot-dev\qshot\commands.py
+	import qshot.actions.open_dir as ac
 	LOG.info('')
 	if len(versions)>10 and parent:
 		parent.appCommand.emit(C.signal_showAppMessage,
 		                       {'level': 'warn',
 		                        'message': 'Can\'t open more than 10 folders at a time'})
 		return
-	import qshot.commands
 	missing = []
 
 	def callback(entity_type, entity, projectpaths, path, exists):
@@ -378,7 +378,7 @@ def open_version_folders(parent, versions):
 			missing.append(path)
 
 	for version in versions:
-		qshot.commands.open_dir('Version', version, callback=callback)
+		ac.open_dir_command('Version', version, callback=callback)
 
 	if missing:
 		if parent:

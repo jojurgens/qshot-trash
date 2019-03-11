@@ -184,6 +184,12 @@ show_render_page.__doc__ = """Show render page on project that have Renderjob da
 This takes project_id, not projectname"""
 # .............................................................................
 
+# PATHS
+version_comp_output = \
+    BooleanConfig(False, true=('sabeltann','kongsberg_norconsult', 'knutsen2','knerten5'))
+version_comp_output.__doc__ = """\
+Use output folder for comp"""
+
 if __name__=='__main__':
 	from qshot.api.db import execute
 	execute('select * from shot where id=-1')

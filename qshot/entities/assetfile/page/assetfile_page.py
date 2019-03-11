@@ -125,7 +125,7 @@ def get_gallery_conditions(step, currentEntities, filters, project_id,
 				conditions.append(['link_type', 'is', [entity_type]])
 
 	elif ugly_old_toolbar:
-
+		filters = filters or {}
 		conditions =  [# projectname
 		    ['project_id', 'is', project_id]]
 		# This is *probably* the project wide Gallery page
@@ -295,7 +295,7 @@ class Page(entity_page.EntityPage):
 		return toolbar
 
 	def get_filters(self, caller='?'):
-		return self.toolBar.get_filters()
+		return self.toolBar.getGalleryToolbarFilters()
 
 	def _taskpage_bugfix(self):
 		"""Dropping on Gallery panel in Task page is broken - and in different
