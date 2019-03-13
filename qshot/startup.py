@@ -17,7 +17,7 @@ __all__ = ['USERNAME',
 
 
 USERNAME = os.getenv('USER', os.getenv('USERNAME')).lower()
-DEV   = 'qshot-dev' in __file__   # Just enable various debug functionality, not features
+DEV   = 'qshot-dev' in __file__ or os.name=='posix'   # Just enable various debug functionality, not features
 EXECUTABLE = 'python26-32'
 
 if '2.7' in sys.version:

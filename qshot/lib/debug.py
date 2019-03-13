@@ -89,13 +89,13 @@ def build_debug_button(what, parent, parentLayout):
 	    'log': 'Show LogWindow. Logging must be enabled in qshot.logging'
 	}
 	icons = {
-	    'wing': qicons.Icon(r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png").QIcon,
+	    'wing': qicons.Icon(qshot.ROOT + r"/apps/qtray/icons/wingIDE.png").QIcon,
 	    'reload': qicons.actions.refresh.getQIcon(),
-	    'log': qicons.Icon( qshot.ROOT_EXTERNAL+r"\logview\ui\atagar.com__section_devLog.png",).QIcon}
+	    'log': qicons.Icon(qshot.ROOT_EXTERNAL + "/logview/ui/atagar.com__section_devLog.png").QIcon}
 	signal = {
 	    'wing': wing,
 	    'reload': reload_scripts,
-	    'log': lambda *x: os.startfile(qshot.ROOT_EXTERNAL+ '/logview/MAIN.pyw')}
+	    'log': show_logwindow}
 
 	button = qtw.FlatHoverButt2(parent, icon=icons[what],
 	                            flat=True, fixedSize=(30, 16),
@@ -113,6 +113,10 @@ def build_wing_button(parent, parentLayout=None):
 
 def build_logwindow_button(parent, parentLayout=None):
 	return build_debug_button('log', parent, parentLayout)
+
+def show_logwindow():
+	import qshot.loggers2
+	qshot.loggers2.showWindow()
 
 def build_debugbar(parent, app):
 	from qshot.qt import QtGui, QtCore, Qt
