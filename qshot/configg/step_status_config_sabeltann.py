@@ -43,6 +43,7 @@ STATUS_SHOT = ['wtg', # Not Ready
                'rej', # Rejected
                'tchk',# TeckCheck
                'tfix', # TechFix
+               'wish',  # WishList
                'fin', # Final
                'omt'  # Omit
                ]
