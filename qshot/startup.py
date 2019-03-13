@@ -17,7 +17,7 @@ __all__ = ['USERNAME',
 
 
 USERNAME = os.getenv('USER', os.getenv('USERNAME')).lower()
-DEV   = 'qshot-dev' in __file__   # Just enable various debug functionality, not features
+DEV   = 'qshot-dev' in __file__ or os.name=='posix'   # Just enable various debug functionality, not features
 EXECUTABLE = 'python26-32'
 
 if '2.7' in sys.version:
@@ -345,6 +345,8 @@ def get_environment(sys_path=True, minimal=False):
 	return data
 
 def check_drive_mapping(mainWindow): # qvisten specific
+	if os.name != 'nt':
+		return
 	missing = []
 	import qshot
 	check_drives = ('S:/','N:/','P:/')

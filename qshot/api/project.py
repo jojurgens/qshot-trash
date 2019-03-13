@@ -129,9 +129,10 @@ def get_project_icon(projectname):
 
 
 def create_default_project():
+	print('create_default_project')
 	from qshot.sql.model import Project
 	data = CONFIG.default_projects['qshot_test_project'].copy()
-	data.pop('id',None)
+	data.pop('id', None)
 	project = Project(**data)
 	project.add_to_session()
 	project.commit()

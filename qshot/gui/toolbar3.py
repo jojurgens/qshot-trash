@@ -129,6 +129,10 @@ class ToolBar(QtGui.QToolBar):
 				                   icon = qicons.actions.new.getQIcon(),
 				                   clicked = lambda *x: self.signal_create.emit(),
 				                   parentLayout = self.mainLayout)
+				if os.name=='posix':
+					def forbannaDrittLinux():
+						self.signal_create.emit()
+					b.clicked[bool].connect(lambda *x: forbannaDrittLinux())
 				self.createButton = b
 
 	def _addTaskStatusButton(self):

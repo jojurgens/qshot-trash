@@ -68,10 +68,11 @@ class TaskFilters(QtGui.QWidget):
 		if not lazy:
 			self.buildBox()
 
-		self._userQueryThread = UsersPerStepThread(self, self.entity_type,
-		                                           self.project['id'])
-		self._userQueryThread.gotit.connect(self._lazyLoad_userCombos)
-		self._userQueryThread.startOrRun()
+		if not os.getenv('QSHOT_SQLITE'):
+			self._userQueryThread = UsersPerStepThread(self, self.entity_type,
+				                                       self.project['id'])
+			self._userQueryThread.gotit.connect(self._lazyLoad_userCombos)
+			self._userQueryThread.startOrRun()
 
 	def _lazyLoad_userCombos(self, data):
 		for step, users in data.items():

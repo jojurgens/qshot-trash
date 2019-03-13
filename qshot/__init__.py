@@ -67,8 +67,8 @@ from qshot.core import (connect_to_app2, connect_app2018, RAISE_HELL, catch_erro
 
 #-------------------------------------------------------------------------------
 def __SCRIPT_PATHS(): pass
-_PYTHON  = 'C:/python27/python.exe'
-_PYTHONW = 'C:/python27/pythonw.exe'
+_PYTHON  = 'C:/python27/python.exe'  if _os.name=='nt' else 'python'
+_PYTHONW = 'C:/python27/pythonw.exe' if _os.name=='nt' else 'python'
 
 # ==============================================================================
 

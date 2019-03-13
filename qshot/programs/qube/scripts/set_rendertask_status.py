@@ -1,7 +1,7 @@
 import datetime as dt
 
 
-
+#FIXME:Should have a 'failing' status or something for jobs w SOME failed frames
 QS_VIEW = 'view'
 QS_PEND = 'pend'
 QS_START= 'started'
@@ -15,9 +15,9 @@ MAX_SYNCPOINT_OFFSET = 600
 
 class SetRenderStatus(object):
 	"""
-	Some kind'a system for setting status on render tasks in Qshot so that they
+	System for setting status on render tasks in Qshot so that they
 	match Qube status for any render belonging to a shot.
-	Don't remember quite how it works. not in use on Sabeltann yet."""
+	"""
 	def __init__(self, syncpoint, renderjobs=None, taskdict=None):
 		self.syncpoint = syncpoint
 		self.result = []
@@ -29,26 +29,27 @@ class SetRenderStatus(object):
 	def main(self, dry_run=False):
 		renderjobs, taskdict = self.renderjobs, self.taskdict
 		for key in sorted(taskdict.keys()):
-			task = taskdict[key]
+			task = taskdict[key] # Qshot render task
+			jobs = renderjobs.get(key) # Qube job
 
-			jobs = renderjobs.get(key)
 			if jobs:
-				by_status = dict((j['status'],[]) for j in jobs)
+				by_status = dict((j['status'],[]) for j in jobs) # Make a dict of jobs keyed by Qube status
 				for j in jobs:
 					by_status[j['status']].append(j)
 				del j, key
 
 				if by_status.get(QB_RUN):
-					# running
+					# Running job - set Qshot status to 'run'
 					self.update_task(QS_RUN, task, by_status[QB_RUN],
 					                 dry_run=dry_run, hello=1)
 				elif by_status.get(QB_PEND):
 					if any([j.get(QB_COMPL) for j in by_status[QB_PEND]]):
-						# pending > started
+						# Pending job, but with completed frames
+						#Set Qshot status to 'started'
 						self.update_task(QS_START, task, by_status[QB_PEND],
 						                 dry_run=dry_run, hello=2)
 					else:
-						# pending
+						# Pending job with no completed frames - set Qshot status to 'pending'
 						self.update_task(QS_PEND, task, by_status[QB_PEND],
 						                 dry_run=dry_run, hello=3)
 				elif by_status.get(QB_COMPL):
@@ -72,7 +73,12 @@ class SetRenderStatus(object):
 							# the job was completed, failed or deleted.
 							# Just remove any pend/started/run status if that's
 							# what's currently set
-							#if task['status'] in (QS_PEND, QS_START, QS_RUN):
+							# FIXME: Does it make sense to set these to Waiting?
+							#        Shouldn't they in some way reflect the Light status?
+							#        Maybe...
+							#            Light apr/fin = fin
+							#            Light ip whatev, jobs HAVE run = OnHold
+							# Booff baff bingo?
 							self.update_task('wtg', task, by_status[QB_COMPL],
 							                 dry_run=dry_run, hello=5)
 				else:
@@ -82,7 +88,6 @@ class SetRenderStatus(object):
 	def get_data(self, syncpoint):
 		from qshot.api import db, find
 		import qshot.programs.qube.qube_cache as qube_cache
-		#import qshot.programs.qube.qube_db as qdb
 
 		renderjobs_querystr = ("SELECT * FROM renderjob"
 			                   " WHERE (timestart > '{0}'"
@@ -105,7 +110,6 @@ class SetRenderStatus(object):
 			renderjobs2.setdefault(key, [])
 			renderjobs2[key].append(job)
 		return renderjobs2, taskdict
-
 
 	def update_task(self, value, task, jobs, echo=True, dry_run=False):
 		self.result.append([task, jobs, value])
