@@ -1,18 +1,18 @@
 ﻿3.0 beta 46 fixes
 -------------------
 
-March 9, 2019
-
-Downported fixes from dev:
-  * version_comp_output BooleanConfig
-  * Gallery - self.toolBar.getGalleryToolbarFilters()
-  * Gallery loader - don't die if no conditions
-  * Shot toolbar: Fixed open_dir_command
-  * Page._after_page_selected() no silly setUrl argument
-  * SubTabs: Try/except self.signal_subTabSelectionChanged.emit
-  * Fixed indentation error in lib.debug.wing()
-  * Added setLevel() methods to FakeLogger
-  * submit_qube use UNC path (\\qfile02\pipeline\pipeline\qscripts\studio\studio_1.0\studio)
+March 13, 2019
+* Make WishList a default status on all projects
+* Downported fixes from dev:
+  - version_comp_output BooleanConfig
+  - Gallery - self.toolBar.getGalleryToolbarFilters()
+  - Gallery loader - don't die if no conditions
+  - Shot toolbar: Fixed open_dir_command
+  - Page._after_page_selected() no silly setUrl argument
+  - SubTabs: Try/except self.signal_subTabSelectionChanged.emit
+  - Fixed indentation error in lib.debug.wing()
+  - Added setLevel() methods to FakeLogger
+  - submit_qube use UNC path (\\qfile02\pipeline\pipeline\qscripts\studio\studio_1.0\studio)
 
 
 3.0 beta 46
