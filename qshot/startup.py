@@ -345,6 +345,8 @@ def get_environment(sys_path=True, minimal=False):
 	return data
 
 def check_drive_mapping(mainWindow): # qvisten specific
+	if os.name != 'nt':
+		return
 	missing = []
 	import qshot
 	check_drives = ('S:/','N:/','P:/')
