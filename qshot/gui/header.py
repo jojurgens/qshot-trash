@@ -27,7 +27,7 @@ from qshot.loggers2 import getLogger, getLogName
 LOG = getLogger(getLogName(__file__))
 SHOW_MENUBAR = False
 
-extra_debug_buttons = qshot.USERNAME == 'jo'
+extra_debug_buttons = qshot.DEV
 _OPTIONS = {
     'button_duplicate':  extra_debug_buttons,
     'button_logwindow':  extra_debug_buttons,

@@ -2,7 +2,7 @@
 __all__ = ['Activity', 'Asset', 'Assetfile', 'Audiofile', 'Candidate', 'Computer',
            'Config', 'Media', 'Movie', 'Note', 'Project', 'ProjectFile', 'PublishEvent',
            'Reply', 'Retired', 'Scene', 'Sequence', 'Shot', 'Shotgroup', 'Take', 'Task',
-           'Thumbnail', 'User', 'Version', 'CustomColumn', 'ColumnSchema',
+           'Thumbnail', 'User', 'Version', 'CustomColumn', 'ColumnSchema', 'ProcessedEvent',
            'TABLES', 'TASKABLE_ENTITIES']
 
 # -----------------------------------------------------------------------------
@@ -1532,6 +1532,17 @@ class Activity(_b.EntityBase, DeclarativeBase,
 
 # =============================================================================
 
+
+class ProcessedEvent(_b.EntityBase, DeclarativeBase):
+	__tablename__ = 'ProcessedEvent'
+	entity_type        = sq.Column(sq.String(32), info={'no_events': True})
+	entity_id          = sq.Column(sq.Integer, info={'no_events': True})
+	project_id         = sq.Column(sq.Integer, info={'no_events': True})
+	action             = sq.Column(sq.Unicode(256), info={'no_events': True})
+	reason             = sq.Column(sq.Unicode(256), info={'no_events': True})
+	data               = sq.Column(sq.PickleType, info={'no_events': True})
+	
+	
 class Thumbnail(_b.EntityBase, DeclarativeBase):
 	"""Not in use yet, but should be"""
 	__tablename__ = 'Thumbnail'
