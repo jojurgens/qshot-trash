@@ -1,3 +1,4 @@
+from __future__ import print_function
 import datetime as dt
 
 import _qshot_bootstrap
@@ -7,18 +8,31 @@ import qshot.sql.model_sqlite as m
 
 from qshot import api
 from qshot.config.tasks.status import STATUS_WAITING, STATUS_WAITING, STATUS_WORKING
+import qshot.loggers2
+qshot.loggers2.setLevel('qshot', qshot.loggers2.NAG2)
 
-class Plugin(object):
+class ProcessEvent(object):
 	entity_type = ''
 	attribute_name = ''
 	include_projects = []
 	exclude_projects = []
 
 	def __init__(self, event):
+		self.log = qshot.loggers2.getLogger(qshot.loggers.getLogName(__file__)+'.'+self.__class__.__name__)
+		self.log.info('Running %s on event %i' % (self.__class__.__name__, event['id']))
 		self.event = event
+
 		entities = api.find(self.entity_type, id=int(self.event['entity_id']))
 		self.entity = entities[0] if entities else None
+		if self.entity:
+			self.log.debug('Found entity %s' % self._repr_entity(self.entity))
+		else:
+			self.log.warn('Could not find entity %s/%s'
+			              % (self.event['entity_type'], self.event['entity_id']))
+
 		self.ignore = self._exclude(self.entity)
+		if self.ignore:
+			self.log.info('Ignoring entity %s' % self._repr_entity(self.entity))
 
 	def _exclude(self, entity):
 		if (entity.project_id in self.exclude_projects
@@ -46,10 +60,10 @@ class Plugin(object):
 		    'meta': unicode(data)
 		    }
 		entry.add_to_session(commit)"""
-	
+
 	def create_logentry(self, action, reason, entity, data):
 		data = {
-		    'code': '%s - %s/%s' % (self.__class__.__name__, self.entity, 
+		    'code': '%s - %s/%s' % (self.__class__.__name__, self.entity,
 		                            self.attribute_name),
 		    'entity_type': entity.entity_type,
 		    'entity_id': entity.entity_type,
@@ -60,12 +74,18 @@ class Plugin(object):
 		    }
 		entry = m.ProcessedEvent(**data)
 		entry.add_to_session(commit=True)
-		
 
-class VersionNewestFrame(Plugin): 
+	def _repr_entity(self, entity):
+		try:
+			return "%s('%s', %s)" % (entity['entity_type'], entity['code'], entity['id'])
+		except Exception as err:
+			self.log.warn(repr(err))
+			return "%s(%s)" % (entity['entity_type'], entity['id'])
+
+
+class VersionNewestFrame(ProcessEvent):
 	"""
-	Run when the `newest` attr is changed on Versions. Note that we'll probably
-	query Versions directly, since these events are not stored in the EventLog
+	Run when the `newest` attr is changed on Versions.
 	"""
 	entity_type = 'Version'
 	attribute_name = 'newest'
@@ -73,19 +93,19 @@ class VersionNewestFrame(Plugin):
 
 	def execute(self):
 		if self.ignore:
-			print('Current Version will be ignored')
+			self.log.warn('Current Version will be ignored')
 		if not self.entity:
-			print('Found no Version with id %s' % self.event['entity_id'])
+			self.log.warn('Found no Version with id %s' % self.event['entity_id'])
 		elif self.entity.step=='assetsim':
 			self.assetsim_updated()
 
 	def assetsim_updated(self):
 		"""
-		Whenever assetsim version has been updated, we usually want to 
+		Whenever assetsim version has been updated, we usually want to
 		set the cloth task's status to View - as long as the current status
 		isn't Omit, Approved or Final
 		"""
-		print('\nHandling assetsim version %s' % self.entity)
+		self.log.debug('Handling assetsim version %s' % self.entity)
 
 		# Find clothsim task on same shot
 		tasks = api.find('Task',
@@ -93,35 +113,28 @@ class VersionNewestFrame(Plugin):
 		                 step='clothsim')
 		if tasks:
 			task = tasks[0]
-			print(("    Found clothsim task: %s\n"
-			       "    %s, %s") % (task, task.usernames, task.status))
+			self.log.debug("Found clothsim task: %s\n %s, %s"
+			               % (task, task.usernames, task.status))
 
 			if task.status not in ('omt', 'apr', 'fin'):
 				# If the current cloth task's status isn't Omit, Approved or Final...
-				print('Set cloth status to View')
+				self.log.info('Set cloth status to View')
 				current_status = task.status
-				
+
 				task.setattr(status='view')
 				task.commit()
-				
-				"""
-				text = ("Auto-set status to 'View' on Task {task[code]}/{task[id]}"
-				        " because Version {version[code]}/{version[id]} was updated"
-				        ).format(task=task.__dict__, version=self.entity.__dict__),
-				self.create_logentry(text, entity=task, attribute_name='status',
-				                     old_value=current_status, new_value='view',
-				                     {'task': task.id, 'version': self.entity.id})
-				"""				
-				
-				self.create_logentry(action = "Set status to 'View' on Task {code}/{id}".format(**task.__dict__),
-				                     reason = "Version {code}/{id} was updated".format(**version.__dict__),
-				                     data = {'task': task.id, 'version': self.entity.id})				    
-		else:
-			print("    Found no clothsim task")
 
-			
-			
-			
+				self.create_logentry(
+				    action = "Set status to 'View' on %s" % self._repr_entity(task),
+				    reason = ("Newest on %s was updated to %s"
+				              % (self._repr_entity(task), self.entity['newest']),
+				    data = {'task': task['id'], 'version': self.entity['id']})
+		else:
+			self.log.warn("Found no clothsim task")
+
+
+
+
 PLUGINS = {
         (VersionNewestFrame.entity_type, VersionNewestFrame.attribute_name): VersionNewestFrame
     }
@@ -130,7 +143,7 @@ PLUGINS = {
 def test(projectname):
 	def _setup_testdata(projectname):
 		project = m.Project(code=projectname)
-	
+
 		shots, versions, tasks, events = [], [], [], []
 		for i, (date, status) in enumerate([(dt.date(2019, 1, 1), 'fin'),
 			                                (dt.date(2019, 1, 2), 'apr'),
@@ -146,19 +159,20 @@ def test(projectname):
 			versions.append(
 				m.Version('s00%i_assetsim',
 				          step='assetsim', shot=shots[i]))
-	
+
 			versions[-1].add_to_session(commit=True)
 			events.append({
-				'entity_type': 'Version', 
-				'entity_id': versions[i].id, 
+			    'id': i,
+				'entity_type': 'Version',
+				'entity_id': versions[i].id,
 				'attribute_name': 'newest'
 			})
-	
+
 			versions[i].newest = date
 			tasks[i].status = status
-	
+
 		project.add_to_session(True)
-	
+
 	def _do_it(events):
 		results = []
 		for i, event in enumerate(events):
@@ -167,7 +181,7 @@ def test(projectname):
 				# Look for plugin classes that match current activity's
 				# entity_type and attribute_name - in this case VersionNewestFrame
 				cls = PLUGINS[ent, attr]
-				if project.id not in cls.include_projects: 
+				if project.id not in cls.include_projects:
 					# Make sure we can run plugin on current SqLite test project
 					cls.include_projects.append(project.id)
 				processor = cls(event) # instance the plugin
@@ -177,14 +191,14 @@ def test(projectname):
 	#if expext_result[i]['event']:
 		#shibang = m.ProcessedEvent.query().all()[-1]
 		#shibang
-		
+
 	events = _setup_testdata('MyMovie')
 	results = _do_it(events)
 	expext_result = [
         {'task_status': 'fin', 'event': None},
         {'task_status': 'apr', 'event': None},
         {'task_status': 'view', 'event': 1},
-        {'task_status': 'view', 'event': 1}]	
+        {'task_status': 'view', 'event': 1}]
 	results
 
 
