@@ -1,6 +1,9 @@
+# /home/jo/djangostack-2.1.7-0
+# 127.0.1.1
 
 import _init_qt
 import _qshot_bootstrap as bootstrap
+bootstrap.ERRORLOGGER = ''
 default_user = bootstrap.setup_test_environment()
 default_user.commit()
 
