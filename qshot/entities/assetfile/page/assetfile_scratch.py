@@ -54,7 +54,7 @@ if 1:
 		# pass step, parentEntities, etc to query builder. This is just grotesque incompetence
 		if ugly_old_toolbar:
 			conditions = get_gallery_conditions(step = self.PAGEDADDY.step,
-				                                currentEntities = thisIsStupidShit,
+				                                parentEntities = thisIsStupidShit,
 				                                filters = filters,
 				                                project_id = self.pageConfig.project['id'],
 				                                show_latest_version = self.PAGEDADDY.toolBar.show_latest_version.isChecked(),
