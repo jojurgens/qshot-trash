@@ -43,6 +43,7 @@ STATUS_SHOT = ['wtg', # Not Ready
                'rej', # Rejected
                'tchk',# TeckCheck
                'tfix', # TechFix
+               'wish',  # WishList
                'fin', # Final
                'omt'  # Omit
                ]
@@ -80,18 +81,9 @@ for x in ('tchk','tfix'):
 # Add some custom statuses
 statuses = TASK_STATUS
 index = statuses['light'].index('view') # index = position in list to insert
-statuses['light'].pop(index)
+#statuses['light'].pop(index)
 statuses['light'].insert(index, 'prv_ip')
 statuses['light'].insert(index+1, 'prv_fin')
-
-##index = statuses['water'].index('view') # index = position in list to insert
-##statuses['water'].insert(index, 'prv_ip')
-##statuses['water'].insert(index+1, 'prv_fin')
-
-# Add wishlist status
-statuses['render'].insert(-3, 'wish')
-statuses['comp'].insert(-3, 'wish')
-
 
 index = statuses['cache_anim'].index('view') # index = position in list to insert
 statuses['cache_anim'].insert(index, 'pend')
@@ -180,3 +172,5 @@ if __name__=='__main__':
 
     print '\nPIPELINE_STEPS - asset'
     print PIPELINE_STEPS['steps']['Asset']
+
+

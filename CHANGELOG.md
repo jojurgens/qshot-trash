@@ -1,49 +1,103 @@
-﻿* Added colkey step
-* Kongsberg thumbnail hack
+﻿3.0 beta 46 fixes
+-------------------
 
-* Versions/Rv/Qube
-  - Removed QFile02 playback hack
-  - Fixed version['path_proxy'] error that killed Rv playback
-  - 5 digit padding on frame numbers
+March 13, 2019
+* Make WishList a default status on all projects
+* Downported fixes from dev:
+  - version_comp_output BooleanConfig
+  - Gallery - self.toolBar.getGalleryToolbarFilters()
+  - Gallery loader - don't die if no conditions
+  - Shot toolbar: Fixed open_dir_command
+  - Page._after_page_selected() no silly setUrl argument
+  - SubTabs: Try/except self.signal_subTabSelectionChanged.emit
+  - Fixed indentation error in lib.debug.wing()
+  - Added setLevel() methods to FakeLogger
+  - submit_qube use UNC path (\\qfile02\pipeline\pipeline\qscripts\studio\studio_1.0\studio)
+
+
+3.0 beta 46
+-------------------
+March 2019
+
+**GUI**
+* Load tabPanels when shown and when tab selection changed
+* Fixed error in Show History command and history query
+* Added some widgets - radioButton, TextBrowser, DialogButtonBox
+* Hide StepCombo on Seq page
+* Mega update `copyData`, with dialog (merged from Master/2.7.7)
+* Combine and use TaskFilters constant in box configs, and when getting filters
+* `Page.addImage()` - use parent page selection when dropping on subtab
+* Clean Task SideBar loading, applying prefs/bookmarks
+* Cleaned Task SideBar loading
+* Fixed auto-setting task filterbox height
+* Fixed `selectRowsById`
+* fixed loading Shot Details form
+* Getting users by step is sloooow
+* Secret arg to SubTab loadPanel()
+* Qtray
+  - Save/restore QLaunch settings
+  - Added Maya Beta button (uses studio-dev)
+  - qstart - use new system
+
+**API**
+* Started system fr processing events with plugins
+* Deleted *api.activity*
+* Cleanup Activity batch_update - gonna make cron tasks
+* Started send_publish_mail.py
+* Fixed filtering versions by shots/tasks
+* Fixed filtering versions by shot tasks
+* Getting users by step is sloooow
+* qshot.config.gui
+* Cleanup qshot.config.debug2/beta
+
+**PATHS**
+* Fixed `version['path_proxy']` error that killed Rv playback
+* 5 digit padding on frame numbers
+
+**QUBE**
+* Use LAST qube_cache activity to get sync point (previous one got locked in db)
 * Mega update Qube agenda statistics extractor genie
-* Qube requirements = 'host.os=winnt'
+
+**REFACTOR**
 
 * App code cleanup
   - Split application.App/Gui
-  - Deleted old App methods
-  - Moved core/base_application.py > ms_project_sync/app_base.py
+  - Deleted old App methods.
+    dbconfig, `__saveSettings`, `__restoreSettings`, `gui.register_app`,
+    `gui.register_widget`, `gui.qapplication`, `gui.build_reload_button`/`wing_button`,
+    `App.exec_()`
+  - Moved *core/base_application.py* > *ms_project_sync/app_base.py*
+* Renamed stuff
+  - `FILTERS_CHANGED` > `filtersChanged`
+  - ToolBar methods - `add_items_first` > `_addToolBarItemsFirst`,
+  `add_items` > `_addToolBarItems`, `add_last` > `_addLastItems` (find usages helpers)
+  - Renamed classes
+* Deleted stuff
+  - Removed trash from *qshot/lib* scripts
+  - Deleted *lib/_qscripts_config.py, _qrender_config.py, _error_handling_test.py*
+  - Extracted method getter to separate method
+  - mdkir, mkfile etc unit tests
+  - Improve/test path2str
+  - *lib/error_handling.py*
+** Debugging**
+  - Cleanup `CatchErrorContext`
+  - Added `DEBUG2` log level
+  - Make Rollbar work when running *qshot_main.pyw*
+  - core.support.DebugHelpers
+  - Cleaning `SecToStr`/`TimeString` (Struggling with microseconds)
+  - Cleanup `CatchErrorContext`
 
-* Gui
-* Load panel when shown, and when switching subtabs
-* Clean Task SideBar loading, applying prefs/bookmarks
-* Fixed auto-setting task filterbox height
-
-* Debugging
-* Deprecated lib/error_handling.py
-* Cleanup CatchErrorContext
-* logging
-* Added DEBUG2 log level
-* Make Rollbar work when running qshot_main.pyw
-
-
+**Misc**
+* Added `colkey` step
+* Kongsberg thumbnail hack
+* Versions/Rv/Qube
+  - Removed QFile02 playback hack
+  - Fixed `version['path_proxy']` error that killed Rv playback
+  - 5 digit padding on frame numbers
+* Mega update Qube agenda statistics extractor genie
+* Qube requirements = 'host.os=winnt'
 * TextDialog
-* Save/restore QLaunch settings
-* Added Maya Beta button (uses studio-dev)
-* Logging
-* Renamed FILTERS_CHANGED > filtersChanged
-* mdkir, mkfile etc unit tests
-* Improve/test path2str
-* qstart - use new system
-* rn
-* fixed loading Shot Details form
-* Fixed selectRowsById
-* core.support.DebugHelpers
-* Getting users by step is sloooow
-* Removed trash from qshot/lib scripts
-* Deleted lib/_qscripts_config.py, _qrender_config.py, _error_handling_test.py
-* Cleaning SecToStr/TimeString
-* SeqToStr - Struggling with microseconds
-* Secret arg to SubTab loadPanel()
+
 
 2.7.7
 ================

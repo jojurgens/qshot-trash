@@ -60,7 +60,7 @@ VFX = 'vfx'
 
 # ------------------------------------------------------------------------------
 _STATUS_DEFAULT = ['wtg', 'hand', 'rdy', 'urg', 'ip', 'view', 'rev', 'apr', 'rej',
-                   'tchk', 'tfix', 'fin','smhld', 'hld','omt']
+                   'tchk', 'tfix', 'wish', 'fin', 'smhld', 'hld','omt']
 
 # custom solan status (delivered)
 _t = _TASK_STATUS_SOLAN = _(default   = _STATUS_DEFAULT[:],

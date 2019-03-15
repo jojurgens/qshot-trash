@@ -28,6 +28,7 @@ class GalleryLoadManager(qshot.gui.pages.entity_page.LoadManager):
 	             caller='Assetfile-page',
 	             injectRows2018 = False,
 	             step=''):
+		#qshot.RAISE_HELL('GalleryLoadManager.gigaLoad')
 		kwargs = locals()
 		import qshot.entities.assetfile.page.assetfile_scratch as scr
 		reload(scr)
@@ -37,20 +38,20 @@ class GalleryLoadManager(qshot.gui.pages.entity_page.LoadManager):
 			raise qshot.exc.ArgumentError('injectRows2018 not supported by this method. Call grid loader method directly')
 
 		toolbarFilters = self.PAGEDADDY.get_filters('Assetfile_build_query')
-		ugly_old_toolbar = toolbarFilters['link_type']!='Asset' or parentEntities
+		ugly_old_toolbar = toolbarFilters['link_type']!='Asset' or _parentEntitiesXXX
 
 		# Ugly hacking:
-		# Current parentEntities are whichever parentEntities were selected in the parent grid.
+		# Current _parentEntitiesXXX are whichever _parentEntitiesXXX were selected in the parent grid.
 		# If this is on the task page, it'll be the linked entity; not the task itself.
-		if parentEntities:
-			if parentEntities[0]['entity_type']=='Task':
-				self.PAGEDADDY.step = parentEntities[0]['step']
-				self.PAGEDADDY.current_entities = []
+		if _parentEntitiesXXX:
+			if _parentEntitiesXXX[0]['entity_type']=='Task':
+				self.PAGEDADDY.step = _parentEntitiesXXX[0]['step']
+				self.PAGEDADDY._parentEntitiesX2231222 = []
 				step = []
-				for e in parentEntities:
+				for e in _parentEntitiesXXX:
 					id_key = e['link_type'].lower()+'_id'
 					# man, this makes no sense
-					self.PAGEDADDY.current_entities.append(
+					self.PAGEDADDY._parentEntitiesX2231222.append(
 						{'entity_type': e['link_type'],
 						 'project_id': e['project_id'],
 						 'projectname': e['projectname'],
@@ -58,12 +59,12 @@ class GalleryLoadManager(qshot.gui.pages.entity_page.LoadManager):
 			else:
 				self.PAGEDADDY.step = ''
 				# man, this makes no sense
-				self.PAGEDADDY.current_entities = parentEntities
-				self.currentEntities = parentEntities
+				self.PAGEDADDY._parentEntitiesX2231222 = _parentEntitiesXXX
+				self.currentEntities = _parentEntitiesXXX
 
-		thisIsStupidShit = self.PAGEDADDY.current_entities
+		thisIsStupidShit = self.PAGEDADDY._parentEntitiesX2231222
 
-		# pass step, parentEntities, etc to query builder. This is just grotesque incompetence
+		# pass step, _parentEntitiesXXX, etc to query builder. This is just grotesque incompetence
 		if ugly_old_toolbar:
 			conditions = get_gallery_conditions(step = self.PAGEDADDY.step,
 				                                currentEntities = thisIsStupidShit,
@@ -88,13 +89,13 @@ class GalleryLoadManager(qshot.gui.pages.entity_page.LoadManager):
 		                                 inject = inject,
 		                                 caller = caller)
 		self.page.widget.setCursor(Qt.ArrowCursor)
-		return parentEntities # emit on loaded
+		return _parentEntitiesXXX # emit on loaded
 		"""
 
-def get_gallery_conditions(step, currentEntities, filters, project_id,
+def get_gallery_conditions(step, parentEntities, filters, project_id,
                            show_latest_version, ugly_old_toolbar):
-	if currentEntities: # self.config_page['is_subtab']
-		entity = currentEntities[0]
+	if parentEntities: # self.config_page['is_subtab']
+		entity = parentEntities[0]
 		entity_type = entity['entity_type']
 		conditions = []
 		if entity_type==qshot.constants.GALLERY:
@@ -107,17 +108,17 @@ def get_gallery_conditions(step, currentEntities, filters, project_id,
 				# want to load related images for the shot or asset this item belongs
 				# to - where available
 				if entity['asset_id']:
-					conditions.append(['asset_id', 'in', [e['asset_id'] for e in currentEntities]])
+					conditions.append(['asset_id', 'in', [e['asset_id'] for e in parentEntities]])
 				elif entity['shot_id']:
-					conditions.append(['shot_id', 'in', [e['shot_id'] for e in currentEntities]])
+					conditions.append(['shot_id', 'in', [e['shot_id'] for e in parentEntities]])
 				else:
 					conditions.append(['id','is',-1])
 			else:
 				link_id_column = link_type.lower()+'_id'
-				ids = [e[link_id_column] for e in currentEntities]
+				ids = [e[link_id_column] for e in parentEntities]
 				conditions = [[link_id_column, 'is', ids]]
 		else:
-			ids = [e['id'] for e in currentEntities]
+			ids = [e['id'] for e in parentEntities]
 			conditions = [[entity_type.lower()+'_id', 'is', ids]]
 			if entity_type=='Project':
 				conditions.append(['show_in_project_gallery', 'is', [True]])
@@ -195,7 +196,7 @@ class Page(entity_page.EntityPage):
 		self._log.debug('')
 		self.subtab = kwargs.pop('subtab', None)
 		self.config_page = kwargs.pop('config_page', None) # fix stupid hack
-		self.current_entities = []
+		self._parentEntities = []
 		super(Page, self).__init__(*args, **kwargs)
 		self.step = ''
 		isinstance(self.loadManager, GalleryLoadManager)
@@ -204,7 +205,7 @@ class Page(entity_page.EntityPage):
 		super(Page, self).buildPage(subtabNameHack=subtabNameHack)
 		signal = self.gui.toolBar.signal_assetfile_filters_changed
 		# Caller argument is important here!
-		signal.connect(lambda: self._loadGalleryPage(self.current_entities,
+		signal.connect(lambda: self._loadGalleryPage(self._parentEntities,
 		                                             caller='toolbar.signal_assetfile_filters_changed'))
 
 	def _initialLoad(self, **swallow):
@@ -216,7 +217,7 @@ class Page(entity_page.EntityPage):
 	def _on_sidebar_filters_changed(self, caller=''):
 		if self.sidebar and not self.sidebar.isEnabled():
 			return
-		entities = self._loadGalleryPage(self.current_entities,
+		entities = self._loadGalleryPage(self._parentEntities,
 		                                 clear = True,
 		                                 caller = caller)
 
@@ -248,6 +249,7 @@ class Page(entity_page.EntityPage):
 		    and not entities
 		    and caller=='toolbar.signal_assetfile_filters_changed'):
 			entities = self.HACKSHIT_EntityTabWidget_Page.selectedEntities()
+		self._parentEntities = entities
 		if clear:
 			self.pageGrid.clear()
 
@@ -276,7 +278,7 @@ class Page(entity_page.EntityPage):
 		"""
 
 	def reloadGrid(self, *args, **kwargs):
-		self._loadGalleryPage(self.current_entities, force=True)
+		self._loadGalleryPage(self._parentEntities, force=True)
 
 	def _onDataLoaded(self, sourcedata):
 		# update Version combo with names of currently loaded versions
@@ -290,7 +292,7 @@ class Page(entity_page.EntityPage):
 		self._log.debug('')
 		toolbar = super(Page, self)._set_toolbar()
 		toolbar.signal_assetfile_filters_changed.connect(
-		    lambda: self._loadGalleryPage(self.current_entities,
+		    lambda: self._loadGalleryPage(self._parentEntities,
 		                      caller='toolbar.signal_assetfile_filters_changed'))
 		return toolbar
 
@@ -305,7 +307,7 @@ class Page(entity_page.EntityPage):
 		   and self.HACKSHIT_EntityTabWidget_Page.page_type == 'Task':
 			return self.HACKSHIT_EntityTabWidget_Page.selectedEntities()
 		else:
-			return self.current_entities
+			return self._parentEntities
 
 	def _on_received_drop(self, view, cell, dropped):
 		"""Handle dropped thumbnail"""
