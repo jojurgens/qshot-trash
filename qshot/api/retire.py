@@ -413,13 +413,10 @@ class RetireTask(RetireEntity):
 			           rec.users, rec.files, rec.notes]
 		}
 		self._unset_values()
-
 		DEBUG['values_after'] = [rec.usernames, rec.project, rec.projectname,
-			                     rec.project_id, rec.asset, rec.asset_id,
-			                     rec.shot, rec.shot_id, rec.scene, rec.sequence,
-			                     rec.users, rec.files, rec.notes]
-		assert DEBUG['values_after']  == ['', None, None, None, None, None,
-			                              None, None, None, None, [], [], []]
+	                             rec.asset, rec.shot, rec.scene, rec.sequence,
+	                             rec.users, rec.files, rec.notes]
+		assert DEBUG['values_after'] == ['', None, None, None, None, None, None, [], [], []]
 
 		if commit:
 			rec.commit(catch_errors=False)
