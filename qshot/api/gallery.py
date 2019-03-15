@@ -5,7 +5,7 @@ import os, time
 from warnings import warn
 import qshot
 from qshot.sql.model import Assetfile as AF
-from qshot.projectpaths import is_local
+import qshot.projectpaths.hacks as prp_hacks
 from qshot import Path
 import qshot.loggers2 as loggers2
 LOG = loggers2.getLogger(loggers2.getLogName(__file__))
@@ -145,7 +145,7 @@ def create_galleryitem(
 			args['show_in_project_gallery'] = True
 		args.update(kwargs)
 
-		if is_local(f):
+		if prp_hacks.is_local(f):
 			from socket import gethostname
 			args['comment'] = '\\\\%s\%s' % (gethostname(), str(f).replace(':','').replace('/','\\'))
 
@@ -411,7 +411,7 @@ def copy_source(f, record, thumb, thumbnail_source, filetype, start_time, verbos
 			                                               record.projectname,
 			                                               record.id, f)
 			record.path = source_copy
-			#if is_local(f):
+			#if prp_hacks.is_local(f):
 			record.path_origin = f#r'\\%s\%s' % (gethostname(), str(f).replace(':','').replace('/','\\'))
 
 	else:
@@ -422,7 +422,7 @@ def copy_source(f, record, thumb, thumbnail_source, filetype, start_time, verbos
 		                                               record.id, f)
 		LOG.debug('Copied %s to %s' % (f, source_copy))
 
-		if is_local(f):
+		if prp_hacks.is_local(f):
 			LOG.debug('Source file is local')
 			# if local file, use source copy as original source path
 			if thumb:

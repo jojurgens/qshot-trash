@@ -13,3 +13,6 @@ def is_unc_path(f):
 	if ALLOW_UNC:
 		return False
 	return os.path.normpath(f).startswith('\\\\')
+
+def is_local(f):
+	return f[:2].lower() in ('c:', 'd:', 'e:', 'f:')

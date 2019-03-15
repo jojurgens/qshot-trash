@@ -117,11 +117,13 @@ if 1:
 			self.show_error(message, 'Error')
 			return
 
-		if (not self.current_entities or len(self.current_entities) != 1)\
+		if (not self._parentEntities or len(self._parentEntities) != 1)\
 		   and not link_type == 'Project':
-			message =  ['No asset','Multiple assets'][len(self.current_entities)>1] + ' selected.\n'
-			message += 'Select a single asset before adding files'
-			self.app18.gui.show_error(message, 'Nope, can\'t do, sorry')
+			ent = self.page_type.lower()
+			message =  ('No %s' % ent) if len(self._parentEntities)==1 else ('Multiple %ss'%ent)
+			message += (' selected.\n'
+			            'Select a single %s before adding files') % ent
+			self.app18.gui.show_error(message, 'Can\'t add item')
 			return
 
 		if link_type=='Project':
