@@ -107,7 +107,7 @@ class ToolBar(tb3.ToolBar,
 		self.add_playback_menu()
 		self.addWidget(QtGui.QLabel('    '))
 
-		if projectname in ('elias', 'kutoppen') \
+		if projectname in ('elias', 'kutoppen', 'sabeltann', 'knutsen2') \
 		   or (projectname=='hakkebakke' and self.page_type=='Sequence'):
 			def callback():
 				if hasattr(self, 'scheduleWindow'):

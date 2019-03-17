@@ -234,7 +234,9 @@ class ShotStatus(object):
 	   """
 		for shot_id, data in tasks_by_entity_id.items():
 			for step, task in data['tasks'].items():
-
+				if step not in self.tasks_by_step:
+					print('Unknown step: %s' %step)
+					continue
 
 				STEP = self.tasks_by_step[step]
 				STEP['_STEP'] = step

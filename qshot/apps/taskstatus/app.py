@@ -81,15 +81,14 @@ class StatusApp(_qshot_core.Application):
 				                  defaultWidth=700,
 				                  defaultHeight=900)
 		tabs = [
-				['Asset', 'sabeltann', 'Sabeltann Assets'], ##, qicons.shotgun.Asset.QIcon],
-		        ['Shot',  'sabeltann', 'Sabeltann Seqs'], ##, qicons.shotgun.Shot.QIcon],
-				#['Asset', 'kutoppen', 'Kutoppen Assets'], ##, qicons.shotgun.Asset.QIcon],
-		        ['Shot',  'kutoppen', 'Kutoppen Seqs'], ##, qicons.shotgun.Shot.QIcon],
-				#['Asset', 'elias', 'Elias Assets'], ##, qicons.shotgun.Asset.QIcon],
-				['Shot',  'elias', 'Elias Seqs']] ##, qicons.shotgun.Shot.QIcon]]
+				['Asset', 'sabeltann', 'Sabeltann Assets', qicons.shotgun.Asset.QIcon],
+		        ['Shot',  'sabeltann', 'Sabeltann Seqs', qicons.shotgun.Shot.QIcon],	
+		        ['Asset', 'knutsen2', 'Knutsen Assets', qicons.shotgun.Asset.QIcon],
+		        ['Shot',  'kutoppen', 'Kutoppen Seqs', qicons.shotgun.Shot.QIcon],
+				['Shot',  'elias', 'Elias Seqs', qicons.shotgun.Shot.QIcon]]
 
-		for i, (entity_type, projectname, label) in enumerate(tabs):
-			window.addTab(entity_type, projectname, label)
+		for i, (entity_type, projectname, label, icon) in enumerate(tabs):
+			window.addTab(entity_type, projectname, label, icon)
 		if tsconfig.SHOW_SOLAN_WEEKLY:
 			window.addSolanWeeklyOutput()
 
@@ -438,6 +437,8 @@ class SnapshotReader(Reader):
 
 			with sw.timer('SnapshotReader [read pickle]'):
 				import cPickle
+				if not Path(cachepath).exists():
+					print('Missing cache file: %s' % cachepath )
 				with open(cachepath, 'r') as f:
 					snapshot = cPickle.load(f)
 			self._log.debug('Loaded snapshot in %s seconds' % round(time.time()-tm, 3))
