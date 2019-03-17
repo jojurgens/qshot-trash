@@ -1,11 +1,12 @@
 import time
 import datetime as dt
+from decimal import Decimal
 import MySQLdb
 import database_config
 import qshot
 import qshot.sql.helpers as sqh
 import qshot.programs.qube.qube_db as qdb
-from decimal import Decimal
+
 import qshot.loggers as _loggers
 LOG = _loggers.register_logger(_loggers.get_logname(__file__))
 

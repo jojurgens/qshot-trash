@@ -1,6 +1,5 @@
 from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt
-import qb
 import qshot.entities.render.render_reader as render_reader
 
 def assprobe(job_ids, copy_files=False):
@@ -48,6 +47,7 @@ def play(ids, widget=None):
 	#jobinfo = render_reader.get_jobinfo(jobinfo)
 	exists = []
 	missing = []
+	import qb
 	jobs = qb.jobinfo(id=ids[:10], fields=['agenda'])
 
 	for job in jobs:
