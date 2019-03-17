@@ -22,6 +22,7 @@ import stopwatch
 import _qshot_core
 import qshot
 from qshot import Path
+import qshot.icons2 as qicons
 from qshot.lib.edl.timecode import time_pretty
 import qshot.apps.taskstatus.config as tsconfig
 import qshot.apps.taskstatus.gui as gui
@@ -434,7 +435,7 @@ class SnapshotReader(Reader):
 			else:
 				cachepath = Path('N:/%s/.config/database_snapshots/weekly' % self._projectname,
 					             snapshot_filename + '.pcl')
-
+				
 			with sw.timer('SnapshotReader [read pickle]'):
 				import cPickle
 				if not Path(cachepath).exists():
@@ -446,7 +447,6 @@ class SnapshotReader(Reader):
 			with sw.timer('SnapshotReader [combination statuses]'):
 				self._do_combination_statuses(snapshot, summary_statuses)
 
-
 			self._SNAPSHOT_CACHE['data'][snapshot_filename] = snapshot
 
 			with sw.timer('SnapshotReader [flatten]'):
@@ -457,7 +457,6 @@ class SnapshotReader(Reader):
 			self._SNAPSHOT_CACHE['flattened'][snapshot_filename] = flattened
 
 		return snapshot, flattened
-
 
 	def _do_combination_statuses(self, data, summary_statuses):
 		self._log.debug('')

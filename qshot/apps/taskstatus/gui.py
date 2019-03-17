@@ -28,6 +28,7 @@ import qshot
 from qshot import Path
 import qshot.icons2 as qicons2
 import qshot.qt.qtwidgets as qwidgets
+from qshot.qt.widgets.separator import Separator
 from qshot.lib.edl.timecode import time_pretty
 from qshot.qt.window import MainWindow
 import qshot.lib.debug as debug
@@ -162,7 +163,6 @@ class ToolBar(QtGui.QWidget):
 		                                           clicked=self.requestReload)
 		self.toolBarLayout.addWidget(reloadGridButton)
 
-
 	def _buildSnapShotCombo(self):
 		self.snapShotLayout = QtGui.QHBoxLayout(self)
 		self.snapShotLabel = QtGui.QLabel("SnapShot:", self)
@@ -197,7 +197,6 @@ class ToolBar(QtGui.QWidget):
 			text, week, date, label, cachefile = self.snapshotCombo.DATA[comboIndex]
 			assert self.snapshotCombo.currentText() == text
 			self.parent().refresh(snapshot=cachefile)
-
 
 	def _build_ignore_combo(self, ignore_asset_types=False):
 		import qshot.gui.widgets.statusCombo as combo
@@ -300,7 +299,6 @@ class StatusWidget(QtGui.QWidget):
 		if not self._built:
 			self.build()
 
-
 	def build(self):
 		self.parent().setCursor(Qt.BusyCursor)
 		ignore = tsconfig.DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
@@ -350,17 +348,14 @@ class StatusWidget(QtGui.QWidget):
 
 		self.verticalLayout.addWidget(self.splitter)
 		self.verticalLayout.addWidget(self.grid.views.boxView)
-		from qshot.qt.widgets.separator import Separator
 		self.verticalLayout.addWidget(Separator(self))
 		self.verticalLayout.addLayout(label_hbox)
 
 		self.grid.VIEW.signal_selectionChanged_DATA.connect(self.selectionChanged)
 		self.grid.VIEW.signal_afterSelectionChanged_DATA.connect(self._afterSelectionChanged)
 
-
 		self._built = True
 		self.parent().setCursor(Qt.ArrowCursor)
-
 
 	def _buildGrids(self):
 		self.getData()
@@ -395,7 +390,6 @@ class StatusWidget(QtGui.QWidget):
 		self.assume_length_spinBox.hide()
 		return fc_layout
 
-
 	def _update_total_count(self):
 		data = self._sourceData
 		if tsconfig.COUNT_TOTAL_FRAMES:
@@ -414,8 +408,7 @@ class StatusWidget(QtGui.QWidget):
 			self.label_totalCount.setText(
 			    'Total: %(total_shotfuckers)s assets' % data)
 
-
-	def selectionChanged(self, view, rows):
+	def selectionChanged(self, view, rows):		
 		shots, frames, percent = 0,0,0
 		for sourcedata in [r.sourcedata for r in rows]:
 			if not r.treeItemx.isGroupingRow:
@@ -474,7 +467,6 @@ class StatusWidget(QtGui.QWidget):
 
 		self.afterSelectionChanged.emit(self._entity_type, self._projectname,
 		                                steps_statuses)
-
 
 
 
@@ -582,7 +574,7 @@ class StatusWindow(MainWindow):
 		self.setWindowIcon(qicons2.launcher.calendar.QIcon)
 		if defaultWidth and defaultHeight:
 			self.resize(defaultWidth, defaultHeight)
-		self._app_id = ('qshot', 'statusWasdinasdow2')
+		self._app_id = ('qshot', 'taskStatusWindow')
 		self._ignoreSavedTabIndex = False
 		w = QtGui.QWidget(self)
 		self.setCentralWidget(w)
@@ -596,8 +588,7 @@ class StatusWindow(MainWindow):
 		l.addWidget(self.tabWidget)
 		self.tabs = []
 
-
-	def addTab(self, entity_type, projectname, label):
+	def addTab(self, entity_type, projectname, label, icon):
 		def callback(entity_type, projectname, label):
 			if entity_type=='Shot':
 				widget = StatusWidget(self.tabWidget, entity_type, projectname, self.APP)
@@ -611,15 +602,13 @@ class StatusWindow(MainWindow):
 		build = lambda e=entity_type, p=projectname, l=label: callback(e, p, l)
 		tab = _LazyWidget(self.tabWidget, build, label)
 		self.tabs.append([label, entity_type, projectname, tab])
-		self.tabWidget.addTab(tab, label)
-
+		self.tabWidget.addTab(tab, icon, label)
 
 	def addSolanWeeklyOutput(self):
 		import qshot.sm.gui.sm_schedule.weekly_output.weekly_output_gui as weekly_output
 		self.solanWeekly = weekly_output.WeeklyOutputWidget(self.tabWidget)
 		self.tabs.append([' Solan Output ', 'Weekly', 'hakkebakke', self.solanWeekly])
 		self.tabWidget.addTab(self.solanWeekly, 'Solan Output')
-
 
 	def addScheduleBoard(self):
 		def callback():
@@ -636,7 +625,6 @@ class StatusWindow(MainWindow):
 		                  'hakkebakke', lazyWidget])
 		self.tabWidget.addTab(lazyWidget, 'Solan TinyBoard')
 
-
 	def selectTab(self, entity_type, projectname, force=False):
 		for i, (l, e, prj, tab) in enumerate(self.tabs):
 			if e==entity_type and prj==projectname:
@@ -650,14 +638,12 @@ class StatusWindow(MainWindow):
 		settings.setValue('selectedTab', self.tabWidget.currentIndex())
 		return settings
 
-
 	def restoreSettings(self):
 		settings = super(StatusWindow, self).restoreSettings()
 		selectedTab = settings.value('selectedTab', None)
 		if selectedTab and not self._ignoreSavedTabIndex:
 			self.tabWidget.setCurrentIndex(selectedTab)
-
-
+ 
 	def showEvent(self, event):
 		self.restoreSettings()
 		self._windowShown.emit()

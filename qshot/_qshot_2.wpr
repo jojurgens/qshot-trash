@@ -1,7 +1,7 @@
 #!wing
-#!version=6.0
+#!version=7.0
 ##################################################################
-# Wing IDE project file                                          #
+# Wing project file                                              #
 ##################################################################
 [project attributes]
 console.toolbox = [{'autosave': False,
@@ -798,7 +798,15 @@ proj.file-list = [loc('../database_config.py'),
                   loc('../qshot_command.py'),
                   loc('../_qshot_core.py')]
 proj.file-type = 'shared'
-proj.launch-config = {loc('../external/pyobfuscate.py'): ('project',
+proj.launch-config = {loc('../../qshot-stable/qshot/sm/footage/refresh_take_data.py'): ('p'\
+        'roject',
+        (u'hakkebakke 1',
+         '')),
+                      loc('../../qshot-stable/qshot/sql/_maintenance/run_maintenance.py'): ('p'\
+        'roject',
+        (u'note_set_links',
+         '')),
+                      loc('../external/pyobfuscate.py'): ('project',
         (u'"C:\\qvisten_pipeline\\qshot-dev\\qshot\\gui\\pages\\entity_page.py"',
          '')),
                       loc('entities/version/purge_frames.py'): ('project',
@@ -828,16 +836,7 @@ proj.launch-config = {loc('../external/pyobfuscate.py'): ('project',
         'oject',
         (u'solan2',
          '')),
-                      loc('../../qshot-stable/qshot/sm/footage/refresh_take_data.py'): ('p'\
-        'roject',
-        (u'hakkebakke 1',
-         '')),
-                      loc('../../qshot-stable/qshot/sql/_maintenance/run_maintenance.py'): ('p'\
-        'roject',
-        (u'note_set_links',
-         '')),
-                      loc('../../qshot/work/qtray_standalone/freeze.py'): ('p'\
-        'roject',
+                      loc('../work/qtray_standalone/freeze.py'): ('project',
         (u'build',
          '')),
                       loc('../../qshot_beta/qshot/apps/export_shots_to_mov/export_shots_to_mov2.py'): ('p'\

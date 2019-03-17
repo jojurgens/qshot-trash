@@ -65,18 +65,6 @@ else:
 		(qube_hostname, qube_user, qube_password, qube_port, qube_test_database)\
 		    = (mysql_hostname, mysql_user, mysql_password, mysql_port, mysql_test_database)
 
-	# Qman, when acessed over the web (outside Qvisten's network)
-	elif os.getenv('USERDOMAIN', '').lower() not in ('qvisten', 'animando', 'adnoctum')\
-		 or _hostname=='qlap01'\
-		 or os.getenv('USER', os.getenv('USERNAME'))=='TISSEFANTEN': # external users
-		mysql_hostname = '80.241.87.189'
-		mysql_user = 'Qvisten'
-		with open(r'C:\qvisten_pipeline\qshot\work\bench'r'mark_gui.py', 'r') as f:
-			mysql_password = f.read().strip().decode('ro''t13')
-		mysql_port = 3306
-		mysql_test_database = False
-		print 'QVISTEN USER'
-
 	elif TEST_DB:
 		# Jo's Qvisten machine
 		mysql_hostname = 'localhost'
