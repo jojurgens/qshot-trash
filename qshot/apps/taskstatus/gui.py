@@ -599,9 +599,9 @@ class StatusWindow(MainWindow):
 			if entity_type=='Shot':
 				widget = StatusWidget(self.tabWidget, entity_type, projectname, self.APP)
 			else:
-				# Use old asset gui for now
-				import qshot.apps.task_status
-				widget = qshot.apps.task_status.StatusWidget(self, 'Asset', projectname)
+				# We use an older version of TaskStatus for the asset tab
+				import gui_asset
+				widget = gui_asset.StatusWidget(self, 'Asset', projectname)
 			widget.afterSelectionChanged.connect(lambda *x: self.afterSelectionChanged.emit(*x))
 			return widget
 
