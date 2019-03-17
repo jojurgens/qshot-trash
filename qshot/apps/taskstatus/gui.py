@@ -344,7 +344,8 @@ class StatusWidget(QtGui.QWidget):
 		self.splitter = QtGui.QSplitter(Qt.Horizontal)
 		self.splitter.setSizePolicy(QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Expanding)
 		self.splitter.addWidget(self.grid.views.gridView)
-		self.splitter.addWidget(self.detailsPanel)
+		if self.detailsPanel:
+			self.splitter.addWidget(self.detailsPanel)
 		self.splitter.setSizes([500, 400])
 
 		self.verticalLayout.addWidget(self.splitter)
@@ -367,8 +368,10 @@ class StatusWidget(QtGui.QWidget):
 		                       self._entity_type, self._projectname,
 		                       ('StatusWidget', '%s/%s' % (self._entity_type, self._projectname)))
 		self.load(self._displayData)
-		self.detailsPanel = DetailsPanel(self, self._entity_type, self._projectname)
-
+		if self._projectname=='sabeltann':
+			self.detailsPanel = None
+		else:
+			self.detailsPanel = DetailsPanel(self, self._entity_type, self._projectname)
 
 	def _build_assume_length(self, x):
 		tip = ('Assume project to be of given length when '
@@ -440,20 +443,20 @@ class StatusWidget(QtGui.QWidget):
 		else:
 			self.label_shots.setText('')
 
-		if rows:
-			steps = list(set([x.sourcedata[COL.step] for x in rows]))
-			weekdata = self.app.weekdata(self._projectname, steps)
-			self.detailsPanel.load(weekdata)
-		else:
-			items = self.grid.selectedItems()
-			if items and items[0].isGroupingRow:
-				step = items[0].itemData[0]['value'].lower()
-				step = step.split('>')[1].split('<')[0]
-				weekdata = self.app.weekdata(self._projectname, step)
+		if self.detailsPanel:
+			if rows:
+				steps = list(set([x.sourcedata[COL.step] for x in rows]))
+				weekdata = self.app.weekdata(self._projectname, steps)
 				self.detailsPanel.load(weekdata)
 			else:
-				self.detailsPanel.grid.clear()
-
+				items = self.grid.selectedItems()
+				if items and items[0].isGroupingRow:
+					step = items[0].itemData[0]['value'].lower()
+					step = step.split('>')[1].split('<')[0]
+					weekdata = self.app.weekdata(self._projectname, step)
+					self.detailsPanel.load(weekdata)
+				else:
+					self.detailsPanel.grid.clear()
 
 	def _afterSelectionChanged(self, view, rows): # @2qr2-1
 		# I honestly don't remember if this serves any purpose
