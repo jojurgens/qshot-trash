@@ -28,6 +28,7 @@ import qshot
 from qshot import Path
 import qshot.icons2 as qicons2
 import qshot.qt.qtwidgets as qwidgets
+from qshot.qt.widgets.separator import Separator
 from qshot.lib.edl.timecode import time_pretty
 from qshot.qt.window import MainWindow
 import qshot.lib.debug as debug
@@ -56,9 +57,10 @@ class DetailsPanel(QtGui.QWidget):
 			layBottom1.addLayout(layBottom3)
 			_addSpacer(layBottom3)
 
-		self.grid =  grids.DetailsGrid(self, None, entity_type, projectname, parent.app18,
-		                               objectName2018=('DetailsGrid-%s/%s'
-		                                               % (entity_type, projectname)))
+		# 	def __init__(self, parent, app, data, entity_type, project_name, objectName2018):
+
+		self.grid =  grids.DetailsGrid(self, parent.app19, None, entity_type, projectname,
+		                               objectName2018=('DetailsGrid-%s/%s' % (entity_type, projectname)))
 
 		if SHOW_FRAME_CALCULATOR_THINGY:
 			self.label_daysRemaining = QtGui.QLabel(self)
@@ -252,7 +254,7 @@ class ToolBar(QtGui.QWidget):
 class StatusWidget(QtGui.QWidget):
 	afterSelectionChanged = QtCore.Signal(str, str, dict) # @2qr2-1
 
-	def __init__(self, parent, entity_type, projectname, app):
+	def __init__(self, parent, app, entity_type, projectname):
 		super(StatusWidget, self).__init__(parent)
 		set_windows_app_id('TaskStatus')
 		self.setWindowTitle('Task Status')
@@ -263,7 +265,7 @@ class StatusWidget(QtGui.QWidget):
 		self._projectname = projectname
 		self._built = False
 		self._cachedData = None
-		self.app18 = qshot.connect_app2018(self, app, 'TaskStatus/StatusWidget')
+		self.app19 = qshot.connect_app2018(self, app, 'TaskStatus/StatusWidget')
 		self.DICT = self.__dict__
 
 	def load(self, data, initialLoad=False):
@@ -290,7 +292,7 @@ class StatusWidget(QtGui.QWidget):
 		else:
 			ignore = tsconfig.DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
 
-		data = self.app18.get_data(self._entity_type, self._projectname,
+		data = self.app19.get_data(self._entity_type, self._projectname,
 		                         snapshot, forceRefresh=forceRefresh,
 		                         ignore=ignore, conform_length=True)
 		self._sourceData, self._displayData = data[0],data[2]
@@ -344,7 +346,8 @@ class StatusWidget(QtGui.QWidget):
 		self.splitter = QtGui.QSplitter(Qt.Horizontal)
 		self.splitter.setSizePolicy(QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Expanding)
 		self.splitter.addWidget(self.grid.views.gridView)
-		self.splitter.addWidget(self.detailsPanel)
+		if self.detailsPanel:
+			self.splitter.addWidget(self.detailsPanel)
 		self.splitter.setSizes([500, 400])
 
 		self.verticalLayout.addWidget(self.splitter)
@@ -361,13 +364,15 @@ class StatusWidget(QtGui.QWidget):
 
 	def _buildGrids(self):
 		self.getData()
-		self.grid = grids.StatusGrid(self, self._displayData,
-		                       self._entity_type, self._projectname, self.app18,
+		self.grid = grids.StatusGrid(self, self.app19, self._displayData,
+		                       self._entity_type, self._projectname, 
 		                       objectName2018=('StatusGrid-%s/%s'
 		                                       % (self._entity_type, self._projectname)))
 		self.load(self._displayData)
-		self.detailsPanel = DetailsPanel(self, self._entity_type, self._projectname)
-
+		if self._projectname=='sabeltann':
+			self.detailsPanel = None
+		else:
+			self.detailsPanel = DetailsPanel(self, self._entity_type, self._projectname)
 
 	def _build_assume_length(self, x):
 		tip = ('Assume project to be of given length when '
@@ -439,22 +444,24 @@ class StatusWidget(QtGui.QWidget):
 		else:
 			self.label_shots.setText('')
 
-		if rows:
-			steps = list(set([x.sourcedata[COL.step] for x in rows]))
-			weekdata = self.app18.weekdata(self._projectname, steps)
-			self.detailsPanel.load(weekdata)
-		else:
-			items = self.grid.selectedItems()
-			if items and items[0].isGroupingRow:
-				step = items[0].itemData[0]['value'].lower()
-				step = step.split('>')[1].split('<')[0]
-				weekdata = self.app18.weekdata(self._projectname, step)
+		if self.detailsPanel:
+			rows = gridSelectionData['selectedRowsData']
+			if rows:
+				steps = list(set([row[COL.step] for row in rows]))
+				weekdata = self.app19.weekdata(self._projectname, steps)
 				self.detailsPanel.load(weekdata)
 			else:
-				self.detailsPanel.grid.clear()
+				items = self.grid.selectedItems()
+				if items and items[0].isGroupingRow:
+					step = items[0].itemData[0]['value'].lower()
+					step = step.split('>')[1].split('<')[0]
+					weekdata = self.app19.weekdata(self._projectname, step)
+					self.detailsPanel.load(weekdata)
+				else:
+					self.detailsPanel.grid.clear()
 
 
-	def _afterSelectionChanged(self, view, rows): # @2qr2-1
+	def _afterSelectionChanged(self, data): # @2qr2-1
 		# I honestly don't remember if this serves any purpose
 		stat, step = COL.status, COL.step
 		sourcedata = [x.sourcedata for x in rows]
@@ -463,7 +470,7 @@ class StatusWidget(QtGui.QWidget):
 			STATUS, STEP = d[COL.status], d[COL.step]
 			steps_statuses.setdefault(STEP, [])
 			if STATUS in COL.summary_status_names:
-				sumr_status_values = self.app18.summary_statuses()[STATUS]
+				sumr_status_values = self.app19.summary_statuses()[STATUS]
 				steps_statuses[STEP].extend(sumr_status_values)
 			else:
 				steps_statuses[STEP].append(STATUS)
@@ -556,7 +563,7 @@ class _LazyWidget(QtGui.QFrame):
 
 
 class StatusWindow(MainWindow):
-	afterSelectionChanged = QtCore.pyqtSignal(str, str, dict) # @2qr2-1
+	afterStatusGridSelectionChanged = QtCore.pyqtSignal(str, str, dict) # @2qr2-1
 
 	# separate signals emitted by SmScheduleBoard - clean up later
 	signal_loadShot = QtCore.Signal(list)   # @2qr2-2
@@ -567,7 +574,7 @@ class StatusWindow(MainWindow):
 		self._app_id = qshot.__id__[0], qshot.__id__[1]+'-StatusWindow3'
 		super(StatusWindow, self).__init__(parent, app_id=self._app_id)
 		self.DICT = self.__dict__
-		self.app18 = qshot.connect_app2018(self, app)
+		self.app19 = qshot.connect_app2018(self, app)
 
 		##import database_config
 		##if database_config.mysql_test_database:
@@ -593,19 +600,22 @@ class StatusWindow(MainWindow):
 		self.tabs = []
 
 
-	def addTab(self, entity_type, projectname, label):
+	def addTab(self, entity_type, projectname, label, icon):
 		def callback(entity_type, projectname, label):
-			##if entity_type=='Shot':
-			widget = StatusWidget(self.tabWidget, entity_type, projectname, self.app18)
-			##else:
-			##	widget = StatusWidget(self, 'Asset', projectname)
-			widget.afterSelectionChanged.connect(lambda *x: self.afterSelectionChanged.emit(*x))
+			if entity_type=='Shot':
+				widget = StatusWidget(self.tabWidget, self.app19, entity_type, projectname)
+			else:
+				# We use an older version of TaskStatus for the asset tab
+				import gui_asset
+				widget = gui_asset.StatusWidget(self, self.app19, 'Asset', projectname)
+			widget.afterStatusGridSelectionChanged.connect(
+			    lambda *x: self.afterStatusGridSelectionChanged.emit(*x))
 			return widget
 
 		build = lambda e=entity_type, p=projectname, l=label: callback(e, p, l)
 		tab = _LazyWidget(self.tabWidget, build, label)
 		self.tabs.append([label, entity_type, projectname, tab])
-		self.tabWidget.addTab(tab, label)
+		self.tabWidget.addTab(tab, icon, label)
 
 
 	def addSolanWeeklyOutput(self):
@@ -669,11 +679,11 @@ class SettingsWidget(QtGui.QDialog):
 
 	def __init__(self, parent, app):
 		super(SettingsWidget, self).__init__(parent)
-		self.app18 = qshot.connect_app2018(self, app)
+		self.app19 = qshot.connect_app2018(self, app)
 		self.ui = ui.Ui_Dialog()
 		self.ui.setupUi(self)
 
-		statuses = self.app18.summary_statuses()
+		statuses = self.app19.summary_statuses()
 		self.ui.w_none.setText(' '.join(statuses['NONE']))
 		self.ui.w_work.setText(' '.join(statuses['WORK']))
 		self.ui.w_done.setText(' '.join(statuses['DONE']))

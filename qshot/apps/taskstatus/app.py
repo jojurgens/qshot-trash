@@ -22,6 +22,7 @@ import stopwatch
 import qshot.core
 import qshot
 from qshot import Path
+import qshot.icons2 as qicons
 from qshot.lib.edl.timecode import time_pretty
 import qshot.apps.taskstatus.config as tsconfig
 import qshot.apps.taskstatus.gui as gui
@@ -81,15 +82,14 @@ class StatusApp(qshot.core.Application):
 				                  defaultWidth=700,
 				                  defaultHeight=900)
 		tabs = [
-				['Asset', 'sabeltann', 'Sabeltann Assets'], ##, qicons.shotgun.Asset.QIcon],
-		        ['Shot',  'sabeltann', 'Sabeltann Seqs'], ##, qicons.shotgun.Shot.QIcon],
-				#['Asset', 'kutoppen', 'Kutoppen Assets'], ##, qicons.shotgun.Asset.QIcon],
-		        ['Shot',  'kutoppen', 'Kutoppen Seqs'], ##, qicons.shotgun.Shot.QIcon],
-				#['Asset', 'elias', 'Elias Assets'], ##, qicons.shotgun.Asset.QIcon],
-				['Shot',  'elias', 'Elias Seqs']] ##, qicons.shotgun.Shot.QIcon]]
+				['Asset', 'sabeltann', 'Sabeltann Assets', qicons.shotgun.Asset.QIcon],
+		        ['Shot',  'sabeltann', 'Sabeltann Seqs', qicons.shotgun.Shot.QIcon],	
+		        ['Asset', 'knutsen2', 'Knutsen Assets', qicons.shotgun.Asset.QIcon],
+		        ['Shot',  'kutoppen', 'Kutoppen Seqs', qicons.shotgun.Shot.QIcon],
+				['Shot',  'elias', 'Elias Seqs', qicons.shotgun.Shot.QIcon]]
 
-		for i, (entity_type, projectname, label) in enumerate(tabs):
-			window.addTab(entity_type, projectname, label)
+		for i, (entity_type, projectname, label, icon) in enumerate(tabs):
+			window.addTab(entity_type, projectname, label, icon)
 		if tsconfig.SHOW_SOLAN_WEEKLY:
 			window.addSolanWeeklyOutput()
 
@@ -440,6 +440,9 @@ class SnapshotReader(Reader):
 
 			with sw.timer('SnapshotReader [read pickle]'):
 				import cPickle
+				if not Path(cachepath).exists():
+					print('Missing cache file: %s' % cachepath )
+					return [], []
 				with open(cachepath, 'r') as f:
 					snapshot = cPickle.load(f)
 			self._log.debug('Loaded snapshot in %s seconds' % round(time.time()-tm, 3))
@@ -676,8 +679,11 @@ class Weeks(object):
 					if print_:
 						week['date'], 'count: %s, frames: %s' % (week['data']['total_entity_count'],
 						                                         week['data']['total_frames'])
-					entry['total_shotcount'] = week['data']['total_entity_count']
-					entry['total_frames'] = week['data']['total_frames']
+					if week['data']:
+						entry['total_shotcount'] = week['data']['total_entity_count']
+						entry['total_frames'] = week['data']['total_frames']
+					else:
+						entry['total_shotcount'], entry['total_frames'] = 0, 0
 
 				weekdata.append(entry)
 		return weekdata

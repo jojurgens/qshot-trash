@@ -20,14 +20,14 @@ FloatCell, IntCell = None, None # fix later
 
 class StatusGrid(Controller):
 	__name = 'TaskStatusGrid'
-	def __init__(self, parent, data, entity_type, project_name, app, objectName2018):
+	def __init__(self, parent, app, data, entity_type, project_name, objectName2018):
 		self._entity_type = entity_type
 		self._projectname = project_name
 		self._collapsedGroups = []
 		self._expandedGroups = []
 
 		Controller.__init__(self, parent, objectName2018 = objectName2018,
-		    APPX = app, columnConfig = self.columns().columns)
+		                    APPX = app, columnConfig = self.columns().columns)
 ##		import qshot.qgrid2.config as qgcnf
 ##		qgcnf.colors.update({'gridLines':  [(55, 55, 55), (55, 55, 55)],
 ##		                     'hoverCells': [(62, 76, 52), (62, 76, 52)],

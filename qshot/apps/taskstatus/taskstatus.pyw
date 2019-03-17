@@ -35,7 +35,7 @@ import qshot.apps.taskstatus.gui as gui
 import qshot.qt.darkscheme as scheme
 
 if __name__=='__main__':
-	app = app.StatusApp()
+	app = app.StatusApp(errorlogger='rollbar' if 'qshot-dev' not in __file__ else '')
 	window = app.build_gui()
 	app.gui.apply_dark_scheme()
 	_splashscreen.hide()
