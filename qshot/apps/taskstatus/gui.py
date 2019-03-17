@@ -252,7 +252,7 @@ class ToolBar(QtGui.QWidget):
 
 
 class StatusWidget(QtGui.QWidget):
-	afterSelectionChanged = QtCore.Signal(str, str, dict) # @2qr2-1
+	afterStatusGridSelectionChanged = QtCore.Signal(str, str, dict) # @2qr2-1
 
 	def __init__(self, parent, app, entity_type, projectname):
 		super(StatusWidget, self).__init__(parent)
@@ -416,20 +416,21 @@ class StatusWidget(QtGui.QWidget):
 			    'Total: %(total_shotfuckers)s assets' % data)
 
 
-	def selectionChanged(self, view, rows):
+	def selectionChanged(self, gridSelectionData):
 		shots, frames, percent = 0,0,0
-		for sourcedata in [r.sourcedata for r in rows]:
-			if not r.treeItemx.isGroupingRow:
-				if COL.entity_count in sourcedata:
-					shots += sourcedata[COL.entity_count]
-				else:
-					print 'sdlsjdosjkdjskdjksjkdj'
-				if self._entity_type=='Shot'\
-				   and COL.frames in sourcedata:
-					frames  += sourcedata[COL.frames]
-					percent += sourcedata[COL.percent_frames]
+		for sourcedata in gridSelectionData['selectedRowsData']:
+			if COL.entity_count in sourcedata:
+				shots += sourcedata[COL.entity_count]
+			else:
+				print 'sdlsjdosjkdjskdjksjkdj'
+			if self._entity_type=='Shot'\
+		       and COL.frames in sourcedata:
+				frames  += sourcedata[COL.frames]
+				percent += sourcedata[COL.percent_frames]
 
-		same_step = all([x.sourcedata[COL.step] == rows[0].sourcedata[COL.step] for x in rows])
+		first_row = gridSelectionData['selectedRowsData'][0]
+		same_step = all([sourcedata[COL.step] == first_row[COL.step] 
+		                 for sourcedata in gridSelectionData['selectedRowsData']])
 		if same_step:
 			if self._entity_type=='Shot':
 				text = ('{shots_str} selected, {frames_str}/{duration}- {percent} percent'
@@ -475,8 +476,8 @@ class StatusWidget(QtGui.QWidget):
 			else:
 				steps_statuses[STEP].append(STATUS)
 
-		self.afterSelectionChanged.emit(self._entity_type, self._projectname,
-		                                steps_statuses)
+		self.afterStatusGridSelectionChanged.emit(self._entity_type, self._projectname,
+		                                          steps_statuses)
 
 
 
