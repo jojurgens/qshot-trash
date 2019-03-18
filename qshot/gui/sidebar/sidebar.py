@@ -573,8 +573,7 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 	import qshot.gui.main_config
 
 	sideBarDemoApp = Application(id_2018=[qshot.__id2__,
-	                                      'SideBarDemo-'+config_page['page_type']],
-	                             errorlogger = '')
+	                                      'SideBarDemo-'+config_page['page_type']])
 
 	window = DemoWindow(None)
 	window.bootstrap(sideBarDemoApp)

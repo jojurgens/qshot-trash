@@ -173,8 +173,7 @@ class NoteApplication(qshot.core.Application):
 		assert projectname not in (None,'')
 		if not id_2018:
 			id_2018 = (parent_app.id_2018[0], 'NoteApp-%s' % projectname)
-		qshot.core.Application.__init__(self, parent_app, parent_widget, id_2018=id_2018,
-		                                errorlogger='')
+		qshot.core.Application.__init__(self, parent_app, parent_widget, id_2018=id_2018)
 
 		if parent_widget:
 			self.signals = NoteApplicationSignals(parent_widget)

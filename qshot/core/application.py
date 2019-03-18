@@ -58,7 +58,7 @@ class Application(object):
 	             parent_app = None,
 	             parent_widget = None,
 	             project = '',
-	             errorlogger = _qshot_bootstrap.ERRORLOGGER,
+	             errorlogger = '',
 	             registry = None,
 	             save_settings_on_close=False,
 	             overrides = None,

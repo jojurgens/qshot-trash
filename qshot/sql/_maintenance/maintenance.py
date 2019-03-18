@@ -67,8 +67,7 @@ class MaintenanceApp(qshot.core.Application):
 	__name__ = 'MaintenanceApp'
 
 	def __init__(self, errorlogging=True, projectnames=None, *args, **kwargs):
-		super(MaintenanceApp, self).__init__(errorlogger = '',
-		                                     *args, **kwargs)
+		super(MaintenanceApp, self).__init__(*args, **kwargs)
 		# SATAN I HELVETE
 		##self.projectnames = projectnames or ['solan3', 'kutoppen', 'sabeltann']#, 'qshot_test_project'
 		##self.projectnames = projectnames or ['sabeltann']
