@@ -187,12 +187,12 @@ class Command(object):
 		self.__log.debug(u'%s %s' % (parent, kwargs))
 		self.parent = parent
 		self.args = kwargs
+
+		# I have NO idea what was the thought behind this:
 		if lazy is None:
 			lazy = self._lazy
-		if lazy=='lazyrefactor':
-			lazy = False
 		if lazy is True:
-			qshot.RAISE_HELL('refactoring lazy')
+			RAISE_HELL('refactoring lazy')
 		if not lazy:
 			#self.before()
 			self.execute()
