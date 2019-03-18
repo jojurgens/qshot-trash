@@ -30,7 +30,6 @@ class FileSystemVersion(object):
 	    'dates': {},
 	    'equal_length': None,
 	    'filetypes': [],
-	    #'id_passes': {},
 	    'imseqs': [],
 	    #'missing_frameranges': [],
 	    'missing_frameranges': '',
@@ -47,7 +46,6 @@ class FileSystemVersion(object):
 	             name = '',
 	             imseqs = None,
 	             render_passes = None,
-	             id_passes = None,
 	             get_date = False,
 	             get_size = False,
 	             placeholder = False,
@@ -68,7 +66,6 @@ class FileSystemVersion(object):
 		self.name         = name or self.code
 		self.metadata     = metadata or {}
 		self._placeholder = placeholder
-		self.id_passes    = id_passes or {}
 		self.render_passes = render_passes or {}
 		self.args = {
 		    'requires_fullres': requires_fullres,
@@ -81,7 +78,7 @@ class FileSystemVersion(object):
 		# ----------------------------------------------------------------------
 		# set beauty - fullres/proxy, date/size, framerange, etc
 		self.filetypes = sorted(set([imq.filetype for imq in imseqs]))
-		self._set_imseq_properties(imseqs, render_passes, id_passes)
+		self._set_imseq_properties(imseqs, render_passes)
 		self._set_date_size_properties()
 		#self._extract_path_root_base()
 		self._set_framerange_properties()
@@ -237,10 +234,9 @@ class FileSystemVersion(object):
 			return True
 		return False
 
-	def _set_imseq_properties(self, imseqs, render_passes, id_passes):
+	def _set_imseq_properties(self, imseqs, render_passes):
 		imseqs = imseqs or []
 		render_passes = render_passes or {} # too project specific
-		id_passes = id_passes or []
 		for imq in imseqs:
 			if self._is_proxy(imq.filetype):
 				self._proxy.append(imq)
@@ -255,16 +251,10 @@ class FileSystemVersion(object):
 				p.type = 'render_pass'
 				p.code = '%s-%s' % (p.name, Path(p.files[0]).parent.name) # breakpoint 2015-05-23
 
-		for passes in id_passes:
-			for p in passes:
-				p.type = 'idpass'
-				p.code = '%s(%s)' % (p.name, Path(p.files[0]).parent.name) # breakpoint 2015-05-23
-
 		# all imseqs
 		self.imseqs = imseqs
 		for passes in self.render_passes.values():
 			imseqs.extend(passes)
-		imseqs.extend(self.id_passes)
 		return imq
 
 	def _set_framerange_properties(self):

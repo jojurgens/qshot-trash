@@ -245,10 +245,6 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 		return self._filetypes and self._filetypes.split(',') or []
 
 	@property
-	def id_passes(self):
-		return self._id_passes and self._id_passes.split(',') or []
-
-	@property
 	def passes(self): #  todo: call it passes or render_passes or renderpasses
 		return self._render_passes and self._render_passes.split(',') or []
 
@@ -266,7 +262,6 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 			#'parent':       self.parent,
 			'filetypes':    self._filetypes and self._filetypes.split(',') or [],
 			'errors':       self.errors,
-			'id_passes':    self._id_passes and self._id_passes.split(',') or [],
 			'__i3oi230j':   '2jseikwj',
 			'render_passes':self._render_passes and self._render_passes.split(',') or []})
 		return data

@@ -40,8 +40,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ('project_id',      '',    'id',        True,   {'hidden': True, 'textColor': Color2('grey'), 'columnGroup':'Auditing'}),
 		    ('current',         '',    'bool',      False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
 		    ('_thumbnail',      '',    'str',       False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
-		    #('age_difference',  '',    'int',       False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
-		    #('_id_passes',      '',    'str',       False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
 		    ('days',            '',    'int',       False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
 
 		    ('master',          '',    'bool',      True,   { 'cellDelegateClass':  VersionMasterDelegate,
