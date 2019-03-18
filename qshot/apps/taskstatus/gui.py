@@ -245,8 +245,8 @@ class ToolBar(QtGui.QWidget):
 
 	def showSettingsWindow(self):
 		page = self.parent()
-		self.settingsDialog = SettingsWidget(page, page.app18)
-		self.settingsDialog.setStatuses.connect(page.app18.set_summary_statuses)
+		self.settingsDialog = SettingsWidget(page, page.app19)
+		self.settingsDialog.setStatuses.connect(page.app19.set_summary_statuses)
 		self.settingsDialog.exec_()
 
 

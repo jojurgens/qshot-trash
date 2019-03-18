@@ -23,6 +23,7 @@ import qshot.core
 import qshot
 from qshot import Path
 import qshot.icons2 as qicons
+import qshot.config.tasks as config_tasks
 from qshot.lib.edl.timecode import time_pretty
 import qshot.apps.taskstatus.config as tsconfig
 import qshot.apps.taskstatus.gui as gui
@@ -43,16 +44,13 @@ import qshot.apps.taskstatus.shot_status as shot_status
 import qshot.loggers2 as _loggers
 _LOGNAME = _loggers.getLogName(__file__)
 
-
 class StatusApp(qshot.core.Application):
-	#__id__ = ('qScripts','StatusApp_%s%s' \
-	#	      % (qshot.__version__, ('', '_maya')['maya' in sys.executable]))
-	#name = 'StatusApp'
 	id_2018 = ['TaskStatus', qshot.__id2__]
 	_log = _loggers.getLogger(_LOGNAME+'.StatusApp')
 
 	def __init__(self, *args, **kwargs):
 		super(StatusApp, self).__init__(*args, **kwargs)
+		self._log.debug('init %s' % self)
 		self._readers = {}
 		self._weeks = None
 		self._days = None
@@ -60,6 +58,7 @@ class StatusApp(qshot.core.Application):
 		self.stopwatch = stopwatch.FakeWatch()
 
 	def load(self, projectname, conform_length=False, get_snapshots=True, stopwatch=True):
+		self._log.debug('load %s start' % projectname)
 		C = COL.app_load
 		if stopwatch:
 			import stopwatch
@@ -75,9 +74,11 @@ class StatusApp(qshot.core.Application):
 			          C.weeks: None}
 			if get_snapshots:
 				result[C.weeks] = self.weeks(projectname)
+		self._log.info('load %s done' % projectname)
 		return result
 
 	def build_gui(self, parent=None):
+		self._log.debug('')
 		window = gui.StatusWindow(parent, app=self,
 				                  defaultWidth=700,
 				                  defaultHeight=900)
@@ -96,9 +97,9 @@ class StatusApp(qshot.core.Application):
 		self.window = window
 		return window
 
-
 	def get_data(self, entity_type, projectname, snapshot_filename='',
 	             forceRefresh=False, ignore=None, conform_length=False):
+		self._log.debug('')
 		# Called by StatusWidget.getData()
 		key = (entity_type, projectname)
 		if key not in self._readers:
@@ -138,6 +139,7 @@ class StatusApp(qshot.core.Application):
 		return self._days
 
 	def refresh(self):
+		self._log.debug('')
 		self._readers = {}
 		self._weeks = None
 		self._days = None
@@ -192,19 +194,22 @@ class Reader(object):
 
 	def get_data(self, snapshot_filename, flatten=True,
 	             forceRefresh=False, ignore=None, summary_statuses=None):
-		self._log.info("get_data = snapshot='%s', flatten=%s" % (snapshot_filename, flatten))
+		self._log.info("get_data -  snapshot='%s', flatten=%s" % (snapshot_filename, flatten))
 
 		sw = self.APP.stopwatch
 		with sw.timer('Reader.get_data'):
 			if snapshot_filename:
 				if SNAPSHOT_READER:
+					self._log.debug('Fetch data from snapshot reader')
 					return self.snapshot_reader.load(snapshot_filename, summary_statuses)
 				else:
+					self._log.debug('Fetch cached snapshot')
 					return self.__load_snapshot(snapshot_filename, flatten, summary_statuses)
 			else:
 				if not self._cachedData or forceRefresh:
 					with sw.timer('Reader.get_db_data'):
-						self.get_db_data(ignore, summary_statuses)
+						self._log.debug('Fetch data from database')
+						self._cachedData = self.get_db_data(ignore, summary_statuses)
 
 				if tsconfig.COUNT_TOTAL_FRAMES:
 					self.current_total_frames = self._cachedData['total_frames']
@@ -224,7 +229,7 @@ class Reader(object):
 		data = shot_status.ShotStatus(self._projectname,
 				                      ##ignore=ignore,
 		                              summary_statuses=summary_statuses)
-		self._cachedData = data
+		return data
 
 	if not SNAPSHOT_READER:
 		def __load_snapshot(self, snapshot_filename, flatten, summary_statuses, use_cache=True):

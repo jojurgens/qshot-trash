@@ -45,7 +45,7 @@ _SPLASHSCREEN.showMessage('Loading Scripts', True)
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt, __version__
 
-import qshot.qgrid2.constants as qgconst
+import qshot.qgrid22.constants as qgconst
 import qshot.startup
 import qshot.application
 import qshot.config as CONFIG
@@ -263,7 +263,8 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 
 		if hasattr(self, 'BUILDING_WINDOW'):
 			del(self.BUILDING_WINDOW)
-		_SPLASHSCREEN.hide()
+		if not qshot.qt.isdeleted(_SPLASHSCREEN):
+			_SPLASHSCREEN.hide()
 
 		# Repaint the window in order to show it before load starts -
 		# using QtGui.QApplication may cause crashes
