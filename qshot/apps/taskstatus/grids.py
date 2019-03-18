@@ -18,6 +18,24 @@ import qshot.qgrid2.config as qgcnf
 
 FloatCell, IntCell = None, None # fix later
 
+class ShotStatusColumn(status_column.StatusColumn):
+	def defaults(self):
+		defaults = super(ShotStatusColumn, self).defaults()
+		defaults['cellContextMenu'] = None	
+		
+	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
+		value = rowDataX['status']
+		if value in ('NONE', 'WORK', 'DONE'):
+			return {
+			    'value':   value,
+			    'display': value,
+			    'group':   value,
+			    'sort':    {'NONE':'1', 'WORK': '2', 'DONE': 3}[rowDataX['status']],
+			    'pixmap':  None,
+			    'hello':   'ew3pkwkw'}		
+		else:
+			return super(ShotStatusColumn, self).dataSetter(itemX, rowObjectX, colConfigX, rowDataX)
+	
 class StatusGrid(Controller):
 	__name = 'TaskStatusGrid'
 	def __init__(self, parent, app, data, entity_type, project_name, objectName2018):
@@ -37,12 +55,6 @@ class StatusGrid(Controller):
 
 	def columns(self):
 		if self._entity_type=='Shot':
-
-			class TaskStatusColumn(status_column.StatusColumn):
-				def defaults(self):
-					defaults = status_column.StatusColumn.defaults(self)
-					defaults['cellContextMenu'] = None
-
 			import qshot.qgrid2.columns
 			class ColumnConfig(qshot.qgrid2.columns.ColumnConfig):
 				_headerTooltips = {}#{'percent_frames': 'Percent of frames on shots that have this vshklaghgjkh'}
@@ -54,8 +66,8 @@ class StatusGrid(Controller):
 					    (COL["x21_id"],          'id',                'int',      False,    {'hidden': True, 'private': True}),
 					    (COL["x21_code"],        'Sort Column',       'str',      False,    {'hidden':True}),
 					    task_columns.TaskStepColumn(editable=False,  code=COL["step"],   nicename='Step'),
-					    TaskStatusColumn(editable=False, code=COL["status"], nicename='Status'),
 					    (COL["percent_frames"],  'Percent\nframes',   'int',      False,    {'delegate': 'ProgressBar',
+					    ShotStatusColumn(editable=False, code=COL["status"], nicename='Status'),
 					                                                                         'cellClass': FloatCell}),
 					    (COL["percent_orig"],    'Actual Percent\nframes',
 					                                                  'int',      False,    {'delegate': 'ProgressBar',
