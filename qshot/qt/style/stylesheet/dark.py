@@ -424,9 +424,10 @@ QPushButton:flat{
 		window          = css_color(c.window)
 		stylesheet = stylesheet.replace('[BASE]',             css_color(c_base))\
 		                       .replace('[SCROLLBAR_HANDLE]', css_color(c.button))\
+		                       .replace('[SCROLLBAR_HANDLE_HOVER]', css_color(c.button[0]+10))\
 		                       .replace('[WINDOW]',           window)\
 				               .replace('[QHEADER_BGCOLOR]',  css_color(c.button))\
-		                       .replace('[QHEADER_SECTION_HOVER]',   css_color(c.button[0]-10))\
+		                       .replace('[QHEADER_SECTION_HOVER]',   css_color(c.button[0]+10))\
 				               .replace('[QHEADER_COLOR]',    css_color(c.button))\
 				               .replace('[QHEADER_TEXTCOLOR]',css_color(c.text))\
 		                       .replace('[DARK_TAB_LINE]',   dark_tab_line)\

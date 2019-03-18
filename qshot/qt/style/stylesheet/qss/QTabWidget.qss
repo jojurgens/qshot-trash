@@ -1,4 +1,7 @@
 
+
+/* QTabWiget -------------------------------------------------------------- */
+
 QTabWidget{
     border: 1px solid red;
 }
@@ -9,12 +12,30 @@ QTabWidget::pane {
     padding: 0px;
 }
 
-QTabBar{
+
+/* QTabBar ---------------------------------------------------------------- */
+
+QTabBar {
     /*xxx*/ border-bottom: 1px solid transparent; /*yyy*/
     color: red; /*55*/
     background-color: [BASE]; /*55*/
     qproperty-drawBase: 0;
     left: 5px; /* move to the right by 5px */
+}
+
+QTabBar::close-button {
+    image: url(:/qss_icons/rc/close.png);
+    background: transparent;
+}
+
+QTabBar::close-button:hover {
+    image: url(:/qss_icons/rc/close-hover.png);
+    background: transparent;
+}
+
+QTabBar::close-button:pressed {
+    image: url(:/qss_icons/rc/close-pressed.png);
+    background: transparent;
 }
 
 /* TAB BAR COMMON */
@@ -37,12 +58,12 @@ QTabBar::tab:!selected:hover {
 
 /* TOP TABS */
 QTabBar::tab:top {
-    border-bottom: 1px transparent piss;
+    border-bottom: 1px transparent xxx;
     border-top-left-radius: 3px;
     border-top-right-radius: 3px;
 }
 
-QTabBar::tab:top:!selected{
+QTabBar::tab:top:!selected {
     border-bottom: 1px solid rgb(75,75,75);
     border-top-left-radius: 0px;
     border-top-right-radius: 0px;
@@ -61,14 +82,14 @@ QTabBar::tab:right { /* EAST*/
     border-top-left-radius: 2px;
     border-bottom: 1px transparent transparent;
 }
-QTabBar::tab:right:selected{
+QTabBar::tab:right:selected {
     background-color: rgb(53,53,53);
     border: 1px solid rgb(83,83,83);
     border-right: 1px solid transparent;
     border-radius: 2px;
 }
 
-QTabBar::tab:right:!selected{
+QTabBar::tab:right:!selected {
     border-right: 1px solid transparent;
     border: 1px solid rgb(33,33,33);
     border-left: 1px transparent punk;
@@ -94,40 +115,20 @@ QTabBar::tab:left:selected {
 }
 
 QTabBar QToolButton::right-arrow:enabled {
-     image: url(:/qss_icons/rc/right_arrow.png);
+    image: url(:/qss_icons/rc/right_arrow.png);
 }
 
- QTabBar QToolButton::left-arrow:enabled {
-     image: url(:/qss_icons/rc/left_arrow.png);
+QTabBar QToolButton::left-arrow:enabled {
+    image: url(:/qss_icons/rc/left_arrow.png);
 }
 
 QTabBar QToolButton::right-arrow:disabled {
-     image: url(:/qss_icons/rc/right_arrow_disabled.png);
+    image: url(:/qss_icons/rc/right_arrow_disabled.png);
 }
 
- QTabBar QToolButton::left-arrow:disabled {
-     image: url(:/qss_icons/rc/left_arrow_disabled.png);
+QTabBar QToolButton::left-arrow:disabled {
+    image: url(:/qss_icons/rc/left_arrow_disabled.png);
 }
-
-
-QTabBar::close-button  {
-    image: url(:/qss_icons/rc/close.png);
-    background: transparent;
-}
-
-QTabBar::close-button:hover{
-    image: url(:/qss_icons/rc/close-hover.png);
-    background: transparent;
-}
-
-QTabBar::close-button:pressed {
-    image: url(:/qss_icons/rc/close-pressed.png);
-    background: transparent;
-}
-
-
-
-
 
 
 

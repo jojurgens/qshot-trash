@@ -90,7 +90,7 @@ class StatusColumn(qgrid_columns.Column):
 class StepColumn(StatusColumn):
 	def __init__(self, *args, **kwargs):
 		self._defaults = self.statusStepThingsDefaults()
-		super(StatusColumn, self).__init__(*args, **kwargs)
+		super(StepColumn, self).__init__(*args, **kwargs)
 
 	def statusStepThingsDefaults(self):
 		defaults = super(StepColumn, self).statusStepThingsDefaults()

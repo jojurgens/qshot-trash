@@ -99,7 +99,7 @@ class ErrorLogger(object):
 		if ignore_if_attached and self._original_sys_stderr is not None:
 			return
 		if print_:
-			print('{0}\nROLLBAR EXCEPTION\n{1}\n{0}'.format('-'*100, exc_info))
+			print('{0}\nErrorLogger.report_rollbar_exception\n{1}\n{0}'.format('-'*100, exc_info))
 
 		extra_data = self._get_extra_data(extra_data)
 

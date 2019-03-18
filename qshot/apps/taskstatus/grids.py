@@ -18,16 +18,34 @@ import qshot.qgrid2.config as qgcnf
 
 FloatCell, IntCell = None, None # fix later
 
+class ShotStatusColumn(status_column.StatusColumn):
+	def defaults(self):
+		defaults = super(ShotStatusColumn, self).defaults()
+		defaults['cellContextMenu'] = None	
+		
+	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
+		value = rowDataX['status']
+		if value in ('NONE', 'WORK', 'DONE'):
+			return {
+			    'value':   value,
+			    'display': value,
+			    'group':   value,
+			    'sort':    {'NONE':'1', 'WORK': '2', 'DONE': 3}[rowDataX['status']],
+			    'pixmap':  None,
+			    'hello':   'ew3pkwkw'}		
+		else:
+			return super(ShotStatusColumn, self).dataSetter(itemX, rowObjectX, colConfigX, rowDataX)
+	
 class StatusGrid(Controller):
 	__name = 'TaskStatusGrid'
-	def __init__(self, parent, data, entity_type, project_name, app, objectName2018):
+	def __init__(self, parent, app, data, entity_type, project_name, objectName2018):
 		self._entity_type = entity_type
 		self._projectname = project_name
 		self._collapsedGroups = []
 		self._expandedGroups = []
 
 		Controller.__init__(self, parent, objectName2018 = objectName2018,
-		    APPX = app, columnConfig = self.columns().columns)
+		                    APPX = app, columnConfig = self.columns().columns)
 ##		import qshot.qgrid2.config as qgcnf
 ##		qgcnf.colors.update({'gridLines':  [(55, 55, 55), (55, 55, 55)],
 ##		                     'hoverCells': [(62, 76, 52), (62, 76, 52)],
@@ -37,12 +55,6 @@ class StatusGrid(Controller):
 
 	def columns(self):
 		if self._entity_type=='Shot':
-
-			class TaskStatusColumn(status_column.StatusColumn):
-				def defaults(self):
-					defaults = status_column.StatusColumn.defaults(self)
-					defaults['cellContextMenu'] = None
-
 			import qshot.qgrid2.columns
 			class ColumnConfig(qshot.qgrid2.columns.ColumnConfig):
 				_headerTooltips = {}#{'percent_frames': 'Percent of frames on shots that have this vshklaghgjkh'}
@@ -51,30 +63,29 @@ class StatusGrid(Controller):
 					    (' ',                     ' ',                'int',      False,    {'hidden': True, 'private': True,
 					                                                                         'groupHack': True, 'width':30}),
 
-					    (COL["x21_id"],          'id',                'int',      False,    {'hidden': True, 'private': True}),
-					    (COL["x21_code"],        'Sort Column',       'str',      False,    {'hidden':True}),
+					    (COL.x21_id,           'id',                'int',      False,    {'hidden': True, 'private': True}),
+					    (COL.x21_code,         'Sort Column',       'str',      False,    {'hidden':True}),
 					    task_columns.TaskStepColumn(editable=False,  code=COL["step"],   nicename='Step'),
-					    TaskStatusColumn(editable=False, code=COL["status"], nicename='Status'),
-					    (COL["percent_frames"],  'Percent\nframes',   'int',      False,    {'delegate': 'ProgressBar',
+					    ShotStatusColumn(editable=False, code=COL["status"], nicename='Status'),
+					    (COL.percent_frames,   'Percent\nframes',   'int',      False,    {'delegate': 'ProgressBar',
 					                                                                         'cellClass': FloatCell}),
-					    (COL["percent_orig"],    'Actual Percent\nframes',
+					    (COL.percent_orig,     'Actual Percent\nframes',
 					                                                  'int',      False,    {'delegate': 'ProgressBar',
 					                                                                         'hidden':True,
 					                                                                         'cellClass': FloatCell}),
-					    ##('percent_shots',      'Percent\nshots',    'int',      False,    { 'delegate': 'ProgressBar', 'hidden': True}),
-					    (COL["entity_count"],    'Shots',             'int',      False,    {}),
-					    (COL["entcount_orig"],   'Actual\nShots',     'int',      False,    {'hidden':True,
+					    (COL.entity_count,      'Shots',             'int',      False,    {}),
+					    (COL.entcount_orig,     'Actual\nShots',     'int',      False,    {'hidden':True,
 					                                                                         'yet_another_color_config': Color2((90,90,90))}),
-					    (COL["frames"],          'Frames',            'int',      False,    {}),
-					    (COL["framecount_orig"], 'Actual\nFrames',    'int',      False,    {'hidden':True,
+					    (COL.frames,            'Frames',            'int',      False,    {}),
+					    (COL.framecount_orig,   'Actual\nFrames',    'int',      False,    {'hidden':True,
 					                                                                         'yet_another_color_config': Color2((90,90,90))}),
-					    (COL["duration"],        'Duration',          'str',      False,    {'align': 'right'}),
-					    (COL["duration_orig"],   'Actual\nDuration',  'str',      False,    {'hidden':True,
+					    (COL.duration,          'Duration',          'str',      False,    {'align': 'right'}),
+					    (COL.duration_orig,     'Actual\nDuration',  'str',      False,    {'hidden':True,
 					                                                                         'yet_another_color_config': Color2((90,90,90)),
 					                                                                         'align': 'right'}),
-					    (COL["entity_ids"],      'Shot Ids',          'str',      False,    {'hidden': True}),
-					    ('Sequences',            'Sequences',         'str',      False,    {}),
-					    ('entity_type',          'Entity Type',       'str',      False,    {'hidden': True, 'private': True}),
+					    (COL.entity_ids,        'Shot Ids',          'str',      False,    {'hidden': True}),
+					    ('Sequences',           'Sequences',         'str',      False,    {}),
+					    ('entity_type',         'Entity Type',       'str',      False,    {'hidden': True, 'private': True}),
 					    ]
 
 
