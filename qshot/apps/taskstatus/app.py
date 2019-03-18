@@ -265,12 +265,34 @@ class Reader(object):
 				return snapshot, flattened
 			return snapshot
 
-
 	def flatten(self, sourcedata):
+		"""
+		Extract TaskStatus entries from ShotStatus instance and put into
+		a single level list for display in gui.
+		
+		For example, with a hierarchy that looks something like this...
+		
+		   'tasks_by_step': {
+		       'anim': {
+		           'tasks_by_status': {
+		               'ip': <StatusEntry>,
+		               'fin': <StatusEntry>,
+		               ...
+		           ...
+		       'light': {
+		           'tasks_by_status': {
+		               'WORK': <StatusEntry>,
+		               'DONE': <StatusEntry>
+		   
+		  >>> sourcedata['tasks_by_step']['anim']['tasks_by_status']['ip']
+		  <StatusEntry for 'anim/ip' at 0xc35f438L>
+		  
+		We put all of this into a single list, containing each individual 
+		``StatusEntry``, plus ``PlaceHolderRow`` intances for steps/statuses
+		where no corresponding ``StatusEntry`` could be found.
+		"""	# doc:2019-03
 		self._log.debug('')
-
-		statusWeights = tsconfig._get_status_weights(self._entity_type)
-		import qshot.config.tasks as config_tasks
+		statusWeights = tsconfig._get_status_weights(self._entity_type)		
 		step_config = config_tasks.STEPS3[self._entity_type]
 		stepcodes = [x.code for x in config_tasks.get_steps3('Shot', self._projectname)
 				     if x.code not in ('animatic','editorial')]
@@ -282,7 +304,7 @@ class Reader(object):
 			stepdata = sourcedata['tasks_by_step'].get(stepcode, [])
 			if not stepdata and stepcode=='preview':
 				# Fixme @29393: Task steps added or removed after project started, so steps vary between snapshots
-				statusdata = {'pissekule':1}
+				statusdata = {}
 			else:
 				# Use project's task status config to decide what to show -
 				# not just those statuses that are set on the tasks. Otherwise,
@@ -291,8 +313,8 @@ class Reader(object):
 				status_config = config_tasks.get_statuses('Task', '',  '')
 				statuscodes = [x.code for x in config_tasks.get_statuses('Task', self._projectname,  stepcode)]
 				statuscodes.extend(['NONE','WORK','DONE'])
-				if stepcode == 'light':
-					statuscodes.insert(-4, 'wish')
+				##if stepcode == 'light':
+				##	statuscodes.insert(-4, 'wish')
 
 				statusdata = dict((status, statusdata)
 				                    for status, statusdata in stepdata['tasks_by_status'].items())
@@ -311,7 +333,8 @@ class Reader(object):
 				isinstance(status_entry, shot_status.StatusEntry)
 
 				if not status_entry:
-					flattened.append(PlaceHolderRow(self._entity_type, stepcode, statuscode))
+					flattened.append(PlaceHolderRow(self._entity_type, self._projectname, 
+					                                stepcode, statuscode))
 				else:
 					status_entry = status_entry.copy()
 					percent_frames = 100 * status_entry['status_frames'] / total_frames
@@ -326,41 +349,98 @@ class Reader(object):
 
 
 	def get_display_data(self, flatdata):
+		"""
+		Takes a list of ``StatusEntry`` instances (extracted from a 
+		``ShotStatus`` instance by ``Reader.flatten()``) and builds dict of 
+		data for display in gui grid, containing a mix of data taken from each 
+		``StatusEntry`` and some extra stuff that is added here. 
+		
+		For example, if the ``StatusEntry`` looks more or less like this: ::
+		
+		  <StatusEntry for 'layout/wtg' at 0xc2c4128>
+		  {'_STATUS': 'wtg',
+		  '_STEP': 'layout',
+		  '_status_seqnames': ['q006.0', 'q016.0'...],
+		  '_status_sequences': {u'q006.0': <StatusSeqEntry for 'q006.0' at 0xbe7afd0>,
+								u'q016.0': <StatusSeqEntry for 'q016.0' at 0xc097cc0>},
+		  '_status_shots': [{'cut_duration': 146, 'id': 37108, 'seqname': u'q006.0'}...],
+		  'status_bid_days': 5.83,
+		  'status_days_adjust': 0,
+		  'status_entity_count': 35,
+		  'status_entity_ids': [37108, 39176 ...],
+		  'status_frames': 1412,
+		  'status_percent_frames': 1.2219924014920078,
+		  'status_tasks': [{'bid_days': None, 'cut_duration': 146, 'days_adjust': None,
+							'entity_id': 37108,  'worked': None}...],
+		  'status_worked': 7.1}
+		  
+		Then the display data will be somethig like this: ::
+		
+		  {'Duration': '58.8 sec',
+		  'Frames': 1412,
+		  'Sequences': '6,16...',
+		  'Shot Ids': [37108, 39176, ...],
+		  'bid_days': 5.8,
+		  'code': '000',
+		  'days_adjust': 0.0,
+		  'entities': 35,
+		  'entity_type': 'Shot',
+		  'id': 0,
+		  'percent_frames': 1.2219924014920078,
+		  'projectname': 'sabeltann',
+		  'status': 'wtg',
+		  'step': 'layout',
+		  'worked': 7.1}
+ 
+		""" #  doc:2019-03
 		self._log.debug('')
 		displayrows = []
 		for i, row in enumerate(flatdata):
-			row_data = {
-				# The `code` value is {step.weight}_{status.weight} - eg 12_02, 07_11
-				# this is just a cheap hack to ensure correct sorting, since Qshot is
-				# stupid and always defaults to sorting by the code value
-				COL.x21_id:         i,
-				COL.x21_code:       '%03d' % i,
-				COL.step:           row['_STEP'],
-				COL.status:         row['_STATUS'],
-				COL.entity_type:    self._entity_type,
-			}
-			if not row.get('_PLACEHOLDER'):
-				row_data.update({
-					COL.entity_count:     row['status_entity_count'],
-					COL.entity_ids:       row['status_entity_ids'],
-					##'percent_shots':    666,#statusdata['_status_entity_count'] / sourcedata['total_entity_count'],
-					COL.percent_frames:   tsconfig._float_to_int(row['status_percent_frames']),
-					'bid_days':           round(row['status_bid_days'], 1),
-					'days_adjust':        round(row['status_days_adjust'], 1),
-					'worked':             round(row['status_worked'], 1),
-				    'projectname':        self._projectname,
-				    'DISPLAY DATA hello': 'XX31e1dj'
-				})
+			try:
+				if (row['_STEP'],row['_STATUS'])==('anim', 'ip'): # debug
+					row
+			except:
+				pass
+			if isinstance(row, PlaceHolderRow):
+				row_data = row.__dict__.copy()
+				print('{step}/{status}/{percent_frames}'.format(**row_data))
+			else:
+				if not row.get('_PLACEHOLDER'):
+					row_data = {
+					    # The `code` value is {step.weight}_{status.weight} - eg 12_02, 07_11
+					    # this is just a cheap hack to ensure correct sorting, since Qshot is
+					    # stupid and always defaults to sorting by the code value
+					    COL.step:             row['_STEP'],
+					    COL.status:           row['_STATUS'],
+					    COL.entity_type:      'Task', # entity_type needs to be Task for status icons to work properly
+					    COL.link_type:        self._entity_type,
+						COL.entity_count:     row['status_entity_count'],
+						#COL.entity_ids:       row['status_entity_ids'],
+						COL.percent_frames:   tsconfig._float_to_int(row['status_percent_frames']),
+						'bid_days':           round(row['status_bid_days'], 1),
+						'days_adjust':        round(row['status_days_adjust'], 1),
+						'worked':             round(row['status_worked'], 1),
+						'projectname':        self._projectname,
+						'DISPLAY DATA hello': 'XX31e1dj'
+					}
+	
+					if self._entity_type=='Shot':
+						row_data.update({
+							COL.frames:    row['status_frames'],
+							COL.duration:  time_pretty(row['status_frames']),
+							'Sequences': ','.join(row['status_seqnames_short'])})
+					else:
+						raise NotImplementedError('Asset')
 
-				if self._entity_type=='Shot':
-					row_data.update({
-						COL.frames:    row['status_frames'],
-						COL.duration:  time_pretty(row['status_frames']),
-						'Sequences': ','.join(row['status_seqnames_short'])})
-				else:
-					raise NotImplementedError('Asset')
-
+			row_data.update({
+			    COL.x21_id: i,
+			    COL.x21_code: '%04d' % i
+			})		
 			displayrows.append(row_data)
+			
+		for row_data in sorted(displayrows, key=lambda x: x[COL.x21_code]):	
+			print('{step}/{status}/{percent_frames}% frames - entity_count: {entity_count}'
+			      .format(**row_data))
 		return displayrows
 
 	if not SNAPSHOT_READER:
@@ -717,14 +797,26 @@ class Days(Weeks):
 
 
 class PlaceHolderRow(qshot.sdict):
-	def __init__(self, entity_type, stepcode, statuscode):
+	def __init__(self, link_type, projectname, stepcode, statuscode):
 		##self._log.debug('')
-		self.__dict__ = {#'_sortcolumn': code_sort_hack,
-		                 '_STATUS': statuscode,
-		                 '_STEP': stepcode,
-		                 '_PLACEHOLDER': True,
-		                 COL.entity_count: [],
-		                 'entity_type': entity_type}
+		self.__dict__ = {
+		    'status':             statuscode,
+		    'step':               stepcode,
+		    '_PLACEHOLDER':       True,
+		    COL.entity_count:     [],
+		    COL.entity_ids:       [],
+		    COL.entity_type:      'Task',
+		    COL.link_type:        link_type,
+		    COL.percent_frames:   0,
+		    COL.frames:           0,
+		    COL.duration:         '0',
+		    'Sequences':          '',
+		    'bid_days':           0,
+		    'days_adjust':        0,
+		    'worked':             0,
+		    'projectname':        projectname,
+		    'DISPLAY DATA hello': 'XX31e1dj-PlaceHolder'
+		    }
 
 	def __repr__(self):
 		return "<PlaceHolderRow for '%s/%s' at %s>" % (self._STEP, self._STATUS, hex(id(self)))
