@@ -244,7 +244,7 @@ class Reader(object):
 					return self._SNAPSHOT_CACHE['data'][snapshot_filename]
 
 			if self._projectname=='elias':
-				cachepath = Path('N:/elias/.config/database_snapshots', snapshot_filename + '.pcl')
+				cachepath = Path(r'\\qfile01\qarchive02\elias\elias\.config\database_snapshots\snapshots', snapshot_filename + '.pcl')
 			else:
 				cachepath = Path('N:/%s/.config/database_snapshots/weekly' % self._projectname,
 					             snapshot_filename + '.pcl')
