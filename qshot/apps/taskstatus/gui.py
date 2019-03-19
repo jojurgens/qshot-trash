@@ -131,11 +131,13 @@ class ToolBar(QtGui.QWidget):
 		self._buildSnapShotCombo()
 		self.toolBarLayout.addLayout(self.snapShotLayout)
 
-		if 1:
+		if qshot.DEV:
 			wingButton = debug.build_wing_button(self)
 			reloadButton = debug.build_reload_button(self)
+			logButton = debug.build_logwindow_button(self)
 			self.toolBarLayout.addWidget(wingButton)
 			self.toolBarLayout.addWidget(reloadButton)
+			self.toolBarLayout.addWidget(logButton)
 
 		_addSpacer(self.toolBarLayout)
 		self.displayLabel = QtGui.QLabel('Show Statuses:')
@@ -268,21 +270,15 @@ class StatusWidget(QtGui.QWidget):
 		self.app19 = qshot.connect_app2018(self, app, 'TaskStatus/StatusWidget')
 		self.DICT = self.__dict__
 
-	def load(self, data, initialLoad=False):
+	def load(self, data):
 		if self._toolBar.displayCombo.currentText() == 'Summaries':
 			data = [x for x in data if x[COL.status] in COL.summary_status_names]
-		self.grid.load(data, initialLoad=initialLoad)
+		self.grid.load(data)
 
 	def refresh(self, snapshot='', assume_length=None, forceRefresh=False,):
 		self.setCursor(Qt.BusyCursor)
-
-		if self._entity_type=='Shot':
-			self.getData(snapshot=snapshot, forceRefresh=forceRefresh)
-		else:
-			raise NotImplementedError('Asset')
-		tm = time.time()
-
-		self._update_total_count()
+		self.getData(forceRefresh=True) # This sets self._sourceData, self._displayData
+		self.load(self._displayData)
 		self.load(self._displayData)
 		self.setCursor(Qt.ArrowCursor)
 
@@ -295,13 +291,12 @@ class StatusWidget(QtGui.QWidget):
 		data = self.app19.get_data(self._entity_type, self._projectname,
 		                         snapshot, forceRefresh=forceRefresh,
 		                         ignore=ignore, conform_length=True)
-		self._sourceData, self._displayData = data[0],data[2]
+		self._sourceData, self._displayData = data[0], data[2]
 
 	def showEvent(self, event):
 		super(StatusWidget, self).showEvent(event)
 		if not self._built:
 			self.build()
-
 
 	def build(self):
 		self.parent().setCursor(Qt.BusyCursor)
@@ -335,7 +330,6 @@ class StatusWidget(QtGui.QWidget):
 		                                   tooltip='label_frames')
 		_addSpacer(label_hbox)
 
-
 		self.label_totalCount = qwidgets.Label(self, objectName='label_totalCount',
 		                                       parentLayout = label_hbox,
 		                                       styleSheet = 'color:yellow',
@@ -360,7 +354,6 @@ class StatusWidget(QtGui.QWidget):
 
 		self._built = True
 		self.parent().setCursor(Qt.ArrowCursor)
-
 
 	def _buildGrids(self):
 		self.getData()
@@ -396,7 +389,6 @@ class StatusWidget(QtGui.QWidget):
 		self.assume_length_spinBox.hide()
 		return fc_layout
 
-
 	def _update_total_count(self):
 		data = self._sourceData
 		if tsconfig.COUNT_TOTAL_FRAMES:
@@ -414,7 +406,6 @@ class StatusWidget(QtGui.QWidget):
 		else:
 			self.label_totalCount.setText(
 			    'Total: %(total_shotfuckers)s assets' % data)
-
 
 	def selectionChanged(self, gridSelectionData):
 		shots, frames, percent = 0,0,0
@@ -461,9 +452,7 @@ class StatusWidget(QtGui.QWidget):
 				else:
 					self.detailsPanel.grid.clear()
 
-
 	def _afterSelectionChanged(self, data): # @2qr2-1
-		# I honestly don't remember if this serves any purpose
 		stat, step = COL.status, COL.step
 		sourcedata = [x.sourcedata for x in rows]
 		steps_statuses = {}
@@ -481,13 +470,11 @@ class StatusWidget(QtGui.QWidget):
 
 
 
-
 def _addSpacer(parent, width=1, height=1, expanding=True):
 	sizePolicy = (QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Expanding)[expanding]
 	spacer = QtGui.QSpacerItem(width, height, sizePolicy, QtGui.QSizePolicy.Minimum)
 	parent.addItem(spacer)
 	return spacer
-
 
 _TABWIDGET_STYLESHIT = """
         QTabWidget::pane { /* The tab widget frame */
@@ -562,7 +549,6 @@ class _LazyWidget(QtGui.QFrame):
 		return self.child_widget
 
 
-
 class StatusWindow(MainWindow):
 	afterStatusGridSelectionChanged = QtCore.pyqtSignal(str, str, dict) # @2qr2-1
 
@@ -600,7 +586,6 @@ class StatusWindow(MainWindow):
 		l.addWidget(self.tabWidget)
 		self.tabs = []
 
-
 	def addTab(self, entity_type, projectname, label, icon):
 		def callback(entity_type, projectname, label):
 			if entity_type=='Shot':
@@ -618,13 +603,11 @@ class StatusWindow(MainWindow):
 		self.tabs.append([label, entity_type, projectname, tab])
 		self.tabWidget.addTab(tab, icon, label)
 
-
 	def addSolanWeeklyOutput(self):
 		import qshot.sm.gui.sm_schedule.weekly_output.weekly_output_gui as weekly_output
 		self.solanWeekly = weekly_output.WeeklyOutputWidget(self.tabWidget)
 		self.tabs.append([' Solan Output ', 'Weekly', 'hakkebakke', self.solanWeekly])
 		self.tabWidget.addTab(self.solanWeekly, 'Solan Output')
-
 
 	def addScheduleBoard(self):
 		def callback():
@@ -641,7 +624,6 @@ class StatusWindow(MainWindow):
 		                  'hakkebakke', lazyWidget])
 		self.tabWidget.addTab(lazyWidget, 'Solan TinyBoard')
 
-
 	def selectTab(self, entity_type, projectname, force=False):
 		for i, (l, e, prj, tab) in enumerate(self.tabs):
 			if e==entity_type and prj==projectname:
@@ -655,13 +637,11 @@ class StatusWindow(MainWindow):
 		settings.setValue('selectedTab', self.tabWidget.currentIndex())
 		return settings
 
-
 	def restoreSettings(self):
 		settings = super(StatusWindow, self).restoreSettings()
 		selectedTab = settings.value('selectedTab', None)
 		if selectedTab and not self._ignoreSavedTabIndex:
 			self.tabWidget.setCurrentIndex(selectedTab)
-
 
 	def showEvent(self, event):
 		self.restoreSettings()

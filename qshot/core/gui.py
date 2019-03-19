@@ -249,6 +249,14 @@ class Gui(object):
 		widget.setCursor(Qt.ArrowCursor)
 
 	def apply_dark_scheme(self, *args, **kwargs):
+		"""
+		Apply dark stylesheet and palette. For Qshot's main window, this is done by
+		_init_qt.show_splashscreen(). 
+		
+		Note that you should do this  as early in the application's life cycle as 
+		possible - preferably *before* building the gui. Doing it after a lot of 
+		widgets have been created may be significantly slower.
+		"""
 		warnings.warn('apply_dark_scheme will be deprecated')
 		import qshot
 		import qshot.qt.style

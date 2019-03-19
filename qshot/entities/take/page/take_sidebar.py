@@ -58,7 +58,7 @@ class SideBar(shot_sidebar.SideBar):
 		    'objectName': self.objectName()+'/box/tags',
 		    'values': tags,
 		    'maximumHeight': 150,
-		    'boxTitle': 'Tits',
+		    'boxTitle': 'Tags',
 		    'boxSuper': 'ListFilterBox'
 		}
 		# ---------------------------------------------------------------------

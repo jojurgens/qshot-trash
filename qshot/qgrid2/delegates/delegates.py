@@ -536,7 +536,7 @@ class ProgressBarDelegate(BaseDelegate):
 	            border: None;
 	        }""" % (r.height() - 20,
 		            bg.red(), bg.green(), bg.blue(),
-		            self._getBarColor(rowDataX['status'])))
+		            self._getBarColor(rowDataX.get('status'))))
 
 		painter.save();
 		painter.translate(option.rect.topLeft());

@@ -13,7 +13,7 @@ def load_takes(self, projectname, filters, step, load_id):
 	result_takes = api.find('Take', filters, load_id = load_id,
 	                        query_name='q::load_takes', map_entity=False)
 	if not result_takes:
-		self.parent.pageGrid.clear()
+		self.parent.clear()
 		return
 
 	for take in result_takes.data:

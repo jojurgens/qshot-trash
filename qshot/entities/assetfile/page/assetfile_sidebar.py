@@ -82,7 +82,7 @@ class SideBar(sidebar.SideBar):
 ##		    'objectName': self.objectName()+'/box/tags',
 ##		    'values': tags,
 ##		    'maximumHeight': 150,
-##		    'boxTitle': 'Tits',
+##		    'boxTitle': 'Tags',
 ##		    'boxSuper': 'ListFilterBox',
 ##		    'boxCollapse': True,
 ##		}

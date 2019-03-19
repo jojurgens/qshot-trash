@@ -3,7 +3,7 @@
 /* QTabWiget -------------------------------------------------------------- */
 
 QTabWidget{
-    border: 1px solid red;
+    border: 1px solid yellow;
 }
 
 QTabWidget::pane {
@@ -17,7 +17,7 @@ QTabWidget::pane {
 
 QTabBar {
     /*xxx*/ border-bottom: 1px solid transparent; /*yyy*/
-    color: red; /*55*/
+    color: rgb(200, 200, 200); /*55*/
     background-color: [BASE]; /*55*/
     qproperty-drawBase: 0;
     left: 5px; /* move to the right by 5px */

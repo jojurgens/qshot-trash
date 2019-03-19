@@ -55,7 +55,7 @@ class SideBar(sidebar.SideBar):
 		    'boxClass': sidebar_box2.TagFilterBox,
 		    'values': tags,
 		    'maximumHeight': 150,
-		    'boxTitle': 'Tits',
+		    'boxTitle': 'Tags',
 		    'boxSuper': 'ListFilterBox'
 		}
 		##self.app18.registry.pagewidgets['tagListWidget'][key] = bx18[c.sb_tags]

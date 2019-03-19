@@ -439,7 +439,7 @@ class Reader(object):
 			displayrows.append(row_data)
 			
 		for row_data in sorted(displayrows, key=lambda x: x[COL.x21_code]):	
-			print('{step}/{status}/{percent_frames}% frames - entity_count: {entity_count}'
+			print('{step}/{status}/{percent_frames}% frames - entities: {entities}'
 			      .format(**row_data))
 		return displayrows
 
@@ -505,8 +505,6 @@ class SnapshotReader(Reader):
 	                   'flattened': {}}
 
 	def load(self, snapshot_filename, summary_statuses, flatten=True):
-		self._log.debug('__load_snapshot: %s' % snapshot_filename)
-
 		if USE_SNAPSHOT_CACHE:
 			if flatten and snapshot_filename in self._SNAPSHOT_CACHE['flattened']:
 				return (self._SNAPSHOT_CACHE['data'][snapshot_filename],
@@ -535,7 +533,6 @@ class SnapshotReader(Reader):
 
 			with sw.timer('SnapshotReader [combination statuses]'):
 				self._do_combination_statuses(snapshot, summary_statuses)
-
 
 			self._SNAPSHOT_CACHE['data'][snapshot_filename] = snapshot
 
@@ -669,7 +666,7 @@ class Weeks(object):
 
 	def calculate_progress(self):
 		"""Calculate amount done per week for each step. This should probably
-		be done  Pandas, but no time to refactor it now."""
+		be done with Pandas, but no time to refactor it now."""
 		by_step =  {}
 		for weekdata in self.data:
 			done_statuses = [x for x in weekdata['flattened'] if x['_STATUS']=='DONE']

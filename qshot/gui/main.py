@@ -45,7 +45,7 @@ _SPLASHSCREEN.showMessage('Loading Scripts', True)
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt, __version__
 
-import qshot.qgrid22.constants as qgconst
+import qshot.qgrid2.constants as qgconst
 import qshot.startup
 import qshot.application
 import qshot.config as CONFIG
@@ -579,7 +579,6 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		else:
 			self.resize(1300, 1000)
 		self.setFontSize(processEvents=False)
-
 
 	def gridSelectionChangedSlot(self, gridSelectionData):
 		self.statusbar_contents.setStatusbarInfo(gridSelectionData[qgconst.SL_PAGE],
