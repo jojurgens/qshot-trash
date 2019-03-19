@@ -114,94 +114,30 @@ class StatusGrid(Controller):
 
 				def _add_auditing_columns(self, *args, **kwargs):
 					pass
-
 		return ColumnConfig()
 
 	def load(self, data, *args, **kwargs):
-		if not kwargs.pop('initialLoad', None):
-			self.collapsedGroups()
+		# 2019-03-18 96fbde4948438b4dd00f1a6e296296d426e9cf9c:
+		# Removed functionality for preserving collapsed groups when reloading
 		super(StatusGrid, self).load(data, *args, **kwargs)
 		self.setDefaultGrouping()
 
-	def collapsedGroups(self):
-		self._collapsedGroups = []
-		self._expandedGroups = []
-		indexes = self.MODEL.persistentIndexList()
-		for index in self.MODEL.persistentIndexList():
-			item = index.internalPointer()
-			if item.isGroupingRow:
-				text = self.getGroupText(index)
-
-				if self.VIEW.isExpanded(index):
-					self._expandedGroups.append(text)
-				else:
-					self._collapsedGroups.append(text)
-		self._expandedGroups = sorted(set(self._expandedGroups))
-		self._collapsedGroups = sorted(set(self._collapsedGroups))
-		return self._collapsedGroups
-
-	def setDefaultGrouping(self):
-##		if not self._collapsedGroups:
-##			self._collapsedGroups = [x for x in self.groups()
-##			                         if x not in ['light','render','cache_anim',
-##			                                      'anim','water','comp',]]
-##			# oh just fuck it - this isnt working
-##			if not self._collapsedGroups:
-##				import qshot.config.tasks as config_tasks
-##				steps = config_tasks.get_steps3('Shot','elias')
-##				self._collapsedGroups = [x.code for x in steps
-##				                         if x.code not in ['light','render','cache_anim',
-##				                                           'anim','water','comp',]]
-
-		self.setGroupingNEW(COL.step, caller='StatusWidget')
+	def setDefaultGrouping(self, column=COL.step):
+		self.setGroupingNEW(column, caller='StatusWidget')
 
 		for index in self.VIEW.getIndexes():
 			item = index.internalPointer()
 			if item.isGroupingRow:
 				text = self.getGroupText(index)
 				if text in self._collapsedGroups:
-					print 'COLLAPSE', text
 					self.VIEW.collapse(index)
-
-	def groups(self):
-		groups = []
-		for index in self.VIEW.getIndexes():
-			item = index.internalPointer()
-			if item.isGroupingRow:
-				groups.append(self.getGroupText(index))
-		return groups
 
 	def getGroupText(self, index):
 		item = index.internalPointer()
 		if not item.isGroupingRow:
 			return ''
 		return item.groupKey
-
-##def _gridGroupColSummary(columnNames, ROWDATA, columnList=None):
-##	result = {}
-##	if len(ROWDATA) < 2:
-##		return {}
-##	sourcedata = ROWDATA[0]['id']._rowSourceData
-##
-##	sum_columns = ['bid_days','days_adjust','worked',
-##	               'too_much','frames', 'entities']
-##	result.update(dict((x,0) for x in sum_columns))
-##	for k in sum_columns:
-##		if k in ROWDATA[0]:
-##			numbers = [row[k].value for row in ROWDATA
-##			           if row[k].value and row['status'].value not in ('NONE','WORK','DONE')]
-##			value = sum(numbers)
-##			#if (value > 99.5 and value < 100) or (value > 100 and value < 101):
-##			#	value = 100
-##			if value != 0:
-##				result[k] = tsconfig._float_to_int(value)
-##
-####	count_columns = ['entity_ids']
-####	result.update(dict((x,0) for x in count_columns))
-####	for k in count_columns:
-####		if k in ROWDATA[0]:
-####			result[k] = k
-##	return result
+	
 
 class DetailsGrid(StatusGrid):
 	__name = 'TaskDetailsGrid'
@@ -237,14 +173,6 @@ class DetailsGrid(StatusGrid):
 				self.do_that_thing()
 
 		return ColumnConfig()
-
-
-	def setDefaultGrouping(self):
-		steps = [x[COL.w_step] for x in self.DATA.gridRows18]
-		if len(set(steps)) > 1:
-			self.setGroupingNEW(COL.w_step, caller='StatusWidget')
-		else:
-			self.setGroupingNEW('turnOffMotherFucker', caller='StatusWidget')
 
 
 	def _randomData(self):
