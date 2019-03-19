@@ -526,11 +526,12 @@ class SnapshotReader(Reader):
 			with sw.timer('SnapshotReader [read pickle]'):
 				import cPickle
 				if not Path(cachepath).exists():
-					print('Missing cache file: %s' % cachepath )
+					self._log.warn('Missing cache file: %s' % cachepath )
 					return [], []
 				with open(cachepath, 'r') as f:
 					snapshot = cPickle.load(f)
-			self._log.debug('Loaded snapshot in %s seconds' % round(time.time()-tm, 3))
+			self._log.debug("Loaded snapshot '%s' in %s seconds from %s" 
+			                % (snapshot_filename, round(time.time()-tm, 3), cachepath.parent))
 
 			with sw.timer('SnapshotReader [combination statuses]'):
 				self._do_combination_statuses(snapshot, summary_statuses)
@@ -800,6 +801,8 @@ class PlaceHolderRow(qshot.sdict):
 	def __init__(self, link_type, projectname, stepcode, statuscode):
 		##self._log.debug('')
 		self.__dict__ = {
+		    '_STATUS':            statuscode,
+		    '_STEP':              stepcode,
 		    'status':             statuscode,
 		    'step':               stepcode,
 		    '_PLACEHOLDER':       True,
