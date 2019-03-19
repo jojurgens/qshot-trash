@@ -175,12 +175,17 @@ class SyncLabel(QtGui.QPushButton):
 		super(SyncLabel, self).__init__(parent)
 		self.setText('')
 		self.setFixedHeight(20)
-		self.setFlat(True)
+		self.setFlat(True)	
 
-		self.thread = SyncPointThread(self)
-		self.thread.start()
-		self.thread.got_date.connect(self.update)
-		self.clicked.connect(self.runSync)
+		import qshot.programs.qube._qb as _qb
+		if not _qb.ENABLE_QUBE:
+			self.setText('Qube not available')
+			self.setStyleSheet('font-weight:bold; color:red')
+		else:
+			self.thread = SyncPointThread(self)
+			self.thread.start()
+			self.thread.got_date.connect(self.update)
+			self.clicked.connect(self.runSync)
 
 	def runSync(self):
 		self.setText('Running Sync...')

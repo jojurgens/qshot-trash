@@ -148,7 +148,7 @@ class Page(entity_page.EntityPage):
 
 	def afterGridSelectionChangedSlot(self, gridSelectionData):
 		if self.GUI.isSubTab():
-			self._updateInfoStrip()
+			self.content._updateInfoStrip()
 		super(Page, self).afterGridSelectionChangedSlot(gridSelectionData)
 
 
@@ -156,10 +156,11 @@ class RenderTab(qshot.gui.pages.tabs.tabpanel.PagePanel):
 	_widget_namex = 'RenderTab'
 
 	def loadPanel(self, entities, secretArg=''):
-		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
+		if secretArg!='strutsetryne':
+			qshot.RAISE_HELL('strutsetryne')
 		self.content._currentEntitiesHack = entities
 		self.content.loadSubtab(entities)
-		self._updateInfoStrip()
+		self.content._updateInfoStrip()
 
 
 class VersionRenderPage(Page):

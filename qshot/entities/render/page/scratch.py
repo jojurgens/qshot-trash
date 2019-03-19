@@ -4,14 +4,13 @@ import MySQLdb
 
 import qshot
 import qshot.sql.helpers as sqh
-import qshot.programs.qube.qube_db as qdb
 from decimal import Decimal
 import qshot.loggers2 as _loggers
 LOG = _loggers.getLogger(_loggers.getLogName(__file__))
 
 import qshot.api as api
 from qshot.api.find import find
-
+import qshot.programs.qube._qb
 from qshot.qt import QtGui, QtCore, Qt
 
 
@@ -74,13 +73,7 @@ def getfuckingQubeFilters(self, caller='', resolveShots=None):
 		return  conditions
 	else:
 		return {}
-
-
-##	filters = {}
-##	if condition_groups:
-##		filters['conditions'] = make_condition(condition_groups)
-##	return filters
-
+	
 def loadSubTab(self, entities, arnold_only=True, exclude_preview=False,
                exclude_failed=False, last_7_days=False, limit_shots=None):
 	LOG.info('Load renders %s')
@@ -258,7 +251,9 @@ def get_job_facts(jobs):
 	    DATE_FORMAT(FROM_UNIXTIME(`job_timecomplete`),'%Y-%m-%d') AS 'completed'
 	FROM job_fact
 	WHERE job_id IN ({0})""".format(','.join(map(str, [x['id'] for x in jobs])))
-
+	if not qshot.programs.qube._qb.ENABLE_QUBE:
+		return {}
+	import qshot.programs.qube.qube_db as qdb 
 	pfx_jobfacts = qdb.execute_query(querystr, 'pfx_dw')
 	for job in pfx_jobfacts:
 		for k in ('work_avg','cpu_hours','cpu_avg'):
