@@ -27,9 +27,9 @@ class showScheduleWindow(qshot.Command):
 		self.registerGuiToMainWindow(qshot.constants.DLG_TASKSTATUS, window)
 
 		# TaskStatus signals
-		window.afterSelectionChanged.connect(
+		window.afterStatusGridSelectionChanged.connect(
 			lambda *x: mainWindow._command_delegator(
-		        'TaskStatuSelectionChanged', x)) # @2qr2-1
+		        'afterStatusGridSelectionChanged', x)) # @2qr2-1
 
 		window.signal_loadShot.connect(lambda x: self.shotBoxSelected(x))
 		window.signal_shotUpdated.connect(lambda x: self.shotUpdated(x))

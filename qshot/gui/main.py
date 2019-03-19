@@ -652,11 +652,12 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 
 			QtGui.QApplication.processEvents() # ok
 
-		elif what == 'TaskStatuSelectionChanged': # @2qr21
+		elif what == 'afterStatusGridSelectionChanged': # @2qr21
 			entity_type, projectname, steps_statuses = args
 			if page.page_type == entity_type and page.projectname==projectname\
 			   and entity_type in ('Shot', 'Asset'):
-				page.sidebar._change_task_status2(steps_statuses)
+				page.sidebar._setTaskStatusesSameAsTaskGui(steps_statuses)
+				
 			elif page.page_type=='Task':
 				sb = page.sidebar
 				sb.clear_filters(blockSignals=True)
