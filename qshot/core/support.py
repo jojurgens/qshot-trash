@@ -4,7 +4,14 @@ __all__ = ['ErrorLogger', 'catch_errors', 'swallow', 'RAISE_HELL',
 
 import os, sys
 import warnings
-USERNAME = os.getenv('USER', os.getenv('USERNAME')).lower()
+import traceback
+import qshot
+import qshot.lib.error_reporting
+
+_PRINT_ERRORS = True
+_DIE_ON_ALL        = qshot.USERNAME == 'jxo'
+_DIE_DONT_SWALLOW  = qshot.USERNAME == 'jxo'
+_DIE_ON_RAISE_HELL = qshot.USERNAME == 'jxo'
 
 def extract_thumbnail(*args, **kwargs): # backwards compatibility
 	from qshot.thumbnail import extract_thumbnail
@@ -27,9 +34,6 @@ class ErrorLogger(object):
 	_original_sys_stdout = None
 	_original_sys_stderr = None
 	environment = ''
-##	def __init__(self, environment=''):
-##		import qshot
-##		self.environment = environment or qshot.__version__
 
 	def _get_rollbar(cls):
 		if cls._rollbar is None:
@@ -40,7 +44,6 @@ class ErrorLogger(object):
 	class _ClassProperty(property):
 		def __get__(self, cls, owner):
 			return self.fget.__get__(None, owner)()
-
 	rollbar = _ClassProperty(_get_rollbar, None)
 
 	@classmethod
@@ -48,10 +51,10 @@ class ErrorLogger(object):
 		import qshot
 		if cls._rollbar:
 			warnings.warn('Rollbar already inited')
+			return
 
-		#try:
 		if qshot.ROOT_EXTERNAL not in sys.path:
-			sys.path.append(qshot.ROOT_EXTERNAL)
+			sys.path.append(qshot.ROOT_EXTERNAL) # sys.path append allowed here
 
 		import rollbar
 		if cls.environment:
@@ -90,11 +93,28 @@ class ErrorLogger(object):
 					  (e.g. 'level' or 'fingerprint')
 		kw: provided for legacy purposes; unused.
 
-		rollbar.init(access_token='YOUR_PROJECT_ACCESS_TOKEN')
-		try:
-			do_something()
-		except:
-			rollbar.report_exc_info(sys.exc_info(), request, {'foo': 'bar'}, {'level': 'warning'})
+        Args:
+            exc_info (str): Optional, should be the result of calling sys.exc_info().
+        	    If omitted, sys.exc_info() will be called here.
+            request (object): Optional, a WebOb or Werkzeug-based request object.
+            extra_data (dict): Optional, will be included in the 'custom' section of the payload
+            payload_data (dict): Optional, dict that will override values in the final payload
+                (e.g. 'level' or 'fingerprint')
+        ::
+
+		    logger = ErrorLogger('Test')
+		    try:
+		        do_something()
+		    except:
+		        logger.report_exception()
+		    
+		Or, using original Rollbar module: ::
+		
+		    rollbar.init(access_token='YOUR_PROJECT_ACCESS_TOKEN')
+		    try:
+		        do_something()
+		    except:
+		        rollbar.report_exc_info(sys.exc_info(), request, {'foo': 'bar'}, {'level': 'warning'})
 	    """
 		if ignore_if_attached and self._original_sys_stderr is not None:
 			return
@@ -113,11 +133,16 @@ class ErrorLogger(object):
 		"""
 		Reports an arbitrary string message to Rollbar.
 
-		message: the string body of the message
-		level: level to report at. One of: 'critical', 'error', 'warning', 'info', 'debug'
-		request: the request object for the context of the message
-		extra_data: dictionary of params to include with the message. 'body' is reserved.
-		payload_data: param names to pass in the 'data' level of the payload; overrides defaults.
+        Args:
+           message (str): the string body of the message
+           level (str): level to report at. One of: 'critical', 'error', 'warning', 'info', 'debug'
+           request: Optional, the request object for the context of the message
+           extra_data: Optional, dictionary of params to include with the message. 'body' is reserved.
+           payload_data: Optional, param names to pass in the 'data' level of the payload; overrides defaults.
+        ::
+
+           logger = ErrorLogger('Test')
+           logger.report_message('Hey there, Boogie Bear', level='info')
 		"""
 		extra_data = self._get_extra_data(extra_data)
 		if not payload_data:
@@ -127,8 +152,14 @@ class ErrorLogger(object):
 		return result
 
 	def _get_extra_data(self, extra_data):
-		if not extra_data:
-			extra_data = {}
+		extra_data = extra_data or {}
+			
+		if 'maya' in sys.executable.lower():
+			import pymel.all as p
+			import qscripts
+			data = {'maya_scene': p.sceneName(),
+					'qscripts_version': qscripts.__version__}			
+			
 		import qshot
 		env = qshot.get_environment()
 		extra_data = dict((k,env[k]) for k in ('qshot_version', 'username',
@@ -168,7 +199,7 @@ class DebugHelpers(object):
 		self._module.reload_scripts()
 
 	def add_errorlogger(self, which='rollbar', attach=False,
-	                     swallow_stdout=False, **kwargs):
+	                    swallow_stdout=False, **kwargs):
 		errorlogger = ErrorLogger(**kwargs)
 		if attach:
 			errorlogger.attach_rollbar(swallow_stdout=swallow_stdout)
@@ -177,11 +208,16 @@ class DebugHelpers(object):
 			raise qshot.exc.ArgumentError("'swallow_stdout' can't be True when 'attach' is False")
 		return errorlogger
 
-_DIE_ON_ALL  = USERNAME == 'jo'
-_DIE_ON_ALL2 = USERNAME == 'jo'
-from qshot.lib.error_reporting import report_exception, report_message
-
 def catch_errors(func):
+	""" ::
+
+	   import qshot
+
+	   @qshot.catch_errors
+	   def miserable_failure():
+	      raise ArithmeticError('oh no')
+	   miserable_failure()
+	"""
 	def catch_errors_wrapper(*args, **kw):
 		try:
 			res = func(*args, **kw)
@@ -194,13 +230,11 @@ def catch_errors(func):
 
 def swallow(func):
 	def swallow_wrapper(*args, **kw):
-		if _DIE_ON_ALL2:
-			return func(*args, **kw)
 		try:
 			res = func(*args, **kw)
-		except Exception as err:
-			##from qshot.lib.error_reporting import stacktrace
-			##print '\n'.join(stacktrace(err))
+		except Exception as e:
+			if _DIE_DONT_SWALLOW:
+				raise type(e), e, sys.exc_info()[2]
 			return
 		return res
 	return swallow_wrapper
