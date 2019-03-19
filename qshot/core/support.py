@@ -82,7 +82,7 @@ class ErrorLogger(object):
 
 	def report_rollbar_exception(self, exc_info=None, extra_data=None,
 	                             request=None, payload_data=None, level=None,
-	                             print_=False, ignore_if_attached=False):
+	                             print_=_PRINT_ERRORS, ignore_if_attached=False):
 		"""
 		Reports an exception to Rollbar, using exc_info (from calling sys.exc_info())
 
@@ -119,7 +119,7 @@ class ErrorLogger(object):
 		if ignore_if_attached and self._original_sys_stderr is not None:
 			return
 		if print_:
-			print('{0}\nErrorLogger.report_rollbar_exception\n{1}\n{0}'.format('-'*100, exc_info))
+			_print_error('ErrorLogger.report_rollbar_exception', exc_info)
 
 		extra_data = self._get_extra_data(extra_data)
 
@@ -224,6 +224,8 @@ def catch_errors(func):
 		except Exception as e:
 			if _DIE_ON_ALL:
 				raise type(e), e, sys.exc_info()[2]
+			elif _PRINT_ERRORS:
+				_print_error('catch_errors')
 			return
 		return res
 	return catch_errors_wrapper
@@ -235,6 +237,8 @@ def swallow(func):
 		except Exception as e:
 			if _DIE_DONT_SWALLOW:
 				raise type(e), e, sys.exc_info()[2]
+			elif _PRINT_ERRORS:
+				_print_error('catch_errors')
 			return
 		return res
 	return swallow_wrapper
@@ -310,6 +314,16 @@ def get_page_module(page_type, projectname, what, default=None, modules=None):
 		return default
 	return module
 
+def _print_error(prefix, exc_info=None):
+	if exc_info is None:
+		exc_info = sys.exc_info()
+
+	trace_text = qshot.lib.error_reporting.simple_traceback(exc_info[2])
+	print('{sep}\nError caught by `{prefix}`: {err}\nTraceback: {trace}\n{sep}'
+	      .format(sep = ('# ' + '-'*100),
+	              err = exc_info[1],
+	              prefix = prefix,
+	              trace = ('# %s' % '\n# '.join(trace_text))))
 
 class _Compatibility(object):
 	def copy_data(self, entity):
