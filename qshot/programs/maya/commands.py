@@ -718,7 +718,7 @@ def sourceMel(openWindow=False):
 ##	import qshot.programs.maya.sequencer_setup as setup
 ##	setup.setClipTransparency(value)
 
-def setAspectRatio(value=1.777777777):
+def setAspectRatio(value=os.getenv('ASPECT_RATIO', 1.777777777)):
 	'''Sets the aspect ratio on all shot cameras.
 
 	* ``1.7777`` is the correct setting for 16:9
@@ -727,7 +727,7 @@ def setAspectRatio(value=1.777777777):
 	INFO('setAspectRatio(%s)' % value)
 	for s in getShotNodes():
 		cam = s.currentCamera.get().getShape()
-		cam.horizontalFilmAperture.set(cam.verticalFilmAperture.get() * value)
+		cam.horizontalFilmAperture.set(cam.verticalFilmAperture.get() * float(value))
 
 
 
