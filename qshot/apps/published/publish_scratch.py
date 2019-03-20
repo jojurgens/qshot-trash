@@ -38,11 +38,6 @@ def APP_execute_command(self, operation, args, __superclass_hack):
 	if operation not in (HOOKS.create_thumbnail, 'copy_path', 'open_parent',):
 		self._log.debug("'%s', %s" % (operation, args))
 
-##		if operation in self._commands._commands:
-##			if operation in (HOOKS.open_file, HOOKS.create_file):
-##				raise RuntimeError(operation)
-		#self._commands._execute_command(operation, self.context.filepath, self.context)
-
 	if operation in (HOOKS.launch_file,):
 		# Show the busyCursor briefly, to indicate to the user that stuff is happening
 		self.window.setCursor(Qt.BusyCursor)
@@ -106,14 +101,6 @@ def APP_execute_command(self, operation, args, __superclass_hack):
 
 	else:
 		__superclass_hack.execute_command(self, operation, args)
-##		#self.engine.execute_command(operation, args, self)
-##		try:
-##			self.engine.execute_command(operation, args, self)
-##		except UserWarning as err:
-##			self.show_messagebox('warn', unicode(err))
-##		except Exception as err:
-##			self.show_traceback(err)
-##			self.raise_exception(err)
 
 def screenGrab(appi, entities):
 	if not entities:
@@ -153,7 +140,6 @@ def screenGrab(appi, entities):
 				                  'context':None,
 				                  'entity': entities[0]})
 
-##	if 'screen_grabX' not in appi.app_widgets:
 	if 1:
 		import qshot.qt.tank.screen_grab as screen_grab
 		dlg = screen_grab.ScreenGrabDialog(appi.window, aspectRatio='16:9')

@@ -58,17 +58,12 @@ class PublishApp(qshot.core.application.Application):
 			self.set_project()
 		isinstance(self.gui, qshot.core.gui.Gui)
 
-		# Just testing the following to see how it looks - not in use yet.
-		# Same code exists on App, AppCommands, CommandManager
-		self.cmd = AppCommands(self)
-
 	def _install_commands(self, command_manager=None, qt_parent=None):
 		self._log.debug('')
 		# Delay adding commands until we have the gui, since CommandManager is
 		# a QObject instance. This needs to be fixed so that it works when running
-		# without gui as well
 		if not self.window and not qt_parent:
-			return #raise RuntimeError('no window')
+			return
 
 		if command_manager:
 			self._commands = command_manager
@@ -159,8 +154,6 @@ class PublishApp(qshot.core.application.Application):
 			window._toolBar._busySpinnner.show()
 			window._toolBar._actions[HOOKS.save_snapshot].setDisabled(True)
 			# damnit, cant get that stupid spinner widget to show
-			##from qshot.qt import QtGui
-			##QtGui.QApplication.processEvents()
 			window.SAVING_SNAPSHOT_DONT_ENABLE_BUTTON = True
 
 		if operation==HOOKS.save_snapshot:
@@ -204,20 +197,6 @@ class PublishApp(qshot.core.application.Application):
 	def reload(self, **args):
 		if args['what'] == 'filelist':
 			self.window.fileList.reloadGridFromPage(highlight=1000)
-
-	def restart(self, pyw='qshot-dev' not in __file__, **swallow):
-		raise NotImplemented('restart')
-##		self._log.debug('')
-##		self.setBusyCursor()
-##		#QtCore.QTimer.singleShot(1000, lambda: window.setCursor(Qt.ArrowCursor))
-##		#QtGui.QApplication.processEvents() # ok
-##		self.window.settingsWrite()
-##		if pyw:
-##			pyfile = qshot.ROOT_PACKAGE + "/qshot_loader.pyw"
-##		else:
-##			pyfile = __file__.replace('.pyc','.py')
-##		os.startfile(pyfile)
-##		sys.exit(0)
 
 	def _reload_app(self):
 		import manage

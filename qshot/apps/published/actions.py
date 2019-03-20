@@ -354,29 +354,6 @@ class OpenCommand(Command):
 			else:
 				raise integrator.IntegratorFileMissingError(path)
 		return True
-##		try:
-##			self._integrator.execute(HOOKS.open_file, path, context)
-##		except integrator.IntegratorFileMissingError as err:
-##			self._log.info("ERROR: self._integrator.execute(HOOKS.open_file, path, context)")
-##			if self.parent()\
-##			   and errors=='interactive'\
-##			   and  (integrator._check_error_message(str(err), 'file_and_folder_missing')\
-##					 or integrator._check_error_message(str(err), 'file_missing')):
-##				# show QMessageBox offering to create the file
-##				reply = self._offer_to_create_file(path, context)
-##				if reply:
-##					# just make Manager create the file, ho hey
-##					self._manager.integrator_create_file(path, context)
-##
-##					# okay, now open it
-##					self._integrator.execute(HOOKS.open_file, path, context)
-##				else:
-##					return False
-##			else:
-##				# Not in gui mode; just raise the original exception
-##				self.raise_exception(err)
-##		return True
-
 
 	def _offer_to_create_file(self, path, context):
 		self._log.debug('%s %s' % (path, context))
@@ -417,10 +394,6 @@ class CreateCommand(Command):
 class _SnapShot_Register_base(Command):
 	_log = loggers.getLogger(_LOGNAME+'._SnapShot_Register_base')
 	_screengrabWindowTitle = ''
-##	def __init__(self, *args, **kwargs):
-##		super(_SnapShot_Register_base, self).__init__(*args, **kwargs)
-##		self.appx
-
 
 	def logEntry(self, operation, **args):
 		args['operation'] = operation
@@ -457,10 +430,6 @@ class _SnapShot_Register_base(Command):
 
 	def _show_thumbnail_dialog(self, message=''):
 		self._log.debug('')
-##		if not MAYA:
-##			self._do_it('', '')
-##			# dev branch:
-##			#self._do_it('', 'S:/pipeline/' + qshot.STORAGE + '/animando/placeholders/maya_default_thumbnail_16.9')
 
 		if 1:
 			REUSE_SCREENGRAB_DLG = False
@@ -607,32 +576,8 @@ class RegisterCommand(_SnapShot_Register_base):
 		                                      {'context': self.context,
 		                                       'filepath': self.filepath})
 
-##	def register(self, message, thumbnail_path):
-##		self._log.debug('%s - %s' % (message, thumbnail_path))
-##		import publish_scratch
-##		reload(publish_scratch)
-##		pub_record = \
-##			publish_scratch.register_snapshot(self.appx.context.filepath,
-##				                              self.snapshot_file,
-##				                              self.appx.context,
-##				                              message, thumbnail_path)
-##		# do thumbnail here?
-##		self.result = {
-##			'publish_record': pub_record,
-##			'thumbnail': pub_record.thumbnail}
-##		return self.result
-
-
-"""
-C:\qvisten_pipeline\qscripts_local\qscripts\apps\maya-packages\svn_integration\svnSave.mel
-	int $qloadSnapshot = python("import qshot;qshot.snapshot()");
-	if ($qloadSnapshot==123){
-		print "Made Snapshot - cancel SVN commit";
-		return 1;
-	}
-"""
 class SnapShotCommand(_SnapShot_Register_base):
-	_log = loggers.getLogger(_LOGNAME+'.SnapShotCommand')
+	__log = _loggers.register_logger(_LOGNAME+'.SnapShotCommand')
 	_screengrabWindowTitle = 'Save Snapshot'
 
 	def execute(self, filepath, context):
@@ -784,21 +729,8 @@ class SaveAsCommand(Command):
 class ImportCommand(Command):
 	_log = loggers.getLogger(_LOGNAME+'.ImportCommand')
 
-##	def execute(self, filepath, context):
-##		self._log.info('%s - %s' % (filepath, context))
-##		self.result = self._integrator.execute(HOOKS.import_file,
-##		                                       filepath, context, self._options)
-##		return self.result
-
 class ReferenceCommand(Command):
 	_log = loggers.getLogger(_LOGNAME+'.ReferenceCommand')
-
-
-##	def execute(self, filepath, context):
-##		self._log.info('%s - %s' % (filepath, context))
-##		self.result = self._integrator.execute(self._options['operation'],
-##		                                       filepath, context, self._options)
-##		return self.result
 
 
 class RemoveReferenceCommand(Command):

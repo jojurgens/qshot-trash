@@ -145,16 +145,6 @@ def get_default_paths(entities, steps=None):
 			          'type': 'File'}]
 	return paths
 
-
-##def _get_latest_files(files):
-##	filedict = {}
-##	for f in files:
-##		key = f['name'].split('-v')[0]
-##		filedict.setdefault(key, [])
-##		filedict[key].append(f)
-##	ffiles = [f[-1] for f in filedict.values()]
-##	return ffiles
-
 # Check file exists/date in thread
 """
 from qshot.qt import QtGui,QtCore,Qt,NoCrashThread
