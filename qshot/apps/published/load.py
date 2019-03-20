@@ -300,9 +300,17 @@ if 1:
 		""" HACKY CODE ALERT - PublishEvents sorting"""
 		# `code` column is replaced with a number counting from newest record and down
 		# worst hack of the week, to get sorting to work
-		shatapp = dict((x['created_at'], x) for x in publishevents)
-		dates = sorted(shatapp.keys())
+		shatapp = dict((x['sourcefile_date'], x) for x in publishevents)
+
+		#-----------------------------------------------------------------------
+
+		import fnmatch
+		if (isinstance(sourceData, basestring)
+		    and fnmatch.fnmatch(sourceData, '*sabeltann*footage*')):
+			_sabelFuckFailFix(sourceData, shatapp)
 		#dates.reverse()
+
+		dates = sorted(shatapp.keys())
 		files2 = []
 		for i, d in enumerate(dates):
 			x = shatapp[d]
@@ -321,6 +329,74 @@ if 1:
 			                                     caller='loadSnapshotList')
 		return files2
 
+	def _sabelFuckFailFix(sourceData, shatapp):
+		# From September to December on Sabel, publishevents weren't registered
+		# on shots, so need to look for them in the actual snapshot folder
+		snapshots_on_disk = {}
+		tm = time.time()
+		from qshot.lib.qpath.fastwalk import fastwalk
+		for root, dirs, files in fastwalk(sourceData+'/_snapshots'):
+			if any([x[0].endswith('.ma') for x in files]):
+				snapdir = Path(root)
+				mayafile = snapdir / [x[0] for x in files if x[0].endswith('.ma')][0]
+				date = mayafile.modified().datetime# dt.datetime.strptime(mayafile, '%Y-%m-%d_%H.%M.%S')
+				if date < dt.datetime(2018, 9, 14):
+					continue
+
+				thumbnail = {
+			        'thumbnail_date': '2018-08-28 09:35:14',
+			        'thumbnail_fit': '',
+			        'thumbnail_origin': root + '/screengrab.png',
+			        'thumbnail_path': root + '/screengrab.png',
+			        'thumbnail_sizes': [(320, 180)],
+			        'thumbnail_source': root + '/screengrab.png',
+			        'thumbnail_source_date': str(date),
+			        'thumbnail_source_dimensions': (999, 562),
+			        'thumbnail_source_filesize': 64.24
+			    }
+
+				snapshots_on_disk[date] = {#.strftime('%Y-%m-%d_%H.%M.%S')] = {
+			        'code': '{0}/{1}'.format(*snapdir.splitall()[-2:]),
+			        'created_at': date,
+			        'snapshot': True,
+			        'publish': False,
+			        'created_by_str': '',
+			        'message': '',
+			        'id': -1,
+			        'link_type': 'Sequence',
+			        'tagstr': '',
+			        'link_name': mayafile.name.split('_')[0],
+			        '_thumbnail': str(thumbnail)
+			    }
+		print('Lord jesus, {0:.2f}'.format(time.time()-tm))
+		for on_disk, entry in snapshots_on_disk.items():
+			if on_disk not in shatapp:
+				shatapp[on_disk] = entry
+
+	"""
+	('code',          'Type',          'int',   False,  {'hidden':True, 'private':True,
+		                                                         'width':30,
+		                                                         'cellClass': IconCell,
+		                                                         'cellDelegateClass': qgrid_entities.IconTextDelegate}),
+		    ('created_at',    'Date',     'date',   False,  {'hidden':False}),
+		    ('created_by_str','Artist',   'str',   False,  {'hidden':False}),
+			##('code',          '',         'str',   False,  {'hidden': True,
+		    ##                                                'width':250,
+		    ##                                                'cellClass': fcell.ProjectFilesIconCell,
+		    ##                                                'cellDelegateClass': fcell.ProjectFileIconDelegate}),
+		    ('name',          'Revision',  'str',  False,  {'width':150,
+		                                                    'hidden': True,
+		                                                    'cellClass': fcell.ProjectFilesIconCell,
+		                                                    'cellDelegateClass': fcell.ProjectFileIconDelegate}),
+		    ('publish',       '',         'bool',  False,  {'hidden':True, 'width':30}),
+		    ('snapshot',      '',         'bool',  False,  {'hidden':True, 'width':30}),
+		    ('snapshot_file', '',         'str',   False,   {'hidden':True, 'width':100}),
+		    ('message',       '',         'str',   True,  {'html': True, 'wordwrap': True, 'width':250}),
+		    ('link_type',     '',         'str',   False,  {'hidden':True}),
+		    ('link_code',     'Link',     'str',   False,  {'hidden':True}),
+		    ('step',          '',         'str',   False,  {'hidden':True, 'private':True}),
+		    ('tagstr',        '',         'str',   False,  {'hidden':True})
+            """
 
 	def load_assetlist(self, projectname):
 		LOG.info("AssetTocWidget.load('%s')" % projectname)
