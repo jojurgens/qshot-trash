@@ -296,44 +296,7 @@ class CommandManager(QtCore.QObject):
 	def _execute_integrator_command(self, operation, filepath=''):
 		args =  {'filepath': filepath or self.app.context.filepath, # APP OK 2018-10-27
 		         'context': self.app.context}
-		return #self._commands._execute_command(operation, filepath, self.context)
-
-	#def launch_file(self, *args, **kwargs):
-	#	raise NotImplementedError('launch_file')
-
-	def open_file(self, *args, **kwargs):
-		raise NotImplementedError('open_file')
-
-	def reference_file(self, *args, **kwargs):
-		raise NotImplementedError('reference_file')
-
-	def reference_workfile(self, *args, **kwargs):
-		raise NotImplementedError('reference_workfile')
-
-	def reference_default(self, *args, **kwargs):
-		raise NotImplementedError('reference_default')
-
-	def reference_pubfile(self, *args, **kwargs):
-		raise NotImplementedError('reference_pubfile')
-
-	def unload_reference(self, *args, **kwargs):
-		raise NotImplementedError('unload_reference')
-
-	def load_reference(self, *args, **kwargs):
-		raise NotImplementedError('load_reference')
-
-	def remove_reference(self, *args, **kwargs):
-		raise NotImplementedError('remove_reference')
-
-	def register_existing_file(self, *args, **kwargs):
-		raise NotImplementedError(HOOKS.register_existing_file)
-
-	def save_snapshot(self, *args, **kwargs):
-		raise NotImplementedError('save_snapshot')
-
-	def publish(self, *args, **kwargs):
-		raise NotImplementedError('publish')
-
+		return
 
 class Command(QtCore.QObject):
 	"""Not actually an action, but uses Qt signals, so it has to be a
