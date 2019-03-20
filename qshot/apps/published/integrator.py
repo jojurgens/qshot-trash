@@ -320,8 +320,20 @@ class SceneOperation(object):
 				raise IntegratorError('`integrator_create_file` only works with Maya')
 
 			self._log.debug("# python/maya: create_maya_scene(filepath, context)")
-			success = create_maya_scene(filepath, context)
-			return success
+			import qshot.actions
+
+			# I can't remember where the filepath value originates from, but
+			# create_asset_step_files ALSO figures out the filepath for us. Which
+			# is better. I dont know. Just hacking this now, will clean up once we
+			# move QLoad to 3.0
+
+			result = qshot.actions.create_asset_step_files(widget=None,
+			                                               assetdata = context.entity,
+			                                               step = context.step,
+			                                               task = context.task,
+			                                               create_rootdir = True,
+			                                               debug = {'expected_filepath': filepath})
+			return result not in (None, False)
 
 		raise NotImplementedError('create')
 

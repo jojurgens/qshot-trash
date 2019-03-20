@@ -109,14 +109,28 @@ def batch_create_asset_step_files(widget, rows, create_rootdir=False, error_call
 		QtGui.QMessageBox.critical(widget, 'Error', message, QtGui.QMessageBox.Ok)
 		return
 
-	create_asset_step_files(widget, assetdata, step, task, create_rootdir=False)
+	result = create_asset_step_files(widget, assetdata, step, task, create_rootdir=False)
 	widget.setCursor(Qt.ArrowCursor)
+	return result
 
 
-def create_asset_step_files(widget, assetdata, step, task=None, create_rootdir=False):
+def create_asset_step_files(widget, assetdata, step, task=None,
+                            create_rootdir=False, debug=None):
 	"""
 	Create asset step folders/files for a *single* asset/task.
+
+	Returns ``True`` if files/folders were created; ``False`` if something
+	was wrong, and ``None`` if there was nothing to do, like the files
+	already existed.
 	"""
+	if widget is None:
+		#if 'maya' in sys.executable:
+		#	from qshot.qt import mayaWindow
+		#	widget = mayaWindow()
+		#else:
+		widget = [x for x in QtGui.QApplication.topLevelWidgets() if isinstance(x, QtGui.QMainWindow)]
+		widget = widget[0] # Maybe be smarter about this, but hey
+
 	widget.setCursor(Qt.BusyCursor)
 	QtCore.QTimer.singleShot(5000, lambda: widget.setCursor(Qt.ArrowCursor))
 
@@ -128,7 +142,7 @@ def create_asset_step_files(widget, assetdata, step, task=None, create_rootdir=F
 	if not files_create and not files_exist:
 		Critical(widget, 'Error', ('Couldn\'t figure out what needs to be created. '
 		                           'Please complain to Jo', qtmsg.Ok))
-		return
+		return False
 
 	# All files exist, return
 	if not files_create:
@@ -137,7 +151,11 @@ def create_asset_step_files(widget, assetdata, step, task=None, create_rootdir=F
 			qtmsg.warning(widget, 'Warning', message, qtmsg.Ok)
 		else:
 			print(message)
-		return
+		# Stuff does exist, so should we count that as a successfull run and
+		# return True? That may have side effects, so just return None since
+		# nothing happened - as opposed to False, which should indicate there
+		# was wrongness involved.
+		return None
 
 	message = ''
 	if not task or task['status'] in ('',None,'wtg'):
@@ -179,7 +197,7 @@ def create_asset_step_files(widget, assetdata, step, task=None, create_rootdir=F
 			widget.setCursor(Qt.ArrowCursor)
 			raise type(err), err, sys.exc_info()[2]
 	elif reply==qtmsg.Cancel:
-		return
+		return None
 
 	ma_files = [f for f in files_create if f.endswith('.ma')]
 	if ma_files:
