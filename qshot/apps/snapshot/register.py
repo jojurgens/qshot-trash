@@ -139,7 +139,7 @@ class WriteMeta(object):
 
 				if not self.data['step'] and entity_type == 'Sequence':
 					# We should be able to etract step for layout/block/anim from Maya FileInfo
-					self.data['step'] = mayainfo.get('fileInfo',{}).get('step').lower()
+					self.data['step'] = mayainfo.get('fileInfo',{}).get('step', '').lower()
 
 
 ##		(self._project, self._entity,

@@ -29,7 +29,7 @@ def test_project(m):
 
 	assert_raises(ResolvePathError, m.project, 'N:')
 	assert_raises(ResolvePathError, m.project, 'knutsen/footage/q001.0')
-	assert_raises(ResolvePathError, m.project, '\\qfile01\feature\knutsen')
+	assert_raises(ResolvePathError, m.project, '\\qfile02\knutsen')
 
 def test_is_what(m):
 	assert m.is_asset('N:/knutsen/asset/char/fisk')
@@ -205,7 +205,7 @@ if __name__=='__main__':
 ##
 ##	assert_raises(ResolveError, project, 'N:')
 ##	assert_raises(ResolveError, project, 'knutsen/footage/q001.0')
-##	assert_raises(ResolveError, project, '\\qfile01\feature\knutsen')
+##	assert_raises(ResolveError, project, '\\qfile02\knutsen')
 ##	assert_raises(ResolveError, asset_type, 'N:/knutsen/asset')
 ##	assert_raises(ResolveError, asset_type, 'N:/knutsen/footage')
 ##	assert_raises(ResolveError, asset, 'N:/knutsen/asset')

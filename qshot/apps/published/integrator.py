@@ -1,6 +1,7 @@
 import os
 import fnmatch
 import qshot
+import qshot.context
 from qshot import Path
 from constants import HOOKS
 import lib
@@ -394,7 +395,7 @@ class SceneOperation(object):
 ##			return True
 # /tank
 
-
+# Removed in Maya branch?
 def create_maya_scene(filepath, context, ignore_file_exists_error=True):
 	"""Creates a default Maya scene file for an asset.
 

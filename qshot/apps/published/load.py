@@ -1,4 +1,5 @@
 import os, sys, time
+import datetime as dt
 import qshot
 import qshot.api as api
 from qshot import constants as c
@@ -237,10 +238,6 @@ if 1:
 ##			publishevents1 = projectfile_db.publish_events
 ##		else:
 ##			publishevents1 = []
-		LOG.debug('')
-		publishevents1 = []
-		dirpath_relative = None
-		path_full = None
 
 		# The new publish events/snapshots (QLoad 2.2) do not need to be
 		# connected to a ProjectFile, since that may not exist at the time the
@@ -273,6 +270,10 @@ if 1:
 ##					path_full = path_full.parent
 ##				publishevents2 = m.PublishEvent.find(
 ##				    m.PublishEvent.path_full.like('%s%%' % path_full))
+		publishevents1 = []
+		dirpath_relative = None
+		path_full = None
+
 		if isinstance(sourceData, basestring):
 			path_full = sourceData
 		else:
@@ -320,7 +321,7 @@ if 1:
 			files2.append(x)
 		files2.reverse()
 		#publishevents =
-		#-----------------------------------------------------------------------
+
 
 		if publishPage:
 			# What the FUCK is this for?

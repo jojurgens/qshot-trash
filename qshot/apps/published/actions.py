@@ -446,7 +446,8 @@ class CreateCommand(Command):
 			self.appx.gui.show_info('File already exists: %s' % filepath)
 			return False
 		self.result = self._integrator.execute(self._operation, filepath, context)
-		self.shit_created.emit(filepath, context)
+		if self.result is not False:
+			self.shit_created.emit(filepath, context)
 		return self.result
 
 

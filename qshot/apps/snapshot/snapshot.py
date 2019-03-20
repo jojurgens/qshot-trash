@@ -183,8 +183,10 @@ class SnapShot(object):
 		args['message'] = message
 		self._add_xgen_files()
 
+		# Copy the script for the Snapshot History dialog to the main snapshot dir
 		self._copy_snapshot_log_pyw()
-		screengrab_tempfile = Path(screengrab_tempfile)
+
+		#screengrab_tempfile = Path(screengrab_tempfile)
 
 		msg = "Start create_snapshot('%s', '%s', '%s')" % (self.sourcefile, message, screengrab_tempfile)
 		self._timer.log(msg); self._log.info(msg)
@@ -202,6 +204,7 @@ class SnapShot(object):
 		self._do_screengrab_things(screengrab_tempfile)
 		#else:
 		#	self._log.debug('no screengrab tempfile')
+
 		if self.extra_files and MULTI_COMPRESS:
 			self.multi_compress()
 		else:
@@ -209,12 +212,6 @@ class SnapShot(object):
 		self.write_metadata()
 		self._timer.echo(reset_all=True)
 
-	def _copy_snapshot_log_pyw(self):
-		snapshot_log = (self.paths.sourcefile.parent / '_snapshots/snapshot_log.pyw')
-		if not snapshot_log.exists():
-			self._log.nag('')
-			pyw = Path(__file__).parent / 'ui/snapshot_log.pyw'
-			pyw.copy(snapshot_log)
 	def _add_xgen_files(self):
 		"""Look for xgen folder in the sourcefile\s parent folder, and add them"""
 		xgens = self.sourcefile.parent.files('*.xgen')
@@ -227,7 +224,7 @@ class SnapShot(object):
 		# dialog as quickly as possible
 		# Actually, copying the file doesn't make all that much sense - might as
 		# well compress the original (as long as user doesnt save it *again*,
-		# but not much chanse of that, I hope). Copying with RoboCopy is fast
+		# but not much chance of that, I hope). Copying with RoboCopy is fast
 		# enough though.
 		self._log.info('')
 		self._show_progress('Copy file')
@@ -253,6 +250,16 @@ class SnapShot(object):
 			msg = "Copied '%s' to '%s'" % (source, target)
 			self._timer.log(msg); self._log.info('  # '+msg)
 
+	def _copy_snapshot_log_pyw(self):
+		"""
+		Make a copy of the pyw file for launching the Snapshot History dialog
+		from any snapshot folder"""
+		snapshot_log = (self.paths.sourcefile.parent / '_snapshots/snapshot_log.pyw')
+		if not snapshot_log.exists():
+			self._log.nag('')
+			pyw = Path(__file__).parent / 'ui/snapshot_log.pyw'
+			pyw.copy(snapshot_log)
+
 	def _do_screengrab_things(self, screengrab_tempfile):
 		# `screengrab_tempfile` will usually be created by the SnapShot dialog.
 		# When running without gui, we may pass a complete thumbnail_data dict,
@@ -262,6 +269,7 @@ class SnapShot(object):
 		# screengrab
 		self._log.info('')
 		paths = self.paths
+		screengrab_tempfile = Path(screengrab_tempfile)
 		self._show_progress('Copy screengrab')
 
 		if self.args['thumbnail_data'] and not screengrab_tempfile:
@@ -538,7 +546,6 @@ def print_message(level, text, timer=None):
 		print('# [snapshot] '+text)
 
 def main(sourcefile='', **kwargs):
-
 	if MAYA:
 		if not sourcefile:
 			sourcefile = p.sceneName()
@@ -576,15 +583,24 @@ def main(sourcefile='', **kwargs):
 ##	    dialog = False)
 
 if __name__=='__main__':
+	#ARGS = {
+	#    'dialog': True,
+	#    'extra_files': {'cache_info': u'S:/pipeline/test_projects/qshot_test_project/asset/prop/thing_01/.config/pub_model.py',
+	#                    'official_abc': u'S:/pipeline/test_projects/qshot_test_project/asset/prop/thing_01/model\\thing_01_model.abc',
+	#                    'official_model': u'S:/pipeline/test_projects/qshot_test_project/asset/prop/thing_01/model\\thing_01_model.mb'},
+	#    #'message': 'Publish',
+	#    'save_file': False,
+	#    #'screengrab_tempfile': u'C:\\Users\\jo\\AppData\\Local\\Temp\\blast3.0085.jpg',
+	#    'sourcefile': Path('S:/pipeline/test_projects/qshot_test_project/asset/prop/thing_01/model/dev/thing_01_model.ma'),
+	#    'metadata': {'publish': True,
+	#                 'fuckadoodle': True}
+	#}
+	#main(**ARGS)
 	ARGS = {
-	    'dialog': True,
-	    'extra_files': {'cache_info': u'S:/pipeline/test_projects/qshot_test_project/asset/prop/thing_01/.config/pub_model.py',
-	                    'official_abc': u'S:/pipeline/test_projects/qshot_test_project/asset/prop/thing_01/model\\thing_01_model.abc',
-	                    'official_model': u'S:/pipeline/test_projects/qshot_test_project/asset/prop/thing_01/model\\thing_01_model.mb'},
-	    #'message': 'Publish',
+	    'dialog': False,
 	    'save_file': False,
 	    #'screengrab_tempfile': u'C:\\Users\\jo\\AppData\\Local\\Temp\\blast3.0085.jpg',
-	    'sourcefile': Path('S:/pipeline/test_projects/qshot_test_project/asset/prop/thing_01/model/dev/thing_01_model.ma'),
+	    'sourcefile': Path(r"N:\sabeltann\asset\char\magakahn\look\dev\magakahn_look.ma"),
 	    'metadata': {'publish': True,
 	                 'fuckadoodle': True}
 	}
