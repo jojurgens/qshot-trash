@@ -1,6 +1,7 @@
 import os, time
 import qshot
 from qshot import constants as c
+import qshot.config.dbconfig as dbconfig
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
@@ -84,7 +85,14 @@ class ToolBar(QtGui.QToolBar):
 	def add_items(self):
 		qshot.RAISE_HELL('Use addItems')
 
+	@qshot.catch_errors
 	def _addToolBarItemsLast(self):
+		if (not self.pageIsSubtab() 
+		    and (self.page_type=='Task' 
+		         or (self.page_type in ('Asset', 'Shot') 
+		             and dbconfig.show_render_page.getbool(self.page.project['id'])))):	
+			self._addTaskStatusButton()	
+		
 		if qshot.DEV:
 			from pages.entity_page_gui import PageDebugMenu
 			self._debugButton = qtw.FlatHoverButt2(self, icon=qicons.icons.firebug_16.QIcon,
