@@ -94,7 +94,10 @@ class SnapShot(object):
 		self.sourcefile = Path(sourcefile) # The file that we're snapshotting. Usually the current Maya file
 		self.paths = SnapshotPaths(sourcefile) # Get paths to snapshot folder, screengrab etc
 		self.dialog = None
-		self.extra_files = extra_files # additional files we want to save, such as Alembic stuff
+
+		if extra_files:
+			assert isinstance(extra_files, dict), TypeError('extra_files')
+		self.extra_files = extra_files or {} # additional files we want to save, such as Alembic stuff
 
 		print('\n','-'*100)
 		self.paths.print_()
@@ -178,6 +181,7 @@ class SnapShot(object):
 		args, paths = self.args, self.paths
 		# sourcefile should no longer be passed around by Snapshot dialog!
 		args['message'] = message
+		self._add_xgen_files()
 
 		self._copy_snapshot_log_pyw()
 		screengrab_tempfile = Path(screengrab_tempfile)
@@ -211,6 +215,12 @@ class SnapShot(object):
 			self._log.nag('')
 			pyw = Path(__file__).parent / 'ui/snapshot_log.pyw'
 			pyw.copy(snapshot_log)
+	def _add_xgen_files(self):
+		"""Look for xgen folder in the sourcefile\s parent folder, and add them"""
+		xgens = self.sourcefile.parent.files('*.xgen')
+		if xgens:
+			self._log.debug('Add %i xgen files' % len(xgens))
+			self.extra_files['xgen'] = map(str, xgens)
 
 	def _copy_sourcefile(self, paths):
 		# TODO: File copy should run in thread as well, so that we can hide the
@@ -221,10 +231,15 @@ class SnapShot(object):
 		# enough though.
 		self._log.info('')
 		self._show_progress('Copy file')
+
+		files = [self.sourcefile]
 		if self.extra_files:
-			files = [self.sourcefile] + self.extra_files.values()
-		else:
-			files = [self.sourcefile]
+			for v in self.extra_files.values():
+				if isinstance(v, (list, tuple)):
+					files.extend(v)
+				else:
+					files.append(v)
+
 		for source in files:
 			source = Path(source)
 			target = paths.snapshot_dir / source.name
