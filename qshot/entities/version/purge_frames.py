@@ -4,12 +4,13 @@
 import os, sys, time, socket
 
 # ------------------------------------------------------------------------------
-# set sys.path
-import imp
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+if __name__=='__main__':
+	# set sys.path
+	import imp
+	x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
 
 
@@ -53,13 +54,10 @@ RESULT_CODES = {
 
 def purge_version(action, entity):
 	tm = time.time()
-##	if action=='purge_water':
-##		raise DeprecationWarning('elias water no longer supported')
 	ASS = False
 	if action=='purge_ass':
 		ASS = True
 		action='purge'
-
 	actioned = action+'d'
 
 	qshot_version = __version__
@@ -68,7 +66,10 @@ def purge_version(action, entity):
 	except:
 		print 'ERROR: Could not resolve version', version
 		return
-	print ['PURGE','MOVE'][action=='move'], version
+	if ASS:
+		print('%s ASS: %s' % ('MOVE' if action=='move' else 'PURGE', version))
+	else:
+		print('%s %s' % ('MOVE' if action=='move' else 'PURGE', version))
 
 	path_root = (version.path_root or version.project.path_root).replace('\\', '/')
 	path_base = version.path_base.replace('\\', '/')
@@ -103,11 +104,11 @@ def purge_version(action, entity):
 			for f in ('output', 'asset', 'footage'):
 				dest = dest.replace(f, 'purgatory/'+f)
 
-		if 'R' in source:
-			# Guess this has already been purged, unless we're moving OUT of QArchive
-			if version.status != 'purged':
-				print version
-				version
+		##if 'purgatory' in source:
+		##	# Guess this has already been purged, unless we're moving OUT of QArchive
+		##	if version.status != 'purged':
+		##		print version
+		##		version
 
 	sourcedir = Path(source).parent.normpath().bslash
 	destdir = Path(dest).parent.normpath().bslash
@@ -120,18 +121,9 @@ def purge_version(action, entity):
 	if sourcedir == destdir:
 		# Some extra cleaning for cases where stuff has been purged but info
 		# wasnt saved to qshot. Remove this soon
-		if sourcedir.exists(): # Already purged, damnit
+		if sourcedir.exists() and sourcedir.files(): # Already purged, damnit
 			set_ass_tag('Ass Purged', version)
-			##if version.tagstr != u'Ass Purged':
-			##	tags = [x for x in version.tagstr.split('#') if x and x not in ('Ass Purged', 'Ass Deleted')]
-			##	tags.append('Ass Purged')
-			##	version.tagstr = '#'.join(tags)
-			##	version.commit()
-		else:#if version.tagstr != u'Ass Deleted':
-			##tags = [x for x in version.tagstr.split('#') if x and x not in ('Ass Purged', 'Ass Deleted')]
-			##tags.append('Ass Deleted')
-			##version.tagstr = '#'.join(tags)
-			##version.commit()
+		else:
 			set_ass_tag('Ass Deleted', version)
 		return
 
@@ -142,14 +134,12 @@ def purge_version(action, entity):
 			else:
 				#print 'Source and target dir missing', version
 				set_ass_tag('Ass Deleted', version)
-				##tags = [x for x in version.tagstr.split('#') if x]
-				##if 'Ass Purged' in tags:
-				##	tags = [tags.pop(tags.index('Ass Purged'))]
-				##if 'Ass Deleted' not in tags:
-				##	tags.append('Ass Deleted')
-				##version.tagstr = '#'.join(tags)
-				##version.commit()
 			return
+		elif not destdir.exists():
+			set_ass_tag('Missing', version)
+			version.commit()
+			return
+
 		files = destdir.files()
 		if len(files) == 1 and files[0].lower().endswith('.db'):
 			print 'Only thumbs.db in target dir', version
@@ -167,7 +157,7 @@ def purge_version(action, entity):
 			return
 		return 'Source folder is empty: '+sourcedir
 
-	# before we start running a purge, set status on version to 'purging'
+	# Before we start running a purge, set status on version to 'purging'
 	# if that hasn't already been set, so that if it should fail midway, we can
 	# know that is in the middle of a purge
 	if not ASS:
@@ -181,6 +171,7 @@ def purge_version(action, entity):
 	# --------------------------------------------------------------------------
 	# DO IT!
 	command = ('robocopy /MOVE "{sourcedir}" "{destdir}" /E /R:0 /NP'.format(**locals()))
+	print(command)
 	go = os.system(command)
 	go = 1
 	##if go==16:
@@ -235,6 +226,7 @@ def purge_version(action, entity):
 		##if 'Ass Purged' not in tags:
 		##	tags.append('Ass Purged')
 		##	version.tagstr = '#'.join(tags)
+		set_ass_tag('Ass Purged', version)
 	else:
 		if action=='move':
 			version.status = 'moved'
@@ -248,11 +240,13 @@ def purge_version(action, entity):
 
 def set_ass_tag(what, version):
 	tags = [x for x in version.tagstr.split('#') if x and x not in ('Ass Purged', 'Ass Deleted')]
-	tags.append(what)
-	tagstr = '#'.join(tags)
-	if version.tagstr != tagstr:
-		version.tagstr = tagstr
-		version.commit()
+	if what not in tags:
+		tags.append(what)
+
+		tagstr = '#'.join(tags)
+		if version.tagstr != tagstr:
+			version.tagstr = tagstr
+			version.commit()
 
 def register_already_purged_version(version, qshot_version, dest, sourcedir, destdir):
 	activity = m.Activity(code = 'version_already_purged_%i' % version.id,
@@ -293,3 +287,4 @@ if __name__=='__main__':
 	print __file__, ids
 	for id in ids:
 		purge_version(action, id)
+	raw_input("\nDone. You can close this window now\n")
