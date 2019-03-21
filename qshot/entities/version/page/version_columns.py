@@ -35,7 +35,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    # code              name   type       edit    config
 		    ('thumbnail',       '',    'filmstrip', False,  {'width':20}),
 		    ('id',              '',    'id',        False,  {'hidden': True, 'textColor': Color2('grey'), 'columnGroup':'Auditing'}),
-		    ('shot_id',         '',    'id',        True,   {'hidden': True, 'textColor': Color2('grey'), 'columnGroup':'Auditing'}),
+		    ('shot_id',         '',    'id',        True,   {'hidden': True, 'textColor': Color2('grey')}),
 		    ('sequence_id',     '',    'id',        True,   {'hidden': True, 'textColor': Color2('grey'), 'columnGroup':'Auditing'}),
 		    ('project_id',      '',    'id',        True,   {'hidden': True, 'textColor': Color2('grey'), 'columnGroup':'Auditing'}),
 		    ('current',         '',    'bool',      False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),

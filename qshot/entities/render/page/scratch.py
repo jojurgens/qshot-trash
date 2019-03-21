@@ -73,13 +73,16 @@ def getfuckingQubeFilters(self, caller='', resolveShots=None):
 		return  conditions
 	else:
 		return {}
-	
+
 def loadSubTab(self, entities, arnold_only=True, exclude_preview=False,
                exclude_failed=False, last_7_days=False, limit_shots=None):
 	LOG.info('Load renders %s')
 	#filters = filters or {}
 	if limit_shots:
 		entities = entities[:limit_shots]
+	if not entities:
+		self.clear()
+		return
 
 	if entities[0]['entity_type']=='Version':
 		filters = [['version_id','is', [x['id'] for x in entities]]]
@@ -253,7 +256,7 @@ def get_job_facts(jobs):
 	WHERE job_id IN ({0})""".format(','.join(map(str, [x['id'] for x in jobs])))
 	if not qshot.programs.qube._qb.ENABLE_QUBE:
 		return {}
-	import qshot.programs.qube.qube_db as qdb 
+	import qshot.programs.qube.qube_db as qdb
 	pfx_jobfacts = qdb.execute_query(querystr, 'pfx_dw')
 	for job in pfx_jobfacts:
 		for k in ('work_avg','cpu_hours','cpu_avg'):

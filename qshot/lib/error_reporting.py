@@ -133,10 +133,10 @@ def get_maya_info():
 	        'qscripts_version': qscripts.__version__}
 	return data
 
-def simple_traceback(): # also in lib.debug - probably belongs here
+def simple_traceback(tb=None): # also in lib.debug - probably belongs here
 	"""Produce a traceback where each frame in the stack is represented by just one line of text"""
-	import traceback
-	etype, value, tb = sys.exc_info()
+	if tb is None:
+		etype, value, tb = sys.exc_info()
 	tbstack = traceback.extract_tb(tb)
 	##traceback.format_list( tbstack[1:] ) + traceback.format_exception_only(etype, value)
 	##traceback.print_tb(tb)

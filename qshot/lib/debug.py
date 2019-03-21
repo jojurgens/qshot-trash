@@ -11,9 +11,12 @@ def wing(ignore_errors=True):
 	            r'C:\qvisten_pipeline\programfiles\WingIDE'):
 		if os.path.exists(pth):
 			try:
+				print('Importing wingdbstub from %s' % pth)
 				sys.path.insert(0, pth)
 				import wingdbstub
+				print(wingdbstub)
 				wingdbstub.Ensure()
+				print('Connected')
 				sys.path.pop(0)
 				return wingdbstub
 			except Exception as err:

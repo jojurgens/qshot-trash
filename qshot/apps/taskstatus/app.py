@@ -84,7 +84,7 @@ class StatusApp(qshot.core.Application):
 				                  defaultHeight=900)
 		tabs = [
 				['Asset', 'sabeltann', 'Sabeltann Assets', qicons.shotgun.Asset.QIcon],
-		        ['Shot',  'sabeltann', 'Sabeltann Seqs', qicons.shotgun.Shot.QIcon],	
+		        ['Shot',  'sabeltann', 'Sabeltann Seqs', qicons.shotgun.Shot.QIcon],
 		        ['Asset', 'knutsen2', 'Knutsen Assets', qicons.shotgun.Asset.QIcon],
 		        ['Shot',  'kutoppen', 'Kutoppen Seqs', qicons.shotgun.Shot.QIcon],
 				['Shot',  'elias', 'Elias Seqs', qicons.shotgun.Shot.QIcon]]
@@ -269,9 +269,9 @@ class Reader(object):
 		"""
 		Extract TaskStatus entries from ShotStatus instance and put into
 		a single level list for display in gui.
-		
+
 		For example, with a hierarchy that looks something like this...
-		
+
 		   'tasks_by_step': {
 		       'anim': {
 		           'tasks_by_status': {
@@ -283,16 +283,16 @@ class Reader(object):
 		           'tasks_by_status': {
 		               'WORK': <StatusEntry>,
 		               'DONE': <StatusEntry>
-		   
+
 		  >>> sourcedata['tasks_by_step']['anim']['tasks_by_status']['ip']
 		  <StatusEntry for 'anim/ip' at 0xc35f438L>
-		  
-		We put all of this into a single list, containing each individual 
+
+		We put all of this into a single list, containing each individual
 		``StatusEntry``, plus ``PlaceHolderRow`` intances for steps/statuses
 		where no corresponding ``StatusEntry`` could be found.
 		"""	# doc:2019-03
 		self._log.debug('')
-		statusWeights = tsconfig._get_status_weights(self._entity_type)		
+		statusWeights = tsconfig._get_status_weights(self._entity_type)
 		step_config = config_tasks.STEPS3[self._entity_type]
 		stepcodes = [x.code for x in config_tasks.get_steps3('Shot', self._projectname)
 				     if x.code not in ('animatic','editorial')]
@@ -333,7 +333,7 @@ class Reader(object):
 				isinstance(status_entry, shot_status.StatusEntry)
 
 				if not status_entry:
-					flattened.append(PlaceHolderRow(self._entity_type, self._projectname, 
+					flattened.append(PlaceHolderRow(self._entity_type, self._projectname,
 					                                stepcode, statuscode))
 				else:
 					status_entry = status_entry.copy()
@@ -350,13 +350,13 @@ class Reader(object):
 
 	def get_display_data(self, flatdata):
 		"""
-		Takes a list of ``StatusEntry`` instances (extracted from a 
-		``ShotStatus`` instance by ``Reader.flatten()``) and builds dict of 
-		data for display in gui grid, containing a mix of data taken from each 
-		``StatusEntry`` and some extra stuff that is added here. 
-		
+		Takes a list of ``StatusEntry`` instances (extracted from a
+		``ShotStatus`` instance by ``Reader.flatten()``) and builds dict of
+		data for display in gui grid, containing a mix of data taken from each
+		``StatusEntry`` and some extra stuff that is added here.
+
 		For example, if the ``StatusEntry`` looks more or less like this: ::
-		
+
 		  <StatusEntry for 'layout/wtg' at 0xc2c4128>
 		  {'_STATUS': 'wtg',
 		  '_STEP': 'layout',
@@ -373,9 +373,9 @@ class Reader(object):
 		  'status_tasks': [{'bid_days': None, 'cut_duration': 146, 'days_adjust': None,
 							'entity_id': 37108,  'worked': None}...],
 		  'status_worked': 7.1}
-		  
+
 		Then the display data will be somethig like this: ::
-		
+
 		  {'Duration': '58.8 sec',
 		  'Frames': 1412,
 		  'Sequences': '6,16...',
@@ -391,7 +391,7 @@ class Reader(object):
 		  'status': 'wtg',
 		  'step': 'layout',
 		  'worked': 7.1}
- 
+
 		""" #  doc:2019-03
 		self._log.debug('')
 		displayrows = []
@@ -423,7 +423,7 @@ class Reader(object):
 						'projectname':        self._projectname,
 						'DISPLAY DATA hello': 'XX31e1dj'
 					}
-	
+
 					if self._entity_type=='Shot':
 						row_data.update({
 							COL.frames:    row['status_frames'],
@@ -435,10 +435,10 @@ class Reader(object):
 			row_data.update({
 			    COL.x21_id: i,
 			    COL.x21_code: '%04d' % i
-			})		
+			})
 			displayrows.append(row_data)
 			
-		for row_data in sorted(displayrows, key=lambda x: x[COL.x21_code]):	
+		for row_data in sorted(displayrows, key=lambda x: x[COL.x21_code]):
 			print('{step}/{status}/{percent_frames}% frames - entities: {entities}'
 			      .format(**row_data))
 		return displayrows
@@ -516,7 +516,7 @@ class SnapshotReader(Reader):
 
 		with sw.timer('SnapshotReader.load'):
 			if self._projectname=='elias':
-				cachepath = Path('N:/elias/.config/database_snapshots', snapshot_filename + '.pcl')
+				cachepath = Path(r'\\qfile01\qarchive02\elias\elias\.config\database_snapshots\snapshots', snapshot_filename + '.pcl')
 			else:
 				cachepath = Path('N:/%s/.config/database_snapshots/weekly' % self._projectname,
 					             snapshot_filename + '.pcl')
