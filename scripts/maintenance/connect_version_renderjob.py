@@ -1,5 +1,9 @@
 from __future__ import print_function, division
-import time
+import sys, time
+import datetime as dt
+sys.path.insert(0, '../../')
+
+
 import qshot.programs.qube.qube_db # Sets sys.paths and stuff
 import qb
 from qshot import Path
@@ -107,11 +111,30 @@ def connect_shot(shot):
 	commit()
 
 if __name__=='__main__':
-	import time
-	shots = Shot.find(Shot.projectname=='sabeltann',
-	                  #Shot.seqname=='q005.0',
-	                  joinedload=['versions'])
-	total = time.time()
-	for shot in shots:
-		connect_shot(shot)
-	print('Connected {0} shots in {1:.2f} seconds'.format(len(shots), time.time()-total))
+	import re
+	from fnmatch import fnmatch
+	import qb.query as qb_query
+	from qshot.programs.qube.resolve import REGEX_SHOT
+
+	updatedAfter = dt.datetime.now() - dt.timedelta(days=7)
+	jobs = qb_query.jobinfo(basicFields=['id','name'],
+	                        updatedAfter=updatedAfter)
+	shotnames = []
+	for j in jobs:
+		#if fnmatch(j['name'], '*sabeltann*arnold*'):
+		if ('sabeltann' in j['name']
+		    and any([x in j['name'] for x in ('ass','arnold','nuke')])):
+			shotname = re.search(REGEX_SHOT, j['name'])
+			if shotname:
+				shotname = shotname.group()
+				shotnames.append(shotname)
+	shotnames = sorted(set(shotnames))
+
+	if shotnames:
+		shots = Shot.find(Shot.projectname=='sabeltann',
+			              Shot.code.in_(shotnames),
+			              joinedload=['versions'])
+		total = time.time()
+		for shot in shots:
+			connect_shot(shot)
+		print('Connected {0} shots in {1:.2f} seconds'.format(len(shots), time.time()-total))
