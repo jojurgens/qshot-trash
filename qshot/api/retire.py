@@ -677,11 +677,14 @@ __all__ = sorted([x for x in globals().copy() if x.startswith('retire')
                   or x.startswith('purge')
                   or x.startswith('restore')])
 
-##from qshot.sql.model import Task
-##from qshot.api.retire import retire_task
-##
+
 ##if __name__=='__main__':
-##	tasks = Task.find(Task.projectname=='sabeltann', Task.step=='setdress')
+##	from qshot.sql.model import Task
+##	from qshot.api.retire import retire_task
+##	from qshot.api.retire import retire_note
+##	tasks = Task.find(Task.id.in_([143036]))
 ##	for t in tasks:
-##		retire_task(t, False)
-##	Task.commit()
+##		for n in t.notes:
+##			retire_note(n, True)
+##		#retire_task(t, False)
+##		#Task.commit()
