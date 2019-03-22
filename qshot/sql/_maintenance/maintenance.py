@@ -929,10 +929,10 @@ def find_dupe_tasks(app=None, project_ids=None):
 
 	dupe_ids = {}
 	if dupes:
-		try:
-			raise MaintenanceError('Maintenance: %i Duplicate tasks' % len(dupes))
-		except:
-			app.report_exception()
+		#try:
+		#	raise MaintenanceError('Maintenance: %i Duplicate tasks' % len(dupes))
+		#except Exception as err:
+		#	app.report_exception()
 
 		PRINT('Found duplicate tasks')
 		for dupe_set in dupes:
@@ -951,7 +951,7 @@ def find_dupe_tasks(app=None, project_ids=None):
 		PRINT("SELECT id, projectname, code, link_type, status, usernames, retired, updated_at from Task WHERE id IN (%s)"
 	          % ','.join(map(str, all_ids)))
 
-		PRINT(MaintenanceError('%i duplicate tasks' % len(dupe_ids)))
+		raise MaintenanceError('Duplicate tasks: %s' % all_ids)
 	else:
 		PRINT('Found no dupe tasks')
 	if _DEBUG_RAISE_ON_ALL:
