@@ -394,7 +394,14 @@ class SpinBoxDelegate(BaseDelegate):
 	def setModelData(self, spinBox, model, index):
 		if CONFIG.PRINT_SETTING_DATA:
 			print '\n$edit: setModelData (int)'
-		spinBox.interpretText()
+		# Seems this is deprecated:  spinBox.interpretText()
+		# QSpinBox calls this after the user has manually edited the contents of
+		# the spin box (i.e. by typing in the embedded QLineEdit, rather than
+		# using the up/down buttons/keys). The default implementation
+		# interprets the new text using mapTextToValue(). If mapTextToValue()
+		# is successful, it changes the spin box's value; if not, the value is
+		# left unchanged.
+		##spinBox.interpretText()
 		value = spinBox.value()
 		model.setData(index, value, QtCore.Qt.EditRole)
 
