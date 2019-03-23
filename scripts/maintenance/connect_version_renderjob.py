@@ -3,6 +3,8 @@ import sys, time
 import datetime as dt
 sys.path.insert(0, '../../')
 
+if __name__=='__main__':
+	print(' '.join(sys.argv))
 
 import qshot.programs.qube.qube_db # Sets sys.paths and stuff
 import qb
@@ -19,7 +21,13 @@ def connect_shot(shot):
 
 	version_configs = []
 	total_count = 0
-	for v in [v for v in shot.versions if v.step in ('preview', 'render')]:
+
+	versions = Version.find(Version.shot_id==shot.id,
+	                        Version.step.in_(['preview', 'render']),
+	                        joinedload=['renderjobs'],
+	                        precommit=False)
+
+	for v in versions:
 		# Construct the versions path. This uses the default projectdir if path
 		# saved on version is relative only
 		vdir = version_path.get_path(v, fullres=False).parent
@@ -41,14 +49,31 @@ def connect_shot(shot):
 	for shot, version, conf_files in version_configs:
 		shotcount +=1
 		for conf_file in conf_files:
-			versions_ids = conf_file.name.split('submit_jobs_')[1]\
-				                          .split('_')[0]\
-				                          .split('-')
-			if versions_ids:
+			job_ids = conf_file.name.split('submit_jobs_')[1]\
+				                    .split('_')[0]\
+			                        .split('-')
+			if job_ids:
+				# We don't really want to hit the Qube db with queries for all
+				# render jobs on every shot all the way back to the beginning.
+
+				# For each version that we check, we *should* be able to asume
+				# that it is okay if it has renderjobs connected, but if a job
+				# is resubmitted or retried later on, there will be new renderjobs
+				# that need to be connected to the version in question.
+
+				job_ids = map(int, job_ids)
+				renderjobs_ids = [rj.id for rj in version.renderjobs]
+				if all([job_id in renderjobs_ids for job_id in job_ids]):
+					print('All RenderJobs already connected on %s (%s)'
+					      % (v, ','.join(map(str, job_ids))))
+					continue
+				# -------------------------------------------------------------
+
 				tm = time.time()
 				# Find corresponding jobs in Qube
-				qjobs = qb.jobinfo(filters={'id': [int(id) for id in versions_ids]})
+				qjobs = qb.jobinfo(filters={'id': [int(id) for id in job_ids]})
 				if not qjobs:
+					print('Found no Qube jobs with ids', job_ids)
 					continue
 
 				# Find all jobs with same label (in case users have resubmitted jobs in Qube gui)
@@ -62,7 +87,7 @@ def connect_shot(shot):
 					'shot:       %s' % shot,
 					'version:    %s' % version,
 					'conf_file:  %s' % conf_file,
-					'job ids:    %s' % ', '.join(map(str, versions_ids)),
+					'job ids:    %s' % ', '.join(map(str, job_ids)),
 
 					'qube jobs:  %s' % '\n            '.join(['%s/%s (%s)' % (j['id'], j['name'], j['status']) for j in qjobs_w_label]),
 					'renderjobs: %s' % ', '.join(map(str, [j.id for j in rjobs])),
@@ -116,9 +141,11 @@ if __name__=='__main__':
 	import qb.query as qb_query
 	from qshot.programs.qube.resolve import REGEX_SHOT
 
-	updatedAfter = dt.datetime.now() - dt.timedelta(days=7)
+	updatedAfter = dt.datetime.now() - dt.timedelta(minutes=20)
 	jobs = qb_query.jobinfo(basicFields=['id','name'],
 	                        updatedAfter=updatedAfter)
+	print('Found %i updated jobs' % len(jobs))
+
 	shotnames = []
 	for j in jobs:
 		#if fnmatch(j['name'], '*sabeltann*arnold*'):
@@ -133,8 +160,9 @@ if __name__=='__main__':
 	if shotnames:
 		shots = Shot.find(Shot.projectname=='sabeltann',
 			              Shot.code.in_(shotnames),
-			              joinedload=['versions'])
+		                  joinedload=['versions'])
 		total = time.time()
+		print('Found %i shots' % len(shots))
 		for shot in shots:
 			connect_shot(shot)
 		print('Connected {0} shots in {1:.2f} seconds'.format(len(shots), time.time()-total))
