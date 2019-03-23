@@ -5,13 +5,15 @@ import cPickle
 
 # ------------------------------------------------------------------------------
 # set sys.path
-import os,sys,imp
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-startup.startup()
-del(os, imp, startup)
+if __name__=='__main__':
+	import os,sys,imp
+	print(' '.join(sys.argv))
+	x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
+	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
+	startup.startup()
+	del(os, imp, startup)
 # ------------------------------------------------------------------------------
 
 import qshot
@@ -89,15 +91,7 @@ ACTIONS = {
     'maya_scene_setup': {'icon': qicons.filetypes.ma},
     'version_move':     {'icon': qicons.actions.move_files},
 
-    'take_create':       {'icon': qicons.film.camera_negative},
-    # editorial_change_shot_length
-    # import_shots
-    # maya_create_reference
-    # schedule_week
-    # sequence_tasks_update
-    # task_status
-    # version_created
-    # version_move
+    'take_create':       {'icon': qicons.film.camera_negative}
 }
 
 # maintenance:
@@ -408,11 +402,6 @@ def take_shoot(projectname):
 	group = 'version_created'
 	action = ACTIONS[group]
 
-##	columns = ','.join(['code', 'id', 'project_id', 'shotname', 'started', 'finished',
-##	                            'layer','takenum','exposures','length_xsheet',
-##	                            'length_real'])
-##	versions = execute(('SELECT %s FROM Take WHERE projectname="%s"'
-##	                    % (columns, projectname)))
 	from qshot.sql.model import Take
 	takes = Take.find(Take.projectname==projectname,
 	                  Take.started != None,
@@ -456,10 +445,7 @@ def take_shoot(projectname):
 			              shot_code   = take['shotname'],
 			              shotname    = take['shotname'],
 			              take_code   = take['code'],
-			              take_id     = take['id'],
-			              #created_by_str = ake['created_by_str'],
-			              #created_at     = ake['created_at'],
-			              #created_by_id  = ake['created_by_id'],
+			              take_id     = take['id']
 			              )
 			if take.shots:
 				ac.shot_id = take.shots[0]['id']

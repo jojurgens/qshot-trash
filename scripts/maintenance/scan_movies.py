@@ -3,13 +3,12 @@ import os, sys, imp, time
 import datetime as dt
 
 if __name__=='__main__':
+	print(' '.join(sys.argv))
 	import _init
 	_init.init(print_=True, called_from=__file__)
 
 from qshot.sql.model import Movie, or_
 from qshot import api
-# kutoppen layout,block,anim,outout_cache,render,comp
-# solan3 shoot,denoise,cleanup,comp
 
 if __name__=='__main__':
 	# huh, movie.py broke on Carl's machine if Rollbar enabled

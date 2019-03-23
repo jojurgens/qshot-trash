@@ -4,6 +4,7 @@ import datetime as dt
 
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
+	print(' '.join(sys.argv))
 	x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot':
 		x = os.path.dirname(x)

@@ -5,6 +5,7 @@ import re
 # set sys.path
 if __name__=='__main__':
 	import os, sys, imp
+	print(' '.join(sys.argv))
 	x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot':
 		x = os.path.dirname(x)
