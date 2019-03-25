@@ -107,7 +107,7 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 
 	if not target:
 		from qshot.thumbnail import get_thumbnail_paths # avoid circular
-		thumbpaths = thumbnail.get_thumbnail_paths(entity_type, projectname, entity_id, source)
+		thumbpaths = get_thumbnail_paths(entity_type, projectname, entity_id, source)
 		target = thumbpaths['path'] % sizes['target_width']
 	_LOG.debug('Save thumkbnail to %s' % target)
 
