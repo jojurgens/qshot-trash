@@ -1,4 +1,5 @@
 import os, sys
+import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 from qshot.qt.color import Color2
@@ -42,17 +43,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    ('priority',     '',                'int',     True  , {'cellDelegateClass': entity_columns.PriorityDelegate}),
 		    ('custom_task',  '',                'bool',    True  , {'hidden':True}),
 
-		    ##('bid_days',     'Bid Days',        'float',   True  , {}),
-
 		    ('bid_days',     'Bid Days',        'float',   True  , {'cellDelegateClass': FunkyDelegate}),
-
 		    ('days_adjust',  'Days Adjust',     'float',   True  , {}),
-		    ('worked',      'Worked Days',     'float',   True   , {}),
-		    ##('remaining',   'Remaining Days',  'float',   True   , {}),
-
-		    ('remaining',  'Remaining Days',  'float',   True  , {#'tip': TIP, # s7lv1a
-		                                                          #'cellClass': RemainingCell,
-		                                                          'cellDelegateClass': FunkyDelegate}),
+		    ('worked',       'Worked Days',     'float',   True  , {}),
+		    ('remaining',    'Remaining Days',  'float',   True  , {'cellDelegateClass': FunkyDelegate}),
 
 		    ('status_changed_by', '',   'str',       False  , {'hidden':False}),
 		    ('status_changed',   '',    'date',      False  , {'hidden':False, 'width':75}),
@@ -158,7 +152,7 @@ class TaskStepColumn(qgrid_columns.Column):
 	_defaults = {
         'datatype': 'str',
         'name': 'step',
-        'editable': False,
+        'editable': qshot.DEV,
 	    'hidden': True,
         'nicename': 'Step',
         'cellDelegateClass': icon_columns.IconTextDelegate,

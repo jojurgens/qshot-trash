@@ -32,19 +32,22 @@ def load_related_versions(page, versions): # spagheti hack
 def open_assdir_hack(widget, versions):
 	missing = []
 	for v in versions:
-		v = v.sourcedata
 		asspath = Path(r'\\qfile02\rendertemp\{prj}\output\{step}\{seq}\shots'
 	                   '\{shot}\{vname}').format(seq=v['seqname'],
 	                                             prj=v['projectname'],
 	                                             step=v['step'],
 	                                             shot=v['shotname'],
 	                                             vname=v['name'])
+		if any([x in str(v['tagstr']).lower() for x in ('ass purged', 'ass deleted')]):
+			asspath = asspath.replace('rendertemp', r'rendertemp\purgatory')
+
 		if asspath.exists():
 			asspath.startfile()
 		elif asspath.parent.exists():
 			asspath.parent.startfile()
 		else:
 			missing.append(asspath)
+
 	if missing:
 		QtGui.QMessageBox.information(widget, 'AssPath',
 	                                  'Could not find\n' + '\n'.join(missing),
