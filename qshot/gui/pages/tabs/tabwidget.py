@@ -354,10 +354,8 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		if self.width() > 100 or self.height() > 100:
 			self.loadVisibleTabs(**self._lastLoadArgs)
 
-	def loadVisibleTabs(self, data=None, projectname='', seqname='', what='',
-	                    caller='', tabPanel=None, force=False):
-		self._lastLoadArgs = {'data':data, 'projectname':projectname,
-		                      'seqname':seqname, 'what':what}
+	def loadVisibleTabs(self, data=None, what='',
+	                    caller='', tabPanel=None, force=False, **deprecated_args):
 		if data:
 			self._log.notice(data[0]['code'])
 		else:

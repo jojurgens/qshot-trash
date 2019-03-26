@@ -129,8 +129,7 @@ class LoadManager(object):
 
 		if not self.page.GUI.isSubTab() and self.page.sub_tabs:
 			self.page.sub_tabs.clearTabs()
-			self.page.sub_tabs.loadVisibleTabs(
-			    rows,self.page.projectname, seqname='', what='')
+			self.page.sub_tabs.loadVisibleTabs(rows)
 
 		if self.page.rightPane:
 			self.page.rightPane.loadVisibleTabs(rows)
