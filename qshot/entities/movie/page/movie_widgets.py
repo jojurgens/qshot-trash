@@ -81,10 +81,16 @@ class MoviePanel(QtGui.QWidget):
 			self.vlcWidget =  None
 
 
-	def loadPanel(self, entity, notes=None, secretArg=''):
+	def loadPanel(self, parentPageData, notes=None, secretArg=''):
 		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
-		if entity and isinstance(entity, (list,tuple)):
-			entity = entity[0]
+		if parentPageData:
+			if isinstance(parentPageData, (list,tuple)):
+				entity = parentPageData[0]
+			else:
+				qshot.RAISE_HELL('This hould always be list')
+				entity = parentPageData
+		else:
+			entity = None
 
 		if entity['entity_type']!='Movie':
 			self.webView.load(entity, notes)

@@ -16,9 +16,9 @@ class JobInfoPanel(tabpanel.PagePanel):
 	def buildPanel(self, *args, **kwargs):
 		self.content = JobInfoWidget(self)
 
-	def loadPanel(self, entities, secretArg=''):
+	def loadPanel(self, parentPageData, secretArg=''):
 		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
-		self.content.loadPanel(entities)
+		self.content.loadPanel(parentPageData)
 
 
 class JobInfoWidget(QtGui.QWidget):
@@ -52,13 +52,14 @@ class JobInfoWidget(QtGui.QWidget):
 			return False
 		return super(JobInfoWidget, self).isVisible()
 
-	def loadPanel(self, rows, secretArg=''):
+	def loadPanel(self, parentPageData, secretArg=''):
 		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
-		if not self.isVisible() or not rows:
+		if not self.isVisible() or not parentPageData:
 			self.clear()
 			return
 		if qshot.debug.qube_queries:
-			job = rows[0] if isinstance(rows, list) else rows
+			job = (parentPageData[0] if isinstance(parentPageData, list)
+			       else parentPageData)
 			self.jobinfo = render_reader.get_jobinfo(job['id'])
 			html = self.jobinfo['html']
 

@@ -115,6 +115,8 @@ class LoadManager(object):
 
 	def loadSubtabs(self, rows):
 		self._loadlog.debug('call load on subtabs')
+		if self.page.sub_tabs is None:
+			return
 		if not rows:
 			self._loadlog.debug('call clear on subtabs')
 			self.page.sub_tabs.clearTabs()

@@ -422,7 +422,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			page_type = self.SUBTAB_ARGS['page_type']
 
 			if TABNAMES.explore in tabName :
-				DO_LOAD(tab.loadPanel, page_type=page_type, data=data, what=what)
+				DO_LOAD(tab.loadPanel, page_type=page_type, parentPageData=data, what=what)
 
 			elif page_type=='Task' and tabName=='Version':
 				# Task > Version
@@ -443,7 +443,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 				DO_LOAD(tab.content.loadManager.gigaLoad,
 				    filters=filters, clear=False, caller='EntityTabWidget')
 			else:
-				DO_LOAD(tab.loadPanel, entities=allData)
+				DO_LOAD(tab.loadPanel, parentPageData=allData)
 
 	def setDefaultSize(self, width, height):
 		self.__log('Set default size: %s/%s' % (width, height))
