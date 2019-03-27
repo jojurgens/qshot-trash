@@ -116,7 +116,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 
 		# ---------------------------------------------------------------------
 		# Deprecated but stil needed:
-		self.pasteBuffer = {}
+		self.pasteBuffer = {} # only used by shot_actions.copyPasteAssets()
 		self.project = None
 		self.projectname = ''
 
@@ -656,7 +656,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 			if page.page_type == entity_type and page.projectname==projectname\
 			   and entity_type in ('Shot', 'Asset'):
 				page.sidebar._setTaskStatusesSameAsTaskGui(steps_statuses)
-				
+
 			elif page.page_type=='Task':
 				sb = page.sidebar
 				sb.clear_filters(blockSignals=True)

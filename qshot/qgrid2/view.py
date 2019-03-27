@@ -1037,15 +1037,17 @@ class _ViewBase(_DragDropMixin):
 		    qgconst.SL_CALLER: caller,
 		    qgconst.SL_VIEW: self
 		}
+		msg = ('%s - emit %%s selectionChange (%i rows selected)'
+		       % (self.objectName(), len(rowdata)))
 		if what=='emitSelectionChanged':
-			self._log.info('emit ON selectionChange (%i rows selected - %s)' % (len(rowdata), self.objectName()))
+			self._log.info(msg % 'ON')
 			self.signal_gridSelectionChanged.emit(args)
 			# QuickFix: This is called with emitSelectionChanged after CLEARING
 			# selection, but not with afterSelectionChanged. So just call that from here.
 			if not len(rowdata):
 				self._emitSelectionChange('afterSelectionChanged', '_emitSelectionChange')
 		elif what=='afterSelectionChanged':
-			self._log.info('emit After selectionChange (%i rows selected - %s)' % (len(rowdata), self.objectName()))
+			self._log.info(msg % 'AFTER')
 			self.signal_afterGridSelectionChanged.emit(args)
 
 	def __getRows(): pass

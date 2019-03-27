@@ -76,8 +76,7 @@ def getfuckingQubeFilters(self, caller='', resolveShots=None):
 
 def loadSubTab(self, entities, arnold_only=True, exclude_preview=False,
                exclude_failed=False, last_7_days=False, limit_shots=None):
-	LOG.info('Load renders %s')
-	#filters = filters or {}
+	LOG.info('Load renders')
 	if limit_shots:
 		entities = entities[:limit_shots]
 	if not entities:

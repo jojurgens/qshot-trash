@@ -4,6 +4,9 @@ def launch():
 	from manage import launch
 	return launch()
 
+# A lot of crashing started happening when auto selecting first row in grid after load
+_CRAZYCRASH = True
+
 # to run in Maya:
 '''
 """

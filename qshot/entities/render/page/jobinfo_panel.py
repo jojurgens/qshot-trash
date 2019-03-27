@@ -6,22 +6,26 @@ import qshot.entities.render.render_reader as render_reader
 import qshot.entities.render.render_actions as render_actions
 import qshot.gui.pages.tabs.tabpanel as tabpanel
 import qshot.ui.qube_info_ui as ui
-
+import qshot.loggers2 as loggers
 
 
 class JobInfoPanel(tabpanel.PagePanel):
 	_widget_namex = 'JobInfoPanel'
 	_tabRefactor = True
+	_log = loggers.getLogger(__name__+'.PagePanel')
 
 	def buildPanel(self, *args, **kwargs):
 		self.content = JobInfoWidget(self)
 
 	def loadPanel(self, parentPageData, secretArg=''):
 		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
-		self.content.loadPanel(parentPageData)
+		self._log.nag('')
+		self.content.loadPanel(parentPageData, secretArg='deadDodo')
 
 
 class JobInfoWidget(QtGui.QWidget):
+	_log = loggers.getLogger(__name__+'.PagePanel')
+
 	def __init__(self, parent):
 		super(JobInfoWidget, self).__init__(parent)
 
@@ -53,8 +57,9 @@ class JobInfoWidget(QtGui.QWidget):
 		return super(JobInfoWidget, self).isVisible()
 
 	def loadPanel(self, parentPageData, secretArg=''):
-		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
+		if secretArg!='strutsetryne':qshot.RAISE_HELL('deadDodo')
 		if not self.isVisible() or not parentPageData:
+			self._log.nag('Clear panel')
 			self.clear()
 			return
 		if qshot.debug.qube_queries:

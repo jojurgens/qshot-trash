@@ -7,6 +7,7 @@ import warnings
 import traceback
 import qshot
 import qshot.lib.error_reporting
+import qshot.loggers2
 
 _PRINT_ERRORS = True
 _DIE_ON_ALL        = qshot.USERNAME == 'jxo'
@@ -107,9 +108,9 @@ class ErrorLogger(object):
 		        do_something()
 		    except:
 		        logger.report_exception()
-		    
+
 		Or, using original Rollbar module: ::
-		
+
 		    rollbar.init(access_token='YOUR_PROJECT_ACCESS_TOKEN')
 		    try:
 		        do_something()
@@ -153,13 +154,13 @@ class ErrorLogger(object):
 
 	def _get_extra_data(self, extra_data):
 		extra_data = extra_data or {}
-			
+
 		if 'maya' in sys.executable.lower():
 			import pymel.all as p
 			import qscripts
 			data = {'maya_scene': p.sceneName(),
-					'qscripts_version': qscripts.__version__}			
-			
+					'qscripts_version': qscripts.__version__}
+
 		import qshot
 		env = qshot.get_environment()
 		extra_data = dict((k,env[k]) for k in ('qshot_version', 'username',
@@ -255,9 +256,8 @@ def RAISE_HELL(message):
 	else:
 		global _raise_hell_logger
 		if _raise_hell_logger is None:
-			from qshot.loggers2 import getLogger, WARN
-			_raise_hell_logger = getLogger('qshot.RAISE_HELL')
-		_raise_hell_logger._log(WARN, 'Debug error: '+message, None)
+			_raise_hell_logger = qshot.loggers2.getLogger('qshot.RAISE_HELL')
+		_raise_hell_logger._log(qshot.loggers2.error, 'Debug error: '+message, None)
 
 def get_rollbar():
 	from support import ErrorLogger
@@ -319,11 +319,12 @@ def _print_error(prefix, exc_info=None):
 		exc_info = sys.exc_info()
 
 	trace_text = qshot.lib.error_reporting.simple_traceback(exc_info[2])
-	print('{sep}\nError caught by `{prefix}`: {err}\nTraceback: {trace}\n{sep}'
+	print('{sep}\nError caught by `{prefix}`:\nTraceback: {trace}\n{err}\n{sep}'
 	      .format(sep = ('# ' + '-'*100),
 	              err = exc_info[1],
 	              prefix = prefix,
 	              trace = ('# %s' % '\n# '.join(trace_text))))
+
 
 class _Compatibility(object):
 	def copy_data(self, entity):

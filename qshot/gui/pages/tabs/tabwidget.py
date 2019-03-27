@@ -328,7 +328,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			#	return tab
 
 	def clearTabs(self):
-		self.__log.debug('')
+		self.__log.nag('')
 		for tab in self.tabs.values():
 			if not isinstance(tab, LazyWidget):
 				tab.clear()
