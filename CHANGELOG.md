@@ -1,4 +1,10 @@
-﻿2.7.7
+﻿2.7.8
+* Avoid Render page fail when importing Qube fails
+* TaskStatus fixes
+* SideBar SeqList - menu for selecting by seq type
+* Better mail error handling
+
+2.7.7
 ================
 
 * Submit slap comp command

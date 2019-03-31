@@ -49,6 +49,8 @@ def status(x):
 
 def execute_query(querystr, db='qube'):
 	"""Execute a database query. Database name is usually 'qube' or 'pfx_dw'"""
+	if hasattr(qb, 'MOCK'):
+		return []
 	db = MySQLdb.connect(host   = database_config.qube_hostname,
 	                     port   = database_config.qube_port,
 	                     user   = database_config.qube_user,

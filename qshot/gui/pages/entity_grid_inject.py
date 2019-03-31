@@ -129,9 +129,7 @@ class GridInject(object):
 
 			# look for any new tasks
 			log_inject = True
-			displayed_tasks = [t['id'] for t in e['tasks']]
 			for t in saved_tasks.values():
-##				if t['link_type']=='Shot':
 				primary_key = t['link_type'].lower()+'_id'
 				entity = [e for e in self.ENTITY_LIST2 if e['id'] == t[primary_key]]
 				if entity:
@@ -159,7 +157,11 @@ class GridInject(object):
 		if self.ENTITY_LIST2 and self.ENTITY_LIST2 is not sourceData:
 			_debug = self.ENTITY_LIST2, sourceData
 			print 'WARNING 8751: Controller data mismatch'
-
+			
+		if not sourceData:
+			# ImageViewer is probably showing a previously loaded item
+			return
+		
 		log_inject = True
 		for record in records:
 			entity = [e for e in sourceData if e['id']==record['id']][0]
