@@ -38,16 +38,6 @@ class Box_SeqList(sidebar.Box):
 		step = settings.get('step')
 		if not step:
 			step = 'all'
-##		if step == 'all' and self.config_page['projectname'] == 'solan2':
-##			step = 'shoot'
-
-##		self._solan3hack = settings.get('solan3hack')
-####		self._solan3hack = False
-##		if self.config_page['projectname']=='solan3' and not self._solan3hack:
-##			step = 'shoot'
-##		else:
-##			step = settings.get('step', step)
-
 		self.content = SeqListWidget(self,
 		                             config_page=self.config_page,
 		                             select = settings.get('selected'),
@@ -66,15 +56,16 @@ class Box_SeqList(sidebar.Box):
 		gui['buttonLayout'].setMargin(0)
 		self.mainLayout.addLayout(gui['buttonLayout'])
 
-		gui['button_selectAll'] = self._makeButton('Select All', 60,
-		                                           lambda *x: self.select_all(),
-		                                           tip='Select all sequences in list')
+		gui['button_selectAll'] = self._makeButton('Select', 60, None,
+		                                           tip='Select sequences in list')
 
-		gui['button_clear'] = self._makeButton('Clear', 35,
-		                                       lambda *x: self.clear_selection(),
-		                                       'Clear list selection')
+		m = gui['selectionMenu'] = SelectionMenu(self)
+		m.seqSelectionMenuChanged.connect(self.selectSequences2019)
+		gui['button_selectAll'].setMenu(gui['selectionMenu'])
 
-##		self._buildSelectionButton()
+		self.content.seqListLoaded.connect(lambda seqs: m.setSequences(seqs))
+		m.setSequences(self.get_sequences())
+
 		gui['buttonLayout'].addItem(
 		    QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))
 
@@ -84,20 +75,6 @@ class Box_SeqList(sidebar.Box):
 
 		gui['button_resize'] = SplitterWidget(self, self.objectName()+'/resizeButton')
 		self.mainLayout.addWidget(self.gui['button_resize'])
-
-
-	def __buildSelectionButton(self):
-		butt = self._makeButton('Select', 45, None)
-
-		menu = QtGui.QMenu(self)
-		qth.makeAction(menu, 'Select All',
-		               lambda *x: self.select_all())
-		qth.makeAction(menu, 'Clear Selection',
-		               lambda *x: self.clear_selection())
-		qth.makeAction(menu, 'Production Seqs')
-		qth.makeAction(menu, 'In Progress Seqs')
-		butt.setMenu(menu)
-		self.gui['button_select'] = butt
 
 
 	def _buildStepButton(self, step):
@@ -114,8 +91,8 @@ class Box_SeqList(sidebar.Box):
 			stepConfig = STEPS3.Shot.get(st.lower())
 			stepIcon = stepConfig.icon if stepConfig else None
 			qth.makeAction(menu, st,
-		                   lambda x, stp=st: self.load('step', stp.lower()),
-		                   stepIcon)
+			               lambda x, stp=st: self.load('step', stp.lower()),
+			               stepIcon)
 		butt.setMenu(menu)
 		butt.setIcon(qicons2.qshot.sg_task.QIcon)
 		self.gui['button_step'] = butt
@@ -123,7 +100,7 @@ class Box_SeqList(sidebar.Box):
 
 	def _buildSortButton(self, order_by):
 		butt = self._makeButton(order_by.capitalize(),
-		                                           70, None,
+		                        70, None,
 		                                           'Order list by name or status')
 		menu = QtGui.QMenu(self)
 		qth.makeAction(menu, 'Name',
@@ -135,8 +112,8 @@ class Box_SeqList(sidebar.Box):
 
 		#if self.config_page['projectname'] == 'kutoppen': # dbconfig
 		qth.makeAction(menu, 'Priority',
-	                   lambda *x: self.load('order_by', 'production_order'),
-	                   qicons2.actions.sort_az)
+		               lambda *x: self.load('order_by', 'production_order'),
+		               qicons2.actions.sort_az)
 
 		butt.setMenu(menu)
 		butt.setIcon(qicons2.actions.sort_az.QIcon)
@@ -169,7 +146,7 @@ class Box_SeqList(sidebar.Box):
 			else:
 				self.gui['button_sort'].setText(value.capitalize())
 			self.content.order_by = value
-		self.content.load()
+		seqs = self.content.load()
 
 	def __get_set(): pass
 
@@ -200,6 +177,22 @@ class Box_SeqList(sidebar.Box):
 		if not blockSignals:
 			self.onChanged()
 
+	def selectSequences2019(self, what):
+		if what=='all':
+			self.select_all()
+		elif what=='clear':
+			self.clear_selection()
+		else:
+			seqType = what.split(':')[1]
+			seqs = [q['code'] for q in self.get_sequences() 
+			        if q['sequence_type']==seqType]
+			if seqs:
+				self.content.select_items(seqs)
+				self.content.repaint()
+				self.onChanged()
+			else:
+				self.clear_selection()
+
 	def __misc(): pass
 
 
@@ -226,9 +219,42 @@ class Box_SeqList(sidebar.Box):
 		pass
 
 
+class SelectionMenu(QtGui.QMenu):
+	seqSelectionMenuChanged = QtCore.Signal(str)
+	def __init__(self, parent):
+		super(SelectionMenu, self).__init__(parent)
+		self.setObjectName(parent.objectName()+'/SelectionMenu')
+
+	def showEvent(self, event):
+		self.clear()
+		qth.makeAction(self, 'Select All', 
+		               lambda: self.seqSelectionMenuChanged.emit('all'))
+		self.addSeparator()
+
+		#import qshot.config.dbconfig as dbconfig
+		#sequenceTypes = dbconfig.sequence_types.
+		seqTypes = sorted(set([q['sequence_type'] 
+		                       for q in self._sequences 
+		                        if q['sequence_type']!='production']))
+
+		qth.makeAction(self, 'Select Production Sequences', 
+		               lambda: self.seqSelectionMenuChanged.emit('type:production'))		
+
+		for seqType in seqTypes:
+			typeName = 'Omitted' if seqType.lower()=='omit' else seqType.capitalize()
+			qth.makeAction(self, 'Select %s Sequences' % typeName, 
+			               lambda x, q=seqType: self.seqSelectionMenuChanged.emit('type:%s' % q))	
+		self.addSeparator()
+		qth.makeAction(self, 'Clear Selection', 
+		               lambda: self.seqSelectionMenuChanged.emit('clear'))
+
+	def setSequences(self, sequences):
+		self._sequences = sequences
+
 
 class SeqListWidget(QtGui.QListWidget):
 	entitylist_selectionChanged = QtCore.pyqtSignal(list)
+	seqListLoaded = QtCore.Signal(list)
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.SeqListWidget').debug
 
 	def __init__(self, parent,
@@ -379,6 +405,7 @@ class SeqListWidget(QtGui.QListWidget):
 		if self._previousSelection:
 			self.select(self._previousSelection)
 		self.blockSignals(False)
+		self.seqListLoaded.emit(sequences)
 
 
 	def select_items(self, seqnames, blockSignals=True):
@@ -477,24 +504,15 @@ class SeqListWidget(QtGui.QListWidget):
 		self.reload()
 
 
-
-##if __name__=='__main__':
-##	app = QtGui.QApplication([])
-##	widget = SeqListWidget(None, config_page={'projectname': 'elias',
-##	                                          'page_type':'Sequence'})
-##	widget.show()
-##	app.exec_()
-
-
 if __name__ == '__main__':
 	import qshot.entities.shot.page.shot_sidebar as shot_sidebar
 	import qshot.gui.pages.sidebar as sidebar
-	sidebar._demo(shot_sidebar.SideBar,{'projectname': 'solan2',
-	                                    'project': {'code':'solan2','id':408,
-	                                                'technique':'Stop Motion'},
-	                                    'name':'solan2',
-	                                    'page_type':'Shot'})
-##	sidebar.SideBar, {'projectname': 'solan2',
-##	                                'project': {'code':'solan2','id':408},
-##	                                'name':'solan2',
-##	                                'page_type':'Shot'})
+	conf = {
+	    'projectname': 'sabeltann',
+	    'project': {
+	        'code':'sabeltann','id':1003,
+	        'technique':'3d'},
+	    'name':'solan2',
+	    'page_type':'Shot'
+	}
+	sidebar._demo(shot_sidebar.SideBar, conf)
