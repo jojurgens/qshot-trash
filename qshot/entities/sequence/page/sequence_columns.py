@@ -31,8 +31,9 @@ class ColumnConfig(ColumnConfig):#import qshot.qgrid.grid_delegate as delegate
 		                                                    #'delegate': 'shot'
 															}),
 
-			('production_order','Priority',  'int',  True, {'cellDelegateClass': PriorityDelegate,
+		    ('production_order','Priority',  'int',  True, {'cellDelegateClass': PriorityDelegate,
 		                                                  'visible': not SM}),
+			('sequence_type',   'Type',      'str',  True, {}),
 			('cut_duration',   'Frames',    'int',  False, {}),
 			('seconds',        '',          'int',  False, {}),
 			('audio',          '',          'str',  True,  {'wordwrap': True, 'hidden': True}),

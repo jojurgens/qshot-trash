@@ -625,10 +625,11 @@ class Sequence(_b.EntityBase, DeclarativeBase,
 	seq_grouping   = sq.Column(sq.String(256), default='') # hakkebakke
 	path_root      = sq.Column(sq.Unicode(256), nullable=True) # deprecate
 	production_order = sq.Column(sq.Integer, default=0)
+	# ALTER TABLE `qshot4`.`sequence` ADD COLUMN `sequence_type` VARCHAR(32) NULL AFTER `_note_count`; 
+	# UPDATE sequence SET sequence_type='production'; 
+	sequence_type = sq.Column(sq.String(32), default=True)
 	_note_count = sq.Column(sq.Integer, nullable=True, info={'no_events': True})
-
-##	_thumbnail     = sq.Column(sq.VARCHAR(2048))
-##	_thumbnail2    = sq.Column(sq.VARCHAR(2048))
+	
 
 	@sq.orm.validates('audio', 'path_root')
 	def _validate_sequence(self, key, value):

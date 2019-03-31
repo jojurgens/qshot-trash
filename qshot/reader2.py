@@ -174,7 +174,7 @@ def get_seqnames(projectname, title=True, status=True, task_status='',
                  order_by='code', caller='', show_omit=False):
 	# onl used by EntityPage.get_sequences()
 	Q, T = m.Sequence, m.Task
-	fields = [Q.id, Q.code]
+	fields = [Q.id, Q.code, Q.sequence_type]
 	if title:
 		fields.append(Q.title)
 	if status:
