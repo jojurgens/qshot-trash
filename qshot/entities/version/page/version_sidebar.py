@@ -6,7 +6,7 @@ import qshot.icons2 as qicons
 import qshot.lib.helpers as h
 import qshot.gui.pages.sidebar as sidebar
 import qshot.entities.shot.page.shot_sidebar as shot_sidebar
-import qshot.gui.pages.sidebar_seqlist as sidebar_seqlist
+import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
 import qshot.entities.project.page.project_sidebar as project_sidebar
 import qshot.entities.task.page.task_sidebar_box as task_sidebar_box
 import qshot.entities.version.page.version_filter_presets as filter_presets

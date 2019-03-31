@@ -129,7 +129,7 @@ class SideBar(QtGui.QWidget):
 ##		self.projectButton.setProject(_default_projects['hakkebakke'])
 		lay.addWidget(self.seqlist)
 
-##		import qshot.gui.pages.sidebar_seqlist as seqlist
+##		import qshot.gui.sidebar.sidebar_seqlist as seqlist
 ##		widget = seqlist.SeqListWidget(None, config_page={'projectname': 'hakkebakke',
 ##		                                                  'page_type':'Sequence'})
 ##		lay.addWidget(widget)

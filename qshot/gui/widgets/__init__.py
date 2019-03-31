@@ -379,7 +379,7 @@ class ProjectMenu_SeqList(QtGui.QWidget):
 		lay = QtGui.QVBoxLayout(self)
 
 		import qshot.gui.widgets.projectmenu as prjmenu
-		import qshot.gui.pages.sidebar_seqlist as seqlist
+		import qshot.gui.sidebar.sidebar_seqlist as seqlist
 		reload(prjmenu)
 		reload(seqlist)
 

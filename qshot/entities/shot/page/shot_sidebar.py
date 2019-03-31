@@ -103,7 +103,7 @@ class SideBar(sidebar.SideBar):
 			box.signal_box_changed_2015.connect(self._change_task_status)
 
 		if code == 'seqlist':
-			import qshot.gui.pages.sidebar_seqlist as sb
+			import qshot.gui.sidebar.sidebar_seqlist as sb
 			box = sb.Box_SeqList(self,
 						         self._projectname,
 						         height=250,

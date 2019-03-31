@@ -49,7 +49,7 @@ class Box_SeqList(sidebar.Box):
 ##			step = settings.get('step', step)
 
 		self.content = SeqListWidget(self,
-	                                 config_page=self.config_page,
+		                             config_page=self.config_page,
 		                             select = settings.get('selected'),
 		                             order_by = settings.get('order_by'),
 		                             step = step)
