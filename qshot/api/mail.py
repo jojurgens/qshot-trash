@@ -281,6 +281,7 @@ class QtMailThread(object):
 	"""Wraps QThread class, so that we don't have to import Qt in order to
 	import this module"""
 	_qthread = None
+	
 
 	def send_mail(self, parent, mail_data):
 		thread = self.qthread(parent, mail_data)
@@ -311,8 +312,18 @@ class QtMailThread(object):
 					data = self.mail_data
 
 					if data.get('attachments'):
-						self._encodeAttachments(data)
-
+						attachments = []
+						if isinstance(data['attachments'], basestring):
+							qshot.RAISE_HELL('attachments not list')
+							data['attachments'] = [data['attachments']]
+						for attach in data['attachments']:
+							if Path(attach).exists():
+								attachments.append(attach)
+						if attachments:
+							data['attachments'] = self._encodeAttachments(attachments)
+						else:
+							del data['attachments']
+						
 					gmail = GMail('Qshot <qshotmail@gmail.com>','Qvisten123')
 					#text = MIMEText(self.data['text'], 'plain', _charset='utf8')
 
@@ -321,23 +332,23 @@ class QtMailThread(object):
 					try:
 						self.result = gmail.send(message)
 					except Exception as err:
+						import qshot.lib.error_reporting as rep
+						rep.report_exception()
 						self.error.emit(err)
-						raise type(err), err, sys.exc_info()[2]
 
 					self.done = True
 					self.mailSent.emit()
 					self.running = False
 
-				def _encodeAttachments(self, data):
+				def _encodeAttachments(self, attachments):
 					from email.mime.image import MIMEImage
-					if isinstance(data['attachments'], basestring):
-						data['attachments'] = [data['attachments']]
-					for i, attach in enumerate(data['attachments']):
+					for i, attach in enumerate(attachments):
 						fp = open(attach, 'rb')
 						subtype = Path(attach).ext[1:]
 						img = MIMEImage(fp.read(), _subtype=subtype)
 						fp.close()
-						data['attachments'][i] = img
+						attachments[i] = img
+					return attachments
 
 			self.__class__._qthread = SendMailThread
 		return self.__class__._qthread

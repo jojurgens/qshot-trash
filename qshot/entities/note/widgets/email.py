@@ -114,7 +114,7 @@ class EmailForm(QtGui.QWidget):
 
 	def _onMailSendError(self, error): # merge to notes
 		self.setSendingMailState(False)
-		QtGui.QMessageBox.critical(self.parent, 'Error', repr(error),
+		QtGui.QMessageBox.critical(self.parent(), 'Error', repr(error),
 		                           QtGui.QMessageBox.Ok)
 
 	def clear(self):
