@@ -633,7 +633,7 @@ class EntityPage(object):
 	def setCustomSearch(self, text, label='Custom Search'):
 		"""
 		Normally, this will activate the custom search functionality on the
-		sidebar, but if ``selectSequences``, we selet the specified sequences in
+		sidebar, but if text is ``selectSequences``, we select the specified sequences in
 		the sidebar's seqlist instead."""
 		self._loadlog.debug(text)
 		searchWidget = self.sidebar.customSearch

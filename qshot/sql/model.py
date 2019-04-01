@@ -486,6 +486,9 @@ class Sequence(_b.EntityBase, DeclarativeBase,
 	audio          = sq.Column(sq.String(256), default='')
 	seq_grouping   = sq.Column(sq.String(256), default='') # hakkebakke
 	production_order = sq.Column(sq.Integer, default=0)
+	# ALTER TABLE `qshot4`.`sequence` ADD COLUMN `sequence_type` VARCHAR(32) NULL AFTER `_note_count`; 
+	# UPDATE sequence SET sequence_type='production'; 
+	sequence_type = sq.Column(sq.String(32), default=True)
 	_note_count = sq.Column(sq.String(256), nullable=True, info={'no_events': True})
 
 

@@ -197,7 +197,7 @@ def get_seqnames(project, title=True, status=True, task_status='',
 	projectname = project['code']
 
 	Q, T = m.Sequence, m.Task
-	fields = [Q.id, Q.code]
+	fields = [Q.id, Q.code, Q.sequence_type]
 	if title:
 		fields.append(Q.title)
 	if status:

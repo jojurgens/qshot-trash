@@ -73,7 +73,7 @@ class ShotStatus(object):
 	"""
 	_log = _loggers.getLogger(_LOGNAME+'.ShotStatus')
 
-	def __init__(self, projectname, summary_statuses = None,
+	def __init__(self, projectname, summary_statuses = None, 
 				 ##total_frames=None, ignore=None,
 	             ##ignore_types=None, ignore_steps=None, assume_length=None,
 	             ):
@@ -714,9 +714,10 @@ def main(projectname, snapshot_dir='', print_=True, return_table=True):
 	#  {'DONE': [u'apr', u'wish', u'fin', u'rev', u'view', u'omt'],
 	#   'NONE': [u'wtg', u'rdy'],
 	#   'WORK': [u'ip', u'rej', u'tchk', u'tfix', u'hld', u'pend', u'run']}
+	# this can be overridden in gui. If so, it is saved with Qshot's QSettings 
 	summary_statuses = tsconfig.summary_statuses()
 
-	# Get the ShotStatus object. This is the main class that does all the funky stuff
+	# Init the ShotStatus object. This is the main class that contains all the data
 	shotstatus = ShotStatus(projectname, summary_statuses=summary_statuses)
 
 	rows = []

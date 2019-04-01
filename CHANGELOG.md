@@ -1,5 +1,12 @@
 ﻿3.0 beta 46 fixes
 -------------------
+2.7.8
+* Avoid Render page fail when importing Qube fails
+* TaskStatus fixes
+* SideBar SeqList - menu for selecting by seq type
+* Better mail error handling
+
+
 
 March 13, 2019
 * Make WishList a default status on all projects

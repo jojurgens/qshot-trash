@@ -99,7 +99,7 @@ class ToolBar(tb3.ToolBar,
 		self.addPlaybackOptionsButton()
 		self.addWidget(QtGui.QLabel('    '))
 
-		if (projectname in ('elias', 'kutoppen')
+		if (projectname in ('elias', 'kutoppen', 'sabeltann', 'knutsen2')
 		   and not self.config_page['is_subtab']): # dbconfig
 			self._addTaskStatusButton()
 

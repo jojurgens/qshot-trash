@@ -34,6 +34,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 			('production_order','Priority',  'int',  True, {'cellDelegateClass': entity_columns.PriorityDelegate,
 		                                                  'visible': not SM}),
+			('sequence_type',   'Type',      'str',  True, {}),
 			('cut_duration',   'Frames',    'int',  DEV, {}),
 			('seconds',        '',          'int',  DEV, {}),
 			('audio',          '',          'str',  True,  {'wordwrap': True, 'hidden': True}),
