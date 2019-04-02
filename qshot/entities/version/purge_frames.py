@@ -79,12 +79,15 @@ def purge_version(action, entity):
 		source = '%s/%s' % (path_root, version.path_base)
 	source = source.replace('/','\\')
 
+	if 'purgatory' in source and ASS: #FUCKINGHELLBUGFIX
+		source = source.replace('\\', '/').replace('/purgatory/', '/')
+
 	if 'purgatory' in source:
 		dest = source
 	else:
 		if ASS:
 			source = source.replace('N:', r'\\qfile02.qvisten.no\rendertemp')\
-				           .replace('P:', r'\\qfile02.qvisten.no\rendertemp')
+				           .replace('P:', r'\\qfile02.qvisten.no\rendertemp').replace('/', '\\')
 			dest = source.replace(r'\rendertemp', r'\rendertemp\purgatory')
 		elif action == 'move':
 			raise NotImplemented('move')
@@ -130,15 +133,16 @@ def purge_version(action, entity):
 	if not sourcedir.exists():
 		if ASS:
 			if destdir.exists():
-				set_ass_tag('Ass Purged', version)
+				set_ass_tag('Ass Purged 2', version)
 			else:
 				#print 'Source and target dir missing', version
-				set_ass_tag('Ass Deleted', version)
+				set_ass_tag('Ass Missing 2', version)
 			return
-		elif not destdir.exists():
-			set_ass_tag('Missing', version)
-			version.commit()
-			return
+		else:
+			if not destdir.exists():
+				set_ass_tag('Missing 2', version)
+				version.commit()
+				return
 
 		files = destdir.files()
 		if len(files) == 1 and files[0].lower().endswith('.db'):
@@ -240,6 +244,9 @@ def purge_version(action, entity):
 
 def set_ass_tag(what, version):
 	tags = [x for x in version.tagstr.split('#') if x and x not in ('Ass Purged', 'Ass Deleted')]
+	if what=='Missing 2':
+		tags = [x for x in tags if x not in ('Missing', 'Missing 2')]
+
 	if what not in tags:
 		tags.append(what)
 
