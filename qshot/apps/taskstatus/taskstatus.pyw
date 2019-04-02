@@ -37,5 +37,3 @@ if __name__=='__main__':
 	app = app.StatusApp()
 	_splashscreen.hide()
 	app.exec_()
-
-	20059

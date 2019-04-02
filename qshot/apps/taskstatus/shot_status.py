@@ -355,24 +355,6 @@ class ShotStatus(object):
 
 
 	def _do_combination_statuses(self):
-		"""
-##		def sum_statusdata(what, tasks_by_status):
-##			statuses = self._summary_statuses[what]
-##			sum_entry = self._make_dict('status')
-##			for status in ('rev','apr','fin','wish'):
-##				if status in tasks_by_status:
-##					entry = tasks_by_status[status]
-##					for k in ('bid_days', 'days_adjust', 'worked', 'entity_count', 'frames'):
-##						sum_entry['status_'+k] += entry['status_'+k]
-##					for k in ('_status_seqnames', '_status_shots',
-##				              'status_entity_ids', 'status_seqnames_short'):
-##						sum_entry[k].extend(entry[k])
-##			for k in ('_status_seqnames', 'status_seqnames_short'): # 'status_entity_ids',  shouldnt be necessary, but do it later for testing
-##				sum_entry[k] = sorted(set(sum_entry[k]))
-##			assert len(sum_entry['status_entity_ids']) == len(set(sum_entry['status_entity_ids']))
-##			return sum_entry
-		"""
-
 		for stepcode, STEP in self.tasks_by_step.items():
 			for what in self._summary_statuses.keys():
 				statuses = self._summary_statuses[what]
@@ -716,7 +698,7 @@ def main(projectname, snapshot_dir='', print_=True, return_table=True):
 	#  {'DONE': [u'apr', u'wish', u'fin', u'rev', u'view', u'omt'],
 	#   'NONE': [u'wtg', u'rdy'],
 	#   'WORK': [u'ip', u'rej', u'tchk', u'tfix', u'hld', u'pend', u'run']}
-	# this can be overridden in gui. If so, it is saved with Qshot's QSettings 
+	# this can be overridden in gui. If so, it is saved with Qshot's QSettings
 	summary_statuses = tsconfig.summary_statuses()
 
 	# Init the ShotStatus object. This is the main class that contains all the data

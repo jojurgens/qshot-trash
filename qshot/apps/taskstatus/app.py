@@ -83,7 +83,7 @@ class StatusApp(_qshot_core.Application):
 				                  defaultHeight=900)
 		tabs = [
 				['Asset', 'sabeltann', 'Sabeltann Assets', qicons.shotgun.Asset.QIcon],
-		        ['Shot',  'sabeltann', 'Sabeltann Seqs', qicons.shotgun.Shot.QIcon],	
+		        ['Shot',  'sabeltann', 'Sabeltann Seqs', qicons.shotgun.Shot.QIcon],
 		        ['Asset', 'knutsen2', 'Knutsen Assets', qicons.shotgun.Asset.QIcon],
 		        ['Shot',  'kutoppen', 'Kutoppen Seqs', qicons.shotgun.Shot.QIcon],
 				['Shot',  'elias', 'Elias Seqs', qicons.shotgun.Shot.QIcon]]
@@ -339,7 +339,7 @@ class SnapshotReader(Reader):
 			else:
 				cachepath = Path('N:/%s/.config/database_snapshots/weekly' % self._projectname,
 					             snapshot_filename + '.pcl')
-				
+
 			with sw.timer('SnapshotReader [read pickle]'):
 				import cPickle
 				if not Path(cachepath).exists():
