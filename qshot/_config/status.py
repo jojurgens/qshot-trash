@@ -2,7 +2,8 @@ __all__ = ['Status', 'Statuses', 'GalleryStatuses', 'get_statuses', 'get_all_sta
            'get_status_color', 'get_status_name_icon_weight', 'STATUS_COLORS',
            'STATUSES', 'STATUS_CODES_NAMES', 'GALLERY_STATUSES',
            'WAITING', 'WORKING', 'FINAL', 'NOT_FINAL',
-           'STATUS_WAITING', 'STATUS_WORKING', 'STATUS_FINAL', 'STATUS_NOT_FINAL']
+           'STATUS_WAITING', 'STATUS_WORKING', 'STATUS_FINAL', 'STATUS_NOT_FINAL',
+           'STATUS_GROUPS']
 from qshot.lib.dicts import sdict, odict
 _ = sdict
 import qshot.icons2 as _qicons
@@ -16,6 +17,22 @@ NOT_FINAL = WAITING + WORKING + ['rev']
 
 STATUS_WAITING, STATUS_WORKING, STATUS_FINAL, STATUS_NOT_FINAL = \
     (WAITING, WORKING, FINAL, NOT_FINAL)
+
+# This is used by the shortcut actions in the TaskFilters status menus
+# Just putting this here so it is easier to find. Will refactor in Qshot 4
+STATUS_GROUPS = {
+    'Not started':   ('in',     ['Not Ready','Ready','On Hold','Urgent']),
+    'Working':       ('in',     ['In Progress', 'Rejected', 'TechFix','TechCheck', 'Stopped',
+                                 'Pending', 'Started', 'Running',
+                                 'Preview in Progress', 'Preview Done']),
+    'Approval':      ('in',     ['View', 'To Approval', 'Preview in Progress', 'Preview Done']),
+    'Work/Approval': ('not_in', ['Not Ready', 'Ready', 'Approved', 'Urgent', 'Wishlist', 'Final', 'Omit']),
+    'Work/Apr/Done': ('not_in', ['Not Ready', 'Ready', 'Urgent', 'Pending', 'Started', 'Running']),
+    'Apr/Done':      ('in',     ['View', 'To Approval', 'Approved', 'Final','Wishlist', 'Omit']),
+    'Not Done':      ('not_in', ['Approved', 'Final','Wishlist', 'Omit']),
+    'Done':          ('in',     ['Wishlist', 'Approved','Final','Omit'])
+    }
+
 
 class Status(sdict):
 	entity_type = 'Status'
