@@ -175,8 +175,6 @@ class StatusApp(_qshot_core.Application):
 
 class Reader(object):
 	_log = _loggers.register_logger(_LOGNAME+'.Reader')
-	if not SNAPSHOT_READER:
-		_SNAPSHOT_CACHE = {'data': {}, 'flattened': {}}
 
 	def __init__(self, entity_type, projectname, app):
 		self._cachedData = None
@@ -184,7 +182,7 @@ class Reader(object):
 		self._projectname = projectname
 		self._snapshots = {}
 		self.APP = app
-		if SNAPSHOT_READER and not isinstance(self, SnapshotReader):
+		if not isinstance(self, SnapshotReader):
 			self.snapshot_reader = SnapshotReader(entity_type, projectname, app)
 		self.options = {
 			'use_current_shitcount': True
@@ -197,10 +195,7 @@ class Reader(object):
 		sw = self.APP.stopwatch
 		with sw.timer('Reader.get_data'):
 			if snapshot_filename:
-				if SNAPSHOT_READER:
-					return self.snapshot_reader.load(snapshot_filename, summary_statuses)
-				else:
-					return self.__load_snapshot(snapshot_filename, flatten, summary_statuses)
+				return self.snapshot_reader.load(snapshot_filename, summary_statuses)
 			else:
 				if not self._cachedData or forceRefresh:
 					with sw.timer('Reader.get_db_data'):
@@ -225,41 +220,6 @@ class Reader(object):
 				                      ##ignore=ignore,
 		                              summary_statuses=summary_statuses)
 		self._cachedData = data
-
-	if not SNAPSHOT_READER:
-		def __load_snapshot(self, snapshot_filename, flatten, summary_statuses, use_cache=True):
-			self._log.debug('__load_snapshot: %s' % snapshot_filename)
-			tm = time.time()
-
-			if USE_SNAPSHOT_CACHE:
-				if flatten and snapshot_filename in self._SNAPSHOT_CACHE['flattened']:
-					return (self._SNAPSHOT_CACHE['data'][snapshot_filename],
-					        self._SNAPSHOT_CACHE['flattened'][snapshot_filename])
-				elif not flatten and snapshot_filename in self._SNAPSHOT_CACHE['data']:
-					return self._SNAPSHOT_CACHE['data'][snapshot_filename]
-
-			if self._projectname=='elias':
-				cachepath = Path('N:/elias/.config/database_snapshots', snapshot_filename + '.pcl')
-			else:
-				cachepath = Path('N:/%s/.config/database_snapshots/weekly' % self._projectname,
-					             snapshot_filename + '.pcl')
-
-			import cPickle
-			with open(cachepath, 'r') as f:
-				snapshot = cPickle.load(f)
-			self.__do_snapshot_combination_statuses(snapshot, summary_statuses)
-			self._log.debug('Loaded snapshot in %s seconds' % round(time.time()-tm, 3))
-
-			self._SNAPSHOT_CACHE['data'][snapshot_filename] = snapshot
-			if flatten:
-				tm = time.time()
-				flattened = self.flatten(snapshot)
-				self._log.debug('Flattened data in %s seconds' % round(time.time()-tm, 3))
-
-				self._SNAPSHOT_CACHE['flattened'][snapshot_filename] = flattened
-				return snapshot, flattened
-			return snapshot
-
 
 	def flatten(self, sourcedata):
 		self._log.debug('')
@@ -355,62 +315,6 @@ class Reader(object):
 
 			displayrows.append(row_data)
 		return displayrows
-
-	if not SNAPSHOT_READER:
-		def __do_snapshot_combination_statuses(self, data, summary_statuses):
-			self._log.debug('')
-			# I don't remember what this is for. Called when loading snapshots
-			# Same code as on ShotStatus. Merge this
-			for stepcode, STEP in data['tasks_by_step'].items():
-				for what in summary_statuses.keys():
-					sum_entry = self.__make_dict('status')
-					sum_entry.update({'_STEP': stepcode, '_STATUS': what})
-
-					for status in summary_statuses[what]:
-						if status in STEP['tasks_by_status']:
-							entry = STEP['tasks_by_status'][status]
-							for k in ('bid_days', 'days_adjust', 'worked', 'entity_count', 'frames'):
-								sum_entry['status_'+k] += entry['status_'+k]
-							for k in ('_status_seqnames', '_status_shots',
-								      'status_entity_ids', 'status_seqnames_short'):
-								if k not in entry and k in ('_status_seqnames','_status_shots'):
-									# Not included in pickle - doesn't matter
-									continue
-								sum_entry[k].extend(entry[k])
-
-					for k in ('_status_seqnames', 'status_seqnames_short'): # 'status_entity_ids',  shouldnt be necessary, but do it later for testing
-						sum_entry[k] = sorted(set(sum_entry[k]))
-
-					assert len(sum_entry['status_entity_ids']) == len(set(sum_entry['status_entity_ids']))
-					STEP['tasks_by_status'][what] = sum_entry
-
-
-	if not SNAPSHOT_READER:
-		def __make_dict(self, prefix):
-			# Same code as on ShotStatus. Merge this
-			dct = {
-				   '_' + prefix + '_shots': [],
-				   '_' + prefix + '_sequences': {},
-				   '_' + prefix + '_seqnames': [],
-				   prefix + '_seqnames_short': [],
-				   prefix + '_entity_count': 0,
-				   prefix + '_entity_ids': [],
-				   prefix + '_bid_days': 0,
-				   prefix + '_days_adjust': 0,
-				   prefix + '_worked': 0,
-				   prefix + '_percent_status': 0,
-				   prefix + '_percent_bid': 0,
-				   prefix + '_percent_worked': 0,
-				   prefix + '_percent_frames': 0,}
-
-			if prefix=='step':
-				dct['tasks_by_status'] = {}
-				dct['step_frames1'] = 0
-				dct['step_frames2'] = 0
-			else:
-				dct['tasks'] = []
-				dct['status_frames'] = 0
-			return dct
 
 
 class SnapshotReader(Reader):
@@ -537,14 +441,9 @@ class Weeks(object):
 		# This gets data from the app, at the same time as the app actually
 		# instances this class. Should just pass all weeks from App to this
 		for weeknum, date, day, snapshot_filename in self._snapshots[self.projectname]:
-			if SNAPSHOT_READER:
-				load = self.snapshot_reader.load
-				data, flattened = load(snapshot_filename,
-					                   summary_statuses = self.__summary_statuses)
-			else:
-				(data, flattened, displaydata) = \
-				    self.app.get_data(self.entity_type, self.projectname, snapshot_filename)
-
+			load = self.snapshot_reader.load
+			data, flattened = load(snapshot_filename,
+		                           summary_statuses = self.__summary_statuses)
 			self.data.append({
 			    'weeknum': weeknum,
 			    'date': date,
