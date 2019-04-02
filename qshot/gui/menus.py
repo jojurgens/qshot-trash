@@ -356,6 +356,17 @@ class ViewContextMenu(QtGui.QMenu):
 	def purge(self, *x):
 		self._delete_or_purge('purge')
 
+	def searchReplacePaths(self):
+		appi = qshot.core.get_app_from_parent(self)
+		if not getattr(self, '_searchReplacePathsWidget', None):
+			from qshot.gui.widgets.filepath_widgets import ChangePathsAction
+			entities = self.selectedEntities()
+			self.searchReplacePathsAction = \
+			    ChangePathsAction(appi, self.first.sourcedata['entity_type'],
+			                      self.first.kolumnConfig.code,
+			                      getEntitiesFunction=self.selectedEntities)
+		self.searchReplacePathsAction.showGui(self)
+
 	def showHistoryWindow(self):
 		self.__debug('')
 		import qshot.gui.misc as misc

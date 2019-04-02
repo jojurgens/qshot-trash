@@ -65,8 +65,11 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	                    icon = qicons2.shotgun.Version,
 				        actionName = 'version_duplicate')
 
-		self.makeAction("Submit Knerten Denoise",
-	                    lambda *x: vact.submit_denoise(selEntities()))
+		##self.makeAction("Submit Knerten Denoise",
+	    ##                lambda *x: vact.submit_denoise(selEntities()))
+		if self.first.kolumnConfig.code in ('path_base', 'path_root'):
+			self.makeAction('Search/replace paths', self.searchReplacePaths)
+
 
 	def goToShotPage(self, *x):
 		seq_ids  = [q.sourcedata['sequence_id'] for q in self.selected]
