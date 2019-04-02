@@ -1,6 +1,6 @@
 __all__ = ['Status', 'Statuses', 'GalleryStatuses', 'get_statuses', 'get_all_statuses',
-           'get_status_color', 'get_status_name_icon_weight',
-           'STATUSES', 'STATUS_CODES_NAMES', 'GALLERY_STATUSES',
+           'get_status_color', 'get_status_name_icon_weight', 'get_status_groups',
+           'STATUS_GROUPS', 'STATUSES', 'STATUS_CODES_NAMES', 'GALLERY_STATUSES',
 		   'STATUS_WAITING', 'STATUS_WORKING', 'STATUS_FINAL', 'STATUS_NOT_FINAL']
 # ------------------------------------------------------------------------------
 # set sys.path
@@ -23,6 +23,41 @@ STATUS_WAITING = ['wtg','rdy']
 STATUS_WORKING = ['ip', 'anim_ready', 'tchk', 'tfix', 'rev', 'apr', 'rej']
 STATUS_FINAL = ['fin','omt']
 STATUS_NOT_FINAL = STATUS_WAITING + STATUS_WORKING + ['rev']
+
+
+# This is used by the shortcut actions in the TaskFilters status menus
+# Just putting this here so it is easier to find. Will refactor in Qshot 4
+['wtg',   # Not Ready
+ 'hand',  # Handout
+ 'rdy',   # Ready
+ 'urg',   # Ready
+ 'ip',    # In Progress
+ 'smhld', # On Hold
+ 'view',  # View
+ 'rev',   # To Approval
+ 'apr',   # Approved
+ 'rej',   # Rejected
+ 'tchk',  # TeckCheck
+ 'tfix',  # TechFix
+ 'wish',  # WishList
+ 'fin',   # Final
+ #'hld',  # Stopped
+ 'omt'    # Omit
+ ]
+
+STATUS_GROUPS = {
+    'Not started':  ['wtg', 'rdy', 'smhld','urg'],
+    'Working':      ['ip', 'rej', 'tfix', 'tchk', 'hld',
+                     'pend', 'started', 'run', 'cloud_pend', 'cloud_run',
+                     'prv_ip', 'prv_fin'],
+    'Approval':     ['view', 'rev', 'apr'],
+    'Done':         ['wish', 'apr', 'fin', 'omt']
+    }
+STATUS_GROUPS['Work/Approval'] = STATUS_GROUPS['Working'] + STATUS_GROUPS['Approval']
+STATUS_GROUPS['Apr/Done']      = STATUS_GROUPS['Approval'] + STATUS_GROUPS['Done']
+STATUS_GROUPS['Work/Apr/Done'] = STATUS_GROUPS['Working'] + STATUS_GROUPS['Approval'] + STATUS_GROUPS['Done']
+STATUS_GROUPS['Not Done']      = (STATUS_GROUPS['Not started'] + STATUS_GROUPS['Working']
+                                  + STATUS_GROUPS['Approval'])
 
 
 class Status(sdict):
@@ -176,13 +211,14 @@ class Status(sdict):
 		return self.code
 
 	def __repr__(self):
-		if NEW_STYLE_STATUSES:# No idea what this is
-			if self.id:
-				return "{'entity_type': '%s', 'code'='%s', 'id': %i}" % (self.entity_type, self.code, self.id)
-			else:
-				return "{'entity_type': '%s', 'code'='%s', 'id': None}" % (self.entity_type, self.code)
-		else:
-			return "{'entity_type': '%s', 'code'='%s', 'id': %i}" % (self.entity_type, self.code, self.id)
+		#if NEW_STYLE_STATUSES:# No idea what this is
+		#	if self.id:
+		#		return "{'entity_type': '%s', 'code'='%s', 'id': %i}" % (self.entity_type, self.code, self.id)
+		#	else:
+		#		return "{'entity_type': '%s', 'code'='%s', 'id': None}" % (self.entity_type, self.code)
+		#else:
+		#	return "{'entity_type': '%s', 'code'='%s', 'id': %i}" % (self.entity_type, self.code, self.id)
+		return '<Status %s>' % self.code
 
 	def __deepcopy__(self, memo):
 		#return Status(self.code, self.name, self.weight)
@@ -431,6 +467,20 @@ def _map_statuslist(status_list, step='', unique=False):
 			status_list[i].progress = pr
 
 	return status_list
+
+
+def get_status_groups():
+	groups = {}
+	all_statuses = dict((st.code, st) for st in get_all_statuses())
+	##found = []
+	for category, statuses in STATUS_GROUPS.items():
+		groups.setdefault(category, [])
+		for status in statuses:
+			groups[category].append(all_statuses[status])
+			##found.append(all_statuses[status])
+	##found = sorted(set(found))
+	##not_found = [st for st  in all_statuses.values() if st not in found]
+	return groups
 
 
 def get_status_color(status, projectname=''):
