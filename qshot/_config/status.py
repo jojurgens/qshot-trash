@@ -21,17 +21,22 @@ STATUS_WAITING, STATUS_WORKING, STATUS_FINAL, STATUS_NOT_FINAL = \
 # This is used by the shortcut actions in the TaskFilters status menus
 # Just putting this here so it is easier to find. Will refactor in Qshot 4
 STATUS_GROUPS = {
-    'Not started':   ('in',     ['Not Ready','Ready','On Hold','Urgent']),
-    'Working':       ('in',     ['In Progress', 'Rejected', 'TechFix','TechCheck', 'Stopped',
-                                 'Pending', 'Started', 'Running',
-                                 'Preview in Progress', 'Preview Done']),
-    'Approval':      ('in',     ['View', 'To Approval', 'Preview in Progress', 'Preview Done']),
-    'Work/Approval': ('not_in', ['Not Ready', 'Ready', 'Approved', 'Urgent', 'Wishlist', 'Final', 'Omit']),
-    'Work/Apr/Done': ('not_in', ['Not Ready', 'Ready', 'Urgent', 'Pending', 'Started', 'Running']),
-    'Apr/Done':      ('in',     ['View', 'To Approval', 'Approved', 'Final','Wishlist', 'Omit']),
-    'Not Done':      ('not_in', ['Approved', 'Final','Wishlist', 'Omit']),
-    'Done':          ('in',     ['Wishlist', 'Approved','Final','Omit'])
+    'Not started':  ['Not Ready', 'Ready','On Hold','Urgent'],
+    'Working':      ['In Progress', 'Rejected', 'TechFix','TechCheck', 'Stopped',
+                     'Pending', 'Started', 'Running',
+                     'Preview in Progress', 'Preview Done'],
+    'Approval':     ['View', 'To Approval', 'Preview in Progress', 'Preview Done'],
+    #'Work/Approval' ['Not Ready', 'Ready', 'Approved', 'Urgent', 'Wishlist', 'Final', 'Omit']),
+    #'Work/Apr/Done' ['Not Ready', 'Ready', 'Urgent', 'Pending', 'Started', 'Running']),
+    #'Apr/Done':     ['View', 'To Approval', 'Approved', 'Final','Wishlist', 'Omit']),
+    #'Not Done':     ['Approved', 'Final','Wishlist', 'Omit']),
+    'Done':         ['Wishlist', 'Approved','Final','Omit']
     }
+STATUS_GROUPS['Work/Approval'] = STATUS_GROUPS['Working'] + STATUS_GROUPS['Approval']
+STATUS_GROUPS['Apr/Done']      = STATUS_GROUPS['Approval'] + STATUS_GROUPS['Done']
+STATUS_GROUPS['Work/Apr/Done'] = STATUS_GROUPS['Working'] + STATUS_GROUPS['Approval'] + STATUS_GROUPS['Done']
+STATUS_GROUPS['Not Done']      = (STATUS_GROUPS['Not started'] + STATUS_GROUPS['Working']
+                                  + STATUS_GROUPS['Approval'])
 
 
 class Status(sdict):

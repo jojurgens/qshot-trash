@@ -473,41 +473,9 @@ class StatusCombo(qshot.gui.widgets.statusCombo.IconCheckBoxCombo):
 		setChecked = self._setCheckedFromShortCuts
 		text = item.text()
 		if text in config_tasks.STATUS_GROUPS:
-			setChecked(text, *config_tasks.STATUS_GROUPS[text])
+			setChecked(text, 'in', config_tasks.STATUS_GROUPS[text])
 		else:
 			super(StatusCombo, self).onClicked(index, caller)
-
-		##if item.text() == 'Not started':
-		##	setChecked('Not started', 'in', ['Not Ready','Ready','On Hold'])
-        ##
-		##elif item.text() == 'Working':
-		##	setChecked('Working', 'in', ['In Progress','Rejected','TechFix','TechCheck','Stopped'])
-        ##
-		##elif item.text() == 'Approval':
-		##	setChecked('Approval', 'in', ['View', 'To Approval',
-		##	                              'Preview in Progress', 'Preview Done'])
-        ##
-		##elif item.text() == 'Work/Approval':
-		##	setChecked('Work/Approval', 'not_in', ['Not Ready', 'Ready', 'Approved',
-		##	                                       'Wishlist', 'Final', 'Omit'])
-        ##
-		##elif item.text() == 'Work/Apr/Done':
-		##	setChecked('Work/Apr/Done', 'not_in', ['Not Ready', 'Ready'])
-        ##
-		##elif item.text() == 'Apr/Done':
-		##	setChecked('Apr/Done', 'in', ['View', 'To Approval',
-		##	                              'Preview in Progress', 'Preview Done',
-		##	                              'Approved', 'Final','Wishlist', 'Omit'])
-        ##
-		##elif item.text() == 'Not Done':
-		##	setChecked('Not Done', 'not_in', ['Approved', 'Final','Wishlist', 'Omit'])
-        ##
-		##elif item.text() == 'Done':
-		##	setChecked('Done', 'in', ['Wishlist', 'Approved','Final','Omit'])
-        ##
-		##else:
-		##	super(StatusCombo, self).onClicked(index, caller)
-
 	def _setCheckedFromShortCuts(	self, what, operator, selectStatuses):
 		for it in self.children:
 			text = it.text()
