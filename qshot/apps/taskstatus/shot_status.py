@@ -582,13 +582,13 @@ def _execute_query(querystr):
 class ShotQuery(object):
 	_log = _loggers.register_logger(_LOGNAME+'.ShotStatus')
 
-	def __init__(self, projectname, ignore=qshot.NULL, lazy=False):
+	def __init__(self, projectname, ignore_seqs=None, ignore_shots=None, lazy=False):
 		self._log.debug('')
 		self.projectname = projectname
-		if ignore is qshot.NULL:
-			self.ignore = tsconfig.DEFAULT_IGNORE.get(projectname,{}).get('Shot',[])
-		else:
-			self.ignore = ignore
+		self.ignore_seqs = (ignore_seqs
+		                    or tsconfig.DEFAULT_IGNORE.get(projectname,{}).get('Sequence',[]))
+		self.ignore_shots = (ignore_shots
+		                    or tsconfig.DEFAULT_IGNORE.get(projectname,{}).get('Shot',[]))
 		self.querystr_tasks, self.querystr_entities = self.get_queries(projectname)
 		if not lazy:
 			self.execute()
@@ -622,26 +622,28 @@ class ShotQuery(object):
 	                   AND Task.projectname = '%s'
 	                   AND Task.link_type = 'Shot'
 	                   AND Task.step NOT IN ('animatic','convert','editorial','stbrd_1','edit_1')
-	                   GROUP BY Shot.id, Task.step, Task.status
-	                   ORDER BY Shot.code, Task.step"""#.format(omit=omit)
+		               """ % projectname
+		#.format(omit=omit)
 
-		querystr_all = ("SELECT id, seqname, cut_duration from Shot where retired=0" +\
-		                " AND (Shot.status !='omt' OR Shot.status IS NULL)"
-		                " AND projectname='%s'") % projectname
+		querystr_all = ["SELECT id, seqname, cut_duration from Shot",
+		                " WHERE retired=0",
+		                " AND (Shot.status !='omt' OR Shot.status IS NULL)",
+		                " AND projectname='%s'" % projectname]
 
 		ignorestring = ''
-		if self.ignore:
-			ignores =  "', '".join(self.ignore)
-			ignorestring += " AND Shot.seqname NOT IN ('%s') " % ignores
-			querystr_tasks = querystr_tasks.replace('Shot.retired = 0',
-			                                        'Shot.retired = 0 '+ignorestring)
-			querystr_all += ignorestring
+		for column, ignore_ids in [('Shot.id', self.ignore_shots),
+		                           ('Shot.sequence_id', self.ignore_seqs)]:
+			if ignore_ids:
+				ignore_ids_str =  ", ".join(map(str, ignore_ids))
+				ignorestring = "AND %s NOT IN (%s) " % (column, ignore_ids_str)
 
-		#sdgkahgsd = ("SELECT id,code FROM Shot WHERE retired=0 AND projectname='%s'"
-		#            " AND `status` IS NULL %s") % (projectname, ignorestring)
-		#if _execute_query(sdgkahgsd):
-		#	raise Exception('status IS NULL')
-		return querystr_tasks % projectname, querystr_all
+				querystr_tasks += ignorestring
+				querystr_all.append(' '+ignorestring)
+
+		querystr_tasks += """
+	                   GROUP BY Shot.id, Task.step, Task.status
+	                   ORDER BY Shot.code, Task.step"""
+		return querystr_tasks, '\n'.join(querystr_all)
 
 
 

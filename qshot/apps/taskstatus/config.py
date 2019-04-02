@@ -1,28 +1,29 @@
 from qshot import Path
 import qshot.config_tasks as config_tasks
+import qshot.sql.helpers as sqh
+
+def _get_ignored_seqs(projectname):
+	querystr = (("SELECT id FROM Sequence"
+	             " WHERE projectname='%s' AND sequence_type != 'production'")
+	            % projectname)
+	return [x['id'] for x in sqh.execute(querystr)]
 
 DEFAULT_IGNORE = {
     'elias': {
         'Shot': [],
-        'Sequence': [2827, 2943, 2976, 2874, 2703, 2828, 2829, 2898, 3092, 3102, 2797],
+        'Sequence': _get_ignored_seqs('elias'),
         'shot_steps': ['animatic', 'editorial'],
         },
     'kutoppen': {
         'Shot': [],
-        'Sequence': [3181, 3086, 3087, 3185, 3189, 3182, 3184, 3203, 3212, 3216, 3202,
-                     3195, 3198, 3199, 3204, 3205, 3206, 3207, 3208, 3196, 3197, 3210,
-                     3217, 3218, 3221, 3248, 3367, 3363, 3249, 3312, 3213],
+        'Sequence': _get_ignored_seqs('kutoppen'),
         'shot_steps': ['animatic', 'editorial'],
         },
     'sabeltann': {
         'Shot': [],
-        'Sequence': [3343, 3183, 3344, 3345, 3361, 3366, 3300, 3346, 3272, 3322, 3215],
+        'Sequence': _get_ignored_seqs('sabeltann'),
         'shot_steps': ['animatic', 'editorial'],
-        },
-    'sabeltann': {
-        'Shot': [],
-        'shot_steps': ['animatic', 'editorial'],
-        },
+        }
 }
 
 TOTAL_SHOTS = {
