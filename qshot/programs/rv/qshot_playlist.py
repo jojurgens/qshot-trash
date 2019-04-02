@@ -176,12 +176,12 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 					cut_in = version['source_in']
 					cut_out = version['source_out']
 
-				if BETA and version['step'] == 'animatic' \
-				   and version['projectname'] == 'hakkebakke':
-					# whats this good for?
-					source = '{path_root}/{path_base}'.format(**version.__dict__)%'mov'
+				##if BETA and version['step'] == 'animatic' \
+				##   and version['projectname'] == 'hakkebakke':
+				##	# whats this good for?
+				##	source = '{path_root}/{path_base}'.format(**version.__dict__)%'mov'
 
-				elif version['step'] == 'shoot'\
+				if version['step'] == 'shoot'\
 				     and version['project']['technique'] == 'Stop Motion':
 					# Another filthy SM hack
 					import qshot.programs.dragon.paths as tpaths

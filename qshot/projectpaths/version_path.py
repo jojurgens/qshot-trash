@@ -1,4 +1,4 @@
-import os
+import os, ntpath
 from qshot import Path as _Path
 from qshot.config import default_projects
 __all__ = ['get_path']
@@ -20,34 +20,48 @@ def get_path(version, fullres=False,
 	X1 version in the take folder. If ``take_proxy`` is *'1k'*, we return
 	the smaller version in the *feed/hq* folder instead. Or something like that
 	"""
-	if not version['project']:
-		# If full path is set on version, there's really no reason to raise here
-		raise Exception('missing project')
+	# todo: Misc overriding project root location though env vars
+	if version['path_root']:
+		root =  version['path_root']
+	else:
+		root = version['project']['path_root']
+	##if version['path_root'] and version['projectname']=='solan2' \
+	##   and 'animatic' in version['path_root']:
+	##	#2014-08-20 solan hack
+	##	project_root = version['path_root']
 
-	# todo: misc overriding project root location though env vars
-	project_root = version['project']['path_root']
-	if version['path_root'] and version['projectname']=='solan2' \
-	   and 'animatic' in version['path_root']:
-		#2014-08-20 solan hack
-		project_root = version['path_root']
-
-	if version['path_root'] and version['project']['technique']=='Stop Motion' \
-	   and version['path_base'] and (version['path_base'].startswith('//')
-	                              or version['path_base'].startswith('\\\\')):
-		# Ugly stop motion hack  HACK - oh man, how ugly
-		project_root = ''
-
+	##if version['path_root'] and version['project']['technique']=='Stop Motion' \
+	##   and version['path_base'] and (version['path_base'].startswith('//')
+	##                              or version['path_base'].startswith('\\\\')):
+	##	# Ugly stop motion hack  HACK - oh man, how ugly
+	##	project_root = ''
+    ##
 	if not version['path_base']:
 		return ''
+	path = version['path_base']
 
 	if ':' in version['path_base']:
-		path = version['path_base']
-	else:
-		if splitroot:
-			path = version['path_base']
-		else:
-			path = os.path.normpath(os.path.join(project_root, version['path_base']))
+		#if splitroot:
+		#	root = ''
+		root = ''
 
+	#else:
+	#	if splitroot:
+	#		path = version['path_base']
+	#	else:
+	#		path = os.path.join(root, version['path_base'])
+	root = os.path.normpath(root).replace('\\', '/')
+	path = os.path.normpath(path).replace('\\', '/')
+	if os.name=='nt':
+		# Enforce backslash with unc paths
+		if root.startswith('\\') or root.startswith('//'):
+			root = ntpath.normpath(root)
+		if path.startswith('\\') or path.startswith('//'):
+			path = ntpath.normpath(path)
+
+
+	# Add filetype to path. This only works when given path is a properly formatted
+	# version path template - eg 's001.%01d.%s'
 	filetypes = version['_filetypes'].split(',')
 	if not compatibility and len(filetypes)==1:
 		# if only jpg/png exists, that is what will be returned for fullres
@@ -97,10 +111,18 @@ def get_path(version, fullres=False,
 			result = hq_path
 
 	if splitroot:
-		if ':' in result:
-			raise Exception('9w3uidfoeidfoddfsoidf0oweiodw320')
-		return _Path(project_root.replace('\\','/')), result.replace('\\','/')
+		return _Path(root), result
 	else:
-		return _Path(result.replace('\\','/'))
+		return _Path(root, result)
 
 
+if __name__=='__main__':
+	prj = {'path_root': 'X:/movie'}
+	for root, base in [('N:/movie', 'versions/s001.%01d.%s'),
+	                   ('N:/movie', 'versions\\\\s001.%02d.%s'),
+	                   ('//qfile01/movie', 'versions\\\\s001.%03d.%s'),
+	                   ('//qfile01/movie', 'N:/movie/versions\\\\s001.%03d.%s'),
+	                   ('', 'N:/movie/versions\\\\s001.%03d.%s'),
+	                   ('', 'versions\\\\s001.%03d.%s'),
+	                   ]:
+		print get_path({'path_root':root, 'path_base':base, 'project':prj, '_filetypes':'exr,gif'})

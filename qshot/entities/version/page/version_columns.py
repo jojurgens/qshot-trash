@@ -125,9 +125,9 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 		    ('audio',          '',                'str',    True,     {'wordwrap': True, 'hidden': True}),
 		    ('path_root',      '',                'str',    True,     {'wordwrap': False, 'hidden': True,  'columnGroup': 'Paths', 'showTooltip': True}),
 		    ('path_base',      '',                'str',    True,     {'wordwrap': True,  'hidden': False, 'columnGroup': 'Paths', 'showTooltip': True}),
-		    ('path_fullres',   '',                'str',    True,     {'wordwrap': True,  'hidden': False, 'columnGroup': 'Paths', 'showTooltip': True}),
-		    ('path_proxy',     '',                'str',    True,     {'wordwrap': True,  'hidden': False, 'columnGroup': 'Paths', 'showTooltip': True}),
-		    ('path_2',         '',                'str',    True,     {'wordwrap': True,  'hidden': False, 'columnGroup': 'Paths', 'showTooltip': True,
+		    ('path_fullres',   '',                'str',    True,     {'wordwrap': True,  'hidden': True, 'private': not DEV, 'columnGroup': 'Paths', 'showTooltip': True}),
+		    ('path_proxy',     '',                'str',    True,     {'wordwrap': True,  'hidden': True, 'private': not DEV, 'columnGroup': 'Paths', 'showTooltip': True}),
+		    ('path_2',         '',                'str',    True,     {'wordwrap': True,  'hidden': True, 'private': not DEV, 'columnGroup': 'Paths', 'showTooltip': True,
 		                                                               'cellDelegateClass': PathTestDelegate}),
 		    ('movie_path',     '',                'str',    True,     {'wordwrap': True,  'hidden': False, 'columnGroup': 'Paths', 'showTooltip': True}),
 		                                                               ]
