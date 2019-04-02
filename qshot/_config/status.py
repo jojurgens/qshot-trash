@@ -1,9 +1,10 @@
 __all__ = ['Status', 'Statuses', 'GalleryStatuses', 'get_statuses', 'get_all_statuses',
-           'get_status_color', 'get_status_name_icon_weight', 'STATUS_COLORS',
+           'get_status_color', 'get_status_name_icon_weight', 'get_status_groups',
+           'STATUS_COLORS', 'STATUS_GROUPS',
            'STATUSES', 'STATUS_CODES_NAMES', 'GALLERY_STATUSES',
            'WAITING', 'WORKING', 'FINAL', 'NOT_FINAL',
            'STATUS_WAITING', 'STATUS_WORKING', 'STATUS_FINAL', 'STATUS_NOT_FINAL',
-           'STATUS_GROUPS']
+          ]
 from qshot.lib.dicts import sdict, odict
 _ = sdict
 import qshot.icons2 as _qicons
@@ -20,17 +21,31 @@ STATUS_WAITING, STATUS_WORKING, STATUS_FINAL, STATUS_NOT_FINAL = \
 
 # This is used by the shortcut actions in the TaskFilters status menus
 # Just putting this here so it is easier to find. Will refactor in Qshot 4
+['wtg',   # Not Ready
+ 'hand',  # Handout
+ 'rdy',   # Ready
+ 'urg',   # Ready
+ 'ip',    # In Progress
+ 'smhld', # On Hold
+ 'view',  # View
+ 'rev',   # To Approval
+ 'apr',   # Approved
+ 'rej',   # Rejected
+ 'tchk',  # TeckCheck
+ 'tfix',  # TechFix
+ 'wish',  # WishList
+ 'fin',   # Final
+ #'hld',  # Stopped
+ 'omt'    # Omit
+ ]
+
 STATUS_GROUPS = {
-    'Not started':  ['Not Ready', 'Ready','On Hold','Urgent'],
-    'Working':      ['In Progress', 'Rejected', 'TechFix','TechCheck', 'Stopped',
-                     'Pending', 'Started', 'Running',
-                     'Preview in Progress', 'Preview Done'],
-    'Approval':     ['View', 'To Approval', 'Preview in Progress', 'Preview Done'],
-    #'Work/Approval' ['Not Ready', 'Ready', 'Approved', 'Urgent', 'Wishlist', 'Final', 'Omit']),
-    #'Work/Apr/Done' ['Not Ready', 'Ready', 'Urgent', 'Pending', 'Started', 'Running']),
-    #'Apr/Done':     ['View', 'To Approval', 'Approved', 'Final','Wishlist', 'Omit']),
-    #'Not Done':     ['Approved', 'Final','Wishlist', 'Omit']),
-    'Done':         ['Wishlist', 'Approved','Final','Omit']
+    'Not started':  ['wtg', 'rdy', 'smhld','urg'],
+    'Working':      ['ip', 'rej', 'tfix', 'tchk', 'hld',
+                     'pend', 'started', 'run', 'cloud_pend', 'cloud_run',
+                     'prv_ip', 'prv_fin'],
+    'Approval':     ['view', 'rev', 'apr'],
+    'Done':         ['wish', 'apr', 'fin', 'omt']
     }
 STATUS_GROUPS['Work/Approval'] = STATUS_GROUPS['Working'] + STATUS_GROUPS['Approval']
 STATUS_GROUPS['Apr/Done']      = STATUS_GROUPS['Approval'] + STATUS_GROUPS['Done']
@@ -200,13 +215,14 @@ class Status(sdict):
 		return self.code
 
 	def __repr__(self):
-		if NEW_STYLE_STATUSES:
-			if self.id:
-				return "{'entity_type': '%s', 'code'='%s', 'id': %i}" % (self.entity_type, self.code, self.id)
-			else:
-				return "{'entity_type': '%s', 'code'='%s', 'id': None}" % (self.entity_type, self.code)
-		else:
-			return "{'entity_type': '%s', 'code'='%s', 'id': %i}" % (self.entity_type, self.code, self.id)
+		#if NEW_STYLE_STATUSES:
+		#	if self.id:
+		#		return "{'entity_type': '%s', 'code'='%s', 'id': %i}" % (self.entity_type, self.code, self.id)
+		#	else:
+		#		return "{'entity_type': '%s', 'code'='%s', 'id': None}" % (self.entity_type, self.code)
+		#else:
+		#	return "{'entity_type': '%s', 'code'='%s', 'id': %i}" % (self.entity_type, self.code, self.id)
+		return '<Status %s>' % self.code
 
 	def __deepcopy__(self, memo):
 		#return Status(self.code, self.name, self.weight)
@@ -432,6 +448,20 @@ def _map_statuslist(status_list, step='', unique=False):
 
 import qshot.configg.colors.dark as _scheme
 STATUS_COLORS = _scheme.look['colors']['task_status']
+
+def get_status_groups():
+	groups = {}
+	all_statuses = dict((st.code, st) for st in get_all_statuses())
+	##found = []
+	for category, statuses in STATUS_GROUPS.items():
+		groups.setdefault(category, [])
+		for status in statuses:
+			groups[category].append(all_statuses[status])
+			##found.append(all_statuses[status])
+	##found = sorted(set(found))
+	##not_found = [st for st  in all_statuses.values() if st not in found]
+	return groups
+
 
 def get_status_color(status, projectname=''):
 	c = STATUS_COLORS

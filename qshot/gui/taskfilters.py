@@ -444,6 +444,7 @@ class StatusCombo(qshot.gui.widgets.statusCombo.IconCheckBoxCombo):
 	def __init__(self, parent, projectname, step):
 		self.statuses = config_tasks.get_statuses('Task', projectname, step)
 		statuses = self.statuses[:]
+		self.statusGroups = config_tasks.get_status_groups()
 
 		class Bobby:
 			def __init__(self, name):
@@ -470,23 +471,26 @@ class StatusCombo(qshot.gui.widgets.statusCombo.IconCheckBoxCombo):
 	def onClicked(self, index, caller=''):
 		rowNum = index.row()
 		item = self.children[rowNum]
-		setChecked = self._setCheckedFromShortCuts
+
 		text = item.text()
-		if text in config_tasks.STATUS_GROUPS:
-			setChecked(text, 'in', config_tasks.STATUS_GROUPS[text])
+		if text in self.statusGroups:
+			statusesByName = dict((st.name, st) for st in self.statusGroups[text])
+			self._setCheckedFromShortCuts(text, 'in', statusesByName)
 		else:
 			super(StatusCombo, self).onClicked(index, caller)
-	def _setCheckedFromShortCuts(	self, what, operator, selectStatuses):
+
+	def _setCheckedFromShortCuts(self, what, operator, selectStatuses):
 		for it in self.children:
 			text = it.text()
 			if text:
-				#text_in_selectStatuses
-				if text==what\
-				   or (text not in self.shortcuts
+				if text==what:
+					# This is the shortcut user just clicked
+					it.setData(Qt.Checked, Qt.CheckStateRole)
+				elif (text not in self.shortcuts
 					   and ((operator =='in' and text in selectStatuses)\
 					        or (operator =='not_in' and text not in selectStatuses))):
 					it.setData(Qt.Checked, Qt.CheckStateRole)
-				else:# not in self.shortcuts:
+				else:
 					it.setData(Qt.Unchecked, Qt.CheckStateRole)
 		self.setValues3(self.getCheckedItems(), blockSignals=False, setCheckState=False)
 
@@ -494,9 +498,6 @@ class StatusCombo(qshot.gui.widgets.statusCombo.IconCheckBoxCombo):
 		items = super(StatusCombo, self).getCheckedItems()
 		items = [it for it in items if it.text() not in self.shortcuts]
 		return items
-
-
-
 
 
 class MatchOptions(QtGui.QWidget):
