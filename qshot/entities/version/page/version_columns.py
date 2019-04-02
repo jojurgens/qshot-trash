@@ -101,10 +101,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ('audio',          '',                'str',    True,     {'wordwrap': True, 'hidden': True}),
 		    ('path_root',      '',                'str',    True,     {'wordwrap': False, 'hidden': True,  'columnGroup': 'Paths', 'showCellTooltip': True}),
 		    ('path_base',      '',                'str',    True,     {'wordwrap': True,  'hidden': False, 'columnGroup': 'Paths', 'showCellTooltip': True}),
-		    #('path_fullres',   '',                'str',    True,     {'wordwrap': True,  'hidden': False, 'columnGroup': 'Paths', 'showCellTooltip': True}),
-		    #('path_proxy',     '',                'str',    True,     {'wordwrap': True,  'hidden': False, 'columnGroup': 'Paths', 'showCellTooltip': True}),
-		    #('path_2',         '',                'str',    True,     {'wordwrap': True,  'hidden': False, 'columnGroup': 'Paths', 'showCellTooltip': True,
-		    #                                                           'cellDelegateClass': PathTestDelegate}),
+		    ('path_resolved',  '',                'str',    False,     {'wordwrap': True, 'private': not qshot.DEV,
+		                                                                'dataSetter': dataSetter_pathResolved,
+		                                                                'columnGroup': 'Paths', 'showCellTooltip': True}),
 		    ('movie_path',     '',                'str',    True,     {'wordwrap': True,  'hidden': False, 'columnGroup': 'Paths', 'showCellTooltip': True}),
 		]
 
@@ -296,18 +295,10 @@ def dataSetter_code(item, rowObject, colConfig, rowData):
 	return result
 
 
-from qshot.qt import QtGui
-class PathTestDelegate(qgrid_delegates.BaseDelegate):
-
-	def getColors(self, painter, option, index, cell=None, alternatingRowColors=-1, hover=-1):
-		fontColor, backgroundColor = super(PathTestDelegate, self)\
-		    .getColors(painter, option, index, cell, alternatingRowColors, hover)
-		rowdata = cell._rowSourceData
-		if rowdata['path_2'] != rowdata['path_proxy']:
-			if rowdata['path_2'] != rowdata['path_fullres']:
-				fontColor = QtGui.QColor('orange')
-			else:
-				fontColor = QtGui.QColor('yellow')
-		else:
-			fontColor = QtGui.QColor('grey')
-		return fontColor, backgroundColor
+import qshot.projectpaths.version_path as vpath
+def dataSetter_pathResolved(item, rowObject, colConfig, rowData):
+	path = vpath.get_path(rowData)
+	return {
+	    'value': path,
+	    'display': path
+	}
