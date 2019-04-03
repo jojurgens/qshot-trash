@@ -1,6 +1,7 @@
 __all__ = ['Step', 'Steps3', 'STEPS3',
            'get_artists', 'get_steps3', 'get_steps', 'get_steps_all',
            'get_step_icon', 'get_task_link_type', 'sort_tasks_by_step']
+
 import time
 import qshot
 from qshot.lib.dicts import sdict, odict
@@ -271,7 +272,7 @@ def sort_tasks_by_step(entities):
 	return [sortdict[k] for k in sorted(sortdict.keys())]
 
 
-def get_steps3(entity_type, projectname, playable=False):
+def get_steps3(entity_type, projectname='', playable=False):
 	if entity_type=='stupid_tasknote_hack':
 		steps = STEPS3._all.values()
 	else:
@@ -287,6 +288,8 @@ get_steps2 = get_steps3
 
 def get_steps_all():
 	# FixMe: Returns dict - get_all_statuses() returns list
+	# FixMe: Confusing ordering/weights for steps with same name on different entity types (for example anim on Take and Shot)
+	#        https://github.com/qvistenanimation/qshot/issues/88
 	return STEPS3._all
 
 def get_artists(entity_type, projectname, step=None):
@@ -298,6 +301,11 @@ tm = _timing._time_load('  config_tasks.STEPS3', tm)
 
 
 if __name__=='__main__':
+	all_steps = get_steps_all()
+	by_weight = by_weight = sorted([st for st in all_steps.values()
+	                                if st.used_in=='Shot'], key=lambda st: st.weight)
+	print('\n'.join(['{weight:>2} {code}'.format(**st.__dict__) for st in by_weight]))
+
 	steps = get_steps3('Shot', '',  '')
 	layout = [x for x in steps if x=='layout'][0]
 	anim = [x for x in steps if x=='anim'][0]

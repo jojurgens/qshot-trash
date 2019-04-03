@@ -156,33 +156,42 @@ class TaskStepColumn(qgrid_columns.Column):
 	    'hidden': True,
         'nicename': 'Step',
         'cellDelegateClass': icon_columns.IconTextDelegate,
-        #'cellContextMenu': None
     }
+	_steps_by_entity_type = {}
 	_steps = {}
 
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
 		col = colConfigX.code
 		step = rowDataX['step']
 		if step not in self._steps:
-			self._getStep(step)
+			# This is a bit of a pain when dealing with steps with the
+			# SAME name on different entity types
+			self._getStep(rowDataX.get('link_type', rowDataX['entity_type']), step)
 		return self._steps[step]
 
-	def _getStep(self, step):
-		allSteps = config_tasks.STEPS3._all
-		if step not in allSteps:
+	def _getStep(self, entity_type, step):
+		if entity_type not in self._steps_by_entity_type:
+			steps = config_tasks.get_steps3(entity_type)
+			self._steps_by_entity_type[entity_type] = dict((st.code, st) for st in steps)
+		steps = self._steps_by_entity_type[entity_type]
+
+		if step not in steps:
 			self._steps[step] = {
 		        'value': step,
 		        'display': step.capitalize(),
 		        'sort': 'zzzZZZzzz',
+		        'groupSort': 'zzzZZZzzz',
 		        'pixmap': None,
 		        'hello': '0fale1'
 		    }
 		else:
-			cnf = allSteps[step]
+			cnf = steps[step]
+			print('TaskStepColumn', cnf.weight, cnf.name)
 			self._steps[cnf.code] = {
-		        'value': cnf,
+		        'value': cnf.code,
 		        'display': cnf.name,
-		        'sort': '%06d' % cnf.weight,
+		        'sort': cnf.weight,
+		        #'groupSort': '%06d' % cnf.weight,
 		        'pixmap': cnf.icon.QPixmap,
 		        'hello': 'k93ued'
 				}
