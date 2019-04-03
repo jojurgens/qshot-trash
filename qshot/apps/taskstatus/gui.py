@@ -665,9 +665,18 @@ class SettingsWidget(QtGui.QDialog):
 		self.ui.setupUi(self)
 
 		statuses = self.app19.summary_statuses()
-		self.ui.w_none.setText(' '.join(statuses['NONE']))
-		self.ui.w_work.setText(' '.join(statuses['WORK']))
-		self.ui.w_done.setText(' '.join(statuses['DONE']))
+		self.ui.w_none.setText(' '.join(map(str, statuses['NONE'])))
+		self.ui.w_work.setText(' '.join(map(str, statuses['WORK'])))
+		self.ui.w_done.setText(' '.join(map(str, statuses['DONE'])))
+
+		for group in ('NONE', 'WORK', 'DONE'):
+			groupItem = QtGui.QTreeWidgetItem(self.ui.treeWidget)
+			groupItem.setText(0, group)
+			groupItem.setExpanded(True)
+			for stat in statuses[group]:
+				item = QtGui.QTreeWidgetItem(groupItem)
+				item.setText(0, '%s (%s)' % (stat.name, stat.code))
+				item.setIcon(0 , stat.icon.QIcon)
 
 	def accept(self):
 		statuses = {

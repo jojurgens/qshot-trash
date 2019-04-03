@@ -1,28 +1,29 @@
 from qshot import Path
 import qshot.config_tasks as config_tasks
+import qshot.sql.helpers as sqh
+
+def _get_ignored_seqs(projectname):
+	querystr = (("SELECT id FROM Sequence"
+	             " WHERE projectname='%s' AND sequence_type != 'production'")
+	            % projectname)
+	return [x['id'] for x in sqh.execute(querystr)]
 
 DEFAULT_IGNORE = {
     'elias': {
         'Shot': [],
-        'Sequence': [2827, 2943, 2976, 2874, 2703, 2828, 2829, 2898, 3092, 3102, 2797],
+        'Sequence': _get_ignored_seqs('elias'),
         'shot_steps': ['animatic', 'editorial'],
         },
     'kutoppen': {
         'Shot': [],
-        'Sequence': [3181, 3086, 3087, 3185, 3189, 3182, 3184, 3203, 3212, 3216, 3202,
-                     3195, 3198, 3199, 3204, 3205, 3206, 3207, 3208, 3196, 3197, 3210,
-                     3217, 3218, 3221, 3248, 3367, 3363, 3249, 3312, 3213],
+        'Sequence': _get_ignored_seqs('kutoppen'),
         'shot_steps': ['animatic', 'editorial'],
         },
     'sabeltann': {
         'Shot': [],
-        'Sequence': [3343, 3183, 3344, 3345, 3361, 3366, 3300, 3346, 3272, 3322, 3215],
+        'Sequence': _get_ignored_seqs('sabeltann'),
         'shot_steps': ['animatic', 'editorial'],
-        },
-    'sabeltann': {
-        'Shot': [],
-        'shot_steps': ['animatic', 'editorial'],
-        },
+        }
 }
 
 TOTAL_SHOTS = {
@@ -202,7 +203,7 @@ DISPLAYCOLUMNS = _DISPLAYCOLUMNS()
 
 
 
-def summary_statuses():
+def summary_statuses(return_strings=True):
 	"""Return list of status groups.
 
 	Default result is ::
@@ -214,32 +215,15 @@ def summary_statuses():
 	This may be overridden in the TaskStatus gui and saved as a studio-wide
 	preference to the database
 	"""
-	##SUMMARY_STATUSES = {
-	##	'NONE': ['wtg','rdy'],
-	##	'WORK': ['ip','view','rej','tchk','tfix','hld','rev'],
-	##	'DONE': ['apr','wish','fin']}
-	##from qshot.sql.model import Config
-	##statuses = Config.find(Config.category=='task_summary_status')
-	##if not statuses:
-	##	st_none = Config(code='shot_none', category='task_summary_status',
-	##                     value=','.join(SUMMARY_STATUSES['NONE']))
-	##	st_work = Config(code='shot_work', category='task_summary_status',
-	##                     value=','.join(SUMMARY_STATUSES['WORK']))
-	##	st_done = Config(code='shot_done', category='task_summary_status',
-	##                     value=','.join(SUMMARY_STATUSES['DONE']))
-	##	[x.add_to_session() for x in [st_none,st_work,st_done]]
-	##	Config.commit()
-	##	statuses = Config.find(Config.category=='task_summary_status')
-    ##
-	##result = dict((x.code.split('_')[1].upper(), x.value.split(','))
-    ##                              for x in statuses)
-	##return result
 	groups = config_tasks.get_status_groups()
-	return {
+	entries = {
 	    'NONE': groups['Not started'],
-	    'WORK': groups['Work/Apr'],
+	    'WORK': groups['Work/Approval'],
 	    'DONE': groups['Done']
 	    }
+	if return_strings:
+		return dict((x, map(str, statuses)) for x, statuses in entries.items())
+	return entries
 
 
 def _timing(func):

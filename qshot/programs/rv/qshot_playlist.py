@@ -173,12 +173,7 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 					cut_in = version['source_in']
 					cut_out = version['source_out']
 
-				if BETA and version['step'] == 'animatic' \
-				   and version['projectname'] == 'hakkebakke':
-					# PROJECT HACK! March 2016
-					source = '{path_root}/{path_base}'.format(**version.__dict__)%'mov'
-
-				elif version['step'] == 'shoot' \
+				if version['step'] == 'shoot' \
 				     and version['project']['code'] != 'knerten4':
 					# another filthy solan hack
 					import qshot.programs.dragon.paths as tpaths

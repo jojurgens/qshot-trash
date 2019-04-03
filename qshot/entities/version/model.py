@@ -255,11 +255,11 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 			return _qpath.Path(path).parent or ''
 
 	def extract(self, extract_thumbnails=True):
+		import qshot.projectpaths.version_path as vpath
 		data = super(Version, self).extract(extract_thumbnails)
 		data.update({
-			'path_fullres': self.pathXX(True), # hmm
-			'path_proxy':   self.pathXX(False),
-			#'parent':       self.parent,
+			'path_fullres': vpath.get_path(self, fullres=True), # deprecate pathXX()
+			'path_proxy':   vpath.get_path(self, fullres=False), # deprecate pathXX()
 			'filetypes':    self._filetypes and self._filetypes.split(',') or [],
 			'errors':       self.errors,
 			'__i3oi230j':   '2jseikwj',

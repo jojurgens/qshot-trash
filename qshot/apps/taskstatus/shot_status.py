@@ -73,7 +73,7 @@ class ShotStatus(object):
 	"""
 	_log = _loggers.getLogger(_LOGNAME+'.ShotStatus')
 
-	def __init__(self, projectname, summary_statuses = None, 
+	def __init__(self, projectname, summary_statuses = None,
 				 ##total_frames=None, ignore=None,
 	             ##ignore_types=None, ignore_steps=None, assume_length=None,
 	             ):
@@ -320,11 +320,11 @@ class ShotStatus(object):
 ####		if not STEP_STATUS_CLASSES:.
 ####			sum_per_step_status = dict((x[4:],{}) for x in self._make_dict('sum').keys())
 
-		for _step, STEP in self.tasks_by_step.items():
+		for STEP in self.tasks_by_step.values():
 ##			if TOTAL_FRAMES_DEBUG:
 ##				assert STEP['step_frames1'] == total_frames, "total_frames"
 
-			for __status, STATUS in STEP['tasks_by_status'].items():
+			for STATUS in STEP['tasks_by_status'].values():
 				# Bid/adjust/worked is stored by sequence, with one number
 				# for each shot. This must be combined into a single value, since
 				# we're calculating on a per seq basis.
@@ -338,7 +338,9 @@ class ShotStatus(object):
 
 				# Make list of shortened seqnames
 				STATUS['_status_seqnames']      =  sorted(STATUS['_status_sequences'].keys())
-				STATUS['status_seqnames_short'] =  map(tsconfig.shorten_seqname, STATUS['_status_seqnames'])
+				STATUS['status_seqnames_short'] =  map(tsconfig.shorten_seqname,
+				                                       sorted(STATUS['_status_seqnames']))
+				print('shotstatus', STATUS._step, STATUS._status, STATUS['status_seqnames_short'] )
 				STATUS['status_entity_count']   =  len(STATUS['_status_shots'])
 				STATUS['status_entity_ids']     =  [x['id'] for x in STATUS['_status_shots']]
 
@@ -354,24 +356,6 @@ class ShotStatus(object):
 
 
 	def _do_combination_statuses(self):
-		"""
-##		def sum_statusdata(what, tasks_by_status):
-##			statuses = self._summary_statuses[what]
-##			sum_entry = self._make_dict('status')
-##			for status in ('rev','apr','fin','wish'):
-##				if status in tasks_by_status:
-##					entry = tasks_by_status[status]
-##					for k in ('bid_days', 'days_adjust', 'worked', 'entity_count', 'frames'):
-##						sum_entry['status_'+k] += entry['status_'+k]
-##					for k in ('_status_seqnames', '_status_shots',
-##				              'status_entity_ids', 'status_seqnames_short'):
-##						sum_entry[k].extend(entry[k])
-##			for k in ('_status_seqnames', 'status_seqnames_short'): # 'status_entity_ids',  shouldnt be necessary, but do it later for testing
-##				sum_entry[k] = sorted(set(sum_entry[k]))
-##			assert len(sum_entry['status_entity_ids']) == len(set(sum_entry['status_entity_ids']))
-##			return sum_entry
-		"""
-
 		for stepcode, STEP in self.tasks_by_step.items():
 			for what in self._summary_statuses.keys():
 				statuses = self._summary_statuses[what]
@@ -383,12 +367,11 @@ class ShotStatus(object):
 						entry = STEP['tasks_by_status'][status]
 						for k in ('bid_days', 'days_adjust', 'worked', 'entity_count', 'frames'):
 							sum_entry['status_'+k] += entry['status_'+k]
-						for k in ('_status_seqnames', '_status_shots',
-							      'status_entity_ids', 'status_seqnames_short'):
+						for k in ('_status_seqnames', '_status_shots', 'status_entity_ids'):
 							sum_entry[k].extend(entry[k])
 
-				for k in ('_status_seqnames', 'status_seqnames_short'): # 'status_entity_ids',  shouldnt be necessary, but do it later for testing
-					sum_entry[k] = sorted(set(sum_entry[k]))
+				sum_entry['status_seqnames_short'] =  map(tsconfig.shorten_seqname,
+				                                          sorted(sum_entry['_status_seqnames']))
 
 				assert len(sum_entry['status_entity_ids']) == len(set(sum_entry['status_entity_ids']))
 				STEP['tasks_by_status'][what] = sum_entry
@@ -582,13 +565,13 @@ def _execute_query(querystr):
 class ShotQuery(object):
 	_log = _loggers.getLogger(_LOGNAME+'.ShotStatus')
 
-	def __init__(self, projectname, ignore=qshot.NULL, lazy=False):
+	def __init__(self, projectname, ignore_seqs=None, ignore_shots=None, lazy=False):
 		self._log.debug('')
 		self.projectname = projectname
-		if ignore is qshot.NULL:
-			self.ignore = tsconfig.DEFAULT_IGNORE.get(projectname,{}).get('Shot',[])
-		else:
-			self.ignore = ignore
+		self.ignore_seqs = (ignore_seqs
+		                    or tsconfig.DEFAULT_IGNORE.get(projectname,{}).get('Sequence',[]))
+		self.ignore_shots = (ignore_shots
+		                    or tsconfig.DEFAULT_IGNORE.get(projectname,{}).get('Shot',[]))
 		self.querystr_tasks, self.querystr_entities = self.get_queries(projectname)
 		if not lazy:
 			self.execute()
@@ -622,26 +605,28 @@ class ShotQuery(object):
 	                   AND Task.projectname = '%s'
 	                   AND Task.link_type = 'Shot'
 	                   AND Task.step NOT IN ('animatic','convert','editorial','stbrd_1','edit_1')
-	                   GROUP BY Shot.id, Task.step, Task.status
-	                   ORDER BY Shot.code, Task.step"""#.format(omit=omit)
+		               """ % projectname
+		#.format(omit=omit)
 
-		querystr_all = ("SELECT id, seqname, cut_duration from Shot where retired=0" +\
-		                " AND (Shot.status !='omt' OR Shot.status IS NULL)"
-		                " AND projectname='%s'") % projectname
+		querystr_all = ["SELECT id, seqname, cut_duration from Shot",
+		                " WHERE retired=0",
+		                " AND (Shot.status !='omt' OR Shot.status IS NULL)",
+		                " AND projectname='%s'" % projectname]
 
 		ignorestring = ''
-		if self.ignore:
-			ignores =  "', '".join(self.ignore)
-			ignorestring += " AND Shot.seqname NOT IN ('%s') " % ignores
-			querystr_tasks = querystr_tasks.replace('Shot.retired = 0',
-			                                        'Shot.retired = 0 '+ignorestring)
-			querystr_all += ignorestring
+		for column, ignore_ids in [('Shot.id', self.ignore_shots),
+		                           ('Shot.sequence_id', self.ignore_seqs)]:
+			if ignore_ids:
+				ignore_ids_str =  ", ".join(map(str, ignore_ids))
+				ignorestring = "AND %s NOT IN (%s) " % (column, ignore_ids_str)
 
-		#sdgkahgsd = ("SELECT id,code FROM Shot WHERE retired=0 AND projectname='%s'"
-		#            " AND `status` IS NULL %s") % (projectname, ignorestring)
-		#if _execute_query(sdgkahgsd):
-		#	raise Exception('status IS NULL')
-		return querystr_tasks % projectname, querystr_all
+				querystr_tasks += ignorestring
+				querystr_all.append(' '+ignorestring)
+
+		querystr_tasks += """
+	                   GROUP BY Shot.id, Task.step, Task.status
+	                   ORDER BY Shot.code, Task.step"""
+		return querystr_tasks, '\n'.join(querystr_all)
 
 
 
@@ -714,7 +699,7 @@ def main(projectname, snapshot_dir='', print_=True, return_table=True):
 	#  {'DONE': [u'apr', u'wish', u'fin', u'rev', u'view', u'omt'],
 	#   'NONE': [u'wtg', u'rdy'],
 	#   'WORK': [u'ip', u'rej', u'tchk', u'tfix', u'hld', u'pend', u'run']}
-	# this can be overridden in gui. If so, it is saved with Qshot's QSettings 
+	# this can be overridden in gui. If so, it is saved with Qshot's QSettings
 	summary_statuses = tsconfig.summary_statuses()
 
 	# Init the ShotStatus object. This is the main class that contains all the data

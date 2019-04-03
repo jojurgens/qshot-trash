@@ -1,8 +1,10 @@
 ﻿3.0 beta 46 fixes
 -------------------
 2.7.8
-* Avoid Render page fail when importing Qube fails
 * TaskStatus fixes
+* Much improved status groups - use lists of Status instances.
+  Use same code for taskfilters and TaskStatus window
+* Avoid Render page fail when importing Qube fails
 * SideBar SeqList - menu for selecting by seq type
 * Better mail error handling
 

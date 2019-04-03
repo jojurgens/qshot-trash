@@ -104,6 +104,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ('path_resolved',  '',                'str',    False,     {'wordwrap': True, 'private': not qshot.DEV,
 		                                                                'dataSetter': dataSetter_pathResolved,
 		                                                                'columnGroup': 'Paths', 'showCellTooltip': True}),
+		    ('path_fullres',   '',                'str',    True,     {'wordwrap': True, 'private': not qshot.DEV,'columnGroup': 'Paths', 'showTooltip': True}),
+		    ('path_proxy',     '',                'str',    True,     {'wordwrap': True, 'private': not qshot.DEV,'columnGroup': 'Paths', 'showTooltip': True}),			
 		    ('movie_path',     '',                'str',    True,     {'wordwrap': True,  'hidden': False, 'columnGroup': 'Paths', 'showCellTooltip': True}),
 		]
 
