@@ -408,7 +408,7 @@ class StatusWidget(QtGui.QWidget):
 			self.label_totalCount.setText(
 			    'Total: %(total_shotfuckers)s assets' % data)
 
-	def selectionChanged(self, view, rows):		
+	def selectionChanged(self, view, rows):
 		shots, frames, percent = 0,0,0
 		for sourcedata in [r.sourcedata for r in rows]:
 			if not r.treeItemx.isGroupingRow:
@@ -548,7 +548,6 @@ class _LazyWidget(QtGui.QFrame):
 
 			print '\n\nBUILT LAZY TAB', self.child_widget.__class__.__name__, round(time.time()-tm, 3)
 		return self.child_widget
-
 
 
 class StatusWindow(MainWindow):

@@ -74,7 +74,7 @@ class ShotStatus(object):
 	"""
 	_log = _loggers.register_logger(_LOGNAME+'.ShotStatus')
 
-	def __init__(self, projectname, summary_statuses = None, 
+	def __init__(self, projectname, summary_statuses = None,
 				 ##total_frames=None, ignore=None,
 	             ##ignore_types=None, ignore_steps=None, assume_length=None,
 	             ):
@@ -321,11 +321,11 @@ class ShotStatus(object):
 ####		if not STEP_STATUS_CLASSES:.
 ####			sum_per_step_status = dict((x[4:],{}) for x in self._make_dict('sum').keys())
 
-		for _step, STEP in self.tasks_by_step.items():
+		for STEP in self.tasks_by_step.values():
 ##			if TOTAL_FRAMES_DEBUG:
 ##				assert STEP['step_frames1'] == total_frames, "total_frames"
 
-			for __status, STATUS in STEP['tasks_by_status'].items():
+			for STATUS in STEP['tasks_by_status'].values():
 				# Bid/adjust/worked is stored by sequence, with one number
 				# for each shot. This must be combined into a single value, since
 				# we're calculating on a per seq basis.
@@ -339,7 +339,9 @@ class ShotStatus(object):
 
 				# Make list of shortened seqnames
 				STATUS['_status_seqnames']      =  sorted(STATUS['_status_sequences'].keys())
-				STATUS['status_seqnames_short'] =  map(tsconfig.shorten_seqname, STATUS['_status_seqnames'])
+				STATUS['status_seqnames_short'] =  map(tsconfig.shorten_seqname,
+				                                       sorted(STATUS['_status_seqnames']))
+				print('shotstatus', STATUS._step, STATUS._status, STATUS['status_seqnames_short'] )
 				STATUS['status_entity_count']   =  len(STATUS['_status_shots'])
 				STATUS['status_entity_ids']     =  [x['id'] for x in STATUS['_status_shots']]
 
@@ -366,12 +368,11 @@ class ShotStatus(object):
 						entry = STEP['tasks_by_status'][status]
 						for k in ('bid_days', 'days_adjust', 'worked', 'entity_count', 'frames'):
 							sum_entry['status_'+k] += entry['status_'+k]
-						for k in ('_status_seqnames', '_status_shots',
-							      'status_entity_ids', 'status_seqnames_short'):
+						for k in ('_status_seqnames', '_status_shots', 'status_entity_ids'):
 							sum_entry[k].extend(entry[k])
 
-				for k in ('_status_seqnames', 'status_seqnames_short'): # 'status_entity_ids',  shouldnt be necessary, but do it later for testing
-					sum_entry[k] = sorted(set(sum_entry[k]))
+				sum_entry['status_seqnames_short'] =  map(tsconfig.shorten_seqname,
+				                                          sorted(sum_entry['_status_seqnames']))
 
 				assert len(sum_entry['status_entity_ids']) == len(set(sum_entry['status_entity_ids']))
 				STEP['tasks_by_status'][what] = sum_entry

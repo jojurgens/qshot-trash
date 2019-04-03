@@ -158,10 +158,12 @@ class StatusApp(_qshot_core.Application):
 			args['widget'].refresh()
 		return
 
-	def summary_statuses(self):
-		if not self._summary_statuses:
-			self._summary_statuses = tsconfig.summary_statuses()
-		return self._summary_statuses
+	def summary_statuses(self, return_strings=True):
+		if return_strings and not self._summary_statuses:
+			self._summary_statuses = tsconfig.summary_statuses(return_strings=True)
+			return self._summary_statuses
+		else:
+			return tsconfig.summary_statuses(return_strings=False)
 
 	def page(self):
 		return self.window.page()
@@ -309,7 +311,8 @@ class Reader(object):
 					row_data.update({
 						COL.frames:    row['status_frames'],
 						COL.duration:  time_pretty(row['status_frames']),
-						'Sequences': ','.join(row['status_seqnames_short'])})
+						'Sequences':  ' '.join(row['status_seqnames_short']),
+					})
 				else:
 					raise NotImplementedError('Asset')
 
@@ -383,9 +386,6 @@ class SnapshotReader(Reader):
 								# Not included in pickle - doesn't matter
 								continue
 							sum_entry[k].extend(entry[k])
-
-				for k in ('_status_seqnames', 'status_seqnames_short'): # 'status_entity_ids',  shouldnt be necessary, but do it later for testing
-					sum_entry[k] = sorted(set(sum_entry[k]))
 
 				assert len(sum_entry['status_entity_ids']) == len(set(sum_entry['status_entity_ids']))
 				STEP['tasks_by_status'][what] = sum_entry
