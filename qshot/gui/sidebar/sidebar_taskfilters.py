@@ -459,7 +459,7 @@ class StatusCombo(qshot.gui.widgets.statusCombo.IconCheckBoxCombo):
 
 	shortcuts = ('Not started', 'Working', 'Approval',
 	             'Work/Approval', 'Work/Apr/Done',
-	             'Apr/Done', 'Not Done', 'Done')
+	             'Approval/Done', 'Not Done', 'Done')
 
 	def __init__(self, parent, projectname, step):
 		self.statuses = config_tasks.get_statuses('Task', projectname, step)

@@ -1,6 +1,6 @@
 # ------------------------------------------------------------------------------
 # set sys.path
-import os,sys,imp,time
+import os, sys, imp, time
 if __name__=='__main__':
 	x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot':

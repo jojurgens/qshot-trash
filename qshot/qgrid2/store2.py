@@ -115,7 +115,7 @@ if 1:
 			sortDict = {}
 			for i, item in enumerate(items):
 				if isinstance(item, qgrid_model.GroupItem):
-					raise qshot.exc.DebugError('akdlaskdlkasdl')
+					raise qshot.exc.DebugError('item is GroupItem')
 				##	return self.sort(self, item, numcol, direction)
 
 				if _TIMING:
@@ -242,6 +242,11 @@ class GroupingStore(object):
 			sortGroups = sorted(groupsOnThisLevelMyGod,
 			                    key=lambda x: x.groupDefinition.groupSortValue)
 			self.rootItem._store.items = sortGroups
+
+			##print('Original:\n' + '\n'.join(['%s (groupSort: %s)' % (x, x.groupSortValue)
+			##                                for x in groupsOnThisLevelMyGod]))
+			##print('Sorted:\n' + '\n'.join(['%s (groupSort: %s)' % (x, x.groupSortValue)
+			##                                for x in sortGroups]))
 
 			# Sort the children in each group.
 			self._sortGroupChildren(parent, numcol, direction, is_summary_column)

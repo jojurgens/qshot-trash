@@ -1,5 +1,5 @@
 from qshot import Path
-import qshot.config_tasks as config_tasks
+import qshot.config.tasks as config_tasks
 import qshot.sql.helpers as sqh
 
 def _get_ignored_seqs(projectname):

@@ -119,12 +119,10 @@ class TreeItem(object):
 		assert self.itemRowSourceData is self.rowObject._rowSourceData18
 		return self.itemRowSourceData
 
-
 	def columnConfig(self, key=None, caller=''):
 		if self.isGroupingRow:
 			return None
 		return self.DATA.columns.get(key)
-
 
 	def _data(self, colNum):
 		if colNum < 0:
@@ -208,6 +206,10 @@ class GroupItem(TreeItem):
 		super(GroupItem, self).__init__(rowObject, parent=None, root=False,
 		                                displayData=None, isGroupingRow=True, caller=caller)
 		self.ROOT = False
+
+	def __repr__(self):
+		return ("<GroupItem '%s' at %s>'"
+		        % (self.groupKey, hex(id(self)).upper().replace('X', 'x')))
 
 
 class _TreeModelCore(QtCore.QAbstractItemModel):
