@@ -680,7 +680,6 @@ class GridLoader(object):
 
 
 	def fillGrid(self, entities=None, inject=False,
-	             LOAD_ID_deprecated=None,
 	             emit_selection_changed=False, caller='?',
 	             selectRows=None, injectDataIntoRows=None,
 	             highlight=0, highlightColor=None):
@@ -692,7 +691,6 @@ class GridLoader(object):
 		##                             list, tuple, set, type(None))):
 		##	qshot.RAISE_HELL('entities')
 		assert isinstance(inject, bool)
-		assert LOAD_ID_deprecated is None
 		assert isinstance(emit_selection_changed, bool)
 		assert isinstance(caller, str)
 		assert isinstance(selectRows, (type(None), list, tuple))
@@ -796,7 +794,7 @@ def _stupid_load_debug(kwargs, filters):
 	if 'gigaLoad' in kwargs:
 		kwargs
 	if 'LOAD_ID' in kwargs:
-		kwargs
+		qshot.RAISE_HELL('LOAD_ID')
 
 	if filters in (None, qshot._NO_VALUE, qshot.NULL):
 		raise qshot.exc.FilterError('load: filters=qshot._NO_VALUE')

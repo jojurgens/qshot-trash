@@ -7,6 +7,7 @@ import qshot
 import qshot.config as CONFIG
 from qshot.lib.dicts import BasicDict
 import qshot.sql.helpers as sqh
+import qshot.thumbnail
 from . import _base
 from . import db
 import qshot.sql.model as m
@@ -63,7 +64,7 @@ class EntityCache(object):
 			x['entity_type'] = cls.entity_type
 			x['fetched'] = now
 			if '_thumbnail' in x:
-				x['thumbnail'] = qshot.core.support.extract_thumbnail(x, inject=True)
+				x['thumbnail'] = qshot.thumbnail.extract_thumbnail(x, inject=True)
 				x.pop('_thumbnail')
 
 			cls.entities[x['id']] = x
@@ -361,11 +362,7 @@ class ProjectCache(object):
 				if result:
 					cls._add_shit(result)
 				else:
-					if qshot.database_config.sqlite:
-						import project
-						return project.create_default_project()
-					else:
-						raise qshot.exc.FindOneError('No project found')
+					raise qshot.exc.FindOneError('No project found')
 			return cls.projects[code]
 		raise ArithmeticError('Failed to figure out project')
 
@@ -375,7 +372,7 @@ class ProjectCache(object):
 		assert refresh in (True, False, None)
 		if not cls.active_projects or refresh:
 			query = ('SELECT %s FROM Project'
-			         ' WHERE (status="active" AND retired=0) OR id IN (1001, 1000, 1180, 999)'
+			         ' WHERE (status="Active" AND retired=0) OR id IN (1001, 1000, 1180, 999)'
 			         ' ORDER BY name')% ', '.join(cls._columnsxxxxxxxxx)
 			result = cls._execute_query(query,
 			                            query_name = 'q::ProjectCache.get_active_projects')

@@ -198,8 +198,7 @@ class ZabbixTab(QtGui.QWidget):
 		self.content.setUrl(QtCore.QUrl('http://qmon/zabbix/host_screen.php?hostid=10494'))
 		self.mainLayout.addWidget(self.content)
 
-	def loadPanel(self, data, secretArg=''):
-		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
+	def loadPanel(self, parentPageData, secretArg=''):
 		pass
 
 	def clearTabs(self):

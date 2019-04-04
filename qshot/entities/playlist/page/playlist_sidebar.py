@@ -110,7 +110,7 @@ class PlayListWidget(sidebar_seqlist.SeqListWidget):
 	def displayText(self, ent):
 		try:
 			return '{0} ({1})'.format(ent.get('name', ent['code']),
-				                      ent['edl_date'].strftime('%b %d'))
+				                      ent['edl_date'].strftime('%b %d, %Y'))
 		except:
 			return ent.get('name', ent['code'])
 

@@ -467,10 +467,7 @@ def savePrompt(ignoreEmptyScene=True):#checkNeedSaving=True, checkIsEmpty=True):
 		elif ask=='Don\'t Save':
 			return 2
 		else:
-			try:
-				p.mel.svnSave()
-			except:
-				p.mel.FileMenu_SaveItem()
+			p.mel.FileMenu_SaveItem()
 
 			if not p.sceneName():
 				# user probably cancelled saving new file

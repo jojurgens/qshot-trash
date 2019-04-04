@@ -58,17 +58,12 @@ class PublishApp(qshot.core.application.Application):
 			self.set_project()
 		isinstance(self.gui, qshot.core.gui.Gui)
 
-		# Just testing the following to see how it looks - not in use yet.
-		# Same code exists on App, AppCommands, CommandManager
-		self.cmd = AppCommands(self)
-
 	def _install_commands(self, command_manager=None, qt_parent=None):
 		self._log.debug('')
 		# Delay adding commands until we have the gui, since CommandManager is
 		# a QObject instance. This needs to be fixed so that it works when running
-		# without gui as well
 		if not self.window and not qt_parent:
-			return #raise RuntimeError('no window')
+			return
 
 		if command_manager:
 			self._commands = command_manager
@@ -159,8 +154,6 @@ class PublishApp(qshot.core.application.Application):
 			window._toolBar._busySpinnner.show()
 			window._toolBar._actions[HOOKS.save_snapshot].setDisabled(True)
 			# damnit, cant get that stupid spinner widget to show
-			##from qshot.qt import QtGui
-			##QtGui.QApplication.processEvents()
 			window.SAVING_SNAPSHOT_DONT_ENABLE_BUTTON = True
 
 		if operation==HOOKS.save_snapshot:
@@ -205,20 +198,6 @@ class PublishApp(qshot.core.application.Application):
 		if args['what'] == 'filelist':
 			self.window.fileList.reloadGridFromPage(highlight=1000)
 
-	def restart(self, pyw='qshot-dev' not in __file__, **swallow):
-		raise NotImplemented('restart')
-##		self._log.debug('')
-##		self.setBusyCursor()
-##		#QtCore.QTimer.singleShot(1000, lambda: window.setCursor(Qt.ArrowCursor))
-##		#QtGui.QApplication.processEvents() # ok
-##		self.window.settingsWrite()
-##		if pyw:
-##			pyfile = qshot.ROOT_PACKAGE + "/qshot_loader.pyw"
-##		else:
-##			pyfile = __file__.replace('.pyc','.py')
-##		os.startfile(pyfile)
-##		sys.exit(0)
-
 	def _reload_app(self):
 		import manage
 		manage.reload_app(self)
@@ -243,113 +222,6 @@ class PublishApp(qshot.core.application.Application):
 				                                        f, self.app.context)
 				result.append(x)
 			return result
-
-	# --------------------------------------------------------------------------
-	# Just testing the following to see how it looks - not in use yet.
-	# Same code exists on App, AppCommands, CommandManager
-
-	def __launch_file(self, *args, **kwargs):
-		raise NotImplementedError('launch_file')
-
-	def __open_file(self, *args, **kwargs):
-		raise NotImplementedError('open_file')
-
-	def __reference_file(self, *args, **kwargs):
-		raise NotImplementedError('reference_file')
-
-	def __reference_workfile(self, *args, **kwargs):
-		raise NotImplementedError('reference_workfile')
-
-	def __reference_default(self, *args, **kwargs):
-		raise NotImplementedError('reference_default')
-
-	def __reference_pubfile(self, *args, **kwargs):
-		raise NotImplementedError('reference_pubfile')
-
-	def __unload_reference(self, *args, **kwargs):
-		raise NotImplementedError('unload_reference')
-
-	def __load_reference(self, *args, **kwargs):
-		raise NotImplementedError('load_reference')
-
-	def __remove_reference(self, *args, **kwargs):
-		raise NotImplementedError('remove_reference')
-
-	def __register_existing_file(self, *args, **kwargs):
-		raise NotImplementedError(HOOKS.register_existing_file)
-
-	def __save_snapshot(self, *args, **kwargs):
-		raise NotImplementedError('save_snapshot')
-
-	def __publish(self, *args, **kwargs):
-		raise NotImplementedError('publish')
-
-
-class AppCommands(object):
-	"""
-	Just testing the following to see how it looks - not in use yet.
-	Same code exists on App, AppCommands, CommandManager
-	"""
-	def __init__(self, app):
-		self.app = app # dont connect
-		isinstance(self.app, PublishApp)
-		self._commands = app._commands
-
-	def _execute_integrator_command(self, operation, filepath=''):
-		args =  {'filepath': filepath or self.app.context.filepath,
-		         'context': self.app.context}
-		return self.app._commands._execute_command(operation, filepath,
-		                                           self.app.context)
-
-
-	def register_custom_file(self, **kwargs):
-		#self._log.info('')
-		message = ("Are you sure you want to register the file '%s'."
-		           "\n\nThe pipeline step will be set to '%s' (select a"
-		           " different step in the main file list first to change this)"
-		           ) % (kwargs['files'][0].replace('\\','/'), self.app.context.step)
-		reply = self.app.gui.show_question(message, 'Register Custom File')
-		if reply:
-			args =  {'filepath': filepath or self.app.context.filepath,
-                     'context': self.app.context}
-			return self.app._commands._execute_command(operation, filepath,
-			                                           self.app.context)
-
-	def launch_file(self, *args, **kwargs):
-		raise NotImplementedError('launch_file')
-
-	def open_file(self, *args, **kwargs):
-		raise NotImplementedError('open_file')
-
-	def reference_file(self, *args, **kwargs):
-		raise NotImplementedError('reference_file')
-
-	def reference_workfile(self, *args, **kwargs):
-		raise NotImplementedError('reference_workfile')
-
-	def reference_default(self, *args, **kwargs):
-		raise NotImplementedError('reference_default')
-
-	def reference_pubfile(self, *args, **kwargs):
-		raise NotImplementedError('reference_pubfile')
-
-	def unload_reference(self, *args, **kwargs):
-		raise NotImplementedError('unload_reference')
-
-	def load_reference(self, *args, **kwargs):
-		raise NotImplementedError('load_reference')
-
-	def remove_reference(self, *args, **kwargs):
-		raise NotImplementedError('remove_reference')
-
-	def register_existing_file(self, *args, **kwargs):
-		raise NotImplementedError(HOOKS.register_existing_file)
-
-	def save_snapshot(self, *args, **kwargs):
-		raise NotImplementedError('save_snapshot')
-
-	def publish(self, *args, **kwargs):
-		raise NotImplementedError('publish')
 
 
 def screenGrab(APPX, entities):

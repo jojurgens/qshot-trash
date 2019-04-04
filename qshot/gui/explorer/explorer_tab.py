@@ -70,9 +70,11 @@ class ExploreTab(tabs.PagePanel):
 			self.contextLabel.setStyleSheet(css)
 			self.contextLabel.setText(text)
 
-	def loadPanel(self, page_type, data, what):
+	def loadPanel(self, page_type, parentPageData, what, secretArg):
+		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
 		def LOAD(*args, **kwargs): # breakpoint hack
 			self.content.set_shitfucker(*args, **kwargs)
+		data = parentPageData
 
 		if page_type=='Task':
 			if data[0]['link_type']=='Shot':

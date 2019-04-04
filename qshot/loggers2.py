@@ -215,7 +215,7 @@ def getLogger(name, level=0):
 		logger.setLevel(level)
 	LOGGERS[name] = logger
 	return logger
-getLogger= getLogger
+register_logger= getLogger
 LOADLOG = getLogger('qshot.LOADING.load')
 
 def getLogName(path):
@@ -237,7 +237,7 @@ def getLogName(path):
 	#		path2 = path2.split('/%s/' % thing)[-1]
 	#		print '.'+thing+path2.replace('/','.')
 	return path2.replace('/','.')
-getLogName = getLogName
+get_logname = getLogName
 
 def setLevel(level):
 	QSHOT_LOGGER.setLevel(level)
@@ -278,7 +278,9 @@ def showWindow(level=NAG):
 	import qshot
 	import subprocess
 	addSocketHandler()
-	subprocess.Popen('"%s" "%s/logview/MAIN.pyw"' % (qshot._PYTHONW, qshot.ROOT_EXTERNAL))
+	cmd = '"%s" "%s/logview/MAIN.pyw"' % (qshot._PYTHONW, qshot.ROOT_EXTERNAL)
+	print(cmd)
+	subprocess.Popen(cmd)
 	setLevel(NAG)
 
 def chooseLevel(logger, tm, treshold=0.5):

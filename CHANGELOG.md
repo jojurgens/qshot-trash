@@ -1,49 +1,224 @@
-﻿* Added colkey step
-* Kongsberg thumbnail hack
+﻿
 
-* Versions/Rv/Qube
-  - Removed QFile02 playback hack
-  - Fixed version['path_proxy'] error that killed Rv playback
-  - 5 digit padding on frame numbers
+3.0-Maya-beta15
+-----------------------
+
+**QPublish**
+
+* PublishEvent thumbnail fix - put in project folder and have subfolders for every 1000 id
+* Show save prompt when registering files (Removed svnSave)
+* Store QPublish message with PublishEvents
+* Appearently the Save Scene checkbox was removed from the gui at some point
+
+
+**Misc**
+
+* Wing 7 fix
+* qfile01 > qfile02 fixes
+* Use env var ASPECT_RATIO for Maya camera aspect ratio
+* Removed command methods on App, and App.cmd > AppCommands
+* Removed a giga amount of trash
+
+3.0-Maya-beta14
+-----------------------
+
+* PublishEvent thumbnail fix - put in project folder and have subfolders for every 1000 id
+
+3.0-PySide2-beta13
+-----------------------
+**beta13g** (2019.01.27)- QCut Knutsen fix
+**beta13f** (2019.01.25)- use PySide2 in Maya2019
+**beta13e** (2019.01.15)
+**beta13d** (2018.12.06)
+**beta13c** (2018.12.05)
+**beta13**  (2018.11.22) - QLoad 2.3
+**beta12b** (2018.09.17)
+
+-------------------
+2.7.8
+* TaskStatus fixes
+* Much improved status groups - use lists of Status instances.
+  Use same code for taskfilters and TaskStatus window
+* Avoid Render page fail when importing Qube fails
+* SideBar SeqList - menu for selecting by seq type
+* Better mail error handling
+
+
+March 13, 2019
+* Make WishList a default status on all projects
+* Downported fixes from dev:
+  - version_comp_output BooleanConfig
+  - Gallery - self.toolBar.getGalleryToolbarFilters()
+  - Gallery loader - don't die if no conditions
+  - Shot toolbar: Fixed open_dir_command
+  - Page._after_page_selected() no silly setUrl argument
+  - SubTabs: Try/except self.signal_subTabSelectionChanged.emit
+  - Fixed indentation error in lib.debug.wing()
+  - Added setLevel() methods to FakeLogger
+  - submit_qube use UNC path (\\qfile02\pipeline\pipeline\qscripts\studio\studio_1.0\studio)
+
+
+3.0 beta 46
+-------------------
+March 2019
+
+**GUI**
+* Load tabPanels when shown and when tab selection changed
+* Fixed error in Show History command and history query
+* Added some widgets - radioButton, TextBrowser, DialogButtonBox
+* Hide StepCombo on Seq page
+* Mega update `copyData`, with dialog (merged from Master/2.7.7)
+* Combine and use TaskFilters constant in box configs, and when getting filters
+* `Page.addImage()` - use parent page selection when dropping on subtab
+* Clean Task SideBar loading, applying prefs/bookmarks
+* Cleaned Task SideBar loading
+* Fixed auto-setting task filterbox height
+* Fixed `selectRowsById`
+* fixed loading Shot Details form
+* Getting users by step is sloooow
+* Secret arg to SubTab loadPanel()
+* Qtray
+  - Save/restore QLaunch settings
+  - Added Maya Beta button (uses studio-dev)
+  - qstart - use new system
+
+**API**
+* Started system fr processing events with plugins
+* Deleted *api.activity*
+* Cleanup Activity batch_update - gonna make cron tasks
+* Started send_publish_mail.py
+* Fixed filtering versions by shots/tasks
+* Fixed filtering versions by shot tasks
+* Getting users by step is sloooow
+* qshot.config.gui
+* Cleanup qshot.config.debug2/beta
+
+**PATHS**
+* Fixed `version['path_proxy']` error that killed Rv playback
+* 5 digit padding on frame numbers
+
+**QUBE**
+* Use LAST qube_cache activity to get sync point (previous one got locked in db)
 * Mega update Qube agenda statistics extractor genie
-* Qube requirements = 'host.os=winnt'
+
+**REFACTOR**
 
 * App code cleanup
   - Split application.App/Gui
-  - Deleted old App methods
-  - Moved core/base_application.py > ms_project_sync/app_base.py
+  - Deleted old App methods.
+    dbconfig, `__saveSettings`, `__restoreSettings`, `gui.register_app`,
+    `gui.register_widget`, `gui.qapplication`, `gui.build_reload_button`/`wing_button`,
+    `App.exec_()`
+  - Moved *core/base_application.py* > *ms_project_sync/app_base.py*
+* Renamed stuff
+  - `FILTERS_CHANGED` > `filtersChanged`
+  - ToolBar methods - `add_items_first` > `_addToolBarItemsFirst`,
+  `add_items` > `_addToolBarItems`, `add_last` > `_addLastItems` (find usages helpers)
+  - Renamed classes
+* Deleted stuff
+  - Removed trash from *qshot/lib* scripts
+  - Deleted *lib/_qscripts_config.py, _qrender_config.py, _error_handling_test.py*
+  - Extracted method getter to separate method
+  - mdkir, mkfile etc unit tests
+  - Improve/test path2str
+  - *lib/error_handling.py*
+** Debugging**
+  - Cleanup `CatchErrorContext`
+  - Added `DEBUG2` log level
+  - Make Rollbar work when running *qshot_main.pyw*
+  - core.support.DebugHelpers
+  - Cleaning `SecToStr`/`TimeString` (Struggling with microseconds)
+  - Cleanup `CatchErrorContext`
 
-* Gui
-* Load panel when shown, and when switching subtabs
-* Clean Task SideBar loading, applying prefs/bookmarks
-* Fixed auto-setting task filterbox height
-
-* Debugging
-* Deprecated lib/error_handling.py
-* Cleanup CatchErrorContext
-* logging
-* Added DEBUG2 log level
-* Make Rollbar work when running qshot_main.pyw
-
-
+**Misc**
+* Added `colkey` step
+* Kongsberg thumbnail hack
+* Versions/Rv/Qube
+  - Removed QFile02 playback hack
+  - Fixed `version['path_proxy']` error that killed Rv playback
+  - 5 digit padding on frame numbers
+* Mega update Qube agenda statistics extractor genie
+* Qube requirements = 'host.os=winnt'
 * TextDialog
-* Save/restore QLaunch settings
-* Added Maya Beta button (uses studio-dev)
-* Logging
-* Renamed FILTERS_CHANGED > filtersChanged
-* mdkir, mkfile etc unit tests
-* Improve/test path2str
-* qstart - use new system
-* rn
-* fixed loading Shot Details form
-* Fixed selectRowsById
-* core.support.DebugHelpers
-* Getting users by step is sloooow
-* Removed trash from qshot/lib scripts
-* Deleted lib/_qscripts_config.py, _qrender_config.py, _error_handling_test.py
-* Cleaning SecToStr/TimeString
-* SeqToStr - Struggling with microseconds
-* Secret arg to SubTab loadPanel()
+
+PLAYLIST BRANCH
+------------------------------
+
+* Auto add unknown page types to `PageManager.pages`
+* ProjectNavBar class (based on deprecated `_HeaderButtons` class); adding
+  Editorial and Review pages. The navbar contents are built along with Header,
+  but we're gradually moving functionality to this class. This will eventually
+  become a QWidget
+* Sidebar fixes
+* Editorial branch Sidebar incompatibilities
+* **PUBLISH 3.0-beta42 to Carl (editorial hallelujah)**  (2018-10-26)
+* Import editorial, versioning, create playlist/cutlist WORKS
+* Show task columns in PlayList grid
+* Show version and cutlist data in PlayItem grid
+* Added Cutlist & CutItem tables
+* EditVersion table
+* Extracted main menu to separate class (hacky)
+* import Edit bloody WORKS (update Sabeltan q014.0)
+* Funky editorial import hooked up to PlayLists
+* Merge branch 'editorial' into 'playlist'
+* OpenTimelineIO test
+* `_add_stuff_to_versions()` - Gather various behind-the-scenes setting of data
+  on version in one place.  Used by ``ShotVersions``, ``READ_find_versions`` 
+  and ``find_playlist``.
+* PlayList Rv playback
+* Load playlists with filters and merged versions and all
+* Sidebar Seqlist - reuse on Playlist/Review. More generic naming (entities, not sequences, etc)
+* SideBarGui.setBoxDefaults()
+* Playlist
+* Added findColumn, insertColumns methods
+* Extracted editorial columsn to separate method
+* PLAYLIST GUI (2018-10-22)
+
+* START PLAYLISTS  (2018-10-19)
+
+EDITORIAL BRANCH
+* Start Editorial branch  (October 17 2018, merged with PlayList branch October 23)
+
+* Import Editorial cleaning
+* Versioning edits kind'a works (very basic)
+* Added create_new_shots option
+* ** MegaCleaned Export Movies
+* Removed batch option (submit individual jobs)
+* Deleted submit_rvio_to_qube()  - Submits individual Rvio jobs to Qube()
+* Execute Rvio conversion locally
+* Deleted submit_rvio_batch.py - some aborted refactor (I think)
+* Deleted export_shots_to_mov_gui.pyw, export_shots_to_mov_ui.py,
+  export_shots_to_mov.ui - apps/footage/scan_footage.py has much newer code
+* Moved rvio session templates to separate file
+* Import Edit - multiple versions WORKS
+* Thumbnail cleanup
+* Import Edit major cleaning
+* Cleanup getting/creatting database records
+* Logging / Jupyter tables
+* qshot.STORAGE
+
+
+
+
+
+
+
+
+
+
+
+
+
+2.7.7
+================
+February 2019
+
+* Submit slap comp command
+* Much improved copy rowdata, with gui
+* Added some widgets - radioButton, TextBrowser, DialogButtonBox
+* Add Qube id to version when avilable as env var (script run by Qube postflight)
+* Shot/Nuke menu support multiple selected shots
+* Purge frames cleaning - purging to qfile02
 
 3.0 beta 45
 ==================================================

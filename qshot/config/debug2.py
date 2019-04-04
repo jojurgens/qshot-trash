@@ -1,5 +1,5 @@
 import os as _os
-from beta import *
+from beta import API_REORGANIZE
 from qshot.startup import DEV as _DEV, LOCATION as _LOCATION
 
 

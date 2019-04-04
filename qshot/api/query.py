@@ -471,9 +471,8 @@ COLUMNS = {
 
     'Version.newest':      m.Version.newest,
     'Version.oldest':      m.Version.oldest,
-    'Version.days':        m.Version.days,
+    #'Version.days':        m.Version.days,
     'Version.missing_frameranges': m.Version.missing_frameranges,
-    'Version.days':        m.Version.days,
     'Version.size':        m.Version.size,
     'Version.length':      m.Version.length,
 

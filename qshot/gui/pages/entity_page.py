@@ -33,7 +33,7 @@ _time_load = _timing._time_load
 
 # todo:
 # REMOVE signal_set_task_value, set_task_multiple_values, etc
-# RENAME get_selected_entities, custom_filter
+# RENAME get_selected_entities
 # MOVE selectRows
 class LoadManager(object):
 	_log    = _loggers.getLogger(_LOGNAME+'.LoadManager')
@@ -115,6 +115,8 @@ class LoadManager(object):
 
 	def loadSubtabs(self, rows):
 		self._loadlog.debug('call load on subtabs')
+		if self.page.sub_tabs is None:
+			return
 		if not rows:
 			self._loadlog.debug('call clear on subtabs')
 			self.page.sub_tabs.clearTabs()
@@ -129,8 +131,7 @@ class LoadManager(object):
 
 		if not self.page.GUI.isSubTab() and self.page.sub_tabs:
 			self.page.sub_tabs.clearTabs()
-			self.page.sub_tabs.loadVisibleTabs(
-			    rows,self.page.projectname, seqname='', what='')
+			self.page.sub_tabs.loadVisibleTabs(rows)
 
 		if self.page.rightPane:
 			self.page.rightPane.loadVisibleTabs(rows)
@@ -276,21 +277,14 @@ class EntityPage(object):
 		self.app18 = qshot.core.connect_app2018(self, APPX, 'Page')
 		isinstance(APPX, qshot.application.QshotApp)
 
-		self._app_id = app_id # deprecating
 		self.objectName2018 = QtGui.setObjectName2018(self, objectName2018)
 
-		# Don't think this matters - self.app18.global_config will have changed after restart
-		##if config_global and config_global is not self.app18.global_config:
-		##	warnings.warn(qshot.exc.ArgumentError('config_global'))
-
-		#app_id = self.app18.__id__
 		config_global = self.app18.global_config
 
 		isinstance(self.app18, qshot.core.Application)
 
 		# Store references to windows that are children of this page
 		self._pageWindows = {}
-
 
 		self.project = project
 		self.projectname = project['code'] if project else ''
@@ -615,42 +609,54 @@ class EntityPage(object):
 		return [row.sourcedata for row in rows]
 	get_selected_entities = selectedEntities
 
-	def custom_filter(self):
+	def hasCustomFilters(self):
 		if hasattr(self, 'sidebar') and hasattr(self.sidebar, 'custom_search'):
 			return self.sidebar.custom_search.text()
 
-	def hide_rows(self, ids=None, selected=False):
-		sbar = self.sidebar
-		if not sbar or not hasattr(sbar, 'customSearch'):
-			return
-		if ids:
-			print 'hide_rows() sksdkjskjskjskjf'
+	def hideRows(self, ids=None, selected=False):
+		searchWidget = self.sidebar.customSearch
+		#sbar = self.sidebar
+		#if not sbar or not hasattr(sbar, 'customSearch'):
+		#	return
+		#if ids:
+		#	print 'hideRows() sksdkjskjskjskjf'
 		selected_ids =  [x['id'] for x in self.get_selected_entities()]
 		unselected_ids = [x['id'] for x in self.ENTITY_LIST2\
 		                  if x['id'] not in selected_ids]
 
 		if selected:
-			sbar.customSearch.lineEdit.setText('id:%s' % ','.join(map(str,unselected_ids)))
-			sbar.customSearch.checkBox.setText('Selected Hidden')
+			self.setCustomSearch('id:%s' % ','.join(map(str, unselected_ids)),
+			                     'Selected Hidden')
 		else:
-			sbar.customSearch.lineEdit.setText('id:%s' % ','.join(map(str,selected_ids)))
-			sbar.customSearch.checkBox.setText('Show Selected Only')
+			self.setCustomSearch('id:%s' % ','.join(map(str,selected_ids)),
+			                     'Show Selected Only')
 
-		sbar.customSearch.setVisible(True)
-		sbar.customSearch.checkBox.setChecked(True)
-		sbar.accordion_widget.setEnabled(False)
-		sbar._emit_filters_changed()
+	def setCustomSearch(self, text, label='Custom Search'):
+		"""
+		Normally, this will activate the custom search functionality on the
+		sidebar, but if text is ``selectSequences``, we select the specified sequences in
+		the sidebar's seqlist instead."""
+		self._loadlog.debug(text)
+		searchWidget = self.sidebar.customSearch
+		import qshot.gui.sidebar.sidebar as sb
+		isinstance(searchWidget, sb.CustomSearchWidget)
+		searchWidget.setActive(state=True, text=text, label=label)
 
-	def setCustomSearch(self, text):
-		bar = self.sidebar
-		if not bar or not hasattr(bar, 'custom_search_checkbox'):
-			return
-		bar.custom_search_checkbox.setVisible(True)
-		bar.custom_search.setText(text)
-		bar.custom_search_checkbox.setText('Custom Filter')
-		bar.custom_search_checkbox.setChecked(True)
-		bar.accordion_widget.setEnabled(False)
-		bar._emit_filters_changed()
+	def setSelectedSequences(self, sequences, shot_ids=None, **swallow):
+		#seqs = [q for q in args['sequences']]
+		page = self
+		page.sidebar.gui.clearGuiFilters()
+		page.sidebar.accordions['seqlist'].setShowClearButton(True, repaint=True)
+
+		page.sidebar.boxes['seqlist'].content.selectEntListShit(sequences)
+		filters = page.getPageFilters('load')
+		page.loadManager.gigaLoad(caller='setSelectedSequences')
+		if shot_ids:
+			page.pageGrid.viewManager.selectRowsById(shot_ids,
+		                                             emit_selection_changed = True,
+		                                             highlight = 1000,
+		                                             highlightColor = (56,132,54))
+			#modelIndexes = page.pageGrid.VIEW.getSelectedIndexes()
 
 	def setUrl(self, url):
 		sbar = self.sidebar
@@ -792,6 +798,7 @@ class EntityPage(object):
 		"""
 		Called when Controller.signal_afterGridSelectionChanged is emitted.
 		Loads the DetailsTab if required, The same signal is picked up by MainWindow"""
+		qshot.RAISE_HELL('Page.afterGridSelectionChanged')
 		self._log.info('afterGridSelectionChanged start')
 		sourceRows = gridSelectionData[qgconst.SL_ROWDATA]
 		if not sourceRows and hasattr(self, 'PARENT_DETAILS_PAGE'):
@@ -821,21 +828,6 @@ class EntityPage(object):
 
 		self.widget.signal_view_selection_changed_DATA.emit(self, view, items)
 		self._log.info('afterGridSelectionChanged done')
-
-
-	def set_load_id(self, selectedEntities):
-		if not selectedEntities:
-			self.LOAD_ID = str(ttm())
-			return
-
-		selectedEntities = selectedEntities[0]
-		page_or_tab = ['page','subtab'][self.GUI.sub_tabs is not None]
-		self.LOAD_ID = '%s/%s(%s) %s/%s %s' % (self.config_page['page_type'],
-				                               self.objectName2018,
-				                               page_or_tab,
-				                               selectedEntities['entity_type'],
-				                               selectedEntities['id'],
-				                               ttm())
 
 	def afterGridSelectionChangedSlot(self, gridSelectionData):
 		"""
@@ -873,11 +865,6 @@ class EntityPage(object):
 				import qshot.sm.gui.shotform_scratch as details_scratch
 				details_scratch._after_grid_selection_changed(self, view, rows)
 				return
-		try:
-			self.set_load_id(rows)
-		except Exception as err:
-			print 'Failed to set load_id', repr(err)
-			self.LOAD_ID = None
 
 		if self.GUI.sub_tabs or self.rightPane:
 			if self.page_type=='PublishFile':
@@ -930,14 +917,14 @@ class EntityPage(object):
 
 		# ----------------------------------------------------------------------
 		# Do initial load (if needed)
-		if setUrl:
-			self.setUrl(setUrl)
-		else:
-			initial_load_ok = True
-			if kwargs.get('cancel_initial_load'):
-				initial_load_ok = False
-			if self._internal['initialLoadDone']:
-				initial_load_ok = False
+		##if setUrl not in  (None, '', 'setUrl'):
+		##	self.setUrl(setUrl)
+		##else:
+		initial_load_ok = True
+		if kwargs.get('cancel_initial_load'):
+			initial_load_ok = False
+		if self._internal['initialLoadDone']:
+			initial_load_ok = False
 
 		window = self.widget.parent().parent().parent()
 		if hasattr(window, 'BUILDING_WINDOW'):
@@ -1013,16 +1000,16 @@ class EntityPage(object):
 			self.notePanel()._on_hotkey_pressed(hotkey)
 
 		elif hotkey in ('Escape','Esc','esc'):
-			if hasattr(self, 'custom_filter') and self.custom_filter():
+			if hasattr(self, 'hasCustomFilters') and self.hasCustomFilters():
 				self.sidebar.clear_custom_search()
 			elif hasattr(self, 'pageGrid'):
 				self.pageGrid.clearSelection(True)
 
 		elif hotkey=='Backspace':
-			self.hide_rows(selected=True)
+			self.hideRows(selected=True)
 
 		elif hotkey=='Ctrl+Backspace':
-			self.hide_rows(selected=False)
+			self.hideRows(selected=False)
 
 	def _command_delegator2(self, operation):
 		args = {'entities': self.selectedEntities(),

@@ -101,7 +101,7 @@ class DatabaseConfig(object):
 
 			mysql_test_database = False
 			# Jo's home machine
-			if os.getenv('USERDOMAIN', '') == 'JOJU': # joju at home
+			if os.getenv('USERDOMAIN', '') in ('DESKTOP-4HAL1UE', 'JOJU'): # joju at home
 				# apache: 81/a
 				self._mysql_hostname = 'localhost'
 				self._mysql_user = 'root'

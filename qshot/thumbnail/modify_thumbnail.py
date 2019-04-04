@@ -5,7 +5,7 @@ import warnings
 
 import qshot
 from qshot import Path
-from qshot.core import extract_thumbnail
+from qshot.thumbnail import extract_thumbnail
 import qshot.config as CONFIG
 import qshot.api as api
 

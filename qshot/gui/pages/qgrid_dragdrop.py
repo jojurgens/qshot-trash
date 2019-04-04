@@ -1,6 +1,6 @@
 from qshot import Path
 from qshot import api
-from qshot.core import extract_thumbnail
+import qshot.thumbnail
 import qshot.gui.pages.entity_page as pag
 
 if 1:
@@ -117,11 +117,13 @@ if 1:
 			self.show_error(message, 'Error')
 			return
 
-		if (not self.current_entities or len(self.current_entities) != 1)\
+		if (not self._parentEntities or len(self._parentEntities) != 1)\
 		   and not link_type == 'Project':
-			message =  ['No asset','Multiple assets'][len(self.current_entities)>1] + ' selected.\n'
-			message += 'Select a single asset before adding files'
-			self.app18.gui.show_error(message, 'Nope, can\'t do, sorry')
+			ent = self.page_type.lower()
+			message =  ('No %s' % ent) if len(self._parentEntities)==1 else ('Multiple %ss'%ent)
+			message += (' selected.\n'
+			            'Select a single %s before adding files') % ent
+			self.app18.gui.show_error(message, 'Can\'t add item')
 			return
 
 		if link_type=='Project':
@@ -377,7 +379,7 @@ def __qgrid_dragFile(entity_type, what, entities, mimeData):
 			#version = entity['version_latest']
 			if 'thumbnail' not in version:
 				try:
-					version['thumbnail'] = extract_thumbnail(version)
+					version['thumbnail'] = qshot.thumbnail.extract_thumbnail(version)
 				except:
 					return
 			if not version['thumbnail']:

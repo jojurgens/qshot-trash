@@ -139,7 +139,7 @@ def save_agenda_csv(qubejobs, filepaths, updated_after=None, ids=None):
 	for csvfile in filepaths:
 		Path(csvfile).parent.mkdir()
 		with open(csvfile, 'w') as csvfile:
-			# csvfile = r'\\qfile01\feature\kutoppen\.config\qube_agendas\agendas.csv'
+			# csvfile = r'\\qfile02\kutoppen\.config\qube_agendas\agendas.csv'
 			writer = csv.DictWriter(csvfile, columns)
 			writer.writeheader()
 			for row in rows:
@@ -150,5 +150,5 @@ def save_agenda_csv(qubejobs, filepaths, updated_after=None, ids=None):
 if __name__=='__main__':
 	tm = time.time()
 	agendas = save_agenda_csv(None, [r'C:\qvisten_pipeline\qshot-stable-3\qshot\apps\pivot\static\flexmonster\agendas.csv',
-	                                 Path(r'\\qfile01\feature\kutoppen\.config\qube_agendas\agendas.csv').append_date(now=True)])
+	                                 Path(r'\\qfile02\kutoppen\.config\qube_agendas\agendas.csv').append_date(now=True)])
 	print 'Saved %i agendas in %s sec' % (len(agendas),round(time.time()-tm, 3))

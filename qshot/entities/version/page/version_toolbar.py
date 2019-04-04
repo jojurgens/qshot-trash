@@ -1,11 +1,12 @@
 import qshot
+import qshot.icons2 as qicons
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
+import qshot.qt.qtwidgets2 as qtw
 import qshot.gui.toolbar3 as tb3
 import qshot.gui.pages.playback as playback
 import qshot.config.tasks as config_tasks
 import qshot.gui.widgets.statusCombo as statusCombo
-
 from qshot.loggers2 import getLogger, getLogName
 _LOGNAME = getLogName(__file__)
 
@@ -34,6 +35,12 @@ class ToolBar(tb3.ToolBar,
 		else:
 			self.stepCombo = None
 
+		qth.createSpacer(self.mainLayout, 10, 1, False)
+		self.renderDialogButton = \
+		    qtw.PushButton(self, 'Renders',
+		                   icon=qicons.apps.qube,
+		                   clicked = lambda *x: self.signal_command.emit('showRenderDialog', {}),
+		                   parentLayout=self)
 		qth.createSpacer(self.mainLayout, 10, 1, True)
 
 	def addStepCombo(self):

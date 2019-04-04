@@ -53,29 +53,26 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		if not self.parent_is_subtab():
 			if data['linked_entity_type'] == 'Shot':
 				self.makeAction("Jump to ShotList",
-					            self.jump_to_shotlist,
+					            self.goToShotPage,
 					            icon = qicons.arrow.thin_right_12)
 		self.addSeparator()
 
-	def jump_to_shotlist(self, *x):
+	def goToShotPage(self, *x):
 		import qshot.sql.helpers as sqh
-		shotnames = [q.sourcedata['link_code'] for q in self.selected] # BROKEN!
-		query = ('SELECT id from Shot '
+
+		shotnames = ['_'.join(q.sourcedata['link_code'].split('_')[:2])
+		             for q in self.selected]
+		query = ('SELECT id, sequence_id from Shot '
 		         'WHERE code IN (%s) GROUP BY id') % str(map(str, shotnames))[1:-1]
-		shot_ids = [x['id'] for x in sqh.execute(query)]
+		shots = sqh.execute(query)
 
-		self.signal_command.emit('jump_to2', {'what': 'Shot',
-		                                     'shot_ids': shot_ids})
-
-	def load_siblings(self, *x):
-		shot_ids =  [s.sourcedata['shot_id'] for s in self.selected]
-		sidebar = self.parentPage.sidebar
-		sidebar.customSearch.checkbox.setVisible(True)
-		sidebar.customSearch.setVisible(False)
-		sidebar.customSearch.setText('shot_id:%s' % ','.join(map(str,shot_ids)))
-		sidebar.customSearch_checkbox.setChecked(True)
-		sidebar.accordion_widget.setEnabled(False)
-		sidebar._emit_filters_changed()
+		shot_ids = list(set([s['id'] for s in shots]))
+		seq_ids  = list(set([s['sequence_id'] for s in shots]))
+		if shot_ids:
+			self.signal_command.emit('setSelectedSequences',
+				                     {'jumpToPage': 'Shot',
+				                      'shot_ids': shot_ids,
+				                      'sequences': seq_ids})
 
 	def openCloseCommand(self, what):
 		note_ids = [x['id'] for x in self.selectedEntities()]

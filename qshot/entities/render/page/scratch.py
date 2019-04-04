@@ -4,14 +4,13 @@ import MySQLdb
 
 import qshot
 import qshot.sql.helpers as sqh
-import qshot.programs.qube.qube_db as qdb
 from decimal import Decimal
 import qshot.loggers2 as _loggers
 LOG = _loggers.getLogger(_loggers.getLogName(__file__))
 
 import qshot.api as api
 from qshot.api.find import find
-
+import qshot.programs.qube._qb
 from qshot.qt import QtGui, QtCore, Qt
 
 
@@ -57,7 +56,16 @@ def getfuckingQubeFilters(self, caller='', resolveShots=None):
 
 	rbox = self.boxes['rendertype']
 	rendertypes = [x.text() for x in rbox.listWidget.selectedItems()]
-	if rendertypes:
+	if rendertypes==['* All Renders']:
+		types = [r for r in self.renderTypes if r.startswith('render')]
+		conditions['conditions'].append(['rendertype', 'is', types])
+	elif rendertypes==['* All Full Renders']:
+		types = [r for r in self.renderTypes
+		         if r.startswith('render')
+		         and r not in ('render_preview', 'render_still',
+		                       'render_test', 'render_main')]
+		conditions['conditions'].append(['rendertype', 'is', types])
+	elif rendertypes:
 		conditions['conditions'].append(['rendertype','is',rendertypes])
 	if conditions['conditions']:
 		project_id = self.config_page['project']['id']
@@ -66,28 +74,29 @@ def getfuckingQubeFilters(self, caller='', resolveShots=None):
 	else:
 		return {}
 
-
-##	filters = {}
-##	if condition_groups:
-##		filters['conditions'] = make_condition(condition_groups)
-##	return filters
-
-def loadSubTab(self, entities, arnold_only=True, last_7_days=False, limit_shots=None):
-	LOG.info('Load renders %s')
-	#filters = filters or {}
+def loadSubTab(self, entities, arnold_only=True, exclude_preview=False,
+               exclude_failed=False, last_7_days=False, limit_shots=None):
+	LOG.info('Load renders')
 	if limit_shots:
 		entities = entities[:limit_shots]
+	if not entities:
+		self.clear()
+		return
 
-	filters = [['shot_id','is', [x['id'] for x in entities]]]
+	if entities[0]['entity_type']=='Version':
+		filters = [['version_id','is', [x['id'] for x in entities]]]
+	else:
+		filters = [['shot_id','is', [x['id'] for x in entities]]]
 
 	if arnold_only:
-		filters.append(['rendertype','is',['render',
-		                                   'render_extra',
-		                                   'render_main',
-		                                   'render_preview',
-		                                   'render_still',
-		                                   'render_test']])
-		filters.append(['name','contains', '(arnold'])
+		filters.append(['rendertype','startswith','render'])
+	if exclude_preview:
+		filters.append(['rendertype','is_not','render_preview'])
+	if exclude_failed:
+		filters.extend((
+		        ['status','is', ['complete','running']],
+		        ['complete', 'is_not', 0],
+		        ['status_override','is_not', 'ignored']))
 
 	if last_7_days:
 		date = (dt.datetime.now() - dt.timedelta(days=7)).date()
@@ -107,7 +116,11 @@ def loadSubTab(self, entities, arnold_only=True, last_7_days=False, limit_shots=
 	if not jobs:
 		self.clear()
 	else:
-		return cleanupResult(self, jobs)
+		return cleanupResult(jobs, callback=lambda jobs: _loadCallback(self, jobs))
+
+def _loadCallback(self, jobs):
+	pageGrid = self.pageGrid if hasattr(self, 'pageGrid') else self.PAGEDADDY.pageGrid
+	pageGrid.LOADER.fillGrid(jobs, emit_selection_changed=True, caller='Render Page.load')
 
 def loadMainRenderPage(self, conditions):
 	# ugly hacking
@@ -134,9 +147,9 @@ def loadMainRenderPage(self, conditions):
 	if not jobs:
 		self.PAGEDADDY.clear()
 	else:
-		return cleanupResult(self, jobs)
+		return cleanupResult(jobs, lambda jobs: _loadCallback(self, jobs))
 
-def cleanupResult(self, jobs):
+def cleanupResult(jobs, callback=None):
 	"""Fill in some more info about each job from Qube's pfx_dw.job_fact table"""
 	# TODO: This should be done by RenderJob api.entity
 	# Fill in some more info about each job from Qube's pfx_dw.job_fact table
@@ -186,6 +199,8 @@ def cleanupResult(self, jobs):
 						'cpu_hours': None,
 						'cpu_avg': None,
 						'work_avg': None})
+	if callback:
+		callback(jobs)
 
 	""" QS3 - just removed in Qs2
 	rendertypes = {
@@ -217,9 +232,9 @@ def cleanupResult(self, jobs):
 		job['projectname'] = 'projectname'
 		job['entity_type']= 'Render'\
 	"""
-	# Jesus, this is ugly. Refactor piled on top of refactor.
-	pageGrid = self.pageGrid if hasattr(self, 'pageGrid') else self.PAGEDADDY.pageGrid
-	pageGrid.LOADER.fillGrid(jobs, emit_selection_changed=True, caller='Render Page.load')
+##	# Jesus, this is ugly. Refactor piled on top of refactor.
+##	pageGrid = self.pageGrid if hasattr(self, 'pageGrid') else self.PAGEDADDY.pageGrid
+##	pageGrid.LOADER.fillGrid(jobs, emit_selection_changed=True, caller='Render Page.load')
 
 
 def get_job_facts(jobs):
@@ -238,7 +253,9 @@ def get_job_facts(jobs):
 	    DATE_FORMAT(FROM_UNIXTIME(`job_timecomplete`),'%Y-%m-%d') AS 'completed'
 	FROM job_fact
 	WHERE job_id IN ({0})""".format(','.join(map(str, [x['id'] for x in jobs])))
-
+	if not qshot.programs.qube._qb.ENABLE_QUBE:
+		return {}
+	import qshot.programs.qube.qube_db as qdb
 	pfx_jobfacts = qdb.execute_query(querystr, 'pfx_dw')
 	for job in pfx_jobfacts:
 		for k in ('work_avg','cpu_hours','cpu_avg'):

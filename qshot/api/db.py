@@ -2,11 +2,12 @@
 from __future__ import print_function
 __all__ = ['ConnectionWrapper',  'connect', 'execute']
 
-import time
+import os, time
 import datetime as dt
 import warnings
-import MySQLdb
-import MySQLdb.cursors
+if os.getenv('QSHOT_SQLITE') not in ('1', 'True'):
+	import MySQLdb
+	import MySQLdb.cursors
 
 import qshot
 _dbconfig = qshot.database_config

@@ -311,6 +311,7 @@ class AssetContextPaths(object):
 		return self.default_files(step)['dev'][0]
 
 
+
 def _handle_error(message, error_level='strict'):
 	if error_level=='interactive':
 		raw_input(message+'\n')

@@ -27,16 +27,12 @@ def WITH(x):
 class SideBar(QtGui.QWidget):
 
 	def __init__(self, parent, APPX):
-		#assert parent is not None
 		super(SideBar, self).__init__(parent)
-		#self._widget = QtGui.QWidget(self)
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'SideBar')
 		self.buildSidebar()
 
 	def buildSidebar(self):
 		project = self.appx.project
-		#if not project:
-		#	project = self.appx.default_project
 		self.projectButton = projectmenu.ProjectMenuButton(self)
 		if project:
 			self.projectButton.setProject(project['code'])
@@ -45,12 +41,8 @@ class SideBar(QtGui.QWidget):
 
 
 		self.assetList = SearchListWidget(self, self.appx)
-		##if WITH(self.assetList):
-		##	self.assetList.itemClicked.connect(lambda *x: self._onAssetListClicked(self.assetList, *x))
 		if project:
 			self.assetList.load(project['code'])
-			#
-		#self._log.debug('_buildSidebar done')
 		mainLayout = QtGui.QVBoxLayout(self)
 
 		if WITH(mainLayout):
@@ -211,7 +203,6 @@ class AssetTocWidget(xtree.XTreeWidget):
 
 			entities.append(self.lazyAssModelHack[key])
 
-		#print 'onSelectionChanged', len(items), entities
 		self.entitySelectionChanged.emit(entities)
 		super(AssetTocWidget, self).selectionChanged(*selection)
 
@@ -263,11 +254,6 @@ class QCustomDelegate (QtGui.QItemDelegate):
 
 					painter.drawPixmap(x, y, status_icon)      # asset icon
 					painter.drawText(x+20, y+12, data['code']) # text
-
-					# paint just asset icon on left, status  icon on right
-##					painter.drawPixmap(x, y, self.asset_icon) # asset icon
-##					painter.drawPixmap(rect.width(), y, status_icon) # status icon
-##					painter.drawText(x+20, y+12, data['code']) # text
 				elif key[0] == 'Shot':
 					painter.drawPixmap(x+12, y, qicons.shotgun.Shot.QPixmap)
 					painter.drawText(x+27, y+10, data['code'])

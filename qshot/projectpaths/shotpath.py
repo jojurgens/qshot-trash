@@ -6,6 +6,7 @@ from qshot.lib.qpath.qpath import FILETYPES_IMAGE
 from qshot.config import FEATURE, COMMERCIAL
 from qshot.programs.maya.scene import MayaScene as MayaScene
 PADDING = 5
+BLAST_TO_OUTPUT = os.getenv('BLAST_TO_OUTPUT', False)
 
 
 class SeqPath(Path):
@@ -80,7 +81,7 @@ class ShotPath(Path):
 			#return unicode.__new__(class_, unicode(path)[1:])
 		elif unc:
 			# hack, deal with it later
-			path = unicode(path).replace('N:/', '//qfile01/feature/')
+			path = unicode(path).replace('N:/', '//qfile02.qvisten.no/')
 			path = path.replace('/','\\')
 		return unicode.__new__(class_, unicode(path))
 
@@ -105,7 +106,7 @@ class ShotPath(Path):
 			path = path.split(self.projectname+'/', 1)[-1]\
 			           .split(self.projectname+'\\',1)[-1]
 		if self._options['unc']:
-			path = path.replace('N:', r'\\qfile01\feature')
+			path = path.replace('N:', r'\\qfile02')
 		path = Path(path)
 		path._args = args
 		path._template = template
@@ -116,7 +117,7 @@ class ShotPath(Path):
 		return self._resolve_path(pth)
 
 	def outdir(self, step, layer='', version=None, resolve=True,
-	           include_versiondir=False, **x):
+	           include_versiondir=False, force_outputdir=BLAST_TO_OUTPUT, **x):
 		"""
 		Get path to the various output folders. This is a custom hack that has
 		only been tested with Sabeltann.
@@ -130,9 +131,14 @@ class ShotPath(Path):
 		# This does NOT use the ProjectPaths templates. They're just ugly
 		# and disgisting when it comes to output paths
 		if step in ('layout', 'block', 'anim', 'comp'):
-			tpl = '{shotdir}/output_{step}'
-			if include_versiondir:
-				tpl += '/{version}'
+			if force_outputdir:
+				tpl = '{output}/{step}/{seq}/shots/{shot}'
+				if include_versiondir:
+					tpl += '/{version}'
+			else:
+				tpl = '{shotdir}/output_{step}'
+				if include_versiondir:
+					tpl += '/{version}'
 		elif step in ('render', 'assetsim'):
 			tpl = '{output}/{step}/{seq}/shots/{shot}'
 			if include_versiondir:
@@ -222,7 +228,6 @@ class ShotPath(Path):
 		return self.outdir(step, **kwargs) / 'cache'
 
 	def imgpath(self, step, layer='', version=None, renderpass='', ext='%s',
-	            framenum=None, padding=PADDING):
 		args = locals().copy(); args.pop('self')
 		pth = self.outdir(include_versiondir=True, **args)
 		if step not in ('layout', 'block', 'anim', 'comp', 'render'):
@@ -241,16 +246,17 @@ class ShotPath(Path):
 		return '{}/{}'.format(self.outdir_template(*args, **kw),
 		                      self.imgfile_template(*args, **kw))
 
-	def all(self, check_exists=False, filepaths=False, folders=True, **args):
+	def all(self, check_exists=False, filepaths=False, folders=True,
+	        force_outputdir=BLAST_TO_OUTPUT, **args):
 		steps = cnft.get_steps3('Shot', self.projectname)
 		data = odict(shotdir = self)
 
 		for step in steps:
 			if filepaths:
-				pth = self.imgpath(step, **args)
+				pth = self.imgpath(step, force_outputdir=force_outputdir, **args)
 				data['imgpath_'+step] = pth
 			if folders:
-				pth = self.outdir(step, **args)
+				pth = self.outdir(step, force_outputdir=force_outputdir, **args)
 				data['outdir_'+step] = pth
 
 		for step in steps:

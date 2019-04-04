@@ -861,7 +861,7 @@ def save_annotated_image(note, attachment, imagefile,
 	# save the attachment, oh but only if scribbling
 	if get_path_only:
 		import qshot.thumbnail as thm
-		tpaths = thm.thumbnail_path_2015('Note', note.projectname,
+		tpaths = thm.get_thumbnail_paths('Note', note.projectname,
 		                                 note.id, attached[0]['thumbnail_source'],
 		                                 annotated = True)
 		return tpaths['cache']

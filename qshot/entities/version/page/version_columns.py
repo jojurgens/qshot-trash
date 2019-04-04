@@ -5,7 +5,8 @@ import qshot.icons2 as qicons
 import qshot.config as CONFIG
 import qshot.qgrid2.delegates as qgrid_delegates
 import qshot.qgrid2.columns as qgrid_columns
-from qshot.entities.version.page.version_cell import VersionErrorsColumn, EntityCell, VersionMasterDelegate
+from qshot.entities.version.page.version_cell import (VersionErrorsColumn, EntityCell,
+                                                      VersionMasterDelegate)
 import qshot.entities.version.page.version_cell as version_cell
 import qshot.entities.shot.page.shot_columns as shot_columns
 import qshot.gui.columns.editorial_columns as editorial_columns
@@ -34,13 +35,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    # code              name   type       edit    config
 		    ('thumbnail',       '',    'filmstrip', False,  {'width':20}),
 		    ('id',              '',    'id',        False,  {'hidden': True, 'textColor': Color2('grey'), 'columnGroup':'Auditing'}),
-		    ('shot_id',         '',    'id',        True,   {'hidden': True, 'textColor': Color2('grey'), 'columnGroup':'Auditing'}),
+		    ('shot_id',         '',    'id',        True,   {'hidden': True, 'textColor': Color2('grey')}),
 		    ('sequence_id',     '',    'id',        True,   {'hidden': True, 'textColor': Color2('grey'), 'columnGroup':'Auditing'}),
 		    ('project_id',      '',    'id',        True,   {'hidden': True, 'textColor': Color2('grey'), 'columnGroup':'Auditing'}),
 		    ('current',         '',    'bool',      False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
 		    ('_thumbnail',      '',    'str',       False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
-		    ('age_difference',  '',    'int',       False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
-		    ('_id_passes',      '',    'str',       False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
 		    ('days',            '',    'int',       False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
 
 		    ('master',          '',    'bool',      True,   { 'cellDelegateClass':  VersionMasterDelegate,
@@ -96,15 +95,17 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		                                                               'columnGroup': 'Files'}),
 		    ('_render_passes', 'Render Passes',   'str',    False,    {'hidden': True, 'columnGroup': 'Files'}),
 		    ('_filetypes',     'File Types',      'str',    False,    {'hidden': True, 'columnGroup': 'Files'}),
-		    ('missing_frameranges', 'Missing',  'str',      DEV,    {'hidden': True, 'private': not DEV, 'columnGroup': 'Files'}),
+		    ('missing_frameranges', 'Missing',    'str',      DEV,    {'hidden': True, 'private': not DEV, 'columnGroup': 'Files'}),
+		    ('_metadata',      'Qube Jobs',       'str',    False,    {}),
 		    ('audio_offset',   '',                'int',    True,     {'wordwrap': True, 'hidden': True}),
 		    ('audio',          '',                'str',    True,     {'wordwrap': True, 'hidden': True}),
 		    ('path_root',      '',                'str',    True,     {'wordwrap': False, 'hidden': True,  'columnGroup': 'Paths', 'showCellTooltip': True}),
 		    ('path_base',      '',                'str',    True,     {'wordwrap': True,  'hidden': False, 'columnGroup': 'Paths', 'showCellTooltip': True}),
-		    #('path_fullres',   '',                'str',    True,     {'wordwrap': True,  'hidden': False, 'columnGroup': 'Paths', 'showCellTooltip': True}),
-		    #('path_proxy',     '',                'str',    True,     {'wordwrap': True,  'hidden': False, 'columnGroup': 'Paths', 'showCellTooltip': True}),
-		    #('path_2',         '',                'str',    True,     {'wordwrap': True,  'hidden': False, 'columnGroup': 'Paths', 'showCellTooltip': True,
-		    #                                                           'cellDelegateClass': PathTestDelegate}),
+		    ('path_resolved',  '',                'str',    False,     {'wordwrap': True, 'private': not qshot.DEV,
+		                                                                'dataSetter': dataSetter_pathResolved,
+		                                                                'columnGroup': 'Paths', 'showCellTooltip': True}),
+		    ('path_fullres',   '',                'str',    True,     {'wordwrap': True, 'private': not qshot.DEV,'columnGroup': 'Paths', 'showTooltip': True}),
+		    ('path_proxy',     '',                'str',    True,     {'wordwrap': True, 'private': not qshot.DEV,'columnGroup': 'Paths', 'showTooltip': True}),			
 		    ('movie_path',     '',                'str',    True,     {'wordwrap': True,  'hidden': False, 'columnGroup': 'Paths', 'showCellTooltip': True}),
 		]
 
@@ -296,18 +297,10 @@ def dataSetter_code(item, rowObject, colConfig, rowData):
 	return result
 
 
-from qshot.qt import QtGui
-class PathTestDelegate(qgrid_delegates.BaseDelegate):
-
-	def getColors(self, painter, option, index, cell=None, alternatingRowColors=-1, hover=-1):
-		fontColor, backgroundColor = super(PathTestDelegate, self)\
-		    .getColors(painter, option, index, cell, alternatingRowColors, hover)
-		rowdata = cell._rowSourceData
-		if rowdata['path_2'] != rowdata['path_proxy']:
-			if rowdata['path_2'] != rowdata['path_fullres']:
-				fontColor = QtGui.QColor('orange')
-			else:
-				fontColor = QtGui.QColor('yellow')
-		else:
-			fontColor = QtGui.QColor('grey')
-		return fontColor, backgroundColor
+import qshot.projectpaths.version_path as vpath
+def dataSetter_pathResolved(item, rowObject, colConfig, rowData):
+	path = vpath.get_path(rowData)
+	return {
+	    'value': path,
+	    'display': path
+	}

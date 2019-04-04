@@ -61,7 +61,7 @@ import qshot.gui.header as header
 import qshot.gui.main_pages
 import qshot.gui.misc as misc
 import qshot.gui.main_config as main_config
-import _gui_deprecated
+import gui_deprecated
 
 qshot.loggers2.QSHOT_LOGGER.info('Initial imports in {0:.2f} sec'.format(time.time()-_tm))
 _timing._time_load('main packages - all', _tm)
@@ -116,7 +116,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 
 		# ---------------------------------------------------------------------
 		# Deprecated but stil needed:
-		self.pasteBuffer = {}
+		self.pasteBuffer = {} # only used by shot_actions.copyPasteAssets()
 		self.project = None
 		self.projectname = ''
 
@@ -263,7 +263,8 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 
 		if hasattr(self, 'BUILDING_WINDOW'):
 			del(self.BUILDING_WINDOW)
-		_SPLASHSCREEN.hide()
+		if not qshot.qt.isdeleted(_SPLASHSCREEN):
+			_SPLASHSCREEN.hide()
 
 		# Repaint the window in order to show it before load starts -
 		# using QtGui.QApplication may cause crashes
@@ -472,7 +473,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		    ('Ctrl++',     lambda: self.setFontSize('+'), 'Increase Font Size'),
 		    ('Ctrl+-',     lambda: self.setFontSize('-'), 'Decrease Font Size'),
 		]
-		if CONFIG.debug2.copy_paste_hotkeys:
+		if CONFIG.beta.copy_paste_hotkeys:
 			self._hotkeyActions.extend([
 			    ('Control+C', lambda: hotkey_pressed('Ctrl+C'), 'Copy Link'),
 			    ('Control+V', lambda: hotkey_pressed('Ctrl+V'), 'Paste Link')])
@@ -579,7 +580,6 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 			self.resize(1300, 1000)
 		self.setFontSize(processEvents=False)
 
-
 	def gridSelectionChangedSlot(self, gridSelectionData):
 		self.statusbar_contents.setStatusbarInfo(gridSelectionData[qgconst.SL_PAGE],
 		                                         gridSelectionData[qgconst.SL_ROWDATA])
@@ -629,40 +629,34 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 			import weakref
 			self._dialogs[c.DLG_QTAKE].append(weakref.proxy(gui))
 
-		elif what  in ('jump_to', 'jump_to2'):
-			if self.pageManager.currentPage().page_type == 'Shot':
-				page = self.pageManager.currentPage()
-			else:
-				page = self.setPage('Shot', self.project,
-				                    setProject = True,
-				                    clear = True,
-				                    after_switch_args = {'cancel_initial_load': True})
+		elif what in ('jump_to', 'jump_to2', 'setSelectedSequences'):
+			# When jumping from sequence to shot page,
+			# or selecting 'Show all shots in Sequence' in shot contextmenu,
+			# Then we'll just select the corresponding sequences in the seqlist.
 
-			if what=='jump_to':
-				seqs = [q for q in args['sequences']]
-				page.sidebar.gui.clearGuiFilters()
-				page.sidebar.accordions['seqlist'].setShowClearButton(True, repaint=True)
+			# When jumping from Version, Note, Take pages to Shot page,
+			# on the other hand, we need to load specific shots
+			toPage = args.pop('jumpToPage', args.pop('what', None))
+			project = args.pop('project', self.project)
+			page = self.setPage(toPage, project,
+		                        setProject = True,
+		                        clear = True,
+		                        after_switch_args = {'cancel_initial_load': True})
 
-				page.sidebar.boxes['seqlist'].content.selectEntities(seqs)
-				filters = page.getPageFilters('load')
-				page.loadManager.gigaLoad(caller='jump_to')
-				if args.get('shot_ids'):
-					page.pageGrid.viewManager.selectRowsById(args['shot_ids'],
-						                                       emit_selection_changed = True,
-						                                       highlight = 1000,
-						                                       highlightColor = (56,132,54))
-					modelIndexes = page.pageGrid.VIEW.getSelectedIndexes()
+			if what in ('jump_to', 'setSelectedSequences'):
+				page.setSelectedSequences(**args)
 			else:
 				ids = 'id:%s' % ','.join(map(str, args['shot_ids']))
 				page.setCustomSearch(ids)
 
 			QtGui.QApplication.processEvents() # ok
 
-		elif what == 'TaskStatuSelectionChanged': # @2qr21
+		elif what == 'afterStatusGridSelectionChanged': # @2qr21
 			entity_type, projectname, steps_statuses = args
 			if page.page_type == entity_type and page.projectname==projectname\
 			   and entity_type in ('Shot', 'Asset'):
-				page.sidebar._change_task_status2(steps_statuses)
+				page.sidebar._setTaskStatusesSameAsTaskGui(steps_statuses)
+
 			elif page.page_type=='Task':
 				sb = page.sidebar
 				sb.clear_filters(blockSignals=True)
@@ -740,7 +734,7 @@ class PageLoader(object):
 		self.w = window
 		self.pm = window.pageManager
 		isinstance(window, QshotWindow)
-		self.history = _gui_deprecated.History(self)
+		self.history = gui_deprecated.History(self)
 
 	def _setProject(self, project=None, setPage=True):
 		self._log.info('Set project: %s' % project)
@@ -884,7 +878,7 @@ def main(splashscreen=_SPLASHSCREEN):
 	import _init_qt
 	_init_qt.startup()
 	import qshot.gui.manage as manage
-	app, gui = manage.launch(None, splashscreen, errorlogger='')
+	app, gui = manage.launch(None, splashscreen)
 	_qapp.exec_()
 
 if __name__=='__main__':

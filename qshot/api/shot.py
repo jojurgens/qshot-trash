@@ -183,7 +183,7 @@ def _merge_shots(shots, code, version):
 	                   'sequence_id', 'shot_id', 'shotname', 'source_in', 'source_out',
 	                   'seqname', 'take_id', 'updated_at', 'updated_by_id', 'updated_by_str']
 
-	for k in ['_errors', '_filetypes', '_id_passes', '_metadata', '_render_passes',
+	for k in ['_errors', '_filetypes', '_metadata', '_render_passes',
 	          'age_difference', 'audio', 'audio_offset', 'comment', 'current', 'days',
 	          'equal_length', 'layer', 'length', 'master', 'missing_frameranges',
 	          'movie_path', 'name', 'newest', 'oldest', 'overshoot', 'path_base',
@@ -350,7 +350,7 @@ def copy_shotdata(source_shot, target_shot,
 ##	                   'sequence_id', 'shot_id', 'shotname', 'source_in', 'source_out',
 ##	                   'seqname', 'take_id', 'updated_at', 'updated_by_id', 'updated_by_str']
 ##
-##	for k in ['_errors', '_filetypes', '_id_passes', '_metadata', '_render_passes',
+##	for k in ['_errors', '_filetypes', '_metadata', '_render_passes',
 ##	          'age_difference', 'audio', 'audio_offset', 'comment', 'current', 'days',
 ##	          'equal_length', 'layer', 'length', 'master', 'missing_frameranges',
 ##	          'movie_path', 'name', 'newest', 'oldest', 'overshoot', 'path_base',

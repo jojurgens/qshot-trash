@@ -235,7 +235,7 @@ class AssetPath(_AssetPathBase):
 				self.texture, self.look, self.rig, self.skin]
 		return sorted(set(dirs))
 
-	def _template_file(self):
+	def _template_file(self): # deprecated in maya branch
 		default_files_folder = Path(self.projectdir, 'asset/resources')
 		if not default_files_folder.exists():
 			default_files_folder = Path(__file__, 'resources')

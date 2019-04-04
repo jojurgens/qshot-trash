@@ -12,8 +12,9 @@ import qshot.config as CONFIG
 import qshot.config.tasks as config_tasks
 import qshot.gui.tagEditor2 as tagEditor
 import qshot.gui.columns.icon_columns as icon_columns
-from qshot.entities.version.page.version_cell import VersionErrorsColumn, EntityCell, VersionMasterDelegate
+from qshot.entities.version.page.version_cell import VersionErrorsColumn, EntityCell, VersionMasterDelegate, VersionColumn
 import qshot.qgrid2.delegates as qgrid_delegates
+import qshot.qgrid2.data as qgrid_data
 import qshot.qgrid2.columns as qgrid_columns
 
 class TakeColorDelegate(qgrid_delegates.BaseDelegate):
@@ -179,7 +180,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		                                                                         'columnGroup': ('' if K4 else 'Files')}),
 		    ('finished',                '',                 'datetime', DEV,    {'private': K4}),
 
-		    version_cell.VersionColumn('version_latest',  'Latest Version', gridConfig=gridConfig, hidden=True),
+		    VersionColumn('version_latest',  'Latest Version', gridConfig=gridConfig, hidden=True),
 ##		    ('comment_shot',            'Shot Comments',     'str',      True,  {'wordwrap': True, 'lineBreaks': True, 'private': not K4}),
 ##		    ('path_root',     'Path',       'str',       False, {'wordwrap': True,
 ##		                                                         'hidden':True}),

@@ -93,8 +93,9 @@ def getSelectedCamera():
 				cam = shape
 	return cam
 
-def createCamera(name):
-	cam = p.camera(focalLength=50, horizontalFilmAperture=1.7777777)
+def createCamera(name, aspectRatio=float(os.getenv('ASPECT_RATIO', 1.777777777))):
+	cam = p.camera(focalLength=50,
+	               horizontalFilmAperture=float(aspectRatio))
 	cam = cam[0].rename(name)
 
 def duplicateCamera(cam, name, inputs=True):

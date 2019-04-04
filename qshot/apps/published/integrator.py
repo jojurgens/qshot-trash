@@ -1,6 +1,7 @@
 import os
 import fnmatch
 import qshot
+import qshot.context
 from qshot import Path
 from constants import HOOKS
 import lib
@@ -37,10 +38,6 @@ _ERROR_MESSAGES = {
     'file_missing': "The file '%s' does not exist",
     'cannot_create_existing_file': "Cannot create '%s'. File already exists"
 }
-##def _check_error_message(message, which):
-##	default_message = _ERROR_MESSAGES[which].split("'%s'")
-##	return message.startswith(default_message[0]) \
-##	       and message.endswith(default_message[1])
 
 class SceneOperation(object):
 	"""
@@ -48,9 +45,6 @@ class SceneOperation(object):
 	current scene (equivalent to hooks in Tank)
 	"""
 	_log = _loggers.getLogger(_LOGNAME+'.SceneOperation')
-
-##	def __init__(self, parent):
-##		self.parent = parent
 
 	def execute(self, operation, filepath, context=None, parent_action=None,
 	            file_version=None, read_only=False, **kwargs):
@@ -320,69 +314,24 @@ class SceneOperation(object):
 				raise IntegratorError('`integrator_create_file` only works with Maya')
 
 			self._log.debug("# python/maya: create_maya_scene(filepath, context)")
-			success = create_maya_scene(filepath, context)
-			return success
+
+			# I can't remember where the filepath value originates from, but
+			# create_asset_step_files ALSO figures out the filepath for us. Which
+			# is better. I dont know. Just hacking this now, will clean up once we
+			# move QLoad to 3.0
+			from qshot.actions.create_files_gui import create_asset_step_files
+			result = create_asset_step_files(widget=None,
+			                                 assetdata = context.entity,
+			                                 step = context.step,
+			                                 task = context.task,
+			                                 create_rootdir = True,
+			                                 debug = {'expected_filepath': filepath})
+			return result not in (None, False)
 
 		raise NotImplementedError('create')
+		
 
-
-# tank
-##            # do new scene as Maya doesn't like opening
-##            # the scene it currently has open!
-##            cmds.file(new=True, force=True)
-##            cmds.file(filepath, open=True, force=True)
-##            if PYTHON:
-##                filepath.selectfile()
-##		elif operation == "save":
-##			# save the current scene:
-##			cmds.file(save=True)
-##		elif operation == "save_as":
-##			# first rename the scene as filepath:
-##			cmds.file(rename=filepath)
-##
-##			# Maya can choose the wrong file type so
-##			# we should set it here explicitely based
-##			# on the extension
-##			maya_file_type = None
-##			if filepath.lower().endswith(".ma"):
-##				maya_file_type = "mayaAscii"
-##			elif filepath.lower().endswith(".mb"):
-##				maya_file_type = "mayaBinary"
-##
-##			# save the scene:
-##			if maya_file_type:
-##				cmds.file(save=True, force=True, type=maya_file_type)
-##			else:
-##				cmds.file(save=True, force=True)
-##
-##		elif operation == "reset":
-##			"""
-##            Reset the scene to an empty state
-##            """
-##			while cmds.file(query=True, modified=True):
-##				# changes have been made to the scene
-##				res = QtGui.QMessageBox.question(None,
-##								                 "Save your scene?",
-##								                 "Your scene has unsaved changes. Save before proceeding?",
-##								                 QtGui.QMessageBox.Yes|QtGui.QMessageBox.No|QtGui.QMessageBox.Cancel)
-##
-##				if res == QtGui.QMessageBox.Cancel:
-##					return False
-##				elif res == QtGui.QMessageBox.No:
-##					break
-##				else:
-##					scene_name = cmds.file(query=True, sn=True)
-##					if not scene_name:
-##						cmds.SaveSceneAs()
-##					else:
-##						cmds.file(save=True)
-##
-##			# do new file:
-##			cmds.file(newFile=True, force=True)
-##			return True
-# /tank
-
-
+# Removed in Maya branch?
 def create_maya_scene(filepath, context, ignore_file_exists_error=True):
 	"""Creates a default Maya scene file for an asset.
 
@@ -414,17 +363,3 @@ def create_maya_scene(filepath, context, ignore_file_exists_error=True):
 	else:
 		raise NotImplemented('Can only create ma files')
 	return True
-
-# Old version, used up til 2.2.0
-##	# Use the project's default template if any exists
-##	if filepath.ext == '.ma':
-##		maya_asset_tpl, maya_shot_tpl= '',''
-##		templatedir = context.project_root / '.config/templates'
-##		maya_asset_tpl = templatedir / 'asset.ma'
-##
-##		if not maya_asset_tpl.exists():
-##			# use default template
-##			maya_asset_tpl = Path(qshot.ROOT, "projectpaths/resources/asset_startfile.ma")
-##			maya_asset_tpl.copy(filepath)
-##		return True
-##	raise NotImplemented('create_maya_scene - mb?')

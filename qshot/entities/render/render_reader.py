@@ -1,7 +1,8 @@
 import os
-import qshot.programs.qube.scripts.extract_jobinfo as extract_jobinfo
 
 def get_jobinfo(job_ids):
+	# Import Qube stuff locally to avoid errors importing this module if Qube not available
+	import qshot.programs.qube.scripts.extract_jobinfo as extract_jobinfo
 	info = extract_jobinfo.main(job_ids)
 	if not info:
 		return dict((k,'') for k in ('html','sourcepath','destpath'))

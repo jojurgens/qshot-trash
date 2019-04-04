@@ -179,10 +179,10 @@ class EditTab(tabpanel.PagePanel):
 		self.content.HACKSHIT_EntityTabWidget = self.HACKSHIT_EntityTabWidget
 		self.content.HACKSHIT_EntityTab = self
 
-	def loadPanel(self, parent_page_data, secretArg=''):
+	def loadPanel(self, parentPageData, secretArg=''):
 		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
-		datatype = parent_page_data[0]['datatype']
-		value = parent_page_data[0]['value']
+		datatype = parentPageData[0]['datatype']
+		value = parentPageData[0]['value']
 		if datatype=='list':
 			self.content.load(value.split(','))
 		else:

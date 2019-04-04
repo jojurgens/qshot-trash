@@ -1,10 +1,11 @@
 import os, time
 import qshot
 from qshot import constants as c
+import qshot.config.dbconfig as dbconfig
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
-from qshot.qt.widgets.misc import FlatHoverButt
+import qshot.qt.widgets as widgets
 import qshot.loggers2
 import qshot.config as CONFIG
 import qshot.config._stupid_gui_config as config_gui
@@ -15,8 +16,8 @@ class ToolBar(QtGui.QToolBar):
 	signal_reload_grid = QtCore.pyqtSignal()
 	signal_open_dir = QtCore.pyqtSignal()
 	signal_create = QtCore.pyqtSignal()
-	signal_command = QtCore.pyqtSignal(str, dict)
-	signal_command2 = QtCore.pyqtSignal(str)
+	signal_command = QtCore.pyqtSignal(str, dict) # emits action nname and args
+	signal_command2 = QtCore.pyqtSignal(str) # emit only action name. Hardly used anywhere
 
 	def __init__(self, parent, APPX, page,
 	             page_type = '',
@@ -84,7 +85,14 @@ class ToolBar(QtGui.QToolBar):
 	def add_items(self):
 		qshot.RAISE_HELL('Use addItems')
 
+	@qshot.catch_errors
 	def _addToolBarItemsLast(self):
+		if (not self.pageIsSubtab() 
+		    and (self.page_type=='Task' 
+		         or (self.page_type in ('Asset', 'Shot') 
+		             and dbconfig.show_render_page.getbool(self.page.project['id'])))):	
+			self._addTaskStatusButton()	
+		
 		if qshot.DEV:
 			from pages.entity_page_gui import PageDebugMenu
 			self._debugButton = qtw.FlatHoverButt2(self, icon=qicons.icons.firebug_16.QIcon,
@@ -143,9 +151,9 @@ class ToolBar(QtGui.QToolBar):
 				                                   forceTab = True)
 				self.scheduleWindow = w
 
-		b = makeCommandButton(self.mainLayout, 'Task Status ', callback,
-		                      qicons.view.bar_chart_grey.QIcon, flat=False,
-		                      objectName=self.objectName()+'/TaskStatusButton')
+		b = widgets.createCommandButton(self.mainLayout, 'Task Status ', callback,
+		                                qicons.view.bar_chart_grey.QIcon, flat=False,
+		                                objectName=self.objectName()+'/TaskStatusButton')
 		self.status_gui_button = b
 		##self.app18.gui.set_widget_stylesheet('greyButton2', self.status_gui_button)
 
@@ -223,23 +231,17 @@ class ToolBar(QtGui.QToolBar):
 		self.mainLayout.addWidget(v.menuButton)
 		self.mainLayout.addWidget(v.buttonWidget)
 
-
 	def resizeEvent(self, event):
 		super(ToolBar, self).resizeEvent(event)
 		if hasattr(self, 'view_buttons'):#CONFIG.VIEWBUTTONS_VERSION > 0 and self.view_buttons:
 			if 1:#not qshot._PYQT5:
 				buttRow = self.view_buttons
 				menuButt = self.view_buttons_menuButton
-##				print 'self.isVisible()', self.isVisible()
 				if self.isVisible():
-##					print 'vis r/m', buttRow.isVisible(), menuButt.isVisible()
+					##print 'vis r/m', buttRow.isVisible(), menuButt.isVisible()
 					if buttRow.isVisible():# and not menuButt.isVisible():
-##						print 'HIDE'
-##						menuButt.setVisible(True)
 						menuButt.setActive(False)
 					else:
-##						print 'SHOW'
-##						menuButt.setStyleSheet('background-color:fuchsia')
 						menuButt.setActive(True)
 
 	def gridSelectionChanged(self, sourceRows):
@@ -251,65 +253,8 @@ class ToolBar(QtGui.QToolBar):
 	def mainWindow(self):
 		return self.config_global.mainwindow_instance
 
-
-
 if __name__=='__main__':
 	qapp = QtGui.QApplication([])
 	widget = TripleTexLabel(None)
 	widget.show()
 	qapp.exec_()
-
-def make_iconbutton(owner, layout, text, iconPath, signal=None,
-                    flat=True, iconWidth=16, iconHeight=16, enabled=True, tooltip='',
-                    width=None, height=None, focusPolicy=Qt.NoFocus, objectName=''):
-	#self.__debug('')
-	button = FlatHoverButt(owner)
-	button.setText(text)
-
-	if iconPath:
-		button.setIcon(QtGui.QIcon(iconPath))
-		button.setIconSize(QtCore.QSize(iconWidth, iconHeight))
-
-	if layout is not None:
-		layout.addWidget(button)
-
-	if signal is not None:
-		button.clicked[bool].connect(signal)
-
-	button.setFlat(flat)
-	button.setEnabled(enabled)
-
-
-	button.setObjectName(objectName)
-
-	if width:
-		button.setMinimumWidth(width)
-		button.setMaximumWidth(width)
-	if height:
-		button.setMinimumHeight(height)
-		button.setMaximumHeight(height)
-
-	if tooltip:
-		button.setToolTip(tooltip)
-		button.setStatusTip(tooltip)
-
-	return button
-
-def makeCommandButton(parent, text, callback, icon=None, toolTip='', flat=True, objectName=''):
-	if flat:
-		b = widgets.FlatHoverButt(parent)
-	else:
-		b = QtGui.QPushButton()
-	if objectName:
-		b.setObjectName(objectName)
-	b.clicked.connect(callback)
-	#b.setFlat(True)
-	b.setText(text)
-	if toolTip:
-		b.setToolTip(toolTip)
-		b.setStatusTip(toolTip)
-	if icon:
-		b.setIcon(icon)
-	if parent and hasattr(parent, 'addWidget'):
-		parent.addWidget(b)
-	return b

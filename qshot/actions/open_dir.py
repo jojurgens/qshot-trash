@@ -84,7 +84,7 @@ def open_dir(app, window, page, entities, selected_task_step=''): # app/gui depe
 def open_dir_command(entity_type, entity, projectpaths=None, callback=None, widget=None):
 	# called by open_dir - God what a mess
 	if entity_type == 'Shot':
-		RAISE_HELL('open_dir_command > Shot')
+		#RAISE_HELL('open_dir_command > Shot')
 		from qshot.commands import get_shotdir
 		path = get_shotdir(entity, projectpaths)
 

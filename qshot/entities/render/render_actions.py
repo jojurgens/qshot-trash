@@ -1,6 +1,5 @@
 from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt
-import qb
 import qshot.entities.render.render_reader as render_reader
 
 def assprobe(job_ids, copy_files=False):
@@ -27,6 +26,8 @@ def assprobe(job_ids, copy_files=False):
 
 
 def open_dir(what, jobinfo, widget=None):
+	if isinstance(jobinfo, (list, tuple)):
+		jobinfo = jobinfo[0]
 	if isinstance(jobinfo, (int, long)):
 		jobinfo = render_reader.get_jobinfo(jobinfo)
 	path = jobinfo[what]
@@ -45,8 +46,8 @@ def open_dir(what, jobinfo, widget=None):
 		path.startfile()
 
 def play(ids, widget=None):
-	#if isinstance(jobinfo, (int, long)):
-	#jobinfo = render_reader.get_jobinfo(jobinfo)
+	# Import qb here to avoid errors importing this module if Qube not available
+	import qb 
 	exists = []
 	missing = []
 	jobs = qb.jobinfo(id=ids[:10], fields=['agenda'])

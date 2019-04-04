@@ -1,5 +1,7 @@
+ENABLE_QUBE = True
 try:
 	from qb import *
+	from qb import query
 except ImportError:
 	import sys as _sys
 	import os as _os
@@ -11,11 +13,14 @@ except ImportError:
 		else:
 			_sys.path.insert(0, r'C:\qvisten_pipeline\python\qube_api')
 
-	from qb import *
-	_sys.path.pop(0)
-	del _os, _sys
+	try:
+		from qb import *
+		_sys.path.pop(0)
+		del _os, _sys
+	except ImportError:
+		ENABLE_QUBE = False
+		
 
-from qb import query
 
 # C:\qvisten_pipeline\python\qube_api\qb\__init__.py
 # C:\Program Files\pfx\qube\api\python\qb\__init__.py

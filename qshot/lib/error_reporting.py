@@ -107,10 +107,11 @@ class ErrorLogger(object):
            logger = ErrorLogger('Test')
            logger.report_message('Hey there, Boogie Bear', level='info')
         """
-		payload_data = payload_data or get_payload_data()
+		payload_data = get_payload_data(payload_data)
 		if not self.rollbar:
 			self._connect()
-		result = self.rollbar.report_message(message, level, request, extra_data, payload_data)
+		result = self.rollbar.report_message(message, level, request,
+		                                     extra_data, payload_data)
 		return result
 	send_message = report_message
 
@@ -121,22 +122,29 @@ class ErrorLogger(object):
 ##		_ERRORLOGGER = ErrorLogger()
 ##	return _ERRORLOGGER
 
-def get_payload_data():
+def get_payload_data(data=None):
+	data = data or {}
 	if 'maya' in sys.executable.lower():
-		return get_maya_info()
+		for k, v in get_maya_info().items():
+			data[k] = v
 	return {}
 
 def get_maya_info():
 	import pymel.all as p
 	import qscripts
-	data = {'maya_scene': p.sceneName(),
-	        'qscripts_version': qscripts.__version__}
+	import studio
+	data = {
+	    'maya_scene': p.sceneName(),
+	    'qscripts_version': qscripts.__version__,
+	    'studio_version': studio.__version__,
+	    'user': os.getenv('USERNAME', os.getenv('USER')).__version__
+	}
 	return data
 
-def simple_traceback(): # also in lib.debug - probably belongs here
+def simple_traceback(tb=None): # also in lib.debug - probably belongs here
 	"""Produce a traceback where each frame in the stack is represented by just one line of text"""
-	import traceback
-	etype, value, tb = sys.exc_info()
+	if tb is None:
+		etype, value, tb = sys.exc_info()
 	tbstack = traceback.extract_tb(tb)
 	##traceback.format_list( tbstack[1:] ) + traceback.format_exception_only(etype, value)
 	##traceback.print_tb(tb)

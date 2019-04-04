@@ -31,7 +31,7 @@ class ToolbarTop(QtGui.QToolBar):
 		self.setMaximumHeight(33)
 
 		self.projectButton = projectmenu.ProjectMenuButton(self)
-		self.projectButton.changed.connect(lambda *x: self.setProject.emit(*x))
+		self.projectButton.changed.connect(self._emitProject)
 		self.projectButton.setMinimumWidth(150)
 		self.addWidget(self.projectButton)
 
@@ -53,6 +53,10 @@ class ToolbarTop(QtGui.QToolBar):
 
 		self.addSeparator()
 		self.happyButtons(enable=True)
+		
+	def _emitProject(self, project):
+		self._log.info(unicode(project))
+		self.setProject.emit(project)
 
 
 	def happyButtons(self, enable):

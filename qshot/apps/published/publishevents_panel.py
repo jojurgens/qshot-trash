@@ -118,9 +118,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def _openDir(self):
 		ents = self.selectedEntities()
 		folders = []
-		# obviously this needs a single fucntion somewhere
-		#projectdir
-		#path_template = '{entity_dir}/{snapshot_dir}'
 		for ent in self.selectedEntities(): # ent = self.selectedEntities()[0]
 			try:
 				snap_path = Path(self.APP_HACK.context.path).parent / ent['snapshot_dir']
@@ -178,7 +175,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	    }
 	}
 
-
 def _standalone(filepath, parent=None, config_global=None):
 	import datetime
 	import qshot.apps.published.load as load
@@ -198,10 +194,6 @@ def _standalone(filepath, parent=None, config_global=None):
                 projectname = _default_projects['no_project']['code'],
                 config_global = config_global)
 	page.buildPage()
-	#page.toolBar.view_buttons.hide()
-	#page.toolBar.view_buttons.ALWAYS_HIDE_HACK = True
-	#page.toolBar.view_buttons_menuButton.hide()
-	#page.toolBar.view_buttons_menuButton.ALWAYS_HIDE_HACK = True
 	page.pageGrid.LOADER._afterLoad(files)
 	app.window = page.widget
 	app.gui.apply_dark_scheme()

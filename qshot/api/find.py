@@ -87,6 +87,13 @@ def find(entity_type,
 				qshot.exc.ArgumentError('SqlAlchemy expresions must be passed in list,'
 				                        ' not as positional arguments')
 	tm = time.time()
+	if 'operator' in kwargs:
+		# conditions dict have been passed wrongly somewhere upstairs
+		assert 'operator' not in conditions
+		conditions = {
+		    'conditions': conditions,
+		    'operator': kwargs.pop('operator')
+		    }
 
 	magic, expressions, qq_linked, custom_filters = \
 	    _check_arguments(magic, expressions, qq_linked, custom_filters, kwargs)

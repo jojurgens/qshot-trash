@@ -60,12 +60,6 @@ class ToolBar(QtGui.QToolBar):
 						                 callback = lambda x, op=op: emit(op),
 						                 **_ACTIONS[op])
 
-
-##		self._addCreateReferenceAction(emit, actions)
-
-		#self.widgetForAction(m_ui->action_NewDataType);
-		#m_ui->action_NewDataType->menu()->popup(w->mapToGlobal(QPoint(0, w->height())))
-
 		if not MAYA:
 			actions[HOOKS.register_existing_file] = \
 				qth.makeAction(self,
@@ -95,15 +89,6 @@ class ToolBar(QtGui.QToolBar):
 		self._busySpinnner.hide()
 		self.addWidget(self._busySpinnner)
 
-##		actions[HOOKS.save_as] = \
-##		    qth.makeAction(self, 'Save As',
-##		                   lambda: emit(HOOKS.save_as),
-##		                   qicons.actions.save_as,
-##		                   shortcut = 'Shift+Ctrl+S',
-##		                   tooltip = _tooltip(HOOKS.save_as,
-##		                                     'Save current file as the default workfile for selected task'))
-		#self.addSeparator()
-
 		self._spacer = QtGui.QWidget(self)
 		self._spacer.setSizePolicy(QtGui.QSizePolicy.Expanding,QtGui.QSizePolicy.Preferred)
 		self.addWidget(self._spacer)
@@ -127,11 +112,6 @@ class ToolBar(QtGui.QToolBar):
 		for ac in actions.values():
 			ac._TEXT = ac.text()
 
-##		import qshot.apps.qtray.launcher as launcher
-##		self.launcher = None
-##		self._qlaunchButton = launcher.qlaunchButton(self)
-##		self.addWidget(self._qlaunchButton)
-
 		self.orientationChanged.connect(self._onOrientationChanged)
 
 		if qshot.USERNAME in ('jo','joju'):
@@ -152,10 +132,6 @@ class ToolBar(QtGui.QToolBar):
 				                               flat=True, fixedSize=(20,20),
 				                               parentLayout=self)
 
-##		from qshot.qt.widgets.busySpinner import Busy_Indicator_Widget
-##		self_busySpinnner = Busy_Indicator_Widget(startAnimation=True)
-##		self.addWidget(self_busySpinnner)
-
 	def _addCreateReferenceAction(self, emit, actions):
 		menu = QtGui.QMenu(self)
 		qth.makeAction(menu, 'Reference Default File (rig.mb)',
@@ -171,25 +147,8 @@ class ToolBar(QtGui.QToolBar):
 			menu.move(toolbar.cursor().pos())
 			menu.show()
 
-		#ac = actions[HOOKS.reference_file] = \
-		# qth.makeAction(self, callback=lambda: showMenu(self), **_ACTIONS[HOOKS.reference_file])
 		button = self.widgetForAction(actions[HOOKS.reference_default])
 		button.setMenu(menu)
-
-##		for thing in self.children():
-##			if isinstance(thing, QtGui.QToolButton):
-##				thing.installEventFilter(self)
-##
-##	def eventFilter(self, widget, event):
-##		#print 'piss', widget
-##		if event.type() == QtCore.QEvent.Enter:
-##			#print 'entered', widget
-##			ac = widget.actions()[0]
-##			pos = widget.mapToGlobal(widget.pos())
-##			QtGui.QToolTip.showText(pos, str(pos) + '\n' + ac.toolTip(), widget)
-##		if event.type() == QtCore.QEvent.Enter:
-##			print 'left', widget
-##		return QtGui.QToolButton.eventFilter(self, widget, event)
 
 	def _onOrientationChanged(self, orientation):
 		if orientation==1:
@@ -203,12 +162,6 @@ class ToolBar(QtGui.QToolBar):
 
 	def cmd_create_MOVE_THIS_WHERE_IT_BELONGS(self):
 		appi = qshot.core.get_app_from_parent(self)
-##		def after_save(records):
-##			ids = [r['id'] for r in records]
-##			appi = qshot.core.get_app_from_parent(self)
-##			appi.assets_created(records)
-##			#self.filelireloadGrid(caller='cmd_create', filters=qshot._NO_VALUE,
-##			#                      force_load=ids, select_rows=ids)
 		import qshot.gui.create_entities as cr
 		gui = cr.show_dialog(self, 'Asset', project=self.parent().appi.project['code'])
 		gui.after_save.connect(lambda x: appi._on_assets_created(x))

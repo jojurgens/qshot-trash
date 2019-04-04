@@ -13,7 +13,7 @@ def load_takes(self, projectname, filters, step, load_id):
 	result_takes = api.find('Take', filters, load_id = load_id,
 	                        query_name='q::load_takes', map_entity=False)
 	if not result_takes:
-		self.parent.pageGrid.clear()
+		self.parent.clear()
 		return
 
 	for take in result_takes.data:
@@ -42,7 +42,7 @@ def load_takes(self, projectname, filters, step, load_id):
 	from qshot.sql.model import Version
 	columns = ['Version.id', 'Version.code', 'Version.projectname', 'Version.project_id',
 		       'Version.step', 'Version.status', 'Version.newest', 'Version.take_id',
-		       'Version.oldest', 'Version.days', 'Version.path_base', 'Version._thumbnail',
+		       'Version.oldest', 'Version.path_base', 'Version._thumbnail',
 		       'Version.missing_frameranges', 'Version.size', 'Version.length']
 
 	if projectname != 'knerten4': # dbconfig

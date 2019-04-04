@@ -328,7 +328,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			#	return tab
 
 	def clearTabs(self):
-		self.__log.debug('')
+		self.__log.nag('')
 		for tab in self.tabs.values():
 			if not isinstance(tab, LazyWidget):
 				tab.clear()
@@ -354,14 +354,21 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		if self.width() > 100 or self.height() > 100:
 			self.loadVisibleTabs(**self._lastLoadArgs)
 
-	def loadVisibleTabs(self, data=None, projectname='', seqname='', what='',
-	                    caller='', tabPanel=None, force=False):
-		self._lastLoadArgs = {'data':data, 'projectname':projectname,
-		                      'seqname':seqname, 'what':what}
+	def loadVisibleTabs(self, data=None, what='',
+	                    caller='', tabPanel=None, force=False, **deprecated_args):
+		self._lastLoadArgs = {'data': data, 'what': what}
+		if deprecated_args:
+			qshot.RAISE_HELL('Deprecated args passed to EntityTabWidget.loadVisibleTabs(): %s'
+			                 % (deprecated_args))
+		if what:
+			qshot.RAISE_HELL('`what` passed to EntityTabWidget.loadVisibleTabs(): %s'  % what)
+		if caller or force:
+			qshot.RAISE_HELL('`caller or force` passed to EntityTabWidget.loadVisibleTabs(): %s'  % what)
+
 		if data:
-			self._log.notice(data[0]['code'])
+			self._log.info('loadVisibleTabs for {entity_type}/{code} ({id})'.format(**data[0]))
 		else:
-			self._log.notice('')
+			self._log.info('loadVisibleTabs - nothing to do')
 
 		visibleTabs = self.visibleTabs()
 		if not visibleTabs:
@@ -374,15 +381,19 @@ class EntityTabWidget(__EntityTabWidgetBase):
 				self.__log.nag('No visible tabs. Abort loading %s subtabs' % self._side)
 				return
 		elif tabPanel and tabPanel not in visibleTabs:
-			visibleTabs.append(widget)
+			visibleTabs.append(tabPanel)
 
-		if not data:# or len(data)!=1:
+		if not data:
 			self.setDisabled(True)
+			for tab in visibleTabs:
+				if hasattr(tab.content, 'clear'):
+					tab.content.clear()
+				else:
+					self._log.warn('no clear method on %s.content' % tab)
 			self.__log.nag('No data; abort EntityTabWidget.load')
 			return
 
-		self.__log.debug('len(data)=%s, projectname=%s, seqname=%s, what=%s' \
-		                 % (len(data), projectname, seqname, what))
+		self.__log.debug('len(data)=%s, what=%s' % (len(data), what))
 
 		if LOAD_FIRST: # Load only the first selected entity - dbconfig
 			loadData = [data[0]]
@@ -392,15 +403,15 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			loadData = data
 		allData = data
 
-		def LOAD(func, data):
-			# Just route calls to tab.load() through here so we can set
-			# breakpoints in one place
-			func(data, secretArg='strutsetryne')
+		def DO_LOAD(func, **kwargs):
+			# Just route calls to various tab load methods through here so
+			# we can set breakpoints in one place
+			func(secretArg='strutsetryne', **kwargs)
 
 		for tab in visibleTabs:
-			if not force and (self._lastLoadArgs['data']
-			                   == getattr(tab, '_lastLoadArgs', None)):
-				# dont load when already loaded
+			if (not force
+			    and self._lastLoadArgs == getattr(tab, '_lastLoadArgs', None)):
+				# Don't load when already loaded
 				self._log.nag('tabPanel already loaded with current data, skipping')
 				continue
 
@@ -411,13 +422,13 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			page_type = self.SUBTAB_ARGS['page_type']
 
 			if TABNAMES.explore in tabName :
-				tab.loadPanel(page_type, data, what)
+				DO_LOAD(tab.loadPanel, page_type=page_type, parentPageData=data, what=what)
 
 			elif page_type=='Task' and tabName=='Version':
 				# Task > Version
 				steps    = list(set([d['step'] for d in loadData]))
 				shot_ids = list(set([d['shot_id'] for d in loadData]))
-				# light and step not separate (yet)
+				# light and render step not separate (yet)
 				if 'render' in steps and 'light' not in steps: # light/render step mess
 					steps.append('light')
 				if 'light' in steps and 'render' not in steps: # light/render step mess
@@ -429,10 +440,10 @@ class EntityTabWidget(__EntityTabWidgetBase):
 				        ['step', 'is', steps]],
 				    'operator': 'and'}}
 
-				tab.content.loadManager.gigaLoad(filters, clear=False,
-				                                 caller='EntityTabWidget')
+				DO_LOAD(tab.content.loadManager.gigaLoad,
+				    filters=filters, clear=False, caller='EntityTabWidget')
 			else:
-				LOAD(tab.loadPanel, allData)
+				DO_LOAD(tab.loadPanel, parentPageData=allData)
 
 	def setDefaultSize(self, width, height):
 		self.__log('Set default size: %s/%s' % (width, height))

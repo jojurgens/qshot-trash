@@ -11,7 +11,6 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 import qshot
 from qshot import Path
-from qshot.core import extract_thumbnail
 import datetime
 import qshot.api as api
 import qshot.sql.model as m
@@ -40,13 +39,13 @@ def go_baby(projectname):
 		for s in seq.shots:
 			if s.version_latest:
 				if s.version_latest['_thumbnail']:
-					shot_thumbnails.append(extract_thumbnail(s.version_latest))
+					shot_thumbnails.append(qshot.thumbnail.extract_thumbnail(s.version_latest))
 			if s.code == seqthumb_sourceshot and s.version_latest['_thumbnail']:
-				seq_thumbnail = extract_thumbnail(s.version_latest)
+				seq_thumbnail = qshot.thumbnail.extract_thumbnail(s.version_latest)
 			if len(shot_thumbnails)<3:
 				continue
 
-		thumbpath = thumbnail.thumbnail_path_2015('Sequence', seq.projectname, seq.id)
+		thumbpath = qshot.thumbnail.get_thumbnail_paths('Sequence', seq.projectname, seq.id)
 		#filmstrip_path = (thumbdir+'/'+thumbfile.format('jpg')).replace('//','/')
 		filmstrip_path  = Path(thumbpath['path']).parent / seq.code+'_filmstrip_%i.jpg'
 		#filmstrip_path = '%s/%s_filmstrip_%s.jpg' % (filmstrip_path, seq.code, '%i')
@@ -55,7 +54,7 @@ def go_baby(projectname):
 		sourcefiles = [t['thumbnail_path'] % 320 for t in shot_thumbnails]
 
 		print 'SEQ %s - %s shots > %s' % (seq.code, len(sourcefiles), filmstrip_path)
-		strip = thumbnail.filmstrip_montage(None, 320, 180, sourcefiles, filmstrip_path % 320)
+		strip = qshot.thumbnail.filmstrip_montage(None, 320, 180, sourcefiles, filmstrip_path % 320)
 
 		seq_thumbnail['filmstrip_frames'] = len(sourcefiles)
 		seq_thumbnail['filmstrip_gapsize'] = None
@@ -71,6 +70,5 @@ def go_baby(projectname):
 
 
 if __name__=='__main__':
-	go_baby('solan3')
-	go_baby('kutoppen')
+	go_baby('sabeltann')
 	print 'Done'

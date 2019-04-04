@@ -41,7 +41,6 @@ LOG = _loggers.getLogger(_loggers.getLogName(__file__))
 class SnapshotPaths(object):
 	def __init__(self, sourcefile):
 		self.sourcefile = Path(sourcefile).bslash
-		self.snapshot_date = '1908-05-01_34.78.61'
 		self.snapshot_date = dt.datetime.now().strftime('%Y-%m-%d_%H.%M.%S')
 		self.snapshot_dir = Path(self.sourcefile.parent, '_snapshots',
 		                         self.sourcefile.name, self.snapshot_date)
@@ -91,10 +90,18 @@ class SnapShot(object):
 			from qshot.qt import getWindowParent
 			self.args['qt_widget'] = getWindowParent()
 
-		self.sourcefile = Path(sourcefile) # The file that we're snapshotting. Usually the current Maya file
-		self.paths = SnapshotPaths(sourcefile) # Get paths to snapshot folder, screengrab etc
+		# The file that we're snapshotting. Usually the current Maya file
+		self.sourcefile = Path(sourcefile)
+
+		# Get paths to snapshot folder, screengrab etc
+		self.paths = SnapshotPaths(sourcefile)
 		self.dialog = None
-		self.extra_files = extra_files # additional files we want to save, such as Alembic stuff
+
+		if extra_files:
+			assert isinstance(extra_files, dict), TypeError('extra_files')
+
+		# Additional files we want to save, such as Alembic stuff
+		self.extra_files = extra_files or {}
 
 		print('\n','-'*100)
 		self.paths.print_()
@@ -168,6 +175,8 @@ class SnapShot(object):
 	def _dialog_callback(self, snapshot_file, message, screengrab_tempfile, tm=None):
 		self._log.info('')
 		self._show_progress('Starting')
+		# Write the json and yaml files to the snapshot folder,
+		# then call register.RegisterDb
 		self.create_snapshot(message, screengrab_tempfile)
 
 	def create_snapshot(self, message, screengrab_tempfile):
@@ -178,9 +187,12 @@ class SnapShot(object):
 		args, paths = self.args, self.paths
 		# sourcefile should no longer be passed around by Snapshot dialog!
 		args['message'] = message
+		self._add_xgen_files()
 
+		# Copy the script for the Snapshot History dialog to the main snapshot dir
 		self._copy_snapshot_log_pyw()
-		screengrab_tempfile = Path(screengrab_tempfile)
+
+		#screengrab_tempfile = Path(screengrab_tempfile)
 
 		msg = "Start create_snapshot('%s', '%s', '%s')" % (self.sourcefile, message, screengrab_tempfile)
 		self._timer.log(msg); self._log.info(msg)
@@ -198,6 +210,7 @@ class SnapShot(object):
 		self._do_screengrab_things(screengrab_tempfile)
 		#else:
 		#	self._log.debug('no screengrab tempfile')
+
 		if self.extra_files and MULTI_COMPRESS:
 			self.multi_compress()
 		else:
@@ -205,26 +218,31 @@ class SnapShot(object):
 		self.write_metadata()
 		self._timer.echo(reset_all=True)
 
-	def _copy_snapshot_log_pyw(self):
-		snapshot_log = (self.paths.sourcefile.parent / '_snapshots/snapshot_log.pyw')
-		if not snapshot_log.exists():
-			self._log.nag('')
-			pyw = Path(__file__).parent / 'ui/snapshot_log.pyw'
-			pyw.copy(snapshot_log)
+	def _add_xgen_files(self):
+		"""Look for xgen folder in the sourcefile\s parent folder, and add them"""
+		xgens = self.sourcefile.parent.files('*.xgen')
+		if xgens:
+			self._log.debug('Add %i xgen files' % len(xgens))
+			self.extra_files['xgen'] = map(str, xgens)
 
 	def _copy_sourcefile(self, paths):
 		# TODO: File copy should run in thread as well, so that we can hide the
 		# dialog as quickly as possible
 		# Actually, copying the file doesn't make all that much sense - might as
 		# well compress the original (as long as user doesnt save it *again*,
-		# but not much chanse of that, I hope). Copying with RoboCopy is fast
+		# but not much chance of that, I hope). Copying with RoboCopy is fast
 		# enough though.
 		self._log.info('')
 		self._show_progress('Copy file')
+
+		files = [self.sourcefile]
 		if self.extra_files:
-			files = [self.sourcefile] + self.extra_files.values()
-		else:
-			files = [self.sourcefile]
+			for v in self.extra_files.values():
+				if isinstance(v, (list, tuple)):
+					files.extend(v)
+				else:
+					files.append(v)
+
 		for source in files:
 			source = Path(source)
 			target = paths.snapshot_dir / source.name
@@ -238,6 +256,16 @@ class SnapShot(object):
 			msg = "Copied '%s' to '%s'" % (source, target)
 			self._timer.log(msg); self._log.info('  # '+msg)
 
+	def _copy_snapshot_log_pyw(self):
+		"""
+		Make a copy of the pyw file for launching the Snapshot History dialog
+		from any snapshot folder"""
+		snapshot_log = (self.paths.sourcefile.parent / '_snapshots/snapshot_log.pyw')
+		if not snapshot_log.exists():
+			self._log.nag('')
+			pyw = Path(__file__).parent / 'ui/snapshot_log.pyw'
+			pyw.copy(snapshot_log)
+
 	def _do_screengrab_things(self, screengrab_tempfile):
 		# `screengrab_tempfile` will usually be created by the SnapShot dialog.
 		# When running without gui, we may pass a complete thumbnail_data dict,
@@ -247,6 +275,7 @@ class SnapShot(object):
 		# screengrab
 		self._log.info('')
 		paths = self.paths
+		screengrab_tempfile = Path(screengrab_tempfile)
 		self._show_progress('Copy screengrab')
 
 		if self.args['thumbnail_data'] and not screengrab_tempfile:
@@ -268,7 +297,7 @@ class SnapShot(object):
 					print('Screengrab tempfile doesnt exist for some reason (%s)' % screengrab_tempfile)
 					self._default_screengrab = None
 				else:
-					# Copy screengrab file from it's current location (usually temp folder)
+					# Copy screengrab file from its current location (usually temp folder)
 					# Fixme: just move it if it's in the temp folder (but then we'll
 					# need to change the path that will be passed tos RegisterDb)
 					screengrab_tempfile.rename(paths.snapshot_dir/'screengrab.png')
@@ -276,8 +305,8 @@ class SnapShot(object):
 			else:
 				self._default_screengrab = None
 
-
 	def write_metadata(self):
+		"""Writes the json and yaml files to the snapshot folder, then calls register.RegisterDb"""
 		self._log.debug('')
 		paths = self.paths
 		self._show_progress('Save metadata')
@@ -299,7 +328,7 @@ class SnapShot(object):
 
 		saved_data, json_file, yaml_file = self.metadata.save()
 
-		#def __init__(self, data, screengrab_path, thumbnail_dict, project, entity, lazy=False):
+		##def __init__(self, data, screengrab_path, thumbnail_dict, project, entity, lazy=False):
 		if self.args['thumbnail_data']:
 			screengrab_path = ''
 		else:
@@ -523,7 +552,6 @@ def print_message(level, text, timer=None):
 		print('# [snapshot] '+text)
 
 def main(sourcefile='', **kwargs):
-
 	if MAYA:
 		if not sourcefile:
 			sourcefile = p.sceneName()
@@ -561,15 +589,24 @@ def main(sourcefile='', **kwargs):
 ##	    dialog = False)
 
 if __name__=='__main__':
+	#ARGS = {
+	#    'dialog': True,
+	#    'extra_files': {'cache_info': u'S:/pipeline/test_projects/qshot_test_project/asset/prop/thing_01/.config/pub_model.py',
+	#                    'official_abc': u'S:/pipeline/test_projects/qshot_test_project/asset/prop/thing_01/model\\thing_01_model.abc',
+	#                    'official_model': u'S:/pipeline/test_projects/qshot_test_project/asset/prop/thing_01/model\\thing_01_model.mb'},
+	#    #'message': 'Publish',
+	#    'save_file': False,
+	#    #'screengrab_tempfile': u'C:\\Users\\jo\\AppData\\Local\\Temp\\blast3.0085.jpg',
+	#    'sourcefile': Path('S:/pipeline/test_projects/qshot_test_project/asset/prop/thing_01/model/dev/thing_01_model.ma'),
+	#    'metadata': {'publish': True,
+	#                 'fuckadoodle': True}
+	#}
+	#main(**ARGS)
 	ARGS = {
 	    'dialog': True,
-	    'extra_files': {'cache_info': u'S:/pipeline/test_projects/qshot_test_project/asset/prop/thing_01/.config/pub_model.py',
-	                    'official_abc': u'S:/pipeline/test_projects/qshot_test_project/asset/prop/thing_01/model\\thing_01_model.abc',
-	                    'official_model': u'S:/pipeline/test_projects/qshot_test_project/asset/prop/thing_01/model\\thing_01_model.mb'},
-	    #'message': 'Publish',
 	    'save_file': False,
 	    #'screengrab_tempfile': u'C:\\Users\\jo\\AppData\\Local\\Temp\\blast3.0085.jpg',
-	    'sourcefile': Path('S:/pipeline/test_projects/qshot_test_project/asset/prop/thing_01/model/dev/thing_01_model.ma'),
+	    'sourcefile': Path(r"N:\sabeltann\asset\char\pinky\model\dev\pinky_model.ma"),
 	    'metadata': {'publish': True,
 	                 'fuckadoodle': True}
 	}

@@ -101,12 +101,6 @@ def applyQDarkStyleSheet(qt_version):
 	Apply QDarkStyleSheet (https://github.com/ColinDuquesnoy/QDarkStyleSheet).
 	This is completely uncompatible with Qshot, so seriously, don't bother!
 	"""
-	# make the example runnable without the need to install
-	from os.path import abspath, dirname
-	syspath = abspath(dirname(abspath(__file__)) + '/QDarkStyleSheet')
-	if syspath not in sys.path:
-		sys.path.append(syspath)
-
 	import qdarkstyle
 	from qdarkstyle import QT_BINDING, QT_ABSTRACTION
 
@@ -122,7 +116,7 @@ def applyQDarkStyleSheet(qt_version):
 	tm = time.time()
 	app = QApplication.instance()
 	app.setStyleSheet(style)
-	print('FUUUUUUUUCK YOU {0:.2f}'.format(time.time()-tm))
+	print('Made Qshot look like crap in {0:.2f} seconds'.format(time.time()-tm))
 
 
 def applyStyle(name, qt_version='', **kwargs):

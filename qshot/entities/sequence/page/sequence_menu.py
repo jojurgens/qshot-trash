@@ -13,5 +13,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		           icon=qicons2.arrow.thin_right_12)
 
 	def _jump_to_shotlist(self, *x):
-		self.signal_command.emit('jump_to', {'what': 'Shot',
-		                                     'sequences': [q.sourcedata for q in self.selected]})
+		self.signal_command.emit('setSelectedSequences',
+		                         {'jumpToPage': 'Shot',
+		                          'sequences': [q.sourcedata for q in self.selected]})

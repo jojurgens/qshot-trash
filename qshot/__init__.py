@@ -67,8 +67,8 @@ from qshot.core import (connect_to_app2, connect_app2018, RAISE_HELL, catch_erro
 
 #-------------------------------------------------------------------------------
 def __SCRIPT_PATHS(): pass
-_PYTHON  = 'C:/python27/python.exe'
-_PYTHONW = 'C:/python27/pythonw.exe'
+_PYTHON  = 'C:/python27/python.exe'  if _os.name=='nt' else 'python'
+_PYTHONW = 'C:/python27/pythonw.exe' if _os.name=='nt' else 'python'
 
 # ==============================================================================
 
@@ -187,12 +187,12 @@ class Command(object):
 		self.__log.debug(u'%s %s' % (parent, kwargs))
 		self.parent = parent
 		self.args = kwargs
+
+		# I have NO idea what was the thought behind this:
 		if lazy is None:
 			lazy = self._lazy
-		if lazy=='lazyrefactor':
-			lazy = False
 		if lazy is True:
-			qshot.RAISE_HELL('refactoring lazy')
+			RAISE_HELL('refactoring lazy')
 		if not lazy:
 			#self.before()
 			self.execute()

@@ -36,7 +36,10 @@ def submit_batch_command(what='create', projectname='', qube=True, entries=None,
 	"""
 	Write a batch file for rendering multiple movies with just one Qube job.
 
-	[{'command': '"S:/pipeline/programfiles/rv/rv-win32-x86-3.12.20/bin/rvio.exe" S:\\pipeline\\qube\\temp\\rv_jo\\2017-03-22\\22\\caff8770-0f4a-11e7-ae77-180373326c4f.rv  -outfps 25  -codec "avc1"  -quality 0.9  -outgamma 0.8  -rthreads 6   -v  -o "\\\\qfiLe01\\feature\\knerten4\\editorial\\sequences\\q001.0\\shots\\shoot\\q001.0_s001.0_shoot.mov"',
+	[{'command': ('"S:/pipeline/programfiles/rv/rv-win32-x86-3.12.20/bin/rvio.exe"'
+	              ' S:\\pipeline\\qube\\temp\\rv_jo\\2017-03-22\\22\\caff8770-0f4a-11e7-ae77-180373326c4f.rv'
+	              ' -outfps 25  -codec "avc1"  -quality 0.9  -outgamma 0.8  -rthreads 6   -v'
+	              ' -o "\\\\qfiLe02\\knerten4\\editorial\\sequences\\q001.0\\shots\\shoot\\q001.0_s001.0_shoot.mov"'),
 	  'movie': 'N:/knerten4/editorial/sequences/q001.0/shots/shoot/q001.0_s001.0_shoot.mov',
 	  'movie_date': datetime.datetime(2017, 3, 22, 22, 57, 46, 2),
 	  'shot_code': u'q001.0_s001.0',
@@ -130,7 +133,7 @@ def submit_batch_command(what='create', projectname='', qube=True, entries=None,
 		return batchfile, None
 
 if __name__=='__main__':
-	entries = [{'command': '"{RVIO}" '+ qshot.STORAGE+'\\animando\\rv\\rv_jo\\2018-10-17\\00\\e07e0b1e-d191-11e8-991d-1860247dfd52.rv {CODEC} {OUTPARAMS} {OUTGAMMA} {QUALITY} {OUTFPS} -rthreads 6   -v  -o "\\\\qfile01\\pipeline\\pipeline\\test_projects\\qshot_test_project\\dailies\\2018-10-16\\q046.0_s001.0_render.mov"<<<COMMAND_END>>>',
+	entries = [{'command': '"{RVIO}" '+ qshot.STORAGE+'\\animando\\rv\\rv_jo\\2018-10-17\\00\\e07e0b1e-d191-11e8-991d-1860247dfd52.rv {CODEC} {OUTPARAMS} {OUTGAMMA} {QUALITY} {OUTFPS} -rthreads 6   -v  -o "\\\\qfile02.qvisten.no\\pipeline\\pipeline\\test_projects\\qshot_test_project\\dailies\\2018-10-16\\q046.0_s001.0_render.mov"<<<COMMAND_END>>>',
 	            'delete_existing': False,
 	            'movie': 'S:/pipeline/test_projects/qshot_test_project/dailies/2018-10-16/q046.0_s001.0_render.mov',
 	            'movie_date': None,
@@ -138,7 +141,7 @@ if __name__=='__main__':
 	            'shot_id': 35663L,
 	            'version_code': u'q046.0_s001.0_render_main-v009',
 	            'version_id': 92467L},
-	           {'command': '"{RVIO}" '+ qshot.STORAGE+'\\animando\\rv\\rv_jo\\2018-10-17\\00\\e07fdfe1-d191-11e8-84c0-1860247dfd52.rv {CODEC} {OUTPARAMS} {OUTGAMMA} {QUALITY} {OUTFPS} -rthreads 6   -v  -o "\\\\qfile01\\pipeline\\pipeline\\test_projects\\qshot_test_project\\dailies\\2018-10-16\\q046.0_s002.0_render.mov"<<<COMMAND_END>>>',
+	           {'command': '"{RVIO}" '+ qshot.STORAGE+'\\animando\\rv\\rv_jo\\2018-10-17\\00\\e07fdfe1-d191-11e8-84c0-1860247dfd52.rv {CODEC} {OUTPARAMS} {OUTGAMMA} {QUALITY} {OUTFPS} -rthreads 6   -v  -o "\\\\qfile02.qvisten.no\\pipeline\\pipeline\\test_projects\\qshot_test_project\\dailies\\2018-10-16\\q046.0_s002.0_render.mov"<<<COMMAND_END>>>',
 	            'delete_existing': False,
 	            'movie': 'S:/pipeline/test_projects/qshot_test_project/dailies/2018-10-16/q046.0_s002.0_render.mov',
 	            'movie_date': None,

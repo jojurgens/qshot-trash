@@ -14,6 +14,9 @@ import qshot
 from qshot import Path
 from qshot.projectpaths.projectpaths import ProjectPaths
 
+import qshot.loggers
+LOG = qshot.loggers.register_logger(__name__)
+
 class QcutApp(qshot.core.Application):
 	__id__ = ('qScripts','QCut_%s%sb' \
 	           % (qshot.__version__, ('', '_maya')['maya' in sys.executable]))
@@ -33,6 +36,7 @@ class QcutApp(qshot.core.Application):
 
 
 	def get_xmls(self, first_empty=True, name_only=False):
+		LOG.info('')
 ##		sequences = []
 ##		pth = self.paths()
 ##		if not pth.xml_dir.exists():
@@ -47,14 +51,17 @@ class QcutApp(qshot.core.Application):
 
 		if self.PROJECT['code']=='sabeltann':
 			dirs = Path(r'N:\sabeltann\editorial\qshot_import\animatic3.5').dirs()
+		elif self.PROJECT['code']=='knutsen2':
+			dirs = Path(r'N:\knutsen2\editorial\qshot_import\animatic01').dirs()
 		else:
 			dirs = Path(os.getenv('PROJECTDIR')+r'\editorial\qshot_import').dirs()
-
+		LOG.info('Look for edls in %s' % ', '.join(dirs))
 		sequences = []
 		for dr in dirs:
 			xml = dr.files('*.xml')
 			if xml:
 				sequences.extend(xml)
+		LOG.info('Found %i sequences' %len(sequences))
 		return sequences
 
 	def register_widget(self, *args, **kwargs):
@@ -98,11 +105,11 @@ if __name__=='__main__':
 	                          'archive_unc': u'\\\\qarchive01\\archive',
 	                          'asset_subtypes': u'bolle',
 	                          'commercial': u'P:/',
-	                          'commercial_unc': u'\\\\qfile01\\commercial',
+	                          'commercial_unc': u'\\\\qfile02',
 	                          'default_page': u'Shot',
 	                          'edit_submenus': u'0',
 	                          'feature': u'N:/',
-	                          'feature_unc': u'\\\\qfile01\\feature',
+	                          'feature_unc': u'\\\\qfile02',
 	                          'ffmpeg': [u'C:/qvisten_pipeline/programfiles/video/ffmpeg/ffmpeg_2012-02-23_git-b6ff81d-64bit'],
 	                          'ffmpeg_server': [u'S:/pipeline/programfiles/video/ffmpeg/ffmpeg_2012-02-23_git-b6ff81d-64bit'],
 	                          'flick': False,
@@ -113,7 +120,7 @@ if __name__=='__main__':
 	                          'local_pipeline_folder': u'C:/qvisten_pipeline',
 	                          'mediainfo': [u'S:\\pipeline\\programfiles\\video\\MediaInfo_0.7.48'],
 	                          'pipeline': u'S:/',
-	                          'pipeline_unc': u'\\\\qfile01\\pipeline',
+	                          'pipeline_unc': u'\\\\qfile02\\pipeline',
 	                          'project_statuses': [u'Pitch,Active,On Hold,Done,Cleanup,Ready to Archive,Archive,Test'],
 	                          'project_techniques': [u'3d,2d Digital,2d hand Drawn,Editorial,Misc,Stop Motion'],
 	                          'project_types': [u'Commercial,Design,Feature Film,Illustration,Misc,Music Video,Short Film,Promotion,Reversioning,Stills,Tv Series,Web/App'],

@@ -2,8 +2,7 @@
 __all__ = ['Activity', 'Asset', 'Assetfile', 'Audiofile', 'Candidate', 'Computer',
            'Config', 'Media', 'Movie', 'Note', 'Project', 'ProjectFile', 'PublishEvent',
            'Reply', 'Retired', 'Scene', 'Sequence', 'Shot', 'Shotgroup', 'Take', 'Task',
-           'Thumbnail', 'User', 'Version', 'CustomColumn', 'ColumnSchema',
-           'Playlist', 'PlayItem',
+           'Thumbnail', 'User', 'Version', 'CustomColumn', 'ColumnSchema', 'ProcessedEvent',
            'TABLES', 'TASKABLE_ENTITIES']
 
 # -----------------------------------------------------------------------------
@@ -492,6 +491,7 @@ class Sequence(_b.EntityBase, DeclarativeBase,
 	audio          = sq.Column(sq.String(256), default='')
 	seq_grouping   = sq.Column(sq.String(256), default='') # hakkebakke
 	production_order = sq.Column(sq.Integer, default=0)
+	sequence_type = sq.Column(sq.String(32), default=True)
 	_note_count = sq.Column(sq.String(256), nullable=True, info={'no_events': True})
 
 
@@ -632,9 +632,6 @@ class Shot(_b.EntityBase, DeclarativeBase,
 ##		audio_created      = _DEFERRED(sq.Column(sq.Date))
 ##		xsheet_created     = _DEFERRED(sq.Column(sq.Date))
 ##		xsheet_audio_offset= _DEFERRED(sq.Column(sq.Integer))
-
-	##renderjobs = sq.orm.relationship(low('RenderJob'), back_populates='shot', lazy='select',
-	##                                 primaryjoin=low('Shot.id==RenderJob.id'))
 
 	@sq.orm.validates('audio')
 	def _validate_audio(self, key, value):
@@ -1561,7 +1558,8 @@ sqh.setup_many_to_many(PublishEvent, ProjectFile, print_=False,
 
 # =============================================================================
 
-class Renderjob(Base, DeclarativeBase):
+class Renderjob(Base, DeclarativeBase,
+              _b.Thumbnail_mixin):
 	__tablename__ = 'Renderjob'
 
 	id                = sq.Column(sq.Integer, primary_key=True)
@@ -1586,7 +1584,6 @@ class Renderjob(Base, DeclarativeBase):
 	api               = sq.Column(sq.Integer, default=0)
 	arnold_log        = sq.Column(sq.Integer, default=0)
 	dirty             = sq.Column(sq.Integer, default=0)
-	shot_id           = sq.Column(sq.Integer, sq.ForeignKey(low('Shot.id')))
 	project_id        = sq.Column(sq.Integer)
 	tm_timesubmit     = sq.Column(sq.Integer)
 	tm_timestart      = sq.Column(sq.Integer)
@@ -1594,16 +1591,6 @@ class Renderjob(Base, DeclarativeBase):
 	project_done      = sq.Column(sq.Integer, index=True, default=0)
 	lastupdate        = sq.Column(sq.Integer)
 
-##Shot.fuckers = sq.orm.relationship(cap('RenderJob'),
-##                                   back_populates = 'shot',
-##                                   lazy=True,
-##                                   primaryjoin=low('RenderJob.shot_id==Shot.id'))
-##RenderJob.shot        = sq.orm.relationship(low('Shot'),
-##                                  #backref=sq.backref('renderjobs', uselist=True),
-##                                  back_populates='fuckers',
-##                                  lazy=True,
-##                                  primaryjoin=low('RenderJob.shot_id==Shot.id')
-##                                  )
 
 # =============================================================================
 
@@ -1718,6 +1705,17 @@ class Activity(_b.EntityBase, DeclarativeBase,
 
 # =============================================================================
 
+
+class ProcessedEvent(_b.EntityBase, DeclarativeBase):
+	__tablename__ = 'ProcessedEvent'
+	entity_type        = sq.Column(sq.String(32), info={'no_events': True})
+	entity_id          = sq.Column(sq.Integer, info={'no_events': True})
+	project_id         = sq.Column(sq.Integer, info={'no_events': True})
+	action             = sq.Column(sq.Unicode(256), info={'no_events': True})
+	reason             = sq.Column(sq.Unicode(256), info={'no_events': True})
+	data               = sq.Column(sq.PickleType, info={'no_events': True})
+	
+	
 class Thumbnail(_b.EntityBase, DeclarativeBase):
 	"""Not in use yet, but should be"""
 	__tablename__ = 'Thumbnail'
@@ -1869,6 +1867,12 @@ sqh.setup_one_to_many(Shot, CustomColumn)
 
 def __relations():pass
 
+Shot.renderjobs   = sq.orm.relationship(cap('Renderjob'),  back_populates='shot', lazy=True)
+Renderjob.shot    = sq.orm.relationship(cap('Shot'),       back_populates='renderjobs',  lazy=True)
+Renderjob.shot_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Shot.id')))
+Version.renderjobs   = sq.orm.relationship(cap('Renderjob'),  back_populates='version', lazy=True)
+Renderjob.version    = sq.orm.relationship(cap('Version'),    back_populates='renderjobs',  lazy=True)
+Renderjob.version_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Version.id')))
 # Version/Shot
 Shot.versions = sq.orm.relationship(cap('Version'),     back_populates='shot',     lazy=_LAZYLOAD['Shot.versions'])
 Version.shot  = sq.orm.relationship(cap('Shot'),        back_populates='versions', lazy=_LAZYLOAD['Version.shot'])
@@ -2049,7 +2053,7 @@ _PROJECTABLE = [t for t in TABLES.values() if issubclass(t, _b.ProjectLink_mixin
 
 _HAS_THUMBNAIL = dict((t.__tablename__,t)
                       for t in TABLES.values() if issubclass(t, _b.Thumbnail_mixin))
-
+_HAS_THUMBNAIL['PublishEvent'] = PublishEvent
 _HAS_CUSTOM_COLUMNS = ['Shot']
 # -----------------------------------------------------------------------------
 

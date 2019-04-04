@@ -157,7 +157,7 @@ class _SplashScreenDummy:
 	def hide(self, *x, **xx): pass
 
 SPLASHSCREEN = _SplashScreenDummy()
-_SPLASHSCREEN_PATH = 'qshot_2.2x.jpg'
+_SPLASHSCREEN_PATH = 'qshot_3.0_beta47.jpg'
 
 def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='', applyStyle='qshot'):
 	tm = time.time()
@@ -263,7 +263,7 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='', apply
 	# Resize the image if needed
 	screen = QtGui.QDesktopWidget().screenGeometry()
 	if QtGui.QDesktopWidget().screenGeometry().width() < 2000:
-		splash_pix = splash_pix.scaled(700, 700,
+		splash_pix = splash_pix.scaled(600, 600,
                                        Qt.KeepAspectRatio, Qt.SmoothTransformation)
 	SPLASH = Splash(splash_pix)
 	SPLASH.show()

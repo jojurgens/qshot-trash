@@ -75,8 +75,8 @@ class SideBar(sidebar.SideBar):
 		self.setBoxDefaults(bx18)
 		return bx18
 
-	def _change_task_status2(self, steps_statuses,
-	                         blockSignals=False): # @2qr21
+	def _setTaskStatusesSameAsTaskGui(self, steps_statuses,
+	                                  blockSignals=False): # @2qr21
 		"""
 		Only used by task_status window - changes the task filter settings
 		depending on what is selected in the task grid."""

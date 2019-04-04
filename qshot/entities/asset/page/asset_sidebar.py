@@ -55,7 +55,7 @@ class SideBar(sidebar.SideBar):
 		    'boxClass': sidebar_box2.TagFilterBox,
 		    'values': tags,
 		    'maximumHeight': 150,
-		    'boxTitle': 'Tits',
+		    'boxTitle': 'Tags',
 		    'boxSuper': 'ListFilterBox'
 		}
 		##self.app18.registry.pagewidgets['tagListWidget'][key] = bx18[c.sb_tags]
@@ -93,15 +93,13 @@ class SideBar(sidebar.SideBar):
 		self._log.debug('')
 		return self.get_filters('has_filters') != {}
 
-	def _change_task_status2(self, steps_statuses,
-		                     blockSignals=False): # @2qr2-1
-		"""Only used by task_status window"""
-		self.__debug('')
-		# Do NOT clear selist selectuon
-		## self.boxes['seqlist'].clear_selection(blockSignals=True)
-		self.boxes[c.sb_tasks].clear_selection(blockSignals=True)
+	def _setTaskStatusesSameAsTaskGui(self, steps_statuses,
+	                                            blockSignals=False): # @2qr2-1
+		"""Only used by TaskStatus window"""
+		self._debug('')
+		self.boxes[c.sb_tasks].clearSelection(blockSignals=True)
 		for step, status in steps_statuses.items():
-			self.boxes[c.sb_tasks].set_values(step, None, status)
+			self.boxes[c.sb_tasks].setValues(step, None, status)
 		if not blockSignals:
 			self._emit_filters_changed('_change_task_status2')
 

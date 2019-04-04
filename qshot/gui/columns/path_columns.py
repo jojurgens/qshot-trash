@@ -11,7 +11,7 @@ class PathContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def __init__(self, *args, **kwargs):
 		super(PathContextMenu, self).__init__(*args, **kwargs)
-		self._changePathsAction = None
+		self._searchReplacePathsAction = None
 
 	def add_items_first(self):
 		self.makeAction('Open Folder', self.openFolder, icon=qicons.folder_open)
@@ -19,8 +19,7 @@ class PathContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def add_items(self):
 		super(PathContextMenu, self).add_items()
-		self.makeAction('Search/replace paths', self.changePaths)
-
+		self.makeAction('Search/replace paths', self.searchReplacePaths)
 
 	def openFolder(self):
 		from qshot.projectpaths.resolve_path import expand_basepath
@@ -55,18 +54,6 @@ class PathContextMenu(qshot.gui.menus.ViewContextMenu):
 			                          'Could not find %s' % ', '.join(missing),
 			                          QtGui.QMessageBox.Ok)
 
-	def changePaths(self):
-		appi = qshot.core.get_app_from_parent(self)
-		if not self._changePathsAction:
-			from qshot.gui.widgets.filepath_widgets import ChangePathsAction
-			entities = self.selectedEntities()
-			self.changePathsAction = \
-			    ChangePathsAction(appi, self.first.sourcedata['entity_type'],
-			                      self.first.kolumnConfig.code,
-			                      getEntitiesFunction=self.selectedEntities)
-		self.changePathsAction.showGui(self)
-
-
 class PathColumn(qgrid_columns.Column):
 	_defaults = {
 		'datatype': 'str',
@@ -97,7 +84,6 @@ class PathColumn(qgrid_columns.Column):
 		project_root = _normpath(rowData['project']['path_root'])
 		path = _normpath(value).replace(project_root+'/', '')
 		return True, path, ''
-
 
 
 class AssetPathColumn(PathColumn):

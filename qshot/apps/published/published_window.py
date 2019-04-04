@@ -80,15 +80,9 @@ _LOGNAME = loggers.getLogName(__file__)
 
 SHOW_SUBTABS = True
 
-##print 'TIME imports',round(time.time()-TIME_TOTAL, 3)
-
-##def refresh():
-##	reload(actions)
-
 class PublishedWindow(qshot.qt.window.MainWindow):
 	_log = loggers.getLogger(_LOGNAME+'.PublishedWindow')
 	requestUpdate = QtCore.Signal(str, dict)
-	#_closed = QtCore.Signal()
 
 	def __init__(self, parent, project=None):
 		super(PublishedWindow, self).__init__(parent)
@@ -118,10 +112,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 	@property
 	def context(self):
 		return self.appx.context
-
-	#@property
-	#def ctx(self):
-	#	return self.appx.context
 
 	def _set_context(self, context):
 		self.ctx = context
@@ -168,12 +158,9 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		                                      gridConfig = {'enableDragXXX': 1,
 		                                                    'acceptDropXXX': 123,})
 		self.fileList.buildPage()
-		#self.fileList.widget.setContentsMargins(0,0,0,22)
 
 		self.appx.register_widget('fileList', self.fileList)
 		self.appx.connect_signal(self.fileList.widget.signal_command)
-		#self.fileList.widget.signal_command.connect(
-		#    lambda *x: self.appx.execute_command(*x))
 
 		self.fileList.pageGrid.signal_doubleClick.connect(self._onFileListDoubleClick)
 		layout.addWidget(self.fileList.widget)
@@ -234,11 +221,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			bar.assetList.itemClicked.connect(
 	            lambda *x: self._onAssetListClicked(bar.assetList, *x))
 
-		#project = self.appx.project
-		#if project:
-		#	projectname = self.appx.project.get('code')
-		#	bar.assetList.load(project['code'])
-		#self._log.debug('_buildSidebar done')
 		return bar
 
 	def _setupHotkeys(self):
@@ -287,9 +269,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 					self.windowLoadFiles([self.currentEntity])
 				else:
 					self.clear_context()
-					#self.currentEntity = None
-					#self.appx.set_context(None)
-					#self.loadFileList(entities)
 			else:
 				self.clear_context()
 
@@ -369,9 +348,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self._log.debug('')
 
 	def _onContextChanged(self):
-		#self.logEntry('set_context', {'filepath': self.ctx.filepath,
-		#                              'context': self.ctx})
-		#print self.ctx
 		if 'qshot-dev' in __file__ and self.ctx and self.ctx.filepath:
 			import qshot.context
 			tm = time.time()
@@ -392,29 +368,9 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self._log.debug('')
 		warn('QSettings')
 		return
-##		if hasattr(self, '_RESTORED_DEFAULTS'):
-##			return
-##		qsettings = super(PublishedWindow, self).settingsWrite()
-##		#qsettings.clear()
-####		qsettings.beginGroup("MainWindow")
-####		qsettings.setValue('geometry', self.saveGeometry())
-####		qsettings.setValue('state', self.saveState(1))
-####		qsettings.setValue("size", self.size())
-####		qsettings.setValue("pos", self.pos())
-####		qsettings.endGroup()
-##
-##		self.config_global.save_widgets(qsettings)
-##		self.config_global.save_grids(qsettings)
-##		self.sidebar.assetList.saveSettings(qsettings)
-##		qsettings.setValue('mainWindow_toolBar_orientation', self._toolBar.orientation())
-##		self.appx.saveSettings()
 
 	def restoreDefaults(self):
 		warn('QSettings')
-##		qsettings = QtCore.QSettings(*self._app_id_refactor)
-##		qsettings.clear()
-##		self._RESTORED_DEFAULTS = True
-##		self.appx.gui.show_info('Restored defaults. Restart for changes to take effect')
 
 	def __misc_gui(self): pass
 
@@ -501,24 +457,3 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			if not hasattr(self, '_logEntriesHACK'):
 				self._logEntriesHACK = []
 			self._logEntriesHACK.append(data)
-
-
-##if __name__=='__main__':
-##	tm = time.time()
-##	import application
-##	from _qshot_bootstrap import _show_splashscreen
-##	_splashscreen = application._show_splashscreen()
-##	appi = application.PublishApp()
-##	appi.show()
-
-##	window = app.window
-##	window.sidebar.projectButton.setProject('elias')
-##	bar.assetList.load(self.appx.project.get('code'))
-##
-##	if _splashscreen:
-##		_splashscreen.hide()
-##		_splashscreen.deleteLater()
-##	app.show()
-##	print 'Showed Publish window in %s seconds' % round(time.time()-tm, 3)
-##	print 'Total load time: %s seconds' % round(time.time()-TIME_TOTAL, 3)
-##	qapp.exec_()

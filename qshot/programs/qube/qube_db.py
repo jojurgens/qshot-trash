@@ -11,10 +11,13 @@ if __name__=='__main__':
 	del(x,imp)
 # ------------------------------------------------------------------------------
 
+from qshot.programs.qube._qube_bootstrap import qb
 import _qb as qb
-QB_TIME_EPOCH_OFFSET = qb.QB_TIME_EPOCH_OFFSET # 946702800
-from qb.query import (MYSQL_DATE_FMT, QB_EPOCH, qb_jobStatus_id, qb_jobStatus_str,
-                      qb_hostState_id, qb_hostState_str, qb_tallyOrder_id, qb_tallyOrder_str)
+
+if not hasattr(qb, 'MOCK'):
+	QB_TIME_EPOCH_OFFSET = qb.QB_TIME_EPOCH_OFFSET # 946702800
+	from qb.query import (MYSQL_DATE_FMT, QB_EPOCH, qb_jobStatus_id, qb_jobStatus_str,
+	                      qb_hostState_id, qb_hostState_str, qb_tallyOrder_id, qb_tallyOrder_str)
 import MySQLdb
 import MySQLdb.cursors
 import qshot
@@ -67,7 +70,9 @@ def time_to_datetime(job):
 def execute_query(querystr, db='qube'):
 	"""Execute a database query. Database name is usually 'qube' or 'pfx_dw'"""
 	dbconfig = qshot.database_config
-	dbconfig.init('qube_db.execute_query')
+	dbconfig.init('qube_db.execute_query') # huh?
+	if hasattr(qb, 'MOCK'):
+		return []
 	db = MySQLdb.connect(host   = dbconfig.qube_hostname,
 	                     port   = dbconfig.qube_port,
 	                     user   = dbconfig.qube_user,

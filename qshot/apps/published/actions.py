@@ -32,7 +32,7 @@ if MAYA:
 	import pymel.all as p
 
 def _tooltip(command, text):
-	if qshot.beta.DEV:
+	if qshot.DEV:
 		return '<b>%s</b><br>%s <font color=grey># 83471</font>' % (command, text)
 	return text
 
@@ -296,44 +296,7 @@ class CommandManager(QtCore.QObject):
 	def _execute_integrator_command(self, operation, filepath=''):
 		args =  {'filepath': filepath or self.app.context.filepath, # APP OK 2018-10-27
 		         'context': self.app.context}
-		return #self._commands._execute_command(operation, filepath, self.context)
-
-	#def launch_file(self, *args, **kwargs):
-	#	raise NotImplementedError('launch_file')
-
-	def open_file(self, *args, **kwargs):
-		raise NotImplementedError('open_file')
-
-	def reference_file(self, *args, **kwargs):
-		raise NotImplementedError('reference_file')
-
-	def reference_workfile(self, *args, **kwargs):
-		raise NotImplementedError('reference_workfile')
-
-	def reference_default(self, *args, **kwargs):
-		raise NotImplementedError('reference_default')
-
-	def reference_pubfile(self, *args, **kwargs):
-		raise NotImplementedError('reference_pubfile')
-
-	def unload_reference(self, *args, **kwargs):
-		raise NotImplementedError('unload_reference')
-
-	def load_reference(self, *args, **kwargs):
-		raise NotImplementedError('load_reference')
-
-	def remove_reference(self, *args, **kwargs):
-		raise NotImplementedError('remove_reference')
-
-	def register_existing_file(self, *args, **kwargs):
-		raise NotImplementedError(HOOKS.register_existing_file)
-
-	def save_snapshot(self, *args, **kwargs):
-		raise NotImplementedError('save_snapshot')
-
-	def publish(self, *args, **kwargs):
-		raise NotImplementedError('publish')
-
+		return
 
 class Command(QtCore.QObject):
 	"""Not actually an action, but uses Qt signals, so it has to be a
@@ -391,29 +354,6 @@ class OpenCommand(Command):
 			else:
 				raise integrator.IntegratorFileMissingError(path)
 		return True
-##		try:
-##			self._integrator.execute(HOOKS.open_file, path, context)
-##		except integrator.IntegratorFileMissingError as err:
-##			self._log.info("ERROR: self._integrator.execute(HOOKS.open_file, path, context)")
-##			if self.parent()\
-##			   and errors=='interactive'\
-##			   and  (integrator._check_error_message(str(err), 'file_and_folder_missing')\
-##					 or integrator._check_error_message(str(err), 'file_missing')):
-##				# show QMessageBox offering to create the file
-##				reply = self._offer_to_create_file(path, context)
-##				if reply:
-##					# just make Manager create the file, ho hey
-##					self._manager.integrator_create_file(path, context)
-##
-##					# okay, now open it
-##					self._integrator.execute(HOOKS.open_file, path, context)
-##				else:
-##					return False
-##			else:
-##				# Not in gui mode; just raise the original exception
-##				self.raise_exception(err)
-##		return True
-
 
 	def _offer_to_create_file(self, path, context):
 		self._log.debug('%s %s' % (path, context))
@@ -446,17 +386,14 @@ class CreateCommand(Command):
 			self.appx.gui.show_info('File already exists: %s' % filepath)
 			return False
 		self.result = self._integrator.execute(self._operation, filepath, context)
-		self.shit_created.emit(filepath, context)
+		if self.result is not False:
+			self.shit_created.emit(filepath, context)
 		return self.result
 
 
 class _SnapShot_Register_base(Command):
 	_log = loggers.getLogger(_LOGNAME+'._SnapShot_Register_base')
 	_screengrabWindowTitle = ''
-##	def __init__(self, *args, **kwargs):
-##		super(_SnapShot_Register_base, self).__init__(*args, **kwargs)
-##		self.appx
-
 
 	def logEntry(self, operation, **args):
 		args['operation'] = operation
@@ -474,7 +411,12 @@ class _SnapShot_Register_base(Command):
 		if operation == HOOKS.register_default_file:
 			# fixme: message is set elsewhere when doing Save As, but have to set it here for this. Fix later
 			return self._do_it(message or 'Register existing file', '')
+
 		elif MAYA and Path(p.sceneName()).equal(filepath) and show_thumbnail_dialog:
+			self.__log.debug('Show save prompt')
+			import qshot.programs.maya.scene.scene as scene
+			scene.savePrompt(ignoreEmptyScene=True)
+
 			if not message and operation==HOOKS.register_existing_file:
 				message = 'Registered existing file'
 			self._show_thumbnail_dialog(message)
@@ -493,10 +435,6 @@ class _SnapShot_Register_base(Command):
 
 	def _show_thumbnail_dialog(self, message=''):
 		self._log.debug('')
-##		if not MAYA:
-##			self._do_it('', '')
-##			# dev branch:
-##			#self._do_it('', 'S:/pipeline/' + qshot.STORAGE + '/animando/placeholders/maya_default_thumbnail_16.9')
 
 		if 1:
 			REUSE_SCREENGRAB_DLG = False
@@ -643,32 +581,8 @@ class RegisterCommand(_SnapShot_Register_base):
 		                                      {'context': self.context,
 		                                       'filepath': self.filepath})
 
-##	def register(self, message, thumbnail_path):
-##		self._log.debug('%s - %s' % (message, thumbnail_path))
-##		import publish_scratch
-##		reload(publish_scratch)
-##		pub_record = \
-##			publish_scratch.register_snapshot(self.appx.context.filepath,
-##				                              self.snapshot_file,
-##				                              self.appx.context,
-##				                              message, thumbnail_path)
-##		# do thumbnail here?
-##		self.result = {
-##			'publish_record': pub_record,
-##			'thumbnail': pub_record.thumbnail}
-##		return self.result
-
-
-"""
-C:\qvisten_pipeline\qscripts_local\qscripts\apps\maya-packages\svn_integration\svnSave.mel
-	int $qloadSnapshot = python("import qshot;qshot.snapshot()");
-	if ($qloadSnapshot==123){
-		print "Made Snapshot - cancel SVN commit";
-		return 1;
-	}
-"""
 class SnapShotCommand(_SnapShot_Register_base):
-	_log = loggers.getLogger(_LOGNAME+'.SnapShotCommand')
+	__log = loggers.register_logger(_LOGNAME+'.SnapShotCommand')
 	_screengrabWindowTitle = 'Save Snapshot'
 
 	def execute(self, filepath, context):
@@ -820,21 +734,8 @@ class SaveAsCommand(Command):
 class ImportCommand(Command):
 	_log = loggers.getLogger(_LOGNAME+'.ImportCommand')
 
-##	def execute(self, filepath, context):
-##		self._log.info('%s - %s' % (filepath, context))
-##		self.result = self._integrator.execute(HOOKS.import_file,
-##		                                       filepath, context, self._options)
-##		return self.result
-
 class ReferenceCommand(Command):
 	_log = loggers.getLogger(_LOGNAME+'.ReferenceCommand')
-
-
-##	def execute(self, filepath, context):
-##		self._log.info('%s - %s' % (filepath, context))
-##		self.result = self._integrator.execute(self._options['operation'],
-##		                                       filepath, context, self._options)
-##		return self.result
 
 
 class RemoveReferenceCommand(Command):

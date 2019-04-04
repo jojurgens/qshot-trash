@@ -311,6 +311,11 @@ class SpinBox(QtGui.QSpinBox, Base):
 		QtGui.QSpinBox.__init__(self, parent)
 		Base.__init__(self, value=value, **kwargs)
 
+class CheckBox(QtGui.QCheckBox, Base):
+	def __init__(self, parent, text='', checked=False, **kwargs):
+		QtGui.QCheckBox.__init__(self, parent)
+		Base.__init__(self, text=text, checked=checked, **kwargs)
+
 class RadioButton(QtGui.QRadioButton, Base):
 	def __init__(self, parent, value=None, **kwargs):
 		QtGui.QRadioButton.__init__(self, parent)

@@ -491,12 +491,11 @@ def extract_filesystem_version(imseqs, step='',
 @_timing
 def extract_render_passes(imseqs):
 	"""Extract passes (beauty, zdepth, etc) from a list of image sequence"""
-	id_passes, render_passes, beauty = None, None, None
+	render_passes, beauty = None, None
 	#2015-11-30 - extract passes no matter what? Here we're checking if a beauty exists first. Not sure
 	# temp fix for outline
 	if any(['beauty' in imq['name'] for imq in imseqs])\
 	   or any(['outline' in imq['name'] for imq in imseqs]):
-		id_passes = {}
 		render_passes = {}
 		beauty = []
 
@@ -513,7 +512,6 @@ def extract_render_passes(imseqs):
 		# Let's see if we ever hit this
 		# Well, we finally did on N:\elias\footage\q061.0\shots\q061.0_s034.0\output_render\custom_normal-v002
 		# Folder contains q061.0_s034.0-custom_normal-v002.8501.exr - no beauty
-		id_passes = {}
 		render_passes = {}
 		beauty = []
 
@@ -670,7 +668,7 @@ def save_versions(projectdir,
 				db_version.name, db_version.code, db_version.layer = \
 				    CODE(v.metadata['projectname'], 'water', v.metadata['shotname'], v.path_base)
 
-		version_args = dict(days         = len(v.dates['days']),
+		version_args = dict(#days         = len(v.dates['days']),
 		                    source_out   = v.end, # clean up!
 		                    #equal_length = v.equal_length,
 		                    _errors      = v.errors,
@@ -683,7 +681,8 @@ def save_versions(projectdir,
 		                    size         = v.size,
 		                    # why did I do this
 		                    #master       = [False, True][master is True],
-		                    age_difference = v.dates['age_difference'].seconds)
+		                    age_difference = v.dates['age_difference'].seconds
+		                    )
 
 		UPDATES = []
 		if not sequence and shot:

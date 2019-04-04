@@ -17,7 +17,7 @@ __all__ = ['USERNAME',
 
 
 USERNAME = os.getenv('USER', os.getenv('USERNAME')).lower()
-DEV   = 'qshot-dev' in __file__   # Just enable various debug functionality, not features
+DEV   = 'qshot-dev' in __file__ or os.name=='posix'   # Just enable various debug functionality, not features
 EXECUTABLE = 'python26-32'
 
 if '2.7' in sys.version:
@@ -223,7 +223,6 @@ def get_environment(sys_path=True, minimal=False):
 	import qshot
 	import _qshot_bootstrap
 	from qshot.sql.session import SESSION, EVENTLOG_SESSION
-	import MySQLdb
 	import sqlalchemy
 	import datetime as dt
 
@@ -254,7 +253,7 @@ def get_environment(sys_path=True, minimal=False):
 	            sqlalchemy_version    = sqlalchemy.__version__,
 	            python_version        = sys.version,
 	            qshot_path            = os.path.dirname(str(qshot).split("'")[3]),
-	            mysqldb_path          = os.path.dirname(str(MySQLdb).split("'")[3]),
+	            mysqldb_path          = '',
 	            sqlalchemy_path       = os.path.dirname(str(sqlalchemy).split("'")[3]),
 	            syspath               = syspath,
 	            syspath2              = syspath2,
@@ -264,7 +263,10 @@ def get_environment(sys_path=True, minimal=False):
 	            user                  = '',
 	            qt_binding            = '',
 	            qt_binding_path       = '',
-	            )
+	            )	
+	if os.getenv('QSHOT_SQLITE') not in ('1', 'True'):
+		import MySQLdb
+		data['mysqldb_path'] = os.path.dirname(str(MySQLdb).split("'")[3])
 	try:
 		import qshot.qt
 		data.update({
@@ -345,6 +347,8 @@ def get_environment(sys_path=True, minimal=False):
 	return data
 
 def check_drive_mapping(mainWindow): # qvisten specific
+	if os.name != 'nt':
+		return
 	missing = []
 	import qshot
 	check_drives = ('S:/','N:/','P:/')

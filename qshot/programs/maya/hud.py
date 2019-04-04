@@ -25,12 +25,27 @@ class Huds(object):
 		if not self.__shared_state__ or getattr(self, 'sceneName','')!=p.sceneName():
 			self.refresh()
 
-	def refresh(self):
-		self.hudNames = ('selectDetailsVisibility', 'objectDetailsVisibility', 'polyCountVisibility',
-			    'subdDetailsVisibility', 'animationDetailsVisibility', 'hikDetailsVisibility',
-			    'frameRateVisibility', 'currentFrameVisibility', 'sceneTimecodeVisibility',
-			    'currentContainerVisibility', 'cameraNamesVisibility', 'focalLengthVisibility',
-			    'viewAxisVisibility')
+	def refresh(self): # Store current hud settings
+		self.hudNames = ('selectDetailsVisibility', 'objectDetailsVisibility',
+		                 'polyCountVisibility', 'subdDetailsVisibility',
+		                 'animationDetailsVisibility', 'hikDetailsVisibility',
+		                 'frameRateVisibility', 'currentFrameVisibility',
+		                 'sceneTimecodeVisibility', 'currentContainerVisibility',
+		                 'cameraNamesVisibility', 'focalLengthVisibility',
+		                 'viewAxisVisibility', 'viewportRendererVisibility')
+		# newer huds, not implemented:
+		"""
+		setCapsLockVisibility(!`optionVar -q capsLockVisibility`);
+		setHikDetailsVisibility(!`optionVar -q hikDetailsVisibility`);
+		ToggleMaterialLoadingDetailsHUDVisibility(!`optionVar -q materialLoadingDetailsVisibility`);
+		setObjectDetailsVisibility(!`optionVar -q objectDetailsVisibility`);
+
+
+		optionVar -q particleCountVisibility
+		optionVar -q symmetryVisibility
+		optionVar -q viewportRendererVisibility
+		setXGenHUDVisibility(!`optionVar -q xgenHUDVisibility`);
+		"""
 		self.defaultHuds = {}
 		for hud in self.hudNames:
 			setattr(self, hud, p.optionVar.get(hud))
@@ -44,10 +59,11 @@ class Huds(object):
 		self.sceneName = p.sceneName()
 
 	def restore(self):
-		if not p.mel.exists('hudRestore'):
-			melScript = os.path.dirname(__file__).replace('\\','/') + '/hudRestore.mel'
-			p.mel.source(melScript)
-		p.mel.hudRestore()
+		# maybe this mel script doesnt work? It's from Maya 2012, and camera name hud isn't restored.
+		#if not p.mel.exists('hudRestore'):
+		#	melScript = os.path.dirname(__file__).replace('\\','/') + '/hudRestore.mel'
+		#	p.mel.source(melScript)
+		#p.mel.hudRestore()
 		self.showDefaultHuds()
 
 	def showDefaultHuds(self):
@@ -64,6 +80,7 @@ class Huds(object):
 		p.mel.setCameraNamesVisibility(self.cameraNamesVisibility)
 		p.mel.setFocalLengthVisibility(self.focalLengthVisibility)
 		p.mel.setViewAxisVisibility(self.viewAxisVisibility)
+		p.mel.setViewportRendererVisibility(self.viewportRendererVisibility)
 		p.toggleAxis(origin=self.axis_origin)
 		p.toggleAxis(view=self.axis_view)
 		p.viewManip(v=self.viewManip)
@@ -83,6 +100,8 @@ class Huds(object):
 		p.mel.setCameraNamesVisibility(0)
 		p.mel.setFocalLengthVisibility(0)
 		p.mel.setViewAxisVisibility(0)
+		p.mel.setViewportRendererVisibility(0)
+
 		p.toggleAxis(origin=0)
 		p.toggleAxis(view=0)
 		p.viewManip(v=0)
@@ -200,7 +219,7 @@ class qHuds(Huds):
 		if not p.sceneName():
 			return ''
 		sceneName = p.sceneName().split('/')[-1]
-		text = sceneName + self.svnRevision
+		text = sceneName# + self.svnRevision
 		return text
 
 	def hud_userDate(self):

@@ -15,8 +15,6 @@ elif QT_VERSION.lower() == 'pyside2':
 	except ImportError:
 		# Silly hack - just avoid sadness when importing classes that inherit QWebView
 		# Of course any use of QWebView methods will produce errors
-		PyQt_or_PySide = None
-		import PySide2.QtWidgets as PyQt_or_PySide
 		from PySide2.QtWidgets import QWidget as QWebView
 		_ENABLE_QTWEBKIT = False
 	PYSIDE = True
@@ -27,9 +25,16 @@ else:
 		from PyQt5.QtWebKitWidgets import QWebView
 		import PyQt5.QtWebKit as PyQt_or_PySide
 	else:
-		from PyQt4.QtWebKit import *
-		import PyQt4.QtWebKit as PyQt_or_PySide
+		try:
+			from PyQt4.QtWebKit import *
+			import PyQt4.QtWebKit as PyQt_or_PySide
+		except ImportError:
+			from PyQt4.QtGui import QWidget as QWebView
+			_ENABLE_QTWEBKIT = False
 	PYSIDE = False
-
-__file_original__ = PyQt_or_PySide.__file__
-del(PyQt_or_PySide)
+	
+if _ENABLE_QTWEBKIT:	
+	__file_original__ = PyQt_or_PySide.__file__
+	del(PyQt_or_PySide)
+else:
+	__file_original__ = ''

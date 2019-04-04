@@ -4,7 +4,19 @@ __all__ = ['ErrorLogger', 'catch_errors', 'swallow', 'RAISE_HELL',
 
 import os, sys
 import warnings
-USERNAME = os.getenv('USER', os.getenv('USERNAME')).lower()
+import traceback
+import qshot
+import qshot.lib.error_reporting
+import qshot.loggers2
+
+_PRINT_ERRORS = True
+_DIE_ON_ALL        = qshot.USERNAME == 'jo'
+_DIE_DONT_SWALLOW  = qshot.USERNAME == 'jo'
+_DIE_ON_RAISE_HELL = qshot.USERNAME == 'jo'
+
+def extract_thumbnail(*args, **kwargs): # backwards compatibility
+	from qshot.thumbnail import extract_thumbnail
+	return extract_thumbnail(*args, **kwargs)
 
 class ErrorLogger(object):
 	"""
@@ -23,9 +35,6 @@ class ErrorLogger(object):
 	_original_sys_stdout = None
 	_original_sys_stderr = None
 	environment = ''
-##	def __init__(self, environment=''):
-##		import qshot
-##		self.environment = environment or qshot.__version__
 
 	def _get_rollbar(cls):
 		if cls._rollbar is None:
@@ -36,7 +45,6 @@ class ErrorLogger(object):
 	class _ClassProperty(property):
 		def __get__(self, cls, owner):
 			return self.fget.__get__(None, owner)()
-
 	rollbar = _ClassProperty(_get_rollbar, None)
 
 	@classmethod
@@ -44,10 +52,10 @@ class ErrorLogger(object):
 		import qshot
 		if cls._rollbar:
 			warnings.warn('Rollbar already inited')
+			return
 
-		#try:
 		if qshot.ROOT_EXTERNAL not in sys.path:
-			sys.path.append(qshot.ROOT_EXTERNAL)
+			sys.path.append(qshot.ROOT_EXTERNAL) # sys.path append allowed here
 
 		import rollbar
 		if cls.environment:
@@ -75,7 +83,7 @@ class ErrorLogger(object):
 
 	def report_rollbar_exception(self, exc_info=None, extra_data=None,
 	                             request=None, payload_data=None, level=None,
-	                             print_=False, ignore_if_attached=False):
+	                             print_=_PRINT_ERRORS, ignore_if_attached=False):
 		"""
 		Reports an exception to Rollbar, using exc_info (from calling sys.exc_info())
 
@@ -86,16 +94,33 @@ class ErrorLogger(object):
 					  (e.g. 'level' or 'fingerprint')
 		kw: provided for legacy purposes; unused.
 
-		rollbar.init(access_token='YOUR_PROJECT_ACCESS_TOKEN')
-		try:
-			do_something()
-		except:
-			rollbar.report_exc_info(sys.exc_info(), request, {'foo': 'bar'}, {'level': 'warning'})
+        Args:
+            exc_info (str): Optional, should be the result of calling sys.exc_info().
+        	    If omitted, sys.exc_info() will be called here.
+            request (object): Optional, a WebOb or Werkzeug-based request object.
+            extra_data (dict): Optional, will be included in the 'custom' section of the payload
+            payload_data (dict): Optional, dict that will override values in the final payload
+                (e.g. 'level' or 'fingerprint')
+        ::
+
+		    logger = ErrorLogger('Test')
+		    try:
+		        do_something()
+		    except:
+		        logger.report_exception()
+
+		Or, using original Rollbar module: ::
+
+		    rollbar.init(access_token='YOUR_PROJECT_ACCESS_TOKEN')
+		    try:
+		        do_something()
+		    except:
+		        rollbar.report_exc_info(sys.exc_info(), request, {'foo': 'bar'}, {'level': 'warning'})
 	    """
 		if ignore_if_attached and self._original_sys_stderr is not None:
 			return
 		if print_:
-			print('{0}\nROLLBAR EXCEPTION\n{1}\n{0}'.format('-'*100, exc_info))
+			_print_error('ErrorLogger.report_rollbar_exception', exc_info)
 
 		extra_data = self._get_extra_data(extra_data)
 
@@ -109,11 +134,16 @@ class ErrorLogger(object):
 		"""
 		Reports an arbitrary string message to Rollbar.
 
-		message: the string body of the message
-		level: level to report at. One of: 'critical', 'error', 'warning', 'info', 'debug'
-		request: the request object for the context of the message
-		extra_data: dictionary of params to include with the message. 'body' is reserved.
-		payload_data: param names to pass in the 'data' level of the payload; overrides defaults.
+        Args:
+           message (str): the string body of the message
+           level (str): level to report at. One of: 'critical', 'error', 'warning', 'info', 'debug'
+           request: Optional, the request object for the context of the message
+           extra_data: Optional, dictionary of params to include with the message. 'body' is reserved.
+           payload_data: Optional, param names to pass in the 'data' level of the payload; overrides defaults.
+        ::
+
+           logger = ErrorLogger('Test')
+           logger.report_message('Hey there, Boogie Bear', level='info')
 		"""
 		extra_data = self._get_extra_data(extra_data)
 		if not payload_data:
@@ -123,8 +153,14 @@ class ErrorLogger(object):
 		return result
 
 	def _get_extra_data(self, extra_data):
-		if not extra_data:
-			extra_data = {}
+		extra_data = extra_data or {}
+
+		if 'maya' in sys.executable.lower():
+			import pymel.all as p
+			import qscripts
+			data = {'maya_scene': p.sceneName(),
+					'qscripts_version': qscripts.__version__}
+
 		import qshot
 		env = qshot.get_environment()
 		extra_data = dict((k,env[k]) for k in ('qshot_version', 'username',
@@ -164,7 +200,7 @@ class DebugHelpers(object):
 		self._module.reload_scripts()
 
 	def add_errorlogger(self, which='rollbar', attach=False,
-	                     swallow_stdout=False, **kwargs):
+	                    swallow_stdout=False, **kwargs):
 		errorlogger = ErrorLogger(**kwargs)
 		if attach:
 			errorlogger.attach_rollbar(swallow_stdout=swallow_stdout)
@@ -173,30 +209,37 @@ class DebugHelpers(object):
 			raise qshot.exc.ArgumentError("'swallow_stdout' can't be True when 'attach' is False")
 		return errorlogger
 
-_DIE_ON_ALL  = USERNAME == 'jo'
-_DIE_ON_ALL2 = USERNAME == 'jo'
-from qshot.lib.error_reporting import report_exception, report_message
-
 def catch_errors(func):
+	""" ::
+
+	   import qshot
+
+	   @qshot.catch_errors
+	   def miserable_failure():
+	      raise ArithmeticError('oh no')
+	   miserable_failure()
+	"""
 	def catch_errors_wrapper(*args, **kw):
 		try:
 			res = func(*args, **kw)
 		except Exception as e:
 			if _DIE_ON_ALL:
 				raise type(e), e, sys.exc_info()[2]
+			elif _PRINT_ERRORS:
+				_print_error('catch_errors')
 			return
 		return res
 	return catch_errors_wrapper
 
 def swallow(func):
 	def swallow_wrapper(*args, **kw):
-		if _DIE_ON_ALL2:
-			return func(*args, **kw)
 		try:
 			res = func(*args, **kw)
-		except Exception as err:
-			##from qshot.lib.error_reporting import stacktrace
-			##print '\n'.join(stacktrace(err))
+		except Exception as e:
+			if _DIE_DONT_SWALLOW:
+				raise type(e), e, sys.exc_info()[2]
+			elif _PRINT_ERRORS:
+				_print_error('catch_errors')
 			return
 		return res
 	return swallow_wrapper
@@ -213,9 +256,8 @@ def RAISE_HELL(message):
 	else:
 		global _raise_hell_logger
 		if _raise_hell_logger is None:
-			from qshot.loggers2 import getLogger, WARN
-			_raise_hell_logger = getLogger('qshot.RAISE_HELL')
-		_raise_hell_logger._log(WARN, 'Debug error: '+message, None)
+			_raise_hell_logger = qshot.loggers2.getLogger('qshot.RAISE_HELL')
+		_raise_hell_logger._log(qshot.loggers2.error, 'Debug error: '+message, None)
 
 def get_rollbar():
 	from support import ErrorLogger
@@ -272,6 +314,17 @@ def get_page_module(page_type, projectname, what, default=None, modules=None):
 		return default
 	return module
 
+def _print_error(prefix, exc_info=None):
+	if exc_info is None:
+		exc_info = sys.exc_info()
+
+	trace_text = qshot.lib.error_reporting.simple_traceback(exc_info[2])
+	print('{sep}\nError caught by `{prefix}`:\nTraceback: {trace}\n{err}\n{sep}'
+	      .format(sep = ('# ' + '-'*100),
+	              err = exc_info[1],
+	              prefix = prefix,
+	              trace = ('# %s' % '\n# '.join(trace_text))))
+
 
 class _Compatibility(object):
 	def copy_data(self, entity):
@@ -288,88 +341,6 @@ class _Compatibility(object):
 		return entity.copy_data()
 
 compatibility = _Compatibility()
-
-
-
-
-import datetime
-try:
-	# ujson is a lot faster than standard json. msgpack is even faster when it
-	# comes to deserializing, but it's not completely reliable
-	import ujson as _json
-except:
-	import json as _json
-THUMBNAIL_JSON = False
-THUMBNAIL_COMPARE = False
-from qshot import Path
-
-def _eval_old_thumbnail(text):
-	if text in ('None',''):
-		return {}
-	if text.startswith('{') and text.endswith('}'):
-		return eval(text)
-	else:
-		raise DebugError('thumbnail')
-
-def extract_thumbnail(entity, sql=False, inject=False):
-	"""Old version from Qshot 2 - creating thumbnails broke"""
-	if isinstance(entity, basestring):
-		text = entity
-
-	# Todo: thumbnail placeholder data MUST be set by the reader
-	thumbnail = entity['_thumbnail2'] if THUMBNAIL_JSON else entity['_thumbnail']
-	if THUMBNAIL_COMPARE:
-		compare   = entity['_thumbnail'] if THUMBNAIL_JSON else entity['_thumbnail2']
-	else:
-		compare = None
-
-	if thumbnail in (None,{},'deferred',''):
-		##if inject:
-		##	  entity['thumbnail'] = 'deferred'
-		return {}
-
-	if compare in (None,{},'deferred',''):
-		compare = ''
-
-	if THUMBNAIL_JSON:
-		thumbnail = _json.loads(thumbnail)
-		if compare:
-			compare = _eval_old_thumbnail(compare)
-	else:
-		# old school eval
-		thumbnail = _eval_old_thumbnail(thumbnail)
-		if compare:
-			compare = _json.loads(compare)
-
-	if compare:
-		print('%s\n%s' % (thumbnail['thumbnail_path'], compare['thumbnail_path']))
-		assert unicode(thumbnail['thumbnail_path']) == unicode(compare['thumbnail_path'])
-
-	if sql:
-		if ',' in thumbnail.get('thumbnail_sizes', ''):
-			thumbnail['thumbnail_sizes'] = map(int, thumbnail['thumbnail_sizes'].split(','))
-
-		thumbnail['filmstrip'] = dict((k.replace('filmstrip_',''), v) \
-		                              for k,v in thumbnail.items() if k.startswith('filmstrip_'))
-		thumbnail['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
-		                              for k,v in thumbnail.items() if k.startswith('thumbnail_'))
-	if inject:
-		entity['thumbnail'] = thumbnail
-	return thumbnail
-
-def get_entity_thumbnail(entity, size=320, inject=False, transparent_if_missing=True):
-	entdict = entity if isinstance(entity, dict) else entity.__dict__
-	if 'version_latest' in entdict:
-		thumbnail = extract_thumbnail(entdict['version_latest'], inject=inject)
-	else:
-		thumbnail = extract_thumbnail(entdict, inject=inject)
-	if thumbnail:
-		if '%' in thumbnail['thumbnail_path']:
-			return thumbnail['thumbnail_path'] % size
-		else:
-			return thumbnail['thumbnail_path']
-	return ("C:/qvisten_pipeline/qshot-dev/icons/gui/transparent.png"
-	        if transparent_if_missing else '')
 
 
 if __name__=='__main__':

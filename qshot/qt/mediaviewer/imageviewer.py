@@ -156,7 +156,7 @@ class SynchableGraphicsView(QtGui.QGraphicsView):
 	def mousePressEvent(self, event):
 		self._mousePressPos = self.mapToScene(event.pos())
 
-		if event.button()==Qt.RightButton:
+		if event.button() in (Qt.RightButton, Qt.MiddleButton):
 			self.mousePressPos = event.pos().x()
 			#self.wheelNotches.emit(event.delta() / 240.0)
 		else:

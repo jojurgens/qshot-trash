@@ -60,12 +60,15 @@ if __name__=='__main__':
 import qshot.programs.qube.arnold_info as arninfo
 import qshot.programs.qube.qube_jobinfo3 as qube_jobinfo3
 import qb
+import qshot.loggers2 as loggers
+LOG = loggers.getLogger(__name__)
 
-def main(jobs=None, print_=True, timing=True, tables=True):
+def main(jobs=None, print_=False, timing=True, tables=True):
 	if not isinstance(jobs, (list,tuple)):
 		jobs = [jobs]
 	if jobs and all([isinstance(j, (int,long,basestring)) for j in jobs]):
 		jobs = qb.jobinfo(id=jobs, agenda=True)
+	LOG.debug('Getting info for %i Qube jobs: %s' % (len(jobs), str([j['id'] for j in jobs[:10]])))
 
 	result = []
 	for job in jobs:

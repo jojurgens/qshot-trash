@@ -1,4 +1,13 @@
+__all__ = ['LabelWithMenu', 'RotatedLabel', 'FlatHoverButt',
+           'createIconButton', 'createCommandButton']
 from qshot.qt import QtGui, QtCore, Qt
+
+class LabelWithMenu(QtGui.QLabel):
+	def setMenu(self, menu, window=None):
+		self._menu = menu
+
+	def contextMenuEvent(self, event):
+		self._menu.exec_(event.globalPos())
 
 class RotatedLabel(QtGui.QLabel):
 	def __init__(self, text, direction=-90):
@@ -46,3 +55,70 @@ class FlatHoverButt(QtGui.QPushButton):
 		super(FlatHoverButt, self).leaveEvent(e)
 		self.setStyleSheet('')
 		#self.setFlat(False)
+
+
+def createIconButton(owner, layout, text, iconPath, signal=None,
+                    flat=True, iconWidth=16, iconHeight=16, enabled=True, tooltip='',
+                    width=None, height=None, focusPolicy=Qt.NoFocus, objectName=''):
+	#self.__debug('')
+	from qshot.qt.widgets.misc import FlatHoverButt
+	button = FlatHoverButt(owner)
+	button.setText(text)
+
+	if iconPath:
+		button.setIcon(QtGui.QIcon(iconPath))
+		button.setIconSize(QtCore.QSize(iconWidth, iconHeight))
+
+	if layout is not None:
+		layout.addWidget(button)
+
+	if signal is not None:
+		button.clicked[bool].connect(signal)
+
+	button.setFlat(flat)
+	button.setEnabled(enabled)
+	button.setObjectName(objectName)
+
+	if width:
+		button.setMinimumWidth(width)
+		button.setMaximumWidth(width)
+	if height:
+		button.setMinimumHeight(height)
+		button.setMaximumHeight(height)
+
+	if tooltip:
+		button.setToolTip(tooltip)
+		button.setStatusTip(tooltip)
+	return button
+
+def createCommandButton(parent, text, callback, icon=None, toolTip='', flat=True, objectName=''):
+	if flat:
+		b = widgets.FlatHoverButt(parent)
+	else:
+		b = QtGui.QPushButton()
+	if objectName:
+		b.setObjectName(objectName)
+	b.clicked.connect(callback)
+	#b.setFlat(True)
+	b.setText(text)
+	if toolTip:
+		b.setToolTip(toolTip)
+		b.setStatusTip(toolTip)
+	if icon:
+		b.setIcon(icon)
+	if parent and hasattr(parent, 'addWidget'):
+		parent.addWidget(b)
+	return b
+
+def createSpacer(parent, width, height, expanding):
+	sizePolicy = (QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Expanding)[expanding]
+	if isinstance(parent, QtGui.QToolBar):
+		spacer = QtGui.QWidget(parent)
+		spacer.setSizePolicy(sizePolicy, QtGui.QSizePolicy.Fixed)
+		if parent:
+			parent.addWidget(spacer)
+	else:
+		spacer = QtGui.QSpacerItem(width, height, sizePolicy)
+		if parent:
+			parent.addItem(spacer)
+	return spacer

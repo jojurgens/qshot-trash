@@ -1,9 +1,11 @@
 __version__ = '2.3'
+
 def launch():
 	from manage import launch
 	return launch()
 
-_CRAZYCRASH = False
+# A lot of crashing started happening when auto selecting first row in grid after load
+_CRAZYCRASH = True
 
 # to run in Maya:
 '''

@@ -48,7 +48,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 
 	oldest    = sq.Column(sq.DateTime)
 	newest    = sq.Column(sq.DateTime)
-	days      = sq.Column(sq.Integer)
+	#days      = sq.Column(sq.Integer)
 	age_difference= sq.Column(sq.Integer) # defer
 	size      = sq.Column(sq.Integer)# defer
 
@@ -58,11 +58,10 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 	comment    = sq.Column(sq.VARCHAR(2048))
 	tagstr     = sq.Column(sq.Unicode(512), default=u'')
 	_filetypes      = sq.Column(sq.String(32),  info={'join':   ',', 'no_events': True})
-	_id_passes      = sq.Column(sq.VARCHAR(512), info={'join':  ',', 'no_events': True})
+	#_id_passes      = sq.Column(sq.VARCHAR(512), info={'join':  ',', 'no_events': True})
 	_render_passes  = sq.Column(sq.VARCHAR(512), info={'join':  ',', 'no_events': True})
 	_errors         = sq.Column(sq.VARCHAR(512), info={'join': ';;', 'no_events': True})
-	_metadata = sq.deferred(sq.Column(sq.VARCHAR(1000),
-	                                  info={'no_events': True, 'eval': 'dict'}))
+	_metadata       = sq.Column(sq.VARCHAR(1000), info={'no_events': True, 'eval': 'dict'})
 	missing_frameranges = sq.Column(sq.String(1000))
 
 
@@ -246,10 +245,6 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 		return self._filetypes and self._filetypes.split(',') or []
 
 	@property
-	def id_passes(self):
-		return self._id_passes and self._id_passes.split(',') or []
-
-	@property
 	def passes(self): #  todo: call it passes or render_passes or renderpasses
 		return self._render_passes and self._render_passes.split(',') or []
 
@@ -260,14 +255,13 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 			return _qpath.Path(path).parent or ''
 
 	def extract(self, extract_thumbnails=True):
+		import qshot.projectpaths.version_path as vpath
 		data = super(Version, self).extract(extract_thumbnails)
 		data.update({
-			'path_fullres': self.pathXX(True), # hmm
-			'path_proxy':   self.pathXX(False),
-			#'parent':       self.parent,
+			'path_fullres': vpath.get_path(self, fullres=True), # deprecate pathXX()
+			'path_proxy':   vpath.get_path(self, fullres=False), # deprecate pathXX()
 			'filetypes':    self._filetypes and self._filetypes.split(',') or [],
 			'errors':       self.errors,
-			'id_passes':    self._id_passes and self._id_passes.split(',') or [],
 			'__i3oi230j':   '2jseikwj',
 			'render_passes':self._render_passes and self._render_passes.split(',') or []})
 		return data

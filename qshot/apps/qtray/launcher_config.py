@@ -3,15 +3,13 @@ import sys
 import socket
 
 _STUDIO = False
+##except:
 STUDIO_SCRIPTDIR = ''
-STUDIODEV_SCRIPTDIR = r'\\qfile01.qvisten.no\pipeline\pipeline\qscripts\studio\studio-dev'
-_studio_locations = (r'\\qfile01.qvisten.no\\pipeline\pipeline\qscripts\studio\studio-master',
-                     r'C:\Users\Jo\QVISTENSCRIPTS\studio\studio-master')
-if socket.gethostname()=='joju': # working at home:
-	_studio_locations = (r'C:\Users\Jo\QVISTENSCRIPTS\studio\studio-master',)
-
-for p in _studio_locations:
+STUDIODEV_SCRIPTDIR = r'\\qfile02.qvisten.no\pipeline\pipeline\qscripts\studio\studio-dev'
+for p in (r'\\qfile02.qvisten.no\pipeline\pipeline\qscripts\studio\studio-master',
+          r'C:\Users\Jo\QVISTENSCRIPTS\studio\studio-master'):
 	if os.path.exists(p):
+		#sys.path.append(p)
 		STUDIO_SCRIPTDIR = p
 		break
 
@@ -31,9 +29,9 @@ except:
 	sys.path.append(Template.QSHOT)
 
 QBOOT_PATH   = os.path.normpath(STUDIO_SCRIPTDIR + '/qboot.pyw')
-NUKE_10_BAT  = r'\\qfile01.qvisten.no\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE_10.bat'
-NUKE_BAT     = r'\\qfile01.qvisten.no\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE.bat'
-NUKE_DEV_BAT     = r'\\qfile01.qvisten.no\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE-dev.bat'
+NUKE_10_BAT  = r'\\qfile02.qvisten.no\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE_10.bat'
+NUKE_BAT     = r'\\qfile02.qvisten.no\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE.bat'
+NUKE_DEV_BAT     = r'\\qfile02.qvisten.no\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE-dev.bat'
 
 MAYA_LAUNCHSCRIPT_FOLDER    = os.path.normpath(STUDIO_SCRIPTDIR + '/launchers')
 MAYABETA_LAUNCHSCRIPT_FOLDER = os.path.normpath(STUDIODEV_SCRIPTDIR + '/launchers')

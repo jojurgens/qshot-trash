@@ -378,7 +378,7 @@ class ProjectMenu_SeqList(_QtGui.QWidget):
 		lay = _QtGui.QVBoxLayout(self)
 
 		import qshot.gui.widgets.projectmenu as prjmenu
-		import qshot.gui.pages.sidebar_seqlist as seqlist
+		import qshot.gui.sidebar.sidebar_seqlist as seqlist
 
 		self.projectButton = prjmenu.ProjectMenuButton2(self)
 		self.projectButton.setMinimumWidth(150)

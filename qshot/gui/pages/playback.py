@@ -8,6 +8,7 @@ from qshot.qt import QtCore, QtGui, Qt
 from qshot import constants as c
 from qshot.lib.qpath import Path
 import qshot.qt.qthelpers as qth
+import qshot.qt.widgets as widgets
 from qshot.gui.main_config import SettingsMenu
 import qshot.config.tasks as config_tasks
 import qshot.config as CONFIG
@@ -452,7 +453,8 @@ class PlaybackButtons(object):
 	_signal = getLogger(_LOGNAME+'._ToolbarButtons.signals').warn
 
 	def add_play_button(self, owner, layout, label='Play', w=25, h=20): # w 60
-		self.play_button = tb3.make_iconbutton(owner, layout, label,
+		self.play_button = widgets.createIconButton(
+		                                       owner, layout, label,
 		                                       qicons2.film.play_darktheme,
 		                                       lambda *x: self.play.emit(),
 		                                       #iconWidth=18, iconHeight=18,
@@ -462,7 +464,7 @@ class PlaybackButtons(object):
 
 
 	def add_play_selected_button(self, owner, layout, label='Play Selected', w=25, h=20):
-		self.play_selected_button = tb3.make_iconbutton(
+		self.play_selected_button = widgets.createIconButton(
 		                                owner, layout, label,
 		                                qicons2.film.play_smallArrow_darktheme,
 		                                lambda *x: self.play_selected.emit(),
@@ -472,7 +474,7 @@ class PlaybackButtons(object):
 
 
 	def add_play_quicktime_button(self, owner, layout, label='Play Quicktime', w=25, h=20):
-		self.play_quicktime_button = tb3.make_iconbutton(
+		self.play_quicktime_button = widgets.createIconButton(
 		                                owner, layout, label,
 		                                qicons2.filetypes.mov,
 		                                lambda *x: self.signal_command.emit('play_quicktime_sjksjk', {}),

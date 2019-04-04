@@ -5,6 +5,7 @@ import re
 # set sys.path
 if __name__=='__main__':
 	import os, sys, imp
+	print(' '.join(sys.argv))
 	x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot':
 		x = os.path.dirname(x)
@@ -19,6 +20,8 @@ def set_project_id():
 	count = 0
 	count += execute("UPDATE renderjob SET projectname='sabeltann' WHERE NAME LIKE '%sabeltann%' AND project_id IS NULL")
 	count += execute("UPDATE renderjob SET projectname='knutsen2' WHERE NAME LIKE '%knutsen2%' AND project_id IS NULL")
+	count += execute("UPDATE renderjob SET projectname='kongsberg_norconsult' WHERE NAME LIKE '%kongsberg_norconsult%' AND project_id IS NULL")
+
 	print 'Updated projectname on %i jobs' % count
 	projectnames = execute('SELECT projectname FROM renderjob'
 	                       ' WHERE project_id IS NULL AND projectname not in ("", "Kuddle_20162") '
@@ -83,7 +86,7 @@ def set_rendertype():
 	sql = Path(__file__).parent / 'sql/set_rendertype2.sql'
 	skrap = lambda x: any([x.startswith(y) for y in ('#','/*','*/')])
 	sql = '\n'.join([x for x in sql.lines() if not skrap(x)])
-	sql = [x.strip() for x in sql.split(';') if x] # .replace('\n',' ').replace('\t',' ')
+	sql = [x.strip() for x in sql.split(';') if x.strip()] # .replace('\n',' ').replace('\t',' ')
 	for i, statement in enumerate(sql):
 		tm = time.time()
 		#print ' '.join(statement.split()), '\n'

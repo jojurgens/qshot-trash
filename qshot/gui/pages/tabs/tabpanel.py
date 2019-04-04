@@ -186,11 +186,11 @@ class PagePanel(stateful2.StatefulSplitter):
 		qshot.RAISE_HELL('buildPanel')
 		return self.buildPanel()
 
-	def loadPanel(self, parent_page_data, secretArg=''):
+	def loadPanel(self, parentPageData, secretArg=''):
 		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
 		# VERSION TAB REFACTOR THIS, MAN!
 		# todo: Version.link_type/link_id
-		data = parent_page_data
+		data = parentPageData
 
 		if data[0]['entity_type']=='Shot': # LinkedVersionsTab
 			filters = {'conditions': {
@@ -223,8 +223,8 @@ class PagePanel(stateful2.StatefulSplitter):
 		                                  caller='EntityTabWidget')
 		self.content.SUBTAB_PARENT_ENTITIES_HACK = data
 
-	def load(self, parent_page_data):
-		return self.loadPanel(parent_page_data)
+	def load(self, parentPageData):
+		return self.loadPanel(parentPageData)
 
 	def setGrouping(self, colName, parentEntityIds):
 		grid = self.content.pageGrid

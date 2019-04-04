@@ -143,7 +143,7 @@ except:
 try:
 	import render_settings as rset
 except:
-	sys.path.append(r'S:\pipeline\qscripts\studio\studio_1.0\studio')
+	sys.path.append(r'\\qfile02\pipeline\pipeline\qscripts\studio\studio_1.0\studio')
 	import render_settings as rset
 reload(rset)
 

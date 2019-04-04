@@ -413,13 +413,10 @@ class RetireTask(RetireEntity):
 			           rec.users, rec.files, rec.notes]
 		}
 		self._unset_values()
-
 		DEBUG['values_after'] = [rec.usernames, rec.project, rec.projectname,
-			                     rec.project_id, rec.asset, rec.asset_id,
-			                     rec.shot, rec.shot_id, rec.scene, rec.sequence,
-			                     rec.users, rec.files, rec.notes]
-		assert DEBUG['values_after']  == ['', None, None, None, None, None,
-			                              None, None, None, None, [], [], []]
+	                             rec.asset, rec.shot, rec.scene, rec.sequence,
+	                             rec.users, rec.files, rec.notes]
+		assert DEBUG['values_after'] == ['', None, None, None, None, None, None, [], [], []]
 
 		if commit:
 			rec.commit(catch_errors=False)
@@ -680,11 +677,14 @@ __all__ = sorted([x for x in globals().copy() if x.startswith('retire')
                   or x.startswith('purge')
                   or x.startswith('restore')])
 
-##from qshot.sql.model import Task
-##from qshot.api.retire import retire_task
-##
+
 ##if __name__=='__main__':
-##	tasks = Task.find(Task.projectname=='sabeltann', Task.step=='setdress')
+##	from qshot.sql.model import Task
+##	from qshot.api.retire import retire_task
+##	from qshot.api.retire import retire_note
+##	tasks = Task.find(Task.id.in_([143036]))
 ##	for t in tasks:
-##		retire_task(t, False)
-##	Task.commit()
+##		for n in t.notes:
+##			retire_note(n, True)
+##		#retire_task(t, False)
+##		#Task.commit()

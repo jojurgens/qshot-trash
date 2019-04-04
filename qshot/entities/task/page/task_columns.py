@@ -1,4 +1,5 @@
 import os, sys
+import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 from qshot.qt.color import Color2
@@ -42,17 +43,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    ('priority',     '',                'int',     True  , {'cellDelegateClass': entity_columns.PriorityDelegate}),
 		    ('custom_task',  '',                'bool',    True  , {'hidden':True}),
 
-		    ##('bid_days',     'Bid Days',        'float',   True  , {}),
-
 		    ('bid_days',     'Bid Days',        'float',   True  , {'cellDelegateClass': FunkyDelegate}),
-
 		    ('days_adjust',  'Days Adjust',     'float',   True  , {}),
-		    ('worked',      'Worked Days',     'float',   True   , {}),
-		    ##('remaining',   'Remaining Days',  'float',   True   , {}),
-
-		    ('remaining',  'Remaining Days',  'float',   True  , {#'tip': TIP, # s7lv1a
-		                                                          #'cellClass': RemainingCell,
-		                                                          'cellDelegateClass': FunkyDelegate}),
+		    ('worked',       'Worked Days',     'float',   True  , {}),
+		    ('remaining',    'Remaining Days',  'float',   True  , {'cellDelegateClass': FunkyDelegate}),
 
 		    ('status_changed_by', '',   'str',       False  , {'hidden':False}),
 		    ('status_changed',   '',    'date',      False  , {'hidden':False, 'width':75}),
@@ -158,37 +152,46 @@ class TaskStepColumn(qgrid_columns.Column):
 	_defaults = {
         'datatype': 'str',
         'name': 'step',
-        'editable': False,
+        'editable': qshot.DEV,
 	    'hidden': True,
         'nicename': 'Step',
         'cellDelegateClass': icon_columns.IconTextDelegate,
-        #'cellContextMenu': None
     }
+	_steps_by_entity_type = {}
 	_steps = {}
 
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
 		col = colConfigX.code
 		step = rowDataX['step']
 		if step not in self._steps:
-			self._getStep(step)
+			# This is a bit of a pain when dealing with steps with the
+			# SAME name on different entity types
+			self._getStep(rowDataX.get('link_type', rowDataX['entity_type']), step)
 		return self._steps[step]
 
-	def _getStep(self, step):
-		allSteps = config_tasks.STEPS3._all
-		if step not in allSteps:
+	def _getStep(self, entity_type, step):
+		if entity_type not in self._steps_by_entity_type:
+			steps = config_tasks.get_steps3(entity_type)
+			self._steps_by_entity_type[entity_type] = dict((st.code, st) for st in steps)
+		steps = self._steps_by_entity_type[entity_type]
+
+		if step not in steps:
 			self._steps[step] = {
 		        'value': step,
 		        'display': step.capitalize(),
 		        'sort': 'zzzZZZzzz',
+		        'groupSort': 'zzzZZZzzz',
 		        'pixmap': None,
 		        'hello': '0fale1'
 		    }
 		else:
-			cnf = allSteps[step]
+			cnf = steps[step]
+			print('TaskStepColumn', cnf.weight, cnf.name)
 			self._steps[cnf.code] = {
-		        'value': cnf,
+		        'value': cnf.code,
 		        'display': cnf.name,
-		        'sort': '%06d' % cnf.weight,
+		        'sort': cnf.weight,
+		        #'groupSort': '%06d' % cnf.weight,
 		        'pixmap': cnf.icon.QPixmap,
 		        'hello': 'k93ued'
 				}
@@ -206,6 +209,7 @@ class TaskCodeDelegate(icon_columns.IconTextDelegate):
 
 class TaskCodeColumn(TaskStepColumn):
 	_defaults = {
+	    'editable': True,
         'cellDelegateClass': TaskCodeDelegate}
 
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
@@ -217,7 +221,7 @@ class TaskCodeColumn(TaskStepColumn):
 
 		step = rowDataX['step']
 		if step not in self._steps:
-			stepconf = self._getStep(step)
+			stepconf = self._getStep(rowDataX['link_type'], step)
 		else:
 			stepconf = self._steps[step]
 
@@ -228,7 +232,6 @@ class TaskCodeColumn(TaskStepColumn):
 		    'pixmap': stepconf['pixmap'],
 		    'note_icon': self._getNoteCountIcon(rowDataX),
 		    'hello':   '35e5d'}
-
 		return entry
 
 	def _getNoteCountIcon(self, rowDataX):
@@ -239,6 +242,23 @@ class TaskCodeColumn(TaskStepColumn):
 					return qicons.qshot.note_yellow_10.getQPixmap()
 				else:
 					return qicons.qshot.note_10.getQPixmap()
+
+	def validateColumn(self, widget, rowData, value):
+		import qshot.api.task as api_task
+		task_entity = api_task.linked_entity(rowData)
+		expected = '%s_%s' % (task_entity['code'], rowData['step'])
+		if value != expected:
+			question = ((
+			    "Are you sure that you want to rename this task to '%s'?\n"
+			    " The correct name would normally be '%s'"
+			) % (value, expected))
+
+			qmsg = QtGui.QMessageBox
+			reply = qmsg.question(widget, 'Edit name', question,
+				                  qmsg.Ok | qmsg.Cancel, qmsg.Ok)
+			if reply==qmsg.Cancel:
+				return False, None, ''
+		return True, value, ''
 
 
 class TaskProjectColumn(qgrid_columns.Column):

@@ -153,11 +153,21 @@ class PlayBlast(object):
 	def get_shot_output_path(self, shot):
 		shotName = shot['shotName']
 		step = self.step
-		version = 'v%03d' % shot.get('version',1)
+		# The version number to blast to is stored on the shot node
+		version = 'v%03d' % shot.get('version', 1)
+
 		filepath = self.ppaths.get('output_anim', shotname=shotName) #"N:/pelle2/edit/footage/%(seqname)s/shots/block/%(shotName)s" % locals() # todo: use projectpaths
 		filepath = filepath.replace('_anim', '_'+step)
 		filepath += '/{version}/{shotName}_{step}_{version}'.format(**locals())
 		self.__log.debug('%s > %s' % (shot, filepath))
+
+		# testing new system
+		##import qshot.projectpaths.shotpath as sp
+		##shotpaths = sp.ShotPath(self.projectname, self.seqname, shotName)
+		##filepath2 = shotpaths.imgpath(self.step,
+		##                              force_outputdir = True,
+		##                              version = shot.get('version', 1))
+		##filepath2 = Path(filepath2.split('.%0')[0])
 		return version, filepath
 
 

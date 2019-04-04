@@ -64,7 +64,6 @@ import qshot.config.dbconfig as dconf
 if 1:
 	def GET_FUCKSHIT(entity_type, project, filters,
 	                 step = '',
-	                 LOAD_ID = None,
 	                 limit = None,
 	                 caller = '',
 	                 query_name = ''):
@@ -204,7 +203,7 @@ def get_seqnames(project, title=True, status=True, task_status='',
 	projectname = project['code']
 
 	Q, T = m.Sequence, m.Task
-	fields = [Q.id, Q.code]
+	fields = [Q.id, Q.code, Q.sequence_type]
 	if title:
 		fields.append(Q.title)
 	if status:

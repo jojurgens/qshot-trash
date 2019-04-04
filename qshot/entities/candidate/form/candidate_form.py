@@ -63,11 +63,10 @@ class Form(object):
 			self.widget.populate(rows[0])
 			self.current_entity = rows[0]
 
-	def loadPanel(self, rows, secretArg=''):
+	def loadPanel(self, parentPageData, secretArg=''):
 		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
 		# Damnit, subtabs expect this
-		self.load(None, rows)
-
+		self.load(None, parentPageData)
 
 	@qshot.catch_errors
 	def columns(self, refresh=False):

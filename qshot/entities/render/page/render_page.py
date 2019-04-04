@@ -1,7 +1,9 @@
 import qshot
-from qshot.qt import QtGui,QtCore, Qt
+from qshot.qt import QtGui, QtCore, Qt
+import qshot.qt.qtwidgets2 as qtw
 from qshot import constants as c
 import qshot.gui.pages.entity_page as entity_page
+import qshot.gui.info as info
 import qshot.entities.render.page.render_menu as render_menu
 import qshot.entities.render.page.scratch as render_scratch
 import qshot.entities.render.render_actions as render_actions
@@ -40,14 +42,22 @@ class Page(entity_page.EntityPage):
 	        'has_right_sidebar': True,
 		    'has_subtabs': True,
 	        'sidebar_width': 290,
+	    },
+	    'gridConfig2017': {
+	        'thumbnailRatio': 1.77777777,
 	    }
 	}
 
 	def __init__(self, *args, **kwargs):
 		super(Page, self).__init__(*args, **kwargs)
 
+	def buildPage(self, subtabNameHack=False):
+		super(Page, self).buildPage(subtabNameHack)
+		if self.GUI.isSubTab():
+			self._buildInfoStrip()
+
 	def reloadGridFromPage(self, *args, **kwargs):
-		if self.gui.isSubTab():
+		if self.GUI.isSubTab():
 			entities = self._parentPage.selectedEntities()
 			self.loadSubtab(entities)
 		else:
@@ -59,11 +69,15 @@ class Page(entity_page.EntityPage):
 		render_scratch.loadSubTab(self, entities,
 		                          arnold_only=toolbarFilters['arnold_only'],
 		                          last_7_days=toolbarFilters['last_7_days'],
+		                          exclude_preview=toolbarFilters['exclude_preview'],
+		                          exclude_failed=toolbarFilters['exclude_failed'],
 		                          limit_shots=toolbarFilters['limit_shots_value'] if toolbarFilters['limit_shots'] else 0)
 		self._current_filters = entities
+		if self.GUI.isSubTab():
+			self._updateInfoStrip()
 
 	def reloadGrid(self, **kwargs):
-		if self.isSubTab():
+		if self.GUI.isSubTab():
 			self.loadSubtab(self._currentEntitiesHack)
 		else:
 			self.load(self._current_filters, force=True, **kwargs)
@@ -123,15 +137,63 @@ class Page(entity_page.EntityPage):
 	def cmd_open_dir(self, *x, **xx):
 		self._command_delegator(c.qube_open_destdir, None)
 
+	def _buildInfoStrip(self):
+		self.infoStrip = QtGui.QLabel('ksdjskjdskjdksjd')
+		self.GUI.page_layout.grid_mainLayout.addWidget(self.infoStrip)
+
+	def _updateInfoStrip(self):
+		text = info.StatusBarInfo('Render', self.ENTITY_LIST2, self.selectedEntities())
+		text = text.text()
+		self.infoStrip.setText(text)
+
+	def afterGridSelectionChangedSlot(self, gridSelectionData):
+		if self.GUI.isSubTab():
+			self.content._updateInfoStrip()
+		super(Page, self).afterGridSelectionChangedSlot(gridSelectionData)
+
 
 class RenderTab(qshot.gui.pages.tabs.tabpanel.PagePanel):
 	_widget_namex = 'RenderTab'
 
-	##def build(self, *args, **kwargs):
-	##	super(RenderTab, self).build(*args, **kwargs)
-	##	self.content.CONTROLLER.setGroupingNEW('rendertype', caller='RenderPage.build')
+	def loadPanel(self, parentPageData, secretArg=''):
+		if secretArg!='strutsetryne':
+			qshot.RAISE_HELL('strutsetryne')
+		self.content._currentEntitiesHack = parentPageData
+		self.content.loadSubtab(parentPageData)
+		self.content._updateInfoStrip()
 
-	def loadPanel(self, entities, secretArg=''):
-		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
-		self.content._currentEntitiesHack = entities
-		self.content.loadSubtab(entities)
+
+class VersionRenderPage(Page):
+	def reloadGridFromPage(self, *args, **kwargs):
+		self.loadSubtab(self._renderDialogHack)
+
+
+class VersionRendersDialog(QtGui.QDialog):
+	def __init__(self, parent, app, project):
+		super(VersionRendersDialog, self).__init__(parent)
+		lay = qtw.VBoxLayout(self)
+		self.page = VersionRenderPage(self, app, project, subTab=True,
+		                              objectName2018='VersionRenderPage')
+		self.page.buildPage()
+		self.page.sidebar
+
+		lay.addWidget(self.page.widget)
+		self.setLayout(lay)
+		#self.page.CONTROLLER.setGroupingNEW('rendertype', caller='RenderPage.build')
+		self.setWindowTitle('Renders')
+
+		import qshot.icons2 as qicons
+		self.setWindowIcon(qicons.apps.qube.QIcon)
+
+	def _loadRenderDialog(self, selectedVersions):
+		if not selectedVersions:
+			self.page.pageGrid.clear()
+			self.page._renderDialogHack = []
+		else:
+			self.page.loadSubtab(selectedVersions)
+			self.page._renderDialogHack = selectedVersions
+	load = _loadRenderDialog
+
+	def close(self):
+		self.hide()
+

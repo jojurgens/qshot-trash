@@ -27,11 +27,15 @@ import qshot.apps.qtray.launcher_config as cnf
 import qshot.apps.qtray.launch_program as launch_program
 
 import qshot.loggers as loggers
-_rootlogger = loggers.register_logger('qshot')
-_rootlogger.setLevel(1)
+if __name__=='__main__':
+	_rootlogger = loggers.register_logger('qshot')
+	_rootlogger.setLevel(1)
 LOG = loggers.register_logger('qshot.qtray.launcher')
 
 OLD_MAYA = False
+##if os.getenv('USERNAME').lower() in ('jo', 'raymond', 'randi', 'henrik.linnes', 'morten.o'):
+##	import qshot.apps.qtray.ui.launcher3_beta_ui as ui
+##else:
 import qshot.apps.qtray.ui.launcher3_ui as ui
 
 CX_FREEZE = False
@@ -458,10 +462,10 @@ def startfile(path, widget=None, write_bat=False):
 	if ':' in path:
 		# Qvisten UNC hack
 		path = path.lower().replace('/','\\')\
-		    .replace('n:',r'\\qfile01\feature')\
-		    .replace('p:',r'\\qfile01\commercial')\
+		    .replace('n:',r'\\qfile02')\
+		    .replace('p:',r'\\qfile02')\
 		    .replace('r:',r'\\qarchive01\archive')\
-		    .replace('s:',r'\\qfile01\pipeline')
+		    .replace('s:',r'\\qfile02\pipeline')
 	if write_bat:
 		bat = Path(__file__).parent / 'temp.bat'
 		bat.write(path)

@@ -5,13 +5,15 @@ import cPickle
 
 # ------------------------------------------------------------------------------
 # set sys.path
-import os,sys,imp
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-startup.startup()
-del(os, imp, startup)
+if __name__=='__main__':
+	import os,sys,imp
+	print(' '.join(sys.argv))
+	x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
+	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
+	startup.startup()
+	del(os, imp, startup)
 # ------------------------------------------------------------------------------
 
 import qshot
@@ -24,6 +26,7 @@ from qshot.api.cache import ProjectCache
 
 from qshot.config.tasks import STATUSES, get_steps_all
 STEPS = get_steps_all()
+DRY_RUN = False
 
 ##    'project_gallery-add': [
 ##        'project_gallery', 'Project Gallery - Add items',
@@ -39,13 +42,11 @@ STEPS = get_steps_all()
 
 ##    'shot-change_length': {
 ##        'name': 'Changed Length'
-ACTIONS = {
-    'water_purge': {
-        'name': 'Purged Water {entity_code}',
-        'text': ('Moved from <i>{data[sourcedir]}</i>'
-                 '<br>to <i>{data[destdir]}</i>'),
-        'icon': qicons.actions.kill,},
 
+
+# Dict of available activities, with text templates, icon to show in gui and more.
+# This thing does too much
+ACTIONS = {
     'version_purge': {
         'name': 'Purged Version {entity_code}',
         'text': ('Moved from <i>{data[sourcedir]}</i>'
@@ -90,36 +91,8 @@ ACTIONS = {
     'maya_scene_setup': {'icon': qicons.filetypes.ma},
     'version_move':     {'icon': qicons.actions.move_files},
 
-    'take_create':       {'icon': qicons.film.camera_negative},
-    # editorial_change_shot_length
-    # import_shots
-    # maya_create_reference
-    # schedule_week
-    # sequence_tasks_update
-    # task_status
-    # version_created
-    # version_move
+    'take_create':       {'icon': qicons.film.camera_negative}
 }
-
-"""Dict of available activities. For example:
-::
-
-    {'shot_created': {
-        'name': 'Created Shot',
-        'code': 'created shot {projectname}/{code} ({id})',
-        'text': ('Length: {cut_duration} - '
-                 'Cut: {cut_in}-{cut_out} - '
-                 'Edit: {edit_in}-{edit_out}')
-    },
-    'shot_renamed': {
-        'name': 'Renamed Shot',
-        'code': 'renamed Shot {projectname}/{code} ({id})',
-        'text': 'From {old_value} to {new_value}'
-    }}
-
-"""
-# UPDATE activity SET `group`='take_created' WHERE `name` LIKE 'Created Take%'
-
 
 # maintenance:
 """
@@ -194,11 +167,16 @@ def shot_created(projectname=''):
 		else:
 			# huh? oh well, just give it an old date so it sorts correctly
 			activity.created_at = '1940-04-09'
-		activity.add_to_session()
+		if not DRY_RUN:
+			activity.add_to_session()
 		new_records.append(activity)
 
 	if new_records:
-		Activity.commit()
+		if DRY_RUN:
+			for ac in new_records:
+				print('\n%s\n    %s (%s)'% (ac, ac.text, ac.created_at))
+			else:
+				Activity.commit()
 	qshot.sql.events .NO_EVENTS2 = False
 	return new_records
 
@@ -307,13 +285,9 @@ def __version_fix_newest(projectname=''):
 	print i, len(activities)
 	ac.commit()
 
-##	activities = execute('SELECT version_id,  FROM activity '
-##		                 "WHERE `group`='%s' %s" % (group, projectname))
-##	activities = [x['version_id'] for x in activities]
 
 def version_created(projectname=''):
 	"""Extract activities from EventLog"""
-	# DELETE FROM Activity WHERE  projectname='hakkebakke' AND NAME='Created Version'
 	qshot.sql.events .NO_EVENTS2 = True
 	group = 'version_created'
 	action = ACTIONS[group]
@@ -359,10 +333,11 @@ def version_created(projectname=''):
 			                        created_at     = version['created_at'],
 			                        created_by_id  = version['created_by_id'],
 			                        )
-			activity.add_to_session()
+			if not DRY_RUN:
+				activity.add_to_session()
 			new_records.append(activity)
 
-	if new_records:
+	if new_records and not DRY_RUN:
 		Activity.commit()
 	qshot.sql.events.NO_EVENTS2 = False
 	return new_records
@@ -371,7 +346,7 @@ def version_created(projectname=''):
 def version_updated(projectname=''):
 	"""Extract activities from EventLog"""
 	# We don't create a new Activity for Version updates, since this would
-	# just give us thousand of nearly identical activities. instead, we simply
+	# just give us thousand of nearly identical activities. Instead, we simply
 	# update the existing Activity with the date and current length of the
 	# version
 
@@ -427,11 +402,6 @@ def take_shoot(projectname):
 	group = 'version_created'
 	action = ACTIONS[group]
 
-##	columns = ','.join(['code', 'id', 'project_id', 'shotname', 'started', 'finished',
-##	                            'layer','takenum','exposures','length_xsheet',
-##	                            'length_real'])
-##	versions = execute(('SELECT %s FROM Take WHERE projectname="%s"'
-##	                    % (columns, projectname)))
 	from qshot.sql.model import Take
 	takes = Take.find(Take.projectname==projectname,
 	                  Take.started != None,
@@ -475,10 +445,7 @@ def take_shoot(projectname):
 			              shot_code   = take['shotname'],
 			              shotname    = take['shotname'],
 			              take_code   = take['code'],
-			              take_id     = take['id'],
-			              #created_by_str = ake['created_by_str'],
-			              #created_at     = ake['created_at'],
-			              #created_by_id  = ake['created_by_id'],
+			              take_id     = take['id']
 			              )
 			if take.shots:
 				ac.shot_id = take.shots[0]['id']
@@ -606,12 +573,6 @@ def _add_shot_data(activity, shot):
 
 	return header + '\n'.join(html)
 
-##def _event_cleanup(event):
-##	if event['old_value']:
-##		event['old_value'] = event['old_value'].replace("'",'')
-##	if event['new_value']:
-##		event['new_value'] = event['new_value'].replace("'",'')
-
 def _get_status_name(code):
 	status = STATUSES.get(code)
 	if status:
@@ -625,14 +586,6 @@ def _get_step_name(code):
 		return step.name# or e['new_status'].code
 	else:
 		return code
-
-
-##import qshot
-##from qshot.sql.helpers import execute
-##from qshot.api.project import ProjectCache
-##from qshot.sql.model import Activity
-##from qshot.config.tasks import STATUSES, get_steps_all
-##STEPS = get_steps_all()
 
 class TaskStatus(object):
 	_eventlog_query = """
@@ -671,12 +624,6 @@ class TaskStatus(object):
 		Get the EventLog id for the latest event that has been saved as an Activity.
 		We will create Activity entries for all events newr than that one.
 		"""
-##		if self.project:
-##			project_clause = (" AND project_id='%s' " % self.project['id']
-##			                  if self.project else '')
-##		else:
-##			project_clause = ''
-
 		querystr = ("SELECT event_id FROM Activity"
 		            "\n WHERE `group`='task_status'"
 		            "\n AND {link_type}_id IS NOT NULL {project_clause}"
@@ -757,7 +704,7 @@ class TaskStatus(object):
 
 			name = 'Changed status on Task %s/%s' % (e['projectname'], e['task_code'])
 			activity = 	Activity(name,
-			                        group = 'task_status',
+			                    group = 'task_status',
 			                    entity_type = 'Shot',
 			                    entity_code = e['task_code'],
 			                    entity_id   = e['task_id'],
@@ -772,8 +719,6 @@ class TaskStatus(object):
 				activity.shot_id = e['linked_entity_id']
 			elif self.link_type=='Asset':
 				activity.asset_id = e['linked_entity_id']
-			else:
-				self
 
 			new_activities.append(activity)
 			qshot.PRINT(name, 'Activity on task %s' % e['task_id'])
@@ -782,7 +727,7 @@ class TaskStatus(object):
 				activity.data.pop(k,'')
 			print '\n%s\n    %s'% (activity, text)
 			if self.dry_run:
-				print '\n%s\n    %s'% (activity, text)
+				print '\n%s\n    %s (%s)'% (activity, text, e['created_at'])
 			else:
 				activity.add_to_session()
 				if i>0 and i % 1000 == 0:
@@ -819,9 +764,7 @@ WHERE  ( `publishevent`.retired != 1 OR `publishevent`.retired IS NULL )
 	activities = [x['publishevent_id'] for x in activities]
 
 	new_records = []
-	for pub in publishes: # pub=publishes[0]
-		#if 'zebrajenta' not in pub['filename']:
-		#	continue
+	for pub in publishes:
 		if pub['id'] not in activities:
 			text = 'Published %s' % pub['filename']
 			##_unpickle(pub)
@@ -857,13 +800,11 @@ WHERE  ( `publishevent`.retired != 1 OR `publishevent`.retired IS NULL )
 
 def main(what):
 	import qshot.sql.model as m
-	DRY_RUN = False
-	active_projects = ['qshot_test_project', 'sabeltann']
-	#active_projects = ['solan3']
+	active_projects =  [x.code for x in m.Project.find(m.Project.status=='Active')]
+	#active_projects = ['sabeltann']
 	CONFIG = {
 	    'task_status':         active_projects,
 	    'asset_published':     active_projects,
-	    'take_shoot':          ['solan3'],
 	    'shot_created':        active_projects,
 	    'version_created':     active_projects,
 	    'version_updated':     active_projects,
@@ -935,7 +876,6 @@ def main(what):
 				  % (project, round(time.time()-tm, 3), len(result['version_updated']))
 			m.Activity._replace_sessions(print_=False)
 
-
 	if what==['all'] or 'asset_published' in what:
 		tm = time.time()
 		result['asset_published'] = asset_published()
@@ -943,19 +883,21 @@ def main(what):
 			  % (round(time.time()-tm, 3), len(result['asset_published']))
 		m.Activity._replace_sessions(print_=False)
 
-	for project in CONFIG['shot_renamed']:
-		tm = time.time()
-		result['shot_renamed'] = shot_renamed(project)
-		print "shot_renamed('%s'): %s sec - %i entries" \
-			  % (project, round(time.time()-tm, 3), len(result['shot_renamed']))
-		tm = time.time()
+	if what==['all'] or 'shot_renamed' in what:
+		for project in CONFIG['shot_renamed']:
+			tm = time.time()
+			result['shot_renamed'] = shot_renamed(project)
+			print "shot_renamed('%s'): %s sec - %i entries" \
+				  % (project, round(time.time()-tm, 3), len(result['shot_renamed']))
+			tm = time.time()
 
-	for project in CONFIG['shot_length_changed']:
-		tm = time.time()
-		result['shot_length_changed'] = shot_length_changed(project)
-		print "shot_length_changed('%s'): %s sec - %i entries" \
-			  % (project, round(time.time()-tm, 3), len(result['shot_length_changed']))
-		tm = time.time()
+	if what==['all'] or 'shot_length_changed' in what:
+		for project in CONFIG['shot_length_changed']:
+			tm = time.time()
+			result['shot_length_changed'] = shot_length_changed(project)
+			print "shot_length_changed('%s'): %s sec - %i entries" \
+				  % (project, round(time.time()-tm, 3), len(result['shot_length_changed']))
+			tm = time.time()
 
 
 if __name__=='__main__':

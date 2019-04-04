@@ -69,13 +69,23 @@ class StatusColumn(qgrid_columns.Column):
 		return self._statuses[key]
 
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
-		code = rowDataX[self.code]
-		if not code:
+		status = rowDataX[self.code]
+		if not status:
 			return self._empty
 
-		entry = [x for x in self.statusStepThings(rowDataX) if x.code==code]
+		entry = [x for x in self.statusStepThings(rowDataX) if x.code==status]
 		if not entry:
-			data = self._empty._shared_state
+			if status:
+				# unknown status
+				data = {'value':   status,
+					    'display': status.capitalize(),
+					    'group':   status,
+					    'sort':    '0',
+					    'pixmap':  None,
+				        'offsetText': False,
+					    'hello':   '2w30u30'}
+			else:
+				data = self._empty._shared_state
 		else:
 			entry = entry[0]
 			data = {'value':   entry,
@@ -90,7 +100,7 @@ class StatusColumn(qgrid_columns.Column):
 class StepColumn(StatusColumn):
 	def __init__(self, *args, **kwargs):
 		self._defaults = self.statusStepThingsDefaults()
-		super(StatusColumn, self).__init__(*args, **kwargs)
+		super(StepColumn, self).__init__(*args, **kwargs)
 
 	def statusStepThingsDefaults(self):
 		defaults = super(StepColumn, self).statusStepThingsDefaults()

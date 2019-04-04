@@ -11,7 +11,7 @@ if __name__=='__main__':
 import freds_funky_flyer_template as tpl
 from qshot import api, icons2
 from qshot.config.tasks import STATUSES
-from qshot.core.support import get_entity_thumbnail
+from qshot.thumbnail import get_entity_thumbnail_path
 
 OUTPUT_DIR = r'C:\qvisten_pipeline\qshot_dump'
 
@@ -28,7 +28,7 @@ def get_seqdata(shot_step, seq):
 	return {
         'SEQUENCE': seq.code,
         'ASSETS': '<br>'.join(assetlist),
-	    'THUMBNAIL': 'file:///' + get_entity_thumbnail(seq),
+	    'THUMBNAIL': 'file:///' + get_entity_thumbnail_path(seq),
         'ANIMATOR': ', '.join(animators),
 	    'SHOTCOUNT': seq.shot_count,
 	    'FRAMES': seq.cut_duration,

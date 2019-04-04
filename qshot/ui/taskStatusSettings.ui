@@ -58,6 +58,9 @@ p, li { white-space: pre-wrap; }
             </item>
             <item row="0" column="1">
              <widget class="QLineEdit" name="w_none">
+              <property name="enabled">
+               <bool>false</bool>
+              </property>
               <property name="text">
                <string>wtg rdy</string>
               </property>
@@ -72,6 +75,9 @@ p, li { white-space: pre-wrap; }
             </item>
             <item row="1" column="1">
              <widget class="QLineEdit" name="w_work">
+              <property name="enabled">
+               <bool>false</bool>
+              </property>
               <property name="text">
                <string>ip view rej tchk tfix hld rev</string>
               </property>
@@ -86,6 +92,9 @@ p, li { white-space: pre-wrap; }
             </item>
             <item row="2" column="1">
              <widget class="QLineEdit" name="w_done">
+              <property name="enabled">
+               <bool>false</bool>
+              </property>
               <property name="text">
                <string>apr fin wish</string>
               </property>
@@ -95,6 +104,9 @@ p, li { white-space: pre-wrap; }
           </item>
           <item>
            <widget class="QCheckBox" name="w_save_summary_status_default">
+            <property name="enabled">
+             <bool>false</bool>
+            </property>
             <property name="text">
              <string>Save as default</string>
             </property>
@@ -119,151 +131,32 @@ p, li { white-space: pre-wrap; }
       </layout>
      </item>
      <item>
-      <widget class="QListWidget" name="listWidget">
-       <property name="enabled">
+      <widget class="QTreeWidget" name="treeWidget">
+       <property name="font">
+        <font>
+         <pointsize>8</pointsize>
+        </font>
+       </property>
+       <property name="rootIsDecorated">
         <bool>true</bool>
        </property>
-       <property name="maximumSize">
-        <size>
-         <width>100</width>
-         <height>16777215</height>
-        </size>
+       <property name="headerHidden">
+        <bool>true</bool>
        </property>
-       <property name="selectionMode">
-        <enum>QAbstractItemView::NoSelection</enum>
-       </property>
-       <item>
+       <column>
         <property name="text">
-         <string>wtg</string>
+         <string>1</string>
         </property>
-        <property name="icon">
-         <iconset resource="icons/qrc.qrc">
-          <normaloff>:/status/wtg</normaloff>:/status/wtg</iconset>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>rdy</string>
-        </property>
-        <property name="icon">
-         <iconset resource="icons/qrc.qrc">
-          <normaloff>:/status/rdy</normaloff>:/status/rdy</iconset>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>pend</string>
-        </property>
-        <property name="icon">
-         <iconset>
-          <normaloff>../../icons/applications/qube_grey.png</normaloff>../../icons/applications/qube_grey.png</iconset>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>run</string>
-        </property>
-        <property name="icon">
-         <iconset>
-          <normaloff>../../icons/applications/qube.png</normaloff>../../icons/applications/qube.png</iconset>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>ip</string>
-        </property>
-        <property name="icon">
-         <iconset resource="icons/qrc.qrc">
-          <normaloff>:/status/ip</normaloff>:/status/ip</iconset>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>view</string>
-        </property>
-        <property name="icon">
-         <iconset resource="icons/qrc.qrc">
-          <normaloff>:/status/view</normaloff>:/status/view</iconset>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>rej</string>
-        </property>
-        <property name="icon">
-         <iconset resource="icons/qrc.qrc">
-          <normaloff>:/status/rej</normaloff>:/status/rej</iconset>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>tchk</string>
-        </property>
-        <property name="icon">
-         <iconset resource="icons/qrc.qrc">
-          <normaloff>:/status/tchk</normaloff>:/status/tchk</iconset>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>tfix</string>
-        </property>
-        <property name="icon">
-         <iconset resource="icons/qrc.qrc">
-          <normaloff>:/status/tfix</normaloff>:/status/tfix</iconset>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>hld</string>
-        </property>
-        <property name="icon">
-         <iconset resource="icons/qrc.qrc">
-          <normaloff>:/status/stop</normaloff>:/status/stop</iconset>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>rev</string>
-        </property>
-        <property name="icon">
-         <iconset resource="icons/qrc.qrc">
-          <normaloff>:/status/rev</normaloff>:/status/rev</iconset>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>apr</string>
-        </property>
-        <property name="icon">
-         <iconset resource="icons/qrc.qrc">
-          <normaloff>:/status/apr</normaloff>:/status/apr</iconset>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>wish</string>
-        </property>
-        <property name="icon">
-         <iconset resource="icons/qrc.qrc">
-          <normaloff>:/status/wish</normaloff>:/status/wish</iconset>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>fin</string>
-        </property>
-        <property name="icon">
-         <iconset resource="icons/qrc.qrc">
-          <normaloff>:/status/fin</normaloff>:/status/fin</iconset>
-        </property>
-       </item>
+       </column>
       </widget>
      </item>
     </layout>
    </item>
    <item>
     <widget class="QDialogButtonBox" name="buttonBox">
+     <property name="enabled">
+      <bool>false</bool>
+     </property>
      <property name="orientation">
       <enum>Qt::Horizontal</enum>
      </property>

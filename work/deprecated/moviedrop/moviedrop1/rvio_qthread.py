@@ -224,7 +224,7 @@ class RvioThread(QtCore.QThread):
 		return True
 
 ##	def wait(self, message):
-##		#CreateMovieStorage failed (-47) -- Make sure \\qfile01\feature\pelle2\edit\sequences\q018.0\q018.0_block.mov isn't write-protected.
+##		#CreateMovieStorage failed (-47) -- Make sure \\qfile02\pelle2\edit\sequences\q018.0\q018.0_block.mov isn't write-protected.
 ##		# wait 30 seconds
 ##		y = 1
 ##		wait = 30

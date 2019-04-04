@@ -6,14 +6,13 @@ class showScheduleWindow(qshot.Command):
 	"""
 	Combines shot_actions.showScheduleBoard() and actions.show_task_status_window()
 	"""
-	def __init__(self, parent, entity_type='', projectname='', forceTab=False, lazy=False):
-		super(showScheduleWindow, self).__init__(parent, lazy=True)
+	_lazy = False
+	def __init__(self, parent, entity_type='', projectname='', forceTab=False):
 		self.entity_type = entity_type
 		self.projectname = projectname
 		self.forceTab = forceTab
 		self.window = None
-		if not lazy:
-			self.main()
+		super(showScheduleWindow, self).__init__(parent)
 
 	def main(self):
 		mainWindow = self.parent
@@ -28,9 +27,9 @@ class showScheduleWindow(qshot.Command):
 		self.registerGuiToMainWindow(qshot.constants.DLG_TASKSTATUS, window)
 
 		# TaskStatus signals
-		window.afterSelectionChanged.connect(
+		window.afterStatusGridSelectionChanged.connect(
 			lambda *x: mainWindow._command_delegator(
-		        'TaskStatuSelectionChanged', x)) # @2qr2-1
+		        'afterStatusGridSelectionChanged', x)) # @2qr2-1
 
 		window.signal_loadShot.connect(lambda x: self.shotBoxSelected(x))
 		window.signal_shotUpdated.connect(lambda x: self.shotUpdated(x))

@@ -344,6 +344,14 @@ class PlayerWidget(QtGui.QWidget):
 def _sliderMousePress(parent, slider, event):
 	# Make handle jump right to mouse position. Doesnt work perfectly, but better than nothing
 	sl = slider
+	"""if parent.mediaPlayer is not None:
+		if parent.mediaPlayer.is_playing():
+			parent.pause()
+			sl.setValue(sl.minimum() + ((sl.maximum()-sl.minimum()) * event.x()) / sl.width() ) ;
+			QtGui.QApplication.processEvents()
+			##sl.setValue(sl.minimum() + ((sl.maximum()-sl.minimum()) * event.x()) / sl.width() ) ;
+		sl.setValue(sl.minimum() + ((sl.maximum()-sl.minimum()) * event.x()) / sl.width() ) ;
+	"""
 	if parent.mediaPlayer.is_playing():
 		parent.pause()
 		sl.setValue(sl.minimum() + ((sl.maximum()-sl.minimum()) * event.x()) / sl.width() ) ;
