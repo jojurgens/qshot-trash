@@ -14,6 +14,9 @@ import qshot
 from qshot import Path
 from qshot.projectpaths.projectpaths import ProjectPaths
 
+import qshot.loggers
+LOG = qshot.loggers.register_logger(__name__)
+
 class QcutApp(qshot.core.Application):
 	__id__ = ('qScripts','QCut_%s%sb' \
 	           % (qshot.__version__, ('', '_maya')['maya' in sys.executable]))
@@ -33,6 +36,7 @@ class QcutApp(qshot.core.Application):
 
 
 	def get_xmls(self, first_empty=True, name_only=False):
+		LOG.info('')
 ##		sequences = []
 ##		pth = self.paths()
 ##		if not pth.xml_dir.exists():
@@ -47,14 +51,17 @@ class QcutApp(qshot.core.Application):
 
 		if self.PROJECT['code']=='sabeltann':
 			dirs = Path(r'N:\sabeltann\editorial\qshot_import\animatic3.5').dirs()
+		elif self.PROJECT['code']=='knutsen2':
+			dirs = Path(r'N:\knutsen2\editorial\qshot_import\animatic01').dirs()
 		else:
 			dirs = Path(os.getenv('PROJECTDIR')+r'\editorial\qshot_import').dirs()
-
+		LOG.info('Look for edls in %s' % ', '.join(dirs))
 		sequences = []
 		for dr in dirs:
 			xml = dr.files('*.xml')
 			if xml:
 				sequences.extend(xml)
+		LOG.info('Found %i sequences' %len(sequences))
 		return sequences
 
 	def register_widget(self, *args, **kwargs):

@@ -1,4 +1,39 @@
-﻿3.0 beta 46 fixes
+﻿
+
+3.0-Maya-beta15
+-----------------------
+
+**QPublish**
+
+* PublishEvent thumbnail fix - put in project folder and have subfolders for every 1000 id
+* Show save prompt when registering files (Removed svnSave)
+* Store QPublish message with PublishEvents
+* Appearently the Save Scene checkbox was removed from the gui at some point
+
+
+**Misc**
+
+* Wing 7 fix
+* qfile01 > qfile02 fixes
+* Use env var ASPECT_RATIO for Maya camera aspect ratio
+* Removed command methods on App, and App.cmd > AppCommands
+* Removed a giga amount of trash
+
+3.0-Maya-beta14
+-----------------------
+
+* PublishEvent thumbnail fix - put in project folder and have subfolders for every 1000 id
+
+3.0-PySide2-beta13
+-----------------------
+**beta13g** (2019.01.27)- QCut Knutsen fix
+**beta13f** (2019.01.25)- use PySide2 in Maya2019
+**beta13e** (2019.01.15)
+**beta13d** (2018.12.06)
+**beta13c** (2018.12.05)
+**beta13**  (2018.11.22) - QLoad 2.3
+**beta12b** (2018.09.17)
+
 -------------------
 2.7.8
 * TaskStatus fixes
@@ -7,7 +42,6 @@
 * Avoid Render page fail when importing Qube fails
 * SideBar SeqList - menu for selecting by seq type
 * Better mail error handling
-
 
 
 March 13, 2019

@@ -91,6 +91,13 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 				raise qshot.ArgumentError('projectname')
 			projectname = entity.get('projectname')
 
+		# 2019 fix - we really do need projectname ALWAYS
+		if entity and not projectname:
+			try:
+				projectname = entity.projectname
+			except Exception as err:
+				print(repr(err))
+
 	if not source: # clear thumbnail
 		raise qshot.ArgumentError('Missing source path')
 

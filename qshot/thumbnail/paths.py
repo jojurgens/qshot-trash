@@ -7,11 +7,10 @@ from qshot import Path
 def get_thumbnail_paths(entity_type, projectname, id,
                         source='', filename='', annotated=False):
 	import qshot.sql.model as m
-	assert entity_type in m.TABLES.keys()
-	assert isinstance(id, (int,long))
 
-	storage = qshot.storage(projectname)
-	thumbdir = storage / 'thumbnails/{entity_type}/{id}/'.format(**locals())
+	assert entity_type in m.TABLES.keys()
+	assert projectname not in m.TABLES.keys()
+	assert isinstance(id, (int,long))
 
 	if entity_type in ('Note', 'Assetfile'):
 		if not source:
@@ -23,14 +22,26 @@ def get_thumbnail_paths(entity_type, projectname, id,
 	else:
 		thumbname = 'thumbnail_%i.{0}'
 
-	data = {
-	    'root': storage / 'thumbnails',
-	    'base': ('{projectname}/{entity_type}/{id}/{thumbname}'\
-	             .format(projectname=projectname,
-	                     entity_type=entity_type,
-	                     thumbname=thumbname,
-	                     id=id))
-	}
+	data = {'root': qshot.storage(projectname) / 'thumbnails'}
+	if entity_type=='PublishEvent':
+		# March 2019: This had to be changed because the PublishEvent folder
+		# grew to 50 000 subfolders. We really don't want to touch this code
+		# in too many places, so we're only fixing this here. Will do it properly
+		# in Qshot 3 - and also implement subfolders for other entity types
+		# 14 000 version folders seem to work okay though
+		id_folder = int(round(id, -3))
+		data['base'] = ('{projectname}/PublishEvent/{id_folder}/{id}/{thumbname}'
+		                .format(**locals()))
+	else:
+		data['base'] = ('{projectname}/{entity_type}/{id}/{thumbname}'
+		                .format(**locals()))
+		
+		assert data['base'] == ('{projectname}/{entity_type}/{id}/{thumbname}'\
+		                        .format(projectname=projectname,
+		                                entity_type=entity_type,
+		                                thumbname=thumbname,
+		                                id=id))
+		
 	if source:
 		data['cache'] = _thumbnail_source_backup_path(entity_type, projectname, id, source, annotated)
 	else:
@@ -47,19 +58,32 @@ def _thumbnail_source_backup_path(entity_type, projectname, entity_id, source, a
 	if entity_type=='Version':
 		return None
 	assert entity_type in m.TABLES.keys()
+	assert projectname not in m.TABLES.keys()
 	assert isinstance(entity_id, (int,long))
 	assert isinstance(source, basestring)
 	storage = qshot.storage(projectname)
 
-	if entity_type in (qshot.constants.GALLERY, 'Note'):
+	if entity_type in ('Note', 'Assetfile'):
 		if annotated:
 			source = Path(source)
 			base, ext = source.splitext()
 			source_backup = base + '_annotated' + ext
 		else:
 			source_backup = Path(storage + '/attachments',
-				                 projectname, entity_type, entity_id,
+			                     projectname, entity_type, entity_id,
 			                     h.str_safe(Path(source).name))
+
+	elif entity_type=='PublishEvent':
+		# March 2019: This had to be changed because the PublishEvent folder
+		# grew to 55 000 subfolders. We really don't want to touch this code
+		# in too many places, so we're only fixing this here. We'll do it properly
+		# soon(er or later) - and also implement subfolders for other entity types
+		# 14 000 version folders seem to work okay though
+		id_folder = int(round(entity_id, -3))
+		source_backup = Path(storage + '/thumbnail_source',
+		                     projectname, entity_type, id_folder, entity_id,
+		                     h.str_safe(Path(source).name))
+
 	elif entity_type != 'Version':
 		source_backup = Path(storage + '/thumbnail_source',
 		                     projectname, entity_type, entity_id,
@@ -88,3 +112,11 @@ def get_entity_thumbnail_path(entity, size=320, inject=False,
 	if result and return_qpath:
 		return Path(result)
 	return result
+
+
+
+if __name__=='__main__':
+	pths = thumbnail_path_2015('PublishEvent', '_TESTSHIT', 87011,
+	                           source='c:/baja', filename='', annotated=False)
+	from pprint import pprint
+	pprint(pths)

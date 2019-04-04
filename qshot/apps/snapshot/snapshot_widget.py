@@ -129,7 +129,7 @@ class SaveSnapShotDialog(ScreenGrabDialog):
 		# 2018-09-14: No idea what this is for, and if it's still needed
 		try:
 			self._gui.screenGrabButton.clicked.disconnect()
-		except RuntimeError as err:
+		except Exception as err:
 			self.__log.error(repr(err))
 		self._gui.screenGrabButton.clicked.connect(self.buttonCapture)
 		##self._gui.screenGrabButton.startGrab.connect(self.startButtonCapture)
@@ -215,20 +215,21 @@ class SaveSnapShotDialog(ScreenGrabDialog):
 			# Todo: Maybe just create QPixMap from clipboard
 			self.ok.emit(self._gui.commit_message.toPlainText(),
 			             self._snapfile, SAVE_BEFORE_SNAPSHOT)
-##			             self._gui.checkBox_saveFile.isChecked())
 		elif self.pixmap:
 			# Shotgun screengrab only stores image as pixmap, so it needs to be saved first
 			tempfile = Path().tempfile(suffix='.png')
 			self.pixmap.save(tempfile, 'png')
 			filepath = tempfile.str
 			#tempfile.startfile()
+
+			# What's happened to the Save File checkbox?
+			# Must have been removed at some point
 			saveFile = False
-			if hasattr(self._gui, 'checkBox_saveFile'):
-				# This is kinda pointless, since we call snapshot AFTER saving in Maya
-				saveFile = self._gui.checkBox_saveFile.isChecked()
-			self.ok.emit(self._gui.commit_message.toPlainText(), filepath, saveFile)
+			##if hasattr(self._gui, 'checkBox_saveFile'):
+			##	saveFile = self._gui.checkBox_saveFile.isChecked()
+			self.ok.emit(self._gui.commit_message.toPlainText(), filepath, False)
 		else:
-			self.ok.emit(self._gui.commit_message.toPlainText(), '', saveFile)
+			self.ok.emit(self._gui.commit_message.toPlainText(), '', False)
 
 		QtGui.QDialog.accept(self)
 

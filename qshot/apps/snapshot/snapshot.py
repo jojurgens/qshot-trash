@@ -41,7 +41,6 @@ LOG = _loggers.getLogger(_loggers.getLogName(__file__))
 class SnapshotPaths(object):
 	def __init__(self, sourcefile):
 		self.sourcefile = Path(sourcefile).bslash
-		self.snapshot_date = '1908-05-01_34.78.61'
 		self.snapshot_date = dt.datetime.now().strftime('%Y-%m-%d_%H.%M.%S')
 		self.snapshot_dir = Path(self.sourcefile.parent, '_snapshots',
 		                         self.sourcefile.name, self.snapshot_date)
@@ -91,13 +90,18 @@ class SnapShot(object):
 			from qshot.qt import getWindowParent
 			self.args['qt_widget'] = getWindowParent()
 
-		self.sourcefile = Path(sourcefile) # The file that we're snapshotting. Usually the current Maya file
-		self.paths = SnapshotPaths(sourcefile) # Get paths to snapshot folder, screengrab etc
+		# The file that we're snapshotting. Usually the current Maya file
+		self.sourcefile = Path(sourcefile)
+
+		# Get paths to snapshot folder, screengrab etc
+		self.paths = SnapshotPaths(sourcefile)
 		self.dialog = None
 
 		if extra_files:
 			assert isinstance(extra_files, dict), TypeError('extra_files')
-		self.extra_files = extra_files or {} # additional files we want to save, such as Alembic stuff
+
+		# Additional files we want to save, such as Alembic stuff
+		self.extra_files = extra_files or {}
 
 		print('\n','-'*100)
 		self.paths.print_()
@@ -171,6 +175,8 @@ class SnapShot(object):
 	def _dialog_callback(self, snapshot_file, message, screengrab_tempfile, tm=None):
 		self._log.info('')
 		self._show_progress('Starting')
+		# Write the json and yaml files to the snapshot folder,
+		# then call register.RegisterDb
 		self.create_snapshot(message, screengrab_tempfile)
 
 	def create_snapshot(self, message, screengrab_tempfile):
@@ -291,7 +297,7 @@ class SnapShot(object):
 					print('Screengrab tempfile doesnt exist for some reason (%s)' % screengrab_tempfile)
 					self._default_screengrab = None
 				else:
-					# Copy screengrab file from it's current location (usually temp folder)
+					# Copy screengrab file from its current location (usually temp folder)
 					# Fixme: just move it if it's in the temp folder (but then we'll
 					# need to change the path that will be passed tos RegisterDb)
 					screengrab_tempfile.rename(paths.snapshot_dir/'screengrab.png')
@@ -299,8 +305,8 @@ class SnapShot(object):
 			else:
 				self._default_screengrab = None
 
-
 	def write_metadata(self):
+		"""Writes the json and yaml files to the snapshot folder, then calls register.RegisterDb"""
 		self._log.debug('')
 		paths = self.paths
 		self._show_progress('Save metadata')
@@ -322,7 +328,7 @@ class SnapShot(object):
 
 		saved_data, json_file, yaml_file = self.metadata.save()
 
-		#def __init__(self, data, screengrab_path, thumbnail_dict, project, entity, lazy=False):
+		##def __init__(self, data, screengrab_path, thumbnail_dict, project, entity, lazy=False):
 		if self.args['thumbnail_data']:
 			screengrab_path = ''
 		else:
@@ -597,10 +603,10 @@ if __name__=='__main__':
 	#}
 	#main(**ARGS)
 	ARGS = {
-	    'dialog': False,
+	    'dialog': True,
 	    'save_file': False,
 	    #'screengrab_tempfile': u'C:\\Users\\jo\\AppData\\Local\\Temp\\blast3.0085.jpg',
-	    'sourcefile': Path(r"N:\sabeltann\asset\char\magakahn\look\dev\magakahn_look.ma"),
+	    'sourcefile': Path(r"N:\sabeltann\asset\char\pinky\model\dev\pinky_model.ma"),
 	    'metadata': {'publish': True,
 	                 'fuckadoodle': True}
 	}

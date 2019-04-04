@@ -8,6 +8,11 @@ if __name__=='__main__':
 	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
+	
+	import _qshot_bootstrap
+	_qshot_bootstrap.LOGGING = True
+	import qshot.loggers
+	qshot.loggers.setup()
 # ------------------------------------------------------------------------------
 
 import qshot
@@ -554,10 +559,12 @@ class CutListGui(treeview.TreeGui, CutListController):
 
 
 	def populateSequenceCombo(self):
+		self._log.debug('')
 		sequences = self.appOld.get_xmls(name_only=True)
 		self.toolbar.seqCombo.fill(sequences)
 
 	def setProject(self, project):
+		self._log.info(unicode(project))
 		self.PROJECT = project
 		self.appOld.PROJECT = project
 		self.toolbar.PROJECT = project

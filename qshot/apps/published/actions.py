@@ -411,7 +411,12 @@ class _SnapShot_Register_base(Command):
 		if operation == HOOKS.register_default_file:
 			# fixme: message is set elsewhere when doing Save As, but have to set it here for this. Fix later
 			return self._do_it(message or 'Register existing file', '')
+
 		elif MAYA and Path(p.sceneName()).equal(filepath) and show_thumbnail_dialog:
+			self.__log.debug('Show save prompt')
+			import qshot.programs.maya.scene.scene as scene
+			scene.savePrompt(ignoreEmptyScene=True)
+
 			if not message and operation==HOOKS.register_existing_file:
 				message = 'Registered existing file'
 			self._show_thumbnail_dialog(message)
