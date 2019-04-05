@@ -87,12 +87,12 @@ class ToolBar(QtGui.QToolBar):
 
 	@qshot.catch_errors
 	def _addToolBarItemsLast(self):
-		if (not self.pageIsSubtab() 
-		    and (self.page_type=='Task' 
-		         or (self.page_type in ('Asset', 'Shot') 
-		             and dbconfig.show_render_page.getbool(self.page.project['id'])))):	
-			self._addTaskStatusButton()	
-		
+		if (not self.pageIsSubtab()
+		    and (self.page_type=='Task'
+		         or (self.page_type in ('Asset', 'Shot')
+		             and dbconfig.show_render_page.getbool(self.page.project['id'])))):
+			self._addTaskStatusButton()
+
 		if qshot.DEV:
 			from pages.entity_page_gui import PageDebugMenu
 			self._debugButton = qtw.FlatHoverButt2(self, icon=qicons.icons.firebug_16.QIcon,

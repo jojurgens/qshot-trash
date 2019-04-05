@@ -29,17 +29,17 @@ from qshot.loggers2 import getLogger, getLogName
 LOG = getLogger(getLogName(__file__))
 SHOW_MENUBAR = False
 
-extra_debug_buttons = qshot.USERNAME == 'jo'
+_extra_debug_buttons = qshot.USERNAME == 'jo'
 _OPTIONS = {
-    'button_duplicate':  extra_debug_buttons,
-    'button_logwindow':  extra_debug_buttons,
-    'button_tooltip':    extra_debug_buttons,
-    'button_reload':     extra_debug_buttons,
-    'button_restart':    extra_debug_buttons,
-    'button_save':       extra_debug_buttons,
-    'button_wing':       extra_debug_buttons,
-    'button_debug':      extra_debug_buttons,
-    'show_db_warning':   extra_debug_buttons,
+    'button_duplicate':  _extra_debug_buttons,
+    'button_logwindow':  _extra_debug_buttons,
+    'button_tooltip':    _extra_debug_buttons,
+    'button_reload':     _extra_debug_buttons,
+    'button_restart':    _extra_debug_buttons,
+    'button_save':       _extra_debug_buttons,
+    'button_wing':       _extra_debug_buttons,
+    'button_debug':      _extra_debug_buttons,
+    'show_db_warning':   _extra_debug_buttons,
     'note_count_thread': False
 }
 
@@ -64,6 +64,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self.setupUi(parent)
 
 		self.projectBar = ProjectNavBar(self)
+
 		# Hide bunch'a buttons
 		self.projectBar.projectChanged('')
 

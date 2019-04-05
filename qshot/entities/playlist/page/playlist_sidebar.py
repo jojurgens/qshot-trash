@@ -46,7 +46,7 @@ class SideBar(sidebar.SideBar):
 		if playlist_ids:
 			filters['conditions'] = self.makeCondition([['playlist_id', 'is', playlist_ids]])
 		else:
-			return []
+			return {}
 		return filters
 
 	def makeCondition(self, clauses):
