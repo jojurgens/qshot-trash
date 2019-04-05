@@ -34,7 +34,7 @@ class CustomTabTest(QtGui.QWidget):
 
 class Page(entity_page.EntityPage, playback.PlaybackMixin):
 	__log = loggers.getLogger(_LOGNAME+'.Page')
-	page_type = qshot.constants.REVIEW_PAGETYPE
+	page_type = qshot.constants.PLAYLIST_PAGETYPE
 
 	_config_overrides = {
 	    'classes': {

@@ -271,11 +271,12 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 			    'audio_offset_frames': 0,#e['audio_offset'],
 			    'hello-2sd2': '7879872'
 			})
-		elif PAGE_TYPE == constants.REVIEW_PAGETYPE:
+		elif PAGE_TYPE in (constants.REVIEW_PAGETYPE,
+		                   constants.PLAYLIST_PAGETYPE):
 			playback_shots.append({
 			    '_entity': e,
 			    '_version':e['version'],
-			    'entity_type': 'PlayItem',
+			    'entity_type': PAGE_TYPE,
 			    'code':    e['code'],
 			    'cut_in':  e['cut_in'],
 			    'cut_out': e['cut_out'],

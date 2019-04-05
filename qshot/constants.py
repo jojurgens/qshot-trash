@@ -147,4 +147,5 @@ CUSTCOL_CLOTHSIM = 'cloth_sim'
 CUSTCOL_SWORD = 'sword_off'
 CUSTCOL_HANDS = 'hands_off'
 
-REVIEW_PAGETYPE = 'PlayItem'
+PLAYLIST_PAGETYPE = 'PlayItem'
+CUTLIST_PAGETYPE = 'CutItem'

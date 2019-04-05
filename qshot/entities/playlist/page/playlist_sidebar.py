@@ -99,9 +99,9 @@ class PlayListWidget(sidebar_seqlist.SeqListWidget):
 
 	def fetchEntities(self, *swallow, **discard):
 		import qshot.api as api
-		self.data = api.find('Cutlist',
+		self.data = api.find('Playlist',
 		                     project_id = self.config_page['project']['id'],
-		                     order_by = 'edl_date',
+		                     order_by = 'created_at',
 		                     map_entity = False)
 		self.data.execute()
 		self.data._raw.reverse()
@@ -109,10 +109,10 @@ class PlayListWidget(sidebar_seqlist.SeqListWidget):
 
 	def displayText(self, ent):
 		try:
-			return '{0} ({1})'.format(ent.get('name', ent['code']),
-				                      ent['edl_date'].strftime('%b %d, %Y'))
+			return '{1}: {0}'.format(ent.get('name', ent['code']),
+			                         ent['entity_type'])
 		except:
-			return ent.get('name', ent['code'])
+			return 'anal '+ent.get('name', ent['code'])
 
 
 class Box_PlayLists(sidebar_seqlist.Box_SeqList):

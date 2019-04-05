@@ -19,27 +19,14 @@ class ColumnConfig(shot_columns.ColumnConfig):
 		shot_tip = 'This columns shows read-only data from the shot that each take is linked to. Go to the Shot page to edit it.'
 		self._columns_config = [
 		    ('thumbnail',      '',          'filmstrip',False,    {}),
-		    ('id',            'id',         'id',          False, {'hidden': True}),
-		    ('code',          '',           'str',         True,  {'hidden': False, 'pathColumn': True}),
+		    ('id',             'id',        'id',          False, {'hidden': True}),
+		    ('entity_type',    '',          'str',          False, {'hidden': True}),
+		    ('code',           '',          'str',         True,  {'hidden': False, 'pathColumn': True}),
 		    ('seqname',        'Sequence',  'str',         True,  {'hidden': True}),
 		    ('shotname',       'Shot',      'str',         True,  {'hidden': True}),
 		    ('link_type',      '',          'str',         True,  {}),
 		    version_cell.VersionColumn('version',  'Version', gridConfig=gridConfig, hidden=False),
 		    ('order',          '',          'int',         True,  {}),
-
-		    ('Cutlist.audio',          'Cutlist\naudio',            'str',       False, {'hidden': True, 'columnGroup': 'CutList',
-		                                                                                 'pathColumn': True}),
-		    ('Cutlist.audio_date',     'Cutlist\naudio_date',       'datetime',  False, {'hidden': True, 'columnGroup': 'CutList'}),
-		    ('Cutlist.edl',            'Cutlist\nedl',              'str',       False, {'hidden': True, 'columnGroup': 'CutList',
-		                                                                                 'pathColumn': True}),
-		    ('Cutlist.edl_date',       'Cutlist\nedl_date',         'datetime',  False, {'hidden': True, 'columnGroup': 'CutList'}),
-		    ('Cutlist.movie',          'Cutlist\nmovie',            'str',       False, {'hidden': True, 'columnGroup': 'CutList',
-		                                                                                 'pathColumn': True}),
-		    ('Cutlist.movie_date',     'Cutlist\nmovie_date',       'datetime',  False, {'hidden': True, 'columnGroup': 'CutList'}),
-		    ('Cutlist.revision_number','Cutlist\nrevision_number',  'int',       False, {'hidden': True, 'columnGroup': 'CutList'}),
-		    ('Cutlist.xml',            'Cutlist\nxml',              'str',       False, {'hidden': True, 'columnGroup': 'CutList',
-		                                                                                 'pathColumn': True}),
-		    ('Cutlist.xml_date',       'Cutlist\nxml_date',         'datetime',  False, {'hidden': True, 'columnGroup': 'CutList'}),
 
 		    #('Version.audio',          'Version\naudio',            'str'      , False, {'hidden': True, 'columnGroup': 'Version',
 		    #                                                                             'pathColumn': True}),
@@ -84,16 +71,18 @@ class ColumnConfig(shot_columns.ColumnConfig):
 		self._addEditorialColumns(insertAfter='link_type',
 		                          cut=True, edit=True, source=True, audio=True,
 		                          visible=[])
+		self._makePathColumns()
+		return self._columns_config
 
+	def _makePathColumns(self):
 		for i, col in enumerate(self._columns_config):
-			if isinstance(col, tuple) and col[-1].get('pathColumn'):
+			if isinstance(col, tuple) and col[-1].pop('pathColumn', None):
 				self._columns_config[i] = \
 				    path_columns.PathColumn(code = col[0],
 				                            nicename = col[1],
 				                            editable = False,
 				                            hidden = True,
 				                            columnGroup = col[-1].get('columnGroup'))
-		return self._columns_config
 
 	def getSettingsData(self):
 		settings = {

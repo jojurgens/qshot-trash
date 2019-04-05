@@ -562,8 +562,8 @@ class ProjectNavBar(object):
 
 	def projectChanged(self, projectname):
 		LOG.debug(projectname)
-		hideTabs = ['Home', 'Task', 'Scene', 'Playlist',
-		            'Review', 'Cut', 'Take', 'Movie', 'Render']
+		hideTabs = ['Home', 'Task', 'Scene', 'Cutlist', 'Playlist',
+		            'Cut', 'Take', 'Movie', 'Render']
 
 		hideOverride = []
 		if 1:#projectname and 1:#projectname in qsconfig.projects.show_movie(self.pagety):
@@ -580,8 +580,7 @@ class ProjectNavBar(object):
 
 		if projectname in qsconfig.projects.has_review:
 			LOG.nag('Show Review/Playlist tabs')
-			#hideOverride.extend(['Review', 'Playlist'])
-			hideOverride.extend(['Playlist'])
+			hideOverride.extend(['Cutlist', 'Playlist'])
 
 		for k, widget in self._header.__dict__.items():
 			if k.startswith('pageLink'):

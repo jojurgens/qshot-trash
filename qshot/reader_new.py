@@ -455,32 +455,41 @@ def find_shots(conditions = None,
 		shotlist.fetch_custom_columns()
 	return shotlist
 
-def find_playlist(conditions = None,
-                  project = None,
-                  caller = '',
-                  query_name = ''):
-	items = api._gui_find('PlayItem', conditions=conditions)
+def find_cutitems(**kwargs):
+	return _find_play_cut_items('CutItem', **kwargs)
+
+def find_playitems(**kwargs):
+	return _find_play_cut_items('PlayItem', **kwargs)
+
+def _find_play_cut_items(entity_type,
+                         conditions = None,
+                         project = None,
+                         caller = '',
+                         query_name = ''):
+	items = api._gui_find(entity_type, conditions=conditions)
 	version_ids = [x['version_id'] for x in items]
 
 	versions = api._gui_find('Version', [['id', 'is', version_ids]])
 	add_stuff_to_versions(versions)
 	versions = dict((v['id'], v) for v in versions)
 
-	cutlist = api._gui_find('Cutlist', conditions=conditions)
-	if cutlist and len(cutlist)==1:
-		cl = cutlist[0]
-		for item in items:
-			for k in ['audio', 'audio_date', 'edl', 'edl_date', 'movie',
-			          'movie_date', 'revision_number', 'xml', 'xml_date']:
-				if k in ('audio', 'edl', 'movie', 'xml'):
-					item['Cutlist.'+k] = cl[k].replace('\\', '/').replace('N:/sabeltann/','')
-				else:
-					item['Cutlist.'+k] = cl[k]
-	else:
-		for item in items:
-			for k in ['audio', 'audio_date', 'edl', 'edl_date', 'movie',
-				      'movie_date', 'revision_number', 'xml', 'xml_date']:
-				item['Cutlist.'+k] = None
+	if entity_type=='Cutitem':
+		cutlist = api._gui_find('Cutlist', conditions=conditions)
+		if cutlist and len(cutlist)==1:
+			cl = cutlist[0]
+			for item in items:
+				for k in ['audio', 'audio_date', 'edl', 'edl_date', 'movie',
+					      'movie_date', 'revision_number', 'xml', 'xml_date']:
+					if k in ('audio', 'edl', 'movie', 'xml'):
+						item['Cutlist.'+k] = cl[k].replace('\\', '/').replace('N:/sabeltann/','')
+					else:
+						item['Cutlist.'+k] = cl[k]
+				item['link_type'] = None # hack
+		else:
+			for item in items:
+				for k in ['audio', 'audio_date', 'edl', 'edl_date', 'movie',
+					      'movie_date', 'revision_number', 'xml', 'xml_date', 'link_type']:
+					item['Cutlist.'+k] = None
 
 	for item in items:
 		item['seconds'] = '{0:.1f}'.format(item['duration'] / 24.0) if item['duration'] else ''

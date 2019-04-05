@@ -96,11 +96,13 @@ if 1:
 			                          query_name = query_name,
 			                          **filters)
 
-		elif entity_type==qshot.constants.REVIEW_PAGETYPE:
-			result = read3.find_playlist(conditions = filters,
-			                             project = projectname,
-			                             caller = caller,
-			                             query_name = query_name)
+		elif entity_type in (qshot.constants.CUTLIST_PAGETYPE,
+		                     qshot.constants.PLAYLIST_PAGETYPE):
+			result = read3._find_play_cut_items(entity_type=entity_type,
+			                                    conditions = filters,
+			                                    project = projectname,
+			                                    caller = caller,
+			                                    query_name = query_name)
 		# SEQUENCE
 		elif entity_type=='Sequence':
 			result = api._gui_find('Sequence', filters,
