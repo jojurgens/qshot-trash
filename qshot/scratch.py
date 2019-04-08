@@ -142,7 +142,7 @@ if 1:
 ##		return widget
 
 
-		import qshot.qt.widgets.crap.completer as cmpl
+		import qshot.qt.widgets.tabtabtab as cmpl
 
 		self.model = self.parent().model()
 		self.index = index
