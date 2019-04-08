@@ -221,7 +221,7 @@ class TaskCodeColumn(TaskStepColumn):
 
 		step = rowDataX['step']
 		if step not in self._steps:
-			stepconf = self._getStep(step)
+			stepconf = self._getStep(rowDataX['link_type'], step)
 		else:
 			stepconf = self._steps[step]
 
