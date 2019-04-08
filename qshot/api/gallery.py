@@ -429,9 +429,10 @@ def _extract_qube_data(qube_label, start_time, verbosity):
 		#sys.path.insert(0, r'S:\pipeline\qscripts\qscripts_current\qscripts')
 		import qshot.programs.qube.qube_jobinfo as qq
 		#sys.path.pop(0)
-		jobs = qq.qb.jobinfo(fields=['agenda','subjobs'],
-		                     filters={'label': qube_label, 'kind':'arnold'})
+		jobs = qq.qb.jobinfo(filters={'label': qube_label, 'kind':'arnold'})
 		if jobs:
+			# Job query requesting for subjob/work details is required to explicitly provide job IDs
+			jobs = qq.qb.jobinfo(fields=['agenda','subjobs'], id=[j['id'] for j in jobs])
 			job = jobs[0]
 			dur = qq.calculate_durations(job)
 			ram = qq.get_memory_info(jobs[0])
