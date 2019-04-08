@@ -1,4 +1,61 @@
-﻿
+﻿3.0 beta 47
+
+
+**TaskStatus**
+  * TaskStatus window works with Sabeltann, Knutsen
+  * Signals from TaskStatus gui to Qshot gui - set task status filters
+  * Load Elias db snapshots from qfile01/qarchive02
+  * Removed functionality for preserving collapsed groups when reloading
+  * Fixed TaskStatus history loading
+  * Status column class
+  * Fix grid selection
+  * Option to not show details/history panel on TaskStatus shot tabs
+  * Moved old task_status into new package as gui_asset.py
+
+**GUI**
+  * SideBar SeqList - menu for selecting by seq type
+  * Cleanup subtab `loadPanel()` methods - all take parentPageData as argument
+  * Cleanup subtabs `loadVisibleTabs()` - avoid new loads all the time. Simplified args
+  * Paint unknown statuses, without text offset
+  * Removed `spinBox.interpretText()` from `SpinBoxDelegate` - may have been deprecated by Qt?
+  * Avoid Render page fail when importing Qube fails
+  * Fix sorting of TaskStepColumn - Confusing ordering/weights for steps with same name on different entity types (for example anim on Take and Shot)
+
+**Qube/render**
+  * More efficient version/render sync
+  * Added *qube/_qube_bootstrap.py*
+  * Run connect versions/renderjobs on jobs updated after given date
+
+**Paths/File management**
+  * Cleanup purge frames/ass script, works in Qshot 3
+  * Use path_root for realz when resolving version paths
+  * Moved Search/Replace Paths action, added to Version page
+
+**API**
+  * Disable Rollbar reporting in find_dupe_tasks() - won't work on Stasjon70 (the batch machine)
+  * Better mail error handling
+  * Removed Version._id_passes
+  * Added `Sequence.sequence_type`
+
+**Maya fixes**
+  * Merge Maya branch into dev (3.0-Maya-beta15)
+  * Qload - takin' out the trash
+  * Takin' out the trash - Removed experiment with command methods on App, or App.cmd > AppCommands
+  * Env var `BLAST_TO_OUTPUT` - playblast to output folder. Not in use yet
+  * Don't load unloaded references by default
+  * Hud fixes
+  * Specify aspect ratio with `ASPECT_RATIO` env var
+  * Copy xgen files; added `SnapShot.extra_files` list
+  * Sabeltann snapshot fix - From September to December 2018 on Sabel, publishevents weren't registered on shots, so need to look for them in the actual snapshot folder
+  * `create_asset_step_files()` tweaks
+
+**Debug**
+  * ErrorLogger - print traceback on errors caught
+  * ErrorLogger cleaning
+  * Avoid errors in Qshot gui when qb can't be imported
+  * What's up with idiotic `lazy` argument to qshot.Command?
+  * Don't attach errorlogger by default when starting apps
+
 
 3.0-Maya-beta15
 -----------------------
@@ -74,7 +131,7 @@ March 2019
 * Cleaned Task SideBar loading
 * Fixed auto-setting task filterbox height
 * Fixed `selectRowsById`
-* fixed loading Shot Details form
+* Fixed loading Shot Details form
 * Getting users by step is sloooow
 * Secret arg to SubTab loadPanel()
 * Qtray
@@ -88,7 +145,6 @@ March 2019
 * Cleanup Activity batch_update - gonna make cron tasks
 * Started send_publish_mail.py
 * Fixed filtering versions by shots/tasks
-* Fixed filtering versions by shot tasks
 * Getting users by step is sloooow
 * qshot.config.gui
 * Cleanup qshot.config.debug2/beta

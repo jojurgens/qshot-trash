@@ -10,7 +10,7 @@ import qshot.lib.error_reporting
 import qshot.loggers2
 
 _PRINT_ERRORS = True
-_DIE_ON_ALL        = qshot.USERNAME == 'jxo'
+_DIE_ON_ALL        = qshot.USERNAME == 'jo'
 _DIE_DONT_SWALLOW  = qshot.USERNAME == 'jxo'
 _DIE_ON_RAISE_HELL = qshot.USERNAME == 'jxo'
 
@@ -251,7 +251,7 @@ def RAISE_HELL(message):
 	Otherwise, just keep on truckin'. This is mainly to catch none-critical
 	errors, for example Qshot 2 trash that should be be removed."""
 	from exceptions import DebugError
-	if _DIE_ON_ALL:
+	if _DIE_ON_RAISE_HELL:
 		raise DebugError(message)
 	else:
 		global _raise_hell_logger
