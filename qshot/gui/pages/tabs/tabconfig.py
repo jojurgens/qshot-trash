@@ -37,8 +37,8 @@ class TabConfig(splitTabManager.SplitTabManager):
 				        'Movie', 'Version'):
 			self.addExplorerTab(TABS)
 
-		if pageType=='Asset' and qshot.DEV:
-			self._addQload()
+		##if pageType=='Asset' and qshot.DEV:
+		##	self._addQload()
 
 		if pageType in ('Asset','Sequence','Shot'):
 			self._addLinkedAssetSeqShot()
