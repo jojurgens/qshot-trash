@@ -95,12 +95,8 @@ class ShotVersions(object):
 		versions_all = elist.execute(expire=True, query_name=self.options['caller'])
 		shots_by_id = dict((s['id'],s) for s in self.shots)
 
-##		# 2.7
-##		# */*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*
-##		# .-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-# Diff anchor
-
-		# Always figure out what versions to display when prioritizing by date, so
-		# that we can fall back to the latest version if no version exists for selected step
+		# Always decide which versions to display when prioritizing by date, so
+		# that we can fall back to the latest version if none exists for selected step
 		versions_all_by_shot = {}
 		for v in versions_all:
 			versions_all_by_shot.setdefault(v['shot_id'], [])
@@ -111,7 +107,6 @@ class ShotVersions(object):
 				v['project'] = shots_by_id[v['shot_id']]['project']
 				v['projectname'] = v['project'].code
 				v['project_id'] = v['project'].id
-
 		del versions_all
 
 		versions_by_date = {}
@@ -151,14 +146,8 @@ class ShotVersions(object):
 		del(self.step, shot_id, shot_versions, v, newest_step_version, step_versions)
 
 		if self.options['strategy']!='thumbnails':
-			for v in versions:
-				v['errors'] = vmodel._extract_error_list(v)
-				summary.get_version_summary2(v)
-				#v['project'] = shots_by_id[v['shot_id']]['project']
-				#v['projectname'] = v['project']['code']
-
-				#project = shots_by_id[v['shot_id']]['project']
-				_add_data_to_version(v)
+			_add_data_to_version(versions, extract_errors=True,
+			                      get_summary=True, set_project=False)
 
 		versions_all_by_shot_id = dict((v['shot_id'],v) for v in versions)
 		versions = []
@@ -166,8 +155,6 @@ class ShotVersions(object):
 			v = versions_all_by_shot_id.get(shot_id)
 			if v:
 				versions.append(v)
-				#if not versions[shot_id]:
-				#	versions[shot_id] = 'FUCK YOUR UGLY FACE'
 			if self.options['inject']:
 				shot['version_latest'] = v
 
@@ -243,29 +230,19 @@ class ShotVersions(object):
 			versions.append(sorted(by_step)[-1][-1])
 		return versions
 
-	def _add_thumbnaildata(self, s, versions):
-		if s['version_latest'] and 'thumbnail' in versions[s['id']]:
-			s['thumbnail'] = versions[s['id']]['thumbnail']
-		elif s['version_latest'] and versions[s['id']].get('_thumbnail'):
-			from qshot import Path
-			import datetime
-			try:
-				versions[s['id']]['thumbnail'] = qshot._extract_thumbnail(versions[s['id']])
-				s['thumbnail'] = versions[s['id']]['thumbnail']
-			except:
-				s['thumbnail'] = {}
-		else:
-			s['thumbnail'] = {}
-
-def _add_data_to_version(version):
-	import qshot.projectpaths.version_path as version_path
-	if 'project' not in version:
-		project = api_project.ProjectCache().get_project(version['project_id'])
-
-	# Add paths to the version
-	if 'path_proxy' not in version:
-		version['path_proxy']   = version_path.get_path(version, fullres=False)
-		version['path_fullres'] = version_path.get_path(version, fullres=True)
+	##def _add_thumbnaildata(self, s, versions):
+	##	if s['version_latest'] and 'thumbnail' in versions[s['id']]:
+	##		s['thumbnail'] = versions[s['id']]['thumbnail']
+	##	elif s['version_latest'] and versions[s['id']].get('_thumbnail'):
+	##		from qshot import Path
+	##		import datetime
+	##		try:
+	##			versions[s['id']]['thumbnail'] = qshot._extract_thumbnail(versions[s['id']])
+	##			s['thumbnail'] = versions[s['id']]['thumbnail']
+	##		except:
+	##			s['thumbnail'] = {}
+	##	else:
+	##		s['thumbnail'] = {}
 
 
 def add_master_version_to_shot(shots,
@@ -283,15 +260,17 @@ def add_master_version_to_shot(shots,
 
 
 def READ_find_versions(filters, query_name='q::READ_find_versions'):
-	"""Fetchs versions for the Version page. Injects some shot data and adds summary column"""
-	import qshot.entities.version.summary as summary
+	"""
+	Fetches versions for the Version page. Injects some shot data
+	and adds summary column
+	"""
 
 	tm = time.time()
 	qq_linked = filters.pop('qq_linked', None)
 	if qq_linked:
 		# OH GOD, such free and spirited hacking. Just you WAIT for Qshot 4!
 
-		# When running this from Version page (when filtering bu SHot/Tasks, we get
+		# When running this from Version page (when filtering by Shot/Tasks), we get this SqlAlchemy error:
 		# "Don't know how to join from Shot.id; please use select_from() to establish the left entity/selectable of this join"
 		#shots = api.QuerySet('Shot', qq_linked=qq_linked,
 		#                     #columns=['Shot.id'],
@@ -310,36 +289,60 @@ def READ_find_versions(filters, query_name='q::READ_find_versions'):
 	                         query_name = query_name,
 	                         text_search = filters.get('text_search'))
 
-	# add some shot data
-	# if we're filtering by shot related data, this could be optimized even
-	# more, since we'll be asking for the same shots twice
-	if versions:
+	_add_data_to_version(versions, get_summary=True)
+	return versions
+
+
+def _add_data_to_version(versions, set_project=False, get_summary=False,
+                         add_linked_shots = False,
+                         extract_errors=False):
+	"""
+	Gather various behind-the-scenes setting of data on version in one place.
+	Used by ``ShotVersions``, ``READ_find_versions`` and ``find_playlist``."""
+	import qshot.projectpaths.version_path as version_path
+	import qshot.entities.version.summary as vsummary
+	import qshot.entities.version.model as vmodel
+	if set_project:
+		projectcache = api.cache.ProjectCache()
+
+	for v in versions:
+		if set_project:
+			assert 'projectname' not in v
+			v['project'] = projectcache.get(v['project']['id'])
+			v['projectname'] = v['project'].code
+		else:
+			assert all([x in v for x in ('project', 'project_id', 'projectname')])
+
+		if get_summary:
+			vsummary.get_version_summary2(v)
+
+		if extract_errors:
+			v['errors'] = vmodel._extract_error_list(v)
+
+		# Add paths to the version
+		if 'path_root' in v:
+			v['path_proxy']   = version_path.get_path(v, fullres=False)
+			v['path_fullres'] = version_path.get_path(v, fullres=True)
+
+	if add_linked_shots:
+		# Add some shot data
+		# if we're filtering by shot related data, this could be optimized even
+		# more, since we'll be asking for the same shots twice
 		shot_ids = [v['shot_id'] for v in versions if v['shot_id']]
 		if shot_ids:
 			shot_ids = ','.join(map(str, set(shot_ids)))
 			tm = time.time()
 			shots_on_versions = db.execute(
-				'SELECT code,id,seqname,cut_duration FROM Shot WHERE id IN (%s)' % shot_ids)
+		        'SELECT code,id,seqname,cut_duration FROM Shot WHERE id IN (%s)' % shot_ids)
 			##print '    Shots in versions query: %s sec' % round(time.time()-tm, 3)
 			shots_on_versions = dict((sv['id'], sv) for sv in shots_on_versions)
 			for v in versions:
-				if qshot._QGRID_ENTITY: # @ent_or_dict
-					v.set_relationship_attr('shot',
-										    shots_on_versions.get(v['shot_id']))
-					v.shot['entity_type'] = 'Shot'
-				else:
-					v['shot'] = shots_on_versions.get(v['shot_id'])
-					if v['shot']:
-						v['shot']['entity_type'] = 'Shot'
+				v['shot'] = shots_on_versions.get(v['shot_id'])
+				if v['shot']:
+					v['shot']['entity_type'] = 'Shot'
 		else:
 			for v in versions:
 				v['shot'] = None
-
-	for v in versions:
-		summary.get_version_summary2(v)
-		v['path_proxy'] = api.version.get_path(v, fullres=False)
-		v['path_fullres'] = api.version.get_path(v, fullres=True)
-	return versions
 
 
 def find_shots(conditions = None,
@@ -434,38 +437,3 @@ def find_tasks(filters, limit=None, query_name=''):
 	tasks = result.execute()
 	#print 'find_tasks: execute %s sec #378383', round(time.time()-tm, 3)
 	return result
-
-
-if __name__=='__main__':
-	SHOTS = [{'code': u'q502.0_s001.0', 'id': 35049},
-	         {'code': u'q502.0_s002.0', 'id': 35050},
-	         {'code': u'q502.0_s003.0', 'id': 35051},
-	         {'code': u'q502.0_s004.0', 'id': 35052},
-	         {'code': u'q502.0_s006.0', 'id': 35065},
-	         {'code': u'q502.0_s010.0', 'id': 35069},
-	         {'code': u'q502.0_s011.0', 'id': 35070},
-	         {'code': u'q502.0_s012.0', 'id': 35071},
-	         {'code': u'q502.0_s014.0', 'id': 36646},
-	         {'code': u'q502.0_s014.5', 'id': 37216},
-	         {'code': u'q502.0_s015.0', 'id': 36673},
-	         {'code': u'q502.0_s016.0', 'id': 36729},
-	         {'code': u'q502.0_s017.0', 'id': 36771},
-	         {'code': u'q502.0_s018.0', 'id': 36947},
-	         {'code': u'q502.0_s020.0', 'id': 36953},
-	         {'code': u'q502.0_s022.0', 'id': 36961},
-	         {'code': u'q502.0_s023.0', 'id': 36957},
-	         {'code': u'q502.0_s024.0', 'id': 36956},
-	         {'code': u'q502.0_s025.0', 'id': 36954},
-	         {'code': u'q502.0_s026.0', 'id': 36955},
-	         {'code': u'q502.0_s027.0', 'id': 36958},
-	         {'code': u'q502.0_s028.0', 'id': 36959},
-	         {'code': u'q502.0_s029.0', 'id': 36960},
-	         {'code': u'q502.0_s032.0', 'id': 36962},
-	         {'code': u'q502.0_s034.0', 'id': 37072},
-	         {'code': u'q502.0_s035.0', 'id': 37073},
-	         {'code': u'q502.0_s036.0', 'id': 37074}]
-	prj = api.ProjectCache.get('sabeltann')
-	for s in SHOTS:
-		s.update({'entity_type': 'Shot', 'project': prj})
-	v = add_master_version_to_shot(SHOTS, map_entity=False)
-	v
