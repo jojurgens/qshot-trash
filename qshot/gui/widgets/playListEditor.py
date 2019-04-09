@@ -113,11 +113,10 @@ class Controller(object):
 		else:
 			self.currentGroup = self.listsOfThings[num-1]
 
-			from qshot.sql.model import Shotgroup
-			coll = Shotgroup.find_one(Shotgroup.id==self.currentGroup['id'])
-			shots = [s.extract() for s in coll.shots]
-			shots = sorted(shots, key=lambda s: s['code']) # @3922 order_by doesnt work
-			self.widget.grid.load(shots)
+			from qshot.api import find
+			items = find('PlayItem', playlist_id=self.currentGroup['id'])
+			items = sorted(items, key=lambda s: s['code']) # @3922 order_by doesnt work
+			self.widget.grid.load(items)
 
 		self.widget.spinBox.setValue(self.currentGroup['id'])
 
@@ -184,13 +183,13 @@ class Controller(object):
 			                              QtGui.QMessageBox.Ok)
 
 
-def _find_entitygroup(entity_type, project_id):
+def _fetchListOfThings(entity_type, project_id):
 	entity_type = entity_type.capitalize()
-	return execute(("SELECT id,code,name FROM %sgroup "
+	return execute(("SELECT id,code,name FROM %s "
 	                "WHERE project_id='%i' AND retired = 0 "
 	                "ORDER BY name") % (entity_type, project_id),
 	               scoped_session=True, precommit = False,
-	               inject = [['entity_type', entity_type+'group']])
+	               inject = [['entity_type', entity_type]])
 
 
 class Dialog(QtGui.QDialog, ui.Ui_Dialog):
