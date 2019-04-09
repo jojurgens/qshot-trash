@@ -393,7 +393,7 @@ class ShotGroupHackParty(object): # ShotGroupController
 	selected shot belongs to (if any)
 
 	The ShotGroup dialog is opened when user clicks form.gui.button_showShotGroup.
-	The form calls ``self.showDialog()``, which then calls ``qshot.qt.omnibar.shot_widget.main()``.
+	The form calls ``self.showDialog()``, which then calls ``qshot.gui.widgets.shotGroupEditor``.
 	"""
 	__debug = getLogger(_LOGNAME+'.ComboBox').debug
 	__debug2 = lambda *x: x
@@ -464,8 +464,8 @@ class ShotGroupHackParty(object): # ShotGroupController
 			if self.dialog.isVisible():
 				return
 
-		import qshot.qt.omnibar.shot_widget as widget
-		self.dialog = widget.ShotGroupDialog(form.gui.widget, form.app18,
+		import qshot.gui.widgets.shotGroupEditor as editor
+		self.dialog = editor.ShotGroupDialog(form.gui.widget, form.app18,
 		                                     project = self.form.daddy.project,
 		                                     detailsFormCheapHack = form)
 		self.dialog.show()
