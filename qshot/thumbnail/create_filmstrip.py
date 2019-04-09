@@ -5,6 +5,7 @@ import os, sys, subprocess, time, datetime
 import qshot
 from qshot import Path
 import qshot.thumbnail
+import paths
 import qconfig.environment as qenv
 IMAGEMAGICK = qenv.get_imagemagick()
 
@@ -116,12 +117,12 @@ class CreateThumbnailFilmstrip(object):
 
 		# Hack: use shotname or takename as filename for thumb
 		if self.entity_type=='Assetfile':
-			thumbpaths = get_thumbnail_paths(self.entity_type, ent.projectname,
-				                             ent.id, ent.path)
+			thumbpaths = tpaths.get_thumbnail_paths(self.entity_type, ent.projectname,
+			                                        ent.id, ent.path)
 		else:
 			code = ent.shot.code if ent.shot_id else ent.take.code
-			thumbpaths = get_thumbnail_paths(self.entity_type, ent.projectname,
-				                             ent.id, '', code)
+			thumbpaths = tpaths.get_thumbnail_paths(self.entity_type, ent.projectname,
+			                                        ent.id, '', code)
 
 
 		self.targetdir = thumbpaths['path'].parent
