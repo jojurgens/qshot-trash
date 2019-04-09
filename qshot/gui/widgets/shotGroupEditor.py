@@ -1,22 +1,25 @@
 import qshot
-from qshot.qt import QtGui, Qt, QtCore
+from qshot.api._base import resolve
+from qshot.qt import QtGui, Qt, QtCore, set_windows_app_id
+import qshot.icons2 as qicons
 
 if __name__=='__main__':
 	# Must construct a QApplication before a QPaintDevice
 	qapp = QtGui.QApplication([])
+	set_windows_app_id('ShotGroupEditor')
 
-import qshot.ui.shotcollection_ui as ui
+import qshot.ui.shotGroupEditor_ui as ui
 import qshot.qt.omnibar.entitybar as entity_bar
 import qshot.api.shotgroup as api_sgroup
 from qshot.sql.helpers import execute
-from qshot.loggers2 import getLogger, getLogName
 import qshot.config as CONFIG
-_LOGNAME = getLogName(__file__)
+
+import qshot.loggers2 as loggers
 
 import qshot.qgrid2.controller as qgrid_controller
 import qshot.qgrid2.delegates as qgrid_delegates
 
-class ShotShitDelegate(qgrid_delegates.HtmlDelegate):
+class SummaryDelegate(qgrid_delegates.HtmlDelegate):
 	def paintText(self, painter, option, index, fontColor, data, text):
 		self.columnSingle['html'] = True
 		if 'qshot-dev' in __file__:
@@ -25,20 +28,20 @@ class ShotShitDelegate(qgrid_delegates.HtmlDelegate):
 		else:
 			text = (u'<b style="font-size: 14px">{code}</b> - '
 			        '{cut_duration} f<br> {title}').format(**data._rowSourceData18)
-		super(ShotShitDelegate, self).paintText(painter, option, index, fontColor, data, text)
+		super(SummaryDelegate, self).paintText(painter, option, index, fontColor, data, text)
 
 
-class ShotGroupDialogController(object):
-	__debug = getLogger(_LOGNAME+'.ShotGroupDialogController').debug
+class Controller(object):
+	log = loggers.getLogger(__name__+'.Controller')
 
-	def __init__(self, widget, project, detailsFormCheapHack):
-		self.__debug('')
+	def __init__(self, widget, project, daddy):
+		self.log.debug('')
 		self.currentGroup = None
 		self.widget = widget
 		self.project = project
-		self.detailsFormCheapHack = detailsFormCheapHack
+		self.daddy = daddy
 
-		# signal_createCollection - Emitted by ShotGroupDialog.button_create; calls self.createCollection()
+		# signal_createCollection - Emitted by Dialog.button_create; calls self.createCollection()
 		self.widget.signal_createCollection.connect(  lambda *x: self.createCollection(*x))
 
 		self.widget.signal_entity_selected.connect(       lambda *x: self.addEntity(*x))
@@ -49,8 +52,8 @@ class ShotGroupDialogController(object):
 		self.widget._signal_add_current_entity.connect(   lambda *x: self._addCurrentEntity(*x))
 
 	def _afterGuiShow(self):
-		"""Signalled by ShotGroupDialog.showEvent; fills the combo"""
-		self.__debug('')
+		"""Signalled by Dialog.showEvent; fills the combo"""
+		self.log.debug('')
 		self._fillCombo()
 ##		if self.widget.preSelectCollection:
 ##			self.selectGroup(self.widget.preSelectCollection)
@@ -61,10 +64,9 @@ class ShotGroupDialogController(object):
 
 	def createCollection(self, *x):
 		"""Called through ``signal_createCollection``, which is emitted by
-		``ShotGroupDialog.button_create.clicked``"""
-		self.__debug('')
-		from qshot.api._base import resolve
-		shot = self.detailsFormCheapHack.daddy.current_entity
+		``Dialog.button_create.clicked``"""
+		self.log.debug('')
+		shot = self.daddy.current_entity
 
 		from qshot.sql.model import Shotgroup
 		coll = Shotgroup(code='[Empty Group]',# % (shot.projectname, shot.code),
@@ -80,37 +82,37 @@ class ShotGroupDialogController(object):
 	def _fillCombo(self, selectGroup=None):
 		"""Fills the combo - called by createCollection(), _removeEntity(), addEntity()
 		findGroupWithEntity() - maybe use """
-		self.__debug('')
+		self.log.debug('')
 		project_id = self.project['id']
 
-		self.collections = _find_entitygroup('Shot', project_id)
+		self.listsOfThings = _fetchListOfThings('ShotGroup', project_id) # silly name for easy diffing of playlist/shotgroup editors
 		combo = self.widget.combo_group
 		combo.blockSignals(True)
 		combo.clear()
 		combo.addItem('')
 		#slect_num = None
-		for i, c in enumerate(self.collections):
+		for i, c in enumerate(self.listsOfThings):
 			combo.addItem(c['name'])
 		combo.blockSignals(False)
 		if selectGroup:
 			self.selectGroup(selectGroup)
 
 	def selectGroup(self, group, blockSignals=False):
-		self.__debug('')
+		self.log.debug('')
 		index = 0
-		for i, c in enumerate(self.collections):
+		for i, c in enumerate(self.listsOfThings):
 			if c['id'] == group['id']:
 				index = i+1
 				break
 		self.widget.combo_group.setCurrentIndex(index)
 
 	def _onGroupSelected(self, num):
-		self.__debug(str(num))
+		self.log.debug(str(num))
 		if num==0:
 			self.currentGroup = None
 			self.signal_collection_selected.emit('')
 		else:
-			self.currentGroup = self.collections[num-1]
+			self.currentGroup = self.listsOfThings[num-1]
 
 			from qshot.sql.model import Shotgroup
 			coll = Shotgroup.find_one(Shotgroup.id==self.currentGroup['id'])
@@ -121,7 +123,7 @@ class ShotGroupDialogController(object):
 		self.widget.spinBox.setValue(self.currentGroup['id'])
 
 	def addEntity(self, shot):
-		self.__debug('')
+		self.log.debug('')
 		if self.currentGroup:
 			collection = self.currentGroup
 			api_sgroup.add_entity(self.currentGroup, shot)
@@ -137,19 +139,19 @@ class ShotGroupDialogController(object):
 		self.widget.signal_entity_added.emit(collection, shot)
 
 ##	def _addCurrentEntity(self, *x):
-##		self.__debug('')
-##		shot = self.detailsFormCheapHack.daddy.current_entity
+##		self.log.debug('')
+##		shot = self.daddy.current_entity
 ##		self.addEntity(shot)
 
 	def _addCurrentEntity(self, *x):
-		self.__debug('')
-		v = self.detailsFormCheapHack.daddy.formGrid.view3()
+		self.log.debug('')
+		v = self.daddy.formGrid.view3()
 		selected = v.getSelectedItems()
 		for sel in selected:
 			self.addEntity(sel.itemRowSourceData)
 
 	def _removeEntity(self, *x):
-		self.__debug('')
+		self.log.debug('')
 		from qshot.api._base import resolve
 		shots = [s['sourcedata'] for s in self.widget.grid.viewManager.getSelected()]
 		collection = api_sgroup.remove_entities(self.currentGroup, shots)
@@ -159,17 +161,17 @@ class ShotGroupDialogController(object):
 		self._fillCombo(collection)
 
 	def findGroupWithEntity(self, shot):
-		self.__debug(str(shot))
+		self.log.debug(str(shot))
 		if not shot:
 			# qhsot hack
-			shot = self.detailsFormCheapHack.daddy.current_entity
+			shot = self.daddy.current_entity
 		try:
 			collection = api_sgroup.find_one(shot)
 		except:
 			collection = None
 		if collection:
 			collection = collection.extract()
-			for i, col in enumerate(self.collections):
+			for i, col in enumerate(self.listsOfThings):
 				if col['id'] == collection['id']:
 					self.widget.combo_group.setCurrentIndex(i+1)
 					break
@@ -183,17 +185,17 @@ class ShotGroupDialogController(object):
 			                              QtGui.QMessageBox.Ok)
 
 
-def _find_entitygroup(entity_type, project_id):
+def _fetchListOfThings(entity_type, project_id):
 	entity_type = entity_type.capitalize()
-	return execute(("SELECT id,code,name FROM %sgroup "
+	return execute(("SELECT id,code,name FROM %s "
 	                "WHERE project_id='%i' AND retired = 0 "
 	                "ORDER BY name") % (entity_type, project_id),
 	               scoped_session=True, precommit = False,
 	               inject = [['entity_type', entity_type+'group']])
 
 
-class ShotGroupDialog(QtGui.QDialog, ui.Ui_Dialog):
-	_app_id = ['qshot', 'ShotGroupDialog']
+class Dialog(QtGui.QDialog, ui.Ui_Dialog):
+	_app_id = ['qshot', 'Dialog']
 
 	signal_createCollection    = QtCore.pyqtSignal()
 	signal_collection_selected = QtCore.pyqtSignal(int)
@@ -207,15 +209,15 @@ class ShotGroupDialog(QtGui.QDialog, ui.Ui_Dialog):
 
 	signal_collection_name_changed  = QtCore.pyqtSignal(str)
 
-	__debug = getLogger(_LOGNAME+'.ShotGroupDialogController').debug
+	log = loggers.getLogger(__name__+'.Dialog')
 
 	def __init__(self, parent, app, project,
 	             closeOnEscape=False,
-	             detailsFormCheapHack = None):
-		super(ShotGroupDialog, self).__init__(parent)
-		self.__debug('init')
+	             daddy = None):
+		super(Dialog, self).__init__(parent)
+		self.log.debug('init')
 
-		self.controller = ShotGroupDialogController(self, project, detailsFormCheapHack)
+		self.controller = Controller(self, project, daddy)
 		self.app18 = qshot.connect_app2018(self, app=app)
 		self.project = project
 		#self.preSelectCollection = preSelectCollection
@@ -225,8 +227,7 @@ class ShotGroupDialog(QtGui.QDialog, ui.Ui_Dialog):
 		self.setupUi(self)
 
 		self.setWindowTitle("Shot Groups")
-		import qshot.icons2 as qicons2
-		self.setWindowIcon(qicons2.qshot_logo.getQIcon())
+		self.setWindowIcon(qicons.shotgun.MocapSetup.getQIcon())
 
 		self._add_grid()
 		self.layout().insertWidget(3, self.grid.gridView)
@@ -280,7 +281,7 @@ class ShotGroupDialog(QtGui.QDialog, ui.Ui_Dialog):
 		for k,v in self.__dict__.items():
 			if isinstance(v, QtGui.QWidget):
 				CONFIG._set_tooltip(v, 'shot_widget/'+k)
-		CONFIG._set_tooltip(self, 'shot_widget.ShotGroupDialog')
+		CONFIG._set_tooltip(self, 'shot_widget.Dialog')
 
 		#self.combo_group.view().setHorizontalPolicy(Qt.QSizePolicy.MinimumExpanding)
 
@@ -300,7 +301,7 @@ class ShotGroupDialog(QtGui.QDialog, ui.Ui_Dialog):
 ##			self.combo_group.setMinimumHeight(comboSize.height())
 
 	def _add_grid(self):
-		self.__debug('')
+		self.log.debug('')
 		columns = [{
 		        'code': 'thumbnail',
 		        'nicename': 'Thumbnail',
@@ -310,24 +311,24 @@ class ShotGroupDialog(QtGui.QDialog, ui.Ui_Dialog):
 		        'code': 'code',
 		        'nicename': 'Shot',
 		        'width': 80,
-		        'cellDelegateClass': ShotShitDelegate
+		        'cellDelegateClass': SummaryDelegate
 		    }]
 
 		self.grid = qgrid_controller.Controller(self,
 		                                        APPX = self.app18,
 		                                        lazy = False,
-		                                        objectName2018 = self.controller.project['code']+'/ShotGroupDialog/grid',
+		                                        objectName2018 = self.controller.project['code']+'/Dialog/grid',
 		                                        thumbnailRatio = 1.77777,
 		                                        columnConfig = columns)
 
 	def showEvent(self, event):
-		self.__debug('showEvent > emit signal_gui_show')
-		super(ShotGroupDialog, self).showEvent(event)
+		self.log.debug('showEvent > emit signal_gui_show')
+		super(Dialog, self).showEvent(event)
 		self.signal_gui_show.emit()
 
 	def keyReleaseEvent(self, e):
 		"""Closes if the user hits escape"""
-		self.__debug('')
+		self.log.debug('')
 		if e.key() == QtCore.Qt.Key_Escape and self.closeOnEscape:
 			self.close()
 
@@ -342,9 +343,9 @@ def _demo():
 		                 'sidebar_show_workspace_combo': False}
 	app = App()
 
-	gui = ShotGroupDialog(None,
+	gui = Dialog(None,
 	                      project={'code': 'solan3', 'id': 1000},
-	                      detailsFormCheapHack=False,
+	                      daddy=False,
 	                      app = app)
 	app.window = gui
 	app.gui.apply_dark_scheme()
