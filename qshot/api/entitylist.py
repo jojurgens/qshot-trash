@@ -435,8 +435,8 @@ class VersionEntity(Entity):
 	def path(self, fullres=False, splitroot=False):
 		# fastgrid
 		try:
-			import qshot.api.version as api_version
-			return api_version.get_path(self, fullres=fullres, splitroot=splitroot)
+			import qshot.projectpaths.version_path as version_path
+			return version_path.get_path(self, fullres=fullres, splitroot=splitroot)
 		except Exception as err:
 			return repr(err)
 
