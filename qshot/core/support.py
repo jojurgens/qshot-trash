@@ -251,7 +251,7 @@ def RAISE_HELL(message):
 	Otherwise, just keep on truckin'. This is mainly to catch none-critical
 	errors, for example Qshot 2 trash that should be be removed."""
 	from exceptions import DebugError
-	if _DIE_ON_ALL:
+	if _DIE_ON_RAISE_HELL:
 		raise DebugError(message)
 	else:
 		global _raise_hell_logger

@@ -135,83 +135,105 @@ FISK FJERT KUK
 
 
 <h1 id="qshot-276">Qshot 3.0 beta 47</h1>
-<p><img src="images/3.0/taskstatus.png" width="714" height="504" alt=""/></p>
+<p><img src="images/3.0/seqlist_select.png" width="283" height="326" alt=""/></p>
+<p>Added a QuickSelect menu to the Sequence filter box</p>
+<p>&nbsp;</p>
+<p><img src="images/3.0/taskstatus.png" width="582" height="432" alt=""/></p>
 <p>Updated the taskstatus window so it works with Sabeltann</p>
-<p><img src="images/3.0/renderwindow.png" width="693" height="519" alt=""/></p>
+<p>&nbsp;</p>
+<p><img src="images/3.0/renderwindow.png" width="581" height="443" alt=""/></p>
 <p>Added a window that shows render info about the selected versions</p>
-<p>Lots and lots of bugfixes</p>
-<h3><strong>Qshot 3.0 beta 47 (February 28</strong>)
-</h3>
-<pre style="background-color:rgb(51,51,51); font-size:11px">
-**GUI**
-* Load tabPanels when shown and when tab selection changed
-* Fixed error in Show History command and history query
-* Added some widgets - radioButton, TextBrowser, DialogButtonBox
-* Hide StepCombo on Seq page
-* Mega update copyData, with dialog (merged from Master/2.7.7)
-* Combine and use TaskFilters constant in box configs, and when getting filters
-* Page.addImage() - use parent page selection when dropping on subtab
-* Clean Task SideBar loading, applying prefs/bookmarks
-* Cleaned Task SideBar loading
-* Fixed auto-setting task filterbox height
+<p>&nbsp;</p>	
 
-**API**
-* Started system fr processing events with plugins
-* Deleted api.activity
-* Cleanup Activity batch_update - gonna make cron tasks
-* Started send_publish_mail.py
-* Fixed filtering versions by shots/tasks
-* Fixed filtering versions by shot tasks
-* Getting users by step is sloooow
-* qshot.config.gui
-* Cleanup qshot.config.debug2/beta
+<div  style="font-size:10px; margin-left:60px; margin-right:70px; padding-right:20px; background-color:rgb(60,70,70)"><br>
 
-**PATHS**
-* Fixed version['path_proxy'] error that killed Rv playback
-* 5 digit padding on frame numbers
+<p><strong>TaskStatus</strong></p>
+<ul>
+<li>TaskStatus window works with Sabeltann, Knutsen</li>
+<li>Signals from TaskStatus gui to Qshot gui - set task status filters</li>
+<li>Load Elias db snapshots from qfile01/qarchive02</li>
+<li>Removed functionality for preserving collapsed groups when reloading</li>
+<li>Fixed TaskStatus history loading</li>
+<li>Status column class</li>
+<li>Fix grid selection</li>
+<li>Option to not show details/history panel on TaskStatus shot tabs</li>
+<li>Moved old task_status into new package as gui_asset.py</li>
+</ul>
+<p><strong>GUI</strong></p>
+<ul>
+<li>SideBar SeqList - menu for selecting by seq type</li>
+<li>Cleanup subtab <code>loadPanel()</code> methods - all take parentPageData as argument</li>
+<li>Cleanup subtabs <code>loadVisibleTabs()</code> - avoid new loads all the time. Simplified args</li>
+<li>Paint unknown statuses, without text offset</li>
+<li>Removed <code>spinBox.interpretText()</code> from <code>SpinBoxDelegate</code> - may have been deprecated by Qt?</li>
+<li>Avoid Render page fail when importing Qube fails</li>
+<li>Fix sorting of TaskStepColumn - Confusing ordering/weights for steps with same name on different entity types (for example anim on Take and Shot)</li>
+</ul>
+<p><strong>Qube/render</strong></p>
+<ul>
+<li>More efficient version/render sync</li>
+<li>Added <em>qube/_qube_bootstrap.py</em></li>
+<li>Run connect versions/renderjobs on jobs updated after given date</li>
+</ul>
+<p><strong>Paths/File management</strong></p>
+<ul>
+<li>Cleanup purge frames/ass script, works in Qshot 3</li>
+<li>Use path_root for realz when resolving version paths</li>
+<li>Moved Search/Replace Paths action, added to Version page</li>
+</ul>
+<p><strong>API</strong></p>
+<ul>
+<li>Disable Rollbar reporting in find_dupe_tasks() - won’t work on Stasjon70 (the batch machine)</li>
+<li>Better mail error handling</li>
+<li>Removed Version._id_passes</li>
+<li>Added <code>Sequence.sequence_type</code></li>
+</ul>
+<p><strong>Maya fixes</strong></p>
+<ul>
+<li>Merge Maya branch into dev (3.0-Maya-beta15)</li>
+<li>Qload - takin’ out the trash</li>
+<li>Takin’ out the trash - Removed experiment with command methods on App, or App.cmd &gt; AppCommands</li>
+<li>Env var <code>BLAST_TO_OUTPUT</code> - playblast to output folder. Not in use yet</li>
+<li>Don’t load unloaded references by default</li>
+<li>Hud fixes</li>
+<li>Specify aspect ratio with <code>ASPECT_RATIO</code> env var</li>
+<li>Copy xgen files; added <code>SnapShot.extra_files</code> list</li>
+<li>Sabeltann snapshot fix - From September to December 2018 on Sabel, publishevents weren’t registered on shots, so need to look for them in the actual snapshot folder</li>
+<li><code>create_asset_step_files()</code> tweaks</li>
+</ul>
+<p><strong>Debug</strong></p>
+<ul>
+<li>ErrorLogger - print traceback on errors caught</li>
+<li>ErrorLogger cleaning</li>
+<li>Avoid errors in Qshot gui when qb can’t be imported</li>
+<li>What’s up with idiotic <code>lazy</code> argument to qshot.Command?</li>
+<li>Don’t attach errorlogger by default when starting apps</li>
+</ul><br>
 
-**QUBE**
-* Use LAST qube_cache activity to get sync point (previous one got locked in db)
-* Mega update Qube agenda statistics extractor genie
-
-**GRID**
-* Fixed selectRowsById
-
-**REFACTOR**
-* Renamed FILTERS_CHANGED > filtersChanged
-* Renamed ToolBar methods - add_items_first > _addToolBarItemsFirst, 
-  add_items > _addToolBarItems, add_last > _addLastItems (find usages helpers)
-* Renamed classes
-* Extracted method getter to separate method
-* mdkir, mkfile etc unit tests
-* Improve/test path2str
-* Split application.App/Gui
-* logging
-* Added DEBUG2 log level
-* Make Rollbar work when runing qshot_main.pyw
-* core.support.DebugHelpers
-* Split application.App/Gui
-* Deleted old App methods - dbconfig, __saveSettings, __restoreSettings, gui.register_app, 
-  gui.register_widget, gui.qapplication, gui.build_reload_button/wing_button, App.exec_()
-* Moved core/base_application.py > ms_project_sync/app_base.py
-* Removed trash from qshot/lib scripts
-* Deleted lib/_qscripts_config.py, _qrender_config.py, _error_handling_test.py
-* Cleaning SecToStr/TimeString
-* SeqToStr - Struggling with microseconds
-* Cleanup CatchErrorContext
-* Deprecated lib/error_handling.py
-
-</pre>	
+</div>	
 <h1 id="qshot-276">Qshot 2.7.7</h1>
 <p><strong>February 22</strong></p>
 <p><img src="images/2.7/copy_columndata.png" width="580" height="410" alt=""/></p>
 <p>Much improved functionality for copying data from Qshot. Selected rows/columns are copied to the clipboard in a format that can be pasted straight into Google Docs or Excel.</p>
 <p><br>
 <img src="images/2.7/submit_slapcomp.png" width="250" height="111" alt=""/ align="right" style="padding-left:15px;" >Nuke slap comp. This submits a job to Qube that combines all available layers into a single comp with some basic default settings.</p>
+</div>
 <p>&nbsp;</p>
 <br>
 <!-- end top links-->
 
+<h1>Qshot 3.0 beta 46</h1>
+<ul>
+  <li>Load tab panels when shown and when parent page's selection changes</li>
+  <li>Fixed the Show History window</li>
+  <li>Mega update Copy Data command, with gui</li>
+  <li>Drag'n drop bugfixes</li>
+  <li>Fixed height on Task filter boxes</li>
+  <li>Fixed auto-update of the Activity panel</li>
+  <li>Fixed filtering versions by shots/tasks</li>
+  <li>Added &quot;Rød-Maya&quot; - Maya Beta button in QLaunch (uses studio-dev)</li>
+  <li>Started system for processing events with plugins</li>
+</ul>
 <h1>Qshot 3.0 beta 45</h1>
 <b> January 29, 2019</b><br>
 <p>Fixed Rv playback</p>

@@ -141,8 +141,8 @@ class VersionColumn(qgrid_columns.Column):
 		if self.value and getattr(self.value, '_placeholder', None):
 			self.textColor = _COLORS['grey']
 
-	def get_tooltip(self):
-		return summary.get_tooltip(self.value)
+	def toolTipSetter2019(self, item, colConfigX, rowDataX, cellDataX):
+		return summary.get_tooltip(rowDataX['version_latest'])
 
 	def inject(self, value, *swallow):
 		self._rowSourceData['version_latest'] = value

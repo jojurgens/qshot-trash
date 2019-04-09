@@ -1,4 +1,5 @@
 from __future__ import print_function
+import os
 from qshot import Path, odict
 import qshot.config.tasks as cnft
 from qshot.projectpaths.projectpaths import ProjectPaths
@@ -228,7 +229,7 @@ class ShotPath(Path):
 		return self.outdir(step, **kwargs) / 'cache'
 
 	def imgpath(self, step, layer='', version=None, renderpass='', ext='%s',
-		args = locals().copy(); args.pop('self')
+	            framenum=None, padding=PADDING):
 		pth = self.outdir(include_versiondir=True, **args)
 		if step not in ('layout', 'block', 'anim', 'comp', 'render'):
 			pth += '/preview'

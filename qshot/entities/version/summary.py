@@ -148,9 +148,12 @@ def get_summary_dates2(v):
 	summary_dates = '<table>%s</table>' % '\n'.join(summary_dates)
 	return summary_dates
 
+
 def get_tooltip(version):
 	if not version or version=='deferred_load':
 		return ''
+	##	 ('<tr><td><b><font color="#808080">%s:</font></b></td><td>'
+	##	        '<font color=#C0C0C0>%s</font></td></tr>') % (k, v)
 	if 'filetypes' not in version:
 		from qshot.api.db import execute
 		more_data = execute('SELECT _filetypes, _render_passes, path_root, path_base, '

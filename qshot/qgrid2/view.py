@@ -278,7 +278,6 @@ class _DragDropMixin(QtCore.QObject):
 ##		self._selectedRowsOnMouseDown = [idx.row() for idx in selectedIndexes]
 
 	def _startDragging(self, event):
-		DRAG_ACTION = None
 		indexAt = self._drag['indexAt']
 
 		selectedIndexes = self.getSelectedIndexes('_DragDropMixin._startDragging')
@@ -293,9 +292,7 @@ class _DragDropMixin(QtCore.QObject):
 		else:
 			indexes = self.getSelected()
 			slected = [x.sourcedata for x in indexes]
-		#print 'dragging %i files' % len(slected)
 
-		isWithinDragArea = True
 		mimeData, pixmap = self._setMimeData(slected, indexAt)
 		if mimeData is None:
 			return
@@ -303,23 +300,22 @@ class _DragDropMixin(QtCore.QObject):
 		drag = QtGui.QDrag(self)
 		drag.setMimeData(mimeData)
 		drag.setPixmap(pixmap)
-		#drag.setHotSpot(event.pos())
 		dropAction = drag.exec_(Qt.CopyAction, Qt.CopyAction)
 
 	def _setMimeData(self, slected, indexAt):
 		"""Mostly Qshot specific code"""
-		import view_drag_drop
+		import qshot.gui.pages.qgrid_dragdrop as dnd
 		from qshot.gui.main_config import DRAGDROP_HACK_USJA_BUSJA as dragOptions
 
 		pixmap = self._getDragImage(slected, indexAt)
 		mimeData = QtCore.QMimeData()
 
 		# This will tell the drop handlers that drop originates from Qshot
-		# (it's not files or text dragged rom antoer application, etc)
+		# (meaning it's not files,  text from another application, or similar)
 		mimeData.setData('application/qgrid_dragdrop', qshot.__version__)
 
 		# Store selection data as pickle
-		selectedData = []
+		selectionData = []
 		for row in slected:
 			cleaned = {}
 			for k, v in row.items():
@@ -329,9 +325,9 @@ class _DragDropMixin(QtCore.QObject):
 					cleaned[k] = v
 				else:
 					cleaned[k] = unicode(v)
-			selectedData.append(cleaned)
+			selectionData.append(cleaned)
 
-		mimeData.setData('droppedEntities', str(cPickle.dumps(selectedData)))
+		mimeData.setData('droppedEntities', str(cPickle.dumps(selectionData)))
 
 		# We store the object id for this grid, so that we can reject dropEvents
 		# originating from the same grid
@@ -341,28 +337,22 @@ class _DragDropMixin(QtCore.QObject):
 		entity_type = slected[0]['entity_type']
 		mimeData.setData('entity_type', entity_type)
 
-		# Set text to entity code, so that we can drag drop into mails etc
-		# Note that if urls are added to the MimeData, that takes precedense
-		mimeData.setText(', '.join([x['code'] for x in slected]))
-
-		# A whole bunch of stuff below for adding files to the MimeData. Gonna fix...
-		#mimeData.setUrls([QtCore.QUrl.fromLocalFile(__file__)])
+		if not (entity_type in ('Shot', 'Take', 'Version')
+		        and dragOptions['Shot']=='nukeReadNode'):
+			# Set text to entity code, so that we can drag drop into mails etc
+			# Note that if urls are added to the MimeData, that takes precedense
+			mimeData.setText(', '.join([x['code'] for x in slected]))
 
 		# In addition to various Qshot data, we will add files (usually
-		# thumbnails or version frames) or Nuke ReadNodes to the MimeData
-		if entity_type == 'Shot':
+		# thumbnails or version frames) or Nuke ReadNodes
+		if entity_type in ('Shot', 'Take', 'Version'):
 			if dragOptions['Shot']=='nukeReadNode':
-				view_drag_drop._dragToNuke('Shot', slected, mimeData)
+				text = dnd._setupNukeDrag(entity_type, slected)
+				mimeData.setText(text)
 			else:
-				view_drag_drop._dragFile('Shot', dragOptions['Shot'], slected, mimeData)
-
-		elif entity_type in ('Take', 'Version'):
-			if dragOptions['Shot']=='nukeReadNode':
-				view_drag_drop._dragToNuke(entity_type,
-				                           sourcedata, mimeData)
-			else:
-				view_drag_drop._dragFile(entity_type,
-				                         dragOptions['Shot'], slected, mimeData)
+				files = dnd._setupVersionDragFiles(entity_type, dragOptions['Shot'],
+				                                   slected)
+				mimeData.setUrls(map(QtCore.QUrl.fromLocalFile, files))
 
 		elif entity_type == 'Movie':
 			paths = [os.path.normpath(x['path_base']) for x in slected]
@@ -375,7 +365,7 @@ class _DragDropMixin(QtCore.QObject):
 			mimeData.setUrls(map(QtCore.QUrl.fromLocalFile, paths))
 
 		# Removed a lot of filthy hack code to drag'n drop assets into Maya.
-		# This has to be redone in a more professional way that works  with QLoad.
+		# This has to be redone in a more professional way that works with QLoad.
 		# Last version of code in Git 8f115e27a94d6bc45e16c601bf7c7312a20edc3c
 		return mimeData, pixmap
 
@@ -546,46 +536,9 @@ class _DragDropMixin(QtCore.QObject):
 			}
 
 	def _dropEvent(self, event):
-		self._log.debug('')
 		if not self._dragAcceptable(event):
 			return
-
-		if 0 and str(event.mimeData().data('entity_type'))=='Note':
-			# cheap Note drag hack
-			index = self.indexAt(event.pos())
-			internalPointer = index.internalPointer()
-			dataUnderCursor = internalPointer and internalPointer.itemData[index.column()] or None
-			sourcedata = dataUnderCursor._rowSourceData18
-			if sourcedata['entity_type'] == 'Shot':
-				note_id = int(event.mimeData().data('note_id'))
-				import qshot.sql.model as m
-				note = m.Note.find_one(m.Note.id==note_id)
-				shot = m.Shot.find_one(m.Shot.id==sourcedata['id'])
-				note.linked_entity_type = 'Shot'
-				note.shots = [shot]
-				note.link_code = shot.code
-				if 'solan2' in shot.projectname:
-					note.set_task_step('shoot')
-				note.project = shot.project
-				note.commit()
-				self.showPopupMessage('  Assigned Note to %s  '%shot.code,
-				                      styleSheet='background-color: rgb(255,255,204); color:black')
-				return
-
-		url_strings = [url.toString() for url in event.mimeData().urls()]
-		#print 'DragDropListWidget.QDropEvent: %s items' % len(url_strings)
-
-
-		if 0:#event.mimeData().hasFormat('application/qgrid_dragdrop'):
-			if str(event.mimeData().data('dragSource')) == str(id(self)):
-				# Reject drop from same view
-				return
-			# Accept drop if this is a file path
-			for url in url_strings:
-				if not url.startswith('file:///'):
-					print 'Rejecting drop from another grid'
-					event.ignore()
-					return
+		# Removed cheap hacks for drag'n dropping notes (4279fada9771ebf85793d4c820ec635983f956cb)
 
 		filepaths = []
 		for url in event.mimeData().urls():
@@ -610,26 +563,25 @@ class _DragDropMixin(QtCore.QObject):
 			else:
 				filepaths.append(unicode(url.toLocalFile()))
 
-
+		dataUnderCursor = None
 		indexAt = self.indexAt(event.pos())
 		if indexAt.isValid():
 			item = indexAt.internalPointer()
 			dataUnderCursor = item.rowInfo('row', index2017=indexAt)
-		else:
-			dataUnderCursor = None
 
 		droppedEntities = []
 		if event.mimeData().hasFormat('droppedEntities'):
+			# Drag originates from another qgrid
 			droppedEntities = cPickle.loads(str(event.mimeData().data('droppedEntities')))
 
 		dropData = {
 	        'droppedFiles': filepaths,
 	        'droppedEntities': droppedEntities,
 	        'entity_type': str(event.mimeData().data('entity_type')),
-	        #'entity_id': int(entity_id) if entity_id else None,
 	    }
+		self._log.debug('Received %i files, %i files'
+		                % (len(dropData['droppedFiles']), len(dropData['droppedEntities'])))
 		self.receivedDropShit.emit(self, dataUnderCursor, dropData)
-
 
 	def _downloadImage(self, url):
 		message = ("Couldn't figure out image url.\n\n"
