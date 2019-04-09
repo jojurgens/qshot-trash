@@ -34,12 +34,22 @@ class SummaryDelegate(qgrid_delegates.HtmlDelegate):
 class Controller(object):
 	log = loggers.getLogger(__name__+'.Controller')
 
-	def __init__(self, widget, project, daddy):
+	def __init__(self, parent, app, project, daddy):
 		self.log.debug('')
 		self.currentGroup = None
-		self.widget = widget
+		self.app = app
+		self.parent = parent
 		self.project = project
 		self.daddy = daddy
+
+	def showDialog(self):
+		"""Signalled by Dialog.showEvent; fills the combo"""
+		self.log.debug('')
+		self.widget = Dialog(self.parent, self.app, self.project, self.daddy)
+
+		self.app.window = self.widget
+		self.app.gui.apply_dark_scheme()
+		self.widget.show()
 
 		# signal_createCollection - Emitted by Dialog.button_create; calls self.createCollection()
 		self.widget.signal_createCollection.connect(  lambda *x: self.createCollection(*x))
@@ -48,19 +58,10 @@ class Controller(object):
 		self.widget.signal_find_group_w_entity.connect(lambda *x: self.findGroupWithEntity(*x))
 		self.widget.signal_collection_selected.connect(   lambda *x: self._onGroupSelected(*x))
 		self.widget.signal_remove_entity.connect(         lambda *x: self._removeEntity(*x))
-		self.widget.signal_gui_show.connect(              lambda *x: self._afterGuiShow(*x))
 		self.widget._signal_add_current_entity.connect(   lambda *x: self._addCurrentEntity(*x))
 
-	def _afterGuiShow(self):
-		"""Signalled by Dialog.showEvent; fills the combo"""
-		self.log.debug('')
 		self._fillCombo()
-##		if self.widget.preSelectCollection:
-##			self.selectGroup(self.widget.preSelectCollection)
-##		#if self.widget.preSelectShot:
-##			self.selectGroup(self.widget.preSelectCollection)
-##		#if not isinstance(collection_id, (int,long)):
-##		#	raise TypeError('collection_id')
+		return self.widget
 
 	def createCollection(self, *x):
 		"""Called through ``signal_createCollection``, which is emitted by
@@ -69,12 +70,10 @@ class Controller(object):
 		shot = self.daddy.current_entity
 
 		from qshot.sql.model import Shotgroup
-		coll = Shotgroup(code='[Empty Group]',# % (shot.projectname, shot.code),
-		                       name = '[Empty Group]',
-		                       project_id = shot['project_id'],
-		                       projectname = shot['projectname'],
-		                       #shots=[shot]
-		                       )
+		coll = Shotgroup(code='[Empty Group]',
+		                 name = '[Empty Group]',
+		                 project_id = shot['project_id'],
+		                 projectname = shot['projectname'])
 		coll.add_to_session()
 		coll.commit()
 		self._fillCombo(coll.extract())
@@ -112,7 +111,7 @@ class Controller(object):
 			self.currentGroup = None
 			self.signal_collection_selected.emit('')
 		else:
-			self.currentGroup = self.collections[num-1]
+			self.currentGroup = self.listsOfThings[num-1]
 
 			from qshot.sql.model import Shotgroup
 			coll = Shotgroup.find_one(Shotgroup.id==self.currentGroup['id'])
@@ -217,7 +216,6 @@ class Dialog(QtGui.QDialog, ui.Ui_Dialog):
 		super(Dialog, self).__init__(parent)
 		self.log.debug('init')
 
-		self.controller = Controller(self, project, daddy)
 		self.app18 = qshot.connect_app2018(self, app=app)
 		self.project = project
 		#self.preSelectCollection = preSelectCollection
@@ -317,7 +315,7 @@ class Dialog(QtGui.QDialog, ui.Ui_Dialog):
 		self.grid = qgrid_controller.Controller(self,
 		                                        APPX = self.app18,
 		                                        lazy = False,
-		                                        objectName2018 = self.controller.project['code']+'/Dialog/grid',
+		                                        objectName2018 = self.project['code']+'/Dialog/grid',
 		                                        thumbnailRatio = 1.77777,
 		                                        columnConfig = columns)
 
@@ -342,13 +340,11 @@ def _demo():
 		                 'sidebar_show_workspace_combo': False}
 	app = App()
 
-	gui = Dialog(None,
-	             project={'code': 'sabeltann', 'id': 1003},
-	             daddy=False,
-	             app = app)
-	app.window = gui
-	app.gui.apply_dark_scheme()
-	gui.show()
+	editor = Controller(None,
+	                    project={'code': 'sabeltann', 'id': 1003},
+	                    daddy=False,
+	                    app = app)
+	gui = editor.showDialog()
 	qapp.exec_()
 
 if __name__=='__main__':

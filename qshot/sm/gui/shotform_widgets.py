@@ -466,10 +466,10 @@ class ShotGroupHackParty(object): # ShotGroupController
 
 		import qshot.gui.widgets.shotGroupEditor as editor
 
-		self.dialog = editor.Dialog(form.gui.widget, form.app18,
-		                            project = self.form.daddy.project,
-		                            daddy = form.daddy)
-		self.dialog.show()
+		self.editor = editor.Controller(form.gui.widget, form.app18,
+		                                project = self.form.daddy.project,
+		                                daddy = form.daddy)
+		self.dialog = self.editor.showDialog()
 
 		self.dialog.signal_entity_added.connect(
 		    lambda: self._on_shot_added_to_collection())
