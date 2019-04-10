@@ -12,6 +12,7 @@ import qshot.ui.shotGroupEditor_ui as ui
 import qshot.qt.omnibar.entitybar as entity_bar
 import qshot.api.shotgroup as api_sgroup
 from qshot.sql.helpers import execute
+import qshot.sql.model as m
 import qshot.config as CONFIG
 
 import qshot.loggers2 as loggers
@@ -42,6 +43,72 @@ class Controller(object):
 		self.project = project
 		self.daddy = daddy
 
+	def createCollection(self, *x):
+		"""Called through ``signal_createCollection``, which is emitted by
+		``Dialog.button_create.clicked``"""
+		self.log.debug('')
+
+		name, ok = QtGui.QInputDialog.getText(self.widget, 'Playlist Name', 'Enter playlist name')
+		if not ok:
+			return
+
+		existing = api
+		shot = self.daddy.current_entity
+
+		from qshot.sql.model import Shotgroup
+		coll = Shotgroup(code='[Empty Group]',
+		                 name = '[Empty Group]',
+		                 project_id = shot['project_id'],
+		                 projectname = shot['projectname'])
+		coll.add_to_session()
+		coll.commit()
+
+	def addEntities(self, shots):
+		self.log.info('Add %i shots' % len(shots))
+		######if not self.currentGroup:
+		######	QtGui.QMessageBox.information(self.widget,
+		######	            'Add this to WHAT?',
+		######	            'No playlist selected',
+		######	            QtGui.QMessageBox.Ok)
+		######	return
+		playlist = api.resolve('Playlist', self.currentGroup)
+		#shots = api.resolve('Shot', shots)
+
+		items = []
+		for i, shotdata in enumerate(shots): # shotdata = shots[0]
+			shot = api.resolve('Shot', shotdata, precommit=qshot.constants.precommit_false)
+			version = api.resolve('Version', shotdata['Version>id'], # blarggh
+			                  precommit=qshot.constants.precommit_false)
+
+			data = dict(code       = version.code,
+			            project    = shot.project,
+			            shot       = shot,
+			            sequence   = shot.sequence,
+			            version    = version,
+			            link_type  = 'Version',
+			            _thumbnail = version._thumbnail,
+			            #cut_order  = len(playlist.pla)(i+1)*100,
+			            cut_in     = shot.cut_in,
+			            cut_out    = shot.cut_out,
+			            edit_in    = shot.edit_in,
+			            edit_out   = shot.edit_out,
+			            source_in  = version.source_in,
+			            source_out = version.source_out,
+			            audio      = shot.audio,
+			            audio_offset = shot.audio_offset,
+			            cut_duration = shot.cut_duration,
+			            )
+			item = m.PlayItem(**data)
+			items.append(item)
+			print('%s - %s/%s' % (item, item.shot.code, item.version.code))
+		playlist.play_items.extend(items)
+		playlist.commit()
+
+		#self.widget.signal_collection_name_changed.emit(collection['name'])
+		#self._fillCombo(collection)
+		self.loadGrid(playlist.id)
+		self.widget.signal_entity_added.emit(playlist, items)
+
 	def showDialog(self):
 		"""Signalled by Dialog.showEvent; fills the combo"""
 		self.log.debug('')
@@ -63,20 +130,6 @@ class Controller(object):
 		self._fillCombo()
 		return self.widget
 
-	def createCollection(self, *x):
-		"""Called through ``signal_createCollection``, which is emitted by
-		``Dialog.button_create.clicked``"""
-		self.log.debug('')
-		shot = self.daddy.current_entity
-
-		from qshot.sql.model import Shotgroup
-		coll = Shotgroup(code='[Empty Group]',
-		                 name = '[Empty Group]',
-		                 project_id = shot['project_id'],
-		                 projectname = shot['projectname'])
-		coll.add_to_session()
-		coll.commit()
-		self._fillCombo(coll.extract())
 	def _fillCombo(self, initialLoad=False):
 		"""Fills the combo - called by createCollection(), _removeEntity(), addEntities()
 		findGroupWithEntity() - maybe use """
@@ -113,26 +166,7 @@ class Controller(object):
 
 		self.widget.spinBox.setValue(self.currentGroup['id'])
 
-	def addEntity(self, shot):
-		self.log.debug('')
-		if self.currentGroup:
-			collection = self.currentGroup
-			api_sgroup.add_entity(self.currentGroup, shot)
-		else:
-			QtGui.QMessageBox.information(self.widget,
-			            'Error',
-			            'No collection selected. Please select one or create a new one',
-			            QtGui.QMessageBox.Ok)
-			return
 
-		self.widget.signal_collection_name_changed.emit(collection['name'])
-		self._fillCombo(collection)
-		self.widget.signal_entity_added.emit(collection, shot)
-
-##	def _addCurrentEntity(self, *x):
-##		self.log.debug('')
-##		shot = self.daddy.current_entity
-##		self.addEntity(shot)
 
 	def _addCurrentEntity(self, *x):
 		self.log.debug('')
