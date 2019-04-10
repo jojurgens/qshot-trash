@@ -160,13 +160,14 @@ class Controller(object):
 		else:
 			self.currentGroup = self.listsOfThings[num-1]
 
-			from qshot.api import find
-			items = find('PlayItem', playlist_id=self.currentGroup['id'])
-			items = sorted(items, key=lambda s: s['code']) # @3922 order_by doesnt work
-			self.widget.grid.load(items)
-
+		self.loadGrid(self.currentGroup['id'])
 		self.widget.spinBox.setValue(self.currentGroup['id'])
 
+	def loadGrid(self, playlist_id):
+		from qshot.api import find
+		items = find('PlayItem', playlist_id=playlist_id)
+		items = sorted(items, key=lambda s: s['code']) # @3922 order_by doesnt work
+		self.widget.grid.load(items)
 
 	def _receivedDrop(self, view, dataUnderCursor, dropData):
 		self.addEntities(dropData['droppedEntities'])

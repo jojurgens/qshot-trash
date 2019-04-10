@@ -112,12 +112,7 @@ class Controller(object):
 		else:
 			self.currentGroup = self.listsOfThings[num-1]
 
-			from qshot.sql.model import Shotgroup
-			coll = Shotgroup.find_one(Shotgroup.id==self.currentGroup['id'])
-			shots = [s.extract() for s in coll.shots]
-			shots = sorted(shots, key=lambda s: s['code']) # @3922 order_by doesnt work
-			self.widget.grid.load(shots)
-
+		self.loadGrid(self.currentGroup['id'])
 		self.widget.spinBox.setValue(self.currentGroup['id'])
 
 	def addEntity(self, shot):
@@ -140,6 +135,12 @@ class Controller(object):
 ##		self.log.debug('')
 ##		shot = self.daddy.current_entity
 ##		self.addEntity(shot)
+	def loadGrid(self, playlist_id):
+		from qshot.sql.model import Shotgroup
+		coll = Shotgroup.find_one(Shotgroup.id==self.currentGroup['id'])
+		shots = [s.extract() for s in coll.shots]
+		shots = sorted(shots, key=lambda s: s['code']) # @3922 order_by doesnt work
+		self.widget.grid.load(shots)
 	def _receivedDrop(self, view, dataUnderCursor, dropData):
 		self.addEntities(dropData['droppedEntities'])
 
