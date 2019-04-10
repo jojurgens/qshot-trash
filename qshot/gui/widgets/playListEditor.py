@@ -1,12 +1,14 @@
 import qshot
-from qshot.api._base import resolve
+import qshot.api as api
 from qshot.qt import QtGui, Qt, QtCore, set_windows_app_id
 import qshot.icons2 as qicons
+import qshot.lib.helpers as h
 
 if __name__=='__main__':
 	# Must construct a QApplication before a QPaintDevice
 	qapp = QtGui.QApplication([])
 	set_windows_app_id('PlayListEditor')
+
 
 import qshot.ui.shotGroupEditor_ui as ui
 import qshot.qt.omnibar.entitybar as entity_bar
@@ -125,14 +127,14 @@ class Controller(object):
 		# signal_createCollection - Emitted by Dialog.button_create; calls self.createCollection()
 		self.widget.signal_createCollection.connect(  lambda *x: self.createCollection(*x))
 
-		self.widget.signal_entity_selected.connect(       lambda *x: self.addEntity(*x))
-		self.widget.signal_find_group_w_entity.connect(lambda *x: self.findGroupWithEntity(*x))
+		self.widget.signal_entity_selected.connect(       lambda *x: self.addEntities(*x))
+		self.widget.signal_find_group_w_entity.connect(   lambda *x: self.findGroupWithEntity(*x))
 		self.widget.signal_collection_selected.connect(   lambda *x: self._onGroupSelected(*x))
 		self.widget.signal_remove_entity.connect(         lambda *x: self._removeEntity(*x))
 		self.widget._signal_add_current_entity.connect(   lambda *x: self._addCurrentEntity(*x))
 		self.widget.signal_receivedDrop.connect(          lambda *x: self._receivedDrop(*x))
 
-		self._fillCombo()
+		self._fillCombo(initialLoad=True)
 		return self.widget
 
 	def _fillCombo(self, initialLoad=False):
@@ -145,13 +147,13 @@ class Controller(object):
 		if self.listsOfThings:
 			self.widget.fillCombo(self.listsOfThings)
 			if initialLoad:
-				self.selectGroup(self.listsOfThings[0])
+				self.selectGroup(self.listsOfThings[0]['id'])
 
-	def selectGroup(self, group, blockSignals=False):
+	def selectGroup(self, groupId, blockSignals=False):
 		self.log.debug('')
 		index = 0
 		for i, c in enumerate(self.listsOfThings):
-			if c['id'] == group['id']:
+			if c['id'] == groupId:
 				index = i+1
 				break
 		self.widget.combo_group.setCurrentIndex(index)
@@ -181,11 +183,10 @@ class Controller(object):
 		v = self.daddy.formGrid.view3()
 		selected = v.getSelectedItems()
 		for sel in selected:
-			self.addEntity(sel.itemRowSourceData)
+			self.addEntities(sel.itemRowSourceData)
 
 	def _removeEntity(self, *x):
 		self.log.debug('')
-		from qshot.api._base import resolve
 		shots = [s['sourcedata'] for s in self.widget.grid.viewManager.getSelected()]
 		collection = api_sgroup.remove_entities(self.currentGroup, shots)
 		self.widget.signal_entity_removed.emit()
@@ -230,17 +231,17 @@ def _fetchListOfThings(entity_type, project_id):
 class Dialog(QtGui.QDialog, ui.Ui_Dialog):
 	_app_id = ['qshot', 'Dialog']
 
-	signal_createCollection    = QtCore.pyqtSignal()
-	signal_collection_selected = QtCore.pyqtSignal(int)
-	signal_entity_selected     = QtCore.pyqtSignal(object)
-	signal_entity_added        = QtCore.pyqtSignal(object, object)
-	signal_entity_removed      = QtCore.pyqtSignal()
-	signal_find_group_w_entity= QtCore.pyqtSignal(object)
-	signal_remove_entity       = QtCore.pyqtSignal()
-	signal_gui_show            = QtCore.pyqtSignal()
-	_signal_add_current_entity = QtCore.pyqtSignal()
-
-	signal_collection_name_changed  = QtCore.pyqtSignal(str)
+	signal_createCollection    = QtCore.Signal()
+	signal_collection_selected = QtCore.Signal(int)
+	signal_entity_selected     = QtCore.Signal(object)
+	signal_entity_added        = QtCore.Signal(object, list)
+	signal_entity_removed      = QtCore.Signal()
+	signal_find_group_w_entity= QtCore.Signal(object)
+	signal_remove_entity       = QtCore.Signal()
+	signal_gui_show            = QtCore.Signal()
+	_signal_add_current_entity = QtCore.Signal()
+	signal_receivedDrop        = QtCore.Signal(object, object, dict)
+	signal_collection_name_changed = QtCore.Signal(str)
 
 	log = loggers.getLogger(__name__+'.Dialog')
 
@@ -377,6 +378,7 @@ class Dialog(QtGui.QDialog, ui.Ui_Dialog):
 		self.log.debug('')
 		if e.key() == QtCore.Qt.Key_Escape and self.closeOnEscape:
 			self.close()
+
 
 def _demo():
 	from qshot.core import Application

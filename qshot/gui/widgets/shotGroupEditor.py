@@ -45,8 +45,7 @@ class Controller(object):
 	def createCollection(self, *x):
 		"""Called through ``signal_createCollection``, which is emitted by
 		``Dialog.button_create.clicked``"""
-		self.log.debug('')
-		shot = self.daddy.current_entity
+		self.log.info('')
 
 		from qshot.sql.model import Shotgroup
 		coll = Shotgroup(code='[Empty Group]',
@@ -91,15 +90,10 @@ class Controller(object):
 		self.widget.signal_collection_selected.connect(   lambda *x: self._onGroupSelected(*x))
 		self.widget.signal_remove_entity.connect(         lambda *x: self._removeEntity(*x))
 		self.widget._signal_add_current_entity.connect(   lambda *x: self._addCurrentEntity(*x))
+		self.widget.signal_receivedDrop.connect(          lambda *x: self._receivedDrop(*x))
 
 		self._fillCombo(initialLoad=True)
 		return self.widget
-##		if self.widget.preSelectCollection:
-##			self.selectGroup(self.widget.preSelectCollection)
-##		#if self.widget.preSelectShot:
-##			self.selectGroup(self.widget.preSelectCollection)
-##		#if not isinstance(collection_id, (int,long)):
-##		#	raise TypeError('collection_id')
 
 	def _fillCombo(self, initialLoad=False):
 		"""Fills the combo - called by createCollection(), _removeEntity(), addEntities()
@@ -147,11 +141,10 @@ class Controller(object):
 		v = self.daddy.formGrid.view3()
 		selected = v.getSelectedItems()
 		for sel in selected:
-			self.addEntity(sel.itemRowSourceData)
+			self.addEntities(sel.itemRowSourceData)
 
 	def _removeEntity(self, *x):
 		self.log.debug('')
-		from qshot.api._base import resolve
 		shots = [s['sourcedata'] for s in self.widget.grid.viewManager.getSelected()]
 		collection = api_sgroup.remove_entities(self.currentGroup, shots)
 		self.widget.signal_entity_removed.emit()
@@ -196,18 +189,17 @@ def _fetchListOfThings(entity_type, project_id):
 class Dialog(QtGui.QDialog, ui.Ui_Dialog):
 	_app_id = ['qshot', 'Dialog']
 
-	signal_createCollection    = QtCore.pyqtSignal()
-	signal_collection_selected = QtCore.pyqtSignal(int)
-	signal_entity_selected     = QtCore.pyqtSignal(object)
-	signal_entity_added        = QtCore.pyqtSignal(object, object)
-	signal_entity_removed      = QtCore.pyqtSignal()
-	signal_find_group_w_entity= QtCore.pyqtSignal(object)
-	signal_remove_entity       = QtCore.pyqtSignal()
-	signal_gui_show            = QtCore.pyqtSignal()
-	_signal_add_current_entity = QtCore.pyqtSignal()
-
-	signal_collection_name_changed  = QtCore.pyqtSignal(str)
-	signal_receivedDrop        = QtCore.pyqtSignal(object, object, dict)
+	signal_createCollection    = QtCore.Signal()
+	signal_collection_selected = QtCore.Signal(int)
+	signal_entity_selected     = QtCore.Signal(object)
+	signal_entity_added        = QtCore.Signal(object, object)
+	signal_entity_removed      = QtCore.Signal()
+	signal_find_group_w_entity = QtCore.Signal(object)
+	signal_remove_entity       = QtCore.Signal()
+	signal_gui_show            = QtCore.Signal()
+	_signal_add_current_entity = QtCore.Signal()
+	signal_receivedDrop        = QtCore.Signal(object, object, dict)
+	signal_collection_name_changed = QtCore.Signal(str)
 
 	log = loggers.getLogger(__name__+'.Dialog')
 
