@@ -42,32 +42,6 @@ class Controller(object):
 		self.project = project
 		self.daddy = daddy
 
-	def showDialog(self):
-		"""Signalled by Dialog.showEvent; fills the combo"""
-		self.log.debug('')
-		self.widget = Dialog(self.parent, self.app, self.project, self.daddy)
-
-		self.app.window = self.widget
-		self.app.gui.apply_dark_scheme()
-		self.widget.show()
-		# signal_createCollection - Emitted by Dialog.button_create; calls self.createCollection()
-		self.widget.signal_createCollection.connect(  lambda *x: self.createCollection(*x))
-
-		self.widget.signal_entity_selected.connect(       lambda *x: self.addEntity(*x))
-		self.widget.signal_find_group_w_entity.connect(lambda *x: self.findGroupWithEntity(*x))
-		self.widget.signal_collection_selected.connect(   lambda *x: self._onGroupSelected(*x))
-		self.widget.signal_remove_entity.connect(         lambda *x: self._removeEntity(*x))
-		self.widget._signal_add_current_entity.connect(   lambda *x: self._addCurrentEntity(*x))
-
-		self._fillCombo(initialLoad=True)
-		return self.widget
-##		if self.widget.preSelectCollection:
-##			self.selectGroup(self.widget.preSelectCollection)
-##		#if self.widget.preSelectShot:
-##			self.selectGroup(self.widget.preSelectCollection)
-##		#if not isinstance(collection_id, (int,long)):
-##		#	raise TypeError('collection_id')
-
 	def createCollection(self, *x):
 		"""Called through ``signal_createCollection``, which is emitted by
 		``Dialog.button_create.clicked``"""
@@ -82,6 +56,50 @@ class Controller(object):
 		coll.add_to_session()
 		coll.commit()
 		self._fillCombo(coll.extract())
+
+	def addEntities(self, shots):
+		self.log.debug('')
+		if self.currentGroup:
+			collection = self.currentGroup
+			for shot in shots:
+				api_sgroup.add_entity(self.currentGroup, shot)
+		else:
+			QtGui.QMessageBox.information(self.widget,
+			            'Error',
+			            'No collection selected. Please select one or create a new one',
+			            QtGui.QMessageBox.Ok)
+			return
+
+		self.widget.signal_collection_name_changed.emit(collection['name'])
+		self._fillCombo(collection)
+		self.loadGrid(collection['id']) # Load may happen twicei we get signalled from parent gui
+		self.widget.signal_entity_added.emit(collection, shot)
+
+	def showDialog(self):
+		"""Signalled by Dialog.showEvent; fills the combo"""
+		self.log.debug('')
+		self.widget = Dialog(self.parent, self.app, self.project, self.daddy)
+
+		self.app.window = self.widget
+		self.app.gui.apply_dark_scheme()
+		self.widget.show()
+		# signal_createCollection - Emitted by Dialog.button_create; calls self.createCollection()
+		self.widget.signal_createCollection.connect(  lambda *x: self.createCollection(*x))
+
+		self.widget.signal_entity_selected.connect(       lambda *x: self.addEntities(*x))
+		self.widget.signal_find_group_w_entity.connect(lambda *x: self.findGroupWithEntity(*x))
+		self.widget.signal_collection_selected.connect(   lambda *x: self._onGroupSelected(*x))
+		self.widget.signal_remove_entity.connect(         lambda *x: self._removeEntity(*x))
+		self.widget._signal_add_current_entity.connect(   lambda *x: self._addCurrentEntity(*x))
+
+		self._fillCombo(initialLoad=True)
+		return self.widget
+##		if self.widget.preSelectCollection:
+##			self.selectGroup(self.widget.preSelectCollection)
+##		#if self.widget.preSelectShot:
+##			self.selectGroup(self.widget.preSelectCollection)
+##		#if not isinstance(collection_id, (int,long)):
+##		#	raise TypeError('collection_id')
 
 	def _fillCombo(self, initialLoad=False):
 		"""Fills the combo - called by createCollection(), _removeEntity(), addEntities()
@@ -115,26 +133,6 @@ class Controller(object):
 		self.loadGrid(self.currentGroup['id'])
 		self.widget.spinBox.setValue(self.currentGroup['id'])
 
-	def addEntity(self, shot):
-		self.log.debug('')
-		if self.currentGroup:
-			collection = self.currentGroup
-			api_sgroup.add_entity(self.currentGroup, shot)
-		else:
-			QtGui.QMessageBox.information(self.widget,
-			            'Error',
-			            'No collection selected. Please select one or create a new one',
-			            QtGui.QMessageBox.Ok)
-			return
-
-		self.widget.signal_collection_name_changed.emit(collection['name'])
-		self._fillCombo(collection)
-		self.widget.signal_entity_added.emit(collection, shot)
-
-##	def _addCurrentEntity(self, *x):
-##		self.log.debug('')
-##		shot = self.daddy.current_entity
-##		self.addEntity(shot)
 	def loadGrid(self, playlist_id):
 		from qshot.sql.model import Shotgroup
 		coll = Shotgroup.find_one(Shotgroup.id==self.currentGroup['id'])
