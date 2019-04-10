@@ -126,6 +126,7 @@ class Controller(object):
 		self.widget.signal_collection_selected.connect(   lambda *x: self._onGroupSelected(*x))
 		self.widget.signal_remove_entity.connect(         lambda *x: self._removeEntity(*x))
 		self.widget._signal_add_current_entity.connect(   lambda *x: self._addCurrentEntity(*x))
+		self.widget.signal_receivedDrop.connect(          lambda *x: self._receivedDrop(*x))
 
 		self._fillCombo()
 		return self.widget
@@ -167,6 +168,8 @@ class Controller(object):
 		self.widget.spinBox.setValue(self.currentGroup['id'])
 
 
+	def _receivedDrop(self, view, dataUnderCursor, dropData):
+		self.addEntities(dropData['droppedEntities'])
 
 	def _addCurrentEntity(self, *x):
 		self.log.debug('')
@@ -341,9 +344,13 @@ class Dialog(QtGui.QDialog, ui.Ui_Dialog):
 		self.grid = qgrid_controller.Controller(self,
 		                                        APPX = self.app18,
 		                                        lazy = False,
+		                                        acceptDropXXX = True,
 		                                        objectName2018 = self.project['code']+'/Dialog/grid',
 		                                        thumbnailRatio = 1.77777,
 		                                        columnConfig = columns)
+		self.grid.page_type = 'Playlist'
+		self.grid.views.gridView.receivedDropShit.connect(self.signal_receivedDrop)
+		self.grid.views.boxView.receivedDropShit.connect(self.signal_receivedDrop)
 
 	def fillCombo(self, listsOfThings):
 		combo = self.combo_group

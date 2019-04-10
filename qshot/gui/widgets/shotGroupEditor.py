@@ -140,6 +140,8 @@ class Controller(object):
 ##		self.log.debug('')
 ##		shot = self.daddy.current_entity
 ##		self.addEntity(shot)
+	def _receivedDrop(self, view, dataUnderCursor, dropData):
+		self.addEntities(dropData['droppedEntities'])
 
 	def _addCurrentEntity(self, *x):
 		self.log.debug('')
@@ -206,6 +208,7 @@ class Dialog(QtGui.QDialog, ui.Ui_Dialog):
 	_signal_add_current_entity = QtCore.pyqtSignal()
 
 	signal_collection_name_changed  = QtCore.pyqtSignal(str)
+	signal_receivedDrop        = QtCore.pyqtSignal(object, object, dict)
 
 	log = loggers.getLogger(__name__+'.Dialog')
 
@@ -314,9 +317,13 @@ class Dialog(QtGui.QDialog, ui.Ui_Dialog):
 		self.grid = qgrid_controller.Controller(self,
 		                                        APPX = self.app18,
 		                                        lazy = False,
+		                                        acceptDropXXX = True,
 		                                        objectName2018 = self.project['code']+'/Dialog/grid',
 		                                        thumbnailRatio = 1.77777,
 		                                        columnConfig = columns)
+		self.grid.page_type = 'ShotGroup'
+		self.grid.views.gridView.receivedDropShit.connect(self.signal_receivedDrop)
+		self.grid.views.boxView.receivedDropShit.connect(self.signal_receivedDrop)
 	def fillCombo(self, listsOfThings):
 		combo = self.combo_group
 		combo.blockSignals(True)

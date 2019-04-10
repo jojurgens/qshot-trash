@@ -518,7 +518,8 @@ class _DragDropMixin(QtCore.QObject):
 			# hack
 			draggedType = str(event.mimeData().data('entity_type'))
 			pageType = str(self.CONTROLLER.page_type)
-			if draggedType=='Asset' and pageType=='Shot':
+			if ((draggedType=='Asset' and pageType=='Shot')
+			    or (draggedType in ('Shot', 'Version') and pageType in ('Playlist', 'ShotGroup'))):
 				return True
 		return False
 
