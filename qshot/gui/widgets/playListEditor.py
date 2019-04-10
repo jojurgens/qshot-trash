@@ -51,26 +51,30 @@ class Controller(object):
 		name, ok = QtGui.QInputDialog.getText(self.widget, 'Playlist Name', 'Enter playlist name')
 		if not ok:
 			return
+		code = h.str_safe(name)
 
-		existing = api
-		shot = self.daddy.current_entity
+		existing = api.find('Playlist', code=code, project_id=self.project['id'])
+		if existing:
+			QtGui.QMessageBox.warning(self.widget, 'No no',
+			                          u"A playlist named %s already exists" % name)
+			return
 
-		from qshot.sql.model import Shotgroup
-		coll = Shotgroup(code='[Empty Group]',
-		                 name = '[Empty Group]',
-		                 project_id = shot['project_id'],
-		                 projectname = shot['projectname'])
+
+		coll = m.Playlist(code=code, name=name,
+		                 project = api.resolve('Project', self.project))
 		coll.add_to_session()
 		coll.commit()
+		self._fillCombo()
+		self.selectGroup(coll.id)
 
 	def addEntities(self, shots):
 		self.log.info('Add %i shots' % len(shots))
-		######if not self.currentGroup:
-		######	QtGui.QMessageBox.information(self.widget,
-		######	            'Add this to WHAT?',
-		######	            'No playlist selected',
-		######	            QtGui.QMessageBox.Ok)
-		######	return
+		if not self.currentGroup:
+			QtGui.QMessageBox.information(self.widget,
+			            'Add this to WHAT?',
+			            'No playlist selected',
+			            QtGui.QMessageBox.Ok)
+			return
 		playlist = api.resolve('Playlist', self.currentGroup)
 		#shots = api.resolve('Shot', shots)
 
