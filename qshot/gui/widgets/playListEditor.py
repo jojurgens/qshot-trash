@@ -77,24 +77,17 @@ class Controller(object):
 		coll.add_to_session()
 		coll.commit()
 		self._fillCombo(coll.extract())
-
-	def _fillCombo(self, selectGroup=None):
-		"""Fills the combo - called by createCollection(), _removeEntity(), addEntity()
+	def _fillCombo(self, initialLoad=False):
+		"""Fills the combo - called by createCollection(), _removeEntity(), addEntities()
 		findGroupWithEntity() - maybe use """
-		self.log.debug('')
-		project_id = self.project['id']
+		#self.log.debug('')
+		#project_id = self.project['id']
 
-		self.listsOfThings = _fetchListOfThings('Playlist', project_id) # silly name for easy diffing of playlist/shotgroup editors
-		combo = self.widget.combo_group
-		combo.blockSignals(True)
-		combo.clear()
-		combo.addItem('')
-		#slect_num = None
-		for i, c in enumerate(self.listsOfThings):
-			combo.addItem(c['name'])
-		combo.blockSignals(False)
-		if selectGroup:
-			self.selectGroup(selectGroup)
+		self.listsOfThings = _fetchListOfThings('Playlist', self.project['id'])
+		if self.listsOfThings:
+			self.widget.fillCombo(self.listsOfThings)
+			if initialLoad:
+				self.selectGroup(self.listsOfThings[0])
 
 	def selectGroup(self, group, blockSignals=False):
 		self.log.debug('')
@@ -317,6 +310,16 @@ class Dialog(QtGui.QDialog, ui.Ui_Dialog):
 		                                        objectName2018 = self.project['code']+'/Dialog/grid',
 		                                        thumbnailRatio = 1.77777,
 		                                        columnConfig = columns)
+
+	def fillCombo(self, listsOfThings):
+		combo = self.combo_group
+		combo.blockSignals(True)
+		combo.clear()
+		combo.addItem('')
+		#slect_num = None
+		for i, c in enumerate(listsOfThings):
+			combo.addItem(c['name'])
+		combo.blockSignals(False)
 
 	def showEvent(self, event):
 		self.log.debug('showEvent > emit signal_gui_show')
