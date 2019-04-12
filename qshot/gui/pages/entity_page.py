@@ -353,8 +353,8 @@ class EntityPage(object):
 		self.PANELS = entity_page_gui.PanelManager(self)
 
 		self._init_slots_after_build()
-		self._afterBuild()
 		self._internal['built'] = True
+		self._afterBuild()
 
 	@property
 	def panels(self):

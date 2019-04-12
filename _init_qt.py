@@ -31,7 +31,7 @@ def set_qt_globals():
 	if os.getenv('FORCE_PYQT4'): # LogView needs this
 		qt_version = 'PyQt4'
 	else:
-		qt_version = os.getenv('QSHOT_QT_VERSION', 'PyQt4')
+		qt_version = os.getenv('QSHOT_QT_VERSION', DEFAULT_QT_VERSION)
 
 		if _executable.endswith('rv.exe'): # os.name!
 			import qshot_rv.rv_gui # ...rv\plugins\Python\qshot_rv\rv_qshot.py

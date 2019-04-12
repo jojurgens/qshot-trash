@@ -18,13 +18,13 @@ _LOGNAME = getLogName(__file__)
 class ToolBar(tb3.ToolBar,
               playback.PlaybackButtons):
 	page_type = 'Shot'
-	toolbar_step_selected = QtCore.pyqtSignal(str)
+	toolbar_step_selected = QtCore.Signal(str)
 
-	play          = QtCore.pyqtSignal()
-	play_selected = QtCore.pyqtSignal()
-	export        = QtCore.pyqtSignal()
-	show_panel    = QtCore.pyqtSignal(str)
-	set_playback_option = QtCore.pyqtSignal(str, str)
+	play          = QtCore.Signal()
+	play_selected = QtCore.Signal()
+	export        = QtCore.Signal()
+	show_panel    = QtCore.Signal(str)
+	set_playback_option = QtCore.Signal(str, str)
 
 	__debug = getLogger(_LOGNAME+'.ToolBar').debug
 

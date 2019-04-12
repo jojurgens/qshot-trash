@@ -20,6 +20,9 @@ _LOGNAME = qshot.loggers2.getLogName(__file__)
 DEV = qshot.DEV
 LAYERS_CACHE = {}
 
+_EDIT = qshot.USERNAME.lower() in ('carl','arnfinn','jo','joju')
+
+
 def get_layers(parent, option, index):
 	project = index.internalPointer().itemRowSourceData['project']
 	return cnf_layers.get_layer_names(project['path_root'],
@@ -30,31 +33,42 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 	__debug = qshot.loggers2.getLogger(_LOGNAME + '.ColumnConfig').debug
 	def __init__(self, projectname='', gridConfig=None, **swallow):
 		self.__debug('')
+		_audit_column = {'hidden': True,
+		                 'textColor': Color2('grey'),
+		                 'columnGroup': 'Auditing'}
 
 		_columns_config = [
-		    # code              name   type       edit    config
-		    ('thumbnail',       '',    'filmstrip', False,  {'width':20}),
-		    ('id',              '',    'id',        False,  {'hidden': True, 'textColor': Color2('grey'), 'columnGroup':'Auditing'}),
-		    ('shot_id',         '',    'id',        True,   {'hidden': True, 'textColor': Color2('grey')}),
-		    ('sequence_id',     '',    'id',        True,   {'hidden': True, 'textColor': Color2('grey'), 'columnGroup':'Auditing'}),
-		    ('project_id',      '',    'id',        True,   {'hidden': True, 'textColor': Color2('grey'), 'columnGroup':'Auditing'}),
+		    # code              name      type       edit    config
+		    ('thumbnail',       '',       'filmstrip', False,  {'width':20}),
+		    ('id',              '',       'id',        False,  {'hidden': True, 'textColor': Color2('grey')}),
+
+		    ('shot_id',         '',       'id',         _EDIT,  _audit_column),
+		    ('sequence_id',     '',       'id',         _EDIT,  _audit_column),
+		    ('project_id',      '',       'id',         _EDIT,  _audit_column),
+		    ('_thumbnail',      '',       'str',        _EDIT,  _audit_column),
+			('projectname',    'Project', 'str',        _EDIT,  _audit_column),
+			('sequence_id',    '',        'int',        _EDIT,  _audit_column),
+			('project_id',     '',        'int',        _EDIT,  _audit_column),
+		    ('_thumbnail',     'Thumbnail Data','str',  _EDIT,  {'dataSetter': self._dataSetter_thumbnailData,
+		                                                         'hidden': True,
+		                                                         'html': True,
+		                                                         'textColor': Color2('grey'),
+		                                                         'columnGroup': 'Auditing'}),
 		    ('current',         '',    'bool',      False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
-		    ('_thumbnail',      '',    'str',       False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
 		    ('days',            '',    'int',       False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
 
-		    ('master',          '',    'bool',      True,   { 'cellDelegateClass':  VersionMasterDelegate,
-		                                                      'width': 22,
-		                                                      'offsetLeft': 2,
-		                                                               'offsetTop': 5}),
+		    ('master',          '',    'bool',      True,   {'cellDelegateClass':  VersionMasterDelegate,
+		                                                     'width': 22,
+		                                                     'offsetLeft': 2,
+		                                                     'offsetTop': 5}),
 
 		    qshot.gui.columns.status.StatusColumn(gridConfig=gridConfig,
 												  cellProgressBar=False),
 
-		    ('seqname',         'Sequence',            'str',    True,     {'hidden': True,'wordwrap': True}),
+		    ('seqname',         'Sequence',         'str',    True,     {'hidden': True,'wordwrap': True}),
 		    ('shotname',        'Shot',             'str',    False,    {'hidden': True, 'wordwrap': True, 'cellClass':EntityCell}),
-
-		    ('step',            '',                'str',    True,     {'hidden': True, 'wordwrap': True}),
-		    ('layer',           'Layer',      'str',  True, {
+		    ('step',            '',                 'str',    True,     {'hidden': True, 'wordwrap': True}),
+		    ('layer',           'Layer',            'str',  True, {
 		        'cellDelegateClass': qgrid_delegates.ComboDelegate,
 		        'validateColumn': layerValidator,
 		        'cellDelegateArgs': {
@@ -65,7 +79,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		            'listWidth': 80
 		        }
 		    }),
-
 		    ('name',           'Name',            'str',    True,     {'hidden': True,'wordwrap': True}),
 		    ('code',           'Code',            'str',    True,     {'html': True, 'dataSetter': dataSetter_code}),
 		    tagEditor.TagColumn(),
@@ -105,8 +118,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		                                                                'dataSetter': dataSetter_pathResolved,
 		                                                                'columnGroup': 'Paths', 'showCellTooltip': True}),
 		    ('path_fullres',   '',                'str',    True,     {'wordwrap': True, 'private': not qshot.DEV,'columnGroup': 'Paths', 'showTooltip': True}),
-		    ('path_proxy',     '',                'str',    True,     {'wordwrap': True, 'private': not qshot.DEV,'columnGroup': 'Paths', 'showTooltip': True}),			
+		    ('path_proxy',     '',                'str',    True,     {'wordwrap': True, 'private': not qshot.DEV,'columnGroup': 'Paths', 'showTooltip': True}),
 		    ('movie_path',     '',                'str',    True,     {'wordwrap': True,  'hidden': False, 'columnGroup': 'Paths', 'showCellTooltip': True}),
+
+
 		]
 
 		columns_width = {'_html_summary_dates': 108,
@@ -173,6 +188,28 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 
 	def setColumnColors(self):
 		shot_columns.setColumnColors(self)
+
+	def _tableRow(self, k, v):
+		return ('<tr><td><b><font color=rgb(199,199,199)>%s:</font></b></td><td>'
+	            '<font color=rgb(199,199,199)>%s</font></td></tr>') % (k, v)
+
+	def _dataSetter_thumbnailData(self, item, rowObject, colConfig, rowData):
+		thumb = rowData.get('thumbnail', {}).copy()
+		if thumb:
+			lines = []
+			for key, label in (('source', 'source'),
+				               ('thumbnail_path', 'th_path'),
+				               ('filmstrip_path', 'fs_path'),
+				               ('thumbnail_created_at', 'th_date'),
+				               ('filmstrip_created_at', 'fs_date')):
+				lines.append(self._tableRow(label, thumb.get(key)))
+			return {
+				'value': thumb,
+				'sort': thumb['thumbnail_path'].lower().replace('\\', '/'),
+				'display': ''.join(lines)
+			}
+		else:
+			return qgrid_columns.EMPTY_CELL
 
 
 def layerValidator(widget, rowData, value):

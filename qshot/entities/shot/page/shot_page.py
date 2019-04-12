@@ -51,25 +51,28 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 		page_settings = self.config_global.savedQsettings\
 		    ['pages']['Shot'].get(self.projectname)
-
-		STEP = page_settings['step'] if page_settings else ''
-
-		bloodySaveStepFail = {
-		    'kutoppen': 'layout',
-		    'sabeltann': 'date',
-		    'solan3': 'shoot',
-		    'elias': 'step',
-		    'knerten4': 'track',
-		    'olsenbanden_2017': 'light'
-		}
-		if self.projectname in bloodySaveStepFail and bloodySaveStepFail[self.projectname] != STEP:
-			warn('Step save fail')
-			self._log.error('Step save fail')
+		if not page_settings:
+			self._log.error('Page has no saved settings')
+			step = ''
+		else:
+			step = page_settings['step']
 
 		if page_settings:
 			self.set_step(STEP)
 		else:
 			self.set_step()
+
+		### Not totally sure what this is
+		##bloodySaveStepFail = {
+		##    'kutoppen': 'layout',
+		##    'sabeltann': 'date',
+		##    'solan3': 'shoot',
+		##    'elias': 'step',
+		##    'knerten4': 'track',
+		##    'olsenbanden_2017': 'light'
+		##}
+		##if self.projectname in bloodySaveStepFail and bloodySaveStepFail[self.projectname] != STEP:
+		##	qshot.RAISE_HELL('Step save fail (%s/%s)' % (bloodySaveStepFail[self.projectname], STEP))
 	#---------------------------------------------------------------------------
 
 	def __misc(self): pass

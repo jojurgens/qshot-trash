@@ -13,11 +13,12 @@ import qshot.qt.qtwidgets as qtw
 import qshot.qgrid2.toolbar as qgrid_toolbar
 
 class ToolBar(QtGui.QToolBar):
-	signal_reload_grid = QtCore.pyqtSignal()
-	signal_open_dir = QtCore.pyqtSignal()
-	signal_create = QtCore.pyqtSignal()
-	signal_command = QtCore.pyqtSignal(str, dict) # emits action nname and args
-	signal_command2 = QtCore.pyqtSignal(str) # emit only action name. Hardly used anywhere
+	signal_reload_grid = QtCore.Signal()
+	signal_open_dir = QtCore.Signal()
+	signal_create = QtCore.Signal()
+	signal_command = QtCore.Signal(str, dict) # emits action nname and args
+	signal_command2 = QtCore.Signal(str) # emit only action name. Hardly used anywhere
+	signal_showDialog = QtCore.Signal(str)
 
 	def __init__(self, parent, APPX, page,
 	             page_type = '',
