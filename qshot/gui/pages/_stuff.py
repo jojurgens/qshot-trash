@@ -1,33 +1,31 @@
 import sys
 import qshot.config as CONFIG
 from qshot.qt import QtCore, QtGui
-Qt, pyqtSignal = QtCore.Qt, QtCore.Signal
+Qt, QtCore.Signal = QtCore.Qt, QtCore.Signal
 
 """
 The EntityPage_mainWidget class is put here, instead of in the actual entity_page module,
-as running qshot.lib.refresh fails on the on it"""
+as running qshot.lib.refresh fails a lot otherwise"""
 class EntityPage_mainWidget(QtGui.QWidget):
 	# these are used for sure
-	# connected to slots on main window by QshotWindow.setup_pages
-	signal_go_to_project = pyqtSignal(object, bool)
-	signal_command = pyqtSignal(str, dict)
+	signal_go_to_project = QtCore.Signal(object, bool)
+	signal_command = QtCore.Signal(str, dict)
 	signal_showDialog = QtCore.Signal(str)
 
 	signal_gridSelectionChanged = QtCore.Signal(dict)
 	signal_afterGridSelectionChanged = QtCore.Signal(dict)
-	signal_data_loaded               = pyqtSignal(object)
+	signal_data_loaded               = QtCore.Signal(object)
 	signal_somethingHappened         = QtCore.Signal(str, object)
 
 	signal_set_window_title = QtCore.Signal(str)
 	signal_set_dirty = QtCore.Signal(dict)
 
 	# dont know anout these
-	kuk = pyqtSignal()
-	signal_got_sequence_list = pyqtSignal(list)
-	data_loaded              = pyqtSignal(list)
-	restore_defaults         = pyqtSignal()
-	show_panel               = pyqtSignal(str)
-	model_sorted             = pyqtSignal(int, int, str) # does nothing
+	signal_got_sequence_list = QtCore.Signal(list)
+	data_loaded              = QtCore.Signal(list)
+	restore_defaults         = QtCore.Signal()
+	show_panel               = QtCore.Signal(str)
+	model_sorted             = QtCore.Signal(int, int, str) # does nothing
 
 	switch_to = QtCore.Signal(str, list)
 
