@@ -99,6 +99,7 @@ class ToolBar(tb3.ToolBar,
 		self.addPlaybackOptionsButton()
 		self.addWidget(QtGui.QLabel('    '))
 
+		self._addPlaylistButton()
 		if (projectname in ('elias', 'kutoppen', 'sabeltann', 'knutsen2')
 		   and not self.config_page['is_subtab']): # dbconfig
 			self._addTaskStatusButton()
@@ -132,6 +133,14 @@ class ToolBar(tb3.ToolBar,
 	def set_step(self, step, blockSignals):
 		self.__debug(step)
 		self.stepCombo.setValue(step, blockSignals)
+
+	def _addPlaylistButton(self): # sabeltann specific
+		import qshot.projects.sabeltann as sabeltann
+		b = widgets.createCommandButton(self.mainLayout, 'Playlists',
+		                                lambda *x: self.signal_showDialog.emit('playlistEditor'),
+		                                qicons.shotgun.MocapSetup.QIcon, flat=False,
+		                                objectName=self.objectName()+'/PlaylistButton')
+		self.playlistButton = b
 
 	def _addSetSailsButton(self): # sabeltann specific
 		import qshot.projects.sabeltann as sabeltann
