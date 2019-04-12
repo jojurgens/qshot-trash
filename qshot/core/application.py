@@ -21,12 +21,13 @@ class AppRegistry(object):
 		self.app = app  # APP OK 2018-10-27
 
 		# FixMe: We've been using both dict and list for keeping track of widgets
-		# Not sure which us better - though list is newer. Need to figure this
+		# Not sure which is better - though list is newer. Need to figure this
 		# out, but we'll support both for now.
 		self.connected_list = []
 		self.connected_dict = {}
 		self.connected_signals = [] # only used once by QLoad
 
+		# FixMe: Move most of this to DialogManager
 		self.things = {'popupThing':None,
 		               'screenGrabDialog': [],
 		               'qpublish': [],

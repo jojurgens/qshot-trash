@@ -11,6 +11,7 @@ class EntityPage_mainWidget(QtGui.QWidget):
 	# connected to slots on main window by QshotWindow.setup_pages
 	signal_go_to_project = pyqtSignal(object, bool)
 	signal_command = pyqtSignal(str, dict)
+	signal_showDialog = QtCore.Signal(str)
 
 	signal_gridSelectionChanged = QtCore.Signal(dict)
 	signal_afterGridSelectionChanged = QtCore.Signal(dict)

@@ -158,6 +158,9 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		self.statusbar_contents = header.StatusBarContents(self, self.statusBar())
 
 		self.pageManager = qshot.gui.main_pages.PageManager(self.gui.centralwidget, self.app)
+		self.dialogManager = qshot.gui.main_pages.DialogManager(self)
+		self.pageManager.signal_showDialog.connect(lambda *x: self.dialogManager.showPanel(*x))
+
 		extraSpacerLayout = QtGui.QVBoxLayout()
 		extraSpacerLayout.setContentsMargins(10,0,0,0)
 		extraSpacerLayout.addWidget(self.pageManager)
@@ -502,6 +505,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 	            after_switch_args=None, add_to_history=True, clear=False,
 	            select_initial_entity=None, caller='MainWindow', newStyleCustomPage2017=False):
 		kwargs = locals().copy(); del(kwargs['self'])
+		self.dialogManager.setDialogVisibility(project)
 		return self.pageLoader._setPage(**kwargs)
 
 	def page(self):

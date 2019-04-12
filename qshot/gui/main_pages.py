@@ -55,6 +55,7 @@ class PageManager(QtGui.QWidget):
 
 	signal_gridSelectionChanged = QtCore.Signal(object)
 	signal_afterGridSelectionChanged = QtCore.Signal(object)
+	signal_showDialog = QtCore.Signal(str, str, object)
 
 	_log = loggers.getLogger('qshot.BUILD.PageManager')
 
@@ -155,6 +156,9 @@ class PageManager(QtGui.QWidget):
 		page.widget.signal_set_window_title.connect(
 	        lambda *x: EMIT('signal_set_window_title',
 		                    self.signal_set_window_title, *x))
+
+		page.widget.signal_showDialog.connect(
+		    lambda what, p=page: self.signal_showDialog.emit(what, p.page_type, p.project))
 
 	def emit_signal(self, name, signal, *args):
 		try:
@@ -632,3 +636,48 @@ class PageSet(QtGui.QTabWidget):
 	def tabObjectName(self, index):
 		return '%s/%s/tab[%i]' % (self.project['code'],
 		                          self.pageType, index)
+
+class DialogManager(QtCore.QObject):
+	def __init__(self, window):
+		super(DialogManager, self).__init__(window)
+		self.window = window
+		self.projectDialogs = []
+		self.dialogs = {
+		    'playlistEditor': {}
+		}
+
+	def showPanel(self, what, pageType, project):
+		key = (project['id'], pageType)
+		if key in self.dialogs[what]:
+			dialog = self.dialogs[what][key]
+		else:
+			func = getattr(self, what)
+			dialog = func(pageType, project)
+			self.dialogs[what][key] = dialog
+			self.projectDialogs.setdefault(project['id'], [])
+			self.projectDialogs[project['id']].append(
+			    {'dialog': dialog, 'visible': True})
+		dialog.show()
+
+	def playlistEditor(self, pageType, project):
+		import qshot.gui.widgets.playListEditor as editor
+		dlg = editor.Dialog(self.window, self.window.app, project,
+	                        closeOnEscape=False, hideOnClose=True)
+		return dlg
+
+	def setDialogVisibility(self, project):
+		#if project is None:
+		#	for dlg
+		print 'Gonna do stuff here'
+
+	def hideDialogs(self, project):
+		for entry in self.projectDialogs[project['id']].items():
+			dialog = entry['dialog']
+			entry['visible'] = dialog.visible()
+			dialog.hide()
+
+	def restoreDialogs(self, project):
+		for entry in self.projectDialogs[project['id']].items():
+			dialog = entry['dialog']
+			if entry['visible']:
+				dialog.show()
