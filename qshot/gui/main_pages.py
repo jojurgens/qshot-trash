@@ -111,9 +111,9 @@ class PageManager(QtGui.QWidget):
 			pageSet.addFirstTab(page.widget, ' %ss ' % etype.capitalize())
 			self.stackedLayout.addWidget(pageSet)
 			self._log.nag('Add page %s to pageSet %s' % (page, pageSet))
-			page.PAGESET_HACK = pageSet
 			pageSet.secondaryTabAdded.connect(lambda *x: self._addPageTabThingy(*x))
 			self.stackedLayout.addWidget(pageSet)
+			self._afterPageAdded(pageSet, page)
 		else:
 			self._log.debug('Add standalone page to stackedLayout')
 			try:
@@ -127,6 +127,9 @@ class PageManager(QtGui.QWidget):
 		self._connect_slots(page)
 		return page
 
+	def _afterPageAdded(self, pageSet, page):
+		page.PAGESET_HACK = pageSet
+		pageSet.connectPageSignals(page)
 
 	def _connect_slots(self, page):
 		self._log.nag('')
@@ -176,12 +179,13 @@ class PageManager(QtGui.QWidget):
 		self.setCursor(Qt.BusyCursor)
 		page = self.add_entity_page(pageType, project, pageNumber)
 		isinstance(page, entity_page.EntityPage)
-		page.PAGESET_HACK = pageSet
+
 		layout.addWidget(page.widget)
 		page.buildPage()
 		#page._after_page_selected(initialLoad=True) # MESSES UP THE GUI
 		page.widget.signal_command.emit('page_selected', {})
 		page._initialLoad()
+		self._afterPageAdded(pageSet, page)
 		pageSet.currentWidget().page = page
 		self.setCursor(Qt.ArrowCursor)
 
@@ -431,6 +435,16 @@ class SecondaryTab(QtGui.QWidget):
 class PageSet(QtGui.QTabWidget):
 	_log = loggers.getLogger('qshot.BUILD.PageSet')
 	secondaryTabAdded = QtCore.Signal(object, str, object, int, object)
+
+	# signals emitted by each page that need to be passed on to widgets shared by all members of a pageSet
+	subPage_go_to_project        = QtCore.Signal(object, bool)
+	subPage_command              = QtCore.Signal(str, dict)
+	subPage_showDialog           = QtCore.Signal(str)
+	subPage_data_loaded          = QtCore.Signal(object)
+	subPage_somethingHappened    = QtCore.Signal(str, object)
+	subPage_gridSelectionChanged = QtCore.Signal(dict)
+	subPage_afterGridSelectionChanged = QtCore.Signal(dict)
+
 	_addTabText = '  +  '
 
 	def __init__(self, parent, app, pageType, project):
@@ -605,6 +619,15 @@ class PageSet(QtGui.QTabWidget):
 
 	def currentPage(self):
 		return self.currentWidget().daddy
+
+	def connectPageSignals(self, page):
+		page.widget.signal_go_to_project.connect(self.subPage_go_to_project)
+		page.widget.signal_command.connect(self.subPage_command)
+		page.widget.signal_showDialog.connect(self.subPage_showDialog)
+		page.widget.signal_data_loaded.connect(self.subPage_data_loaded)
+		page.widget.signal_somethingHappened.connect(self.subPage_somethingHappened)
+		page.widget.signal_gridSelectionChanged.connect(self.subPage_gridSelectionChanged)
+		page.widget.signal_afterGridSelectionChanged.connect(self.subPage_afterGridSelectionChanged)
 
 class DialogManager(QtCore.QObject):
 	"""
