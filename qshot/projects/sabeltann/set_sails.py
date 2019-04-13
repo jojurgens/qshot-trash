@@ -19,7 +19,7 @@ class SetSails(QtGui.QDialog):
 
 		for letter in list('abcdefghijk'):
 			butt = getattr(self.ui, 'w_'+letter)
-			butt.clicked.connect(
+			butt.clicked[bool].connect(
 			    lambda state, letter=letter: self.setSail.emit(letter, state))
 
 	def setCheckedButtons(self, slectionData):
@@ -50,9 +50,10 @@ class SetSails(QtGui.QDialog):
 			qth.setValue2(butt, rowdata['sail_'+letter])
 
 
-def showSetSailsWindow(page):
+def showSetSailsWindow(parent, pageSet):
 	def buttonCallback(dlg, letter, state):
-		#dlg.setCheckedButtons('SET SAIL '+x)
+		page = pageSet.currentPage()
+		assert page.pageType=='Shot' and page.project['code']=='sabeltann'
 		rows = page.selectedEntities()
 		if not rows:
 			QtGui.QMessageBox.warning(page.widget, 'Nothing selected',
@@ -68,12 +69,9 @@ def showSetSailsWindow(page):
 		dlg.setCursor(Qt.ArrowCursor)
 		#QtGui.QApplication.processEvents()
 
-	dlg = SetSails(page.widget)
+	dlg = SetSails(parent)
 	dlg.setSail.connect(lambda letter, state: buttonCallback(dlg, letter, state))
-	page._pageWindows['setSails'] = {
-	    'widget': dlg,
-	    'visible': True
-	}
-	page.widget.signal_gridSelectionChanged.connect(dlg.setCheckedButtons)
-	dlg.setCheckedButtons({qgconst.SL_ROWDATA: page.selectedEntities()})
+	pageSet.subPage_gridSelectionChanged.connect(dlg.setCheckedButtons)
+	dlg.setCheckedButtons({qgconst.SL_ROWDATA: pageSet.currentPage().selectedEntities()})
 	dlg.show()
+	return dlg

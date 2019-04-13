@@ -603,47 +603,73 @@ class PageSet(QtGui.QTabWidget):
 		return '%s/%s/tab[%i]' % (self.project['code'],
 		                          self.pageType, index)
 
+	def currentPage(self):
+		return self.currentWidget().daddy
+
 class DialogManager(QtCore.QObject):
+	"""
+	Build dialogs parented to the Qshot window and manage visibility.
+	Dialogs are linked to project and/or pages. When switching to another
+	project (or page), dialogs belonging to other projects are hidden - and then
+	they are restored one the user goes back to that dialog's project/page.
+	"""
+	_perPageVisibility = {
+	    'playlistEditor': ['Shot', 'Version'],
+	    'setSails': ['Shot']
+	}
 	def __init__(self, window):
 		super(DialogManager, self).__init__(window)
 		self.window = window
-		self.projectDialogs = []
 		self.dialogs = {
-		    'playlistEditor': {}
+		    'playlistEditor': {},
+		    'setSails': {}
 		}
 
-	def showPanel(self, what, pageType, project):
+	def showPanel(self, what, page):
+		"""Create given dialog, or show it if it has already been built"""
+		pageType, project = page.pageType, page.project
 		key = (project['id'], pageType)
 		if key in self.dialogs[what]:
-			dialog = self.dialogs[what][key]
+			dialog = self.dialogs[what][key]['dialog']
 		else:
 			func = getattr(self, what)
-			dialog = func(pageType, project)
-			self.dialogs[what][key] = dialog
-			self.projectDialogs.setdefault(project['id'], [])
-			self.projectDialogs[project['id']].append(
-			    {'dialog': dialog, 'visible': True})
+			dialog = func(page)
+			self.dialogs[what][key] = {'dialog': dialog, 'visible': True}
 		dialog.show()
 
-	def playlistEditor(self, pageType, project):
+	def setDialogVisibility(self, pageType, project):
+		"""
+		Hide all dialogs belonging to different project than the currently activbe
+		one, and restore visibility of dialogs that were visible last time this
+		project was active"""
+		if project is None:
+			for dialogs in self.dialogs.values():
+				for entry in dialogs.values():
+					entry['dialog'].hide()
+		else:
+			for what, dialogs in self.dialogs.items():
+				for (projectId, x), entry in dialogs.items():
+					if isdeleted(entry['dialog']):
+						entry['dialog'] = None
+					elif entry['dialog'] is None:
+						continue
+					elif projectId==project['id'] and entry['visible']:
+						perPageSetting = self._perPageVisibility.get(what, {})
+						if perPageSetting:
+							entry['dialog'].setVisible(pageType in perPageSetting)
+						else:
+							entry['dialog'].show()
+					else:
+						#Store current visisbility, so that dialogs are restored corrrectly
+						entry['visible'] = entry['dialog'].isVisible()
+						entry['dialog'].hide()
+
+	def playlistEditor(self, page):
 		import qshot.gui.widgets.playListEditor as editor
-		dlg = editor.Dialog(self.window, self.window.app, project,
+		dlg = editor.Dialog(self.window, page.app, page.project,
 	                        closeOnEscape=False, hideOnClose=True)
 		return dlg
 
-	def setDialogVisibility(self, project):
-		#if project is None:
-		#	for dlg
-		print 'Gonna do stuff here'
-
-	def hideDialogs(self, project):
-		for entry in self.projectDialogs[project['id']].items():
-			dialog = entry['dialog']
-			entry['visible'] = dialog.visible()
-			dialog.hide()
-
-	def restoreDialogs(self, project):
-		for entry in self.projectDialogs[project['id']].items():
-			dialog = entry['dialog']
-			if entry['visible']:
-				dialog.show()
+	def setSails(self, page):
+		import qshot.projects.sabeltann as sabeltann
+		return sabeltann.showSetSailsWindow(self.window, page.PAGESET_HACK)

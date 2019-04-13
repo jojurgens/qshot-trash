@@ -136,7 +136,7 @@ class ToolBar(tb3.ToolBar,
 	def _addSetSailsButton(self): # sabeltann specific
 		import qshot.projects.sabeltann as sabeltann
 		b = widgets.createCommandButton(self.mainLayout, 'Set Sails',
-		                                lambda x: sabeltann.showSetSailsWindow(self.page),
+		                                lambda: self.signal_showDialog.emit('setSails'),
 		                                qicons.icons.sailboat.QIcon, flat=False,
 		                                objectName=self.objectName()+'/TaskStatusButton')
 		self.setSailsButton = b
