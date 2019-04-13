@@ -154,21 +154,18 @@ class PagePanel(stateful2.StatefulSplitter):
 			                                     self.parent_page_config['projectname'],
 			                                     'page')
 
-		if page_module.Page._refactor_page_constructor:
-			args = dict(parent      = self,
-			            APPX        = self.app18,
-			            project     = self.parent_page_config['project'],
-			            app_id      = self.parent_page_config.get('app_id'),
-			            gridConfig  = self.args['config_page'].get('gridConfig'),
-			            subTab      = True,
-			            parentPage  = self.HACKSHIT_EntityTabWidget_Page,
-			            objectName2018 = self._WIDGETNAMEX + '/subtab_page')
-			if self._page_type=='Zabbix':
-				self.content = page_module.ZabbixTab(self, self.app18, **args)
-			else:
-				self.content = page_module.Page(**args)
+		args = dict(parent      = self,
+	                APPX        = self.app18,
+	                project     = self.parent_page_config['project'],
+	                app_id      = self.parent_page_config.get('app_id'),
+	                gridConfig  = self.args['config_page'].get('gridConfig'),
+	                subTab      = True,
+	                parentPage  = self.HACKSHIT_EntityTabWidget_Page,
+	                objectName2018 = self._WIDGETNAMEX + '/subtab_page')
+		if self._page_type=='Zabbix':
+			self.content = page_module.ZabbixTab(self, self.app18, **args)
 		else:
-			self.content = page_module.Page(self, self.app18, **self.args)
+			self.content = page_module.Page(**args)
 
 		self.content.HACKSHIT_EntityTabWidget_Page = self.HACKSHIT_EntityTabWidget_Page
 		self.content.HACKSHIT_EntityTabWidget = self.HACKSHIT_EntityTabWidget

@@ -7,7 +7,6 @@ _LOGNAME = getLogName(__file__)
 
 class Page(entity_page.EntityPage):
 	page_type = 'Asset'
-	_refactor_page_constructor = True
 
 	_config_overrides = {
 	    'classes': {

@@ -28,7 +28,7 @@ _LOGNAME = getLogName(__file__)
 
 
 
-class Page(qshot.gui.pages.entity_page.EntityPage): # Refactor Page.__init__ @934034
+class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'User'
 
 	_config_overrides = {
@@ -52,7 +52,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage): # Refactor Page.__init__ @93
 ##	                                         'args': {}})]
 	    }
 	}
-	_refactor_page_constructor = True
 
 	def __init__(self, *args,**kwargs):
 		super(Page, self).__init__(*args,**kwargs)

@@ -203,32 +203,19 @@ class PageManager(QtGui.QWidget):
 
 		SPLASHSCREEN.showMessage('Build %s page' % entity_type, True)
 
-		# Refactor Page.__init__ @934034
-		if page_module.Page._refactor_page_constructor:
-			name = '%s/%s-page[%i]' %  (project['code'], entity_type, pageNumber)
-			args2 = dict(parent     = self.gui.centralwidget,
-			             APPX        = self.app18,
-			             project     = project,#CONFIG.default_projects['NO_PROJECT'],
-			             app_id      = self._app_id, # deprecating
-			             config_page = kwargs.get('config_page', None),
-			             gridConfig  = kwargs.get('gridConfig'),
-			             subTab      = False,
-			             initialView = 'card',
-			             parentPage  = None,
-			             objectName2018 = name)
-			page = page_module.Page(**args2)
-		else:
-			qshot.RAISE_HELL('old page class')
-##			args = {
-##				'app_id': self._app_id,
-##				'project': project,
-##				'projectname': project['code'],
-##				'config_global': self.config_global,
-##				'objectName2018': '%s/%s' % (project['code'], entity_type)
-##
-##			}
-			args.update(kwargs)
-			page = page_module.Page(self.gui.centralwidget, self.app18, **args)
+		name = '%s/%s-page[%i]' %  (project['code'], entity_type, pageNumber)
+		args2 = dict(parent     = self.gui.centralwidget,
+	                 APPX        = self.app18,
+	                 project     = project,
+	                 app_id      = self._app_id, # deprecating
+	                 config_page = kwargs.get('config_page', None),
+	                 gridConfig  = kwargs.get('gridConfig'),
+	                 subTab      = False,
+	                 initialView = 'card',
+	                 parentPage  = None,
+	                 objectName2018 = name)
+		page = page_module.Page(**args2)
+
 		self._log.debug('Added {0} page in {1:.2f}'.format(entity_type, time.time()-tm))
 		assert isinstance(page, entity_page.EntityPage)
 		return page

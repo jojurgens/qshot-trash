@@ -171,7 +171,6 @@ def get_gallery_conditions(step, parentEntities, filters, project_id,
 class Page(entity_page.EntityPage):
 	page_type = 'Assetfile'
 	_loadManagerClass = GalleryLoadManager
-	_refactor_page_constructor = True
 
 	_config_overrides = {
 	    'classes': {

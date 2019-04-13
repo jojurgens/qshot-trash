@@ -154,7 +154,6 @@ class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 class Page(entity_page.EntityPage, playback.PlaybackMixin):
 	page_type = 'Note'
 	_loadManagerClass = NoteLoadManager
-	_refactor_page_constructor = True
 
 	_config_overrides = {
 	    'classes': {

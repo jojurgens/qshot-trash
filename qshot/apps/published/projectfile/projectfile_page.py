@@ -18,7 +18,6 @@ _LOGNAME = _loggers.getLogName(__file__)
 
 class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'PublishFile'
-	_refactor_page_constructor = True
 	_log = _loggers.getLogger(_LOGNAME+'.Page')
 
 	_config_overrides = {

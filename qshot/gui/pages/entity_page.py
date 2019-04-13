@@ -210,7 +210,6 @@ class EntityPage(object):
 
 	_loadManagerClass = LoadManager
 	_PAGES_BY_NAMES = {}
-	_refactor_page_constructor = True
 	_config_overrides  = {
 	    'classes': {
 	        'GridContextMenuX': qshot.gui.menus.ViewContextMenu,
@@ -218,7 +217,6 @@ class EntityPage(object):
 	    }
 	}
 
-	# Refactor Page.__init__ @934034
 	def __init__(self, parent, APPX, project,
 	             app_id = None,
 	             config_page = None,
