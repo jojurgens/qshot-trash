@@ -145,19 +145,20 @@ PIPELINE_STEPS = _(
                           'anim',
                           'cache_anim',
                           'assetsim',
+                          'clothsim',
+                          'hairsim',
                           'vfx',
                           'prep',
+                          'colkey',
                           'light',
                           'prodlight',
                           'preview',
                           'render',
-                          'slap',
-                          'comp'
-                          ),
+                          'comp'),
               ),
     status = _(Task = TASK_STATUS)
     )
-
+PIPELINE_STEPS
 
 if __name__=='__main__':
     print 'STATUS_ASSET'
