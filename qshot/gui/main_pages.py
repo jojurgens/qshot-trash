@@ -419,27 +419,6 @@ class PageManager(QtGui.QWidget):
 		isinstance(page, x.EntityPage)
 		return page
 
-	# ugly hack party
-	def _on_page_selected(self, name):
-		'''self.setPage(name) > StackedLayout.setPage(name) > StackedLayout.page_selected.emit(name)> here'''
-		self._log.debug(name)
-		name = str(name)
-		self._log.debug('PageManager._on_page_selected')
-
-		shitbuttons = {
-		    'Sequence': self.gui.pageLink_Sequence,
-		    'Shot': self.gui.pageLink_Shot,
-		    'Take': self.gui.pageLink_Take,
-		    'Render': self.gui.pageLink_Render,
-		}
-		for what, button in shitbuttons.items():
-			if name==what:
-				shitbuttons[what].setChecked(True)
-			else:
-				shitbuttons[what].setChecked(False)
-
-		self._log.debug('PageManager._on_page_selected - done, processEvents')
-
 
 class SecondaryTab(QtGui.QWidget):
 	_log = loggers.getLogger('qshot.BUILD.SecondaryTab')
