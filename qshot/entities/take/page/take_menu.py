@@ -30,8 +30,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	export = QtCore.Signal()
 	export_data = QtCore.Signal(str)
 	send_mail = QtCore.Signal(unicode)
-	show_panel = QtCore.Signal(unicode)
-	switch_to = QtCore.Signal(unicode)
 
 	__logname = 'qgui.menus.ViewContextMenu'
 	__debug = qshot.loggers2.getLogger(__logname).debug
@@ -229,7 +227,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 								           force = force,
 								           refresh_thumbnail=['maybe',True][force])
 				results.append(result)
-				self.signal__reload_data.emit()
+				self.signal_reloadData.emit()
 
 		if errors:
 			error_text = '\n\n'.join(['<b>%s</b><br>%s' % (x[0], repr(x[1]))

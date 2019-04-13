@@ -23,7 +23,6 @@ class ToolBar(tb3.ToolBar,
 	play          = QtCore.Signal()
 	play_selected = QtCore.Signal()
 	export        = QtCore.Signal()
-	show_panel    = QtCore.Signal(str)
 	set_playback_option = QtCore.Signal(str, str)
 
 	__debug = getLogger(_LOGNAME+'.ToolBar').debug

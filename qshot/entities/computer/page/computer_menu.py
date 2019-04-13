@@ -45,8 +45,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		for puter in computers:
 			puter.retired = True
 		puter.commit()
-		self.signal__reload_data.emit()
-
+		self.signal_reloadData.emit()
 
 
 class Example(QtGui.QDialog):

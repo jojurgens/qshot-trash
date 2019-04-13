@@ -46,16 +46,21 @@ class PageManager(QtGui.QWidget):
 	         qshot.constants.GALLERY:{}}
 	pageSets = dict((x, []) for x in pages.keys())
 
-	signal_go_to_project          = QtCore.pyqtSignal(object, bool)
-	signal_command                = QtCore.pyqtSignal(str, dict)
-	signal_set_window_title       = QtCore.pyqtSignal(str)
+	signal_beforeSwitchPage          = QtCore.Signal(str, object)
+	signal_switchedPage              = QtCore.Signal(str, object)
 
-	signal_data_loaded                          = QtCore.pyqtSignal(object)
-	signal_somethingHappened      = QtCore.pyqtSignal(str, object)
-
-	signal_gridSelectionChanged = QtCore.Signal(object)
+	# Every page's signals are connect to these, so whenever something is
+	# emitted from a page, it gets emitted here. We're also experimenting with
+	# per-page signals emitted by each PageSet, so that we dont't get signals
+	# from all pages hammering a widget that only needs signals from the shot
+	# page, for example
+	signal_go_to_project             = QtCore.Signal(object, bool)
+	signal_command                   = QtCore.Signal(str, dict)
+	signal_data_loaded               = QtCore.Signal(object)
+	signal_somethingHappened         = QtCore.Signal(str, object)
+	signal_gridSelectionChanged      = QtCore.Signal(object)
 	signal_afterGridSelectionChanged = QtCore.Signal(object)
-	signal_showDialog = QtCore.Signal(str, str, object)
+	signal_showDialog                = QtCore.Signal(str, object)
 
 	_log = loggers.getLogger('qshot.BUILD.PageManager')
 
@@ -124,51 +129,36 @@ class PageManager(QtGui.QWidget):
 		if etype=='Help':
 			return page
 
-		self._connect_slots(page)
+		self._connectSlots(page)
 		return page
 
 	def _afterPageAdded(self, pageSet, page):
 		page.PAGESET_HACK = pageSet
 		pageSet.connectPageSignals(page)
 
-	def _connect_slots(self, page):
+	def _connectSlots(self, page):
 		self._log.nag('')
-
-		# `signal_command` will be passed on to `MainWindow._command_delegator()`
-		page.widget.signal_command.connect(lambda *x: self.signal_command.emit(*x))
-
-		EMIT = self.emit_signal
-		# todo: maybe bump this up to mainwindow
-		page.widget.signal_go_to_project.connect(
-	        lambda *x: EMIT('signal_go_to_project',
-		                    self.signal_go_to_project, *x))
-		# old style
 		w = page.widget
 
-		w.signal_gridSelectionChanged.connect(lambda x: self.signal_gridSelectionChanged.emit(x))
-		w.signal_afterGridSelectionChanged.connect(lambda x: self.signal_afterGridSelectionChanged.emit(x))
+		# `signal_command` will be passed on to `MainWindow._command_delegator()`
+		w.signal_command.connect(lambda *x: self.signal_command.emit(*x))
+
+		w.signal_go_to_project.connect(
+	        lambda *x: self.signal_go_to_project.emit(*x))
+
+		w.signal_gridSelectionChanged.connect(
+		    lambda x: self.signal_gridSelectionChanged.emit(x))
+		w.signal_afterGridSelectionChanged.connect(
+		    lambda x: self.signal_afterGridSelectionChanged.emit(x))
 
 		w.signal_data_loaded.connect(
-		    lambda *x: EMIT('signal_data_loaded',
-		                    self.signal_data_loaded, *x))
+		    lambda *x: self.signal_data_loaded.emit(*x))
 
 		w.signal_somethingHappened.connect(
 		    lambda *x: self.signal_somethingHappened.emit(*x))
 
-		# todo: get rid of signal_set_window_title
-		page.widget.signal_set_window_title.connect(
-	        lambda *x: EMIT('signal_set_window_title',
-		                    self.signal_set_window_title, *x))
-
-		page.widget.signal_showDialog.connect(
-		    lambda what, p=page: self.signal_showDialog.emit(what, p.page_type, p.project))
-
-	def emit_signal(self, name, signal, *args):
-		try:
-			self._log.debug(u'EMIT %s(*%s)' % (name, str(args)[:200]))
-		except:
-			self._log.debug(u'EMIT %s' % name)
-		signal.emit(*args)
+		w.signal_showDialog.connect(
+		    lambda what, p=page: self.signal_showDialog.emit(what, p))
 
 	def _get_module(self, entity_type, projectname):
 		import qshot
@@ -271,6 +261,11 @@ class PageManager(QtGui.QWidget):
 				headerWidget.setActive(True)
 			return previous_page
 
+		if page_type in self.pages['standalone_pages']:
+			self.signal_beforeSwitchPage.emit(page_type, None)
+		else:
+			self.signal_beforeSwitchPage.emit(page_type, project)
+
 		if previous_page:
 			previous_page_project = getattr(previous_page, 'projectname', None)
 			if previous_pagetype=='Help':
@@ -296,7 +291,6 @@ class PageManager(QtGui.QWidget):
 		   and page_type not in standalone_pages:
 			self._log.debug('HACK: only show Asset page on AssetLib')
 			page_type = 'Asset'
-		self.signal_set_window_title.emit('')
 
 # Danger Zone - Note page may crash
 ##		if page_type in ('Note','MyTasks'):
@@ -352,6 +346,7 @@ class PageManager(QtGui.QWidget):
 			page.pageGrid.view3().setFocus()
 		except:
 			pass
+		self.signal_switchedPage.emit(page, project)
 		return page
 
 	_pages2017 = {}

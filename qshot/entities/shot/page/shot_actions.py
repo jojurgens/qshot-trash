@@ -256,7 +256,7 @@ def create_subshots(parent, shot):
 		QtGui.QMessageBox.information(parent, 'Done',
 		                              'Created %i subshots' % len(childnames),
 			                           QtGui.QMessageBox.Ok)
-		parent.signal__reload_data.emit()
+		parent.signal_reloadData.emit()
 
 	dialog = CreateSubshotDialog(parent)
 	dialog.setWindowTitle(shot['code'])
@@ -449,7 +449,7 @@ def move_to_sequence(daddy, daddyWidget=None):
 	if happy:
 		QtGui.QMessageBox.information(daddyWidget, 'Happy sucker',
 		                              ('Moved shots.\nPlease rename/renumber them now.'))
-		daddy.signal__reload_data.emit()
+		daddy.signal_reloadData.emit()
 
 
 def set_sequence_prefix(daddy, daddyWidget=None, showWarning=True):
@@ -477,7 +477,7 @@ def set_sequence_prefix(daddy, daddyWidget=None, showWarning=True):
 	if isinstance(result, basestring):
 		errorMessage(daddyWidget, result)
 	else:
-		daddy.signal__reload_data.emit()
+		daddy.signal_reloadData.emit()
 
 
 def rename_shots(daddy, daddyWidget=None):
@@ -514,7 +514,7 @@ def rename_shots(daddy, daddyWidget=None):
 	if happy:
 		#QtGui.QMessageBox.information(daddyWidget, 'Happy sucker',
 		#                              ('Renamed/renumbered shots.'))
-		daddy.signal__reload_data.emit()
+		daddy.signal_reloadData.emit()
 
 
 def copyPasteAssets(panelManager, controller, what):

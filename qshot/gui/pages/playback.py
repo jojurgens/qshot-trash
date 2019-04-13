@@ -51,8 +51,8 @@ class PlaybackMixin(object):
 			if hasattr(bar, 'export'):
 				bar.export.connect(lambda: self.cmd_export(True))
 
-			if hasattr(bar, 'set_playback_option'):
-				bar.set_playback_option.connect(lambda *x: self.set_playback_option(*x))
+				if hasattr(bar, 'set_playback_option'):
+					bar.set_playback_option.connect(lambda *x: self.set_playback_option(*x))
 
 	def _mixin__on_show_contextmenu(self, menu):
 		self._debug('')

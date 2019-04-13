@@ -26,7 +26,7 @@ _LOGNAME = getLogName(__file__)
 class ViewContextMenu(QtGui.QMenu):
 	signal_play = QtCore.pyqtSignal()
 	signal_play_selected = QtCore.pyqtSignal()
-	signal__reload_data = QtCore.pyqtSignal()
+	signal_reloadData = QtCore.pyqtSignal()
 	signal_command = QtCore.pyqtSignal(str, object)
 
 	signal_set_task_value = QtCore.pyqtSignal(dict)
@@ -39,7 +39,7 @@ class ViewContextMenu(QtGui.QMenu):
 
 	__debug = getLogger(_LOGNAME+'.ViewContextMenu').debug
 
-	#signal__reload_data
+	#signal_reloadData
 	def __init__(self, parent, APPX):
 		tm = time.time()
 		self.__debug('menu init start')
@@ -348,7 +348,7 @@ class ViewContextMenu(QtGui.QMenu):
 					retire.retire(entity_type, slected)
 				else:
 					retire.purge_shots(slected)
-				self.signal__reload_data.emit()
+				self.signal_reloadData.emit()
 
 	def retire(self, *x):
 		self._delete_or_purge('delete')
