@@ -243,7 +243,7 @@ class SideBar(object):
 		if key not in ('getPreferences',
 		               'getPreferences_grid',
 		               'appPrefs_sidebarGetState',
-		               'currentState', 'fill_seqlist',
+		               'currentState',
 		               'thisFuckingPrefsSavingRefactor'):
 			key # breakpoint 2018-10-30
 		return getattr(self.sideBarWidget, key)

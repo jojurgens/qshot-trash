@@ -555,4 +555,4 @@ def run(projectname, seqname=None):
 ##			lowest_step = 'fin'
 
 if __name__=='__main__':
-	run('sabeltann')
+	run('knutsen2')

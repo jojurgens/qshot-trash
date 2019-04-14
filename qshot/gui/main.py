@@ -166,22 +166,11 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		_SPLASHSCREEN.showMessage('Building GUI', True)
 		self._log.debug('Execute ui file')
 
-		# execute the Qt Designer UI file
 		self.gui = header.Header(self, self.app)
-		self.gui.signal_command.connect(self._command_delegator)
 		self.gui.appCommand.connect(lambda *x: self.app.app_command(*x))
-
 		self.statusbar_contents = header.StatusBarContents(self, self.statusBar())
-
 		self.pageManager = qshot.gui.main_pages.PageManager(self.gui.centralwidget, self.app)
 		self.dialogManager = qshot.gui.main_pages.DialogManager(self)
-		self.pageManager.signal_showDialog.connect(lambda *x: self.dialogManager.showPanel(*x))
-
-		extraSpacerLayout = QtGui.QVBoxLayout()
-		extraSpacerLayout.setContentsMargins(10,0,0,0)
-		extraSpacerLayout.addWidget(self.pageManager)
-		self.gui.verticalLayout.addLayout(extraSpacerLayout)
-		self.gui.restartWarningWidget.hide()
 
 		self.pageLoader = PageLoader(self)
 		self.restoreWindowSettings()
@@ -203,17 +192,16 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		# some custom combo widgets fail. Can't remember which ones...
 		## QtGui.QApplication.setEffectEnabled(Qt.UI_AnimateCombo, True)
 
+		extraSpacerLayout = QtGui.QVBoxLayout()
+		extraSpacerLayout.setContentsMargins(10,0,0,0)
+		extraSpacerLayout.addWidget(self.pageManager)
+		self.gui.verticalLayout.addLayout(extraSpacerLayout)
+		self.gui.restartWarningWidget.hide()
 		self.setWindowTitle(self._windowTitle)
 		self.setWindowIcon(qicons.film.clapper_red.QIcon)
-		_SPLASHSCREEN.showMessage('QshotWindow: %s seconds' % round(time.time()-tm, 4))
 
 	def _setupSignals(self):
-		self._log.debug('')
-		if not hasattr(self, 'gui'):
-			# If no gui yet, _setupSignals has been called by outdated
-			# qtwindow.MainWindow, which is being deprecated
-			return
-
+		self.gui.signal_command.connect(self._command_delegator)
 		self.gui.projectMenu.project_menu_changed.connect(self.setProject)
 
 		self.gui.logoButton.clicked[bool].connect(self.pageLoader.toggleProject)
@@ -570,8 +558,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		else:
 			self.app.shutdown()
 			event.accept()
-			##if not self.app\
-			##   and 'profile' not in sys.argv \
+			##if not self.app and 'profile' not in sys.argv \
 			##   and 'coverage' not in sys.argv\
 			##   and 'python' in qshot.EXECUTABLE:
 			##	sys.exit(0)
@@ -763,6 +750,7 @@ class PageLoader(object):
 			self._log.debug('project:'+project['code'])
 
 		if isinstance(project, basestring):
+
 			project = w.config_global.projects.get(project)
 		if  'config' not in project:
 			self._log.warn("BUG SHITBANG 2015-04-12 - project['comfig'] MISSING!!")

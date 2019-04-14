@@ -2,7 +2,7 @@
 import os, sys, time
 from functools import partial
 import qshot
-from qshot.qt import QtCore, QtGui, Qt
+from qshot.qt import QtCore, QtGui, Qt, isdeleted
 import qshot.qt.qthelpers as qth
 from _init_qt import SPLASHSCREEN
 
@@ -163,6 +163,7 @@ class PageManager(QtGui.QWidget):
 	def _addPageTabThingy(self, pageSet, pageType, project, pageNumber, layout):
 		self._log.info('Add secondary tab (%s)' % pageType)
 		self.setCursor(Qt.BusyCursor)
+
 		page = self.add_entity_page(pageType, project, pageNumber)
 		isinstance(page, entity_page.EntityPage)
 
@@ -173,6 +174,7 @@ class PageManager(QtGui.QWidget):
 		page._initialLoad()
 		self._afterPageAdded(pageSet, page)
 		pageSet.currentWidget().page = page
+
 		self.setCursor(Qt.ArrowCursor)
 
 	def add_entity_page(self, entity_type, project=None, pageNumber=0, **kwargs):
@@ -189,7 +191,8 @@ class PageManager(QtGui.QWidget):
 		if entity_type=='Overview':
 			import qshot.entities.project.page.overview as page_module
 		else:
-			page_module = self._get_module(entity_type, project['code'])
+			import qshot.core
+			page_module = qshot.core.get_page_module(entity_type, project['code'], 'page')
 
 		SPLASHSCREEN.showMessage('Build %s page' % entity_type, True)
 
@@ -227,7 +230,6 @@ class PageManager(QtGui.QWidget):
 			# Just set type to Shot if we're switching from a sm to a 3d project
 			page_type = 'Shot'
 
-##		self._log.debug('')
 		previous_page = self.currentPage()
 		standalone_pages = self.pages['standalone_pages']
 		previous_pagetype = getattr(previous_page, 'page_type', None)
@@ -314,7 +316,6 @@ class PageManager(QtGui.QWidget):
 			headerWidget = self.parent().parent().gui#.widget
 			headerWidget.setActive(False)
 		self.stackedLayout.currentWidget().hide()
-		#QtGui.QApplication.pro
 		self.window().repaint()
 
 		if page_type=='Help':
@@ -472,20 +473,18 @@ class PageSet(QtGui.QTabWidget):
 		self._tabs.append({
 		    'persistentIndex': 0,
 		    'objectName': objectName,  # Don't need this, just for debug
-		    'title': title,
-		    #'widget': widget
+		    'title': title
 		})
 		widget.setObjectName(objectName)
+
 		# This is a bit clunky and roundabout, as this multi-tab functionality
 		# has just been quickly glued on top of the existing system:
 		# PageManager passes the *first* page, so we need to actually add that
 		# tab before we can add the extra tabs specified in prefs.
 		self.applyPreferences()
 
-		#self._tabCount += 1
 		nextTab = SecondaryTab(self, self.pageType, self.project)
 		nextTab.secondaryTabShown.connect(self.addNewTab)
-
 		super(PageSet, self).addTab(nextTab, self._addTabText)
 
 	def addNewTab(self, tabWidget, layout):
@@ -537,14 +536,12 @@ class PageSet(QtGui.QTabWidget):
 		import qshot.config._stupid_gui_config
 		if qshot.config._stupid_gui_config.SCHEME != 'light':
 			import qshot.qt.style.stylesheet.dark_stylesheet as style
-			reload(style)
 			qss = style.DARK_TABS.replace('/*xxx*/ border-bottom:',
 			                              '/*xxx*/ border-right:')
 			self.setStyleSheet(qss)
 
 	def savedPreferences(self):
 		prefs = self.app18.preferences2018.get(self.objectName(), None)
-		#return {'nextTabIndex': 0, 'tabs': []}
 		if not prefs:
 			prefs = {'nextTabIndex': 0, 'tabs': []}
 		self._log.debug('SAVED PREFS: %i/%s'
@@ -641,7 +638,7 @@ class DialogManager(QtCore.QObject):
 		"""Create given dialog, or show it if it has already been built"""
 		pageType, project = page.pageType, page.project
 		key = (project['id'], pageType)
-		if key in self.dialogs[what]:
+		if self.dialogs[what].get(key) is not None:
 			dialog = self.dialogs[what][key]['dialog']
 		else:
 			func = getattr(self, what)

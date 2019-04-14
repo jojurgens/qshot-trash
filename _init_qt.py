@@ -11,10 +11,12 @@ Nuke, Houdini etc. To force a different Qt version with standalone Python,
 set use a QSHOT_QT_VERSION environment variable.
 """
 from __future__ import print_function
-# QT_QPA_PLATFORM_PLUGIN_PATH = C:\Python27\Lib\site-packages\PySide2\plugins\platforms
+# setx QT_QPA_PLATFORM_PLUGIN_PATH   C:\Python27\Lib\site-packages\PySide2\plugins\platforms
+# conda install -c conda-forge pyside2
+#
 
 import os, sys, time
-DEFAULT_QT_VERSION = 'PySide2'
+DEFAULT_QT_VERSION = 'PyQt4'
 _PRINT_TIMING = True
 
 def set_qt_globals():
