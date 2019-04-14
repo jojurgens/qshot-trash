@@ -1,5 +1,6 @@
+# FIXME: columnschema_page.py & config_page.py are mainly the same code and should be combined
+
 import time
-TM_IMPORT = TM_TOTAL = time.time()
 import os,sys
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
@@ -34,9 +35,6 @@ from qshot.entities.columnschema.page.__init__ import _SHOW_ALL_PROJECTS_HACK
 import qshot.loggers2 as _loggers
 _LOGNAME = _loggers.getLogName(__file__)
 
-TM_IMPORT = round(time.time()-TM_IMPORT, 3)
-TM_QUERY  = 0
-
 class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'ColumnSchema'
 	_log = _loggers.getLogger(_LOGNAME+'.ConfigPage')
@@ -55,21 +53,20 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		self.toolBar.filters_changed.connect(self.filterData)
 
 	def editPanel(self):
-		return self._sidePanelLalaalal.tabs['Edit']
-
-	def filterData(self, filters):
-		self._log.debug(filters)
-		self.pageGrid.LOADER.load17(filters)
+		return self.rightPane.tabs.get('edit')
 
 	def reloadGridFromPage(self, *args, **kwargs):
 		cond = self.toolBar.getCondition()
 		self.filterData(cond)
 
-	def _after_grid_selection_changed_DATA(self, view, rows,
-	                                       thisSuckerIsCalledByDetailsTab=False):
+	def filterData(self, filters):
 		self._log.debug(filters)
+		self.pageGrid.LOADER.load17(filters)
+
+	def _afterGridSelectionChangedSlot(self, gridSelectionData):
+		self._log.debug('config_page.Page._afterGridSelectionChangedSlot()')
 		editPanel = self.editPanel()
-		if not editPanel or 'LazyWidget' in str(editPanel):
+		if editPanel is None or 'LazyWidget' in str(editPanel):
 			return
 		if rows:
 			data = rows[0].sourcedata
