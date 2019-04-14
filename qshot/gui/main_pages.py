@@ -47,7 +47,7 @@ class PageManager(QtGui.QWidget):
 	pageSets = dict((x, []) for x in pages.keys())
 
 	signal_beforeSwitchPage          = QtCore.Signal(str, object)
-	signal_switchedPage              = QtCore.Signal(str, object)
+	signal_switchedPage              = QtCore.Signal(object)
 
 	# Every page's signals are connect to these, so whenever something is
 	# emitted from a page, it gets emitted here. We're also experimenting with
@@ -342,7 +342,7 @@ class PageManager(QtGui.QWidget):
 			page.pageGrid.view3().setFocus()
 		except:
 			pass
-		self.signal_switchedPage.emit(page, project)
+		self.signal_switchedPage.emit(page)
 		return page
 
 	_pages2017 = {}
@@ -651,7 +651,7 @@ class DialogManager(QtCore.QObject):
 
 	def setDialogVisibility(self, pageType, project):
 		"""
-		Hide all dialogs belonging to different project than the currently activbe
+		Hide all dialogs belonging to different project than the currently active
 		one, and restore visibility of dialogs that were visible last time this
 		project was active"""
 		if project is None:
@@ -662,17 +662,24 @@ class DialogManager(QtCore.QObject):
 			for what, dialogs in self.dialogs.items():
 				for (projectId, x), entry in dialogs.items():
 					if isdeleted(entry['dialog']):
-						entry['dialog'] = None
+						entry['dialog'] = None; continue
 					elif entry['dialog'] is None:
 						continue
-					elif projectId==project['id'] and entry['visible']:
+
+					if projectId==project['id'] and entry['visible']:
 						perPageSetting = self._perPageVisibility.get(what, {})
-						if perPageSetting:
-							entry['dialog'].setVisible(pageType in perPageSetting)
+						#if perPageSetting:
+						hide = pageType not in perPageSetting
+						if hide:
+							# Store current visibility, so that dialogs are restored corrrectly
+							entry['visible'] = entry['dialog'].isVisible()
+							entry['dialog'].hide()
 						else:
-							entry['dialog'].show()
+							entry['dialog'].setVisible(entry['visible'])
+							##	else:
+							##		entry['dialog'].show()
 					else:
-						#Store current visisbility, so that dialogs are restored corrrectly
+						# Store current visibility, so that dialogs are restored corrrectly
 						entry['visible'] = entry['dialog'].isVisible()
 						entry['dialog'].hide()
 

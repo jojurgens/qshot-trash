@@ -233,6 +233,11 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		self.gui.previousButton.clicked.connect(lambda *x: self.pageLoader.history.go(-1))
 		self.gui.nextButton.clicked.connect(lambda *x: self.pageLoader.history.go(1))
 
+		self.pageManager.signal_beforeSwitchPage.connect(
+		    lambda *x: self.dialogManager.setDialogVisibility(*x))
+		self.pageManager.signal_showDialog.connect(
+		    lambda *x: self.dialogManager.showPanel(*x))
+
 	# ==========================================================================
 
 	def __build(self): pass
@@ -515,7 +520,6 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 	            after_switch_args=None, add_to_history=True, clear=False,
 	            select_initial_entity=None, caller='MainWindow', newStyleCustomPage2017=False):
 		kwargs = locals().copy(); del(kwargs['self'])
-		self.dialogManager.setDialogVisibility(project)
 		return self.pageLoader._setPage(**kwargs)
 
 	def page(self):
