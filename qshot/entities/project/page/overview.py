@@ -23,7 +23,7 @@ import qshot.gui.pages.entity_page as entity_page
 
 class Page(entity_page.EntityPage):
 	page_type = 'Overview'
-	_refactor_page_constructor = True
+
 	def __init__(self, *args, **kwargs):
 		super(Page, self).__init__(*args, **kwargs)
 		# yeah baby, why aint build called (through after page selected)

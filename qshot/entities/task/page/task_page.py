@@ -10,11 +10,9 @@ import qshot.gui.pages._stuff as _stuff
 import qshot.loggers2 as loggers
 _LOGNAME = loggers.getLogName(__file__)
 
-# Refactor Page.__init__ @934034
 class Page(entity_page.EntityPage,
            qshot.gui.pages.playback.PlaybackMixin):
 	page_type = 'Task'
-	_refactor_page_constructor = True
 
 	_config_overrides = {
 	    'classes': {

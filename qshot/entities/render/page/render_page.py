@@ -31,7 +31,7 @@ class LoadManager(entity_page.LoadManager):
 class Page(entity_page.EntityPage):
 	page_type = 'Render'
 	_loadManagerClass = LoadManager
-	_refactor_page_constructor = True
+
 	_config_overrides = {
 	    'classes': {
 	        'GridContextMenuX': render_menu.ViewContextMenu,

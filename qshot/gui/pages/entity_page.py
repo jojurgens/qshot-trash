@@ -210,7 +210,6 @@ class EntityPage(object):
 
 	_loadManagerClass = LoadManager
 	_PAGES_BY_NAMES = {}
-	_refactor_page_constructor = True
 	_config_overrides  = {
 	    'classes': {
 	        'GridContextMenuX': qshot.gui.menus.ViewContextMenu,
@@ -218,7 +217,6 @@ class EntityPage(object):
 	    }
 	}
 
-	# Refactor Page.__init__ @934034
 	def __init__(self, parent, APPX, project,
 	             app_id = None,
 	             config_page = None,
@@ -425,11 +423,6 @@ class EntityPage(object):
 			self.sidebar.sidebar_filters_changed.connect(
 			    lambda: self._on_sidebar_filters_changed())
 
-			if hasattr(self.sidebar.sideBarWidget, 'fill_seqlist'):
-				# Used by Shot, Version, Task, Take etc
-				self.widget.signal_got_sequence_list.connect(
-					self.sidebar.sideBarWidget.fill_seqlist)
-
 		self.pageGrid.views.gridView.receivedDropShit.connect(self._on_received_drop)
 		self.pageGrid.views.boxView.receivedDropShit.connect(self._on_received_drop)
 
@@ -560,8 +553,6 @@ class EntityPage(object):
 		if self.GUI.detailsTabActive() and self.GUI.detailsTab():
 			self.GUI.detailsTab().clear()
 			self.GUI.detailsTab().clearGrid()
-
-		self.widget.signal_set_window_title.emit('CLEAR') # todo: not if subtab
 
 	def __grid_rows_selected(self):pass
 
@@ -763,16 +754,13 @@ class EntityPage(object):
 			menu.signal_set_task_multiple_values.connect(
 				lambda x: self.set_task_multiple_values(**x))
 
-		if hasattr(menu, 'signal__reload_data'):
-			menu.signal__reload_data.connect(
+		if hasattr(menu, 'signal_reloadData'):
+			menu.signal_reloadData.connect(
 				lambda: self.reloadGridFromPage(clear=True))
 
 		if hasattr(menu, 'appCommand'):
 			menu.appCommand.connect(
 				lambda *x: self.appCommand(*x))
-
-		if hasattr(menu, 'show_panel'):
-			menu.show_panel.connect(lambda x: self.widget.show_panel.emit(x)) # decr
 
 		if hasattr(menu, 'signal_thumbnail_command'):
 			menu.signal_thumbnail_command.connect(self.cmd_thumbnail_command)
@@ -986,11 +974,6 @@ class EntityPage(object):
 	#---------------------------------------------------------------------------
 
 	def __commands(self):pass
-
-	def somethingHappened(self, what, args):
-		print "EntityPage.somethingHappened('%s' **%s)" % (what, args)
-		args['page'] = self
-		self.widget.signal_somethingHappened.emit(what, args)
 
 	def _on_hotkey_pressed(self, hotkey):
 		if self.notePanel() \

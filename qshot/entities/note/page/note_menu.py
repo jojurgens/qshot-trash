@@ -26,7 +26,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.stepMenu.setTitle('Set Step')
 		self.addMenu(self.stepMenu)
 		self.stepMenu.signal_entitymenu_saved.connect(
-		    lambda *x: self.signal__reload_data.emit())
+		    lambda *x: self.signal_reloadData.emit())
 
 		STEP_MENU_GRID_refresh(self.stepMenu, slected)
 

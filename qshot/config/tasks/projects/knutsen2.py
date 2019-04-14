@@ -1,45 +1,4 @@
 from sabeltann import *
-_ = sdict
-PIPELINE_STEPS = _(
-    steps = _(Asset    = ('design',
-                          'model',
-                          'look',
-                          'fur',
-                          'shapes',
-                          'setdress',
-                          'rig',
-                          'cloth',
-                          'assfx'),
-              Shot     = ('animatic',
-                          'editorial',
-                          'layout',
-                          'block',
-                          'anim',
-                          #'cache_anim',
-                          #'assetsim',
-                          #'vfx',
-                          #'clothsim',
-                          #'hairsim',
-                          #'light',
-                          #'preview',
-                          #'render',
-                          #'comp'
-                          ),
-              Sequence = ('layout',
-                          'block',
-                          'anim',
-                          #'water',
-                          #'cache_anim',
-                          #'assetsim',
-                          #'vfx',
-                          #'light',
-                          #'preview',
-                          #'render',
-                          #'comp'
-                          ),
-              ),
-    status = _(Task = TASK_STATUS)
-    )
 
 
 if __name__=='__main__':

@@ -71,7 +71,6 @@ class Controller(QtCore.QObject):
 	signal_injectedColumn  = QtCore.Signal(str, dict)
 	signal_delayedLoad     = QtCore.Signal(str, dict)
 	signal_groupingChanged = QtCore.Signal(list)
-	#signal_somethingHappened = QtCore.Signal(object, object)
 
 	# some hack, used on Task page for loading all tasks. Not implemented in 3.0 yet
 	signal_reload_no_limit_for_fucks_sake = QtCore.Signal()
@@ -387,14 +386,7 @@ class Controller(QtCore.QObject):
 			view.signal_command_view.connect(lambda *x: self.signal_command_view.emit(*x))
 
 		# always hide the grouphack column by default - view.SetGrouping will show it
-		##if not self.grouping2018.groupConf18:
 		vm.gridView.hideColumn(' ')
-
-##	def somethingHappened(self, what, args):
-##		# This is stupid. Only used by view.doubleClicked
-##		print "Controller.somethingHappened('%s' **%s)" % (what, args)
-##		args['coontroller'] = self
-##		self.signal_somethingHappened.emit(what, args)
 
 	def onSelectionChanged(self, which, indexes):
 		self._log.debug('')

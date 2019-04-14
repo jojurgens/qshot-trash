@@ -83,7 +83,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):#import qshot.qgrid2.grid_delega
 
 class Page(entity_page.EntityPage):
 	page_type = 'QubeFrames'
-	_refactor_page_constructor = True
+
 	_config_overrides = {
 	    'classes': {
 	        #'GridContextMenuX': projectfile_menu.ViewContextMenu,

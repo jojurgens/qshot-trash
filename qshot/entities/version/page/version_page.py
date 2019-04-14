@@ -8,7 +8,6 @@ _LOGNAME = getLogName(__file__)
 
 class Page(entity_page.EntityPage, qshot.gui.pages.playback.PlaybackMixin):
 	page_type = 'Version'
-	_refactor_page_constructor = True
 
 	_config_overrides = {
 	    'classes': {

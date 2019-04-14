@@ -156,7 +156,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'PublishEvent'
-	_refactor_page_constructor = True
 
 	_config_overrides = {
 	    'classes': {

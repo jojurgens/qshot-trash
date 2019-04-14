@@ -21,7 +21,7 @@ def __checkPaths():
 	ents = self.selectedEntities()
 	maint.check_assetpaths(ents[0]['projectname'],
                            [x['id'] for x in ents])
-	self.signal__reload_data.emit()
+	self.signal_reloadData.emit()
 
 
 def __assetmenu_file_operations_TRASH(self):

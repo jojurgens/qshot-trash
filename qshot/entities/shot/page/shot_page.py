@@ -14,7 +14,6 @@ _LOGNAME = _loggers.getLogName(__file__)
 class Page(qshot.gui.pages.entity_page.EntityPage,
            qshot.gui.pages.playback.PlaybackMixin):
 	page_type = 'Shot'
-	_refactor_page_constructor = True
 
 	_config_overrides = {
 	    'classes': {

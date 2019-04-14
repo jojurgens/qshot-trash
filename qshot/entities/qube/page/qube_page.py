@@ -18,7 +18,6 @@ import qshot.entities.qube.page.qube_menu as qube_menu
 
 class Page(entity_page.EntityPage):
 	page_type = 'Qube'
-	_refactor_page_constructor = True
 
 	_config_overrides = {
 	    'classes': {

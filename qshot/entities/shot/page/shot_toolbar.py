@@ -23,30 +23,12 @@ class ToolBar(tb3.ToolBar,
 	play          = QtCore.Signal()
 	play_selected = QtCore.Signal()
 	export        = QtCore.Signal()
-	show_panel    = QtCore.Signal(str)
 	set_playback_option = QtCore.Signal(str, str)
 
 	__debug = getLogger(_LOGNAME+'.ToolBar').debug
 
 	def _addToolBarItemsFirst(self):
 		self._addTitleLabel()
-##		if self.config_page['objectName2018'] == 'MovieDrop':
-##			return
-##
-##		self.entityButton = widgets.FlatHoverButt(self,
-##		                        text = 'Shots ',
-##		                        icon=qicons.shotgun.Shot.getQIcon())
-##
-##		self.entityButton.setMaximumWidth(70)
-##		self.entityButton.setStyleSheet('font-weight:bold;text-align:left;')
-##		self.mainLayout.addWidget(self.entityButton)
-##
-##		self.entityButtonMenu = EntityButtonMenu(self)
-##		self.entityButton.setMenu(self.entityButtonMenu)
-##
-##		qth.makeAction(self, 'Create Shots',
-##	                   lambda *x: self.signal_create.emit(),
-##	                   qicons.actions.new.getQIcon())
 		stop_motion = (self.config_page['project']
 		               and self.config_page['project'].get('technique') == 'Stop Motion')
 		if not stop_motion \
@@ -64,22 +46,21 @@ class ToolBar(tb3.ToolBar,
 		                        icon=qicons.shotgun.Shot.getQIcon())
 		self.toolbutton.setStyleSheet('font-weight:bold;text-align:left;')
 		self.mainLayout.addWidget(self.toolbutton)
-		##self.toolbutton.setStyleSheet(self._buttonMenuStyle)
 
 		self.toolbutton.setMenu(EntityCommandsMenu(self, stop_motion))
 
 		if stop_motion and self.config_page['page_type'] == 'Shot':
 			self._add_open_dir_button()
 
-	def addExportMenu(self):
-		import qshot.gui.menus as menus
-		self.exportMenu	= \
-		    menus.ExportMenuController(self, tb.appx, self.config_page['page_type'], 'toolbar')
-		self.exportMenu.menu.signal_command.connect(
-		    lambda *x: self.signal_command.emit(*x))
-		self.addSeparator()
-		for ac in self.exportMenu.actions:
-			self.addAction(ac)
+	#def addExportMenu(self):                 #
+	#	import qshot.gui.menus as menus       #
+	#	self.exportMenu	= \                   #
+	#	    menus.ExportMenuController(self,  # tb.appx, self.config_page['page_type'], 'toolbar')
+	#	self.exportMenu.menu.signal_command.c # onnect(
+	#	    lambda *x: self.signal_command.em # it(*x))
+	#	self.addSeparator()                   #
+	#	for ac in self.exportMenu.actions:    #
+	#		self.addAction(ac)                #
 
 	def _addToolBarItems(self):
 		self.__debug('')
@@ -98,11 +79,7 @@ class ToolBar(tb3.ToolBar,
 
 		self.addPlaybackOptionsButton()
 		self.addWidget(QtGui.QLabel('    '))
-
 		self._addPlaylistButton()
-		if (projectname in ('elias', 'kutoppen', 'sabeltann', 'knutsen2')
-		   and not self.config_page['is_subtab']): # dbconfig
-			self._addTaskStatusButton()
 
 		if projectname == 'sabeltann': # dbconfig
 			self._addSetSailsButton()
@@ -145,7 +122,7 @@ class ToolBar(tb3.ToolBar,
 	def _addSetSailsButton(self): # sabeltann specific
 		import qshot.projects.sabeltann as sabeltann
 		b = widgets.createCommandButton(self.mainLayout, 'Set Sails',
-		                                lambda x: sabeltann.showSetSailsWindow(self.page),
+		                                lambda: self.signal_showDialog.emit('setSails'),
 		                                qicons.icons.sailboat.QIcon, flat=False,
 		                                objectName=self.objectName()+'/TaskStatusButton')
 		self.setSailsButton = b

@@ -17,7 +17,6 @@ _debug = getLogger(_LOGNAME).debug
 
 class Page(entity_page.EntityPage):
 	page_type = 'Project'
-	_refactor_page_constructor = True
 	_config_overrides = {
 	    'classes': {
 	        'GridContextMenuX': project_menu.ViewContextMenu,

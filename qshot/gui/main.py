@@ -97,12 +97,6 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 	_windowTitle = 'Qshot %s' % qshot.__version__.replace('_', ' ')
 	_log = loggers2.getLogger(_LOGNAME+'.QshotWindow')
 
-	signal_somethingHappened = QtCore.Signal(str, dict)
-	"""Emitted by several different methods, like setPage, setProject,
-	selectionChanged. This is mainly useful to tell the host app that the gui
-	state has changed - when Qshot is launched inside Maya, Nuke, Rv etc.
-	Not really in use at this point.)"""
-
 	def __init__(self, parent=None, app=None):
 		self.DICT = self.__dict__
 		import qshot.application
@@ -172,22 +166,11 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		_SPLASHSCREEN.showMessage('Building GUI', True)
 		self._log.debug('Execute ui file')
 
-		# execute the Qt Designer UI file
 		self.gui = header.Header(self, self.app)
-		self.gui.signal_command.connect(self._command_delegator)
 		self.gui.appCommand.connect(lambda *x: self.app.app_command(*x))
-
 		self.statusbar_contents = header.StatusBarContents(self, self.statusBar())
-
 		self.pageManager = qshot.gui.main_pages.PageManager(self.gui.centralwidget, self.app)
 		self.dialogManager = qshot.gui.main_pages.DialogManager(self)
-		self.pageManager.signal_showDialog.connect(lambda *x: self.dialogManager.showPanel(*x))
-
-		extraSpacerLayout = QtGui.QVBoxLayout()
-		extraSpacerLayout.setContentsMargins(10,0,0,0)
-		extraSpacerLayout.addWidget(self.pageManager)
-		self.gui.verticalLayout.addLayout(extraSpacerLayout)
-		self.gui.restartWarningWidget.hide()
 
 		self.pageLoader = PageLoader(self)
 		self.restoreWindowSettings()
@@ -209,17 +192,16 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		# some custom combo widgets fail. Can't remember which ones...
 		## QtGui.QApplication.setEffectEnabled(Qt.UI_AnimateCombo, True)
 
+		extraSpacerLayout = QtGui.QVBoxLayout()
+		extraSpacerLayout.setContentsMargins(10,0,0,0)
+		extraSpacerLayout.addWidget(self.pageManager)
+		self.gui.verticalLayout.addLayout(extraSpacerLayout)
+		self.gui.restartWarningWidget.hide()
 		self.setWindowTitle(self._windowTitle)
 		self.setWindowIcon(qicons.film.clapper_red.QIcon)
-		_SPLASHSCREEN.showMessage('QshotWindow: %s seconds' % round(time.time()-tm, 4))
 
 	def _setupSignals(self):
-		self._log.debug('')
-		if not hasattr(self, 'gui'):
-			# If no gui yet, _setupSignals has been called by outdated
-			# qtwindow.MainWindow, which is being deprecated
-			return
-
+		self.gui.signal_command.connect(self._command_delegator)
 		self.gui.projectMenu.project_menu_changed.connect(self.setProject)
 
 		self.gui.logoButton.clicked[bool].connect(self.pageLoader.toggleProject)
@@ -231,12 +213,6 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		pm.signal_data_loaded.connect(
 		    lambda *x: self._afterLoad)
 
-		pm.signal_somethingHappened.connect(
-		    lambda *x:self.signal_somethingHappened.emit(*x))
-		def somethingHappened(what, args):
-			print 'somethingHappened', args
-		self.signal_somethingHappened.connect(somethingHappened)
-
 		pm.signal_go_to_project.connect(
 		    lambda *x: self.setProject(*x))
 		pm.signal_command.connect(
@@ -244,6 +220,11 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 
 		self.gui.previousButton.clicked.connect(lambda *x: self.pageLoader.history.go(-1))
 		self.gui.nextButton.clicked.connect(lambda *x: self.pageLoader.history.go(1))
+
+		self.pageManager.signal_beforeSwitchPage.connect(
+		    lambda *x: self.dialogManager.setDialogVisibility(*x))
+		self.pageManager.signal_showDialog.connect(
+		    lambda *x: self.dialogManager.showPanel(*x))
 
 	# ==========================================================================
 
@@ -527,7 +508,6 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 	            after_switch_args=None, add_to_history=True, clear=False,
 	            select_initial_entity=None, caller='MainWindow', newStyleCustomPage2017=False):
 		kwargs = locals().copy(); del(kwargs['self'])
-		self.dialogManager.setDialogVisibility(project)
 		return self.pageLoader._setPage(**kwargs)
 
 	def page(self):
@@ -578,8 +558,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		else:
 			self.app.shutdown()
 			event.accept()
-			##if not self.app\
-			##   and 'profile' not in sys.argv \
+			##if not self.app and 'profile' not in sys.argv \
 			##   and 'coverage' not in sys.argv\
 			##   and 'python' in qshot.EXECUTABLE:
 			##	sys.exit(0)
@@ -771,6 +750,7 @@ class PageLoader(object):
 			self._log.debug('project:'+project['code'])
 
 		if isinstance(project, basestring):
+
 			project = w.config_global.projects.get(project)
 		if  'config' not in project:
 			self._log.warn("BUG SHITBANG 2015-04-12 - project['comfig'] MISSING!!")

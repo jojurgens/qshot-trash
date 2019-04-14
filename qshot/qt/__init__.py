@@ -252,10 +252,12 @@ def sipboken():
 	return module
 
 def isdeleted(widget):
+	if not isinstance(widget, QtGui.QWidget):
+		raise TypeError('widget mot be instance of QWidget')
 	if _PYQT:
 		return sipboken().isdeleted(widget)
 	else:
-		return sipboken().isValid(widget)
+		return not sipboken().isValid(widget)
 isValid = isdeleted
 
 def loadUi(path, parent):

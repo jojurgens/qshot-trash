@@ -247,6 +247,7 @@ class Dialog(QtGui.QDialog, ui.Ui_Dialog):
 
 	def __init__(self, parent, app, project,
 	             closeOnEscape=False,
+	             hideOnClose = False,
 	             daddy = None):
 		super(Dialog, self).__init__(parent)
 		self.log.debug('init')
@@ -255,7 +256,8 @@ class Dialog(QtGui.QDialog, ui.Ui_Dialog):
 		self.project = project
 		#self.preSelectCollection = preSelectCollection
 		#self.preSelectShot = preSelectShot
-		self.closeOnEscape = closeOnEscape
+		self._closeOnEscape = closeOnEscape
+		self._hideOnClose = hideOnClose
 
 		self.setupUi(self)
 
@@ -376,8 +378,16 @@ class Dialog(QtGui.QDialog, ui.Ui_Dialog):
 	def keyReleaseEvent(self, e):
 		"""Closes if the user hits escape"""
 		self.log.debug('')
-		if e.key() == QtCore.Qt.Key_Escape and self.closeOnEscape:
+		if e.key() == QtCore.Qt.Key_Escape and self._closeOnEscape:
 			self.close()
+
+	def close(self):
+		if self._hideOnClose:
+			self.hide()
+		else:
+			super(Dialog, self).close()
+
+
 
 
 def _demo():

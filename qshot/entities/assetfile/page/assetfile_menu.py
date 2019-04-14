@@ -159,7 +159,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		actions.set_value(entities, 'show_in_project_gallery', state)
 
 		if self.APP_HACK.page().page_type=='Overview':
-			self.signal__reload_data.emit()
+			self.signal_reloadData.emit()
 		else:
 			self.signal_command.emit(c.MEDIAVIEWER_INJECT_VALUE, # this no workie
 			                         {'entities': entities,
@@ -212,13 +212,13 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		reload(actions)
 		result = actions.retire(self.selectedEntities(), self)
 		if result:
-			self.signal__reload_data.emit()
+			self.signal_reloadData.emit()
 
 	def showFloaters(self):
 		entities = self.selectedEntities()
 		import qshot.entities.assetfile.page.gallery_viewer as gallery_viewer
 		gallery_viewer.showFloaters(self.APP_HACK.window, entities)
-		self.signal__reload_data.emit()
+		self.signal_reloadData.emit()
 
 	def editInPhotoshop(self):
 		import qshot.entities.assetfile.page.assetfile_actions as ac

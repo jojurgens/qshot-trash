@@ -305,25 +305,18 @@ class EntityWindow(QtGui.QMainWindow):
 		self.config_global.mainwindow_instance = self
 		project = self.app18.set_project('sabeltann')
 
-		if pageClass._refactor_page_constructor:
-			args2 = dict(parent     = self,
-			             APPX        = self.app18,
-			             project     = project,
-			             app_id      = None, # deprecating
-			             config_page = kwargs.pop('config_page', None),
-			             gridConfig  = kwargs.pop('gridConfig', None),
-			             subTab      = False,
-			             initialView = kwargs.pop('initialView', None),
-			             parentPage  = None,
-			             objectName2018 = 'standalone/%s' %  pageClass.page_type,
-			             **kwargs)
-			self.page = pageClass(**args2)
-		else:
-			self.page = pageClass(self, self.app18,
-				                  project = project,
-			                      objectName2018 = 'objectName2018',
-				                  projectname = project['code'],
-				                  config_global = self.config_global)
+		args = dict(parent     = self,
+		            APPX        = self.app18,
+		            project     = project,
+		            app_id      = None, # deprecating
+		            config_page = kwargs.pop('config_page', None),
+		            gridConfig  = kwargs.pop('gridConfig', None),
+		            subTab      = False,
+		            initialView = kwargs.pop('initialView', None),
+		            parentPage  = None,
+		            objectName2018 = 'standalone/%s' %  pageClass.page_type,
+		            **kwargs)
+		self.page = pageClass(**args)
 		self.app18.window = self
 		self.setCentralWidget(self.page.widget)
 		self.resize(1200, 900)

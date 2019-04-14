@@ -604,7 +604,7 @@ class GroupingMenu(_BaseMenu):
 
 
 class ViewContextMenu(QtGui.QMenu):
-	signal__reload_data = QtCore.pyqtSignal()
+	signal_showDialog = QtCore.pyqtSignal()
 	_log = _loggers.getLogger(_LOGNAME+'.ViewContextMenu')
 
 	def __init__(self, parent, *x, **xx):
@@ -628,12 +628,12 @@ class ViewContextMenu(QtGui.QMenu):
 		import qshot.gui.thumbnail as thumbnail
 		entities = [x['sourcedata'] for x in self.selected]
 		thumbnail.photoshop_jalla_balla(entities)
-		self.signal__reload_data.emit()
+		self.signal_showDialog.emit()
 
 	def setup_menu(self):
 		self._log.debug('')
 		qth.makeAction(self, 'Reload Data',
-		           lambda: self.signal__reload_data.emit(),
+		           lambda: self.signal_showDialog.emit(),
 		           qicons.actions.refresh)
 
 

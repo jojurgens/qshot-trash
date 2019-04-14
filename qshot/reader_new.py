@@ -228,20 +228,6 @@ class ShotVersions(object):
 			versions.append(sorted(by_step)[-1][-1])
 		return versions
 
-	##def _add_thumbnaildata(self, s, versions):
-	##	if s['version_latest'] and 'thumbnail' in versions[s['id']]:
-	##		s['thumbnail'] = versions[s['id']]['thumbnail']
-	##	elif s['version_latest'] and versions[s['id']].get('_thumbnail'):
-	##		from qshot import Path
-	##		import datetime
-	##		try:
-	##			versions[s['id']]['thumbnail'] = qshot._extract_thumbnail(versions[s['id']])
-	##			s['thumbnail'] = versions[s['id']]['thumbnail']
-	##		except:
-	##			s['thumbnail'] = {}
-	##	else:
-	##		s['thumbnail'] = {}
-
 
 def add_master_version_to_shot(shots,
                                step = 'date',

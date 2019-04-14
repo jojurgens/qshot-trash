@@ -2,7 +2,7 @@
 import os, sys, time
 from functools import partial
 import qshot
-from qshot.qt import QtCore, QtGui, Qt
+from qshot.qt import QtCore, QtGui, Qt, isdeleted
 import qshot.qt.qthelpers as qth
 from _init_qt import SPLASHSCREEN
 
@@ -48,16 +48,20 @@ class PageManager(QtGui.QWidget):
 	         qshot.constants.GALLERY:{}}
 	pageSets = dict((x, []) for x in pages.keys())
 
-	signal_go_to_project          = QtCore.pyqtSignal(object, bool)
-	signal_command                = QtCore.pyqtSignal(str, dict)
-	signal_set_window_title       = QtCore.pyqtSignal(str)
+	signal_beforeSwitchPage          = QtCore.Signal(str, object)
+	signal_switchedPage              = QtCore.Signal(object)
 
-	signal_data_loaded                          = QtCore.pyqtSignal(object)
-	signal_somethingHappened      = QtCore.pyqtSignal(str, object)
-
-	signal_gridSelectionChanged = QtCore.Signal(object)
+	# Every page's signals are connect to these, so whenever something is
+	# emitted from a page, it gets emitted here. We're also experimenting with
+	# per-page signals emitted by each PageSet, so that we dont't get signals
+	# from all pages hammering a widget that only needs signals from the shot
+	# page, for example
+	signal_go_to_project             = QtCore.Signal(object, bool)
+	signal_command                   = QtCore.Signal(str, dict)
+	signal_data_loaded               = QtCore.Signal(object)
+	signal_gridSelectionChanged      = QtCore.Signal(object)
 	signal_afterGridSelectionChanged = QtCore.Signal(object)
-	signal_showDialog = QtCore.Signal(str, str, object)
+	signal_showDialog                = QtCore.Signal(str, object)
 
 	_log = loggers.getLogger('qshot.BUILD.PageManager')
 
@@ -119,9 +123,9 @@ class PageManager(QtGui.QWidget):
 			pageSet.addFirstTab(page.widget, ' %ss ' % etype.capitalize())
 			self.stackedLayout.addWidget(pageSet)
 			self._log.nag('Add page %s to pageSet %s' % (page, pageSet))
-			page.PAGESET_HACK = pageSet
 			pageSet.secondaryTabAdded.connect(lambda *x: self._addPageTabThingy(*x))
 			self.stackedLayout.addWidget(pageSet)
+			self._afterPageAdded(pageSet, page)
 		else:
 			self._log.debug('Add standalone page to stackedLayout')
 			try:
@@ -132,61 +136,53 @@ class PageManager(QtGui.QWidget):
 		if etype=='Help':
 			return page
 
-		self._connect_slots(page)
+		self._connectSlots(page)
 		return page
 
+	def _afterPageAdded(self, pageSet, page):
+		page.PAGESET_HACK = pageSet
+		pageSet.connectPageSignals(page)
 
-	def _connect_slots(self, page):
+	def _connectSlots(self, page):
 		self._log.nag('')
-
-		# `signal_command` will be passed on to `MainWindow._command_delegator()`
-		page.widget.signal_command.connect(lambda *x: self.signal_command.emit(*x))
-
-		EMIT = self.emit_signal
-		# todo: maybe bump this up to mainwindow
-		page.widget.signal_go_to_project.connect(
-	        lambda *x: EMIT('signal_go_to_project',
-		                    self.signal_go_to_project, *x))
-		# old style
 		w = page.widget
 
-		w.signal_gridSelectionChanged.connect(lambda x: self.signal_gridSelectionChanged.emit(x))
-		w.signal_afterGridSelectionChanged.connect(lambda x: self.signal_afterGridSelectionChanged.emit(x))
+		# `signal_command` will be passed on to `MainWindow._command_delegator()`
+		w.signal_command.connect(lambda *x: self.signal_command.emit(*x))
+
+		w.signal_go_to_project.connect(
+	        lambda *x: self.signal_go_to_project.emit(*x))
+
+		w.signal_gridSelectionChanged.connect(
+		    lambda x: self.signal_gridSelectionChanged.emit(x))
+		w.signal_afterGridSelectionChanged.connect(
+		    lambda x: self.signal_afterGridSelectionChanged.emit(x))
 
 		w.signal_data_loaded.connect(
-		    lambda *x: EMIT('signal_data_loaded',
-		                    self.signal_data_loaded, *x))
+		    lambda *x: self.signal_data_loaded.emit(*x))
 
-		w.signal_somethingHappened.connect(
-		    lambda *x: self.signal_somethingHappened.emit(*x))
+		w.signal_showDialog.connect(
+		    lambda what, p=page: self.signal_showDialog.emit(what, p))
 
-		# todo: get rid of signal_set_window_title
-		page.widget.signal_set_window_title.connect(
-	        lambda *x: EMIT('signal_set_window_title',
-		                    self.signal_set_window_title, *x))
-
-		page.widget.signal_showDialog.connect(
-		    lambda what, p=page: self.signal_showDialog.emit(what, p.page_type, p.project))
-
-	def emit_signal(self, name, signal, *args):
-		try:
-			self._log.debug(u'EMIT %s(*%s)' % (name, str(args)[:200]))
-		except:
-			self._log.debug(u'EMIT %s' % name)
-		signal.emit(*args)
+	def _get_module(self, entity_type, projectname):
+		import qshot
+		return qshot.core.get_page_module(entity_type, projectname, 'page')
 
 	def _addPageTabThingy(self, pageSet, pageType, project, pageNumber, layout):
 		self._log.info('Add secondary tab (%s)' % pageType)
 		self.setCursor(Qt.BusyCursor)
+
 		page = self.add_entity_page(pageType, project, pageNumber)
 		isinstance(page, entity_page.EntityPage)
-		page.PAGESET_HACK = pageSet
+
 		layout.addWidget(page.widget)
 		page.buildPage()
 		#page._after_page_selected(initialLoad=True) # MESSES UP THE GUI
 		page.widget.signal_command.emit('page_selected', {})
 		page._initialLoad()
+		self._afterPageAdded(pageSet, page)
 		pageSet.currentWidget().page = page
+
 		self.setCursor(Qt.ArrowCursor)
 
 	def add_entity_page(self, entity_type, project=None, pageNumber=0, **kwargs):
@@ -203,37 +199,24 @@ class PageManager(QtGui.QWidget):
 		if entity_type=='Overview':
 			import qshot.entities.project.page.overview as page_module
 		else:
-			import qshot # stupid Python
+			import qshot.core
 			page_module = qshot.core.get_page_module(entity_type, project['code'], 'page')
 
 		SPLASHSCREEN.showMessage('Build %s page' % entity_type, True)
 
-		# Refactor Page.__init__ @934034
-		if page_module.Page._refactor_page_constructor:
-			name = '%s/%s-page[%i]' %  (project['code'], entity_type, pageNumber)
-			args2 = dict(parent     = self.gui.centralwidget,
-			             APPX        = self.app18,
-			             project     = project,#CONFIG.default_projects['NO_PROJECT'],
-			             app_id      = self._app_id, # deprecating
-			             config_page = kwargs.get('config_page', None),
-			             gridConfig  = kwargs.get('gridConfig'),
-			             subTab      = False,
-			             initialView = 'card',
-			             parentPage  = None,
-			             objectName2018 = name)
-			page = page_module.Page(**args2)
-		else:
-			qshot.RAISE_HELL('old page class')
-##			args = {
-##				'app_id': self._app_id,
-##				'project': project,
-##				'projectname': project['code'],
-##				'config_global': self.config_global,
-##				'objectName2018': '%s/%s' % (project['code'], entity_type)
-##
-##			}
-			args.update(kwargs)
-			page = page_module.Page(self.gui.centralwidget, self.app18, **args)
+		name = '%s/%s-page[%i]' %  (project['code'], entity_type, pageNumber)
+		args2 = dict(parent     = self.gui.centralwidget,
+	                 APPX        = self.app18,
+	                 project     = project,
+	                 app_id      = self._app_id, # deprecating
+	                 config_page = kwargs.get('config_page', None),
+	                 gridConfig  = kwargs.get('gridConfig'),
+	                 subTab      = False,
+	                 initialView = 'card',
+	                 parentPage  = None,
+	                 objectName2018 = name)
+		page = page_module.Page(**args2)
+
 		self._log.debug('Added {0} page in {1:.2f}'.format(entity_type, time.time()-tm))
 		assert isinstance(page, entity_page.EntityPage)
 		return page
@@ -255,7 +238,6 @@ class PageManager(QtGui.QWidget):
 			# Just set type to Shot if we're switching from a sm to a 3d project
 			page_type = 'Shot'
 
-##		self._log.debug('')
 		previous_page = self.currentPage()
 		standalone_pages = self.pages['standalone_pages']
 		previous_pagetype = getattr(previous_page, 'page_type', None)
@@ -285,6 +267,11 @@ class PageManager(QtGui.QWidget):
 				headerWidget.setActive(True)
 			return previous_page
 
+		if page_type in self.pages['standalone_pages']:
+			self.signal_beforeSwitchPage.emit(page_type, None)
+		else:
+			self.signal_beforeSwitchPage.emit(page_type, project)
+
 		if previous_page:
 			previous_page_project = getattr(previous_page, 'projectname', None)
 			if previous_pagetype=='Help':
@@ -310,7 +297,6 @@ class PageManager(QtGui.QWidget):
 		   and page_type not in standalone_pages:
 			self._log.debug('HACK: only show Asset page on AssetLib')
 			page_type = 'Asset'
-		self.signal_set_window_title.emit('')
 
 # Danger Zone - Note page may crash
 ##		if page_type in ('Note','MyTasks'):
@@ -338,7 +324,6 @@ class PageManager(QtGui.QWidget):
 			headerWidget = self.parent().parent().gui#.widget
 			headerWidget.setActive(False)
 		self.stackedLayout.currentWidget().hide()
-		#QtGui.QApplication.pro
 		self.window().repaint()
 
 		if page_type=='Help':
@@ -366,6 +351,7 @@ class PageManager(QtGui.QWidget):
 			page.pageGrid.view3().setFocus()
 		except:
 			pass
+		self.signal_switchedPage.emit(page)
 		return page
 
 	_pages2017 = {}
@@ -424,27 +410,6 @@ class PageManager(QtGui.QWidget):
 		isinstance(page, x.EntityPage)
 		return page
 
-	# ugly hack party
-	def _on_page_selected(self, name):
-		'''self.setPage(name) > StackedLayout.setPage(name) > StackedLayout.page_selected.emit(name)> here'''
-		self._log.debug(name)
-		name = str(name)
-		self._log.debug('PageManager._on_page_selected')
-
-		shitbuttons = {
-		    'Sequence': self.gui.pageLink_Sequence,
-		    'Shot': self.gui.pageLink_Shot,
-		    'Take': self.gui.pageLink_Take,
-		    'Render': self.gui.pageLink_Render,
-		}
-		for what, button in shitbuttons.items():
-			if name==what:
-				shitbuttons[what].setChecked(True)
-			else:
-				shitbuttons[what].setChecked(False)
-
-		self._log.debug('PageManager._on_page_selected - done, processEvents')
-
 
 class SecondaryTab(QtGui.QWidget):
 	_log = loggers.getLogger('qshot.BUILD.SecondaryTab')
@@ -470,6 +435,15 @@ class SecondaryTab(QtGui.QWidget):
 class PageSet(QtGui.QTabWidget):
 	_log = loggers.getLogger('qshot.BUILD.PageSet')
 	secondaryTabAdded = QtCore.Signal(object, str, object, int, object)
+
+	# signals emitted by each page that need to be passed on to widgets shared by all members of a pageSet
+	subPage_go_to_project        = QtCore.Signal(object, bool)
+	subPage_command              = QtCore.Signal(str, dict)
+	subPage_showDialog           = QtCore.Signal(str)
+	subPage_data_loaded          = QtCore.Signal(object)
+	subPage_gridSelectionChanged = QtCore.Signal(dict)
+	subPage_afterGridSelectionChanged = QtCore.Signal(dict)
+
 	_addTabText = '  +  '
 
 	def __init__(self, parent, app, pageType, project):
@@ -507,20 +481,18 @@ class PageSet(QtGui.QTabWidget):
 		self._tabs.append({
 		    'persistentIndex': 0,
 		    'objectName': objectName,  # Don't need this, just for debug
-		    'title': title,
-		    #'widget': widget
+		    'title': title
 		})
 		widget.setObjectName(objectName)
+
 		# This is a bit clunky and roundabout, as this multi-tab functionality
 		# has just been quickly glued on top of the existing system:
 		# PageManager passes the *first* page, so we need to actually add that
 		# tab before we can add the extra tabs specified in prefs.
 		self.applyPreferences()
 
-		#self._tabCount += 1
 		nextTab = SecondaryTab(self, self.pageType, self.project)
 		nextTab.secondaryTabShown.connect(self.addNewTab)
-
 		super(PageSet, self).addTab(nextTab, self._addTabText)
 
 	def addNewTab(self, tabWidget, layout):
@@ -572,14 +544,12 @@ class PageSet(QtGui.QTabWidget):
 		import qshot.config._stupid_gui_config
 		if qshot.config._stupid_gui_config.SCHEME != 'light':
 			import qshot.qt.style.stylesheet.dark_stylesheet as style
-			reload(style)
 			qss = style.DARK_TABS.replace('/*xxx*/ border-bottom:',
 			                              '/*xxx*/ border-right:')
 			self.setStyleSheet(qss)
 
 	def savedPreferences(self):
 		prefs = self.app18.preferences2018.get(self.objectName(), None)
-		#return {'nextTabIndex': 0, 'tabs': []}
 		if not prefs:
 			prefs = {'nextTabIndex': 0, 'tabs': []}
 		self._log.debug('SAVED PREFS: %i/%s'
@@ -642,47 +612,88 @@ class PageSet(QtGui.QTabWidget):
 		return '%s/%s/tab[%i]' % (self.project['code'],
 		                          self.pageType, index)
 
+	def currentPage(self):
+		return self.currentWidget().daddy
+
+	def connectPageSignals(self, page):
+		page.widget.signal_go_to_project.connect(self.subPage_go_to_project)
+		page.widget.signal_command.connect(self.subPage_command)
+		page.widget.signal_showDialog.connect(self.subPage_showDialog)
+		page.widget.signal_data_loaded.connect(self.subPage_data_loaded)
+		page.widget.signal_gridSelectionChanged.connect(self.subPage_gridSelectionChanged)
+		page.widget.signal_afterGridSelectionChanged.connect(self.subPage_afterGridSelectionChanged)
+
 class DialogManager(QtCore.QObject):
+	"""
+	Build dialogs parented to the Qshot window and manage visibility.
+	Dialogs are linked to project and/or pages. When switching to another
+	project (or page), dialogs belonging to other projects are hidden - and then
+	they are restored one the user goes back to that dialog's project/page.
+	"""
+	_perPageVisibility = {
+	    'playlistEditor': ['Shot', 'Version'],
+	    'setSails': ['Shot']
+	}
 	def __init__(self, window):
 		super(DialogManager, self).__init__(window)
 		self.window = window
-		self.projectDialogs = []
 		self.dialogs = {
-		    'playlistEditor': {}
+		    'playlistEditor': {},
+		    'setSails': {}
 		}
 
-	def showPanel(self, what, pageType, project):
+	def showPanel(self, what, page):
+		"""Create given dialog, or show it if it has already been built"""
+		pageType, project = page.pageType, page.project
 		key = (project['id'], pageType)
-		if key in self.dialogs[what]:
-			dialog = self.dialogs[what][key]
+		if self.dialogs[what].get(key) is not None:
+			dialog = self.dialogs[what][key]['dialog']
 		else:
 			func = getattr(self, what)
-			dialog = func(pageType, project)
-			self.dialogs[what][key] = dialog
-			self.projectDialogs.setdefault(project['id'], [])
-			self.projectDialogs[project['id']].append(
-			    {'dialog': dialog, 'visible': True})
+			dialog = func(page)
+			self.dialogs[what][key] = {'dialog': dialog, 'visible': True}
 		dialog.show()
 
-	def playlistEditor(self, pageType, project):
+	def setDialogVisibility(self, pageType, project):
+		"""
+		Hide all dialogs belonging to different project than the currently active
+		one, and restore visibility of dialogs that were visible last time this
+		project was active"""
+		if project is None:
+			for dialogs in self.dialogs.values():
+				for entry in dialogs.values():
+					entry['dialog'].hide()
+		else:
+			for what, dialogs in self.dialogs.items():
+				for (projectId, x), entry in dialogs.items():
+					if isdeleted(entry['dialog']):
+						entry['dialog'] = None; continue
+					elif entry['dialog'] is None:
+						continue
+
+					if projectId==project['id'] and entry['visible']:
+						perPageSetting = self._perPageVisibility.get(what, {})
+						#if perPageSetting:
+						hide = pageType not in perPageSetting
+						if hide:
+							# Store current visibility, so that dialogs are restored corrrectly
+							entry['visible'] = entry['dialog'].isVisible()
+							entry['dialog'].hide()
+						else:
+							entry['dialog'].setVisible(entry['visible'])
+							##	else:
+							##		entry['dialog'].show()
+					else:
+						# Store current visibility, so that dialogs are restored corrrectly
+						entry['visible'] = entry['dialog'].isVisible()
+						entry['dialog'].hide()
+
+	def playlistEditor(self, page):
 		import qshot.gui.widgets.playListEditor as editor
-		dlg = editor.Dialog(self.window, self.window.app, project,
+		dlg = editor.Dialog(self.window, page.app18, page.project,
 	                        closeOnEscape=False, hideOnClose=True)
 		return dlg
 
-	def setDialogVisibility(self, project):
-		#if project is None:
-		#	for dlg
-		print 'Gonna do stuff here'
-
-	def hideDialogs(self, project):
-		for entry in self.projectDialogs[project['id']].items():
-			dialog = entry['dialog']
-			entry['visible'] = dialog.visible()
-			dialog.hide()
-
-	def restoreDialogs(self, project):
-		for entry in self.projectDialogs[project['id']].items():
-			dialog = entry['dialog']
-			if entry['visible']:
-				dialog.show()
+	def setSails(self, page):
+		import qshot.projects.sabeltann as sabeltann
+		return sabeltann.showSetSailsWindow(self.window, page.PAGESET_HACK)

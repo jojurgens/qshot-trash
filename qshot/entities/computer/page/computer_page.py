@@ -50,7 +50,6 @@ TM_IMPORT = round(time.time()-TM_IMPORT, 3)
 
 class Page(entity_page.EntityPage):
 	page_type = 'Computer'
-	_refactor_page_constructor = True
 
 	_config_overrides = {
 	    'pageConfig2017': {

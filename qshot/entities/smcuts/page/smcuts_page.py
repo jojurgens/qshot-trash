@@ -9,7 +9,6 @@ class LoadManager(entity_page.LoadManager):
 
 class Page(entity_page.EntityPage):
 	page_type = 'Smcuts'
-	_refactor_page_constructor = True
 	_loadManagerClass = LoadManager
 
 	_config_overrides = {
