@@ -975,11 +975,6 @@ class EntityPage(object):
 
 	def __commands(self):pass
 
-	def somethingHappened(self, what, args):
-		print "EntityPage.somethingHappened('%s' **%s)" % (what, args)
-		args['page'] = self
-		self.widget.signal_somethingHappened.emit(what, args)
-
 	def _on_hotkey_pressed(self, hotkey):
 		if self.notePanel() \
 		   and hotkey in ('Ctrl+S','Ctrl+R','Ctrl+N','Ctrl+D','Ctrl+K'):

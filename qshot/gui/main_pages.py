@@ -57,7 +57,6 @@ class PageManager(QtGui.QWidget):
 	signal_go_to_project             = QtCore.Signal(object, bool)
 	signal_command                   = QtCore.Signal(str, dict)
 	signal_data_loaded               = QtCore.Signal(object)
-	signal_somethingHappened         = QtCore.Signal(str, object)
 	signal_gridSelectionChanged      = QtCore.Signal(object)
 	signal_afterGridSelectionChanged = QtCore.Signal(object)
 	signal_showDialog                = QtCore.Signal(str, object)
@@ -153,9 +152,6 @@ class PageManager(QtGui.QWidget):
 
 		w.signal_data_loaded.connect(
 		    lambda *x: self.signal_data_loaded.emit(*x))
-
-		w.signal_somethingHappened.connect(
-		    lambda *x: self.signal_somethingHappened.emit(*x))
 
 		w.signal_showDialog.connect(
 		    lambda what, p=page: self.signal_showDialog.emit(what, p))
@@ -436,7 +432,6 @@ class PageSet(QtGui.QTabWidget):
 	subPage_command              = QtCore.Signal(str, dict)
 	subPage_showDialog           = QtCore.Signal(str)
 	subPage_data_loaded          = QtCore.Signal(object)
-	subPage_somethingHappened    = QtCore.Signal(str, object)
 	subPage_gridSelectionChanged = QtCore.Signal(dict)
 	subPage_afterGridSelectionChanged = QtCore.Signal(dict)
 
@@ -620,7 +615,6 @@ class PageSet(QtGui.QTabWidget):
 		page.widget.signal_command.connect(self.subPage_command)
 		page.widget.signal_showDialog.connect(self.subPage_showDialog)
 		page.widget.signal_data_loaded.connect(self.subPage_data_loaded)
-		page.widget.signal_somethingHappened.connect(self.subPage_somethingHappened)
 		page.widget.signal_gridSelectionChanged.connect(self.subPage_gridSelectionChanged)
 		page.widget.signal_afterGridSelectionChanged.connect(self.subPage_afterGridSelectionChanged)
 

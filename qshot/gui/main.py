@@ -97,12 +97,6 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 	_windowTitle = 'Qshot %s' % qshot.__version__.replace('_', ' ')
 	_log = loggers2.getLogger(_LOGNAME+'.QshotWindow')
 
-	signal_somethingHappened = QtCore.Signal(str, dict)
-	"""Emitted by several different methods, like setPage, setProject,
-	selectionChanged. This is mainly useful to tell the host app that the gui
-	state has changed - when Qshot is launched inside Maya, Nuke, Rv etc.
-	Not really in use at this point.)"""
-
 	def __init__(self, parent=None, app=None):
 		self.DICT = self.__dict__
 		import qshot.application
@@ -230,12 +224,6 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 
 		pm.signal_data_loaded.connect(
 		    lambda *x: self._afterLoad)
-
-		pm.signal_somethingHappened.connect(
-		    lambda *x:self.signal_somethingHappened.emit(*x))
-		def somethingHappened(what, args):
-			print 'somethingHappened', args
-		self.signal_somethingHappened.connect(somethingHappened)
 
 		pm.signal_go_to_project.connect(
 		    lambda *x: self.setProject(*x))

@@ -40,7 +40,6 @@ class PlayerWidget(QtGui.QWidget):
 	"""
 	toggledFullScreen = QtCore.Signal(bool)
 	toggledPlay = QtCore.Signal(bool)
-	somethingHappened = QtCore.Signal(str)
 
 	# reset audio volume to 0 in each Qshot session, instead of using saved preference
 	audioVolume = 0
@@ -111,9 +110,7 @@ class PlayerWidget(QtGui.QWidget):
 ##		self.mediaPlayer.audio_set_volume(0)
 
 	def initVlc(self):
-		self.log.info('INIT VLC')
-		self.somethingHappened.emit('----------------------------------------')
-		self.somethingHappened.emit('INIT VLC')
+		self.log.debug('Init VLC')
 		import vlc
 		self.vlcInstance = vlc.Instance(['vlc',
 	                                  '--plugin-path='+vlc.plugin_path,
@@ -136,7 +133,7 @@ class PlayerWidget(QtGui.QWidget):
 		elif sys.platform == "darwin": # for MacOS
 			self.mediaPlayer.set_nsobject(int(self.gui.videoFrame.winId()))
 
-		self.somethingHappened.emit('Init Vlc done')
+		self.log.nag('Init VLC done')
 
 ##		self.mediaPlayer.video_set_mouse_input(False)
 
@@ -150,13 +147,12 @@ class PlayerWidget(QtGui.QWidget):
 	def destroyInstance(self):
 		"""Delete the VLC instance"""
 		if self.vlcInstance:
-			self.log.info('DELETE VLC')
-			self.somethingHappened.emit('Destroy Vlc')
+			self.log.debug('Destroy VLC')
 			self.mediaPlayer.stop()
 			self.vlcInstance.release()
 			self.vlcInstance = None
 			self.mediaPlayer = None
-			self.somethingHappened.emit('Destroy Vlc done')
+			self.log.nag('Destroy VLC done')
 
 	def setIcons(self, isPlaying=False):
 		if isPlaying:
@@ -197,7 +193,6 @@ class PlayerWidget(QtGui.QWidget):
 			self.isPaused = False
 			self.toggledPlay.emit(True)
 			self.timer.start()
-			self.somethingHappened.emit('Play')
 
 	def pause(self):
 		if self.mediaPlayer:
@@ -207,14 +202,12 @@ class PlayerWidget(QtGui.QWidget):
 			self.isPaused = True
 			self.toggledPlay.emit(False)
 			self.timer.stop()
-			self.somethingHappened.emit('Pause')
 
 	def stop(self):
 		if self.mediaPlayer:
-			self.log.debug('')
+			self.log.nag('Stop')
 			self.mediaPlayer.stop()
 			self.toggledPlay.emit(False)
-			self.somethingHappened.emit('Stop')
 			if self._embedded:
 				self.destroyInstance()
 
@@ -232,7 +225,7 @@ class PlayerWidget(QtGui.QWidget):
 		if self._currentMovie == filename:
 			return
 		self._currentMovie = filename
-		self.somethingHappened.emit("Load '%s'" % os.path.basename(filename))
+		self.log.nag("Load '%s'" % os.path.basename(filename))
 
 		# create the media
 		if sys.version < '3':
@@ -259,7 +252,6 @@ class PlayerWidget(QtGui.QWidget):
 		"""Set the volume
 		"""
 		self.mediaPlayer.audio_set_volume(volume)
-		self.somethingHappened.emit('Set Volume %s' % volume)
 
 	def volumeChanged(self, value):
 		self.settings()['volume'] = value
@@ -401,48 +393,38 @@ class PlayerWithFilmstrip(PlayerWidget):
 		self.log.debug(movie)
 		self._deferredMovie = movie
 		name = os.path.basename(self._deferredMovie) if movie else 'NONE'
-		self.somethingHappened.emit("Set deferred movie '%s'" % name)
+		self.log.nag("Set deferred movie '%s'" % name)
 
 	def loadDeferredMovie(self):
-		self.log.debug('')
 		if self._deferredMovie:
-			self.somethingHappened.emit("Load deferred movie '%s'"
-			                            % os.path.basename(self._deferredMovie))
+			self.log.nag("Load deferred movie '%s'" % os.path.basename(self._deferredMovie))
 			self.openFile(self._deferredMovie)
 		elif self._currentMovie:
 			# bug, fix later
-			self.somethingHappened.emit("No deferred movie - use current")
+			self.log.nag("No deferred movie - use current")
 			self.openFile(self._currentMovie)
-		else:
-			self.somethingHappened.emit("No deferred or current movie to load")
-
-		#self._deferredMovie = None
 
 	def showPlayer(self):
-		self.log.debug('')
-		self.somethingHappened.emit("Show Player")
+		self.log.nag("Show Player")
 		self.gui.filmStripWidget.hide()
 		self.gui.videoFrame.show()
 		self.loadDeferredMovie()
 		self.play()
 
 	def showFilmStrip(self):
-		self.log.debug('')
-		self.somethingHappened.emit("Show FilmStrip")
+		self.log.nag("Show FilmStrip")
 		super(PlayerWithFilmstrip, self).pause()
 		self.gui.videoFrame.hide()
 		self.gui.filmStripWidget.show()
 
 	def togglePlayerFilmstrip(self):
-		self.log.debug('')
 		if self.gui.filmStripWidget.isVisible():
 			self.showPlayer()
 		else:
 			self.showFilmStrip()
 
 	def togglePlay(self):
-		self.log.debug('')
-		self.somethingHappened.emit("Toggle Play")
+		self.log.nag("Toggle Play")
 		if self.gui.filmStripWidget.isVisible():
 			self.showPlayer()
 			self.toggledPlay.emit(True)
