@@ -403,6 +403,7 @@ class EntityPage(object):
 			def emitSelectionChangedSignal(signal, gridSelectionData):
 				gridSelectionData[qgconst.SL_PAGE] = self
 				signal.emit(gridSelectionData)
+				self.__setPageContext(gridSelectionData['selectedRowsData'])
 
 			# Emit gridSelectionChanged and afterGridSelectionChanged signals
 			# These will be picked up by the MainWindow
@@ -660,6 +661,13 @@ class EntityPage(object):
 		sbar.customSearch.checkBox.setChecked(True)
 		sbar.accordion_widget.setEnabled(False)
 		sbar._emit_filters_changed()
+
+	def __setPageContext(self, entities):
+		# Testing this for now to figure out how to use it
+		from qshot.context import Context
+		self.context = Context(entity, project, task, version, step, path)
+		if qshot.DEV:
+			self.app18.window.setWindowTitle(self.context.shortname())
 
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------

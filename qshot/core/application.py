@@ -171,15 +171,14 @@ class Application(object):
 	def set_context(self, entity, project=None, task=None, version=None,
 	                step='', path='', **swallow):
 		#self._log.debug('set_context %s' % entity)
-		#self.logEntry('set_context')
+		if not swallow.get('secret_argument')==666:
+			import qshot
+			qshot.RAISE_HELL('Set context on app')
 		if entity is None:
 			self.context = None
 		else:
 			self.context = self.get_context(entity, project, task, version,
 			                                step, path, **swallow)
-
-		if self.window and hasattr(self.window, '_set_context'):
-			self.window._set_context(self.context)
 		return self.context
 
 	def get_context(self, entity, project=None, task=None, version=None,

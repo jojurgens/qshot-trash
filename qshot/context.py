@@ -1,6 +1,7 @@
 import os
 import time
 import qshot
+from qshot import constants as c
 from qshot import Path, sdict
 from  qshot.core.exceptions import ArgumentError
 import qshot.projectpaths.assetpath2 as ap2
@@ -9,28 +10,48 @@ import qshot.projectpaths.assetpath2 as ap2
 class Context(object):
 	def __init__(self, entity, project=None, task=None,
                  version=None, step='', path='', **kwargs):
-		# Todo: Need to decide if we *always* resolve entities abd use actual db records, or if storing just the minimal data is enough
+		# Todo: Need to decide if we *always* resolve entities and use actual db records,
+		#       or if storing just the minimal data is enough
 		if entity and isinstance(entity, list):
-			self.entity = {qshot.constants.ENTITY_TYPE: entity[0],
-			               'code': entity[1], 'id': entity[2]}
+			if not all([len(entity)==3,
+			            isinstance(entity[0], basestring),
+			            isinstance(entity[1], basestring),
+			            isinstance(entity[2], (int, long))]):
+				raise qshot.ArgumentError("When passed as list, entity must be"
+				                          " [enity_type, code, id]")
+
+			self.entity = {
+			    c.HASH_TYPE: entity[0],
+			    'code': str(entity[1]),
+			    'id': entity[2]
+			}
+		elif entity is None or isinstance(entity, basestring):
+			raise TypeError('entity')
 		else:
 			self.entity = entity
 
 		if project and isinstance(project, list):
-			self.project = {qshot.constants.ENTITY_TYPE: project[0],
-			                'code': project[1], 'id': project[2]}
-		else:
+			self.project = {
+			    c.HASH_TYPE: project[0],
+			    'code': str(project[1]),
+			    'id': project[2]}
+		elif project:
 			self.project = project
 
 		if task and isinstance(task, list):
-			self.task = {qshot.constants.ENTITY_TYPE: task[0],
-			             'code': task[1], 'id': task[2], 'step': task[3]}
+			self.task = {
+			    c.HASH_TYPE: task[0],
+			    'code': str(task[1]),
+			    'id': task[2],
+			    'step': task[3]}
 		else:
 			self.task = task
 
 		if version and isinstance(version, list):
-			self.version = {qshot.constants.ENTITY_TYPE: version[0],
-			                'code': version[1], 'id': version[2]}
+			self.version = {
+			    c.HASH_TYPE: version[0],
+			    'code': str(version[1]),
+			    'id': version[2]}
 		else:
 			self.version = version
 		del(entity, project, task, version)
@@ -104,6 +125,17 @@ class Context(object):
 		if self._ID['version']:
 			text += "\n        version = %s," % self._ID['version']
 		text += "\n        path = '%s')" % self.path
+		return text
+
+	def shortname(self):
+		if self.entity_type=='Assetfile':
+			text = 'Gallery %s - (%i)' % (self.entity.path_origin, self.entity.id)
+		else:
+			text = '%s %s/%i' % (self.entity_type, self.entity['code'], self.entity['id'])
+		if self.project:
+			text += ' (%s)' % self.project['code']
+		if self.step:
+			text += ' - st:%s' % self.step
 		return text
 
 	def __eq__(self, other):
@@ -464,7 +496,7 @@ def _test():
 	                  ['Project', u'elias', 1001],
 	                  step='look',
 	                  path='N:/elias/asset/char/storeblink/look/dev/big_blinky_look.ma')
-	context2 = eval(("Context( ['Asset', u'storeblink', 6632], ['Project', u'elias', 1001],"
+	context2 = eval(("Context(['Asset', 'storeblink', 6632], ['Project', 'elias', 1001],"
 	                 "[], [], 'look', 'N:/elias/asset/char/storeblink/look/dev/big_blinky_look.ma')"))
 	context3 = eval(str(context))
 	assert context.__repr__() == context2.__repr__()
