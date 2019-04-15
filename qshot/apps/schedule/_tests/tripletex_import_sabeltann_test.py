@@ -7,9 +7,8 @@ if __name__=='__main__':
 	del(x,imp)
 
 from qshot import Path
-import qshot.apps.schedule.tripletex_import3 as trip
-from qshot.apps.schedule.tripletex_import3 import setup_ipython, update_bid_days, update_db_tasks, copy_seq_to_shot
-
+import qshot.apps.schedule.tripletex as trip
+import qshot.apps.schedule.tripletex.importer import setup_ipython
 
 class TruckerTexas(trip.TruckerTexas):
 	def _ignore_row(self, row):

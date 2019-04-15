@@ -8,16 +8,15 @@ if __name__=='__main__':
 
 ##from  _qshot_bootstrap import setup_logging
 ##setup_logging(level=1)
+import qshot
 from qshot._timing import _print_table
 
-from importer import *
-import importer as trip
-from importer import setup_ipython, update_bid_days, update_db_tasks, copy_seq_to_shot
+import qshot.apps.schedule.tripletex as trip
 
 
 def main(projectname, csv_path, entity_types=None, **kwargs):
 	kwargs = {}
-	update_bid_days(projectname, True)
+	trip.update_bid_days(projectname, True)
 	if qshot.DEV:
 		from qshot._timing import _print_table
 		_print_table('shots', trip.TIMING)
