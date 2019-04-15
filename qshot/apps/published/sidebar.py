@@ -101,6 +101,12 @@ class SearchListWidget(QtGui.QWidget):
 		widget = AssetTocWidget(self, self.appx)
 		isinstance(widget, xtree.XTreeWidget)
 
+		##widget.setSelectionMode(QtGui.QAbstractItemView.SingleSelection);
+		##widget.setDragEnabled(True);
+		##widget.viewport().setAcceptDrops(True)
+		##widget.setDropIndicatorShown(True);
+		##widget.setDragDropMode(QtGui.QAbstractItemView.InternalMove);
+
 		header = QtGui.QTreeWidgetItem(['',"Name"])
 		widget.setHeaderItem(header)
 
@@ -279,8 +285,8 @@ class QCustomDelegate (QtGui.QItemDelegate):
 if __name__=='__main__':
 	from qshot.core import Application
 	class App(Application):
-		_app_id_2018 = 'AssetListDemo'
-		project = {'code': 'kutoppen'}
+		id_2018 = (qshot.__id2__, 'AssetSideBarDemo')
+		project = {'code': 'sabeltann'}
 		_gui_settings = {'multi_select': True,
 		                 'sidebar_show_debug_buttons': qshot.DEV,
 		                 'sidebar_show_workspace_combo': False}
@@ -289,7 +295,7 @@ if __name__=='__main__':
 	app = App()
 	widget = SideBar(None, App())
 	widget.resize(400, 800)
-	widget.assetList.load('elias')
+	widget.assetList.load('sabeltann')
 	app.window = widget
 	app.gui.apply_dark_scheme()
 

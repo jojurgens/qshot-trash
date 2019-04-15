@@ -180,9 +180,10 @@ class LoadManager(object):
 		if sourcedata is None:
 			self.page.infoPanel.clear()
 		else:
-			if hasattr(self.page, 'noteApp') and sourcedata:
-				self.page.noteApp.set_context(sourcedata, refresh_gui=False)
-				notes = self.page.noteApp.context.notes
+			if sourcedata:
+				noteApp = self.page.noteApp()
+				noteApp.set_context(sourcedata, refresh_gui=False)
+				notes = noteApp.context.notes
 			else:
 				notes = []
 			self.page.infoPanel.load(sourcedata, notes)
@@ -640,7 +641,7 @@ class EntityPage(object):
 		page.sidebar.gui.clearGuiFilters()
 		page.sidebar.accordions['seqlist'].setShowClearButton(True, repaint=True)
 
-		page.sidebar.boxes['seqlist'].content.selectEntListShit(sequences)
+		page.sidebar.boxes['seqlist'].content.selectSequences(sequences)
 		filters = page.getPageFilters('load')
 		page.loadManager.gigaLoad(caller='setSelectedSequences')
 		if shot_ids:
@@ -651,6 +652,7 @@ class EntityPage(object):
 			#modelIndexes = page.pageGrid.VIEW.getSelectedIndexes()
 
 	def setUrl(self, url):
+		qshot.RAISE_HELL('setUrl')
 		sbar = self.sidebar
 		if not sbar or not hasattr(sbar, 'customSearch'):
 			return
@@ -1302,10 +1304,14 @@ class EntityPage(object):
 		if self.rightPane:
 			return self.rightPane.tabs.get('Movie')
 
-	def noteApp(self, lazy=False):
+	def noteApp(self):
 		panel = self.notePanel()
+		app = None
 		if 'LazyWidget' not in str(panel):
-			return getattr(panel, 'NoteApp', None)
+			app = getattr(panel, 'NoteApp', None)
+		import qshot.entities.note.note_application as napp
+		isinstance(app, napp.NoteApplication) # Wing helper
+		return app
 
 	def _debug_info(self, detailed=True):
 		errlog = {'# pageType':    self.page_type,
