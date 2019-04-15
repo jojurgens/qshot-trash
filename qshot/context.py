@@ -35,8 +35,8 @@ class Context(object):
 			    c.HASH_TYPE: project[0],
 			    'code': str(project[1]),
 			    'id': project[2]}
-		elif project:
-			self.project = project
+		else:
+			self.project = self.entity['project']
 
 		if task and isinstance(task, list):
 			self.task = {
