@@ -158,11 +158,6 @@ def clickGridTest(window, clicks=100, doubleClick=False):
 	for x in range(int(h/rowHeight)):
 		rows_y.append(int(rows_y[-1]+rowHeight-5))
 
-	if qshot.QT_VERSION=='PySide':
-		from PySide.QtTest import QTest
-	else:
-		from PyQt4.QtTest import QTest
-
 	y = 0
 	for i in range(clicks):
 		if doubleClick:

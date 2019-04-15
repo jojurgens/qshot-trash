@@ -143,9 +143,12 @@ FISK FJERT KUK
 <p>&nbsp;</p>
 <p><img src="images/3.0/renderwindow.png" width="581" height="443" alt=""/></p>
 <p>Added a window that shows render info about the selected versions</p>
+<p><img src="images/3.0/rename_tabs.png" width="173" height="159" alt=""/></p>
+<p>Made it possible to rename and delete page tabs</p>
 <p>&nbsp;</p>	
 
-<div  style="font-size:10px; margin-left:60px; margin-right:70px; padding-right:20px; background-color:rgb(60,70,70)"><br>
+<div  style="font-size:11px; margin-left:60px; margin-right:70px; padding-right:20px; background-color:rgb(60,70,70)"><br>
+
 
 <p><strong>TaskStatus</strong></p>
 <ul>
@@ -158,16 +161,27 @@ FISK FJERT KUK
 <li>Fix grid selection</li>
 <li>Option to not show details/history panel on TaskStatus shot tabs</li>
 <li>Moved old task_status into new package as gui_asset.py</li>
+<li>Use same task steps on Knutsen2 as on Sabeltann; added sequence steps</li>
 </ul>
-<p><strong>GUI</strong></p>
+<p><strong>Gui</strong></p>
 <ul>
 <li>SideBar SeqList - menu for selecting by seq type</li>
+<li>Delete/rename PageSet tabs</li>
+<li>DialogManager</li>
 <li>Cleanup subtab <code>loadPanel()</code> methods - all take parentPageData as argument</li>
 <li>Cleanup subtabs <code>loadVisibleTabs()</code> - avoid new loads all the time. Simplified args</li>
 <li>Paint unknown statuses, without text offset</li>
 <li>Removed <code>spinBox.interpretText()</code> from <code>SpinBoxDelegate</code> - may have been deprecated by Qt?</li>
 <li>Avoid Render page fail when importing Qube fails</li>
 <li>Fix sorting of TaskStepColumn - Confusing ordering/weights for steps with same name on different entity types (for example anim on Take and Shot)</li>
+<li>Auditing columns, nicely formatted thumbnail data column</li>
+<li>Thumbnail id subfolders</li>
+<li>Merged multiple functions for adding data to versions (paths, html summary data, parent shots etc)</li>
+<li>Restored tabtabtab Completer</li>
+<li>Removed experimental Qload subtab. It’s suuper crashy</li>
+<li>Set context on page; use entity.project on Context if project not passed</li>
+<li>Clean signals - removed <code>somethingHappened</code>; PageSet emits signals from subpages</li>
+<li>Deleted switch between new and old style <code>Page.__init__</code> - _refactor_page_constructor</li>
 </ul>
 <p><strong>Qube/render</strong></p>
 <ul>
@@ -187,6 +201,8 @@ FISK FJERT KUK
 <li>Better mail error handling</li>
 <li>Removed Version._id_passes</li>
 <li>Added <code>Sequence.sequence_type</code></li>
+<li>Deleted <code>api.version.get_path()</code> - only use projectpaths.version_path</li>
+<li>Repair config_page.py</li>
 </ul>
 <p><strong>Maya fixes</strong></p>
 <ul>
@@ -200,6 +216,10 @@ FISK FJERT KUK
 <li>Copy xgen files; added <code>SnapShot.extra_files</code> list</li>
 <li>Sabeltann snapshot fix - From September to December 2018 on Sabel, publishevents weren’t registered on shots, so need to look for them in the actual snapshot folder</li>
 <li><code>create_asset_step_files()</code> tweaks</li>
+<li>Store QPublish message with PublishEvents</li>
+<li>PublishEvent thumbnail fix - put in project folder and have subfolders for every 1000 id</li>
+<li>Show save prompt when registering files (Removed svnSave)</li>
+<li>Store QPublish message with PublishEvents</li>
 </ul>
 <p><strong>Debug</strong></p>
 <ul>
@@ -208,7 +228,13 @@ FISK FJERT KUK
 <li>Avoid errors in Qshot gui when qb can’t be imported</li>
 <li>What’s up with idiotic <code>lazy</code> argument to qshot.Command?</li>
 <li>Don’t attach errorlogger by default when starting apps</li>
-</ul><br>
+</ul>
+
+
+
+
+
+
 
 </div>	
 <h1 id="qshot-276">Qshot 2.7.7</h1>

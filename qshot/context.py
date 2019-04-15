@@ -377,7 +377,12 @@ def _extract_from_path(path, errors='strict', entity=True, step=True, tasks=Fals
 		else:
 			return None, None if step else None
 
-	entity = find_one(entity_type, projectname=project, code=entity, map_entity=True)
+	try:
+		entity = find_one(entity_type, projectname=project, code=entity, map_entity=True)
+	except qshot.exc.FindOneError:
+		raise qshot.exc.FindOneError("Found no asset named '%s' in project %s"
+		                             % (entity_type.lower(), entity, project))
+
 	#if not entity:
 	#	raise ArithmeticError('Could not resolve entity from path %s' % path)
 

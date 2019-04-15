@@ -79,8 +79,12 @@ class HtmlBoxDelegate(delegates_filmstrip_load.ThumbnailBaseClass):
 		#item, colConfig, rowSourceData, filmstrip, thumbnail = _getData(self, index)
 		itemX, colConfigX, rowDataX, cellDataX, filmstrip, thumbnail \
 		    = delegates_filmstrip._getData(self, index)
-
-		if itemX.isGroupingRow:
+		if itemX is None:
+			#This happened with ClickTest in Maya.
+			# Can't remember to have seen it elsewhere
+			self.paintBackground(painter, option, index, colConfigX)
+			return
+		elif itemX.isGroupingRow:
 			return self.paintGroupRow(painter, option, index)
 
 		self._TIMING['calls'] += 1

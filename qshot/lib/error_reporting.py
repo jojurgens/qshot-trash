@@ -137,7 +137,7 @@ def get_maya_info():
 	    'maya_scene': p.sceneName(),
 	    'qscripts_version': qscripts.__version__,
 	    'studio_version': studio.__version__,
-	    'user': os.getenv('USERNAME', os.getenv('USER')).__version__
+	    'user': os.getenv('USERNAME', os.getenv('USER'))
 	}
 	return data
 

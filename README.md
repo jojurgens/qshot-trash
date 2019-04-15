@@ -3,8 +3,91 @@ qshot
 
 The pipeline that ate Tokyo
 
-3.0 beta 46 fixes
--------------------
+
+3.0 beta 47
+================
+
+**TaskStatus**
+  * TaskStatus window works with Sabeltann, Knutsen
+  * Signals from TaskStatus gui to Qshot gui - set task status filters
+  * Load Elias db snapshots from qfile01/qarchive02
+  * Removed functionality for preserving collapsed groups when reloading
+  * Fixed TaskStatus history loading
+  * Status column class
+  * Fix grid selection
+  * Option to not show details/history panel on TaskStatus shot tabs
+  * Moved old task_status into new package as gui_asset.py
+  * Use same task steps on Knutsen2 as on Sabeltann; added sequence steps
+
+**Gui**
+  * SideBar SeqList - menu for selecting by seq type
+  * Delete/rename PageSet tabs
+  * DialogManager
+  * Cleanup subtab `loadPanel()` methods - all take parentPageData as argument
+  * Cleanup subtabs `loadVisibleTabs()` - avoid new loads all the time. Simplified args
+  * Paint unknown statuses, without text offset
+  * Removed `spinBox.interpretText()` from `SpinBoxDelegate` - may have been deprecated by Qt?
+  * Avoid Render page fail when importing Qube fails
+  * Fix sorting of TaskStepColumn - Confusing ordering/weights for steps with same name on different entity types (for example anim on Take and Shot)
+  * Auditing columns, nicely formatted thumbnail data column
+  * Thumbnail id subfolders
+  * Merged multiple functions for adding data to versions (paths, html summary data, parent shots etc)
+  * Restored tabtabtab Completer
+  * Removed experimental Qload subtab. It's suuper crashy
+  * Set context on page; use entity.project on Context if project not passed
+  * Clean signals - removed `somethingHappened`; PageSet emits signals from subpages
+  * Deleted switch between new and old style `Page.__init__` - _refactor_page_constructor
+
+**Qube/render**
+  * More efficient version/render sync
+  * Added *qube/_qube_bootstrap.py*
+  * Run connect versions/renderjobs on jobs updated after given date
+
+**Paths/File management**
+  * Cleanup purge frames/ass script, works in Qshot 3
+  * Use path_root for realz when resolving version paths
+  * Moved Search/Replace Paths action, added to Version page
+
+**API**
+  * Disable Rollbar reporting in find_dupe_tasks() - won't work on Stasjon70 (the batch machine)
+  * Better mail error handling
+  * Removed Version._id_passes
+  * Added `Sequence.sequence_type`
+  * Deleted `api.version.get_path()` - only use projectpaths.version_path
+  * Repair config_page.py
+
+**Maya fixes**
+  * Merge Maya branch into dev (3.0-Maya-beta15)
+  * Qload - takin' out the trash
+  * Takin' out the trash - Removed experiment with command methods on App, or App.cmd > AppCommands
+  * Env var `BLAST_TO_OUTPUT` - playblast to output folder. Not in use yet
+  * Don't load unloaded references by default
+  * Hud fixes
+  * Specify aspect ratio with `ASPECT_RATIO` env var
+  * Copy xgen files; added `SnapShot.extra_files` list
+  * Sabeltann snapshot fix - From September to December 2018 on Sabel, publishevents weren't registered on shots, so need to look for them in the actual snapshot folder
+  * `create_asset_step_files()` tweaks
+  * Store QPublish message with PublishEvents
+  * PublishEvent thumbnail fix - put in project folder and have subfolders for every 1000 id
+  * Show save prompt when registering files (Removed svnSave)
+  * Store QPublish message with PublishEvents
+
+**Debug**
+  * ErrorLogger - print traceback on errors caught
+  * ErrorLogger cleaning
+  * Avoid errors in Qshot gui when qb can't be imported
+  * What's up with idiotic `lazy` argument to qshot.Command?
+  * Don't attach errorlogger by default when starting apps
+
+2.7.8
+================
+* TaskStatus fixes
+* Much improved status groups - use lists of Status instances.
+  Use same code for taskfilters and TaskStatus window
+* Avoid Render page fail when importing Qube fails
+* SideBar SeqList - menu for selecting by seq type
+* Better mail error handling
+
 
 March 13, 2019
 * Make WishList a default status on all projects
@@ -21,7 +104,7 @@ March 13, 2019
 
 
 3.0 beta 46
--------------------
+================
 March 2019
 
 **GUI**
@@ -36,7 +119,7 @@ March 2019
 * Cleaned Task SideBar loading
 * Fixed auto-setting task filterbox height
 * Fixed `selectRowsById`
-* fixed loading Shot Details form
+* Fixed loading Shot Details form
 * Getting users by step is sloooow
 * Secret arg to SubTab loadPanel()
 * Qtray
@@ -50,7 +133,6 @@ March 2019
 * Cleanup Activity batch_update - gonna make cron tasks
 * Started send_publish_mail.py
 * Fixed filtering versions by shots/tasks
-* Fixed filtering versions by shot tasks
 * Getting users by step is sloooow
 * qshot.config.gui
 * Cleanup qshot.config.debug2/beta
@@ -171,7 +253,6 @@ January 2019
 * Removed MovieDrop, Hiero scripts
 * Moved help/tooltips
 * Thumbnail Party
-
 
 2.7.6
 ================
