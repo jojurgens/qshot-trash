@@ -36,7 +36,7 @@ class TABNAMES:
 # goddamn circular import - fix later
 SPACE = 0
 _GALLERY = qshot.constants.GALLERY
-_SPLITTABWIDGET = qshot.QT_VERSION != 'PyQt5'
+_SPLITTABWIDGET = qshot.EXECUTABLE != 'maya'
 
 if _SPLITTABWIDGET:
 	from qshot.qt.widgets.splitTabWidget import SplitTabWidget, _TabWidget
