@@ -169,7 +169,8 @@ class Controller(QtCore.QObject):
 		self.boxView = None
 
 		self._widgets = {'viewButtons': None,
-		                 'toolBar': None}
+		                 'toolBar': None,
+		                 'copyDataDialog': []}
 
 		self.gridConfig = {
 			'acceptDropXXX': acceptDropXXX,
@@ -735,8 +736,12 @@ class Controller(QtCore.QObject):
 		return self._toolBar
 
 	def exportGridData(self, view, visibleOnly=False, selectedOnly=False, setClipboard=True):
+		import weakref
 		import qshot.qgrid2.stuff.copy_data as copy_data
 		reload(copy_data)
-		copy_data.exportGridData(self, copyColumns=None, visibleOnly=False,
-		                         selectedOnly=False, setClipboard=True,
-		                         selectColumns=True)
+		dialog = copy_data.exportGridData(self, copyColumns=None, visibleOnly=False,
+		                                  selectedOnly=False, setClipboard=True,
+		                                  selectColumns=True, deleteLater=True)
+		self._widgets['copyDataDialog'].append(weakref.proxy(dialog))
+		return dialog
+
