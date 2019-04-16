@@ -667,9 +667,13 @@ class EntityPage(object):
 	def __setPageContext(self, entities):
 		# Testing this for now to figure out how to use it
 		if qshot.DEV:
-			from qshot.context import Context
-			self.context = Context(entities[0])
-			self.app18.window.setWindowTitle(self.context.shortname())
+			if entities:
+				from qshot.context import Context
+				self.context = Context(entities[0])
+				self.app18.window.setWindowTitle(self.context.shortname())
+			else:
+				self.app18.window.setWindowTitle('')
+				self.context = None
 
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------

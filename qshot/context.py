@@ -29,14 +29,26 @@ class Context(object):
 			raise TypeError('entity')
 		else:
 			self.entity = entity
+		self.entity_type = self.entity['entity_type']
 
-		if project and isinstance(project, list):
-			self.project = {
-			    c.HASH_TYPE: project[0],
-			    'code': str(project[1]),
-			    'id': project[2]}
+		if self.entity_type=='Project':
+			self.project = None
+		elif project:
+			if isinstance(project, list):
+				self.project = {
+					c.HASH_TYPE: project[0],
+					'code': str(project[1]),
+					'id': project[2]}
+			elif isinstance(project, basestring):
+				raise TypeError('project is string')
+			else:
+				self.project = project
 		else:
-			self.project = self.entity['project']
+			try:
+				self.project = self.entity['project']
+			except KeyError:
+				qshot.RAISE_HELL('project not passed to context')
+				self.project = None
 
 		if task and isinstance(task, list):
 			self.task = {
@@ -62,7 +74,6 @@ class Context(object):
 			path = os.path.normpath(path).replace('\\','/')
 
 		# 2018-02-07
-		self.entity_type = self.entity['entity_type']
 		for key, item in {'entity': self.entity, 'project': self.project,
 		                  'task': self.task, 'version': self.version}.items():
 			if item:
@@ -71,8 +82,15 @@ class Context(object):
 				setattr(self, key, sdict(**item))
 
 		# Snapshot hacks
-		if 'path_root' in self.project:
-			self.project_root = Path(self.project['path_root']).fslash
+		if self.entity_type=='Project':
+			project_root = self.entity.get('path_root')
+		elif self.project:
+			project_root = self.project.get('path_root')
+		else:
+			project_root = ''
+
+		if project_root:
+			self.project_root = Path(project_root).fslash
 			if self.project_root.endswith('/'):
 				self.project_root = self.project_root[-1]
 			self.dirpath_relative = Path(path).parent.fslash.replace(self.project_root+'/','')
@@ -100,9 +118,10 @@ class Context(object):
 
 		#-----------------------------------------------------------------------
 		self._ID = {
-	        'project': ['Project', self.project['code'], int(self.project['id'])],
 	        'entity':  [self.entity_type, self.entity['code'],
 	                    int(self.entity['id']) if self.entity['id'] else None]}
+		if not self.entity_type=='Project':
+			self._ID['project'] = ['Project', self.project['code'], int(self.project['id'])]
 		if self.task:
 			self._ID['task'] = ['Task', self.task['code'], int(self.task['id']), self.task['step']]
 			self._ID['step'] = self.task['step']
@@ -131,7 +150,8 @@ class Context(object):
 		if self.entity_type=='Assetfile':
 			text = 'Gallery %s - (%i)' % (self.entity.path_origin, self.entity.id)
 		else:
-			text = '%s %s/%i' % (self.entity_type, self.entity['code'], self.entity['id'])
+			#id may be None when this is called with ProjectFile from QLoad
+			text = '%s %s/%s' % (self.entity_type, self.entity['code'], self.entity['id'])
 		if self.project:
 			text += ' (%s)' % self.project['code']
 		if self.step:
@@ -497,6 +517,9 @@ def context_from_path(path, caller='', errors='strict'):
 	return context
 
 def _test():
+
+	project_context = Context(['Project', u'elias', 1001])
+
 	context = Context(['Asset', u'storeblink', 6632],
 	                  ['Project', u'elias', 1001],
 	                  step='look',
