@@ -397,6 +397,13 @@ class _DragDropMixin(QtCore.QObject):
 			thumbnails = [t % 128 for t in thumbnails if t]
 
 		thumb1 = QImage(thumbnails[0])
+
+		# Maya fail - https://github.com/qvistenanimation/qshot/issues/93
+		##TypeError: 'PySide2.QtGui.QImage.scaled' called with wrong argument types:
+		##	PySide2.QtGui.QImage.scaled(int, int, int)
+		##	Supported signatures:
+		##	PySide2.QtGui.QImage.scaled(PySide2.QtCore.QSize, PySide2.QtCore.Qt.AspectRatioMode = Qt.IgnoreAspectRatio, PySide2.QtCore.Qt.TransformationMode = Qt.FastTransformation)
+		##	PySide2.QtGui.QImage.scaled(int, int, PySide2.QtCore.Qt.AspectRatioMode = Qt.IgnoreAspectRatio, PySide2.QtCore.Qt.TransformationMode = Qt.FastTransformation)
 		thumb1 = thumb1.scaled(128, 96, Qt.IgnoreAspectRatio|Qt.SmoothTransformation)
 
 		count = len(thumbnails)

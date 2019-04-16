@@ -410,6 +410,8 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 
 		if childItem.__class__.__name__ not in ('TreeItem','RootItem','GroupItem'):
 			"""
+			Maya fail - https://github.com/qvistenanimation/qshot/issues/93
+
 			2019-03-10:
 			TypeError: childItem is <type 'dict'> - not instance of TreeItem
 			           {'_cache': {'QBrush': None, 'QColor': None},
@@ -417,6 +419,9 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 			           'dark': True,
 			           'hsv': [218, 115, 104],
 			           'hsv_dark': [218, 115, 104]...
+
+			2019-04-19:
+			TypeError: childItem is <class 'sqlalchemy.event.base.DDLEventsDispatch'> - not instance of TreeItem
 			"""
 			raise TypeError("childItem is %s - not instance of TreeItem" % type(childItem))
 
@@ -428,8 +433,11 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 
 		if not parentItem:
 			if qsconfig.debug2.printInvalidParentItem and not qgrid_config.MODELTEST:
-				print '_TreeModelCore.parent() - invalid parentItem'
+				qshot.RAISE_HELL('_TreeModelCore.parent() - invalid parentItem')
 
+		if parentItem is None:
+			# Maya fail - https://github.com/qvistenanimation/qshot/issues/93
+			raise TypeError('parentItem is None')
 		return self.createIndex(parentItem.childNumber(), 0, parentItem)
 
 	if _UGLY_OLD_GETITEM_METHOD:
