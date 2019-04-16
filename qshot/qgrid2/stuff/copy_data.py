@@ -63,8 +63,12 @@ class ColumnListWidget(XListWidget):
 			   '_html_summary_' in code]):
 				continue
 
-			item = XListWidgetItem(c.nicename)
-			item.setData(1, c)
+			item = XListWidgetItem(c.nicename, self)
+			# Setting ColumnConfig instances as XListWidgetItem's data causes
+			# instant crashing in Maya, so use dict only
+			columnData = c.__dict__.copy()
+			columnData.pop('gridConfig')
+			item.setData(1, columnData)
 			widget.addItem(item)
 			self.items.append(item)
 			if code in visibleColumns or code in force:
@@ -164,7 +168,6 @@ def exportGridData(grid, copyColumns=None, visibleOnly=True, selectedOnly=False,
 
 	if selectColumns and not copyColumns:
 		dialog = ColumnsDialog(grid.VIEW, allRows[0]['entity_type'],
-		                       allRows[0]['project_id'],
 		                       selectedOnly)
 
 		def callback(selectedOnly, columns):
@@ -184,12 +187,12 @@ def exportGridData(grid, copyColumns=None, visibleOnly=True, selectedOnly=False,
 		dialog.exec_()
 
 def doCopy(columns, sourceData, setClipboard=True):
-	headers = [c.nicename for c in columns]
+	headers = [c['nicename'] for c in columns]
 	rows = []
 	for row in sourceData:
 		data = []
 		for colConfig in columns:
-			c = colConfig.code
+			c = colConfig['code']
 			if c not in row:
 				value = '?'
 			else:
