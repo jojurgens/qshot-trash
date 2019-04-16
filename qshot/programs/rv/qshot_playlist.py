@@ -247,7 +247,7 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 			playback_shots.append({
 			    '_entity': e,
 			    '_version':e,
-			    'code':    e['shot']['code'],
+			    'code':    e['code'],
 			    'cut_in':  e['source_in'],
 			    'cut_out': e['source_out'],
 			    'source':  e['source_path'] if BETA else e['path_proxy'],# 2.4
