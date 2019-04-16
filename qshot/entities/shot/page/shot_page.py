@@ -57,7 +57,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			step = page_settings['step']
 
 		if page_settings:
-			self.set_step(STEP)
+			self.set_step(step)
 		else:
 			self.set_step()
 

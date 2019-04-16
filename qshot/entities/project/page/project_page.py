@@ -116,7 +116,7 @@ class Page(entity_page.EntityPage):
 		if not self.details:
 			if self.rightPane:
 				# ugly hack, but this page will be rewritten anyway, so don't bother
-				self.details = self.rightPane.tabs['Fuxk UO']
+				self.details = self.rightPane.tabs.get('Fuxk UO')
 		if not self.details:
 			return
 
