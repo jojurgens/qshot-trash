@@ -120,13 +120,17 @@ class Context(object):
 		self._ID = {
 	        'entity':  [self.entity_type, self.entity['code'],
 	                    int(self.entity['id']) if self.entity['id'] else None]}
-		if not self.entity_type=='Project':
+		if self.project and self.entity_type != 'Project':
 			self._ID['project'] = ['Project', self.project['code'], int(self.project['id'])]
+		else:
+			self._ID['project'] = None
+
 		if self.task:
 			self._ID['task'] = ['Task', self.task['code'], int(self.task['id']), self.task['step']]
 			self._ID['step'] = self.task['step']
 		else:
 			self._ID.update({'task':[], 'step':''})
+
 		if self.version:
 			self._ID['version'] = ['Version', self.version['code'], int(self.version['id'])],
 		else:
