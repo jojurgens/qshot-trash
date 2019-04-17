@@ -139,6 +139,11 @@ def _main():
 
 if __name__=='__main__':
 	args  = sys.argv[1:]
+	import qshot.loggers2
+	qshot.loggers2.addStdoutHandler(format_template='%(name)s - %(lineno)s : '
+	                                '%(funcName)s - %(message)s (%(levelname)s) -  %(pathname)s')
+	qshot.loggers2.setLevel(qshot.loggers2.NAG2)
+
 	if 'profile' in args or 'snake' in sys.argv:
 		if 'profile' in args or 'snake' in args:
 			import cProfile

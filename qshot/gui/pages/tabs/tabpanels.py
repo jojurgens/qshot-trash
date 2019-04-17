@@ -108,7 +108,7 @@ class QloadTab(PagePanel):
 		import qshot.apps.published.published_window as qload_window
 
 		app, window = qload.launch(self, show=False)
-		isinstance(window, qload_window.PublishedWindow)
+		assert isinstance(window, qload_window.PublishedWindow)
 
 		self.qloadApp = app
 		self.qloadWindow = window
