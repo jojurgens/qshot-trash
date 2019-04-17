@@ -405,8 +405,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			func(secretArg='strutsetryne', **kwargs)
 
 		for tab in visibleTabs:
-			if (not force
-			    and self._lastLoadArgs == getattr(tab, '_lastLoadArgs', None)):
+			if self._lastLoadArgs == getattr(tab, '_lastLoadArgs', None): # and not force
 				# Don't load when already loaded
 				self._log.nag('tabPanel already loaded with current data, skipping')
 				continue
@@ -418,7 +417,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			page_type = self.SUBTAB_ARGS['page_type']
 
 			if TABNAMES.explore in tabName :
-				DO_LOAD(tab.loadPanel, page_type=page_type, parentPageData=data)
+				DO_LOAD(tab.loadPanel, page_type=page_type, what='', parentPageData=data)
 
 			elif page_type=='Task' and tabName=='Version':
 				# Task > Version
