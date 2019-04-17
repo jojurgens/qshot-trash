@@ -5,6 +5,7 @@ from qshot import constants as c
 from qshot import Path, sdict
 from  qshot.core.exceptions import ArgumentError
 import qshot.projectpaths.assetpath2 as ap2
+import qshot.sql.schema
 
 
 class Context(object):
@@ -47,7 +48,8 @@ class Context(object):
 			try:
 				self.project = self.entity['project']
 			except KeyError:
-				qshot.RAISE_HELL('project not passed to context')
+				if 'project' in qshot.sql.schema.SCHEMA[self.entity_type]:
+					qshot.RAISE_HELL('project not passed to context')
 				self.project = None
 
 		if task and isinstance(task, list):

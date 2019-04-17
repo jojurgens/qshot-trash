@@ -196,10 +196,10 @@ if 1:
 			return
 
 		sourceData = selectedRowsData[0]
-		self.appx.set_context(**sourceData['context_data'])
+		self.appx.set_context(secret_argument=666, **sourceData['context_data'])
 
 		actions._set_actions_enable(self, sourceData)
-		
+
 		# what kind of AMAZING mess is this. Passing the main page to
 		# `loadSnapshotList` and then loading it from THERE
 	 	loadSnapshotList(self, sourceData, publishPage,

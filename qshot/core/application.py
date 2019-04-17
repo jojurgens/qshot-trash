@@ -253,7 +253,7 @@ class Application(object):
 				##	project = 'kutoppen'
 				self.project = self.cache.projects.get(project)
 
-			self.set_context(self.project)
+			self.set_context(self.project, secret_argument=666)
 			self.preferences2018.set_preference_value(prefconst.PROJECT,
 				                                      self.project._HASH)
 			return self.project
