@@ -355,16 +355,11 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		if self.width() > 100 or self.height() > 100:
 			self.loadVisibleTabs(**self._lastLoadArgs)
 
-	def loadVisibleTabs(self, data=None, what='',
-	                    caller='', tabPanel=None, force=False, **deprecated_args):
-		self._lastLoadArgs = {'data': data, 'what': what}
+	def loadVisibleTabs(self, data=None, tabPanel=None, **deprecated_args):
+		self._lastLoadArgs = {'data': data}
 		if deprecated_args:
 			qshot.RAISE_HELL('Deprecated args passed to EntityTabWidget.loadVisibleTabs(): %s'
 			                 % (deprecated_args))
-		if what:
-			qshot.RAISE_HELL('`what` passed to EntityTabWidget.loadVisibleTabs(): %s'  % what)
-		if caller or tabPanel or force:
-			qshot.RAISE_HELL('`caller or tabPanel or force` passed to EntityTabWidget.loadVisibleTabs(): %s'  % what)
 
 		if data:
 			self._log.info('loadVisibleTabs for {entity_type}/{code} ({id})'.format(**data[0]))
@@ -394,7 +389,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			self._log.nag('No data; abort EntityTabWidget.load')
 			return
 
-		self._log.debug('len(data)=%s, what=%s' % (len(data), what))
+		self._log.debug('len(data)=%s' % len(data))
 
 		if LOAD_FIRST: # Load only the first selected entity - dbconfig
 			loadData = [data[0]]
@@ -423,7 +418,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			page_type = self.SUBTAB_ARGS['page_type']
 
 			if TABNAMES.explore in tabName :
-				DO_LOAD(tab.loadPanel, page_type=page_type, parentPageData=data, what=what)
+				DO_LOAD(tab.loadPanel, page_type=page_type, parentPageData=data)
 
 			elif page_type=='Task' and tabName=='Version':
 				# Task > Version
