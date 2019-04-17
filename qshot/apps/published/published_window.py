@@ -256,16 +256,16 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.appx.clear_context()
 		self.fileList.clear()
 
-	def context_change_does_everything(self, what, **kwargs):
-		"""Refactoring so that all context changing and filelist loading happens from one place"""
+	def setContext(self, what, **kwargs):
 		if what=='assetListSelectionChanged':
 			entities = kwargs['entities']
 			if entities:
+				print('\nSelected %s' % entities[0]['code'])
 				if len(entities)==1:
 					self.currentEntity = self.appx.find_one(entities[0]['entity_type'],
 						                                   id=entities[0]['id'],
 					                                       map_entity=False)
-					self.appx.set_context(None)
+					self.appx.set_context(None, secret_argument=666)
 					self.windowLoadFiles([self.currentEntity])
 				else:
 					self.clear_context()
@@ -291,21 +291,20 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			# load the relevant  stuff
 			entities = load.load_custom_filelist(self)
 		else:
-			self.context_change_does_everything('assetListSelectionChanged',
-			                                    entities=entities)
-
+			self.setContext('assetListSelectionChanged', entities=entities)
 
 	def _onAssetListClicked(self, widget, item, column):
 		"""
 		Called when selection is changed in the sidebar's Asset list. Clears or
 		loads the FileList and subtabs"""
 		# Dude, are you shitting me? We have TWO Methods for this? (see above)
+		qshot.RAISE_HELL('_onAssetListClicked')
 		self._log.debug('')
 		if item:
 			key = item.data(1, Qt.EditRole)
 
 			if not key:
-				self.context_change_does_everything('assetListClicked-clear')
+				self.setContext('assetListClicked-clear')
 				return
 
 			if qshot.PYSIDE1:
@@ -314,9 +313,9 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 			# refetch the asset from db, since it may have changed since the asset toc list was loaded
 			ent_id = widget.listWidget.lazyAssModelHack[key]['id']
-			self.context_change_does_everything('assetListClicked', ent_id=ent_id)
+			self.setContext('assetListClicked', ent_id=ent_id)
 		else:
-			self.context_change_does_everything('assetListClicked-clear')
+			self.setContext('assetListClicked-clear')
 
 	def _onFileListFiltersChanged(self):
 		self._log.debug('')
