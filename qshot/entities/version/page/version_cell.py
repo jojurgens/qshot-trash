@@ -17,7 +17,7 @@ _COLORS = {
 
 import qshot.loggers2
 _LOGNAME = qshot.loggers2.getLogName(__file__)
-NAG = qshot.loggers2.annoying_logging['Version.cell']
+NAG = qshot.config.debug2.ANNOYING_LOGGING['Version.cell']
 
 class VersionErrorsColumn(qgrid_columns.Column):
 	_defaults = {

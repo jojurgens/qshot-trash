@@ -42,12 +42,12 @@ Signal = QtCore.Signal
 import qshot.loggers2 as _loggers
 _LOGGING = False
 _CRAZY_LOGGING = False
+_fake_logger = _loggers.FakeLogger()
 
 if __name__=='__main__':
-	import qshot.loggers2 as _log
-	LOG = _log.getLogger('qshot.splittab', 1)
-	_log.setLevel(1)
-	_log.addSocketHandler(LOG)
+	LOG = _loggers.getLogger('qshot.splittab', 1)
+	_loggers.setLevel(1)
+	_loggers.addSocketHandler(LOG)
 
 
 class SplitTabWidget(QtGui.QSplitter):
@@ -74,7 +74,7 @@ class SplitTabWidget(QtGui.QSplitter):
 	_HS_OUTSIDE = -7
 
 	_log = (_loggers.getLogger('qshot.splittab.SplitTabWidget')
-		    if _LOGGING else _loggers._fake_logger)
+		    if _LOGGING else _fake_logger)
 
 	def __init__(self, parent, objectName='SplitTabWidget'):#jj
 		""" Initialise the instance. """
@@ -864,7 +864,7 @@ class _TabWidget(QtGui.QTabWidget):
 	_active_icon = None
 
 	_log = (_loggers.getLogger('qshot.splittab._TabWidget')
-		    if _LOGGING else _loggers._fake_logger)
+		    if _LOGGING else _fake_logger)
 
 	def __init__(self, root, objectName='', *args):
 		""" Initialise the instance. """
@@ -970,7 +970,7 @@ class _DragableTabBar(QtGui.QTabBar):
 	mouseReleased = QtCore.Signal(object)
 
 	_log = (_loggers.getLogger('qshot.splittab._DragableTabBar')
-		    if _LOGGING else _loggers._fake_logger)
+		    if _LOGGING else _fake_logger)
 
 	def __init__(self, root, parent):
 		""" Initialise the instance. """
@@ -1086,7 +1086,7 @@ class _DragState(object):
 	""" The _DragState class handles most of the work when dragging a tab. """
 
 	_log = (_loggers.getLogger('qshot.splittab._DragState')
-		    if _LOGGING else _loggers._fake_logger)
+		    if _LOGGING else _fake_logger)
 
 	def __init__(self, root, tab_bar, tab, start_pos):
 		""" Initialise the instance. """

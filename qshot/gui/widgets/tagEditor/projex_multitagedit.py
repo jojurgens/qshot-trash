@@ -26,8 +26,8 @@ X_COLOR = (181, 209, 244)
 COPY_PASTE_TAGS = False
 
 LOGGING = True
-from qshot.loggers import register_logger, get_logname
-_LOGNAME = get_logname(__file__)
+from qshot.loggers2 import getLogger, getLogName
+_LOGNAME = getLogName(__file__)
 
 nativestring = unicode
 from qshot.qt.QtCore import Signal, Slot, Property
@@ -93,7 +93,7 @@ class XMultiTagItem(QListWidgetItem):
 
 class XMultiTagCreateItem(QListWidgetItem):
     """An empty QListWidgetItem for typing into. instanced by XMultiTagEdit.createItem()"""
-    _log = register_logger('XMultiTagCreateItem')
+    _log = getLogger('XMultiTagCreateItem')
     def __eq__(self, other):
         return id(self) == id(other)
 
@@ -232,7 +232,7 @@ class XMultiTagDelegate(QItemDelegate):
 class XMultiTagEdit(XListWidget):
     tagCreated = Signal(str)
     tagRemoved = Signal(str)
-    _log = register_logger('XMultiTagEdit')
+    _log = getLogger('XMultiTagEdit')
 
     def __init__( self, parent = None ):
         super(XMultiTagEdit, self).__init__(parent)

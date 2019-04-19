@@ -58,6 +58,7 @@ _FORCE_PROJECT = False
 
 EVENTLOG_LOGGING = False
 CRAZY_LOGGING = EVENTLOG_LOGGING or False
+
 if EVENTLOG_LOGGING:
 	import qshot.loggers2 as loggers
 	log = loggers.getLogger('qshot.api.sql.events')

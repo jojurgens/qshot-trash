@@ -173,8 +173,6 @@ def replace_sessions(caller='', print_=True, exception=None):
 
 	# Remove saved user from LoggedInUser, since it belongs to an expired session?
 	qshot.LoggedInUser.clear()
-
-
 	return session.SESSION
 
 
@@ -440,20 +438,6 @@ def format_query(statement, bind=None, pretty=True):
 
 	http://sqlformat.org/
 	"""
-
-##	class SwallowStdOut(object):
-##		def write(self, string):
-##			pass
-##		def close(self):
-##			pass
-##		def flush(self):
-##			pass
-##
-##	#stderr = sys.stderr
-##	#sys.stderr = SwallowStdOut
-##
-##	#rootLogger.setLevel(logging.INFO)
-
 	import warnings
 	from sqlalchemy import exc as sa_exc
 	from sqlalchemy.orm import Query
@@ -495,15 +479,6 @@ def format_query(statement, bind=None, pretty=True):
 
 		compiler = LiteralCompiler(dialect, statement)
 		text = compiler.process(statement)
-
-##	if 'jj' in __file__:
-##		rootLogger.setLevel(logging.DEBUG)
-##		socketHandler = logging.handlers.SocketHandler('localhost', 9020)
-##		rootLogger.addHandler(socketHandler)
-##	elif 'maya' in sys.executable:
-##		rootLogger.setLevel(logging.ERROR)
-##	else:
-##		rootLogger.setLevel(logging.INFO)
 
 	if 'SQLite' in str(dialect):
 		import model as m

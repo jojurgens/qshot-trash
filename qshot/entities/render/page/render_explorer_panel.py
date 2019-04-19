@@ -3,7 +3,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.widgets.stateful
 import qshot.gui.explorer.explorer_widget as explorer_widget
 import qshot.entities.render.render_reader as render_reader
-from qshot import loggers
+from qshot import loggers2 as loggers
 _LOGNAME = loggers.getLogName(__file__)
 
 

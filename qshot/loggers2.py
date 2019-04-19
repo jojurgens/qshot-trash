@@ -6,11 +6,7 @@ import traceback
 import logging
 import logging.handlers
 from logging import *
-from loggers import MAIN_TIMING
-
-from loggers import (annoying_logging, FakeLogger, _make_sidebar_loggers,
-                     _fake_logger, print_calls)
-from _timing import _time_load, timing, print_timing, TIMING_QUERY
+from _timing import _time_load, timing, print_timing, TIMING_QUERY, MAIN_TIMING
 
 DEBUG2 = logging.DEBUG + 5
 NOTICE = logging.INFO + 5
@@ -25,16 +21,6 @@ GLOBAL_LEVEL = DEBUG
 
 _NULLHANDLER = logging.NullHandler
 _FORMATTING_TEMPLATE = '%(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s'# (%(levelname)s)
-DISABLED_LEVELS = []
-
-##def _make_sidebar_loggers(name):
-##	from loggers import annoying_logging
-##	# backwards compatibility ugliness
-##	NAG     = annoying_logging['Sidebar-debug2']
-##	LOGALOT = annoying_logging['Sidebar-debug3']
-##	logger = getLogger(name)
-##	# _info, _debug, _debug2, _debug3
-##	return (logger.info, logger.debug, logger.nag, logger.nag2)
 
 class QshotLogger(logging.getLoggerClass()):
 	def __init__(self, name, level=logging.NOTSET):
@@ -215,7 +201,6 @@ def getLogger(name, level=0):
 		logger.setLevel(level)
 	LOGGERS[name] = logger
 	return logger
-register_logger= getLogger
 LOADLOG = getLogger('qshot.LOADING.load')
 
 def getLogName(path):
@@ -237,7 +222,6 @@ def getLogName(path):
 	#		path2 = path2.split('/%s/' % thing)[-1]
 	#		print '.'+thing+path2.replace('/','.')
 	return path2.replace('/','.')
-get_logname = getLogName
 
 def setLevel(level):
 	QSHOT_LOGGER.setLevel(level)
@@ -319,6 +303,29 @@ def calltime(treshold, log=None):
 
 # -----------------------------------------------------------------------------
 
+# Ugly old, mostly deprecated crap
+def _make_sidebar_loggers(name): # qshot only
+	from qshot.config.debug2 import ANNOYING_LOGGING
+	NAG     = ANNOYING_LOGGING['Sidebar-debug2']
+	LOGALOT = ANNOYING_LOGGING['Sidebar-debug3']
+	logger = getLogger(name)
+	return (logger.info, logger.debug, logger.nag, logger.nag2)
+
+class FakeLogger(object):
+	def debug(self, *x, **xx):
+		pass
+	def critical(self, *x, **xx): pass
+	def error(self, *x, **xx): pass
+	def info(self, *x, **xx): pass
+	def notice(self, *x, **xx): pass
+	def warn(self, *x, **xx): pass
+	def warning(self, *x, **xx): pass
+	def nag(self, *x, **xx): pass
+	def nag2(self, *x, **xx): pass
+	def exception(self, x): pass
+	def setLevel(self, x): pass
+# ------------------------------------------------------------------------------
+
 def _demo(log, prefix='', echo=True):
 	def log_stuff(log):
 		log.debug('debug message (%i)' %  DEBUG)
@@ -344,12 +351,6 @@ def _demo(log, prefix='', echo=True):
 	QSHOT_LOGGER.setLevel(CRITICAL)
 	log_stuff(log)
 	QSHOT_LOGGER.setLevel(DEBUG)
-
-	if echo:
-		print('\nWith WARN excluded')
-	DISABLED_LEVELS.append(WARN)
-	log_stuff(log)
-	del DISABLED_LEVELS[:]
 
 if __name__ == '__main__':
 	import time

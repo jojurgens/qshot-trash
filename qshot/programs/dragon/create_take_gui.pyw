@@ -77,7 +77,7 @@ import qshot.sm.gui.shotform_config as details_config
 import qshot.sm.gui.shotform as shotform
 
 IGNORE_AUDIO_DEBUG_HACKALOOBA = True
-import qshot.loggers as loggers
+import qshot.loggers2 as loggers
 _LOGNAME = loggers.getLogName(__file__)
 
 print 'imported modules: ', round(time.time()-tm, 3)
