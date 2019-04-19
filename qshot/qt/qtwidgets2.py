@@ -326,7 +326,7 @@ class TextBrowser(QtGui.QTextBrowser, Base):
 	def __init__(self, parent, **kwargs):
 		if 'value' in kwargs:
 			raise qshot.ArgumentError("'value' must be passed as 'richText' or 'plainText'")
-		QtGui.QSpinBox.__init__(self, parent)
+		QtGui.QTextBrowser.__init__(self, parent)
 		Base.__init__(self, **kwargs)
 
 class DialogButtonBox(QtGui.QDialogButtonBox, Base):

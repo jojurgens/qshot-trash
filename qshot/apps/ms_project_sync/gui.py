@@ -84,10 +84,10 @@ class MsSyncWindow(QtGui.QMainWindow):
 		self.setStatusBar(self.statusBar)
 
 		self.toolbar = ToolBar(self, self.appx)
-		self.toolbar.load.connect(lambda: self.load())
-		self.toolbar.filterRows.connect(lambda: self.filterRows())
-		self.toolbar.qsToMsButton.clicked.connect(lambda: self.filterRows())
-		self.toolbar.msToQsButton.clicked.connect(lambda: self.filterRows())
+		self.toolbar.load.connect(self.filterRows) # PySide OK
+		self.toolbar.filterRows.connect(self.filterRows) # PySide OK
+		self.toolbar.qsToMsButton.clicked.connect(self.filterRows) # PySide OK
+		self.toolbar.msToQsButton.clicked.connect(self.filterRows) # PySide OK
 		lay.addWidget(self.toolbar)
 
 		# Sync commands emitted from toolbar buttons
@@ -679,7 +679,7 @@ class ToolBar(QtGui.QWidget):
 		self.selectColumnCombo.addItems(checkBoxData)
 
 		self.w_changesOnly = QtGui.QCheckBox('Changes Only', self)
-		self.w_changesOnly.clicked.connect(self.filterRows)
+		self.w_changesOnly.clicked.connect(self.filterRows) # PySide OK
 		self.w_changesOnly.setChecked(True)
 		layout.addWidget(self.w_changesOnly)
 
@@ -740,8 +740,8 @@ class ToolBar(QtGui.QWidget):
 			self.directionRadio1.setChecked(True)
 			self.directionRadio2 = QtGui.QRadioButton('To Qshot')
 
-			self.directionRadio1.clicked.connect(lambda *x: self.setDirection(blockSignals=False))
-			self.directionRadio2.clicked.connect(lambda *x: self.setDirection(blockSignals=False))
+			self.directionRadio1.clicked.connect(lambda: self.setDirection(blockSignals=False)) # PySide OK
+			self.directionRadio2.clicked.connect(lambda: self.setDirection(blockSignals=False)) # PySide OK
 			layout.addWidget(self.directionRadio1)
 			layout.addWidget(self.directionRadio2)
 

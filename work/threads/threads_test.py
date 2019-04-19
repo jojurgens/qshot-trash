@@ -1,3 +1,4 @@
+# A bit buggy and completely InstaQuits in PySide2
 import os, time, sys
 import datetime as dt
 from copy import deepcopy
@@ -64,7 +65,6 @@ class ThreadManager(QtCore.QObject):
 
 	#return wrapper
 
-
 	def stop_thread(self, name='', id=None):
 		'''Stop any running thread matching given id or name. We do this by setting
 		DIE on the thread object to True. This is picked up by the running thread
@@ -111,7 +111,6 @@ class ThreadManager(QtCore.QObject):
 		del(self.running_threads[id(thread)])
 
 		self.thread_stopped.emit()
-
 
 	def __on_destroyed(self, name, timed):
 		self.__signal('__on_destroyed (%s)' % name)
@@ -182,7 +181,6 @@ class QueueThreadDemo(_ThreadBase):
 			                            'kwargs': kwargs,
 			                            'count': len(self.queue)})
 
-
 	def run(self):
 		self.running = True
 		while self.queue:
@@ -227,13 +225,10 @@ class QueueThreadDemo(_ThreadBase):
 			if parent == thread_parent:
 				self.queue[i][-1] = 'paused'
 
-
 	def on_starting_thread(self, x):
 		x
-
 	def on_thread_done(self, x):
 		x
-
 
 
 class ThreadsDemoGui(QtGui.QWidget):
@@ -273,13 +268,13 @@ class ThreadsDemoGui(QtGui.QWidget):
 			b_stop  = getattr(self.gui, 'pushButton_%s_stop'  % thread_grp)
 
 			b_add_1.clicked.connect(
-			    lambda x, g=thread_grp: self.add_threads(g,1))
+			    lambda g=thread_grp: self.add_threads(g,1))
 			b_add_10.clicked.connect(
-			    lambda x, g=thread_grp: self.add_threads(g,10))
+			    lambda g=thread_grp: self.add_threads(g,10))
 			b_pause.clicked.connect(
-			    lambda x, g=thread_grp: self.queue_thread.pause(g))
+			    lambda g=thread_grp: self.queue_thread.pause(g))
 			b_stop.clicked.connect(
-			    lambda x, g=thread_grp: self.queue_thread.kill(g))
+			    lambda g=thread_grp: self.queue_thread.kill(g))
 
 
 	def add_threads(self, group, count):

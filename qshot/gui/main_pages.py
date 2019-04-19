@@ -472,6 +472,24 @@ class PageSet(QtGui.QTabWidget):
 		self._nextTabIndex = self._prefs['nextTabIndex']
 		self._setStyleSheet()
 
+		# Setup contextMenu
+		class TabMenu(QtGui.QMenu):
+			renameTab = QtCore.Signal()
+			deleteTab = QtCore.Signal()
+			def __init__(self, parent):
+				super(TabMenu, self).__init__(parent)
+
+				qth.makeAction(self, 'Rename Tab', self.renameTab)
+				qth.makeAction(self, 'Delete Tab', self.deleteTab)
+
+		bar = self.tabBar()
+		isinstance(bar, QtGui.QTabBar)
+		bar.setContextMenuPolicy(Qt.CustomContextMenu)
+		bar.customContextMenuRequested.connect(self.contextMenu)
+		self._contextMenu = TabMenu(self)
+		self._contextMenu.renameTab.connect(self.renameTab)
+		self._contextMenu.deleteTab.connect(self.deleteTab)
+
 	def addFirstTab(self, widget, title):
 		self._log.debug("Add first '%s' tab (%s/%s) - "
 		                % (title, self.pageType, self.project['code']))
@@ -506,6 +524,7 @@ class PageSet(QtGui.QTabWidget):
 
 		self._nextTabIndex += 1
 		self._tabs.append({
+		    'hello': 'k30i320i2',
 		    'persistentIndex': self._nextTabIndex,
 		    'title': self.tabTitle(self._nextTabIndex+1),
 		    'objectName': self.tabObjectName(self._nextTabIndex), # not need this, but debug
@@ -539,6 +558,35 @@ class PageSet(QtGui.QTabWidget):
 		# self._nextTabIndex += 1 NO! it's already built!
 		self.secondaryTabAdded.emit(self, self.pageType, self.project, index, layout)
 		self._setStyleSheet()
+
+	def contextMenu(self, position):
+		self._log.debug('')
+		self._tabUnderMouse = self.tabBar().tabAt(position)
+		if self._tabUnderMouse>0 and self._tabUnderMouse < len(self._tabs):
+			globalPosition = self.mapToGlobal(position)
+			self._contextMenu.exec_(globalPosition)
+
+	def renameTab(self):
+		idx = self._tabUnderMouse
+		name, ok = QtGui.QInputDialog.getText(self, 'Tab Name',
+		                            "Rename tab '%s'" % self._tabs[idx]['title'])
+		if ok:
+			print('Rename tab %i (%s>%s) ' % (idx, self._tabs[idx]['title'], name))
+			self.setTabText(idx, name)
+			self._tabs[idx]['title'] = name
+
+	def deleteTab(self):
+		idx = self._tabUnderMouse
+		reply = QtGui.QMessageBox.question(self,
+		            'Remove tab',
+		            ("Are you sure you want to remove the tab '%s'"
+		             % self._tabs[idx]['title']),
+		            QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+		            QtGui.QMessageBox.Yes)
+		if reply==QtGui.QMessageBox.Yes:
+			self.removeTab(idx)
+			self._tabs.pop(idx)
+			print('Delete tab %i (%s) ' % (idx, self._tabs[idx]['title']))
 
 	def _setStyleSheet(self):
 		import qshot.config._stupid_gui_config
@@ -622,6 +670,8 @@ class PageSet(QtGui.QTabWidget):
 		page.widget.signal_data_loaded.connect(self.subPage_data_loaded)
 		page.widget.signal_gridSelectionChanged.connect(self.subPage_gridSelectionChanged)
 		page.widget.signal_afterGridSelectionChanged.connect(self.subPage_afterGridSelectionChanged)
+
+
 
 class DialogManager(QtCore.QObject):
 	"""

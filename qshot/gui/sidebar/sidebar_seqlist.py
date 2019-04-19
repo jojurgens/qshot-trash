@@ -86,15 +86,10 @@ class Box_SeqList(sidebar_box2.Box2):
 		selectMenu = gui['bottomButtons'].selectMenu
 		isinstance(selectMenu, SelectionMenu)
 
-		
-		#self.content.seqListLoaded.connect(lambda seqs: m.setSequences(seqs))
-		#m.setSequences(self.get_sequences())
-		
-		#gui['bottomButtons'].connect(self.selectSequences2019)
 		gui['mainLayout'].addWidget(gui['bottomButtons'])
 		self.content.seqListLoaded.connect(selectMenu.setSequences)
-		selectMenu.seqSelectionMenuChanged.connect(self.selectSequences2019)
-		self.content.seqListLoaded.connect(selectMenu.setSequences)		
+		selectMenu.seqSelectionMenuChanged.connect(self.selectByType)
+		self.content.seqListLoaded.connect(selectMenu.setSequences)
 
 		gui['button_resize'] = SplitterWidget(self, self.objectName()+'/resizeButton')
 		gui['mainLayout'].addWidget(self.gui['button_resize'])
@@ -130,14 +125,14 @@ class Box_SeqList(sidebar_box2.Box2):
 
 	def __get_set(): pass
 
-	def selectSequences2019(self, what):
+	def selectByType(self, what):
 		if what=='all':
 			self.selectAll()
 		elif what=='clear':
 			self.clearSelection()
 		else:
 			seqType = what.split(':')[1]
-			seqs = [q['code'] for q in self.content.sequences 
+			seqs = [q['code'] for q in self.content.sequences
 			        if q['sequence_type']==seqType]
 			if seqs:
 				self.content.selectSequences(seqs)
@@ -222,25 +217,25 @@ class SelectionMenu(QtGui.QMenu):
 
 	def showEvent(self, event):
 		self.clear()
-		qth.makeAction(self, 'Select All', 
+		qth.makeAction(self, 'Select All',
 		               lambda: self.seqSelectionMenuChanged.emit('all'))
 		self.addSeparator()
 
 		#import qshot.config.dbconfig as dbconfig
 		#sequenceTypes = dbconfig.sequence_types.
-		seqTypes = sorted(set([q['sequence_type'] 
-		                       for q in self._sequences 
+		seqTypes = sorted(set([q['sequence_type']
+		                       for q in self._sequences
 		                        if q['sequence_type']!='production']))
 
-		qth.makeAction(self, 'Select Production Sequences', 
-		               lambda: self.seqSelectionMenuChanged.emit('type:production'))		
+		qth.makeAction(self, 'Select Production Sequences',
+		               lambda: self.seqSelectionMenuChanged.emit('type:production'))
 
 		for seqType in seqTypes:
 			typeName = 'Omitted' if seqType.lower()=='omit' else seqType.capitalize()
-			qth.makeAction(self, 'Select %s Sequences' % typeName, 
-			               lambda x, q=seqType: self.seqSelectionMenuChanged.emit('type:%s' % q))	
+			qth.makeAction(self, 'Select %s Sequences' % typeName,
+			               lambda x, q=seqType: self.seqSelectionMenuChanged.emit('type:%s' % q))
 		self.addSeparator()
-		qth.makeAction(self, 'Clear Selection', 
+		qth.makeAction(self, 'Clear Selection',
 		               lambda: self.seqSelectionMenuChanged.emit('clear'))
 
 	def setSequences(self, sequences):
@@ -249,7 +244,7 @@ class SelectionMenu(QtGui.QMenu):
 
 class SeqListButtons(QtGui.QWidget):
 	seqSelectionMenuChanged = QtCore.Signal(str)
-	
+
 	def __init__(self, parent, step, order_by, config_page):
 		super(SeqListButtons, self).__init__(parent)
 		self.setObjectName(parent.objectName()+'/SeqListButtons')
@@ -267,7 +262,7 @@ class SeqListButtons(QtGui.QWidget):
 
 		self.buttonLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
 		                                            QtGui.QSizePolicy.Minimum))
-		
+
 		m = self.selectMenu = SelectionMenu(self)
 		m.seqSelectionMenuChanged.connect(self.seqSelectionMenuChanged)
 		self.button_selectAll.setMenu(m)

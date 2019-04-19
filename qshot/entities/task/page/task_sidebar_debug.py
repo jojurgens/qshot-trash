@@ -234,8 +234,8 @@ def _demo():
 	import __init__
 	globals()['MY_TASKS_ONLY'] = False
 
-	sideBarDemoApp = Application(id_2018=[qshot.__id2__,
-	                                      'SideBarDemo-Task'])
+	# TODO: Make this work WITHOUT an app instance!
+	sideBarDemoApp = Application(id_2018=[qshot.__id2__, 'Demo/TaskSideBar'])
 
 	settings = qshot.gui.main_config.GuiConfig(None, sideBarDemoApp)
 	from qshot.qt.widgets.lineEdit2 import FunkyLineEdit
@@ -256,6 +256,7 @@ def _demo():
 			self.sidebar = SideBar(self,
 			                       APPX = sideBarDemoApp,
 			                       objectName2018 = 'sdsldksjdksjd',
+			                       secretArgument = 92232372309,
 			                       SEARCH_FIELD_UGLY_HACK = uglySearchWidgetHack,
 			                       config_page={'projectname':
 			                                    'test', 'name':'sidebarDemo',
@@ -264,7 +265,7 @@ def _demo():
 			widget.setLayout(self.sidebar.mainLayout)
 			self.sidebar.mainLayout.insertWidget(0, QtGui.QLabel(''))
 
-			self.sidebar.SEARCH_FIELD_UGLY_HACK = FunkyLineEdit(self.sidebar)
+			self.sidebar.SEARCH_FIELD_UGLY_HACK = FunkyLineEdit(self.sidebar.gui)
 			self.sidebar.mainLayout.insertWidget(1, QtGui.QLabel(''))
 
 		def sequence_selected(self, selected):

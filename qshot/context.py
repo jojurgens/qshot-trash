@@ -1,36 +1,71 @@
 import os
 import time
 import qshot
+from qshot import constants as c
 from qshot import Path, sdict
 from  qshot.core.exceptions import ArgumentError
 import qshot.projectpaths.assetpath2 as ap2
+import qshot.sql.schema
 
 
 class Context(object):
 	def __init__(self, entity, project=None, task=None,
                  version=None, step='', path='', **kwargs):
-		# Todo: Need to decide if we *always* resolve entities abd use actual db records, or if storing just the minimal data is enough
+		# Todo: Need to decide if we *always* resolve entities and use actual db records,
+		#       or if storing just the minimal data is enough
 		if entity and isinstance(entity, list):
-			self.entity = {qshot.constants.ENTITY_TYPE: entity[0],
-			               'code': entity[1], 'id': entity[2]}
+			if not all([len(entity)==3,
+			            isinstance(entity[0], basestring),
+			            isinstance(entity[1], basestring),
+			            isinstance(entity[2], (int, long))]):
+				raise qshot.ArgumentError("When passed as list, entity must be"
+				                          " [enity_type, code, id]")
+
+			self.entity = {
+			    c.HASH_TYPE: entity[0],
+			    'code': str(entity[1]),
+			    'id': entity[2]
+			}
+		elif entity is None or isinstance(entity, basestring):
+			raise TypeError('entity')
 		else:
 			self.entity = entity
+		self.entity_type = self.entity['entity_type']
 
-		if project and isinstance(project, list):
-			self.project = {qshot.constants.ENTITY_TYPE: project[0],
-			                'code': project[1], 'id': project[2]}
+		if self.entity_type=='Project':
+			self.project = None
+		elif project:
+			if isinstance(project, list):
+				self.project = {
+					c.HASH_TYPE: project[0],
+					'code': str(project[1]),
+					'id': project[2]}
+			elif isinstance(project, basestring):
+				raise TypeError('project is string')
+			else:
+				self.project = project
 		else:
-			self.project = project
+			try:
+				self.project = self.entity['project']
+			except KeyError:
+				if 'project' in qshot.sql.schema.SCHEMA[self.entity_type]:
+					qshot.RAISE_HELL('project not passed to context')
+				self.project = None
 
 		if task and isinstance(task, list):
-			self.task = {qshot.constants.ENTITY_TYPE: task[0],
-			             'code': task[1], 'id': task[2], 'step': task[3]}
+			self.task = {
+			    c.HASH_TYPE: task[0],
+			    'code': str(task[1]),
+			    'id': task[2],
+			    'step': task[3]}
 		else:
 			self.task = task
 
 		if version and isinstance(version, list):
-			self.version = {qshot.constants.ENTITY_TYPE: version[0],
-			                'code': version[1], 'id': version[2]}
+			self.version = {
+			    c.HASH_TYPE: version[0],
+			    'code': str(version[1]),
+			    'id': version[2]}
 		else:
 			self.version = version
 		del(entity, project, task, version)
@@ -41,7 +76,6 @@ class Context(object):
 			path = os.path.normpath(path).replace('\\','/')
 
 		# 2018-02-07
-		self.entity_type = self.entity['entity_type']
 		for key, item in {'entity': self.entity, 'project': self.project,
 		                  'task': self.task, 'version': self.version}.items():
 			if item:
@@ -50,8 +84,15 @@ class Context(object):
 				setattr(self, key, sdict(**item))
 
 		# Snapshot hacks
-		if 'path_root' in self.project:
-			self.project_root = Path(self.project['path_root']).fslash
+		if self.entity_type=='Project':
+			project_root = self.entity.get('path_root')
+		elif self.project:
+			project_root = self.project.get('path_root')
+		else:
+			project_root = ''
+
+		if project_root:
+			self.project_root = Path(project_root).fslash
 			if self.project_root.endswith('/'):
 				self.project_root = self.project_root[-1]
 			self.dirpath_relative = Path(path).parent.fslash.replace(self.project_root+'/','')
@@ -79,14 +120,19 @@ class Context(object):
 
 		#-----------------------------------------------------------------------
 		self._ID = {
-	        'project': ['Project', self.project['code'], int(self.project['id'])],
 	        'entity':  [self.entity_type, self.entity['code'],
 	                    int(self.entity['id']) if self.entity['id'] else None]}
+		if self.project and self.entity_type != 'Project':
+			self._ID['project'] = ['Project', self.project['code'], int(self.project['id'])]
+		else:
+			self._ID['project'] = None
+
 		if self.task:
 			self._ID['task'] = ['Task', self.task['code'], int(self.task['id']), self.task['step']]
 			self._ID['step'] = self.task['step']
 		else:
 			self._ID.update({'task':[], 'step':''})
+
 		if self.version:
 			self._ID['version'] = ['Version', self.version['code'], int(self.version['id'])],
 		else:
@@ -104,6 +150,18 @@ class Context(object):
 		if self._ID['version']:
 			text += "\n        version = %s," % self._ID['version']
 		text += "\n        path = '%s')" % self.path
+		return text
+
+	def shortname(self):
+		if self.entity_type=='Assetfile':
+			text = 'Gallery %s - (%i)' % (self.entity.path_origin, self.entity.id)
+		else:
+			#id may be None when this is called with ProjectFile from QLoad
+			text = '%s %s/%s' % (self.entity_type, self.entity['code'], self.entity['id'])
+		if self.project:
+			text += ' (%s)' % self.project['code']
+		if self.step:
+			text += ' - st:%s' % self.step
 		return text
 
 	def __eq__(self, other):
@@ -345,7 +403,12 @@ def _extract_from_path(path, errors='strict', entity=True, step=True, tasks=Fals
 		else:
 			return None, None if step else None
 
-	entity = find_one(entity_type, projectname=project, code=entity, map_entity=True)
+	try:
+		entity = find_one(entity_type, projectname=project, code=entity, map_entity=True)
+	except qshot.exc.FindOneError:
+		raise qshot.exc.FindOneError("Found no asset named '%s' in project %s"
+		                             % (entity_type.lower(), entity, project))
+
 	#if not entity:
 	#	raise ArithmeticError('Could not resolve entity from path %s' % path)
 
@@ -460,11 +523,14 @@ def context_from_path(path, caller='', errors='strict'):
 	return context
 
 def _test():
+
+	project_context = Context(['Project', u'elias', 1001])
+
 	context = Context(['Asset', u'storeblink', 6632],
 	                  ['Project', u'elias', 1001],
 	                  step='look',
 	                  path='N:/elias/asset/char/storeblink/look/dev/big_blinky_look.ma')
-	context2 = eval(("Context( ['Asset', u'storeblink', 6632], ['Project', u'elias', 1001],"
+	context2 = eval(("Context(['Asset', 'storeblink', 6632], ['Project', 'elias', 1001],"
 	                 "[], [], 'look', 'N:/elias/asset/char/storeblink/look/dev/big_blinky_look.ma')"))
 	context3 = eval(str(context))
 	assert context.__repr__() == context2.__repr__()

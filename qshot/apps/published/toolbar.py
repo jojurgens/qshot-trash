@@ -114,12 +114,15 @@ class ToolBar(QtGui.QToolBar):
 
 		self.orientationChanged.connect(self._onOrientationChanged)
 
-		if qshot.USERNAME in ('jo','joju'):
+		if qshot.USERNAME == 'jo':
 			self.reloadButton = qshot.lib.debug.build_reload_button(self)
 			self.addWidget(self.reloadButton)
 
 			self.wingButton = qshot.lib.debug.build_wing_button(self)
 			self.addWidget(self.wingButton)
+
+			self.logButton = qshot.lib.debug.build_logwindow_button(self)
+			self.addWidget(self.logButton)
 
 			self.restartButton = qtw.PushButton(self, '',
 				                                qicons.actions.undo_grey_16.QIcon,

@@ -1,6 +1,7 @@
 # -*- coding: utf-8-*-
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt.QtWebKit import _ENABLE_QTWEBKIT
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 from qshot import Path
@@ -51,11 +52,12 @@ class Page(entity_page.EntityPage):
 		self.gui.verticalLayout_4.insertWidget(0, self.detailsTabHack.thumbnail)
 		self.gui.tabWidget.addTab(self.detailsTabHack, 'Project Details')
 
-		self.gui.webView.page().mainFrame().setScrollBarPolicy(
-			QtCore.Qt.Vertical, QtCore.Qt.ScrollBarAlwaysOff)
-		self.gui.webView.page().mainFrame().setScrollBarPolicy(
-			QtCore.Qt.Horizontal, QtCore.Qt.ScrollBarAlwaysOff)
-		self.load_image()
+		if _ENABLE_QTWEBKIT:
+			self.gui.webView.page().mainFrame().setScrollBarPolicy(
+			    QtCore.Qt.Vertical, QtCore.Qt.ScrollBarAlwaysOff)
+			self.gui.webView.page().mainFrame().setScrollBarPolicy(
+				QtCore.Qt.Horizontal, QtCore.Qt.ScrollBarAlwaysOff)
+			self.load_image()
 
 		self.gui.button_change_picture.clicked[bool].connect(
 			lambda *x: self.set_picture())

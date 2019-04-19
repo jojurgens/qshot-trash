@@ -3,10 +3,15 @@ A Widget Gallery UI is loaded that also contains controls
 to play with the colors of the color generator in a live
 application
 """
-import sys
-import os.path
-sys.path.append(os.path.dirname(os.path.dirname(__file__)))
-#from QColorScheme import QColorScheme
+import os, sys, imp
+
+if __name__=='__main__':
+    x = os.path.dirname(__file__)
+    while os.path.basename(x) != 'qshot':
+        x = os.path.dirname(x)
+    startup = imp.load_module('startup', *imp.find_module('startup', [x]))
+    startup.startup()
+    del(imp, startup)
 
 from qshot.qt.QtGui import QApplication, QMainWindow, QColor, QColorDialog, QPalette
 from PyQt4 import uic
@@ -19,7 +24,7 @@ class WidgetGallery( QMainWindow ):
         QMainWindow.__init__( self )
 
         # Load widgetGallery ui file
-        uic.loadUi( os.path.split( __file__ )[0] + "\colorSchemeGallery.ui", self )
+        uic.loadUi( os.path.split( __file__ )[0] + "\qshot_example.ui", self )
 
         # Connect disable checkbox
         self.disableWidgets.toggled.connect(self.mainWidget.setDisabled)
@@ -90,18 +95,12 @@ class WidgetGallery( QMainWindow ):
         self.setBackgroundColor(self.chipHighlightColor, self.ColorScheme.highlightColor)
 
 if __name__=='__main__':
-    # Create application instance
     app = QApplication(sys.argv)
+    import qshot.qt.style as style
+    style.applyQshotStyle()
 
     # Create mainwindow
     widgetGallery = WidgetGallery()
-
-    import qshot.qt.darkscheme as dark
-    scheme = widgetGallery.ColorScheme = dark.applyScheme(widgetGallery)
-
-    #widgetGallery.slider_base.setValue(scheme.baseColor[0])
-    #widgetGallery.slider_text.setValue(scheme.textColor[0])
-
     widgetGallery.show()
 
     # Enter application loop

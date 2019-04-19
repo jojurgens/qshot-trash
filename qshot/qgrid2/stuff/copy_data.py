@@ -39,7 +39,7 @@ class ColumnListWidget(XListWidget):
 	             'link_type'],
 	    }
 
-	def __init__(self, parent, view, entity_type, project_id):
+	def __init__(self, parent, view, entity_type):
 		super(ColumnListWidget, self).__init__(parent)
 		self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
 		self.items = []
@@ -63,8 +63,12 @@ class ColumnListWidget(XListWidget):
 			   '_html_summary_' in code]):
 				continue
 
-			item = XListWidgetItem(c.nicename)
-			item.setData(1, c)
+			item = XListWidgetItem(c.nicename, self)
+			# Setting ColumnConfig instances as XListWidgetItem's data causes
+			# instant crashing in Maya, so use dict only
+			columnData = c.__dict__.copy()
+			columnData.pop('gridConfig')
+			item.setData(1, columnData)
 			widget.addItem(item)
 			self.items.append(item)
 			if code in visibleColumns or code in force:
@@ -82,11 +86,12 @@ class ColumnsDialog(QtGui.QDialog):
 	goForItBaby = QtCore.Signal(bool, list)
 	changedSelection = QtCore.Signal(bool, list)
 
-	def __init__(self, parent, entity_type, project_id, selectedOnly=False):
+	def __init__(self, parent, entity_type, selectedOnly=False, deleteLater=False):
 		super(ColumnsDialog, self).__init__(parent)
-		self.build(entity_type, project_id, selectedOnly)
+		self.build(entity_type, selectedOnly)
+		self._deleteLater = deleteLater
 
-	def build(self, entity_type, project_id, selectedOnly):
+	def build(self, entity_type, selectedOnly):
 		self.setWindowTitle("Select Columns")
 		self.setWindowIcon(qicons.icons.very_happy.QIcon)
 		self.resize(900, 700)
@@ -101,8 +106,7 @@ class ColumnsDialog(QtGui.QDialog):
 					self.searchLine.textChanged.connect(self._onTextChanged)
 					lay.addWidget(self.searchLine)
 
-					self.listWidget = ColumnListWidget(self, self.parent(),
-						                               entity_type, project_id)
+					self.listWidget = ColumnListWidget(self, self.parent(), entity_type)
 					self.listWidget.changedSelection.connect(self._emitChangedSelection)
 					lay.addWidget(self.listWidget)
 
@@ -147,10 +151,15 @@ class ColumnsDialog(QtGui.QDialog):
 		                              QtGui.QMessageBox.Ok)
 		self.close()
 
+	def close(self):
+		if self._deleteLater:
+			super(ColumnsDialog, self).close()
+			self.deleteLater()
+		else:
+			super(ColumnsDialog, self).close()
 
-import weakref
 def exportGridData(grid, copyColumns=None, visibleOnly=True, selectedOnly=False,
-                 setClipboard=True, selectColumns=True):
+                 setClipboard=True, selectColumns=True, deleteLater=True):
 	view = grid.viewManager.gridView
 
 	columnList = view.columns()
@@ -164,15 +173,13 @@ def exportGridData(grid, copyColumns=None, visibleOnly=True, selectedOnly=False,
 
 	if selectColumns and not copyColumns:
 		dialog = ColumnsDialog(grid.VIEW, allRows[0]['entity_type'],
-		                       allRows[0]['project_id'],
-		                       selectedOnly)
+		                       selectedOnly, deleteLater)
 
 		def callback(selectedOnly, columns):
 			data = selectedRows if selectedOnly else allRows
 			doCopy(columns, data, setClipboard=True)
 
 		dialog.goForItBaby.connect(callback)
-		grid.VIEW._copyDataDialog = weakref.proxy(dialog)
 
 		def showPreview(selectedOnly, columns):
 			data = selectedRows if selectedOnly else allRows
@@ -181,15 +188,17 @@ def exportGridData(grid, copyColumns=None, visibleOnly=True, selectedOnly=False,
 
 		dialog.changedSelection.connect(lambda *x: showPreview(*x))
 		showPreview(selectedOnly, dialog.listWidget.selectedData())
-		dialog.exec_()
+		dialog.setModal(True)
+		dialog.show()
+		return dialog
 
 def doCopy(columns, sourceData, setClipboard=True):
-	headers = [c.nicename for c in columns]
+	headers = [c['nicename'] for c in columns]
 	rows = []
 	for row in sourceData:
 		data = []
 		for colConfig in columns:
-			c = colConfig.code
+			c = colConfig['code']
 			if c not in row:
 				value = '?'
 			else:

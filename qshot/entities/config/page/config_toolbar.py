@@ -46,7 +46,7 @@ class ToolBar(ToolBar):
 ##			lay.addWidget(cb)
 ##			#cb.setChecked(True)
 ##			cb.setFocusPolicy(Qt.NoFocus)
-##			cb.clicked.connect(self._emitChanged)
+##			cb.clcked.connect(self._emitChanged)
 
 
 	def add_last(self):

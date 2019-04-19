@@ -41,7 +41,7 @@ class ToolBar(ToolBar):
 
 ##		self.helpButt = QtGui.QPushButton('Help')
 ##		self.helpButt.setIcon(qicons.icons.kukmerke.QIcon)
-##		self.helpButt.clicked.connect(lambda x: self.showHelp())
+##		self.helpButt.clcked.connect(lambda x: self.showHelp())
 ##		self.addWidget(self.helpButt)
 
 	def getToolbarFilters(self):

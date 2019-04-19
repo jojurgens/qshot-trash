@@ -148,7 +148,7 @@ class CheckBoxCombo(QComboBox):
 			self.view().clicked.connect(
 			    lambda QModelIndex: self.onClicked(QModelIndex, 'self.view.clicked'))
 
-##			self.view().clicked.connect(
+##			self.view().clcked.connect(
 ##			    lambda QModelIndex: self.onClicked(QModelIndex, 'self.view.clicked'))
 		self.view().hideView.connect(self.onViewHide)
 

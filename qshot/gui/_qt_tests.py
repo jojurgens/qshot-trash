@@ -143,6 +143,31 @@ def cycleAllPages(window):
 	setPage(qshot.constants.GALLERY)
 	setPage('Movie')
 
+def clickXlistWidgetTest(self):
+	items = []
+	self.progress = QtGui.QProgressDialog('Sir ClickAlot', 'Screw this',
+                                          0, len(self.lazyAssModelHack), self)
+	self.progress.setWindowTitle('Sir ClickAlot')
+	self.progress.setWindowModality(QtCore.Qt.WindowModal)
+	self.progress.show()
+	self.progress.accepted.connect(lambda: setattr(self, 'STOP'))
+	count = 1
+	for i in range(self.topLevelItemCount()):
+		item = self.topLevelItem(i)
+		for c in range(item.childCount()):
+			if self.progress.wasCanceled():
+				break
+			c = item.child(c)
+			self.clearSelection()
+			c.setSelected(True)
+			self.progress.setValue(count)
+			self.progress.setLabelText('%i of %i' % (count, len(self.lazyAssModelHack)))
+			QtGui.QApplication.processEvents()
+			count += 1
+	self.progress.hide()
+	self.progress.deleteLater()
+	del self.progress
+
 def clickGridTest(window, clicks=100, doubleClick=False):
 	"""
 	Just click the main grid in currently visible page lots of times.
@@ -157,11 +182,6 @@ def clickGridTest(window, clicks=100, doubleClick=False):
 	rows_y = [0]
 	for x in range(int(h/rowHeight)):
 		rows_y.append(int(rows_y[-1]+rowHeight-5))
-
-	if qshot.QT_VERSION=='PySide':
-		from PySide.QtTest import QTest
-	else:
-		from PyQt4.QtTest import QTest
 
 	y = 0
 	for i in range(clicks):

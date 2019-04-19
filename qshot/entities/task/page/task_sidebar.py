@@ -474,9 +474,5 @@ class SideBar(sidebar.SideBar):
 		                        lambda x: self._onSidebarTextSearch())
 
 if __name__ == '__main__':
-	import qshot
-	sidebar._demo(SideBar, qshot.sdict(**{'projectname': 'sabeltann',
-	                                      'project': {'code':'sabeltann','id':1003,
-	                                                  'technique':'3d'},
-	                                      'name':'sabeltann',
-	                                      'page_type':'Task'}))
+	import task_sidebar_debug
+	task_sidebar_debug._demo()

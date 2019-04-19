@@ -455,7 +455,7 @@ class EditScheme(QtGui.QDialog):
 		self.vLayout.addWidget(butt)
 
 ##		butt = QtGui.QPushButton('Apply to Application')
-##		butt.clicked.connect(self.applyToApplication)
+##		butt.clcked.connect(self.applyToApplication)
 ##		self.vLayout.addWidget(butt)
 
 	def onValueChanged(self, what, value):

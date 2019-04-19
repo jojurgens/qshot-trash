@@ -108,7 +108,7 @@ class QloadTab(PagePanel):
 		import qshot.apps.published.published_window as qload_window
 
 		app, window = qload.launch(self, show=False)
-		isinstance(window, qload_window.PublishedWindow)
+		assert isinstance(window, qload_window.PublishedWindow)
 
 		self.qloadApp = app
 		self.qloadWindow = window
@@ -120,8 +120,8 @@ class QloadTab(PagePanel):
 
 	def loadPanel(self, parentPageData, secretArg=''):
 		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
-		self.qloadWindow.context_change_does_everything('assetListSelectionChanged',
-		                                                entities = [parentPageData[0]])
+		self.qloadWindow.setContext('assetListSelectionChanged',
+		                            entities = [parentPageData[0]])
 
 
 class SeqList_on_AssPage(PagePanel):

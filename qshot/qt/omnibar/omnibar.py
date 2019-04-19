@@ -55,9 +55,15 @@ class OmnibarDelegate(QtGui.QStyledItemDelegate):
 		srcindex = index.model().mapToSource(index)
 		editortext = self._editor.text()
 		resulttext = srcindex.data(constants.FILTER_ROLE)
-		if not isinstance(option, QtGui.QStyleOptionViewItemV4):
-			option = QtGui.QStyleOptionViewItemV4(option)
-			option.text = index.data()
+
+		# QStyleOptionViewItemV4 is deprecated. Not sure what this does - let's
+		# see how it goes if we just disable it
+		# https://github.com/mottosso/Qt.py/issues/256
+		if not qshot._QT5:
+			if not isinstance(option, QtGui.QStyleOptionViewItemV4):
+				qshot.RAISE_HELL('QStyleOptionViewItemV4')
+				option = QtGui.QStyleOptionViewItemV4(option)
+				option.text = index.data()
 
 		idx = unicode(option.text).lower().find(editortext.lower())
 		if idx == -1:

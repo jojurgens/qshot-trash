@@ -30,7 +30,7 @@ class ActivityTab(QtGui.QWidget):
 
 ##		if addTabCallback:
 ##			butt = QtGui.QPushButton('Duplicate tab')
-##			butt.clicked.connect(addTabCallback)
+##			butt.clcked.connect(addTabCallback)
 ##			lay.addWidget(butt)
 
 	def isVisible(self):

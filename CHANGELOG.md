@@ -1,7 +1,4 @@
-﻿3.0 beta 47
-
-
-**TaskStatus**
+﻿**TaskStatus**
   * TaskStatus window works with Sabeltann, Knutsen
   * Signals from TaskStatus gui to Qshot gui - set task status filters
   * Load Elias db snapshots from qfile01/qarchive02
@@ -12,7 +9,7 @@
   * Option to not show details/history panel on TaskStatus shot tabs
   * Moved old task_status into new package as gui_asset.py
 
-**GUI**
+**Gui**
   * SideBar SeqList - menu for selecting by seq type
   * Cleanup subtab `loadPanel()` methods - all take parentPageData as argument
   * Cleanup subtabs `loadVisibleTabs()` - avoid new loads all the time. Simplified args
@@ -20,6 +17,11 @@
   * Removed `spinBox.interpretText()` from `SpinBoxDelegate` - may have been deprecated by Qt?
   * Avoid Render page fail when importing Qube fails
   * Fix sorting of TaskStepColumn - Confusing ordering/weights for steps with same name on different entity types (for example anim on Take and Shot)
+  * Auditing columns, nicely formatted thumbnail data column
+  * Thumbnail id subfolders
+* Merged multiple functions for adding data to versions (paths, html summary data, parent shots etc)
+* Restored tabtabtab Completer
+* Removed experimental Qload subtab. It's suuper crashy
 
 **Qube/render**
   * More efficient version/render sync
@@ -36,6 +38,7 @@
   * Better mail error handling
   * Removed Version._id_passes
   * Added `Sequence.sequence_type`
+  * Deleted `api.version.get_path()` - only use projectpaths.version_path
 
 **Maya fixes**
   * Merge Maya branch into dev (3.0-Maya-beta15)
@@ -48,6 +51,10 @@
   * Copy xgen files; added `SnapShot.extra_files` list
   * Sabeltann snapshot fix - From September to December 2018 on Sabel, publishevents weren't registered on shots, so need to look for them in the actual snapshot folder
   * `create_asset_step_files()` tweaks
+  * Store QPublish message with PublishEvents
+  * PublishEvent thumbnail fix - put in project folder and have subfolders for every 1000 id
+  * Show save prompt when registering files (Removed svnSave)
+  * Store QPublish message with PublishEvents
 
 **Debug**
   * ErrorLogger - print traceback on errors caught
@@ -56,42 +63,9 @@
   * What's up with idiotic `lazy` argument to qshot.Command?
   * Don't attach errorlogger by default when starting apps
 
-
-3.0-Maya-beta15
------------------------
-
-**QPublish**
-
-* PublishEvent thumbnail fix - put in project folder and have subfolders for every 1000 id
-* Show save prompt when registering files (Removed svnSave)
-* Store QPublish message with PublishEvents
-* Appearently the Save Scene checkbox was removed from the gui at some point
-
-
 **Misc**
+* Use same task steps on Knutsen2 as on Sabeltann; added sequence steps
 
-* Wing 7 fix
-* qfile01 > qfile02 fixes
-* Use env var ASPECT_RATIO for Maya camera aspect ratio
-* Removed command methods on App, and App.cmd > AppCommands
-* Removed a giga amount of trash
-
-3.0-Maya-beta14
------------------------
-
-* PublishEvent thumbnail fix - put in project folder and have subfolders for every 1000 id
-
-3.0-PySide2-beta13
------------------------
-**beta13g** (2019.01.27)- QCut Knutsen fix
-**beta13f** (2019.01.25)- use PySide2 in Maya2019
-**beta13e** (2019.01.15)
-**beta13d** (2018.12.06)
-**beta13c** (2018.12.05)
-**beta13**  (2018.11.22) - QLoad 2.3
-**beta12b** (2018.09.17)
-
--------------------
 2.7.8
 * TaskStatus fixes
 * Much improved status groups - use lists of Status instances.

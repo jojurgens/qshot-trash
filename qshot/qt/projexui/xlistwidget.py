@@ -107,6 +107,14 @@ class XListWidgetItem(QtGui.QListWidgetItem):
         else:
             self._movie = None
 
+    def setData(self, role, value):
+        """
+        Sets the data for a given role to the given value.
+        """
+        if not isinstance(value, dict):
+            qshot.RAISE_HELL('XListWidgetItem data must be dict')
+        super(XListWidgetItem, self).setData(role, value)
+
 #----------------------------------------------------------------------
 
 class XListGroupItem(QtGui.QListWidgetItem):

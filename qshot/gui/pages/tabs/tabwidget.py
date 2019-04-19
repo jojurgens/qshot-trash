@@ -91,11 +91,11 @@ class EntityTabWidget(__EntityTabWidgetBase):
 	signal_subtab_to_parent_2019 = QtCore.Signal(str, dict)
 	"""Emits TabWidget, code, label, LazyWidget, Widget"""
 
-	__log = loggers.getLogger(_LOGNAME+'.EntityTabWidget')
+	_log = loggers.getLogger(_LOGNAME+'.EntityTabWidget')
 
 	def __init__(self, parent, APPX, SUBTAB_ARGS, HACK_SHIT_daddy_Page=None,
 	             tabConfig=None, side='bottom', **kwargs):
-		self.__log.nag('')
+		self._log.nag('')
 
 		import qshot.gui.pages.entity_page as p
 		typecheck(APPX, qshot.core.Application, True)
@@ -117,9 +117,10 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			super(EntityTabWidget, self).__init__(parent)
 
 		QtGui.setObjectName2018(self, self._WIDGETNAMEX)
-		self.splitTabCurrentChanged.connect(self._splitTabCurrentChanged)
-
-		if not _SPLITTABWIDGET:
+		if _SPLITTABWIDGET:
+			self.splitTabCurrentChanged.connect(self._splitTabCurrentChanged)
+			self.tab_window_changed.connect(self._tab_window_changed)
+		else:
 			self.tabBar().setObjectName('EntityTabs-tabBar')
 			self.setDocumentMode(True) ##self.setFrameStyle(QtGui.QFrame.NoFrame)
 
@@ -136,7 +137,6 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		# store the arguments to each call to self.loadVisibleTabs(), so that we can
 		# auto load the correct content whenever user changes tab
 		self._lastLoadArgs = {}
-		self.tab_window_changed.connect(self._tab_window_changed)
 
 		tm = time.time()
 		cnf = HACK_SHIT_daddy_Page.config_global
@@ -172,16 +172,16 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		size = size or 300
 		if self._tabPosition in (QtGui.QTabWidget.West, QtGui.QTabWidget.East):
 			if self.width() < 40:
-				self.__log.debug('expand subTabs')
+				self._log.debug('expand subTabs')
 				splitter = self.parent().parent().parent()
 				splitter.setSizes([splitter.width()-300, 300])
 				QtGui.QApplication.processEvents()
 		elif self.height() < 40:
-			self.__log.debug('expand subTabs')
+			self._log.debug('expand subTabs')
 			splitter = self.parent().parent()
 			splitter.setSizes([splitter.height()-300, 300])
 			if not qshot.qt._QT5:
-				self.__log.debug('processEvents')
+				self._log.debug('processEvents')
 				QtGui.QApplication.processEvents()
 
 	def _buidLazyTabs(self):
@@ -214,13 +214,13 @@ class EntityTabWidget(__EntityTabWidgetBase):
 	def addLazyTab(self, class_, tabname, label, icon, trf_pageType='', **kwargs):
 		if not trf_pageType:
 			return
-		self.__log.debug("%s tabname:'%s'" % (class_, tabname))
-		#self.__log.debug("%s tabname:'%s'" % (str(class_).split("'")[1], tabname))
+		self._log.debug("%s tabname:'%s'" % (class_, tabname))
+		#self._log.debug("%s tabname:'%s'" % (str(class_).split("'")[1], tabname))
 		if not tabname.startswith(TABNAMES.prefix):
 			warnings.warn('tabname prefix: %s on %s' % (tabname, class_))
 		# ---------------------------------------------------------------------
 		def build_method():
-			self.__log.debug('#837823 Lazy build subtab - %s/%s' % (class_.__name__, tabname))
+			self._log.debug('#837823 Lazy build subtab - %s/%s' % (class_.__name__, tabname))
 			import tabpanels
 
 			if getattr(class_, '_tabRefactor', False):
@@ -253,14 +253,15 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			else:
 				warnings.warn('%s has no signal_subtab_to_parent_2019')
 			self.tabs[tabname] = tab
-			self.__log.debug('#837823 Lazy build subtab DONE - %s/%s' % (class_.__name__, tabname))
+			self._log.debug('#837823 Lazy build subtab DONE - %s/%s' % (class_.__name__, tabname))
 			return tab
 		# ---------------------------------------------------------------------
 
-		self.__log.debug('#837823 Build LazyWidget - %s/%s' % (class_, tabname))
+		self._log.debug('#837823 Build LazyWidget - %s/%s' % (class_, tabname))
 		lazyWidget = LazyWidget(self, build_method, (tabname, label))
 		lazyWidget.signal_lazyWidgetBuilt.connect(lambda *x: self.subTabBuilt2018(*x))
-		lazyWidget.currentChanged.connect(self.loadVisibleTabs)
+		if _SPLITTABWIDGET:
+			lazyWidget.currentChanged.connect(self.loadVisibleTabs)
 
 		if isinstance(class_, str):
 			modulename, classname = class_.rsplit('.',1)
@@ -328,7 +329,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			#	return tab
 
 	def clearTabs(self):
-		self.__log.nag('')
+		self._log.nag('')
 		for tab in self.tabs.values():
 			if not isinstance(tab, LazyWidget):
 				tab.clear()
@@ -354,16 +355,11 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		if self.width() > 100 or self.height() > 100:
 			self.loadVisibleTabs(**self._lastLoadArgs)
 
-	def loadVisibleTabs(self, data=None, what='',
-	                    caller='', tabPanel=None, force=False, **deprecated_args):
-		self._lastLoadArgs = {'data': data, 'what': what}
+	def loadVisibleTabs(self, data=None, tabPanel=None, **deprecated_args):
+		self._lastLoadArgs = {'data': data}
 		if deprecated_args:
 			qshot.RAISE_HELL('Deprecated args passed to EntityTabWidget.loadVisibleTabs(): %s'
 			                 % (deprecated_args))
-		if what:
-			qshot.RAISE_HELL('`what` passed to EntityTabWidget.loadVisibleTabs(): %s'  % what)
-		if caller or force:
-			qshot.RAISE_HELL('`caller or force` passed to EntityTabWidget.loadVisibleTabs(): %s'  % what)
 
 		if data:
 			self._log.info('loadVisibleTabs for {entity_type}/{code} ({id})'.format(**data[0]))
@@ -378,7 +374,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 				# the tabPanel in question from subTabBuilt2018
 				visibleTabs = [tabPanel]
 			else:
-				self.__log.nag('No visible tabs. Abort loading %s subtabs' % self._side)
+				self._log.nag('No visible tabs. Abort loading %s subtabs' % self._side)
 				return
 		elif tabPanel and tabPanel not in visibleTabs:
 			visibleTabs.append(tabPanel)
@@ -390,10 +386,10 @@ class EntityTabWidget(__EntityTabWidgetBase):
 					tab.content.clear()
 				else:
 					self._log.warn('no clear method on %s.content' % tab)
-			self.__log.nag('No data; abort EntityTabWidget.load')
+			self._log.nag('No data; abort EntityTabWidget.load')
 			return
 
-		self.__log.debug('len(data)=%s, what=%s' % (len(data), what))
+		self._log.debug('len(data)=%s' % len(data))
 
 		if LOAD_FIRST: # Load only the first selected entity - dbconfig
 			loadData = [data[0]]
@@ -409,8 +405,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			func(secretArg='strutsetryne', **kwargs)
 
 		for tab in visibleTabs:
-			if (not force
-			    and self._lastLoadArgs == getattr(tab, '_lastLoadArgs', None)):
+			if self._lastLoadArgs == getattr(tab, '_lastLoadArgs', None): # and not force
 				# Don't load when already loaded
 				self._log.nag('tabPanel already loaded with current data, skipping')
 				continue
@@ -422,7 +417,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			page_type = self.SUBTAB_ARGS['page_type']
 
 			if TABNAMES.explore in tabName :
-				DO_LOAD(tab.loadPanel, page_type=page_type, parentPageData=data, what=what)
+				DO_LOAD(tab.loadPanel, page_type=page_type, what='', parentPageData=data)
 
 			elif page_type=='Task' and tabName=='Version':
 				# Task > Version
@@ -446,7 +441,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 				DO_LOAD(tab.loadPanel, parentPageData=allData)
 
 	def setDefaultSize(self, width, height):
-		self.__log('Set default size: %s/%s' % (width, height))
+		self._log('Set default size: %s/%s' % (width, height))
 		if width:
 			self.setMinimumWidth(width)
 			self.setMaximumWidth(width)
@@ -472,7 +467,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			splitterHeight = splitter.height()
 			frame.setMinimumHeight(splitterHeight-350)
 			frame.setMaximumHeight(splitterHeight-350)
-			self.__log.info('Set initial widget height on `%s` to %i'
+			self._log.info('Set initial widget height on `%s` to %i'
 			                % (self.objectName(), splitterHeight-350))
 
 		super(EntityTabWidget, self).showEvent(event)

@@ -168,7 +168,7 @@ class Window(QtGui.QDialog):
 			cb.setChecked(default)
 			layout.addWidget(cb)
 			self.checkBoxes[code] = cb
-			cb.clicked.connect(self.valueChanged)
+			cb.clicked.connect(self.valueChanged) # PySide OK
 
 	def _addStepCheckBoxes(self, lay2):
 		for step in self.steps:
@@ -184,7 +184,7 @@ class Window(QtGui.QDialog):
 				cb.setChecked(True)
 			lay2.addWidget(cb)
 			self.checkBoxes[step] = cb
-			cb.clicked.connect(self.valueChanged)
+			cb.clicked.connect(self.valueChanged) # PySide OK
 
 	def getValues(self):
 		LOG.debug('')
@@ -288,7 +288,7 @@ class _OutputSettingsWidget(QtGui.QGroupBox):
 		hbox.addWidget(lab)
 		for x in (self.outputEditorial, self.outputDailies, self.outputCustom):
 			hbox.addWidget(x)
-			x.clicked.connect(self._onChecked)
+			x.clicked.connect(self._onChecked) # PySide OK
 		hbox.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
 	                                QtGui.QSizePolicy.Minimum))
 
@@ -302,7 +302,8 @@ class _OutputSettingsWidget(QtGui.QGroupBox):
 ##		for name, widget in self.__dict__.items():
 ##			if hasattr(widget, 'setObjectName') and not widget.objectName():
 ##				widget.setObjectName(name)
-	def _onChecked(self, *x):
+
+	def _onChecked(self):
 		LOG.debug('')
 		outType = self.outputType()
 		LOG.debug('outType=%s'%outType)
@@ -316,6 +317,7 @@ class _OutputSettingsWidget(QtGui.QGroupBox):
 		else:
 			self.customPath.setText('')
 		self.valueChanged.emit()
+
 	def outputType(self):
 		outType = 'editorial'
 		if self.outputDailies.isChecked():

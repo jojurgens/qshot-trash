@@ -2,17 +2,17 @@ import os,sys,time, socket
 print sys.executable
 
 try:
-	import qshot
+    import qshot
 except:
-	from os.path import dirname
-	sys.path.append(dirname(dirname(dirname(__file__))))
-	import qshot
+    from os.path import dirname
+    sys.path.append(dirname(dirname(dirname(__file__))))
+    import qshot
 
 import qshot.qt
 from qshot.qt.QtCore import *
 from qshot.qt.QtGui import *
-if qshot.QT_VERSION=='PySide':
-    from PySide.QtNetwork import *
+if qshot.QT_VERSION=='PySide2':
+    from PySide2.QtNetwork import *
 else:
     from PyQt4.QtNetwork import *
 
@@ -20,7 +20,6 @@ SERVER = socket.gethostname()
 PORTS = (9998, 9999)
 PORT = 9999
 SIZEOF_UINT32 = 4
-USERNAME = '%s-%i' % (qshot.USERNAME, time.time())
 import socket
 HOSTNAME = socket.gethostname()
 
@@ -28,7 +27,11 @@ class Client(QDialog):
 
     def __init__(self, parent, parentType='gui'):
         super(Client, self).__init__(parent)
-        self.uuid = '%s-%i/%s@%s' % (parentType,id(self),USERNAME,HOSTNAME)
+
+        self.name, ok = QInputDialog.getText(self, 'Name', 'Enter name')
+        if not ok:
+            return
+        self.uuid = '%s@%s' % (self.name, HOSTNAME)
         self.setEnabled(False)
 
         # Ititialize socket
@@ -60,14 +63,12 @@ class Client(QDialog):
         self.lineedit.returnPressed.connect(self.issueRequest)
         self.connectButton.clicked.connect(self.connectToServer)
 
-        self.setWindowTitle("Client %s"%USERNAME)
+        self.setWindowTitle("Client %s"%self.name)
         # Signals and slots for networking
         self.socket.readyRead.connect(self.readFromServer)
         self.socket.disconnected.connect(self.serverHasStopped)
         self.socket.connected.connect(self.onConnected)
-        self.connect(self.socket,
-                     SIGNAL("error(QAbstractSocket::SocketError)"),
-                     self.serverHasError)
+        self.socket.error.connect(self.serverHasError)
 
 
     # Update GUI
@@ -131,7 +132,7 @@ class Client(QDialog):
 
     def serverHasError(self):
         self.updateUi("Error: {0}".format(
-                self.socket.errorString()))
+                    self.socket.errorString()))
         self.socket.close()
         self.connectToServer()
         self.connectButton.setEnabled(True)
@@ -154,7 +155,7 @@ class Menu(QMenu):
         super(Menu, self).__init__(parent)
         import qshot.qt.qthelpers as qth
         qth.makeAction(self, 'Show connections',
-                       lambda: self.parent().issueRequest('::connections'))
+                               lambda: self.parent().issueRequest('::connections'))
 
 MAYA_WEAKREF = None
 MAYA_GUI = None

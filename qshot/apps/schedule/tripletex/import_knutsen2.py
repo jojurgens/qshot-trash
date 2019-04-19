@@ -7,8 +7,6 @@ if __name__=='__main__':
 	del(x,imp)
 
 import importer as trip
-#import tripletex_import_tripleRowCleanup as tripclean
-from importer import setup_ipython, update_bid_days, update_db_tasks, copy_seq_to_shot
 
 
 class TripleRowKnutsen(trip.TripleRow): # tripclean.TripleRowClean

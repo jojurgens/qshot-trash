@@ -221,7 +221,7 @@ class PagePanel(stateful2.StatefulSplitter):
 		self.content.SUBTAB_PARENT_ENTITIES_HACK = data
 
 	def load(self, parentPageData):
-		return self.loadPanel(parentPageData)
+		return self.loadPanel(parentPageData, secretArg='strutsetryne')
 
 	def setGrouping(self, colName, parentEntityIds):
 		grid = self.content.pageGrid

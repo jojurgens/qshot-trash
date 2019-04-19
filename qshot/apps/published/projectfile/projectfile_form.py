@@ -34,15 +34,15 @@ class FormDialog(formlayout.FormDialog):
 
 		self.float_fields = []
 		self.formwidget.setup()
-		#self.formwidget.setSizePolicy(QSizePolicy.Expanding,QSizePolicy.Expanding)
+		##self.formwidget.setSizePolicy(QSizePolicy.Expanding,QSizePolicy.Expanding)
 
 		# Button box
 		self.bbox = bbox = QtGui.QDialogButtonBox(QtGui.QDialogButtonBox.Ok
 		                                          |QtGui.QDialogButtonBox.Cancel)
-		#self.formwidget.update_buttons.connect(self.update_buttons)
+		##self.formwidget.update_buttons.connect(self.update_buttons)
 		if self.apply_callback is not None:
 			apply_btn = bbox.addButton(QtGui.QDialogButtonBox.Apply)
-			apply_btn.clicked.connect(self.apply)
+			apply_btn.clicked.connect(self.apply) # PySide OK
 		bbox.accepted.connect(self.accept)
 		bbox.rejected.connect(self.reject)
 

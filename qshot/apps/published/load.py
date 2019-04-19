@@ -196,10 +196,10 @@ if 1:
 			return
 
 		sourceData = selectedRowsData[0]
-		self.appx.set_context(**sourceData['context_data'])
+		self.appx.set_context(secret_argument=666, **sourceData['context_data'])
 
 		actions._set_actions_enable(self, sourceData)
-		
+
 		# what kind of AMAZING mess is this. Passing the main page to
 		# `loadSnapshotList` and then loading it from THERE
 	 	loadSnapshotList(self, sourceData, publishPage,
@@ -307,7 +307,7 @@ if 1:
 		for on_disk, entry in snapshots_on_disk.items():
 			if on_disk not in shatapp:
 				shatapp[on_disk] = entry
-				
+
 
 	def load_assetlist(self, projectname):
 		LOG.info("AssetTocWidget.load('%s')" % projectname)
@@ -375,7 +375,7 @@ def load_seqlist(projectname, widget, self):
 	allShotsItem = QtGui.QTreeWidgetItem(seqFolderItem)
 	allShotsItem.setIcon(0, qicons.actions.nounproject_folder_open.QIcon)
 	allShotsItem.setData(1, Qt.DisplayRole, 'All Shots')
-	
+
 	for seqname in sorted(seqs.keys()):
 		data = seqs[seqname]
 		stupidHack = ('Sequence', data['seq']['id'],data['seq']['code'])

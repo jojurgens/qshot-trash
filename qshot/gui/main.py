@@ -4,28 +4,11 @@ __all__ = ['main','QshotWindow']
 '%Y-%m-%d'
 '%Y-%m-%d %H.%M.%S'
 '%a, %B %d' - 'Fri, April 21'
+"""
+# BUGS April 2019
+"""
+qt.widgets.editDataTable kind'a broken
 
-cd C:\qvisten_pipeline\git_tutorial\git_tutorial-fix
-git.exe checkout fix/1.0 --
-
-git commit -a -m "Release 1.0.3"
-git tag 1.0.3
-git.exe push --tags --progress "origin" fix/1.0
-
-git checkout master
-git pull
-git merge fix/1.0
-git commit
-git push
-
-cd C:\qvisten_pipeline\git_tutorial\git_tutorial-master
-git pull
-
-cd C:\qvisten_pipeline\git_tutorial\git_tutorial-dev
-git pull
-git merge origin/fix/1.0
-git commit
-git push
 """
 
 import os, sys, time
@@ -588,12 +571,6 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 	def gridSelectionChangedSlot(self, gridSelectionData):
 		self.statusbar_contents.setStatusbarInfo(gridSelectionData[qgconst.SL_PAGE],
 		                                         gridSelectionData[qgconst.SL_ROWDATA])
-		if qshot.DEV:
-			try:
-				self.app.set_context(gridSelectionData[qgconst.SL_ROWDATA][0])
-				self.setWindowTitle(str(self.app.context))
-			except Exception as err:
-				self.setWindowTitle(repr(err))
 
 	# ==========================================================================
 	def __commands(self): pass

@@ -71,7 +71,11 @@ class ExploreTab(tabs.PagePanel):
 			self.contextLabel.setText(text)
 
 	def loadPanel(self, page_type, parentPageData, what, secretArg):
-		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
+		if secretArg!='strutsetryne':
+			qshot.RAISE_HELL('strutsetryne')
+		if what:
+			qshot.RAISE_HELL('I guess we DO need the what arg then')
+
 		def LOAD(*args, **kwargs): # breakpoint hack
 			self.content.set_shitfucker(*args, **kwargs)
 		data = parentPageData

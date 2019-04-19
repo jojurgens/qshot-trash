@@ -86,6 +86,8 @@ Update Qshot
 #   +-----------------------+-------+
 
 from __future__ import division
+__all__ = ('TruckerTexas set_seq_length main TIMING update_db_tasks'
+           ' setup_ipython update_bid_days copy_seq_to_shot RAW_INPUT CSV_DIR').split(' ')
 
 ENCODING = 'cp1252'
 

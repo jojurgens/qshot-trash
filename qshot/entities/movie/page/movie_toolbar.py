@@ -13,12 +13,12 @@ class ToolBar(ToolBar):
 	def _addToolBarItems(self):
 		butt = QtGui.QPushButton('Update')
 		butt.setIcon(qicons.actions.search.getQIcon())
-		butt.clicked.connect(lambda x: self.signal_command2.emit('scan_movies'))
+		butt.clicked.connect(lambda: self.signal_command2.emit('scan_movies'))
 		butt.setToolTip(qshot.ROOT + '/api/movie.py ' + self.config_page['projectname'])
 		self.addWidget(butt)
 ##		butt = QtGui.QPushButton('Convert Quicktimes')
 ##		butt.setIcon(qicons.shotgun.dlvr.getQIcon())
-##		butt.clicked.connect(self.convert_quicktimes)
+##		butt.clcked.connect(self.convert_quicktimes)
 ##		self.addWidget(butt)
 
 ##	def scan_movies(self, commandOnly=False):

@@ -66,7 +66,7 @@ class TimerRow(QtGui.QWidget):
 		lay.addWidget(self.debugLabel)
 		lay.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))
 
-##		self.startButton.clicked.connect(self.toggle)
+##		self.startButton.clcked.connect(self.toggle)
 ##
 ##	def toggle(self)
 
@@ -93,8 +93,8 @@ class TimeLogWindow(QtGui.QMainWindow):
 		self.timer = TimerThread(self, 'work')
 		self.timer.message.connect(self.refresh)
 		self.timer.start()
-		#self.gui.startButton.clicked.connect(self.toggle)
-		#self.gui.pauseButton.clicked.connect(self.pause)
+		##self.gui.startButton.clcked.connect(self.toggle)
+		##self.gui.pauseButton.clcked.connect(self.pause)
 
 	def build(self):
 		self._mainWidget = QtGui.QWidget(self)

@@ -1,6 +1,7 @@
 __all__ = ['applyQshotStyle', 'applyQDarkStyleSheet', 'applyStyle']
 import os, sys, time
 import _qshot_bootstrap
+import _init_qt
 from qshot.core.application import SCHEME, _PLASTIQUE
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.loggers2 as loggers
@@ -96,10 +97,10 @@ def applyQshotStyle(widget = None,
 
 	#print( '\n'.join(timing['text']))
 
-def applyQDarkStyleSheet(qt_version):
+def applyQDarkStyleSheet(qt_version=_init_qt.QT_VERSION):
 	"""
 	Apply QDarkStyleSheet (https://github.com/ColinDuquesnoy/QDarkStyleSheet).
-	This is completely uncompatible with Qshot, so seriously, don't bother!
+	This is completely incompatible with Qshot, so seriously, don't bother!
 	"""
 	import qdarkstyle
 	from qdarkstyle import QT_BINDING, QT_ABSTRACTION

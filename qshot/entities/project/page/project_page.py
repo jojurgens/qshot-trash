@@ -114,10 +114,6 @@ class Page(entity_page.EntityPage):
 	def afterGridSelectionChangedSlot(self, gridSelectionData):
 		rows = gridSelectionData[qgconst.SL_ROWDATA]
 		if not self.details:
-			if self.rightPane:
-				# ugly hack, but this page will be rewritten anyway, so don't bother
-				self.details = self.rightPane.tabs['Fuxk UO']
-		if not self.details:
 			return
 
 		if 'LazyWidget' in str(self.details):

@@ -258,7 +258,7 @@ class QLaunch(_base):
 			self._setup_omnibar()
 		self._setup_app_buttons()
 		if hasattr(self.gui, 'b_tearoff'):
-			self.gui.b_tearoff.clicked.connect(self.tearoff)
+			self.gui.b_tearoff.clicked.connect(self.tearoff) # PySide OK
 
 		self._setup_nuke_menu()
 		self._setup_houdini_menu()
@@ -276,7 +276,7 @@ class QLaunch(_base):
 			try:
 				button = getattr(self.gui, 'b_'+thing)
 				func = partial(self._launch_application, what=thing)
-				button.clicked.connect(func)
+				button.clicked.connect(func) # PySide OK
 			except Exception as err:
 				pass
 
@@ -529,7 +529,7 @@ class QLaunch(_base):
 		if POPUPWIDGET:
 			self.hide()
 
-	def tearoff(self, *x):
+	def tearoff(self):
 		startfile(__file__.replace('.pyc','.pyw'))
 		self.hide()
 

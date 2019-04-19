@@ -101,6 +101,12 @@ class SearchListWidget(QtGui.QWidget):
 		widget = AssetTocWidget(self, self.appx)
 		isinstance(widget, xtree.XTreeWidget)
 
+		##widget.setSelectionMode(QtGui.QAbstractItemView.SingleSelection);
+		##widget.setDragEnabled(True);
+		##widget.viewport().setAcceptDrops(True)
+		##widget.setDropIndicatorShown(True);
+		##widget.setDragDropMode(QtGui.QAbstractItemView.InternalMove);
+
 		header = QtGui.QTreeWidgetItem(['',"Name"])
 		widget.setHeaderItem(header)
 
@@ -137,9 +143,11 @@ class SearchListWidget(QtGui.QWidget):
 
 class AssetTocMenu(QtGui.QMenu):
 	requestReload = QtCore.Signal()
+	_runClickTest = QtCore.Signal()
 	def __init__(self, parent):
 		super(AssetTocMenu, self).__init__(parent)
 		qth.makeAction(self,'Reload', self.requestReload)
+		qth.makeAction(self,'Run ClickTest', self._runClickTest)
 
 
 class AssetTocWidget(xtree.XTreeWidget):
@@ -177,6 +185,7 @@ class AssetTocWidget(xtree.XTreeWidget):
 		self.customContextMenuRequested.connect(self.contextMenu)
 		self._contextMenu = AssetTocMenu(self)
 		self._contextMenu.requestReload.connect(self.reload)
+		self._contextMenu._runClickTest.connect(self._runClickTest)
 
 	def reload(self):
 		self._log.nag('')
@@ -210,6 +219,10 @@ class AssetTocWidget(xtree.XTreeWidget):
 		self._log.debug('')
 		globalPosition = self.viewport().mapToGlobal(position)
 		self._contextMenu.exec_(globalPosition)
+
+	def _runClickTest(self):
+		import qshot.gui._qt_tests as qt_tests
+		qt_tests.clickXlistWidgetTest(self)
 
 class QCustomDelegate (QtGui.QItemDelegate):
 	def __init__(self, parent):
@@ -279,8 +292,8 @@ class QCustomDelegate (QtGui.QItemDelegate):
 if __name__=='__main__':
 	from qshot.core import Application
 	class App(Application):
-		_app_id_2018 = 'AssetListDemo'
-		project = {'code': 'kutoppen'}
+		id_2018 = (qshot.__id2__, 'AssetSideBarDemo')
+		project = {'code': 'sabeltann'}
 		_gui_settings = {'multi_select': True,
 		                 'sidebar_show_debug_buttons': qshot.DEV,
 		                 'sidebar_show_workspace_combo': False}
@@ -289,7 +302,7 @@ if __name__=='__main__':
 	app = App()
 	widget = SideBar(None, App())
 	widget.resize(400, 800)
-	widget.assetList.load('elias')
+	widget.assetList.load('sabeltann')
 	app.window = widget
 	app.gui.apply_dark_scheme()
 

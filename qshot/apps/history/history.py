@@ -60,11 +60,11 @@ class TaskHistory(QtGui.QWidget):
 
 		self.f_skip_omni = QtGui.QCheckBox('Skip MsProject')
 		self.f_skip_omni.setChecked(False)
-		self.f_skip_omni.clicked.connect(lambda *x: self.load())
+		self.f_skip_omni.clicked.connect(self.load) # PySide OK
 
 		self.f_text = QtGui.QLineEdit()
 		self.b_search = QtGui.QPushButton('Search')
-		self.b_search.clicked.connect(lambda *x: self.load())
+		self.b_search.clicked.connect(self.load) # PySide OK
 
 		toolbar = QtGui.QHBoxLayout()
 		self.enable_limit_dates = QtGui.QCheckBox(' Show Events after ')
@@ -311,27 +311,27 @@ class EditorialHistory(TaskHistory):
 
 		self.f_text = QtGui.QLineEdit()
 		self.b_search = QtGui.QPushButton('Search')
-		self.b_search.clicked.connect(lambda *x: self.load())
+		self.b_search.clicked.connect(self.load) # PySide OK
 
 		self.f_cut = QtGui.QCheckBox('Cut In/Out')
 		self.f_cut.setChecked(False)
-		self.f_cut.clicked.connect(lambda *x: self.load())
+		self.f_cut.clicked.connect(self.load) # PySide OK
 
 		self.f_edit = QtGui.QCheckBox('Edit In/Out')
 		self.f_edit.setChecked(False)
-		self.f_edit.clicked.connect(lambda *x: self.load())
+		self.f_edit.clicked.connect(self.load) # PySide OK
 
 		self.f_length = QtGui.QCheckBox('Length')
 		self.f_length.setChecked(False)
-		self.f_length.clicked.connect(lambda *x: self.load())
+		self.f_length.clicked.connect(self.load) # PySide OK
 
 		self.f_audio = QtGui.QCheckBox('Audio')
 		self.f_audio.setChecked(False)
-		self.f_audio.clicked.connect(lambda *x: self.load())
+		self.f_audio.clicked.connect(self.load) # PySide OK
 
 		self.f_text = QtGui.QLineEdit()
 		self.b_search = QtGui.QPushButton('Search')
-		self.b_search.clicked.connect(lambda *x: self.load())
+		self.b_search.clicked.connect(self.load) # PySide OK
 
 		toolbar = QtGui.QHBoxLayout()
 		self.enable_limit_dates = QtGui.QCheckBox(' Show Events after ')

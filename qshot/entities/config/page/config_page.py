@@ -1,3 +1,5 @@
+# FIXME: columnschema_page.py & config_page.py are mainly the same code and should be combined
+
 import time
 TM_IMPORT = TM_TOTAL = time.time()
 import os,sys
@@ -52,27 +54,29 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		self.toolBar.filters_changed.connect(self.filterData)
 
 	def editPanel(self):
-		return self._sidePanelLalaalal.tabs['Edit']
+		return self.rightPane.tabs['edit']
 
 	def filterData(self, filters):
 		self._log.debug(filters)
 		self.pageGrid.LOADER.load17(filters)
 
-	def _after_grid_selection_changed_DATA(self, view, rows,
-	                                       thisSuckerIsCalledByDetailsTab=False):
-		self._log.debug(filters)
+	def _afterGridSelectionChangedSlot(self, gridSelectionData):
+		self._log.debug('config_page.Page._afterGridSelectionChangedSlot()')
 		editPanel = self.editPanel()
 		if not editPanel or 'LazyWidget' in str(editPanel):
 			return
-		if rows:
-			data = rows[0].sourcedata
-			if data['datatype'] == 'list':
-				editPanel.load(data['value'].split(','))
-				return
-		self.editPanel().clear()
+		if (gridSelectionData['selectedRowsData']
+		    and gridSelectionData['selectedRowsData'][0]['datatype'] == 'list'):
+			editPanel.load(gridSelectionData['selectedRowsData'])
+
+			# Bug somewhere makes right panel/editor disabled
+			self.rightPane.setEnabled(True)
+			editPanel.setEnabled(True)
+		else:
+			editPanel.clear()
 
 	def _command_delegator(self, what, args):
-		self._log.debug(filters)
+		self._log.debug(what)
 		if what == 'duplicate_entry':
 			new = db.duplicate(args['firstSelected'])
 			self.pageGrid.insertGridRows([new.extract()])
@@ -197,7 +201,7 @@ class ConfigEditorApp(qshot.application.QshotApp):
 
 
 if __name__=='__main__':
-	from _qshot_bootstrap import _show_splashscreen
+	from _init_qt import _show_splashscreen
 	qapp, splashcreen = _show_splashscreen('qconfig.jpg')
 	import qshot
 	appx = ConfigEditorApp()

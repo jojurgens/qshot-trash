@@ -396,8 +396,8 @@ class ShowWhatBoxes(QtGui.QFrame):
 
 		self.show_my_tasks = QtGui.QCheckBox('Show My Tasks Only')
 		self.setUserTasksOnly(saved_settings)
-		self.show_my_tasks.clicked.connect(lambda state: self.showMyTasksToggled(state))
-		self.show_my_tasks.clicked.connect(lambda: self.setHighlights())
+		self.show_my_tasks.clicked[bool].connect(self.showMyTasksToggled)
+		self.show_my_tasks.clicked.connect(self.setHighlights)
 		self.layout1.addWidget(self.show_my_tasks)
 
 		self.setHighlights()
