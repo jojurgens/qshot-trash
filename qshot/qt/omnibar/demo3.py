@@ -51,9 +51,10 @@ class DataLoader(LoaderThread):
 			item.setData(subject.lower(), constants.FILTER_ROLE)
 			item.setData('{project_type}/{technique} - {year}'.format(**ass),
 			             constants.LONG_NAME_ROLE)
-			#item.setData('%i <b>%s</b>: %s' % (ass['id'], content, ass['technique']),
-			#             constants.LONG_NAME_ROLE)
-			#item.setData(self._func, constants.COMMAND_ROLE)
+			item.setData(ass, constants.DATA_ROLE)
+			##item.setData('%i <b>%s</b>: %s' % (ass['id'], content, ass['technique']),
+			##             constants.LONG_NAME_ROLE)
+			##item.setData(self._func, constants.COMMAND_ROLE)
 
 			self._model.appendRow(item)
 		print 'got %i in %s' % (len(assets), time.time()-tm)
@@ -63,7 +64,7 @@ class DataLoader(LoaderThread):
 def main():
 	loader = DataLoader()
 	qapp = QtGui.QApplication(sys.argv)
-	omnibar = Omnibar(0, loader)
+	omnibar = Omnibar(None, loader)
 
 	omnibar.setMaximumSize(QtCore.QSize(300,20))
 	omnibar.setMinimumSize(QtCore.QSize(300,20))

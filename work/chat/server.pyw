@@ -11,8 +11,8 @@ except:
 from qshot.qt.QtCore import *
 from qshot.qt.QtGui import *
 import qshot.qt
-if qshot.QT_VERSION=='PySide':
-	from PySide.QtNetwork import *
+if qshot.QT_VERSION=='PySide2':
+	from PySide2.QtNetwork import *
 else:
 	from PyQt4.QtNetwork import *
 
@@ -38,7 +38,7 @@ class ServerDlg(QDialog):
 		self.tcpServer = QTcpServer(self)
 		self.tcpServer.listen(QHostAddress("0.0.0.0"), PORT)
 		self.connect(self.tcpServer, SIGNAL("newConnection()"),
-                     self.addConnection)
+		             self.addConnection)
 		self.connections = {}
 		self.connectedHosts = {}
 
@@ -51,7 +51,7 @@ class ServerDlg(QDialog):
 		#clientConnection.stateChanged.connect(onStateChanged)
 		clientConnection.readyRead.connect(self.receiveMessage)
 		clientConnection.disconnected.connect(
-            lambda: self.removeConnection(socketDescriptor))
+		    lambda: self.removeConnection(socketDescriptor))
 		clientConnection.error.connect(self.socketError)
 ##        self.connect(clientConnection, SIGNAL("readyRead()"),
 ##                self.receiveMessage)
@@ -100,7 +100,7 @@ class ServerDlg(QDialog):
 		elif command == 'connections':
 			text = ['# Result:']
 			text.extend(['  %s: %s'%(x,y)
-                         for x,y in self.connectedHosts.items()])
+			             for x,y in self.connectedHosts.items()])
 			s.nextBlockSize = 0
 			self.sendMessage('\n'.join(text), senderSocketId, senderSocketId)
 

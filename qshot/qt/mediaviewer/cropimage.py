@@ -184,6 +184,6 @@ def _cropThumbnailCallback(entity, guiCallback, path, coords):
 if __name__ == '__main__':
 	myQApplication = QtGui.QApplication([])
 	dialog = CropDialog(None)
-	dialog.setImage(r"C:/Users/Jo/Documents/Newsbin/__PIX/nud/EchoBravo_2009-06-21_FUSE-THAIS-by-RYLSK/EB_Fuse_Thais_high_0070.jpg")
+	dialog.setImage(r"C:\qvisten_pipeline\qshot-dev\icons\BigBuckBunny_640.png")
 	dialog.show()
 	sys.exit(myQApplication.exec_())

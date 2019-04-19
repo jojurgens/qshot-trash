@@ -384,13 +384,3 @@ if __name__=='__main__':
 	applyScheme(mainWidget)
 	mainWidget.show()
 	app.exec_()
-
-
-##if __name__=='__main__':
-##	qapp = QtGui.QApplication(sys.argv)
-##
-##	#main(0, 'Shot', 'kutoppen', standalone=True)
-##	#bar = main(0, 'Asset', 'kutoppen', standalone=True)
-##	bar = main(0, 'User', '', standalone=True)
-##	applyScheme(bar)
-##	qapp.exec_()
