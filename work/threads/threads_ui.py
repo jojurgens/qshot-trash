@@ -7,7 +7,7 @@
 #
 # WARNING! All changes made in this file will be lost!
 
-from PyQt4 import QtCore, QtGui
+from qshot.qt import QtCore, QtGui
 
 try:
 	utf = QtCore.QString.fromUtf8
@@ -136,21 +136,21 @@ class Ui_Form(object):
 		QtCore.QMetaObject.connectSlotsByName(Form)
 
 	def retranslateUi(self, Form):
-		Form.setWindowTitle(QtGui.QApplication.translate("Form", "Form", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_3.setText(QtGui.QApplication.translate("Form", "Thread Group 1", None, QtGui.QApplication.UnicodeUTF8))
-		self.pushButton_t1_add_1.setText(QtGui.QApplication.translate("Form", "Add 1", None, QtGui.QApplication.UnicodeUTF8))
-		self.pushButton_t1_add_10.setText(QtGui.QApplication.translate("Form", "Add 10", None, QtGui.QApplication.UnicodeUTF8))
-		self.pushButton_t1_pause.setText(QtGui.QApplication.translate("Form", "Pause", None, QtGui.QApplication.UnicodeUTF8))
-		self.pushButton_t1_stop.setText(QtGui.QApplication.translate("Form", "Stop", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_4.setText(QtGui.QApplication.translate("Form", "Thread Group 2", None, QtGui.QApplication.UnicodeUTF8))
-		self.pushButton_t2_add_1.setText(QtGui.QApplication.translate("Form", "Add 1", None, QtGui.QApplication.UnicodeUTF8))
-		self.pushButton_t2_add_10.setText(QtGui.QApplication.translate("Form", "Add 10", None, QtGui.QApplication.UnicodeUTF8))
-		self.pushButton_t2_pause.setText(QtGui.QApplication.translate("Form", "Pause", None, QtGui.QApplication.UnicodeUTF8))
-		self.pushButton_t2_stop.setText(QtGui.QApplication.translate("Form", "Stop", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_2.setText(QtGui.QApplication.translate("Form", "Queue Events", None, QtGui.QApplication.UnicodeUTF8))
-		self.label.setText(QtGui.QApplication.translate("Form", "Queued Items", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_5.setText(QtGui.QApplication.translate("Form", "Sleep", None, QtGui.QApplication.UnicodeUTF8))
-		self.buttton_clear_all.setText(QtGui.QApplication.translate("Form", "Clear All", None, QtGui.QApplication.UnicodeUTF8))
+		Form.setWindowTitle("Form")
+		self.label_3.setText("Thread Group 1")
+		self.pushButton_t1_add_1.setText("Add 1")
+		self.pushButton_t1_add_10.setText("Add 10")
+		self.pushButton_t1_pause.setText("Pause")
+		self.pushButton_t1_stop.setText("Stop")
+		self.label_4.setText("Thread Group 2")
+		self.pushButton_t2_add_1.setText("Add 1")
+		self.pushButton_t2_add_10.setText("Add 10")
+		self.pushButton_t2_pause.setText("Pause")
+		self.pushButton_t2_stop.setText("Stop")
+		self.label_2.setText("Queue Events")
+		self.label.setText("Queued Items")
+		self.label_5.setText("Sleep")
+		self.buttton_clear_all.setText("Clear All")
 
 
 if __name__ == "__main__":

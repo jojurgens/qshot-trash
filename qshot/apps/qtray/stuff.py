@@ -136,7 +136,7 @@ def adobe_cc(parent):
 ##		clip = QtGui.QApplication.clipboard()
 ##		clip.setText(PASSWORD)
 ##		dlg.close()
-##	b.clicked.connect(copyPassword)
+##	b.clcked.connect(copyPassword)
 ##	l.addWidget(lb)
 ##	l.addWidget(t)
 ##	l.addWidget(b)

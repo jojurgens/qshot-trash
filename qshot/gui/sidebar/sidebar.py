@@ -517,7 +517,7 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 	if not LOG.handlers:
 		loggers2.addSocketHandler(LOG)
 
-	qapp = QtGui.QApplication([])
+	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 
 	class DemoWindow(QtGui.QMainWindow):
 		def __init__(self, parent):

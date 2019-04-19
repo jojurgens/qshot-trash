@@ -528,7 +528,7 @@ class _TaskMenu_DateUi(QtGui.QWidget):
 				self.setDate(dt.datetime.now())
 				self.checkBox = checkBox
 
-				#self.lineEdit().clicked.connect(lambda: self.setEnabled(True))
+				## self.lineEdit().clcked.connect(lambda: self.setEnabled(True))
 
 			def focusInEvent(self, event):
 				super(DateEdit, self).focusInEvent(event)
@@ -584,8 +584,8 @@ class _TaskMenu_DateUi(QtGui.QWidget):
 ##		set_date_enabled(self.f_start_date, False, False)
 ##		set_date_enabled(self.f_due_date, False, False)
 
-##		self.f_start_date.clicked.connect(lambda: set_date_enabled(self.f_start_date, True, True))
-##		self.f_due_date.clicked.connect(lambda: set_date_enabled(self.f_due_date, True, True))
+##		self.f_start_date.clcked.connect(lambda: set_date_enabled(self.f_start_date, True, True))
+##		self.f_due_date.clcked.connect(lambda: set_date_enabled(self.f_due_date, True, True))
 
 
 ##		Form.setWindowTitle(QtGui.QApplication.translate("Form", "Form", None, QtGui.QApplication.UnicodeUTF8))

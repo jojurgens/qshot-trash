@@ -194,7 +194,7 @@ class FormWidget(QtGui.QFrame):
 		self.setLayout(self.gui.verticalLayout_12)
 		self.gui.scrollAreaWidgetContents.setLayout(self.gui.verticalLayout_6)
 
-		#self.gui.b_create.clicked.connect(self._connectWidgetsToSave)
+		##self.gui.b_create.clcked.connect(self._connectWidgetsToSave)
 		for b in ('url_showreel','url_cv','imdb','selfie'):
 			getattr(self.gui, 'b_'+b).clicked.connect(partial(self.launchWebPage.emit, b))
 

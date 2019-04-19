@@ -425,7 +425,7 @@ class ToolBar(QtGui.QToolBar):
 	#	"""This only makes sense when viewer is shown full size inside a parent gui"""
 	#	butt = QtGui.QPushButton('Return to Qshot (esc) ')
 	#	butt.setIcon(qicons.Icon(ICONDIR+'return.png').QIcon)
-	#	butt.clicked.connect(lambda: self.parent()._restoreMainWindow())
+	#	butt.clcked.connect(lambda: self.parent()._restoreMainWindow())
 	#	butt.setStyleSheet(colorconf.BUTTON_CSS['blue'])
 	#	self.addWidget(butt)
 

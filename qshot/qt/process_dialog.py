@@ -122,7 +122,12 @@ class ProcessWidget(QtGui.QWidget):
 		##self.process.readyRead.connect(self.handleOutput)
 		self.process.readyRead.connect(self.handleOutput)
 		self.process.readyReadStandardError.connect(self.handleOutput)
-		self.process.setReadChannelMode(QtCore.QProcess.MergedChannels)
+		if qshot._QT5:
+			# https://doc.qt.io/qt-5/qprocess-obsolete.html#setReadChannelMode
+			# https://doc.qt.io/qt-5/qprocess.html#setProcessChannelMode
+			self.process.setProcessChannelMode(QtCore.QProcess.MergedChannels)
+		else:
+			self.process.setReadChannelMode(QtCore.QProcess.MergedChannels)
 		# Just to prevent accidentally running multiple times
 		# Disable the button when process starts, and enable it when it finishes
 		self.process.started.connect(lambda: self.runButton.setEnabled(False))

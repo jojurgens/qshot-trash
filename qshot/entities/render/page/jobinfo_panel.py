@@ -48,7 +48,7 @@ class JobInfoWidget(QtGui.QWidget):
 
 ##		if addTabCallback:
 ##			butt = QtGui.QPushButton('Duplicate tab')
-##			butt.clicked.connect(addTabCallback)
+##			butt.clcked.connect(addTabCallback)
 ##			self.ui.mainLayout.addWidget(butt)
 
 	def isVisible(self):

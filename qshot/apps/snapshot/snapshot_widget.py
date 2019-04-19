@@ -56,14 +56,14 @@ class ScreenGrabDialog(QtGui.QDialog): # inherited by SaveSnapShotDialog
 ##		qth.setValue2(self._gui.checkBox_saveFile, saveFile)
 ##		def setSaveFile(*x):
 ##			self.__class__._saveFile = self._gui.checkBox_saveFile.isChecked()
-##		self._gui.checkBox_saveFile.clicked.connect(setSaveFile)
+##		self._gui.checkBox_saveFile.clcked.connect(setSaveFile)
 		self._gui.screenGrabButton.enterKeyPressed.connect(self.accept)
 		self._gui.screenGrabButton.grabbedImage.connect(self._onCapture)
 		self._gui.commit_message.enterKeyPressed.connect(self.accept)
 		def showHelp():
 			import webbrowser
 			webbrowser.open_new_tab('https://sites.google.com/a/qvisten.no/qwiki/maya/qload-snapshot')
-		self._gui.helpButton.clicked.connect(showHelp)
+		self._gui.helpButton.clicked.connect(showHelp) # PySide OK
 		self._gui.helpButton.setIcon(qicons.icons.questionmark.QIcon)
 ##	def capture(self):
 ##		##__crashprint('qload_thumbnail', 'ScreenGrabDialog.capture 1')
@@ -131,7 +131,7 @@ class SaveSnapShotDialog(ScreenGrabDialog):
 			self._gui.screenGrabButton.clicked.disconnect()
 		except Exception as err:
 			self.__log.error(repr(err))
-		self._gui.screenGrabButton.clicked.connect(self.buttonCapture)
+		self._gui.screenGrabButton.clicked.connect(self.buttonCapture) # PySide OK
 		##self._gui.screenGrabButton.startGrab.connect(self.startButtonCapture)
 		self._gui.screenGrabButton.endGrab.connect(self.endButtonCapture)
 
@@ -275,8 +275,8 @@ class MainDialog(SaveSnapShotDialog): # instanced by SnapShot.show_thumbnail_dia
 		##	self._gui.buttonBox.accepted.connect(self.accept)
 		##	self._gui.buttonBox.rejected.connect(self.reject)
 		##else:
-		self._gui.okButton.clicked.connect(lambda: self.accept())
-		self._gui.cancelButton.clicked.connect(lambda: self.reject())
+		self._gui.okButton.clicked.connect(self.accept) # PySide OK
+		self._gui.cancelButton.clicked.connect(self.reject) # PySide OK
 		#print 'Connected buttons to accept/reject'
 
 		self._gui.bottomLabel.hide()

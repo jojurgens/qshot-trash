@@ -258,7 +258,7 @@ class StatusGrid(Controller):
 		self._assume_length = None
 
 		Controller.__init__(
-		    self, parent, 
+		    self, parent,
 		    APPX = app,
 		    data = self._sourcedata,
 		    columnConfig = self.columns(),
@@ -408,7 +408,7 @@ class StatusWidget(QtGui.QWidget):
 		set_windows_app_id('TaskStatus')
 		self.setWindowTitle('Task Status')
 		self.setWindowIcon(qicons2.view.bar_chart_grey.QIcon)
-		self.app19 = app # app ok 
+		self.app19 = app # app ok
 		self.DICT = self.__dict__
 
 		self._entity_type = entity_type
@@ -451,7 +451,7 @@ class StatusWidget(QtGui.QWidget):
 		fc_layout = self._build_ignore_combo()
 		self.toolBarLayout.addLayout(fc_layout)
 		self.refreshButton = QtGui.QPushButton('Reload')
-		self.refreshButton.clicked.connect(lambda *x: self.refresh())
+		self.refreshButton.clicked.connect(self.refresh) # PySide OK
 		self.toolBarLayout.addWidget(self.refreshButton)
 
 		self.gridParent = QtGui.QVBoxLayout()

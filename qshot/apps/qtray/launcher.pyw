@@ -144,7 +144,7 @@ class QLaunch(_base):
 ##			self._setup_omnibar()
 		self._setup_app_buttons()
 		if hasattr(self.gui, 'b_tearoff'):
-			self.gui.b_tearoff.clicked.connect(self.tearoff)
+			self.gui.b_tearoff.clicked.connect(self.tearoff) # PySide OK
 
 		self._setup_nuke_menu()
 		self._setup_qube_menu()
@@ -157,7 +157,7 @@ class QLaunch(_base):
 			LOG.nag("Connect click on button 'b_%s'" % thing)
 			button = getattr(self.gui, 'b_'+thing)
 			func = partial(self._launch_application, what=thing)
-			button.clicked.connect(func)
+			button.clicked.connect(func) # PySide OK
 
 		for thing in ('qube','dragonframe', 'rv', 'qubelocker','qtake','status',
 		              'moviedrop', 'create_project', 'qsubmit', 'qsend','qshot_3',):
@@ -181,7 +181,7 @@ class QLaunch(_base):
 		# Can't just set menu on info text button, as we don't get enough room
 		# for the label text then
 		label.setMenu(menu)
-		label2.clicked.connect(lambda *x: menu.exec_(QtGui.QCursor.pos()))
+		label2.clicked.connect(lambda: menu.exec_(QtGui.QCursor.pos())) # PySide OK
 
 		# When a version is selected from the menu, we'll call set_app_version
 		# in order to update label and set the default versuon to be used when

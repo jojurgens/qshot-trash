@@ -175,7 +175,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		    .connect(lambda *x: self._onFileListClicked(*x))
 
 		self.fileList.toolBar.filters_changed.connect(
-		    lambda *x: self._onFileListFiltersChanged())
+		    lambda x: self._onFileListFiltersChanged())
 
 		self._buildToolBar()
 		if not SHOW_SUBTABS:

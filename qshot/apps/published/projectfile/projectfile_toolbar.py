@@ -29,15 +29,16 @@ class ToolBar(ToolBar):
 		lay.addWidget(self.stepCombo)
 		for step in ['','model','look','shapes','rig','fur','setdress']: # projectsteps
 			self.stepCombo.addItem(step)
-		self.stepCombo.currentIndexChanged.connect(lambda *x: self.filters_changed.emit({}))
+		self.stepCombo.currentIndexChanged.connect(
+		    lambda x: self.filters_changed.emit({})) # PySide OK
 
 		self.hideMissing = QtGui.QCheckBox('Hide Missing',self)
-		self.hideMissing.clicked.connect(lambda *x: self.filters_changed.emit({}))
+		self.hideMissing.clicked.connect(lambda: self.filters_changed.emit({})) # PySide OK
 		lay.addWidget(QtGui.QLabel(' '))
 		lay.addWidget(self.hideMissing)
 
 		self.hideUnpublished = QtGui.QCheckBox('Hide Unpublished',self)
-		self.hideUnpublished.clicked.connect(lambda *x: self.filters_changed.emit({}))
+		self.hideUnpublished.clicked.connect(lambda: self.filters_changed.emit({})) # PySide OK
 		lay.addWidget(QtGui.QLabel(' '))
 		lay.addWidget(self.hideUnpublished)
 

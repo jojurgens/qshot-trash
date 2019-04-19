@@ -188,7 +188,7 @@ if __name__=='__main__':
 ##		raise Exception('oh no')
 ##
 ##	button = QtGui.QPushButton('Push Me')
-##	button.clicked.connect(kill_me)
+##	button.clcked.connect(kill_me)
 ##
 ##
 ##	button.show()

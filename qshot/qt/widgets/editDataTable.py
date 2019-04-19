@@ -273,7 +273,7 @@ class DataTableDialog(QtGui.QWidget):
 		self.textArea.textChanged.connect(lambda: self.onTextChanged())
 
 ##		self.cancelButton =  QtGui.QPushButton('Cancel')
-##		self.cancelButton.clicked.connect(lambda: self.close())
+##		self.cancelButton.clcked.connect(lambda: self.close())
 
 		self.insertButton =  QtGui.QPushButton('Insert Row')
 		self.insertButton.clicked.connect(lambda *x: self.insertRow())

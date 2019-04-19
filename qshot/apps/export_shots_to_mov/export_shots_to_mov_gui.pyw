@@ -43,7 +43,6 @@ class Window(QtGui.QDialog):
 		self.buildWindow()
 		self.applySettings()
 
-
 	def buildWindow(self):
 		settings = self.settings()
 		self.verticalLayout = QtGui.QHBoxLayout(self)
@@ -102,7 +101,7 @@ class Window(QtGui.QDialog):
 
 			##		self.button = QtGui.QPushButton('Submit')
 			##		self.button.setStyleSheet(process_dialog.ProcessWidget._buttonStyleSheet)
-			##		self.button.clicked.connect(self.go)
+			##		self.button.clcked.connect(self.go)
 					lay2.addWidget(self.buttonBox)
 					lay2.addItem(QtGui.QSpacerItem(1, 1,
 						                        QtGui.QSizePolicy.Fixed,
@@ -134,7 +133,6 @@ class Window(QtGui.QDialog):
 				lay2.addWidget(cb)
 				self.checkBoxes[step] = cb
 
-
 	def buildCommand(self):
 		steps = []
 		for step, widget in self.checkBoxes.items():
@@ -157,7 +155,6 @@ class Window(QtGui.QDialog):
 		    'overwrite_unchanged': self.checkBoxes['overwrite'].isChecked()}
 		commands = [[pyscript, str(self.args)]]
 		return commands
-
 
 	def accept(self):
 		commands = self.buildCommand()
@@ -217,15 +214,14 @@ class _OutputSettingsWidget(QtGui.QGroupBox):
 		hbox.addWidget(lab)
 		for x in (self.outputEditorial, self.outputDailies, self.outputCustom):
 			hbox.addWidget(x)
-			x.clicked.connect(self._onChecked)
+			x.clicked.connect(self._onChecked) # PySide OK
 		hbox.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
 	                                QtGui.QSizePolicy.Minimum))
 		self.customPath = pathWidget.PathWidget(self)
 		self.customPath.setEnabled(False)
 		vbox.addWidget(self.customPath)
 
-
-	def _onChecked(self, *x):
+	def _onChecked(self):
 		outType = self.outputType()
 		self.customPath.setEnabled(True)
 		if outType == 'editorial':
@@ -237,7 +233,6 @@ class _OutputSettingsWidget(QtGui.QGroupBox):
 		else:
 			self.customPath.setText('')
 
-
 	def outputType(self):
 		outType = 'editorial'
 		if self.outputDailies.isChecked():
@@ -246,7 +241,6 @@ class _OutputSettingsWidget(QtGui.QGroupBox):
 		elif self.outputCustom.isChecked():
 			outType = 'custom'
 		return outType
-
 
 	def path(self):
 		if self.outputType() != 'editorial':
@@ -272,7 +266,7 @@ class _OutputSettingsWidget(QtGui.QGroupBox):
 		hbox.addWidget(lab)
 		for x in (self.outputEditorial, self.outputDailies, self.outputCustom):
 			hbox.addWidget(x)
-			x.clicked.connect(self._onChecked)
+			x.clicked.connect(self._onChecked) # PySide OK
 		hbox.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
 	                                QtGui.QSizePolicy.Minimum))
 		self.customPath = pathWidget.PathWidget(self)
