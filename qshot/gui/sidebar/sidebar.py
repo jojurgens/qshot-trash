@@ -224,7 +224,12 @@ class SideBar(object):
 		self.setObjectName(objectName2018)
 		self._WIDGETNAMEX = objectName2018
 
-		self.app18 = qshot.core.connect_to_app2(self, APPX, 'SideBar')
+		# Damnit, do we really need to have the app connected everywhere. I'm starting
+		# to hate this idea. Let's see how it goes...
+		if APPX:
+			self.app18 = qshot.core.connect_to_app2(self, APPX, 'SideBar')
+		else:
+			self.app18 = None
 		self._log.debug("SideBar <%s> name='%s'" % (self.__class__.__name__, objectName2018))
 		#super(SideBar, self).__init__(parent, objectName2018, config_page)
 
@@ -233,8 +238,11 @@ class SideBar(object):
 		self.parentWidget = parent
 		self.accordions = {}
 
-		self.sideBarPrefs \
-		    = self.app18.preferences2018.get(objectName2018, {})
+		if self.app18:
+			self.sideBarPrefs \
+			    = self.app18.preferences2018.get(objectName2018, {})
+		else:
+			self.sideBarPrefs = {}
 		self._REFACTOR_MOVED_BOXCONFIG = self._boxConfig2018()
 
 		self.buildSidebar(parent, objectName2018)
@@ -503,11 +511,12 @@ class CustomSearchWidget(QtGui.QWidget):
 		#self._log.nag2('')
 		return self.lineEdit.text().strip()
 
-def _demo(sidebar_class, config_page, launch=True, **kwargs):
+def _demo(sidebar_class, config_page, launch=True, exec_=True, **kwargs):
 	import pprint
 	import qshot
 	from qshot.qt import QtGui
 	from qshot.qt.widgets.lineEdit import ClearableLineEdit
+	from qshot.qt.style import applyQshotStyle
 	import qshot.lib.debug
 	import qshot.loggers2 as loggers2
 	import qshot.entities.task.page.task_sidebar_debug as tsb_debug
@@ -518,6 +527,7 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 		loggers2.addSocketHandler(LOG)
 
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
+	applyQshotStyle()
 
 	class DemoWindow(QtGui.QMainWindow):
 		def __init__(self, parent):
@@ -534,8 +544,7 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 			                             objectName2018 = 'SideBarDemo',
 			                             SEARCH_FIELD_UGLY_HACK = ClearableLineEdit(self),
 			                             config_page=config_page,
-			                             secretArgument=92232372309,
-			                             APPX=self.app18)
+			                             secretArgument=92232372309)
 			gui = self.sidebar.gui
 			self.sidebar.sidebar_filters_changed.connect(
 			    lambda *x: self.onChanged_filters())
@@ -572,15 +581,17 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 	from qshot.core import Application
 	import qshot.gui.main_config
 
-	sideBarDemoApp = Application(id_2018=[qshot.__id2__,
-	                                      'SideBarDemo-'+config_page['page_type']])
+	#sideBarDemoApp = Application(id_2018=[qshot.__id2__,
+	#                                      'SideBarDemo-'+config_page['page_type']])
 
 	window = DemoWindow(None)
-	window.bootstrap(sideBarDemoApp)
+	#window.bootstrap(sideBarDemoApp)
 	window.setupUi()
-	debugRow = qshot.lib.debug.build_debugbar(window, sideBarDemoApp)
+	window.resize(300, 900)
+	debugRow = qshot.lib.debug.build_debugbar(window, None)
 	window.mainLayout.insertWidget(0, debugRow)
-	sideBarDemoApp.gui.apply_dark_scheme()
 	window.show()
-	#addWidgetToolTips
+	#if exec_:
 	qapp.exec_()
+	#else:
+	#	return window

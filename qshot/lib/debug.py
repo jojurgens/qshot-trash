@@ -131,7 +131,8 @@ def build_debugbar(parent, app):
 	class DebugBar(QtGui.QFrame):
 		def __init__(self, parent, app):
 			super(DebugBar, self).__init__(parent)
-			self.app18 = qshot.connect_app2018(self, app)
+			if app:
+				self.app18 = qshot.connect_app2018(self, app)
 			self.setToolTip('fg31a3')
 			with qtw2.HBoxLayout(margins=0) as self.buttonLayout:
 				self.setLayout(self.buttonLayout)
@@ -149,7 +150,8 @@ def build_debugbar(parent, app):
 				#                    icon = qicons.actions.duplicate_window.getQIcon(),
 				#                    clicked = self._startNew)
 
-				qtw2.PushButton(self, fixedSize=(20,29), flat = True,
+				if app:
+					qtw2.PushButton(self, fixedSize=(20,29), flat = True,
 					                icon = qicons.actions.save_grey,
 					                clicked = self.app18.preferences2018.save_preferences)
 				build_reload_button(self, self.buttonLayout)
