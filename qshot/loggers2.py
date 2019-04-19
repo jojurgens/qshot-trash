@@ -17,7 +17,6 @@ logging.addLevelName(NAG, "NAG")
 logging.addLevelName(NAG2, "NAG2")
 logging.addLevelName(NOTICE, "NOTICE")
 logging.addLevelName(DEBUG2, "DEBUG2")
-GLOBAL_LEVEL = DEBUG
 
 _NULLHANDLER = logging.NullHandler
 _FORMATTING_TEMPLATE = '%(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s'# (%(levelname)s)
@@ -171,7 +170,7 @@ class QshotLogger(logging.getLoggerClass()):
 		if self.isEnabledFor(CRITICAL):
 			self._log(CRITICAL, msg, args, **kwargs)
 
-	# A few extra methods for redirecting print statements to the logger
+	# A few extra methods for use when redirecting print statements to the logger
 	def close(self):
 		pass
 	def flush(self):
