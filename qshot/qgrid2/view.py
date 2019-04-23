@@ -359,7 +359,7 @@ class _DragDropMixin(QtCore.QObject):
 		elif entity_type in ('Take', 'Version'):
 			if dragOptions['Shot']=='nukeReadNode':
 				view_drag_drop._dragToNuke(entity_type,
-				                           sourcedata, mimeData)
+				                           selectedData, mimeData)
 			else:
 				view_drag_drop._dragFile(entity_type,
 				                         dragOptions['Shot'], slected, mimeData)

@@ -37,7 +37,7 @@ def _dragToNuke(entity_type, sourcedata, mimeData):
 			return
 		passes = ['beauty']
 	else:
-		passes = sourcedata['_render_passes'] or ''
+		passes = sourcedata.get('_render_passes') or ''
 		passes = passes.split(',')
 		if 'beauty' not in passes:
 			passes.append('beauty')
