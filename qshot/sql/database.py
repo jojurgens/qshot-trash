@@ -174,8 +174,8 @@ class DatabaseConfig(object):
 				# Make ansolutely sure that we're actually supposed to run with
 				# test_db. Having the entire studio using the test db for two
 				# days is a bad idea (only happened once, though)
-				if not ((self._username in ('jo', 'carl')
-				         and self._hostname in ['stasjon70', 'stasjon85', 'stasjon109'])\
+				if not ((self._username in ('jo', 'carl', 'benjamin')
+				         and self._hostname in ['stasjon70', 'stasjon85', 'stasjon60', 'stasjon109'])\
 				    or '/qshot/' in __file__.replace('\\','/')):
 					TESTDB = False
 		return TESTDB

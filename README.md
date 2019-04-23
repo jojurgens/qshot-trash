@@ -7,6 +7,13 @@ The pipeline that ate Tokyo
 3.0 beta 47
 ================
 
+**3.0-beta47f** (2019-04-23)
+  * Deleted old loggers.py
+  * Bunch of PySide2/Maya fixes
+  * Context fixes
+
+**3.0-beta47e** (2019-04-16)
+
 **TaskStatus**
   * TaskStatus window works with Sabeltann, Knutsen
   * Signals from TaskStatus gui to Qshot gui - set task status filters
