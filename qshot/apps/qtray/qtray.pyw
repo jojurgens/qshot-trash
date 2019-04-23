@@ -15,10 +15,10 @@ from qshot.apps.qtray.stuff import *
 import qshot.icons2 as qicons
 import qshot.apps.qtray.launcher as launcher
 
-import qshot.loggers as loggers
-_rootlogger = loggers.register_logger('qshot')
-_rootlogger.setLevel(1)
-LOG = loggers.register_logger('qshot.qtray.tray')
+import qshot.loggers2 as loggers
+_qslogger = loggers.getLogger('qshot')
+_qslogger.setLevel(1)
+LOG = loggers.getLogger('qshot.qtray.tray')
 
 #-------------------------------------------------------------------------------
 

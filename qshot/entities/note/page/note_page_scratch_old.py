@@ -6,7 +6,7 @@ import qshot.sql.helpers as sqh
 import qshot.sql.session as session
 import qshot.config._stupid_gui_config as CONFIG2
 
-from qshot.loggers2 import getLogName, getLogger, print_calls
+from qshot.loggers2 import getLogName, getLogger, PRINT_CALLS
 _logger = getLogger(getLogName(__file__))
 LOG = _logger.debug
 
@@ -282,7 +282,7 @@ def get_user_note_count(mark_as_read=False):
 
 	query = "SELECT id, _read_notes, code FROM User WHERE shortname='%s'" % user._USERNAME
 	user_record = sqh.execute(query,
-		                      print_query=print_calls['startup'],
+		                      print_query=PRINT_CALLS['startup'],
 		                      caller='get_user_note_count',
 		                      scoped_session=True)
 	if not user_record: # OmniPaln set user bug

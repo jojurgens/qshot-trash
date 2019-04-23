@@ -15,8 +15,6 @@ getdata = api_requests._take_sidebar__get_stuff
 
 class SideBar(shot_sidebar.SideBar):
 	page_type = 'Take'
-	__debug2 = (loggers.getLogger(_LOGNAME+'SideBar').debug
-	            if loggers.annoying_logging['sidebar'] else lambda *x: x)
 
 	def _boxConfig2018(self):
 		bx18 = qshot.odict()

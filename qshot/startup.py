@@ -263,7 +263,7 @@ def get_environment(sys_path=True, minimal=False):
 	            user                  = '',
 	            qt_binding            = '',
 	            qt_binding_path       = '',
-	            )	
+	            )
 	if os.getenv('QSHOT_SQLITE') not in ('1', 'True'):
 		import MySQLdb
 		data['mysqldb_path'] = os.path.dirname(str(MySQLdb).split("'")[3])
@@ -359,14 +359,23 @@ def check_drive_mapping(mainWindow): # qvisten specific
 	for drive in check_drives:
 		if not os.path.exists(drive):
 			missing.append(drive)
+
 	if missing:
+		what_fails = []
+		if 'P:/' in missing:
+			what_fails.append('Rv playback of commercials')
+		if 'S:/' in missing:
+			what_fails.append('thumbnails in Qshot')
+		if 'N:/' in missing:
+			what_fails.append('Rv playback of feature films')
+
 		message = (('Could not connect to some drives (%s). This will make parts of '
-		           'Qshot fail, including Rv playback.\n\n'
+		           'Qshot fail, including %s.\n\n'
 		           'Please go to My Computer in Windows Explorer and double click '
 		           'all drives that have a red cross on them.\n\n'
 		           'If you can\'t connect to the drives, try to restart your computer -  '
-		           'then send a mail to it@qvisten.no if it still doesn\'t work.')\
-		           % (' '.join(missing)))
+		           'then send a mail to support@hovedkvarteret.no if it still doesn\'t work.')\
+		           % (' '.join(missing), ', '.join(what_fails)))
 		from qshot.qt import QtGui
 		QtGui.QMessageBox.critical(mainWindow, 'Error', message, QtGui.QMessageBox.Ok)
 

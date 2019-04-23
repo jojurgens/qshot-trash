@@ -6,12 +6,12 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
 
-##from  _qshot_bootstrap import setup_logging
-##setup_logging(level=1)
 import qshot
 from qshot._timing import _print_table
-
-import qshot.apps.schedule.tripletex as trip
+import qshot.apps.schedule.tripletex.importer as trip
+from qshot.apps.schedule.tripletex import (setup_ipython, update_bid_days,
+                                           TruckerTexas, update_db_tasks,
+                                           copy_seq_to_shot)
 
 
 def main(projectname, csv_path, entity_types=None, **kwargs):

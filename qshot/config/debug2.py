@@ -65,3 +65,21 @@ qube_queries = _LOCATION=='oslo'
 # 2018-12-17 - Tried to auto-fetch custom columns, but ran into a few
 # issues that will need to be resolved in the next release
 autofetch_custom_columns = False
+
+
+# Logging config stuff - mostly deprecated
+ANNOYING_LOGGING = {
+    'Sidebar-debug1': True,
+    'Sidebar-debug2': True,
+    'Sidebar-debug3': False,
+    'sidebar': False,
+    'Accordion.mouseMove': False,
+    'Version.cell': False,
+    'qt.widgets.CheckBoxCombo': False
+}
+
+PRINT_CALLS = {
+    'startup': False,
+    'api.query/args': False,
+    'sql.find.find_shots - query': False
+}

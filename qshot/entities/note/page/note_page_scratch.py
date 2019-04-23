@@ -7,11 +7,12 @@ import qshot.sql.helpers as sqh
 import qshot.sql.session as session
 import qshot.config._stupid_gui_config as CONFIG2
 
-from qshot.loggers2 import getLogName, getLogger, print_calls
-_logger = getLogger(getLogName(__file__))
-LOG = _logger.debug
+from qshot.config.debug2 import PRINT_CALLS
+from qshot.loggers2 import getLogName, getLogger
+LOG = getLogger(getLogName(__file__))
 
-"""SLIGHT MISMATCH
+"""
+SLIGHT MISMATCH
 
 SELECT COUNT(Note.id)
 FROM Note
@@ -97,7 +98,7 @@ def find_notes(filters=None, columns=COLUMNS, scoped_session=False,
 	user = qshot.LoggedInUser.name
 
 	if not scoped_session:
-		LOG('LOAD NOTES (vanilla sql)')
+		LOG.debug('LOAD NOTES (vanilla sql)')
 
 	id_search = None
 	if filters['text_search'] and all([x.isdigit() for x in filters['text_search']]):
@@ -203,7 +204,7 @@ def find_notes(filters=None, columns=COLUMNS, scoped_session=False,
 	query = query.replace('\n\n','\n')
 
 	if not scoped_session:
-		LOG(query)
+		LOG.debug(query)
 	if print_:
 		print(query)
 
@@ -308,7 +309,7 @@ def get_user_note_count(mark_as_read=False):
 
 	query = "SELECT id, _read_notes, code FROM User WHERE shortname='%s'" % user._USERNAME
 	user_record = sqh.execute(query,
-		                      print_query=print_calls['startup'],
+		                      print_query=PRINT_CALLS['startup'],
 		                      caller='get_user_note_count',
 		                      scoped_session=True)
 	if not user_record: # OmniPaln set user bug

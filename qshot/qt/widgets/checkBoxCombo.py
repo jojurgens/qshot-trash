@@ -12,7 +12,7 @@ from qshot.qt import QtCore, QtGui
 from qshot.lib.dicts import odict
 
 import qshot.loggers2
-NAG = qshot.loggers2.annoying_logging['qt.widgets.CheckBoxCombo']
+NAG = CONFIG.debug2.ANNOYING_LOGGING['qt.widgets.CheckBoxCombo']
 _LOGNAME = qshot.loggers2.getLogName(__file__)
 
 class ComboModel(QStandardItemModel):

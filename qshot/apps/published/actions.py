@@ -582,7 +582,7 @@ class RegisterCommand(_SnapShot_Register_base):
 		                                       'filepath': self.filepath})
 
 class SnapShotCommand(_SnapShot_Register_base):
-	__log = loggers.register_logger(_LOGNAME+'.SnapShotCommand')
+	__log = loggers.getLogger(_LOGNAME+'.SnapShotCommand')
 	_screengrabWindowTitle = 'Save Snapshot'
 
 	def execute(self, filepath, context):

@@ -20,7 +20,7 @@ import scratch as api_scratch
 from qshot.sql.session import SESSION
 from qshot.config import default_projects as _default_projects
 
-from qshot.loggers2 import print_calls
+from qshot.config.debug2 import PRINT_CALLS
 import qshot.loggers2 as loggers
 log = loggers.getLogger(loggers.getLogName(__file__))
 
@@ -41,7 +41,7 @@ class QuerySet(object):
 	             order_by = None,
 	             caller = None,
 	             query_name = '',
-	             print_query = print_calls['sql.find.find_shots - query'],
+	             print_query = PRINT_CALLS['sql.find.find_shots - query'],
 	             secret_argument = None,
 
 	             # kind'a crappy and somewhat deprecated args:

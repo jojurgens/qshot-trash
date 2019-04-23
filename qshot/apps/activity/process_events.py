@@ -18,7 +18,7 @@ class ProcessEvent(object):
 	exclude_projects = []
 
 	def __init__(self, event):
-		self.log = qshot.loggers2.getLogger(qshot.loggers.getLogName(__file__)+'.'+self.__class__.__name__)
+		self.log = qshot.loggers2.getLogger(__name__+'.'+self.__class__.__name__)
 		self.log.info('Running %s on event %i' % (self.__class__.__name__, event['id']))
 		self.event = event
 

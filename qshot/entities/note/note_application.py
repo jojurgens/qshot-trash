@@ -358,11 +358,11 @@ class NoteApplication(qshot.core.Application):
 		self._log.debug('')
 		from qshot.sql.model import Note
 		note = self.context.current_note
-		note_id = note['id'] # rollbar
+		note_id = note.get('ID', note['id']) # rollbar
 
 		if (self.context.entity['entity_type']=='Shot'
 		    and note['linked_entity_type']=='Sequence'):
-			if not self.show_question(
+			if not self.gui.show_question(
 			    ('This is a sequence note that is showing on all shots in the sequence. '
 			     ' If you close it, it will be closed on all other shots in the same'
 			     ' sequence as well. Do you wish to continue?'), 'Warning'):

@@ -26,11 +26,12 @@ import qshot.apps.qtray.stuff as stuff
 import qshot.apps.qtray.launcher_config as cnf
 import qshot.apps.qtray.launch_program as launch_program
 
-import qshot.loggers as loggers
+import qshot.loggers2 as loggers
+
 if __name__=='__main__':
-	_rootlogger = loggers.register_logger('qshot')
-	_rootlogger.setLevel(1)
-LOG = loggers.register_logger('qshot.qtray.launcher')
+	_qslogger = loggers.getLogger('qshot')
+	_qslogger.setLevel(1)
+LOG = loggers.getLogger('qshot.qtray.launcher')
 
 OLD_MAYA = False
 ##if os.getenv('USERNAME').lower() in ('jo', 'raymond', 'randi', 'henrik.linnes', 'morten.o'):
