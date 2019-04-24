@@ -305,39 +305,42 @@ class QtMailThread(object):
 					self.running = False
 
 				def run(self):
-					from qshot.lib.gmail import GMail, Message
-					from email.mime.text import MIMEText
-					self.running = True
-					data = self.mail_data
-
-					if data.get('attachments'):
-						self._encodeAttachments(data)
-
-					gmail = GMail('Qshot <qshotmail@gmail.com>','Qvisten123')
-					#text = MIMEText(self.data['text'], 'plain', _charset='utf8')
-
-					self.sendingMail.emit()
-					message = Message(**data)
 					try:
+						from qshot.lib.gmail import GMail, Message
+						from email.mime.text import MIMEText
+						self.running = True
+						data = self.mail_data.copy()
+
+						if data.get('attachments'):
+							data['attachments'] = self._encodeAttachments(data)
+
+						gmail = GMail('Qshot <qshotmail@gmail.com>','Qvisten123')
+						#text = MIMEText(self.data['text'], 'plain', _charset='utf8')
+
+						self.sendingMail.emit()
+						message = Message(**data)
 						self.result = gmail.send(message)
+
+						self.done = True
+						self.mailSent.emit()
+						self.running = False
 					except Exception as err:
 						self.error.emit(err)
 						raise type(err), err, sys.exc_info()[2]
 
-					self.done = True
-					self.mailSent.emit()
-					self.running = False
-
-				def _encodeAttachments(self, data):
+				def _encodeAttachments(self, attachments):
 					from email.mime.image import MIMEImage
-					if isinstance(data['attachments'], basestring):
-						data['attachments'] = [data['attachments']]
-					for i, attach in enumerate(data['attachments']):
-						fp = open(attach, 'rb')
-						subtype = Path(attach).ext[1:]
-						img = MIMEImage(fp.read(), _subtype=subtype)
-						fp.close()
-						data['attachments'][i] = img
+					if isinstance(attachments, basestring):
+						attachments = [attachments]
+					encoded = []
+					for i, attach in enumerate(attachments):
+						if Path(attach).exists():
+							fp = open(attach, 'rb')
+							subtype = Path(attach).ext[1:]
+							img = MIMEImage(fp.read(), _subtype=subtype)
+							fp.close()
+							encoded.append(img)
+					return encoded
 
 			self.__class__._qthread = SendMailThread
 		return self.__class__._qthread
