@@ -14,6 +14,7 @@ import qshot.api as api# import resolve_entity, resolve
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 import convert
+import paths as tpaths
 
 from qshot.loggers2 import getLogName, getLogger
 LOG = getLogger(getLogName(__file__))
@@ -123,7 +124,6 @@ class CreateThumbnailFilmstrip(object):
 			code = ent.shot.code if ent.shot_id else ent.take.code
 			thumbpaths = tpaths.get_thumbnail_paths(self.entity_type, ent.projectname,
 			                                        ent.id, '', code)
-
 
 		self.targetdir = thumbpaths['path'].parent
 		self.path_thumbnail = thumbpaths['path'].replace('_%i.{0}', '_thumbnail_%i.jpg')

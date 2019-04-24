@@ -36,7 +36,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def add_items(self):
 		self.__debug('')
-		self.setup_rv_actions()
+		#self.setup_rv_actions()
 		self.addSeparator()
 
 		if not self.parent_is_subtab():
