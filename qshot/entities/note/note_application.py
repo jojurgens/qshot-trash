@@ -27,8 +27,7 @@ if __name__=='__main__':
 	from _init_qt import _show_splashscreen
 	qapp, splashscreen = _show_splashscreen('notes.jpg')
 	import qshot.loggers2
-	if qshot.loggers2.LOGLEVEL > qshot.loggers2._LEVELS['NAG']:
-		qshot.loggers2.LOGLEVEL = qshot.loggers2._LEVELS['NAG']
+	qshot.loggers2.QSHOT_LOGGER.setLevel(qshot.loggers2.NAG)
 
 import qshot.api.note as api_note
 import qshot.entities.note.__init__ as note_init
@@ -133,6 +132,7 @@ class NoteContext(qshot.context.Context):
 		"""
 		self._log.info('_append_reply_to_note %s' % self._note_text(note))
 		note = note or self.current_note
+
 		if 'replies' not in note:
 			note['replies'] = []
 		note['replies'].append(reply)
@@ -163,6 +163,12 @@ class NoteContext(qshot.context.Context):
 		else:
 			linktype = entity['entity_type']
 		return linktype
+
+	def _debug_info(self):
+		return {
+		    '# context': repr(self),
+		    '# context.entity': qshot._entity_hash(self.entity),
+		    '# context.current_note': qshot._entity_hash(self.current_note)}
 
 
 class NoteApplication(qshot.core.Application):
@@ -206,7 +212,7 @@ class NoteApplication(qshot.core.Application):
 			entity['_STR'] = u'<{type} {projectname}/{code}>'.format(**x)
 		self._log.info(u'App set_context: %s' % entity['_STR'])
 
-        # ---------------------------------------------------------------------
+		# ---------------------------------------------------------------------
 
 		self.context = NoteContext(entity, app=self,
 		                           force_include_notes=force_include_notes)
@@ -333,50 +339,47 @@ class NoteApplication(qshot.core.Application):
 
 	def open_note(self):
 		self._log.debug('')
-		from qshot.sql.model import Note
-		note = self.context.current_note # rollbar
-		note_id = note['id'] # rollbar
+		ctx = self.context
 
-		if (self.context.entity['entity_type']=='Shot'
-		    and note['linked_entity_type']=='Sequence'):
+		if (ctx.entity['entity_type']=='Shot'
+		    and ctx.current_note['linked_entity_type']=='Sequence'):
 			if not self.show_question(
 			    ('This is a sequence note that is showing on all shots in the sequence. '
 			     ' If you open it, it will be opened on all other shots in the same'
 			     ' sequence as well. Do you wish to continue?'), 'Warning'):
 				return
 
-		note = self.find_one(note_id)
-		note.closed = False
-		note.commit()
+		note_db = self.find_one(ctx.current_note['id'])
+		note_db.closed = False
+		note_db.commit()
 
-		self.set_context(self.context.entity, note.extract())
+		self.set_context(ctx.entity, note_db.extract())
 		return self.context.current_note
 
-	def close_note(self, note=None):
+	def close_note(self):
 		self._log.debug('')
-		from qshot.sql.model import Note
-		note = self.context.current_note
-		_DEBUG_NOTE = note.get('ID', note['id']) # rollbar
+		ctx = self.context
 
-		if (self.context.entity['entity_type']=='Shot'
-		    and note['linked_entity_type']=='Sequence'):
+		if (ctx.entity['entity_type']=='Shot'
+		    and ctx.current_note['linked_entity_type']=='Sequence'):
 			if not self.gui.show_question(
 			    ('This is a sequence note that is showing on all shots in the sequence. '
 			     ' If you close it, it will be closed on all other shots in the same'
 			     ' sequence as well. Do you wish to continue?'), 'Warning'):
 				return
 
-		note = self.find_one(note['id'])
-		note.closed = True
-		note.commit()
+		note_db = self.find_one(ctx.current_note['id'])
+		note_db.closed = True
+		note_db.commit()
+		note_data = note_db.extract()
 
 		if self.signals is not None:
-			self.signals.note_updated.emit('closed', [note])
+			self.signals.note_updated.emit('closed', [note_data])
 
-		force_include = [note.id]
+		force_include = [note_data['id']]
 		if self.context._force_include_notes:
 			force_include.extend(self.context._force_include_notes)
-		self.set_context(self.context.entity, self.context.current_note,
+		self.set_context(self.context.entity, note_data,
 		                 force_include_notes=force_include)
 		return self.context.current_note
 
@@ -398,9 +401,10 @@ class NoteApplication(qshot.core.Application):
 			raise Exception('play what')
 
 	def send_note_mail(self, recipients, comment='', qt_widget=None, callback=None, error_callback=None):
+		note = self.context.current_note
 		try:
 			import qshot.api.mail as mail
-			mailer = mail.send_note_mail(self.context.current_note, recipients,
+			mailer = mail.send_note_mail(note, recipients,
 				                         qt_widget = qt_widget,
 				                         callback = callback,
 				                         error_callback = error_callback,
@@ -409,13 +413,16 @@ class NoteApplication(qshot.core.Application):
 		except Exception as err:
 			self.gui.show_error("Sending mail failed.")
 
-
 	def connect_signals_2018(self, name, signal):
 		"""Just trying this out"""
 		func = getattr(self, name, None)
 		if func is None:
 			raise ArithmeticError('No signal')
 		signal.connect(lambda x: func(**x))
+
+	def _debug_info(self):
+		import qshot
+		return self.context._debug_info()
 
 
 def __send_reply_mail(note, reply_text, reply_id, widget=None):
@@ -757,8 +764,6 @@ class Attachments(object):
 				                           QtGui.QMessageBox.Ok)
 			return
 
-		note_id = self.app.context.current_note['id'] # rollbar
-
 		import qshot.qt.widgets.dialogs as qt_dialogs
 		if not qt_dialogs.filepath_unicode_check(gui, filepath):
 			return
@@ -783,6 +788,7 @@ class Attachments(object):
 	def save_annotated_image(self, scribbleWindow, attachment):
 		self._log.debug('')
 		self.scribbleWindow.hide()
+
 		# Each note may have multiple attachments; match the one we've annotated
 		# by filename. Each attachment is a list, starting with the original,
 		# followed by each annotated version. When we find the matching attachment,
@@ -795,11 +801,6 @@ class Attachments(object):
 		scribbleWindow.scribbleArea.saveImage(filepath, 'png')
 		api_note.save_annotated_image(self.app.context.current_note,
 	                                  attachment, filepath)
-		##	note_id = self.app.context.current_note['id']
-		##	note = self.app.find_one(note_id)
-		##		self.app.setArrowCursor()
-		##		                               self.app.context.current_note['projectname'],
-		##		                               self.app.context.current_note['id'],
 		self.app.force_reload_damnit()
 		self.app.gui.setArrowCursor()
 
@@ -879,7 +880,6 @@ class Attachments(object):
 		if rv:
 			rv.play()
 
-
 def _camel_to_snake(name):
 	""" http://stackoverflow.com/questions/1175208/elegant-python-function-to-convert-camelcase-to-snake-case """
 	import re
@@ -945,7 +945,6 @@ class _NoteDemoWindow(QtGui.QWidget):
 		entity = item.data(0, 0)
 		self.appOld.set_context(entity, refresh_gui=True)
 
-
 def demoWindow():
 	from qshot.qt import QtGui, QtCore, Qt
 	from qshot.qt.darkscheme import applyScheme
@@ -953,13 +952,13 @@ def demoWindow():
 	from qshot.application import QshotApp
 	import qshot.icons2 as qicons
 
-	config_page = {'app_id': ('qScripts', 'qShot_2.3'),
+	config_page = {'app_id': (qshot.__id2__, 'Demo/NoteApp'),
 	               'gridConfig': {'enableDragXXX': True,
 	                              'initialView': '',
 	                              'thumbnailRatio': 1.7777777699999999},
 	               'name': 'NotePanel',
 	               'page_type': 'Shot',
-	               'projectname': 'kutoppen',
+	               'projectname': 'qshot_test_project',
 	               'objectName2018': '3ie39w3uidj'
 	               }
 
