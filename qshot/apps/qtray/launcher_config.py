@@ -149,11 +149,11 @@ PROGRAMS = {
             'icon': qicons.logos.hiero,
             'execute': NUKE_BAT + ' nuke11 --player'},
 
-        'Nuke 10 Studio': {
+        'Nuke 11 Studio': {
             'buttonLabel': 'N Studio',
             'icon': qicons.logos.nukeStudio,
             'execute': NUKE_BAT + ' nuke11 --studio'},
-        'Nuke 10 HieroPlayer': {
+        'Nuke 11 HieroPlayer': {
             'buttonLabel': 'Hiero Pl',
             'icon': qicons.logos.hiero,
             'execute': NUKE_BAT + ' nuke11 --player'},
