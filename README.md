@@ -7,6 +7,9 @@ The pipeline that ate Tokyo
 3.0 beta 47
 ================
 
+**3.0-beta47f** (2019-04-24)
+* Fixed stupid bug that broke closing notes
+
 **3.0-beta47f** (2019-04-23)
   * Deleted old loggers.py
   * Bunch of PySide2/Maya fixes
