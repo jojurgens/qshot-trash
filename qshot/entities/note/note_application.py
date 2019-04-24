@@ -351,11 +351,12 @@ class NoteApplication(qshot.core.Application):
 
 		self.set_context(self.context.entity, note.extract())
 		return self.context.current_note
+
 	def close_note(self, note=None):
 		self._log.debug('')
 		from qshot.sql.model import Note
 		note = self.context.current_note
-		note_id = note.get('ID', note['id']) # rollbar
+		_DEBUG_NOTE = note.get('ID', note['id']) # rollbar
 
 		if (self.context.entity['entity_type']=='Shot'
 		    and note['linked_entity_type']=='Sequence'):
@@ -365,7 +366,7 @@ class NoteApplication(qshot.core.Application):
 			     ' sequence as well. Do you wish to continue?'), 'Warning'):
 				return
 
-		note = self.find_one(note_id)
+		note = self.find_one(note['id'])
 		note.closed = True
 		note.commit()
 
