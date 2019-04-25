@@ -13,6 +13,7 @@ from qshot import PRINT
 import qshot.api as api# import resolve_entity, resolve
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
+from qshot.projectpaths import version_path as vpaths
 import convert
 import paths as tpaths
 
@@ -24,7 +25,7 @@ class CreateThumbnailFilmstrip(object):
 	             refresh = False,
 	             print_ = False,
 	             path = '',
-	             ext = '',
+	             ext = None,
 	             length = None,
 	             rotate = 0,
 	             create_thumbnail = None,
@@ -52,15 +53,14 @@ class CreateThumbnailFilmstrip(object):
 		ent = self.entity = api.resolve_entity(self.entity_type, self.entity)
 		del(entity_type)
 
-		if ext:
+		if ext is not None:
 			# why would we pass this? Dont think it's done
 			qshot.RAISE_HELL('ext')
 
 		# Get path to source footage and file extension
 		self.path, self.ext = \
-		    self._get_path_ext(self.entity_type, self.ext,  self.length, self.path)
+		    self._get_source_path(self.entity, path)
 		del(path, ext)
-
 
 		self.is_movie = self.ext in ('mov','avi','mpg','mpeg','mv4','mp4')
 
@@ -220,15 +220,24 @@ class CreateThumbnailFilmstrip(object):
 		if self.commit:
 			self.entity.commit()
 
-	def _get_path_ext(self, entity_type, ext, length, path):
-		ent = self.entity
-		if self.entity_type=='Version':
-			path = Path(path or ent.pathXX())
-			ext = ext or Path(ent.pathXX()).ext[1:]
+	def _get_source_path(self, entity, path):
+		if path:
+			path = Path(path)
+			ext = path.ext.lower()
+		elif entity.entity_type=='Version':
+			path = vpaths.get_path(entity)
+			filetypes = entity._filetypes.lower().split(',')
+			ext = [x for x in ('jpg','jpeg','png') if x in filetypes]
+			if ext:
+				ext = ext[0]
+			elif filetypes:
+				ext = filetypes[0]
+			else:
+				raise Exception('Cannot figure out file extension')
 		elif self.entity_type==qshot.constants.GALLERY:
 			path = Path(self.entity.path)
 			ext = path.ext[1:]
-		return path, ext.lower()
+		return path, ext
 
 	def _dragonframe_hq_hack(self, v, path):
 		"""
@@ -583,7 +592,7 @@ def create_version_thumbnails(versions,
                               refresh = False,
                               print_ = False,
                               path = '',
-                              ext = '',
+                              ext = None,
                               length = None,
                               rotate = 0,
                               create_thumbnail = None,
