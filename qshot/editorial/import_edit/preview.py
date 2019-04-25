@@ -38,8 +38,7 @@ class ChangeList(object):
 				                          imp.versions_new)
 		return html
 
-
-	def __save_pickle(self, f=''):
+	def __save_pickle(self, f=''): # not in use
 		if not f:
 			f = Path(r'C:\qvisten_pipeline\qshot-dev\qshot\editorial\savepoint\%s\%s_{0}.pcl'
 					 % (self.importer._projectname, self.importer._seqname))\
@@ -47,6 +46,7 @@ class ChangeList(object):
 		else:
 			f = Path(f)
 		pickle_cutlist, pickle_data = None, None
+
 		try:
 			picklefile_cutlist = Path(f.format('cutlist'))
 			picklefile_cutlist.write(self.importer.cuts, pickle=True)
@@ -104,9 +104,8 @@ class _ChangePreview(sdict):
 			if c.CODE not in shots:
 				#create_shots.append('%s - <tt>%s - %s</tt> (%i frames)' % (c.CODE, c.edit_in, c.edit_out, c.edit_length))
 				create_shots.append(c)
+
 		self.create_shots = edl.EditList(create_shots)#._repr_html_()
-
-
 		self.get_edit_changes(shots, cuts)
 
 	def _repr_html_(self):

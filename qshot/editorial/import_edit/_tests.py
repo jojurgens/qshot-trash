@@ -26,7 +26,7 @@ ARGS = {
         #'visitors':        Visitors()
     }
 if __name__=='__main__':
-	cutapp = app.ImportEdlApp(**ARGS)
+	cutapp = app.ImportEdl(**ARGS)
 	result = cutapp.import_sequence(dry_run=DRY_RUN,
 	                                create_thumbnails=not DRY_RUN,
 	                                export_audio=not DRY_RUN)

@@ -46,10 +46,7 @@ class SaveActivities(object):
 				change['version_id'] = change['version']['id']
 				del(change['version'])
 
-		self.sequence_activity = self._create_sequence_activity()#updated, create_versions,
-##		                                                        shots_created, shots_deleted,
-##		                                                        paths_edl)
-
+		self.sequence_activity = self._create_sequence_activity()#updated, create_versions, shots_created, shots_deleted, paths_edl)
 
 		# Bizarre bug: Creating activities for shots appear to sometimes fail
 		# the FIRST time but not the second!
@@ -64,8 +61,6 @@ class SaveActivities(object):
 				shot_activity = self._create_shot_activity(shotname)
 				self.shot_activities.append(shot_activity)
 
-##		cache = Path(self.paths_edl).replace('.edl', '-activities.pickle')
-##		cache.write(activities, pickle=True)
 		if not self.dry_run:
 			for ac in self.shot_activities:
 				ac.add_to_session()

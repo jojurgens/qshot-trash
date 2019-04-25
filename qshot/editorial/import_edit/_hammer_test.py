@@ -21,28 +21,30 @@ ARGS = {
         'path_audio':      EDIT_DIR+r"\q030.0_animatic3.5_v001.wav",
         'path_movie':      EDIT_DIR+r"\q030.0_animatic3.5_v001_stb.mov",
         'path_edl':        EDIT_DIR+r"\q030.0_animatic3.5_v001.edl",
+        'version_number':  1
         ##'cut_range':       [0,20]
     }
 
-importer = app.ImportEdlApp(**ARGS)
-importer.import_sequence(create_thumbnails=DRY_RUN)
+importer = app.ImportEdl(**ARGS)
+importer.import_sequence(export_thumbnails=not DRY_RUN, export_audio=not DRY_RUN)
+
+importer.args
 
 ARGS_EXPECT = {
     'cut_range': None,
-    'dry_run': True,
     'edit_name': '',
     'enforce_start_on_zero': True,
     'fps': 24,
     'import_dir': '',
-    'path_audio': EDIT_DIR + '\\q030.0_animatic3.5_v001.wav',
+    #'path_audio': EDIT_DIR + '\\q030.0_animatic3.5_v001.wav',
     'path_overrides': {
         'audio': EDIT_DIR + r"\q030.0_animatic3.5_v001.wav",
         'edl':   EDIT_DIR + r"\q030.0_animatic3.5_v001.edl",
         'movie': EDIT_DIR + r"\q030.0_animatic3.5_v001_stb.mov"},
-    'project': 'qshot_test_project',
-    'sequence': 'q882.0',
+    'projectname': 'qshot_test_project',
+    'seqname': 'q882.0',
     'version_number': 1,
-    'visitors': None
+    #'visitors': None
 }
 
 for k, v in importer.args.items():

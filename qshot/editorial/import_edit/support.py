@@ -26,7 +26,8 @@ LOG_TEXT = []
 ##		   and (s.cut_out, s.cut_in) != (0,0):
 ##			raise Exception('cut_duration')
 
-def _update_attr(entity, key, value, dry_run=False, changes=None, this_is_a_preview_for_fucks_sake=False):
+def _update_attr(entity, key, value, dry_run=False, changes=None,
+                 this_is_a_preview_for_fucks_sake=False):
 	# Esto es tán rematadamente erroneo. Alguien ha debido estar borracho
 	# mientras editaba la animática
 	assert dry_run in (None, True, False, 0, 1), TypeError('dry_run')

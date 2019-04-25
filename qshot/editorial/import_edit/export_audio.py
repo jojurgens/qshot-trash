@@ -19,30 +19,6 @@ class ExportAudio(object):
 		assert isinstance(sequence, Sequence)
 		assert isinstance(shots[0], Shot)
 		self.project, self.sequence, self.shots = project, sequence, shots
-##		if isinstance(project, basestring):
-##			self.project = Project.find_one(Project.code==project)
-##
-##			self.sequence = Sequence.find_one(Sequence.project==self.project,
-##						                      Sequence.code==sequence)
-##
-##			self.shots = Shot.find(Shot.sequence==self.sequence)
-##			#self.shots = dict((s.code,s) for s in self.shots)
-##		elif all([project, sequence, shots]):
-##			self.project, self.sequence, self.shots = project, sequence, shots
-##		else:
-##			self.project, self.sequence, self.shots = app.importer.project, app.importer.sequence, app.importer.shots_all
-
-
-##		self.import_dir = import_dir
-##
-##		self.paths = self.app.get_editpaths(self.project.code, self.sequence.code,
-##				                            import_dir,
-##				                            custom_edit_name=False,
-##				                            path_overrides = {'mov': path_movie,
-##				                                              'wav': path_audio,
-##				                                              'edl': path_edl},
-##				                            version = version)
-##
 
 	def _repr_html_(self, data=None):
 		if not self.result:
@@ -120,15 +96,3 @@ class ExportAudio(object):
 			html = jinja2.Environment().from_string(qshot._ipython.LIST_TABLE_TEMPLATE)
 			html = html.render(headers=headers, rows=data)
 			return html
-
-"""
-**`projectname, seqname, shots`**: The stuff.
-
-**`sequence_audio`**: Path to the wav file. If not specified, uses whatever has been set on the shot records - either by `ImportSequence`, or manually in Qshot.
-
-**`overwrite`**: Overwrite existing wav files. If both `skip_existing` and ``overwrite`` are `False`, an Exception will be raised.
-
-**`callback`**: A callable that will be executed for each wav that is created.
-
-**`opendir`**: Open the folder that we're exporting to.
-"""

@@ -1,6 +1,6 @@
 import qshot
 from qshot import sdict, Path
-
+import qshot._ipython
 import qshot.loggers2 as loggers
 LOG = loggers.getLogger(loggers.getLogName(__file__))
 
