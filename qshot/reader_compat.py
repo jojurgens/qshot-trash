@@ -42,15 +42,14 @@ def load_takes(self, projectname, filters, step, load_id):
 	from qshot.sql.model import Version
 	columns = ['Version.id', 'Version.code', 'Version.projectname', 'Version.project_id',
 		       'Version.step', 'Version.status', 'Version.newest', 'Version.take_id',
-		       'Version.oldest', 'Version.path_base', 'Version._thumbnail',
-		       'Version.missing_frameranges', 'Version.size', 'Version.length']
+		       'Version.oldest', 'Version.path_root', 'Version.path_base', 'Version._thumbnail',
+		       'Version.missing_frameranges', 'Version.size', 'Version.length', 'Version._filetypes']
 
-	if projectname != 'knerten4': # dbconfig
+	if projectname != 'knerten4': # Can't remember why we have this exception 2019-04-25
 		# todo 2.4 - fetching both shoot and denoise here
 		result_versions = api.find('Version',
 			                       fancyfilters = [['take_id', 'is',  [x['id'] for x in result_takes]],
-			                                       ['step', 'is', ['shoot','denoise']]],
-			                       load_id = load_id,
+			                                       ['step', 'is', ['shoot', 'denoise']]],
 			                       columns = columns,
 		                           map_entity = False,
 		                           query_name = 'q::reader2.load_takes>versions')
