@@ -108,9 +108,10 @@ class Importer(object):
 		##self.args = {'enforce_start_on_zero': enforce_start_on_zero, 'fps': fps}
 
 	def execute(self,
-                overwrite_data = True,
                 create_new_shots = True,
+                overwrite_data = True,
                 auto_name_shots = True,
+	            create_versions = True,
                 dry_run = None,
                 export_thumbnails = True):
 		# FixMe: What args to pass to execute() and what to constructor
@@ -176,15 +177,18 @@ class Importer(object):
 			# Create shots in db if they don't exist; or update existing ones
 			# with data from edl
 			shot = self._create_or_update_shot(cut, create_new_shots, overwrite_data)
-			# And create the corresponding version
-			version = create_version(self.app,
-                                     self.project, self.sequence, shot,
-                                     cut, self._paths, self.dry_run,
-                                     self.changes[shot.code],
-                                     self.edit_name, self.version_number,
-                                     self.visitors)
-			if not version.id:
-				self.versions_new.append(version)
+			if create_versions:
+				# And create the corresponding version
+				version = create_version(self.app,
+					                     self.project, self.sequence, shot,
+					                     cut, self._paths, self.dry_run,
+					                     self.changes[shot.code],
+					                     self.edit_name, self.version_number,
+					                     self.visitors)
+				if not version.id:
+					self.versions_new.append(version)
+			else:
+				self.changes[shot.code]['create_version'] = None
 
 		if not dry_run:
 			LOG.info('Commit to database')
@@ -580,8 +584,10 @@ class ImportEdl(object):
 		return importer
 
 	def import_sequence(self,
+	                    create_new_shots = True,
                         overwrite_data = True,
                         auto_name_shots = True,
+	                    create_versions = True,
                         export_thumbnails = False,
                         export_audio = False,
 	                    create_cutlist = False):
@@ -591,6 +597,11 @@ class ImportEdl(object):
 		self._setup_logfile()
 
 		LOG.debug('import_sequence with %s' % self.importer)
+		self.importer.execute(create_new_shots = True,
+		                      overwrite_data = overwrite_data,
+                              auto_name_shots = auto_name_shots,
+		                      create_versions = create_versions,
+		                      export_thumbnails = True,
                               dry_run=self.dry_run)
 
 		if self.importer.shots_new: # or updated
@@ -632,7 +643,10 @@ class ImportEdl(object):
                          for k in ('create_shot','create_version','data'))
 			entry['shotname'] = shotname
 			entry['shot_id'] = change['shot'].id
-			entry['version_id'] = change['version'].id
+			if change.get('version'):
+				entry['version_id'] = change['version'].id
+			else:
+				entry['version_id'] = None
 			changes2[shotname] = entry
 
 		from activity import SaveActivities
