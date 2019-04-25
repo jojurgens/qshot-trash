@@ -17,6 +17,25 @@ _HACK_NAME_OVERRIDES = {
     'pelle2': u'Pelle Politibil 2: på Sporet',
     'solan': u'Solan & Ludvig 1: Jul i Flåklypa',
     'solan2': u'Solan & Ludvig 2: Herfra til Flåklypa'}
+SHOW_OLD_PROJECTS = ['elias',
+                     'hakkebakke',
+                     'hakkebakke_pilot',
+                     'knerten4',
+                     'knerten_03',
+                     'knutsen',
+                     'kurt',
+                     'kutoppen',
+                     'odd',
+                     'olsenbanden_2017',
+                     'pelle1',
+                     'pelle2',
+                     'rulletrappen',
+                     'tatanka',
+                     'solan',
+                     'solan2',
+                     'solan3',
+                     'solan3'
+                     ]
 
 class ProjectMenu(QtGui.QMenu):
 	#changed = QtCore.pyqtSignal(object)
@@ -55,13 +74,14 @@ class ProjectMenu(QtGui.QMenu):
 		project_cache = api_cache.ProjectCache()
 		main_projects = project_cache.active_projects
 		main_projects = [x for x in main_projects
-						 if x['code'] and 'delete' not in x['code'] and x['code'] not in ('z delete','delete','kill')]
-		more_projects = project_cache._get_more_projects_hack()
+						 if x['code'] and 'delete' not in x['code']
+		                 and x['code'] not in ('z delete','delete','kill')]
+		more_projects = project_cache._get_more_projects_hack(extra_projects=SHOW_OLD_PROJECTS)
 		test_projects = project_cache._get_testprojects()
 
 		self.addSeparator()
 		self._add_project_actions(self, main_projects,
-		                          show_first=['sabeltann'])
+		                          show_first=['sabeltann','knutsen2','knerten5'])
 		self.addSeparator()
 
 		submenu_old_projects = QtGui.QMenu(self)
