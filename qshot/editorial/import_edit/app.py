@@ -15,6 +15,7 @@ import os
 import pprint
 import sys
 import time
+import datetime as dt
 import warnings
 
 import qshot
@@ -112,8 +113,9 @@ class Importer(object):
                 auto_name_shots = True,
                 dry_run = None,
                 export_thumbnails = True):
-		# Todo: What args to pass to execute() and what to constructor
-		msg = ('Importer.execute(overwrite_data={overwrite_data},'
+		# FixMe: What args to pass to execute() and what to constructor
+		msg = ('Importer.execute(create_new_shots={create_new_shots},'
+		       ' overwrite_data={overwrite_data}, create_versions={create_versions},'
                ' auto_name_shots={auto_name_shots}, dry_run={dry_run},'
                ' export_thumbnails={export_thumbnails})'.format(**locals()))
 		self._log.notice(msg);
@@ -174,11 +176,6 @@ class Importer(object):
 			# Create shots in db if they don't exist; or update existing ones
 			# with data from edl
 			shot = self._create_or_update_shot(cut, create_new_shots, overwrite_data)
-			##if shot is None:
-			##	if create_new_shots:
-			##		raise RuntimeError("We're supposed to create new shots, arent't we?") # NO! silly man
-			##	continue
-
 			# And create the corresponding version
 			version = create_version(self.app,
                                      self.project, self.sequence, shot,
@@ -194,9 +191,6 @@ class Importer(object):
 			_commit()
 		else:
 			self._log.warn('dry_run is True. Nothing changed')
-
-##		for c in self.changes.values():
-##			c['version']['id'] = c['version'].pop('record').id
 
 	def _get_database_records(self, auto_create_sequence=False, print_=True, preview=False):
 		# FixMe: Importer shouldn't really do this. Perhaps create placeholder shot entries
@@ -591,13 +585,12 @@ class ImportEdl(object):
                         export_thumbnails = False,
                         export_audio = False,
 	                    create_cutlist = False):
-
+		args = locals().copy()
+		args.pop('self')
 		self.init()
 		self._setup_logfile()
 
 		LOG.debug('import_sequence with %s' % self.importer)
-		self.importer.execute(overwrite_data=overwrite_data,
-                              auto_name_shots=auto_name_shots,
                               dry_run=self.dry_run)
 
 		if self.importer.shots_new: # or updated
@@ -657,7 +650,6 @@ class ImportEdl(object):
 
 	def get_editpaths(self):
 		"""Init ``EditPaths``. Override ``self._path_class`` to use a custom  ``EditPaths`` class."""
-		EditPaths.__init__ # IDE navigation helper
 		cls = self._path_class
 		LOG.debug('get_editpaths with %s' % cls)
 		paths = cls(self.args['projectname'], self.args['seqname'],
@@ -719,7 +711,7 @@ class ImportEdl(object):
 			shots = self.importer.shots.values()
 
 		tm_total = time.time()
-		from qshot.thumbnail_party import create_filmstrip
+		from qshot.thumbnail import create_filmstrip
 		for i, s in enumerate(shots): # new shots, changed shots?
 			for v in s.versions:
 				if not v._thumbnail:# or overwrite:
