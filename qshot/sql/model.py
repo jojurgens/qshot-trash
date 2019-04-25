@@ -997,51 +997,52 @@ class Take(_b.EntityBase, DeclarativeBase,
 	description   = sq.Column(sq.Unicode(256), default=u'') # name
 	started       = sq.Column(sq.DateTime,
 	                          doc='The oldest frame in the main take X1 folder, not including deleted frames.')
-	oldest_frame  = sq.Column(sq.DateTime,
-	                          doc='The oldest frame in the whole take folder, including frames removed by conform.')
-	finished      = sq.Column(sq.DateTime) # 'timeFinished',
+	oldest_frame  = _DEFERRED(sq.Column(sq.DateTime,
+	                                    doc=('The oldest frame in the whole take folder, '
+	                                         ' including frames removed by conform.')))
+	finished      = sq.Column(sq.DateTime)
 	seqname       = sq.Column(sq.String(32), default='')
 	shotname      = sq.Column(sq.String(32), default='')
 	layer         = sq.Column(sq.String(32), default='')
 	takenum       = sq.Column(sq.Integer)
 	exposures     = sq.Column(sq.Integer)
-	image_quality = sq.Column(sq.String(16), default='')
+	#image_quality = sq.Column(sq.String(16), default='') deprecate 2019-04-24
 	status        = sq.Column(sq.String(32), default='')
 
 	length_full   = sq.Column(sq.Integer) # move solan1 data and deprecate this
 	length_real   = sq.Column(sq.Integer)
 	length_xsheet = sq.Column(sq.Integer)
-	head          = sq.Column(sq.Integer)
-	tail          = sq.Column(sq.Integer)
+	#head          = sq.Column(sq.Integer) deprecate 2019-04-24
+	#tail          = sq.Column(sq.Integer) deprecate 2019-04-24
 	cut_in        = sq.Column(sq.Integer)
 	cut_out       = sq.Column(sq.Integer)
-	audio         = sq.Column(sq.String(256), default='')
-	audio_offset  = sq.Column(sq.Integer)
+	audio         = _DEFERRED(sq.Column(sq.String(256), default=''))
+	audio_offset  = _DEFERRED(sq.Column(sq.Integer))
 
 	animator      = sq.Column(sq.Unicode(32), default=u'')
-	lighting_camera = sq.Column(sq.Unicode(32), default=u'')
+	lighting_camera  = sq.Column(sq.Unicode(32), default=u'')
 	camera_assistant = sq.Column(sq.Unicode(32), default=u'')
 	camera        = sq.Column(sq.String(32), default='')
 	lens          = sq.Column(sq.String(32), default='')
-	iso           = sq.Column(sq.String(32), default='')
+	#iso           = sq.Column(sq.String(32), default='') deprecate 2019-04-24
 	aperture      = sq.Column(sq.String(32), default='')
 	shutter       = sq.Column(sq.String(32), default='')
 	camera_motion = sq.Column(sq.String(32), default='')
-	aspect        = sq.Column(sq.Float)
+	#aspect        = sq.Column(sq.Float) deprecate 2019-04-24
 	rotate        = sq.Column(sq.Integer)
 	comment       = sq.Column(sq.Unicode(2048))
-	path_base     = sq.Column(sq.String(256), default='')
+	# path_base     = sq.Column(sq.String(256), default='') deprecate 2019-04-24
 	created       = sq.Column(sq.Boolean)
-	local_shoot   = sq.Column(sq.Boolean, default=False)
-	local_purged  = sq.Column(sq.Boolean, default=False)
-	moved         = sq.Column(sq.Boolean, default=False)
-	machine       = sq.Column(sq.VARCHAR(32), default='')
+	local_shoot   = _DEFERRED(sq.Column(sq.Boolean, default=False))
+	local_purged  = _DEFERRED(sq.Column(sq.Boolean, default=False))
+	moved         = _DEFERRED(sq.Column(sq.Boolean, default=False))
+	machine       = _DEFERRED(sq.Column(sq.VARCHAR(32), default=''))
 	main          = sq.Column(sq.Boolean)
-	_overrides    = sq.Column(sq.String(256), info={'join': ','})
+	#_overrides    = sq.Column(sq.String(256), info={'join': ','}) deprecate 2019-04-24
 	tagstr        = sq.Column(sq.Unicode(2000), default=u'')
-	cut_in_tc    = sq.Column(sq.Integer)
-	cut_out_tc   = sq.Column(sq.Integer)
-	shoot_day    = sq.Column(sq.Integer)
+	cut_in_tc    = _DEFERRED(sq.Column(sq.Integer))
+	cut_out_tc   = _DEFERRED(sq.Column(sq.Integer))
+	#shoot_day    = sq.Column(sq.Integer) deprecate 2019-04-24
 
 	@sq.orm.validates('main')
 	def _validate_main(self, key, value):
@@ -1542,8 +1543,8 @@ class ProcessedEvent(_b.EntityBase, DeclarativeBase):
 	action             = sq.Column(sq.Unicode(256), info={'no_events': True})
 	reason             = sq.Column(sq.Unicode(256), info={'no_events': True})
 	data               = sq.Column(sq.PickleType, info={'no_events': True})
-	
-	
+
+
 class Thumbnail(_b.EntityBase, DeclarativeBase):
 	"""Not in use yet, but should be"""
 	__tablename__ = 'Thumbnail'
