@@ -149,7 +149,6 @@ class CreateThumbnailFilmstrip(object):
 				self.entry.update({'source_in': ent.source_in,
 					               'source_out': ent.source_out})
 
-
 			if self.create_thumbnail:
 				self.entry.update({
 					'thumbnail_path':    self.path_thumbnail,

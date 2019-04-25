@@ -782,8 +782,7 @@ def _debugWidget(parent, APPX):
 	dbw.button_restart = \
 		qtw.PushButton(parent, flat=True, fixedSize=(30, 16),
 		               icon = qicons.actions.undo_grey_16.getQIcon(),
-		               clicked = lambda: parent.note_signal.emit('restart_app', {}),
-		               APPX = dbw.appx)
+		               clicked = lambda: parent.note_signal.emit('restart_app', {}))
 	lay.addWidget(dbw.button_restart)
 
 	lay.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,

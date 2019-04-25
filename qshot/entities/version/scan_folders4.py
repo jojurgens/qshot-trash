@@ -419,6 +419,7 @@ def extract_filesystem_version(imseqs, step='',
 	NOTE: We are assuming that the current folder only contains ONE version for ONE shot
 	'''
 	# TODO: Handle multiple versions per folder?
+	# TODO: ImSeq, this and FileSystemVersion need merging 2019-04-24
 
 	if not imseqs:
 		raise ValueError('no imseqs')
