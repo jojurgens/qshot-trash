@@ -336,15 +336,11 @@ def extract_sequences(files,
 	if not files:
 		return []
 	"""
-	# remove '+4+300' files created by ImageMagick
+	# Remove '+4+300' files created by ImageMagick
 	_remove_imagemagick_trash(files)
 
 	if exclude_filetypes and not isinstance(exclude_filetypes, (list, tuple)):
 		raise TypeError('exclude_filetypes must be list')
-
-##	image_filetypes = qpaexclude_filetypes or []
-##	# todo: maybe better to include image file types here
-##	exclude_filetypes.extend(['.db', '.rv', '.nk', '.tmp', '+4+300'])
 
 	assert isinstance(files, (list, tuple))
 

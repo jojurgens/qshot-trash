@@ -335,6 +335,9 @@ class Context(object):
 			raise NotImplementedError(self.entity_type)
 		return paths
 
+	def _debug_info(self):
+		self
+
 	#@property
 	#def paths2(self):
 	#	#if not self._contextpath2018:

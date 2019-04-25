@@ -132,7 +132,10 @@ if 1:
 			return
 
 		if link_type=='Project':
-			entity = self.config_page['project'].__dict__.copy()
+			if isinstance(self.config_page['project'], dict):
+				entity = self.config_page['project'].copy()
+			else:
+				entity = self.config_page['project'].__dict__.copy()
 			entity.update({'entity_type': 'Project',
 			               'projectname': entity['name']})
 		else:

@@ -316,6 +316,97 @@ class ColumnConfig2(ColumnConfig):
 			setattr(self, k, v)
 	"""
 
+
+class ColumnConfig3(ColumnConfig2):
+	# More refactor fun
+	def createColumnEntries(self, auditing=True):
+		self.columns = []
+		check_dupes = []
+		default_widths = self.args.get('defaultColumnWidths')
+		width_overrides = None
+		for entry in self._columns_config:
+			# Column config can be a tuple or a full ColumnConfig instance.
+			# We'll handle those separately.
+			# Todo: Avoid duplicate column names in columnOrder preference setting
+			if isinstance(entry, (list,tuple)):
+				if len(entry)==5:
+					code, name, datatype, editable, hidden = entry
+					config = {}
+				else:
+					code, name, datatype, editable, hidden, config = entry
+				if code in check_dupes:
+					print('Duplicate entries for column %s' % code)
+					continue
+				check_dupes.append(code)
+
+				config = config or {}
+				entry = self._createEntry(code, name, datatype, editable, hidden,
+				                          default_widths, width_overrides, **config)
+
+				if entry['width'] == 0 and entry['code'] not in ('hack',' ') and not entry['private']:
+					entry['width'] = 50
+			else:
+				if isinstance(entry, dict):
+					entry = Column(**entry)
+				elif not isinstance(entry, Column):
+					raise TypeError(str(entry))
+
+				code = entry.code
+				if code in check_dupes:
+					qshot.RAISE_HELL('Duplicate entries for column %s' % code)
+					continue
+
+
+				if entry.code in default_widths:
+					entry.width = default_widths[entry.code]
+
+				if entry.width == 0 and entry.code not in ('hack',' '):
+					entry.width = 50
+
+			self.applyOverrides(entry)
+			self.columns.append(entry)
+
+		if auditing and 'created_by_str' not in [c['code'] for c in self.columns]:
+			self._add_auditing_columns(None, default_widths, width_overrides)
+
+		for col in self.columns:
+			if col.get('private'):
+				col['hidden'] = True
+
+		check_dupes = dict((c['code'],[]) for c in self.columns)
+		for c in self.columns:
+			check_dupes[c['code']].append(c)
+		for c in check_dupes.values():
+			if len(c)>1:
+				print c
+				raise ArithmeticError('Duplicate entries for column %s' % c[0]['code'])
+		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
+
+		self.setColumnColors()
+		self.setHeaderToolTips()
+
+	def _createEntry(self, code, name, datatype, editable, hidden,
+	                 defaultWidths, widthOverrides, **kwargs):
+		if 'args' not in vars(self):
+			self.args = {'no_grouping': []}
+		defaultWidths = defaultWidths or {}
+		if widthOverrides:
+			raise DeprecationWarning('widthOverrides')
+		col = {
+		    'code':     code,
+		    'name':     code,
+		    'grouping': code not in self.args['no_grouping'],
+		    'nicename': self.get_nicename(name, code),
+		    'datatype': datatype,
+		    'editable': editable,
+		    'width':    kwargs.get('width', defaultWidths.get(code, 50)),
+		    'hidden':   hidden
+		}
+		col.update(kwargs)
+		h.dict_update(col, {'private': False, 'hidden': False})
+		return col
+
+
 class _EmptyCellValues(object):
 	_shared_state  = {'value': '',
 	         'display': '',
