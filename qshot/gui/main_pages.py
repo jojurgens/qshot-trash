@@ -224,9 +224,7 @@ class PageManager(QtGui.QWidget):
 			args = locals().copy();del args['self']
 			return self.setPage_newStyleCustomPage2017(**args)
 
-		if page_type=='Take' \
-		   and not (project['technique'] == 'Stop Motion'
-		            or project['code'] == 'knerten4'):
+		if page_type=='Take' and project['code'] not in CONFIG.projects.has_takes:
 			# Just set type to Shot if we're switching from a sm to a 3d project
 			page_type = 'Shot'
 

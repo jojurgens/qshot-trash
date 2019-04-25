@@ -57,14 +57,14 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 
 	def __init__(self, projectname='', gridConfig=None, **swallow):
 		self.projectname = projectname
-		K4 = projectname == 'knerten4'
+		KNERT = projectname in ('knerten4', 'knerten5')
 		shot_tip = ('This columns shows read-only data from the shot that each '
 		            'take is linked to. Go to the Shot page to edit it.')
 		colnames = {
-		    'code':    'Code' if K4 else 'Name',
-		    'length':  'Length' if K4 else 'Xsheet Length',
-		    'descr':   'Take Comments' if K4 else 'Backup/X1 difference',
-		    'comment': 'Shot Comments' if K4 else 'Comments',
+		    'code':    'Code' if KNERT else 'Name',
+		    'length':  'Length' if KNERT else 'Xsheet Length',
+		    'descr':   'Take Comments' if KNERT else 'Backup/X1 difference',
+		    'comment': 'Shot Comments' if KNERT else 'Comments',
 		    }
 		_audit_column = {'hidden': True,
 		                 'textColor': Color2('grey'),
@@ -87,36 +87,36 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 ##		                              cellContextMenu = False,
 ##		                              showMenuOnDoubleClick = False,
 ##		                              gridConfig=gridConfig,
-##		                              private=K4),
+##		                              private=KNERT),
 
 		    ('seqname',                 'Sequence Name',    'str',      False,  {'hidden': True,  }),
 		    ('shotname',                'Shot Name',        'str',      False,  {'hidden': False, }),
-		    ('takenum',                 'Take num',         'int',      False,  {'cellDelegateClass': None if K4 else TakeColorDelegate,
-		                                                                         'hidden': not K4}),
-##		    ('Shot>title',              'Title',            'str',      False,  {'hidden': True,  'columnGroup': 'Shot', 'tooltip':shot_tip, 'private': K4}),
+		    ('takenum',                 'Take num',         'int',      False,  {'cellDelegateClass': None if KNERT else TakeColorDelegate,
+		                                                                         'hidden': not KNERT}),
+##		    ('Shot>title',              'Title',            'str',      False,  {'hidden': True,  'columnGroup': 'Shot', 'tooltip':shot_tip, 'private': KNERT}),
 ##		    ('Shot>id',                 'Database Id',      'str',      False,  {'hidden': True,  'columnGroup': 'Shot', 'tooltip':shot_tip}),
 ####		    ('Shot>sched_unit',         'Unit',             'int',      False,  {'hidden': True,  'columnGroup': 'Shot', 'tooltip':shot_tip}),
 ####		    ('Shot>sched_date',         'Shoot Date',       'str',      False,  {'hidden': True,  'columnGroup': 'Shot', 'tooltip':shot_tip}),
-##		    ('Shot>shoot_week',         'Week Shoot',       'int',      False,  {'hidden': False, 'columnGroup': 'Shot', 'tooltip':shot_tip, 'private': K4}),
-####		    ('Shot>comp_week',          'Week Comp',        'int',      False,  {'hidden': True,  'columnGroup': 'Shot', 'tooltip':shot_tip, 'private': K4}),
-##		    ('Shot>location',           'Location',         'str',      False,  {'hidden': True,  'columnGroup': 'Shot', 'tooltip':shot_tip, 'private': K4}),
+##		    ('Shot>shoot_week',         'Week Shoot',       'int',      False,  {'hidden': False, 'columnGroup': 'Shot', 'tooltip':shot_tip, 'private': KNERT}),
+####		    ('Shot>comp_week',          'Week Comp',        'int',      False,  {'hidden': True,  'columnGroup': 'Shot', 'tooltip':shot_tip, 'private': KNERT}),
+##		    ('Shot>location',           'Location',         'str',      False,  {'hidden': True,  'columnGroup': 'Shot', 'tooltip':shot_tip, 'private': KNERT}),
 ####		    ('Shot>time_of_day',        'Time of Day',      'str',      False,  {'hidden': True,  'columnGroup': 'Shot', 'tooltip':shot_tip}),
 ##		    ('Shot>tagstr',             'Tags',             'str',      False,  {'hidden': True,  'columnGroup': 'Shot', 'tooltip':shot_tip}),
 ####		    ('Shot>sm_camera',          'Camera',           'str',      False,  {'hidden': True,  'columnGroup': 'Shot'}),
 ####		    ('Shot>sm_moco',            'Moco',             'str',      False,  {'hidden': True,  'columnGroup': 'Shot'}),
 ##
 ####		    ('Shot>sm_mattepaint',      'Matte Paint',      'str',      False,  {'hidden': True,  'columnGroup': 'Shot/Vfx', 'tooltip':shot_tip}),
-##		    ('Shot>sm_vfx',             'Vfx',              'str',      False,  {'hidden': True,  'columnGroup': 'Shot/Vfx', 'tooltip':shot_tip, 'private':K4}),
-##		    ('Shot>vfx_chromakey',      'Chromakey',        'bool',     False,  {'hidden': True,  'columnGroup': 'Shot/Vfx', 'tooltip':shot_tip, 'private':K4}),
-##		    ('Shot>vfx_mattepainting',  'Mattepainting',    'bool',     False,  {'hidden': True,  'columnGroup': 'Shot/Vfx', 'tooltip':shot_tip, 'private':K4}),
-##		    ('Shot>vfx_setextension',   'Set Extension',    'bool',     False,  {'hidden': True,  'columnGroup': 'Shot/Vfx', 'tooltip':shot_tip, 'private':K4}),
-##		    ('Shot>vfx_rigremoval',     'Rig Removal',      'bool',     False,  {'hidden': True,  'columnGroup': 'Shot/Vfx', 'tooltip':shot_tip, 'private':K4}),
-##		    ('Shot>vfx_tracking',       'Tracking',         'bool',     False,  {'hidden': True,  'columnGroup': 'Shot/Vfx', 'tooltip':shot_tip, 'private':K4}),
-##		    ('Shot>vfx_cg',             'Cg',               'bool',     False,  {'hidden': True,  'columnGroup': 'Shot/Vfx', 'tooltip':shot_tip, 'private':K4}),
-##		    ('Shot>vfx_roto',           'Roto',             'bool',     False,  {'hidden': True,  'columnGroup': 'Shot/Vfx', 'tooltip':shot_tip, 'private':K4}),
+##		    ('Shot>sm_vfx',             'Vfx',              'str',      False,  {'hidden': True,  'columnGroup': 'Shot/Vfx', 'tooltip':shot_tip, 'private':KNERT}),
+##		    ('Shot>vfx_chromakey',      'Chromakey',        'bool',     False,  {'hidden': True,  'columnGroup': 'Shot/Vfx', 'tooltip':shot_tip, 'private':KNERT}),
+##		    ('Shot>vfx_mattepainting',  'Mattepainting',    'bool',     False,  {'hidden': True,  'columnGroup': 'Shot/Vfx', 'tooltip':shot_tip, 'private':KNERT}),
+##		    ('Shot>vfx_setextension',   'Set Extension',    'bool',     False,  {'hidden': True,  'columnGroup': 'Shot/Vfx', 'tooltip':shot_tip, 'private':KNERT}),
+##		    ('Shot>vfx_rigremoval',     'Rig Removal',      'bool',     False,  {'hidden': True,  'columnGroup': 'Shot/Vfx', 'tooltip':shot_tip, 'private':KNERT}),
+##		    ('Shot>vfx_tracking',       'Tracking',         'bool',     False,  {'hidden': True,  'columnGroup': 'Shot/Vfx', 'tooltip':shot_tip, 'private':KNERT}),
+##		    ('Shot>vfx_cg',             'Cg',               'bool',     False,  {'hidden': True,  'columnGroup': 'Shot/Vfx', 'tooltip':shot_tip, 'private':KNERT}),
+##		    ('Shot>vfx_roto',           'Roto',             'bool',     False,  {'hidden': True,  'columnGroup': 'Shot/Vfx', 'tooltip':shot_tip, 'private':KNERT}),
 
-		    ('name',                    '',                 'str',      True,   {'hidden': not K4,
-		                                                                         'private': not K4,
+		    ('name',                    '',                 'str',      True,   {'hidden': not KNERT,
+		                                                                         'private': not KNERT,
 		                                                                         'html': True,
 		                                                                         'cellClass': TakeCodeCell,
 		                                                                         'cellDelegateClass':qgrid_delegates.HtmlDelegate,
@@ -131,57 +131,58 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		                                                                         'width': 22,
 		                                                                         'offsetLeft': 2,
 		                                                                         'offsetTop': 5,
-		                                                                         'hidden': K4}),
+		                                                                         'hidden': KNERT}),
 
 		    qshot.gui.columns.status.StatusColumn(gridConfig=gridConfig),
 
 		    ('layer',                   '',                 'str',      True,   {'cellDelegateClass':TakeColorDelegate,
-		                                                                         'hidden': True, 'private': K4}),
+		                                                                         'hidden': True, 'private': KNERT}),
 
-		    ('comment',                 colnames['comment'],'str',      True,   {'hidden': not K4, 'wordwrap': True, 'lineBreaks': True}),
+		    ('comment',                 colnames['comment'],'str',      True,   {'hidden': not KNERT, 'wordwrap': True, 'lineBreaks': True}),
 		     tagEditor.TagColumn(),
-		    ('exposures',               '',                 'int',      False,  {'hidden': False, 'private': K4}),
+		    ('exposures',               '',                 'int',      False,  {'hidden': False, 'private': KNERT}),
 
 		    ('length_xsheet',           colnames['length'], 'int',      DEV,    {'columnGroup': 'Editorial'}),
 
-		    ('length_real',             'Files on Disk',    'int',      DEV,    {'columnGroup': 'Editorial', 'private': K4}),
-		    ('Shot>cut_duration',       'Shot Length',      'int',      False,  {'hidden': K4,  'columnGroup': 'Editorial'}),
+		    ('length_real',             'Files on Disk',    'int',      DEV,    {'columnGroup': 'Editorial', 'private': KNERT}),
+		    ('Shot>cut_duration',       'Shot Length',      'int',      False,  {'hidden': KNERT,  'columnGroup': 'Editorial'}),
 
-##		    ('head',                    'Head In',          'int',      False,  {'hidden': True,  'columnGroup': 'Editorial', 'private': K4}),
-		    ('cut_in',                  'Shot In',          'int',      False,  {'hidden': not K4,    'columnGroup': 'Editorial'}),
-		    ('cut_out',                 'Shot Out',         'int',      False,  {'hidden': not K4,    'columnGroup': 'Editorial'}),
-		    ('cut_in_tc',               'TC In',            'str',      False,  {'hidden': not K4,   'columnGroup': 'Editorial', 'private': not K4}),
-		    ('cut_out_tc',              'TC Out',           'str',      False,  {'hidden': not K4,   'columnGroup': 'Editorial', 'private': not K4}),
-##		    ('tail',                    'Tail Out',         'int',      False,  {'hidden': True,  'columnGroup': 'Editorial', 'private': K4}),
+##		    ('head',                    'Head In',          'int',      False,  {'hidden': True,  'columnGroup': 'Editorial', 'private': KNERT}),
+		    ('cut_in',                  'Shot In',          'int',      False,  {'hidden': not KNERT,    'columnGroup': 'Editorial'}),
+		    ('cut_out',                 'Shot Out',         'int',      False,  {'hidden': not KNERT,    'columnGroup': 'Editorial'}),
+		    ('cut_in_tc',               'TC In',            'str',      False,  {'hidden': not KNERT,   'columnGroup': 'Editorial', 'private': not KNERT}),
+		    ('cut_out_tc',              'TC Out',           'str',      False,  {'hidden': not KNERT,   'columnGroup': 'Editorial', 'private': not KNERT}),
+##		    ('tail',                    'Tail Out',         'int',      False,  {'hidden': True,  'columnGroup': 'Editorial', 'private': KNERT}),
 ##		    ('audio',                   '',                 'str',      True,   {'hidden': True,  'columnGroup': 'Editorial'}),
 ##		    ('audio_offset',            '',                 'float',    True,   {'hidden': True,  'columnGroup': 'Editorial'}),
 
-		    ('animator',                'Animator',         'str',      True,   {'hidden': K4, 'private': K4}),
-		    ('lighting_camera',         'DOP',              'str',      True,   {'hidden': K4, 'private': K4}),
-		    ('camera_assistant',        'Cam Asst',         'str',      True,   {'hidden': K4, 'private': K4}),
+		    ('animator',                'Animator',         'str',      True,   {'hidden': KNERT, 'private': KNERT}),
+		    ('lighting_camera',         'DOP',              'str',      True,   {'hidden': KNERT, 'private': KNERT}),
+		    ('camera_assistant',        'Cam Asst',         'str',      True,   {'hidden': KNERT, 'private': KNERT}),
 
 		    ('camera',                  '',                 'str',      True,   {'columnGroup': 'Camera'}),
 		    ('lens',                    '',                 'str',      True,   {'columnGroup': 'Camera', 'align':'right'}),
-		    ('iso',                     '',                 'int',      True,   {'columnGroup': 'Camera', 'align':'right', 'hidden':True, 'private': K4}),
-		    ('aperture',                '',                 'str',      True,   {'columnGroup': 'Camera', 'align':'right', 'hidden':True, 'private': K4}),
-		    ('shutter',                 '',                 'str',      True,   {'columnGroup': 'Camera', 'align':'right', 'hidden':True, 'private': K4}),
+		    ('aperture',                '',                 'str',      True,   {'columnGroup': 'Camera', 'align':'right', 'hidden':True, 'private': KNERT}),
+		    ('shutter',                 '',                 'str',      True,   {'columnGroup': 'Camera', 'align':'right', 'hidden':True, 'private': KNERT}),
 ##		    ('aspect',                  '',                 'str',      True,   {'columnGroup': 'Camera', 'align':'right', 'hidden':True}),
-		    ('rotate',                  '',                 'int',      True,   {'columnGroup': 'Camera', 'align':'right', 'hidden':True, 'private': K4}),
+		    ('rotate',                  '',                 'int',      True,   {'columnGroup': 'Camera', 'align':'right', 'hidden':True, 'private': KNERT}),
 ##		    ('image_quality',           '',                 'str',      True,   {'columnGroup': 'Camera', 'hidden':True}),
 
-		    ('local_shoot',             '',                 'bool',     True,   {'hidden':True,  'private': K4, 'columnGroup': 'Files'}),
-		    ('moved',                   '',                 'bool',     True,   {'hidden':False, 'private': K4, 'columnGroup': 'Files'}),
-		    ('machine',                 '',                 'str',      True,   {'hidden':False, 'private': K4, 'columnGroup': 'Files'}),
-		    ('local_purged',            '',                 'bool',     True,   {'hidden':True,  'private': K4, 'columnGroup': 'Files'}),
 
-		    ('started',                 '',                 'datetime', DEV,    {'private': K4}),
-		    ('oldest_frame',            'Oldest Frame',     'datetime', DEV,    {'private': K4, 'hidden': True}),
-		    ('description',             colnames['descr'],  'str',      True,   {'hidden': not K4,
-		                                                                         'columnGroup': ('' if K4 else 'Files')}),
-		    ('finished',                '',                 'datetime', DEV,    {'private': K4}),
+		    # Deprecated until next SM movie
+		    ##('local_shoot',             '',                 'bool',     True,   {'hidden':True,  'private': KNERT, 'columnGroup': 'Files'}),
+		    ##('moved',                   '',                 'bool',     True,   {'hidden':False, 'private': KNERT, 'columnGroup': 'Files'}),
+		    ##('machine',                 '',                 'str',      True,   {'hidden':False, 'private': KNERT, 'columnGroup': 'Files'}),
+		    ##('local_purged',            '',                 'bool',     True,   {'hidden':True,  'private': KNERT, 'columnGroup': 'Files'}),
+
+		    ('started',                 '',                 'datetime', DEV,    {'private': KNERT}),
+		    ('oldest_frame',            'Oldest Frame',     'datetime', DEV,    {'private': KNERT, 'hidden': True}),
+		    ('description',             colnames['descr'],  'str',      True,   {'hidden': not KNERT,
+		                                                                         'columnGroup': ('' if KNERT else 'Files')}),
+		    ('finished',                '',                 'datetime', DEV,    {'private': KNERT}),
 
 		    VersionColumn('version_latest',  'Latest Version', gridConfig=gridConfig, hidden=True),
-##		    ('comment_shot',            'Shot Comments',     'str',      True,  {'wordwrap': True, 'lineBreaks': True, 'private': not K4}),
+##		    ('comment_shot',            'Shot Comments',     'str',      True,  {'wordwrap': True, 'lineBreaks': True, 'private': not KNERT}),
 ##		    ('path_root',     'Path',       'str',       False, {'wordwrap': True,
 ##		                                                         'hidden':True}),
 ##		    ('load_id',        'Take Load', 'str',       False, {'wordwrap': True,
@@ -209,7 +210,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		        'oldest_frame':  'The oldest frame in the whole take folder, including frames removed by conform'
 		    }
 		}
-		if K4:
+		if KNERT:
 			self.args['defaultColumnWidths'].update({
 			                                         'code': 143,
 			                                         'comment': 257,
