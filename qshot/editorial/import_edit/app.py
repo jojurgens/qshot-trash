@@ -314,14 +314,14 @@ class Importer(object):
 		self.changes.setdefault(code, {'edl': self.paths['edl'],
                                        'edl_text': '\n'.join(cut.lines),
                                        'data': {}})
+		changes = self.changes[code]['data']
 		if shot:
 			# Use existing shot
 			self._log.nag(code + ' - updating existing shot')
 			self.changes[code]['create_shot'] = False
-			changes = self.visitors.set_shotdata(self.app, cut, shot)
+			changes.update(self._set_main_shotdata(cut, shot))
 			if not changes:
 				self._log.nag(code + ' - no changes')
-			self.changes[code]['data'].update(changes)
 
 		elif create_new_shots:
 			# Create a new shot
@@ -332,6 +332,7 @@ class Importer(object):
 			sys.stdout.flush()
 
 			# Let visitor set code, project and sequence on shot
+			changes.update(self._set_main_shotdata(cut, shot))
 			changes = self.visitors.set_shotdata(self.app, cut, shot)
 			self.changes[code]['data'].update(changes)
 
@@ -364,6 +365,18 @@ class Importer(object):
 		self.shots_all.append(shot)
 		return shot
 
+	def _set_main_shotdata(self, cut, shot):
+		# Set the most important attrs. Note that these may have been set already on a previous run
+		changes = {}
+		self.visitors.set_attr(self.app, shot, 'code',     cut.CODE,      changes, self.dry_run)
+		self.visitors.set_attr(self.app, shot, 'project',  self.project,  changes, self.dry_run)
+		self.visitors.set_attr(self.app, shot, 'sequence', self.sequence, changes, self.dry_run)
+
+		overrides = self.visitors.set_shotdata(self.app, cut, shot)
+		changes.update(overrides)
+
+		return changes
+
 	def _apply_cutdata_to_shot(self, shot, cut, preview=False):
 		# not sure if cut_in/out should be same
 		# todo: Move to visitor method
@@ -387,7 +400,7 @@ class Importer(object):
 
 		for key, new_value in change_values.items():
 			self.visitors.set_attr(self.app, shot, key, new_value,
-                                   self.dry_run, changes,
+			                       changes, self.dry_run,
                                    this_is_a_preview_for_fucks_sake=preview)
 ##			old_value = getattr(shot, k)
 ##			if old_value != new_value:
@@ -479,7 +492,7 @@ def create_version(app, project, sequence, shot, cut, paths, dry_run, changes,
 	changes['version_data'] = {}
 	changes['version'] = version
 	for k, v in version_args.items():
-		app.visitors.set_attr(app, version, k, v, dry_run, changes['version_data'])
+		app.visitors.set_attr(app, version, k, v, changes['version_data'], dry_run)
 
 	version_data = sorted(changes['version_data'].items())
 	log_keys = ('_metadata','project','oldest','size','path_base','shot')
@@ -759,10 +772,10 @@ class ImportEdl(object):
 			dry_run = self.dry_run
 		changes = {}
 		imp = self.importer
-		support._update_attr(shot, 'code', cut.CODE, dry_run, changes)
-		#_update_attr(shot, 'status', 'rdy', changes)
-		support._update_attr(shot, 'project', imp.project, dry_run, changes)
-		support._update_attr(shot, 'sequence', imp.sequence, dry_run, changes)
+		self.visitors.set_attr(shot, 'code', cut.CODE, changes, dry_run)
+		#self.visitors.set_attr(shot, 'status', 'rdy', changes)
+		self.visitors.set_attr(shot, 'project', imp.project, changes, dry_run)
+		self.visitors.set_attr(shot, 'sequence', imp.sequence, changes, dry_run)
 		return changes
 
 	@property
@@ -843,8 +856,13 @@ class Visitors(object):
 		LOG.nag2('Shot name: '+name)
 		return name
 
-	def set_attr(self, app, entity, key, value, dry_run=False, changes=None,
+	def set_attr(self, app, entity, key, value, changes, dry_run,
                  this_is_a_preview_for_fucks_sake=False):
+		"""Set a column value on a shot over version entity"""
+		assert isinstance(key, basestring)
+		assert isinstance(value, (int, long, basestring, bool, dt.datetime, dt.date,
+		                          Project, Sequence, Shot))
+		assert isinstance(changes, dict)
 		return support._update_attr(entity, key, value, dry_run, changes,
                                     this_is_a_preview_for_fucks_sake=this_is_a_preview_for_fucks_sake)
 
@@ -852,9 +870,9 @@ class Visitors(object):
 		"""Set code, project and sequence on shot"""
 		changes = {}
 		importer = app.importer
-		support._update_attr(shot, 'code',     cut.CODE, dry_run, changes)
-		support._update_attr(shot, 'project',  importer.project, dry_run, changes)
-		support._update_attr(shot, 'sequence', importer.sequence, dry_run, changes)
+		# for example:
+		# support._update_attr(shot, 'code',   app.importer.project+'-'+cut.CODE,
+		#                      dry_run, changes)
 		return changes
 
 	def after_update_shotdata(self, app, cut, shot):
