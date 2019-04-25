@@ -309,7 +309,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			i += 1
 			width = 66
 			if (projectname=='knutsen' and step=='block')\
-			   or (projectname=='knerten4' and step in ['animatic', 'editorial', 'shoot',])\
+			   or (projectname.startswith('knerten') and step in ['animatic', 'editorial', 'shoot',])\
 			   or step in ('xsheet','convert','editorial'):
 				width = 25
 
