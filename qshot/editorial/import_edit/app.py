@@ -179,12 +179,10 @@ class Importer(object):
 			shot = self._create_or_update_shot(cut, create_new_shots, overwrite_data)
 			if create_versions:
 				# And create the corresponding version
-				version = create_version(self.app,
-					                     self.project, self.sequence, shot,
-					                     cut, self._paths, self.dry_run,
-					                     self.changes[shot.code],
-					                     self.edit_name, self.version_number,
-					                     self.visitors)
+				version = self.create_version(cut, self._paths, self.dry_run,
+				                              self.changes[shot.code],
+				                              self.edit_name, self.version_number,
+				                              self.visitors)
 				if not version.id:
 					self.versions_new.append(version)
 			else:
@@ -328,7 +326,7 @@ class Importer(object):
 			self.changes[code]['create_shot'] = True
 			shot = Shot()
 			self._log.info('CREATE SHOT %s' % code)
-			print('CREATE SHOT %s' % code)
+##########################			#print('CREATE SHOT %s' % code)
 			sys.stdout.flush()
 
 			# Let visitor set code, project and sequence on shot
@@ -372,6 +370,9 @@ class Importer(object):
 		self.visitors.set_attr(self.app, shot, 'project',  self.project,  changes, self.dry_run)
 		self.visitors.set_attr(self.app, shot, 'sequence', self.sequence, changes, self.dry_run)
 
+		cut_data = dict((k, cut[k]) for k in ('clip_name', 'reel', 'number'))
+		self.visitors.set_attr(self.app, shot, 'cut_data', cut_data, changes, self.dry_run)
+
 		overrides = self.visitors.set_shotdata(self.app, cut, shot)
 		changes.update(overrides)
 
@@ -379,20 +380,11 @@ class Importer(object):
 
 	def _apply_cutdata_to_shot(self, shot, cut, preview=False):
 		# not sure if cut_in/out should be same
+		# When importing animatic it shouldn't, but with Knerten and stuff it should
 		# todo: Move to visitor method
-		##if self._projectname=='knerten4': # move to override class
-		##	change_values = {
-		##		'cut_in':   cut.source_in.frame,
-		##		'cut_out':  cut.source_out.frame-1,
-		##		'edit_in':  cut.edit_in.frame,
-		##		'edit_out': cut.edit_out.frame-1}
-		change_values = {
-            'cut_in':   cut.edit_in.frame,
-            'cut_out':  cut.edit_out.frame-1,
-            'edit_in':  cut.edit_in.frame,
-            'edit_out': cut.edit_out.frame-1}
 
 		changes = {}
+		change_values = self._get_cut_points(cut)
 		length = shot.cut_duration # store length BEFORE any cut changes are applied
 		#changed['length'] =  [shot.cut_duration]
 		self._log.debug('Apply cut data: %s' % ', '.join(
@@ -402,22 +394,38 @@ class Importer(object):
 			self.visitors.set_attr(self.app, shot, key, new_value,
 			                       changes, self.dry_run,
                                    this_is_a_preview_for_fucks_sake=preview)
-##			old_value = getattr(shot, k)
-##			if old_value != new_value:
-##				changed[k] = [old_value, new_value]
-####				if not dry_run or shot.id is None:
-####				print('setattr',shot, k, new_value)
-##				setattr(shot, k, new_value)
 
 		if changes and not self.dry_run:
 			if isinstance(length, long):
 				length = int(length)
 			changes['length'] = (length, shot.cut_duration)
-##		print shot['code'], changed
 
-		# This is run *after* applying default cut data to shot (cut_in/out, edit_in/out), in case user wants to make further changes
+		# This is run *after* applying default cut data to shot (cut_in/out,
+		# edit_in/out), in case user wants to make further changes
 		self.visitors.after_update_shotdata(self.app, shot, cut)
 		return changes
+
+	def _get_cut_points(self, cut):
+		if self.project.code=='knerten5':
+			#hackety boing
+			change_values = {
+				'cut_in':   cut.source_in.frame,
+				'cut_out':  cut.source_out.frame-1,
+				'edit_in':  cut.edit_in.frame,
+				'edit_out': cut.edit_out.frame-1}
+		else:
+			change_values = {
+				'cut_in':   cut.edit_in.frame,
+				'cut_out':  cut.edit_out.frame-1,
+				'edit_in':  cut.edit_in.frame,
+				'edit_out': cut.edit_out.frame-1}
+		return change_values
+
+	def create_version(self, shot, cut, paths, dry_run, changes,
+	                   edit_name, version_number, visitors):
+		args = locals().copy(); del args['self']
+		create_version(self.app, self.project, self.sequence, **args)
+
 
 
 ##assert f2t(900130, 25) == '10:00:05:05'
@@ -569,6 +577,8 @@ class ImportEdl(object):
 		# Extract cut info from edl file using ``edl.EditList``
 		self.cuts = self.read_edl(self.args['fps'],
 		                          self.args['enforce_start_on_zero'])
+##		for cunt in self.cuts:
+##			print(cunt.reel, cunt.edit_in, int(cunt.edit_in), '-', int(cunt.edit_in)-89900)
 
 		# Init `Importer`, but don't do anything yet
 		self.importer = self._get_importer()
@@ -860,7 +870,7 @@ class Visitors(object):
                  this_is_a_preview_for_fucks_sake=False):
 		"""Set a column value on a shot over version entity"""
 		assert isinstance(key, basestring)
-		assert isinstance(value, (int, long, basestring, bool, dt.datetime, dt.date,
+		assert isinstance(value, (int, long, basestring, bool, dict, dt.datetime, dt.date,
 		                          Project, Sequence, Shot))
 		assert isinstance(changes, dict)
 		return support._update_attr(entity, key, value, dry_run, changes,
