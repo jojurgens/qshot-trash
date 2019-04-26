@@ -144,7 +144,7 @@ class ShotVersions(object):
 		del(self.step, shot_id, shot_versions, v, newest_step_version, step_versions)
 
 		if self.options['strategy']!='thumbnails':
-			_add_data_to_version(versions, extract_errors=True,
+			_add_data_to_versions(versions, extract_errors=True,
 			                      get_summary=True, set_project=False)
 
 		versions_all_by_shot_id = dict((v['shot_id'],v) for v in versions)
@@ -273,13 +273,13 @@ def READ_find_versions(filters, query_name='q::READ_find_versions'):
 	                         query_name = query_name,
 	                         text_search = filters.get('text_search'))
 
-	_add_data_to_version(versions, get_summary=True)
+	_add_data_to_versions(versions, get_summary=True)
 	return versions
 
 
-def _add_data_to_version(versions, set_project=False, get_summary=False,
-                         add_linked_shots = False,
-                         extract_errors=False):
+def _add_data_to_versions(versions, set_project=False, get_summary=False,
+                          add_linked_shots = False,
+                          extract_errors=False):
 	"""
 	Gather various behind-the-scenes setting of data on version in one place.
 	Used by ``ShotVersions``, ``READ_find_versions`` and ``find_playlist``."""
@@ -410,7 +410,7 @@ def _find_play_cut_items(entity_type,
 	version_ids = [x['version_id'] for x in items]
 
 	versions = api._gui_find('Version', [['id', 'is', version_ids]])
-	add_stuff_to_versions(versions)
+	_add_data_to_versions(versions)
 	versions = dict((v['id'], v) for v in versions)
 
 	if entity_type=='Cutitem':

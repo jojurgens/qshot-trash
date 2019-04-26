@@ -470,11 +470,9 @@ def _MINUS_ONE():
 ##
 ##		return value - 1
 
-def doctest():
+if __name__=='__main__':
 	import doctest
 	doctest.testmod(verbose=True)
-
-if __name__=='__main__':
 	test()
 	doctest()
 

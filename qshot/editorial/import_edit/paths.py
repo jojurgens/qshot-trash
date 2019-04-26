@@ -52,6 +52,12 @@ class EditPaths(sdict):
 		self._path_overrides = path_overrides = (path_overrides or {})
 		self._args = locals().copy()
 		del(self._args['self'], self._args['swallow'], self._args['path_overrides'])
+
+		for k in ('root', 'import_dir',
+		          'edl', 'xml', 'audio', 'movie', 'premiere',
+		          'edl_date', 'xml_date', 'audio_date', 'movie_date', 'premiere_date'):
+			self.__dict__[k] = None
+
 		if not lazy:
 			self.main(import_dir)
 

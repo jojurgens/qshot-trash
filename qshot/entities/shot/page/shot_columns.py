@@ -28,6 +28,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 	def getColumnsData(self):
 		projectname, gridConfig = self.PROJECTNAME_SERIOUSLY, self.gridConfig
 		SM = 'solan' in projectname or 'hakkebakke' in projectname
+		K5 = projectname=='knerten5'
 		showComments = dconf.grid_shot__show_sm_notes.getbool(projectname)
 
 		_audit_column = {'hidden': True,
@@ -66,9 +67,12 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 			('set',         'Set',          'str',  False,      {'private': not dconf.grid_shot__show_set.getbool(projectname),
 		                                                         'textColor': Color2(look.colors.asset.set2) if SM else None}),
-			('location',    'Location',     'str',  True,       {'hidden': not SM,
-		                                                         'private': SM,
-		                                                         'multiEdit': True}),
+
+			('location',    ('Location' if SM else 'Cut Name'),
+		     'str',  True,
+		     {'hidden': not SM and not K5,
+		      'private': not SM and not K5,
+		      'multiEdit': True}),
 
 		    # Editorial columns will be inserted here
 		    ##('rotate', '', 'int', True, {'hidden': True, 'private': not SM, 'hideZero': True, 'columnGroup': 'Editorial'}),

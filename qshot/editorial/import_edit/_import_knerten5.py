@@ -10,6 +10,8 @@ support.PRINT_LOG = False
 SEQNAME = 'q000.1'
 PROJECTNAME = 'knerten5'
 DRY_RUN = True
+EDL = Path(r"N:\knerten5\transfer\toQ\storyline\20190412\plates\EDL til online"
+           r"\KnertenogSjoormen_v35_20190405_softlock_v01_file32_trck6_v01.edl")
 
 import qshot.loggers2 as loggers
 LOG = loggers.getLogger(loggers.getLogName(__file__))
@@ -22,7 +24,7 @@ def import_edl():
 		    'fps':              25,
 		    'edit_name': 'animatic3.5',
 		    'version_number':  1,
-		    'dry_run':         False,
+		    'dry_run':         DRY_RUN,
 		}
 
 	class KnertenImporter(app.Importer):
@@ -85,13 +87,8 @@ def import_edl():
 		def main(self, *x, **xx):
 			self.__dict__.update({
 				'root':        'N:/knerten5',
-				'import_dir':  '',
-				'edl':         Path(r"N:\knerten5\transfer\toQ\storyline\20190412\plates\EDL til online"
-				                    r"\KnertenogSjoormen_v35_20190405_softlock_v01_file32_trck6_v01.edl"),
-				'xml':         '',
-				'audio':       '',
-				'movie':       '',
-				'premiere':    '',
+				'edl':         EDL,
+				'edl_date':    EDL.created().datetime
 			})
 
 	class ImportKnertenEdl(app.ImportEdl):
