@@ -80,7 +80,8 @@ class TimeCode(unicode):
 		#self.id = id(self)
 ##		self.__MINUS_ONE = False # see EditDecision._MINUS_ONE
 
-	def __cmp__(self, other):
+	def __eq__(self, other):
+		#a, b = , int(other)
 		return int(self) == int(other)
 ##		# if TimeCode == True
 ##		if self._asString():
