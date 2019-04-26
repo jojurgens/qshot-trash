@@ -80,14 +80,11 @@ class TimeCode(unicode):
 		#self.id = id(self)
 ##		self.__MINUS_ONE = False # see EditDecision._MINUS_ONE
 
+
 	def __eq__(self, other):
-		#a, b = , int(other)
+		if isinstance(other, basestring):
+			return str(self) == other
 		return int(self) == int(other)
-##		# if TimeCode == True
-##		if self._asString():
-##			return True
-##		else:
-##			return False
 
 	def __deepcopy__(self):
 		new = self.__class__(str(self))
@@ -102,7 +99,7 @@ class TimeCode(unicode):
 	def str(self):
 		return str(self)
 
-	def framenum(self, fps=FPS):
+	def framenum(self, fps=None):
 		'''Returns timecode as frame number. Result depends on fps setting.
 		This is the same as casting directly to int. ::
 
@@ -115,6 +112,8 @@ class TimeCode(unicode):
 		  >>> int(TimeCode('00:00:10:15', 30))
 		  315
 		'''
+		fps = fps or self.fps
+		#assert fps==25
 		if self.frames is None:
 			return None
 		abs_frame= self.frames
@@ -142,16 +141,26 @@ class TimeCode(unicode):
 			return None
 
 	# Numeric stuff, may as well have this
-	def __neg__(self):			return TimeCode(-int(self), self.fps)
-	def __int__(self):			return self.framenum()
-	def __sub__(self, other):	return TimeCode(int(self)-int(other), self.fps)
-	def __add__(self, other):	return TimeCode(int(self)+int(other), self.fps)
-	def __mul__(self, other):	return TimeCode(int(self)*int(other), self.fps)
-	def __div__(self, other):	return TimeCode(int(self)/int(other), self.fps)
-	def __abs__(self):			return TimeCode(abs(int(self)), self.fps)
-	def __iadd__(self, other):	return _from_frame(self, int(self)+int(other))
-	def __imul__(self, other):	return _from_frame(self, int(self)*int(other))
-	def __idiv__(self, other):	return _from_frame(self, int(self)/int(other))
+	def __neg__(self):
+		return TimeCode(-int(self), self.fps)
+	def __int__(self):
+		return self.framenum()
+	def __sub__(self, other):
+		return TimeCode(int(self)-int(other), self.fps)
+	def __add__(self, other):
+		return TimeCode(int(self)+int(other), self.fps)
+	def __mul__(self, other):
+		return TimeCode(int(self)*int(other), self.fps)
+	def __div__(self, other):
+		return TimeCode(int(self)/int(other), self.fps)
+	def __abs__(self):
+		return TimeCode(abs(int(self)), self.fps)
+	def __iadd__(self, other):
+		return _from_frame(self, int(self)+int(other))
+	def __imul__(self, other):
+		return _from_frame(self, int(self)*int(other))
+	def __idiv__(self, other):
+		return _from_frame(self, int(self)/int(other))
 
 def _from_string(self, timeString, fps):
 	# hh:mm:ss:ff
@@ -300,6 +309,7 @@ def t2f(timecode, fps=FPS):
 
 	return total_frames
 
+
 def f2t(frames, fps=FPS):
 	"""
 	From frames to timecode.
@@ -361,6 +371,9 @@ def test():
 	assert f2t(23) == TimeCode(23)
 	assert f2t(24) == TimeCode(24)
 	assert f2t(25) == TimeCode(25)
+	t1, t2 = t2f('00:12:34:21'), int(TimeCode('00:12:34:21'))
+	assert t1 == t2
+
 	assert t2f('00:12:34:21') == TimeCode('00:12:34:21')
 	assert t2f('00:00:00:24') == t2f('00:00:00:24')
 	assert t2f('00:00:00:23') == t2f('00:00:00:23')
@@ -457,11 +470,13 @@ def _MINUS_ONE():
 ##
 ##		return value - 1
 
+def doctest():
+	import doctest
+	doctest.testmod(verbose=True)
 
 if __name__=='__main__':
 	test()
-	import doctest
-	doctest.testmod(verbose=True)
+	doctest()
 
 	import time
 	tm = time.time()

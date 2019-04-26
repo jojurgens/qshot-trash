@@ -14,5 +14,15 @@ class test_stuff(unittest.TestCase):
 		import qshot.context
 		qshot.context._test()
 
+	def test_timecode(self):
+		import qshot.lib.edl.timecode as tc
+		tc.test()
+
+	def test_timecode_docs(self):
+		import qshot.lib.edl.timecode as tc
+		import doctest
+		dtest = doctest.DocTestSuite(tc)
+		dtest.debug()
+
 if __name__=='__main__':
 	unittest.main(verbosity=2)
