@@ -129,7 +129,7 @@ PIPELINE_STEPS = _(
                           'shapes',
                           'setdress',
                           'rig',
-                          'cloth',
+                          #'cloth',
                           'assfx'),
               Shot     = ('animatic',
                           'editorial',

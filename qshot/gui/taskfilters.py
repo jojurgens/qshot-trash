@@ -68,7 +68,7 @@ class TaskFilters(QtGui.QWidget):
 		for step in self.steps:
 			if 'solan' in self.projectname and step in ('animatic', 'resize', 'denoise'):
 				continue # dbconfig
-			if 'sabeltann' in self.projectname and step in ('animatic', 'editorial', 'preview'):
+			if 'sabeltann' in self.projectname and step in ('animatic', 'editorial', 'slap'):
 				continue # dbconfig
 			if self.projectname=='elias' and step == ('animatic'):
 				continue # dbconfig
@@ -599,7 +599,6 @@ class MatchOptions(QtGui.QWidget):
 
 
 if __name__ == '__main__':
-	from qshot.qgrid._dependencies.window2 import launch
+	from qshot.qt.launch import launch
 	launch(TaskFilters, None, entity_type='Shot', steps=None,
-	       projectname='pelle2', dark=True, useBoringCombo=True)
-	#TaskFilters(None, 'Shot', None, ('x', '23ije'), 'pelle2').show()
+	       projectname='sabeltann', dark=True, useBoringCombo=True)
