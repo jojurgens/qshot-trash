@@ -5,27 +5,29 @@ import qshot
 from qshot import Path
 from qshot.sql.model import Shot, Take, Version
 import app, support
+from qshot.editorial import create_cutlist
 support.PRINT_LOG = False
 
 SEQNAME = 'q000.1'
 PROJECTNAME = 'knerten5'
-DRY_RUN = True
+DRY_RUN = False
+TRACK = 6
 EDL = Path(r"N:\knerten5\transfer\toQ\storyline\20190412\plates\EDL til online"
-           r"\KnertenogSjoormen_v35_20190405_softlock_v01_file32_trck6_v01.edl")
+           r"\KnertenogSjoormen_v35_20190405_softlock_v01_file32_trck%i_v01.edl" % TRACK)
+ARGS = {
+    'project':          PROJECTNAME,
+    'sequence':         SEQNAME,
+    'enforce_start_on_zero': False,
+    'fps':              25,
+    'edit_name':       'StoryLine softlock v01 trck%i' % TRACK,
+    'version_number':  1,
+    'dry_run':         DRY_RUN,
+}
 
 import qshot.loggers2 as loggers
 LOG = loggers.getLogger(loggers.getLogName(__file__))
 
 def import_edl():
-	ARGS = {
-		    'project':          PROJECTNAME,
-		    'sequence':         SEQNAME,
-		    'enforce_start_on_zero': False,
-		    'fps':              25,
-		    'edit_name': 'animatic3.5',
-		    'version_number':  1,
-		    'dry_run':         DRY_RUN,
-		}
 
 	class KnertenImporter(app.Importer):
 
@@ -43,44 +45,24 @@ def import_edl():
 
 		def _set_main_shotdata(self, cut, shot):
 			changes = super(KnertenImporter, self)._set_main_shotdata(cut, shot)
-			#shot.code = '%s-%i' % (cut.reel, cut.number)
-################			if cut.reel!=cut.clip_name:
-################				print('cut.reel!=cut.clip_name: %s / %s' % (cut.reel, cut.clip_name))
 			shot.location = cut.reel
 
 			# Find matching takes
 			for column, links in (('takes', self.TAKES), ('versions', self.VERSIONS)):
-				###################FUCKBUNNY = (('A005C039_180822_R0QR' in cut.reel or 'A005C039_180822_R0QR' in cut.clip_name)
-				###################             and column=='versions')
-				###################if FUCKBUNNY:
-				###################	cut
 				cut_in  = 'cut_in'  if column=='takes' else 'source_in'
 				cut_out = 'cut_out' if column=='takes' else 'source_out'
-				step    = 'tagstr' if column=='takes' else 'layer'
+				step    = 'tagstr'  if column=='takes' else 'layer'
 				for x in links:
 					if x[step] != 'anim':
 						continue
 					match_name = x.name==cut.reel
-					############match_in  = x[cut_in]  <= int(cut.source_in)
-					############match_out = x[cut_out] >= cut.source_out
 					match_in  = x[cut_in] == cut.source_in
 					match_out = x[cut_out] == cut.source_out-1
-					##if x.name==cut.reel:
-					###########if (x.name=='A005C039_180822_R0QR' and cut.reel=='A005C039_180822_R0QR' and column=='versions'):
-					###########	shot
-##					else:
-##						continue
 					if all([match_name, match_in, match_out]):
-						################print '%s %s %s' % ('sh/vrs: %s/%s' % (shot.code, x.code),
-						################                    'c/v: %s/%s, %s/%s' % (cut.source_in_fr, x[cut_in],  cut.source_out_fr, x[cut_out]),
-						################                    str([match_name, match_in, match_out]))
-
 						match_in  = x[cut_in] == cut.source_in_fr
 						match_out = x[cut_out] == cut.source_out
 						shot[column].append(x)
 						changes[column] = qshot._entity_hash(x)
-				##if column not in changes and cut.reel not in ('SIGNATURE_SOURCE_MOB','UNTITLED.01'):
-				##	x
 			return changes
 
 	class KnertenPaths(app.EditPaths):
@@ -96,13 +78,17 @@ def import_edl():
 		_path_class = KnertenPaths
 		_importer_class = KnertenImporter
 
+
 		def create_cutlist(self):
-			from qshot.editorial import create_cutlist_knerten as knark
-			knark.create_cutlist(self.importer.project,
-			                     self.importer.sequence,
-			                     self.importer.shots_all,
-			                     self.args['version_number'],
-			                     self.paths)
+			versions = dict((s.id, s.versions[0])
+			                for s in self.importer.shots_all if s.versions)
+			create_cutlist(name = ARGS['edit_name'],
+			               project = self.importer.project,
+			               sequence = self.importer.sequence,
+			               shots = self.importer.shots_all,
+			               versions = versions,
+			               revision_number=self.args['version_number'],
+			               paths = self.paths)
 
 	# -------------------------------------------------------------
 
@@ -114,21 +100,7 @@ def import_edl():
 	cutapp.create_cutlist()
 	return cutapp
 
-
-##from qshot.sql.model import Shot, Take, Version, CutItem
-##SHOTS = Shot.find(Shot.project_id==1006)
-##TAKES = Take.find(Take.project_id==1006)
-##VRSNS = Version.find(Version.project_id==1006)
-##CUTS  = CutItem.find(CutItem.project_id==1006)
-##CUTS
-##
-##frames = {}
-##for s in SHOTS:
-##	framerange =
-##
-##takes, versions, cuts = {}, {}, {}
-##for x in takes:
-##	x
-
 if __name__=='__main__':
+	if DRY_RUN:
+		print('Warning: DRY_RUN is True, so no changes will be saved')
 	import_edl()

@@ -371,6 +371,7 @@ class Importer(object):
 		self.visitors.set_attr(self.app, shot, 'sequence', self.sequence, changes, self.dry_run)
 
 		cut_data = dict((k, cut[k]) for k in ('clip_name', 'reel', 'number'))
+		cut_data['edl'] = str(self.paths.edl)
 		self.visitors.set_attr(self.app, shot, 'cut_data', cut_data, changes, self.dry_run)
 
 		overrides = self.visitors.set_shotdata(self.app, cut, shot)
