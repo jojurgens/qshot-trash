@@ -2,7 +2,8 @@
 
 import time
 import traceback
-from qshot.sql.model import Shot
+from qshot import api, _entity_hash
+import qshot.sql.model as m
 
 import qshot.loggers2 as loggers
 LOG = loggers.getLogger(loggers.getLogName(__file__))
@@ -46,6 +47,10 @@ def _update_attr(entity, key, value, dry_run=False, changes=None,
 			assert isinstance(changes, dict)
 			if isinstance(old_value, long):
 				old_value = int(old_value)
+			if isinstance(old_value, (m.Base, api.Entity)):
+				old_value =_entity_hash(old_value, minimal=True)
+			if isinstance(value, (m.Base, api.Entity)):
+				value =_entity_hash(value, minimal=True)
 			changes[key] = (old_value, value)
 		#LOG.nag2('    Set %s.%s = %s > %s' % (entity.code, key, old_value, value), spaces=4)
 		return True

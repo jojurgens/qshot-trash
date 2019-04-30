@@ -309,7 +309,7 @@ class Importer(object):
 		# Look up shot in list of existing db shots
 		shot = self.shots.get(code)
 
-		self.changes.setdefault(code, {'edl': self.paths['edl'],
+		self.changes.setdefault(code, {'edl': str(self.paths['edl']),
                                        'edl_text': '\n'.join(cut.lines),
                                        'data': {}})
 		changes = self.changes[code]['data']
@@ -370,8 +370,11 @@ class Importer(object):
 		self.visitors.set_attr(self.app, shot, 'project',  self.project,  changes, self.dry_run)
 		self.visitors.set_attr(self.app, shot, 'sequence', self.sequence, changes, self.dry_run)
 
+		# We should always get this from the corresponding cut, but whatev
 		cut_data = dict((k, cut[k]) for k in ('clip_name', 'reel', 'number'))
 		cut_data['edl'] = str(self.paths.edl)
+		if getattr(self.paths, 'logfile'):
+			cut_data['log'] = str(self.paths.logfile)
 		self.visitors.set_attr(self.app, shot, 'cut_data', cut_data, changes, self.dry_run)
 
 		overrides = self.visitors.set_shotdata(self.app, cut, shot)
@@ -545,7 +548,7 @@ class ImportEdl(object):
 		if version_number is None:
 			raise qshot.ArgumentError('Missing required argument: version_number')
 
-		self.args = locals().copy()
+		self.args = self._initial_args = locals().copy()
 		[self.args.pop(k) for k in ('self', 'path_movie', 'path_edl', 'path_audio',
 		                            'project', 'sequence', 'visitors', 'dry_run')]
 		self.args['projectname'] = project
@@ -555,6 +558,7 @@ class ImportEdl(object):
                                        'audio': path_audio}
 		self._html = None
 		self.dry_run = dry_run
+		self._started = dt.datetime.now()
 
 		if visitors is None:
 			# https://en.wikipedia.org/wiki/Visitor_pattern
@@ -668,6 +672,7 @@ class ImportEdl(object):
                                 sequence    = imp.sequence,
                                 paths_edl   = self.paths.edl,
                                 paths_movie = self.paths.movie,
+                                paths_logfile = self.paths.logfile,
                                 changes     = changes2,
                                 shots_new   = imp.shots_new,
                                 shots_deleted=imp.shots_deleted,
@@ -814,20 +819,37 @@ class ImportEdl(object):
 			text.append('-' * 60)
 		print '\n'.join(text)
 
-	def pickle(self):
-		pickl = Path(self._logfile.replace('.log', '.pickle'))
-		pickl.write(self, pickle=True)
-		pickl2 = pickl.read(pickle=True)
-
 	def _setup_logfile(self):
 		dry_run_folder = 'dry_run/' if self.dry_run else ''
 		edl = Path(self.paths.edl)
-		self._logfile = Path(edl.parent, 'logs/'+dry_run_folder,
-                             edl.stem+'.log').append_date(now=True)
-		self._logfile.parent.mkdir()
+		logfile = Path(edl.parent, 'logs/'+dry_run_folder,
+                             edl.stem, 'import_edit.log').append_date(now=True)
+		logfile.parent.mkdir()
+		self.paths['logfile'] = logfile
 
-		LOG.nag('Writing log to %s' % self._logfile)
-		loggers.addFileHandler(MAIN_LOGGER, self._logfile)
+		LOG.nag('Writing log to %s' % logfile)
+		loggers.addFileHandler(MAIN_LOGGER, logfile)
+
+	def dump(self, filepath=''):
+		import pprint, socket
+		text = """# {user}/{machine}, {date}
+# {qs_version}
+ARGS = {args}
+
+PATHS = {paths}
+
+CHANGES = {changes}""".format(user = os.getenv('USER', os.getenv('USERNAME')),
+		                      machine = socket.gethostname(),
+		                      date = self._started,
+		                      qs_version = qshot.__version__,
+		                      args = pprint.pformat(self._initial_args),
+		                      paths = pprint.pformat(self.paths.__dict__),
+		                      changes = pprint.pformat(self.importer.changes))
+
+		dump = Path(self.paths.logfile.parent,
+		            self.paths.logfile.stem+'_dump.py')
+		dump.write(text)
+
 
 
 

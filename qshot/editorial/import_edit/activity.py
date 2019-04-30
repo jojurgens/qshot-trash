@@ -4,13 +4,14 @@ import qshot.loggers2 as loggers
 LOG = loggers.getLogger(loggers.getLogName(__file__))
 
 class SaveActivities(object):
-	def __init__(self, shots, sequence, paths_edl, paths_movie, changes,
+	def __init__(self, shots, sequence, paths_edl, paths_movie, paths_logfile, changes,
 	             shots_new, shots_deleted, versions_new, dry_run, lazy=False):
 		activities = []
 		self.shots = shots
 		self.sequence = sequence
 		self.paths_edl = paths_edl
 		self.paths_movie = paths_movie
+		self.paths_logfile = paths_logfile
 		self.changes = changes
 		self.shots_new = shots_new
 		self.shots_deleted = shots_deleted
@@ -89,28 +90,49 @@ class SaveActivities(object):
 	                        name          = 'Import Editorial',
 	                        group         = 'import_edl',
 	                        project_id    = seq.project_id,
-	                        projectname   = seq.projectname,
+	                        #projectname   = seq.projectname,
 	                        entity_type   = 'Sequence',
-	                        entity_code   = seq.code,
+	                        #entity_code   = seq.code,
 	                        entity_id     = seq.id,
 	                        sequence_id   = seq.id,
-	                        sequence_code = seq.code,
+	                        #sequence_code = seq.code,
 	                        text          = text,
 	                        data          = {
 	                            'edl': self.paths_edl,
 	                            'mov': self.paths_movie,
-	                            #'changes': self.changes}
+		                        'logfile': self.paths_logfile
+		                        #'logs': self.paths.
+	                            #'changes': self.changes
 		                        }
 		                    )
-		if len(self.changes) < 300:
-		       seq_activity['data']['changes'] = self.changes
-
-		seq_activity = Activity(**seq_activity)
-		#activities.append(seq_activity)
+		# tried to save all change data on the activity, but sometimes it's
+		# too much text, and it's a waste of db space anyway. So just save the logfile path
+		##changes = {}
+		### TODO: Activity data sanitizer
+		##import qshot
+		##for code, entry in self.changes.items():
+		##	entry2 = entry.copy()
+		##	entry2['data'] = entry2['data'].copy()
+        ##
+		##	for k in ('cut_data',):
+		##		entry2['data'].pop(k, None)
+        ##
+		##	for k in ('project', 'sequence'):
+		##		if k in entry2['data']:
+		##			before, after = entry2['data'][k]
+		##			entry2['data'][k] = ((before['id'] if before else None), after['id'])
+		##	changes[code] = entry2
+        ##
+		##seq_activity['data']['changes'] = changes
+		###if len(self.changes) < 300:
+		###       seq_activity['data']['changes'] = self.changes
+        ##
+		record = Activity(**seq_activity)
+		#activities.append(record)
 		if not self.dry_run:
-			seq_activity.add_to_session()
-			seq_activity.commit()
-		return seq_activity
+			record.add_to_session()
+			record.commit()
+		return record
 
 	def _create_shot_activity(self, shotname):
 		changes = self.changes[shotname]
@@ -141,13 +163,13 @@ class SaveActivities(object):
 		                         name          = 'Import Editorial',
 		                         group         = 'import_edl',
 		                         project_id    = shot.project_id,
-		                         projectname   = shot.projectname,
+		                         #projectname   = shot.projectname,
 		                         entity_type   = 'Shot',
-		                         entity_code   = shot.code,
+		                         #entity_code   = shot.code,
 		                         entity_id     = shot.id,
 		                         shot_id       = shot.id,
-		                         shotname      = shot.code,
-		                         shot_code     = shot.code,
+		                         #shotname      = shot.code,
+		                         #shot_code     = shot.code,
 		                         text          = text,
 		                         data          = data)
 			shot_activity = Activity(**shot_activity)
