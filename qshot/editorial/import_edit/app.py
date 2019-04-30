@@ -4,10 +4,11 @@ __all__ = ['Importer', 'ImportEdl'] # , 'KnertenImportApp', 'SabeltannImportApp'
 """
 TODO:
 
-Make sure project exists in db
-Make sure fps is set on project
-
-Model childNumber bug AFTER deleting shots! (Bug 3873874)
+* Make sure project exists in db
+* Make sure fps is set on project
+* The implementation of Visitor pattern is stupid and confusing. Perhaps just
+  use subclasses when customizing per-project import scripts (see _import_knerten5.py)
+* Model childNumber bug AFTER deleting shots! (Bug 3873874)
 """
 
 import imp
@@ -33,8 +34,8 @@ import qshot.loggers2 as loggers
 loggers.QSHOT_LOGGER.setLevel(loggers.NAG2)
 _LOGNAME = loggers.getLogName(__file__)
 
-MAIN_LOGGER = loggers.getLogger(loggers.getLogName(Path(__file__).parent))
-LOG = loggers.getLogger(_LOGNAME)
+MAIN_LOGGER = loggers.getLogger('qshot.editorial')
+LOG = loggers.getLogger(__name__)
 if not MAIN_LOGGER.handlers:
 	loggers.addSocketHandler(MAIN_LOGGER)
 	##loggers.addStdoutHandler(MAIN_LOGGER)
@@ -326,7 +327,6 @@ class Importer(object):
 			self.changes[code]['create_shot'] = True
 			shot = Shot()
 			self._log.info('CREATE SHOT %s' % code)
-##########################			#print('CREATE SHOT %s' % code)
 			sys.stdout.flush()
 
 			# Let visitor set code, project and sequence on shot

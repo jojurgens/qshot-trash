@@ -16,7 +16,7 @@ from qshot.sql.helpers import print_query
 from qshot.lib.helpers import run_test
 import qshot.reader_new as read4
 import qshot.loggers2 as loggers
-LOG = loggers.getLogger(loggers.getLogName(__file__))
+LOG = loggers.getLogger(__name__)
 
 def create_cutlist(name, project, sequence, shots, versions,
                    revision_number = 1,
@@ -59,8 +59,8 @@ def _create_list(list_type, name, project, sequence, shots, versions,
 	if not shots:
 		return None
 
-	LOG.debug('Project: {0}\nSequence: {1}\n{2} shots\n{3} versions'
-	          .format(project, sequence, len(shots), len(versions)))
+	LOG.debug('Resolved {0}, {1} - {lenshots} shots, {lenversions} versions'
+	          .format(project, sequence, lenshots=len(shots), lenversions=len(versions)))
 
 	items = []
 	for i, shot in enumerate(shots):
