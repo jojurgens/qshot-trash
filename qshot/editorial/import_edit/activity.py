@@ -99,8 +99,12 @@ class SaveActivities(object):
 	                        data          = {
 	                            'edl': self.paths_edl,
 	                            'mov': self.paths_movie,
-	                            'changes': self.changes}
+	                            #'changes': self.changes}
+		                        }
 		                    )
+		if len(self.changes) < 300:
+		       seq_activity['data']['changes'] = self.changes
+
 		seq_activity = Activity(**seq_activity)
 		#activities.append(seq_activity)
 		if not self.dry_run:

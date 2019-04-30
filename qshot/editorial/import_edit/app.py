@@ -563,11 +563,6 @@ class ImportEdl(object):
 			self.visitors = visitors
 		isinstance(self.visitors, Visitors)
 
-
-		##for k in sorted([k for k in self.paths.keys() if not k.startswith('_')]):
-		##	print(('{}: {}').format(k, self.paths[k]))
-		##	LOG.nag(('{}: {}').format(k, self.paths[k]))
-
 	def init(self):
 		if 'cuts' in self.__dict__:
 			# Looks like app has been inited already
@@ -578,14 +573,12 @@ class ImportEdl(object):
 		# Extract cut info from edl file using ``edl.EditList``
 		self.cuts = self.read_edl(self.args['fps'],
 		                          self.args['enforce_start_on_zero'])
-##		for cunt in self.cuts:
-##			print(cunt.reel, cunt.edit_in, int(cunt.edit_in), '-', int(cunt.edit_in)-89900)
 
 		# Init `Importer`, but don't do anything yet
 		self.importer = self._get_importer()
 
-		##from preview import Html # avoid circular import
-		##self._html = Html(self)
+		from preview import Html # avoid circular import
+		self._html = Html(self)
 
 	def _get_importer(self, **kwargs):
 		"""Init the ``Importer``. Override this method to use a custom version."""
@@ -610,7 +603,7 @@ class ImportEdl(object):
 	def import_sequence(self,
 	                    create_new_shots = True,
                         overwrite_data = True,
-                        auto_name_shots = True,
+	                    auto_name_shots = True,
 	                    create_versions = True,
                         export_thumbnails = False,
                         export_audio = False,
@@ -653,14 +646,9 @@ class ImportEdl(object):
 		# The ``result`` object can be html-printed in IPython
 		#if not self.dry_run:
 		changelist = self.changelist()
-		##self.result = self.app.get_changelist(self, dry_run = self.dry_run,
-		##                                      shots_before = self.importer._shots_before_changes_applied)
-		###changelist.save_activity()
-		###changelist.save_pickle()
-
 		imp = self.importer
 
-		# need to reduce data ain changes - it's too big for the db!
+		# Need to reduce list of data/changes - it's too big for the db!
 		changes2 = {}
 		for shotname, change in imp.changes.items():
 			entry = dict((k, change[k])
@@ -833,8 +821,9 @@ class ImportEdl(object):
 
 	def _setup_logfile(self):
 		dry_run_folder = 'dry_run/' if self.dry_run else ''
-		self._logfile = Path(Path(self.paths.edl).parent, 'logs/'+dry_run_folder,
-                             self.paths.edl.stem+'.log').append_date(now=True)
+		edl = Path(self.paths.edl)
+		self._logfile = Path(edl.parent, 'logs/'+dry_run_folder,
+                             edl.stem+'.log').append_date(now=True)
 		self._logfile.parent.mkdir()
 
 		LOG.nag('Writing log to %s' % self._logfile)
