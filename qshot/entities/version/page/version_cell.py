@@ -199,6 +199,7 @@ def _dataGetter_versionSize(itemX, rowObjectX, colConfigX, rowDataX):
 	value = rowDataX[colConfigX.code]
 	entry = {'value': value,
 	         'sort': value,
+	         'display': '',
 	         'edit': value}
 	if value:
 		sizestr = pathstr.size_pretty(None, value)

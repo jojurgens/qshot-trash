@@ -413,15 +413,23 @@ def _find_play_cut_items(entity_type,
 	_add_data_to_versions(versions)
 	versions = dict((v['id'], v) for v in versions)
 
-	if entity_type=='Cutitem':
-		cutlist = api._gui_find('Cutlist', conditions=conditions)
+	if entity_type=='CutItem':
+		try:
+			cutlist_id = conditions['conditions']['conditions'][0]
+			assert '' in cutlist_id[0]
+			cutlist_id = cutlist_id[2]
+			cutlist = api._gui_find('Cutlist', id=cutlist_id)
+		except Exception:
+			cutlist = None
 		if cutlist and len(cutlist)==1:
 			cl = cutlist[0]
 			for item in items:
 				for k in ['audio', 'audio_date', 'edl', 'edl_date', 'movie',
 					      'movie_date', 'revision_number', 'xml', 'xml_date']:
 					if k in ('audio', 'edl', 'movie', 'xml'):
-						item['Cutlist.'+k] = cl[k].replace('\\', '/').replace('N:/sabeltann/','')
+						item['Cutlist.'+k] = (cl[k] or '').replace('\\', '/')\
+						                                  .replace('N:/sabeltann/','')\
+						                                  .replace('N:/knerten5/','')
 					else:
 						item['Cutlist.'+k] = cl[k]
 				item['link_type'] = None # hack

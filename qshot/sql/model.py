@@ -496,7 +496,9 @@ class Sequence(_b.EntityBase, DeclarativeBase,
 
 
 	@sq.orm.validates('audio', 'path_root')
-	def _validate_sequence(self, key, value):
+	def _validate_audio(self, key, value):
+		if value is None:
+			return ''
 		return value.replace('\\','/').replace('"','')
 
 	@property
@@ -1376,6 +1378,7 @@ class PlayItem(_b.EntityBase, DeclarativeBase,
 	source_out   = sq.Column(sq.Integer, default=0) # hmmmm
 	audio        = sq.Column(sq.String(256))
 	audio_offset = sq.Column(sq.Integer, default=0)
+	data         = sq.Column(sq.String(9999), default='', info={'no_events': True})
 
 
 class CutItem(_b.EntityBase, DeclarativeBase,
@@ -1422,6 +1425,7 @@ class CutItem(_b.EntityBase, DeclarativeBase,
 	audio_offset = sq.Column(sq.Integer, default=0)
 	playitem_id  = sq.Column(sq.Integer, sq.ForeignKey('PlayItem.id'))
 	play_item    = sq.relationship('PlayItem', backref=sq.backref('cut', uselist=False))
+	data         = sq.Column(sq.String(9999), default='', info={'no_events': True})
 
 
 # =============================================================================
@@ -1676,6 +1680,9 @@ class Activity(_b.EntityBase, DeclarativeBase,
 	publishevent_id = sq.Column(sq.Integer,              info={'no_events': True})
 	event_id     = sq.Column(sq.Integer,                  info={'no_events': True})
 
+	cutlist_id     = sq.Column(sq.Integer,                  info={'no_events': True})
+	playlist_id     = sq.Column(sq.Integer,                  info={'no_events': True})
+
 	group        = sq.Column(sq.String(64),               info={'no_events': True})
 	text         = sq.Column(sq.Text,                     info={'no_events': True})
 	data         = sq.Column(sq.PickleType,               info={'no_events': True})
@@ -1685,24 +1692,13 @@ class Activity(_b.EntityBase, DeclarativeBase,
 	#                    user_id, user_name, version_code
 	@sq.orm.validates('data')
 	def _validate_data(self, key, value):
-		# Can't pickle <class 'qshot.lib.qpath.qpath.Path'>: it's not the same object as qshot.lib.qpath.qpath.Path)
+		# Can't pickle <class 'qshot.lib.qpath.qpath.Path'>: it's not the same
+		# object as qshot.lib.qpath.qpath.Path)
 		try:
 			from qshot.lib.qpath.qpath import path2str
 			return path2str(value)
 		except:
 			return value
-
-	##def _set_stupid_ShotProperty(self, shot):
-	##	"""Activity shot names will be refactored, so until then we use this to
-	##	make sure we fill everything"""
-	##	self.entity_type = 'Shot'
-	##	self.entity_code = shot['code']
-	##	self.entity_id   = shot['id']
-	##	self.project_id  = shot['project_id']
-	##	self.projectname = shot['projectname']
-	##	self.shot_code   = shot['code']
-	##	self.shotname    = shot['code']
-	##	self.shot_id     = shot['id']
 
 # =============================================================================
 

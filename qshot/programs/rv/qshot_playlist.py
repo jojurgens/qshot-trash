@@ -174,7 +174,7 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 					cut_out = version['source_out']
 
 				if version['step'] == 'shoot' \
-				     and version['project']['code'] != 'knerten4':
+				     and version['project']['code'] not in ('knerten4', 'knerten5'):
 					# another filthy solan hack
 					import qshot.programs.dragon.paths as tpaths
 					#if BETA:
