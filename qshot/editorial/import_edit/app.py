@@ -426,96 +426,81 @@ class Importer(object):
 
 	def create_version(self, shot, cut, paths, dry_run, changes,
 	                   edit_name, version_number, visitors):
-		args = locals().copy(); del args['self']
-		create_version(self.app, self.project, self.sequence, **args)
+##		args = locals().copy(); del args['self']
+##		return create_version(self.app, self.project, self.sequence, **args)
+##
+##	def create_version(app, project, sequence, shot, cut, paths, dry_run, changes,
+##		               edit_name, version_number, visitors):
+##		# todo: Check if version exists
+		import qshot.sql.model as m
+##		assert isinstance(app, ImportEdl)
+		assert isinstance(edit_name, basestring)
+		assert isinstance(version_number, int)
+##		assert all([isinstance(x, m.Base) for x in (project, sequence, shot)])
+		##assert all([isinstance(x, types.ClassType) for x in (cut, paths, visitors)])
 
+		movie = Path(paths['movie'])
+		version_code = self.visitors.version_name(self.app, self.sequence, shot, movie) # oh god, what a mess
+		##version_code.replace('_v001','') # why remove v001?
+		##version_code = '%s_%s' % (shot['code'], movie.stem[7:]) # goddamn hack bunny
+		#version_code =
+		version = None
+		if shot.versions:
+			# Look for any existing version, matching by version_code
+			for shot_version in shot.versions:
+				if version_code == shot_version.code:
+					version = shot_version
+					break
 
+		if not version:
+			version = m.Version(version_code)
+			changes['create_version'] = True
+			LOG.info('Create version ' + version_code)
+			print('Create version %s' % version_code)
+			sys.stdout.flush()
+		else:
+			changes['create_version'] = False
+			LOG.debug('Update version %s' % version)
 
-##assert f2t(900130, 25) == '10:00:05:05'
-##EDL_START = 900130
-##movie_start = t2f('09:59:55:00', 25)
-##MOVIE_START = 899874
-##VERSION_OFFSET = (EDL_START - MOVIE_START) + 2
+		filetype = Path(paths['movie']).ext
+		version_args = dict(code          = version_code,
+			                name          = 'animatic3.5',
+			                source_in     = cut.edit_in.frame,
+			                source_out    = cut.edit_out.frame-1,
+			                length        = cut.edit_length,
+			                _filetypes    = filetype[1:],
+			                path_root     = paths['root'],
+			                path_base     = (paths['movie']).replace(paths['root']+'/', '').replace(filetype, '.%s'),
+			                size          = movie.size_bytes(),
+			                step          = 'animatic',
+			                project       = self.project,
+			                sequence      = self.sequence,
+			                shot          = shot,
+			                layer         = 'main',
+			                oldest        = paths['movie_date'],
+			                newest        = paths['movie_date'],
+			                master        = True,
+			                _metadata = str({##'import_edit_version': IMPORT_ANIMATIC_VERSION,
+			                                 'user':                qshot.LoggedInUser.name,
+			                                 'qshot_version':       qshot.__version__})
+			                )
 
-def create_version(app, project, sequence, shot, cut, paths, dry_run, changes,
-                   edit_name, version_number, visitors):
-	# todo: Check if version exists
-	import qshot.sql.model as m
-	assert isinstance(app, ImportEdl)
-	assert isinstance(edit_name, basestring)
-	assert isinstance(version_number, int)
-	assert all([isinstance(x, m.Base) for x in (project, sequence, shot)])
-	##assert all([isinstance(x, types.ClassType) for x in (cut, paths, visitors)])
+		changes['version_data'] = {}
+		changes['version'] = version
+		for k, v in version_args.items():
+			self.visitors.set_attr(None, version, k, v, changes['version_data'], dry_run)
 
-	movie = Path(paths['movie'])
-	version_code = visitors.version_name(app, sequence, shot, movie) # oh god, what a mess
-	##version_code.replace('_v001','') # why remove v001?
-	##version_code = '%s_%s' % (shot['code'], movie.stem[7:]) # goddamn hack whore
-	version = None
-	if shot.versions:
-		# Look for any existing version, matching by version_code
-		for shot_version in shot.versions:
-			if version_code == shot_version.code:
-				version = shot_version
-				break
+		version_data = sorted(changes['version_data'].items())
+		log_keys = ('_metadata','project','oldest','size','path_base','shot')
+		LOG.debug('Set version data 1: %s' % ', '.join([('%s=%s' % (k, v[1]))
+			                                            for k,v in version_data if k not in log_keys]))
+		LOG.debug('Set version data 2: %s' % ', '.join([('%s=%s' % (k, v[1]))
+			                                            for k,v in version_data if k in log_keys]))
 
-	if not version:
-		version = Version(version_code,
-                          ##project = project,
-                          ##sequence = sequence,
-                          ##shot = shot,
-                          ##layer = edit_name,
-                          ##oldest = paths['movie_date'],
-                          ##newest = paths['movie_date'],
-                          ##master = True)
-                          )
-		changes['create_version'] = True
-		LOG.info('Create version ' + version_code)
-		print('Create version %s' % version_code)
-		sys.stdout.flush()
-	else:
-		changes['create_version'] = False
-		LOG.debug('Update version %s' % version)
-
-	filetype = Path(paths['movie']).ext
-	version_args = dict(code          = version_code,
-                        name          = 'animatic3.5',
-                        source_in     = cut.edit_in.frame,
-                        source_out    = cut.edit_out.frame-1,
-                        length        = cut.edit_length,
-                        _filetypes    = filetype[1:],
-                        path_root     = paths['root'],
-                        path_base     = (paths['movie']).replace(paths['root']+'/', '').replace(filetype, '.%s'),
-                        size          = movie.size_bytes(),
-                        step          = 'animatic',
-                        project       = project,
-                        sequence      = sequence,
-                        shot          = shot,
-                        layer         = 'main',
-                        oldest        = paths['movie_date'],
-                        newest        = paths['movie_date'],
-                        master        = True,
-                        _metadata = str({##'import_edit_version': IMPORT_ANIMATIC_VERSION,
-                                         'user':                qshot.LoggedInUser.name,
-		                                 'qshot_version':       qshot.__version__})
-                        )
-
-	changes['version_data'] = {}
-	changes['version'] = version
-	for k, v in version_args.items():
-		app.visitors.set_attr(app, version, k, v, changes['version_data'], dry_run)
-
-	version_data = sorted(changes['version_data'].items())
-	log_keys = ('_metadata','project','oldest','size','path_base','shot')
-	LOG.debug('Set version data 1: %s' % ', '.join([('%s=%s' % (k, v[1]))
-                                                    for k,v in version_data if k not in log_keys]))
-	LOG.debug('Set version data 2: %s' % ', '.join([('%s=%s' % (k, v[1]))
-                                                    for k,v in version_data if k in log_keys]))
-
-	if not dry_run and not version.id:
-		LOG.nag2('Add version to session: %s' % version)
-		_add_to_session(version)
-	return version
+		if not dry_run and not version.id:
+			LOG.nag2('Add version to session: %s' % version)
+			_add_to_session(version)
+		return version
 
 # ------------------------------------------------------------------------------
 
