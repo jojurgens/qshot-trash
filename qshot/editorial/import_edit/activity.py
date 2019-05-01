@@ -27,19 +27,6 @@ class SaveActivities(object):
 				# Not sure what this is for
 				self.changes[shot.code] = {'remove': True}
 
-##		seq = self.sequence
-##		updated = [x for x in self.changes.values() if len(x)>1]
-##		shots_created, shots_deleted, create_versions = '','', ''
-##		if self.shots_new:
-##			shots_created = ', created %i shots' % len(self.shots_new)
-##		if self.shots_deleted:
-##			shots_deleted = ', removed %i shots' % len(self.shots_deleted)
-##			for shot in self.shots_deleted:
-##				# fickit
-##				self.changes[shot.code] = {'remove': True}
-##		if self.versions_new:
-##			create_versions = ', created %i versions' % len(self.versions_new)
-
 		# mess mess mess
 		for shotname, change in self.changes.items():
 			change['shot_id'] = self.shots.get(shotname).id
@@ -47,7 +34,7 @@ class SaveActivities(object):
 				change['version_id'] = change['version']['id']
 				del(change['version'])
 
-		self.sequence_activity = self._create_sequence_activity()#updated, create_versions, shots_created, shots_deleted, paths_edl)
+		self.sequence_activity = self._create_sequence_activity()
 
 		# Bizarre bug: Creating activities for shots appear to sometimes fail
 		# the FIRST time but not the second!
@@ -90,45 +77,17 @@ class SaveActivities(object):
 	                        name          = 'Import Editorial',
 	                        group         = 'import_edl',
 	                        project_id    = seq.project_id,
-	                        #projectname   = seq.projectname,
 	                        entity_type   = 'Sequence',
-	                        #entity_code   = seq.code,
 	                        entity_id     = seq.id,
 	                        sequence_id   = seq.id,
-	                        #sequence_code = seq.code,
 	                        text          = text,
 	                        data          = {
 	                            'edl': self.paths_edl,
 	                            'mov': self.paths_movie,
 		                        'logfile': self.paths_logfile
-		                        #'logs': self.paths.
-	                            #'changes': self.changes
 		                        }
 		                    )
-		# tried to save all change data on the activity, but sometimes it's
-		# too much text, and it's a waste of db space anyway. So just save the logfile path
-		##changes = {}
-		### TODO: Activity data sanitizer
-		##import qshot
-		##for code, entry in self.changes.items():
-		##	entry2 = entry.copy()
-		##	entry2['data'] = entry2['data'].copy()
-        ##
-		##	for k in ('cut_data',):
-		##		entry2['data'].pop(k, None)
-        ##
-		##	for k in ('project', 'sequence'):
-		##		if k in entry2['data']:
-		##			before, after = entry2['data'][k]
-		##			entry2['data'][k] = ((before['id'] if before else None), after['id'])
-		##	changes[code] = entry2
-        ##
-		##seq_activity['data']['changes'] = changes
-		###if len(self.changes) < 300:
-		###       seq_activity['data']['changes'] = self.changes
-        ##
 		record = Activity(**seq_activity)
-		#activities.append(record)
 		if not self.dry_run:
 			record.add_to_session()
 			record.commit()
@@ -142,8 +101,7 @@ class SaveActivities(object):
 		        'sequence_activity': self.sequence_activity.id,
 		        'edl': self.paths_edl,
 		        'mov': self.paths_movie,
-		        'changes': self.changes[shotname],
-		        #'log': '\n'.join([x for x in LOG_TEXT if shotname in x])
+		        'changes': self.changes[shotname]
 			}
 			shot = self.shots[shotname]
 			text = ''
@@ -155,7 +113,7 @@ class SaveActivities(object):
 				text = 'Import edl - Change shot length'
 			else:
 				text = 'Import edl'
-			#_log('%s -- %s' % (text, text))
+
 			text = '%s\n%s' % (text, self.sequence_activity.text)
 
 			shot_activity = dict(code = ("Imported sequence '%s' into project '%s'"
@@ -163,13 +121,7 @@ class SaveActivities(object):
 		                         name          = 'Import Editorial',
 		                         group         = 'import_edl',
 		                         project_id    = shot.project_id,
-		                         #projectname   = shot.projectname,
-		                         entity_type   = 'Shot',
-		                         #entity_code   = shot.code,
-		                         entity_id     = shot.id,
 		                         shot_id       = shot.id,
-		                         #shotname      = shot.code,
-		                         #shot_code     = shot.code,
 		                         text          = text,
 		                         data          = data)
 			shot_activity = Activity(**shot_activity)

@@ -159,7 +159,7 @@ class _SplashScreenDummy:
 	def hide(self, *x, **xx): pass
 
 SPLASHSCREEN = _SplashScreenDummy()
-_SPLASHSCREEN_PATH = 'qshot_3.0_beta47.jpg'
+_SPLASHSCREEN_PATH = 'qshot_3.0_beta48.jpg'
 
 def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='', applyStyle='qshot'):
 	tm = time.time()

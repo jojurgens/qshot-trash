@@ -16,18 +16,14 @@ import config_thumbnail as thumb_config
 def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
                         refresh_thumbnail=True, refresh_filmstrip=True,
                         ignore_final_purge_omit=False):
-	"""
-	Moved from api.thumbnail2.
-	"""
 	import qshot
 	tm = time.time()
 	RESULT, ERRORS = [], []
 
 	# Update versions when calling from shotlist.
 	versions = []
-
-
 	shots_wo_versions = []
+
 	if entity_type == 'Version':
 		versions = entities
 	elif entity_type == 'Shot':
@@ -78,14 +74,6 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 				source = ent['path_origin'] or ent['path']
 				if source:
 					import create_thumbnail as cr
-					#cr.create(entity=ent, projectname=ent['project']['code'],
-					#          entity_type='Assetfile', entity_id=ent,
-					#          source='', target='', fit='', rotate=0,
-					#          source_width=None, source_height=None,
-					#          target_width=320, target_height=320,
-					#          format='', callback=None, error_callback=None,
-					#          thumbnail_data=None, save_to_database=True,
-					#          caller='')
 					args = {'entity_type': qshot.constants.GALLERY,
 					        'projectname': ent['projectname'],
 					        'entity_id':   ent['id'],
@@ -94,20 +82,8 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 					        'save_to_database': True}
 					RESULT.append(cr_thumb.create(**args))
 				continue
+		# ---------------------------------------------------------------------
 
-		"""
-		if ent['entity_type'] == qshot.constants.GALLERY:
-			source = Path(ent['path'])
-			if not source.exists():
-				source = Path(ent['path_origin'])
-			args = {'entity_type': qshot.constants.GALLERY,
-			        'projectname': ent['projectname'],
-			        'entity_id':   ent['id'],
-			        'source':      source,
-			        'fit':         fit,
-			        'save_to_database': True}
-			cr_thumb.create(**args)
-		"""
 		# source origin is the original file; source_path is Qshot's copy of the
 		# original. This is for Assets; not Versions - not sure about other types
 		if not thumb_db \

@@ -22,10 +22,9 @@ import warnings
 import qshot
 from qshot import Path
 import qshot._ipython
-reload(qshot._ipython)
+import qshot.sql.model as m
 import qshot.thumbnail
 import qshot.lib.edl.EDL as edl
-from qshot.sql.model import Project, Sequence, Shot, Version
 
 from paths import EditPaths
 import support
@@ -127,7 +126,7 @@ class Importer(object):
 		self.dry_run = dry_run
 		if self.dry_run:
 			# Make absolutely sure nothing is saved to db
-			Project.session.DONT_EVEN_THINK_ABOUT_IT = True
+			m.Project.session.DONT_EVEN_THINK_ABOUT_IT = True
 			warnings.warn('`dry_run` is True, so no changes will be applied')
 			self._log.warn('`dry_run` is True, so no changes will be applied')
 
@@ -180,7 +179,7 @@ class Importer(object):
 			shot = self._create_or_update_shot(cut, create_new_shots, overwrite_data)
 			if create_versions:
 				# And create the corresponding version
-				version = self.create_version(cut, self._paths, self.dry_run,
+				version = self.create_version(shot, cut, self._paths, self.dry_run,
 				                              self.changes[shot.code],
 				                              self.edit_name, self.version_number,
 				                              self.visitors)
@@ -197,14 +196,14 @@ class Importer(object):
 
 	def _get_database_records(self, auto_create_sequence=False, print_=True, preview=False):
 		# FixMe: Importer shouldn't really do this. Perhaps create placeholder shot entries
-		if not self.project: #self.app.api.find_one('Project', code=self._projectname)
-			self.project = Project.find_one(Project.code==self._projectname,
-                                            precommit=qshot._NOCOMMIT)
+		if not self.project: #self.app.api.find_one('m.Project', code=self._projectname)
+			self.project = m.Project.find_one(m.Project.code==self._projectname,
+			                                  precommit=qshot._NOCOMMIT)
 			self._log.debug('Found project %s' % self.project)
 
-			sequences = Sequence.find(Sequence.project==self.project,
-                                      Sequence.code==self._seqname,
-                                      precommit=qshot._NOCOMMIT)
+			sequences = m.Sequence.find(m.Sequence.project==self.project,
+			                            m.Sequence.code==self._seqname,
+			                            precommit=qshot._NOCOMMIT)
 			if sequences:
 				self._log.debug('Use existing sequence %s' % sequences[0])
 				self.sequence = sequences[0]
@@ -213,7 +212,7 @@ class Importer(object):
 					raise qshot.exc.NothingFoundError('Sequence')
 				else:
 					LOG.debug('Create new sequence')
-					self.sequence = Sequence(code=self._seqname)
+					self.sequence = m.Sequence(code=self._seqname)
 					##					     project=self.project, precommit=qshot._NOCOMMIT)
 					if not (self.dry_run or preview):
 						LOG.nag2('Add sequence to session: %s' % self.sequence)
@@ -238,10 +237,10 @@ class Importer(object):
 			# If sequence did exist, fetch shots on it. If sequence had to
 			# be created, that means we will have to create shots as well
 
-			self.shots = Shot.find(Shot.sequence_id==self.sequence.id,
-                                   Shot.project_id==self.project.id, # sabeltann q502 error! local db fuckup?
-                                   joinedload=['versions', 'project', 'sequence'],
-                                   precommit=qshot._NOCOMMIT)
+			self.shots = m.Shot.find(m.Shot.sequence_id==self.sequence.id,
+			                         m.Shot.project_id==self.project.id, # sabeltann q502 error! local db fuckup?
+			                         joinedload=['versions', 'project', 'sequence'],
+			                         precommit=qshot._NOCOMMIT)
 			self.shots = dict((s.code,s) for s in self.shots)
 			self._log.debug('Found %i shots in db' % len(self.shots))
 
@@ -325,9 +324,9 @@ class Importer(object):
 		elif create_new_shots:
 			# Create a new shot
 			self.changes[code]['create_shot'] = True
-			shot = Shot()
 			self._log.info('CREATE SHOT %s' % code)
-			sys.stdout.flush()
+			shot = m.Shot() # Create db record
+##			sys.stdout.flush()
 
 			# Let visitor set code, project and sequence on shot
 			changes.update(self._set_main_shotdata(cut, shot))
@@ -346,8 +345,8 @@ class Importer(object):
 		self.changes[code]['shot'] = shot
 
 		if not shot.id or overwrite_data:
-			# Always update shotdata if it's new - otherwise only if
-			# `overwrite_data` (default True)
+			# Ste cut/edit in/out on shot
+			# Always update shotdata if it's new - otherwise only when `overwrite_data` (default True)
 			changes = self._apply_cutdata_to_shot(shot, cut)
 			self.changes[code]['data'].update(changes)
 
@@ -883,7 +882,7 @@ class Visitors(object):
 		"""Set a column value on a shot over version entity"""
 		assert isinstance(key, basestring)
 		assert isinstance(value, (int, long, basestring, bool, dict, dt.datetime, dt.date,
-		                          Project, Sequence, Shot))
+		                          m.Project, m.Sequence, m.Shot))
 		assert isinstance(changes, dict)
 		return support._update_attr(entity, key, value, dry_run, changes,
                                     this_is_a_preview_for_fucks_sake=this_is_a_preview_for_fucks_sake)
@@ -907,7 +906,7 @@ def _add_to_session(record):
 
 def _commit():
 	# Make this easier to locate/set breakpoint
-	session = Project.session
+	session = m.Project.session
 	LOG.debug('%i dirty records' % len(session.dirty))
 	LOG.debug('%i new records' % len(session.new))
-	Project.commit()
+	m.Project.commit()

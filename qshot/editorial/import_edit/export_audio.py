@@ -96,3 +96,7 @@ class ExportAudio(object):
 			html = jinja2.Environment().from_string(qshot._ipython.LIST_TABLE_TEMPLATE)
 			html = html.render(headers=headers, rows=data)
 			return html
+
+if __name__=='__main__':
+	project = Project.find(Project.code=='knerten5')
+	Project, Sequence, Shot
