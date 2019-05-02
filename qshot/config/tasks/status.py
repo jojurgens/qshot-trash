@@ -474,7 +474,7 @@ def get_status_color(status, projectname=''):
 		color = c['fin']
 	elif status == ('apr'):
 		color = (c['ip'], c['fin'])[show_apr_as_fin]
-	elif status in STATUS_WAITING or status=='omt':
+	elif status in STATUS_WAITING or status in ('omt', 'ign'):
 		color = 180,180,180
 	elif status in STATUS_WORKING:
 		color = c['ip']
