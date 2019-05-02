@@ -47,7 +47,7 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
            TIMER = None):
 
 	_LOG.info('%s, %s, %s' % (entity_type, entity_id, source))
-	"""310
+	"""
 	TODO: Support context in some way as well AND just deprecate entity_type/entity_id - figure out entity from context, entity or hash dict
 	TODO: ``fill`` not passed to here
 	TODO: ``square`` only makes thumbnail square, but doesnt fill

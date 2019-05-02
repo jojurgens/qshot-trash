@@ -260,6 +260,9 @@ class CreateThumbnailFilmstrip(object):
 			if self.length == 'error':
 				self.length = 100
 
+		OFFSET_HACK = 0
+		if 'KnertenogSjoormen_v35_20190405_softlock_v01' in path:
+			OFFSET_HACK = -89900
 		if self.create_filmstrip:
 			#gaps = -1 # EXTRACT THIS
 			filetype = getattr(self.entity, 'format',
@@ -297,7 +300,8 @@ class CreateThumbnailFilmstrip(object):
 				if self.entity_type=='Assetfile' and self.entity.format=='movie':# 2.6.6 gfs
 					frames  = range(0, self.length)[0::gapsize]
 				else:
-					frames = range(ent.source_in, ent.source_out)[0::gapsize] # PLUS ONE????
+					frames = range(ent.source_in+OFFSET_HACK,
+					               ent.source_out+OFFSET_HACK)[0::gapsize] # PLUS ONE????
 				framenums = frames
 				#for i in range(ent.source_in, ent.source_out+1)[0::gapsize]:
 				#	frames.append((i, (self.path % ('%04d' % i))))
@@ -565,8 +569,6 @@ def extract_movie_frames(movie, frames, scale='', fps=24, whole_shitbang=False, 
 	LOG.debug(msg)
 	if print_: PRINT(msg)
 	return result
-
-
 
 def _is_up_to_date(what, v, print_=False):
 	entry = v['thumbnail']

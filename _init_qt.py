@@ -233,9 +233,7 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='', apply
 
 			path = __file__.replace('\\','/')
 			dev = ''
-			if 'qshot/qshot/' in path:
-				pass
-			else:
+			if 'qshot/qshot/' not in path:
 				if not os.path.dirname(__file__).endswith('qshot'):
 					dev = os.path.dirname(__file__).split('-')[-1].split('_')[-1]
 				if TEXT_TOP:
@@ -265,7 +263,7 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='', apply
 	# Resize the image if needed
 	screen = QtGui.QDesktopWidget().screenGeometry()
 	if QtGui.QDesktopWidget().screenGeometry().width() < 2000:
-		splash_pix = splash_pix.scaled(600, 600,
+		splash_pix = splash_pix.scaled(700, 600,
                                        Qt.KeepAspectRatio, Qt.SmoothTransformation)
 	SPLASH = Splash(splash_pix)
 	SPLASH.show()

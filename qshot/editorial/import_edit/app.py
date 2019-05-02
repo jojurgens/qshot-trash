@@ -257,7 +257,16 @@ class Importer(object):
 			names.append(name)
 		return names
 
-	def _match_cuts_to_shots(self):# match_by='code'):
+	def _match_cuts_to_shots(self, match_by='code'):# match_by='code'):
+		"""
+		Match cuts to shots that have already been created in db.
+
+		Pass `match_by` to specify how to find matches:
+
+		* *'code'* - Match by cut/shot name. This asumes that the edit uses movs with the same names as in the database
+		* *'edit'* - Math by cut/edit in/out values.
+		"""
+		#if match_by=='code':
 		cuts_by_name = {}
 		dupes = []
 		for c in self.cuts:
@@ -808,7 +817,7 @@ class ImportEdl(object):
 		edl = Path(self.paths.edl)
 		logfile = Path(edl.parent, 'logs/'+dry_run_folder,
                              edl.stem, 'import_edit.log').append_date(now=True)
-		logfile.parent.mkdir()
+		#logfile.parent.mkdir()
 		self.paths['logfile'] = logfile
 
 		LOG.nag('Writing log to %s' % logfile)

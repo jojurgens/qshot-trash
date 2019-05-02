@@ -13,6 +13,7 @@ import qshot.loggers2 as loggers
 LOG = loggers.getLogger(__name__)
 
 
+# fixme: project fps
 
 class KnertenImporter(app.Importer):
 	def __init__(self, *args, **kwargs):
@@ -21,9 +22,9 @@ class KnertenImporter(app.Importer):
 		self.VERSIONS = Version.find(Version.project_id==1006)
 
 	def _set_shotnames(self, cuts):
-		names = []
+ 		names = []
 		for i, cut in enumerate(cuts):
-			cut.CODE = '%s-%s' % (cut.number, cut.reel)
+			cut.CODE = '%04d-%s' % (int(cut.number), cut.reel)
 			names.append(cut.CODE)
 			LOG.nag2('Set shotname %s' % cut.CODE)
 		return names
@@ -42,13 +43,27 @@ class KnertenImporter(app.Importer):
 					match_name = x.name==cut.reel
 					match_in  = x[column_cut_in] == cut.source_in
 					match_out = x[column_cut_out] == cut.source_out-1
+					if int(cut.number) in (53,54,55):
+						cut
+
 					if all([match_name, match_in, match_out]):
 						LOG.debug('Add {x} to {shot}'.format(**locals()))
-						match_in  = x[column_cut_in] == cut.source_in_fr
-						match_out = x[column_cut_out] == cut.source_out
 						shot[column].append(x)
 						changes[column] = (None, qshot._entity_hash(x, include_name=False,
 						                                            include_projectname=False))
+					else:
+						match_out += 1
+						if all([match_name, match_in, match_out]):
+							LOG.debug('Add {x} to {shot}'.format(**locals()))
+							LOG.warn('Check length of {x}'.format(**locals()))
+							shot[column].append(x)
+							changes[column] = (None, qshot._entity_hash(x, include_name=False,
+						                                            include_projectname=False))
+							if x.tagstr:
+								x.tagstr += '#Check Length'
+							else:
+								x.tagstr = 'Check Length'
+
 		return changes
 
 class KnertenPaths(app.EditPaths):
@@ -56,7 +71,10 @@ class KnertenPaths(app.EditPaths):
 		self.__dict__.update({
 	        'root':        'N:/knerten5',
 	        'edl':         ARGS['path_edl'],
-	        'edl_date':    Path(ARGS['path_edl']).created().datetime
+	        'edl_date':    Path(ARGS['path_edl']).created().datetime,
+		    'movie':       r'N:\knerten5\transfer\toQ\storyline\20190412\plates\KnertenogSjoormen_v35_20190405_softlock_v01.mov',
+		    'movie_date':  Path(r'N:\knerten5\transfer\toQ\storyline\20190412\plates'
+		                        r'\KnertenogSjoormen_v35_20190405_softlock_v01.mov').created().datetime,
 	    })
 
 class ImportKnertenEdl(app.ImportEdl):
@@ -76,30 +94,20 @@ class ImportKnertenEdl(app.ImportEdl):
 	                                  revision_number=self.args['version_number'],
 	                                  paths = self.paths)
 
-
-
-##def import_edl(ARGS):
-##	LOG.info('Start')
-##	step = ARGS.pop('step')
-##
-##	# -------------------------------------------------------------
-##
-##
-##	return cutapp
-
 if __name__=='__main__':
+	root = r'\\qfile02\FastStorage\knerten5\editorial\qshot_import\edl'
 	app_instances = []
 	for track, name, step, edl in [
 	    (1, 'main',        ''     , ''),
 	    (2, 'flipsResize', ''     , ''),
-	    (3, 'ball',        'ball' , ''),
-	    (4, 'ball',        'ball' , ''),
-	    (5, 'clean',       'clean', ''),
-	    (6, 'anim',        'anim' , (r"N:\knerten5\editorial\qshot_import\edl"
-	                                 "\KnertenogSjoormen_v35_20190405_softlock_v01_file32_trck6_v02_carl.edl"))]:
+	    #(3, 'ball',        'ball' , ''),
+	    #(4, 'ball',        'ball' , ''),
+	    #(5, 'clean',       'clean', ''),
+	    #(6, 'anim',        'anim' , (root+r"\KnertenogSjoormen_v35_20190405_softlock_v01_file32_trck6_v02_carl.edl"))
+	    (6, 'anim',        'anim' , (root+r"\KnertenogSjoormen_v35_20190405_softlock_v01_file32_trck6_v01_storyline.edl"))
+	    ]:
 		if not edl:
-			edl = (r"N:\knerten5\editorial\qshot_import\edl"
-			       r"\KnertenogSjoormen_v35_20190405_softlock_v01_file32_trck%i_v01.edl") % track
+			edl = (root+r"\KnertenogSjoormen_v35_20190405_softlock_v01_file32_trck%i_v01.edl") % track
 		ARGS = {
 			'project':         'knerten5',
 			'sequence':        'q000.%i' % track,
@@ -117,7 +125,7 @@ if __name__=='__main__':
 
 		cutapp = ImportKnertenEdl(**ARGS)
 		result = cutapp.import_sequence(export_thumbnails = False,
-			                            create_versions = False,
+			                            create_versions = track in (1, 2),
 			                            auto_name_shots = True,
 			                            export_audio = False)
 		cutapp.create_cutlist()

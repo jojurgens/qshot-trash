@@ -382,7 +382,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		if not data:
 			self.setDisabled(True)
 			for tab in visibleTabs:
-				if hasattr(tab.content, 'clear'):
+				if hasattr(tab, 'content') and hasattr(tab.content, 'clear'):
 					tab.content.clear()
 				else:
 					self._log.warn('no clear method on %s.content' % tab)
